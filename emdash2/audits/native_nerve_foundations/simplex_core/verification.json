@@ -129,7 +129,14 @@
     "native_join_qualification.lp": "join/qualification.lpfragment",
     "native_projection_reindex_proof.lp": "join/projection_reindex_proof.lpfragment",
     "native_join_dependencies.lp": "join/dependencies.lpfragment",
-    "native_join_cell_image_pending.lp": "join/cell_image_pending.lpfragment"
+    "native_join_cell_image_pending.lp": "join/cell_image_pending.lpfragment",
+    "native_join_parameter_family.lp": "join_successor/parameter_family.lpfragment",
+    "native_oplax_total_duality.lp": "join_successor/total_duality.lpfragment",
+    "native_oplax_dual_coefficient.lp": "join_successor/dual_coefficient.lpfragment",
+    "native_negative_diagram_total.lp": "join_successor/negative_total.lpfragment",
+    "native_negative_diagram_readback.lp": "join_successor/readback.lpfragment",
+    "native_join_whole_source.lp": "join_successor/source.lpfragment",
+    "native_join_successor_dependencies.lp": "join_successor/dependencies.lpfragment"
   },
   "artifactSuffixes": {
     "constant_family_composition.lpfragment": "\n",
@@ -182,7 +189,9 @@
     "join/constant_left_hom_view.lpfragment": "\n",
     "join/projection_reindex_view.lpfragment": "\n",
     "join/section_pullback_action.lpfragment": "\n",
-    "join/section_pullback_constant.lpfragment": "\n"
+    "join/section_pullback_constant.lpfragment": "\n",
+    "join_successor/total_duality_categories.lpfragment": "\n",
+    "join_successor/total_duality_functors.lpfragment": "\n"
   },
   "artifacts": {
     "baseline.lpfragment": "f06dcbdb828eb664e1f10112e91555701a3c77c0f66195b299dade7f44cb553d",
@@ -198,7 +207,7 @@
     "constant_family_composition.lpfragment": "d156617ac7a0952031894a916e9a453da60dfbcfee6cc83ce1b41a527961c6fd",
     "cartesian_identity_action.lpfragment": "8d621d83b3c043f4e53cd5adaeef31364bc5ba12b642748da3211835b690ea5f",
     "owner_controls_unit_pending.lpfragment": "3e2d412fe48c73751256c04230b5d8fb390eb6be79ba16e679ef312db3c78091",
-    "replay.py": "e9f88cdc8123d57e31b7e5315fc6b01cfe8e99d32332f4a9ae0bcc72f022e185",
+    "replay.py": "b2c676cdcc5a3366fae5d772f7253913fd08c738336a4169982f74f9f4e683fa",
     "higher_triangle_shape.lpfragment": "bb022315738ae349ec0457d64bf8ae4e0ccced36fc1d71313dc8c357c291c02b",
     "higher_triangle_recursion.lpfragment": "a948e732037464f46e8c0371a3d292a7bfe4da69ef42e24d93337ff6b454e305",
     "higher_triangle_controls.lpfragment": "3cccb5a7689d179d306b640e9315e11cbabbceed28e91c3abd05dab641ff2bec",
@@ -294,7 +303,18 @@
     "join/constant_left_hom_view.lpfragment": "983f3aa463e8a0dcd9f6fea4926ea0a67eefabcb772f074645afb8019a9bad0d",
     "join/projection_reindex_proof.lpfragment": "83d269828254984763ca8db17b2759008f2a4e6bd3ab37f79988e382d8b1b885",
     "join/cone_extension.lpfragment": "2bd04da5be55311b0430b576013e4bbca633ef7ad78c98ff2e4dea273caeb5da",
-    "join/cone_action.lpfragment": "d18095a9eac19a70f245747510eb167d6fbd8661ed051807965d9fa6dcdb2780"
+    "join/cone_action.lpfragment": "d18095a9eac19a70f245747510eb167d6fbd8661ed051807965d9fa6dcdb2780",
+    "join_successor/total_duality_categories.lpfragment": "29bf094b7bcc701f6abda144ea6ff611e35f7f32a3443b29b49ef317342b1477",
+    "join_successor/dual_coefficient.lpfragment": "db49f5a99957d69f133e54e081aa0f15bd2e7e4632d494d50186a1749fac197f",
+    "join_successor/readback.lpfragment": "5bacda9d2612d8b63440901035446478a7174ac69a7eeaa904c582db00eb2fc2",
+    "join_successor/total_duality.lpfragment": "c3bd8ba8fe19a3278c8f1c6364ef11c02af018778fd855fa9cb41f62510e1683",
+    "join_successor/dependencies.lpfragment": "b297e98da9fb4463c4d2f7dc4acd0d0590f77132e2db7395e75f4ba350a532b5",
+    "join_successor/parameter_family.lpfragment": "5d9c8b4c35d0b9c210a14b2dcbb42d5f750391b725d76b4da60266d0154a2389",
+    "join_successor/total_duality_functors.lpfragment": "ca6e1c030657af178fa4c5e061309985d51655523116cc81b8f8d0e59d481b74",
+    "join_successor/oplax_coefficient.lpfragment": "83127e2e0b1ba974340baa98f0417a8c279262e63a9877f6517d90138c235447",
+    "join_successor/source.lpfragment": "d0de40b60e377b7dc5993f121c0d6b99bfd0600d5eae829ea98840c6b9f3ef62",
+    "join_successor/negative_total.lpfragment": "a21407f49c05d26485fa23e72221f4e0591563c4645cf8c3d9b3543f9b2a65d2",
+    "join_successor/oplax_coefficient_baseline.lpfragment": "a8b92ba3ba6c3ee47f664e2eb59a70e9d314caecdbd7ea73b9882206771f853a"
   },
   "checker": {
     "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
@@ -4439,6 +4459,337 @@
       },
       "receipt": "20261028T195117Z-cbb37fe04c374d4db8592128a79c6ffb",
       "outcome": "failed"
+    },
+    "join-parameter-family": {
+      "target": "native_join_parameter_family.lp",
+      "timeoutMs": 180000,
+      "ownerInsertions": [
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// Whole dual and postcomposition views of a constant coefficient family.\n",
+          "parentSha256": "fe85009da18343b8e5a0d70f7661a385af5b8f66cbdfb8d6d453a2cf59bee21e",
+          "fragment": "constant_family_composition.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// lhs-audit: keep 1 -- only composition inside the Cartesian coefficient.\n",
+          "parentSha256": "ddf04f7f7278d401ac4280e59916025721c0186502e077d0a4c82caa92e505ba",
+          "fragment": "cartesian_identity_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// A constant pair of represented endpoints selects the constant Hom family.",
+          "parentSha256": "60e5f964a81bac2b7ff2a6ce9a69a192bfe2aa5371ea61917646c3797e835f96",
+          "fragment": "join/constant_left_hom_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// DISPLAYED-CHAIN-1A explicit object-level bridge from a displayed functor to",
+          "parentSha256": "1417ff4bfc6ef79850c806f39d80564706bbdc8fefbdd69590cbf233e41c0f61",
+          "fragment": "join/projection_reindex_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// The source endpoint of a pulled section action agrees propositionally with",
+          "parentSha256": "67624b8e2bacd943c95e44249a9b27f7d63e909bca6ce844a0c3afe1a4cde82c",
+          "fragment": "join/section_pullback_action.lpfragment"
+        }
+      ],
+      "programOverrides": {},
+      "expectedInputs": {
+        "emdash3_2.lp": "4bee59a6cc4a75386cbbba88c76f7f94d67604c84e2d4080e7eb0a1f86eb367c",
+        "emdash3_2_dependent_simplex_bridge.lp": "d8b2b93b0211c089d196cb16834cb53c4da41c450fc1296c36e7abcafcfc8711",
+        "emdash3_2_dependent_simplex_native_dimensions.lp": "df0a14f02892394b4a96c8b80d07da81d7a45077401ae64bfcf3915ccee7705d",
+        "emdash3_2_dependent_simplex_path_associator.lp": "d33c8049058aa9f9bd383397cf82a8ebac3d10f077167088cc197f857d12519e",
+        "emdash3_2_dependent_simplex_represented_source.lp": "f9fcb665d35c62e947189ec608f5d91c3393dc91b6071f35ca791f08db0d8904",
+        "emdash3_2_diagram_evaluation.lp": "3026b38b1d1f5bb58666561669fa47c58317b237a9f547bdd5de3df2e45d5933",
+        "emdash3_2_discrete_functor_paths.lp": "68e2fe9ce130013429607c9b90617e6b6ae07477e7bafcb4c93326395c3cf858",
+        "emdash3_2_eq1_evidence_property.lp": "7d93a91d0cfb38e80905fd6f5e29a061b2888b04815999ca9d4a309d8811619c",
+        "emdash3_2_eq1_hom_action.lp": "132c1deb741003b6ad4b20a9e937f833ed1cbd6c5f28117472bcc5bb501ab257",
+        "emdash3_2_face_realization.lp": "39de45f4a546503319935f772bebf2385d31c2d1c1b51dfaad98cbb02d6403bc",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_groupoidal_object_maps.lp": "0b9cd1b89c5414e2ba38004d4c53ec3199ca6a05e1118bca014c8824d030adb1",
+        "emdash3_2_join_mapping_recursion.lp": "483deefcc6da0a9b654a5e9512f0040d896ded7aab73b7810ae4a7ee89eea702",
+        "emdash3_2_one_cat_action_paths.lp": "3adb53f5bdee3e71dd6c9c6f2e0d23ba58e7ffb0e8c06b5c35946d23e7b8d163",
+        "emdash3_2_one_cat_functor_closure.lp": "02da4792c7ed4a9ceeac9acd3ae62c19f1b116929e489e2ceface15529dba6c5",
+        "emdash3_2_path_pseudo_laxity.lp": "d9f17cfc08b4ff1668372f32671538d3bd612a280f8ef1cb5a83a8aa40b0174f",
+        "emdash3_2_semisimplicial_face_codes.lp": "7c229a1e2a318c2daf3113c64e5b96c34a85d4e296bb79e960095779408cc571",
+        "emdash3_2_semisimplicial_index.lp": "64350349a86cf54fa058687badf82352f3b5091ffc9d31c50f1a92f1f57edb7e",
+        "emdash3_2_set_path_pointwise_transformation.lp": "ccf55bd7468aef368a197f06c7931cc62b83c64eb94dfb85da831f982af832db",
+        "emdash3_2_simplex_shapes.lp": "5352c770161d53f4e067b60085494ec141bd4349427b422d3e5af01caf557c77",
+        "emdash3_2_strict_functor_actions.lp": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+        "emdash3_2_truncation_reflector.lp": "768750396af7e0576c7227418720774ab8dd9bf937ad44d6763bc89bfc1734b2",
+        "emdash3_2_walking_arrow.lp": "601555655224fbf1b4512a5158717a93d561e58836ccff498ccab27deb61eec7",
+        "emdash3_2_walking_arrow_introduction.lp": "ddabd2cfd843233790116a7880847fe9240aba183298e8b2b62279256adc6b1f",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_higher_triangle_recursion.lp": "a948e732037464f46e8c0371a3d292a7bfe4da69ef42e24d93337ff6b454e305",
+        "native_higher_triangle_shape.lp": "bb022315738ae349ec0457d64bf8ae4e0ccced36fc1d71313dc8c357c291c02b",
+        "native_join_cone_action.lp": "d18095a9eac19a70f245747510eb167d6fbd8661ed051807965d9fa6dcdb2780",
+        "native_join_cone_components.lp": "dda926526721641c5e202e9a4c4ec883a48c735831518e06c4506e5e53515031",
+        "native_join_cone_extension.lp": "2bd04da5be55311b0430b576013e4bbca633ef7ad78c98ff2e4dea273caeb5da",
+        "native_join_cross_profile.lp": "c17df48271bb10efb137fec3222d59dc525e6f21567a6e5a1d1281782211a8cc",
+        "native_join_parameter_family.lp": "5d9c8b4c35d0b9c210a14b2dcbb42d5f750391b725d76b4da60266d0154a2389"
+      },
+      "receipt": "20261028T202452Z-27e412fa1c6941ac99d9cffe028415bd",
+      "outcome": "passed-fresh"
+    },
+    "join-successor-core": {
+      "target": "native_join_whole_source.lp",
+      "timeoutMs": 180000,
+      "ownerInsertions": [
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// Whole dual and postcomposition views of a constant coefficient family.\n",
+          "parentSha256": "fe85009da18343b8e5a0d70f7661a385af5b8f66cbdfb8d6d453a2cf59bee21e",
+          "fragment": "constant_family_composition.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// lhs-audit: keep 1 -- only composition inside the Cartesian coefficient.\n",
+          "parentSha256": "ddf04f7f7278d401ac4280e59916025721c0186502e077d0a4c82caa92e505ba",
+          "fragment": "cartesian_identity_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// A constant pair of represented endpoints selects the constant Hom family.",
+          "parentSha256": "60e5f964a81bac2b7ff2a6ce9a69a192bfe2aa5371ea61917646c3797e835f96",
+          "fragment": "join/constant_left_hom_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// DISPLAYED-CHAIN-1A explicit object-level bridge from a displayed functor to",
+          "parentSha256": "1417ff4bfc6ef79850c806f39d80564706bbdc8fefbdd69590cbf233e41c0f61",
+          "fragment": "join/projection_reindex_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// The source endpoint of a pulled section action agrees propositionally with",
+          "parentSha256": "67624b8e2bacd943c95e44249a9b27f7d63e909bca6ce844a0c3afe1a4cde82c",
+          "fragment": "join/section_pullback_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "fragment": "family_dual_composition_views.lpfragment",
+          "before": "// Actual Cartesian coefficient duality inverse.",
+          "parentSha256": "4bee59a6cc4a75386cbbba88c76f7f94d67604c84e2d4080e7eb0a1f86eb367c"
+        },
+        {
+          "owner": "emdash3_2_diagram_evaluation.lp",
+          "before": "// Strict-functor identity after the source identity has lost its dual tag.",
+          "parentSha256": "3026b38b1d1f5bb58666561669fa47c58317b237a9f547bdd5de3df2e45d5933",
+          "fragment": "join_successor/total_duality_categories.lpfragment"
+        },
+        {
+          "owner": "emdash3_2_diagram_evaluation.lp",
+          "before": "// Opposite transformation profile, using the conventional omega-lax Hom.",
+          "parentSha256": "d5d3a5d809f55c99faac3d9f381a10eb773d26c8ec457e030ffeeb5f874989f1",
+          "fragment": "join_successor/total_duality_functors.lpfragment"
+        }
+      ],
+      "programOverrides": {
+        "native_oplax_coefficient.lp": "join_successor/oplax_coefficient.lpfragment",
+        "emdash3_2_sigma_fibre_inclusion.lp": "sigma_fibre_inclusion_owner.lpfragment"
+      },
+      "expectedInputs": {
+        "emdash3_2.lp": "6b7cc32edbcc08946b14dbeaf68819d65e02dfde6da26f2d09fd35d75f9c8672",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "1e6eff322f4fe135b8a18955b8abbdc424f4d18e8cfdd0ed7c97ef9543672d14",
+        "emdash3_2_dependent_simplex_bridge.lp": "d8b2b93b0211c089d196cb16834cb53c4da41c450fc1296c36e7abcafcfc8711",
+        "emdash3_2_dependent_simplex_native_dimensions.lp": "df0a14f02892394b4a96c8b80d07da81d7a45077401ae64bfcf3915ccee7705d",
+        "emdash3_2_dependent_simplex_path_associator.lp": "d33c8049058aa9f9bd383397cf82a8ebac3d10f077167088cc197f857d12519e",
+        "emdash3_2_dependent_simplex_represented_source.lp": "f9fcb665d35c62e947189ec608f5d91c3393dc91b6071f35ca791f08db0d8904",
+        "emdash3_2_diagram_evaluation.lp": "a1e3bc6f83ae80889aab83875b74943ab5bfebb393ffa17d5f66cb7adfebe40d",
+        "emdash3_2_discrete_functor_paths.lp": "68e2fe9ce130013429607c9b90617e6b6ae07477e7bafcb4c93326395c3cf858",
+        "emdash3_2_eq1_evidence_property.lp": "7d93a91d0cfb38e80905fd6f5e29a061b2888b04815999ca9d4a309d8811619c",
+        "emdash3_2_eq1_hom_action.lp": "132c1deb741003b6ad4b20a9e937f833ed1cbd6c5f28117472bcc5bb501ab257",
+        "emdash3_2_face_realization.lp": "39de45f4a546503319935f772bebf2385d31c2d1c1b51dfaad98cbb02d6403bc",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_groupoidal_object_maps.lp": "0b9cd1b89c5414e2ba38004d4c53ec3199ca6a05e1118bca014c8824d030adb1",
+        "emdash3_2_join_mapping_recursion.lp": "483deefcc6da0a9b654a5e9512f0040d896ded7aab73b7810ae4a7ee89eea702",
+        "emdash3_2_one_cat_action_paths.lp": "3adb53f5bdee3e71dd6c9c6f2e0d23ba58e7ffb0e8c06b5c35946d23e7b8d163",
+        "emdash3_2_one_cat_functor_closure.lp": "02da4792c7ed4a9ceeac9acd3ae62c19f1b116929e489e2ceface15529dba6c5",
+        "emdash3_2_path_pseudo_laxity.lp": "d9f17cfc08b4ff1668372f32671538d3bd612a280f8ef1cb5a83a8aa40b0174f",
+        "emdash3_2_semisimplicial_face_codes.lp": "7c229a1e2a318c2daf3113c64e5b96c34a85d4e296bb79e960095779408cc571",
+        "emdash3_2_semisimplicial_index.lp": "64350349a86cf54fa058687badf82352f3b5091ffc9d31c50f1a92f1f57edb7e",
+        "emdash3_2_set_path_pointwise_transformation.lp": "ccf55bd7468aef368a197f06c7931cc62b83c64eb94dfb85da831f982af832db",
+        "emdash3_2_sigma_fibre_inclusion.lp": "256bb22dff1566b7324711c3c0cef9a1ebebe2991b2dae45cb6e49cfb285818d",
+        "emdash3_2_simplex_shapes.lp": "5352c770161d53f4e067b60085494ec141bd4349427b422d3e5af01caf557c77",
+        "emdash3_2_strict_functor_actions.lp": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+        "emdash3_2_truncation_reflector.lp": "768750396af7e0576c7227418720774ab8dd9bf937ad44d6763bc89bfc1734b2",
+        "emdash3_2_walking_arrow.lp": "601555655224fbf1b4512a5158717a93d561e58836ccff498ccab27deb61eec7",
+        "emdash3_2_walking_arrow_introduction.lp": "ddabd2cfd843233790116a7880847fe9240aba183298e8b2b62279256adc6b1f",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_higher_triangle_recursion.lp": "a948e732037464f46e8c0371a3d292a7bfe4da69ef42e24d93337ff6b454e305",
+        "native_higher_triangle_shape.lp": "bb022315738ae349ec0457d64bf8ae4e0ccced36fc1d71313dc8c357c291c02b",
+        "native_join_cone_action.lp": "d18095a9eac19a70f245747510eb167d6fbd8661ed051807965d9fa6dcdb2780",
+        "native_join_cone_components.lp": "dda926526721641c5e202e9a4c4ec883a48c735831518e06c4506e5e53515031",
+        "native_join_cone_extension.lp": "2bd04da5be55311b0430b576013e4bbca633ef7ad78c98ff2e4dea273caeb5da",
+        "native_join_cross_profile.lp": "c17df48271bb10efb137fec3222d59dc525e6f21567a6e5a1d1281782211a8cc",
+        "native_join_parameter_family.lp": "5d9c8b4c35d0b9c210a14b2dcbb42d5f750391b725d76b4da60266d0154a2389",
+        "native_join_whole_source.lp": "d0de40b60e377b7dc5993f121c0d6b99bfd0600d5eae829ea98840c6b9f3ef62",
+        "native_negative_diagram_readback.lp": "5bacda9d2612d8b63440901035446478a7174ac69a7eeaa904c582db00eb2fc2",
+        "native_negative_diagram_total.lp": "a21407f49c05d26485fa23e72221f4e0591563c4645cf8c3d9b3543f9b2a65d2",
+        "native_oplax_coefficient.lp": "83127e2e0b1ba974340baa98f0417a8c279262e63a9877f6517d90138c235447",
+        "native_oplax_dual_coefficient.lp": "db49f5a99957d69f133e54e081aa0f15bd2e7e4632d494d50186a1749fac197f",
+        "native_oplax_total_duality.lp": "c3bd8ba8fe19a3278c8f1c6364ef11c02af018778fd855fa9cb41f62510e1683",
+        "native_sigma_diagram_total.lp": "11f0a969c9fdeb560a11b71e6d1fa84446f7e50e9f1b0eb0bc03ad468b433a76"
+      },
+      "receipt": "20261028T204320Z-5520c0a7ff054cdab6bbd026fc4f0f3f",
+      "outcome": "passed-fresh"
+    },
+    "join-successor-dependencies": {
+      "target": "native_join_successor_dependencies.lp",
+      "timeoutMs": 180000,
+      "ownerInsertions": [
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// Whole dual and postcomposition views of a constant coefficient family.\n",
+          "parentSha256": "fe85009da18343b8e5a0d70f7661a385af5b8f66cbdfb8d6d453a2cf59bee21e",
+          "fragment": "constant_family_composition.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// lhs-audit: keep 1 -- only composition inside the Cartesian coefficient.\n",
+          "parentSha256": "ddf04f7f7278d401ac4280e59916025721c0186502e077d0a4c82caa92e505ba",
+          "fragment": "cartesian_identity_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// A constant pair of represented endpoints selects the constant Hom family.",
+          "parentSha256": "60e5f964a81bac2b7ff2a6ce9a69a192bfe2aa5371ea61917646c3797e835f96",
+          "fragment": "join/constant_left_hom_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// DISPLAYED-CHAIN-1A explicit object-level bridge from a displayed functor to",
+          "parentSha256": "1417ff4bfc6ef79850c806f39d80564706bbdc8fefbdd69590cbf233e41c0f61",
+          "fragment": "join/projection_reindex_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// The source endpoint of a pulled section action agrees propositionally with",
+          "parentSha256": "67624b8e2bacd943c95e44249a9b27f7d63e909bca6ce844a0c3afe1a4cde82c",
+          "fragment": "join/section_pullback_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "fragment": "family_dual_composition_views.lpfragment",
+          "before": "// Actual Cartesian coefficient duality inverse.",
+          "parentSha256": "4bee59a6cc4a75386cbbba88c76f7f94d67604c84e2d4080e7eb0a1f86eb367c"
+        }
+      ],
+      "programOverrides": {
+        "native_oplax_coefficient.lp": "join_successor/oplax_coefficient_baseline.lpfragment",
+        "emdash3_2_sigma_fibre_inclusion.lp": "sigma_fibre_inclusion_owner.lpfragment"
+      },
+      "expectedInputs": {
+        "emdash3_2.lp": "6b7cc32edbcc08946b14dbeaf68819d65e02dfde6da26f2d09fd35d75f9c8672",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "1e6eff322f4fe135b8a18955b8abbdc424f4d18e8cfdd0ed7c97ef9543672d14",
+        "emdash3_2_dependent_simplex_bridge.lp": "d8b2b93b0211c089d196cb16834cb53c4da41c450fc1296c36e7abcafcfc8711",
+        "emdash3_2_dependent_simplex_native_dimensions.lp": "df0a14f02892394b4a96c8b80d07da81d7a45077401ae64bfcf3915ccee7705d",
+        "emdash3_2_dependent_simplex_path_associator.lp": "d33c8049058aa9f9bd383397cf82a8ebac3d10f077167088cc197f857d12519e",
+        "emdash3_2_dependent_simplex_represented_source.lp": "f9fcb665d35c62e947189ec608f5d91c3393dc91b6071f35ca791f08db0d8904",
+        "emdash3_2_diagram_evaluation.lp": "3026b38b1d1f5bb58666561669fa47c58317b237a9f547bdd5de3df2e45d5933",
+        "emdash3_2_discrete_functor_paths.lp": "68e2fe9ce130013429607c9b90617e6b6ae07477e7bafcb4c93326395c3cf858",
+        "emdash3_2_eq1_evidence_property.lp": "7d93a91d0cfb38e80905fd6f5e29a061b2888b04815999ca9d4a309d8811619c",
+        "emdash3_2_eq1_hom_action.lp": "132c1deb741003b6ad4b20a9e937f833ed1cbd6c5f28117472bcc5bb501ab257",
+        "emdash3_2_face_realization.lp": "39de45f4a546503319935f772bebf2385d31c2d1c1b51dfaad98cbb02d6403bc",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_groupoidal_object_maps.lp": "0b9cd1b89c5414e2ba38004d4c53ec3199ca6a05e1118bca014c8824d030adb1",
+        "emdash3_2_join_mapping_recursion.lp": "483deefcc6da0a9b654a5e9512f0040d896ded7aab73b7810ae4a7ee89eea702",
+        "emdash3_2_one_cat_action_paths.lp": "3adb53f5bdee3e71dd6c9c6f2e0d23ba58e7ffb0e8c06b5c35946d23e7b8d163",
+        "emdash3_2_one_cat_functor_closure.lp": "02da4792c7ed4a9ceeac9acd3ae62c19f1b116929e489e2ceface15529dba6c5",
+        "emdash3_2_path_pseudo_laxity.lp": "d9f17cfc08b4ff1668372f32671538d3bd612a280f8ef1cb5a83a8aa40b0174f",
+        "emdash3_2_semisimplicial_face_codes.lp": "7c229a1e2a318c2daf3113c64e5b96c34a85d4e296bb79e960095779408cc571",
+        "emdash3_2_semisimplicial_index.lp": "64350349a86cf54fa058687badf82352f3b5091ffc9d31c50f1a92f1f57edb7e",
+        "emdash3_2_set_path_pointwise_transformation.lp": "ccf55bd7468aef368a197f06c7931cc62b83c64eb94dfb85da831f982af832db",
+        "emdash3_2_sigma_fibre_inclusion.lp": "256bb22dff1566b7324711c3c0cef9a1ebebe2991b2dae45cb6e49cfb285818d",
+        "emdash3_2_simplex_shapes.lp": "5352c770161d53f4e067b60085494ec141bd4349427b422d3e5af01caf557c77",
+        "emdash3_2_strict_functor_actions.lp": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+        "emdash3_2_truncation_reflector.lp": "768750396af7e0576c7227418720774ab8dd9bf937ad44d6763bc89bfc1734b2",
+        "emdash3_2_walking_arrow.lp": "601555655224fbf1b4512a5158717a93d561e58836ccff498ccab27deb61eec7",
+        "emdash3_2_walking_arrow_introduction.lp": "ddabd2cfd843233790116a7880847fe9240aba183298e8b2b62279256adc6b1f",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_higher_triangle_recursion.lp": "a948e732037464f46e8c0371a3d292a7bfe4da69ef42e24d93337ff6b454e305",
+        "native_higher_triangle_shape.lp": "bb022315738ae349ec0457d64bf8ae4e0ccced36fc1d71313dc8c357c291c02b",
+        "native_join_cone_action.lp": "d18095a9eac19a70f245747510eb167d6fbd8661ed051807965d9fa6dcdb2780",
+        "native_join_cone_components.lp": "dda926526721641c5e202e9a4c4ec883a48c735831518e06c4506e5e53515031",
+        "native_join_cone_extension.lp": "2bd04da5be55311b0430b576013e4bbca633ef7ad78c98ff2e4dea273caeb5da",
+        "native_join_cross_profile.lp": "c17df48271bb10efb137fec3222d59dc525e6f21567a6e5a1d1281782211a8cc",
+        "native_join_parameter_family.lp": "5d9c8b4c35d0b9c210a14b2dcbb42d5f750391b725d76b4da60266d0154a2389",
+        "native_join_successor_dependencies.lp": "b297e98da9fb4463c4d2f7dc4acd0d0590f77132e2db7395e75f4ba350a532b5",
+        "native_oplax_coefficient.lp": "a8b92ba3ba6c3ee47f664e2eb59a70e9d314caecdbd7ea73b9882206771f853a"
+      },
+      "receipt": "20261028T205016Z-18c7adf1a6f04a5e9a96562b12150931",
+      "outcome": "passed-fresh"
+    },
+    "join-successor-duality-omission": {
+      "target": "native_oplax_total_duality.lp",
+      "timeoutMs": 180000,
+      "ownerInsertions": [
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// Whole dual and postcomposition views of a constant coefficient family.\n",
+          "parentSha256": "fe85009da18343b8e5a0d70f7661a385af5b8f66cbdfb8d6d453a2cf59bee21e",
+          "fragment": "constant_family_composition.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// lhs-audit: keep 1 -- only composition inside the Cartesian coefficient.\n",
+          "parentSha256": "ddf04f7f7278d401ac4280e59916025721c0186502e077d0a4c82caa92e505ba",
+          "fragment": "cartesian_identity_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// A constant pair of represented endpoints selects the constant Hom family.",
+          "parentSha256": "60e5f964a81bac2b7ff2a6ce9a69a192bfe2aa5371ea61917646c3797e835f96",
+          "fragment": "join/constant_left_hom_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// DISPLAYED-CHAIN-1A explicit object-level bridge from a displayed functor to",
+          "parentSha256": "1417ff4bfc6ef79850c806f39d80564706bbdc8fefbdd69590cbf233e41c0f61",
+          "fragment": "join/projection_reindex_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// The source endpoint of a pulled section action agrees propositionally with",
+          "parentSha256": "67624b8e2bacd943c95e44249a9b27f7d63e909bca6ce844a0c3afe1a4cde82c",
+          "fragment": "join/section_pullback_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "fragment": "family_dual_composition_views.lpfragment",
+          "before": "// Actual Cartesian coefficient duality inverse.",
+          "parentSha256": "4bee59a6cc4a75386cbbba88c76f7f94d67604c84e2d4080e7eb0a1f86eb367c"
+        }
+      ],
+      "programOverrides": {
+        "native_oplax_coefficient.lp": "join_successor/oplax_coefficient_baseline.lpfragment",
+        "emdash3_2_sigma_fibre_inclusion.lp": "sigma_fibre_inclusion_owner.lpfragment"
+      },
+      "expectedInputs": {
+        "emdash3_2.lp": "6b7cc32edbcc08946b14dbeaf68819d65e02dfde6da26f2d09fd35d75f9c8672",
+        "emdash3_2_diagram_evaluation.lp": "3026b38b1d1f5bb58666561669fa47c58317b237a9f547bdd5de3df2e45d5933",
+        "emdash3_2_discrete_functor_paths.lp": "68e2fe9ce130013429607c9b90617e6b6ae07477e7bafcb4c93326395c3cf858",
+        "emdash3_2_eq1_evidence_property.lp": "7d93a91d0cfb38e80905fd6f5e29a061b2888b04815999ca9d4a309d8811619c",
+        "emdash3_2_eq1_hom_action.lp": "132c1deb741003b6ad4b20a9e937f833ed1cbd6c5f28117472bcc5bb501ab257",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_groupoidal_object_maps.lp": "0b9cd1b89c5414e2ba38004d4c53ec3199ca6a05e1118bca014c8824d030adb1",
+        "emdash3_2_one_cat_action_paths.lp": "3adb53f5bdee3e71dd6c9c6f2e0d23ba58e7ffb0e8c06b5c35946d23e7b8d163",
+        "emdash3_2_one_cat_functor_closure.lp": "02da4792c7ed4a9ceeac9acd3ae62c19f1b116929e489e2ceface15529dba6c5",
+        "emdash3_2_set_path_pointwise_transformation.lp": "ccf55bd7468aef368a197f06c7931cc62b83c64eb94dfb85da831f982af832db",
+        "emdash3_2_strict_functor_actions.lp": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_oplax_total_duality.lp": "c3bd8ba8fe19a3278c8f1c6364ef11c02af018778fd855fa9cb41f62510e1683"
+      },
+      "receipt": "20261028T205351Z-f03bee46bb5d4c3281a6cde81a0171ef",
+      "outcome": "failed"
     }
   },
   "qualification": {
@@ -5393,7 +5744,7 @@
       "disposition": "retained-endpoint identity comparison failed; production-core replay reproduces failure"
     }
   ],
-  "selectedContinuationMode": "join-core",
+  "selectedContinuationMode": "join-successor-core",
   "connectingQualification": {
     "status": "isolated structural Cartesian duality coefficient; derived negative-Sigma arrow comparison, whole connecting transformation and whole raw modification; required triangle boundary identifications and Phi remain open",
     "selectedReceipt": "20261028T140502Z-cded9735e2554534a181794151d99802",
@@ -5714,6 +6065,91 @@
       "receipt": "20261028T195117Z-cbb37fe04c374d4db8592128a79c6ffb",
       "status": "pending",
       "reason": "The actual strict-functor Hom image of the intrinsic join cross cell is constructed, but its mapped composite boundary does not convert to the named triangle composite. The asserted cell equality was not reached as a same-type comparison. No filler collapse, equality payload or nerve inverse is added."
+    }
+  ],
+  "joinSuccessorQualification": {
+    "status": "whole parameterized cone constructor, negative Sigma/oplax diagram comparison, and canonical native arrow diagram; final join realizer assembly still open",
+    "receipt": "20261028T204320Z-5520c0a7ff054cdab6bbd026fc4f0f3f",
+    "inputCount": 44,
+    "wallSeconds": 173.75052040605806,
+    "maxRssKiB": 325240,
+    "derived": [
+      "generic K-family of oplax join diagrams via cone construction in Functor_cat(K,C) and mixed exchange",
+      "whole shape-functor readback and retention of whole lax transformations/modifications",
+      "O(G_S(C)) -> G_O(S)(O(C)) as OddDual_func of existing TotalOp_func_func",
+      "negative Sigma/diagram comparison via the positive Sigma comparison and two coordinated total reversals",
+      "fixed-fibre decoded diagram computes on objects and arrows and retains whole Hom action",
+      "canonical native parameter category, apex, native-arrow diagram and whole S-indexed source/target families"
+    ],
+    "structural": [
+      "commutation comparisons for total and odd/even duality on categories and actual strict functors; proof-time only",
+      "Cartesian naturality root of the computed oplax diagram-duality map, with computed components"
+    ],
+    "reused": [
+      "existing Cartesian oplax coefficient body with its unnecessary triangle-realizer import removed",
+      "previously qualified family-duality composition views",
+      "previously qualified Sigma fibre-introduction owner"
+    ],
+    "notEstablished": [
+      "whole source-family equality with the constant apex family",
+      "canonical PathOut diagram in the parameter functor category and final join realizer",
+      "actual join-cell image conversion retained from join-core",
+      "whole geometric/native inverse laws, index and production promotion"
+    ],
+    "next": "Assemble the two whole constructions through the canonical source/apex boundary and the native universal transformation; no external equality or comparison arguments."
+  },
+  "joinSuccessorWarnings": {
+    "baselineReceipt": "20261028T205016Z-18c7adf1a6f04a5e9a96562b12150931",
+    "selectedReceipt": "20261028T204320Z-5520c0a7ff054cdab6bbd026fc4f0f3f",
+    "categories": {
+      "unjoinable critical pair": 2439,
+      "replaceable pattern variable": 181
+    },
+    "categoryDelta": {},
+    "termHeadDelta": {},
+    "ruleFamilyDelta": {},
+    "parserIssues": {},
+    "mappedLocationChanges": {
+      "removed": {
+        "emdash3_2_sigma_fibre_inclusion.lp:44": 2
+      },
+      "added": {
+        "native_higher_triangle_shape.lp:35": 1,
+        "native_higher_triangle_shape.lp:38": 1
+      }
+    },
+    "disposition": "The same two Sigma-introduction/labelled-singleton identity peaks are reported at the later imported owner in each scope. Other mapped locations, counts, term heads and rule families agree. No confluence certificate or production promotion."
+  },
+  "joinSuccessorAttempts": [
+    {
+      "receipt": "20261028T202911Z-f7cdf3e28c7042f5a274add8006fcde7",
+      "status": "timeout",
+      "reason": "90-second limit reached during existing diagram imports, before the new map consumer; explicit 180-second replay kept the 2 GiB cap."
+    },
+    {
+      "receipt": "20261028T203217Z-c86fee91932e4f52b94d645a3ca5036c",
+      "status": "runtime-comparison-rejected",
+      "reason": "Literal runtime equality between commuting duality presentations is not the selected contract. The actual map already typed; its typed proof-time comparison passes subsequently."
+    },
+    {
+      "receipt": "20261028T203505Z-452959826d664f25a27cb03db819e9f0",
+      "status": "passed",
+      "reason": "Typed object presentation, actual nonidentity oplax-transfor action and changed-transfor/wrong-index controls."
+    },
+    {
+      "receipt": "20261028T203734Z-4e13a661416241db97936dcfd9bf4855",
+      "status": "passed",
+      "reason": "Derived whole negative Sigma/diagram comparison before the broader join coupling."
+    },
+    {
+      "receipt": "20261028T203921Z-90d74c82de674fc99c1218086b72ba36",
+      "status": "passed",
+      "reason": "Fixed-fibre whole diagram and Hom readback before the added arrow observation; the final selected scope includes that arrow observation."
+    },
+    {
+      "receipt": "20261028T205351Z-f03bee46bb5d4c3281a6cde81a0171ef",
+      "status": "expected-failure",
+      "reason": "With all four new duality commutation views removed, the whole map declaration fails at exactly the three O/Odd category-presentation constraints; no inverse or cell collapse is inferred."
     }
   ]
 }

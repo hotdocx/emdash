@@ -16,7 +16,7 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
 | Cubical | Whole native/geometric maps at every dimension; both zero inverses; variable-dimensional iterated-walking retraction; nonidentity higher-cell consumers. | Whole native walking reconstruction and mixed-evaluation/positive closure cancellation with the actual maps. |
-| Simplicial | Internal Nat recursion of native coefficients, whole map action and 3-cell filler functors; generic terminal-join cone extension and nonidentity cross-section computation; triangle connecting map and Ψ retained. | Internalize the geometric successor in apex and diagram and compare it with Step; retain the actual join-cell image, Ψ-to-Φ, inverse and index obligations. |
+| Simplicial | Internal Nat recursion, whole map action and 3-cell filler functors; parameterized join cone, negative Sigma/diagram comparison and canonical native-arrow diagram; triangle connecting map and Ψ retained. | Assemble the whole source/apex boundary and canonical PathOut diagram into the final join realizer; retain the actual join-cell image, Ψ-to-Φ, inverse and index obligations. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
 The [terminal-join audit](../emdash2/audits/native_nerve_foundations/simplex_core/join/README.md)
@@ -26,6 +26,14 @@ provides the next concrete object computation: `D:S→PathOut_C(x)` determines
 profile still need qualification; do not turn that signature into an assumed
 equivalence. Prepending versus the existing simplex's appending convention
 also needs an explicit comparison if both presentations are retained.
+
+The [whole successor tranche](../emdash2/audits/native_nerve_foundations/simplex_core/join_successor/README.md)
+now constructs `S⁻(G_S∘E)→G_S(S⁻E)` for arbitrary admitted E and shape S.
+At E=P_C this gives a canonical diagram of native arrows over the full
+parameter category. The parameterized cone also checks for whole coherent
+inputs in Functor_cat(K,C). Their final assembly needs the whole constant-apex
+boundary and the native universal transformation; the realizer is not yet
+obtained merely from these two signatures.
 
 Next implementation order:
 

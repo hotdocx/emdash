@@ -1,0 +1,51 @@
+/* Whole parameterized cone, constructed in the ordinary lax mapping
+   category and exchanged through the existing opposite diagram profile. */
+require open emdash.native_join_cone_action;
+require open emdash.emdash3_2_diagram_evaluation;
+
+symbol native_join_parameter_family [K S C : Cat]
+  (F : τ (Functor K C))
+  (D : τ (Functor S (@PathOut_cat (Functor_cat K C) F)))
+  : τ (Functor K (Functor_oplax_cat (native_join_cone_cat S) C))
+≔ @diagram_family_shape_func (native_join_cone_cat S) K C
+    (@native_cone_extension S (Functor_cat K C) F D);
+
+// Recover the complete shape functor, including its K-transformations.
+symbol native_join_parameter_readback [K S C : Cat]
+  (F : τ (Functor K C))
+  (D : τ (Functor S (@PathOut_cat (Functor_cat K C) F)))
+  : τ (@= (Functor (native_join_cone_cat S) (Functor_cat K C))
+      (@diagram_oplax_family_shape_func K (native_join_cone_cat S) C
+        (@native_join_parameter_family K S C F D))
+      (@native_cone_extension S (Functor_cat K C) F D))
+≔ @eq_refl _ _;
+
+symbol native_join_triangle_family [K C : Cat]
+  (F0 F1 F2 : τ (Functor K C))
+  (a : τ (@Transf K C F0 F1)) (b : τ (@Transf K C F0 F2))
+  (c : τ (@Transf K C F1 F2))
+  (phi : τ (Hom (@Transf_cat K C F0 F2)
+      (@comp_fapp0 (Functor_cat K C) F0 F1 F2 c a) b))
+  : τ (Functor K (Functor_oplax_cat (native_join_cone_cat WalkingArrow_cat) C))
+≔ @native_join_parameter_family K WalkingArrow_cat C F0
+    (@native_cone_path_diagram (Functor_cat K C) F0 F1 F2 a b c phi);
+
+// The recovered cross edge is the original whole lax transformation a.
+assert [K C : Cat] (F0 F1 F2 : τ (Functor K C))
+  (a : τ (@Transf K C F0 F1)) (b : τ (@Transf K C F0 F2))
+  (c : τ (@Transf K C F1 F2))
+  (phi : τ (Hom (@Transf_cat K C F0 F2)
+      (@comp_fapp0 (Functor_cat K C) F0 F1 F2 c a) b)) ⊢
+  @fapp1_fapp0 (native_join_cone_cat WalkingArrow_cat) (Functor_cat K C)
+    (@diagram_oplax_family_shape_func K (native_join_cone_cat WalkingArrow_cat) C
+      (@native_join_triangle_family K C F0 F1 F2 a b c phi))
+    (native_join_apex WalkingArrow_cat) (@native_join_vertex WalkingArrow_cat walking_arrow_src)
+    (@native_join_cross_arrow WalkingArrow_cat walking_arrow_src) ≡ a;
+
+// The supplied cross section retains the whole modification phi.
+assert [K C : Cat] (F0 F1 F2 : τ (Functor K C))
+  (a : τ (@Transf K C F0 F1)) (b : τ (@Transf K C F0 F2))
+  (c : τ (@Transf K C F1 F2))
+  (phi : τ (Hom (@Transf_cat K C F0 F2)
+      (@comp_fapp0 (Functor_cat K C) F0 F1 F2 c a) b)) ⊢
+  @native_cone_path_cross_cell (Functor_cat K C) F0 F1 F2 a b c phi ≡ phi;

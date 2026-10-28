@@ -1,0 +1,47 @@
+/* Total reversal changes both the diagram index and target. */
+require open emdash.emdash3_2_diagram_evaluation;
+
+symbol native_oplax_total_dual (S C : Cat)
+  : τ (Functor (TotalOp_cat (Functor_oplax_cat S C))
+      (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat C)))
+≔ @OddDual_func
+    (TotalOp_cat (Functor_cat (OddDual_cat S) (OddDual_cat C)))
+    (Functor_cat (TotalOp_cat (OddDual_cat S)) (TotalOp_cat (OddDual_cat C)))
+    (TotalOp_func_func (OddDual_cat S) (OddDual_cat C));
+
+// Object presentation uses the declared commuting-duality comparison;
+// it is proof-time agreement, not a new runtime normal form.
+symbol native_oplax_total_dual_object_path [S C : Cat] (F : τ (Functor S C))
+  : τ (@= (Obj (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat C)))
+      (@fapp0 (TotalOp_cat (Functor_oplax_cat S C))
+        (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat C))
+        (native_oplax_total_dual S C) (@OddDual_func S C F))
+      (@OddDual_func (TotalOp_cat S) (TotalOp_cat C) (@TotalOp_func S C F)))
+≔ @eq_refl (Obj (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat C)))
+    (@fapp0 (TotalOp_cat (Functor_oplax_cat S C))
+      (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat C))
+      (native_oplax_total_dual S C) (@OddDual_func S C F));
+
+// The original oplax transfor is retained by the actual whole Hom map.
+symbol native_oplax_total_dual_cell [S C : Cat] (F G : τ (Functor S C))
+  (eta : τ (@Transf_oplax S C F G))
+  : τ (@Transf_oplax (TotalOp_cat S) (TotalOp_cat C)
+      (@TotalOp_func S C G) (@TotalOp_func S C F))
+≔ @fapp1_fapp0 _ _ (native_oplax_total_dual S C)
+    (@OddDual_func S C G) (@OddDual_func S C F) eta;
+
+assert [S C : Cat] (F G : τ (Functor S C))
+  (eta : τ (@Transf_oplax S C F G)) ⊢
+  @native_oplax_total_dual_cell S C F G eta
+  ≡ @TotalOp_transf (OddDual_cat S) (OddDual_cat C)
+      (@OddDual_func S C G) (@OddDual_func S C F) eta;
+assertnot [S C : Cat] (F G : τ (Functor S C))
+  (eta theta : τ (@Transf_oplax S C F G)) ⊢
+  @native_oplax_total_dual_cell S C F G eta
+  ≡ @TotalOp_transf (OddDual_cat S) (OddDual_cat C)
+      (@OddDual_func S C G) (@OddDual_func S C F) theta;
+
+// Do not silently identify the dual indexing shape with the original.
+assertnot [S C : Cat] ⊢ native_oplax_total_dual S C
+  : τ (Functor (TotalOp_cat (Functor_oplax_cat S C))
+      (Functor_oplax_cat S (TotalOp_cat C)));

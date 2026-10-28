@@ -23,12 +23,19 @@ source/target transformations versus id_vertex0 and β₁₂. These must identif
 consumer also qualifies a narrower duality-view matcher; the broad predecessor
 is retained as a failing regression, not the selected implementation.
 
+The [whole join-successor ingredients](../emdash2/audits/native_nerve_foundations/simplex_core/join_successor/README.md)
+now include a K-parameterized cone and a defined negative Sigma/oplax-diagram
+comparison, yielding the canonical native-arrow diagram at arbitrary shape S.
+Its source/target families and fixed-fibre object/arrow computation check.
+The next boundary is the whole source/constant-apex comparison and canonical
+PathOut assembly, not a supplied join inverse or a new equality payload.
+
 The [internal native level recursion](../emdash2/audits/native_nerve_foundations/simplex_core/recursive/README.md)
 now checks at variable dimension, with actual map computation and a whole
 3-cell filler functor. The [generic terminal-join cone extension](../emdash2/audits/native_nerve_foundations/simplex_core/join/README.md)
 now supplies its geometric successor's proposed object computation, with
-nonidentity cross-section action and both actual triangle-shape maps. Next
-internalize the action in apex and diagram and qualify the comparison profile.
+nonidentity cross-section action and both actual triangle-shape maps. The
+whole ingredients above advance its apex/diagram assembly.
 The action-derived join-cell image has a separate pending boundary conversion;
 full inverse/index laws remain open.
 

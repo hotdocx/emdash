@@ -1,0 +1,6 @@
+// Total reversal commutes with the alternating dualities. These are
+// structural whole-presentation comparisons; no object-level identification.
+unif_rule OddDual_cat (CoAbove2_cat (Op_cat $A))
+  ≡ CoAbove2_cat (Op_cat (OddDual_cat $B)) ↪ [ $A ≡ $B ];
+unif_rule EvenDual_cat (CoAbove2_cat (Op_cat $A))
+  ≡ CoAbove2_cat (Op_cat (EvenDual_cat $B)) ↪ [ $A ≡ $B ];

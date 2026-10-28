@@ -1,0 +1,8 @@
+// The same commuting presentations on an actual strict functor. Retain
+// the functor and both endpoints; no inverse is inferred from its action.
+unif_rule @OddDual_func _ _ (@CoAbove2_func _ _ (@Op_func $A $B $F))
+  ≡ @CoAbove2_func _ _ (@Op_func _ _ (@OddDual_func $A0 $B0 $G))
+  ↪ [ $A0 ≡ $A; $B0 ≡ $B; $G ≡ $F ];
+unif_rule @EvenDual_func _ _ (@CoAbove2_func _ _ (@Op_func $A $B $F))
+  ≡ @CoAbove2_func _ _ (@Op_func _ _ (@EvenDual_func $A0 $B0 $G))
+  ↪ [ $A0 ≡ $A; $B0 ≡ $B; $G ≡ $F ];

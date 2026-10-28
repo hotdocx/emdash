@@ -1,0 +1,39 @@
+/* Fixed-fibre diagram observation of the whole negative total map. */
+require open emdash.native_negative_diagram_total;
+require open emdash.emdash3_2_sigma_fibre_inclusion;
+
+symbol native_negative_diagram_readback [K S : Cat] (E : τ (Catd K))
+  (k : τ (Obj K)) (D : τ (Functor S (Fibre_cat E k)))
+  : τ (Functor S (TotalOp_cat (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K E))))
+≔ @OddDual_func (OddDual_cat S)
+    (OddDual_cat (TotalOp_cat (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K E))))
+    (@fapp0 _ _ (@native_negative_diagram_total K S E)
+      (@Struct_sigma (Obj K)
+        (λ x : τ (Obj K), Obj (Functor_oplax_cat S (Fibre_cat E x)))
+        k (@OddDual_func S (Fibre_cat E k) D)));
+
+assert [K S : Cat] (E : τ (Catd K)) (k : τ (Obj K))
+  (D : τ (Functor S (Fibre_cat E k))) (s : τ (Obj S)) ⊢
+  fapp0 (@native_negative_diagram_readback K S E k D) s
+  ≡ @Struct_sigma (Obj K) (λ x : τ (Obj K), Obj (Fibre_cat E x)) k (fapp0 D s);
+
+// The whole Hom map of the resulting diagram remains available.
+symbol native_negative_diagram_readback_hom [K S : Cat] (E : τ (Catd K))
+  (k : τ (Obj K)) (D : τ (Functor S (Fibre_cat E k))) (s t : τ (Obj S))
+  : τ (Functor (Hom_cat S s t)
+      (Hom_cat (TotalOp_cat (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K E)))
+        (Struct_sigma k (fapp0 D s)) (Struct_sigma k (fapp0 D t))))
+≔ @fapp1_func _ _ (@native_negative_diagram_readback K S E k D) s t;
+
+// Capped arrow observation is staged after the whole Hom declaration.
+symbol native_negative_diagram_readback_arrow [K S : Cat] (E : τ (Catd K))
+  (k : τ (Obj K)) (D : τ (Functor S (Fibre_cat E k)))
+  [s t : τ (Obj S)] (p : τ (Hom S s t))
+  : τ (Hom (TotalOp_cat (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K E)))
+      (Struct_sigma k (fapp0 D s)) (Struct_sigma k (fapp0 D t)))
+≔ fapp0 (@native_negative_diagram_readback_hom K S E k D s t) p;
+
+assert [K S : Cat] (E : τ (Catd K)) (k : τ (Obj K))
+  (D : τ (Functor S (Fibre_cat E k))) [s t : τ (Obj S)] (p : τ (Hom S s t)) ⊢
+  sigma_Snd (@native_negative_diagram_readback_arrow K S E k D s t p)
+  ≡ @fapp1_fapp0 S (Fibre_cat E k) D s t p;

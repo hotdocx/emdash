@@ -63,10 +63,22 @@ original nonidentity α compute. The 24-input isolated check passes in 44.715s
 of the join's extracted cell still has an unresolved composite-boundary
 conversion; that is separate from the passing supplied-cross computation.
 
-**Next internalize the geometric successor and its whole comparison with the
-native step.** Qualify the action in both the apex and diagram, using the
-generic cone extension as its object computation. Do not infer higher
-universality from older “ordinary simplex” prose or supply a nerve inverse.
+The [whole successor ingredients](../emdash2/audits/native_nerve_foundations/simplex_core/join_successor/README.md)
+now check: a K-parameterized cone, the defined negative Sigma/oplax-diagram
+comparison at arbitrary S and E, and the canonical native-arrow diagram with
+whole source/target families. Fixed-fibre diagram objects and arrows retain
+the original input. The 44-input combined scope passes in 173.751s / 325,240
+KiB; warning counts/families match its 39-input existing-owner baseline.
+Commuting duality views and the Cartesian naturality root have explicit
+structural status; the subsequent maps are derived. The index reverses along
+with the target in the intermediate diagram-duality map.
+
+**Next assemble the canonical PathOut diagram and the final join realizer.**
+Compare the whole source family with the constant apex family, then use the
+native universal transformation and the checked parameterized cone. No
+equality proof or independent comparison may become an operational input.
+Do not infer higher universality from older “ordinary simplex” prose or
+supply a nerve inverse.
 Uniform geometric maps, inverse laws and the simplicial index remain unproved.
 The recorded cell-image, deep 3-cell readback and literal unit/composite
 normalization obligations must not delay independent whole-core construction.

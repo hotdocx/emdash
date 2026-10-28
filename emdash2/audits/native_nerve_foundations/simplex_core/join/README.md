@@ -101,6 +101,12 @@ authoring errors are distinguished from semantic and computational evidence.
 
 ## Next whole interface
 
+The [successor continuation](../join_successor/README.md) now checks both a
+parameterized cone and the generic negative Sigma/diagram comparison. It
+constructs the canonical native-arrow diagram and its whole source/target
+families. The source/constant-apex boundary and final PathOut assembly remain
+open; the candidate below has not been replaced by an assumed equivalence.
+
 Write G_S(C) for the existing oplax diagram category and P_C for the whole
 PathOut family. The next candidate to qualify is
 

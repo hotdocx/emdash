@@ -28,6 +28,15 @@ the geometric successor in both apex and diagram with the required higher
 profile. Keep the cell-image, whole equivalence and index laws as explicit
 later refinements, rather than restarting point-only tests.
 
+The [whole successor tranche](../emdash2/audits/native_nerve_foundations/simplex_core/join_successor/README.md)
+now adds the parameterized cone, generic negative Sigma/diagram comparison,
+and canonical native-arrow diagram with whole source/target families. The
+44-input scope passes in 173.751s with original object/arrow readback and
+nonidentity-transfor/shape controls. Its structural duality/naturality inputs
+are distinguished from the derived maps. Next compare the whole source with
+the constant apex and assemble the canonical PathOut diagram; the final join
+realizer and inverse/index laws are still unconstructed.
+
 The [native all-flags triangle core](../emdash2/audits/native_nerve_foundations/simplex_core/README.md)
 now passes in an isolated 44-input scope, including whole edge projections
 and the actual directed interchanger. The new arrow coefficient is structural;

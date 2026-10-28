@@ -9,10 +9,11 @@ Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 Current continuation, 2026-10-28: the [native simplex core](simplex_core/README.md)
 now includes the higher triangle, whole connecting map and modification,
 internal Nat recursion of native coefficients, and a whole 3-cell filler
-consumer. The [terminal-join cone](simplex_core/join/README.md) supplies the
-next geometric object computation. Next internalize its action in apex and
-diagram; the actual join-cell image, whole inverse and index laws remain
-open. Earlier qualification scopes below retain their historical meaning.
+consumer. The [whole successor ingredients](simplex_core/join_successor/README.md)
+now supply a parameterized cone and canonical native-arrow diagram at every
+shape S. Next assemble the whole constant-apex boundary and PathOut diagram;
+the actual join-cell image, whole inverse and index laws remain open.
+Earlier qualification scopes below retain their historical meaning.
 
 ## Current priority and retained latest experiment
 

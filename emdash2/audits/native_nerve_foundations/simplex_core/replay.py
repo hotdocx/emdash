@@ -44,7 +44,9 @@ def main() -> int:
                                           "recursive-dependencies", "recursive-composition-proof",
                                           "recursive-filler-omission", "recursive-deep-readback-pending",
                                           "join-core", "join-dependencies", "join-projection-proof",
-                                          "join-action-omission", "join-cell-image-pending"),
+                                          "join-action-omission", "join-cell-image-pending",
+                                          "join-parameter-family", "join-successor-core",
+                                          "join-successor-dependencies", "join-successor-duality-omission"),
                         default="qualification")
     parser.add_argument("--assemble-only", action="store_true")
     args = parser.parse_args()
