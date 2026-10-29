@@ -1,0 +1,44 @@
+/* Ambient displayed maps: fixed postcomposition of totalization.
+   The proof uses the strict Sigma functor and the existing constant-map cut. */
+require open emdash.emdash3_2_strict_functor_actions;
+
+// Stage the existing projection view before a particular U can normalize.
+symbol native_sigma_const_target_view [K B : Cat]
+  (E : τ (Catd K)) (U : τ (@Functord K E (@Const_catd K B)))
+  : τ (@= (Functor (@Sigma_cat K E) B)
+      (@comp_cat_fapp0 (@Sigma_cat K E) (@Sigma_cat K (@Const_catd K B)) B
+        (@Product_projR_func K B) (@sigma_map_func K E (@Const_catd K B) U))
+      (@sigma_const_target_func K E B U))
+≔ @eq_refl (Functor (@Sigma_cat K E) B) (@sigma_const_target_func K E B U);
+
+symbol native_constant_family_map [K A B : Cat] (F : τ (Functor A B))
+  : τ (@Functord K (@Const_catd K A) (@Const_catd K B))
+≔ @strict_transfor K Cat_cart (@Const_catd K A) (@Const_catd K B)
+    (@Const_transf K Cat_cart A B F);
+
+symbol native_positive_total_postcomp_path [K A B : Cat]
+  (E : τ (Catd K)) (U : τ (@Functord K E (@Const_catd K A)))
+  (F : τ (Functor A B))
+  : τ (@= (Functor (@Sigma_cat K E) B)
+      (@sigma_const_target_func K E B
+        (@comp_fapp0 (Catd_cat K) E (@Const_catd K A) (@Const_catd K B)
+          (@native_constant_family_map K A B F) U))
+      (@comp_cat_fapp0 (@Sigma_cat K E) A B F (@sigma_const_target_func K E A U)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap
+      (Functor (@Sigma_cat K E) (@Sigma_cat K (@Const_catd K B)))
+      (Functor (@Sigma_cat K E) B)
+      (λ H, @comp_cat_fapp0 (@Sigma_cat K E) (@Sigma_cat K (@Const_catd K B)) B
+        (@Product_projR_func K B) H)
+      _ _
+      (@functor_composition_path (Catd_cat K) Cat_cat (Sigma_func K)
+        E (@Const_catd K A) (@Const_catd K B) (@native_constant_family_map K A B F) U))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor (@Sigma_cat K (@Const_catd K A)) B)
+        (Functor (@Sigma_cat K E) B)
+        (λ H, @comp_cat_fapp0 (@Sigma_cat K E) (@Sigma_cat K (@Const_catd K A)) B H
+          (@sigma_map_func K E (@Const_catd K A) U))
+        _ _ (@native_sigma_const_target_view K B (@Const_catd K A) (@native_constant_family_map K A B F)))
+      (@eq_ap (Functor (@Sigma_cat K E) A) (Functor (@Sigma_cat K E) B)
+        (λ H, @comp_cat_fapp0 (@Sigma_cat K E) A B F H)
+        _ _ (@native_sigma_const_target_view K A E U)));

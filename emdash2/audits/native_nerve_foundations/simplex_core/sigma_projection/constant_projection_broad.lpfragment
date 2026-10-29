@@ -1,0 +1,10 @@
+// Constant-family Sigma has already reduced to a product. Keep the whole
+// Sigma projection stable; refine its Hom action by the existing product
+// projection so the erased Sigma source tag does not hide base computation.
+// lhs-audit: keep 1,2 -- actual product source/base target eliminate untyped metadata overlaps.
+rule @fapp1_func (Product_cat $K $A) $K (@Sigma_proj1_func $K (@Const_catd $K $A)) $q $r
+  ↪ @Product_projL_func (Hom_cat $K (sigma_Fst $q) (sigma_Fst $r))
+      (Hom_cat $A (sigma_Snd $q) (sigma_Snd $r));
+// lhs-audit: keep 1,2 -- same measured source/target guard for the capped projection.
+rule @fapp1_fapp0 (Product_cat $K $A) $K (@Sigma_proj1_func $K (@Const_catd $K $A)) _ _ $p
+  ↪ sigma_Fst $p;

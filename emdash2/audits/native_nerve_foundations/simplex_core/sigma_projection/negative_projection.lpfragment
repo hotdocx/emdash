@@ -1,0 +1,18 @@
+/* Whole negative-total projection, using the actual dual functors. */
+require open emdash.native_sigma_intro_projection_derived;
+
+symbol native_sigma_negative_base_path [K : Cat] (E : τ (Catd K)) (k : τ (Obj K))
+  : τ (@= (Functor (Fibre_cat E k) (Op_cat K))
+      (@comp_cat_fapp0 (Fibre_cat E k)
+        (TotalOp_cat (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K E))) (Op_cat K)
+        (@TotalOp_func (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K E)) (CoAbove2_cat K)
+          (@Sigma_proj1_func (CoAbove2_cat K) (@TotalOp_catd K E)))
+        (@TotalOp_func (Fibre_cat (@TotalOp_catd K E) k)
+          (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K E))
+          (@sigma_intro_tapp0_func (CoAbove2_cat K) (@TotalOp_catd K E) k)))
+      (@Const_func (Fibre_cat E k) (Op_cat K) k))
+≔ @eq_ap
+    (Functor (Fibre_cat (@TotalOp_catd K E) k) (CoAbove2_cat K))
+    (Functor (Fibre_cat E k) (Op_cat K))
+    (λ F, @TotalOp_func (Fibre_cat (@TotalOp_catd K E) k) (CoAbove2_cat K) F)
+    _ _ (@native_sigma_intro_base_path (CoAbove2_cat K) (@TotalOp_catd K E) k);

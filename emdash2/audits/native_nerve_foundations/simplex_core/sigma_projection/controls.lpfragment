@@ -1,0 +1,28 @@
+require open emdash.native_sigma_intro_projection_derived;
+require open emdash.native_join_whole_source;
+
+// The outer Cartesian-family profile does not strictify the base-K cell.
+assert [K A : Cat] (x : τ (Obj K)) (u : τ (Obj A)) (p : τ (Hom K x x)) ⊢
+  @fapp1_fapp0 (@Sigma_cat K (@Const_catd K A)) K
+    (@Sigma_proj1_func K (@Const_catd K A))
+    (Struct_sigma x u) (Struct_sigma x u)
+    (@fdapp1_int_cell K (@Const_catd K A)
+      (@Const_catd K (@Sigma_cat K (@Const_catd K A)))
+      (@sigma_intro_transf K (@Const_catd K A)) x x p u) ≡ p;
+assertnot [K A : Cat] (x : τ (Obj K)) (u : τ (Obj A)) (p : τ (Hom K x x)) ⊢
+  @fapp1_fapp0 (@Sigma_cat K (@Const_catd K A)) K
+    (@Sigma_proj1_func K (@Const_catd K A))
+    (Struct_sigma x u) (Struct_sigma x u)
+    (@fdapp1_int_cell K (@Const_catd K A)
+      (@Const_catd K (@Sigma_cat K (@Const_catd K A)))
+      (@sigma_intro_transf K (@Const_catd K A)) x x p u) ≡ @id K x;
+
+// Fixed postcomposition retains the actual outer functor, even for lax U.
+assertnot [K A B : Cat] (E : τ (Catd K))
+  (U : τ (@Functord K E (@Const_catd K A))) (F G : τ (Functor A B)) ⊢
+  @native_positive_total_postcomp_path K A B E U F
+  : τ (@= (Functor (@Sigma_cat K E) B)
+      (@sigma_const_target_func K E B
+        (@comp_fapp0 (Catd_cat K) E (@Const_catd K A) (@Const_catd K B)
+          (@native_constant_family_map K A B F) U))
+      (@comp_cat_fapp0 (@Sigma_cat K E) A B G (@sigma_const_target_func K E A U)));

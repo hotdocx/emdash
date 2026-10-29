@@ -37,6 +37,16 @@ are distinguished from the derived maps. Next compare the whole source with
 the constant apex and assemble the canonical PathOut diagram; the final join
 realizer and inverse/index laws are still unconstructed.
 
+The [Sigma projection support](../emdash2/audits/native_nerve_foundations/simplex_core/sigma_projection/README.md)
+now derives fixed postcomposition, whole primitive fibre projection and its
+negative/apex-fibre instances. The structural introduction profile is strict
+only in Cartesian family maps; its base-K comparison remains lax. The
+53-input scope passes in 63.185s / 326,196 KiB, with unchanged mapped warnings.
+The constant-family runtime repair is restricted to visible arrow constructors.
+The broader first-Hom/product fold is unselected after its overlap review.
+Whole source/apex assembly remains required; no equality proof becomes an
+operational argument and no new inverse is assumed.
+
 The [native all-flags triangle core](../emdash2/audits/native_nerve_foundations/simplex_core/README.md)
 now passes in an isolated 44-input scope, including whole edge projections
 and the actual directed interchanger. The new arrow coefficient is structural;

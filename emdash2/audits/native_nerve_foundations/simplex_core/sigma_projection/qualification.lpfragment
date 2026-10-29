@@ -1,0 +1,16 @@
+/* Actual native apex, restricted to its whole diagram fibre. */
+require open emdash.native_sigma_intro_projection_controls;
+require open emdash.native_sigma_negative_projection;
+
+symbol native_join_apex_fibre_path (S C : Cat) (x : τ (Obj C))
+  : τ (@= (Functor (Functor_oplax_cat S (@PathOut_cat C x)) C)
+      (@comp_cat_fapp0 (Functor_oplax_cat S (@PathOut_cat C x)) (native_join_parameter_cat S C) C
+        (native_join_apex_func S C)
+        (@TotalOp_func (TotalOp_cat (Functor_oplax_cat S (@PathOut_cat C x)))
+          (@Sigma_cat (TotalOp_cat C)
+            (@TotalOp_catd (Op_cat C) (@native_sigma_diagram_family (Op_cat C) S (@PathOut_cat_func C))))
+          (@sigma_intro_tapp0_func (TotalOp_cat C)
+            (@TotalOp_catd (Op_cat C) (@native_sigma_diagram_family (Op_cat C) S (@PathOut_cat_func C))) x)))
+      (@Const_func (Functor_oplax_cat S (@PathOut_cat C x)) C x))
+≔ @native_sigma_negative_base_path (Op_cat C)
+    (@native_sigma_diagram_family (Op_cat C) S (@PathOut_cat_func C)) x;

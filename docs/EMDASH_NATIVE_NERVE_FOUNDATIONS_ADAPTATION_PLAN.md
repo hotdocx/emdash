@@ -27,6 +27,12 @@ The [whole join-successor ingredients](../emdash2/audits/native_nerve_foundation
 now include a K-parameterized cone and a defined negative Sigma/oplax-diagram
 comparison, yielding the canonical native-arrow diagram at arbitrary shape S.
 Its source/target families and fixed-fibre object/arrow computation check.
+The [Sigma projection continuation](../emdash2/audits/native_nerve_foundations/simplex_core/sigma_projection/README.md)
+adds whole postcomposition and fibre-introduction projection comparisons,
+including the actual apex restricted to its whole diagram fibre. Its
+structural family-naturality input is explicit, and nonidentity base action
+is preserved. The 53-input check passes with unchanged mapped warnings;
+the broader first-Hom/product fold is unselected.
 The next boundary is the whole source/constant-apex comparison and canonical
 PathOut assembly, not a supplied join inverse or a new equality payload.
 

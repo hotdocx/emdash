@@ -1,0 +1,22 @@
+/* Generic base projection of the existing defined fixed-fibre inclusion.
+   This proof adds no equality argument or whole Sigma eta principle. */
+require open emdash.emdash3_2_sigma_fibre_inclusion;
+
+symbol native_sigma_fibre_projection_path [K : Cat] (E : τ (Catd K)) (k : τ (Obj K))
+  : τ (@= (Functor (Fibre_cat E k) K)
+      (@comp_cat_fapp0 (Fibre_cat E k) (@Sigma_cat K E) K
+        (@Sigma_proj1_func K E) (@sigma_fibre_inclusion_func K E k))
+      (@Const_func (Fibre_cat E k) K k))
+≔ @eq_refl (Functor (Fibre_cat E k) K)
+    (@comp_cat_fapp0 (Fibre_cat E k) (@Sigma_cat K E) K
+      (@Sigma_proj1_func K E) (@sigma_fibre_inclusion_func K E k));
+
+// The primitive introduction has the same intended projection boundary.
+symbol native_sigma_intro_projection_path [K : Cat] (E : τ (Catd K)) (k : τ (Obj K))
+  : τ (@= (Functor (Fibre_cat E k) K)
+      (@comp_cat_fapp0 (Fibre_cat E k) (@Sigma_cat K E) K
+        (@Sigma_proj1_func K E) (@sigma_intro_tapp0_func K E k))
+      (@Const_func (Fibre_cat E k) K k))
+≔ @eq_refl (Functor (Fibre_cat E k) K)
+    (@comp_cat_fapp0 (Fibre_cat E k) (@Sigma_cat K E) K
+      (@Sigma_proj1_func K E) (@sigma_intro_tapp0_func K E k));

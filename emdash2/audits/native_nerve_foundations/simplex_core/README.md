@@ -5,10 +5,12 @@ Status: isolated native triangle, whole connecting map and derived raw modificat
 Owner: [core-feasibility outline](../../../../docs/EMDASH_NATIVE_NERVE_IMPLEMENTATION_OUTLINE.md)
 Evidence: [exact sources, scopes and attempts](verification.json)
 
-Current continuation: [whole join-successor ingredients](join_successor/README.md),
+Current continuation: [whole Sigma projection support](sigma_projection/README.md)
+for the [whole join-successor ingredients](join_successor/README.md),
 following the [terminal-join geometric cone](join/README.md),
 with the [internal recursive native coefficients](recursive/README.md) retained.
-Use `--mode join-successor-core` for the latest isolated qualification or
+Use `--mode sigma-projection-core` for the latest isolated qualification,
+`--mode join-successor-core` for the preceding successor ingredients or
 `--mode join-core` for the preceding cone construction, and
 `--mode recursive-core` for the native recursion. The preceding
 [connecting map and modification](#whole-connecting-map-and-derived-modification--2026-10-28)

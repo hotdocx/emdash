@@ -74,6 +74,18 @@ structural status; the subsequent maps are derived. The index reverses along
 with the target in the intermediate diagram-duality map.
 
 **Next assemble the canonical PathOut diagram and the final join realizer.**
+The [Sigma projection support](../emdash2/audits/native_nerve_foundations/simplex_core/sigma_projection/README.md)
+now derives whole fixed postcomposition, primitive fibre-introduction base
+projection and its total-dual/native apex-fibre instance. A new structural
+Cartesian-family naturality root retains the original lax base action; the
+subsequent comparisons are derived, with no operational equality inputs.
+A narrow constant-family constructor projection fixes the product-normalized
+case while preserving the whole Hom head. The 53-input check passes in
+63.185s / 326,196 KiB with exactly unchanged mapped warnings. The broader
+first-Hom fold is unselected because it bypasses existing projection cuts.
+The whole source/constant-apex comparison below is still required: agreement
+on an entire fixed diagram fibre does not establish it.
+
 Compare the whole source family with the constant apex family, then use the
 native universal transformation and the checked parameterized cone. No
 equality proof or independent comparison may become an operational input.

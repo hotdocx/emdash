@@ -1,0 +1,34 @@
+require open emdash.native_sigma_apex_fibre_qualification;
+
+// Whole first-Hom projection at product-valued total objects.
+assert [K A : Cat] (x y : τ (Obj K)) (u v : τ (Obj A)) ⊢
+  @fapp1_func (@Sigma_cat K (@Const_catd K A)) K
+    (@Sigma_proj1_func K (@Const_catd K A)) (Struct_sigma x u) (Struct_sigma y v)
+  ≡ @Product_projL_func (Hom_cat K x y) (Hom_cat A u v);
+
+// Whole next-Hom observation, before capping the base 2-cell.
+assert [K A : Cat] (x y : τ (Obj K)) (u v : τ (Obj A))
+  (p q : τ (Hom K x y)) (a b : τ (Hom A u v)) ⊢
+  @fapp1_func _ _
+    (@fapp1_func (@Sigma_cat K (@Const_catd K A)) K
+      (@Sigma_proj1_func K (@Const_catd K A)) (Struct_sigma x u) (Struct_sigma y v))
+    (Struct_sigma p a) (Struct_sigma q b)
+  ≡ @Product_projL_func (Hom_cat (Hom_cat K x y) p q) (Hom_cat (Hom_cat A u v) a b);
+
+// The recursive next Hom retains the original nonidentity base 2-cell.
+assert [K A : Cat] (x y : τ (Obj K)) (u v : τ (Obj A))
+  (p q : τ (Hom K x y)) (a b : τ (Hom A u v))
+  (theta : τ (Hom (Hom_cat K x y) p q))
+  (alpha : τ (Hom (Hom_cat A u v) a b)) ⊢
+  @fapp1_fapp0 _ _
+    (@fapp1_func (@Sigma_cat K (@Const_catd K A)) K
+      (@Sigma_proj1_func K (@Const_catd K A)) (Struct_sigma x u) (Struct_sigma y v))
+    (Struct_sigma p a) (Struct_sigma q b) (Struct_sigma theta alpha) ≡ theta;
+assertnot [K A : Cat] (x y : τ (Obj K)) (u v : τ (Obj A))
+  (p q : τ (Hom K x y)) (a b : τ (Hom A u v))
+  (theta theta1 : τ (Hom (Hom_cat K x y) p q))
+  (alpha : τ (Hom (Hom_cat A u v) a b)) ⊢
+  @fapp1_fapp0 _ _
+    (@fapp1_func (@Sigma_cat K (@Const_catd K A)) K
+      (@Sigma_proj1_func K (@Const_catd K A)) (Struct_sigma x u) (Struct_sigma y v))
+    (Struct_sigma p a) (Struct_sigma q b) (Struct_sigma theta alpha) ≡ theta1;

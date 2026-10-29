@@ -46,7 +46,10 @@ def main() -> int:
                                           "join-core", "join-dependencies", "join-projection-proof",
                                           "join-action-omission", "join-cell-image-pending",
                                           "join-parameter-family", "join-successor-core",
-                                          "join-successor-dependencies", "join-successor-duality-omission"),
+                                          "join-successor-dependencies", "join-successor-duality-omission",
+                                          "sigma-projection-core", "sigma-projection-dependencies",
+                                          "sigma-intro-family-omission", "sigma-source-apex-pending",
+                                          "sigma-projection-before-constant", "sigma-projection-broad"),
                         default="qualification")
     parser.add_argument("--assemble-only", action="store_true")
     args = parser.parse_args()

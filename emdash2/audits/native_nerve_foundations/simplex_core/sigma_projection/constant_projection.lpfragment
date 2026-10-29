@@ -1,0 +1,7 @@
+// Constant-family Sigma reduces to Product_cat before the guarded generic
+// projection beta. Preserve the whole Sigma/Hom owners and project only a
+// constructor-visible arrow, exactly as the existing generic Sigma clause.
+// lhs-audit: keep 1,2 -- surviving product source and base target after constant-family reduction.
+rule @fapp1_fapp0 (Product_cat $K $A) $K
+    (@Sigma_proj1_func $K (@Const_catd $K $A)) _ _ (Struct_sigma $p _)
+  ↪ $p;

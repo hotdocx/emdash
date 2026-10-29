@@ -1,0 +1,10 @@
+/* Whole source boundary for the canonical native diagram. No new rule. */
+require open emdash.native_join_whole_source;
+
+symbol native_join_source_apex_path (S C : Cat)
+  : τ (@= (Functor S (Functor_cat (native_join_parameter_cat S C) C))
+      (native_join_source_family S C)
+      (@Const_func S (Functor_cat (native_join_parameter_cat S C) C)
+        (native_join_apex_func S C)))
+≔ @eq_refl (Functor S (Functor_cat (native_join_parameter_cat S C) C))
+    (native_join_source_family S C);

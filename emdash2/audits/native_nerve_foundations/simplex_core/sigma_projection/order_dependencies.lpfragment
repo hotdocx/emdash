@@ -1,0 +1,6 @@
+// Existing dependencies in the selected import order; no new intro root.
+require open emdash.emdash3_2_strict_functor_actions;
+require open emdash.emdash3_2_sigma_fibre_inclusion;
+require open emdash.native_terminal_valued_comparison;
+require open emdash.native_join_whole_source;
+require open emdash.native_sigma_defined_fibre_projection;

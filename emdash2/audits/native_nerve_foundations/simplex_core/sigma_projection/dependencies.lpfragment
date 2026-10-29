@@ -1,0 +1,4 @@
+// Existing-owner scopes plus the independent defined-inclusion proof.
+require open emdash.native_join_whole_source;
+require open emdash.native_terminal_valued_comparison;
+require open emdash.native_sigma_defined_fibre_projection;

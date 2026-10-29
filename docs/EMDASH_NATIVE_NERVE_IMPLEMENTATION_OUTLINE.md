@@ -35,6 +35,12 @@ inputs in Functor_cat(K,C). Their final assembly needs the whole constant-apex
 boundary and the native universal transformation; the realizer is not yet
 obtained merely from these two signatures.
 
+The [generic Sigma projection tranche](../emdash2/audits/native_nerve_foundations/simplex_core/sigma_projection/README.md)
+now supplies whole postcomposition and positive/negative fibre projection
+proofs, including the whole native apex-fibre restriction. It preserves the
+lax base transport and the stable first-Hom owner. These support the next
+assembly; they do not yet identify the whole source family with const(apex).
+
 Next implementation order:
 
 1. Preserve the now checked independent all-flags native triangle and its
