@@ -1,0 +1,43 @@
+/* Elaboration view of the independently proved whole source/apex equation.
+   This is proof-time only. No boundary proof is supplied to the join map. */
+require open emdash.native_base_constant_controls;
+
+// Keep the actual postprojection, input diagram and mixed evaluator. The
+// constraints specialize exactly to native_join_source_apex_path, already
+// derived in an earlier module with this view absent.
+unif_rule
+  @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _
+      (@hom_postcomp_func Cat_cat Cat_cat (@id Cat_cat Cat_cat) $X $N $C
+        (@CoAbove2_func _ _ (@Op_func _ _ (@Sigma_proj1_func $K $E))))
+      (@hom_precomp_along_func Cat_cat Cat_cat (@id Cat_cat Cat_cat) $N0 $X0 $G $D))
+    (@OddDual_func _ _ (@diagram_evaluation_func $I $J))
+  ≡ @Const_func $S (Functor_cat $X1 $C1) $A
+  ↪ [ $C1 ≡ $C; $X0 ≡ $X; $X1 ≡ $X; $N0 ≡ $N;
+      $I ≡ OddDual_cat $S; $J ≡ OddDual_cat $N;
+      $N ≡ LaxArrow_cat $C; $X ≡ native_join_parameter_cat $S $C;
+      $G ≡ Functor_oplax_cat $S $N; $K ≡ TotalOp_cat $C;
+      $E ≡ @homdc_op_edge_catd $C $C (@hom_int $C $C (@id_func $C));
+      $D ≡ native_join_arrow_diagram $S $C;
+      $A ≡ native_join_apex_func $S $C ];
+
+// Typed reflexivity exercises the comparison used in the actual consumer.
+symbol native_join_source_apex_view_path (S C : Cat)
+ : τ (@= (Functor S (Functor_cat (native_join_parameter_cat S C) C))
+     (native_join_source_family S C)
+     (@Const_func S (Functor_cat (native_join_parameter_cat S C) C) (native_join_apex_func S C)))
+≔ @eq_refl _ _;
+
+assertnot [S C : Cat] (A : τ (Functor (native_join_parameter_cat S C) C)) ⊢
+ @eq_refl _ _ : τ (@= (Functor S (Functor_cat (native_join_parameter_cat S C) C))
+     (native_join_source_family S C)
+     (@Const_func S (Functor_cat (native_join_parameter_cat S C) C) A));
+
+// An arbitrary diagram with the same endpoints need not have constant source.
+assertnot [S C : Cat]
+ (D : τ (Functor (native_join_parameter_cat S C) (Functor_oplax_cat S (LaxArrow_cat C)))) ⊢
+ @eq_refl _ _ : τ (@= (Functor S (Functor_cat (native_join_parameter_cat S C) C))
+     (@comp_cat_fapp0 _ _ _
+       (@comp_cat_cov_func (native_join_parameter_cat S C) (LaxArrow_cat C) C (cubical_src_func C))
+       (@diagram_oplax_family_shape_func (native_join_parameter_cat S C) S (LaxArrow_cat C) D))
+     (@Const_func S (Functor_cat (native_join_parameter_cat S C) C) (native_join_apex_func S C)));

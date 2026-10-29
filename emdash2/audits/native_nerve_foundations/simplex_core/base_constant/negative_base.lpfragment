@@ -1,0 +1,90 @@
+/* Derive the negative constant-base law from the positive law and actual duality. */
+require open emdash.native_constant_diagram_total_dual;
+
+symbol native_sigma_projection_postmap_path [K B : Cat] [E D : τ (Catd K)]
+  (U : τ (@Functord K E D)) (F : τ (Functor K B))
+  : τ (@= (Functor (@Sigma_cat K E) B)
+      (@comp_cat_fapp0 (@Sigma_cat K E) (@Sigma_cat K D) B
+        (@comp_cat_fapp0 (@Sigma_cat K D) K B F (@Sigma_proj1_func K D))
+        (@sigma_map_func K E D U))
+      (@comp_cat_fapp0 (@Sigma_cat K E) K B F (@Sigma_proj1_func K E)))
+≔ @eq_sym _ _ _ (@comp_assoc Cat_cat (@Sigma_cat K E) (@Sigma_cat K D) K B
+    F (@Sigma_proj1_func K D) (@sigma_map_func K E D U));
+
+// Name the existing Sigma image of the family-duality comparison.
+symbol native_negative_diagram_reindex [K : Cat] (S : Cat) (E : τ (Catd K))
+  : τ (Functor
+      (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K (@native_sigma_diagram_family K S E)))
+      (@Sigma_cat (CoAbove2_cat K)
+        (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K E))))
+≔ @sigma_map_func (CoAbove2_cat K)
+    (@TotalOp_catd K (@native_sigma_diagram_family K S E))
+    (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K E))
+    (@strict_transfor _ _ _ _ (@native_oplax_total_dual_family K S E));
+
+symbol native_negative_base_constant_diagram_path [K : Cat] (S : Cat) (E : τ (Catd K))
+  : τ (@= (Functor
+      (TotalOp_cat (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K (@native_sigma_diagram_family K S E))))
+      (Functor_oplax_cat S (Op_cat K)))
+      (@native_negative_base_diagram K S E)
+      (@comp_cat_fapp0 _ _ _ (native_constant_diagram_exchange S (Op_cat K))
+        (@TotalOp_func _ _ (@Sigma_proj1_func (CoAbove2_cat K)
+          (@TotalOp_catd K (@native_sigma_diagram_family K S E))))))
+≔ @eq_trans _ _ _ _
+    (@eq_ap
+      (Functor (@Sigma_cat (CoAbove2_cat K)
+        (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K E)))
+        (Functor_oplax_cat (TotalOp_cat S) (CoAbove2_cat K)))
+      (Functor (TotalOp_cat (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K (@native_sigma_diagram_family K S E))))
+        (Functor_oplax_cat S (Op_cat K)))
+      (λ U, @comp_cat_fapp0 _ _ _ (native_oplax_total_dual (TotalOp_cat S) (CoAbove2_cat K))
+        (@TotalOp_func _ _ (@comp_cat_fapp0 _ _ _ U (@native_negative_diagram_reindex K S E))))
+      _ _ (@native_oplax_base_cocone_total_path (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K E)))
+    (@eq_trans _ _ _ _
+      (@eq_ap
+        (Functor (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K (@native_sigma_diagram_family K S E)))
+          (Functor_oplax_cat (TotalOp_cat S) (CoAbove2_cat K)))
+        (Functor (TotalOp_cat (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K (@native_sigma_diagram_family K S E))))
+          (Functor_oplax_cat S (Op_cat K)))
+        (λ U, @comp_cat_fapp0 _ _ _ (native_oplax_total_dual (TotalOp_cat S) (CoAbove2_cat K)) (@TotalOp_func _ _ U))
+        _ _ (@native_sigma_projection_postmap_path (CoAbove2_cat K)
+          (Functor_oplax_cat (TotalOp_cat S) (CoAbove2_cat K))
+          (@TotalOp_catd K (@native_sigma_diagram_family K S E))
+          (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K E))
+          (@strict_transfor _ _ _ _ (@native_oplax_total_dual_family K S E))
+          (native_constant_diagram_exchange (TotalOp_cat S) (CoAbove2_cat K))))
+      (@eq_trans _ _ _ _
+        (@eq_ap
+          (Functor (TotalOp_cat (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K (@native_sigma_diagram_family K S E))))
+            (TotalOp_cat (Functor_oplax_cat (TotalOp_cat S) (CoAbove2_cat K))))
+          (Functor (TotalOp_cat (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K (@native_sigma_diagram_family K S E))))
+            (Functor_oplax_cat S (Op_cat K)))
+          (λ U, @comp_cat_fapp0 _ _ _ (native_oplax_total_dual (TotalOp_cat S) (CoAbove2_cat K)) U)
+          _ _ (@native_total_dual_composition_path
+            (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K (@native_sigma_diagram_family K S E)))
+            (CoAbove2_cat K) (Functor_oplax_cat (TotalOp_cat S) (CoAbove2_cat K))
+            (native_constant_diagram_exchange (TotalOp_cat S) (CoAbove2_cat K))
+            (@Sigma_proj1_func (CoAbove2_cat K) (@TotalOp_catd K (@native_sigma_diagram_family K S E)))))
+        (@eq_ap (Functor (Op_cat K) (Functor_oplax_cat S (Op_cat K)))
+          (Functor (TotalOp_cat (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K (@native_sigma_diagram_family K S E))))
+            (Functor_oplax_cat S (Op_cat K)))
+          (λ U, @comp_cat_fapp0 _ _ _ U
+            (@TotalOp_func _ _ (@Sigma_proj1_func (CoAbove2_cat K)
+              (@TotalOp_catd K (@native_sigma_diagram_family K S E)))))
+          _ _ (native_constant_diagram_total_dual_path (TotalOp_cat S) (CoAbove2_cat K)))));
+
+// The original negative Sigma/diagram map, projected to its base.
+symbol native_negative_diagram_base_path [K : Cat] (S : Cat) (E : τ (Catd K))
+  : τ (@= (Functor
+      (TotalOp_cat (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K (@native_sigma_diagram_family K S E))))
+      (Functor_oplax_cat S (Op_cat K)))
+      (@comp_cat_fapp0 _ _ _
+        (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff S)
+          (TotalOp_cat (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K E))) (Op_cat K)
+          (@TotalOp_func _ _ (@Sigma_proj1_func (CoAbove2_cat K) (@TotalOp_catd K E))))
+        (@native_negative_diagram_total K S E))
+      (@comp_cat_fapp0 _ _ _ (native_constant_diagram_exchange S (Op_cat K))
+        (@TotalOp_func _ _ (@Sigma_proj1_func (CoAbove2_cat K)
+          (@TotalOp_catd K (@native_sigma_diagram_family K S E))))))
+≔ @eq_trans _ _ _ _ (@native_negative_diagram_projection_path K S E)
+    (@native_negative_base_constant_diagram_path K S E);

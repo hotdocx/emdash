@@ -1,0 +1,10 @@
+/* Constant diagrams and actual total duality; both shape and target reverse. */
+require open emdash.native_oplax_weakened_section;
+
+symbol native_constant_diagram_total_dual_path (S C : Cat)
+  : τ (@= (Functor (TotalOp_cat C)
+      (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat C)))
+      (@comp_cat_fapp0 _ _ _ (native_oplax_total_dual S C)
+        (@TotalOp_func C (Functor_oplax_cat S C) (native_constant_diagram_exchange S C)))
+      (native_constant_diagram_exchange (TotalOp_cat S) (TotalOp_cat C)))
+≔ @eq_refl _ _;

@@ -11,6 +11,28 @@ Infinity-Codex-Decision-Responses: prior-thread 0099/0105 design and launch deci
 
 ## Current execution contract
 
+The [constant-base assembly](../emdash2/audits/native_nerve_foundations/simplex_core/base_constant/README.md)
+now derives the **whole source/apex equation**, closing the predecessor's
+base-family/constant-apex obligation. The 71-input source passes in 125.222s /
+450,156 KiB with exactly unchanged mapped warnings. Product reconstruction uses
+sigma_ind and actual terminal equivalence; the two new diagram constructor
+compatibilities are explicitly structural. A generic constant-source lax
+transformation also yields a defined whole PathOut diagram, checked separately
+in 29.529s. No operational equality arguments or nerve inverse are supplied.
+The actual whole join realizer now passes in the combined 78-input scope
+(84.111s / 441,260 KiB), including whole apex and cross-edge computations.
+The final 80-input readback scope also passes (90.387s / 440,132 KiB):
+the actual constructed cross edge at (x,D) returns the original arrow in D[s]
+and rejects a changed arrow. Its two elaboration views expose independently
+proved source/apex and commuting-duality cancellation equations; they supply
+no operational proof payload. The mapped warning inventory is unchanged from its same-order
+before-view scope. Native recursive integration, the action-derived join-cell
+image, inverse/index and promotion gates remain open.
+
+The predecessor checkpoints below retain their recorded boundaries; the current
+join-realizer result above supersedes their source/apex and join-assembly next
+steps. The independent inverse, index and promotion obligations are unchanged.
+
 Completed main-baseline maintenance, explicitly authorized 2026-10-28: after checkpoint
 `fcb03ea4`, update the tracked correspondence draft `emdash2/tmp/EMAIL.md`,
 review the standing foundations/readme/SOP material, inventory portable
@@ -73,7 +95,7 @@ Commuting duality views and the Cartesian naturality root have explicit
 structural status; the subsequent maps are derived. The index reverses along
 with the target in the intermediate diagram-duality map.
 
-**Next assemble the canonical PathOut diagram and the final join realizer.**
+**Predecessor support for the now-constructed join realizer:**
 The [Sigma projection support](../emdash2/audits/native_nerve_foundations/simplex_core/sigma_projection/README.md)
 now derives whole fixed postcomposition, primitive fibre-introduction base
 projection and its total-dual/native apex-fibre instance. A new structural

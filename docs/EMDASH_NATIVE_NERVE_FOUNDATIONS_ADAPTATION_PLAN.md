@@ -13,6 +13,28 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+The [constant-base assembly](../emdash2/audits/native_nerve_foundations/simplex_core/base_constant/README.md)
+now derives the **whole source/apex equation**, closing the predecessor's
+base-family/constant-apex obligation. The 71-input source passes in 125.222s /
+450,156 KiB with exactly unchanged mapped warnings. Product reconstruction uses
+sigma_ind and actual terminal equivalence; the two new diagram constructor
+compatibilities are explicitly structural. A generic constant-source lax
+transformation also yields a defined whole PathOut diagram, checked separately
+in 29.529s. No operational equality arguments or nerve inverse are supplied.
+The actual whole join realizer now passes in the combined 78-input scope
+(84.111s / 441,260 KiB), including whole apex and cross-edge computations.
+The final 80-input readback scope also passes (90.387s / 440,132 KiB):
+the actual constructed cross edge at (x,D) returns the original arrow in D[s]
+and rejects a changed arrow. Its two elaboration views expose independently
+proved source/apex and commuting-duality cancellation equations; they supply
+no operational proof payload. The mapped warning inventory is unchanged from its same-order
+before-view scope. Native recursive integration, the action-derived join-cell
+image, inverse/index and promotion gates remain open.
+
+The predecessor checkpoints below retain their recorded boundaries; the current
+join-realizer result above supersedes their source/apex and join-assembly next
+steps. The independent inverse, index and promotion obligations are unchanged.
+
 The [whole connecting map and derived modification](../emdash2/audits/native_nerve_foundations/simplex_core/README.md#whole-connecting-map-and-derived-modification--2026-10-28)
 now check in a 94-input scope. A new structural Cartesian duality coefficient
 supports the derived restriction, Sigma comparison, connecting transformation

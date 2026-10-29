@@ -1,0 +1,52 @@
+/* Terminal-source Sigma elimination using existing whole section totalization. */
+require open emdash.native_product_unit_projection;
+
+// Reuse the qualified whole section/Sigma presentation, with the actual maps.
+symbol native_section_sigma_total_path [K : Cat] (E : τ (Catd K))
+  (s : τ (Obj (Pi_cat E)))
+  : τ (@= (Functor K (@Sigma_cat K E))
+      (@comp_cat_fapp0 K (Product_cat K Terminal_cat) (@Sigma_cat K E)
+        (@sigma_map_func K (@Const_catd K Terminal_cat) E s) (sigma_intro_terminal_func K))
+      (@section_total_func K E s))
+≔ @eq_refl _ _;
+
+symbol native_constant_section_target_path [K C : Cat]
+  (s : τ (@Functord K (@Const_catd K Terminal_cat) (@Const_catd K C)))
+  : τ (@= (Functor K C)
+      (@comp_cat_fapp0 K (Product_cat K C) C (@Product_projR_func K C)
+        (@section_total_func K (@Const_catd K C) s))
+      (@native_constant_section_ordinary K C s))
+≔ @eq_refl _ _;
+
+symbol native_sigma_terminal_unit_input_path [K C : Cat]
+  (s : τ (@Functord K (@Const_catd K Terminal_cat) (@Const_catd K C)))
+  : τ (@= (Functor K C)
+      (@comp_cat_fapp0 K (Product_cat K Terminal_cat) C
+        (@sigma_const_target_func K (@Const_catd K Terminal_cat) C s) (sigma_intro_terminal_func K))
+      (@native_constant_section_ordinary K C s))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (Product_cat K Terminal_cat) C) (Functor K C)
+      (λ F, @comp_cat_fapp0 K (Product_cat K Terminal_cat) C F (sigma_intro_terminal_func K))
+      _ _ (@eq_sym _ _ _ (@native_sigma_const_target_view K C (@Const_catd K Terminal_cat) s)))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor K (Product_cat K C)) (Functor K C)
+        (λ F, @comp_cat_fapp0 K (Product_cat K C) C (@Product_projR_func K C) F)
+        _ _ (@native_section_sigma_total_path K (@Const_catd K C) s))
+      (@native_constant_section_target_path K C s));
+
+// Cancel only the actual product-unit maps, with the inverse path proved above.
+symbol native_sigma_terminal_source_path [K C : Cat]
+  (s : τ (@Functord K (@Const_catd K Terminal_cat) (@Const_catd K C)))
+  : τ (@= (Functor (Product_cat K Terminal_cat) C)
+      (@sigma_const_target_func K (@Const_catd K Terminal_cat) C s)
+      (@comp_cat_fapp0 (Product_cat K Terminal_cat) K C
+        (@native_constant_section_ordinary K C s) (@Product_projL_func K Terminal_cat)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (Product_cat K Terminal_cat) (Product_cat K Terminal_cat))
+      (Functor (Product_cat K Terminal_cat) C)
+      (λ F, @comp_cat_fapp0 (Product_cat K Terminal_cat) (Product_cat K Terminal_cat) C
+        (@sigma_const_target_func K (@Const_catd K Terminal_cat) C s) F)
+      _ _ (@eq_sym _ _ _ (native_product_unit_right_path K)))
+    (@eq_ap (Functor K C) (Functor (Product_cat K Terminal_cat) C)
+      (λ F, @comp_cat_fapp0 (Product_cat K Terminal_cat) K C F (@Product_projL_func K Terminal_cat))
+      _ _ (@native_sigma_terminal_unit_input_path K C s));

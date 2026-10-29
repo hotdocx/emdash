@@ -1,0 +1,6 @@
+// Whole right product projection, matching the retained left view.
+// Preserve the actual product-valued functor and both runtime heads.
+unif_rule
+  @comp_fapp0 Cat_cat _ (Product_cat $A $B) $B (@Product_projR_func $A $B) $F
+  ≡ @sigma_Snd _ _ $F0
+  ↪ [ $F0 ≡ $F ];

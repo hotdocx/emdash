@@ -55,7 +55,11 @@ def main() -> int:
                                           "cocone-base-constant-pending",
                                           "exchange-target-core", "exchange-target-dependencies",
                                           "exchange-target-omission", "exchange-target-before",
-                                          "exchange-base-constant-pending"),
+                                          "exchange-base-constant-pending",
+                                          "base-constant-source", "constant-source-pathout",
+                                          "base-weakening-before", "base-constant-dual-before",
+                                          "join-realizer-before-view", "join-realizer-before-duality-view",
+                                          "join-realizer-core", "join-realizer-readback"),
                         default="qualification")
     parser.add_argument("--assemble-only", action="store_true")
     args = parser.parse_args()
@@ -87,7 +91,9 @@ def main() -> int:
         anchor = insertion["before"]
         if content.count(anchor) != 1:
             raise SystemExit(f"simplex insertion anchor is not unique: {anchor!r}")
-        target.write_text(content.replace(anchor, fragment(insertion["fragment"]) + anchor, 1))
+        # Keep exact receipt whitespace without changing an earlier mode's fragment.
+        inserted = fragment(insertion["fragment"]) + insertion.get("extraSuffix", "")
+        target.write_text(content.replace(anchor, inserted + anchor, 1))
     programs = {**record["programs"], **mode.get("programOverrides", {})}
     for target, source in programs.items():
         content = fragment(source)

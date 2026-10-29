@@ -16,7 +16,7 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
 | Cubical | Whole native/geometric maps at every dimension; both zero inverses; variable-dimensional iterated-walking retraction; nonidentity higher-cell consumers. | Whole native walking reconstruction and mixed-evaluation/positive closure cancellation with the actual maps. |
-| Simplicial | Internal Nat recursion, whole map action and 3-cell filler functors; parameterized join cone, negative Sigma/diagram comparison and canonical native-arrow diagram; triangle connecting map and Ψ retained. | Assemble the whole source/apex boundary and canonical PathOut diagram into the final join realizer; retain the actual join-cell image, Ψ-to-Φ, inverse and index obligations. |
+| Simplicial | Internal Nat recursion, whole map action and 3-cell filler functors; parameterized join cone, negative Sigma/diagram comparison and canonical native-arrow diagram; triangle connecting map and Ψ retained. | Whole join realizer with apex/cross-edge computations now checks. Next qualify recursive coefficient admission/integration; retain join-cell image, Ψ-to-Φ, inverse and index obligations. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
 The [terminal-join audit](../emdash2/audits/native_nerve_foundations/simplex_core/join/README.md)
@@ -31,9 +31,9 @@ The [whole successor tranche](../emdash2/audits/native_nerve_foundations/simplex
 now constructs `S⁻(G_S∘E)→G_S(S⁻E)` for arbitrary admitted E and shape S.
 At E=P_C this gives a canonical diagram of native arrows over the full
 parameter category. The parameterized cone also checks for whole coherent
-inputs in Functor_cat(K,C). Their final assembly needs the whole constant-apex
-boundary and the native universal transformation; the realizer is not yet
-obtained merely from these two signatures.
+inputs in Functor_cat(K,C). Their final assembly uses the whole constant-apex
+boundary and native universal transformation qualified below; those two
+signatures alone did not provide the realizer.
 
 The [generic Sigma projection tranche](../emdash2/audits/native_nerve_foundations/simplex_core/sigma_projection/README.md)
 now supplies whole postcomposition and positive/negative fibre projection
@@ -51,10 +51,38 @@ use whole target-naturality of mixed exchange to finish source/apex assembly.
 That [whole target-naturality](../emdash2/audits/native_nerve_foundations/simplex_core/exchange_target/README.md)
 now checks and identifies the actual join-source family with the exchanged
 base diagram. Constant diagrams constructed by the other exchange profile
-recover the entire parameter functor. The next equation is solely the
-base-family/constant-apex comparison; final PathOut/cone assembly follows it.
+recover the entire parameter functor. That checkpoint left the
+base-family/constant-apex comparison; the following tranche closes it and
+constructs the actual PathOut/cone assembly.
 No whole mapping-functor inverse or native nerve inverse follows from these
 complete-diagram readbacks alone.
+
+The [constant-base assembly](../emdash2/audits/native_nerve_foundations/simplex_core/base_constant/README.md)
+now derives the **whole source/apex equation**, closing the predecessor's
+base-family/constant-apex obligation. The 71-input source passes in 125.222s /
+450,156 KiB with exactly unchanged mapped warnings. Product reconstruction uses
+sigma_ind and actual terminal equivalence; the two new diagram constructor
+compatibilities are explicitly structural. A generic constant-source lax
+transformation also yields a defined whole PathOut diagram, checked separately
+in 29.529s. No operational equality arguments or nerve inverse are supplied.
+The actual whole join realizer now passes in the combined 78-input scope
+(84.111s / 441,260 KiB), including whole apex and cross-edge computations.
+The final 80-input readback scope also passes (90.387s / 440,132 KiB):
+the actual constructed cross edge at (x,D) returns the original arrow in D[s]
+and rejects a changed arrow. Its two elaboration views expose independently
+proved source/apex and commuting-duality cancellation equations; they supply
+no operational proof payload. The mapped warning inventory is unchanged from its same-order
+before-view scope. Native recursive integration, the action-derived join-cell
+image, inverse/index and promotion gates remain open.
+
+The next recursive use is deliberately scoped. A whole admitted comparison
+`H → G_S` induces `Step(H) → Step(G_S)` through the existing coefficient-step
+operator; the actual join realizer then supplies `Step(G_S) → G_Join(1,S)`.
+The remaining admission question is the whole Cartesian C-parameter profile
+of those actual maps, including the walking-encoder base case. Their fixed-C
+types or object readbacks do not establish that profile. Qualify that owner
+and reuse the existing internal Nat recursion, rather than replacing the
+native source by a geometric definition or adding inverse assumptions.
 
 Next implementation order:
 

@@ -1,0 +1,18 @@
+// Structural total-duality compatibility of the canonical constant diagram.
+// The actual evaluator and transformed precomposition are retained. I,J are
+// the encoded Odd(S),Odd(C); the explicit involution recovers the parameters.
+// This matches only the constant-identity input, not an arbitrary diagram.
+unif_rule
+  @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _
+      (@OddDual_func _ _ (TotalOp_func_func $I $J)) $M)
+    (@CoAbove2_func _ _ (@Op_func _ _ (@diagram_evaluation_func $C $C)))
+  ≡ @comp_fapp0 Cat_cat _ _ _ $P (@diagram_evaluation_func $C0 $C0)
+  ↪ [ $C ≡ OddDual_cat $J; $C0 ≡ TotalOp_cat $C;
+      $M ≡ @TotalOp_func
+        (Functor_oplax_cat (Functor_cat $C $C) $C)
+        (Functor_oplax_cat (OddDual_cat $I) $C)
+        (@oplax_precomp_func (OddDual_cat $I) (Functor_cat $C $C) $C
+          (@Const_func (OddDual_cat $I) (Functor_cat $C $C) (@id_func $C)));
+      $P ≡ @oplax_precomp_func (TotalOp_cat (OddDual_cat $I)) (Functor_cat $C0 $C0) $C0
+        (@Const_func (TotalOp_cat (OddDual_cat $I)) (Functor_cat $C0 $C0) (@id_func $C0)) ];

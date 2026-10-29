@@ -1,0 +1,69 @@
+/* Whole elimination of a weakened section, with arbitrary admitted fibres. */
+require open emdash.native_sigma_terminal_elimination;
+
+// Totalize a general displayed composite before taking its constant target.
+symbol native_sigma_const_target_comp_path [K C : Cat] [E D : τ (Catd K)]
+  (V : τ (@Functord K D (@Const_catd K C))) (U : τ (@Functord K E D))
+  : τ (@= (Functor (@Sigma_cat K E) C)
+      (@sigma_const_target_func K E C
+        (@comp_fapp0 (Catd_cat K) E D (@Const_catd K C) V U))
+      (@comp_cat_fapp0 (@Sigma_cat K E) (@Sigma_cat K D) C
+        (@sigma_const_target_func K D C V) (@sigma_map_func K E D U)))
+≔ @eq_trans _ _ _ _
+    (@eq_sym _ _ _ (@native_sigma_const_target_view K C E
+      (@comp_fapp0 (Catd_cat K) E D (@Const_catd K C) V U)))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor (@Sigma_cat K E) (Product_cat K C)) (Functor (@Sigma_cat K E) C)
+        (λ F, @comp_cat_fapp0 (@Sigma_cat K E) (Product_cat K C) C (@Product_projR_func K C) F)
+        _ _ (@functor_composition_path (Catd_cat K) Cat_cat (Sigma_func K) E D (@Const_catd K C) V U))
+      (@eq_ap (Functor (@Sigma_cat K D) C) (Functor (@Sigma_cat K E) C)
+        (λ F, @comp_cat_fapp0 (@Sigma_cat K E) (@Sigma_cat K D) C F (@sigma_map_func K E D U))
+        _ _ (@native_sigma_const_target_view K C D V)));
+
+// Stage the existing whole base-preservation cut before composing it with s.
+symbol native_sigma_map_base_path [K : Cat] [E D : τ (Catd K)]
+  (U : τ (@Functord K E D))
+  : τ (@= (Functor (@Sigma_cat K E) K)
+      (@comp_cat_fapp0 (@Sigma_cat K E) (@Sigma_cat K D) K
+        (@Sigma_proj1_func K D) (@sigma_map_func K E D U)) (@Sigma_proj1_func K E))
+≔ @eq_refl _ _;
+
+symbol native_sigma_weakened_section_path [K C : Cat] (E : τ (Catd K))
+  (s : τ (@Functord K (@Const_catd K Terminal_cat) (@Const_catd K C)))
+  : τ (@= (Functor (@Sigma_cat K E) C)
+      (@sigma_const_target_func K E C
+        (@comp_fapp0 (Catd_cat K) E (@Const_catd K Terminal_cat) (@Const_catd K C)
+          s (@strict_transfor K Cat_cart E (@Const_catd K Terminal_cat) (@Terminal_cart_funcd K E))))
+      (@comp_cat_fapp0 (@Sigma_cat K E) K C
+        (@native_constant_section_ordinary K C s) (@Sigma_proj1_func K E)))
+≔ @eq_trans _ _ _ _
+    (@native_sigma_const_target_comp_path K C E (@Const_catd K Terminal_cat)
+      s (@strict_transfor K Cat_cart E (@Const_catd K Terminal_cat) (@Terminal_cart_funcd K E)))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor (Product_cat K Terminal_cat) C) (Functor (@Sigma_cat K E) C)
+        (λ F, @comp_cat_fapp0 (@Sigma_cat K E) (Product_cat K Terminal_cat) C F
+          (@sigma_map_func K E (@Const_catd K Terminal_cat)
+            (@strict_transfor K Cat_cart E (@Const_catd K Terminal_cat) (@Terminal_cart_funcd K E))))
+        _ _ (@native_sigma_terminal_source_path K C s))
+      (@eq_trans _ _ _ _
+        (@eq_ap (Functor (Product_cat K Terminal_cat) K) (Functor (@Sigma_cat K E) C)
+          (λ P, @comp_cat_fapp0 (@Sigma_cat K E) (Product_cat K Terminal_cat) C
+            (@comp_cat_fapp0 (Product_cat K Terminal_cat) K C (@native_constant_section_ordinary K C s) P)
+            (@sigma_map_func K E (@Const_catd K Terminal_cat)
+              (@strict_transfor K Cat_cart E (@Const_catd K Terminal_cat) (@Terminal_cart_funcd K E))))
+          _ _ (@eq_sym _ _ _ (native_sigma_constant_projection_path K Terminal_cat)))
+        (@eq_sym _ _ _
+          (@comp_assoc Cat_cat (@Sigma_cat K E) (Product_cat K Terminal_cat) K C
+            (@native_constant_section_ordinary K C s)
+            (@Sigma_proj1_func K (@Const_catd K Terminal_cat))
+            (@sigma_map_func K E (@Const_catd K Terminal_cat)
+              (@strict_transfor K Cat_cart E (@Const_catd K Terminal_cat) (@Terminal_cart_funcd K E)))))));
+
+// The identity base section totalizes to the actual first projection.
+symbol native_sigma_base_section_total_path [K : Cat] (E : τ (Catd K))
+  : τ (@= (Functor (@Sigma_cat K E) K)
+      (@sigma_const_target_func K E K
+        (@comp_fapp0 (Catd_cat K) E (@Const_catd K Terminal_cat) (@Const_catd K K)
+          (@id_func K) (@strict_transfor K Cat_cart E (@Const_catd K Terminal_cat) (@Terminal_cart_funcd K E))))
+      (@Sigma_proj1_func K E))
+≔ @native_sigma_weakened_section_path K K E (@id_func K);

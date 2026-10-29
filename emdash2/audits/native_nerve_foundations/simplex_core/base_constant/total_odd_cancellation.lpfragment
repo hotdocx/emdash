@@ -1,0 +1,20 @@
+// Derived cancellation of commuting total and alternating dualities.
+// Check the proof before installing its elaboration view: the existing
+// commuting comparison and total involution suffice, with no new axiom.
+symbol native_total_odd_commutation_path (A : Cat)
+ : τ (@= (Obj Cat_cat) (OddDual_cat (TotalOp_cat A)) (TotalOp_cat (OddDual_cat A)))
+≔ @eq_refl _ _;
+symbol native_total_odd_cancellation_path (A : Cat)
+ : τ (@= (Obj Cat_cat) (TotalOp_cat (OddDual_cat (TotalOp_cat A))) (OddDual_cat A))
+≔ @eq_ap (Obj Cat_cat) (Obj Cat_cat) (λ B : Cat, TotalOp_cat B)
+    (OddDual_cat (TotalOp_cat A)) (TotalOp_cat (OddDual_cat A))
+    (native_total_odd_commutation_path A);
+
+// Proof-time closure of precisely that derived two-step comparison.
+unif_rule CoAbove2_cat (Op_cat (OddDual_cat (CoAbove2_cat (Op_cat $A))))
+ ≡ OddDual_cat $B ↪ [ $A ≡ $B ];
+
+assert [A : Cat] ⊢ @eq_refl _ _
+ : τ (@= (Obj Cat_cat) (TotalOp_cat (OddDual_cat (TotalOp_cat A))) (OddDual_cat A));
+assertnot [A B : Cat] ⊢ @eq_refl _ _
+ : τ (@= (Obj Cat_cat) (TotalOp_cat (OddDual_cat (TotalOp_cat A))) (OddDual_cat B));

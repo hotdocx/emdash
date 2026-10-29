@@ -5,13 +5,16 @@ Status: isolated native triangle, whole connecting map and derived raw modificat
 Owner: [core-feasibility outline](../../../../docs/EMDASH_NATIVE_NERVE_IMPLEMENTATION_OUTLINE.md)
 Evidence: [exact sources, scopes and attempts](verification.json)
 
-Current continuation: [whole exchange target-naturality](exchange_target/README.md),
+Current continuation: [whole source/apex assembly and actual join realizer](base_constant/README.md),
+following [whole exchange target-naturality](exchange_target/README.md),
 following the [whole cocone/coefficient projection](cocone_projection/README.md),
 extending the [whole Sigma projection support](sigma_projection/README.md)
 for the [whole join-successor ingredients](join_successor/README.md),
 following the [terminal-join geometric cone](join/README.md),
 with the [internal recursive native coefficients](recursive/README.md) retained.
-Use `--mode exchange-target-core` for the latest isolated qualification,
+Use `--mode join-realizer-readback` for the latest isolated qualification,
+`--mode join-realizer-core` for the whole constructor without the final readback,
+`--mode exchange-target-core` for the earlier exchange/constant-diagram readback,
 `--mode cocone-projection-core` for the preceding whole cocone projection,
 `--mode sigma-projection-core` for the preceding fibre-projection support,
 `--mode join-successor-core` for the preceding successor ingredients or

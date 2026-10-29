@@ -1,0 +1,24 @@
+/* Constructor readback of the actual whole join realizer. */
+require open emdash.native_join_realizer;
+require open emdash.native_const_source_pathout;
+
+// Evaluating the whole cross transformation at native data retains D[s].
+assert [S C : Cat] (x : τ (Obj C)) (D : τ (Functor S (@PathOut_cat C x))) (s : τ (Obj S)) ⊢
+ @tapp0_fapp0 (native_join_parameter_cat S C) C _ _
+   (@Struct_sigma (Obj C) (λ z : τ (Obj C), Obj (Functor_oplax_cat S (@PathOut_cat C z)))
+     x (@OddDual_func S (@PathOut_cat C x) D))
+   (@fapp1_fapp0 (native_join_cone_cat S) (Functor_cat (native_join_parameter_cat S C) C)
+     (native_join_realize_shape S C) (native_join_apex S) (@native_join_vertex S s)
+     (@native_join_cross_arrow S s))
+ ≡ sigma_Snd (@fapp0 S (@PathOut_cat C x) D s);
+
+// A changed outgoing arrow is not the same native input.
+assertnot [S C : Cat] (x : τ (Obj C)) (D : τ (Functor S (@PathOut_cat C x))) (s : τ (Obj S))
+ (a : τ (Hom C x (sigma_Fst (@fapp0 S (@PathOut_cat C x) D s)))) ⊢
+ @tapp0_fapp0 (native_join_parameter_cat S C) C _ _
+   (@Struct_sigma (Obj C) (λ z : τ (Obj C), Obj (Functor_oplax_cat S (@PathOut_cat C z)))
+     x (@OddDual_func S (@PathOut_cat C x) D))
+   (@fapp1_fapp0 (native_join_cone_cat S) (Functor_cat (native_join_parameter_cat S C) C)
+     (native_join_realize_shape S C) (native_join_apex S) (@native_join_vertex S s)
+     (@native_join_cross_arrow S s))
+ ≡ a;

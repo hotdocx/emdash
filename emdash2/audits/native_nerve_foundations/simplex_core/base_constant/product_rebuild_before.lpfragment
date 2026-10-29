@@ -1,0 +1,83 @@
+/* Whole product-unit maps from projections and actual terminal-valued paths. */
+require open emdash.native_sigma_terminal_intro_whole;
+
+symbol native_product_projection_right_path [X A B : Cat]
+  (F : τ (Functor X (Product_cat A B)))
+  : τ (@= (Functor X B)
+      (@comp_cat_fapp0 X (Product_cat A B) B (@Product_projR_func A B) F) (sigma_Snd F))
+≔ @eq_refl _ _;
+
+// Encoded product equality gives this proof-time reconstruction; no eta rewrite.
+symbol native_product_functor_rebuild_path [X A B : Cat]
+  (F : τ (Functor X (Product_cat A B)))
+  : τ (@= (Functor X (Product_cat A B)) F
+      (@Product_pair_grpd (Functor X A) (Functor X B) (sigma_Fst F) (sigma_Snd F)))
+≔ @eq_refl _ _;
+
+symbol native_product_pair_comp_left_path [X Y A B : Cat]
+  (F : τ (Functor Y A)) (G : τ (Functor Y B)) (H : τ (Functor X Y))
+  : τ (@= (Functor X A)
+      (sigma_Fst (@comp_cat_fapp0 X Y (Product_cat A B)
+        (@Product_pair_grpd (Functor Y A) (Functor Y B) F G) H))
+      (@comp_cat_fapp0 X Y A F H))
+≔ @eq_trans _ _ _ _
+    (@eq_sym _ _ _ (@native_product_projection_path X A B
+      (@comp_cat_fapp0 X Y (Product_cat A B) (@Product_pair_grpd (Functor Y A) (Functor Y B) F G) H)))
+    (@eq_ap (Functor Y A) (Functor X A) (λ U, @comp_cat_fapp0 X Y A U H)
+      _ _ (@native_product_projection_path Y A B (@Product_pair_grpd (Functor Y A) (Functor Y B) F G)));
+
+symbol native_product_pair_comp_right_path [X Y A B : Cat]
+  (F : τ (Functor Y A)) (G : τ (Functor Y B)) (H : τ (Functor X Y))
+  : τ (@= (Functor X B)
+      (sigma_Snd (@comp_cat_fapp0 X Y (Product_cat A B)
+        (@Product_pair_grpd (Functor Y A) (Functor Y B) F G) H))
+      (@comp_cat_fapp0 X Y B G H))
+≔ @eq_trans _ _ _ _
+    (@eq_sym _ _ _ (@native_product_projection_right_path X A B
+      (@comp_cat_fapp0 X Y (Product_cat A B) (@Product_pair_grpd (Functor Y A) (Functor Y B) F G) H)))
+    (@eq_ap (Functor Y B) (Functor X B) (λ U, @comp_cat_fapp0 X Y B U H)
+      _ _ (@native_product_projection_right_path Y A B (@Product_pair_grpd (Functor Y A) (Functor Y B) F G)));
+
+symbol native_product_pair_comp_path [X Y A B : Cat]
+  (F : τ (Functor Y A)) (G : τ (Functor Y B)) (H : τ (Functor X Y))
+  : τ (@= (Functor X (Product_cat A B))
+      (@comp_cat_fapp0 X Y (Product_cat A B) (@Product_pair_grpd (Functor Y A) (Functor Y B) F G) H)
+      (@Product_pair_grpd (Functor X A) (Functor X B)
+        (@comp_cat_fapp0 X Y A F H) (@comp_cat_fapp0 X Y B G H)))
+≔ @eq_trans _ _ _ _
+    (@native_product_functor_rebuild_path X A B
+      (@comp_cat_fapp0 X Y (Product_cat A B) (@Product_pair_grpd (Functor Y A) (Functor Y B) F G) H))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor X A) (Functor X (Product_cat A B))
+        (λ U, @Product_pair_grpd (Functor X A) (Functor X B) U
+          (sigma_Snd (@comp_cat_fapp0 X Y (Product_cat A B)
+            (@Product_pair_grpd (Functor Y A) (Functor Y B) F G) H)))
+        _ _ (@native_product_pair_comp_left_path X Y A B F G H))
+      (@eq_ap (Functor X B) (Functor X (Product_cat A B))
+        (λ V, @Product_pair_grpd (Functor X A) (Functor X B) (@comp_cat_fapp0 X Y A F H) V)
+        _ _ (@native_product_pair_comp_right_path X Y A B F G H)));
+
+// The actual inverse of projection K×1→K is the canonical graph (id,*).
+symbol native_product_unit_right_path (K : Cat)
+  : τ (@= (Functor (Product_cat K Terminal_cat) (Product_cat K Terminal_cat))
+      (@comp_cat_fapp0 (Product_cat K Terminal_cat) K (Product_cat K Terminal_cat)
+        (sigma_intro_terminal_func K) (@Product_projL_func K Terminal_cat))
+      (@id_func (Product_cat K Terminal_cat)))
+≔ @eq_trans _ _ _ _
+    (@native_product_pair_comp_path (Product_cat K Terminal_cat) K K Terminal_cat
+      (@id_func K) (@Const_func K Terminal_cat Terminal_obj) (@Product_projL_func K Terminal_cat))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor (Product_cat K Terminal_cat) Terminal_cat)
+        (Functor (Product_cat K Terminal_cat) (Product_cat K Terminal_cat))
+        (λ V, @Product_pair_grpd (Functor (Product_cat K Terminal_cat) K)
+          (Functor (Product_cat K Terminal_cat) Terminal_cat) (@Product_projL_func K Terminal_cat) V)
+        _ _ (@nerve_terminal_valued_path (Product_cat K Terminal_cat)
+          (@Const_func (Product_cat K Terminal_cat) Terminal_cat Terminal_obj) (@Product_projR_func K Terminal_cat)))
+      (@eq_sym _ _ _ (@native_product_functor_rebuild_path (Product_cat K Terminal_cat) K Terminal_cat
+        (@id_func (Product_cat K Terminal_cat)))));
+
+symbol native_product_unit_left_path (K : Cat)
+  : τ (@= (Functor K K)
+      (@comp_cat_fapp0 K (Product_cat K Terminal_cat) K
+        (@Product_projL_func K Terminal_cat) (sigma_intro_terminal_func K)) (@id_func K))
+≔ @native_product_projection_path K K Terminal_cat (sigma_intro_terminal_func K);

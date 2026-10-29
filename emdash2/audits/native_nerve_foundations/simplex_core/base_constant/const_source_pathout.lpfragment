@@ -1,0 +1,8 @@
+/* A genuine lax transformation with constant source gives a whole PathOut diagram. */
+require open emdash.native_const_source_graph_prefix;
+
+
+assert [K C : Cat] (a : τ (Obj C)) (G : τ (Functor K C))
+  (eta : τ (@Transf K C (@Const_func K C a) G)) (x : τ (Obj K)) ⊢
+  fapp0 (@native_const_source_pathout_func K C a G eta) x
+  ≡ @pathout_obj C a (fapp0 G x) (@tapp0_fapp0 K C (@Const_func K C a) G x eta);

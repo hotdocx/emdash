@@ -1,0 +1,46 @@
+/* Whole coefficient action on a section weakened over an arbitrary family. */
+require open emdash.native_sigma_base_elimination;
+require open emdash.native_exchange_target_controls;
+
+symbol native_oplax_weakened_section_path [K S C : Cat]
+  (E : τ (Catd K))
+  (s : τ (@Functord K (@Const_catd K Terminal_cat) (@Const_catd K C)))
+  : τ (@= (@Functord K (@native_sigma_diagram_family K S E)
+      (@Const_catd K (Functor_oplax_cat S C)))
+      (@native_coeff_image K (native_oplax_diagram_coeff S) E (@Const_catd K C)
+        (@comp_fapp0 (Catd_cat K) E (@Const_catd K Terminal_cat) (@Const_catd K C)
+          s (@strict_transfor K Cat_cart E (@Const_catd K Terminal_cat) (@Terminal_cart_funcd K E))))
+      (@comp_fapp0 (Catd_cat K) (@native_sigma_diagram_family K S E)
+        (@Const_catd K Terminal_cat) (@Const_catd K (Functor_oplax_cat S C))
+        (@comp_cat_fapp0 K C (Functor_oplax_cat S C)
+          (native_constant_diagram_exchange S C) (@native_constant_section_ordinary K C s))
+        (@strict_transfor K Cat_cart (@native_sigma_diagram_family K S E) (@Const_catd K Terminal_cat)
+          (@Terminal_cart_funcd K (@native_sigma_diagram_family K S E)))))
+≔ @eq_refl _ _;
+
+// Totalize the weakened diagram section through the generic derived law.
+symbol native_oplax_base_cocone_total_path [K : Cat] (S : Cat) (E : τ (Catd K))
+  : τ (@= (Functor (@Sigma_cat K (@native_sigma_diagram_family K S E)) (Functor_oplax_cat S K))
+      (@sigma_const_target_func K (@native_sigma_diagram_family K S E) (Functor_oplax_cat S K)
+        (@native_coeff_base_cocone K (native_oplax_diagram_coeff S) E))
+      (@comp_cat_fapp0 _ _ _ (native_constant_diagram_exchange S K)
+        (@Sigma_proj1_func K (@native_sigma_diagram_family K S E))))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (@Functord K (@native_sigma_diagram_family K S E) (@Const_catd K (Functor_oplax_cat S K)))
+      (Functor (@Sigma_cat K (@native_sigma_diagram_family K S E)) (Functor_oplax_cat S K))
+      (λ U, @sigma_const_target_func K (@native_sigma_diagram_family K S E) (Functor_oplax_cat S K) U)
+      _ _ (@native_oplax_weakened_section_path K S K E (@id_func K)))
+    (@native_sigma_weakened_section_path K (Functor_oplax_cat S K)
+      (@native_sigma_diagram_family K S E) (native_constant_diagram_exchange S K));
+
+// The original positive Sigma/diagram comparison has constant base diagrams.
+symbol native_positive_diagram_base_path [K : Cat] (S : Cat) (E : τ (Catd K))
+  : τ (@= (Functor (@Sigma_cat K (@native_sigma_diagram_family K S E)) (Functor_oplax_cat S K))
+      (@comp_cat_fapp0 _ _ _
+        (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff S)
+          (@Sigma_cat K E) K (@Sigma_proj1_func K E))
+        (@native_sigma_diagram_total K S E))
+      (@comp_cat_fapp0 _ _ _ (native_constant_diagram_exchange S K)
+        (@Sigma_proj1_func K (@native_sigma_diagram_family K S E))))
+≔ @eq_trans _ _ _ _ (@native_sigma_coeff_projection_path K (native_oplax_diagram_coeff S) E)
+    (@native_oplax_base_cocone_total_path K S E);
