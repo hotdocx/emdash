@@ -48,6 +48,14 @@ diagram has this whole comparison. Remaining: identify its explicit base
 diagram with constant-diagram introduction after the base projection, then
 use whole target-naturality of mixed exchange to finish source/apex assembly.
 
+That [whole target-naturality](../emdash2/audits/native_nerve_foundations/simplex_core/exchange_target/README.md)
+now checks and identifies the actual join-source family with the exchanged
+base diagram. Constant diagrams constructed by the other exchange profile
+recover the entire parameter functor. The next equation is solely the
+base-family/constant-apex comparison; final PathOut/cone assembly follows it.
+No whole mapping-functor inverse or native nerve inverse follows from these
+complete-diagram readbacks alone.
+
 Next implementation order:
 
 1. Preserve the now checked independent all-flags native triangle and its

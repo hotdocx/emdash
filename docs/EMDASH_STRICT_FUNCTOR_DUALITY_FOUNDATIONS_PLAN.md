@@ -94,10 +94,25 @@ positive and negative coefficient totals and specializes to the actual native
 join source diagram. Five structural whole constructor views retain all
 runtime heads; the remaining comparisons are derived. The 59-input scope
 passes in 53.794s / 331,024 KiB with an unchanged mapped warning inventory.
-Next identify the resulting explicit negative base diagram with constant
-diagram introduction after its base projection, and qualify mixed exchange's
-whole target-naturality. Direct reflexivity at the former equation still fails.
+The residual equation identifies the explicit negative base diagram with
+constant-diagram introduction after its base projection; direct reflexivity
+still fails there. The exchange tranche below closes the target-naturality
+prerequisite.
 The final realizer and source/constant-apex assembly remain incomplete.
+
+The [whole exchange target law](../emdash2/audits/native_nerve_foundations/simplex_core/exchange_target/README.md)
+now completes the mixed-exchange compatibility above. One structural whole
+evaluator comparison supports derived fixed-whiskering interchange and
+target-naturality for arbitrary parameterized diagrams. The actual join
+source family is identified with the exchanged explicit base diagram.
+Constant diagrams defined through exchange recover their whole parameter
+functor independently of the new evaluator view. The 64-input scope passes
+in 67.257s / 349,688 KiB with unchanged mapped warnings. Explicit proof
+endpoints and the existing ordinary coefficient inclusion resolve the
+duality/identity inference cases; no new duality or identity rule is added.
+Next prove that this base family is constant at the actual apex, then assemble
+the canonical PathOut diagram and join realizer. That last source/apex
+equation remains required, as do the inverse/index and promotion gates.
 
 Compare the whole source family with the constant apex family, then use the
 native universal transformation and the checked parameterized cone. No

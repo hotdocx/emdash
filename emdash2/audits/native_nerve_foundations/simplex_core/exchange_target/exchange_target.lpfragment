@@ -1,0 +1,63 @@
+/* Whole mixed exchange target-naturality from fixed interchange and evaluation. */
+require open emdash.native_evaluation_target_naturality;
+
+symbol native_exchange_target_raw_path [K S A B : Cat]
+  (D : τ (Functor K (Functor_oplax_cat S A))) (F : τ (Functor A B))
+  : τ (@= (Functor S (Functor_cat K B))
+      (@comp_cat_fapp0 S (Functor_cat K A) (Functor_cat K B)
+        (@comp_cat_cov_func K A B F) (@diagram_oplax_family_shape_func K S A D))
+      (@diagram_oplax_family_shape_func K S B
+        (@comp_cat_fapp0 K (Functor_oplax_cat S A) (Functor_oplax_cat S B)
+          (@native_oplax_postcomp_func S A B F) D)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (Functor_cat (Functor_oplax_cat S A) A) (Functor_cat K B))
+      (Functor S (Functor_cat K B))
+      (λ H, @comp_cat_fapp0 _ _ _ H (@diagram_oplax_evaluation_func S A))
+      _ _ (@native_fixed_whisker_interchange_path K (Functor_oplax_cat S A) A B D F))
+    (@eq_ap (Functor S (Functor_cat (Functor_oplax_cat S A) B))
+      (Functor S (Functor_cat K B))
+      (λ H, @comp_cat_fapp0 _ _ _ (@comp_cat_con_func K (Functor_oplax_cat S A) B D) H)
+      _ _ (@native_oplax_evaluation_target_path S A B F));
+
+symbol native_exchange_target_naturality_path [K S A B : Cat]
+  (D : τ (Functor K (Functor_oplax_cat S A))) (F : τ (Functor A B))
+  : τ (@= (Functor S (Functor_cat K B))
+      (@comp_cat_fapp0 S (Functor_cat K A) (Functor_cat K B)
+        (@comp_cat_cov_func K A B F) (@diagram_oplax_family_shape_func K S A D))
+      (@diagram_oplax_family_shape_func K S B
+        (@comp_cat_fapp0 K (Functor_oplax_cat S A) (Functor_oplax_cat S B)
+          (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff S) A B F) D)))
+≔ @eq_trans _ _ _ _ (@native_exchange_target_raw_path K S A B D F)
+    (@eq_ap (Functor (Functor_oplax_cat S A) (Functor_oplax_cat S B))
+      (Functor S (Functor_cat K B))
+      (λ H, @diagram_oplax_family_shape_func K S B
+        (@comp_cat_fapp0 K (Functor_oplax_cat S A) (Functor_oplax_cat S B) H D))
+      _ _ (@eq_sym _ _ _ (@native_oplax_coeff_map_path S A B F)));
+
+// The canonical source family is now identified with an explicit base family.
+symbol native_join_base_family (S C : Cat)
+  : τ (Functor S (Functor_cat (native_join_parameter_cat S C) C))
+≔ @diagram_oplax_family_shape_func (native_join_parameter_cat S C) S C
+    (@native_negative_base_diagram (Op_cat C) S (@PathOut_cat_func C));
+
+symbol native_join_source_base_family_path (S C : Cat)
+  : τ (@= (Functor S (Functor_cat (native_join_parameter_cat S C) C))
+      (native_join_source_family S C) (native_join_base_family S C))
+≔ @eq_trans (Functor S (Functor_cat (native_join_parameter_cat S C) C))
+    (native_join_source_family S C)
+    (@diagram_oplax_family_shape_func (native_join_parameter_cat S C) S C
+      (@comp_cat_fapp0 (native_join_parameter_cat S C) (Functor_oplax_cat S (LaxArrow_cat C)) (Functor_oplax_cat S C)
+        (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff S)
+          (LaxArrow_cat C) C (cubical_src_func C)) (native_join_arrow_diagram S C)))
+    (native_join_base_family S C)
+    (@native_exchange_target_naturality_path (native_join_parameter_cat S C) S (LaxArrow_cat C) C
+      (native_join_arrow_diagram S C) (cubical_src_func C))
+    (@eq_ap (Functor (native_join_parameter_cat S C) (Functor_oplax_cat S C))
+      (Functor S (Functor_cat (native_join_parameter_cat S C) C))
+      (λ D : τ (Functor (native_join_parameter_cat S C) (Functor_oplax_cat S C)),
+        @diagram_oplax_family_shape_func (native_join_parameter_cat S C) S C D)
+      (@comp_cat_fapp0 (native_join_parameter_cat S C) (Functor_oplax_cat S (LaxArrow_cat C)) (Functor_oplax_cat S C)
+        (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff S)
+          (LaxArrow_cat C) C (cubical_src_func C)) (native_join_arrow_diagram S C))
+      (@native_negative_base_diagram (Op_cat C) S (@PathOut_cat_func C))
+      (native_join_projected_diagram_path S C));

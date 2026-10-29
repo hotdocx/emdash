@@ -52,7 +52,10 @@ def main() -> int:
                                           "sigma-projection-before-constant", "sigma-projection-broad",
                                           "cocone-projection-core", "cocone-projection-dependencies",
                                           "cocone-whisker-omission", "cocone-terminal-before",
-                                          "cocone-base-constant-pending"),
+                                          "cocone-base-constant-pending",
+                                          "exchange-target-core", "exchange-target-dependencies",
+                                          "exchange-target-omission", "exchange-target-before",
+                                          "exchange-base-constant-pending"),
                         default="qualification")
     parser.add_argument("--assemble-only", action="store_true")
     args = parser.parse_args()

@@ -55,8 +55,19 @@ the displayed/ordinary composition view is reused through a staged proof.
 The 59-input combined scope passes in 53.794s / 331,024 KiB with unchanged
 mapped warnings and retained nonidentity controls. The next remaining whole
 equation is the negative base diagram versus constant-diagram introduction
-after the base projection; direct reflexivity fails there. Mixed exchange's
-whole target-naturality and final source/apex assembly are still required.
+after the base projection; direct reflexivity fails there. The next tranche
+closes mixed exchange's whole target-naturality; final source/apex assembly
+remains required.
+
+The [exchange target-naturality tranche](../emdash2/audits/native_nerve_foundations/simplex_core/exchange_target/README.md)
+now closes the target-naturality obligation. It derives whole fixed
+pre/postcomposition interchange and the actual join-source/base-family
+comparison from one explicit evaluator compatibility. A defined constant
+diagram has whole parameter readback independently of that new view.
+The 64-input check passes in 67.257s / 349,688 KiB with unchanged mapped
+warnings. Identity/duality presentation failures are resolved by staged
+existing proofs, without new runtime rules. The base-family/constant-apex
+equation, final join realizer and inverse/index/promotion gates remain open.
 
 The [native all-flags triangle core](../emdash2/audits/native_nerve_foundations/simplex_core/README.md)
 now passes in an isolated 44-input scope, including whole edge projections

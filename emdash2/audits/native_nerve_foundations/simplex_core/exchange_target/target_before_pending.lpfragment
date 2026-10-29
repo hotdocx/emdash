@@ -1,0 +1,12 @@
+/* Whole target-naturality of the existing mixed diagram exchange. */
+require open emdash.native_sigma_cocone_projection_controls;
+
+symbol native_exchange_target_naturality_path [K S A B : Cat]
+  (D : τ (Functor K (Functor_oplax_cat S A))) (F : τ (Functor A B))
+  : τ (@= (Functor S (Functor_cat K B))
+      (@comp_cat_fapp0 S (Functor_cat K A) (Functor_cat K B)
+        (@comp_cat_cov_func K A B F) (@diagram_oplax_family_shape_func K S A D))
+      (@diagram_oplax_family_shape_func K S B
+        (@comp_cat_fapp0 K (Functor_oplax_cat S A) (Functor_oplax_cat S B)
+          (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff S) A B F) D)))
+≔ @eq_refl _ _;

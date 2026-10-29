@@ -1,0 +1,61 @@
+/* Whole exchange, canonical constant diagrams and argument-retention controls. */
+require open emdash.native_exchange_target_naturality;
+require open emdash.native_constant_diagram_exchange;
+
+// Stage the coefficient's ordinary universe view before applying the
+// existing strict identity theorem; Cat_cart_include retains the same map.
+symbol native_oplax_coeff_identity_path (S C : Cat)
+  : τ (@= (Functor (Functor_oplax_cat S C) (Functor_oplax_cat S C))
+      (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff S) C C (@id_func C))
+      (@id_func (Functor_oplax_cat S C)))
+≔ @fapp1_id_path Cat_cart Cat_cat
+    (@comp_cat_fapp0 Cat_cart Cat_cart Cat_cat Cat_cart_include (native_oplax_diagram_coeff S)) C;
+
+// The generic target law specializes to the actual unit without a new view.
+symbol native_exchange_target_unit_path [K S C : Cat]
+  (D : τ (Functor K (Functor_oplax_cat S C)))
+  : τ (@= (Functor S (Functor_cat K C))
+      (@diagram_oplax_family_shape_func K S C D)
+      (@diagram_oplax_family_shape_func K S C D))
+≔ @eq_trans _ _ _ _
+    (@native_exchange_target_naturality_path K S C C D (@id_func C))
+    (@eq_ap (Functor (Functor_oplax_cat S C) (Functor_oplax_cat S C))
+      (Functor S (Functor_cat K C))
+      (λ H, @diagram_oplax_family_shape_func K S C
+        (@comp_cat_fapp0 K (Functor_oplax_cat S C) (Functor_oplax_cat S C) H D))
+      _ _ (native_oplax_coeff_identity_path S C));
+
+// Neither target functor nor original parameter diagram may disappear.
+assertnot [K S A B : Cat] (D : τ (Functor K (Functor_oplax_cat S A)))
+  (F G : τ (Functor A B)) ⊢ @native_exchange_target_naturality_path K S A B D F
+  : τ (@= (Functor S (Functor_cat K B))
+      (@comp_cat_fapp0 S (Functor_cat K A) (Functor_cat K B)
+        (@comp_cat_cov_func K A B F) (@diagram_oplax_family_shape_func K S A D))
+      (@diagram_oplax_family_shape_func K S B
+        (@comp_cat_fapp0 K (Functor_oplax_cat S A) (Functor_oplax_cat S B)
+          (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff S) A B G) D)));
+assertnot [K S A B : Cat] (D E : τ (Functor K (Functor_oplax_cat S A)))
+  (F : τ (Functor A B)) ⊢ @native_exchange_target_naturality_path K S A B D F
+  : τ (@= (Functor S (Functor_cat K B))
+      (@comp_cat_fapp0 S (Functor_cat K A) (Functor_cat K B)
+        (@comp_cat_cov_func K A B F) (@diagram_oplax_family_shape_func K S A D))
+      (@diagram_oplax_family_shape_func K S B
+        (@comp_cat_fapp0 K (Functor_oplax_cat S A) (Functor_oplax_cat S B)
+          (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff S) A B F) E)));
+
+// Fixed interchange preserves both whole functor operands.
+assertnot [K X A B : Cat] (D : τ (Functor K X)) (F G : τ (Functor A B)) ⊢
+  @native_fixed_whisker_interchange_path K X A B D F
+  : τ (@= (Functor (Functor_cat X A) (Functor_cat K B))
+      (@comp_cat_fapp0 _ _ _ (@comp_cat_cov_func K A B F) (@comp_cat_con_func K X A D))
+      (@comp_cat_fapp0 _ _ _ (@comp_cat_con_func K X B D) (@comp_cat_cov_func X A B G)));
+
+// Evaluation of the constant-diagram family retains the whole parameter map.
+symbol native_constant_diagram_parameter_readback [K S C : Cat]
+  (F : τ (Functor K C)) (s : τ (Obj S))
+  : τ (@= (Functor K C)
+      (fapp0 (@diagram_oplax_family_shape_func K S C
+        (@comp_cat_fapp0 K C (Functor_oplax_cat S C) (native_constant_diagram_exchange S C) F)) s) F)
+≔ @eq_ap (Functor S (Functor_cat K C)) (Functor K C)
+    (λ D, @fapp0 S (Functor_cat K C) D s)
+    _ _ (@native_constant_diagram_exchange_path K S C F);

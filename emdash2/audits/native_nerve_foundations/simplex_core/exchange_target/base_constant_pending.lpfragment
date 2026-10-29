@@ -1,0 +1,9 @@
+/* The last source/apex equation, after whole exchange target-naturality. */
+require open emdash.native_exchange_target_naturality;
+require open emdash.native_constant_diagram_exchange;
+
+symbol native_join_base_constant_path (S C : Cat)
+  : τ (@= (Functor S (Functor_cat (native_join_parameter_cat S C) C))
+      (native_join_base_family S C)
+      (@Const_func S (Functor_cat (native_join_parameter_cat S C) C) (native_join_apex_func S C)))
+≔ @eq_refl _ _;

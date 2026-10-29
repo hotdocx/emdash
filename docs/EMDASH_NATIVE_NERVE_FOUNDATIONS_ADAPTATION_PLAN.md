@@ -41,8 +41,17 @@ now derives the complete base-cocone equation and projects both actual
 positive/negative coefficient-total maps. Its native join-source specialization
 passes in a 59-input coupled scope with unchanged mapped warnings. The
 remaining equation identifies an explicit negative base diagram with the
-constant-diagram/base-projection composite; mixed exchange compatibility is
-also still required. No equality argument enters the operational maps.
+constant-diagram/base-projection composite. The exchange tranche below
+establishes the required target compatibility. No equality argument enters
+the operational maps.
+
+The [whole exchange continuation](../emdash2/audits/native_nerve_foundations/simplex_core/exchange_target/README.md)
+now supplies that target-naturality and applies it to the canonical join
+source family. The 64-input combined check preserves the warning inventory
+and nonidentity controls. A defined constant-diagram constructor has whole
+parameter readback; its derivation also passes without the new evaluator
+view. The remaining source/apex step identifies the explicit base family
+with the constant apex family. The final join realizer remains unconstructed.
 
 The [internal native level recursion](../emdash2/audits/native_nerve_foundations/simplex_core/recursive/README.md)
 now checks at variable dimension, with actual map computation and a whole
