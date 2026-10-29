@@ -1,6 +1,6 @@
 # Corrected foundations and native nerve continuation
 
-Date: 2026-10-28
+Date: 2026-10-29
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
 Status: active consolidated goal; foundations installed, original frontend and local book/article revisions accepted; native NF-1/NF-2C/NF-2S construction active; later integration gates remain open
 Depends-On: active v3.2 source, root/nested AGENTS, source-pinned qualification
@@ -10,6 +10,20 @@ Infinity-Codex-Origin: session `01a12a87-a47e-73f1-9351-1159597be30d`
 Infinity-Codex-Decision-Responses: prior-thread 0099/0105 design and launch decisions retained in the historical plan; later explicit user directions and accepted terminal contract recorded below
 
 ## Current execution contract
+
+The [pointed observer and reverse join map](../emdash2/audits/native_nerve_foundations/simplex_core/pointed_observation/README.md)
+now supply the whole reverse G_Join(C)→X(S,C), relative to explicit canonical
+oplax PathOut-lift and pointed-section coherence. The map has a defined body
+using existing totalization, duality and derived shape restriction. Its actual
+output recovers the whole path diagram at proof time and the original apex,
+cross edge and higher join cell at runtime. The 111-input scope passes in
+101.295s / 445,848 KiB; no operational boundary proofs or inverse hypotheses
+were added. The optional unit rewrite remains unselected, but its underlying
+Sigma identity equation is independently proved on the unchanged production
+core. **Next construct the uniform reverse recursion**, qualifying its whole
+Cartesian parameter profile; retain the structural coherence/unit joins,
+inverse/index laws, older forward realization-cell comparison and promotion
+gates. A typed reverse map alone is not a proved nerve equivalence.
 
 The [whole join-cone observation](../emdash2/audits/native_nerve_foundations/simplex_core/join_observation/README.md)
 now constructs the reverse-side coherent cone over all geometric diagrams.
@@ -21,9 +35,9 @@ comparison views are proved on the unchanged production core; canonical
 whole/capped fapp1_at_transf Hom projections use the existing strict-functor
 contract. No boundary proof or new filler is supplied. Bare expanded
 specialized projection types remain a recorded elaboration limitation.
-**Next assemble the resulting coherent cone into the native negative-Sigma
-target K→X(S,C).** This map, uniform reverse recursion, the older realization
-cell comparison, inverse/index laws and promotion remain open.
+The pointed-observer tranche now supplies that negative-Sigma map, relative to its
+explicit structural coherence owners. Uniform reverse recursion, the older
+realization-cell comparison, inverse/index laws and promotion remain open.
 
 The [recursive join encoder](../emdash2/audits/native_nerve_foundations/simplex_core/join_recursive/README.md)
 now connects the actual join realizer to the independent native Nat recursion.

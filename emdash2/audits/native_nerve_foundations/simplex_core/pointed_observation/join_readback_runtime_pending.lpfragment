@@ -1,0 +1,28 @@
+/* Whole reverse join map and actual diagram/branch readback. */
+require open emdash.native_join_reverse_func;
+
+symbol native_oplax_shape_component [S P : Cat] (j : τ (Functor S P)) (C : Cat)
+ : τ (Functor (Functor_oplax_cat P C) (Functor_oplax_cat S C))
+≔ @tapp0_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff P) (native_oplax_diagram_coeff S) C
+    (@strict_transfor Cat_cart Cat_cart _ _ (@native_oplax_shape_reindex S P j));
+
+assert [S P C : Cat] (j : τ (Functor S P)) (F : τ (Functor P C)) ⊢
+ fapp0 (@native_oplax_shape_component S P j C) (@OddDual_func P C F)
+ ≡ @OddDual_func S C (@comp_cat_fapp0 S P C F j);
+
+symbol native_join_reverse_diagram [S C : Cat]
+ (F : τ (Functor (native_join_cone_cat S) C))
+ : τ (Functor S (@PathOut_cat C (fapp0 F (native_join_apex S))))
+≔ @comp_cat_fapp0 S (@PathOut_cat (native_join_cone_cat S) (native_join_apex S))
+    (@PathOut_cat C (fapp0 F (native_join_apex S)))
+    (@pathout_map_func (native_join_cone_cat S) C F (native_join_apex S))
+    (native_join_canonical_pathout S);
+
+assert [S C : Cat] (F : τ (Functor (native_join_cone_cat S) C)) ⊢
+ sigma_Fst (fapp0 (native_join_reverse_func S C) (@OddDual_func (native_join_cone_cat S) C F))
+ ≡ fapp0 F (native_join_apex S);
+
+assert [S C : Cat] (F : τ (Functor (native_join_cone_cat S) C)) ⊢
+ sigma_Snd (fapp0 (native_join_reverse_func S C) (@OddDual_func (native_join_cone_cat S) C F))
+ ≡ @OddDual_func S (@PathOut_cat C (fapp0 F (native_join_apex S)))
+      (@native_join_reverse_diagram S C F);

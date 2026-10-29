@@ -1,0 +1,13 @@
+require open emdash.emdash3_2_diagram_evaluation;
+
+// Direct conversion of the dimension-two object classifiers.
+assert [C : Cat] [x y : τ (Obj C)] (f g : τ (Hom C x y)) ⊢
+ Obj (Hom_cat (Hom_cat (OddDual_cat C) y x) f g)
+ ≡ Obj (Hom_cat (Hom_cat C x y) f g);
+
+// Odd reversal preserves dimension-two cell objects.
+symbol native_odd_two_cell_read [C : Cat] [x y : τ (Obj C)]
+ [f g : τ (Hom C x y)]
+ (alpha : τ (Obj (Hom_cat (Hom_cat (OddDual_cat C) y x) f g)))
+ : τ (Obj (Hom_cat (Hom_cat C x y) f g))
+≔ alpha;

@@ -13,6 +13,20 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+The [pointed observer and reverse join map](../emdash2/audits/native_nerve_foundations/simplex_core/pointed_observation/README.md)
+now supply the whole reverse G_Join(C)→X(S,C), relative to explicit canonical
+oplax PathOut-lift and pointed-section coherence. The map has a defined body
+using existing totalization, duality and derived shape restriction. Its actual
+output recovers the whole path diagram at proof time and the original apex,
+cross edge and higher join cell at runtime. The 111-input scope passes in
+101.295s / 445,848 KiB; no operational boundary proofs or inverse hypotheses
+were added. The optional unit rewrite remains unselected, but its underlying
+Sigma identity equation is independently proved on the unchanged production
+core. **Next construct the uniform reverse recursion**, qualifying its whole
+Cartesian parameter profile; retain the structural coherence/unit joins,
+inverse/index laws, older forward realization-cell comparison and promotion
+gates. A typed reverse map alone is not a proved nerve equivalence.
+
 The [whole join-cone observation](../emdash2/audits/native_nerve_foundations/simplex_core/join_observation/README.md)
 now constructs the reverse-side coherent cone over all geometric diagrams.
 The canonical S→PathOut_Join(apex) and its evaluation in the whole mapping
@@ -23,9 +37,9 @@ comparison views are proved on the unchanged production core; canonical
 whole/capped fapp1_at_transf Hom projections use the existing strict-functor
 contract. No boundary proof or new filler is supplied. Bare expanded
 specialized projection types remain a recorded elaboration limitation.
-**Next assemble the resulting coherent cone into the native negative-Sigma
-target K→X(S,C).** This map, uniform reverse recursion, the older realization
-cell comparison, inverse/index laws and promotion remain open.
+The pointed-observer tranche now supplies that negative-Sigma map, relative to its
+explicit structural coherence owners. Uniform reverse recursion, the older
+realization-cell comparison, inverse/index laws and promotion remain open.
 
 The [recursive join encoder](../emdash2/audits/native_nerve_foundations/simplex_core/join_recursive/README.md)
 now connects the actual join realizer to the independent native Nat recursion.

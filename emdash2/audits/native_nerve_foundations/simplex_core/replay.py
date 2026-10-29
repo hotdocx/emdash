@@ -64,7 +64,13 @@ def main() -> int:
                                           "join-recursive-dependencies", "join-fixed-source-proof",
                                           "join-cone-before-view", "join-cone-initial",
                                           "join-observation-core", "join-observation-expanded-pending",
-                                          "join-observation-bare-pending", "join-postcomp-image-proof"),
+                                          "join-observation-bare-pending", "join-postcomp-image-proof",
+                                          "pointed-section-core", "join-reverse-core",
+                                          "pointed-unit-pending", "join-reverse-runtime-pending",
+                                          "join-diagram-runtime-pending",
+                                          "join-reverse-negative-typing-pending",
+                                          "pointed-sigma-identity-proof", "join-reverse-readback",
+                                          "pointed-dependencies"),
                         default="qualification")
     parser.add_argument("--assemble-only", action="store_true")
     args = parser.parse_args()

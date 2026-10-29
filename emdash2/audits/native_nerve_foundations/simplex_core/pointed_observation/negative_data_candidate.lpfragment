@@ -1,0 +1,50 @@
+/* Actual object and arrow data for pointed diagram observation. */
+require open emdash.native_oplax_pathout;
+require open emdash.native_join_whole_source;
+require open emdash.native_recursive_simplex_step;
+
+// Total reversal has the same underlying arrow objects with swapped ends.
+// This is a typed identity on the object classifier, not a category map or cast.
+symbol native_total_arrow_read [C : Cat] [x y : τ (Obj C)]
+ (p : τ (Hom C y x)) : τ (Obj (Hom_cat (TotalOp_cat C) x y))
+≔ p;
+
+// Dimension-one reversal also preserves the underlying arrow object.
+symbol native_transpose_arrow_read [C : Cat] [x y : τ (Obj C)]
+ (p : τ (Hom C x y)) : τ (Obj (Hom_cat (Op_cat C) y x))
+≔ p;
+
+// A generic negative-total arrow is the existing positive Sigma arrow with
+// both total and fibre reversed. All inputs are original arrows, not proofs.
+symbol native_negative_total_arrow [K : Cat] (E : τ (Catd K))
+ [x y : τ (Obj K)] (p : τ (Hom K y x))
+ (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ (alpha : τ (Hom (Fibre_cat E x) u
+   (fapp0 (@catd_transport_func K E y x p) v)))
+ : τ (Hom (fapp0 (native_negative_sigma_coeff K) E) (Struct_sigma x u) (Struct_sigma y v))
+≔ @native_total_arrow_read (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K E))
+    (Struct_sigma x u) (Struct_sigma y v)
+    (@sigma_arrow (CoAbove2_cat K) (@TotalOp_catd K E) y x v u p
+      (@native_total_arrow_read (Fibre_cat E x)
+        (fapp0 (@catd_transport_func K E y x p) v) u alpha));
+
+symbol native_pointed_diagram_cat (A B : Cat) (a : τ (Obj A)) : Cat
+≔ native_join_parameter_cat (@PathOut_cat A a) B;
+
+symbol native_pointed_observe_object [A B : Cat] (a : τ (Obj A)) (F : τ (Functor A B))
+ : τ (Obj (native_pointed_diagram_cat A B a))
+≔ @Struct_sigma (Obj B)
+    (λ b : τ (Obj B), Obj (Functor_oplax_cat (@PathOut_cat A a) (@PathOut_cat B b)))
+    (fapp0 F a) (@OddDual_func (@PathOut_cat A a) (@PathOut_cat B (fapp0 F a)) (@pathout_map_func A B F a));
+
+symbol native_pointed_observe_arrow [A B : Cat] (a : τ (Obj A))
+ [F G : τ (Functor A B)] (alpha : τ (@Transf_oplax A B F G))
+ : τ (Hom (native_pointed_diagram_cat A B a)
+     (@native_pointed_observe_object A B a F) (@native_pointed_observe_object A B a G))
+≔ @native_negative_total_arrow (Op_cat B)
+    (@native_sigma_diagram_family (Op_cat B) (@PathOut_cat A a) (@PathOut_cat_func B))
+    (fapp0 F a) (fapp0 G a)
+    (@native_transpose_arrow_read B (fapp0 F a) (fapp0 G a) (@native_oplax_component A B F G alpha a))
+    (@OddDual_func (@PathOut_cat A a) (@PathOut_cat B (fapp0 F a)) (@pathout_map_func A B F a))
+    (@OddDual_func (@PathOut_cat A a) (@PathOut_cat B (fapp0 G a)) (@pathout_map_func A B G a))
+    (@native_oplax_pathout_lift A B F G alpha a);

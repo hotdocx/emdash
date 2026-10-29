@@ -1,0 +1,9 @@
+/* Same-order existing dependency scope, without the pointed constructors. */
+require open emdash.emdash3_2_diagram_evaluation;
+require open emdash.emdash3_2_dependent_simplex_native_dimensions;
+require open emdash.native_oplax_coefficient;
+require open emdash.native_join_whole_source;
+require open emdash.native_recursive_simplex_step;
+require open emdash.native_recursive_simplex_coefficients;
+require open emdash.native_join_pathout_observation;
+require open emdash.native_join_evaluated_cone;

@@ -1,0 +1,26 @@
+/* Independently derive the ordinary/displayed Sigma identity comparison. */
+require open emdash.emdash3_2;
+
+symbol native_functor_identity_path [A B : Cat] (F : τ (Functor A B)) (x : τ (Obj A))
+ : τ (@= (Hom B (fapp0 F x) (fapp0 F x))
+     (@fapp1_fapp0 A B F x x (@id A x)) (@id B (fapp0 F x)))
+≔ @eq_refl _ _;
+
+symbol native_sigma_displayed_identity_path [K : Cat] (E : τ (Catd K))
+ : τ (@= (Functor (@Sigma_cat K E) (@Sigma_cat K E))
+     (@sigma_map_func K E E (@id (Catd_cat K) E)) (@id_func (@Sigma_cat K E)))
+≔ @native_functor_identity_path (Catd_cat K) Cat_cat (@Sigma_func K) E;
+
+symbol native_displayed_identity_view_path [K : Cat] (E : τ (Catd K))
+ : τ (@= (@Functord K E E)
+     (@id (Functor_cat K Cat_cart) E) (@id (Catd_cat K) E))
+≔ @eq_refl _ _;
+
+symbol native_sigma_ordinary_identity_path [K : Cat] (E : τ (Catd K))
+ : τ (@= (Functor (@Sigma_cat K E) (@Sigma_cat K E))
+     (@sigma_map_func K E E (@id (Functor_cat K Cat_cart) E)) (@id_func (@Sigma_cat K E)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (@Functord K E E) (Functor (@Sigma_cat K E) (@Sigma_cat K E))
+      (λ U : τ (@Functord K E E), @sigma_map_func K E E U) _ _
+      (@native_displayed_identity_view_path K E))
+    (@native_sigma_displayed_identity_path K E);

@@ -1,0 +1,19 @@
+/* Reverse join map from generic pointed observation and actual shape restriction.
+   Its coherence boundary is the pointed section/lift, not an inverse hypothesis. */
+require open emdash.native_oplax_shape_reindex;
+require open emdash.native_join_pathout_observation;
+
+symbol native_join_reverse_func (S C : Cat)
+ : τ (Functor (Functor_oplax_cat (native_join_cone_cat S) C) (native_join_parameter_cat S C))
+≔ @comp_cat_fapp0 (Functor_oplax_cat (native_join_cone_cat S) C)
+    (native_pointed_diagram_cat (native_join_cone_cat S) C (native_join_apex S))
+    (native_join_parameter_cat S C)
+    (@native_negative_shape_reindex S (@PathOut_cat (native_join_cone_cat S) (native_join_apex S))
+      C (native_join_canonical_pathout S))
+    (native_pointed_observe_func (native_join_cone_cat S) C (native_join_apex S));
+
+// A different input transformation remains different at the whole native arrow.
+assertnot [A B : Cat] (a : τ (Obj A)) (F G : τ (Functor A B))
+ (alpha beta : τ (@Transf_oplax A B F G)) ⊢
+ @native_pointed_observe_arrow A B a F G alpha
+ ≡ @native_pointed_observe_arrow A B a F G beta;
