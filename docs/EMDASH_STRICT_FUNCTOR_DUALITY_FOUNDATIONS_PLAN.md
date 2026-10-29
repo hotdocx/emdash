@@ -86,6 +86,19 @@ first-Hom fold is unselected because it bypasses existing projection cuts.
 The whole source/constant-apex comparison below is still required: agreement
 on an entire fixed diagram fibre does not establish it.
 
+The [whole cocone/coefficient projection](../emdash2/audits/native_nerve_foundations/simplex_core/cocone_projection/README.md)
+now goes beyond that fixed-fibre boundary: the projected Sigma introduction
+is identified with the identity base section after terminal weakening, as a
+whole displayed map. This derives projection comparisons for the existing
+positive and negative coefficient totals and specializes to the actual native
+join source diagram. Five structural whole constructor views retain all
+runtime heads; the remaining comparisons are derived. The 59-input scope
+passes in 53.794s / 331,024 KiB with an unchanged mapped warning inventory.
+Next identify the resulting explicit negative base diagram with constant
+diagram introduction after its base projection, and qualify mixed exchange's
+whole target-naturality. Direct reflexivity at the former equation still fails.
+The final realizer and source/constant-apex assembly remain incomplete.
+
 Compare the whole source family with the constant apex family, then use the
 native universal transformation and the checked parameterized cone. No
 equality proof or independent comparison may become an operational input.

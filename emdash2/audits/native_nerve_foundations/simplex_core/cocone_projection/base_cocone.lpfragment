@@ -1,0 +1,91 @@
+/* Whole base projection of the Sigma cocone, in the original base K. */
+require open emdash.native_sigma_terminal_intro_whole;
+
+symbol native_constant_family_coeff (K : Cat)
+  : τ (Functor Cat_cart (Catd_cat K))
+≔ @comp_cat_fapp0 Cat_cart (Functor_cart_cat K Cat_cart) (Catd_cat K)
+    (Functor_cart_include K Cat_cart) (@Const_func_func K Cat_cart);
+
+symbol native_constant_family_comp_path [K A B C : Cat]
+  (G : τ (Functor B C)) (F : τ (Functor A B))
+  : τ (@= (@Functord K (@Const_catd K A) (@Const_catd K C))
+      (@native_constant_family_map K A C (@comp_cat_fapp0 A B C G F))
+      (@comp_fapp0 (Catd_cat K) (@Const_catd K A) (@Const_catd K B) (@Const_catd K C)
+        (@native_constant_family_map K B C G) (@native_constant_family_map K A B F)))
+≔ @functor_composition_path Cat_cart (Catd_cat K) (native_constant_family_coeff K) A B C G F;
+
+// A canonical section of const(K), still retaining its displayed owner.
+symbol native_sigma_base_cocone (K : Cat)
+  : τ (@Functord K (@Const_catd K Terminal_cat) (@Const_catd K K))
+≔ @comp_fapp0 (Catd_cat K) (@Const_catd K Terminal_cat)
+    (@Const_catd K (Product_cat K Terminal_cat)) (@Const_catd K K)
+    (@native_constant_family_map K (Product_cat K Terminal_cat) K
+      (@Sigma_proj1_func K (@Const_catd K Terminal_cat)))
+    (@sigma_intro_transf K (@Const_catd K Terminal_cat));
+
+symbol native_sigma_intro_base_cocone_path [K : Cat] (E : τ (Catd K))
+  : τ (@= (@Functord K E (@Const_catd K K))
+      (@comp_fapp0 (Catd_cat K) E (@Const_catd K (@Sigma_cat K E)) (@Const_catd K K)
+        (@native_constant_family_map K (@Sigma_cat K E) K (@Sigma_proj1_func K E))
+        (@sigma_intro_transf K E))
+      (@comp_fapp0 (Catd_cat K) E (@Const_catd K Terminal_cat) (@Const_catd K K)
+        (native_sigma_base_cocone K)
+        (@strict_transfor K Cat_cart E (@Const_catd K Terminal_cat) (@Terminal_cart_funcd K E))))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (@Functord K (@Const_catd K (@Sigma_cat K E)) (@Const_catd K K))
+      (@Functord K E (@Const_catd K K))
+      (λ V, @comp_fapp0 (Catd_cat K) E (@Const_catd K (@Sigma_cat K E)) (@Const_catd K K)
+        V (@sigma_intro_transf K E))
+      _ _ (@native_constant_family_comp_path K (@Sigma_cat K E) (Product_cat K Terminal_cat) K
+        (@Sigma_proj1_func K (@Const_catd K Terminal_cat))
+        (@sigma_map_func K E (@Const_catd K Terminal_cat)
+          (@strict_transfor K Cat_cart E (@Const_catd K Terminal_cat) (@Terminal_cart_funcd K E)))))
+    (@eq_ap (@Functord K E (@Const_catd K (Product_cat K Terminal_cat)))
+      (@Functord K E (@Const_catd K K))
+      (λ V, @comp_fapp0 (Catd_cat K) E (@Const_catd K (Product_cat K Terminal_cat)) (@Const_catd K K)
+        (@native_constant_family_map K (Product_cat K Terminal_cat) K
+          (@Sigma_proj1_func K (@Const_catd K Terminal_cat))) V)
+      _ _ (@native_sigma_intro_naturality_path K E (@Const_catd K Terminal_cat) (@Terminal_cart_funcd K E)));
+
+// The section/functor identification must also respect fixed postcomposition.
+symbol native_constant_section_postcomp_path [K A B : Cat]
+  (F : τ (Functor A B))
+  (s : τ (@Functord K (@Const_catd K Terminal_cat) (@Const_catd K A)))
+  : τ (@= (Functor K B)
+      (@native_constant_section_ordinary K B
+        (@comp_fapp0 (Catd_cat K) (@Const_catd K Terminal_cat) (@Const_catd K A) (@Const_catd K B)
+          (@native_constant_family_map K A B F) s))
+      (@comp_cat_fapp0 K A B F (@native_constant_section_ordinary K A s)))
+≔ @eq_refl _ _;
+
+// The canonical base section is the ordinary identity, with full K-action.
+symbol native_sigma_base_cocone_identity_path (K : Cat)
+  : τ (@= (Functor K K)
+      (@native_constant_section_ordinary K K (native_sigma_base_cocone K)) (@id_func K))
+≔ @eq_trans (Functor K K)
+    (@native_constant_section_ordinary K K (native_sigma_base_cocone K))
+    (@comp_cat_fapp0 K (Product_cat K Terminal_cat) K
+      (@Sigma_proj1_func K (@Const_catd K Terminal_cat))
+      (@native_constant_section_ordinary K (Product_cat K Terminal_cat)
+        (@sigma_intro_transf K (@Const_catd K Terminal_cat))))
+    (@id_func K)
+    (@native_constant_section_postcomp_path K (Product_cat K Terminal_cat) K
+      (@Sigma_proj1_func K (@Const_catd K Terminal_cat))
+      (@sigma_intro_transf K (@Const_catd K Terminal_cat)))
+    (native_sigma_terminal_intro_base_path K);
+
+// Whole base cocone: no fixed k or u remains outside the transformation.
+symbol native_sigma_intro_base_identity_path [K : Cat] (E : τ (Catd K))
+  : τ (@= (@Functord K E (@Const_catd K K))
+      (@comp_fapp0 (Catd_cat K) E (@Const_catd K (@Sigma_cat K E)) (@Const_catd K K)
+        (@native_constant_family_map K (@Sigma_cat K E) K (@Sigma_proj1_func K E))
+        (@sigma_intro_transf K E))
+      (@comp_fapp0 (Catd_cat K) E (@Const_catd K Terminal_cat) (@Const_catd K K)
+        (@id_func K)
+        (@strict_transfor K Cat_cart E (@Const_catd K Terminal_cat) (@Terminal_cart_funcd K E))))
+≔ @eq_trans _ _ _ _ (@native_sigma_intro_base_cocone_path K E)
+    (@eq_ap (Functor K K) (@Functord K E (@Const_catd K K))
+      (λ s, @comp_fapp0 (Catd_cat K) E (@Const_catd K Terminal_cat) (@Const_catd K K)
+        s (@strict_transfor K Cat_cart E (@Const_catd K Terminal_cat) (@Terminal_cart_funcd K E)))
+      (@native_constant_section_ordinary K K (native_sigma_base_cocone K)) (@id_func K)
+      (native_sigma_base_cocone_identity_path K));

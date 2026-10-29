@@ -1,0 +1,6 @@
+// Whole product projection, proof-time only. Preserve the ordinary
+// composition and product projection owners and the complete input functor.
+unif_rule
+  @comp_fapp0 Cat_cat _ (Product_cat $A $B) $A (@Product_projL_func $A $B) $F
+  ≡ @sigma_Fst _ _ $F0
+  ↪ [ $F0 ≡ $F ];

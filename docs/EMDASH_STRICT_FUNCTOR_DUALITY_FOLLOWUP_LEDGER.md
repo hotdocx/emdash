@@ -47,6 +47,17 @@ The broader first-Hom/product fold is unselected after its overlap review.
 Whole source/apex assembly remains required; no equality proof becomes an
 operational argument and no new inverse is assumed.
 
+The [whole cocone/coefficient extension](../emdash2/audits/native_nerve_foundations/simplex_core/cocone_projection/README.md)
+derives the internal base-cocone equation and projection comparisons for the
+actual positive/negative total maps, including native_join_arrow_diagram.
+Five generic structural proof-time views preserve existing runtime owners;
+the displayed/ordinary composition view is reused through a staged proof.
+The 59-input combined scope passes in 53.794s / 331,024 KiB with unchanged
+mapped warnings and retained nonidentity controls. The next remaining whole
+equation is the negative base diagram versus constant-diagram introduction
+after the base projection; direct reflexivity fails there. Mixed exchange's
+whole target-naturality and final source/apex assembly are still required.
+
 The [native all-flags triangle core](../emdash2/audits/native_nerve_foundations/simplex_core/README.md)
 now passes in an isolated 44-input scope, including whole edge projections
 and the actual directed interchanger. The new arrow coefficient is structural;

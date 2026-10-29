@@ -1,0 +1,97 @@
+/* Projecting the actual Sigma/coefficient comparison via the whole cocone. */
+require open emdash.native_sigma_cocone_base;
+require open emdash.native_sigma_coefficient_total;
+
+// Existing fixed postcomposition owns the entire varying displayed map.
+symbol native_coeff_image [K : Cat] (H : τ (Functor Cat_cart Cat_cart))
+  [E D : τ (Catd K)] (U : τ (@Functord K E D))
+  : τ (@Functord K (@comp_cat_fapp0 K Cat_cart Cat_cart H E)
+      (@comp_cat_fapp0 K Cat_cart Cat_cart H D))
+≔ @fapp1_fapp0 (Functor_cat K Cat_cart) (Functor_cat K Cat_cart)
+    (@comp_cat_cov_func K Cat_cart Cat_cart H) E D U;
+
+symbol native_coeff_constant_map_path [K A B : Cat]
+  (H : τ (Functor Cat_cart Cat_cart)) (F : τ (Functor A B))
+  : τ (@= (@Functord K (@Const_catd K (fapp0 H A)) (@Const_catd K (fapp0 H B)))
+      (@native_coeff_image K H (@Const_catd K A) (@Const_catd K B)
+        (@native_constant_family_map K A B F))
+      (@native_constant_family_map K (fapp0 H A) (fapp0 H B)
+        (@fapp1_fapp0 Cat_cart Cat_cart H A B F)))
+≔ @eq_refl _ _;
+
+// Stage the existing displayed/ordinary composition view before the
+// fixed-postwhiskering reduction changes the ordinary composite's head.
+symbol native_catd_composition_view [K : Cat] [E M D : τ (Catd K)]
+  (V : τ (@Functord K M D)) (U : τ (@Functord K E M))
+  : τ (@= (@Functord K E D)
+      (@comp_fapp0 (Catd_cat K) E M D V U)
+      (@comp_fapp0 (Functor_cat K Cat_cart) E M D V U))
+≔ @eq_refl _ _;
+
+symbol native_coeff_image_comp_path [K : Cat] (H : τ (Functor Cat_cart Cat_cart))
+  [E M D : τ (Catd K)] (V : τ (@Functord K M D)) (U : τ (@Functord K E M))
+  : τ (@= (@Functord K (@comp_cat_fapp0 K Cat_cart Cat_cart H E)
+      (@comp_cat_fapp0 K Cat_cart Cat_cart H D))
+      (@native_coeff_image K H E D (@comp_fapp0 (Catd_cat K) E M D V U))
+      (@comp_fapp0 (Catd_cat K)
+        (@comp_cat_fapp0 K Cat_cart Cat_cart H E)
+        (@comp_cat_fapp0 K Cat_cart Cat_cart H M)
+        (@comp_cat_fapp0 K Cat_cart Cat_cart H D)
+        (@native_coeff_image K H M D V) (@native_coeff_image K H E M U)))
+≔ @eq_trans _ _ _ _
+    (@functor_composition_path (Functor_cat K Cat_cart) (Functor_cat K Cat_cart)
+      (@comp_cat_cov_func K Cat_cart Cat_cart H) E M D V U)
+    (@eq_sym _ _ _ (@native_catd_composition_view K
+      (@comp_cat_fapp0 K Cat_cart Cat_cart H E)
+      (@comp_cat_fapp0 K Cat_cart Cat_cart H M)
+      (@comp_cat_fapp0 K Cat_cart Cat_cart H D)
+      (@native_coeff_image K H M D V) (@native_coeff_image K H E M U)));
+
+symbol native_coeff_base_cocone [K : Cat] (H : τ (Functor Cat_cart Cat_cart)) (E : τ (Catd K))
+  : τ (@Functord K (@native_sigma_coeff_family K H E) (@Const_catd K (fapp0 H K)))
+≔ @native_coeff_image K H E (@Const_catd K K)
+    (@comp_fapp0 (Catd_cat K) E (@Const_catd K Terminal_cat) (@Const_catd K K)
+      (@id_func K)
+      (@strict_transfor K Cat_cart E (@Const_catd K Terminal_cat) (@Terminal_cart_funcd K E)));
+
+symbol native_coeff_projected_cocone_path [K : Cat]
+  (H : τ (Functor Cat_cart Cat_cart)) (E : τ (Catd K))
+  : τ (@= (@Functord K (@native_sigma_coeff_family K H E) (@Const_catd K (fapp0 H K)))
+      (@comp_fapp0 (Catd_cat K) (@native_sigma_coeff_family K H E)
+        (@Const_catd K (fapp0 H (@Sigma_cat K E))) (@Const_catd K (fapp0 H K))
+        (@native_constant_family_map K (fapp0 H (@Sigma_cat K E)) (fapp0 H K)
+          (@fapp1_fapp0 Cat_cart Cat_cart H (@Sigma_cat K E) K (@Sigma_proj1_func K E)))
+        (@native_sigma_coeff_inclusion K H E))
+      (@native_coeff_base_cocone K H E))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (@Functord K (@Const_catd K (fapp0 H (@Sigma_cat K E))) (@Const_catd K (fapp0 H K)))
+      (@Functord K (@native_sigma_coeff_family K H E) (@Const_catd K (fapp0 H K)))
+      (λ V, @comp_fapp0 (Catd_cat K) (@native_sigma_coeff_family K H E)
+        (@Const_catd K (fapp0 H (@Sigma_cat K E))) (@Const_catd K (fapp0 H K))
+        V (@native_sigma_coeff_inclusion K H E))
+      _ _ (@eq_sym _ _ _ (@native_coeff_constant_map_path K (@Sigma_cat K E) K H (@Sigma_proj1_func K E))))
+    (@eq_trans _ _ _ _
+      (@eq_sym _ _ _ (@native_coeff_image_comp_path K H E (@Const_catd K (@Sigma_cat K E)) (@Const_catd K K)
+        (@native_constant_family_map K (@Sigma_cat K E) K (@Sigma_proj1_func K E)) (@sigma_intro_transf K E)))
+      (@eq_ap (@Functord K E (@Const_catd K K))
+        (@Functord K (@native_sigma_coeff_family K H E) (@Const_catd K (fapp0 H K)))
+        (λ V, @native_coeff_image K H E (@Const_catd K K) V)
+        _ _ (@native_sigma_intro_base_identity_path K E)));
+
+// This is the existing coefficient-total map, not a new replacement map.
+symbol native_sigma_coeff_projection_path [K : Cat]
+  (H : τ (Functor Cat_cart Cat_cart)) (E : τ (Catd K))
+  : τ (@= (Functor (@Sigma_cat K (@native_sigma_coeff_family K H E)) (fapp0 H K))
+      (@comp_cat_fapp0 _ _ _
+        (@fapp1_fapp0 Cat_cart Cat_cart H (@Sigma_cat K E) K (@Sigma_proj1_func K E))
+        (@native_sigma_coeff_total K H E))
+      (@sigma_const_target_func K (@native_sigma_coeff_family K H E) (fapp0 H K)
+        (@native_coeff_base_cocone K H E)))
+≔ @eq_trans _ _ _ _
+    (@eq_sym _ _ _ (@native_positive_total_postcomp_path K (fapp0 H (@Sigma_cat K E)) (fapp0 H K)
+      (@native_sigma_coeff_family K H E) (@native_sigma_coeff_inclusion K H E)
+      (@fapp1_fapp0 Cat_cart Cat_cart H (@Sigma_cat K E) K (@Sigma_proj1_func K E))))
+    (@eq_ap (@Functord K (@native_sigma_coeff_family K H E) (@Const_catd K (fapp0 H K)))
+      (Functor (@Sigma_cat K (@native_sigma_coeff_family K H E)) (fapp0 H K))
+      (λ V, @sigma_const_target_func K (@native_sigma_coeff_family K H E) (fapp0 H K) V)
+      _ _ (@native_coeff_projected_cocone_path K H E));

@@ -1,0 +1,6 @@
+
+// The terminal-family introduction is the canonical graph of id_K.
+// Whole proof-time view only; retain its displayed and ordinary action heads.
+unif_rule @sigma_intro_transf $K (@Const_catd $K Terminal_cat)
+  ≡ @Struct_sigma _ _ (@id Cat_cat $K0) (@Const_func $K1 Terminal_cat Terminal_obj)
+  ↪ [ $K0 ≡ $K; $K1 ≡ $K ];

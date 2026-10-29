@@ -1,0 +1,59 @@
+/* Whole canonical terminal-family introduction, through generic views. */
+require open emdash.native_sigma_intro_projection_derived;
+
+// Stage the existing constant-section classifier before product normalization.
+symbol native_constant_section_ordinary [K B : Cat]
+  (F : τ (@Functord K (@Const_catd K Terminal_cat) (@Const_catd K B)))
+  : τ (Functor K B) ≔ F;
+
+symbol native_product_projection_path [X A B : Cat]
+  (F : τ (Functor X (Product_cat A B)))
+  : τ (@= (Functor X A)
+      (@comp_cat_fapp0 X (Product_cat A B) A (@Product_projL_func A B) F)
+      (sigma_Fst F))
+≔ @eq_refl _ _;
+
+symbol native_sigma_constant_projection_path (K A : Cat)
+  : τ (@= (Functor (Product_cat K A) K)
+      (@Sigma_proj1_func K (@Const_catd K A)) (@Product_projL_func K A))
+≔ @eq_refl _ _;
+
+symbol native_sigma_terminal_intro_path (K : Cat)
+  : τ (@= (Functor K (Product_cat K Terminal_cat))
+      (@native_constant_section_ordinary K (Product_cat K Terminal_cat)
+        (@sigma_intro_transf K (@Const_catd K Terminal_cat)))
+      (sigma_intro_terminal_func K))
+≔ @eq_refl _ _;
+
+symbol native_sigma_terminal_intro_base_path (K : Cat)
+  : τ (@= (Functor K K)
+      (@comp_cat_fapp0 K (Product_cat K Terminal_cat) K
+        (@Sigma_proj1_func K (@Const_catd K Terminal_cat))
+        (@native_constant_section_ordinary K (Product_cat K Terminal_cat)
+          (@sigma_intro_transf K (@Const_catd K Terminal_cat))))
+      (@id_func K))
+≔ @eq_trans (Functor K K)
+    (@comp_cat_fapp0 K (Product_cat K Terminal_cat) K
+      (@Sigma_proj1_func K (@Const_catd K Terminal_cat))
+      (@native_constant_section_ordinary K (Product_cat K Terminal_cat)
+        (@sigma_intro_transf K (@Const_catd K Terminal_cat))))
+    (@comp_cat_fapp0 K (Product_cat K Terminal_cat) K
+      (@Sigma_proj1_func K (@Const_catd K Terminal_cat)) (sigma_intro_terminal_func K))
+    (@id_func K)
+    (@eq_ap (Functor K (Product_cat K Terminal_cat)) (Functor K K)
+      (λ F, @comp_cat_fapp0 K (Product_cat K Terminal_cat) K
+        (@Sigma_proj1_func K (@Const_catd K Terminal_cat)) F)
+      (@native_constant_section_ordinary K (Product_cat K Terminal_cat)
+        (@sigma_intro_transf K (@Const_catd K Terminal_cat)))
+      (sigma_intro_terminal_func K) (native_sigma_terminal_intro_path K))
+    (@eq_trans (Functor K K)
+      (@comp_cat_fapp0 K (Product_cat K Terminal_cat) K
+        (@Sigma_proj1_func K (@Const_catd K Terminal_cat)) (sigma_intro_terminal_func K))
+      (@comp_cat_fapp0 K (Product_cat K Terminal_cat) K
+        (@Product_projL_func K Terminal_cat) (sigma_intro_terminal_func K))
+      (@id_func K)
+      (@eq_ap (Functor (Product_cat K Terminal_cat) K) (Functor K K)
+        (λ P, @comp_cat_fapp0 K (Product_cat K Terminal_cat) K P (sigma_intro_terminal_func K))
+        (@Sigma_proj1_func K (@Const_catd K Terminal_cat))
+        (@Product_projL_func K Terminal_cat) (native_sigma_constant_projection_path K Terminal_cat))
+      (@native_product_projection_path K K Terminal_cat (sigma_intro_terminal_func K)));

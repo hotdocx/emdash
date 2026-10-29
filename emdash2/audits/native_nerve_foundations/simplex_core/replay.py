@@ -49,7 +49,10 @@ def main() -> int:
                                           "join-successor-dependencies", "join-successor-duality-omission",
                                           "sigma-projection-core", "sigma-projection-dependencies",
                                           "sigma-intro-family-omission", "sigma-source-apex-pending",
-                                          "sigma-projection-before-constant", "sigma-projection-broad"),
+                                          "sigma-projection-before-constant", "sigma-projection-broad",
+                                          "cocone-projection-core", "cocone-projection-dependencies",
+                                          "cocone-whisker-omission", "cocone-terminal-before",
+                                          "cocone-base-constant-pending"),
                         default="qualification")
     parser.add_argument("--assemble-only", action="store_true")
     args = parser.parse_args()

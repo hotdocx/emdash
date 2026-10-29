@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "receiverBaseline": "d3076c6a",
-  "status": "qualified isolated triangle/edge assembly and canonical Sigma coefficient comparison; native filler and comparison remain open",
+  "status": "qualified isolated native recursion, join-successor ingredients, whole Sigma cocone and positive/negative projection comparisons; final source/apex, inverse/index and production gates remain open",
   "activeSources": {
     "emdash3_2.lp": "fe85009da18343b8e5a0d70f7661a385af5b8f66cbdfb8d6d453a2cf59bee21e",
     "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
@@ -150,7 +150,14 @@
     "native_sigma_projection_order_dependencies.lp": "sigma_projection/order_dependencies.lpfragment",
     "native_join_source_apex.lp": "sigma_projection/source_apex_pending.lpfragment",
     "native_sigma_fibre_projection.lp": "sigma_projection/direct_intro_projection_pending.lpfragment",
-    "native_sigma_constant_projection_controls.lp": "sigma_projection/constant_controls.lpfragment"
+    "native_sigma_constant_projection_controls.lp": "sigma_projection/constant_controls.lpfragment",
+    "native_sigma_terminal_intro_whole.lp": "cocone_projection/terminal_intro.lpfragment",
+    "native_sigma_cocone_base.lp": "cocone_projection/base_cocone.lpfragment",
+    "native_sigma_coefficient_projection.lp": "cocone_projection/coefficient_projection.lpfragment",
+    "native_sigma_negative_projection_comparison.lp": "cocone_projection/negative_projection.lpfragment",
+    "native_sigma_cocone_projection_controls.lp": "cocone_projection/qualification.lpfragment",
+    "native_sigma_cocone_projection_dependencies.lp": "cocone_projection/dependencies.lpfragment",
+    "native_sigma_base_diagram_constant_pending.lp": "cocone_projection/constant_diagram_pending.lpfragment"
   },
   "artifactSuffixes": {
     "constant_family_composition.lpfragment": "\n",
@@ -209,7 +216,12 @@
     "sigma_projection/terminal_valued.lpfragment": "\n",
     "sigma_projection/defined_fibre_projection.lpfragment": "\n",
     "sigma_projection/constant_projection.lpfragment": "\n",
-    "sigma_projection/constant_projection_broad.lpfragment": "\n"
+    "sigma_projection/constant_projection_broad.lpfragment": "\n",
+    "cocone_projection/product_projection_view.lpfragment": "\n",
+    "cocone_projection/sigma_projection_view.lpfragment": "\n",
+    "cocone_projection/constant_section_postcomp_view.lpfragment": "\n",
+    "cocone_projection/constant_whisker_view.lpfragment": "\n",
+    "cocone_projection/coefficient_total_core.lpfragment": "\n"
   },
   "artifacts": {
     "baseline.lpfragment": "f06dcbdb828eb664e1f10112e91555701a3c77c0f66195b299dade7f44cb553d",
@@ -225,7 +237,7 @@
     "constant_family_composition.lpfragment": "d156617ac7a0952031894a916e9a453da60dfbcfee6cc83ce1b41a527961c6fd",
     "cartesian_identity_action.lpfragment": "8d621d83b3c043f4e53cd5adaeef31364bc5ba12b642748da3211835b690ea5f",
     "owner_controls_unit_pending.lpfragment": "3e2d412fe48c73751256c04230b5d8fb390eb6be79ba16e679ef312db3c78091",
-    "replay.py": "88cc0b26d20b337301f19bc71ea1e972a3946674926884affbc1a0a8bcfd9753",
+    "replay.py": "b51b7a13c883dceec4a8a0e805b9248a639d62cd17f4c95e3d90477f09b0fb62",
     "higher_triangle_shape.lpfragment": "bb022315738ae349ec0457d64bf8ae4e0ccced36fc1d71313dc8c357c291c02b",
     "higher_triangle_recursion.lpfragment": "a948e732037464f46e8c0371a3d292a7bfe4da69ef42e24d93337ff6b454e305",
     "higher_triangle_controls.lpfragment": "3cccb5a7689d179d306b640e9315e11cbabbceed28e91c3abd05dab641ff2bec",
@@ -350,7 +362,22 @@
     "sigma_projection/constant_controls_broad.lpfragment": "3ba71c70f5dcbe762309a564a59b6df8f71b7d4bb9310f4e3fb31319b58251bb",
     "sigma_projection/intro_family_omission.lpfragment": "af6f684846221f142a7e598d70fb572a9e0616aa117dd8bf76bdd68622ed350a",
     "sigma_projection/order_dependencies.lpfragment": "1d3b11f36b356615c8b76e84dcb41238dadbe63c1f366495e8694d40a5006d35",
-    "sigma_projection/dependencies.lpfragment": "b83c75b805ad6e0e0adbb693f41d40c2cc34dcb4353392e575807471cfd9246b"
+    "sigma_projection/dependencies.lpfragment": "b83c75b805ad6e0e0adbb693f41d40c2cc34dcb4353392e575807471cfd9246b",
+    "cocone_projection/terminal_intro.lpfragment": "d15335871354ced0e089e78e84e744bba76677f0367c82a7f6b61254f4c60c99",
+    "cocone_projection/base_cocone.lpfragment": "e84ec0b7d900626abdc17b931ee9be07d435f411954a6d6d34d484094463b500",
+    "cocone_projection/coefficient_projection.lpfragment": "84d0f97044a71a3a6745cf44e927d1b02cfeb886199ef7db71fc118842e55983",
+    "cocone_projection/negative_projection.lpfragment": "802e4ee641880a7f860c3ce6473e1cea333ebc3ed900182a3c1467ada18edc8a",
+    "cocone_projection/qualification.lpfragment": "5a5966d34a20a947d7c238fff346c3a1c75dcd8c743682e43e9faccf384f2023",
+    "cocone_projection/dependencies.lpfragment": "e9d853ebd11f532929b269fb74a19bb559b406fce40424cc5bf012dea447d048",
+    "cocone_projection/constant_diagram_pending.lpfragment": "a2121a266d446519cda17926bc24239b17eb9c9c35be926cf9b6236822841591",
+    "cocone_projection/product_projection_view.lpfragment": "e332bc725912f14902f2a9e4a262f05e56f39e9856a67a4655b811cb5631b19d",
+    "cocone_projection/sigma_projection_view.lpfragment": "c5ab0642b97d330ab773d807041daadf42ff81229105ed961bded327b85d660b",
+    "cocone_projection/terminal_intro_view.lpfragment": "b5e3cdc99b01d07b01ebc0859640b52bd4b14bb1b77d8f64423bc95407df682d",
+    "cocone_projection/constant_section_postcomp_view.lpfragment": "6b27fdaf859e0fde6d4b5852352cd38a7d856360da119d7a4632af7467fbe627",
+    "cocone_projection/constant_whisker_view.lpfragment": "7a59bc25277eed3d9fc4641118a943a6e7b3ad03bf13c3057144cc626eab345b",
+    "cocone_projection/sigma_fibre_owner.lpfragment": "53fc97f678e7cd1135ecf507f799e9b94ede821943b4cde0a8cff779436f8878",
+    "cocone_projection/coefficient_total_core.lpfragment": "8c5a837799323402f9136b3f0797fdd558a01ac3852966524fa253fd9920ec46",
+    "cocone_projection/terminal_intro_before_pending.lpfragment": "39e001f6edec55fd6db201239b31dfd3d0aae56f09a3924c995acde7cd54161d"
   },
   "checker": {
     "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
@@ -5501,6 +5528,657 @@
         "native_sigma_negative_projection.lp": "23dd6634ac4dc97fb7e6dff75237d0929b2e52e111c77eba48a49554f890049d",
         "native_terminal_valued_comparison.lp": "38e1d4738da5234855ca185e897a010f0f57e35e02123da6d75da2152aa5f172"
       }
+    },
+    "cocone-projection-core": {
+      "target": "native_sigma_cocone_projection_controls.lp",
+      "timeoutMs": 180000,
+      "ownerInsertions": [
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// Whole dual and postcomposition views of a constant coefficient family.\n",
+          "parentSha256": "fe85009da18343b8e5a0d70f7661a385af5b8f66cbdfb8d6d453a2cf59bee21e",
+          "fragment": "constant_family_composition.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// lhs-audit: keep 1 -- only composition inside the Cartesian coefficient.\n",
+          "parentSha256": "ddf04f7f7278d401ac4280e59916025721c0186502e077d0a4c82caa92e505ba",
+          "fragment": "cartesian_identity_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// A constant pair of represented endpoints selects the constant Hom family.",
+          "parentSha256": "60e5f964a81bac2b7ff2a6ce9a69a192bfe2aa5371ea61917646c3797e835f96",
+          "fragment": "join/constant_left_hom_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// DISPLAYED-CHAIN-1A explicit object-level bridge from a displayed functor to",
+          "parentSha256": "1417ff4bfc6ef79850c806f39d80564706bbdc8fefbdd69590cbf233e41c0f61",
+          "fragment": "join/projection_reindex_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// The source endpoint of a pulled section action agrees propositionally with",
+          "parentSha256": "67624b8e2bacd943c95e44249a9b27f7d63e909bca6ce844a0c3afe1a4cde82c",
+          "fragment": "join/section_pullback_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "fragment": "family_dual_composition_views.lpfragment",
+          "before": "// Actual Cartesian coefficient duality inverse.",
+          "parentSha256": "4bee59a6cc4a75386cbbba88c76f7f94d67604c84e2d4080e7eb0a1f86eb367c"
+        },
+        {
+          "owner": "emdash3_2_diagram_evaluation.lp",
+          "before": "// Strict-functor identity after the source identity has lost its dual tag.",
+          "parentSha256": "3026b38b1d1f5bb58666561669fa47c58317b237a9f547bdd5de3df2e45d5933",
+          "fragment": "join_successor/total_duality_categories.lpfragment"
+        },
+        {
+          "owner": "emdash3_2_diagram_evaluation.lp",
+          "before": "// Opposite transformation profile, using the conventional omega-lax Hom.",
+          "parentSha256": "d5d3a5d809f55c99faac3d9f381a10eb773d26c8ec457e030ffeeb5f874989f1",
+          "fragment": "join_successor/total_duality_functors.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "rule sigma_Snd (@sigma_map_func $K $E (@Const_catd $K $C) $FF)\n",
+          "parentSha256": "6b7cc32edbcc08946b14dbeaf68819d65e02dfde6da26f2d09fd35d75f9c8672",
+          "fragment": "constant_total_projection.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// First projection of the stable arbitrary-endpoint constructor.",
+          "parentSha256": "c4a6b48b10467353580e89d0dad80840c60c3214f577ff22052ba9fc5796614d",
+          "fragment": "sigma_projection/constant_projection.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// Projection of a paired functor application.\n",
+          "parentSha256": "6e39d1abcf147fccd24ca348af94e844c77d80c686ae8d6312f99641c93a110b",
+          "fragment": "cocone_projection/product_projection_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// First projection of the stable arbitrary-endpoint constructor.",
+          "parentSha256": "7c2010e48eeceddef7cce80ff7fab37c2b3b85161830224499edea6465bc08da",
+          "fragment": "cocone_projection/sigma_projection_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// Fixed-base layer: functorial section-category constructor at a fixed base.\n",
+          "parentSha256": "997df71b9b01e54b1ff8667b0be7dedce0bd361a570f0f896169ec7af8405143",
+          "fragment": "cocone_projection/constant_section_postcomp_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "/*\n  Pure Cat/Catd convenience helpers.\n",
+          "parentSha256": "3a012263a6a22cadfdf90ff246c3186f6da36f752b05da6381ad366846768983",
+          "fragment": "cocone_projection/constant_whisker_view.lpfragment"
+        }
+      ],
+      "programOverrides": {
+        "native_oplax_coefficient.lp": "join_successor/oplax_coefficient.lpfragment",
+        "emdash3_2_sigma_fibre_inclusion.lp": "cocone_projection/sigma_fibre_owner.lpfragment",
+        "native_sigma_coefficient_total.lp": "cocone_projection/coefficient_total_core.lpfragment"
+      },
+      "expectedInputs": {
+        "emdash3_2.lp": "371f9b18fb3ffbad0c3f75ce6422522b1a6f3bbba9e07a87f2d6aecdf543b246",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "1e6eff322f4fe135b8a18955b8abbdc424f4d18e8cfdd0ed7c97ef9543672d14",
+        "emdash3_2_dependent_simplex_bridge.lp": "d8b2b93b0211c089d196cb16834cb53c4da41c450fc1296c36e7abcafcfc8711",
+        "emdash3_2_dependent_simplex_native_dimensions.lp": "df0a14f02892394b4a96c8b80d07da81d7a45077401ae64bfcf3915ccee7705d",
+        "emdash3_2_dependent_simplex_path_associator.lp": "d33c8049058aa9f9bd383397cf82a8ebac3d10f077167088cc197f857d12519e",
+        "emdash3_2_dependent_simplex_represented_source.lp": "f9fcb665d35c62e947189ec608f5d91c3393dc91b6071f35ca791f08db0d8904",
+        "emdash3_2_diagram_evaluation.lp": "a1e3bc6f83ae80889aab83875b74943ab5bfebb393ffa17d5f66cb7adfebe40d",
+        "emdash3_2_discrete_functor_paths.lp": "68e2fe9ce130013429607c9b90617e6b6ae07477e7bafcb4c93326395c3cf858",
+        "emdash3_2_eq1_evidence_property.lp": "7d93a91d0cfb38e80905fd6f5e29a061b2888b04815999ca9d4a309d8811619c",
+        "emdash3_2_eq1_hom_action.lp": "132c1deb741003b6ad4b20a9e937f833ed1cbd6c5f28117472bcc5bb501ab257",
+        "emdash3_2_face_realization.lp": "39de45f4a546503319935f772bebf2385d31c2d1c1b51dfaad98cbb02d6403bc",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_groupoidal_object_maps.lp": "0b9cd1b89c5414e2ba38004d4c53ec3199ca6a05e1118bca014c8824d030adb1",
+        "emdash3_2_join_mapping_recursion.lp": "483deefcc6da0a9b654a5e9512f0040d896ded7aab73b7810ae4a7ee89eea702",
+        "emdash3_2_nat_arithmetic.lp": "5dca60b9137daf0772c8586e8c2214de4c6dbc6ef9488b6b19d9c0561fc5ae31",
+        "emdash3_2_one_cat_action_paths.lp": "3adb53f5bdee3e71dd6c9c6f2e0d23ba58e7ffb0e8c06b5c35946d23e7b8d163",
+        "emdash3_2_one_cat_functor_closure.lp": "02da4792c7ed4a9ceeac9acd3ae62c19f1b116929e489e2ceface15529dba6c5",
+        "emdash3_2_path_pseudo_laxity.lp": "d9f17cfc08b4ff1668372f32671538d3bd612a280f8ef1cb5a83a8aa40b0174f",
+        "emdash3_2_semisimplicial_face_codes.lp": "7c229a1e2a318c2daf3113c64e5b96c34a85d4e296bb79e960095779408cc571",
+        "emdash3_2_semisimplicial_index.lp": "64350349a86cf54fa058687badf82352f3b5091ffc9d31c50f1a92f1f57edb7e",
+        "emdash3_2_set_path_pointwise_transformation.lp": "ccf55bd7468aef368a197f06c7931cc62b83c64eb94dfb85da831f982af832db",
+        "emdash3_2_sigma_fibre_inclusion.lp": "53fc97f678e7cd1135ecf507f799e9b94ede821943b4cde0a8cff779436f8878",
+        "emdash3_2_simplex_shapes.lp": "5352c770161d53f4e067b60085494ec141bd4349427b422d3e5af01caf557c77",
+        "emdash3_2_strict_functor_actions.lp": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+        "emdash3_2_truncation_reflector.lp": "768750396af7e0576c7227418720774ab8dd9bf937ad44d6763bc89bfc1734b2",
+        "emdash3_2_walking_arrow.lp": "601555655224fbf1b4512a5158717a93d561e58836ccff498ccab27deb61eec7",
+        "emdash3_2_walking_arrow_introduction.lp": "ddabd2cfd843233790116a7880847fe9240aba183298e8b2b62279256adc6b1f",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_higher_triangle_recursion.lp": "a948e732037464f46e8c0371a3d292a7bfe4da69ef42e24d93337ff6b454e305",
+        "native_higher_triangle_shape.lp": "bb022315738ae349ec0457d64bf8ae4e0ccced36fc1d71313dc8c357c291c02b",
+        "native_join_cone_action.lp": "d18095a9eac19a70f245747510eb167d6fbd8661ed051807965d9fa6dcdb2780",
+        "native_join_cone_components.lp": "dda926526721641c5e202e9a4c4ec883a48c735831518e06c4506e5e53515031",
+        "native_join_cone_extension.lp": "2bd04da5be55311b0430b576013e4bbca633ef7ad78c98ff2e4dea273caeb5da",
+        "native_join_cross_profile.lp": "c17df48271bb10efb137fec3222d59dc525e6f21567a6e5a1d1281782211a8cc",
+        "native_join_parameter_family.lp": "5d9c8b4c35d0b9c210a14b2dcbb42d5f750391b725d76b4da60266d0154a2389",
+        "native_join_whole_source.lp": "d0de40b60e377b7dc5993f121c0d6b99bfd0600d5eae829ea98840c6b9f3ef62",
+        "native_negative_diagram_readback.lp": "5bacda9d2612d8b63440901035446478a7174ac69a7eeaa904c582db00eb2fc2",
+        "native_negative_diagram_total.lp": "a21407f49c05d26485fa23e72221f4e0591563c4645cf8c3d9b3543f9b2a65d2",
+        "native_oplax_coefficient.lp": "83127e2e0b1ba974340baa98f0417a8c279262e63a9877f6517d90138c235447",
+        "native_oplax_dual_coefficient.lp": "db49f5a99957d69f133e54e081aa0f15bd2e7e4632d494d50186a1749fac197f",
+        "native_oplax_total_duality.lp": "c3bd8ba8fe19a3278c8f1c6364ef11c02af018778fd855fa9cb41f62510e1683",
+        "native_positive_total_postcomp.lp": "fc491484766ef6815fa4bf471dab64bb1108957e65f79ebea2bdc72a1c239e3a",
+        "native_sigma_apex_fibre_qualification.lp": "1ac33b2cadbbb1e95d7f890d42caa8122512ebcfb1ab364dcccb104310b7ebe9",
+        "native_sigma_cocone_base.lp": "e84ec0b7d900626abdc17b931ee9be07d435f411954a6d6d34d484094463b500",
+        "native_sigma_cocone_projection_controls.lp": "5a5966d34a20a947d7c238fff346c3a1c75dcd8c743682e43e9faccf384f2023",
+        "native_sigma_coefficient_projection.lp": "84d0f97044a71a3a6745cf44e927d1b02cfeb886199ef7db71fc118842e55983",
+        "native_sigma_coefficient_total.lp": "cbd5cab0613f7bf8eda99067210ecf4c2be0e2e1d3afa642bab156f318470813",
+        "native_sigma_constant_projection_controls.lp": "0016d0cdf50cb3aaeb0bd65572579b1b42d0f4aa138c51b77e63f79206fa01f5",
+        "native_sigma_diagram_total.lp": "11f0a969c9fdeb560a11b71e6d1fa84446f7e50e9f1b0eb0bc03ad468b433a76",
+        "native_sigma_intro_family.lp": "1a8761c898b3f487b341ca8c702802b09b6ca36974879175d6a92fbd1ff6d412",
+        "native_sigma_intro_projection_controls.lp": "261c47ffbf766de5ca1fbb65524fb22a1b1ecd823fe246a0b8a8437d37419c04",
+        "native_sigma_intro_projection_derived.lp": "59ac670dc97bdddd442b1af534bae91c40a426e2737b1e82a804308caa8561ab",
+        "native_sigma_negative_projection.lp": "23dd6634ac4dc97fb7e6dff75237d0929b2e52e111c77eba48a49554f890049d",
+        "native_sigma_negative_projection_comparison.lp": "802e4ee641880a7f860c3ce6473e1cea333ebc3ed900182a3c1467ada18edc8a",
+        "native_sigma_terminal_intro_whole.lp": "d15335871354ced0e089e78e84e744bba76677f0367c82a7f6b61254f4c60c99",
+        "native_terminal_valued_comparison.lp": "38e1d4738da5234855ca185e897a010f0f57e35e02123da6d75da2152aa5f172"
+      },
+      "receipt": "20261029T061217Z-c1fa3a37b879441a9e2c9b71b3f350eb",
+      "outcome": "passed-fresh"
+    },
+    "cocone-projection-dependencies": {
+      "target": "native_sigma_cocone_projection_dependencies.lp",
+      "timeoutMs": 180000,
+      "ownerInsertions": [
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// Whole dual and postcomposition views of a constant coefficient family.\n",
+          "parentSha256": "fe85009da18343b8e5a0d70f7661a385af5b8f66cbdfb8d6d453a2cf59bee21e",
+          "fragment": "constant_family_composition.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// lhs-audit: keep 1 -- only composition inside the Cartesian coefficient.\n",
+          "parentSha256": "ddf04f7f7278d401ac4280e59916025721c0186502e077d0a4c82caa92e505ba",
+          "fragment": "cartesian_identity_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// A constant pair of represented endpoints selects the constant Hom family.",
+          "parentSha256": "60e5f964a81bac2b7ff2a6ce9a69a192bfe2aa5371ea61917646c3797e835f96",
+          "fragment": "join/constant_left_hom_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// DISPLAYED-CHAIN-1A explicit object-level bridge from a displayed functor to",
+          "parentSha256": "1417ff4bfc6ef79850c806f39d80564706bbdc8fefbdd69590cbf233e41c0f61",
+          "fragment": "join/projection_reindex_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// The source endpoint of a pulled section action agrees propositionally with",
+          "parentSha256": "67624b8e2bacd943c95e44249a9b27f7d63e909bca6ce844a0c3afe1a4cde82c",
+          "fragment": "join/section_pullback_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "fragment": "family_dual_composition_views.lpfragment",
+          "before": "// Actual Cartesian coefficient duality inverse.",
+          "parentSha256": "4bee59a6cc4a75386cbbba88c76f7f94d67604c84e2d4080e7eb0a1f86eb367c"
+        },
+        {
+          "owner": "emdash3_2_diagram_evaluation.lp",
+          "before": "// Strict-functor identity after the source identity has lost its dual tag.",
+          "parentSha256": "3026b38b1d1f5bb58666561669fa47c58317b237a9f547bdd5de3df2e45d5933",
+          "fragment": "join_successor/total_duality_categories.lpfragment"
+        },
+        {
+          "owner": "emdash3_2_diagram_evaluation.lp",
+          "before": "// Opposite transformation profile, using the conventional omega-lax Hom.",
+          "parentSha256": "d5d3a5d809f55c99faac3d9f381a10eb773d26c8ec457e030ffeeb5f874989f1",
+          "fragment": "join_successor/total_duality_functors.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "rule sigma_Snd (@sigma_map_func $K $E (@Const_catd $K $C) $FF)\n",
+          "parentSha256": "6b7cc32edbcc08946b14dbeaf68819d65e02dfde6da26f2d09fd35d75f9c8672",
+          "fragment": "constant_total_projection.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// First projection of the stable arbitrary-endpoint constructor.",
+          "parentSha256": "c4a6b48b10467353580e89d0dad80840c60c3214f577ff22052ba9fc5796614d",
+          "fragment": "sigma_projection/constant_projection.lpfragment"
+        }
+      ],
+      "programOverrides": {
+        "native_oplax_coefficient.lp": "join_successor/oplax_coefficient.lpfragment",
+        "emdash3_2_sigma_fibre_inclusion.lp": "sigma_fibre_inclusion_owner.lpfragment",
+        "native_sigma_coefficient_total.lp": "cocone_projection/coefficient_total_core.lpfragment"
+      },
+      "expectedInputs": {
+        "emdash3_2.lp": "6e39d1abcf147fccd24ca348af94e844c77d80c686ae8d6312f99641c93a110b",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "1e6eff322f4fe135b8a18955b8abbdc424f4d18e8cfdd0ed7c97ef9543672d14",
+        "emdash3_2_dependent_simplex_bridge.lp": "d8b2b93b0211c089d196cb16834cb53c4da41c450fc1296c36e7abcafcfc8711",
+        "emdash3_2_dependent_simplex_native_dimensions.lp": "df0a14f02892394b4a96c8b80d07da81d7a45077401ae64bfcf3915ccee7705d",
+        "emdash3_2_dependent_simplex_path_associator.lp": "d33c8049058aa9f9bd383397cf82a8ebac3d10f077167088cc197f857d12519e",
+        "emdash3_2_dependent_simplex_represented_source.lp": "f9fcb665d35c62e947189ec608f5d91c3393dc91b6071f35ca791f08db0d8904",
+        "emdash3_2_diagram_evaluation.lp": "a1e3bc6f83ae80889aab83875b74943ab5bfebb393ffa17d5f66cb7adfebe40d",
+        "emdash3_2_discrete_functor_paths.lp": "68e2fe9ce130013429607c9b90617e6b6ae07477e7bafcb4c93326395c3cf858",
+        "emdash3_2_eq1_evidence_property.lp": "7d93a91d0cfb38e80905fd6f5e29a061b2888b04815999ca9d4a309d8811619c",
+        "emdash3_2_eq1_hom_action.lp": "132c1deb741003b6ad4b20a9e937f833ed1cbd6c5f28117472bcc5bb501ab257",
+        "emdash3_2_face_realization.lp": "39de45f4a546503319935f772bebf2385d31c2d1c1b51dfaad98cbb02d6403bc",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_groupoidal_object_maps.lp": "0b9cd1b89c5414e2ba38004d4c53ec3199ca6a05e1118bca014c8824d030adb1",
+        "emdash3_2_join_mapping_recursion.lp": "483deefcc6da0a9b654a5e9512f0040d896ded7aab73b7810ae4a7ee89eea702",
+        "emdash3_2_nat_arithmetic.lp": "5dca60b9137daf0772c8586e8c2214de4c6dbc6ef9488b6b19d9c0561fc5ae31",
+        "emdash3_2_one_cat_action_paths.lp": "3adb53f5bdee3e71dd6c9c6f2e0d23ba58e7ffb0e8c06b5c35946d23e7b8d163",
+        "emdash3_2_one_cat_functor_closure.lp": "02da4792c7ed4a9ceeac9acd3ae62c19f1b116929e489e2ceface15529dba6c5",
+        "emdash3_2_path_pseudo_laxity.lp": "d9f17cfc08b4ff1668372f32671538d3bd612a280f8ef1cb5a83a8aa40b0174f",
+        "emdash3_2_semisimplicial_face_codes.lp": "7c229a1e2a318c2daf3113c64e5b96c34a85d4e296bb79e960095779408cc571",
+        "emdash3_2_semisimplicial_index.lp": "64350349a86cf54fa058687badf82352f3b5091ffc9d31c50f1a92f1f57edb7e",
+        "emdash3_2_set_path_pointwise_transformation.lp": "ccf55bd7468aef368a197f06c7931cc62b83c64eb94dfb85da831f982af832db",
+        "emdash3_2_sigma_fibre_inclusion.lp": "256bb22dff1566b7324711c3c0cef9a1ebebe2991b2dae45cb6e49cfb285818d",
+        "emdash3_2_simplex_shapes.lp": "5352c770161d53f4e067b60085494ec141bd4349427b422d3e5af01caf557c77",
+        "emdash3_2_strict_functor_actions.lp": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+        "emdash3_2_truncation_reflector.lp": "768750396af7e0576c7227418720774ab8dd9bf937ad44d6763bc89bfc1734b2",
+        "emdash3_2_walking_arrow.lp": "601555655224fbf1b4512a5158717a93d561e58836ccff498ccab27deb61eec7",
+        "emdash3_2_walking_arrow_introduction.lp": "ddabd2cfd843233790116a7880847fe9240aba183298e8b2b62279256adc6b1f",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_higher_triangle_recursion.lp": "a948e732037464f46e8c0371a3d292a7bfe4da69ef42e24d93337ff6b454e305",
+        "native_higher_triangle_shape.lp": "bb022315738ae349ec0457d64bf8ae4e0ccced36fc1d71313dc8c357c291c02b",
+        "native_join_cone_action.lp": "d18095a9eac19a70f245747510eb167d6fbd8661ed051807965d9fa6dcdb2780",
+        "native_join_cone_components.lp": "dda926526721641c5e202e9a4c4ec883a48c735831518e06c4506e5e53515031",
+        "native_join_cone_extension.lp": "2bd04da5be55311b0430b576013e4bbca633ef7ad78c98ff2e4dea273caeb5da",
+        "native_join_cross_profile.lp": "c17df48271bb10efb137fec3222d59dc525e6f21567a6e5a1d1281782211a8cc",
+        "native_join_parameter_family.lp": "5d9c8b4c35d0b9c210a14b2dcbb42d5f750391b725d76b4da60266d0154a2389",
+        "native_join_whole_source.lp": "d0de40b60e377b7dc5993f121c0d6b99bfd0600d5eae829ea98840c6b9f3ef62",
+        "native_negative_diagram_readback.lp": "5bacda9d2612d8b63440901035446478a7174ac69a7eeaa904c582db00eb2fc2",
+        "native_negative_diagram_total.lp": "a21407f49c05d26485fa23e72221f4e0591563c4645cf8c3d9b3543f9b2a65d2",
+        "native_oplax_coefficient.lp": "83127e2e0b1ba974340baa98f0417a8c279262e63a9877f6517d90138c235447",
+        "native_oplax_dual_coefficient.lp": "db49f5a99957d69f133e54e081aa0f15bd2e7e4632d494d50186a1749fac197f",
+        "native_oplax_total_duality.lp": "c3bd8ba8fe19a3278c8f1c6364ef11c02af018778fd855fa9cb41f62510e1683",
+        "native_positive_total_postcomp.lp": "fc491484766ef6815fa4bf471dab64bb1108957e65f79ebea2bdc72a1c239e3a",
+        "native_sigma_apex_fibre_qualification.lp": "1ac33b2cadbbb1e95d7f890d42caa8122512ebcfb1ab364dcccb104310b7ebe9",
+        "native_sigma_cocone_projection_dependencies.lp": "e9d853ebd11f532929b269fb74a19bb559b406fce40424cc5bf012dea447d048",
+        "native_sigma_coefficient_total.lp": "cbd5cab0613f7bf8eda99067210ecf4c2be0e2e1d3afa642bab156f318470813",
+        "native_sigma_constant_projection_controls.lp": "0016d0cdf50cb3aaeb0bd65572579b1b42d0f4aa138c51b77e63f79206fa01f5",
+        "native_sigma_diagram_total.lp": "11f0a969c9fdeb560a11b71e6d1fa84446f7e50e9f1b0eb0bc03ad468b433a76",
+        "native_sigma_intro_family.lp": "1a8761c898b3f487b341ca8c702802b09b6ca36974879175d6a92fbd1ff6d412",
+        "native_sigma_intro_projection_controls.lp": "261c47ffbf766de5ca1fbb65524fb22a1b1ecd823fe246a0b8a8437d37419c04",
+        "native_sigma_intro_projection_derived.lp": "59ac670dc97bdddd442b1af534bae91c40a426e2737b1e82a804308caa8561ab",
+        "native_sigma_negative_projection.lp": "23dd6634ac4dc97fb7e6dff75237d0929b2e52e111c77eba48a49554f890049d",
+        "native_terminal_valued_comparison.lp": "38e1d4738da5234855ca185e897a010f0f57e35e02123da6d75da2152aa5f172"
+      },
+      "receipt": "20261029T061418Z-76f27c343bb1492db3516e0fc3864a5c",
+      "outcome": "passed-fresh"
+    },
+    "cocone-terminal-before": {
+      "target": "native_sigma_terminal_intro_whole.lp",
+      "timeoutMs": 180000,
+      "ownerInsertions": [
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// Whole dual and postcomposition views of a constant coefficient family.\n",
+          "parentSha256": "fe85009da18343b8e5a0d70f7661a385af5b8f66cbdfb8d6d453a2cf59bee21e",
+          "fragment": "constant_family_composition.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// lhs-audit: keep 1 -- only composition inside the Cartesian coefficient.\n",
+          "parentSha256": "ddf04f7f7278d401ac4280e59916025721c0186502e077d0a4c82caa92e505ba",
+          "fragment": "cartesian_identity_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// A constant pair of represented endpoints selects the constant Hom family.",
+          "parentSha256": "60e5f964a81bac2b7ff2a6ce9a69a192bfe2aa5371ea61917646c3797e835f96",
+          "fragment": "join/constant_left_hom_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// DISPLAYED-CHAIN-1A explicit object-level bridge from a displayed functor to",
+          "parentSha256": "1417ff4bfc6ef79850c806f39d80564706bbdc8fefbdd69590cbf233e41c0f61",
+          "fragment": "join/projection_reindex_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// The source endpoint of a pulled section action agrees propositionally with",
+          "parentSha256": "67624b8e2bacd943c95e44249a9b27f7d63e909bca6ce844a0c3afe1a4cde82c",
+          "fragment": "join/section_pullback_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "fragment": "family_dual_composition_views.lpfragment",
+          "before": "// Actual Cartesian coefficient duality inverse.",
+          "parentSha256": "4bee59a6cc4a75386cbbba88c76f7f94d67604c84e2d4080e7eb0a1f86eb367c"
+        },
+        {
+          "owner": "emdash3_2_diagram_evaluation.lp",
+          "before": "// Strict-functor identity after the source identity has lost its dual tag.",
+          "parentSha256": "3026b38b1d1f5bb58666561669fa47c58317b237a9f547bdd5de3df2e45d5933",
+          "fragment": "join_successor/total_duality_categories.lpfragment"
+        },
+        {
+          "owner": "emdash3_2_diagram_evaluation.lp",
+          "before": "// Opposite transformation profile, using the conventional omega-lax Hom.",
+          "parentSha256": "d5d3a5d809f55c99faac3d9f381a10eb773d26c8ec457e030ffeeb5f874989f1",
+          "fragment": "join_successor/total_duality_functors.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "rule sigma_Snd (@sigma_map_func $K $E (@Const_catd $K $C) $FF)\n",
+          "parentSha256": "6b7cc32edbcc08946b14dbeaf68819d65e02dfde6da26f2d09fd35d75f9c8672",
+          "fragment": "constant_total_projection.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// First projection of the stable arbitrary-endpoint constructor.",
+          "parentSha256": "c4a6b48b10467353580e89d0dad80840c60c3214f577ff22052ba9fc5796614d",
+          "fragment": "sigma_projection/constant_projection.lpfragment"
+        }
+      ],
+      "programOverrides": {
+        "native_oplax_coefficient.lp": "join_successor/oplax_coefficient.lpfragment",
+        "emdash3_2_sigma_fibre_inclusion.lp": "sigma_fibre_inclusion_owner.lpfragment",
+        "native_sigma_terminal_intro_whole.lp": "cocone_projection/terminal_intro_before_pending.lpfragment"
+      },
+      "expectedInputs": {
+        "emdash3_2.lp": "6e39d1abcf147fccd24ca348af94e844c77d80c686ae8d6312f99641c93a110b",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_nat_arithmetic.lp": "5dca60b9137daf0772c8586e8c2214de4c6dbc6ef9488b6b19d9c0561fc5ae31",
+        "emdash3_2_sigma_fibre_inclusion.lp": "256bb22dff1566b7324711c3c0cef9a1ebebe2991b2dae45cb6e49cfb285818d",
+        "emdash3_2_strict_functor_actions.lp": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_positive_total_postcomp.lp": "fc491484766ef6815fa4bf471dab64bb1108957e65f79ebea2bdc72a1c239e3a",
+        "native_sigma_intro_family.lp": "1a8761c898b3f487b341ca8c702802b09b6ca36974879175d6a92fbd1ff6d412",
+        "native_sigma_intro_projection_derived.lp": "59ac670dc97bdddd442b1af534bae91c40a426e2737b1e82a804308caa8561ab",
+        "native_sigma_terminal_intro_whole.lp": "39e001f6edec55fd6db201239b31dfd3d0aae56f09a3924c995acde7cd54161d",
+        "native_terminal_valued_comparison.lp": "38e1d4738da5234855ca185e897a010f0f57e35e02123da6d75da2152aa5f172"
+      },
+      "receipt": "20261029T015723Z-fe642839451f4db99c10625c2931da12",
+      "outcome": "failed"
+    },
+    "cocone-base-constant-pending": {
+      "target": "native_sigma_base_diagram_constant_pending.lp",
+      "timeoutMs": 180000,
+      "ownerInsertions": [
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// Whole dual and postcomposition views of a constant coefficient family.\n",
+          "parentSha256": "fe85009da18343b8e5a0d70f7661a385af5b8f66cbdfb8d6d453a2cf59bee21e",
+          "fragment": "constant_family_composition.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// lhs-audit: keep 1 -- only composition inside the Cartesian coefficient.\n",
+          "parentSha256": "ddf04f7f7278d401ac4280e59916025721c0186502e077d0a4c82caa92e505ba",
+          "fragment": "cartesian_identity_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// A constant pair of represented endpoints selects the constant Hom family.",
+          "parentSha256": "60e5f964a81bac2b7ff2a6ce9a69a192bfe2aa5371ea61917646c3797e835f96",
+          "fragment": "join/constant_left_hom_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// DISPLAYED-CHAIN-1A explicit object-level bridge from a displayed functor to",
+          "parentSha256": "1417ff4bfc6ef79850c806f39d80564706bbdc8fefbdd69590cbf233e41c0f61",
+          "fragment": "join/projection_reindex_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// The source endpoint of a pulled section action agrees propositionally with",
+          "parentSha256": "67624b8e2bacd943c95e44249a9b27f7d63e909bca6ce844a0c3afe1a4cde82c",
+          "fragment": "join/section_pullback_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "fragment": "family_dual_composition_views.lpfragment",
+          "before": "// Actual Cartesian coefficient duality inverse.",
+          "parentSha256": "4bee59a6cc4a75386cbbba88c76f7f94d67604c84e2d4080e7eb0a1f86eb367c"
+        },
+        {
+          "owner": "emdash3_2_diagram_evaluation.lp",
+          "before": "// Strict-functor identity after the source identity has lost its dual tag.",
+          "parentSha256": "3026b38b1d1f5bb58666561669fa47c58317b237a9f547bdd5de3df2e45d5933",
+          "fragment": "join_successor/total_duality_categories.lpfragment"
+        },
+        {
+          "owner": "emdash3_2_diagram_evaluation.lp",
+          "before": "// Opposite transformation profile, using the conventional omega-lax Hom.",
+          "parentSha256": "d5d3a5d809f55c99faac3d9f381a10eb773d26c8ec457e030ffeeb5f874989f1",
+          "fragment": "join_successor/total_duality_functors.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "rule sigma_Snd (@sigma_map_func $K $E (@Const_catd $K $C) $FF)\n",
+          "parentSha256": "6b7cc32edbcc08946b14dbeaf68819d65e02dfde6da26f2d09fd35d75f9c8672",
+          "fragment": "constant_total_projection.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// First projection of the stable arbitrary-endpoint constructor.",
+          "parentSha256": "c4a6b48b10467353580e89d0dad80840c60c3214f577ff22052ba9fc5796614d",
+          "fragment": "sigma_projection/constant_projection.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// Projection of a paired functor application.\n",
+          "parentSha256": "6e39d1abcf147fccd24ca348af94e844c77d80c686ae8d6312f99641c93a110b",
+          "fragment": "cocone_projection/product_projection_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// First projection of the stable arbitrary-endpoint constructor.",
+          "parentSha256": "7c2010e48eeceddef7cce80ff7fab37c2b3b85161830224499edea6465bc08da",
+          "fragment": "cocone_projection/sigma_projection_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// Fixed-base layer: functorial section-category constructor at a fixed base.\n",
+          "parentSha256": "997df71b9b01e54b1ff8667b0be7dedce0bd361a570f0f896169ec7af8405143",
+          "fragment": "cocone_projection/constant_section_postcomp_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "/*\n  Pure Cat/Catd convenience helpers.\n",
+          "parentSha256": "3a012263a6a22cadfdf90ff246c3186f6da36f752b05da6381ad366846768983",
+          "fragment": "cocone_projection/constant_whisker_view.lpfragment"
+        }
+      ],
+      "programOverrides": {
+        "native_oplax_coefficient.lp": "join_successor/oplax_coefficient.lpfragment",
+        "emdash3_2_sigma_fibre_inclusion.lp": "cocone_projection/sigma_fibre_owner.lpfragment",
+        "native_sigma_coefficient_total.lp": "cocone_projection/coefficient_total_core.lpfragment"
+      },
+      "expectedInputs": {
+        "emdash3_2.lp": "371f9b18fb3ffbad0c3f75ce6422522b1a6f3bbba9e07a87f2d6aecdf543b246",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "1e6eff322f4fe135b8a18955b8abbdc424f4d18e8cfdd0ed7c97ef9543672d14",
+        "emdash3_2_dependent_simplex_bridge.lp": "d8b2b93b0211c089d196cb16834cb53c4da41c450fc1296c36e7abcafcfc8711",
+        "emdash3_2_dependent_simplex_native_dimensions.lp": "df0a14f02892394b4a96c8b80d07da81d7a45077401ae64bfcf3915ccee7705d",
+        "emdash3_2_dependent_simplex_path_associator.lp": "d33c8049058aa9f9bd383397cf82a8ebac3d10f077167088cc197f857d12519e",
+        "emdash3_2_dependent_simplex_represented_source.lp": "f9fcb665d35c62e947189ec608f5d91c3393dc91b6071f35ca791f08db0d8904",
+        "emdash3_2_diagram_evaluation.lp": "a1e3bc6f83ae80889aab83875b74943ab5bfebb393ffa17d5f66cb7adfebe40d",
+        "emdash3_2_discrete_functor_paths.lp": "68e2fe9ce130013429607c9b90617e6b6ae07477e7bafcb4c93326395c3cf858",
+        "emdash3_2_eq1_evidence_property.lp": "7d93a91d0cfb38e80905fd6f5e29a061b2888b04815999ca9d4a309d8811619c",
+        "emdash3_2_eq1_hom_action.lp": "132c1deb741003b6ad4b20a9e937f833ed1cbd6c5f28117472bcc5bb501ab257",
+        "emdash3_2_face_realization.lp": "39de45f4a546503319935f772bebf2385d31c2d1c1b51dfaad98cbb02d6403bc",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_groupoidal_object_maps.lp": "0b9cd1b89c5414e2ba38004d4c53ec3199ca6a05e1118bca014c8824d030adb1",
+        "emdash3_2_join_mapping_recursion.lp": "483deefcc6da0a9b654a5e9512f0040d896ded7aab73b7810ae4a7ee89eea702",
+        "emdash3_2_nat_arithmetic.lp": "5dca60b9137daf0772c8586e8c2214de4c6dbc6ef9488b6b19d9c0561fc5ae31",
+        "emdash3_2_one_cat_action_paths.lp": "3adb53f5bdee3e71dd6c9c6f2e0d23ba58e7ffb0e8c06b5c35946d23e7b8d163",
+        "emdash3_2_one_cat_functor_closure.lp": "02da4792c7ed4a9ceeac9acd3ae62c19f1b116929e489e2ceface15529dba6c5",
+        "emdash3_2_path_pseudo_laxity.lp": "d9f17cfc08b4ff1668372f32671538d3bd612a280f8ef1cb5a83a8aa40b0174f",
+        "emdash3_2_semisimplicial_face_codes.lp": "7c229a1e2a318c2daf3113c64e5b96c34a85d4e296bb79e960095779408cc571",
+        "emdash3_2_semisimplicial_index.lp": "64350349a86cf54fa058687badf82352f3b5091ffc9d31c50f1a92f1f57edb7e",
+        "emdash3_2_set_path_pointwise_transformation.lp": "ccf55bd7468aef368a197f06c7931cc62b83c64eb94dfb85da831f982af832db",
+        "emdash3_2_sigma_fibre_inclusion.lp": "53fc97f678e7cd1135ecf507f799e9b94ede821943b4cde0a8cff779436f8878",
+        "emdash3_2_simplex_shapes.lp": "5352c770161d53f4e067b60085494ec141bd4349427b422d3e5af01caf557c77",
+        "emdash3_2_strict_functor_actions.lp": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+        "emdash3_2_truncation_reflector.lp": "768750396af7e0576c7227418720774ab8dd9bf937ad44d6763bc89bfc1734b2",
+        "emdash3_2_walking_arrow.lp": "601555655224fbf1b4512a5158717a93d561e58836ccff498ccab27deb61eec7",
+        "emdash3_2_walking_arrow_introduction.lp": "ddabd2cfd843233790116a7880847fe9240aba183298e8b2b62279256adc6b1f",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_higher_triangle_recursion.lp": "a948e732037464f46e8c0371a3d292a7bfe4da69ef42e24d93337ff6b454e305",
+        "native_higher_triangle_shape.lp": "bb022315738ae349ec0457d64bf8ae4e0ccced36fc1d71313dc8c357c291c02b",
+        "native_join_cone_action.lp": "d18095a9eac19a70f245747510eb167d6fbd8661ed051807965d9fa6dcdb2780",
+        "native_join_cone_components.lp": "dda926526721641c5e202e9a4c4ec883a48c735831518e06c4506e5e53515031",
+        "native_join_cone_extension.lp": "2bd04da5be55311b0430b576013e4bbca633ef7ad78c98ff2e4dea273caeb5da",
+        "native_join_cross_profile.lp": "c17df48271bb10efb137fec3222d59dc525e6f21567a6e5a1d1281782211a8cc",
+        "native_join_parameter_family.lp": "5d9c8b4c35d0b9c210a14b2dcbb42d5f750391b725d76b4da60266d0154a2389",
+        "native_join_whole_source.lp": "d0de40b60e377b7dc5993f121c0d6b99bfd0600d5eae829ea98840c6b9f3ef62",
+        "native_negative_diagram_readback.lp": "5bacda9d2612d8b63440901035446478a7174ac69a7eeaa904c582db00eb2fc2",
+        "native_negative_diagram_total.lp": "a21407f49c05d26485fa23e72221f4e0591563c4645cf8c3d9b3543f9b2a65d2",
+        "native_oplax_coefficient.lp": "83127e2e0b1ba974340baa98f0417a8c279262e63a9877f6517d90138c235447",
+        "native_oplax_dual_coefficient.lp": "db49f5a99957d69f133e54e081aa0f15bd2e7e4632d494d50186a1749fac197f",
+        "native_oplax_total_duality.lp": "c3bd8ba8fe19a3278c8f1c6364ef11c02af018778fd855fa9cb41f62510e1683",
+        "native_positive_total_postcomp.lp": "fc491484766ef6815fa4bf471dab64bb1108957e65f79ebea2bdc72a1c239e3a",
+        "native_sigma_apex_fibre_qualification.lp": "1ac33b2cadbbb1e95d7f890d42caa8122512ebcfb1ab364dcccb104310b7ebe9",
+        "native_sigma_base_diagram_constant_pending.lp": "a2121a266d446519cda17926bc24239b17eb9c9c35be926cf9b6236822841591",
+        "native_sigma_cocone_base.lp": "e84ec0b7d900626abdc17b931ee9be07d435f411954a6d6d34d484094463b500",
+        "native_sigma_cocone_projection_controls.lp": "5a5966d34a20a947d7c238fff346c3a1c75dcd8c743682e43e9faccf384f2023",
+        "native_sigma_coefficient_projection.lp": "84d0f97044a71a3a6745cf44e927d1b02cfeb886199ef7db71fc118842e55983",
+        "native_sigma_coefficient_total.lp": "cbd5cab0613f7bf8eda99067210ecf4c2be0e2e1d3afa642bab156f318470813",
+        "native_sigma_constant_projection_controls.lp": "0016d0cdf50cb3aaeb0bd65572579b1b42d0f4aa138c51b77e63f79206fa01f5",
+        "native_sigma_diagram_total.lp": "11f0a969c9fdeb560a11b71e6d1fa84446f7e50e9f1b0eb0bc03ad468b433a76",
+        "native_sigma_intro_family.lp": "1a8761c898b3f487b341ca8c702802b09b6ca36974879175d6a92fbd1ff6d412",
+        "native_sigma_intro_projection_controls.lp": "261c47ffbf766de5ca1fbb65524fb22a1b1ecd823fe246a0b8a8437d37419c04",
+        "native_sigma_intro_projection_derived.lp": "59ac670dc97bdddd442b1af534bae91c40a426e2737b1e82a804308caa8561ab",
+        "native_sigma_negative_projection.lp": "23dd6634ac4dc97fb7e6dff75237d0929b2e52e111c77eba48a49554f890049d",
+        "native_sigma_negative_projection_comparison.lp": "802e4ee641880a7f860c3ce6473e1cea333ebc3ed900182a3c1467ada18edc8a",
+        "native_sigma_terminal_intro_whole.lp": "d15335871354ced0e089e78e84e744bba76677f0367c82a7f6b61254f4c60c99",
+        "native_terminal_valued_comparison.lp": "38e1d4738da5234855ca185e897a010f0f57e35e02123da6d75da2152aa5f172"
+      },
+      "receipt": "20261029T061602Z-e337f9f175a64bb1a938b1d3884264e9",
+      "outcome": "failed"
+    },
+    "cocone-whisker-omission": {
+      "target": "native_sigma_coefficient_projection.lp",
+      "timeoutMs": 180000,
+      "ownerInsertions": [
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// Whole dual and postcomposition views of a constant coefficient family.\n",
+          "parentSha256": "fe85009da18343b8e5a0d70f7661a385af5b8f66cbdfb8d6d453a2cf59bee21e",
+          "fragment": "constant_family_composition.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// lhs-audit: keep 1 -- only composition inside the Cartesian coefficient.\n",
+          "parentSha256": "ddf04f7f7278d401ac4280e59916025721c0186502e077d0a4c82caa92e505ba",
+          "fragment": "cartesian_identity_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// A constant pair of represented endpoints selects the constant Hom family.",
+          "parentSha256": "60e5f964a81bac2b7ff2a6ce9a69a192bfe2aa5371ea61917646c3797e835f96",
+          "fragment": "join/constant_left_hom_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// DISPLAYED-CHAIN-1A explicit object-level bridge from a displayed functor to",
+          "parentSha256": "1417ff4bfc6ef79850c806f39d80564706bbdc8fefbdd69590cbf233e41c0f61",
+          "fragment": "join/projection_reindex_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// The source endpoint of a pulled section action agrees propositionally with",
+          "parentSha256": "67624b8e2bacd943c95e44249a9b27f7d63e909bca6ce844a0c3afe1a4cde82c",
+          "fragment": "join/section_pullback_action.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "fragment": "family_dual_composition_views.lpfragment",
+          "before": "// Actual Cartesian coefficient duality inverse.",
+          "parentSha256": "4bee59a6cc4a75386cbbba88c76f7f94d67604c84e2d4080e7eb0a1f86eb367c"
+        },
+        {
+          "owner": "emdash3_2_diagram_evaluation.lp",
+          "before": "// Strict-functor identity after the source identity has lost its dual tag.",
+          "parentSha256": "3026b38b1d1f5bb58666561669fa47c58317b237a9f547bdd5de3df2e45d5933",
+          "fragment": "join_successor/total_duality_categories.lpfragment"
+        },
+        {
+          "owner": "emdash3_2_diagram_evaluation.lp",
+          "before": "// Opposite transformation profile, using the conventional omega-lax Hom.",
+          "parentSha256": "d5d3a5d809f55c99faac3d9f381a10eb773d26c8ec457e030ffeeb5f874989f1",
+          "fragment": "join_successor/total_duality_functors.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "rule sigma_Snd (@sigma_map_func $K $E (@Const_catd $K $C) $FF)\n",
+          "parentSha256": "6b7cc32edbcc08946b14dbeaf68819d65e02dfde6da26f2d09fd35d75f9c8672",
+          "fragment": "constant_total_projection.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// First projection of the stable arbitrary-endpoint constructor.",
+          "parentSha256": "c4a6b48b10467353580e89d0dad80840c60c3214f577ff22052ba9fc5796614d",
+          "fragment": "sigma_projection/constant_projection.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// Projection of a paired functor application.\n",
+          "parentSha256": "6e39d1abcf147fccd24ca348af94e844c77d80c686ae8d6312f99641c93a110b",
+          "fragment": "cocone_projection/product_projection_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// First projection of the stable arbitrary-endpoint constructor.",
+          "parentSha256": "7c2010e48eeceddef7cce80ff7fab37c2b3b85161830224499edea6465bc08da",
+          "fragment": "cocone_projection/sigma_projection_view.lpfragment"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "before": "// Fixed-base layer: functorial section-category constructor at a fixed base.\n",
+          "parentSha256": "997df71b9b01e54b1ff8667b0be7dedce0bd361a570f0f896169ec7af8405143",
+          "fragment": "cocone_projection/constant_section_postcomp_view.lpfragment"
+        }
+      ],
+      "programOverrides": {
+        "native_oplax_coefficient.lp": "join_successor/oplax_coefficient.lpfragment",
+        "emdash3_2_sigma_fibre_inclusion.lp": "cocone_projection/sigma_fibre_owner.lpfragment",
+        "native_sigma_coefficient_total.lp": "cocone_projection/coefficient_total_core.lpfragment"
+      },
+      "expectedInputs": {
+        "emdash3_2.lp": "3a012263a6a22cadfdf90ff246c3186f6da36f752b05da6381ad366846768983",
+        "emdash3_2_diagram_evaluation.lp": "a1e3bc6f83ae80889aab83875b74943ab5bfebb393ffa17d5f66cb7adfebe40d",
+        "emdash3_2_discrete_functor_paths.lp": "68e2fe9ce130013429607c9b90617e6b6ae07477e7bafcb4c93326395c3cf858",
+        "emdash3_2_eq1_evidence_property.lp": "7d93a91d0cfb38e80905fd6f5e29a061b2888b04815999ca9d4a309d8811619c",
+        "emdash3_2_eq1_hom_action.lp": "132c1deb741003b6ad4b20a9e937f833ed1cbd6c5f28117472bcc5bb501ab257",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_groupoidal_object_maps.lp": "0b9cd1b89c5414e2ba38004d4c53ec3199ca6a05e1118bca014c8824d030adb1",
+        "emdash3_2_nat_arithmetic.lp": "5dca60b9137daf0772c8586e8c2214de4c6dbc6ef9488b6b19d9c0561fc5ae31",
+        "emdash3_2_one_cat_action_paths.lp": "3adb53f5bdee3e71dd6c9c6f2e0d23ba58e7ffb0e8c06b5c35946d23e7b8d163",
+        "emdash3_2_one_cat_functor_closure.lp": "02da4792c7ed4a9ceeac9acd3ae62c19f1b116929e489e2ceface15529dba6c5",
+        "emdash3_2_set_path_pointwise_transformation.lp": "ccf55bd7468aef368a197f06c7931cc62b83c64eb94dfb85da831f982af832db",
+        "emdash3_2_sigma_fibre_inclusion.lp": "53fc97f678e7cd1135ecf507f799e9b94ede821943b4cde0a8cff779436f8878",
+        "emdash3_2_strict_functor_actions.lp": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_oplax_coefficient.lp": "83127e2e0b1ba974340baa98f0417a8c279262e63a9877f6517d90138c235447",
+        "native_oplax_total_duality.lp": "c3bd8ba8fe19a3278c8f1c6364ef11c02af018778fd855fa9cb41f62510e1683",
+        "native_positive_total_postcomp.lp": "fc491484766ef6815fa4bf471dab64bb1108957e65f79ebea2bdc72a1c239e3a",
+        "native_sigma_cocone_base.lp": "e84ec0b7d900626abdc17b931ee9be07d435f411954a6d6d34d484094463b500",
+        "native_sigma_coefficient_projection.lp": "84d0f97044a71a3a6745cf44e927d1b02cfeb886199ef7db71fc118842e55983",
+        "native_sigma_coefficient_total.lp": "cbd5cab0613f7bf8eda99067210ecf4c2be0e2e1d3afa642bab156f318470813",
+        "native_sigma_diagram_total.lp": "11f0a969c9fdeb560a11b71e6d1fa84446f7e50e9f1b0eb0bc03ad468b433a76",
+        "native_sigma_intro_family.lp": "1a8761c898b3f487b341ca8c702802b09b6ca36974879175d6a92fbd1ff6d412",
+        "native_sigma_intro_projection_derived.lp": "59ac670dc97bdddd442b1af534bae91c40a426e2737b1e82a804308caa8561ab",
+        "native_sigma_terminal_intro_whole.lp": "d15335871354ced0e089e78e84e744bba76677f0367c82a7f6b61254f4c60c99",
+        "native_terminal_valued_comparison.lp": "38e1d4738da5234855ca185e897a010f0f57e35e02123da6d75da2152aa5f172"
+      },
+      "receipt": "20261029T062116Z-dce165a64ae34582a793437729a71c7c",
+      "outcome": "failed"
     }
   },
   "qualification": {
@@ -6455,7 +7133,7 @@
       "disposition": "retained-endpoint identity comparison failed; production-core replay reproduces failure"
     }
   ],
-  "selectedContinuationMode": "sigma-projection-core",
+  "selectedContinuationMode": "cocone-projection-core",
   "connectingQualification": {
     "status": "isolated structural Cartesian duality coefficient; derived negative-Sigma arrow comparison, whole connecting transformation and whole raw modification; required triangle boundary identifications and Phi remain open",
     "selectedReceipt": "20261028T140502Z-cded9735e2554534a181794151d99802",
@@ -6963,6 +7641,117 @@
       "receipt": "20261029T012840Z-1dbda91b5fd843bfbb39dbbc6e571f32",
       "status": "unselected-guarded-broad-refinement",
       "reason": "Guards reduce the additional peaks to four, but a product fold still bypasses existing Sigma projection cuts. Preserve as an unselected experiment; do not infer confluence from its positive next-Hom check."
+    }
+  ],
+  "coconeProjectionQualification": {
+    "status": "whole base-cocone projection and positive/negative coefficient projections derived; actual native source-diagram specialization passes; constant base diagram and final join assembly remain open",
+    "receipt": "20261029T061217Z-c1fa3a37b879441a9e2c9b71b3f350eb",
+    "inputCount": 59,
+    "wallSeconds": 53.79362087114714,
+    "maxRssKiB": 331024,
+    "structuralViews": [
+      "whole product projection on an actual product-valued functor",
+      "constant-family Sigma projection versus product projection",
+      "canonical terminal-family Sigma introduction versus the graph of id_K",
+      "fixed postcomposition under the existing constant-section/functor comparison",
+      "fixed postwhiskering of a literal constant strict transformation"
+    ],
+    "derived": [
+      "whole projected Sigma introduction equals the identity base section composed with terminal weakening",
+      "positive coefficient-total projection via fixed whiskering and the existing Sigma totalization",
+      "negative Sigma/diagram projection via the existing total-duality naturality root",
+      "specialization to the actual cubical_src_func and canonical native join arrow diagram"
+    ],
+    "preserved": [
+      "all operational maps have no equation-proof arguments",
+      "Sigma introduction retains its nonidentity base cell",
+      "stable runtime Sigma/Hom/composition owners; the five new comparisons are proof-time only",
+      "existing displayed/ordinary composition view is staged as a lemma rather than duplicated as a new rule"
+    ],
+    "notEstablished": [
+      "resulting negative base diagram equals constant-diagram introduction after its base projection",
+      "whole target-naturality of mixed exchange needed to identify the source-family presentation",
+      "canonical PathOut assembly, final join realizer, inverse/index laws and production promotion"
+    ],
+    "ownerProvenance": {
+      "sigmaFibreParent": "sigma_fibre_inclusion_owner.lpfragment",
+      "appendedView": "cocone_projection/terminal_intro_view.lpfragment",
+      "coefficientTotalParent": "sigma_coefficient_total.lpfragment",
+      "coefficientTotalChange": "retain generic coefficient definitions and their diagram specialization; replace unrelated qualification import by native_sigma_diagram_total and stop before the native-arrow instance"
+    }
+  },
+  "coconeProjectionWarnings": {
+    "baselineReceipt": "20261029T061418Z-76f27c343bb1492db3516e0fc3864a5c",
+    "selectedReceipt": "20261029T061217Z-c1fa3a37b879441a9e2c9b71b3f350eb",
+    "categories": {
+      "replaceable pattern variable": 181,
+      "unjoinable critical pair": 2443
+    },
+    "categoryDelta": {},
+    "termHeadDelta": {},
+    "ruleFamilyDelta": {},
+    "parserIssues": {},
+    "mappedLocationChanges": {
+      "added": {},
+      "removed": {}
+    },
+    "disposition": "Whole proof-time comparisons retain the runtime owners; the complete mapped warning inventory is compared against the matching dependency scope. This is not a confluence certificate."
+  },
+  "coconeProjectionAttempts": [
+    {
+      "receipt": "20261029T015723Z-fe642839451f4db99c10625c2931da12",
+      "status": "expected-failure-before-views",
+      "reason": "Direct terminal-family whole projection lacks the constructor views; its normalized product target also exposes an inference boundary."
+    },
+    {
+      "receipt": "20261029T020238Z-225a155a187a47d48d68f8970f6fc264",
+      "status": "implicit-proof-endpoints-failed",
+      "reason": "The three whole view lemmas pass, but implicit equation endpoints leave the constant-section/product classifier constraint. Explicit proof endpoints resolve it without another classifier rule."
+    },
+    {
+      "receipt": "20261029T020551Z-fbd44bcf4e8f428caf382e9590e52f23",
+      "status": "passed",
+      "reason": "Derived whole terminal-family projection through the three structural views."
+    },
+    {
+      "receipt": "20261029T020843Z-83ea452584ac412fac573233bd90575b",
+      "status": "constant-section-postcomposition-boundary",
+      "reason": "The whole base cocone factorization passes; the last section/functor postcomposition comparison lacks its whole constructor view."
+    },
+    {
+      "receipt": "20261029T021230Z-8b280a6bbed242d287953e9a694e6bcc",
+      "status": "passed",
+      "reason": "Whole base cocone equals identity base section after terminal weakening."
+    },
+    {
+      "receipt": "20261029T021744Z-d4df657691b047d9bbcb772ef8a2ad8f",
+      "status": "unstaged-composition-view-failed",
+      "reason": "Fixed whiskering normalizes the ordinary composition before the existing displayed/ordinary view matches. The selected proof stages that installed comparison; no new composition rule is added."
+    },
+    {
+      "receipt": "20261029T060136Z-bab9400df2134bda83acaf3ca73625d9",
+      "status": "passed",
+      "reason": "Actual whole positive coefficient-total projection."
+    },
+    {
+      "receipt": "20261029T060829Z-ed6eea0814dc49b58ca942a1cebb903b",
+      "status": "passed",
+      "reason": "Derived projection of the actual negative Sigma/diagram map through existing duality naturality."
+    },
+    {
+      "receipt": "20261029T061602Z-e337f9f175a64bb1a938b1d3884264e9",
+      "status": "pending-whole-base-diagram",
+      "reason": "Direct reflexivity does not prove that the reduced negative base diagram is constant-diagram introduction after the base projection."
+    },
+    {
+      "receipt": "20261029T061754Z-4338a49f0d22485f957087eb62c1da15",
+      "status": "busy-no-check-started",
+      "reason": "The shared serial guard rejected the omission invocation. It was retried after process inspection found no live checker; no resource or policy change."
+    },
+    {
+      "receipt": "20261029T062116Z-dce165a64ae34582a793437729a71c7c",
+      "status": "expected-failure",
+      "reason": "Removing only the constant-whiskering view restores the exact native_coeff_constant_map_path comparison failure after the preceding whole base-cocone proofs pass."
     }
   ]
 }

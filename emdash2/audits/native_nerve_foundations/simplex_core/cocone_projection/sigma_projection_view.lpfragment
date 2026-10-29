@@ -1,0 +1,5 @@
+// Constant-family Sigma is the existing product presentation. Compare
+// its whole base projection without unfolding the Sigma projection ladder.
+unif_rule @Sigma_proj1_func $K (@Const_catd $K $A)
+  ≡ @Product_projL_func $K0 $A0
+  ↪ [ $K0 ≡ $K; $A0 ≡ $A ];

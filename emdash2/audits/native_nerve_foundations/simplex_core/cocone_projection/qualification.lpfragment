@@ -1,0 +1,59 @@
+/* Coupled join consumer and noncollapse controls for the whole comparisons. */
+require open emdash.native_sigma_negative_projection_comparison;
+require open emdash.native_sigma_constant_projection_controls;
+
+// The negative projection theorem applies to the actual native-arrow source.
+symbol native_join_projected_diagram_path (S C : Cat)
+  : τ (@= (Functor (native_join_parameter_cat S C) (Functor_oplax_cat S C))
+      (@comp_cat_fapp0 _ _ _
+        (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff S)
+          (LaxArrow_cat C) C (cubical_src_func C))
+        (native_join_arrow_diagram S C))
+      (@native_negative_base_diagram (Op_cat C) S (@PathOut_cat_func C)))
+≔ @native_negative_diagram_projection_path (Op_cat C) S (@PathOut_cat_func C);
+
+// Preserve the original product-valued map and selected projection.
+assertnot [X A B : Cat] (F G : τ (Functor X (Product_cat A B))) ⊢
+  @native_product_projection_path X A B F
+  : τ (@= (Functor X A)
+      (@comp_cat_fapp0 X (Product_cat A B) A (@Product_projL_func A B) F) (sigma_Fst G));
+assertnot [K : Cat] ⊢ native_sigma_constant_projection_path K K
+  : τ (@= (Functor (Product_cat K K) K)
+      (@Sigma_proj1_func K (@Const_catd K K)) (@Product_projR_func K K));
+
+// Only the canonical terminal-family introduction is the graph of id_K.
+assertnot [K : Cat] (F : τ (Functor K K)) ⊢ native_sigma_terminal_intro_path K
+  : τ (@= (Functor K (Product_cat K Terminal_cat))
+      (@native_constant_section_ordinary K (Product_cat K Terminal_cat)
+        (@sigma_intro_transf K (@Const_catd K Terminal_cat)))
+      (@Product_pair_grpd (Functor K K) (Functor K Terminal_cat)
+        F (@Const_func K Terminal_cat Terminal_obj)));
+
+// Fixed postcomposition retains its map; the section may be nonconstant.
+assertnot [K A B : Cat] (F G : τ (Functor A B))
+  (s : τ (@Functord K (@Const_catd K Terminal_cat) (@Const_catd K A))) ⊢
+  @native_constant_section_postcomp_path K A B F s
+  : τ (@= (Functor K B)
+      (@native_constant_section_ordinary K B
+        (@comp_fapp0 (Catd_cat K) (@Const_catd K Terminal_cat) (@Const_catd K A) (@Const_catd K B)
+          (@native_constant_family_map K A B F) s))
+      (@comp_cat_fapp0 K A B G (@native_constant_section_ordinary K A s)));
+
+// The constant-whiskering view retains the coefficient and its actual image.
+assertnot [K A B : Cat] (H : τ (Functor Cat_cart Cat_cart)) (F G : τ (Functor A B)) ⊢
+  @native_coeff_constant_map_path K A B H F
+  : τ (@= (@Functord K (@Const_catd K (fapp0 H A)) (@Const_catd K (fapp0 H B)))
+      (@native_coeff_image K H (@Const_catd K A) (@Const_catd K B) (@native_constant_family_map K A B F))
+      (@native_constant_family_map K (fapp0 H A) (fapp0 H B)
+        (@fapp1_fapp0 Cat_cart Cat_cart H A B G)));
+
+// Whole proof-time unit comparisons do not collapse a nonidentity base loop.
+assertnot [K : Cat] (x : τ (Obj K)) (p : τ (Hom K x x)) ⊢
+  @eq_refl (Hom K x x)
+    (@fapp1_fapp0 (@Sigma_cat K (@Const_catd K Terminal_cat)) K
+      (@Sigma_proj1_func K (@Const_catd K Terminal_cat))
+      (Struct_sigma x Terminal_obj) (Struct_sigma x Terminal_obj)
+      (@fdapp1_int_cell K (@Const_catd K Terminal_cat)
+        (@Const_catd K (@Sigma_cat K (@Const_catd K Terminal_cat)))
+        (@sigma_intro_transf K (@Const_catd K Terminal_cat)) x x p Terminal_obj))
+  : τ (@= (Hom K x x) p (@id K x));

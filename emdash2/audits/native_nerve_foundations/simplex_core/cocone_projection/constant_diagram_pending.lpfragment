@@ -1,0 +1,23 @@
+/* Remaining whole base-diagram comparison. No new rule or supplied path. */
+require open emdash.native_sigma_cocone_projection_controls;
+
+symbol native_oplax_constant_diagram_func (S C : Cat)
+  : τ (Functor C (Functor_oplax_cat S C))
+≔ @OddDual_func (OddDual_cat C) (Functor_cat (OddDual_cat S) (OddDual_cat C))
+    (@comp_cat_fapp0 (OddDual_cat C)
+      (Functor_cart_cat (OddDual_cat S) (OddDual_cat C))
+      (Functor_cat (OddDual_cat S) (OddDual_cat C))
+      (Functor_cart_include (OddDual_cat S) (OddDual_cat C))
+      (@Const_func_func (OddDual_cat S) (OddDual_cat C)));
+
+symbol native_negative_base_constant_path [K : Cat] (S : Cat) (E : τ (Catd K))
+  : τ (@= (Functor
+      (TotalOp_cat (@Sigma_cat (CoAbove2_cat K)
+        (@TotalOp_catd K (@native_sigma_diagram_family K S E))))
+      (Functor_oplax_cat S (Op_cat K)))
+      (@native_negative_base_diagram K S E)
+      (@comp_cat_fapp0 _ _ _ (native_oplax_constant_diagram_func S (Op_cat K))
+        (@TotalOp_func _ _
+          (@Sigma_proj1_func (CoAbove2_cat K)
+            (@TotalOp_catd K (@native_sigma_diagram_family K S E))))))
+≔ @eq_refl _ _;

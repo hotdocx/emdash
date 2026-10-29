@@ -1,0 +1,10 @@
+/* Whole terminal-family Sigma introduction: identify the generic boundary. */
+require open emdash.native_sigma_intro_projection_derived;
+
+symbol native_sigma_terminal_intro_base_path (K : Cat)
+  : τ (@= (Functor K K)
+      (@comp_cat_fapp0 K (Product_cat K Terminal_cat) K
+        (@Sigma_proj1_func K (@Const_catd K Terminal_cat))
+        (@sigma_intro_transf K (@Const_catd K Terminal_cat)))
+      (@id_func K))
+≔ @eq_refl _ _;

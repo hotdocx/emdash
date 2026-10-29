@@ -36,6 +36,14 @@ the broader first-Hom/product fold is unselected.
 The next boundary is the whole source/constant-apex comparison and canonical
 PathOut assembly, not a supplied join inverse or a new equality payload.
 
+The [whole cocone projection tranche](../emdash2/audits/native_nerve_foundations/simplex_core/cocone_projection/README.md)
+now derives the complete base-cocone equation and projects both actual
+positive/negative coefficient-total maps. Its native join-source specialization
+passes in a 59-input coupled scope with unchanged mapped warnings. The
+remaining equation identifies an explicit negative base diagram with the
+constant-diagram/base-projection composite; mixed exchange compatibility is
+also still required. No equality argument enters the operational maps.
+
 The [internal native level recursion](../emdash2/audits/native_nerve_foundations/simplex_core/recursive/README.md)
 now checks at variable dimension, with actual map computation and a whole
 3-cell filler functor. The [generic terminal-join cone extension](../emdash2/audits/native_nerve_foundations/simplex_core/join/README.md)

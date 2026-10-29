@@ -41,6 +41,13 @@ proofs, including the whole native apex-fibre restriction. It preserves the
 lax base transport and the stable first-Hom owner. These support the next
 assembly; they do not yet identify the whole source family with const(apex).
 
+The [whole cocone/coefficient comparison](../emdash2/audits/native_nerve_foundations/simplex_core/cocone_projection/README.md)
+now derives that base projection internally across K and transports it through
+the actual positive/negative total maps. The canonical native join-source
+diagram has this whole comparison. Remaining: identify its explicit base
+diagram with constant-diagram introduction after the base projection, then
+use whole target-naturality of mixed exchange to finish source/apex assembly.
+
 Next implementation order:
 
 1. Preserve the now checked independent all-flags native triangle and its

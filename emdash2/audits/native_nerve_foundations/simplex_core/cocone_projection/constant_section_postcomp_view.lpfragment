@@ -1,0 +1,8 @@
+// The constant-section/functor comparison respects fixed postcomposition.
+// Its source is genuinely terminal; arbitrary displayed maps are untouched.
+// This is a whole proof-time comparison, not a change of either runtime owner.
+unif_rule
+  @comp_fapp0 (Catd_cat $K) (@Const_catd $K Terminal_cat) _ _
+    (@strict_transfor _ _ _ _ (@Const_transf $K Cat_cart $A $B $F)) $s
+  ≡ @comp_fapp0 Cat_cat $K0 $A0 $B0 $F0 $s0
+  ↪ [ $K0 ≡ $K; $A0 ≡ $A; $B0 ≡ $B; $F0 ≡ $F; $s0 ≡ $s ];

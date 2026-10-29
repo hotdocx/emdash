@@ -1,0 +1,10 @@
+// Fixed postwhiskering of an actual constant strict transformation.
+// This whole proof-time view retains H and the original component p; it
+// neither changes runtime whiskering nor strictifies arbitrary transformations.
+unif_rule
+  @comp_prod_fapp1_fapp0 Cat_cat $K $A $B
+    (Struct_sigma _ $H) (Struct_sigma _ $H)
+    (Struct_sigma (@strict_transfor _ _ _ _ (@Const_transf $K $A $x $y $p)) (@id _ $H))
+  ≡ @strict_transfor _ _ _ _ (@Const_transf $K0 $B0 $x0 $y0 $p0)
+  ↪ [ $K0 ≡ $K; $B0 ≡ $B; $x0 ≡ @fapp0 $A $B $H $x;
+      $y0 ≡ @fapp0 $A $B $H $y; $p0 ≡ @fapp1_fapp0 $A $B $H $x $y $p ];
