@@ -1,0 +1,5 @@
+/* Same existing dependencies, without the new Cartesian admissions. */
+require open emdash.native_join_realizer_readback;
+require open emdash.native_recursive_simplex_coefficients;
+require open emdash.emdash3_2_arrow_diagram_families;
+require open emdash.native_simplex3_producer;

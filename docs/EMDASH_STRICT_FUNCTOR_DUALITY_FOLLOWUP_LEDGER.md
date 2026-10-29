@@ -8,6 +8,19 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+The [recursive join encoder](../emdash2/audits/native_nerve_foundations/simplex_core/join_recursive/README.md)
+now connects the actual join realizer to the independent native Nat recursion.
+Two explicit structural Cartesian naturality owners internalize the existing
+walking encoder and join realizer with their original component bodies.
+Relative to those profiles, dependent Nat elimination derives whole encoders
+at every dimension, literal successor computation, positive-dimensional whole
+C-naturality and iterable Hom action. The 100-input scope passes in 90.240s /
+446,596 KiB, including a whole genuine-3-cell consumer and changed-input
+rejection. No inverse or operational equality argument is supplied. The
+uniform reverse map, action-derived join-cell image, inverse/index and
+promotion gates remain open; the structural profiles are not mislabeled as
+semantic derivations from point computations.
+
 The [constant-base assembly](../emdash2/audits/native_nerve_foundations/simplex_core/base_constant/README.md)
 now derives the **whole source/apex equation**, closing the predecessor's
 base-family/constant-apex obligation. The 71-input source passes in 125.222s /
@@ -27,8 +40,9 @@ before-view scope. Native recursive integration, the action-derived join-cell
 image, inverse/index and promotion gates remain open.
 
 The predecessor checkpoints below retain their recorded boundaries; the current
-join-realizer result above supersedes their source/apex and join-assembly next
-steps. The independent inverse, index and promotion obligations are unchanged.
+join-realizer and recursive-encoder results above supersede their source/apex,
+join-assembly and encoder-integration next steps. The independent inverse, index
+and promotion obligations are unchanged.
 
 The completed user-authorized local main fast-forward is documented in the
 [main/worktree handoff](EMDASH_FOUNDATIONS_MAIN_HANDOFF.md). It includes the

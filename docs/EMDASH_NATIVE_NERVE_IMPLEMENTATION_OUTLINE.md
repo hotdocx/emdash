@@ -16,7 +16,7 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
 | Cubical | Whole native/geometric maps at every dimension; both zero inverses; variable-dimensional iterated-walking retraction; nonidentity higher-cell consumers. | Whole native walking reconstruction and mixed-evaluation/positive closure cancellation with the actual maps. |
-| Simplicial | Internal Nat recursion, whole map action and 3-cell filler functors; parameterized join cone, negative Sigma/diagram comparison and canonical native-arrow diagram; triangle connecting map and Ψ retained. | Whole join realizer with apex/cross-edge computations now checks. Next qualify recursive coefficient admission/integration; retain join-cell image, Ψ-to-Φ, inverse and index obligations. |
+| Simplicial | Internal Nat recursion, whole map action and 3-cell filler functors; parameterized join cone, negative Sigma/diagram comparison and canonical native-arrow diagram; triangle connecting map and Ψ retained. | Whole join realizer and internal all-degree encoder now check, with explicit Cartesian parameter admissions and a 3-cell consumer. Next construct the reverse join comparison; retain join-cell image, Ψ-to-Φ, inverse and index obligations. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
 The [terminal-join audit](../emdash2/audits/native_nerve_foundations/simplex_core/join/README.md)
@@ -75,14 +75,18 @@ no operational proof payload. The mapped warning inventory is unchanged from its
 before-view scope. Native recursive integration, the action-derived join-cell
 image, inverse/index and promotion gates remain open.
 
-The next recursive use is deliberately scoped. A whole admitted comparison
-`H → G_S` induces `Step(H) → Step(G_S)` through the existing coefficient-step
-operator; the actual join realizer then supplies `Step(G_S) → G_Join(1,S)`.
-The remaining admission question is the whole Cartesian C-parameter profile
-of those actual maps, including the walking-encoder base case. Their fixed-C
-types or object readbacks do not establish that profile. Qualify that owner
-and reuse the existing internal Nat recursion, rather than replacing the
-native source by a geometric definition or adding inverse assumptions.
+The [recursive join encoder](../emdash2/audits/native_nerve_foundations/simplex_core/join_recursive/README.md)
+now connects the actual join realizer to the independent native Nat recursion.
+Two explicit structural Cartesian naturality owners internalize the existing
+walking encoder and join realizer with their original component bodies.
+Relative to those profiles, dependent Nat elimination derives whole encoders
+at every dimension, literal successor computation, positive-dimensional whole
+C-naturality and iterable Hom action. The 100-input scope passes in 90.240s /
+446,596 KiB, including a whole genuine-3-cell consumer and changed-input
+rejection. No inverse or operational equality argument is supplied. The
+uniform reverse map, action-derived join-cell image, inverse/index and
+promotion gates remain open; the structural profiles are not mislabeled as
+semantic derivations from point computations.
 
 Next implementation order:
 
