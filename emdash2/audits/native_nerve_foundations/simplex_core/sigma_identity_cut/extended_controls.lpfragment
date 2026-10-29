@@ -1,0 +1,52 @@
+/* Generic Sigma identity cut and its first actual canonical-lift consumer. */
+require open emdash.native_oplax_pathout;
+
+assert [K : Cat] (E : τ (Catd K)) ⊢
+ @sigma_map_func K E E (@id (Catd_cat K) E) ≡ @id_func (@Sigma_cat K E);
+assert [K : Cat] (E : τ (Catd K)) ⊢
+ @sigma_map_func K E E (@id (Functor_cat K Cat_cart) E) ≡ @id_func (@Sigma_cat K E);
+assert [K : Cat] (E : τ (Catd K)) (q : τ (Obj (@Sigma_cat K E))) ⊢
+ @sigma_map_obj K E E (@id (Functor_cat K Cat_cart) E) q ≡ q;
+assert [K : Cat] (E : τ (Catd K)) (q : τ (Obj (@Sigma_cat K E))) ⊢
+ fapp0 (@sigma_map_func K E E (@id (Functor_cat K Cat_cart) E)) q ≡ q;
+assert [K : Cat] (E : τ (Catd K)) [x y : τ (Obj K)] (p : τ (Hom K x y))
+ (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ (a : τ (Hom (Fibre_cat E y) (fapp0 (@catd_transport_func K E x y p) u) v)) ⊢
+ @fdapp1_int_hom_fapp0 K E E (@id (Functor_cat K Cat_cart) E) x y p u v a ≡ a;
+assert [A B : Cat] (F : τ (Functor A B)) (x : τ (Obj A)) ⊢
+ @native_oplax_pathout_lift A B F F (@id (Functor_oplax_cat A B) (@OddDual_func A B F)) x
+ ≡ @id (Functor_oplax_cat (@PathOut_cat A x) (@PathOut_cat B (fapp0 F x)))
+     (@OddDual_func (@PathOut_cat A x) (@PathOut_cat B (fapp0 F x)) (@pathout_map_func A B F x));
+assertnot [K : Cat] (E : τ (Catd K)) (FF : τ (@Functord K E E)) ⊢
+ @sigma_map_func K E E FF ≡ @id_func (@Sigma_cat K E);
+
+// Projected-first whole Hom action, not only fapp1 of the already reduced map.
+symbol native_sigma_identity_projected_hom [K : Cat] (E : τ (Catd K))
+ [x y : τ (Obj K)] (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (Functor (Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v))
+     (Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v)))
+≔ @fapp1_fapp0 (Homd_index_cat (Hom_cat K x y)) Cat_cat
+    (Homd_index_sigma_func (Hom_cat K x y))
+    (fapp0 (@homd_id_tgt_func K E x u y) v)
+    (fapp0 (@homd_ff_tgt_func K E E (@id (Functor_cat K Cat_cart) E) x u y) v)
+    (@fdapp1_int_presheaf_arrow K E E (@id (Functor_cat K Cat_cart) E) x u y v);
+
+symbol native_sigma_identity_projected_hom_path [K : Cat] (E : τ (Catd K))
+ [x y : τ (Obj K)] (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (@= (Functor (Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v))
+     (Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v)))
+     (@native_sigma_identity_projected_hom K E x y u v)
+     (@id_func (Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v))))
+≔ @eq_refl _ _;
+
+// Component-first lift unit agrees with the whole-unit projection at Sigma.
+symbol native_oplax_pathout_component_unit_path [A B : Cat]
+ (F : τ (Functor A B)) (x y : τ (Obj A)) (p : τ (Hom A x y))
+ : τ (@= (Hom (@PathOut_cat B (fapp0 F x))
+     (fapp0 (@pathout_map_func A B F x) (@pathout_obj A x y p))
+     (fapp0 (@pathout_map_func A B F x) (@pathout_obj A x y p)))
+     (@native_oplax_pathout_component A B F F
+       (@id (Functor_oplax_cat A B) (@OddDual_func A B F)) x y p)
+     (@id (@PathOut_cat B (fapp0 F x))
+       (fapp0 (@pathout_map_func A B F x) (@pathout_obj A x y p))))
+≔ @eq_refl _ _;

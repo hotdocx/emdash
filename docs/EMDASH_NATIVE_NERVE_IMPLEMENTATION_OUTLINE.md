@@ -131,6 +131,20 @@ return to the shared whole reconstruction boundary and recorded cubical
 walking/mixed-evaluation gaps; keep structural unit/coherence, join inverse,
 index and promotion obligations explicit before extending degeneracies.
 
+The [generic identity repair](../emdash2/audits/native_nerve_foundations/simplex_core/sigma_identity_cut/README.md)
+now qualifies ordinary/displayed Sigma identity, the full intrinsic identity
+projection ladder and the canonical oplax PathOut lift unit. The represented
+identity-input cut is proved before declaration; generic typed interaction
+proofs retain nonidentity maps and fillers. The coupled 129-input check passes
+in 159.925s / 1,396,220 KiB, at explicit 300s/2GiB after a recorded 180s timeout.
+There are 47 additional classified critical-pair reports, no parser issues;
+global confluence is not claimed. The 3-cell normalization cost increases
+from 27.25s to 36.18s in these whole scopes and remains a promotion-review item.
+**The whole native graph-section reconstruction and inverse laws remain open.**
+Next construct/review the actual whole Sigma restriction/totalization action
+at its justified parameter profile; do not substitute a native inverse axiom
+or revive the retired identification of all sections with displayed functors.
+
 Next implementation order:
 
 1. Preserve the now checked independent all-flags native triangle and its

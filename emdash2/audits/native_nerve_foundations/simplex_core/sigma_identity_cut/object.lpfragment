@@ -1,0 +1,5 @@
+// The same identity after the arbitrary-object Sigma-map projection.
+// lhs-audit: keep 4 -- actual displayed identity carrier.
+rule @sigma_map_obj $K $E $E (@id (Catd_cat $K) $E) $q ↪ $q;
+// lhs-audit: keep 4 -- ordinary view; preserve the original arbitrary object.
+rule @sigma_map_obj $K $E $E (@id (Functor_cat $K Cat_cart) $E) $q ↪ $q;

@@ -1,0 +1,8 @@
+// Identity cuts at the stable Sigma-map owner, in both existing carrier views.
+// These are projected strict functor identity laws, not general lax collapse.
+// lhs-audit: keep 4 -- actual displayed identity carrier.
+rule @sigma_map_func $K $E $E (@id (Catd_cat $K) $E)
+ ↪ @id_func (@Sigma_cat $K $E);
+// lhs-audit: keep 4 -- ordinary functor-category view of the same identity.
+rule @sigma_map_func $K $E $E (@id (Functor_cat $K Cat_cart) $E)
+ ↪ @id_func (@Sigma_cat $K $E);

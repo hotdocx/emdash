@@ -1,0 +1,20 @@
+// Independent proof of represented postcomposition at its identity input.
+// This is checked before the projected runtime rule immediately below it.
+protected symbol native_postcomp_identity_input_path [A B : Cat]
+ (F : τ (Functor B A)) [X Y : τ (Obj B)] (h : τ (Hom B X Y))
+ : τ (@= (Hom A (fapp0 F X) (fapp0 F Y))
+     (@hom_postcomp_fapp0 A B F (fapp0 F X) X Y h (@id A (fapp0 F X)))
+     (@fapp1_fapp0 B A F X Y h))
+≔ @eq_ap
+    (Functor (Hom_cat A (fapp0 F X) (fapp0 F X)) (Hom_cat A (fapp0 F X) (fapp0 F Y)))
+    (Hom A (fapp0 F X) (fapp0 F Y))
+    (λ H : τ (Functor (Hom_cat A (fapp0 F X) (fapp0 F X)) (Hom_cat A (fapp0 F X) (fapp0 F Y))),
+      fapp0 H (@id A (fapp0 F X)))
+    (@hom_postcomp_func A B F (fapp0 F X) X Y h)
+    (@hom_postcomp_func A A (@id_func A) (fapp0 F X) (fapp0 F X) (fapp0 F Y)
+      (@fapp1_fapp0 B A F X Y h))
+    (@eq_refl _ (@hom_postcomp_func A B F (fapp0 F X) X Y h));
+
+// Only a literal identity input is consumed. The original F and h survive.
+rule @hom_postcomp_fapp0 $A $B $F _ $X $Y $h (@id _ _)
+ ↪ @fapp1_fapp0 $B $A $F $X $Y $h;

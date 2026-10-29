@@ -1,0 +1,4 @@
+// Ordinary carrier mirror of the same actual intrinsic identity.
+// lhs-audit: keep 4 -- identity in the ordinary family carrier.
+rule @fdapp1_int_transfd $K $E $E (@id (Functor_cat $K Cat_cart) $E)
+  ↪ @id (@Functord_cat $K $E (fapp0 (Homd_target_index_func $K) (@Homd_coeff_diagram $K $E))) (@strict_transfor $K Cat_cart $E (fapp0 (Homd_target_index_func $K) (@Homd_coeff_diagram $K $E)) (@homd_id_int $K $E));

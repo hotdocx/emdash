@@ -1,0 +1,15 @@
+/* Identity-input cut retains the original functor and general loop data. */
+require open emdash.native_sigma_identity_qualification;
+
+assert [A B : Cat] (F : τ (Functor B A)) [X Y : τ (Obj B)] (h : τ (Hom B X Y)) ⊢
+ @hom_postcomp_fapp0 A B F (fapp0 F X) X Y h (@id A (fapp0 F X))
+ ≡ @fapp1_fapp0 B A F X Y h;
+assert [A : Cat] [X Y : τ (Obj A)] (h : τ (Hom A X Y)) ⊢
+ @hom_postcomp_fapp0 A A (@id_func A) X X Y h (@id A X) ≡ h;
+assert [A B : Cat] (F : τ (Functor B A)) (X : τ (Obj B)) ⊢
+ @hom_postcomp_fapp0 A B F (fapp0 F X) X X (@id B X) (@id A (fapp0 F X))
+ ≡ @id A (fapp0 F X);
+assertnot [A B : Cat] (F : τ (Functor B A)) [X Y : τ (Obj B)] (h : τ (Hom B X Y))
+ (g : τ (Hom A (fapp0 F X) (fapp0 F X))) ⊢
+ @hom_postcomp_fapp0 A B F (fapp0 F X) X Y h g
+ ≡ @fapp1_fapp0 B A F X Y h;

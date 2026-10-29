@@ -137,6 +137,11 @@ OCAMLRUNPARAM=o=20,v=1024. No default or tool policy changed. Exact earlier
 attempt receipts and immutable input snapshots remain in the verification
 ledger. No production file or main branch is changed by this audit.
 
+The later [generic identity repair](../sigma_identity_cut/README.md) now
+qualifies the whole lift unit and its component-first comparison on an
+extended isolated core. This document's original failed reproducer and
+source snapshot remain unchanged; no inverse follows from that repair.
+
 ## Next core step
 
 Use the existing walking observer as the reverse recursion base. Internalize

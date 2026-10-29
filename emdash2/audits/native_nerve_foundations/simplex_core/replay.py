@@ -71,7 +71,10 @@ def main() -> int:
                                           "join-reverse-negative-typing-pending",
                                           "pointed-sigma-identity-proof", "join-reverse-readback",
                                           "pointed-dependencies", "join-recursive-decoder",
-                                          "join-decoder-dependencies", "join-decoder-triangle"),
+                                          "join-decoder-dependencies", "join-decoder-triangle",
+                                          "sigma-identity-unit-candidate", "sigma-identity-unit-extended",
+                                          "sigma-identity-staged-pending", "sigma-identity-unit-qualified",
+                                          "sigma-identity-integration-180", "sigma-identity-integration-interactions"),
                         default="qualification")
     parser.add_argument("--assemble-only", action="store_true")
     args = parser.parse_args()

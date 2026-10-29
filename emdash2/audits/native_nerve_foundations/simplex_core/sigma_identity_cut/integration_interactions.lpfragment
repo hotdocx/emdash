@@ -1,0 +1,3 @@
+/* Full same-source integration, including the measured three-cell consumer. */
+require open emdash.native_sigma_identity_interactions;
+require open emdash.native_join_decoded_triangle;

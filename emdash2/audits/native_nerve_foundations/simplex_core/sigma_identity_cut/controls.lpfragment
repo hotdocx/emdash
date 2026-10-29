@@ -1,0 +1,21 @@
+/* Generic Sigma identity cut and its first actual canonical-lift consumer. */
+require open emdash.native_oplax_pathout;
+
+assert [K : Cat] (E : τ (Catd K)) ⊢
+ @sigma_map_func K E E (@id (Catd_cat K) E) ≡ @id_func (@Sigma_cat K E);
+assert [K : Cat] (E : τ (Catd K)) ⊢
+ @sigma_map_func K E E (@id (Functor_cat K Cat_cart) E) ≡ @id_func (@Sigma_cat K E);
+assert [K : Cat] (E : τ (Catd K)) (q : τ (Obj (@Sigma_cat K E))) ⊢
+ @sigma_map_obj K E E (@id (Functor_cat K Cat_cart) E) q ≡ q;
+assert [K : Cat] (E : τ (Catd K)) (q : τ (Obj (@Sigma_cat K E))) ⊢
+ fapp0 (@sigma_map_func K E E (@id (Functor_cat K Cat_cart) E)) q ≡ q;
+assert [K : Cat] (E : τ (Catd K)) [x y : τ (Obj K)] (p : τ (Hom K x y))
+ (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ (a : τ (Hom (Fibre_cat E y) (fapp0 (@catd_transport_func K E x y p) u) v)) ⊢
+ @fdapp1_int_hom_fapp0 K E E (@id (Functor_cat K Cat_cart) E) x y p u v a ≡ a;
+assert [A B : Cat] (F : τ (Functor A B)) (x : τ (Obj A)) ⊢
+ @native_oplax_pathout_lift A B F F (@id (Functor_oplax_cat A B) (@OddDual_func A B F)) x
+ ≡ @id (Functor_oplax_cat (@PathOut_cat A x) (@PathOut_cat B (fapp0 F x)))
+     (@OddDual_func (@PathOut_cat A x) (@PathOut_cat B (fapp0 F x)) (@pathout_map_func A B F x));
+assertnot [K : Cat] (E : τ (Catd K)) (FF : τ (@Functord K E E)) ⊢
+ @sigma_map_func K E E FF ≡ @id_func (@Sigma_cat K E);

@@ -1,0 +1,57 @@
+/* Typed joins of the new unit critical-pair families. Proofs only. */
+require open emdash.native_postcomp_input_unit_controls;
+
+symbol native_postcomp_cut_reading [B : Cat] [X Y Z : τ (Obj B)]
+ (p : τ (Hom B X Y)) (q : τ (Hom B Y Z))
+ : τ (@= (Hom B X Z) (@hom_postcomp_fapp0 B B (@id_func B) X Y Z q p)
+     (@comp_fapp0 B X Y Z q p))
+≔ @eq_refl _ _;
+
+symbol native_postcomp_input_unit_composition_path [A B : Cat]
+ (F : τ (Functor B A)) [X Y Z : τ (Obj B)]
+ (p : τ (Hom B X Y)) (q : τ (Hom B Y Z))
+ : τ (@= (Hom A (fapp0 F X) (fapp0 F Z))
+     (@hom_postcomp_fapp0 A B F (fapp0 F X) X Z (@comp_fapp0 B X Y Z q p) (@id A (fapp0 F X)))
+     (@hom_postcomp_fapp0 A B F (fapp0 F X) Y Z q (@fapp1_fapp0 B A F X Y p)))
+≔ @eq_ap (Hom B X Z) (Hom A (fapp0 F X) (fapp0 F Z))
+    (λ r : τ (Hom B X Z), @fapp1_fapp0 B A F X Z r) _ _
+    (@eq_sym _ _ _ (@native_postcomp_cut_reading B X Y Z p q));
+
+// Stage the existing whole projection view before identity specialization.
+symbol native_sigma_constant_target_view [K : Cat] (E : τ (Catd K)) (A : Cat)
+ (FF : τ (@Functord K E (@Const_catd K A)))
+ : τ (@= (Functor (@Sigma_cat K E) A)
+     (@sigma_const_target_func K E A FF)
+     (@comp_cat_fapp0 (@Sigma_cat K E) (Product_cat K A) A
+       (@Product_projR_func K A) (@sigma_map_func K E (@Const_catd K A) FF)))
+≔ @eq_refl _ _;
+
+symbol native_sigma_constant_identity_path (K A : Cat)
+ : τ (@= (Functor (Product_cat K A) A)
+     (@sigma_const_target_func K (@Const_catd K A) A
+       (@id (Functor_cat K Cat_cart) (@Const_catd K A))) (@Product_projR_func K A))
+≔ @native_sigma_constant_target_view K (@Const_catd K A) A
+    (@id (Functor_cat K Cat_cart) (@Const_catd K A));
+
+// Neutral-object projection joins are consequences of the original Sigma
+// object eliminator, not new operational category/functor eta rules.
+symbol native_sigma_base_projection_path [K : Cat] (E : τ (Catd K))
+ (q : τ (Obj (@Sigma_cat K E)))
+ : τ (@= (Obj K) (@sigma_obj_base K E q)
+     (@sigma_Fst (Obj K) (λ k : τ (Obj K), Obj (Fibre_cat E k)) q))
+≔ @sigma_ind (Obj K) (λ k : τ (Obj K), Obj (Fibre_cat E k))
+    (λ w : τ (Obj (@Sigma_cat K E)), @= (Obj K) (@sigma_obj_base K E w)
+      (@sigma_Fst (Obj K) (λ k : τ (Obj K), Obj (Fibre_cat E k)) w))
+    (λ k : τ (Obj K), λ u : τ (Obj (Fibre_cat E k)), @eq_refl (Obj K) k) q;
+
+symbol native_sigma_object_projection_pair_path [K : Cat] (E : τ (Catd K))
+ (q : τ (Obj (@Sigma_cat K E)))
+ : τ (@= (Obj (@Sigma_cat K E))
+     (@Struct_sigma (Obj K) (λ k : τ (Obj K), Obj (Fibre_cat E k))
+       (@sigma_obj_base K E q) (@sigma_obj_fibre K E q)) q)
+≔ @sigma_ind (Obj K) (λ k : τ (Obj K), Obj (Fibre_cat E k))
+    (λ w : τ (Obj (@Sigma_cat K E)), @= (Obj (@Sigma_cat K E))
+      (@Struct_sigma (Obj K) (λ k : τ (Obj K), Obj (Fibre_cat E k))
+        (@sigma_obj_base K E w) (@sigma_obj_fibre K E w)) w)
+    (λ k : τ (Obj K), λ u : τ (Obj (Fibre_cat E k)),
+      @eq_refl (Obj (@Sigma_cat K E)) (Struct_sigma k u)) q;

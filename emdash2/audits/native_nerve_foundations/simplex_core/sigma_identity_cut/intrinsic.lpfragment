@@ -1,0 +1,19 @@
+// Ordinary carrier view of the existing displayed identity action.
+// Only the identity transfor is selected; general FF keeps its extracted cell.
+// lhs-audit: keep 1 -- ordinary identity carrier is the component-projection guard.
+rule @fdapp1_int_cell $K $E $E (@id (Functor_cat $K Cat_cart) $E) $x $y $p $u
+  ↪ @id (Fibre_cat $E $y)
+      (@fapp0 (Fibre_cat $E $x) (Fibre_cat $E $y)
+        (@catd_transport_func $K $E $x $y $p) $u);
+
+// lhs-audit: keep 1 -- same nested id-category SR guard.
+rule @fdapp1_int_hom_func $K $E $E (@id (Functor_cat $K Cat_cart) $E)
+      $x $y $p $u $v
+  ↪ @id Cat_cat
+      (@fapp0 (Op_cat (Hom_cat $K $x $y)) Cat_cart
+        (@homd_ $K $E $E (@id_funcd $K $E) $x $u $y $v) $p);
+
+// lhs-audit: keep 1 -- same nested id-category SR guard.
+rule @fdapp1_int_hom_fapp0 $K _ _ (@id (Functor_cat $K Cat_cart) _)
+      _ _ _ _ _ $alpha
+  ↪ $alpha;

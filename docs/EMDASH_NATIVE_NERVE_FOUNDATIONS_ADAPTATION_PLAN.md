@@ -13,6 +13,20 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+The [generic identity repair](../emdash2/audits/native_nerve_foundations/simplex_core/sigma_identity_cut/README.md)
+now qualifies ordinary/displayed Sigma identity, the full intrinsic identity
+projection ladder and the canonical oplax PathOut lift unit. The represented
+identity-input cut is proved before declaration; generic typed interaction
+proofs retain nonidentity maps and fillers. The coupled 129-input check passes
+in 159.925s / 1,396,220 KiB, at explicit 300s/2GiB after a recorded 180s timeout.
+There are 47 additional classified critical-pair reports, no parser issues;
+global confluence is not claimed. The 3-cell normalization cost increases
+from 27.25s to 36.18s in these whole scopes and remains a promotion-review item.
+**The whole native graph-section reconstruction and inverse laws remain open.**
+Next construct/review the actual whole Sigma restriction/totalization action
+at its justified parameter profile; do not substitute a native inverse axiom
+or revive the retired identification of all sections with displayed functors.
+
 The [internal recursive decoder](../emdash2/audits/native_nerve_foundations/simplex_core/reverse_recursive/README.md)
 now supplies geometric→native maps at every dimension, using the existing
 walking observer and the actual reverse join map. Dependent Nat recursion

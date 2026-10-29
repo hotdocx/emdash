@@ -1,0 +1,3 @@
+/* Coupled unit repair and the existing whole reverse-join consumer. */
+require open emdash.native_sigma_identity_compute;
+require open emdash.native_join_reverse_readback;
