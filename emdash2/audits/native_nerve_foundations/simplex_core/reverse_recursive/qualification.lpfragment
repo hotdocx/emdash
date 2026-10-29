@@ -1,0 +1,51 @@
+/* Whole recursive reverse action and the genuine three-cell consumer.
+   Reconstruction equations are not supplied or claimed here. */
+require open emdash.native_join_recursive_decoder;
+
+symbol native_positive_join_decode_naturality_path (n : τ Nat_grpd) [C D : Cat]
+ (F : τ (Functor C D))
+ : τ (@= (Functor (Functor_oplax_cat (native_positive_join_shape n) C) (native_simplex_cat D (succ n)))
+     (@comp_cat_fapp0 _ _ _ (@native_simplex_map C D (succ n) F) (native_positive_join_decode C n))
+     (@comp_cat_fapp0 _ _ _ (native_positive_join_decode D n)
+       (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff (native_positive_join_shape n)) C D F)))
+≔ @native_coefficient_naturality_path Cat_cart Cat_cart
+    (native_oplax_diagram_coeff (native_positive_join_shape n)) (native_simplex_positive_coeff n)
+    (native_positive_join_decoder n) C D F;
+
+symbol native_join_simplex_decode_hom (C : Cat) (n : τ Nat_grpd)
+ (F G : τ (Obj (Functor_oplax_cat (native_join_simplex_shape n) C)))
+ : τ (Functor (Hom_cat (Functor_oplax_cat (native_join_simplex_shape n) C) F G)
+     (Hom_cat (native_simplex_cat C n)
+       (fapp0 (native_join_simplex_decode C n) F) (fapp0 (native_join_simplex_decode C n) G)))
+≔ @fapp1_func _ _ (native_join_simplex_decode C n) F G;
+
+symbol native_join_simplex_decode_next_hom (C : Cat) (n : τ Nat_grpd)
+ [F G : τ (Obj (Functor_oplax_cat (native_join_simplex_shape n) C))]
+ (alpha beta : τ (Hom (Functor_oplax_cat (native_join_simplex_shape n) C) F G))
+ : τ (Functor
+     (Hom_cat (Hom_cat (Functor_oplax_cat (native_join_simplex_shape n) C) F G) alpha beta)
+     (Hom_cat (Hom_cat (native_simplex_cat C n)
+       (fapp0 (native_join_simplex_decode C n) F) (fapp0 (native_join_simplex_decode C n) G))
+       (fapp0 (native_join_simplex_decode_hom C n F G) alpha)
+       (fapp0 (native_join_simplex_decode_hom C n F G) beta)))
+≔ @fapp1_func _ _ (native_join_simplex_decode_hom C n F G) alpha beta;
+
+// Reobserve the existing whole geometric family built from actual C 3-cells.
+symbol native_join_simplex3_reobserve_func [C : Cat] (x0 x : τ (Obj C))
+ (u v w : τ (Hom C x0 x))
+ (a : τ (Hom (Hom_cat C x0 x) u v))
+ (b : τ (Hom (Hom_cat C x0 x) u w))
+ (c : τ (Hom (Hom_cat C x0 x) v w))
+ : τ (Functor (@native_triangle_filler_cat (Hom_cat C x0 x) u v w a b c)
+     (native_simplex_cat C (succ (succ (succ zero)))))
+≔ @comp_cat_fapp0 _ _ _ (native_join_simplex_decode C (succ (succ (succ zero))))
+    (@native_join_simplex3_vertical_func C x0 x u v w a b c);
+
+// This checks retained symbolic inputs, not faithfulness or a whole inverse.
+assertnot [C : Cat] (x0 x : τ (Obj C)) (u v w : τ (Hom C x0 x))
+ (a : τ (Hom (Hom_cat C x0 x) u v)) (b : τ (Hom (Hom_cat C x0 x) u w))
+ (c : τ (Hom (Hom_cat C x0 x) v w))
+ (Omega Psi : τ (Hom (Hom_cat (Hom_cat C x0 x) u w)
+   (@comp_fapp0 (Hom_cat C x0 x) u v w c a) b)) ⊢
+ fapp0 (@native_join_simplex3_reobserve_func C x0 x u v w a b c) Omega
+ ≡ fapp0 (@native_join_simplex3_reobserve_func C x0 x u v w a b c) Psi;

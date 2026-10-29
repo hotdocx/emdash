@@ -5,7 +5,8 @@ Status: isolated native triangle, whole connecting map and derived raw modificat
 Owner: [core-feasibility outline](../../../../docs/EMDASH_NATIVE_NERVE_IMPLEMENTATION_OUTLINE.md)
 Evidence: [exact sources, scopes and attempts](verification.json)
 
-Current continuation: [whole reverse join map and actual output readback](pointed_observation/README.md),
+Current continuation: [internal recursive decoder and triangle readback](reverse_recursive/README.md),
+following [whole reverse join map and actual output readback](pointed_observation/README.md),
 following [whole reverse-side join-cone observation](join_observation/README.md),
 following [internal recursive join encoder](join_recursive/README.md),
 following [whole source/apex assembly and actual join realizer](base_constant/README.md),
@@ -15,7 +16,9 @@ extending the [whole Sigma projection support](sigma_projection/README.md)
 for the [whole join-successor ingredients](join_successor/README.md),
 following the [terminal-join geometric cone](join/README.md),
 with the [internal recursive native coefficients](recursive/README.md) retained.
-Use `--mode join-reverse-readback` for the latest isolated qualification,
+Use `--mode join-decoder-triangle` for the latest isolated qualification,
+`--mode join-recursive-decoder` for the all-dimension decoder,
+`--mode join-reverse-readback` for the preceding reverse join map,
 `--mode join-observation-core` for the preceding whole cone,
 `--mode join-recursive-core` for the independent recursive encoder,
 `--mode join-realizer-readback` for the earlier join constructor/readback,

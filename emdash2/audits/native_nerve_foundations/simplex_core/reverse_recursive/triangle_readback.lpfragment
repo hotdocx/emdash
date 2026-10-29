@@ -1,0 +1,37 @@
+/* Degree-two readback of the actual recursive decoder.
+   The only equality terms are validation proofs, never decoder arguments. */
+require open emdash.native_join_decoder_qualification;
+
+symbol native_join_decoded_triangle_data [C : Cat]
+ (F : τ (Functor (native_join_cone_cat WalkingArrow_cat) C))
+ : τ (Obj (native_simplex_cat C (succ (succ zero))))
+≔ Struct_sigma (fapp0 F (native_join_apex WalkingArrow_cat))
+    (@lax_edge (@PathOut_cat C (fapp0 F (native_join_apex WalkingArrow_cat)))
+      (fapp0 (@native_join_reverse_pathout WalkingArrow_cat C F) walking_arrow_src)
+      (fapp0 (@native_join_reverse_pathout WalkingArrow_cat C F) walking_arrow_tgt)
+      (@fapp1_fapp0 WalkingArrow_cat (@PathOut_cat C (fapp0 F (native_join_apex WalkingArrow_cat)))
+        (@native_join_reverse_pathout WalkingArrow_cat C F)
+        walking_arrow_src walking_arrow_tgt walking_arrow_generator));
+
+symbol native_join_decoded_triangle_path [C : Cat]
+ (F : τ (Functor (native_join_cone_cat WalkingArrow_cat) C))
+ : τ (@= (Obj (native_simplex_cat C (succ (succ zero))))
+     (fapp0 (native_join_simplex_decode C (succ (succ zero)))
+       (@OddDual_func (native_join_cone_cat WalkingArrow_cat) C F))
+     (@native_join_decoded_triangle_data C F))
+≔ @eq_ap
+    (Obj (LaxArrow_cat (@PathOut_cat C (fapp0 F (native_join_apex WalkingArrow_cat)))))
+    (Obj (native_simplex_cat C (succ (succ zero))))
+    (λ e : τ (Obj (LaxArrow_cat (@PathOut_cat C (fapp0 F (native_join_apex WalkingArrow_cat))))),
+      @Struct_sigma (Obj C)
+        (λ x : τ (Obj C), Obj (LaxArrow_cat (@PathOut_cat C x)))
+        (fapp0 F (native_join_apex WalkingArrow_cat)) e)
+    _ _ (@nerve_walking_observe_object_path
+      (@PathOut_cat C (fapp0 F (native_join_apex WalkingArrow_cat)))
+      (@native_join_reverse_pathout WalkingArrow_cat C F));
+
+// The displayed triangle's filler is the image of the original join cell.
+assert [C : Cat] (F : τ (Functor (native_join_cone_cat WalkingArrow_cat) C)) ⊢
+ sigma_Snd (sigma_Snd (sigma_Snd (sigma_Snd (@native_join_decoded_triangle_data C F))))
+ ≡ @native_join_mapped_cross_cell WalkingArrow_cat C F
+     walking_arrow_src walking_arrow_tgt walking_arrow_generator;

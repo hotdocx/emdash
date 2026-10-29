@@ -70,7 +70,8 @@ def main() -> int:
                                           "join-diagram-runtime-pending",
                                           "join-reverse-negative-typing-pending",
                                           "pointed-sigma-identity-proof", "join-reverse-readback",
-                                          "pointed-dependencies"),
+                                          "pointed-dependencies", "join-recursive-decoder",
+                                          "join-decoder-dependencies", "join-decoder-triangle"),
                         default="qualification")
     parser.add_argument("--assemble-only", action="store_true")
     args = parser.parse_args()

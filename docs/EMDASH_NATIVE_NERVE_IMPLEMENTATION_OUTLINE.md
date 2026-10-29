@@ -16,7 +16,7 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
 | Cubical | Whole native/geometric maps at every dimension; both zero inverses; variable-dimensional iterated-walking retraction; nonidentity higher-cell consumers. | Whole native walking reconstruction and mixed-evaluation/positive closure cancellation with the actual maps. |
-| Simplicial | Internal Nat recursion, whole map action and 3-cell filler functors; parameterized join cone, negative Sigma/diagram comparison and canonical native-arrow diagram; triangle connecting map and Ψ retained. | Whole join realizer and internal all-degree encoder now check, with explicit Cartesian parameter admissions and a 3-cell consumer. Whole reverse-side cone and typed cell readback now check. The whole reverse join map and actual output diagram/edge/cell readback now check relative to explicit structural coherence. Next construct reverse recursion; retain unit/coherence, realization-cell, Ψ-to-Φ, inverse and index obligations. |
+| Simplicial | Internal Nat recursion, whole map action and 3-cell filler functors; parameterized join cone, negative Sigma/diagram comparison and canonical native-arrow diagram; triangle connecting map and Ψ retained. | Whole join realizer and internal all-degree encoder now check, with explicit Cartesian parameter admissions and a 3-cell consumer. Whole reverse-side cone and typed cell readback now check. The whole reverse join map and actual output diagram/edge/cell readback now check relative to explicit structural coherence. Internal all-dimension reverse recursion and actual triangle/filler readback also check. Return to whole reconstruction and the cubical walking/mixed-evaluation gaps; retain unit/coherence, realization-cell, Ψ-to-Φ, inverse and index obligations. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
 The [terminal-join audit](../emdash2/audits/native_nerve_foundations/simplex_core/join/README.md)
@@ -111,10 +111,25 @@ cross edge and higher join cell at runtime. The 111-input scope passes in
 101.295s / 445,848 KiB; no operational boundary proofs or inverse hypotheses
 were added. The optional unit rewrite remains unselected, but its underlying
 Sigma identity equation is independently proved on the unchanged production
-core. **Next construct the uniform reverse recursion**, qualifying its whole
+core. The following recursive decoder now uses that map with its explicit
 Cartesian parameter profile; retain the structural coherence/unit joins,
 inverse/index laws, older forward realization-cell comparison and promotion
 gates. A typed reverse map alone is not a proved nerve equivalence.
+
+The [internal recursive decoder](../emdash2/audits/native_nerve_foundations/simplex_core/reverse_recursive/README.md)
+now supplies geometric→native maps at every dimension, using the existing
+walking observer and the actual reverse join map. Dependent Nat recursion
+computes its successor internally; whole positive C-naturality and iterated
+Hom action check, relative to the two explicit Cartesian parameter profiles.
+The actual degree-two output agrees with the native triangle and retains the
+original mapped join filler. The final 123-input scope passes in 129.534s /
+1,225,508 KiB, with an exactly unchanged same-order warning inventory.
+The expanded 3-cell changed-input control accounts for 27.20s of the earlier
+139.553s run; the recursive declarations are not the dominant new cost.
+**Both recursive directions are now constructed, not proved inverse.** Next
+return to the shared whole reconstruction boundary and recorded cubical
+walking/mixed-evaluation gaps; keep structural unit/coherence, join inverse,
+index and promotion obligations explicit before extending degeneracies.
 
 Next implementation order:
 

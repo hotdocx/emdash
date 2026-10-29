@@ -8,6 +8,21 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+The [internal recursive decoder](../emdash2/audits/native_nerve_foundations/simplex_core/reverse_recursive/README.md)
+now supplies geometric→native maps at every dimension, using the existing
+walking observer and the actual reverse join map. Dependent Nat recursion
+computes its successor internally; whole positive C-naturality and iterated
+Hom action check, relative to the two explicit Cartesian parameter profiles.
+The actual degree-two output agrees with the native triangle and retains the
+original mapped join filler. The final 123-input scope passes in 129.534s /
+1,225,508 KiB, with an exactly unchanged same-order warning inventory.
+The expanded 3-cell changed-input control accounts for 27.20s of the earlier
+139.553s run; the recursive declarations are not the dominant new cost.
+**Both recursive directions are now constructed, not proved inverse.** Next
+return to the shared whole reconstruction boundary and recorded cubical
+walking/mixed-evaluation gaps; keep structural unit/coherence, join inverse,
+index and promotion obligations explicit before extending degeneracies.
+
 The [pointed observer and reverse join map](../emdash2/audits/native_nerve_foundations/simplex_core/pointed_observation/README.md)
 now supply the whole reverse G_Join(C)→X(S,C), relative to explicit canonical
 oplax PathOut-lift and pointed-section coherence. The map has a defined body
@@ -17,7 +32,7 @@ cross edge and higher join cell at runtime. The 111-input scope passes in
 101.295s / 445,848 KiB; no operational boundary proofs or inverse hypotheses
 were added. The optional unit rewrite remains unselected, but its underlying
 Sigma identity equation is independently proved on the unchanged production
-core. **Next construct the uniform reverse recursion**, qualifying its whole
+core. The recursive decoder above now uses that map with its explicit
 Cartesian parameter profile; retain the structural coherence/unit joins,
 inverse/index laws, older forward realization-cell comparison and promotion
 gates. A typed reverse map alone is not a proved nerve equivalence.
