@@ -1,0 +1,32 @@
+/* Derive fixed-left reindexing from the existing whole Cartesian curry view. */
+require open emdash.emdash3_2;
+
+symbol native_prof_pair_at [A B : Cat] (a : τ (Obj A))
+ : τ (Functor B (Product_cat (Op_cat A) B))
+≔ @fapp0 (Op_cat A) (Functor_cart_cat B (Product_cat (Op_cat A) B))
+    (@Product_pair_tele_func (Op_cat A) B) a;
+
+symbol native_prof_curry_path [A B C : Cat] (F : τ (Functor A C)) (G : τ (Functor B C))
+ : τ (@= (Functor (Op_cat A) (Functor_cart_cat B Cat_cart))
+     (@curry_func (Op_cat A) B Cat_cart (@Prof_reindex C A C B (Unit_prof C) F G))
+     (@comp_cat_fapp0 (Op_cat A) (Op_cat C) (Functor_cart_cat B Cat_cart)
+       (@hom_int C B G) (@Op_func A C F)))
+≔ @eq_refl _ _;
+
+symbol native_prof_curry_at_path [A B : Cat] (P : τ (Prof A B)) (a : τ (Obj A))
+ : τ (@= (Catd B)
+     (@fapp0 (Op_cat A) (Functor_cart_cat B Cat_cart) (@curry_func (Op_cat A) B Cat_cart P) a)
+     (@Pullback_catd B (Product_cat (Op_cat A) B) P (@native_prof_pair_at A B a)))
+≔ @eq_refl _ _;
+
+symbol native_prof_fixed_source_path [A B C : Cat]
+ (F : τ (Functor A C)) (G : τ (Functor B C)) (a : τ (Obj A))
+ : τ (@= (Catd B)
+     (@Pullback_catd B (Product_cat (Op_cat A) B)
+       (@Prof_reindex C A C B (Unit_prof C) F G) (@native_prof_pair_at A B a))
+     (@hom_ C B G (@fapp0 A C F a)))
+≔ @eq_trans _ _ _ _
+    (@eq_sym _ _ _ (@native_prof_curry_at_path A B (@Prof_reindex C A C B (Unit_prof C) F G) a))
+    (@eq_ap (Functor (Op_cat A) (Functor_cart_cat B Cat_cart)) (Catd B)
+      (λ R, @fapp0 (Op_cat A) (Functor_cart_cat B Cat_cart) R a)
+      _ _ (@native_prof_curry_path A B C F G));

@@ -8,6 +8,20 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+The [whole join-cone observation](../emdash2/audits/native_nerve_foundations/simplex_core/join_observation/README.md)
+now constructs the reverse-side coherent cone over all geometric diagrams.
+The canonical S→PathOut_Join(apex) and its evaluation in the whole mapping
+category preserve the original branch and extracted join cell. Typed higher
+projection rungs compute the actual mapped cell. The 109-input scope passes
+in 86.249s / 441,604 KiB with an unchanged mapped warning inventory. Two generic
+comparison views are proved on the unchanged production core; canonical
+whole/capped fapp1_at_transf Hom projections use the existing strict-functor
+contract. No boundary proof or new filler is supplied. Bare expanded
+specialized projection types remain a recorded elaboration limitation.
+**Next assemble the resulting coherent cone into the native negative-Sigma
+target K→X(S,C).** This map, uniform reverse recursion, the older realization
+cell comparison, inverse/index laws and promotion remain open.
+
 The [recursive join encoder](../emdash2/audits/native_nerve_foundations/simplex_core/join_recursive/README.md)
 now connects the actual join realizer to the independent native Nat recursion.
 Two explicit structural Cartesian naturality owners internalize the existing

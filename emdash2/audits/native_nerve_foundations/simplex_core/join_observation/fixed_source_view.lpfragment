@@ -1,0 +1,8 @@
+// Fixed-left observation of a represented profunctor. The whole comparison
+// is derived independently from the existing Cartesian curry view and its
+// object evaluation; retain both runtime owners and the actual right map.
+unif_rule
+  @Pullback_catd _ _ (@Prof_reindex _ $A _ $B (Unit_prof $C) $F $G)
+    (Struct_sigma (@Const_func _ _ $a) (@id Cat_cat $B))
+  ≡ @hom_ $C0 $B0 $G0 $x
+  ↪ [ $C0 ≡ $C; $B0 ≡ $B; $G0 ≡ $G; $x ≡ @fapp0 $A $C $F $a ];

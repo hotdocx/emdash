@@ -1,0 +1,88 @@
+/* Whole reverse-side cone over the entire geometric diagram category. */
+require open emdash.native_join_pathout_observation;
+
+symbol native_join_diagram_parameter (S C : Cat) : Cat
+≔ Functor_oplax_cat (native_join_cone_cat S) C;
+symbol native_join_evaluation (S C : Cat)
+ : τ (Functor (native_join_cone_cat S) (Functor_cat (native_join_diagram_parameter S C) C))
+≔ @diagram_oplax_evaluation_func (native_join_cone_cat S) C;
+symbol native_join_observe_apex (S C : Cat)
+ : τ (Functor (native_join_diagram_parameter S C) C)
+≔ @fapp0 (native_join_cone_cat S) (Functor_cat (native_join_diagram_parameter S C) C)
+    (native_join_evaluation S C) (native_join_apex S);
+
+// Generic image of the canonical cone under an arbitrary strict H.
+symbol native_join_pathout_image [S B : Cat] (H : τ (Functor (native_join_cone_cat S) B))
+ : τ (Functor S (@PathOut_cat B (fapp0 H (native_join_apex S))))
+≔ @comp_cat_fapp0 S (@PathOut_cat (native_join_cone_cat S) (native_join_apex S))
+    (@PathOut_cat B (fapp0 H (native_join_apex S)))
+    (@pathout_map_func (native_join_cone_cat S) B H (native_join_apex S))
+    (native_join_canonical_pathout S);
+
+// PathOut functoriality evaluates the canonical join cone as one whole
+// S-diagram of parameterized arrows, including their modifications.
+symbol native_join_observe_cone (S C : Cat)
+ : τ (Functor S (@PathOut_cat (Functor_cat (native_join_diagram_parameter S C) C)
+     (native_join_observe_apex S C)))
+≔ @native_join_pathout_image S (Functor_cat (native_join_diagram_parameter S C) C)
+    (native_join_evaluation S C);
+
+// These observations retain the entire parameter category, not a fixed H.
+assert [S C : Cat] (s : τ (Obj S)) ⊢ sigma_Fst (fapp0 (native_join_observe_cone S C) s)
+ ≡ @diagram_oplax_evaluation_at_func (native_join_cone_cat S) C (@native_join_vertex S s);
+assert [S C : Cat] (s : τ (Obj S)) ⊢ sigma_Snd (fapp0 (native_join_observe_cone S C) s)
+ ≡ @diagram_oplax_evaluation_transf (native_join_cone_cat S) C
+     (native_join_apex S) (@native_join_vertex S s) (@native_join_cross_arrow S s);
+
+// Keep the represented source endpoint under H, matching the intrinsic
+// Hom-action owner. Raw composition is a separate proof-time presentation.
+symbol native_join_mapped_cell_type [S C : Cat] (H : τ (Functor (native_join_cone_cat S) C))
+ [s t : τ (Obj S)] (p : τ (Hom S s t)) : Grpd
+≔ Hom (Hom_cat C (fapp0 H (native_join_apex S)) (fapp0 H (@native_join_vertex S t)))
+    (@fapp1_fapp0 (native_join_cone_cat S) C H (native_join_apex S) (@native_join_vertex S t)
+      (@hom_postcomp_fapp0 (native_join_cone_cat S) (native_join_cone_cat S) (@id_func (native_join_cone_cat S))
+        (native_join_apex S) (@native_join_vertex S s) (@native_join_vertex S t)
+        (@fapp1_fapp0 S (native_join_cone_cat S) (join_snd_func Terminal_cat S) s t p)
+        (@native_join_cross_arrow S s)))
+    (@fapp1_fapp0 (native_join_cone_cat S) C H (native_join_apex S) (@native_join_vertex S t)
+      (@native_join_cross_arrow S t));
+
+// The actual image of the original extracted join cell, through H's Hom.
+symbol native_join_mapped_cross_cell [S C : Cat] (H : τ (Functor (native_join_cone_cat S) C))
+ [s t : τ (Obj S)] (p : τ (Hom S s t))
+ : τ (@native_join_mapped_cell_type S C H s t p)
+≔ @fapp1_fapp0 (Hom_cat (native_join_cone_cat S) (native_join_apex S) (@native_join_vertex S t))
+    (Hom_cat C (fapp0 H (native_join_apex S)) (fapp0 H (@native_join_vertex S t)))
+    (@fapp1_func (native_join_cone_cat S) C H (native_join_apex S) (@native_join_vertex S t))
+    (@hom_postcomp_fapp0 (native_join_cone_cat S) (native_join_cone_cat S) (@id_func (native_join_cone_cat S))
+      (native_join_apex S) (@native_join_vertex S s) (@native_join_vertex S t)
+      (@fapp1_fapp0 S (native_join_cone_cat S) (join_snd_func Terminal_cat S) s t p)
+      (@native_join_cross_arrow S s)) (@native_join_cross_arrow S t)
+    (@native_join_right_cell S s t p);
+
+symbol native_join_pathout_image_cell_path [S C : Cat]
+ (H : τ (Functor (native_join_cone_cat S) C)) [s t : τ (Obj S)] (p : τ (Hom S s t))
+ : τ (@= (@native_join_mapped_cell_type S C H s t p)
+   (sigma_Snd (@fapp1_fapp0 S (@PathOut_cat C (fapp0 H (native_join_apex S)))
+     (@native_join_pathout_image S C H) s t p))
+   (@native_join_mapped_cross_cell S C H s t p))
+≔ @eq_refl _ _;
+
+symbol native_join_observe_cell_path [S C : Cat] [s t : τ (Obj S)] (p : τ (Hom S s t))
+ : τ (@= (@native_join_mapped_cell_type S (Functor_cat (native_join_diagram_parameter S C) C)
+     (native_join_evaluation S C) s t p)
+   (sigma_Snd (@fapp1_fapp0 S
+     (@PathOut_cat (Functor_cat (native_join_diagram_parameter S C) C) (native_join_observe_apex S C))
+     (native_join_observe_cone S C) s t p))
+   (@native_join_mapped_cross_cell S (Functor_cat (native_join_diagram_parameter S C) C)
+     (native_join_evaluation S C) s t p))
+≔ @native_join_pathout_image_cell_path S (Functor_cat (native_join_diagram_parameter S C) C)
+    (native_join_evaluation S C) s t p;
+
+// The same retained-endpoint comparison at runtime.
+assert [S C : Cat] [s t : τ (Obj S)] (p : τ (Hom S s t)) ⊢
+ sigma_Snd (@fapp1_fapp0 S
+   (@PathOut_cat (Functor_cat (native_join_diagram_parameter S C) C) (native_join_observe_apex S C))
+   (native_join_observe_cone S C) s t p)
+ ≡ @native_join_mapped_cross_cell S (Functor_cat (native_join_diagram_parameter S C) C)
+     (native_join_evaluation S C) s t p;

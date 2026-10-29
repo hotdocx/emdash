@@ -1,0 +1,41 @@
+/* Reverse-side cone observation from the actual join cross transformation.
+   The source is the existing join, not an object bundle or supplied cone. */
+require open emdash.native_join_recursive_controls;
+require open emdash.native_prof_fixed_source_view_controls;
+
+// Fix the left terminal coordinate while retaining the whole right branch.
+symbol native_join_cross_parameter (S : Cat)
+ : τ (Functor S (native_join_cross_base S))
+≔ @Product_pair (Functor_cat S (Op_cat Terminal_cat)) (Functor_cat S S)
+    (@Const_func S (Op_cat Terminal_cat) Terminal_obj) (@id_func S);
+
+symbol native_join_path_family (S : Cat) : τ (Catd S)
+≔ @hom_ (native_join_cone_cat S) S (join_snd_func Terminal_cat S) (native_join_apex S);
+
+symbol native_join_path_section (S : Cat)
+ : τ (Obj (@Pi_cat S (native_join_path_family S)))
+≔ @section_pullback_sec S (native_join_cross_base S) (native_join_cross_parameter S)
+    (native_join_hom_family S) (join_cross_transf Terminal_cat S);
+
+// Totalize the section, then use its actual base change into PathOut.
+symbol native_join_canonical_pathout (S : Cat)
+ : τ (Functor S (@PathOut_cat (native_join_cone_cat S) (native_join_apex S)))
+≔ @comp_cat_fapp0 S (@Sigma_cat S (native_join_path_family S))
+    (@PathOut_cat (native_join_cone_cat S) (native_join_apex S))
+    (@sigma_pullback_total_func S (native_join_cone_cat S) (join_snd_func Terminal_cat S)
+      (@Rep_catd (native_join_cone_cat S) (native_join_apex S)))
+    (@section_total_func S (native_join_path_family S) (native_join_path_section S));
+
+assert [S : Cat] (s : τ (Obj S)) ⊢ fapp0 (native_join_canonical_pathout S) s
+ ≡ @dependent_simplex1 (native_join_cone_cat S) (native_join_apex S)
+     (@native_join_vertex S s) (@native_join_cross_arrow S s);
+
+// The canonical cone's whole arrow retains the branch and original join cell.
+assert [S : Cat] [s t : τ (Obj S)] (p : τ (Hom S s t)) ⊢
+ sigma_Fst (@fapp1_fapp0 S (@PathOut_cat (native_join_cone_cat S) (native_join_apex S))
+   (native_join_canonical_pathout S) s t p)
+ ≡ @fapp1_fapp0 S (native_join_cone_cat S) (join_snd_func Terminal_cat S) s t p;
+assert [S : Cat] [s t : τ (Obj S)] (p : τ (Hom S s t)) ⊢
+ sigma_Snd (@fapp1_fapp0 S (@PathOut_cat (native_join_cone_cat S) (native_join_apex S))
+   (native_join_canonical_pathout S) s t p)
+ ≡ @native_join_right_cell S s t p;

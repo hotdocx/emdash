@@ -61,7 +61,10 @@ def main() -> int:
                                           "join-realizer-before-view", "join-realizer-before-duality-view",
                                           "join-realizer-core", "join-realizer-readback",
                                           "join-recursive-encoder", "join-recursive-core",
-                                          "join-recursive-dependencies"),
+                                          "join-recursive-dependencies", "join-fixed-source-proof",
+                                          "join-cone-before-view", "join-cone-initial",
+                                          "join-observation-core", "join-observation-expanded-pending",
+                                          "join-observation-bare-pending", "join-postcomp-image-proof"),
                         default="qualification")
     parser.add_argument("--assemble-only", action="store_true")
     args = parser.parse_args()

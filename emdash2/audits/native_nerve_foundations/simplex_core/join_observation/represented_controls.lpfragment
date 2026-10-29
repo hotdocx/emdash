@@ -1,0 +1,34 @@
+/* Owner-level controls for the actual strict functor, without join shapes. */
+require open emdash.emdash3_2;
+
+symbol native_represented_fibre_hom [A B : Cat] (F : τ (Functor A B))
+ [X Y Z : τ (Obj A)] (g : τ (Hom A Y Z)) (f : τ (Hom A X Y)) (h : τ (Hom A X Z))
+ : τ (Functor (Hom_cat (Hom_cat A X Z) (@hom_postcomp_fapp0 A A (@id_func A) X Y Z g f) h)
+     (Hom_cat (Hom_cat B (fapp0 F X) (fapp0 F Z))
+       (@fapp1_fapp0 A B F X Z (@hom_postcomp_fapp0 A A (@id_func A) X Y Z g f))
+       (@fapp1_fapp0 A B F X Z h)))
+≔ @fdapp1_int_hom_func A (@hom_ A A (@id_func A) X) (@hom_ B A F (fapp0 F X))
+    (@fapp1_at_transf A B F X) Y Z g f h;
+
+assert [A B : Cat] (F : τ (Functor A B)) [X Y Z : τ (Obj A)]
+ (g : τ (Hom A Y Z)) (f : τ (Hom A X Y)) (h : τ (Hom A X Z))
+ (alpha : τ (Hom (Hom_cat A X Z) (@hom_postcomp_fapp0 A A (@id_func A) X Y Z g f) h)) ⊢
+ fapp0 (@native_represented_fibre_hom A B F X Y Z g f h) alpha
+ ≡ @fdapp1_int_hom_fapp0 A _ _ (@fapp1_at_transf A B F X) Y Z g f h alpha;
+
+assert [A B : Cat] (F : τ (Functor A B)) [X Y : τ (Obj A)]
+ (f h : τ (Hom A X Y)) ⊢
+ @native_represented_fibre_hom A B F X Y Y (@id A Y) f h
+ ≡ @fapp1_func (Hom_cat A X Y) (Hom_cat B (fapp0 F X) (fapp0 F Y))
+     (@fapp1_func A B F X Y) f h;
+
+assert [A : Cat] [X Y Z : τ (Obj A)]
+ (g : τ (Hom A Y Z)) (f : τ (Hom A X Y)) (h : τ (Hom A X Z))
+ (alpha : τ (Hom (Hom_cat A X Z) (@hom_postcomp_fapp0 A A (@id_func A) X Y Z g f) h)) ⊢
+ fapp0 (@native_represented_fibre_hom A A (@id_func A) X Y Z g f h) alpha ≡ alpha;
+
+assertnot [A B : Cat] (F : τ (Functor A B)) [X Y Z : τ (Obj A)]
+ (g : τ (Hom A Y Z)) (f : τ (Hom A X Y)) (h : τ (Hom A X Z))
+ (alpha beta : τ (Hom (Hom_cat A X Z) (@hom_postcomp_fapp0 A A (@id_func A) X Y Z g f) h)) ⊢
+ fapp0 (@native_represented_fibre_hom A B F X Y Z g f h) alpha
+ ≡ fapp0 (@native_represented_fibre_hom A B F X Y Z g f h) beta;

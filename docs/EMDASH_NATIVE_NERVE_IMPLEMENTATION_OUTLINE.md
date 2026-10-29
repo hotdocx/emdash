@@ -16,7 +16,7 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
 | Cubical | Whole native/geometric maps at every dimension; both zero inverses; variable-dimensional iterated-walking retraction; nonidentity higher-cell consumers. | Whole native walking reconstruction and mixed-evaluation/positive closure cancellation with the actual maps. |
-| Simplicial | Internal Nat recursion, whole map action and 3-cell filler functors; parameterized join cone, negative Sigma/diagram comparison and canonical native-arrow diagram; triangle connecting map and Ψ retained. | Whole join realizer and internal all-degree encoder now check, with explicit Cartesian parameter admissions and a 3-cell consumer. Next construct the reverse join comparison; retain join-cell image, Ψ-to-Φ, inverse and index obligations. |
+| Simplicial | Internal Nat recursion, whole map action and 3-cell filler functors; parameterized join cone, negative Sigma/diagram comparison and canonical native-arrow diagram; triangle connecting map and Ψ retained. | Whole join realizer and internal all-degree encoder now check, with explicit Cartesian parameter admissions and a 3-cell consumer. Whole reverse-side cone and typed cell readback now check. Next assemble K→X(S,C) and the reverse recursion; retain realization-cell, Ψ-to-Φ, inverse and index obligations. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
 The [terminal-join audit](../emdash2/audits/native_nerve_foundations/simplex_core/join/README.md)
@@ -87,6 +87,20 @@ rejection. No inverse or operational equality argument is supplied. The
 uniform reverse map, action-derived join-cell image, inverse/index and
 promotion gates remain open; the structural profiles are not mislabeled as
 semantic derivations from point computations.
+
+The [whole join-cone observation](../emdash2/audits/native_nerve_foundations/simplex_core/join_observation/README.md)
+now constructs the reverse-side coherent cone over all geometric diagrams.
+The canonical S→PathOut_Join(apex) and its evaluation in the whole mapping
+category preserve the original branch and extracted join cell. Typed higher
+projection rungs compute the actual mapped cell. The 109-input scope passes
+in 86.249s / 441,604 KiB with an unchanged mapped warning inventory. Two generic
+comparison views are proved on the unchanged production core; canonical
+whole/capped fapp1_at_transf Hom projections use the existing strict-functor
+contract. No boundary proof or new filler is supplied. Bare expanded
+specialized projection types remain a recorded elaboration limitation.
+**Next assemble the resulting coherent cone into the native negative-Sigma
+target K→X(S,C).** This map, uniform reverse recursion, the older realization
+cell comparison, inverse/index laws and promotion remain open.
 
 Next implementation order:
 

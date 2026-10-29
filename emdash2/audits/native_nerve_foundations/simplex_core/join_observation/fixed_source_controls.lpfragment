@@ -1,0 +1,14 @@
+require open emdash.native_prof_fixed_source;
+
+assert [A B C : Cat] (F : τ (Functor A C)) (G : τ (Functor B C)) (a : τ (Obj A)) ⊢
+ @eq_refl _ _ : τ (@= (Catd B)
+   (@Pullback_catd B (Product_cat (Op_cat A) B) (@Prof_reindex C A C B (Unit_prof C) F G)
+     (@native_prof_pair_at A B a)) (@hom_ C B G (fapp0 F a)));
+assertnot [A B C : Cat] (F : τ (Functor A C)) (G H : τ (Functor B C)) (a : τ (Obj A)) ⊢
+ @eq_refl _ _ : τ (@= (Catd B)
+   (@Pullback_catd B (Product_cat (Op_cat A) B) (@Prof_reindex C A C B (Unit_prof C) F G)
+     (@native_prof_pair_at A B a)) (@hom_ C B H (fapp0 F a)));
+assertnot [A B C : Cat] (F : τ (Functor A C)) (G : τ (Functor B C)) (a : τ (Obj A)) (x : τ (Obj C)) ⊢
+ @eq_refl _ _ : τ (@= (Catd B)
+   (@Pullback_catd B (Product_cat (Op_cat A) B) (@Prof_reindex C A C B (Unit_prof C) F G)
+     (@native_prof_pair_at A B a)) (@hom_ C B G x));

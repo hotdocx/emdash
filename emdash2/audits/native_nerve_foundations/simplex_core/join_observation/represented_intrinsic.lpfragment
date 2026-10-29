@@ -1,0 +1,14 @@
+// Canonical default-strict functor action on represented fibre Homs.
+// fapp1_at_transf already has identity extracted compositor. Its whole and
+// capped intrinsic Hom projections therefore use the original next Hom of F.
+// This is specific to that semantic head, not strictness of arbitrary FF.
+rule @fdapp1_int_hom_func _ _ _ (@fapp1_at_transf $A $B $F $X) $Y $Z $g $f $h
+ ↪ @fapp1_func (Hom_cat $A $X $Z)
+     (Hom_cat $B (@fapp0 $A $B $F $X) (@fapp0 $A $B $F $Z))
+     (@fapp1_func $A $B $F $X $Z)
+     (@hom_postcomp_fapp0 $A $A (@id_func $A) $X $Y $Z $g $f) $h;
+rule @fdapp1_int_hom_fapp0 _ _ _ (@fapp1_at_transf $A $B $F $X) $Y $Z $g $f $h $alpha
+ ↪ @fapp1_fapp0 (Hom_cat $A $X $Z)
+     (Hom_cat $B (@fapp0 $A $B $F $X) (@fapp0 $A $B $F $Z))
+     (@fapp1_func $A $B $F $X $Z)
+     (@hom_postcomp_fapp0 $A $A (@id_func $A) $X $Y $Z $g $f) $h $alpha;

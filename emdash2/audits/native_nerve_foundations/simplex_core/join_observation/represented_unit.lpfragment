@@ -1,0 +1,27 @@
+/* Identity overlap with the pre-existing extracted strict compositor. */
+require open emdash.native_represented_intrinsic_controls;
+require open emdash.native_postcomp_image_proof;
+
+symbol native_represented_intrinsic_unit_path [A B : Cat] (F : τ (Functor A B))
+ [X Y Z : τ (Obj A)] (g : τ (Hom A Y Z)) (f : τ (Hom A X Y))
+ : τ (@= (Hom (Hom_cat B (fapp0 F X) (fapp0 F Z))
+     (@fapp1_fapp0 A B F X Z (@hom_postcomp_fapp0 A A (@id_func A) X Y Z g f))
+     (@fapp1_fapp0 A B F X Z (@hom_postcomp_fapp0 A A (@id_func A) X Y Z g f)))
+   (fapp0 (@native_represented_fibre_hom A B F X Y Z g f
+     (@hom_postcomp_fapp0 A A (@id_func A) X Y Z g f))
+     (@id (Hom_cat A X Z) (@hom_postcomp_fapp0 A A (@id_func A) X Y Z g f)))
+   (@fdapp1_int_cell A _ _ (@fapp1_at_transf A B F X) Y Z g f))
+≔ @eq_refl _ _;
+
+assert [A B : Cat] (F : τ (Functor A B)) [x y z : τ (Obj A)]
+ (f : τ (Hom A x y)) (g : τ (Hom A y z)) ⊢ @eq_refl _ _
+ : τ (@= (Hom B (fapp0 F x) (fapp0 F z))
+   (@fapp1_fapp0 A B F x z (@hom_postcomp_fapp0 A A (@id_func A) x y z g f))
+   (@hom_precomp_along_fapp0 B B (@id_func B) (fapp0 F z) (fapp0 F x) (fapp0 F y)
+     (@fapp1_fapp0 A B F x y f) (@fapp1_fapp0 A B F y z g)));
+assertnot [A B : Cat] (F : τ (Functor A B)) [x y z : τ (Obj A)]
+ (f h : τ (Hom A x y)) (g : τ (Hom A y z)) ⊢ @eq_refl _ _
+ : τ (@= (Hom B (fapp0 F x) (fapp0 F z))
+   (@fapp1_fapp0 A B F x z (@hom_postcomp_fapp0 A A (@id_func A) x y z g f))
+   (@hom_precomp_along_fapp0 B B (@id_func B) (fapp0 F z) (fapp0 F x) (fapp0 F y)
+     (@fapp1_fapp0 A B F x y h) (@fapp1_fapp0 A B F y z g)));

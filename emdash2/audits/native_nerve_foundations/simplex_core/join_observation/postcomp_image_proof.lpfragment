@@ -1,0 +1,19 @@
+/* Derived image comparison for the retained represented composition. */
+require open emdash.native_functor_filler_composition_proof;
+
+symbol native_postcomp_reading_path [A : Cat] [x y z : τ (Obj A)]
+ (f : τ (Hom A x y)) (g : τ (Hom A y z))
+ : τ (@= (Hom A x z) (@hom_postcomp_fapp0 A A (@id_func A) x y z g f)
+     (@comp_fapp0 A x y z g f))
+≔ @eq_refl _ _;
+
+symbol native_functor_postcomp_image_path [A B : Cat] (F : τ (Functor A B))
+ [x y z : τ (Obj A)] (f : τ (Hom A x y)) (g : τ (Hom A y z))
+ : τ (@= (Hom B (fapp0 F x) (fapp0 F z))
+     (@fapp1_fapp0 A B F x z (@hom_postcomp_fapp0 A A (@id_func A) x y z g f))
+     (@hom_precomp_along_fapp0 B B (@id_func B) (fapp0 F z) (fapp0 F x) (fapp0 F y)
+       (@fapp1_fapp0 A B F x y f) (@fapp1_fapp0 A B F y z g)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Hom A x z) (Hom B (fapp0 F x) (fapp0 F z))
+      (λ u, @fapp1_fapp0 A B F x z u) _ _ (@native_postcomp_reading_path A x y z f g))
+    (@native_functor_precomp_image_path A B F x y z f g);
