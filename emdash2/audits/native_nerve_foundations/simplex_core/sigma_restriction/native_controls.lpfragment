@@ -1,0 +1,16 @@
+/* Actual native graph observations, independent of the missing whole comparison. */
+require open emdash.native_sigma_native_restriction;
+
+assert [C : Cat] (x y : τ (Obj C)) (u : τ (Hom C x y)) ⊢
+ fapp0 (native_reconstruction_graph C) (@lax_edge C x y u)
+ ≡ @lax_edge C x y u;
+
+symbol native_reconstruction_square_path [C : Cat] (x x1 y y1 : τ (Obj C))
+ (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ : τ (@= (Hom (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v))
+     (@fapp1_fapp0 (@LaxArrow_cat C) (@LaxArrow_cat C) (native_reconstruction_graph C)
+       (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha))
+     (@lax_square C x x1 y y1 u v a b alpha))
+≔ @eq_refl _ _;

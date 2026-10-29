@@ -1,0 +1,44 @@
+/* Apply generic Sigma restriction to the actual native graph construction. */
+require open emdash.native_sigma_restrict_action;
+require open emdash.native_const_source_graph_prefix;
+require open emdash.native_nerve_realization_review;
+
+symbol native_reconstruction_coeff (C : Cat) : τ (Catd (TotalOp_cat C))
+≔ @homdc_op_edge_catd C C (@hom_int C C (@id_func C));
+symbol native_reconstruction_total (C : Cat) : Cat
+≔ @Sigma_cat (TotalOp_cat C) (native_reconstruction_coeff C);
+symbol native_reconstruction_graph (C : Cat)
+ : τ (Functor (@LaxArrow_cat C) (@LaxArrow_cat C))
+≔ @native_sigma_raw_graph_func (@LaxArrow_cat C) C
+    (@cubical_src_func C) (@cubical_tgt_func C) (nerve_native_universal_transf C);
+symbol native_reconstruction_graph_total (C : Cat)
+ : τ (Functor (native_reconstruction_total C) (native_reconstruction_total C))
+≔ @TotalOp_func (@LaxArrow_cat C) (@LaxArrow_cat C) (native_reconstruction_graph C);
+
+symbol native_reconstruction_restriction (C : Cat)
+ : τ (@Functord (TotalOp_cat C) (native_reconstruction_coeff C)
+     (@Const_catd (TotalOp_cat C) (native_reconstruction_total C)))
+≔ @native_sigma_restrict (TotalOp_cat C) (native_reconstruction_coeff C)
+    (native_reconstruction_total C) (native_reconstruction_graph_total C);
+
+// Name the exact remaining comparison, without supplying an inhabitant.
+symbol NativeSigmaRestrictionComparison (C : Cat) : Grpd
+≔ @= (@Functord (TotalOp_cat C) (native_reconstruction_coeff C)
+      (@Const_catd (TotalOp_cat C) (native_reconstruction_total C)))
+    (native_reconstruction_restriction C)
+    (@sigma_intro_transf (TotalOp_cat C) (native_reconstruction_coeff C));
+
+// Proof-only consequence; no nerve map or operational constructor takes p.
+symbol native_reconstruction_from_restriction (C : Cat)
+ (p : τ (NativeSigmaRestrictionComparison C))
+ : τ (@= (Functor (@LaxArrow_cat C) (@LaxArrow_cat C))
+     (native_reconstruction_graph C) (@id_func (@LaxArrow_cat C)))
+≔ @eq_ap (Functor (native_reconstruction_total C) (native_reconstruction_total C))
+    (Functor (@LaxArrow_cat C) (@LaxArrow_cat C))
+    (λ H, @TotalOp_func (native_reconstruction_total C) (native_reconstruction_total C) H)
+    _ _ (@native_sigma_restriction_reflect_path (TotalOp_cat C) (native_reconstruction_coeff C)
+      (native_reconstruction_total C) (native_reconstruction_graph_total C)
+      (@id_func (native_reconstruction_total C))
+      (@eq_trans _ _ _ _ p
+        (@eq_sym _ _ _ (@native_sigma_restrict_identity_path (TotalOp_cat C)
+          (native_reconstruction_coeff C)))));

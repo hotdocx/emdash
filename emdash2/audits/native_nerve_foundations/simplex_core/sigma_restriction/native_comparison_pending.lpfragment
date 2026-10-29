@@ -1,0 +1,5 @@
+/* Actual proof attempt; this is not an admitted inverse or supplied datum. */
+require open emdash.native_sigma_native_restriction;
+symbol native_reconstruction_restriction_candidate (C : Cat)
+ : τ (NativeSigmaRestrictionComparison C)
+≔ @eq_refl _ _;

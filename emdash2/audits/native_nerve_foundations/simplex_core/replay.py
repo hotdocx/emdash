@@ -74,7 +74,11 @@ def main() -> int:
                                           "join-decoder-dependencies", "join-decoder-triangle",
                                           "sigma-identity-unit-candidate", "sigma-identity-unit-extended",
                                           "sigma-identity-staged-pending", "sigma-identity-unit-qualified",
-                                          "sigma-identity-integration-180", "sigma-identity-integration-interactions"),
+                                          "sigma-identity-integration-180", "sigma-identity-integration-interactions",
+                                          "sigma-restriction-direct-pending", "sigma-restriction-maps",
+                                          "sigma-restriction-without-unit", "sigma-restriction-reassembly-candidate",
+                                          "sigma-restriction-integration", "sigma-restriction-operator-pending",
+                                          "sigma-native-restriction-pending", "sigma-native-restriction-controls"),
                         default="qualification")
     parser.add_argument("--assemble-only", action="store_true")
     args = parser.parse_args()
@@ -120,6 +124,13 @@ def main() -> int:
         destination = package / target
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(content)
+    # Extend a checked generated owner without copying its entire source again.
+    for append in mode.get("programAppends", []):
+        target = package / append["program"]
+        if digest(target) != append["parentSha256"]:
+            raise SystemExit(f"simplex append parent drift: {append['program']}")
+        target.write_text(target.read_text() + append.get("separator", "")
+                          + fragment(append["fragment"]))
     if input_hashes([Path(mode["target"])], package) != mode["expectedInputs"]:
         raise SystemExit("simplex assembly differs from the recorded input snapshot")
     print(f"Exact simplex {args.mode} assembly verified: {package}", flush=True)

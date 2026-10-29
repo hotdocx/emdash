@@ -141,30 +141,42 @@ There are 47 additional classified critical-pair reports, no parser issues;
 global confluence is not claimed. The 3-cell normalization cost increases
 from 27.25s to 36.18s in these whole scopes and remains a promotion-review item.
 **The whole native graph-section reconstruction and inverse laws remain open.**
-Next construct/review the actual whole Sigma restriction/totalization action
-at its justified parameter profile; do not substitute a native inverse axiom
-or revive the retired identification of all sections with displayed functors.
+The following restriction tranche supplies that interface. The remaining
+comparison concerns the actual native graph; it does not revive the retired
+identification of all sections with displayed functors.
+
+The [whole Sigma restriction and totalization](../emdash2/audits/native_nerve_foundations/simplex_core/sigma_restriction/README.md)
+now have defined internal maps with their actual profiles:
+Cart(ΣE,B)→Functord(E,const(B))→Functor_cat(ΣE,B). Relative to one explicit
+structural Sigma introduction/recursion unit, they reassemble each complete
+Sigma-source functor and retain its original base/fibre action. This is not
+an identification of all Pi sections with displayed functors. The coupled
+139-input scope passes in 161.493s / 1,398,556 KiB; native object/square
+observations pass in a separate 29-input scope.
+
+The actual native graph now has a checked whole restriction and a proof-only
+reflection step. **NativeSigmaRestrictionComparison(C) remains unproved**;
+its direct attempt fails. Next compare that restriction with canonical Sigma
+introduction using the original universal transformation's whole intrinsic
+and moving-higher action. Do not supply a native inverse or relabel the
+checked object/square observations as whole reconstruction. The optional
+operator agreement R∘restrict≐Functor_cart_include also remains open, but is
+not an additional prerequisite for this fixed-native-map reflection.
 
 Next implementation order:
 
-1. Preserve the now checked independent all-flags native triangle and its
-   whole varying-vertex family. Its coefficient is explicitly structural;
-   its Sigma total, edge projections and interchanger consumer are derived.
-   The remaining canonical identity-square runtime observation stays recorded.
-2. Develop the uniform native simplex coefficient recursion and next
-   nontrivial dimension alongside the partly completed degree-two comparison.
-   Use the constructed whole connecting map and Ψ as its concrete base
-   evidence. Write the higher-shape comparison interfaces with their actual
-   variance/profiles; distinguish structural admission from derived maps.
-   Identify which missing triangle boundary conversions are needed to type
-   the recursive construction, then qualify those and a nonidentity higher
-   consumer. Do not wait for all inverse/coherence proofs before exploring
-   the recursive core, or replace missing conversions by operational
-   equality-proof arguments. Whole typing and retained action remain required
-   feasibility evidence; a conditional signature alone is not completion.
-3. Return to the exact cubical walking/mixed-evaluator gaps, using their
-   already constructed maps and whole diagram readbacks. Keep attempts
-   bounded and require a result that changes the remaining core interface.
+1. Preserve both internal recursive map constructions and their nonidentity
+   higher-cell consumers. Their parameter/coherence admissions remain explicit;
+   map formation is no longer the next missing task.
+2. Prove the actual NativeSigmaRestrictionComparison using the existing native
+   graph and its complete intrinsic action. The new generic restriction and
+   relative reassembly provide the proof reduction, not an assumed inverse.
+   Qualify missing whole constructor projections at their semantic owners;
+   do not replace reconstruction by point observations or equality payloads.
+3. Return to the remaining mixed-evaluation/positive closure cancellation,
+   sharing the walking reconstruction result with the cubical branch. Keep
+   attempts bounded and retain exact unsolved equations. Further face or
+   degeneracy expansion waits behind these core comparisons.
 4. Compare the two core constructions against the feasibility gate below.
    Resume common-index, other-coordinate and degeneracy work afterward, in
    the amount needed for the agreed follow-through. Book/frontend/promotion

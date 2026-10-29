@@ -1,0 +1,7 @@
+/* Test the exact generic reassembly statement before adding a whole law. */
+require open emdash.native_sigma_restriction_identity;
+
+symbol native_sigma_intro_whole_unit_path [K : Cat] (E : τ (Catd K))
+ : τ (@= (Functor (@Sigma_cat K E) (@Sigma_cat K E))
+     (@native_sigma_intro_total K E) (@id_func (@Sigma_cat K E)))
+≔ @eq_refl _ _;

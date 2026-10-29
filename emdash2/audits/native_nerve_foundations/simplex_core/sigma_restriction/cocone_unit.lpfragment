@@ -1,0 +1,7 @@
+// Structural Sigma introduction/recursion unit at the whole functor level.
+// This is a canonical source-generation contract, not an equation for an
+// arbitrary displayed map or a native nerve inverse. Runtime heads stay intact.
+// Constrain both presented families and totals to the actual introduction.
+unif_rule @sigma_const_target_func $K $E $C (@sigma_intro_transf $K0 $E0)
+  ≡ @id Cat_cat $T
+  ↪ [ $K0 ≡ $K; $E0 ≡ $E; $C ≡ @Sigma_cat $K $E; $T ≡ @Sigma_cat $K $E ];

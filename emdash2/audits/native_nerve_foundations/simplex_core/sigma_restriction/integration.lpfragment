@@ -1,0 +1,10 @@
+/* Generic Sigma restriction beside all native maps, units and real fillers. */
+require open emdash.native_sigma_restrict_action;
+require open emdash.native_sigma_identity_integration_interactions;
+
+// The actual reconstruction proof retains its original F, not an unrelated G.
+assertnot [K : Cat] (E : τ (Catd K)) [B : Cat]
+ (F G : τ (Functor (@Sigma_cat K E) B)) ⊢
+ @native_sigma_restrict_reassemble_path K E B F
+ : τ (@= (Functor (@Sigma_cat K E) B)
+     (@sigma_const_target_func K E B (@native_sigma_restrict K E B F)) G);

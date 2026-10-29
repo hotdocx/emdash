@@ -1,0 +1,26 @@
+/* Whole parameter-operator reduction, separately from its value at F. */
+require open emdash.native_sigma_restrict_action;
+
+symbol native_sigma_restrict_total_operator_path [K : Cat] (E : τ (Catd K)) (B : Cat)
+ : τ (@= (Functor (Functor_cart_cat (@Sigma_cat K E) B) (Functor_cat (@Sigma_cat K E) B))
+     (@comp_cat_fapp0 (Functor_cart_cat (@Sigma_cat K E) B)
+       (@Functord_cat K E (@Const_catd K B)) (Functor_cat (@Sigma_cat K E) B)
+       (@native_sigma_totalize_func K E B) (@native_sigma_restrict_func K E B))
+     (@comp_cat_fapp0 (Functor_cart_cat (@Sigma_cat K E) B) (Functor_cat (@Sigma_cat K E) B)
+       (Functor_cat (@Sigma_cat K E) B)
+       (@comp_cat_con_func (@Sigma_cat K E) (@Sigma_cat K E) B (@native_sigma_intro_total K E))
+       (Functor_cart_include (@Sigma_cat K E) B)))
+≔ @eq_refl _ _;
+
+// The target is inclusion into the lax mapping category, not an identity
+// between differently profiled categories and not a false full equivalence.
+symbol native_sigma_restrict_total_inclusion_path [K : Cat] (E : τ (Catd K)) (B : Cat)
+ : τ (@= (Functor (Functor_cart_cat (@Sigma_cat K E) B) (Functor_cat (@Sigma_cat K E) B))
+     (@comp_cat_fapp0 _ _ _ (@native_sigma_totalize_func K E B) (@native_sigma_restrict_func K E B))
+     (Functor_cart_include (@Sigma_cat K E) B))
+≔ @eq_trans _ _ _ _ (@native_sigma_restrict_total_operator_path K E B)
+    (@eq_ap (Functor (@Sigma_cat K E) (@Sigma_cat K E))
+      (Functor (Functor_cart_cat (@Sigma_cat K E) B) (Functor_cat (@Sigma_cat K E) B))
+      (λ H, @comp_cat_fapp0 _ _ _ (@comp_cat_con_func (@Sigma_cat K E) (@Sigma_cat K E) B H)
+        (Functor_cart_include (@Sigma_cat K E) B))
+      _ _ (@native_sigma_intro_whole_unit_path K E));

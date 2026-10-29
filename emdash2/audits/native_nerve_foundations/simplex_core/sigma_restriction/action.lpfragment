@@ -1,0 +1,19 @@
+/* Actual base transport and fibre-arrow observations of the restriction. */
+require open emdash.native_sigma_restriction_reassembly;
+
+symbol native_sigma_restrict_base_cell_path [K : Cat] (E : τ (Catd K)) [B : Cat]
+ (F : τ (Functor (@Sigma_cat K E) B)) [x y : τ (Obj K)]
+ (p : τ (Hom K x y)) (u : τ (Obj (Fibre_cat E x)))
+ : τ (@= (Hom B (fapp0 F (Struct_sigma x u))
+     (fapp0 F (Struct_sigma y (fapp0 (@catd_transport_func K E x y p) u))))
+     (@fdapp1_int_cell K E (@Const_catd K B) (@native_sigma_restrict K E B F) x y p u)
+     (@fapp1_fapp0 (@Sigma_cat K E) B F (Struct_sigma x u)
+       (Struct_sigma y (fapp0 (@catd_transport_func K E x y p) u)) (@sigma_transport_arrow K E x y p u)))
+≔ @eq_refl _ _;
+
+assert [K : Cat] (E : τ (Catd K)) [B : Cat]
+ (F : τ (Functor (@Sigma_cat K E) B)) (x : τ (Obj K))
+ [u v : τ (Obj (Fibre_cat E x))] (a : τ (Hom (Fibre_cat E x) u v)) ⊢
+ @fapp1_fapp0 (Fibre_cat E x) B (@Fibre_func K E (@Const_catd K B) (@native_sigma_restrict K E B F) x) u v a
+ ≡ @fapp1_fapp0 (@Sigma_cat K E) B F (Struct_sigma x u) (Struct_sigma x v)
+     (@sigma_arrow K E x x u v (@id K x) a);

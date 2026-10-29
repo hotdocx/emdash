@@ -1,0 +1,4 @@
+// Public view of the existing protected graph body for the Sigma restriction consumer.
+symbol native_sigma_raw_graph_func [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) : τ (Functor A (@LaxArrow_cat B))
+≔ @comma_graph_internal_func A B F G (@tapp1_int_cart A B F G epsilon);

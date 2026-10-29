@@ -5,7 +5,8 @@ Status: isolated native triangle, whole connecting map and derived raw modificat
 Owner: [core-feasibility outline](../../../../docs/EMDASH_NATIVE_NERVE_IMPLEMENTATION_OUTLINE.md)
 Evidence: [exact sources, scopes and attempts](verification.json)
 
-Current continuation: [generic identity and canonical lift-unit repair](sigma_identity_cut/README.md),
+Current continuation: [whole Sigma restriction and native reconstruction boundary](sigma_restriction/README.md),
+following [generic identity and canonical lift-unit repair](sigma_identity_cut/README.md),
 following [internal recursive decoder and triangle readback](reverse_recursive/README.md),
 following [whole reverse join map and actual output readback](pointed_observation/README.md),
 following [whole reverse-side join-cone observation](join_observation/README.md),
@@ -17,7 +18,9 @@ extending the [whole Sigma projection support](sigma_projection/README.md)
 for the [whole join-successor ingredients](join_successor/README.md),
 following the [terminal-join geometric cone](join/README.md),
 with the [internal recursive native coefficients](recursive/README.md) retained.
-Use `--mode sigma-identity-integration-interactions` for the latest coupled qualification,
+Use `--mode sigma-restriction-integration` for the latest coupled qualification,
+`--mode sigma-native-restriction-controls` for the actual native interface/readback,
+`--mode sigma-identity-integration-interactions` for the preceding identity repair,
 `--mode join-decoder-triangle` for the preceding decoded triangle,
 `--mode join-recursive-decoder` for the all-dimension decoder,
 `--mode join-reverse-readback` for the preceding reverse join map,

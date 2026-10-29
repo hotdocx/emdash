@@ -1,0 +1,51 @@
+/* Derived reconstruction from the explicit structural Sigma source unit.
+   This does not supply or prove a native walking inverse. */
+require open emdash.native_sigma_intro_whole_unit;
+
+symbol native_sigma_restrict_reassemble_path [K : Cat] (E : τ (Catd K)) [B : Cat]
+ (F : τ (Functor (@Sigma_cat K E) B))
+ : τ (@= (Functor (@Sigma_cat K E) B)
+     (@sigma_const_target_func K E B (@native_sigma_restrict K E B F)) F)
+≔ @eq_trans _ _ _ _ (@native_sigma_restrict_total_path K E B F)
+    (@eq_ap (Functor (@Sigma_cat K E) (@Sigma_cat K E)) (Functor (@Sigma_cat K E) B)
+      (λ H, @comp_cat_fapp0 (@Sigma_cat K E) (@Sigma_cat K E) B F H)
+      _ _ (@native_sigma_intro_whole_unit_path K E));
+
+symbol native_sigma_restrict_total_actual_path [K : Cat] (E : τ (Catd K)) [B : Cat]
+ (F : τ (Functor (@Sigma_cat K E) B))
+ : τ (@= (Functor (@Sigma_cat K E) B)
+     (fapp0 (@native_sigma_totalize_func K E B) (fapp0 (@native_sigma_restrict_func K E B) F)) F)
+≔ @eq_trans _ _ _ _
+    (@eq_ap (@Functord K E (@Const_catd K B)) (Functor (@Sigma_cat K E) B)
+      (λ U, fapp0 (@native_sigma_totalize_func K E B) U)
+      _ _ (@native_sigma_restrict_component_path K E B F))
+    (@eq_trans _ _ _ _ (@native_sigma_totalize_component_path K E B (@native_sigma_restrict K E B F))
+      (@native_sigma_restrict_reassemble_path K E B F));
+
+// Proof-only reflection: no operational constructor consumes this premise.
+symbol native_sigma_restriction_reflect_path [K : Cat] (E : τ (Catd K)) [B : Cat]
+ (F G : τ (Functor (@Sigma_cat K E) B))
+ (p : τ (@= (@Functord K E (@Const_catd K B))
+   (@native_sigma_restrict K E B F) (@native_sigma_restrict K E B G)))
+ : τ (@= (Functor (@Sigma_cat K E) B) F G)
+≔ @eq_trans _ _ _ _ (@eq_sym _ _ _ (@native_sigma_restrict_reassemble_path K E B F))
+    (@eq_trans _ _ _ _
+      (@eq_ap (@Functord K E (@Const_catd K B)) (Functor (@Sigma_cat K E) B)
+        (λ U, @sigma_const_target_func K E B U) _ _ p)
+      (@native_sigma_restrict_reassemble_path K E B G));
+
+// The same whole structural unit handles the normalized Product presentation.
+symbol native_sigma_intro_constant_unit_path (K A : Cat)
+ : τ (@= (Functor (Product_cat K A) (Product_cat K A))
+     (@native_sigma_intro_total K (@Const_catd K A)) (@id_func (Product_cat K A)))
+≔ @eq_refl _ _;
+
+assertnot [K : Cat] (E : τ (Catd K)) ⊢
+ @native_sigma_intro_total K E ≡ @id_func (@Sigma_cat K E);
+assertnot [K : Cat] (E : τ (Catd K)) (FF : τ (@Functord K E (@Const_catd K (@Sigma_cat K E)))) ⊢
+ @eq_refl (Functor (@Sigma_cat K E) (@Sigma_cat K E)) (@sigma_const_target_func K E (@Sigma_cat K E) FF)
+ : τ (@= (Functor (@Sigma_cat K E) (@Sigma_cat K E))
+     (@sigma_const_target_func K E (@Sigma_cat K E) FF) (@id_func (@Sigma_cat K E)));
+assertnot [K : Cat] (E : τ (Catd K)) [B : Cat] (F G : τ (Functor (@Sigma_cat K E) B)) ⊢
+ @eq_refl (Functor (@Sigma_cat K E) B) F
+ : τ (@= (Functor (@Sigma_cat K E) B) F G);

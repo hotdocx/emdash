@@ -13,98 +13,36 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
-The [generic identity repair](../emdash2/audits/native_nerve_foundations/simplex_core/sigma_identity_cut/README.md)
-now qualifies ordinary/displayed Sigma identity, the full intrinsic identity
-projection ladder and the canonical oplax PathOut lift unit. The represented
-identity-input cut is proved before declaration; generic typed interaction
-proofs retain nonidentity maps and fillers. The coupled 129-input check passes
-in 159.925s / 1,396,220 KiB, at explicit 300s/2GiB after a recorded 180s timeout.
-There are 47 additional classified critical-pair reports, no parser issues;
-global confluence is not claimed. The 3-cell normalization cost increases
-from 27.25s to 36.18s in these whole scopes and remains a promotion-review item.
-**The whole native graph-section reconstruction and inverse laws remain open.**
-Next construct/review the actual whole Sigma restriction/totalization action
-at its justified parameter profile; do not substitute a native inverse axiom
-or revive the retired identification of all sections with displayed functors.
+The [whole Sigma restriction and totalization](../emdash2/audits/native_nerve_foundations/simplex_core/sigma_restriction/README.md)
+now have defined internal maps with their actual profiles:
+Cart(ΣE,B)→Functord(E,const(B))→Functor_cat(ΣE,B). Relative to one explicit
+structural Sigma introduction/recursion unit, they reassemble each complete
+Sigma-source functor and retain its original base/fibre action. This is not
+an identification of all Pi sections with displayed functors. The coupled
+139-input scope passes in 161.493s / 1,398,556 KiB; native object/square
+observations pass in a separate 29-input scope.
 
-The [internal recursive decoder](../emdash2/audits/native_nerve_foundations/simplex_core/reverse_recursive/README.md)
-now supplies geometric→native maps at every dimension, using the existing
-walking observer and the actual reverse join map. Dependent Nat recursion
-computes its successor internally; whole positive C-naturality and iterated
-Hom action check, relative to the two explicit Cartesian parameter profiles.
-The actual degree-two output agrees with the native triangle and retains the
-original mapped join filler. The final 123-input scope passes in 129.534s /
-1,225,508 KiB, with an exactly unchanged same-order warning inventory.
-The expanded 3-cell changed-input control accounts for 27.20s of the earlier
-139.553s run; the recursive declarations are not the dominant new cost.
-**Both recursive directions are now constructed, not proved inverse.** Next
-return to the shared whole reconstruction boundary and recorded cubical
-walking/mixed-evaluation gaps; keep structural unit/coherence, join inverse,
-index and promotion obligations explicit before extending degeneracies.
+The actual native graph now has a checked whole restriction and a proof-only
+reflection step. **NativeSigmaRestrictionComparison(C) remains unproved**;
+its direct attempt fails. Next compare that restriction with canonical Sigma
+introduction using the original universal transformation's whole intrinsic
+and moving-higher action. Do not supply a native inverse or relabel the
+checked object/square observations as whole reconstruction. The optional
+operator agreement R∘restrict≐Functor_cart_include also remains open, but is
+not an additional prerequisite for this fixed-native-map reflection.
 
-The [pointed observer and reverse join map](../emdash2/audits/native_nerve_foundations/simplex_core/pointed_observation/README.md)
-now supply the whole reverse G_Join(C)→X(S,C), relative to explicit canonical
-oplax PathOut-lift and pointed-section coherence. The map has a defined body
-using existing totalization, duality and derived shape restriction. Its actual
-output recovers the whole path diagram at proof time and the original apex,
-cross edge and higher join cell at runtime. The 111-input scope passes in
-101.295s / 445,848 KiB; no operational boundary proofs or inverse hypotheses
-were added. The optional unit rewrite remains unselected, but its underlying
-Sigma identity equation is independently proved on the unchanged production
-core. The recursive decoder above now uses that map with its explicit
-Cartesian parameter profile; retain the structural coherence/unit joins,
-inverse/index laws, older forward realization-cell comparison and promotion
-gates. A typed reverse map alone is not a proved nerve equivalence.
+Recent qualified construction evidence is retained at these source-pinned audits:
 
-The [whole join-cone observation](../emdash2/audits/native_nerve_foundations/simplex_core/join_observation/README.md)
-now constructs the reverse-side coherent cone over all geometric diagrams.
-The canonical S→PathOut_Join(apex) and its evaluation in the whole mapping
-category preserve the original branch and extracted join cell. Typed higher
-projection rungs compute the actual mapped cell. The 109-input scope passes
-in 86.249s / 441,604 KiB with an unchanged mapped warning inventory. Two generic
-comparison views are proved on the unchanged production core; canonical
-whole/capped fapp1_at_transf Hom projections use the existing strict-functor
-contract. No boundary proof or new filler is supplied. Bare expanded
-specialized projection types remain a recorded elaboration limitation.
-The pointed-observer tranche now supplies that negative-Sigma map, relative to its
-explicit structural coherence owners. Uniform reverse recursion, the older
-realization-cell comparison, inverse/index laws and promotion remain open.
+| Tranche | Current scope | Remaining boundary |
+| --- | --- | --- |
+| [Recursive decoder](../emdash2/audits/native_nerve_foundations/simplex_core/reverse_recursive/README.md) | Both simplex directions at variable dimension; actual native triangle/filler readback. | Inverse/index laws and structural parameter coherence. |
+| [Pointed observer](../emdash2/audits/native_nerve_foundations/simplex_core/pointed_observation/README.md) | Whole reverse join map and original cross-edge/higher-cell readbacks. | Canonical section/lift coherence beyond the later qualified unit. |
+| [Identity repair](../emdash2/audits/native_nerve_foundations/simplex_core/sigma_identity_cut/README.md) | Generic Sigma and intrinsic identity projections; canonical PathOut lift unit. | Promotion review of 47 additional overlap reports and the measured 3-cell cost. |
+| [Sigma restriction](../emdash2/audits/native_nerve_foundations/simplex_core/sigma_restriction/README.md) | Whole operators, relative whole-F reassembly, native interface and square observations. | The actual native restriction equality; the structural source-unit assumption stays explicit. |
 
-The [recursive join encoder](../emdash2/audits/native_nerve_foundations/simplex_core/join_recursive/README.md)
-now connects the actual join realizer to the independent native Nat recursion.
-Two explicit structural Cartesian naturality owners internalize the existing
-walking encoder and join realizer with their original component bodies.
-Relative to those profiles, dependent Nat elimination derives whole encoders
-at every dimension, literal successor computation, positive-dimensional whole
-C-naturality and iterable Hom action. The 100-input scope passes in 90.240s /
-446,596 KiB, including a whole genuine-3-cell consumer and changed-input
-rejection. No inverse or operational equality argument is supplied. The
-uniform reverse map, action-derived join-cell image, inverse/index and
-promotion gates remain open; the structural profiles are not mislabeled as
-semantic derivations from point computations.
-
-The [constant-base assembly](../emdash2/audits/native_nerve_foundations/simplex_core/base_constant/README.md)
-now derives the **whole source/apex equation**, closing the predecessor's
-base-family/constant-apex obligation. The 71-input source passes in 125.222s /
-450,156 KiB with exactly unchanged mapped warnings. Product reconstruction uses
-sigma_ind and actual terminal equivalence; the two new diagram constructor
-compatibilities are explicitly structural. A generic constant-source lax
-transformation also yields a defined whole PathOut diagram, checked separately
-in 29.529s. No operational equality arguments or nerve inverse are supplied.
-The actual whole join realizer now passes in the combined 78-input scope
-(84.111s / 441,260 KiB), including whole apex and cross-edge computations.
-The final 80-input readback scope also passes (90.387s / 440,132 KiB):
-the actual constructed cross edge at (x,D) returns the original arrow in D[s]
-and rejects a changed arrow. Its two elaboration views expose independently
-proved source/apex and commuting-duality cancellation equations; they supply
-no operational proof payload. The mapped warning inventory is unchanged from its same-order
-before-view scope. Native recursive integration, the action-derived join-cell
-image, inverse/index and promotion gates remain open.
-
-The predecessor checkpoints below retain their recorded boundaries; the current
-join-realizer and recursive-encoder results above supersede their source/apex,
-join-assembly and encoder-integration next steps. The independent inverse, index
-and promotion obligations are unchanged.
+Earlier join assembly, encoder, generic projection and constant-base evidence
+is linked from those audits. Their original snapshots remain reproducible;
+the current boundary above supersedes their older next-step descriptions.
 
 The [whole connecting map and derived modification](../emdash2/audits/native_nerve_foundations/simplex_core/README.md#whole-connecting-map-and-derived-modification--2026-10-28)
 now check in a 94-input scope. A new structural Cartesian duality coefficient

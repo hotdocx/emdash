@@ -1,0 +1,24 @@
+/* Identity restriction is derived from constant-family functoriality. */
+require open emdash.native_sigma_restriction;
+require open emdash.native_sigma_map_identity_proof;
+
+symbol native_sigma_restrict_identity_path [K : Cat] (E : τ (Catd K))
+ : τ (@= (@Functord K E (@Const_catd K (@Sigma_cat K E)))
+     (@native_sigma_restrict K E (@Sigma_cat K E) (@id_func (@Sigma_cat K E)))
+     (@sigma_intro_transf K E))
+≔ @eq_ap
+    (@Functord K (@Const_catd K (@Sigma_cat K E)) (@Const_catd K (@Sigma_cat K E)))
+    (@Functord K E (@Const_catd K (@Sigma_cat K E)))
+    (λ V, @comp_fapp0 (Catd_cat K) E (@Const_catd K (@Sigma_cat K E))
+      (@Const_catd K (@Sigma_cat K E)) V (@sigma_intro_transf K E))
+    _ _ (@native_functor_identity_path Cat_cart (Catd_cat K)
+      (native_constant_family_coeff K) (@Sigma_cat K E));
+
+// Both operators retain whole further Hom action at the declared profiles.
+symbol native_sigma_restrict_hom [K : Cat] (E : τ (Catd K)) [B : Cat]
+ (F G : τ (Functor (@Sigma_cat K E) B))
+ : τ (Functor (Hom_cat (Functor_cart_cat (@Sigma_cat K E) B) F G)
+     (Hom_cat (@Functord_cat K E (@Const_catd K B))
+       (fapp0 (@native_sigma_restrict_func K E B) F)
+       (fapp0 (@native_sigma_restrict_func K E B) G)))
+≔ @fapp1_func _ _ (@native_sigma_restrict_func K E B) F G;
