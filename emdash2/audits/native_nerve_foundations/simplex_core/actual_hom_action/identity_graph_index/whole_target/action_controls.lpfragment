@@ -1,0 +1,29 @@
+/* Existing section action after the whole index constructor is exposed. */
+require open emdash.native_graph_target_view_controls;
+
+assert [A : Cat] (y x : τ (Obj A)) (g : τ (Hom A x y)) ⊢
+ @piapp1_fapp0 (TotalOp_cat A) (@hom_identity_graph_catd A)
+    (@hom_identity_graph_sec A) y x (@native_total_arrow_read A x y g)
+ ≡ @hom_identity_graph_action A y x g;
+
+assert [A : Cat] (y x : τ (Obj A)) (g : τ (Hom A x y)) ⊢
+ @piapp0 (TotalOp_cat (Hom_cat (TotalOp_cat A) y x)) _
+    (@piapp1_func (TotalOp_cat A) (@hom_identity_graph_catd A)
+      (@hom_identity_graph_sec A) y x) g
+ ≡ @hom_identity_graph_action A y x g;
+
+// Read the alternative filler in the same canonical dual Hom carrier.
+// This helper has the original Sigma body; it adds no comparison rule.
+symbol native_graph_alternate_action [A : Cat]
+ (y x : τ (Obj A)) (g : τ (Hom A x y))
+ (theta : τ (Hom (Hom_cat A x y) g g))
+ : τ (Obj (@hom_identity_graph_action_cat A y x g))
+≔ @sigma_arrow A (@hom_ A A (@id_func A) x)
+      x y (@id A x) g g theta;
+
+// The canonical identity filler must not erase an arbitrary higher cell.
+assertnot [A : Cat] (y x : τ (Obj A)) (g : τ (Hom A x y))
+ (theta : τ (Hom (Hom_cat A x y) g g)) ⊢
+ @piapp1_fapp0 (TotalOp_cat A) (@hom_identity_graph_catd A)
+    (@hom_identity_graph_sec A) y x (@native_total_arrow_read A x y g)
+ ≡ @native_graph_alternate_action A y x g theta;

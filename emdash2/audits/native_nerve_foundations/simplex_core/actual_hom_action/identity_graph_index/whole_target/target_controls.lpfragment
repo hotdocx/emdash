@@ -1,0 +1,28 @@
+/* The whole view does not replace an unrelated family or graph point. */
+require open emdash.native_graph_index_admission;
+
+assertnot [A : Cat] (y x : τ (Obj A))
+ (D : τ (Catd (TotalOp_cat (Hom_cat (TotalOp_cat A) y x)))) ⊢
+ @eq_refl (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+    (@native_identity_graph_actual_index A y x)
+ : τ (@= (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+    (@native_identity_graph_actual_index A y x)
+    (@fapp0 (Catd_cat (TotalOp_cat (Hom_cat (TotalOp_cat A) y x)))
+      (CoAbove2_cat (Homd_index_cat (Hom_cat (TotalOp_cat A) y x)))
+      (Homd_index_from_total_family_func (Hom_cat (TotalOp_cat A) y x)) D));
+
+assertnot [A : Cat] (y x : τ (Obj A))
+ (u : τ (Obj (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) y))) ⊢
+ @eq_refl (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+    (@native_graph_target_at A y x u (@hom_identity_graph_obj A x))
+ : τ (@= (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+    (@native_graph_target_at A y x u (@hom_identity_graph_obj A x))
+    (@native_identity_graph_reference_index A y x));
+
+assertnot [A : Cat] (y x : τ (Obj A))
+ (v : τ (Obj (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) x))) ⊢
+ @eq_refl (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+    (@native_graph_target_at A y x (@hom_identity_graph_obj A y) v)
+ : τ (@= (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+    (@native_graph_target_at A y x (@hom_identity_graph_obj A y) v)
+    (@native_identity_graph_reference_index A y x));

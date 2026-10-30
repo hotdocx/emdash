@@ -72,15 +72,23 @@ identities, are qualified. The final coupled scope passes **207 inputs in
 153.021s / 1,354,844 KiB**. This is an added whole structural computation at
 existing owners, not a whole-functor theorem inferred only from object values.
 
-The actual graph-index constructor remains incomplete: the reference arrow
-is formed from the existing self-comma identity section on the Hom category;
-its source agrees, but the **whole negative target-presheaf comparison still
-fails**. Full category values at symbolic indices agree, which does not close
-that requirement. Next use the existing whole transport and derived duality
-interfaces to resolve the whole comparison. No index rewrite for
-hom_identity_graph_sec is installed, and its lax profile stays unchanged.
-No inverse or operational equality payload is supplied. Native work remains
-audit-only; the earlier expanded native error's output size remains recorded.
+The [whole graph-index continuation](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/identity_graph_index/whole_target/README.md)
+now proves the whole target-family comparison, using whole transport,
+canonical Sigma–Hom computation and a generic total-Hom duality view. The
+proof checks before the specialized target view is installed. The index is
+a defined image of the existing self-comma identity section on the Hom
+category, admitted at the actual endpoints and projected by the existing
+intrinsic-action owner. Both section-action projection routes compute to
+(g,id_g), while an arbitrary higher filler remains distinct. The coupled
+**218-input scope passes in 152.102s / 1,384,768 KiB**, with unchanged warning
+counts and term-head/rule-family inventories against the preceding scope.
+The graph stays lax; no operational equality payload or inverse is supplied.
+
+The actual native higher-tail retry still fails at its required comparison.
+Next isolate its remaining composed displayed-action computation; do not
+infer missing rules from an unreduced printed subterm. Native work remains
+audit-only, and the earlier expanded diagnostic is retained as historical
+evidence. Compact printer settings in the new retry change no computation.
 The [preceding fixed-postcomposition repair](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/postcomp_extraction/README.md)
 remains qualified at its recorded source boundary.
 

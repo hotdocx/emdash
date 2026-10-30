@@ -1,0 +1,11 @@
+/* Whole transport of the canonical graph object, from the existing transport theorem. */
+require open emdash.native_target_transport;
+
+symbol native_graph_transport_unit_path [A : Cat] (y x : τ (Obj A))
+ : τ (@= (Functor (Hom_cat A x y) (@Sigma_cat A (@hom_ A A (@id_func A) x)))
+    (@TotalOp_func (Hom_cat (TotalOp_cat A) y x)
+      (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) x)
+      (@fib_cov_tapp0_func (TotalOp_cat A) (@hom_identity_graph_catd A)
+        y x (@hom_identity_graph_obj A y)))
+    (@sigma_intro_tapp0_func A (@hom_ A A (@id_func A) x) y))
+≔ @nerve_native_target_transport_path A x y y (@id A y);

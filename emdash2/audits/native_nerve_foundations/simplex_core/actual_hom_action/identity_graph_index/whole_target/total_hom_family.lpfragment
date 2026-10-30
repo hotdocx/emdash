@@ -1,0 +1,15 @@
+/* The whole Hom-duality family, with its already-computing category values. */
+require open emdash.native_graph_transport_unit_path;
+require open emdash.native_index_from_dual_family_path;
+
+assert [A B : Cat] (F : τ (Functor A B)) (w : τ (Obj B)) (a : τ (Obj A)) ⊢
+ @fapp0 (CoAbove2_cat A) Cat_cart
+    (@hom_con (TotalOp_cat B) w (TotalOp_cat A) (@TotalOp_func A B F)) a
+ ≡ @fapp0 (CoAbove2_cat A) Cat_cart (@TotalOp_catd A (@hom_ B A F w)) a;
+
+symbol native_total_hom_family_path [A B : Cat]
+ (F : τ (Functor A B)) (w : τ (Obj B))
+ : τ (@= (Functor (CoAbove2_cat A) Cat_cart)
+    (@hom_con (TotalOp_cat B) w (TotalOp_cat A) (@TotalOp_func A B F))
+    (@TotalOp_catd A (@hom_ B A F w)))
+≔ @eq_refl _ _;

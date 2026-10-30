@@ -6,7 +6,7 @@ Owner: [native implementation outline](../../../../../docs/EMDASH_NATIVE_NERVE_I
 Evidence: [source snapshots and receipts](verification.json)
 Parent: [whole Sigma restriction](../sigma_restriction/README.md)
 
-Current continuation: [canonical Sigma–Hom computation and graph-index boundary](identity_graph_index/README.md), following [generic intrinsic vertical composition](vertical_composition/README.md), following [defined section composition and its whole intrinsic/index action](section_composition/README.md), following [Cartesian duality projections and recovered normality prerequisites](duality_projection/README.md), following [fixed-postcomposition extraction](postcomp_extraction/README.md). The sections below retain the initial no-new-rule snapshot.
+Current continuation: [whole target comparison and defined graph index](identity_graph_index/whole_target/README.md), following [canonical Sigma–Hom computation](identity_graph_index/README.md), following [generic intrinsic vertical composition](vertical_composition/README.md), following [defined section composition and its whole intrinsic/index action](section_composition/README.md), following [Cartesian duality projections and recovered normality prerequisites](duality_projection/README.md), following [fixed-postcomposition extraction](postcomp_extraction/README.md). The sections below retain the initial no-new-rule snapshot.
 
 ## Construction
 

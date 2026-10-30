@@ -1,0 +1,36 @@
+/* Independent arrow reading of the total-Hom comparison. */
+require open emdash.native_total_hom_family_controls;
+require open emdash.native_hom_postcomp_raw_path;
+
+symbol native_hom_precomp_raw_path [A B : Cat] (F : τ (Functor A B))
+ (Z : τ (Obj B)) [W X : τ (Obj A)] (h : τ (Hom A W X))
+ (g : τ (Hom B (@fapp0 A B F X) Z))
+ : τ (@= (Obj (Hom_cat B (@fapp0 A B F W) Z))
+    (@hom_precomp_along_fapp0 A B F Z W X h g)
+    (@comp_fapp0 B (@fapp0 A B F W) (@fapp0 A B F X) Z
+      g (@fapp1_fapp0 A B F W X h)))
+≔ @eq_refl _ _;
+
+symbol native_total_hom_arrow_path [A B : Cat] (F : τ (Functor A B))
+ (w : τ (Obj B)) [a b : τ (Obj A)] (p : τ (Hom A a b))
+ (q : τ (Hom B w (@fapp0 A B F a)))
+ : τ (@= (Obj (Hom_cat B w (@fapp0 A B F b)))
+    (@hom_precomp_along_fapp0 (TotalOp_cat A) (TotalOp_cat B)
+      (@TotalOp_func A B F) w b a (@native_total_arrow_read A a b p)
+      (@native_total_arrow_read B w (@fapp0 A B F a) q))
+    (@hom_postcomp_fapp0 B A F w a b p q))
+≔ @eq_trans (Obj (Hom_cat B w (@fapp0 A B F b)))
+    _
+    (@comp_fapp0 (TotalOp_cat B) (@fapp0 A B F b) (@fapp0 A B F a) w
+      (@native_total_arrow_read B w (@fapp0 A B F a) q)
+      (@fapp1_fapp0 (TotalOp_cat A) (TotalOp_cat B) (@TotalOp_func A B F)
+        b a (@native_total_arrow_read A a b p)))
+    _
+    (@native_hom_precomp_raw_path (TotalOp_cat A) (TotalOp_cat B)
+      (@TotalOp_func A B F) w b a (@native_total_arrow_read A a b p)
+      (@native_total_arrow_read B w (@fapp0 A B F a) q))
+    (@eq_sym (Obj (Hom_cat B w (@fapp0 A B F b)))
+      (@hom_postcomp_fapp0 B A F w a b p q)
+      (@comp_fapp0 B w (@fapp0 A B F a) (@fapp0 A B F b)
+        (@fapp1_fapp0 A B F a b p) q)
+      (@native_hom_postcomp_raw_path B A F w a b p q));

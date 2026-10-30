@@ -1,0 +1,130 @@
+/* Whole target comparison assembled from whole transport and duality laws. */
+require open emdash.native_total_hom_family_controls;
+require open emdash.native_identity_graph_index_values;
+
+symbol native_graph_positive_transport [A : Cat] (y x : τ (Obj A))
+ : τ (Functor (Hom_cat A x y) (@Sigma_cat A (@hom_ A A (@id_func A) x)))
+≔ @TotalOp_func (Hom_cat (TotalOp_cat A) y x)
+    (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) x)
+    (@fib_cov_tapp0_func (TotalOp_cat A) (@hom_identity_graph_catd A)
+      y x (@hom_identity_graph_obj A y));
+
+symbol native_graph_dual_hom_target [A : Cat] (y x : τ (Obj A))
+ (G : τ (Functor (Hom_cat A x y) (@Sigma_cat A (@hom_ A A (@id_func A) x))))
+ : τ (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+≔ @Op_func (CoAbove2_cat (Hom_cat A x y)) Cat_cart
+    (@TotalOp_catd (Hom_cat A x y)
+      (@hom_ (@Sigma_cat A (@hom_ A A (@id_func A) x)) (Hom_cat A x y) G
+        (Struct_sigma x (@id A x))));
+
+symbol native_graph_actual_point [A : Cat] (y : τ (Obj A))
+ : τ (Obj (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) y))
+≔ @fapp0 (@Fibre_cat (TotalOp_cat A) (@Const_catd (TotalOp_cat A) Terminal_cat) y)
+    (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) y)
+    (@Fibre_func (TotalOp_cat A) (@Const_catd (TotalOp_cat A) Terminal_cat)
+      (@hom_identity_graph_catd A) (@hom_identity_graph_sec A) y) Terminal_obj;
+
+symbol native_graph_actual_point_path [A : Cat] (y : τ (Obj A))
+ : τ (@= (Obj (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) y))
+    (@native_graph_actual_point A y) (@hom_identity_graph_obj A y))
+≔ @eq_refl _ _;
+
+symbol native_graph_target_at [A : Cat] (y x : τ (Obj A))
+ (u : τ (Obj (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) y)))
+ (v : τ (Obj (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) x)))
+ : τ (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+≔ @Op_func (Op_cat (Hom_cat (TotalOp_cat A) y x)) Cat_cart
+    (@homd_ (TotalOp_cat A) (@hom_identity_graph_catd A) (@hom_identity_graph_catd A)
+      (@id_funcd (TotalOp_cat A) (@hom_identity_graph_catd A)) y u x v);
+
+symbol native_graph_target_inputs_path [A : Cat] (y x : τ (Obj A))
+ : τ (@= (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+    (@native_identity_graph_actual_index A y x)
+    (@native_graph_target_at A y x (@hom_identity_graph_obj A y) (@hom_identity_graph_obj A x)))
+≔ @eq_trans (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+    _ (@native_graph_target_at A y x (@native_graph_actual_point A y) (@hom_identity_graph_obj A x)) _
+    (@eq_ap (Obj (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) x))
+      (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+      (λ v : τ (Obj (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) x)),
+        @native_graph_target_at A y x (@native_graph_actual_point A y) v)
+      _ _ (@native_graph_actual_point_path A x))
+    (@eq_ap (Obj (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) y))
+      (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+      (λ u : τ (Obj (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) y)),
+        @native_graph_target_at A y x u (@hom_identity_graph_obj A x))
+      _ _ (@native_graph_actual_point_path A y));
+
+symbol native_total_functor_involution_path [C D : Cat] (F : τ (Functor C D))
+ : τ (@= (Functor C D) F
+    (@TotalOp_func (TotalOp_cat C) (TotalOp_cat D) (@TotalOp_func C D F)))
+≔ @eq_refl _ _;
+
+symbol native_graph_curve_target [A : Cat] (y x : τ (Obj A))
+ (F : τ (Functor (Hom_cat (TotalOp_cat A) y x)
+    (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) x)))
+ : τ (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+≔ @Op_func (Op_cat (Hom_cat (TotalOp_cat A) y x)) Cat_cart
+    (@hom_con (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) x)
+      (@hom_identity_graph_obj A x) (Hom_cat (TotalOp_cat A) y x) F);
+
+symbol native_graph_actual_to_dual_hom [A : Cat] (y x : τ (Obj A))
+ : τ (@= (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+    (@native_identity_graph_actual_index A y x)
+    (@native_graph_dual_hom_target A y x (@native_graph_positive_transport A y x)))
+≔ @eq_trans (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+    _ (@native_graph_target_at A y x (@hom_identity_graph_obj A y) (@hom_identity_graph_obj A x)) _
+    (@native_graph_target_inputs_path A y x)
+    (@eq_trans (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+      _
+      (@native_graph_curve_target A y x
+        (@TotalOp_func (Hom_cat A x y) (@Sigma_cat A (@hom_ A A (@id_func A) x))
+          (@native_graph_positive_transport A y x)))
+      _
+      (@eq_ap (Functor (Hom_cat (TotalOp_cat A) y x)
+          (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) x))
+        (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+        (λ F : τ (Functor (Hom_cat (TotalOp_cat A) y x)
+            (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) x)),
+          @native_graph_curve_target A y x F)
+        _ _
+        (@native_total_functor_involution_path (Hom_cat (TotalOp_cat A) y x)
+          (@Fibre_cat (TotalOp_cat A) (@hom_identity_graph_catd A) x)
+          (@fib_cov_tapp0_func (TotalOp_cat A) (@hom_identity_graph_catd A)
+            y x (@hom_identity_graph_obj A y))))
+      (@eq_ap (Functor (CoAbove2_cat (Hom_cat A x y)) Cat_cart)
+        (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+        (λ H : τ (Functor (CoAbove2_cat (Hom_cat A x y)) Cat_cart),
+          @Op_func (CoAbove2_cat (Hom_cat A x y)) Cat_cart H)
+        _ _
+        (@native_total_hom_family_path (Hom_cat A x y)
+          (@Sigma_cat A (@hom_ A A (@id_func A) x))
+          (@native_graph_positive_transport A y x) (Struct_sigma x (@id A x)))));
+
+symbol native_graph_dual_hom_to_reference [A : Cat] (y x : τ (Obj A))
+ : τ (@= (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+    (@native_graph_dual_hom_target A y x (@native_graph_positive_transport A y x))
+    (@native_identity_graph_reference_index A y x))
+≔ @eq_trans (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+    _
+    (@native_graph_dual_hom_target A y x
+      (@sigma_intro_tapp0_func A (@hom_ A A (@id_func A) x) y))
+    _
+    (@eq_ap (Functor (Hom_cat A x y) (@Sigma_cat A (@hom_ A A (@id_func A) x)))
+      (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+      (λ G : τ (Functor (Hom_cat A x y) (@Sigma_cat A (@hom_ A A (@id_func A) x))),
+        @native_graph_dual_hom_target A y x G)
+      _ _ (@native_graph_transport_unit_path A y x))
+    (@eq_sym (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+      (@native_identity_graph_reference_index A y x)
+      (@native_graph_dual_hom_target A y x
+        (@sigma_intro_tapp0_func A (@hom_ A A (@id_func A) x) y))
+      (@native_index_from_dual_family_path (CoAbove2_cat (Hom_cat A x y))
+        (@TotalOp_catd (Hom_cat A x y)
+          (@CommaFib_catd (Hom_cat A x y) (Hom_cat A x y) (@id_func (Hom_cat A x y))))));
+
+symbol native_graph_whole_target_path [A : Cat] (y x : τ (Obj A))
+ : τ (@= (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+    (@native_identity_graph_actual_index A y x)
+    (@native_identity_graph_reference_index A y x))
+≔ @eq_trans _ _ _ _ (@native_graph_actual_to_dual_hom A y x)
+    (@native_graph_dual_hom_to_reference A y x);

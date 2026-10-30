@@ -1,12 +1,17 @@
 # Canonical Sigma–Hom unit and graph-index boundary
 
 Date: 2026-10-30
-Status: whole Sigma–Hom computation and source-duality controls qualified in the native audit; actual graph-index target admission remains open
+Status: whole Sigma–Hom computation and source-duality controls qualified; later whole-target/index qualification is linked below
 Owner: [native implementation outline](../../../../../../docs/EMDASH_NATIVE_NERVE_IMPLEMENTATION_OUTLINE.md)
 Evidence: [exact sources, owner positions, receipts and warning inventories](../verification.json)
 Parent: [intrinsic vertical composition](../vertical_composition/README.md)
 
-## The reference and the remaining requirement
+Current continuation: [the whole target comparison and defined graph index](whole_target/README.md)
+now pass, with the original section action through both projection routes.
+The native higher-tail comparison remains open. The sections below retain
+this tranche's earlier source boundary and unsuccessful index attempt.
+
+## The reference and its earlier remaining requirement
 
 The [reference index arrow](reference.lpfragment) is an actual image of the
 existing self-comma identity section on the Hom category under

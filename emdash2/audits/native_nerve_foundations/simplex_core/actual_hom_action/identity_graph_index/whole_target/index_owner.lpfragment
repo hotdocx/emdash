@@ -1,0 +1,30 @@
+// Whole index action of the canonical identity-graph section. The body
+// is the actual image of the existing self-comma section on the Hom category.
+// Endpoint admission uses the proved whole-family view above; no proof is
+// passed to this operator, and the section retains its lax profile.
+symbol hom_identity_graph_index [A : Cat]
+ (y x : τ (Obj A))
+ : τ (Obj (Hom_cat (Homd_index_cat (Hom_cat (TotalOp_cat A) y x))
+    (@fapp0 Terminal_cat (Homd_index_cat (Hom_cat (TotalOp_cat A) y x))
+      (@homd_id_tgt_func (TotalOp_cat A) (@Const_catd (TotalOp_cat A) Terminal_cat)
+        y Terminal_obj x) Terminal_obj)
+    (@fapp0 Terminal_cat (Homd_index_cat (Hom_cat (TotalOp_cat A) y x))
+      (@homd_ff_tgt_func (TotalOp_cat A) (@Const_catd (TotalOp_cat A) Terminal_cat)
+        (@hom_identity_graph_catd A) (@hom_identity_graph_sec A)
+        y Terminal_obj x) Terminal_obj)))
+≔ @fapp1_fapp0
+    (Catd_cat (TotalOp_cat (Hom_cat (TotalOp_cat A) y x)))
+    (CoAbove2_cat (Homd_index_cat (Hom_cat (TotalOp_cat A) y x)))
+    (Homd_index_from_total_family_func (Hom_cat (TotalOp_cat A) y x))
+    (@Const_catd (TotalOp_cat (Hom_cat (TotalOp_cat A) y x)) Terminal_cat)
+    (@SelfComma_catd (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))
+      (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))
+      (@id_func (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))))
+    (@hom_con_identity_graph_sec (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))
+      (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))
+      (@id_func (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))));
+
+// The canonical terminal inputs used by piapp1 select this whole index.
+rule @fdapp1_int_presheaf_arrow _ _ _ (@hom_identity_graph_sec $A)
+      $y Terminal_obj $x Terminal_obj
+  ↪ @hom_identity_graph_index $A $y $x;

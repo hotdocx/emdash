@@ -1,0 +1,31 @@
+/* Whole index-object cancellation, without an operational equality argument. */
+require open emdash.native_graph_dual_family_inverse;
+require open emdash.native_hom_postcomp_raw_path;
+
+symbol native_index_from_dual_family_path [K : Cat] (E : τ (Catd K))
+ : τ (@= (Functor (Op_cat K) (Op_cat Cat_cart))
+    (@fapp0 (Catd_cat (CoAbove2_cat K))
+      (CoAbove2_cat (Homd_index_cat (Op_cat K)))
+      (Homd_index_from_total_family_func (Op_cat K)) (@TotalOp_catd K E))
+    (@Op_func K Cat_cart E))
+≔ @eq_trans (Functor (Op_cat K) (Op_cat Cat_cart))
+    _
+    (@TotalOp_func (CoAbove2_cat K) (CoAbove2_cat Cat_cart)
+      (@comp_cat_fapp0 (CoAbove2_cat K) Cat_cart (CoAbove2_cat Cat_cart)
+        (@CoAbove2_func (CoAbove2_cat Cat_cart) Cat_cart total_op_cart)
+        (@TotalOp_catd K E)))
+    _
+    (@eq_ap (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+      (Functor (Op_cat K) (Op_cat Cat_cart))
+      (λ H : τ (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart)),
+        @TotalOp_func (CoAbove2_cat K) (CoAbove2_cat Cat_cart) H)
+      _ _
+      (@native_hom_postcomp_raw_path Cat_cat Cat_cat (@id_func Cat_cat)
+        (CoAbove2_cat K) Cat_cart (CoAbove2_cat Cat_cart)
+        (@CoAbove2_func (CoAbove2_cat Cat_cart) Cat_cart total_op_cart)
+        (@TotalOp_catd K E)))
+    (@eq_ap (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+      (Functor (Op_cat K) (Op_cat Cat_cart))
+      (λ H : τ (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart)),
+        @TotalOp_func (CoAbove2_cat K) (CoAbove2_cat Cat_cart) H)
+      _ _ (@native_dual_coefficient_family_inverse K E));

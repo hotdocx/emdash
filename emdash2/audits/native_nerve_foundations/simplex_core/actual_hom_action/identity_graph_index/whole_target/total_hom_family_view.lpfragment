@@ -1,0 +1,8 @@
+// Whole representable Hom under total duality. T(O(A))=R(A), so the
+// corresponding ordinary Hom family receives total fibre duality.
+// Both runtime family heads remain; every original functor and endpoint
+// is retained in the variance constraints. No R-action on lax transfors is used.
+unif_rule @hom_con $D $w0 $C $G
+  ≡ @TotalOp_catd $A (@hom_ $B $A $F $w)
+  ↪ [ $D ≡ TotalOp_cat $B; $C ≡ TotalOp_cat $A;
+      $w0 ≡ $w; $G ≡ @TotalOp_func $A $B $F ];
