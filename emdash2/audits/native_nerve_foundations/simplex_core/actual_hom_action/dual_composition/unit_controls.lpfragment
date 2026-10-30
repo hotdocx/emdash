@@ -1,0 +1,37 @@
+/* Both unit overlaps retain the same intrinsic cell. */
+require open emdash.native_index_dual_cell_pending;
+require open emdash.native_section_alias_complete_controls;
+
+symbol native_index_dual_epsilon_unit_path [I : Cat]
+ [F : τ (Functor I (Op_cat Cat_cart))]
+ (Z : τ (Functor (TotalOp_cat I) (CoAbove2_cat Cat_cart)))
+ (delta : τ (@Transf (TotalOp_cat I) (CoAbove2_cat Cat_cart) Z
+    (@TotalOp_func I (Op_cat Cat_cart) F)))
+ [x y : τ (Obj I)] (p : τ (Hom I x y))
+ : τ (@= _
+    (@native_whisker_laxity (TotalOp_cat I) (CoAbove2_cat Cat_cart)
+      Z (@TotalOp_func I (Op_cat Cat_cart) F)
+      (@comp_fapp0 (Functor_cat (TotalOp_cat I) (CoAbove2_cat Cat_cart))
+        Z (@TotalOp_func I (Op_cat Cat_cart) F) (@TotalOp_func I (Op_cat Cat_cart) F)
+        (@TotalOp_transf I (Op_cat Cat_cart) F F (@id (Functor_cat I (Op_cat Cat_cart)) F)) delta)
+      y x p)
+    (@native_total_laxity_value I (Op_cat Cat_cart) F
+      (@TotalOp_func (TotalOp_cat I) (CoAbove2_cat Cat_cart) Z)
+      (@native_index_dual_composite I F F (@id (Functor_cat I (Op_cat Cat_cart)) F) Z delta) x y p))
+≔ @eq_refl _ _;
+
+symbol native_index_dual_delta_unit_path [I : Cat]
+ [F G : τ (Functor I (Op_cat Cat_cart))]
+ (epsilon : τ (@Transf I (Op_cat Cat_cart) F G))
+ [x y : τ (Obj I)] (p : τ (Hom I x y))
+ : τ (@= _
+    (@native_whisker_laxity (TotalOp_cat I) (CoAbove2_cat Cat_cart)
+      (@TotalOp_func I (Op_cat Cat_cart) G) (@TotalOp_func I (Op_cat Cat_cart) F)
+      (@comp_fapp0 (Functor_cat (TotalOp_cat I) (CoAbove2_cat Cat_cart))
+        (@TotalOp_func I (Op_cat Cat_cart) G) (@TotalOp_func I (Op_cat Cat_cart) G) (@TotalOp_func I (Op_cat Cat_cart) F)
+        (@TotalOp_transf I (Op_cat Cat_cart) F G epsilon) (@id (Functor_cat (TotalOp_cat I) (CoAbove2_cat Cat_cart)) (@TotalOp_func I (Op_cat Cat_cart) G)))
+      y x p)
+    (@native_total_laxity_value I (Op_cat Cat_cart) F
+      (@TotalOp_func (TotalOp_cat I) (CoAbove2_cat Cat_cart) (@TotalOp_func I (Op_cat Cat_cart) G))
+      (@native_index_dual_composite I F G epsilon (@TotalOp_func I (Op_cat Cat_cart) G) (@id (Functor_cat (TotalOp_cat I) (CoAbove2_cat Cat_cart)) (@TotalOp_func I (Op_cat Cat_cart) G))) x y p))
+≔ @eq_refl _ _;

@@ -1,0 +1,15 @@
+// The same canonical identity after total duality erases its carrier.
+// I is retained by the original TotalOp_transf, so no unrelated identity matches.
+rule @fdapp1_int_cell $K _ _
+      (@tapp1_at_transf $K _ _ _ $y
+        (@comp_fapp0
+          (Functor_cat _ (CoAbove2_cat Cat_cart))
+          $Z _ _ (@TotalOp_transf $I (Op_cat Cat_cart) $F $G $epsilon) $delta))
+      $y $x $p (@id $I $y)
+  ↪ @native_total_laxity_value $I (Op_cat Cat_cart) $F
+      (@TotalOp_func (TotalOp_cat $I) (CoAbove2_cat Cat_cart) $Z)
+      (@comp_fapp0 (Functor_cat $I (Op_cat Cat_cart)) $F $G
+        (@TotalOp_func (TotalOp_cat $I) (CoAbove2_cat Cat_cart) $Z)
+        (@TotalOp_transf (TotalOp_cat $I) (CoAbove2_cat Cat_cart) $Z
+          (@TotalOp_func $I (Op_cat Cat_cart) $G) $delta) $epsilon)
+      $x $y $p;

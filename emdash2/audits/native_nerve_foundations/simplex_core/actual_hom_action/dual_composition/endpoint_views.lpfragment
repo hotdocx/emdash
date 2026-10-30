@@ -1,0 +1,26 @@
+// Cat_cart and R(Cat_cart) share object/arrow composition. Read the entire
+// pre/right composite after that coefficient projection, without imposing a
+// particular parenthesization or losing the original transformation.
+unif_rule @tapp1_fapp0 $K (CoAbove2_cat Cat_cart) $F $G $x $y $epsilon $p
+  ≡ @comp_fapp0 Cat_cat $S $M $T $g $f
+  ↪ [ $S ≡ @fapp0 $K (CoAbove2_cat Cat_cart) $F $x;
+      $T ≡ @fapp0 $K (CoAbove2_cat Cat_cart) $G $y;
+      (@comp_fapp0 Cat_cat
+        (@fapp0 $K (CoAbove2_cat Cat_cart) $F $x)
+        (@fapp0 $K (CoAbove2_cat Cat_cart) $F $y)
+        (@fapp0 $K (CoAbove2_cat Cat_cart) $G $y)
+        (@tapp0_fapp0 $K (CoAbove2_cat Cat_cart) $F $G $y $epsilon)
+        (@fapp1_fapp0 $K (CoAbove2_cat Cat_cart) $F $x $y $p))
+      ≡ (@comp_fapp0 Cat_cat $S $M $T $g $f) ];
+
+// The corresponding complete postcomposition reading, retaining the actual
+// mapped base arrow and fibre arrow when associativity changes the middle.
+unif_rule @hom_postcomp_fapp0 (CoAbove2_cat Cat_cart) $K $F $Z $x $y $p $q
+  ≡ @comp_fapp0 Cat_cat $S $M $T $g $f
+  ↪ [ $S ≡ $Z;
+      $T ≡ @fapp0 $K (CoAbove2_cat Cat_cart) $F $y;
+      (@comp_fapp0 Cat_cat $Z
+        (@fapp0 $K (CoAbove2_cat Cat_cart) $F $x)
+        (@fapp0 $K (CoAbove2_cat Cat_cart) $F $y)
+        (@fapp1_fapp0 $K (CoAbove2_cat Cat_cart) $F $x $y $p) $q)
+      ≡ (@comp_fapp0 Cat_cat $S $M $T $g $f) ];

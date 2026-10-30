@@ -6,6 +6,8 @@ Owner: [native implementation outline](../../../../../../docs/EMDASH_NATIVE_NERV
 Evidence: [exact edits, sources, receipts and warnings](../verification.json)
 Parent: [Cartesian duality projections](../duality_projection/README.md)
 
+The following [intrinsic-composite diagnostic](../dual_composition/README.md) remains unselected. This section-composition tranche is still the latest qualified default.
+
 ## Selected implementation
 
 The public section operation retains its name and type, with an actual body:

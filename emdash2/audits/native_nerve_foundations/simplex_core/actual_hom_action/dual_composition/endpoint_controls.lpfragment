@@ -1,0 +1,44 @@
+/* Exact coefficient projection, with same-carrier wrong-arrow controls. */
+require open emdash.emdash3_2;
+
+symbol native_index_pre_boundary [K : Cat]
+ [F G : τ (Functor K (CoAbove2_cat Cat_cart))]
+ (epsilon : τ (@Transf K (CoAbove2_cat Cat_cart) F G))
+ [x y : τ (Obj K)] (p : τ (Hom K x y))
+ : τ (@= (Hom (CoAbove2_cat Cat_cart) (fapp0 F x) (fapp0 G y))
+    (@tapp1_fapp0 K (CoAbove2_cat Cat_cart) F G x y epsilon p)
+    (@comp_fapp0 Cat_cat (fapp0 F x) (fapp0 F y) (fapp0 G y)
+      (@tapp0_fapp0 K (CoAbove2_cat Cat_cart) F G y epsilon)
+      (@fapp1_fapp0 K (CoAbove2_cat Cat_cart) F x y p)))
+≔ @eq_refl _ _;
+
+assertnot [K : Cat] [F G : τ (Functor K (CoAbove2_cat Cat_cart))]
+ (epsilon : τ (@Transf K (CoAbove2_cat Cat_cart) F G))
+ [x y : τ (Obj K)] (p q : τ (Hom K x y)) ⊢
+ @eq_refl (Hom (CoAbove2_cat Cat_cart) (fapp0 F x) (fapp0 G y))
+    (@tapp1_fapp0 K (CoAbove2_cat Cat_cart) F G x y epsilon p)
+ : τ (@= (Hom (CoAbove2_cat Cat_cart) (fapp0 F x) (fapp0 G y))
+    (@tapp1_fapp0 K (CoAbove2_cat Cat_cart) F G x y epsilon p)
+    (@comp_fapp0 Cat_cat (fapp0 F x) (fapp0 F y) (fapp0 G y)
+      (@tapp0_fapp0 K (CoAbove2_cat Cat_cart) F G y epsilon)
+      (@fapp1_fapp0 K (CoAbove2_cat Cat_cart) F x y q)));
+
+symbol native_index_post_boundary [K : Cat]
+ (F : τ (Functor K (CoAbove2_cat Cat_cart))) (Z : Cat)
+ [x y : τ (Obj K)] (p : τ (Hom K x y))
+ (q : τ (Hom (CoAbove2_cat Cat_cart) Z (fapp0 F x)))
+ : τ (@= (Hom (CoAbove2_cat Cat_cart) Z (fapp0 F y))
+    (@hom_postcomp_fapp0 (CoAbove2_cat Cat_cart) K F Z x y p q)
+    (@comp_fapp0 Cat_cat Z (fapp0 F x) (fapp0 F y)
+      (@fapp1_fapp0 K (CoAbove2_cat Cat_cart) F x y p) q))
+≔ @eq_refl _ _;
+
+assertnot [K : Cat] (F : τ (Functor K (CoAbove2_cat Cat_cart))) (Z : Cat)
+ [x y : τ (Obj K)] (p : τ (Hom K x y))
+ (q r : τ (Hom (CoAbove2_cat Cat_cart) Z (fapp0 F x))) ⊢
+ @eq_refl (Hom (CoAbove2_cat Cat_cart) Z (fapp0 F y))
+    (@hom_postcomp_fapp0 (CoAbove2_cat Cat_cart) K F Z x y p q)
+ : τ (@= (Hom (CoAbove2_cat Cat_cart) Z (fapp0 F y))
+    (@hom_postcomp_fapp0 (CoAbove2_cat Cat_cart) K F Z x y p q)
+    (@comp_fapp0 Cat_cat Z (fapp0 F x) (fapp0 F y)
+      (@fapp1_fapp0 K (CoAbove2_cat Cat_cart) F x y p) r));

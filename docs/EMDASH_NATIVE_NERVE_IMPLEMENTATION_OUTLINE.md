@@ -182,12 +182,16 @@ broader library clients remain a production-review obligation.
 
 The 70-input focused scope passes in 56.111s / 338,672 KiB; the 175-input
 coupled scope passes in 149.242s / 1,427,052 KiB, with 17 net additional
-critical-pair reports. The higher native tail still fails, now at intrinsic
-naturality of a composite of total-dual transformations. A whole identity
-for that composite checks. Next qualify its actual intrinsic projection at
-the R(Cat_cart) index coefficient, retaining the original higher input.
-Do not add a reverse whole dual-composition fold, nerve-inverse rule or
-operational equality payload. This remains an audit-only candidate.
+critical-pair reports. The higher native tail still fails at intrinsic
+naturality of a composite of total-dual transformations. Its whole identity
+checks. The subsequent [intrinsic-composite diagnostic](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/dual_composition/README.md)
+checks the generic cell reading and unit bodies, but a general endpoint
+reviewer still fails. The actual native residual advances to a composed
+transformation in T(Cat_cart), retaining the original higher input. Those
+additional rules remain unselected. Next inspect that ordinary intrinsic
+vertical-composition action and the endpoint-comparison failure. Do not add
+symmetric dual-cell rules, a reverse whole dual-composition fold, an inverse
+axiom or an operational equality payload. Native work remains audit-only.
 The [preceding fixed-postcomposition repair](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/postcomp_extraction/README.md)
 remains qualified at its recorded source boundary.
 

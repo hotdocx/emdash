@@ -1,0 +1,17 @@
+// Projection-order join for the checked whole dual-composite identity.
+// The R(Cat_cart) coefficient chooses one direction of the reading; it does
+// not introduce a reverse whole TotalOp composition rewrite.
+// lhs-audit: keep 1 -- tie the canonical identity to the actual intrinsic source.
+rule @fdapp1_int_cell $K _ _
+      (@tapp1_at_transf $K _ _ _ $y
+        (@comp_fapp0
+          (Functor_cat _ (CoAbove2_cat Cat_cart))
+          $Z _ _ (@TotalOp_transf $I (Op_cat Cat_cart) $F $G $epsilon) $delta))
+      $y $x $p (@id $K $y)
+  ↪ @native_total_laxity_value $I (Op_cat Cat_cart) $F
+      (@TotalOp_func (TotalOp_cat $I) (CoAbove2_cat Cat_cart) $Z)
+      (@comp_fapp0 (Functor_cat $I (Op_cat Cat_cart)) $F $G
+        (@TotalOp_func (TotalOp_cat $I) (CoAbove2_cat Cat_cart) $Z)
+        (@TotalOp_transf (TotalOp_cat $I) (CoAbove2_cat Cat_cart) $Z
+          (@TotalOp_func $I (Op_cat Cat_cart) $G) $delta) $epsilon)
+      $x $y $p;
