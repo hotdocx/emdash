@@ -6,7 +6,7 @@ Owner: [native implementation outline](../../../../../docs/EMDASH_NATIVE_NERVE_I
 Evidence: [source snapshots and receipts](verification.json)
 Parent: [whole Sigma restriction](../sigma_restriction/README.md)
 
-Current continuation: [fixed-postcomposition extraction and its projection interactions](postcomp_extraction/README.md). The sections below retain the initial no-new-rule snapshot.
+Current continuation: [Cartesian duality projections and recovered normality prerequisites](duality_projection/README.md), following [fixed-postcomposition extraction](postcomp_extraction/README.md). The sections below retain the initial no-new-rule snapshot.
 
 ## Construction
 

@@ -1,0 +1,4 @@
+/* The repaired Cartesian mapping projection at the actual native consumer. */
+require open emdash.native_cart_duality_controls;
+require open emdash.native_postcomp_qualified;
+require open emdash.native_actual_graph_tail_pending;

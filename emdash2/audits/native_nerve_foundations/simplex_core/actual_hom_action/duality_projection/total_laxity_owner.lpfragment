@@ -1,0 +1,33 @@
+// Typed object-classifier views for the existing total-duality cell.
+symbol native_total_two_cell_read [C : Cat] [x y : τ (Obj C)]
+ [f g : τ (Obj (Hom_cat C x y))]
+ (alpha : τ (Obj (Hom_cat (Hom_cat C x y) f g)))
+ : τ (Obj (Hom_cat (Hom_cat (TotalOp_cat C) y x) g f))
+≔ alpha;
+
+symbol native_total_arrow_read [C : Cat] [x y : τ (Obj C)]
+ (p : τ (Obj (Hom_cat C x y))) : τ (Obj (Hom_cat (TotalOp_cat C) y x))
+≔ p;
+
+symbol native_total_laxity_value [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ : τ (Obj (Hom_cat
+     (Hom_cat (TotalOp_cat B) (fapp0 G y) (fapp0 F x))
+     (@comp_fapp0 B (fapp0 F x) (fapp0 F y) (fapp0 G y)
+       (@tapp0_fapp0 A B F G y epsilon) (@fapp1_fapp0 A B F x y p))
+     (@comp_fapp0 B (fapp0 F x) (fapp0 G x) (fapp0 G y)
+       (@fapp1_fapp0 A B G x y p) (@tapp0_fapp0 A B F G x epsilon))))
+≔ @native_total_two_cell_read B (fapp0 F x) (fapp0 G y)
+    (@comp_fapp0 B (fapp0 F x) (fapp0 G x) (fapp0 G y)
+      (@fapp1_fapp0 A B G x y p) (@tapp0_fapp0 A B F G x epsilon))
+    (@comp_fapp0 B (fapp0 F x) (fapp0 F y) (fapp0 G y)
+      (@tapp0_fapp0 A B F G y epsilon) (@fapp1_fapp0 A B F x y p))
+    (@native_whisker_laxity A B F G epsilon x y p);
+
+// Total duality exchanges the two boundary composites and reverses their
+// Hom direction. The canonical naturality cell retains the original data.
+// The actual identity input selects that cell of the intrinsic action.
+rule @fdapp1_int_cell _ _ _
+      (@tapp1_at_transf _ _ _ _ $y (@TotalOp_transf $A $B $F $G $epsilon))
+      $y $x $p (@id $A $y)
+  ↪ @native_total_laxity_value $A $B $F $G $epsilon $x $y $p;

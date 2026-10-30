@@ -1,0 +1,7 @@
+// The same canonical identity after the dual source has normalized (for
+// example to the actual native Sigma). Keep its carrier tied to the actual
+// intrinsic source; do not match an identity from an unrelated category.
+rule @fdapp1_int_cell $K _ _
+      (@tapp1_at_transf $K _ _ _ $y (@TotalOp_transf $A $B $F $G $epsilon))
+      $y $x $p (@id $K $y)
+  ↪ @native_total_laxity_value $A $B $F $G $epsilon $x $y $p;

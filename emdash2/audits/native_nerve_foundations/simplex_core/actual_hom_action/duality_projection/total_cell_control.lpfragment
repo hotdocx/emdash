@@ -1,0 +1,22 @@
+/* Total duality reads the original naturality cell in its reversed Hom. */
+require open emdash.native_cart_duality_qualified;
+
+// These object classifiers compute equally; the whole categories are not
+// identified. The reader returns the same cell and carries no equality proof.
+assert [C : Cat] [x y : τ (Obj C)] (f g : τ (Obj (Hom_cat C x y))) ⊢
+ Obj (Hom_cat (Hom_cat (TotalOp_cat C) y x) g f)
+ ≡ Obj (Hom_cat (Hom_cat C x y) f g);
+
+symbol native_total_laxity_path [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ : τ (@= (Obj (Hom_cat
+     (Hom_cat (TotalOp_cat B) (fapp0 G y) (fapp0 F x))
+     (@comp_fapp0 B (fapp0 F x) (fapp0 F y) (fapp0 G y)
+       (@tapp0_fapp0 A B F G y epsilon) (@fapp1_fapp0 A B F x y p))
+     (@comp_fapp0 B (fapp0 F x) (fapp0 G x) (fapp0 G y)
+       (@fapp1_fapp0 A B G x y p) (@tapp0_fapp0 A B F G x epsilon))))
+     (@native_whisker_laxity (TotalOp_cat A) (TotalOp_cat B)
+       (@TotalOp_func A B G) (@TotalOp_func A B F)
+       (@TotalOp_transf A B F G epsilon) y x (@native_total_arrow_read A x y p))
+     (@native_total_laxity_value A B F G epsilon x y p))
+≔ @eq_refl _ _;

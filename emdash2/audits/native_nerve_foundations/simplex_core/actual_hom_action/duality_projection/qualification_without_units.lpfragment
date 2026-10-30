@@ -1,0 +1,24 @@
+/* Generic duality projections, canonical laxity and actual native controls. */
+require open emdash.native_total_endpoint_controls;
+require open emdash.native_postcomp_qualified;
+
+// Identity transformation and base identity retain the existing unit laws.
+assert [A B : Cat] (F : τ (Functor A B)) [x y : τ (Obj A)] (p : τ (Hom A x y)) ⊢
+ @native_total_laxity_value A B F F (@id (Functor_cat A B) F) x y p
+ ≡ @id (Hom_cat B (fapp0 F x) (fapp0 F y)) (@fapp1_fapp0 A B F x y p);
+
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (x : τ (Obj A)) ⊢
+ @native_total_laxity_value A B F G epsilon x x (@id A x)
+ ≡ @id (Hom_cat B (fapp0 F x) (fapp0 G x)) (@tapp0_fapp0 A B F G x epsilon);
+
+// A nonidentity comparison is retained, rather than identified with any
+// other cell in its actual common Hom classifier.
+assertnot [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ (theta : τ (Obj (Hom_cat (Hom_cat B (fapp0 F x) (fapp0 G y))
+   (@comp_fapp0 B (fapp0 F x) (fapp0 G x) (fapp0 G y)
+     (@fapp1_fapp0 A B G x y p) (@tapp0_fapp0 A B F G x epsilon))
+   (@comp_fapp0 B (fapp0 F x) (fapp0 F y) (fapp0 G y)
+     (@tapp0_fapp0 A B F G y epsilon) (@fapp1_fapp0 A B F x y p))))) ⊢
+ @native_total_laxity_value A B F G epsilon x y p ≡ theta;

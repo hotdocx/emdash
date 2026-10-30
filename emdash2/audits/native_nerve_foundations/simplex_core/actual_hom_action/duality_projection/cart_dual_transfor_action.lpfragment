@@ -1,0 +1,12 @@
+// Whole off-diagonal action of the Cartesian above-two transfor projection.
+// Hom(R(A)) is O(Hom(A)); retain that whole variance in the result.
+rule @tapp1_func _ _ _ _ $x $y
+      (@strict_transfor _ _ _ _ (@CoAbove2_transf $A $B $F $G $epsilon))
+  ↪ @TotalOp_func (Hom_cat $A $x $y)
+      (Hom_cat $B (@fapp0 $A $B $F $x) (@fapp0 $A $B $G $y))
+      (@tapp1_func $A $B $F $G $x $y (@strict_transfor $A $B $F $G $epsilon));
+
+// Component-first observation agrees with evaluation of that whole functor.
+rule @tapp1_fapp0 _ _ _ _ $x $y
+      (@strict_transfor _ _ _ _ (@CoAbove2_transf $A $B $F $G $epsilon)) $p
+  ↪ @tapp1_fapp0 $A $B $F $G $x $y (@strict_transfor $A $B $F $G $epsilon) $p;

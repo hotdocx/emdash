@@ -1,0 +1,31 @@
+/* Whole/capped Cartesian duality with nonidentity input retained. */
+require open emdash.native_cart_total_component;
+
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (Hom (Functor_cart_cat A B) F G)) [x y : τ (Obj A)] (p : τ (Hom A x y)) ⊢
+ @tapp1_fapp0 (TotalOp_cat A) (TotalOp_cat B) _ _ y x
+   (strict_transfor (@native_total_cart_transf A B F G epsilon)) p
+ ≡ @tapp1_fapp0 A B F G x y (strict_transfor epsilon) p;
+
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (Hom (Functor_cart_cat A B) F G)) (x y : τ (Obj A)) ⊢
+ @tapp1_func (TotalOp_cat A) (TotalOp_cat B) _ _ y x
+   (strict_transfor (@native_total_cart_transf A B F G epsilon))
+ ≡ @TotalOp_func (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y))
+   (@tapp1_func A B F G x y (strict_transfor epsilon));
+
+assert [A B : Cat] (F : τ (Functor A B)) ⊢
+ @native_total_cart_transf A B F F (@id (Functor_cart_cat A B) F)
+ ≡ @id (Functor_cart_cat (TotalOp_cat A) (TotalOp_cat B)) (@TotalOp_func A B F);
+
+// The original comparison component is not an arbitrary arrow in its Hom.
+assertnot [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (Hom (Functor_cart_cat A B) F G)) (x : τ (Obj A))
+ (h : τ (Hom B (fapp0 F x) (fapp0 G x))) ⊢
+ tapp0_fapp0 x (strict_transfor (@native_total_cart_transf A B F G epsilon)) ≡ h;
+
+// This Cartesian action does not silently admit an ordinary lax transfor.
+assertnot [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) ⊢
+ @CoAbove2_transf A B F G epsilon : τ (Hom (Functor_cart_cat (CoAbove2_cat A) (CoAbove2_cat B))
+   (@CoAbove2_func A B F) (@CoAbove2_func A B G));

@@ -1,0 +1,15 @@
+/* Components of the actual total Cartesian mapping action. */
+require open emdash.emdash3_2;
+
+symbol native_total_cart_transf [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (Hom (Functor_cart_cat A B) F G))
+ : τ (Hom (Functor_cart_cat (TotalOp_cat A) (TotalOp_cat B))
+     (@TotalOp_func A B G) (@TotalOp_func A B F))
+≔ @fapp1_fapp0 (TotalOp_cat (Functor_cart_cat A B))
+    (Functor_cart_cat (TotalOp_cat A) (TotalOp_cat B))
+    (TotalOp_cart_func_func A B) G F epsilon;
+
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (Hom (Functor_cart_cat A B) F G)) (x : τ (Obj A)) ⊢
+ tapp0_fapp0 x (strict_transfor (@native_total_cart_transf A B F G epsilon))
+ ≡ @tapp0_fapp0 A B F G x (strict_transfor epsilon);

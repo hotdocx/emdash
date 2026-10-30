@@ -1,0 +1,23 @@
+// Projection ladder for the existing Cartesian above-two mapping action.
+// Only Cartesian transformations are admitted here, as in Op_transf.
+injective symbol CoAbove2_transf [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (Hom (Functor_cart_cat A B) F G))
+ : τ (Hom (Functor_cart_cat (CoAbove2_cat A) (CoAbove2_cat B))
+     (@CoAbove2_func A B F) (@CoAbove2_func A B G));
+
+rule @fapp1_fapp0 _ _ (CoAbove2_func_func $A $B) $F $G $epsilon
+  ↪ @CoAbove2_transf $A $B $F $G $epsilon;
+
+rule @CoAbove2_transf _ _ _ _ (@id (Functor_cart_cat $A $B) $F)
+  ↪ @id (Functor_cart_cat (CoAbove2_cat $A) (CoAbove2_cat $B))
+      (@CoAbove2_func $A $B $F);
+
+rule @CoAbove2_transf _ _ _ _
+      (@comp_fapp0 (Functor_cart_cat $A $B) $F $G $H $eta $epsilon)
+  ↪ @comp_fapp0 (Functor_cart_cat (CoAbove2_cat $A) (CoAbove2_cat $B))
+      (@CoAbove2_func $A $B $F) (@CoAbove2_func $A $B $G) (@CoAbove2_func $A $B $H)
+      (@CoAbove2_transf $A $B $G $H $eta) (@CoAbove2_transf $A $B $F $G $epsilon);
+
+rule @tapp0_fapp0 _ _ _ _ $x
+      (@strict_transfor _ _ _ _ (@CoAbove2_transf $A $B $F $G $epsilon))
+  ↪ @tapp0_fapp0 $A $B $F $G $x (@strict_transfor $A $B $F $G $epsilon);

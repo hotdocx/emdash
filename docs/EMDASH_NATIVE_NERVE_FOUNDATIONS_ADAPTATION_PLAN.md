@@ -22,22 +22,29 @@ an identification of all Pi sections with displayed functors. The coupled
 139-input scope passes in 161.493s / 1,398,556 KiB; native object/square
 observations pass in a separate 29-input scope.
 
-The [fixed-postcomposition extraction repair](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/postcomp_extraction/README.md)
-now qualifies the generic interaction exposed by the actual native higher
-Hom. Whole extraction, its component, H=id, and the whole source-fibre arrow
-action pass; capped agreement is derived from the generic projection and
-whole comparison, without an extra expanded-expression rewrite. The original
-lax comparison and native noncollapse controls remain. Five runtime projection
-clauses and two proof-time coefficient views are confined to the audit copy.
+The [Cartesian duality continuation](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/duality_projection/README.md)
+now qualifies the existing Cartesian mapping action's whole/capped transfor
+projections and the canonical naturality cell of TotalOp_transf. The original
+noninvertible cell is retained; ordinary lax transfors are not admitted to a
+same-profile R action. An identity clause tied to the actual source covers
+the normalized native Sigma presentation.
 
-The focused 43-input scope passes in 50.593s / 224,220 KiB. The coupled
-156-input native scope, including both recursive simplex maps, passes in
-125.653s / 1,460,972 KiB. Both add only two product-coefficient overlap reports;
-the typed product-map representative joins using its existing later owner.
-The native reconstruction equation remains separate: its replay now proceeds
-through the Cartesian total-duality image of the retained comparison. Next
-qualify that existing duality action's component projections and revisit the
-actual native whole comparison, without adding a nerve-inverse rule.
+A unit check also recovered a missing prerequisite: the earlier cubical
+normality audit's eight existing fragments were absent from this simplex
+assembly. They and their generic/terminal/higher/noncollapse reviewers are
+now reused, with no new normality classifier or stronger nonidentity law.
+The focused 62-input scope passes in 72.691s / 339,308 KiB; the coupled
+166-input scope passes in 136.757s / 1,486,596 KiB. The warning ledger records
+112 net additional overlap reports from the Cartesian projections and reused
+unit interactions; broader confluence/promotion review remains open.
+
+The final native tail comparison still fails, now at
+fdapp1_int_presheaf_arrow of the original section_postcomp_sec. Next inspect
+that **whole section/index action**, reusing the existing Pi/Functord and
+displayed-composition owners. Preserve the section head and original higher
+input; do not add a nerve-inverse rule or operational equality payload.
+The [preceding fixed-postcomposition repair](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/postcomp_extraction/README.md)
+remains qualified at its recorded source boundary.
 
 **NativeSigmaRestrictionComparison(C) and the second walking inverse remain
 unproved.** Do not supply a native inverse or relabel these readbacks as whole

@@ -6,6 +6,9 @@ Owner: [native implementation outline](../../../../../../docs/EMDASH_NATIVE_NERV
 Evidence: [exact owner insertions, inputs and receipts](../verification.json)
 Parent: [actual native higher-Hom action](../README.md)
 
+Continuation: [Cartesian duality projections and recovered normality](../duality_projection/README.md).
+This report retains the preceding source snapshot and its then-current boundary.
+
 ## Whole construction and computation
 
 For strict functors F,G:K→B, an ordinary lax ε:F⇒G and H:B→Cat_cart,

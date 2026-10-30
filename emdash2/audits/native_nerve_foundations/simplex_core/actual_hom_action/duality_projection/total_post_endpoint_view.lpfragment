@@ -1,0 +1,10 @@
+// Total-dual postcomposition at epsilon[y] is the original pre/right
+// action. Recognize the stable R(T(F)) head, not the reducible TotalOp alias.
+// Both runtime owners remain; all maps, endpoints and the component are checked.
+unif_rule @hom_postcomp_fapp0 _ _
+      (@CoAbove2_func _ _ (@Op_func $A $B $F)) $Z $y $x $p $q
+  ≡ @tapp1_fapp0 $A0 $B0 $F0 $G0 $x0 $y0 $epsilon $p0
+  ↪ [ $A0 ≡ $A; $B0 ≡ $B; $F0 ≡ $F;
+      $x0 ≡ $x; $y0 ≡ $y; $p0 ≡ $p;
+      $Z ≡ @fapp0 $A $B $G0 $y;
+      $q ≡ @tapp0_fapp0 $A $B $F $G0 $y $epsilon ];
