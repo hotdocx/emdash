@@ -1,0 +1,66 @@
+/* Retain the actual native Hom family; no canonical-category replacement. */
+require open emdash.native_sigma_native_restriction_controls;
+require open emdash.native_actual_hom_fibre_intro;
+
+symbol native_current_hom_family [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ : τ (Catd (Hom_cat C x x1))
+≔ @TotalOp_catd (Op_cat (Hom_cat (TotalOp_cat C) x1 x))
+    (@homd_ (TotalOp_cat C) (native_reconstruction_coeff C) (native_reconstruction_coeff C)
+      (@id_funcd (TotalOp_cat C) (native_reconstruction_coeff C))
+      x1 (@pathout_obj C x1 y1 v) x (@pathout_obj C x y u));
+
+assert [C : Cat] (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1)) ⊢
+ Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v)
+ ≡ @Sigma_cat (Hom_cat C x x1) (@native_current_hom_family C x y x1 y1 u v);
+
+// The tail is projected from the existing native square, retaining its true type.
+symbol native_current_square_tail [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ : τ (Obj (Fibre_cat (@native_current_hom_family C x y x1 y1 u v) a))
+≔ sigma_Snd (@lax_square C x x1 y y1 u v a b alpha);
+
+// The fibre over an actual moving left boundary A. It already contains the
+// moving right boundary and higher comparison, without a new proxy category.
+symbol native_current_moving_fibre [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1)) : Cat
+≔ Hom_cat (Fibre_cat (@native_current_hom_family C x y x1 y1 u v) a1)
+    (fapp0 (@catd_transport_func (Hom_cat C x x1) (@native_current_hom_family C x y x1 y1 u v) a a1 A)
+      (@native_current_square_tail C x y x1 y1 u v a b alpha))
+    (@native_current_square_tail C x y x1 y1 u v a1 b1 beta);
+
+symbol native_current_moving_lift [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ : τ (Functor (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A)
+     (Hom_cat (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v))
+       (@lax_square C x x1 y y1 u v a b alpha) (@lax_square C x x1 y y1 u v a1 b1 beta)))
+≔ @nerve_sigma_arrow_fibre_func (Hom_cat C x x1) (@native_current_hom_family C x y x1 y1 u v)
+    a a1 (@native_current_square_tail C x y x1 y1 u v a b alpha)
+    (@native_current_square_tail C x y x1 y1 u v a1 b1 beta) A;
+
+assert [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A))) ⊢
+ sigma_Fst (fapp0 (@native_current_moving_lift C x y x1 y1 u v a a1 b b1 alpha beta A) theta) ≡ A;
+assert [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A))) ⊢
+ sigma_Snd (fapp0 (@native_current_moving_lift C x y x1 y1 u v a a1 b b1 alpha beta A) theta) ≡ theta;

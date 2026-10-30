@@ -1,0 +1,38 @@
+/* Actual next-Hom graph action, with true moving-boundary source data. */
+require open emdash.native_actual_hom_family;
+
+symbol native_current_graph_hom [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ : τ (Functor (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v)) (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v)))
+≔ @fapp1_func (@LaxArrow_cat C) (@LaxArrow_cat C) (native_reconstruction_graph C)
+    (@lax_edge C x y u) (@lax_edge C x1 y1 v);
+
+symbol native_current_graph_second [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ : τ (Functor (Hom_cat (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v)) (@lax_square C x x1 y y1 u v a b alpha) (@lax_square C x x1 y y1 u v a1 b1 beta)) (Hom_cat (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v)) (@lax_square C x x1 y y1 u v a b alpha) (@lax_square C x x1 y y1 u v a1 b1 beta)))
+≔ @fapp1_func (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v)) (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v))
+    (@native_current_graph_hom C x y x1 y1 u v) (@lax_square C x x1 y y1 u v a b alpha) (@lax_square C x x1 y y1 u v a1 b1 beta);
+
+symbol native_current_graph_fibre_action [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ : τ (Functor (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A)
+     (Hom_cat (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v)) (@lax_square C x x1 y y1 u v a b alpha) (@lax_square C x x1 y y1 u v a1 b1 beta)))
+≔ @comp_cat_fapp0 _ _ _
+    (@native_current_graph_second C x y x1 y1 u v a a1 b b1 alpha beta)
+    (@native_current_moving_lift C x y x1 y1 u v a a1 b b1 alpha beta A);
+
+assert [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A))) ⊢
+ sigma_Fst (fapp0 (@native_current_graph_fibre_action C x y x1 y1 u v a a1 b b1 alpha beta A) theta) ≡ A;

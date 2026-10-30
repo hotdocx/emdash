@@ -5,7 +5,8 @@ Status: isolated native triangle, whole connecting map and derived raw modificat
 Owner: [core-feasibility outline](../../../../docs/EMDASH_NATIVE_NERVE_IMPLEMENTATION_OUTLINE.md)
 Evidence: [exact sources, scopes and attempts](verification.json)
 
-Current continuation: [whole Sigma restriction and native reconstruction boundary](sigma_restriction/README.md),
+Current continuation: [actual native higher-Hom action and the remaining extraction equation](actual_hom_action/README.md),
+following [whole Sigma restriction and native reconstruction boundary](sigma_restriction/README.md),
 following [generic identity and canonical lift-unit repair](sigma_identity_cut/README.md),
 following [internal recursive decoder and triangle readback](reverse_recursive/README.md),
 following [whole reverse join map and actual output readback](pointed_observation/README.md),

@@ -20,14 +20,24 @@ an identification of all Pi sections with displayed functors. The coupled
 139-input scope passes in 161.493s / 1,398,556 KiB; native object/square
 observations pass in a separate 29-input scope.
 
-The actual native graph now has a checked whole restriction and a proof-only
-reflection step. **NativeSigmaRestrictionComparison(C) remains unproved**;
-its direct attempt fails. Next compare that restriction with canonical Sigma
-introduction using the original universal transformation's whole intrinsic
-and moving-higher action. Do not supply a native inverse or relabel the
-checked object/square observations as whole reconstruction. The optional
-operator agreement R∘restrict≐Functor_cart_include also remains open, but is
-not an additional prerequisite for this fixed-native-map reflection.
+The [actual native higher-Hom action](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/README.md)
+now uses the original Homd/Sigma family directly. Its whole moving-fibre
+inclusion, graph second-Hom action, first-boundary computation and noncollapse
+check pass; no canonical-family replacement or new rule is used. The combined
+35-input scope passes in 43.580s / 217,608 KiB with exactly unchanged warnings.
+The whole action and fibre-tail identity comparisons still fail. The latter
+stops at intrinsic laxity extraction through fixed postcomposition. The
+corresponding generic image of the original comparison is well-typed, but
+its equality with that extraction is unproved. Next qualify this interaction
+at the existing whole/projection owners and return to the native comparison.
+
+**NativeSigmaRestrictionComparison(C) and the second walking inverse remain
+unproved.** Do not supply a native inverse or relabel these readbacks as whole
+reconstruction. The optional operator agreement
+R∘restrict≐Functor_cart_include remains separate; it is not an additional
+prerequisite for fixed-native-map reflection. Native work remains audit-only;
+the accepted foundations, book/article and original frontend stages stay
+closed, while later frontend/final integration obligations remain open.
 
 Recent qualified construction evidence is retained at these source-pinned audits:
 
