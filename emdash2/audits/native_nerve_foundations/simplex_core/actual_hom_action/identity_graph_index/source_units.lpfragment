@@ -1,0 +1,20 @@
+/* The same whole Sigma-Hom unit at the source dualities used by the graph. */
+require open emdash.native_graph_hom_unit_qualified;
+
+symbol native_pathout_transpose_source_unit [A : Cat] (x y : τ (Obj A))
+ : τ (@= (Functor (Hom_cat (Op_cat A) x y) Cat_cart)
+    (@native_pathout_identity_hom (Op_cat A) x y)
+    (@CommaFib_catd (Hom_cat (Op_cat A) x y) (Hom_cat (Op_cat A) x y) (@id_func (Hom_cat (Op_cat A) x y))))
+≔ @eq_refl _ _;
+
+symbol native_pathout_above_two_source_unit [A : Cat] (x y : τ (Obj A))
+ : τ (@= (Functor (Hom_cat (CoAbove2_cat A) x y) Cat_cart)
+    (@native_pathout_identity_hom (CoAbove2_cat A) x y)
+    (@CommaFib_catd (Hom_cat (CoAbove2_cat A) x y) (Hom_cat (CoAbove2_cat A) x y) (@id_func (Hom_cat (CoAbove2_cat A) x y))))
+≔ @eq_refl _ _;
+
+symbol native_pathout_total_source_unit [A : Cat] (x y : τ (Obj A))
+ : τ (@= (Functor (Hom_cat (TotalOp_cat A) x y) Cat_cart)
+    (@native_pathout_identity_hom (TotalOp_cat A) x y)
+    (@CommaFib_catd (Hom_cat (TotalOp_cat A) x y) (Hom_cat (TotalOp_cat A) x y) (@id_func (Hom_cat (TotalOp_cat A) x y))))
+≔ @eq_refl _ _;

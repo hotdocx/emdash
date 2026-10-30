@@ -1,0 +1,6 @@
+require open emdash.emdash3_2;
+
+assertnot [A B : Cat] (F : τ (Functor B A)) (W : τ (Obj A))
+ (p : τ (Hom A W W)) ⊢
+ @hom_con_int_postcomp_func A B F W W p
+ ≡ @id (Functor_cart_cat (Op_cat B) Cat_cart) (@hom_con A W B F);

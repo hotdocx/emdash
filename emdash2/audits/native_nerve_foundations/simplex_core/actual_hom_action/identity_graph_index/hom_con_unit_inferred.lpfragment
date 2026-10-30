@@ -1,0 +1,5 @@
+// The identity carrier is inferred: duality can erase its original tag.
+// Identity at the represented-target action owner, matching the strict
+// functor identity of hom_con_int before or after telescope projection.
+rule @hom_con_int_postcomp_func $A $B $F $W $W (@id _ $W)
+  ↪ @id (Functor_cart_cat (Op_cat $B) Cat_cart) (@hom_con $A $W $B $F);

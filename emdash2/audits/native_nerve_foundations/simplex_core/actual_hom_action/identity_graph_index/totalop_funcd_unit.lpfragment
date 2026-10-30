@@ -1,0 +1,4 @@
+// The projected action of the existing total-family duality preserves
+// its actual Cartesian identity. General strict transformations remain data.
+rule @TotalOp_funcd $K $E $E (@id (Functor_cart_cat $K Cat_cart) $E)
+  ↪ @id (Functor_cart_cat (CoAbove2_cat $K) Cat_cart) (@TotalOp_catd $K $E);

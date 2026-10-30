@@ -6,6 +6,8 @@ Owner: [native implementation outline](../../../../../../docs/EMDASH_NATIVE_NERV
 Evidence: [exact sources, placement variants, receipts and warning comparison](../verification.json)
 Parent: [qualified section composition](../section_composition/README.md)
 
+Current continuation: [canonical Sigma–Hom computation and graph-index target boundary](../identity_graph_index/README.md). This audit retains its original evidence.
+
 ## Construction and computation
 
 For ε:F⇒G, η:G⇒H and p:x→y, the defined cell is the ordinary pasting

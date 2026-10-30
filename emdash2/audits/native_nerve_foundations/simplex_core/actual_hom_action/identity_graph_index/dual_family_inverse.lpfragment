@@ -1,0 +1,24 @@
+/* Whole coefficient cancellation derived from the existing duality laws. */
+require open emdash.emdash3_2;
+
+symbol native_R_composition_path [A B C : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor B C))
+ : τ (@= (Functor (CoAbove2_cat A) (CoAbove2_cat C))
+    (@CoAbove2_func A C (@comp_cat_fapp0 A B C G F))
+    (@comp_cat_fapp0 (CoAbove2_cat A) (CoAbove2_cat B) (CoAbove2_cat C)
+      (@CoAbove2_func B C G) (@CoAbove2_func A B F)))
+≔ @eq_refl _ _;
+
+symbol native_dual_coefficient_family_inverse [K : Cat] (E : τ (Catd K))
+ : τ (@= (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+    (@comp_cat_fapp0 (CoAbove2_cat K) Cat_cart (CoAbove2_cat Cat_cart)
+      (@CoAbove2_func (CoAbove2_cat Cat_cart) Cat_cart total_op_cart)
+      (@TotalOp_catd K E))
+    (@CoAbove2_func K Cat_cart E))
+≔ @eq_sym (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+    (@CoAbove2_func K Cat_cart E)
+    (@comp_cat_fapp0 (CoAbove2_cat K) Cat_cart (CoAbove2_cat Cat_cart)
+      (@CoAbove2_func (CoAbove2_cat Cat_cart) Cat_cart total_op_cart)
+      (@TotalOp_catd K E))
+    (@native_R_composition_path K (CoAbove2_cat Cat_cart) Cat_cart
+      (@CoAbove2_func (CoAbove2_cat K) Cat_cart (@TotalOp_catd K E)) total_op_cart);

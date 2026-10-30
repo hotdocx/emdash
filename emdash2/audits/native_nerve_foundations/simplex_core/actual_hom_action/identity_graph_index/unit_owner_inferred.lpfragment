@@ -1,0 +1,24 @@
+// The identity carrier is inferred: duality can erase its original tag.
+// Whole Hom out of the represented identity object of a Sigma.
+// Its fibre at g is the existing comma category (id_J downarrow g), J=Hom_A(x,y).
+// The Hom/action rungs use that same whole family and retain every input cell.
+// lhs-audit: keep 1 -- represented Sigma source and its actual identity object.
+rule @hom_ (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id _ $x))
+  ↪ (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y)));
+
+// Whole first-Hom action, before selecting the target-fibre arrow.
+rule @hom_postcomp_tele_func (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id _ $x)) $g $h
+  ↪ @fapp1_func (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h;
+
+// Its functor component is the same canonical comma transport.
+rule @hom_postcomp_func (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id _ $x)) $g $h $theta
+  ↪ @fapp1_fapp0 (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h $theta;
+
+// Capping first observes that same functor on the original total arrow.
+rule @hom_postcomp_fapp0 (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id _ $x)) $g $h $theta $alpha
+  ↪ @fapp0 (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g) (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $h)
+      (@fapp1_fapp0 (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h $theta) $alpha;

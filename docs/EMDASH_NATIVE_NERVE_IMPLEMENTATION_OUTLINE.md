@@ -195,14 +195,26 @@ use the specialized dual-composite rules. The earlier endpoint reviewer
 passes with canonical Obj(Hom_cat …) carriers, without identifying coefficient
 categories. Earlier matcher and placement variants remain source-pinned.
 
-The native higher equation still fails. Its residual intrinsic cell is now
-on the index action of hom_identity_graph_sec, the canonical lax graph
-section. Next develop its whole index/higher computation through the existing
-section/Sigma owners, retaining the original higher input. Do not impose a
-strict profile on that section, supply an inverse or carry equality payloads.
-The expanded failing goal produced a 57.7 MB log; keep the canonical log and
-compact summary, and treat output size as a remaining usability concern.
-Native work remains audit-only.
+The [canonical Sigma–Hom continuation](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/identity_graph_index/README.md)
+now computes the whole Hom family from a represented identity object, with
+its first and next-Hom projection paths through the existing comma family.
+The independent original Sigma action retains (q,β)↦(q,θ∘β); wrong-source-loop
+and distinct-higher-cell controls pass. Seven earlier receiver transport
+fragments missing from this assembly are restored at their recorded owners.
+Projected hom_con_int and TotalOp_funcd units, including erased T/R/O source
+identities, are qualified. The final coupled scope passes **207 inputs in
+153.021s / 1,354,844 KiB**. This is an added whole structural computation at
+existing owners, not a whole-functor theorem inferred only from object values.
+
+The actual graph-index constructor remains incomplete: the reference arrow
+is formed from the existing self-comma identity section on the Hom category;
+its source agrees, but the **whole negative target-presheaf comparison still
+fails**. Full category values at symbolic indices agree, which does not close
+that requirement. Next use the existing whole transport and derived duality
+interfaces to resolve the whole comparison. No index rewrite for
+hom_identity_graph_sec is installed, and its lax profile stays unchanged.
+No inverse or operational equality payload is supplied. Native work remains
+audit-only; the earlier expanded native error's output size remains recorded.
 The [preceding fixed-postcomposition repair](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/postcomp_extraction/README.md)
 remains qualified at its recorded source boundary.
 

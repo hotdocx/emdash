@@ -1,0 +1,11 @@
+/* Generic semantic reading, before specializing to a reducing Sigma composite. */
+require open emdash.emdash3_2;
+
+symbol native_hom_postcomp_raw_path [A B : Cat] (F : τ (Functor B A))
+ (W : τ (Obj A)) [X Y : τ (Obj B)] (h : τ (Hom B X Y))
+ (g : τ (Hom A W (@fapp0 B A F X)))
+ : τ (@= (Obj (Hom_cat A W (@fapp0 B A F Y)))
+    (@hom_postcomp_fapp0 A B F W X Y h g)
+    (@comp_fapp0 A W (@fapp0 B A F X) (@fapp0 B A F Y)
+      (@fapp1_fapp0 B A F X Y h) g))
+≔ @eq_refl _ _;

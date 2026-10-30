@@ -1,0 +1,39 @@
+/* Independent original Sigma action and whole reference at a moving target. */
+require open emdash.emdash3_2;
+
+symbol native_pathout_hom_postpoint [A : Cat] (x y : τ (Obj A))
+ [q g h : τ (Hom A x y)] (beta : τ (Hom (Hom_cat A x y) q g))
+ (theta : τ (Hom (Hom_cat A x y) g h))
+ : τ (@= (Obj (Hom_cat (@Sigma_cat A (@hom_ A A (@id_func A) x))
+      (Struct_sigma x (@id A x)) (Struct_sigma y h)))
+    (@hom_postcomp_fapp0 (@Sigma_cat A (@hom_ A A (@id_func A) x))
+      (Hom_cat A x y) (@sigma_intro_tapp0_func A (@hom_ A A (@id_func A) x) y)
+      (Struct_sigma x (@id A x)) g h theta
+      (@sigma_arrow A (@hom_ A A (@id_func A) x) x y (@id A x) g q beta))
+    (@sigma_arrow A (@hom_ A A (@id_func A) x) x y (@id A x) h q
+      (@comp_fapp0 (Hom_cat A x y) q g h theta beta)))
+≔ @eq_refl _ _;
+
+symbol native_pathout_identity_action_reference [A : Cat] (x y : τ (Obj A))
+ [g h : τ (Hom A x y)] (theta : τ (Hom (Hom_cat A x y) g h))
+ : τ (Functor
+    (Hom_cat (@Sigma_cat A (@hom_ A A (@id_func A) x))
+      (Struct_sigma x (@id A x)) (Struct_sigma y g))
+    (Hom_cat (@Sigma_cat A (@hom_ A A (@id_func A) x))
+      (Struct_sigma x (@id A x)) (Struct_sigma y h)))
+≔ @fapp1_fapp0 (Hom_cat A x y) Cat_cart
+    (@CommaFib_catd (Hom_cat A x y) (Hom_cat A x y) (@id_func (Hom_cat A x y)))
+    g h theta;
+
+symbol native_pathout_identity_action_path [A : Cat] (x y : τ (Obj A))
+ [g h : τ (Hom A x y)] (theta : τ (Hom (Hom_cat A x y) g h))
+ : τ (@= (Functor
+    (Hom_cat (@Sigma_cat A (@hom_ A A (@id_func A) x))
+      (Struct_sigma x (@id A x)) (Struct_sigma y g))
+    (Hom_cat (@Sigma_cat A (@hom_ A A (@id_func A) x))
+      (Struct_sigma x (@id A x)) (Struct_sigma y h)))
+    (@hom_postcomp_func (@Sigma_cat A (@hom_ A A (@id_func A) x))
+      (Hom_cat A x y) (@sigma_intro_tapp0_func A (@hom_ A A (@id_func A) x) y)
+      (Struct_sigma x (@id A x)) g h theta)
+    (@native_pathout_identity_action_reference A x y g h theta))
+≔ @eq_refl _ _;

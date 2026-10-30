@@ -1,0 +1,20 @@
+/* Whole next-Hom comparison, including its original noninvertible cell. */
+require open emdash.native_pathout_identity_hom_qualified;
+
+symbol native_pathout_hom_higher_path [A : Cat] (x y : τ (Obj A))
+ [g h : τ (Hom A x y)]
+ [theta theta1 : τ (Hom (Hom_cat A x y) g h)]
+ (Gamma : τ (Hom (Hom_cat (Hom_cat A x y) g h) theta theta1))
+ : τ (@= _
+    (@hom_postcomp_tele_fapp1_fapp0
+      (@Sigma_cat A (@hom_ A A (@id_func A) x)) (Hom_cat A x y)
+      (@sigma_intro_tapp0_func A (@hom_ A A (@id_func A) x) y)
+      (Struct_sigma x (@id A x)) g h theta theta1 Gamma)
+    (@fapp1_fapp0 (Hom_cat (Hom_cat A x y) g h)
+      (Functor_cart_cat
+        (@Fibre_cat (Hom_cat A x y) (@CommaFib_catd (Hom_cat A x y) (Hom_cat A x y) (@id_func (Hom_cat A x y))) g)
+        (@Fibre_cat (Hom_cat A x y) (@CommaFib_catd (Hom_cat A x y) (Hom_cat A x y) (@id_func (Hom_cat A x y))) h))
+      (@fapp1_func (Hom_cat A x y) Cat_cart
+        (@CommaFib_catd (Hom_cat A x y) (Hom_cat A x y) (@id_func (Hom_cat A x y))) g h)
+      theta theta1 Gamma))
+≔ @eq_refl _ _;

@@ -1,0 +1,14 @@
+/* Whole Hom family from a represented identity object. */
+require open emdash.emdash3_2;
+
+symbol native_pathout_identity_hom [A : Cat] (x y : τ (Obj A))
+ : τ (Functor (Hom_cat A x y) Cat_cart)
+≔ @hom_ (@Sigma_cat A (@hom_ A A (@id_func A) x)) (Hom_cat A x y)
+    (@sigma_intro_tapp0_func A (@hom_ A A (@id_func A) x) y)
+    (@Struct_sigma (Obj A) (λ z : τ (Obj A), Obj (Hom_cat A x z)) x (@id A x));
+
+symbol native_pathout_identity_hom_path [A : Cat] (x y : τ (Obj A))
+ : τ (@= (Functor (Hom_cat A x y) Cat_cart)
+    (@native_pathout_identity_hom A x y)
+    (@CommaFib_catd (Hom_cat A x y) (Hom_cat A x y) (@id_func (Hom_cat A x y))))
+≔ @eq_refl _ _;

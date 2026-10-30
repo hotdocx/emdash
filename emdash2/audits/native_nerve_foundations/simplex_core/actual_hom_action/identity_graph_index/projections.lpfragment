@@ -1,0 +1,25 @@
+// Higher projection orders of the same whole represented Sigma-Hom unit.
+// These reuse the actual Hom functors of the comma family and keep all cells.
+rule @hom_postcomp_tele_fapp1_func (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id $A $x)) $g $h $theta $theta1
+  ↪ @fapp1_func (Hom_cat (Hom_cat $A $x $y) $g $h) (Functor_cart_cat (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g) (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $h))
+      (@fapp1_func (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h) $theta $theta1;
+
+rule @hom_postcomp_tele_fapp1_fapp0 (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id $A $x)) $g $h $theta $theta1 $Gamma
+  ↪ @fapp1_fapp0 (Hom_cat (Hom_cat $A $x $y) $g $h) (Functor_cart_cat (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g) (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $h))
+      (@fapp1_func (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h) $theta $theta1 $Gamma;
+
+rule @hom_postcomp_tele_transf (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id $A $x)) $g $h $theta $theta1 $Gamma
+  ↪ @strict_transfor (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g) (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $h) (@fapp1_fapp0 (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h $theta) (@fapp1_fapp0 (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h $theta1)
+      (@fapp1_fapp0 (Hom_cat (Hom_cat $A $x $y) $g $h) (Functor_cart_cat (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g) (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $h))
+      (@fapp1_func (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h) $theta $theta1 $Gamma);
+
+rule @hom_postcomp_fapp1_func (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id $A $x)) $g $h $theta $alpha $beta
+  ↪ @fapp1_func (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g) (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $h) (@fapp1_fapp0 (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h $theta) $alpha $beta;
+
+rule @hom_postcomp_fapp1_fapp0 (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id $A $x)) $g $h $theta $alpha $beta $Gamma
+  ↪ @fapp1_fapp0 (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g) (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $h) (@fapp1_fapp0 (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h $theta) $alpha $beta $Gamma;

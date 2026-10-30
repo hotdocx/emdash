@@ -1,0 +1,41 @@
+/* Diagnose the one whole-family boundary without replacing that obligation. */
+require open emdash.native_identity_graph_index_reference;
+
+symbol native_representable_curve_identity [A : Cat] (x y : τ (Obj A))
+ : τ (@= (Functor (Hom_cat A x y) (Hom_cat A x y))
+    (@fib_cov_tapp0_func A (@hom_ A A (@id_func A) x) x y (@id A x))
+    (@id_func (Hom_cat A x y)))
+≔ @eq_refl _ _;
+
+symbol native_representable_homd_identity [A : Cat] (x y : τ (Obj A))
+ (g : τ (Hom A x y))
+ : τ (@= (Functor (Op_cat (Hom_cat A x y)) Cat_cart)
+    (@homd_ A (@hom_ A A (@id_func A) x) (@hom_ A A (@id_func A) x)
+      (@id_funcd A (@hom_ A A (@id_func A) x)) x (@id A x) y g)
+    (@hom_con (Hom_cat A x y) g (Hom_cat A x y) (@id_func (Hom_cat A x y))))
+≔ @eq_refl _ _;
+
+symbol native_identity_graph_actual_index [A : Cat] (y x : τ (Obj A))
+ : τ (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+≔ @fapp0 Terminal_cat (Homd_index_cat (Hom_cat (TotalOp_cat A) y x))
+    (@homd_ff_tgt_func (TotalOp_cat A) (@Const_catd (TotalOp_cat A) Terminal_cat)
+      (@hom_identity_graph_catd A) (@hom_identity_graph_sec A)
+      y Terminal_obj x) Terminal_obj;
+
+symbol native_identity_graph_reference_index [A : Cat] (y x : τ (Obj A))
+ : τ (Functor (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart))
+≔ @fapp0 (Catd_cat (TotalOp_cat (Hom_cat (TotalOp_cat A) y x)))
+    (CoAbove2_cat (Homd_index_cat (Hom_cat (TotalOp_cat A) y x)))
+    (Homd_index_from_total_family_func (Hom_cat (TotalOp_cat A) y x))
+    (@SelfComma_catd (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))
+      (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))
+      (@id_func (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))));
+
+symbol native_identity_graph_index_value_path [A : Cat] (y x : τ (Obj A))
+ (g : τ (Hom A x y))
+ : τ (@= (Obj Cat_cat)
+    (@fapp0 (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart)
+      (@native_identity_graph_actual_index A y x) g)
+    (@fapp0 (Hom_cat (TotalOp_cat A) y x) (Op_cat Cat_cart)
+      (@native_identity_graph_reference_index A y x) g))
+≔ @eq_refl _ _;

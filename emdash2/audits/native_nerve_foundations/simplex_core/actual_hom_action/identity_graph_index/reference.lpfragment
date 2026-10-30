@@ -1,0 +1,28 @@
+/* Whole index candidate from the canonical self-comma section on the Hom. */
+require open emdash.emdash3_2;
+
+symbol native_identity_graph_index_reference [A : Cat]
+ (y x : τ (Obj A))
+ : τ (Obj (Hom_cat
+    (Homd_index_cat (Hom_cat (TotalOp_cat A) y x))
+    (@fapp0 (Catd_cat (TotalOp_cat (Hom_cat (TotalOp_cat A) y x)))
+      (CoAbove2_cat (Homd_index_cat (Hom_cat (TotalOp_cat A) y x)))
+      (Homd_index_from_total_family_func (Hom_cat (TotalOp_cat A) y x))
+      (@Const_catd (TotalOp_cat (Hom_cat (TotalOp_cat A) y x)) Terminal_cat))
+    (@fapp0 (Catd_cat (TotalOp_cat (Hom_cat (TotalOp_cat A) y x)))
+      (CoAbove2_cat (Homd_index_cat (Hom_cat (TotalOp_cat A) y x)))
+      (Homd_index_from_total_family_func (Hom_cat (TotalOp_cat A) y x))
+      (@SelfComma_catd (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))
+        (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))
+        (@id_func (TotalOp_cat (Hom_cat (TotalOp_cat A) y x)))))))
+≔ @fapp1_fapp0
+    (Catd_cat (TotalOp_cat (Hom_cat (TotalOp_cat A) y x)))
+    (CoAbove2_cat (Homd_index_cat (Hom_cat (TotalOp_cat A) y x)))
+    (Homd_index_from_total_family_func (Hom_cat (TotalOp_cat A) y x))
+    (@Const_catd (TotalOp_cat (Hom_cat (TotalOp_cat A) y x)) Terminal_cat)
+    (@SelfComma_catd (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))
+      (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))
+      (@id_func (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))))
+    (@hom_con_identity_graph_sec (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))
+      (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))
+      (@id_func (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))));

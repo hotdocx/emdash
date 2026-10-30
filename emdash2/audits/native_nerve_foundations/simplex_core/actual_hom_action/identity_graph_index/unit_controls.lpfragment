@@ -1,0 +1,18 @@
+require open emdash.emdash3_2;
+
+assertnot [A B : Cat] (F : τ (Functor B A)) (W : τ (Obj A))
+ (p : τ (Hom A W W)) ⊢
+ @hom_con_int_postcomp_func A B F W W p
+ ≡ @id (Functor_cart_cat (Op_cat B) Cat_cart) (@hom_con A W B F);
+
+// The two projection orders of total-family duality at its erased R identity.
+assert [K : Cat] (E : τ (Catd K)) ⊢
+ @fapp1_fapp0 (CoAbove2_cat (Functor_cart_cat K Cat_cart))
+    (Functor_cart_cat (CoAbove2_cat K) Cat_cart) (TotalOp_catd_func K)
+    E E (@id (Functor_cart_cat K Cat_cart) E)
+ ≡ @id (Functor_cart_cat (CoAbove2_cat K) Cat_cart) (@TotalOp_catd K E);
+
+assertnot [K : Cat] (E : τ (Catd K))
+ (U : τ (Obj (Hom_cat (Functor_cart_cat K Cat_cart) E E))) ⊢
+ @TotalOp_funcd K E E U
+ ≡ @id (Functor_cart_cat (CoAbove2_cat K) Cat_cart) (@TotalOp_catd K E);
