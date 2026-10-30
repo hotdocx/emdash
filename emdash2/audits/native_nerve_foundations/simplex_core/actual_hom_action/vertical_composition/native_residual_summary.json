@@ -1,0 +1,15 @@
+{
+  "receipt": "20261030T132528Z-62e584b7b363426fa58d2d755aa0e2c3",
+  "rows": [
+    {
+      "offset": 51836949,
+      "source": "(CoAbove2_cat (Op_cat (@Sigma_cat (TotalOp_cat (Hom_cat (CoAbove2_cat (Op_cat C)) x1 x)) (@TotalOp_c",
+      "transforHead": "@tapp1_at_transf",
+      "coefficient": "(Op_cat Cat_cart)",
+      "argumentHead": "(@fdapp1_int_presheaf_arrow (@Sigma_cat (CoAbove2_cat (Op_cat C)) (@TotalOp_catd (Op_cat C) (@comp_fapp0 Cat_cat (Op_cat C) (Functor_cart_cat C Cat_cart) Cat_ca"
+    }
+  ],
+  "goalCharacters": 53230723,
+  "remainingDisplayedMap": "hom_identity_graph_sec",
+  "profileCorrection": "The new residual is the canonical graph section, not the strict displayed-map case observed in the older specialized dual-composite diagnostic. Do not strengthen its section profile."
+}

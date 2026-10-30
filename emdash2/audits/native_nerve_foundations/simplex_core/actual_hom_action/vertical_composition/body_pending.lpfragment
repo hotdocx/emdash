@@ -1,0 +1,12 @@
+/* Compare the actual intrinsic cell with the independently constructed pasting. */
+require open emdash.native_vertical_laxity_canonical_body;
+
+symbol native_vertical_laxity_path [A B : Cat]
+ [F G H : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (eta : τ (@Transf A B G H))
+ [x y : τ (Obj A)] (p : τ (Hom A x y))
+ : τ (@= _
+    (@native_whisker_laxity A B F H
+      (@comp_fapp0 (Functor_cat A B) F G H eta epsilon) x y p)
+    (@native_vertical_laxity A B F G H epsilon eta x y p))
+≔ @eq_refl _ _;

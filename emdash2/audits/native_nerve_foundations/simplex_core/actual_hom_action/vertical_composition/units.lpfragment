@@ -1,0 +1,23 @@
+/* Both vertical units and the canonical base-identity case. */
+require open emdash.native_vertical_laxity_pending;
+
+symbol native_vertical_earlier_unit [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ : τ (@= _
+    (@native_vertical_laxity A B F F G (@id (Functor_cat A B) F) epsilon x y p)
+    (@native_whisker_laxity A B F G epsilon x y p))
+≔ @eq_refl _ _;
+
+symbol native_vertical_later_unit [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ : τ (@= _
+    (@native_vertical_laxity A B F G G epsilon (@id (Functor_cat A B) G) x y p)
+    (@native_whisker_laxity A B F G epsilon x y p))
+≔ @eq_refl _ _;
+
+assert [A B : Cat] [F G H : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (eta : τ (@Transf A B G H)) (x : τ (Obj A)) ⊢
+ @native_vertical_laxity A B F G H epsilon eta x x (@id A x)
+ ≡ @id (Hom_cat B (@fapp0 A B F x) (@fapp0 A B H x))
+      (@comp_fapp0 B (@fapp0 A B F x) (@fapp0 A B G x) (@fapp0 A B H x)
+        (@tapp0_fapp0 A B G H x eta) (@tapp0_fapp0 A B F G x epsilon));

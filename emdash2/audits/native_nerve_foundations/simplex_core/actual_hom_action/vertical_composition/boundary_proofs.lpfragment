@@ -1,0 +1,23 @@
+/* Derive the two boundary equalities from existing pre action and associativity. */
+require open emdash.emdash3_2;
+
+symbol native_pre_leg_prewhisker_path [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ (W : τ (Obj B)) (q : τ (Hom B W (@fapp0 A B F x)))
+ : τ (@= (Hom B W (@fapp0 A B G y)) (@comp_fapp0 B W (@fapp0 A B F x) (@fapp0 A B G y) (@tapp1_fapp0 A B F G x y epsilon p) q) (@comp_fapp0 B W (@fapp0 A B F y) (@fapp0 A B G y) (@tapp0_fapp0 A B F G y epsilon) (@comp_fapp0 B W (@fapp0 A B F x) (@fapp0 A B F y) (@fapp1_fapp0 A B F x y p) q)))
+≔ @eq_trans (Hom B W (@fapp0 A B G y)) (@comp_fapp0 B W (@fapp0 A B F x) (@fapp0 A B G y) (@tapp1_fapp0 A B F G x y epsilon p) q) (@comp_fapp0 B W (@fapp0 A B F x) (@fapp0 A B G y) (@comp_fapp0 B (@fapp0 A B F x) (@fapp0 A B F y) (@fapp0 A B G y) (@tapp0_fapp0 A B F G y epsilon) (@fapp1_fapp0 A B F x y p)) q) (@comp_fapp0 B W (@fapp0 A B F y) (@fapp0 A B G y) (@tapp0_fapp0 A B F G y epsilon) (@comp_fapp0 B W (@fapp0 A B F x) (@fapp0 A B F y) (@fapp1_fapp0 A B F x y p) q))
+    (@eq_ap (Hom B (@fapp0 A B F x) (@fapp0 A B G y)) (Hom B W (@fapp0 A B G y))
+      (λ z : τ (Hom B (@fapp0 A B F x) (@fapp0 A B G y)), (@comp_fapp0 B W (@fapp0 A B F x) (@fapp0 A B G y) z q))
+      (@tapp1_fapp0 A B F G x y epsilon p) (@comp_fapp0 B (@fapp0 A B F x) (@fapp0 A B F y) (@fapp0 A B G y) (@tapp0_fapp0 A B F G y epsilon) (@fapp1_fapp0 A B F x y p)) (@eq_refl _ _))
+    (@eq_sym (Hom B W (@fapp0 A B G y)) (@comp_fapp0 B W (@fapp0 A B F y) (@fapp0 A B G y) (@tapp0_fapp0 A B F G y epsilon) (@comp_fapp0 B W (@fapp0 A B F x) (@fapp0 A B F y) (@fapp1_fapp0 A B F x y p) q)) (@comp_fapp0 B W (@fapp0 A B F x) (@fapp0 A B G y) (@comp_fapp0 B (@fapp0 A B F x) (@fapp0 A B F y) (@fapp0 A B G y) (@tapp0_fapp0 A B F G y epsilon) (@fapp1_fapp0 A B F x y p)) q)
+      (@comp_assoc B W (@fapp0 A B F x) (@fapp0 A B F y) (@fapp0 A B G y) (@tapp0_fapp0 A B F G y epsilon) (@fapp1_fapp0 A B F x y p) q));
+
+symbol native_pre_leg_postwhisker_path [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ (Z : τ (Obj B)) (r : τ (Hom B (@fapp0 A B G y) Z))
+ : τ (@= (Hom B (@fapp0 A B F x) Z) (@comp_fapp0 B (@fapp0 A B F x) (@fapp0 A B G y) Z r (@tapp1_fapp0 A B F G x y epsilon p)) (@comp_fapp0 B (@fapp0 A B F x) (@fapp0 A B F y) Z (@comp_fapp0 B (@fapp0 A B F y) (@fapp0 A B G y) Z r (@tapp0_fapp0 A B F G y epsilon)) (@fapp1_fapp0 A B F x y p)))
+≔ @eq_trans (Hom B (@fapp0 A B F x) Z) (@comp_fapp0 B (@fapp0 A B F x) (@fapp0 A B G y) Z r (@tapp1_fapp0 A B F G x y epsilon p)) (@comp_fapp0 B (@fapp0 A B F x) (@fapp0 A B G y) Z r (@comp_fapp0 B (@fapp0 A B F x) (@fapp0 A B F y) (@fapp0 A B G y) (@tapp0_fapp0 A B F G y epsilon) (@fapp1_fapp0 A B F x y p))) (@comp_fapp0 B (@fapp0 A B F x) (@fapp0 A B F y) Z (@comp_fapp0 B (@fapp0 A B F y) (@fapp0 A B G y) Z r (@tapp0_fapp0 A B F G y epsilon)) (@fapp1_fapp0 A B F x y p))
+    (@eq_ap (Hom B (@fapp0 A B F x) (@fapp0 A B G y)) (Hom B (@fapp0 A B F x) Z)
+      (λ z : τ (Hom B (@fapp0 A B F x) (@fapp0 A B G y)), (@comp_fapp0 B (@fapp0 A B F x) (@fapp0 A B G y) Z r z))
+      (@tapp1_fapp0 A B F G x y epsilon p) (@comp_fapp0 B (@fapp0 A B F x) (@fapp0 A B F y) (@fapp0 A B G y) (@tapp0_fapp0 A B F G y epsilon) (@fapp1_fapp0 A B F x y p)) (@eq_refl _ _))
+    (@comp_assoc B (@fapp0 A B F x) (@fapp0 A B F y) (@fapp0 A B G y) Z r (@tapp0_fapp0 A B F G y epsilon) (@fapp1_fapp0 A B F x y p));

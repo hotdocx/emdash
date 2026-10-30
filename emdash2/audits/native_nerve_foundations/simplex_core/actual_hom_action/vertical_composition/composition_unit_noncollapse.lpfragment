@@ -1,0 +1,18 @@
+/* Both identity components are required by composition's unit projection. */
+require open emdash.emdash3_2;
+
+assertnot [B : Cat] [W X Z : τ (Obj B)]
+ (g : τ (Hom B W X)) (f : τ (Hom B X Z))
+ (alpha : τ (Hom (Hom_cat B W X) g g)) ⊢
+ @comp_prod_fapp1_fapp0 B W X Z
+    (Struct_sigma g f) (Struct_sigma g f)
+    (Struct_sigma alpha (@id (Hom_cat B X Z) f))
+ ≡ @id (Hom_cat B W Z) (@comp_fapp0 B W X Z f g);
+
+assertnot [B : Cat] [W X Z : τ (Obj B)]
+ (g : τ (Hom B W X)) (f : τ (Hom B X Z))
+ (beta : τ (Hom (Hom_cat B X Z) f f)) ⊢
+ @comp_prod_fapp1_fapp0 B W X Z
+    (Struct_sigma g f) (Struct_sigma g f)
+    (Struct_sigma (@id (Hom_cat B W X) g) beta)
+ ≡ @id (Hom_cat B W Z) (@comp_fapp0 B W X Z f g);

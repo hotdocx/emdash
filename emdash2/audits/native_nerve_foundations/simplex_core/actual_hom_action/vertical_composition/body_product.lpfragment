@@ -1,0 +1,51 @@
+/* Vertical naturality from the two actual extracted cells. */
+require open emdash.emdash3_2;
+
+symbol native_vertical_laxity [A B : Cat]
+ [F G H : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (eta : τ (@Transf A B G H))
+ [x y : τ (Obj A)] (p : τ (Hom A x y))
+ : τ (Obj (Hom_cat (Hom_cat B (fapp0 F x) (fapp0 H y))
+    (@comp_fapp0 B (fapp0 F x) (fapp0 H x) (fapp0 H y)
+      (@fapp1_fapp0 A B H x y p)
+      (@comp_fapp0 B (fapp0 F x) (fapp0 G x) (fapp0 H x)
+        (@tapp0_fapp0 A B G H x eta) (@tapp0_fapp0 A B F G x epsilon)))
+    (@comp_fapp0 B (fapp0 F x) (fapp0 F y) (fapp0 H y)
+      (@comp_fapp0 B (fapp0 F y) (fapp0 G y) (fapp0 H y)
+        (@tapp0_fapp0 A B G H y eta) (@tapp0_fapp0 A B F G y epsilon))
+      (@fapp1_fapp0 A B F x y p))))
+≔ let Fx : τ (Obj B) ≔ @fapp0 A B F x in
+  let Fy : τ (Obj B) ≔ @fapp0 A B F y in
+  let Gx : τ (Obj B) ≔ @fapp0 A B G x in
+  let Gy : τ (Obj B) ≔ @fapp0 A B G y in
+  let Hx : τ (Obj B) ≔ @fapp0 A B H x in
+  let Hy : τ (Obj B) ≔ @fapp0 A B H y in
+  let ex : τ (Hom B Fx Gx) ≔ @tapp0_fapp0 A B F G x epsilon in
+  let ey : τ (Hom B Fy Gy) ≔ @tapp0_fapp0 A B F G y epsilon in
+  let hx : τ (Hom B Gx Hx) ≔ @tapp0_fapp0 A B G H x eta in
+  let hy : τ (Hom B Gy Hy) ≔ @tapp0_fapp0 A B G H y eta in
+  let fp : τ (Hom B Fx Fy) ≔ @fapp1_fapp0 A B F x y p in
+  let gp : τ (Hom B Gx Gy) ≔ @fapp1_fapp0 A B G x y p in
+  let hp : τ (Hom B Hx Hy) ≔ @fapp1_fapp0 A B H x y p in
+  let epost : τ (Hom B Fx Gy) ≔ @comp_fapp0 B Fx Gx Gy gp ex in
+  let epre : τ (Hom B Fx Gy) ≔ @comp_fapp0 B Fx Fy Gy ey fp in
+  let hpost : τ (Hom B Gx Hy) ≔ @comp_fapp0 B Gx Hx Hy hp hx in
+  let hpre : τ (Hom B Gx Hy) ≔ @comp_fapp0 B Gx Gy Hy hy gp in
+  @comp_fapp0 (Hom_cat B Fx Hy)
+    (@comp_fapp0 B Fx Hx Hy hp (@comp_fapp0 B Fx Gx Hx hx ex))
+    (@comp_fapp0 B Fx Gx Hy hpre ex)
+    (@comp_fapp0 B Fx Fy Hy (@comp_fapp0 B Fy Gy Hy hy ey) fp)
+    (@comp_prod_fapp1_fapp0 B Fx Gy Hy
+      (@Product_pair (Hom_cat B Fx Gy) (Hom_cat B Gy Hy) epost hy)
+      (@Product_pair (Hom_cat B Fx Gy) (Hom_cat B Gy Hy) epre hy)
+      (@Product_pair (Hom_cat (Hom_cat B Fx Gy) epost epre)
+        (Hom_cat (Hom_cat B Gy Hy) hy hy)
+        (@native_whisker_laxity A B F G epsilon x y p)
+        (@id (Hom_cat B Gy Hy) hy)))
+    (@comp_prod_fapp1_fapp0 B Fx Gx Hy
+      (@Product_pair (Hom_cat B Fx Gx) (Hom_cat B Gx Hy) ex hpost)
+      (@Product_pair (Hom_cat B Fx Gx) (Hom_cat B Gx Hy) ex hpre)
+      (@Product_pair (Hom_cat (Hom_cat B Fx Gx) ex ex)
+        (Hom_cat (Hom_cat B Gx Hy) hpost hpre)
+        (@id (Hom_cat B Fx Gx) ex)
+        (@native_whisker_laxity A B G H eta x y p)));

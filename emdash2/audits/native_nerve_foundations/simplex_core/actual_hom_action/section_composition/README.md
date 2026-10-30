@@ -6,7 +6,7 @@ Owner: [native implementation outline](../../../../../../docs/EMDASH_NATIVE_NERV
 Evidence: [exact edits, sources, receipts and warnings](../verification.json)
 Parent: [Cartesian duality projections](../duality_projection/README.md)
 
-The following [intrinsic-composite diagnostic](../dual_composition/README.md) remains unselected. This section-composition tranche is still the latest qualified default.
+Current continuation: [generic intrinsic vertical composition](../vertical_composition/README.md), based on this qualified section-composition source. The intervening [specialized diagnostic](../dual_composition/README.md) remains unselected.
 
 ## Selected implementation
 

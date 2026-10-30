@@ -12,6 +12,8 @@ projection. The [cell comparison](cell.lpfragment) retains both original
 transformations and the original base arrow. Equality occurs only in a
 reviewer declaration, never as an argument of the operational action.
 
+Current continuation: [generic intrinsic vertical composition](../vertical_composition/README.md). Its canonical endpoint reviewer corrects the shorthand-carrier failure below, and its selected route omits these specialized dual-cell rules. This diagnostic retains its original outcomes.
+
 ## What the attempts establish
 
 | Mode | Result |

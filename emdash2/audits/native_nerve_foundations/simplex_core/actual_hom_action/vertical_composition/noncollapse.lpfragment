@@ -1,0 +1,30 @@
+/* The derived whiskering comparisons retain the additional arrow. */
+require open emdash.native_pre_leg_whiskering_proofs;
+
+assertnot [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ (W : τ (Obj B)) (q q1 : τ (Hom B W (@fapp0 A B F x))) ⊢
+ @eq_refl (Obj (Hom_cat B W (@fapp0 A B G y)))
+    (@comp_fapp0 B W (@fapp0 A B F x) (@fapp0 A B G y)
+      (@tapp1_fapp0 A B F G x y epsilon p) q)
+ : τ (@= (Obj (Hom_cat B W (@fapp0 A B G y)))
+    (@comp_fapp0 B W (@fapp0 A B F x) (@fapp0 A B G y)
+      (@tapp1_fapp0 A B F G x y epsilon p) q)
+    (@comp_fapp0 B W (@fapp0 A B F y) (@fapp0 A B G y)
+      (@tapp0_fapp0 A B F G y epsilon)
+      (@comp_fapp0 B W (@fapp0 A B F x) (@fapp0 A B F y)
+        (@fapp1_fapp0 A B F x y p) q1)));
+
+assertnot [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ (Z : τ (Obj B)) (r r1 : τ (Hom B (@fapp0 A B G y) Z)) ⊢
+ @eq_refl (Obj (Hom_cat B (@fapp0 A B F x) Z))
+    (@comp_fapp0 B (@fapp0 A B F x) (@fapp0 A B G y) Z r
+      (@tapp1_fapp0 A B F G x y epsilon p))
+ : τ (@= (Obj (Hom_cat B (@fapp0 A B F x) Z))
+    (@comp_fapp0 B (@fapp0 A B F x) (@fapp0 A B G y) Z r
+      (@tapp1_fapp0 A B F G x y epsilon p))
+    (@comp_fapp0 B (@fapp0 A B F x) (@fapp0 A B F y) Z
+      (@comp_fapp0 B (@fapp0 A B F y) (@fapp0 A B G y) Z r1
+        (@tapp0_fapp0 A B F G y epsilon))
+      (@fapp1_fapp0 A B F x y p)));

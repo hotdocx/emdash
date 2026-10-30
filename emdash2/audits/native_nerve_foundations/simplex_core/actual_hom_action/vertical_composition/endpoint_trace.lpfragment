@@ -1,0 +1,14 @@
+/* Exact coefficient projection, with same-carrier wrong-arrow controls. */
+require open emdash.emdash3_2;
+debug +u;
+
+symbol native_index_pre_boundary [K : Cat]
+ [F G : τ (Functor K (CoAbove2_cat Cat_cart))]
+ (epsilon : τ (@Transf K (CoAbove2_cat Cat_cart) F G))
+ [x y : τ (Obj K)] (p : τ (Hom K x y))
+ : τ (@= (Hom (CoAbove2_cat Cat_cart) (fapp0 F x) (fapp0 G y))
+    (@tapp1_fapp0 K (CoAbove2_cat Cat_cart) F G x y epsilon p)
+    (@comp_fapp0 Cat_cat (fapp0 F x) (fapp0 F y) (fapp0 G y)
+      (@tapp0_fapp0 K (CoAbove2_cat Cat_cart) F G y epsilon)
+      (@fapp1_fapp0 K (CoAbove2_cat Cat_cart) F x y p)))
+≔ @eq_refl _ _;
