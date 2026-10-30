@@ -1,0 +1,18 @@
+/* The existing strict law after the coefficient's composition projection. */
+require open emdash.native_fixed_postcomp_controls;
+
+assert [A : Cat] (H : τ (Functor A Cat_cart)) [x y z : τ (Obj A)]
+ (f : τ (Hom A x y)) (g : τ (Hom A y z)) ⊢
+ @comp_fapp0 Cat_cat (fapp0 H x) (fapp0 H y) (fapp0 H z)
+    (@fapp1_fapp0 A Cat_cart H y z g) (@fapp1_fapp0 A Cat_cart H x y f)
+ ≡ @fapp1_fapp0 A Cat_cart H x z (@comp_fapp0 A x y z g f);
+
+// An unrelated cell in the very same fibre-Hom remains distinct.
+assertnot [K B : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B Cat_cart)) (epsilon : τ (@Transf K B F G))
+ [x y : τ (Obj K)] (p : τ (Hom K x y)) (u : τ (Obj (fapp0 H (fapp0 F x))))
+ (theta : τ (Obj (Hom_cat
+     (Fibre_cat (@native_fixed_postcomp_family K B H G) y)
+     (fapp0 (functord_transport_lhs_func (@native_fixed_postcomp_transf K B F G H epsilon) p) u)
+     (fapp0 (functord_transport_rhs_func (@native_fixed_postcomp_transf K B F G H epsilon) p) u)))) ⊢
+ @fdapp1_int_cell K _ _ (@native_fixed_postcomp_transf K B F G H epsilon) x y p u ≡ theta;

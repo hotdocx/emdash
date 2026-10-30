@@ -1,0 +1,9 @@
+// The ordinary Cat_cart-valued naturality cell and its displayed extraction
+// are two projections of the same intrinsic action. Keep the whole transfor.
+// This does not make epsilon strict across K: its comparison remains present.
+rule @strict_transfor _ _ _ _
+      (@fdapp1_int_cell _ _ _
+        (@tapp1_at_transf $K Cat_cart $E $D $x $epsilon)
+        $x $y $p (@id $K $x))
+  ↪ @fdapp1_comma_projection_transf $K $E $D $epsilon
+      (@fdapp1_int_transfd $K $E $D $epsilon) $x $y $p;

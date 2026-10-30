@@ -1,0 +1,35 @@
+/* Stage generic projection before the fixed-postcomposition specialization. */
+require open emdash.native_postcomp_projection_qualified;
+
+symbol native_comma_projection_cap_path [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D))
+ (eta : τ (@Transfd K E
+   (fapp0 (Homd_target_index_func K) (@Homd_coeff_diagram K E))
+   (@fdapp1_projection_target K E D FF) (@fdapp1_projection_source K E)))
+ [x y : τ (Obj K)] (p : τ (Hom K x y))
+ [u u1 : τ (Obj (Fibre_cat E x))] (h : τ (Hom (Fibre_cat E x) u u1))
+ : τ (@= (Hom (Fibre_cat D y)
+    (fapp0 (functord_transport_lhs_func FF p) u)
+    (fapp0 (functord_transport_rhs_func FF p) u1))
+    (@fdapp1_comma_projection_tapp1_fapp0 K E D FF eta x y p u u1 h)
+    (fapp0 (@fdapp1_comma_projection_tapp1_func K E D FF eta x y p u u1) h))
+≔ @eq_refl _ _;
+
+symbol native_postcomp_capped_higher_path [K B : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B Cat_cart)) (epsilon : τ (@Transf K B F G))
+ [x y : τ (Obj K)] (p : τ (Hom K x y))
+ [u u1 : τ (Obj (fapp0 H (fapp0 F x)))] (h : τ (Hom (fapp0 H (fapp0 F x)) u u1))
+ : τ (@= (Hom (fapp0 H (fapp0 G y))
+       (fapp0 (functord_transport_lhs_func (@native_fixed_postcomp_transf K B F G H epsilon) p) u)
+       (fapp0 (functord_transport_rhs_func (@native_fixed_postcomp_transf K B F G H epsilon) p) u1))
+     (@fdapp1_comma_projection_tapp1_fapp0 K _ _
+       (@native_fixed_postcomp_transf K B F G H epsilon)
+       (@fdapp1_int_transfd K _ _ (@native_fixed_postcomp_transf K B F G H epsilon)) x y p u u1 h)
+     (@tapp1_fapp0 (fapp0 H (fapp0 F x)) (fapp0 H (fapp0 G y)) _ _ u u1
+       (strict_transfor (@native_fixed_postcomp_laxity K B F G H epsilon x y p)) h))
+≔ @eq_trans _ _ (fapp0 (@fdapp1_comma_projection_tapp1_func K _ _ (@native_fixed_postcomp_transf K B F G H epsilon) (@fdapp1_int_transfd K _ _ (@native_fixed_postcomp_transf K B F G H epsilon)) x y p u u1) h) _
+    (@native_comma_projection_cap_path K _ _ (@native_fixed_postcomp_transf K B F G H epsilon) (@fdapp1_int_transfd K _ _ (@native_fixed_postcomp_transf K B F G H epsilon)) x y p u u1 h)
+    (@eq_ap (Functor (Hom_cat (fapp0 H (fapp0 F x)) u u1) (Hom_cat (fapp0 H (fapp0 G y)) (fapp0 (functord_transport_lhs_func (@native_fixed_postcomp_transf K B F G H epsilon) p) u) (fapp0 (functord_transport_rhs_func (@native_fixed_postcomp_transf K B F G H epsilon) p) u1))) (Obj (Hom_cat (fapp0 H (fapp0 G y)) (fapp0 (functord_transport_lhs_func (@native_fixed_postcomp_transf K B F G H epsilon) p) u) (fapp0 (functord_transport_rhs_func (@native_fixed_postcomp_transf K B F G H epsilon) p) u1)))
+      (λ J : τ (Functor (Hom_cat (fapp0 H (fapp0 F x)) u u1) (Hom_cat (fapp0 H (fapp0 G y)) (fapp0 (functord_transport_lhs_func (@native_fixed_postcomp_transf K B F G H epsilon) p) u) (fapp0 (functord_transport_rhs_func (@native_fixed_postcomp_transf K B F G H epsilon) p) u1))), fapp0 J h)
+      (@fdapp1_comma_projection_tapp1_func K _ _ (@native_fixed_postcomp_transf K B F G H epsilon) (@fdapp1_int_transfd K _ _ (@native_fixed_postcomp_transf K B F G H epsilon)) x y p u u1) (@tapp1_func (fapp0 H (fapp0 F x)) (fapp0 H (fapp0 G y)) _ _ u u1 (strict_transfor (@native_fixed_postcomp_laxity K B F G H epsilon x y p)))
+      (@native_postcomp_higher_path K B F G H epsilon x y p u u1));

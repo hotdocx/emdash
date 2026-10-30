@@ -1,0 +1,9 @@
+// Cat_cart composition has projected to its ordinary functor-object owner.
+// This is the existing strict-functor composition law after that projection;
+// it does not constrain transformation naturality.
+// lhs-audit: keep 1 -- Cat_cart's composition has normalized to Cat_cat.
+rule @comp_fapp0 Cat_cat _ _ _
+      (@fapp1_fapp0 $A Cat_cart $F $Y $Z $g)
+      (@fapp1_fapp0 $A Cat_cart $F $X $Y $f)
+  ↪ @fapp1_fapp0 $A Cat_cart $F $X $Z
+      (@comp_fapp0 $A $X $Y $Z $g $f);

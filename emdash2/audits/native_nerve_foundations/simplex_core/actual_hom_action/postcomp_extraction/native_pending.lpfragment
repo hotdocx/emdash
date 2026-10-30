@@ -1,0 +1,4 @@
+/* Actual moving native Hom consumer after the generic owner change. */
+require open emdash.native_postcomp_projection_controls;
+require open emdash.native_actual_graph_controls;
+require open emdash.native_actual_graph_tail_pending;

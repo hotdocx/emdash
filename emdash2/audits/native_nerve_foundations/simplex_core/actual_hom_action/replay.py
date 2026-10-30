@@ -25,7 +25,8 @@ def digest(path: Path) -> str:
 def main() -> int:
     record = json.loads((HERE / "verification.json").read_text())
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=tuple(record["modes"]), default="qualification")
+    parser.add_argument("--mode", choices=tuple(record["modes"]),
+                        default=record.get("selectedMode", "qualification"))
     parser.add_argument("--assemble-only", action="store_true")
     args = parser.parse_args()
     mode = record["modes"][args.mode]
@@ -46,10 +47,23 @@ def main() -> int:
     if len(matches) != 1:
         raise SystemExit("cannot identify the verified parent package")
     package = Path(matches[0])
-    for target, source in record["programs"].items():
+    programs = {**record["programs"], **mode.get("programOverrides", {})}
+    for target, source in programs.items():
         # Keep exact receipt whitespace while tracked fragments stay tidy.
         suffix = record.get("artifactSuffixes", {}).get(source, "").encode()
         (package / target).write_bytes((HERE / source).read_bytes() + suffix)
+    for insertion in mode.get("ownerInsertions", []):
+        target = package / insertion["owner"]
+        if digest(target) != insertion["parentSha256"]:
+            raise SystemExit(f"actual-Hom insertion parent drift: {insertion['owner']}")
+        content = target.read_text()
+        anchor = insertion["before"]
+        if content.count(anchor) != 1:
+            raise SystemExit(f"actual-Hom insertion anchor is not unique: {anchor!r}")
+        source = insertion["fragment"]
+        fragment = (HERE / source).read_text()
+        fragment += record.get("artifactSuffixes", {}).get(source, "")
+        target.write_text(content.replace(anchor, fragment + anchor, 1))
     if input_hashes([Path(mode["target"])], package) != mode["expectedInputs"]:
         raise SystemExit("actual-Hom assembly differs from its recorded inputs")
     print(f"Exact actual-Hom {args.mode} assembly verified: {package}", flush=True)

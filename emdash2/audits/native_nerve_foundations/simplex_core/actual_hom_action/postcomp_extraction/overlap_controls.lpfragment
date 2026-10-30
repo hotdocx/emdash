@@ -1,0 +1,12 @@
+/* Typed instances of the two new syntactic product-coefficient overlaps. */
+require open emdash.native_postcomp_projection_controls;
+
+symbol native_product_coeff_comp_path (A B C D : Cat)
+ (F : τ (Functor B C)) (G : τ (Functor C D))
+ : τ (@= (Functor (Product_cat A B) (Product_cat A D))
+     (@comp_cat_fapp0 (Product_cat A B) (Product_cat A C) (Product_cat A D)
+       (@Product_map_func A A C D (@id Cat_cat A) G)
+       (@Product_map_func A A B C (@id Cat_cat A) F))
+     (@Product_map_func A A B D (@id Cat_cat A)
+       (@comp_cat_fapp0 B C D G F)))
+≔ @eq_refl _ _;

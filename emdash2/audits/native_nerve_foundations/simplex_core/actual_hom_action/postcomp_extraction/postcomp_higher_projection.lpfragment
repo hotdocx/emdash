@@ -1,0 +1,14 @@
+// The same projection after the whole extraction has already been observed
+// at its source-fibre Hom. Retain the original whole off-diagonal functor.
+rule @fdapp1_comma_projection_tapp1_func _ _ _
+      (@comp_prod_fapp1_fapp0 Cat_cat $K $B Cat_cart
+        (Struct_sigma $F $H) (Struct_sigma $G $H)
+        (Struct_sigma $epsilon (@id (Functor_cat $B Cat_cart) $H)))
+      (@fdapp1_int_transfd _ _ _
+        (@comp_prod_fapp1_fapp0 Cat_cat $K $B Cat_cart
+          (Struct_sigma $F $H) (Struct_sigma $G $H)
+          (Struct_sigma $epsilon (@id (Functor_cat $B Cat_cart) $H))))
+      $x $y $p $u $v
+  ↪ @tapp1_func (@fapp0 $B Cat_cart $H (@fapp0 $K $B $F $x))
+      (@fapp0 $B Cat_cart $H (@fapp0 $K $B $G $y)) _ _ $u $v
+      (strict_transfor (@native_fixed_postcomp_laxity $K $B $F $G $H $epsilon $x $y $p));

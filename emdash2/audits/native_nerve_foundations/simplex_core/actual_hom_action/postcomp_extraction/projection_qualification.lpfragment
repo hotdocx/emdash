@@ -1,0 +1,4 @@
+/* Generic law, typed overlaps, identity and whole source-fibre action. */
+require open emdash.native_postcomp_overlap_controls;
+require open emdash.native_fixed_postcomp_identity_pending;
+require open emdash.native_fixed_postcomp_higher_pending;

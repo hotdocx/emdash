@@ -1,0 +1,2 @@
+/* Definitions now placed at their intended core owner. */
+require open emdash.emdash3_2;

@@ -1,0 +1,9 @@
+// Conventional pre/right reading after Cat_cart's composition projection.
+// This leaves the post/left comparison noninvertible.
+unif_rule @tapp1_fapp0 $K Cat_cart $E $D $x $y $epsilon $p
+  ≡ @comp_fapp0 Cat_cat $S $M $T $g $f
+  ↪ [ $S ≡ @fapp0 $K Cat_cart $E $x;
+      $M ≡ @fapp0 $K Cat_cart $E $y;
+      $T ≡ @fapp0 $K Cat_cart $D $y;
+      $g ≡ @tapp0_fapp0 $K Cat_cart $E $D $y $epsilon;
+      $f ≡ @fapp1_fapp0 $K Cat_cart $E $x $y $p ];

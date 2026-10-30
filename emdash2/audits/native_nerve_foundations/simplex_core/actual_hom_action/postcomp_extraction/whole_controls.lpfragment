@@ -1,0 +1,22 @@
+/* Whole extraction, component projection and retained nonidentity cells. */
+require open emdash.native_fixed_postcomp_laxity_pending;
+
+symbol native_postcomp_whole_path [K B : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B Cat_cart)) (epsilon : τ (@Transf K B F G))
+ [x y : τ (Obj K)] (p : τ (Hom K x y))
+ : τ (@= (@Transf
+     (Fibre_cat (@native_fixed_postcomp_family K B H F) x)
+     (Fibre_cat (@native_fixed_postcomp_family K B H G) y)
+     (functord_transport_lhs_func (@native_fixed_postcomp_transf K B F G H epsilon) p)
+     (functord_transport_rhs_func (@native_fixed_postcomp_transf K B F G H epsilon) p))
+     (functord_laxity_transf (@native_fixed_postcomp_transf K B F G H epsilon) p)
+     (strict_transfor (@native_fixed_postcomp_laxity K B F G H epsilon x y p)))
+≔ @eq_refl _ _;
+
+assert [K B : Cat] [F : τ (Functor K B)]
+ (H : τ (Functor B Cat_cart)) [x y : τ (Obj K)] (p : τ (Hom K x y))
+ (u : τ (Obj (fapp0 H (fapp0 F x)))) ⊢
+ @native_fixed_postcomp_cell K B F F H (@id (Functor_cat K B) F) x y p u
+ ≡ @id (fapp0 H (fapp0 F y))
+    (fapp0 (@fapp1_fapp0 B Cat_cart H (fapp0 F x) (fapp0 F y)
+      (@fapp1_fapp0 K B F x y p)) u);

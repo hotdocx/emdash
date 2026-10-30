@@ -17,16 +17,22 @@ an identification of all Pi sections with displayed functors. The coupled
 139-input scope passes in 161.493s / 1,398,556 KiB; native object/square
 observations pass in a separate 29-input scope.
 
-The [actual native higher-Hom action](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/README.md)
-now uses the original Homd/Sigma family directly. Its whole moving-fibre
-inclusion, graph second-Hom action, first-boundary computation and noncollapse
-check pass; no canonical-family replacement or new rule is used. The combined
-35-input scope passes in 43.580s / 217,608 KiB with exactly unchanged warnings.
-The whole action and fibre-tail identity comparisons still fail. The latter
-stops at intrinsic laxity extraction through fixed postcomposition. The
-corresponding generic image of the original comparison is well-typed, but
-its equality with that extraction is unproved. Next qualify this interaction
-at the existing whole/projection owners and return to the native comparison.
+The [fixed-postcomposition extraction repair](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/postcomp_extraction/README.md)
+now qualifies the generic interaction exposed by the actual native higher
+Hom. Whole extraction, its component, H=id, and the whole source-fibre arrow
+action pass; capped agreement is derived from the generic projection and
+whole comparison, without an extra expanded-expression rewrite. The original
+lax comparison and native noncollapse controls remain. Five runtime projection
+clauses and two proof-time coefficient views are confined to the audit copy.
+
+The focused 43-input scope passes in 50.593s / 224,220 KiB. The coupled
+156-input native scope, including both recursive simplex maps, passes in
+125.653s / 1,460,972 KiB. Both add only two product-coefficient overlap reports;
+the typed product-map representative joins using its existing later owner.
+The native reconstruction equation remains separate: its replay now proceeds
+through the Cartesian total-duality image of the retained comparison. Next
+qualify that existing duality action's component projections and revisit the
+actual native whole comparison, without adding a nerve-inverse rule.
 
 **NativeSigmaRestrictionComparison(C) and the second walking inverse remain
 unproved.** Do not supply a native inverse or relabel these readbacks as whole

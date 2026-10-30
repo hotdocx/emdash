@@ -1,0 +1,73 @@
+
+symbol native_whisker_laxity [K B : Cat] [F G : τ (Functor K B)]
+ (epsilon : τ (@Transf K B F G)) [x y : τ (Obj K)] (p : τ (Hom K x y))
+ : τ (Obj (Hom_cat (Hom_cat B (fapp0 F x) (fapp0 G y))
+     (@comp_fapp0 B (fapp0 F x) (fapp0 G x) (fapp0 G y)
+       (@fapp1_fapp0 K B G x y p) (@tapp0_fapp0 K B F G x epsilon))
+     (@comp_fapp0 B (fapp0 F x) (fapp0 F y) (fapp0 G y)
+       (@tapp0_fapp0 K B F G y epsilon) (@fapp1_fapp0 K B F x y p))))
+≔ @tapp1_post_laxity_cell K B F G epsilon x x y p (@id K x);
+
+symbol native_fixed_postcomp_family [K B : Cat]
+ (H : τ (Functor B Cat_cart)) (F : τ (Functor K B)) : τ (Catd K)
+≔ @comp_cat_fapp0 K B Cat_cart H F;
+
+symbol native_fixed_postcomp_transf [K B : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B Cat_cart)) (epsilon : τ (@Transf K B F G))
+ : τ (Functord (@native_fixed_postcomp_family K B H F)
+              (@native_fixed_postcomp_family K B H G))
+≔ @comp_prod_fapp1_fapp0 Cat_cat K B Cat_cart
+    (Struct_sigma F H) (Struct_sigma G H)
+    (Struct_sigma epsilon (@id (Functor_cat B Cat_cart) H));
+
+// H maps the original comparison through its actual Hom functor.
+symbol native_fixed_postcomp_laxity [K B : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B Cat_cart)) (epsilon : τ (@Transf K B F G))
+ [x y : τ (Obj K)] (p : τ (Hom K x y))
+ : τ (@StrictTransfor
+     (fapp0 H (fapp0 F x)) (fapp0 H (fapp0 G y))
+     (@fapp1_fapp0 B Cat_cart H (fapp0 F x) (fapp0 G y)
+       (@comp_fapp0 B (fapp0 F x) (fapp0 G x) (fapp0 G y)
+         (@fapp1_fapp0 K B G x y p) (@tapp0_fapp0 K B F G x epsilon)))
+     (@fapp1_fapp0 B Cat_cart H (fapp0 F x) (fapp0 G y)
+       (@comp_fapp0 B (fapp0 F x) (fapp0 F y) (fapp0 G y)
+         (@tapp0_fapp0 K B F G y epsilon) (@fapp1_fapp0 K B F x y p))))
+≔ @fapp1_fapp0
+    (Hom_cat B (fapp0 F x) (fapp0 G y))
+    (Functor_cart_cat (fapp0 H (fapp0 F x)) (fapp0 H (fapp0 G y)))
+    (@fapp1_func B Cat_cart H (fapp0 F x) (fapp0 G y)) _ _
+    (@native_whisker_laxity K B F G epsilon x y p);
+
+symbol native_fixed_postcomp_cell [K B : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B Cat_cart)) (epsilon : τ (@Transf K B F G))
+ [x y : τ (Obj K)] (p : τ (Hom K x y)) (u : τ (Obj (fapp0 H (fapp0 F x))))
+ : τ (Obj (Hom_cat
+     (Fibre_cat (@native_fixed_postcomp_family K B H G) y)
+     (fapp0 (functord_transport_lhs_func (@native_fixed_postcomp_transf K B F G H epsilon) p) u)
+     (fapp0 (functord_transport_rhs_func (@native_fixed_postcomp_transf K B F G H epsilon) p) u)))
+≔ @tapp0_fapp0 (fapp0 H (fapp0 F x)) (fapp0 H (fapp0 G y)) _ _ u
+    (strict_transfor (@native_fixed_postcomp_laxity K B F G H epsilon x y p));
+
+// Fixed postcomposition maps the original extracted comparison through H.
+// The ordinary input epsilon remains lax. Only H's Cat_cart codomain is fixed.
+// Match the actual intrinsic modification, not an arbitrary supplied one.
+// The fixed identity carries its functor-category tag: required by SR to
+// identify its off-diagonal action with H's strict arrow action.
+rule @fdapp1_comma_projection_transf _ _ _
+      (@comp_prod_fapp1_fapp0 Cat_cat $K $B Cat_cart
+        (Struct_sigma $F $H) (Struct_sigma $G $H)
+        (Struct_sigma $epsilon (@id (Functor_cat $B Cat_cart) $H)))
+      (@fdapp1_int_transfd _ _ _
+        (@comp_prod_fapp1_fapp0 Cat_cat $K $B Cat_cart
+          (Struct_sigma $F $H) (Struct_sigma $G $H)
+          (Struct_sigma $epsilon (@id (Functor_cat $B Cat_cart) $H))))
+      $x $y $p
+  ↪ strict_transfor (@native_fixed_postcomp_laxity $K $B $F $G $H $epsilon $x $y $p);
+
+// Capping before whole extraction retains the same original comparison.
+rule @fdapp1_int_cell _ _ _
+      (@comp_prod_fapp1_fapp0 Cat_cat $K $B Cat_cart
+        (Struct_sigma $F $H) (Struct_sigma $G $H)
+        (Struct_sigma $epsilon (@id (Functor_cat $B Cat_cart) $H)))
+      $x $y $p $u
+  ↪ @native_fixed_postcomp_cell $K $B $F $G $H $epsilon $x $y $p $u;

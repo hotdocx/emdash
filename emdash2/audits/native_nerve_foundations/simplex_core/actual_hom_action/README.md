@@ -1,10 +1,12 @@
 # Actual native higher-Hom action
 
 Date: 2026-10-30
-Status: constructors, first boundary and noncollapse qualified; whole reconstruction and fibre-tail comparison remain open
+Status: constructors and native controls qualified; fixed-postcomposition continuation is linked below; native reconstruction remains open
 Owner: [native implementation outline](../../../../../docs/EMDASH_NATIVE_NERVE_IMPLEMENTATION_OUTLINE.md)
 Evidence: [source snapshots and receipts](verification.json)
 Parent: [whole Sigma restriction](../sigma_restriction/README.md)
+
+Current continuation: [fixed-postcomposition extraction and its projection interactions](postcomp_extraction/README.md). The sections below retain the initial no-new-rule snapshot.
 
 ## Construction
 
@@ -89,8 +91,8 @@ term heads and rule families, and no parser issue. There are no new rewrite
 or unification rules and no production edits.
 
 ```bash
-python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/replay.py --assemble-only
-python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/replay.py
+python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/replay.py --mode qualification --assemble-only
+python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/replay.py --mode qualification
 ```
 
 Modes whole-pending, tail-pending and postcomp-pending reproduce the recorded

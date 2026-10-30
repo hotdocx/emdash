@@ -1,0 +1,12 @@
+/* Identity H exposes the ordinary/displayed extraction overlap. */
+require open emdash.native_fixed_postcomp_controls;
+
+symbol native_postcomp_identity_path [K : Cat] [E D : τ (Catd K)]
+ (epsilon : τ (Functord E D)) [x y : τ (Obj K)] (p : τ (Hom K x y))
+ (u : τ (Obj (Fibre_cat E x)))
+ : τ (@= (Obj (Hom_cat (Fibre_cat D y)
+      (fapp0 (functord_transport_lhs_func epsilon p) u)
+      (fapp0 (functord_transport_rhs_func epsilon p) u)))
+      (@fdapp1_int_cell K E D epsilon x y p u)
+      (@native_fixed_postcomp_cell K Cat_cart E D (@id Cat_cat Cat_cart) epsilon x y p u))
+≔ @eq_refl _ _;
