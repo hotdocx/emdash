@@ -1,6 +1,6 @@
 # Foundations and native nerves: current obligations
 
-Date: 2026-10-29
+Date: 2026-10-30
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
 Status: active; native NF-1 reconstruction and NF-2C/NF-2S core construction; later frontend and final integration gates remain open
 Parent: [current execution plan](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
@@ -33,11 +33,24 @@ The focused 62-input scope passes in 72.691s / 339,308 KiB; the coupled
 112 net additional overlap reports from the Cartesian projections and reused
 unit interactions; broader confluence/promotion review remains open.
 
-The final native tail comparison still fails, now at
-fdapp1_int_presheaf_arrow of the original section_postcomp_sec. Next inspect
-that **whole section/index action**, reusing the existing Pi/Functord and
-displayed-composition owners. Preserve the section head and original higher
-input; do not add a nerve-inverse rule or operational equality payload.
+The [section-composition continuation](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/section_composition/README.md)
+now defines section_postcomp_sec by the existing displayed composite. Its
+whole intrinsic/index action inherits that owner's ladder, including neutral
+terminal arguments. Preserving the primitive with extra comparison views
+failed subject reduction and an independent typed body. This local choice
+supersedes the prior instruction to preserve the primitive runtime head;
+the public name and type remain. Canonical object/arrow observations and the
+native square pass, while literal whole terminal-component normal forms and
+broader library clients remain a production-review obligation.
+
+The 70-input focused scope passes in 56.111s / 338,672 KiB; the 175-input
+coupled scope passes in 149.242s / 1,427,052 KiB, with 17 net additional
+critical-pair reports. The higher native tail still fails, now at intrinsic
+naturality of a composite of total-dual transformations. A whole identity
+for that composite checks. Next qualify its actual intrinsic projection at
+the R(Cat_cart) index coefficient, retaining the original higher input.
+Do not add a reverse whole dual-composition fold, nerve-inverse rule or
+operational equality payload. This remains an audit-only candidate.
 The [preceding fixed-postcomposition repair](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/postcomp_extraction/README.md)
 remains qualified at its recorded source boundary.
 
@@ -302,6 +315,13 @@ and [intrinsic-unit review](../emdash2/audits/strict-default-action-boundary/pro
 These dated reviews do not override the current status above.
 
 ## Native obligations and limits
+
+The section-composition audit has a specific promotion obligation: review the
+whole fibre-component presentation FF[x]∘s[x] against the former Obj_func
+normal form and the actual library consumers. Canonical piapp0/piapp1 and
+constant-target evaluation pass; this does not qualify every whole terminal
+component. Keep the [selected alias and rejected primitive alternatives](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/section_composition/README.md)
+distinct, and carry the 17 net additional overlap reports into promotion.
 
 Use the [native audit](../emdash2/audits/native_nerve_foundations/README.md)
 and [NF acceptance table](EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md#construction-architecture-and-required-outcomes)

@@ -1,0 +1,14 @@
+/* Whole equality retains both the displayed map and the section. */
+require open emdash.native_section_postcomp_before;
+
+assertnot [K : Cat] [E D : τ (Catd K)]
+ (FF GG : τ (Functord E D)) (s : τ (Obj (Pi_cat E))) ⊢
+ @eq_refl (Obj (Pi_cat D)) (@section_postcomp_sec K E D FF s)
+ : τ (@= (Obj (Pi_cat D)) (@section_postcomp_sec K E D FF s)
+     (@comp_catd_fapp0 K (@Const_catd K Terminal_cat) E D GG s));
+
+assertnot [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D)) (s t : τ (Obj (Pi_cat E))) ⊢
+ @eq_refl (Obj (Pi_cat D)) (@section_postcomp_sec K E D FF s)
+ : τ (@= (Obj (Pi_cat D)) (@section_postcomp_sec K E D FF s)
+     (@comp_catd_fapp0 K (@Const_catd K Terminal_cat) E D FF t));

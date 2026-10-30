@@ -1,0 +1,20 @@
+/* Read the whole intrinsic action using the existing composition body. */
+require open emdash.native_section_postcomp_before;
+
+symbol native_section_intrinsic_read [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D)) (s : τ (Obj (Pi_cat E)))
+ : τ (@Transfd K (@Const_catd K Terminal_cat)
+     (fapp0 (Homd_target_index_func K) (@Homd_coeff_diagram K (@Const_catd K Terminal_cat)))
+     (@comp_catd_fapp0 K (@Const_catd K Terminal_cat) D
+       (fapp0 (Homd_target_index_func K) (@Homd_coeff_diagram K (@Const_catd K Terminal_cat)))
+       (@homd_int K (@Const_catd K Terminal_cat) D (@section_postcomp_sec K E D FF s))
+       (@section_postcomp_sec K E D FF s))
+     (@strict_transfor K Cat_cart (@Const_catd K Terminal_cat)
+       (fapp0 (Homd_target_index_func K) (@Homd_coeff_diagram K (@Const_catd K Terminal_cat)))
+       (@homd_id_int K (@Const_catd K Terminal_cat))))
+≔ @fdapp1_int_comp_transfd K (@Const_catd K Terminal_cat) E D s FF;
+
+assert [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D)) (s : τ (Obj (Pi_cat E))) ⊢
+ @fdapp1_int_transfd K (@Const_catd K Terminal_cat) D (@section_postcomp_sec K E D FF s)
+ ≡ @native_section_intrinsic_read K E D FF s;

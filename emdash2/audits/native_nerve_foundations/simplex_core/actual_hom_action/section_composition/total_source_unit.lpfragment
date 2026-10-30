@@ -1,0 +1,5 @@
+// The ordinary component unit after total-dual source identity normalization.
+// Source and both endpoints remain explicit; arbitrary base arrows are kept.
+// lhs-audit: keep 1 -- actual R(T(A)) source and its erased identity carrier.
+rule @tapp1_fapp0 (CoAbove2_cat (Op_cat $A)) $B $F $G $x $x $epsilon (@id $A $x)
+  ↪ @tapp0_fapp0 (CoAbove2_cat (Op_cat $A)) $B $F $G $x $epsilon;

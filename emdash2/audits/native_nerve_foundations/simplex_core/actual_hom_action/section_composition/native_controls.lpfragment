@@ -1,0 +1,4 @@
+/* Existing intrinsic ladder inherited through the public section alias. */
+require open emdash.native_section_index_pending;
+require open emdash.native_section_postcomp_controls;
+require open emdash.native_total_duality_qualified;

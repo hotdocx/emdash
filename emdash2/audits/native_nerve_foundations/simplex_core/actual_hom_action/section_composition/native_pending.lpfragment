@@ -1,0 +1,3 @@
+/* Native reconstruction after using the actual displayed composite. */
+require open emdash.native_section_alias_qualified;
+require open emdash.native_actual_graph_tail_pending;

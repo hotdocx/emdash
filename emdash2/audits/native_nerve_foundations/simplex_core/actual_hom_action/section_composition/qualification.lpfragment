@@ -1,0 +1,15 @@
+/* Whole inherited section action, prior native observations and unit scope. */
+require open emdash.native_section_alias_observations_core;
+require open emdash.native_section_alias_qualified;
+require open emdash.native_index_dual_composition;
+
+assert [A B : Cat] [F G : τ (Functor (TotalOp_cat A) B)]
+ (epsilon : τ (@Transf (TotalOp_cat A) B F G)) (x : τ (Obj A)) ⊢
+ @tapp1_fapp0 (TotalOp_cat A) B F G x x epsilon (@id (TotalOp_cat A) x)
+ ≡ @tapp0_fapp0 (TotalOp_cat A) B F G x epsilon;
+
+assertnot [A B : Cat] [F G : τ (Functor (TotalOp_cat A) B)]
+ (epsilon : τ (@Transf (TotalOp_cat A) B F G)) (x : τ (Obj A))
+ (p : τ (Hom (TotalOp_cat A) x x)) ⊢
+ @tapp1_fapp0 (TotalOp_cat A) B F G x x epsilon p
+ ≡ @tapp0_fapp0 (TotalOp_cat A) B F G x epsilon;

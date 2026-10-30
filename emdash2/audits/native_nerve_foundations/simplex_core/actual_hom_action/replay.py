@@ -52,15 +52,30 @@ def main() -> int:
         # Keep exact receipt whitespace while tracked fragments stay tidy.
         suffix = record.get("artifactSuffixes", {}).get(source, "").encode()
         (package / target).write_bytes((HERE / source).read_bytes() + suffix)
-    for insertion in mode.get("ownerInsertions", []):
-        target = package / insertion["owner"]
-        if digest(target) != insertion["parentSha256"]:
-            raise SystemExit(f"actual-Hom insertion parent drift: {insertion['owner']}")
+    operations = mode.get("ownerOperations")
+    if operations is None:
+        operations = [{"kind": "insert", **item}
+                      for item in mode.get("ownerInsertions", [])]
+    for operation in operations:
+        target = package / operation["owner"]
+        if digest(target) != operation["parentSha256"]:
+            raise SystemExit(f"actual-Hom operation parent drift: {operation['owner']}")
         content = target.read_text()
-        anchor = insertion["before"]
+        if operation["kind"] == "replace":
+            edits = json.loads((HERE / operation["editFile"]).read_text())
+            edit = edits[operation["editIndex"]]
+            if edit["owner"] != operation["owner"] or edit["parentSha256"] != operation["parentSha256"]:
+                raise SystemExit("actual-Hom edit metadata differs from its operation")
+            if content.count(edit["old"]) != 1:
+                raise SystemExit("actual-Hom replacement source is not unique")
+            target.write_text(content.replace(edit["old"], edit["new"], 1))
+            continue
+        if operation["kind"] != "insert":
+            raise SystemExit(f"unknown actual-Hom operation: {operation['kind']}")
+        anchor = operation["before"]
         if content.count(anchor) != 1:
             raise SystemExit(f"actual-Hom insertion anchor is not unique: {anchor!r}")
-        source = insertion["fragment"]
+        source = operation["fragment"]
         fragment = (HERE / source).read_text()
         fragment += record.get("artifactSuffixes", {}).get(source, "")
         target.write_text(content.replace(anchor, fragment + anchor, 1))

@@ -1,0 +1,6 @@
+// The same complete section composite after the family carrier has projected
+// to the ordinary functor category. This is not injectivity of section images.
+unif_rule @section_postcomp_sec $K $E $D $FF $s
+  ≡ @comp_fapp0 (Functor_cat $K0 Cat_cart) $U0 $E0 $D0 $FF0 $s0
+  ↪ [ $K0 ≡ $K; $U0 ≡ @Const_catd $K Terminal_cat;
+      $E0 ≡ $E; $D0 ≡ $D; $FF0 ≡ $FF; $s0 ≡ $s ];

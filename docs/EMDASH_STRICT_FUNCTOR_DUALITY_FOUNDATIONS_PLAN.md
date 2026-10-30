@@ -1,6 +1,6 @@
 # Corrected foundations and native nerve continuation
 
-Date: 2026-10-29
+Date: 2026-10-30
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
 Status: active consolidated goal; foundations installed, original frontend and local book/article revisions accepted; native NF-1/NF-2C/NF-2S construction active; later integration gates remain open
 Depends-On: active v3.2 source, root/nested AGENTS, source-pinned qualification
@@ -36,11 +36,24 @@ The focused 62-input scope passes in 72.691s / 339,308 KiB; the coupled
 112 net additional overlap reports from the Cartesian projections and reused
 unit interactions; broader confluence/promotion review remains open.
 
-The final native tail comparison still fails, now at
-fdapp1_int_presheaf_arrow of the original section_postcomp_sec. Next inspect
-that **whole section/index action**, reusing the existing Pi/Functord and
-displayed-composition owners. Preserve the section head and original higher
-input; do not add a nerve-inverse rule or operational equality payload.
+The [section-composition continuation](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/section_composition/README.md)
+now defines section_postcomp_sec by the existing displayed composite. Its
+whole intrinsic/index action inherits that owner's ladder, including neutral
+terminal arguments. Preserving the primitive with extra comparison views
+failed subject reduction and an independent typed body. This local choice
+supersedes the prior instruction to preserve the primitive runtime head;
+the public name and type remain. Canonical object/arrow observations and the
+native square pass, while literal whole terminal-component normal forms and
+broader library clients remain a production-review obligation.
+
+The 70-input focused scope passes in 56.111s / 338,672 KiB; the 175-input
+coupled scope passes in 149.242s / 1,427,052 KiB, with 17 net additional
+critical-pair reports. The higher native tail still fails, now at intrinsic
+naturality of a composite of total-dual transformations. A whole identity
+for that composite checks. Next qualify its actual intrinsic projection at
+the R(Cat_cart) index coefficient, retaining the original higher input.
+Do not add a reverse whole dual-composition fold, nerve-inverse rule or
+operational equality payload. This remains an audit-only candidate.
 The [preceding fixed-postcomposition repair](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/postcomp_extraction/README.md)
 remains qualified at its recorded source boundary.
 

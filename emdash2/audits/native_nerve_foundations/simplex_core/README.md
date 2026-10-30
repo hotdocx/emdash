@@ -5,7 +5,8 @@ Status: isolated native triangle, whole connecting map and derived raw modificat
 Owner: [core-feasibility outline](../../../../docs/EMDASH_NATIVE_NERVE_IMPLEMENTATION_OUTLINE.md)
 Evidence: [exact sources, scopes and attempts](verification.json)
 
-Current continuation: [Cartesian duality projections, normality and the native section/index boundary](actual_hom_action/duality_projection/README.md),
+Current continuation: [defined section composition and whole intrinsic/index action](actual_hom_action/section_composition/README.md),
+following [Cartesian duality projections and normality](actual_hom_action/duality_projection/README.md),
 following [generic fixed-postcomposition extraction](actual_hom_action/postcomp_extraction/README.md),
 following [actual native higher-Hom action](actual_hom_action/README.md),
 following [whole Sigma restriction and native reconstruction boundary](sigma_restriction/README.md),

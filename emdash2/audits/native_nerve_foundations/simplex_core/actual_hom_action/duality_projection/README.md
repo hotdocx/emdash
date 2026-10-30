@@ -6,6 +6,8 @@ Owner: [native implementation outline](../../../../../../docs/EMDASH_NATIVE_NERV
 Evidence: [exact sources, owner positions, receipts and warnings](../verification.json)
 Parent: [fixed-postcomposition extraction](../postcomp_extraction/README.md)
 
+Current continuation: [defined section composition](../section_composition/README.md) supersedes the provisional runtime-head preservation decision below; this audit retains its original evidence.
+
 ## Existing whole action, completed projections
 
 The core already declares

@@ -1,0 +1,24 @@
+/* Preserve the existing section observations through actual composition. */
+require open emdash.native_section_index_pending;
+require open emdash.native_section_postcomp_controls;
+
+assert [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D)) (s : τ (Obj (Pi_cat E))) (x : τ (Obj K)) ⊢
+ piapp0 (@section_postcomp_sec K E D FF s) x
+ ≡ fapp0 (@Fibre_func K E D FF x) (piapp0 s x);
+
+symbol native_section_alias_action_path [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D)) (s : τ (Obj (Pi_cat E)))
+ [x y : τ (Obj K)] (p : τ (Hom K x y))
+ : τ (@= (Hom (Fibre_cat D y)
+     (fapp0 (@catd_transport_func K D x y p) (fapp0 (@Fibre_func K E D FF x) (piapp0 s x)))
+     (fapp0 (@Fibre_func K E D FF y) (piapp0 s y)))
+     (@piapp1_fapp0 K D (@section_postcomp_sec K E D FF s) x y p)
+     (@fdapp1_int_hom_fapp0 K E D FF x y p (piapp0 s x) (piapp0 s y)
+       (@piapp1_fapp0 K E s x y p)))
+≔ @eq_refl _ _;
+
+assert [K A : Cat] [E : τ (Catd K)]
+ (FF : τ (Functord E (@Const_catd K A))) (s : τ (Obj (Pi_cat E))) (x : τ (Obj K)) ⊢
+ @fapp0 K A (@section_postcomp_sec K E (@Const_catd K A) FF s) x
+ ≡ fapp0 (@Fibre_func K E (@Const_catd K A) FF x) (piapp0 s x);

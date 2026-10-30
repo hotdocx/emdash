@@ -1,0 +1,4 @@
+// Intrinsic action of section postcomposition reuses the established
+// vertical-composition body. The section head itself is not unfolded.
+rule @fdapp1_int_transfd _ _ _ (@section_postcomp_sec $K $E $D $FF $s)
+  ↪ @fdapp1_int_comp_transfd $K (@Const_catd $K Terminal_cat) $E $D $s $FF;

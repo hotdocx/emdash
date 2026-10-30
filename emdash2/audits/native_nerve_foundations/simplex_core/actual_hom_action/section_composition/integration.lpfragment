@@ -1,0 +1,3 @@
+/* Coupled native constructions with the section composition definition. */
+require open emdash.native_total_duality_integration;
+require open emdash.native_section_alias_complete_controls;

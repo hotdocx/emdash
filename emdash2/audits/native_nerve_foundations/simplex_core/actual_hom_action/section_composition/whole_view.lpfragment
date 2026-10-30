@@ -1,0 +1,13 @@
+/* Compare the stable Pi action with its displayed composition meaning. */
+require open emdash.emdash3_2;
+
+symbol native_section_postcomp_composite [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D)) (s : τ (Obj (Pi_cat E)))
+ : τ (Obj (Pi_cat D))
+≔ @comp_catd_fapp0 K (@Const_catd K Terminal_cat) E D FF s;
+
+symbol native_section_postcomp_path [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D)) (s : τ (Obj (Pi_cat E)))
+ : τ (@= (Obj (Pi_cat D)) (@section_postcomp_sec K E D FF s)
+     (@native_section_postcomp_composite K E D FF s))
+≔ @eq_refl _ _;

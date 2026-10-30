@@ -1,0 +1,25 @@
+/* Whole index arrow, retaining its base-Hom naturality. */
+require open emdash.native_section_intrinsic_root;
+
+symbol native_section_index_read [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D)) (s : τ (Obj (Pi_cat E)))
+ (x : τ (Obj K)) (u : τ (Obj Terminal_cat))
+ (y : τ (Obj K)) (v : τ (Obj Terminal_cat))
+ : τ (Obj (Hom_cat (Homd_index_cat (Hom_cat K x y))
+     (fapp0 (@homd_id_tgt_func K (@Const_catd K Terminal_cat) x u y) v)
+     (fapp0 (@homd_ff_tgt_func K (@Const_catd K Terminal_cat) D
+       (@section_postcomp_sec K E D FF s) x u y) v)))
+≔ @fdapp1_int_comp_index K (@Const_catd K Terminal_cat) E D s FF x u y v;
+
+symbol native_section_index_path [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D)) (s : τ (Obj (Pi_cat E)))
+ (x : τ (Obj K)) (u : τ (Obj Terminal_cat))
+ (y : τ (Obj K)) (v : τ (Obj Terminal_cat))
+ : τ (@= (Obj (Hom_cat (Homd_index_cat (Hom_cat K x y))
+     (fapp0 (@homd_id_tgt_func K (@Const_catd K Terminal_cat) x u y) v)
+     (fapp0 (@homd_ff_tgt_func K (@Const_catd K Terminal_cat) D
+       (@section_postcomp_sec K E D FF s) x u y) v)))
+     (@fdapp1_int_presheaf_arrow K (@Const_catd K Terminal_cat) D
+       (@section_postcomp_sec K E D FF s) x u y v)
+     (@native_section_index_read K E D FF s x u y v))
+≔ @eq_refl _ _;
