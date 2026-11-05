@@ -1,6 +1,6 @@
 # Foundations and native nerves: current obligations
 
-Date: 2026-10-30
+Date: 2026-11-05
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
 Status: active; native NF-1 reconstruction and NF-2C/NF-2S core construction; later frontend and final integration gates remain open
 Parent: [current execution plan](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
@@ -81,11 +81,22 @@ intrinsic-action owner. Both section-action projection routes compute to
 counts and term-head/rule-family inventories against the preceding scope.
 The graph stays lax; no operational equality payload or inverse is supplied.
 
-The actual native higher-tail retry still fails at its required comparison.
-Next isolate its remaining composed displayed-action computation; do not
-infer missing rules from an unreduced printed subterm. Native work remains
-audit-only, and the earlier expanded diagnostic is retained as historical
-evidence. Compact printer settings in the new retry change no computation.
+The [strict-input index-naturality audit](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/strict_index_naturality/README.md)
+now derives the whole transport curve `U[y]∘(p↦E[p](u))≐(p↦D[p](U[x](u)))`
+and the original index square for an actual Cartesian displayed map U.
+Generic precomposition intertwining uses the existing strict functor laws.
+Whole strict-naturality and fixed-object Cartesian evaluation views supply
+the remaining interfaces; the derived transport view and precomposition
+congruence retain all original data. No primitive, runtime rule or operational
+equality argument is added. Controls retain the general lax boundary.
+The coupled **228-input scope passes in 152.453s / 1,451,552 KiB**, with
+unchanged warning counts and term-head/rule-family inventories.
+
+The actual native higher-tail retry still fails. The next requirement is
+computation of the extracted index naturality cell for the strict-input
+constructor, including its total-dual observation. Equality of its boundaries
+does not establish that this chosen cell computes to identity. The original
+higher input remains, and no inverse is supplied. Native work stays audit-only.
 The [preceding fixed-postcomposition repair](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/postcomp_extraction/README.md)
 remains qualified at its recorded source boundary.
 

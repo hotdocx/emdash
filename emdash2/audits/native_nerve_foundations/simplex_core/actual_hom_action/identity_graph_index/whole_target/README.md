@@ -5,6 +5,10 @@ Status: whole target comparison, defined index and existing section-action proje
 Parent: [canonical Sigma–Hom unit](../README.md)
 Evidence: [source pins and replay modes](../../verification.json)
 
+Current continuation: [the strict-input index square](../../strict_index_naturality/README.md)
+now has a whole proof; the actual extracted cell computation and native inverse
+remain open. The evidence below retains this graph-index checkpoint.
+
 ## Construction and computation
 
 The previous reference index now has the actual required source and target.

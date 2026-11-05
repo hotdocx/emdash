@@ -1,0 +1,21 @@
+// Whole fixed-object evaluation of Cartesian pre/postcomposition.
+// These views preserve the existing evaluation and composition runtime heads.
+// Every original category, functor and evaluated point is retained.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _ (@fapp0_func $A $C $u)
+        (Functor_cart_include $A $C))
+      (@hom_precomp_along_func Cat_cart Cat_cart $Id $C1 $A $B $F)
+  ≡ @comp_fapp0 Cat_cat _ _ _ (@fapp0_func $B0 $C0 $v)
+      (Functor_cart_include $B0 $C0)
+  ↪ [ $Id ≡ @id Cat_cat Cat_cart; $C1 ≡ $C;
+      $B0 ≡ $B; $C0 ≡ $C; $v ≡ @fapp0 $A $B $F $u ];
+
+unif_rule @comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _ (@fapp0_func $A $C $u)
+        (Functor_cart_include $A $C))
+      (@hom_postcomp_func Cat_cart Cat_cart $Id $A $B $C $F)
+  ≡ @comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _ $F0 (@fapp0_func $A0 $B0 $u0))
+      (Functor_cart_include $A0 $B0)
+  ↪ [ $Id ≡ @id Cat_cat Cat_cart;
+      $A0 ≡ $A; $B0 ≡ $B; $u0 ≡ $u; $F0 ≡ $F ];

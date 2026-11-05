@@ -1,0 +1,6 @@
+// Sufficient congruence at the stable precomposition owner. The source,
+// target, endpoint and actual arrow are fixed; only the complete acting
+// functor is compared. This does not infer F=G from equality of outputs.
+unif_rule @hom_precomp_along_func $A $B $F $Z $W $X $h
+  ≡ @hom_precomp_along_func $A $B $G $Z $W $X $h
+  ↪ [ $F ≡ $G ];

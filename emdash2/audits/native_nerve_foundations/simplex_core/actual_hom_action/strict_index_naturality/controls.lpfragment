@@ -1,0 +1,48 @@
+/* Negative consumers of the new whole views. */
+require open emdash.native_strict_transport_curve_derived;
+require open emdash.native_strict_transport_curve_pending;
+require open emdash.native_strict_index_profile;
+
+// The post/left view must not impose strict naturality on an ambient lax map.
+assertnot [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (x y : τ (Obj A)) ⊢
+ @eq_refl (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y)))
+    (@tapp1_func A B F G x y epsilon)
+ : τ (@= (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y)))
+    (@tapp1_func A B F G x y epsilon)
+    (@comp_cat_fapp0 _ _ _
+      (@hom_precomp_along_func B B (@id_func B) (fapp0 G y) (fapp0 F x) (fapp0 G x)
+        (@tapp0_fapp0 A B F G x epsilon))
+      (@fapp1_func A B G x y)));
+
+// A different evaluated point must not become equal via the whole pre-view.
+assertnot [A B C : Cat] (F : τ (Functor A B)) (u : τ (Obj A)) (w : τ (Obj B)) ⊢
+ @eq_refl (Functor (Functor_cart_cat B C) C)
+    (@comp_cat_fapp0 _ _ _ (@nerve_cart_evaluate A C u)
+      (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart) C A B F))
+ : τ (@= (Functor (Functor_cart_cat B C) C)
+    (@comp_cat_fapp0 _ _ _ (@nerve_cart_evaluate A C u)
+      (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart) C A B F))
+    (@nerve_cart_evaluate B C w));
+
+// Postcomposition retains its actual functor, not an unrelated same-type F'.
+assertnot [A B C : Cat] (F G : τ (Functor B C)) (u : τ (Obj A)) ⊢
+ @eq_refl (Functor (Functor_cart_cat A B) C)
+    (@comp_cat_fapp0 _ _ _ (@nerve_cart_evaluate A C u)
+      (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart) A B C F))
+ : τ (@= (Functor (Functor_cart_cat A B) C)
+    (@comp_cat_fapp0 _ _ _ (@nerve_cart_evaluate A C u)
+      (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart) A B C F))
+    (@comp_cat_fapp0 _ _ _ G (@nerve_cart_evaluate A B u)));
+
+// Whole transport only identifies the actual image of the original u.
+assertnot [K : Cat] [E D : τ (Catd K)]
+ (U : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (w : τ (Obj (Fibre_cat D x))) ⊢
+ @eq_refl (Functor (Hom_cat K x y) (Fibre_cat D y))
+    (@comp_cat_fapp0 _ _ _ (@Fibre_func K E D (@strict_transfor K Cat_cart E D U) y)
+      (@fib_cov_tapp0_func K E x y u))
+ : τ (@= (Functor (Hom_cat K x y) (Fibre_cat D y))
+    (@comp_cat_fapp0 _ _ _ (@Fibre_func K E D (@strict_transfor K Cat_cart E D U) y)
+      (@fib_cov_tapp0_func K E x y u))
+    (@fib_cov_tapp0_func K D x y w));

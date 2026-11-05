@@ -1,0 +1,20 @@
+// Proved whole naturality of the fixed-input transport curve.
+// The comparison is between complete existing composites, after their
+// canonical left-associated normalization; it is not a fold to a new head.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _
+        (@comp_fapp0 Cat_cat _ _ _
+          (@tapp0_fapp0 $K Cat_cart $E $D $y
+            (@strict_transfor $K Cat_cart $E $D $U))
+          (@fapp0_func $A $B $u)) (Functor_cart_include $A $B))
+      (@fapp1_func $K Cat_cart $E $x $y)
+  ≡ @comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _ (@fapp0_func $C $H $w)
+        (Functor_cart_include $C $H))
+      (@fapp1_func $K0 Cat_cart $D0 $x0 $y0)
+  ↪ [ $A ≡ @Fibre_cat $K $E $x; $B ≡ @Fibre_cat $K $E $y;
+      $C ≡ @Fibre_cat $K $D $x; $H ≡ @Fibre_cat $K $D $y;
+      $K0 ≡ $K; $D0 ≡ $D; $x0 ≡ $x; $y0 ≡ $y;
+      $w ≡ @fapp0 (@Fibre_cat $K $E $x) (@Fibre_cat $K $D $x)
+        (@tapp0_fapp0 $K Cat_cart $E $D $x
+          (@strict_transfor $K Cat_cart $E $D $U)) $u ];

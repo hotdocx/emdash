@@ -1,0 +1,2 @@
+require open emdash.native_strict_curve_controls;
+require open emdash.native_strict_index_square_derived;

@@ -1,0 +1,49 @@
+/* Whole precomposition through a composite, using the existing mapped-arrow view. */
+require open emdash.emdash3_2;
+flag "print_implicits" off;
+flag "print_domains" off;
+
+symbol native_precomp_mapped_path [A B : Cat] (F : τ (Functor A B))
+ (Z : τ (Obj B)) (x y : τ (Obj A)) (p : τ (Hom A x y))
+ : τ (@= (Functor (Hom_cat B (fapp0 F y) Z) (Hom_cat B (fapp0 F x) Z))
+    (@hom_precomp_along_func A B F Z x y p)
+    (@hom_precomp_along_func B B (@id_func B) Z (fapp0 F x) (fapp0 F y)
+      (@fapp1_fapp0 A B F x y p)))
+≔ @eq_refl _ _;
+
+symbol native_precomp_composite_path [I A B : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor I A))
+ (Z : τ (Obj B)) (x y : τ (Obj I)) (p : τ (Hom I x y))
+ : τ (@= (Functor (Hom_cat B (fapp0 F (fapp0 G y)) Z)
+        (Hom_cat B (fapp0 F (fapp0 G x)) Z))
+    (@hom_precomp_along_func I B (@comp_cat_fapp0 I A B F G) Z x y p)
+    (@hom_precomp_along_func A B F Z (fapp0 G x) (fapp0 G y)
+      (@fapp1_fapp0 I A G x y p)))
+≔ @eq_trans _ _ _ _
+    (@native_precomp_mapped_path I B (@comp_cat_fapp0 I A B F G) Z x y p)
+    (@eq_sym _ _ _ (@native_precomp_mapped_path A B F Z
+      (fapp0 G x) (fapp0 G y) (@fapp1_fapp0 I A G x y p)));
+
+symbol native_precomp_intertwiner_path [I A B : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor I A))
+ (v : τ (Obj A)) (p q : τ (Obj I)) (alpha : τ (Hom I p q))
+ : τ (@= (Functor (Hom_cat A (fapp0 G q) v) (Hom_cat B (fapp0 F (fapp0 G p)) (fapp0 F v)))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_precomp_along_func I B (@comp_cat_fapp0 I A B F G) (fapp0 F v) p q alpha)
+      (@fapp1_func A B F (fapp0 G q) v))
+    (@comp_cat_fapp0 _ _ _ (@fapp1_func A B F (fapp0 G p) v)
+      (@hom_precomp_along_func I A G v p q alpha)))
+≔ @eq_trans _ _
+    (@comp_cat_fapp0 _ _ _
+      (@hom_precomp_along_func A B F (fapp0 F v) (fapp0 G p) (fapp0 G q)
+        (@fapp1_fapp0 I A G p q alpha))
+      (@fapp1_func A B F (fapp0 G q) v)) _
+    (@eq_ap _ _
+      (λ H : τ (Functor (Hom_cat B (fapp0 F (fapp0 G q)) (fapp0 F v))
+          (Hom_cat B (fapp0 F (fapp0 G p)) (fapp0 F v))),
+        @comp_cat_fapp0 _ _ _ H (@fapp1_func A B F (fapp0 G q) v))
+      _ _ (@native_precomp_composite_path I A B F G (fapp0 F v) p q alpha))
+    (@eq_ap _ _
+      (λ H : τ (Functor (Hom_cat A (fapp0 G q) v) (Hom_cat A (fapp0 G p) v)),
+        @comp_cat_fapp0 _ _ _ (@fapp1_func A B F (fapp0 G p) v) H)
+      _ _ (@eq_sym _ _ _ (@native_precomp_mapped_path I A G v p q alpha)));

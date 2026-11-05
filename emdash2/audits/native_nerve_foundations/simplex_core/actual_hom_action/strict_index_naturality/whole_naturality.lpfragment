@@ -1,0 +1,24 @@
+/* Generic strict naturality in the whole Hom variable. */
+require open emdash.native_precomp_composite_path;
+flag "print_implicits" off;
+flag "print_domains" off;
+
+symbol native_whole_pre_reading [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (x y : τ (Obj A))
+ : τ (@= (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y)))
+    (@tapp1_func A B F G x y epsilon)
+    (@comp_cat_fapp0 _ _ _
+      (@hom_postcomp_func B B (@id_func B) (fapp0 F x) (fapp0 F y) (fapp0 G y)
+        (@tapp0_fapp0 A B F G y epsilon))
+      (@fapp1_func A B F x y)))
+≔ @eq_refl _ _;
+
+symbol native_strict_whole_post_reading [A B : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A))
+ : τ (@= (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y)))
+    (@tapp1_func A B F G x y (@strict_transfor A B F G U))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_precomp_along_func B B (@id_func B) (fapp0 G y) (fapp0 F x) (fapp0 G x)
+        (@tapp0_fapp0 A B F G x (@strict_transfor A B F G U)))
+      (@fapp1_func A B G x y)))
+≔ @eq_refl _ _;

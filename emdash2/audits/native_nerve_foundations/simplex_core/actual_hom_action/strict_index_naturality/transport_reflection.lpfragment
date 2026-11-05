@@ -1,0 +1,16 @@
+/* Whole transport curve: strict naturality must precede any index reflection. */
+require open emdash.native_strict_whole_post_pending;
+flag "print_implicits" off;
+flag "print_domains" off;
+
+symbol native_strict_transport_curve_path [K : Cat] [E D : τ (Catd K)]
+ (U : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x)))
+ : τ (@= (Functor (Hom_cat K x y) (Fibre_cat D y))
+    (@comp_cat_fapp0 _ _ _
+      (@Fibre_func K E D (@strict_transfor K Cat_cart E D U) y)
+      (@fib_cov_tapp0_func K E x y u))
+    (@fib_cov_tapp0_func K D x y
+      (@fapp0 (Fibre_cat E x) (Fibre_cat D x)
+        (@Fibre_func K E D (@strict_transfor K Cat_cart E D U) x) u)))
+≔ @eq_refl _ _;

@@ -1,0 +1,39 @@
+/* Isolate index naturality of an already Cartesian displayed map. */
+require open emdash.emdash3_2;
+flag "print_implicits" off;
+flag "print_domains" off;
+
+symbol native_strict_index_source [K : Cat] [E D : τ (Catd K)]
+ (U : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ (x : τ (Obj K)) (u : τ (Obj (Fibre_cat E x)))
+ (y : τ (Obj K)) (v : τ (Obj (Fibre_cat E y)))
+ : τ (Functor (Hom_cat K x y) (Op_cat Cat_cart))
+≔ @fapp0 (Fibre_cat E y) (Homd_index_cat (Hom_cat K x y))
+    (@homd_ff_tgt_func K E D (@strict_transfor K Cat_cart E D U) x u y) v;
+
+symbol native_strict_index_target [K : Cat] [E D : τ (Catd K)]
+ (U : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ (x : τ (Obj K)) (u : τ (Obj (Fibre_cat E x)))
+ (y : τ (Obj K)) (v : τ (Obj (Fibre_cat E y)))
+ : τ (Functor (Hom_cat K x y) (Op_cat Cat_cart))
+≔ @fapp0 (Fibre_cat E y) (Homd_index_cat (Hom_cat K x y))
+    (@homd_id_tgt_func K E x u y) v;
+
+symbol native_strict_index_transf [K : Cat] [E D : τ (Catd K)]
+ (U : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ (x : τ (Obj K)) (u : τ (Obj (Fibre_cat E x)))
+ (y : τ (Obj K)) (v : τ (Obj (Fibre_cat E y)))
+ : τ (@Transf (Hom_cat K x y) (Op_cat Cat_cart)
+    (@native_strict_index_source K E D U x u y v)
+    (@native_strict_index_target K E D U x u y v))
+≔ @fdapp1_int_presheaf_arrow K E D (@strict_transfor K Cat_cart E D U) x u y v;
+
+assert [K : Cat] [E D : τ (Catd K)]
+ (U : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ (x : τ (Obj K)) (u : τ (Obj (Fibre_cat E x)))
+ (y : τ (Obj K)) (v : τ (Obj (Fibre_cat E y))) (p : τ (Hom K x y)) ⊢
+ @tapp0_fapp0 (Hom_cat K x y) (Op_cat Cat_cart) _ _ p
+   (@native_strict_index_transf K E D U x u y v)
+ ≡ @fapp1_func (Fibre_cat E y) (Fibre_cat D y)
+    (@Fibre_func K E D (@strict_transfor K Cat_cart E D U) y)
+    (@fapp0 (Fibre_cat E x) (Fibre_cat E y) (@catd_transport_func K E x y p) u) v;

@@ -1,0 +1,19 @@
+/* Whole fixed-object evaluation laws required by the transport curve. */
+require open emdash.native_transport_lemmas;
+require open emdash.native_strict_whole_post_pending;
+flag "print_implicits" off;
+flag "print_domains" off;
+
+symbol native_cart_eval_pre_path [A B C : Cat] (F : τ (Functor A B)) (u : τ (Obj A))
+ : τ (@= (Functor (Functor_cart_cat B C) C)
+    (@comp_cat_fapp0 _ _ _ (@nerve_cart_evaluate A C u)
+      (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart) C A B F))
+    (@nerve_cart_evaluate B C (@fapp0 A B F u)))
+≔ @eq_refl _ _;
+
+symbol native_cart_eval_post_path [A B C : Cat] (F : τ (Functor B C)) (u : τ (Obj A))
+ : τ (@= (Functor (Functor_cart_cat A B) C)
+    (@comp_cat_fapp0 _ _ _ (@nerve_cart_evaluate A C u)
+      (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart) A B C F))
+    (@comp_cat_fapp0 _ _ _ F (@nerve_cart_evaluate A B u)))
+≔ @eq_refl _ _;

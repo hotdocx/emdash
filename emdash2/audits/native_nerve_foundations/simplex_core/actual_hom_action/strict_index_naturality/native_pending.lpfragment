@@ -1,0 +1,26 @@
+/* Distinguish a missing fibre computation from loss of the original data. */
+require open emdash.native_strict_index_square_qualification;
+require open emdash.native_actual_graph_higher;
+// Diagnostic printer settings only; no change to conversion or equality.
+flag "print_implicits" off;
+flag "print_domains" off;
+
+assertnot [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ (theta omega : τ (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A))) ⊢
+ fapp0 (@native_current_graph_fibre_action C x y x1 y1 u v a a1 b b1 alpha beta A) theta ≡ fapp0 (@native_current_graph_fibre_action C x y x1 y1 u v a a1 b b1 alpha beta A) omega;
+
+symbol native_current_graph_tail_path [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A)))
+ : τ (@= (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A))
+     (sigma_Snd (fapp0 (@native_current_graph_fibre_action C x y x1 y1 u v a a1 b b1 alpha beta A) theta)) theta)
+≔ @eq_refl _ _;

@@ -1,0 +1,2 @@
+require open emdash.native_graph_index_integration;
+require open emdash.native_strict_index_square_qualification;
