@@ -92,11 +92,23 @@ equality argument is added. Controls retain the general lax boundary.
 The coupled **228-input scope passes in 152.453s / 1,451,552 KiB**, with
 unchanged warning counts and term-head/rule-family inventories.
 
-The actual native higher-tail retry still fails. The next requirement is
-computation of the extracted index naturality cell for the strict-input
-constructor, including its total-dual observation. Equality of its boundaries
-does not establish that this chosen cell computes to identity. The original
-higher input remains, and no inverse is supplied. Native work stays audit-only.
+The [strict intrinsic-cell continuation](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/strict_index_cell/README.md)
+now computes the post/left extraction of an actual strict ordinary transfor
+at the whole and capped intrinsic owners. The canonical strict-input index
+has an owner in the existing StrictTransfor classifier, projecting to the
+original Hom action and retaining nonidentity input data. This is a declared
+constructor refinement, not identity inferred merely from equal boundaries.
+General lax FF and the graph section keep their profiles; no operational
+equality argument is introduced. The coupled **233-input scope passes in
+160.241s / 1,465,884 KiB**, including the existing dependent-Hom reviewer.
+Six new overlap reports and their exact qualification limits are recorded.
+
+The native higher-tail retry still fails. The intrinsic-owner computation
+passes; the independent raw-action annotation at Op_cat(Cat_cart) remains
+unqualified. Next compare the existing Cartesian total-duality action with
+its ordinary view on structured sources and in the actual native consumer.
+Do not infer a missing rule only from a printed residual or supply a native
+inverse. This work remains audit-only.
 The [preceding fixed-postcomposition repair](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/postcomp_extraction/README.md)
 remains qualified at its recorded source boundary.
 
@@ -361,6 +373,14 @@ and [intrinsic-unit review](../emdash2/audits/strict-default-action-boundary/pro
 These dated reviews do not override the current status above.
 
 ## Native obligations and limits
+
+The [strict-input index owner](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/strict_index_cell/README.md)
+adds six overlap reports. The three strict-view-erasing families
+hom_postcomp_tele_transf, hom_precomp_along_tele_transf and the ordinary
+horizontal-composition view of comp_prod_fapp1_fapp0 require representation
+review before production promotion. The specialized raw-action annotation
+and total-dual/native reconstruction boundaries remain explicit obligations.
+These are not permission to make all displayed maps strict.
 
 The canonical Sigma–Hom unit and its projection ladder pass the selected
 T/R/O source-identity checks. Its remaining identity-head-erasing cases

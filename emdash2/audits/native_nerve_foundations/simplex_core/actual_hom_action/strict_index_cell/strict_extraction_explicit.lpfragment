@@ -1,0 +1,25 @@
+// Strict ordinary transformations have identity extracted post/left
+// comparison. Read the existing intrinsic action, with no supplied cell.
+rule @fdapp1_comma_projection_transf _ _ _
+    (@tapp1_at_transf $A $B $F $G $X (@strict_transfor $A $B $F $G $U))
+    (@fdapp1_int_transfd _ _ _
+      (@tapp1_at_transf $A $B $F $G $X (@strict_transfor $A $B $F $G $U)))
+    $Y $Z $g
+  ↪ @id (Functor_cat (Hom_cat $A $X $Y)
+        (Hom_cat $B (@fapp0 $A $B $F $X) (@fapp0 $A $B $G $Z)))
+      (@functord_transport_lhs_func $A (@hom_ $A $A (@id_func $A) $X)
+        (@hom_ $B $A $G (@fapp0 $A $B $F $X))
+        (@tapp1_at_transf $A $B $F $G $X (@strict_transfor $A $B $F $G $U))
+        $Y $Z $g);
+
+// Component-first observation joins the same whole identity.
+rule @fdapp1_int_cell _ _ _
+    (@tapp1_at_transf $A $B $F $G $X (@strict_transfor $A $B $F $G $U))
+    $Y $Z $g $f
+  ↪ @id (Hom_cat $B (@fapp0 $A $B $F $X) (@fapp0 $A $B $G $Z))
+      (@fapp0 (Hom_cat $A $X $Y)
+        (Hom_cat $B (@fapp0 $A $B $F $X) (@fapp0 $A $B $G $Z))
+        (@functord_transport_lhs_func $A (@hom_ $A $A (@id_func $A) $X)
+          (@hom_ $B $A $G (@fapp0 $A $B $F $X))
+          (@tapp1_at_transf $A $B $F $G $X (@strict_transfor $A $B $F $G $U))
+          $Y $Z $g) $f);

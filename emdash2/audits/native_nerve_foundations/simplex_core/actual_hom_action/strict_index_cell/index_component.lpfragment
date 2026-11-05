@@ -1,0 +1,5 @@
+// Whole fixed-index component of the strengthened constructor.
+rule @tapp0_fapp0 _ _ _ _ $p
+      (@strict_transfor _ _ _ _ (@fdapp1_int_presheaf_cart $K $E $D $U $x $u $y $v))
+  ↪ @fdapp1_int_hom_func $K $E $D (@strict_transfor $K Cat_cart $E $D $U)
+      $x $y $p $u $v;

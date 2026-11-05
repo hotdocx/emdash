@@ -5,6 +5,11 @@ Status: focused and coupled whole-square qualification passes; native higher-tai
 Parent: [whole identity-graph index](../identity_graph_index/whole_target/README.md)
 Evidence: [source-pinned replay record](../verification.json)
 
+Current continuation: [strict-input intrinsic cell computation](../strict_index_cell/README.md)
+now checks at its actual owners. The specialized raw-action annotation and
+native reconstruction remain open. The sections below retain this earlier
+whole-square proof boundary.
+
 ## Required calculation
 
 The actual native higher-tail failure includes intrinsic index arrows of

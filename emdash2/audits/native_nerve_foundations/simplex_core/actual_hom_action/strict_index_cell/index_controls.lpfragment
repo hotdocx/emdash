@@ -1,0 +1,42 @@
+/* Actual index extraction, retaining the existing components and higher data. */
+require open emdash.native_strict_laxity_controls;
+require open emdash.native_strict_index_square_qualification;
+
+assert [K : Cat] [E D : τ (Catd K)]
+ (U : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ (x : τ (Obj K)) (u : τ (Obj (Fibre_cat E x)))
+ (y : τ (Obj K)) (v : τ (Obj (Fibre_cat E y)))
+ (p q : τ (Hom K x y)) (alpha : τ (Hom (Hom_cat K x y) p q)) ⊢
+ @tapp1_post_laxity_cell (Hom_cat K x y) (Op_cat Cat_cart)
+    (@native_strict_index_source K E D U x u y v)
+    (@native_strict_index_target K E D U x u y v)
+    (@native_strict_index_transf K E D U x u y v) p p q alpha
+    (@id (Hom_cat K x y) p)
+ ≡ @tapp0_fapp0 (Hom_cat (Hom_cat K x y) p p)
+    (Hom_cat (Op_cat Cat_cart)
+      (fapp0 (@native_strict_index_source K E D U x u y v) p)
+      (fapp0 (@native_strict_index_target K E D U x u y v) q)) _ _
+    (@id (Hom_cat K x y) p)
+    (@native_strict_laxity_identity (Hom_cat K x y) (Op_cat Cat_cart)
+      (@native_strict_index_source K E D U x u y v)
+      (@native_strict_index_target K E D U x u y v)
+      (@fdapp1_int_presheaf_cart K E D U x u y v) p p q alpha);
+
+assert [K : Cat] (E : τ (Catd K))
+ (x : τ (Obj K)) (u : τ (Obj (Fibre_cat E x)))
+ (y : τ (Obj K)) (v : τ (Obj (Fibre_cat E y))) ⊢
+ @strict_transfor _ _ _ _
+    (@fdapp1_int_presheaf_cart K E E (@id (Functor_cart_cat K Cat_cart) E) x u y v)
+ ≡ @fdapp1_int_presheaf_arrow K E E (@id_funcd K E) x u y v;
+
+// Strict naturality of the index map is not constant Hom action.
+assertnot [K : Cat] [E D : τ (Catd K)]
+ (U : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ (x : τ (Obj K)) (u : τ (Obj (Fibre_cat E x)))
+ (y : τ (Obj K)) (v : τ (Obj (Fibre_cat E y))) (p : τ (Hom K x y))
+ (alpha beta : τ (Hom (Fibre_cat E y)
+    (fapp0 (@catd_transport_func K E x y p) u) v)) ⊢
+ fapp0 (@tapp0_fapp0 (Hom_cat K x y) (Op_cat Cat_cart) _ _ p
+    (@native_strict_index_transf K E D U x u y v)) alpha
+ ≡ fapp0 (@tapp0_fapp0 (Hom_cat K x y) (Op_cat Cat_cart) _ _ p
+    (@native_strict_index_transf K E D U x u y v)) beta;
