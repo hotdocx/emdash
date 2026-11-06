@@ -110,30 +110,33 @@ same focused warning inventory. Its Cartesian-image extraction bridge is
 unselected: after type-preservation repairs it regresses an existing unit,
 and the isolated native retry still fails the original higher-tail equation.
 Changing the identity anchor did not repair that regression. The accepted
-audit runtime remains the ca3c7ad3 source; no candidate rule is promoted.
+audit runtime at that stage stayed at ca3c7ad3; the capped continuation below
+supersedes that runtime boundary within the non-library audit.
 
-The same review constructs the whole total-dual comparison by whiskering the
-original extracted naturality cell, with f internal. Its components and unit
-retain the original cell. Generic accumulation and contextual intertwining
-proofs now justify two comparison views; with the total-Hom projection view,
-the whole constructor has the exact intrinsic boundaries without equality
-arguments. The comparison-only coupled scope passes **244 inputs in 202.028s /
-1,539,312 KiB**, with the same mapped warning inventory as the preceding
-scope. These views are qualified audit support, not production promotion.
+The same review now qualifies capped total-dual extraction while retaining
+the existing whole intrinsic owner. The reference keeps f internal and the
+original extracted lax cell. Proved whole comparisons and their typed point
+observations give the exact component type without equality arguments. The
+point formulation uses the existing total-dual reader; its same-head view
+requires the actual composite arrow, after an overbroad candidate was rejected.
 
-Neither runtime extraction candidate is selected. Fixed precomposition fails
-whole base-identity normality; horizontal composition restores that form but
-breaks the inherited strict total-dual unit. Its direct reference component
-still computes correctly, isolating an observation-order issue. The native
-retry still fails with the same printed residual; full normalization failed
-allocation under the unchanged 2GiB cap and produced no normal form.
+A baseline check found a pre-existing whole-unit gap after duality erases the
+identity's source tag. Guarded whole/capped instances cover Op(K), R(K),
+R(Op(K)) and CoAt2(K), retaining arbitrary supplied modifications and
+nonidentity loop comparisons. Both projection routes, the inherited strict
+unit, general lax cell and whole normality pass. Sigma-source unit checks
+also pass. The coupled **252-input scope passes in 226.551s / 1,587,984 KiB**;
+50 additional overlap reports and their qualification limits are recorded.
+The selected audit mode is `capped-projection-integration`. No new primitive,
+operational proof payload, global identity representation or production
+change is introduced; both eager whole-extraction variants remain unselected.
 
-Next compare direct-reference, whole-intrinsic and capped-intrinsic
-observations on the same strict input in a small scope, then retry the native
-higher-cell consumer. Do not repeat full native normalization or infer a
-missing rule from an unreduced printout. No runtime rule, global identity
-change, operational equality argument or inverse is adopted. The broader
-operator identification remains separate.
+The native higher reconstruction still fails with all these controls included.
+Next isolate the specialized Op_cat(Cat_cart) strict-index naturality and its
+identity/strict-view projection joins in the actual consumer. Carry forward
+the generic and Sigma-source units. Do not repeat full native normalization
+or infer missing rules from an unreduced printout. The actual native inverse
+remains open; broader operator identification is not an additional prerequisite.
 The [preceding fixed-postcomposition repair](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/postcomp_extraction/README.md)
 remains qualified at its recorded source boundary.
 

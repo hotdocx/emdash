@@ -1,0 +1,36 @@
+/* Same input, eight explicit projection routes; no source changes. */
+require open emdash.emdash3_2;
+flag "print_implicits" off;
+flag "print_domains" off;
+
+// reference
+compute λ (A B : Cat) (F G : τ (Functor A B)) (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A)) (p : τ (Hom A x y)),
+ @tapp0_fapp0 (TotalOp_cat (Hom_cat A y y)) (TotalOp_cat (Hom_cat B (fapp0 F x) (fapp0 G y))) _ _ (@id A y) (@native_total_post_whisker A B F G (@strict_transfor A B F G U) y x y p);
+
+// reference_actual_endpoints
+compute λ (A B : Cat) (F G : τ (Functor A B)) (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A)) (p : τ (Hom A x y)),
+ @tapp0_fapp0 (TotalOp_cat (Hom_cat A y y)) (TotalOp_cat (Hom_cat B (fapp0 F x) (fapp0 G y))) (@native_total_whisker_lhs A B F G (@strict_transfor A B F G U) y x y p) (@native_total_whisker_rhs A B F G (@strict_transfor A B F G U) y x y p) (@id A y) (@native_total_post_whisker A B F G (@strict_transfor A B F G U) y x y p);
+
+// actual_alias
+compute λ (A B : Cat) (F G : τ (Functor A B)) (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A)) (p : τ (Hom A x y)),
+ @tapp0_fapp0 (TotalOp_cat (Hom_cat A y y)) (TotalOp_cat (Hom_cat B (fapp0 F x) (fapp0 G y))) (@native_total_whisker_lhs A B F G (@strict_transfor A B F G U) y x y p) (@native_total_whisker_rhs A B F G (@strict_transfor A B F G U) y x y p) (@id A y) (@native_total_whisker_actual A B F G (@strict_transfor A B F G U) y x y p);
+
+// whole_intrinsic
+compute λ (A B : Cat) (F G : τ (Functor A B)) (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A)) (p : τ (Hom A x y)),
+ @tapp0_fapp0 (TotalOp_cat (Hom_cat A y y)) (TotalOp_cat (Hom_cat B (fapp0 F x) (fapp0 G y))) (@native_total_whisker_lhs A B F G (@strict_transfor A B F G U) y x y p) (@native_total_whisker_rhs A B F G (@strict_transfor A B F G U) y x y p) (@id A y) (@fdapp1_comma_projection_transf (TotalOp_cat A) (@hom_ (TotalOp_cat A) (TotalOp_cat A) (@id_func (TotalOp_cat A)) y) (@hom_ (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) (fapp0 G y)) (@tapp1_at_transf (TotalOp_cat A) (TotalOp_cat B) (@TotalOp_func A B G) (@TotalOp_func A B F) y (@TotalOp_transf A B F G (@strict_transfor A B F G U))) (@fdapp1_int_transfd (TotalOp_cat A) (@hom_ (TotalOp_cat A) (TotalOp_cat A) (@id_func (TotalOp_cat A)) y) (@hom_ (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) (fapp0 G y)) (@tapp1_at_transf (TotalOp_cat A) (TotalOp_cat B) (@TotalOp_func A B G) (@TotalOp_func A B F) y (@TotalOp_transf A B F G (@strict_transfor A B F G U)))) y x p);
+
+// whole_public
+compute λ (A B : Cat) (F G : τ (Functor A B)) (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A)) (p : τ (Hom A x y)),
+ @tapp0_fapp0 (TotalOp_cat (Hom_cat A y y)) (TotalOp_cat (Hom_cat B (fapp0 F x) (fapp0 G y))) (@native_total_whisker_lhs A B F G (@strict_transfor A B F G U) y x y p) (@native_total_whisker_rhs A B F G (@strict_transfor A B F G U) y x y p) (@id A y) (@tapp1_post_laxity_transf (TotalOp_cat A) (TotalOp_cat B) (@TotalOp_func A B G) (@TotalOp_func A B F) (@TotalOp_transf A B F G (@strict_transfor A B F G U)) y y x p);
+
+// capped_intrinsic
+compute λ (A B : Cat) (F G : τ (Functor A B)) (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A)) (p : τ (Hom A x y)),
+ @fdapp1_int_cell (TotalOp_cat A) (@hom_ (TotalOp_cat A) (TotalOp_cat A) (@id_func (TotalOp_cat A)) y) (@hom_ (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) (fapp0 G y)) (@tapp1_at_transf (TotalOp_cat A) (TotalOp_cat B) (@TotalOp_func A B G) (@TotalOp_func A B F) y (@TotalOp_transf A B F G (@strict_transfor A B F G U))) y x p (@id A y);
+
+// capped_public
+compute λ (A B : Cat) (F G : τ (Functor A B)) (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A)) (p : τ (Hom A x y)),
+ @tapp1_post_laxity_cell (TotalOp_cat A) (TotalOp_cat B) (@TotalOp_func A B G) (@TotalOp_func A B F) (@TotalOp_transf A B F G (@strict_transfor A B F G U)) y y x p (@id A y);
+
+// public_laxity
+compute λ (A B : Cat) (F G : τ (Functor A B)) (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A)) (p : τ (Hom A x y)),
+ @native_whisker_laxity (TotalOp_cat A) (TotalOp_cat B) (@TotalOp_func A B G) (@TotalOp_func A B F) (@TotalOp_transf A B F G (@strict_transfor A B F G U)) y x p;

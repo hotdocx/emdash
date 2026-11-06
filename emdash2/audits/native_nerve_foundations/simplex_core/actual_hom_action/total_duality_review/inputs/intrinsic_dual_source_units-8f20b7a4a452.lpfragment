@@ -1,0 +1,51 @@
+// Normality after the existing duality identity rules erase the base tag.
+// These are generic dual-source instances of the existing intrinsic unit,
+// not rules for an arbitrary supplied modification or a nonidentity loop.
+
+// dimension-one transpose.
+// lhs-audit: keep 1 -- actual dual source; the identity retains its underlying K tag.
+rule @fdapp1_comma_projection_transf (Op_cat $K) $E $D $FF
+    (@fdapp1_int_transfd _ _ _ $FF) $x $x (@id $K $x)
+  ↪ @id (Functor_cat (@Fibre_cat (Op_cat $K) $E $x) (@Fibre_cat (Op_cat $K) $D $x))
+      (@Fibre_func (Op_cat $K) $E $D $FF $x);
+// lhs-audit: keep 1 -- same dual-source identity, observed through the capped owner.
+rule @fdapp1_int_cell (Op_cat $K) $E $D $FF $x $x (@id $K $x) $u
+  ↪ @id (@Fibre_cat (Op_cat $K) $D $x)
+      (@fapp0 (@Fibre_cat (Op_cat $K) $E $x) (@Fibre_cat (Op_cat $K) $D $x)
+        (@Fibre_func (Op_cat $K) $E $D $FF $x) $u);
+
+// higher reversal.
+// lhs-audit: keep 1 -- actual dual source; the identity retains its underlying K tag.
+rule @fdapp1_comma_projection_transf (CoAbove2_cat $K) $E $D $FF
+    (@fdapp1_int_transfd _ _ _ $FF) $x $x (@id $K $x)
+  ↪ @id (Functor_cat (@Fibre_cat (CoAbove2_cat $K) $E $x) (@Fibre_cat (CoAbove2_cat $K) $D $x))
+      (@Fibre_func (CoAbove2_cat $K) $E $D $FF $x);
+// lhs-audit: keep 1 -- same dual-source identity, observed through the capped owner.
+rule @fdapp1_int_cell (CoAbove2_cat $K) $E $D $FF $x $x (@id $K $x) $u
+  ↪ @id (@Fibre_cat (CoAbove2_cat $K) $D $x)
+      (@fapp0 (@Fibre_cat (CoAbove2_cat $K) $E $x) (@Fibre_cat (CoAbove2_cat $K) $D $x)
+        (@Fibre_func (CoAbove2_cat $K) $E $D $FF $x) $u);
+
+// total reversal.
+// lhs-audit: keep 1 -- actual dual source; the identity retains its underlying K tag.
+rule @fdapp1_comma_projection_transf (CoAbove2_cat (Op_cat $K)) $E $D $FF
+    (@fdapp1_int_transfd _ _ _ $FF) $x $x (@id $K $x)
+  ↪ @id (Functor_cat (@Fibre_cat (CoAbove2_cat (Op_cat $K)) $E $x) (@Fibre_cat (CoAbove2_cat (Op_cat $K)) $D $x))
+      (@Fibre_func (CoAbove2_cat (Op_cat $K)) $E $D $FF $x);
+// lhs-audit: keep 1 -- same dual-source identity, observed through the capped owner.
+rule @fdapp1_int_cell (CoAbove2_cat (Op_cat $K)) $E $D $FF $x $x (@id $K $x) $u
+  ↪ @id (@Fibre_cat (CoAbove2_cat (Op_cat $K)) $D $x)
+      (@fapp0 (@Fibre_cat (CoAbove2_cat (Op_cat $K)) $E $x) (@Fibre_cat (CoAbove2_cat (Op_cat $K)) $D $x)
+        (@Fibre_func (CoAbove2_cat (Op_cat $K)) $E $D $FF $x) $u);
+
+// dimension-two reversal.
+// lhs-audit: keep 1 -- actual dual source; the identity retains its underlying K tag.
+rule @fdapp1_comma_projection_transf (CoAt2_cat $K) $E $D $FF
+    (@fdapp1_int_transfd _ _ _ $FF) $x $x (@id $K $x)
+  ↪ @id (Functor_cat (@Fibre_cat (CoAt2_cat $K) $E $x) (@Fibre_cat (CoAt2_cat $K) $D $x))
+      (@Fibre_func (CoAt2_cat $K) $E $D $FF $x);
+// lhs-audit: keep 1 -- same dual-source identity, observed through the capped owner.
+rule @fdapp1_int_cell (CoAt2_cat $K) $E $D $FF $x $x (@id $K $x) $u
+  ↪ @id (@Fibre_cat (CoAt2_cat $K) $D $x)
+      (@fapp0 (@Fibre_cat (CoAt2_cat $K) $E $x) (@Fibre_cat (CoAt2_cat $K) $D $x)
+        (@Fibre_func (CoAt2_cat $K) $E $D $FF $x) $u);

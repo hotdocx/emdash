@@ -1,0 +1,89 @@
+// Derived whole reference and its typed capped observation.
+// f |-> G[f] o h, internal in f : Y -> X.
+symbol native_laxity_post_curve [A B : Cat] (G : τ (Functor A B))
+ (X Y : τ (Obj A)) (W : τ (Obj B))
+ (h : τ (Hom B W (fapp0 G Y)))
+ : τ (Functor (Hom_cat A Y X) (Hom_cat B W (fapp0 G X)))
+≔ @comp_cat_fapp0 (Hom_cat A Y X)
+    (Hom_cat B (fapp0 G Y) (fapp0 G X)) (Hom_cat B W (fapp0 G X))
+    (@hom_precomp_along_func B B (@id_func B) (fapp0 G X) W (fapp0 G Y) h)
+    (@fapp1_func A B G Y X);
+
+// Whisker the extracted naturality of epsilon at g by the whole G[f] action.
+symbol native_laxity_post_whisker [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X : τ (Obj A))
+ [Z Y : τ (Obj A)] (g : τ (Hom A Z Y))
+ : τ (@Transf (Hom_cat A Y X) (Hom_cat B (fapp0 F Z) (fapp0 G X))
+    (@native_laxity_post_curve A B G X Y (fapp0 F Z)
+      (@comp_fapp0 B (fapp0 F Z) (fapp0 G Z) (fapp0 G Y)
+        (@fapp1_fapp0 A B G Z Y g) (@tapp0_fapp0 A B F G Z epsilon)))
+    (@native_laxity_post_curve A B G X Y (fapp0 F Z)
+      (@comp_fapp0 B (fapp0 F Z) (fapp0 F Y) (fapp0 G Y)
+        (@tapp0_fapp0 A B F G Y epsilon) (@fapp1_fapp0 A B F Z Y g))))
+≔ @fapp0
+    (@Transf_cat (Hom_cat B (fapp0 G Y) (fapp0 G X))
+      (Hom_cat B (fapp0 F Z) (fapp0 G X)) _ _)
+    (@Transf_cat (Hom_cat A Y X)
+      (Hom_cat B (fapp0 F Z) (fapp0 G X)) _ _)
+    (@comp_cat_con_fapp1_func
+      (Hom_cat A Y X) (Hom_cat B (fapp0 G Y) (fapp0 G X))
+      (Hom_cat B (fapp0 F Z) (fapp0 G X))
+      (@fapp1_func A B G Y X) _ _)
+    (@hom_precomp_along_tele_transf B B (@id_func B)
+      (fapp0 G X) (fapp0 F Z) (fapp0 G Y) _ _
+      (@native_whisker_laxity A B F G epsilon Z Y g));
+
+// Total duality reverses the comparison; f remains internal in O(Hom_A(Y,X)).
+symbol native_total_post_whisker [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X : τ (Obj A))
+ [Z Y : τ (Obj A)] (g : τ (Hom A Z Y))
+ : τ (@Transf (TotalOp_cat (Hom_cat A Y X))
+    (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X)))
+    (@TotalOp_func (Hom_cat A Y X) (Hom_cat B (fapp0 F Z) (fapp0 G X))
+      (@native_laxity_post_curve A B G X Y (fapp0 F Z)
+        (@comp_fapp0 B (fapp0 F Z) (fapp0 F Y) (fapp0 G Y)
+          (@tapp0_fapp0 A B F G Y epsilon) (@fapp1_fapp0 A B F Z Y g))))
+    (@TotalOp_func (Hom_cat A Y X) (Hom_cat B (fapp0 F Z) (fapp0 G X))
+      (@native_laxity_post_curve A B G X Y (fapp0 F Z)
+        (@comp_fapp0 B (fapp0 F Z) (fapp0 G Z) (fapp0 G Y)
+          (@fapp1_fapp0 A B G Z Y g) (@tapp0_fapp0 A B F G Z epsilon)))))
+≔ @TotalOp_transf (Hom_cat A Y X)
+    (Hom_cat B (fapp0 F Z) (fapp0 G X)) _ _
+    (@native_laxity_post_whisker A B F G epsilon X Z Y g);
+
+symbol native_total_whisker_lhs [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X : τ (Obj A))
+ [Z Y : τ (Obj A)] (g : τ (Hom A Z Y))
+ : τ (Functor (TotalOp_cat (Hom_cat A Y X))
+    (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X))))
+≔ @functord_transport_lhs_func (TotalOp_cat A)
+    (@hom_ (TotalOp_cat A) (TotalOp_cat A) (@id_func (TotalOp_cat A)) X)
+    (@hom_ (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) (fapp0 G X))
+    (@tapp1_at_transf (TotalOp_cat A) (TotalOp_cat B)
+      (@TotalOp_func A B G) (@TotalOp_func A B F) X
+      (@TotalOp_transf A B F G epsilon))
+    Y Z (@native_total_arrow_read A Z Y g);
+
+symbol native_total_whisker_rhs [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X : τ (Obj A))
+ [Z Y : τ (Obj A)] (g : τ (Hom A Z Y))
+ : τ (Functor (TotalOp_cat (Hom_cat A Y X))
+    (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X))))
+≔ @functord_transport_rhs_func (TotalOp_cat A)
+    (@hom_ (TotalOp_cat A) (TotalOp_cat A) (@id_func (TotalOp_cat A)) X)
+    (@hom_ (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) (fapp0 G X))
+    (@tapp1_at_transf (TotalOp_cat A) (TotalOp_cat B)
+      (@TotalOp_func A B G) (@TotalOp_func A B F) X
+      (@TotalOp_transf A B F G epsilon))
+    Y Z (@native_total_arrow_read A Z Y g);
+
+symbol native_total_whisker_cell_explicit [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X : τ (Obj A))
+ [Z Y : τ (Obj A)] (g : τ (Hom A Z Y)) (f : τ (Hom A Y X))
+ : τ (Hom (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X)))
+    (@fapp0 (TotalOp_cat (Hom_cat A Y X)) (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X))) (@native_total_whisker_lhs A B F G epsilon X Z Y g) f)
+    (@fapp0 (TotalOp_cat (Hom_cat A Y X)) (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X))) (@native_total_whisker_rhs A B F G epsilon X Z Y g) f))
+≔ @tapp0_fapp0 (TotalOp_cat (Hom_cat A Y X)) (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X)))
+    (@TotalOp_func (Hom_cat A Y X) (Hom_cat B (fapp0 F Z) (fapp0 G X)) (@native_laxity_post_curve A B G X Y (fapp0 F Z) (@comp_fapp0 B (fapp0 F Z) (fapp0 F Y) (fapp0 G Y) (@tapp0_fapp0 A B F G Y epsilon) (@fapp1_fapp0 A B F Z Y g))))
+    (@TotalOp_func (Hom_cat A Y X) (Hom_cat B (fapp0 F Z) (fapp0 G X)) (@native_laxity_post_curve A B G X Y (fapp0 F Z) (@comp_fapp0 B (fapp0 F Z) (fapp0 G Z) (fapp0 G Y) (@fapp1_fapp0 A B G Z Y g) (@tapp0_fapp0 A B F G Z epsilon)))) f
+    (@native_total_post_whisker A B F G epsilon X Z Y g);

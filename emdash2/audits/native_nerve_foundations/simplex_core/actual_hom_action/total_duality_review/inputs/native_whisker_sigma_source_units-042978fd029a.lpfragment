@@ -1,0 +1,18 @@
+/* A structured source: Sigma identities and the total-dual strict unit. */
+require open emdash.emdash3_2;
+
+assert [K B : Cat] (E : τ (Catd K)) (F : τ (Functor (@Sigma_cat K E) B))
+ (x : τ (Obj K)) (u : τ (Obj (@Fibre_cat K E x))) ⊢
+ @fapp1_fapp0 (@Sigma_cat K E) B F (Struct_sigma x u) (Struct_sigma x u) (@id (@Sigma_cat K E) (Struct_sigma x u))
+ ≡ @id B (@fapp0 (@Sigma_cat K E) B F (Struct_sigma x u));
+
+assert [K B : Cat] (E : τ (Catd K)) (F G : τ (Functor (@Sigma_cat K E) B))
+ (U : τ (@StrictTransfor (@Sigma_cat K E) B F G))
+ (x y : τ (Obj K)) (u : τ (Obj (@Fibre_cat K E x)))
+ (v : τ (Obj (@Fibre_cat K E y))) (p : τ (Hom (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v))) ⊢
+ @native_whisker_laxity (TotalOp_cat (@Sigma_cat K E)) (TotalOp_cat B)
+    (@TotalOp_func (@Sigma_cat K E) B G) (@TotalOp_func (@Sigma_cat K E) B F)
+    (@TotalOp_transf (@Sigma_cat K E) B F G (@strict_transfor (@Sigma_cat K E) B F G U))
+    (Struct_sigma y v) (Struct_sigma x u) p
+ ≡ @id (Hom_cat (TotalOp_cat B) (@fapp0 (@Sigma_cat K E) B G (Struct_sigma y v)) (@fapp0 (@Sigma_cat K E) B F (Struct_sigma x u)))
+    (@tapp1_fapp0 (@Sigma_cat K E) B F G (Struct_sigma x u) (Struct_sigma y v) (@strict_transfor (@Sigma_cat K E) B F G U) p);

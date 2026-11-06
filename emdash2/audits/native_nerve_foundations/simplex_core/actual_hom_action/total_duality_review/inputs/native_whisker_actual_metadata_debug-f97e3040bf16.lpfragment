@@ -1,0 +1,9 @@
+require open emdash.emdash3_2;
+flag "print_implicits" off;
+flag "print_domains" off;
+debug +q;
+// reference_actual_endpoints
+compute λ (A B : Cat) (F G : τ (Functor A B)) (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A)) (p : τ (Hom A x y)),
+ @tapp0_fapp0 (TotalOp_cat (Hom_cat A y y)) (TotalOp_cat (Hom_cat B (fapp0 F x) (fapp0 G y))) (@native_total_whisker_lhs A B F G (@strict_transfor A B F G U) y x y p) (@native_total_whisker_rhs A B F G (@strict_transfor A B F G U) y x y p) (@id A y) (@native_total_post_whisker A B F G (@strict_transfor A B F G U) y x y p);
+
+debug -q;

@@ -1,0 +1,36 @@
+/* Point observations of the already proved whole context equations. */
+require open emdash.native_total_precomp_generic_paths;
+
+symbol native_total_precomp_accum_point_path [A B : Cat] (F : τ (Functor A B))
+ (w : τ (Obj B)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ [v : τ (Obj B)] (h : τ (Hom B (fapp0 F y) v)) (r : τ (Hom B v w))
+ : τ (@= (Obj (TotalOp_cat (Hom_cat B (fapp0 F x) w)))
+    (@hom_precomp_along_fapp0 B B (@id_func B) w (fapp0 F x) v
+      (@comp_fapp0 B (fapp0 F x) (fapp0 F y) v h (@fapp1_fapp0 A B F x y p)) r)
+    (@hom_postcomp_fapp0 (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) w y x p
+      (@hom_precomp_along_fapp0 B B (@id_func B) w (fapp0 F y) v h r)))
+≔ @eq_ap
+    (Functor (TotalOp_cat (Hom_cat B v w)) (TotalOp_cat (Hom_cat B (fapp0 F x) w)))
+    (Obj (TotalOp_cat (Hom_cat B (fapp0 F x) w)))
+    (λ H, @fapp0 (TotalOp_cat (Hom_cat B v w))
+      (TotalOp_cat (Hom_cat B (fapp0 F x) w)) H r)
+    _ _ (@native_total_precomp_accum_path A B F w x y p v h);
+
+symbol native_total_precomp_intertwiner_context_point_path [A B : Cat]
+ (G : τ (Functor A B)) (X : τ (Obj A)) [Z Y : τ (Obj A)]
+ (g : τ (Hom A Z Y)) (W : τ (Obj B)) (e : τ (Hom B W (fapp0 G Z)))
+ (f : τ (Hom A Y X))
+ : τ (@= (Obj (TotalOp_cat (Hom_cat B W (fapp0 G X))))
+    (@hom_precomp_along_fapp0 B B (@id_func B) (fapp0 G X) W (fapp0 G Y)
+      (@comp_fapp0 B W (fapp0 G Z) (fapp0 G Y) (@fapp1_fapp0 A B G Z Y g) e)
+      (@fapp1_fapp0 A B G Y X f))
+    (@hom_precomp_along_fapp0 B B (@id_func B) (fapp0 G X) W (fapp0 G Z) e
+      (@fapp1_fapp0 A B G Z X
+        (@hom_postcomp_fapp0 (TotalOp_cat A) (TotalOp_cat A)
+          (@id_func (TotalOp_cat A)) X Y Z g f))))
+≔ @eq_ap
+    (Functor (TotalOp_cat (Hom_cat A Y X)) (TotalOp_cat (Hom_cat B W (fapp0 G X))))
+    (Obj (TotalOp_cat (Hom_cat B W (fapp0 G X))))
+    (λ H, @fapp0 (TotalOp_cat (Hom_cat A Y X))
+      (TotalOp_cat (Hom_cat B W (fapp0 G X))) H f)
+    _ _ (@native_total_precomp_intertwiner_context_path A B G X Z Y g W e);

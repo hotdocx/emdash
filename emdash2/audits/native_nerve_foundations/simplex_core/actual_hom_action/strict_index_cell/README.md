@@ -6,8 +6,10 @@ Parent: [whole strict-input index square](../strict_index_naturality/README.md)
 Evidence: [exact sources, receipts and replay](../verification.json)
 
 Current continuation: [the total-duality review](../total_duality_review/README.md)
-retains this runtime checkpoint. Its further Cartesian-image bridge is
-unselected after a unit regression and the unsuccessful native retry.
+extends this runtime checkpoint through the selected capped projection and
+erased-dual-source normality. Its earlier Cartesian-image bridge and eager
+whole-extraction variants remain unselected. Follow that review for the current
+source boundary; the original specialized raw-index observation remains open.
 
 ## Selected construction
 
@@ -58,9 +60,9 @@ The [native higher-tail retry](native_pending.lpfragment) passes the new
 controls and reaches the actual reconstruction equation, which still fails.
 Its remaining expression includes total-dual index components and the
 self-comma action. An unreduced printed subterm is not evidence by itself
-for a new rule. The next test should compare the already implemented
-TotalOp_cart_func_func/native_total_cart_transf with the ordinary total-dual
-view, including structured source categories and the actual native consumer.
+for a new rule. The then-planned Cartesian/ordinary total-dual comparison and subsequent
+capped continuation are recorded in the current review above. Its selected
+units do not close the specialized raw-index annotation or native inverse.
 No native inverse is supplied.
 
 Six additional critical-pair reports are recorded against the previous

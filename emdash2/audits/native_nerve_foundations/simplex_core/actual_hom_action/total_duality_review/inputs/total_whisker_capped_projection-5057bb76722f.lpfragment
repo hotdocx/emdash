@@ -1,0 +1,7 @@
+// Keep the actual whole extraction head. Its existing component ladder
+// reaches this capped owner, which reads the derived whole reference with
+// its canonical endpoints. No arbitrary supplied modification is collapsed.
+rule @fdapp1_int_cell _ _ _
+    (@tapp1_at_transf _ _ _ _ $X (@TotalOp_transf $A $B $F $G $epsilon))
+    $Y $Z $g $f
+  ↪ @native_total_whisker_cell_explicit $A $B $F $G $epsilon $X $Z $Y $g $f;

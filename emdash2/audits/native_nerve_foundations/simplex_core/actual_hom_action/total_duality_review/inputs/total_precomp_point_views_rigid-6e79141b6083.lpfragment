@@ -1,0 +1,24 @@
+// Capped observations of the proved total-precomposition context equations.
+// Projection has erased the whole-functor pattern; retain all original data.
+unif_rule @hom_postcomp_fapp0 $D $C $H $w $y $x $p
+    (@hom_precomp_along_fapp0 $B $B (@id Cat_cat $B) $w0 $u $v $h $r)
+  ≡ @hom_precomp_along_fapp0 $B0 $B0 (@id Cat_cat $B0) $w1 $u1 $v1 $k $r1
+  ↪ [ $B ≡ TotalOp_cat $D; $B0 ≡ $B; $w0 ≡ $w; $w1 ≡ $w;
+      $u ≡ @fapp0 $C $D $H $y; $u1 ≡ @fapp0 $C $D $H $x;
+      $v1 ≡ $v; $r1 ≡ $r;
+      $k ≡ @comp_fapp0 $B $u1 $u $v $h
+        (@fapp1_fapp0 (TotalOp_cat $C) $B (@TotalOp_func $C $D $H) $x $y $p) ];
+
+// Keep the composite arrow as a real discriminator. A variable in this
+// position overmatches unrelated reflexive precomposition comparisons.
+unif_rule @hom_precomp_along_fapp0 $B $B (@id Cat_cat $B) $GX $W $GY
+    (@comp_fapp0 $B $W $GZ $GY (@fapp1_fapp0 $A $B $G $Z $Y $g) $e)
+    (@fapp1_fapp0 $A $B $G $Y $X $f)
+  ≡ @hom_precomp_along_fapp0 $B1 $B1 (@id Cat_cat $B1) $GX1 $W1 $GZ1 $e0
+    (@fapp1_fapp0 $A1 $B1 $G1 $Z1 $X1
+      (@hom_postcomp_fapp0 $C $C (@id Cat_cat $C) $X2 $Y1 $Z2 $g0 $f0))
+  ↪ [ $B1 ≡ $B; $A1 ≡ $A; $G1 ≡ $G;
+      $X1 ≡ $X; $X2 ≡ $X; $Y1 ≡ $Y; $Z1 ≡ $Z; $Z2 ≡ $Z; $C ≡ TotalOp_cat $A;
+      $GX ≡ @fapp0 $A $B $G $X; $GX1 ≡ $GX;
+      $GY ≡ @fapp0 $A $B $G $Y; $GZ ≡ @fapp0 $A $B $G $Z;
+      $GZ1 ≡ $GZ; $W1 ≡ $W; $f0 ≡ $f; $g0 ≡ $g; $e0 ≡ $e ];

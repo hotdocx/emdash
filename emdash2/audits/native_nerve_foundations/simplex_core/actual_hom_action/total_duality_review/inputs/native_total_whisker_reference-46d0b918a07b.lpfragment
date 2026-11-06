@@ -1,0 +1,22 @@
+require open emdash.emdash3_2;
+
+// The identity observation retains the original extracted cell, not a new id.
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (Z Y : τ (Obj A))
+ (g : τ (Hom A Z Y)) ⊢
+ @tapp0_fapp0 _ _ _ _ (@id A Y)
+    (@native_total_post_whisker A B F G epsilon Y Z Y g)
+ ≡ @native_total_laxity_value A B F G epsilon Z Y g;
+
+// An unrelated parallel cell cannot replace the extracted naturality.
+assertnot [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (Z Y : τ (Obj A))
+ (g : τ (Hom A Z Y))
+ (theta : τ (Hom (Hom_cat B (fapp0 F Z) (fapp0 G Y))
+    (@comp_fapp0 B (fapp0 F Z) (fapp0 G Z) (fapp0 G Y)
+      (@fapp1_fapp0 A B G Z Y g) (@tapp0_fapp0 A B F G Z epsilon))
+    (@comp_fapp0 B (fapp0 F Z) (fapp0 F Y) (fapp0 G Y)
+      (@tapp0_fapp0 A B F G Y epsilon) (@fapp1_fapp0 A B F Z Y g)))) ⊢
+ @tapp0_fapp0 _ _ _ _ (@id A Y)
+    (@native_total_post_whisker A B F G epsilon Y Z Y g)
+ ≡ @native_total_two_cell_read B (fapp0 F Z) (fapp0 G Y) _ _ theta;

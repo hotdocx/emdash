@@ -1,0 +1,72 @@
+/* Whole/capped normality at all existing erased duality identity profiles. */
+require open emdash.native_total_whisker_capped_controls;
+
+// dimension-one transpose.
+assert [K : Cat] [E D : τ (Catd (Op_cat K))] (FF : τ (@Functord (Op_cat K) E D))
+ (x : τ (Obj K)) ⊢
+ @functord_laxity_transf (Op_cat K) E D FF x x (@id K x)
+ ≡ @id (Functor_cat (@Fibre_cat (Op_cat K) E x) (@Fibre_cat (Op_cat K) D x))
+    (@Fibre_func (Op_cat K) E D FF x);
+assert [K : Cat] [E D : τ (Catd (Op_cat K))] (FF : τ (@Functord (Op_cat K) E D))
+ (x : τ (Obj K)) (u : τ (Obj (@Fibre_cat (Op_cat K) E x))) ⊢
+ @fdapp1_int_cell (Op_cat K) E D FF x x (@id K x) u
+ ≡ @id (@Fibre_cat (Op_cat K) D x)
+    (@fapp0 (@Fibre_cat (Op_cat K) E x) (@Fibre_cat (Op_cat K) D x)
+      (@Fibre_func (Op_cat K) E D FF x) u);
+
+// higher reversal.
+assert [K : Cat] [E D : τ (Catd (CoAbove2_cat K))] (FF : τ (@Functord (CoAbove2_cat K) E D))
+ (x : τ (Obj K)) ⊢
+ @functord_laxity_transf (CoAbove2_cat K) E D FF x x (@id K x)
+ ≡ @id (Functor_cat (@Fibre_cat (CoAbove2_cat K) E x) (@Fibre_cat (CoAbove2_cat K) D x))
+    (@Fibre_func (CoAbove2_cat K) E D FF x);
+assert [K : Cat] [E D : τ (Catd (CoAbove2_cat K))] (FF : τ (@Functord (CoAbove2_cat K) E D))
+ (x : τ (Obj K)) (u : τ (Obj (@Fibre_cat (CoAbove2_cat K) E x))) ⊢
+ @fdapp1_int_cell (CoAbove2_cat K) E D FF x x (@id K x) u
+ ≡ @id (@Fibre_cat (CoAbove2_cat K) D x)
+    (@fapp0 (@Fibre_cat (CoAbove2_cat K) E x) (@Fibre_cat (CoAbove2_cat K) D x)
+      (@Fibre_func (CoAbove2_cat K) E D FF x) u);
+
+// total reversal.
+assert [K : Cat] [E D : τ (Catd (CoAbove2_cat (Op_cat K)))] (FF : τ (@Functord (CoAbove2_cat (Op_cat K)) E D))
+ (x : τ (Obj K)) ⊢
+ @functord_laxity_transf (CoAbove2_cat (Op_cat K)) E D FF x x (@id K x)
+ ≡ @id (Functor_cat (@Fibre_cat (CoAbove2_cat (Op_cat K)) E x) (@Fibre_cat (CoAbove2_cat (Op_cat K)) D x))
+    (@Fibre_func (CoAbove2_cat (Op_cat K)) E D FF x);
+assert [K : Cat] [E D : τ (Catd (CoAbove2_cat (Op_cat K)))] (FF : τ (@Functord (CoAbove2_cat (Op_cat K)) E D))
+ (x : τ (Obj K)) (u : τ (Obj (@Fibre_cat (CoAbove2_cat (Op_cat K)) E x))) ⊢
+ @fdapp1_int_cell (CoAbove2_cat (Op_cat K)) E D FF x x (@id K x) u
+ ≡ @id (@Fibre_cat (CoAbove2_cat (Op_cat K)) D x)
+    (@fapp0 (@Fibre_cat (CoAbove2_cat (Op_cat K)) E x) (@Fibre_cat (CoAbove2_cat (Op_cat K)) D x)
+      (@Fibre_func (CoAbove2_cat (Op_cat K)) E D FF x) u);
+
+// dimension-two reversal.
+assert [K : Cat] [E D : τ (Catd (CoAt2_cat K))] (FF : τ (@Functord (CoAt2_cat K) E D))
+ (x : τ (Obj K)) ⊢
+ @functord_laxity_transf (CoAt2_cat K) E D FF x x (@id K x)
+ ≡ @id (Functor_cat (@Fibre_cat (CoAt2_cat K) E x) (@Fibre_cat (CoAt2_cat K) D x))
+    (@Fibre_func (CoAt2_cat K) E D FF x);
+assert [K : Cat] [E D : τ (Catd (CoAt2_cat K))] (FF : τ (@Functord (CoAt2_cat K) E D))
+ (x : τ (Obj K)) (u : τ (Obj (@Fibre_cat (CoAt2_cat K) E x))) ⊢
+ @fdapp1_int_cell (CoAt2_cat K) E D FF x x (@id K x) u
+ ≡ @id (@Fibre_cat (CoAt2_cat K) D x)
+    (@fapp0 (@Fibre_cat (CoAt2_cat K) E x) (@Fibre_cat (CoAt2_cat K) D x)
+      (@Fibre_func (CoAt2_cat K) E D FF x) u);
+
+// A supplied modification is not the actual intrinsic action.
+assertnot [K : Cat] [E D : τ (Catd (CoAbove2_cat (Op_cat K)))] (FF : τ (@Functord (CoAbove2_cat (Op_cat K)) E D))
+ (eta : τ (@Transfd (CoAbove2_cat (Op_cat K)) E
+    (fapp0 (Homd_target_index_func (CoAbove2_cat (Op_cat K))) (@Homd_coeff_diagram (CoAbove2_cat (Op_cat K)) E))
+    (@fdapp1_projection_target (CoAbove2_cat (Op_cat K)) E D FF) (@fdapp1_projection_source (CoAbove2_cat (Op_cat K)) E)))
+ (x : τ (Obj K)) ⊢
+ @fdapp1_comma_projection_transf (CoAbove2_cat (Op_cat K)) E D FF eta x x (@id K x)
+ ≡ @id (Functor_cat (@Fibre_cat (CoAbove2_cat (Op_cat K)) E x) (@Fibre_cat (CoAbove2_cat (Op_cat K)) D x))
+    (@Fibre_func (CoAbove2_cat (Op_cat K)) E D FF x);
+
+// A nonidentity loop retains its directed comparison, even for constant families.
+assertnot [K A B : Cat]
+ (FF : τ (@Functord (CoAbove2_cat (Op_cat K)) (@Const_catd (CoAbove2_cat (Op_cat K)) A) (@Const_catd (CoAbove2_cat (Op_cat K)) B)))
+ (x : τ (Obj K)) (p : τ (Hom (CoAbove2_cat (Op_cat K)) x x)) ⊢
+ @functord_laxity_transf (CoAbove2_cat (Op_cat K)) (@Const_catd (CoAbove2_cat (Op_cat K)) A) (@Const_catd (CoAbove2_cat (Op_cat K)) B) FF x x p
+ ≡ @id (Functor_cat A B)
+    (@Fibre_func (CoAbove2_cat (Op_cat K)) (@Const_catd (CoAbove2_cat (Op_cat K)) A) (@Const_catd (CoAbove2_cat (Op_cat K)) B) FF x);

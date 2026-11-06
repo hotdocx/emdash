@@ -1,0 +1,21 @@
+require open emdash.emdash3_2;
+flag "print_implicits" on;
+flag "print_domains" off;
+
+symbol native_metadata_inferred [A B : Cat] [F G : τ (Functor A B)] (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A)) (p : τ (Hom A x y))
+≔ @tapp0_fapp0 (TotalOp_cat (Hom_cat A y y)) (TotalOp_cat (Hom_cat B (fapp0 F x) (fapp0 G y))) _ _ (@id A y) (@native_total_post_whisker A B F G (@strict_transfor A B F G U) y x y p);
+
+print native_metadata_inferred;
+compute native_metadata_inferred;
+
+symbol native_metadata_reference [A B : Cat] [F G : τ (Functor A B)] (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A)) (p : τ (Hom A x y))
+≔ @tapp0_fapp0 (TotalOp_cat (Hom_cat A y y)) (TotalOp_cat (Hom_cat B (fapp0 F x) (fapp0 G y))) (@TotalOp_func (Hom_cat A y y) (Hom_cat B (fapp0 F x) (fapp0 G y)) (@native_laxity_post_curve A B G y y (fapp0 F x) (@comp_fapp0 B (fapp0 F x) (fapp0 F y) (fapp0 G y) (@tapp0_fapp0 A B F G y (@strict_transfor A B F G U)) (@fapp1_fapp0 A B F x y p)))) (@TotalOp_func (Hom_cat A y y) (Hom_cat B (fapp0 F x) (fapp0 G y)) (@native_laxity_post_curve A B G y y (fapp0 F x) (@comp_fapp0 B (fapp0 F x) (fapp0 G x) (fapp0 G y) (@fapp1_fapp0 A B G x y p) (@tapp0_fapp0 A B F G x (@strict_transfor A B F G U))))) (@id A y) (@native_total_post_whisker A B F G (@strict_transfor A B F G U) y x y p);
+
+print native_metadata_reference;
+compute native_metadata_reference;
+
+symbol native_metadata_intrinsic [A B : Cat] [F G : τ (Functor A B)] (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A)) (p : τ (Hom A x y))
+≔ @tapp0_fapp0 (TotalOp_cat (Hom_cat A y y)) (TotalOp_cat (Hom_cat B (fapp0 F x) (fapp0 G y))) (@native_total_whisker_lhs A B F G (@strict_transfor A B F G U) y x y p) (@native_total_whisker_rhs A B F G (@strict_transfor A B F G U) y x y p) (@id A y) (@native_total_post_whisker A B F G (@strict_transfor A B F G U) y x y p);
+
+print native_metadata_intrinsic;
+compute native_metadata_intrinsic;

@@ -1,10 +1,11 @@
 # Total-duality extraction review
 
 Date: 2026-11-05
-Status: exact whole intrinsic formation and coupled comparison support qualified; runtime extraction and native reconstruction remain open
+Status: capped total-dual extraction and dual-source normality qualified in the audit; native reconstruction remains open
 Parent: [strict-input intrinsic index cell](../strict_index_cell/README.md)
 Evidence: [checked inputs, operations, outcomes and receipts](verification.json)
-Native audit runtime baseline: `ca3c7ad3`; unchanged by this review
+Comparison baseline: `ca3c7ad3`. Selected audit runtime: `capped-projection-integration`.
+Production, main, book and frontend source pins are unchanged.
 
 ## Qualified proof support
 
@@ -182,12 +183,79 @@ A separate full normalization diagnostic failed allocation under the unchanged
 `20261106T012129Z-cb4af1beb12242258cd50c0a61157a84`. It produced no completed
 normal form and supplies no mathematical counterexample.
 
-Next compare the direct reference, whole intrinsic projection and capped
-intrinsic projection on the same strict input in a small scope. Resolve that
-concrete observation-order discrepancy before another native reconstruction
-retry. Do not repeat full native normal-form expansion, infer missing rules
-from unreduced printed terms, supply an inverse or change global identity
-anchors. Production, main and the accepted runtime remain unchanged.
+The bounded route comparison and its selected continuation are recorded
+below. Both eager whole-extraction variants above remain unselected. Do not
+repeat full native normal-form expansion or infer a missing rule from an
+unreduced printout.
+
+## Selected capped projection and erased-source normality
+
+Eight fully bound observations isolated the unit discrepancy: the reference
+cell evaluates to the original strict identity with its reference endpoints,
+but to the alternate opposite-postcomposition form with the intrinsic
+endpoints. The inferred-term and query-local rewrite traces retain this
+diagnostic boundary; they do not establish a checker defect. No checker or
+tooling change was made.
+
+The selected construction keeps `fdapp1_comma_projection_transf` as the
+existing whole owner. Its component ladder reaches `fdapp1_int_cell`; the
+[new capped projection](inputs/total_whisker_capped_projection-5057bb76722f.lpfragment)
+evaluates the [derived whole reference](inputs/total_whisker_component_owner-18782557ba76.lpfragment)
+at its canonical endpoints. It does not eagerly unfold the whole extraction
+or supply an independent comparison cell.
+
+Two point companions of the proved whole equations are needed after
+evaluation erases the whole-functor pattern. Their proofs pass **before**
+the point views are installed. The raw formulation needed the existing
+`native_total_post_read` to make the total-dual arrow reading explicit;
+proof opacity and explicit whole endpoints alone did not repair it. A first
+same-head unifier was too broad and forced Y=Z in an existing proof. The
+[selected point views](inputs/total_precomp_point_views_rigid-6e79141b6083.lpfragment)
+require the actual G[g]∘e composite as a rigid discriminator and retain every
+arrow. The prior proofs, reflexivity observations, changed-arrow rejection
+controls and exact capped formation then pass.
+
+The whole dual-base identity assertion also failed on the unchanged
+comparison-only baseline, receipt
+`20261106T023559Z-017c9732f63a425783d4f62935ca4063`. Existing duality rules
+erase the identity's source tag. The [normality instances](inputs/intrinsic_dual_source_units-8f20b7a4a452.lpfragment)
+handle Op(K), R(K), R(Op(K)) and CoAt2(K), at both whole and capped owners.
+Their whole clauses require the actual intrinsic action. Arbitrary supplied
+modifications and nonidentity loop comparisons are not replaced by identities.
+This extends the existing unit computation; it does not impose strict
+naturality on nonidentity arrows or change the global identity representation.
+
+The selected scope passes both projection routes, the inherited strict
+total-dual unit, the original general lax cell, whole base-identity normality,
+and the four explicit source presentations. A separate Sigma-source check
+passes strict functor identity and the total-dual strict-transformation unit.
+There is no new primitive, universe, opaque operational witness or equality
+argument. The former helper modules now re-export the core definitions and
+retain their assertions, avoiding a second copy of the operational bodies.
+
+Qualification:
+
+- `capped-projection-units`: **18 inputs, 62.934s / 311,380 KiB**.
+- `capped-projection-integration`: **252 inputs, 226.551s / 1,587,984 KiB**,
+  receipt `20261106T025721Z-95cd345c4cf7476e90411ecf80407723`.
+- `capped-projection-sigma-units`: **3 inputs, 65.779s / 308,724 KiB**.
+
+The coupled warning inventory has 2,852 critical-pair reports, versus 2,802
+in the preceding scope; 181 replaceable patterns and no parser issues are
+unchanged. The 50 added reports comprise 20 same-owner intrinsic-cell
+overlaps, 24 intrinsic-cell/identity overlaps and six category-duality
+normalization overlaps. Typed whole/capped unit, variance, supplied-data and
+nonidentity controls cover the intended paths. This is not a general
+confluence certificate or production-promotion qualification. The earlier
+specialized strict-view-erasing and raw-index annotation boundaries remain.
+
+**The original native higher reconstruction still fails**, with all the new
+unit tests and original noncollapse control included, in 117.702s; receipt
+`20261106T024417Z-8a64187151a94750a6f8fc6b9a7b9c0c`. No native inverse is
+supplied. Next isolate the Op_cat(Cat_cart) strict-index naturality observation
+and its identity/strict-view projection joins in the actual native consumer.
+Carry forward the generic and Sigma-source unit checks; do not infer a Sigma
+identity redesign from the unresolved reconstruction expression.
 
 ## Replay and ownership
 
@@ -203,6 +271,7 @@ python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/t
 python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/total_duality_review/replay.py --mode whole-whisker --assemble-only
 python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/total_duality_review/replay.py --mode whisker-whole-boundary-paths --assemble-only
 python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/total_duality_review/replay.py --mode whisker-context-integration --assemble-only
+python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/total_duality_review/replay.py --mode capped-projection-integration --assemble-only
 ```
 
 The 180s/2GiB focused profile, serial guard, 64MiB file limit, no-swap policy

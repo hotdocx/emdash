@@ -1,0 +1,44 @@
+/* Stable whole owner with whole-first and capped-first observations. */
+require open emdash.native_strict_index_cell_controls;
+
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X Z Y : τ (Obj A))
+ (g : τ (Hom A Z Y)) (f : τ (Hom A Y X)) ⊢
+ @tapp1_post_laxity_cell (TotalOp_cat A) (TotalOp_cat B) (@TotalOp_func A B G) (@TotalOp_func A B F) (@TotalOp_transf A B F G epsilon) X Y Z g f
+ ≡ @native_total_whisker_cell_explicit A B F G epsilon X Z Y g f;
+
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X Z Y : τ (Obj A))
+ (g : τ (Hom A Z Y)) (f : τ (Hom A Y X)) ⊢
+ @fdapp1_int_cell (TotalOp_cat A) (@hom_ (TotalOp_cat A) (TotalOp_cat A) (@id_func (TotalOp_cat A)) X) (@hom_ (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) (fapp0 G X)) (@tapp1_at_transf (TotalOp_cat A) (TotalOp_cat B) (@TotalOp_func A B G) (@TotalOp_func A B F) X (@TotalOp_transf A B F G epsilon)) Y Z g f
+ ≡ @native_total_whisker_cell_explicit A B F G epsilon X Z Y g f;
+
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (Z Y : τ (Obj A)) (g : τ (Hom A Z Y)) ⊢
+ @native_whisker_laxity (TotalOp_cat A) (TotalOp_cat B)
+    (@TotalOp_func A B G) (@TotalOp_func A B F)
+    (@TotalOp_transf A B F G epsilon) Y Z g
+ ≡ @native_total_laxity_value A B F G epsilon Z Y g;
+
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X Y : τ (Obj A)) ⊢
+ @tapp1_post_laxity_transf (TotalOp_cat A) (TotalOp_cat B)
+    (@TotalOp_func A B G) (@TotalOp_func A B F)
+    (@TotalOp_transf A B F G epsilon) X Y Y (@id (TotalOp_cat A) Y)
+ ≡ @id (Functor_cat (Hom_cat (TotalOp_cat A) X Y)
+      (Hom_cat (TotalOp_cat B) (fapp0 G X) (fapp0 F Y)))
+    (@tapp1_func (TotalOp_cat A) (TotalOp_cat B)
+      (@TotalOp_func A B G) (@TotalOp_func A B F) X Y
+      (@TotalOp_transf A B F G epsilon));
+
+// An unrelated parallel cell cannot replace the extracted naturality.
+assertnot [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (Z Y : τ (Obj A))
+ (g : τ (Hom A Z Y))
+ (theta : τ (Hom (Hom_cat B (fapp0 F Z) (fapp0 G Y))
+    (@comp_fapp0 B (fapp0 F Z) (fapp0 G Z) (fapp0 G Y)
+      (@fapp1_fapp0 A B G Z Y g) (@tapp0_fapp0 A B F G Z epsilon))
+    (@comp_fapp0 B (fapp0 F Z) (fapp0 F Y) (fapp0 G Y)
+      (@tapp0_fapp0 A B F G Y epsilon) (@fapp1_fapp0 A B F Z Y g)))) ⊢
+ @native_whisker_laxity (TotalOp_cat A) (TotalOp_cat B) (@TotalOp_func A B G) (@TotalOp_func A B F) (@TotalOp_transf A B F G epsilon) Y Z g
+ ≡ @native_total_two_cell_read B (fapp0 F Z) (fapp0 G Y) _ _ theta;
