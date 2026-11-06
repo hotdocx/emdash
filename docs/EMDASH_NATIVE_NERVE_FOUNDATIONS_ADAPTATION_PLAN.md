@@ -136,6 +136,14 @@ The selected audit mode is `capped-projection-integration`. No new primitive,
 operational proof payload, global identity representation or production
 change is introduced; both eager whole-extraction variants remain unselected.
 
+The [fixed-side filler reference](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/native_filler_action/README.md)
+now derives a whole H→Hom_N(C)(q,r) inclusion from the two existing Sigma
+inclusions. Both higher images have the same actual native Hom type; their
+reconstruction comparison still fails even with both side arrows fixed.
+Follow the existing intrinsic index action of the native universal constructor;
+do not substitute an inverse rule or make the failed simpler tail annotation
+a prerequisite. The original moving-boundary obligation remains open.
+
 The native higher reconstruction still fails with all these controls included.
 Follow the [bounded computational reassessment](EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md):
 first trace the native universal constructor's whole higher-filler action in

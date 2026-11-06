@@ -1,0 +1,40 @@
+/* Actual fixed-side filler category enters the native Hom through two
+   existing Sigma-Hom fibre inclusions. No proxy Hom category or equation input. */
+require open emdash.native_actual_graph_higher;
+
+symbol native_fixed_filler_func [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ : τ (Functor (@homdc_square_fibre C x x1 y y1 u v a b)
+    (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v)))
+≔ let va : τ (Hom C x y1) ≔ @hom_precomp_along_fapp0 C C (@id_func C) y1 x x1 a v in
+  @comp_cat_fapp0
+    (@homdc_square_fibre C x x1 y y1 u v a b)
+    (Hom_cat (@PathOut_cat C x) (Struct_sigma y u) (Struct_sigma y1 va))
+    (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v))
+    (@TotalOp_func
+      (Hom_cat (@Fibre_cat (TotalOp_cat C) (native_reconstruction_coeff C) x)
+        (fapp0 (@catd_transport_func (TotalOp_cat C) (native_reconstruction_coeff C) x1 x a)
+          (Struct_sigma y1 v)) (Struct_sigma y u))
+      (Hom_cat (native_reconstruction_total C)
+        (Struct_sigma x1 (Struct_sigma y1 v)) (Struct_sigma x (Struct_sigma y u)))
+      (@nerve_sigma_arrow_fibre_func (TotalOp_cat C) (native_reconstruction_coeff C)
+        x1 x (Struct_sigma y1 v) (Struct_sigma y u) a))
+    (@nerve_sigma_arrow_fibre_func C (@Rep_catd C x)
+      y y1 u va b);
+
+assert [C : Cat] (x y x1 y1 : τ (Obj C))
+ (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b))) ⊢
+ @fapp0 _ _ (@native_fixed_filler_func C x y x1 y1 u v a b) alpha
+ ≡ @lax_square C x x1 y y1 u v a b alpha;
+
+// A free higher filler, with the two side arrows fixed.
+assert [C : Cat] (x y x1 y1 : τ (Obj C))
+ (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (theta : τ (Hom (@homdc_square_fibre C x x1 y y1 u v a b) alpha beta)) ⊢
+ sigma_Fst (@fapp1_fapp0 _ _ (@native_fixed_filler_func C x y x1 y1 u v a b) alpha beta theta)
+ ≡ @id (Hom_cat C x x1) a;

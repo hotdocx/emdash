@@ -75,6 +75,47 @@ retains the actual higher filler. If a projection is missing, develop it at
 that constructor through the existing Sigma/Homd owners. Do not declare the
 reconstruction inverse as its replacement.
 
+## Fixed-side higher-filler isolation
+
+The [native filler audit](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/native_filler_action/README.md)
+now constructs a whole inclusion with the two side arrows fixed. Write
+q=(x,y,u), r=(x′,y′,v), a:x→x′, b:y→y′ and
+
+```text
+H = Hom_(Hom_C(x,y′))(b∘u, v∘a)
+J : H → Hom_N(C)(q,r)
+J[α] = (a,(b,α)).
+```
+
+J is a composite of two existing Sigma-Hom fibre inclusions, with the outer
+one read through total duality. It uses the actual PathOut Hom and native Hom;
+no proxy higher category, new primitive, rule, or operational proof is added.
+Its object computation, first higher boundary and changed-filler control pass.
+Both J[Θ] and the reconstruction's image of J[Θ] have the same explicit native
+next-Hom type. Reconstruction recovers J[α] at objects, but the higher equality
+still fails, including at proof time. Thus moving side arrows are not needed
+to reproduce the gap. The original moving-boundary test remains required.
+
+An attempted simpler type for the nested tail fails separately: transport
+along an erased-source identity remains in its expanded endpoint. The actual
+native Hom comparison bypasses that annotation. Do not turn its repair into
+another prerequisite or mistake the annotation failure for the higher equation.
+
+The failed higher comparison retains the intrinsic index transformation
+`fdapp1_int_presheaf_arrow(tapp1_at_transf(ε_native,q),…)`; a later extraction
+acts on a postcomposition of that index transformation. This is a location
+to inspect, not proof that the printed residual is a normal form or that a
+new generic law is necessary. The earlier scalar native filler clause does
+not specify this whole changing-index computation. A next repair must expose
+the native constructor's coherent action through that existing index owner,
+or derive it from the actual Sigma structure. It must then pass the fixed-side
+test and the original moving-boundary consumer. Do not install J's reconstruction
+equation, a graph inverse, or a point rule for Θ as a substitute.
+
+This tranche qualifies a smaller whole reference and isolates the remaining
+obligation; it does not advance the inverse's acceptance status. Keep the
+working foundations and full milestone scope unchanged.
+
 ## Bounded continuation
 
 1. **Audit the actual higher filler action.** Trace the canonical native

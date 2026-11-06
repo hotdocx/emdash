@@ -1,0 +1,26 @@
+/* Actual native Hom comparison: no simplification of its dependent tail type. */
+require open emdash.native_fixed_filler_embedding_prefix;
+
+symbol native_fixed_graph_func [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ : τ (Functor (@homdc_square_fibre C x x1 y y1 u v a b)
+    (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v)))
+≔ @comp_cat_fapp0 _ _ _
+    (@native_current_graph_hom C x y x1 y1 u v)
+    (@native_fixed_filler_func C x y x1 y1 u v a b);
+
+assertnot [C : Cat] (x y x1 y1 : τ (Obj C))
+ (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (theta theta2 : τ (Hom (@homdc_square_fibre C x x1 y y1 u v a b) alpha beta)) ⊢
+ @fapp1_fapp0 _ _ (@native_fixed_filler_func C x y x1 y1 u v a b) alpha beta theta
+ ≡ @fapp1_fapp0 _ _ (@native_fixed_filler_func C x y x1 y1 u v a b) alpha beta theta2;
+
+assert [C : Cat] (x y x1 y1 : τ (Obj C))
+ (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+⊢ @fapp0 _ _ (@native_fixed_graph_func C x y x1 y1 u v a b) alpha
+ ≡ @lax_square C x x1 y y1 u v a b alpha;

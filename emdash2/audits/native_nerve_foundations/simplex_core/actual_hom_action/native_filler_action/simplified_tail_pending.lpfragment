@@ -1,0 +1,50 @@
+/* Typed observations of the existing nested Sigma-Hom inclusion. */
+require open emdash.native_fixed_filler_embedding_prefix;
+
+symbol native_fixed_inner_hom [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) : Cat
+≔ Hom_cat (@PathOut_cat C x) (Struct_sigma y u)
+    (Struct_sigma y1 (@hom_precomp_along_fapp0 C C (@id_func C) y1 x x1 a v));
+
+symbol native_fixed_inner_obj [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ : τ (Obj (@native_fixed_inner_hom C x y x1 y1 u v a))
+≔ @sigma_arrow C (@Rep_catd C x) y y1 u
+    (@hom_precomp_along_fapp0 C C (@id_func C) y1 x x1 a v) b alpha;
+
+symbol native_fixed_inner_cell [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (theta : τ (Hom (@homdc_square_fibre C x x1 y y1 u v a b) alpha beta))
+ : τ (Hom (@native_fixed_inner_hom C x y x1 y1 u v a)
+    (@native_fixed_inner_obj C x y x1 y1 u v a b alpha)
+    (@native_fixed_inner_obj C x y x1 y1 u v a b beta))
+≔ sigma_Snd
+    (@fapp1_fapp0 _ _ (@native_fixed_filler_func C x y x1 y1 u v a b) alpha beta theta);
+
+assert [C : Cat] (x y x1 y1 : τ (Obj C))
+ (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (theta : τ (Hom (@homdc_square_fibre C x x1 y y1 u v a b) alpha beta)) ⊢
+ sigma_Fst (@native_fixed_inner_cell C x y x1 y1 u v a b alpha beta theta)
+ ≡ @id (Hom_cat C y y1) b;
+
+symbol native_fixed_filler_tail [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (theta : τ (Hom (@homdc_square_fibre C x x1 y y1 u v a b) alpha beta))
+ : τ (Hom (@homdc_square_fibre C x x1 y y1 u v a b) alpha beta)
+≔ sigma_Snd (@native_fixed_inner_cell C x y x1 y1 u v a b alpha beta theta);
+
+assert [C : Cat] (x y x1 y1 : τ (Obj C))
+ (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (theta : τ (Hom (@homdc_square_fibre C x x1 y y1 u v a b) alpha beta)) ⊢
+ @native_fixed_filler_tail C x y x1 y1 u v a b alpha beta theta ≡ theta;
