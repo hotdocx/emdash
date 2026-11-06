@@ -1,0 +1,65 @@
+{
+  "schema": "emdash-native-structural-interface-warning-review-v1",
+  "date": "2026-11-06",
+  "scopes": {
+    "parent": {
+      "receiptId": "20261106T181312Z-45a90b7151b54b1a911814c6abd949bc",
+      "logSha256": "d906db9751e270bdedba1f7d0cda4862ef18868c12b1641576c5f8fb178e2199",
+      "inputCount": 286,
+      "categories": {
+        "replaceable pattern variable": 181,
+        "unjoinable critical pair": 2887
+      },
+      "parserIssues": {}
+    },
+    "existing_contracts": {
+      "receiptId": "20261106T201146Z-dc9ffe72fb9141a2a7929d08590b57a3",
+      "logSha256": "14c9959ee99d631cc9d41d2b133626c41f918efdfad3a257cfbc7af9a889c0de",
+      "inputCount": 55,
+      "categories": {
+        "replaceable pattern variable": 181,
+        "unjoinable critical pair": 2561
+      },
+      "parserIssues": {}
+    },
+    "eta": {
+      "receiptId": "20261106T203931Z-dc0fe77710994881997fd563304fd2d1",
+      "logSha256": "6f843e7f76db2f880de1c5eb320c2bd07a7eec6e7fe12ca8a6ecefb50d3cd083",
+      "inputCount": 23,
+      "categories": {
+        "replaceable pattern variable": 178,
+        "unjoinable critical pair": 2134
+      },
+      "parserIssues": {}
+    },
+    "integration": {
+      "receiptId": "20261106T214858Z-2e35909c252844c09699903aa5cfbd93",
+      "logSha256": "b44fd37993f9ae3e77faef8ff3f256455057bfe4cd3e19f942b1ca95f7adcad2",
+      "inputCount": 296,
+      "categories": {
+        "replaceable pattern variable": 181,
+        "unjoinable critical pair": 2887
+      },
+      "parserIssues": {}
+    }
+  },
+  "newLaw": "One proof-time native-arrow/comma eta, guarded by the actual original U_C and both endpoint functors.",
+  "runtimeBoundary": "The core file is unchanged. The older eager graph-Hom/Sigma expansion is withheld; capped beta and whole implementation comparison remain. The new eta is proof-time only.",
+  "review": [
+    "The scopes have different imports; their raw totals are not a like-for-like confluence comparison. The final coupled scope will be compared against the parent.",
+    "The canonical native total, source, target and entire lax carrier remain side conditions. The same-endpoint unrelated-carrier negative control passes.",
+    "The independent PathOut index higher normal form occurs before the eta declaration. It is not obtained from the new reconstruction law.",
+    "The first walking inverse and graph reindex/source/generator laws are reused at their recorded semantic owners, with an explicit graph dependency added to the restored Sigma owner.",
+    "Neither warning counts nor checked prefixes of failed resource runs are described as a green coupled gate. Global confluence and production promotion remain open.",
+    "The one-clause stable-Hom control advances through decoder qualification at the same 3 GiB limits. The final aggregate passes at 4 GiB; do not attribute the entire memory difference solely to that rule."
+  ],
+  "coupledDeltaFromParent": {
+    "ruleFamilyAdditions": [],
+    "ruleFamilyRemovals": [],
+    "scopeQualification": "Includes restored walking/graph contracts and import-order changes. This is a diagnostic inventory, not a confluence certificate."
+  },
+  "lhsAudit": {
+    "newInterfaceUnreviewedCompoundSlots": 0,
+    "limit": "The generic head audit is advisory. The eta guards were reviewed directly and tested with an unrelated carrier at identical endpoints."
+  }
+}

@@ -1,0 +1,29 @@
+/* Public graph projections with a stable generic Hom owner.
+   The explicit Sigma view is loaded, without forcing its runtime expansion. */
+require open emdash.native_arrow_classifier_interface;
+require open emdash.native_const_source_graph_prefix;
+
+assert [K C : Cat] (F G : τ (Functor K C)) (L : τ (@LaxTransfor K C F G))
+ (x y : τ (Obj K)) (f : τ (Hom K x y)) ⊢
+ fapp0 (@fapp1_func K (@LaxArrow_cat C) (@gray_transf_graph_func K C F G L) x y) f
+ ≡ @gray_transf_standard_square K C F G L x y f;
+
+// The same whole Hom remains iterable at a genuine higher input.
+assert [K C : Cat] (F G : τ (Functor K C)) (L : τ (@LaxTransfor K C F G))
+ (x y : τ (Obj K)) (f g : τ (Hom K x y)) (alpha : τ (Hom (Hom_cat K x y) f g)) ⊢
+ @fapp1_fapp0 _ _ (@fapp1_func K (@LaxArrow_cat C) (@gray_transf_graph_func K C F G L) x y)
+   f g alpha
+ : τ (Hom (Hom_cat (@LaxArrow_cat C)
+      (fapp0 (@gray_transf_graph_func K C F G L) x)
+      (fapp0 (@gray_transf_graph_func K C F G L) y))
+    (@gray_transf_standard_square K C F G L x y f)
+    (@gray_transf_standard_square K C F G L x y g));
+
+// Parameter retention, not a claim that every particular graph is faithful.
+assertnot [K C : Cat] (F G : τ (Functor K C)) (L : τ (@LaxTransfor K C F G))
+ (x y : τ (Obj K)) (f g : τ (Hom K x y))
+ (alpha beta : τ (Hom (Hom_cat K x y) f g)) ⊢
+ @fapp1_fapp0 _ _ (@fapp1_func K (@LaxArrow_cat C) (@gray_transf_graph_func K C F G L) x y)
+   f g alpha
+ ≡ @fapp1_fapp0 _ _ (@fapp1_func K (@LaxArrow_cat C) (@gray_transf_graph_func K C F G L) x y)
+   f g beta;

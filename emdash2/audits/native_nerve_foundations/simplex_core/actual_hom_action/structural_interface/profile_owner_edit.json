@@ -1,0 +1,6 @@
+{
+  "owner": "native_walking_observer_prefix.lp",
+  "parentSha256": "02c3e23ebe3f68043704da6f275b36990cfcf1961bb4e7ab3a9135a4ec4fb939",
+  "old": "symbol nerve_default_lax_profile [A B : Cat]\n  [F G : τ (Functor A B)] (epsilon : τ (@Transf A B F G))\n  : τ (@IsLaxTransfor A B F G epsilon)\n≔ λ Y : τ (Obj A), λ W : τ (Obj A), λ X : τ (Obj A),\n  λ h : τ (Hom A W X),\n  Struct_sigma\n    (@eq_refl\n      (Functor (Hom_cat A X Y)\n        (Hom_cat B (@fapp0 A B F W) (@fapp0 A B G Y)))\n      (@strict_transfor_pre_naturality_lhs_func A B F G epsilon Y W X h))\n    (@eq_refl\n      (Hom (Functor_cat (Hom_cat A X Y)\n        (Hom_cat B (@fapp0 A B F W) (@fapp0 A B G Y)))\n        (@strict_transfor_pre_naturality_lhs_func A B F G epsilon Y W X h)\n        (@strict_transfor_pre_naturality_rhs_func A B F G epsilon Y W X h))\n      (@strict_transfor_pre_naturality_transf A B F G epsilon Y W X h));\n\n",
+  "new": "require open emdash.native_arrow_classifier_interface;\n\n"
+}

@@ -1,0 +1,70 @@
+/* Whole reassembly at every parameter category. Definitions and proof-only
+   implications; no eta axiom or operational proof argument is introduced. */
+require open emdash.native_sigma_native_restriction;
+
+// N(C) is the existing independent Sigma-defined native arrow category.
+// G_C is the actual represented-Sigma graph, not an assumed inverse.
+symbol native_reassembly_func (K C : Cat)
+ : τ (Functor (Functor_cat K (@LaxArrow_cat C))
+              (Functor_cat K (@LaxArrow_cat C)))
+≔ @comp_cat_cov_func K (@LaxArrow_cat C) (@LaxArrow_cat C)
+    (native_reconstruction_graph C);
+
+symbol NativeSelfReassembly (C : Cat) : Grpd
+≔ @= (Functor (@LaxArrow_cat C) (@LaxArrow_cat C))
+    (native_reconstruction_graph C) (@id_func (@LaxArrow_cat C));
+
+symbol NativeFamilyReassembly (K C : Cat) : Grpd
+≔ @= (Functor (Functor_cat K (@LaxArrow_cat C))
+             (Functor_cat K (@LaxArrow_cat C)))
+    (native_reassembly_func K C) (@id_func (Functor_cat K (@LaxArrow_cat C)));
+
+// This proves a logical dependency, not NativeSelfReassembly itself.
+// The hypothesis enters only a proof, never the operational reassembly map.
+symbol native_family_reassembly_from_self [K C : Cat]
+ (eta : τ (NativeSelfReassembly C)) : τ (NativeFamilyReassembly K C)
+≔ @eq_ap (Functor (@LaxArrow_cat C) (@LaxArrow_cat C))
+    (Functor (Functor_cat K (@LaxArrow_cat C)) (Functor_cat K (@LaxArrow_cat C)))
+    (λ G, @comp_cat_cov_func K (@LaxArrow_cat C) (@LaxArrow_cat C) G)
+    (native_reconstruction_graph C) (@id_func (@LaxArrow_cat C)) eta;
+
+// Conversely, the parameter operator at K=N(C), evaluated at the identity,
+// contains exactly the original native reconstruction requirement.
+symbol native_self_reassembly_from_family [C : Cat]
+ (eta : τ (NativeFamilyReassembly (@LaxArrow_cat C) C))
+ : τ (NativeSelfReassembly C)
+≔ @eq_ap
+    (Functor (Functor_cat (@LaxArrow_cat C) (@LaxArrow_cat C))
+             (Functor_cat (@LaxArrow_cat C) (@LaxArrow_cat C)))
+    (Functor (@LaxArrow_cat C) (@LaxArrow_cat C))
+    (λ R, fapp0 R (@id_func (@LaxArrow_cat C)))
+    (native_reassembly_func (@LaxArrow_cat C) C)
+    (@id_func (Functor_cat (@LaxArrow_cat C) (@LaxArrow_cat C))) eta;
+
+// Whole parameter application retains H, rather than replacing it by input
+// endpoints or by a tuple of point observations.
+symbol native_reassembly_component_path [K C : Cat]
+ (H : τ (Functor K (@LaxArrow_cat C)))
+ : τ (@= (Functor K (@LaxArrow_cat C))
+    (fapp0 (native_reassembly_func K C) H)
+    (@comp_cat_fapp0 K (@LaxArrow_cat C) (@LaxArrow_cat C)
+      (native_reconstruction_graph C) H))
+≔ @eq_refl _ (fapp0 (native_reassembly_func K C) H);
+
+// Ordinary lax transformations between parameter functors remain admitted.
+assert [K C : Cat] (H J : τ (Functor K (@LaxArrow_cat C)))
+ (epsilon : τ (@Transf K (@LaxArrow_cat C) H J)) ⊢
+ @fapp1_fapp0 _ _ (native_reassembly_func K C) H J epsilon
+ : τ (@Transf K (@LaxArrow_cat C)
+    (@comp_cat_fapp0 K (@LaxArrow_cat C) (@LaxArrow_cat C) (native_reconstruction_graph C) H)
+    (@comp_cat_fapp0 K (@LaxArrow_cat C) (@LaxArrow_cat C) (native_reconstruction_graph C) J));
+
+assertnot [K C : Cat] (H J : τ (Functor K (@LaxArrow_cat C))) ⊢
+ @eq_refl _ (fapp0 (native_reassembly_func K C) H)
+ : τ (@= (Functor K (@LaxArrow_cat C))
+    (fapp0 (native_reassembly_func K C) H)
+    (fapp0 (native_reassembly_func K C) J));
+
+// No inhabitant of the missing native eta law has been introduced.
+assertnot [C : Cat] ⊢
+ @eq_refl _ (native_reconstruction_graph C) : τ (NativeSelfReassembly C);

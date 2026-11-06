@@ -2,24 +2,26 @@
 
 Date: 2026-11-06
 Status: bounded review and active continuation decision
-Initial review checkpoint: `02b66635`; current selected runtime: `5cc7ce9c`
+Initial review checkpoint: `02b66635`; runtime parent: `5cc7ce9c`; selected continuation: structural eta interface
 Owner: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 
 ## Assessment
 
-There is real implementation progress, but recent progress has been too local
-relative to the decisive native inverse. The foundations migration, direct
-Homd ladder, original frontend qualification and book/article revisions remain
-completed at their recorded boundaries. Both recursive nerve directions are
-constructed. The native higher reconstruction, remaining inverse/index laws,
-degeneracies and final integration are still open.
+The review redirected work from local normalization repairs to a complete
+structural interface. The foundations migration, direct Homd ladder, original
+frontend qualification and book/article revisions remain completed at their
+recorded boundaries. Both recursive nerve directions are constructed; the
+walking inverse package is now qualified relative to declared generic eta.
+Raw normalization, remaining all-degree inverse/index laws, degeneracies and
+final integration remain open.
 
-The earlier capped-projection audit passed 252 inputs; the selected
-constant-target composition continuation now passes 286. The original native
-higher-cell reconstruction test still fails. These are different statements;
-the passing count is not evidence that the equivalence is nearly finished.
-Current work is construction and qualification of that higher inverse, beyond
-the already installed migration.
+The earlier capped-projection and constant-target composition scopes passed
+252 and 286 inputs respectively. The selected structural-interface scope now
+passes 296. Walking reconstruction is qualified relative to the subsequently
+declared generic eta law; the original raw higher normalization test has not
+thereby become a passing computation. Remaining all-degree and same-index
+nerve work continues through the new interface, with those implementation
+qualifications retained.
 
 Retain strict functors, conventional lax transfors, the admitted Cartesian
 coefficient and the existing direct Homd architecture as the working design.
@@ -32,8 +34,9 @@ computational ownership and normalization before adding further comparisons.
 User steering, 2026-11-06: reassess whether the prolonged inverse work is an
 inherited gap, a migration regression, normalization fragility, an overly
 strong statement, or missing structural interfaces appropriate to a synthetic
-kernel. Pause further local-rule selection while making that boundary explicit;
-the consolidated goal itself remains active.
+kernel. The review stopped further local-rule selection until that boundary
+was explicit; the resulting eta selection and qualification are below. The
+consolidated goal remains active.
 
 The recommended direction is to retain the independent native Sigma totals,
 whole recursive maps, higher shapes and corrected profiles, while reviewing
@@ -43,7 +46,7 @@ infer that all remaining work is merely checker brittleness. The recent
 implementation loop has been too local relative to the requested core
 feasibility assessment.
 
-### Status and provenance
+### Starting point and provenance
 
 - The pinned Oct 23 donor inventory already left the native-side walking
   inverse open. The Oct 11 archived responses 0008/0009 explicitly report the
@@ -54,18 +57,19 @@ feasibility assessment.
 - The receiver now has both all-degree cubical directions, the degree-zero
   inverses and an iterated-walking retraction; it also has both independent
   all-degree simplex directions and actual triangle/3-cell consumers.
-  Whole higher walking reconstruction, positive closure/join inverse laws,
-  same-index coherence, remaining degeneracies and promotion are not finished.
+  The subsequent eta interface below supplies walking reconstruction as a
+  structural guarantee. Positive closure/join inverse laws, same-index
+  coherence, remaining degeneracies and promotion are not finished.
 - Some changes were mathematically necessary under the selected foundations:
   shifted T/R/O dualities, exact mapping/coefficient profiles, and removal of
   the false unrestricted Pi(Sigma-projection) / Functord identification.
   The [Pi/Sigma audit](../emdash2/audits/pi_sigma_section_profile/README.md)
   records a finite witness and the retained forward map. Do not restore that
   identification to make an inverse pass.
-- Recent candidates can still contain regressions. Scoped passing controls
-  are not global confluence or full-library promotion. The latest selected
-  runtime remains `5cc7ce9c`; the current unselected trial adds no production
-  change and is not a new accepted baseline.
+- Scoped passing controls are not global confluence or full-library promotion.
+  At the start of this review the selected runtime was `5cc7ce9c`. The later
+  structural-interface continuation is now qualified; the intervening local
+  normalization trials remain unselected and no production source is changed.
 
 ### Distinguish three obligations
 
@@ -91,7 +95,43 @@ types, but its attempted projection rules and unit/inference repairs remain
 unselected. No more generic identity changes should be inferred from an
 unreduced printed residual.
 
-### Candidate structural boundary, not an installed axiom
+### Selected primitive boundary
+
+The user subsequently answered **Declare generic eta as core (Recommended)**.
+That choice supersedes the earlier requirement to derive native-arrow eta
+from the smaller Sigma/Homd presentation. It does not authorize assuming
+all-dimensional nerve comparisons or eliminating independent higher data.
+
+The [structural interface](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/structural_interface/README.md)
+records the actual law, existing-contract inventory and exact assumptions.
+The new law is canonical native-arrow source generation, with the original
+universal transformation, source and target as guards. Generic parameter
+reassembly follows from existing reindexing; the new whole parameter-category
+operation and dependency implications have checked definitions. The focused
+eta interface passes, with an independent Omega computation checked before
+the law. A coherent replay of the earlier whole graph/walking contracts also
+passes on the current runtime, so their former omission from the focused
+Sigma assembly is now explicit.
+
+The full 296-input integration now passes in 471.822s / 2,895,016 KiB under
+an explicit 900s/4GiB profile. The earlier 2GiB/o=20, 2GiB/o=5 and 3GiB runs
+remain recorded allocation failures. The selected policy keeps the public
+graph Hom stable instead of eagerly expanding it into the Sigma body; capped
+beta and the whole construction comparison remain. Its focused projection
+checks pass, and the same-limit control advanced beyond decoder qualification.
+The copied core and eta law did not change during the memory-profile trials.
+These facts do not prove that every cost came from the eager clause.
+
+Both whole walking inverse equations and actual Iso/Omega inverse data are
+now interface-relative results. Whole parameter-category reassembly also
+checks. The independent Omega query executes before eta is declared. Complete
+raw graph normalization, whole target/index coherence, remaining all-degree
+comparisons, degeneracies and production/frontend promotion are not claimed.
+
+The following proposal text retains the motivation and trust-boundary review;
+its former undecided status is superseded only by the explicit selection above.
+
+### Structural boundary: proposal and selection
 
 A generic whole arrow/comma classifier is the relevant candidate. Schematically,
 with the exact selected transformation and parameter profiles still explicit,
@@ -116,8 +156,10 @@ first; declaring a duplicate eta law does not by itself repair U_C's action.
 The last equation has the missing walking reconstruction as a specialization.
 If selected as a structural universal-property law, that specialization would
 be an interface guarantee, not a theorem derived from the present weaker
-presentation. Keep this trust-boundary distinction explicit. No such new law
-is installed by this review, and no inverse requirement is marked complete.
+presentation. Keep this trust-boundary distinction explicit. At checkpoint
+851bb06e this was a proposal, with no new law installed. The
+subsequent selection above changes the primitive boundary; it does not
+retroactively turn the earlier unsuccessful derivation into a proof.
 Prefer a reusable correctly profiled Sigma/comma principle to a rule naming
 only Observe, Realize or a desired native composite. Operational symbols must
 not acquire equality-proof, inverse or independently supplied filler arguments.
@@ -128,23 +170,22 @@ Grothendieck construction is presented through a universal square. This
 supports considering an abstract whole interface. It does not certify the
 current Sigma realization or translate the paper's variance conventions for us.
 
-### Next deliverable
+### Review outcome and continuation
 
-1. Inventory the structural laws already selected for Sigma, sections, comma,
-   the native universal arrow and walking realization. Identify the one missing
-   whole operation or beta/eta compatibility, including its actual profile.
-2. Write a small complete interface with stable owners and projections,
-   distinguishing declared structure from derived statements. Review whether
-   each inverse requirement needs runtime conversion, proof-time agreement or
-   actual invertible transformation data; preserve the required information.
-3. Qualify one noninvertible square and one varying higher-cell consumer,
-   independently of any newly declared reconstruction law, plus one generic
-   non-nerve consumer. This prevents a native-only shortcut from hiding a
-   collapse or a profile mismatch.
-4. Resume the all-degree cube/simplex argument through that interface. Keep
-   stronger semantic derivability from a smaller primitive basis as a separate
-   task when it is not part of the selected kernel contract. The present goal's
-   remaining inverse/index/degeneracy and integration requirements stay open.
+1. The structural-law inventory and the selected primitive boundary are now
+   recorded in the interface audit. Previously qualified whole graph/walking
+   contracts have been reconciled with the focused Sigma runtime.
+2. The interface has checked stable owners, projection behavior, whole walking
+   inverse paths and retained inverse data. Eta is declared structure; the
+   inverse package and whole parameter reassembly are relative consequences.
+3. Original noninvertible square observations and the arbitrary higher Omega
+   computation are checked before eta, and generic parameter functor categories
+   retain ordinary lax transformations. The separate raw graph normalization
+   diagnostic remains open.
+4. Continue the all-degree cube/simplex arguments through this interface.
+   Remaining inverse/index/degeneracy and integration requirements stay in
+   scope. Semantic derivability of the chosen primitive law from a smaller
+   basis is not silently restored as a prerequisite.
 
 ## Evidence and representation boundaries
 

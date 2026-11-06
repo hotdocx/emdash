@@ -1,0 +1,6 @@
+{
+  "owner": "native_const_source_graph_prefix.lp",
+  "parentSha256": "65f2ecdf7d247c432098c175c128aa5aa8e2fd64d68e00880d7490f0b56d9c7f",
+  "old": "// Refine the generic Hom projection through that actual implementation.\n// The existing capped square projection is retained as a separate order.\nrule @fapp1_func _ _ (@gray_transf_graph_func $B $C $F $G $L) $x $y\n  ↪ @fapp1_func $B (@LaxArrow_cat $C) (@nerve_graph_sigma_body $B $C $F $G $L) $x $y;\n\n",
+  "new": "// Keep the public generic Hom owner stable. Its object observation uses\n// the existing capped square beta. The Sigma implementation remains a whole\n// proof-time comparison below, not an eager expansion of every higher action.\n\n"
+}

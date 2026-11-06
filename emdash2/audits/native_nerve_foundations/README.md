@@ -4,10 +4,15 @@ Status: non-library NF-1 reconstruction and NF-2C cube construction on the corre
 Owner: [adaptation plan](../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md).
 Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 
-Selected runtime, 2026-11-06: [constant-target displayed-composite action](simplex_core/actual_hom_action/constant_section_action/README.md), checkpoint `5cc7ce9c`.
-The 286-input coupled scope and cone graph's first-arrow comparison pass; original native higher reconstruction
-remains open. The linked [computational reassessment](../../../docs/EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
-owns the immediate working order. Earlier scopes below retain their dated boundaries.
+Selected continuation, 2026-11-06: [generic native-arrow structural interface](simplex_core/actual_hom_action/structural_interface/README.md).
+The user-selected eta law is explicit core structure. Both whole walking inverse
+paths, the actual inverse package and whole parameter-category reassembly are
+qualified relative to it. Independent higher computation precedes eta; the
+296-input integration passes. The stable public graph Hom retains its capped
+computation and whole Sigma view without eager implementation expansion.
+Remaining all-degree comparisons, index coherence, raw implementation diagnostics
+and promotion remain open. The [reassessment](../../../docs/EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
+records the primitive boundary; earlier scopes below retain their dated evidence.
 
 ## Independent all-flags simplicial triangle
 

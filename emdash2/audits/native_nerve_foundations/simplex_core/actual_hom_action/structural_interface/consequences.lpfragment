@@ -1,0 +1,52 @@
+/* Interface-relative consequences of declared native-arrow eta.
+   The operational maps are unchanged. All equality arguments below belong
+   to proof construction; no nerve map receives a comparison or inverse. */
+require open emdash.native_arrow_eta_interface_controls;
+require open emdash.emdash3_2_iso_evidence_constructors;
+
+// The existing public graph/Sigma-body view, with its original carrier.
+symbol native_default_graph_sigma_path [K C : Cat] [F G : τ (Functor K C)]
+ (epsilon : τ (@Transf K C F G))
+ : τ (@= (Functor K (@LaxArrow_cat C))
+   (@nerve_default_graph_func K C F G epsilon)
+   (@native_sigma_raw_graph_func K C F G epsilon))
+≔ let L : τ (@LaxTransfor K C F G) ≔
+    @make_lax_transfor K C F G epsilon (@nerve_default_lax_profile K C F G epsilon) in
+  @eq_trans (Functor K (@LaxArrow_cat C)) _ _ _
+    (@nerve_graph_sigma_body_path K C F G L)
+    (@eq_ap (@Transf K C F G) (Functor K (@LaxArrow_cat C))
+      (λ eta, @native_sigma_raw_graph_func K C F G eta)
+      (@lax_transfor K C F G L) epsilon
+      (@make_lax_transfor_carrier_path K C F G epsilon
+        (@nerve_default_lax_profile K C F G epsilon)));
+
+// This uses the newly declared eta and the already declared implementation
+// comparison. It is not an independent normalization of the raw Sigma body.
+symbol native_structural_self_eta (C : Cat) : τ (NativeSelfReassembly C)
+≔ @eq_trans (Functor (@LaxArrow_cat C) (@LaxArrow_cat C)) _ _ _
+    (@eq_sym _ _ _ (@native_default_graph_sigma_path (@LaxArrow_cat C) C
+      (@cubical_src_func C) (@cubical_tgt_func C) (nerve_native_universal_transf C)))
+    (native_arrow_classifier_self_eta_path C);
+
+symbol native_structural_family_eta (K C : Cat) : τ (NativeFamilyReassembly K C)
+≔ @native_family_reassembly_from_self K C (native_structural_self_eta C);
+
+// Retain the actual two whole walking functors as the chosen inverse data.
+symbol native_walking_iso (C : Cat)
+ : τ (IsoEvidence Cat_cat (@LaxArrow_cat C) (Functor_oplax_cat WalkingArrow_cat C))
+≔ @iso_evidence_intro Cat_cat (@LaxArrow_cat C) (Functor_oplax_cat WalkingArrow_cat C)
+    (nerve_walking_realize_func C) (nerve_walking_observe_func C)
+    (nerve_walking_observe_realize_path C) (nerve_walking_realize_observe_path C);
+
+symbol native_walking_omega_along (C : Cat)
+ : τ (@OmegaEquivAlong Cat_cat (@LaxArrow_cat C) (Functor_oplax_cat WalkingArrow_cat C)
+      (nerve_walking_realize_func C))
+≔ @iso_evidence_omega_along Cat_cat (@LaxArrow_cat C) (Functor_oplax_cat WalkingArrow_cat C)
+    (native_walking_iso C);
+
+assert [C : Cat] ⊢
+ @iso_evidence_to Cat_cat (@LaxArrow_cat C) (Functor_oplax_cat WalkingArrow_cat C)
+   (native_walking_iso C) ≡ nerve_walking_realize_func C;
+assert [C : Cat] ⊢
+ @iso_evidence_from Cat_cat (@LaxArrow_cat C) (Functor_oplax_cat WalkingArrow_cat C)
+   (native_walking_iso C) ≡ nerve_walking_observe_func C;

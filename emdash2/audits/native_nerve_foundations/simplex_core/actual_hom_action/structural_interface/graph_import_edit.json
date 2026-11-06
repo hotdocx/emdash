@@ -1,0 +1,6 @@
+{
+  "owner": "native_const_source_graph_prefix.lp",
+  "parentSha256": "6c38c35c5b11e936d080e9d208ffb827606c176677f8d74d3143e39e7e517339",
+  "old": "require open emdash.emdash3_2_cubical_internalization;\n",
+  "new": "require open emdash.emdash3_2_gray_transformation_graph;\nrequire open emdash.emdash3_2_cubical_internalization;\n"
+}
