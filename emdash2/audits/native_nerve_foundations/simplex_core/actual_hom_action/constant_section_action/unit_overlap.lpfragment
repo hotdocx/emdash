@@ -1,0 +1,22 @@
+require open emdash.native_const_section_comp_total;
+
+// These compare the alternate body selected by the new rule with the
+// original owner after the displayed identity has reduced first.
+assert [K C : Cat] (h : τ (Functor K C)) (x y : τ (Obj K)) (p : τ (Hom K x y)) ⊢
+ @fapp1_fapp0 K C
+   (@native_const_section_comp_total K C (@Const_catd K C)
+     (@id_funcd K (@Const_catd K C)) h) x y p
+ ≡ @fapp1_fapp0 K C h x y p;
+
+assert [K C : Cat] (h : τ (Functor K C)) (x y : τ (Obj K)) (p : τ (Hom K x y)) ⊢
+ @fapp0 _ _ (@fapp1_func K C
+   (@native_const_section_comp_total K C (@Const_catd K C)
+     (@id_funcd K (@Const_catd K C)) h) x y) p
+ ≡ @fapp0 _ _ (@fapp1_func K C h x y) p;
+
+assert [K C : Cat] (FF : τ (@Functord K (@Const_catd K Terminal_cat) (@Const_catd K C)))
+ (x y : τ (Obj K)) (p : τ (Hom K x y)) ⊢
+ @fapp1_fapp0 K C
+   (@native_const_section_comp_total K C (@Const_catd K Terminal_cat) FF
+     (@id_funcd K (@Const_catd K Terminal_cat))) x y p
+ ≡ @fapp1_fapp0 K C FF x y p;

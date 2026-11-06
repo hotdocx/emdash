@@ -1,0 +1,24 @@
+symbol native_const_section_comp_total [K C : Cat] (E : τ (Catd K))
+ (FF : τ (@Functord K E (@Const_catd K C))) (s : τ (Obj (@Pi_cat K E)))
+ : τ (Functor K C)
+≔ @comp_cat_fapp0 K (@Sigma_cat K E) C
+    (@comp_cat_fapp0 (@Sigma_cat K E) (Product_cat K C) C
+      (@Product_projR_func K C) (@sigma_map_func K E (@Const_catd K C) FF))
+    (@section_total_func K E s);
+
+// Ordinary Hom action of the terminal-source, constant-target composite.
+// The nested Catd and constant-family heads select this ordinary-functor view.
+// All actual FF and section data stay in the proved Sigma factorization.
+// lhs-audit: keep 1,2,4 -- nested composition category and constant families
+// are the interpretation discriminators; outer inferred categories are erased.
+rule @fapp1_func _ _
+    (@comp_fapp0 (Catd_cat $K) (@Const_catd $K Terminal_cat) $E
+      (@Const_catd $K $C) $FF $s) $x $y
+  ↪ @fapp1_func $K $C (@native_const_section_comp_total $K $C $E $FF $s) $x $y;
+
+// Capping first uses the same actual whole functor, not a second cell formula.
+// lhs-audit: keep 1,2,4 -- same displayed-composite ordinary-view discriminators.
+rule @fapp1_fapp0 _ _
+    (@comp_fapp0 (Catd_cat $K) (@Const_catd $K Terminal_cat) $E
+      (@Const_catd $K $C) $FF $s) $x $y $p
+  ↪ @fapp1_fapp0 $K $C (@native_const_section_comp_total $K $C $E $FF $s) $x $y $p;

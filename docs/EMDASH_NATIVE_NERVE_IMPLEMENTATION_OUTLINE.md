@@ -19,20 +19,28 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Simplicial | Internal Nat recursion, whole map action and 3-cell filler functors; parameterized join cone, negative Sigma/diagram comparison and canonical native-arrow diagram; triangle connecting map and Ψ retained. | Whole join realizer and internal all-degree encoder now check, with explicit Cartesian parameter admissions and a 3-cell consumer. Whole reverse-side cone and typed cell readback now check. The whole reverse join map and actual output diagram/edge/cell readback now check relative to explicit structural coherence. Internal all-dimension reverse recursion and actual triangle/filler readback also check. Return to whole reconstruction and the cubical walking/mixed-evaluation gaps; retain unit/coherence, realization-cell, Ψ-to-Φ, inverse and index obligations. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
+The [constant-target displayed-composite action](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/constant_section_action/README.md)
+is the selected non-library continuation (`constant_section_action/replay.py --mode integration`).
+Its ordinary whole-Hom and capped-arrow projections use an actual Sigma
+factorization, whose whole comparison is proved on the parent runtime before
+the new rules. Both observation orders, the ordinary unit and changed-filler
+rejection pass. The 286-input coupled scope passes in 281.268s / 1,562,740 KiB.
+The displayed-identity overlap checks pass before the unchanged native retry
+fails its original higher-tail equation. There is no new unifier or operational
+proof argument; the 21 additional overlap reports are reviewed with limits.
+The cone graph's first-arrow comparison now passes. Its raw next-cell input
+annotation fails independently, while explicit negative whole-Hom maps type
+but their higher comparison remains open. Next qualify each actual higher
+image independently and resolve the whole readback; do not postulate a graph
+inverse. Original native U_t, second walking inverse and promotion remain open.
+
 The [whole PathOut-cone index](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/pathout_cone_index/README.md)
-is the selected non-library continuation (`pathout_cone_index/replay.py --mode integration`).
-It completes the whole index of section weakening and uses it to introduce a
-canonical constant-source lax cone from the representable Sigma section.
-The whole index comparison, typed represented readings and actual Ω normal
-form pass; deleting the index rule preserves point α but fails the whole
-comparison. The 279-input coupled scope passes in 258.311s / 1,564,656 KiB.
-The constructor-specific terminal action and two inferred-tag repairs are
-recorded there. No new unification rule or operational equality payload is
-added. The original higher reconstruction still fails; the cone's derived
-graph comparison stops at its first arrow. Next review that graph/source-
-parameter projection order with this whole-data input, keeping the original
-native U_t and second inverse open. Raw abbreviated endpoint comparisons
-remain separate from the passing represented readings and normal forms.
+is the source-pinned parent of that continuation. Its 279-input scope qualifies
+the whole weakening index, canonical constant-source cone and actual Ω
+readback. The source cone and the original native universal transformation
+remain distinct constructions; the former's readback is not the latter's
+reconstruction inverse. Raw abbreviated endpoint comparisons remain separate
+from the passing represented readings and normal forms.
 
 The [recursive Sigma-introduction index](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/sigma_intro_index/README.md)
 is the source-pinned parent of the PathOut-cone continuation.

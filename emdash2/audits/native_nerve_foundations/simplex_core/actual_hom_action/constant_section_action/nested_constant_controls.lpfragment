@@ -1,0 +1,12 @@
+require open emdash.emdash3_2;
+
+assert [A B : Cat] (F : τ (Functor A B)) ⊢
+ @fapp0 Terminal_cat (Functor_cat A B)
+   (@Const_func Terminal_cat (Functor_cat A B) F) Terminal_obj ≡ F;
+
+// A terminal-source functor is not identified with its value's carrier.
+// In particular this wrapper cannot be used directly as the inner functor.
+assertnot [A B : Cat] (F : τ (Functor A B)) ⊢
+ @Const_func Terminal_cat (Functor_cat A B) F : τ (Functor A B);
+assertnot [A B : Cat] (F : τ (Functor A B)) (a : τ (Obj A)) ⊢
+ @fapp0 A B (@Const_func Terminal_cat (Functor_cat A B) F) a : τ (Obj B);

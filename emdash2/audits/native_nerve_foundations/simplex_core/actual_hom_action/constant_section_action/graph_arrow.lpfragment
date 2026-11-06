@@ -1,0 +1,27 @@
+require open emdash.native_pathout_cone_graph_reference;
+
+symbol native_cone_graph_arrow_path [C : Cat] (c y z : τ (Obj C))
+ (u : τ (Hom C c y)) (v : τ (Hom C c z))
+ (p : τ (Obj (TotalOp_cat (Hom_cat C y z))))
+ (alpha : τ (Obj (Fibre_cat (@native_uncurry_source C (@Rep_catd C c) y z u v) p)))
+ : τ (@= (Hom (@LaxArrow_cat C) (@lax_edge C c y u) (@lax_edge C c z v))
+   (@fapp1_fapp0 _ _ (@native_pathout_cone_graph C c)
+     (@pathout_obj C c y u) (@pathout_obj C c z v) (Struct_sigma p alpha))
+   (@fapp1_fapp0 _ _ (@native_pathout_fixed_source_include C c)
+     (@pathout_obj C c y u) (@pathout_obj C c z v) (Struct_sigma p alpha)))
+≔ @eq_refl _ (@fapp1_fapp0 _ _ (@native_pathout_fixed_source_include C c)
+    (@pathout_obj C c y u) (@pathout_obj C c z v) (Struct_sigma p alpha));
+
+
+// Use the same proof-time observation as the positive arrow comparison.
+assertnot [C : Cat] (c y z : τ (Obj C))
+ (u : τ (Hom C c y)) (v : τ (Hom C c z))
+ (p : τ (Obj (TotalOp_cat (Hom_cat C y z))))
+ (alpha beta : τ (Obj (Fibre_cat (@native_uncurry_source C (@Rep_catd C c) y z u v) p))) ⊢
+ @eq_refl _ (@fapp1_fapp0 _ _ (@native_pathout_fixed_source_include C c)
+   (@pathout_obj C c y u) (@pathout_obj C c z v) (Struct_sigma p beta))
+ : τ (@= (Hom (@LaxArrow_cat C) (@lax_edge C c y u) (@lax_edge C c z v))
+   (@fapp1_fapp0 _ _ (@native_pathout_cone_graph C c)
+     (@pathout_obj C c y u) (@pathout_obj C c z v) (Struct_sigma p alpha))
+   (@fapp1_fapp0 _ _ (@native_pathout_fixed_source_include C c)
+     (@pathout_obj C c y u) (@pathout_obj C c z v) (Struct_sigma p beta)));

@@ -1,0 +1,28 @@
+require open emdash.native_const_section_comp_total;
+require open emdash.native_nested_constant_controls;
+
+// Whole-first and capped-first ordinary observations use the same whole
+// Sigma factorization, retaining the original displayed map and section.
+assert [K C : Cat] (E : τ (Catd K))
+ (FF : τ (@Functord K E (@Const_catd K C))) (s : τ (Obj (@Pi_cat K E)))
+ (x y : τ (Obj K)) (p : τ (Hom K x y)) ⊢
+ @fapp0 _ _ (@fapp1_func K C
+   (@comp_catd_fapp0 K (@Const_catd K Terminal_cat) E (@Const_catd K C) FF s) x y) p
+ ≡ @fdapp1_int_hom_fapp0 K E (@Const_catd K C) FF x y p
+     (@piapp0 K E s x) (@piapp0 K E s y) (@piapp1_fapp0 K E s x y p);
+
+assert [K C : Cat] (E : τ (Catd K))
+ (FF : τ (@Functord K E (@Const_catd K C))) (s : τ (Obj (@Pi_cat K E)))
+ (x y : τ (Obj K)) (p : τ (Hom K x y)) ⊢
+ @fapp1_fapp0 K C
+   (@comp_catd_fapp0 K (@Const_catd K Terminal_cat) E (@Const_catd K C) FF s) x y p
+ ≡ @fdapp1_int_hom_fapp0 K E (@Const_catd K C) FF x y p
+     (@piapp0 K E s x) (@piapp0 K E s y) (@piapp1_fapp0 K E s x y p);
+
+// Canonical units remain generic functor units, not extra laxity equations.
+assert [K C : Cat] (E : τ (Catd K))
+ (FF : τ (@Functord K E (@Const_catd K C))) (s : τ (Obj (@Pi_cat K E)))
+ (x : τ (Obj K)) ⊢
+ @fapp1_fapp0 K C
+   (@comp_catd_fapp0 K (@Const_catd K Terminal_cat) E (@Const_catd K C) FF s) x x (@id K x)
+ ≡ @id C (fapp0 (@Fibre_func K E (@Const_catd K C) FF x) (@piapp0 K E s x));

@@ -1,0 +1,47 @@
+/* Ordinary functor view of a constant-target displayed composite, through
+   the existing Sigma/section presentation. No inverse or equality is input. */
+require open emdash.native_sigma_terminal_elimination;
+
+symbol native_const_section_comp_total [K C : Cat] (E : τ (Catd K))
+ (FF : τ (@Functord K E (@Const_catd K C))) (s : τ (Obj (@Pi_cat K E)))
+ : τ (Functor K C)
+≔ @comp_cat_fapp0 K (@Sigma_cat K E) C
+    (@comp_cat_fapp0 (@Sigma_cat K E) (Product_cat K C) C
+      (@Product_projR_func K C) (@sigma_map_func K E (@Const_catd K C) FF))
+    (@section_total_func K E s);
+
+symbol native_const_section_sigma_comp_path [K C : Cat] (E : τ (Catd K))
+ (FF : τ (@Functord K E (@Const_catd K C))) (s : τ (Obj (@Pi_cat K E)))
+ : τ (@= (Functor (Product_cat K Terminal_cat) (Product_cat K C))
+   (@sigma_map_func K (@Const_catd K Terminal_cat) (@Const_catd K C)
+     (@comp_catd_fapp0 K (@Const_catd K Terminal_cat) E (@Const_catd K C) FF s))
+   (@comp_cat_fapp0 (Product_cat K Terminal_cat) (@Sigma_cat K E) (Product_cat K C)
+     (@sigma_map_func K E (@Const_catd K C) FF)
+     (@sigma_map_func K (@Const_catd K Terminal_cat) E s)))
+≔ @functor_composition_path (Catd_cat K) Cat_cat (Sigma_func K)
+    (@Const_catd K Terminal_cat) E (@Const_catd K C) FF s;
+
+symbol native_const_section_comp_total_path [K C : Cat] (E : τ (Catd K))
+ (FF : τ (@Functord K E (@Const_catd K C))) (s : τ (Obj (@Pi_cat K E)))
+ : τ (@= (Functor K C)
+   (@native_const_section_comp_total K C E FF s)
+   (@comp_catd_fapp0 K (@Const_catd K Terminal_cat) E (@Const_catd K C) FF s))
+≔ @eq_trans (Functor K C) _ _ _
+    (@eq_ap (Functor K (@Sigma_cat K E)) (Functor K C)
+      (λ T, @comp_cat_fapp0 K (@Sigma_cat K E) C
+        (@comp_cat_fapp0 (@Sigma_cat K E) (Product_cat K C) C
+          (@Product_projR_func K C) (@sigma_map_func K E (@Const_catd K C) FF)) T)
+      _ _ (@eq_sym _ _ _ (@native_section_sigma_total_path K E s)))
+    (@eq_trans (Functor K C) _ _ _
+      (@eq_ap (Functor (Product_cat K Terminal_cat) (Product_cat K C)) (Functor K C)
+        (λ M, @comp_cat_fapp0 K (Product_cat K C) C (@Product_projR_func K C)
+          (@comp_cat_fapp0 K (Product_cat K Terminal_cat) (Product_cat K C)
+            M (sigma_intro_terminal_func K)))
+        _ _ (@eq_sym _ _ _ (@native_const_section_sigma_comp_path K C E FF s)))
+      (@eq_trans (Functor K C) _ _ _
+        (@eq_ap (Functor K (Product_cat K C)) (Functor K C)
+          (λ T, @comp_cat_fapp0 K (Product_cat K C) C (@Product_projR_func K C) T)
+          _ _ (@native_section_sigma_total_path K (@Const_catd K C)
+            (@comp_catd_fapp0 K (@Const_catd K Terminal_cat) E (@Const_catd K C) FF s)))
+        (@native_constant_section_target_path K C
+          (@comp_catd_fapp0 K (@Const_catd K Terminal_cat) E (@Const_catd K C) FF s))));

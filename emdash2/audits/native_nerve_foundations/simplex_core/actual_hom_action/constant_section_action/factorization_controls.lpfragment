@@ -1,0 +1,10 @@
+require open emdash.native_nested_constant_controls;
+require open emdash.native_const_section_comp_total;
+
+// The explicit whole reference has the required ordinary arrow computation.
+assert [K C : Cat] (E : τ (Catd K))
+ (FF : τ (@Functord K E (@Const_catd K C))) (s : τ (Obj (@Pi_cat K E)))
+ (x y : τ (Obj K)) (p : τ (Hom K x y)) ⊢
+ @fapp1_fapp0 K C (@native_const_section_comp_total K C E FF s) x y p
+ ≡ @fdapp1_int_hom_fapp0 K E (@Const_catd K C) FF x y p
+     (@piapp0 K E s x) (@piapp0 K E s y) (@piapp1_fapp0 K E s x y p);

@@ -14,8 +14,9 @@ completed at their recorded boundaries. Both recursive nerve directions are
 constructed. The native higher reconstruction, remaining inverse/index laws,
 degeneracies and final integration are still open.
 
-The selected capped-projection audit passes 252 inputs. Its original native
-higher-cell reconstruction test still fails. Those are different statements;
+The earlier capped-projection audit passed 252 inputs; the selected
+constant-target composition continuation now passes 286. The original native
+higher-cell reconstruction test still fails. These are different statements;
 the passing count is not evidence that the equivalence is nearly finished.
 Current work is construction and qualification of that higher inverse, beyond
 the already installed migration.
@@ -213,7 +214,7 @@ patch into the claimed solution of the changing-square problem.
 
 ## Whole PathOut-cone index and normalization evidence
 
-The [selected PathOut-cone continuation](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/pathout_cone_index/README.md)
+The [PathOut-cone parent continuation](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/pathout_cone_index/README.md)
 now supplies a whole index for the existing section-weakening constructor.
 Its body is the actual next-Hom section followed by canonical terminal
 weakening, read through the established index/family interface. A structural
@@ -239,8 +240,9 @@ Raw abbreviated α/Ω endpoint assertions still fail type comparison, despite
 the passing represented readings and normal forms. These are explicit
 presentation obligations. The original native square checks pass, while its
 original higher reconstruction still fails. The cone graph has correct
-objects but its tested first-arrow comparison with the independent Sigma
-inclusion is unresolved; the written later higher check was not reached.
+objects; at that checkpoint its first-arrow comparison with the independent
+Sigma inclusion was unresolved and its written higher check was not reached.
+The next continuation below advances this specific boundary.
 
 Continue from this whole-data cone input to inspect graph/source-parameter
 projection order, using the existing constant-source PathOut conversion and
@@ -248,6 +250,47 @@ retaining the identity-graph input in the trace. Do not attribute that graph
 boundary solely to the original native epsilon's unspecified index, or replace
 it with a supplied graph/inverse equation. The original native U_t and all
 remaining nerve/integration outcomes are still required.
+
+## Constant-target displayed composition: a proved action body
+
+The [selected continuation](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/constant_section_action/README.md)
+identifies a missing ordinary-action projection in the graph assembly.
+For FF:E⇒const(C) and s:Π_K E, the displayed composite FF∘s is also an
+ordinary K→C functor. Its ordinary object rule existed, but its ordinary
+whole-Hom and capped-arrow projections were absent.
+
+The existing Sigma/section interface derives the whole comparison
+
+```text
+FF ∘ s ≐ projR ∘ Sigma_map(FF) ∘ section_total(s).
+```
+
+This proof and the right-hand side's arrow computation check before either
+new rule. A defined helper retains that actual body; two projections at the
+existing composite owner use it. This is not an arbitrary new primitive or
+pairwise unifier. Whole-first/capped-first observations, units and a changed
+filler control pass. Displayed-identity overlaps also check before the native
+retry. The coupled 286-input scope passes in 281.268s / 1,562,740 KiB.
+
+The cone graph's first-arrow comparison now passes on otherwise unchanged
+inputs. Its next written test exposes a separate issue: the raw Sigma cell
+fails the asserted positive nested-Hom type before either image is applied.
+Explicit total-opposite first-Hom maps both typecheck, but the subsequent
+higher-image equality still does not check. Next isolate each image with its
+own canonical endpoints; do not infer that this failed annotation refutes
+the construction or that the successful first-arrow comparison proves it.
+
+The original native reconstruction test still fails at its higher-tail
+equation, after the original changed-filler control passes. Its existing
+inputs differ only in the candidate core; the displayed-unit reviewer and
+factorization proofs are additional imports. The new rules make progress on
+a real graph consumer, but have not discharged the native U_t/second-inverse
+obligation. No general Q theory or global unifier redesign is selected.
+
+The warning delta is 21 reports at action/composition overlaps, with no parser
+issue and unchanged replaceable-pattern count. Selected typed/constructor
+checks are not a confluence proof for every overlap. Keep production promotion
+and wider constructor interactions separate from this non-library evidence.
 
 ## Bounded continuation
 

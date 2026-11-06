@@ -1,0 +1,23 @@
+/* Ordinary Hom action of a displayed composite with terminal source and
+   constant target. Use its actual whole composition index, not the
+   constant-family compatibility rule that refers back to ordinary fapp1. */
+require open emdash.emdash3_2;
+
+symbol native_const_section_comp_hom [K C : Cat] (E : τ (Catd K))
+ (FF : τ (@Functord K E (@Const_catd K C))) (s : τ (Obj (@Pi_cat K E)))
+ (x y : τ (Obj K))
+ : τ (Functor (Hom_cat K x y)
+   (Hom_cat C
+     (@fapp0 K C (@comp_catd_fapp0 K (@Const_catd K Terminal_cat) E (@Const_catd K C) FF s) x)
+     (@fapp0 K C (@comp_catd_fapp0 K (@Const_catd K Terminal_cat) E (@Const_catd K C) FF s) y)))
+≔ let h : τ (Functor K C) ≔
+    @comp_catd_fapp0 K (@Const_catd K Terminal_cat) E (@Const_catd K C) FF s in
+  let I : Cat ≔ Hom_cat K x y in
+  let H : Cat ≔ Hom_cat C (@fapp0 K C h x) (@fapp0 K C h y) in
+  @TotalOp_func (TotalOp_cat I) (TotalOp_cat H)
+    (@fapp1_fapp0 (CoAbove2_cat (Homd_index_cat I)) (Catd_cat (TotalOp_cat I))
+      (Homd_index_total_family_func I)
+      (fapp0 (@homd_id_tgt_func K (@Const_catd K Terminal_cat) x Terminal_obj y) Terminal_obj)
+      (fapp0 (@homd_ff_tgt_func K (@Const_catd K Terminal_cat) (@Const_catd K C) h x Terminal_obj y) Terminal_obj)
+      (@fdapp1_int_comp_index K (@Const_catd K Terminal_cat) E (@Const_catd K C)
+        s FF x Terminal_obj y Terminal_obj));

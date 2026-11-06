@@ -1,0 +1,97 @@
+{
+  "schema": "emdash-constant-section-action-warning-review-v1",
+  "date": "2026-11-06",
+  "parentGraph": {
+    "receiptId": "20261106T153827Z-1a02bc7d82c344299925f68ae6fd6ce0",
+    "categories": {
+      "replaceable pattern variable": 178,
+      "unjoinable critical pair": 2161
+    },
+    "logSha256": "05e44e39c059b55d814b8698913da57a616be6973c798514cc010666d820722a",
+    "parserIssues": {}
+  },
+  "candidateGraph": {
+    "receiptId": "20261106T174818Z-7eba6e36c0cc40e4b71d214c64267c7a",
+    "categories": {
+      "replaceable pattern variable": 178,
+      "unjoinable critical pair": 2182
+    },
+    "logSha256": "e1591f6c773c202fd116df030b9c801819f69505a43c025d593d417c0a516463",
+    "parserIssues": {}
+  },
+  "inputDifference": [
+    "emdash3_2.lp"
+  ],
+  "ruleFamilyAdditions": [
+    {
+      "heads": [
+        "comp_fapp0",
+        "fapp1_fapp0"
+      ],
+      "count": 10
+    },
+    {
+      "heads": [
+        "fapp1_fapp0",
+        "fapp1_fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "comp_fapp0",
+        "fapp1_func"
+      ],
+      "count": 10
+    }
+  ],
+  "ruleFamilyRemovals": [],
+  "lhsAudit": {
+    "unreviewedCompoundSlots": 0,
+    "annotatedSlots": 79,
+    "annotatedClauses": 54,
+    "limit": "New nested constructor heads were reviewed directly; generic audit head coverage does not certify them."
+  },
+  "review": [
+    "The identical original graph test changes only emdash3_2.lp. Its first theorem now passes; its next written input/presentation remains unresolved.",
+    "The owner is the existing ordinary interpretation of a terminal-source, constant-target Catd composite. Its defined Sigma factorization has a prior whole proof on the parent runtime.",
+    "The two new clauses overlap with generic composition/unit and constructed-composition presentations. Whole-first and capped-first generic action, the ordinary arrow unit and changed filler rejection pass in the focused scope.",
+    "The 286-input coupled scope passes. Three displayed-unit overlap assertions pass before the separate original native higher failure; the final positive focused scope also checks these assertions. No global confluence or production claim.",
+    "Other printed overlap families include Core inclusion and pre/postcomposition telescope constructors. The present tests are bounded consumer evidence, not a complete joinability proof for every reported critical pair."
+  ],
+  "coupledScope": {
+    "receiptId": "20261106T181312Z-45a90b7151b54b1a911814c6abd949bc",
+    "inputCount": 286,
+    "wallSeconds": 281.2684137119795,
+    "childrenMaxRssKiB": 1562740,
+    "categories": {
+      "replaceable pattern variable": 181,
+      "unjoinable critical pair": 2887
+    },
+    "parserIssues": {},
+    "familyAdditions": [
+      {
+        "heads": [
+          "comp_fapp0",
+          "fapp1_fapp0"
+        ],
+        "count": 10
+      },
+      {
+        "heads": [
+          "fapp1_fapp0",
+          "fapp1_fapp0"
+        ],
+        "count": 1
+      },
+      {
+        "heads": [
+          "comp_fapp0",
+          "fapp1_func"
+        ],
+        "count": 10
+      }
+    ],
+    "familyRemovals": []
+  }
+}
