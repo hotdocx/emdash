@@ -1,0 +1,28 @@
+require open emdash.native_cone_negative_images;
+
+symbol native_cone_negative_object_path [C : Cat] (c y z : τ (Obj C))
+ (u : τ (Hom C c y)) (v : τ (Hom C c z))
+ (p : τ (Obj (TotalOp_cat (Hom_cat C y z))))
+ (alpha : τ (Obj (Fibre_cat (@native_uncurry_source C (@Rep_catd C c) y z u v) p)))
+ : τ (@= (Obj (TotalOp_cat (Hom_cat (@LaxArrow_cat C)
+     (@lax_edge C c y u) (@lax_edge C c z v))))
+   (fapp0 (@native_cone_negative_graph_hom C c y z u v) (Struct_sigma p alpha))
+   (fapp0 (@native_cone_negative_reference_hom C c y z u v) (Struct_sigma p alpha)))
+≔ @eq_refl _
+   (fapp0 (@native_cone_negative_reference_hom C c y z u v) (Struct_sigma p alpha));
+
+symbol native_cone_negative_typed_higher_path [C : Cat] (c y z : τ (Obj C))
+ (u : τ (Hom C c y)) (v : τ (Hom C c z))
+ (p q : τ (Obj (TotalOp_cat (Hom_cat C y z))))
+ (alpha : τ (Obj (Fibre_cat (@native_uncurry_source C (@Rep_catd C c) y z u v) p)))
+ (beta : τ (Obj (Fibre_cat (@native_uncurry_source C (@Rep_catd C c) y z u v) q)))
+ (A : τ (Hom (TotalOp_cat (Hom_cat C y z)) p q))
+ (Omega : τ (Hom (Fibre_cat (@native_uncurry_source C (@Rep_catd C c) y z u v) q)
+   (fapp0 (@catd_transport_func _ (@native_uncurry_source C (@Rep_catd C c) y z u v) p q A) alpha) beta))
+ : τ (@= (Obj (Hom_cat
+   (TotalOp_cat (Hom_cat (@LaxArrow_cat C) (@lax_edge C c y u) (@lax_edge C c z v)))
+   (fapp0 (@native_cone_negative_reference_hom C c y z u v) (Struct_sigma p alpha))
+   (fapp0 (@native_cone_negative_reference_hom C c y z u v) (Struct_sigma q beta))))
+   (@native_cone_negative_graph_image C c y z u v p q alpha beta A Omega)
+   (@native_cone_negative_reference_image C c y z u v p q alpha beta A Omega))
+≔ @eq_refl _ (@native_cone_negative_reference_image C c y z u v p q alpha beta A Omega);

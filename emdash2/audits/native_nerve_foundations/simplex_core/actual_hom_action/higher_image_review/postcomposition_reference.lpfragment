@@ -1,0 +1,34 @@
+require open emdash.emdash3_2;
+
+// Fixed postcomposition: the whole Hom action is precomposition by the
+// already extracted comparison followed by the actual fibre Hom functor.
+// This body consumes no independently supplied laxity or equality evidence.
+symbol native_fixed_postcomp_hom_func [K B : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B Cat_cart)) (epsilon : τ (@Transf K B F G))
+ [x y : τ (Obj K)] (p : τ (Hom K x y))
+ (u : τ (Obj (fapp0 H (fapp0 F x))))
+ (v : τ (Obj (fapp0 H (fapp0 F y))))
+ : τ (Functor
+   (fapp0 (@homd_ K (@native_fixed_postcomp_family K B H F)
+      (@native_fixed_postcomp_family K B H F)
+      (@id_funcd K (@native_fixed_postcomp_family K B H F)) x u y v) p)
+   (fapp0 (@homd_ K (@native_fixed_postcomp_family K B H F)
+      (@native_fixed_postcomp_family K B H G)
+      (@native_fixed_postcomp_transf K B F G H epsilon) x
+      (fapp0 (@Fibre_func K (@native_fixed_postcomp_family K B H F)
+        (@native_fixed_postcomp_family K B H G)
+        (@native_fixed_postcomp_transf K B F G H epsilon) x) u) y v) p))
+≔ let E : τ (Catd K) ≔ @native_fixed_postcomp_family K B H F in
+  let D : τ (Catd K) ≔ @native_fixed_postcomp_family K B H G in
+  let FF : τ (@Functord K E D) ≔ @native_fixed_postcomp_transf K B F G H epsilon in
+  let Fy : τ (Functor (Fibre_cat E y) (Fibre_cat D y)) ≔ @Fibre_func K E D FF y in
+  let a : τ (Obj (Fibre_cat E y)) ≔ fapp0 (@catd_transport_func K E x y p) u in
+  let b : τ (Obj (Fibre_cat D y)) ≔ fapp0 (@functord_transport_lhs_func K E D FF x y p) u in
+  @comp_cat_fapp0
+    (Hom_cat (Fibre_cat E y) a v)
+    (Hom_cat (Fibre_cat D y) (fapp0 Fy a) (fapp0 Fy v))
+    (Hom_cat (Fibre_cat D y) b (fapp0 Fy v))
+    (@hom_precomp_along_func (Fibre_cat D y) (Fibre_cat D y)
+      (@id_func (Fibre_cat D y)) (fapp0 Fy v) b (fapp0 Fy a)
+      (@native_fixed_postcomp_cell K B F G H epsilon x y p u))
+    (@fapp1_func (Fibre_cat E y) (Fibre_cat D y) Fy a v);

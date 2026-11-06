@@ -13,6 +13,15 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+Current priority after the user's 2026-11-06 review: [settle the minimal
+structural interface](EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md#structural-interface-review)
+before selecting further local normalization repairs. The selected runtime
+remains `5cc7ce9c`; independently typed higher images and unselected trials
+are recorded in the [interface review](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/higher_image_review/README.md).
+No new universal-property axiom or nerve inverse is installed or claimed by
+this scheduling decision. Remaining inverse, index, degeneracy and integration
+outcomes stay in scope; completed migration/book/frontend stages are not reopened.
+
 The [constant-target displayed-composite action](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/constant_section_action/README.md)
 is the selected non-library continuation (`constant_section_action/replay.py --mode integration`).
 Its ordinary whole-Hom and capped-arrow projections use an actual Sigma

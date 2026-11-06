@@ -4,8 +4,8 @@ Status: non-library NF-1 reconstruction and NF-2C cube construction on the corre
 Owner: [adaptation plan](../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md).
 Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 
-Selected continuation, 2026-11-06: [whole section-weakening index and canonical PathOut cone](simplex_core/actual_hom_action/pathout_cone_index/README.md).
-The 279-input coupled scope and represented higher-filler readings pass; original native higher reconstruction
+Selected runtime, 2026-11-06: [constant-target displayed-composite action](simplex_core/actual_hom_action/constant_section_action/README.md), checkpoint `5cc7ce9c`.
+The 286-input coupled scope and cone graph's first-arrow comparison pass; original native higher reconstruction
 remains open. The linked [computational reassessment](../../../docs/EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
 owns the immediate working order. Earlier scopes below retain their dated boundaries.
 
@@ -1140,3 +1140,8 @@ new law. Before adding stronger generation rules, review the universal
 transformation's complete internal action and the actual Pi/Sigma constructor
 laws, including their higher mapping profiles; point/square agreement cannot
 replace that work.
+
+
+Current architectural review: [minimal structural interface and trust boundary](../../../docs/EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md#structural-interface-review).
+The [independent higher-image checks](simplex_core/actual_hom_action/higher_image_review/README.md)
+retain the still-failing higher comparison. No new runtime candidate is selected.

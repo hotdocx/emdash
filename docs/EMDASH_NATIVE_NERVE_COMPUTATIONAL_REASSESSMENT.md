@@ -2,7 +2,7 @@
 
 Date: 2026-11-06
 Status: bounded review and active continuation decision
-Source checkpoint: `02b66635`
+Initial review checkpoint: `02b66635`; current selected runtime: `5cc7ce9c`
 Owner: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 
 ## Assessment
@@ -27,6 +27,125 @@ The present failures do not establish a need for another universe, a return
 to default lax functors, or a new parallel theory. They do justify reviewing
 computational ownership and normalization before adding further comparisons.
 
+## Structural-interface review
+
+User steering, 2026-11-06: reassess whether the prolonged inverse work is an
+inherited gap, a migration regression, normalization fragility, an overly
+strong statement, or missing structural interfaces appropriate to a synthetic
+kernel. Pause further local-rule selection while making that boundary explicit;
+the consolidated goal itself remains active.
+
+The recommended direction is to retain the independent native Sigma totals,
+whole recursive maps, higher shapes and corrected profiles, while reviewing
+the minimal whole introduction/elimination and beta/eta contracts at the
+Sigma/comma/walking-arrow owners. Do not start a new foundations redesign or
+infer that all remaining work is merely checker brittleness. The recent
+implementation loop has been too local relative to the requested core
+feasibility assessment.
+
+### Status and provenance
+
+- The pinned Oct 23 donor inventory already left the native-side walking
+  inverse open. The Oct 11 archived responses 0008/0009 explicitly report the
+  same whole graph/Sigma reconstruction gap. There is no evidence here of a
+  previously qualified complete nerve equivalence subsequently broken by the
+  receiver. The donor had no production LP delta from the common baseline;
+  its results were non-library candidates with explicit structural premises.
+- The receiver now has both all-degree cubical directions, the degree-zero
+  inverses and an iterated-walking retraction; it also has both independent
+  all-degree simplex directions and actual triangle/3-cell consumers.
+  Whole higher walking reconstruction, positive closure/join inverse laws,
+  same-index coherence, remaining degeneracies and promotion are not finished.
+- Some changes were mathematically necessary under the selected foundations:
+  shifted T/R/O dualities, exact mapping/coefficient profiles, and removal of
+  the false unrestricted Pi(Sigma-projection) / Functord identification.
+  The [Pi/Sigma audit](../emdash2/audits/pi_sigma_section_profile/README.md)
+  records a finite witness and the retained forward map. Do not restore that
+  identification to make an inverse pass.
+- Recent candidates can still contain regressions. Scoped passing controls
+  are not global confluence or full-library promotion. The latest selected
+  runtime remains `5cc7ce9c`; the current unselected trial adds no production
+  change and is not a new accepted baseline.
+
+### Distinguish three obligations
+
+| Obligation | Appropriate treatment |
+| --- | --- |
+| Formation, whole action and canonical constructor/eliminator computation | State the actual synthetic interface, including higher action and its profile; structural laws may be primitive when explicitly selected. |
+| Comparison between two independently implemented presentations | Construct the actual maps and establish their required whole comparison or inverse data; do not silently supply the conclusion. |
+| Normalization/elaboration of a concrete consumer | Repair the responsible owner/projection when needed; do not demand literal equality of every alternative display of equal data. |
+
+A primitive with object/square projections does not thereby determine all
+required higher computation or a whole uniqueness law. Conversely, a typed
+proof-time comparison may be the right boundary when two valid runtime
+presentations are intentionally distinct. The goal asks for whole computational
+constructions and equivalences, not for unrestricted normalization of every
+expanded expression or literal identity of all functor presentations.
+
+The [higher-image review](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/higher_image_review/README.md)
+checks both actual higher images independently on the selected runtime. Their
+object comparison passes; their typed higher equality still fails. Thus the
+raw earlier endpoint failure was not the entire obstruction, and a well-typed
+pair of maps is not a verified inverse. A whole fixed-postcomposition Hom body
+types, but its attempted projection rules and unit/inference repairs remain
+unselected. No more generic identity changes should be inferred from an
+unreduced printed residual.
+
+### Candidate structural boundary, not an installed axiom
+
+A generic whole arrow/comma classifier is the relevant candidate. Schematically,
+with the exact selected transformation and parameter profiles still explicit,
+its existing graph operation would satisfy
+
+```text
+Graph(F,G,epsilon) : K → N(C)
+src ∘ Graph(F,G,epsilon) ≐ F
+tgt ∘ Graph(F,G,epsilon) ≐ G
+U_C prewhiskered by Graph(F,G,epsilon) ≐ epsilon
+
+Graph(src ∘ H, tgt ∘ H, U_C prewhiskered by H) ≐ H.
+```
+
+These are component readings of a proposed whole mapping interface, not a
+claim that an unrestricted Cartesian product of lax mapping categories is
+its parameter classifier. The full profile, stable owners and higher
+projection ladder must be written before implementation. Existing generic
+Sigma source-generation and section-totalization contracts must be inventoried
+first; declaring a duplicate eta law does not by itself repair U_C's action.
+
+The last equation has the missing walking reconstruction as a specialization.
+If selected as a structural universal-property law, that specialization would
+be an interface guarantee, not a theorem derived from the present weaker
+presentation. Keep this trust-boundary distinction explicit. No such new law
+is installed by this review, and no inverse requirement is marked complete.
+Prefer a reusable correctly profiled Sigma/comma principle to a rule naming
+only Observe, Realize or a desired native composite. Operational symbols must
+not acquire equality-proof, inverse or independently supplied filler arguments.
+
+[Ara–Guetta, Section 3, Proposition 45](https://arxiv.org/html/2503.08832v1#S3)
+formulates a higher universal property for comma omega-categories, and their
+Grothendieck construction is presented through a universal square. This
+supports considering an abstract whole interface. It does not certify the
+current Sigma realization or translate the paper's variance conventions for us.
+
+### Next deliverable
+
+1. Inventory the structural laws already selected for Sigma, sections, comma,
+   the native universal arrow and walking realization. Identify the one missing
+   whole operation or beta/eta compatibility, including its actual profile.
+2. Write a small complete interface with stable owners and projections,
+   distinguishing declared structure from derived statements. Review whether
+   each inverse requirement needs runtime conversion, proof-time agreement or
+   actual invertible transformation data; preserve the required information.
+3. Qualify one noninvertible square and one varying higher-cell consumer,
+   independently of any newly declared reconstruction law, plus one generic
+   non-nerve consumer. This prevents a native-only shortcut from hiding a
+   collapse or a profile mismatch.
+4. Resume the all-degree cube/simplex argument through that interface. Keep
+   stronger semantic derivability from a smaller primitive basis as a separate
+   task when it is not part of the selected kernel contract. The present goal's
+   remaining inverse/index/degeneracy and integration requirements stay open.
+
 ## Evidence and representation boundaries
 
 The [selected audit](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/total_duality_review/README.md)
@@ -40,7 +159,7 @@ records exact source versions, passing checks and rejected alternatives.
 | Identity representation under duality | The accepted baseline already lost whole normality after the identity tag was erased. Guarded T/R/O/C₂ instances now pass whole/capped and noncollapse checks. | These are qualified local repairs, not proof of the nerve inverse or general confluence. |
 | Full native normalization | A full expansion failed allocation under 2 GiB. The printed failed goal is not a completed normal form. | Use whole laws and small actual-consumer observations; do not expand the entire generated expression again without a different bounded hypothesis. |
 
-The latest coupled scope adds 50 overlap reports. Their typed controls and
+The earlier capped-projection scope added 50 overlap reports. Its typed controls and
 limits are recorded; warning counts do not certify confluence. Several forms
 can denote the same component value while their enclosing higher classifiers
 must remain distinct. A consistent policy is needed for where that profile
