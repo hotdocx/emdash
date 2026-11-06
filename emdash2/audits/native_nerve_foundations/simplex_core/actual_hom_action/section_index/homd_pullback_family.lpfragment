@@ -1,0 +1,19 @@
+/* Ordinary base change of the existing identity Homd presheaf. */
+require open emdash.emdash3_2;
+
+symbol native_homd_pullback_family_path [A K : Cat]
+ (F : τ (Functor A K)) (E : τ (Catd K))
+ (a b : τ (Obj A))
+ (u : τ (Obj (Fibre_cat E (fapp0 F a))))
+ (v : τ (Obj (Fibre_cat E (fapp0 F b))))
+ : τ (@= (Functor (Op_cat (Hom_cat A a b)) Cat_cart)
+   (@homd_ A (@Pullback_catd A K E F) (@Pullback_catd A K E F)
+     (@id_funcd A (@Pullback_catd A K E F)) a u b v)
+   (@Pullback_catd (Op_cat (Hom_cat A a b))
+     (Op_cat (Hom_cat K (fapp0 F a) (fapp0 F b)))
+     (@homd_ K E E (@id_funcd K E) (fapp0 F a) u (fapp0 F b) v)
+     (@Op_func (Hom_cat A a b) (Hom_cat K (fapp0 F a) (fapp0 F b))
+       (@fapp1_func A K F a b))))
+≔ @eq_refl (Functor (Op_cat (Hom_cat A a b)) Cat_cart)
+    (@homd_ A (@Pullback_catd A K E F) (@Pullback_catd A K E F)
+      (@id_funcd A (@Pullback_catd A K E F)) a u b v);

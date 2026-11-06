@@ -1,0 +1,24 @@
+require open emdash.native_sigma_section_next_hom;
+
+// The whole index return must retain the original family.
+assertnot [K : Cat] (E E1 : τ (Catd K)) ⊢
+ @eq_refl (Functor (Op_cat K) (Op_cat Cat_cart)) (@Op_func K Cat_cart E1)
+ : τ (@= (Functor (Op_cat K) (Op_cat Cat_cart))
+   (@fapp0 (Catd_cat (CoAbove2_cat K))
+     (CoAbove2_cat (Homd_index_cat (Op_cat K)))
+     (Homd_index_from_total_family_func (Op_cat K)) (@TotalOp_catd K E))
+   (@Op_func K Cat_cart E1));
+
+// Commuting total duality and pullback does not forget the coefficient family.
+assertnot [B : Cat] (E : τ (Catd (CoAbove2_cat B))) (D D1 : τ (Catd B)) ⊢
+ @eq_refl (Catd (@Sigma_cat (CoAbove2_cat B) E))
+   (@TotalOp_catd (CoAbove2_cat (@Sigma_cat (CoAbove2_cat B) E))
+     (@Pullback_catd (CoAbove2_cat (@Sigma_cat (CoAbove2_cat B) E)) B D1
+       (@CoAbove2_func (@Sigma_cat (CoAbove2_cat B) E) (CoAbove2_cat B)
+         (@Sigma_proj1_func (CoAbove2_cat B) E))))
+ : τ (@= (Catd (@Sigma_cat (CoAbove2_cat B) E))
+   (@Sigma_proj1_pullback_catd (CoAbove2_cat B) E (@TotalOp_catd B D))
+   (@TotalOp_catd (CoAbove2_cat (@Sigma_cat (CoAbove2_cat B) E))
+     (@Pullback_catd (CoAbove2_cat (@Sigma_cat (CoAbove2_cat B) E)) B D1
+       (@CoAbove2_func (@Sigma_cat (CoAbove2_cat B) E) (CoAbove2_cat B)
+         (@Sigma_proj1_func (CoAbove2_cat B) E)))));

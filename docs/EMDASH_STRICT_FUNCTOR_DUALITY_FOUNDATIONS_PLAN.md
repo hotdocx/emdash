@@ -13,9 +13,20 @@ Infinity-Codex-Decision-Responses: prior-thread 0099/0105 design and launch deci
 
 Current priority, 2026-11-06: the user requested a reassessment of progress and
 computational architecture. The [bounded review](EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
-now governs the immediate next step: establish the native constructor’s whole
-higher-filler computation before accumulating more presentation comparisons.
+governs the continuation. The recursive Sigma-section index below now supplies
+a checked whole operation for constructing the native constructor’s higher
+filler action; the original reconstruction equation remains open.
 All required native, frontend and final integration outcomes remain in scope.
+
+The [recursive Sigma-section index](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/section_index/README.md)
+is the selected native continuation (`section_index/replay.py --mode integration`).
+It constructs the whole next-Hom action of sigma_functord_sec(FF) from FF's
+existing intrinsic index, retaining general lax FF. Inferring a redundant
+target-family tag fixes its component computation while preserving the source
+guards. Whole comparison, arbitrary next-Hom Ω and wrong-family controls pass
+in the 259-input coupled scope. The original native reconstruction still fails;
+next use this recursive section operation to construct the native universal
+transformation's whole changing-index action. Production promotion remains open.
 
 The [whole Sigma restriction and totalization](../emdash2/audits/native_nerve_foundations/simplex_core/sigma_restriction/README.md)
 now have defined internal maps with their actual profiles:
@@ -136,7 +147,8 @@ nonidentity loop comparisons. Both projection routes, the inherited strict
 unit, general lax cell and whole normality pass. Sigma-source unit checks
 also pass. The coupled **252-input scope passes in 226.551s / 1,587,984 KiB**;
 50 additional overlap reports and their qualification limits are recorded.
-The selected audit mode is `capped-projection-integration`. No new primitive,
+That parent stage is replayed as `capped-projection-integration`; the current
+section-index continuation is linked above. No new primitive,
 operational proof payload, global identity representation or production
 change is introduced; both eager whole-extraction variants remain unselected.
 

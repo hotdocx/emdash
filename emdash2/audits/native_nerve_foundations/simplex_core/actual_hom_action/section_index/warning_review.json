@@ -1,0 +1,31 @@
+{
+  "baselineReceipt": "20261106T025721Z-95cd345c4cf7476e90411ecf80407723",
+  "receipt": "20261106T082942Z-8a7eb94b666649b08b1be2b37b3840de",
+  "baselineCategories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 2852
+  },
+  "categories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 2850
+  },
+  "parserIssues": {},
+  "mapping": "Unchanged core lines mapped by exact SequenceMatcher blocks; unmatched current lines tagged as 1000000+line. New fields, not confluence claims.",
+  "comparison": {
+    "categories": false,
+    "locations": false,
+    "term_heads": false,
+    "rule_families": false,
+    "parser_issues": true
+  },
+  "addedRuleFamilies": [],
+  "removedRuleFamilies": [
+    {
+      "rules": [
+        "Sigma_cat",
+        "tapp0_fapp0"
+      ],
+      "count": 2
+    }
+  ]
+}

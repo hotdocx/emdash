@@ -13,6 +13,16 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+The [recursive Sigma-section index](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/section_index/README.md)
+is the selected native continuation (`section_index/replay.py --mode integration`).
+It constructs the whole next-Hom action of sigma_functord_sec(FF) from FF's
+existing intrinsic index, retaining general lax FF. Inferring a redundant
+target-family tag fixes its component computation while preserving the source
+guards. Whole comparison, arbitrary next-Hom Ω and wrong-family controls pass
+in the 259-input coupled scope. The original native reconstruction still fails;
+next use this recursive section operation to construct the native universal
+transformation's whole changing-index action. Production promotion remains open.
+
 The [whole Sigma restriction and totalization](../emdash2/audits/native_nerve_foundations/simplex_core/sigma_restriction/README.md)
 now have defined internal maps with their actual profiles:
 Cart(ΣE,B)→Functord(E,const(B))→Functor_cat(ΣE,B). Relative to one explicit
@@ -132,7 +142,8 @@ nonidentity loop comparisons. Both projection routes, the inherited strict
 unit, general lax cell and whole normality pass. Sigma-source unit checks
 also pass. The coupled **252-input scope passes in 226.551s / 1,587,984 KiB**;
 50 additional overlap reports and their qualification limits are recorded.
-The selected audit mode is `capped-projection-integration`. No new primitive,
+That parent stage is replayed as `capped-projection-integration`; the current
+section-index continuation is linked above. No new primitive,
 operational proof payload, global identity representation or production
 change is introduced; both eager whole-extraction variants remain unselected.
 

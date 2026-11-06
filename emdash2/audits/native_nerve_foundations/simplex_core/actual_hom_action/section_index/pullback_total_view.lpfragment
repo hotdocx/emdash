@@ -1,0 +1,25 @@
+// Staged whole pullback identity, before its family argument specializes.
+symbol native_sigma_projection_pullback_path [K : Cat] (E D : τ (Catd K))
+ : τ (@= (Catd (@Sigma_cat K E))
+   (@Sigma_proj1_pullback_catd K E D)
+   (@Pullback_catd (@Sigma_cat K E) K D (@Sigma_proj1_func K E)))
+≔ @eq_refl (Catd (@Sigma_cat K E)) (@Sigma_proj1_pullback_catd K E D);
+
+// Total fibre duality commutes with this same whole base change.
+symbol native_sigma_projection_total_path [B : Cat]
+ (E : τ (Catd (CoAbove2_cat B))) (D : τ (Catd B))
+ : τ (@= (Catd (@Sigma_cat (CoAbove2_cat B) E))
+   (@Sigma_proj1_pullback_catd (CoAbove2_cat B) E (@TotalOp_catd B D))
+   (@TotalOp_catd (CoAbove2_cat (@Sigma_cat (CoAbove2_cat B) E))
+     (@Pullback_catd (CoAbove2_cat (@Sigma_cat (CoAbove2_cat B) E)) B D
+       (@CoAbove2_func (@Sigma_cat (CoAbove2_cat B) E) (CoAbove2_cat B)
+         (@Sigma_proj1_func (CoAbove2_cat B) E)))))
+≔ @native_sigma_projection_pullback_path (CoAbove2_cat B) E (@TotalOp_catd B D);
+
+// The proved commuting presentation, with the stable pullback owner retained.
+unif_rule @Sigma_proj1_pullback_catd $K $E (@TotalOp_catd $B $D)
+  ≡ @TotalOp_catd $A $P
+  ↪ [ $K ≡ CoAbove2_cat $B;
+      $A ≡ CoAbove2_cat (@Sigma_cat $K $E);
+      $P ≡ @Pullback_catd (CoAbove2_cat (@Sigma_cat $K $E)) $B $D
+        (@CoAbove2_func (@Sigma_cat $K $E) $K (@Sigma_proj1_func $K $E)) ];

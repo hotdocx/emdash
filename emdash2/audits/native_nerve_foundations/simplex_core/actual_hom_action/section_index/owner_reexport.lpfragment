@@ -1,0 +1,2 @@
+/* One owner in the core; this audit module only re-exports it. */
+require open emdash.emdash3_2;

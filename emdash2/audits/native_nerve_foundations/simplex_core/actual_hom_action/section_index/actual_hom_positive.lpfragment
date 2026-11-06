@@ -1,0 +1,35 @@
+/* Whole positive reading of the actual native Hom family, by total duality. */
+require open emdash.native_canonical_hom_tail;
+
+symbol native_total_hom_con_path [A B : Cat] (F : τ (Functor A B))
+ (w : τ (Obj B))
+ : τ (@= (Functor (TotalOp_cat A) Cat_cart)
+   (@TotalOp_catd (Op_cat A) (@hom_con B w A F))
+   (@hom_ (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) w))
+≔ @eq_ap (Functor (Op_cat A) Cat_cart) (Functor (TotalOp_cat A) Cat_cart)
+   (λ H, @TotalOp_catd (Op_cat A) H)
+   (@hom_con B w A F)
+   (@TotalOp_catd (TotalOp_cat A)
+     (@hom_ (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) w))
+   (@eq_refl (Functor (Op_cat A) Cat_cart) (@hom_con B w A F));
+
+symbol native_actual_target_curve [C : Cat]
+ (x x1 y1 : τ (Obj C)) (v : τ (Hom C x1 y1))
+ : τ (Functor (Hom_cat C x x1) (@PathOut_cat C x))
+≔ @TotalOp_func
+   (Hom_cat (TotalOp_cat C) x1 x)
+   (@Fibre_cat (TotalOp_cat C) (native_reconstruction_coeff C) x)
+   (@fib_cov_tapp0_func (TotalOp_cat C) (native_reconstruction_coeff C)
+      x1 x (Struct_sigma y1 v));
+
+symbol native_actual_hom_family_path [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ : τ (@= (Functor (Hom_cat C x x1) Cat_cart)
+   (@native_current_hom_family C x y x1 y1 u v)
+   (@hom_ (@PathOut_cat C x) (Hom_cat C x x1)
+     (@native_actual_target_curve C x x1 y1 v) (Struct_sigma y u)))
+≔ @native_total_hom_con_path
+   (Hom_cat (TotalOp_cat C) x1 x)
+   (@Fibre_cat (TotalOp_cat C) (native_reconstruction_coeff C) x)
+   (@fib_cov_tapp0_func (TotalOp_cat C) (native_reconstruction_coeff C)
+      x1 x (Struct_sigma y1 v)) (Struct_sigma y u);

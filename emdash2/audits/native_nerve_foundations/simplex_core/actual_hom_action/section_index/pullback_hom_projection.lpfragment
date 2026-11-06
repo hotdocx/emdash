@@ -1,0 +1,11 @@
+// Whole Hom action of the stable projection pullback. The family owner
+// stays stable; observing its Hom uses D's actual Hom after the base Hom.
+rule @fapp1_func _ _ (@Sigma_proj1_pullback_catd $K $R $D)
+    (Struct_sigma $x $u) (Struct_sigma $y $v)
+  ↪ @comp_cat_fapp0
+      (Hom_cat (@Sigma_cat $K $R) (Struct_sigma $x $u) (Struct_sigma $y $v))
+      (Hom_cat $K $x $y)
+      (Functor_cart_cat (Fibre_cat $D $x) (Fibre_cat $D $y))
+      (@fapp1_func $K Cat_cart $D $x $y)
+      (@fapp1_func (@Sigma_cat $K $R) $K (@Sigma_proj1_func $K $R)
+        (Struct_sigma $x $u) (Struct_sigma $y $v));

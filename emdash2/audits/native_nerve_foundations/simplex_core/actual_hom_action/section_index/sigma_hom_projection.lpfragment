@@ -1,0 +1,9 @@
+// Whole proof-time reading of the stable first Hom projection.
+// The negative total is exactly the actual Sigma-Hom, with all original
+// family and endpoint data retained. Runtime keeps the first Hom head.
+unif_rule @fapp1_func _ _ (@Sigma_proj1_func $K $E)
+    (Struct_sigma $x $u) (Struct_sigma $y $v)
+  ≡ @CoAbove2_func _ _ (@Op_func _ _ (@Sigma_proj1_func $J $H))
+  ↪ [ $J ≡ TotalOp_cat (Hom_cat $K $x $y);
+      $H ≡ @TotalOp_catd (Op_cat (Hom_cat $K $x $y))
+        (@homd_ $K $E $E (@id_funcd $K $E) $x $u $y $v) ];

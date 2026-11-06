@@ -1,0 +1,68 @@
+symbol sigma_index_postcomp_read_path [A B : Cat] (F : τ (Functor B A))
+ (W : τ (Obj A)) [X Y : τ (Obj B)] (h : τ (Hom B X Y))
+ (g : τ (Hom A W (@fapp0 B A F X)))
+ : τ (@= (Obj (Hom_cat A W (@fapp0 B A F Y)))
+    (@hom_postcomp_fapp0 A B F W X Y h g)
+    (@comp_fapp0 A W (@fapp0 B A F X) (@fapp0 B A F Y)
+      (@fapp1_fapp0 B A F X Y h) g))
+≔ @eq_refl _ _;
+
+symbol sigma_index_R_comp_path [A B C : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor B C))
+ : τ (@= (Functor (CoAbove2_cat A) (CoAbove2_cat C))
+    (@CoAbove2_func A C (@comp_cat_fapp0 A B C G F))
+    (@comp_cat_fapp0 (CoAbove2_cat A) (CoAbove2_cat B) (CoAbove2_cat C)
+      (@CoAbove2_func B C G) (@CoAbove2_func A B F)))
+≔ @eq_refl _ _;
+
+symbol sigma_index_dual_inverse_path [K : Cat] (E : τ (Catd K))
+ : τ (@= (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+    (@comp_cat_fapp0 (CoAbove2_cat K) Cat_cart (CoAbove2_cat Cat_cart)
+      (@CoAbove2_func (CoAbove2_cat Cat_cart) Cat_cart total_op_cart)
+      (@TotalOp_catd K E))
+    (@CoAbove2_func K Cat_cart E))
+≔ @eq_sym (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+    (@CoAbove2_func K Cat_cart E)
+    (@comp_cat_fapp0 (CoAbove2_cat K) Cat_cart (CoAbove2_cat Cat_cart)
+      (@CoAbove2_func (CoAbove2_cat Cat_cart) Cat_cart total_op_cart)
+      (@TotalOp_catd K E))
+    (@sigma_index_R_comp_path K (CoAbove2_cat Cat_cart) Cat_cart
+      (@CoAbove2_func (CoAbove2_cat K) Cat_cart (@TotalOp_catd K E)) total_op_cart);
+
+symbol sigma_index_return_path [K : Cat] (E : τ (Catd K))
+ : τ (@= (Functor (Op_cat K) (Op_cat Cat_cart))
+    (@fapp0 (Catd_cat (CoAbove2_cat K))
+      (CoAbove2_cat (Homd_index_cat (Op_cat K)))
+      (Homd_index_from_total_family_func (Op_cat K)) (@TotalOp_catd K E))
+    (@Op_func K Cat_cart E))
+≔ @eq_trans (Functor (Op_cat K) (Op_cat Cat_cart))
+    _
+    (@TotalOp_func (CoAbove2_cat K) (CoAbove2_cat Cat_cart)
+      (@comp_cat_fapp0 (CoAbove2_cat K) Cat_cart (CoAbove2_cat Cat_cart)
+        (@CoAbove2_func (CoAbove2_cat Cat_cart) Cat_cart total_op_cart)
+        (@TotalOp_catd K E)))
+    _
+    (@eq_ap (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+      (Functor (Op_cat K) (Op_cat Cat_cart))
+      (λ H : τ (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart)),
+        @TotalOp_func (CoAbove2_cat K) (CoAbove2_cat Cat_cart) H)
+      _ _
+      (@sigma_index_postcomp_read_path Cat_cat Cat_cat (@id_func Cat_cat)
+        (CoAbove2_cat K) Cat_cart (CoAbove2_cat Cat_cart)
+        (@CoAbove2_func (CoAbove2_cat Cat_cart) Cat_cart total_op_cart)
+        (@TotalOp_catd K E)))
+    (@eq_ap (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+      (Functor (Op_cat K) (Op_cat Cat_cart))
+      (λ H : τ (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart)),
+        @TotalOp_func (CoAbove2_cat K) (CoAbove2_cat Cat_cart) H)
+      _ _ (@sigma_index_dual_inverse_path K E));
+
+// Whole index-return presentation, proved above before installing the view.
+// Keep the complete R/T projection rather than depending on contextual
+// unification of its inner postcomposition. No arbitrary lax R-action.
+// lhs-audit: keep 1,2,3 -- the named coefficient inverse's ordinary Cat action.
+unif_rule @CoAbove2_func _ _ (@Op_func _ _
+    (@hom_postcomp_fapp0 Cat_cat Cat_cat (@id Cat_cat Cat_cat) _ _ _
+      (@CoAbove2_func _ _ total_op_cart) (@TotalOp_catd $K $E)))
+  ≡ @Op_func $K0 $C0 $E0
+  ↪ [ $K0 ≡ $K; $C0 ≡ Cat_cart; $E0 ≡ $E ];

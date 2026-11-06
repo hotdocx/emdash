@@ -1,0 +1,27 @@
+/* The actual Hom total's canonical second-projection section. */
+require open emdash.native_actual_graph_higher;
+
+symbol native_hom_tail_sec [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ : τ (Obj (@Pi_cat
+    (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v))
+    (@Sigma_proj1_pullback_catd (Hom_cat C x x1)
+      (@native_current_hom_family C x y x1 y1 u v)
+      (@native_current_hom_family C x y x1 y1 u v))))
+≔ @sigma_functord_sec (Hom_cat C x x1)
+    (@native_current_hom_family C x y x1 y1 u v)
+    (@native_current_hom_family C x y x1 y1 u v)
+    (@id_funcd (Hom_cat C x x1) (@native_current_hom_family C x y x1 y1 u v));
+
+assert [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A))) ⊢
+ @piapp1_fapp0 _ _ (@native_hom_tail_sec C x y x1 y1 u v)
+    (@lax_square C x x1 y y1 u v a b alpha)
+    (@lax_square C x x1 y y1 u v a1 b1 beta)
+    (fapp0 (@native_current_moving_lift C x y x1 y1 u v a a1 b b1 alpha beta A) theta)
+ ≡ theta;

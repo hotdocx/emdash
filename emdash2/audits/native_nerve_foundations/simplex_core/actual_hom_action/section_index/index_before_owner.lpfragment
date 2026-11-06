@@ -1,0 +1,24 @@
+require open emdash.native_uncurry_hom_admission;
+
+symbol native_uncurry_hom_index [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (Obj (Hom_cat
+   (Homd_index_cat (Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v)))
+   (fapp0 (@homd_id_tgt_func (@Sigma_cat K E)
+      (@Const_catd (@Sigma_cat K E) Terminal_cat)
+      (Struct_sigma x u) Terminal_obj (Struct_sigma y v)) Terminal_obj)
+   (fapp0 (@homd_ff_tgt_func (@Sigma_cat K E)
+      (@Const_catd (@Sigma_cat K E) Terminal_cat) (@Sigma_proj1_pullback_catd K E D)
+      (@sigma_functord_sec K E D FF)
+      (Struct_sigma x u) Terminal_obj (Struct_sigma y v)) Terminal_obj)))
+≔ let I : Cat ≔ Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v) in
+  let P : τ (Catd (@Sigma_cat K E)) ≔ @Sigma_proj1_pullback_catd K E D in
+  @fapp1_fapp0 (Catd_cat (TotalOp_cat I)) (CoAbove2_cat (Homd_index_cat I))
+    (Homd_index_from_total_family_func I)
+    (@Const_catd (TotalOp_cat I) Terminal_cat)
+    (@TotalOp_catd (Op_cat I)
+      (@homd_ (@Sigma_cat K E) P P (@id_funcd (@Sigma_cat K E) P)
+        (Struct_sigma x u) (fapp0 (@Fibre_func K E D FF x) u)
+        (Struct_sigma y v) (fapp0 (@Fibre_func K E D FF y) v)))
+    (@native_uncurry_hom_actual K E D FF x y u v);

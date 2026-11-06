@@ -1,0 +1,30 @@
+/* Reuse the checked transport proof; do not add a second comparison rule. */
+require open emdash.native_hom_family_positive;
+require open emdash.native_target_transport;
+
+symbol native_target_curve_reference [C : Cat]
+ (x x1 y1 : τ (Obj C)) (v : τ (Hom C x1 y1))
+ : τ (Functor (Hom_cat C x x1) (@PathOut_cat C x))
+≔ @comp_cat_fapp0 (Hom_cat C x x1) (Hom_cat C x y1) (@PathOut_cat C x)
+   (@sigma_intro_tapp0_func C (@Rep_catd C x) y1)
+   (@hom_postcomp_func C C (@id_func C) x x1 y1 v);
+
+symbol native_target_curve_path [C : Cat]
+ (x x1 y1 : τ (Obj C)) (v : τ (Hom C x1 y1))
+ : τ (@= (Functor (Hom_cat C x x1) (@PathOut_cat C x))
+   (@native_actual_target_curve C x x1 y1 v)
+   (@native_target_curve_reference C x x1 y1 v))
+≔ @nerve_native_target_transport_path C x x1 y1 v;
+
+symbol native_actual_hom_canonical_path [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ : τ (@= (Functor (Hom_cat C x x1) Cat_cart)
+   (@native_current_hom_family C x y x1 y1 u v)
+   (@hom_ (@PathOut_cat C x) (Hom_cat C x x1)
+     (@native_target_curve_reference C x x1 y1 v) (Struct_sigma y u)))
+≔ @eq_trans (Functor (Hom_cat C x x1) Cat_cart) _ _ _
+   (@native_actual_hom_family_path C x y x1 y1 u v)
+   (@eq_ap (Functor (Hom_cat C x x1) (@PathOut_cat C x))
+     (Functor (Hom_cat C x x1) Cat_cart)
+     (λ T, @hom_ (@PathOut_cat C x) (Hom_cat C x x1) T (Struct_sigma y u))
+     _ _ (@native_target_curve_path C x x1 y1 v));

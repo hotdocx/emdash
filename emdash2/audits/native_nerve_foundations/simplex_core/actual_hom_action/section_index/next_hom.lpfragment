@@ -1,0 +1,25 @@
+require open emdash.native_sigma_section_index_owner_controls;
+
+// The actual next-Hom section, in the canonical Sigma pullback presentation.
+symbol native_sigma_identity_next_section [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (Obj (@Pi_cat
+   (@Sigma_cat (TotalOp_cat (Hom_cat K x y)) (@native_uncurry_source K E x y u v))
+   (@Sigma_proj1_pullback_catd (TotalOp_cat (Hom_cat K x y))
+     (@native_uncurry_source K E x y u v) (@native_uncurry_source K E x y u v))))
+≔ @piapp1_func (@Sigma_cat K E) (@Sigma_proj1_pullback_catd K E E)
+   (@sigma_functord_sec K E E (@id_funcd K E))
+   (Struct_sigma x u) (Struct_sigma y v);
+
+assert [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ (p q : τ (Obj (TotalOp_cat (Hom_cat K x y))))
+ (alpha : τ (Obj (Fibre_cat (@native_uncurry_source K E x y u v) p)))
+ (beta : τ (Obj (Fibre_cat (@native_uncurry_source K E x y u v) q)))
+ (A : τ (Hom (TotalOp_cat (Hom_cat K x y)) p q))
+ (Omega : τ (Hom (Fibre_cat (@native_uncurry_source K E x y u v) q)
+   (fapp0 (@catd_transport_func _ (@native_uncurry_source K E x y u v) p q A) alpha) beta)) ⊢
+ @piapp1_fapp0 _ _ (@native_sigma_identity_next_section K E x y u v)
+   (Struct_sigma p alpha) (Struct_sigma q beta)
+   (@sigma_arrow _ (@native_uncurry_source K E x y u v) p q alpha beta A Omega)
+ ≡ Omega;

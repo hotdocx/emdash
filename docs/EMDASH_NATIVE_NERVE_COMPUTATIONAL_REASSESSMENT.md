@@ -116,6 +116,49 @@ This tranche qualifies a smaller whole reference and isolates the remaining
 obligation; it does not advance the inverse's acceptance status. Keep the
 working foundations and full milestone scope unchanged.
 
+## Qualified recursive section action
+
+The [Sigma-section continuation](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/section_index/README.md)
+constructs a reusable whole operation for the missing native action. For
+σ(FF), the section associated with a displayed map FF:E⇒D, its next-Hom
+section is obtained by applying the same σ constructor to the actual
+negative-family image of FF's intrinsic Homd index. The returned whole index
+is formed through the existing Homd_index_from_total_family_func.
+
+This body is admitted at the existing piapp1 type after exposing the whole
+Sigma-Hom projection and its projection-pullback action. Total-duality/base
+change and index-return comparisons have staged proofs before their views.
+No equality proof or independent comparison cell is an operational input.
+The new intrinsic projection is a constructor computation with this defined
+body, not a whole theorem inferred from the former scalar beta rules.
+
+A concrete normalization defect appeared after the index already typed:
+the Sigma-section point rule required a literal target-family presentation.
+The new index carries a proved-equal negative Hom presentation. Inferring
+that target slot from the existing section constructor fixes the readback;
+the Sigma-source and terminal-source guards remain. This implements the
+stable-owner/projection discipline without another point equality patch.
+
+The whole piapp1 comparison, its original FF component, wrong-family controls
+and a further arbitrary Ω observation now pass. The coupled scope passes
+259 inputs in 277.008s / 1,614,168 KiB at the existing 300s/2GiB limits.
+Mapped warnings lose two Sigma_cat/tapp0_fapp0 reports and add no rule family;
+that is diagnostic evidence, not confluence. The actual native tail section
+also recovers its moving higher filler. General lax FF remains admitted.
+
+The original native reconstruction test was rerun with all other input bytes
+unchanged and still fails its tail equality after passing the independent Θ
+control. Thus the new generic section computation is qualified, while the
+native universal transformation still needs its whole changing-index action
+constructed from the canonical Sigma data. Do not mistake this intermediate
+implementation for the inverse. The selected non-library replay is now
+section_index/replay.py --mode integration; the total-duality and fixed-side
+replays retain their earlier source boundaries.
+The next trace must also follow hom_identity_graph_index's use of
+hom_con_identity_graph_sec, distinguishing that input's scalar projection
+from its whole higher index action before attributing the residual solely
+to the native constructor.
+
 ## Bounded continuation
 
 1. **Audit the actual higher filler action.** Trace the canonical native

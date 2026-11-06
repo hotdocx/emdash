@@ -1,0 +1,39 @@
+/* Whole next-Hom section of Sigma uncurrying, built from the existing
+   intrinsic index action of FF. No comparison cell or equality is input. */
+require open emdash.emdash3_2;
+
+symbol native_uncurry_source [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (Catd (TotalOp_cat (Hom_cat K x y)))
+≔ @TotalOp_catd (Op_cat (Hom_cat K x y))
+   (@homd_ K E E (@id_funcd K E) x u y v);
+
+symbol native_uncurry_target [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (Catd (TotalOp_cat (Hom_cat K x y)))
+≔ @TotalOp_catd (Op_cat (Hom_cat K x y))
+   (@homd_ K E D FF x (fapp0 (@Fibre_func K E D FF x) u) y v);
+
+symbol native_uncurry_hom_map [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (@Functord (TotalOp_cat (Hom_cat K x y))
+   (@native_uncurry_source K E x y u v) (@native_uncurry_target K E D FF x y u v))
+≔ @fapp1_fapp0 (CoAbove2_cat (Homd_index_cat (Hom_cat K x y)))
+   (Catd_cat (TotalOp_cat (Hom_cat K x y)))
+   (Homd_index_total_family_func (Hom_cat K x y))
+   (fapp0 (@homd_id_tgt_func K E x u y) v)
+   (fapp0 (@homd_ff_tgt_func K E D FF x u y) v)
+   (@fdapp1_int_presheaf_arrow K E D FF x u y v);
+
+symbol native_uncurry_hom_section [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (Obj (@Pi_cat
+   (TotalOp_cat (Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v)))
+   (@Sigma_proj1_pullback_catd (TotalOp_cat (Hom_cat K x y))
+     (@native_uncurry_source K E x y u v) (@native_uncurry_target K E D FF x y u v))))
+≔ @sigma_functord_sec (TotalOp_cat (Hom_cat K x y))
+   (@native_uncurry_source K E x y u v) (@native_uncurry_target K E D FF x y u v)
+   (@native_uncurry_hom_map K E D FF x y u v);
