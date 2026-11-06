@@ -1,0 +1,9 @@
+// Cartesian projection of the existing whole total-duality action.
+// The body is the actual Hom image; it adds no independent transformation.
+symbol TotalOp_cart_transf [A B : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G))
+ : τ (@StrictTransfor (TotalOp_cat A) (TotalOp_cat B)
+      (@TotalOp_func A B G) (@TotalOp_func A B F))
+≔ @fapp1_fapp0 (TotalOp_cat (Functor_cart_cat A B))
+    (Functor_cart_cat (TotalOp_cat A) (TotalOp_cat B))
+    (TotalOp_cart_func_func A B) G F U;

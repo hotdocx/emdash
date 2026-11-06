@@ -1,0 +1,34 @@
+/* Transport the already proved whole strict-post reading through total duality. */
+require open emdash.native_strict_whole_post_pending;
+flag "print_implicits" off;
+flag "print_domains" off;
+
+symbol native_total_post_path [A B : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A))
+ : τ (@= (Functor (TotalOp_cat (Hom_cat A x y))
+      (TotalOp_cat (Hom_cat B (fapp0 F x) (fapp0 G y))))
+    (@TotalOp_func (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y))
+      (@tapp1_func A B F G x y (@strict_transfor A B F G U)))
+    (@TotalOp_func (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y))
+      (@tapp1_post_endpoint_func A B F G (@strict_transfor A B F G U) x y)))
+≔ @eq_ap (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y)))
+    (Functor (TotalOp_cat (Hom_cat A x y)) (TotalOp_cat (Hom_cat B (fapp0 F x) (fapp0 G y))))
+    (λ H : τ (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y))),
+      @TotalOp_func (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y)) H)
+    _ _ (@native_strict_whole_post_reading A B F G U x y);
+
+symbol native_total_post_context_path [A B C : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A))
+ (H : τ (Functor (TotalOp_cat (Hom_cat B (fapp0 F x) (fapp0 G y))) C))
+ : τ (@= (Functor (TotalOp_cat (Hom_cat A x y)) C)
+    (@comp_cat_fapp0 _ _ _ H
+      (@TotalOp_func (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y))
+        (@tapp1_func A B F G x y (@strict_transfor A B F G U))))
+    (@comp_cat_fapp0 _ _ _ H
+      (@TotalOp_func (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y))
+        (@tapp1_post_endpoint_func A B F G (@strict_transfor A B F G U) x y))))
+≔ @eq_ap _ (Functor (TotalOp_cat (Hom_cat A x y)) C)
+    (λ L : τ (Functor (TotalOp_cat (Hom_cat A x y))
+        (TotalOp_cat (Hom_cat B (fapp0 F x) (fapp0 G y)))),
+      @comp_cat_fapp0 _ _ _ H L)
+    _ _ (@native_total_post_path A B F G U x y);

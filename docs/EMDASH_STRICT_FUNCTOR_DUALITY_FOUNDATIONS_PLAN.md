@@ -106,12 +106,20 @@ equality argument is introduced. The coupled **233-input scope passes in
 160.241s / 1,465,884 KiB**, including the existing dependent-Hom reviewer.
 Six new overlap reports and their exact qualification limits are recorded.
 
-The native higher-tail retry still fails. The intrinsic-owner computation
-passes; the independent raw-action annotation at Op_cat(Cat_cart) remains
-unqualified. Next compare the existing Cartesian total-duality action with
-its ordinary view on structured sources and in the actual native consumer.
-Do not infer a missing rule only from a printed residual or supply a native
-inverse. This work remains audit-only.
+The [total-duality extraction review](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/total_duality_review/README.md)
+qualifies whole/contextual and scalar strict-post comparison proofs on the
+unchanged accepted runtime: **7 inputs in 65.680s / 269,668 KiB**, with the
+same focused warning inventory. Its Cartesian-image extraction bridge is
+unselected: after type-preservation repairs it regresses an existing unit,
+and the isolated native retry still fails the original higher-tail equation.
+Changing the identity anchor did not repair that regression. The accepted
+audit runtime remains the ca3c7ad3 source; no candidate rule is promoted.
+
+Next investigate a whole total-dual comparison constructed from the original
+extracted naturality cell and its actual whiskering. Preserve the existing
+unit observation, internalize the varying arrow, and qualify whole boundaries
+before installing computation. The broader operator identification and the
+specialized raw-action annotation remain open. No inverse is supplied.
 The [preceding fixed-postcomposition repair](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/postcomp_extraction/README.md)
 remains qualified at its recorded source boundary.
 

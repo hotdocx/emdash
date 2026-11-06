@@ -1,0 +1,9 @@
+require open emdash.native_total_cart_compatibility;
+
+symbol native_total_cart_value_path [A B : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G))
+ : τ (@= (@Transf (TotalOp_cat A) (TotalOp_cat B)
+      (@TotalOp_func A B G) (@TotalOp_func A B F))
+    (@TotalOp_transf A B F G (@strict_transfor A B F G U))
+    (@native_total_cart_view A B F G U))
+≔ @eq_refl _ _;

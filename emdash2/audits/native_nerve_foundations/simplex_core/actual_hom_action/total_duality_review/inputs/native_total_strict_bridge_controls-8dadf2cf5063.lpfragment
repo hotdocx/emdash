@@ -1,0 +1,43 @@
+require open emdash.native_total_strict_extraction_pending;
+require open emdash.native_strict_laxity_controls;
+require open emdash.native_strict_index_cell_controls;
+
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G))
+ (X Y Z : τ (Obj A)) (g : τ (Hom (TotalOp_cat A) Y Z))
+ (f : τ (Hom (TotalOp_cat A) X Y)) ⊢
+ @tapp1_post_laxity_cell (TotalOp_cat A) (TotalOp_cat B)
+    (@TotalOp_func A B G) (@TotalOp_func A B F)
+    (@TotalOp_transf A B F G (@strict_transfor A B F G U)) X Y Z g f
+ ≡ @tapp0_fapp0 (Hom_cat (TotalOp_cat A) X Y)
+    (Hom_cat (TotalOp_cat B) (fapp0 G X) (fapp0 F Z)) _ _ f
+    (@native_total_strict_laxity_via_cart A B F G U X Y Z g);
+
+// A Sigma identity loses its literal id head before the intrinsic cell reads it.
+assert [K B : Cat] (E : τ (Catd K))
+ [F G : τ (Functor (@Sigma_cat K E) B)]
+ (U : τ (@StrictTransfor (@Sigma_cat K E) B F G))
+ (x z : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E z)))
+ (g : τ (Obj (Hom_cat (TotalOp_cat (@Sigma_cat K E)) (Struct_sigma x u) (Struct_sigma z v)))) ⊢
+ @tapp1_post_laxity_cell (TotalOp_cat (@Sigma_cat K E)) (TotalOp_cat B)
+    (@TotalOp_func (@Sigma_cat K E) B G) (@TotalOp_func (@Sigma_cat K E) B F)
+    (@TotalOp_transf (@Sigma_cat K E) B F G (@strict_transfor (@Sigma_cat K E) B F G U))
+    (Struct_sigma x u) (Struct_sigma x u) (Struct_sigma z v) g
+    (@id (TotalOp_cat (@Sigma_cat K E)) (Struct_sigma x u))
+ ≡ @tapp0_fapp0
+    (Hom_cat (TotalOp_cat (@Sigma_cat K E)) (Struct_sigma x u) (Struct_sigma x u))
+    (Hom_cat (TotalOp_cat B) (fapp0 G (Struct_sigma x u)) (fapp0 F (Struct_sigma z v))) _ _
+    (@id (TotalOp_cat (@Sigma_cat K E)) (Struct_sigma x u))
+    (@native_total_strict_laxity_via_cart (@Sigma_cat K E) B F G U
+      (Struct_sigma x u) (Struct_sigma x u) (Struct_sigma z v) g);
+
+// Total duality does not turn an arbitrary lax transfor's post leg strict.
+assertnot [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (x y : τ (Obj A)) ⊢
+ @eq_refl (Functor (TotalOp_cat (Hom_cat A x y))
+      (TotalOp_cat (Hom_cat B (fapp0 F x) (fapp0 G y))))
+    (@TotalOp_func _ _ (@tapp1_func A B F G x y epsilon))
+ : τ (@= (Functor (TotalOp_cat (Hom_cat A x y))
+      (TotalOp_cat (Hom_cat B (fapp0 F x) (fapp0 G y))))
+    (@TotalOp_func _ _ (@tapp1_func A B F G x y epsilon))
+    (@TotalOp_func _ _ (@tapp1_post_endpoint_func A B F G epsilon x y)));

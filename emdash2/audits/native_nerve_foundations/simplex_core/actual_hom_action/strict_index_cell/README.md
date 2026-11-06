@@ -5,6 +5,10 @@ Status: intrinsic-owner computation and coupled regression qualified; specialize
 Parent: [whole strict-input index square](../strict_index_naturality/README.md)
 Evidence: [exact sources, receipts and replay](../verification.json)
 
+Current continuation: [the total-duality review](../total_duality_review/README.md)
+retains this runtime checkpoint. Its further Cartesian-image bridge is
+unselected after a unit regression and the unsuccessful native retry.
+
 ## Selected construction
 
 The preceding audit proves the square's whole boundary equality. This

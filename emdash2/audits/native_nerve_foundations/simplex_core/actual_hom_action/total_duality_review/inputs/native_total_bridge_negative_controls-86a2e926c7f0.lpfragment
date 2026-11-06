@@ -1,0 +1,22 @@
+require open emdash.native_total_strict_bridge_controls;
+require open emdash.native_strict_post_point_path;
+
+// The new scalar reading is still unavailable for a general lax input.
+assertnot [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (x y : τ (Obj A)) (p : τ (Hom A x y)) ⊢
+ @eq_refl (Obj (Hom_cat B (fapp0 F x) (fapp0 G y)))
+    (@tapp1_fapp0 A B F G x y epsilon p)
+ : τ (@= (Obj (Hom_cat B (fapp0 F x) (fapp0 G y)))
+    (@tapp1_fapp0 A B F G x y epsilon p)
+    (@hom_precomp_along_fapp0 B B (@id_func B) (fapp0 G y) (fapp0 F x) (fapp0 G x)
+      (@tapp0_fapp0 A B F G x epsilon) (@fapp1_fapp0 A B G x y p)));
+
+// Congruence does not equate arbitrary inner values under a fixed action.
+assertnot [A B : Cat] (F : τ (Functor B A)) (W : τ (Obj A))
+ (X Y : τ (Obj B)) (f : τ (Hom B X Y))
+ (g h : τ (Hom A W (fapp0 F X))) ⊢
+ @eq_refl (Obj (Hom_cat A W (fapp0 F Y)))
+    (@hom_postcomp_fapp0 A B F W X Y f g)
+ : τ (@= (Obj (Hom_cat A W (fapp0 F Y)))
+    (@hom_postcomp_fapp0 A B F W X Y f g)
+    (@hom_postcomp_fapp0 A B F W X Y f h));

@@ -1,0 +1,24 @@
+/* Canonical identity body at the actual total-dual intrinsic endpoints. */
+require open emdash.native_total_cart_whole_pending;
+require open emdash.native_total_cart_value_pending;
+
+symbol native_total_strict_laxity_via_cart [A B : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G))
+ (X Y Z : τ (Obj A)) (g : τ (Hom (TotalOp_cat A) Y Z))
+ : τ (Transf (@functord_transport_lhs_func (TotalOp_cat A)
+      (@hom_ (TotalOp_cat A) (TotalOp_cat A) (@id_func (TotalOp_cat A)) X)
+      (@hom_ (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) (fapp0 G X))
+      (@tapp1_at_transf (TotalOp_cat A) (TotalOp_cat B)
+        (@TotalOp_func A B G) (@TotalOp_func A B F) X
+        (@TotalOp_transf A B F G (@strict_transfor A B F G U))) Y Z g) (@functord_transport_rhs_func (TotalOp_cat A)
+      (@hom_ (TotalOp_cat A) (TotalOp_cat A) (@id_func (TotalOp_cat A)) X)
+      (@hom_ (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) (fapp0 G X))
+      (@tapp1_at_transf (TotalOp_cat A) (TotalOp_cat B)
+        (@TotalOp_func A B G) (@TotalOp_func A B F) X
+        (@TotalOp_transf A B F G (@strict_transfor A B F G U))) Y Z g))
+≔ @functord_laxity_transf (TotalOp_cat A)
+    (@hom_ (TotalOp_cat A) (TotalOp_cat A) (@id_func (TotalOp_cat A)) X)
+    (@hom_ (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) (fapp0 G X))
+    (@tapp1_at_transf (TotalOp_cat A) (TotalOp_cat B)
+      (@TotalOp_func A B G) (@TotalOp_func A B F) X
+      (@strict_transfor _ _ _ _ (@TotalOp_cart_transf A B F G U))) Y Z g;

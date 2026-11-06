@@ -1,0 +1,10 @@
+// Fixed-transformation instance of the same whole compatibility. Keep
+// the ordinary runtime head and its existing identity/composition cuts.
+unif_rule @TotalOp_transf _ _ _ _ (@strict_transfor $A $B $F $G $U)
+  ≡ @strict_transfor $OA $OB $OG $OF
+      (@CoAbove2_transf $TA $TB $TG $TF (@Op_transf $A0 $B0 $F0 $G0 $U0))
+  ↪ [ $A0 ≡ $A; $B0 ≡ $B; $F0 ≡ $F; $G0 ≡ $G; $U0 ≡ $U;
+      $OA ≡ TotalOp_cat $A; $OB ≡ TotalOp_cat $B;
+      $OG ≡ @TotalOp_func $A $B $G; $OF ≡ @TotalOp_func $A $B $F;
+      $TA ≡ Op_cat $A; $TB ≡ Op_cat $B;
+      $TG ≡ @Op_func $A $B $G; $TF ≡ @Op_func $A $B $F ];

@@ -1,0 +1,21 @@
+// Read the actual Cartesian image of a strict input at the intrinsic
+// extraction owners. The ordinary TotalOp_transf runtime head is retained.
+rule @fdapp1_comma_projection_transf _ _ _ (@tapp1_at_transf _ _ _ _ $X
+      (@TotalOp_transf _ _ _ _ (@strict_transfor $A $B $F $G $U)))
+      (@fdapp1_int_transfd _ _ _ (@tapp1_at_transf _ _ _ _ $X
+      (@TotalOp_transf _ _ _ _ (@strict_transfor $A $B $F $G $U)))) $Y $Z $g
+  ↪ @functord_laxity_transf (TotalOp_cat $A)
+      (@hom_ (TotalOp_cat $A) (TotalOp_cat $A) (@id_func (TotalOp_cat $A)) $X)
+      (@hom_ (TotalOp_cat $B) (TotalOp_cat $A) (@TotalOp_func $A $B $F) (@fapp0 $A $B $G $X))
+      (@tapp1_at_transf (TotalOp_cat $A) (TotalOp_cat $B)
+        (@TotalOp_func $A $B $G) (@TotalOp_func $A $B $F) $X
+        (@strict_transfor _ _ _ _ (@TotalOp_cart_transf $A $B $F $G $U))) $Y $Z $g;
+
+rule @fdapp1_int_cell _ _ _ (@tapp1_at_transf _ _ _ _ $X
+      (@TotalOp_transf _ _ _ _ (@strict_transfor $A $B $F $G $U))) $Y $Z $g $f
+  ↪ @fdapp1_int_cell (TotalOp_cat $A)
+      (@hom_ (TotalOp_cat $A) (TotalOp_cat $A) (@id_func (TotalOp_cat $A)) $X)
+      (@hom_ (TotalOp_cat $B) (TotalOp_cat $A) (@TotalOp_func $A $B $F) (@fapp0 $A $B $G $X))
+      (@tapp1_at_transf (TotalOp_cat $A) (TotalOp_cat $B)
+        (@TotalOp_func $A $B $G) (@TotalOp_func $A $B $F) $X
+        (@strict_transfor _ _ _ _ (@TotalOp_cart_transf $A $B $F $G $U))) $Y $Z $g $f;

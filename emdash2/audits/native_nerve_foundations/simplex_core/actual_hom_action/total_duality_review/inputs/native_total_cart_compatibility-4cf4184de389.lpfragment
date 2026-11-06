@@ -1,0 +1,23 @@
+/* Two existing whole total-duality maps, on the actual Cartesian source. */
+require open emdash.native_cart_total_component;
+flag "print_implicits" off;
+flag "print_domains" off;
+
+symbol native_total_cart_included [A B : Cat]
+ : τ (Functor (TotalOp_cat (Functor_cart_cat A B))
+      (Functor_cat (TotalOp_cat A) (TotalOp_cat B)))
+≔ @comp_cat_fapp0 _ _ _
+    (Functor_cart_include (TotalOp_cat A) (TotalOp_cat B))
+    (TotalOp_cart_func_func A B);
+
+symbol native_total_ordinary_restricted [A B : Cat]
+ : τ (Functor (TotalOp_cat (Functor_cart_cat A B))
+      (Functor_cat (TotalOp_cat A) (TotalOp_cat B)))
+≔ @comp_cat_fapp0 _ _ _ (TotalOp_func_func A B)
+    (@TotalOp_func (Functor_cart_cat A B) (Functor_cat A B) (Functor_cart_include A B));
+
+symbol native_total_cart_view [A B : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G))
+ : τ (@Transf (TotalOp_cat A) (TotalOp_cat B)
+      (@TotalOp_func A B G) (@TotalOp_func A B F))
+≔ @strict_transfor _ _ _ _ (@native_total_cart_transf A B F G U);

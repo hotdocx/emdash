@@ -1,0 +1,15 @@
+/* The actual scalar projection of the previously checked whole strict-post law. */
+require open emdash.native_strict_whole_post_pending;
+
+symbol native_strict_post_point_path [A B : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A)) (p : τ (Hom A x y))
+ : τ (@= (Obj (Hom_cat B (fapp0 F x) (fapp0 G y)))
+    (@tapp1_fapp0 A B F G x y (@strict_transfor A B F G U) p)
+    (@hom_precomp_along_fapp0 B B (@id_func B) (fapp0 G y) (fapp0 F x) (fapp0 G x)
+      (@tapp0_fapp0 A B F G x (@strict_transfor A B F G U))
+      (@fapp1_fapp0 A B G x y p)))
+≔ @eq_ap (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y)))
+    (Obj (Hom_cat B (fapp0 F x) (fapp0 G y)))
+    (λ H : τ (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y))),
+      @fapp0 (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y)) H p)
+    _ _ (@native_strict_whole_post_reading A B F G U x y);

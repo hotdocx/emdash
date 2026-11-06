@@ -1,0 +1,7 @@
+require open emdash.native_total_cart_compatibility;
+
+symbol native_total_cart_whole_path [A B : Cat]
+ : τ (@= (Functor (TotalOp_cat (Functor_cart_cat A B))
+      (Functor_cat (TotalOp_cat A) (TotalOp_cat B)))
+    (@native_total_ordinary_restricted A B) (@native_total_cart_included A B))
+≔ @eq_refl _ _;

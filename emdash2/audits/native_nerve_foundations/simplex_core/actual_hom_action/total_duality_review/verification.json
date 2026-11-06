@@ -1,0 +1,648 @@
+{
+  "schema": "emdash-total-duality-review-v1",
+  "date": "2026-11-05",
+  "status": "Proof-only support qualified on accepted runtime; Cartesian extraction bridge unselected after unit regression and native failure.",
+  "runtimeBaseline": "ca3c7ad3",
+  "parentMode": "strict-cell-integration",
+  "parentModeSha256": "cf77ce2ce54bace89c5bec6c7857ca72089754d30329ec779a102a468166c830",
+  "parentReplaySha256": "cd95da67eb6d0b5aeab38ecca5a00869a22ff94156be8c1a7de9129f4fa1d73a",
+  "checkerSha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+  "artifacts": {
+    "candidates/total_cart_whole_view.lpfragment": "5b2216cca26f20bcad346224f41b05a99cc30cb15cc41eb06a83d6e04e858b04",
+    "candidates/total_cart_value_view.lpfragment": "1529755f298f3245c23a21f30331f46ea073b5be104f42f402a3523bc8a076a2",
+    "candidates/total_cart_owner.lpfragment": "928e5f0cc4e1254e22c72b9959edc3289af0d99121ff088c0ddb8579ab9b61e7",
+    "candidates/total_post_views.lpfragment": "9c1952e457d915ddfa57a0da921d2213b743aaac538a6cde7c228fb5c80c6477",
+    "candidates/strict_post_point_view.lpfragment": "962496dcd1d755a03c7d235b00ab536dffaabc8725f6e230752a08c8ecdf3f61",
+    "candidates/total_strict_bridge_projection.lpfragment": "5f8ead21c92616ee19a23dec1120e0ddc44c1369586a20003478006f8a6de31a",
+    "candidates/strict-extraction-right-edit.json": "61d82fc5d8bdc03a7ee68f714767d145c4c43f57050c32211c8419b81d730ade",
+    "inputs/native_strict_post_point_path-63660d8b614a.lpfragment": "63660d8b614a71921a5e7f2c2d8f85463fc35aa7b7e62d34ae7e9623df918c81",
+    "inputs/native_total_duality_comparison_proofs-d444aee7f887.lpfragment": "d444aee7f88780fbb23022646629f55579c3fc10f7243b1d6e010191a86b9692",
+    "inputs/native_total_post_paths-a8511a6e8845.lpfragment": "a8511a6e8845e321846b8fcdc23b7f1e6969590fdab234d0bd4e38f735567c02",
+    "inputs/native_total_cart_compatibility-4cf4184de389.lpfragment": "4cf4184de389f8b69a1e0ac6754a22a84289df824ec025e358a1dd70132d1e2e",
+    "inputs/native_total_cart_whole_pending-42e673d382d1.lpfragment": "42e673d382d107652794ca2d0683d681ff2545b133bede7c4de6637feed1874b",
+    "inputs/native_total_strict_cell_before-58e921e42b2b.lpfragment": "58e921e42b2b0f321f50bea1251797dc72b46d5a36e06c27a9ba94fe9b42359a",
+    "inputs/native_total_cart_value_pending-876c2e5920de.lpfragment": "876c2e5920de9643f044cbf9da52f601f07d57e65fda7c65a6907e5015fb8367",
+    "inputs/native_total_strict_bridge_body-6dae2b0e8993.lpfragment": "6dae2b0e89933082a01abc29b3a53fb36e32996176ae56327712e6dbaeace7e2",
+    "inputs/native_total_strict_bridge_body-5c4537b3022e.lpfragment": "5c4537b3022e6432c230179ccdcc9ab66db099c561ca631e63d908896bfd667a",
+    "inputs/native_total_strict_extraction_pending-255bcf146224.lpfragment": "255bcf146224b7c6dda7e1cc17ca50c011a85628b4da4ee94b076ed1cd44abea",
+    "inputs/native_total_strict_bridge_controls-ef2280302100.lpfragment": "ef22803021009af3b7f8015741f4f0502a076af8422553abac8871a0070f5d11",
+    "inputs/native_total_bridge_negative_controls-86a2e926c7f0.lpfragment": "86a2e926c7f0d70910d596a2967f263aed58f12f91b27b05327e51af1ac60246",
+    "inputs/native_total_strict_bridge_controls-8dadf2cf5063.lpfragment": "8dadf2cf5063a7a7a5ddbcb95c96f8f4166176fa56d1a8c9c696f79ded74ee92",
+    "inputs/native_total_strict_unit_trace-7092b1734164.lpfragment": "7092b1734164381ae668dd520d97e7819095617200718c7898ee58c089548083",
+    "inputs/native_total_bridge_native_isolated-7be0add0d3ec.lpfragment": "7be0add0d3ec3965a4a226bd03f495c76cb47a640c07380a6cd0d91826b96cf1"
+  },
+  "artifactSuffixes": {
+    "candidates/total_cart_whole_view.lpfragment": "\n",
+    "candidates/total_cart_value_view.lpfragment": "\n",
+    "candidates/total_cart_owner.lpfragment": "\n",
+    "candidates/total_post_views.lpfragment": "\n",
+    "candidates/strict_post_point_view.lpfragment": "\n",
+    "candidates/total_strict_bridge_projection.lpfragment": "\n"
+  },
+  "modes": {
+    "proof-support": {
+      "target": "native_total_duality_comparison_proofs.lp",
+      "outcome": "passed-fresh",
+      "wallSeconds": 65.67952670602244,
+      "childrenMaxRssKiB": 269668,
+      "logSha256": "b88b805b018d3cd67d70c9f69562e6ee98f0fc9c33e16171d8d7bf9ab7ea895f",
+      "receipt": "20261106T000159Z-f476015e9ef64f5ba2012982ed52217f",
+      "timeoutMs": 180000,
+      "expectedInputs": {
+        "emdash3_2.lp": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_strict_post_point_path.lp": "63660d8b614a71921a5e7f2c2d8f85463fc35aa7b7e62d34ae7e9623df918c81",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_total_duality_comparison_proofs.lp": "d444aee7f88780fbb23022646629f55579c3fc10f7243b1d6e010191a86b9692",
+        "native_total_post_paths.lp": "a8511a6e8845e321846b8fcdc23b7f1e6969590fdab234d0bd4e38f735567c02"
+      },
+      "programs": {
+        "native_strict_post_point_path.lp": "inputs/native_strict_post_point_path-63660d8b614a.lpfragment",
+        "native_total_duality_comparison_proofs.lp": "inputs/native_total_duality_comparison_proofs-d444aee7f887.lpfragment",
+        "native_total_post_paths.lp": "inputs/native_total_post_paths-a8511a6e8845.lpfragment"
+      },
+      "ownerOperations": []
+    },
+    "whole-before": {
+      "target": "native_total_cart_whole_pending.lp",
+      "outcome": "failed",
+      "wallSeconds": 48.82379282201873,
+      "childrenMaxRssKiB": 271504,
+      "logSha256": "3ee1d6019ab5ac9ac3a8767ca0b4f5d98f1c420ad181b8ff4a33f250148962ff",
+      "receipt": "20261105T211114Z-9dd1133396c8494380657f61046a025d",
+      "timeoutMs": 180000,
+      "expectedInputs": {
+        "emdash3_2.lp": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_total_component.lp": "855f9738106eb3bd1eea8f5e9f373dacc77e2e69673cd56540d3062aa95eedff",
+        "native_total_cart_compatibility.lp": "4cf4184de389f8b69a1e0ac6754a22a84289df824ec025e358a1dd70132d1e2e",
+        "native_total_cart_whole_pending.lp": "42e673d382d107652794ca2d0683d681ff2545b133bede7c4de6637feed1874b"
+      },
+      "programs": {
+        "native_total_cart_compatibility.lp": "inputs/native_total_cart_compatibility-4cf4184de389.lpfragment",
+        "native_total_cart_whole_pending.lp": "inputs/native_total_cart_whole_pending-42e673d382d1.lpfragment"
+      },
+      "ownerOperations": []
+    },
+    "identity-body-before": {
+      "target": "native_total_strict_cell_before.lp",
+      "outcome": "failed",
+      "wallSeconds": 46.78136151100625,
+      "childrenMaxRssKiB": 272760,
+      "logSha256": "006e72b6dd1947b38719765409d8d262e2f0ea1b30ceb014216074a555ec5aab",
+      "receipt": "20261105T212528Z-bbefa3ac9d9b4b19b03773d8a9ff6318",
+      "timeoutMs": 180000,
+      "expectedInputs": {
+        "emdash3_2.lp": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_total_component.lp": "855f9738106eb3bd1eea8f5e9f373dacc77e2e69673cd56540d3062aa95eedff",
+        "native_total_cart_compatibility.lp": "4cf4184de389f8b69a1e0ac6754a22a84289df824ec025e358a1dd70132d1e2e",
+        "native_total_strict_cell_before.lp": "58e921e42b2b0f321f50bea1251797dc72b46d5a36e06c27a9ba94fe9b42359a"
+      },
+      "programs": {
+        "native_total_cart_compatibility.lp": "inputs/native_total_cart_compatibility-4cf4184de389.lpfragment",
+        "native_total_strict_cell_before.lp": "inputs/native_total_strict_cell_before-58e921e42b2b.lpfragment"
+      },
+      "ownerOperations": []
+    },
+    "broad-views-body": {
+      "target": "native_total_strict_bridge_body.lp",
+      "outcome": "failed",
+      "wallSeconds": 47.22349254300934,
+      "childrenMaxRssKiB": 276972,
+      "logSha256": "c1b9b8621857e0095de3ab47526c3b57f575697c00bcc60757818617356ec682",
+      "receipt": "20261105T213335Z-ad1b183d5723423cbd9a0ffd40978506",
+      "timeoutMs": 180000,
+      "expectedInputs": {
+        "emdash3_2.lp": "63f729c396ff338ce7308d4e9ee8a803f8eafcbd1c6aac1c7ae5848d8ae42071",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_total_component.lp": "855f9738106eb3bd1eea8f5e9f373dacc77e2e69673cd56540d3062aa95eedff",
+        "native_total_cart_compatibility.lp": "4cf4184de389f8b69a1e0ac6754a22a84289df824ec025e358a1dd70132d1e2e",
+        "native_total_cart_value_pending.lp": "876c2e5920de9643f044cbf9da52f601f07d57e65fda7c65a6907e5015fb8367",
+        "native_total_cart_whole_pending.lp": "42e673d382d107652794ca2d0683d681ff2545b133bede7c4de6637feed1874b",
+        "native_total_strict_bridge_body.lp": "6dae2b0e89933082a01abc29b3a53fb36e32996176ae56327712e6dbaeace7e2"
+      },
+      "programs": {
+        "native_total_cart_compatibility.lp": "inputs/native_total_cart_compatibility-4cf4184de389.lpfragment",
+        "native_total_cart_value_pending.lp": "inputs/native_total_cart_value_pending-876c2e5920de.lpfragment",
+        "native_total_cart_whole_pending.lp": "inputs/native_total_cart_whole_pending-42e673d382d1.lpfragment",
+        "native_total_strict_bridge_body.lp": "inputs/native_total_strict_bridge_body-6dae2b0e8993.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// Projections of the whole total-duality mapping operator.\n",
+          "fragment": "candidates/total_cart_whole_view.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "71fa2c96348f941cbd42f09ca575fe457789ec363dc86d83b91c453ced2f543f",
+          "before": "// Object components reuse the original arrow in its total-opposite Hom.\n",
+          "fragment": "candidates/total_cart_value_view.lpfragment"
+        }
+      ]
+    },
+    "minimal-before-projection": {
+      "target": "native_total_strict_extraction_pending.lp",
+      "outcome": "failed",
+      "wallSeconds": 86.20647334499517,
+      "childrenMaxRssKiB": 346264,
+      "logSha256": "fc52784139e07d45f507d2d6b3202c826a8a2bab9cd55412f80db5afd9b038ee",
+      "receipt": "20261105T221009Z-d5e386008b1140c9b8ba427ff25f7720",
+      "timeoutMs": 180000,
+      "expectedInputs": {
+        "emdash3_2.lp": "7c8cbfdd92155521049acf9eeffbf749d08032e9236d5160b005c43e87398eb4",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_total_component.lp": "855f9738106eb3bd1eea8f5e9f373dacc77e2e69673cd56540d3062aa95eedff",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_total_cart_compatibility.lp": "4cf4184de389f8b69a1e0ac6754a22a84289df824ec025e358a1dd70132d1e2e",
+        "native_total_post_paths.lp": "a8511a6e8845e321846b8fcdc23b7f1e6969590fdab234d0bd4e38f735567c02",
+        "native_total_strict_bridge_body.lp": "5c4537b3022e6432c230179ccdcc9ab66db099c561ca631e63d908896bfd667a",
+        "native_total_strict_extraction_pending.lp": "255bcf146224b7c6dda7e1cc17ca50c011a85628b4da4ee94b076ed1cd44abea"
+      },
+      "programs": {
+        "native_total_cart_compatibility.lp": "inputs/native_total_cart_compatibility-4cf4184de389.lpfragment",
+        "native_total_post_paths.lp": "inputs/native_total_post_paths-a8511a6e8845.lpfragment",
+        "native_total_strict_bridge_body.lp": "inputs/native_total_strict_bridge_body-5c4537b3022e.lpfragment",
+        "native_total_strict_extraction_pending.lp": "inputs/native_total_strict_extraction_pending-255bcf146224.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// Projections of the whole total-duality mapping operator.\n",
+          "fragment": "candidates/total_cart_owner.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "a41a87c1298f0e8d4770dddfffc3917e5b47acd202244d06beb5019a435cd80b",
+          "before": "// Same reading in a dimension-one-opposite codomain, where comp has reduced.\n",
+          "fragment": "candidates/total_post_views.lpfragment"
+        }
+      ]
+    },
+    "cap-subject-reduction": {
+      "target": "native_total_strict_bridge_controls.lp",
+      "outcome": "failed",
+      "wallSeconds": 58.6582039000059,
+      "childrenMaxRssKiB": 277596,
+      "logSha256": "e7c83ff0d7bcb9e32efa9950d58969a7afd73834bce503e46bd36da14198eacb",
+      "receipt": "20261105T221428Z-88ce78667dd148acbdf30d17a5bee476",
+      "timeoutMs": 180000,
+      "expectedInputs": {
+        "emdash3_2.lp": "7f247f672e38a12e8b252e5480e8af388e3451bbfbbf9a3976020d4b50d87e82",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_cart_total_component.lp": "855f9738106eb3bd1eea8f5e9f373dacc77e2e69673cd56540d3062aa95eedff",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_strict_curve_controls.lp": "5c94bb2025b02ab814fc78f6871067e47f84722e113a2564ad4885bd8cdca3d5",
+        "native_strict_index_cell_controls.lp": "97f03e4b1b7656a4c8645a9af26dbc7d1a891d03fb0af01cbf058850d72ba3c2",
+        "native_strict_index_profile.lp": "63246e213050f4ad9117e997ccce07f8526ec3ca35c2863f0e294d20740e3ae2",
+        "native_strict_index_square_derived.lp": "79ae865c7e4c64ea35b800bafbd55394b5b1d507c159f3b8fa2df26271535e8e",
+        "native_strict_index_square_qualification.lp": "64f73a08e0d95038457635da58a63130a6f6c7297048399a4e170c254c60effb",
+        "native_strict_laxity_controls.lp": "b93e238a48ca62d4352d8b2ed78390d1dd52e2e2ceb9c9dc33c5c9532176bdea",
+        "native_strict_laxity_pending.lp": "f735658650e39937939ea402004d0d693f15e03292cf8981260a9c3c894d44da",
+        "native_strict_transport_curve_derived.lp": "fb724bdd8bc7c20b8190b8cd1a6295daa77ea4d2db9bd45423b2b50b165fa374",
+        "native_strict_transport_curve_pending.lp": "1ac9c68be91e2591eff5814e374445dd39bd64893bbfd3c3d9ee0680faa793cc",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_total_cart_compatibility.lp": "4cf4184de389f8b69a1e0ac6754a22a84289df824ec025e358a1dd70132d1e2e",
+        "native_total_post_paths.lp": "a8511a6e8845e321846b8fcdc23b7f1e6969590fdab234d0bd4e38f735567c02",
+        "native_total_strict_bridge_body.lp": "5c4537b3022e6432c230179ccdcc9ab66db099c561ca631e63d908896bfd667a",
+        "native_total_strict_bridge_controls.lp": "ef22803021009af3b7f8015741f4f0502a076af8422553abac8871a0070f5d11",
+        "native_total_strict_extraction_pending.lp": "255bcf146224b7c6dda7e1cc17ca50c011a85628b4da4ee94b076ed1cd44abea",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44"
+      },
+      "programs": {
+        "native_total_cart_compatibility.lp": "inputs/native_total_cart_compatibility-4cf4184de389.lpfragment",
+        "native_total_post_paths.lp": "inputs/native_total_post_paths-a8511a6e8845.lpfragment",
+        "native_total_strict_bridge_body.lp": "inputs/native_total_strict_bridge_body-5c4537b3022e.lpfragment",
+        "native_total_strict_bridge_controls.lp": "inputs/native_total_strict_bridge_controls-ef2280302100.lpfragment",
+        "native_total_strict_extraction_pending.lp": "inputs/native_total_strict_extraction_pending-255bcf146224.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// Projections of the whole total-duality mapping operator.\n",
+          "fragment": "candidates/total_cart_owner.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "a41a87c1298f0e8d4770dddfffc3917e5b47acd202244d06beb5019a435cd80b",
+          "before": "// Same reading in a dimension-one-opposite codomain, where comp has reduced.\n",
+          "fragment": "candidates/total_post_views.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "7c8cbfdd92155521049acf9eeffbf749d08032e9236d5160b005c43e87398eb4",
+          "before": "// Whole post/left ordinary laxity. Fixing the source of epsilon's internal\n",
+          "fragment": "candidates/total_strict_bridge_projection.lpfragment"
+        }
+      ]
+    },
+    "unit-regression": {
+      "target": "native_total_bridge_negative_controls.lp",
+      "outcome": "failed",
+      "wallSeconds": 66.04989842299256,
+      "childrenMaxRssKiB": 349840,
+      "logSha256": "278da09f1489c96a6f3dbc2ed2b1dd388700c678f8e6a96a53a038c8615c6563",
+      "receipt": "20261105T224206Z-99b9712e6ea64b3bb7d9a8cc963b1ea6",
+      "timeoutMs": 180000,
+      "expectedInputs": {
+        "emdash3_2.lp": "b82cd236cf315d2f498eea203f6d22597cf909518e28538ab0c49229dc58ea5a",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_cart_total_component.lp": "855f9738106eb3bd1eea8f5e9f373dacc77e2e69673cd56540d3062aa95eedff",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_strict_curve_controls.lp": "5c94bb2025b02ab814fc78f6871067e47f84722e113a2564ad4885bd8cdca3d5",
+        "native_strict_index_cell_controls.lp": "97f03e4b1b7656a4c8645a9af26dbc7d1a891d03fb0af01cbf058850d72ba3c2",
+        "native_strict_index_profile.lp": "63246e213050f4ad9117e997ccce07f8526ec3ca35c2863f0e294d20740e3ae2",
+        "native_strict_index_square_derived.lp": "79ae865c7e4c64ea35b800bafbd55394b5b1d507c159f3b8fa2df26271535e8e",
+        "native_strict_index_square_qualification.lp": "64f73a08e0d95038457635da58a63130a6f6c7297048399a4e170c254c60effb",
+        "native_strict_laxity_controls.lp": "b93e238a48ca62d4352d8b2ed78390d1dd52e2e2ceb9c9dc33c5c9532176bdea",
+        "native_strict_laxity_pending.lp": "f735658650e39937939ea402004d0d693f15e03292cf8981260a9c3c894d44da",
+        "native_strict_post_point_path.lp": "63660d8b614a71921a5e7f2c2d8f85463fc35aa7b7e62d34ae7e9623df918c81",
+        "native_strict_transport_curve_derived.lp": "fb724bdd8bc7c20b8190b8cd1a6295daa77ea4d2db9bd45423b2b50b165fa374",
+        "native_strict_transport_curve_pending.lp": "1ac9c68be91e2591eff5814e374445dd39bd64893bbfd3c3d9ee0680faa793cc",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_total_bridge_negative_controls.lp": "86a2e926c7f0d70910d596a2967f263aed58f12f91b27b05327e51af1ac60246",
+        "native_total_cart_compatibility.lp": "4cf4184de389f8b69a1e0ac6754a22a84289df824ec025e358a1dd70132d1e2e",
+        "native_total_post_paths.lp": "a8511a6e8845e321846b8fcdc23b7f1e6969590fdab234d0bd4e38f735567c02",
+        "native_total_strict_bridge_body.lp": "5c4537b3022e6432c230179ccdcc9ab66db099c561ca631e63d908896bfd667a",
+        "native_total_strict_bridge_controls.lp": "8dadf2cf5063a7a7a5ddbcb95c96f8f4166176fa56d1a8c9c696f79ded74ee92",
+        "native_total_strict_extraction_pending.lp": "255bcf146224b7c6dda7e1cc17ca50c011a85628b4da4ee94b076ed1cd44abea",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44"
+      },
+      "programs": {
+        "native_strict_post_point_path.lp": "inputs/native_strict_post_point_path-63660d8b614a.lpfragment",
+        "native_total_bridge_negative_controls.lp": "inputs/native_total_bridge_negative_controls-86a2e926c7f0.lpfragment",
+        "native_total_cart_compatibility.lp": "inputs/native_total_cart_compatibility-4cf4184de389.lpfragment",
+        "native_total_post_paths.lp": "inputs/native_total_post_paths-a8511a6e8845.lpfragment",
+        "native_total_strict_bridge_body.lp": "inputs/native_total_strict_bridge_body-5c4537b3022e.lpfragment",
+        "native_total_strict_bridge_controls.lp": "inputs/native_total_strict_bridge_controls-8dadf2cf5063.lpfragment",
+        "native_total_strict_extraction_pending.lp": "inputs/native_total_strict_extraction_pending-255bcf146224.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// Projections of the whole total-duality mapping operator.\n",
+          "fragment": "candidates/total_cart_owner.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "a41a87c1298f0e8d4770dddfffc3917e5b47acd202244d06beb5019a435cd80b",
+          "before": "// Same reading in a dimension-one-opposite codomain, where comp has reduced.\n",
+          "fragment": "candidates/total_post_views.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "7c8cbfdd92155521049acf9eeffbf749d08032e9236d5160b005c43e87398eb4",
+          "before": "// Same reading in a dimension-one-opposite codomain, where comp has reduced.\n",
+          "fragment": "candidates/strict_post_point_view.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "7f7609f0752b00ce11e87e89de4763c3fb2f4adedc68917307e57729e6a0bff8",
+          "before": "// Whole post/left ordinary laxity. Fixing the source of epsilon's internal\n",
+          "fragment": "candidates/total_strict_bridge_projection.lpfragment"
+        }
+      ]
+    },
+    "right-anchor-regression": {
+      "target": "native_total_bridge_negative_controls.lp",
+      "outcome": "failed",
+      "wallSeconds": 67.8934753749927,
+      "childrenMaxRssKiB": 349388,
+      "logSha256": "9eb72bbf0ec3c397e51f719fa83f332d438fc35cde79f9ec9bfad920ba72794c",
+      "receipt": "20261105T225545Z-0f371a947be84729b09a7ea4324958a4",
+      "timeoutMs": 180000,
+      "expectedInputs": {
+        "emdash3_2.lp": "04feb00d21aacc7bb219778877f692fe7cadd85af5e0c646048aaa15134a345f",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_cart_total_component.lp": "855f9738106eb3bd1eea8f5e9f373dacc77e2e69673cd56540d3062aa95eedff",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_strict_curve_controls.lp": "5c94bb2025b02ab814fc78f6871067e47f84722e113a2564ad4885bd8cdca3d5",
+        "native_strict_index_cell_controls.lp": "97f03e4b1b7656a4c8645a9af26dbc7d1a891d03fb0af01cbf058850d72ba3c2",
+        "native_strict_index_profile.lp": "63246e213050f4ad9117e997ccce07f8526ec3ca35c2863f0e294d20740e3ae2",
+        "native_strict_index_square_derived.lp": "79ae865c7e4c64ea35b800bafbd55394b5b1d507c159f3b8fa2df26271535e8e",
+        "native_strict_index_square_qualification.lp": "64f73a08e0d95038457635da58a63130a6f6c7297048399a4e170c254c60effb",
+        "native_strict_laxity_controls.lp": "b93e238a48ca62d4352d8b2ed78390d1dd52e2e2ceb9c9dc33c5c9532176bdea",
+        "native_strict_laxity_pending.lp": "f735658650e39937939ea402004d0d693f15e03292cf8981260a9c3c894d44da",
+        "native_strict_post_point_path.lp": "63660d8b614a71921a5e7f2c2d8f85463fc35aa7b7e62d34ae7e9623df918c81",
+        "native_strict_transport_curve_derived.lp": "fb724bdd8bc7c20b8190b8cd1a6295daa77ea4d2db9bd45423b2b50b165fa374",
+        "native_strict_transport_curve_pending.lp": "1ac9c68be91e2591eff5814e374445dd39bd64893bbfd3c3d9ee0680faa793cc",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_total_bridge_negative_controls.lp": "86a2e926c7f0d70910d596a2967f263aed58f12f91b27b05327e51af1ac60246",
+        "native_total_cart_compatibility.lp": "4cf4184de389f8b69a1e0ac6754a22a84289df824ec025e358a1dd70132d1e2e",
+        "native_total_post_paths.lp": "a8511a6e8845e321846b8fcdc23b7f1e6969590fdab234d0bd4e38f735567c02",
+        "native_total_strict_bridge_body.lp": "5c4537b3022e6432c230179ccdcc9ab66db099c561ca631e63d908896bfd667a",
+        "native_total_strict_bridge_controls.lp": "8dadf2cf5063a7a7a5ddbcb95c96f8f4166176fa56d1a8c9c696f79ded74ee92",
+        "native_total_strict_extraction_pending.lp": "255bcf146224b7c6dda7e1cc17ca50c011a85628b4da4ee94b076ed1cd44abea",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44"
+      },
+      "programs": {
+        "native_strict_post_point_path.lp": "inputs/native_strict_post_point_path-63660d8b614a.lpfragment",
+        "native_total_bridge_negative_controls.lp": "inputs/native_total_bridge_negative_controls-86a2e926c7f0.lpfragment",
+        "native_total_cart_compatibility.lp": "inputs/native_total_cart_compatibility-4cf4184de389.lpfragment",
+        "native_total_post_paths.lp": "inputs/native_total_post_paths-a8511a6e8845.lpfragment",
+        "native_total_strict_bridge_body.lp": "inputs/native_total_strict_bridge_body-5c4537b3022e.lpfragment",
+        "native_total_strict_bridge_controls.lp": "inputs/native_total_strict_bridge_controls-8dadf2cf5063.lpfragment",
+        "native_total_strict_extraction_pending.lp": "inputs/native_total_strict_extraction_pending-255bcf146224.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// Projections of the whole total-duality mapping operator.\n",
+          "fragment": "candidates/total_cart_owner.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "a41a87c1298f0e8d4770dddfffc3917e5b47acd202244d06beb5019a435cd80b",
+          "before": "// Same reading in a dimension-one-opposite codomain, where comp has reduced.\n",
+          "fragment": "candidates/total_post_views.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "7c8cbfdd92155521049acf9eeffbf749d08032e9236d5160b005c43e87398eb4",
+          "before": "// Same reading in a dimension-one-opposite codomain, where comp has reduced.\n",
+          "fragment": "candidates/strict_post_point_view.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "7f7609f0752b00ce11e87e89de4763c3fb2f4adedc68917307e57729e6a0bff8",
+          "before": "// Whole post/left ordinary laxity. Fixing the source of epsilon's internal\n",
+          "fragment": "candidates/total_strict_bridge_projection.lpfragment"
+        },
+        {
+          "kind": "replace",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "b82cd236cf315d2f498eea203f6d22597cf909518e28538ab0c49229dc58ea5a",
+          "editFile": "candidates/strict-extraction-right-edit.json",
+          "editIndex": 0
+        }
+      ]
+    },
+    "unit-trace": {
+      "target": "native_total_strict_unit_trace.lp",
+      "outcome": "passed-fresh",
+      "wallSeconds": 68.49999230101821,
+      "childrenMaxRssKiB": 344852,
+      "logSha256": "6ad1401879153ae211345c91f82cf4f4bd731f06c6e5dd1733c1364033393c08",
+      "receipt": "20261105T230203Z-b5931b28b5254d4caba1550c1f4648ce",
+      "timeoutMs": 180000,
+      "expectedInputs": {
+        "emdash3_2.lp": "b82cd236cf315d2f498eea203f6d22597cf909518e28538ab0c49229dc58ea5a",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_total_component.lp": "855f9738106eb3bd1eea8f5e9f373dacc77e2e69673cd56540d3062aa95eedff",
+        "native_total_cart_compatibility.lp": "4cf4184de389f8b69a1e0ac6754a22a84289df824ec025e358a1dd70132d1e2e",
+        "native_total_strict_unit_trace.lp": "7092b1734164381ae668dd520d97e7819095617200718c7898ee58c089548083"
+      },
+      "programs": {
+        "native_total_cart_compatibility.lp": "inputs/native_total_cart_compatibility-4cf4184de389.lpfragment",
+        "native_total_strict_unit_trace.lp": "inputs/native_total_strict_unit_trace-7092b1734164.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// Projections of the whole total-duality mapping operator.\n",
+          "fragment": "candidates/total_cart_owner.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "a41a87c1298f0e8d4770dddfffc3917e5b47acd202244d06beb5019a435cd80b",
+          "before": "// Same reading in a dimension-one-opposite codomain, where comp has reduced.\n",
+          "fragment": "candidates/total_post_views.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "7c8cbfdd92155521049acf9eeffbf749d08032e9236d5160b005c43e87398eb4",
+          "before": "// Same reading in a dimension-one-opposite codomain, where comp has reduced.\n",
+          "fragment": "candidates/strict_post_point_view.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "7f7609f0752b00ce11e87e89de4763c3fb2f4adedc68917307e57729e6a0bff8",
+          "before": "// Whole post/left ordinary laxity. Fixing the source of epsilon's internal\n",
+          "fragment": "candidates/total_strict_bridge_projection.lpfragment"
+        }
+      ]
+    },
+    "unit-right-trace": {
+      "target": "native_total_strict_unit_trace.lp",
+      "outcome": "passed-fresh",
+      "wallSeconds": 78.92440314602572,
+      "childrenMaxRssKiB": 346212,
+      "logSha256": "d2f0518c3c44d75726939419e1ae33e009d299f55c4c6aecfd95fc53a7c3ff31",
+      "receipt": "20261105T233506Z-83f24f4399b14d26a8002dad767296a3",
+      "timeoutMs": 180000,
+      "expectedInputs": {
+        "emdash3_2.lp": "04feb00d21aacc7bb219778877f692fe7cadd85af5e0c646048aaa15134a345f",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_total_component.lp": "855f9738106eb3bd1eea8f5e9f373dacc77e2e69673cd56540d3062aa95eedff",
+        "native_total_cart_compatibility.lp": "4cf4184de389f8b69a1e0ac6754a22a84289df824ec025e358a1dd70132d1e2e",
+        "native_total_strict_unit_trace.lp": "7092b1734164381ae668dd520d97e7819095617200718c7898ee58c089548083"
+      },
+      "programs": {
+        "native_total_cart_compatibility.lp": "inputs/native_total_cart_compatibility-4cf4184de389.lpfragment",
+        "native_total_strict_unit_trace.lp": "inputs/native_total_strict_unit_trace-7092b1734164.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// Projections of the whole total-duality mapping operator.\n",
+          "fragment": "candidates/total_cart_owner.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "a41a87c1298f0e8d4770dddfffc3917e5b47acd202244d06beb5019a435cd80b",
+          "before": "// Same reading in a dimension-one-opposite codomain, where comp has reduced.\n",
+          "fragment": "candidates/total_post_views.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "7c8cbfdd92155521049acf9eeffbf749d08032e9236d5160b005c43e87398eb4",
+          "before": "// Same reading in a dimension-one-opposite codomain, where comp has reduced.\n",
+          "fragment": "candidates/strict_post_point_view.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "7f7609f0752b00ce11e87e89de4763c3fb2f4adedc68917307e57729e6a0bff8",
+          "before": "// Whole post/left ordinary laxity. Fixing the source of epsilon's internal\n",
+          "fragment": "candidates/total_strict_bridge_projection.lpfragment"
+        },
+        {
+          "kind": "replace",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "b82cd236cf315d2f498eea203f6d22597cf909518e28538ab0c49229dc58ea5a",
+          "editFile": "candidates/strict-extraction-right-edit.json",
+          "editIndex": 0
+        }
+      ]
+    },
+    "native-isolated": {
+      "target": "native_total_bridge_native_isolated.lp",
+      "outcome": "failed",
+      "wallSeconds": 114.5671601209906,
+      "childrenMaxRssKiB": 717416,
+      "logSha256": "338c6f0a3db9fc260b4e435f302565d7cc52404cc32d8f27155d4c611cb96631",
+      "receipt": "20261105T235614Z-66fcca2abf7445508404600aab8fbccf",
+      "timeoutMs": 180000,
+      "expectedInputs": {
+        "emdash3_2.lp": "b82cd236cf315d2f498eea203f6d22597cf909518e28538ab0c49229dc58ea5a",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_nat_arithmetic.lp": "5dca60b9137daf0772c8586e8c2214de4c6dbc6ef9488b6b19d9c0561fc5ae31",
+        "emdash3_2_sigma_fibre_inclusion.lp": "53fc97f678e7cd1135ecf507f799e9b94ede821943b4cde0a8cff779436f8878",
+        "emdash3_2_strict_functor_actions.lp": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_actual_graph_higher.lp": "ac97719999ac189868ddb211ab6c023df7fa29293ffbabf4eece5c6bc2653ab7",
+        "native_actual_hom_family.lp": "bad42111dc896ef9cb93cbfdeeb2934c363ec477fcd57b1aaec90cdb98bd1d1f",
+        "native_actual_hom_fibre_intro.lp": "a65b85c1048531e4d873245316dd1dba48840872a1ecf14a312fed209fb6eb40",
+        "native_cart_total_component.lp": "855f9738106eb3bd1eea8f5e9f373dacc77e2e69673cd56540d3062aa95eedff",
+        "native_const_source_graph_prefix.lp": "af5b35501c205a2cc77de56a922559639abaf54b1b5350110583ecf6cfbd7539",
+        "native_functor_filler_composition_proof.lp": "70d99023e08856bb4a81f87e9d8c0ad1f3ca58f2ffd7cadc0fb007d9c1c7aa77",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_positive_total_postcomp.lp": "fc491484766ef6815fa4bf471dab64bb1108957e65f79ebea2bdc72a1c239e3a",
+        "native_postcomp_image_proof.lp": "d7dd8eeb00ae57c673771e97d7b1d9737844dddcb02f3eb296714b5e8bf531cd",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_sigma_cocone_base.lp": "e84ec0b7d900626abdc17b931ee9be07d435f411954a6d6d34d484094463b500",
+        "native_sigma_intro_family.lp": "1a8761c898b3f487b341ca8c702802b09b6ca36974879175d6a92fbd1ff6d412",
+        "native_sigma_intro_projection_derived.lp": "59ac670dc97bdddd442b1af534bae91c40a426e2737b1e82a804308caa8561ab",
+        "native_sigma_intro_reconstruction.lp": "a4f3aaded5d19e86ad74d60e4147ff640a09b3d87d0200008725769b600f6c1a",
+        "native_sigma_intro_whole_unit.lp": "edb8bea4202ce815b240bcc499b6f216e4dd152d32c7b7c238d8aafa4455b1f0",
+        "native_sigma_map_identity_proof.lp": "6015257ea28b9a1196a2b3a227c78a66c9c0f950a72e00b6d1d2e216c69d9ed4",
+        "native_sigma_native_restriction.lp": "53e8b6aaf0c206d5a4fc00771373a0d37a13fd80c9b92c8eb29660ba2a839cae",
+        "native_sigma_native_restriction_controls.lp": "9c6a9cd54e1edef07b5bbc0fc186a33b45fd2b21c6929f5bb976fe9dd4948d82",
+        "native_sigma_restrict_action.lp": "daea5539a371e9adcd8d6f18f4a0304a414b891007df86d9971738928c464164",
+        "native_sigma_restriction.lp": "c3dc92f77681642c9c7d713557b208ab3c86aa84bdcde44e927d570cd2353634",
+        "native_sigma_restriction_identity.lp": "57e4048fe275ff6d9586ec6c15f585331e10a1cf92f2872871aeaa4c6540ac1a",
+        "native_sigma_restriction_reassembly.lp": "1a5d33d1e538768cd6768986034acce34789d3b042006dc05cbc54bac46ef577",
+        "native_sigma_terminal_intro_whole.lp": "d15335871354ced0e089e78e84e744bba76677f0367c82a7f6b61254f4c60c99",
+        "native_strict_post_point_path.lp": "63660d8b614a71921a5e7f2c2d8f85463fc35aa7b7e62d34ae7e9623df918c81",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_terminal_valued_comparison.lp": "38e1d4738da5234855ca185e897a010f0f57e35e02123da6d75da2152aa5f172",
+        "native_total_bridge_native_isolated.lp": "7be0add0d3ec3965a4a226bd03f495c76cb47a640c07380a6cd0d91826b96cf1",
+        "native_total_cart_compatibility.lp": "4cf4184de389f8b69a1e0ac6754a22a84289df824ec025e358a1dd70132d1e2e",
+        "native_total_post_paths.lp": "a8511a6e8845e321846b8fcdc23b7f1e6969590fdab234d0bd4e38f735567c02",
+        "native_total_strict_bridge_body.lp": "5c4537b3022e6432c230179ccdcc9ab66db099c561ca631e63d908896bfd667a"
+      },
+      "programs": {
+        "native_strict_post_point_path.lp": "inputs/native_strict_post_point_path-63660d8b614a.lpfragment",
+        "native_total_bridge_native_isolated.lp": "inputs/native_total_bridge_native_isolated-7be0add0d3ec.lpfragment",
+        "native_total_cart_compatibility.lp": "inputs/native_total_cart_compatibility-4cf4184de389.lpfragment",
+        "native_total_post_paths.lp": "inputs/native_total_post_paths-a8511a6e8845.lpfragment",
+        "native_total_strict_bridge_body.lp": "inputs/native_total_strict_bridge_body-5c4537b3022e.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// Projections of the whole total-duality mapping operator.\n",
+          "fragment": "candidates/total_cart_owner.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "a41a87c1298f0e8d4770dddfffc3917e5b47acd202244d06beb5019a435cd80b",
+          "before": "// Same reading in a dimension-one-opposite codomain, where comp has reduced.\n",
+          "fragment": "candidates/total_post_views.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "7c8cbfdd92155521049acf9eeffbf749d08032e9236d5160b005c43e87398eb4",
+          "before": "// Same reading in a dimension-one-opposite codomain, where comp has reduced.\n",
+          "fragment": "candidates/strict_post_point_view.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "7f7609f0752b00ce11e87e89de4763c3fb2f4adedc68917307e57729e6a0bff8",
+          "before": "// Whole post/left ordinary laxity. Fixing the source of epsilon's internal\n",
+          "fragment": "candidates/total_strict_bridge_projection.lpfragment"
+        }
+      ]
+    }
+  },
+  "selection": {
+    "runtimeChanged": false,
+    "selectedProofMode": "proof-support",
+    "candidateModesUnselected": [
+      "whole-before",
+      "identity-body-before",
+      "broad-views-body",
+      "minimal-before-projection",
+      "cap-subject-reduction",
+      "unit-regression",
+      "right-anchor-regression",
+      "unit-trace",
+      "unit-right-trace",
+      "native-isolated"
+    ],
+    "nativeInverseProved": false,
+    "operatorIdentificationAdopted": false,
+    "rightIdentityAnchorAdopted": false
+  },
+  "diagnosis": {
+    "wholeOperator": "The existing Cartesian and ordinary total-duality mapping presentations do not compare on the accepted source. The broader inserted compatibility views were not retained.",
+    "minimalBridge": "Whole and contextual transported strict-post comparisons, plus scalar projection and fixed-postcomposition congruence, type the bridge. Before the runtime clauses its extraction assertion fails.",
+    "rejection": "The runtime bridge preserves types after those comparisons but fails the previously passing total-dual strict unit. Changing the generic strict identity anchor did not repair it.",
+    "trace": "Both anchor variants compute an identity at opposite postcomposition of the original component; the accepted unit control expects identity at tapp1_fapp0 of the original strict transformation. Same mathematical pre/right reading, different runtime owners. No weakening of that acceptance test was adopted.",
+    "native": "The isolated native diagnostic deliberately omits the already-failing unit reviewer, retains the original higher-input noncollapse control and the original reconstruction equation, and still fails that equation. This is diagnostic evidence only, never a qualification pass."
+  },
+  "next": "Keep the accepted runtime. Derive the total-dual comparison from the original extracted naturality cell and its actual whiskering, checking the whole construction and the existing unit normal form before any further bridge is selected.",
+  "proofWarningComparison": {
+    "baselineReceipt": "20261105T210644Z-889e7a5c0b204474959f5fdbd36d80da",
+    "qualifiedReceipt": "20261106T000159Z-f476015e9ef64f5ba2012982ed52217f",
+    "categories": {
+      "replaceable pattern variable": 176,
+      "unjoinable critical pair": 2014
+    },
+    "parserIssues": {},
+    "sameInventory": {
+      "categories": true,
+      "term_heads": true,
+      "rule_families": true,
+      "locations": true,
+      "parser_issues": true
+    }
+  }
+}

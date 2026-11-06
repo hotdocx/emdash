@@ -1,0 +1,24 @@
+// The whole strict-post comparison transported by the existing total
+// functor, independently proved before these reflection clauses.
+unif_rule (@CoAbove2_func _ _ (@Op_func _ _
+      (@tapp1_func _ _ _ _ $X $Y (@strict_transfor $A $B $F $G $U))))
+  ≡ @comp_fapp0 Cat_cat _ _ _ (@CoAbove2_func _ _ (@Op_func _ _
+      (@hom_precomp_along_func $B0 $B0 $IdB $GY $FX $GX $component))) (@CoAbove2_func _ _ (@Op_func _ _ $action))
+  ↪ [ $B0 ≡ $B; $IdB ≡ @id Cat_cat $B;
+      $GY ≡ @fapp0 $A $B $G $Y; $FX ≡ @fapp0 $A $B $F $X;
+      $GX ≡ @fapp0 $A $B $G $X;
+      $component ≡ @tapp0_fapp0 $A $B $F $G $X (@strict_transfor $A $B $F $G $U);
+      $action ≡ @fapp1_func $A $B $G $X $Y ];
+
+// Same proved comparison in its consumed postcomposition context. Retain H;
+// this is sufficient congruence, not cancellation or faithfulness of H.
+unif_rule @comp_fapp0 Cat_cat _ _ _ $H (@CoAbove2_func _ _ (@Op_func _ _
+      (@tapp1_func _ _ _ _ $X $Y (@strict_transfor $A $B $F $G $U))))
+  ≡ @comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _ $H0 (@CoAbove2_func _ _ (@Op_func _ _
+      (@hom_precomp_along_func $B0 $B0 $IdB $GY $FX $GX $component)))) (@CoAbove2_func _ _ (@Op_func _ _ $action))
+  ↪ [ $B0 ≡ $B; $IdB ≡ @id Cat_cat $B;
+      $GY ≡ @fapp0 $A $B $G $Y; $FX ≡ @fapp0 $A $B $F $X;
+      $GX ≡ @fapp0 $A $B $G $X;
+      $component ≡ @tapp0_fapp0 $A $B $F $G $X (@strict_transfor $A $B $F $G $U);
+      $action ≡ @fapp1_func $A $B $G $X $Y; $H0 ≡ $H ];
