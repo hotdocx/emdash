@@ -44,6 +44,15 @@ to the existing right-closure beta/eta paths, not a derivation from pointwise
 agreement. Its production admission and the actual geometric consumers remain
 open. Do not label the additional assumption as a consequence of native eta.
 
+The [right-closure family continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/closure/README.md)
+then derives a whole geometric tensor-body and parameter-family round trip
+without another declared law or computation clause. An initial inline proof
+failed; explicitly staging the existing double-exchange theorem fixes that
+comparison. The remaining step is to identify the resulting universal curry
+view and parameter compatibility with the original whole maps, then establish
+the opposite composite. The family theorem is not promoted by objectwise
+extensionality into those still-open whole mapping-functor inverse laws.
+
 Retain strict functors, conventional lax transfors, the admitted Cartesian
 coefficient and the existing direct Homd architecture as the working design.
 The present failures do not establish a need for another universe, a return

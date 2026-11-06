@@ -36,6 +36,12 @@ proposed core closed-interface contract, not a consequence of native eta or
 pointwise agreement. Next qualify the actual geometric left-closure consumers
 under that boundary; production promotion remains open.
 
+The [right-closure family comparison](cube_structural_eta/closure/README.md)
+now recovers an entire geometric K-family through the existing uncurry
+construction. Its tensor-body comparison and 87-input coupled qualification
+add no further law or rule. Identification with the original whole curry map,
+parameter compatibility and the opposite composite remain open.
+
 ## Independent all-flags simplicial triangle
 
 Earlier continuation, 2026-10-28: the [native simplex core](simplex_core/README.md)

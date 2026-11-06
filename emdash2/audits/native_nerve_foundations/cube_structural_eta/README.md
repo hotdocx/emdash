@@ -97,6 +97,12 @@ coherence**; this is separate from the native-arrow eta assumption. The
 retain their original inputs and do not import the new coherence. The
 geometric left-closure and recursive cube consumers are still to be completed.
 
+The subsequent [right-closure family continuation](closure/README.md) derives
+tensor-body and whole parameter-family reconstruction with the existing
+uncurry operation. Its 87-input coupled scope passes without a new law or
+rule. The original whole curry-map comparison and parameter compatibility
+remain required; the family result is not relabelled as that map inverse.
+
 ## Remaining boundary
 
 Wₙ(C) is the iterated oplax walking presentation. The geometric mapping

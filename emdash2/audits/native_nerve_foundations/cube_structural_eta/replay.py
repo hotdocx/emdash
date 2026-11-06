@@ -29,7 +29,21 @@ def main() -> int:
     parser.add_argument("--assemble-only", action="store_true")
     args = parser.parse_args()
     mode = record["modes"][args.mode]
-    extension = record.get("extensions", {}).get(mode.get("extension"), {})
+    extension = {"extraSources": {}, "programs": {}, "ownerInsertions": []}
+    chain = []
+    seen = set()
+    key = mode.get("extension")
+    while key is not None:
+        if key in seen:
+            raise SystemExit("cyclic audit extension")
+        seen.add(key)
+        part = record["extensions"][key]
+        chain.append(part)
+        key = part.get("extends")
+    for part in reversed(chain):
+        extension["extraSources"].update(part.get("extraSources", {}))
+        extension["programs"].update(part.get("programs", {}))
+        extension["ownerInsertions"].extend(part.get("ownerInsertions", []))
     parent = json.loads((PARENT / "verification.json").read_text())
     encoded = json.dumps(parent["modes"][record["parentMode"]], sort_keys=True,
                          ensure_ascii=False, separators=(",", ":")).encode()

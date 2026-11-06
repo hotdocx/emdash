@@ -21,11 +21,16 @@ the native-arrow eta selection. The 76-input construction and 81-input coupled
 scope pass; the latter takes 268.519s / 1,205,400 KiB at 450s/2GiB. Whole
 I-family/coordinate readbacks and retained lax comparison controls precede the
 law. Warning families match between those scopes. The law adds no runtime or
-unification clause. The next consumer is the actual
-left curry/uncurry pair, then the fixed-bracketing geometric recursion. Use
-`cube_structural_eta/replay.py --mode mixed-integration` for that candidate;
-its original cube modes preserve their earlier basis. Production admission
-of the additional core contract remains an explicit review obligation.
+unification clause. The [right-closure family view](../emdash2/audits/native_nerve_foundations/cube_structural_eta/closure/README.md)
+now derives tensor-body and whole K-family reconstruction using the existing
+uncurry construction, mixed inverse and previously declared right-closure
+target naturality. Its 87-input coupled scope passes in 220.611s / 1,202,116 KiB
+with unchanged warning families; no further law or rule was added. The actual
+whole curry-map comparison, parameter compatibility and opposite composite
+remain required before geometric recursion. Continue with
+`cube_structural_eta/replay.py --mode closure-integration`; older cube/mixed
+modes retain their prior inputs. Production admission of the additional mixed
+core contract remains an explicit review obligation.
 
 The [iterated-walking cube continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/README.md)
 now derives the missing native-side round trip at arbitrary internal n, using

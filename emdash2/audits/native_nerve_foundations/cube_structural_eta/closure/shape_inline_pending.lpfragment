@@ -1,0 +1,98 @@
+/* Right-closure presentation of left currying on whole K-families.
+   This compares with the existing actual uncurry construction. It introduces
+   no primitive, new rule or operational equality argument. */
+require open emdash.native_mixed_structural_coherence;
+require open emdash.native_profile_restore;
+
+symbol nerve_left_curry_right_shape [K I B C : Cat]
+ (H : τ (Functor K (Functor_oplax_cat (GrayTensor_R I B) C)))
+ : τ (Functor I (Functor_cat B (Functor_cat K C)))
+≔ @comp_cat_fapp0 _ _ _ (@grayhom_lax_include_func B (Functor_cat K C))
+    (@gray_curry_R I B (Functor_cat K C)
+      (@diagram_oplax_family_shape_func K (GrayTensor_R I B) C H));
+
+symbol nerve_left_curry_right_family [K I B C : Cat]
+ (H : τ (Functor K (Functor_oplax_cat (GrayTensor_R I B) C)))
+ : τ (Functor K (Functor_oplax_cat B (Functor_oplax_cat I C)))
+≔ @diagram_family_shape_func B K (Functor_oplax_cat I C)
+    (@comp_cat_fapp0 _ _ _ (nerve_mixed_unexchange_func K I C)
+      (@diagram_family_shape_func I B (Functor_cat K C)
+        (@nerve_left_curry_right_shape K I B C H)));
+
+// The actual uncurry shape of the new presentation recovers its entire
+// I-family, including the K-parameter and all higher action.
+symbol nerve_left_uncurry_right_curry_shape [K I B C : Cat]
+ (H : τ (Functor K (Functor_oplax_cat (GrayTensor_R I B) C)))
+ : τ (@= (Functor I (Functor_cat B (Functor_cat K C)))
+    (@nerve_left_uncurry_shape K I B C (@nerve_left_curry_right_family K I B C H))
+    (@nerve_left_curry_right_shape K I B C H))
+≔ @eq_trans _ _ _ _
+    (@eq_ap
+      (Functor (Functor_oplax_cat I (Functor_cat K C)) (Functor_oplax_cat I (Functor_cat K C)))
+      (Functor I (Functor_cat B (Functor_cat K C)))
+      (λ F, @diagram_oplax_family_shape_func B I (Functor_cat K C)
+        (@comp_cat_fapp0 _ _ _ F
+          (@diagram_family_shape_func I B (Functor_cat K C)
+            (@nerve_left_curry_right_shape K I B C H))))
+      _ _ (nerve_mixed_second_inverse K I C))
+    (@nerve_shape_double_lax_path I B (Functor_cat K C)
+      (@nerve_left_curry_right_shape K I B C H));
+
+// Apply the already proved A∘J profile restoration to this right-curried
+// family. There is no assumption of the opposite J∘A composite here.
+symbol nerve_left_uncurry_right_curry_tensor_curried [K I B C : Cat]
+ (H : τ (Functor K (Functor_oplax_cat (GrayTensor_R I B) C)))
+ : τ (@= (Functor I (GrayHom_lax B (Functor_cat K C)))
+    (@gray_curry_R I B (Functor_cat K C)
+      (@nerve_left_uncurry_tensor_family K I B C (@nerve_left_curry_right_family K I B C H)))
+    (@gray_curry_R I B (Functor_cat K C)
+      (@diagram_oplax_family_shape_func K (GrayTensor_R I B) C H)))
+≔ @eq_trans _ _ _ _
+    (@nerve_left_uncurry_tensor_curry_path K I B C (@nerve_left_curry_right_family K I B C H))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor I (Functor_cat B (Functor_cat K C)))
+        (Functor I (GrayHom_lax B (Functor_cat K C)))
+        (λ F, @comp_cat_fapp0 _ _ _ (nerve_lax_profile_admit_func B (Functor_cat K C)) F)
+        _ _ (@nerve_left_uncurry_right_curry_shape K I B C H))
+      (@eq_ap (Functor (GrayHom_lax B (Functor_cat K C)) (GrayHom_lax B (Functor_cat K C)))
+        (Functor I (GrayHom_lax B (Functor_cat K C)))
+        (λ F, @comp_cat_fapp0 _ _ _ F
+          (@gray_curry_R I B (Functor_cat K C)
+            (@diagram_oplax_family_shape_func K (GrayTensor_R I B) C H)))
+        _ _ (nerve_profile_restore_path B (Functor_cat K C))));
+
+// Reflect through the existing right curry/uncurry inverse operations.
+symbol nerve_left_uncurry_right_curry_tensor [K I B C : Cat]
+ (H : τ (Functor K (Functor_oplax_cat (GrayTensor_R I B) C)))
+ : τ (@= (Functor (GrayTensor_R I B) (Functor_cat K C))
+    (@nerve_left_uncurry_tensor_family K I B C (@nerve_left_curry_right_family K I B C H))
+    (@diagram_oplax_family_shape_func K (GrayTensor_R I B) C H))
+≔ @nerve_right_curry_reflect I B (Functor_cat K C)
+    (@nerve_left_uncurry_tensor_family K I B C (@nerve_left_curry_right_family K I B C H))
+    (@diagram_oplax_family_shape_func K (GrayTensor_R I B) C H)
+    (@nerve_left_uncurry_right_curry_tensor_curried K I B C H);
+
+symbol nerve_left_uncurry_right_curry_family [K I B C : Cat]
+ (H : τ (Functor K (Functor_oplax_cat (GrayTensor_R I B) C)))
+ : τ (@= (Functor K (Functor_oplax_cat (GrayTensor_R I B) C))
+    (@nerve_left_uncurry_family K I B C (@nerve_left_curry_right_family K I B C H)) H)
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (GrayTensor_R I B) (Functor_cat K C))
+      (Functor K (Functor_oplax_cat (GrayTensor_R I B) C))
+      (λ F, @diagram_family_shape_func (GrayTensor_R I B) K C F)
+      _ _ (@nerve_left_uncurry_right_curry_tensor K I B C H))
+    (@nerve_shape_double_oplax_path K (GrayTensor_R I B) C H);
+
+// A whole candidate view at the universal parameter; equality with the
+// original walking-left-curry map is a separate, still-required comparison.
+symbol nerve_left_curry_right_view_func (I B C : Cat)
+ : τ (Functor (Functor_oplax_cat (GrayTensor_R I B) C)
+       (Functor_oplax_cat B (Functor_oplax_cat I C)))
+≔ @nerve_left_curry_right_family (Functor_oplax_cat (GrayTensor_R I B) C) I B C
+    (@id_func (Functor_oplax_cat (GrayTensor_R I B) C));
+
+assertnot [K I B C : Cat]
+ (H J : τ (Functor K (Functor_oplax_cat (GrayTensor_R I B) C))) ⊢
+ @nerve_left_uncurry_right_curry_family K I B C H
+ : τ (@= (Functor K (Functor_oplax_cat (GrayTensor_R I B) C))
+    (@nerve_left_uncurry_family K I B C (@nerve_left_curry_right_family K I B C H)) J);
