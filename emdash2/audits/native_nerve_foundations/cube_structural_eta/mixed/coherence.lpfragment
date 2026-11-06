@@ -1,0 +1,78 @@
+/* Generic mixed closed-evaluation coherence. This is an explicit additional
+   structural contract of the evaluator/postcomposition interface, analogous
+   to the existing right-closure beta/eta paths. It is not derived from the
+   earlier point/complete-diagram readbacks and mentions no cube shape.
+   Operational exchange, curry, encode and decode maps take no proof input. */
+require open emdash.native_mixed_whole_readback_core;
+require open emdash.emdash3_2_iso_evidence_constructors;
+
+constant symbol diagram_postcomposition_exchange_path (K I C : Cat)
+ : τ (NerveMixedEvaluationCoherence K I C);
+
+// The whole first inverse is a consequence of that declared coherence and
+// the already checked transposition/reflection reduction.
+symbol nerve_mixed_first_inverse (K I C : Cat)
+ : τ (@= (Functor (Functor_cat K (Functor_oplax_cat I C))
+          (Functor_cat K (Functor_oplax_cat I C)))
+     (@comp_cat_fapp0 _ _ _ (nerve_mixed_unexchange_func K I C)
+       (nerve_mixed_exchange_func K I C))
+     (@id_func (Functor_cat K (Functor_oplax_cat I C))))
+≔ @nerve_mixed_first_inverse_from_evaluation K I C
+    (diagram_postcomposition_exchange_path K I C);
+
+// The opposite inverse is obtained by the same construction at the odd-dual
+// parameters; no second structural coherence or inverse premise is supplied.
+symbol nerve_mixed_second_inverse (K I C : Cat)
+ : τ (@= (Functor (Functor_oplax_cat I (Functor_cat K C))
+          (Functor_oplax_cat I (Functor_cat K C)))
+     (@comp_cat_fapp0 _ _ _ (nerve_mixed_exchange_func K I C)
+       (nerve_mixed_unexchange_func K I C))
+     (@id_func (Functor_oplax_cat I (Functor_cat K C))))
+≔ @eq_trans _ _ _ _
+    (@eq_sym _ _ _
+      (@nerve_odd_comp_path
+        (Functor_cat (OddDual_cat I) (Functor_oplax_cat (OddDual_cat K) (OddDual_cat C)))
+        (Functor_oplax_cat (OddDual_cat K) (Functor_cat (OddDual_cat I) (OddDual_cat C)))
+        (Functor_cat (OddDual_cat I) (Functor_oplax_cat (OddDual_cat K) (OddDual_cat C)))
+        (nerve_mixed_exchange_func (OddDual_cat I) (OddDual_cat K) (OddDual_cat C))
+        (nerve_mixed_unexchange_func (OddDual_cat I) (OddDual_cat K) (OddDual_cat C))))
+    (@eq_ap
+      (Functor (Functor_cat (OddDual_cat I) (Functor_oplax_cat (OddDual_cat K) (OddDual_cat C)))
+        (Functor_cat (OddDual_cat I) (Functor_oplax_cat (OddDual_cat K) (OddDual_cat C))))
+      (Functor (Functor_oplax_cat I (Functor_cat K C)) (Functor_oplax_cat I (Functor_cat K C)))
+      (λ H, @OddDual_func _ _ H) _ _
+      (nerve_mixed_first_inverse (OddDual_cat I) (OddDual_cat K) (OddDual_cat C)));
+
+
+// Retain the actual constructed maps in the whole inverse package.
+symbol nerve_mixed_exchange_iso (K I C : Cat)
+ : τ (IsoEvidence Cat_cat (Functor_cat K (Functor_oplax_cat I C))
+       (Functor_oplax_cat I (Functor_cat K C)))
+≔ @iso_evidence_intro Cat_cat (Functor_cat K (Functor_oplax_cat I C))
+    (Functor_oplax_cat I (Functor_cat K C))
+    (nerve_mixed_exchange_func K I C) (nerve_mixed_unexchange_func K I C)
+    (nerve_mixed_first_inverse K I C) (nerve_mixed_second_inverse K I C);
+
+symbol nerve_mixed_exchange_omega_along (K I C : Cat)
+ : τ (@OmegaEquivAlong Cat_cat (Functor_cat K (Functor_oplax_cat I C))
+       (Functor_oplax_cat I (Functor_cat K C)) (nerve_mixed_exchange_func K I C))
+≔ @iso_evidence_omega_along Cat_cat (Functor_cat K (Functor_oplax_cat I C))
+    (Functor_oplax_cat I (Functor_cat K C)) (nerve_mixed_exchange_iso K I C);
+
+assert [K I C : Cat] ⊢
+ @iso_evidence_to Cat_cat (Functor_cat K (Functor_oplax_cat I C))
+    (Functor_oplax_cat I (Functor_cat K C)) (nerve_mixed_exchange_iso K I C)
+ ≡ nerve_mixed_exchange_func K I C;
+assert [K I C : Cat] ⊢
+ @iso_evidence_from Cat_cat (Functor_cat K (Functor_oplax_cat I C))
+    (Functor_oplax_cat I (Functor_cat K C)) (nerve_mixed_exchange_iso K I C)
+ ≡ nerve_mixed_unexchange_func K I C;
+
+assertnot [K I C : Cat]
+ (H : τ (Functor (Functor_oplax_cat I (Functor_cat K C))
+       (Functor_cat K (Functor_oplax_cat I C)))) ⊢
+ nerve_mixed_first_inverse K I C
+ : τ (@= (Functor (Functor_cat K (Functor_oplax_cat I C))
+       (Functor_cat K (Functor_oplax_cat I C)))
+     (@comp_cat_fapp0 _ _ _ H (nerve_mixed_exchange_func K I C))
+     (@id_func (Functor_cat K (Functor_oplax_cat I C))));

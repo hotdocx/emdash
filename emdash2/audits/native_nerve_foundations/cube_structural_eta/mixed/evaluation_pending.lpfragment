@@ -1,0 +1,5 @@
+require open emdash.native_mixed_diagram_roundtrip;
+
+symbol nerve_current_mixed_evaluation (K I C : Cat)
+  : τ (NerveMixedEvaluationCoherence K I C)
+≔ @eq_refl _ _;

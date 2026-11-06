@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay iterated-walking cube inverses over the selected native-arrow eta."""
+"""Replay cube inverses and scoped mixed-closure interface continuations."""
 from __future__ import annotations
 
 import argparse
@@ -29,6 +29,7 @@ def main() -> int:
     parser.add_argument("--assemble-only", action="store_true")
     args = parser.parse_args()
     mode = record["modes"][args.mode]
+    extension = record.get("extensions", {}).get(mode.get("extension"), {})
     parent = json.loads((PARENT / "verification.json").read_text())
     encoded = json.dumps(parent["modes"][record["parentMode"]], sort_keys=True,
                          ensure_ascii=False, separators=(",", ":")).encode()
@@ -49,7 +50,7 @@ def main() -> int:
     if len(matches) != 1:
         raise SystemExit("cannot identify structural-interface parent assembly")
     package = Path(matches[0])
-    for source, expected in record["extraSources"].items():
+    for source, expected in (record["extraSources"] | extension.get("extraSources", {})).items():
         actual = ROOT / source
         if digest(actual) != expected:
             raise SystemExit(f"production dependency changed: {source}")
@@ -58,7 +59,7 @@ def main() -> int:
             raise SystemExit(f"parent dependency conflicts: {source}")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(actual.read_bytes())
-    for target, spec in record["programs"].items():
+    for target, spec in (record["programs"] | extension.get("programs", {})).items():
         content = (HERE / spec["source"]).read_text()
         if "startAt" in spec:
             if content.count(spec["startAt"]) != 1:
@@ -69,6 +70,15 @@ def main() -> int:
                 raise SystemExit(f"non-unique import update: {target}")
             content = content.replace(old, new, 1)
         (package / target).write_text(spec.get("prefix", "") + content + spec.get("suffix", ""))
+    for op in extension.get("ownerInsertions", []):
+        owner = package / op["owner"]
+        if digest(owner) != op["parentSha256"]:
+            raise SystemExit(f"extension owner changed: {op['owner']}")
+        content = owner.read_text()
+        if content.count(op["before"]) != 1:
+            raise SystemExit(f"non-unique extension owner position: {op['owner']}")
+        fragment = (HERE / op["fragment"]).read_text() + op.get("suffix", "")
+        owner.write_text(content.replace(op["before"], fragment + op["before"], 1))
     if input_hashes([Path(mode["target"])], package) != mode["expectedInputs"]:
         raise SystemExit("cube assembly differs from its checked snapshot")
     print(f"Exact structural cube {args.mode} assembly verified: {package}", flush=True)

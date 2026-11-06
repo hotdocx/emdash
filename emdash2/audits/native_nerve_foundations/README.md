@@ -26,6 +26,16 @@ separate. The 52-input construction and 57-input coupled scopes pass; the latter
 scope exactly. The linked cube replay assembles the same structural parent
 plus this proof-only extension; no production source changes.
 
+## Whole mixed-exchange candidate
+
+The [mixed interface extension](cube_structural_eta/mixed/README.md) retains
+actual M/Y maps and derives both whole inverses from one explicit additional
+evaluator/postcomposition coherence. The general and walking-specialized
+reflexivity failures remain separate diagnostic modes. The added law is a
+proposed core closed-interface contract, not a consequence of native eta or
+pointwise agreement. Next qualify the actual geometric left-closure consumers
+under that boundary; production promotion remains open.
+
 ## Independent all-flags simplicial triangle
 
 Earlier continuation, 2026-10-28: the [native simplex core](simplex_core/README.md)

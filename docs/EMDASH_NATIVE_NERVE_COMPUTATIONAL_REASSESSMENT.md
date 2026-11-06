@@ -32,6 +32,18 @@ add a dimension-specific rule. This is concrete evidence that the selected
 structural boundary supports progress beyond the original normalization loop.
 It does not yet establish the geometric closure or simplicial inverse laws.
 
+The next [mixed-closure candidate](../emdash2/audits/native_nerve_foundations/cube_structural_eta/mixed/README.md)
+separates another trust boundary. The existing M/Y maps and complete-diagram
+round trips still check on the current foundations; the general evaluator
+coherence and direct walking-specialized inverse reflexivity still fail.
+Whole I-family readback is derived from the existing double-exchange law.
+Adding one explicit generic evaluator/postcomposition coherence then supplies
+the first whole mixed inverse through reflection; odd duality derives the
+other. This is a proposed extension of the declared closed interface, analogous
+to the existing right-closure beta/eta paths, not a derivation from pointwise
+agreement. Its production admission and the actual geometric consumers remain
+open. Do not label the additional assumption as a consequence of native eta.
+
 Retain strict functors, conventional lax transfors, the admitted Cartesian
 coefficient and the existing direct Homd architecture as the working design.
 The present failures do not establish a need for another universe, a return

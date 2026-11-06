@@ -1,0 +1,21 @@
+require open emdash.native_mixed_diagram_roundtrip;
+
+// The original mixed exchange is an entire transposed I-family.
+symbol nerve_mixed_exchange_whole_shape (K I C : Cat)
+ : τ (@= (Functor I (Functor_cat (Functor_cat K (Functor_oplax_cat I C)) (Functor_cat K C)))
+     (@diagram_oplax_family_shape_func (Functor_cat K (Functor_oplax_cat I C)) I (Functor_cat K C)
+       (nerve_mixed_exchange_func K I C))
+     (@comp_cat_fapp0 _ _ _ (nerve_lax_postcomposition_func K (Functor_oplax_cat I C) C)
+       (@diagram_oplax_evaluation_func I C)))
+≔ @nerve_shape_double_lax_path I (Functor_cat K (Functor_oplax_cat I C)) (Functor_cat K C)
+    (@comp_cat_fapp0 _ _ _ (nerve_lax_postcomposition_func K (Functor_oplax_cat I C) C)
+      (@diagram_oplax_evaluation_func I C));
+
+// Evaluate a fixed I-coordinate while the entire K-diagram varies.
+symbol nerve_mixed_exchange_whole_coordinate [K I C : Cat] (i : τ (Obj I))
+ : τ (@= (Functor (Functor_cat K (Functor_oplax_cat I C)) (Functor_cat K C))
+     (@comp_cat_fapp0 _ _ _ (@diagram_oplax_evaluation_at_func I (Functor_cat K C) i)
+       (nerve_mixed_exchange_func K I C))
+     (@comp_cat_cov_func K (Functor_oplax_cat I C) C (@diagram_oplax_evaluation_at_func I C i)))
+≔ @eq_ap _ _ (λ D : τ (Functor I (Functor_cat (Functor_cat K (Functor_oplax_cat I C)) (Functor_cat K C))),
+    @fapp0 _ _ D i) _ _ (nerve_mixed_exchange_whole_shape K I C);

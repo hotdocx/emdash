@@ -15,9 +15,23 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
-| Cubical | Whole native/geometric maps at every dimension; both zero inverses; both variable-dimensional iterated-walking inverses and actual inverse data, relative to the selected generic eta; nonidentity higher-cell consumers. | Mixed-evaluation/positive geometric closure cancellation, then common-index coherence with the actual maps. |
+| Cubical | Whole native/geometric maps at every dimension; both zero inverses; both variable-dimensional iterated-walking inverses and actual inverse data, relative to the selected generic eta; nonidentity higher-cell consumers. | Apply the explicit mixed-coherence candidate to actual left-closure cancellation and positive geometric recursion, then common-index coherence. |
 | Simplicial | Internal Nat recursion, whole map action and 3-cell filler functors; parameterized join cone, negative Sigma/diagram comparison and canonical native-arrow diagram; triangle connecting map and Ψ retained. | Whole join realizer and internal all-degree encoder now check, with explicit Cartesian parameter admissions and a 3-cell consumer. Whole reverse-side cone and typed cell readback now check. The whole reverse join map and actual output diagram/edge/cell readback now check relative to explicit structural coherence. Internal all-dimension reverse recursion and actual triangle/filler readback also check. Use the now-qualified shared walking inverse to address whole join reconstruction; retain unit/coherence, realization-cell, Ψ-to-Φ, inverse and index obligations. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
+
+The [whole mixed-exchange candidate](../emdash2/audits/native_nerve_foundations/cube_structural_eta/mixed/README.md)
+now checks both whole inverse paths and actual Iso/Omega data for the existing
+M and Y, relative to **one additional declared evaluator/postcomposition
+coherence**. That law is not derived from the earlier readbacks or implied by
+the native-arrow eta selection. The 76-input construction and 81-input coupled
+scope pass; the latter takes 268.519s / 1,205,400 KiB at 450s/2GiB. Whole
+I-family/coordinate readbacks and retained lax comparison controls precede the
+law. Warning families match between those scopes. The law adds no runtime or
+unification clause. The next consumer is the actual
+left curry/uncurry pair, then the fixed-bracketing geometric recursion. Use
+`cube_structural_eta/replay.py --mode mixed-integration` for that candidate;
+its original cube modes preserve their earlier basis. Production admission
+of the additional core contract remains an explicit review obligation.
 
 The [iterated-walking cube continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/README.md)
 now derives the missing native-side round trip at arbitrary internal n, using

@@ -8,6 +8,20 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+The [whole mixed-exchange candidate](../emdash2/audits/native_nerve_foundations/cube_structural_eta/mixed/README.md)
+now checks both whole inverse paths and actual Iso/Omega data for the existing
+M and Y, relative to **one additional declared evaluator/postcomposition
+coherence**. That law is not derived from the earlier readbacks or implied by
+the native-arrow eta selection. The 76-input construction and 81-input coupled
+scope pass; the latter takes 268.519s / 1,205,400 KiB at 450s/2GiB. Whole
+I-family/coordinate readbacks and retained lax comparison controls precede the
+law. Warning families match between those scopes. The law adds no runtime or
+unification clause. The next consumer is the actual
+left curry/uncurry pair, then the fixed-bracketing geometric recursion. Use
+`cube_structural_eta/replay.py --mode mixed-integration` for that candidate;
+its original cube modes preserve their earlier basis. Production admission
+of the additional core contract remains an explicit review obligation.
+
 The [iterated-walking cube continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/README.md)
 now derives the missing native-side round trip at arbitrary internal n, using
 Nat induction and the selected walking eta. Together with the retained first

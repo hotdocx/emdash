@@ -87,6 +87,16 @@ The independent arbitrary-Ω query still returns Ω before eta is declared;
 the replay verifies that exact normal form. The strict LHS advisory audit
 finds zero new clauses, and manual review confirms definitions/proofs only.
 
+## Mixed-closure continuation
+
+The [mixed-exchange candidate](mixed/README.md) reuses the existing geometric
+maps on this structural runtime. Its two whole inverse paths and actual
+inverse data check **relative to one additional declared generic evaluation
+coherence**; this is separate from the native-arrow eta assumption. The
+`mixed-*` replay modes keep that qualification explicit. Original cube modes
+retain their original inputs and do not import the new coherence. The
+geometric left-closure and recursive cube consumers are still to be completed.
+
 ## Remaining boundary
 
 Wₙ(C) is the iterated oplax walking presentation. The geometric mapping
