@@ -1,0 +1,18 @@
+require open emdash.native_hom_section_cone;
+flag "print_implicits" off;
+flag "print_domains" off;
+compute λ C : Cat,
+ λ c : τ (Obj C),
+ λ y : τ (Obj C),
+ λ z : τ (Obj C),
+ λ u : τ (Hom C c y),
+ λ v : τ (Hom C c z),
+ λ p : τ (Hom C y z),
+ λ alpha : τ (Hom (Hom_cat C c z)
+   (@hom_postcomp_fapp0 C C (@id_func C) c y z p u) v),
+ @tapp1_post_laxity_cell (@PathOut_cat C c) C
+   (@Const_func (@PathOut_cat C c) C c)
+   (@Sigma_proj1_func C (@Rep_catd C c)) (@native_pathout_cone C c)
+   (@pathout_obj C c y u) (@pathout_obj C c y u) (@pathout_obj C c z v)
+   (@sigma_arrow C (@Rep_catd C c) y z u v p alpha)
+   (@id (@PathOut_cat C c) (@pathout_obj C c y u));

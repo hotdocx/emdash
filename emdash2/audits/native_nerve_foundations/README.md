@@ -4,8 +4,8 @@ Status: non-library NF-1 reconstruction and NF-2C cube construction on the corre
 Owner: [adaptation plan](../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md).
 Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 
-Selected continuation, 2026-11-06: [recursive Sigma-introduction index](simplex_core/actual_hom_action/sigma_intro_index/README.md).
-The 268-input coupled scope passes; original native higher reconstruction
+Selected continuation, 2026-11-06: [whole section-weakening index and canonical PathOut cone](simplex_core/actual_hom_action/pathout_cone_index/README.md).
+The 279-input coupled scope and represented higher-filler readings pass; original native higher reconstruction
 remains open. The linked [computational reassessment](../../../docs/EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
 owns the immediate working order. Earlier scopes below retain their dated boundaries.
 

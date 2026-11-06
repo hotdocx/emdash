@@ -1,0 +1,22 @@
+require open emdash.native_hom_section_cone;
+require open emdash.native_sigma_native_restriction;
+
+// The same derived graph implementation used by the unresolved native
+// inverse, now supplied with a cone whose full index is constructed.
+symbol native_pathout_cone_graph [C : Cat] (c : τ (Obj C))
+ : τ (Functor (@PathOut_cat C c) (@LaxArrow_cat C))
+≔ @native_sigma_raw_graph_func (@PathOut_cat C c) C
+    (@Const_func (@PathOut_cat C c) C c)
+    (@Sigma_proj1_func C (@Rep_catd C c)) (@native_pathout_cone C c);
+
+// Independent canonical fixed-source inclusion into the actual native total.
+symbol native_pathout_fixed_source_include [C : Cat] (c : τ (Obj C))
+ : τ (Functor (@PathOut_cat C c) (@LaxArrow_cat C))
+≔ @TotalOp_func (TotalOp_cat (@PathOut_cat C c))
+    (@Sigma_cat (TotalOp_cat C) (@homdc_op_edge_catd C C (@hom_int C C (@id_func C))))
+    (@sigma_intro_tapp0_func (TotalOp_cat C)
+      (@homdc_op_edge_catd C C (@hom_int C C (@id_func C))) c);
+
+assert [C : Cat] (c y : τ (Obj C)) (u : τ (Hom C c y)) ⊢
+ fapp0 (@native_pathout_cone_graph C c) (@pathout_obj C c y u)
+ ≡ fapp0 (@native_pathout_fixed_source_include C c) (@pathout_obj C c y u);

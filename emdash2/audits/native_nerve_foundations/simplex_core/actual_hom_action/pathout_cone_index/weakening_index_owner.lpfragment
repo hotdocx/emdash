@@ -1,0 +1,26 @@
+// Complete index of section weakening. Its negative-family map is the
+// section's actual next-Hom section after the canonical terminal map.
+// This refines the existing weakening constructor; it does not strengthen s.
+symbol native_section_weaken_index [K : Cat]
+ (R E : τ (Catd K)) (s : τ (Obj (@Pi_cat K E)))
+ (x : τ (Obj K)) (u : τ (Obj (Fibre_cat R x)))
+ (y : τ (Obj K)) (v : τ (Obj (Fibre_cat R y)))
+ : τ (Obj (Hom_cat (Homd_index_cat (Hom_cat K x y))
+   (fapp0 (@homd_id_tgt_func K R x u y) v)
+   (fapp0 (@homd_ff_tgt_func K R E (@section_weaken_funcd K R E s) x u y) v)))
+≔ let I : Cat ≔ Hom_cat K x y in
+  let S : τ (Catd (TotalOp_cat I)) ≔
+    @TotalOp_catd (Op_cat I) (@homd_ K R R (@id_funcd K R) x u y v) in
+  let T : τ (Catd (TotalOp_cat I)) ≔
+    @TotalOp_catd (Op_cat I)
+      (@homd_ K E E (@id_funcd K E) x (@piapp0 K E s x) y (@piapp0 K E s y)) in
+  @fapp1_fapp0 (Catd_cat (TotalOp_cat I)) (CoAbove2_cat (Homd_index_cat I))
+    (Homd_index_from_total_family_func I) S T
+    (@comp_catd_fapp0 (TotalOp_cat I) S (@Const_catd (TotalOp_cat I) Terminal_cat) T
+      (@piapp1_func K E s x y)
+      (@strict_transfor (TotalOp_cat I) Cat_cart S (@Const_catd (TotalOp_cat I) Terminal_cat)
+        (@Terminal_cart_funcd (TotalOp_cat I) S)));
+
+rule @fdapp1_int_presheaf_arrow _ _ _ (@section_weaken_funcd $K $R $E $s)
+    $x $u $y $v
+  ↪ @native_section_weaken_index $K $R $E $s $x $u $y $v;

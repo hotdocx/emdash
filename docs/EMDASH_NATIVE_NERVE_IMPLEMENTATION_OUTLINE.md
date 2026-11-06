@@ -19,8 +19,23 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Simplicial | Internal Nat recursion, whole map action and 3-cell filler functors; parameterized join cone, negative Sigma/diagram comparison and canonical native-arrow diagram; triangle connecting map and Ψ retained. | Whole join realizer and internal all-degree encoder now check, with explicit Cartesian parameter admissions and a 3-cell consumer. Whole reverse-side cone and typed cell readback now check. The whole reverse join map and actual output diagram/edge/cell readback now check relative to explicit structural coherence. Internal all-dimension reverse recursion and actual triangle/filler readback also check. Return to whole reconstruction and the cubical walking/mixed-evaluation gaps; retain unit/coherence, realization-cell, Ψ-to-Φ, inverse and index obligations. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
+The [whole PathOut-cone index](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/pathout_cone_index/README.md)
+is the selected non-library continuation (`pathout_cone_index/replay.py --mode integration`).
+It completes the whole index of section weakening and uses it to introduce a
+canonical constant-source lax cone from the representable Sigma section.
+The whole index comparison, typed represented readings and actual Ω normal
+form pass; deleting the index rule preserves point α but fails the whole
+comparison. The 279-input coupled scope passes in 258.311s / 1,564,656 KiB.
+The constructor-specific terminal action and two inferred-tag repairs are
+recorded there. No new unification rule or operational equality payload is
+added. The original higher reconstruction still fails; the cone's derived
+graph comparison stops at its first arrow. Next review that graph/source-
+parameter projection order with this whole-data input, keeping the original
+native U_t and second inverse open. Raw abbreviated endpoint comparisons
+remain separate from the passing represented readings and normal forms.
+
 The [recursive Sigma-introduction index](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/sigma_intro_index/README.md)
-is the selected non-library continuation (`sigma_intro_index/replay.py --mode integration`).
+is the source-pinned parent of the PathOut-cone continuation.
 One new rule at the existing fibre-inclusion owner supplies the whole index;
 its next-Hom action recovers arbitrary Ω. The 268-input coupled scope passes
 in 284.731s / 1,601,188 KiB. The core and previous lower rules are unchanged.

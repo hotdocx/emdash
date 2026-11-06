@@ -1,0 +1,20 @@
+require open emdash.emdash3_2;
+
+assert [A : Cat] (x : τ (Obj A)) ⊢
+ @fapp0 A Terminal_cat (Terminal_func A) x ≡ Terminal_obj;
+assert [A : Cat] (x y : τ (Obj A)) ⊢
+ @fapp1_func A Terminal_cat (Terminal_func A) x y
+ ≡ Terminal_func (Hom_cat A x y);
+assert [A : Cat] (x y : τ (Obj A)) (p : τ (Hom A x y)) ⊢
+ @fapp1_fapp0 A Terminal_cat (Terminal_func A) x y p ≡ Terminal_obj;
+
+// Only the named constructor computes. An arbitrary terminal-valued
+// functor and a neutral terminal object retain their original heads.
+assertnot [A : Cat] (F : τ (Functor A Terminal_cat)) (x : τ (Obj A)) ⊢
+ @fapp0 A Terminal_cat F x ≡ Terminal_obj;
+assertnot (u : τ (Obj Terminal_cat)) ⊢ u ≡ Terminal_obj;
+
+assertnot [A B : Cat] (x : τ (Obj B)) ⊢
+ @fapp0 B Terminal_cat (Terminal_func A) x : τ (Obj Terminal_cat);
+assertnot [A B : Cat] (x : τ (Obj A)) ⊢
+ @fapp0 A B (Terminal_func A) x : τ (Obj B);

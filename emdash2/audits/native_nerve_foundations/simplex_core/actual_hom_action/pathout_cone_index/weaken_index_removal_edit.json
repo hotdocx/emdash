@@ -1,0 +1,6 @@
+{
+  "owner": "emdash3_2.lp",
+  "parentSha256": "fce310622078e498227bd4b25aa943e13a6c2be08620f19428c22b71a408bb98",
+  "old": "rule @fdapp1_int_presheaf_arrow _ _ _ (@section_weaken_funcd $K $R $E $s)\n    $x $u $y $v\n  \u21aa @native_section_weaken_index $K $R $E $s $x $u $y $v;",
+  "new": "// Removal control: the weakening constructor has no whole index projection here."
+}

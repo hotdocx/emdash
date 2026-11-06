@@ -1,0 +1,6 @@
+// The chosen terminal functor has its own projection ladder. These clauses
+// compute that constructor only; they do not identify arbitrary F:A→1.
+rule @fapp0 _ _ (@Terminal_func _) _ ↪ Terminal_obj;
+rule @fapp1_func _ _ (@Terminal_func $A) $x $y
+  ↪ @Terminal_func (Hom_cat $A $x $y);
+rule @fapp1_fapp0 _ _ (@Terminal_func _) _ _ _ ↪ Terminal_obj;

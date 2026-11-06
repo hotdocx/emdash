@@ -2,8 +2,9 @@
 
 Date: 2026-11-06
 Status: checked component reference; unselected runtime; native reconstruction still fails
-Parent and selected runtime: [Sigma-introduction index](../sigma_intro_index/README.md)
+Parent runtime at this experiment: [Sigma-introduction index](../sigma_intro_index/README.md)
 Evidence: [exact sources and receipts](verification.json)
+Current selected successor: [whole PathOut-cone index](../pathout_cone_index/README.md).
 Owner: [computational reassessment](../../../../../../docs/EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
 
 ## What this experiment establishes
@@ -88,7 +89,8 @@ This is not identified as the cause of the whole native inverse failure.
 No additional capped bridge was added merely to grow the passing scope.
 
 These rules are **unselected**, including both total-dual unit instances.
-The selected source remains the parent Sigma-introduction replay. The
+The source at this experiment remains the pinned Sigma-introduction replay;
+the later PathOut-cone continuation is linked above. The
 experiment is retained as a checked component reference and an exact boundary,
 not another layer in the active runtime or a production promotion.
 
@@ -127,6 +129,6 @@ python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/n
 ```
 
 Other modes retain `naive-before`, `component` and `native-pending`. Failed
-modes preserve their nonzero outcomes. Resume implementation from the selected
-parent, applying this unselected experiment only when explicitly investigating
+modes preserve their nonzero outcomes. Resume implementation from the current selected
+continuation, applying this unselected experiment only when explicitly investigating
 its recorded component boundary.

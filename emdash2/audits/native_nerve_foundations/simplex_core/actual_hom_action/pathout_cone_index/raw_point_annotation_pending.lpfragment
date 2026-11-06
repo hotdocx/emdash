@@ -1,0 +1,33 @@
+require open emdash.native_hom_section_cone;
+
+assert [C : Cat] (c y : τ (Obj C)) (u : τ (Hom C c y)) ⊢
+ @tapp0_fapp0 (@PathOut_cat C c) C _ _ (@pathout_obj C c y u)
+   (@native_pathout_cone C c) ≡ u;
+
+// The original noninvertible fibre of an arbitrary PathOut arrow must be
+// extracted through the cone's whole internal action, not supplied to it.
+assert [C : Cat] (c y z : τ (Obj C))
+ (u : τ (Hom C c y)) (v : τ (Hom C c z))
+ (p : τ (Hom C y z))
+ (alpha : τ (Hom (Hom_cat C c z)
+   (@hom_precomp_along_fapp0 C C (@id_func C) z c y u p) v)) ⊢
+ @tapp1_post_laxity_cell (@PathOut_cat C c) C
+   (@Const_func (@PathOut_cat C c) C c)
+   (@Sigma_proj1_func C (@Rep_catd C c)) (@native_pathout_cone C c)
+   (@pathout_obj C c y u) (@pathout_obj C c y u) (@pathout_obj C c z v)
+   (@sigma_arrow C (@Rep_catd C c) y z u v p alpha)
+   (@id (@PathOut_cat C c) (@pathout_obj C c y u))
+ ≡ alpha;
+
+assertnot [C : Cat] (c y z : τ (Obj C))
+ (u : τ (Hom C c y)) (v : τ (Hom C c z))
+ (p : τ (Hom C y z))
+ (alpha beta : τ (Hom (Hom_cat C c z)
+   (@hom_precomp_along_fapp0 C C (@id_func C) z c y u p) v)) ⊢
+ @tapp1_post_laxity_cell (@PathOut_cat C c) C
+   (@Const_func (@PathOut_cat C c) C c)
+   (@Sigma_proj1_func C (@Rep_catd C c)) (@native_pathout_cone C c)
+   (@pathout_obj C c y u) (@pathout_obj C c y u) (@pathout_obj C c z v)
+   (@sigma_arrow C (@Rep_catd C c) y z u v p alpha)
+   (@id (@PathOut_cat C c) (@pathout_obj C c y u))
+ ≡ beta;

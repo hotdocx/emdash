@@ -1,0 +1,19 @@
+require open emdash.native_pathout_cone_index;
+
+// A whole base-arrow observation of the index map. Its source is the
+// actual negative Sigma-Hom total of PathOut, with A and Omega unrestricted.
+assert [C : Cat] (c y z : τ (Obj C))
+ (u : τ (Hom C c y)) (v : τ (Hom C c z))
+ (p q : τ (Obj (TotalOp_cat (Hom_cat C y z))))
+ (alpha : τ (Obj (Fibre_cat (@native_uncurry_source C (@Rep_catd C c) y z u v) p)))
+ (beta : τ (Obj (Fibre_cat (@native_uncurry_source C (@Rep_catd C c) y z u v) q)))
+ (A : τ (Hom (TotalOp_cat (Hom_cat C y z)) p q))
+ (Omega : τ (Hom (Fibre_cat (@native_uncurry_source C (@Rep_catd C c) y z u v) q)
+   (fapp0 (@catd_transport_func _ (@native_uncurry_source C (@Rep_catd C c) y z u v) p q A) alpha) beta)) ⊢
+ @fdapp1_int_cell _ _ _
+   (@native_cone_index_actual C c y z u v (Struct_sigma p alpha))
+   (Struct_sigma p alpha) (Struct_sigma q beta)
+   (@sigma_arrow _ (@native_uncurry_source C (@Rep_catd C c) y z u v) p q alpha beta A Omega)
+   (@id (Hom_cat (@PathOut_cat C c) (@pathout_obj C c y u) (@pathout_obj C c z v))
+     (Struct_sigma p alpha))
+ ≡ Omega;

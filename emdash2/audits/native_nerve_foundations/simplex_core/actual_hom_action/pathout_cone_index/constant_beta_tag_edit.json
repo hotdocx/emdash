@@ -1,0 +1,6 @@
+{
+  "owner": "emdash3_2.lp",
+  "parentSha256": "df61c531e6051d2dc0d3a143b661447b696704d7965f0247efb9c5441180ef2c",
+  "old": "rule @fapp0 $A $B (@Const_func $A $B $b) $_ \u21aa $b;",
+  "new": "// The constructor already determines both endpoint categories. Repeating\n// their inferred tags blocks beta at proof-time-equal family presentations.\nrule @fapp0 _ _ (@Const_func _ _ $b) _ \u21aa $b;"
+}

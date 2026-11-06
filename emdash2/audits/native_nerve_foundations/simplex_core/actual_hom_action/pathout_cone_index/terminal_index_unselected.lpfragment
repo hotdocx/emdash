@@ -1,0 +1,10 @@
+// The known Cartesian terminal map acts on each Hom by the terminal map.
+// Read its complete index through Cartesian transpose, preserving the
+// actual source presheaf; no terminal-uniqueness rule for arbitrary maps.
+rule @fdapp1_int_presheaf_cart _ _ _ (@Terminal_cart_funcd $K $E)
+    $x $u $y $v
+  ↪ @Op_transf (Op_cat (Hom_cat $K $x $y)) Cat_cart
+      (@homd_ $K $E $E (@id_funcd $K $E) $x $u $y $v)
+      (@Const_catd (Op_cat (Hom_cat $K $x $y)) Terminal_cat)
+      (@Terminal_cart_funcd (Op_cat (Hom_cat $K $x $y))
+        (@homd_ $K $E $E (@id_funcd $K $E) $x $u $y $v));

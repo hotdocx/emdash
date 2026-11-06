@@ -13,19 +13,34 @@ Infinity-Codex-Decision-Responses: prior-thread 0099/0105 design and launch deci
 
 Current priority, 2026-11-06: the user requested a reassessment of progress and
 computational architecture. The [bounded review](EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
-governs the continuation. The recursive Sigma-section and introduction indices
-below now supply checked whole operations for the native constructor’s higher
-filler action; the original reconstruction equation remains open.
+governs the continuation. The recursive Sigma/index operations and the new
+PathOut-cone construction supply checked whole higher-action data; the original
+native reconstruction equation remains open.
 All required native, frontend and final integration outcomes remain in scope.
 
 The [fixed-square boundary experiment](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/native_index_boundary/README.md)
 checks a whole component at a fixed native square, but does not repair the
-original higher reconstruction. Its rules remain unselected. The next working
-contract is the whole negative-index map U_t recorded there; the selected
-runtime remains the Sigma-introduction replay below.
+original higher reconstruction. Its rules remain unselected. The whole native
+negative-index map U_t recorded there remains required; the PathOut-cone
+continuation below supplies a separate whole-data input for tracing the graph.
+
+The [whole PathOut-cone index](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/pathout_cone_index/README.md)
+is the selected non-library continuation (`pathout_cone_index/replay.py --mode integration`).
+It completes the whole index of section weakening and uses it to introduce a
+canonical constant-source lax cone from the representable Sigma section.
+The whole index comparison, typed represented readings and actual Ω normal
+form pass; deleting the index rule preserves point α but fails the whole
+comparison. The 279-input coupled scope passes in 258.311s / 1,564,656 KiB.
+The constructor-specific terminal action and two inferred-tag repairs are
+recorded there. No new unification rule or operational equality payload is
+added. The original higher reconstruction still fails; the cone's derived
+graph comparison stops at its first arrow. Next review that graph/source-
+parameter projection order with this whole-data input, keeping the original
+native U_t and second inverse open. Raw abbreviated endpoint comparisons
+remain separate from the passing represented readings and normal forms.
 
 The [recursive Sigma-introduction index](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/sigma_intro_index/README.md)
-is the selected non-library continuation (`sigma_intro_index/replay.py --mode integration`).
+is the source-pinned parent of the PathOut-cone continuation.
 One new rule at the existing fibre-inclusion owner supplies the whole index;
 its next-Hom action recovers arbitrary Ω. The 268-input coupled scope passes
 in 284.731s / 1,601,188 KiB. The core and previous lower rules are unchanged.

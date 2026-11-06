@@ -211,6 +211,44 @@ Next work starts at that whole-family interface. Keep the identity-graph
 input in the trace, but do not turn another fixed-variable component or unit
 patch into the claimed solution of the changing-square problem.
 
+## Whole PathOut-cone index and normalization evidence
+
+The [selected PathOut-cone continuation](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/pathout_cone_index/README.md)
+now supplies a whole index for the existing section-weakening constructor.
+Its body is the actual next-Hom section followed by canonical terminal
+weakening, read through the established index/family interface. A structural
+constant-source transformation constructor uses that action to introduce the
+canonical PathOut cone from sigma_functord_sec(id_Rep). This is distinct from
+the original native universal transformation; no native inverse is postulated.
+
+A typed whole comparison with the negative-family reference passes. The
+represented point/higher readings pass, and the bound-parameter higher query
+normalizes exactly to the original Ω. A removal control keeps scalar α
+readback but fails the whole comparison. The 279-input coupled scope passes
+in 258.311s / 1,564,656 KiB under unchanged 300s/2GiB limits.
+
+The computation exposed two redundant inferred tags and a missing constructor
+ladder. The Sigma-section scalar projection now infers its target family;
+constant-functor beta infers categories from the constructor; Terminal_func
+has its object, whole-Hom and capped-arrow projections. Wrong annotations
+are rejected, and arbitrary terminal-valued functors and neutral terminal
+objects remain opaque. No new unification rule was added. The warning ledger
+records 14 net additional overlap reports; confluence is not established.
+
+Raw abbreviated α/Ω endpoint assertions still fail type comparison, despite
+the passing represented readings and normal forms. These are explicit
+presentation obligations. The original native square checks pass, while its
+original higher reconstruction still fails. The cone graph has correct
+objects but its tested first-arrow comparison with the independent Sigma
+inclusion is unresolved; the written later higher check was not reached.
+
+Continue from this whole-data cone input to inspect graph/source-parameter
+projection order, using the existing constant-source PathOut conversion and
+retaining the identity-graph input in the trace. Do not attribute that graph
+boundary solely to the original native epsilon's unspecified index, or replace
+it with a supplied graph/inverse equation. The original native U_t and all
+remaining nerve/integration outcomes are still required.
+
 ## Bounded continuation
 
 1. **Audit the actual higher filler action.** Trace the canonical native

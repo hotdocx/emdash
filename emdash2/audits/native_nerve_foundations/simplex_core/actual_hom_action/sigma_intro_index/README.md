@@ -6,6 +6,9 @@ Parent: [recursive Sigma-section index](../section_index/README.md)
 Owner: [computational reassessment](../../../../../../docs/EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
 Evidence: [source pins and receipts](verification.json)
 
+Selected successor: [whole section-weakening index and PathOut cone](../pathout_cone_index/README.md).
+This page retains its own checked source boundary.
+
 ## Construction and ownership
 
 The existing introduction σ_E:E⇒const(ΣE) has components u↦(x,u).

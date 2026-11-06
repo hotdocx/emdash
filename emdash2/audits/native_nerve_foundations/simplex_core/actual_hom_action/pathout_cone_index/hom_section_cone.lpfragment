@@ -1,0 +1,37 @@
+/* Constant-source lax transformation introduced from an actual whole
+   section of its represented Hom family. No laxity cell is supplied. */
+require open emdash.emdash3_2;
+
+injective symbol native_hom_section_transf [K C : Cat]
+ (F : τ (Functor K C)) (c : τ (Obj C))
+ (s : τ (Obj (@Pi_cat K (@hom_ C K F c))))
+ : τ (@Transf K C (@Const_func K C c) F);
+
+rule @tapp0_fapp0 _ _ _ _ $k (@native_hom_section_transf $K $C $F $c $s)
+  ↪ @piapp0 $K (@hom_ $C $K $F $c) $s $k;
+
+// Whole internal action: weaken the original section along the represented
+// source. Its newly exposed index retains the full base-arrow action of s.
+rule @tapp1_at_transf _ _ _ _ $q (@native_hom_section_transf $K $C $F $c $s)
+  ↪ @section_weaken_funcd $K (@hom_ $K $K (@id_func $K) $q)
+      (@hom_ $C $K $F $c) $s;
+
+// The same pre/right action when its ordinary Hom rung is selected first.
+// The source functor is constant, so this leg is constant in the base arrow;
+// the original section still owns the noninvertible post/left action.
+rule @tapp1_func _ _ _ _ $q $r (@native_hom_section_transf $K $C $F $c $s)
+  ↪ @Const_func (Hom_cat $K $q $r) (Hom_cat $C $c (@fapp0 $K $C $F $r))
+      (@piapp0 $K (@hom_ $C $K $F $c) $s $r);
+rule @tapp1_fapp0 _ _ _ _ _ $r (@native_hom_section_transf $K $C $F $c $s) _
+  ↪ @piapp0 $K (@hom_ $C $K $F $c) $s $r;
+
+// Canonical lax cone over the full outgoing-path category. Its section is
+// the actual second projection of the representable Sigma, at every Hom.
+symbol native_pathout_cone [C : Cat] (c : τ (Obj C))
+ : τ (@Transf (@PathOut_cat C c) C
+   (@Const_func (@PathOut_cat C c) C c)
+   (@Sigma_proj1_func C (@Rep_catd C c)))
+≔ @native_hom_section_transf (@PathOut_cat C c) C
+   (@Sigma_proj1_func C (@Rep_catd C c)) c
+   (@sigma_functord_sec C (@Rep_catd C c) (@Rep_catd C c)
+     (@id_funcd C (@Rep_catd C c)));

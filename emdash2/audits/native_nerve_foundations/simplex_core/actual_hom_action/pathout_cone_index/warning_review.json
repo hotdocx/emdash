@@ -1,0 +1,133 @@
+{
+  "schema": "emdash-pathout-cone-warning-review-v1",
+  "date": "2026-11-06",
+  "parent": {
+    "receiptId": "20261106T124656Z-5670de8cd96e47d382c281f3aae783ae",
+    "categories": {
+      "replaceable pattern variable": 181,
+      "unjoinable critical pair": 2852
+    },
+    "logSha256": "8577193e1c6a69a05cb330a7cd26ab0f2625f96d54a8f54ecbdd35a25a0bc20b"
+  },
+  "candidate": {
+    "receiptId": "20261106T155922Z-d3818d73422e4d8a8d1e85b57524ded4",
+    "categories": {
+      "replaceable pattern variable": 181,
+      "unjoinable critical pair": 2866
+    },
+    "logSha256": "273fe4aa53c712b4381789d65b27558404b2d2164e6adc693e74ce1f8bd5d016",
+    "parserIssues": {}
+  },
+  "ruleFamilyAdditions": [
+    {
+      "heads": [
+        "fapp1_fapp0",
+        "fapp1_fapp0"
+      ],
+      "count": 12
+    },
+    {
+      "heads": [
+        "fapp0",
+        "fapp1_func"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fapp0",
+        "sigma_Fst"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fapp0",
+        "sigma_Snd"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "Const_func",
+        "fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fapp1_fapp0",
+        "fdapp1_int_presheaf_arrow"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fdapp1_int_presheaf_arrow",
+        "fdapp1_int_presheaf_arrow"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fdapp1_int_presheaf_arrow",
+        "section_weaken_funcd"
+      ],
+      "count": 1
+    }
+  ],
+  "ruleFamilyRemovals": [
+    {
+      "heads": [
+        "Op_func",
+        "fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fapp0",
+        "fdapp1_int_hom_func"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "Sigma_cat",
+        "fdapp1_int_cell"
+      ],
+      "count": 2
+    },
+    {
+      "heads": [
+        "comp_prod_func",
+        "fapp0"
+      ],
+      "count": 1
+    }
+  ],
+  "termHeadAdditions": {
+    "fapp1_fapp0": 13,
+    "sigma_Fst": 1,
+    "sigma_Snd": 1,
+    "fdapp1_int_presheaf_arrow": 2
+  },
+  "termHeadRemovals": {
+    "fapp0": 1,
+    "fdapp1_int_cell": 2
+  },
+  "lhsAudit": {
+    "unreviewedCompoundSlots": 0,
+    "coreAnnotatedSlots": 79,
+    "coreAnnotatedClauses": 54,
+    "limit": "Advisory head list is incomplete; new constructor and repeated-variable tags were also reviewed directly."
+  },
+  "review": [
+    "No new unification rule. The weakening index is a constructor refinement with a defined body. The cone introduction is structural, with base action inherited from the actual input section.",
+    "Const_func fapp0 infers category tags already determined by the constructor. Bound-parameter normalization exposed the formerly stuck beta. Wrong-source and wrong-target applications are still rejected; changed stored values remain distinct.",
+    "Terminal_func now computes its own object, whole Hom and capped arrow projections. Arbitrary F:A→1 and neutral terminal objects still do not runtime-collapse.",
+    "Sigma-section cell projection infers only its redundant target family, retaining Sigma-base and terminal-source guards. The object beta already used that policy in the parent.",
+    "New cone pre/right projections agree with its constant-source convention. The post/left comparison retains the section action; no generic lax transformation is made strict.",
+    "The inherited coupled scope and new whole-index/typed readings pass. The normal form retains arbitrary Omega. Graph and native-inverse failures remain explicit; no global confluence or production claim."
+  ]
+}

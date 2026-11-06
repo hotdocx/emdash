@@ -1,0 +1,12 @@
+require open emdash.emdash3_2;
+
+assert [A B : Cat] (a : τ (Obj A)) (b : τ (Obj B)) ⊢
+ @fapp0 A B (@Const_func A B b) a ≡ b;
+assertnot [A B : Cat] (a : τ (Obj A)) (b c : τ (Obj B)) ⊢
+ @fapp0 A B (@Const_func A B b) a ≡ c;
+
+// Erasing reconstructible pattern tags must not admit an ill-typed caller.
+assertnot [A B D : Cat] (d : τ (Obj D)) (b : τ (Obj B)) ⊢
+ @fapp0 D B (@Const_func A B b) d : τ (Obj B);
+assertnot [A B D : Cat] (a : τ (Obj A)) (b : τ (Obj B)) ⊢
+ @fapp0 A D (@Const_func A B b) a : τ (Obj D);

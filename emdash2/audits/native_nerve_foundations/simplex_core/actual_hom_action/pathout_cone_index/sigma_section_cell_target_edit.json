@@ -1,0 +1,6 @@
+{
+  "owner": "emdash3_2.lp",
+  "parentSha256": "2208745a0f1646a6f6c94913fe63c3a6995fee25972ee0545af7bedda673b116",
+  "old": "// lhs-audit: keep 1,2,3 -- the Sigma base, terminal source family, and\n// projection-pullback target family guard the uncurrying action.\nrule @fdapp1_int_cell\n      (@Sigma_cat $K $R)\n      (@Const_catd (@Sigma_cat $K $R) Terminal_cat)\n      (@Sigma_proj1_pullback_catd $K $R $D)\n      (@sigma_functord_sec $K $R $D $FF)",
+  "new": "// lhs-audit: keep 1,2 -- the Sigma base and terminal source remain guards.\n// Infer the target from the section constructor, as for its object component;\n// a represented-family view must not disable the original scalar action.\nrule @fdapp1_int_cell\n      (@Sigma_cat $K $R)\n      (@Const_catd (@Sigma_cat $K $R) Terminal_cat)\n      _\n      (@sigma_functord_sec $K $R $D $FF)"
+}
