@@ -1,0 +1,45 @@
+/* Stage ordinary action readings before the coefficient reverses composition. */
+require open emdash.emdash3_2;
+
+symbol native_generic_pre_raw_path [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (x y : τ (Obj A)) (p : τ (Hom A x y))
+ : τ (@= (Hom B (fapp0 F x) (fapp0 G y))
+    (@tapp1_fapp0 A B F G x y epsilon p)
+    (@comp_fapp0 B (fapp0 F x) (fapp0 F y) (fapp0 G y)
+      (@tapp0_fapp0 A B F G y epsilon) (@fapp1_fapp0 A B F x y p)))
+≔ @eq_refl _ _;
+
+symbol native_generic_strict_post_raw_path [A B : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G)) (x y : τ (Obj A)) (p : τ (Hom A x y))
+ : τ (@= (Hom B (fapp0 F x) (fapp0 G y))
+    (@tapp1_fapp0 A B F G x y (@strict_transfor A B F G U) p)
+    (@comp_fapp0 B (fapp0 F x) (fapp0 G x) (fapp0 G y)
+      (@fapp1_fapp0 A B G x y p)
+      (@tapp0_fapp0 A B F G x (@strict_transfor A B F G U))))
+≔ @eq_refl _ _;
+
+// At Op(Cat_cart), the component and F[p] compose in the reversed order.
+symbol native_opcart_pre_raw_path [K : Cat]
+ [F G : τ (Functor K (Op_cat Cat_cart))]
+ (epsilon : τ (@Transf K (Op_cat Cat_cart) F G))
+ (x y : τ (Obj K)) (p : τ (Hom K x y))
+ : τ (@= (Functor (fapp0 G y) (fapp0 F x))
+    (@tapp1_fapp0 K (Op_cat Cat_cart) F G x y epsilon p)
+    (@comp_cat_fapp0 (fapp0 G y) (fapp0 F y) (fapp0 F x)
+      (@fapp1_fapp0 K (Op_cat Cat_cart) F x y p)
+      (@tapp0_fapp0 K (Op_cat Cat_cart) F G y epsilon)))
+≔ @native_generic_pre_raw_path K (Op_cat Cat_cart) F G epsilon x y p;
+
+// The other boundary is identified only with an actual strict input U.
+symbol native_opcart_strict_post_raw_path [K : Cat]
+ [F G : τ (Functor K (Op_cat Cat_cart))]
+ (U : τ (@StrictTransfor K (Op_cat Cat_cart) F G))
+ (x y : τ (Obj K)) (p : τ (Hom K x y))
+ : τ (@= (Functor (fapp0 G y) (fapp0 F x))
+    (@tapp1_fapp0 K (Op_cat Cat_cart) F G x y
+      (@strict_transfor K (Op_cat Cat_cart) F G U) p)
+    (@comp_cat_fapp0 (fapp0 G y) (fapp0 G x) (fapp0 F x)
+      (@tapp0_fapp0 K (Op_cat Cat_cart) F G x
+        (@strict_transfor K (Op_cat Cat_cart) F G U))
+      (@fapp1_fapp0 K (Op_cat Cat_cart) G x y p)))
+≔ @native_generic_strict_post_raw_path K (Op_cat Cat_cart) F G U x y p;

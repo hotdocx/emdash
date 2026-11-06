@@ -1,6 +1,6 @@
 # Native nerves on the corrected foundations
 
-Date: 2026-11-05
+Date: 2026-11-06
 Plan-ID: NATIVE-NERVE-FOUNDATIONS-ADAPTATION-V3.2
 Depends-On: qualified strict-default/corrected-duality foundations and the scoped Pi/Sigma profile correction
 Supersedes: no donor proof or source pin; adapts the paused legacy work under receiver authorities
@@ -137,10 +137,13 @@ operational proof payload, global identity representation or production
 change is introduced; both eager whole-extraction variants remain unselected.
 
 The native higher reconstruction still fails with all these controls included.
-Next isolate the specialized Op_cat(Cat_cart) strict-index naturality and its
-identity/strict-view projection joins in the actual consumer. Carry forward
-the generic and Sigma-source units. Do not repeat full native normalization
-or infer missing rules from an unreduced printout. The actual native inverse
+Follow the [bounded computational reassessment](EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md):
+first trace the native universal constructor's whole higher-filler action in
+the changing-square variable. Do not infer that action from the fixed-g
+whiskering comparison or a scalar filler rule. The Op_cat(Cat_cart) reading
+proofs are reference evidence; the raw annotation is not automatically a
+prerequisite. Carry forward the generic and Sigma-source units, preserve the
+original higher consumer, and avoid full native normalization. The inverse
 remains open; broader operator identification is not an additional prerequisite.
 The [preceding fixed-postcomposition repair](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/postcomp_extraction/README.md)
 remains qualified at its recorded source boundary.

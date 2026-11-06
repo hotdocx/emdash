@@ -252,10 +252,14 @@ specialized strict-view-erasing and raw-index annotation boundaries remain.
 **The original native higher reconstruction still fails**, with all the new
 unit tests and original noncollapse control included, in 117.702s; receipt
 `20261106T024417Z-8a64187151a94750a6f8fc6b9a7b9c0c`. No native inverse is
-supplied. Next isolate the Op_cat(Cat_cart) strict-index naturality observation
-and its identity/strict-view projection joins in the actual native consumer.
-Carry forward the generic and Sigma-source unit checks; do not infer a Sigma
-identity redesign from the unresolved reconstruction expression.
+supplied. The [bounded computational reassessment](../../../../../../docs/EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
+now prioritizes the native constructor’s whole higher-filler action in the
+changing-square variable. A fresh raw-index annotation still fails, while
+staged generic pre/right and strict-post readings specialize correctly to
+Op(Cat_cart), without any new rule. Those proofs are retained as references;
+the raw annotation has not been established as the inverse’s blocker.
+Carry forward the generic and Sigma-source unit checks. Do not infer a Sigma
+identity redesign, or a missing computation, from an unreduced printout.
 
 ## Replay and ownership
 

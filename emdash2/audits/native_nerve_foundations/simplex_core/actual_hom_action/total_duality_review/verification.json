@@ -83,7 +83,9 @@
     "inputs/native_total_whisker_capped_integration-372588441aed.lpfragment": "372588441aedcb13ba6949bb39a39c933ffd36dd956fd77c7430f63d98f415d4",
     "inputs/native_total_whisker_cell_explicit-7161d53b3cdd.lpfragment": "7161d53b3cdd176aff8d35376aa40df41274345d0b75f2087f8c5b2162a4e76b",
     "inputs/native_total_whisker_reference-46d0b918a07b.lpfragment": "46d0b918a07bfd3efde66cb8b29855b389083f60b386a2968ddb09b789f524d9",
-    "inputs/native_whisker_sigma_source_units-042978fd029a.lpfragment": "042978fd029a28f455ad939db7b272bbfa6186f927363b1da14caa13e389c293"
+    "inputs/native_whisker_sigma_source_units-042978fd029a.lpfragment": "042978fd029a28f455ad939db7b272bbfa6186f927363b1da14caa13e389c293",
+    "inputs/native_index_raw_reading_before-8844d18a493c.lpfragment": "8844d18a493c29f8123987531603d4e6204a99d9c063b1497d3cfabd65aa565a",
+    "inputs/native_opcart_action_readings-c37ada5bc479.lpfragment": "c37ada5bc4793b0920b68a4f6fc0e5a012d5fabb68fe9f45e6553f0d8fb41e35"
   },
   "artifactSuffixes": {
     "candidates/total_cart_whole_view.lpfragment": "\n",
@@ -3262,6 +3264,158 @@
         "native_whisker_sigma_source_units.lp": "042978fd029a28f455ad939db7b272bbfa6186f927363b1da14caa13e389c293"
       },
       "qualification": "Passed focused structured-source control: strict functor identity and total-dual strict-transformation unit for a Sigma source. Does not establish native higher reconstruction."
+    },
+    "opcart-index-raw-before": {
+      "target": "native_index_raw_reading_before.lp",
+      "outcome": "failed",
+      "wallSeconds": 67.10128215400619,
+      "childrenMaxRssKiB": 312348,
+      "logSha256": "1449c3222dfcf9eda8eb5651b8d957789cf16a9b05734307d76bd3000b4e5f2f",
+      "receipt": "20261106T035848Z-be0b6c8623c94632a0b61ada3d4e09de",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_index_raw_reading_before.lp": "inputs/native_index_raw_reading_before-8844d18a493c.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "96e0c69571b80b278f21e0cd65b30cce0e485c2231d057b7b37a6e8077abbfa9",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_context_views-a63c1a511c3d.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "134c7406d2cce8a617c53bb0b03045e741c3ff0afff8324d8ae17bc029cf807c",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_point_views_rigid-6e79141b6083.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "b74a2b9a6b52903f100b73e34a0f2c096e626cdd1b3e6add30fbb7fe7f4aa4d4",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_component_owner-18782557ba76.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "758bc1da2fb179ebdb1b179469dc34004d1603df5dda882eb12e02b5fa66d1b6",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_capped_projection-5057bb76722f.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "ac4a8b397d787f5422f5f56b252ab9ab627dae537bbf3321918796f2a069b41b",
+          "before": "// Whole terminal-base unit, still guarded by the actual intrinsic data.",
+          "fragment": "inputs/intrinsic_dual_source_units-8f20b7a4a452.lpfragment"
+        }
+      ],
+      "expectedInputs": {
+        "emdash3_2.lp": "e293fdcf06d7bfd560b2753c316d80473448546f86f65a0fcc179749e8ac2a25",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_index_raw_reading_before.lp": "8844d18a493c29f8123987531603d4e6204a99d9c063b1497d3cfabd65aa565a",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_strict_curve_controls.lp": "5c94bb2025b02ab814fc78f6871067e47f84722e113a2564ad4885bd8cdca3d5",
+        "native_strict_index_profile.lp": "63246e213050f4ad9117e997ccce07f8526ec3ca35c2863f0e294d20740e3ae2",
+        "native_strict_index_square_derived.lp": "79ae865c7e4c64ea35b800bafbd55394b5b1d507c159f3b8fa2df26271535e8e",
+        "native_strict_index_square_qualification.lp": "64f73a08e0d95038457635da58a63130a6f6c7297048399a4e170c254c60effb",
+        "native_strict_laxity_controls.lp": "b93e238a48ca62d4352d8b2ed78390d1dd52e2e2ceb9c9dc33c5c9532176bdea",
+        "native_strict_laxity_pending.lp": "f735658650e39937939ea402004d0d693f15e03292cf8981260a9c3c894d44da",
+        "native_strict_transport_curve_derived.lp": "fb724bdd8bc7c20b8190b8cd1a6295daa77ea4d2db9bd45423b2b50b165fa374",
+        "native_strict_transport_curve_pending.lp": "1ac9c68be91e2591eff5814e374445dd39bd64893bbfd3c3d9ee0680faa793cc",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44"
+      },
+      "qualification": "The original raw-index annotation still fails endpoint typing on the current selected runtime. This is not established as the cause of the native reconstruction failure."
+    },
+    "opcart-readings-reference": {
+      "target": "native_opcart_action_readings.lp",
+      "outcome": "passed-fresh",
+      "wallSeconds": 65.40075790599803,
+      "childrenMaxRssKiB": 302844,
+      "logSha256": "3c18bdb23b2d4d16b657d30cd57372467e283f68c0f82081337f49c42fc9732b",
+      "receipt": "20261106T041255Z-c3b1f16ca6b7453f944317bfd3c5eb32",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_opcart_action_readings.lp": "inputs/native_opcart_action_readings-c37ada5bc479.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "96e0c69571b80b278f21e0cd65b30cce0e485c2231d057b7b37a6e8077abbfa9",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_context_views-a63c1a511c3d.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "134c7406d2cce8a617c53bb0b03045e741c3ff0afff8324d8ae17bc029cf807c",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_point_views_rigid-6e79141b6083.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "b74a2b9a6b52903f100b73e34a0f2c096e626cdd1b3e6add30fbb7fe7f4aa4d4",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_component_owner-18782557ba76.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "758bc1da2fb179ebdb1b179469dc34004d1603df5dda882eb12e02b5fa66d1b6",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_capped_projection-5057bb76722f.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "ac4a8b397d787f5422f5f56b252ab9ab627dae537bbf3321918796f2a069b41b",
+          "before": "// Whole terminal-base unit, still guarded by the actual intrinsic data.",
+          "fragment": "inputs/intrinsic_dual_source_units-8f20b7a4a452.lpfragment"
+        }
+      ],
+      "expectedInputs": {
+        "emdash3_2.lp": "e293fdcf06d7bfd560b2753c316d80473448546f86f65a0fcc179749e8ac2a25",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_opcart_action_readings.lp": "c37ada5bc4793b0920b68a4f6fc0e5a012d5fabb68fe9f45e6553f0d8fb41e35"
+      },
+      "qualification": "Derived generic pre/right and strict-post raw readings, then specialized to Op(Cat_cart). No new comparison rule is installed; reference evidence for a consumer-driven repair.",
+      "warningComparison": {
+        "baselineReceipt": "20261106T030343Z-a49950b4816d443b955492cffce173d3",
+        "sameInventory": {
+          "categories": true,
+          "locations": true,
+          "term_heads": true,
+          "rule_families": true,
+          "parser_issues": true
+        },
+        "categories": {
+          "replaceable pattern variable": 176,
+          "unjoinable critical pair": 2060
+        },
+        "parserIssues": {}
+      }
     }
   },
   "selection": {
@@ -3303,7 +3457,8 @@
       "capped-point-views-broad",
       "capped-projection-before-dual-units",
       "capped-whole-unit-baseline",
-      "capped-projection-native"
+      "capped-projection-native",
+      "opcart-index-raw-before"
     ],
     "nativeInverseProved": false,
     "operatorIdentificationAdopted": false,
@@ -3317,7 +3472,8 @@
       "whisker-context-integration",
       "whisker-whole-boundary-paths",
       "capped-point-paths-readers",
-      "capped-point-views-rigid"
+      "capped-point-views-rigid",
+      "opcart-readings-reference"
     ],
     "totalPrecompProjectionViewAdopted": true,
     "projectionViewScope": "Qualified only as non-library audit support in capped-projection-integration; the preceding whisker-context-integration remains the generic whole-comparison baseline. Production is not promoted.",
@@ -3353,7 +3509,7 @@
     "dualSourceNormality": "The whole unit failed already on the comparison-only baseline because Op/R/O/C2 identity computation erases the source tag. Four guarded whole and four capped instances of the existing normality law handle these presentations; actual intrinsic data is required, while arbitrary supplied modifications and nonidentity loops remain data.",
     "structuredSource": "The focused Sigma-source identity and total-dual strict unit pass. This does not identify a general Sigma-identity normal-form defect or justify changing identity representation."
   },
-  "next": "Use capped-projection-integration as the accepted non-library audit runtime. The original native higher-tail equation still fails. Next isolate the specialized Op_cat(Cat_cart) strict-index naturality observation and its identity/strict-view projection joins using the exact native consumer data. Carry forward the generic and Sigma-source unit passes; do not repeat whole native normal-form expansion, redesign Sigma identities from conjecture, supply a comparison/inverse, or reintroduce either eager whole extraction variant.",
+  "next": "Follow the bounded computational reassessment: audit the native universal constructor and existing internal-action ladder in the native-square/higher-filler variable. Establish the whole action carrying the original Theta, or isolate its missing projection/profile. Keep Op(Cat_cart) coefficient-reading proofs as reference; install additional views only when an actual consumer requires them. Then retry the original native reconstruction. Preserve all goal outcomes and existing runtime contracts; no supplied inverse or operational proof arguments.",
   "proofWarningComparison": {
     "baselineReceipt": "20261105T210644Z-889e7a5c0b204474959f5fdbd36d80da",
     "qualifiedReceipt": "20261106T000159Z-f476015e9ef64f5ba2012982ed52217f",
@@ -3445,5 +3601,19 @@
         "intentionalClauses": 54
       }
     }
+  },
+  "computationalReassessment": {
+    "sourceCheckpoint": "02b66635",
+    "review": "../../../../../../docs/EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md",
+    "nativeReceipt": "20261106T024417Z-8a64187151a94750a6f8fc6b9a7b9c0c",
+    "nativeConstructorOwner": "native_nerve_realization_review.lp",
+    "nativeConstructorOwnerSha256": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+    "literalConstructorRuleCount": 6,
+    "coverageQualification": "The direct component/pre-right/filler-at-identity/unit rules do not by themselves establish higher filler readback. Generic derivation must be audited; no assertion that it is impossible or absent from all generic machinery.",
+    "nextGate": "Whole higher filler ownership in the native-square variable; raw coefficient annotation is not automatically a prerequisite.",
+    "highLevelFoundationChangeSelected": false,
+    "newRuntimeChangeSelected": false,
+    "date": "2026-11-06",
+    "nativeConstructorOwnerMultiplicity": 1
   }
 }

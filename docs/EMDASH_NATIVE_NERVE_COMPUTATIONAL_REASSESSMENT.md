@@ -1,0 +1,109 @@
+# Native nerve computational reassessment
+
+Date: 2026-11-06
+Status: bounded review and active continuation decision
+Source checkpoint: `02b66635`
+Owner: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
+
+## Assessment
+
+There is real implementation progress, but recent progress has been too local
+relative to the decisive native inverse. The foundations migration, direct
+Homd ladder, original frontend qualification and book/article revisions remain
+completed at their recorded boundaries. Both recursive nerve directions are
+constructed. The native higher reconstruction, remaining inverse/index laws,
+degeneracies and final integration are still open.
+
+The selected capped-projection audit passes 252 inputs. Its original native
+higher-cell reconstruction test still fails. Those are different statements;
+the passing count is not evidence that the equivalence is nearly finished.
+Current work is construction and qualification of that higher inverse, beyond
+the already installed migration.
+
+Retain strict functors, conventional lax transfors, the admitted Cartesian
+coefficient and the existing direct Homd architecture as the working design.
+The present failures do not establish a need for another universe, a return
+to default lax functors, or a new parallel theory. They do justify reviewing
+computational ownership and normalization before adding further comparisons.
+
+## Evidence and representation boundaries
+
+The [selected audit](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/total_duality_review/README.md)
+records exact source versions, passing checks and rejected alternatives.
+
+| Boundary | Observed behavior | Consequence |
+| --- | --- | --- |
+| Ordinary action and coefficient composition | At Op(Cat_cart), composition reverses and projects to ordinary functor composition, erasing the literal coefficient head used by a generic comparison. The raw-index annotation still fails. | This is a representation boundary. Any repair must retain the higher profile and derive its object reading from the whole action. |
+| Whole extraction versus its components | Eager whole expansion produced incompatible unit forms. Keeping the existing whole owner and computing its capped projection passes the selected unit tests. | Preserve the projection ladder; do not unfold a whole owner merely to expose one component. |
+| Point comparison patterns | A variable composite in a same-head unifier forced Y=Z in an existing proof. Requiring the actual composite fixed that regression. | Passing one desired equation does not justify a broad comparison rule. |
+| Identity representation under duality | The accepted baseline already lost whole normality after the identity tag was erased. Guarded T/R/O/C₂ instances now pass whole/capped and noncollapse checks. | These are qualified local repairs, not proof of the nerve inverse or general confluence. |
+| Full native normalization | A full expansion failed allocation under 2 GiB. The printed failed goal is not a completed normal form. | Use whole laws and small actual-consumer observations; do not expand the entire generated expression again without a different bounded hypothesis. |
+
+The latest coupled scope adds 50 overlap reports. Their typed controls and
+limits are recorded; warning counts do not certify confluence. Several forms
+can denote the same component value while their enclosing higher classifiers
+must remain distinct. A consistent policy is needed for where that profile
+is retained and where object-level composition is lowered.
+
+## The native higher-action coverage question
+
+The structural [native universal transformation](../emdash2/audits/native_nerve_foundations/walking_realization.lpfragment)
+has component and pre/right Hom-action rules. It also projects the stored
+square filler through the intrinsic cell at an identity input, with unit
+clauses. The actual failed native scope contains six literal rules for this
+constructor, all in `native_nerve_realization_review.lp`; its checked source
+hash is recorded by the selected replay as
+`2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3`.
+
+This establishes important lower observations. It does not by itself establish
+the complete functorial readback of a changing higher filler. Generic
+machinery may supply that action, but the actual derivation must be located
+and checked. A retained occurrence of Θ in an opaque expression can pass a
+noncollapse test without proving that reconstruction returns Θ.
+
+There is also a parameter distinction to preserve:
+
+- `tapp1_post_laxity_transf(ε,X,g)` is whole in the composable input f, with g
+  fixed. The recent whiskering work qualifies that direction.
+- The native next-Hom test also varies the native square g through a higher
+  cell. The whole filler action in that direction is the decisive observation.
+
+Do not infer one from the other. `native_current_graph_second` is already a
+whole functor, so adding another whole name alone is not progress. Trace its
+action through the native constructor and identify the computation that
+retains the actual higher filler. If a projection is missing, develop it at
+that constructor through the existing Sigma/Homd owners. Do not declare the
+reconstruction inverse as its replacement.
+
+## Bounded continuation
+
+1. **Audit the actual higher filler action.** Trace the canonical native
+   transformation through the existing internal action to the next-Hom
+   observation. Establish its whole parameterization and actual Θ computation,
+   or state the missing projection/profile precisely. Use the actual Hom
+   family, not a substitute category chosen to make typing easier.
+2. **Resolve representation issues only where consumed.** Keep ordinary
+   action, Cartesian object composition and dual readings in a small owner
+   table. Prefer a consistent owner/projection rule or a derived comparison
+   over another arbitrary pairwise unifier. The separately derived
+   Op(Cat_cart) pre/right and strict-post readings are reference evidence;
+   their failing raw annotation has not been shown to cause the native inverse
+   failure, so it is not automatically the next prerequisite.
+3. **Test the original consumer immediately.** Retain the actual maps,
+   independent noninvertible filler and both projection routes. A support
+   change must advance that test or isolate a verified obstruction to it.
+   Carry forward unchanged unit evidence. Run a coupled gate after a candidate
+   tranche is otherwise green, not after each presentation experiment.
+4. **Keep the inverse contract honest.** Construct the whole restriction
+   comparison and actual inverse data. A derived proof-time comparison is a
+   legitimate output when that is the stated contract; an operational map
+   must not receive a supplied equality or inverse argument. Preserve existing
+   accepted runtime contracts and the explicit scope of the generic Sigma
+   structural unit. Do not silently weaken an assertion to claim completion.
+
+If a further compatibility patch does not affect the actual higher consumer,
+return to the owner/representation review instead of expanding a general
+duality or Q library. Retain only selected implementations, minimal regressions
+and decision-changing failed alternatives as durable audit sources. Routine
+scratch execution stays ignored. This review changes the working order, not
+the goal's required outcomes.

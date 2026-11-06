@@ -1,6 +1,6 @@
 # Corrected foundations and native nerve continuation
 
-Date: 2026-11-05
+Date: 2026-11-06
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
 Status: active consolidated goal; foundations installed, original frontend and local book/article revisions accepted; native NF-1/NF-2C/NF-2S construction active; later integration gates remain open
 Depends-On: active v3.2 source, root/nested AGENTS, source-pinned qualification
@@ -10,6 +10,12 @@ Infinity-Codex-Origin: session `01a12a87-a47e-73f1-9351-1159597be30d`
 Infinity-Codex-Decision-Responses: prior-thread 0099/0105 design and launch decisions retained in the historical plan; later explicit user directions and accepted terminal contract recorded below
 
 ## Current execution contract
+
+Current priority, 2026-11-06: the user requested a reassessment of progress and
+computational architecture. The [bounded review](EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
+now governs the immediate next step: establish the native constructor’s whole
+higher-filler computation before accumulating more presentation comparisons.
+All required native, frontend and final integration outcomes remain in scope.
 
 The [whole Sigma restriction and totalization](../emdash2/audits/native_nerve_foundations/simplex_core/sigma_restriction/README.md)
 now have defined internal maps with their actual profiles:
@@ -135,10 +141,13 @@ operational proof payload, global identity representation or production
 change is introduced; both eager whole-extraction variants remain unselected.
 
 The native higher reconstruction still fails with all these controls included.
-Next isolate the specialized Op_cat(Cat_cart) strict-index naturality and its
-identity/strict-view projection joins in the actual consumer. Carry forward
-the generic and Sigma-source units. Do not repeat full native normalization
-or infer missing rules from an unreduced printout. The actual native inverse
+Follow the [bounded computational reassessment](EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md):
+first trace the native universal constructor's whole higher-filler action in
+the changing-square variable. Do not infer that action from the fixed-g
+whiskering comparison or a scalar filler rule. The Op_cat(Cat_cart) reading
+proofs are reference evidence; the raw annotation is not automatically a
+prerequisite. Carry forward the generic and Sigma-source units, preserve the
+original higher consumer, and avoid full native normalization. The inverse
 remains open; broader operator identification is not an additional prerequisite.
 The [preceding fixed-postcomposition repair](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/postcomp_extraction/README.md)
 remains qualified at its recorded source boundary.
