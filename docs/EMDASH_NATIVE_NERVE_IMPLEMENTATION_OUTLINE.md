@@ -19,8 +19,18 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Simplicial | Internal Nat recursion, whole map action and 3-cell filler functors; parameterized join cone, negative Sigma/diagram comparison and canonical native-arrow diagram; triangle connecting map and Ψ retained. | Whole join realizer and internal all-degree encoder now check, with explicit Cartesian parameter admissions and a 3-cell consumer. Whole reverse-side cone and typed cell readback now check. The whole reverse join map and actual output diagram/edge/cell readback now check relative to explicit structural coherence. Internal all-dimension reverse recursion and actual triangle/filler readback also check. Return to whole reconstruction and the cubical walking/mixed-evaluation gaps; retain unit/coherence, realization-cell, Ψ-to-Φ, inverse and index obligations. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
+The [recursive Sigma-introduction index](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/sigma_intro_index/README.md)
+is the selected non-library continuation (`sigma_intro_index/replay.py --mode integration`).
+One new rule at the existing fibre-inclusion owner supplies the whole index;
+its next-Hom action recovers arbitrary Ω. The 268-input coupled scope passes
+in 284.731s / 1,601,188 KiB. The core and previous lower rules are unchanged.
+The original native higher reconstruction still fails, so the immediate next
+step is the native universal transformation's whole changing-index action,
+not more general Q/duality theory. The inherited core-only/extension unit
+presentation distinction and rejected core-owner detour are recorded there.
+
 The [recursive Sigma-section index](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/section_index/README.md)
-is the selected native continuation (`section_index/replay.py --mode integration`).
+is the source-pinned parent of that continuation.
 It constructs the whole next-Hom action of sigma_functord_sec(FF) from FF's
 existing intrinsic index, retaining general lax FF. Inferring a redundant
 target-family tag fixes its component computation while preserving the source

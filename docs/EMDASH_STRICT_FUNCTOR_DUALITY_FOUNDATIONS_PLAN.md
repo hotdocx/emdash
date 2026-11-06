@@ -13,13 +13,23 @@ Infinity-Codex-Decision-Responses: prior-thread 0099/0105 design and launch deci
 
 Current priority, 2026-11-06: the user requested a reassessment of progress and
 computational architecture. The [bounded review](EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
-governs the continuation. The recursive Sigma-section index below now supplies
-a checked whole operation for constructing the native constructor’s higher
+governs the continuation. The recursive Sigma-section and introduction indices
+below now supply checked whole operations for the native constructor’s higher
 filler action; the original reconstruction equation remains open.
 All required native, frontend and final integration outcomes remain in scope.
 
+The [recursive Sigma-introduction index](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/sigma_intro_index/README.md)
+is the selected non-library continuation (`sigma_intro_index/replay.py --mode integration`).
+One new rule at the existing fibre-inclusion owner supplies the whole index;
+its next-Hom action recovers arbitrary Ω. The 268-input coupled scope passes
+in 284.731s / 1,601,188 KiB. The core and previous lower rules are unchanged.
+The original native higher reconstruction still fails, so the immediate next
+step is the native universal transformation's whole changing-index action,
+not more general Q/duality theory. The inherited core-only/extension unit
+presentation distinction and rejected core-owner detour are recorded there.
+
 The [recursive Sigma-section index](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/section_index/README.md)
-is the selected native continuation (`section_index/replay.py --mode integration`).
+is the source-pinned parent of that continuation.
 It constructs the whole next-Hom action of sigma_functord_sec(FF) from FF's
 existing intrinsic index, retaining general lax FF. Inferring a redundant
 target-family tag fixes its component computation while preserving the source

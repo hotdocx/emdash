@@ -1,0 +1,26 @@
+require open emdash.native_sigma_intro_index_owner_controls;
+
+// A constant fibre category can still have arbitrary nonidentity arrows.
+assert [K B : Cat] (x y : τ (Obj K)) (u v : τ (Obj B))
+ (p : τ (Hom K x y)) (alpha : τ (Hom B u v)) ⊢
+ @fdapp1_int_hom_fapp0 K (@Const_catd K B)
+   (@Const_catd K (@Sigma_cat K (@Const_catd K B)))
+   (@sigma_intro_transf K (@Const_catd K B)) x y p u v alpha
+ ≡ @sigma_arrow K (@Const_catd K B) x y u v p alpha;
+
+assert [K B : Cat] (x y : τ (Obj K)) (u v : τ (Obj B))
+ (p : τ (Hom K x y)) (alpha : τ (Hom B u v)) ⊢
+ @fapp0 (Hom_cat B u v)
+   (Hom_cat (@Sigma_cat K (@Const_catd K B)) (Struct_sigma x u) (Struct_sigma y v))
+   (@tapp0_fapp0 (Hom_cat K x y) (Op_cat Cat_cart) _ _ p
+      (@native_sigma_intro_index K (@Const_catd K B) x y u v)) alpha
+ ≡ @sigma_arrow K (@Const_catd K B) x y u v p alpha;
+
+// The source-terminal intersection uses its actual closed terminal data.
+assert [K : Cat] (x y : τ (Obj K)) (p : τ (Hom K x y)) ⊢
+ @fdapp1_int_hom_fapp0 K (@Const_catd K Terminal_cat)
+   (@Const_catd K (@Sigma_cat K (@Const_catd K Terminal_cat)))
+   (@sigma_intro_transf K (@Const_catd K Terminal_cat))
+   x y p Terminal_obj Terminal_obj Terminal_obj
+ ≡ @sigma_arrow K (@Const_catd K Terminal_cat)
+   x y Terminal_obj Terminal_obj p Terminal_obj;

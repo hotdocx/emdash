@@ -5,7 +5,9 @@ Status: isolated native triangle, whole connecting map and derived raw modificat
 Owner: [core-feasibility outline](../../../../docs/EMDASH_NATIVE_NERVE_IMPLEMENTATION_OUTLINE.md)
 Evidence: [exact sources, scopes and attempts](verification.json)
 
-Current continuation: [canonical Sigma–Hom computation and whole graph-index boundary](actual_hom_action/identity_graph_index/README.md),
+Current continuation: [recursive Sigma-introduction index](actual_hom_action/sigma_intro_index/README.md),
+after [recursive Sigma-section index](actual_hom_action/section_index/README.md),
+following [canonical Sigma–Hom computation and whole graph-index boundary](actual_hom_action/identity_graph_index/README.md),
 following [generic intrinsic vertical composition](actual_hom_action/vertical_composition/README.md),
 following [defined section composition and whole intrinsic/index action](actual_hom_action/section_composition/README.md),
 following [Cartesian duality projections and normality](actual_hom_action/duality_projection/README.md),
@@ -24,7 +26,10 @@ extending the [whole Sigma projection support](sigma_projection/README.md)
 for the [whole join-successor ingredients](join_successor/README.md),
 following the [terminal-join geometric cone](join/README.md),
 with the [internal recursive native coefficients](recursive/README.md) retained.
-Use `--mode sigma-restriction-integration` for the latest coupled qualification,
+Use `actual_hom_action/sigma_intro_index/replay.py --mode integration` for the
+selected 268-input coupled qualification; native higher reconstruction remains open.
+The following modes of this directory’s earlier replay retain their historical
+scopes: `--mode sigma-restriction-integration` for whole Sigma restriction,
 `--mode sigma-native-restriction-controls` for the actual native interface/readback,
 `--mode sigma-identity-integration-interactions` for the preceding identity repair,
 `--mode join-decoder-triangle` for the preceding decoded triangle,

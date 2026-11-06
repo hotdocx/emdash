@@ -1,0 +1,24 @@
+require open emdash.emdash3_2_sigma_fibre_inclusion;
+
+// This scoped module has always represented its scalar Sigma introduction
+// by the identity pair. The core alone preserves id_Sigma. Distinguish these
+// existing conversion contracts and compare them using the Sigma unifier.
+assert [K : Cat] (E : τ (Catd K)) (x : τ (Obj K))
+ (u : τ (Obj (Fibre_cat E x))) ⊢
+ @fdapp1_int_cell K E (@Const_catd K (@Sigma_cat K E))
+   (@sigma_intro_transf K E) x x (@id K x) u
+ ≡ @sigma_arrow K E x x u u (@id K x) (@id (Fibre_cat E x) u);
+
+assertnot [K : Cat] (E : τ (Catd K)) (x : τ (Obj K))
+ (u : τ (Obj (Fibre_cat E x))) ⊢
+ @fdapp1_int_cell K E (@Const_catd K (@Sigma_cat K E))
+   (@sigma_intro_transf K E) x x (@id K x) u
+ ≡ @id (@Sigma_cat K E) (Struct_sigma x u);
+
+symbol native_sigma_intro_scalar_unit_path [K : Cat] (E : τ (Catd K))
+ (x : τ (Obj K)) (u : τ (Obj (Fibre_cat E x)))
+ : τ (@= (Hom (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma x u))
+   (@fdapp1_int_cell K E (@Const_catd K (@Sigma_cat K E))
+     (@sigma_intro_transf K E) x x (@id K x) u)
+   (@id (@Sigma_cat K E) (Struct_sigma x u)))
+ ≔ @eq_refl _ (@id (@Sigma_cat K E) (Struct_sigma x u));

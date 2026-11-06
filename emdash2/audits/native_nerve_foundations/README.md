@@ -4,9 +4,14 @@ Status: non-library NF-1 reconstruction and NF-2C cube construction on the corre
 Owner: [adaptation plan](../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md).
 Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 
+Selected continuation, 2026-11-06: [recursive Sigma-introduction index](simplex_core/actual_hom_action/sigma_intro_index/README.md).
+The 268-input coupled scope passes; original native higher reconstruction
+remains open. The linked [computational reassessment](../../../docs/EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
+owns the immediate working order. Earlier scopes below retain their dated boundaries.
+
 ## Independent all-flags simplicial triangle
 
-Current continuation, 2026-10-28: the [native simplex core](simplex_core/README.md)
+Earlier continuation, 2026-10-28: the [native simplex core](simplex_core/README.md)
 now includes the higher triangle, whole connecting map and modification,
 internal Nat recursion of native coefficients, and a whole 3-cell filler
 consumer. The [whole successor ingredients](simplex_core/join_successor/README.md)
@@ -18,10 +23,10 @@ Earlier qualification scopes below retain their historical meaning.
 ## Current priority and retained latest experiment
 
 The user has prioritized the cubical/simplicial core feasibility assessment
-before further face and degeneracy expansion. The whole geometric successor
-and its native comparison are next. See the
+before further face and degeneracy expansion. The original native higher
+reconstruction is the immediate open boundary. See the
 [working order](../../../docs/EMDASH_NATIVE_NERVE_IMPLEMENTATION_OUTLINE.md#working-order--core-feasibility-first).
-The latest [whole profile restoration and second-factor maps](profile_restore_review.md)
+The earlier [whole profile restoration and second-factor maps](profile_restore_review.md)
 are derived and checked. The larger [face-order experiment](pending_face_order/README.md)
 passes its local typing checks but is unadopted pending actual decoder/index
 alignment. Do not infer common-index compatibility from those local tests.

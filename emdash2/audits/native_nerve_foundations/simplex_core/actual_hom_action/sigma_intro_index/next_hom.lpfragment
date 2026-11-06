@@ -1,0 +1,48 @@
+require open emdash.native_sigma_intro_unit_controls;
+
+// The original introduction's next-Hom displayed map, not an independent
+// supplied action. The coefficient round trip returns the recursive Sigma
+// introduction on the actual negative Hom family.
+symbol native_sigma_intro_next_map [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (@Functord (TotalOp_cat (Hom_cat K x y))
+   (@native_uncurry_source K E x y u v)
+   (@Const_catd (TotalOp_cat (Hom_cat K x y))
+     (@Sigma_cat (TotalOp_cat (Hom_cat K x y)) (@native_uncurry_source K E x y u v))))
+≔ @native_uncurry_hom_map K E (@Const_catd K (@Sigma_cat K E))
+    (@sigma_intro_transf K E) x y u v;
+
+symbol native_sigma_intro_next_map_path [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (@= (@Functord (TotalOp_cat (Hom_cat K x y))
+   (@native_uncurry_source K E x y u v)
+   (@Const_catd (TotalOp_cat (Hom_cat K x y))
+     (@Sigma_cat (TotalOp_cat (Hom_cat K x y)) (@native_uncurry_source K E x y u v))))
+   (@native_sigma_intro_next_map K E x y u v)
+   (@sigma_intro_transf (TotalOp_cat (Hom_cat K x y)) (@native_uncurry_source K E x y u v)))
+≔ @eq_refl _
+   (@sigma_intro_transf (TotalOp_cat (Hom_cat K x y)) (@native_uncurry_source K E x y u v));
+
+assert [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ (p q : τ (Obj (TotalOp_cat (Hom_cat K x y))))
+ (alpha : τ (Obj (Fibre_cat (@native_uncurry_source K E x y u v) p)))
+ (beta : τ (Obj (Fibre_cat (@native_uncurry_source K E x y u v) q)))
+ (A : τ (Hom (TotalOp_cat (Hom_cat K x y)) p q))
+ (Omega : τ (Hom (Fibre_cat (@native_uncurry_source K E x y u v) q)
+   (fapp0 (@catd_transport_func _ (@native_uncurry_source K E x y u v) p q A) alpha) beta)) ⊢
+ @fdapp1_int_hom_fapp0 _ _ _ (@native_sigma_intro_next_map K E x y u v)
+   p q A alpha beta Omega
+ ≡ @sigma_arrow _ (@native_uncurry_source K E x y u v) p q alpha beta A Omega;
+
+assertnot [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ (p q : τ (Obj (TotalOp_cat (Hom_cat K x y))))
+ (alpha : τ (Obj (Fibre_cat (@native_uncurry_source K E x y u v) p)))
+ (beta : τ (Obj (Fibre_cat (@native_uncurry_source K E x y u v) q)))
+ (A : τ (Hom (TotalOp_cat (Hom_cat K x y)) p q))
+ (Omega Psi : τ (Hom (Fibre_cat (@native_uncurry_source K E x y u v) q)
+   (fapp0 (@catd_transport_func _ (@native_uncurry_source K E x y u v) p q A) alpha) beta)) ⊢
+ @fdapp1_int_hom_fapp0 _ _ _ (@native_sigma_intro_next_map K E x y u v)
+   p q A alpha beta Omega
+ ≡ @sigma_arrow _ (@native_uncurry_source K E x y u v) p q alpha beta A Psi;

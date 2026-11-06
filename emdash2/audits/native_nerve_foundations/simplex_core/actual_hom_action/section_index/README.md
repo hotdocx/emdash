@@ -6,6 +6,9 @@ Owner: [computational review](../../../../../../docs/EMDASH_NATIVE_NERVE_COMPUTA
 Parent: [fixed-side native filler reference](../native_filler_action/README.md)
 Evidence: [source pins, stages and receipts](verification.json)
 
+Selected successor: [recursive Sigma-introduction index](../sigma_intro_index/README.md).
+This page retains its own checked parent boundary.
+
 ## Construction
 
 For an existing lax displayed map FF:E⇒D over K, the existing constructor

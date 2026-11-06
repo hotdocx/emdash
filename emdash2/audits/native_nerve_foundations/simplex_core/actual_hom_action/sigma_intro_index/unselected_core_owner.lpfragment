@@ -1,0 +1,100 @@
+// Canonical Sigma introduction at the complete intrinsic index. It is
+// built by the same introduction on the actual negative Sigma-Hom family.
+// This refines a constructor; no independent laxity cell or inverse is input.
+/* Recursive intrinsic index of the actual Sigma introduction. */
+
+symbol native_sigma_intro_index [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (Obj (Hom_cat (Homd_index_cat (Hom_cat K x y))
+   (fapp0 (@homd_id_tgt_func K E x u y) v)
+   (fapp0 (@homd_ff_tgt_func K E (@Const_catd K (@Sigma_cat K E))
+      (@sigma_intro_transf K E) x u y) v)))
+≔ let J : Cat ≔ Hom_cat K x y in
+  let R : τ (Catd (TotalOp_cat J)) ≔
+    @TotalOp_catd (Op_cat J) (@homd_ K E E (@id_funcd K E) x u y v) in
+  @fapp1_fapp0 (Catd_cat (TotalOp_cat J)) (CoAbove2_cat (Homd_index_cat J))
+    (Homd_index_from_total_family_func J)
+    R (@Const_catd (TotalOp_cat J) (@Sigma_cat (TotalOp_cat J) R))
+    (@sigma_intro_transf (TotalOp_cat J) R);
+
+symbol native_sigma_intro_hom_component [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ (p : τ (Hom K x y))
+ : τ (Functor
+   (Hom_cat (Fibre_cat E y) (fapp0 (@catd_transport_func K E x y p) u) v)
+   (Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v)))
+≔ @tapp0_fapp0 (Hom_cat K x y) (Op_cat Cat_cart) _ _ p
+   (@native_sigma_intro_index K E x y u v);
+
+// The transported-identity projection of that same component.
+// lhs-audit: keep 1,2 -- the actual introduction source discriminates the
+// constant-family clauses; infer the reducible constant-total target.
+rule @fdapp1_int_cell $K $E _ (@sigma_intro_transf $K $E)
+    $x $y $p $u
+  ↪ @sigma_transport_arrow $K $E $x $y $p $u;
+
+// The component's checked object beta retains both the base and fibre arrow.
+// lhs-audit: keep 1,2 -- the actual introduction source discriminates the
+// constant-family clauses; infer the reducible constant-total target.
+rule @fdapp1_int_hom_fapp0 $K $E _ (@sigma_intro_transf $K $E)
+    $x $y $p $u $v $alpha
+  ↪ @sigma_arrow $K $E $x $y $u $v $p $alpha;
+
+// Component-first observation selects the same whole fibre inclusion.
+// lhs-audit: keep 1,2 -- the actual introduction source discriminates the
+// constant-family clauses; infer the reducible constant-total target.
+rule @fdapp1_int_hom_func $K $E _ (@sigma_intro_transf $K $E)
+    $x $y $p $u $v
+  ↪ @native_sigma_intro_hom_component $K $E $x $y $u $v $p;
+
+// Whole intrinsic-index projection of the original introduction.
+// lhs-audit: keep 1,2 -- the actual introduction source discriminates the
+// constant-family clauses; infer the reducible constant-total target.
+rule @fdapp1_int_presheaf_arrow $K $E _ (@sigma_intro_transf $K $E)
+    $x $u $y $v
+  ↪ @native_sigma_intro_index $K $E $x $y $u $v;
+
+
+// Constructor/unit intersections retain the previously qualified runtime units.
+// lhs-audit: keep 1,2 -- actual introduction source and identity carrier;
+// the constant-total target is inferred because Sigma can reduce to product.
+rule @fdapp1_int_cell $K $E _
+    (@sigma_intro_transf $K $E) $x $x (@id $K $x) $u
+  ↪ @id (@Sigma_cat $K $E) (Struct_sigma $x $u);
+
+// lhs-audit: keep 1,2 -- actual introduction source and identity carrier;
+// the constant-total target is inferred because Sigma can reduce to product.
+rule @fdapp1_int_cell (Op_cat $K) $E _
+    (@sigma_intro_transf (Op_cat $K) $E) $x $x (@id $K $x) $u
+  ↪ @id (@Sigma_cat (Op_cat $K) $E) (Struct_sigma $x $u);
+
+// lhs-audit: keep 1,2 -- actual introduction source and identity carrier;
+// the constant-total target is inferred because Sigma can reduce to product.
+rule @fdapp1_int_cell (CoAbove2_cat $K) $E _
+    (@sigma_intro_transf (CoAbove2_cat $K) $E) $x $x (@id $K $x) $u
+  ↪ @id (@Sigma_cat (CoAbove2_cat $K) $E) (Struct_sigma $x $u);
+
+// lhs-audit: keep 1,2 -- actual introduction source and identity carrier;
+// the constant-total target is inferred because Sigma can reduce to product.
+rule @fdapp1_int_cell (CoAbove2_cat (Op_cat $K)) $E _
+    (@sigma_intro_transf (CoAbove2_cat (Op_cat $K)) $E) $x $x (@id $K $x) $u
+  ↪ @id (@Sigma_cat (CoAbove2_cat (Op_cat $K)) $E) (Struct_sigma $x $u);
+
+// lhs-audit: keep 1,2 -- actual introduction source and identity carrier;
+// the constant-total target is inferred because Sigma can reduce to product.
+rule @fdapp1_int_cell (CoAt2_cat $K) $E _
+    (@sigma_intro_transf (CoAt2_cat $K) $E) $x $x (@id $K $x) $u
+  ↪ @id (@Sigma_cat (CoAt2_cat $K) $E) (Struct_sigma $x $u);
+
+// lhs-audit: keep 1,2 -- actual introduction source and identity carrier;
+// the constant-total target is inferred because Sigma can reduce to product.
+rule @fdapp1_int_cell Terminal_cat $E _
+    (@sigma_intro_transf Terminal_cat $E) $x $x Terminal_obj $u
+  ↪ @id (@Sigma_cat Terminal_cat $E) (Struct_sigma $x $u);
+
+// Preserve the existing transported-identity cut at this constructor.
+// lhs-audit: keep 1,2 -- actual introduction source; target inferred.
+rule @fdapp1_int_hom_fapp0 $K $E _
+    (@sigma_intro_transf $K $E) $x $y $p $u _ (@id _ _)
+  ↪ @fdapp1_int_cell $K $E (@Const_catd $K (@Sigma_cat $K $E))
+      (@sigma_intro_transf $K $E) $x $y $p $u;

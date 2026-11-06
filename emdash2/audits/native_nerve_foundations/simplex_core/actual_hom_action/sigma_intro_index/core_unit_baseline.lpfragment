@@ -1,0 +1,49 @@
+require open emdash.emdash3_2;
+
+assert [K : Cat] (E : τ (Catd K)) (x : τ (Obj K))
+ (u : τ (Obj (@Fibre_cat K E x))) ⊢
+ @fdapp1_int_cell K E (@Const_catd K (@Sigma_cat K E))
+   (@sigma_intro_transf K E) x x (@id K x) u
+ ≡ @id (@Sigma_cat K E) (Struct_sigma x u);
+
+assert [K : Cat] (E : τ (Catd (Op_cat K))) (x : τ (Obj K))
+ (u : τ (Obj (@Fibre_cat (Op_cat K) E x))) ⊢
+ @fdapp1_int_cell (Op_cat K) E (@Const_catd (Op_cat K) (@Sigma_cat (Op_cat K) E))
+   (@sigma_intro_transf (Op_cat K) E) x x (@id K x) u
+ ≡ @id (@Sigma_cat (Op_cat K) E) (Struct_sigma x u);
+
+assert [K : Cat] (E : τ (Catd (CoAbove2_cat K))) (x : τ (Obj K))
+ (u : τ (Obj (@Fibre_cat (CoAbove2_cat K) E x))) ⊢
+ @fdapp1_int_cell (CoAbove2_cat K) E (@Const_catd (CoAbove2_cat K) (@Sigma_cat (CoAbove2_cat K) E))
+   (@sigma_intro_transf (CoAbove2_cat K) E) x x (@id K x) u
+ ≡ @id (@Sigma_cat (CoAbove2_cat K) E) (Struct_sigma x u);
+
+assert [K : Cat] (E : τ (Catd (TotalOp_cat K))) (x : τ (Obj K))
+ (u : τ (Obj (@Fibre_cat (TotalOp_cat K) E x))) ⊢
+ @fdapp1_int_cell (TotalOp_cat K) E (@Const_catd (TotalOp_cat K) (@Sigma_cat (TotalOp_cat K) E))
+   (@sigma_intro_transf (TotalOp_cat K) E) x x (@id K x) u
+ ≡ @id (@Sigma_cat (TotalOp_cat K) E) (Struct_sigma x u);
+
+assert [K : Cat] (E : τ (Catd (CoAt2_cat K))) (x : τ (Obj K))
+ (u : τ (Obj (@Fibre_cat (CoAt2_cat K) E x))) ⊢
+ @fdapp1_int_cell (CoAt2_cat K) E (@Const_catd (CoAt2_cat K) (@Sigma_cat (CoAt2_cat K) E))
+   (@sigma_intro_transf (CoAt2_cat K) E) x x (@id K x) u
+ ≡ @id (@Sigma_cat (CoAt2_cat K) E) (Struct_sigma x u);
+
+assert (E : τ (Catd Terminal_cat)) (u : τ (Obj (Fibre_cat E Terminal_obj))) ⊢
+ @fdapp1_int_cell Terminal_cat E (@Const_catd Terminal_cat (@Sigma_cat Terminal_cat E))
+   (@sigma_intro_transf Terminal_cat E) Terminal_obj Terminal_obj Terminal_obj u
+ ≡ @id (@Sigma_cat Terminal_cat E) (Struct_sigma Terminal_obj u);
+
+// Small unit diagnostics, with every parameter explicitly bound.
+compute λ K : Cat, λ E : τ (Catd K), λ x : τ (Obj K),
+ λ u : τ (Obj (Fibre_cat E x)),
+ @fdapp1_int_hom_fapp0 K E (@Const_catd K (@Sigma_cat K E))
+   (@sigma_intro_transf K E) x x (@id K x) u u (@id (Fibre_cat E x) u);
+compute λ K : Cat, λ E : τ (Catd K), λ x : τ (Obj K),
+ λ u : τ (Obj (Fibre_cat E x)),
+ @fapp0 (Hom_cat (Fibre_cat E x) u u)
+   (Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma x u))
+   (@tapp0_fapp0 (Hom_cat K x x) (Op_cat Cat_cart) _ _ (@id K x)
+     (@fdapp1_int_presheaf_arrow K E (@Const_catd K (@Sigma_cat K E))
+       (@sigma_intro_transf K E) x u x u)) (@id (Fibre_cat E x) u);

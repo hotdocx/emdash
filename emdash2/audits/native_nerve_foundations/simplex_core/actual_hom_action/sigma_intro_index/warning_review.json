@@ -1,0 +1,53 @@
+{
+  "schema": "emdash-native-sigma-introduction-warning-review-v1",
+  "date": "2026-11-06",
+  "parent": {
+    "receiptId": "20261106T082942Z-8a7eb94b666649b08b1be2b37b3840de",
+    "logSha256": "41cee48303fd03476580155fcd32536b3b4f3f903a30d1cd26a0b7da212179b9",
+    "categories": {
+      "replaceable pattern variable": 181,
+      "unjoinable critical pair": 2850
+    },
+    "parserIssues": {}
+  },
+  "candidate": {
+    "receiptId": "20261106T124656Z-5670de8cd96e47d382c281f3aae783ae",
+    "logSha256": "8577193e1c6a69a05cb330a7cd26ab0f2625f96d54a8f54ecbdd35a25a0bc20b",
+    "categories": {
+      "replaceable pattern variable": 181,
+      "unjoinable critical pair": 2852
+    },
+    "parserIssues": {}
+  },
+  "termHeadAdditions": {
+    "fapp0": 1,
+    "fdapp1_int_presheaf_arrow": 1
+  },
+  "termHeadRemovals": {},
+  "ruleFamilyAdditions": [
+    {
+      "heads": [
+        "fapp0",
+        "fdapp1_int_hom_func"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fdapp1_int_presheaf_arrow",
+        "fdapp1_int_presheaf_arrow"
+      ],
+      "count": 1
+    }
+  ],
+  "ruleFamilyRemovals": [],
+  "review": [
+    "One new whole constructor rule; no core, existing scalar/fibre-Hom rule, or unification-rule changes.",
+    "fapp0/fdapp1_int_hom_func: whole-index and existing capped component routes. The reference whole component equality is proved before installation; actual point routes and next-Hom Omega control pass.",
+    "fdapp1_int_presheaf_arrow self-overlap: existing constant-terminal-source ordinary-functor clause versus the introduction. The well-typed target is the actual Sigma total, not the arbitrary target in the untyped critical-pair print. The scoped terminal-index control passes for the actual intrinsic owner, including rejection of a changed base arrow.",
+    "Source guards kept at inferred slots 1 and 2; target slot inferred after a literal Const(Sigma) guard failed at constant families. Independent minimality of every guard is not claimed.",
+    "Strict LHS audit reports zero unreviewed compound slots. This head contributes no compound inferred slots; direct manual owner/projection review remains necessary.",
+    "No parser issue and no broader confluence claim. Core-only id_Sigma and extension identity-pair unit presentations remain distinguished by unchanged baseline and selected controls."
+  ],
+  "terminalIndexControlReceipt": "20261106T125147Z-6e1f5251eb974d359877a1743808e0f6"
+}

@@ -8,8 +8,18 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+The [recursive Sigma-introduction index](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/sigma_intro_index/README.md)
+is the selected non-library continuation (`sigma_intro_index/replay.py --mode integration`).
+One new rule at the existing fibre-inclusion owner supplies the whole index;
+its next-Hom action recovers arbitrary Ω. The 268-input coupled scope passes
+in 284.731s / 1,601,188 KiB. The core and previous lower rules are unchanged.
+The original native higher reconstruction still fails, so the immediate next
+step is the native universal transformation's whole changing-index action,
+not more general Q/duality theory. The inherited core-only/extension unit
+presentation distinction and rejected core-owner detour are recorded there.
+
 The [recursive Sigma-section index](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/section_index/README.md)
-is the selected native continuation (`section_index/replay.py --mode integration`).
+is the source-pinned parent of that continuation.
 It constructs the whole next-Hom action of sigma_functord_sec(FF) from FF's
 existing intrinsic index, retaining general lax FF. Inferring a redundant
 target-family tag fixes its component computation while preserving the source
@@ -423,6 +433,15 @@ and [intrinsic-unit review](../emdash2/audits/strict-default-action-boundary/pro
 These dated reviews do not override the current status above.
 
 ## Native obligations and limits
+
+The [Sigma-introduction audit](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/sigma_intro_index/README.md)
+records an inherited unit scope distinction: core-only intrinsic units retain
+id_Σ, whereas the fibre-inclusion extension's scalar rule returns the pair of
+identities. The unchanged baseline and new candidate prove their existing
+proof-time comparison, not runtime conversion. Do not report this as a new
+regression or silently strengthen the old extension's contract. Review the
+literal unit interaction at promotion if an actual consumer requires it;
+the attempted core-owner/unit-rule detour was discarded.
 
 The [strict-input index owner](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/strict_index_cell/README.md)
 adds six overlap reports. The three strict-view-erasing families

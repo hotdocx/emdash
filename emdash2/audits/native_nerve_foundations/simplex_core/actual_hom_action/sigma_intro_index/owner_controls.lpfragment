@@ -1,0 +1,31 @@
+require open emdash.native_sigma_intro_index_point;
+require open emdash.native_sigma_intro_index_component;
+
+assert [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ (p : τ (Hom K x y))
+ (alpha : τ (Hom (Fibre_cat E y) (fapp0 (@catd_transport_func K E x y p) u) v)) ⊢
+ @fdapp1_int_hom_fapp0 K E (@Const_catd K (@Sigma_cat K E))
+    (@sigma_intro_transf K E) x y p u v alpha
+ ≡ @sigma_arrow K E x y u v p alpha;
+
+assert [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ (p : τ (Hom K x y))
+ (alpha : τ (Hom (Fibre_cat E y) (fapp0 (@catd_transport_func K E x y p) u) v)) ⊢
+ fapp0 (@fdapp1_int_hom_func K E (@Const_catd K (@Sigma_cat K E))
+    (@sigma_intro_transf K E) x y p u v) alpha
+ ≡ @sigma_arrow K E x y u v p alpha;
+
+assert [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (p : τ (Hom K x y)) ⊢
+ @fdapp1_int_cell K E (@Const_catd K (@Sigma_cat K E)) (@sigma_intro_transf K E) x y p u
+ ≡ @sigma_transport_arrow K E x y p u;
+
+assertnot [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ (p : τ (Hom K x y))
+ (alpha beta : τ (Hom (Fibre_cat E y) (fapp0 (@catd_transport_func K E x y p) u) v)) ⊢
+ @fdapp1_int_hom_fapp0 K E (@Const_catd K (@Sigma_cat K E))
+    (@sigma_intro_transf K E) x y p u v alpha
+ ≡ @sigma_arrow K E x y u v p beta;

@@ -1,0 +1,12 @@
+require open emdash.emdash3_2_sigma_fibre_inclusion;
+require open emdash.native_actual_hom_fibre_intro;
+
+symbol native_sigma_intro_component_path [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ (p : τ (Hom K x y))
+ : τ (@= (Functor
+     (Hom_cat (Fibre_cat E y) (fapp0 (@catd_transport_func K E x y p) u) v)
+     (Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v)))
+   (@native_sigma_intro_hom_component K E x y u v p)
+   (@nerve_sigma_arrow_fibre_func K E x y u v p))
+≔ @eq_refl _ (@nerve_sigma_arrow_fibre_func K E x y u v p);

@@ -1,0 +1,35 @@
+// Canonical Sigma introduction at the complete intrinsic index. It is
+// built by the same introduction on the actual negative Sigma-Hom family.
+// This refines a constructor; no independent laxity cell or inverse is input.
+/* Recursive intrinsic index of the actual Sigma introduction. */
+
+symbol native_sigma_intro_index [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (Obj (Hom_cat (Homd_index_cat (Hom_cat K x y))
+   (fapp0 (@homd_id_tgt_func K E x u y) v)
+   (fapp0 (@homd_ff_tgt_func K E (@Const_catd K (@Sigma_cat K E))
+      (@sigma_intro_transf K E) x u y) v)))
+≔ let J : Cat ≔ Hom_cat K x y in
+  let R : τ (Catd (TotalOp_cat J)) ≔
+    @TotalOp_catd (Op_cat J) (@homd_ K E E (@id_funcd K E) x u y v) in
+  @fapp1_fapp0 (Catd_cat (TotalOp_cat J)) (CoAbove2_cat (Homd_index_cat J))
+    (Homd_index_from_total_family_func J)
+    R (@Const_catd (TotalOp_cat J) (@Sigma_cat (TotalOp_cat J) R))
+    (@sigma_intro_transf (TotalOp_cat J) R);
+
+symbol native_sigma_intro_hom_component [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ (p : τ (Hom K x y))
+ : τ (Functor
+   (Hom_cat (Fibre_cat E y) (fapp0 (@catd_transport_func K E x y p) u) v)
+   (Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v)))
+≔ @tapp0_fapp0 (Hom_cat K x y) (Op_cat Cat_cart) _ _ p
+   (@native_sigma_intro_index K E x y u v);
+
+// Whole intrinsic-index projection of the original introduction.
+// The lower component/cell owners remain below in this same module.
+// lhs-audit: keep 1,2 -- actual introduction source discriminates the
+// constant-family case; infer the reducible constant-total target.
+rule @fdapp1_int_presheaf_arrow $K $E _ (@sigma_intro_transf $K $E)
+    $x $u $y $v
+  ↪ @native_sigma_intro_index $K $E $x $y $u $v;

@@ -152,12 +152,40 @@ control. Thus the new generic section computation is qualified, while the
 native universal transformation still needs its whole changing-index action
 constructed from the canonical Sigma data. Do not mistake this intermediate
 implementation for the inverse. The selected non-library replay is now
-section_index/replay.py --mode integration; the total-duality and fixed-side
-replays retain their earlier source boundaries.
+section_index/replay.py --mode integration at that checkpoint; the newer
+Sigma-introduction continuation below extends it. Earlier replays retain
+their source boundaries.
 The next trace must also follow hom_identity_graph_index's use of
 hom_con_identity_graph_sec, distinguishing that input's scalar projection
 from its whole higher index action before attributing the residual solely
 to the native constructor.
+
+## Sigma-introduction continuation and scope correction
+
+The [new selected replay](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/sigma_intro_index/README.md)
+adds the whole intrinsic index of Sigma introduction at the existing
+fibre-inclusion extension. Its body is the same introduction on the negative
+Sigma-Hom family, read through the existing coefficient interface. The whole
+component compares to the previous inclusion; the next-Hom action retains
+arbitrary Ω. The 268-input coupled scope passes in 284.731s / 1,601,188 KiB.
+There is one new rewrite rule, no core change and no new unifier. The warning
+inventory adds two reviewed overlap families, with replaceable patterns and
+parser status unchanged. This is not a confluence claim.
+
+A larger core-owner attempt was discarded after the unit trace exposed a
+scope mismatch in the investigation: core-only normality retains id_Σ, while
+the existing fibre-inclusion module's scalar owner returns the identity pair.
+The unchanged extension baseline confirms that distinction and its existing
+proof-time comparison. Preserve those contracts; no global identity redesign
+or extra core unit intersections were selected.
+
+The original native consumer still fails at its higher-tail equation, with
+all original inputs except the fibre-inclusion module unchanged. Its actual
+noncollapse assertion still passes. Thus the recursive introduction is a
+qualified support operation, not inverse progress. The next construction
+must connect the native universal transformation to its actual whole index,
+using these canonical Sigma operations and tracking the identity-graph input.
+Do not expand a general Q or duality library as a substitute for that step.
 
 ## Bounded continuation
 
