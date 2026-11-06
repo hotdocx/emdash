@@ -1,0 +1,33 @@
+/* Whole total-dual Hom family followed by its transport observation. */
+require open emdash.emdash3_2;
+flag "print_implicits" off;
+flag "print_domains" off;
+
+symbol native_total_precomp_family_seed [A B : Cat]
+ (F : τ (Functor A B)) (w : τ (Obj B))
+ : τ (@= (Catd (Op_cat A))
+    (@hom_con B w A F)
+    (@TotalOp_catd (TotalOp_cat A)
+      (@hom_ (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) w)))
+≔ @eq_refl _ _;
+
+symbol native_total_precomp_family_path [A B : Cat]
+ (F : τ (Functor A B)) (w : τ (Obj B))
+ : τ (@= (Catd (TotalOp_cat A))
+    (@TotalOp_catd (Op_cat A) (@hom_con B w A F))
+    (@hom_ (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) w))
+≔ @eq_ap (Catd (Op_cat A)) (Catd (TotalOp_cat A))
+    (λ E : τ (Catd (Op_cat A)), @TotalOp_catd (Op_cat A) E)
+    _ _ (@native_total_precomp_family_seed A B F w);
+
+symbol native_total_precomp_projection_path [A B : Cat]
+ (F : τ (Functor A B)) (w : τ (Obj B))
+ (x y : τ (Obj A)) (p : τ (Hom A x y))
+ : τ (@= (Functor
+    (TotalOp_cat (Hom_cat B (fapp0 F y) w))
+    (TotalOp_cat (Hom_cat B (fapp0 F x) w)))
+    (@TotalOp_func (Hom_cat B (fapp0 F y) w) (Hom_cat B (fapp0 F x) w)
+      (@hom_precomp_along_func A B F w x y p))
+    (@hom_postcomp_func (TotalOp_cat B) (TotalOp_cat A)
+      (@TotalOp_func A B F) w y x p))
+≔ @eq_refl _ _;

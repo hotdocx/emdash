@@ -1,0 +1,22 @@
+/* Total duality's transport view is proof-time and retains the actual arrow. */
+require open emdash.native_total_precomp_projection_pending;
+
+assertnot [A B : Cat] (F : τ (Functor A B)) (w : τ (Obj B))
+ (x y : τ (Obj A)) (p q : τ (Hom A x y)) ⊢
+ @eq_refl (Functor (TotalOp_cat (Hom_cat B (fapp0 F y) w))
+    (TotalOp_cat (Hom_cat B (fapp0 F x) w)))
+    (@TotalOp_func (Hom_cat B (fapp0 F y) w) (Hom_cat B (fapp0 F x) w)
+      (@hom_precomp_along_func A B F w x y p))
+ : τ (@= (Functor (TotalOp_cat (Hom_cat B (fapp0 F y) w))
+    (TotalOp_cat (Hom_cat B (fapp0 F x) w)))
+    (@TotalOp_func (Hom_cat B (fapp0 F y) w) (Hom_cat B (fapp0 F x) w)
+      (@hom_precomp_along_func A B F w x y p))
+    (@hom_postcomp_func (TotalOp_cat B) (TotalOp_cat A)
+      (@TotalOp_func A B F) w y x q));
+
+assertnot [A B : Cat] (F : τ (Functor A B)) (w : τ (Obj B))
+ (x y : τ (Obj A)) (p : τ (Hom A x y)) ⊢
+ @TotalOp_func (Hom_cat B (fapp0 F y) w) (Hom_cat B (fapp0 F x) w)
+    (@hom_precomp_along_func A B F w x y p)
+ ≡ @hom_postcomp_func (TotalOp_cat B) (TotalOp_cat A)
+    (@TotalOp_func A B F) w y x p;

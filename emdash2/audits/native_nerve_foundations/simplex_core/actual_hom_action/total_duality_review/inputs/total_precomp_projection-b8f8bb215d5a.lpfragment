@@ -1,0 +1,9 @@
+// Whole transport projection of the total-dual representable family.
+// Keep the runtime owners distinct: O(pre_F(p)) compares with post_O(F)(p).
+// All original category, functor, endpoint and arrow data are retained.
+unif_rule @hom_postcomp_func $D $C $G $w $y $x $p
+  ≡ @CoAbove2_func _ _
+      (@Op_func _ _ (@hom_precomp_along_func $A $B $F $w0 $x0 $y0 $p0))
+  ↪ [ $D ≡ TotalOp_cat $B; $C ≡ TotalOp_cat $A;
+      $G ≡ @TotalOp_func $A $B $F;
+      $w0 ≡ $w; $x0 ≡ $x; $y0 ≡ $y; $p0 ≡ $p ];

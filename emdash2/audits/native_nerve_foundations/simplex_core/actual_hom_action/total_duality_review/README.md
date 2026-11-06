@@ -1,7 +1,7 @@
 # Total-duality extraction review
 
 Date: 2026-11-05
-Status: comparison proofs qualified on the accepted runtime; extraction bridge rejected for adoption
+Status: whole whisker construction and boundary proof support qualified; intrinsic conversion remains open; no runtime change adopted
 Parent: [strict-input intrinsic index cell](../strict_index_cell/README.md)
 Evidence: [checked inputs, operations, outcomes and receipts](verification.json)
 Native audit runtime baseline: `ca3c7ad3`; unchanged by this review
@@ -63,10 +63,11 @@ higher-tail equality in 114.567s, receipt
 failure, not qualification evidence. The bridge neither closes the native
 requirement nor preserves all existing computations, so it is set aside.
 
-## Next construction to investigate
+## Whole whisker construction and boundary qualification
 
-Preserve the accepted runtime and start from the original extracted cell,
-instead of selecting an identity through the Cartesian presentation.
+The new construction uses the original extracted cell, instead of selecting
+an identity through the Cartesian presentation. It is checked on the
+unchanged accepted runtime.
 Writing O=TotalOp_cat, for strict F,G:A→B and a conventional lax ε:F⇒G:
 
 ```text
@@ -74,18 +75,62 @@ g : Z→Y,  f : Y→X
 λ_ε(g) : G[g] ∘ ε[Z] ⇒ ε[Y] ∘ F[g].
 ```
 
-The point calculation suggests that the comparison of O(ε) at gᴼ,fᴼ is
-the total-dual reading of G[f] postcomposed with λ_ε(g). This retains a
-noninvertible λ_ε(g); when f is identity it should recover the existing
-canonical unit observation.
+`native_laxity_post_whisker` uses the existing precomposition telescope's
+action on λ_ε(g), followed by prewhiskering with G's whole Hom action. Applying
+total duality gives `native_total_post_whisker`. Its entire f-variable is
+internal, with reference boundaries
 
-A whole candidate can use the existing precomposition telescope's action
-on λ_ε(g), prewhisker by G's whole Hom action, and then apply total duality.
-The variable f must remain internal in that construction. Its whole
-boundaries, projection orders and native consumer still need qualification;
-the point calculation above is not a completed omega-level construction.
-Do not supply a comparison cell, assume an inverse, or change the global
-identity normal form merely to make this candidate pass.
+```text
+a(f) = G[f] ∘ G[g] ∘ ε[Z]
+b(f) = G[f] ∘ ε[Y] ∘ F[g]
+
+positive comparison: a ⇒ b
+total-dual comparison: O(b) ⇒ O(a).
+```
+
+The general component computes to the actual horizontal whiskering of
+λ_ε(g) by G[f]. At f=id it computes to the original extracted cell; an
+unrelated parallel cell is rejected. No comparison-cell input, inverse,
+equality argument, primitive or kernel rule is added. The **4-input scope
+passes in 62.411s / 276,044 KiB**, receipt
+`20261106T003452Z-7bfc514c667345ba9801743800376016` (`whole-whisker`).
+The first draft's malformed negative control compared different dependent
+endpoints; its failed receipt remains distinct from this passing correction.
+
+Both complete boundary factorizations **before duality** are derived from
+existing precomposition and strict-functor intertwining paths. That
+**5-input scope passes in 56.810s / 277,244 KiB**, receipt
+`20261106T004147Z-13ae847567eb4fb3bf899d0e618af3ca`
+(`whisker-positive-boundaries`). Both unchanged-runtime scopes have the same
+complete warning inventory as the earlier focused proof support.
+
+The whole dual-Hom family comparison also checks. Its transport projection
+does not compare by direct reflexivity on the accepted source. An isolated
+proof-time view at the existing family owner compares O(pre_F(p)) with
+post_O(F)(p), retaining the actual arrow and both runtime heads. Its
+wrong-arrow and runtime-distinction controls check. With that **unselected
+projection view**, both complete total-dual boundary equations have checked
+proof bodies: **8 inputs in 49.708s / 278,876 KiB**, receipt
+`20261106T004854Z-96ae596f8ba942898d195559a39c518e`
+(`whisker-whole-boundary-paths`). Warning inventories agree after mapping
+the insertion's line shift. This is a declared action-level projection view
+of the whole family equation, not a theorem inferred from object values.
+
+**Direct intrinsic formation still fails at the two composite boundaries.**
+Having their proof bodies does not automatically make those expressions
+convertible. The scalar attempt also needs explicit total-dual categories
+at `fapp0` and `tapp0_fapp0`: the inferred version introduced invalid
+Hom=O(Hom) constraints. Supplying those categories removes that ambiguity
+but leaves the two genuine endpoint comparisons. These failures are
+preserved as `whisker-actual-before`, `whisker-projection-actual`,
+`whisker-cell-inferred` and `whisker-cell-explicit`.
+
+Next qualify the required comparisons at the existing intrinsic
+extraction/composition owners, using these whole proofs and retaining all
+data. Then check whole-first/capped-first observations, the existing
+total-dual unit and the original native higher-cell consumer. No extraction
+rule, global identity change, operational proof cast or inverse is adopted.
+The exact native reconstruction remains open.
 
 ## Replay and ownership
 
@@ -98,6 +143,8 @@ second whole core file. Candidate modes preserve the actual failure status;
 python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/total_duality_review/replay.py --mode proof-support --assemble-only
 python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/total_duality_review/replay.py --mode unit-regression --assemble-only
 python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/total_duality_review/replay.py --mode native-isolated --assemble-only
+python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/total_duality_review/replay.py --mode whole-whisker --assemble-only
+python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/total_duality_review/replay.py --mode whisker-whole-boundary-paths --assemble-only
 ```
 
 The 180s/2GiB focused profile, serial guard, 64MiB file limit, no-swap policy

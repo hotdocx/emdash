@@ -1,0 +1,75 @@
+/* Derived total-dual comparison, retaining the original laxity cell. */
+require open emdash.emdash3_2;
+
+// f |-> G[f] o h, internal in f : Y -> X.
+symbol native_laxity_post_curve [A B : Cat] (G : τ (Functor A B))
+ (X Y : τ (Obj A)) (W : τ (Obj B))
+ (h : τ (Hom B W (fapp0 G Y)))
+ : τ (Functor (Hom_cat A Y X) (Hom_cat B W (fapp0 G X)))
+≔ @comp_cat_fapp0 (Hom_cat A Y X)
+    (Hom_cat B (fapp0 G Y) (fapp0 G X)) (Hom_cat B W (fapp0 G X))
+    (@hom_precomp_along_func B B (@id_func B) (fapp0 G X) W (fapp0 G Y) h)
+    (@fapp1_func A B G Y X);
+
+// Whisker the extracted naturality of epsilon at g by the whole G[f] action.
+symbol native_laxity_post_whisker [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X : τ (Obj A))
+ [Z Y : τ (Obj A)] (g : τ (Hom A Z Y))
+ : τ (@Transf (Hom_cat A Y X) (Hom_cat B (fapp0 F Z) (fapp0 G X))
+    (@native_laxity_post_curve A B G X Y (fapp0 F Z)
+      (@comp_fapp0 B (fapp0 F Z) (fapp0 G Z) (fapp0 G Y)
+        (@fapp1_fapp0 A B G Z Y g) (@tapp0_fapp0 A B F G Z epsilon)))
+    (@native_laxity_post_curve A B G X Y (fapp0 F Z)
+      (@comp_fapp0 B (fapp0 F Z) (fapp0 F Y) (fapp0 G Y)
+        (@tapp0_fapp0 A B F G Y epsilon) (@fapp1_fapp0 A B F Z Y g))))
+≔ @fapp0
+    (@Transf_cat (Hom_cat B (fapp0 G Y) (fapp0 G X))
+      (Hom_cat B (fapp0 F Z) (fapp0 G X)) _ _)
+    (@Transf_cat (Hom_cat A Y X)
+      (Hom_cat B (fapp0 F Z) (fapp0 G X)) _ _)
+    (@comp_cat_con_fapp1_func
+      (Hom_cat A Y X) (Hom_cat B (fapp0 G Y) (fapp0 G X))
+      (Hom_cat B (fapp0 F Z) (fapp0 G X))
+      (@fapp1_func A B G Y X) _ _)
+    (@hom_precomp_along_tele_transf B B (@id_func B)
+      (fapp0 G X) (fapp0 F Z) (fapp0 G Y) _ _
+      (@native_whisker_laxity A B F G epsilon Z Y g));
+
+// Total duality reverses the comparison; f remains internal in O(Hom_A(Y,X)).
+symbol native_total_post_whisker [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X : τ (Obj A))
+ [Z Y : τ (Obj A)] (g : τ (Hom A Z Y))
+ : τ (@Transf (TotalOp_cat (Hom_cat A Y X))
+    (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X)))
+    (@TotalOp_func (Hom_cat A Y X) (Hom_cat B (fapp0 F Z) (fapp0 G X))
+      (@native_laxity_post_curve A B G X Y (fapp0 F Z)
+        (@comp_fapp0 B (fapp0 F Z) (fapp0 F Y) (fapp0 G Y)
+          (@tapp0_fapp0 A B F G Y epsilon) (@fapp1_fapp0 A B F Z Y g))))
+    (@TotalOp_func (Hom_cat A Y X) (Hom_cat B (fapp0 F Z) (fapp0 G X))
+      (@native_laxity_post_curve A B G X Y (fapp0 F Z)
+        (@comp_fapp0 B (fapp0 F Z) (fapp0 G Z) (fapp0 G Y)
+          (@fapp1_fapp0 A B G Z Y g) (@tapp0_fapp0 A B F G Z epsilon)))))
+≔ @TotalOp_transf (Hom_cat A Y X)
+    (Hom_cat B (fapp0 F Z) (fapp0 G X)) _ _
+    (@native_laxity_post_whisker A B F G epsilon X Z Y g);
+
+// The identity observation retains the original extracted cell, not a new id.
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (Z Y : τ (Obj A))
+ (g : τ (Hom A Z Y)) ⊢
+ @tapp0_fapp0 _ _ _ _ (@id A Y)
+    (@native_total_post_whisker A B F G epsilon Y Z Y g)
+ ≡ @native_total_laxity_value A B F G epsilon Z Y g;
+
+// An unrelated parallel cell cannot replace the extracted naturality.
+assertnot [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (Z Y : τ (Obj A))
+ (g : τ (Hom A Z Y))
+ (theta : τ (Hom (Hom_cat B (fapp0 F Z) (fapp0 G Y))
+    (@comp_fapp0 B (fapp0 F Z) (fapp0 G Z) (fapp0 G Y)
+      (@fapp1_fapp0 A B G Z Y g) (@tapp0_fapp0 A B F G Z epsilon))
+    (@comp_fapp0 B (fapp0 F Z) (fapp0 F Y) (fapp0 G Y)
+      (@tapp0_fapp0 A B F G Y epsilon) (@fapp1_fapp0 A B F Z Y g)))) ⊢
+ @tapp0_fapp0 _ _ _ _ (@id A Y)
+    (@native_total_post_whisker A B F G epsilon Y Z Y g)
+ ≡ @native_total_two_cell_read B (fapp0 F Z) (fapp0 G Y) _ _ theta;

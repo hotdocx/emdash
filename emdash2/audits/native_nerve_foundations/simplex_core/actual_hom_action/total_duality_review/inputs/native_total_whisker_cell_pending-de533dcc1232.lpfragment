@@ -1,0 +1,10 @@
+/* Existing intrinsic component type; body is a projection of the whole reference. */
+require open emdash.native_total_whisker_endpoints;
+
+symbol native_total_whisker_cell [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X : τ (Obj A))
+ [Z Y : τ (Obj A)] (g : τ (Hom A Z Y)) (f : τ (Hom A Y X))
+ : τ (Hom (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X)))
+    (fapp0 (@native_total_whisker_lhs A B F G epsilon X Z Y g) f)
+    (fapp0 (@native_total_whisker_rhs A B F G epsilon X Z Y g) f))
+≔ @tapp0_fapp0 _ _ _ _ f (@native_total_post_whisker A B F G epsilon X Z Y g);

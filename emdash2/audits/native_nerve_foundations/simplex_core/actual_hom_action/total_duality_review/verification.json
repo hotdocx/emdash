@@ -1,7 +1,7 @@
 {
   "schema": "emdash-total-duality-review-v1",
   "date": "2026-11-05",
-  "status": "Proof-only support qualified on accepted runtime; Cartesian extraction bridge unselected after unit regression and native failure.",
+  "status": "Whole whisker construction and positive boundary proofs qualified on unchanged accepted runtime; exact intrinsic conversion remains open. The isolated total-Hom projection view supports whole boundary proofs but is not adopted.",
   "runtimeBaseline": "ca3c7ad3",
   "parentMode": "strict-cell-integration",
   "parentModeSha256": "cf77ce2ce54bace89c5bec6c7857ca72089754d30329ec779a102a468166c830",
@@ -29,7 +29,20 @@
     "inputs/native_total_bridge_negative_controls-86a2e926c7f0.lpfragment": "86a2e926c7f0d70910d596a2967f263aed58f12f91b27b05327e51af1ac60246",
     "inputs/native_total_strict_bridge_controls-8dadf2cf5063.lpfragment": "8dadf2cf5063a7a7a5ddbcb95c96f8f4166176fa56d1a8c9c696f79ded74ee92",
     "inputs/native_total_strict_unit_trace-7092b1734164.lpfragment": "7092b1734164381ae668dd520d97e7819095617200718c7898ee58c089548083",
-    "inputs/native_total_bridge_native_isolated-7be0add0d3ec.lpfragment": "7be0add0d3ec3965a4a226bd03f495c76cb47a640c07380a6cd0d91826b96cf1"
+    "inputs/native_total_bridge_native_isolated-7be0add0d3ec.lpfragment": "7be0add0d3ec3965a4a226bd03f495c76cb47a640c07380a6cd0d91826b96cf1",
+    "inputs/native_total_whisker_reference-9e36e24acc1b.lpfragment": "9e36e24acc1bafd4b09a73d30ab7e438ee506ebf7556de564c21aa1a9cc6ecb4",
+    "inputs/native_total_whisker_observations-64b36ac0ccff.lpfragment": "64b36ac0ccff990544811e2da9ede4a6595e982ae485c3053a1f6703d08458e0",
+    "inputs/native_total_whisker_reference-3b78925c568d.lpfragment": "3b78925c568d2675b4beaff884e360a891a16338d999176a7475707a96c990ca",
+    "inputs/native_total_whisker_actual_pending-44d10781283a.lpfragment": "44d10781283a7a3bd96d0a8e7f0752634ae2b0905ecd02e17e8a9a60505611aa",
+    "inputs/native_total_precomp_projection_pending-04979e47d34e.lpfragment": "04979e47d34eeed0e0b5863f34a97ee6986fa49d64c569e449786bb7f7231cae",
+    "inputs/native_whisker_positive_boundaries-74bca317efe6.lpfragment": "74bca317efe6cc3fb14811676efa520dbc66ec7645811bd6f0aa958e45ee1c25",
+    "inputs/native_total_precomp_projection_controls-af104bd85016.lpfragment": "af104bd8501659b64fe0a1436d5076ca1531c5872c8af7d178eb4a77e6961d8e",
+    "inputs/native_whisker_projection_actual-15b1f05067f4.lpfragment": "15b1f05067f45c973b143e907c5a6b95de0ee24056354d49365d813be3f840c0",
+    "inputs/native_total_whisker_cell_pending-de533dcc1232.lpfragment": "de533dcc1232b23825330f71736651a04dbfb31f1d2549f67613a4db3a328e2f",
+    "inputs/native_total_whisker_cell_explicit-e80d61254903.lpfragment": "e80d6125490350f475f33a4de3e8a44fd76b02bc853a8e29d8828c05d3c00c26",
+    "inputs/native_total_whisker_boundary_paths-25fab4c760c4.lpfragment": "25fab4c760c4004f9890bfc6192aa453ba8e1aba9a80a868135b23d478a2e603",
+    "inputs/native_total_whisker_endpoints-1b1783febcb8.lpfragment": "1b1783febcb8e49e8151ce96d46ce93dd29c9bcdce1c2169b28e7b58cac5b240",
+    "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment": "b8f8bb215d5a1ff40168742185fcaede520f8e0d44b24971fad0bc008309e553"
   },
   "artifactSuffixes": {
     "candidates/total_cart_whole_view.lpfragment": "\n",
@@ -37,7 +50,9 @@
     "candidates/total_cart_owner.lpfragment": "\n",
     "candidates/total_post_views.lpfragment": "\n",
     "candidates/strict_post_point_view.lpfragment": "\n",
-    "candidates/total_strict_bridge_projection.lpfragment": "\n"
+    "candidates/total_strict_bridge_projection.lpfragment": "\n",
+    "inputs/native_total_whisker_endpoints-1b1783febcb8.lpfragment": "\n",
+    "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment": "\n"
   },
   "modes": {
     "proof-support": {
@@ -600,6 +615,257 @@
           "fragment": "candidates/total_strict_bridge_projection.lpfragment"
         }
       ]
+    },
+    "whisker-control-before": {
+      "target": "native_total_whisker_reference.lp",
+      "outcome": "failed",
+      "wallSeconds": 63.36391686098068,
+      "childrenMaxRssKiB": 275808,
+      "logSha256": "842b58b4470710c17d1730ff931eff8532dae54d125292bfbc893ca49ebc4c5e",
+      "receipt": "20261106T002239Z-b1cd573a8f2a488986e19a33e2e080c1",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_total_whisker_reference.lp": "inputs/native_total_whisker_reference-9e36e24acc1b.lpfragment"
+      },
+      "ownerOperations": [],
+      "expectedInputs": {
+        "emdash3_2.lp": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_total_whisker_reference.lp": "9e36e24acc1bafd4b09a73d30ab7e438ee506ebf7556de564c21aa1a9cc6ecb4"
+      },
+      "qualification": "Failed: the last negative control compared cells with distinct dependent endpoints. The preceding whole definitions and identity assertion checked; this is not a passing qualification."
+    },
+    "whole-whisker": {
+      "target": "native_total_whisker_observations.lp",
+      "outcome": "passed-fresh",
+      "wallSeconds": 62.41069101600442,
+      "childrenMaxRssKiB": 276044,
+      "logSha256": "0c694502559e8457fca9b64edbd6c9ae10b00cce1e3b185c44a9138a8d34320a",
+      "receipt": "20261106T003452Z-7bfc514c667345ba9801743800376016",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_total_whisker_observations.lp": "inputs/native_total_whisker_observations-64b36ac0ccff.lpfragment",
+        "native_total_whisker_reference.lp": "inputs/native_total_whisker_reference-3b78925c568d.lpfragment"
+      },
+      "ownerOperations": [],
+      "expectedInputs": {
+        "emdash3_2.lp": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_total_whisker_observations.lp": "64b36ac0ccff990544811e2da9ede4a6595e982ae485c3053a1f6703d08458e0",
+        "native_total_whisker_reference.lp": "3b78925c568d2675b4beaff884e360a891a16338d999176a7475707a96c990ca"
+      },
+      "qualification": "Passed on unchanged runtime: derived whole comparison, identity observation, independent parallel-cell rejection and arbitrary-arrow horizontal-whiskering computation. Actual intrinsic endpoint matching remains separate."
+    },
+    "whisker-actual-before": {
+      "target": "native_total_whisker_actual_pending.lp",
+      "outcome": "failed",
+      "wallSeconds": 62.6487574899802,
+      "childrenMaxRssKiB": 276460,
+      "logSha256": "60ecdb041f5b2be4a99323f90cfc3edd5cff7bf0037cae50757269d3f732c9cc",
+      "receipt": "20261106T003637Z-c794c64d0c0f42f2b42f4bba33ebdf79",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_total_whisker_actual_pending.lp": "inputs/native_total_whisker_actual_pending-44d10781283a.lpfragment",
+        "native_total_whisker_reference.lp": "inputs/native_total_whisker_reference-3b78925c568d.lpfragment"
+      },
+      "ownerOperations": [],
+      "expectedInputs": {
+        "emdash3_2.lp": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_total_whisker_actual_pending.lp": "44d10781283a7a3bd96d0a8e7f0752634ae2b0905ecd02e17e8a9a60505611aa",
+        "native_total_whisker_reference.lp": "3b78925c568d2675b4beaff884e360a891a16338d999176a7475707a96c990ca"
+      },
+      "qualification": "Failed at the exact whole intrinsic boundary; two complete functor equations remain."
+    },
+    "total-precomp-projection-before": {
+      "target": "native_total_precomp_projection_pending.lp",
+      "outcome": "failed",
+      "wallSeconds": 63.22935746097937,
+      "childrenMaxRssKiB": 273032,
+      "logSha256": "f08768669ebada9854fa02d8f8a5fd4ace1e85c77b38b7953fdab5b667cc1079",
+      "receipt": "20261106T004023Z-b18e50d9f2d94a08951eded5f90fd816",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_total_precomp_projection_pending.lp": "inputs/native_total_precomp_projection_pending-04979e47d34e.lpfragment"
+      },
+      "ownerOperations": [],
+      "expectedInputs": {
+        "emdash3_2.lp": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_total_precomp_projection_pending.lp": "04979e47d34eeed0e0b5863f34a97ee6986fa49d64c569e449786bb7f7231cae"
+      },
+      "qualification": "The whole dual-Hom family seed and its involuted comparison check, but direct reflexivity at the transport projection fails."
+    },
+    "whisker-positive-boundaries": {
+      "target": "native_whisker_positive_boundaries.lp",
+      "outcome": "passed-fresh",
+      "wallSeconds": 56.810324330988806,
+      "childrenMaxRssKiB": 277244,
+      "logSha256": "d1d3a5ff5d32f8807fbfb783a453e87075b1ce5aecdce5b950bda87c1b42b8e3",
+      "receipt": "20261106T004147Z-13ae847567eb4fb3bf899d0e618af3ca",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_total_whisker_reference.lp": "inputs/native_total_whisker_reference-3b78925c568d.lpfragment",
+        "native_whisker_positive_boundaries.lp": "inputs/native_whisker_positive_boundaries-74bca317efe6.lpfragment"
+      },
+      "ownerOperations": [],
+      "expectedInputs": {
+        "emdash3_2.lp": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_total_whisker_reference.lp": "3b78925c568d2675b4beaff884e360a891a16338d999176a7475707a96c990ca",
+        "native_whisker_positive_boundaries.lp": "74bca317efe6cc3fb14811676efa520dbc66ec7645811bd6f0aa958e45ee1c25"
+      },
+      "qualification": "Passed on unchanged runtime: source and target whole factorizations from existing precomposition and functoriality paths.",
+      "warningComparison": {
+        "baselineReceipt": "20261106T000159Z-f476015e9ef64f5ba2012982ed52217f",
+        "sameInventory": {
+          "categories": true,
+          "locations": true,
+          "term_heads": true,
+          "rule_families": true,
+          "parser_issues": true
+        },
+        "categories": {
+          "replaceable pattern variable": 176,
+          "unjoinable critical pair": 2014
+        },
+        "mappedInsertionLines": 0,
+        "insertionOriginalLine": null
+      }
+    },
+    "whisker-projection-actual": {
+      "target": "native_whisker_projection_actual.lp",
+      "outcome": "failed",
+      "wallSeconds": 48.142418356990675,
+      "childrenMaxRssKiB": 272704,
+      "logSha256": "bd03d2cfc4c0e00ba2245bb87305ca6509c767b574a4e0a93f720cd45895b792",
+      "receipt": "20261106T004304Z-b433d28103d741e0a078cfd2b7802911",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_total_precomp_projection_controls.lp": "inputs/native_total_precomp_projection_controls-af104bd85016.lpfragment",
+        "native_total_precomp_projection_pending.lp": "inputs/native_total_precomp_projection_pending-04979e47d34e.lpfragment",
+        "native_total_whisker_actual_pending.lp": "inputs/native_total_whisker_actual_pending-44d10781283a.lpfragment",
+        "native_total_whisker_reference.lp": "inputs/native_total_whisker_reference-3b78925c568d.lpfragment",
+        "native_whisker_projection_actual.lp": "inputs/native_whisker_projection_actual-15b1f05067f4.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment"
+        }
+      ],
+      "expectedInputs": {
+        "emdash3_2.lp": "96e0c69571b80b278f21e0cd65b30cce0e485c2231d057b7b37a6e8077abbfa9",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_total_precomp_projection_controls.lp": "af104bd8501659b64fe0a1436d5076ca1531c5872c8af7d178eb4a77e6961d8e",
+        "native_total_precomp_projection_pending.lp": "04979e47d34eeed0e0b5863f34a97ee6986fa49d64c569e449786bb7f7231cae",
+        "native_total_whisker_actual_pending.lp": "44d10781283a7a3bd96d0a8e7f0752634ae2b0905ecd02e17e8a9a60505611aa",
+        "native_total_whisker_reference.lp": "3b78925c568d2675b4beaff884e360a891a16338d999176a7475707a96c990ca",
+        "native_whisker_projection_actual.lp": "15b1f05067f45c973b143e907c5a6b95de0ee24056354d49365d813be3f840c0"
+      },
+      "qualification": "Unselected proof-time projection view: its whole transport lemma and wrong-arrow/runtime-distinction controls check; actual whole boundary formation still fails at the same two composites."
+    },
+    "whisker-cell-inferred": {
+      "target": "native_total_whisker_cell_pending.lp",
+      "outcome": "failed",
+      "wallSeconds": 54.413074217998656,
+      "childrenMaxRssKiB": 275136,
+      "logSha256": "3cb933ac954d79a370cfa09a31ea0d48498d4b9666854c01733678fad937471e",
+      "receipt": "20261106T004524Z-5dc843d3a07a46288edc9f426f388c6e",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_total_whisker_cell_pending.lp": "inputs/native_total_whisker_cell_pending-de533dcc1232.lpfragment",
+        "native_total_whisker_endpoints.lp": "inputs/native_total_whisker_endpoints-1b1783febcb8.lpfragment",
+        "native_total_whisker_reference.lp": "inputs/native_total_whisker_reference-3b78925c568d.lpfragment"
+      },
+      "ownerOperations": [],
+      "expectedInputs": {
+        "emdash3_2.lp": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_total_whisker_cell_pending.lp": "de533dcc1232b23825330f71736651a04dbfb31f1d2549f67613a4db3a328e2f",
+        "native_total_whisker_endpoints.lp": "fc1d10a1975edb93b01b66d8f34ea566ca5c45860ca40aa6dcb36e2eb45249d0",
+        "native_total_whisker_reference.lp": "3b78925c568d2675b4beaff884e360a891a16338d999176a7475707a96c990ca"
+      },
+      "qualification": "Failed: inferred projection categories select an incompatible ordinary versus total-dual Hom reading, in addition to two endpoint comparisons. No runtime rule added."
+    },
+    "whisker-cell-explicit": {
+      "target": "native_total_whisker_cell_explicit.lp",
+      "outcome": "failed",
+      "wallSeconds": 48.96043207900948,
+      "childrenMaxRssKiB": 271768,
+      "logSha256": "201f2c757e26e99be2ce8d80de10ca45cfbd4d1669d29e78e762bfe8bb91c2e5",
+      "receipt": "20261106T004744Z-5eaa16933e284481bdca513701721b7e",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_total_whisker_cell_explicit.lp": "inputs/native_total_whisker_cell_explicit-e80d61254903.lpfragment",
+        "native_total_whisker_endpoints.lp": "inputs/native_total_whisker_endpoints-1b1783febcb8.lpfragment",
+        "native_total_whisker_reference.lp": "inputs/native_total_whisker_reference-3b78925c568d.lpfragment"
+      },
+      "ownerOperations": [],
+      "expectedInputs": {
+        "emdash3_2.lp": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_total_whisker_cell_explicit.lp": "e80d6125490350f475f33a4de3e8a44fd76b02bc853a8e29d8828c05d3c00c26",
+        "native_total_whisker_endpoints.lp": "fc1d10a1975edb93b01b66d8f34ea566ca5c45860ca40aa6dcb36e2eb45249d0",
+        "native_total_whisker_reference.lp": "3b78925c568d2675b4beaff884e360a891a16338d999176a7475707a96c990ca"
+      },
+      "qualification": "Failed only at the two scalar endpoint comparisons. Explicit source/codomain arguments remove the spurious equality between a Hom category and its total dual. No runtime rule added."
+    },
+    "whisker-whole-boundary-paths": {
+      "target": "native_total_whisker_boundary_paths.lp",
+      "outcome": "passed-fresh",
+      "wallSeconds": 49.70844535398646,
+      "childrenMaxRssKiB": 278876,
+      "logSha256": "c19479899b99b68d45a9a55a9913e43e7ca1a66528650fee1976c5f4df6e0b76",
+      "receipt": "20261106T004854Z-96ae596f8ba942898d195559a39c518e",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_total_precomp_projection_controls.lp": "inputs/native_total_precomp_projection_controls-af104bd85016.lpfragment",
+        "native_total_precomp_projection_pending.lp": "inputs/native_total_precomp_projection_pending-04979e47d34e.lpfragment",
+        "native_total_whisker_boundary_paths.lp": "inputs/native_total_whisker_boundary_paths-25fab4c760c4.lpfragment",
+        "native_total_whisker_reference.lp": "inputs/native_total_whisker_reference-3b78925c568d.lpfragment",
+        "native_whisker_positive_boundaries.lp": "inputs/native_whisker_positive_boundaries-74bca317efe6.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment"
+        }
+      ],
+      "expectedInputs": {
+        "emdash3_2.lp": "96e0c69571b80b278f21e0cd65b30cce0e485c2231d057b7b37a6e8077abbfa9",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_total_precomp_projection_controls.lp": "af104bd8501659b64fe0a1436d5076ca1531c5872c8af7d178eb4a77e6961d8e",
+        "native_total_precomp_projection_pending.lp": "04979e47d34eeed0e0b5863f34a97ee6986fa49d64c569e449786bb7f7231cae",
+        "native_total_whisker_boundary_paths.lp": "25fab4c760c4004f9890bfc6192aa453ba8e1aba9a80a868135b23d478a2e603",
+        "native_total_whisker_reference.lp": "3b78925c568d2675b4beaff884e360a891a16338d999176a7475707a96c990ca",
+        "native_whisker_positive_boundaries.lp": "74bca317efe6cc3fb14811676efa520dbc66ec7645811bd6f0aa958e45ee1c25"
+      },
+      "qualification": "Passed in the isolated projection-view candidate: both complete boundary proof bodies are derived from the checked positive factorizations and the declared action-level total-Hom comparison. Direct intrinsic typing still fails; the projection view is not adopted.",
+      "warningComparison": {
+        "baselineReceipt": "20261106T000159Z-f476015e9ef64f5ba2012982ed52217f",
+        "sameInventory": {
+          "categories": true,
+          "locations": true,
+          "term_heads": true,
+          "rule_families": true,
+          "parser_issues": true
+        },
+        "categories": {
+          "replaceable pattern variable": 176,
+          "unjoinable critical pair": 2014
+        },
+        "mappedInsertionLines": 10,
+        "insertionOriginalLine": 14168
+      }
     }
   },
   "selection": {
@@ -615,20 +881,37 @@
       "right-anchor-regression",
       "unit-trace",
       "unit-right-trace",
-      "native-isolated"
+      "native-isolated",
+      "whisker-control-before",
+      "whisker-actual-before",
+      "total-precomp-projection-before",
+      "whisker-projection-actual",
+      "whisker-cell-inferred",
+      "whisker-cell-explicit",
+      "whisker-whole-boundary-paths"
     ],
     "nativeInverseProved": false,
     "operatorIdentificationAdopted": false,
-    "rightIdentityAnchorAdopted": false
+    "rightIdentityAnchorAdopted": false,
+    "selectedProofModes": [
+      "proof-support",
+      "whole-whisker",
+      "whisker-positive-boundaries"
+    ],
+    "totalPrecompProjectionViewAdopted": false
   },
   "diagnosis": {
     "wholeOperator": "The existing Cartesian and ordinary total-duality mapping presentations do not compare on the accepted source. The broader inserted compatibility views were not retained.",
     "minimalBridge": "Whole and contextual transported strict-post comparisons, plus scalar projection and fixed-postcomposition congruence, type the bridge. Before the runtime clauses its extraction assertion fails.",
     "rejection": "The runtime bridge preserves types after those comparisons but fails the previously passing total-dual strict unit. Changing the generic strict identity anchor did not repair it.",
     "trace": "Both anchor variants compute an identity at opposite postcomposition of the original component; the accepted unit control expects identity at tapp1_fapp0 of the original strict transformation. Same mathematical pre/right reading, different runtime owners. No weakening of that acceptance test was adopted.",
-    "native": "The isolated native diagnostic deliberately omits the already-failing unit reviewer, retains the original higher-input noncollapse control and the original reconstruction equation, and still fails that equation. This is diagnostic evidence only, never a qualification pass."
+    "native": "The isolated native diagnostic deliberately omits the already-failing unit reviewer, retains the original higher-input noncollapse control and the original reconstruction equation, and still fails that equation. This is diagnostic evidence only, never a qualification pass.",
+    "wholeWhisker": "The whole reference is derived from the existing precomposition telescope, fixed prewhiskering and total duality. Its identity observation is the original extracted naturality cell; its general component is actual horizontal whiskering. An unrelated parallel cell is rejected.",
+    "positiveBoundaries": "Both complete pre-dual boundary factorizations have proof bodies using existing mapped-precomposition and strict-functor intertwining paths; no rule is added.",
+    "wholeBoundaryConversion": "The two exact intrinsic equations are proved in the isolated total-Hom transport-view candidate. That view is an explicit projection comparison of the checked whole dual-Hom family, not a result inferred from objects. Proof composition does not supply runtime or proof-time conversion automatically: the direct intrinsic term still fails at the two composites.",
+    "explicitProjectionProfile": "The scalar experiment needs explicit total-dual domain and codomain at fapp0/tapp0_fapp0. Leaving these inferred introduces invalid Hom=O(Hom) constraints. The explicit retry removes those constraints but does not resolve the two genuine endpoint comparisons."
   },
-  "next": "Keep the accepted runtime. Derive the total-dual comparison from the original extracted naturality cell and its actual whiskering, checking the whole construction and the existing unit normal form before any further bridge is selected.",
+  "next": "Use the checked whole boundary proofs to qualify conversion at the existing intrinsic extraction/composition owners, retaining all original data and explicit dual projection profiles. Then check whole-first/capped-first observations, the existing total-dual unit and original native higher-cell consumer. Do not install a proof cast, supplied inverse, global identity change or object-only substitute. The projection-view candidate is not yet selected.",
   "proofWarningComparison": {
     "baselineReceipt": "20261105T210644Z-889e7a5c0b204474959f5fdbd36d80da",
     "qualifiedReceipt": "20261106T000159Z-f476015e9ef64f5ba2012982ed52217f",
@@ -644,5 +927,21 @@
       "locations": true,
       "parser_issues": true
     }
+  },
+  "whiskerWarningComparison": {
+    "baselineReceipt": "20261106T000159Z-f476015e9ef64f5ba2012982ed52217f",
+    "qualifiedReceipt": "20261106T003452Z-7bfc514c667345ba9801743800376016",
+    "categories": {
+      "replaceable pattern variable": 176,
+      "unjoinable critical pair": 2014
+    },
+    "sameInventory": {
+      "categories": true,
+      "locations": true,
+      "term_heads": true,
+      "rule_families": true,
+      "parser_issues": true
+    },
+    "parserIssues": {}
   }
 }

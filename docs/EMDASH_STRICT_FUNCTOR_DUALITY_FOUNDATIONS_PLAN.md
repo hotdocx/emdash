@@ -115,11 +115,21 @@ and the isolated native retry still fails the original higher-tail equation.
 Changing the identity anchor did not repair that regression. The accepted
 audit runtime remains the ca3c7ad3 source; no candidate rule is promoted.
 
-Next investigate a whole total-dual comparison constructed from the original
-extracted naturality cell and its actual whiskering. Preserve the existing
-unit observation, internalize the varying arrow, and qualify whole boundaries
-before installing computation. The broader operator identification and the
-specialized raw-action annotation remain open. No inverse is supplied.
+The same review now constructs the whole total-dual comparison by whiskering
+the original extracted naturality cell, with f internal. Its arbitrary-arrow
+component, identity observation and unrelated-cell control pass on the
+unchanged runtime (**4 inputs, 62.411s**). Both pre-dual whole boundary
+factorizations are proved (**5 inputs, 56.810s**). An isolated total-Hom
+transport-projection view supports proofs of both complete dual boundaries
+(**8 inputs, 49.708s**), but direct intrinsic formation still fails at the two
+composites. That view is not adopted. Explicit dual categories remove the
+scalar inference ambiguity; they do not solve the endpoint comparisons.
+
+Next use those whole proofs to qualify conversion at the existing intrinsic
+extraction/composition owners, then check whole/capped observations, the
+retained total-dual unit and the original native higher-cell consumer. No
+runtime rule or operational equality argument was added. The broader operator
+identification remains separate; no inverse is supplied.
 The [preceding fixed-postcomposition repair](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/postcomp_extraction/README.md)
 remains qualified at its recorded source boundary.
 

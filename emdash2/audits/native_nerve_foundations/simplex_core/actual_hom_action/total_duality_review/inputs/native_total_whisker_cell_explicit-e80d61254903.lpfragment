@@ -1,0 +1,13 @@
+/* Preserve the dual source/codomain at the existing projection. */
+require open emdash.native_total_whisker_endpoints;
+
+symbol native_total_whisker_cell_explicit [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X : τ (Obj A))
+ [Z Y : τ (Obj A)] (g : τ (Hom A Z Y)) (f : τ (Hom A Y X))
+ : τ (Hom (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X)))
+    (@fapp0 (TotalOp_cat (Hom_cat A Y X)) (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X))) (@native_total_whisker_lhs A B F G epsilon X Z Y g) f)
+    (@fapp0 (TotalOp_cat (Hom_cat A Y X)) (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X))) (@native_total_whisker_rhs A B F G epsilon X Z Y g) f))
+≔ @tapp0_fapp0 (TotalOp_cat (Hom_cat A Y X)) (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X)))
+    (@TotalOp_func (Hom_cat A Y X) (Hom_cat B (fapp0 F Z) (fapp0 G X)) (@native_laxity_post_curve A B G X Y (fapp0 F Z) (@comp_fapp0 B (fapp0 F Z) (fapp0 F Y) (fapp0 G Y) (@tapp0_fapp0 A B F G Y epsilon) (@fapp1_fapp0 A B F Z Y g))))
+    (@TotalOp_func (Hom_cat A Y X) (Hom_cat B (fapp0 F Z) (fapp0 G X)) (@native_laxity_post_curve A B G X Y (fapp0 F Z) (@comp_fapp0 B (fapp0 F Z) (fapp0 G Z) (fapp0 G Y) (@fapp1_fapp0 A B G Z Y g) (@tapp0_fapp0 A B F G Z epsilon)))) f
+    (@native_total_post_whisker A B F G epsilon X Z Y g);
