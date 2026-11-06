@@ -1,0 +1,20 @@
+// Whole total-dual extraction projects the original intrinsic naturality,
+// whiskered by the retained whole Hom action. An arbitrary eta is untouched.
+rule @fdapp1_comma_projection_transf _ _ _
+    (@tapp1_at_transf _ _ _ _ $X (@TotalOp_transf $A $B $F $G $epsilon))
+    (@fdapp1_int_transfd _ _ _
+      (@tapp1_at_transf _ _ _ _ $X (@TotalOp_transf $A $B $F $G $epsilon)))
+    $Y $Z $g
+  ↪ @native_total_whisker_actual $A $B $F $G $epsilon $X $Z $Y $g;
+
+// The capped projection retains the explicit total-dual categories; they
+// cannot in general be recovered from the underlying arrow object carriers.
+rule @fdapp1_int_cell _ _ _
+    (@tapp1_at_transf _ _ _ _ $X (@TotalOp_transf $A $B $F $G $epsilon))
+    $Y $Z $g $f
+  ↪ @tapp0_fapp0
+      (TotalOp_cat (Hom_cat $A $Y $X))
+      (TotalOp_cat (Hom_cat $B (@fapp0 $A $B $F $Z) (@fapp0 $A $B $G $X)))
+      (@native_total_whisker_lhs $A $B $F $G $epsilon $X $Z $Y $g)
+      (@native_total_whisker_rhs $A $B $F $G $epsilon $X $Z $Y $g)
+      $f (@native_total_whisker_actual $A $B $F $G $epsilon $X $Z $Y $g);

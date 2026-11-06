@@ -1,0 +1,31 @@
+/* Whole context views retain the actual composable arrows. */
+require open emdash.native_total_precomp_context_refl;
+
+assertnot [A B : Cat] (F : τ (Functor A B)) (w : τ (Obj B))
+ (x y : τ (Obj A)) (p : τ (Hom A x y)) (v : τ (Obj B))
+ (h : τ (Hom B (fapp0 F y) v)) (k : τ (Hom B (fapp0 F x) v)) ⊢
+ @eq_refl (Functor (TotalOp_cat (Hom_cat B v w)) (TotalOp_cat (Hom_cat B (fapp0 F x) w)))
+    (@TotalOp_func (Hom_cat B v w) (Hom_cat B (fapp0 F x) w)
+      (@hom_precomp_along_func B B (@id_func B) w (fapp0 F x) v k))
+ : τ (@= (Functor (TotalOp_cat (Hom_cat B v w)) (TotalOp_cat (Hom_cat B (fapp0 F x) w)))
+    (@TotalOp_func (Hom_cat B v w) (Hom_cat B (fapp0 F x) w)
+      (@hom_precomp_along_func B B (@id_func B) w (fapp0 F x) v k))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_postcomp_func (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) w y x p)
+      (@TotalOp_func (Hom_cat B v w) (Hom_cat B (fapp0 F y) w)
+        (@hom_precomp_along_func B B (@id_func B) w (fapp0 F y) v h))));
+
+assertnot [A B : Cat] (G : τ (Functor A B)) (X Z Y : τ (Obj A))
+ (g : τ (Hom A Z Y)) (W : τ (Obj B)) (e e0 : τ (Hom B W (fapp0 G Z))) ⊢
+ @eq_refl (Functor (TotalOp_cat (Hom_cat A Y X)) (TotalOp_cat (Hom_cat B W (fapp0 G X))))
+    (@TotalOp_func (Hom_cat A Y X) (Hom_cat B W (fapp0 G X))
+      (@native_laxity_post_curve A B G X Y W
+        (@comp_fapp0 B W (fapp0 G Z) (fapp0 G Y) (@fapp1_fapp0 A B G Z Y g) e0)))
+ : τ (@= (Functor (TotalOp_cat (Hom_cat A Y X)) (TotalOp_cat (Hom_cat B W (fapp0 G X))))
+    (@TotalOp_func (Hom_cat A Y X) (Hom_cat B W (fapp0 G X))
+      (@native_laxity_post_curve A B G X Y W
+        (@comp_fapp0 B W (fapp0 G Z) (fapp0 G Y) (@fapp1_fapp0 A B G Z Y g) e0)))
+    (@comp_cat_fapp0 _ _ _
+      (@TotalOp_func (Hom_cat A Z X) (Hom_cat B W (fapp0 G X))
+        (@native_laxity_post_curve A B G X Z W e))
+      (@hom_postcomp_func (TotalOp_cat A) (TotalOp_cat A) (@id_func (TotalOp_cat A)) X Y Z g)));

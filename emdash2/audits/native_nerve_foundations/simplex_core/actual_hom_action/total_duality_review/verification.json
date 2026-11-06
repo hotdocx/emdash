@@ -1,7 +1,7 @@
 {
   "schema": "emdash-total-duality-review-v1",
   "date": "2026-11-05",
-  "status": "Whole whisker construction and positive boundary proofs qualified on unchanged accepted runtime; exact intrinsic conversion remains open. The isolated total-Hom projection view supports whole boundary proofs but is not adopted.",
+  "status": "Generic total-Hom/context comparison support and exact whole intrinsic formation qualified in the coupled scope; both runtime extraction variants remain unselected after incompatible unit observations; native reconstruction still fails.",
   "runtimeBaseline": "ca3c7ad3",
   "parentMode": "strict-cell-integration",
   "parentModeSha256": "cf77ce2ce54bace89c5bec6c7857ca72089754d30329ec779a102a468166c830",
@@ -42,7 +42,22 @@
     "inputs/native_total_whisker_cell_explicit-e80d61254903.lpfragment": "e80d6125490350f475f33a4de3e8a44fd76b02bc853a8e29d8828c05d3c00c26",
     "inputs/native_total_whisker_boundary_paths-25fab4c760c4.lpfragment": "25fab4c760c4004f9890bfc6192aa453ba8e1aba9a80a868135b23d478a2e603",
     "inputs/native_total_whisker_endpoints-1b1783febcb8.lpfragment": "1b1783febcb8e49e8151ce96d46ce93dd29c9bcdce1c2169b28e7b58cac5b240",
-    "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment": "b8f8bb215d5a1ff40168742185fcaede520f8e0d44b24971fad0bc008309e553"
+    "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment": "b8f8bb215d5a1ff40168742185fcaede520f8e0d44b24971fad0bc008309e553",
+    "inputs/total_precomp_context_views-a63c1a511c3d.lpfragment": "a63c1a511c3df983a34ba8e8993e97b8f354779000af02a14509edd754090004",
+    "inputs/total_whisker_owner-4860f7c21d2f.lpfragment": "4860f7c21d2f4fed32fc34f28b5f92ff82534aca97927fc18e276c4fab80e094",
+    "inputs/total_whisker_extraction-0f6c0bb9c85b.lpfragment": "0f6c0bb9c85bec99a12eedddb15f1195ee116229793562f1ead85569abfd9a69",
+    "inputs/whisker_horizontal_body_edit-28ad526f8ee9.json": "28ad526f8ee91649a0900dfa8f2ee87839c96b42737cb2ea28a2960a8344026f",
+    "inputs/native_total_precomp_generic_paths-5b176f6fe6f9.lpfragment": "5b176f6fe6f9a28a157fd427976b74ce9da103d77ceaa4263e4584ea900ec6c9",
+    "inputs/native_total_precomp_context_controls-49452b3db270.lpfragment": "49452b3db270e1aac76778fbbf5491133d7ed0217b04f4ba2d91a59ba02deeef",
+    "inputs/native_total_precomp_context_refl-d63d09705f9e.lpfragment": "d63d09705f9e4ef1d921c4c8b6006d050c9898bb963d747c74b1ccec78aebf7f",
+    "inputs/native_whisker_context_actual-2a20bea5282e.lpfragment": "2a20bea5282eb78081b44aee7c58a3e95f1f701ea274e82ec416c87498b5362c",
+    "inputs/native_total_whisker_extraction_controls-dbc6db24bea3.lpfragment": "dbc6db24bea30b6cf1c339b49cacc0a0cecad1fd7b05fee213a2159fc68f1370",
+    "inputs/native_total_whisker_unit_trace-605a4f9b7557.lpfragment": "605a4f9b7557048d9a35c99dba6390f0dd0412d050fd4f8b1309d56dcbf1ecfe",
+    "inputs/native_horizontal_whisker_unit_trace-8d274cf7a834.lpfragment": "8d274cf7a834e49e239d5f5458e8aea0f926d331dd2425a9b776daa785d85d68",
+    "inputs/native_horizontal_reference_unit_trace-f4ae29a2fe1b.lpfragment": "f4ae29a2fe1b9faed12b839e9905b1f22652054eca3354dcf70e3ac844024e27",
+    "inputs/native_strict_cell_native_pending-7e47d844e0b8.lpfragment": "7e47d844e0b80f1ed16bb497fb9cdc64f8be8f04cd893e616b08e8216d11efc0",
+    "inputs/native_current_graph_tail_compute-718d3668af55.lpfragment": "718d3668af558431bc0d7b36870c2404b3ce95074fcc2a2cc90c57f35c64c304",
+    "inputs/native_total_whisker_context_integration-70d3e29e35de.lpfragment": "70d3e29e35de106ea86ef644f74bc81f7c30bf064743cb102a1dc5479434d026"
   },
   "artifactSuffixes": {
     "candidates/total_cart_whole_view.lpfragment": "\n",
@@ -52,7 +67,10 @@
     "candidates/strict_post_point_view.lpfragment": "\n",
     "candidates/total_strict_bridge_projection.lpfragment": "\n",
     "inputs/native_total_whisker_endpoints-1b1783febcb8.lpfragment": "\n",
-    "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment": "\n"
+    "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment": "\n",
+    "inputs/total_precomp_context_views-a63c1a511c3d.lpfragment": "\n",
+    "inputs/total_whisker_owner-4860f7c21d2f.lpfragment": "\n",
+    "inputs/total_whisker_extraction-0f6c0bb9c85b.lpfragment": "\n"
   },
   "modes": {
     "proof-support": {
@@ -849,7 +867,7 @@
         "native_total_whisker_reference.lp": "3b78925c568d2675b4beaff884e360a891a16338d999176a7475707a96c990ca",
         "native_whisker_positive_boundaries.lp": "74bca317efe6cc3fb14811676efa520dbc66ec7645811bd6f0aa958e45ee1c25"
       },
-      "qualification": "Passed in the isolated projection-view candidate: both complete boundary proof bodies are derived from the checked positive factorizations and the declared action-level total-Hom comparison. Direct intrinsic typing still fails; the projection view is not adopted.",
+      "qualification": "Historical passing boundary-proof scope with its then-unselected total-Hom projection view. That view is now qualified as audit comparison support by whisker-context-integration; the two additional context views are still needed for direct intrinsic formation.",
       "warningComparison": {
         "baselineReceipt": "20261106T000159Z-f476015e9ef64f5ba2012982ed52217f",
         "sameInventory": {
@@ -865,6 +883,906 @@
         },
         "mappedInsertionLines": 10,
         "insertionOriginalLine": 14168
+      }
+    },
+    "whisker-generic-paths-before": {
+      "target": "native_total_precomp_generic_paths.lp",
+      "outcome": "passed-fresh",
+      "wallSeconds": 46.95443543198053,
+      "childrenMaxRssKiB": 278872,
+      "logSha256": "6aff30f0fce269207adb5554bb913720c30440aac15b89afe221a0cb8dd32fc1",
+      "receipt": "20261106T005851Z-95e2a97c296d4d309e1e62636df82c21",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_total_precomp_generic_paths.lp": "inputs/native_total_precomp_generic_paths-5b176f6fe6f9.lpfragment",
+        "native_total_precomp_projection_controls.lp": "inputs/native_total_precomp_projection_controls-af104bd85016.lpfragment",
+        "native_total_precomp_projection_pending.lp": "inputs/native_total_precomp_projection_pending-04979e47d34e.lpfragment",
+        "native_total_whisker_boundary_paths.lp": "inputs/native_total_whisker_boundary_paths-25fab4c760c4.lpfragment",
+        "native_total_whisker_reference.lp": "inputs/native_total_whisker_reference-3b78925c568d.lpfragment",
+        "native_whisker_positive_boundaries.lp": "inputs/native_whisker_positive_boundaries-74bca317efe6.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment"
+        }
+      ],
+      "expectedInputs": {
+        "emdash3_2.lp": "96e0c69571b80b278f21e0cd65b30cce0e485c2231d057b7b37a6e8077abbfa9",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_total_precomp_generic_paths.lp": "5b176f6fe6f9a28a157fd427976b74ce9da103d77ceaa4263e4584ea900ec6c9",
+        "native_total_precomp_projection_controls.lp": "af104bd8501659b64fe0a1436d5076ca1531c5872c8af7d178eb4a77e6961d8e",
+        "native_total_precomp_projection_pending.lp": "04979e47d34eeed0e0b5863f34a97ee6986fa49d64c569e449786bb7f7231cae",
+        "native_total_whisker_boundary_paths.lp": "25fab4c760c4004f9890bfc6192aa453ba8e1aba9a80a868135b23d478a2e603",
+        "native_total_whisker_reference.lp": "3b78925c568d2675b4beaff884e360a891a16338d999176a7475707a96c990ca",
+        "native_whisker_positive_boundaries.lp": "74bca317efe6cc3fb14811676efa520dbc66ec7645811bd6f0aa958e45ee1c25"
+      },
+      "qualification": "Passed: generic accumulation and contextual strict-functor intertwining paths, before their two context views were installed.",
+      "warningComparison": {
+        "baselineReceipt": "20261106T000159Z-f476015e9ef64f5ba2012982ed52217f",
+        "mappedInsertionLines": 10,
+        "insertionOriginalLine": 14168,
+        "sameInventory": {
+          "categories": true,
+          "locations": true,
+          "term_heads": true,
+          "rule_families": true,
+          "parser_issues": true
+        },
+        "categories": {
+          "replaceable pattern variable": 176,
+          "unjoinable critical pair": 2014
+        },
+        "parserIssues": {}
+      }
+    },
+    "whisker-context-actual": {
+      "target": "native_whisker_context_actual.lp",
+      "outcome": "passed-fresh",
+      "wallSeconds": 52.25629145500716,
+      "childrenMaxRssKiB": 293300,
+      "logSha256": "e75f1fa6443b6c01ced707bd3ffb8a40ee502afefefe3e7190522ecbcf41a4c3",
+      "receipt": "20261106T010052Z-440e76ea7ed042cdb91f9199b368fbe0",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_total_precomp_context_controls.lp": "inputs/native_total_precomp_context_controls-49452b3db270.lpfragment",
+        "native_total_precomp_context_refl.lp": "inputs/native_total_precomp_context_refl-d63d09705f9e.lpfragment",
+        "native_total_precomp_generic_paths.lp": "inputs/native_total_precomp_generic_paths-5b176f6fe6f9.lpfragment",
+        "native_total_precomp_projection_controls.lp": "inputs/native_total_precomp_projection_controls-af104bd85016.lpfragment",
+        "native_total_precomp_projection_pending.lp": "inputs/native_total_precomp_projection_pending-04979e47d34e.lpfragment",
+        "native_total_whisker_actual_pending.lp": "inputs/native_total_whisker_actual_pending-44d10781283a.lpfragment",
+        "native_total_whisker_boundary_paths.lp": "inputs/native_total_whisker_boundary_paths-25fab4c760c4.lpfragment",
+        "native_total_whisker_reference.lp": "inputs/native_total_whisker_reference-3b78925c568d.lpfragment",
+        "native_whisker_context_actual.lp": "inputs/native_whisker_context_actual-2a20bea5282e.lpfragment",
+        "native_whisker_positive_boundaries.lp": "inputs/native_whisker_positive_boundaries-74bca317efe6.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "96e0c69571b80b278f21e0cd65b30cce0e485c2231d057b7b37a6e8077abbfa9",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_context_views-a63c1a511c3d.lpfragment"
+        }
+      ],
+      "expectedInputs": {
+        "emdash3_2.lp": "134c7406d2cce8a617c53bb0b03045e741c3ff0afff8324d8ae17bc029cf807c",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_total_precomp_context_controls.lp": "49452b3db270e1aac76778fbbf5491133d7ed0217b04f4ba2d91a59ba02deeef",
+        "native_total_precomp_context_refl.lp": "d63d09705f9e4ef1d921c4c8b6006d050c9898bb963d747c74b1ccec78aebf7f",
+        "native_total_precomp_generic_paths.lp": "5b176f6fe6f9a28a157fd427976b74ce9da103d77ceaa4263e4584ea900ec6c9",
+        "native_total_precomp_projection_controls.lp": "af104bd8501659b64fe0a1436d5076ca1531c5872c8af7d178eb4a77e6961d8e",
+        "native_total_precomp_projection_pending.lp": "04979e47d34eeed0e0b5863f34a97ee6986fa49d64c569e449786bb7f7231cae",
+        "native_total_whisker_actual_pending.lp": "44d10781283a7a3bd96d0a8e7f0752634ae2b0905ecd02e17e8a9a60505611aa",
+        "native_total_whisker_boundary_paths.lp": "25fab4c760c4004f9890bfc6192aa453ba8e1aba9a80a868135b23d478a2e603",
+        "native_total_whisker_reference.lp": "3b78925c568d2675b4beaff884e360a891a16338d999176a7475707a96c990ca",
+        "native_whisker_context_actual.lp": "2a20bea5282eb78081b44aee7c58a3e95f1f701ea274e82ec416c87498b5362c",
+        "native_whisker_positive_boundaries.lp": "74bca317efe6cc3fb14811676efa520dbc66ec7645811bd6f0aa958e45ee1c25"
+      },
+      "qualification": "Passed: the two proved generic context views type the exact whole intrinsic construction; reflexivity and changed-arrow rejection controls pass. No runtime extraction rule.",
+      "warningComparison": {
+        "baselineReceipt": "20261106T000159Z-f476015e9ef64f5ba2012982ed52217f",
+        "mappedInsertionLines": 44,
+        "insertionOriginalLine": 14168,
+        "sameInventory": {
+          "categories": true,
+          "locations": true,
+          "term_heads": true,
+          "rule_families": true,
+          "parser_issues": true
+        },
+        "categories": {
+          "replaceable pattern variable": 176,
+          "unjoinable critical pair": 2014
+        },
+        "parserIssues": {}
+      }
+    },
+    "whisker-extraction-prewhisker": {
+      "target": "native_total_whisker_extraction_controls.lp",
+      "outcome": "failed",
+      "wallSeconds": 47.93997569900239,
+      "childrenMaxRssKiB": 293096,
+      "logSha256": "a6b920f46236b8aba15803a409d0ea1541dea97cfb230bc772d0491b0feda6a4",
+      "receipt": "20261106T010338Z-4248776880c542dc86a5c27a111bbf1d",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_total_whisker_extraction_controls.lp": "inputs/native_total_whisker_extraction_controls-dbc6db24bea3.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "96e0c69571b80b278f21e0cd65b30cce0e485c2231d057b7b37a6e8077abbfa9",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_context_views-a63c1a511c3d.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "134c7406d2cce8a617c53bb0b03045e741c3ff0afff8324d8ae17bc029cf807c",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_owner-4860f7c21d2f.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "0d6b7275fa4eee2941865cafa35b183dc86513867f50236895cf7108706020bb",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_extraction-0f6c0bb9c85b.lpfragment"
+        }
+      ],
+      "expectedInputs": {
+        "emdash3_2.lp": "480f608f0c1985b5f0513c04c09ff6ee52a9d00cbe42497f11b562a4dd8a6502",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_strict_curve_controls.lp": "5c94bb2025b02ab814fc78f6871067e47f84722e113a2564ad4885bd8cdca3d5",
+        "native_strict_index_cell_controls.lp": "97f03e4b1b7656a4c8645a9af26dbc7d1a891d03fb0af01cbf058850d72ba3c2",
+        "native_strict_index_profile.lp": "63246e213050f4ad9117e997ccce07f8526ec3ca35c2863f0e294d20740e3ae2",
+        "native_strict_index_square_derived.lp": "79ae865c7e4c64ea35b800bafbd55394b5b1d507c159f3b8fa2df26271535e8e",
+        "native_strict_index_square_qualification.lp": "64f73a08e0d95038457635da58a63130a6f6c7297048399a4e170c254c60effb",
+        "native_strict_laxity_controls.lp": "b93e238a48ca62d4352d8b2ed78390d1dd52e2e2ceb9c9dc33c5c9532176bdea",
+        "native_strict_laxity_pending.lp": "f735658650e39937939ea402004d0d693f15e03292cf8981260a9c3c894d44da",
+        "native_strict_transport_curve_derived.lp": "fb724bdd8bc7c20b8190b8cd1a6295daa77ea4d2db9bd45423b2b50b165fa374",
+        "native_strict_transport_curve_pending.lp": "1ac9c68be91e2591eff5814e374445dd39bd64893bbfd3c3d9ee0680faa793cc",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_total_whisker_extraction_controls.lp": "dbc6db24bea30b6cf1c339b49cacc0a0cecad1fd7b05fee213a2159fc68f1370",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44"
+      },
+      "qualification": "Unselected runtime candidate: subject reduction, inherited strict unit and whole/capped/general cell units pass, but the additional whole base-identity assertion fails."
+    },
+    "whisker-prewhisker-unit-trace": {
+      "target": "native_total_whisker_unit_trace.lp",
+      "outcome": "passed-fresh",
+      "wallSeconds": 57.959256534988526,
+      "childrenMaxRssKiB": 294200,
+      "logSha256": "eb18461e39d1628e552c4a208911bbe03b449f8fbf6960e5a4a93d6ef20a3326",
+      "receipt": "20261106T010609Z-4749e8313e7049339441a8131223fb48",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_total_whisker_unit_trace.lp": "inputs/native_total_whisker_unit_trace-605a4f9b7557.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "96e0c69571b80b278f21e0cd65b30cce0e485c2231d057b7b37a6e8077abbfa9",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_context_views-a63c1a511c3d.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "134c7406d2cce8a617c53bb0b03045e741c3ff0afff8324d8ae17bc029cf807c",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_owner-4860f7c21d2f.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "0d6b7275fa4eee2941865cafa35b183dc86513867f50236895cf7108706020bb",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_extraction-0f6c0bb9c85b.lpfragment"
+        }
+      ],
+      "expectedInputs": {
+        "emdash3_2.lp": "480f608f0c1985b5f0513c04c09ff6ee52a9d00cbe42497f11b562a4dd8a6502",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_total_whisker_unit_trace.lp": "605a4f9b7557048d9a35c99dba6390f0dd0412d050fd4f8b1309d56dcbf1ecfe"
+      },
+      "qualification": "Diagnostic computations only: the whole unit retains TotalOp_transf of an identity anchored at the stable precomposition object head rather than the raw composition endpoint."
+    },
+    "whisker-extraction-horizontal": {
+      "target": "native_total_whisker_extraction_controls.lp",
+      "outcome": "failed",
+      "wallSeconds": 61.81396378300269,
+      "childrenMaxRssKiB": 290720,
+      "logSha256": "79d40ac995cee440630a3100f2d522e1414502a71decff9fb8183862593d495f",
+      "receipt": "20261106T010925Z-ab1c986fd1f0434285a1970154e06d54",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_total_whisker_extraction_controls.lp": "inputs/native_total_whisker_extraction_controls-dbc6db24bea3.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "96e0c69571b80b278f21e0cd65b30cce0e485c2231d057b7b37a6e8077abbfa9",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_context_views-a63c1a511c3d.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "134c7406d2cce8a617c53bb0b03045e741c3ff0afff8324d8ae17bc029cf807c",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_owner-4860f7c21d2f.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "0d6b7275fa4eee2941865cafa35b183dc86513867f50236895cf7108706020bb",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_extraction-0f6c0bb9c85b.lpfragment"
+        },
+        {
+          "kind": "replace",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "480f608f0c1985b5f0513c04c09ff6ee52a9d00cbe42497f11b562a4dd8a6502",
+          "editFile": "inputs/whisker_horizontal_body_edit-28ad526f8ee9.json",
+          "editIndex": 0
+        }
+      ],
+      "expectedInputs": {
+        "emdash3_2.lp": "363ebf4abc442c9bfcd105a46d25b24289011dd52addf2772731e63b652aac29",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_strict_curve_controls.lp": "5c94bb2025b02ab814fc78f6871067e47f84722e113a2564ad4885bd8cdca3d5",
+        "native_strict_index_cell_controls.lp": "97f03e4b1b7656a4c8645a9af26dbc7d1a891d03fb0af01cbf058850d72ba3c2",
+        "native_strict_index_profile.lp": "63246e213050f4ad9117e997ccce07f8526ec3ca35c2863f0e294d20740e3ae2",
+        "native_strict_index_square_derived.lp": "79ae865c7e4c64ea35b800bafbd55394b5b1d507c159f3b8fa2df26271535e8e",
+        "native_strict_index_square_qualification.lp": "64f73a08e0d95038457635da58a63130a6f6c7297048399a4e170c254c60effb",
+        "native_strict_laxity_controls.lp": "b93e238a48ca62d4352d8b2ed78390d1dd52e2e2ceb9c9dc33c5c9532176bdea",
+        "native_strict_laxity_pending.lp": "f735658650e39937939ea402004d0d693f15e03292cf8981260a9c3c894d44da",
+        "native_strict_transport_curve_derived.lp": "fb724bdd8bc7c20b8190b8cd1a6295daa77ea4d2db9bd45423b2b50b165fa374",
+        "native_strict_transport_curve_pending.lp": "1ac9c68be91e2591eff5814e374445dd39bd64893bbfd3c3d9ee0680faa793cc",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_total_whisker_extraction_controls.lp": "dbc6db24bea30b6cf1c339b49cacc0a0cecad1fd7b05fee213a2159fc68f1370",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44"
+      },
+      "qualification": "Unselected body alternative using identity-first horizontal composition. Subject reduction passes; the inherited strict total-dual unit fails."
+    },
+    "whisker-horizontal-unit-trace": {
+      "target": "native_horizontal_whisker_unit_trace.lp",
+      "outcome": "passed-fresh",
+      "wallSeconds": 64.73403894298826,
+      "childrenMaxRssKiB": 292116,
+      "logSha256": "9ae74fd15330c04e9e90325a8753ea87158f90b7ef50f49efad527514a01e4a2",
+      "receipt": "20261106T011138Z-c4491fd778f74a45b992b2750286cbc9",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_horizontal_whisker_unit_trace.lp": "inputs/native_horizontal_whisker_unit_trace-8d274cf7a834.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "96e0c69571b80b278f21e0cd65b30cce0e485c2231d057b7b37a6e8077abbfa9",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_context_views-a63c1a511c3d.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "134c7406d2cce8a617c53bb0b03045e741c3ff0afff8324d8ae17bc029cf807c",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_owner-4860f7c21d2f.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "0d6b7275fa4eee2941865cafa35b183dc86513867f50236895cf7108706020bb",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_extraction-0f6c0bb9c85b.lpfragment"
+        },
+        {
+          "kind": "replace",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "480f608f0c1985b5f0513c04c09ff6ee52a9d00cbe42497f11b562a4dd8a6502",
+          "editFile": "inputs/whisker_horizontal_body_edit-28ad526f8ee9.json",
+          "editIndex": 0
+        }
+      ],
+      "expectedInputs": {
+        "emdash3_2.lp": "363ebf4abc442c9bfcd105a46d25b24289011dd52addf2772731e63b652aac29",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_horizontal_whisker_unit_trace.lp": "8d274cf7a834e49e239d5f5458e8aea0f926d331dd2425a9b776daa785d85d68"
+      },
+      "qualification": "Diagnostic only: the whole base-identity forms agree, but the inherited strict unit computes to id at opposite postcomposition instead of the original off-diagonal action."
+    },
+    "whisker-horizontal-reference-trace": {
+      "target": "native_horizontal_reference_unit_trace.lp",
+      "outcome": "passed-fresh",
+      "wallSeconds": 65.58573086399701,
+      "childrenMaxRssKiB": 292896,
+      "logSha256": "2ccaff0c315c560d4cbf61006301d5075b9bd811428966b2686074b89cb3e85d",
+      "receipt": "20261106T011959Z-8b40776b8b774235b9e001ee8d2cee63",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_horizontal_reference_unit_trace.lp": "inputs/native_horizontal_reference_unit_trace-f4ae29a2fe1b.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "96e0c69571b80b278f21e0cd65b30cce0e485c2231d057b7b37a6e8077abbfa9",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_context_views-a63c1a511c3d.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "134c7406d2cce8a617c53bb0b03045e741c3ff0afff8324d8ae17bc029cf807c",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_owner-4860f7c21d2f.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "0d6b7275fa4eee2941865cafa35b183dc86513867f50236895cf7108706020bb",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_extraction-0f6c0bb9c85b.lpfragment"
+        },
+        {
+          "kind": "replace",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "480f608f0c1985b5f0513c04c09ff6ee52a9d00cbe42497f11b562a4dd8a6502",
+          "editFile": "inputs/whisker_horizontal_body_edit-28ad526f8ee9.json",
+          "editIndex": 0
+        }
+      ],
+      "expectedInputs": {
+        "emdash3_2.lp": "363ebf4abc442c9bfcd105a46d25b24289011dd52addf2772731e63b652aac29",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_horizontal_reference_unit_trace.lp": "f4ae29a2fe1b9faed12b839e9905b1f22652054eca3354dcf70e3ac844024e27"
+      },
+      "qualification": "Diagnostic only: direct positive and total-dual reference components at the identity agree with the original extracted strict cell. The actual extraction route has a distinct observation-order result."
+    },
+    "whisker-native-prewhisker": {
+      "target": "native_strict_cell_native_pending.lp",
+      "outcome": "failed",
+      "wallSeconds": 110.98786665400257,
+      "childrenMaxRssKiB": 1061376,
+      "logSha256": "6a2aebdf3ca4a728fe866303c43919a41453ab085d0f96b92056634742843b6e",
+      "receipt": "20261106T011548Z-234edb8d541240dfa7f8ad0c56ba9f7f",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_strict_cell_native_pending.lp": "inputs/native_strict_cell_native_pending-7e47d844e0b8.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "96e0c69571b80b278f21e0cd65b30cce0e485c2231d057b7b37a6e8077abbfa9",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_context_views-a63c1a511c3d.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "134c7406d2cce8a617c53bb0b03045e741c3ff0afff8324d8ae17bc029cf807c",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_owner-4860f7c21d2f.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "0d6b7275fa4eee2941865cafa35b183dc86513867f50236895cf7108706020bb",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_extraction-0f6c0bb9c85b.lpfragment"
+        }
+      ],
+      "expectedInputs": {
+        "emdash3_2.lp": "480f608f0c1985b5f0513c04c09ff6ee52a9d00cbe42497f11b562a4dd8a6502",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_nat_arithmetic.lp": "5dca60b9137daf0772c8586e8c2214de4c6dbc6ef9488b6b19d9c0561fc5ae31",
+        "emdash3_2_sigma_fibre_inclusion.lp": "53fc97f678e7cd1135ecf507f799e9b94ede821943b4cde0a8cff779436f8878",
+        "emdash3_2_strict_functor_actions.lp": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_actual_graph_higher.lp": "ac97719999ac189868ddb211ab6c023df7fa29293ffbabf4eece5c6bc2653ab7",
+        "native_actual_hom_family.lp": "bad42111dc896ef9cb93cbfdeeb2934c363ec477fcd57b1aaec90cdb98bd1d1f",
+        "native_actual_hom_fibre_intro.lp": "a65b85c1048531e4d873245316dd1dba48840872a1ecf14a312fed209fb6eb40",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_const_source_graph_prefix.lp": "af5b35501c205a2cc77de56a922559639abaf54b1b5350110583ecf6cfbd7539",
+        "native_functor_filler_composition_proof.lp": "70d99023e08856bb4a81f87e9d8c0ad1f3ca58f2ffd7cadc0fb007d9c1c7aa77",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_positive_total_postcomp.lp": "fc491484766ef6815fa4bf471dab64bb1108957e65f79ebea2bdc72a1c239e3a",
+        "native_postcomp_image_proof.lp": "d7dd8eeb00ae57c673771e97d7b1d9737844dddcb02f3eb296714b5e8bf531cd",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_sigma_cocone_base.lp": "e84ec0b7d900626abdc17b931ee9be07d435f411954a6d6d34d484094463b500",
+        "native_sigma_intro_family.lp": "1a8761c898b3f487b341ca8c702802b09b6ca36974879175d6a92fbd1ff6d412",
+        "native_sigma_intro_projection_derived.lp": "59ac670dc97bdddd442b1af534bae91c40a426e2737b1e82a804308caa8561ab",
+        "native_sigma_intro_reconstruction.lp": "a4f3aaded5d19e86ad74d60e4147ff640a09b3d87d0200008725769b600f6c1a",
+        "native_sigma_intro_whole_unit.lp": "edb8bea4202ce815b240bcc499b6f216e4dd152d32c7b7c238d8aafa4455b1f0",
+        "native_sigma_map_identity_proof.lp": "6015257ea28b9a1196a2b3a227c78a66c9c0f950a72e00b6d1d2e216c69d9ed4",
+        "native_sigma_native_restriction.lp": "53e8b6aaf0c206d5a4fc00771373a0d37a13fd80c9b92c8eb29660ba2a839cae",
+        "native_sigma_native_restriction_controls.lp": "9c6a9cd54e1edef07b5bbc0fc186a33b45fd2b21c6929f5bb976fe9dd4948d82",
+        "native_sigma_restrict_action.lp": "daea5539a371e9adcd8d6f18f4a0304a414b891007df86d9971738928c464164",
+        "native_sigma_restriction.lp": "c3dc92f77681642c9c7d713557b208ab3c86aa84bdcde44e927d570cd2353634",
+        "native_sigma_restriction_identity.lp": "57e4048fe275ff6d9586ec6c15f585331e10a1cf92f2872871aeaa4c6540ac1a",
+        "native_sigma_restriction_reassembly.lp": "1a5d33d1e538768cd6768986034acce34789d3b042006dc05cbc54bac46ef577",
+        "native_sigma_terminal_intro_whole.lp": "d15335871354ced0e089e78e84e744bba76677f0367c82a7f6b61254f4c60c99",
+        "native_strict_cell_native_pending.lp": "7e47d844e0b80f1ed16bb497fb9cdc64f8be8f04cd893e616b08e8216d11efc0",
+        "native_strict_curve_controls.lp": "5c94bb2025b02ab814fc78f6871067e47f84722e113a2564ad4885bd8cdca3d5",
+        "native_strict_index_cell_controls.lp": "97f03e4b1b7656a4c8645a9af26dbc7d1a891d03fb0af01cbf058850d72ba3c2",
+        "native_strict_index_profile.lp": "63246e213050f4ad9117e997ccce07f8526ec3ca35c2863f0e294d20740e3ae2",
+        "native_strict_index_square_derived.lp": "79ae865c7e4c64ea35b800bafbd55394b5b1d507c159f3b8fa2df26271535e8e",
+        "native_strict_index_square_qualification.lp": "64f73a08e0d95038457635da58a63130a6f6c7297048399a4e170c254c60effb",
+        "native_strict_laxity_controls.lp": "b93e238a48ca62d4352d8b2ed78390d1dd52e2e2ceb9c9dc33c5c9532176bdea",
+        "native_strict_laxity_pending.lp": "f735658650e39937939ea402004d0d693f15e03292cf8981260a9c3c894d44da",
+        "native_strict_transport_curve_derived.lp": "fb724bdd8bc7c20b8190b8cd1a6295daa77ea4d2db9bd45423b2b50b165fa374",
+        "native_strict_transport_curve_pending.lp": "1ac9c68be91e2591eff5814e374445dd39bd64893bbfd3c3d9ee0680faa793cc",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_terminal_valued_comparison.lp": "38e1d4738da5234855ca185e897a010f0f57e35e02123da6d75da2152aa5f172",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44"
+      },
+      "qualification": "Failed native reconstruction. Original noncollapse control and inherited strict unit remain in scope. The printed residual goal is byte-identical to the accepted-runtime failure; no inference from that printout alone about unevaluated subterms."
+    },
+    "whisker-native-normalization": {
+      "target": "native_current_graph_tail_compute.lp",
+      "outcome": "allocation-failed",
+      "wallSeconds": 143.62880880798912,
+      "childrenMaxRssKiB": 1820772,
+      "logSha256": "192b8c74dd4011602cc5f0682e9f535636c1d0bdf5e6afed19407a918f0cceb8",
+      "receipt": "20261106T012129Z-cb4af1beb12242258cd50c0a61157a84",
+      "timeoutMs": 180000,
+      "programs": {
+        "native_current_graph_tail_compute.lp": "inputs/native_current_graph_tail_compute-718d3668af55.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "96e0c69571b80b278f21e0cd65b30cce0e485c2231d057b7b37a6e8077abbfa9",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_context_views-a63c1a511c3d.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "134c7406d2cce8a617c53bb0b03045e741c3ff0afff8324d8ae17bc029cf807c",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_owner-4860f7c21d2f.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "0d6b7275fa4eee2941865cafa35b183dc86513867f50236895cf7108706020bb",
+          "before": "// Total duality exchanges the two boundary composites and reverses their",
+          "fragment": "inputs/total_whisker_extraction-0f6c0bb9c85b.lpfragment"
+        }
+      ],
+      "expectedInputs": {
+        "emdash3_2.lp": "480f608f0c1985b5f0513c04c09ff6ee52a9d00cbe42497f11b562a4dd8a6502",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_nat_arithmetic.lp": "5dca60b9137daf0772c8586e8c2214de4c6dbc6ef9488b6b19d9c0561fc5ae31",
+        "emdash3_2_sigma_fibre_inclusion.lp": "53fc97f678e7cd1135ecf507f799e9b94ede821943b4cde0a8cff779436f8878",
+        "emdash3_2_strict_functor_actions.lp": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_actual_graph_higher.lp": "ac97719999ac189868ddb211ab6c023df7fa29293ffbabf4eece5c6bc2653ab7",
+        "native_actual_hom_family.lp": "bad42111dc896ef9cb93cbfdeeb2934c363ec477fcd57b1aaec90cdb98bd1d1f",
+        "native_actual_hom_fibre_intro.lp": "a65b85c1048531e4d873245316dd1dba48840872a1ecf14a312fed209fb6eb40",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_const_source_graph_prefix.lp": "af5b35501c205a2cc77de56a922559639abaf54b1b5350110583ecf6cfbd7539",
+        "native_current_graph_tail_compute.lp": "718d3668af558431bc0d7b36870c2404b3ce95074fcc2a2cc90c57f35c64c304",
+        "native_functor_filler_composition_proof.lp": "70d99023e08856bb4a81f87e9d8c0ad1f3ca58f2ffd7cadc0fb007d9c1c7aa77",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_positive_total_postcomp.lp": "fc491484766ef6815fa4bf471dab64bb1108957e65f79ebea2bdc72a1c239e3a",
+        "native_postcomp_image_proof.lp": "d7dd8eeb00ae57c673771e97d7b1d9737844dddcb02f3eb296714b5e8bf531cd",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_sigma_cocone_base.lp": "e84ec0b7d900626abdc17b931ee9be07d435f411954a6d6d34d484094463b500",
+        "native_sigma_intro_family.lp": "1a8761c898b3f487b341ca8c702802b09b6ca36974879175d6a92fbd1ff6d412",
+        "native_sigma_intro_projection_derived.lp": "59ac670dc97bdddd442b1af534bae91c40a426e2737b1e82a804308caa8561ab",
+        "native_sigma_intro_reconstruction.lp": "a4f3aaded5d19e86ad74d60e4147ff640a09b3d87d0200008725769b600f6c1a",
+        "native_sigma_intro_whole_unit.lp": "edb8bea4202ce815b240bcc499b6f216e4dd152d32c7b7c238d8aafa4455b1f0",
+        "native_sigma_map_identity_proof.lp": "6015257ea28b9a1196a2b3a227c78a66c9c0f950a72e00b6d1d2e216c69d9ed4",
+        "native_sigma_native_restriction.lp": "53e8b6aaf0c206d5a4fc00771373a0d37a13fd80c9b92c8eb29660ba2a839cae",
+        "native_sigma_native_restriction_controls.lp": "9c6a9cd54e1edef07b5bbc0fc186a33b45fd2b21c6929f5bb976fe9dd4948d82",
+        "native_sigma_restrict_action.lp": "daea5539a371e9adcd8d6f18f4a0304a414b891007df86d9971738928c464164",
+        "native_sigma_restriction.lp": "c3dc92f77681642c9c7d713557b208ab3c86aa84bdcde44e927d570cd2353634",
+        "native_sigma_restriction_identity.lp": "57e4048fe275ff6d9586ec6c15f585331e10a1cf92f2872871aeaa4c6540ac1a",
+        "native_sigma_restriction_reassembly.lp": "1a5d33d1e538768cd6768986034acce34789d3b042006dc05cbc54bac46ef577",
+        "native_sigma_terminal_intro_whole.lp": "d15335871354ced0e089e78e84e744bba76677f0367c82a7f6b61254f4c60c99",
+        "native_strict_curve_controls.lp": "5c94bb2025b02ab814fc78f6871067e47f84722e113a2564ad4885bd8cdca3d5",
+        "native_strict_index_cell_controls.lp": "97f03e4b1b7656a4c8645a9af26dbc7d1a891d03fb0af01cbf058850d72ba3c2",
+        "native_strict_index_profile.lp": "63246e213050f4ad9117e997ccce07f8526ec3ca35c2863f0e294d20740e3ae2",
+        "native_strict_index_square_derived.lp": "79ae865c7e4c64ea35b800bafbd55394b5b1d507c159f3b8fa2df26271535e8e",
+        "native_strict_index_square_qualification.lp": "64f73a08e0d95038457635da58a63130a6f6c7297048399a4e170c254c60effb",
+        "native_strict_laxity_controls.lp": "b93e238a48ca62d4352d8b2ed78390d1dd52e2e2ceb9c9dc33c5c9532176bdea",
+        "native_strict_laxity_pending.lp": "f735658650e39937939ea402004d0d693f15e03292cf8981260a9c3c894d44da",
+        "native_strict_transport_curve_derived.lp": "fb724bdd8bc7c20b8190b8cd1a6295daa77ea4d2db9bd45423b2b50b165fa374",
+        "native_strict_transport_curve_pending.lp": "1ac9c68be91e2591eff5814e374445dd39bd64893bbfd3c3d9ee0680faa793cc",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_terminal_valued_comparison.lp": "38e1d4738da5234855ca185e897a010f0f57e35e02123da6d75da2152aa5f172",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44"
+      },
+      "qualification": "Diagnostic full normalization failed allocation under the 2 GiB cap after retained prefixes. No completed normal form, no qualification, and no resource increase."
+    },
+    "whisker-context-integration": {
+      "target": "native_total_whisker_context_integration.lp",
+      "outcome": "passed-fresh",
+      "wallSeconds": 202.0281741769868,
+      "childrenMaxRssKiB": 1539312,
+      "logSha256": "f83fbe00d575f7dae172c1d2416112bc794fffc95f33be6f02fffaabf62eebf1",
+      "receipt": "20261106T012649Z-38e3eb5fcff041de8bb2005490e95ea5",
+      "timeoutMs": 300000,
+      "programs": {
+        "native_total_precomp_context_controls.lp": "inputs/native_total_precomp_context_controls-49452b3db270.lpfragment",
+        "native_total_precomp_context_refl.lp": "inputs/native_total_precomp_context_refl-d63d09705f9e.lpfragment",
+        "native_total_precomp_generic_paths.lp": "inputs/native_total_precomp_generic_paths-5b176f6fe6f9.lpfragment",
+        "native_total_precomp_projection_controls.lp": "inputs/native_total_precomp_projection_controls-af104bd85016.lpfragment",
+        "native_total_precomp_projection_pending.lp": "inputs/native_total_precomp_projection_pending-04979e47d34e.lpfragment",
+        "native_total_whisker_actual_pending.lp": "inputs/native_total_whisker_actual_pending-44d10781283a.lpfragment",
+        "native_total_whisker_boundary_paths.lp": "inputs/native_total_whisker_boundary_paths-25fab4c760c4.lpfragment",
+        "native_total_whisker_context_integration.lp": "inputs/native_total_whisker_context_integration-70d3e29e35de.lpfragment",
+        "native_total_whisker_reference.lp": "inputs/native_total_whisker_reference-3b78925c568d.lpfragment",
+        "native_whisker_context_actual.lp": "inputs/native_whisker_context_actual-2a20bea5282e.lpfragment",
+        "native_whisker_positive_boundaries.lp": "inputs/native_whisker_positive_boundaries-74bca317efe6.lpfragment"
+      },
+      "ownerOperations": [
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "eeea8be713bf13311b14fea50a91902704aee746704f107715b2002c36e88d3b",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_projection-b8f8bb215d5a.lpfragment"
+        },
+        {
+          "kind": "insert",
+          "owner": "emdash3_2.lp",
+          "parentSha256": "96e0c69571b80b278f21e0cd65b30cce0e485c2231d057b7b37a6e8077abbfa9",
+          "before": "// The total-dual counterpart of the existing Op_funcd, on strict maps.",
+          "fragment": "inputs/total_precomp_context_views-a63c1a511c3d.lpfragment"
+        }
+      ],
+      "expectedInputs": {
+        "emdash3_2.lp": "134c7406d2cce8a617c53bb0b03045e741c3ff0afff8324d8ae17bc029cf807c",
+        "emdash3_2_arrow_diagram_families.lp": "0e30cb7ad0c9ec3e255db6ef3220a488dbc321391f0a051d0c5340d32d82ca8d",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_arrow_composition.lp": "6f7f20fd141de7478cbd028b6ee257506ae0149128e35a629c4822ebc4708fb1",
+        "emdash3_2_cubical_arrow_functor.lp": "833091cc2e17b7089c7bf9caf59c090232752165c1c48b1e4dda36a1a2d57ddc",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "emdash3_2_dependent_simplex_bridge.lp": "d8b2b93b0211c089d196cb16834cb53c4da41c450fc1296c36e7abcafcfc8711",
+        "emdash3_2_dependent_simplex_native_dimensions.lp": "df0a14f02892394b4a96c8b80d07da81d7a45077401ae64bfcf3915ccee7705d",
+        "emdash3_2_dependent_simplex_path_associator.lp": "d33c8049058aa9f9bd383397cf82a8ebac3d10f077167088cc197f857d12519e",
+        "emdash3_2_dependent_simplex_represented_source.lp": "f9fcb665d35c62e947189ec608f5d91c3393dc91b6071f35ca791f08db0d8904",
+        "emdash3_2_diagram_evaluation.lp": "f7b3a881fcce93fb94462d451008676f5ff4fbc74c1281e97d984dbd261046f1",
+        "emdash3_2_discrete_functor_paths.lp": "68e2fe9ce130013429607c9b90617e6b6ae07477e7bafcb4c93326395c3cf858",
+        "emdash3_2_eq1_evidence_property.lp": "7d93a91d0cfb38e80905fd6f5e29a061b2888b04815999ca9d4a309d8811619c",
+        "emdash3_2_eq1_hom_action.lp": "132c1deb741003b6ad4b20a9e937f833ed1cbd6c5f28117472bcc5bb501ab257",
+        "emdash3_2_face_realization.lp": "39de45f4a546503319935f772bebf2385d31c2d1c1b51dfaad98cbb02d6403bc",
+        "emdash3_2_gray_interchanger.lp": "d9d0897eba24fd1c30e5afdc839981a14714a1b20a1b118f209ba88908c97d8a",
+        "emdash3_2_gray_interchanger_orientation.lp": "b7601959072630e9f955317f64bb4282e55ac62965f5b7e6eb9943c39931ba0b",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_gray_right_closure.lp": "240f037f274a11baf0a30b3a2e1804a77e562da1b6caa509b3fb7df38a88315b",
+        "emdash3_2_gray_transformation_graph.lp": "2c34218d040dd3418b57d8d9ca751627cb6feeed315259bb70534a4469d704e3",
+        "emdash3_2_gray_walking_square.lp": "d5ad348d9d637960358a2d8fab9a79d97265d7cb709a449b0138727b0b94cdcb",
+        "emdash3_2_groupoidal_object_maps.lp": "0b9cd1b89c5414e2ba38004d4c53ec3199ca6a05e1118bca014c8824d030adb1",
+        "emdash3_2_iso_evidence_constructors.lp": "e26058aa055715b99358969c7a46f5495c0f9cb481eb27713f0ff5378d0aba29",
+        "emdash3_2_join_mapping_recursion.lp": "483deefcc6da0a9b654a5e9512f0040d896ded7aab73b7810ae4a7ee89eea702",
+        "emdash3_2_nat_arithmetic.lp": "5dca60b9137daf0772c8586e8c2214de4c6dbc6ef9488b6b19d9c0561fc5ae31",
+        "emdash3_2_omega_equiv_composition.lp": "9783ba9a79ca04e88c1a6dd8eb510d976061e466fac2060b997b7b3f3abf8835",
+        "emdash3_2_one_cat_action_paths.lp": "3adb53f5bdee3e71dd6c9c6f2e0d23ba58e7ffb0e8c06b5c35946d23e7b8d163",
+        "emdash3_2_one_cat_functor_closure.lp": "02da4792c7ed4a9ceeac9acd3ae62c19f1b116929e489e2ceface15529dba6c5",
+        "emdash3_2_path_pseudo_laxity.lp": "d9f17cfc08b4ff1668372f32671538d3bd612a280f8ef1cb5a83a8aa40b0174f",
+        "emdash3_2_pathout_transformation_reframing.lp": "e49914d81d9c1bca2408884a7c2a44e92efcc2d7d5888940eb6ecd5a1a9ce9d7",
+        "emdash3_2_readable_pseudofunctors.lp": "da27c3beabd50404b04dcdec9003b29e5e9aea960c49f6e1949ee15bab96b5b8",
+        "emdash3_2_semisimplicial_face_codes.lp": "7c229a1e2a318c2daf3113c64e5b96c34a85d4e296bb79e960095779408cc571",
+        "emdash3_2_semisimplicial_index.lp": "64350349a86cf54fa058687badf82352f3b5091ffc9d31c50f1a92f1f57edb7e",
+        "emdash3_2_set_path_pointwise_transformation.lp": "ccf55bd7468aef368a197f06c7931cc62b83c64eb94dfb85da831f982af832db",
+        "emdash3_2_shaped_pathout.lp": "245f50bdd089c3522a99c023b46b19a90a788e037ad946b62d68e8a8f3a397b8",
+        "emdash3_2_sigma_fibre_inclusion.lp": "53fc97f678e7cd1135ecf507f799e9b94ede821943b4cde0a8cff779436f8878",
+        "emdash3_2_simplex_shapes.lp": "5352c770161d53f4e067b60085494ec141bd4349427b422d3e5af01caf557c77",
+        "emdash3_2_strict_functor_actions.lp": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+        "emdash3_2_truncation_reflector.lp": "768750396af7e0576c7227418720774ab8dd9bf937ad44d6763bc89bfc1734b2",
+        "emdash3_2_walking_arrow.lp": "601555655224fbf1b4512a5158717a93d561e58836ccff498ccab27deb61eec7",
+        "emdash3_2_walking_arrow_introduction.lp": "ddabd2cfd843233790116a7880847fe9240aba183298e8b2b62279256adc6b1f",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_actual_graph_controls.lp": "6eada2ccd5752eccf85ee2b49da6a55ccf768f2d1daecf58ac763f1846ed3b52",
+        "native_actual_graph_higher.lp": "ac97719999ac189868ddb211ab6c023df7fa29293ffbabf4eece5c6bc2653ab7",
+        "native_actual_hom_family.lp": "bad42111dc896ef9cb93cbfdeeb2934c363ec477fcd57b1aaec90cdb98bd1d1f",
+        "native_actual_hom_fibre_intro.lp": "a65b85c1048531e4d873245316dd1dba48840872a1ecf14a312fed209fb6eb40",
+        "native_arrow_coefficient.lp": "f282e33b5cde490cc282dd059131b841c4a188172b83a3e2d917cc0e4f9aa0dc",
+        "native_base_constant_controls.lp": "0ad028ae18b612fa7d36d795b26b94ed666956001a9dd7d712e02bba5dbb08c0",
+        "native_cart_duality_controls.lp": "9a8f1448e1fbcb267106e26f4d59d05af2a83320dd68f7d92ed0455731f5bdae",
+        "native_cart_duality_qualified.lp": "dfaeb416e843c25cddb8595f7e375d87fb20457943730d5f01b84ed92ef98d80",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_cart_total_component.lp": "855f9738106eb3bd1eea8f5e9f373dacc77e2e69673cd56540d3062aa95eedff",
+        "native_composition_unit_noncollapse.lp": "efabea7928f0dfb5d3c7c8a2f73aaed96063acf6b156dd69be8cfb1fcc619cb9",
+        "native_const_source_graph_prefix.lp": "af5b35501c205a2cc77de56a922559639abaf54b1b5350110583ecf6cfbd7539",
+        "native_const_source_pathout.lp": "3e34b31b26c8cf0540053163d58bc9a434f7a1ff260d03290e9ced449c8eb47d",
+        "native_constant_diagram_exchange.lp": "e9aeb07376bc1f22aff2e5adf87c63c1e1a345a5cccdbde1c110d36ec66a3ea8",
+        "native_constant_diagram_total_dual.lp": "04221f690166091e6ddc223619cd336c316109b04640507d2677aee463065090",
+        "native_evaluation_target_naturality.lp": "47f479f57dfb800ace0c3ed137026e132e031e783c862829b2c05c062adc8800",
+        "native_exchange_target_controls.lp": "f7c426706031176f47f754a71fec59c4a3d3cfff41898d85a39fa72515f7539d",
+        "native_exchange_target_naturality.lp": "e57d4239826c7534ad31318982b0703617838fee58501121dfbfddd38d4b7732",
+        "native_existing_homd_laxity.lp": "7773c1a96fb2a81afe088df5692b2a44a8b64cf3b218fc6089368ca378d8a2ff",
+        "native_fixed_postcomp_controls.lp": "b856aa7f55165428843bbadaa596e0c6b25e1e0c943d97a6a11a38b3e9659cdc",
+        "native_fixed_postcomp_higher_pending.lp": "348d1c63425b9a03ab5250393e2a4b96c7daf90c5e8f1f9cce1f3209580a6fa1",
+        "native_fixed_postcomp_identity_pending.lp": "40ccb5832d4dfa11d8a077a85493f038638f7bfb62cb28138a8ea48e76555acf",
+        "native_fixed_postcomp_laxity.lp": "a1483d87e6716c99b22066074de372ca1e19893d4781b3e4dab4579adf0c9a19",
+        "native_fixed_postcomp_laxity_pending.lp": "244112db35547a20e0ac35fbfe996d3de2776999cdf3a3ab982e2b87e9714cc4",
+        "native_fixed_whisker_interchange.lp": "55aa01ca53fcf5807dd5501bff00bf0a7cb6247747546599f7a0e22b7856c736",
+        "native_functor_filler_composition_proof.lp": "70d99023e08856bb4a81f87e9d8c0ad1f3ca58f2ffd7cadc0fb007d9c1c7aa77",
+        "native_graph_dual_family_inverse.lp": "28c789f7ef57a8861d8780368a6bdaff8f9feee4662634ddd48d239959bc182e",
+        "native_graph_hom_unit_integration.lp": "3f7b75157643b98c549c153c49815abc0125d3bf40571658cc120074725787d6",
+        "native_graph_hom_unit_parity_integration.lp": "dc7dc6eff3ff282780fdd0c9e7fd9ac16ef844bf6b7feebd01f0a4230d5551c1",
+        "native_graph_hom_unit_qualified.lp": "e4dff29f3fc4e560154546723d8ccdc97ff1687adb5e56ec5f33d3b1706c1595",
+        "native_graph_index_action_controls.lp": "96e069e356607b7254a73683ec2b28101558556ba1dc2efa02358f43a0fe319d",
+        "native_graph_index_admission.lp": "24fdcda5e5d6b34f3d18ef12d5d5c078fa3ab6d558571963efae34fbba84d599",
+        "native_graph_index_integration.lp": "12e560051f43b9139359c97fc7dfb0ea25f23939d4bcf38c856a6364b3a2d0ea",
+        "native_graph_recovery_qualified.lp": "7b636dbdbcbe172fcd8832939778f3878a5544c0a2d9f229e6450bfaf7cdc651",
+        "native_graph_target_view_controls.lp": "dd024df45c93649000f9eb9604722ffc275ac2c76e8867667dc51822d71d5a51",
+        "native_graph_transport_unit_path.lp": "90327ac2e97cefbf20104fa72f615f1bd8ac4834e9630e2ee446b850e7cddfcd",
+        "native_graph_whole_target_path_staged.lp": "ce86898a4df6cedb6228550ece3ff3f77f02bb07f79849290638299d713d8fa3",
+        "native_higher_triangle_recursion.lp": "a948e732037464f46e8c0371a3d292a7bfe4da69ef42e24d93337ff6b454e305",
+        "native_higher_triangle_shape.lp": "bb022315738ae349ec0457d64bf8ae4e0ccced36fc1d71313dc8c357c291c02b",
+        "native_hom_con_unit_noncollapse.lp": "356e4131e1fd304dc35bb2638fc26ca6cb94ffcfff22cbc5cf9516554d987125",
+        "native_hom_postcomp_raw_path.lp": "19b83126edee087f2301587d49181027b1e69b8381442eb5ba52d554a8787e3a",
+        "native_identity_graph_index_candidate.lp": "60912e186d5d6145e12022269b9f406308581e685c58a1f47a3c65577a467a09",
+        "native_identity_graph_index_reference.lp": "fb67d604785f69e1db3b66b86af2fa9884f3156f42f5a320ee5f0598706bd2b0",
+        "native_identity_graph_index_values.lp": "a3a6ba02fb4898ca1ae76eb41c31aa448b70b52b533052beb7c3edb09bb95e3f",
+        "native_index_dual_composition.lp": "11054cac8e29a212e36eb1593dbb9a3a204997317c79dcef0b418cd2e6fa8d2a",
+        "native_index_from_dual_family_path.lp": "4b7f18c12ac6adeebbc059731bf243827008addf376d7806751f7f6db8dd89b2",
+        "native_join_cone_action.lp": "d18095a9eac19a70f245747510eb167d6fbd8661ed051807965d9fa6dcdb2780",
+        "native_join_cone_components.lp": "dda926526721641c5e202e9a4c4ec883a48c735831518e06c4506e5e53515031",
+        "native_join_cone_extension.lp": "2bd04da5be55311b0430b576013e4bbca633ef7ad78c98ff2e4dea273caeb5da",
+        "native_join_cross_profile.lp": "c17df48271bb10efb137fec3222d59dc525e6f21567a6e5a1d1281782211a8cc",
+        "native_join_decoded_triangle.lp": "bd234a18367d462bc6bccfaf77119825a607bf92c78cd00c995972ad06c1939d",
+        "native_join_decoder_qualification.lp": "5f38972448a0f00be9fcf0e9a000b278dabf59056eada7a90c9d770811804dc5",
+        "native_join_evaluated_cone.lp": "de0f85645f8e07b4269624be3d33ace7bf82fae8918d587e4ccc1cffef5b4d20",
+        "native_join_parameter_family.lp": "5d9c8b4c35d0b9c210a14b2dcbb42d5f750391b725d76b4da60266d0154a2389",
+        "native_join_pathout_observation.lp": "5276e424669f50facd2bd694235436f193ac5ed4e39ca61dd8f6113fc1015b50",
+        "native_join_realizer.lp": "7efcdadff657dcc7df9b9af8c4d893acd5da1b33c53c9476f69eb4e5d1910335",
+        "native_join_realizer_readback.lp": "d4d815c8e585af9bd3145b5de7c34341e60b12da8c47d579d9244c0ca928904c",
+        "native_join_recursive_admission.lp": "6767304d90d6ab29946dbcf06ffa6a6bd2a5c53cb61f14d064c37f5513ee3982",
+        "native_join_recursive_controls.lp": "0696a409cc675ca31ca2bc4be3c2ac13031ecbb727a3c95be2ca1ecbd43d0abd",
+        "native_join_recursive_decoder.lp": "aab223e38337e4836207548f902e98a69b80edf2b11955b952b900282f01331b",
+        "native_join_recursive_encoder.lp": "0be7d9e68fa1f96d6411ef3d502e676e8db6ebbf004f3813a69abf86b822f64e",
+        "native_join_reverse_func.lp": "592a895cd665b37e1627b21d19aec7534dd1dec420e8e7b2aa9171ce365d9677",
+        "native_join_reverse_readback.lp": "b189cbfc6efd28508528ad9c85fd02a0d744ac0955c7170f5cdd01d73aa558c1",
+        "native_join_reverse_recursive_admission.lp": "c1ee9b761e25a0b225f954c540fbabcc97a7c41b44a4fdc45ab43a6ae68df9a3",
+        "native_join_source_apex_derived.lp": "1e3c65e44db653993cec8e08573243ffcb3bb441addfa77a4c8f1ace00c16bf2",
+        "native_join_source_apex_view.lp": "96f3e64703dc099cb982fe85bbdf47aaa355d3470d7c05c0ea4f75bdc1811d59",
+        "native_join_whole_source.lp": "d0de40b60e377b7dc5993f121c0d6b99bfd0600d5eae829ea98840c6b9f3ef62",
+        "native_negative_base_constant.lp": "e5e5920807a48beac3d5f7df14e3bf349c8742adc81854d108069f9e9418de78",
+        "native_negative_diagram_readback.lp": "5bacda9d2612d8b63440901035446478a7174ac69a7eeaa904c582db00eb2fc2",
+        "native_negative_diagram_total.lp": "a21407f49c05d26485fa23e72221f4e0591563c4645cf8c3d9b3543f9b2a65d2",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_odd_cell_reading.lp": "7aba3e94e921f807b334f34ae91adf5d8ce8f5ff84cd5de83bab7c8e65ef9ddd",
+        "native_oplax_coefficient.lp": "72cc95de2cc6160d764c60f0989c6f44d4ab15936ed9e047860c1fcbcd878f0b",
+        "native_oplax_dual_coefficient.lp": "db49f5a99957d69f133e54e081aa0f15bd2e7e4632d494d50186a1749fac197f",
+        "native_oplax_pathout.lp": "1540182198ed2bcc07a758842934aea698c29f324a3be741450e101020d8f00e",
+        "native_oplax_shape_reindex.lp": "b1c304c99d7e8762ffd42069ae1c53dc292847c9bd26a028606a5ad6a7f486be",
+        "native_oplax_total_duality.lp": "c3bd8ba8fe19a3278c8f1c6364ef11c02af018778fd855fa9cb41f62510e1683",
+        "native_oplax_weakened_section.lp": "c72ef814fba5f92e1cf57a2e7087b3505ec6b0059ecaf33df58699d269103537",
+        "native_pathout_dual_source_units_final.lp": "ff250ebc80ca78074c309699354a5086daeca8aaa4a8169de3a00394fcff1da0",
+        "native_pathout_hom_controls.lp": "b5b79d737ddc24edbd87d46034ebcd309588a7244d4b487d12f507ea8a26ddbf",
+        "native_pathout_hom_higher_pending.lp": "c02d7aa590b11c538aa4b9ea08016d78f9e675ebff31e2b3d298fe3487bdc990",
+        "native_pathout_identity_hom_action_semantic.lp": "c4b4ee6e2374adeb1c4b74a1ecb0a417d49b28cd06a8565748fa3c1628e685f7",
+        "native_pathout_identity_hom_pending.lp": "23b0cb3c5b31218bb5aecea9a33e772391c486a84c80ac6cede8fbe9dc39e2b9",
+        "native_pathout_identity_hom_qualified.lp": "52fbbb41ccad941ea835be5e7652e731c6c02b786ed8cb2de2e6827508f72a92",
+        "native_pointed_observer_data.lp": "c8d60d0aefbc3d3e3e7485cf27d37345c81b29ec26a46fd00dd8e880d1535f92",
+        "native_pointed_section.lp": "b4b3175559463eeb2a4bf3229312a19adf195d602f431983755238f2b2b8a26f",
+        "native_positive_total_postcomp.lp": "fc491484766ef6815fa4bf471dab64bb1108957e65f79ebea2bdc72a1c239e3a",
+        "native_postcomp_capped_higher_derived.lp": "6471362eb0152392a3830893197bd3c2f6baed8fcb6956a6cd31ee70e6411e43",
+        "native_postcomp_image_proof.lp": "d7dd8eeb00ae57c673771e97d7b1d9737844dddcb02f3eb296714b5e8bf531cd",
+        "native_postcomp_input_unit_controls.lp": "638767a05ae8adaccb71e279cdb68f5ad010bd60575c28dc1aebeb2f0d73784b",
+        "native_postcomp_integration.lp": "bfbcddf3badf28d399ce1b5d64040eec0f819c0064d64e9790917ac8b96450dc",
+        "native_postcomp_overlap_controls.lp": "0e7b790e919d9d940f16816f5dedc21cec8832d7e5729f1ef4d181f9af3d5498",
+        "native_postcomp_projection_controls.lp": "d2adfbffe6092584ee3614ffc3c98155656d30eefc18f0385591a60643f07393",
+        "native_postcomp_projection_qualified.lp": "73e67007ecd09a06636c0d3da30c4c06db77b348a73da514fee99c99d5e72f87",
+        "native_postcomp_qualified.lp": "01d1671b27bdb2db45a718e4dd9aeb8ad92a2f18ff3b493edd3256f241c9b90a",
+        "native_postcomposition_laxity.lp": "f41207e008ae26d063555d22fe95626f6e218f88612b30b01047d932bf786785",
+        "native_postcomposition_owner.lp": "3bebc97980ac29de09c7e8677d22f66e2e1daafca18d10015bb6c39e283fc6e6",
+        "native_pre_leg_whiskering_controls.lp": "0191261aef5d2bda9d95c5742a1e78bc019d6aa8d3a9288ea0358a5523132432",
+        "native_pre_leg_whiskering_proofs.lp": "afd1bbd1c170e1378683dd740eb66c97bd0ce6ebcecbb1ffeb00cc6b82ef9851",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_product_unit_projection.lp": "26e5e2a9e2dca06878f011a36535f610ee0fabcab935ce89940611c8a03759cb",
+        "native_prof_fixed_source.lp": "6e81f46b2b43a3ba4ffe8d17eb49120917c0c419de513dbc0472271088bfc5c8",
+        "native_prof_fixed_source_view_controls.lp": "db7445332982685a797daebe075bc79e867ef739388a846206c52bd21695f8fa",
+        "native_recursive_simplex_coefficients.lp": "d5a48aa66fcec522df2a02c54106c425f79e37c6a13820c4dba7b1fb8d7f9e17",
+        "native_recursive_simplex_filler_functors.lp": "af674d338c2d56313637b316467b90c3dd69236edb4fd58233ca57ab37855e47",
+        "native_recursive_simplex_observations.lp": "b06ae307b503a6510165256057b7d59a6737a22545b5fe0ce0f4b236fb5364ff",
+        "native_recursive_simplex_step.lp": "933dd10067fbc2fecbadc004f7d8cdf6b46600aeb8e9507bd9c2232b1796ac5d",
+        "native_reused_unit_controls.lp": "926e85e1cfc6a510a250dd28da4b5e0d69a0c01bffcece11be4a1f585f57b4c2",
+        "native_reused_unit_noncollapse.lp": "db71c8f2618e61112ce7cbf44d2dc4fd0a68e678dc442fbf70c9f8a7535a5f61",
+        "native_reused_unit_overlap.lp": "450d33d47bada8dc57c71a0d2a2854da3104e195e806fdd3a35ad7390091c84e",
+        "native_section_alias_complete_controls.lp": "0cfea3da55dcb518d4576c46a9f76eb9b744ad9e8e152d26c9950f5d2e583cd2",
+        "native_section_alias_integration.lp": "85b85b2c3b2f9f3ae78c782d58838a873b35214604b6cf2ab94163f5843a439b",
+        "native_section_alias_observations_core.lp": "319a558d5577bfca88fae053475017989b2080cd2647be104d0df46d44a019a4",
+        "native_section_alias_qualified.lp": "f98ce13b4c477ae90dd310affc388e30432ce8d7fdab3786bdff34d322d0b909",
+        "native_section_index_pending.lp": "9b506db1314c4b8931202711cd8e615624b5f4aab42aaf5b4ae31e322dfa05a4",
+        "native_section_intrinsic_root.lp": "14735c21460dc64e210aaef8a4ceaa4736a0d9a1b445dffcaf31e3d12ce3eced",
+        "native_section_postcomp_before.lp": "ed315158b166c851a8efce2f768d1129d15ccabd22f58f84065c5148b4e180a9",
+        "native_section_postcomp_controls.lp": "20bbed467ac7e9f868e63cce659173fce7d3bce90cdde3114e8a7e7c7531ac72",
+        "native_sigma_apex_fibre_qualification.lp": "1ac33b2cadbbb1e95d7f890d42caa8122512ebcfb1ab364dcccb104310b7ebe9",
+        "native_sigma_base_elimination.lp": "c24f5b5479c68ad87cc51c41a6cbf71fc513ddd7ece19793d9f0c23330259abf",
+        "native_sigma_cocone_base.lp": "e84ec0b7d900626abdc17b931ee9be07d435f411954a6d6d34d484094463b500",
+        "native_sigma_cocone_projection_controls.lp": "5a5966d34a20a947d7c238fff346c3a1c75dcd8c743682e43e9faccf384f2023",
+        "native_sigma_coefficient_projection.lp": "84d0f97044a71a3a6745cf44e927d1b02cfeb886199ef7db71fc118842e55983",
+        "native_sigma_coefficient_total.lp": "cbd5cab0613f7bf8eda99067210ecf4c2be0e2e1d3afa642bab156f318470813",
+        "native_sigma_constant_projection_controls.lp": "0016d0cdf50cb3aaeb0bd65572579b1b42d0f4aa138c51b77e63f79206fa01f5",
+        "native_sigma_diagram_total.lp": "11f0a969c9fdeb560a11b71e6d1fa84446f7e50e9f1b0eb0bc03ad468b433a76",
+        "native_sigma_identity_compute.lp": "1a1c8ddba2ed7148b364907157d420a5f2539f8bfd7f5ec8d520e6fec15c277b",
+        "native_sigma_identity_derived.lp": "ef30085d8249fcfecc282c39b5aff093076537f4f0aa49e5ed26dc1b3ddd34dd",
+        "native_sigma_identity_integration_interactions.lp": "28b771b59f0eb75bf7ae896bda72f8ca7eb88d0ba5ab363be6440e40b9461fb8",
+        "native_sigma_identity_interactions.lp": "08f1300d0b53a2071a1f32fb0868f8e194bba033a68a57771602cb58ccae9823",
+        "native_sigma_identity_negative.lp": "387d87df5b4c3a8945f40db121db5a99d8a06c18ceaada04904421d042633f65",
+        "native_sigma_identity_qualification.lp": "39e32fa28cf17e4dcfdfa1582cf62ccce3bbaeaf2700bc5453a194332693f060",
+        "native_sigma_inclusion_controls.lp": "2afcba40ab59f204973aee6f13767032763a72a99147dfddab23c8d872226006",
+        "native_sigma_inclusion_higher.lp": "b99f7dd7b9947e413bde806b14ffc0c4076c425f0cd0d3e57f65155af5dabe48",
+        "native_sigma_inclusion_parity_units.lp": "9e59a7c7de9eb94d41e16a54113302360aa146d2782c5484a5a7a1cc88e80406",
+        "native_sigma_inclusion_units.lp": "1e1eaae8f24c6668dcd241f66055679f945116180ba72f42ca8ac741b96d44b7",
+        "native_sigma_intro_family.lp": "1a8761c898b3f487b341ca8c702802b09b6ca36974879175d6a92fbd1ff6d412",
+        "native_sigma_intro_projection_controls.lp": "261c47ffbf766de5ca1fbb65524fb22a1b1ecd823fe246a0b8a8437d37419c04",
+        "native_sigma_intro_projection_derived.lp": "59ac670dc97bdddd442b1af534bae91c40a426e2737b1e82a804308caa8561ab",
+        "native_sigma_intro_reconstruction.lp": "a4f3aaded5d19e86ad74d60e4147ff640a09b3d87d0200008725769b600f6c1a",
+        "native_sigma_intro_whole_unit.lp": "edb8bea4202ce815b240bcc499b6f216e4dd152d32c7b7c238d8aafa4455b1f0",
+        "native_sigma_map_identity_proof.lp": "6015257ea28b9a1196a2b3a227c78a66c9c0f950a72e00b6d1d2e216c69d9ed4",
+        "native_sigma_native_restriction.lp": "53e8b6aaf0c206d5a4fc00771373a0d37a13fd80c9b92c8eb29660ba2a839cae",
+        "native_sigma_native_restriction_controls.lp": "9c6a9cd54e1edef07b5bbc0fc186a33b45fd2b21c6929f5bb976fe9dd4948d82",
+        "native_sigma_negative_projection.lp": "23dd6634ac4dc97fb7e6dff75237d0929b2e52e111c77eba48a49554f890049d",
+        "native_sigma_negative_projection_comparison.lp": "802e4ee641880a7f860c3ce6473e1cea333ebc3ed900182a3c1467ada18edc8a",
+        "native_sigma_restrict_action.lp": "daea5539a371e9adcd8d6f18f4a0304a414b891007df86d9971738928c464164",
+        "native_sigma_restriction.lp": "c3dc92f77681642c9c7d713557b208ab3c86aa84bdcde44e927d570cd2353634",
+        "native_sigma_restriction_identity.lp": "57e4048fe275ff6d9586ec6c15f585331e10a1cf92f2872871aeaa4c6540ac1a",
+        "native_sigma_restriction_integration.lp": "09b672cb4abd7ee5ae13dfa1a85b03b657ee438d7b9adbb452f508536dfea332",
+        "native_sigma_restriction_reassembly.lp": "1a5d33d1e538768cd6768986034acce34789d3b042006dc05cbc54bac46ef577",
+        "native_sigma_terminal_elimination.lp": "42387d42d3ae2a49de593156589c2dd4f791135127b82697f0a7b7cf208c9b8d",
+        "native_sigma_terminal_intro_whole.lp": "d15335871354ced0e089e78e84e744bba76677f0367c82a7f6b61254f4c60c99",
+        "native_simplex3_producer.lp": "f3e5e680c95312b1514e125df4cea18c0f5d6f079048004c753373457c6665fa",
+        "native_simplex_core_baseline.lp": "f06dcbdb828eb664e1f10112e91555701a3c77c0f66195b299dade7f44cb553d",
+        "native_simplex_triangle_controls.lp": "986e91a134caf05bee7c82b53a34535686f878f2d343a1d0e51cbd39c1905515",
+        "native_simplex_triangle_faces.lp": "6360dd804824adbbe9687dfa38455a9628f748a376f4fc89ec7c979d0a4adb08",
+        "native_simplex_triangle_total.lp": "3cb2b87dc7cae1e16d0af75b0e5cab67293d676da14d0aa8cd30b6e49bbd0e76",
+        "native_simplex_triangle_visible.lp": "42679d693313da4499721c0e3178f2a76b03549b849f9d92de15f8515d7f5314",
+        "native_strict_cell_integration.lp": "8680bf93d98c6c27719d4cb0ec43ba230c008b6af4a3a892c17d6edf90c93400",
+        "native_strict_curve_controls.lp": "5c94bb2025b02ab814fc78f6871067e47f84722e113a2564ad4885bd8cdca3d5",
+        "native_strict_index_cell_controls.lp": "97f03e4b1b7656a4c8645a9af26dbc7d1a891d03fb0af01cbf058850d72ba3c2",
+        "native_strict_index_integration.lp": "c0726e0845469541b57d2bdce89b7a5a5be9472d6ddf2ee67c30ad025f50232d",
+        "native_strict_index_profile.lp": "63246e213050f4ad9117e997ccce07f8526ec3ca35c2863f0e294d20740e3ae2",
+        "native_strict_index_square_derived.lp": "79ae865c7e4c64ea35b800bafbd55394b5b1d507c159f3b8fa2df26271535e8e",
+        "native_strict_index_square_qualification.lp": "64f73a08e0d95038457635da58a63130a6f6c7297048399a4e170c254c60effb",
+        "native_strict_laxity_controls.lp": "b93e238a48ca62d4352d8b2ed78390d1dd52e2e2ceb9c9dc33c5c9532176bdea",
+        "native_strict_laxity_pending.lp": "f735658650e39937939ea402004d0d693f15e03292cf8981260a9c3c894d44da",
+        "native_strict_transport_curve_derived.lp": "fb724bdd8bc7c20b8190b8cd1a6295daa77ea4d2db9bd45423b2b50b165fa374",
+        "native_strict_transport_curve_pending.lp": "1ac9c68be91e2591eff5814e374445dd39bd64893bbfd3c3d9ee0680faa793cc",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_target_transport.lp": "8a9e79de36be109a827325ede43a49942c3fd0cb551bfa6907591584b8747e81",
+        "native_terminal_valued_comparison.lp": "38e1d4738da5234855ca185e897a010f0f57e35e02123da6d75da2152aa5f172",
+        "native_total_duality_integration.lp": "d3b91d1b4254a3e23bf5e380272192682f079502ea3430b90434d407c852b23d",
+        "native_total_duality_qualified.lp": "e898decf680fc6161b6f4b08aec8f24349ccc2c99057fc0a85394c80af68a838",
+        "native_total_endpoint_controls.lp": "658d069f10bd3e47603c4b911102fcbaaebd7a4df2a817c7b8bb699716e8fe79",
+        "native_total_hom_arrow_path.lp": "f55431d892a3bd9bdbefaf8edeef2a65b7de83b077b2866f0b234dc24a2b52b5",
+        "native_total_hom_family_controls.lp": "b4f8afa2a4aed9d5f428b3019e5d794b0fee4727ff1444ddd89aa4c9ac4586d5",
+        "native_total_hom_family_pending.lp": "7e01e04bca26e6b3af9b95d82b7af630672c88b8c46eb5bd60505094df0bfdd4",
+        "native_total_laxity_pending.lp": "b5fd60ecbce91db3a34db58d7f0ec863263942b5aaee5932f59423c3acb44f8b",
+        "native_total_precomp_context_controls.lp": "49452b3db270e1aac76778fbbf5491133d7ed0217b04f4ba2d91a59ba02deeef",
+        "native_total_precomp_context_refl.lp": "d63d09705f9e4ef1d921c4c8b6006d050c9898bb963d747c74b1ccec78aebf7f",
+        "native_total_precomp_generic_paths.lp": "5b176f6fe6f9a28a157fd427976b74ce9da103d77ceaa4263e4584ea900ec6c9",
+        "native_total_precomp_projection_controls.lp": "af104bd8501659b64fe0a1436d5076ca1531c5872c8af7d178eb4a77e6961d8e",
+        "native_total_precomp_projection_pending.lp": "04979e47d34eeed0e0b5863f34a97ee6986fa49d64c569e449786bb7f7231cae",
+        "native_total_whisker_actual_pending.lp": "44d10781283a7a3bd96d0a8e7f0752634ae2b0905ecd02e17e8a9a60505611aa",
+        "native_total_whisker_boundary_paths.lp": "25fab4c760c4004f9890bfc6192aa453ba8e1aba9a80a868135b23d478a2e603",
+        "native_total_whisker_context_integration.lp": "70d3e29e35de106ea86ef644f74bc81f7c30bf064743cb102a1dc5479434d026",
+        "native_total_whisker_reference.lp": "3b78925c568d2675b4beaff884e360a891a16338d999176a7475707a96c990ca",
+        "native_transport_controls.lp": "4088a4cbd21bf3181a12bc49f901629329d5bcbc85bf601f9da064297885d726",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44",
+        "native_vertical_laxity_core_import.lp": "7161d53b3cdd176aff8d35376aa40df41274345d0b75f2087f8c5b2162a4e76b",
+        "native_vertical_laxity_integration.lp": "bd713564331dfd5de1d698485015cde1061e6937e01cf8034dbb633415153717",
+        "native_vertical_laxity_pending.lp": "8f14ebb486803ff95b1ef4f89f3885d997b9b6818a1ec6f3f6f05a8ebeede943",
+        "native_vertical_laxity_qualified.lp": "8b1004011540ea3ceffdb7dad598afba5544645d91b3c8d06a53f924952a52be",
+        "native_vertical_laxity_units.lp": "c6e3ad730560a909daabf97e4bdf0ed40ea2711a71fe1423f403a902f9166a1d",
+        "native_walking_observer_prefix.lp": "02c3e23ebe3f68043704da6f275b36990cfcf1961bb4e7ab3a9135a4ec4fb939",
+        "native_whisker_context_actual.lp": "2a20bea5282eb78081b44aee7c58a3e95f1f701ea274e82ec416c87498b5362c",
+        "native_whisker_positive_boundaries.lp": "74bca317efe6cc3fb14811676efa520dbc66ec7645811bd6f0aa958e45ee1c25"
+      },
+      "qualification": "Qualified coupled proof-time support and exact whole intrinsic formation. No whole/capped runtime extraction candidate is included; native inverse and unit-observation issues remain open.",
+      "warningComparison": {
+        "baselineReceipt": "20261105T204955Z-9c0777f427db4e6186c56ef6fbd64566",
+        "mappedInsertionLines": 44,
+        "insertionOriginalLine": 14168,
+        "sameInventory": {
+          "categories": true,
+          "locations": true,
+          "term_heads": true,
+          "rule_families": true,
+          "parser_issues": true
+        },
+        "categories": {
+          "replaceable pattern variable": 181,
+          "unjoinable critical pair": 2802
+        },
+        "parserIssues": {}
       }
     }
   },
@@ -888,7 +1806,13 @@
       "whisker-projection-actual",
       "whisker-cell-inferred",
       "whisker-cell-explicit",
-      "whisker-whole-boundary-paths"
+      "whisker-extraction-prewhisker",
+      "whisker-prewhisker-unit-trace",
+      "whisker-extraction-horizontal",
+      "whisker-horizontal-unit-trace",
+      "whisker-horizontal-reference-trace",
+      "whisker-native-prewhisker",
+      "whisker-native-normalization"
     ],
     "nativeInverseProved": false,
     "operatorIdentificationAdopted": false,
@@ -896,9 +1820,18 @@
     "selectedProofModes": [
       "proof-support",
       "whole-whisker",
-      "whisker-positive-boundaries"
+      "whisker-positive-boundaries",
+      "whisker-generic-paths-before",
+      "whisker-context-actual",
+      "whisker-context-integration",
+      "whisker-whole-boundary-paths"
     ],
-    "totalPrecompProjectionViewAdopted": false
+    "totalPrecompProjectionViewAdopted": true,
+    "projectionViewScope": "Qualified only as non-library audit proof-time support in whisker-context-integration; no production promotion or runtime extraction change.",
+    "contextViewsAdoptedInAudit": true,
+    "productionPromoted": false,
+    "activeComparisonMode": "whisker-context-integration",
+    "selectedComparisonCoreSha256": "134c7406d2cce8a617c53bb0b03045e741c3ff0afff8324d8ae17bc029cf807c"
   },
   "diagnosis": {
     "wholeOperator": "The existing Cartesian and ordinary total-duality mapping presentations do not compare on the accepted source. The broader inserted compatibility views were not retained.",
@@ -908,10 +1841,12 @@
     "native": "The isolated native diagnostic deliberately omits the already-failing unit reviewer, retains the original higher-input noncollapse control and the original reconstruction equation, and still fails that equation. This is diagnostic evidence only, never a qualification pass.",
     "wholeWhisker": "The whole reference is derived from the existing precomposition telescope, fixed prewhiskering and total duality. Its identity observation is the original extracted naturality cell; its general component is actual horizontal whiskering. An unrelated parallel cell is rejected.",
     "positiveBoundaries": "Both complete pre-dual boundary factorizations have proof bodies using existing mapped-precomposition and strict-functor intertwining paths; no rule is added.",
-    "wholeBoundaryConversion": "The two exact intrinsic equations are proved in the isolated total-Hom transport-view candidate. That view is an explicit projection comparison of the checked whole dual-Hom family, not a result inferred from objects. Proof composition does not supply runtime or proof-time conversion automatically: the direct intrinsic term still fails at the two composites.",
-    "explicitProjectionProfile": "The scalar experiment needs explicit total-dual domain and codomain at fapp0/tapp0_fapp0. Leaving these inferred introduces invalid Hom=O(Hom) constraints. The explicit retry removes those constraints but does not resolve the two genuine endpoint comparisons."
+    "wholeBoundaryConversion": "The generic accumulation and contextual intertwining proofs pass before their two comparison views. Those views plus the total-Hom projection view type the whole intrinsic constructor without equality inputs; their coupled scope passes. This resolves the previous whole-boundary conversion gap only.",
+    "explicitProjectionProfile": "The scalar experiment needs explicit total-dual domain and codomain at fapp0/tapp0_fapp0. Leaving these inferred introduces invalid Hom=O(Hom) constraints. The explicit retry removes those constraints but does not resolve the two genuine endpoint comparisons.",
+    "runtimeObservationBoundary": "The fixed-precomposition body preserves the inherited strict total-dual unit but fails whole base-identity normality. Identity-first horizontal composition produces that whole normality form, but the actual intrinsic extraction regresses the inherited strict unit. Its direct reference components still compute to the correct original strict cell. These distinct observation routes require a small owner-position investigation; no global identity change is justified.",
+    "nativeWhiskerRetry": "The original-body diagnostic retains the original higher-cell noncollapse control and still fails native reconstruction. Its printed residual equals the earlier accepted-runtime residual byte for byte. A full normalization trace then failed allocation under the unchanged 2 GiB cap; there is no resulting normal form and no mathematical counterexample."
   },
-  "next": "Use the checked whole boundary proofs to qualify conversion at the existing intrinsic extraction/composition owners, retaining all original data and explicit dual projection profiles. Then check whole-first/capped-first observations, the existing total-dual unit and original native higher-cell consumer. Do not install a proof cast, supplied inverse, global identity change or object-only substitute. The projection-view candidate is not yet selected.",
+  "next": "Use whisker-context-integration as the accepted comparison-only baseline. Reproduce the frozen runtime variants only for bounded diagnostics: isolate direct reference, whole intrinsic and capped intrinsic observations on the same strict input to locate the unit discrepancy. Resolve that concrete projection-order interaction before retrying original native higher-cell reconstruction. Do not repeat full native normal-form expansion, infer missing rules from printed unreduced terms, supply an inverse or alter global identity anchors.",
   "proofWarningComparison": {
     "baselineReceipt": "20261105T210644Z-889e7a5c0b204474959f5fdbd36d80da",
     "qualifiedReceipt": "20261106T000159Z-f476015e9ef64f5ba2012982ed52217f",

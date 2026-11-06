@@ -1,7 +1,7 @@
 # Total-duality extraction review
 
 Date: 2026-11-05
-Status: whole whisker construction and boundary proof support qualified; intrinsic conversion remains open; no runtime change adopted
+Status: exact whole intrinsic formation and coupled comparison support qualified; runtime extraction and native reconstruction remain open
 Parent: [strict-input intrinsic index cell](../strict_index_cell/README.md)
 Evidence: [checked inputs, operations, outcomes and receipts](verification.json)
 Native audit runtime baseline: `ca3c7ad3`; unchanged by this review
@@ -116,7 +116,8 @@ proof bodies: **8 inputs in 49.708s / 278,876 KiB**, receipt
 the insertion's line shift. This is a declared action-level projection view
 of the whole family equation, not a theorem inferred from object values.
 
-**Direct intrinsic formation still fails at the two composite boundaries.**
+**Before the context views below, direct intrinsic formation failed at the
+two composite boundaries.**
 Having their proof bodies does not automatically make those expressions
 convertible. The scalar attempt also needs explicit total-dual categories
 at `fapp0` and `tapp0_fapp0`: the inferred version introduced invalid
@@ -125,12 +126,68 @@ but leaves the two genuine endpoint comparisons. These failures are
 preserved as `whisker-actual-before`, `whisker-projection-actual`,
 `whisker-cell-inferred` and `whisker-cell-explicit`.
 
-Next qualify the required comparisons at the existing intrinsic
-extraction/composition owners, using these whole proofs and retaining all
-data. Then check whole-first/capped-first observations, the existing
-total-dual unit and the original native higher-cell consumer. No extraction
-rule, global identity change, operational proof cast or inverse is adopted.
-The exact native reconstruction remains open.
+## Generic context views and exact intrinsic formation
+
+The two missing context comparisons now have generic proofs before their
+views are installed: total-dual precomposition accumulation, and the
+strict-functor intertwining equation followed by a fixed arrow. They are not
+restricted to components of a particular transformation. Their proof-time
+views retain the full acting functor and every arrow; changing the composite
+arrow or the retained fixed arrow is rejected by the controls.
+
+With these two views and the total-Hom transport projection, the derived
+whole comparison **has the exact existing intrinsic source and target**.
+Its definition contains no equality argument or cast. The focused
+`whisker-context-actual` scope passes in 52.256s; the earlier generic proofs
+pass in 46.954s without the two new context views.
+
+The coupled `whisker-context-integration` scope passes **244 inputs in
+202.028s / 1,539,312 KiB**, receipt
+`20261106T012649Z-38e3eb5fcff041de8bb2005490e95ea5`. Its complete warning
+inventory matches the preceding coupled scope after mapping the 44 inserted
+lines: 2,802 critical-pair reports, 181 replaceable patterns, no parser
+issues. The preceding scope had 233 inputs and took 160.241s; these are
+different cumulative scopes, not a controlled performance comparison.
+The explicit 300s/2GiB coupled profile and all safeguards are unchanged.
+
+This qualifies **non-library audit comparison support**, including the
+previously unselected transport-projection view. It does not install any
+runtime extraction rule or promote production source.
+
+## Runtime attempts and the remaining observation issue
+
+Two runtime candidates use that now-typed whole comparison at the existing
+whole and capped intrinsic owners. Both preserve subject reduction, but
+neither is selected:
+
+- The original fixed-precomposition body preserves the inherited strict
+  total-dual unit and the general identity observation. Whole base-identity
+  normality fails: the result retains a `TotalOp_transf` of an identity at a
+  stable precomposition object, while the expected endpoint uses composition.
+- The alternative uses the existing identity-first horizontal composition.
+  The whole base-identity forms then agree, but the inherited strict unit
+  fails: the actual extraction gives identity at opposite postcomposition
+  instead of the original off-diagonal action. Direct positive and total-dual
+  reference components still give the expected original strict cell. Thus the
+  direct-reference and intrinsic observation routes must be isolated; changing
+  the global identity convention is not justified by this result.
+
+The original-body native retry retains the original noncollapse control and
+fails reconstruction in 110.988s, receipt
+`20261106T011548Z-234edb8d541240dfa7f8ad0c56ba9f7f`. Its printed residual
+equation is byte-identical to the accepted-runtime failure. This printout is
+not a normal form and does not by itself identify a missing computation.
+A separate full normalization diagnostic failed allocation under the unchanged
+2GiB cap in 143.629s, receipt
+`20261106T012129Z-cb4af1beb12242258cd50c0a61157a84`. It produced no completed
+normal form and supplies no mathematical counterexample.
+
+Next compare the direct reference, whole intrinsic projection and capped
+intrinsic projection on the same strict input in a small scope. Resolve that
+concrete observation-order discrepancy before another native reconstruction
+retry. Do not repeat full native normal-form expansion, infer missing rules
+from unreduced printed terms, supply an inverse or change global identity
+anchors. Production, main and the accepted runtime remain unchanged.
 
 ## Replay and ownership
 
@@ -145,6 +202,7 @@ python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/t
 python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/total_duality_review/replay.py --mode native-isolated --assemble-only
 python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/total_duality_review/replay.py --mode whole-whisker --assemble-only
 python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/total_duality_review/replay.py --mode whisker-whole-boundary-paths --assemble-only
+python3 emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/total_duality_review/replay.py --mode whisker-context-integration --assemble-only
 ```
 
 The 180s/2GiB focused profile, serial guard, 64MiB file limit, no-swap policy

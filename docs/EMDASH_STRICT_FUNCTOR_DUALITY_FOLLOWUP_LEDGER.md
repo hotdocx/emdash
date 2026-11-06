@@ -112,21 +112,28 @@ and the isolated native retry still fails the original higher-tail equation.
 Changing the identity anchor did not repair that regression. The accepted
 audit runtime remains the ca3c7ad3 source; no candidate rule is promoted.
 
-The same review now constructs the whole total-dual comparison by whiskering
-the original extracted naturality cell, with f internal. Its arbitrary-arrow
-component, identity observation and unrelated-cell control pass on the
-unchanged runtime (**4 inputs, 62.411s**). Both pre-dual whole boundary
-factorizations are proved (**5 inputs, 56.810s**). An isolated total-Hom
-transport-projection view supports proofs of both complete dual boundaries
-(**8 inputs, 49.708s**), but direct intrinsic formation still fails at the two
-composites. That view is not adopted. Explicit dual categories remove the
-scalar inference ambiguity; they do not solve the endpoint comparisons.
+The same review constructs the whole total-dual comparison by whiskering the
+original extracted naturality cell, with f internal. Its components and unit
+retain the original cell. Generic accumulation and contextual intertwining
+proofs now justify two comparison views; with the total-Hom projection view,
+the whole constructor has the exact intrinsic boundaries without equality
+arguments. The comparison-only coupled scope passes **244 inputs in 202.028s /
+1,539,312 KiB**, with the same mapped warning inventory as the preceding
+scope. These views are qualified audit support, not production promotion.
 
-Next use those whole proofs to qualify conversion at the existing intrinsic
-extraction/composition owners, then check whole/capped observations, the
-retained total-dual unit and the original native higher-cell consumer. No
-runtime rule or operational equality argument was added. The broader operator
-identification remains separate; no inverse is supplied.
+Neither runtime extraction candidate is selected. Fixed precomposition fails
+whole base-identity normality; horizontal composition restores that form but
+breaks the inherited strict total-dual unit. Its direct reference component
+still computes correctly, isolating an observation-order issue. The native
+retry still fails with the same printed residual; full normalization failed
+allocation under the unchanged 2GiB cap and produced no normal form.
+
+Next compare direct-reference, whole-intrinsic and capped-intrinsic
+observations on the same strict input in a small scope, then retry the native
+higher-cell consumer. Do not repeat full native normalization or infer a
+missing rule from an unreduced printout. No runtime rule, global identity
+change, operational equality argument or inverse is adopted. The broader
+operator identification remains separate.
 The [preceding fixed-postcomposition repair](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/postcomp_extraction/README.md)
 remains qualified at its recorded source boundary.
 

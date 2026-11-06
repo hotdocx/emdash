@@ -1,0 +1,39 @@
+/* Whole and capped projection routes, with the retained total-dual unit. */
+require open emdash.native_strict_index_cell_controls;
+
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X Z Y : τ (Obj A)) (g : τ (Hom A Z Y)) ⊢
+ @tapp1_post_laxity_transf (TotalOp_cat A) (TotalOp_cat B)
+    (@TotalOp_func A B G) (@TotalOp_func A B F)
+    (@TotalOp_transf A B F G epsilon) X Y Z g
+ ≡ @native_total_whisker_actual A B F G epsilon X Z Y g;
+
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X Z Y : τ (Obj A))
+ (g : τ (Hom A Z Y)) (f : τ (Hom A Y X)) ⊢
+ @tapp1_post_laxity_cell (TotalOp_cat A) (TotalOp_cat B)
+    (@TotalOp_func A B G) (@TotalOp_func A B F)
+    (@TotalOp_transf A B F G epsilon) X Y Z g f
+ ≡ @tapp0_fapp0 (TotalOp_cat (Hom_cat A Y X))
+    (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X)))
+    (@native_total_whisker_lhs A B F G epsilon X Z Y g)
+    (@native_total_whisker_rhs A B F G epsilon X Z Y g) f
+    (@native_total_whisker_actual A B F G epsilon X Z Y g);
+
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (Z Y : τ (Obj A)) (g : τ (Hom A Z Y)) ⊢
+ @native_whisker_laxity (TotalOp_cat A) (TotalOp_cat B)
+    (@TotalOp_func A B G) (@TotalOp_func A B F)
+    (@TotalOp_transf A B F G epsilon) Y Z g
+ ≡ @native_total_laxity_value A B F G epsilon Z Y g;
+
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X Y : τ (Obj A)) ⊢
+ @tapp1_post_laxity_transf (TotalOp_cat A) (TotalOp_cat B)
+    (@TotalOp_func A B G) (@TotalOp_func A B F)
+    (@TotalOp_transf A B F G epsilon) X Y Y (@id (TotalOp_cat A) Y)
+ ≡ @id (Functor_cat (Hom_cat (TotalOp_cat A) X Y)
+      (Hom_cat (TotalOp_cat B) (fapp0 G X) (fapp0 F Y)))
+    (@tapp1_func (TotalOp_cat A) (TotalOp_cat B)
+      (@TotalOp_func A B G) (@TotalOp_func A B F) X Y
+      (@TotalOp_transf A B F G epsilon));

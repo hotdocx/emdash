@@ -1,0 +1,18 @@
+require open emdash.emdash3_2;
+flag "print_implicits" on;
+flag "print_domains" off;
+
+compute λ (A B : Cat) (F G : τ (Functor A B)) (epsilon : τ (@Transf A B F G)) (X Y : τ (Obj A)),
+ @tapp1_post_laxity_transf (TotalOp_cat A) (TotalOp_cat B)
+    (@TotalOp_func A B G) (@TotalOp_func A B F)
+    (@TotalOp_transf A B F G epsilon) X Y Y (@id (TotalOp_cat A) Y);
+
+compute λ (A B : Cat) (F G : τ (Functor A B)) (epsilon : τ (@Transf A B F G)) (X Y : τ (Obj A)),
+@id (Functor_cat (Hom_cat (TotalOp_cat A) X Y)
+      (Hom_cat (TotalOp_cat B) (fapp0 G X) (fapp0 F Y)))
+    (@tapp1_func (TotalOp_cat A) (TotalOp_cat B)
+      (@TotalOp_func A B G) (@TotalOp_func A B F) X Y
+      (@TotalOp_transf A B F G epsilon));
+
+compute λ (A B : Cat) (F G : τ (Functor A B)) (epsilon : τ (@Transf A B F G)) (X Y : τ (Obj A)),
+@native_whisker_laxity A B F G epsilon Y Y (@id (TotalOp_cat A) Y);
