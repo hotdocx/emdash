@@ -23,6 +23,15 @@ thereby become a passing computation. Remaining all-degree and same-index
 nerve work continues through the new interface, with those implementation
 qualifications retained.
 
+The first all-dimensional consequence now checks: the existing cubical Nat
+recursions have both whole round trips in their iterated-walking presentation,
+with actual inverse data and whole parameter-diagram reconstruction. The
+[cube continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/README.md)
+adds definitions and proofs only; it does not alter the encoder/decoder or
+add a dimension-specific rule. This is concrete evidence that the selected
+structural boundary supports progress beyond the original normalization loop.
+It does not yet establish the geometric closure or simplicial inverse laws.
+
 Retain strict functors, conventional lax transfors, the admitted Cartesian
 coefficient and the existing direct Homd architecture as the working design.
 The present failures do not establish a need for another universe, a return

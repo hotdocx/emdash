@@ -15,12 +15,28 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
-| Cubical | Whole native/geometric maps at every dimension; both zero inverses; variable-dimensional iterated-walking retraction; nonidentity higher-cell consumers. | Whole native walking reconstruction and mixed-evaluation/positive closure cancellation with the actual maps. |
-| Simplicial | Internal Nat recursion, whole map action and 3-cell filler functors; parameterized join cone, negative Sigma/diagram comparison and canonical native-arrow diagram; triangle connecting map and Ψ retained. | Whole join realizer and internal all-degree encoder now check, with explicit Cartesian parameter admissions and a 3-cell consumer. Whole reverse-side cone and typed cell readback now check. The whole reverse join map and actual output diagram/edge/cell readback now check relative to explicit structural coherence. Internal all-dimension reverse recursion and actual triangle/filler readback also check. Return to whole reconstruction and the cubical walking/mixed-evaluation gaps; retain unit/coherence, realization-cell, Ψ-to-Φ, inverse and index obligations. |
+| Cubical | Whole native/geometric maps at every dimension; both zero inverses; both variable-dimensional iterated-walking inverses and actual inverse data, relative to the selected generic eta; nonidentity higher-cell consumers. | Mixed-evaluation/positive geometric closure cancellation, then common-index coherence with the actual maps. |
+| Simplicial | Internal Nat recursion, whole map action and 3-cell filler functors; parameterized join cone, negative Sigma/diagram comparison and canonical native-arrow diagram; triangle connecting map and Ψ retained. | Whole join realizer and internal all-degree encoder now check, with explicit Cartesian parameter admissions and a 3-cell consumer. Whole reverse-side cone and typed cell readback now check. The whole reverse join map and actual output diagram/edge/cell readback now check relative to explicit structural coherence. Internal all-dimension reverse recursion and actual triangle/filler readback also check. Use the now-qualified shared walking inverse to address whole join reconstruction; retain unit/coherence, realization-cell, Ψ-to-Φ, inverse and index obligations. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
+The [iterated-walking cube continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/README.md)
+now derives the missing native-side round trip at arbitrary internal n, using
+Nat induction and the selected walking eta. Together with the retained first
+round trip it gives IsoEvidence/OmegaEquivAlong with the original decoder and
+encoder, and reconstruction of whole K-parameter diagrams. The 52-input
+construction scope passes in 334.478s / 1,177,616 KiB at 450s/2GiB; the new
+induction itself has no command above 0.5s. There are no new primitives or
+rules, and all 44 shared inputs match the selected structural parent exactly.
+This closes the iterated-walking inverse gap, not the separate geometric
+mixed-evaluation/closure, simplicial inverse or common-index obligations.
+The coupled 57-input scope passes in 335.206s / 1,180,680 KiB at the same
+450s/2GiB profile, including the retained tensor-square and higher-input
+consumers. Warning families match the construction scope exactly. Continue
+with `cube_structural_eta/replay.py --mode integration`; its assembly retains
+the whole structural parent and adds this proof-only extension.
+
 The [generic native-arrow structural interface](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/structural_interface/README.md)
-is the selected non-library continuation (`structural_interface/replay.py --mode integration`).
+is the selected non-library structural runtime, extended by the cube replay above.
 The user selected generic eta as a core law. Both whole walking inverse paths,
 IsoEvidence/OmegaEquivAlong retaining the original maps, and whole reassembly
 on parameter functor categories are now qualified relative to that declared

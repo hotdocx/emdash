@@ -8,8 +8,24 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+The [iterated-walking cube continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/README.md)
+now derives the missing native-side round trip at arbitrary internal n, using
+Nat induction and the selected walking eta. Together with the retained first
+round trip it gives IsoEvidence/OmegaEquivAlong with the original decoder and
+encoder, and reconstruction of whole K-parameter diagrams. The 52-input
+construction scope passes in 334.478s / 1,177,616 KiB at 450s/2GiB; the new
+induction itself has no command above 0.5s. There are no new primitives or
+rules, and all 44 shared inputs match the selected structural parent exactly.
+This closes the iterated-walking inverse gap, not the separate geometric
+mixed-evaluation/closure, simplicial inverse or common-index obligations.
+The coupled 57-input scope passes in 335.206s / 1,180,680 KiB at the same
+450s/2GiB profile, including the retained tensor-square and higher-input
+consumers. Warning families match the construction scope exactly. Continue
+with `cube_structural_eta/replay.py --mode integration`; its assembly retains
+the whole structural parent and adds this proof-only extension.
+
 The [generic native-arrow structural interface](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/structural_interface/README.md)
-is the selected non-library continuation (`structural_interface/replay.py --mode integration`).
+is the selected non-library structural runtime, extended by the cube replay above.
 The user selected generic eta as a core law. Both whole walking inverse paths,
 IsoEvidence/OmegaEquivAlong retaining the original maps, and whole reassembly
 on parameter functor categories are now qualified relative to that declared
@@ -531,18 +547,22 @@ Use the [native audit](../emdash2/audits/native_nerve_foundations/README.md)
 and [NF acceptance table](EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md#construction-architecture-and-required-outcomes)
 for exact definitions, controls and source pins. The canonical moving-boundary
 cell and whole filler inclusion are now
-qualified in the isolated 68-input prefix. The remaining NF-1 boundary is
-connecting that presentation to the actual native whole higher action, then
-whole reconstruction; more fixed-filler tests do not close it.
-The whole second inverse, original next-cell retention, full-module checking,
-inherited warning qualification and production promotion remain open.
+qualified in the isolated 68-input prefix. The subsequently selected generic
+eta interface qualifies both whole walking inverses, and the iterated-walking
+cube continuation derives both all-dimensional round trips. The earlier raw
+higher-reconstruction failure is still a separate implementation diagnostic;
+more fixed-filler tests do not close it. Independent next-cell retention,
+full-module checking, inherited warning qualification and production promotion
+remain explicit obligations.
 
 Current Q/Sigma work is limited to actual consumers. Represented composition
 may use existing synthetic owners; no explicit equivalence-class manipulation
 or general coend theory is a prerequisite. Generic structural laws must be
 labelled as supplied structural interfaces, and derived comparisons as derived.
-A native inverse or graph-section identity must not be declared merely to
-close the goal.
+The user-selected generic native-arrow eta is declared core structure;
+walking and iterated-walking inverse laws are derived relative to it. This
+does not authorize declaring the remaining geometric or simplicial inverse
+conclusions merely to close the goal.
 
 ## Frontend and final integration
 

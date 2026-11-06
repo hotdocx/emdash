@@ -1,0 +1,19 @@
+require open emdash.native_cube_reconstruction;
+
+// The inverse evidence stores the existing whole maps, not replacements.
+assert [C : Cat] (n : τ Nat_grpd) ⊢
+  @iso_evidence_to Cat_cat (@nerve_walking_cube_cat C n) (@CubicalLevel_cat C n)
+    (@nerve_walking_cube_iso C n) ≡ @nerve_walking_cube_decode C n;
+assert [C : Cat] (n : τ Nat_grpd) ⊢
+  @iso_evidence_from Cat_cat (@nerve_walking_cube_cat C n) (@CubicalLevel_cat C n)
+    (@nerve_walking_cube_iso C n) ≡ @nerve_walking_cube_encode C n;
+
+// The native-family round trip retains the original parameter diagram.
+assertnot [K C : Cat] (n : τ Nat_grpd)
+  (H J : τ (Functor K (@CubicalLevel_cat C n))) ⊢
+  @nerve_walking_cube_family_reconstruction K C n H
+  : τ (@= (Functor K (@CubicalLevel_cat C n))
+      (@comp_cat_fapp0 K (@nerve_walking_cube_cat C n) (@CubicalLevel_cat C n)
+        (@nerve_walking_cube_decode C n)
+        (@comp_cat_fapp0 K (@CubicalLevel_cat C n) (@nerve_walking_cube_cat C n)
+          (@nerve_walking_cube_encode C n) H)) J);

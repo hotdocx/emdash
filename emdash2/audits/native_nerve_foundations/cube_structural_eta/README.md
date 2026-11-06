@@ -1,0 +1,98 @@
+# Iterated-walking cube inverses from native-arrow η
+
+Date: 2026-11-06
+Status: qualified non-library inverse package; geometric closure and promotion remain open
+Parent: [selected generic native-arrow interface](../simplex_core/actual_hom_action/structural_interface/README.md)
+Plan: [native adaptation](../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
+
+This continuation keeps the existing internal Nat recursions and derives their
+second round trip from the user-selected generic native-arrow η law. No new
+primitive, runtime rewrite, unification rule, supplied operational inverse or
+equality-proof argument is introduced.
+
+Write Nₙ(C) = CubicalLevel_cat(C,n), W₀(C) = C, and
+Wₙ₊₁(C) = Functor_oplax_cat(WalkingArrow_cat,Wₙ(C)). The retained maps are:
+
+```text
+Dₙ : Wₙ(C) → Nₙ(C)     nerve_walking_cube_decode
+Eₙ : Nₙ(C) → Wₙ(C)     nerve_walking_cube_encode
+
+Eₙ ∘ Dₙ ≐ id           existing nerve_walking_cube_retraction
+Dₙ ∘ Eₙ ≐ id           new nerve_walking_cube_reconstruction
+```
+
+Here ≐ denotes a whole proof-time comparison, not a new runtime inverse cut.
+At the successor step the new proof uses the existing whole oplax
+postcomposition law, its induction hypothesis, and Observe ∘ Realize ≐ id.
+That last law is qualified relative to declared generic native-arrow η; the
+proof does not establish η from the earlier smaller Sigma/Homd basis.
+The induction hypothesis occurs only in the proof construction. Neither map
+receives it.
+
+`nerve_walking_cube_iso` and `nerve_walking_cube_omega_along` retain these
+actual decoder/encoder maps. Their projections compute to the original maps
+at arbitrary internal n. The family reconstruction theorem applies to whole
+H : K → Nₙ(C), including its K-action. It does not identify H with an unrelated
+parameter diagram J.
+
+## Source reuse and validation scope
+
+The replay overlays the selected structural-interface assembly. It reuses:
+
+- the original curried-square and arbitrary-dimensional maps;
+- the original whole postcomposition law and first-round-trip proof;
+- the original family retraction and concrete tensor-square round trip;
+- the existing graph whole/capped action and changed-higher-input controls.
+
+Only imports are adjusted where the original observer/realization source was
+split into current owners. The retained tensor-coordinate declarations are
+an exact suffix of walking_observer.lp, with explicit imports of those owners.
+The audit does not revive the eager whole graph-Hom expansion. The copied
+core and all operational encoder/decoder bodies remain unchanged.
+
+The `construction` scope contains 52 inputs; `integration` contains 57. The
+parent's unchanged 296-input qualification remains at its original receipt;
+this proof-only extension does not rerun that larger aggregate for reassurance.
+Source pins and the exact replay/checker settings live in
+[verification.json](verification.json).
+
+```bash
+python3 emdash2/audits/native_nerve_foundations/cube_structural_eta/replay.py --mode integration --assemble-only
+python3 emdash2/audits/native_nerve_foundations/cube_structural_eta/replay.py --mode integration
+```
+
+## Qualification
+
+Both scopes pass with subject reduction, warnings, serial execution, the
+64MiB file cap, no swap and `OCAMLRUNPARAM=o=20,v=1024`. The explicit limit is
+450s/2GiB; no default or memory ceiling was changed.
+
+| Scope | Result | Time | Peak receipt RSS | Receipt |
+| --- | --- | --- | --- | --- |
+| Construction, 52 inputs | Passed | 334.478s | 1,177,616 KiB | `20261106T221552Z-9b198bff5dee431a9be435e1fef90e96` |
+| Coupled consumers, 57 inputs | Passed | 335.206s | 1,180,680 KiB | `20261106T222139Z-4ea06d9671384eb0af81caab79d68a91` |
+
+The first 300s attempt timed out during unchanged graph/diagram imports,
+before the induction (`20261106T221043Z-da7dca49b5b344d4885615b04bc88047`).
+The identical source then passed at the already measured 450s import allowance.
+No new induction command crossed the 0.5s timing threshold; the reported
+334.14s require time is the accumulated dependency check, not the induction.
+
+Both passing scopes report 2,534 critical pairs and 181 replaceable patterns,
+with identical rule-family and term-head inventories and no parser issues.
+There are no new family kinds relative to the larger structural parent;
+the lower count reflects a smaller imported scope, not a confluence result.
+All 44 shared construction inputs are byte-identical to that selected parent.
+The independent arbitrary-Ω query still returns Ω before eta is declared;
+the replay verifies that exact normal form. The strict LHS advisory audit
+finds zero new clauses, and manual review confirms definitions/proofs only.
+
+## Remaining boundary
+
+Wₙ(C) is the iterated oplax walking presentation. The geometric mapping
+category built from tensor cubes remains a separate presentation: this audit
+does not assert its mixed-evaluation or closure cancellations. Same-index
+face/degeneracy coherence, the simplicial inverse package, independent raw
+higher-action diagnostics, production promotion and frontend/final integration
+also remain separate obligations. Existing lower-dimensional computations
+are retained, not replaced by the whole comparison proofs.

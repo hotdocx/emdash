@@ -24,8 +24,24 @@ original higher reconstruction. Its rules remain unselected. The whole native
 negative-index map U_t recorded there remains required; the PathOut-cone
 continuation below supplies a separate whole-data input for tracing the graph.
 
+The [iterated-walking cube continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/README.md)
+now derives the missing native-side round trip at arbitrary internal n, using
+Nat induction and the selected walking eta. Together with the retained first
+round trip it gives IsoEvidence/OmegaEquivAlong with the original decoder and
+encoder, and reconstruction of whole K-parameter diagrams. The 52-input
+construction scope passes in 334.478s / 1,177,616 KiB at 450s/2GiB; the new
+induction itself has no command above 0.5s. There are no new primitives or
+rules, and all 44 shared inputs match the selected structural parent exactly.
+This closes the iterated-walking inverse gap, not the separate geometric
+mixed-evaluation/closure, simplicial inverse or common-index obligations.
+The coupled 57-input scope passes in 335.206s / 1,180,680 KiB at the same
+450s/2GiB profile, including the retained tensor-square and higher-input
+consumers. Warning families match the construction scope exactly. Continue
+with `cube_structural_eta/replay.py --mode integration`; its assembly retains
+the whole structural parent and adds this proof-only extension.
+
 The [generic native-arrow structural interface](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/structural_interface/README.md)
-is the selected non-library continuation (`structural_interface/replay.py --mode integration`).
+is the selected non-library structural runtime, extended by the cube replay above.
 The user selected generic eta as a core law. Both whole walking inverse paths,
 IsoEvidence/OmegaEquivAlong retaining the original maps, and whole reassembly
 on parameter functor categories are now qualified relative to that declared

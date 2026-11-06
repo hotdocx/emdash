@@ -14,6 +14,18 @@ Remaining all-degree comparisons, index coherence, raw implementation diagnostic
 and promotion remain open. The [reassessment](../../../docs/EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
 records the primitive boundary; earlier scopes below retain their dated evidence.
 
+## Iterated-walking cube inverses
+
+The [cube continuation](cube_structural_eta/README.md) derives both round trips
+at arbitrary internal n and retains the original maps in IsoEvidence and
+OmegaEquivAlong. Whole K-parameter diagrams are recovered. The new proof uses
+Nat induction and the selected generic eta; it adds no primitive or rule.
+Geometric tensor closure, simplicial inverses and common-index coherence remain
+separate. The 52-input construction and 57-input coupled scopes pass; the latter takes
+335.206s / 1,180,680 KiB at 450s/2GiB. Its warning families match the construction
+scope exactly. The linked cube replay assembles the same structural parent
+plus this proof-only extension; no production source changes.
+
 ## Independent all-flags simplicial triangle
 
 Earlier continuation, 2026-10-28: the [native simplex core](simplex_core/README.md)
@@ -28,8 +40,11 @@ Earlier qualification scopes below retain their historical meaning.
 ## Current priority and retained latest experiment
 
 The user has prioritized the cubical/simplicial core feasibility assessment
-before further face and degeneracy expansion. The original native higher
-reconstruction is the immediate open boundary. See the
+before further face and degeneracy expansion. Whole walking reconstruction
+is now qualified relative to the selected generic eta, and both iterated-walking
+cube inverses are derived from it. The next boundaries are geometric closure,
+simplicial reconstruction and common-index coherence; the raw higher
+normalization diagnostic remains separate. See the
 [working order](../../../docs/EMDASH_NATIVE_NERVE_IMPLEMENTATION_OUTLINE.md#working-order--core-feasibility-first).
 The earlier [whole profile restoration and second-factor maps](profile_restore_review.md)
 are derived and checked. The larger [face-order experiment](pending_face_order/README.md)
