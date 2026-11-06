@@ -1,0 +1,48 @@
+/* Whole intrinsic Hom action of the native universal transformation at
+   a visible square and the represented identity source. The actual square
+   filler is postcomposed with the source-projection Hom action. */
+require open emdash.native_nerve_realization_review;
+
+symbol native_universal_square_hom_func [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (t : τ (Hom (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v)))
+ : τ (Functor
+   (Hom_cat (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v))
+     (@lax_square C x x1 y y1 u v a b alpha) t)
+   (Hom_cat (Hom_cat C x y1)
+     (@hom_precomp_along_fapp0 C C (@id_func C) y1 x y u b)
+     (fapp0 (@nerve_native_right_hom_func C (@lax_edge C x y u) (@lax_edge C x1 y1 v)) t)))
+≔ let J : Cat ≔ Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v) in
+  let D : Cat ≔ Hom_cat C x y1 in
+  let R : τ (Functor J D) ≔
+    @nerve_native_right_hom_func C (@lax_edge C x y u) (@lax_edge C x1 y1 v) in
+  let p : τ (Obj J) ≔ @lax_square C x x1 y y1 u v a b alpha in
+  let l : τ (Obj D) ≔ @hom_precomp_along_fapp0 C C (@id_func C) y1 x y u b in
+  @comp_cat_fapp0 (Hom_cat J p t) (Hom_cat D (fapp0 R p) (fapp0 R t))
+    (Hom_cat D l (fapp0 R t))
+    (@hom_precomp_along_func D D (@id_func D) (fapp0 R t) l (fapp0 R p) alpha)
+    (@fapp1_func J D R p t);
+
+// Admit that defined whole map at the original intrinsic-action type.
+symbol native_universal_square_hom_actual [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (t : τ (Hom (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v)))
+ : τ (Functor
+   (fapp0 (@homd_ (@LaxArrow_cat C)
+     (@hom_ (@LaxArrow_cat C) (@LaxArrow_cat C) (@id_func (@LaxArrow_cat C)) (@lax_edge C x y u))
+     (@hom_ (@LaxArrow_cat C) (@LaxArrow_cat C) (@id_func (@LaxArrow_cat C)) (@lax_edge C x y u))
+     (@id_funcd (@LaxArrow_cat C) (@hom_ (@LaxArrow_cat C) (@LaxArrow_cat C) (@id_func (@LaxArrow_cat C)) (@lax_edge C x y u)))
+     (@lax_edge C x y u) (@id (@LaxArrow_cat C) (@lax_edge C x y u))
+     (@lax_edge C x1 y1 v) t) (@lax_square C x x1 y y1 u v a b alpha))
+   (fapp0 (@homd_ (@LaxArrow_cat C)
+     (@hom_ (@LaxArrow_cat C) (@LaxArrow_cat C) (@id_func (@LaxArrow_cat C)) (@lax_edge C x y u))
+     (@hom_ C (@LaxArrow_cat C) (@cubical_tgt_func C) x)
+     (@tapp1_at_transf (@LaxArrow_cat C) C (@cubical_src_func C) (@cubical_tgt_func C)
+       (@lax_edge C x y u) (nerve_native_universal_transf C))
+     (@lax_edge C x y u) u (@lax_edge C x1 y1 v) t)
+     (@lax_square C x x1 y y1 u v a b alpha)))
+≔ @native_universal_square_hom_func C x y x1 y1 u v a b alpha t;

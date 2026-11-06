@@ -187,6 +187,30 @@ must connect the native universal transformation to its actual whole index,
 using these canonical Sigma operations and tracking the identity-graph input.
 Do not expand a general Q or duality library as a substitute for that step.
 
+## Fixed-square component is not the changing-square index
+
+The [bounded native experiment](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/native_index_boundary/README.md)
+constructs and types the whole component Hom_J(g,t)→Hom_D(Lg,Rt),
+δ↦R[δ]∘α_g, at the original native intrinsic-action interface. Here g is a
+fixed visible native square, t varies, and α_g is its original stored filler.
+Two total-dual precomposition unit instances remove an erased-tag endpoint
+mismatch; the existing native endpoint view handles the other comparison.
+The component and original filler observation pass. A further boundary check
+records that arbitrary capped δ evaluation is not yet joined.
+
+The original higher reconstruction still fails with that candidate. It is
+therefore **unselected**: no new component clause or unit instance is added
+to the selected Sigma-introduction runtime, and no coupled aggregate was run.
+The new reference is useful for the local body, not evidence that the whole
+varying-g action is implemented. The audit writes the remaining U_t type
+using the existing native_uncurry_source/target families over O(Hom_N(q,r));
+its value must be constructed from native Sigma data, without an extra supplied
+index or a circular reference to the opaque index being implemented.
+
+Next work starts at that whole-family interface. Keep the identity-graph
+input in the trace, but do not turn another fixed-variable component or unit
+patch into the claimed solution of the changing-square problem.
+
 ## Bounded continuation
 
 1. **Audit the actual higher filler action.** Trace the canonical native

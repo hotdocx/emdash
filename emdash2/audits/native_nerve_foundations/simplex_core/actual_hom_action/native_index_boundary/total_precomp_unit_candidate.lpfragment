@@ -1,0 +1,11 @@
+// Total duality erases the identity's source tag before stable precomposition.
+// These are instances of the existing strict-functor unit, not a change to
+// the ambient identity representation or arbitrary transformation naturality.
+// lhs-audit: keep 1 -- actual total-dual source and underlying identity tag.
+rule @hom_precomp_along_func (CoAbove2_cat (Op_cat $A)) $B $F $Z $X $X (@id $A $X)
+  ↪ @id_func (Hom_cat $B (@fapp0 (CoAbove2_cat (Op_cat $A)) $B $F $X) $Z);
+
+// Capped projection of the same whole unit.
+// lhs-audit: keep 1 -- actual total-dual source and underlying identity tag.
+rule @hom_precomp_along_fapp0 (CoAbove2_cat (Op_cat $A)) $B $F $Z $X $X (@id $A $X) $g
+  ↪ $g;

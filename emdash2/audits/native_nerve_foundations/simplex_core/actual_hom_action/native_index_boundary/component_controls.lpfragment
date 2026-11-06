@@ -1,0 +1,36 @@
+require open emdash.native_universal_square_hom_reference;
+
+// Functor-first extraction returns the same original, non-supplied native
+// filler as the earlier intrinsic cell clause at the represented identity.
+assert [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b))) ⊢
+ @fapp0 _ _
+   (@fdapp1_int_hom_func (@LaxArrow_cat C) _ _
+     (@tapp1_at_transf (@LaxArrow_cat C) C (@cubical_src_func C) (@cubical_tgt_func C)
+       (@lax_edge C x y u) (nerve_native_universal_transf C))
+     (@lax_edge C x y u) (@lax_edge C x1 y1 v)
+     (@lax_square C x x1 y y1 u v a b alpha)
+     (@id (@LaxArrow_cat C) (@lax_edge C x y u))
+     (@lax_square C x x1 y y1 u v a b alpha))
+   (@id (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v))
+     (@lax_square C x x1 y y1 u v a b alpha))
+ ≡ @fdapp1_int_cell (@LaxArrow_cat C) _ _
+     (@tapp1_at_transf (@LaxArrow_cat C) C (@cubical_src_func C) (@cubical_tgt_func C)
+       (@lax_edge C x y u) (nerve_native_universal_transf C))
+     (@lax_edge C x y u) (@lax_edge C x1 y1 v)
+     (@lax_square C x x1 y y1 u v a b alpha)
+     (@id (@LaxArrow_cat C) (@lax_edge C x y u));
+
+assert [A B : Cat] (F : τ (Functor (TotalOp_cat A) B))
+ (x : τ (Obj A)) (z : τ (Obj B))
+ (g : τ (Hom B (fapp0 F x) z)) ⊢
+ @fapp0 _ _ (@hom_precomp_along_func (TotalOp_cat A) B F z x x (@id A x)) g ≡ g;
+assert [A B : Cat] (F : τ (Functor (TotalOp_cat A) B))
+ (x : τ (Obj A)) (z : τ (Obj B))
+ (g : τ (Hom B (fapp0 F x) z)) ⊢
+ @hom_precomp_along_fapp0 (TotalOp_cat A) B F z x x (@id A x) g ≡ g;
+assertnot [A : Cat] (x z : τ (Obj A))
+ (p : τ (Hom (TotalOp_cat A) x x)) (g : τ (Hom (TotalOp_cat A) x z)) ⊢
+ @hom_precomp_along_fapp0 (TotalOp_cat A) (TotalOp_cat A) (@id_func (TotalOp_cat A)) z x x p g ≡ g;

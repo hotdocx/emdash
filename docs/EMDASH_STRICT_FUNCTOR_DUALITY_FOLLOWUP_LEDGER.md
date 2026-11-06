@@ -434,6 +434,14 @@ These dated reviews do not override the current status above.
 
 ## Native obligations and limits
 
+The [native fixed-square experiment](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/native_index_boundary/README.md)
+is an unselected checked reference. Its whole component and identity readback
+pass, while general capped conversion and the original higher inverse remain
+open. Do not append its component/unit clauses to the selected runtime by
+inertia. Construct the actual whole U_t over O(Hom_N(q,r)); a fixed-g map is
+not that changing-index action. Exact source/target families and receipts are
+recorded in the audit.
+
 The [Sigma-introduction audit](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/sigma_intro_index/README.md)
 records an inherited unit scope distinction: core-only intrinsic units retain
 id_Σ, whereas the fibre-inclusion extension's scalar rule returns the pair of

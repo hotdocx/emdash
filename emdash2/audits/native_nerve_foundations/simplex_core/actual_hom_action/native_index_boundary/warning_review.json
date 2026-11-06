@@ -1,0 +1,86 @@
+{
+  "status": "Diagnostic warning comparison only; unselected candidate, no coupled qualification.",
+  "baselineImportScopeReceipt": "20261106T130732Z-50675e564d90418f9a2d1f63425c7503",
+  "baselineTargetOutcome": "failed",
+  "candidateReceipt": "20261106T133215Z-9ad3466bae244dca9276db23e3e69ea1",
+  "baselineCategories": {
+    "replaceable pattern variable": 176,
+    "unjoinable critical pair": 2058
+  },
+  "candidateCategories": {
+    "replaceable pattern variable": 179,
+    "unjoinable critical pair": 2087
+  },
+  "parserIssues": {},
+  "ruleFamilyAdditions": [
+    {
+      "heads": [
+        "hom_precomp_along_func",
+        "id"
+      ],
+      "count": 7
+    },
+    {
+      "heads": [
+        "fapp0",
+        "hom_precomp_along_func"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "hom_precomp_along_fapp0",
+        "id"
+      ],
+      "count": 7
+    },
+    {
+      "heads": [
+        "Op_cat",
+        "hom_precomp_along_func"
+      ],
+      "count": 4
+    },
+    {
+      "heads": [
+        "Op_cat",
+        "hom_precomp_along_fapp0"
+      ],
+      "count": 4
+    },
+    {
+      "heads": [
+        "hom_precomp_along_fapp0",
+        "hom_precomp_along_fapp0"
+      ],
+      "count": 3
+    },
+    {
+      "heads": [
+        "comp_fapp0",
+        "hom_precomp_along_fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fapp1_func",
+        "hom_precomp_along_func"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fapp1_fapp0",
+        "hom_precomp_along_func"
+      ],
+      "count": 1
+    }
+  ],
+  "ruleFamilyRemovals": [],
+  "interpretation": [
+    "The before target completed the same imported runtime, then failed its new actual-type annotation. This is an import-warning baseline, not a passing full target.",
+    "Two total-dual source unit instances and one fixed-square whole component rule are unselected. No confluence or production compatibility claim is made.",
+    "The boundary scope proves the whole fixed-square functor projection and records nonconversion of the general capped route. It does not qualify the whole changing-index action."
+  ]
+}

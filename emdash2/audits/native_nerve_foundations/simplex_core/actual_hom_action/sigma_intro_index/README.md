@@ -139,3 +139,9 @@ Sigma-section operations are now available. Also distinguish the scalar
 hom_con_identity_graph_sec computation from the whole index required by its
 identity-graph consumer. Do not add more general Q/duality comparisons merely
 because the original inverse remains open, or replace that inverse by a rule.
+
+A subsequent [fixed-square component experiment](../native_index_boundary/README.md)
+checks the expected local body at its actual intrinsic type but still fails
+the native higher reconstruction. It remains unselected; this page's runtime
+is still the implementation baseline. The next whole-family U_t contract is
+written explicitly in that investigation.

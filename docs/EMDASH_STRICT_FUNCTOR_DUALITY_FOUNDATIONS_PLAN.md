@@ -18,6 +18,12 @@ below now supply checked whole operations for the native constructor’s higher
 filler action; the original reconstruction equation remains open.
 All required native, frontend and final integration outcomes remain in scope.
 
+The [fixed-square boundary experiment](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/native_index_boundary/README.md)
+checks a whole component at a fixed native square, but does not repair the
+original higher reconstruction. Its rules remain unselected. The next working
+contract is the whole negative-index map U_t recorded there; the selected
+runtime remains the Sigma-introduction replay below.
+
 The [recursive Sigma-introduction index](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/sigma_intro_index/README.md)
 is the selected non-library continuation (`sigma_intro_index/replay.py --mode integration`).
 One new rule at the existing fibre-inclusion owner supplies the whole index;

@@ -1,0 +1,194 @@
+{
+  "schema": "emdash-native-fixed-square-boundary-v1",
+  "date": "2026-11-06",
+  "status": "Unselected diagnostic: whole fixed-square component typechecks, original varying-square higher reconstruction still fails. No coupled qualification or production promotion.",
+  "sourceCheckpoint": "e7c083ae82e34be4aeeef510b1923b78604808b7",
+  "parentMode": "integration",
+  "parentModeSha256": "a67fc48a1faaa55ad1d84a5f9c4df49a0bb902721f6ef7c7e973d425a7743ebd",
+  "parentReplaySha256": "cdf5dbd20bfcb9e7f45906b265132844162ed9a55b9906657ab453bbba6c79ca",
+  "checkerSha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+  "artifacts": {
+    "boundary_controls.lpfragment": "e9e42e52d05e25eb79c1dd2f008be18d80730acb6cab1907fce78757e74ed87d",
+    "component_controls.lpfragment": "7b85e9503f80a754b226a9aa5a09a9dcde651215a86b37531a5eb2b045dc1b66",
+    "component_owner_candidate.lpfragment": "741368442445de76298eff620662cfe579db86f23750321d5c0f4f09c8031b18",
+    "naive_reference_unselected.lpfragment": "7554c60bfef331ce5ffd8f17211fb6749895666cc0d7b497e7af1ffe827cec9e",
+    "owner_reexport.lpfragment": "b9468787aa73f905e7d8c8ae6a2d5b183f21eaa445ea15425020ff66f013a2a3",
+    "total_precomp_unit_candidate.lpfragment": "8fc97c0cfc38fcb6b479f6adb5028e4617c9ef90e50585aab7061ee7dcf9509c"
+  },
+  "artifactSuffixes": {
+    "total_precomp_unit_candidate.lpfragment": "\n",
+    "component_owner_candidate.lpfragment": "\n"
+  },
+  "programs": {
+    "native_universal_square_hom_reference.lp": "owner_reexport.lpfragment",
+    "native_universal_square_hom_controls.lp": "component_controls.lpfragment",
+    "native_square_component_boundary.lp": "boundary_controls.lpfragment"
+  },
+  "ownerOperations": [
+    {
+      "kind": "insert",
+      "owner": "emdash3_2.lp",
+      "parentSha256": "1ea8da69afda03edce94b96255ed13e4ccb5a230e46d127a40d71cf780983301",
+      "before": "// Strict default maps preserve contravariant accumulation. Both whole and\n",
+      "fragment": "total_precomp_unit_candidate.lpfragment"
+    },
+    {
+      "kind": "insert",
+      "owner": "native_nerve_realization_review.lp",
+      "parentSha256": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+      "before": "// Canonical native-square projection of the already extracted post cell.\n",
+      "fragment": "component_owner_candidate.lpfragment"
+    }
+  ],
+  "modes": {
+    "naive-before": {
+      "target": "native_universal_square_hom_reference.lp",
+      "ownerOperationCount": 0,
+      "timeoutMs": 180000,
+      "expectedOutcome": "failed",
+      "receiptId": "20261106T130732Z-50675e564d90418f9a2d1f63425c7503",
+      "wallSeconds": 95.2720080439758,
+      "childrenMaxRssKiB": 313092,
+      "expectedInputs": {
+        "emdash3_2.lp": "1ea8da69afda03edce94b96255ed13e4ccb5a230e46d127a40d71cf780983301",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_universal_square_hom_reference.lp": "7554c60bfef331ce5ffd8f17211fb6749895666cc0d7b497e7af1ffe827cec9e"
+      },
+      "programs": {
+        "native_universal_square_hom_reference.lp": "naive_reference_unselected.lpfragment"
+      }
+    },
+    "component": {
+      "target": "native_universal_square_hom_controls.lp",
+      "ownerOperationCount": 2,
+      "timeoutMs": 180000,
+      "expectedOutcome": "passed-fresh",
+      "receiptId": "20261106T131859Z-1846d25d789048749aa2f641da5867c7",
+      "wallSeconds": 98.67694831901463,
+      "childrenMaxRssKiB": 330652,
+      "expectedInputs": {
+        "emdash3_2.lp": "ed70489273b6abfeacf67bc388b99b78a81b04d8003996cc5b7ea5a4131f224e",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_nerve_realization_review.lp": "317c50af617f81abe98cd74b63f8c646032a373f9ee2256accf89ed56bee715c",
+        "native_universal_square_hom_controls.lp": "7b85e9503f80a754b226a9aa5a09a9dcde651215a86b37531a5eb2b045dc1b66",
+        "native_universal_square_hom_reference.lp": "b9468787aa73f905e7d8c8ae6a2d5b183f21eaa445ea15425020ff66f013a2a3"
+      }
+    },
+    "native-pending": {
+      "target": "native_total_whisker_native_pending.lp",
+      "ownerOperationCount": 2,
+      "timeoutMs": 180000,
+      "expectedOutcome": "failed",
+      "receiptId": "20261106T132057Z-341c264ab29b45f0a6528364954dc592",
+      "wallSeconds": 164.36688754399074,
+      "childrenMaxRssKiB": 1310356,
+      "expectedInputs": {
+        "emdash3_2.lp": "ed70489273b6abfeacf67bc388b99b78a81b04d8003996cc5b7ea5a4131f224e",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_nat_arithmetic.lp": "5dca60b9137daf0772c8586e8c2214de4c6dbc6ef9488b6b19d9c0561fc5ae31",
+        "emdash3_2_sigma_fibre_inclusion.lp": "d2d6ec0bc00e5193b308620f1f1fca38992f11166e70c92ee49c5cd491d396f8",
+        "emdash3_2_strict_functor_actions.lp": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_actual_graph_higher.lp": "ac97719999ac189868ddb211ab6c023df7fa29293ffbabf4eece5c6bc2653ab7",
+        "native_actual_hom_family.lp": "bad42111dc896ef9cb93cbfdeeb2934c363ec477fcd57b1aaec90cdb98bd1d1f",
+        "native_actual_hom_fibre_intro.lp": "a65b85c1048531e4d873245316dd1dba48840872a1ecf14a312fed209fb6eb40",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_const_source_graph_prefix.lp": "af5b35501c205a2cc77de56a922559639abaf54b1b5350110583ecf6cfbd7539",
+        "native_functor_filler_composition_proof.lp": "70d99023e08856bb4a81f87e9d8c0ad1f3ca58f2ffd7cadc0fb007d9c1c7aa77",
+        "native_intrinsic_dual_source_unit_controls.lp": "e331861299f8f9a4980375f293fa0bd81fa7a35820a3059904abde9b7aa434a9",
+        "native_nerve_realization_review.lp": "317c50af617f81abe98cd74b63f8c646032a373f9ee2256accf89ed56bee715c",
+        "native_positive_total_postcomp.lp": "fc491484766ef6815fa4bf471dab64bb1108957e65f79ebea2bdc72a1c239e3a",
+        "native_postcomp_image_proof.lp": "d7dd8eeb00ae57c673771e97d7b1d9737844dddcb02f3eb296714b5e8bf531cd",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_sigma_cocone_base.lp": "e84ec0b7d900626abdc17b931ee9be07d435f411954a6d6d34d484094463b500",
+        "native_sigma_intro_family.lp": "1a8761c898b3f487b341ca8c702802b09b6ca36974879175d6a92fbd1ff6d412",
+        "native_sigma_intro_projection_derived.lp": "59ac670dc97bdddd442b1af534bae91c40a426e2737b1e82a804308caa8561ab",
+        "native_sigma_intro_reconstruction.lp": "a4f3aaded5d19e86ad74d60e4147ff640a09b3d87d0200008725769b600f6c1a",
+        "native_sigma_intro_whole_unit.lp": "edb8bea4202ce815b240bcc499b6f216e4dd152d32c7b7c238d8aafa4455b1f0",
+        "native_sigma_map_identity_proof.lp": "6015257ea28b9a1196a2b3a227c78a66c9c0f950a72e00b6d1d2e216c69d9ed4",
+        "native_sigma_native_restriction.lp": "53e8b6aaf0c206d5a4fc00771373a0d37a13fd80c9b92c8eb29660ba2a839cae",
+        "native_sigma_native_restriction_controls.lp": "9c6a9cd54e1edef07b5bbc0fc186a33b45fd2b21c6929f5bb976fe9dd4948d82",
+        "native_sigma_restrict_action.lp": "daea5539a371e9adcd8d6f18f4a0304a414b891007df86d9971738928c464164",
+        "native_sigma_restriction.lp": "c3dc92f77681642c9c7d713557b208ab3c86aa84bdcde44e927d570cd2353634",
+        "native_sigma_restriction_identity.lp": "57e4048fe275ff6d9586ec6c15f585331e10a1cf92f2872871aeaa4c6540ac1a",
+        "native_sigma_restriction_reassembly.lp": "1a5d33d1e538768cd6768986034acce34789d3b042006dc05cbc54bac46ef577",
+        "native_sigma_terminal_intro_whole.lp": "d15335871354ced0e089e78e84e744bba76677f0367c82a7f6b61254f4c60c99",
+        "native_strict_cell_native_pending.lp": "7e47d844e0b80f1ed16bb497fb9cdc64f8be8f04cd893e616b08e8216d11efc0",
+        "native_strict_curve_controls.lp": "5c94bb2025b02ab814fc78f6871067e47f84722e113a2564ad4885bd8cdca3d5",
+        "native_strict_index_cell_controls.lp": "97f03e4b1b7656a4c8645a9af26dbc7d1a891d03fb0af01cbf058850d72ba3c2",
+        "native_strict_index_profile.lp": "63246e213050f4ad9117e997ccce07f8526ec3ca35c2863f0e294d20740e3ae2",
+        "native_strict_index_square_derived.lp": "79ae865c7e4c64ea35b800bafbd55394b5b1d507c159f3b8fa2df26271535e8e",
+        "native_strict_index_square_qualification.lp": "64f73a08e0d95038457635da58a63130a6f6c7297048399a4e170c254c60effb",
+        "native_strict_laxity_controls.lp": "b93e238a48ca62d4352d8b2ed78390d1dd52e2e2ceb9c9dc33c5c9532176bdea",
+        "native_strict_laxity_pending.lp": "f735658650e39937939ea402004d0d693f15e03292cf8981260a9c3c894d44da",
+        "native_strict_transport_curve_derived.lp": "fb724bdd8bc7c20b8190b8cd1a6295daa77ea4d2db9bd45423b2b50b165fa374",
+        "native_strict_transport_curve_pending.lp": "1ac9c68be91e2591eff5814e374445dd39bd64893bbfd3c3d9ee0680faa793cc",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_terminal_valued_comparison.lp": "38e1d4738da5234855ca185e897a010f0f57e35e02123da6d75da2152aa5f172",
+        "native_total_whisker_capped_controls.lp": "9179e420db6f43d397a7200a4405ba0fcd7c9b3878f6b001531cde38b63a55ec",
+        "native_total_whisker_native_pending.lp": "705943592b5f4db289af4160759cc871bdedb9d8ce9ba44b56f68aa11d99c83c",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44"
+      }
+    },
+    "boundary": {
+      "target": "native_square_component_boundary.lp",
+      "ownerOperationCount": 2,
+      "timeoutMs": 180000,
+      "expectedOutcome": "passed-fresh",
+      "receiptId": "20261106T133215Z-9ad3466bae244dca9276db23e3e69ea1",
+      "wallSeconds": 92.51812054301263,
+      "childrenMaxRssKiB": 329660,
+      "expectedInputs": {
+        "emdash3_2.lp": "ed70489273b6abfeacf67bc388b99b78a81b04d8003996cc5b7ea5a4131f224e",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_nerve_realization_review.lp": "317c50af617f81abe98cd74b63f8c646032a373f9ee2256accf89ed56bee715c",
+        "native_square_component_boundary.lp": "e9e42e52d05e25eb79c1dd2f008be18d80730acb6cab1907fce78757e74ed87d",
+        "native_universal_square_hom_controls.lp": "7b85e9503f80a754b226a9aa5a09a9dcde651215a86b37531a5eb2b045dc1b66",
+        "native_universal_square_hom_reference.lp": "b9468787aa73f905e7d8c8ae6a2d5b183f21eaa445ea15425020ff66f013a2a3"
+      }
+    }
+  },
+  "intermediateEvidence": [
+    {
+      "receiptId": "20261106T131241Z-b7ce1bf4f12b4855a6a6a3b1c5b3b56d",
+      "outcome": "failed",
+      "meaning": "Total-dual precomposition unit removes source mismatch; canonical versus stable postcomposition endpoint still fails."
+    },
+    {
+      "receiptId": "20261106T131607Z-fae91648167348e5949710ff65fee882",
+      "outcome": "failed",
+      "meaning": "The existing protected endpoint view cannot be used outside its owner module. Moving the body to the actual native owner resolves that placement issue."
+    }
+  ],
+  "lhsAudit": {
+    "core": {
+      "unreviewedCompoundSlots": 0,
+      "annotatedSlots": 79,
+      "annotatedClauses": 54
+    },
+    "nativeOwner": {
+      "unreviewedCompoundSlots": 0,
+      "annotatedSlots": 0,
+      "annotatedClauses": 0
+    },
+    "qualification": "The advisory list does not cover every new owner pattern. The actual total-dual and constructor/identity guards were reviewed directly; no global confluence claim."
+  }
+}
