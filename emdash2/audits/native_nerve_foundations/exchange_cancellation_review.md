@@ -5,6 +5,12 @@ Status: checked non-library reindexing/reflection; the remaining evaluation equa
 Owner: [native implementation outline](../../../docs/EMDASH_NATIVE_NERVE_IMPLEMENTATION_OUTLINE.md)
 Evidence: [reverse replay extension](reverse_verification.json)
 
+Current continuation, 2026-11-07: [derived shape naturality](cube_structural_eta/shape_naturality/README.md)
+now proves the evaluator shape law from the active whole-family double
+exchange and precomposition laws, without the extra historical unification
+view. The old replay inputs remain frozen. This does not by itself supply
+the internal mixed-exchange inverse discussed below.
+
 The [subsequent diagram reconstruction](mixed_diagram_reconstruction_review.md)
 now proves both round trips on each complete diagram. The whole internal
 inverse and the evaluation equation below remain open; the new paths are

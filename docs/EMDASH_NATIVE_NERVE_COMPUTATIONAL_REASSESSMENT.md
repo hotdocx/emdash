@@ -251,6 +251,20 @@ package a whole geometric/native comparison on the index; all-word comparison
 compatibility, that packaging, simplicial coherence, degeneracies and later
 production/frontend qualification remain in the goal.
 
+## Shape naturality can be derived on the selected runtime
+
+The [current derivation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/shape_naturality/README.md)
+uses actual whole-family double exchange to reflect the opposite-profile
+parameter equation. This proves the whole evaluator shape law without the
+historical additional shape-naturality view; direct reflexivity still fails,
+and is not the acceptance criterion. Whole left-coevaluation naturality and
+all three walking suffix comparisons are then checked with the existing maps.
+
+This removes one apparent need for another core contract. It does not turn
+an equality for complete parameter families into an inverse for the separate
+internal mixed-exchange map, or establish the whole left-curry parameter law.
+The latter remains the next concrete consumer for all-word comparison.
+
 ## Structural-interface review
 
 User steering, 2026-11-06: reassess whether the prolonged inverse work is an

@@ -25,6 +25,30 @@ original higher reconstruction. Its rules remain unselected. The whole native
 negative-index map U_t recorded there remains required; the PathOut-cone
 continuation below supplies a separate whole-data input for tracing the graph.
 
+NF-3C comparison parameters, 2026-11-07: [derived shape naturality](../emdash2/audits/native_nerve_foundations/cube_structural_eta/shape_naturality/README.md)
+now obtains evaluator shape-naturality from the existing two-profile whole
+family exchange and precomposition laws. The older extra evaluator-shape
+unification view is unnecessary and remains unselected. Whole left-coevaluation
+naturality follows using the already selected target law and right-coevaluation
+square. Indexed induction also proves all three walking suffix comparisons,
+retaining actual shift maps, complete words and distinct endpoints.
+
+The **223-input coupled scope passes in 404.049s / 1,630,360 KiB** at the
+existing 1200s/4GiB profile. Warning categories/families/heads/locations and
+the native Ω normal form are unchanged. No new rule, axiom, primitive or
+operational proof argument is added. The whole internal mixed-exchange inverse
+and whole left-curry parameter compatibility are not inferred from these
+family equations. Next check the latter against the actual all-degree comparison,
+then derive all-word geometric/native compatibility and common-index packaging.
+Simplicial coherence, degeneracies and final integration remain required.
+
+The actual all-degree geometric-to-walking map is also defined and its
+whole decoder factorization passes separately (194 inputs, 417.983s /
+1,607,024 KiB). `GeometricWalkingFaceLaw` records the exact remaining equation
+as a type only, with no supplied inhabitant. Use `--mode walking-suffix-integration`
+for the coupled scope and `--mode geometric-walking-factorization` for that
+additional construction; no broader combined run is claimed.
+
 NF-3C geometric face composition, 2026-11-07: the [all-code construction](../emdash2/audits/native_nerve_foundations/cube_structural_eta/geometric_composition/README.md)
 now derives whole composition of the unchanged independent geometric shape
 and restriction maps for every existing cubical face-code pair. The proof

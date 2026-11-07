@@ -89,6 +89,12 @@ finds zero new clauses, and manual review confirms definitions/proofs only.
 
 ## Current selected continuation
 
+The [derived shape/coevaluation and walking suffix comparisons](shape_naturality/README.md)
+prepare the all-word geometric/native comparison without adding the earlier
+proposed evaluator-shape view. The 223-input coupled scope retains the actual
+maps and higher data. Whole left-curry parameter compatibility and the final
+common-index comparison remain open.
+
 The [all-code geometric composition continuation](geometric_composition/README.md)
 now derives identity/composition for the independent geometric action on all
 existing cubical face codes, including actual index-Hom unit/composition.
