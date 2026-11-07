@@ -112,9 +112,10 @@ Production sources and all previous replay modes remain unchanged.
 
 The whole walking nerve and its comparison as objects of the index functor
 category still need packaging. The code-Hom functor and arrowwise laws are
-not relabelled as that whole comparison. Independent geometric realization
-of all face words and its compatibility, remaining degeneracies and final
-production/frontend qualification remain open.
+not relabelled as that whole comparison. The [geometric continuation](../geometric_words/README.md)
+now supplies independent maps for all words; their general functoriality and
+comparison, remaining degeneracies and final production/frontend qualification
+remain open.
 
 A later use of `strict_pointwise_equivalences.lp` must preserve its explicit
 profile and trust boundary: despite its historical name, the inherited

@@ -89,6 +89,13 @@ finds zero new clauses, and manual review confirms definitions/proofs only.
 
 ## Current selected continuation
 
+The [geometric word continuation](geometric_words/README.md) independently
+constructs shape and restriction maps for every existing face word, with
+explicit zero cases and the checked coordinate reversal. The 195-input scope
+qualifies reversal involution, both public outer-square comparison directions
+and a general directed-cell reading. Use `--mode geometric-words-integration`.
+General geometric functoriality and all-dimensional comparison remain open.
+
 The [word-action continuation](words/README.md) derives both native/walking
 comparisons for all existing raw/public face words by internal indexed
 induction. Identity/composition and whole Hom-index action also check.

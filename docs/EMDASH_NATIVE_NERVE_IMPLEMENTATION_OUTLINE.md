@@ -15,9 +15,26 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
-| Cubical | Both whole geometric/native inverse laws at arbitrary internal n, including zero; all native/walking face-word comparisons, identity/composition and code-Hom action; geometric-square outer faces and nonidentity higher data retained. | Whole index packaging and all-dimensional independent geometric face realization, followed by the full common-index comparison, remaining degeneracies and production qualification. |
+| Cubical | Both all-degree inverse laws; native/walking word compatibility and coherence; independent geometric maps for every word, reversal involution and public outer-square consumers. | General geometric identity/composition and closure-parameter comparison, whole common-index packaging, remaining degeneracies and production qualification. |
 | Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws. Original triangle/three-cell readbacks retained. | Target/index and same-index face coherence, remaining raw triangle conversion and production qualification. Core levelwise feasibility is qualified. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
+
+NF-3C geometric construction, 2026-11-07: the [independent geometric word maps](../emdash2/audits/native_nerve_foundations/cube_structural_eta/geometric_words/README.md)
+now exist at every source/target dimension. They use the original tensor
+shapes, explicit zero-degree maps and internal coordinate-word reversal;
+no native encoder/decoder occurs in their operational bodies. Raw reversal
+involution, code-Hom value readings, both comparisons for the actual public
+outer-square codes, and a general directed-cell component after restriction
+all pass. No rule, axiom or operational proof argument was added.
+
+The **195-input coupled scope passes in 517.361s / 1,595,852 KiB** at the
+existing 1200s/4GiB profile. Warning categories/families/heads match the preceding
+word scope exactly. General geometric identity/composition, reversal/substitution
+compatibility and the all-dimensional geometric/native comparison still need
+qualification. Fixed-parameter closure beta/eta is not silently upgraded to
+parameter naturality; the optional older right-target/mixed contracts remain
+excluded here. Whole index packaging, remaining degeneracies and integration
+remain required. Replay: `--mode geometric-words-integration`.
 
 NF-3C continuation, 2026-11-07: the [all-word comparison](../emdash2/audits/native_nerve_foundations/cube_structural_eta/words/README.md)
 now qualifies the independently computed iterated-walking action on every
@@ -31,9 +48,9 @@ was added in this tranche.
 
 The **190-input coupled scope passes in 333.308s / 1,616,484 KiB** at the
 existing 1200s/4GiB profile. All prior inverse/face consumers and the native
-Ω normal form are retained. Next package the whole index functor/comparison
-and construct the independent geometric realization of all face words in the
-checked coordinate order. The coded action is not yet the complete
+Ω normal form are retained. The later geometric tranche above supplies the
+independent maps for all face words. Their general coherence/comparison and
+whole index packaging remain open; the coded action is not yet the complete
 common-index nerve equivalence. Replay: `--mode face-words-integration`.
 
 NF-3C progress, 2026-11-07: the [whole outer-face comparison](../emdash2/audits/native_nerve_foundations/cube_structural_eta/faces/README.md)

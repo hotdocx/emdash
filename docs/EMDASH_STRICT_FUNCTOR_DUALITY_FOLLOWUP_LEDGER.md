@@ -8,6 +8,23 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF-3C geometric construction, 2026-11-07: the [independent geometric word maps](../emdash2/audits/native_nerve_foundations/cube_structural_eta/geometric_words/README.md)
+now exist at every source/target dimension. They use the original tensor
+shapes, explicit zero-degree maps and internal coordinate-word reversal;
+no native encoder/decoder occurs in their operational bodies. Raw reversal
+involution, code-Hom value readings, both comparisons for the actual public
+outer-square codes, and a general directed-cell component after restriction
+all pass. No rule, axiom or operational proof argument was added.
+
+The **195-input coupled scope passes in 517.361s / 1,595,852 KiB** at the
+existing 1200s/4GiB profile. Warning categories/families/heads match the preceding
+word scope exactly. General geometric identity/composition, reversal/substitution
+compatibility and the all-dimensional geometric/native comparison still need
+qualification. Fixed-parameter closure beta/eta is not silently upgraded to
+parameter naturality; the optional older right-target/mixed contracts remain
+excluded here. Whole index packaging, remaining degeneracies and integration
+remain required. Replay: `--mode geometric-words-integration`.
+
 NF-3C continuation, 2026-11-07: the [all-word comparison](../emdash2/audits/native_nerve_foundations/cube_structural_eta/words/README.md)
 now qualifies the independently computed iterated-walking action on every
 existing raw/public cubical face code. Both original encoder and decoder
@@ -20,9 +37,9 @@ was added in this tranche.
 
 The **190-input coupled scope passes in 333.308s / 1,616,484 KiB** at the
 existing 1200s/4GiB profile. All prior inverse/face consumers and the native
-Ω normal form are retained. Next package the whole index functor/comparison
-and construct the independent geometric realization of all face words in the
-checked coordinate order. The coded action is not yet the complete
+Ω normal form are retained. The later geometric tranche above supplies the
+independent maps for all face words. Their general coherence/comparison and
+whole index packaging remain open; the coded action is not yet the complete
 common-index nerve equivalence. Replay: `--mode face-words-integration`.
 
 NF-3C progress, 2026-11-07: the [whole outer-face comparison](../emdash2/audits/native_nerve_foundations/cube_structural_eta/faces/README.md)

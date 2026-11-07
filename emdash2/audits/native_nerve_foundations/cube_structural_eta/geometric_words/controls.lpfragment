@@ -1,0 +1,85 @@
+/* Concrete code consumers of the independent geometric realization. */
+require open emdash.native_geometric_face_words;
+require open emdash.native_cube_word_reversal_coherence;
+
+symbol geometric_word_outer_source_decode_path (C : Cat)
+ : τ (@= (Functor (nerve_geometric_cube_cat C (succ (succ zero))) (CubicalLevel_cat C (succ zero)))
+    (@comp_cat_fapp0 _ _ _ (@cube_face_action_func C (succ zero) (succ (succ zero)) (@cube_face_left (succ zero) (succ zero) (cube_face_identity (succ zero))))
+      (nerve_geometric_cube_decode C (succ (succ zero))))
+    (@comp_cat_fapp0 _ _ _ (nerve_geometric_cube_decode C (succ zero))
+      (@geometric_cube_face_func C (succ zero) (succ (succ zero)) (@cube_face_left (succ zero) (succ zero) (cube_face_identity (succ zero))))))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (nerve_curried_square_cat C) (LaxArrow_cat C))
+      (Functor (nerve_geometric_square_cat C) (LaxArrow_cat C))
+      (λ H, @comp_cat_fapp0 _ _ _ H (nerve_walking_left_curry_func WalkingArrow_cat C))
+      _ _ (@walking_cube_face_decode_path C (succ zero) (succ (succ zero)) (@cube_face_left (succ zero) (succ zero) (cube_face_identity (succ zero)))))
+    (@eq_ap (Functor (nerve_geometric_square_cat C) (Functor_oplax_cat WalkingArrow_cat C))
+      (Functor (nerve_geometric_square_cat C) (LaxArrow_cat C))
+      (λ H, @comp_cat_fapp0 _ _ _ (nerve_walking_observe_func C) H)
+      _ _ (@nerve_left_curry_outer_face_path WalkingArrow_cat WalkingArrow_cat C walking_arrow_src));
+
+symbol geometric_word_outer_source_encode_path (C : Cat)
+ : τ (@= (Functor (CubicalLevel_cat C (succ (succ zero))) (nerve_geometric_cube_cat C (succ zero)))
+    (@comp_cat_fapp0 _ _ _ (nerve_geometric_cube_encode C (succ zero))
+      (@cube_face_action_func C (succ zero) (succ (succ zero)) (@cube_face_left (succ zero) (succ zero) (cube_face_identity (succ zero)))))
+    (@comp_cat_fapp0 _ _ _ (@geometric_cube_face_func C (succ zero) (succ (succ zero)) (@cube_face_left (succ zero) (succ zero) (cube_face_identity (succ zero))))
+      (nerve_geometric_cube_encode C (succ (succ zero)))))
+≔ @omega_equiv_inverse_square_path Cat_cat
+    (nerve_geometric_cube_cat C (succ (succ zero))) (CubicalLevel_cat C (succ (succ zero)))
+    (nerve_geometric_cube_cat C (succ zero)) (CubicalLevel_cat C (succ zero))
+    (@geometric_cube_face_func C (succ zero) (succ (succ zero)) (@cube_face_left (succ zero) (succ zero) (cube_face_identity (succ zero))))
+    (@cube_face_action_func C (succ zero) (succ (succ zero)) (@cube_face_left (succ zero) (succ zero) (cube_face_identity (succ zero))))
+    (nerve_geometric_cube_decode C (succ (succ zero))) (nerve_geometric_cube_decode C (succ zero))
+    (nerve_geometric_cube_omega_along C (succ (succ zero))) (nerve_geometric_cube_omega_along C (succ zero))
+    (@eq_sym _ _ _ (geometric_word_outer_source_decode_path C));
+
+symbol geometric_word_outer_target_decode_path (C : Cat)
+ : τ (@= (Functor (nerve_geometric_cube_cat C (succ (succ zero))) (CubicalLevel_cat C (succ zero)))
+    (@comp_cat_fapp0 _ _ _ (@cube_face_action_func C (succ zero) (succ (succ zero)) (@cube_face_right (succ zero) (succ zero) (cube_face_identity (succ zero))))
+      (nerve_geometric_cube_decode C (succ (succ zero))))
+    (@comp_cat_fapp0 _ _ _ (nerve_geometric_cube_decode C (succ zero))
+      (@geometric_cube_face_func C (succ zero) (succ (succ zero)) (@cube_face_right (succ zero) (succ zero) (cube_face_identity (succ zero))))))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (nerve_curried_square_cat C) (LaxArrow_cat C))
+      (Functor (nerve_geometric_square_cat C) (LaxArrow_cat C))
+      (λ H, @comp_cat_fapp0 _ _ _ H (nerve_walking_left_curry_func WalkingArrow_cat C))
+      _ _ (@walking_cube_face_decode_path C (succ zero) (succ (succ zero)) (@cube_face_right (succ zero) (succ zero) (cube_face_identity (succ zero)))))
+    (@eq_ap (Functor (nerve_geometric_square_cat C) (Functor_oplax_cat WalkingArrow_cat C))
+      (Functor (nerve_geometric_square_cat C) (LaxArrow_cat C))
+      (λ H, @comp_cat_fapp0 _ _ _ (nerve_walking_observe_func C) H)
+      _ _ (@nerve_left_curry_outer_face_path WalkingArrow_cat WalkingArrow_cat C walking_arrow_tgt));
+
+symbol geometric_word_outer_target_encode_path (C : Cat)
+ : τ (@= (Functor (CubicalLevel_cat C (succ (succ zero))) (nerve_geometric_cube_cat C (succ zero)))
+    (@comp_cat_fapp0 _ _ _ (nerve_geometric_cube_encode C (succ zero))
+      (@cube_face_action_func C (succ zero) (succ (succ zero)) (@cube_face_right (succ zero) (succ zero) (cube_face_identity (succ zero)))))
+    (@comp_cat_fapp0 _ _ _ (@geometric_cube_face_func C (succ zero) (succ (succ zero)) (@cube_face_right (succ zero) (succ zero) (cube_face_identity (succ zero))))
+      (nerve_geometric_cube_encode C (succ (succ zero)))))
+≔ @omega_equiv_inverse_square_path Cat_cat
+    (nerve_geometric_cube_cat C (succ (succ zero))) (CubicalLevel_cat C (succ (succ zero)))
+    (nerve_geometric_cube_cat C (succ zero)) (CubicalLevel_cat C (succ zero))
+    (@geometric_cube_face_func C (succ zero) (succ (succ zero)) (@cube_face_right (succ zero) (succ zero) (cube_face_identity (succ zero))))
+    (@cube_face_action_func C (succ zero) (succ (succ zero)) (@cube_face_right (succ zero) (succ zero) (cube_face_identity (succ zero))))
+    (nerve_geometric_cube_decode C (succ (succ zero))) (nerve_geometric_cube_decode C (succ zero))
+    (nerve_geometric_cube_omega_along C (succ (succ zero))) (nerve_geometric_cube_omega_along C (succ zero))
+    (@eq_sym _ _ _ (geometric_word_outer_target_decode_path C));
+
+// General directed diagram cells are restricted along the actual shape map.
+assert [C : Cat] [p n : τ Nat_grpd] (f : τ (CubeFaceCode p n))
+ [F G : τ (Functor (nerve_geometric_shape_cat n) C)]
+ (alpha : τ (@Transf_oplax (nerve_geometric_shape_cat n) C F G))
+ (x : τ (Obj (nerve_geometric_shape_cat p))) ⊢
+ @tapp0_fapp0 (OddDual_cat (nerve_geometric_shape_cat p)) (OddDual_cat C)
+   (fapp0 (@geometric_cube_face_func C p n f) (@OddDual_func (nerve_geometric_shape_cat n) C G))
+   (fapp0 (@geometric_cube_face_func C p n f) (@OddDual_func (nerve_geometric_shape_cat n) C F)) x
+   (@fapp1_fapp0 _ _ (@geometric_cube_face_func C p n f)
+     (@OddDual_func (nerve_geometric_shape_cat n) C F) (@OddDual_func (nerve_geometric_shape_cat n) C G) alpha)
+ ≡ @tapp0_fapp0 (OddDual_cat (nerve_geometric_shape_cat n)) (OddDual_cat C)
+     (@OddDual_func (nerve_geometric_shape_cat n) C G) (@OddDual_func (nerve_geometric_shape_cat n) C F)
+     (fapp0 (@geometric_cube_face_shape p n f) x) alpha;
+
+// The selected endpoint is not replaced when a larger cube is formed.
+assertnot ⊢ @raw_geometric_face_shape (succ zero) (succ (succ zero))
+    (@raw_cube_left (succ zero) (succ zero) (@raw_cube_keep zero zero raw_cube_nil))
+ ≡ @raw_geometric_face_shape (succ zero) (succ (succ zero))
+    (@raw_cube_right (succ zero) (succ zero) (@raw_cube_keep zero zero raw_cube_nil));

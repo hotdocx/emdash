@@ -4,7 +4,15 @@ Status: qualified non-library all-degree cubical and simplicial levelwise compar
 Owner: [adaptation plan](../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md).
 Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 
-Current word continuation: [all native/walking face words](cube_structural_eta/words/README.md).
+Current geometric continuation: [independent maps for all face words](cube_structural_eta/geometric_words/README.md).
+The original shapes and explicit zero maps support a complete internal map
+algorithm. Reversal involution, actual public outer-square comparisons and
+a directed-cell readback pass in the 195-input coupled scope (517.361s /
+1,595,852 KiB at 1200s/4GiB). No new rule or axiom is added. General geometric
+composition/comparison and whole index packaging remain open. Use
+`--mode geometric-words-integration`.
+
+Retained word continuation: [all native/walking face words](cube_structural_eta/words/README.md).
 Internal induction on the existing indexed codes now derives both encoder/
 decoder comparisons, including inherited coordinates. The independently
 computed walking action has whole identity/composition laws and a code-Hom

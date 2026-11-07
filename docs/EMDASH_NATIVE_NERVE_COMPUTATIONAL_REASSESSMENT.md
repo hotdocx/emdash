@@ -163,6 +163,23 @@ requirements. An eventual use of the existing pointwise-inverse assembler
 must respect its declared whole-law boundary and the chosen strict profile;
 that assembler is not used by this word proof.
 
+## Independent geometric word construction
+
+The [geometric continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/geometric_words/README.md)
+now supplies an independent map algorithm at arbitrary dimensions. Internal
+word reversal reconciles the checked coordinate convention without tensor
+permutations; explicit point/projection maps handle the zero/positive shape
+presentations without identifying I⊗1 with I. The retained fixed tensor-map
+and coevaluation definitions suffice for formation and the checked consumers.
+No additional closure naturality contract or core rule was introduced.
+
+The general geometric identity/composition and comparison proofs remain open.
+The old right-target and mixed-coherence contracts are not silently imported
+by this result; their necessity or derivation must be reviewed at the next
+actual consumer. The independent maps and the original native/walking maps
+are retained, rather than replacing geometry by conjugation through the
+native equivalence.
+
 ## Structural-interface review
 
 User steering, 2026-11-06: reassess whether the prolonged inverse work is an
