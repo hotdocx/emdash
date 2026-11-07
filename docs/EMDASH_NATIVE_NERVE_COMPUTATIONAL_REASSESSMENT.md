@@ -123,6 +123,29 @@ remain distinct obligations. The following earlier review records why the
 core boundaries were selected; its old open levelwise conclusions are
 superseded by the dated qualifications above.
 
+## Whole evaluation and first face coherence
+
+The [outer-face audit](../emdash2/audits/native_nerve_foundations/cube_structural_eta/faces/README.md)
+exposes a concrete convention mismatch in the earlier unselected face-order
+experiment: the chosen left curry puts the right tensor coordinate in the
+native outer slot. Whole encoder/decoder equations now establish that order,
+with concrete vertex controls. No tensor symmetry or permutation is used.
+
+The computational additions are three generic whole proof-time evaluation
+comparisons, at the fixed evaluator and whole composition-family owners.
+Their ordinary lower transformation/modification actions remain runtime
+checks; the oplax forms are derived through duality. These extend the whole
+computation interface, not pointwise extensionality or a nerve-specific axiom.
+The original pre/post runtime owners are preserved.
+
+A separate derived property proof shows that the existing pseudo-capabilities
+for a fixed F and its extracted compositor can be compared. Congruence gives
+a whole path between their native lifts, without erasing runtime evidence.
+This supports reusing the original native faces with the Cartesian walking
+admissions in the next inherited-coordinate step. No foundations redesign is
+needed for this tranche. The 182-input coupled scope passes; full raw-code,
+geometric-index and common-index nerve coherence are not yet established.
+
 ## Structural-interface review
 
 User steering, 2026-11-06: reassess whether the prolonged inverse work is an

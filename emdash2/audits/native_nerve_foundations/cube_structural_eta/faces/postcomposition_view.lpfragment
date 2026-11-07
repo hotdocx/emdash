@@ -1,0 +1,7 @@
+// Fixed-argument observation of the whole composition family.
+// Keep the distinct post/pre runtime owners; the whole reading is proof-time.
+// lhs-audit: keep 1 -- ordinary functor composition is the comparison owner.
+unif_rule @comp_fapp0 Cat_cat _ _ _ (@fapp0_func _ _ $D)
+    (nerve_lax_postcomposition_func $I $A $B)
+  ≡ @hom_precomp_along_func Cat_cat Cat_cat (@id Cat_cat Cat_cat) $B0 $I0 $A0 $D0
+  ↪ [ $I0 ≡ $I; $A0 ≡ $A; $B0 ≡ $B; $D0 ≡ $D ];

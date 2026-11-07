@@ -1,0 +1,13 @@
+require open emdash.emdash3_2;
+
+// Whole ordinary comparison controls, before any candidate evaluation law.
+assertnot [I A B : Cat] (i : τ (Obj I)) (F : τ (Functor A B)) ⊢
+ @eq_refl _ _ : τ (@= (Functor (Functor_cat I A) B)
+    (@comp_cat_fapp0 _ _ _ (@fapp0_func I B i) (@comp_cat_cov_func I A B F))
+    (@comp_cat_fapp0 _ _ _ F (@fapp0_func I A i)));
+assertnot [I J C : Cat] (i : τ (Obj I)) (F : τ (Functor I J)) ⊢
+ @eq_refl _ _ : τ (@= (Functor (Functor_cat J C) C)
+    (@comp_cat_fapp0 _ _ _ (@fapp0_func I C i) (@comp_cat_con_func I J C F))
+    (@fapp0_func J C (fapp0 F i)));
+
+require open emdash.native_cube_capability_comparison;

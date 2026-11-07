@@ -129,7 +129,7 @@ def main() -> int:
         if receipt["inputs"] != mode["expectedInputs"]:
             raise SystemExit("cube check input snapshot changed")
         lines = (ROOT / receipt["log"]).read_text().splitlines()
-        for expected in record["normalForms"]:
+        for expected in mode.get("normalForms", record["normalForms"]):
             if expected not in lines:
                 raise SystemExit(f"missing independent pre-eta normal form: {expected}")
     return result.returncode

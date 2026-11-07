@@ -1,0 +1,12 @@
+// Fixed evaluation commutes with ordinary fixed post/precomposition.
+// Proof-time whole comparisons; both runtime presentation owners survive.
+// lhs-audit: keep 1 -- composition of ordinary functors is the semantic owner.
+unif_rule @comp_fapp0 Cat_cat _ _ _ (@fapp0_func _ _ $i)
+    (@hom_postcomp_func Cat_cat Cat_cat (@id Cat_cat Cat_cat) $I $A _ $F)
+  ≡ @comp_fapp0 Cat_cat _ _ _ $F0 (@fapp0_func $I0 $A0 $i0)
+  ↪ [ $I0 ≡ $I; $A0 ≡ $A; $F0 ≡ $F; $i0 ≡ $i ];
+// lhs-audit: keep 1 -- fixed ordinary Cat precomposition and evaluation.
+unif_rule @comp_fapp0 Cat_cat _ _ _ (@fapp0_func _ _ $i)
+    (@hom_precomp_along_func Cat_cat Cat_cat (@id Cat_cat Cat_cat) $C $I $J $F)
+  ≡ @fapp0_func $J0 $C0 $j
+  ↪ [ $J0 ≡ $J; $C0 ≡ $C; $j ≡ @fapp0 $I $J $F $i ];

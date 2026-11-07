@@ -89,6 +89,14 @@ finds zero new clauses, and manual review confirms definitions/proofs only.
 
 ## Current selected continuation
 
+The [outer-face continuation](faces/README.md) now qualifies both directions
+of the outer face equations at arbitrary iterated-walking dimension and for
+geometric squares. The selected native outer pair fixes the right tensor
+coordinate. Three generic proof-time evaluation views and the existing
+inverse-square theorem supply the comparison; no face equation is postulated.
+Use `--mode outer-faces-integration` for the 182-input combined scope.
+Inherited coordinates and the complete common-index comparison remain open.
+
 The [user-selected biclosed interface and all-degree result](biclosed/README.md)
 now derive both geometric/native cube inverses at arbitrary internal n,
 including zero. Use `--mode biclosed-integration`. Generic left-closure laws

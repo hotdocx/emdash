@@ -1,0 +1,15 @@
+/* The new face computations alongside both retained all-degree inverses. */
+require open emdash.native_cube_outer_face_inverses;
+require open emdash.native_simplex_core_integration;
+
+// The whole comparison fixes the second tensor coordinate, retaining I.
+assert ⊢ fapp0
+    (@nerve_left_coordinate_diagram WalkingArrow_cat WalkingArrow_cat walking_arrow_src)
+    walking_arrow_tgt ≡ gray_square_obj10;
+assert ⊢ fapp0
+    (@nerve_left_coordinate_diagram WalkingArrow_cat WalkingArrow_cat walking_arrow_tgt)
+    walking_arrow_src ≡ gray_square_obj01;
+assertnot ⊢ fapp0
+    (@nerve_left_coordinate_diagram WalkingArrow_cat WalkingArrow_cat walking_arrow_src)
+    walking_arrow_tgt
+  ≡ fapp0 gray_square_inner_src_func walking_arrow_tgt;

@@ -1,0 +1,72 @@
+/* Inverse face compatibility reuses the selected inverse maps. */
+require open emdash.native_cube_outer_faces;
+require open emdash.native_geometric_all_inverse;
+require open emdash.emdash3_2_omega_equiv_inverse_square;
+
+symbol native_walking_cube_source_encode_path (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (CubicalLevel_cat C (succ n)) (nerve_walking_cube_cat C n))
+    (@comp_cat_fapp0 _ _ _ (nerve_walking_cube_encode C n) (@cubical_src_func (CubicalLevel_cat C n)))
+    (@comp_cat_fapp0 _ _ _
+      (@diagram_oplax_evaluation_at_func WalkingArrow_cat (nerve_walking_cube_cat C n) walking_arrow_src)
+      (nerve_walking_cube_encode C (succ n))))
+≔ @omega_equiv_inverse_square_path Cat_cat
+    (nerve_walking_cube_cat C (succ n)) (CubicalLevel_cat C (succ n))
+    (nerve_walking_cube_cat C n) (CubicalLevel_cat C n)
+    (@diagram_oplax_evaluation_at_func WalkingArrow_cat (nerve_walking_cube_cat C n) walking_arrow_src)
+    (@cubical_src_func (CubicalLevel_cat C n))
+    (nerve_walking_cube_decode C (succ n)) (nerve_walking_cube_decode C n)
+    (@iso_evidence_omega_along Cat_cat _ _ (nerve_walking_cube_iso C (succ n)))
+    (@iso_evidence_omega_along Cat_cat _ _ (nerve_walking_cube_iso C n))
+    (@eq_sym _ _ _ (native_walking_cube_source_decode_path C n));
+
+symbol native_geometric_square_source_encode_path (C : Cat)
+ : τ (@= (Functor (CubicalSquare_cat C) (Functor_oplax_cat WalkingArrow_cat C))
+    (@comp_cat_fapp0 _ _ _ (nerve_walking_realize_func C) (cubical_square_outer_src_func C))
+    (@comp_cat_fapp0 _ _ _
+      (@oplax_precomp_func WalkingArrow_cat GrayWalkingSquare_cat C
+        (@nerve_left_coordinate_diagram WalkingArrow_cat WalkingArrow_cat walking_arrow_src))
+      (nerve_geometric_cube_encode C (succ (succ zero)))))
+≔ @omega_equiv_inverse_square_path Cat_cat
+    (nerve_geometric_square_cat C) (CubicalSquare_cat C)
+    (Functor_oplax_cat WalkingArrow_cat C) (LaxArrow_cat C)
+    (@oplax_precomp_func WalkingArrow_cat GrayWalkingSquare_cat C
+      (@nerve_left_coordinate_diagram WalkingArrow_cat WalkingArrow_cat walking_arrow_src))
+    (cubical_square_outer_src_func C)
+    (nerve_geometric_square_decode C) (nerve_walking_observe_func C)
+    (nerve_geometric_cube_omega_along C (succ (succ zero)))
+    (nerve_geometric_cube_omega_along C (succ zero))
+    (@eq_sym _ _ _ (native_geometric_square_source_decode_path C));
+
+symbol native_walking_cube_target_encode_path (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (CubicalLevel_cat C (succ n)) (nerve_walking_cube_cat C n))
+    (@comp_cat_fapp0 _ _ _ (nerve_walking_cube_encode C n) (@cubical_tgt_func (CubicalLevel_cat C n)))
+    (@comp_cat_fapp0 _ _ _
+      (@diagram_oplax_evaluation_at_func WalkingArrow_cat (nerve_walking_cube_cat C n) walking_arrow_tgt)
+      (nerve_walking_cube_encode C (succ n))))
+≔ @omega_equiv_inverse_square_path Cat_cat
+    (nerve_walking_cube_cat C (succ n)) (CubicalLevel_cat C (succ n))
+    (nerve_walking_cube_cat C n) (CubicalLevel_cat C n)
+    (@diagram_oplax_evaluation_at_func WalkingArrow_cat (nerve_walking_cube_cat C n) walking_arrow_tgt)
+    (@cubical_tgt_func (CubicalLevel_cat C n))
+    (nerve_walking_cube_decode C (succ n)) (nerve_walking_cube_decode C n)
+    (@iso_evidence_omega_along Cat_cat _ _ (nerve_walking_cube_iso C (succ n)))
+    (@iso_evidence_omega_along Cat_cat _ _ (nerve_walking_cube_iso C n))
+    (@eq_sym _ _ _ (native_walking_cube_target_decode_path C n));
+
+symbol native_geometric_square_target_encode_path (C : Cat)
+ : τ (@= (Functor (CubicalSquare_cat C) (Functor_oplax_cat WalkingArrow_cat C))
+    (@comp_cat_fapp0 _ _ _ (nerve_walking_realize_func C) (cubical_square_outer_tgt_func C))
+    (@comp_cat_fapp0 _ _ _
+      (@oplax_precomp_func WalkingArrow_cat GrayWalkingSquare_cat C
+        (@nerve_left_coordinate_diagram WalkingArrow_cat WalkingArrow_cat walking_arrow_tgt))
+      (nerve_geometric_cube_encode C (succ (succ zero)))))
+≔ @omega_equiv_inverse_square_path Cat_cat
+    (nerve_geometric_square_cat C) (CubicalSquare_cat C)
+    (Functor_oplax_cat WalkingArrow_cat C) (LaxArrow_cat C)
+    (@oplax_precomp_func WalkingArrow_cat GrayWalkingSquare_cat C
+      (@nerve_left_coordinate_diagram WalkingArrow_cat WalkingArrow_cat walking_arrow_tgt))
+    (cubical_square_outer_tgt_func C)
+    (nerve_geometric_square_decode C) (nerve_walking_observe_func C)
+    (nerve_geometric_cube_omega_along C (succ (succ zero)))
+    (nerve_geometric_cube_omega_along C (succ zero))
+    (@eq_sym _ _ _ (native_geometric_square_target_decode_path C));

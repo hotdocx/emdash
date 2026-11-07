@@ -15,9 +15,26 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
-| Cubical | Both whole geometric/native inverse laws and actual inverse data at arbitrary internal n, including terminal degree zero, relative to the selected native-arrow eta and biclosed core; nonidentity higher-cell consumers retained. | Same-index face/degeneracy coherence and production qualification. Core feasibility now has its all-degree inverse construction. |
+| Cubical | Both whole geometric/native inverse laws at arbitrary internal n, including zero; whole outer encoder/decoder face compatibility for iterated walking levels and geometric squares; nonidentity higher data retained. | Inherited-coordinate lifting, all-dimensional geometric face addresses and whole common-index comparison, followed by remaining degeneracies and production qualification. |
 | Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws. Original triangle/three-cell readbacks retained. | Target/index and same-index face coherence, remaining raw triangle conversion and production qualification. Core levelwise feasibility is qualified. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
+
+NF-3C progress, 2026-11-07: the [whole outer-face comparison](../emdash2/audits/native_nerve_foundations/cube_structural_eta/faces/README.md)
+now qualifies encoder and decoder compatibility at arbitrary iterated-walking
+cube dimension, plus both geometric-square outer faces. Native outer faces
+fix the right tensor coordinate; the older left-first experiment is not the
+correct native convention. No tensor permutation or face-specific axiom is
+introduced. Three generic proof-time evaluation/composition views preserve
+the existing runtime owners, and a derived capability comparison relates the
+older native lift evidence to the canonical strict-functor capability.
+
+The **182-input coupled scope passes in 420.047s / 1,573,992 KiB** at the
+existing 1200s/4GiB profile, retaining both all-degree inverse constructions,
+nonidentity higher data and the native Ω normal form. Next use the existing
+Cartesian walking admissions and capability comparison for inherited lifts,
+then prove compatibility by raw face-word induction and qualify the independent
+geometric address interpretation. Whole common-index comparisons and remaining
+degeneracies are still open. Replay: `--mode outer-faces-integration`.
 
 User decision and qualification, 2026-11-07 UTC: **whole terminal-join/coslice
 universality is selected as core structure**, including coherent beta/eta for

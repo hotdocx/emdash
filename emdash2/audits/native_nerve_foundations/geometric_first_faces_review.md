@@ -66,6 +66,12 @@ second identity. Both actual walking endpoints satisfy the split identity.
 The zero level remains G(Terminal,C); it is not replaced by C, and the
 negative runtime-category control continues to reject that identification.
 
+The later [whole outer-face comparison](cube_structural_eta/faces/README.md)
+shows that the chosen decoder puts the right tensor coordinate in the native
+outer slot. The first-coordinate geometric maps here remain valid, but they
+must not be identified with that outer native pair. Their inherited-coordinate
+comparison and the complete address interpretation remain open.
+
 ## Qualification and remaining scope
 
 The split-map scope passes on 22 inputs in **75.662s / 309,036 KiB**.

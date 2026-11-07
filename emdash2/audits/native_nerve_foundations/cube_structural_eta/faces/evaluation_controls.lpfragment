@@ -1,0 +1,50 @@
+require open emdash.emdash3_2;
+
+symbol native_evaluation_postcompose_path [I A B : Cat]
+ (i : τ (Obj I)) (F : τ (Functor A B))
+ : τ (@= (Functor (Functor_cat I A) B)
+    (@comp_cat_fapp0 _ _ _ (@fapp0_func I B i) (@comp_cat_cov_func I A B F))
+    (@comp_cat_fapp0 _ _ _ F (@fapp0_func I A i)))
+≔ @eq_refl _ _;
+symbol native_evaluation_precompose_path [I J C : Cat]
+ (i : τ (Obj I)) (F : τ (Functor I J))
+ : τ (@= (Functor (Functor_cat J C) C)
+    (@comp_cat_fapp0 _ _ _ (@fapp0_func I C i) (@comp_cat_con_func I J C F))
+    (@fapp0_func J C (fapp0 F i)))
+≔ @eq_refl _ _;
+
+assertnot [I A B : Cat] (i : τ (Obj I)) (F G : τ (Functor A B)) ⊢
+ @native_evaluation_postcompose_path I A B i F
+ : τ (@= (Functor (Functor_cat I A) B)
+    (@comp_cat_fapp0 _ _ _ (@fapp0_func I B i) (@comp_cat_cov_func I A B F))
+    (@comp_cat_fapp0 _ _ _ G (@fapp0_func I A i)));
+assertnot [I J C : Cat] (i : τ (Obj I)) (j : τ (Obj J)) (F : τ (Functor I J)) ⊢
+ @native_evaluation_precompose_path I J C i F
+ : τ (@= (Functor (Functor_cat J C) C)
+    (@comp_cat_fapp0 _ _ _ (@fapp0_func I C i) (@comp_cat_con_func I J C F))
+    (@fapp0_func J C j));
+
+// Runtime component observations do not use the proof-time views above.
+assert [I A B : Cat] (i : τ (Obj I)) (F : τ (Functor A B))
+ [D E : τ (Functor I A)] (eta : τ (@Transf I A D E)) ⊢
+ @fapp1_fapp0 _ _
+   (@comp_cat_fapp0 _ _ _ (@fapp0_func I B i) (@comp_cat_cov_func I A B F)) D E eta
+ ≡ @fapp1_fapp0 A B F (fapp0 D i) (fapp0 E i)
+     (@tapp0_fapp0 I A D E i eta);
+assert [I J C : Cat] (i : τ (Obj I)) (F : τ (Functor I J))
+ [D E : τ (Functor J C)] (eta : τ (@Transf J C D E)) ⊢
+ @fapp1_fapp0 _ _
+   (@comp_cat_fapp0 _ _ _ (@fapp0_func I C i) (@comp_cat_con_func I J C F)) D E eta
+ ≡ @tapp0_fapp0 J C D E (fapp0 F i) eta;
+
+// A genuinely varying modification is retained through the same evaluator.
+assert [I A B : Cat] (i : τ (Obj I)) (F : τ (Functor A B))
+ [D E : τ (Functor I A)] [eta theta : τ (@Transf I A D E)]
+ (Omega : τ (Hom (@Transf_cat I A D E) eta theta)) ⊢
+ @fapp1_fapp0 _ _
+   (@fapp1_func _ _
+     (@comp_cat_fapp0 _ _ _ (@fapp0_func I B i) (@comp_cat_cov_func I A B F)) D E)
+   eta theta Omega
+ ≡ @fapp1_fapp0 _ _ (@fapp1_func A B F (fapp0 D i) (fapp0 E i))
+     (@tapp0_fapp0 I A D E i eta) (@tapp0_fapp0 I A D E i theta)
+     (@tapp0_hom_fapp0 I A D E eta theta i Omega);
