@@ -13,6 +13,28 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF-3C geometric face composition, 2026-11-07: the [all-code construction](../emdash2/audits/native_nerve_foundations/cube_structural_eta/geometric_composition/README.md)
+now derives whole composition of the unchanged independent geometric shape
+and restriction maps for every existing cubical face-code pair. The proof
+uses whole coordinate naturality, all zero/positive endpoint cases, derived
+dependent case analysis for indexed words, reversal/substitution compatibility
+and restricted public-code decoding. Identity and composition also read through
+the actual `geometric_cube_face_hom` on the opposite semicube index.
+No new rule, primitive, axiom or operational equality-proof argument is added.
+
+The **220-input coupled scope passes in 394.408s / 1,622,936 KiB** at the
+existing 1200s/4GiB profile. Warning categories/families/heads/locations match
+the preceding tensor scope exactly; prior inverses, face/identity consumers
+and the independent native Ω normal form remain. Direct reflexivity at the
+last oplax-restriction step failed; reusing the existing generic staged proof
+resolved it without a new assumption. Replay: `--mode geometric-composition-integration`.
+
+Next derive all-word geometric/native comparison compatibility, then package
+the common-index comparison and its actual inverses. Simplicial index coherence,
+both degeneracy extensions, raw higher diagnostics and production/frontend/final
+integration remain required. This closes the geometric face-word composition
+and reversal/substitution obligations in earlier entries, not whole-index assembly.
+
 NF-3C tensor composition, 2026-11-07: the [generic accumulation repair](../emdash2/audits/native_nerve_foundations/cube_structural_eta/tensor_composition/README.md)
 resolves the recorded profile-composition failure. The cause was an existing
 normalization overlap: left association hid the adjacent precomposition pair.

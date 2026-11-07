@@ -1,7 +1,7 @@
 # Independent geometric maps for cubical face words
 
 Date: 2026-11-07
-Status: qualified non-library all-code geometric maps and selected whole consumers; general functoriality/comparison remain open
+Status: qualified non-library geometric maps; later continuation qualifies functoriality; whole comparison remains open
 Plan: [native adaptation](../../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 Parent: [native/walking word comparison](../words/README.md)
 
@@ -9,6 +9,11 @@ The geometric maps are constructed from the existing fixed-bracketing shapes,
 right tensor action, coevaluation and uncurry. Their operational bodies use
 neither the native cell levels nor the native encoder/decoder. The combined
 check still imports the earlier comparison consumers as integration evidence.
+
+Current continuation: [all-code geometric composition](../geometric_composition/README.md)
+now closes the coface-composition and reversal/substitution obligations recorded
+below. The earlier replay retains its original scope; whole geometric/native
+compatibility and common-index packaging remain open.
 
 ## Shape construction
 
@@ -65,9 +70,10 @@ directions. It uses the already proved all-word native/walking comparison and
 whole closure evaluation. It also checks a general directed diagram cell's
 component after restriction along an arbitrary face word.
 
-This tranche adds definitions and proofs only. General geometric identity/
-composition, all-dimensional comparison with the native/walking action, and
-whole common-index nerve packaging remain open. Fixed-parameter closure beta/
+This tranche adds definitions and proofs only. The later continuation above
+qualifies geometric identity/composition. All-dimensional comparison with the
+native/walking action and whole common-index nerve packaging remain open.
+Fixed-parameter closure beta/
 eta is not silently treated as complete parameter naturality. The earlier
 right-target naturality and mixed-coherence contracts are not imported here;
 any later use must be identified explicitly. Remaining degeneracies and
@@ -95,5 +101,5 @@ python3 emdash2/audits/native_nerve_foundations/cube_structural_eta/replay.py --
 
 The [shared manifest](../verification.json) pins the exact sources, imported
 contracts and receipts. All previous replay modes and production sources
-remain unchanged. The next decisive work is geometric composition and
+remain unchanged. The next decisive work is all-word comparison and
 parameter-compatible closure comparison, then whole index packaging.

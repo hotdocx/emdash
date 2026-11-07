@@ -228,6 +228,29 @@ cases and reversal/substitution remain to be assembled, followed by common-index
 comparison and production/frontend qualification. The historical failing modes
 retain their original source snapshots; no broad confluence claim is made.
 
+## Independent geometric coface action is now coherent
+
+The [all-code composition proof](../emdash2/audits/native_nerve_foundations/cube_structural_eta/geometric_composition/README.md)
+now handles every existing cubical face code. Whole coordinate naturality gives
+the endpoint/keep relations; universe-valued indexed case analysis handles zero
+and nonzero target words without dimension-equality witnesses in operations.
+Internal induction proves physical-word composition and reversal/substitution.
+Public decoding uses restricted truncation elimination only into the already
+classified raw-code set, then maps equality into whole functor carriers.
+
+The original geometric maps and tensor bracketing are unchanged. No geometric
+permutation or unit-category fold, new primitive, computation rule or coherence
+axiom is added. The final restriction comparison reuses the earlier generic
+oplax-precomposition proof rather than demanding a direct reflexivity check
+through competing duality/precomposition presentations.
+
+The 220-input coupled scope retains the previous inverse and higher-cell
+consumers with unchanged warning inventory. This resolves the earlier general
+geometric composition and reversal/substitution boundaries. It does not yet
+package a whole geometric/native comparison on the index; all-word comparison
+compatibility, that packaging, simplicial coherence, degeneracies and later
+production/frontend qualification remain in the goal.
+
 ## Structural-interface review
 
 User steering, 2026-11-06: reassess whether the prolonged inverse work is an

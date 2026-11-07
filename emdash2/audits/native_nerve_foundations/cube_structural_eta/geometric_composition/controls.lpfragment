@@ -1,0 +1,33 @@
+/* Actual index-Hom unit/composition, with retained endpoint controls. */
+require open emdash.native_geometric_word_composition;
+
+symbol geometric_cube_face_hom_identity (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C n))
+    (fapp0 (geometric_cube_face_hom C n n) (@id (Op_cat SemiCubePlus_cat) n))
+    (@id_func (nerve_geometric_cube_cat C n)))
+≔ geometric_cube_face_identity C n;
+
+symbol geometric_cube_face_hom_composition [C : Cat] [p q n : τ Nat_grpd]
+ (f : τ (Hom (Op_cat SemiCubePlus_cat) q p))
+ (g : τ (Hom (Op_cat SemiCubePlus_cat) n q))
+ : τ (@= (Functor (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C p))
+    (fapp0 (geometric_cube_face_hom C n p) (@comp_fapp0 (Op_cat SemiCubePlus_cat) n q p f g))
+    (@comp_cat_fapp0 _ _ _ (fapp0 (geometric_cube_face_hom C q p) f)
+      (fapp0 (geometric_cube_face_hom C n q) g)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (CubeFaceCode p n) (Functor (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C p))
+      (λ h, @geometric_cube_face_func C p n h)
+      _ _ (@eq_sym _ _ _ (@semi_cube_plus_comp_public_path p q n g f)))
+    (@geometric_cube_face_composition C p q n g f);
+
+// The new composition proof retains the actual inner face code.
+assertnot ⊢
+ @geometric_cube_face_shape_composition zero (succ zero) (succ zero)
+   (cube_face_identity (succ zero)) (@cube_face_left zero zero cube_face_nil)
+ : τ (@= (Functor Terminal_cat WalkingArrow_cat)
+    (@geometric_cube_face_shape zero (succ zero)
+      (@cube_face_comp zero (succ zero) (succ zero)
+        (cube_face_identity (succ zero)) (@cube_face_left zero zero cube_face_nil)))
+    (@comp_cat_fapp0 _ _ _
+      (@geometric_cube_face_shape (succ zero) (succ zero) (cube_face_identity (succ zero)))
+      (@geometric_cube_face_shape zero (succ zero) (@cube_face_right zero zero cube_face_nil))));

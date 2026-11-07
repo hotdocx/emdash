@@ -1,0 +1,14 @@
+/* Definition-only coordinate slice for the focused proof check. */
+require open emdash.native_tensor_right_laws;
+require open emdash.native_cube_evaluation_views;
+
+symbol nerve_left_coevaluation_func (I B : Cat)
+ : τ (Functor B (Functor_oplax_cat I (GrayTensor_R I B)))
+≔ @diagram_family_shape_func I B (GrayTensor_R I B)
+    (@comp_cat_fapp0 _ _ _ (@grayhom_lax_include_func B (GrayTensor_R I B))
+      (gray_coevaluation_R_func I B));
+
+symbol nerve_left_coordinate_diagram [I B : Cat] (b : τ (Obj B))
+ : τ (Functor I (GrayTensor_R I B))
+≔ @OddDual_func (OddDual_cat I) (OddDual_cat (GrayTensor_R I B))
+    (@fapp0 _ _ (nerve_left_coevaluation_func I B) b);

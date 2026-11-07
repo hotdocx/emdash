@@ -89,6 +89,14 @@ finds zero new clauses, and manual review confirms definitions/proofs only.
 
 ## Current selected continuation
 
+The [all-code geometric composition continuation](geometric_composition/README.md)
+now derives identity/composition for the independent geometric action on all
+existing cubical face codes, including actual index-Hom unit/composition.
+Use `--mode geometric-composition-integration` for the 220-input coupled scope.
+The proof includes zero cases and reversal/substitution; it adds definitions
+and proofs only. All-word geometric/native compatibility and whole common-index
+comparison packaging remain open.
+
 The [generic normalization repair and right-tensor composition](tensor_composition/README.md)
 now resolve the earlier profile-composition failure. Use
 `--mode tensor-composition-integration` for the 210-input coupled scope. It

@@ -1,0 +1,18 @@
+/* Exact independent physical-word map, without unrelated nerve consumers. */
+require open emdash.native_geometric_endpoint_laws;
+
+symbol raw_left_geometric_face_shape [p n : τ Nat_grpd] (f : τ (RawCubeFaceCode p n))
+ : τ (Functor (nerve_geometric_shape_cat p) (nerve_geometric_shape_cat n))
+≔ @ind_RawCubeFaceCodeData
+    (λ p : τ Nat_grpd, λ n : τ Nat_grpd, λ _ : τ (RawCubeFaceCode p n),
+      Functor (nerve_geometric_shape_cat p) (nerve_geometric_shape_cat n))
+    (@id_func Terminal_cat)
+    (λ p : τ Nat_grpd, λ n : τ Nat_grpd, λ f : τ (RawCubeFaceCode p n),
+      λ previous : τ (Functor (nerve_geometric_shape_cat p) (nerve_geometric_shape_cat n)),
+        @comp_cat_fapp0 _ _ _ (nerve_geometric_first_face_shape n walking_arrow_src) previous)
+    (λ p : τ Nat_grpd, λ n : τ Nat_grpd, λ f : τ (RawCubeFaceCode p n),
+      λ previous : τ (Functor (nerve_geometric_shape_cat p) (nerve_geometric_shape_cat n)),
+        @comp_cat_fapp0 _ _ _ (nerve_geometric_first_face_shape n walking_arrow_tgt) previous)
+    (λ p : τ Nat_grpd, λ n : τ Nat_grpd, λ f : τ (RawCubeFaceCode p n),
+      λ previous : τ (Functor (nerve_geometric_shape_cat p) (nerve_geometric_shape_cat n)),
+        native_geometric_keep_map p n previous) p n f;

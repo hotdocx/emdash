@@ -5,6 +5,11 @@ Status: qualified non-library right tensor composition and coupled higher/invers
 Plan: [native adaptation](../../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 Parent: [geometric identity and former composition boundary](../tensor_coherence/README.md)
 
+Current continuation: [all-code geometric composition](../geometric_composition/README.md)
+now closes the coface-composition and reversal/substitution obligations recorded
+below. The earlier replay retains its original scope; whole geometric/native
+compatibility and common-index packaging remain open.
+
 ## Root cause
 
 The [split proof](steps_before.lpfragment) isolates the earlier failure at
@@ -121,11 +126,11 @@ cancellation step. Earlier replay modes retain their exact inputs and results.
 
 ## Remaining boundary
 
-These are generic tensor-map laws needed by geometric face-word composition;
-they do not prove the complete face-word theorem. The zero/positive shape
-cases, endpoint/keep compatibility and reversal/substitution still need to
-be assembled, followed by all-dimensional geometric/native compatibility
-and whole common-index packaging. Remaining degeneracies and production,
+These generic tensor-map laws alone do not prove the complete face-word
+theorem. The later linked continuation assembles the zero/positive shape
+cases, endpoint/keep compatibility and reversal/substitution. All-dimensional
+geometric/native compatibility and whole common-index packaging remain open.
+Remaining degeneracies and production,
 frontend and final integration gates stay in the goal.
 
 Production sources are unchanged. The repair currently lives in the

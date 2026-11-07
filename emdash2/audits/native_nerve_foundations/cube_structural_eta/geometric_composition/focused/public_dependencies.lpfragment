@@ -1,0 +1,21 @@
+/* Exact public geometric maps, preserving their independent construction. */
+require open emdash.native_left_word_composition;
+require open emdash.native_cube_reverse_composition;
+require open emdash.native_cube_public_decode_composition;
+
+symbol nerve_geometric_cube_cat (C : Cat) (n : τ Nat_grpd) : Cat
+≔ Functor_oplax_cat (nerve_geometric_shape_cat n) C;
+
+// The native outside coordinate is the rightmost geometric tensor coordinate.
+symbol raw_geometric_face_shape [p n : τ Nat_grpd] (f : τ (RawCubeFaceCode p n))
+ : τ (Functor (nerve_geometric_shape_cat p) (nerve_geometric_shape_cat n))
+≔ @raw_left_geometric_face_shape p n (@raw_cube_reverse p n f);
+
+symbol geometric_cube_face_shape [p n : τ Nat_grpd] (f : τ (CubeFaceCode p n))
+ : τ (Functor (nerve_geometric_shape_cat p) (nerve_geometric_shape_cat n))
+≔ @raw_geometric_face_shape p n (@cube_face_code_raw p n f);
+
+symbol geometric_cube_face_func [C : Cat] [p n : τ Nat_grpd] (f : τ (CubeFaceCode p n))
+ : τ (Functor (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C p))
+≔ @oplax_precomp_func (nerve_geometric_shape_cat p) (nerve_geometric_shape_cat n) C
+    (@geometric_cube_face_shape p n f);
