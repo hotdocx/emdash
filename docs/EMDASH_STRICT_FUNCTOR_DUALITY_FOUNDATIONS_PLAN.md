@@ -1,8 +1,8 @@
 # Corrected foundations and native nerve continuation
 
-Date: 2026-11-06
+Date: 2026-11-07
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
-Status: active consolidated goal; foundations installed, original frontend and local book/article revisions accepted; native NF-1/NF-2C/NF-2S construction active; later integration gates remain open
+Status: active consolidated goal; foundations installed, original frontend and local book/article revisions accepted; native levelwise comparisons qualified; same-index and later integration gates remain open
 Depends-On: active v3.2 source, root/nested AGENTS, source-pinned qualification
 Supersedes: accumulated execution narrative, not its evidence or required outcomes; earlier default-lax and unshifted-duality contracts
 Side-Task-Ledger: [current obligations and dispositions](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER.md)
@@ -11,10 +11,11 @@ Infinity-Codex-Decision-Responses: prior-thread 0099/0105 design and launch deci
 
 ## Current execution contract
 
-Current priority: simplicial core reconstruction after the qualified
-all-degree cubical comparison. The user-selected native-arrow eta and biclosed
-closure laws are explicit core assumptions; the actual cubical inverse package
-is derived relative to them. The [structural review](EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md#selected-primitive-boundary)
+Current priority: whole target/index and same-index face coherence after the
+qualified all-degree cubical and simplicial comparisons. The user-selected
+native-arrow eta, biclosed closure and coherent terminal-join/coslice laws are
+explicit core assumptions; the dimension-recursive inverse packages are
+derived relative to them. The [structural review](EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md#selected-primitive-boundary)
 records these boundaries. Same-index coherence, independent raw computation,
 production/frontend promotion and final integration remain open.
 
@@ -23,6 +24,30 @@ checks a whole component at a fixed native square, but does not repair the
 original higher reconstruction. Its rules remain unselected. The whole native
 negative-index map U_t recorded there remains required; the PathOut-cone
 continuation below supplies a separate whole-data input for tracing the graph.
+
+User decision and qualification, 2026-11-07 UTC: **whole terminal-join/coslice
+universality is selected as core structure**, including coherent beta/eta for
+the existing maps and their walking base. The [simplicial audit](../emdash2/audits/native_nerve_foundations/simplex_core/join_core_universality/README.md)
+now derives both whole inverse laws at arbitrary internal n, including zero,
+by internal Nat recursion at the Cartesian coefficient level. IsoEvidence
+and OmegaEquivAlong retain the original encoder and decoder. The generic
+core laws are declared; the dimension-recursive inverse is derived.
+No operational equality-proof argument or runtime eta rule is introduced.
+
+The **174-input coupled scope passes in 566.849s / 3,050,768 KiB** at explicit
+1200s/4GiB, with subject reduction and retained cubical/three-cell consumers.
+The new proof commands stay below 0.5s, apart from imports. The 2GiB allocation
+failure and preceding import-analysis timeouts remain recorded. Core warning
+families/counts/heads match the prior biclosed scope; all full-scope warning
+family kinds occur in earlier qualified scopes. Production sources are
+unchanged. Use `cube_structural_eta/replay.py --mode simplex-integration`.
+
+Both core feasibility branches now have all-degree levelwise comparisons.
+Next qualify target/index and same-index face coherence before expanding
+degeneracy theory. Raw higher-action diagnostics, including the original
+triangle-image boundary conversion, and production/frontend/final integration
+remain open. The broader binary-join eta and unused branch-rule trials are
+unselected, not hidden prerequisites.
 
 User decision, 2026-11-06: **use a biclosed core interface**, with explicit
 whole left- and right-closure beta/eta laws. The [selected biclosed audit](../emdash2/audits/native_nerve_foundations/cube_structural_eta/biclosed/README.md)
@@ -44,10 +69,10 @@ naturality assumptions. The [mixed candidate](../emdash2/audits/native_nerve_fou
 and [right-closure family view](../emdash2/audits/native_nerve_foundations/cube_structural_eta/closure/README.md)
 remain useful alternative derivation evidence; their unfinished view/map
 comparison is no longer a prerequisite under the user's explicit choice.
-Next prioritize the simplicial whole reconstruction to settle both core
-feasibility branches. Whole target/lift and same-index face/degeneracy
-coherence, independent raw higher-action diagnostics, production/frontend
-promotion and final document integration remain required.
+The later terminal-join tranche above also qualifies simplicial levelwise
+reconstruction. Whole target/lift and same-index face/degeneracy coherence,
+independent raw higher-action diagnostics, production/frontend promotion
+and final document integration remain required.
 
 The [iterated-walking cube continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/README.md)
 now derives the missing native-side round trip at arbitrary internal n, using
@@ -81,12 +106,11 @@ its capped square computation and whole Sigma comparison remain. No new
 runtime eta rule is added, and the copied core is unchanged. Defaults,
 subject reduction, serial execution, file limits and no swap are preserved.
 
-Continue with simplicial reconstruction and the required same-index work.
-The all-degree cubical levelwise inverse is qualified on the selected biclosed
-interface above. Keep independent raw higher-action diagnostics,
-whole target/index coherence, degeneracies, production/frontend qualification
-and final integration explicit. Completed foundation/book/original-frontend
-stages are not reopened.
+Continue with the required whole target/index and same-index face work.
+Both all-degree levelwise inverse constructions are qualified on their
+selected core interfaces above. Keep independent raw higher-action diagnostics,
+degeneracies, production/frontend qualification and final integration explicit.
+Completed foundation/book/original-frontend stages are not reopened.
 
 The current execution summary above governs continuation. Dated checkpoint
 narratives below retain their earlier source boundaries; their former "next"

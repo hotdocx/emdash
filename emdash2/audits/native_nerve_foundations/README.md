@@ -1,10 +1,23 @@
 # Native nerve adaptation: receiver evidence
 
-Status: non-library NF-1 reconstruction and NF-2C cube construction on the corrected foundations.
+Status: qualified non-library all-degree cubical and simplicial levelwise comparisons; same-index coherence and promotion remain open.
 Owner: [adaptation plan](../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md).
 Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 
-Selected continuation: [all-degree cubical comparison on the user-selected biclosed core](cube_structural_eta/biclosed/README.md).
+Selected continuation: [coherent terminal-join core and all-degree simplicial inverse](simplex_core/join_core_universality/README.md).
+Both simplex inverse laws now hold at arbitrary internal n, including zero,
+with the original encoder/decoder retained. The whole generic walking/join
+laws are selected core structure; the Nat-recursive inverse is derived.
+The 174-input scope couples this construction with the cubical and independent
+higher-cell consumers: 566.849s / 3,050,768 KiB at 1200s/4GiB, with subject
+reduction. Use `cube_structural_eta/replay.py --mode simplex-integration`.
+The earlier failed scopes and raw triangle-boundary diagnostic remain explicit.
+Next qualify target/index and same-index face coherence, then the remaining
+degeneracies and production/frontend integration.
+
+The [all-degree cubical comparison on the selected biclosed core](cube_structural_eta/biclosed/README.md)
+is retained in that coupled result. Its earlier standalone qualification is:
+
 Both whole geometric/native inverse laws now hold at arbitrary internal n,
 including the genuine terminal zero shape, with the original maps retained
 in IsoEvidence and OmegaEquivAlong. The generic left-closure laws and the
@@ -15,7 +28,7 @@ is derived from them. The 81-input coupled scope passes in 253.802s /
 The selected proof excludes the optional mixed-coherence and right-target-
 naturality assumptions. Earlier derivation attempts below retain their exact
 scope; their former open left-closure requirements do not override the user's
-choice. Next prioritize simplicial core reconstruction. Same-index coherence,
+choice. Simplicial core reconstruction is now qualified above. Same-index coherence,
 remaining degeneracies, raw diagnostics and production/frontend promotion
 remain required. The [reassessment](../../../docs/EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
 records the complete primitive boundary.

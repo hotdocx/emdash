@@ -1,8 +1,8 @@
 # Native nerve computational reassessment
 
-Date: 2026-11-06
+Date: 2026-11-07
 Status: bounded review and active continuation decision
-Initial review checkpoint: `02b66635`; runtime parent: `5cc7ce9c`; selected continuation: user-selected native eta and biclosed core
+Initial review checkpoint: `02b66635`; runtime parent: `5cc7ce9c`; selected continuation: native eta, biclosed and coherent terminal-join core
 Owner: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 
 ## Assessment
@@ -13,8 +13,9 @@ frontend qualification and book/article revisions remain completed at their
 recorded boundaries. The cubical geometric/native comparison now has both
 whole inverse laws at arbitrary internal dimension, including zero, relative
 to user-selected native eta and biclosed closure laws. Its actual original
-maps are retained. Simplicial reconstruction, same-index coherence, independent
-raw computation and final integration remain open.
+maps are retained. The later terminal-join core also supports a derived
+all-degree simplicial inverse with the original maps and zero case. Same-index
+coherence, independent raw computation and final integration remain open.
 
 The earlier capped-projection and constant-target composition scopes passed
 252 and 286 inputs respectively. The selected structural-interface scope now
@@ -81,8 +82,46 @@ Neither the optional mixed-coherence nor the right-target-naturality
 assumption is imported by this proof closure. The earlier mixed/family-view
 attempts remain useful derivation history, not current prerequisites. The
 selected result is levelwise; it does not by itself supply face/degeneracy
-coherence or production qualification. Prioritize the simplicial core next,
-then the required common-index comparisons for both branches.
+coherence or production qualification. The simplicial core is now qualified
+below; continue with the required common-index comparisons for both branches.
+
+## Selected terminal-join boundary and simplicial result
+
+The user answered **Use core universality (Recommended)** for whole terminal
+join/coslice classification on 2026-11-07 UTC. The [simplicial audit](../emdash2/audits/native_nerve_foundations/simplex_core/join_core_universality/README.md)
+selects coherent coefficient-level inverse laws for the existing walking
+maps and terminal-join realizer/reverse maps. This coherence is declared
+structure, not inferred from pointwise paths or from the former smaller
+Sigma/Homd basis. General binary-join eta and associativity are not assumed.
+
+Writing F₀ = Cart(Cat_cart,Cat_cart), Gₛ for the oplax-diagram coefficient,
+and Step for the existing negative-total coefficient functor, the new generic
+step contract compares actual arrows in F₀:
+
+```text
+Step(Gₛ)  ⇄  G_(1⋆S).
+```
+
+The inverse at a successor is derived by applying Step to the preceding
+isomorphism and composing with this generic one. Internal Nat induction
+therefore gives both positive-degree laws. The original exchange-defined
+zero encoder is compared with the previously qualified constant encoder
+through their common evaluator, without replacing either operational map.
+IsoEvidence/OmegaEquivAlong retain the original all-degree encoder/decoder.
+No dimension-specific inverse axiom or operational equality argument is added.
+
+The coupled 174-input scope passes with the existing cubical and higher-cell
+consumers, in 566.849s / 3,050,768 KiB under 1200s/4GiB. New proof commands
+are below 0.5s apart from imports. One runtime whole-cross beta clause exposes
+the existing join constructor contract; its old propositional cross beta is
+now derived by reflexivity in the copied scope. The original raw triangle
+boundary conversion still fails and is not counted as a passing computation.
+
+Both branches now have levelwise core comparisons. Shape/target naturality,
+common-index face/degeneracy coherence and production/frontend integration
+remain distinct obligations. The following earlier review records why the
+core boundaries were selected; its old open levelwise conclusions are
+superseded by the dated qualifications above.
 
 ## Structural-interface review
 

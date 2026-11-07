@@ -96,6 +96,14 @@ are declared core structure; the nerve inverse is derived and retains its
 original maps. The optional mixed/family-view branches below remain separate
 historical replays and are excluded from this proof's required assumptions.
 
+The [terminal-join continuation](../simplex_core/join_core_universality/README.md)
+now adds the selected coherent walking/join core laws and derives the
+all-degree simplicial inverse, including zero. `--mode simplex-integration`
+checks that result together with the retained biclosed cube consumers.
+It passes 174 inputs in 566.849s / 3,050,768 KiB at 1200s/4GiB. The original
+modes and their exact input snapshots are unchanged. The shared manifest
+keeps the new core assumptions distinct from the derived Nat proofs.
+
 ## Mixed-closure continuation
 
 The [mixed-exchange candidate](mixed/README.md) reuses the existing geometric
@@ -116,7 +124,8 @@ remain required; the family result is not relabelled as that map inverse.
 
 The original modes prove the iterated-walking comparison. The selected
 biclosed mode now also proves the geometric/native comparison at every
-internal dimension. Same-index face/degeneracy coherence, simplicial
-reconstruction, independent raw higher-action diagnostics, production
+internal dimension; the terminal-join continuation also proves the simplicial
+levelwise inverse. Same-index face/degeneracy coherence, independent raw
+higher-action diagnostics, production
 promotion and frontend/final integration remain required. Existing concrete
 cell computations are retained alongside the whole comparison proofs.

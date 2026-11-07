@@ -1,0 +1,32 @@
+require open emdash.emdash3_2_join_mapping_recursion;
+
+// Whole natural cross data, before taking any endpoints or base arrows.
+assert [A B C : Cat] (d : τ (JoinMapObjectData A B C)) ⊢
+ @join_map_observe_cross A B C (@join_map_extend_object A B C d)
+ ≡ @join_map_object_cross A B C d;
+
+// Components agree in both projection orders.
+assert [A B C : Cat] (d : τ (JoinMapObjectData A B C))
+ (ab : τ (Obj (Product_cat (Op_cat A) B))) ⊢
+ @tapp0_fapp0 (Product_cat (Op_cat A) B) Cat_cart _ _ ab
+   (@join_map_observe_cross A B C (@join_map_extend_object A B C d))
+ ≡ @tapp0_fapp0 (Product_cat (Op_cat A) B) Cat_cart _ _ ab
+   (@join_map_object_cross A B C d);
+
+// This observes the original intrinsic naturality cell, not a new filler.
+assert [A B C : Cat] (d : τ (JoinMapObjectData A B C))
+ (ab cd : τ (Obj (Product_cat (Op_cat A) B)))
+ (p : τ (Hom (Product_cat (Op_cat A) B) ab cd)) ⊢
+ @fdapp1_int_cell (Product_cat (Op_cat A) B) (Terminal_prof A B)
+   (@Prof_reindex C A C B (Unit_prof C)
+     (@join_map_object_left A B C d) (@join_map_object_right A B C d))
+   (@join_map_observe_cross A B C (@join_map_extend_object A B C d)) ab cd p Terminal_obj
+ ≡ @fdapp1_int_cell (Product_cat (Op_cat A) B) (Terminal_prof A B)
+   (@Prof_reindex C A C B (Unit_prof C)
+     (@join_map_object_left A B C d) (@join_map_object_right A B C d))
+   (@join_map_object_cross A B C d) ab cd p Terminal_obj;
+
+// Different coherent cross data with identical branches are retained.
+assertnot [A B C : Cat] (F : τ (Functor A C)) (G : τ (Functor B C))
+ (theta phi : τ (Obj (@Prof_transf_cat C A C B (Terminal_prof A B) F (Unit_prof C) G))) ⊢
+ @join_map_observe_cross A B C (@join_elim_func A B C F G theta) ≡ phi;

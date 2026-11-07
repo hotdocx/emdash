@@ -1,0 +1,3 @@
+/* Coupled all-degree nerve comparisons and existing higher-cell controls. */
+require open emdash.native_simplex_all_inverse;
+require open emdash.native_biclosed_cube_integration;

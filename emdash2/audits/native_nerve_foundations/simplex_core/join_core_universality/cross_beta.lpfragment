@@ -1,0 +1,10 @@
+// Whole action on the canonical join cross datum, at its constructor.
+// This computes the existing propositional join-cross beta, retaining the
+// original internally natural cross object and all its higher action.
+// lhs-audit: keep 1 -- the target profunctor category is the composite owner.
+rule @comp_fapp0 (Prof_cat $A $B) _ _ _
+    (@Prof_reindex_transf _ _ _ _ _ _
+      (@Prof_func_hom _ _ (@join_elim_func $A $B _ _ _ $theta))
+      (@join_fst_func $A $B) (@join_snd_func $A $B))
+    (@join_cross_transf $A $B)
+  ↪ $theta;
