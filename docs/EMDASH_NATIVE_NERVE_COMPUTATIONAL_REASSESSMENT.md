@@ -173,12 +173,34 @@ presentations without identifying I⊗1 with I. The retained fixed tensor-map
 and coevaluation definitions suffice for formation and the checked consumers.
 No additional closure naturality contract or core rule was introduced.
 
-The general geometric identity/composition and comparison proofs remain open.
+At this construction-only checkpoint, the general geometric identity/composition
+and comparison proofs remained open; the continuation below now closes identity.
 The old right-target and mixed-coherence contracts are not silently imported
 by this result; their necessity or derivation must be reviewed at the next
 actual consumer. The independent maps and the original native/walking maps
 are retained, rather than replacing geometry by conjugation through the
 native equivalence.
+
+## Geometric identity and remaining composition diagnostic
+
+The [identity continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/tensor_coherence/README.md)
+now derives all-degree identity for the independent shape realization and
+geometric restriction functor. It explicitly imports the previously reviewed
+right-closure target-naturality contract; that is a structural compatibility
+beyond fixed-parameter beta/eta. No new rewrite/unification clause or opaque
+proof is selected. The 204-input coupled scope retains the earlier inverses,
+face consumers and native higher-cell normal form, with unchanged warning
+categories/families/heads.
+
+The general composition proof is still open. A three-input ordinary
+congruence diagnostic passes with arbitrary surrounding maps, while its
+specialization in the canonical profile chain leaves a comparison unsolved.
+Explicit middle terms, a named congruence step and proof-opacity trials did
+not repair it. The proposed canonical admission-beta view is therefore kept
+in an unselected, exact failing replay. The identity proof does not depend
+on that view. The next diagnosis should separate the two proof steps before
+introducing any additional computation rule. No mathematical counterexample
+is claimed from this checker residual.
 
 ## Structural-interface review
 

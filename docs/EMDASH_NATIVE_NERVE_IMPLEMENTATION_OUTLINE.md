@@ -15,9 +15,28 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
-| Cubical | Both all-degree inverse laws; native/walking word compatibility and coherence; independent geometric maps for every word, reversal involution and public outer-square consumers. | General geometric identity/composition and closure-parameter comparison, whole common-index packaging, remaining degeneracies and production qualification. |
+| Cubical | Both all-degree inverse laws; native/walking word compatibility and coherence; independent geometric maps for every word, reversal involution, all-degree whole geometric identity and public outer-square consumers. | General geometric composition and closure-parameter comparison, whole common-index packaging, remaining degeneracies and production qualification. |
 | Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws. Original triangle/three-cell readbacks retained. | Target/index and same-index face coherence, remaining raw triangle conversion and production qualification. Core levelwise feasibility is qualified. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
+
+NF-3C geometric identity, 2026-11-07: the [identity continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/tensor_coherence/README.md)
+now derives whole identity of the independent geometric shape map and its
+restriction functor at every internal dimension, including zero. It reuses
+explicit right-closure target naturality and derived profile restoration;
+fixed-parameter beta/eta alone is not claimed to provide that naturality.
+No new rewrite/unification rule, opaque proof or operational proof argument
+is selected. The **204-input coupled scope passes in 424.809s / 1,612,492 KiB**
+at 1200s/4GiB, with unchanged warning categories/families/heads and retained
+native Ω readback. Replay: `--mode geometric-identity-integration`.
+
+General geometric composition remains open. The ordinary congruence diagnostic
+passes, but specialization in the profile-composition chain still leaves a
+comparison unsolved; the proposed admission-beta view and opacity trials are
+unselected. The audit retains exact positive/failing replays. Next isolate
+canonical cancellation from ordinary congruence, then finish face-word
+composition and all-dimensional geometric/native compatibility. Whole index
+packaging, remaining degeneracies and production/frontend integration remain
+required. This supersedes only the identity obligation in older entries below.
 
 NF-3C geometric construction, 2026-11-07: the [independent geometric word maps](../emdash2/audits/native_nerve_foundations/cube_structural_eta/geometric_words/README.md)
 now exist at every source/target dimension. They use the original tensor

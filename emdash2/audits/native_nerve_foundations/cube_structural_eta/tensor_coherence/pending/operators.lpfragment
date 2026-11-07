@@ -1,0 +1,25 @@
+/* Definition-only reuse of the existing fixed tensor maps and endpoint axes.
+   No right-closure target-naturality contract is imported by this module. */
+require open emdash.native_reverse_closure_objects;
+
+symbol nerve_profile_precompose [B D C : Cat] (F : τ (Functor B D))
+  : τ (Functor (GrayHom_lax D C) (GrayHom_lax B C))
+≔ @comp_cat_fapp0 _ _ _ (nerve_lax_profile_admit_func B C)
+    (@comp_cat_fapp0 _ _ _ (@comp_cat_con_func B D C F) (@grayhom_lax_include_func D C));
+
+symbol nerve_tensor_right_map [A B D : Cat] (F : τ (Functor B D))
+  : τ (Functor (GrayTensor_R A B) (GrayTensor_R A D))
+≔ @gray_uncurry_R A B (GrayTensor_R A D)
+    (@comp_cat_fapp0 A (GrayHom_lax D (GrayTensor_R A D)) (GrayHom_lax B (GrayTensor_R A D))
+      (@nerve_profile_precompose B D (GrayTensor_R A D) F)
+      (gray_coevaluation_R_func A D));
+
+// Whole right-curried specification keeps the original map F.
+symbol nerve_tensor_right_curried [A B D : Cat] (F : τ (Functor B D))
+  : τ (@= (Functor A (GrayHom_lax B (GrayTensor_R A D)))
+      (@gray_curry_R A B (GrayTensor_R A D) (@nerve_tensor_right_map A B D F))
+      (@comp_cat_fapp0 A (GrayHom_lax D (GrayTensor_R A D)) (GrayHom_lax B (GrayTensor_R A D))
+        (@nerve_profile_precompose B D (GrayTensor_R A D) F) (gray_coevaluation_R_func A D)))
+≔ @gray_curry_uncurry_R_at A B (GrayTensor_R A D)
+    (@comp_cat_fapp0 A (GrayHom_lax D (GrayTensor_R A D)) (GrayHom_lax B (GrayTensor_R A D))
+      (@nerve_profile_precompose B D (GrayTensor_R A D) F) (gray_coevaluation_R_func A D));

@@ -1,7 +1,7 @@
 # Iterated-walking cube inverses from native-arrow η
 
-Date: 2026-11-06
-Status: qualified non-library inverse package; geometric closure and promotion remain open
+Date: 2026-11-07
+Status: qualified non-library inverse and face/identity continuations; whole same-index coherence and promotion remain open
 Parent: [selected generic native-arrow interface](../simplex_core/actual_hom_action/structural_interface/README.md)
 Plan: [native adaptation](../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 
@@ -88,6 +88,14 @@ the replay verifies that exact normal form. The strict LHS advisory audit
 finds zero new clauses, and manual review confirms definitions/proofs only.
 
 ## Current selected continuation
+
+The [geometric identity continuation](tensor_coherence/README.md) derives
+whole identity of the independent shape and restriction maps at every
+internal dimension. Use `--mode geometric-identity-integration` for the
+204-input coupled scope. It explicitly reuses right-closure target naturality;
+no new rule or opaque proof is selected. General geometric composition remains
+open, with exact passing ordinary-congruence and failing profile-composition
+replays retained separately.
 
 The [geometric word continuation](geometric_words/README.md) independently
 constructs shape and restriction maps for every existing face word, with

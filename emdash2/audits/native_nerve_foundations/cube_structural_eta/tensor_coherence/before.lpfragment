@@ -1,0 +1,20 @@
+/* Whole canonical classifier beta before its proposed constructor view. */
+require open emdash.native_geometric_word_controls;
+
+assertnot [A B : Cat] ⊢ @eq_refl _ _
+ : τ (@= (Functor (Functor_cat A B) (Functor_cat A B))
+    (@comp_cat_fapp0 _ _ _ (@grayhom_lax_include_func A B) (nerve_lax_profile_admit_func A B))
+    (@id_func (Functor_cat A B)));
+
+// The ordinary input and its modification already survive the two maps.
+assert [A B : Cat] [F G : τ (Functor A B)] (alpha : τ (@Transf A B F G)) ⊢
+ @fapp1_fapp0 _ _
+   (@comp_cat_fapp0 _ _ _ (@grayhom_lax_include_func A B) (nerve_lax_profile_admit_func A B)) F G alpha
+ ≡ alpha;
+assert [A B : Cat] [F G : τ (Functor A B)]
+ [alpha beta : τ (@Transf A B F G)]
+ (M : τ (Hom (@Transf_cat A B F G) alpha beta)) ⊢
+ @fapp1_fapp0 _ _
+   (@fapp1_func _ _
+     (@comp_cat_fapp0 _ _ _ (@grayhom_lax_include_func A B) (nerve_lax_profile_admit_func A B)) F G)
+   alpha beta M ≡ M;

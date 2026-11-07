@@ -1,0 +1,7 @@
+// Canonical profile introduction followed by forgetting is the whole identity.
+// This proof-time beta retains the separate runtime profile presentations.
+// lhs-audit: keep 1 -- ordinary functor composition of these two actual owners.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@grayhom_lax_include_func $A $B) (nerve_lax_profile_admit_func $A $B)
+  ≡ @id Cat_cat $C
+  ↪ [ $C ≡ Functor_cat $A $B ];

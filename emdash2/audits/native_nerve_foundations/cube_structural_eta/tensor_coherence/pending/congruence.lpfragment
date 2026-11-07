@@ -1,0 +1,22 @@
+require open emdash.emdash3_2;
+
+symbol precompose_comp_diagnostic [A B D C : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor B D))
+ : τ (@= (Functor (Functor_cat D C) (Functor_cat A C))
+    (@comp_cat_fapp0 _ _ _ (@comp_cat_con_func A B C F) (@comp_cat_con_func B D C G))
+    (@comp_cat_con_func A D C (@comp_cat_fapp0 _ _ _ G F)))
+≔ @eq_refl _ _;
+
+symbol precompose_comp_whiskered_diagnostic [A B D C K L : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor B D))
+ (U : τ (Functor (Functor_cat A C) L)) (V : τ (Functor K (Functor_cat D C)))
+ : τ (@= (Functor K L)
+    (@comp_cat_fapp0 _ _ _ U
+      (@comp_cat_fapp0 _ _ _ (@comp_cat_fapp0 _ _ _ (@comp_cat_con_func A B C F) (@comp_cat_con_func B D C G)) V))
+    (@comp_cat_fapp0 _ _ _ U (@comp_cat_fapp0 _ _ _ (@comp_cat_con_func A D C (@comp_cat_fapp0 _ _ _ G F)) V)))
+≔ @eq_ap (Functor (Functor_cat D C) (Functor_cat A C)) (Functor K L)
+    (λ H : τ (Functor (Functor_cat D C) (Functor_cat A C)),
+      @comp_cat_fapp0 K (Functor_cat A C) L U (@comp_cat_fapp0 K (Functor_cat D C) (Functor_cat A C) H V))
+    (@comp_cat_fapp0 _ _ _ (@comp_cat_con_func A B C F) (@comp_cat_con_func B D C G))
+    (@comp_cat_con_func A D C (@comp_cat_fapp0 _ _ _ G F))
+    (@precompose_comp_diagnostic A B D C F G);

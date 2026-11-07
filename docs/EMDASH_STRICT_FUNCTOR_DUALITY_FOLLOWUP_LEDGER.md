@@ -8,6 +8,25 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF-3C geometric identity, 2026-11-07: the [identity continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/tensor_coherence/README.md)
+now derives whole identity of the independent geometric shape map and its
+restriction functor at every internal dimension, including zero. It reuses
+explicit right-closure target naturality and derived profile restoration;
+fixed-parameter beta/eta alone is not claimed to provide that naturality.
+No new rewrite/unification rule, opaque proof or operational proof argument
+is selected. The **204-input coupled scope passes in 424.809s / 1,612,492 KiB**
+at 1200s/4GiB, with unchanged warning categories/families/heads and retained
+native Ω readback. Replay: `--mode geometric-identity-integration`.
+
+General geometric composition remains open. The ordinary congruence diagnostic
+passes, but specialization in the profile-composition chain still leaves a
+comparison unsolved; the proposed admission-beta view and opacity trials are
+unselected. The audit retains exact positive/failing replays. Next isolate
+canonical cancellation from ordinary congruence, then finish face-word
+composition and all-dimensional geometric/native compatibility. Whole index
+packaging, remaining degeneracies and production/frontend integration remain
+required. This supersedes only the identity obligation in older entries below.
+
 NF-3C geometric construction, 2026-11-07: the [independent geometric word maps](../emdash2/audits/native_nerve_foundations/cube_structural_eta/geometric_words/README.md)
 now exist at every source/target dimension. They use the original tensor
 shapes, explicit zero-degree maps and internal coordinate-word reversal;
