@@ -104,12 +104,17 @@ Conventions. `Cat` names the public universe with
 coefficient universe `Cat_cart` satisfies `Hom_Cat_cart(A,B) = Cart(A,B)`.
 Both a family E and a represented family Hom_K(x,−) land in Cat_cart.
 This does not make an arbitrary displayed map FF strictly natural across K.
+The notation `A ⊢ B` means `Hom_{Cat_cat}(A,B)`; `F:A→B` also denotes a
+functor in ordinary mathematical prose. The ambient category matters for
+whole mapping profiles: `Hom_{Cat_cart}(A,B)=Cart(A,B)`. Diagrams are
+functors into a coefficient, so ⊢ applies to them as well.
 
 Write T for dimension-one reversal (`Op_cat`), R for reversal of dimensions
 2 and above (`CoAbove2_cat`), O=R∘T for total reversal (`TotalOp_cat`), and C₂
 for dimension-two reversal (`CoAt2_cat`). Unadorned `^op` below means T.
 Fibrewise T sends a family over K to one over C₂(K); fibrewise O sends it
-to one over R(K). These operations coincide on objects, not on higher cells.
+to one over R(K). All four dualities leave the objects of a category
+unchanged; they reverse different dimensions of cells.
 
 Directed dependent hom and arrow induction
 -------------------------------------------
@@ -127,21 +132,61 @@ homd_id_(E,x,u,y,v) : T(Hom_K(x,y)) ⊢ Cat_cart
 homd_id_(E,x,u,y,v)[f] = Hom_{E[y]}(E[f](u),v).
 ```
 
-The whole y-assembly is not the former unqualified
-`Π(Functor_catd(E,Presheaf_x))`. Its actual internal classifiers are
+The migration preserves this value while correcting its whole y-assembly.
+For fixed E,x,u, abbreviate the target component
+`homd_id_tgt_func(E,x,u,y)` by homd_y; its presheaf value at v,f is the
+displayed Hom. The name homd_z means the same component at z. A forward
+`q:y→z` gives
+
+```
+χ_q : homd_y(v,f) → homd_z(E[q](v),q∘f),     χ_q(a) = E[q](a).
+```
+
+The former positive `Π(Functor_catd(E,Presheaf_x))` over Kᵒᵖ requested the
+reverse comparison. This already fails for an ordinary walking-arrow base:
+if E[0] is discrete with distinct u,v and E[1] is terminal, its component
+at x=0 and f=id₀ would require 1→∅ instead of the available ∅→1.
+
+In a fully ordinary interpretation, negative sections repair that direction.
+For the contravariant family M of local functor categories over L=Kᵒᵖ, define
+`Π⁻ (t : L), M[t] := (Π⁺ (t : L), (M[t])ᵒᵖ)ᵒᵖ`.
+The inner family has transport `(M[p])ᵒᵖ`; the section comparison becomes
+`homd_y→M(qᵒᵖ)(homd_z)`, and the outer opposite restores the direction of maps
+between sections.
+This recovers the traditional-looking ladder with Π⁻ in place of Π.
+It is a semantic comparison, not an installed higher-classifier equality.
+For arbitrary higher K, the shifted duality bases also obstruct the proposed
+ordinary diagonal. The current Q-valued transformation retains the required
+mixed comparison directly. Its internal classifiers are
 
 ```
 P(I)       = T(Functor_cat(I,T(Cat_cart)))
 Hom_Q(A,B) = Cart(A,P(B))
 I_x        = Hom_K(x,−) : K ⊢ Cat_cart
-S_E(x)     = Transf_{K,Q}(ι(E),ι(I_x)).
+S_E(x)     = Transf_{K,Q}(ι∘E,ι∘I_x).
 ```
 
-Here ι is the implemented represented inclusion into Q. An object of P(I)
-has a presheaf view `T(I) ⊢ Cat_cart`; that observation does not identify
-P(I)'s higher mapping structure with a Cartesian presheaf category. Q's
-represented/unit operations are structural computational interfaces, not a
-claim to have constructed general coend semantics.
+Here ι:Cat_cart→Q leaves category objects unchanged. It sends F:A→B to
+the represented Q arrow `ι(F):A⇸_Q B`, with presheaf value
+`ι(F)(a,b)=Hom_B(b,F(a))`. Thus ι∘E has arrow action ι(E[q]). Call Q
+**UProf**, the profunctor coefficient universe; its kernel owner is
+`Homd_coeff_cat`. It is distinct from the later fixed-endpoint
+`Prof_cat(A,B)` classifier. An object of P(I) has a presheaf view
+`T(I) ⊢ Cat_cart`; that observation does not identify
+P(I)'s higher mapping structure with a Cartesian presheaf category. A section
+representing a strict functor on a walking 2-cell must retain its image of
+that cell. The Cartesian index profile would force distinct components to
+agree; the ordinary default lax presheaf profile supplies the wrong direction.
+P(I) supplies the required transported profile. Q's represented/unit operations
+are structural computational interfaces, not a claim to have constructed
+general coend semantics.
+
+For F=E[q] and J=Hom_K(x,q), the whole y-transformation has comparison
+`ι(J)∘_Q homd_y ⇒ homd_z∘_Q ι(F)`. To observe χ_q at (v,f), introduce the
+represented identity `id_{J(f)}` on the left and apply that comparison.
+The right composite evaluates to `homd_z(F(v),J(f))`, and the resulting map
+sends a to `E[q](a)`. This recovers χ_q without identifying the entire left
+composite with an ordinary restriction.
 
 The identity construction has a direct internal projection ladder:
 
@@ -160,6 +205,46 @@ at f: Hom_{E[y]}(E[f](u),v).
 The canonical root is a strict transformation; general transfors remain
 lax. y is internal to the whole Q-valued transformation. There is no larger
 `(y,v,f)` base or final currying step standing in for this ladder.
+
+The complete intermediate type, with the category's object classifier
+understood, is `homd_E(x,u) : Hom_{K ⊢ Q}(ι∘E,ι∘Hom_K(x,−))`.
+
+For a compact display, let the natural-variable binder `x :ⁿₛ K` specify
+strict naturality across x, leaving ⊢ with its usual meaning. The inner
+`y :ⁿ K` and ⇸_Q denote the lax
+Q-transformation just described. With the whole x-action of H_E retained,
+
+```
+homd_id_int(E) : x :ⁿₛ K ; E[x] ⊢ (y :ⁿ K ; E[y] ⇸_Q Hom_K(x,y))ᵒᵖ.
+```
+
+No extra Q label on the y-variable is needed. Its transformation category
+uses Hom inside K⊢Q; the C₂ correction belongs to the outer target family.
+
+Write HomdRep_K for the existing Homd_representable_func(K), and name its
+shifted companion over K by Γ_K, or HomdSourceIndex_K. Then
+
+```
+Γ_K := C₂(HomdRep_K) : K → C₂(K ⊢ Q)
+H_E = Hom_{C₂(K ⊢ Q)}(ι∘E,−) ∘ Γ_K.
+```
+
+With ~ the outer x-slot and − the inner y-slot, a compact shorthand for
+that same whole target is
+
+```
+homd_id_int(E) : Hom_{Cart(K,Cat_cart)}(E, Hom_{C₂(K ⊢ Q)}(ι∘E,ι∘Hom_K(~,−))).
+```
+
+The slot notation retains the Γ_K action. The equality
+`Hom_{C₂(K ⊢ Q)}(F,G)=T(Hom_{K ⊢ Q}(F,G))` explains the outer opposite
+of the y-transformation category: it reverses maps between whole
+transformations, with maps between profunctor components at each y.
+
+The root component `E[x] ⊢ T(S_E(x))` is the transpose of the familiar
+source-contravariant map `T(E[x]) ⊢ S_E(x)` displayed above. This choice
+keeps the root over K. The inner P(I) separately records the required index
+transformation profile; its presheaf object view does not erase that profile.
 
 For `FF : Functord(D,E)`, the public `homd_int(FF)` is a defined composite
 of the identity core with the target action of FF. Its leaf is
@@ -1584,21 +1669,38 @@ mapping categories of strict functors and strict transformations. General
 `FF : Functord(D,E)` remains lax across the base. The native migration and
 local book/article revision are installed; the later Pi/Sigma frontend
 adaptation and complete nerve equivalences remain open.
+The notation ⊢ applies to strict functors in general, including diagrams
+into a coefficient; unannotated → is also used for functors when its meaning
+is clear. An explicit ambient category distinguishes ordinary Hom profiles.
 
 Write T=`Op_cat` for reversal of dimension 1, R=`CoAbove2_cat` for reversal
 of dimensions ≥2, O=`TotalOp_cat` for total reversal, and C₂=`CoAt2_cat`.
 Fibrewise T changes the base K to C₂(K); fibrewise O changes it to R(K).
-Unadorned `^op` means T. The Cat:Cat convention and selected structural
-contracts are not a global consistency theorem.
+All four dualities leave objects unchanged and reverse different dimensions
+of cells. Unadorned `^op` means T. The Cat:Cat convention and selected
+structural contracts are not a global consistency theorem.
 
-The dependent Hom starts with `E : K ⊢ Cat_cart`. For fixed x and u:E[x], put
+The dependent Hom starts with `E : K ⊢ Cat_cart` and retains the value
+`homd_y(v,f)=Hom_{E[y]}(E[f](u),v)`. Here homd_y abbreviates the target
+component `homd_id_tgt_func(E,x,u,y)`, with E,x,u fixed. Transport along q:y→z gives
+`homd_y(v,f)→homd_z(E[q](v),qf)`. The old positive Π over Kᵒᵖ asked for the
+reverse, which already fails for ordinary categories. In the fully ordinary
+interpretation, define `Π⁻ (t : L), M[t] := (Π⁺ (t : L), (M[t])ᵒᵖ)ᵒᵖ`,
+with opposite transport in the inner family. These negative sections recover
+a corrected version of that simpler ladder. Higher bases also require the
+correct mixed variance and transformation profiles. For fixed x and u:E[x], put
 
 ```
 I_x = Hom_K(x,−)
 P(I) = T(Functor_cat(I,T(Cat_cart)))
 Hom_Q(A,B) = Cart(A,P(B))
-S_E(x) = Transf_{K,Q}(ι(E),ι(I_x)).
+S_E(x) = Transf_{K,Q}(ι∘E,ι∘I_x).
 ```
+
+Here ι:Cat_cart→Q fixes category objects and sends F:A→B to the Q arrow
+with value `ι(F)(a,b)=Hom_B(b,F(a))`. Q is also called **UProf**, the
+profunctor coefficient universe, with kernel owner `Homd_coeff_cat`.
+Its higher profiles are not identified with the later Prof_cat classifier.
 
 The identity root and its direct projection ladder are
 
@@ -1614,7 +1716,12 @@ homd_id_int(E) : Hom_{Cart(K,Cat_cart)}(E,H_E),  H_E[x]=T(S_E(x))
 
 y remains internal to the Q-valued transformation. This replaces the former
 `Π(Functor_catd(E,Presheaf_x))` type; no combined `(y,v,f)` base defines the
-ladder. The public FF-relative interface is a defined composite with leaf
+ladder. P(I) retains directed index action that Cartesian presheaves would
+force to be trivial; it has the familiar presheaf view on objects. The outer
+root component is the transpose of `T(E[x]) ⊢ S_E(x)`, keeping the root
+over K. The ordinary negative-Π comparison above is not an identification
+of the full higher classifiers. The public FF-relative interface is a defined
+composite with leaf
 `Hom_{E[y]}(E[f](u),FF[y](v))`, retaining FF's extracted comparison cells.
 No equality proof is carried as an argument to this construction.
 
