@@ -1,0 +1,25 @@
+/* These observations precede the biclosed beta/eta declarations. */
+require open emdash.native_generic_left_maps;
+
+assertnot [I B C : Cat] [F G : τ (Functor (GrayTensor_R I B) C)]
+ (alpha beta : τ (@Transf_oplax (GrayTensor_R I B) C F G))
+ (b : τ (Obj B)) (i : τ (Obj I)) ⊢
+ @nerve_left_curry_component I B C F G alpha b i
+ ≡ @nerve_left_curry_component I B C F G beta b i;
+
+symbol nerve_left_curry_next_hom [I B C : Cat]
+ [F G : τ (Functor (GrayTensor_R I B) C)]
+ (alpha beta : τ (@Transf_oplax (GrayTensor_R I B) C F G))
+ : τ (Functor
+      (Hom_cat (@Transf_oplax_cat (GrayTensor_R I B) C F G) alpha beta)
+      (Hom_cat (Hom_cat (Functor_oplax_cat B (Functor_oplax_cat I C))
+        (@nerve_left_curry_raw I B C F) (@nerve_left_curry_raw I B C G))
+        (@fapp0 _ _ (@nerve_left_curry_hom I B C F G) alpha)
+        (@fapp0 _ _ (@nerve_left_curry_hom I B C F G) beta)))
+≔ @fapp1_func _ _ (@nerve_left_curry_hom I B C F G) alpha beta;
+
+assertnot [I B C : Cat] [F G : τ (Functor (GrayTensor_R I B) C)]
+ (alpha beta : τ (@Transf_oplax (GrayTensor_R I B) C F G))
+ (U V : τ (Hom (@Transf_oplax_cat (GrayTensor_R I B) C F G) alpha beta)) ⊢
+ @fapp0 _ _ (@nerve_left_curry_next_hom I B C F G alpha beta) U
+ ≡ @fapp0 _ _ (@nerve_left_curry_next_hom I B C F G alpha beta) V;

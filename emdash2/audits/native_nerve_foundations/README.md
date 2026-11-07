@@ -4,15 +4,21 @@ Status: non-library NF-1 reconstruction and NF-2C cube construction on the corre
 Owner: [adaptation plan](../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md).
 Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 
-Selected continuation, 2026-11-06: [generic native-arrow structural interface](simplex_core/actual_hom_action/structural_interface/README.md).
-The user-selected eta law is explicit core structure. Both whole walking inverse
-paths, the actual inverse package and whole parameter-category reassembly are
-qualified relative to it. Independent higher computation precedes eta; the
-296-input integration passes. The stable public graph Hom retains its capped
-computation and whole Sigma view without eager implementation expansion.
-Remaining all-degree comparisons, index coherence, raw implementation diagnostics
-and promotion remain open. The [reassessment](../../../docs/EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
-records the primitive boundary; earlier scopes below retain their dated evidence.
+Selected continuation: [all-degree cubical comparison on the user-selected biclosed core](cube_structural_eta/biclosed/README.md).
+Both whole geometric/native inverse laws now hold at arbitrary internal n,
+including the genuine terminal zero shape, with the original maps retained
+in IsoEvidence and OmegaEquivAlong. The generic left-closure laws and the
+earlier native-arrow eta are declared core structure; the cubical inverse
+is derived from them. The 81-input coupled scope passes in 253.802s /
+1,168,908 KiB with subject reduction and independent component/higher controls.
+
+The selected proof excludes the optional mixed-coherence and right-target-
+naturality assumptions. Earlier derivation attempts below retain their exact
+scope; their former open left-closure requirements do not override the user's
+choice. Next prioritize simplicial core reconstruction. Same-index coherence,
+remaining degeneracies, raw diagnostics and production/frontend promotion
+remain required. The [reassessment](../../../docs/EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
+records the complete primitive boundary.
 
 ## Iterated-walking cube inverses
 
@@ -56,11 +62,10 @@ Earlier qualification scopes below retain their historical meaning.
 ## Current priority and retained latest experiment
 
 The user has prioritized the cubical/simplicial core feasibility assessment
-before further face and degeneracy expansion. Whole walking reconstruction
-is now qualified relative to the selected generic eta, and both iterated-walking
-cube inverses are derived from it. The next boundaries are geometric closure,
-simplicial reconstruction and common-index coherence; the raw higher
-normalization diagnostic remains separate. See the
+before further face and degeneracy expansion. The all-degree geometric/native
+cubical inverse is now qualified relative to the selected native eta and
+biclosed core. The next core boundary is simplicial reconstruction; common-index
+coherence and the raw higher normalization diagnostic remain separate. See the
 [working order](../../../docs/EMDASH_NATIVE_NERVE_IMPLEMENTATION_OUTLINE.md#working-order--core-feasibility-first).
 The earlier [whole profile restoration and second-factor maps](profile_restore_review.md)
 are derived and checked. The larger [face-order experiment](pending_face_order/README.md)

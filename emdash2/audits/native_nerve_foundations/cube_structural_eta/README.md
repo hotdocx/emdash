@@ -87,6 +87,15 @@ The independent arbitrary-Ω query still returns Ω before eta is declared;
 the replay verifies that exact normal form. The strict LHS advisory audit
 finds zero new clauses, and manual review confirms definitions/proofs only.
 
+## Current selected continuation
+
+The [user-selected biclosed interface and all-degree result](biclosed/README.md)
+now derive both geometric/native cube inverses at arbitrary internal n,
+including zero. Use `--mode biclosed-integration`. Generic left-closure laws
+are declared core structure; the nerve inverse is derived and retains its
+original maps. The optional mixed/family-view branches below remain separate
+historical replays and are excluded from this proof's required assumptions.
+
 ## Mixed-closure continuation
 
 The [mixed-exchange candidate](mixed/README.md) reuses the existing geometric
@@ -105,10 +114,9 @@ remain required; the family result is not relabelled as that map inverse.
 
 ## Remaining boundary
 
-Wₙ(C) is the iterated oplax walking presentation. The geometric mapping
-category built from tensor cubes remains a separate presentation: this audit
-does not assert its mixed-evaluation or closure cancellations. Same-index
-face/degeneracy coherence, the simplicial inverse package, independent raw
-higher-action diagnostics, production promotion and frontend/final integration
-also remain separate obligations. Existing lower-dimensional computations
-are retained, not replaced by the whole comparison proofs.
+The original modes prove the iterated-walking comparison. The selected
+biclosed mode now also proves the geometric/native comparison at every
+internal dimension. Same-index face/degeneracy coherence, simplicial
+reconstruction, independent raw higher-action diagnostics, production
+promotion and frontend/final integration remain required. Existing concrete
+cell computations are retained alongside the whole comparison proofs.

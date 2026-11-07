@@ -8,24 +8,30 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
-The [whole mixed-exchange candidate](../emdash2/audits/native_nerve_foundations/cube_structural_eta/mixed/README.md)
-now checks both whole inverse paths and actual Iso/Omega data for the existing
-M and Y, relative to **one additional declared evaluator/postcomposition
-coherence**. That law is not derived from the earlier readbacks or implied by
-the native-arrow eta selection. The 76-input construction and 81-input coupled
-scope pass; the latter takes 268.519s / 1,205,400 KiB at 450s/2GiB. Whole
-I-family/coordinate readbacks and retained lax comparison controls precede the
-law. Warning families match between those scopes. The law adds no runtime or
-unification clause. The [right-closure family view](../emdash2/audits/native_nerve_foundations/cube_structural_eta/closure/README.md)
-now derives tensor-body and whole K-family reconstruction using the existing
-uncurry construction, mixed inverse and previously declared right-closure
-target naturality. Its 87-input coupled scope passes in 220.611s / 1,202,116 KiB
-with unchanged warning families; no further law or rule was added. The actual
-whole curry-map comparison, parameter compatibility and opposite composite
-remain required before geometric recursion. Continue with
-`cube_structural_eta/replay.py --mode closure-integration`; older cube/mixed
-modes retain their prior inputs. Production admission of the additional mixed
-core contract remains an explicit review obligation.
+User decision, 2026-11-06: **use a biclosed core interface**, with explicit
+whole left- and right-closure beta/eta laws. The [selected biclosed audit](../emdash2/audits/native_nerve_foundations/cube_structural_eta/biclosed/README.md)
+now qualifies both geometric/native whole inverse laws at arbitrary internal
+cube dimension, including the genuine terminal zero shape. IsoEvidence and
+OmegaEquivAlong retain the original decoder and encoder. Generic curry's
+walking specialization and its directed transformation/higher-input
+projections are checked before the declared left-closure laws.
+
+The 76-input construction and 81-input coupled scopes pass; the latter takes
+253.802s / 1,168,908 KiB at 450s/2GiB with subject reduction. This is a derived
+levelwise nerve comparison relative to the selected generic core, not a
+claim that the new closure laws follow from the former smaller basis.
+No operational proof argument or nerve inverse axiom is introduced.
+Use `cube_structural_eta/replay.py --mode biclosed-integration`.
+
+The selected proof excludes the optional mixed-coherence and right-target-
+naturality assumptions. The [mixed candidate](../emdash2/audits/native_nerve_foundations/cube_structural_eta/mixed/README.md)
+and [right-closure family view](../emdash2/audits/native_nerve_foundations/cube_structural_eta/closure/README.md)
+remain useful alternative derivation evidence; their unfinished view/map
+comparison is no longer a prerequisite under the user's explicit choice.
+Next prioritize the simplicial whole reconstruction to settle both core
+feasibility branches. Whole target/lift and same-index face/degeneracy
+coherence, independent raw higher-action diagnostics, production/frontend
+promotion and final document integration remain required.
 
 The [iterated-walking cube continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/README.md)
 now derives the missing native-side round trip at arbitrary internal n, using
@@ -39,9 +45,9 @@ This closes the iterated-walking inverse gap, not the separate geometric
 mixed-evaluation/closure, simplicial inverse or common-index obligations.
 The coupled 57-input scope passes in 335.206s / 1,180,680 KiB at the same
 450s/2GiB profile, including the retained tensor-square and higher-input
-consumers. Warning families match the construction scope exactly. Continue
-with `cube_structural_eta/replay.py --mode integration`; its assembly retains
-the whole structural parent and adds this proof-only extension.
+consumers. Warning families match the construction scope exactly. That earlier
+`cube_structural_eta/replay.py --mode integration` snapshot remains available;
+the selected biclosed continuation above extends these same maps.
 
 The [generic native-arrow structural interface](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/structural_interface/README.md)
 is the selected non-library structural runtime, extended by the cube replay above.
@@ -59,8 +65,9 @@ its capped square computation and whole Sigma comparison remain. No new
 runtime eta rule is added, and the copied core is unchanged. Defaults,
 subject reduction, serial execution, file limits and no swap are preserved.
 
-Next continue the all-dimensional cubical/simplicial inverse and same-index
-work through this interface. Keep independent raw higher-action diagnostics,
+Continue with simplicial reconstruction and the required same-index work.
+The all-degree cubical levelwise inverse is qualified on the selected biclosed
+interface above. Keep independent raw higher-action diagnostics,
 whole target/index coherence, degeneracies, production/frontend qualification
 and final integration explicit. Completed foundation/book/original-frontend
 stages are not reopened.
@@ -578,10 +585,11 @@ Current Q/Sigma work is limited to actual consumers. Represented composition
 may use existing synthetic owners; no explicit equivalence-class manipulation
 or general coend theory is a prerequisite. Generic structural laws must be
 labelled as supplied structural interfaces, and derived comparisons as derived.
-The user-selected generic native-arrow eta is declared core structure;
-walking and iterated-walking inverse laws are derived relative to it. This
-does not authorize declaring the remaining geometric or simplicial inverse
-conclusions merely to close the goal.
+The user-selected native-arrow eta and biclosed closure beta/eta laws are
+declared core structure. The all-degree geometric/native cubical inverse is
+derived relative to those interfaces, retaining its original maps. The
+remaining indexed and simplicial comparisons still require their actual
+constructions; do not silently declare those desired conclusions.
 
 ## Frontend and final integration
 

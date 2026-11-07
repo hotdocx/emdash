@@ -1,6 +1,6 @@
 {
   "schema": "emdash-native-cube-structural-eta-v1",
-  "status": "qualified non-library: both all-dimensional iterated-walking inverses, actual inverse data, whole family reconstruction and retained tensor/higher consumers",
+  "status": "Selected biclosed core: qualified all-degree geometric/native cube inverse, including zero; original earlier modes preserved; same-index/simplicial/promotion remain open.",
   "receiverBaseline": "1eed734b167b83ee3c50aeae5fa9148db47cc8c4",
   "parentMode": "integration",
   "parentModeSha256": "b8f8c0d55bfb5b2d5044c286eef0681a349f4cda53a4fa79d15298b2b711526e",
@@ -51,7 +51,23 @@
     "../profile_restore.lpfragment": "364fe9c0bd0611c9c9e153715d8528e66ec526b5c8e4a313498c93a88abeef4e",
     "closure/family.lpfragment": "557928a10de3a75efdd98902681104b2f8a3c443517848901f077bbe95d32bab",
     "closure/integration.lpfragment": "4ff7579137a9196290c90b3b6fbc1f820005c03f72df27b95aef858ee0941109",
-    "closure/shape_inline_pending.lpfragment": "c9dfeabe6fc2b79f30bfff4afe0e6649c2c83c9cc5c793f902ba9e31f07445a3"
+    "closure/shape_inline_pending.lpfragment": "c9dfeabe6fc2b79f30bfff4afe0e6649c2c83c9cc5c793f902ba9e31f07445a3",
+    "biclosed/integration.lpfragment": "172bf9eb9c9d2d004be2210a9341629de5e0a3a6b72972b7adb809ac00450c25",
+    "biclosed/interface.lpfragment": "06934e94e25e9c44c1ef5981fc72170cde92f88410abc7832d8d414b76a497e9",
+    "../constant_precomposition.lpfragment": "f1b203f805e11f0f9a1ef959fc4200a887fc80fb019de0a508ca1f7e629dcd25",
+    "biclosed/generic_controls.lpfragment": "e59e6c9b5480d5862c6992828ddf0f6c0af3599908251d073d0d1b9148bd3a9c",
+    "biclosed/generic_maps.lpfragment": "d2222584f2d6e67e4ac1331e1d87464153b1e334195b841dcaab158a3192d1e4",
+    "biclosed/all_inverses.lpfragment": "a5c9f2d863028958bd8a0be6e7d275e6cc29b025e7e307dbff08fb281aef5151",
+    "../geometric_cube_all_degrees.lpfragment": "8062fef64b1f2ac8b80c6fd7d8ec6723afba04eb6d8be3457e02930a6c59a88b",
+    "biclosed/positive_inverses.lpfragment": "5f259a6515debab28b486df5e43cacdfb15e67807d411827f188553126ea045d",
+    "../geometric_zero.lpfragment": "aded583c25a408264e684916f2250188405ba5a14700fe035fd2ea3bc3f79bee",
+    "../geometric_zero_inverse.lpfragment": "4b86cabd79e983933a17c176724bad750ad3cab1d27e277e664bf0b0f725380f",
+    "../terminal_contraction.lpfragment": "669a4dca5d9f2536915de1bf9e13af27c7b147cc9c50d51734704b8069fc863e",
+    "../terminal_inverse_controls.lpfragment": "14743dadb1cc2e79d937238610116247c89ec1559fd2315bcbc850a8cff1018a",
+    "../transfor_unit_review.lpfragment": "eec81314e09199ea8cd03b9af4bd3f5b22062e1486e78887b3515de7aebc61b6",
+    "../constant_evaluation_beta.lpfragment": "9833d1ce0d94d3b28cf7360bb417c5d4de887cdab5832f45f5fb2f2b37047c4d",
+    "../constant_precomposition_beta.lpfragment": "e50a79e9054ada267370cf0aac1516cde82a7351ef0da10fa2a0d056020204c7",
+    "../alternating_constant_beta.lpfragment": "78353b5769df7f7d65cb912ba340a902a75a0e6274e9be3a365817a7c8b8d4b2"
   },
   "extraSources": {
     "emdash3_2_cubical_levels.lp": "956003355c38ae379a81dca2ae458c6c559c399332e5e11394307ea3f5e30242",
@@ -855,6 +871,183 @@
       "memoryMiB": 2048,
       "ocamlrunparam": "o=20,v=1024",
       "expectedOutcome": "failed"
+    },
+    "biclosed": {
+      "extension": "biclosed",
+      "target": "native_geometric_all_inverse.lp",
+      "expectedInputs": {
+        "emdash3_2.lp": "72286f91f4164567f6b6c961e6bb8b2f2d9d7b3209b75750a6a29b85a55adc4c",
+        "emdash3_2_arrow_diagram_families.lp": "0e30cb7ad0c9ec3e255db6ef3220a488dbc321391f0a051d0c5340d32d82ca8d",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_arrow_composition.lp": "6f7f20fd141de7478cbd028b6ee257506ae0149128e35a629c4822ebc4708fb1",
+        "emdash3_2_cubical_arrow_functor.lp": "833091cc2e17b7089c7bf9caf59c090232752165c1c48b1e4dda36a1a2d57ddc",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_levels.lp": "956003355c38ae379a81dca2ae458c6c559c399332e5e11394307ea3f5e30242",
+        "emdash3_2_cubical_square_level.lp": "b6ad8254211f6913a81d7e88b39a57f16db73cd4bb219d241f0de16ff945ce11",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "emdash3_2_diagram_evaluation.lp": "6a242683678bab68c002bb986239e52ddb1ad14d35720a7a0b4943e6edaed461",
+        "emdash3_2_discrete_functor_paths.lp": "68e2fe9ce130013429607c9b90617e6b6ae07477e7bafcb4c93326395c3cf858",
+        "emdash3_2_eq1_evidence_property.lp": "7d93a91d0cfb38e80905fd6f5e29a061b2888b04815999ca9d4a309d8811619c",
+        "emdash3_2_eq1_hom_action.lp": "132c1deb741003b6ad4b20a9e937f833ed1cbd6c5f28117472bcc5bb501ab257",
+        "emdash3_2_gray_cubes.lp": "49728a469917bc1b48426b8e52f3c7f9494a63e1154bc28f2227b5120cf6035d",
+        "emdash3_2_gray_interchanger.lp": "d9d0897eba24fd1c30e5afdc839981a14714a1b20a1b118f209ba88908c97d8a",
+        "emdash3_2_gray_interchanger_orientation.lp": "b7601959072630e9f955317f64bb4282e55ac62965f5b7e6eb9943c39931ba0b",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_gray_right_closure.lp": "240f037f274a11baf0a30b3a2e1804a77e562da1b6caa509b3fb7df38a88315b",
+        "emdash3_2_gray_transformation_graph.lp": "db87cf675f63982930023ec8b397315111dadb0800a1c1d5ec2e82aaed9cd68a",
+        "emdash3_2_gray_walking_square.lp": "d5ad348d9d637960358a2d8fab9a79d97265d7cb709a449b0138727b0b94cdcb",
+        "emdash3_2_groupoidal_object_maps.lp": "0b9cd1b89c5414e2ba38004d4c53ec3199ca6a05e1118bca014c8824d030adb1",
+        "emdash3_2_iso_evidence_constructors.lp": "e26058aa055715b99358969c7a46f5495c0f9cb481eb27713f0ff5378d0aba29",
+        "emdash3_2_nat_arithmetic.lp": "5dca60b9137daf0772c8586e8c2214de4c6dbc6ef9488b6b19d9c0561fc5ae31",
+        "emdash3_2_one_cat_action_paths.lp": "3adb53f5bdee3e71dd6c9c6f2e0d23ba58e7ffb0e8c06b5c35946d23e7b8d163",
+        "emdash3_2_one_cat_functor_closure.lp": "02da4792c7ed4a9ceeac9acd3ae62c19f1b116929e489e2ceface15529dba6c5",
+        "emdash3_2_path_pseudo_laxity.lp": "d9f17cfc08b4ff1668372f32671538d3bd612a280f8ef1cb5a83a8aa40b0174f",
+        "emdash3_2_pathout_transformation_reframing.lp": "e49914d81d9c1bca2408884a7c2a44e92efcc2d7d5888940eb6ecd5a1a9ce9d7",
+        "emdash3_2_readable_pseudofunctors.lp": "da27c3beabd50404b04dcdec9003b29e5e9aea960c49f6e1949ee15bab96b5b8",
+        "emdash3_2_set_path_pointwise_transformation.lp": "ccf55bd7468aef368a197f06c7931cc62b83c64eb94dfb85da831f982af832db",
+        "emdash3_2_shaped_pathout.lp": "245f50bdd089c3522a99c023b46b19a90a788e037ad946b62d68e8a8f3a397b8",
+        "emdash3_2_strict_functor_actions.lp": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+        "emdash3_2_walking_arrow.lp": "601555655224fbf1b4512a5158717a93d561e58836ccff498ccab27deb61eec7",
+        "emdash3_2_walking_arrow_introduction.lp": "99bcbcb14bfab2fac17af1ab6459a33c735ae25d086e75f81e4aa7e33f40e31d",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_arrow_classifier_interface.lp": "82f09f8c8bfa7326d9ccde5e7140a93bb2ea43c29eda85e60c620846d543380d",
+        "native_biclosed_interface.lp": "06934e94e25e9c44c1ef5981fc72170cde92f88410abc7832d8d414b76a497e9",
+        "native_const_source_graph_prefix.lp": "09ea7bb71cd775478d5259f962a4fc78a9d1d9badeedc1098329df772fa7c82c",
+        "native_constant_precomposition.lp": "f1b203f805e11f0f9a1ef959fc4200a887fc80fb019de0a508ca1f7e629dcd25",
+        "native_cube_reconstruction.lp": "5f28dbcd583a61191b562fdaea9e183cbfba6727ee4d158180c79f7e67ec1151",
+        "native_cube_retraction.lp": "a855a14595819ca62494dca6a914cd955a7f85c0bd53ce10a18c2abe1b0b30ab",
+        "native_cube_skeleton_consumer.lp": "f5254b15ade2a617ac156c5beea18626b9a46a1834cf96c802a9d3d9dc55d0a3",
+        "native_curried_square_maps.lp": "d9d77f7bc5cf0aad1e2bd0157f135af70d444997c460ef5777561de374fb17d7",
+        "native_generic_left_controls.lp": "e59e6c9b5480d5862c6992828ddf0f6c0af3599908251d073d0d1b9148bd3a9c",
+        "native_generic_left_maps.lp": "d2222584f2d6e67e4ac1331e1d87464153b1e334195b841dcaab158a3192d1e4",
+        "native_geometric_all_inverse.lp": "a5c9f2d863028958bd8a0be6e7d275e6cc29b025e7e307dbff08fb281aef5151",
+        "native_geometric_cube_all_degrees.lp": "d3c2cb9f71e767d05c1401da95e1f3c2c4fbc45ba57afad1e2837b1ee4c6c416",
+        "native_geometric_positive_decode.lp": "fd3e7451ae9506fae1060dc235fd9f6028d4ac8d3da23943621ba2a2848c9cb8",
+        "native_geometric_positive_inverses.lp": "5f259a6515debab28b486df5e43cacdfb15e67807d411827f188553126ea045d",
+        "native_geometric_zero.lp": "aded583c25a408264e684916f2250188405ba5a14700fe035fd2ea3bc3f79bee",
+        "native_geometric_zero_inverse.lp": "4b86cabd79e983933a17c176724bad750ad3cab1d27e277e664bf0b0f725380f",
+        "native_hom_section_cone.lp": "449ec2f389275bdf31c8a5ae1f24433d4afffbc4fa94fd0142d2ffaa2661a2bb",
+        "native_lift_composition_staged.lp": "3611ba218051e7f884f83c9b5da5b6a3c96ec989f2873dea9d955321fe8db964",
+        "native_nerve_composite_review.lp": "d4b59fbfd4b606ee0668cc342bc7787fb005ac82237f64c99f8f5edd042afb42",
+        "native_nerve_generation_review.lp": "aef64671b7e7875be0b0755143b3c514e48e8e7ef8607c6982fe4480ac173323",
+        "native_nerve_graph_review.lp": "6b5809d795809ca2d8618e12fd4b311fd4d0a494fe7304de3537240ea136bebe",
+        "native_nerve_graph_whole_review.lp": "602b9dced8489be06de05f25e382812f149d6c4a2579377f74841eb963a6093d",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_oplax_postcomp_interface.lp": "10a82cd0b0cc568fee14757ed54f25fc126dc1c4fc8dbd3a173555c81b6b4edd",
+        "native_pathout_cone_higher_nf.lp": "1f19cfeea837081576fdc116db65b3027fd516b8dc1ae6152f28d2e2177c2ecd",
+        "native_pathout_cone_higher_reading.lp": "7fa09b7e7924a37d82a55c4a07b01ce9ba119df71e1156c2919d8afe071b0ebf",
+        "native_pathout_cone_index.lp": "4a57c20422db4dd77bee4510083ad5e955c8c03f9776619f772bbd4324f3f031",
+        "native_postcomposition_consumers.lp": "6cf84f0748f85d63f751bc85e9ba6956d807673b4f57d9d4308974f64857d00b",
+        "native_postcomposition_controls.lp": "03372f9202d5061ce5a7de7bf870f949634678e7663bceebd049eb4b9c4f7306",
+        "native_postcomposition_laxity.lp": "f41207e008ae26d063555d22fe95626f6e218f88612b30b01047d932bf786785",
+        "native_postcomposition_owner.lp": "3bebc97980ac29de09c7e8677d22f66e2e1daafca18d10015bb6c39e283fc6e6",
+        "native_reverse_closure_objects.lp": "804833db19f22801c36b1d3de13eee4a5aac2e66538a6258d13c39092962110b",
+        "native_reverse_geometric_maps.lp": "425b526157d43bc276e86ad25740f369867fa76e89bc33a02d110139a599d125",
+        "native_structural_walking_realization.lp": "900388cee8140ba8bacdb566e3a47f9f453046837b4eae9f80e852cd2fcf14f2",
+        "native_tensor_coordinate_review.lp": "42a4d2498ddf4c455e4e9d7a1c224b4ae48aa6a1f19de85c38310f5186f13c17",
+        "native_terminal_contraction.lp": "669a4dca5d9f2536915de1bf9e13af27c7b147cc9c50d51734704b8069fc863e",
+        "native_transfor_unit_review.lp": "eec81314e09199ea8cd03b9af4bd3f5b22062e1486e78887b3515de7aebc61b6",
+        "native_walking_cube_maps.lp": "f3d64471bd307c21d5573cfe07ef8af403a243fd63aaac5d3716ce32e811ba43",
+        "native_walking_observer_prefix.lp": "ef12ac7f6fad444c5a4303e0e63b46a226e2e79495a1afefbbaea0d9c69727e8",
+        "native_walking_shift.lp": "79f4f1ed558b2ae0a62f1f9960f7b3ba763d1521072fd879cfdb49466c442ec7",
+        "native_walking_shift_inverses.lp": "86ce19a400928635fa72fcb74eb41a3a99c7296e2f2fd6b44ffeb77f1ede5d72"
+      },
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "ocamlrunparam": "o=20,v=1024",
+      "expectedOutcome": "passed-fresh"
+    },
+    "biclosed-integration": {
+      "extension": "biclosed",
+      "target": "native_biclosed_cube_integration.lp",
+      "expectedInputs": {
+        "emdash3_2.lp": "72286f91f4164567f6b6c961e6bb8b2f2d9d7b3209b75750a6a29b85a55adc4c",
+        "emdash3_2_arrow_diagram_families.lp": "0e30cb7ad0c9ec3e255db6ef3220a488dbc321391f0a051d0c5340d32d82ca8d",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_arrow_composition.lp": "6f7f20fd141de7478cbd028b6ee257506ae0149128e35a629c4822ebc4708fb1",
+        "emdash3_2_cubical_arrow_functor.lp": "833091cc2e17b7089c7bf9caf59c090232752165c1c48b1e4dda36a1a2d57ddc",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_levels.lp": "956003355c38ae379a81dca2ae458c6c559c399332e5e11394307ea3f5e30242",
+        "emdash3_2_cubical_square_level.lp": "b6ad8254211f6913a81d7e88b39a57f16db73cd4bb219d241f0de16ff945ce11",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "emdash3_2_diagram_evaluation.lp": "6a242683678bab68c002bb986239e52ddb1ad14d35720a7a0b4943e6edaed461",
+        "emdash3_2_discrete_functor_paths.lp": "68e2fe9ce130013429607c9b90617e6b6ae07477e7bafcb4c93326395c3cf858",
+        "emdash3_2_eq1_evidence_property.lp": "7d93a91d0cfb38e80905fd6f5e29a061b2888b04815999ca9d4a309d8811619c",
+        "emdash3_2_eq1_hom_action.lp": "132c1deb741003b6ad4b20a9e937f833ed1cbd6c5f28117472bcc5bb501ab257",
+        "emdash3_2_gray_cubes.lp": "49728a469917bc1b48426b8e52f3c7f9494a63e1154bc28f2227b5120cf6035d",
+        "emdash3_2_gray_interchanger.lp": "d9d0897eba24fd1c30e5afdc839981a14714a1b20a1b118f209ba88908c97d8a",
+        "emdash3_2_gray_interchanger_orientation.lp": "b7601959072630e9f955317f64bb4282e55ac62965f5b7e6eb9943c39931ba0b",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_gray_right_closure.lp": "240f037f274a11baf0a30b3a2e1804a77e562da1b6caa509b3fb7df38a88315b",
+        "emdash3_2_gray_transformation_graph.lp": "db87cf675f63982930023ec8b397315111dadb0800a1c1d5ec2e82aaed9cd68a",
+        "emdash3_2_gray_walking_square.lp": "d5ad348d9d637960358a2d8fab9a79d97265d7cb709a449b0138727b0b94cdcb",
+        "emdash3_2_groupoidal_object_maps.lp": "0b9cd1b89c5414e2ba38004d4c53ec3199ca6a05e1118bca014c8824d030adb1",
+        "emdash3_2_iso_evidence_constructors.lp": "e26058aa055715b99358969c7a46f5495c0f9cb481eb27713f0ff5378d0aba29",
+        "emdash3_2_nat_arithmetic.lp": "5dca60b9137daf0772c8586e8c2214de4c6dbc6ef9488b6b19d9c0561fc5ae31",
+        "emdash3_2_one_cat_action_paths.lp": "3adb53f5bdee3e71dd6c9c6f2e0d23ba58e7ffb0e8c06b5c35946d23e7b8d163",
+        "emdash3_2_one_cat_functor_closure.lp": "02da4792c7ed4a9ceeac9acd3ae62c19f1b116929e489e2ceface15529dba6c5",
+        "emdash3_2_path_pseudo_laxity.lp": "d9f17cfc08b4ff1668372f32671538d3bd612a280f8ef1cb5a83a8aa40b0174f",
+        "emdash3_2_pathout_transformation_reframing.lp": "e49914d81d9c1bca2408884a7c2a44e92efcc2d7d5888940eb6ecd5a1a9ce9d7",
+        "emdash3_2_readable_pseudofunctors.lp": "da27c3beabd50404b04dcdec9003b29e5e9aea960c49f6e1949ee15bab96b5b8",
+        "emdash3_2_set_path_pointwise_transformation.lp": "ccf55bd7468aef368a197f06c7931cc62b83c64eb94dfb85da831f982af832db",
+        "emdash3_2_shaped_pathout.lp": "245f50bdd089c3522a99c023b46b19a90a788e037ad946b62d68e8a8f3a397b8",
+        "emdash3_2_strict_functor_actions.lp": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+        "emdash3_2_walking_arrow.lp": "601555655224fbf1b4512a5158717a93d561e58836ccff498ccab27deb61eec7",
+        "emdash3_2_walking_arrow_introduction.lp": "99bcbcb14bfab2fac17af1ab6459a33c735ae25d086e75f81e4aa7e33f40e31d",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_arrow_classifier_interface.lp": "82f09f8c8bfa7326d9ccde5e7140a93bb2ea43c29eda85e60c620846d543380d",
+        "native_biclosed_cube_integration.lp": "172bf9eb9c9d2d004be2210a9341629de5e0a3a6b72972b7adb809ac00450c25",
+        "native_biclosed_interface.lp": "06934e94e25e9c44c1ef5981fc72170cde92f88410abc7832d8d414b76a497e9",
+        "native_const_source_graph_prefix.lp": "09ea7bb71cd775478d5259f962a4fc78a9d1d9badeedc1098329df772fa7c82c",
+        "native_constant_precomposition.lp": "f1b203f805e11f0f9a1ef959fc4200a887fc80fb019de0a508ca1f7e629dcd25",
+        "native_cube_reconstruction.lp": "5f28dbcd583a61191b562fdaea9e183cbfba6727ee4d158180c79f7e67ec1151",
+        "native_cube_reconstruction_controls.lp": "c778bf73b408ff7b47fc800952ae849489042c192f2fa6fe2a65bc31ff3d8e5b",
+        "native_cube_retraction.lp": "a855a14595819ca62494dca6a914cd955a7f85c0bd53ce10a18c2abe1b0b30ab",
+        "native_cube_retraction_controls.lp": "57c1e081e40615ab39204a1bdd2f20b19f78dee1736ba858d7095525466653a0",
+        "native_cube_skeleton_consumer.lp": "f5254b15ade2a617ac156c5beea18626b9a46a1834cf96c802a9d3d9dc55d0a3",
+        "native_curried_square_maps.lp": "d9d77f7bc5cf0aad1e2bd0157f135af70d444997c460ef5777561de374fb17d7",
+        "native_generic_left_controls.lp": "e59e6c9b5480d5862c6992828ddf0f6c0af3599908251d073d0d1b9148bd3a9c",
+        "native_generic_left_maps.lp": "d2222584f2d6e67e4ac1331e1d87464153b1e334195b841dcaab158a3192d1e4",
+        "native_geometric_all_inverse.lp": "a5c9f2d863028958bd8a0be6e7d275e6cc29b025e7e307dbff08fb281aef5151",
+        "native_geometric_cube_all_degrees.lp": "d3c2cb9f71e767d05c1401da95e1f3c2c4fbc45ba57afad1e2837b1ee4c6c416",
+        "native_geometric_positive_decode.lp": "fd3e7451ae9506fae1060dc235fd9f6028d4ac8d3da23943621ba2a2848c9cb8",
+        "native_geometric_positive_inverses.lp": "5f259a6515debab28b486df5e43cacdfb15e67807d411827f188553126ea045d",
+        "native_geometric_zero.lp": "aded583c25a408264e684916f2250188405ba5a14700fe035fd2ea3bc3f79bee",
+        "native_geometric_zero_inverse.lp": "4b86cabd79e983933a17c176724bad750ad3cab1d27e277e664bf0b0f725380f",
+        "native_hom_section_cone.lp": "449ec2f389275bdf31c8a5ae1f24433d4afffbc4fa94fd0142d2ffaa2661a2bb",
+        "native_lift_composition_staged.lp": "3611ba218051e7f884f83c9b5da5b6a3c96ec989f2873dea9d955321fe8db964",
+        "native_nerve_composite_review.lp": "d4b59fbfd4b606ee0668cc342bc7787fb005ac82237f64c99f8f5edd042afb42",
+        "native_nerve_generation_review.lp": "aef64671b7e7875be0b0755143b3c514e48e8e7ef8607c6982fe4480ac173323",
+        "native_nerve_graph_review.lp": "6b5809d795809ca2d8618e12fd4b311fd4d0a494fe7304de3537240ea136bebe",
+        "native_nerve_graph_whole_review.lp": "602b9dced8489be06de05f25e382812f149d6c4a2579377f74841eb963a6093d",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_oplax_postcomp_interface.lp": "10a82cd0b0cc568fee14757ed54f25fc126dc1c4fc8dbd3a173555c81b6b4edd",
+        "native_pathout_cone_higher_nf.lp": "1f19cfeea837081576fdc116db65b3027fd516b8dc1ae6152f28d2e2177c2ecd",
+        "native_pathout_cone_higher_reading.lp": "7fa09b7e7924a37d82a55c4a07b01ce9ba119df71e1156c2919d8afe071b0ebf",
+        "native_pathout_cone_index.lp": "4a57c20422db4dd77bee4510083ad5e955c8c03f9776619f772bbd4324f3f031",
+        "native_postcomposition_consumers.lp": "6cf84f0748f85d63f751bc85e9ba6956d807673b4f57d9d4308974f64857d00b",
+        "native_postcomposition_controls.lp": "03372f9202d5061ce5a7de7bf870f949634678e7663bceebd049eb4b9c4f7306",
+        "native_postcomposition_laxity.lp": "f41207e008ae26d063555d22fe95626f6e218f88612b30b01047d932bf786785",
+        "native_postcomposition_owner.lp": "3bebc97980ac29de09c7e8677d22f66e2e1daafca18d10015bb6c39e283fc6e6",
+        "native_reverse_closure_objects.lp": "804833db19f22801c36b1d3de13eee4a5aac2e66538a6258d13c39092962110b",
+        "native_reverse_geometric_maps.lp": "425b526157d43bc276e86ad25740f369867fa76e89bc33a02d110139a599d125",
+        "native_stable_graph_projection_controls.lp": "506cf1ed85d4b401b8ea22555a29980489769663c82fcda3bb9b5b0af899f171",
+        "native_structural_walking_realization.lp": "900388cee8140ba8bacdb566e3a47f9f453046837b4eae9f80e852cd2fcf14f2",
+        "native_tensor_coordinate_review.lp": "42a4d2498ddf4c455e4e9d7a1c224b4ae48aa6a1f19de85c38310f5186f13c17",
+        "native_terminal_contraction.lp": "669a4dca5d9f2536915de1bf9e13af27c7b147cc9c50d51734704b8069fc863e",
+        "native_terminal_inverse_controls.lp": "61c2b04181854ea78fab34d5c0a8efc500bf08c82cbdf3204877e95cf92832a0",
+        "native_transfor_unit_review.lp": "eec81314e09199ea8cd03b9af4bd3f5b22062e1486e78887b3515de7aebc61b6",
+        "native_walking_cube_maps.lp": "f3d64471bd307c21d5573cfe07ef8af403a243fd63aaac5d3716ce32e811ba43",
+        "native_walking_observer_prefix.lp": "ef12ac7f6fad444c5a4303e0e63b46a226e2e79495a1afefbbaea0d9c69727e8",
+        "native_walking_shift.lp": "79f4f1ed558b2ae0a62f1f9960f7b3ba763d1521072fd879cfdb49466c442ec7",
+        "native_walking_shift_inverses.lp": "86ce19a400928635fa72fcb74eb41a3a99c7296e2f2fd6b44ffeb77f1ede5d72"
+      },
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "ocamlrunparam": "o=20,v=1024",
+      "expectedOutcome": "passed-fresh"
     }
   },
   "runs": [
@@ -954,6 +1147,26 @@
       "outcome": "passed-fresh",
       "wallSeconds": 220.61072668098495,
       "childrenMaxRssKiB": 1202116,
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "ocamlrunparam": "o=20,v=1024"
+    },
+    {
+      "receipt": "logs/check-runs/20261107T001836Z-de3e8da282f54ac891542fd68bd56116.json",
+      "scope": "biclosed",
+      "outcome": "passed-fresh",
+      "wallSeconds": 255.36035659900517,
+      "childrenMaxRssKiB": 1169316,
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "ocamlrunparam": "o=20,v=1024"
+    },
+    {
+      "receipt": "logs/check-runs/20261107T003141Z-85197d8d599f4ac9b7e6b35a4edffc75.json",
+      "scope": "biclosed-integration",
+      "outcome": "passed-fresh",
+      "wallSeconds": 253.8019023950037,
+      "childrenMaxRssKiB": 1168908,
       "timeoutMs": 450000,
       "memoryMiB": 2048,
       "ocamlrunparam": "o=20,v=1024"
@@ -1316,6 +1529,274 @@
           "source": "closure/shape_inline_pending.lpfragment"
         }
       }
+    },
+    "biclosed": {
+      "status": "qualified selected non-library all-degree geometric/native cube isomorphism, including zero, with actual inverse maps; same-index and promotion remain open",
+      "userDecision": "2026-11-06: Use a biclosed core interface (Recommended). Left closure does not have to be derived from the earlier smaller right-closure interface.",
+      "extraSources": {
+        "emdash3_2_gray_cubes.lp": "49728a469917bc1b48426b8e52f3c7f9494a63e1154bc28f2227b5120cf6035d"
+      },
+      "programs": {
+        "native_biclosed_cube_integration.lp": {
+          "source": "biclosed/integration.lpfragment"
+        },
+        "native_biclosed_interface.lp": {
+          "source": "biclosed/interface.lpfragment"
+        },
+        "native_constant_precomposition.lp": {
+          "source": "../constant_precomposition.lpfragment",
+          "suffix": ""
+        },
+        "native_generic_left_controls.lp": {
+          "source": "biclosed/generic_controls.lpfragment"
+        },
+        "native_generic_left_maps.lp": {
+          "source": "biclosed/generic_maps.lpfragment"
+        },
+        "native_geometric_all_inverse.lp": {
+          "source": "biclosed/all_inverses.lpfragment"
+        },
+        "native_geometric_cube_all_degrees.lp": {
+          "source": "../geometric_cube_all_degrees.lpfragment",
+          "suffix": "",
+          "replacements": [
+            [
+              "require open emdash.native_mixed_cancel_reduction;",
+              "require open emdash.native_reverse_geometric_maps;"
+            ]
+          ]
+        },
+        "native_geometric_positive_decode.lp": {
+          "source": "../geometric_positive_decode.lpfragment",
+          "suffix": ""
+        },
+        "native_geometric_positive_inverses.lp": {
+          "source": "biclosed/positive_inverses.lpfragment"
+        },
+        "native_geometric_zero.lp": {
+          "source": "../geometric_zero.lpfragment",
+          "suffix": ""
+        },
+        "native_geometric_zero_inverse.lp": {
+          "source": "../geometric_zero_inverse.lpfragment",
+          "suffix": ""
+        },
+        "native_oplax_postcomp_interface.lp": {
+          "source": "../oplax_postcomp_interface.lpfragment"
+        },
+        "native_postcomposition_consumers.lp": {
+          "source": "../postcomposition_consumers.lpfragment",
+          "suffix": ""
+        },
+        "native_postcomposition_controls.lp": {
+          "source": "../postcomposition_controls.lpfragment",
+          "suffix": ""
+        },
+        "native_reverse_closure_objects.lp": {
+          "source": "../reverse_profile_admission.lpfragment",
+          "suffix": "\n"
+        },
+        "native_reverse_geometric_maps.lp": {
+          "source": "../reverse_geometric_maps.lpfragment",
+          "suffix": ""
+        },
+        "native_terminal_contraction.lp": {
+          "source": "../terminal_contraction.lpfragment",
+          "suffix": ""
+        },
+        "native_terminal_inverse_controls.lp": {
+          "source": "../terminal_inverse_controls.lpfragment",
+          "suffix": "",
+          "replacements": [
+            [
+              "require open emdash.native_intrinsic_unit_noncollapse;\n",
+              ""
+            ]
+          ]
+        },
+        "native_transfor_unit_review.lp": {
+          "source": "../transfor_unit_review.lpfragment",
+          "suffix": ""
+        },
+        "native_walking_shift.lp": {
+          "source": "../walking_shift.lpfragment",
+          "suffix": ""
+        },
+        "native_walking_shift_inverses.lp": {
+          "source": "../walking_shift_inverses.lpfragment",
+          "suffix": "\n"
+        }
+      },
+      "ownerInsertions": [
+        {
+          "owner": "emdash3_2.lp",
+          "parentSha256": "bf387b8f8f5f4e30f47f80c34115120ca024ec17f9345574d172ae29a1f2f0d7",
+          "before": "// Pairing telescope for products.\n",
+          "fragment": "../constant_evaluation_beta.lpfragment",
+          "suffix": "\n"
+        },
+        {
+          "owner": "emdash3_2.lp",
+          "parentSha256": "e1d5285c33df9d129ac5be5fa01633ba3571edb560e5f5469f3afdb2debdbae9",
+          "before": "// Pairing telescope for products.\n",
+          "fragment": "../constant_precomposition_beta.lpfragment",
+          "suffix": "\n"
+        },
+        {
+          "owner": "emdash3_2_diagram_evaluation.lp",
+          "parentSha256": "f7b3a881fcce93fb94462d451008676f5ff4fbc74c1281e97d984dbd261046f1",
+          "before": "rule @OddDual_func _ _ (@OddDual_func _ _ $F)",
+          "fragment": "../alternating_constant_beta.lpfragment",
+          "suffix": "\n"
+        }
+      ],
+      "coreBoundary": {
+        "newDeclaredWholeLeftClosureLaws": 2,
+        "newNerveInverseAxioms": 0,
+        "operationalProofArguments": 0,
+        "actualMapsRetained": true,
+        "nativeArrowEta": "previously user-selected core law",
+        "rightClosure": "existing declared right-closure interface",
+        "zeroComputation": "three previously qualified constant/evaluation/duality fragments restored at their original owners"
+      },
+      "excludedOptionalAssumptions": [
+        "diagram_postcomposition_exchange_path",
+        "nerve_right_curry_target_naturality"
+      ],
+      "importAdjustments": [
+        "all-degree definitions import the actual reverse-map owner, not the unused mixed-inverse reduction reviewer",
+        "terminal-specific controls retain every assertion; their unused generic intrinsic-unit suite import is omitted from this proportional scope"
+      ],
+      "qualificationLimits": [
+        "levelwise category comparison at arbitrary internal n; no common-index nerve equivalence yet",
+        "simplicial reconstruction remains open",
+        "independent raw higher-action and production/frontend/final integration obligations remain"
+      ],
+      "authoringObservations": [
+        {
+          "receipt": "logs/check-runs/20261106T234634Z-e865506d57a549948dd5ec39ed772df3.json",
+          "outcome": "passed-fresh",
+          "wallSeconds": 299.95448506399407,
+          "reason": "Generic map and component checks passed before adding left-closure laws, on the earlier wider owner assembly."
+        },
+        {
+          "receipt": "logs/check-runs/20261106T235530Z-ed07bdf3ed6b453bb4e01f0d13153c24.json",
+          "outcome": "failed",
+          "wallSeconds": 72.48770470099407,
+          "reason": "Agent stopped its own checker after discovering a missing direct shift-inverse import; no mathematical conclusion."
+        },
+        {
+          "receipt": "logs/check-runs/20261106T235657Z-eae67481211d4706928cb2d7b87460cf.json",
+          "outcome": "failed",
+          "wallSeconds": 320.9782017520047,
+          "reason": "Pair motive under a let-bound induction step could not be inferred; fixed by giving the existing dependent pair its explicit motive."
+        },
+        {
+          "receipt": "logs/check-runs/20261107T000946Z-977f4b05beaa420db5961fe50f6277c3.json",
+          "outcome": "failed",
+          "wallSeconds": 300.6036838470027,
+          "reason": "Positive module completed; zero replay then failed because the already-qualified constant-evaluation beta fragment was absent. Restored that fragment."
+        }
+      ],
+      "warnings": {
+        "categories": {
+          "replaceable pattern variable": 181,
+          "unjoinable critical pair": 2585
+        },
+        "parserIssues": {},
+        "coupledMatchesConstructionRuleFamiliesAndTermHeads": true,
+        "cubeParentReceipt": "logs/check-runs/20261106T222139Z-4ea06d9671384eb0af81caab79d68a91.json",
+        "historicalGeometryReceipt": "logs/check-runs/20261027T191145Z-a49efea463894801a84d3947f44cedfe.json",
+        "newlyVisibleAgainstCube": [
+          {
+            "heads": [
+              "Const_func",
+              "EvenDual_func"
+            ],
+            "count": 1,
+            "inHistoricalGeometry": true
+          },
+          {
+            "heads": [
+              "Const_func",
+              "OddDual_func"
+            ],
+            "count": 1,
+            "inHistoricalGeometry": true
+          },
+          {
+            "heads": [
+              "Functor_cat",
+              "nerve_lax_postcomposition_cell"
+            ],
+            "count": 1,
+            "inHistoricalGeometry": true
+          },
+          {
+            "heads": [
+              "comp_fapp0",
+              "nerve_lax_profile_transf"
+            ],
+            "count": 2,
+            "inHistoricalGeometry": true
+          },
+          {
+            "heads": [
+              "id",
+              "nerve_lax_postcomposition_transf"
+            ],
+            "count": 4,
+            "inHistoricalGeometry": true
+          },
+          {
+            "heads": [
+              "id",
+              "nerve_lax_profile_transf"
+            ],
+            "count": 4,
+            "inHistoricalGeometry": true
+          },
+          {
+            "heads": [
+              "lax_transfor",
+              "nerve_lax_profile_transf"
+            ],
+            "count": 1,
+            "inHistoricalGeometry": true
+          },
+          {
+            "heads": [
+              "lax_transfor_underlying",
+              "nerve_lax_profile_transf"
+            ],
+            "count": 1,
+            "inHistoricalGeometry": true
+          },
+          {
+            "heads": [
+              "nerve_lax_postcomposition_cell",
+              "tapp0_hom_fapp0"
+            ],
+            "count": 1,
+            "inHistoricalGeometry": true
+          }
+        ],
+        "interpretation": "Restored geometric/profile and alternating-constant scopes expose these existing overlap kinds. No rewrite or unification clause is authored for the biclosed laws or Nat inverse proof. This is not a confluence certificate."
+      },
+      "validation": {
+        "subjectReduction": true,
+        "serial": true,
+        "preLeftClosureLawComponentReadback": true,
+        "preLeftClosureLawChangedTransformationControl": true,
+        "preLeftClosureLawNextHomTypingAndNoncollapse": true,
+        "actualVariableDimensionInverseProjections": true,
+        "independentNativeOmegaNormalForm": true,
+        "existingTerminalControlsAssertionsPreserved": true,
+        "newOperationalProofArguments": false,
+        "newAuthoredRewriteOrUnificationClauses": 0,
+        "productionSourceChanged": false
+      }
     }
-  }
+  },
+  "selectedContinuation": "biclosed-integration"
 }

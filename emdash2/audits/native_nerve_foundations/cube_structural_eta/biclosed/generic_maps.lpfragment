@@ -1,0 +1,74 @@
+/* Generic first shape for the already implemented walking-left curry.
+   Definitions and projection checks only; no left-closure inverse is assumed. */
+require open emdash.native_reverse_geometric_maps;
+
+symbol nerve_left_coevaluation_func (I B : Cat)
+ : τ (Functor B (Functor_oplax_cat I (GrayTensor_R I B)))
+≔ @diagram_family_shape_func I B (GrayTensor_R I B)
+    (@comp_cat_fapp0 _ _ _ (@grayhom_lax_include_func B (GrayTensor_R I B))
+      (gray_coevaluation_R_func I B));
+
+symbol nerve_left_curry_func (I B C : Cat)
+ : τ (Functor (Functor_oplax_cat (GrayTensor_R I B) C)
+       (Functor_oplax_cat B (Functor_oplax_cat I C)))
+≔ @comp_cat_fapp0 _ _ _
+    (@oplax_precomp_func B (Functor_oplax_cat I (GrayTensor_R I B))
+      (Functor_oplax_cat I C) (nerve_left_coevaluation_func I B))
+    (nerve_oplax_postcomposition_func I (GrayTensor_R I B) C);
+
+symbol nerve_left_coordinate_diagram [I B : Cat] (b : τ (Obj B))
+ : τ (Functor I (GrayTensor_R I B))
+≔ @OddDual_func (OddDual_cat I) (OddDual_cat (GrayTensor_R I B))
+    (@fapp0 _ _ (nerve_left_coevaluation_func I B) b);
+
+// This is the same operational map used by the geometric cube recursion.
+assert [B : Cat] ⊢ nerve_left_coevaluation_func WalkingArrow_cat B
+ ≡ nerve_walking_left_coevaluation B;
+assert [B C : Cat] ⊢ nerve_left_curry_func WalkingArrow_cat B C
+ ≡ nerve_walking_left_curry_func B C;
+
+// Readable raw object in the encoded oplax mapping category.
+symbol nerve_left_curry_raw [I B C : Cat]
+ (F : τ (Functor (GrayTensor_R I B) C))
+ : τ (Obj (Functor_oplax_cat B (Functor_oplax_cat I C)))
+≔ @fapp0 _ _ (nerve_left_curry_func I B C)
+    (@OddDual_func (GrayTensor_R I B) C F);
+
+assert [I B C : Cat] (F : τ (Functor (GrayTensor_R I B) C))
+ (b : τ (Obj B)) (i : τ (Obj I)) ⊢
+ @fapp0 _ _ (@fapp0 _ _ (@nerve_left_curry_raw I B C F) b) i
+ ≡ @fapp0 (GrayTensor_R I B) C F
+      (@fapp0 I (GrayTensor_R I B) (@nerve_left_coordinate_diagram I B b) i);
+
+// The same whole Hom accepts general directed oplax transformations.
+symbol nerve_left_curry_hom [I B C : Cat]
+ (F G : τ (Functor (GrayTensor_R I B) C))
+ : τ (Functor (@Transf_oplax_cat (GrayTensor_R I B) C F G)
+      (Hom_cat (Functor_oplax_cat B (Functor_oplax_cat I C))
+        (@nerve_left_curry_raw I B C F) (@nerve_left_curry_raw I B C G)))
+≔ @fapp1_func _ _ (nerve_left_curry_func I B C)
+    (@OddDual_func (GrayTensor_R I B) C F) (@OddDual_func (GrayTensor_R I B) C G);
+
+symbol nerve_left_curry_component [I B C : Cat]
+ [F G : τ (Functor (GrayTensor_R I B) C)]
+ (alpha : τ (@Transf_oplax (GrayTensor_R I B) C F G))
+ (b : τ (Obj B)) (i : τ (Obj I))
+ : τ (Hom C
+      (@fapp0 (GrayTensor_R I B) C F
+        (@fapp0 I (GrayTensor_R I B) (@nerve_left_coordinate_diagram I B b) i))
+      (@fapp0 (GrayTensor_R I B) C G
+        (@fapp0 I (GrayTensor_R I B) (@nerve_left_coordinate_diagram I B b) i)))
+≔ @tapp0_fapp0 (OddDual_cat I) (OddDual_cat C)
+    (@fapp0 _ _ (@nerve_left_curry_raw I B C G) b)
+    (@fapp0 _ _ (@nerve_left_curry_raw I B C F) b) i
+    (@tapp0_fapp0 (OddDual_cat B) (OddDual_cat (Functor_oplax_cat I C))
+      (@nerve_left_curry_raw I B C G) (@nerve_left_curry_raw I B C F) b
+      (@fapp0 _ _ (@nerve_left_curry_hom I B C F G) alpha));
+
+assert [I B C : Cat] [F G : τ (Functor (GrayTensor_R I B) C)]
+ (alpha : τ (@Transf_oplax (GrayTensor_R I B) C F G))
+ (b : τ (Obj B)) (i : τ (Obj I)) ⊢
+ @nerve_left_curry_component I B C F G alpha b i
+ ≡ @tapp0_fapp0 (OddDual_cat (GrayTensor_R I B)) (OddDual_cat C)
+      (@OddDual_func (GrayTensor_R I B) C G) (@OddDual_func (GrayTensor_R I B) C F)
+      (@fapp0 I (GrayTensor_R I B) (@nerve_left_coordinate_diagram I B b) i) alpha;

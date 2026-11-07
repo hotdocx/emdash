@@ -2,7 +2,7 @@
 
 Date: 2026-11-06
 Status: bounded review and active continuation decision
-Initial review checkpoint: `02b66635`; runtime parent: `5cc7ce9c`; selected continuation: structural eta interface
+Initial review checkpoint: `02b66635`; runtime parent: `5cc7ce9c`; selected continuation: user-selected native eta and biclosed core
 Owner: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 
 ## Assessment
@@ -10,10 +10,11 @@ Owner: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 The review redirected work from local normalization repairs to a complete
 structural interface. The foundations migration, direct Homd ladder, original
 frontend qualification and book/article revisions remain completed at their
-recorded boundaries. Both recursive nerve directions are constructed; the
-walking inverse package is now qualified relative to declared generic eta.
-Raw normalization, remaining all-degree inverse/index laws, degeneracies and
-final integration remain open.
+recorded boundaries. The cubical geometric/native comparison now has both
+whole inverse laws at arbitrary internal dimension, including zero, relative
+to user-selected native eta and biclosed closure laws. Its actual original
+maps are retained. Simplicial reconstruction, same-index coherence, independent
+raw computation and final integration remain open.
 
 The earlier capped-projection and constant-target composition scopes passed
 252 and 286 inputs respectively. The selected structural-interface scope now
@@ -58,6 +59,30 @@ coefficient and the existing direct Homd architecture as the working design.
 The present failures do not establish a need for another universe, a return
 to default lax functors, or a new parallel theory. They do justify reviewing
 computational ownership and normalization before adding further comparisons.
+
+## Selected biclosed boundary and cubical result
+
+The user answered **Use a biclosed core interface (Recommended)** on
+2026-11-06. Left closure's whole beta/eta laws are therefore explicit generic
+core structure, as the right-closure laws already were. This supersedes the
+previous requirement to derive left closure from the smaller right-only
+interface; it does not declare a native nerve inverse.
+
+The [biclosed audit](../emdash2/audits/native_nerve_foundations/cube_structural_eta/biclosed/README.md)
+retains the old operational maps, generalizes their first shape, checks
+transformation components and next-Hom input retention before the new laws,
+and derives the actual all-degree cube inverse by internal Nat induction and
+ordinary isomorphism composition. The terminal zero comparison remains
+derived from its existing evaluation/constant construction. The 76-input
+constructor and 81-input coupled scopes pass with actual variable-n inverse
+projections and independent native Omega readback.
+
+Neither the optional mixed-coherence nor the right-target-naturality
+assumption is imported by this proof closure. The earlier mixed/family-view
+attempts remain useful derivation history, not current prerequisites. The
+selected result is levelwise; it does not by itself supply face/degeneracy
+coherence or production qualification. Prioritize the simplicial core next,
+then the required common-index comparisons for both branches.
 
 ## Structural-interface review
 
