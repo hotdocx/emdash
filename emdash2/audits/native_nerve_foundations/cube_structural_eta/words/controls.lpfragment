@@ -1,0 +1,12 @@
+/* First real higher consumer of the complete code-Hom action. */
+require open emdash.native_walking_face_coherence;
+
+assert [C : Cat] [p n : τ Nat_grpd]
+ (f g : τ (CubeFaceCode p n)) (alpha : τ (@= (CubeFaceCode p n) f g)) ⊢
+ @fapp1_fapp0 _ _ (walking_cube_face_hom_func C n p) f g alpha
+ ≡ @path_to_hom
+     (Functor_cart_cat (nerve_walking_cube_cat C n) (nerve_walking_cube_cat C p))
+     (@walking_cube_face_func C p n f) (@walking_cube_face_func C p n g)
+     (@eq_ap (CubeFaceCode p n)
+       (Functor (nerve_walking_cube_cat C n) (nerve_walking_cube_cat C p))
+       (λ k : τ (CubeFaceCode p n), @walking_cube_face_func C p n k) f g alpha);

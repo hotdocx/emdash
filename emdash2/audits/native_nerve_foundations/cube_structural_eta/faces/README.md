@@ -1,7 +1,7 @@
 # Whole cubical outer-face compatibility
 
 Date: 2026-11-07
-Status: qualified non-library whole outer-face compatibility; inherited coordinates and the common-index construction remain open
+Status: qualified non-library whole outer-face compatibility; later word induction covers inherited coordinates; whole common-index construction remains open
 Plan: [native adaptation](../../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 
 The selected left curry puts the right tensor coordinate in the outer
@@ -104,18 +104,20 @@ normal-form list is explicitly empty; all earlier modes and the combined
 face replay keep their existing Ω checks. The one-line replay adjustment
 supports that per-mode observation scope without changing the old defaults.
 
-Inherited-coordinate compatibility, all-dimensional geometric face addresses,
-whole same-index nerves, code-composition coherence and remaining degeneracies
-still require qualification. This is not yet the complete face-index comparison.
+The [later word induction](../words/README.md) now qualifies inherited-coordinate
+compatibility, every public native/walking face word and their composition.
+All-dimensional geometric realization, whole index packaging and remaining
+degeneracies still require qualification. This is not yet the complete
+geometric/native face-index comparison.
 
-## Next bounded continuation
+## Continuation route
 
-1. Reuse the capability comparison and the existing Cartesian walking
-   encoder/observer admissions to qualify inherited-coordinate lifting.
-2. Interpret the existing raw face words by whole iterated-walking maps and
-   prove compatibility by structural word induction; then qualify their
-   independent geometric realization with the checked coordinate convention.
-3. Assemble the whole common-index comparisons and their inverses before
+1. Completed by the word continuation: inherited lifting from the capability
+   comparison and the existing Cartesian walking admission.
+2. Completed for the native/walking pair: all raw/public face-word actions,
+   compatibility and composition. Their independent geometric realization
+   with the checked coordinate convention remains open.
+3. Next assemble the whole common-index comparisons and their inverses before
    expanding degeneracy theory. Preserve the existing set-valued index and
    fixed tensor bracketing; no tensor permutation is implied by relabelling
    which coordinate a native address selects.

@@ -1,0 +1,74 @@
+/* Whole identity/composition and Hom-index action of walking face words. */
+require open emdash.native_walking_face_words;
+
+symbol walking_cube_face_identity_path (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (nerve_walking_cube_cat C n) (nerve_walking_cube_cat C n))
+    (@walking_cube_face_func C n n (cube_face_identity n)) (@id_func (nerve_walking_cube_cat C n)))
+≔ @omega_equiv_postcomp_reflect_path Cat_cat
+    (nerve_walking_cube_cat C n) (CubicalLevel_cat C n)
+    (nerve_walking_cube_decode C n)
+    (@iso_evidence_omega_along Cat_cat _ _ (nerve_walking_cube_iso C n))
+    (nerve_walking_cube_cat C n)
+    (@walking_cube_face_func C n n (cube_face_identity n)) (@id_func (nerve_walking_cube_cat C n))
+    (@eq_trans _ _ _ _
+      (@eq_sym _ _ _ (@walking_cube_face_decode_path C n n (cube_face_identity n)))
+      (@eq_ap (Functor (CubicalLevel_cat C n) (CubicalLevel_cat C n))
+        (Functor (nerve_walking_cube_cat C n) (CubicalLevel_cat C n))
+        (λ H, @comp_cat_fapp0 _ _ _ H (nerve_walking_cube_decode C n))
+        _ _ (@cube_face_action_identity_path C n)));
+
+symbol walking_cube_face_composition_path [C : Cat] [p q n : τ Nat_grpd]
+ (g : τ (CubeFaceCode q n)) (f : τ (CubeFaceCode p q))
+ : τ (@= (Functor (nerve_walking_cube_cat C n) (nerve_walking_cube_cat C p))
+    (@walking_cube_face_func C p n (@cube_face_comp p q n g f))
+    (@comp_cat_fapp0 _ _ _ (@walking_cube_face_func C p q f) (@walking_cube_face_func C q n g)))
+≔ @omega_equiv_postcomp_reflect_path Cat_cat
+    (nerve_walking_cube_cat C p) (CubicalLevel_cat C p)
+    (nerve_walking_cube_decode C p)
+    (@iso_evidence_omega_along Cat_cat _ _ (nerve_walking_cube_iso C p))
+    (nerve_walking_cube_cat C n)
+    (@walking_cube_face_func C p n (@cube_face_comp p q n g f))
+    (@comp_cat_fapp0 _ _ _ (@walking_cube_face_func C p q f) (@walking_cube_face_func C q n g))
+    (@eq_trans _ _ _ _
+      (@eq_sym _ _ _ (@walking_cube_face_decode_path C p n (@cube_face_comp p q n g f)))
+      (@eq_trans _ _ _ _
+        (@eq_ap (Functor (CubicalLevel_cat C n) (CubicalLevel_cat C p))
+          (Functor (nerve_walking_cube_cat C n) (CubicalLevel_cat C p))
+          (λ H, @comp_cat_fapp0 _ _ _ H (nerve_walking_cube_decode C n))
+          _ _ (@cube_face_action_comp_path C p q n g f))
+        (@eq_trans _ _ _ _
+          (@eq_ap (Functor (nerve_walking_cube_cat C n) (CubicalLevel_cat C q))
+            (Functor (nerve_walking_cube_cat C n) (CubicalLevel_cat C p))
+            (λ H, @comp_cat_fapp0 _ _ _ (@cube_face_action_func C p q f) H)
+            _ _ (@walking_cube_face_decode_path C q n g))
+          (@eq_ap (Functor (nerve_walking_cube_cat C q) (CubicalLevel_cat C p))
+            (Functor (nerve_walking_cube_cat C n) (CubicalLevel_cat C p))
+            (λ H, @comp_cat_fapp0 _ _ _ H (@walking_cube_face_func C q n g))
+            _ _ (@walking_cube_face_decode_path C p q f)))));
+
+// The complete code-Hom has the actual variance of Op(SemiCube).
+// Dimension-one opposite swaps endpoints and leaves the Hom category intact.
+// The existing path lift retains equality-path action of the public code set.
+symbol walking_cube_face_hom_func (C : Cat) (n p : τ Nat_grpd)
+ : τ (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (nerve_walking_cube_cat C n) (nerve_walking_cube_cat C p)))
+≔ @fapp0 _ _
+    (@path_lift_func (CubeFaceCode p n)
+      (Functor_cart_cat (nerve_walking_cube_cat C n) (nerve_walking_cube_cat C p)))
+    (λ f : τ (CubeFaceCode p n), @walking_cube_face_func C p n f);
+
+assert [C : Cat] [p n : τ Nat_grpd] (f : τ (CubeFaceCode p n)) ⊢
+ fapp0 (walking_cube_face_hom_func C n p) f ≡ @walking_cube_face_func C p n f;
+
+// The two native-recursion cases keep their distinct coordinate roles.
+assert [C : Cat] ⊢ @raw_walking_cube_face_func C (succ zero) (succ (succ zero))
+    (@raw_cube_left (succ zero) (succ zero) (@raw_cube_keep zero zero raw_cube_nil))
+ ≡ @diagram_oplax_evaluation_at_func WalkingArrow_cat
+     (Functor_oplax_cat WalkingArrow_cat C) walking_arrow_src;
+assert [C : Cat] ⊢ @raw_walking_cube_face_func C (succ zero) (succ (succ zero))
+    (@raw_cube_keep zero (succ zero) (@raw_cube_left zero zero raw_cube_nil))
+ ≡ @nerve_oplax_postcomp_func WalkingArrow_cat (Functor_oplax_cat WalkingArrow_cat C) C
+     (@diagram_oplax_evaluation_at_func WalkingArrow_cat C walking_arrow_src);
+assertnot [C : Cat] ⊢ @raw_walking_cube_face_func C zero (succ zero)
+    (@raw_cube_left zero zero raw_cube_nil)
+ ≡ @raw_walking_cube_face_func C zero (succ zero) (@raw_cube_right zero zero raw_cube_nil);

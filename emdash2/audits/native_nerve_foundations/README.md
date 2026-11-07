@@ -4,14 +4,23 @@ Status: qualified non-library all-degree cubical and simplicial levelwise compar
 Owner: [adaptation plan](../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md).
 Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 
-Current face continuation: [whole outer-face compatibility](cube_structural_eta/faces/README.md).
+Current word continuation: [all native/walking face words](cube_structural_eta/words/README.md).
+Internal induction on the existing indexed codes now derives both encoder/
+decoder comparisons, including inherited coordinates. The independently
+computed walking action has whole identity/composition laws and a code-Hom
+functor with actual path-action readback. The 190-input coupled scope passes
+in 333.308s / 1,616,484 KiB at 1200s/4GiB, without new rules or axioms.
+Use `--mode face-words-integration`. Whole index packaging and independent
+geometric realization of all words remain open.
+
+Retained outer-face continuation: [whole outer-face compatibility](cube_structural_eta/faces/README.md).
 Both encoder and decoder commute with native outer source/target at arbitrary
 iterated-walking dimension and with the corresponding geometric-square
 restrictions. Those geometric axes fix the right coordinate; the old
 left-first address experiment is not adopted. The 182-input coupled scope
 passes in 420.047s / 1,573,992 KiB at 1200s/4GiB, retaining both all-degree
 inverses and higher-cell controls. Use `--mode outer-faces-integration`.
-Inherited-coordinate and full face-index compatibility remain open.
+Inherited-coordinate compatibility is now qualified by the word induction above; whole index and geometric compatibility remain open.
 
 Retained all-degree result: [coherent terminal-join core and all-degree simplicial inverse](simplex_core/join_core_universality/README.md).
 Both simplex inverse laws now hold at arbitrary internal n, including zero,

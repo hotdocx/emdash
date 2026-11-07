@@ -146,6 +146,23 @@ admissions in the next inherited-coordinate step. No foundations redesign is
 needed for this tranche. The 182-input coupled scope passes; full raw-code,
 geometric-index and common-index nerve coherence are not yet established.
 
+## Derived all-word comparison
+
+The [word-action continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/words/README.md)
+now closes the inherited-coordinate step. It interprets the existing indexed
+face words by evaluation and lifted postcomposition, then proves compatibility
+with the original native action by the generated internal induction principle.
+The original capability choices remain in the native maps. Both directions,
+identity/composition and the full code-Hom action are qualified at variable
+dimensions; no new computation rule or primitive assumption is needed here.
+
+This is a coherent coded action with whole functor values, not yet an object
+of the whole index functor category with a packaged comparison. That packaging
+and the independent geometric realization of all face words remain explicit
+requirements. An eventual use of the existing pointwise-inverse assembler
+must respect its declared whole-law boundary and the chosen strict profile;
+that assembler is not used by this word proof.
+
 ## Structural-interface review
 
 User steering, 2026-11-06: reassess whether the prolonged inverse work is an

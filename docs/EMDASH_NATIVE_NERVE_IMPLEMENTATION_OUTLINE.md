@@ -15,9 +15,26 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
-| Cubical | Both whole geometric/native inverse laws at arbitrary internal n, including zero; whole outer encoder/decoder face compatibility for iterated walking levels and geometric squares; nonidentity higher data retained. | Inherited-coordinate lifting, all-dimensional geometric face addresses and whole common-index comparison, followed by remaining degeneracies and production qualification. |
+| Cubical | Both whole geometric/native inverse laws at arbitrary internal n, including zero; all native/walking face-word comparisons, identity/composition and code-Hom action; geometric-square outer faces and nonidentity higher data retained. | Whole index packaging and all-dimensional independent geometric face realization, followed by the full common-index comparison, remaining degeneracies and production qualification. |
 | Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws. Original triangle/three-cell readbacks retained. | Target/index and same-index face coherence, remaining raw triangle conversion and production qualification. Core levelwise feasibility is qualified. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
+
+NF-3C continuation, 2026-11-07: the [all-word comparison](../emdash2/audits/native_nerve_foundations/cube_structural_eta/words/README.md)
+now qualifies the independently computed iterated-walking action on every
+existing raw/public cubical face code. Both original encoder and decoder
+commute with the native action at arbitrary source/target dimensions. The
+inherited case uses the existing strict walking admission and derived
+capability comparison; internal indexed-word induction supplies the complete
+proof. Identity, composition and the whole code-Hom action, including its
+path-action readback, also pass. No rule, axiom or operational proof argument
+was added in this tranche.
+
+The **190-input coupled scope passes in 333.308s / 1,616,484 KiB** at the
+existing 1200s/4GiB profile. All prior inverse/face consumers and the native
+Ω normal form are retained. Next package the whole index functor/comparison
+and construct the independent geometric realization of all face words in the
+checked coordinate order. The coded action is not yet the complete
+common-index nerve equivalence. Replay: `--mode face-words-integration`.
 
 NF-3C progress, 2026-11-07: the [whole outer-face comparison](../emdash2/audits/native_nerve_foundations/cube_structural_eta/faces/README.md)
 now qualifies encoder and decoder compatibility at arbitrary iterated-walking
@@ -30,11 +47,10 @@ older native lift evidence to the canonical strict-functor capability.
 
 The **182-input coupled scope passes in 420.047s / 1,573,992 KiB** at the
 existing 1200s/4GiB profile, retaining both all-degree inverse constructions,
-nonidentity higher data and the native Ω normal form. Next use the existing
-Cartesian walking admissions and capability comparison for inherited lifts,
-then prove compatibility by raw face-word induction and qualify the independent
-geometric address interpretation. Whole common-index comparisons and remaining
-degeneracies are still open. Replay: `--mode outer-faces-integration`.
+nonidentity higher data and the native Ω normal form. The later word-action
+tranche above now qualifies inherited lifting and raw face-word induction.
+Whole index packaging, independent geometric address interpretation,
+common-index comparisons and remaining degeneracies are still open. Replay: `--mode outer-faces-integration`.
 
 User decision and qualification, 2026-11-07 UTC: **whole terminal-join/coslice
 universality is selected as core structure**, including coherent beta/eta for
