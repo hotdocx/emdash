@@ -1,0 +1,2 @@
+require open emdash.native_precompose_assoc_after;
+require open emdash.native_tensor_right_laws;

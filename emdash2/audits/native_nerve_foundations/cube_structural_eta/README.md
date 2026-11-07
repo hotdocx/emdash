@@ -89,6 +89,14 @@ finds zero new clauses, and manual review confirms definitions/proofs only.
 
 ## Current selected continuation
 
+The [generic normalization repair and right-tensor composition](tensor_composition/README.md)
+now resolve the earlier profile-composition failure. Use
+`--mode tensor-composition-integration` for the 210-input coupled scope. It
+adds a generic accumulation completion and the whole canonical admission-beta
+view, retaining the actual tensor maps, directed higher readbacks and earlier
+nerve consumers. General geometric face-word composition and whole common-index
+packaging remain open; no tensor composition axiom is supplied.
+
 The [geometric identity continuation](tensor_coherence/README.md) derives
 whole identity of the independent shape and restriction maps at every
 internal dimension. Use `--mode geometric-identity-integration` for the

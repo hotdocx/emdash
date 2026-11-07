@@ -1,9 +1,15 @@
 # Geometric face identities and the tensor-composition boundary
 
 Date: 2026-11-07
-Status: qualified non-library geometric identity; general composition remains open
+Status: qualified non-library geometric identity; right-tensor gap resolved by later continuation; general geometric word composition remains open
 Plan: [native adaptation](../../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 Parent: [independent geometric face words](../geometric_words/README.md)
+
+Current continuation: the [generic accumulation repair](../tensor_composition/README.md)
+qualifies the formerly failing profile/right-tensor composition proof. This
+identity-only replay retains its original scope and does not install that
+repair or its admission-beta view. The failure narrative below records the
+pre-repair source boundary, not the current selected continuation.
 
 This slice supplies the identity law for the independent geometric keep-map.
 It retains the original shape maps and their explicit zero-dimensional cases.
@@ -56,7 +62,7 @@ The [controls](controls.lpfragment) retain arbitrary ordinary transformations
 and higher cells through admission/forgetting, reject identifying unrelated
 higher cells, and confirm that whole canonical beta has not been installed.
 
-## Unselected composition attempt
+## Earlier unselected composition attempt
 
 The retained [profile proof attempt](pending/profile_laws.lpfragment) and
 [right tensor proof outline](pending/right_laws.lpfragment) are not imported
@@ -64,22 +70,23 @@ by the selected scope. The intended argument cancels the middle canonical
 admission/forgetting pair, uses ordinary precomposition coherence, then
 reflects through the actual right-closure inverses.
 
-The three-input ordinary congruence diagnostic passes with arbitrary outside
-maps. Its specialization in the profile-composition chain still leaves the
+The three-input ordinary congruence diagnostic passed with arbitrary outside
+maps. Its specialization in the profile-composition chain left the
 comparison between `(admit ∘ pre(F)) ∘ pre(G)` and `admit ∘ pre(G∘F)` unsolved.
 Explicit middle terms, a named checked congruence step, and opaque checked
 proof leaves did not repair this consumer. Neither proof opacity nor the
-candidate beta view is selected. This is a concrete checker/proof-construction
-boundary; the recorded failures do not establish a mathematical obstruction.
+candidate beta view was selected in this identity-only scope. This was a
+concrete checker/proof-construction boundary, now diagnosed by the later repair;
+the recorded failures did not establish a mathematical obstruction.
 The manifest records each exact input snapshot, including the unsuccessful
 attempts and the separate passing congruence diagnostic.
 
 ## Remaining boundary
 
-Right tensor-map composition and general geometric face-word composition
-remain open. Reversal/substitution
-compatibility, geometric/native compatibility in all dimensions, whole
-common-index packaging, remaining degeneracies and production/frontend
+Right tensor-map composition was open at this checkpoint and is closed by
+the later continuation above. General geometric face-word composition,
+reversal/substitution compatibility, geometric/native compatibility in all
+dimensions, whole common-index packaging, remaining degeneracies and production/frontend
 integration remain open.
 
 ## Qualification and replay

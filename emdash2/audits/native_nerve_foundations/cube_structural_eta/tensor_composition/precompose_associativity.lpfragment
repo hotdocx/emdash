@@ -1,0 +1,13 @@
+// Join strict precomposition accumulation with the established left-associated
+// functor-composition normal form. The arbitrary outside map H is retained.
+// lhs-audit: keep 1 -- this is composition of whole ordinary functors.
+rule @comp_fapp0 Cat_cat _ _ $C
+    (@comp_fapp0 Cat_cat _ _ _ $H
+      (@hom_precomp_along_func $A $B $F $Z $W $X $p))
+    (@hom_precomp_along_func $A $B $F $Z $X $Y $q)
+  ↪ @comp_fapp0 Cat_cat
+      (Hom_cat $B (@fapp0 $A $B $F $Y) $Z)
+      (Hom_cat $B (@fapp0 $A $B $F $W) $Z)
+      $C $H
+      (@hom_precomp_along_func $A $B $F $Z $W $Y
+        (@comp_fapp0 $A $W $X $Y $q $p));

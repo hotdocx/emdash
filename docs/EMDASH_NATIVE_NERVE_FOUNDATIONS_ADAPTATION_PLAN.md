@@ -7,11 +7,31 @@ Supersedes: no donor proof or source pin; adapts the paused legacy work under re
 Side-Task-Ledger: NF stages, source-pinned audit records and the parent follow-up ledger
 Infinity-Codex-Origin: session `01a12a87-a47e-73f1-9351-1159597be30d`
 Infinity-Codex-Decision-Responses: user-authorized consolidated book/article and legacy-nerve continuation, recorded in the parent living plan
-Status: native NF-1 reconstruction and NF-2C geometric construction active; Pi/Sigma native correction installed; frontend/final integration remain separate obligations
+Status: native levelwise inverse packages qualified in audits; same-index coherence active; raw higher diagnostics and production/frontend/final integration remain open
 Parent: [consolidated foundations goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
+
+NF-3C tensor composition, 2026-11-07: the [generic accumulation repair](../emdash2/audits/native_nerve_foundations/cube_structural_eta/tensor_composition/README.md)
+resolves the recorded profile-composition failure. The cause was an existing
+normalization overlap: left association hid the adjacent precomposition pair.
+A generic runtime completion at that owner joins the two routes while retaining
+the outside map and both base arrows. With the separately recorded whole
+canonical admission-beta view, the original profile and right-tensor proofs
+check unchanged. No tensor-specific rule, tensor composition axiom, opaque
+proof or operational proof argument is introduced.
+
+The **210-input coupled scope passes in 401.699s / 1,621,092 KiB** at the
+existing 1200s/4GiB profile. Whole right-tensor composition, source naturality,
+coevaluation compatibility and a nonidentity transformation read through both
+computation orders pass alongside the prior nerve inverses, face maps,
+identities and native Ω computation. Warning categories/families/heads and
+mapped locations are unchanged. Replay: `--mode tensor-composition-integration`.
+The copied-kernel repair is qualified in this audit; production promotion is
+still open. This supersedes the right-tensor/profile-composition failure in
+older entries, not the remaining general geometric face-word composition,
+zero-case/endpoint compatibility, reversal/substitution or whole-index work.
 
 NF-3C geometric identity, 2026-11-07: the [identity continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/tensor_coherence/README.md)
 now derives whole identity of the independent geometric shape map and its

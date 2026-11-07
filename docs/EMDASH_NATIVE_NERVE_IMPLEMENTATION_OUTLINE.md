@@ -15,9 +15,29 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
-| Cubical | Both all-degree inverse laws; native/walking word compatibility and coherence; independent geometric maps for every word, reversal involution, all-degree whole geometric identity and public outer-square consumers. | General geometric composition and closure-parameter comparison, whole common-index packaging, remaining degeneracies and production qualification. |
+| Cubical | Both all-degree inverse laws; native/walking word compatibility and coherence; independent geometric maps for every word, reversal involution, all-degree whole geometric identity, generic right-tensor composition and public outer-square consumers. | General geometric composition and closure-parameter comparison, whole common-index packaging, remaining degeneracies and production qualification. |
 | Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws. Original triangle/three-cell readbacks retained. | Target/index and same-index face coherence, remaining raw triangle conversion and production qualification. Core levelwise feasibility is qualified. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
+
+NF-3C tensor composition, 2026-11-07: the [generic accumulation repair](../emdash2/audits/native_nerve_foundations/cube_structural_eta/tensor_composition/README.md)
+resolves the recorded profile-composition failure. The cause was an existing
+normalization overlap: left association hid the adjacent precomposition pair.
+A generic runtime completion at that owner joins the two routes while retaining
+the outside map and both base arrows. With the separately recorded whole
+canonical admission-beta view, the original profile and right-tensor proofs
+check unchanged. No tensor-specific rule, tensor composition axiom, opaque
+proof or operational proof argument is introduced.
+
+The **210-input coupled scope passes in 401.699s / 1,621,092 KiB** at the
+existing 1200s/4GiB profile. Whole right-tensor composition, source naturality,
+coevaluation compatibility and a nonidentity transformation read through both
+computation orders pass alongside the prior nerve inverses, face maps,
+identities and native Ω computation. Warning categories/families/heads and
+mapped locations are unchanged. Replay: `--mode tensor-composition-integration`.
+The copied-kernel repair is qualified in this audit; production promotion is
+still open. This supersedes the right-tensor/profile-composition failure in
+older entries, not the remaining general geometric face-word composition,
+zero-case/endpoint compatibility, reversal/substitution or whole-index work.
 
 NF-3C geometric identity, 2026-11-07: the [identity continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/tensor_coherence/README.md)
 now derives whole identity of the independent geometric shape map and its

@@ -1,0 +1,38 @@
+/* A nonidentity ordinary transformation survives the reassociated cut. */
+require open emdash.native_precompose_tensor_integration;
+
+assert [A B D C T : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor B D)) (R : τ (Functor C T))
+ [U V : τ (Functor D C)] (epsilon : τ (@Transf D C U V)) (x : τ (Obj A)) ⊢
+ @tapp0_fapp0 A T _ _ x
+   (@fapp1_fapp0 _ _
+     (@comp_cat_fapp0 _ _ _
+       (@comp_cat_fapp0 _ _ _ (@comp_cat_cov_func A C T R) (@comp_cat_con_func A B C F))
+       (@comp_cat_con_func B D C G)) U V epsilon)
+ ≡ @fapp1_fapp0 C T R
+      (fapp0 U (fapp0 G (fapp0 F x))) (fapp0 V (fapp0 G (fapp0 F x)))
+      (@tapp0_fapp0 D C U V (fapp0 G (fapp0 F x)) epsilon);
+
+// The independent projection-first order reaches that same actual component.
+assert [A B D C T : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor B D)) (R : τ (Functor C T))
+ [U V : τ (Functor D C)] (epsilon : τ (@Transf D C U V)) (x : τ (Obj A)) ⊢
+ @tapp0_fapp0 A T _ _ x
+   (@fapp1_fapp0 _ _ (@comp_cat_cov_func A C T R) _ _
+     (@fapp1_fapp0 _ _ (@comp_cat_con_func A B C F) _ _
+       (@fapp1_fapp0 _ _ (@comp_cat_con_func B D C G) U V epsilon)))
+ ≡ @fapp1_fapp0 C T R
+      (fapp0 U (fapp0 G (fapp0 F x))) (fapp0 V (fapp0 G (fapp0 F x)))
+      (@tapp0_fapp0 D C U V (fapp0 G (fapp0 F x)) epsilon);
+
+assertnot [A B D C T : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor B D)) (R : τ (Functor C T))
+ [U V : τ (Functor D C)] (epsilon delta : τ (@Transf D C U V)) (x : τ (Obj A)) ⊢
+ @tapp0_fapp0 A T _ _ x
+   (@fapp1_fapp0 _ _
+     (@comp_cat_fapp0 _ _ _
+       (@comp_cat_fapp0 _ _ _ (@comp_cat_cov_func A C T R) (@comp_cat_con_func A B C F))
+       (@comp_cat_con_func B D C G)) U V epsilon)
+ ≡ @fapp1_fapp0 C T R
+      (fapp0 U (fapp0 G (fapp0 F x))) (fapp0 V (fapp0 G (fapp0 F x)))
+      (@tapp0_fapp0 D C U V (fapp0 G (fapp0 F x)) delta);

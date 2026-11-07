@@ -8,6 +8,26 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF-3C tensor composition, 2026-11-07: the [generic accumulation repair](../emdash2/audits/native_nerve_foundations/cube_structural_eta/tensor_composition/README.md)
+resolves the recorded profile-composition failure. The cause was an existing
+normalization overlap: left association hid the adjacent precomposition pair.
+A generic runtime completion at that owner joins the two routes while retaining
+the outside map and both base arrows. With the separately recorded whole
+canonical admission-beta view, the original profile and right-tensor proofs
+check unchanged. No tensor-specific rule, tensor composition axiom, opaque
+proof or operational proof argument is introduced.
+
+The **210-input coupled scope passes in 401.699s / 1,621,092 KiB** at the
+existing 1200s/4GiB profile. Whole right-tensor composition, source naturality,
+coevaluation compatibility and a nonidentity transformation read through both
+computation orders pass alongside the prior nerve inverses, face maps,
+identities and native Ω computation. Warning categories/families/heads and
+mapped locations are unchanged. Replay: `--mode tensor-composition-integration`.
+The copied-kernel repair is qualified in this audit; production promotion is
+still open. This supersedes the right-tensor/profile-composition failure in
+older entries, not the remaining general geometric face-word composition,
+zero-case/endpoint compatibility, reversal/substitution or whole-index work.
+
 NF-3C geometric identity, 2026-11-07: the [identity continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/tensor_coherence/README.md)
 now derives whole identity of the independent geometric shape map and its
 restriction functor at every internal dimension, including zero. It reuses

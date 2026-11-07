@@ -1,0 +1,66 @@
+/* Generic overlap: left association versus precomposition accumulation. */
+require open emdash.emdash3_2;
+
+assert [A B C : Cat] (F : τ (Functor A B)) (Z : τ (Obj B))
+ [W X Y : τ (Obj A)] (p : τ (Hom A W X)) (q : τ (Hom A X Y)) ⊢
+ @comp_cat_fapp0 _ _ _
+   (@hom_precomp_along_func A B F Z W X p)
+   (@hom_precomp_along_func A B F Z X Y q)
+ ≡ @hom_precomp_along_func A B F Z W Y (@comp_fapp0 A W X Y q p);
+
+assert [A B C : Cat] (F : τ (Functor A B)) (Z : τ (Obj B))
+ [W X Y : τ (Obj A)] (p : τ (Hom A W X)) (q : τ (Hom A X Y))
+ (H : τ (Functor (Hom_cat B (fapp0 F W) Z) C)) ⊢
+ @comp_cat_fapp0 _ _ _
+   (@comp_cat_fapp0 _ _ _ H (@hom_precomp_along_func A B F Z W X p))
+   (@hom_precomp_along_func A B F Z X Y q)
+ ≡ @comp_cat_fapp0 _ _ _ H
+     (@hom_precomp_along_func A B F Z W Y (@comp_fapp0 A W X Y q p));
+
+assert [A B C : Cat] (F : τ (Functor A B)) (Z : τ (Obj B))
+ [W X Y : τ (Obj A)] (p : τ (Hom A W X)) (q : τ (Hom A X Y))
+ (H : τ (Functor (Hom_cat B (fapp0 F W) Z) C)) ⊢
+ @eq_refl _ _ : τ (@= (Functor (Hom_cat B (fapp0 F Y) Z) C)
+   (@comp_cat_fapp0 _ _ _
+     (@comp_cat_fapp0 _ _ _ H (@hom_precomp_along_func A B F Z W X p))
+     (@hom_precomp_along_func A B F Z X Y q))
+   (@comp_cat_fapp0 _ _ _ H
+     (@hom_precomp_along_func A B F Z W Y (@comp_fapp0 A W X Y q p))));
+
+// Units join the accumulator on either side without erasing H.
+assert [A B C : Cat] (F : τ (Functor A B)) (Z : τ (Obj B))
+ [W X : τ (Obj A)] (p : τ (Hom A W X))
+ (H : τ (Functor (Hom_cat B (fapp0 F W) Z) C)) ⊢
+ @comp_cat_fapp0 _ _ _
+   (@comp_cat_fapp0 _ _ _ H (@hom_precomp_along_func A B F Z W W (@id A W)))
+   (@hom_precomp_along_func A B F Z W X p)
+ ≡ @comp_cat_fapp0 _ _ _ H (@hom_precomp_along_func A B F Z W X p);
+assert [A B C : Cat] (F : τ (Functor A B)) (Z : τ (Obj B))
+ [W X : τ (Obj A)] (p : τ (Hom A W X))
+ (H : τ (Functor (Hom_cat B (fapp0 F W) Z) C)) ⊢
+ @comp_cat_fapp0 _ _ _
+   (@comp_cat_fapp0 _ _ _ H (@hom_precomp_along_func A B F Z W X p))
+   (@hom_precomp_along_func A B F Z X X (@id A X))
+ ≡ @comp_cat_fapp0 _ _ _ H (@hom_precomp_along_func A B F Z W X p);
+
+// The actual outside map is retained; it cannot be replaced by an unrelated J.
+assertnot [A B C : Cat] (F : τ (Functor A B)) (Z : τ (Obj B))
+ [W X Y : τ (Obj A)] (p : τ (Hom A W X)) (q : τ (Hom A X Y))
+ (H J : τ (Functor (Hom_cat B (fapp0 F W) Z) C)) ⊢
+ @eq_refl _ _ : τ (@= (Functor (Hom_cat B (fapp0 F Y) Z) C)
+   (@comp_cat_fapp0 _ _ _
+     (@comp_cat_fapp0 _ _ _ H (@hom_precomp_along_func A B F Z W X p))
+     (@hom_precomp_along_func A B F Z X Y q))
+   (@comp_cat_fapp0 _ _ _ J
+     (@hom_precomp_along_func A B F Z W Y (@comp_fapp0 A W X Y q p))));
+
+// Whole-cut-first and point-projection-first retain the same original input.
+assert [A B C : Cat] (F : τ (Functor A B)) (Z : τ (Obj B))
+ [W X Y : τ (Obj A)] (p : τ (Hom A W X)) (q : τ (Hom A X Y))
+ (H : τ (Functor (Hom_cat B (fapp0 F W) Z) C))
+ (g : τ (Hom B (fapp0 F Y) Z)) ⊢
+ fapp0 (@comp_cat_fapp0 _ _ _
+   (@comp_cat_fapp0 _ _ _ H (@hom_precomp_along_func A B F Z W X p))
+   (@hom_precomp_along_func A B F Z X Y q)) g
+ ≡ fapp0 H (@hom_precomp_along_fapp0 A B F Z W X p
+     (@hom_precomp_along_fapp0 A B F Z X Y q g));

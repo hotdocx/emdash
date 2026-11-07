@@ -1,0 +1,8 @@
+/* Coupled whole inverse, face, identity and tensor-composition consumers. */
+require open emdash.native_tensor_coherence_controls;
+require open emdash.native_precompose_higher_readback;
+
+// The canonical whole profile beta is proof-time only.
+assertnot [A B : Cat] ⊢
+ @comp_cat_fapp0 _ _ _ (@grayhom_lax_include_func A B) (nerve_lax_profile_admit_func A B)
+ ≡ @id_func (Functor_cat A B);

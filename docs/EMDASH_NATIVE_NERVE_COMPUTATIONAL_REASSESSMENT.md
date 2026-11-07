@@ -202,6 +202,32 @@ on that view. The next diagnosis should separate the two proof steps before
 introducing any additional computation rule. No mathematical counterexample
 is claimed from this checker residual.
 
+## Generic normalization diagnosis and tensor composition
+
+The [next owner-position investigation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/tensor_composition/README.md)
+locates the failure at canonical cancellation: its endpoints normalize through
+the existing left-association and precomposition-accumulation rules in different
+orders. A three-input baseline reproduces the missing join without tensors or
+profiles. Completing accumulation in the established left-associated form
+makes the original profile/tensor proof pass unchanged. The only changed
+common input is the copied nucleus; the additional focused inputs are controls.
+Thus this slice required a generic normalization repair, not a new nerve
+encoding, a stronger transformation profile or proof opacity.
+
+The canonical admission-beta view is now selected in this repaired audit
+closure, retaining runtime profile presentations. Whole right-tensor identity,
+composition, source naturality and coevaluation compatibility are derived
+relative to the explicit closure contracts. The 210-input coupled scope also
+checks both computation orders on a nonidentity transformation and retains the
+previous inverse/face/identity consumers and native Ω normal form. Warning
+categories/families/heads and mapped locations remain unchanged.
+
+This supersedes the previous right-tensor/profile-composition diagnostic as
+an active blocker. General geometric face-word composition, its zero/endpoint
+cases and reversal/substitution remain to be assembled, followed by common-index
+comparison and production/frontend qualification. The historical failing modes
+retain their original source snapshots; no broad confluence claim is made.
+
 ## Structural-interface review
 
 User steering, 2026-11-06: reassess whether the prolonged inverse work is an
