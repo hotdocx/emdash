@@ -1,0 +1,17 @@
+/* Diagnostic: do the existing owners already join canonical Path lifts
+   with actual Cartesian pre/postwhiskering? No agreement is added. */
+require open emdash.emdash3_2;
+
+assertnot [A : Grpd] [X Y Z : Cat] (H : τ (Functor Y Z))
+ (p : τ (Function_grpd A (Functor X Y))) ⊢ @eq_refl _ _
+ : τ (@= (Functor (Path_cat A) (Functor_cart_cat X Z))
+    (@comp_cat_fapp0 _ _ _ (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart) X Y Z H)
+      (@path_lift_fapp0 A (Functor_cart_cat X Y) p))
+    (@path_lift_fapp0 A (Functor_cart_cat X Z) (λ a : τ A, @comp_cat_fapp0 X Y Z H (p a))));
+
+assertnot [A : Grpd] [X Y Z : Cat] (H : τ (Functor X Y))
+ (p : τ (Function_grpd A (Functor Y Z))) ⊢ @eq_refl _ _
+ : τ (@= (Functor (Path_cat A) (Functor_cart_cat X Z))
+    (@comp_cat_fapp0 _ _ _ (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart) Z X Y H)
+      (@path_lift_fapp0 A (Functor_cart_cat Y Z) p))
+    (@path_lift_fapp0 A (Functor_cart_cat X Z) (λ a : τ A, @comp_cat_fapp0 X Y Z (p a) H)));

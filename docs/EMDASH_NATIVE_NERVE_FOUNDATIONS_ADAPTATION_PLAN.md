@@ -13,6 +13,19 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF-3C index-Hom comparison, 2026-11-12: the [whole Hom-parameter construction](../emdash2/audits/native_nerve_foundations/cube_structural_eta/index_homs/README.md)
+compares actual native fapp1_func with independent geometric_cube_face_hom
+through Cartesian pre/postwhiskering for both decoder and encoder, at arbitrary
+internal endpoints. The source is Path(CubeFaceCode), whose set profile admits
+one explicitly declared generic discrete-source eta; the comparisons are
+derived. Arbitrary directed sources are excluded by the guard. No operational
+proof argument, runtime head or new rewrite/unifier is added. The 246-input
+scope passes in 347.938s / 1,643,596 KiB, retaining all 241 parent inputs, native
+Ω and the exact warning inventory. Next construct the geometric whole family,
+whole comparison maps and inverse packaging. Target/coefficient assembly,
+simplicial coherence, degeneracies and final integration remain required.
+Replay: `--mode index-hom-integration`.
+
 NF-3C all-word cubical comparison, 2026-11-12: [whole first-axis and word laws](../emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/README.md)
 now compare the original geometric and native encoders/decoders on every
 existing semicubical face code at arbitrary internal source/target dimensions,

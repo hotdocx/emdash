@@ -7,6 +7,19 @@ Owner: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 
 ## Assessment
 
+Current Hom-level result, 2026-11-12: the [index-Hom continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/index_homs/README.md)
+constructs both actual native/geometric Hom-parameter comparisons, using the
+existing native fapp1_func and independent geometric code-Hom action. A generic
+eta for strict functors from genuinely discrete Path(A), with A set-truncated,
+is explicit; whole comparisons are derived from it and the all-word equations.
+This reconstructs complete functor objects over a discrete source and does
+not identify arbitrary transformations or a whole directed index from vertex
+values. The 246-input coupled check retains the 241-input parent unchanged,
+higher data and exact warning inventory. There is no new runtime rule/head
+or operational proof payload. Whole geometric-family/comparison assembly,
+inverse packaging, target/coefficient qualification and later stages remain
+required. This advances the whole action layer without claiming NF-3C closed.
+
 Current all-word result, 2026-11-12: the [first-axis continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/README.md)
 closes both geometric/native encoder/decoder face comparisons for all existing
 semicubical codes at arbitrary internal dimensions. The independent geometric
@@ -358,6 +371,13 @@ unselected. No more generic identity changes should be inferred from an
 unreduced printed residual.
 
 ### Selected primitive boundary
+
+The [index-Hom audit](../emdash2/audits/native_nerve_foundations/cube_structural_eta/index_homs/README.md) additionally declares a proof-side discrete-source
+mapping eta: actual source Path(A), A set-truncated, and equality of complete
+object values reconstruct equality of strict functors. The full semicubical
+index is not such a source; its Hom categories are. This is an explicit model
+contract, not unrestricted functor extensionality or a nerve-comparison axiom.
+The native whole-arrow observation retains its earlier declared status.
 
 The current non-library continuation also declares three generic agreements
 for the existing whole postcomposition constructor: source reindexing,

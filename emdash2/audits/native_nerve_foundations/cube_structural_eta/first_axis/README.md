@@ -146,6 +146,9 @@ unreduced original left modification trace, before the generic projection
 repair. `first-axis-runtime-before` intentionally exits at the original raw
 assertion failure. Neither is the selected positive continuation.
 
-Next assemble the original maps and inverse data as a whole comparison over
-the common index. Simplicial coherence, required degeneracies, remaining raw
+The [index-Hom continuation](../index_homs/README.md) now derives the complete
+Hom-parameter comparisons at the actual native and geometric owners, using
+one explicit generic discrete-source eta. Its proof-only extension preserves
+this slice's modes and source pins. Next assemble the original maps and
+inverse data as whole comparison objects over the common index. Simplicial coherence, required degeneracies, remaining raw
 higher diagnostics and production/frontend/final integration remain required.

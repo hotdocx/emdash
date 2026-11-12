@@ -15,9 +15,22 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
-| Cubical | Both all-degree inverse laws; whole geometric/native encoder/decoder compatibility on every existing face code; independent geometric maps with identity/composition and actual index-Hom action; whole closure-parameter/axis laws and all-degree coefficient naturality. | Whole target/common-index comparison and inverse packaging, required degeneracies and production qualification. |
+| Cubical | Both all-degree inverse laws; whole geometric/native encoder/decoder compatibility on every existing face code and complete index-Hom parameter; independent geometric maps with identity/composition and actual index-Hom action; whole closure-parameter/axis laws and all-degree coefficient naturality. | Geometric whole-family and comparison-map assembly, whole inverse and target/profile packaging, required degeneracies and production qualification. |
 | Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws. Original triangle/three-cell readbacks retained. | Target/index and same-index face coherence, remaining raw triangle conversion and production qualification. Core levelwise feasibility is qualified. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
+
+NF-3C index-Hom comparison, 2026-11-12: the [whole Hom-parameter construction](../emdash2/audits/native_nerve_foundations/cube_structural_eta/index_homs/README.md)
+compares actual native fapp1_func with independent geometric_cube_face_hom
+through Cartesian pre/postwhiskering for both decoder and encoder, at arbitrary
+internal endpoints. The source is Path(CubeFaceCode), whose set profile admits
+one explicitly declared generic discrete-source eta; the comparisons are
+derived. Arbitrary directed sources are excluded by the guard. No operational
+proof argument, runtime head or new rewrite/unifier is added. The 246-input
+scope passes in 347.938s / 1,643,596 KiB, retaining all 241 parent inputs, native
+Ω and the exact warning inventory. Next construct the geometric whole family,
+whole comparison maps and inverse packaging. Target/coefficient assembly,
+simplicial coherence, degeneracies and final integration remain required.
+Replay: `--mode index-hom-integration`.
 
 NF-3C all-word cubical comparison, 2026-11-12: [whole first-axis and word laws](../emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/README.md)
 now compare the original geometric and native encoders/decoders on every

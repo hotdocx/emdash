@@ -8,6 +8,32 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF-3C complete index-Hom comparison, 2026-11-12: the [Hom-parameter continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/index_homs/README.md)
+now derives both decoder and encoder naturality as equalities of complete
+functors on J(n,p)=Hom(Op(SemiCubePlus),n,p). The left and right sides use the
+native nerve's actual fapp1_func, independent geometric_cube_face_hom, and
+actual Cartesian pre/postwhiskering. All internal n,p and arbitrary ambient
+C are retained. Canonical lifted code-family comparisons are derived using
+existing PiFunext alone; actual-owner comparisons additionally use one
+explicit generic reconstruction contract for strict functors out of Path(A)
+when A is set-truncated. This proof-side eta does not admit an arbitrary
+directed source merely because its objects form a set; that guard rejects.
+No operational map takes equality evidence and no runtime/unification rule
+or operational head is added.
+
+The **246-input coupled scope passes in 347.938s / 1,643,596 KiB**, retaining
+all preceding 241 inputs byte-for-byte, old inverse/face consumers and native
+Ω. Warning categories/families/heads/locations are unchanged. The existing
+native whole-arrow observation remains its original declared constructor
+agreement. Replay: `--mode index-hom-integration`.
+
+Next internalize the geometric whole family and assemble comparison maps and
+their whole inverse package over J, following the existing native nerve owner
+and observation architecture. The Hom result does not itself construct those
+whole objects. Target/coefficient profile assembly, simplicial coherence,
+required degeneracies, raw higher diagnostics and final integration remain
+required; NF-3C is not yet closed.
+
 NF-3C all-word cubical comparison, 2026-11-12: the [first-axis and word continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/README.md)
 now derives whole geometric/walking compatibility and both geometric/native
 encoder/decoder face comparisons for every existing semicubical code at

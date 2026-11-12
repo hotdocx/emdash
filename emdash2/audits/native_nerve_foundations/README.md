@@ -4,7 +4,17 @@ Status: qualified non-library all-degree cubical and simplicial levelwise compar
 Owner: [adaptation plan](../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md).
 Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 
-Current all-word continuation, 2026-11-12: [first-axis evaluation and geometric/native word compatibility](cube_structural_eta/first_axis/README.md).
+Current Hom-parameter continuation, 2026-11-12: [complete index-Hom comparisons](cube_structural_eta/index_homs/README.md).
+Both decoder and encoder now compare the native nerve's actual fapp1_func
+with the independent geometric Hom action through Cartesian whiskering.
+One explicit generic discrete-source eta extends the already derived
+face-functor equalities to complete index-Hom functors. The 246-input scope
+passes in 347.938s / 1,643,596 KiB, retaining every parent input and native Ω.
+No runtime rule/head or operational proof payload is added. Use
+`--mode index-hom-integration`. The geometric whole family, whole comparison
+maps/inverses and later integration remain required.
+
+Retained all-word continuation, 2026-11-12: [first-axis evaluation and geometric/native word compatibility](cube_structural_eta/first_axis/README.md).
 Whole encoder/decoder face comparisons now hold for every existing semicubical
 code at arbitrary internal source/target dimensions, including zero. The
 independent geometric shape maps and original inverse data are retained. One

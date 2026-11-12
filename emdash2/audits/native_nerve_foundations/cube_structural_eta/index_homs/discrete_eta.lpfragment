@@ -1,0 +1,14 @@
+/* Generic reconstruction over a genuinely discrete path-category source.
+   Explicit proof-side eta/model obligation; no operational evidence input. */
+require open emdash.emdash3_2;
+
+constant symbol native_path_set_functor_ext [A : Grpd] (A0 : τ (IsSetGrpd A)) [C : Cat]
+ (F G : τ (Functor (Path_cat A) C))
+ (h : Π a : τ A, τ (@= (Obj C) (fapp0 F a) (fapp0 G a)))
+ : τ (@= (Functor (Path_cat A) C) F G);
+
+// Having a set of objects does not turn a directed category into Path(Obj K).
+assertnot [K C : Cat] (K0 : τ (IsSetGrpd (Obj K)))
+ (F G : τ (Functor K C))
+ (h : Π k : τ (Obj K), τ (@= (Obj C) (fapp0 F k) (fapp0 G k))) ⊢
+ @native_path_set_functor_ext (Obj K) K0 C F G h : τ (@= (Functor K C) F G);

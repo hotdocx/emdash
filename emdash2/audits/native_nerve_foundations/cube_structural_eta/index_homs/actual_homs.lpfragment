@@ -1,0 +1,86 @@
+/* Whole naturality at the actual native and independent geometric Hom owners.
+   The only new core premise is the separately declared discrete-source eta. */
+require open emdash.native_geometric_index_hom_comparison;
+require open emdash.native_discrete_source_functor_eta;
+
+symbol native_geometric_decode_actual_left_hom [C : Cat] (n p : τ Nat_grpd)
+ : τ (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (nerve_geometric_cube_cat C n) (CubicalLevel_cat C p)))
+≔ @comp_cat_fapp0 _ _ _
+    (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart)
+      (CubicalLevel_cat C p) (nerve_geometric_cube_cat C n) (CubicalLevel_cat C n)
+      (nerve_geometric_cube_decode C n))
+    (@fapp1_func (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C) n p);
+symbol native_geometric_decode_actual_right_hom [C : Cat] (n p : τ Nat_grpd)
+ : τ (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (nerve_geometric_cube_cat C n) (CubicalLevel_cat C p)))
+≔ @comp_cat_fapp0 _ _ _
+    (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart)
+      (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C p) (CubicalLevel_cat C p)
+      (nerve_geometric_cube_decode C p))
+    (geometric_cube_face_hom C n p);
+
+symbol native_geometric_decode_actual_point_path [C : Cat] (n p : τ Nat_grpd) (f : τ (CubeFaceCode p n))
+ : τ (@= (Functor (nerve_geometric_cube_cat C n) (CubicalLevel_cat C p))
+    (fapp0 (@native_geometric_decode_actual_left_hom C n p) f)
+    (fapp0 (@native_geometric_decode_actual_right_hom C n p) f))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (CubicalLevel_cat C n) (CubicalLevel_cat C p))
+      (Functor (nerve_geometric_cube_cat C n) (CubicalLevel_cat C p))
+      (λ H, @comp_cat_fapp0 _ _ _ H (nerve_geometric_cube_decode C n))
+      _ _ (@semicubical_nerve_action_path C n p f))
+    (@native_geometric_face_decode_path C p n f);
+
+symbol native_geometric_decode_actual_hom_path [C : Cat] (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (nerve_geometric_cube_cat C n) (CubicalLevel_cat C p)))
+    (@native_geometric_decode_actual_left_hom C n p) (@native_geometric_decode_actual_right_hom C n p))
+≔ @native_path_set_functor_ext (CubeFaceCode p n) (@cube_face_code_is_set p n)
+    (Functor_cart_cat (nerve_geometric_cube_cat C n) (CubicalLevel_cat C p))
+    (@native_geometric_decode_actual_left_hom C n p) (@native_geometric_decode_actual_right_hom C n p)
+    (λ f : τ (CubeFaceCode p n), @native_geometric_decode_actual_point_path C n p f);
+
+symbol native_geometric_encode_actual_left_hom [C : Cat] (n p : τ Nat_grpd)
+ : τ (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (CubicalLevel_cat C n) (nerve_geometric_cube_cat C p)))
+≔ @comp_cat_fapp0 _ _ _
+    (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart)
+      (CubicalLevel_cat C n) (CubicalLevel_cat C p) (nerve_geometric_cube_cat C p)
+      (nerve_geometric_cube_encode C p))
+    (@fapp1_func (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C) n p);
+symbol native_geometric_encode_actual_right_hom [C : Cat] (n p : τ Nat_grpd)
+ : τ (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (CubicalLevel_cat C n) (nerve_geometric_cube_cat C p)))
+≔ @comp_cat_fapp0 _ _ _
+    (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart)
+      (nerve_geometric_cube_cat C p) (CubicalLevel_cat C n) (nerve_geometric_cube_cat C n)
+      (nerve_geometric_cube_encode C n))
+    (geometric_cube_face_hom C n p);
+
+symbol native_geometric_encode_actual_point_path [C : Cat] (n p : τ Nat_grpd) (f : τ (CubeFaceCode p n))
+ : τ (@= (Functor (CubicalLevel_cat C n) (nerve_geometric_cube_cat C p))
+    (fapp0 (@native_geometric_encode_actual_left_hom C n p) f)
+    (fapp0 (@native_geometric_encode_actual_right_hom C n p) f))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (CubicalLevel_cat C n) (CubicalLevel_cat C p))
+      (Functor (CubicalLevel_cat C n) (nerve_geometric_cube_cat C p))
+      (λ H, @comp_cat_fapp0 _ _ _ (nerve_geometric_cube_encode C p) H)
+      _ _ (@semicubical_nerve_action_path C n p f))
+    (@native_geometric_face_encode_path C p n f);
+
+symbol native_geometric_encode_actual_hom_path [C : Cat] (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (CubicalLevel_cat C n) (nerve_geometric_cube_cat C p)))
+    (@native_geometric_encode_actual_left_hom C n p) (@native_geometric_encode_actual_right_hom C n p))
+≔ @native_path_set_functor_ext (CubeFaceCode p n) (@cube_face_code_is_set p n)
+    (Functor_cart_cat (CubicalLevel_cat C n) (nerve_geometric_cube_cat C p))
+    (@native_geometric_encode_actual_left_hom C n p) (@native_geometric_encode_actual_right_hom C n p)
+    (λ f : τ (CubeFaceCode p n), @native_geometric_encode_actual_point_path C n p f);
+
+assertnot [C : Cat] (n p : τ Nat_grpd)
+ (H : τ (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+   (Functor_cart_cat (nerve_geometric_cube_cat C n) (CubicalLevel_cat C p)))) ⊢
+ @native_geometric_decode_actual_hom_path C n p
+ : τ (@= (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (nerve_geometric_cube_cat C n) (CubicalLevel_cat C p)))
+    (@native_geometric_decode_actual_left_hom C n p) H);

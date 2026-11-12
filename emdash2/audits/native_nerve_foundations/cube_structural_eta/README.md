@@ -5,7 +5,16 @@ Status: qualified non-library inverse and face/identity continuations; whole sam
 Parent: [selected generic native-arrow interface](../simplex_core/actual_hom_action/structural_interface/README.md)
 Plan: [native adaptation](../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 
-Current all-word continuation, 2026-11-12: [first-axis and word comparisons](first_axis/README.md)
+Current Hom-parameter continuation, 2026-11-12: [actual whole index-Hom actions](index_homs/README.md)
+now satisfy both decoder and encoder comparisons at arbitrary index endpoints.
+The native fapp1_func and independent geometric Hom action are retained.
+Canonical lifted-code comparisons use existing PiFunext; actual-owner
+comparisons additionally use one explicit generic discrete-source eta. The
+246-input coupled scope preserves all parent sources and higher-data consumers.
+Whole family/comparison assembly and inverse packaging remain open. Replay:
+`--mode index-hom-integration`.
+
+Retained all-word continuation, 2026-11-12: [first-axis and word comparisons](first_axis/README.md)
 now derive geometric/native encoder and decoder compatibility for all existing
 semicubical codes at arbitrary internal source/target dimensions, including
 zero. Its explicit generic evaluation agreement is separate from the derived
