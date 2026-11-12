@@ -1,6 +1,6 @@
 # Corrected foundations and native nerve continuation
 
-Date: 2026-11-07
+Date: 2026-11-12
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
 Status: active consolidated goal; foundations installed, original frontend and local book/article revisions accepted; native levelwise comparisons qualified; same-index and later integration gates remain open
 Depends-On: active v3.2 source, root/nested AGENTS, source-pinned qualification
@@ -24,6 +24,28 @@ checks a whole component at a fixed native square, but does not repair the
 original higher reconstruction. Its rules remain unselected. The whole native
 negative-index map U_t recorded there remains required; the PathOut-cone
 continuation below supplies a separate whole-data input for tracing the graph.
+
+NF-3C whole parameters, 2026-11-12: the [postcomposition-parameter continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/README.md)
+qualifies whole left-curry source/target laws and coefficient naturality of the
+original geometric-to-walking map at every internal dimension, including zero.
+The two generic postcomposition constructor agreements are explicit core
+assumptions; their opposite-profile and nerve consequences are derived.
+Independent whole component proofs do not use those agreements. The original
+nested modification failure is also repaired at ordinary fixed prewhiskering's
+existing next-Hom owner, using a whole component rule and its measured capped
+companion rather than a nerve-specific rule.
+
+The **235-input coupled scope passes in 341.513s / 1,612,716 KiB**, with subject
+reduction, all preceding 223 inputs, prior inverse/face consumers and native Ω
+readback retained. Warnings match the 226-input pre-repair constructor scope
+in categories/families/heads and mapped locations. Production sources remain
+unchanged. Replay: `--mode postcomposition-parameters-integration`.
+
+Next inspect the remaining first-axis/evaluation law for word induction, then
+finish all-word geometric/native compatibility and common-index packaging.
+Simplicial coherence, required degeneracies, raw higher diagnostics and final
+integration remain open. Older “next left-curry parameter law” statements are
+superseded by this qualified slice; they do not restart that completed step.
 
 NF-3C comparison parameters, 2026-11-07: [derived shape naturality](../emdash2/audits/native_nerve_foundations/cube_structural_eta/shape_naturality/README.md)
 now obtains evaluator shape-naturality from the existing two-profile whole

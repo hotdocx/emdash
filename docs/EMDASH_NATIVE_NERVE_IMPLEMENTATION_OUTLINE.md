@@ -1,6 +1,6 @@
 # Native nerve implementation outline
 
-Date: 2026-11-07
+Date: 2026-11-12
 Status: active construction outline; checked pieces and open obligations are distinguished below
 Owner: [native adaptation plan](EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 Scope: the full NF-1–NF-CLOSE goal, without assuming its missing inverse or closure laws
@@ -15,9 +15,21 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
-| Cubical | Both all-degree inverse laws; native/walking word compatibility and coherence; independent geometric maps for every word with whole identity/composition, reversal/substitution, actual index-Hom laws and public outer-square consumers. | All-word geometric/native compatibility and closure-parameter comparison, whole common-index packaging, remaining degeneracies and production qualification. |
+| Cubical | Both all-degree inverse laws; native/walking word compatibility and coherence; whole closure-parameter laws and all-degree coefficient naturality; independent geometric maps for every word with whole identity/composition, reversal/substitution, actual index-Hom laws and public outer-square consumers. | Remaining first-axis/evaluation compatibility, all-word geometric/native compatibility and whole common-index packaging, remaining degeneracies and production qualification. |
 | Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws. Original triangle/three-cell readbacks retained. | Target/index and same-index face coherence, remaining raw triangle conversion and production qualification. Core levelwise feasibility is qualified. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
+
+NF-3C whole parameters, 2026-11-12: the [postcomposition-parameter audit](../emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/README.md)
+now qualifies whole left-curry source/target laws and all-degree coefficient
+naturality of the original geometric-to-walking recursion. Two generic
+constructor agreements are explicit assumptions; the recursive laws are
+derived. A generic fixed-prewhiskering component repair also closes the
+independently observed nested Ω projection failure. The 235-input coupled
+scope passes in 341.513s / 1,612,716 KiB with subject reduction and retained
+native higher data. Replay: `--mode postcomposition-parameters-integration`.
+Remaining first-axis/evaluation compatibility, all-word/common-index comparison,
+simplicial coherence, degeneracies and production/frontend/final integration
+are still required; no missing nerve comparison is assumed.
 
 NF-3C comparison parameters, 2026-11-07: [derived shape naturality](../emdash2/audits/native_nerve_foundations/cube_structural_eta/shape_naturality/README.md)
 now obtains evaluator shape-naturality from the existing two-profile whole

@@ -1,6 +1,6 @@
 # Native nerves on the corrected foundations
 
-Date: 2026-11-07
+Date: 2026-11-12
 Plan-ID: NATIVE-NERVE-FOUNDATIONS-ADAPTATION-V3.2
 Depends-On: qualified strict-default/corrected-duality foundations and the scoped Pi/Sigma profile correction
 Supersedes: no donor proof or source pin; adapts the paused legacy work under receiver authorities
@@ -12,6 +12,18 @@ Parent: [consolidated foundations goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATION
 Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
+
+NF-3C whole parameters, 2026-11-12: the [postcomposition-parameter audit](../emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/README.md)
+now qualifies whole left-curry source/target laws and all-degree coefficient
+naturality of the original geometric-to-walking recursion. Two generic
+constructor agreements are explicit assumptions; the recursive laws are
+derived. A generic fixed-prewhiskering component repair also closes the
+independently observed nested Ω projection failure. The 235-input coupled
+scope passes in 341.513s / 1,612,716 KiB with subject reduction and retained
+native higher data. Replay: `--mode postcomposition-parameters-integration`.
+Remaining first-axis/evaluation compatibility, all-word/common-index comparison,
+simplicial coherence, degeneracies and production/frontend/final integration
+are still required; no missing nerve comparison is assumed.
 
 NF-3C comparison parameters, 2026-11-07: [derived shape naturality](../emdash2/audits/native_nerve_foundations/cube_structural_eta/shape_naturality/README.md)
 now obtains evaluator shape-naturality from the existing two-profile whole

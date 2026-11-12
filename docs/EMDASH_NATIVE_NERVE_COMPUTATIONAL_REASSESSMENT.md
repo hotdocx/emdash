@@ -1,11 +1,24 @@
 # Native nerve computational reassessment
 
-Date: 2026-11-07
+Date: 2026-11-12
 Status: bounded review and active continuation decision
 Initial review checkpoint: `02b66635`; runtime parent: `5cc7ce9c`; selected continuation: native eta, biclosed and coherent terminal-join core
 Owner: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 
 ## Assessment
+
+Current qualification, 2026-11-12: the [whole-parameter continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/README.md)
+separates a missing declared constructor agreement from an inherited projection
+gap. Two generic source/target agreements for the existing lax postcomposition
+owner now support derived whole left-curry laws and internal all-degree
+coefficient naturality. Independently, tracing the original Ω failure locates
+ordinary fixed prewhiskering's missing next-Hom component projection; two
+owning-position clauses repair it without a new head or a nerve-specific cut.
+The 235-input coupled scope passes, retaining old inverse/face consumers and
+native Ω. This is progress in existing ownership and an explicit structural
+boundary, not evidence for redesigning the geometric shapes. The remaining
+first-axis/evaluation and whole-index comparisons are not inferred from these
+results. Production promotion and later integration remain open.
 
 The review redirected work from local normalization repairs to a complete
 structural interface. The foundations migration, direct Homd ladder, original

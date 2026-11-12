@@ -4,12 +4,24 @@ Status: qualified non-library all-degree cubical and simplicial levelwise compar
 Owner: [adaptation plan](../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md).
 Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 
-Current geometric continuation: [independent maps for all face words](cube_structural_eta/geometric_words/README.md).
+Current parameter continuation, 2026-11-12: [whole left-curry parameters and all-degree coefficient naturality](cube_structural_eta/postcomposition_parameters/README.md).
+The original geometric/walking recursion now commutes with coefficient maps
+at every internal dimension, including zero. Two generic constructor agreements
+are explicit assumptions. A separate generic prewhiskering component repair
+closes the independent nested modification computation. The 235-input coupled
+scope retains all preceding inverse/face consumers and native Ω readback;
+production sources are unchanged. Use `--mode postcomposition-parameters-integration`.
+Remaining first-axis/evaluation compatibility, all-word geometric/native
+comparison, whole index assembly and later integration remain open.
+
+Retained geometric construction: [independent maps for all face words](cube_structural_eta/geometric_words/README.md).
 The original shapes and explicit zero maps support a complete internal map
 algorithm. Reversal involution, actual public outer-square comparisons and
 a directed-cell readback pass in the 195-input coupled scope (517.361s /
-1,595,852 KiB at 1200s/4GiB). No new rule or axiom is added. General geometric
-composition/comparison and whole index packaging remain open. Use
+1,595,852 KiB at 1200s/4GiB). No new rule or axiom was added in that
+construction. Whole geometric composition is now qualified by the
+[later all-code proof](cube_structural_eta/geometric_composition/README.md);
+comparison and whole index packaging remain open. Use
 `--mode geometric-words-integration`.
 
 Retained word continuation: [all native/walking face words](cube_structural_eta/words/README.md).
@@ -18,8 +30,8 @@ decoder comparisons, including inherited coordinates. The independently
 computed walking action has whole identity/composition laws and a code-Hom
 functor with actual path-action readback. The 190-input coupled scope passes
 in 333.308s / 1,616,484 KiB at 1200s/4GiB, without new rules or axioms.
-Use `--mode face-words-integration`. Whole index packaging and independent
-geometric realization of all words remain open.
+Use `--mode face-words-integration`. Whole index packaging and compatibility
+with the independent geometric realization remain open.
 
 Retained outer-face continuation: [whole outer-face compatibility](cube_structural_eta/faces/README.md).
 Both encoder and decoder commute with native outer source/target at arbitrary

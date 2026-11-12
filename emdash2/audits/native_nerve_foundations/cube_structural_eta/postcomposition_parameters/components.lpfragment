@@ -1,0 +1,67 @@
+/* Independent whole component readings of the two proposed source routes.
+   This file does not import the new source/target coherence contracts. */
+require open emdash.native_postcomposition_controls;
+require open emdash.native_cube_evaluation_views;
+
+symbol native_postcomposition_component_path [I A B : Cat] (D : τ (Functor I A))
+ : τ (@= (Functor (Functor_cat A B) (Functor_cat I B))
+    (@comp_cat_fapp0 _ _ _ (@fapp0_func (Functor_cat I A) (Functor_cat I B) D)
+      (nerve_lax_postcomposition_func I A B))
+    (@comp_cat_con_func I A B D))
+≔ @eq_refl _ _;
+
+// Both sides are whole maps Functor_cat(B,C) -> C, retaining all higher input.
+symbol native_postcomposition_source_left_read [I A B C : Cat]
+ (F : τ (Functor A B)) (D : τ (Functor I A)) (i : τ (Obj I))
+ : τ (@= (Functor (Functor_cat B C) C)
+    (@comp_cat_fapp0 _ _ _ (@fapp0_func I C i)
+      (@comp_cat_fapp0 _ _ _ (@fapp0_func (Functor_cat I A) (Functor_cat I C) D)
+        (@comp_cat_fapp0 _ _ _ (nerve_lax_postcomposition_func I A C)
+          (@comp_cat_con_func A B C F))))
+    (@fapp0_func B C (fapp0 F (fapp0 D i))))
+≔ @eq_trans _ _ _ _
+    (@eq_ap
+      (Functor (Functor_cat A C) (Functor_cat I C))
+      (Functor (Functor_cat B C) C)
+      (λ K, @comp_cat_fapp0 _ _ _ (@fapp0_func I C i)
+        (@comp_cat_fapp0 _ _ _ K (@comp_cat_con_func A B C F)))
+      _ _ (@native_postcomposition_component_path I A C D))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor (Functor_cat A C) C) (Functor (Functor_cat B C) C)
+        (λ K, @comp_cat_fapp0 _ _ _ K (@comp_cat_con_func A B C F))
+        _ _ (@native_evaluation_precompose_path I A C i D))
+      (@native_evaluation_precompose_path A B C (fapp0 D i) F));
+
+symbol native_postcomposition_source_right_read [I A B C : Cat]
+ (F : τ (Functor A B)) (D : τ (Functor I A)) (i : τ (Obj I))
+ : τ (@= (Functor (Functor_cat B C) C)
+    (@comp_cat_fapp0 _ _ _ (@fapp0_func I C i)
+      (@comp_cat_fapp0 _ _ _ (@fapp0_func (Functor_cat I A) (Functor_cat I C) D)
+        (@comp_cat_fapp0 _ _ _
+          (@comp_cat_con_func (Functor_cat I A) (Functor_cat I B) (Functor_cat I C)
+            (@comp_cat_cov_func I A B F))
+          (nerve_lax_postcomposition_func I B C))))
+    (@fapp0_func B C (fapp0 F (fapp0 D i))))
+≔ @eq_trans _ _ _ _
+    (@eq_ap
+      (Functor (Functor_cat (Functor_cat I B) (Functor_cat I C)) (Functor_cat I C))
+      (Functor (Functor_cat B C) C)
+      (λ K, @comp_cat_fapp0 _ _ _ (@fapp0_func I C i)
+        (@comp_cat_fapp0 _ _ _ K (nerve_lax_postcomposition_func I B C)))
+      _ _ (@native_evaluation_precompose_path (Functor_cat I A) (Functor_cat I B)
+        (Functor_cat I C) D (@comp_cat_cov_func I A B F)))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor (Functor_cat B C) (Functor_cat I C)) (Functor (Functor_cat B C) C)
+        (λ K, @comp_cat_fapp0 _ _ _ (@fapp0_func I C i) K)
+        _ _ (@native_postcomposition_component_path I B C (fapp0 (@comp_cat_cov_func I A B F) D)))
+      (@native_evaluation_precompose_path I B C i (fapp0 (@comp_cat_cov_func I A B F) D)));
+
+// The input functor and evaluation point remain observable.
+assertnot [I A B C : Cat] (F G : τ (Functor A B)) (D : τ (Functor I A)) (i : τ (Obj I)) ⊢
+ @native_postcomposition_source_left_read I A B C F D i
+ : τ (@= (Functor (Functor_cat B C) C)
+    (@comp_cat_fapp0 _ _ _ (@fapp0_func I C i)
+      (@comp_cat_fapp0 _ _ _ (@fapp0_func (Functor_cat I A) (Functor_cat I C) D)
+        (@comp_cat_fapp0 _ _ _ (nerve_lax_postcomposition_func I A C)
+          (@comp_cat_con_func A B C F))))
+    (@fapp0_func B C (fapp0 G (fapp0 D i))));

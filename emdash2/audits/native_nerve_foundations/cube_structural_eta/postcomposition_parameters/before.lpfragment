@@ -1,0 +1,16 @@
+/* Whole parameter comparisons before any additional constructor coherence. */
+require open emdash.native_postcomposition_owner;
+
+assertnot [I A B C : Cat] (F : τ (Functor A B)) ⊢ @eq_refl _ _
+ : τ (@= (Functor (Functor_cat B C) (Functor_cat (Functor_cat I A) (Functor_cat I C)))
+    (@comp_cat_fapp0 _ _ _ (nerve_lax_postcomposition_func I A C) (@comp_cat_con_func A B C F))
+    (@comp_cat_fapp0 _ _ _
+      (@comp_cat_con_func (Functor_cat I A) (Functor_cat I B) (Functor_cat I C) (@comp_cat_cov_func I A B F))
+      (nerve_lax_postcomposition_func I B C)));
+
+assertnot [I A B C : Cat] (F : τ (Functor B C)) ⊢ @eq_refl _ _
+ : τ (@= (Functor (Functor_cat A B) (Functor_cat (Functor_cat I A) (Functor_cat I C)))
+    (@comp_cat_fapp0 _ _ _
+      (@comp_cat_cov_func (Functor_cat I A) (Functor_cat I B) (Functor_cat I C) (@comp_cat_cov_func I B C F))
+      (nerve_lax_postcomposition_func I A B))
+    (@comp_cat_fapp0 _ _ _ (nerve_lax_postcomposition_func I A C) (@comp_cat_cov_func A B C F)));

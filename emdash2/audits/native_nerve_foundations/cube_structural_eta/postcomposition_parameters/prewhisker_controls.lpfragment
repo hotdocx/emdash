@@ -1,0 +1,45 @@
+/* Whole/capped agreement and actual identity/composition overlaps of the
+   fixed-prewhiskering component projection. No parameter core imported. */
+require open emdash.native_postcomposition_controls;
+
+assert [I A C : Cat] (D : τ (Functor I A))
+ [F G : τ (Functor A C)] (i : τ (Obj I)) ⊢
+ @comp_cat_fapp0 _ _ _
+   (@tapp0_func I C (@comp_cat_fapp0 I A C F D) (@comp_cat_fapp0 I A C G D) i)
+   (@comp_cat_con_fapp1_func I A C D F G)
+ ≡ @tapp0_func A C F G (fapp0 D i);
+
+assert [I A C : Cat] (D : τ (Functor I A))
+ [F G : τ (Functor A C)] (epsilon : τ (@Transf A C F G)) (i : τ (Obj I)) ⊢
+ @tapp0_hom_fapp0 _ _ _ _ _ _ i
+   (@fapp1_fapp0 _ _ (@comp_cat_con_fapp1_func I A C D F G) epsilon epsilon
+     (@id (@Transf_cat A C F G) epsilon))
+ ≡ @id (Hom_cat C (fapp0 F (fapp0 D i)) (fapp0 G (fapp0 D i)))
+     (@tapp0_fapp0 A C F G (fapp0 D i) epsilon);
+
+assert [I A C : Cat] (D : τ (Functor I A))
+ [F G : τ (Functor A C)] [epsilon eta theta : τ (@Transf A C F G)]
+ (Omega : τ (Hom (@Transf_cat A C F G) epsilon eta))
+ (Psi : τ (Hom (@Transf_cat A C F G) eta theta)) (i : τ (Obj I)) ⊢
+ @tapp0_hom_fapp0 _ _ _ _ _ _ i
+   (@fapp1_fapp0 _ _ (@comp_cat_con_fapp1_func I A C D F G) epsilon theta
+     (@comp_fapp0 (@Transf_cat A C F G) epsilon eta theta Psi Omega))
+ ≡ @comp_fapp0 (Hom_cat C (fapp0 F (fapp0 D i)) (fapp0 G (fapp0 D i)))
+     (@tapp0_fapp0 A C F G (fapp0 D i) epsilon)
+     (@tapp0_fapp0 A C F G (fapp0 D i) eta)
+     (@tapp0_fapp0 A C F G (fapp0 D i) theta)
+     (@tapp0_hom_fapp0 A C F G eta theta (fapp0 D i) Psi)
+     (@tapp0_hom_fapp0 A C F G epsilon eta (fapp0 D i) Omega);
+
+assert [A C : Cat] [F G : τ (Functor A C)] (i : τ (Obj A)) ⊢
+ @comp_cat_fapp0 _ _ _
+   (@tapp0_func A C F G i)
+   (@comp_cat_con_fapp1_func A A C (@id_func A) F G)
+ ≡ @tapp0_func A C F G i;
+
+assertnot [I A C : Cat] (D : τ (Functor I A))
+ [F G : τ (Functor A C)] [epsilon eta : τ (@Transf A C F G)]
+ (Omega Psi : τ (Hom (@Transf_cat A C F G) epsilon eta)) (i : τ (Obj I)) ⊢
+ @tapp0_hom_fapp0 _ _ _ _ _ _ i
+   (@fapp1_fapp0 _ _ (@comp_cat_con_fapp1_func I A C D F G) epsilon eta Omega)
+ ≡ @tapp0_hom_fapp0 A C F G epsilon eta (fapp0 D i) Psi;

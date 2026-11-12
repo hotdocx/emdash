@@ -1,12 +1,21 @@
 # Iterated-walking cube inverses from native-arrow η
 
-Date: 2026-11-07
+Date: 2026-11-12
 Status: qualified non-library inverse and face/identity continuations; whole same-index coherence and promotion remain open
 Parent: [selected generic native-arrow interface](../simplex_core/actual_hom_action/structural_interface/README.md)
 Plan: [native adaptation](../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 
-This continuation keeps the existing internal Nat recursions and derives their
-second round trip from the user-selected generic native-arrow η law. No new
+Current continuation, 2026-11-12: [whole postcomposition parameters](postcomposition_parameters/README.md)
+now support derived whole left-curry source/target laws and coefficient
+naturality of the original geometric/walking map at every internal dimension.
+The 235-input scope also qualifies a generic fixed-prewhiskering next-Hom
+projection repair. Its two explicit constructor agreements and two runtime
+projection clauses are separate from the proof-only initial inverse tranche
+below. All-word/common-index compatibility and production integration remain
+open. Replay: `--mode postcomposition-parameters-integration`.
+
+The initial inverse continuation keeps the existing internal Nat recursions
+and derives their second round trip from the user-selected generic native-arrow η law. No new
 primitive, runtime rewrite, unification rule, supplied operational inverse or
 equality-proof argument is introduced.
 

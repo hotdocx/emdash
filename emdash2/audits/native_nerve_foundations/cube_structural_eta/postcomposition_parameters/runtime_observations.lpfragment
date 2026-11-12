@@ -1,0 +1,76 @@
+/* Independent component and higher-input readings: no coherence paths used. */
+require open emdash.native_postcomposition_controls;
+
+// Source reindexing, left composite, with the actual lax transformation.
+assert [I A B C : Cat] (F : τ (Functor A B))
+ [H K : τ (Functor B C)] (epsilon : τ (@Transf B C H K))
+ (D : τ (Functor I A)) (i : τ (Obj I)) ⊢
+ @tapp0_fapp0 I C _ _ i
+   (@tapp0_fapp0 (Functor_cat I A) (Functor_cat I C) _ _ D
+     (@fapp1_fapp0 _ _ (@comp_cat_fapp0 _ _ _ (nerve_lax_postcomposition_func I A C) (@comp_cat_con_func A B C F)) H K epsilon))
+ ≡ @tapp0_fapp0 B C H K (fapp0 F (fapp0 D i)) epsilon;
+
+// The next Hom observation retains a freely varying modification.
+assert [I A B C : Cat] (F : τ (Functor A B))
+ [H K : τ (Functor B C)] [epsilon theta : τ (@Transf B C H K)]
+ (Omega : τ (Hom (@Transf_cat B C H K) epsilon theta))
+ (D : τ (Functor I A)) (i : τ (Obj I)) ⊢
+ @tapp0_hom_fapp0 _ _ _ _ _ _ i
+   (@tapp0_hom_fapp0 _ _ _ _ _ _ D
+     (@fapp1_fapp0 _ _ (@fapp1_func _ _ (@comp_cat_fapp0 _ _ _ (nerve_lax_postcomposition_func I A C) (@comp_cat_con_func A B C F)) H K) epsilon theta Omega))
+ ≡ @tapp0_hom_fapp0 B C H K epsilon theta (fapp0 F (fapp0 D i)) Omega;
+
+// Source reindexing, right composite, with the actual lax transformation.
+assert [I A B C : Cat] (F : τ (Functor A B))
+ [H K : τ (Functor B C)] (epsilon : τ (@Transf B C H K))
+ (D : τ (Functor I A)) (i : τ (Obj I)) ⊢
+ @tapp0_fapp0 I C _ _ i
+   (@tapp0_fapp0 (Functor_cat I A) (Functor_cat I C) _ _ D
+     (@fapp1_fapp0 _ _ (@comp_cat_fapp0 _ _ _
+      (@comp_cat_con_func (Functor_cat I A) (Functor_cat I B) (Functor_cat I C) (@comp_cat_cov_func I A B F))
+      (nerve_lax_postcomposition_func I B C)) H K epsilon))
+ ≡ @tapp0_fapp0 B C H K (fapp0 F (fapp0 D i)) epsilon;
+
+// The next Hom observation retains a freely varying modification.
+assert [I A B C : Cat] (F : τ (Functor A B))
+ [H K : τ (Functor B C)] [epsilon theta : τ (@Transf B C H K)]
+ (Omega : τ (Hom (@Transf_cat B C H K) epsilon theta))
+ (D : τ (Functor I A)) (i : τ (Obj I)) ⊢
+ @tapp0_hom_fapp0 _ _ _ _ _ _ i
+   (@tapp0_hom_fapp0 _ _ _ _ _ _ D
+     (@fapp1_fapp0 _ _ (@fapp1_func _ _ (@comp_cat_fapp0 _ _ _
+      (@comp_cat_con_func (Functor_cat I A) (Functor_cat I B) (Functor_cat I C) (@comp_cat_cov_func I A B F))
+      (nerve_lax_postcomposition_func I B C)) H K) epsilon theta Omega))
+ ≡ @tapp0_hom_fapp0 B C H K epsilon theta (fapp0 F (fapp0 D i)) Omega;
+
+// Coefficient postcomposition, left composite.
+assert [I A B C : Cat] (F : τ (Functor B C))
+ [H K : τ (Functor A B)] (epsilon : τ (@Transf A B H K))
+ (D : τ (Functor I A)) (i : τ (Obj I)) ⊢
+ @tapp0_fapp0 I C _ _ i
+   (@tapp0_fapp0 (Functor_cat I A) (Functor_cat I C) _ _ D
+     (@fapp1_fapp0 _ _ (@comp_cat_fapp0 _ _ _
+      (@comp_cat_cov_func (Functor_cat I A) (Functor_cat I B) (Functor_cat I C) (@comp_cat_cov_func I B C F))
+      (nerve_lax_postcomposition_func I A B)) H K epsilon))
+ ≡ @fapp1_fapp0 B C F (fapp0 H (fapp0 D i)) (fapp0 K (fapp0 D i))
+     (@tapp0_fapp0 A B H K (fapp0 D i) epsilon);
+
+// Coefficient postcomposition, right composite.
+assert [I A B C : Cat] (F : τ (Functor B C))
+ [H K : τ (Functor A B)] (epsilon : τ (@Transf A B H K))
+ (D : τ (Functor I A)) (i : τ (Obj I)) ⊢
+ @tapp0_fapp0 I C _ _ i
+   (@tapp0_fapp0 (Functor_cat I A) (Functor_cat I C) _ _ D
+     (@fapp1_fapp0 _ _ (@comp_cat_fapp0 _ _ _ (nerve_lax_postcomposition_func I A C) (@comp_cat_cov_func A B C F)) H K epsilon))
+ ≡ @fapp1_fapp0 B C F (fapp0 H (fapp0 D i)) (fapp0 K (fapp0 D i))
+     (@tapp0_fapp0 A B H K (fapp0 D i) epsilon);
+
+// No comparison of whole maps identifies independent input components.
+assertnot [I A B C : Cat] (F : τ (Functor A B))
+ [H K : τ (Functor B C)] (epsilon theta : τ (@Transf B C H K))
+ (D : τ (Functor I A)) (i : τ (Obj I)) ⊢
+ @tapp0_fapp0 I C _ _ i
+   (@tapp0_fapp0 (Functor_cat I A) (Functor_cat I C) _ _ D
+     (@fapp1_fapp0 _ _
+       (@comp_cat_fapp0 _ _ _ (nerve_lax_postcomposition_func I A C) (@comp_cat_con_func A B C F)) H K epsilon))
+ ≡ @tapp0_fapp0 B C H K (fapp0 F (fapp0 D i)) theta;

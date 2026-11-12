@@ -1,0 +1,23 @@
+require open emdash.native_postcomposition_controls;
+
+flag "print_implicits" off;
+
+flag "print_domains" off;
+
+compute λ (I A B C : Cat) (F : τ (Functor A B)), λ (H K : τ (Functor B C)) (epsilon theta : τ (@Transf B C H K)), λ (Omega : τ (Hom (@Transf_cat B C H K) epsilon theta)), λ (D : τ (Functor I A)) (i : τ (Obj I)),
+ @tapp0_hom_fapp0 _ _ _ _ _ _ i
+   (@tapp0_hom_fapp0 _ _ _ _ _ _ D
+     (@fapp1_fapp0 _ _ (@fapp1_func _ _ (@comp_cat_fapp0 _ _ _ (nerve_lax_postcomposition_func I A C) (@comp_cat_con_func A B C F)) H K) epsilon theta Omega));
+
+compute λ (I A B C : Cat) (F : τ (Functor A B)), λ (H K : τ (Functor B C)) (epsilon theta : τ (@Transf B C H K)), λ (Omega : τ (Hom (@Transf_cat B C H K) epsilon theta)), λ (D : τ (Functor I A)) (i : τ (Obj I)),
+@tapp0_hom_fapp0 B C H K epsilon theta (fapp0 F (fapp0 D i)) Omega;
+
+compute λ (I A B C : Cat) (F : τ (Functor A B)), λ (H K : τ (Functor B C)) (epsilon theta : τ (@Transf B C H K)), λ (Omega : τ (Hom (@Transf_cat B C H K) epsilon theta)), λ (D : τ (Functor I A)) (i : τ (Obj I)),
+ @tapp0_hom_fapp0 _ _ _ _ _ _ i
+   (@tapp0_hom_fapp0 _ _ _ _ _ _ D
+     (@fapp1_fapp0 _ _ (@fapp1_func _ _ (@comp_cat_fapp0 _ _ _
+      (@comp_cat_con_func (Functor_cat I A) (Functor_cat I B) (Functor_cat I C) (@comp_cat_cov_func I A B F))
+      (nerve_lax_postcomposition_func I B C)) H K) epsilon theta Omega));
+
+compute λ (I A B C : Cat) (F : τ (Functor A B)), λ (H K : τ (Functor B C)) (epsilon theta : τ (@Transf B C H K)), λ (Omega : τ (Hom (@Transf_cat B C H K) epsilon theta)), λ (D : τ (Functor I A)) (i : τ (Obj I)),
+@tapp0_hom_fapp0 B C H K epsilon theta (fapp0 F (fapp0 D i)) Omega;

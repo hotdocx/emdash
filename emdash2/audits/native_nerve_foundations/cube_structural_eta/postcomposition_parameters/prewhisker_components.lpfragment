@@ -1,0 +1,17 @@
+// Whole component functor of ordinary fixed prewhiskering, including its
+// action on modifications. The fixed D is the only precomposition argument;
+// no naturality square of an arbitrary transfor is made strict.
+// lhs-audit: keep 1 -- ordinary functor composition is the whole-map owner.
+rule @comp_fapp0 Cat_cat _ _ _ (@tapp0_func _ _ _ _ $i)
+    (@hom_precomp_along_fapp1_func Cat_cat Cat_cat (@id Cat_cat Cat_cat)
+      $C $I $A $D $F $G)
+  ↪ @tapp0_func $A $C $F $G (@fapp0 $I $A $D $i);
+
+// Companion at the measured capped projection order: generic Hom action
+// can project before the whole component composition above. Keep the same
+// existing prewhiskering owner and the actual higher input Omega.
+rule @tapp0_hom_fapp0 _ _ _ _ _ _ $i
+    (@fapp1_fapp0 _ _
+      (@hom_precomp_along_fapp1_func Cat_cat Cat_cat (@id Cat_cat Cat_cat)
+        $C $I $A $D $F $G) $epsilon $eta $Omega)
+  ↪ @tapp0_hom_fapp0 $A $C $F $G $epsilon $eta (@fapp0 $I $A $D $i) $Omega;
