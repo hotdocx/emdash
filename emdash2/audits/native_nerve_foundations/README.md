@@ -4,15 +4,27 @@ Status: qualified non-library all-degree cubical and simplicial levelwise compar
 Owner: [adaptation plan](../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md).
 Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 
-Current parameter continuation, 2026-11-12: [whole left-curry parameters and all-degree coefficient naturality](cube_structural_eta/postcomposition_parameters/README.md).
+Current all-word continuation, 2026-11-12: [first-axis evaluation and geometric/native word compatibility](cube_structural_eta/first_axis/README.md).
+Whole encoder/decoder face comparisons now hold for every existing semicubical
+code at arbitrary internal source/target dimensions, including zero. The
+independent geometric shape maps and original inverse data are retained. One
+additional generic postcomposition/evaluation agreement is explicit; the
+axis and word laws are derived. A generic postwhiskering component repair
+also closes the independent Ω computation. The 241-input coupled scope passes
+in 485.243s / 1,645,576 KiB. Use `--mode geometric-word-comparison-integration`.
+Whole common-index assembly, simplicial coherence, degeneracies and final
+integration remain open; production sources are unchanged.
+
+Retained parameter continuation, 2026-11-12: [whole left-curry parameters and all-degree coefficient naturality](cube_structural_eta/postcomposition_parameters/README.md).
 The original geometric/walking recursion now commutes with coefficient maps
 at every internal dimension, including zero. Two generic constructor agreements
 are explicit assumptions. A separate generic prewhiskering component repair
 closes the independent nested modification computation. The 235-input coupled
 scope retains all preceding inverse/face consumers and native Ω readback;
 production sources are unchanged. Use `--mode postcomposition-parameters-integration`.
-Remaining first-axis/evaluation compatibility, all-word geometric/native
-comparison, whole index assembly and later integration remain open.
+Its former first-axis and all-word geometric/native obligations are now
+closed by the later continuation above. Whole index assembly and later
+integration remain open.
 
 Retained geometric construction: [independent maps for all face words](cube_structural_eta/geometric_words/README.md).
 The original shapes and explicit zero maps support a complete internal map

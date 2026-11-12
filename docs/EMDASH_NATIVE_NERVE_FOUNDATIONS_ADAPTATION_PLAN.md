@@ -13,6 +13,19 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF-3C all-word cubical comparison, 2026-11-12: [whole first-axis and word laws](../emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/README.md)
+now compare the original geometric and native encoders/decoders on every
+existing semicubical face code at arbitrary internal source/target dimensions,
+including zero. Indexed word induction retains the independent tensor-shape
+maps and coordinate reversal. One additional generic postcomposition/evaluation
+constructor agreement is explicit; its opposite/axis consequences and all word
+comparisons are derived. A generic postwhiskering projection repair closes the
+independent modification gap. The 241-input coupled scope passes in 485.243s /
+1,645,576 KiB with retained native Ω and unchanged mapped warning inventory.
+Next construct the whole common-index comparison and its inverse packaging.
+Simplicial coherence, degeneracies and production/frontend/final integration
+remain open. Replay: `--mode geometric-word-comparison-integration`.
+
 NF-3C whole parameters, 2026-11-12: the [postcomposition-parameter audit](../emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/README.md)
 now qualifies whole left-curry source/target laws and all-degree coefficient
 naturality of the original geometric-to-walking recursion. Two generic

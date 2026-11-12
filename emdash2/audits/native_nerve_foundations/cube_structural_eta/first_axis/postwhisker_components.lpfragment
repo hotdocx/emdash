@@ -1,0 +1,21 @@
+// Whole component functor of ordinary fixed postwhiskering. The original
+// functor H acts on the component Hom; arbitrary lax squares are retained.
+// lhs-audit: keep 1 -- ordinary functor composition owns the whole component.
+rule @comp_fapp0 Cat_cat _ _ _ (@tapp0_func _ _ _ _ $i)
+    (@hom_postcomp_fapp1_func Cat_cat Cat_cat (@id Cat_cat Cat_cat)
+      $I $A $C $H $F $G)
+  ↪ @comp_cat_fapp0 _ _ _
+      (@fapp1_func $A $C $H (@fapp0 $I $A $F $i) (@fapp0 $I $A $G $i))
+      (@tapp0_func $I $A $F $G $i);
+
+// The measured capped order can project before the whole equation above.
+// This is the same component action, with its actual modification retained.
+rule @tapp0_hom_fapp0 _ _ _ _ _ _ $i
+    (@fapp1_fapp0 _ _
+      (@hom_postcomp_fapp1_func Cat_cat Cat_cat (@id Cat_cat Cat_cat)
+        $I $A $C $H $F $G) $epsilon $eta $Omega)
+  ↪ @fapp1_fapp0 _ _
+      (@fapp1_func $A $C $H (@fapp0 $I $A $F $i) (@fapp0 $I $A $G $i))
+      (@tapp0_fapp0 $I $A $F $G $i $epsilon)
+      (@tapp0_fapp0 $I $A $F $G $i $eta)
+      (@tapp0_hom_fapp0 $I $A $F $G $epsilon $eta $i $Omega);

@@ -1,7 +1,7 @@
 # Whole postcomposition parameters and the cubical coefficient recursion
 
 Date: 2026-11-12
-Status: qualified non-library parameter laws and all-degree coefficient recursion; all-word/index comparison and production promotion remain open
+Status: qualified non-library parameter laws and all-degree coefficient recursion; later all-word continuation qualified; common-index assembly and promotion remain open
 Plan: [native adaptation](../../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 Parent: [derived shape and walking suffix laws](../shape_naturality/README.md)
 
@@ -147,15 +147,15 @@ modification assertion failure; `postcomposition-projection-before-units`
 intentionally exits with the rejected early-position subject-reduction failure.
 They are historical controls, not selected positive targets.
 
-## Remaining scope
+## Later continuation and remaining scope
 
-All-word geometric/native compatibility, whole common-index assembly,
-simplicial index coherence, remaining degeneracies, raw higher computations
-and production/frontend/final integration remain required. This slice
-does not establish a whole inverse for internal mixed exchange or silently
-supply any missing evaluator/index compatibility.
+The [first-axis/word continuation](../first_axis/README.md) now closes this
+slice's former first-axis and all-word geometric/native obligations. It adds
+one explicitly recorded generic evaluation agreement and a symmetric generic
+postwhiskering projection repair, while deriving the axis and word laws.
+This audit's earlier modes and source pins are unchanged.
 
-Next inspect the whole first-axis/evaluation comparison needed by the endpoint
-branches of word induction. The existing outer-coordinate evaluation law and
-the newly proved source/target laws are retained inputs; no missing first-axis
-law or all-word nerve equation is declared here.
+Whole common-index assembly, simplicial coherence, remaining degeneracies,
+raw higher computations and production/frontend/final integration remain
+required. Neither slice silently assumes a whole nerve comparison or a
+whole inverse for internal mixed exchange.

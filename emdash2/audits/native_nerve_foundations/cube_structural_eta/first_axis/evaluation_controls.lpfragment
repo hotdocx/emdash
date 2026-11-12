@@ -1,0 +1,59 @@
+require open emdash.native_postcomposition_controls;
+
+// Runtime higher-input readings use no equality term.
+assert [I A C : Cat] [F G : τ (Functor A C)]
+ [epsilon eta : τ (@Transf A C F G)]
+ (Omega : τ (Hom (@Transf_cat A C F G) epsilon eta))
+ (D : τ (Functor I A)) (i : τ (Obj I)) ⊢
+ @tapp0_hom_fapp0 _ _ _ _ _ _ D
+   (@fapp1_fapp0 _ _
+     (@fapp1_func _ _ (@comp_cat_fapp0 _ _ _
+       (@comp_cat_cov_func (Functor_cat I A) (Functor_cat I C) C (@fapp0_func I C i))
+       (nerve_lax_postcomposition_func I A C)) F G) epsilon eta Omega)
+ ≡ @tapp0_hom_fapp0 A C F G epsilon eta (fapp0 D i) Omega;
+
+assert [I A C : Cat] [F G : τ (Functor A C)]
+ [epsilon eta : τ (@Transf A C F G)]
+ (Omega : τ (Hom (@Transf_cat A C F G) epsilon eta))
+ (D : τ (Functor I A)) (i : τ (Obj I)) ⊢
+ @tapp0_hom_fapp0 _ _ _ _ _ _ D
+   (@fapp1_fapp0 _ _
+     (@fapp1_func _ _ (@comp_cat_con_func (Functor_cat I A) A C (@fapp0_func I A i)) F G)
+       epsilon eta Omega)
+ ≡ @tapp0_hom_fapp0 A C F G epsilon eta (fapp0 D i) Omega;
+
+
+// Whole/capped component orders agree at the existing generic postwhiskering owner.
+assert [I A C : Cat] (H : τ (Functor A C)) [F G : τ (Functor I A)] (i : τ (Obj I)) ⊢
+ @comp_cat_fapp0 _ _ _
+   (@tapp0_func I C (@comp_cat_fapp0 I A C H F) (@comp_cat_fapp0 I A C H G) i)
+   (@comp_cat_cov_fapp1_func I A C H F G)
+ ≡ @comp_cat_fapp0 _ _ _ (@fapp1_func A C H (fapp0 F i) (fapp0 G i)) (@tapp0_func I A F G i);
+
+// The identity postcomposing functor introduces no extra action.
+assert [I A : Cat] [F G : τ (Functor I A)] (i : τ (Obj I)) ⊢
+ @comp_cat_fapp0 _ _ _ (@tapp0_func I A F G i)
+   (@comp_cat_cov_fapp1_func I A A (@id_func A) F G)
+ ≡ @tapp0_func I A F G i;
+
+assert [I A C : Cat] (H : τ (Functor A C)) [F G : τ (Functor I A)]
+ [epsilon eta theta : τ (@Transf I A F G)]
+ (Omega : τ (Hom (@Transf_cat I A F G) epsilon eta))
+ (Psi : τ (Hom (@Transf_cat I A F G) eta theta)) (i : τ (Obj I)) ⊢
+ @tapp0_hom_fapp0 _ _ _ _ _ _ i
+   (@fapp1_fapp0 _ _ (@comp_cat_cov_fapp1_func I A C H F G) epsilon theta
+     (@comp_fapp0 (@Transf_cat I A F G) epsilon eta theta Psi Omega))
+ ≡ @fapp1_fapp0 _ _ (@fapp1_func A C H (fapp0 F i) (fapp0 G i))
+     (@tapp0_fapp0 I A F G i epsilon) (@tapp0_fapp0 I A F G i theta)
+     (@comp_fapp0 (Hom_cat A (fapp0 F i) (fapp0 G i))
+       (@tapp0_fapp0 I A F G i epsilon) (@tapp0_fapp0 I A F G i eta) (@tapp0_fapp0 I A F G i theta)
+       (@tapp0_hom_fapp0 I A F G eta theta i Psi) (@tapp0_hom_fapp0 I A F G epsilon eta i Omega));
+
+assertnot [I A C : Cat] (H : τ (Functor A C)) [F G : τ (Functor I A)]
+ [epsilon eta : τ (@Transf I A F G)]
+ (Omega Psi : τ (Hom (@Transf_cat I A F G) epsilon eta)) (i : τ (Obj I)) ⊢
+ @tapp0_hom_fapp0 _ _ _ _ _ _ i
+   (@fapp1_fapp0 _ _ (@comp_cat_cov_fapp1_func I A C H F G) epsilon eta Omega)
+ ≡ @fapp1_fapp0 _ _ (@fapp1_func A C H (fapp0 F i) (fapp0 G i))
+     (@tapp0_fapp0 I A F G i epsilon) (@tapp0_fapp0 I A F G i eta)
+     (@tapp0_hom_fapp0 I A F G epsilon eta i Psi);

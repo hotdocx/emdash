@@ -7,6 +7,19 @@ Owner: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 
 ## Assessment
 
+Current all-word result, 2026-11-12: the [first-axis continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/README.md)
+closes both geometric/native encoder/decoder face comparisons for all existing
+semicubical codes at arbitrary internal dimensions. The independent geometric
+maps and original inverse data are retained; word equations are derived by
+indexed induction. One additional generic evaluation agreement on the existing
+postcomposition owner is explicit, while a symmetric generic postwhiskering
+projection repair closes the measured raw Ω gap. The 241-input coupled check
+passes with unchanged mapped warning inventory and retained higher data. This
+supports the current architecture's all-word feasibility; it does not identify
+those codewise whole-functor equations with the still-unbuilt whole common-index
+transformation package. No geometric redefinition or face-specific axiom was
+needed. Simplicial coherence and later integration remain required.
+
 Current qualification, 2026-11-12: the [whole-parameter continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/README.md)
 separates a missing declared constructor agreement from an inherited projection
 gap. Two generic source/target agreements for the existing lax postcomposition
@@ -345,6 +358,16 @@ unselected. No more generic identity changes should be inferred from an
 unreduced printed residual.
 
 ### Selected primitive boundary
+
+The current non-library continuation also declares three generic agreements
+for the existing whole postcomposition constructor: source reindexing,
+coefficient postcomposition, and fixed coefficient evaluation. The first two
+are recorded in the [parameter audit](../emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/README.md);
+the third is explicit in the [first-axis audit](../emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/README.md). These are additional
+constructor contracts, not proofs from fixed-object beta. Whole left-curry,
+axis, coefficient-recursion and face-word laws are derived relative to them.
+The optional earlier whole mixed-exchange coherence remains unselected, and
+no nerve-specific inverse or word comparison is assumed.
 
 The user subsequently answered **Declare generic eta as core (Recommended)**.
 That choice supersedes the earlier requirement to derive native-arrow eta

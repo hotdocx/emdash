@@ -3,7 +3,7 @@
 Date: 2026-11-12
 Status: active construction outline; checked pieces and open obligations are distinguished below
 Owner: [native adaptation plan](EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
-Scope: the full NF-1–NF-CLOSE goal, without assuming its missing inverse or closure laws
+Scope: the full NF-1–NF-CLOSE goal; declared generic core contracts are distinct from derived nerve comparisons
 
 ## Working order — core feasibility first
 
@@ -15,9 +15,22 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
-| Cubical | Both all-degree inverse laws; native/walking word compatibility and coherence; whole closure-parameter laws and all-degree coefficient naturality; independent geometric maps for every word with whole identity/composition, reversal/substitution, actual index-Hom laws and public outer-square consumers. | Remaining first-axis/evaluation compatibility, all-word geometric/native compatibility and whole common-index packaging, remaining degeneracies and production qualification. |
+| Cubical | Both all-degree inverse laws; whole geometric/native encoder/decoder compatibility on every existing face code; independent geometric maps with identity/composition and actual index-Hom action; whole closure-parameter/axis laws and all-degree coefficient naturality. | Whole target/common-index comparison and inverse packaging, required degeneracies and production qualification. |
 | Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws. Original triangle/three-cell readbacks retained. | Target/index and same-index face coherence, remaining raw triangle conversion and production qualification. Core levelwise feasibility is qualified. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
+
+NF-3C all-word cubical comparison, 2026-11-12: [whole first-axis and word laws](../emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/README.md)
+now compare the original geometric and native encoders/decoders on every
+existing semicubical face code at arbitrary internal source/target dimensions,
+including zero. Indexed word induction retains the independent tensor-shape
+maps and coordinate reversal. One additional generic postcomposition/evaluation
+constructor agreement is explicit; its opposite/axis consequences and all word
+comparisons are derived. A generic postwhiskering projection repair closes the
+independent modification gap. The 241-input coupled scope passes in 485.243s /
+1,645,576 KiB with retained native Ω and unchanged mapped warning inventory.
+Next construct the whole common-index comparison and its inverse packaging.
+Simplicial coherence, degeneracies and production/frontend/final integration
+remain open. Replay: `--mode geometric-word-comparison-integration`.
 
 NF-3C whole parameters, 2026-11-12: the [postcomposition-parameter audit](../emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/README.md)
 now qualifies whole left-curry source/target laws and all-degree coefficient

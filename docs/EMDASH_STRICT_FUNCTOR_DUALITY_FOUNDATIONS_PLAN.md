@@ -25,6 +25,33 @@ original higher reconstruction. Its rules remain unselected. The whole native
 negative-index map U_t recorded there remains required; the PathOut-cone
 continuation below supplies a separate whole-data input for tracing the graph.
 
+NF-3C all-word cubical comparison, 2026-11-12: the [first-axis and word continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/README.md)
+now derives whole geometric/walking compatibility and both geometric/native
+encoder/decoder face comparisons for every existing semicubical code at
+arbitrary internal source/target dimensions, including zero. The independent
+geometric shape maps, original encoders/decoders and actual inverse data are
+retained. Whole first-axis evaluation and zero-aware peeling are derived from
+the existing operators plus one explicit generic postcomposition/evaluation
+constructor agreement. That agreement is additional to the earlier two
+source/target agreements; no tensor-axis, face, word or nerve inverse law is
+supplied. The independent modification gap is repaired by two generic
+postwhiskering component clauses at the existing owner.
+
+The **241-input coupled scope passes in 485.243s / 1,645,576 KiB**, retaining all
+235 preceding inputs, old inverse/face consumers, general lax naturality and
+the independent native Ω normal form. Warning categories/families/heads and
+mapped locations match the parent exactly. New positive construction commands
+stay below the 0.5s reporting threshold; cumulative time is dominated by
+imports. Production sources are unchanged. Replay:
+`--mode geometric-word-comparison-integration`.
+
+Next assemble the retained maps and inverses as whole comparisons over the
+common index, using the qualified code-Hom actions and their coherence. Do
+not supply a nerve-specific comparison contract to replace that assembly.
+Simplicial coherence, required degeneracies, raw higher diagnostics and final
+integration remain open. This supersedes older “first-axis” and “all-word
+geometric/native compatibility” next steps; NF-3C as a whole is not yet closed.
+
 NF-3C whole parameters, 2026-11-12: the [postcomposition-parameter continuation](../emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/README.md)
 qualifies whole left-curry source/target laws and coefficient naturality of the
 original geometric-to-walking map at every internal dimension, including zero.

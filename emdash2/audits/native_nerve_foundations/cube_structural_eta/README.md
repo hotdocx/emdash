@@ -5,14 +5,23 @@ Status: qualified non-library inverse and face/identity continuations; whole sam
 Parent: [selected generic native-arrow interface](../simplex_core/actual_hom_action/structural_interface/README.md)
 Plan: [native adaptation](../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 
-Current continuation, 2026-11-12: [whole postcomposition parameters](postcomposition_parameters/README.md)
+Current all-word continuation, 2026-11-12: [first-axis and word comparisons](first_axis/README.md)
+now derive geometric/native encoder and decoder compatibility for all existing
+semicubical codes at arbitrary internal source/target dimensions, including
+zero. Its explicit generic evaluation agreement is separate from the derived
+axis and word laws. The 241-input scope also qualifies the generic fixed
+postwhiskering component projection, retaining old inverse/face consumers and
+native Ω. Whole common-index assembly and promotion remain open. Replay:
+`--mode geometric-word-comparison-integration`.
+
+Retained parameter continuation, 2026-11-12: [whole postcomposition parameters](postcomposition_parameters/README.md)
 now support derived whole left-curry source/target laws and coefficient
 naturality of the original geometric/walking map at every internal dimension.
 The 235-input scope also qualifies a generic fixed-prewhiskering next-Hom
 projection repair. Its two explicit constructor agreements and two runtime
 projection clauses are separate from the proof-only initial inverse tranche
-below. All-word/common-index compatibility and production integration remain
-open. Replay: `--mode postcomposition-parameters-integration`.
+below. All-word compatibility is now qualified above; common-index assembly
+and production integration remain open. Replay: `--mode postcomposition-parameters-integration`.
 
 The initial inverse continuation keeps the existing internal Nat recursions
 and derives their second round trip from the user-selected generic native-arrow η law. No new
