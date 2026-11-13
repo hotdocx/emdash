@@ -1,6 +1,6 @@
 # Native nerve implementation outline
 
-Date: 2026-11-12
+Date: 2026-11-13
 Status: active construction outline; checked pieces and open obligations are distinguished below
 Owner: [native adaptation plan](EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 Scope: the full NF-1–NF-CLOSE goal; declared generic core contracts are distinct from derived nerve comparisons
@@ -15,9 +15,21 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
-| Cubical | Both all-degree inverse laws; whole geometric/native encoder/decoder compatibility on every existing face code and complete index-Hom parameter; independent geometric maps with identity/composition and actual index-Hom action; whole closure-parameter/axis laws and all-degree coefficient naturality. | Whole inverse modifications and target/profile packaging, required degeneracies and production qualification. |
+| Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. | Coefficient/profile assembly, remaining raw higher-action diagnostics, required degeneracies and production qualification. |
 | Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws. Original triangle/three-cell readbacks retained. | Target/index and same-index face coherence, remaining raw triangle conversion and production qualification. Core levelwise feasibility is qualified. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
+
+Next simplicial slice after the selected cubical inverse checkpoint: reuse
+`native_positive_join_encoder` / `native_positive_join_decoder`, their
+already checked positive-dimensional coefficient naturality, and the existing
+`FaceCode` skip/keep index. `native_simplex_cat(C,n)` uses dimension n, whereas
+`SemiDeltaPlus_cat` uses vertex count; degree zero and the empty augmentation
+must remain separate. The production `dependent_simplex_face_func` acts on a
+fixed flagged code, so it must not be passed off as the still-needed action
+on the whole category of all flags. Construct/qualify that whole action and
+the independent join-shape action before adding degeneracy theory. Preserve
+the order of vertices when comparing prepended join apices with the existing
+skip/keep constructors.
 
 NF-3C inverse-boundary review, 2026-11-13: the [owner repair and conditional inverse proposal](../emdash2/audits/native_nerve_foundations/cube_structural_eta/inverse_assembly_review/README.md)
 exposes an older audit-kernel regression, independent of the four November 12
@@ -27,19 +39,38 @@ already classified Cartesian composition. No runtime rule, inverse law or
 production source was changed. The full 256-input review passes in 443.557s /
 1,667,536 KiB; all 253 parent inputs except the copied kernel remain identical,
 with unchanged mapped warnings and both retained higher-data normal forms.
-The source continuation is now the review's `owner-fixed` mode; older parent
-modes retain their historical pins.
+The review's `owner-fixed` mode retains the source repair; the selected
+continuation is now `selected-inverse-integration`. Older parent modes retain
+their historical pins.
 
-The checked, **unselected** alternative defines a canonical whole encoder
-from the generic inverse-assembly API, restricted to the strict decoder. Its
-components compute to every original encoder and its whole inverse package
-checks relative to that API's explicitly assumed whole laws. It does not
-identify the independent encoder with the canonical inverse or prove the
-assembly principle. The user has been asked to choose this proof boundary
-versus continuing direct unit coherence; adoption remains pending. The finite
-strict 2-category review also rules out unrestricted lax pointwise inversion.
-Full inverse-action qualification, coefficient assembly, simplicial coherence,
-degeneracies and final integration remain required. NF-3C and the goal are open.
+User decision, 2026-11-13: **adopt the profiled inverse core**, restricted
+to the strict decoder. The selected canonical whole encoder retains every
+original levelwise encoder. Its whole inverse package uses the generic
+assembly API's explicitly assumed whole laws; it does not derive that
+principle or identify the independent encoder by component extensionality.
+The finite strict 2-category review still rules out unrestricted lax
+pointwise inversion. The historical proposal replay is retained unchanged.
+
+The selected strict-forward view and its actual semicube-index consumer now
+pass together: **259 inputs, 509.854s / 1,639,600 KiB** at the unchanged
+1200s/4GiB profile, receipt `20261113T074655Z-dacd039d4deb489f85664804b2b33e51`.
+All 255 common inputs match the earlier proposal scope byte-for-byte; warnings
+and both native higher-data normal forms are unchanged. The result packages
+one chosen ordinary whole encoder, the original level encoders and their Hom
+actions, both whole inverse paths, and complete face-action agreement. The
+existing extracted post/left cell has a derived proof-time path-image
+observation; no runtime identity, extra operational proof argument, new
+rewrite/unification rule or production change is introduced. The failed first
+consumer was an explicit/implicit argument error, corrected in its call only.
+
+This qualifies the fixed-C whole indexed inverse package relative to the
+selected core. It does not qualify a runtime mate expansion or identify whole
+unit proofs with the supplied pointwise proofs; the inherited API specifies
+neither. The independent strict encoder remains a reference, not an additional
+required inverse proof. Coefficient assembly, simplicial same-index coherence,
+remaining raw higher diagnostics, degeneracies and production/frontend/final
+integration stay open. Continue with the direct whole simplicial face action;
+NF-3C and the overall goal are not marked complete.
 
 NF-3C comparison constructors, 2026-11-13: the [computational roots](../emdash2/audits/native_nerve_foundations/cube_structural_eta/comparison_roots/README.md)
 now internalize the original decoder/encoder as two declared canonical strict

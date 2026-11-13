@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay the inverse-owner regression and the unselected inverse proposal."""
+"""Replay the inverse-owner review and the selected profiled inverse core."""
 from __future__ import annotations
 import argparse
 import hashlib
@@ -24,7 +24,7 @@ def digest(path):
 def main():
     record = json.loads((HERE / "verification.json").read_text())
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=tuple(record["modes"]), default="owner-fixed")
+    parser.add_argument("--mode", choices=tuple(record["modes"]), default="selected-inverse-integration")
     parser.add_argument("--assemble-only", action="store_true")
     args = parser.parse_args()
     mode = record["modes"][args.mode]

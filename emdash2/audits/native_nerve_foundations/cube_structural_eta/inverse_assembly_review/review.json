@@ -1,9 +1,9 @@
 {
   "schema": "emdash-native-inverse-boundary-review-v1",
-  "status": "repair and conditional inverse proposal pass; inverse-assembly proof boundary remains unselected",
+  "status": "selected profiled inverse core and actual-index consumer qualified; stronger runtime mate expansion and final integration unclaimed",
   "baseline": "5c71abd2",
   "parentMode": "comparison-root-integration",
-  "activeProposalSelected": false,
+  "activeProposalSelected": true,
   "runs": [
     {
       "id": "20261113T035141Z-cd2aea6689894e39849b4604fd05f527",
@@ -182,7 +182,7 @@
     "runtimeTrial": "Rejected because it hides the composition form used by the first join; an earlier placement also failed SR before the Transf/Functord classifier bridge."
   },
   "proposal": {
-    "selected": false,
+    "selected": true,
     "newInverseAxioms": 0,
     "usedInheritedCoreContract": true,
     "inputGuard": "actual StrictTransfor forward decoder",
@@ -226,5 +226,51 @@
     "bothNativeHigherNormalFormsRetained": true,
     "productionSourceChanged": false,
     "currentKernelSha256": "829685d66c0d7a8eb91fc0747cd0f2bed711f33ab7fc4d8cd94af578a2af3242"
+  },
+  "selection": {
+    "date": "2026-11-13",
+    "by": "explicit user answer: Use profiled inverse core",
+    "forwardProfile": "StrictTransfor",
+    "separateIndependentEncoder": "retained as a reference, not identified by components",
+    "focusedAction": "logs/check-runs/20261113T073719Z-a0b44e5ac9d04950b61a51b44ea65fd2.json",
+    "postCellObservation": "derived proof-time path-image agreement; no runtime mate formula supplied",
+    "failedConsumer": {
+      "receipt": "logs/check-runs/20261113T074016Z-8896b419ba0a4c6f9a7728f5b6cd0b88.json",
+      "sourceSha256": "b5df3d4ecbd56d162e7593d0e08fcc5823046a811d3c756805c69bcc85671a34",
+      "cause": "Implicit C was passed positionally to native_geometric_encode_family_hom_path; Cat vs nat at selected_consumer line24. Construction and focused action imported successfully.",
+      "fix": "Use the explicit @ call; no change to mathematical declarations or rules."
+    },
+    "focusedWarningComparison": {
+      "categories": true,
+      "rule_families": true,
+      "term_heads": true,
+      "locations": true,
+      "parser_issues": true
+    },
+    "focusedWarnings": {
+      "replaceable pattern variable": 178,
+      "unjoinable critical pair": 2157
+    },
+    "coupledReceipt": "logs/check-runs/20261113T074655Z-dacd039d4deb489f85664804b2b33e51.json",
+    "coupledInputCount": 259,
+    "coupledWallSeconds": 509.85393410304096,
+    "coupledMaxRssKiB": 1639600,
+    "unchangedCommonInputs": 255,
+    "coupledWarningComparison": {
+      "categories": true,
+      "rule_families": true,
+      "term_heads": true,
+      "locations": true,
+      "parser_issues": true
+    },
+    "higherNormalFormsRetained": [
+      "λ C c y z u v p q alpha beta A Omega, Omega",
+      "λ I A B C F H K epsilon theta Omega D i, tapp0_hom_fapp0 (fapp0 F (fapp0 D i)) Omega"
+    ],
+    "newRuntimeRules": 0,
+    "newUnificationRules": 0,
+    "postCellObservationQualified": true,
+    "runtimeMateExpansionQualified": false,
+    "productionSourceChanged": false
   }
 }

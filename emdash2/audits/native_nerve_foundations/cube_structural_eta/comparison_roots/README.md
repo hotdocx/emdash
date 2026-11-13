@@ -1,7 +1,7 @@
 # Computational comparison constructors over the semicube index
 
 Date: 2026-11-13
-Status: qualified non-library construction interface; whole inverse obligations are uninhabited
+Status: qualified non-library construction interface; independent-root inverse obligations remain uninhabited; selected core inverse continuation linked below
 Parent: [whole geometric family](../whole_family/README.md)
 Plan: [native adaptation](../../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 
@@ -73,10 +73,14 @@ paths as a whole modification. `NativeGeometricRootBeta` and
 ordinary category Functor_cat(J,Cat_cart); neither is supplied an inhabitant.
 A stronger Cartesian inverse statement is not imposed as a goal requirement.
 
-The existing `strict_transf_pointwise_*` helper was reviewed and is not used:
-its whole inverse assembly is an explicit inherited assumption and would
-not derive the requested retained whole inverse package. No unrestricted
-component-extensionality principle is added as a substitute.
+This checkpoint did not use the inherited `strict_transf_pointwise_*`
+assembly. On 2026-11-13 the user selected the [profiled inverse-core
+continuation](../inverse_assembly_review/README.md), restricted to this strict
+decoder and preserving every original level encoder. It supplies a canonical
+whole encoder whose whole laws use that generic core assumption. The two
+uninhabited independent-root obligations above remain reference questions;
+they are not prerequisites for the selected canonical-inverse package.
+No unrestricted component-extensionality principle is added.
 
 ## Qualification
 

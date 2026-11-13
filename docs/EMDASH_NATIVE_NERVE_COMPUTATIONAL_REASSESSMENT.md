@@ -1,6 +1,6 @@
 # Native nerve computational reassessment
 
-Date: 2026-11-12
+Date: 2026-11-13
 Status: bounded review and active continuation decision
 Initial review checkpoint: `02b66635`; runtime parent: `5cc7ce9c`; selected continuation: native eta, biclosed and coherent terminal-join core
 Owner: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
@@ -15,19 +15,38 @@ already classified Cartesian composition. No runtime rule, inverse law or
 production source was changed. The full 256-input review passes in 443.557s /
 1,667,536 KiB; all 253 parent inputs except the copied kernel remain identical,
 with unchanged mapped warnings and both retained higher-data normal forms.
-The source continuation is now the review's `owner-fixed` mode; older parent
-modes retain their historical pins.
+The review's `owner-fixed` mode retains the source repair; the selected
+continuation is now `selected-inverse-integration`. Older parent modes retain
+their historical pins.
 
-The checked, **unselected** alternative defines a canonical whole encoder
-from the generic inverse-assembly API, restricted to the strict decoder. Its
-components compute to every original encoder and its whole inverse package
-checks relative to that API's explicitly assumed whole laws. It does not
-identify the independent encoder with the canonical inverse or prove the
-assembly principle. The user has been asked to choose this proof boundary
-versus continuing direct unit coherence; adoption remains pending. The finite
-strict 2-category review also rules out unrestricted lax pointwise inversion.
-Full inverse-action qualification, coefficient assembly, simplicial coherence,
-degeneracies and final integration remain required. NF-3C and the goal are open.
+User decision, 2026-11-13: **adopt the profiled inverse core**, restricted
+to the strict decoder. The selected canonical whole encoder retains every
+original levelwise encoder. Its whole inverse package uses the generic
+assembly API's explicitly assumed whole laws; it does not derive that
+principle or identify the independent encoder by component extensionality.
+The finite strict 2-category review still rules out unrestricted lax
+pointwise inversion. The historical proposal replay is retained unchanged.
+
+The selected strict-forward view and its actual semicube-index consumer now
+pass together: **259 inputs, 509.854s / 1,639,600 KiB** at the unchanged
+1200s/4GiB profile, receipt `20261113T074655Z-dacd039d4deb489f85664804b2b33e51`.
+All 255 common inputs match the earlier proposal scope byte-for-byte; warnings
+and both native higher-data normal forms are unchanged. The result packages
+one chosen ordinary whole encoder, the original level encoders and their Hom
+actions, both whole inverse paths, and complete face-action agreement. The
+existing extracted post/left cell has a derived proof-time path-image
+observation; no runtime identity, extra operational proof argument, new
+rewrite/unification rule or production change is introduced. The failed first
+consumer was an explicit/implicit argument error, corrected in its call only.
+
+This qualifies the fixed-C whole indexed inverse package relative to the
+selected core. It does not qualify a runtime mate expansion or identify whole
+unit proofs with the supplied pointwise proofs; the inherited API specifies
+neither. The independent strict encoder remains a reference, not an additional
+required inverse proof. Coefficient assembly, simplicial same-index coherence,
+remaining raw higher diagnostics, degeneracies and production/frontend/final
+integration stay open. Continue with the direct whole simplicial face action;
+NF-3C and the overall goal are not marked complete.
 
 NF-3C comparison constructors, 2026-11-13: the [computational roots](../emdash2/audits/native_nerve_foundations/cube_structural_eta/comparison_roots/README.md)
 now internalize the original decoder/encoder as two declared canonical strict

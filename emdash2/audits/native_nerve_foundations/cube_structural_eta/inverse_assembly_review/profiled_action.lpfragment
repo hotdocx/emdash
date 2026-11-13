@@ -1,0 +1,67 @@
+require open emdash.native_profiled_inverse_core;
+
+// Retain both actual component choices, not just their endpoints.
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G))
+ (u : τ (@StrictTransfPointwiseOmegaAlong A B F G (@strict_transfor A B F G U)))
+ (x : τ (Obj A)) ⊢
+ @tapp0_fapp0 A B G F x (@native_profiled_inverse_left A B F G U u)
+ ≡ @omega_equiv_along_left_inv B (fapp0 F x) (fapp0 G x)
+    (@tapp0_fapp0 A B F G x (@strict_transfor A B F G U)) (u x);
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G))
+ (u : τ (@StrictTransfPointwiseOmegaAlong A B F G (@strict_transfor A B F G U)))
+ (x : τ (Obj A)) ⊢
+ @tapp0_fapp0 A B G F x (@native_profiled_inverse_right A B F G U u)
+ ≡ @omega_equiv_along_right_inv B (fapp0 F x) (fapp0 G x)
+    (@tapp0_fapp0 A B F G x (@strict_transfor A B F G U)) (u x);
+
+// Whole internal action projects through the same stable owners.
+assert [A B : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G))
+ (u : τ (@StrictTransfPointwiseOmegaAlong A B F G (@strict_transfor A B F G U)))
+ (x y : τ (Obj A)) ⊢
+ @tapp0_fapp0 A Cat_cart _ _ y
+   (@tapp1_at_transf A B G F x (@native_profiled_inverse_left A B F G U u))
+ ≡ @tapp1_func A B G F x y (@native_profiled_inverse_left A B F G U u);
+
+// The retained post cell has a derived path-image observation, not a
+// judgmental identity. Keep the source arrow internal to this comparison.
+symbol native_profiled_inverse_post_path
+ [A B : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G))
+ (u : τ (@StrictTransfPointwiseOmegaAlong A B F G (@strict_transfor A B F G U)))
+ (x y z : τ (Obj A)) (g : τ (Hom A y z))
+ : τ (@= (Functor (Hom_cat A x y) (Hom_cat B (fapp0 G x) (fapp0 F z)))
+    (@strict_transfor_naturality_lhs_func A B G F (@native_profiled_inverse_left A B F G U u) x y z g)
+    (@strict_transfor_naturality_rhs_func A B G F (@native_profiled_inverse_left A B F G U u) x y z g))
+≔ @strict_cell_path _ _ _ _ (@native_profiled_inverse_post_observation A B F G U u x y z g);
+
+symbol native_profiled_inverse_post_agreement
+ [A B : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G))
+ (u : τ (@StrictTransfPointwiseOmegaAlong A B F G (@strict_transfor A B F G U)))
+ (x y z : τ (Obj A)) (g : τ (Hom A y z))
+ : τ (@= (@Transf (Hom_cat A x y) (Hom_cat B (fapp0 G x) (fapp0 F z))
+    (@strict_transfor_naturality_lhs_func A B G F (@native_profiled_inverse_left A B F G U u) x y z g)
+    (@strict_transfor_naturality_rhs_func A B G F (@native_profiled_inverse_left A B F G U u) x y z g))
+    (@tapp1_post_laxity_transf A B G F (@native_profiled_inverse_left A B F G U u) x y z g)
+    (@path_to_hom (Functor_cat (Hom_cat A x y) (Hom_cat B (fapp0 G x) (fapp0 F z))) _ _
+      (@native_profiled_inverse_post_path A B F G U u x y z g)))
+≔ @strict_cell_agreement _ _ _ _ (@native_profiled_inverse_post_observation A B F G U u x y z g);
+
+// The property above does not rewrite inverse action to the identity profile.
+assertnot [A B : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G))
+ (u : τ (@StrictTransfPointwiseOmegaAlong A B F G (@strict_transfor A B F G U)))
+ (x y z : τ (Obj A)) (g : τ (Hom A y z)) ⊢
+ @eq_refl _ _ : τ (@= (@Transf (Hom_cat A x y) (Hom_cat B (fapp0 G x) (fapp0 F z))
+    (@strict_transfor_naturality_lhs_func A B G F (@native_profiled_inverse_left A B F G U u) x y z g)
+    (@strict_transfor_naturality_rhs_func A B G F (@native_profiled_inverse_left A B F G U u) x y z g))
+    (@tapp1_post_laxity_transf A B G F (@native_profiled_inverse_left A B F G U u) x y z g)
+    (@path_to_hom (Functor_cat (Hom_cat A x y) (Hom_cat B (fapp0 G x) (fapp0 F z))) _ _
+      (@native_profiled_inverse_post_path A B F G U u x y z g)));
+
+assertnot [A B : Cat] [F G : τ (Functor A B)] (eta : τ (@Transf A B F G))
+ (u : τ (@StrictTransfPointwiseOmegaAlong A B F G eta)) ⊢
+ @native_profiled_inverse_right A B F G eta u : τ (@Transf A B G F);
