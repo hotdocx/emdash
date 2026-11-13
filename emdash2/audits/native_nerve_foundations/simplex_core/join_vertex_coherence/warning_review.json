@@ -1,0 +1,43 @@
+{
+  "schema": "emdash-native-join-vertex-warning-review-v1",
+  "status": "reviewed qualified vertex/first-face tranche",
+  "parentReceipt": "20261113T181044Z-ec24d26741ca4637947c5102494caeaa",
+  "componentReceipt": "20261113T184937Z-2e6eaf2e72b841958077477aacd6bbe9",
+  "parentInputsUnchanged": true,
+  "parentInputCount": 187,
+  "componentInputCount": 160,
+  "componentCategories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 2911
+  },
+  "componentRuleFamiliesMatchParent": true,
+  "componentTermHeadsMatchParent": true,
+  "componentAdditionalLocations": {
+    "emdash3_2_sigma_fibre_inclusion.lp:80": 2,
+    "native_arrow_coefficient.lp:60": 2,
+    "native_recursive_simplex_coefficients.lp:41": 2,
+    "native_const_source_graph_prefix.lp:281": 2
+  },
+  "componentFewerLocations": {
+    "emdash3_2_gray_transformation_graph.lp:111": 2,
+    "native_higher_triangle_shape.lp:35": 3,
+    "native_higher_triangle_shape.lp:38": 3
+  },
+  "componentParserIssues": {},
+  "disposition": "Eight inherited reports move between existing owners in this import order, with the same categories, rule families and term heads. No warning belongs to the new zero coefficient projection. This is not a global confluence certificate.",
+  "qualificationReceipt": "20261113T192530Z-c930d14afb98426f8db540a413de9e57",
+  "qualificationInputCount": 178,
+  "qualificationCategories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 2911
+  },
+  "qualificationMatchesComponent": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locations": true,
+    "parser_issues": true
+  },
+  "qualificationParentCommonInputCount": 158,
+  "qualificationCommonParentInputsUnchanged": true
+}

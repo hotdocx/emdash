@@ -1,0 +1,25 @@
+/* Whole coefficient internalization of the original zero encoder.
+   Strict coefficient naturality is structural admission, not inferred from
+   the fixed-C inverse. The component and encoded terminal are unchanged. */
+require open emdash.native_simplex_zero_comparison;
+require open emdash.native_simplex_coefficient_unit_paths;
+
+injective symbol native_join_zero_encoder_cart
+ : τ (@StrictTransfor Cat_cart Cat_cart (@id_func Cat_cart)
+      (native_oplax_diagram_coeff Terminal_cat));
+rule @tapp0_fapp0 _ _ _ _ $C
+    (@strict_transfor _ _ _ _ native_join_zero_encoder_cart)
+ ↪ native_constant_diagram_exchange Terminal_cat $C;
+
+// The whole zero coefficient really evaluates to the previous encoder.
+assert [C : Cat] ⊢
+ @fapp1_fapp0 NativeSimplexCoefficientCat Cat_cat (native_simplex_coefficient_evaluate C)
+   (@id_func Cat_cart) (native_oplax_diagram_coeff Terminal_cat) native_join_zero_encoder_cart
+ ≡ native_join_simplex_encode C zero;
+
+symbol native_join_zero_coefficient_component_path (C : Cat)
+ : τ (@= (Functor C (Functor_oplax_cat Terminal_cat C))
+    (@fapp1_fapp0 NativeSimplexCoefficientCat Cat_cat (native_simplex_coefficient_evaluate C)
+      (@id_func Cat_cart) (native_oplax_diagram_coeff Terminal_cat) native_join_zero_encoder_cart)
+    (nerve_geometric_zero_encode C))
+≔ native_simplex_zero_encoder_path C;

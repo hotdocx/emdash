@@ -13,6 +13,21 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF-3S vertex/unit boundary, 2026-11-13: the [vertex continuation](../emdash2/audits/native_nerve_foundations/simplex_core/join_vertex_coherence/README.md)
+qualifies the whole zero-encoder admission, the independent apex component,
+and the original connecting-arrow readback after Step and join realization.
+Whole left-branch and walking-unit coherence are explicit core refinements;
+from them, existing endpoint naturality and Nat induction derive first-face
+and first-vertex compatibility at every internal dimension, preserving every
+original level encoder. The 178-input scope passes in 394.554s / 1,365,160 KiB
+at 1200s/2GiB, retaining Ω and the exact component-baseline warning inventory.
+Two failed proof strategies are preserved; generic unit-specialized naturality
+resolves their coefficient-presentation joins without a new computation rule
+or unifier. All 187 parent integration inputs are unchanged, so their evidence
+is carried forward. Next derive all-word compatibility through the existing
+vertex/skip/keep induction, then augmentation and whole indexed assembly.
+Required degeneracies and production/frontend integration remain open.
+
 NF-3S keep step, 2026-11-13: the [shape-coherence continuation](../emdash2/audits/native_nerve_foundations/simplex_core/join_keep_coherence/README.md)
 derives whole native base/fibre restriction laws and checks the geometric
 map's whole branch and natural cross data independently. Shape naturality of

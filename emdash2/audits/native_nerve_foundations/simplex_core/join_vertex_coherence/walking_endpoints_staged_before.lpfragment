@@ -1,0 +1,68 @@
+/* The two walking endpoints follow from generic join branches, the
+   coherent walking unit, and existing Step endpoint unit paths. */
+require open emdash.native_join_apex_after_step;
+require open emdash.native_terminal_join_right_core;
+
+// Stage congruence before specializing a reducible restriction to Terminal.
+// This is ordinary equality elimination in an arbitrary category, not a new
+// comparison axiom or a runtime rewrite for the restriction map.
+symbol native_join_postcompose_comparison [K : Cat] [A B D : τ (Obj K)]
+ (R : τ (Hom K B D)) [U V : τ (Hom K A B)]
+ (p : τ (@= (Hom K A B) U V))
+ : τ (@= (Hom K A D)
+    (@comp_fapp0 K A B D R U) (@comp_fapp0 K A B D R V))
+≔ @eq_ap (Hom K A B) (Hom K A D)
+    (λ W : τ (Hom K A B), @comp_fapp0 K A B D R W) U V p;
+
+symbol native_join_walking_source_path
+ : τ (@= (Hom NativeSimplexCoefficientCat nerve_native_arrow_coeff (native_oplax_diagram_coeff Terminal_cat))
+    (@comp_fapp0 NativeSimplexCoefficientCat nerve_native_arrow_coeff
+      (native_oplax_diagram_coeff WalkingArrow_cat) (native_oplax_diagram_coeff Terminal_cat)
+      (@native_oplax_shape_reindex Terminal_cat WalkingArrow_cat (@join_fst_func Terminal_cat Terminal_cat))
+      native_join_walking_encoder_cart)
+    (@comp_fapp0 NativeSimplexCoefficientCat nerve_native_arrow_coeff (@id_func Cat_cart)
+      (native_oplax_diagram_coeff Terminal_cat) native_join_zero_encoder_cart nerve_native_arrow_source_coeff))
+≔ @eq_trans _ _ _ _
+    (@native_join_postcompose_comparison NativeSimplexCoefficientCat nerve_native_arrow_coeff
+      (native_oplax_diagram_coeff WalkingArrow_cat) (native_oplax_diagram_coeff Terminal_cat)
+      (@native_oplax_shape_reindex Terminal_cat WalkingArrow_cat (@join_fst_func Terminal_cat Terminal_cat))
+      _ _ native_terminal_join_walking_unit)
+    (@eq_trans _ _ _ _
+      (native_join_apex_after_step (@id_func Cat_cart) Terminal_cat native_join_zero_encoder_cart)
+      (@eq_ap (Hom NativeSimplexCoefficientCat nerve_native_arrow_coeff (@id_func Cat_cart))
+        (Hom NativeSimplexCoefficientCat nerve_native_arrow_coeff (native_oplax_diagram_coeff Terminal_cat))
+        (λ V, @comp_fapp0 NativeSimplexCoefficientCat nerve_native_arrow_coeff (@id_func Cat_cart)
+          (native_oplax_diagram_coeff Terminal_cat) native_join_zero_encoder_cart V)
+        _ _ native_simplex_source_unit_path));
+
+symbol native_join_walking_target_path
+ : τ (@= (Hom NativeSimplexCoefficientCat nerve_native_arrow_coeff (native_oplax_diagram_coeff Terminal_cat))
+    (@comp_fapp0 NativeSimplexCoefficientCat nerve_native_arrow_coeff
+      (native_oplax_diagram_coeff WalkingArrow_cat) (native_oplax_diagram_coeff Terminal_cat)
+      (@native_oplax_shape_reindex Terminal_cat WalkingArrow_cat (@join_snd_func Terminal_cat Terminal_cat))
+      native_join_walking_encoder_cart)
+    (@comp_fapp0 NativeSimplexCoefficientCat nerve_native_arrow_coeff (@id_func Cat_cart)
+      (native_oplax_diagram_coeff Terminal_cat) native_join_zero_encoder_cart nerve_native_arrow_target_coeff))
+≔ @eq_trans _ _ _ _
+    (@native_join_postcompose_comparison NativeSimplexCoefficientCat nerve_native_arrow_coeff
+      (native_oplax_diagram_coeff WalkingArrow_cat) (native_oplax_diagram_coeff Terminal_cat)
+      (@native_oplax_shape_reindex Terminal_cat WalkingArrow_cat (@join_snd_func Terminal_cat Terminal_cat))
+      _ _ native_terminal_join_walking_unit)
+    (@eq_trans _ _ _ _
+      (@eq_trans _ _ _ _
+        (@eq_ap (Hom NativeSimplexCoefficientCat
+            (native_simplex_step_coeff (native_oplax_diagram_coeff Terminal_cat)) (native_oplax_diagram_coeff Terminal_cat))
+          (Hom NativeSimplexCoefficientCat nerve_native_arrow_coeff (native_oplax_diagram_coeff Terminal_cat))
+          (λ V, @comp_fapp0 NativeSimplexCoefficientCat nerve_native_arrow_coeff
+            (native_simplex_step_coeff (native_oplax_diagram_coeff Terminal_cat)) (native_oplax_diagram_coeff Terminal_cat)
+            V (@native_simplex_step_transfor (@id_func Cat_cart)
+              (native_oplax_diagram_coeff Terminal_cat) native_join_zero_encoder_cart))
+          _ _ (native_terminal_join_right_coefficient_beta Terminal_cat))
+        (@eq_sym _ _ _ (@native_simplex_drop_coefficient_naturality (@id_func Cat_cart)
+          (native_oplax_diagram_coeff Terminal_cat) native_join_zero_encoder_cart)))
+      (@eq_ap (Hom NativeSimplexCoefficientCat nerve_native_arrow_coeff (@id_func Cat_cart))
+        (Hom NativeSimplexCoefficientCat nerve_native_arrow_coeff (native_oplax_diagram_coeff Terminal_cat))
+        (λ V, @comp_fapp0 NativeSimplexCoefficientCat nerve_native_arrow_coeff (@id_func Cat_cart)
+          (native_oplax_diagram_coeff Terminal_cat) native_join_zero_encoder_cart V)
+        _ _ native_simplex_target_unit_path));
+

@@ -1,0 +1,11 @@
+/* Explicit coherent refinement of the selected terminal-join core.
+   The left branch agrees with the original constant-diagram encoder, and
+   joining a terminal constant diagram agrees with walking classification.
+   These whole coefficient laws are assumed core coherence, not derived
+   from the independent component/readback checks. No operational map changes. */
+require open emdash.native_join_vertex_coherence_types;
+
+constant symbol native_terminal_join_left_coefficient_beta (S : Cat)
+ : τ (NativeTerminalJoinLeftCoefficientBeta S);
+constant symbol native_terminal_join_walking_unit
+ : τ NativeTerminalJoinWalkingUnit;

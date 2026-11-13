@@ -1,0 +1,45 @@
+/* Independent whole-functor evaluation of the proposed coefficient left
+   beta, from the already checked generic branch restriction. */
+require open emdash.native_join_vertex_coherence_types;
+require open emdash.native_join_realizer_branch_beta;
+require open emdash.native_join_face_restriction;
+
+symbol native_join_left_coefficient_component_path (S C : Cat)
+ : τ (@= (Functor (native_join_parameter_cat S C) (Functor_oplax_cat Terminal_cat C))
+    (@fapp1_fapp0 NativeSimplexCoefficientCat Cat_cat (native_simplex_coefficient_evaluate C)
+      (native_simplex_step_coeff (native_oplax_diagram_coeff S)) (native_oplax_diagram_coeff Terminal_cat)
+      (@comp_fapp0 NativeSimplexCoefficientCat
+        (native_simplex_step_coeff (native_oplax_diagram_coeff S))
+        (native_oplax_diagram_coeff (native_join_cone_cat S)) (native_oplax_diagram_coeff Terminal_cat)
+        (@native_oplax_shape_reindex Terminal_cat (native_join_cone_cat S) (@join_fst_func Terminal_cat S))
+        (native_join_realizer_cart S)))
+    (@fapp1_fapp0 NativeSimplexCoefficientCat Cat_cat (native_simplex_coefficient_evaluate C)
+      (native_simplex_step_coeff (native_oplax_diagram_coeff S)) (native_oplax_diagram_coeff Terminal_cat)
+      (@comp_fapp0 NativeSimplexCoefficientCat
+        (native_simplex_step_coeff (native_oplax_diagram_coeff S)) (@id_func Cat_cart)
+        (native_oplax_diagram_coeff Terminal_cat)
+        native_join_zero_encoder_cart (native_simplex_apex_coeff (native_oplax_diagram_coeff S)))))
+≔ @eq_trans _ _ _ _
+    (@functor_composition_path NativeSimplexCoefficientCat Cat_cat (native_simplex_coefficient_evaluate C)
+      (native_simplex_step_coeff (native_oplax_diagram_coeff S))
+      (native_oplax_diagram_coeff (native_join_cone_cat S)) (native_oplax_diagram_coeff Terminal_cat)
+      (@native_oplax_shape_reindex Terminal_cat (native_join_cone_cat S) (@join_fst_func Terminal_cat S))
+      (native_join_realizer_cart S))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor (Functor_oplax_cat (native_join_cone_cat S) C) (Functor_oplax_cat Terminal_cat C))
+        (Functor (native_join_parameter_cat S C) (Functor_oplax_cat Terminal_cat C))
+        (λ R, @comp_cat_fapp0 (native_join_parameter_cat S C)
+          (Functor_oplax_cat (native_join_cone_cat S) C) (Functor_oplax_cat Terminal_cat C)
+          R (native_join_realize_func S C))
+        _ _ (@native_oplax_shape_component_whole_path Terminal_cat (native_join_cone_cat S) C
+          (@join_fst_func Terminal_cat S)))
+      (@eq_trans _ _ _ _ (native_join_realizer_left_beta S C)
+        (@eq_sym _ _ _
+          (@functor_composition_path NativeSimplexCoefficientCat Cat_cat (native_simplex_coefficient_evaluate C)
+            (native_simplex_step_coeff (native_oplax_diagram_coeff S)) (@id_func Cat_cart)
+            (native_oplax_diagram_coeff Terminal_cat)
+            native_join_zero_encoder_cart (native_simplex_apex_coeff (native_oplax_diagram_coeff S))))));
+
+// Pointwise/component computations do not supply whole coefficient coherence.
+assertnot (S : Cat) ⊢ @eq_refl _ _ : τ (NativeTerminalJoinLeftCoefficientBeta S);
+assertnot ⊢ @eq_refl _ _ : τ NativeTerminalJoinWalkingUnit;

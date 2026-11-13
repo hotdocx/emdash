@@ -1,0 +1,49 @@
+/* Independent unit data: no whole coefficient unit law is imported here. */
+require open emdash.native_join_vertex_coherence_types;
+require open emdash.native_keep_native_restriction;
+
+symbol native_join_unit_lift (C : Cat)
+ : τ (Functor (LaxArrow_cat C) (native_join_parameter_cat Terminal_cat C))
+≔ @tapp0_fapp0 Cat_cart Cat_cart nerve_native_arrow_coeff
+    (native_simplex_step_coeff (native_oplax_diagram_coeff Terminal_cat)) C
+    (@strict_transfor _ _ _ _
+      (@native_simplex_step_transfor (@id_func Cat_cart)
+        (native_oplax_diagram_coeff Terminal_cat) native_join_zero_encoder_cart));
+
+// The actual Step map keeps the source and the original PathOut object.
+assert [C : Cat] (x y : τ (Obj C)) (u : τ (Hom C x y)) ⊢
+ @fapp0 (LaxArrow_cat C) (native_join_parameter_cat Terminal_cat C)
+   (native_join_unit_lift C) (@lax_edge C x y u)
+ ≡ @Struct_sigma (Obj C) (λ z : τ (Obj C), Obj (Functor_oplax_cat Terminal_cat (@PathOut_cat C z)))
+      x (@fapp0 (@PathOut_cat C x) (Functor_oplax_cat Terminal_cat (@PathOut_cat C x))
+        (native_constant_diagram_exchange Terminal_cat (@PathOut_cat C x))
+        (@Struct_sigma (Obj C) (λ z : τ (Obj C), Hom C x z) y u));
+
+// Independently decode the new terminal diagram. This retains the complete
+// PathOut object; no OddDual(Terminal)=Terminal identification is used.
+symbol native_join_unit_fibre_decode (C : Cat) (x : τ (Obj C))
+ : τ (@= (Functor (@PathOut_cat C x) (@PathOut_cat C x))
+    (@comp_cat_fapp0 (@PathOut_cat C x) (Functor_oplax_cat Terminal_cat (@PathOut_cat C x))
+      (@PathOut_cat C x) (nerve_geometric_zero_decode (@PathOut_cat C x))
+      (native_constant_diagram_exchange Terminal_cat (@PathOut_cat C x)))
+    (@id_func (@PathOut_cat C x)))
+≔ native_simplex_zero_decode_encode (@PathOut_cat C x);
+
+// A changed original edge is not erased by the Step map.
+assertnot [C : Cat] (x y : τ (Obj C)) (u v : τ (Hom C x y)) ⊢
+ @fapp0 (LaxArrow_cat C) (native_join_parameter_cat Terminal_cat C)
+   (native_join_unit_lift C) (@lax_edge C x y u)
+ ≡ @Struct_sigma (Obj C) (λ z : τ (Obj C), Obj (Functor_oplax_cat Terminal_cat (@PathOut_cat C z)))
+      x (@fapp0 (@PathOut_cat C x) (Functor_oplax_cat Terminal_cat (@PathOut_cat C x))
+        (native_constant_diagram_exchange Terminal_cat (@PathOut_cat C x))
+        (@Struct_sigma (Obj C) (λ z : τ (Obj C), Hom C x z) y v));
+
+// Read the connecting arrow after the actual lift and join realization.
+// This is independent of the declared whole walking-unit comparison.
+assert [C : Cat] (x y : τ (Obj C)) (u : τ (Hom C x y)) ⊢
+ @tapp0_fapp0 (native_join_parameter_cat Terminal_cat C) C _ _
+   (@fapp0 (LaxArrow_cat C) (native_join_parameter_cat Terminal_cat C)
+     (native_join_unit_lift C) (@lax_edge C x y u))
+   (@fapp1_fapp0 WalkingArrow_cat (Functor_cat (native_join_parameter_cat Terminal_cat C) C)
+     (native_join_realize_shape Terminal_cat C) walking_arrow_src walking_arrow_tgt walking_arrow_generator)
+ ≡ u;
