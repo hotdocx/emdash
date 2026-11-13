@@ -1,0 +1,41 @@
+/* All vertex counts: the empty target comparison is whole uniqueness of
+   empty diagrams; nonempty inputs recover the original comparison. */
+require open emdash.native_augmented_simplex_faces;
+
+symbol NativeAugmentedEncodeLaw (C : Cat) [p n : τ Nat_grpd]
+ (f : τ (FaceCode p n)) : Grpd
+≔ @= (Functor (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p))
+    (@comp_cat_fapp0 _ _ _ (geometric_augmented_simplex_face_func C p n f) (native_augmented_simplex_encode C n))
+    (@comp_cat_fapp0 _ _ _ (native_augmented_simplex_encode C p) (native_augmented_simplex_face_func C p n f));
+
+symbol native_augmented_encode_face (C : Cat) (p n : τ Nat_grpd)
+ : τ (@Pi_grpd (FaceCode p n) (λ f, @NativeAugmentedEncodeLaw C p n f))
+≔ @nat_elim
+    (λ p : τ Nat_grpd, @Pi_grpd Nat_grpd (λ n : τ Nat_grpd,
+      @Pi_grpd (FaceCode p n) (λ f, @NativeAugmentedEncodeLaw C p n f)))
+    (λ n : τ Nat_grpd, λ f : τ (FaceCode zero n),
+      @native_empty_diagram_functor_path (native_augmented_simplex_cat C n) C _ _)
+    (λ h : τ Nat_grpd,
+      λ _ : τ (@Pi_grpd Nat_grpd (λ n : τ Nat_grpd,
+        @Pi_grpd (FaceCode h n) (λ f, @NativeAugmentedEncodeLaw C h n f))),
+      λ n : τ Nat_grpd,
+        @nat_elim (λ n : τ Nat_grpd,
+          @Pi_grpd (FaceCode (succ h) n) (λ f, @NativeAugmentedEncodeLaw C (succ h) n f))
+          (λ f : τ (FaceCode (succ h) zero),
+            @raw_simplex_nonempty_zero_elim h (@face_code_raw (succ h) zero f)
+              (@NativeAugmentedEncodeLaw C (succ h) zero f))
+          (λ k : τ Nat_grpd,
+            λ _ : τ (@Pi_grpd (FaceCode (succ h) k) (λ f, @NativeAugmentedEncodeLaw C (succ h) k f)),
+            λ f : τ (FaceCode (succ h) (succ k)), @native_join_face_encode_path C h k f) n) p n;
+
+symbol native_augmented_decode_face [C : Cat] [p n : τ Nat_grpd] (f : τ (FaceCode p n))
+ : τ (@= (Functor (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C p))
+    (@comp_cat_fapp0 _ _ _ (native_augmented_simplex_decode C p) (geometric_augmented_simplex_face_func C p n f))
+    (@comp_cat_fapp0 _ _ _ (native_augmented_simplex_face_func C p n f) (native_augmented_simplex_decode C n)))
+≔ @omega_equiv_inverse_square_path Cat_cat
+    (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C n)
+    (native_augmented_simplex_cat C p) (geometric_augmented_simplex_cat C p)
+    (native_augmented_simplex_face_func C p n f) (geometric_augmented_simplex_face_func C p n f)
+    (native_augmented_simplex_encode C n) (native_augmented_simplex_encode C p)
+    (native_augmented_simplex_omega_along C n) (native_augmented_simplex_omega_along C p)
+    (@eq_sym _ _ _ (native_augmented_encode_face C p n f));

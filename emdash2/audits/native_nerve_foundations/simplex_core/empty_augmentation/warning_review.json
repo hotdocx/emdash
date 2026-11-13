@@ -1,0 +1,22 @@
+{
+  "schema": "emdash-native-empty-augmentation-warning-review-v1",
+  "parentReceipt": "20261113T201211Z-5891cc86642245139255c6fc6ce6a946",
+  "qualificationReceipt": "20261113T204452Z-cb192a2290374a679be6e8a408dd0914",
+  "parentInputCount": 210,
+  "qualificationInputCount": 217,
+  "allParentInputsRetainedUnchanged": true,
+  "categories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 2911
+  },
+  "matchesParent": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locations": true,
+    "parser_issues": true
+  },
+  "additionalLocations": {},
+  "fewerLocations": {},
+  "disposition": "No new rewrite/unification rule, literal duality collapse or model/eta contract is introduced. Whole empty-diagram uniqueness uses the existing exchange and guarded reconstruction. This is not a confluence certificate."
+}

@@ -13,6 +13,19 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF-3S empty augmentation, 2026-11-13: the [empty extension](../emdash2/audits/native_nerve_foundations/simplex_core/empty_augmentation/README.md)
+qualifies native/geometric levels, independent faces, retained inverse data,
+identity/composition and complete Hom comparisons at every vertex count,
+including zero. Whole empty-diagram uniqueness is derived from the existing
+mixed exchange and guarded PathLift reconstruction; no new eta or duality
+collapse is added. Both original positive-length Hom maps recover exactly.
+The 217-input scope passes in 391.847s / 1,367,432 KiB at 1200s/2GiB, retaining
+all 210 parent inputs, Ω and the exact warning inventory. New proofs finish
+in under one second after the 391.49s parent import. Next combine the code
+coherence with the existing categorical index-composition path and assemble
+the whole families and inverse package. Degeneracies and production/frontend
+integration remain open; the full nerve equivalence is still unfinished.
+
 NF-3S whole index Homs, 2026-11-13: the [Hom comparison](../emdash2/audits/native_nerve_foundations/simplex_core/join_index_homs/README.md)
 checks both encoder and decoder compatibility as complete functors on every
 nonempty simplex index Hom, using the existing actual pre/postwhiskering maps

@@ -1,0 +1,4 @@
+/* Full parent scope, followed by the independent empty extension. */
+require open emdash.native_join_index_hom_qualification;
+require open emdash.native_augmented_simplex_homs;
+require open emdash.native_augmented_simplex_coherence;

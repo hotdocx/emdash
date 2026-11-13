@@ -1,0 +1,62 @@
+/* Augmentation uses vertex counts: zero is the genuine empty shape,
+   and succ(n) recovers the existing dimension-n level. */
+require open emdash.native_empty_diagrams;
+require open emdash.native_join_index_hom_qualification;
+
+symbol native_augmented_simplex_cat (C : Cat) (m : τ Nat_grpd) : Cat
+≔ @nat_elim (λ _ : τ Nat_grpd, Obj Cat_cat) Terminal_cat
+    (λ n : τ Nat_grpd, λ _ : Cat, native_simplex_cat C n) m;
+symbol native_augmented_simplex_shape (m : τ Nat_grpd) : Cat
+≔ @nat_elim (λ _ : τ Nat_grpd, Obj Cat_cat) native_empty_shape
+    (λ n : τ Nat_grpd, λ _ : Cat, native_join_simplex_shape n) m;
+symbol geometric_augmented_simplex_cat (C : Cat) (m : τ Nat_grpd) : Cat
+≔ Functor_oplax_cat (native_augmented_simplex_shape m) C;
+
+symbol native_augmented_simplex_encode (C : Cat) (m : τ Nat_grpd)
+ : τ (Functor (native_augmented_simplex_cat C m) (geometric_augmented_simplex_cat C m))
+≔ @nat_elim
+    (λ m : τ Nat_grpd, Functor (native_augmented_simplex_cat C m) (geometric_augmented_simplex_cat C m))
+    (native_empty_diagram_encode C)
+    (λ n : τ Nat_grpd, λ _ : τ (Functor (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C n)),
+      native_join_simplex_encode C n) m;
+symbol native_augmented_simplex_decode (C : Cat) (m : τ Nat_grpd)
+ : τ (Functor (geometric_augmented_simplex_cat C m) (native_augmented_simplex_cat C m))
+≔ @nat_elim
+    (λ m : τ Nat_grpd, Functor (geometric_augmented_simplex_cat C m) (native_augmented_simplex_cat C m))
+    (native_empty_diagram_decode C)
+    (λ n : τ Nat_grpd, λ _ : τ (Functor (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C n)),
+      native_join_simplex_decode C n) m;
+
+symbol NativeAugmentedSimplexBeta (C : Cat) (m : τ Nat_grpd) : Grpd
+≔ @= (Functor (native_augmented_simplex_cat C m) (native_augmented_simplex_cat C m))
+    (@comp_cat_fapp0 _ _ _ (native_augmented_simplex_decode C m) (native_augmented_simplex_encode C m))
+    (@id_func (native_augmented_simplex_cat C m));
+symbol NativeAugmentedSimplexEta (C : Cat) (m : τ Nat_grpd) : Grpd
+≔ @= (Functor (geometric_augmented_simplex_cat C m) (geometric_augmented_simplex_cat C m))
+    (@comp_cat_fapp0 _ _ _ (native_augmented_simplex_encode C m) (native_augmented_simplex_decode C m))
+    (@id_func (geometric_augmented_simplex_cat C m));
+symbol NativeAugmentedSimplexLaws (C : Cat) (m : τ Nat_grpd) : Grpd
+≔ Product_grpd (NativeAugmentedSimplexBeta C m) (NativeAugmentedSimplexEta C m);
+
+symbol native_augmented_simplex_laws (C : Cat) (m : τ Nat_grpd)
+ : τ (NativeAugmentedSimplexLaws C m)
+≔ @nat_elim (λ m : τ Nat_grpd, NativeAugmentedSimplexLaws C m)
+    (@Struct_sigma (NativeAugmentedSimplexBeta C zero)
+      (λ _ : τ (NativeAugmentedSimplexBeta C zero), NativeAugmentedSimplexEta C zero)
+      (native_empty_diagram_beta C) (native_empty_diagram_eta C))
+    (λ n : τ Nat_grpd, λ _ : τ (NativeAugmentedSimplexLaws C n), native_simplex_all_laws C n) m;
+
+symbol native_augmented_simplex_iso (C : Cat) (m : τ Nat_grpd)
+ : τ (IsoEvidence Cat_cat (native_augmented_simplex_cat C m) (geometric_augmented_simplex_cat C m))
+≔ @iso_evidence_intro Cat_cat _ _ (native_augmented_simplex_encode C m) (native_augmented_simplex_decode C m)
+    (sigma_Fst (native_augmented_simplex_laws C m)) (sigma_Snd (native_augmented_simplex_laws C m));
+
+symbol native_augmented_simplex_omega_along (C : Cat) (m : τ Nat_grpd)
+ : τ (@OmegaEquivAlong Cat_cat (native_augmented_simplex_cat C m) (geometric_augmented_simplex_cat C m)
+      (native_augmented_simplex_encode C m))
+≔ @iso_evidence_omega_along Cat_cat _ _ (native_augmented_simplex_iso C m);
+
+assert [C : Cat] (m : τ Nat_grpd) ⊢ @iso_evidence_to Cat_cat _ _ (native_augmented_simplex_iso C m)
+ ≡ native_augmented_simplex_encode C m;
+assert [C : Cat] (m : τ Nat_grpd) ⊢ @iso_evidence_from Cat_cat _ _ (native_augmented_simplex_iso C m)
+ ≡ native_augmented_simplex_decode C m;

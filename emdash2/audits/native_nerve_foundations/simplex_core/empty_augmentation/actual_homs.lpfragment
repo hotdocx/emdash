@@ -1,0 +1,61 @@
+/* Whole comparison on every Hom of the existing augmented simplex index. Reuse the
+   reviewed PathLift reconstruction contract only for their set sources. */
+require open emdash.native_augmented_simplex_comparison;
+require open emdash.native_discrete_source_functor_eta;
+
+symbol native_augmented_encode_left_hom [C : Cat] (n p : τ Nat_grpd)
+ : τ (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p) (Functor_cart_cat (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p)))
+≔ @comp_cat_fapp0 _ _ _ (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart)
+      (native_augmented_simplex_cat C n) (native_augmented_simplex_cat C p) (geometric_augmented_simplex_cat C p) (native_augmented_simplex_encode C p)) (native_augmented_simplex_face_hom C n p);
+
+symbol native_augmented_encode_right_hom [C : Cat] (n p : τ Nat_grpd)
+ : τ (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p) (Functor_cart_cat (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p)))
+≔ @comp_cat_fapp0 _ _ _ (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart)
+      (geometric_augmented_simplex_cat C p) (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C n) (native_augmented_simplex_encode C n)) (geometric_augmented_simplex_face_hom C n p);
+
+symbol native_augmented_encode_hom_point_path [C : Cat] (n p : τ Nat_grpd)
+ (f : τ (FaceCode p n))
+ : τ (@= (Functor (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p))
+    (fapp0 (@native_augmented_encode_left_hom C n p) f)
+    (fapp0 (@native_augmented_encode_right_hom C n p) f))
+≔ @eq_sym _ _ _ (@native_augmented_encode_face C p n f);
+
+symbol native_augmented_encode_hom_path [C : Cat] (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p) (Functor_cart_cat (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p)))
+    (@native_augmented_encode_left_hom C n p) (@native_augmented_encode_right_hom C n p))
+≔ @native_path_set_functor_ext (FaceCode p n) (@face_code_is_set p n)
+    (Functor_cart_cat (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p)) (@native_augmented_encode_left_hom C n p) (@native_augmented_encode_right_hom C n p)
+    (λ f : τ (FaceCode p n), @native_augmented_encode_hom_point_path C n p f);
+
+symbol native_augmented_decode_left_hom [C : Cat] (n p : τ Nat_grpd)
+ : τ (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p) (Functor_cart_cat (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C p)))
+≔ @comp_cat_fapp0 _ _ _ (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart)
+      (native_augmented_simplex_cat C p) (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C n) (native_augmented_simplex_decode C n)) (native_augmented_simplex_face_hom C n p);
+
+symbol native_augmented_decode_right_hom [C : Cat] (n p : τ Nat_grpd)
+ : τ (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p) (Functor_cart_cat (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C p)))
+≔ @comp_cat_fapp0 _ _ _ (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart)
+      (geometric_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p) (native_augmented_simplex_cat C p) (native_augmented_simplex_decode C p)) (geometric_augmented_simplex_face_hom C n p);
+
+symbol native_augmented_decode_hom_point_path [C : Cat] (n p : τ Nat_grpd)
+ (f : τ (FaceCode p n))
+ : τ (@= (Functor (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C p))
+    (fapp0 (@native_augmented_decode_left_hom C n p) f)
+    (fapp0 (@native_augmented_decode_right_hom C n p) f))
+≔ @eq_sym _ _ _ (@native_augmented_decode_face C p n f);
+
+symbol native_augmented_decode_hom_path [C : Cat] (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p) (Functor_cart_cat (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C p)))
+    (@native_augmented_decode_left_hom C n p) (@native_augmented_decode_right_hom C n p))
+≔ @native_path_set_functor_ext (FaceCode p n) (@face_code_is_set p n)
+    (Functor_cart_cat (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C p)) (@native_augmented_decode_left_hom C n p) (@native_augmented_decode_right_hom C n p)
+    (λ f : τ (FaceCode p n), @native_augmented_decode_hom_point_path C n p f);
+
+// The whole comparison does not identify an unrelated index-Hom functor.
+assertnot [C : Cat] (n p : τ Nat_grpd)
+ (H : τ (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p)
+   (Functor_cart_cat (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p)))) ⊢
+ @native_augmented_encode_hom_path C n p
+ : τ (@= (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p)
+    (Functor_cart_cat (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p)))
+    (@native_augmented_encode_left_hom C n p) H);
