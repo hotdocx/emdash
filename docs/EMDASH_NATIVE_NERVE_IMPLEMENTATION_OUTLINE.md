@@ -15,7 +15,7 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
-| Cubical | Both all-degree inverse laws; whole geometric/native encoder/decoder compatibility on every existing face code and complete index-Hom parameter; independent geometric maps with identity/composition and actual index-Hom action; whole closure-parameter/axis laws and all-degree coefficient naturality. | Geometric whole-family and comparison-map assembly, whole inverse and target/profile packaging, required degeneracies and production qualification. |
+| Cubical | Both all-degree inverse laws; whole geometric/native encoder/decoder compatibility on every existing face code and complete index-Hom parameter; independent geometric maps with identity/composition and actual index-Hom action; whole closure-parameter/axis laws and all-degree coefficient naturality. | Comparison-map assembly, whole inverse and target/profile packaging, required degeneracies and production qualification. |
 | Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws. Original triangle/three-cell readbacks retained. | Target/index and same-index face coherence, remaining raw triangle conversion and production qualification. Core levelwise feasibility is qualified. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
@@ -38,13 +38,22 @@ comparison stops at unmatched boundary types; its normalization trace timed
 out. This is an unresolved diagnostic, not evidence of cell collapse or an
 established regression. Component/modification checks do not close that gap.
 
-Next internalize the geometric whole family using the native nerve's existing
-owner/observation architecture, then construct the actual common-index
-comparison objects and inverse package. Declare any structural internalization
-explicitly; do not substitute an opaque nerve-equivalence axiom. Target/profile
+NF-3C continuation after review, 2026-11-13: the [geometric whole family](../emdash2/audits/native_nerve_foundations/cube_structural_eta/whole_family/README.md)
+now follows the native nerve's existing owner/observation architecture. Its
+object projection returns the independent geometric level. One explicit
+defining arrow observation identifies its action with the independent face
+map; it is declared structural internalization, not a derived introduction
+theorem. The complete Hom observation and both decoder/encoder comparisons
+between the two actual whole families are derived. No comparison object or
+nerve-equivalence axiom is declared.
+
+The 248-input scope passes in 353.445s / 1,624,992 KiB, retaining all 246
+reviewed inputs, both higher-data normal forms and the exact warning inventory.
+Replay: `--mode geometric-whole-family-integration`. Next construct the actual
+common-index comparison objects and their inverse package. Target/profile
 assembly, simplicial coherence, required degeneracies, raw higher computation
-and production/frontend/final integration remain required. Historical details
-of the three reviewed tranches are consolidated in the linked audit.
+and production/frontend/final integration remain required. NF-3C and the goal
+remain incomplete; production sources are unchanged.
 
 NF-3C comparison parameters, 2026-11-07: [derived shape naturality](../emdash2/audits/native_nerve_foundations/cube_structural_eta/shape_naturality/README.md)
 now obtains evaluator shape-naturality from the existing two-profile whole

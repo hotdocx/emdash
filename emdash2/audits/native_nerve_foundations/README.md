@@ -4,6 +4,13 @@ Status: qualified non-library all-degree cubical and simplicial levelwise compar
 Owner: [adaptation plan](../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md).
 Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 
+Current continuation, 2026-11-13: [geometric whole family](cube_structural_eta/whole_family/README.md).
+Its structural owner and independent face observation are explicit; both
+actual-family Hom comparisons are derived. The 248-input scope passes with
+unchanged warnings and retained higher data. Comparison objects and their
+whole inverse package remain open. Replay:
+`--mode geometric-whole-family-integration`.
+
 Independent review, 2026-11-13 UTC: [dispositions and corrected reconstruction](cube_structural_eta/review_2026_11_12/README.md).
 The selected continuation derives extensionality from actual PathLift eta.
 Historical modes below retain their original pins; raw intrinsic-laxity

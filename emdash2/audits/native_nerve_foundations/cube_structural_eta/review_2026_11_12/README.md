@@ -139,7 +139,11 @@ python3 emdash2/audits/native_nerve_foundations/cube_structural_eta/replay.py --
 `review-raw-laxity-boundary` and `review-raw-laxity-trace` preserve the failed
 and timed-out diagnostics. They are not positive gates.
 
-## Continuation boundary
+## Continuation boundary at the review checkpoint
+
+The subsequent [whole-family continuation](../whole_family/README.md) qualifies
+the geometric internalization stage recommended below; comparison objects
+and their inverse package are still required.
 
 Next internalize the geometric family by the same explicit owner and
 observation architecture as the existing native nerve. Its object projection

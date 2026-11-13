@@ -1,0 +1,91 @@
+/* Whole geometric semicubical family, using the same structural owner and
+   arrow-observation boundary as the native nerve. The shape maps stay
+   independent; no decoder or encoder occurs in this family definition. */
+require open emdash.native_geometric_actual_hom_comparison;
+
+injective symbol geometric_semicubical_nerve_func (C : Cat)
+ : τ (Functor (Op_cat SemiCubePlus_cat) Cat_cart);
+
+rule @fapp0 _ _ (@geometric_semicubical_nerve_func $C) $n
+  ↪ nerve_geometric_cube_cat $C $n;
+
+symbol geometric_semicubical_nerve_action [C : Cat] [n p : τ Nat_grpd]
+ (f : τ (CubeFaceCode p n))
+ : τ (Functor (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C p))
+≔ @fapp1_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart
+    (geometric_semicubical_nerve_func C) n p f;
+
+// Declared defining observation of the synthetic family, not a derived
+// nerve-comparison law. Runtime generic identity/composition keeps ownership.
+constant symbol geometric_semicubical_nerve_action_path [C : Cat] [n p : τ Nat_grpd]
+ (f : τ (CubeFaceCode p n))
+ : τ (@= (Functor (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C p))
+    (@geometric_semicubical_nerve_action C n p f) (@geometric_cube_face_func C p n f));
+
+// Derived whole-Hom observation: the source is genuinely discrete.
+symbol geometric_semicubical_nerve_hom_path [C : Cat] (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C p)))
+    (@fapp1_func (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) n p)
+    (geometric_cube_face_hom C n p))
+≔ @native_path_set_functor_ext (CubeFaceCode p n) (@cube_face_code_is_set p n)
+    (Functor_cart_cat (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C p))
+    (@fapp1_func (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) n p)
+    (geometric_cube_face_hom C n p)
+    (λ f : τ (CubeFaceCode p n), @geometric_semicubical_nerve_action_path C n p f);
+
+// These actual Hom composites retain both whole families.
+symbol native_geometric_decode_family_right_hom [C : Cat] (n p : τ Nat_grpd)
+ : τ (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (nerve_geometric_cube_cat C n) (CubicalLevel_cat C p)))
+≔ @comp_cat_fapp0 _ _ _
+    (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart)
+      (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C p) (CubicalLevel_cat C p)
+      (nerve_geometric_cube_decode C p))
+    (@fapp1_func (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) n p);
+
+symbol native_geometric_decode_family_hom_path [C : Cat] (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (nerve_geometric_cube_cat C n) (CubicalLevel_cat C p)))
+    (@native_geometric_decode_actual_left_hom C n p)
+    (@native_geometric_decode_family_right_hom C n p))
+≔ @eq_trans _ _ _ _ (@native_geometric_decode_actual_hom_path C n p)
+    (@eq_ap _ _
+      (λ H, @comp_cat_fapp0 _ _ _
+        (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart)
+          (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C p) (CubicalLevel_cat C p)
+          (nerve_geometric_cube_decode C p)) H)
+      _ _ (@eq_sym _ _ _ (@geometric_semicubical_nerve_hom_path C n p)));
+
+symbol native_geometric_encode_family_right_hom [C : Cat] (n p : τ Nat_grpd)
+ : τ (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (CubicalLevel_cat C n) (nerve_geometric_cube_cat C p)))
+≔ @comp_cat_fapp0 _ _ _
+    (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart)
+      (nerve_geometric_cube_cat C p) (CubicalLevel_cat C n) (nerve_geometric_cube_cat C n)
+      (nerve_geometric_cube_encode C n))
+    (@fapp1_func (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) n p);
+
+symbol native_geometric_encode_family_hom_path [C : Cat] (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (CubicalLevel_cat C n) (nerve_geometric_cube_cat C p)))
+    (@native_geometric_encode_actual_left_hom C n p)
+    (@native_geometric_encode_family_right_hom C n p))
+≔ @eq_trans _ _ _ _ (@native_geometric_encode_actual_hom_path C n p)
+    (@eq_ap _ _
+      (λ H, @comp_cat_fapp0 _ _ _
+        (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart)
+          (nerve_geometric_cube_cat C p) (CubicalLevel_cat C n) (nerve_geometric_cube_cat C n)
+          (nerve_geometric_cube_encode C n)) H)
+      _ _ (@eq_sym _ _ _ (@geometric_semicubical_nerve_hom_path C n p)));
+
+// The independent action was not installed as a competing runtime arrow fold.
+assertnot [C : Cat] [n p : τ Nat_grpd] (f : τ (CubeFaceCode p n)) ⊢
+ @geometric_semicubical_nerve_action C n p f ≡ @geometric_cube_face_func C p n f;
+
+// Neither the family observation nor comparison can erase the actual face map.
+assertnot [C : Cat] [n p : τ Nat_grpd] (f : τ (CubeFaceCode p n))
+ (H : τ (Functor (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C p))) ⊢
+ @geometric_semicubical_nerve_action_path C n p f
+ : τ (@= (Functor (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C p))
+    (@geometric_semicubical_nerve_action C n p f) H);
