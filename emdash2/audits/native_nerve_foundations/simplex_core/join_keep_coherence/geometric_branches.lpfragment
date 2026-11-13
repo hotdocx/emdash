@@ -1,0 +1,29 @@
+/* Independent whole branch/cross readbacks of the actual geometric map. */
+require open emdash.native_join_action_beta_controls;
+require open emdash.emdash3_2_simplex_shapes;
+
+symbol native_join_shape_left_path [S P : Cat] (j : τ (Functor S P))
+ : τ (@= (Functor Terminal_cat (Join_cat Terminal_cat P))
+    (@comp_cat_fapp0 Terminal_cat (Join_cat Terminal_cat S) (Join_cat Terminal_cat P)
+      (@join_map_func Terminal_cat S Terminal_cat P (@id_func Terminal_cat) j) (@join_fst_func Terminal_cat S))
+    (@join_fst_func Terminal_cat P))
+≔ @eq_refl _ _;
+
+symbol native_join_shape_right_path [S P : Cat] (j : τ (Functor S P))
+ : τ (@= (Functor S (Join_cat Terminal_cat P))
+    (@comp_cat_fapp0 S (Join_cat Terminal_cat S) (Join_cat Terminal_cat P)
+      (@join_map_func Terminal_cat S Terminal_cat P (@id_func Terminal_cat) j) (@join_snd_func Terminal_cat S))
+    (@comp_cat_fapp0 S P (Join_cat Terminal_cat P) (@join_snd_func Terminal_cat P) j))
+≔ @eq_refl _ _;
+
+// Whole internally natural cross datum, not a list of selected generators.
+assert [S P : Cat] (j : τ (Functor S P)) ⊢
+ @join_map_observe_cross Terminal_cat S (Join_cat Terminal_cat P)
+   (@join_map_func Terminal_cat S Terminal_cat P (@id_func Terminal_cat) j)
+ ≡ @join_map_cross_transf Terminal_cat S Terminal_cat P (@id_func Terminal_cat) j;
+
+assertnot [S P : Cat] (j k : τ (Functor S P)) ⊢ @native_join_shape_right_path S P j
+ : τ (@= (Functor S (Join_cat Terminal_cat P))
+    (@comp_cat_fapp0 S (Join_cat Terminal_cat S) (Join_cat Terminal_cat P)
+      (@join_map_func Terminal_cat S Terminal_cat P (@id_func Terminal_cat) j) (@join_snd_func Terminal_cat S))
+    (@comp_cat_fapp0 S P (Join_cat Terminal_cat P) (@join_snd_func Terminal_cat P) k));

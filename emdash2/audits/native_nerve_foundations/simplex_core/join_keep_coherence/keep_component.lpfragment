@@ -1,0 +1,34 @@
+/* Exact functor-level interpretation of the whole coefficient keep law. */
+require open emdash.native_keep_conditional;
+require open emdash.native_positive_join_first_face_component;
+
+symbol NativeJoinKeepComponentLaw [S P : Cat] (j : τ (Functor S P)) (C : Cat) : Grpd
+≔ @= (Functor (native_join_parameter_cat P C) (Functor_oplax_cat (native_join_cone_cat S) C))
+    (@comp_cat_fapp0 (native_join_parameter_cat P C)
+      (Functor_oplax_cat (native_join_cone_cat P) C) (Functor_oplax_cat (native_join_cone_cat S) C)
+      (@oplax_precomp_func (native_join_cone_cat S) (native_join_cone_cat P) C
+        (@join_map_func Terminal_cat S Terminal_cat P (@id_func Terminal_cat) j))
+      (native_join_realize_func P C))
+    (@comp_cat_fapp0 (native_join_parameter_cat P C) (native_join_parameter_cat S C)
+      (Functor_oplax_cat (native_join_cone_cat S) C)
+      (native_join_realize_func S C) (@native_negative_shape_reindex S P C j));
+
+symbol native_join_keep_component_from_core [S P : Cat] (j : τ (Functor S P))
+ (keep : τ (@NativeTerminalJoinKeepCoefficientLaw S P j)) (C : Cat)
+ : τ (@NativeJoinKeepComponentLaw S P j C)
+≔ @eq_trans _ _ _ _
+    (@eq_sym _ _ _ (@native_coefficient_restriction_component_path (native_join_cone_cat S) (native_join_cone_cat P)
+      (native_simplex_step_coeff (native_oplax_diagram_coeff P))
+      (@join_map_func Terminal_cat S Terminal_cat P (@id_func Terminal_cat) j) (native_join_realizer_cart P) C))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Hom NativeSimplexCoefficientCat (native_simplex_step_coeff (native_oplax_diagram_coeff P))
+          (native_oplax_diagram_coeff (native_join_cone_cat S)))
+        (Functor (native_join_parameter_cat P C) (Functor_oplax_cat (native_join_cone_cat S) C))
+        (λ U, @fapp1_fapp0 NativeSimplexCoefficientCat Cat_cat (native_simplex_coefficient_evaluate C)
+          (native_simplex_step_coeff (native_oplax_diagram_coeff P))
+          (native_oplax_diagram_coeff (native_join_cone_cat S)) U) _ _ keep)
+      (@functor_composition_path NativeSimplexCoefficientCat Cat_cat (native_simplex_coefficient_evaluate C)
+        (native_simplex_step_coeff (native_oplax_diagram_coeff P)) (native_simplex_step_coeff (native_oplax_diagram_coeff S))
+        (native_oplax_diagram_coeff (native_join_cone_cat S)) (native_join_realizer_cart S)
+        (@native_simplex_step_transfor (native_oplax_diagram_coeff P) (native_oplax_diagram_coeff S)
+          (@native_oplax_shape_reindex S P j))));

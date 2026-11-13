@@ -19,15 +19,28 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked; original triangle/three-cell readbacks are retained. | Native/geometric face compatibility and geometric coherence, augmentation and whole same-index assembly; raw higher diagnostics and production qualification. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
-Next simplicial slice: qualify the generic keep-face/shape compatibility
-and the walking-arrow-to-vertex coefficient boundary. The whole coefficient
-first-face law now handles all join-successor levels; it does not include the
-missing vertex case. Use the existing whole owners and the selected coherent
-join universality, keeping structural core fields distinct from derived
-comparisons. Then derive all-word compatibility, complete empty augmentation
-and assemble the whole comparison over the common index. Public vertex order
-and independent maps remain fixed. Required degeneracies follow these core
-comparison obligations.
+Next simplicial slice: qualify the zero/vertex coefficient interfaces,
+including the generic apex branch and walking-arrow unit/endpoints, while
+retaining the original constant-diagram encoder and encoded terminal source.
+The first-face and recursive keep steps are now available on their explicit
+coherent core. Use them to complete all-word compatibility, then empty
+augmentation and whole common-index assembly. Keep core fields distinct from
+derived nerve comparisons, and preserve the independent maps and public
+vertex order. Required degeneracies follow these core comparison obligations.
+
+NF-3S keep step, 2026-11-13: the [shape-coherence continuation](../emdash2/audits/native_nerve_foundations/simplex_core/join_keep_coherence/README.md)
+derives whole native base/fibre restriction laws and checks the geometric
+map's whole branch and natural cross data independently. Shape naturality of
+the selected terminal-join universality is then explicit core coherence,
+not inferred from those projections. From it, Step functoriality and a
+previous coefficient comparison, the recursive keep comparison is derived;
+its actual whole-functor evaluation retains the shape map. The 187-input
+combined scope passes in 614.749s / 1,315,408 KiB at 1200s/2GiB, preserving
+all 176 parent inputs, Ω and the exact parent warning inventory. Twelve extra
+reports in the first import order were reviewed by the combined run; no
+rules were changed or warnings suppressed. Next qualify vertex/unit
+coefficient compatibility, then complete the all-word induction. Augmentation,
+indexed assembly, degeneracies and later integration remain required.
 
 NF-3S coefficient first face, 2026-11-13: the [whole coefficient continuation](../emdash2/audits/native_nerve_foundations/simplex_core/join_coefficient_coherence/README.md)
 adds the generic right-branch coherence explicitly to the selected coherent

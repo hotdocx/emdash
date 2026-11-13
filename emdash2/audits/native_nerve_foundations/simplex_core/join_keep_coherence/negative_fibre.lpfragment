@@ -1,0 +1,71 @@
+/* Whole fibre/base naturality of the existing negative Sigma functor. */
+require open emdash.native_recursive_simplex_filler_functors;
+require open emdash.native_sigma_intro_projection_derived;
+require open emdash.native_sigma_negative_projection_comparison;
+require open emdash.native_sigma_base_elimination;
+
+symbol native_negative_map_path [K : Cat] (E D : τ (Catd K))
+ (U : τ (@StrictTransfor K Cat_cart E D))
+ : τ (@= (Functor (fapp0 (native_negative_sigma_coeff K) E) (fapp0 (native_negative_sigma_coeff K) D))
+    (@fapp1_fapp0 (Functor_cart_cat K Cat_cart) Cat_cart (native_negative_sigma_coeff K) E D U)
+    (@TotalOp_func (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K E))
+      (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K D))
+      (@sigma_map_func (CoAbove2_cat K) (@TotalOp_catd K E) (@TotalOp_catd K D)
+        (@strict_transfor _ _ _ _ (@TotalOp_funcd K E D U)))))
+≔ @eq_refl _ _;
+
+symbol native_negative_fibre_naturality [K : Cat] (E D : τ (Catd K))
+ (U : τ (@StrictTransfor K Cat_cart E D)) (k : τ (Obj K))
+ : τ (@= (Functor (Fibre_cat E k) (fapp0 (native_negative_sigma_coeff K) D))
+    (@comp_cat_fapp0 (Fibre_cat E k) (fapp0 (native_negative_sigma_coeff K) E)
+      (fapp0 (native_negative_sigma_coeff K) D)
+      (@fapp1_fapp0 (Functor_cart_cat K Cat_cart) Cat_cart (native_negative_sigma_coeff K) E D U)
+      (@native_negative_fibre_func K E k))
+    (@comp_cat_fapp0 (Fibre_cat E k) (Fibre_cat D k) (fapp0 (native_negative_sigma_coeff K) D)
+      (@native_negative_fibre_func K D k) (@Fibre_func K E D (@strict_transfor K Cat_cart E D U) k)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (fapp0 (native_negative_sigma_coeff K) E) (fapp0 (native_negative_sigma_coeff K) D))
+      (Functor (Fibre_cat E k) (fapp0 (native_negative_sigma_coeff K) D))
+      (λ V, @comp_cat_fapp0 (Fibre_cat E k) (fapp0 (native_negative_sigma_coeff K) E)
+        (fapp0 (native_negative_sigma_coeff K) D) V (@native_negative_fibre_func K E k))
+      _ _ (@native_negative_map_path K E D U))
+    (@eq_trans _ _ _ _
+      (@eq_sym _ _ _ (@native_total_dual_composition_path (TotalOp_cat (Fibre_cat E k))
+        (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K E)) (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K D))
+        (@sigma_map_func (CoAbove2_cat K) (@TotalOp_catd K E) (@TotalOp_catd K D)
+          (@strict_transfor _ _ _ _ (@TotalOp_funcd K E D U)))
+        (@sigma_intro_tapp0_func (CoAbove2_cat K) (@TotalOp_catd K E) k)))
+      (@eq_trans _ _ _ _
+        (@eq_ap (Functor (TotalOp_cat (Fibre_cat E k)) (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K D)))
+          (Functor (Fibre_cat E k) (fapp0 (native_negative_sigma_coeff K) D))
+          (λ V, @TotalOp_func (TotalOp_cat (Fibre_cat E k)) (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K D)) V)
+          _ _ (@native_sigma_intro_component_path (CoAbove2_cat K) (@TotalOp_catd K E) (@TotalOp_catd K D)
+            (@TotalOp_funcd K E D U) k))
+        (@native_total_dual_composition_path (TotalOp_cat (Fibre_cat E k)) (TotalOp_cat (Fibre_cat D k))
+          (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K D))
+          (@sigma_intro_tapp0_func (CoAbove2_cat K) (@TotalOp_catd K D) k)
+          (@TotalOp_func (Fibre_cat E k) (Fibre_cat D k) (@Fibre_func K E D (@strict_transfor K Cat_cart E D U) k)))));
+
+symbol native_negative_map_base_path [K : Cat] (E D : τ (Catd K))
+ (U : τ (@StrictTransfor K Cat_cart E D))
+ : τ (@= (Functor (fapp0 (native_negative_sigma_coeff K) E) (Op_cat K))
+    (@comp_cat_fapp0 (fapp0 (native_negative_sigma_coeff K) E) (fapp0 (native_negative_sigma_coeff K) D)
+      (Op_cat K) (@native_negative_base_func K D)
+      (@fapp1_fapp0 (Functor_cart_cat K Cat_cart) Cat_cart (native_negative_sigma_coeff K) E D U))
+    (@native_negative_base_func K E))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (fapp0 (native_negative_sigma_coeff K) E) (fapp0 (native_negative_sigma_coeff K) D))
+      (Functor (fapp0 (native_negative_sigma_coeff K) E) (Op_cat K))
+      (λ V, @comp_cat_fapp0 (fapp0 (native_negative_sigma_coeff K) E) (fapp0 (native_negative_sigma_coeff K) D)
+        (Op_cat K) (@native_negative_base_func K D) V) _ _ (@native_negative_map_path K E D U))
+    (@eq_trans _ _ _ _
+      (@eq_sym _ _ _ (@native_total_dual_composition_path (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K E))
+        (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K D)) (CoAbove2_cat K)
+        (@Sigma_proj1_func (CoAbove2_cat K) (@TotalOp_catd K D))
+        (@sigma_map_func (CoAbove2_cat K) (@TotalOp_catd K E) (@TotalOp_catd K D)
+          (@strict_transfor _ _ _ _ (@TotalOp_funcd K E D U)))))
+      (@eq_ap (Functor (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K E)) (CoAbove2_cat K))
+        (Functor (fapp0 (native_negative_sigma_coeff K) E) (Op_cat K))
+        (λ V, @TotalOp_func (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K E)) (CoAbove2_cat K) V)
+        _ _ (@native_sigma_map_base_path (CoAbove2_cat K) (@TotalOp_catd K E) (@TotalOp_catd K D)
+          (@strict_transfor _ _ _ _ (@TotalOp_funcd K E D U)))));

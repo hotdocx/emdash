@@ -1,0 +1,9 @@
+/* Coherent terminal-join universality under strict shape reindexing.
+   This is an explicit generic core field, not a consequence inferred from
+   object/fibre observations and not a simplex-code comparison axiom.
+   It asserts no action on lax transformations between shape maps. */
+require open emdash.native_terminal_join_right_core;
+require open emdash.native_terminal_join_keep_type;
+
+constant symbol native_terminal_join_keep_coefficient_coherence [S P : Cat]
+ (j : τ (Functor S P)) : τ (@NativeTerminalJoinKeepCoefficientLaw S P j);

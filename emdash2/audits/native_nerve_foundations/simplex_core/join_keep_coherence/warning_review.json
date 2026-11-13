@@ -1,0 +1,22 @@
+{
+  "schema": "emdash-native-join-keep-warning-review-v1",
+  "parentReceipt": "20261113T162705Z-b37d50c942c749aba4e31d5a87a8dfa2",
+  "focusedReceipt": "20261113T175303Z-975ddf6a8b2b4775872a2711045da35c",
+  "combinedReceipt": "20261113T181044Z-ec24d26741ca4637947c5102494caeaa",
+  "parentInputsUnchanged": true,
+  "parentInputCount": 176,
+  "combinedInputCount": 187,
+  "focusedCategories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 2923
+  },
+  "combinedCategories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 2911
+  },
+  "combinedRuleFamiliesMatchParent": true,
+  "combinedTermHeadsMatchParent": true,
+  "combinedLocationsMatchParent": true,
+  "parserIssues": {},
+  "disposition": "Twelve extra reports in the first import order disappear when the established parent order is retained. No source edit or warning suppression was used; no new rewrite/unification rule is introduced. The unchanged inherited warnings are not a global confluence certificate."
+}

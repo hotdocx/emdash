@@ -25,6 +25,20 @@ original higher reconstruction. Its rules remain unselected. The whole native
 negative-index map U_t recorded there remains required; the PathOut-cone
 continuation below supplies a separate whole-data input for tracing the graph.
 
+NF-3S keep step, 2026-11-13: the [shape-coherence continuation](../emdash2/audits/native_nerve_foundations/simplex_core/join_keep_coherence/README.md)
+derives whole native base/fibre restriction laws and checks the geometric
+map's whole branch and natural cross data independently. Shape naturality of
+the selected terminal-join universality is then explicit core coherence,
+not inferred from those projections. From it, Step functoriality and a
+previous coefficient comparison, the recursive keep comparison is derived;
+its actual whole-functor evaluation retains the shape map. The 187-input
+combined scope passes in 614.749s / 1,315,408 KiB at 1200s/2GiB, preserving
+all 176 parent inputs, Ω and the exact parent warning inventory. Twelve extra
+reports in the first import order were reviewed by the combined run; no
+rules were changed or warnings suppressed. Next qualify vertex/unit
+coefficient compatibility, then complete the all-word induction. Augmentation,
+indexed assembly, degeneracies and later integration remain required.
+
 NF-3S coefficient first face, 2026-11-13: the [whole coefficient continuation](../emdash2/audits/native_nerve_foundations/simplex_core/join_coefficient_coherence/README.md)
 adds the generic right-branch coherence explicitly to the selected coherent
 join core; it is not inferred from component equality. The independent

@@ -1,0 +1,4 @@
+/* Preserve the established coefficient import order while checking the new
+   keep proofs and their independent action observations in the same scope. */
+require open emdash.native_join_coefficient_qualification;
+require open emdash.native_keep_qualification;

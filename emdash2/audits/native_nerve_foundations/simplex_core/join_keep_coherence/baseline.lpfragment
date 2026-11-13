@@ -1,0 +1,12 @@
+/* Independent action checks and absent reflexivity before the core field. */
+require open emdash.native_keep_independent;
+require open emdash.native_keep_component;
+
+assertnot [S P : Cat] (j : τ (Functor S P)) ⊢
+ @eq_refl _ (@comp_fapp0 NativeSimplexCoefficientCat
+    (native_simplex_step_coeff (native_oplax_diagram_coeff P))
+    (native_simplex_step_coeff (native_oplax_diagram_coeff S))
+    (native_oplax_diagram_coeff (native_join_cone_cat S)) (native_join_realizer_cart S)
+    (@native_simplex_step_transfor (native_oplax_diagram_coeff P) (native_oplax_diagram_coeff S)
+      (@native_oplax_shape_reindex S P j)))
+ : τ (@NativeTerminalJoinKeepCoefficientLaw S P j);
