@@ -1,0 +1,168 @@
+/* Whole negative-Sigma target comparison, assembled from the proved
+   positive target law, duality naturality and actual duality cancellation. */
+require open emdash.native_cartesian_total_paths;
+require open emdash.native_duality_cancellation_paths;
+require open emdash.native_sigma_negative_projection_comparison;
+require open emdash.native_recursive_simplex_step;
+
+// Actual negative total target of a Cartesian cocone; no proof is input.
+symbol native_negative_target_func [K B : Cat] (E : τ (Catd K))
+ (U : τ (@StrictTransfor K Cat_cart E (@Const_catd K B)))
+ : τ (Functor (fapp0 (native_negative_sigma_coeff K) E) B)
+≔ @TotalOp_func (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K E)) (TotalOp_cat B)
+    (@sigma_const_target_func (CoAbove2_cat K) (@TotalOp_catd K E) (TotalOp_cat B)
+      (@strict_transfor _ _ _ _ (@TotalOp_funcd K E (@Const_catd K B) U)));
+
+// Readable aliases for the four existing families/maps in the square.
+// No rewrite or unification rule uses these alias heads.
+symbol native_target_dual_source [K : Cat] (S : Cat) (E : τ (Catd K)) : τ (Catd (CoAbove2_cat K))
+≔ @TotalOp_catd K (@native_sigma_diagram_family K S E);
+symbol native_target_dual_middle [K : Cat] (S : Cat) (E : τ (Catd K)) : τ (Catd (CoAbove2_cat K))
+≔ @native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K E);
+
+symbol native_target_dual_map [K B : Cat] (S : Cat) (E : τ (Catd K))
+ (U : τ (@StrictTransfor K Cat_cart E (@Const_catd K B)))
+ : τ (@StrictTransfor (CoAbove2_cat K) Cat_cart
+    (@native_target_dual_source K S E) (@Const_catd (CoAbove2_cat K) (TotalOp_cat (Functor_oplax_cat S B))))
+≔ @TotalOp_funcd K (@native_sigma_diagram_family K S E) (@Const_catd K (Functor_oplax_cat S B))
+    (@native_coeff_image_cart K (native_oplax_diagram_coeff S) E (@Const_catd K B) U);
+
+symbol native_target_middle_map [K B : Cat] (S : Cat) (E : τ (Catd K))
+ (U : τ (@StrictTransfor K Cat_cart E (@Const_catd K B)))
+ : τ (@StrictTransfor (CoAbove2_cat K) Cat_cart
+    (@native_target_dual_middle K S E)
+    (@Const_catd (CoAbove2_cat K) (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))))
+≔ @native_coeff_image_cart (CoAbove2_cat K) (native_oplax_diagram_coeff (TotalOp_cat S))
+    (@TotalOp_catd K E) (@Const_catd (CoAbove2_cat K) (TotalOp_cat B))
+    (@TotalOp_funcd K E (@Const_catd K B) U);
+
+// The entire cocone comparison, before totalization.
+symbol native_dual_target_cocone_path [K B : Cat] (S : Cat) (E : τ (Catd K))
+ (U : τ (@StrictTransfor K Cat_cart E (@Const_catd K B)))
+ : τ (@= (@StrictTransfor (CoAbove2_cat K) Cat_cart
+      (@native_target_dual_source K S E)
+      (@Const_catd (CoAbove2_cat K) (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))))
+    (@comp_fapp0 (Functor_cart_cat (CoAbove2_cat K) Cat_cart)
+      (@native_target_dual_source K S E) (@native_target_dual_middle K S E)
+      (@Const_catd (CoAbove2_cat K) (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B)))
+      (@native_target_middle_map K B S E U) (@native_oplax_total_dual_family K S E))
+    (@comp_fapp0 (Functor_cart_cat (CoAbove2_cat K) Cat_cart)
+      (@native_target_dual_source K S E)
+      (@Const_catd (CoAbove2_cat K) (TotalOp_cat (Functor_oplax_cat S B)))
+      (@Const_catd (CoAbove2_cat K) (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B)))
+      (@Const_transf (CoAbove2_cat K) Cat_cart (TotalOp_cat (Functor_oplax_cat S B))
+        (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B)) (native_oplax_total_dual S B))
+      (@native_target_dual_map K B S E U)))
+≔ @eq_trans _ _ _ _ (@eq_sym _ _ _ (@native_dual_coeff_family_naturality K S E (@Const_catd K B) U))
+    (@eq_ap (@StrictTransfor (CoAbove2_cat K) Cat_cart
+        (@Const_catd (CoAbove2_cat K) (TotalOp_cat (Functor_oplax_cat S B)))
+        (@Const_catd (CoAbove2_cat K) (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))))
+      (@StrictTransfor (CoAbove2_cat K) Cat_cart (@native_target_dual_source K S E)
+        (@Const_catd (CoAbove2_cat K) (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))))
+      (λ V, @comp_fapp0 (Functor_cart_cat (CoAbove2_cat K) Cat_cart)
+        (@native_target_dual_source K S E)
+        (@Const_catd (CoAbove2_cat K) (TotalOp_cat (Functor_oplax_cat S B)))
+        (@Const_catd (CoAbove2_cat K) (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B)))
+        V (@native_target_dual_map K B S E U))
+      _ _ (native_duality_constant_family_path K S B));
+
+symbol native_dual_target_inner_path [K B : Cat] (S : Cat) (E : τ (Catd K))
+ (U : τ (@StrictTransfor K Cat_cart E (@Const_catd K B)))
+ : τ (@= (Functor (@Sigma_cat (CoAbove2_cat K) (@native_target_dual_source K S E))
+      (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B)))
+    (@comp_cat_fapp0 (@Sigma_cat (CoAbove2_cat K) (@native_target_dual_source K S E))
+      (@Sigma_cat (CoAbove2_cat K) (@native_target_dual_middle K S E))
+      (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))
+      (@sigma_const_target_func (CoAbove2_cat K) (@native_target_dual_middle K S E)
+        (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))
+        (@strict_transfor _ _ _ _ (@native_target_middle_map K B S E U)))
+      (@sigma_map_func (CoAbove2_cat K) (@native_target_dual_source K S E) (@native_target_dual_middle K S E)
+        (@strict_transfor _ _ _ _ (@native_oplax_total_dual_family K S E))))
+    (@comp_cat_fapp0 (@Sigma_cat (CoAbove2_cat K) (@native_target_dual_source K S E))
+      (TotalOp_cat (Functor_oplax_cat S B)) (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))
+      (native_oplax_total_dual S B)
+      (@sigma_const_target_func (CoAbove2_cat K) (@native_target_dual_source K S E)
+        (TotalOp_cat (Functor_oplax_cat S B)) (@strict_transfor _ _ _ _ (@native_target_dual_map K B S E U)))))
+≔ @eq_trans _ _ _ _
+    (@eq_sym _ _ _ (@native_cart_total_premap_path (CoAbove2_cat K)
+      (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))
+      (@native_target_dual_source K S E) (@native_target_dual_middle K S E)
+      (@native_target_middle_map K B S E U) (@native_oplax_total_dual_family K S E)))
+    (@eq_trans _ _ _ _
+      (@eq_ap (@StrictTransfor (CoAbove2_cat K) Cat_cart (@native_target_dual_source K S E)
+          (@Const_catd (CoAbove2_cat K) (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))))
+        (Functor (@Sigma_cat (CoAbove2_cat K) (@native_target_dual_source K S E))
+          (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B)))
+        (λ V, @sigma_const_target_func (CoAbove2_cat K) (@native_target_dual_source K S E)
+          (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B)) (@strict_transfor _ _ _ _ V))
+        _ _ (@native_dual_target_cocone_path K B S E U))
+      (@native_cart_total_postcomp_path (CoAbove2_cat K)
+        (TotalOp_cat (Functor_oplax_cat S B)) (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))
+        (@native_target_dual_source K S E) (@native_target_dual_map K B S E U) (native_oplax_total_dual S B)));
+
+// Cancellation is applied to the actual composed maps, not to their objects.
+symbol native_negative_target_cancel_path [S B X : Cat]
+ (q : τ (Functor X (TotalOp_cat (Functor_oplax_cat S B))))
+ : τ (@= (Functor (TotalOp_cat X) (Functor_oplax_cat S B))
+    (@comp_cat_fapp0 (TotalOp_cat X)
+      (TotalOp_cat (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))) (Functor_oplax_cat S B)
+      (native_oplax_total_dual (TotalOp_cat S) (TotalOp_cat B))
+      (@TotalOp_func X (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))
+        (@comp_cat_fapp0 X (TotalOp_cat (Functor_oplax_cat S B))
+          (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B)) (native_oplax_total_dual S B) q)))
+    (@TotalOp_func X (TotalOp_cat (Functor_oplax_cat S B)) q))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (TotalOp_cat X) (TotalOp_cat (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))))
+      (Functor (TotalOp_cat X) (Functor_oplax_cat S B))
+      (λ V, @comp_cat_fapp0 (TotalOp_cat X)
+        (TotalOp_cat (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))) (Functor_oplax_cat S B)
+        (native_oplax_total_dual (TotalOp_cat S) (TotalOp_cat B)) V)
+      _ _ (@native_total_dual_composition_path X (TotalOp_cat (Functor_oplax_cat S B))
+        (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B)) (native_oplax_total_dual S B) q))
+    (@eq_ap (Functor (Functor_oplax_cat S B) (Functor_oplax_cat S B))
+      (Functor (TotalOp_cat X) (Functor_oplax_cat S B))
+      (λ V, @comp_cat_fapp0 (TotalOp_cat X) (Functor_oplax_cat S B) (Functor_oplax_cat S B)
+        V (@TotalOp_func X (TotalOp_cat (Functor_oplax_cat S B)) q))
+      _ _ (native_diagram_total_dual_involution_path S B));
+
+symbol native_negative_coeff_target_path [K B : Cat] (S : Cat) (E : τ (Catd K))
+ (U : τ (@StrictTransfor K Cat_cart E (@Const_catd K B)))
+ : τ (@= (Functor (fapp0 (native_negative_sigma_coeff K) (@native_sigma_diagram_family K S E))
+      (Functor_oplax_cat S B))
+    (@comp_cat_fapp0 (fapp0 (native_negative_sigma_coeff K) (@native_sigma_diagram_family K S E))
+      (Functor_oplax_cat S (fapp0 (native_negative_sigma_coeff K) E)) (Functor_oplax_cat S B)
+      (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff S)
+        (fapp0 (native_negative_sigma_coeff K) E) B (@native_negative_target_func K B E U))
+      (@native_negative_diagram_total K S E))
+    (@native_negative_target_func K (Functor_oplax_cat S B) (@native_sigma_diagram_family K S E)
+      (@native_coeff_image_cart K (native_oplax_diagram_coeff S) E (@Const_catd K B) U)))
+≔ @eq_trans _ _ _ _
+    (@native_negative_projection_transport_path S
+      (@Sigma_cat (CoAbove2_cat K) (@native_target_dual_source K S E))
+      (@Sigma_cat (CoAbove2_cat K) (@native_target_dual_middle K S E))
+      (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K E)) (TotalOp_cat B)
+      (@sigma_map_func (CoAbove2_cat K) (@native_target_dual_source K S E) (@native_target_dual_middle K S E)
+        (@strict_transfor _ _ _ _ (@native_oplax_total_dual_family K S E)))
+      (@native_sigma_diagram_total (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K E))
+      (@sigma_const_target_func (CoAbove2_cat K) (@TotalOp_catd K E) (TotalOp_cat B)
+        (@strict_transfor _ _ _ _ (@TotalOp_funcd K E (@Const_catd K B) U)))
+      (@sigma_const_target_func (CoAbove2_cat K) (@native_target_dual_middle K S E)
+        (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))
+        (@strict_transfor _ _ _ _ (@native_target_middle_map K B S E U)))
+      (@native_sigma_cart_coeff_target_path (CoAbove2_cat K) (TotalOp_cat B)
+        (native_oplax_diagram_coeff (TotalOp_cat S)) (@TotalOp_catd K E)
+        (@TotalOp_funcd K E (@Const_catd K B) U)))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor (@Sigma_cat (CoAbove2_cat K) (@native_target_dual_source K S E))
+          (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B)))
+        (Functor (fapp0 (native_negative_sigma_coeff K) (@native_sigma_diagram_family K S E))
+          (Functor_oplax_cat S B))
+        (λ V, @comp_cat_fapp0 (fapp0 (native_negative_sigma_coeff K) (@native_sigma_diagram_family K S E))
+          (TotalOp_cat (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))) (Functor_oplax_cat S B)
+          (native_oplax_total_dual (TotalOp_cat S) (TotalOp_cat B))
+          (@TotalOp_func (@Sigma_cat (CoAbove2_cat K) (@native_target_dual_source K S E))
+            (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B)) V))
+        _ _ (@native_dual_target_inner_path K B S E U))
+      (@native_negative_target_cancel_path S B (@Sigma_cat (CoAbove2_cat K) (@native_target_dual_source K S E))
+        (@sigma_const_target_func (CoAbove2_cat K) (@native_target_dual_source K S E)
+          (TotalOp_cat (Functor_oplax_cat S B)) (@strict_transfor _ _ _ _ (@native_target_dual_map K B S E U)))));

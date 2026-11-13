@@ -25,6 +25,19 @@ original higher reconstruction. Its rules remain unselected. The whole native
 negative-index map U_t recorded there remains required; the PathOut-cone
 continuation below supplies a separate whole-data input for tracing the graph.
 
+NF-3S native right branch, 2026-11-13: the [negative target/deletion proof](../emdash2/audits/native_nerve_foundations/simplex_core/join_native_deletion/README.md)
+now derives the complete join right-restriction equation with the original
+native apex-deletion functor, for arbitrary S and C. Positive Sigma/coefficient
+naturality, duality-family naturality and cancellation are explicit proofs;
+four generic Sigma/duality constructor coherences are documented as core
+agreements. No simplex-face equation or operational proof payload is added.
+The 199-input coupled check passes in 549.849s / 1,384,212 KiB at the existing
+1200s/2GiB profile. All 179 parent inputs remain; only the two copied owners
+change. The Ω readback and mapped warning inventory are unchanged. Whole
+coefficient coherence, keep-face/all-word compatibility, augmentation and
+indexed assembly remain open; this is not production promotion or a full
+nerve equivalence.
+
 NF-3S join branches, 2026-11-13: the [whole branch comparison](../emdash2/audits/native_nerve_foundations/simplex_core/join_face_comparison/README.md)
 checks both restrictions of the existing terminal-join realizer for arbitrary
 shape S and coefficient C. Generic parameter beta is derived; its application

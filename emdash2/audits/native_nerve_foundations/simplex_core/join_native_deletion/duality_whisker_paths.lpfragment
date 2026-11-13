@@ -1,0 +1,63 @@
+/* Stage ordinary action of a composite before a structural whole fold. */
+require open emdash.emdash3_2;
+
+symbol native_composite_functor_action_path [A B C : Cat]
+ (G : τ (Functor B C)) (F : τ (Functor A B))
+ (x y : τ (Obj A)) (p : τ (Hom A x y))
+ : τ (@= (Hom C (fapp0 G (fapp0 F x)) (fapp0 G (fapp0 F y)))
+    (@fapp1_fapp0 A C (@comp_cat_fapp0 A B C G F) x y p)
+    (@fapp1_fapp0 B C G (fapp0 F x) (fapp0 F y) (@fapp1_fapp0 A B F x y p)))
+≔ @eq_refl _ _;
+
+// The existing total-family formation is an actual composite. Its action
+// is exposed using the generic theorem before that whole composite folds.
+symbol native_total_family_action_path [K : Cat] (E D : τ (Catd K))
+ (U : τ (@StrictTransfor K Cat_cart E D))
+ : τ (@= (@StrictTransfor (CoAbove2_cat K) Cat_cart (@TotalOp_catd K E) (@TotalOp_catd K D))
+    (@TotalOp_funcd K E D U)
+    (@fapp1_fapp0 (Functor_cart_cat (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+      (Functor_cart_cat (CoAbove2_cat K) Cat_cart)
+      (@comp_cat_cov_cart_func (CoAbove2_cat K) (CoAbove2_cat Cat_cart) Cat_cart total_op_cart)
+      (@CoAbove2_func K Cat_cart E) (@CoAbove2_func K Cat_cart D)
+      (@CoAbove2_transf K Cat_cart E D U)))
+≔ @native_composite_functor_action_path
+    (CoAbove2_cat (Functor_cart_cat K Cat_cart))
+    (Functor_cart_cat (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+    (Functor_cart_cat (CoAbove2_cat K) Cat_cart)
+    (@comp_cat_cov_cart_func (CoAbove2_cat K) (CoAbove2_cat Cat_cart) Cat_cart total_op_cart)
+    (CoAbove2_func_func K Cat_cart) E D U;
+
+// Cartesian postcomposition by GH is the composite of the existing two
+// whole postcomposition functors. Its action therefore factors as follows.
+symbol native_cart_post_composite_action_path [K A B C : Cat]
+ (G : τ (Functor B C)) (F : τ (Functor A B)) (E D : τ (Functor K A))
+ (U : τ (@StrictTransfor K A E D))
+ : τ (@= (@StrictTransfor K C
+      (@comp_cat_fapp0 K A C (@comp_cat_fapp0 A B C G F) E)
+      (@comp_cat_fapp0 K A C (@comp_cat_fapp0 A B C G F) D))
+    (@fapp1_fapp0 (Functor_cart_cat K A) (Functor_cart_cat K C)
+      (@comp_cat_cov_cart_func K A C (@comp_cat_fapp0 A B C G F)) E D U)
+    (@fapp1_fapp0 (Functor_cart_cat K B) (Functor_cart_cat K C)
+      (@comp_cat_cov_cart_func K B C G)
+      (@comp_cat_fapp0 K A B F E) (@comp_cat_fapp0 K A B F D)
+      (@fapp1_fapp0 (Functor_cart_cat K A) (Functor_cart_cat K B)
+        (@comp_cat_cov_cart_func K A B F) E D U)))
+≔ @native_composite_functor_action_path
+    (Functor_cart_cat K A) (Functor_cart_cat K B) (Functor_cart_cat K C)
+    (@comp_cat_cov_cart_func K B C G) (@comp_cat_cov_cart_func K A B F) E D U;
+
+// Check the remaining primitive-duality/whiskering comparison independently.
+symbol native_above2_post_action_path [K B C : Cat]
+ (H : τ (Functor B C)) (E D : τ (Functor K B))
+ (U : τ (@StrictTransfor K B E D))
+ : τ (@= (@StrictTransfor (CoAbove2_cat K) (CoAbove2_cat C)
+      (@CoAbove2_func K C (@comp_cat_fapp0 K B C H E))
+      (@CoAbove2_func K C (@comp_cat_fapp0 K B C H D)))
+    (@CoAbove2_transf K C (@comp_cat_fapp0 K B C H E) (@comp_cat_fapp0 K B C H D)
+      (@fapp1_fapp0 (Functor_cart_cat K B) (Functor_cart_cat K C)
+        (@comp_cat_cov_cart_func K B C H) E D U))
+    (@fapp1_fapp0 (Functor_cart_cat (CoAbove2_cat K) (CoAbove2_cat B))
+      (Functor_cart_cat (CoAbove2_cat K) (CoAbove2_cat C))
+      (@comp_cat_cov_cart_func (CoAbove2_cat K) (CoAbove2_cat B) (CoAbove2_cat C) (@CoAbove2_func B C H))
+      (@CoAbove2_func K B E) (@CoAbove2_func K B D) (@CoAbove2_transf K B E D U)))
+≔ @eq_refl _ _;

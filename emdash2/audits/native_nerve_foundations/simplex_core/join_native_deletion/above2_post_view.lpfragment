@@ -1,0 +1,14 @@
+// Primitive above-two duality respects fixed Cartesian postwhiskering.
+// This is explicit whole-transformation coherence, at the duality owner.
+// Both runtime owners stay stable; every actual functor and cell is retained.
+// The identity guards select ordinary Cartesian composition, not an arbitrary
+// blended Hom functor or ambient lax transformation.
+// lhs-audit: keep Cat_cart -- the two Hom actions use Cartesian coefficients.
+unif_rule @CoAbove2_transf _ _ _ _
+    (@hom_postcomp_fapp1_fapp0 Cat_cart Cat_cart $I $K $B $C $H $E $D $U)
+  ≡ @hom_postcomp_fapp1_fapp0 Cat_cart Cat_cart $J _ _ _ $RH $RE $RD
+      (@CoAbove2_transf _ _ $E0 $D0 $U0)
+  ↪ [ $I ≡ @id Cat_cat Cat_cart; $J ≡ @id Cat_cat Cat_cart;
+      $RH ≡ @CoAbove2_func $B $C $H;
+      $RE ≡ @CoAbove2_func $K $B $E; $RD ≡ @CoAbove2_func $K $B $D;
+      $E0 ≡ $E; $D0 ≡ $D; $U0 ≡ $U ];

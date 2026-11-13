@@ -1,0 +1,56 @@
+/* Ordinary totalization of actual Cartesian family maps. */
+require open emdash.native_sigma_coeff_strict_target;
+require open emdash.native_dual_coeff_family_naturality;
+
+symbol native_cart_family_comp_include_path [K : Cat] (E M D : τ (Catd K))
+ (V : τ (@StrictTransfor K Cat_cart M D)) (U : τ (@StrictTransfor K Cat_cart E M))
+ : τ (@= (@Functord K E D)
+    (@comp_fapp0 (Catd_cat K) E M D (@strict_transfor K Cat_cart M D V) (@strict_transfor K Cat_cart E M U))
+    (@strict_transfor K Cat_cart E D (@comp_fapp0 (Functor_cart_cat K Cat_cart) E M D V U)))
+≔ @eq_refl _ _;
+
+symbol native_cart_total_premap_path [K B : Cat] (E D : τ (Catd K))
+ (V : τ (@StrictTransfor K Cat_cart D (@Const_catd K B))) (U : τ (@StrictTransfor K Cat_cart E D))
+ : τ (@= (Functor (@Sigma_cat K E) B)
+    (@sigma_const_target_func K E B (@strict_transfor K Cat_cart E (@Const_catd K B)
+      (@comp_fapp0 (Functor_cart_cat K Cat_cart) E D (@Const_catd K B) V U)))
+    (@comp_cat_fapp0 (@Sigma_cat K E) (@Sigma_cat K D) B
+      (@sigma_const_target_func K D B (@strict_transfor K Cat_cart D (@Const_catd K B) V))
+      (@sigma_map_func K E D (@strict_transfor K Cat_cart E D U))))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (@Functord K E (@Const_catd K B)) (Functor (@Sigma_cat K E) B)
+      (λ W, @sigma_const_target_func K E B W) _ _
+      (@eq_sym _ _ _ (@native_cart_family_comp_include_path K E D (@Const_catd K B) V U)))
+    (@native_positive_total_premap_path K B E D
+      (@strict_transfor K Cat_cart D (@Const_catd K B) V) (@strict_transfor K Cat_cart E D U));
+
+symbol native_cart_total_postcomp_path [K A B : Cat] (E : τ (Catd K))
+ (U : τ (@StrictTransfor K Cat_cart E (@Const_catd K A))) (F : τ (Functor A B))
+ : τ (@= (Functor (@Sigma_cat K E) B)
+    (@sigma_const_target_func K E B (@strict_transfor K Cat_cart E (@Const_catd K B)
+      (@comp_fapp0 (Functor_cart_cat K Cat_cart) E (@Const_catd K A) (@Const_catd K B)
+        (@Const_transf K Cat_cart A B F) U)))
+    (@comp_cat_fapp0 (@Sigma_cat K E) A B F
+      (@sigma_const_target_func K E A (@strict_transfor K Cat_cart E (@Const_catd K A) U))))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (@Functord K E (@Const_catd K B)) (Functor (@Sigma_cat K E) B)
+      (λ W, @sigma_const_target_func K E B W) _ _
+      (@eq_sym _ _ _ (@native_cart_family_comp_include_path K E (@Const_catd K A) (@Const_catd K B)
+        (@Const_transf K Cat_cart A B F) U)))
+    (@native_positive_total_postcomp_path K A B E (@strict_transfor K Cat_cart E (@Const_catd K A) U) F);
+
+symbol native_sigma_cart_coeff_target_path [K B : Cat] (H : τ (Functor Cat_cart Cat_cart))
+ (E : τ (Catd K)) (U : τ (@StrictTransfor K Cat_cart E (@Const_catd K B)))
+ : τ (@= (Functor (@Sigma_cat K (@native_sigma_coeff_family K H E)) (fapp0 H B))
+    (@comp_cat_fapp0 (@Sigma_cat K (@native_sigma_coeff_family K H E)) (fapp0 H (@Sigma_cat K E)) (fapp0 H B)
+      (@fapp1_fapp0 Cat_cart Cat_cart H (@Sigma_cat K E) B
+        (@sigma_const_target_func K E B (@strict_transfor K Cat_cart E (@Const_catd K B) U)))
+      (@native_sigma_coeff_total K H E))
+    (@sigma_const_target_func K (@native_sigma_coeff_family K H E) (fapp0 H B)
+      (@strict_transfor K Cat_cart (@native_sigma_coeff_family K H E) (@Const_catd K (fapp0 H B))
+        (@native_coeff_image_cart K H E (@Const_catd K B) U))))
+≔ @eq_trans _ _ _ _ (@native_sigma_coeff_target_path K B H E U)
+    (@eq_ap (@Functord K (@native_sigma_coeff_family K H E) (@Const_catd K (fapp0 H B)))
+      (Functor (@Sigma_cat K (@native_sigma_coeff_family K H E)) (fapp0 H B))
+      (λ V, @sigma_const_target_func K (@native_sigma_coeff_family K H E) (fapp0 H B) V)
+      _ _ (@eq_sym _ _ _ (@native_coeff_image_cart_include_path K H E (@Const_catd K B) U)));

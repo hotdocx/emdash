@@ -1,0 +1,41 @@
+/* Independent action and noncollapse checks for constant-fibre target beta. */
+require open emdash.native_sigma_intro_constant_target;
+
+assert [K B : Cat] (k : τ (Obj K)) (u : τ (Obj B)) ⊢
+ fapp0 (@Product_projR_func K B)
+   (fapp0 (@sigma_intro_tapp0_func K (@Const_catd K B) k) u) ≡ u;
+
+assert [K B : Cat] (k : τ (Obj K)) (u v : τ (Obj B)) (a : τ (Hom B u v)) ⊢
+ @fapp1_fapp0 (Product_cat K B) B (@Product_projR_func K B)
+   (@Struct_sigma (Obj K) (λ _ : τ (Obj K), Obj B) k u)
+   (@Struct_sigma (Obj K) (λ _ : τ (Obj K), Obj B) k v)
+   (@fapp1_fapp0 B (Product_cat K B) (@sigma_intro_tapp0_func K (@Const_catd K B) k) u v a)
+ ≡ a;
+
+// The intrinsic base cell becomes the identity in the constant fibre.
+assert [K B : Cat] (x y : τ (Obj K)) (p : τ (Hom K x y)) (u : τ (Obj B)) ⊢
+ @fapp1_fapp0 (Product_cat K B) B (@Product_projR_func K B)
+   (@Struct_sigma (Obj K) (λ _ : τ (Obj K), Obj B) x u)
+   (@Struct_sigma (Obj K) (λ _ : τ (Obj K), Obj B) y u)
+   (@fdapp1_int_cell K (@Const_catd K B) (@Const_catd K (Product_cat K B))
+     (@sigma_intro_transf K (@Const_catd K B)) x y p u)
+ ≡ @id B u;
+
+// The source projection is not the identity of the constant K-family.
+assertnot [K : Cat] ⊢ @eq_refl (@Functord K (@Const_catd K K) (@Const_catd K K))
+   (@id (Catd_cat K) (@Const_catd K K))
+ : τ (@= (@Functord K (@Const_catd K K) (@Const_catd K K))
+    (@comp_fapp0 (Catd_cat K) (@Const_catd K K)
+      (@Const_catd K (Product_cat K K)) (@Const_catd K K)
+      (@native_constant_family_map K (Product_cat K K) K (@Product_projL_func K K))
+      (@sigma_intro_transf K (@Const_catd K K)))
+    (@id (Catd_cat K) (@Const_catd K K)));
+
+// Only the canonical introduction is constrained, not an arbitrary cocone.
+assertnot [K B : Cat] (V : τ (@Functord K (@Const_catd K B) (@Const_catd K (Product_cat K B)))) ⊢
+ @eq_refl (@Functord K (@Const_catd K B) (@Const_catd K B)) (@id (Catd_cat K) (@Const_catd K B))
+ : τ (@= (@Functord K (@Const_catd K B) (@Const_catd K B))
+    (@comp_fapp0 (Catd_cat K) (@Const_catd K B)
+      (@Const_catd K (Product_cat K B)) (@Const_catd K B)
+      (@native_constant_family_map K (Product_cat K B) B (@Product_projR_func K B)) V)
+    (@id (Catd_cat K) (@Const_catd K B)));

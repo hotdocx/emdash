@@ -1,0 +1,57 @@
+{
+  "schema": "emdash-native-join-deletion-warning-review-v1",
+  "baselineReceipt": "20261113T130915Z-119cb2ff4c4d4d45a4d549c3686a2d3a",
+  "candidateReceipt": "20261113T152210Z-f631e155812342f2985f465e321e9bb6",
+  "baselineInputs": 179,
+  "candidateInputs": 199,
+  "changedCommonInputs": [
+    "emdash3_2.lp",
+    "emdash3_2_sigma_fibre_inclusion.lp"
+  ],
+  "sourceInsertions": {
+    "emdash3_2.lp": [
+      {
+        "kind": "insert",
+        "oldStart": 10510,
+        "oldEnd": 10509,
+        "newStart": 10510,
+        "newEnd": 10524
+      },
+      {
+        "kind": "insert",
+        "oldStart": 10632,
+        "oldEnd": 10631,
+        "newStart": 10647,
+        "newEnd": 10658
+      },
+      {
+        "kind": "insert",
+        "oldStart": 11245,
+        "oldEnd": 11244,
+        "newStart": 11272,
+        "newEnd": 11282
+      }
+    ],
+    "emdash3_2_sigma_fibre_inclusion.lp": [
+      {
+        "kind": "insert",
+        "oldStart": 83,
+        "oldEnd": 82,
+        "newStart": 83,
+        "newEnd": 95
+      }
+    ]
+  },
+  "categories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 2911
+  },
+  "ruleFamiliesUnchanged": true,
+  "termHeadsUnchanged": true,
+  "mappedLocationsUnchanged": true,
+  "parserIssues": {},
+  "normalForms": [
+    "λ C c y z u v p q alpha beta A Omega, Omega"
+  ],
+  "disposition": "No new runtime rule or critical-pair family; all inherited warning locations agree after the four owning insertions. This is not a claim of global confluence."
+}

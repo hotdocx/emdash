@@ -1,0 +1,12 @@
+// Whole Sigma/Product constructor beta: the constant fibre survives its
+// canonical inclusion followed by the second projection. This is explicit
+// core coherence, not a theorem inferred from the component controls.
+// Runtime owners and arbitrary displayed transformations remain unchanged.
+// lhs-audit: keep Catd_cat -- the comparison concerns displayed maps.
+unif_rule @comp_fapp0 (Catd_cat $K) _ _ _
+    (@strict_transfor _ _ _ _
+      (@Const_transf $K0 _ _ _ (@Product_projR_func $K1 $B)))
+    (@sigma_intro_transf $K2 $E)
+  ≡ @id (Catd_cat $K3) $D
+  ↪ [ $K0 ≡ $K; $K1 ≡ $K; $K2 ≡ $K; $K3 ≡ $K;
+      $E ≡ @Const_catd $K $B; $D ≡ @Const_catd $K $B ];

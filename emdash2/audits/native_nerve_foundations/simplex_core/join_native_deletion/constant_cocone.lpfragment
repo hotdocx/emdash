@@ -1,0 +1,12 @@
+/* Constant-family target beta needed by the generic coefficient comparison.
+   Check the existing whole comparison before introducing any core view. */
+require open emdash.native_sigma_coeff_total_naturality;
+
+symbol native_sigma_intro_constant_target_path (K B : Cat)
+ : τ (@= (@Functord K (@Const_catd K B) (@Const_catd K B))
+    (@comp_fapp0 (Catd_cat K) (@Const_catd K B)
+      (@Const_catd K (Product_cat K B)) (@Const_catd K B)
+      (@native_constant_family_map K (Product_cat K B) B (@Product_projR_func K B))
+      (@sigma_intro_transf K (@Const_catd K B)))
+    (@id (Catd_cat K) (@Const_catd K B)))
+≔ @eq_refl _ _;

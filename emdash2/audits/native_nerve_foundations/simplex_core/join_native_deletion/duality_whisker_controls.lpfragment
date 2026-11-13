@@ -1,0 +1,36 @@
+/* Actual component, higher input and noncollapse of Cartesian duality. */
+require open emdash.native_duality_whisker_paths;
+
+// Existing component computation is independent of the new whole view.
+assert [K B : Cat] (E D : τ (Functor K B))
+ (U : τ (@StrictTransfor K B E D)) (x : τ (Obj K)) ⊢
+ @tapp0_fapp0 (CoAbove2_cat K) (CoAbove2_cat B)
+   (@CoAbove2_func K B E) (@CoAbove2_func K B D) x
+   (@strict_transfor _ _ _ _ (@CoAbove2_transf K B E D U))
+ ≡ @tapp0_fapp0 K B E D x (@strict_transfor K B E D U);
+
+// The selected law does not substitute another whole transformation.
+assertnot [K B C : Cat] (H : τ (Functor B C)) (E D : τ (Functor K B))
+ (U V : τ (@StrictTransfor K B E D)) ⊢
+ @native_above2_post_action_path K B C H E D U
+ : τ (@= (@StrictTransfor (CoAbove2_cat K) (CoAbove2_cat C)
+      (@CoAbove2_func K C (@comp_cat_fapp0 K B C H E))
+      (@CoAbove2_func K C (@comp_cat_fapp0 K B C H D)))
+    (@CoAbove2_transf K C (@comp_cat_fapp0 K B C H E) (@comp_cat_fapp0 K B C H D)
+      (@fapp1_fapp0 (Functor_cart_cat K B) (Functor_cart_cat K C)
+        (@comp_cat_cov_cart_func K B C H) E D U))
+    (@fapp1_fapp0 (Functor_cart_cat (CoAbove2_cat K) (CoAbove2_cat B))
+      (Functor_cart_cat (CoAbove2_cat K) (CoAbove2_cat C))
+      (@comp_cat_cov_cart_func (CoAbove2_cat K) (CoAbove2_cat B) (CoAbove2_cat C) (@CoAbove2_func B C H))
+      (@CoAbove2_func K B E) (@CoAbove2_func K B D) (@CoAbove2_transf K B E D V)));
+
+// This remains a proof-time agreement, not a new runtime transformation fold.
+assertnot [K B C : Cat] (H : τ (Functor B C)) (E D : τ (Functor K B))
+ (U : τ (@StrictTransfor K B E D)) ⊢
+ @CoAbove2_transf K C (@comp_cat_fapp0 K B C H E) (@comp_cat_fapp0 K B C H D)
+   (@fapp1_fapp0 (Functor_cart_cat K B) (Functor_cart_cat K C)
+     (@comp_cat_cov_cart_func K B C H) E D U)
+ ≡ @fapp1_fapp0 (Functor_cart_cat (CoAbove2_cat K) (CoAbove2_cat B))
+     (Functor_cart_cat (CoAbove2_cat K) (CoAbove2_cat C))
+     (@comp_cat_cov_cart_func (CoAbove2_cat K) (CoAbove2_cat B) (CoAbove2_cat C) (@CoAbove2_func B C H))
+     (@CoAbove2_func K B E) (@CoAbove2_func K B D) (@CoAbove2_transf K B E D U);

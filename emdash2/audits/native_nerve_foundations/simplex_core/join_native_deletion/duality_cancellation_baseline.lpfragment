@@ -1,0 +1,46 @@
+/* Type the two remaining comparisons, then diagnose reflexivity separately.
+   An assertnot below rejects that proof strategy, not the mathematical law. */
+require open emdash.native_oplax_dual_coefficient;
+
+symbol NativeDualConstantFamilyAgreement (K S B : Cat) : Grpd
+≔ @= (@StrictTransfor (CoAbove2_cat K) Cat_cart
+      (@Const_catd (CoAbove2_cat K) (TotalOp_cat (Functor_oplax_cat S B)))
+      (@Const_catd (CoAbove2_cat K) (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))))
+    (@native_oplax_total_dual_family K S (@Const_catd K B))
+    (@Const_transf (CoAbove2_cat K) Cat_cart
+      (TotalOp_cat (Functor_oplax_cat S B)) (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))
+      (native_oplax_total_dual S B));
+
+assertnot [K S B : Cat] ⊢ @eq_refl _ (@native_oplax_total_dual_family K S (@Const_catd K B))
+ : τ (NativeDualConstantFamilyAgreement K S B);
+
+// The actual two maps, rather than a supplied inverse or replacement map.
+symbol native_diagram_total_dual_double (S B : Cat)
+ : τ (Functor (Functor_oplax_cat S B) (Functor_oplax_cat S B))
+≔ @comp_cat_fapp0 (Functor_oplax_cat S B)
+    (TotalOp_cat (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B))) (Functor_oplax_cat S B)
+    (native_oplax_total_dual (TotalOp_cat S) (TotalOp_cat B))
+    (@TotalOp_func (TotalOp_cat (Functor_oplax_cat S B))
+      (Functor_oplax_cat (TotalOp_cat S) (TotalOp_cat B)) (native_oplax_total_dual S B));
+
+symbol NativeDiagramTotalDualInvolution (S B : Cat) : Grpd
+≔ @= (Functor (Functor_oplax_cat S B) (Functor_oplax_cat S B))
+    (native_diagram_total_dual_double S B) (@id_func (Functor_oplax_cat S B));
+
+assertnot [S B : Cat] ⊢ @eq_refl _ (native_diagram_total_dual_double S B)
+ : τ (NativeDiagramTotalDualInvolution S B);
+
+// Independent object and arbitrary non-strict transformation readback.
+assert [S B : Cat] (F : τ (Functor S B)) ⊢
+ fapp0 (native_diagram_total_dual_double S B) (@OddDual_func S B F)
+ ≡ @OddDual_func S B F;
+
+assert [S B : Cat] (F G : τ (Functor S B)) (eta : τ (@Transf_oplax S B F G)) ⊢
+ @fapp1_fapp0 (Functor_oplax_cat S B) (Functor_oplax_cat S B)
+   (native_diagram_total_dual_double S B) (@OddDual_func S B F) (@OddDual_func S B G) eta
+ ≡ eta;
+
+assertnot [S B : Cat] (F G : τ (Functor S B)) (eta theta : τ (@Transf_oplax S B F G)) ⊢
+ @fapp1_fapp0 (Functor_oplax_cat S B) (Functor_oplax_cat S B)
+   (native_diagram_total_dual_double S B) (@OddDual_func S B F) (@OddDual_func S B G) eta
+ ≡ theta;

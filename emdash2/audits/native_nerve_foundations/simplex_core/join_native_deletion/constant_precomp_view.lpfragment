@@ -1,0 +1,10 @@
+// Fixed Cartesian prewhiskering by a constant functor is the constant
+// transformation on the actual component. Keep the input functor as a
+// residual condition so its Catd-normalized presentation is also admitted.
+// This is a generic constructor beta, with stable runtime owners.
+// lhs-audit: keep Cat_cart -- Cartesian Hom action supplies strict transfors.
+unif_rule @hom_precomp_along_fapp1_fapp0 Cat_cart Cat_cart $I $C $K $B $P $F $G $U
+  ≡ @Const_transf $K0 _ _ _
+      (@tapp0_fapp0 $B0 $C0 $F0 $G0 $b (@strict_transfor _ _ _ _ $U0))
+  ↪ [ $I ≡ @id Cat_cat Cat_cart; $K0 ≡ $K; $B0 ≡ $B; $C0 ≡ $C;
+      $P ≡ @Const_func $K $B $b; $F0 ≡ $F; $G0 ≡ $G; $U0 ≡ $U ];

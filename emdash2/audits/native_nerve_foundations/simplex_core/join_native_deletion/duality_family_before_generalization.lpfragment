@@ -1,0 +1,53 @@
+/* Derive whole diagram-duality family naturality by explicit Cartesian
+   action comparisons and the existing interchange theorem. */
+require open emdash.native_duality_family_action_paths;
+
+symbol native_dual_coeff_family_naturality [K : Cat] (S : Cat) (E D : τ (Catd K))
+ (U : τ (@StrictTransfor K Cat_cart E D))
+ : τ (@= (Hom (Functor_cart_cat (CoAbove2_cat K) Cat_cart)
+    (@TotalOp_catd K (@native_sigma_diagram_family K S E))
+    (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K D)))
+    (@comp_fapp0 (Functor_cart_cat (CoAbove2_cat K) Cat_cart)
+      (@TotalOp_catd K (@native_sigma_diagram_family K S E))
+      (@TotalOp_catd K (@native_sigma_diagram_family K S D))
+      (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K D))
+      (@native_oplax_total_dual_family K S D)
+      (@TotalOp_funcd K (@native_sigma_diagram_family K S E) (@native_sigma_diagram_family K S D)
+        (@native_coeff_image_cart K (native_oplax_diagram_coeff S) E D U)))
+    (@comp_fapp0 (Functor_cart_cat (CoAbove2_cat K) Cat_cart)
+      (@TotalOp_catd K (@native_sigma_diagram_family K S E))
+      (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K E))
+      (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K D))
+      (@native_coeff_image_cart (CoAbove2_cat K) (native_oplax_diagram_coeff (TotalOp_cat S))
+        (@TotalOp_catd K E) (@TotalOp_catd K D) (@TotalOp_funcd K E D U))
+      (@native_oplax_total_dual_family K S E)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (@StrictTransfor (CoAbove2_cat K) Cat_cart
+        (@TotalOp_catd K (@native_sigma_diagram_family K S E))
+        (@TotalOp_catd K (@native_sigma_diagram_family K S D)))
+      (Hom (Functor_cart_cat (CoAbove2_cat K) Cat_cart)
+        (@TotalOp_catd K (@native_sigma_diagram_family K S E))
+        (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K D)))
+      (λ V, @comp_fapp0 (Functor_cart_cat (CoAbove2_cat K) Cat_cart)
+        (@TotalOp_catd K (@native_sigma_diagram_family K S E))
+        (@TotalOp_catd K (@native_sigma_diagram_family K S D))
+        (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K D))
+        (@native_oplax_total_dual_family K S D) V)
+      _ _ (@eq_sym _ _ _ (@native_dual_coeff_source_action_path K S E D U)))
+    (@eq_trans _ _ _ _
+      (@triangle_horizontal_whole_path Cat_cart (CoAbove2_cat K) (CoAbove2_cat Cat_cart) Cat_cart
+        (@CoAbove2_func K Cat_cart E) (@CoAbove2_func K Cat_cart D)
+        (@TotalOp_catd Cat_cart (native_oplax_diagram_coeff S)) (native_oplax_dual_target_coeff S)
+        (@CoAbove2_transf K Cat_cart E D U) (native_oplax_total_dual_coeff S))
+      (@eq_ap (@StrictTransfor (CoAbove2_cat K) Cat_cart
+          (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K E))
+          (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K D)))
+        (Hom (Functor_cart_cat (CoAbove2_cat K) Cat_cart)
+          (@TotalOp_catd K (@native_sigma_diagram_family K S E))
+          (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K D)))
+        (λ V, @comp_fapp0 (Functor_cart_cat (CoAbove2_cat K) Cat_cart)
+          (@TotalOp_catd K (@native_sigma_diagram_family K S E))
+          (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K E))
+          (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K D))
+          V (@native_oplax_total_dual_family K S E))
+        _ _ (@native_dual_coeff_target_action_path K S E D U)));

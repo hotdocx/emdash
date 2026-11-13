@@ -1,0 +1,24 @@
+/* Retain the actual cocone and distinguish deletion from the constant apex. */
+require open emdash.native_join_right_native_beta;
+
+assertnot [K B S : Cat] (E : τ (Catd K))
+ (U V : τ (@StrictTransfor K Cat_cart E (@Const_catd K B))) ⊢
+ @native_negative_coeff_target_path K B S E U
+ : τ (@= (Functor (fapp0 (native_negative_sigma_coeff K) (@native_sigma_diagram_family K S E))
+      (Functor_oplax_cat S B))
+    (@comp_cat_fapp0 (fapp0 (native_negative_sigma_coeff K) (@native_sigma_diagram_family K S E))
+      (Functor_oplax_cat S (fapp0 (native_negative_sigma_coeff K) E)) (Functor_oplax_cat S B)
+      (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff S)
+        (fapp0 (native_negative_sigma_coeff K) E) B (@native_negative_target_func K B E U))
+      (@native_negative_diagram_total K S E))
+    (@native_negative_target_func K (Functor_oplax_cat S B) (@native_sigma_diagram_family K S E)
+      (@native_coeff_image_cart K (native_oplax_diagram_coeff S) E (@Const_catd K B) V)));
+
+assertnot [S C : Cat] ⊢ native_join_right_native_beta S C
+ : τ (@= (Functor (native_join_parameter_cat S C) (Functor_oplax_cat S C))
+    (@comp_cat_fapp0 (native_join_parameter_cat S C)
+      (Functor_oplax_cat (native_join_cone_cat S) C) (Functor_oplax_cat S C)
+      (@oplax_precomp_func S (native_join_cone_cat S) C (@join_snd_func Terminal_cat S))
+      (native_join_realize_func S C))
+    (@comp_cat_fapp0 (native_join_parameter_cat S C) C (Functor_oplax_cat S C)
+      (native_constant_diagram_exchange S C) (native_join_apex_func S C)));

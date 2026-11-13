@@ -1,0 +1,61 @@
+/* Actual source/target actions of the diagram-duality family square. */
+require open emdash.native_duality_whisker_controls;
+require open emdash.native_coefficient_cart_image;
+
+symbol native_dual_coeff_source_action_path [K : Cat] (S : Cat) (E D : τ (Catd K))
+ (U : τ (@StrictTransfor K Cat_cart E D))
+ : τ (@= (@StrictTransfor (CoAbove2_cat K) Cat_cart
+      (@TotalOp_catd K (@native_sigma_diagram_family K S E))
+      (@TotalOp_catd K (@native_sigma_diagram_family K S D)))
+    (@fapp1_fapp0 (Functor_cart_cat (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+      (Functor_cart_cat (CoAbove2_cat K) Cat_cart)
+      (@comp_cat_cov_cart_func (CoAbove2_cat K) (CoAbove2_cat Cat_cart) Cat_cart
+        (@TotalOp_catd Cat_cart (native_oplax_diagram_coeff S)))
+      (@CoAbove2_func K Cat_cart E) (@CoAbove2_func K Cat_cart D) (@CoAbove2_transf K Cat_cart E D U))
+    (@TotalOp_funcd K (@native_sigma_diagram_family K S E) (@native_sigma_diagram_family K S D)
+      (@native_coeff_image_cart K (native_oplax_diagram_coeff S) E D U)))
+≔ @eq_trans _ _ _ _
+    (@native_cart_post_composite_action_path (CoAbove2_cat K)
+      (CoAbove2_cat Cat_cart) (CoAbove2_cat Cat_cart) Cat_cart total_op_cart
+      (@CoAbove2_func Cat_cart Cat_cart (native_oplax_diagram_coeff S))
+      (@CoAbove2_func K Cat_cart E) (@CoAbove2_func K Cat_cart D) (@CoAbove2_transf K Cat_cart E D U))
+    (@eq_trans _ _ _ _
+      (@eq_ap (@StrictTransfor (CoAbove2_cat K) (CoAbove2_cat Cat_cart)
+          (@CoAbove2_func K Cat_cart (@native_sigma_diagram_family K S E))
+          (@CoAbove2_func K Cat_cart (@native_sigma_diagram_family K S D)))
+        (@StrictTransfor (CoAbove2_cat K) Cat_cart
+          (@TotalOp_catd K (@native_sigma_diagram_family K S E))
+          (@TotalOp_catd K (@native_sigma_diagram_family K S D)))
+        (λ V, @fapp1_fapp0 (Functor_cart_cat (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+          (Functor_cart_cat (CoAbove2_cat K) Cat_cart)
+          (@comp_cat_cov_cart_func (CoAbove2_cat K) (CoAbove2_cat Cat_cart) Cat_cart total_op_cart)
+          (@CoAbove2_func K Cat_cart (@native_sigma_diagram_family K S E))
+          (@CoAbove2_func K Cat_cart (@native_sigma_diagram_family K S D)) V)
+        _ _ (@eq_sym _ _ _ (@native_above2_post_action_path K Cat_cart Cat_cart
+          (native_oplax_diagram_coeff S) E D U)))
+      (@eq_sym _ _ _ (@native_total_family_action_path K
+        (@native_sigma_diagram_family K S E) (@native_sigma_diagram_family K S D)
+        (@native_coeff_image_cart K (native_oplax_diagram_coeff S) E D U))));
+
+symbol native_dual_coeff_target_action_path [K : Cat] (S : Cat) (E D : τ (Catd K))
+ (U : τ (@StrictTransfor K Cat_cart E D))
+ : τ (@= (@StrictTransfor (CoAbove2_cat K) Cat_cart
+      (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K E))
+      (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K D)))
+    (@fapp1_fapp0 (Functor_cart_cat (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+      (Functor_cart_cat (CoAbove2_cat K) Cat_cart)
+      (@comp_cat_cov_cart_func (CoAbove2_cat K) (CoAbove2_cat Cat_cart) Cat_cart (native_oplax_dual_target_coeff S))
+      (@CoAbove2_func K Cat_cart E) (@CoAbove2_func K Cat_cart D) (@CoAbove2_transf K Cat_cart E D U))
+    (@native_coeff_image_cart (CoAbove2_cat K) (native_oplax_diagram_coeff (TotalOp_cat S))
+      (@TotalOp_catd K E) (@TotalOp_catd K D) (@TotalOp_funcd K E D U)))
+≔ @eq_trans _ _ _ _
+    (@native_cart_post_composite_action_path (CoAbove2_cat K) (CoAbove2_cat Cat_cart) Cat_cart Cat_cart
+      (native_oplax_diagram_coeff (TotalOp_cat S)) total_op_cart
+      (@CoAbove2_func K Cat_cart E) (@CoAbove2_func K Cat_cart D) (@CoAbove2_transf K Cat_cart E D U))
+    (@eq_ap (@StrictTransfor (CoAbove2_cat K) Cat_cart (@TotalOp_catd K E) (@TotalOp_catd K D))
+      (@StrictTransfor (CoAbove2_cat K) Cat_cart
+        (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K E))
+        (@native_sigma_diagram_family (CoAbove2_cat K) (TotalOp_cat S) (@TotalOp_catd K D)))
+      (λ V, @native_coeff_image_cart (CoAbove2_cat K) (native_oplax_diagram_coeff (TotalOp_cat S))
+        (@TotalOp_catd K E) (@TotalOp_catd K D) V)
+      _ _ (@eq_sym _ _ _ (@native_total_family_action_path K E D U)));
