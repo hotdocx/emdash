@@ -1,0 +1,170 @@
+/* Synthetic internalization of the already qualified component maps and
+   complete Hom boundaries. This is a construction interface, not a derived
+   transformation-introduction theorem. No inverse law is supplied here. */
+require open emdash.native_geometric_whole_family;
+require open emdash.native_endotransfor_hom_paths;
+
+injective symbol native_geometric_decode_cart (C : Cat)
+ : τ (@StrictTransfor (Op_cat SemiCubePlus_cat) Cat_cart
+    (geometric_semicubical_nerve_func C) (semicubical_nerve_func C));
+injective symbol native_geometric_encode_cart (C : Cat)
+ : τ (@StrictTransfor (Op_cat SemiCubePlus_cat) Cat_cart
+    (semicubical_nerve_func C) (geometric_semicubical_nerve_func C));
+
+symbol native_geometric_decode_transf (C : Cat)
+ : τ (@Transf (Op_cat SemiCubePlus_cat) Cat_cart
+    (geometric_semicubical_nerve_func C) (semicubical_nerve_func C))
+≔ @strict_transfor _ _ _ _ (native_geometric_decode_cart C);
+symbol native_geometric_encode_transf (C : Cat)
+ : τ (@Transf (Op_cat SemiCubePlus_cat) Cat_cart
+    (semicubical_nerve_func C) (geometric_semicubical_nerve_func C))
+≔ @strict_transfor _ _ _ _ (native_geometric_encode_cart C);
+
+// Components are the original all-degree maps, including the terminal zero.
+rule @tapp0_fapp0 _ _ _ _ $n
+    (@strict_transfor _ _ _ _ (@native_geometric_decode_cart $C))
+  ↪ nerve_geometric_cube_decode $C $n;
+rule @tapp0_fapp0 _ _ _ _ $n
+    (@strict_transfor _ _ _ _ (@native_geometric_encode_cart $C))
+  ↪ nerve_geometric_cube_encode $C $n;
+
+// Pre/right off-diagonal action follows the conventional whole action.
+// The opposite boundary is independently derived below, not rewritten away.
+rule @tapp1_func _ _ _ _ $n $p
+    (@strict_transfor _ _ _ _ (@native_geometric_decode_cart $C))
+  ↪ @native_geometric_decode_family_right_hom $C $n $p;
+rule @tapp1_func _ _ _ _ $n $p
+    (@strict_transfor _ _ _ _ (@native_geometric_encode_cart $C))
+  ↪ @native_geometric_encode_actual_left_hom $C $n $p;
+
+// Companion at the capped projection order of fapp0(tapp1_func(...)).
+// The no-companion control separately records that the whole rule alone
+// does not normalize this route. No new semantic action is selected.
+rule @tapp1_fapp0 _ _ _ _ $n $p
+    (@strict_transfor _ _ _ _ (@native_geometric_decode_cart $C)) $f
+  ↪ @comp_cat_fapp0 (nerve_geometric_cube_cat $C $n) (nerve_geometric_cube_cat $C $p) (CubicalLevel_cat $C $p)
+      (nerve_geometric_cube_decode $C $p)
+      (@geometric_semicubical_nerve_action $C $n $p $f);
+rule @tapp1_fapp0 _ _ _ _ $n $p
+    (@strict_transfor _ _ _ _ (@native_geometric_encode_cart $C)) $f
+  ↪ @comp_cat_fapp0 (CubicalLevel_cat $C $n) (CubicalLevel_cat $C $p) (nerve_geometric_cube_cat $C $p)
+      (nerve_geometric_cube_encode $C $p)
+      (@semicubical_nerve_action_func $C $n $p $f);
+
+symbol native_geometric_decode_root_post_path (C : Cat) (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+    (Functor_cart_cat (nerve_geometric_cube_cat C n) (CubicalLevel_cat C p)))
+    (@tapp1_func _ _ _ _ n p (native_geometric_decode_transf C))
+    (@native_geometric_decode_actual_left_hom C n p))
+≔ @eq_sym _ _ _ (@native_geometric_decode_family_hom_path C n p);
+symbol native_geometric_encode_root_post_path (C : Cat) (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+    (Functor_cart_cat (CubicalLevel_cat C n) (nerve_geometric_cube_cat C p)))
+    (@tapp1_func _ _ _ _ n p (native_geometric_encode_transf C))
+    (@native_geometric_encode_family_right_hom C n p))
+≔ @native_geometric_encode_family_hom_path C n p;
+
+// The selected whole composites, with both independently defined roots.
+symbol native_geometric_root_beta_composite (C : Cat)
+ : τ (@StrictTransfor (Op_cat SemiCubePlus_cat) Cat_cart
+    (geometric_semicubical_nerve_func C) (geometric_semicubical_nerve_func C))
+≔ @comp_fapp0 (Functor_cart_cat (Op_cat SemiCubePlus_cat) Cat_cart) _ _ _
+    (native_geometric_encode_cart C) (native_geometric_decode_cart C);
+symbol native_geometric_root_eta_composite (C : Cat)
+ : τ (@StrictTransfor (Op_cat SemiCubePlus_cat) Cat_cart
+    (semicubical_nerve_func C) (semicubical_nerve_func C))
+≔ @comp_fapp0 (Functor_cart_cat (Op_cat SemiCubePlus_cat) Cat_cart) _ _ _
+    (native_geometric_decode_cart C) (native_geometric_encode_cart C);
+
+// Derived observations of those composites; these are not whole inverse laws.
+symbol native_geometric_root_beta_component (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C n))
+    (@tapp0_fapp0 _ _ _ _ n (@strict_transfor (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) (geometric_semicubical_nerve_func C) (native_geometric_root_beta_composite C)))
+    (@id_func (nerve_geometric_cube_cat C n)))
+≔ sigma_Fst (nerve_geometric_cube_laws C n);
+symbol native_geometric_root_eta_component (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (CubicalLevel_cat C n) (CubicalLevel_cat C n))
+    (@tapp0_fapp0 _ _ _ _ n (@strict_transfor (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C) (semicubical_nerve_func C) (native_geometric_root_eta_composite C)))
+    (@id_func (CubicalLevel_cat C n)))
+≔ sigma_Snd (nerve_geometric_cube_laws C n);
+
+// Complete index-Hom cancellation, derived from the actual component laws.
+// This remains distinct from equality of whole transformations.
+symbol native_geometric_root_beta_hom (C : Cat) (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C p)))
+    (@tapp1_func (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) (geometric_semicubical_nerve_func C) n p (@strict_transfor (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) (geometric_semicubical_nerve_func C) (native_geometric_root_beta_composite C)))
+    (@fapp1_func (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) n p))
+≔ @native_endotransfor_hom_component_path (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C)
+    (@strict_transfor (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) (geometric_semicubical_nerve_func C) (native_geometric_root_beta_composite C)) n p
+    (native_geometric_root_beta_component C p);
+symbol native_geometric_root_eta_hom (C : Cat) (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (CubicalLevel_cat C n) (CubicalLevel_cat C p)))
+    (@tapp1_func (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C) (semicubical_nerve_func C) n p (@strict_transfor (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C) (semicubical_nerve_func C) (native_geometric_root_eta_composite C)))
+    (@fapp1_func (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C) n p))
+≔ @native_endotransfor_hom_component_path (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C)
+    (@strict_transfor (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C) (semicubical_nerve_func C) (native_geometric_root_eta_composite C)) n p
+    (native_geometric_root_eta_component C p);
+
+// Required whole inverse obligations in the ordinary category of families.
+// No inhabitant, stronger Cartesian inverse, or pointwise assembly is assumed.
+symbol NativeGeometricRootBeta (C : Cat) : Grpd
+≔ @= (@Transf (Op_cat SemiCubePlus_cat) Cat_cart
+      (geometric_semicubical_nerve_func C) (geometric_semicubical_nerve_func C))
+    (@strict_transfor (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) (geometric_semicubical_nerve_func C) (native_geometric_root_beta_composite C))
+    (@id (Functor_cat (Op_cat SemiCubePlus_cat) Cat_cart) (geometric_semicubical_nerve_func C));
+symbol NativeGeometricRootEta (C : Cat) : Grpd
+≔ @= (@Transf (Op_cat SemiCubePlus_cat) Cat_cart
+      (semicubical_nerve_func C) (semicubical_nerve_func C))
+    (@strict_transfor (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C) (semicubical_nerve_func C) (native_geometric_root_eta_composite C))
+    (@id (Functor_cat (Op_cat SemiCubePlus_cat) Cat_cart) (semicubical_nerve_func C));
+
+assert [C : Cat] (n : τ Nat_grpd) ⊢
+ @tapp0_fapp0 _ _ _ _ n (native_geometric_decode_transf C) ≡ nerve_geometric_cube_decode C n;
+assert [C : Cat] (n : τ Nat_grpd) ⊢
+ @tapp0_fapp0 _ _ _ _ n (native_geometric_encode_transf C) ≡ nerve_geometric_cube_encode C n;
+
+// Capped/whole projection-order and identity interaction consumers.
+assert [C : Cat] (n p : τ Nat_grpd) (f : τ (CubeFaceCode p n)) ⊢
+ @tapp1_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) (semicubical_nerve_func C) n p (native_geometric_decode_transf C) f
+ ≡ @comp_cat_fapp0 _ _ _ (nerve_geometric_cube_decode C p)
+    (@geometric_semicubical_nerve_action C n p f);
+assert [C : Cat] (n p : τ Nat_grpd) (f : τ (CubeFaceCode p n)) ⊢
+ @tapp1_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C) (geometric_semicubical_nerve_func C) n p (native_geometric_encode_transf C) f
+ ≡ @comp_cat_fapp0 _ _ _ (nerve_geometric_cube_encode C p)
+    (@semicubical_nerve_action_func C n p f);
+// At the actual index, id unfolds to a face code. Follow the native nerve's
+// proof-time identity observation; do not add a new code-identity runtime fold.
+symbol native_geometric_decode_root_unit (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (nerve_geometric_cube_cat C n) (CubicalLevel_cat C n))
+    (@tapp1_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) (semicubical_nerve_func C) n n (native_geometric_decode_transf C) (@cube_face_identity n)) (nerve_geometric_cube_decode C n))
+≔ @eq_ap (Functor (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C n)) (Functor (nerve_geometric_cube_cat C n) (CubicalLevel_cat C n))
+    (λ H, @comp_cat_fapp0 (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C n) (CubicalLevel_cat C n) (nerve_geometric_cube_decode C n) H)
+    (@fapp1_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) n n (@cube_face_identity n))
+    (@id_func (nerve_geometric_cube_cat C n))
+    (@fapp1_id_path (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) n);
+
+assert [C : Cat] (n : τ Nat_grpd) ⊢
+ @tapp1_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) (semicubical_nerve_func C) n n (native_geometric_decode_transf C) (@cube_face_identity n) : τ (Functor (nerve_geometric_cube_cat C n) (CubicalLevel_cat C n));
+// Recorded raw-conversion limitation, not a mathematical disequality.
+assertnot [C : Cat] (n : τ Nat_grpd) ⊢
+ @tapp1_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) (semicubical_nerve_func C) n n (native_geometric_decode_transf C) (@cube_face_identity n) ≡ nerve_geometric_cube_decode C n;
+
+symbol native_geometric_encode_root_unit (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (CubicalLevel_cat C n) (nerve_geometric_cube_cat C n))
+    (@tapp1_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C) (geometric_semicubical_nerve_func C) n n (native_geometric_encode_transf C) (@cube_face_identity n)) (nerve_geometric_cube_encode C n))
+≔ @eq_ap (Functor (CubicalLevel_cat C n) (CubicalLevel_cat C n)) (Functor (CubicalLevel_cat C n) (nerve_geometric_cube_cat C n))
+    (λ H, @comp_cat_fapp0 (CubicalLevel_cat C n) (CubicalLevel_cat C n) (nerve_geometric_cube_cat C n) (nerve_geometric_cube_encode C n) H)
+    (@fapp1_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C) n n (@cube_face_identity n))
+    (@id_func (CubicalLevel_cat C n))
+    (@fapp1_id_path (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C) n);
+
+assert [C : Cat] (n : τ Nat_grpd) ⊢
+ @tapp1_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C) (geometric_semicubical_nerve_func C) n n (native_geometric_encode_transf C) (@cube_face_identity n) : τ (Functor (CubicalLevel_cat C n) (nerve_geometric_cube_cat C n));
+// Recorded raw-conversion limitation, not a mathematical disequality.
+assertnot [C : Cat] (n : τ Nat_grpd) ⊢
+ @tapp1_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C) (geometric_semicubical_nerve_func C) n n (native_geometric_encode_transf C) (@cube_face_identity n) ≡ nerve_geometric_cube_encode C n;
+
+assertnot [C : Cat] ⊢ @eq_refl _ _ : τ (NativeGeometricRootBeta C);
+assertnot [C : Cat] ⊢ @eq_refl _ _ : τ (NativeGeometricRootEta C);

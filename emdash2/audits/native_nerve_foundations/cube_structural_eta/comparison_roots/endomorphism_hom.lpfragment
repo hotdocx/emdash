@@ -1,0 +1,32 @@
+/* Proof-only consequence of the existing conventional pre/right action.
+   This does not identify transformations from their components: the retained
+   post/left comparison may still contain nontrivial directed data. */
+require open emdash.emdash3_2;
+
+symbol native_endotransfor_pre_view [A B : Cat] (F : τ (Functor A B))
+ (eta : τ (@Transf A B F F)) (x y : τ (Obj A))
+ : τ (@= (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 F y)))
+    (@tapp1_func A B F F x y eta)
+    (@comp_cat_fapp0 _ _ _
+      (@hom_postcomp_func B B (@id_func B) (fapp0 F x) (fapp0 F y) (fapp0 F y)
+        (@tapp0_fapp0 A B F F y eta))
+      (@fapp1_func A B F x y)))
+≔ @eq_refl _ (@tapp1_func A B F F x y eta);
+
+symbol native_endotransfor_hom_component_path [A B : Cat] (F : τ (Functor A B))
+ (eta : τ (@Transf A B F F)) (x y : τ (Obj A))
+ (h : τ (@= (Hom B (fapp0 F y) (fapp0 F y))
+    (@tapp0_fapp0 A B F F y eta) (@id B (fapp0 F y))))
+ : τ (@= (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 F y)))
+    (@tapp1_func A B F F x y eta) (@fapp1_func A B F x y))
+≔ @eq_trans _ _ _ _ (@native_endotransfor_pre_view A B F eta x y)
+    (@eq_ap (Hom B (fapp0 F y) (fapp0 F y))
+      (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 F y)))
+      (λ c, @comp_cat_fapp0 _ _ _
+        (@hom_postcomp_func B B (@id_func B) (fapp0 F x) (fapp0 F y) (fapp0 F y) c)
+        (@fapp1_func A B F x y))
+      _ _ h);
+
+// An arbitrary directed naturality cell has not been made strict.
+assertnot [A B : Cat] (F : τ (Functor A B)) (eta : τ (@Transf A B F F)) ⊢
+ @eq_refl _ _ : τ (@= (@Transf A B F F) eta (@id (Functor_cat A B) F));

@@ -5,7 +5,14 @@ Status: qualified non-library inverse and face/identity continuations; whole sam
 Parent: [selected generic native-arrow interface](../simplex_core/actual_hom_action/structural_interface/README.md)
 Plan: [native adaptation](../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 
-Current continuation, 2026-11-13: [geometric whole family](whole_family/README.md).
+Current construction, 2026-11-13: [comparison roots](comparison_roots/README.md).
+The original level maps now have declared whole transformation owners with
+component and Hom-action computation. Inverse components and complete Hom
+cancellations are derived; whole inverse coherence remains open. The 253-input
+scope passes, with four documented identity-overlap reports and a retained
+bare-unit conversion boundary. Replay: `--mode comparison-root-integration`.
+
+Retained whole-family continuation, 2026-11-13: [geometric whole family](whole_family/README.md).
 Its structural owner and independent face observation are explicit; both
 actual-family Hom comparisons are derived. The 248-input scope passes with
 unchanged warnings and retained higher data. Comparison objects and their

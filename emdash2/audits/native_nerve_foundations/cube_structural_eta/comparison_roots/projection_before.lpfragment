@@ -1,0 +1,20 @@
+/* Same whole/component constructor pattern, without the capped companion. */
+require open emdash.native_geometric_whole_family;
+injective symbol decode_without_cap (C : Cat)
+ : τ (@StrictTransfor (Op_cat SemiCubePlus_cat) Cat_cart
+    (geometric_semicubical_nerve_func C) (semicubical_nerve_func C));
+rule @tapp0_fapp0 _ _ _ _ $n (@strict_transfor _ _ _ _ (@decode_without_cap $C))
+  ↪ nerve_geometric_cube_decode $C $n;
+rule @tapp1_func _ _ _ _ $n $p (@strict_transfor _ _ _ _ (@decode_without_cap $C))
+  ↪ @native_geometric_decode_family_right_hom $C $n $p;
+assert [C : Cat] (n p : τ Nat_grpd) ⊢
+ @tapp1_func (Op_cat SemiCubePlus_cat) Cat_cart
+   (geometric_semicubical_nerve_func C) (semicubical_nerve_func C) n p
+   (@strict_transfor _ _ _ _ (decode_without_cap C))
+ ≡ @native_geometric_decode_family_right_hom C n p;
+assertnot [C : Cat] (n p : τ Nat_grpd) (f : τ (CubeFaceCode p n)) ⊢
+ @tapp1_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart
+   (geometric_semicubical_nerve_func C) (semicubical_nerve_func C) n p
+   (@strict_transfor _ _ _ _ (decode_without_cap C)) f
+ ≡ @comp_cat_fapp0 _ _ _ (nerve_geometric_cube_decode C p)
+   (@geometric_semicubical_nerve_action C n p f);

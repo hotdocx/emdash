@@ -8,6 +8,24 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF-3C comparison constructors, 2026-11-13: the [computational roots](../emdash2/audits/native_nerve_foundations/cube_structural_eta/comparison_roots/README.md)
+now internalize the original decoder/encoder as two declared canonical strict
+transformations. Component and complete Hom-action projections retain the
+original maps; the opposite Hom boundaries and both composites' component
+and Hom cancellations are derived. This is a construction interface, not a
+newly supplied nerve-equivalence or whole inverse axiom. The exact whole
+inverse equations are specified in the ordinary category of families and
+remain uninhabited.
+
+The 253-input scope passes in 486.733s / 1,654,204 KiB, retaining all 248
+parent inputs and the native higher-data normal forms. There are four new
+identity-overlap reports: typed unit and base-composition paths pass, while
+bare unit conversion remains a recorded limitation. No code-identity fold,
+opaque proof, component-extensionality or pointwise inverse-assembly shortcut
+was added. Replay: `--mode comparison-root-integration`. Next construct the
+coherent whole inverse modifications; coefficient/profile assembly,
+simplicial coherence, required degeneracies and final integration stay open.
+
 NF-3C independent review, 2026-11-13 UTC: the [three-commit review](../emdash2/audits/native_nerve_foundations/cube_structural_eta/review_2026_11_12/README.md)
 inventories every change in `d7c32796..5bf90566`. It retains the four generic
 whiskering clauses, conditional coefficient/axis/word proofs and complete
@@ -38,8 +56,8 @@ nerve-equivalence axiom is declared.
 
 The 248-input scope passes in 353.445s / 1,624,992 KiB, retaining all 246
 reviewed inputs, both higher-data normal forms and the exact warning inventory.
-Replay: `--mode geometric-whole-family-integration`. Next construct the actual
-common-index comparison objects and their inverse package. Target/profile
+Replay: `--mode geometric-whole-family-integration`. The subsequent comparison
+constructor slice above advances assembly; whole inverse coherence and target/profile
 assembly, simplicial coherence, required degeneracies, raw higher computation
 and production/frontend/final integration remain required. NF-3C and the goal
 remain incomplete; production sources are unchanged.

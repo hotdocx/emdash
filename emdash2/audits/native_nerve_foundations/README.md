@@ -4,7 +4,14 @@ Status: qualified non-library all-degree cubical and simplicial levelwise compar
 Owner: [adaptation plan](../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md).
 Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 
-Current continuation, 2026-11-13: [geometric whole family](cube_structural_eta/whole_family/README.md).
+Current construction, 2026-11-13: [comparison roots](cube_structural_eta/comparison_roots/README.md).
+The original level maps now have declared whole transformation owners with
+component and Hom-action computation. Inverse components and complete Hom
+cancellations are derived; whole inverse coherence remains open. The 253-input
+scope passes, with four documented identity-overlap reports and a retained
+bare-unit conversion boundary. Replay: `--mode comparison-root-integration`.
+
+Retained whole-family continuation, 2026-11-13: [geometric whole family](cube_structural_eta/whole_family/README.md).
 Its structural owner and independent face observation are explicit; both
 actual-family Hom comparisons are derived. The 248-input scope passes with
 unchanged warnings and retained higher data. Comparison objects and their

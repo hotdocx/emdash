@@ -90,6 +90,10 @@ python3 emdash2/audits/native_nerve_foundations/cube_structural_eta/replay.py --
 
 ## Next boundary
 
+The subsequent [comparison-constructor slice](../comparison_roots/README.md)
+qualifies the component/Hom projection interface recommended below. Its
+whole inverse equations remain open.
+
 Assemble the comparison objects with the original components and a justified
 whole action/profile, then obtain the inverse package without adding a
 nerve-equivalence axiom. Coefficient variation, simplicial same-index coherence,

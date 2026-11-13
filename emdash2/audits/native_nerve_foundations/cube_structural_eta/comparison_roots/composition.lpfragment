@@ -1,0 +1,37 @@
+/* Base-composition overlap at the actual comparison projections.
+   The results compare complete functors between the native/geometric levels. */
+require open emdash.native_geometric_comparison_roots;
+
+symbol native_geometric_decode_pre_accum_path [C : Cat] [k n p : τ Nat_grpd]
+ (q : τ (Hom (Op_cat SemiCubePlus_cat) n p)) (f : τ (Hom (Op_cat SemiCubePlus_cat) k n))
+ : τ (@= (Functor (nerve_geometric_cube_cat C k) (CubicalLevel_cat C p))
+    (@tapp1_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart
+      (geometric_semicubical_nerve_func C) (semicubical_nerve_func C) k p (native_geometric_decode_transf C)
+      (@comp_fapp0 (Op_cat SemiCubePlus_cat) k n p q f))
+    (@comp_cat_fapp0 _ _ _
+      (@tapp1_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart
+        (geometric_semicubical_nerve_func C) (semicubical_nerve_func C) n p (native_geometric_decode_transf C) q)
+      (@geometric_semicubical_nerve_action C k n f)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (nerve_geometric_cube_cat C k) (nerve_geometric_cube_cat C p)) (Functor (nerve_geometric_cube_cat C k) (CubicalLevel_cat C p))
+      (λ H, @comp_cat_fapp0 (nerve_geometric_cube_cat C k) (nerve_geometric_cube_cat C p) (CubicalLevel_cat C p) (nerve_geometric_cube_decode C p) H)
+      _ _ (@functor_composition_path (Op_cat SemiCubePlus_cat) Cat_cart (geometric_semicubical_nerve_func C) k n p q f))
+    (@comp_assoc Cat_cat (nerve_geometric_cube_cat C k) (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C p) (CubicalLevel_cat C p)
+      (nerve_geometric_cube_decode C p) (@geometric_semicubical_nerve_action C n p q) (@geometric_semicubical_nerve_action C k n f));
+
+symbol native_geometric_encode_pre_accum_path [C : Cat] [k n p : τ Nat_grpd]
+ (q : τ (Hom (Op_cat SemiCubePlus_cat) n p)) (f : τ (Hom (Op_cat SemiCubePlus_cat) k n))
+ : τ (@= (Functor (CubicalLevel_cat C k) (nerve_geometric_cube_cat C p))
+    (@tapp1_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart
+      (semicubical_nerve_func C) (geometric_semicubical_nerve_func C) k p (native_geometric_encode_transf C)
+      (@comp_fapp0 (Op_cat SemiCubePlus_cat) k n p q f))
+    (@comp_cat_fapp0 _ _ _
+      (@tapp1_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart
+        (semicubical_nerve_func C) (geometric_semicubical_nerve_func C) n p (native_geometric_encode_transf C) q)
+      (@semicubical_nerve_action_func C k n f)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (CubicalLevel_cat C k) (CubicalLevel_cat C p)) (Functor (CubicalLevel_cat C k) (nerve_geometric_cube_cat C p))
+      (λ H, @comp_cat_fapp0 (CubicalLevel_cat C k) (CubicalLevel_cat C p) (nerve_geometric_cube_cat C p) (nerve_geometric_cube_encode C p) H)
+      _ _ (@functor_composition_path (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C) k n p q f))
+    (@comp_assoc Cat_cat (CubicalLevel_cat C k) (CubicalLevel_cat C n) (CubicalLevel_cat C p) (nerve_geometric_cube_cat C p)
+      (nerve_geometric_cube_encode C p) (@semicubical_nerve_action_func C n p q) (@semicubical_nerve_action_func C k n f));
