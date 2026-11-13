@@ -1,0 +1,14 @@
+/* Exact whole coefficient-level branch contract for the existing maps. */
+require open emdash.native_join_recursive_admission;
+require open emdash.native_simplex_face_coefficients;
+require open emdash.native_simplex_inverse_skeleton;
+
+symbol NativeTerminalJoinRightCoefficientBeta (S : Cat) : Grpd
+≔ @= (Hom NativeSimplexCoefficientCat
+      (native_simplex_step_coeff (native_oplax_diagram_coeff S)) (native_oplax_diagram_coeff S))
+    (@comp_fapp0 NativeSimplexCoefficientCat
+      (native_simplex_step_coeff (native_oplax_diagram_coeff S))
+      (native_oplax_diagram_coeff (native_join_cone_cat S)) (native_oplax_diagram_coeff S)
+      (@native_oplax_shape_reindex S (native_join_cone_cat S) (@join_snd_func Terminal_cat S))
+      (native_join_realizer_cart S))
+    (native_simplex_drop_coeff (native_oplax_diagram_coeff S));

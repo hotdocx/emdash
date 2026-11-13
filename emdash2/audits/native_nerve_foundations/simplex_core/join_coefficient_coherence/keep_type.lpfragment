@@ -1,0 +1,21 @@
+/* Next generic shape-coherence obligation; no inhabitant is supplied here. */
+require open emdash.native_terminal_join_right_type;
+
+symbol NativeTerminalJoinKeepCoefficientLaw [S P : Cat] (j : τ (Functor S P)) : Grpd
+≔ @= (Hom NativeSimplexCoefficientCat
+      (native_simplex_step_coeff (native_oplax_diagram_coeff P))
+      (native_oplax_diagram_coeff (native_join_cone_cat S)))
+    (@comp_fapp0 NativeSimplexCoefficientCat
+      (native_simplex_step_coeff (native_oplax_diagram_coeff P))
+      (native_oplax_diagram_coeff (native_join_cone_cat P))
+      (native_oplax_diagram_coeff (native_join_cone_cat S))
+      (@native_oplax_shape_reindex (native_join_cone_cat S) (native_join_cone_cat P)
+        (@join_map_func Terminal_cat S Terminal_cat P (@id_func Terminal_cat) j))
+      (native_join_realizer_cart P))
+    (@comp_fapp0 NativeSimplexCoefficientCat
+      (native_simplex_step_coeff (native_oplax_diagram_coeff P))
+      (native_simplex_step_coeff (native_oplax_diagram_coeff S))
+      (native_oplax_diagram_coeff (native_join_cone_cat S))
+      (native_join_realizer_cart S)
+      (@native_simplex_step_transfor (native_oplax_diagram_coeff P) (native_oplax_diagram_coeff S)
+        (@native_oplax_shape_reindex S P j)));

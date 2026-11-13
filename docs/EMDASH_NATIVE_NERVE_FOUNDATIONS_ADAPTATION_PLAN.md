@@ -13,6 +13,19 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF-3S coefficient first face, 2026-11-13: the [whole coefficient continuation](../emdash2/audits/native_nerve_foundations/simplex_core/join_coefficient_coherence/README.md)
+adds the generic right-branch coherence explicitly to the selected coherent
+join core; it is not inferred from component equality. The independent
+whole-functor component proof is checked before that field. From the field
+and Step/drop naturality, the first-face coefficient equation is derived at
+every join-successor level (native dimensions 2 and above), evaluated at C,
+and consumed by another Step. The fresh 176-input scope passes in 369.912s /
+1,309,184 KiB at 900s/2GiB, retaining Ω and the inherited warning families.
+All 199 parent source inputs are unchanged, so their prior coupled evidence
+is carried forward without another aggregate. The keep-law type is checked
+but uninhabited here. Vertex/zero coherence, keep/all-word compatibility,
+augmentation, indexed assembly and later integration remain open.
+
 NF-3S native right branch, 2026-11-13: the [negative target/deletion proof](../emdash2/audits/native_nerve_foundations/simplex_core/join_native_deletion/README.md)
 now derives the complete join right-restriction equation with the original
 native apex-deletion functor, for arbitrary S and C. Positive Sigma/coefficient

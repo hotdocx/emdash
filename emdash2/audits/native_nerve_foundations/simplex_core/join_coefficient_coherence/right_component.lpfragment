@@ -1,0 +1,44 @@
+/* Independent complete component law before any whole coefficient beta is
+   supplied. Evaluation uses the existing coefficient functor, not extensionality. */
+require open emdash.native_join_right_native_beta;
+require open emdash.native_join_face_restriction;
+require open emdash.native_terminal_join_right_type;
+
+symbol native_join_right_coefficient_component_path (S C : Cat)
+ : τ (@= (Functor (native_join_parameter_cat S C) (Functor_oplax_cat S C))
+    (@fapp1_fapp0 NativeSimplexCoefficientCat Cat_cat (native_simplex_coefficient_evaluate C)
+      (native_simplex_step_coeff (native_oplax_diagram_coeff S)) (native_oplax_diagram_coeff S)
+      (@comp_fapp0 NativeSimplexCoefficientCat
+        (native_simplex_step_coeff (native_oplax_diagram_coeff S))
+        (native_oplax_diagram_coeff (native_join_cone_cat S)) (native_oplax_diagram_coeff S)
+        (@native_oplax_shape_reindex S (native_join_cone_cat S) (@join_snd_func Terminal_cat S))
+        (native_join_realizer_cart S)))
+    (@fapp1_fapp0 NativeSimplexCoefficientCat Cat_cat (native_simplex_coefficient_evaluate C)
+      (native_simplex_step_coeff (native_oplax_diagram_coeff S)) (native_oplax_diagram_coeff S)
+      (native_simplex_drop_coeff (native_oplax_diagram_coeff S))))
+≔ @eq_trans _ _ _ _
+    (@functor_composition_path NativeSimplexCoefficientCat Cat_cat (native_simplex_coefficient_evaluate C)
+      (native_simplex_step_coeff (native_oplax_diagram_coeff S))
+      (native_oplax_diagram_coeff (native_join_cone_cat S)) (native_oplax_diagram_coeff S)
+      (@native_oplax_shape_reindex S (native_join_cone_cat S) (@join_snd_func Terminal_cat S))
+      (native_join_realizer_cart S))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor (Functor_oplax_cat (native_join_cone_cat S) C) (Functor_oplax_cat S C))
+        (Functor (native_join_parameter_cat S C) (Functor_oplax_cat S C))
+        (λ R, @comp_cat_fapp0 (native_join_parameter_cat S C)
+          (Functor_oplax_cat (native_join_cone_cat S) C) (Functor_oplax_cat S C) R (native_join_realize_func S C))
+        _ _ (@native_oplax_shape_component_whole_path S (native_join_cone_cat S) C (@join_snd_func Terminal_cat S)))
+      (native_join_right_native_beta S C));
+
+// The checked whole-functor component does not identify the constant apex.
+assertnot [S C : Cat] ⊢ native_join_right_coefficient_component_path S C
+ : τ (@= (Functor (native_join_parameter_cat S C) (Functor_oplax_cat S C))
+    (@fapp1_fapp0 NativeSimplexCoefficientCat Cat_cat (native_simplex_coefficient_evaluate C)
+      (native_simplex_step_coeff (native_oplax_diagram_coeff S)) (native_oplax_diagram_coeff S)
+      (@comp_fapp0 NativeSimplexCoefficientCat
+        (native_simplex_step_coeff (native_oplax_diagram_coeff S))
+        (native_oplax_diagram_coeff (native_join_cone_cat S)) (native_oplax_diagram_coeff S)
+        (@native_oplax_shape_reindex S (native_join_cone_cat S) (@join_snd_func Terminal_cat S))
+        (native_join_realizer_cart S)))
+    (@comp_cat_fapp0 (native_join_parameter_cat S C) C (Functor_oplax_cat S C)
+      (native_constant_diagram_exchange S C) (native_join_apex_func S C)));

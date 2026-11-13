@@ -19,14 +19,28 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked; original triangle/three-cell readbacks are retained. | Native/geometric face compatibility and geometric coherence, augmentation and whole same-index assembly; raw higher diagnostics and production qualification. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
-Next simplicial slice: establish the whole coefficient version of the
-qualified right-branch/native-deletion law, then compatibility with lifted
-keep-face maps. Use the existing whole owners and the selected coherent join
-universality; fixed-C whole functor equations alone do not establish equality
-of coefficient transformations. Then derive all-word compatibility, complete
-the empty augmentation and assemble the whole comparison over the common
-index. Both constructions retain public vertex order. Required degeneracies
-follow these core comparison obligations.
+Next simplicial slice: qualify the generic keep-face/shape compatibility
+and the walking-arrow-to-vertex coefficient boundary. The whole coefficient
+first-face law now handles all join-successor levels; it does not include the
+missing vertex case. Use the existing whole owners and the selected coherent
+join universality, keeping structural core fields distinct from derived
+comparisons. Then derive all-word compatibility, complete empty augmentation
+and assemble the whole comparison over the common index. Public vertex order
+and independent maps remain fixed. Required degeneracies follow these core
+comparison obligations.
+
+NF-3S coefficient first face, 2026-11-13: the [whole coefficient continuation](../emdash2/audits/native_nerve_foundations/simplex_core/join_coefficient_coherence/README.md)
+adds the generic right-branch coherence explicitly to the selected coherent
+join core; it is not inferred from component equality. The independent
+whole-functor component proof is checked before that field. From the field
+and Step/drop naturality, the first-face coefficient equation is derived at
+every join-successor level (native dimensions 2 and above), evaluated at C,
+and consumed by another Step. The fresh 176-input scope passes in 369.912s /
+1,309,184 KiB at 900s/2GiB, retaining Ω and the inherited warning families.
+All 199 parent source inputs are unchanged, so their prior coupled evidence
+is carried forward without another aggregate. The keep-law type is checked
+but uninhabited here. Vertex/zero coherence, keep/all-word compatibility,
+augmentation, indexed assembly and later integration remain open.
 
 NF-3S native right branch, 2026-11-13: the [negative target/deletion proof](../emdash2/audits/native_nerve_foundations/simplex_core/join_native_deletion/README.md)
 now derives the complete join right-restriction equation with the original

@@ -1,0 +1,9 @@
+/* Refine the user-selected coherent terminal-join core by its canonical
+   right-branch beta in the whole coefficient category.
+   The previous inverse-only formal interface did not supply this field.
+   It is declared coherence, not inferred by component extensionality. */
+require open emdash.native_terminal_join_universality;
+require open emdash.native_terminal_join_right_type;
+
+constant symbol native_terminal_join_right_coefficient_beta (S : Cat)
+ : τ (NativeTerminalJoinRightCoefficientBeta S);

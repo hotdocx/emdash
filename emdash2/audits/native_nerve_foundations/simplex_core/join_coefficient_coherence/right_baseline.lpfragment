@@ -1,0 +1,7 @@
+/* Reflexivity does not lift the independent component proof to the whole
+   coefficient category. This diagnoses a proof strategy, not mathematical falsity. */
+require open emdash.native_terminal_join_right_component;
+
+assertnot [S : Cat] ⊢
+ @eq_refl _ (native_simplex_drop_coeff (native_oplax_diagram_coeff S))
+ : τ (NativeTerminalJoinRightCoefficientBeta S);

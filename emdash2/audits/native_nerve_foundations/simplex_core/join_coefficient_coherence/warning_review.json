@@ -1,0 +1,108 @@
+{
+  "schema": "emdash-join-coefficient-warning-review-v1",
+  "baselineReceipt": "20261113T152210Z-f631e155812342f2985f465e321e9bb6",
+  "candidateReceipt": "20261113T162705Z-b37d50c942c749aba4e31d5a87a8dfa2",
+  "categories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 2911
+  },
+  "categoriesUnchanged": true,
+  "ruleFamiliesUnchanged": true,
+  "termHeadsUnchanged": true,
+  "parserIssues": {},
+  "overlapTermShapesUnchanged": true,
+  "normalization": "Drop display-only module qualification and replace metavariable spellings by a common marker; this is a structural warning diagnostic, not a confluence proof.",
+  "locationRelocations": [
+    {
+      "overlapShape": "t ≔ @fapp1_fapp0 (OddDual_cat $) $ (@sigma_intro_tapp0_func $ $ $) $ $ (id $ $)",
+      "from": {
+        "emdash3_2_sigma_fibre_inclusion.lp:80": 1
+      },
+      "to": {
+        "emdash3_2_diagram_evaluation.lp:52": 1
+      }
+    },
+    {
+      "overlapShape": "t ≔ @fapp1_fapp0 (OddDual_cat $) $ (@gray_transf_graph_func $ $ $ $ $) $ $ (id $ $)",
+      "from": {
+        "emdash3_2_diagram_evaluation.lp:52": 1
+      },
+      "to": {
+        "emdash3_2_gray_transformation_graph.lp:111": 1
+      }
+    },
+    {
+      "overlapShape": "t ≔ @fapp1_fapp0 (EvenDual_cat $) $ (@sigma_intro_tapp0_func $ $ $) $ $ (id $ $)",
+      "from": {
+        "emdash3_2_sigma_fibre_inclusion.lp:80": 1
+      },
+      "to": {
+        "emdash3_2_diagram_evaluation.lp:55": 1
+      }
+    },
+    {
+      "overlapShape": "t ≔ @fapp1_fapp0 (EvenDual_cat $) $ (@gray_transf_graph_func $ $ $ $ $) $ $ (id $ $)",
+      "from": {
+        "emdash3_2_diagram_evaluation.lp:55": 1
+      },
+      "to": {
+        "emdash3_2_gray_transformation_graph.lp:111": 1
+      }
+    },
+    {
+      "overlapShape": "t ≔ @fapp1_fapp0 TriangleHom01_cat $ (nerve_native_arrow_map_func $ $) $ $ Terminal_obj",
+      "from": {
+        "native_arrow_coefficient.lp:60": 1
+      },
+      "to": {
+        "native_higher_triangle_shape.lp:35": 1
+      }
+    },
+    {
+      "overlapShape": "t ≔ @fapp1_fapp0 TriangleHom12_cat $ (nerve_native_arrow_map_func $ $) $ $ Terminal_obj",
+      "from": {
+        "native_arrow_coefficient.lp:60": 1
+      },
+      "to": {
+        "native_higher_triangle_shape.lp:38": 1
+      }
+    },
+    {
+      "overlapShape": "t ≔ @fapp1_fapp0 TriangleHom01_cat $ native_simplex_step_operator $ $ Terminal_obj",
+      "from": {
+        "native_recursive_simplex_coefficients.lp:41": 1
+      },
+      "to": {
+        "native_higher_triangle_shape.lp:35": 1
+      }
+    },
+    {
+      "overlapShape": "t ≔ @fapp1_fapp0 TriangleHom12_cat $ native_simplex_step_operator $ $ Terminal_obj",
+      "from": {
+        "native_recursive_simplex_coefficients.lp:41": 1
+      },
+      "to": {
+        "native_higher_triangle_shape.lp:38": 1
+      }
+    },
+    {
+      "overlapShape": "t ≔ @fapp1_fapp0 TriangleHom01_cat $ (@native_const_source_pathout_func $ $ $ $ $) $ $ Terminal_obj",
+      "from": {
+        "native_const_source_graph_prefix.lp:281": 1
+      },
+      "to": {
+        "native_higher_triangle_shape.lp:35": 1
+      }
+    },
+    {
+      "overlapShape": "t ≔ @fapp1_fapp0 TriangleHom12_cat $ (@native_const_source_pathout_func $ $ $ $ $) $ $ Terminal_obj",
+      "from": {
+        "native_const_source_graph_prefix.lp:281": 1
+      },
+      "to": {
+        "native_higher_triangle_shape.lp:38": 1
+      }
+    }
+  ],
+  "disposition": "Ten inherited overlap instances change reporting owner under the changed import order, giving a net location-count movement of eight. No new rewrite or unification rule is introduced."
+}

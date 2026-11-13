@@ -1,0 +1,53 @@
+/* The first-face theorems are derived from the explicit generic branch
+   coherence, using the original coefficient recursion and Step naturality. */
+require open emdash.native_positive_join_first_face_component;
+require open emdash.native_terminal_join_right_core;
+
+symbol native_positive_join_first_face_path (n : τ Nat_grpd)
+ : τ (NativePositiveJoinFirstFaceLaw n)
+≔ native_positive_join_first_face_from_core native_terminal_join_right_coefficient_beta n;
+
+symbol native_positive_join_first_face_component_path (C : Cat) (n : τ Nat_grpd)
+ : τ (NativePositiveJoinFirstFaceComponentLaw C n)
+≔ native_positive_join_first_face_component_from_core native_terminal_join_right_coefficient_beta C n;
+
+// A whole coefficient equation can be consumed by the next Step itself.
+// This is the operation needed by recursive face compatibility; no component
+// equality is promoted to a coefficient equality here.
+symbol native_positive_join_first_face_under_step (n : τ Nat_grpd)
+ : τ (@= (Hom NativeSimplexCoefficientCat
+      (native_simplex_step_coeff (native_simplex_positive_coeff (succ n)))
+      (native_simplex_step_coeff (native_oplax_diagram_coeff (native_positive_join_shape n))))
+    (@native_simplex_step_transfor (native_simplex_positive_coeff (succ n))
+      (native_oplax_diagram_coeff (native_positive_join_shape n))
+      (@comp_fapp0 NativeSimplexCoefficientCat (native_simplex_positive_coeff (succ n))
+        (native_oplax_diagram_coeff (native_positive_join_shape (succ n)))
+        (native_oplax_diagram_coeff (native_positive_join_shape n))
+        (@native_oplax_shape_reindex (native_positive_join_shape n) (native_positive_join_shape (succ n))
+          (native_join_tail_inclusion (succ n))) (native_positive_join_encoder (succ n))))
+    (@native_simplex_step_transfor (native_simplex_positive_coeff (succ n))
+      (native_oplax_diagram_coeff (native_positive_join_shape n))
+      (@comp_fapp0 NativeSimplexCoefficientCat (native_simplex_positive_coeff (succ n))
+        (native_simplex_positive_coeff n) (native_oplax_diagram_coeff (native_positive_join_shape n))
+        (native_positive_join_encoder n) (native_simplex_drop_coeff (native_simplex_positive_coeff n)))))
+≔ @eq_ap (Hom NativeSimplexCoefficientCat (native_simplex_positive_coeff (succ n))
+      (native_oplax_diagram_coeff (native_positive_join_shape n)))
+    (Hom NativeSimplexCoefficientCat (native_simplex_step_coeff (native_simplex_positive_coeff (succ n)))
+      (native_simplex_step_coeff (native_oplax_diagram_coeff (native_positive_join_shape n))))
+    (λ U, @native_simplex_step_transfor (native_simplex_positive_coeff (succ n))
+      (native_oplax_diagram_coeff (native_positive_join_shape n)) U)
+    _ _ (native_positive_join_first_face_path n);
+
+// The triangle's first deletion is not its lifted target/long edge.
+assertnot ⊢ native_positive_join_first_face_path zero
+ : τ (@= (Hom NativeSimplexCoefficientCat (native_simplex_positive_coeff (succ zero))
+      (native_oplax_diagram_coeff WalkingArrow_cat))
+    (@comp_fapp0 NativeSimplexCoefficientCat (native_simplex_positive_coeff (succ zero))
+      (native_oplax_diagram_coeff (native_join_cone_cat WalkingArrow_cat))
+      (native_oplax_diagram_coeff WalkingArrow_cat)
+      (@native_oplax_shape_reindex WalkingArrow_cat (native_join_cone_cat WalkingArrow_cat)
+        (native_join_tail_inclusion (succ zero))) (native_positive_join_encoder (succ zero)))
+    (@comp_fapp0 NativeSimplexCoefficientCat (native_simplex_positive_coeff (succ zero))
+      nerve_native_arrow_coeff (native_oplax_diagram_coeff WalkingArrow_cat)
+      native_join_walking_encoder_cart
+      (native_simplex_keep_coeff zero (succ zero) nerve_native_arrow_target_coeff)));
