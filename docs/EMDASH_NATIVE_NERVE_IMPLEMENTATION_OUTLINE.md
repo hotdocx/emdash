@@ -16,17 +16,29 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
 | Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. | Coefficient/profile assembly, remaining raw higher-action diagnostics, required degeneracies and production qualification. |
-| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked. First-face/first-vertex comparison and the recursive keep step are qualified on the explicit coherent core; original triangle/three-cell readbacks are retained. | Native/geometric face compatibility and geometric coherence, augmentation and whole same-index assembly; raw higher diagnostics and production qualification. |
+| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked. Whole coefficient comparison for every nonempty public face code is derived from that explicit coherent core; original triangle/three-cell readbacks are retained. | Whole index-Hom comparison, geometric coherence, augmentation and common-index family/inverse assembly; raw higher diagnostics and production qualification. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
-Next simplicial slice: derive all-word native/geometric compatibility using
-whole coefficient restriction identity/composition and the existing indexed
-word induction. The all-dimensional first-vertex and first-face laws and the
-recursive keep comparison are now available on the explicit coherent core.
-Keep the independent maps, original level encoders and public vertex order.
-Then handle empty augmentation and whole common-index assembly. Required
-degeneracies follow these core comparison obligations; production/frontend
-integration remains a later gate.
+Next simplicial slice: qualify the actual whole index-Hom comparison and
+geometric coherence from the all-word coefficient result, then assemble the
+common-index families and inverse package. Preserve the independent maps,
+original level encoders and public vertex order. Empty augmentation remains
+required. Degeneracies follow these core comparison obligations;
+production/frontend integration remains a later gate.
+
+NF-3S all-word comparison, 2026-11-13: the [face-word continuation](../emdash2/audits/native_nerve_foundations/simplex_core/join_face_words/README.md)
+derives whole coefficient compatibility for every nonempty public simplex
+face code by the existing indexed vertex/skip/keep induction. Restriction
+composition follows from the original Hom/whiskering/duality actions; the
+word proof adds no core field, operational owner or rewrite/unification rule.
+It preserves the independent native/geometric maps, every level encoder and
+public vertex order. The 195-input qualification passes in 380.627s /
+1,378,080 KiB at 1200s/2GiB, retaining all 178 parent inputs, Ω and the exact
+parent warning inventory. The new proof/controls finish in under one second
+after the 380.17s parent import. Next qualify the actual whole index-Hom
+comparison and geometric coherence, then common-index family/inverse assembly
+and augmentation. Required degeneracies and production/frontend integration
+remain open; this is not yet a full nerve equivalence.
 
 NF-3S vertex/unit boundary, 2026-11-13: the [vertex continuation](../emdash2/audits/native_nerve_foundations/simplex_core/join_vertex_coherence/README.md)
 qualifies the whole zero-encoder admission, the independent apex component,

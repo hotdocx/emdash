@@ -8,6 +8,20 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF-3S all-word comparison, 2026-11-13: the [face-word continuation](../emdash2/audits/native_nerve_foundations/simplex_core/join_face_words/README.md)
+derives whole coefficient compatibility for every nonempty public simplex
+face code by the existing indexed vertex/skip/keep induction. Restriction
+composition follows from the original Hom/whiskering/duality actions; the
+word proof adds no core field, operational owner or rewrite/unification rule.
+It preserves the independent native/geometric maps, every level encoder and
+public vertex order. The 195-input qualification passes in 380.627s /
+1,378,080 KiB at 1200s/2GiB, retaining all 178 parent inputs, Ω and the exact
+parent warning inventory. The new proof/controls finish in under one second
+after the 380.17s parent import. Next qualify the actual whole index-Hom
+comparison and geometric coherence, then common-index family/inverse assembly
+and augmentation. Required degeneracies and production/frontend integration
+remain open; this is not yet a full nerve equivalence.
+
 NF-3S vertex/unit boundary, 2026-11-13: the [vertex continuation](../emdash2/audits/native_nerve_foundations/simplex_core/join_vertex_coherence/README.md)
 qualifies the whole zero-encoder admission, the independent apex component,
 and the original connecting-arrow readback after Step and join realization.

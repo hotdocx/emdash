@@ -1,0 +1,11 @@
+/* Public face codes retain their original vertex order under comparison. */
+require open emdash.native_join_face_words;
+
+assertnot ⊢ @native_join_face_comparison zero (succ zero) simplex_vertex_zero_code
+ : τ (@NativeJoinFaceComparison zero (succ zero)
+    (@geometric_simplex_face_shape zero (succ zero) simplex_vertex_zero_code)
+    (@native_simplex_face_coeff zero (succ zero) simplex_vertex_one_code));
+assertnot ⊢ @native_join_face_comparison zero (succ zero) simplex_vertex_one_code
+ : τ (@NativeJoinFaceComparison zero (succ zero)
+    (@geometric_simplex_face_shape zero (succ zero) simplex_vertex_one_code)
+    (@native_simplex_face_coeff zero (succ zero) simplex_vertex_zero_code));
