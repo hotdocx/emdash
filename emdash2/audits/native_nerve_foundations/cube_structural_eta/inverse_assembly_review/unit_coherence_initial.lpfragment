@@ -1,0 +1,83 @@
+/* Proof-side unit naturality for an already whole strict endotransformation.
+   These formulas are obligations and derived controls, not operational data
+   for the decoder/encoder and not a component-extensionality principle. */
+require open emdash.emdash3_2_profile_action_paths;
+
+symbol native_unit_left_path [A B : Cat] (F : τ (Functor A B))
+ (U : τ (@StrictTransfor A B F F)) [x y : τ (Obj A)] (f : τ (Hom A x y))
+ (h : τ (@= (Hom B (fapp0 F x) (fapp0 F x))
+    (@tapp0_fapp0 A B F F x (@strict_transfor A B F F U)) (@id B (fapp0 F x))))
+ : τ (@= (Hom B (fapp0 F x) (fapp0 F y))
+    (@comp_fapp0 B _ _ _ (@fapp1_fapp0 A B F x y f)
+      (@tapp0_fapp0 A B F F x (@strict_transfor A B F F U)))
+    (@fapp1_fapp0 A B F x y f))
+≔ @eq_ap (Hom B (fapp0 F x) (fapp0 F x)) (Hom B (fapp0 F x) (fapp0 F y))
+    (λ a, @comp_fapp0 B (fapp0 F x) (fapp0 F x) (fapp0 F y)
+      (@fapp1_fapp0 A B F x y f) a)
+    _ _ h;
+
+symbol native_unit_right_path [A B : Cat] (F : τ (Functor A B))
+ (U : τ (@StrictTransfor A B F F)) [x y : τ (Obj A)] (f : τ (Hom A x y))
+ (h : τ (@= (Hom B (fapp0 F y) (fapp0 F y))
+    (@tapp0_fapp0 A B F F y (@strict_transfor A B F F U)) (@id B (fapp0 F y))))
+ : τ (@= (Hom B (fapp0 F x) (fapp0 F y))
+    (@comp_fapp0 B _ _ _ (@tapp0_fapp0 A B F F y (@strict_transfor A B F F U))
+      (@fapp1_fapp0 A B F x y f))
+    (@fapp1_fapp0 A B F x y f))
+≔ @eq_ap (Hom B (fapp0 F y) (fapp0 F y)) (Hom B (fapp0 F x) (fapp0 F y))
+    (λ a, @comp_fapp0 B (fapp0 F x) (fapp0 F y) (fapp0 F y)
+      a (@fapp1_fapp0 A B F x y f))
+    _ _ h;
+
+symbol native_unit_boundary_path [A B : Cat] (F : τ (Functor A B))
+ (U : τ (@StrictTransfor A B F F)) [x y : τ (Obj A)] (f : τ (Hom A x y))
+ : τ (@= (Hom B (fapp0 F x) (fapp0 F y))
+    (@comp_fapp0 B _ _ _ (@fapp1_fapp0 A B F x y f)
+      (@tapp0_fapp0 A B F F x (@strict_transfor A B F F U)))
+    (@comp_fapp0 B _ _ _ (@tapp0_fapp0 A B F F y (@strict_transfor A B F F U))
+      (@fapp1_fapp0 A B F x y f)))
+≔ @profile_component_naturality_path A B F F (@strict_transfor A B F F U)
+    (@strict_transfor_is_strict A B F F U) x y f;
+
+symbol NativeUnitCompatibility [A B : Cat] (F : τ (Functor A B))
+ (U : τ (@StrictTransfor A B F F)) [x y : τ (Obj A)] (f : τ (Hom A x y))
+ (hx : τ (@= (Hom B (fapp0 F x) (fapp0 F x))
+    (@tapp0_fapp0 A B F F x (@strict_transfor A B F F U)) (@id B (fapp0 F x))))
+ (hy : τ (@= (Hom B (fapp0 F y) (fapp0 F y))
+    (@tapp0_fapp0 A B F F y (@strict_transfor A B F F U)) (@id B (fapp0 F y)))) : Grpd
+≔ @= (@= (Hom B (fapp0 F x) (fapp0 F y))
+      (@comp_fapp0 B _ _ _ (@fapp1_fapp0 A B F x y f)
+        (@tapp0_fapp0 A B F F x (@strict_transfor A B F F U)))
+      (@fapp1_fapp0 A B F x y f))
+    (@native_unit_left_path A B F U x y f hx)
+    (@eq_trans _ _ _ _ (@native_unit_boundary_path A B F U x y f)
+      (@native_unit_right_path A B F U x y f hy));
+
+symbol native_unit_compatibility_identity [A B : Cat] (F : τ (Functor A B))
+ (U : τ (@StrictTransfor A B F F)) (x : τ (Obj A))
+ (h : τ (@= (Hom B (fapp0 F x) (fapp0 F x))
+    (@tapp0_fapp0 A B F F x (@strict_transfor A B F F U)) (@id B (fapp0 F x))))
+ : τ (@NativeUnitCompatibility A B F U x x (@id A x) h h)
+≔ @eq_refl _ _;
+
+symbol native_unit_compatibility_reflexive [A B : Cat] (F : τ (Functor A B))
+ [x y : τ (Obj A)] (f : τ (Hom A x y))
+ : τ (@NativeUnitCompatibility A B F (@id (Functor_cart_cat A B) F) x y f
+    (@eq_refl _ (@id B (fapp0 F x))) (@eq_refl _ (@id B (fapp0 F y))))
+≔ @eq_refl _ _;
+
+// For a constant diagram, compatibility of arbitrary loop units forces their
+// equality. Thus the condition cannot be silently supplied for all units.
+symbol native_constant_unit_compatibility_reflect [A B : Cat] (b : τ (Obj B))
+ [x y : τ (Obj A)] (f : τ (Hom A x y))
+ (h k : τ (@= (Hom B b b) (@id B b) (@id B b)))
+ (c : τ (@NativeUnitCompatibility A B (@Const_func A B b)
+    (@id (Functor_cart_cat A B) (@Const_func A B b)) x y f h k))
+ : τ (@= (@= (Hom B b b) (@id B b) (@id B b)) h k)
+≔ @eq_trans _ _ _ _ (@eq_ap_id _ _ _ h)
+    (@eq_trans _ _ _ _ c (@eq_sym _ _ _ (@eq_ap_id _ _ _ k)));
+
+assertnot [A B : Cat] (b : τ (Obj B)) [x y : τ (Obj A)] (f : τ (Hom A x y))
+ (h k : τ (@= (Hom B b b) (@id B b) (@id B b))) ⊢ @eq_refl _ _
+ : τ (@NativeUnitCompatibility A B (@Const_func A B b)
+    (@id (Functor_cart_cat A B) (@Const_func A B b)) x y f h k);

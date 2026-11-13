@@ -1,0 +1,65 @@
+/* The normalized source of intrinsic composition retains all actual maps. */
+require open emdash.emdash3_2;
+
+symbol normalized_homd_composition_source [K : Cat] [E D C : τ (Catd K)]
+ (FF : τ (@Functord K E D)) (GG : τ (@Functord K D C))
+ : τ (@Functord K E (@Homd_target_catd K E))
+≔ @hom_precomp_along_fapp0 (Catd_cat K) (Catd_cat K) (@id_func (Catd_cat K))
+    (@Homd_target_catd K E) E D FF
+    (@comp_fapp0 (Catd_cat K) D (@Homd_target_catd K D) (@Homd_target_catd K E)
+      (@strict_transfor K Cat_cart (@Homd_target_catd K D) (@Homd_target_catd K E)
+        (@Homd_target_map K E D FF))
+      (@comp_fapp0 (Catd_cat K) D C (@Homd_target_catd K D) (@homd_int K D C GG) GG));
+
+symbol normalized_homd_composition_path [K : Cat] [E D C : τ (Catd K)]
+ (FF : τ (@Functord K E D)) (GG : τ (@Functord K D C))
+ : τ (@= (@Functord K E (@Homd_target_catd K E))
+    (@normalized_homd_composition_source K E D C FF GG)
+    (@comp_catd_fapp0 K E C (@Homd_target_catd K E)
+      (@homd_int K E C (@comp_catd_fapp0 K E D C GG FF))
+      (@comp_catd_fapp0 K E D C GG FF)))
+≔ @eq_refl _ (@normalized_homd_composition_source K E D C FF GG);
+
+assertnot [K : Cat] [E D C : τ (Catd K)]
+ (FF : τ (@Functord K E D)) (GG GG1 : τ (@Functord K D C)) ⊢
+ @eq_refl _ (@normalized_homd_composition_source K E D C FF GG)
+ : τ (@= (@Functord K E (@Homd_target_catd K E))
+    (@normalized_homd_composition_source K E D C FF GG)
+    (@comp_catd_fapp0 K E C (@Homd_target_catd K E)
+      (@homd_int K E C (@comp_catd_fapp0 K E D C GG FF))
+      (@comp_catd_fapp0 K E D C GG1 FF)));
+
+assertnot [K : Cat] [E D C : τ (Catd K)]
+ (FF FF1 : τ (@Functord K E D)) (GG : τ (@Functord K D C)) ⊢
+ @eq_refl _ (@normalized_homd_composition_source K E D C FF GG)
+ : τ (@= (@Functord K E (@Homd_target_catd K E))
+    (@normalized_homd_composition_source K E D C FF GG)
+    (@comp_catd_fapp0 K E C (@Homd_target_catd K E)
+      (@homd_int K E C (@comp_catd_fapp0 K E D C GG FF))
+      (@comp_catd_fapp0 K E D C GG FF1)));
+
+assertnot [K : Cat] [E D C : τ (Catd K)]
+ (FF : τ (@Functord K E D)) (GG : τ (@Functord K D C))
+ (M : τ (@Functord K (@Homd_target_catd K D) (@Homd_target_catd K E))) ⊢ @eq_refl _ _
+ : τ (@= (@Functord K E (@Homd_target_catd K E))
+    (@hom_precomp_along_fapp0 (Catd_cat K) (Catd_cat K) (@id_func (Catd_cat K))
+      (@Homd_target_catd K E) E D FF
+      (@comp_fapp0 (Catd_cat K) D (@Homd_target_catd K D) (@Homd_target_catd K E) M
+        (@comp_fapp0 (Catd_cat K) D C (@Homd_target_catd K D) (@homd_int K D C GG) GG)))
+    (@comp_catd_fapp0 K E C (@Homd_target_catd K E)
+      (@homd_int K E C (@comp_catd_fapp0 K E D C GG FF))
+      (@comp_catd_fapp0 K E D C GG FF)));
+
+// The two runtime facades are compared at proof time, retaining both maps.
+symbol native_catd_strict_comp_path [K : Cat] [E D C : τ (Catd K)]
+ (U : τ (@StrictTransfor K Cat_cart E D)) (V : τ (@StrictTransfor K Cat_cart D C))
+ : τ (@= (@Functord K E C)
+    (@comp_fapp0 (Catd_cat K) E D C (@strict_transfor K Cat_cart D C V) (@strict_transfor K Cat_cart E D U))
+    (@strict_transfor K Cat_cart E C (@comp_fapp0 (Functor_cart_cat K Cat_cart) E D C V U)))
+≔ @eq_refl _ _;
+assertnot [K : Cat] [E D C : τ (Catd K)]
+ (U : τ (@StrictTransfor K Cat_cart E D)) (V : τ (@StrictTransfor K Cat_cart D C))
+ (L : τ (@Functord K E D)) ⊢ @eq_refl _ _
+ : τ (@= (@Functord K E C)
+    (@comp_fapp0 (Catd_cat K) E D C (@strict_transfor K Cat_cart D C V) L)
+    (@strict_transfor K Cat_cart E C (@comp_fapp0 (Functor_cart_cat K Cat_cart) E D C V U)));

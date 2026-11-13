@@ -13,6 +13,28 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF-3C inverse-boundary review, 2026-11-13: the [owner repair and conditional inverse proposal](../emdash2/audits/native_nerve_foundations/cube_structural_eta/inverse_assembly_review/README.md)
+exposes an older audit-kernel regression, independent of the four November 12
+whiskering clauses. Two proof-time views restore the existing inverse-library
+owner: the normalized source of Homd composition and the Catd spelling of
+already classified Cartesian composition. No runtime rule, inverse law or
+production source was changed. The full 256-input review passes in 443.557s /
+1,667,536 KiB; all 253 parent inputs except the copied kernel remain identical,
+with unchanged mapped warnings and both retained higher-data normal forms.
+The source continuation is now the review's `owner-fixed` mode; older parent
+modes retain their historical pins.
+
+The checked, **unselected** alternative defines a canonical whole encoder
+from the generic inverse-assembly API, restricted to the strict decoder. Its
+components compute to every original encoder and its whole inverse package
+checks relative to that API's explicitly assumed whole laws. It does not
+identify the independent encoder with the canonical inverse or prove the
+assembly principle. The user has been asked to choose this proof boundary
+versus continuing direct unit coherence; adoption remains pending. The finite
+strict 2-category review also rules out unrestricted lax pointwise inversion.
+Full inverse-action qualification, coefficient assembly, simplicial coherence,
+degeneracies and final integration remain required. NF-3C and the goal are open.
+
 NF-3C comparison constructors, 2026-11-13: the [computational roots](../emdash2/audits/native_nerve_foundations/cube_structural_eta/comparison_roots/README.md)
 now internalize the original decoder/encoder as two declared canonical strict
 transformations. Component and complete Hom-action projections retain the

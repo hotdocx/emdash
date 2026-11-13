@@ -1,0 +1,14 @@
+// Included Cartesian composition in the displayed runtime facade.
+// Runtime keeps the Catd composition visible to the Homd endpoint views.
+// This is the direct comparison obtained by combining the existing
+// Catd/Functor category view and Functor_cart inclusion composition.
+// Both actual strict operands and every family index remain constraints.
+// lhs-audit: keep 1 -- actual displayed composition owner.
+unif_rule @comp_fapp0 (Catd_cat $K) $E $D $C
+    (@strict_transfor $K1 Cat_cart $D1 $C1 $V)
+    (@strict_transfor $K2 Cat_cart $E2 $D2 $U)
+  ≡ @strict_transfor $K0 Cat_cart $E0 $C0 $W
+  ↪ [ $K1 ≡ $K; $K2 ≡ $K; $K0 ≡ $K;
+      $E2 ≡ $E; $E0 ≡ $E; $D1 ≡ $D; $D2 ≡ $D;
+      $C1 ≡ $C; $C0 ≡ $C;
+      $W ≡ @comp_fapp0 (Functor_cart_cat $K Cat_cart) $E $D $C $V $U ];

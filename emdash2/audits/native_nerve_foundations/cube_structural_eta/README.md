@@ -5,7 +5,14 @@ Status: qualified non-library inverse and face/identity continuations; whole sam
 Parent: [selected generic native-arrow interface](../simplex_core/actual_hom_action/structural_interface/README.md)
 Plan: [native adaptation](../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 
-Current construction, 2026-11-13: [comparison roots](comparison_roots/README.md).
+Current continuation: [inverse-boundary review and owner repair](inverse_assembly_review/README.md).
+The older audit-kernel regression is repaired by two proof-time comparisons;
+owner and coupled nerve checks pass. The canonical-inverse alternative remains
+unselected pending the user's proof-boundary choice. Use the review replayer's
+`owner-fixed` mode for the corrected source; the parent's older modes remain
+historical source-pinned replays.
+
+Retained comparison construction, 2026-11-13: [comparison roots](comparison_roots/README.md).
 The original level maps now have declared whole transformation owners with
 component and Hom-action computation. Inverse components and complete Hom
 cancellations are derived; whole inverse coherence remains open. The 253-input

@@ -4,7 +4,14 @@ Status: qualified non-library all-degree cubical and simplicial levelwise compar
 Owner: [adaptation plan](../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md).
 Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 
-Current construction, 2026-11-13: [comparison roots](cube_structural_eta/comparison_roots/README.md).
+Current continuation: [inverse-boundary review and owner repair](cube_structural_eta/inverse_assembly_review/README.md).
+The older audit-kernel regression is repaired by two proof-time comparisons;
+owner and coupled nerve checks pass. The canonical-inverse alternative remains
+unselected pending the user's proof-boundary choice. Use the review replayer's
+`owner-fixed` mode for the corrected source; the parent's older modes remain
+historical source-pinned replays.
+
+Retained comparison construction, 2026-11-13: [comparison roots](cube_structural_eta/comparison_roots/README.md).
 The original level maps now have declared whole transformation owners with
 component and Hom-action computation. Inverse components and complete Hom
 cancellations are derived; whole inverse coherence remains open. The 253-input

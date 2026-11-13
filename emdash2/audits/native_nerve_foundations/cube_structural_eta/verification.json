@@ -9330,5 +9330,7 @@
       }
     }
   },
-  "selectedContinuation": "comparison-root-integration"
+  "selectedContinuation": "comparison-root-integration",
+  "selectedContinuationReview": "inverse_assembly_review/verification.json",
+  "selectedContinuationCommand": "python3 emdash2/audits/native_nerve_foundations/cube_structural_eta/inverse_assembly_review/replay.py --mode owner-fixed"
 }

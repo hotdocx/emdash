@@ -1,0 +1,21 @@
+// Normalized post-then-pre form of the adjacent Hom_fapp0 composition view.
+// Both original maps, target reindexing and relative Homd are retained.
+// Identity is a side condition: the actual value may retain id_func's facade.
+// Every repeated endpoint is a separate pattern variable and is checked below.
+// lhs-audit: keep 1,2 -- the displayed-category precomposition profile.
+unif_rule @hom_precomp_along_fapp0
+    (Catd_cat $K) (Catd_cat $Kb) $Id $HE $E $D $FF
+    (@comp_fapp0 (Catd_cat $Ka) $D1 $HD1 $HE1 $M
+      (@comp_fapp0 (Catd_cat $Kc) $D2 $C $HD2 $HG $GG))
+  ≡ @comp_fapp0 (Catd_cat $K0) $E0 $C0 $HE0 $HGF
+      (@comp_fapp0 (Catd_cat $K1) $E1 $D0 $C1 $GG0 $FF0)
+  ↪ [ $Kb ≡ $K; $Ka ≡ $K; $Kc ≡ $K; $K0 ≡ $K; $K1 ≡ $K;
+      $Id ≡ @id Cat_cat (Catd_cat $K);
+      $E0 ≡ $E; $E1 ≡ $E; $D0 ≡ $D; $D1 ≡ $D; $D2 ≡ $D;
+      $C0 ≡ $C; $C1 ≡ $C;
+      $HE ≡ @Homd_target_catd $K $E; $HE0 ≡ $HE; $HE1 ≡ $HE;
+      $HD1 ≡ @Homd_target_catd $K $D; $HD2 ≡ $HD1;
+      $M ≡ @strict_transfor $K Cat_cart $HD1 $HE (@Homd_target_map $K $E $D $FF);
+      $HG ≡ @homd_int $K $D $C $GG;
+      $HGF ≡ @homd_int $K $E $C (@comp_catd_fapp0 $K $E $D $C $GG $FF);
+      $GG0 ≡ $GG; $FF0 ≡ $FF ];

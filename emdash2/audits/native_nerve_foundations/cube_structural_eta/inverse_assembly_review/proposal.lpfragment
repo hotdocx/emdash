@@ -1,0 +1,128 @@
+/* Unselected proof-boundary proposal. The existing generic inverse assembly
+   supplies whole laws; this file does not claim to derive that principle.
+   Only the already classified strict decoder is admitted to this use. */
+require open emdash.native_geometric_comparison_root_integration;
+require open emdash.native_normalized_homd_composition_controls;
+require open emdash.emdash3_2_strict_pointwise_equivalences;
+
+symbol native_strict_pointwise_inverse_view [A B : Cat] [F G : τ (Functor A B)]
+ (U : τ (@StrictTransfor A B F G))
+ (u : τ (@StrictTransfPointwiseOmegaAlong A B F G (@strict_transfor A B F G U)))
+ : τ (@Transf A B G F)
+≔ @strict_transf_pointwise_left_inverse A B F G (@strict_transfor A B F G U) u;
+
+// Reuse the actual original inverse maps and laws in the admitted coefficient.
+symbol native_geometric_pointwise_inverse_data (C : Cat)
+ : τ (@StrictTransfPointwiseOmegaAlong (Op_cat SemiCubePlus_cat) Cat_cart
+    (geometric_semicubical_nerve_func C) (semicubical_nerve_func C)
+    (native_geometric_decode_transf C))
+≔ λ n : τ Nat_grpd,
+    @omega_equiv_along_intro Cat_cart
+      (nerve_geometric_cube_cat C n) (CubicalLevel_cat C n)
+      (nerve_geometric_cube_decode C n)
+      (nerve_geometric_cube_encode C n) (nerve_geometric_cube_encode C n)
+      (sigma_Fst (nerve_geometric_cube_laws C n))
+      (sigma_Snd (nerve_geometric_cube_laws C n));
+
+symbol native_geometric_inverse_left (C : Cat)
+ : τ (@Transf (Op_cat SemiCubePlus_cat) Cat_cart
+    (semicubical_nerve_func C) (geometric_semicubical_nerve_func C))
+≔ @native_strict_pointwise_inverse_view (Op_cat SemiCubePlus_cat) Cat_cart
+    (geometric_semicubical_nerve_func C) (semicubical_nerve_func C)
+    (native_geometric_decode_cart C) (native_geometric_pointwise_inverse_data C);
+symbol native_geometric_inverse_right (C : Cat)
+ : τ (@Transf (Op_cat SemiCubePlus_cat) Cat_cart
+    (semicubical_nerve_func C) (geometric_semicubical_nerve_func C))
+≔ @strict_transf_pointwise_right_inverse (Op_cat SemiCubePlus_cat) Cat_cart
+    (geometric_semicubical_nerve_func C) (semicubical_nerve_func C)
+    (native_geometric_decode_transf C) (native_geometric_pointwise_inverse_data C);
+
+// These two are applications of the existing generic core contract.
+symbol native_geometric_assembled_left_law (C : Cat)
+ : τ (@= (@Transf (Op_cat SemiCubePlus_cat) Cat_cart
+      (geometric_semicubical_nerve_func C) (geometric_semicubical_nerve_func C))
+    (@comp_fapp0 (Functor_cat (Op_cat SemiCubePlus_cat) Cat_cart)
+      (geometric_semicubical_nerve_func C) (semicubical_nerve_func C) (geometric_semicubical_nerve_func C)
+      (native_geometric_inverse_left C) (native_geometric_decode_transf C))
+    (@id (Functor_cat (Op_cat SemiCubePlus_cat) Cat_cart) (geometric_semicubical_nerve_func C)))
+≔ @strict_transf_pointwise_left_law (Op_cat SemiCubePlus_cat) Cat_cart
+    (geometric_semicubical_nerve_func C) (semicubical_nerve_func C)
+    (native_geometric_decode_transf C) (native_geometric_pointwise_inverse_data C);
+symbol native_geometric_assembled_right_law (C : Cat)
+ : τ (@= (@Transf (Op_cat SemiCubePlus_cat) Cat_cart
+      (semicubical_nerve_func C) (semicubical_nerve_func C))
+    (@comp_fapp0 (Functor_cat (Op_cat SemiCubePlus_cat) Cat_cart)
+      (semicubical_nerve_func C) (geometric_semicubical_nerve_func C) (semicubical_nerve_func C)
+      (native_geometric_decode_transf C) (native_geometric_inverse_right C))
+    (@id (Functor_cat (Op_cat SemiCubePlus_cat) Cat_cart) (semicubical_nerve_func C)))
+≔ @strict_transf_pointwise_right_law (Op_cat SemiCubePlus_cat) Cat_cart
+    (geometric_semicubical_nerve_func C) (semicubical_nerve_func C)
+    (native_geometric_decode_transf C) (native_geometric_pointwise_inverse_data C);
+
+// Compare the actual whole left/right inverses by categorical uniqueness,
+// rather than by pointwise equality of their components.
+symbol native_geometric_assembled_inverse_path (C : Cat)
+ : τ (@= (@Transf (Op_cat SemiCubePlus_cat) Cat_cart
+    (semicubical_nerve_func C) (geometric_semicubical_nerve_func C))
+    (native_geometric_inverse_left C) (native_geometric_inverse_right C))
+≔ @omega_equiv_candidate_left_to_right (Functor_cat (Op_cat SemiCubePlus_cat) Cat_cart)
+    (geometric_semicubical_nerve_func C) (semicubical_nerve_func C) (native_geometric_decode_transf C)
+    (native_geometric_inverse_left C) (native_geometric_inverse_right C)
+    (native_geometric_assembled_left_law C) (native_geometric_assembled_right_law C);
+
+symbol native_geometric_assembled_same_inverse_right (C : Cat)
+ : τ (@= (@Transf (Op_cat SemiCubePlus_cat) Cat_cart
+      (semicubical_nerve_func C) (semicubical_nerve_func C))
+    (@comp_fapp0 (Functor_cat (Op_cat SemiCubePlus_cat) Cat_cart)
+      (semicubical_nerve_func C) (geometric_semicubical_nerve_func C) (semicubical_nerve_func C)
+      (native_geometric_decode_transf C) (native_geometric_inverse_left C))
+    (@id (Functor_cat (Op_cat SemiCubePlus_cat) Cat_cart) (semicubical_nerve_func C)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (@Transf (Op_cat SemiCubePlus_cat) Cat_cart
+        (semicubical_nerve_func C) (geometric_semicubical_nerve_func C))
+      (@Transf (Op_cat SemiCubePlus_cat) Cat_cart (semicubical_nerve_func C) (semicubical_nerve_func C))
+      (λ V, @comp_fapp0 (Functor_cat (Op_cat SemiCubePlus_cat) Cat_cart)
+        (semicubical_nerve_func C) (geometric_semicubical_nerve_func C) (semicubical_nerve_func C)
+        (native_geometric_decode_transf C) V)
+      (native_geometric_inverse_left C) (native_geometric_inverse_right C)
+      (native_geometric_assembled_inverse_path C))
+    (native_geometric_assembled_right_law C);
+
+symbol native_geometric_assembled_nerve_iso (C : Cat)
+ : τ (IsoEvidence (Functor_cat (Op_cat SemiCubePlus_cat) Cat_cart)
+    (geometric_semicubical_nerve_func C) (semicubical_nerve_func C))
+≔ @iso_evidence_intro (Functor_cat (Op_cat SemiCubePlus_cat) Cat_cart)
+    (geometric_semicubical_nerve_func C) (semicubical_nerve_func C)
+    (native_geometric_decode_transf C) (native_geometric_inverse_left C)
+    (native_geometric_assembled_left_law C) (native_geometric_assembled_same_inverse_right C);
+
+assert [C : Cat] (n : τ Nat_grpd) ⊢
+ @tapp0_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart
+    (semicubical_nerve_func C) (geometric_semicubical_nerve_func C) n
+    (native_geometric_inverse_left C) ≡ nerve_geometric_cube_encode C n;
+assert [C : Cat] (n : τ Nat_grpd) ⊢
+ @tapp0_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart
+    (semicubical_nerve_func C) (geometric_semicubical_nerve_func C) n
+    (native_geometric_inverse_right C) ≡ nerve_geometric_cube_encode C n;
+
+// Full conventional pre/right Hom view of the canonical inverse.
+symbol native_geometric_assembled_inverse_hom_path (C : Cat) (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+    (Functor_cart_cat (CubicalLevel_cat C n) (nerve_geometric_cube_cat C p)))
+    (@tapp1_func (Op_cat SemiCubePlus_cat) Cat_cart
+      (semicubical_nerve_func C) (geometric_semicubical_nerve_func C) n p
+      (native_geometric_inverse_left C))
+    (@native_geometric_encode_actual_left_hom C n p))
+≔ @eq_refl _ (@tapp1_func (Op_cat SemiCubePlus_cat) Cat_cart
+    (semicubical_nerve_func C) (geometric_semicubical_nerve_func C) n p (native_geometric_inverse_left C));
+
+// The proposal does not identify the independently declared encoder's whole
+// coherence with the canonical inverse merely because their components agree.
+assertnot [C : Cat] ⊢ @eq_refl _ _
+ : τ (@= (@Transf (Op_cat SemiCubePlus_cat) Cat_cart
+      (semicubical_nerve_func C) (geometric_semicubical_nerve_func C))
+    (native_geometric_inverse_left C) (native_geometric_encode_transf C));
+
+assertnot [A B : Cat] [F G : τ (Functor A B)] (eta : τ (@Transf A B F G))
+ (u : τ (@StrictTransfPointwiseOmegaAlong A B F G eta)) ⊢
+ @native_strict_pointwise_inverse_view A B F G eta u : τ (@Transf A B G F);

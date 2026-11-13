@@ -1,0 +1,230 @@
+{
+  "schema": "emdash-native-inverse-boundary-review-v1",
+  "status": "repair and conditional inverse proposal pass; inverse-assembly proof boundary remains unselected",
+  "baseline": "5c71abd2",
+  "parentMode": "comparison-root-integration",
+  "activeProposalSelected": false,
+  "runs": [
+    {
+      "id": "20261113T035141Z-cd2aea6689894e39849b4604fd05f527",
+      "outcome": "failed",
+      "target": "native_unit_path_coherence.lp",
+      "wallSeconds": 162.36244617402554,
+      "childrenMaxRssKiB": 346268,
+      "inputSnapshot": "524c6100aa790b32a90b7afc157daf9a46cfdca094fc6be563d5a40e56b68806",
+      "logSha256": "540e224877c59a07f30edfdc7a0a098f7f9863467956592141a3650450d28514",
+      "receipt": "logs/check-runs/20261113T035141Z-cd2aea6689894e39849b4604fd05f527.json",
+      "inputCount": 8
+    },
+    {
+      "id": "20261113T041407Z-626d1789034c4ea4a912cf3b52053fd8",
+      "outcome": "failed",
+      "target": "native_profiled_inverse_proposal.lp",
+      "wallSeconds": 571.2353724999994,
+      "childrenMaxRssKiB": 1657980,
+      "inputSnapshot": "99bb88744b4ebfb9052c27000a0277c418551467edd8cf52dc0406f259488c10",
+      "logSha256": "cbfbaf1c763ba72ed8608304475e6773843d1dd59cc70984d0d94eb2d7878cca",
+      "receipt": "logs/check-runs/20261113T041407Z-626d1789034c4ea4a912cf3b52053fd8.json",
+      "inputCount": 255
+    },
+    {
+      "id": "20261113T043041Z-fea2353c8cd54df7a6915c5b89d5bf0b",
+      "outcome": "passed-fresh",
+      "target": "emdash3_2_strict_pointwise_equivalences.lp",
+      "wallSeconds": 101.3692426540074,
+      "childrenMaxRssKiB": 186728,
+      "inputSnapshot": "46c99957698a86ce282b6fb95af7bd65c2f377fc32302282509cb6b2fbddd539",
+      "logSha256": "d08d2b99ff070e45581d4900ba4aa1c6c9f85188ee551ac65ca3dcf107ea2a8c",
+      "receipt": "logs/check-runs/20261113T043041Z-fea2353c8cd54df7a6915c5b89d5bf0b.json",
+      "inputCount": 7
+    },
+    {
+      "id": "20261113T043224Z-c6af51cf0bf648deb442b278bec56df0",
+      "outcome": "failed",
+      "target": "emdash3_2_strict_pointwise_equivalences.lp",
+      "wallSeconds": 157.02703344199108,
+      "childrenMaxRssKiB": 349188,
+      "inputSnapshot": "c6b6636ab27655ce204c88249b3161eb56c48f295f25f0df42891bdacfdf127b",
+      "logSha256": "fefaf1f6e7b71d8ee03f30fb724f49422464548e5195c78d9031dc559f8a860e",
+      "receipt": "logs/check-runs/20261113T043224Z-c6af51cf0bf648deb442b278bec56df0.json",
+      "inputCount": 7
+    },
+    {
+      "id": "20261113T043504Z-f667387a534c4a0f9a460542d8b11105",
+      "outcome": "failed",
+      "target": "emdash3_2_strict_pointwise_equivalences.lp",
+      "wallSeconds": 166.43126503800158,
+      "childrenMaxRssKiB": 340764,
+      "inputSnapshot": "05801162be952abb33118454be1ca96d549c8faf5ca87fe7a46465225bcb4c60",
+      "logSha256": "60b403d9305cbf91e09657e196c3f12ce77537169f3ef4ac5a577421e3d4b2c6",
+      "receipt": "logs/check-runs/20261113T043504Z-f667387a534c4a0f9a460542d8b11105.json",
+      "inputCount": 7
+    },
+    {
+      "id": "20261113T044449Z-5df1df8872474ec5b427e85bb82550c3",
+      "outcome": "failed",
+      "target": "emdash3_2_strict_pointwise_equivalences.lp",
+      "wallSeconds": 161.3776865590189,
+      "childrenMaxRssKiB": 348320,
+      "inputSnapshot": "178445c414fe6242ebdf169bf125d653c58edd4eabb7839ffe9b33451cd45555",
+      "logSha256": "9f8dbeaae1b8b966a0d01d006247332e096a838c2c0166a56fc47a0100f107ed",
+      "receipt": "logs/check-runs/20261113T044449Z-5df1df8872474ec5b427e85bb82550c3.json",
+      "inputCount": 7
+    },
+    {
+      "id": "20261113T044731Z-6a028f26055946acaa80b8a38dec85b7",
+      "outcome": "failed",
+      "target": "emdash3_2_strict_pointwise_equivalences.lp",
+      "wallSeconds": 143.7217261409969,
+      "childrenMaxRssKiB": 346324,
+      "inputSnapshot": "2db67ac850407a5975775ed265bb3f99e439fe030235acfb017ce4f99bf22095",
+      "logSha256": "135c5fece1aff46268d43e0ec6fcbf1e2b219c97c32d425f71a495f9f5693844",
+      "receipt": "logs/check-runs/20261113T044731Z-6a028f26055946acaa80b8a38dec85b7.json",
+      "inputCount": 7
+    },
+    {
+      "id": "20261113T045238Z-c283a16787a845889f6103443f4f462b",
+      "outcome": "failed",
+      "target": "emdash3_2_strict_pointwise_equivalences.lp",
+      "wallSeconds": 154.44742031799979,
+      "childrenMaxRssKiB": 342224,
+      "inputSnapshot": "7a9eded14199bbfc1d9494f3e66e79f6c4b41145124e0e4b45928fdbb73ac97a",
+      "logSha256": "87fa509496004d725d0ecc01d96d102a745c1355952835639329bb611b7d2389",
+      "receipt": "logs/check-runs/20261113T045238Z-c283a16787a845889f6103443f4f462b.json",
+      "inputCount": 7
+    },
+    {
+      "id": "20261113T053203Z-bab0dde12a8049178ad761ea33db7653",
+      "outcome": "failed",
+      "target": "emdash3_2_strict_pointwise_equivalences.lp",
+      "wallSeconds": 149.19412057299633,
+      "childrenMaxRssKiB": 340640,
+      "inputSnapshot": "ee177b7cbcc5eb4808a3e8ccd4504cb0b6fd12d3ea274a66a8cb698a53263ee1",
+      "logSha256": "5dada8091e299f5836848dd02122db29b2758a6ab59c115c645ec76cdc607bb0",
+      "receipt": "logs/check-runs/20261113T053203Z-bab0dde12a8049178ad761ea33db7653.json",
+      "inputCount": 7
+    },
+    {
+      "id": "20261113T054112Z-e81c6046cd484d7f9c2c6de18c124c44",
+      "outcome": "failed",
+      "target": "native_inverse_owner_check.lp",
+      "wallSeconds": 140.46301119297277,
+      "childrenMaxRssKiB": 347744,
+      "inputSnapshot": "315523e310717de2a9907d0c40e003bedf75cee0e213fb430cdb966fd6958ec7",
+      "logSha256": "5740fc827baa204fc9f67b0554ade4957940ecf5941b568b8fc2a4a193e67246",
+      "receipt": "logs/check-runs/20261113T054112Z-e81c6046cd484d7f9c2c6de18c124c44.json",
+      "inputCount": 9
+    },
+    {
+      "id": "20261113T054924Z-ff9721cbabb2427ea3ac1391af84e3fe",
+      "outcome": "failed",
+      "target": "native_inverse_owner_check.lp",
+      "wallSeconds": 144.59737486304948,
+      "childrenMaxRssKiB": 341900,
+      "inputSnapshot": "e69bee74cf2ae868d42425f01d461c7826fa6523598857db15e557d9e0a7e94a",
+      "logSha256": "9c08b24a4a5e20ae045dc40547f941d6037429da42fe42be3d37bc37f9a71fb7",
+      "receipt": "logs/check-runs/20261113T054924Z-ff9721cbabb2427ea3ac1391af84e3fe.json",
+      "inputCount": 9
+    },
+    {
+      "id": "20261113T060704Z-0905a06404d543318f03d8194d174482",
+      "outcome": "failed",
+      "target": "native_inverse_owner_check.lp",
+      "wallSeconds": 4.53313217399409,
+      "childrenMaxRssKiB": 82780,
+      "inputSnapshot": "42d4c2df0a58c84ac01f48f7761032d4bfea112337fbd9664425420bcf23ff0d",
+      "logSha256": "20ad88a3f9edd06df6814fa3a7bf41b686854e170c3d35fadec68661880da9f9",
+      "receipt": "logs/check-runs/20261113T060704Z-0905a06404d543318f03d8194d174482.json",
+      "inputCount": 9
+    },
+    {
+      "id": "20261113T061640Z-4b188309993c46fa8c5859898326f0e4",
+      "outcome": "failed",
+      "target": "native_inverse_owner_check.lp",
+      "wallSeconds": 145.11846738203894,
+      "childrenMaxRssKiB": 351128,
+      "inputSnapshot": "cc39e772ae2bfe72814befbbe0c2250b8450c3d97feee6ed96a5e3e6ee15fcdf",
+      "logSha256": "b76bedd6bf49230966958f71ccac8b094bf3e86a5344a02a8267c5ddf8ba290c",
+      "receipt": "logs/check-runs/20261113T061640Z-4b188309993c46fa8c5859898326f0e4.json",
+      "inputCount": 9
+    },
+    {
+      "id": "20261113T063037Z-6770f602cd3e4466a6345bb287edf6f3",
+      "outcome": "passed-fresh",
+      "target": "native_inverse_owner_check.lp",
+      "wallSeconds": 145.64681191695854,
+      "childrenMaxRssKiB": 348492,
+      "inputSnapshot": "a81863742814f9bcf654bad018376545707c920729aa58325942ffbaae53e708",
+      "logSha256": "5b874294dee43875d0eca3536c1ae6d3fcb0d3d25a2aff65abb6f869302718b9",
+      "receipt": "logs/check-runs/20261113T063037Z-6770f602cd3e4466a6345bb287edf6f3.json",
+      "inputCount": 9
+    },
+    {
+      "id": "20261113T064056Z-fe1e0263b3054d8d9df5ce551173203e",
+      "outcome": "passed-fresh",
+      "target": "native_profiled_inverse_proposal.lp",
+      "wallSeconds": 443.5567761720158,
+      "childrenMaxRssKiB": 1667536,
+      "inputSnapshot": "c390f1ea770992a91344d09aa23409810b8bf9c7b855488458cc33a142da7309",
+      "logSha256": "bd4c5eebf827932ea0d1008087092ae2c2f57546cee123b5cf699ecaf8593ece",
+      "receipt": "logs/check-runs/20261113T064056Z-fe1e0263b3054d8d9df5ce551173203e.json",
+      "inputCount": 256
+    }
+  ],
+  "repair": {
+    "runtimeChanges": 0,
+    "unificationClauses": 2,
+    "preservesGeneralLaxDisplayedMaps": true,
+    "origin": "Older accumulated nerve audit; production owner passes; removing the four November 12 whiskering clauses does not repair it.",
+    "sourceObservation": "The generic raw precomposition comparison demands the wrong intermediate-family equality after two-sided Homd action normalizes.",
+    "firstJoin": "Normalized view of the existing Homd composition law, with all original maps and endpoint constraints.",
+    "secondJoin": "Proof-time Catd instance of composition of the two already included Cartesian transformations.",
+    "runtimeTrial": "Rejected because it hides the composition form used by the first join; an earlier placement also failed SR before the Transf/Functord classifier bridge."
+  },
+  "proposal": {
+    "selected": false,
+    "newInverseAxioms": 0,
+    "usedInheritedCoreContract": true,
+    "inputGuard": "actual StrictTransfor forward decoder",
+    "inverseProfile": "ordinary Transf, not automatically presented as StrictTransfor",
+    "levelEncoderPreserved": true,
+    "sameLeftInverseUsedForBothWholeLaws": true,
+    "wholeLeftRightAgreement": "derived by categorical uniqueness from the inherited whole laws",
+    "independentOldEncoderIdentified": false,
+    "unitLawReadbacksToOriginalPointProofs": false,
+    "intrinsicInverseLaxityComputationQualified": false
+  },
+  "warnings": {
+    "parentReceipt": "logs/check-runs/20261113T025559Z-65c631f5774a442d9bfb36e70411c756.json",
+    "coupledReceipt": "logs/check-runs/20261113T064056Z-fe1e0263b3054d8d9df5ce551173203e.json",
+    "categories": {
+      "replaceable pattern variable": 181,
+      "unjoinable critical pair": 2936
+    },
+    "sameAsParent": {
+      "categories": true,
+      "families": true,
+      "heads": true,
+      "mappedLocations": true,
+      "parserIssues": true
+    },
+    "kernelInsertions": [
+      {
+        "newStartLine": 9865,
+        "lines": 15
+      },
+      {
+        "newStartLine": 17811,
+        "lines": 22
+      }
+    ],
+    "parserIssues": {}
+  },
+  "validation": {
+    "subjectReduction": true,
+    "onlyChangedParentInput": "emdash3_2.lp",
+    "bothNativeHigherNormalFormsRetained": true,
+    "productionSourceChanged": false,
+    "currentKernelSha256": "829685d66c0d7a8eb91fc0747cd0f2bed711f33ab7fc4d8cd94af578a2af3242"
+  }
+}
