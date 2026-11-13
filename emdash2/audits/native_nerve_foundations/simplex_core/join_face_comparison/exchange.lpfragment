@@ -1,0 +1,52 @@
+/* Mirror shape naturality derived from the existing two-profile exchange
+   and strict fixed precomposition. No new evaluator law is supplied. */
+require open emdash.native_shape_reindex_derived;
+require open emdash.native_oplax_precomp_composition;
+
+symbol native_lax_shape_parameter_path [A K I C : Cat]
+ (D : τ (Functor K (Functor_cat I C))) (F : τ (Functor A K))
+ : τ (@= (Functor I (Functor_oplax_cat A C))
+    (@diagram_family_shape_func A I C (@comp_cat_fapp0 A K (Functor_cat I C) D F))
+    (@comp_cat_fapp0 I (Functor_oplax_cat K C) (Functor_oplax_cat A C)
+      (@oplax_precomp_func A K C F) (@diagram_family_shape_func K I C D)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (Functor_oplax_cat (Functor_cat I C) C) (Functor_oplax_cat A C))
+      (Functor I (Functor_oplax_cat A C))
+      (λ H, @comp_cat_fapp0 I (Functor_oplax_cat (Functor_cat I C) C) (Functor_oplax_cat A C)
+        H (@diagram_evaluation_func I C))
+      _ _ (@eq_sym _ _ _ (@nerve_oplax_precomp_comp_path A K (Functor_cat I C) C F D)))
+    (@eq_sym _ _ _ (@comp_assoc Cat_cat I (Functor_oplax_cat (Functor_cat I C) C)
+      (Functor_oplax_cat K C) (Functor_oplax_cat A C)
+      (@oplax_precomp_func A K C F) (@oplax_precomp_func K (Functor_cat I C) C D)
+      (@diagram_evaluation_func I C)));
+
+symbol native_shape_reflect_lax [A B C : Cat]
+ (D E : τ (Functor A (Functor_cat B C)))
+ (p : τ (@= (Functor B (Functor_oplax_cat A C))
+    (@diagram_family_shape_func A B C D) (@diagram_family_shape_func A B C E)))
+ : τ (@= (Functor A (Functor_cat B C)) D E)
+≔ @eq_trans _ _ _ _ (@eq_sym _ _ _ (@native_family_double_lax A B C D))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor B (Functor_oplax_cat A C)) (Functor A (Functor_cat B C))
+        (λ H, @diagram_oplax_family_shape_func B A C H) _ _ p)
+      (@native_family_double_lax A B C E));
+
+symbol native_oplax_exchange_index_path [K A B C : Cat]
+ (D : τ (Functor K (Functor_oplax_cat B C))) (j : τ (Functor A B))
+ : τ (@= (Functor A (Functor_cat K C))
+    (@diagram_oplax_family_shape_func K A C
+      (@comp_cat_fapp0 K (Functor_oplax_cat B C) (Functor_oplax_cat A C) (@oplax_precomp_func A B C j) D))
+    (@comp_cat_fapp0 A B (Functor_cat K C) (@diagram_oplax_family_shape_func K B C D) j))
+≔ @native_shape_reflect_lax A K C
+    (@diagram_oplax_family_shape_func K A C
+      (@comp_cat_fapp0 K (Functor_oplax_cat B C) (Functor_oplax_cat A C) (@oplax_precomp_func A B C j) D))
+    (@comp_cat_fapp0 A B (Functor_cat K C) (@diagram_oplax_family_shape_func K B C D) j)
+    (@eq_trans _ _ _ _
+      (@native_family_double_oplax K A C
+        (@comp_cat_fapp0 K (Functor_oplax_cat B C) (Functor_oplax_cat A C) (@oplax_precomp_func A B C j) D))
+      (@eq_sym _ _ _
+        (@eq_trans _ _ _ _
+          (@native_lax_shape_parameter_path A B K C (@diagram_oplax_family_shape_func K B C D) j)
+          (@eq_ap (Functor K (Functor_oplax_cat B C)) (Functor K (Functor_oplax_cat A C))
+            (λ H, @comp_cat_fapp0 K (Functor_oplax_cat B C) (Functor_oplax_cat A C) (@oplax_precomp_func A B C j) H)
+            _ _ (@native_family_double_oplax K B C D)))));

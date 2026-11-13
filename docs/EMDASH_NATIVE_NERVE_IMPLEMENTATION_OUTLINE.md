@@ -19,13 +19,30 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked; original triangle/three-cell readbacks are retained. | Native/geometric face compatibility and geometric coherence, augmentation and whole same-index assembly; raw higher diagnostics and production qualification. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
-Next simplicial slice: review the generic terminal-join restriction and
-coefficient compatibility needed to compare the independent geometric faces
-with the now-functorial native action. Prefer whole parameter laws of the
-existing join/PathOut maps over per-face assumptions. Then derive the
-all-word comparison, complete the empty augmentation and assemble the whole
-comparison over the common index. Both constructions retain public vertex
-order. Required degeneracies follow these core comparison obligations.
+Next simplicial slice: identify the qualified terminal-join right branch
+with native apex deletion and derive compatibility with lifted face maps.
+Both whole branch proofs now pass with the existing inverses and higher data,
+relative to the explicit graph-target beta. Whole coefficient coherence
+remains separate from those fixed-C whole functor calculations. Then derive
+the all-word comparison, complete the empty
+augmentation and assemble the whole comparison over the common index. Both
+constructions retain public vertex order. Required degeneracies follow these
+core comparison obligations.
+
+NF-3S join branches, 2026-11-13: the [whole branch comparison](../emdash2/audits/native_nerve_foundations/simplex_core/join_face_comparison/README.md)
+checks both restrictions of the existing terminal-join realizer for arbitrary
+shape S and coefficient C. Generic parameter beta is derived; its application
+to the actual native cone uses one explicit graph-target constructor beta,
+retaining the original graph Hom action. The focused scope passes in
+523.044s / 1,098,296 KiB. The 179-input coupled scope passes in
+511.710s / 1,375,768 KiB at the existing 1200s/2GiB profile, retaining all
+169 parent inputs (only the graph owner changes), the original Ω readback
+and all inherited warnings. Twelve new capped-identity overlap reports are
+recorded; generic unit paths and terminal specialization pass, while direct
+terminal reflexivity remains a normalization limitation. Whole coefficient
+agreement, native apex-deletion/keep compatibility and the all-word
+native/geometric comparison remain open. This adds no simplex-face axiom
+or operational equality-proof argument.
 
 NF-3S native face composition, 2026-11-13: the [all-word continuation](../emdash2/audits/native_nerve_foundations/simplex_core/face_composition/README.md)
 derives all three whole coefficient interaction laws, then nonempty raw-word

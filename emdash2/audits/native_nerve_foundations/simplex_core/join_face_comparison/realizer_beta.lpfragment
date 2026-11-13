@@ -1,0 +1,66 @@
+/* Whole branch restrictions of the actual terminal-join realizer.
+   Derived from parameter beta and the explicit constant-source graph target
+   law. No simplex face or nerve-comparison law is assumed here. */
+require open emdash.native_const_source_graph_units;
+require open emdash.native_join_parameter_branch_beta;
+require open emdash.native_join_realizer_readback;
+
+symbol native_join_realizer_branch_path (S C : Cat)
+ : τ (@= (Functor S (Functor_cat (native_join_parameter_cat S C) C))
+    (@native_cone_branch S (Functor_cat (native_join_parameter_cat S C) C)
+      (native_join_apex_func S C) (native_join_pathout_diagram S C))
+    (native_join_target_family S C))
+≔ @native_const_source_pathout_target_path S (Functor_cat (native_join_parameter_cat S C) C)
+    (native_join_apex_func S C) (native_join_target_family S C) (native_join_cocone_transf S C);
+
+symbol native_join_realizer_right_beta (S C : Cat)
+ : τ (@= (Functor (native_join_parameter_cat S C) (Functor_oplax_cat S C))
+    (@comp_cat_fapp0 (native_join_parameter_cat S C)
+      (Functor_oplax_cat (native_join_cone_cat S) C) (Functor_oplax_cat S C)
+      (@oplax_precomp_func S (native_join_cone_cat S) C (@join_snd_func Terminal_cat S))
+      (native_join_realize_func S C))
+    (@comp_cat_fapp0 (native_join_parameter_cat S C)
+      (Functor_oplax_cat S (LaxArrow_cat C)) (Functor_oplax_cat S C)
+      (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff S)
+        (LaxArrow_cat C) C (cubical_tgt_func C)) (native_join_arrow_diagram S C)))
+≔ @native_shape_reflect_oplax (native_join_parameter_cat S C) S C
+    (@comp_cat_fapp0 (native_join_parameter_cat S C)
+      (Functor_oplax_cat (native_join_cone_cat S) C) (Functor_oplax_cat S C)
+      (@oplax_precomp_func S (native_join_cone_cat S) C (@join_snd_func Terminal_cat S))
+      (native_join_realize_func S C))
+    (@comp_cat_fapp0 (native_join_parameter_cat S C)
+      (Functor_oplax_cat S (LaxArrow_cat C)) (Functor_oplax_cat S C)
+      (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff S)
+        (LaxArrow_cat C) C (cubical_tgt_func C)) (native_join_arrow_diagram S C))
+    (@eq_trans _ _ _ _
+      (@native_oplax_exchange_index_path (native_join_parameter_cat S C) S (native_join_cone_cat S) C
+        (native_join_realize_func S C) (@join_snd_func Terminal_cat S))
+      (@eq_trans _ _ _ _
+        (@native_join_parameter_right_shape_path (native_join_parameter_cat S C) S C
+          (native_join_apex_func S C) (native_join_pathout_diagram S C))
+        (@eq_trans _ _ _ _ (native_join_realizer_branch_path S C)
+          (@native_exchange_target_naturality_path (native_join_parameter_cat S C) S (LaxArrow_cat C) C
+            (native_join_arrow_diagram S C) (cubical_tgt_func C)))));
+
+symbol native_join_realizer_left_beta (S C : Cat)
+ : τ (@= (Functor (native_join_parameter_cat S C) (Functor_oplax_cat Terminal_cat C))
+    (@comp_cat_fapp0 (native_join_parameter_cat S C)
+      (Functor_oplax_cat (native_join_cone_cat S) C) (Functor_oplax_cat Terminal_cat C)
+      (@oplax_precomp_func Terminal_cat (native_join_cone_cat S) C (@join_fst_func Terminal_cat S))
+      (native_join_realize_func S C))
+    (@comp_cat_fapp0 (native_join_parameter_cat S C) C (Functor_oplax_cat Terminal_cat C)
+      (native_constant_diagram_exchange Terminal_cat C) (native_join_apex_func S C)))
+≔ @native_join_parameter_left_beta (native_join_parameter_cat S C) S C
+    (native_join_apex_func S C) (native_join_pathout_diagram S C);
+
+// The right branch does not become the repeated apex/source diagram.
+assertnot [S C : Cat] ⊢ native_join_realizer_right_beta S C
+ : τ (@= (Functor (native_join_parameter_cat S C) (Functor_oplax_cat S C))
+    (@comp_cat_fapp0 (native_join_parameter_cat S C)
+      (Functor_oplax_cat (native_join_cone_cat S) C) (Functor_oplax_cat S C)
+      (@oplax_precomp_func S (native_join_cone_cat S) C (@join_snd_func Terminal_cat S))
+      (native_join_realize_func S C))
+    (@comp_cat_fapp0 (native_join_parameter_cat S C)
+      (Functor_oplax_cat S (LaxArrow_cat C)) (Functor_oplax_cat S C)
+      (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff S)
+        (LaxArrow_cat C) C (cubical_src_func C)) (native_join_arrow_diagram S C)));

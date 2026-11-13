@@ -1,0 +1,72 @@
+/* Generic terminal-join branch beta for a whole K-parameterized cone.
+   The data D already carry all directed coherence; no boundary proof is input. */
+require open emdash.native_join_face_exchange;
+require open emdash.native_join_parameter_family;
+require open emdash.native_constant_diagram_exchange;
+
+symbol native_join_parameter_right_shape_path [K S C : Cat]
+ (F : τ (Functor K C)) (D : τ (Functor S (@PathOut_cat (Functor_cat K C) F)))
+ : τ (@= (Functor S (Functor_cat K C))
+    (@comp_cat_fapp0 S (native_join_cone_cat S) (Functor_cat K C)
+      (@diagram_oplax_family_shape_func K (native_join_cone_cat S) C
+        (@native_join_parameter_family K S C F D)) (@join_snd_func Terminal_cat S))
+    (@native_cone_branch S (Functor_cat K C) F D))
+≔ @eq_ap (Functor (native_join_cone_cat S) (Functor_cat K C)) (Functor S (Functor_cat K C))
+    (λ H, @comp_cat_fapp0 S (native_join_cone_cat S) (Functor_cat K C) H (@join_snd_func Terminal_cat S))
+    _ _ (@native_join_parameter_readback K S C F D);
+
+symbol native_join_parameter_left_shape_path [K S C : Cat]
+ (F : τ (Functor K C)) (D : τ (Functor S (@PathOut_cat (Functor_cat K C) F)))
+ : τ (@= (Functor Terminal_cat (Functor_cat K C))
+    (@comp_cat_fapp0 Terminal_cat (native_join_cone_cat S) (Functor_cat K C)
+      (@diagram_oplax_family_shape_func K (native_join_cone_cat S) C
+        (@native_join_parameter_family K S C F D)) (@join_fst_func Terminal_cat S))
+    (@Const_func Terminal_cat (Functor_cat K C) F))
+≔ @eq_ap (Functor (native_join_cone_cat S) (Functor_cat K C)) (Functor Terminal_cat (Functor_cat K C))
+    (λ H, @comp_cat_fapp0 Terminal_cat (native_join_cone_cat S) (Functor_cat K C) H (@join_fst_func Terminal_cat S))
+    _ _ (@native_join_parameter_readback K S C F D);
+
+symbol native_join_parameter_right_beta [K S C : Cat]
+ (F : τ (Functor K C)) (D : τ (Functor S (@PathOut_cat (Functor_cat K C) F)))
+ : τ (@= (Functor K (Functor_oplax_cat S C))
+    (@comp_cat_fapp0 K (Functor_oplax_cat (native_join_cone_cat S) C) (Functor_oplax_cat S C)
+      (@oplax_precomp_func S (native_join_cone_cat S) C (@join_snd_func Terminal_cat S))
+      (@native_join_parameter_family K S C F D))
+    (@diagram_family_shape_func S K C (@native_cone_branch S (Functor_cat K C) F D)))
+≔ @native_shape_reflect_oplax K S C
+    (@comp_cat_fapp0 K (Functor_oplax_cat (native_join_cone_cat S) C) (Functor_oplax_cat S C)
+      (@oplax_precomp_func S (native_join_cone_cat S) C (@join_snd_func Terminal_cat S))
+      (@native_join_parameter_family K S C F D))
+    (@diagram_family_shape_func S K C (@native_cone_branch S (Functor_cat K C) F D))
+    (@eq_trans _ _ _ _
+      (@native_oplax_exchange_index_path K S (native_join_cone_cat S) C
+        (@native_join_parameter_family K S C F D) (@join_snd_func Terminal_cat S))
+      (@eq_trans _ _ _ _ (@native_join_parameter_right_shape_path K S C F D)
+        (@eq_sym _ _ _ (@native_family_double_lax S K C (@native_cone_branch S (Functor_cat K C) F D)))));
+
+symbol native_join_parameter_left_beta [K S C : Cat]
+ (F : τ (Functor K C)) (D : τ (Functor S (@PathOut_cat (Functor_cat K C) F)))
+ : τ (@= (Functor K (Functor_oplax_cat Terminal_cat C))
+    (@comp_cat_fapp0 K (Functor_oplax_cat (native_join_cone_cat S) C) (Functor_oplax_cat Terminal_cat C)
+      (@oplax_precomp_func Terminal_cat (native_join_cone_cat S) C (@join_fst_func Terminal_cat S))
+      (@native_join_parameter_family K S C F D))
+    (@comp_cat_fapp0 K C (Functor_oplax_cat Terminal_cat C) (native_constant_diagram_exchange Terminal_cat C) F))
+≔ @native_shape_reflect_oplax K Terminal_cat C
+    (@comp_cat_fapp0 K (Functor_oplax_cat (native_join_cone_cat S) C) (Functor_oplax_cat Terminal_cat C)
+      (@oplax_precomp_func Terminal_cat (native_join_cone_cat S) C (@join_fst_func Terminal_cat S))
+      (@native_join_parameter_family K S C F D))
+    (@comp_cat_fapp0 K C (Functor_oplax_cat Terminal_cat C) (native_constant_diagram_exchange Terminal_cat C) F)
+    (@eq_trans _ _ _ _
+      (@native_oplax_exchange_index_path K Terminal_cat (native_join_cone_cat S) C
+        (@native_join_parameter_family K S C F D) (@join_fst_func Terminal_cat S))
+      (@eq_trans _ _ _ _ (@native_join_parameter_left_shape_path K S C F D)
+        (@eq_sym _ _ _ (@native_constant_diagram_exchange_path K Terminal_cat C F))));
+
+assertnot [K S C : Cat] (F G : τ (Functor K C))
+ (D : τ (Functor S (@PathOut_cat (Functor_cat K C) F))) ⊢
+ @native_join_parameter_left_beta K S C F D
+ : τ (@= (Functor K (Functor_oplax_cat Terminal_cat C))
+    (@comp_cat_fapp0 K (Functor_oplax_cat (native_join_cone_cat S) C) (Functor_oplax_cat Terminal_cat C)
+      (@oplax_precomp_func Terminal_cat (native_join_cone_cat S) C (@join_fst_func Terminal_cat S))
+      (@native_join_parameter_family K S C F D))
+    (@comp_cat_fapp0 K C (Functor_oplax_cat Terminal_cat C) (native_constant_diagram_exchange Terminal_cat C) G));

@@ -1,0 +1,14 @@
+/* Try the existing whole target computation before adding any owner view. */
+require open emdash.native_const_source_pathout;
+
+symbol native_const_source_pathout_target_path [K C : Cat]
+ (a : τ (Obj C)) (G : τ (Functor K C)) (eta : τ (@Transf K C (@Const_func K C a) G))
+ : τ (@= (Functor K C)
+    (@comp_cat_fapp0 K (@PathOut_cat C a) C (@Sigma_proj1_func C (@Rep_catd C a))
+      (@native_const_source_pathout_func K C a G eta)) G)
+≔ @eq_refl _ _;
+
+assertnot [K C : Cat] (a : τ (Obj C)) (G : τ (Functor K C))
+ (eta theta : τ (@Transf K C (@Const_func K C a) G)) (x : τ (Obj K)) ⊢
+ fapp0 (@native_const_source_pathout_func K C a G eta) x
+ ≡ fapp0 (@native_const_source_pathout_func K C a G theta) x;

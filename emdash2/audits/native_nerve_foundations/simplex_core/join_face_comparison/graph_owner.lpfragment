@@ -1,0 +1,42 @@
+// Constant-source PathOut constructor: preserve the original semantic body
+// for its complete Hom action, with a stable whole owner for target beta.
+// The target agreement below is a declared constructor law, not a result
+// inferred from objectwise or capped-arrow computations.
+injective symbol native_const_source_pathout_func [K C : Cat]
+  (a : τ (Obj C)) (G : τ (Functor K C))
+  (eta : τ (@Transf K C (@Const_func K C a) G))
+  : τ (Functor K (@PathOut_cat C a));
+
+// The pre-existing constant-source graph implementation, unchanged.
+symbol native_const_source_pathout_body [K C : Cat]
+  (a : τ (Obj C)) (G : τ (Functor K C))
+  (eta : τ (@Transf K C (@Const_func K C a) G))
+  : τ (Functor K (@PathOut_cat C a))
+≔ @TotalOp_func (TotalOp_cat K) (TotalOp_cat (@PathOut_cat C a))
+    (@comp_cat_fapp0 (TotalOp_cat K)
+      (@Sigma_cat (TotalOp_cat K) (@comma_graph_target_catd K C (@Const_func K C a)))
+      (TotalOp_cat (@PathOut_cat C a))
+      (@Product_projR_func (TotalOp_cat K) (TotalOp_cat (@PathOut_cat C a)))
+      (@section_total_func (TotalOp_cat K) (@comma_graph_target_catd K C (@Const_func K C a))
+        (@comma_graph_target_sec K C (@Const_func K C a) G
+          (@tapp1_int_cart K C (@Const_func K C a) G eta))));
+
+// Successive observations retain the actual transformation and its action.
+rule @fapp0 _ _ (@native_const_source_pathout_func $K $C $a $G $eta) $x
+  ↪ @pathout_obj $C $a (fapp0 $G $x)
+      (@tapp0_fapp0 $K $C (@Const_func $K $C $a) $G $x $eta);
+rule @fapp1_func _ _ (@native_const_source_pathout_func $K $C $a $G $eta) $x $y
+  ↪ @fapp1_func $K (@PathOut_cat $C $a)
+      (@native_const_source_pathout_body $K $C $a $G $eta) $x $y;
+rule @fapp1_fapp0 _ _ (@native_const_source_pathout_func $K $C $a $G $eta) $x $y $p
+  ↪ @fapp1_fapp0 $K (@PathOut_cat $C $a)
+      (@native_const_source_pathout_body $K $C $a $G $eta) $x $y $p;
+
+// Whole constructor target beta, proof-time only. The family guard singles
+// out the actual PathOut projection without a reducible family LHS pattern.
+// lhs-audit: keep Cat_cat -- this is composition of category functors.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@Sigma_proj1_func _ $E)
+    (@native_const_source_pathout_func _ $C $a $G _)
+  ≡ $G
+  ↪ [ $E ≡ @Rep_catd $C $a ];

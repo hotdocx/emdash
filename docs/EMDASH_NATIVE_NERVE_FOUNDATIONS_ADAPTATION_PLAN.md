@@ -13,6 +13,21 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF-3S join branches, 2026-11-13: the [whole branch comparison](../emdash2/audits/native_nerve_foundations/simplex_core/join_face_comparison/README.md)
+checks both restrictions of the existing terminal-join realizer for arbitrary
+shape S and coefficient C. Generic parameter beta is derived; its application
+to the actual native cone uses one explicit graph-target constructor beta,
+retaining the original graph Hom action. The focused scope passes in
+523.044s / 1,098,296 KiB. The 179-input coupled scope passes in
+511.710s / 1,375,768 KiB at the existing 1200s/2GiB profile, retaining all
+169 parent inputs (only the graph owner changes), the original Ω readback
+and all inherited warnings. Twelve new capped-identity overlap reports are
+recorded; generic unit paths and terminal specialization pass, while direct
+terminal reflexivity remains a normalization limitation. Whole coefficient
+agreement, native apex-deletion/keep compatibility and the all-word
+native/geometric comparison remain open. This adds no simplex-face axiom
+or operational equality-proof argument.
+
 NF-3S native face composition, 2026-11-13: the [all-word continuation](../emdash2/audits/native_nerve_foundations/simplex_core/face_composition/README.md)
 derives all three whole coefficient interaction laws, then nonempty raw-word
 composition by existing indexed/Nat induction. Reversal/substitution and

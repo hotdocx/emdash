@@ -1,0 +1,25 @@
+/* Whole coefficient restriction is the existing oplax precomposition,
+   with an independent observation of arbitrary non-strict transformation data. */
+require open emdash.native_join_reverse_readback;
+
+symbol native_oplax_shape_component_whole_path [S P C : Cat]
+ (j : τ (Functor S P))
+ : τ (@= (Functor (Functor_oplax_cat P C) (Functor_oplax_cat S C))
+    (@native_oplax_shape_component S P j C) (@oplax_precomp_func S P C j))
+≔ @eq_refl _ _;
+
+assert [S P C : Cat] (j : τ (Functor S P))
+ [F G : τ (Functor P C)] (alpha : τ (@Transf_oplax P C F G))
+ (x : τ (Obj S)) ⊢
+ @tapp0_fapp0 (OddDual_cat S) (OddDual_cat C)
+    (fapp0 (@native_oplax_shape_component S P j C) (@OddDual_func P C G))
+    (fapp0 (@native_oplax_shape_component S P j C) (@OddDual_func P C F)) x
+    (@fapp1_fapp0 (Functor_oplax_cat P C) (Functor_oplax_cat S C)
+      (@native_oplax_shape_component S P j C) (@OddDual_func P C F) (@OddDual_func P C G) alpha)
+ ≡ @tapp0_fapp0 (OddDual_cat P) (OddDual_cat C) (@OddDual_func P C G) (@OddDual_func P C F)
+    (fapp0 j x) alpha;
+
+assertnot [S P C : Cat] (j k : τ (Functor S P)) ⊢
+ @native_oplax_shape_component_whole_path S P C j
+ : τ (@= (Functor (Functor_oplax_cat P C) (Functor_oplax_cat S C))
+    (@native_oplax_shape_component S P j C) (@oplax_precomp_func S P C k));

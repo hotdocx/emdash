@@ -1,0 +1,35 @@
+/* Unit observations for the stable constant-source graph owner. */
+require open emdash.native_const_source_graph_controls;
+
+symbol native_const_source_graph_hom_unit_path [K C : Cat]
+ (a : τ (Obj C)) (G : τ (Functor K C))
+ (eta : τ (@Transf K C (@Const_func K C a) G)) (x : τ (Obj K))
+ : τ (@= (Hom (@PathOut_cat C a)
+      (fapp0 (@native_const_source_pathout_func K C a G eta) x)
+      (fapp0 (@native_const_source_pathout_func K C a G eta) x))
+    (fapp0 (@fapp1_func K (@PathOut_cat C a)
+      (@native_const_source_pathout_func K C a G eta) x x) (@id K x))
+    (@id (@PathOut_cat C a) (fapp0 (@native_const_source_pathout_func K C a G eta) x)))
+≔ @eq_refl _ _;
+
+symbol native_const_source_graph_capped_unit_path [K C : Cat]
+ (a : τ (Obj C)) (G : τ (Functor K C))
+ (eta : τ (@Transf K C (@Const_func K C a) G)) (x : τ (Obj K))
+ : τ (@= (Hom (@PathOut_cat C a)
+      (fapp0 (@native_const_source_pathout_func K C a G eta) x)
+      (fapp0 (@native_const_source_pathout_func K C a G eta) x))
+    (@fapp1_fapp0 K (@PathOut_cat C a)
+      (@native_const_source_pathout_func K C a G eta) x x (@id K x))
+    (@id (@PathOut_cat C a) (fapp0 (@native_const_source_pathout_func K C a G eta) x)))
+≔ @eq_refl _ _;
+
+symbol native_const_source_graph_terminal_unit_path [C : Cat]
+ (a : τ (Obj C)) (G : τ (Functor Terminal_cat C))
+ (eta : τ (@Transf Terminal_cat C (@Const_func Terminal_cat C a) G))
+ : τ (@= (Hom (@PathOut_cat C a)
+      (fapp0 (@native_const_source_pathout_func Terminal_cat C a G eta) Terminal_obj)
+      (fapp0 (@native_const_source_pathout_func Terminal_cat C a G eta) Terminal_obj))
+    (@fapp1_fapp0 Terminal_cat (@PathOut_cat C a)
+      (@native_const_source_pathout_func Terminal_cat C a G eta) Terminal_obj Terminal_obj Terminal_obj)
+    (@id (@PathOut_cat C a) (fapp0 (@native_const_source_pathout_func Terminal_cat C a G eta) Terminal_obj)))
+≔ @eq_refl _ _;

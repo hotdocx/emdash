@@ -1,0 +1,38 @@
+/* Independent observations and noncollapse for the stable graph owner. */
+require open emdash.native_const_source_pathout_target;
+
+// Both generic observation orders preserve the complete original Hom action.
+assert [K C : Cat] (a : τ (Obj C)) (G : τ (Functor K C))
+ (eta : τ (@Transf K C (@Const_func K C a) G)) (x y : τ (Obj K)) ⊢
+ @fapp1_func K (@PathOut_cat C a) (@native_const_source_pathout_func K C a G eta) x y
+ ≡ @fapp1_func K (@PathOut_cat C a) (@native_const_source_pathout_body K C a G eta) x y;
+
+assert [K C : Cat] (a : τ (Obj C)) (G : τ (Functor K C))
+ (eta : τ (@Transf K C (@Const_func K C a) G))
+ (x y : τ (Obj K)) (p : τ (Hom K x y)) ⊢
+ fapp0 (@fapp1_func K (@PathOut_cat C a) (@native_const_source_pathout_func K C a G eta) x y) p
+ ≡ @fapp1_fapp0 K (@PathOut_cat C a) (@native_const_source_pathout_func K C a G eta) x y p;
+
+// Capped target action already computed in the original defined body.
+assert [K C : Cat] (a : τ (Obj C)) (G : τ (Functor K C))
+ (eta : τ (@Transf K C (@Const_func K C a) G))
+ (x y : τ (Obj K)) (p : τ (Hom K x y)) ⊢
+ @fapp1_fapp0 (@PathOut_cat C a) C (@Sigma_proj1_func C (@Rep_catd C a))
+    (fapp0 (@native_const_source_pathout_func K C a G eta) x)
+    (fapp0 (@native_const_source_pathout_func K C a G eta) y)
+    (@fapp1_fapp0 K (@PathOut_cat C a) (@native_const_source_pathout_func K C a G eta) x y p)
+ ≡ @fapp1_fapp0 K C G x y p;
+
+// The new agreement does not turn the graph into its target functor at runtime.
+assertnot [K C : Cat] (a : τ (Obj C)) (G : τ (Functor K C))
+ (eta : τ (@Transf K C (@Const_func K C a) G)) ⊢
+ @comp_cat_fapp0 K (@PathOut_cat C a) C (@Sigma_proj1_func C (@Rep_catd C a))
+   (@native_const_source_pathout_func K C a G eta)
+ ≡ G;
+
+assertnot [K C : Cat] (a : τ (Obj C)) (G H : τ (Functor K C))
+ (eta : τ (@Transf K C (@Const_func K C a) G)) ⊢
+ @eq_refl (Functor K C) H
+ : τ (@= (Functor K C)
+    (@comp_cat_fapp0 K (@PathOut_cat C a) C (@Sigma_proj1_func C (@Rep_catd C a))
+      (@native_const_source_pathout_func K C a G eta)) H);

@@ -1,0 +1,4 @@
+/* Retain the complete face-composition scope and its native higher data. */
+require open emdash.native_simplex_composition_integration;
+require open emdash.native_join_face_restriction;
+require open emdash.native_join_realizer_branch_beta;
