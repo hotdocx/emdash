@@ -2,11 +2,27 @@
 
 Date: 2026-11-13
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
-Status: active; native levelwise core comparisons qualified; same-index, later frontend and final integration gates remain open
+Status: active; fixed-C whole indexed nerve packages qualified in audits; coefficient/profile, degeneracy, frontend and final integration gates remain open
 Parent: [current execution plan](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER_HISTORY_THROUGH_2026-10-27.md)
 
 ## Current boundary
+
+NF-3S whole indexed package, 2026-11-13: the [family assembly](../emdash2/audits/native_nerve_foundations/simplex_core/family_assembly/README.md)
+qualifies both whole augmented families and the strict decoder construction
+interface, then constructs one whole inverse package using the previously
+selected strict-forward core. Original encoder components and their complete
+Hom action are retained at every vertex count. Defining family observations
+remain declared structure, and inverse-core laws remain supplied core laws;
+no arbitrary lax-transformation component extensionality is inferred. The
+229-input scope passes in 502.943s / 1,370,044 KiB at 1200s/2GiB, retaining
+all 217 parent inputs and Ω. Two decoder identity-order warnings are reviewed
+with whole unit/composition and inverse consumers; raw encoded-identity
+conversion remains a recorded limitation. Explicit inclusion-based proof
+staging resolves the Cartesian/ordinary composition readout without a new
+unifier. Both fixed-C indexed nerve packages are now qualified in audits.
+Coefficient/profile assembly, remaining raw-action qualification, required
+degeneracies and production/frontend integration remain open.
 
 NF-3S empty augmentation, 2026-11-13: the [empty extension](../emdash2/audits/native_nerve_foundations/simplex_core/empty_augmentation/README.md)
 qualifies native/geometric levels, independent faces, retained inverse data,

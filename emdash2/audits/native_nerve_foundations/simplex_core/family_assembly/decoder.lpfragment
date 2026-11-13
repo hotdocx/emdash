@@ -1,0 +1,68 @@
+/* The strict decoder is a synthetic whole internalization of the original
+   components and checked whole Hom boundaries. This is a declared
+   construction interface, not a derived transformation-introduction theorem. */
+require open emdash.native_simplex_family_hom_comparisons;
+require open emdash.native_profiled_inverse_core;
+require open emdash.native_cart_valued_action_paths;
+
+injective symbol native_simplex_decode_cart (C : Cat)
+ : τ (@StrictTransfor (Op_cat SemiDeltaPlus_cat) Cat_cart
+      (geometric_augmented_nerve_func C) (native_augmented_nerve_func C));
+symbol native_simplex_decode_transf (C : Cat)
+ : τ (@Transf (Op_cat SemiDeltaPlus_cat) Cat_cart
+      (geometric_augmented_nerve_func C) (native_augmented_nerve_func C))
+≔ @strict_transfor _ _ _ _ (native_simplex_decode_cart C);
+
+rule @tapp0_fapp0 _ _ _ _ $n (@strict_transfor _ _ _ _ (native_simplex_decode_cart $C))
+ ↪ native_augmented_simplex_decode $C $n;
+rule @tapp1_func _ _ _ _ $n $p (@strict_transfor _ _ _ _ (native_simplex_decode_cart $C))
+ ↪ @native_simplex_decode_family_right_hom $C $n $p;
+// Capped companion of the same pre/right action, as in the cubical owner.
+rule @tapp1_fapp0 _ _ _ _ $n $p (@strict_transfor _ _ _ _ (native_simplex_decode_cart $C)) $f
+ ↪ @comp_cat_fapp0 (geometric_augmented_simplex_cat $C $n) (geometric_augmented_simplex_cat $C $p)
+      (native_augmented_simplex_cat $C $p) (native_augmented_simplex_decode $C $p)
+      (@geometric_augmented_nerve_action $C $n $p $f);
+
+symbol native_simplex_decode_root_post_path (C : Cat) (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p)
+      (Functor_cart_cat (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C p)))
+    (@tapp1_func (Op_cat SemiDeltaPlus_cat) Cat_cart _ _ n p (native_simplex_decode_transf C))
+    (@native_simplex_decode_family_left_hom C n p))
+≔ @eq_sym _ _ _ (@native_simplex_decode_family_hom_path C n p);
+
+symbol native_simplex_decode_root_unit (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C n))
+    (@tapp1_fapp0 (Op_cat SemiDeltaPlus_cat) Cat_cart _ _ n n (native_simplex_decode_transf C)
+      (face_identity n)) (native_augmented_simplex_decode C n))
+≔ @native_join_postcompose_comparison Cat_cat
+    (geometric_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C n)
+    (native_augmented_simplex_cat C n) (native_augmented_simplex_decode C n)
+    _ _ (geometric_augmented_nerve_independent_unit C n);
+
+symbol native_simplex_decode_root_composition [C : Cat] [k n p : τ Nat_grpd]
+ (q : τ (Hom (Op_cat SemiDeltaPlus_cat) n p)) (f : τ (Hom (Op_cat SemiDeltaPlus_cat) k n))
+ : τ (@= (Functor (geometric_augmented_simplex_cat C k) (native_augmented_simplex_cat C p))
+    (@tapp1_fapp0 (Op_cat SemiDeltaPlus_cat) Cat_cart _ _ k p (native_simplex_decode_transf C)
+      (@comp_fapp0 (Op_cat SemiDeltaPlus_cat) k n p q f))
+    (@comp_cat_fapp0 _ _ _
+      (@tapp1_fapp0 (Op_cat SemiDeltaPlus_cat) Cat_cart _ _ n p (native_simplex_decode_transf C) q)
+      (@geometric_augmented_nerve_action C k n f)))
+≔ @eq_trans _ _ _ _
+    (@native_join_postcompose_comparison Cat_cat (geometric_augmented_simplex_cat C k)
+      (geometric_augmented_simplex_cat C p) (native_augmented_simplex_cat C p)
+      (native_augmented_simplex_decode C p) _ _
+      (@native_cart_valued_composition_path (Op_cat SemiDeltaPlus_cat) (geometric_augmented_nerve_func C) k n p q f))
+    (@comp_assoc Cat_cat (geometric_augmented_simplex_cat C k) (geometric_augmented_simplex_cat C n)
+      (geometric_augmented_simplex_cat C p) (native_augmented_simplex_cat C p)
+      (native_augmented_simplex_decode C p) (@geometric_augmented_nerve_action C n p q)
+      (@geometric_augmented_nerve_action C k n f));
+
+assert [C : Cat] (n : τ Nat_grpd) ⊢
+ @tapp0_fapp0 _ _ _ _ n (native_simplex_decode_transf C) ≡ native_augmented_simplex_decode C n;
+assert [C : Cat] (n p : τ Nat_grpd) (f : τ (FaceCode p n)) ⊢
+ @tapp1_fapp0 (Op_cat SemiDeltaPlus_cat) Cat_cart _ _ n p (native_simplex_decode_transf C) f
+ ≡ @comp_cat_fapp0 _ _ _ (native_augmented_simplex_decode C p) (@geometric_augmented_nerve_action C n p f);
+// Unit is an explicit whole proof-time comparison; no new runtime unit fold.
+assertnot [C : Cat] (n : τ Nat_grpd) ⊢
+ @tapp1_fapp0 (Op_cat SemiDeltaPlus_cat) Cat_cart _ _ n n (native_simplex_decode_transf C) (face_identity n)
+ ≡ native_augmented_simplex_decode C n;

@@ -1,0 +1,34 @@
+{
+  "schema": "emdash-native-simplex-family-warning-review-v1",
+  "parentReceipt": "20261113T204452Z-cb192a2290374a679be6e8a408dd0914",
+  "qualificationReceipt": "20261113T213917Z-6161a5496dff40fb99f5895c1743db7e",
+  "parentInputCount": 217,
+  "qualificationInputCount": 229,
+  "allParentInputsRetainedUnchanged": true,
+  "categories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 2913
+  },
+  "categoryAdditions": {
+    "unjoinable critical pair": 2
+  },
+  "additionalLocations": {
+    "native_simplex_strict_decoder.lp:21": 2
+  },
+  "inheritedInventoriesRetained": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locations": true
+  },
+  "parserIssues": {},
+  "newOwnerReview": {
+    "owner": "native_simplex_strict_decoder.lp:21",
+    "count": 2,
+    "family": "tapp1_fapp0 / tapp1_fapp0",
+    "interaction": "Named decoder capped projection against generic transformation identity action. The resulting branches expose the decoder component versus decoder-after-family-action at identity.",
+    "qualification": "The explicit whole decoder unit path and actual-index composition proof pass. The encoded-identity raw-conversion limitation remains a deliberate negative control. Both whole and capped projections and the assembled inverse component Hom action are exercised. The same projection policy was reviewed for the cubical root.",
+    "disposition": "Retain the two reports as the known unit-order normalization boundary; add no new index-code unit fold and do not suppress warnings."
+  },
+  "interpretation": "The whole family observations and decoder internalization are declared construction interfaces; inverse laws use the previously selected profiled core. This is not a confluence or complete semantic-model certificate."
+}

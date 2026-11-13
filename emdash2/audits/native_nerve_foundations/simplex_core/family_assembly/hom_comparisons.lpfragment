@@ -1,0 +1,44 @@
+/* Transfer the already checked whole Hom comparisons to both new family
+   owners through their declared defining observations. */
+require open emdash.native_simplex_whole_families;
+
+symbol native_simplex_decode_family_left_hom [C : Cat] (n p : τ Nat_grpd)
+ : τ (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p) (Functor_cart_cat (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C p)))
+≔ @comp_cat_fapp0 _ _ _ (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart) (native_augmented_simplex_cat C p) (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C n) (native_augmented_simplex_decode C n))
+    (@fapp1_func (Op_cat SemiDeltaPlus_cat) Cat_cart (native_augmented_nerve_func C) n p);
+
+symbol native_simplex_decode_family_right_hom [C : Cat] (n p : τ Nat_grpd)
+ : τ (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p) (Functor_cart_cat (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C p)))
+≔ @comp_cat_fapp0 _ _ _ (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart) (geometric_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p) (native_augmented_simplex_cat C p) (native_augmented_simplex_decode C p))
+    (@fapp1_func (Op_cat SemiDeltaPlus_cat) Cat_cart (geometric_augmented_nerve_func C) n p);
+
+symbol native_simplex_decode_family_hom_path [C : Cat] (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p) (Functor_cart_cat (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C p)))
+    (@native_simplex_decode_family_left_hom C n p) (@native_simplex_decode_family_right_hom C n p))
+≔ @eq_trans _ _ _ _
+    (@native_join_postcompose_comparison Cat_cat (Hom_cat (Op_cat SemiDeltaPlus_cat) n p) (Functor_cart_cat (native_augmented_simplex_cat C n) (native_augmented_simplex_cat C p))
+      (Functor_cart_cat (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C p)) (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart) (native_augmented_simplex_cat C p) (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C n) (native_augmented_simplex_decode C n)) _ _ (@native_augmented_nerve_hom_path C n p))
+    (@eq_trans _ _ _ _ (@native_augmented_decode_hom_path C n p)
+      (@eq_sym _ _ _ (@native_join_postcompose_comparison Cat_cat (Hom_cat (Op_cat SemiDeltaPlus_cat) n p) (Functor_cart_cat (geometric_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p))
+        (Functor_cart_cat (geometric_augmented_simplex_cat C n) (native_augmented_simplex_cat C p)) (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart) (geometric_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p) (native_augmented_simplex_cat C p) (native_augmented_simplex_decode C p)) _ _ (@geometric_augmented_nerve_hom_path C n p))));
+
+symbol native_simplex_encode_family_left_hom [C : Cat] (n p : τ Nat_grpd)
+ : τ (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p) (Functor_cart_cat (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p)))
+≔ @comp_cat_fapp0 _ _ _ (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart) (native_augmented_simplex_cat C n) (native_augmented_simplex_cat C p) (geometric_augmented_simplex_cat C p) (native_augmented_simplex_encode C p))
+    (@fapp1_func (Op_cat SemiDeltaPlus_cat) Cat_cart (native_augmented_nerve_func C) n p);
+
+symbol native_simplex_encode_family_right_hom [C : Cat] (n p : τ Nat_grpd)
+ : τ (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p) (Functor_cart_cat (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p)))
+≔ @comp_cat_fapp0 _ _ _ (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart) (geometric_augmented_simplex_cat C p) (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C n) (native_augmented_simplex_encode C n))
+    (@fapp1_func (Op_cat SemiDeltaPlus_cat) Cat_cart (geometric_augmented_nerve_func C) n p);
+
+symbol native_simplex_encode_family_hom_path [C : Cat] (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p) (Functor_cart_cat (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p)))
+    (@native_simplex_encode_family_left_hom C n p) (@native_simplex_encode_family_right_hom C n p))
+≔ @eq_trans _ _ _ _
+    (@native_join_postcompose_comparison Cat_cat (Hom_cat (Op_cat SemiDeltaPlus_cat) n p) (Functor_cart_cat (native_augmented_simplex_cat C n) (native_augmented_simplex_cat C p))
+      (Functor_cart_cat (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p)) (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart) (native_augmented_simplex_cat C n) (native_augmented_simplex_cat C p) (geometric_augmented_simplex_cat C p) (native_augmented_simplex_encode C p)) _ _ (@native_augmented_nerve_hom_path C n p))
+    (@eq_trans _ _ _ _ (@native_augmented_encode_hom_path C n p)
+      (@eq_sym _ _ _ (@native_join_postcompose_comparison Cat_cat (Hom_cat (Op_cat SemiDeltaPlus_cat) n p) (Functor_cart_cat (geometric_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p))
+        (Functor_cart_cat (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p)) (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart) (geometric_augmented_simplex_cat C p) (native_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C n) (native_augmented_simplex_encode C n)) _ _ (@geometric_augmented_nerve_hom_path C n p))));
+

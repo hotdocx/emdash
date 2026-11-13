@@ -1,0 +1,79 @@
+/* Whole family internalizations, following the existing native/cubical
+   owner interface. Defining action observations are declared structure;
+   prior identity/composition and Hom comparisons are independent checks. */
+require open emdash.native_augmented_index_action_laws;
+
+injective symbol native_augmented_nerve_func (C : Cat)
+ : τ (Functor (Op_cat SemiDeltaPlus_cat) Cat_cart);
+rule @fapp0 _ _ (native_augmented_nerve_func $C) $n ↪ native_augmented_simplex_cat $C $n;
+
+symbol native_augmented_nerve_action [C : Cat] [n p : τ Nat_grpd] (f : τ (FaceCode p n))
+ : τ (Functor (native_augmented_simplex_cat C n) (native_augmented_simplex_cat C p))
+≔ @fapp1_fapp0 (Op_cat SemiDeltaPlus_cat) Cat_cart (native_augmented_nerve_func C) n p f;
+
+// Defining proof-time observation; generic strict action retains runtime ownership.
+constant symbol native_augmented_nerve_action_path [C : Cat] [n p : τ Nat_grpd] (f : τ (FaceCode p n))
+ : τ (@= (Functor (native_augmented_simplex_cat C n) (native_augmented_simplex_cat C p))
+    (@native_augmented_nerve_action C n p f) (native_augmented_simplex_face_func C p n f));
+
+symbol native_augmented_nerve_hom_path [C : Cat] (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p)
+      (Functor_cart_cat (native_augmented_simplex_cat C n) (native_augmented_simplex_cat C p)))
+    (@fapp1_func (Op_cat SemiDeltaPlus_cat) Cat_cart (native_augmented_nerve_func C) n p)
+    (native_augmented_simplex_face_hom C n p))
+≔ @native_path_set_functor_ext (FaceCode p n) (@face_code_is_set p n)
+    (Functor_cart_cat (native_augmented_simplex_cat C n) (native_augmented_simplex_cat C p))
+    (@fapp1_func (Op_cat SemiDeltaPlus_cat) Cat_cart (native_augmented_nerve_func C) n p)
+    (native_augmented_simplex_face_hom C n p)
+    (λ f : τ (FaceCode p n), @native_augmented_nerve_action_path C n p f);
+
+// Compare the independently computed identity action; no code-identity fold.
+symbol native_augmented_nerve_independent_unit (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (native_augmented_simplex_cat C n) (native_augmented_simplex_cat C n))
+    (@native_augmented_nerve_action C n n (face_identity n)) (@id_func (native_augmented_simplex_cat C n)))
+≔ @eq_trans _ _ _ _ (@native_augmented_nerve_action_path C n n (face_identity n))
+    (native_augmented_identity C n);
+
+assertnot [C : Cat] [n p : τ Nat_grpd] (f : τ (FaceCode p n)) ⊢
+ @native_augmented_nerve_action C n p f ≡ native_augmented_simplex_face_func C p n f;
+
+injective symbol geometric_augmented_nerve_func (C : Cat)
+ : τ (Functor (Op_cat SemiDeltaPlus_cat) Cat_cart);
+rule @fapp0 _ _ (geometric_augmented_nerve_func $C) $n ↪ geometric_augmented_simplex_cat $C $n;
+
+symbol geometric_augmented_nerve_action [C : Cat] [n p : τ Nat_grpd] (f : τ (FaceCode p n))
+ : τ (Functor (geometric_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p))
+≔ @fapp1_fapp0 (Op_cat SemiDeltaPlus_cat) Cat_cart (geometric_augmented_nerve_func C) n p f;
+
+// Defining proof-time observation; generic strict action retains runtime ownership.
+constant symbol geometric_augmented_nerve_action_path [C : Cat] [n p : τ Nat_grpd] (f : τ (FaceCode p n))
+ : τ (@= (Functor (geometric_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p))
+    (@geometric_augmented_nerve_action C n p f) (geometric_augmented_simplex_face_func C p n f));
+
+symbol geometric_augmented_nerve_hom_path [C : Cat] (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiDeltaPlus_cat) n p)
+      (Functor_cart_cat (geometric_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p)))
+    (@fapp1_func (Op_cat SemiDeltaPlus_cat) Cat_cart (geometric_augmented_nerve_func C) n p)
+    (geometric_augmented_simplex_face_hom C n p))
+≔ @native_path_set_functor_ext (FaceCode p n) (@face_code_is_set p n)
+    (Functor_cart_cat (geometric_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p))
+    (@fapp1_func (Op_cat SemiDeltaPlus_cat) Cat_cart (geometric_augmented_nerve_func C) n p)
+    (geometric_augmented_simplex_face_hom C n p)
+    (λ f : τ (FaceCode p n), @geometric_augmented_nerve_action_path C n p f);
+
+// Compare the independently computed identity action; no code-identity fold.
+symbol geometric_augmented_nerve_independent_unit (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (geometric_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C n))
+    (@geometric_augmented_nerve_action C n n (face_identity n)) (@id_func (geometric_augmented_simplex_cat C n)))
+≔ @eq_trans _ _ _ _ (@geometric_augmented_nerve_action_path C n n (face_identity n))
+    (geometric_augmented_identity C n);
+
+assertnot [C : Cat] [n p : τ Nat_grpd] (f : τ (FaceCode p n)) ⊢
+ @geometric_augmented_nerve_action C n p f ≡ geometric_augmented_simplex_face_func C p n f;
+
+// The observations retain the actual face map and cannot select an arbitrary map.
+assertnot [C : Cat] [n p : τ Nat_grpd] (f : τ (FaceCode p n))
+ (H : τ (Functor (geometric_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p))) ⊢
+ @geometric_augmented_nerve_action_path C n p f
+ : τ (@= (Functor (geometric_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p))
+    (@geometric_augmented_nerve_action C n p f) H);

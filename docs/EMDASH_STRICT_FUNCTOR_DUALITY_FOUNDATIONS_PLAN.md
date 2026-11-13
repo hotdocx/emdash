@@ -2,7 +2,7 @@
 
 Date: 2026-11-13
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
-Status: active consolidated goal; foundations installed, original frontend and local book/article revisions accepted; native levelwise comparisons qualified; same-index and later integration gates remain open
+Status: active consolidated goal; foundations installed, original frontend and local book/article revisions accepted; fixed-C indexed nerve packages qualified in audits; coefficient/degeneracy/integration gates remain open
 Depends-On: active v3.2 source, root/nested AGENTS, source-pinned qualification
 Supersedes: accumulated execution narrative, not its evidence or required outcomes; earlier default-lax and unshifted-duality contracts
 Side-Task-Ledger: [current obligations and dispositions](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER.md)
@@ -11,19 +11,37 @@ Infinity-Codex-Decision-Responses: prior-thread 0099/0105 design and launch deci
 
 ## Current execution contract
 
-Current priority: whole target/index and same-index face coherence after the
-qualified all-degree cubical and simplicial comparisons. The user-selected
-native-arrow eta, biclosed closure and coherent terminal-join/coslice laws are
-explicit core assumptions; the dimension-recursive inverse packages are
-derived relative to them. The [structural review](EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md#selected-primitive-boundary)
-records these boundaries. Same-index coherence, independent raw computation,
-production/frontend promotion and final integration remain open.
+Current priority: coefficient/profile assembly and remaining actual-action
+qualification after the fixed-C whole indexed cubical and augmented
+semisimplicial packages. The user-selected native-arrow eta, biclosed closure,
+coherent terminal-join/coslice laws and profiled whole inverse assembly remain
+explicit core boundaries. Family/decoder internalizations are declared
+construction interfaces; the nerve comparisons and packages are derived
+relative to those boundaries. The [structural review](EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md#selected-primitive-boundary)
+records these boundaries. Coefficient-level coherence, independent raw-action
+qualification, production/frontend promotion and final integration remain open.
 
 The [fixed-square boundary experiment](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/native_index_boundary/README.md)
 checks a whole component at a fixed native square, but does not repair the
 original higher reconstruction. Its rules remain unselected. The whole native
 negative-index map U_t recorded there remains required; the PathOut-cone
 continuation below supplies a separate whole-data input for tracing the graph.
+
+NF-3S whole indexed package, 2026-11-13: the [family assembly](../emdash2/audits/native_nerve_foundations/simplex_core/family_assembly/README.md)
+qualifies both whole augmented families and the strict decoder construction
+interface, then constructs one whole inverse package using the previously
+selected strict-forward core. Original encoder components and their complete
+Hom action are retained at every vertex count. Defining family observations
+remain declared structure, and inverse-core laws remain supplied core laws;
+no arbitrary lax-transformation component extensionality is inferred. The
+229-input scope passes in 502.943s / 1,370,044 KiB at 1200s/2GiB, retaining
+all 217 parent inputs and Ω. Two decoder identity-order warnings are reviewed
+with whole unit/composition and inverse consumers; raw encoded-identity
+conversion remains a recorded limitation. Explicit inclusion-based proof
+staging resolves the Cartesian/ordinary composition readout without a new
+unifier. Both fixed-C indexed nerve packages are now qualified in audits.
+Coefficient/profile assembly, remaining raw-action qualification, required
+degeneracies and production/frontend integration remain open.
 
 NF-3S empty augmentation, 2026-11-13: the [empty extension](../emdash2/audits/native_nerve_foundations/simplex_core/empty_augmentation/README.md)
 qualifies native/geometric levels, independent faces, retained inverse data,

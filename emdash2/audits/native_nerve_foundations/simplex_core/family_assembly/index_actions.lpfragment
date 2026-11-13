@@ -1,0 +1,41 @@
+/* Connect public face substitution to actual composition in the existing
+   augmented index before declaring the whole family owners. */
+require open emdash.native_empty_augmentation_qualification;
+require open emdash.native_simplex_index_composition;
+
+symbol native_augmented_category_composition_path [C : Cat] [p q n : τ Nat_grpd]
+ (g : τ (Hom (Op_cat SemiDeltaPlus_cat) n q)) (f : τ (Hom (Op_cat SemiDeltaPlus_cat) q p))
+ : τ (@= (Functor (native_augmented_simplex_cat C n) (native_augmented_simplex_cat C p))
+    (native_augmented_simplex_face_func C p n (@comp_fapp0 (Op_cat SemiDeltaPlus_cat) n q p f g))
+    (@comp_cat_fapp0 _ _ _ (native_augmented_simplex_face_func C p q f)
+      (native_augmented_simplex_face_func C q n g)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (FaceCode p n) (Functor (native_augmented_simplex_cat C n) (native_augmented_simplex_cat C p))
+      (native_augmented_simplex_face_func C p n) _ _
+      (@eq_sym _ _ _ (@semi_delta_plus_comp_public_path p q n g f)))
+    (native_augmented_composition C p q n g f);
+
+symbol native_augmented_category_identity_path (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (native_augmented_simplex_cat C n) (native_augmented_simplex_cat C n))
+    (native_augmented_simplex_face_func C n n (@id (Op_cat SemiDeltaPlus_cat) n))
+    (@id_func (native_augmented_simplex_cat C n)))
+≔ native_augmented_identity C n;
+
+symbol geometric_augmented_category_composition_path [C : Cat] [p q n : τ Nat_grpd]
+ (g : τ (Hom (Op_cat SemiDeltaPlus_cat) n q)) (f : τ (Hom (Op_cat SemiDeltaPlus_cat) q p))
+ : τ (@= (Functor (geometric_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p))
+    (geometric_augmented_simplex_face_func C p n (@comp_fapp0 (Op_cat SemiDeltaPlus_cat) n q p f g))
+    (@comp_cat_fapp0 _ _ _ (geometric_augmented_simplex_face_func C p q f)
+      (geometric_augmented_simplex_face_func C q n g)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (FaceCode p n) (Functor (geometric_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C p))
+      (geometric_augmented_simplex_face_func C p n) _ _
+      (@eq_sym _ _ _ (@semi_delta_plus_comp_public_path p q n g f)))
+    (geometric_augmented_composition C p q n g f);
+
+symbol geometric_augmented_category_identity_path (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (geometric_augmented_simplex_cat C n) (geometric_augmented_simplex_cat C n))
+    (geometric_augmented_simplex_face_func C n n (@id (Op_cat SemiDeltaPlus_cat) n))
+    (@id_func (geometric_augmented_simplex_cat C n)))
+≔ geometric_augmented_identity C n;
+
