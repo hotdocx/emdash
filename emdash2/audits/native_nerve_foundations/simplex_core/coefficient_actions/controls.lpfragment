@@ -1,0 +1,18 @@
+/* The whole post/left view remains confined to the strict classifier. */
+require open emdash.native_augmented_coefficient_naturality;
+require open emdash.native_augmented_map_case_laws;
+
+assertnot [K L : Cat] (F G : τ (Functor K L)) (eta : τ (@Transf K L F G)) (x y : τ (Obj K)) ⊢
+ @eq_refl _ _ : τ (@= (Functor (Hom_cat K x y) (Hom_cat L (fapp0 F x) (fapp0 G y)))
+    (@tapp1_func K L F G x y eta)
+    (@comp_cat_fapp0 (Hom_cat K x y) (Hom_cat L (fapp0 G x) (fapp0 G y))
+      (Hom_cat L (fapp0 F x) (fapp0 G y))
+      (@hom_precomp_along_func L L (@id_func L) (fapp0 G y) (fapp0 F x) (fapp0 G x)
+        (@tapp0_fapp0 K L F G x eta)) (@fapp1_func K L G x y)));
+
+// A changed face cannot be substituted in the whole coefficient value.
+assertnot ⊢ @eq_refl _ _
+ : τ (@= (Hom NativeSimplexCoefficientCat (native_augmented_level_coeff (succ (succ zero)))
+      (native_augmented_level_coeff (succ zero)))
+    (native_augmented_face_coeff (succ zero) (succ (succ zero)) simplex_vertex_zero_code)
+    (native_augmented_face_coeff (succ zero) (succ (succ zero)) simplex_vertex_one_code));

@@ -1,0 +1,61 @@
+/* Whole action on the admitted Cartesian coefficient Hom, with the old
+   level types and higher action retained. Point maps are applications of
+   these actual whole functors, not separately supplied functions. */
+require open emdash.native_augmented_coefficient_reference;
+
+symbol native_augmented_level_map_func (m : τ Nat_grpd) (A B : Cat)
+ : τ (Functor (Functor_cart_cat A B)
+      (Functor_cart_cat (native_augmented_simplex_cat A m) (native_augmented_simplex_cat B m)))
+≔ @nat_elim
+    (λ m : τ Nat_grpd, Functor (Functor_cart_cat A B)
+      (Functor_cart_cat (native_augmented_simplex_cat A m) (native_augmented_simplex_cat B m)))
+    (@Const_func (Functor_cart_cat A B) (Functor_cart_cat Terminal_cat Terminal_cat) (@id_func Terminal_cat))
+    (λ n : τ Nat_grpd,
+      λ _ : τ (Functor (Functor_cart_cat A B)
+        (Functor_cart_cat (native_augmented_simplex_cat A n) (native_augmented_simplex_cat B n))),
+      native_simplex_map_func n A B) m;
+
+symbol native_augmented_level_map [A B : Cat] (m : τ Nat_grpd) (F : τ (Functor A B))
+ : τ (Functor (native_augmented_simplex_cat A m) (native_augmented_simplex_cat B m))
+≔ @fapp0 _ _ (native_augmented_level_map_func m A B) F;
+
+// Stable functor-valued recursion. Constructor cases recover the exact
+// reference; projections use the existing category-valued recursion. No
+// unconditional whole-head unfolding or operational equality cast is added.
+injective symbol native_augmented_level_coeff (m : τ Nat_grpd)
+ : τ (Functor Cat_cart Cat_cart);
+rule native_augmented_level_coeff zero ↪ @Const_func Cat_cart Cat_cart Terminal_cat;
+rule native_augmented_level_coeff (succ $n) ↪ native_simplex_coeff $n;
+rule @fapp0 _ _ (native_augmented_level_coeff $m) $C ↪ native_augmented_simplex_cat $C $m;
+rule @fapp1_func _ _ (native_augmented_level_coeff $m) $A $B ↪ native_augmented_level_map_func $m $A $B;
+rule @fapp1_fapp0 _ _ (native_augmented_level_coeff $m) $A $B $F ↪ @native_augmented_level_map $A $B $m $F;
+
+// Whole semantic agreement is derived by the original Nat induction.
+symbol native_augmented_coeff_reference_path (m : τ Nat_grpd)
+ : τ (@= (Functor Cat_cart Cat_cart) (native_augmented_level_coeff m) (native_augmented_coeff_reference m))
+≔ @nat_elim
+    (λ m : τ Nat_grpd, @= (Functor Cat_cart Cat_cart)
+      (native_augmented_level_coeff m) (native_augmented_coeff_reference m))
+    (@eq_refl _ _)
+    (λ n : τ Nat_grpd, λ _ : τ (@= (Functor Cat_cart Cat_cart)
+      (native_augmented_level_coeff n) (native_augmented_coeff_reference n)), @eq_refl _ _) m;
+
+symbol geometric_augmented_level_coeff (m : τ Nat_grpd) : τ (Functor Cat_cart Cat_cart)
+≔ native_oplax_diagram_coeff (native_augmented_simplex_shape m);
+symbol geometric_augmented_level_map_func (m : τ Nat_grpd) (A B : Cat)
+ : τ (Functor (Functor_cart_cat A B)
+      (Functor_cart_cat (geometric_augmented_simplex_cat A m) (geometric_augmented_simplex_cat B m)))
+≔ @fapp1_func Cat_cart Cat_cart (geometric_augmented_level_coeff m) A B;
+symbol geometric_augmented_level_map [A B : Cat] (m : τ Nat_grpd) (F : τ (Functor A B))
+ : τ (Functor (geometric_augmented_simplex_cat A m) (geometric_augmented_simplex_cat B m))
+≔ @fapp0 _ _ (geometric_augmented_level_map_func m A B) F;
+
+// Both projection routes retain complete maps and the actual parameter F.
+assert [A B : Cat] (m : τ Nat_grpd) (F : τ (Functor A B)) ⊢
+ @fapp1_fapp0 Cat_cart Cat_cart (native_augmented_level_coeff m) A B F
+ ≡ @native_augmented_level_map A B m F;
+assert [A B : Cat] (n : τ Nat_grpd) ⊢ native_augmented_level_map_func (succ n) A B
+ ≡ native_simplex_map_func n A B;
+assert [A B : Cat] (F : τ (Functor A B)) ⊢ @native_augmented_level_map A B zero F ≡ @id_func Terminal_cat;
+assertnot [A B : Cat] (F G : τ (Functor A B)) ⊢ @native_augmented_level_map A B (succ zero) F
+ ≡ @native_augmented_level_map A B (succ zero) G;

@@ -1,0 +1,3 @@
+/* The complete parent is imported by the reference, with its higher-data
+   observations retained before these coefficient/action consumers. */
+require open emdash.native_augmented_coefficient_controls;

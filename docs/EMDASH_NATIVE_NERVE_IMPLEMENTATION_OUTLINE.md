@@ -16,16 +16,29 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
 | Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. | Coefficient/profile assembly, remaining raw higher-action diagnostics, required degeneracies and production qualification. |
-| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked. Whole coefficient face comparison, both complete index-Hom comparisons, geometric coherence and empty augmentation are checked. A fixed-C whole augmented indexed inverse package is qualified on declared family/decoder interfaces and the selected strict-forward core, preserving the original level maps and higher data. | Coefficient/profile assembly, required degeneracies, remaining raw-action diagnostics and production qualification. |
+| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked. Whole coefficient face comparison, both complete index-Hom comparisons, geometric coherence and empty augmentation are checked. A fixed-C whole augmented indexed inverse package is qualified on declared family/decoder interfaces and the selected strict-forward core, preserving the original level maps and higher data. | Whole indexed coefficient maps and comparison covariance (level action and whole face naturality are checked); required degeneracies, raw-action diagnostics and production qualification. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
-Next shared slice: review and implement the required coefficient/profile
-assembly using the existing levelwise action on a coefficient functor. Both
-fixed-C whole indexed packages are qualified on their explicit structural
-interfaces. Keep the remaining actual-action/readback obligations visible;
-do not infer whole coefficient coherence from component equality. Required
-degeneracy extensions and production/frontend qualification follow these
-remaining core boundaries.
+Next coefficient slice: package the indexed maps induced by a strict
+coefficient functor and qualify covariance of the comparison/inverse package.
+The augmented simplicial level actions and whole face naturality on Cart(A,B)
+are checked. Reuse the applicable construction for cubes. Keep the admitted
+parameter profile and remaining actual-action/readback obligations explicit;
+required degeneracies and production/frontend qualification remain open.
+
+NF coefficient action, 2026-11-13: the [augmented coefficient layer](../emdash2/audits/native_nerve_foundations/simplex_core/coefficient_actions/README.md)
+qualifies whole native/geometric level action and strict coefficient face
+maps, with naturality on the complete Cart(A,B) parameter category. Fixed-F
+squares are projections of those whole comparisons. A stable coefficient
+recursion preserves the original level types; its whole agreement with the
+literal Nat reference and independent map laws are derived by induction.
+The 238-input scope passes in 402.969s / 1,396,228 KiB at 1200s/2GiB, retaining
+all 229 parent inputs and Ω. Fifteen constructor/projection/identity reports
+are reviewed against the typed laws and consumers; the full warning inventory
+matches the level-only scope. No arbitrary-lax parameter naturality is claimed.
+Next package the indexed coefficient maps and qualify covariance of the
+comparison/inverse package, then reuse the applicable construction for cubes.
+Required raw-action, degeneracy and integration gates remain open.
 
 NF-3S whole indexed package, 2026-11-13: the [family assembly](../emdash2/audits/native_nerve_foundations/simplex_core/family_assembly/README.md)
 qualifies both whole augmented families and the strict decoder construction

@@ -1,0 +1,18 @@
+/* Literal functor-valued recursion is the semantic reference. It does not
+   commute through object evaluation at an unknown vertex count by itself. */
+require open emdash.native_simplex_family_qualification;
+
+symbol native_augmented_coeff_reference (m : τ Nat_grpd)
+ : τ (Functor Cat_cart Cat_cart)
+≔ @nat_elim (λ _ : τ Nat_grpd, Functor Cat_cart Cat_cart)
+    (@Const_func Cat_cart Cat_cart Terminal_cat)
+    (λ n : τ Nat_grpd, λ _ : τ (Functor Cat_cart Cat_cart), native_simplex_coeff n) m;
+
+assert [A B : Cat] (F : τ (Functor A B)) (n : τ Nat_grpd) ⊢
+ @fapp1_fapp0 Cat_cart Cat_cart (native_augmented_coeff_reference (succ n)) A B F
+ : τ (Functor (native_augmented_simplex_cat A (succ n)) (native_augmented_simplex_cat B (succ n)));
+
+// Typing boundary, not a claim that the two categories are mathematically unequal.
+assertnot [A B : Cat] (F : τ (Functor A B)) (m : τ Nat_grpd) ⊢
+ @fapp1_fapp0 Cat_cart Cat_cart (native_augmented_coeff_reference m) A B F
+ : τ (Functor (native_augmented_simplex_cat A m) (native_augmented_simplex_cat B m));

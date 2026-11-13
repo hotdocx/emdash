@@ -1,0 +1,41 @@
+{
+  "schema": "emdash-native-coefficient-action-warning-review-v1",
+  "parentReceipt": "20261113T213917Z-6161a5496dff40fb99f5895c1743db7e",
+  "levelReceipt": "20261113T222851Z-ae6c2e4efd774e97808787e2cbb6951d",
+  "qualificationReceipt": "20261113T230533Z-e5c3df90deb44942bf88092e5267e277",
+  "parentInputCount": 229,
+  "qualificationInputCount": 238,
+  "allParentInputsRetainedUnchanged": true,
+  "categories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 2928
+  },
+  "additionalLocations": {
+    "native_augmented_level_coefficients.lp:29": 2,
+    "native_augmented_level_coefficients.lp:30": 2,
+    "native_augmented_level_coefficients.lp:31": 11
+  },
+  "inheritedInventoriesRetained": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locations": true
+  },
+  "matchesLevelScope": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locations": true,
+    "parser_issues": true
+  },
+  "newOwnerReview": {
+    "owner": "native_augmented_level_coefficients.lp",
+    "constructorProjectionReports": 6,
+    "identityProjectionReports": 9,
+    "description": "Zero/successor recursion overlaps object/Hom/capped projection; the capped map projection overlaps existing identity presentations. No unrelated warning is removed.",
+    "qualification": "Whole reference agreement is proved by Nat induction; constructor recovery and both actual whole/point map routes are checked. Actual map identity/composition are independently proved by Nat cases using old positive coefficients, and separately through the new whole coefficient. Empty-source component comparison uses the existing whole terminal-valued path.",
+    "disposition": "Retain the measured overlaps and their typed comparison boundary. Inferred slots stay anonymous; no guard is added solely to suppress untyped critical-pair reports. No runtime identity fold or new unifier is installed."
+  },
+  "parserIssues": {},
+  "interpretation": "Whole parameter naturality is restricted to the admitted Cartesian Hom. No arbitrary-lax-transformer post/left equality or global confluence certificate is asserted."
+}

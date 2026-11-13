@@ -27,6 +27,20 @@ original higher reconstruction. Its rules remain unselected. The whole native
 negative-index map U_t recorded there remains required; the PathOut-cone
 continuation below supplies a separate whole-data input for tracing the graph.
 
+NF coefficient action, 2026-11-13: the [augmented coefficient layer](../emdash2/audits/native_nerve_foundations/simplex_core/coefficient_actions/README.md)
+qualifies whole native/geometric level action and strict coefficient face
+maps, with naturality on the complete Cart(A,B) parameter category. Fixed-F
+squares are projections of those whole comparisons. A stable coefficient
+recursion preserves the original level types; its whole agreement with the
+literal Nat reference and independent map laws are derived by induction.
+The 238-input scope passes in 402.969s / 1,396,228 KiB at 1200s/2GiB, retaining
+all 229 parent inputs and Ω. Fifteen constructor/projection/identity reports
+are reviewed against the typed laws and consumers; the full warning inventory
+matches the level-only scope. No arbitrary-lax parameter naturality is claimed.
+Next package the indexed coefficient maps and qualify covariance of the
+comparison/inverse package, then reuse the applicable construction for cubes.
+Required raw-action, degeneracy and integration gates remain open.
+
 NF-3S whole indexed package, 2026-11-13: the [family assembly](../emdash2/audits/native_nerve_foundations/simplex_core/family_assembly/README.md)
 qualifies both whole augmented families and the strict decoder construction
 interface, then constructs one whole inverse package using the previously

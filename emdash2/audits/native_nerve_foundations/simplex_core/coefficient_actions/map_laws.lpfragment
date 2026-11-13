@@ -1,0 +1,29 @@
+/* Independent laws of the actual Nat-defined map functors. These proofs
+   use constructor cases and the old positive coefficients, not the new
+   augmented coefficient's generic functor laws. */
+require open emdash.native_augmented_level_coefficients;
+
+symbol NativeAugmentedMapIdentityLaw (m : τ Nat_grpd) (A : Cat) : Grpd
+≔ @= (Functor (native_augmented_simplex_cat A m) (native_augmented_simplex_cat A m))
+    (@native_augmented_level_map A A m (@id_func A)) (@id_func (native_augmented_simplex_cat A m));
+
+symbol native_augmented_map_identity_from_cases (m : τ Nat_grpd) (A : Cat)
+ : τ (NativeAugmentedMapIdentityLaw m A)
+≔ @nat_elim (λ m : τ Nat_grpd, NativeAugmentedMapIdentityLaw m A)
+    (@eq_refl _ _)
+    (λ n : τ Nat_grpd, λ _ : τ (NativeAugmentedMapIdentityLaw n A),
+      @fapp1_id_path Cat_cart Cat_cart (native_simplex_coeff n) A) m;
+
+symbol NativeAugmentedMapCompositionLaw [A B D : Cat] (m : τ Nat_grpd)
+ (F : τ (Functor A B)) (G : τ (Functor B D)) : Grpd
+≔ @= (Functor (native_augmented_simplex_cat A m) (native_augmented_simplex_cat D m))
+    (@native_augmented_level_map A D m (@comp_cat_fapp0 A B D G F))
+    (@comp_cat_fapp0 _ _ _ (@native_augmented_level_map B D m G) (@native_augmented_level_map A B m F));
+
+symbol native_augmented_map_composition_from_cases [A B D : Cat] (m : τ Nat_grpd)
+ (F : τ (Functor A B)) (G : τ (Functor B D))
+ : τ (@NativeAugmentedMapCompositionLaw A B D m F G)
+≔ @nat_elim (λ m : τ Nat_grpd, @NativeAugmentedMapCompositionLaw A B D m F G)
+    (@eq_refl _ _)
+    (λ n : τ Nat_grpd, λ _ : τ (@NativeAugmentedMapCompositionLaw A B D n F G),
+      @native_cart_valued_composition_path Cat_cart (native_simplex_coeff n) A B D G F) m;
