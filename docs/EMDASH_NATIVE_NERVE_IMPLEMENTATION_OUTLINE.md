@@ -16,18 +16,30 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
 | Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. | Coefficient/profile assembly, remaining raw higher-action diagnostics, required degeneracies and production qualification. |
-| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity and whole coefficient triangle-vertex laws are checked; original triangle/three-cell readbacks are retained. | All-word face composition and native/geometric compatibility, augmentation and whole same-index assembly; raw higher diagnostics and production qualification. |
+| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked; original triangle/three-cell readbacks are retained. | Native/geometric face compatibility and geometric coherence, augmentation and whole same-index assembly; raw higher diagnostics and production qualification. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
-Next simplicial slice: derive whole keep-composition, first-face/keep and
-first-vertex/keep compatibility for arbitrary dimensions. Use Step
-functoriality, the generic operator naturality paths and the now-qualified
-endpoint-unit paths via explicit congruence. Then derive composition by
-indexed word induction and compare with the independent geometric
-interpreter. Both constructions retain the public vertex order.
-`native_simplex_cat(C,n)` uses dimension n while `SemiDeltaPlus_cat` counts
-vertices; degree zero and the empty augmentation remain separate. Whole
-same-index assembly and degeneracies follow the required face coherence.
+Next simplicial slice: review the generic terminal-join restriction and
+coefficient compatibility needed to compare the independent geometric faces
+with the now-functorial native action. Prefer whole parameter laws of the
+existing join/PathOut maps over per-face assumptions. Then derive the
+all-word comparison, complete the empty augmentation and assemble the whole
+comparison over the common index. Both constructions retain public vertex
+order. Required degeneracies follow these core comparison obligations.
+
+NF-3S native face composition, 2026-11-13: the [all-word continuation](../emdash2/audits/native_nerve_foundations/simplex_core/face_composition/README.md)
+derives all three whole coefficient interaction laws, then nonempty raw-word
+composition by existing indexed/Nat induction. Reversal/substitution and
+restricted public-code decoding transfer the result to every public nonempty
+face pair. The focused public scope passes (58 inputs, 170.981s), with no new
+rule, assumption or operational proof argument. The 169-input coupled check
+passes in 526.884s / 1,656,992 KiB at the existing 1200s/2GiB profile, retaining
+all 158 parent inputs byte-for-byte, their warning inventory and the native
+Ω normal form. Identity/composition read through the actual nonempty
+semi-simplex index Homs, and a changed-vertex control rejects substitution of
+the other face. Augmentation, whole indexed assembly, native/geometric
+compatibility and later integration remain required; no full nerve equivalence
+is claimed from these face laws.
 
 NF-3S identity and endpoint units, 2026-11-13: the [identity/coherence continuation](../emdash2/audits/native_nerve_foundations/simplex_core/face_coherence/README.md)
 derives the whole native identity-face law at every internal dimension, using

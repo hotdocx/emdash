@@ -1,0 +1,35 @@
+/* Observe the actual index Hom action, not only the named code substitution. */
+require open emdash.native_simplex_public_composition;
+require open emdash.native_simplex_index_composition;
+require open emdash.native_simplex_native_identity;
+
+symbol native_simplex_index_hom_identity (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (native_simplex_cat C n) (native_simplex_cat C n))
+    (fapp0 (native_simplex_face_hom C n n) (@id (Op_cat SemiDeltaPlus_cat) (succ n)))
+    (@id_func (native_simplex_cat C n)))
+≔ native_simplex_face_identity C n;
+
+symbol native_simplex_index_hom_composition [C : Cat] [p q n : τ Nat_grpd]
+ (f : τ (Hom (Op_cat SemiDeltaPlus_cat) (succ q) (succ p)))
+ (g : τ (Hom (Op_cat SemiDeltaPlus_cat) (succ n) (succ q)))
+ : τ (@= (Functor (native_simplex_cat C n) (native_simplex_cat C p))
+    (fapp0 (native_simplex_face_hom C n p)
+      (@comp_fapp0 (Op_cat SemiDeltaPlus_cat) (succ n) (succ q) (succ p) f g))
+    (@comp_cat_fapp0 (native_simplex_cat C n) (native_simplex_cat C q) (native_simplex_cat C p)
+      (fapp0 (native_simplex_face_hom C q p) f) (fapp0 (native_simplex_face_hom C n q) g)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (FaceCode (succ p) (succ n)) (Functor (native_simplex_cat C n) (native_simplex_cat C p))
+      (λ h : τ (FaceCode (succ p) (succ n)), @native_simplex_face_func C p n h)
+      _ _ (@eq_sym _ _ _ (@semi_delta_plus_comp_public_path (succ p) (succ q) (succ n) g f)))
+    (@native_simplex_face_composition C p q n g f);
+
+// The retained composite cannot substitute the other vertex face.
+assertnot [C : Cat] ⊢ @native_simplex_face_composition C zero (succ zero) (succ zero)
+    (face_identity (succ (succ zero))) simplex_vertex_zero_code
+ : τ (@= (Functor (LaxArrow_cat C) C)
+    (@native_simplex_face_func C zero (succ zero)
+      (@face_comp (succ zero) (succ (succ zero)) (succ (succ zero))
+        (face_identity (succ (succ zero))) simplex_vertex_zero_code))
+    (@comp_cat_fapp0 (LaxArrow_cat C) (LaxArrow_cat C) C
+      (@native_simplex_face_func C zero (succ zero) simplex_vertex_one_code)
+      (@native_simplex_face_func C (succ zero) (succ zero) (face_identity (succ (succ zero))))));

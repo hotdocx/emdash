@@ -5,6 +5,10 @@ Status: qualified non-library native identity and coefficient endpoint-unit/tria
 Plan: [native adaptation](../../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 Parent: [whole native face recursion](../face_recursion/README.md)
 
+Current continuation: [all-word native composition](../face_composition/README.md)
+now derives the operator laws below and composition for every nonempty public
+face pair, including actual categorical-index Hom observations.
+
 ## Derived identity without new endpoint-unit agreements
 
 The [word proof](identity_words.lpfragment) uses the existing indexed raw

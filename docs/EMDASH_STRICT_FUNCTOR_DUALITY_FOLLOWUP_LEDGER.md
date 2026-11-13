@@ -8,6 +8,20 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF-3S native face composition, 2026-11-13: the [all-word continuation](../emdash2/audits/native_nerve_foundations/simplex_core/face_composition/README.md)
+derives all three whole coefficient interaction laws, then nonempty raw-word
+composition by existing indexed/Nat induction. Reversal/substitution and
+restricted public-code decoding transfer the result to every public nonempty
+face pair. The focused public scope passes (58 inputs, 170.981s), with no new
+rule, assumption or operational proof argument. The 169-input coupled check
+passes in 526.884s / 1,656,992 KiB at the existing 1200s/2GiB profile, retaining
+all 158 parent inputs byte-for-byte, their warning inventory and the native
+Ω normal form. Identity/composition read through the actual nonempty
+semi-simplex index Homs, and a changed-vertex control rejects substitution of
+the other face. Augmentation, whole indexed assembly, native/geometric
+compatibility and later integration remain required; no full nerve equivalence
+is claimed from these face laws.
+
 NF-3S identity and endpoint units, 2026-11-13: the [identity/coherence continuation](../emdash2/audits/native_nerve_foundations/simplex_core/face_coherence/README.md)
 derives the whole native identity-face law at every internal dimension, using
 only the existing Step functor identity and word/set-truncation induction.
