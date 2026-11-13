@@ -1,0 +1,68 @@
+/* Reversal is an involution on the existing indexed face words. */
+require open emdash.native_simplex_face_reversal;
+
+symbol RawSimplexReverseAppend_skip (p n : τ Nat_grpd) (f : τ (RawFaceCode p n)) : Grpd
+≔ @= (RawFaceCode p (succ n))
+    (@raw_simplex_reverse p (succ n) (@raw_simplex_append_skip p n f))
+    (@raw_face_skip p n (@raw_simplex_reverse p n f));
+
+symbol raw_simplex_reverse_append_skip_path [p n : τ Nat_grpd] (f : τ (RawFaceCode p n))
+ : τ (RawSimplexReverseAppend_skip p n f)
+≔ @ind_RawFaceCodeData
+    (λ p : τ Nat_grpd, λ n : τ Nat_grpd, λ f : τ (RawFaceCode p n), RawSimplexReverseAppend_skip p n f)
+    (@eq_refl _ _)
+    (λ p : τ Nat_grpd, λ n : τ Nat_grpd, λ f : τ (RawFaceCode p n),
+      λ previous : τ (RawSimplexReverseAppend_skip p n f),
+        @eq_ap (RawFaceCode p (succ n)) (RawFaceCode p (succ (succ n)))
+          (λ h : τ (RawFaceCode p (succ n)), @raw_simplex_append_skip p (succ n) h)
+          _ _ previous)
+    (λ p : τ Nat_grpd, λ n : τ Nat_grpd, λ f : τ (RawFaceCode p n),
+      λ previous : τ (RawSimplexReverseAppend_skip p n f),
+        @eq_ap (RawFaceCode p (succ n)) (RawFaceCode (succ p) (succ (succ n)))
+          (λ h : τ (RawFaceCode p (succ n)), @raw_simplex_append_keep p (succ n) h)
+          _ _ previous)
+    p n f;
+
+symbol RawSimplexReverseAppend_keep (p n : τ Nat_grpd) (f : τ (RawFaceCode p n)) : Grpd
+≔ @= (RawFaceCode (succ p) (succ n))
+    (@raw_simplex_reverse (succ p) (succ n) (@raw_simplex_append_keep p n f))
+    (@raw_face_keep p n (@raw_simplex_reverse p n f));
+
+symbol raw_simplex_reverse_append_keep_path [p n : τ Nat_grpd] (f : τ (RawFaceCode p n))
+ : τ (RawSimplexReverseAppend_keep p n f)
+≔ @ind_RawFaceCodeData
+    (λ p : τ Nat_grpd, λ n : τ Nat_grpd, λ f : τ (RawFaceCode p n), RawSimplexReverseAppend_keep p n f)
+    (@eq_refl _ _)
+    (λ p : τ Nat_grpd, λ n : τ Nat_grpd, λ f : τ (RawFaceCode p n),
+      λ previous : τ (RawSimplexReverseAppend_keep p n f),
+        @eq_ap (RawFaceCode (succ p) (succ n)) (RawFaceCode (succ p) (succ (succ n)))
+          (λ h : τ (RawFaceCode (succ p) (succ n)), @raw_simplex_append_skip (succ p) (succ n) h)
+          _ _ previous)
+    (λ p : τ Nat_grpd, λ n : τ Nat_grpd, λ f : τ (RawFaceCode p n),
+      λ previous : τ (RawSimplexReverseAppend_keep p n f),
+        @eq_ap (RawFaceCode (succ p) (succ n)) (RawFaceCode (succ (succ p)) (succ (succ n)))
+          (λ h : τ (RawFaceCode (succ p) (succ n)), @raw_simplex_append_keep (succ p) (succ n) h)
+          _ _ previous)
+    p n f;
+
+symbol RawSimplexReverseInvolution (p n : τ Nat_grpd) (f : τ (RawFaceCode p n)) : Grpd
+≔ @= (RawFaceCode p n) (@raw_simplex_reverse p n (@raw_simplex_reverse p n f)) f;
+
+symbol raw_simplex_reverse_involution [p n : τ Nat_grpd] (f : τ (RawFaceCode p n))
+ : τ (RawSimplexReverseInvolution p n f)
+≔ @ind_RawFaceCodeData
+    (λ p : τ Nat_grpd, λ n : τ Nat_grpd, λ f : τ (RawFaceCode p n), RawSimplexReverseInvolution p n f)
+    (@eq_refl _ _)
+    (λ p : τ Nat_grpd, λ n : τ Nat_grpd, λ f : τ (RawFaceCode p n),
+      λ previous : τ (RawSimplexReverseInvolution p n f),
+        @eq_trans _ _ _ _
+          (@raw_simplex_reverse_append_skip_path p n (@raw_simplex_reverse p n f))
+          (@eq_ap (RawFaceCode p n) (RawFaceCode p (succ n))
+            (λ h : τ (RawFaceCode p n), @raw_face_skip p n h) _ _ previous))
+    (λ p : τ Nat_grpd, λ n : τ Nat_grpd, λ f : τ (RawFaceCode p n),
+      λ previous : τ (RawSimplexReverseInvolution p n f),
+        @eq_trans _ _ _ _
+          (@raw_simplex_reverse_append_keep_path p n (@raw_simplex_reverse p n f))
+          (@eq_ap (RawFaceCode p n) (RawFaceCode (succ p) (succ n))
+            (λ h : τ (RawFaceCode p n), @raw_face_keep p n h) _ _ previous))
+    p n f;

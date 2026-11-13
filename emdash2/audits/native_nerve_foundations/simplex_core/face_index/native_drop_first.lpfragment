@@ -1,0 +1,43 @@
+/* Direct native deletion of the first vertex, generalized from the
+   existing triangle face12. No geometric encoder/decoder is used. */
+require open emdash.native_recursive_simplex_observations;
+
+symbol native_simplex_drop_apex_family (H : τ (Functor Cat_cart Cat_cart)) (C : Cat)
+ : τ (@StrictTransfor (Op_cat C) Cat_cart
+    (native_simplex_step_family H C) (@Const_catd (Op_cat C) (fapp0 H C)))
+≔ @fapp1_fapp0 _ _ (@comp_cat_cov_cart_func (Op_cat C) Cat_cart Cat_cart H)
+    (@PathOut_cat_func C) (@Const_catd (Op_cat C) C)
+    (@sigma_proj1_family_funcd (Op_cat C) C (@hom_int C C (@id_func C)));
+
+symbol native_simplex_drop_apex (H : τ (Functor Cat_cart Cat_cart)) (C : Cat)
+ : τ (Functor (native_simplex_step_cat H C) (fapp0 H C))
+≔ @TotalOp_func
+    (@Sigma_cat (TotalOp_cat C) (@TotalOp_catd (Op_cat C) (native_simplex_step_family H C)))
+    (TotalOp_cat (fapp0 H C))
+    (@comp_cat_fapp0 _ _ _
+      (@Product_projR_func (TotalOp_cat C) (TotalOp_cat (fapp0 H C)))
+      (@sigma_map_func (TotalOp_cat C) (@TotalOp_catd (Op_cat C) (native_simplex_step_family H C))
+        (@Const_catd (TotalOp_cat C) (TotalOp_cat (fapp0 H C)))
+        (@strict_transfor _ _ _ _
+          (@TotalOp_funcd (Op_cat C) (native_simplex_step_family H C)
+            (@Const_catd (Op_cat C) (fapp0 H C)) (native_simplex_drop_apex_family H C)))));
+
+symbol native_simplex_drop_first (C : Cat) (n : τ Nat_grpd)
+ : τ (Functor (native_simplex_cat C (succ n)) (native_simplex_cat C n))
+≔ @nat_elim
+    (λ k : τ Nat_grpd, Functor (native_simplex_cat C (succ k)) (native_simplex_cat C k))
+    (cubical_tgt_func C)
+    (λ k : τ Nat_grpd,
+      λ _ : τ (Functor (native_simplex_cat C (succ k)) (native_simplex_cat C k)),
+        native_simplex_drop_apex (native_simplex_positive_coeff k) C) n;
+
+assert [C : Cat] ⊢ native_simplex_drop_first C zero ≡ cubical_tgt_func C;
+assert [C : Cat] ⊢ native_simplex_drop_first C (succ zero) ≡ nerve_triangle_face12_func C;
+
+// Constructor beta retains the complete lower simplex u and H's real map.
+assert [C : Cat] (H : τ (Functor Cat_cart Cat_cart))
+ (x : τ (Obj C)) (u : τ (Obj (fapp0 H (@PathOut_cat C x)))) ⊢
+ fapp0 (native_simplex_drop_apex H C)
+    (@Struct_sigma (Obj C) (λ z : τ (Obj C), Obj (fapp0 H (@PathOut_cat C z))) x u)
+ ≡ fapp0 (@fapp1_fapp0 Cat_cart Cat_cart H (@PathOut_cat C x) C
+    (@Sigma_proj1_func C (@Rep_catd C x))) u;

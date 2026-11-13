@@ -7,6 +7,25 @@ Owner: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 
 ## Assessment
 
+NF-3S direct faces, 2026-11-13: the [face-index construction](../emdash2/audits/native_nerve_foundations/simplex_core/face_index/README.md)
+now realizes every nonempty public simplex face code on the existing
+right-bracketed join shapes. Indexed word reversal preserves the original
+vertex order; ordinary join maps and oplax precomposition retain whole action.
+The 107-input source passes in 391.500s / 986,840 KiB, including both vertices,
+all triangle edges and arbitrary non-strict transformation restriction.
+The direct native first-face map generalizes the original triangle face12
+using PathOut projection and negative Sigma, with no new native primitive.
+The 147-input coupled scope passes in 654.427s / 1,583,448 KiB at 900s/2GiB,
+including reversal involution, all-dimensional simplex inverses and the native
+Ω normal form. The extended time budget is cumulative import headroom after
+the 107-input source took 391.500s; memory and normal defaults are unchanged.
+The same-order omission fails at the intended first vertex; warning counts,
+families, heads and locations match exactly, with no new owner warning or
+parser issue. Whole native face recursion, face identity/composition and
+compatibility, augmentation,
+same-index assembly and later integration remain open. No full simplicial
+nerve equivalence or join-eta normalization is claimed from this construction.
+
 NF-3C inverse-boundary review, 2026-11-13: the [owner repair and conditional inverse proposal](../emdash2/audits/native_nerve_foundations/cube_structural_eta/inverse_assembly_review/README.md)
 exposes an older audit-kernel regression, independent of the four November 12
 whiskering clauses. Two proof-time views restore the existing inverse-library

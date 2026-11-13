@@ -1,0 +1,56 @@
+require open emdash.native_geometric_simplex_faces;
+
+// Public vertex ordering survives the change of join bracketing.
+assert ⊢ @geometric_simplex_face_shape zero (succ zero) simplex_vertex_zero_code
+ ≡ @join_fst_func Terminal_cat Terminal_cat;
+assert ⊢ @geometric_simplex_face_shape zero (succ zero) simplex_vertex_one_code
+ ≡ @join_snd_func Terminal_cat Terminal_cat;
+assertnot ⊢ @geometric_simplex_face_shape zero (succ zero) simplex_vertex_zero_code
+ ≡ @geometric_simplex_face_shape zero (succ zero) simplex_vertex_one_code;
+
+// All three edges use the current right-bracketed triangle, not the old
+// left-bracketed DirectedSimplex_cat(2) or an assumed associativity map.
+assert ⊢ @geometric_simplex_face_shape (succ zero) (succ (succ zero)) simplex_edge_zero_one_code
+ ≡ @join_map_func Terminal_cat Terminal_cat Terminal_cat WalkingArrow_cat
+    (@id_func Terminal_cat) (@join_fst_func Terminal_cat Terminal_cat);
+assert ⊢ @geometric_simplex_face_shape (succ zero) (succ (succ zero)) simplex_edge_zero_two_code
+ ≡ @join_map_func Terminal_cat Terminal_cat Terminal_cat WalkingArrow_cat
+    (@id_func Terminal_cat) (@join_snd_func Terminal_cat Terminal_cat);
+assert ⊢ @geometric_simplex_face_shape (succ zero) (succ (succ zero)) simplex_edge_one_two_code
+ ≡ @comp_cat_fapp0 WalkingArrow_cat WalkingArrow_cat (native_join_cone_cat WalkingArrow_cat)
+    (@join_snd_func Terminal_cat WalkingArrow_cat)
+    (@join_map_func Terminal_cat Terminal_cat Terminal_cat Terminal_cat
+      (@id_func Terminal_cat) (@id_func Terminal_cat));
+
+assert ⊢ fapp0 (@geometric_simplex_face_shape (succ zero) (succ (succ zero)) simplex_edge_zero_one_code) walking_arrow_src
+ ≡ native_join_apex WalkingArrow_cat;
+assert ⊢ fapp0 (@geometric_simplex_face_shape (succ zero) (succ (succ zero)) simplex_edge_zero_one_code) walking_arrow_tgt
+ ≡ @native_join_vertex WalkingArrow_cat walking_arrow_src;
+assert ⊢ fapp0 (@geometric_simplex_face_shape (succ zero) (succ (succ zero)) simplex_edge_zero_two_code) walking_arrow_tgt
+ ≡ @native_join_vertex WalkingArrow_cat walking_arrow_tgt;
+assert ⊢ fapp0 (@geometric_simplex_face_shape (succ zero) (succ (succ zero)) simplex_edge_one_two_code) walking_arrow_src
+ ≡ @native_join_vertex WalkingArrow_cat walking_arrow_src;
+assert ⊢ fapp0 (@geometric_simplex_face_shape (succ zero) (succ (succ zero)) simplex_edge_one_two_code) walking_arrow_tgt
+ ≡ @native_join_vertex WalkingArrow_cat walking_arrow_tgt;
+
+// The comparison remains whole in a public face and an arbitrary level.
+assert [C : Cat] (n p : τ Nat_grpd) (f : τ (FaceCode (succ p) (succ n))) ⊢
+ fapp0 (geometric_simplex_face_hom C n p) f ≡ @geometric_simplex_face_func C p n f;
+
+// Actual non-strict transformation input, read after whole restriction.
+assert [C : Cat] [p n : τ Nat_grpd] (f : τ (FaceCode (succ p) (succ n)))
+ [F G : τ (Functor (native_join_simplex_shape n) C)]
+ (alpha : τ (@Transf_oplax (native_join_simplex_shape n) C F G))
+ (x : τ (Obj (native_join_simplex_shape p))) ⊢
+ @tapp0_fapp0 (OddDual_cat (native_join_simplex_shape p)) (OddDual_cat C)
+   (fapp0 (@geometric_simplex_face_func C p n f) (@OddDual_func (native_join_simplex_shape n) C G))
+   (fapp0 (@geometric_simplex_face_func C p n f) (@OddDual_func (native_join_simplex_shape n) C F)) x
+   (@fapp1_fapp0 _ _ (@geometric_simplex_face_func C p n f)
+     (@OddDual_func (native_join_simplex_shape n) C F) (@OddDual_func (native_join_simplex_shape n) C G) alpha)
+ ≡ @tapp0_fapp0 (OddDual_cat (native_join_simplex_shape n)) (OddDual_cat C)
+     (@OddDual_func (native_join_simplex_shape n) C G) (@OddDual_func (native_join_simplex_shape n) C F)
+     (fapp0 (@geometric_simplex_face_shape p n f) x) alpha;
+
+// No new whole join identity/eta is selected merely to simplify faces.
+assertnot ⊢ @geometric_simplex_face_shape (succ zero) (succ zero)
+   (@face_identity (succ (succ zero))) ≡ @id_func WalkingArrow_cat;

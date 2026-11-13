@@ -16,20 +16,39 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
 | Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. | Coefficient/profile assembly, remaining raw higher-action diagnostics, required degeneracies and production qualification. |
-| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws. Original triangle/three-cell readbacks retained. | Target/index and same-index face coherence, remaining raw triangle conversion and production qualification. Core levelwise feasibility is qualified. |
+| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent nonempty geometric face maps and an all-dimensional native first face. Original triangle/three-cell readbacks retained. | Remaining native face recursion, identity/composition and geometric/native compatibility, augmentation and whole same-index assembly; raw higher diagnostics and production qualification. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
-Next simplicial slice after the selected cubical inverse checkpoint: reuse
-`native_positive_join_encoder` / `native_positive_join_decoder`, their
-already checked positive-dimensional coefficient naturality, and the existing
-`FaceCode` skip/keep index. `native_simplex_cat(C,n)` uses dimension n, whereas
-`SemiDeltaPlus_cat` uses vertex count; degree zero and the empty augmentation
-must remain separate. The production `dependent_simplex_face_func` acts on a
-fixed flagged code, so it must not be passed off as the still-needed action
-on the whole category of all flags. Construct/qualify that whole action and
-the independent join-shape action before adding degeneracy theory. Preserve
-the order of vertices when comparing prepended join apices with the existing
-skip/keep constructors.
+Next simplicial slice: complete the remaining native face recursion and
+compare it with the now-checked independent geometric face interpreter.
+Reuse the positive-dimensional coefficient naturality of
+`native_positive_join_encoder` / `native_positive_join_decoder` and the
+existing `FaceCode` skip/keep index. `native_simplex_cat(C,n)` uses dimension
+n, whereas `SemiDeltaPlus_cat` counts vertices; degree zero and the empty
+augmentation remain separate. The production `dependent_simplex_face_func`
+acts on a fixed flagged code and is not the action on the whole category of
+flags. Qualify the whole native faces, identity/composition and comparison
+before common-index assembly or further degeneracy theory. Preserve vertex
+order between prepended join apices and the public skip/keep constructors.
+
+NF-3S direct faces, 2026-11-13: the [face-index construction](../emdash2/audits/native_nerve_foundations/simplex_core/face_index/README.md)
+now realizes every nonempty public simplex face code on the existing
+right-bracketed join shapes. Indexed word reversal preserves the original
+vertex order; ordinary join maps and oplax precomposition retain whole action.
+The 107-input source passes in 391.500s / 986,840 KiB, including both vertices,
+all triangle edges and arbitrary non-strict transformation restriction.
+The direct native first-face map generalizes the original triangle face12
+using PathOut projection and negative Sigma, with no new native primitive.
+The 147-input coupled scope passes in 654.427s / 1,583,448 KiB at 900s/2GiB,
+including reversal involution, all-dimensional simplex inverses and the native
+Ω normal form. The extended time budget is cumulative import headroom after
+the 107-input source took 391.500s; memory and normal defaults are unchanged.
+The same-order omission fails at the intended first vertex; warning counts,
+families, heads and locations match exactly, with no new owner warning or
+parser issue. Whole native face recursion, face identity/composition and
+compatibility, augmentation,
+same-index assembly and later integration remain open. No full simplicial
+nerve equivalence or join-eta normalization is claimed from this construction.
 
 NF-3C inverse-boundary review, 2026-11-13: the [owner repair and conditional inverse proposal](../emdash2/audits/native_nerve_foundations/cube_structural_eta/inverse_assembly_review/README.md)
 exposes an older audit-kernel regression, independent of the four November 12

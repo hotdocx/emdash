@@ -1,0 +1,5 @@
+/* Coupled with the retained all-dimensional simplex inverse package. */
+require open emdash.native_simplex_all_inverse;
+require open emdash.native_geometric_simplex_face_controls;
+require open emdash.native_simplex_face_reversal_laws;
+require open emdash.native_simplex_drop_first;
