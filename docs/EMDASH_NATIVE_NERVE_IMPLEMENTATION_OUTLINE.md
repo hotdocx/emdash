@@ -16,20 +16,36 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
 | Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. | Coefficient/profile assembly, remaining raw higher-action diagnostics, required degeneracies and production qualification. |
-| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent nonempty geometric face maps and an all-dimensional native first face. Original triangle/three-cell readbacks retained. | Remaining native face recursion, identity/composition and geometric/native compatibility, augmentation and whole same-index assembly; raw higher diagnostics and production qualification. |
+| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. Original triangle/three-cell readbacks retained. | Source/target coefficient-unit coherence, face identity/composition and native/geometric compatibility, augmentation and whole same-index assembly; raw higher diagnostics and production qualification. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
-Next simplicial slice: complete the remaining native face recursion and
-compare it with the now-checked independent geometric face interpreter.
-Reuse the positive-dimensional coefficient naturality of
-`native_positive_join_encoder` / `native_positive_join_decoder` and the
-existing `FaceCode` skip/keep index. `native_simplex_cat(C,n)` uses dimension
-n, whereas `SemiDeltaPlus_cat` counts vertices; degree zero and the empty
-augmentation remain separate. The production `dependent_simplex_face_func`
-acts on a fixed flagged code and is not the action on the whole category of
-flags. Qualify the whole native faces, identity/composition and comparison
-before common-index assembly or further degeneracy theory. Preserve vertex
-order between prepended join apices and the public skip/keep constructors.
+Next simplicial slice: qualify the distinguished coefficient-unit comparisons
+for apex deletion and first-vertex projection, then derive face identities and
+composition from the whole operator naturality paths and existing indexed
+word induction. Compare these native faces with the independent geometric
+interpreter. Both constructions retain the public vertex order.
+`native_simplex_cat(C,n)` uses dimension n while `SemiDeltaPlus_cat` counts
+vertices; degree zero and the empty augmentation remain separate. Whole
+same-index assembly and degeneracies follow the required face coherence.
+
+NF-3S native coefficient recursion, 2026-11-13: the [candidate whole native faces](../emdash2/audits/native_nerve_foundations/simplex_core/face_recursion/README.md)
+pass their focused 44-input check (242.724s). The construction uses two
+explicit structural coefficient projections (apex deletion and base projection)
+and one guarded proof-time `Step(id) ≐ native-arrow` agreement. These whole
+interfaces are not inferred from object equality. The recursive face operations
+are built from them by composition, the existing Step action and the existing
+word reversal; they recover both vertex maps, all three old triangle maps and
+whole coefficient naturality without geometric encoders/decoders or operational
+proof arguments. The coupled 152-input scope also passes (853.248s /
+1,648,540 KiB at 900s/2GiB), preserving all 147 parent inputs, their complete
+warning inventory and the Ω normal form. The first parent import accounts
+for 829.32s; the new interface/consumers add about 24s. Removing only the
+unit agreement fails in the keep-face constructor with the expected
+`Step(id) ≡ native-arrow` obligations (163.226s), retaining the focused warning
+inventory exactly. Whole face identities/composition and the distinguished
+source/target coefficient-unit agreements remain open; production sources
+are unchanged. The result is conditional on the explicitly stated structural
+coefficient interface, not a derivation of that interface from point values.
 
 NF-3S direct faces, 2026-11-13: the [face-index construction](../emdash2/audits/native_nerve_foundations/simplex_core/face_index/README.md)
 now realizes every nonempty public simplex face code on the existing

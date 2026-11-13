@@ -8,6 +8,25 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF-3S native coefficient recursion, 2026-11-13: the [candidate whole native faces](../emdash2/audits/native_nerve_foundations/simplex_core/face_recursion/README.md)
+pass their focused 44-input check (242.724s). The construction uses two
+explicit structural coefficient projections (apex deletion and base projection)
+and one guarded proof-time `Step(id) ≐ native-arrow` agreement. These whole
+interfaces are not inferred from object equality. The recursive face operations
+are built from them by composition, the existing Step action and the existing
+word reversal; they recover both vertex maps, all three old triangle maps and
+whole coefficient naturality without geometric encoders/decoders or operational
+proof arguments. The coupled 152-input scope also passes (853.248s /
+1,648,540 KiB at 900s/2GiB), preserving all 147 parent inputs, their complete
+warning inventory and the Ω normal form. The first parent import accounts
+for 829.32s; the new interface/consumers add about 24s. Removing only the
+unit agreement fails in the keep-face constructor with the expected
+`Step(id) ≡ native-arrow` obligations (163.226s), retaining the focused warning
+inventory exactly. Whole face identities/composition and the distinguished
+source/target coefficient-unit agreements remain open; production sources
+are unchanged. The result is conditional on the explicitly stated structural
+coefficient interface, not a derivation of that interface from point values.
+
 NF-3S direct faces, 2026-11-13: the [face-index construction](../emdash2/audits/native_nerve_foundations/simplex_core/face_index/README.md)
 now realizes every nonempty public simplex face code on the existing
 right-bracketed join shapes. Indexed word reversal preserves the original

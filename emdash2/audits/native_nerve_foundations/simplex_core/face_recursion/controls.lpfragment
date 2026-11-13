@@ -1,0 +1,44 @@
+require open emdash.native_simplex_face_recursion;
+
+// The unit comparison is confined to the actual identity coefficient.
+assertnot (H : τ (Functor Cat_cart Cat_cart)) ⊢ @eq_refl _ _
+ : τ (@= (Functor Cat_cart Cat_cart) (native_simplex_step_coeff H) nerve_native_arrow_coeff);
+
+assert [C : Cat] ⊢ @native_simplex_face_func C zero (succ zero) simplex_vertex_zero_code
+ ≡ cubical_src_func C;
+assert [C : Cat] ⊢ @native_simplex_face_func C zero (succ zero) simplex_vertex_one_code
+ ≡ cubical_tgt_func C;
+
+symbol native_simplex_edge01_path (C : Cat)
+ : τ (@= (Functor (nerve_native_triangle_cat C) (LaxArrow_cat C))
+    (@native_simplex_face_func C (succ zero) (succ (succ zero)) simplex_edge_zero_one_code)
+    (nerve_triangle_face01_func C))
+≔ @eq_refl _ _;
+symbol native_simplex_edge02_path (C : Cat)
+ : τ (@= (Functor (nerve_native_triangle_cat C) (LaxArrow_cat C))
+    (@native_simplex_face_func C (succ zero) (succ (succ zero)) simplex_edge_zero_two_code)
+    (nerve_triangle_face02_func C))
+≔ @eq_refl _ _;
+symbol native_simplex_edge12_path (C : Cat)
+ : τ (@= (Functor (nerve_native_triangle_cat C) (LaxArrow_cat C))
+    (@native_simplex_face_func C (succ zero) (succ (succ zero)) simplex_edge_one_two_code)
+    (nerve_triangle_face12_func C))
+≔ @eq_refl _ _;
+
+// Keep coefficient naturality whole before reading a level component.
+symbol native_simplex_face_coefficient_naturality [A B : Cat] (F : τ (Functor A B))
+ (n p : τ Nat_grpd) (f : τ (FaceCode (succ p) (succ n)))
+ : τ (@= (Functor (native_simplex_cat A n) (native_simplex_cat B p))
+    (@comp_cat_fapp0 _ _ _ (@native_simplex_map A B p F) (@native_simplex_face_func A p n f))
+    (@comp_cat_fapp0 _ _ _ (@native_simplex_face_func B p n f) (@native_simplex_map A B n F)))
+≔ @native_strict_component_path Cat_cart Cat_cart (native_simplex_coeff n) (native_simplex_coeff p)
+    (@native_simplex_face_coeff p n f) A B F;
+
+assert [C : Cat] (n p : τ Nat_grpd) (f : τ (FaceCode (succ p) (succ n))) ⊢
+ fapp0 (native_simplex_face_hom C n p) f ≡ @native_simplex_face_func C p n f;
+
+// A whole structural coefficient map does not identify unrelated maps.
+assertnot [C : Cat] ⊢ @eq_refl _ _
+ : τ (@= (Functor (LaxArrow_cat C) C)
+    (@native_simplex_face_func C zero (succ zero) simplex_vertex_zero_code)
+    (@native_simplex_face_func C zero (succ zero) simplex_vertex_one_code));

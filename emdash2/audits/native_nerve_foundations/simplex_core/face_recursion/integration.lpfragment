@@ -1,0 +1,2 @@
+require open emdash.native_simplex_face_index_integration;
+require open emdash.native_simplex_native_face_naturality;

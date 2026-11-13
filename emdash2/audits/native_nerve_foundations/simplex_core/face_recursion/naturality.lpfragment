@@ -1,0 +1,38 @@
+/* Whole coefficient coherence used by recursive face comparisons. These
+   equations use the declared structural operators, not pointwise extensionality. */
+require open emdash.native_simplex_native_face_controls;
+
+symbol native_simplex_drop_coefficient_naturality
+ [H J : τ (Obj NativeFaceCoefficient_cat)] (U : τ (Hom NativeFaceCoefficient_cat H J))
+ : τ (@= (Hom NativeFaceCoefficient_cat (native_simplex_step_coeff H) J)
+    (@comp_fapp0 NativeFaceCoefficient_cat (native_simplex_step_coeff H) H J
+      U (native_simplex_drop_coeff H))
+    (@comp_fapp0 NativeFaceCoefficient_cat (native_simplex_step_coeff H)
+      (native_simplex_step_coeff J) J
+      (native_simplex_drop_coeff J) (@native_simplex_step_transfor H J U)))
+≔ @native_strict_component_path NativeFaceCoefficient_cat NativeFaceCoefficient_cat
+    native_simplex_step_operator (@id_func NativeFaceCoefficient_cat)
+    native_simplex_drop_operator H J U;
+
+symbol native_simplex_apex_coefficient_naturality
+ [H J : τ (Obj NativeFaceCoefficient_cat)] (U : τ (Hom NativeFaceCoefficient_cat H J))
+ : τ (@= (Hom NativeFaceCoefficient_cat (native_simplex_step_coeff H) (@id_func Cat_cart))
+    (native_simplex_apex_coeff H)
+    (@comp_fapp0 NativeFaceCoefficient_cat (native_simplex_step_coeff H)
+      (native_simplex_step_coeff J) (@id_func Cat_cart)
+      (native_simplex_apex_coeff J) (@native_simplex_step_transfor H J U)))
+≔ @native_strict_component_path NativeFaceCoefficient_cat NativeFaceCoefficient_cat
+    native_simplex_step_operator
+    (@Const_func NativeFaceCoefficient_cat NativeFaceCoefficient_cat (@id_func Cat_cart))
+    native_simplex_apex_operator H J U;
+
+// Independently observe the existing Step(id) map on an actual native edge.
+assert [C D : Cat] (F : τ (Functor C D))
+ (x y : τ (Obj C)) (u : τ (Hom C x y)) ⊢
+ fapp0 (@native_simplex_step_map C D (@id_func Cat_cart) F) (@lax_edge C x y u)
+ ≡ @lax_edge D (fapp0 F x) (fapp0 F y) (@fapp1_fapp0 C D F x y u);
+
+// The whole coefficient agreement is proof-time; neither runtime map owner
+// is rewritten into the other by the unit comparison.
+assertnot [C D : Cat] (F : τ (Functor C D)) ⊢
+ @native_simplex_step_map C D (@id_func Cat_cart) F ≡ @nerve_native_arrow_map C D F;
