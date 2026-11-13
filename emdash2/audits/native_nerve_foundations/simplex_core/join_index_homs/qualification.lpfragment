@@ -1,0 +1,4 @@
+/* Preserve the all-word parent and qualify the actual whole Hom consumers. */
+require open emdash.native_join_face_word_qualification;
+require open emdash.native_join_actual_index_homs;
+require open emdash.native_join_geometric_face_coherence;

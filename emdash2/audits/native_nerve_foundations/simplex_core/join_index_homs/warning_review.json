@@ -1,0 +1,22 @@
+{
+  "schema": "emdash-native-join-index-hom-warning-review-v1",
+  "parentReceipt": "20261113T195133Z-f95d2a9a983f48de8f1e3ed79aedce19",
+  "qualificationReceipt": "20261113T201211Z-5891cc86642245139255c6fc6ce6a946",
+  "parentInputCount": 195,
+  "qualificationInputCount": 210,
+  "allParentInputsRetainedUnchanged": true,
+  "categories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 2911
+  },
+  "matchesParent": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locations": true,
+    "parser_issues": true
+  },
+  "additionalLocations": {},
+  "fewerLocations": {},
+  "disposition": "No rewrite/unification rule or new model contract is introduced. The selected PathLift reconstruction and retained level inverse data remain explicit existing dependencies. These warnings do not certify confluence."
+}

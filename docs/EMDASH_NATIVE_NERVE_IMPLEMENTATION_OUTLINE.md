@@ -16,15 +16,28 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
 | Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. | Coefficient/profile assembly, remaining raw higher-action diagnostics, required degeneracies and production qualification. |
-| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked. Whole coefficient comparison for every nonempty public face code is derived from that explicit coherent core; original triangle/three-cell readbacks are retained. | Whole index-Hom comparison, geometric coherence, augmentation and common-index family/inverse assembly; raw higher diagnostics and production qualification. |
+| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked. Whole coefficient comparison for every nonempty public face code, both complete nonempty index-Hom comparisons and geometric face identity/composition are derived on the explicit core; original triangle/three-cell readbacks are retained. | Empty augmentation and common-index family/inverse assembly; required degeneracies, raw higher diagnostics and production qualification. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
-Next simplicial slice: qualify the actual whole index-Hom comparison and
-geometric coherence from the all-word coefficient result, then assemble the
-common-index families and inverse package. Preserve the independent maps,
-original level encoders and public vertex order. Empty augmentation remains
-required. Degeneracies follow these core comparison obligations;
-production/frontend integration remains a later gate.
+Next simplicial slice: account for the empty augmentation on the existing
+augmented index, then assemble the whole native/geometric families and their
+inverse package. Both complete nonempty index-Hom comparisons and geometric
+face coherence are checked. Preserve the independent maps, original level
+encoders/decoders and public vertex order. Required degeneracies follow these
+core comparisons; production/frontend integration remains a later gate.
+
+NF-3S whole index Homs, 2026-11-13: the [Hom comparison](../emdash2/audits/native_nerve_foundations/simplex_core/join_index_homs/README.md)
+checks both encoder and decoder compatibility as complete functors on every
+nonempty simplex index Hom, using the existing actual pre/postwhiskering maps
+and reviewed PathLift reconstruction interface. Geometric face identity and
+composition are derived by cancellation with the retained level inverses.
+No new core contract, primitive operational owner or computation rule is added. The
+210-input qualification passes in 379.556s / 1,367,520 KiB at 1200s/2GiB,
+retaining all 195 parent inputs, Ω and the exact parent warning inventory.
+New proofs finish in under one second after the 379.12s parent import. Next
+handle empty augmentation, then assemble whole families and inverse data over
+the existing augmented index. Required degeneracies and production/frontend
+integration remain open; the full simplicial nerve equivalence is unfinished.
 
 NF-3S all-word comparison, 2026-11-13: the [face-word continuation](../emdash2/audits/native_nerve_foundations/simplex_core/join_face_words/README.md)
 derives whole coefficient compatibility for every nonempty public simplex

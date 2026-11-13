@@ -8,6 +8,19 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF-3S whole index Homs, 2026-11-13: the [Hom comparison](../emdash2/audits/native_nerve_foundations/simplex_core/join_index_homs/README.md)
+checks both encoder and decoder compatibility as complete functors on every
+nonempty simplex index Hom, using the existing actual pre/postwhiskering maps
+and reviewed PathLift reconstruction interface. Geometric face identity and
+composition are derived by cancellation with the retained level inverses.
+No new core contract, primitive operational owner or computation rule is added. The
+210-input qualification passes in 379.556s / 1,367,520 KiB at 1200s/2GiB,
+retaining all 195 parent inputs, Ω and the exact parent warning inventory.
+New proofs finish in under one second after the 379.12s parent import. Next
+handle empty augmentation, then assemble whole families and inverse data over
+the existing augmented index. Required degeneracies and production/frontend
+integration remain open; the full simplicial nerve equivalence is unfinished.
+
 NF-3S all-word comparison, 2026-11-13: the [face-word continuation](../emdash2/audits/native_nerve_foundations/simplex_core/join_face_words/README.md)
 derives whole coefficient compatibility for every nonempty public simplex
 face code by the existing indexed vertex/skip/keep induction. Restriction
