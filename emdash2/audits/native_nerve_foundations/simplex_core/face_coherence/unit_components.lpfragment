@@ -1,0 +1,15 @@
+/* Existing component observations, before any new whole unit comparison. */
+require open emdash.native_simplex_face_coefficients;
+
+symbol native_drop_identity_component_path (C : Cat)
+ : τ (@= (Functor (LaxArrow_cat C) C)
+    (@tapp0_fapp0 Cat_cart Cat_cart nerve_native_arrow_coeff (@id_func Cat_cart) C
+      (@strict_transfor _ _ _ _ (native_simplex_drop_coeff (@id_func Cat_cart))))
+    (cubical_tgt_func C))
+≔ @eq_refl _ _;
+symbol native_apex_identity_component_path (C : Cat)
+ : τ (@= (Functor (LaxArrow_cat C) C)
+    (@tapp0_fapp0 Cat_cart Cat_cart nerve_native_arrow_coeff (@id_func Cat_cart) C
+      (@strict_transfor _ _ _ _ (native_simplex_apex_coeff (@id_func Cat_cart))))
+    (cubical_src_func C))
+≔ @eq_refl _ _;

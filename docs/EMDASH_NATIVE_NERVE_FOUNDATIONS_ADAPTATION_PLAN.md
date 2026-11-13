@@ -13,6 +13,22 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF-3S identity and endpoint units, 2026-11-13: the [identity/coherence continuation](../emdash2/audits/native_nerve_foundations/simplex_core/face_coherence/README.md)
+derives the whole native identity-face law at every internal dimension, using
+only the existing Step functor identity and word/set-truncation induction.
+The baseline passes in 169.320s. It also checks both endpoint-unit components
+and confirms that their whole coefficient comparisons are not supplied by
+existing reflexivity views. Two identity-guarded whole constructor agreements
+now qualify at their coefficient owner. The three whole triangle-vertex
+identities are derived using generic operator naturality and explicit
+congruence, with an actual whole-triangle functor observation. These are
+explicit unit coherences, not component extensionality or new face axioms.
+The 158-input coupled scope passes in 548.117s / 1,618,628 KiB at
+1200s/2GiB, with the original Ω normal form and unchanged warning categories,
+families, heads and locations. Of 152 parent inputs, only the copied
+coefficient interface changes. Full face composition, native/geometric
+compatibility, augmentation and indexed assembly remain open.
+
 NF-3S native coefficient recursion, 2026-11-13: the [candidate whole native faces](../emdash2/audits/native_nerve_foundations/simplex_core/face_recursion/README.md)
 pass their focused 44-input check (242.724s). The construction uses two
 explicit structural coefficient projections (apex deletion and base projection)

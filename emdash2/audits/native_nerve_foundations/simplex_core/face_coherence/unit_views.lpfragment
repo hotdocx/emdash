@@ -1,0 +1,7 @@
+// Canonical unit agreement for the two coefficient projections. These are
+// explicit whole constructor coherences, not pointwise extensionality.
+// Only the actual identity coefficient is admitted, and runtime heads stay.
+unif_rule native_simplex_drop_coeff $I ≡ nerve_native_arrow_target_coeff
+ ↪ [ $I ≡ @id Cat_cat Cat_cart ];
+unif_rule native_simplex_apex_coeff $I ≡ nerve_native_arrow_source_coeff
+ ↪ [ $I ≡ @id Cat_cat Cat_cart ];

@@ -16,17 +16,34 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
 | Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. | Coefficient/profile assembly, remaining raw higher-action diagnostics, required degeneracies and production qualification. |
-| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. Original triangle/three-cell readbacks retained. | Source/target coefficient-unit coherence, face identity/composition and native/geometric compatibility, augmentation and whole same-index assembly; raw higher diagnostics and production qualification. |
+| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity and whole coefficient triangle-vertex laws are checked; original triangle/three-cell readbacks are retained. | All-word face composition and native/geometric compatibility, augmentation and whole same-index assembly; raw higher diagnostics and production qualification. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
-Next simplicial slice: qualify the distinguished coefficient-unit comparisons
-for apex deletion and first-vertex projection, then derive face identities and
-composition from the whole operator naturality paths and existing indexed
-word induction. Compare these native faces with the independent geometric
+Next simplicial slice: derive whole keep-composition, first-face/keep and
+first-vertex/keep compatibility for arbitrary dimensions. Use Step
+functoriality, the generic operator naturality paths and the now-qualified
+endpoint-unit paths via explicit congruence. Then derive composition by
+indexed word induction and compare with the independent geometric
 interpreter. Both constructions retain the public vertex order.
 `native_simplex_cat(C,n)` uses dimension n while `SemiDeltaPlus_cat` counts
 vertices; degree zero and the empty augmentation remain separate. Whole
 same-index assembly and degeneracies follow the required face coherence.
+
+NF-3S identity and endpoint units, 2026-11-13: the [identity/coherence continuation](../emdash2/audits/native_nerve_foundations/simplex_core/face_coherence/README.md)
+derives the whole native identity-face law at every internal dimension, using
+only the existing Step functor identity and word/set-truncation induction.
+The baseline passes in 169.320s. It also checks both endpoint-unit components
+and confirms that their whole coefficient comparisons are not supplied by
+existing reflexivity views. Two identity-guarded whole constructor agreements
+now qualify at their coefficient owner. The three whole triangle-vertex
+identities are derived using generic operator naturality and explicit
+congruence, with an actual whole-triangle functor observation. These are
+explicit unit coherences, not component extensionality or new face axioms.
+The 158-input coupled scope passes in 548.117s / 1,618,628 KiB at
+1200s/2GiB, with the original Ω normal form and unchanged warning categories,
+families, heads and locations. Of 152 parent inputs, only the copied
+coefficient interface changes. Full face composition, native/geometric
+compatibility, augmentation and indexed assembly remain open.
 
 NF-3S native coefficient recursion, 2026-11-13: the [candidate whole native faces](../emdash2/audits/native_nerve_foundations/simplex_core/face_recursion/README.md)
 pass their focused 44-input check (242.724s). The construction uses two

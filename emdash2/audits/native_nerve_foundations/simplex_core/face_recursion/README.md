@@ -5,6 +5,11 @@ Status: qualified non-library whole native face construction relative to explici
 Plan: [native adaptation](../../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 Parent: [independent faces and native first face](../face_index/README.md)
 
+Current continuation: the [identity and endpoint-unit audit](../face_coherence/README.md)
+now qualifies all-dimensional native identity and the distinguished
+source/target coefficient unit views, with whole triangle-vertex equations.
+The earlier scope below retains its exact original boundary.
+
 The next native face must remain whole in the changing coefficient category,
 so it can be lifted through `native_simplex_step_operator`. The previous
 first-face component has an actual Sigma/PathOut body. The candidate

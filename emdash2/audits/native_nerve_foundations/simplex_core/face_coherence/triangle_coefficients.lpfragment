@@ -1,0 +1,80 @@
+/* Whole coefficient triangle identities, derived by explicit congruence
+   from generic naturality and the selected endpoint-unit paths. */
+require open emdash.native_simplex_coefficient_unit_paths;
+
+// Prove the unit-specialized naturality before using it on named faces.
+// This avoids relying on automatic congruence of custom unification views.
+symbol native_simplex_drop_to_vertex_path [H : τ (Obj NativeFaceCoefficient_cat)]
+ (U : τ (Hom NativeFaceCoefficient_cat H (@id_func Cat_cart)))
+ : τ (@= (Hom NativeFaceCoefficient_cat (native_simplex_step_coeff H) (@id_func Cat_cart))
+    (@comp_fapp0 NativeFaceCoefficient_cat (native_simplex_step_coeff H) H (@id_func Cat_cart)
+      U (native_simplex_drop_coeff H))
+    (@comp_fapp0 NativeFaceCoefficient_cat (native_simplex_step_coeff H)
+      (native_simplex_step_coeff (@id_func Cat_cart)) (@id_func Cat_cart)
+      nerve_native_arrow_target_coeff (@native_simplex_step_transfor H (@id_func Cat_cart) U)))
+≔ @eq_trans _ _ _ _ (@native_simplex_drop_coefficient_naturality H (@id_func Cat_cart) U)
+    (@eq_ap (Hom NativeFaceCoefficient_cat (native_simplex_step_coeff (@id_func Cat_cart)) (@id_func Cat_cart))
+      (Hom NativeFaceCoefficient_cat (native_simplex_step_coeff H) (@id_func Cat_cart))
+      (λ V : τ (Hom NativeFaceCoefficient_cat (native_simplex_step_coeff (@id_func Cat_cart)) (@id_func Cat_cart)),
+        @comp_fapp0 NativeFaceCoefficient_cat (native_simplex_step_coeff H)
+          (native_simplex_step_coeff (@id_func Cat_cart)) (@id_func Cat_cart)
+          V (@native_simplex_step_transfor H (@id_func Cat_cart) U))
+      _ _ native_simplex_target_unit_path);
+
+symbol native_simplex_apex_to_vertex_path [H : τ (Obj NativeFaceCoefficient_cat)]
+ (U : τ (Hom NativeFaceCoefficient_cat H (@id_func Cat_cart)))
+ : τ (@= (Hom NativeFaceCoefficient_cat (native_simplex_step_coeff H) (@id_func Cat_cart))
+    (native_simplex_apex_coeff H)
+    (@comp_fapp0 NativeFaceCoefficient_cat (native_simplex_step_coeff H)
+      (native_simplex_step_coeff (@id_func Cat_cart)) (@id_func Cat_cart)
+      nerve_native_arrow_source_coeff (@native_simplex_step_transfor H (@id_func Cat_cart) U)))
+≔ @eq_trans _ _ _ _ (@native_simplex_apex_coefficient_naturality H (@id_func Cat_cart) U)
+    (@eq_ap (Hom NativeFaceCoefficient_cat (native_simplex_step_coeff (@id_func Cat_cart)) (@id_func Cat_cart))
+      (Hom NativeFaceCoefficient_cat (native_simplex_step_coeff H) (@id_func Cat_cart))
+      (λ V : τ (Hom NativeFaceCoefficient_cat (native_simplex_step_coeff (@id_func Cat_cart)) (@id_func Cat_cart)),
+        @comp_fapp0 NativeFaceCoefficient_cat (native_simplex_step_coeff H)
+          (native_simplex_step_coeff (@id_func Cat_cart)) (@id_func Cat_cart)
+          V (@native_simplex_step_transfor H (@id_func Cat_cart) U))
+      _ _ native_simplex_source_unit_path);
+
+symbol native_triangle_last_vertex_coeff
+ : τ (@= (Hom NativeFaceCoefficient_cat (native_simplex_step_coeff nerve_native_arrow_coeff) (@id_func Cat_cart))
+    (@comp_fapp0 NativeFaceCoefficient_cat _ _ _
+      nerve_native_arrow_target_coeff (native_simplex_drop_coeff nerve_native_arrow_coeff))
+    (@comp_fapp0 NativeFaceCoefficient_cat _ _ _
+      nerve_native_arrow_target_coeff
+      (@native_simplex_step_transfor nerve_native_arrow_coeff (@id_func Cat_cart) nerve_native_arrow_target_coeff)))
+≔ @native_simplex_drop_to_vertex_path nerve_native_arrow_coeff nerve_native_arrow_target_coeff;
+
+symbol native_triangle_middle_vertex_coeff
+ : τ (@= (Hom NativeFaceCoefficient_cat (native_simplex_step_coeff nerve_native_arrow_coeff) (@id_func Cat_cart))
+    (@comp_fapp0 NativeFaceCoefficient_cat _ _ _
+      nerve_native_arrow_source_coeff (native_simplex_drop_coeff nerve_native_arrow_coeff))
+    (@comp_fapp0 NativeFaceCoefficient_cat _ _ _
+      nerve_native_arrow_target_coeff
+      (@native_simplex_step_transfor nerve_native_arrow_coeff (@id_func Cat_cart) nerve_native_arrow_source_coeff)))
+≔ @native_simplex_drop_to_vertex_path nerve_native_arrow_coeff nerve_native_arrow_source_coeff;
+
+symbol native_triangle_first_vertex_coeff
+ : τ (@= (Hom NativeFaceCoefficient_cat (native_simplex_step_coeff nerve_native_arrow_coeff) (@id_func Cat_cart))
+    (@comp_fapp0 NativeFaceCoefficient_cat _ _ _
+      nerve_native_arrow_source_coeff
+      (@native_simplex_step_transfor nerve_native_arrow_coeff (@id_func Cat_cart) nerve_native_arrow_target_coeff))
+    (@comp_fapp0 NativeFaceCoefficient_cat _ _ _
+      nerve_native_arrow_source_coeff
+      (@native_simplex_step_transfor nerve_native_arrow_coeff (@id_func Cat_cart) nerve_native_arrow_source_coeff)))
+≔ @eq_trans _ _ _ _
+    (@eq_sym _ _ _ (@native_simplex_apex_to_vertex_path nerve_native_arrow_coeff nerve_native_arrow_target_coeff))
+    (@native_simplex_apex_to_vertex_path nerve_native_arrow_coeff nerve_native_arrow_source_coeff);
+
+symbol native_triangle_last_vertex_from_coefficient (C : Cat)
+ : τ (@= (Functor (nerve_native_triangle_cat C) C)
+    (@comp_cat_fapp0 _ _ _ (cubical_tgt_func C) (nerve_triangle_face12_func C))
+    (@comp_cat_fapp0 _ _ _ (cubical_tgt_func C) (nerve_triangle_face02_func C)))
+≔ @eq_ap
+    (Hom NativeFaceCoefficient_cat (native_simplex_step_coeff nerve_native_arrow_coeff) (@id_func Cat_cart))
+    (Functor (nerve_native_triangle_cat C) C)
+    (λ U : τ (Hom NativeFaceCoefficient_cat (native_simplex_step_coeff nerve_native_arrow_coeff) (@id_func Cat_cart)),
+      @tapp0_fapp0 Cat_cart Cat_cart (native_simplex_step_coeff nerve_native_arrow_coeff) (@id_func Cat_cart) C
+        (@strict_transfor _ _ _ _ U))
+    _ _ native_triangle_last_vertex_coeff;
