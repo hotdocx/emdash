@@ -5,6 +5,11 @@ Status: qualified non-library inverse and face/identity continuations; whole sam
 Parent: [selected generic native-arrow interface](../simplex_core/actual_hom_action/structural_interface/README.md)
 Plan: [native adaptation](../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 
+Independent review, 2026-11-13 UTC: [dispositions and corrected reconstruction](review_2026_11_12/README.md).
+The selected continuation derives extensionality from actual PathLift eta.
+Historical modes below retain their original pins; raw intrinsic-laxity
+framing and whole comparison/inverse assembly remain open.
+
 Current Hom-parameter continuation, 2026-11-12: [actual whole index-Hom actions](index_homs/README.md)
 now satisfy both decoder and encoder comparisons at arbitrary index endpoints.
 The native fapp1_func and independent geometric Hom action are retained.

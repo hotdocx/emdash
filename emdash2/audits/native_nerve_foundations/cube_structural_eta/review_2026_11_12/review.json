@@ -1,0 +1,436 @@
+{
+  "schema": "emdash-native-nerve-independent-review-v1",
+  "status": "qualified review correction; conditional constructions retained",
+  "reviewedBaseline": "d7c3279619c87af4fa59502ee98ef8f25cd3297b",
+  "reviewedHead": "5bf905667eeee47d30b1ff9dc7b6f824da910827",
+  "correctionPolicy": "New commits on top; no reset, amend, rebase or removal of historical evidence.",
+  "commits": [
+    {
+      "commit": "298e815d4f7b5564ee932c5bbbf9e746a8e26230",
+      "subject": "Qualify whole cubical coefficient naturality and prewhiskering projections",
+      "committedAt": "2026-11-12T16:31:07-05:00"
+    },
+    {
+      "commit": "340492210171a785309897bc1c247810bde3dee3",
+      "subject": "Derive cubical geometric/native compatibility for every face word",
+      "committedAt": "2026-11-12T17:26:22-05:00"
+    },
+    {
+      "commit": "5bf905667eeee47d30b1ff9dc7b6f824da910827",
+      "subject": "Compare cubical encoder and decoder on whole index Homs",
+      "committedAt": "2026-11-12T18:43:22-05:00"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md",
+      "added": 57,
+      "removed": 1,
+      "sha256": "610a8f6ca3447b82afb6ceeff973c48674e2ae0b345aebf845739bbc295a5113"
+    },
+    {
+      "path": "docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md",
+      "added": 39,
+      "removed": 1,
+      "sha256": "6200b16b09d4683357500c1bce8e244f0bed841853c74824a42d3ef3b55a4484"
+    },
+    {
+      "path": "docs/EMDASH_NATIVE_NERVE_IMPLEMENTATION_OUTLINE.md",
+      "added": 41,
+      "removed": 3,
+      "sha256": "e93444985fded511cedc078d17377b8a810377d5809e93934abe2b29c9d49267"
+    },
+    {
+      "path": "docs/EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER.md",
+      "added": 76,
+      "removed": 1,
+      "sha256": "640a617b41d6a02dfd7cbd6460844396dee6564188d29ebca9bfeac44b45615d"
+    },
+    {
+      "path": "docs/EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md",
+      "added": 76,
+      "removed": 1,
+      "sha256": "1f1e5a3eddacfda428b42103657d1bc82120c9289db80a1b19cd248b0ba6871a"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/README.md",
+      "added": 39,
+      "removed": 5,
+      "sha256": "8ca1d55f456cc589feaa125c62a5f2d483cf57ac44b331e6fe5a22186ee23844"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/README.md",
+      "added": 30,
+      "removed": 3,
+      "sha256": "3cc85ae88a41dd5363b278354f1022a7c078aa7c7711289a77d554939c960297"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/README.md",
+      "added": 154,
+      "removed": 0,
+      "sha256": "976c0c889f9c843b9c0e9943eed5ce14d049dbdc37565ece662c7f5ef1a526ff"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/axis.lpfragment",
+      "added": 76,
+      "removed": 0,
+      "sha256": "8913c0bea861ee21f2ee6a2b6ad8814eb8334472c5f9b273a5b9d8f91bf71f76"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/evaluation_before.lpfragment",
+      "added": 48,
+      "removed": 0,
+      "sha256": "dbfc05e7d8a4a3fc878e253532fe250a5b4b00f389d45cb485cc0c6b3b1a4cca"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/evaluation_controls.lpfragment",
+      "added": 59,
+      "removed": 0,
+      "sha256": "8683edd75004470156083df63d0c413bb747aad2be9a51fabc766123dc6a1241"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/evaluation_core.lpfragment",
+      "added": 26,
+      "removed": 0,
+      "sha256": "e482936998a96b89d96bef43ed4b217e78ea2ceac4653c33afc0f72f3bb00530"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/evaluation_trace.lpfragment",
+      "added": 24,
+      "removed": 0,
+      "sha256": "24d3987f27a436645c4ac1456cf3fa285412edceae0cf8b861954206063cdacc"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/integration.lpfragment",
+      "added": 2,
+      "removed": 0,
+      "sha256": "dc3cc60eea131dda334e5748ff103fd188d6cdb899c6249d514fc46c1a653541"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/peeling.lpfragment",
+      "added": 153,
+      "removed": 0,
+      "sha256": "e96bc42699248050ce81e59098df1ed59df09fc4aee5018627c0bb16764976d1"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/postwhisker_components.lpfragment",
+      "added": 21,
+      "removed": 0,
+      "sha256": "5dc47e9007893bf5942f4c71e1cfb8aaae73afc98b353b4899974dbb8ca94c5b"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/trace_integration.lpfragment",
+      "added": 2,
+      "removed": 0,
+      "sha256": "04cd0464a4a12b43fdf5b399fbba10b8360d472dd215360aa6b1da5b1c70d440"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/words.lpfragment",
+      "added": 192,
+      "removed": 0,
+      "sha256": "ddf57d216ae5b2354842b7d933f2118e9c5542d2676892152d02a7f81e71748a"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/index_homs/README.md",
+      "added": 120,
+      "removed": 0,
+      "sha256": "f658ff82dbb94de886fb86bafc1b1e21b1ebfe33ebf83ec8be5f53b8f352236d"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/index_homs/actual_homs.lpfragment",
+      "added": 86,
+      "removed": 0,
+      "sha256": "3c80d84a683ac252eec97db8d93dfecf9c47f206e7e576010449a6d0c976f8d1"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/index_homs/canonical_lifts.lpfragment",
+      "added": 107,
+      "removed": 0,
+      "sha256": "9851f978b2c4687867f940b9cea59d7899b8a775be6c3ab645d98482d28810c1"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/index_homs/discrete_eta.lpfragment",
+      "added": 14,
+      "removed": 0,
+      "sha256": "db3c1c526c44db4bc6e56003e76da34a8c1756eeadd176af415893663c2ecf40"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/index_homs/integration.lpfragment",
+      "added": 2,
+      "removed": 0,
+      "sha256": "b34301d9210646a989b881dd336fb92a2f650c738a44e029ef1c5291be92cf16"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/index_homs/whiskering_before.lpfragment",
+      "added": 17,
+      "removed": 0,
+      "sha256": "1c1efe3782d8cbf98d3f7fb1b40fe39f6ef15f9104ffe4cdd363f6dedc337619"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/README.md",
+      "added": 161,
+      "removed": 0,
+      "sha256": "034ec81f58da96a068207bef59fba72beb3de6f04f37ab5ed4869e82fbe63380"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/before.lpfragment",
+      "added": 16,
+      "removed": 0,
+      "sha256": "03975491350c1408c308feef93b90234e1e8bdd59f07171e3651df1150d3fec9"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/coefficient_naturality.lpfragment",
+      "added": 82,
+      "removed": 0,
+      "sha256": "8b45a4cf486c20753b38d0e53654835d441acb5c0ab494e459044e9b120309ed"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/component_qualification.lpfragment",
+      "added": 2,
+      "removed": 0,
+      "sha256": "7ab55aee662877fb7981fb9a589ba4b2641251a8dbbaf1e5403003f1ded6c859"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/components.lpfragment",
+      "added": 67,
+      "removed": 0,
+      "sha256": "d856417cfde28471a8bf7328122a0c144d5e72b0576edae5927a61ada09a69f5"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/core.lpfragment",
+      "added": 31,
+      "removed": 0,
+      "sha256": "733a7c0f3efcb4eeee1af4c104d81e4f769d117cedb5039f170ef64dcff61e1b"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/integration.lpfragment",
+      "added": 3,
+      "removed": 0,
+      "sha256": "e8630330e8d60a236d415efccf95c285a70ae8c81f6c39cec3c43b2ae80d12ad"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/left_curry.lpfragment",
+      "added": 91,
+      "removed": 0,
+      "sha256": "e47825e0517448a884f033d7532ee4899354195aeb7517786c83a4b7ab130b80"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/modification_trace.lpfragment",
+      "added": 23,
+      "removed": 0,
+      "sha256": "9a774cbe339c4277708c96854bec0fce4ca307dddc40b2cd2e89fa092191e522"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/oplax.lpfragment",
+      "added": 55,
+      "removed": 0,
+      "sha256": "62d765aacf5f045f0865a37efdd7c4a3f6cd703594f33f994cccdcb993755a62"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/prewhisker_components.lpfragment",
+      "added": 17,
+      "removed": 0,
+      "sha256": "057d9af814ea5b6aa5c8862830e1ae4aceef2d5384b6989a45d27f9439e00707"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/prewhisker_controls.lpfragment",
+      "added": 45,
+      "removed": 0,
+      "sha256": "4c7506c948cb1ffa3bb0fa9811290db8accdfa25e1eaeaabb63341e1019b2eac"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/projection_qualification.lpfragment",
+      "added": 2,
+      "removed": 0,
+      "sha256": "564af72cdf0a3b18628d63a0cb7e4afe8ef5781f4ed2e939937a5dd8c712fa4f"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/runtime_observations.lpfragment",
+      "added": 76,
+      "removed": 0,
+      "sha256": "2b415a72330b7f0016653401568e2e34608ce0f531663b690f0b7bb6f2e13fe7"
+    },
+    {
+      "path": "emdash2/audits/native_nerve_foundations/cube_structural_eta/verification.json",
+      "added": 2139,
+      "removed": 2,
+      "sha256": "d2b40c3537ad162be077d663daf38cfcbadae98ed5eef1421eb38af30abf939c"
+    }
+  ],
+  "productionSourceChanged": false,
+  "checkerScriptsChanged": false,
+  "uncommittedEditsAtStart": false,
+  "dispositions": {
+    "whiskering": "Retain the four generic clauses, with recorded owner/projection-order and modification controls. Do not infer extracted laxity computation from those controls.",
+    "sourceTargetCoherence": "Retain as explicit constructor agreements first proposed before the interruption. The derived parameter and recursive coefficient laws are conditional on them.",
+    "evaluationCoherence": "Retain as an explicit generic canonical-composition/evaluation agreement, not a consequence of fixed beta or an independent raw-laxity computation.",
+    "wordInductions": "Retain original maps, all-dimensional coefficient/peeling/word inductions, zero cases, coordinate reversal and inverse-square derivation.",
+    "discreteExtensionality": "Reformulate at actual PathLift reconstruction; derive extensionality and prove reverse implication. Same logical strength under existing object beta and PiFunext.",
+    "wholeIndexClaims": "Retain complete Hom-parameter comparison status. Whole comparison objects and inverse packaging have not yet been constructed.",
+    "productionPromotion": "Deferred until current whole-object and independent computation/integration obligations are met."
+  },
+  "provenance": {
+    "sourceTargetBeforeInterruption": "2026-11-07T12:49:20Z and 12:53:50Z transcript entries; first coupled receipt 20261107T125915Z-1de542e06dd54e23ab760f00d1cdfcf3.",
+    "session": "/home/user1/.codex/sessions/2026/10/11/rollout-2026-10-11T06-34-54-01a12a87-a47e-73f1-9351-1159597be30d.jsonl",
+    "modelTransitions": [
+      {
+        "time": "2026-11-07T01:08:59Z",
+        "model": "gpt-6-astra",
+        "effort": "max"
+      },
+      {
+        "time": "2026-11-12T20:51:23Z",
+        "model": "gpt-6.1-sol",
+        "effort": "max"
+      },
+      {
+        "time": "2026-11-13T00:08:11Z",
+        "model": "gpt-6-astra",
+        "effort": "max"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "id": "20261113T002442Z-7704e853d5964d3dbbab6cfab0eab5b9",
+      "outcome": "passed-fresh",
+      "target": "native_geometric_index_hom_integration.lp",
+      "wallSeconds": 290.7507566839922,
+      "childrenMaxRssKiB": 1616376,
+      "inputSnapshot": "23e744294557a217e4c41e4a0a64c7d6e9eb4c123517e13821ef20d7c7fa7cdf",
+      "logSha256": "b229a94c8af76d3edc4e7b2aa75aad8151ea471fbb7d37a5b7dc0bfbb514b496",
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "--too-long=0.5",
+          "--no-colors"
+        ],
+        "memoryMiB": 4096,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 1200000
+      },
+      "receipt": "logs/check-runs/20261113T002442Z-7704e853d5964d3dbbab6cfab0eab5b9.json",
+      "inputCount": 246
+    },
+    {
+      "id": "20261113T003736Z-2cff930bf711412bbb93d2649463aa5d",
+      "outcome": "failed",
+      "target": "review_local.lp",
+      "wallSeconds": 223.07208748499397,
+      "childrenMaxRssKiB": 520040,
+      "inputSnapshot": "cf497270838f3bf11d6b101f917fa1a385a920c2cf23fed460891523f3e51903",
+      "logSha256": "24a1b9ddc47a08de6b194c111a29884094f1b611b5ee33a43469379cc44db2f5",
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "--too-long=0.5",
+          "--no-colors"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 450000
+      },
+      "receipt": "logs/check-runs/20261113T003736Z-2cff930bf711412bbb93d2649463aa5d.json",
+      "inputCount": 18
+    },
+    {
+      "id": "20261113T011433Z-978209beb4c640df98e978ad0e1dc669",
+      "outcome": "timeout",
+      "target": "review_laxity_trace.lp",
+      "wallSeconds": 450.09359460897394,
+      "childrenMaxRssKiB": 82624,
+      "inputSnapshot": "5755a2a8927442b6c741656fe7e84a503886c16be58a9c8a59d49c4069a85264",
+      "logSha256": "51603c286981db60d1976f2d1e2d33095f2bce84ccfca93c9b7633ee59b97cb6",
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "--too-long=0.5",
+          "--no-colors"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 450000
+      },
+      "receipt": "logs/check-runs/20261113T011433Z-978209beb4c640df98e978ad0e1dc669.json",
+      "inputCount": 16
+    },
+    {
+      "id": "20261113T012440Z-6f23d3eae60d4ebb972499ac742ad936",
+      "outcome": "passed-fresh",
+      "target": "native_geometric_index_hom_integration.lp",
+      "wallSeconds": 910.7936171640176,
+      "childrenMaxRssKiB": 1633216,
+      "inputSnapshot": "0ae72319bc3e28a2f94d6871e5ee22c30951bc9c37eba0967ad3857d425411b3",
+      "logSha256": "0f86e71eca9253c8a983232916aa2971759579e09d6ad0625e8826e19ddecb92",
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "--too-long=0.5",
+          "--no-colors"
+        ],
+        "memoryMiB": 4096,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 1200000
+      },
+      "receipt": "logs/check-runs/20261113T012440Z-6f23d3eae60d4ebb972499ac742ad936.json",
+      "inputCount": 246
+    }
+  ],
+  "diagnosticLimit": "Raw directed-laxity comparison failed at boundary-type unification before term comparison; the unrestricted normalization trace timed out before any normal form. Neither establishes collapse, a semantic counterexample, or a before/after regression. No before-variant result is claimed.",
+  "warningComparison": {
+    "freshBaselineMatchesCommittedBaseline": true,
+    "correctedMatchesFreshBaseline": {
+      "categories": true,
+      "rule_families": true,
+      "term_heads": true,
+      "locations": true,
+      "parser_issues": true
+    },
+    "categories": {
+      "replaceable pattern variable": 181,
+      "unjoinable critical pair": 2932
+    },
+    "parserIssues": {}
+  },
+  "performance": "The corrected scope took 910.794s versus 290.751s in the fresh baseline. The only input difference is the reconstruction module. The slowdown is already visible in unchanged imports before that module is read. New reconstruction and actual-Hom proof commands remain below 0.5s. No host-load cause or formal-code performance regression is inferred."
+}

@@ -4,6 +4,11 @@ Status: qualified non-library all-degree cubical and simplicial levelwise compar
 Owner: [adaptation plan](../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md).
 Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 
+Independent review, 2026-11-13 UTC: [dispositions and corrected reconstruction](cube_structural_eta/review_2026_11_12/README.md).
+The selected continuation derives extensionality from actual PathLift eta.
+Historical modes below retain their original pins; raw intrinsic-laxity
+framing and whole comparison/inverse assembly remain open.
+
 Current Hom-parameter continuation, 2026-11-12: [complete index-Hom comparisons](cube_structural_eta/index_homs/README.md).
 Both decoder and encoder now compare the native nerve's actual fapp1_func
 with the independent geometric Hom action through Cartesian whiskering.

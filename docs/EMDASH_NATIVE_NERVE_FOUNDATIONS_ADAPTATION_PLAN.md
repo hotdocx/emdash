@@ -13,43 +13,32 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
-NF-3C index-Hom comparison, 2026-11-12: the [whole Hom-parameter construction](../emdash2/audits/native_nerve_foundations/cube_structural_eta/index_homs/README.md)
-compares actual native fapp1_func with independent geometric_cube_face_hom
-through Cartesian pre/postwhiskering for both decoder and encoder, at arbitrary
-internal endpoints. The source is Path(CubeFaceCode), whose set profile admits
-one explicitly declared generic discrete-source eta; the comparisons are
-derived. Arbitrary directed sources are excluded by the guard. No operational
-proof argument, runtime head or new rewrite/unifier is added. The 246-input
-scope passes in 347.938s / 1,643,596 KiB, retaining all 241 parent inputs, native
-Ω and the exact warning inventory. Next construct the geometric whole family,
-whole comparison maps and inverse packaging. Target/coefficient assembly,
-simplicial coherence, degeneracies and final integration remain required.
-Replay: `--mode index-hom-integration`.
+NF-3C independent review, 2026-11-13 UTC: the [three-commit review](../emdash2/audits/native_nerve_foundations/cube_structural_eta/review_2026_11_12/README.md)
+inventories every change in `d7c32796..5bf90566`. It retains the four generic
+whiskering clauses, conditional coefficient/axis/word proofs and complete
+index-Hom comparisons. The two source/target postcomposition contracts
+predate the interruption; evaluation coherence remains an additional explicit
+constructor agreement. The discrete-source assumption is now expressed as
+eta for the existing PathLift reconstruction, with the former extensionality
+helper derived and the reverse implication checked. Historical modes and
+receipts remain unchanged; no production source or tool was changed.
 
-NF-3C all-word cubical comparison, 2026-11-12: [whole first-axis and word laws](../emdash2/audits/native_nerve_foundations/cube_structural_eta/first_axis/README.md)
-now compare the original geometric and native encoders/decoders on every
-existing semicubical face code at arbitrary internal source/target dimensions,
-including zero. Indexed word induction retains the independent tensor-shape
-maps and coordinate reversal. One additional generic postcomposition/evaluation
-constructor agreement is explicit; its opposite/axis consequences and all word
-comparisons are derived. A generic postwhiskering projection repair closes the
-independent modification gap. The 241-input coupled scope passes in 485.243s /
-1,645,576 KiB with retained native Ω and unchanged mapped warning inventory.
-Next construct the whole common-index comparison and its inverse packaging.
-Simplicial coherence, degeneracies and production/frontend/final integration
-remain open. Replay: `--mode geometric-word-comparison-integration`.
+The committed baseline replays successfully (246 inputs, 290.751s /
+1,616,376 KiB). The corrected 246-input scope also passes (910.794s /
+1,633,216 KiB), retaining the exact warning inventory and both higher-data
+normal forms. Replay: `--mode reviewed-index-hom-integration`.
+A stronger raw intrinsic-laxity
+comparison stops at unmatched boundary types; its normalization trace timed
+out. This is an unresolved diagnostic, not evidence of cell collapse or an
+established regression. Component/modification checks do not close that gap.
 
-NF-3C whole parameters, 2026-11-12: the [postcomposition-parameter audit](../emdash2/audits/native_nerve_foundations/cube_structural_eta/postcomposition_parameters/README.md)
-now qualifies whole left-curry source/target laws and all-degree coefficient
-naturality of the original geometric-to-walking recursion. Two generic
-constructor agreements are explicit assumptions; the recursive laws are
-derived. A generic fixed-prewhiskering component repair also closes the
-independently observed nested Ω projection failure. The 235-input coupled
-scope passes in 341.513s / 1,612,716 KiB with subject reduction and retained
-native higher data. Replay: `--mode postcomposition-parameters-integration`.
-Remaining first-axis/evaluation compatibility, all-word/common-index comparison,
-simplicial coherence, degeneracies and production/frontend/final integration
-are still required; no missing nerve comparison is assumed.
+Next internalize the geometric whole family using the native nerve's existing
+owner/observation architecture, then construct the actual common-index
+comparison objects and inverse package. Declare any structural internalization
+explicitly; do not substitute an opaque nerve-equivalence axiom. Target/profile
+assembly, simplicial coherence, required degeneracies, raw higher computation
+and production/frontend/final integration remain required. Historical details
+of the three reviewed tranches are consolidated in the linked audit.
 
 NF-3C comparison parameters, 2026-11-07: [derived shape naturality](../emdash2/audits/native_nerve_foundations/cube_structural_eta/shape_naturality/README.md)
 now obtains evaluator shape-naturality from the existing two-profile whole

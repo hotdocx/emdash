@@ -5,6 +5,11 @@ Status: qualified non-library whole Hom-parameter comparison; whole family maps 
 Parent: [all-word geometric/native comparisons](../first_axis/README.md)
 Plan: [native adaptation](../../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 
+Independent review, 2026-11-13 UTC: [dispositions and corrected reconstruction](../review_2026_11_12/README.md).
+The selected continuation derives extensionality from actual PathLift eta.
+Historical modes below retain their original pins; raw intrinsic-laxity
+framing and whole comparison/inverse assembly remain open.
+
 ## Actual owners and result
 
 Let J=Op_cat(SemiCubePlus_cat), Nₙ=the native level, Gₙ=the independent
