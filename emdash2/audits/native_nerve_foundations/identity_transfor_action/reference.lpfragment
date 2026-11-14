@@ -1,0 +1,23 @@
+/* Identity action with two already comparable target presentations.
+   This uses the checked whole transport view; no equality is an input. */
+require open emdash.native_transport_unit_image;
+
+symbol native_identity_transfor_whole [K C J : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u : τ (Hom C w (fapp0 F x)))
+ (z : τ (Obj (Hom_cat C w (fapp0 F y))))
+ (H : τ (Functor J (@native_pretransport_total K C F w x y u z)))
+ (j k : τ (Obj J))
+ : τ (Functor (Hom_cat J j k)
+     (Hom_cat (@native_pretransport_total K C F w x y u z) (fapp0 H j) (fapp0 H k)))
+≔ @tapp1_func J (@native_pretransport_total K C F w x y u z) H H j k
+    (@id (Functor_cat J (@native_posttransport_total K C F w x y u z)) H);
+
+symbol native_identity_transfor_point [K C J : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u : τ (Hom C w (fapp0 F x)))
+ (z : τ (Obj (Hom_cat C w (fapp0 F y))))
+ (H : τ (Functor J (@native_pretransport_total K C F w x y u z)))
+ (j k : τ (Obj J))
+ (p : τ (Hom J j k))
+ : τ (Obj (Hom_cat (@native_pretransport_total K C F w x y u z) (fapp0 H j) (fapp0 H k)))
+≔ @tapp1_fapp0 J (@native_pretransport_total K C F w x y u z) H H j k
+    (@id (Functor_cat J (@native_posttransport_total K C F w x y u z)) H) p;

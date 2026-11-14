@@ -1,0 +1,56 @@
+require open emdash.native_identity_transfor_reference;
+
+assert [K C J : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u : τ (Hom C w (fapp0 F x)))
+ (z : τ (Obj (Hom_cat C w (fapp0 F y))))
+ (H : τ (Functor J (@native_pretransport_total K C F w x y u z)))
+ (j k : τ (Obj J)) ⊢
+ @native_identity_transfor_whole K C J F w x y u z H j k
+ ≡ @fapp1_func J (@native_pretransport_total K C F w x y u z) H j k;
+
+assert [K C J : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u : τ (Hom C w (fapp0 F x)))
+ (z : τ (Obj (Hom_cat C w (fapp0 F y))))
+ (H : τ (Functor J (@native_pretransport_total K C F w x y u z)))
+ (j k : τ (Obj J)) (p : τ (Hom J j k)) ⊢
+ @native_identity_transfor_point K C J F w x y u z H j k p
+ ≡ @fapp1_fapp0 J (@native_pretransport_total K C F w x y u z) H j k p;
+
+// Whole-first and capped-first observations retain arbitrary higher arrows.
+assert [K C J : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u : τ (Hom C w (fapp0 F x)))
+ (z : τ (Obj (Hom_cat C w (fapp0 F y))))
+ (H : τ (Functor J (@native_pretransport_total K C F w x y u z))) (j k : τ (Obj J))
+ (p q : τ (Hom J j k)) (theta : τ (Hom (Hom_cat J j k) p q)) ⊢
+ @fapp1_fapp0 _ _ (@native_identity_transfor_whole K C J F w x y u z H j k) p q theta
+ ≡ @fapp1_fapp0 _ _ (@fapp1_func J (@native_pretransport_total K C F w x y u z) H j k) p q theta;
+
+// Identity input agrees with the direct component observation.
+assert [K C J : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u : τ (Hom C w (fapp0 F x)))
+ (z : τ (Obj (Hom_cat C w (fapp0 F y))))
+ (H : τ (Functor J (@native_pretransport_total K C F w x y u z))) (j : τ (Obj J)) ⊢
+ @native_identity_transfor_point K C J F w x y u z H j j (@id J j)
+ ≡ @id (@native_pretransport_total K C F w x y u z) (fapp0 H j);
+assert [K C J : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u : τ (Hom C w (fapp0 F x)))
+ (z : τ (Obj (Hom_cat C w (fapp0 F y))))
+ (H : τ (Functor J (@native_pretransport_total K C F w x y u z))) (j : τ (Obj J)) ⊢
+ @tapp0_fapp0 J (@native_pretransport_total K C F w x y u z) H H j (@id (Functor_cat J (@native_posttransport_total K C F w x y u z)) H)
+ ≡ @id (@native_pretransport_total K C F w x y u z) (fapp0 H j);
+
+// Selecting an identity does not strictify an arbitrary lax transformation.
+assertnot [A B : Cat] (F : τ (Functor A B))
+ (epsilon : τ (@Transf A B F F)) (x y : τ (Obj A)) (p : τ (Hom A x y)) ⊢
+ @tapp1_fapp0 A B F F x y epsilon p ≡ @fapp1_fapp0 A B F x y p;
+
+// Incompatible identity functor endpoints are still rejected by typing.
+assertnot [A B : Cat] (F G : τ (Functor A B)) (x y : τ (Obj A)) ⊢
+ @tapp1_func A B F F x y (@id (Functor_cat A B) G)
+ : τ (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 F y)));
+
+flag "print_implicits" on;
+flag "print_domains" off;
+print tapp0_fapp0;
+print tapp1_func;
+print tapp1_fapp0;

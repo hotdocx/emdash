@@ -1,0 +1,49 @@
+/* Typed qualification of the three Functor-to-product overlap reports.
+   Prove at an opaque coefficient before specializing the existing product
+   presentation. No product eta or new runtime rule is introduced. */
+require open emdash.native_identity_transfor_controls;
+
+symbol native_identity_component_path [K B : Cat]
+ (F : τ (Functor K B)) (x : τ (Obj K))
+ : τ (@= (Obj (Hom_cat B (fapp0 F x) (fapp0 F x)))
+    (@tapp0_fapp0 K B F F x (@id (Functor_cat K B) F))
+    (@id B (fapp0 F x)))
+≔ @eq_refl _ _;
+
+symbol native_identity_hom_path [K B : Cat]
+ (F : τ (Functor K B)) (x y : τ (Obj K))
+ : τ (@= (Functor (Hom_cat K x y) (Hom_cat B (fapp0 F x) (fapp0 F y)))
+    (@tapp1_func K B F F x y (@id (Functor_cat K B) F))
+    (@fapp1_func K B F x y))
+≔ @eq_refl _ _;
+
+symbol native_identity_arrow_path [K B : Cat]
+ (F : τ (Functor K B)) (x y : τ (Obj K)) (p : τ (Hom K x y))
+ : τ (@= (Obj (Hom_cat B (fapp0 F x) (fapp0 F y)))
+    (@tapp1_fapp0 K B F F x y (@id (Functor_cat K B) F) p)
+    (@fapp1_fapp0 K B F x y p))
+≔ @eq_ap (Functor (Hom_cat K x y) (Hom_cat B (fapp0 F x) (fapp0 F y)))
+    (Obj (Hom_cat B (fapp0 F x) (fapp0 F y)))
+    (λ H : τ (Functor (Hom_cat K x y) (Hom_cat B (fapp0 F x) (fapp0 F y))), fapp0 H p)
+    _ _ (@native_identity_hom_path K B F x y);
+
+symbol native_product_identity_component_path [K A B : Cat]
+ (F : τ (Functor K (Product_cat A B))) (x : τ (Obj K))
+ : τ (@= (Obj (Hom_cat (Product_cat A B) (fapp0 F x) (fapp0 F x)))
+    (@tapp0_fapp0 K (Product_cat A B) F F x (@id (Functor_cat K (Product_cat A B)) F))
+    (@id (Product_cat A B) (fapp0 F x)))
+≔ @native_identity_component_path K (Product_cat A B) F x;
+
+symbol native_product_identity_hom_path [K A B : Cat]
+ (F : τ (Functor K (Product_cat A B))) (x y : τ (Obj K))
+ : τ (@= (Functor (Hom_cat K x y) (Hom_cat (Product_cat A B) (fapp0 F x) (fapp0 F y)))
+    (@tapp1_func K (Product_cat A B) F F x y (@id (Functor_cat K (Product_cat A B)) F))
+    (@fapp1_func K (Product_cat A B) F x y))
+≔ @native_identity_hom_path K (Product_cat A B) F x y;
+
+symbol native_product_identity_arrow_path [K A B : Cat]
+ (F : τ (Functor K (Product_cat A B))) (x y : τ (Obj K)) (p : τ (Hom K x y))
+ : τ (@= (Obj (Hom_cat (Product_cat A B) (fapp0 F x) (fapp0 F y)))
+    (@tapp1_fapp0 K (Product_cat A B) F F x y (@id (Functor_cat K (Product_cat A B)) F) p)
+    (@fapp1_fapp0 K (Product_cat A B) F x y p))
+≔ @native_identity_arrow_path K (Product_cat A B) F x y p;

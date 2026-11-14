@@ -1,0 +1,18 @@
+{
+  "baseCoreSha256": "fd453a574d2bffd573bcda5ea19a9c942d15ff025552aaccb2ff69cded2ecd5e",
+  "candidateCoreSha256": "4a8258179ae24eb8178e08d49788d05ed5011c8a23384583bb07db498aecdbab",
+  "replacements": [
+    {
+      "before": "rule @tapp0_fapp0 $A $B _ _ $Y (@id (Functor_cat $A $B) $F)",
+      "after": "// Infer category annotations from the typed identity instead of matching them twice.\nrule @tapp0_fapp0 _ _ _ _ $Y (@id (Functor_cat $A $B) $F)"
+    },
+    {
+      "before": "rule @tapp1_func $A $B _ _ $X $Y (@id (Functor_cat $A $B) $F)",
+      "after": "// Infer category annotations from the typed identity instead of matching them twice.\nrule @tapp1_func _ _ _ _ $X $Y (@id (Functor_cat $A $B) $F)"
+    },
+    {
+      "before": "rule @tapp1_fapp0 $A $B _ _ $X $Y (@id (Functor_cat $A $B) $F)",
+      "after": "// Infer category annotations from the typed identity instead of matching them twice.\nrule @tapp1_fapp0 _ _ _ _ $X $Y (@id (Functor_cat $A $B) $F)"
+    }
+  ]
+}

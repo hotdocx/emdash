@@ -1,0 +1,150 @@
+{
+  "schema": "emdash-identity-transfor-warning-review-v1",
+  "beforeReceipt": "20261114T175118Z-904d5a9af3594702a82e516a8b24d456",
+  "localAfterReceipt": "20261114T175414Z-7ba5289386c34648b534a4a9a23c4baa",
+  "productOverlapReceipt": "20261114T180202Z-eeb61005fdc04d12a033162575058fe0",
+  "beforeCategories": {
+    "replaceable pattern variable": 176,
+    "unjoinable critical pair": 2047
+  },
+  "localAfterCategories": {
+    "replaceable pattern variable": 176,
+    "unjoinable critical pair": 2048
+  },
+  "addedFamilies": [
+    {
+      "heads": [
+        "Functor_cat",
+        "tapp0_fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "Functor_cat",
+        "tapp1_fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "Functor_cat",
+        "tapp1_func"
+      ],
+      "count": 1
+    }
+  ],
+  "removedFamilies": [
+    {
+      "heads": [
+        "comp_fapp0",
+        "tapp0_fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fapp0",
+        "tapp1_func"
+      ],
+      "count": 1
+    }
+  ],
+  "newLocations": {
+    "emdash3_2.lp:10180": 1,
+    "emdash3_2.lp:12032": 1
+  },
+  "removedMappedLocations": {
+    "emdash3_2.lp:10199": 1
+  },
+  "lineEdits": [
+    {
+      "kind": "replace",
+      "beforeLine": 10179,
+      "beforeCount": 1,
+      "afterLine": 10179,
+      "afterCount": 2
+    },
+    {
+      "kind": "replace",
+      "beforeLine": 10940,
+      "beforeCount": 1,
+      "afterLine": 10941,
+      "afterCount": 2
+    },
+    {
+      "kind": "replace",
+      "beforeLine": 12029,
+      "beforeCount": 1,
+      "afterLine": 12031,
+      "afterCount": 2
+    }
+  ],
+  "parserIssues": {},
+  "lhsAudit": {
+    "beforeUnreviewed": 0,
+    "afterUnreviewed": 0,
+    "beforeKept": 80,
+    "afterKept": 80
+  },
+  "review": "Three repeated inferred category annotations were removed at the existing identity component/whole-Hom/capped owners. The identity head and actual functor remain; incompatible endpoints are rejected and arbitrary lax transformations do not become identities. Three new Functor-to-product reports are checked by whole typed identity comparisons, staged at opaque coefficients before product specialization. No product eta or global confluence is claimed. The full coupled scope retains all parent inputs and the original Omega observation. The same three product reports and two removed core reports occur, with no additional downstream families.",
+  "coupledStatus": "passed-fresh",
+  "coupledReceipt": "20261114T180957Z-5ebe0c52ba6a4b749f7ea6489ebc9790",
+  "parentReceipt": "20261114T173647Z-84a98551cb3546479b88d79c82bb7e2e",
+  "parentInputCount": 482,
+  "coupledInputCount": 486,
+  "changedParentInputs": [
+    "emdash3_2.lp"
+  ],
+  "coupledCategories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 3013
+  },
+  "coupledAddedFamilies": [
+    {
+      "heads": [
+        "Functor_cat",
+        "tapp0_fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "Functor_cat",
+        "tapp1_fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "Functor_cat",
+        "tapp1_func"
+      ],
+      "count": 1
+    }
+  ],
+  "coupledRemovedFamilies": [
+    {
+      "heads": [
+        "comp_fapp0",
+        "tapp0_fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fapp0",
+        "tapp1_func"
+      ],
+      "count": 1
+    }
+  ],
+  "coupledNewLocations": {
+    "emdash3_2.lp:10180": 1,
+    "emdash3_2.lp:12032": 1
+  },
+  "coupledRemovedMappedLocations": {
+    "emdash3_2.lp:10199": 1
+  },
+  "coupledParserIssues": {}
+}

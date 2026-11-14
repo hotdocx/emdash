@@ -26,6 +26,23 @@ maps, inverse data, face order and admitted profiles. Required degeneracies
 and production/frontend qualification remain open; the indexed packages alone
 do not close those separate requirements.
 
+NF identity-transformation action, 2026-11-14: the [three-owner review](../emdash2/audits/native_nerve_foundations/identity_transfor_action/README.md)
+confirms that the existing types admit the alternative whole target, while
+whole/capped identity computation was blocked by repeated inferred
+category patterns. Removing those repetitions at the existing owners passes
+whole/capped, higher-input, unit-overlap and general-lax rejection controls
+(96.949s). No new identity/naturality law is added. Three product-presentation
+overlap comparisons pass through existing opaque-coefficient identity proofs
+(130.028s), without product eta. Raw native normalization now removes the later
+identity/constant-transformation expressions and yields a 4,617-byte residual
+(221.943s / 1,181,712 KiB), but the original whole reconstruction theorem still
+fails (225.949s). Its transport identity image and Sigma-map action remain.
+The 486-input coupled scope passes in 584.093s / 1,410,056 KiB (1200s/2GiB),
+retaining all 482 parent inputs and the original Ω observation. The full warning
+review adds only those three product families and removes two older core reports.
+This supersedes the previous annotation-only investigation boundary, not the
+remaining raw reconstruction, degeneracy or production/frontend gates.
+
 NF identity-image source review, 2026-11-14: the [explicit-argument review](../emdash2/audits/native_nerve_foundations/identity_image_review/README.md)
 locates the residual unit in two whole transport presentations: evaluation of
 postcomposition versus precomposition of the actual image. The selected

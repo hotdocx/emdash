@@ -1,0 +1,19 @@
+{
+  "schema": "emdash-native-identity-transfor-raw-review-v1",
+  "beforeReceipt": "20261114T142530Z-f7392a7de6334bfda09ce8806963cbbb",
+  "afterReceipt": "20261114T175718Z-f913ab0f53ee4c579be8c63f7f7656f0",
+  "beforeCoreSha256": "0dfb05abfbd6486913f41f07e125a54f813b84fd8c82be4298cd82cb328d27fb",
+  "afterCoreSha256": "4a8258179ae24eb8178e08d49788d05ed5011c8a23384583bb07db498aecdbab",
+  "beforeNormalFormBytes": 7416,
+  "afterNormalFormBytes": 4617,
+  "afterNormalFormSha256": "c2a7a99f2db3d441840c7cf73cc3c8caf60351c1f7705c82058af104c50395c3",
+  "sameDiagnosticSource": true,
+  "otherCommonInputsUnchanged": true,
+  "remainingHeads": {
+    "identityTransformationAction": false,
+    "constantTransformation": false,
+    "sigmaMap": true,
+    "intrinsicPresheafArrow": true
+  },
+  "boundary": "The raw action is still a composite containing the transport identity image and Sigma-map action, not theta. The earlier whole evaluation coherence is proof-time only. The product-overlap proof and the whole reconstruction theorem are separate checks."
+}
