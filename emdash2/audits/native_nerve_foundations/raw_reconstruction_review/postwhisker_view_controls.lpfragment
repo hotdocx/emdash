@@ -1,0 +1,29 @@
+/* Admission consumes the proved whole action square, with no equality
+   argument supplied to either operational transformation. */
+require open emdash.native_ordinary_postwhisker_actual_pending;
+
+symbol native_ordinary_postwhisker_action_reflexive
+ [K B D : Cat] (H : τ (Functor B D)) (G : τ (Functor K B))
+ (X : τ (Obj B)) [Y Z : τ (Obj K)] (g : τ (Hom K Y Z))
+ : τ (@= (Functor (Hom_cat B X (fapp0 G Y))
+      (Hom_cat D (fapp0 H X) (fapp0 H (fapp0 G Z))))
+    (@comp_cat_fapp0 _ _ _
+      (@fapp1_func B D H X (fapp0 G Z)) (@hom_postcomp_func B K G X Y Z g))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_postcomp_func D K (@comp_cat_fapp0 K B D H G) (fapp0 H X) Y Z g)
+      (@fapp1_func B D H X (fapp0 G Y))))
+≔ @eq_refl _ _;
+
+// The whole source/target types agree for both arrows; only the actual
+// postcomposed arrow changes. The comparison must retain that argument.
+assertnot [K B D : Cat] (H : τ (Functor B D)) (G : τ (Functor K B))
+ (X : τ (Obj B)) [Y Z : τ (Obj K)] (g h : τ (Hom K Y Z)) ⊢
+ @eq_refl _ (@comp_cat_fapp0 _ _ _
+   (@fapp1_func B D H X (fapp0 G Z)) (@hom_postcomp_func B K G X Y Z g))
+ : τ (@= (Functor (Hom_cat B X (fapp0 G Y))
+      (Hom_cat D (fapp0 H X) (fapp0 H (fapp0 G Z))))
+    (@comp_cat_fapp0 _ _ _
+      (@fapp1_func B D H X (fapp0 G Z)) (@hom_postcomp_func B K G X Y Z g))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_postcomp_func D K (@comp_cat_fapp0 K B D H G) (fapp0 H X) Y Z h)
+      (@fapp1_func B D H X (fapp0 G Y))));

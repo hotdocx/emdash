@@ -1,0 +1,18 @@
+require open emdash.native_ordinary_postwhisker_reference;
+
+// Check admission at the actual postwhiskered intrinsic-action endpoints.
+// A failure here is an endpoint/comparison obligation, not permission to cast.
+symbol native_ordinary_postwhisker_laxity_actual
+ [K B D : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B D)) (epsilon : τ (@Transf K B F G))
+ (X : τ (Obj K)) [Y Z : τ (Obj K)] (g : τ (Hom K Y Z))
+ : τ (Transf
+    (@functord_transport_lhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ D K (@comp_cat_fapp0 K B D H G) (fapp0 H (fapp0 F X)))
+      (@tapp1_at_transf K D (@comp_cat_fapp0 K B D H F) (@comp_cat_fapp0 K B D H G)
+        X (@native_ordinary_postwhisker K B D F G H epsilon)) Y Z g)
+    (@functord_transport_rhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ D K (@comp_cat_fapp0 K B D H G) (fapp0 H (fapp0 F X)))
+      (@tapp1_at_transf K D (@comp_cat_fapp0 K B D H F) (@comp_cat_fapp0 K B D H G)
+        X (@native_ordinary_postwhisker K B D F G H epsilon)) Y Z g))
+≔ @native_ordinary_postwhisker_laxity_reference K B D F G H epsilon X Y Z g;

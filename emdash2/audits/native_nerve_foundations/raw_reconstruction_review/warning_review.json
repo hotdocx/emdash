@@ -1,0 +1,35 @@
+{
+  "schema": "emdash-raw-postwhisker-view-warning-review-v1",
+  "proofBeforeViewReceipt": "20261114T061231Z-4a32cdcf35844d5bbe5be95a9fc789c4",
+  "viewAdmissionReceipt": "20261114T061902Z-ba2bcf98a6924a08b58dfed950c1d074",
+  "categories": {
+    "replaceable pattern variable": 176,
+    "unjoinable critical pair": 2090
+  },
+  "inventoryMatchesIndependentProof": {
+    "categories": false,
+    "rule_families": false,
+    "term_heads": false,
+    "locations": false,
+    "parser_issues": true
+  },
+  "owner": "The view is inserted at the existing whole strict-functor Hom-action owner, before the capped strict-functoriality clauses. It matches complete ordinary functor composites; all H, G, g and endpoint constraints are retained. Endpoint images are residual constraints, avoiding an assumption that H is injective or a pattern on a reducible image.",
+  "consumers": "Typed reflexivity exercises the view; the actual whole postwhiskered intrinsic-action type now admits the separately formed reference. A well-typed changed-arrow control rejects g versus h at common endpoints. The independent proof checked before this view derives the same square by existing image/composite laws.",
+  "runtimeRulesAdded": 0,
+  "parserIssues": {},
+  "qualificationBoundary": "Local unselected proof-time view and whole endpoint admission. No extraction projection rule is installed yet; the full moving-filler consumer and coupled 413-input qualification remain required.",
+  "admissionBaselineReceipt": "20261114T060524Z-19d6a2a55eec4cb9ac1ff0bea3392a76",
+  "admissionInventoriesRetained": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locationsAfterOwnerLineMapping": true,
+    "parser_issues": true
+  },
+  "ownerLineMapping": {
+    "file": "emdash3_2.lp",
+    "insertionBeforeBaselineLine": 12248,
+    "insertedLines": 19
+  },
+  "scopeExplanation": "The independent theorem additionally imports the existing strict-functor-action and Gray-profile owners (8 inputs, 2157 critical-pair and 178 replaceable-pattern reports). The local admission scopes import only the core and reference (3 before / 5 after inputs, 2090 and 176 reports). The matching owner comparison is therefore the failed admission before the view, with the 19-line insertion mapped. No warning was disabled or suppressed."
+}

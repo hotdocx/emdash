@@ -13,6 +13,26 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF raw higher-action rebaseline, 2026-11-14: the [current-source review](../emdash2/audits/native_nerve_foundations/raw_reconstruction_review/README.md)
+replays the unchanged moving-filler diagnostic on the qualified nerve sources.
+Its 31 shared inputs match the 413-input package; the other 33 historical
+inputs are inventoried. The 2GiB run exhausts allocation after the noncollapse
+control (169.910s); a headroom-checked 3GiB replay completes with the original
+unproved higher-tail equation (180.231s / 1,904,924 KiB). No current runtime
+source changes. A precise residual contains fixed postwhiskering of the
+self-comma identity section into CoAbove2_cat(Cat_cart), beyond the existing
+Cat_cart-target extraction clause. The generic whole image forms after using
+its actual horizontal-action owner. Intrinsic endpoint admission leaves one
+whole square: H's Hom action with postcomposition along G[g] versus along
+(H∘G)[g]. Its independent proof passes in 103.643s / 341,484 KiB (8 inputs).
+A constrained proof-time view at the existing whole strict-action owner then
+admits the reference, with typed reflexivity and a rejected changed-arrow
+control (78.740s / 318,124 KiB; 5 inputs). Mapped owner warnings are unchanged
+from the earlier failed admission scope; no runtime rule is added yet. This
+local candidate is unselected pending the extraction projection ladder,
+original moving-filler retry and coupled nerve qualification. The whole native
+index and moving-filler observation remain open.
+
 NF whole cubical coefficient package, 2026-11-14: the [combined indexed assembly](../emdash2/audits/native_nerve_foundations/cube_structural_eta/indexed_comparison/README.md)
 qualifies both whole coefficient families, complete index-Hom comparisons,
 the coherent coefficient decoder, selected whole inverse, and covariance of

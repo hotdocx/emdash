@@ -1,0 +1,49 @@
+/* Ordinary fixed postwhiskering: map the existing whole naturality cell
+   through H's actual Hom functor. No comparison is supplied independently. */
+require open emdash.emdash3_2;
+
+symbol native_ordinary_postwhisker [K B D : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B D)) (epsilon : τ (@Transf K B F G))
+ : τ (@Transf K D (@comp_cat_fapp0 K B D H F) (@comp_cat_fapp0 K B D H G))
+≔ @comp_prod_fapp1_fapp0 Cat_cat K B D
+    (Struct_sigma F H) (Struct_sigma G H)
+    (Struct_sigma epsilon (@id (Functor_cat B D) H));
+
+symbol native_ordinary_postwhisker_laxity_reference
+ [K B D : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B D)) (epsilon : τ (@Transf K B F G))
+ (X : τ (Obj K)) [Y Z : τ (Obj K)] (g : τ (Hom K Y Z))
+ : τ (@Transf (Hom_cat K X Y)
+    (Hom_cat D (fapp0 H (fapp0 F X)) (fapp0 H (fapp0 G Z)))
+    (@comp_cat_fapp0 _ _ _ (@fapp1_func B D H (fapp0 F X) (fapp0 G Z))
+      (@functord_transport_lhs_func K (@hom_ K K (@id_func K) X)
+        (@hom_ B K G (fapp0 F X)) (@tapp1_at_transf K B F G X epsilon) Y Z g))
+    (@comp_cat_fapp0 _ _ _ (@fapp1_func B D H (fapp0 F X) (fapp0 G Z))
+      (@functord_transport_rhs_func K (@hom_ K K (@id_func K) X)
+        (@hom_ B K G (fapp0 F X)) (@tapp1_at_transf K B F G X epsilon) Y Z g)))
+≔ @native_ordinary_postwhisker
+    (Hom_cat K X Y) (Hom_cat B (fapp0 F X) (fapp0 G Z))
+    (Hom_cat D (fapp0 H (fapp0 F X)) (fapp0 H (fapp0 G Z)))
+    (@functord_transport_lhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ B K G (fapp0 F X)) (@tapp1_at_transf K B F G X epsilon) Y Z g)
+    (@functord_transport_rhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ B K G (fapp0 F X)) (@tapp1_at_transf K B F G X epsilon) Y Z g)
+    (@fapp1_func B D H (fapp0 F X) (fapp0 G Z))
+    (@tapp1_post_laxity_transf K B F G epsilon X Y Z g);
+
+// Check admission at the actual postwhiskered intrinsic-action endpoints.
+// A failure here is an endpoint/comparison obligation, not permission to cast.
+symbol native_ordinary_postwhisker_laxity_actual
+ [K B D : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B D)) (epsilon : τ (@Transf K B F G))
+ (X : τ (Obj K)) [Y Z : τ (Obj K)] (g : τ (Hom K Y Z))
+ : τ (Transf
+    (@functord_transport_lhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ D K (@comp_cat_fapp0 K B D H G) (fapp0 H (fapp0 F X)))
+      (@tapp1_at_transf K D (@comp_cat_fapp0 K B D H F) (@comp_cat_fapp0 K B D H G)
+        X (@native_ordinary_postwhisker K B D F G H epsilon)) Y Z g)
+    (@functord_transport_rhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ D K (@comp_cat_fapp0 K B D H G) (fapp0 H (fapp0 F X)))
+      (@tapp1_at_transf K D (@comp_cat_fapp0 K B D H F) (@comp_cat_fapp0 K B D H G)
+        X (@native_ordinary_postwhisker K B D F G H epsilon)) Y Z g))
+≔ @native_ordinary_postwhisker_laxity_reference K B D F G H epsilon X Y Z g;

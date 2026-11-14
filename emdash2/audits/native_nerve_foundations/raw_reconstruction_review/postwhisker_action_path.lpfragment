@@ -1,0 +1,40 @@
+/* Whole Hom action of H commutes with postcomposition along G[g].
+   The proof stages existing strict-functor image laws; no new rule is used. */
+require open emdash.native_ordinary_postwhisker_reference;
+require open emdash.native_functor_hom_whiskering_paths;
+require open emdash.native_duality_whisker_paths;
+
+symbol native_ordinary_postwhisker_action_path
+ [K B D : Cat] (H : τ (Functor B D)) (G : τ (Functor K B))
+ (X : τ (Obj B)) [Y Z : τ (Obj K)] (g : τ (Hom K Y Z))
+ : τ (@= (Functor (Hom_cat B X (fapp0 G Y))
+      (Hom_cat D (fapp0 H X) (fapp0 H (fapp0 G Z))))
+    (@comp_cat_fapp0 _ _ _
+      (@fapp1_func B D H X (fapp0 G Z)) (@hom_postcomp_func B K G X Y Z g))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_postcomp_func D K (@comp_cat_fapp0 K B D H G) (fapp0 H X) Y Z g)
+      (@fapp1_func B D H X (fapp0 G Y))))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (Hom_cat B X (fapp0 G Y)) (Hom_cat B X (fapp0 G Z)))
+      (Functor (Hom_cat B X (fapp0 G Y)) (Hom_cat D (fapp0 H X) (fapp0 H (fapp0 G Z))))
+      (λ P, @comp_cat_fapp0 _ _ _ (@fapp1_func B D H X (fapp0 G Z)) P) _ _
+      (@native_whole_postcomp_image_path K B G X Y Z g))
+    (@eq_trans _ _ _ _
+      (@native_functor_postcomposition_hom_path B D H X (fapp0 G Y) (fapp0 G Z)
+        (@fapp1_fapp0 K B G Y Z g))
+      (@eq_trans _ _ _ _
+        (@eq_sym _ _ _
+          (@eq_ap (Hom D (fapp0 H (fapp0 G Y)) (fapp0 H (fapp0 G Z)))
+            (Functor (Hom_cat B X (fapp0 G Y)) (Hom_cat D (fapp0 H X) (fapp0 H (fapp0 G Z))))
+            (λ p, @comp_cat_fapp0 _ _ _
+              (@hom_postcomp_func D D (@id_func D) (fapp0 H X)
+                (fapp0 H (fapp0 G Y)) (fapp0 H (fapp0 G Z)) p)
+              (@fapp1_func B D H X (fapp0 G Y))) _ _
+            (@native_composite_functor_action_path K B D H G Y Z g)))
+        (@eq_sym _ _ _
+          (@eq_ap (Functor (Hom_cat D (fapp0 H X) (fapp0 H (fapp0 G Y)))
+              (Hom_cat D (fapp0 H X) (fapp0 H (fapp0 G Z))))
+            (Functor (Hom_cat B X (fapp0 G Y)) (Hom_cat D (fapp0 H X) (fapp0 H (fapp0 G Z))))
+            (λ P, @comp_cat_fapp0 _ _ _ P (@fapp1_func B D H X (fapp0 G Y))) _ _
+            (@native_whole_postcomp_image_path K D (@comp_cat_fapp0 K B D H G)
+              (fapp0 H X) Y Z g)))));

@@ -1,0 +1,17 @@
+// Whole strict-functor action with an already blended postcomposition map.
+// The independent native_ordinary_postwhisker_action_path derives this square
+// before this view. Keep both ordinary runtime owners and every actual map.
+// Endpoint equations are residual conditions: H is not assumed injective.
+// lhs-audit: keep Cat_cat -- comparison of complete ordinary functors.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@fapp1_func $B $D $H $X $GZ)
+    (@hom_postcomp_func $B0 $K $G $X0 $Y $Z $g)
+  ≡ @comp_fapp0 Cat_cat _ _ _
+    (@hom_postcomp_func $D0 $K0 $HG $HX $Y0 $Z0 $g0)
+    (@fapp1_func $B1 $D1 $H1 $X1 $GY)
+  ↪ [ $B0 ≡ $B; $B1 ≡ $B; $D0 ≡ $D; $D1 ≡ $D; $K0 ≡ $K;
+      $X0 ≡ $X; $X1 ≡ $X; $H1 ≡ $H;
+      $Y0 ≡ $Y; $Z0 ≡ $Z; $g0 ≡ $g;
+      $GZ ≡ @fapp0 $K $B $G $Z; $GY ≡ @fapp0 $K $B $G $Y;
+      $HG ≡ @comp_cat_fapp0 $K $B $D $H $G;
+      $HX ≡ @fapp0 $B $D $H $X ];

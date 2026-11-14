@@ -1,0 +1,13 @@
+{
+  "schema": "emdash-raw-reconstruction-owner-edits-v1",
+  "baseCoreSha256": "e276a683ddf4ff2d9ec716a86eef6b467355e3d670bc6d4f82bbfc3aa7b8e660",
+  "edits": [
+    {
+      "target": "emdash3_2.lp",
+      "anchor": "// Strict functoriality after the canonical post/left observation has capped.",
+      "insertBefore": "postwhisker_action_view.lpfragment",
+      "separator": "\n\n"
+    }
+  ],
+  "candidateCoreSha256": "941a2fe20066271cfd8230db4ce757244d563c1ca928b7f911b4069ee4a26739"
+}
