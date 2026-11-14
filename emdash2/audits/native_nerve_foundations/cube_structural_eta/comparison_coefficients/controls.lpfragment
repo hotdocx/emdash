@@ -1,0 +1,16 @@
+/* Actual higher input remains at the original operational encoder. */
+require open emdash.native_geometric_cube_coefficient_naturality;
+
+assert [C : Cat] (n : τ Nat_grpd) (x y : τ (Obj (CubicalLevel_cat C n))) ⊢
+ @fapp1_func _ _ (@tapp0_fapp0 Cat_cart Cat_cart _ _ C
+   (@strict_transfor_underlying _ _ _ _ (native_geometric_cube_encoder_coefficient n))) x y
+ ≡ @fapp1_func _ _ (nerve_geometric_cube_encode C n) x y;
+
+assertnot [A B : Cat] (n : τ Nat_grpd)
+ (H : τ (Functor (Functor_cart_cat A B) (Functor_cart_cat (nerve_geometric_cube_cat A n) (CubicalLevel_cat B n)))) ⊢
+ native_geometric_cube_decode_coefficient_hom_path A B n
+ : τ (@= (Functor (Functor_cart_cat A B) (Functor_cart_cat (nerve_geometric_cube_cat A n) (CubicalLevel_cat B n)))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart)
+        (nerve_geometric_cube_cat A n) (nerve_geometric_cube_cat B n) (CubicalLevel_cat B n)
+        (nerve_geometric_cube_decode B n)) (geometric_cube_level_map_func n A B)) H);

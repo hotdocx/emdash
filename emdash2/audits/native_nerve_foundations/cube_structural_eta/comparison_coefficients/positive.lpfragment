@@ -1,0 +1,60 @@
+/* The original positive geometric-to-walking recursion at coefficient
+   level. Left currying is generic core structure; the Nat construction and
+   comparison with the old operational maps are derived here. */
+require open emdash.native_left_curry_coefficient;
+require open emdash.native_walking_coefficient_shift;
+
+symbol native_positive_walking_coefficient (n : τ Nat_grpd)
+ : τ (@StrictTransfor Cat_cart Cat_cart (native_oplax_diagram_coeff (GrayCubePos_R n))
+     (native_walking_level_coeff (succ n)))
+≔ @nat_elim
+    (λ n : τ Nat_grpd, @StrictTransfor Cat_cart Cat_cart (native_oplax_diagram_coeff (GrayCubePos_R n))
+      (native_walking_level_coeff (succ n)))
+    (@id NativeCubeCoefficient_cat (native_oplax_diagram_coeff WalkingArrow_cat))
+    (λ n : τ Nat_grpd,
+      λ U : τ (@StrictTransfor Cat_cart Cat_cart (native_oplax_diagram_coeff (GrayCubePos_R n))
+        (native_walking_level_coeff (succ n))),
+      @comp_fapp0 NativeCubeCoefficient_cat (native_oplax_diagram_coeff (GrayCubePos_R (succ n)))
+        (@comp_cat_fapp0 Cat_cart Cat_cart Cat_cart
+          (native_walking_level_coeff (succ n)) (native_oplax_diagram_coeff WalkingArrow_cat))
+        (native_walking_level_coeff (succ (succ n)))
+        (native_walking_shift_coefficient (succ n))
+        (@comp_fapp0 NativeCubeCoefficient_cat (native_oplax_diagram_coeff (GrayCubePos_R (succ n)))
+          (native_nested_oplax_coefficient WalkingArrow_cat (GrayCubePos_R n))
+          (@comp_cat_fapp0 Cat_cart Cat_cart Cat_cart
+            (native_walking_level_coeff (succ n)) (native_oplax_diagram_coeff WalkingArrow_cat))
+          (@fapp1_fapp0 NativeCubeCoefficient_cat NativeCubeCoefficient_cat
+            (@comp_cat_con_cart_func Cat_cart Cat_cart Cat_cart (native_oplax_diagram_coeff WalkingArrow_cat))
+            (native_oplax_diagram_coeff (GrayCubePos_R n)) (native_walking_level_coeff (succ n)) U)
+          (native_left_curry_coefficient WalkingArrow_cat (GrayCubePos_R n)))) n;
+
+symbol NativePositiveWalkingCoefficientComponent (n : τ Nat_grpd) : Grpd
+≔ @Pi_grpd (Obj Cat_cart) (λ C : Cat,
+    @= (Functor (Functor_oplax_cat (GrayCubePos_R n) C) (nerve_walking_cube_cat C (succ n)))
+      (@tapp0_fapp0 Cat_cart Cat_cart _ _ C
+        (@strict_transfor _ _ _ _ (native_positive_walking_coefficient n)))
+      (nerve_geometric_positive_to_walking n C));
+
+symbol native_positive_walking_coefficient_component_path (n : τ Nat_grpd)
+ : τ (NativePositiveWalkingCoefficientComponent n)
+≔ @nat_elim NativePositiveWalkingCoefficientComponent
+    (λ C : Cat, @eq_refl _ _)
+    (λ n : τ Nat_grpd, λ ih : τ (NativePositiveWalkingCoefficientComponent n), λ C : Cat,
+      @eq_trans _ _ _ _
+        (@eq_ap
+          (Functor (Functor_oplax_cat (GrayCubePos_R n) (Functor_oplax_cat WalkingArrow_cat C))
+            (nerve_walking_cube_cat (Functor_oplax_cat WalkingArrow_cat C) (succ n)))
+          (Functor (Functor_oplax_cat (GrayCubePos_R (succ n)) C) (nerve_walking_cube_cat C (succ (succ n))))
+          (λ H, @comp_cat_fapp0 _ _ _
+            (@tapp0_fapp0 Cat_cart Cat_cart _ _ C
+              (@strict_transfor _ _ _ _ (native_walking_shift_coefficient (succ n))))
+            (@comp_cat_fapp0 _ _ _ H (nerve_left_curry_func WalkingArrow_cat (GrayCubePos_R n) C)))
+          _ _ (ih (Functor_oplax_cat WalkingArrow_cat C)))
+        (@eq_ap
+          (Functor (nerve_walking_cube_cat (Functor_oplax_cat WalkingArrow_cat C) (succ n))
+            (nerve_walking_cube_cat C (succ (succ n))))
+          (Functor (Functor_oplax_cat (GrayCubePos_R (succ n)) C) (nerve_walking_cube_cat C (succ (succ n))))
+          (λ H, @comp_cat_fapp0 _ _ _ H
+            (@comp_cat_fapp0 _ _ _ (nerve_geometric_positive_to_walking n (Functor_oplax_cat WalkingArrow_cat C))
+              (nerve_left_curry_func WalkingArrow_cat (GrayCubePos_R n) C)))
+          _ _ (native_walking_shift_component_path C (succ n)))) n;

@@ -1,0 +1,42 @@
+/* Coherent coefficient internalization of the selected generic left
+   closure. Its strict Cartesian parameter profile is declared structure,
+   not inferred from the independent fixed-F comparison. */
+require open emdash.native_left_curry_coefficient_reference;
+
+symbol native_left_curry_coefficient_hom (I B C D : Cat)
+ : τ (Functor (Functor_cart_cat C D)
+     (Functor_cart_cat (Functor_oplax_cat (GrayTensor_R I B) C) (Functor_oplax_cat B (Functor_oplax_cat I D))))
+≔ @comp_cat_fapp0 _ _ _
+    (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart)
+      (Functor_oplax_cat (GrayTensor_R I B) C) (Functor_oplax_cat (GrayTensor_R I B) D)
+      (Functor_oplax_cat B (Functor_oplax_cat I D)) (nerve_left_curry_func I B D))
+    (@fapp1_func Cat_cart Cat_cart (native_oplax_diagram_coeff (GrayTensor_R I B)) C D);
+
+injective symbol native_left_curry_coefficient (I B : Cat)
+ : τ (@StrictTransfor Cat_cart Cat_cart
+     (native_oplax_diagram_coeff (GrayTensor_R I B)) (native_nested_oplax_coefficient I B));
+rule @tapp0_fapp0 _ _ _ _ $C (@strict_transfor _ _ _ _ (native_left_curry_coefficient $I $B))
+ ↪ nerve_left_curry_func $I $B $C;
+rule @tapp1_func _ _ _ _ $C $D (@strict_transfor _ _ _ _ (native_left_curry_coefficient $I $B))
+ ↪ native_left_curry_coefficient_hom $I $B $C $D;
+rule @tapp1_fapp0 _ _ _ _ $C $D (@strict_transfor _ _ _ _ (native_left_curry_coefficient $I $B)) $F
+ ↪ @comp_cat_fapp0 _ _ _ (nerve_left_curry_func $I $B $D)
+      (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff (GrayTensor_R $I $B)) $C $D $F);
+
+symbol native_left_curry_coefficient_hom_path (I B C D : Cat)
+ : τ (@= (Functor (Functor_cart_cat C D)
+     (Functor_cart_cat (Functor_oplax_cat (GrayTensor_R I B) C) (Functor_oplax_cat B (Functor_oplax_cat I D))))
+    (native_left_curry_coefficient_hom I B C D)
+    (@comp_cat_fapp0 _ _ _
+      (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart)
+        (Functor_oplax_cat B (Functor_oplax_cat I D)) (Functor_oplax_cat (GrayTensor_R I B) C)
+        (Functor_oplax_cat B (Functor_oplax_cat I C)) (nerve_left_curry_func I B C))
+      (@fapp1_func Cat_cart Cat_cart (native_nested_oplax_coefficient I B) C D)))
+≔ @native_coefficient_post_hom_path Cat_cart Cat_cart
+    (native_oplax_diagram_coeff (GrayTensor_R I B)) (native_nested_oplax_coefficient I B)
+    (native_left_curry_coefficient I B) C D;
+
+assert [I B C : Cat] (F G : τ (Obj (Functor_oplax_cat (GrayTensor_R I B) C))) ⊢
+ @fapp1_func _ _ (@tapp0_fapp0 Cat_cart Cat_cart _ _ C
+   (@strict_transfor _ _ _ _ (native_left_curry_coefficient I B))) F G
+ ≡ @fapp1_func _ _ (nerve_left_curry_func I B C) F G;

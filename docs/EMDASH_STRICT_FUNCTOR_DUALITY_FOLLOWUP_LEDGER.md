@@ -8,6 +8,25 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF cubical comparison coefficients, 2026-11-14: the [walking/closure construction](../emdash2/audits/native_nerve_foundations/cube_structural_eta/comparison_coefficients/README.md)
+constructs the original decoder and encoder at every internal degree as whole
+coefficient transformations, with covariance on complete Cart(A,B) Homs.
+Walking iteration, observer and shift are derived by Nat recursion. Coherent
+left-curry internalization is explicit generic biclosed structure; its
+independent fixed-F comparison precedes the declaration. Actual original
+encoders and inverse data feed the selected strict-forward inverse core.
+The 400-input construction passes in 663.767s / 1,358,328 KiB at 1200s/2GiB,
+retaining all 389 parent inputs and Ω. Parent import takes 662.15s; the new
+construction/consumer import takes 0.89s. The final 401-input projection/unit
+scope passes in 422.803s / 1,353,964 KiB, preserving all 400 construction inputs
+and their warning inventory. Its initial Cat_cart/Cat_cat proof-type mismatch
+is retained; the correction uses the existing coefficient inclusion, with no
+operational map or rule change. Fifteen new constructor/unit reports are
+reviewed against the whole/capped, independent fixed-F and typed unit consumers.
+No nerve-specific inverse law or operational equality cast is added. Next
+assemble the whole indexed cubical coefficient package; remaining raw-action,
+required degeneracy and production/frontend gates stay open.
+
 NF geometric cubical coefficients, 2026-11-13: the [qualified combined source](../emdash2/audits/native_nerve_foundations/cube_structural_eta/geometric_coefficients/README.md)
 keeps all 278 current inputs, imports 106 missing cubical inputs and retains
 the three reviewed current source versions. The earlier whole cubical inverse

@@ -1,0 +1,40 @@
+/* The whole encoder coefficient uses the selected strict-forward inverse
+   core with the actual old encoders as inverse data. */
+require open emdash.native_geometric_cube_decoder_coefficient;
+require open emdash.native_cart_inverse_component_data;
+require open emdash.native_classified_inverse_component;
+
+symbol native_geometric_cube_decoder_inverse_data (n : τ Nat_grpd)
+ : τ (@StrictTransfPointwiseOmegaAlong Cat_cart Cat_cart (geometric_cube_level_coeff n) (native_cube_level_coeff n)
+    (@strict_transfor _ _ _ _ (native_geometric_cube_decoder_coefficient n)))
+≔ λ C : Cat,
+    @native_cart_inverse_component_data (nerve_geometric_cube_cat C n) (CubicalLevel_cat C n)
+      (@tapp0_fapp0 Cat_cart Cat_cart _ _ C
+        (@strict_transfor _ _ _ _ (native_geometric_cube_decoder_coefficient n)))
+      (nerve_geometric_cube_decode C n) (nerve_geometric_cube_encode C n)
+      (native_geometric_cube_decoder_component_path C n)
+      (sigma_Fst (nerve_geometric_cube_laws C n)) (sigma_Snd (nerve_geometric_cube_laws C n));
+
+symbol native_geometric_cube_encoder_coefficient (n : τ Nat_grpd)
+ : τ (@StrictTransfor Cat_cart Cat_cart (native_cube_level_coeff n) (geometric_cube_level_coeff n))
+≔ @pointwise_cart_left_inverse Cat_cart Cat_cart (geometric_cube_level_coeff n) (native_cube_level_coeff n)
+    (native_geometric_cube_decoder_coefficient n) (native_geometric_cube_decoder_inverse_data n);
+
+symbol native_geometric_cube_encoder_component_path (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (CubicalLevel_cat C n) (nerve_geometric_cube_cat C n))
+    (@tapp0_fapp0 Cat_cart Cat_cart _ _ C
+      (@strict_transfor _ _ _ _ (native_geometric_cube_encoder_coefficient n))) (nerve_geometric_cube_encode C n))
+≔ @native_classified_inverse_component_path Cat_cart Cat_cart
+    (geometric_cube_level_coeff n) (native_cube_level_coeff n)
+    (native_geometric_cube_decoder_coefficient n) (native_geometric_cube_decoder_inverse_data n) C;
+
+symbol native_geometric_cube_coefficient_equivalence (n : τ Nat_grpd)
+ : τ (@OmegaEquivAlong NativeCubeCoefficient_cat (geometric_cube_level_coeff n) (native_cube_level_coeff n)
+    (native_geometric_cube_decoder_coefficient n))
+≔ @pointwise_cart_omega_along Cat_cart Cat_cart (geometric_cube_level_coeff n) (native_cube_level_coeff n)
+    (native_geometric_cube_decoder_coefficient n) (native_geometric_cube_decoder_inverse_data n);
+
+assert [C : Cat] (n : τ Nat_grpd) ⊢
+ @tapp0_fapp0 Cat_cart Cat_cart _ _ C
+   (@strict_transfor_underlying _ _ _ _ (native_geometric_cube_encoder_coefficient n))
+ ≡ nerve_geometric_cube_encode C n;

@@ -1,0 +1,34 @@
+{
+  "schema": "emdash-cube-comparison-coefficient-warning-review-v1",
+  "parentReceipt": "20261114T034604Z-4b122069d2e34266843cf846d9de88de",
+  "constructionReceipt": "20261114T044116Z-c1c05383df8d4088b616f15107104c4c",
+  "parentInputCount": 389,
+  "constructionInputCount": 400,
+  "allParentInputsRetainedUnchanged": true,
+  "categories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 3033
+  },
+  "additionalLocations": {
+    "native_left_curry_coefficient.lp:22": 2,
+    "native_walking_level_coefficients.lp:31": 1,
+    "native_walking_level_coefficients.lp:32": 2,
+    "native_walking_level_coefficients.lp:33": 10
+  },
+  "parentInventoriesRetained": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locations": true
+  },
+  "walkingReview": "Thirteen reports concern the new Nat coefficient owner: four constructor/projection overlaps and nine generic/specialized identity presentations. The whole agreement with literal Nat iteration and the all-degree comparison with the original walking map are derived independently. The final consumer adds typed zero-map and degree-one whole-map observations. These checks do not assert global confluence or add identity folds.",
+  "closureReview": "Two reports concern the capped left-curry projection versus generic transfor identity computation. The fixed-F comparison is derived before the coherent coefficient declaration. Direct whole/capped projection conversion, the fixed-F path and the typed unit consumer now pass. The unit proof reads the identity through Cat_cart_include, following the existing Cartesian-valued composition proof. Its initial Cat_cart/Cat_cat type mismatch is preserved separately. No extra inferred-slot guard, runtime identity fold or erasure is installed.",
+  "inferredSlots": "All inferred source/target/family slots on generic projection LHSs remain underscores; the classified left-curry head and Nat constructors are the actual discriminators. The advisory scan finds no candidates. Named-owner review is recorded separately from that scan.",
+  "parserIssues": {},
+  "qualificationBoundary": "Original degreewise encoder/decoder and complete coefficient-Hom naturality, retained higher action, direct projection orders, and typed closure unit. These are relative to the explicit coherent biclosed coefficient and strict-forward inverse interfaces. Whole indexed cubical coefficient assembly and production integration remain open.",
+  "unitProofBeforeReadingReceipt": "20261114T050406Z-7fee7dc740874cc8be0034b42cca339e",
+  "qualificationReceipt": "20261114T051653Z-3cab3767b0604f609061d5196f91ffe5",
+  "qualificationInputCount": 401,
+  "allConstructionInputsRetainedUnchanged": true,
+  "constructionInventoriesRetainedUnchanged": true
+}

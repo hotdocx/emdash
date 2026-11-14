@@ -1,0 +1,42 @@
+/* Independent fixed-F parameter comparison before the coefficient
+   internalization of left currying. Both operational maps are unchanged. */
+require open emdash.geometric_cube_coefficient_qualification;
+require open emdash.native_duality_whisker_paths;
+require open emdash.native_left_curry_parameter_paths;
+
+symbol native_nested_oplax_coefficient (I B : Cat) : τ (Functor Cat_cart Cat_cart)
+≔ @comp_cat_fapp0 Cat_cart Cat_cart Cat_cart
+    (native_oplax_diagram_coeff B) (native_oplax_diagram_coeff I);
+
+symbol native_nested_oplax_coefficient_map_path (I B : Cat) [C D : Cat] (F : τ (Functor C D))
+ : τ (@= (Functor (Functor_oplax_cat B (Functor_oplax_cat I C)) (Functor_oplax_cat B (Functor_oplax_cat I D)))
+    (@fapp1_fapp0 Cat_cart Cat_cart (native_nested_oplax_coefficient I B) C D F)
+    (@nerve_oplax_postcomp_func B (Functor_oplax_cat I C) (Functor_oplax_cat I D)
+      (@nerve_oplax_postcomp_func I C D F)))
+≔ @eq_trans _ _ _ _
+    (@native_composite_functor_action_path Cat_cart Cat_cart Cat_cart
+      (native_oplax_diagram_coeff B) (native_oplax_diagram_coeff I) C D F)
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor (Functor_oplax_cat I C) (Functor_oplax_cat I D))
+        (Functor (Functor_oplax_cat B (Functor_oplax_cat I C)) (Functor_oplax_cat B (Functor_oplax_cat I D)))
+        (λ H, @fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff B)
+          (Functor_oplax_cat I C) (Functor_oplax_cat I D) H)
+        _ _ (@native_oplax_coeff_map_path I C D F))
+      (@native_oplax_coeff_map_path B (Functor_oplax_cat I C) (Functor_oplax_cat I D)
+        (@nerve_oplax_postcomp_func I C D F)));
+
+symbol native_left_curry_coefficient_square_before (I B : Cat) [C D : Cat] (F : τ (Functor C D))
+ : τ (@= (Functor (Functor_oplax_cat (GrayTensor_R I B) C) (Functor_oplax_cat B (Functor_oplax_cat I D)))
+    (@comp_cat_fapp0 _ _ _ (nerve_left_curry_func I B D)
+      (@fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff (GrayTensor_R I B)) C D F))
+    (@comp_cat_fapp0 _ _ _
+      (@fapp1_fapp0 Cat_cart Cat_cart (native_nested_oplax_coefficient I B) C D F)
+      (nerve_left_curry_func I B C)))
+≔ @eq_trans _ _ _ _
+    (@native_join_postcompose_comparison Cat_cat (Functor_oplax_cat (GrayTensor_R I B) C)
+      (Functor_oplax_cat (GrayTensor_R I B) D) (Functor_oplax_cat B (Functor_oplax_cat I D))
+      (nerve_left_curry_func I B D) _ _ (@native_oplax_coeff_map_path (GrayTensor_R I B) C D F))
+    (@eq_trans _ _ _ _ (@eq_sym _ _ _ (@native_left_curry_target_path I B C D F))
+      (@eq_sym _ _ _ (@native_join_precompose_comparison Cat_cat (Functor_oplax_cat (GrayTensor_R I B) C)
+        (Functor_oplax_cat B (Functor_oplax_cat I C)) (Functor_oplax_cat B (Functor_oplax_cat I D))
+        (nerve_left_curry_func I B C) _ _ (@native_nested_oplax_coefficient_map_path I B C D F))));

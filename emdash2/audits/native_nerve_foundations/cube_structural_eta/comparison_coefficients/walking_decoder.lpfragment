@@ -1,0 +1,47 @@
+/* The old walking-to-native decoder at the whole coefficient level. Each
+   successor uses the existing observer and actual Cartesian whiskering. */
+require open emdash.native_walking_level_coefficients;
+require open emdash.native_join_reverse_recursive_admission;
+
+symbol native_walking_decoder_coefficient (n : τ Nat_grpd)
+ : τ (@StrictTransfor Cat_cart Cat_cart (native_walking_level_coeff n) (native_cube_level_coeff n))
+≔ @nat_elim
+    (λ n : τ Nat_grpd, @StrictTransfor Cat_cart Cat_cart (native_walking_level_coeff n) (native_cube_level_coeff n))
+    (@id NativeCubeCoefficient_cat (@id_func Cat_cart))
+    (λ n : τ Nat_grpd,
+      λ U : τ (@StrictTransfor Cat_cart Cat_cart (native_walking_level_coeff n) (native_cube_level_coeff n)),
+      @comp_fapp0 NativeCubeCoefficient_cat (native_walking_level_coeff (succ n))
+        (@comp_cat_fapp0 Cat_cart Cat_cart Cat_cart (native_oplax_diagram_coeff WalkingArrow_cat) (native_cube_level_coeff n))
+        (native_cube_level_coeff (succ n))
+        (@fapp1_fapp0 NativeCubeCoefficient_cat NativeCubeCoefficient_cat
+          (@comp_cat_con_cart_func Cat_cart Cat_cart Cat_cart (native_cube_level_coeff n))
+          (native_oplax_diagram_coeff WalkingArrow_cat) nerve_native_arrow_coeff native_join_walking_observer_cart)
+        (@fapp1_fapp0 NativeCubeCoefficient_cat NativeCubeCoefficient_cat
+          (@comp_cat_cov_cart_func Cat_cart Cat_cart Cat_cart (native_oplax_diagram_coeff WalkingArrow_cat))
+          (native_walking_level_coeff n) (native_cube_level_coeff n) U)) n;
+
+symbol native_walking_decoder_component_path (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (nerve_walking_cube_cat C n) (CubicalLevel_cat C n))
+    (@tapp0_fapp0 Cat_cart Cat_cart _ _ C
+      (@strict_transfor _ _ _ _ (native_walking_decoder_coefficient n))) (nerve_walking_cube_decode C n))
+≔ @nat_elim
+    (λ n : τ Nat_grpd, @= (Functor (nerve_walking_cube_cat C n) (CubicalLevel_cat C n))
+      (@tapp0_fapp0 Cat_cart Cat_cart _ _ C
+        (@strict_transfor _ _ _ _ (native_walking_decoder_coefficient n))) (nerve_walking_cube_decode C n))
+    (@eq_refl _ _)
+    (λ n : τ Nat_grpd,
+      λ ih : τ (@= (Functor (nerve_walking_cube_cat C n) (CubicalLevel_cat C n))
+        (@tapp0_fapp0 Cat_cart Cat_cart _ _ C
+          (@strict_transfor _ _ _ _ (native_walking_decoder_coefficient n))) (nerve_walking_cube_decode C n)),
+      @eq_ap (Functor (Functor_oplax_cat WalkingArrow_cat (nerve_walking_cube_cat C n))
+          (Functor_oplax_cat WalkingArrow_cat (CubicalLevel_cat C n)))
+        (Functor (nerve_walking_cube_cat C (succ n)) (CubicalLevel_cat C (succ n)))
+        (λ H, @comp_cat_fapp0 _ _ _ (nerve_walking_observe_func (CubicalLevel_cat C n)) H) _ _
+        (@eq_trans _ _ _ _
+          (@eq_ap (Functor (nerve_walking_cube_cat C n) (CubicalLevel_cat C n))
+            (Functor (Functor_oplax_cat WalkingArrow_cat (nerve_walking_cube_cat C n))
+              (Functor_oplax_cat WalkingArrow_cat (CubicalLevel_cat C n)))
+            (λ H, @fapp1_fapp0 Cat_cart Cat_cart (native_oplax_diagram_coeff WalkingArrow_cat)
+              (nerve_walking_cube_cat C n) (CubicalLevel_cat C n) H) _ _ ih)
+          (@native_oplax_coeff_map_path WalkingArrow_cat (nerve_walking_cube_cat C n) (CubicalLevel_cat C n)
+            (nerve_walking_cube_decode C n)))) n;

@@ -1,0 +1,44 @@
+/* Complete coefficient-Hom covariance of the original cubical maps. */
+require open emdash.native_geometric_cube_coefficient_inverse;
+
+symbol native_geometric_cube_decode_coefficient_hom_path (A B : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (Functor_cart_cat A B) (Functor_cart_cat (nerve_geometric_cube_cat A n) (CubicalLevel_cat B n)))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart) (nerve_geometric_cube_cat A n) (nerve_geometric_cube_cat B n) (CubicalLevel_cat B n)
+        (nerve_geometric_cube_decode B n)) (geometric_cube_level_map_func n A B))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart) (CubicalLevel_cat B n) (nerve_geometric_cube_cat A n) (CubicalLevel_cat A n)
+        (nerve_geometric_cube_decode A n)) (native_cube_level_map_func n A B)))
+≔ native_coefficient_reference_hom_path (geometric_cube_level_coeff n) (native_cube_level_coeff n)
+    (native_geometric_cube_decoder_coefficient n) A B
+    (nerve_geometric_cube_decode A n) (nerve_geometric_cube_decode B n)
+    (native_geometric_cube_decoder_component_path A n) (native_geometric_cube_decoder_component_path B n);
+
+symbol native_geometric_cube_decode_coefficient_path [A B : Cat] (F : τ (Functor A B)) (n : τ Nat_grpd)
+ : τ (@= (Functor (nerve_geometric_cube_cat A n) (CubicalLevel_cat B n))
+    (@comp_cat_fapp0 _ _ _ (nerve_geometric_cube_decode B n) (@geometric_cube_level_map A B n F))
+    (@comp_cat_fapp0 _ _ _ (@native_cube_level_map A B n F) (nerve_geometric_cube_decode A n)))
+≔ @eq_ap (Functor (Functor_cart_cat A B) (Functor_cart_cat (nerve_geometric_cube_cat A n) (CubicalLevel_cat B n)))
+    (Functor (nerve_geometric_cube_cat A n) (CubicalLevel_cat B n)) (λ H, @fapp0 _ _ H F)
+    _ _ (native_geometric_cube_decode_coefficient_hom_path A B n);
+
+symbol native_geometric_cube_encode_coefficient_hom_path (A B : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (Functor_cart_cat A B) (Functor_cart_cat (CubicalLevel_cat A n) (nerve_geometric_cube_cat B n)))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart) (CubicalLevel_cat A n) (CubicalLevel_cat B n) (nerve_geometric_cube_cat B n)
+        (nerve_geometric_cube_encode B n)) (native_cube_level_map_func n A B))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart) (nerve_geometric_cube_cat B n) (CubicalLevel_cat A n) (nerve_geometric_cube_cat A n)
+        (nerve_geometric_cube_encode A n)) (geometric_cube_level_map_func n A B)))
+≔ native_coefficient_reference_hom_path (native_cube_level_coeff n) (geometric_cube_level_coeff n)
+    (native_geometric_cube_encoder_coefficient n) A B
+    (nerve_geometric_cube_encode A n) (nerve_geometric_cube_encode B n)
+    (native_geometric_cube_encoder_component_path A n) (native_geometric_cube_encoder_component_path B n);
+
+symbol native_geometric_cube_encode_coefficient_path [A B : Cat] (F : τ (Functor A B)) (n : τ Nat_grpd)
+ : τ (@= (Functor (CubicalLevel_cat A n) (nerve_geometric_cube_cat B n))
+    (@comp_cat_fapp0 _ _ _ (nerve_geometric_cube_encode B n) (@native_cube_level_map A B n F))
+    (@comp_cat_fapp0 _ _ _ (@geometric_cube_level_map A B n F) (nerve_geometric_cube_encode A n)))
+≔ @eq_ap (Functor (Functor_cart_cat A B) (Functor_cart_cat (CubicalLevel_cat A n) (nerve_geometric_cube_cat B n)))
+    (Functor (CubicalLevel_cat A n) (nerve_geometric_cube_cat B n)) (λ H, @fapp0 _ _ H F)
+    _ _ (native_geometric_cube_encode_coefficient_hom_path A B n);

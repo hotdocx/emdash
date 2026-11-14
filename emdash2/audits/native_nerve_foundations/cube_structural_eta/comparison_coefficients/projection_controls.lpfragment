@@ -1,0 +1,36 @@
+/* Direct consumers of the new closure projection ladder and its unit.
+   The complete construction scope is retained unchanged before these checks. */
+require open emdash.native_geometric_cube_comparison_qualification;
+
+assert [I B C D : Cat] (F : τ (Functor C D)) ⊢
+ @fapp0 _ _ (@tapp1_func Cat_cart Cat_cart _ _ C D
+   (@strict_transfor _ _ _ _ (native_left_curry_coefficient I B))) F
+ ≡ @tapp1_fapp0 Cat_cart Cat_cart _ _ C D
+   (@strict_transfor _ _ _ _ (native_left_curry_coefficient I B)) F;
+
+symbol native_left_curry_coefficient_capped_path (I B : Cat) [C D : Cat] (F : τ (Functor C D))
+ : τ (@= (Functor (Functor_oplax_cat (GrayTensor_R I B) C) (Functor_oplax_cat B (Functor_oplax_cat I D)))
+    (@tapp1_fapp0 Cat_cart Cat_cart _ _ C D
+      (@strict_transfor _ _ _ _ (native_left_curry_coefficient I B)) F)
+    (@comp_cat_fapp0 _ _ _
+      (@fapp1_fapp0 Cat_cart Cat_cart (native_nested_oplax_coefficient I B) C D F)
+      (nerve_left_curry_func I B C)))
+≔ @native_left_curry_coefficient_square_before I B C D F;
+
+// Read the coefficient identity through the actual inclusion, as in the
+// existing Cartesian-valued composition proof. Cat_cart is not Cat_cat.
+symbol native_left_curry_coefficient_unit_path (I B C : Cat)
+ : τ (@= (Functor (Functor_oplax_cat (GrayTensor_R I B) C) (Functor_oplax_cat B (Functor_oplax_cat I C)))
+    (@tapp1_fapp0 Cat_cart Cat_cart _ _ C C
+      (@strict_transfor _ _ _ _ (native_left_curry_coefficient I B)) (@id_func C))
+    (nerve_left_curry_func I B C))
+≔ @native_join_postcompose_comparison Cat_cat (Functor_oplax_cat (GrayTensor_R I B) C)
+    (Functor_oplax_cat (GrayTensor_R I B) C) (Functor_oplax_cat B (Functor_oplax_cat I C))
+    (nerve_left_curry_func I B C) _ _
+    (@fapp1_id_path Cat_cart Cat_cat
+      (@comp_cat_fapp0 Cat_cart Cat_cart Cat_cat Cat_cart_include
+        (native_oplax_diagram_coeff (GrayTensor_R I B))) C);
+
+assert [A B : Cat] (F : τ (Functor A B)) ⊢ @native_walking_level_map A B zero F ≡ F;
+assert [A B : Cat] ⊢ native_walking_level_map_func (succ zero) A B
+ ≡ @fapp1_func Cat_cart Cat_cart (native_oplax_diagram_coeff WalkingArrow_cat) A B;

@@ -1,0 +1,43 @@
+/* All-degree coefficient comparison through the original walking model.
+   The vertex case reuses the already qualified terminal evaluation. */
+require open emdash.native_positive_walking_coefficient;
+require open emdash.native_augmented_decoder_coefficient;
+
+symbol native_geometric_walking_coefficient (n : τ Nat_grpd)
+ : τ (@StrictTransfor Cat_cart Cat_cart (geometric_cube_level_coeff n) (native_walking_level_coeff n))
+≔ @nat_elim
+    (λ n : τ Nat_grpd, @StrictTransfor Cat_cart Cat_cart (geometric_cube_level_coeff n) (native_walking_level_coeff n))
+    (native_augmented_decoder_coefficient (succ zero))
+    (λ n : τ Nat_grpd, λ _, native_positive_walking_coefficient n) n;
+
+symbol native_geometric_walking_component_path (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (nerve_geometric_cube_cat C n) (nerve_walking_cube_cat C n))
+    (@tapp0_fapp0 Cat_cart Cat_cart _ _ C
+      (@strict_transfor _ _ _ _ (native_geometric_walking_coefficient n))) (native_geometric_to_walking C n))
+≔ @nat_elim
+    (λ n : τ Nat_grpd, @= (Functor (nerve_geometric_cube_cat C n) (nerve_walking_cube_cat C n))
+      (@tapp0_fapp0 Cat_cart Cat_cart _ _ C
+        (@strict_transfor _ _ _ _ (native_geometric_walking_coefficient n))) (native_geometric_to_walking C n))
+    (native_augmented_decoder_component_path C (succ zero))
+    (λ n : τ Nat_grpd, λ _, native_positive_walking_coefficient_component_path n C) n;
+
+symbol native_geometric_cube_decoder_coefficient (n : τ Nat_grpd)
+ : τ (@StrictTransfor Cat_cart Cat_cart (geometric_cube_level_coeff n) (native_cube_level_coeff n))
+≔ @comp_fapp0 NativeCubeCoefficient_cat (geometric_cube_level_coeff n) (native_walking_level_coeff n) (native_cube_level_coeff n)
+    (native_walking_decoder_coefficient n) (native_geometric_walking_coefficient n);
+
+symbol native_geometric_cube_decoder_component_path (C : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (nerve_geometric_cube_cat C n) (CubicalLevel_cat C n))
+    (@tapp0_fapp0 Cat_cart Cat_cart _ _ C
+      (@strict_transfor _ _ _ _ (native_geometric_cube_decoder_coefficient n))) (nerve_geometric_cube_decode C n))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (nerve_geometric_cube_cat C n) (nerve_walking_cube_cat C n))
+      (Functor (nerve_geometric_cube_cat C n) (CubicalLevel_cat C n))
+      (λ H, @comp_cat_fapp0 _ _ _
+        (@tapp0_fapp0 Cat_cart Cat_cart _ _ C (@strict_transfor _ _ _ _ (native_walking_decoder_coefficient n))) H)
+      _ _ (native_geometric_walking_component_path C n))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor (nerve_walking_cube_cat C n) (CubicalLevel_cat C n))
+        (Functor (nerve_geometric_cube_cat C n) (CubicalLevel_cat C n))
+        (λ H, @comp_cat_fapp0 _ _ _ H (native_geometric_to_walking C n)) _ _ (native_walking_decoder_component_path C n))
+      (@eq_sym _ _ _ (native_geometric_decode_factorization C n)));
