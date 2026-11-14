@@ -1,0 +1,4 @@
+// Capped-first readback of the same whole action. No higher cell is
+// inverted or discarded: only its total-dual endpoint presentation changes.
+rule @comp_prod_fapp1_fapp0 (CoAbove2_cat $A) $W $X $Z $P $Q $theta
+  ↪ @comp_prod_fapp1_fapp0 $A $W $X $Z $Q $P $theta;

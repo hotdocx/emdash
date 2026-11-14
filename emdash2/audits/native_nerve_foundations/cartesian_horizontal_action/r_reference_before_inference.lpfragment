@@ -1,0 +1,27 @@
+/* Whole composition in R(A): every Hom is the total dual of the old Hom. */
+require open emdash.emdash3_2;
+
+symbol native_r_composition_reference [A : Cat] [W X Z : τ (Obj A)]
+ : τ (Functor
+      (Product_cat (Hom_cat (CoAbove2_cat A) W X) (Hom_cat (CoAbove2_cat A) X Z))
+      (Hom_cat (CoAbove2_cat A) W Z))
+≔ @TotalOp_func
+    (Product_cat (Hom_cat A W X) (Hom_cat A X Z)) (Hom_cat A W Z)
+    (@comp_prod_func A W X Z);
+
+// The old object computation already agrees with the whole reference.
+assert [A : Cat] [W X Z : τ (Obj A)]
+ (P : τ (Obj (Product_cat (Hom_cat A W X) (Hom_cat A X Z)))) ⊢
+ fapp0 (@native_r_composition_reference A W X Z) P
+ ≡ fapp0 (@comp_prod_func (CoAbove2_cat A) W X Z) P;
+
+// Higher arrows reverse their endpoints, and retain their actual data.
+assert [A : Cat] [W X Z : τ (Obj A)]
+ [P Q : τ (Obj (Product_cat (Hom_cat A W X) (Hom_cat A X Z)))]
+ (theta : τ (Hom (Product_cat (Hom_cat A W X) (Hom_cat A X Z)) Q P)) ⊢
+ @fapp1_fapp0 _ _ (@native_r_composition_reference A W X Z) P Q theta
+ ≡ @comp_prod_fapp1_fapp0 A W X Z Q P theta;
+
+assertnot [A : Cat] [W X Z : τ (Obj A)] ⊢
+ @comp_prod_func (CoAbove2_cat A) W X Z
+ ≡ @native_r_composition_reference A W X Z;

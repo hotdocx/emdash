@@ -1,0 +1,20 @@
+{
+  "schema": "emdash-horizontal-duality-normal-form-v1",
+  "receipt": "20261114T125849Z-32cf62a5ef2646e891ffd2bcd48ef074",
+  "inputCount": 62,
+  "normalFormSha256": "0ffe4c1d6a238711f39017d29f27035abe999b2b3cba244bfa777e40cd99ca50",
+  "normalFormBytes": 16554,
+  "isOriginalFiller": false,
+  "previousNormalFormReceipt": "20261114T114046Z-4b3f8ba1e6bb4436af490a850bc0f8dc",
+  "previousNormalFormBytes": 20007,
+  "remainingHeads": {
+    "comp_prod_fapp1_fapp0": 2,
+    "tapp0_fapp0": 3,
+    "tapp1_fapp0": 1,
+    "fdapp1_int_presheaf_arrow": 2,
+    "Const_transf": 1
+  },
+  "normalizationCommandSeconds": 20.34,
+  "nextOwner": "First inspect strict_transfor identity inclusion: its current LHS repeats the outer A/B/F annotations and the typed identity payload. The normal form starts with tapp0_fapp0(...,strict_transfor(id(Functor_cart_cat ...)...)). Check whether inferred annotation guards obstruct it. Later dual mapping of Const_transf remains; do not assume it is the first blocker.",
+  "resourceBoundary": "Same measured 450s/3GiB raw-diagnostic profile; 8934 MiB host memory available before launch, with serial/file/SR/no-swap safeguards retained. No resource defaults changed."
+}

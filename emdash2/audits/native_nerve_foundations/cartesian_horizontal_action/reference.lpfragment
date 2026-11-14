@@ -1,0 +1,22 @@
+/* Cartesian horizontal action read through its actual product projections. */
+require open emdash.emdash3_2;
+
+symbol native_cart_horizontal_reference [A B C : Cat]
+ [P Q : τ (Obj (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)))]
+ (theta : τ (Hom (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)) P Q))
+ : τ (@Transf A C
+    (@comp_cat_fapp0 A B C (sigma_Snd P) (sigma_Fst P))
+    (@comp_cat_fapp0 A B C (sigma_Snd Q) (sigma_Fst Q)))
+≔ @comp_prod_fapp1_fapp0 Cat_cat A B C P Q
+    (Struct_sigma
+      (@strict_transfor A B (sigma_Fst P) (sigma_Fst Q) (sigma_Fst theta))
+      (@strict_transfor B C (sigma_Snd P) (sigma_Snd Q) (sigma_Snd theta)));
+
+// Actual generic inclusion action, with its original whole owner retained.
+symbol native_cart_horizontal_actual [A B C : Cat]
+ [P Q : τ (Obj (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)))]
+ (theta : τ (Hom (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)) P Q))
+ : τ (@Transf A C
+    (@comp_cat_fapp0 A B C (sigma_Snd P) (sigma_Fst P))
+    (@comp_cat_fapp0 A B C (sigma_Snd Q) (sigma_Fst Q)))
+≔ @strict_transfor A C _ _ (@comp_prod_fapp1_fapp0 Cat_cart A B C P Q theta);

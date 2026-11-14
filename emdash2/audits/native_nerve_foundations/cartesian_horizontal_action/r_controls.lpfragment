@@ -1,0 +1,40 @@
+require open emdash.native_r_composition_reference;
+require open emdash.native_cart_horizontal_controls;
+
+assert [A : Cat] [W X Z : τ (Obj A)] ⊢
+ @comp_prod_func (CoAbove2_cat A) W X Z
+ ≡ @native_r_composition_reference A W X Z;
+
+assert [A : Cat] [W X Z : τ (Obj A)]
+ [P Q : τ (Obj (Product_cat (Hom_cat A W X) (Hom_cat A X Z)))] ⊢
+ @comp_prod_fapp1_func (CoAbove2_cat A) W X Z P Q
+ ≡ @fapp1_func
+    (Product_cat (Hom_cat (CoAbove2_cat A) W X) (Hom_cat (CoAbove2_cat A) X Z))
+    (Hom_cat (CoAbove2_cat A) W Z)
+    (@native_r_composition_reference A W X Z) P Q;
+
+assert [A : Cat] [W X Z : τ (Obj A)]
+ [P Q : τ (Obj (Product_cat (Hom_cat A W X) (Hom_cat A X Z)))]
+ (theta : τ (Obj (Hom_cat (Product_cat (Hom_cat A W X) (Hom_cat A X Z)) Q P))) ⊢
+ @comp_prod_fapp1_fapp0 (CoAbove2_cat A) W X Z P Q theta
+ ≡ @comp_prod_fapp1_fapp0 A W X Z Q P theta;
+
+// Involution agrees when the two whole constructor steps are exposed first.
+assert [A : Cat] [W X Z : τ (Obj A)] ⊢
+ @native_r_composition_reference (CoAbove2_cat A) W X Z
+ ≡ @comp_prod_func A W X Z;
+
+// The Cartesian inclusion then observes the reversed whole action.
+assert [A B C : Cat]
+ [P Q : τ (Obj (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)))]
+ (theta : τ (Obj (Hom_cat (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)) Q P))) ⊢
+ @strict_transfor A C _ _
+   (@comp_prod_fapp1_fapp0 (CoAbove2_cat Cat_cart) A B C P Q theta)
+ ≡ @native_cart_horizontal_reference A B C Q P theta;
+
+assertnot [A B C : Cat]
+ [P Q : τ (Obj (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)))]
+ (theta phi : τ (Obj (Hom_cat (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)) Q P))) ⊢
+ @strict_transfor A C _ _
+   (@comp_prod_fapp1_fapp0 (CoAbove2_cat Cat_cart) A B C P Q theta)
+ ≡ @native_cart_horizontal_reference A B C Q P phi;

@@ -1,0 +1,9 @@
+// Whole Hom projection of that same dual composition. Retain the total
+// dual of the entire Hom-action functor, with source endpoints reversed.
+rule @comp_prod_fapp1_func (CoAbove2_cat $A) $W $X $Z $P $Q
+  ↪ @TotalOp_func
+      (Hom_cat (Product_cat (Hom_cat $A $W $X) (Hom_cat $A $X $Z)) $Q $P)
+      (Hom_cat (Hom_cat $A $W $Z)
+        (@comp_fapp0 $A $W $X $Z (sigma_Snd $Q) (sigma_Fst $Q))
+        (@comp_fapp0 $A $W $X $Z (sigma_Snd $P) (sigma_Fst $P)))
+      (@comp_prod_fapp1_func $A $W $X $Z $Q $P);

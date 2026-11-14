@@ -1,0 +1,31 @@
+require open emdash.native_cart_horizontal_reference;
+
+// Both original whole action and its capped observation expose the reference.
+assert [A B C : Cat]
+ [P Q : τ (Obj (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)))]
+ (theta : τ (Hom (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)) P Q)) ⊢
+ @native_cart_horizontal_actual A B C P Q theta
+ ≡ @native_cart_horizontal_reference A B C P Q theta;
+
+assert [A B C : Cat]
+ [P Q : τ (Obj (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)))]
+ (theta : τ (Hom (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)) P Q)) ⊢
+ @strict_transfor A C _ _
+   (@fapp0 _ _ (@fapp1_func _ _ (@comp_prod_func Cat_cart A B C) P Q) theta)
+ ≡ @native_cart_horizontal_reference A B C P Q theta;
+
+// Unit component at a genuinely opaque product object; no pair eta is used.
+assert [A B C : Cat]
+ (P : τ (Obj (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C))))
+ (x : τ (Obj A)) ⊢
+ @tapp0_fapp0 A C _ _ x
+   (@native_cart_horizontal_actual A B C P P
+     (@id (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)) P))
+ ≡ @id C (@fapp0 B C (sigma_Snd P) (@fapp0 A B (sigma_Fst P) x));
+
+// Arbitrary supplied horizontal data are retained.
+assertnot [A B C : Cat]
+ [P Q : τ (Obj (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)))]
+ (theta phi : τ (Hom (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)) P Q)) ⊢
+ @native_cart_horizontal_actual A B C P Q theta
+ ≡ @native_cart_horizontal_actual A B C P Q phi;

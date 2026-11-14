@@ -1,0 +1,11 @@
+// Cartesian mapping inclusion observes the existing horizontal action.
+// Product objects and cells need not be constructor pairs: use their actual
+// projections, retaining both functors and both classified transformations.
+// This is the same inclusion computation as the literal-pair case; it adds
+// neither product eta nor strict naturality for an ambient lax input.
+rule @strict_transfor _ _ _ _
+      (@comp_prod_fapp1_fapp0 Cat_cart $A $B $C $P $Q $theta)
+  ↪ @comp_prod_fapp1_fapp0 Cat_cat $A $B $C $P $Q
+      (Struct_sigma
+        (@strict_transfor $A $B (sigma_Fst $P) (sigma_Fst $Q) (sigma_Fst $theta))
+        (@strict_transfor $B $C (sigma_Snd $P) (sigma_Snd $Q) (sigma_Snd $theta)));

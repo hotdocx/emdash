@@ -1,0 +1,29 @@
+{
+  "baseCoreSha256": "3f4057d3df9934399473b2f126a24953946dfefeee7bb468a7d1afa1c9eed180",
+  "candidateCoreSha256": "bd3dbd7f5339c46765e81137e4252b3d2180e2920ed83e506e145f42c072292e",
+  "insertions": [
+    {
+      "anchor": "// Object beta: composing a pair `(g,f)` yields `f o g`.",
+      "insert": "r_whole_owner.lpfragment"
+    },
+    {
+      "anchor": "// Capped hom action of product/uncurried composition.",
+      "insert": "r_hom_owner.lpfragment"
+    },
+    {
+      "anchor": "// Projection from generic full action to the stable composition-action head.",
+      "insert": "r_cell_owner.lpfragment"
+    }
+  ],
+  "cartesianEdit": "edit.json",
+  "annotations": {
+    "rule @comp_prod_func (CoAbove2_cat": "// lhs-audit: keep 1 -- defining higher-dual category composition.",
+    "rule @comp_prod_fapp1_func (CoAbove2_cat": "// lhs-audit: keep 1 -- Hom projection of the higher-dual composition.",
+    "rule @comp_prod_fapp1_fapp0 (CoAbove2_cat": "// lhs-audit: keep 1 -- component projection of the higher-dual composition."
+  },
+  "annotatedCoreSha256": "f0a3a7f2413fa030d038763e95cb2db52fb75663a96e43ba114cdf13648f938c",
+  "canonicalDeclarationBaseSha256": "f0a3a7f2413fa030d038763e95cb2db52fb75663a96e43ba114cdf13648f938c",
+  "canonicalDeclarationSha256": "9cb6351f2353c1d7564319561048d336267a59e8850021d752b4a2c0e9f6af0e",
+  "declarationBefore": "cap_declaration_before.lpfragment",
+  "declarationAfter": "cap_declaration.lpfragment"
+}

@@ -26,6 +26,25 @@ maps, inverse data, face order and admitted profiles. Required degeneracies
 and production/frontend qualification remain open; the indexed packages alone
 do not close those separate requirements.
 
+NF horizontal higher-duality review, 2026-11-14: the [composition/inclusion review](../emdash2/audits/native_nerve_foundations/cartesian_horizontal_action/README.md)
+checks the generalized Cartesian inclusion but finds that it alone leaves the
+raw equation unchanged. The higher-dual composition reference m_R(A)=O(m_A)
+types and retains the old object action with correct reversed higher endpoints
+(115.750s). Defining this whole constructor case and its existing projection
+ladder, together with the standard canonical Obj(Hom_cat …) result on the capped
+owner, passes direct whole/capped, involution, Cartesian and noncollapse controls
+(113.372s). This is constructor computation, not inferred whole equality from
+object data. The full 437-input scope passes in 543.291s / 1,391,588 KiB at
+1200s/2GiB, retaining all 432 parent inputs except the copied core and preserving
+Ω. Six new involution reports are reviewed; older reports are removed by the
+canonical result. The native theorem still fails (233.624s / 1,527,012 KiB)
+beyond the previous Cartesian composition expression. Final-source normalization
+completes in 257.997s / 1,648,632 KiB (20.34s normalization), with a smaller
+16,554-byte result that is still not theta. Its first remaining observation is
+strict_transfor of a classified identity; inspect the existing rule's repeated
+outer annotation guards before the later dual action on Const_transf.
+Reconstruction, degeneracies and production/frontend integration remain open.
+
 NF canonical identity-section computation, 2026-11-14: the [qualified whole/classified action](../emdash2/audits/native_nerve_foundations/identity_section_action/README.md)
 exposes the existing graph object and section arrow at their whole component,
 displayed naturality and ordinary internal-action owners. Its base arrow is

@@ -1,0 +1,16 @@
+require open emdash.native_cart_horizontal_reference;
+
+// The old rule handles literal pairs.
+assert [A B C : Cat] [F F1 : τ (Functor A B)] [G G1 : τ (Functor B C)]
+ (U : τ (@StrictTransfor A B F F1)) (V : τ (@StrictTransfor B C G G1)) ⊢
+ @native_cart_horizontal_actual A B C (Struct_sigma F G) (Struct_sigma F1 G1)
+   (Struct_sigma U V)
+ ≡ @native_cart_horizontal_reference A B C (Struct_sigma F G) (Struct_sigma F1 G1)
+   (Struct_sigma U V);
+
+// The same action is opaque at general product inputs.
+assertnot [A B C : Cat]
+ [P Q : τ (Obj (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)))]
+ (theta : τ (Hom (Product_cat (Functor_cart_cat A B) (Functor_cart_cat B C)) P Q)) ⊢
+ @native_cart_horizontal_actual A B C P Q theta
+ ≡ @native_cart_horizontal_reference A B C P Q theta;

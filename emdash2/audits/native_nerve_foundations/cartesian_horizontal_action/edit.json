@@ -1,0 +1,8 @@
+{
+  "baseCoreSha256": "3f4057d3df9934399473b2f126a24953946dfefeee7bb468a7d1afa1c9eed180",
+  "candidateCoreSha256": "1f182c200de24ab36bdca621cd8dab9c3fb88f3b4a1081f6167fc38dfd15f107",
+  "replace": "before_owner.lpfragment",
+  "oldSuffix": "\n",
+  "with": "owner.lpfragment",
+  "newSuffix": "\n"
+}

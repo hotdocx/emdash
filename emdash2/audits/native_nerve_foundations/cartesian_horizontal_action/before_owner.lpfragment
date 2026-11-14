@@ -1,0 +1,9 @@
+// The existing Cartesian mapping inclusion observes horizontal composition
+// through the ordinary composition owner, retaining both actual inputs.
+rule @strict_transfor _ _ _ _
+      (@comp_prod_fapp1_fapp0 Cat_cart $A $B $C
+        (Struct_sigma $F $G) (Struct_sigma $F' $G') (Struct_sigma $U $V))
+  ↪ @comp_prod_fapp1_fapp0 Cat_cat $A $B $C
+      (Struct_sigma $F $G) (Struct_sigma $F' $G')
+      (Struct_sigma (@strict_transfor $A $B $F $F' $U)
+        (@strict_transfor $B $C $G $G' $V));

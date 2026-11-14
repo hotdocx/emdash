@@ -1,0 +1,238 @@
+{
+  "schema": "emdash-horizontal-duality-warning-review-v1",
+  "localBeforeReceipt": "20261114T115738Z-aa6bff95bef64737ab75c1d3557f6c78",
+  "localAfterReceipt": "20261114T123723Z-6a32b77f027d441b8990e6be5c95308d",
+  "localCategories": {
+    "replaceable pattern variable": 176,
+    "unjoinable critical pair": 2045
+  },
+  "addedFamilies": [
+    {
+      "heads": [
+        "CoAbove2_cat",
+        "comp_prod_func"
+      ],
+      "count": 2
+    },
+    {
+      "heads": [
+        "CoAbove2_cat",
+        "comp_prod_fapp1_func"
+      ],
+      "count": 2
+    },
+    {
+      "heads": [
+        "CoAbove2_cat",
+        "comp_prod_fapp1_fapp0"
+      ],
+      "count": 2
+    }
+  ],
+  "removedFamilies": [
+    {
+      "heads": [
+        "comp_fapp0",
+        "comp_fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "comp_fapp0",
+        "id"
+      ],
+      "count": 16
+    },
+    {
+      "heads": [
+        "comp_prod_fapp1_fapp0",
+        "id"
+      ],
+      "count": 6
+    },
+    {
+      "heads": [
+        "Hom_cat",
+        "comp_prod_fapp1_fapp0"
+      ],
+      "count": 2
+    },
+    {
+      "heads": [
+        "Functor_cat",
+        "comp_fapp0"
+      ],
+      "count": 2
+    },
+    {
+      "heads": [
+        "comp_fapp0",
+        "comp_prod_fapp1_fapp0"
+      ],
+      "count": 26
+    }
+  ],
+  "addedLocations": {
+    "emdash3_2.lp:9302": 2,
+    "emdash3_2.lp:9329": 2,
+    "emdash3_2.lp:9356": 2
+  },
+  "removedMappedLocations": {
+    "emdash3_2.lp:9460": 4,
+    "emdash3_2.lp:9465": 4,
+    "emdash3_2.lp:11084": 21,
+    "emdash3_2.lp:11112": 20,
+    "emdash3_2.lp:17378": 4
+  },
+  "parserIssues": {},
+  "lineEdits": [
+    {
+      "kind": "insert",
+      "beforeStartLine": 9299,
+      "beforeCount": 0,
+      "afterStartLine": 9299,
+      "afterCount": 8
+    },
+    {
+      "kind": "insert",
+      "beforeStartLine": 9318,
+      "beforeCount": 0,
+      "afterStartLine": 9326,
+      "afterCount": 11
+    },
+    {
+      "kind": "insert",
+      "beforeStartLine": 9319,
+      "beforeCount": 0,
+      "afterStartLine": 9338,
+      "afterCount": 2
+    },
+    {
+      "kind": "replace",
+      "beforeStartLine": 9327,
+      "beforeCount": 1,
+      "afterStartLine": 9348,
+      "afterCount": 1
+    },
+    {
+      "kind": "replace",
+      "beforeStartLine": 9330,
+      "beforeCount": 1,
+      "afterStartLine": 9351,
+      "afterCount": 7
+    },
+    {
+      "kind": "replace",
+      "beforeStartLine": 11131,
+      "beforeCount": 2,
+      "afterStartLine": 11158,
+      "afterCount": 5
+    },
+    {
+      "kind": "replace",
+      "beforeStartLine": 11134,
+      "beforeCount": 6,
+      "afterStartLine": 11164,
+      "afterCount": 5
+    }
+  ],
+  "review": "The six added reports pair CoAbove2 involution with each whole/capped composition owner. The whole constructor involution and actual Hom/capped projection orders pass, retaining nonidentity data and the reversed endpoints. The canonical capped result removes earlier reports without selecting any category equality R(A)=A. The Cartesian pair-guard change alone preserves the old inventory but does not repair the native equation. Counts are diagnostic only, not global confluence evidence.",
+  "coupledStatus": "passed-fresh",
+  "rawBoundary": "Final-source normalization completes in 257.997s / 1648632 KiB (62 inputs; 20.34s normalization). Its 16554-byte output is not theta. It begins with observation of a classified identity and still has later dual mapping of Const_transf; inspect the existing identity-inclusion guards before adding a constant-transformation duality clause.",
+  "coupledReceipt": "20261114T124632Z-bb13da785a1141e5ad1616108ef76ce8",
+  "parentReceipt": "20261114T113019Z-3aa82e7a8e7848fba0a471e044b04551",
+  "parentInputCount": 432,
+  "coupledInputCount": 437,
+  "changedParentInputs": [
+    "emdash3_2.lp"
+  ],
+  "coupledCategories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 3010
+  },
+  "coupledAddedFamilies": [
+    {
+      "heads": [
+        "CoAbove2_cat",
+        "comp_prod_func"
+      ],
+      "count": 2
+    },
+    {
+      "heads": [
+        "CoAbove2_cat",
+        "comp_prod_fapp1_func"
+      ],
+      "count": 2
+    },
+    {
+      "heads": [
+        "CoAbove2_cat",
+        "comp_prod_fapp1_fapp0"
+      ],
+      "count": 2
+    }
+  ],
+  "coupledRemovedFamilies": [
+    {
+      "heads": [
+        "comp_fapp0",
+        "comp_fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "comp_fapp0",
+        "id"
+      ],
+      "count": 24
+    },
+    {
+      "heads": [
+        "comp_prod_fapp1_fapp0",
+        "id"
+      ],
+      "count": 6
+    },
+    {
+      "heads": [
+        "Hom_cat",
+        "comp_prod_fapp1_fapp0"
+      ],
+      "count": 2
+    },
+    {
+      "heads": [
+        "Functor_cat",
+        "comp_fapp0"
+      ],
+      "count": 2
+    },
+    {
+      "heads": [
+        "comp_fapp0",
+        "comp_prod_fapp1_fapp0"
+      ],
+      "count": 26
+    }
+  ],
+  "coupledAddedLocations": {
+    "emdash3_2.lp:9302": 2,
+    "emdash3_2.lp:9329": 2,
+    "emdash3_2.lp:9356": 2
+  },
+  "coupledRemovedMappedLocations": {
+    "emdash3_2.lp:9460": 4,
+    "emdash3_2.lp:9465": 4,
+    "emdash3_2.lp:11084": 21,
+    "emdash3_2.lp:11112": 20,
+    "emdash3_2.lp:17378": 4,
+    "emdash3_2_semisimplicial_index.lp:27": 2,
+    "native_higher_triangle_shape.lp:27": 2,
+    "native_higher_triangle_shape.lp:28": 2,
+    "emdash3_2_semicubical_index.lp:26": 2
+  },
+  "coupledParserIssues": {}
+}

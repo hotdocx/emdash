@@ -1,0 +1,6 @@
+// Defining whole composition of R(A). Its Homs are total opposites,
+// so this is the actual total dual of the original composition functor.
+rule @comp_prod_func (CoAbove2_cat $A) $W $X $Z
+  ↪ @TotalOp_func
+      (Product_cat (Hom_cat $A $W $X) (Hom_cat $A $X $Z))
+      (Hom_cat $A $W $Z) (@comp_prod_func $A $W $X $Z);

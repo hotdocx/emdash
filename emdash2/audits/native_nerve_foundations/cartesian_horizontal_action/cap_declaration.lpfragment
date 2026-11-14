@@ -1,0 +1,14 @@
+// Use the canonical Hom category, as fapp1_fapp0 does, so dual
+// endpoints compute before the injective Hom alias is compared.
+symbol comp_prod_fapp1_fapp0 [A : Cat]
+  [W X Z : τ (Obj A)]
+  [pg pg' : τ (Obj
+    (Product_cat (Hom_cat A W X) (Hom_cat A X Z)))]
+  (alpha : τ (Hom
+    (Product_cat (Hom_cat A W X) (Hom_cat A X Z))
+    pg
+    pg'))
+  : τ (Obj (Hom_cat
+      (Hom_cat A W Z)
+      (@comp_fapp0 A W X Z (sigma_Snd pg) (sigma_Fst pg))
+      (@comp_fapp0 A W X Z (sigma_Snd pg') (sigma_Fst pg'))));
