@@ -1,0 +1,36 @@
+/* Positive formation first: rejection must occur at the comparison. */
+require open emdash.native_represented_fibre_negative;
+
+symbol native_fibre_guard_prefix [W : Cat] (q r : τ (Obj W))
+ (H : τ (Functor
+    (TotalOp_cat (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q)))
+    (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q)))))
+ : τ (Functor (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q))))
+≔ @comp_cat_fapp0 (TotalOp_cat (Hom_cat W q r))
+    (TotalOp_cat (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q)))
+    (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q))) H
+    (@TotalOp_func (Hom_cat W q r)
+      (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q))
+      (@hom_int_precomp_tele_func W W (@id_func W) r q));
+
+symbol native_fibre_guard_unit [W : Cat] (q r : τ (Obj W)) (t : τ (Hom W r r))
+ : τ (Functor (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q))))
+≔ @native_fibre_guard_prefix W q r
+    (@native_frame_negative_sigma_curve W (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q) r t);
+
+assertnot [W : Cat] (q r : τ (Obj W))
+ (H : τ (Functor
+    (TotalOp_cat (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q)))
+    (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q))))) ⊢
+ @eq_refl _ (@native_fibre_guard_prefix W q r H)
+ : τ (@= (Functor (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q))))
+    (@native_fibre_guard_prefix W q r H)
+    (@TotalOp_func (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q))
+      (@sigma_intro_tapp0_func W (@hom_ W W (@id_func W) q) r)));
+
+assertnot [W : Cat] (q r : τ (Obj W)) (t : τ (Hom W r r)) ⊢
+ @eq_refl _ (@native_fibre_guard_unit W q r t)
+ : τ (@= (Functor (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q))))
+    (@native_fibre_guard_unit W q r t)
+    (@TotalOp_func (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q))
+      (@sigma_intro_tapp0_func W (@hom_ W W (@id_func W) q) r)));

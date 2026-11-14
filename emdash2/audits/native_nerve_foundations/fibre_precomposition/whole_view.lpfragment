@@ -1,0 +1,7 @@
+/* Isolate the derived whole view before its dependent precomposition consumer. */
+require open emdash.native_represented_fibre_negative;
+
+symbol native_fibre_whole_view_path [W : Cat] (q r : τ (Obj W))
+ : τ (@= (Functor (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q)))) (@native_represented_negative_frame W q r)
+    (@TotalOp_func (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q)) (@sigma_intro_tapp0_func W (@hom_ W W (@id_func W) q) r)))
+≔ @eq_refl _ _;

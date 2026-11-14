@@ -1,0 +1,15 @@
+/* Apply the whole represented-frame comparison inside precomposition. */
+require open emdash.native_fibre_precomp_canonical;
+
+symbol native_frame_precomp_value [W : Cat] (q r : τ (Obj W))
+ (a b : τ (Hom W q r)) (h : τ (Hom (Hom_cat W q r) a b))
+ : τ (Obj (@native_fibre_incoming_total W q r b))
+≔ @hom_precomp_along_fapp0 (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (@PathOut_cat W q)) (@native_represented_negative_frame W q r)
+    (@pathout_obj W q q (@id W q)) b a (@native_total_arrow_read (Hom_cat W q r) a b h) (@native_total_arrow_read (@PathOut_cat W q) (@pathout_obj W q q (@id W q)) (@pathout_obj W q r a) (@sigma_transport_arrow W (@hom_ W W (@id_func W) q) q r a (@id W q)));
+
+symbol native_frame_precomp_reframe_path [W : Cat] (q r : τ (Obj W))
+ (a b : τ (Hom W q r)) (h : τ (Hom (Hom_cat W q r) a b))
+ : τ (@= (Obj (@native_fibre_incoming_total W q r b))
+    (@native_frame_precomp_value W q r a b h)
+    (@native_fibre_precomp_value W q r a b h))
+≔ @eq_refl _ _;

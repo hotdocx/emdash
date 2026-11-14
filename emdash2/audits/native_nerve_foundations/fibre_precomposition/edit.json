@@ -1,0 +1,6 @@
+{
+  "baseCoreSha256": "9c730eb0e9e8cd5e55101f5114991dfd689072a1ecb4fb9e358aab2cefa59d59",
+  "candidateCoreSha256": "815018d54910d710be9399e70df348aeb90975939e784da4fc5e84d6a0b95beb",
+  "anchor": "// Whole evaluation in section-first order. Pi is already the category of\n",
+  "insert": "view_owner.lpfragment"
+}

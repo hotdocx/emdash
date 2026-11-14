@@ -1,0 +1,40 @@
+{
+  "schema": "emdash-fibre-precomposition-warning-review-v1",
+  "comparisonReceipt": "20261114T230023Z-1b3199f3ed9844b3a9f10dc6b7d5a0da",
+  "focusedReceipt": "20261114T232821Z-09b6d5af061146c18914abfb8e24c565",
+  "comparisonCategories": {
+    "replaceable pattern variable": 178,
+    "unjoinable critical pair": 2219
+  },
+  "focusedCategories": {
+    "replaceable pattern variable": 178,
+    "unjoinable critical pair": 2219
+  },
+  "sameMappedLocations": true,
+  "sameRuleFamilies": true,
+  "sameTermHeads": true,
+  "parserIssues": {},
+  "coreReview": "One derived whole-map unification view at Sigma evaluation, plus sufficient whole/capped precomposition congruences. No runtime rule, primitive declaration, generic equality reflection or injectivity change. Full represented prefix and every functor/endpoint field remain constrained. Owner-specific inferred slots were reviewed manually; the runtime LHS scanner reports no candidates in these unification fragments.",
+  "coupled": {
+    "receipt": "20261114T233735Z-c7fbfe4620b94964972920546375b872",
+    "parentReceipt": "20261114T192936Z-8840387411ac417a805475dc5b9c4978",
+    "inputs": 506,
+    "parentInputs": 494,
+    "changedParentInputs": [
+      "emdash3_2.lp"
+    ],
+    "categories": {
+      "replaceable pattern variable": 181,
+      "unjoinable critical pair": 3074
+    },
+    "sameMappedLocations": true,
+    "sameRuleFamilies": true,
+    "parserIssues": {},
+    "retainedNormalForms": [
+      "λ C c y z u v p q alpha beta A Omega, Omega"
+    ],
+    "retainedNormalFormHashes": [
+      "979f96a9460dde465f685386109f6eb73c4df40ab4315f81f8f822eddec6559c"
+    ]
+  }
+}

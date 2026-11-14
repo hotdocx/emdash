@@ -13,6 +13,20 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF represented fibre precomposition, 2026-11-14: the [generic and native endpoint comparison](../emdash2/audits/native_nerve_foundations/fibre_precomposition/README.md)
+now derives the actual endpoint pair, retaining its moving higher cell.
+An independently proved whole-map view plus sufficient whole/capped
+precomposition congruences closes the previously failing contextual use;
+the view alone does not. The 76-input focused scope passes in 238.979s /
+1,038,356 KiB, with changed-prefix, identity, variance and higher-cell controls.
+The core additions are proof-time comparisons, with unchanged runtime and
+mapped warning families. The original reconstruction still fails (240.569s): the
+subsequent Sigma-map action must use this endpoint comparison. The 506-input
+coupled scope passes in 578.022s / 1,381,604 KiB. It retains all 494 parent
+inputs, with only the copied core changed; the higher Omega observation and
+mapped warning families are preserved. No new Sigma eta or operational proof payload is introduced.
+Required degeneracies and production/frontend integration remain open.
+
 NF represented Sigma fibre comparison, 2026-11-14: the [whole-frame derivation](../emdash2/audits/native_nerve_foundations/represented_sigma_frame/README.md)
 identifies the represented Sigma map evaluated at (r,id_r) with the existing
 fibre inclusion Hom_W(q,r) → PathOut_W(q), for arbitrary W. Direct reflexivity

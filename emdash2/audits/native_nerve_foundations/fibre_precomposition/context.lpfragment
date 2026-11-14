@@ -1,0 +1,32 @@
+/* Whole and capped use of the already derived represented-frame comparison. */
+require open emdash.native_fibre_whole_view;
+require open emdash.native_fibre_precomp_context_before;
+
+symbol native_frame_precomp_func_path [W : Cat] (q r : τ (Obj W))
+ (a b : τ (Hom W q r)) (h : τ (Hom (Hom_cat W q r) a b))
+ : τ (@= (Functor
+    (Hom_cat (TotalOp_cat (@PathOut_cat W q)) (@pathout_obj W q r a) (@pathout_obj W q q (@id W q)))
+    (Hom_cat (TotalOp_cat (@PathOut_cat W q)) (@pathout_obj W q r b) (@pathout_obj W q q (@id W q))))
+    (@hom_precomp_along_func (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (@PathOut_cat W q))
+      (@native_represented_negative_frame W q r) (@pathout_obj W q q (@id W q)) b a
+      (@native_total_arrow_read (Hom_cat W q r) a b h))
+    (@hom_precomp_along_func (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (@PathOut_cat W q))
+      (@TotalOp_func (Hom_cat W q r) (@PathOut_cat W q) (@sigma_intro_tapp0_func W (@hom_ W W (@id_func W) q) r))
+      (@pathout_obj W q q (@id W q)) b a (@native_total_arrow_read (Hom_cat W q r) a b h)))
+≔ @eq_refl _ _;
+
+symbol native_frame_precomp_pair_path [W : Cat] (q r : τ (Obj W))
+ (a b : τ (Hom W q r)) (h : τ (Hom (Hom_cat W q r) a b))
+ : τ (@= (Obj (@native_fibre_incoming_total W q r b))
+    (@native_frame_precomp_value W q r a b h)
+    (@Struct_sigma (Obj (Hom_cat W q r)) (λ j : τ (Obj (Hom_cat W q r)), Obj (Hom_cat (Hom_cat W q r) j b)) a h))
+≔ @eq_trans _ _ _ _ (@native_frame_precomp_reframe_path W q r a b h)
+    (@native_fibre_precomp_path W q r a b h);
+
+// The proof-time comparison retains the actual higher cell.
+assertnot [W : Cat] (q r : τ (Obj W)) (a b : τ (Hom W q r))
+ (h k : τ (Hom (Hom_cat W q r) a b)) ⊢
+ @eq_refl _ (@native_frame_precomp_value W q r a b h)
+ : τ (@= (Obj (@native_fibre_incoming_total W q r b))
+    (@native_frame_precomp_value W q r a b h)
+    (@native_fibre_precomp_value W q r a b k));

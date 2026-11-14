@@ -1,0 +1,14 @@
+// Sufficient congruence under the same actual precomposition input.
+// This compares the complete functor and all endpoints. It is not
+// injectivity of precomposition, cancellation, or a runtime unfolding.
+unif_rule @hom_precomp_along_func $A $B $F $Z $W $X $h
+  ≡ @hom_precomp_along_func $A0 $B0 $G $Z0 $W0 $X0 $h
+  ↪ [ $A0 ≡ $A; $B0 ≡ $B; $G ≡ $F;
+      $Z0 ≡ $Z; $W0 ≡ $W; $X0 ≡ $X ];
+
+// The existing capped observation needs the same sufficient comparison
+// after projection has erased its whole functor. Retain both actual arrows.
+unif_rule @hom_precomp_along_fapp0 $A $B $F $Z $W $X $h $g
+  ≡ @hom_precomp_along_fapp0 $A0 $B0 $G $Z0 $W0 $X0 $h $g
+  ↪ [ $A0 ≡ $A; $B0 ≡ $B; $G ≡ $F;
+      $Z0 ≡ $Z; $W0 ≡ $W; $X0 ≡ $X ];

@@ -1,0 +1,42 @@
+/* The whole comparison must keep its prefix, unit, variance and input data. */
+require open emdash.native_fibre_precomp_native;
+
+// Correctly typed arbitrary prefix is not the represented Sigma evaluator.
+assertnot [W : Cat] (q r : τ (Obj W))
+ (H : τ (Functor
+    (TotalOp_cat (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q)))
+    (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q))))) ⊢
+ @eq_refl _ (@TotalOp_func (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q))
+    (@sigma_intro_tapp0_func W (@hom_ W W (@id_func W) q) r))
+ : τ (@= (Functor (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q))))
+    (@TotalOp_func (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q))
+      (@sigma_intro_tapp0_func W (@hom_ W W (@id_func W) q) r))
+    (@comp_cat_fapp0 _ _ _ H
+      (@TotalOp_func (Hom_cat W q r)
+        (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q))
+        (@hom_int_precomp_tele_func W W (@id_func W) r q))));
+
+// Evaluation at an arbitrary endomorphism cannot use evaluation-at-identity.
+assertnot [W : Cat] (q r : τ (Obj W)) (t : τ (Hom W r r)) ⊢
+ @eq_refl _ (@TotalOp_func (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q))
+    (@sigma_intro_tapp0_func W (@hom_ W W (@id_func W) q) r))
+ : τ (@= (Functor (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q))))
+    (@TotalOp_func (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q))
+      (@sigma_intro_tapp0_func W (@hom_ W W (@id_func W) q) r))
+    (@comp_cat_fapp0 _ _ _
+      (@native_frame_negative_sigma_curve W (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q) r t)
+      (@TotalOp_func (Hom_cat W q r)
+        (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q))
+        (@hom_int_precomp_tele_func W W (@id_func W) r q))));
+
+// This remains a proof-time comparison, not a runtime whole-map fold.
+assertnot [W : Cat] (q r : τ (Obj W)) ⊢
+ @native_represented_negative_frame W q r
+ ≡ @TotalOp_func (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q))
+     (@sigma_intro_tapp0_func W (@hom_ W W (@id_func W) q) r);
+
+// Dimension-one reversal is not silently substituted for total duality.
+assertnot [W : Cat] (q r : τ (Obj W)) ⊢
+ @Op_func (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q))
+    (@sigma_intro_tapp0_func W (@hom_ W W (@id_func W) q) r)
+ : τ (Functor (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q))));

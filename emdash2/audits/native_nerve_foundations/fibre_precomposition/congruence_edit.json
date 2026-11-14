@@ -1,0 +1,6 @@
+{
+  "baseCoreSha256": "815018d54910d710be9399e70df348aeb90975939e784da4fc5e84d6a0b95beb",
+  "candidateCoreSha256": "6c3f211e8984c414db45c7078560a945bd1e88555ff716f307b68b45fa4621a0",
+  "anchor": "// Proof-time raw-composition reading of the stable precomposition point head.\n",
+  "insert": "congruence_owner.lpfragment"
+}
