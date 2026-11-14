@@ -1,0 +1,17 @@
+/* The recovered coefficient inverse agrees with the original recursive
+   positive decoder as a whole transformation, not only at each C. */
+require open emdash.native_comparison_coefficient_naturality;
+
+symbol native_augmented_decoder_positive_agreement (n : τ Nat_grpd)
+ : τ (@= (Hom NativeSimplexCoefficientCat
+      (native_oplax_diagram_coeff (native_positive_join_shape n)) (native_simplex_positive_coeff n))
+    (native_augmented_decoder_coefficient (succ (succ n))) (native_positive_join_decoder n))
+≔ @omega_equiv_candidate_left_to_right NativeSimplexCoefficientCat
+    (native_simplex_positive_coeff n) (native_oplax_diagram_coeff (native_positive_join_shape n))
+    (native_positive_join_encoder n)
+    (native_augmented_decoder_coefficient (succ (succ n))) (native_positive_join_decoder n)
+    (@pointwise_cart_left_law Cat_cart Cat_cart
+      (native_simplex_positive_coeff n) (native_oplax_diagram_coeff (native_positive_join_shape n))
+      (native_positive_join_encoder n) (native_augmented_encoder_inverse_data (succ (succ n))))
+    (sigma_Snd (native_simplex_coefficient_laws_from_core
+      native_walking_coefficient_laws native_terminal_join_coefficient_laws n));

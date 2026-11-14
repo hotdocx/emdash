@@ -13,6 +13,21 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF comparison coefficient covariance, 2026-11-13: the [qualified comparison](../emdash2/audits/native_nerve_foundations/simplex_core/comparison_coefficients/README.md)
+derives encoder and decoder naturality as whole functors on Cart(A,B) at
+every internal augmented vertex count. The recovered positive decoder agrees
+with the original whole recursive coefficient map by inverse uniqueness.
+The empty boundary and inverse coefficient reuse the selected strict-forward
+core and actual original inverse data. Runtime observations use the existing
+underlying view; canonical-view agreement is proof-time. A generic helper
+with explicit composition endpoints resolves the recorded Cat_cart/Cat_cat
+inference failure without changing maps or adding computation rules.
+The 254-input scope passes in 567.530s / 1,389,844 KiB at 1200s/2GiB, retaining
+all 244 parent inputs, Ω and the exact warning inventory. Its parent import
+takes 566.33s; the new proof/consumer import is below 0.5s. Next qualify the
+whole indexed coefficient-decoder owner and inverse covariance; cubical reuse,
+raw-action, required degeneracy and production/frontend gates remain open.
+
 NF indexed coefficient assembly, 2026-11-13: the [whole coefficient layer](../emdash2/audits/native_nerve_foundations/simplex_core/coefficient_assembly/README.md)
 qualifies native/geometric coefficient functors into
 Cart(Op(SemiDeltaPlus),Cat_cart), with original level projections and derived

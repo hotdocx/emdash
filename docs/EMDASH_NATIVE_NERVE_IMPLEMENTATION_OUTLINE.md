@@ -16,15 +16,30 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
 | Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. | Coefficient/profile assembly, remaining raw higher-action diagnostics, required degeneracies and production qualification. |
-| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked. Whole coefficient face comparison, both complete index-Hom comparisons, geometric coherence and empty augmentation are checked. A fixed-C whole augmented indexed inverse package is qualified on declared family/decoder interfaces and the selected strict-forward core, preserving the original level maps and higher data. | Comparison/inverse covariance in the coefficient category (whole indexed coefficient maps, level action and face naturality are checked); required degeneracies, raw-action diagnostics and production qualification. |
+| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked. Whole coefficient face comparison, both complete index-Hom comparisons, geometric coherence and empty augmentation are checked. A fixed-C whole augmented indexed inverse package is qualified on declared family/decoder interfaces and the selected strict-forward core, preserving the original level maps and higher data. | Whole indexed comparison/inverse covariance (the degreewise whole coefficient-Hom comparisons and whole indexed coefficient maps are checked); required degeneracies, raw-action diagnostics and production qualification. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
-Next coefficient slice: qualify covariance of the comparison/inverse package
-under the indexed maps induced by a strict coefficient functor. The augmented
-simplicial whole coefficient maps, level actions and whole face naturality on
+Next coefficient slice: qualify the whole indexed coefficient-decoder owner
+and covariance of its retained inverse. The augmented simplicial whole
+coefficient maps, face naturality and degreewise comparison naturality on
 Cart(A,B) are checked. Reuse the applicable construction for cubes. Keep the admitted
 parameter profile and remaining actual-action/readback obligations explicit;
 required degeneracies and production/frontend qualification remain open.
+
+NF comparison coefficient covariance, 2026-11-13: the [qualified comparison](../emdash2/audits/native_nerve_foundations/simplex_core/comparison_coefficients/README.md)
+derives encoder and decoder naturality as whole functors on Cart(A,B) at
+every internal augmented vertex count. The recovered positive decoder agrees
+with the original whole recursive coefficient map by inverse uniqueness.
+The empty boundary and inverse coefficient reuse the selected strict-forward
+core and actual original inverse data. Runtime observations use the existing
+underlying view; canonical-view agreement is proof-time. A generic helper
+with explicit composition endpoints resolves the recorded Cat_cart/Cat_cat
+inference failure without changing maps or adding computation rules.
+The 254-input scope passes in 567.530s / 1,389,844 KiB at 1200s/2GiB, retaining
+all 244 parent inputs, Ω and the exact warning inventory. Its parent import
+takes 566.33s; the new proof/consumer import is below 0.5s. Next qualify the
+whole indexed coefficient-decoder owner and inverse covariance; cubical reuse,
+raw-action, required degeneracy and production/frontend gates remain open.
 
 NF indexed coefficient assembly, 2026-11-13: the [whole coefficient layer](../emdash2/audits/native_nerve_foundations/simplex_core/coefficient_assembly/README.md)
 qualifies native/geometric coefficient functors into

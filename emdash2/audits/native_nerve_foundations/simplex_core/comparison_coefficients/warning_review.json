@@ -1,0 +1,27 @@
+{
+  "schema": "emdash-native-comparison-coefficient-warning-review-v1",
+  "parentReceipt": "20261113T235110Z-8316f65bcba2446cac51c1826fbafb65",
+  "qualificationReceipt": "20261114T004906Z-914d6f55b65046dd813f331d71dd54da",
+  "focusedReceipt": "20261114T004535Z-1ab4b589f3614dd1b53e264a2ae5c595",
+  "failedReceipts": [
+    "20261114T001429Z-cb23a9e66c8d4b99869713d794932226",
+    "20261114T003225Z-8f6511044a014036bfb1e394fb3fa315"
+  ],
+  "parentInputCount": 244,
+  "qualificationInputCount": 254,
+  "allParentInputsRetainedUnchanged": true,
+  "categories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 2954
+  },
+  "sameAsParent": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locations": true,
+    "parser_issues": true
+  },
+  "newRewriteOrUnificationRules": 0,
+  "newStructuralConstants": 0,
+  "interpretation": "Derived coefficient-Hom covariance at every internal vertex count, relative to the selected strict-forward inverse core. Runtime inverse observations use the existing explicit underlying view; canonical classifier-view agreement is proof-time only. The recovered positive decoder agrees with the original whole coefficient transformation. No component extensionality or whole indexed comparison covariance is asserted."
+}

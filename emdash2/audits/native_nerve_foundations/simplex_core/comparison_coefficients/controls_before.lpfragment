@@ -1,0 +1,20 @@
+/* The new coefficients retain the original decoder and its complete action. */
+require open emdash.native_comparison_coefficient_naturality;
+
+assert [C : Cat] (m : τ Nat_grpd)
+ (x y : τ (Obj (geometric_augmented_simplex_cat C m))) ⊢
+ @fapp1_func _ _
+   (@tapp0_fapp0 Cat_cart Cat_cart _ _ C
+     (@strict_transfor _ _ _ _ (native_augmented_decoder_coefficient m))) x y
+ ≡ @fapp1_func _ _ (native_augmented_simplex_decode C m) x y;
+
+assertnot [A B : Cat] (m : τ Nat_grpd)
+ (H : τ (Functor (Functor_cart_cat A B)
+   (Functor_cart_cat (native_augmented_simplex_cat A m) (geometric_augmented_simplex_cat B m)))) ⊢
+ native_augmented_encode_coefficient_hom_path A B m
+ : τ (@= (Functor (Functor_cart_cat A B)
+     (Functor_cart_cat (native_augmented_simplex_cat A m) (geometric_augmented_simplex_cat B m)))
+   (@comp_cat_fapp0 _ _ _
+     (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart)
+       (native_augmented_simplex_cat A m) (native_augmented_simplex_cat B m) (geometric_augmented_simplex_cat B m)
+       (native_augmented_simplex_encode B m)) (native_augmented_level_map_func m A B)) H);

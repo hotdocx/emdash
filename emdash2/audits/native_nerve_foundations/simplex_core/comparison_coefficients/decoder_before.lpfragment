@@ -1,0 +1,55 @@
+/* Recover a whole decoder coefficient using the selected strict-forward
+   inverse core. Every component is the original decoder, not a new choice.
+   The equality arguments below belong to derived inverse evidence only. */
+require open emdash.native_augmented_encoder_coefficient;
+
+symbol native_augmented_encoder_inverse_data (m : τ Nat_grpd)
+ : τ (@StrictTransfPointwiseOmegaAlong Cat_cart Cat_cart
+    (native_augmented_level_coeff m) (geometric_augmented_level_coeff m)
+    (@strict_transfor _ _ _ _ (native_augmented_encoder_coefficient m)))
+≔ λ C : Cat,
+    let e ≔ @tapp0_fapp0 Cat_cart Cat_cart _ _ C
+      (@strict_transfor _ _ _ _ (native_augmented_encoder_coefficient m)) in
+    @omega_equiv_along_intro Cat_cart (native_augmented_simplex_cat C m) (geometric_augmented_simplex_cat C m)
+      e (native_augmented_simplex_decode C m) (native_augmented_simplex_decode C m)
+      (@eq_trans _ _ _ _
+        (@native_cart_valued_composition_path Cat_cart (@id_func Cat_cart)
+          (native_augmented_simplex_cat C m) (geometric_augmented_simplex_cat C m) (native_augmented_simplex_cat C m)
+          (native_augmented_simplex_decode C m) e)
+        (@eq_trans _ _ _ _
+          (@native_join_postcompose_comparison Cat_cat (native_augmented_simplex_cat C m)
+            (geometric_augmented_simplex_cat C m) (native_augmented_simplex_cat C m)
+            (native_augmented_simplex_decode C m) _ _ (native_augmented_encoder_component_path C m))
+          (sigma_Fst (native_augmented_simplex_laws C m))))
+      (@eq_trans _ _ _ _
+        (@native_cart_valued_composition_path Cat_cart (@id_func Cat_cart)
+          (geometric_augmented_simplex_cat C m) (native_augmented_simplex_cat C m) (geometric_augmented_simplex_cat C m)
+          e (native_augmented_simplex_decode C m))
+        (@eq_trans _ _ _ _
+          (@native_join_precompose_comparison Cat_cat (geometric_augmented_simplex_cat C m)
+            (native_augmented_simplex_cat C m) (geometric_augmented_simplex_cat C m)
+            (native_augmented_simplex_decode C m) _ _ (native_augmented_encoder_component_path C m))
+          (sigma_Snd (native_augmented_simplex_laws C m))));
+
+symbol native_augmented_decoder_coefficient (m : τ Nat_grpd)
+ : τ (@StrictTransfor Cat_cart Cat_cart (geometric_augmented_level_coeff m) (native_augmented_level_coeff m))
+≔ @pointwise_cart_left_inverse Cat_cart Cat_cart
+    (native_augmented_level_coeff m) (geometric_augmented_level_coeff m)
+    (native_augmented_encoder_coefficient m) (native_augmented_encoder_inverse_data m);
+
+symbol native_augmented_decoder_component_path (C : Cat) (m : τ Nat_grpd)
+ : τ (@= (Functor (geometric_augmented_simplex_cat C m) (native_augmented_simplex_cat C m))
+    (@tapp0_fapp0 Cat_cart Cat_cart _ _ C
+      (@strict_transfor _ _ _ _ (native_augmented_decoder_coefficient m))) (native_augmented_simplex_decode C m))
+≔ @eq_refl _ _;
+
+symbol native_augmented_comparison_coefficient_equivalence (m : τ Nat_grpd)
+ : τ (@OmegaEquivAlong NativeSimplexCoefficientCat (native_augmented_level_coeff m)
+      (geometric_augmented_level_coeff m) (native_augmented_encoder_coefficient m))
+≔ @pointwise_cart_omega_along Cat_cart Cat_cart
+    (native_augmented_level_coeff m) (geometric_augmented_level_coeff m)
+    (native_augmented_encoder_coefficient m) (native_augmented_encoder_inverse_data m);
+
+assert (m : τ Nat_grpd) [C : Cat] ⊢
+ @tapp0_fapp0 Cat_cart Cat_cart _ _ C
+   (@strict_transfor _ _ _ _ (native_augmented_decoder_coefficient m)) ≡ native_augmented_simplex_decode C m;

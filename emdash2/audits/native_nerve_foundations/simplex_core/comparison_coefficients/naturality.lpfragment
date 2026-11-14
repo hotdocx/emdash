@@ -1,0 +1,53 @@
+/* Whole parameter-Hom covariance of both original level comparisons.
+   Actual strict transformations of coefficient functors remain visible. */
+require open emdash.native_augmented_decoder_coefficient;
+
+
+symbol native_augmented_encode_coefficient_hom_path (A B : Cat) (m : τ Nat_grpd)
+ : τ (@= (Functor (Functor_cart_cat A B) (Functor_cart_cat (native_augmented_simplex_cat A m) (geometric_augmented_simplex_cat B m)))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart) (native_augmented_simplex_cat A m) (native_augmented_simplex_cat B m) (geometric_augmented_simplex_cat B m)
+        (native_augmented_simplex_encode B m))
+      (native_augmented_level_map_func m A B))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart) (geometric_augmented_simplex_cat B m) (native_augmented_simplex_cat A m) (geometric_augmented_simplex_cat A m)
+        (native_augmented_simplex_encode A m))
+      (geometric_augmented_level_map_func m A B)))
+≔ native_coefficient_reference_hom_path (native_augmented_level_coeff m) (geometric_augmented_level_coeff m)
+    (native_augmented_encoder_coefficient m) A B
+    (native_augmented_simplex_encode A m) (native_augmented_simplex_encode B m)
+    (native_augmented_encoder_component_path A m) (native_augmented_encoder_component_path B m);
+
+symbol native_augmented_encode_coefficient_path [A B : Cat] (F : τ (Functor A B)) (m : τ Nat_grpd)
+ : τ (@= (Functor (native_augmented_simplex_cat A m) (geometric_augmented_simplex_cat B m))
+    (@comp_cat_fapp0 _ _ _ (native_augmented_simplex_encode B m) (@native_augmented_level_map A B m F))
+    (@comp_cat_fapp0 _ _ _ (@geometric_augmented_level_map A B m F) (native_augmented_simplex_encode A m)))
+≔ @eq_ap (Functor (Functor_cart_cat A B) (Functor_cart_cat (native_augmented_simplex_cat A m) (geometric_augmented_simplex_cat B m)))
+    (Functor (native_augmented_simplex_cat A m) (geometric_augmented_simplex_cat B m))
+    (λ H, @fapp0 (Functor_cart_cat A B) (Functor_cart_cat (native_augmented_simplex_cat A m) (geometric_augmented_simplex_cat B m)) H F)
+    _ _ (native_augmented_encode_coefficient_hom_path A B m);
+
+
+symbol native_augmented_decode_coefficient_hom_path (A B : Cat) (m : τ Nat_grpd)
+ : τ (@= (Functor (Functor_cart_cat A B) (Functor_cart_cat (geometric_augmented_simplex_cat A m) (native_augmented_simplex_cat B m)))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart) (geometric_augmented_simplex_cat A m) (geometric_augmented_simplex_cat B m) (native_augmented_simplex_cat B m)
+        (native_augmented_simplex_decode B m))
+      (geometric_augmented_level_map_func m A B))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart) (native_augmented_simplex_cat B m) (geometric_augmented_simplex_cat A m) (native_augmented_simplex_cat A m)
+        (native_augmented_simplex_decode A m))
+      (native_augmented_level_map_func m A B)))
+≔ native_coefficient_reference_hom_path (geometric_augmented_level_coeff m) (native_augmented_level_coeff m)
+    (native_augmented_decoder_coefficient m) A B
+    (native_augmented_simplex_decode A m) (native_augmented_simplex_decode B m)
+    (native_augmented_decoder_component_path A m) (native_augmented_decoder_component_path B m);
+
+symbol native_augmented_decode_coefficient_path [A B : Cat] (F : τ (Functor A B)) (m : τ Nat_grpd)
+ : τ (@= (Functor (geometric_augmented_simplex_cat A m) (native_augmented_simplex_cat B m))
+    (@comp_cat_fapp0 _ _ _ (native_augmented_simplex_decode B m) (@geometric_augmented_level_map A B m F))
+    (@comp_cat_fapp0 _ _ _ (@native_augmented_level_map A B m F) (native_augmented_simplex_decode A m)))
+≔ @eq_ap (Functor (Functor_cart_cat A B) (Functor_cart_cat (geometric_augmented_simplex_cat A m) (native_augmented_simplex_cat B m)))
+    (Functor (geometric_augmented_simplex_cat A m) (native_augmented_simplex_cat B m))
+    (λ H, @fapp0 (Functor_cart_cat A B) (Functor_cart_cat (geometric_augmented_simplex_cat A m) (native_augmented_simplex_cat B m)) H F)
+    _ _ (native_augmented_decode_coefficient_hom_path A B m);

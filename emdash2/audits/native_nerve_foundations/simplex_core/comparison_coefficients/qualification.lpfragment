@@ -1,0 +1,3 @@
+/* Preserve the full parent scope before checking the new covariance. */
+require open emdash.native_indexed_coefficient_qualification;
+require open emdash.native_comparison_coefficient_controls;
