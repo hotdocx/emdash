@@ -1,0 +1,12 @@
+require open emdash.native_identity_projection_reference;
+flag "print_implicits" on;
+flag "print_domains" off;
+print strict_transfor;
+print native_identity_actual;
+print native_identity_reference;
+compute λ A : Cat, λ B : Cat, λ C : Cat,
+ λ F : τ (Functor A B), λ G : τ (Functor B C),
+ @native_identity_actual A B C F G;
+compute λ A : Cat, λ B : Cat, λ C : Cat,
+ λ F : τ (Functor A B), λ G : τ (Functor B C),
+ @native_identity_reference A B C F G;

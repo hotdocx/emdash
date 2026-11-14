@@ -1,0 +1,9 @@
+{
+  "schema": "emdash-classified-identity-emission-v1",
+  "receipt": "20261114T134904Z-f7e27cb17c5745d495fd604cceea2557",
+  "rule": "rule @strict_transfor $0 $1 $2 $3 (id (Functor_cart_cat $A $B) $F) ↪ id (Functor_cat $0 $1) $2",
+  "reading": "Matching recognizes the typed identity without repeating caller annotations. The elaborated RHS uses the public source endpoint, preserving the established identity convention. The stable precomposition view is not rewritten to raw composition.",
+  "parentReceipt": "20261114T134312Z-1739c8666cb3480d9bb78dc2cd1b7dd0",
+  "parentResult": "The unchanged parent leaves strict_transfor applied to the compatible-view identity stuck.",
+  "comparison": "The earlier failed assertion demanded the raw-composite identity as runtime normal form; the accepted controls use the public-source identity and compare the raw-composite presentation only by typed reflexivity."
+}

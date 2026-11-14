@@ -1,0 +1,4 @@
+require open emdash.native_identity_projection_reference;
+
+assertnot [A B C : Cat] (F : τ (Functor A B)) (G : τ (Functor B C)) ⊢
+ @native_identity_actual A B C F G ≡ @native_identity_reference A B C F G;

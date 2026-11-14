@@ -1,0 +1,4 @@
+// The typed identity payload owns its actual mapping category and functor.
+// Inferred caller annotations may be compatible proof-time presentations.
+rule @strict_transfor _ _ _ _ (@id (Functor_cart_cat $A $B) $F)
+  ↪ @id (Functor_cat $A $B) $F;

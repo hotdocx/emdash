@@ -1,0 +1,38 @@
+require open emdash.native_identity_projection_reference;
+
+assert [A B C : Cat] (F : τ (Functor A B)) (G : τ (Functor B C)) ⊢
+ @native_identity_actual A B C F G ≡ @id (Functor_cat A C) (@native_identity_endpoint A B C F G);
+
+// Whole inclusion action reaches the same existing identity owner.
+assert [A B C : Cat] (F : τ (Functor A B)) (G : τ (Functor B C)) ⊢
+ @fapp0 _ _
+   (@fapp1_func (Functor_cart_cat A C) (Functor_cat A C) (Functor_cart_include A C)
+     (@native_identity_endpoint A B C F G) (@native_identity_endpoint A B C F G))
+   (@id (Functor_cart_cat A C) (@comp_cat_fapp0 A B C G F))
+ ≡ @id (Functor_cat A C) (@native_identity_endpoint A B C F G);
+
+assert [A B C : Cat] (F : τ (Functor A B)) (G : τ (Functor B C))
+ (x : τ (Obj A)) ⊢
+ @tapp0_fapp0 A C (@native_identity_endpoint A B C F G)
+   (@native_identity_endpoint A B C F G) x (@native_identity_actual A B C F G)
+ ≡ @id C (@fapp0 A C (@native_identity_endpoint A B C F G) x);
+
+// Identity naturality does not make the transported input arrow constant.
+assert [A B C : Cat] (F : τ (Functor A B)) (G : τ (Functor B C))
+ [x y : τ (Obj A)] (p : τ (Hom A x y)) ⊢
+ @tapp1_fapp0 A C (@native_identity_endpoint A B C F G)
+   (@native_identity_endpoint A B C F G) x y (@native_identity_actual A B C F G) p
+ ≡ @fapp1_fapp0 A C (@native_identity_endpoint A B C F G) x y p;
+
+// The alternative payload presentation is a whole proof-time comparison,
+// not a new runtime normal form for the stable precomposition endpoint.
+symbol native_identity_reference_path [A B C : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor B C))
+ : τ (@= (@Transf A C (@native_identity_endpoint A B C F G)
+      (@native_identity_endpoint A B C F G))
+    (@native_identity_actual A B C F G) (@native_identity_reference A B C F G))
+≔ @eq_refl _ _;
+
+flag "print_implicits" on;
+flag "print_domains" off;
+print strict_transfor;

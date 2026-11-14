@@ -1,0 +1,4 @@
+// Recognize the classified identity without matching redundant annotations.
+// Elaboration retains the usual identity at the public source endpoint.
+rule @strict_transfor _ _ _ _ (@id (Functor_cart_cat $A $B) $F)
+  ↪ @id (Functor_cat $A $B) $F;

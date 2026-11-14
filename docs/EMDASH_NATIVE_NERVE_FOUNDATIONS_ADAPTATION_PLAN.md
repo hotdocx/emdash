@@ -13,6 +13,25 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF classified-identity review, 2026-11-14: the [identity-inclusion review](../emdash2/audits/native_nerve_foundations/classified_identity_projection/README.md)
+confirms through parent inspection that the existing stable endpoint view
+admits an identity which remains stuck. Removing the repeated annotation
+patterns computes it at the public source endpoint, preserving the existing
+identity convention. Whole inclusion, component, arrow-action, typed comparison
+and rejection controls pass (110.758s); the earlier raw-composite runtime
+expectation is retained as a failed test. The native theorem advances beyond
+that identity but remains unproved (226.177s / 1,608,376 KiB, 450s/2GiB).
+The complete 440-input scope passes in 559.905s / 1,360,764 KiB at 1200s/2GiB,
+retaining every parent input except the core and preserving Ω. Both product
+projection overlap comparisons pass separately (131.212s / 315,344 KiB)
+through existing whole units, without runtime pair eta or a commuting rule.
+Final-source normalization completes in 315.438s / 1,421,128 KiB at 2GiB
+(7.93s normalization), reducing the residual from 16,554 to 7,416 bytes without
+closing the theorem. The next first term is the Hom action of
+sigma_pullback_total_func on a Sigma-tagged identity. Inspect its actual source
+and endpoints; retain genuine identity discriminators. Later dual Const_transf
+action, whole-index/raw reconstruction and integration gates remain open.
+
 NF horizontal higher-duality review, 2026-11-14: the [composition/inclusion review](../emdash2/audits/native_nerve_foundations/cartesian_horizontal_action/README.md)
 checks the generalized Cartesian inclusion but finds that it alone leaves the
 raw equation unchanged. The higher-dual composition reference m_R(A)=O(m_A)

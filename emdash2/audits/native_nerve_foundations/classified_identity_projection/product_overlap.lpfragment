@@ -1,0 +1,43 @@
+/* Product overlaps read through the existing whole inclusion and unit laws. */
+require open emdash.native_identity_projection_controls;
+
+symbol native_identity_inclusion_unit [K C : Cat] (H : τ (Functor K C))
+ : τ (@= (@Transf K C H H)
+    (@strict_transfor K C H H (@id (Functor_cart_cat K C) H))
+    (@id (Functor_cat K C) H))
+≔ @eq_refl _ _;
+
+symbol native_identity_functor_unit [X Y : Cat] (F : τ (Functor X Y)) (x : τ (Obj X))
+ : τ (@= (Obj (Hom_cat Y (fapp0 F x) (fapp0 F x)))
+    (@fapp1_fapp0 X Y F x x (@id X x)) (@id Y (fapp0 F x)))
+≔ @eq_refl _ _;
+
+symbol native_identity_product_left [K A B : Cat]
+ (H : τ (Functor K (Product_cat A B)))
+ : τ (@= (@Transf K A (sigma_Fst H) (sigma_Fst H))
+    (sigma_Fst (@strict_transfor K (Product_cat A B) H H
+      (@id (Functor_cart_cat K (Product_cat A B)) H)))
+    (@id (Functor_cat K A) (sigma_Fst H)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (@Transf K (Product_cat A B) H H)
+      (@Transf K A (sigma_Fst H) (sigma_Fst H))
+      (λ U : τ (@Transf K (Product_cat A B) H H), sigma_Fst U)
+      _ _ (@native_identity_inclusion_unit K (Product_cat A B) H))
+    (@native_identity_functor_unit
+      (Product_cat (Functor_cat K A) (Functor_cat K B)) (Functor_cat K A)
+      (@Product_projL_func (Functor_cat K A) (Functor_cat K B)) H);
+
+symbol native_identity_product_right [K A B : Cat]
+ (H : τ (Functor K (Product_cat A B)))
+ : τ (@= (@Transf K B (sigma_Snd H) (sigma_Snd H))
+    (sigma_Snd (@strict_transfor K (Product_cat A B) H H
+      (@id (Functor_cart_cat K (Product_cat A B)) H)))
+    (@id (Functor_cat K B) (sigma_Snd H)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (@Transf K (Product_cat A B) H H)
+      (@Transf K B (sigma_Snd H) (sigma_Snd H))
+      (λ U : τ (@Transf K (Product_cat A B) H H), sigma_Snd U)
+      _ _ (@native_identity_inclusion_unit K (Product_cat A B) H))
+    (@native_identity_functor_unit
+      (Product_cat (Functor_cat K A) (Functor_cat K B)) (Functor_cat K B)
+      (@Product_projR_func (Functor_cat K A) (Functor_cat K B)) H);

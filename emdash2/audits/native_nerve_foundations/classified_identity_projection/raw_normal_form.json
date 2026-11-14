@@ -1,0 +1,20 @@
+{
+  "schema": "emdash-classified-identity-normal-form-v1",
+  "receipt": "20261114T142530Z-f7392a7de6334bfda09ce8806963cbbb",
+  "inputCount": 62,
+  "normalFormSha256": "0df00cdb7851920f454723a2886385e850406d83d8bb8836d41d65e78dc1e541",
+  "normalFormBytes": 7416,
+  "isOriginalFiller": false,
+  "previousNormalFormReceipt": "20261114T125849Z-32cf62a5ef2646e891ffd2bcd48ef074",
+  "previousNormalFormBytes": 16554,
+  "normalizationCommandSeconds": 7.93,
+  "remainingHeads": {
+    "comp_prod_fapp1_fapp0": 1,
+    "tapp0_fapp0": 1,
+    "tapp1_fapp0": 1,
+    "fdapp1_int_presheaf_arrow": 1,
+    "Const_transf": 1
+  },
+  "nextOwner": "The first normalized residual is fapp1_fapp0 of the Hom action of sigma_pullback_total_func applied to an identity tagged by a Sigma category. Inspect its actual source and endpoint annotations and the existing Sigma-Hom/duality views. Do not indiscriminately erase source/endpoint guards of generic functor identity rules. Later dual mapping of Const_transf remains separate.",
+  "resourceBoundary": "315.438s / 1421128 KiB under 450s/2GiB, with unchanged serial, file, SR and no-swap safeguards. The parent normalization used 3GiB; measured recent peaks justified returning this changed diagnostic to the normal memory cap. No defaults or named profiles changed."
+}

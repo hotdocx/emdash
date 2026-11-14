@@ -1,0 +1,93 @@
+{
+  "schema": "emdash-classified-identity-warning-review-v1",
+  "localBeforeReceipt": "20261114T131925Z-68f274ffa9264d85ab2bc03656b19cef",
+  "localAfterReceipt": "20261114T134904Z-f7e27cb17c5745d495fd604cceea2557",
+  "localCategories": {
+    "replaceable pattern variable": 176,
+    "unjoinable critical pair": 2047
+  },
+  "addedFamilies": [
+    {
+      "heads": [
+        "sigma_Fst",
+        "strict_transfor"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "sigma_Snd",
+        "strict_transfor"
+      ],
+      "count": 1
+    }
+  ],
+  "removedFamilies": [],
+  "newLocations": {
+    "emdash3_2.lp:9776": 1,
+    "emdash3_2.lp:9937": 1,
+    "emdash3_2.lp:9939": 1
+  },
+  "removedMappedLocations": {},
+  "unmappedOldLocations": [
+    [
+      "emdash3_2.lp:9774",
+      1
+    ]
+  ],
+  "lineEdits": [
+    {
+      "kind": "replace",
+      "beforeStart": 9774,
+      "beforeCount": 1,
+      "afterStart": 9774,
+      "afterCount": 3
+    }
+  ],
+  "parserIssues": {},
+  "review": "The identity payload remains a Cartesian mapping-category identity. Only redundant outer annotation patterns are relaxed. The emitted rule retains the public source identity; the raw-composite identity is compared only at proof time. Whole inclusion, component and higher input-arrow observations pass, along with nonidentity and incompatible-annotation rejection. No global confluence claim.",
+  "coupledStatus": "passed-fresh",
+  "coupledReceipt": "20261114T141021Z-ef3e195cc0184a77ac848820d167007c",
+  "parentReceipt": "20261114T124632Z-bb13da785a1141e5ad1616108ef76ce8",
+  "parentInputCount": 437,
+  "coupledInputCount": 440,
+  "changedParentInputs": [
+    "emdash3_2.lp"
+  ],
+  "coupledCategories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 3012
+  },
+  "coupledAddedFamilies": [
+    {
+      "heads": [
+        "sigma_Fst",
+        "strict_transfor"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "sigma_Snd",
+        "strict_transfor"
+      ],
+      "count": 1
+    }
+  ],
+  "coupledRemovedFamilies": [],
+  "coupledNewLocations": {
+    "emdash3_2.lp:9937": 1,
+    "emdash3_2.lp:9939": 1
+  },
+  "coupledRemovedMappedLocations": {},
+  "changedOwnerLocationMap": {
+    "before": 9774,
+    "after": 9776
+  },
+  "coupledParserIssues": {},
+  "productOverlapReceipt": "20261114T142147Z-72ca8cb4615c421b8968b4a37391e704",
+  "productOverlapInputCount": 5,
+  "productOverlapReview": "Both product projections agree through the existing whole inclusion unit, equality action of the projection and the ordinary strict functor unit. The proofs handle an opaque product-valued functor. No runtime pair eta or projection commuting rule is added. The two new reports are qualified by these typed whole comparisons, not a global confluence claim.",
+  "rawNormalizationReceipt": "20261114T142530Z-f7392a7de6334bfda09ce8806963cbbb",
+  "rawBoundary": "The 7416-byte normalized result begins with an ordinary functor image of an identity, after the classified identity has computed. Category and endpoint guards must be reviewed against the actual source; this change does not justify relaxing generic identity discriminators."
+}

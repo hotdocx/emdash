@@ -1,0 +1,33 @@
+/* Identity inclusion with proof-time-compatible, stable endpoint views. */
+require open emdash.emdash3_2;
+
+symbol native_identity_endpoint [A B C : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor B C)) : τ (Functor A C)
+≔ @hom_precomp_along_fapp0 Cat_cat Cat_cat (@id_func Cat_cat) C A B F G;
+
+symbol native_identity_actual [A B C : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor B C))
+ : τ (@Transf A C (@native_identity_endpoint A B C F G)
+      (@native_identity_endpoint A B C F G))
+≔ @strict_transfor A C (@native_identity_endpoint A B C F G)
+    (@native_identity_endpoint A B C F G)
+    (@id (Functor_cart_cat A C) (@comp_cat_fapp0 A B C G F));
+
+symbol native_identity_reference [A B C : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor B C))
+ : τ (@Transf A C (@native_identity_endpoint A B C F G)
+      (@native_identity_endpoint A B C F G))
+≔ @id (Functor_cat A C) (@comp_cat_fapp0 A B C G F);
+
+// The two functor owners compare without one becoming the other's runtime form.
+assertnot [A B C : Cat] (F : τ (Functor A B)) (G : τ (Functor B C)) ⊢
+ @native_identity_endpoint A B C F G ≡ @comp_cat_fapp0 A B C G F;
+
+// An actual nonidentity classified transformation is not an identity payload.
+assertnot [A B : Cat] (F : τ (Functor A B)) (U : τ (@StrictTransfor A B F F)) ⊢
+ @strict_transfor A B F F U ≡ @id (Functor_cat A B) F;
+
+// Incompatible outer functor annotations remain rejected by typing.
+assertnot [A B : Cat] (F G : τ (Functor A B)) ⊢
+ @strict_transfor A B F F (@id (Functor_cart_cat A B) G)
+ : τ (@Transf A B F F);

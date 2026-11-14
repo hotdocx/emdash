@@ -1,0 +1,2 @@
+rule @strict_transfor $A $B $F $F (@id (Functor_cart_cat $A $B) $F)
+  ↪ @id (Functor_cat $A $B) $F;
