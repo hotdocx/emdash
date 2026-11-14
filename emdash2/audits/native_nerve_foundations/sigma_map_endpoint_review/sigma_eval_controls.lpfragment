@@ -1,0 +1,39 @@
+/* Match the derived whole higher action to the actual raw observation. */
+require open emdash.native_sigma_eval_higher;
+
+assert [K : Cat] (E D : τ (Catd K)) (k : τ (Obj K))
+ (u : τ (Obj (Fibre_cat E k)))
+ (U V : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ (theta : τ (Hom (Hom_cat (Functor_cart_cat K Cat_cart) E D) U V)) ⊢
+ fapp0 (@native_sigma_eval_hom_actual K E D k u U V) theta
+ ≡ @tapp0_fapp0 (@Sigma_cat K E) (@Sigma_cat K D) (@sigma_map_func K E D (@strict_transfor K Cat_cart E D U)) (@sigma_map_func K E D (@strict_transfor K Cat_cart E D V)) (Struct_sigma k u)
+   (@strict_transfor (@Sigma_cat K E) (@Sigma_cat K D) (@sigma_map_func K E D (@strict_transfor K Cat_cart E D U)) (@sigma_map_func K E D (@strict_transfor K Cat_cart E D V))
+     (@fapp1_fapp0 (Hom_cat (Functor_cart_cat K Cat_cart) E D) (Functor_cart_cat (@Sigma_cat K E) (@Sigma_cat K D))
+       (@fapp1_func (Functor_cart_cat K Cat_cart) Cat_cart (Sigma_coeff_func K) E D) U V theta));
+
+symbol native_sigma_eval_vertical_cell [K : Cat] (E D : τ (Catd K)) (k : τ (Obj K))
+ (u : τ (Obj (Fibre_cat E k)))
+ (U V : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ (theta : τ (Hom (Hom_cat (Functor_cart_cat K Cat_cart) E D) U V))
+ : τ (Obj (Hom_cat (@Sigma_cat K D) (fapp0 (@native_sigma_eval_curve K E D k u) U)
+     (fapp0 (@native_sigma_eval_curve K E D k u) V)))
+≔ @fapp1_fapp0 (Fibre_cat D k) (@Sigma_cat K D) (@sigma_intro_tapp0_func K D k)
+    (fapp0 (fapp0 (@Functor_cart_component_func K Cat_cart E D k) U) u) (fapp0 (fapp0 (@Functor_cart_component_func K Cat_cart E D k) V) u)
+    (@tapp0_fapp0 (Fibre_cat E k) (Fibre_cat D k) (fapp0 (@Functor_cart_component_func K Cat_cart E D k) U) (fapp0 (@Functor_cart_component_func K Cat_cart E D k) V) u
+      (@strict_transfor (Fibre_cat E k) (Fibre_cat D k) (fapp0 (@Functor_cart_component_func K Cat_cart E D k) U) (fapp0 (@Functor_cart_component_func K Cat_cart E D k) V)
+        (@fapp1_fapp0 (Hom_cat (Functor_cart_cat K Cat_cart) E D) (Functor_cart_cat (Fibre_cat E k) (Fibre_cat D k)) (@Functor_cart_component_func K Cat_cart E D k) U V theta)));
+
+assert [K : Cat] (E D : τ (Catd K)) (k : τ (Obj K))
+ (u : τ (Obj (Fibre_cat E k)))
+ (U V : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ (theta : τ (Hom (Hom_cat (Functor_cart_cat K Cat_cart) E D) U V)) ⊢
+ fapp0 (@native_sigma_eval_hom_expected K E D k u U V) theta
+ ≡ @native_sigma_eval_vertical_cell K E D k u U V theta;
+
+assertnot [K : Cat] (E D : τ (Catd K)) (k : τ (Obj K))
+ (u : τ (Obj (Fibre_cat E k)))
+ (U V : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ (theta : τ (Hom (Hom_cat (Functor_cart_cat K Cat_cart) E D) U V))
+ (omega : τ (Hom (Hom_cat (Functor_cart_cat K Cat_cart) E D) U V)) ⊢
+ fapp0 (@native_sigma_eval_hom_actual K E D k u U V) theta
+ ≡ fapp0 (@native_sigma_eval_hom_actual K E D k u U V) omega;

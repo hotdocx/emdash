@@ -1,0 +1,32 @@
+{
+  "schema": "emdash-native-sigma-endpoint-inspection-v1",
+  "sourceReceipt": "20261114T143802Z-cde57543ebf4425ab28db47a19993451",
+  "normalFormSha256": "7ccf3d6ee66eb42a91b30eefa258adc51130ef1ab61328dd337547865de6f121",
+  "sigmaMapBase": {
+    "bytes": 3658,
+    "sha256": "dc6f54979e589de5482aa9a183b0fbb5c47ce35dc2c08262dcd8bc7308f09d55",
+    "head": "CoAbove2_cat"
+  },
+  "sigmaMapFamily": {
+    "bytes": 15097,
+    "sha256": "befb9a7ddeb9f5dd3421ef009e52733bbc1cd28363ce1c04e0d00b524da90eaf",
+    "head": "@TotalOp_catd"
+  },
+  "sourceEndpoint": {
+    "bytes": 12484,
+    "sha256": "23f88cd68b28a6c17a78a1deffaf6a17bc06f726f3386e80f195495c9d070fb1",
+    "head": "@Struct_sigma"
+  },
+  "targetEndpoint": {
+    "bytes": 86512,
+    "sha256": "d355404ca845123617685c2cc396dfc995e62c4f1cc3a96ca30070d5209e952d",
+    "head": "@hom_precomp_along_fapp0"
+  },
+  "rawArrowBeforeIdentityRepair": {
+    "bytes": 1228752,
+    "sha256": "90354f7d1a9bc88d6c1f4a8c0e54d09131609e51b11e930e5cd93c65e71558a8",
+    "head": "@tapp0_fapp0"
+  },
+  "referenceSha256": "9ffcfb9b45e5e371009d7d65238deff907d6e8b242f2262e4483fa549b9c88c7",
+  "boundary": "Exact old normal-form subterm, checked against the current qualified source. Pair comparison is an experiment, not a supplied eta rule or a new operation."
+}

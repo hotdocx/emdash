@@ -1,0 +1,12 @@
+// Whole higher unit after the ordinary projection has selected this owner.
+// This joins fapp1(id) with the existing capped precomposition unit.
+rule @hom_precomp_along_fapp1_func $A $B $F $Z $X $X (@id $A $X) $g $h
+  ↪ @id_func (Hom_cat (Hom_cat $B (@fapp0 $A $B $F $X) $Z) $g $h);
+
+// The same whole/capped joins after total-source identity normalization.
+// lhs-audit: keep 1 -- total-dual source and its actual erased identity.
+rule @hom_precomp_along_fapp1_func (CoAbove2_cat (Op_cat $K)) $B $F $Z $X $X (@id $K $X) $g $h
+  ↪ @id_func (Hom_cat (Hom_cat $B (@fapp0 (TotalOp_cat $K) $B $F $X) $Z) $g $h);
+// lhs-audit: keep 1 -- companion of the same whole higher action.
+rule @hom_precomp_along_fapp1_fapp0 (CoAbove2_cat (Op_cat $K)) _ _ _ $X $X (@id $K $X) _ _ $alpha
+  ↪ $alpha;

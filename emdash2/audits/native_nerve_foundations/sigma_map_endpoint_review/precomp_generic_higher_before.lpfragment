@@ -1,0 +1,13 @@
+/* Check the whole higher projection before completing its unit join. */
+require open emdash.native_precomp_unit_reference;
+
+symbol native_precomp_higher_unit_reference [A B : Cat] (F : τ (Functor A B))
+ (Z : τ (Obj B)) (X : τ (Obj A)) (g h : τ (Hom B (fapp0 F X) Z))
+ : τ (Functor (Hom_cat (Hom_cat B (fapp0 F X) Z) g h)
+     (Hom_cat (Hom_cat B (fapp0 F X) Z) g h))
+≔ @hom_precomp_along_fapp1_func A B F Z X X (@id A X) g h;
+
+assertnot [A B : Cat] (F : τ (Functor A B))
+ (Z : τ (Obj B)) (X : τ (Obj A)) (g h : τ (Hom B (fapp0 F X) Z)) ⊢
+ @native_precomp_higher_unit_reference A B F Z X g h
+ ≡ @id_func (Hom_cat (Hom_cat B (fapp0 F X) Z) g h);

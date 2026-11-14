@@ -1,0 +1,14 @@
+{
+  "baseCoreSha256": "4a8258179ae24eb8178e08d49788d05ed5011c8a23384583bb07db498aecdbab",
+  "candidateCoreSha256": "9c730eb0e9e8cd5e55101f5114991dfd689072a1ecb4fb9e358aab2cefa59d59",
+  "insertions": [
+    {
+      "anchor": "// Strict default maps preserve contravariant accumulation. Both whole and\n",
+      "source": "precomp_owner.lpfragment"
+    },
+    {
+      "anchor": "// Identity 2-cell under precomposition maps to the identity at the stable\n",
+      "source": "precomp_higher_owner.lpfragment"
+    }
+  ]
+}

@@ -8,6 +8,27 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF Sigma endpoint/unit review, 2026-11-14: the [endpoint review](../emdash2/audits/native_nerve_foundations/sigma_map_endpoint_review/README.md)
+first finds erased total-dual identity tags in stable precomposition units.
+The whole/point/higher unit joins pass focused controls (101.203s), retaining
+actual source/endpoint guards and rejecting an unrelated shared-carrier
+identity. Typed duality/identity and accumulation overlaps pass (104.454s).
+The exact native endpoint reference now types; direct comparison with the pair
+of its projections still fails. The existing precomposition/composition view
+instead gives a checked semantic reference (182.767s), exposing the second Hom
+observation of Cartesian Sigma evaluation. Its whole higher comparison is
+then derived from the existing whole evaluator and generic functor-composition
+Hom action (160.272s); raw component and vertical-arrow readbacks retain the
+original higher input (119.849s). No Sigma eta, new coefficient declaration or
+operational equality payload is added. Full raw reconstruction remains
+unproved on this source (233.182s / 1,302,888 KiB). The 494-input coupled scope
+passes in 649.590s / 1,389,464 KiB (1200s/2GiB), retaining all 486 parent inputs,
+Ω and the composition diagnostic. Its 61 additional unit/duality/projection
+reports have the same typed local qualification; no downstream family is added.
+Applying the derived comparison to the full raw proof, required degeneracies
+and production/frontend integration remain open. The explicit normal-form
+sources are audit diagnostics, not new operational encodings.
+
 NF identity-transformation action, 2026-11-14: the [three-owner review](../emdash2/audits/native_nerve_foundations/identity_transfor_action/README.md)
 confirms that the existing types admit the alternative whole target, while
 whole/capped identity computation was blocked by repeated inferred

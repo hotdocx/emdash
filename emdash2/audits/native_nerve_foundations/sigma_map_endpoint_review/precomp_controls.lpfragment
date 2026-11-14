@@ -1,0 +1,56 @@
+require open emdash.native_precomp_unit_reference;
+
+assert [K B : Cat] (F : τ (Functor (TotalOp_cat K) B))
+ (Z : τ (Obj B)) (X : τ (Obj K)) ⊢
+ @hom_precomp_along_func (TotalOp_cat K) B F Z X X (@id K X)
+ ≡ @id_func (Hom_cat B (fapp0 F X) Z);
+
+assert [K B : Cat] (F : τ (Functor (TotalOp_cat K) B))
+ (Z : τ (Obj B)) (X : τ (Obj K)) (g : τ (Hom B (fapp0 F X) Z)) ⊢
+ @hom_precomp_along_fapp0 (TotalOp_cat K) B F Z X X (@id K X) g ≡ g;
+
+assert [K B : Cat] (F : τ (Functor (TotalOp_cat K) B))
+ (Z : τ (Obj B)) (X : τ (Obj K)) (g h : τ (Hom B (fapp0 F X) Z))
+ (alpha : τ (Hom (Hom_cat B (fapp0 F X) Z) g h)) ⊢
+ @hom_precomp_along_fapp1_fapp0 (TotalOp_cat K) B F Z X X (@id K X) g h alpha ≡ alpha;
+
+// An arbitrary base endomorphism is not the actual identity.
+assertnot [K B : Cat] (F : τ (Functor (TotalOp_cat K) B))
+ (Z : τ (Obj B)) (X : τ (Obj K)) (p : τ (Hom K X X)) ⊢
+ @hom_precomp_along_func (TotalOp_cat K) B F Z X X p
+ ≡ @id_func (Hom_cat B (fapp0 F X) Z);
+
+// Arrow and higher-cell data remain present away from the selected unit.
+assertnot [K B : Cat] (F : τ (Functor (TotalOp_cat K) B))
+ (Z : τ (Obj B)) (X : τ (Obj K)) (p : τ (Hom K X X)) (g h : τ (Hom B (fapp0 F X) Z)) ⊢
+ @hom_precomp_along_fapp0 (TotalOp_cat K) B F Z X X p g
+ ≡ @hom_precomp_along_fapp0 (TotalOp_cat K) B F Z X X p h;
+
+// The ordinary whole higher join and its total-source presentation.
+assert [A B : Cat] (F : τ (Functor A B))
+ (Z : τ (Obj B)) (X : τ (Obj A)) (g h : τ (Hom B (fapp0 F X) Z)) ⊢
+ @hom_precomp_along_fapp1_func A B F Z X X (@id A X) g h
+ ≡ @id_func (Hom_cat (Hom_cat B (fapp0 F X) Z) g h);
+assert [K B : Cat] (F : τ (Functor (TotalOp_cat K) B))
+ (Z : τ (Obj B)) (X : τ (Obj K)) (g h : τ (Hom B (fapp0 F X) Z)) ⊢
+ @hom_precomp_along_fapp1_func (TotalOp_cat K) B F Z X X (@id K X) g h
+ ≡ @id_func (Hom_cat (Hom_cat B (fapp0 F X) Z) g h);
+
+// Two one-object categories may share arrow carriers but choose different
+// identities. An identity of the other category is not this source's unit.
+constant symbol PrecompUnit_A : Cat;
+constant symbol PrecompUnit_D : Cat;
+constant symbol PrecompUnit_Arrows : Cat;
+rule Obj PrecompUnit_A ↪ Obj Terminal_cat;
+rule Obj PrecompUnit_D ↪ Obj Terminal_cat;
+rule Hom_cat PrecompUnit_A _ _ ↪ PrecompUnit_Arrows;
+rule Hom_cat PrecompUnit_D _ _ ↪ PrecompUnit_Arrows;
+symbol native_precomp_other_identity : τ (Obj PrecompUnit_Arrows)
+≔ @id PrecompUnit_D Terminal_obj;
+
+assertnot [B : Cat] (F : τ (Functor (TotalOp_cat PrecompUnit_A) B)) (Z : τ (Obj B)) ⊢
+ @eq_refl (Functor (Hom_cat B (fapp0 F Terminal_obj) Z) (Hom_cat B (fapp0 F Terminal_obj) Z))
+   (@hom_precomp_along_func (TotalOp_cat PrecompUnit_A) B F Z Terminal_obj Terminal_obj native_precomp_other_identity)
+ : τ (@= (Functor (Hom_cat B (fapp0 F Terminal_obj) Z) (Hom_cat B (fapp0 F Terminal_obj) Z))
+   (@hom_precomp_along_func (TotalOp_cat PrecompUnit_A) B F Z Terminal_obj Terminal_obj native_precomp_other_identity)
+   (@id_func (Hom_cat B (fapp0 F Terminal_obj) Z)));

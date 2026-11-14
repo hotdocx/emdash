@@ -1,0 +1,90 @@
+/* Derive higher Sigma evaluation from the existing whole evaluator.
+   No new Sigma coefficient declaration or comparison is supplied here. */
+require open emdash.emdash3_2;
+
+symbol native_composite_hom_path [A B C : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor B C)) (x y : τ (Obj A))
+ : τ (@= (Functor (Hom_cat A x y)
+      (Hom_cat C (fapp0 G (fapp0 F x)) (fapp0 G (fapp0 F y))))
+    (@comp_cat_fapp0 (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 F y))
+      (Hom_cat C (fapp0 G (fapp0 F x)) (fapp0 G (fapp0 F y)))
+      (@fapp1_func B C G (fapp0 F x) (fapp0 F y)) (@fapp1_func A B F x y))
+    (@fapp1_func A C (@comp_cat_fapp0 A B C G F) x y))
+≔ @eq_refl _ _;
+
+symbol native_sigma_eval_observer [K : Cat] (E D : τ (Catd K))
+ (k : τ (Obj K)) (u : τ (Obj (Fibre_cat E k)))
+ : τ (Functor (Functor_cart_cat (@Sigma_cat K E) (@Sigma_cat K D)) (@Sigma_cat K D))
+≔ @comp_cat_fapp0 (Functor_cart_cat (@Sigma_cat K E) (@Sigma_cat K D))
+    (Functor_cat (@Sigma_cat K E) (@Sigma_cat K D)) (@Sigma_cat K D)
+    (@fapp0_func (@Sigma_cat K E) (@Sigma_cat K D) (Struct_sigma k u))
+    (Functor_cart_include (@Sigma_cat K E) (@Sigma_cat K D));
+
+symbol native_sigma_eval_curve [K : Cat] (E D : τ (Catd K))
+ (k : τ (Obj K)) (u : τ (Obj (Fibre_cat E k)))
+ : τ (Functor (Hom_cat (Functor_cart_cat K Cat_cart) E D) (@Sigma_cat K D))
+≔ @comp_cat_fapp0 (Hom_cat (Functor_cart_cat K Cat_cart) E D)
+    (Functor_cart_cat (@Sigma_cat K E) (@Sigma_cat K D)) (@Sigma_cat K D)
+    (@native_sigma_eval_observer K E D k u)
+    (@fapp1_func (Functor_cart_cat K Cat_cart) Cat_cart (Sigma_coeff_func K) E D);
+
+symbol native_sigma_eval_hom_actual [K : Cat] (E D : τ (Catd K))
+ (k : τ (Obj K)) (u : τ (Obj (Fibre_cat E k)))
+ (U V : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ : τ (Functor (Hom_cat (Hom_cat (Functor_cart_cat K Cat_cart) E D) U V)
+    (Hom_cat (@Sigma_cat K D) (fapp0 (@native_sigma_eval_curve K E D k u) U)
+      (fapp0 (@native_sigma_eval_curve K E D k u) V)))
+≔ @comp_cat_fapp0 (Hom_cat (Hom_cat (Functor_cart_cat K Cat_cart) E D) U V)
+    (Hom_cat (Functor_cart_cat (@Sigma_cat K E) (@Sigma_cat K D))
+      (@sigma_map_func K E D (@strict_transfor K Cat_cart E D U))
+      (@sigma_map_func K E D (@strict_transfor K Cat_cart E D V)))
+    (Hom_cat (@Sigma_cat K D) (fapp0 (@native_sigma_eval_curve K E D k u) U)
+      (fapp0 (@native_sigma_eval_curve K E D k u) V))
+    (@fapp1_func (Functor_cart_cat (@Sigma_cat K E) (@Sigma_cat K D)) (@Sigma_cat K D)
+      (@native_sigma_eval_observer K E D k u)
+      (@sigma_map_func K E D (@strict_transfor K Cat_cart E D U))
+      (@sigma_map_func K E D (@strict_transfor K Cat_cart E D V)))
+    (@fapp1_func (Hom_cat (Functor_cart_cat K Cat_cart) E D)
+      (Functor_cart_cat (@Sigma_cat K E) (@Sigma_cat K D))
+      (@fapp1_func (Functor_cart_cat K Cat_cart) Cat_cart (Sigma_coeff_func K) E D) U V);
+
+symbol native_sigma_eval_hom_expected [K : Cat] (E D : τ (Catd K))
+ (k : τ (Obj K)) (u : τ (Obj (Fibre_cat E k)))
+ (U V : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ : τ (Functor (Hom_cat (Hom_cat (Functor_cart_cat K Cat_cart) E D) U V)
+    (Hom_cat (@Sigma_cat K D) (fapp0 (@native_sigma_eval_curve K E D k u) U)
+      (fapp0 (@native_sigma_eval_curve K E D k u) V)))
+≔ @fapp1_func (Hom_cat (Functor_cart_cat K Cat_cart) E D) (@Sigma_cat K D)
+    (@native_sigma_eval_curve K E D k u) U V;
+
+symbol native_sigma_eval_hom_path [K : Cat] (E D : τ (Catd K))
+ (k : τ (Obj K)) (u : τ (Obj (Fibre_cat E k)))
+ (U V : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ : τ (@= (Functor (Hom_cat (Hom_cat (Functor_cart_cat K Cat_cart) E D) U V)
+    (Hom_cat (@Sigma_cat K D) (fapp0 (@native_sigma_eval_curve K E D k u) U)
+      (fapp0 (@native_sigma_eval_curve K E D k u) V)))
+    (@native_sigma_eval_hom_actual K E D k u U V)
+    (@native_sigma_eval_hom_expected K E D k u U V))
+≔ @native_composite_hom_path (Hom_cat (Functor_cart_cat K Cat_cart) E D)
+    (Functor_cart_cat (@Sigma_cat K E) (@Sigma_cat K D)) (@Sigma_cat K D)
+    (@fapp1_func (Functor_cart_cat K Cat_cart) Cat_cart (Sigma_coeff_func K) E D)
+    (@native_sigma_eval_observer K E D k u) U V;
+
+symbol native_sigma_eval_cell_path [K : Cat] (E D : τ (Catd K))
+ (k : τ (Obj K)) (u : τ (Obj (Fibre_cat E k)))
+ (U V : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ (theta : τ (Hom (Hom_cat (Functor_cart_cat K Cat_cart) E D) U V))
+ : τ (@= (Obj (Hom_cat (@Sigma_cat K D)
+      (fapp0 (@native_sigma_eval_curve K E D k u) U)
+      (fapp0 (@native_sigma_eval_curve K E D k u) V)))
+    (fapp0 (@native_sigma_eval_hom_actual K E D k u U V) theta)
+    (fapp0 (@native_sigma_eval_hom_expected K E D k u U V) theta))
+≔ @eq_ap (Functor (Hom_cat (Hom_cat (Functor_cart_cat K Cat_cart) E D) U V)
+      (Hom_cat (@Sigma_cat K D) (fapp0 (@native_sigma_eval_curve K E D k u) U)
+        (fapp0 (@native_sigma_eval_curve K E D k u) V)))
+    (Obj (Hom_cat (@Sigma_cat K D) (fapp0 (@native_sigma_eval_curve K E D k u) U)
+      (fapp0 (@native_sigma_eval_curve K E D k u) V)))
+    (λ H : τ (Functor (Hom_cat (Hom_cat (Functor_cart_cat K Cat_cart) E D) U V)
+      (Hom_cat (@Sigma_cat K D) (fapp0 (@native_sigma_eval_curve K E D k u) U)
+        (fapp0 (@native_sigma_eval_curve K E D k u) V))), fapp0 H theta)
+    _ _ (@native_sigma_eval_hom_path K E D k u U V);

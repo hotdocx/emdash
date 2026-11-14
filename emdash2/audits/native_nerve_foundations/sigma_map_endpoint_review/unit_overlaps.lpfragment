@@ -1,0 +1,98 @@
+/* Typed whole-unit joins for the duality and identity presentations in warnings.
+   Specialize the pre-existing staged whole proof; no new unit axiom is used. */
+require open emdash.native_precomp_unit_controls;
+
+symbol native_precomp_op_unit_join [K B : Cat]
+ (F : τ (Functor (TotalOp_cat (Op_cat K)) B)) (Z : τ (Obj B)) (X : τ (Obj (Op_cat K)))
+ : τ (@= (Functor (Hom_cat B (fapp0 F X) Z) (Hom_cat B (fapp0 F X) Z))
+    (@hom_precomp_along_func (TotalOp_cat (Op_cat K)) B F Z X X (@id (Op_cat K) X))
+    (@id_func (Hom_cat B (fapp0 F X) Z)))
+≔ @native_precomp_total_whole_unit_path (Op_cat K) B F Z X;
+
+symbol native_precomp_above_two_unit_join [K B : Cat]
+ (F : τ (Functor (TotalOp_cat (CoAbove2_cat K)) B)) (Z : τ (Obj B)) (X : τ (Obj (CoAbove2_cat K)))
+ : τ (@= (Functor (Hom_cat B (fapp0 F X) Z) (Hom_cat B (fapp0 F X) Z))
+    (@hom_precomp_along_func (TotalOp_cat (CoAbove2_cat K)) B F Z X X (@id (CoAbove2_cat K) X))
+    (@id_func (Hom_cat B (fapp0 F X) Z)))
+≔ @native_precomp_total_whole_unit_path (CoAbove2_cat K) B F Z X;
+
+symbol native_precomp_total_unit_join [K B : Cat]
+ (F : τ (Functor (TotalOp_cat (TotalOp_cat K)) B)) (Z : τ (Obj B)) (X : τ (Obj (TotalOp_cat K)))
+ : τ (@= (Functor (Hom_cat B (fapp0 F X) Z) (Hom_cat B (fapp0 F X) Z))
+    (@hom_precomp_along_func (TotalOp_cat (TotalOp_cat K)) B F Z X X (@id (TotalOp_cat K) X))
+    (@id_func (Hom_cat B (fapp0 F X) Z)))
+≔ @native_precomp_total_whole_unit_path (TotalOp_cat K) B F Z X;
+
+symbol native_precomp_at_two_unit_join [K B : Cat]
+ (F : τ (Functor (TotalOp_cat (CoAt2_cat K)) B)) (Z : τ (Obj B)) (X : τ (Obj (CoAt2_cat K)))
+ : τ (@= (Functor (Hom_cat B (fapp0 F X) Z) (Hom_cat B (fapp0 F X) Z))
+    (@hom_precomp_along_func (TotalOp_cat (CoAt2_cat K)) B F Z X X (@id (CoAt2_cat K) X))
+    (@id_func (Hom_cat B (fapp0 F X) Z)))
+≔ @native_precomp_total_whole_unit_path (CoAt2_cat K) B F Z X;
+
+symbol native_precomp_product_unit_join [K L B : Cat]
+ (F : τ (Functor (TotalOp_cat (Product_cat K L)) B)) (Z : τ (Obj B)) (X : τ (Obj (Product_cat K L)))
+ : τ (@= (Functor (Hom_cat B (fapp0 F X) Z) (Hom_cat B (fapp0 F X) Z))
+    (@hom_precomp_along_func (TotalOp_cat (Product_cat K L)) B F Z X X (@id (Product_cat K L) X))
+    (@id_func (Hom_cat B (fapp0 F X) Z)))
+≔ @native_precomp_total_whole_unit_path (Product_cat K L) B F Z X;
+
+symbol native_precomp_terminal_unit_join [B : Cat]
+ (F : τ (Functor (TotalOp_cat Terminal_cat) B)) (Z : τ (Obj B)) (X : τ (Obj Terminal_cat))
+ : τ (@= (Functor (Hom_cat B (fapp0 F X) Z) (Hom_cat B (fapp0 F X) Z))
+    (@hom_precomp_along_func (TotalOp_cat Terminal_cat) B F Z X X (@id Terminal_cat X))
+    (@id_func (Hom_cat B (fapp0 F X) Z)))
+≔ @native_precomp_total_whole_unit_path Terminal_cat B F Z X;
+
+symbol native_precomp_cartesian_universe_unit_join [B : Cat]
+ (F : τ (Functor (TotalOp_cat Cat_cart) B)) (Z : τ (Obj B)) (X : τ (Obj Cat_cart))
+ : τ (@= (Functor (Hom_cat B (fapp0 F X) Z) (Hom_cat B (fapp0 F X) Z))
+    (@hom_precomp_along_func (TotalOp_cat Cat_cart) B F Z X X (@id Cat_cart X))
+    (@id_func (Hom_cat B (fapp0 F X) Z)))
+≔ @native_precomp_total_whole_unit_path Cat_cart B F Z X;
+
+// Unit accumulation preserves an arbitrary nonidentity base arrow.
+assert [K B : Cat] (F : τ (Functor (TotalOp_cat K) B)) (Z : τ (Obj B))
+ (X Y : τ (Obj K)) (p : τ (Hom (TotalOp_cat K) X Y)) ⊢
+ @comp_cat_fapp0 (Hom_cat B (fapp0 F Y) Z) (Hom_cat B (fapp0 F X) Z) (Hom_cat B (fapp0 F X) Z)
+   (@hom_precomp_along_func (TotalOp_cat K) B F Z X X (@id K X))
+   (@hom_precomp_along_func (TotalOp_cat K) B F Z X Y p)
+ ≡ @hom_precomp_along_func (TotalOp_cat K) B F Z X Y p;
+
+assert [K B : Cat] (F : τ (Functor (TotalOp_cat K) B)) (Z : τ (Obj B))
+ (X Y : τ (Obj K)) (p : τ (Hom (TotalOp_cat K) X Y)) ⊢
+ @comp_cat_fapp0 (Hom_cat B (fapp0 F Y) Z) (Hom_cat B (fapp0 F Y) Z) (Hom_cat B (fapp0 F X) Z)
+   (@hom_precomp_along_func (TotalOp_cat K) B F Z X Y p)
+   (@hom_precomp_along_func (TotalOp_cat K) B F Z Y Y (@id K Y))
+ ≡ @hom_precomp_along_func (TotalOp_cat K) B F Z X Y p;
+
+// The higher identity-input route agrees with the selected base-unit route.
+assert [K B : Cat] (F : τ (Functor (TotalOp_cat K) B))
+ (Z : τ (Obj B)) (X : τ (Obj K)) (g : τ (Hom B (fapp0 F X) Z)) ⊢
+ @hom_precomp_along_fapp1_fapp0 (TotalOp_cat K) B F Z X X (@id K X) g g
+   (@id (Hom_cat B (fapp0 F X) Z) g)
+ ≡ @id (Hom_cat B (fapp0 F X) Z) g;
+
+symbol native_precomp_path_unit_join [V : Grpd] [B : Cat]
+ (F : τ (Functor (TotalOp_cat (Path_cat V)) B)) (Z : τ (Obj B)) (X : τ (Obj (Path_cat V)))
+ : τ (@= (Functor (Hom_cat B (fapp0 F X) Z) (Hom_cat B (fapp0 F X) Z))
+    (@hom_precomp_along_func (TotalOp_cat (Path_cat V)) B F Z X X (@id (Path_cat V) X))
+    (@id_func (Hom_cat B (fapp0 F X) Z)))
+≔ @native_precomp_total_whole_unit_path (Path_cat V) B F Z X;
+
+symbol native_precomp_homd_coefficient_unit_join [B : Cat]
+ (F : τ (Functor (TotalOp_cat Homd_coeff_cat) B)) (Z : τ (Obj B)) (X : τ (Obj Homd_coeff_cat))
+ : τ (@= (Functor (Hom_cat B (fapp0 F X) Z) (Hom_cat B (fapp0 F X) Z))
+    (@hom_precomp_along_func (TotalOp_cat Homd_coeff_cat) B F Z X X (@id Homd_coeff_cat X))
+    (@id_func (Hom_cat B (fapp0 F X) Z)))
+≔ @native_precomp_total_whole_unit_path Homd_coeff_cat B F Z X;
+
+// The product identity may itself project before the precomposition unit.
+symbol native_precomp_product_pair_unit_join [K L B : Cat]
+ (F : τ (Functor (TotalOp_cat (Product_cat K L)) B)) (Z : τ (Obj B))
+ (x : τ (Obj K)) (u : τ (Obj L))
+ : τ (@= (Functor (Hom_cat B (fapp0 F (Struct_sigma x u)) Z) (Hom_cat B (fapp0 F (Struct_sigma x u)) Z))
+    (@hom_precomp_along_func (TotalOp_cat (Product_cat K L)) B F Z
+      (Struct_sigma x u) (Struct_sigma x u) (@id (Product_cat K L) (Struct_sigma x u)))
+    (@id_func (Hom_cat B (fapp0 F (Struct_sigma x u)) Z)))
+≔ @native_precomp_total_whole_unit_path (Product_cat K L) B F Z (Struct_sigma x u);

@@ -1,0 +1,16 @@
+/* The existing precomposition unit, proved before specializing dual sources. */
+require open emdash.emdash3_2;
+
+symbol native_precomp_whole_unit_path [A B : Cat] (F : τ (Functor A B))
+ (Z : τ (Obj B)) (X : τ (Obj A))
+ : τ (@= (Functor (Hom_cat B (fapp0 F X) Z) (Hom_cat B (fapp0 F X) Z))
+    (@hom_precomp_along_func A B F Z X X (@id A X))
+    (@id_func (Hom_cat B (fapp0 F X) Z)))
+≔ @eq_refl _ _;
+
+symbol native_precomp_total_whole_unit_path [K B : Cat]
+ (F : τ (Functor (TotalOp_cat K) B)) (Z : τ (Obj B)) (X : τ (Obj K))
+ : τ (@= (Functor (Hom_cat B (fapp0 F X) Z) (Hom_cat B (fapp0 F X) Z))
+    (@hom_precomp_along_func (TotalOp_cat K) B F Z X X (@id K X))
+    (@id_func (Hom_cat B (fapp0 F X) Z)))
+≔ @native_precomp_whole_unit_path (TotalOp_cat K) B F Z X;

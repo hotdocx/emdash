@@ -1,0 +1,9 @@
+// The identity of O(K) has reduced to id_K before stable precomposition.
+// These join the existing whole/point unit cuts without weakening their
+// actual source and endpoint guards.
+// lhs-audit: keep 1 -- total-dual source whose identity tag has erased.
+rule @hom_precomp_along_func (CoAbove2_cat (Op_cat $K)) $B $F $Z $X $X (@id $K $X)
+  ↪ @id_func (Hom_cat $B (@fapp0 (TotalOp_cat $K) $B $F $X) $Z);
+// lhs-audit: keep 1 -- same selected total-dual source at the capped owner.
+rule @hom_precomp_along_fapp0 (CoAbove2_cat (Op_cat $K)) _ _ _ $X $X (@id $K $X) $g
+  ↪ $g;

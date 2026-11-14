@@ -1,0 +1,313 @@
+{
+  "schema": "emdash-precomp-unit-warning-review-v1",
+  "beforeReceipt": "20261114T183959Z-cdcbca1147f345b6976ae4cfd68adb16",
+  "afterReceipt": "20261114T184239Z-dfb71e8552c14c9c8bf01990c101ab61",
+  "overlapReceipt": "20261114T190108Z-cd79a9e3711c4281a73483ab91078853",
+  "beforeCategories": {
+    "replaceable pattern variable": 176,
+    "unjoinable critical pair": 2048
+  },
+  "afterCategories": {
+    "replaceable pattern variable": 176,
+    "unjoinable critical pair": 2109
+  },
+  "addedFamilies": [
+    {
+      "heads": [
+        "Op_cat",
+        "hom_precomp_along_fapp0"
+      ],
+      "count": 4
+    },
+    {
+      "heads": [
+        "Op_cat",
+        "hom_precomp_along_fapp1_fapp0"
+      ],
+      "count": 4
+    },
+    {
+      "heads": [
+        "Op_cat",
+        "hom_precomp_along_fapp1_func"
+      ],
+      "count": 4
+    },
+    {
+      "heads": [
+        "Op_cat",
+        "hom_precomp_along_func"
+      ],
+      "count": 4
+    },
+    {
+      "heads": [
+        "comp_fapp0",
+        "hom_precomp_along_fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fapp0",
+        "hom_precomp_along_fapp1_func"
+      ],
+      "count": 2
+    },
+    {
+      "heads": [
+        "fapp0",
+        "hom_precomp_along_func"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fapp1_fapp0",
+        "hom_precomp_along_func"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fapp1_func",
+        "hom_precomp_along_func"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "hom_precomp_along_fapp0",
+        "hom_precomp_along_fapp0"
+      ],
+      "count": 3
+    },
+    {
+      "heads": [
+        "hom_precomp_along_fapp0",
+        "id"
+      ],
+      "count": 7
+    },
+    {
+      "heads": [
+        "hom_precomp_along_fapp1_fapp0",
+        "hom_precomp_along_fapp1_fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "hom_precomp_along_fapp1_fapp0",
+        "id"
+      ],
+      "count": 7
+    },
+    {
+      "heads": [
+        "hom_precomp_along_fapp1_func",
+        "id"
+      ],
+      "count": 14
+    },
+    {
+      "heads": [
+        "hom_precomp_along_func",
+        "id"
+      ],
+      "count": 7
+    }
+  ],
+  "removedFamilies": [],
+  "newLocations": {
+    "emdash3_2.lp:8297": 11,
+    "emdash3_2.lp:8300": 10,
+    "emdash3_2.lp:8343": 1,
+    "emdash3_2.lp:8355": 1,
+    "emdash3_2.lp:8367": 1,
+    "emdash3_2.lp:8570": 1,
+    "emdash3_2.lp:8697": 1,
+    "emdash3_2.lp:8705": 1,
+    "emdash3_2.lp:8724": 7,
+    "emdash3_2.lp:8729": 11,
+    "emdash3_2.lp:8732": 10,
+    "emdash3_2.lp:8737": 1,
+    "emdash3_2.lp:17427": 5
+  },
+  "removedMappedLocations": {},
+  "lineEdits": [
+    {
+      "kind": "insert",
+      "beforeLine": 8293,
+      "beforeCount": 0,
+      "afterLine": 8293,
+      "afterCount": 10
+    },
+    {
+      "kind": "insert",
+      "beforeLine": 8710,
+      "beforeCount": 0,
+      "afterLine": 8720,
+      "afterCount": 13
+    }
+  ],
+  "parserIssues": {},
+  "lhsAudit": {
+    "beforeUnreviewed": 0,
+    "afterUnreviewed": 0,
+    "beforeKept": 80,
+    "afterKept": 80
+  },
+  "groups": [
+    {
+      "group": "Identity canonicalization and duality cancellation",
+      "qualification": "The pre-existing staged whole unit is specialized to dimension-one, above-two, total and dimension-two duals; terminal, product (opaque and literal-pair), path, Cartesian-universe and Homd coefficient identities. These are whole typed comparisons, not a claim that all critical pairs share one runtime normal form."
+    },
+    {
+      "group": "Whole/point/higher projection order",
+      "qualification": "Actual total-source whole, object and higher action reduce to their units; the previously missing generic whole higher projection is checked independently from the capped projection. The unrelated shared-carrier identity and nonidentity input controls remain rejected."
+    },
+    {
+      "group": "Accumulation and identity higher cells",
+      "qualification": "Left and right unit accumulation retain an arbitrary base arrow; higher identity input agrees with the base-unit route."
+    }
+  ],
+  "review": "Only actual total-dual identity presentations are added at the stable precomposition owners, plus the generic whole higher unit joining the existing capped law. Source and endpoint guards remain. No Sigma eta or new coefficient structure is supplied. The complete coupled scope passes with the original higher-cell observation retained; this does not establish confluence.",
+  "coupledStatus": "passed-fresh",
+  "coupledReceipt": "20261114T192936Z-8840387411ac417a805475dc5b9c4978",
+  "parentReceipt": "20261114T180957Z-5ebe0c52ba6a4b749f7ea6489ebc9790",
+  "parentInputCount": 486,
+  "coupledInputCount": 494,
+  "changedParentInputs": [
+    "emdash3_2.lp"
+  ],
+  "coupledCategories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 3074
+  },
+  "coupledAddedFamilies": [
+    {
+      "heads": [
+        "Op_cat",
+        "hom_precomp_along_fapp0"
+      ],
+      "count": 4
+    },
+    {
+      "heads": [
+        "Op_cat",
+        "hom_precomp_along_fapp1_fapp0"
+      ],
+      "count": 4
+    },
+    {
+      "heads": [
+        "Op_cat",
+        "hom_precomp_along_fapp1_func"
+      ],
+      "count": 4
+    },
+    {
+      "heads": [
+        "Op_cat",
+        "hom_precomp_along_func"
+      ],
+      "count": 4
+    },
+    {
+      "heads": [
+        "comp_fapp0",
+        "hom_precomp_along_fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fapp0",
+        "hom_precomp_along_fapp1_func"
+      ],
+      "count": 2
+    },
+    {
+      "heads": [
+        "fapp0",
+        "hom_precomp_along_func"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fapp1_fapp0",
+        "hom_precomp_along_func"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "fapp1_func",
+        "hom_precomp_along_func"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "hom_precomp_along_fapp0",
+        "hom_precomp_along_fapp0"
+      ],
+      "count": 3
+    },
+    {
+      "heads": [
+        "hom_precomp_along_fapp0",
+        "id"
+      ],
+      "count": 7
+    },
+    {
+      "heads": [
+        "hom_precomp_along_fapp1_fapp0",
+        "hom_precomp_along_fapp1_fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "hom_precomp_along_fapp1_fapp0",
+        "id"
+      ],
+      "count": 7
+    },
+    {
+      "heads": [
+        "hom_precomp_along_fapp1_func",
+        "id"
+      ],
+      "count": 14
+    },
+    {
+      "heads": [
+        "hom_precomp_along_func",
+        "id"
+      ],
+      "count": 7
+    }
+  ],
+  "coupledRemovedFamilies": [],
+  "coupledNewLocations": {
+    "emdash3_2.lp:8297": 11,
+    "emdash3_2.lp:8300": 10,
+    "emdash3_2.lp:8343": 1,
+    "emdash3_2.lp:8355": 1,
+    "emdash3_2.lp:8367": 1,
+    "emdash3_2.lp:8570": 1,
+    "emdash3_2.lp:8697": 1,
+    "emdash3_2.lp:8705": 1,
+    "emdash3_2.lp:8724": 7,
+    "emdash3_2.lp:8729": 11,
+    "emdash3_2.lp:8732": 10,
+    "emdash3_2.lp:8737": 1,
+    "emdash3_2.lp:17427": 5
+  },
+  "coupledRemovedMappedLocations": {},
+  "coupledParserIssues": {}
+}

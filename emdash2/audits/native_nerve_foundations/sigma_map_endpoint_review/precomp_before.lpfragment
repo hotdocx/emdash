@@ -1,0 +1,15 @@
+require open emdash.native_precomp_unit_reference;
+
+assertnot [K B : Cat] (F : τ (Functor (TotalOp_cat K) B))
+ (Z : τ (Obj B)) (X : τ (Obj K)) ⊢
+ @hom_precomp_along_func (TotalOp_cat K) B F Z X X (@id K X)
+ ≡ @id_func (Hom_cat B (fapp0 F X) Z);
+
+assertnot [K B : Cat] (F : τ (Functor (TotalOp_cat K) B))
+ (Z : τ (Obj B)) (X : τ (Obj K)) (g : τ (Hom B (fapp0 F X) Z)) ⊢
+ @hom_precomp_along_fapp0 (TotalOp_cat K) B F Z X X (@id K X) g ≡ g;
+
+assertnot [K B : Cat] (F : τ (Functor (TotalOp_cat K) B))
+ (Z : τ (Obj B)) (X : τ (Obj K)) (g h : τ (Hom B (fapp0 F X) Z))
+ (alpha : τ (Hom (Hom_cat B (fapp0 F X) Z) g h)) ⊢
+ @hom_precomp_along_fapp1_fapp0 (TotalOp_cat K) B F Z X X (@id K X) g h alpha ≡ alpha;

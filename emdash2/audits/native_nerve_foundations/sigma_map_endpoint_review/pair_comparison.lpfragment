@@ -1,0 +1,15 @@
+require open emdash.native_sigma_endpoint_reference;
+
+symbol native_sigma_endpoint_pair_path [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (@= (Obj (@Sigma_cat (@native_sigma_endpoint_base C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_family C x y x2 y2 u v a a2 b b2 alpha beta A theta)))
+    (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta)
+    (@Struct_sigma (Obj (@native_sigma_endpoint_base C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (λ k : τ (Obj (@native_sigma_endpoint_base C x y x2 y2 u v a a2 b b2 alpha beta A theta)), Obj (@Fibre_cat (@native_sigma_endpoint_base C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_family C x y x2 y2 u v a a2 b b2 alpha beta A theta) k))
+      (@sigma_obj_base (@native_sigma_endpoint_base C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_family C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+      (@sigma_obj_fibre (@native_sigma_endpoint_base C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_family C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta))))
+≔ @eq_refl _ _;
