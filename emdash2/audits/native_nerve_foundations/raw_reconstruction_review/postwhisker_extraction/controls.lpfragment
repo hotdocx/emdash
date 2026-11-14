@@ -1,0 +1,73 @@
+/* Complete ordinary postwhiskering extraction and its capped observation. */
+require open emdash.emdash3_2;
+require open emdash.native_ordinary_postwhisker_component_before;
+
+assert [K B D : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B D)) (epsilon : τ (@Transf K B F G))
+ (X Y Z : τ (Obj K)) (g : τ (Hom K Y Z)) ⊢
+ @tapp1_post_laxity_transf K D (@comp_cat_fapp0 K B D H F) (@comp_cat_fapp0 K B D H G)
+   (@native_ordinary_postwhisker K B D F G H epsilon) X Y Z g
+ ≡ @native_ordinary_postwhisker_laxity_actual K B D F G H epsilon X Y Z g;
+
+assert [K B D : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B D)) (epsilon : τ (@Transf K B F G))
+ (X Y Z : τ (Obj K)) (g : τ (Hom K Y Z)) (f : τ (Hom K X Y)) ⊢
+ @tapp1_post_laxity_cell K D (@comp_cat_fapp0 K B D H F) (@comp_cat_fapp0 K B D H G)
+   (@native_ordinary_postwhisker K B D F G H epsilon) X Y Z g f
+ ≡ @tapp0_fapp0 (Hom_cat K X Y)
+     (Hom_cat D (fapp0 H (fapp0 F X)) (fapp0 H (fapp0 G Z))) _ _ f
+     (@native_ordinary_postwhisker_laxity_actual K B D F G H epsilon X Y Z g);
+
+// Identity postwhiskering retains the original complete lax comparison.
+assert [K B : Cat] [F G : τ (Functor K B)] (epsilon : τ (@Transf K B F G))
+ (X Y Z : τ (Obj K)) (g : τ (Hom K Y Z)) ⊢
+ @tapp1_post_laxity_transf K B F G
+   (@native_ordinary_postwhisker K B B F G (@id_func B) epsilon) X Y Z g
+ ≡ @tapp1_post_laxity_transf K B F G epsilon X Y Z g;
+
+// Properly typed nonidentity loop: a lax comparison is not made strict.
+assertnot [K B : Cat] (b : τ (Obj B))
+ (epsilon : τ (@Transf K B (@Const_func K B b) (@Const_func K B b)))
+ (x : τ (Obj K)) (p : τ (Hom K x x)) ⊢
+ @native_whisker_laxity K B (@Const_func K B b) (@Const_func K B b)
+   (@native_ordinary_postwhisker K B B (@Const_func K B b) (@Const_func K B b)
+     (@id_func B) epsilon) x x p
+ ≡ @id (Hom_cat B b b)
+     (@tapp0_fapp0 K B (@Const_func K B b) (@Const_func K B b) x epsilon);
+
+// Typed image equation, formed at arbitrary D before a coefficient
+// specialization can erase its composition tag. For D=Cat_cart the right
+// side is precisely the existing native_fixed_postcomp_laxity body.
+symbol native_ordinary_postwhisker_cell_image
+ [K B D : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B D)) (epsilon : τ (@Transf K B F G))
+ [x y : τ (Obj K)] (p : τ (Hom K x y))
+ : τ (@= (Hom (Hom_cat D (fapp0 H (fapp0 F x)) (fapp0 H (fapp0 G y)))
+      (@fapp1_fapp0 B D H (fapp0 F x) (fapp0 G y)
+        (@comp_fapp0 B (fapp0 F x) (fapp0 G x) (fapp0 G y)
+          (@fapp1_fapp0 K B G x y p) (@tapp0_fapp0 K B F G x epsilon)))
+      (@fapp1_fapp0 B D H (fapp0 F x) (fapp0 G y)
+        (@comp_fapp0 B (fapp0 F x) (fapp0 F y) (fapp0 G y)
+          (@tapp0_fapp0 K B F G y epsilon) (@fapp1_fapp0 K B F x y p))))
+    (@native_whisker_laxity K D (@comp_cat_fapp0 K B D H F) (@comp_cat_fapp0 K B D H G)
+      (@native_ordinary_postwhisker K B D F G H epsilon) x y p)
+    (@fapp1_fapp0 (Hom_cat B (fapp0 F x) (fapp0 G y))
+      (Hom_cat D (fapp0 H (fapp0 F x)) (fapp0 H (fapp0 G y)))
+      (@fapp1_func B D H (fapp0 F x) (fapp0 G y)) _ _
+      (@native_whisker_laxity K B F G epsilon x y p)))
+≔ @native_ordinary_postwhisker_component_path
+    (Hom_cat K x x) (Hom_cat B (fapp0 F x) (fapp0 G y))
+    (Hom_cat D (fapp0 H (fapp0 F x)) (fapp0 H (fapp0 G y)))
+    (@functord_transport_lhs_func K (@hom_ K K (@id_func K) x)
+      (@hom_ B K G (fapp0 F x)) (@tapp1_at_transf K B F G x epsilon) x y p)
+    (@functord_transport_rhs_func K (@hom_ K K (@id_func K) x)
+      (@hom_ B K G (fapp0 F x)) (@tapp1_at_transf K B F G x epsilon) x y p)
+    (@fapp1_func B D H (fapp0 F x) (fapp0 G y))
+    (@tapp1_post_laxity_transf K B F G epsilon x x y p) (@id K x);
+
+// Actual Cartesian specialization of the proved whole-data image law.
+// Bare specialized conversion is retained as a separate failed diagnostic.
+type λ K : Cat, λ B : Cat, λ F : τ (Functor K B), λ G : τ (Functor K B),
+ λ H : τ (Functor B Cat_cart), λ epsilon : τ (@Transf K B F G),
+ λ x : τ (Obj K), λ y : τ (Obj K), λ p : τ (Hom K x y),
+ @native_ordinary_postwhisker_cell_image K B Cat_cart F G H epsilon x y p;

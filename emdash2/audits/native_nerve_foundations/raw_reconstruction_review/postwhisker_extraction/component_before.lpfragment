@@ -1,0 +1,11 @@
+/* Independent component equation before any new component projection. */
+require open emdash.emdash3_2;
+
+symbol native_ordinary_postwhisker_component_path
+ [K B D : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B D)) (epsilon : τ (@Transf K B F G)) (i : τ (Obj K))
+ : τ (@= (Hom D (fapp0 H (fapp0 F i)) (fapp0 H (fapp0 G i)))
+    (@tapp0_fapp0 K D (@comp_cat_fapp0 K B D H F) (@comp_cat_fapp0 K B D H G)
+      i (@native_ordinary_postwhisker K B D F G H epsilon))
+    (@fapp1_fapp0 B D H (fapp0 F i) (fapp0 G i) (@tapp0_fapp0 K B F G i epsilon)))
+≔ @eq_refl _ _;

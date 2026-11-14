@@ -1,0 +1,45 @@
+/* Complete ordinary postwhiskering extraction and its capped observation. */
+require open emdash.emdash3_2;
+
+assert [K B D : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B D)) (epsilon : τ (@Transf K B F G))
+ (X Y Z : τ (Obj K)) (g : τ (Hom K Y Z)) ⊢
+ @tapp1_post_laxity_transf K D (@comp_cat_fapp0 K B D H F) (@comp_cat_fapp0 K B D H G)
+   (@native_ordinary_postwhisker K B D F G H epsilon) X Y Z g
+ ≡ @native_ordinary_postwhisker_laxity_actual K B D F G H epsilon X Y Z g;
+
+assert [K B D : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B D)) (epsilon : τ (@Transf K B F G))
+ (X Y Z : τ (Obj K)) (g : τ (Hom K Y Z)) (f : τ (Hom K X Y)) ⊢
+ @tapp1_post_laxity_cell K D (@comp_cat_fapp0 K B D H F) (@comp_cat_fapp0 K B D H G)
+   (@native_ordinary_postwhisker K B D F G H epsilon) X Y Z g f
+ ≡ @tapp0_fapp0 (Hom_cat K X Y)
+     (Hom_cat D (fapp0 H (fapp0 F X)) (fapp0 H (fapp0 G Z))) _ _ f
+     (@native_ordinary_postwhisker_laxity_actual K B D F G H epsilon X Y Z g);
+
+// Identity postwhiskering retains the original complete lax comparison.
+assert [K B : Cat] [F G : τ (Functor K B)] (epsilon : τ (@Transf K B F G))
+ (X Y Z : τ (Obj K)) (g : τ (Hom K Y Z)) ⊢
+ @tapp1_post_laxity_transf K B F G
+   (@native_ordinary_postwhisker K B B F G (@id_func B) epsilon) X Y Z g
+ ≡ @tapp1_post_laxity_transf K B F G epsilon X Y Z g;
+
+// Properly typed nonidentity loop: a lax comparison is not made strict.
+assertnot [K B : Cat] (b : τ (Obj B))
+ (epsilon : τ (@Transf K B (@Const_func K B b) (@Const_func K B b)))
+ (x : τ (Obj K)) (p : τ (Hom K x x)) ⊢
+ @tapp1_post_laxity_cell K B (@Const_func K B b) (@Const_func K B b)
+   (@native_ordinary_postwhisker K B B (@Const_func K B b) (@Const_func K B b)
+     (@id_func B) epsilon) x x x p (@id K x)
+ ≡ @id (Hom_cat B b b)
+     (@tapp0_fapp0 K B (@Const_func K B b) (@Const_func K B b) x epsilon);
+
+// Compatibility with the older Cat_cart-valued displayed extraction route.
+assert [K B : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B Cat_cart)) (epsilon : τ (@Transf K B F G))
+ (x y : τ (Obj K)) (p : τ (Hom K x y)) ⊢
+ @strict_transfor _ _ _ _
+   (@tapp1_post_laxity_cell K Cat_cart (@comp_cat_fapp0 K B Cat_cart H F)
+     (@comp_cat_fapp0 K B Cat_cart H G)
+     (@native_ordinary_postwhisker K B Cat_cart F G H epsilon) x x y p (@id K x))
+ ≡ @strict_transfor _ _ _ _ (@native_fixed_postcomp_laxity K B F G H epsilon x y p);

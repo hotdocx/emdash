@@ -1,8 +1,14 @@
 # Raw higher reconstruction on the qualified nerve sources
 
-Status: diagnostic, derived whole action and local admission view checked, 2026-11-14; no extraction rule or coupled repair qualified.
+Status: diagnostic and whole admission view checked, 2026-11-14; the linked extraction successor is coupled-qualified, while native reconstruction remains open.
 Parent: [whole indexed coefficient checkpoint](../cube_structural_eta/indexed_comparison/README.md),
 `11eb5416`.
+
+Current continuation: [ordinary fixed-postwhiskering extraction](postwhisker_extraction/README.md).
+Its whole/capped clauses preserve the complete nerve scope and have a checked
+canonical-reference component image. The remaining native cell now reaches
+the identity section itself. The evidence below records the preceding
+pre-extraction source and local admission step.
 
 The unchanged historical moving-filler consumer has 64 inputs on the current
 replay. Thirty-one are shared with the qualified 413-input scope and match
@@ -63,11 +69,10 @@ warning scope; the [review](warning_review.json) records both explicitly.
 No runtime rewrite, primitive, operational equality cast or independently
 supplied laxity cell is introduced by this view.
 
-This remains a local, unselected candidate. Next connect the admitted whole
-reference to the ordinary fixed-postwhiskering extraction projections, qualify
-both observation orders and retained laxness, then retry the original
-moving-filler consumer and the coupled nerve scope. Complete reconstruction
-and the previously recorded whole native index remain open.
+At this checkpoint the view was local pending extraction and coupled checks.
+Those gates are now recorded in the linked successor. Complete reconstruction,
+the readable-cell comparisons and the previously recorded whole native index
+remain open.
 
 ## Replay
 

@@ -1,0 +1,12 @@
+/* A variable H exercises the new postwhiskering clauses; the identity-H
+   control alone can reduce through the old identity constructor first. */
+require open emdash.emdash3_2;
+
+assertnot [K B D : Cat] (b : τ (Obj B)) (H : τ (Functor B D))
+ (epsilon : τ (@Transf K B (@Const_func K B b) (@Const_func K B b)))
+ (x : τ (Obj K)) (p : τ (Hom K x x)) ⊢
+ @native_whisker_laxity K D (@Const_func K D (fapp0 H b)) (@Const_func K D (fapp0 H b))
+   (@native_ordinary_postwhisker K B D (@Const_func K B b) (@Const_func K B b) H epsilon) x x p
+ ≡ @id (Hom_cat D (fapp0 H b) (fapp0 H b))
+     (@tapp0_fapp0 K D (@Const_func K D (fapp0 H b)) (@Const_func K D (fapp0 H b)) x
+       (@native_ordinary_postwhisker K B D (@Const_func K B b) (@Const_func K B b) H epsilon));

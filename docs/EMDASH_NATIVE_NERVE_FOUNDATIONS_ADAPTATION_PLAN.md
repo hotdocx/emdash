@@ -13,6 +13,21 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF ordinary postwhiskering extraction, 2026-11-14: the [qualified whole/capped projection](../emdash2/audits/native_nerve_foundations/raw_reconstruction_review/postwhisker_extraction/README.md)
+places the admitted reference at its intrinsic owner, retaining the fixed
+id_H leg and arbitrary lax epsilon. The coupled 418-input scope passes in
+605.573s / 1,357,444 KiB at 1200s/2GiB: only the copied core changes among all
+413 nerve inputs, with Ω and mapped warning inventories retained. Canonical
+component/image proofs and a variable-H noncollapse control pass separately
+on that exact core (final scope 88.598s / 324,412 KiB). Readable-composite and
+bare Cartesian comparisons remain explicit failed diagnostics. The pair-beta
+experiment does not repair them and is unselected. The unchanged moving-filler
+consumer still fails (269.158s / 1,845,564 KiB at 3GiB), but its residual now
+gets through ordinary postwhiskering to the identity section itself. Continue
+at that section's whole component/internal-action and terminal projections,
+without using the native η guarantee as the independent higher readback.
+Native reconstruction, the whole-index obligation and later gates stay open.
+
 NF raw higher-action rebaseline, 2026-11-14: the [current-source review](../emdash2/audits/native_nerve_foundations/raw_reconstruction_review/README.md)
 replays the unchanged moving-filler diagnostic on the qualified nerve sources.
 Its 31 shared inputs match the 413-input package; the other 33 historical

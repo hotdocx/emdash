@@ -1,0 +1,33 @@
+/* Component computation at the actual reference endpoints. The stronger
+   readable-composite presentation remains a separate diagnostic. */
+require open emdash.native_ordinary_postwhisker_component_before;
+
+symbol native_ordinary_postwhisker_canonical_image
+ [K B D : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B D)) (epsilon : τ (@Transf K B F G))
+ (X : τ (Obj K)) [Y Z : τ (Obj K)]
+ (g : τ (Hom K Y Z)) (f : τ (Hom K X Y))
+ : τ (@= (Hom (Hom_cat D (fapp0 H (fapp0 F X)) (fapp0 H (fapp0 G Z)))
+      (fapp0 (@fapp1_func B D H (fapp0 F X) (fapp0 G Z))
+        (fapp0 (@functord_transport_lhs_func K (@hom_ K K (@id_func K) X)
+          (@hom_ B K G (fapp0 F X)) (@tapp1_at_transf K B F G X epsilon) Y Z g) f))
+      (fapp0 (@fapp1_func B D H (fapp0 F X) (fapp0 G Z))
+        (fapp0 (@functord_transport_rhs_func K (@hom_ K K (@id_func K) X)
+          (@hom_ B K G (fapp0 F X)) (@tapp1_at_transf K B F G X epsilon) Y Z g) f)))
+    (@tapp0_fapp0 (Hom_cat K X Y)
+      (Hom_cat D (fapp0 H (fapp0 F X)) (fapp0 H (fapp0 G Z))) _ _ f
+      (@native_ordinary_postwhisker_laxity_reference K B D F G H epsilon X Y Z g))
+    (@fapp1_fapp0 (Hom_cat B (fapp0 F X) (fapp0 G Z))
+      (Hom_cat D (fapp0 H (fapp0 F X)) (fapp0 H (fapp0 G Z)))
+      (@fapp1_func B D H (fapp0 F X) (fapp0 G Z)) _ _
+      (@tapp0_fapp0 (Hom_cat K X Y) (Hom_cat B (fapp0 F X) (fapp0 G Z)) _ _ f
+        (@tapp1_post_laxity_transf K B F G epsilon X Y Z g))))
+≔ @native_ordinary_postwhisker_component_path
+    (Hom_cat K X Y) (Hom_cat B (fapp0 F X) (fapp0 G Z))
+    (Hom_cat D (fapp0 H (fapp0 F X)) (fapp0 H (fapp0 G Z)))
+    (@functord_transport_lhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ B K G (fapp0 F X)) (@tapp1_at_transf K B F G X epsilon) Y Z g)
+    (@functord_transport_rhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ B K G (fapp0 F X)) (@tapp1_at_transf K B F G X epsilon) Y Z g)
+    (@fapp1_func B D H (fapp0 F X) (fapp0 G Z))
+    (@tapp1_post_laxity_transf K B F G epsilon X Y Z g) f;

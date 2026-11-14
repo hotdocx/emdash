@@ -1,0 +1,4 @@
+/* Keep the whole indexed nerve scope before the extraction consumers. */
+require open emdash.native_cube_indexed_comparison_qualification;
+require open emdash.native_ordinary_postwhisker_view_controls;
+require open emdash.native_ordinary_postwhisker_basic_controls;

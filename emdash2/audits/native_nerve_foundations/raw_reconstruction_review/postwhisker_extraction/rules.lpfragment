@@ -1,0 +1,27 @@
+// Fixed ordinary postwhiskering maps the existing whole post/left cell
+// through H's Hom action. The second transformation leg is exactly id_H;
+// epsilon remains arbitrary lax. Match the intrinsic modification itself.
+rule @fdapp1_comma_projection_transf _ _ _
+    (@tapp1_at_transf _ _ _ _ $X
+      (@comp_prod_fapp1_fapp0 Cat_cat $K $B $D
+        (Struct_sigma $F $H) (Struct_sigma $G $H)
+        (Struct_sigma $epsilon (@id (Functor_cat $B $D) $H))))
+    (@fdapp1_int_transfd _ _ _
+      (@tapp1_at_transf _ _ _ _ $X
+        (@comp_prod_fapp1_fapp0 Cat_cat $K $B $D
+          (Struct_sigma $F $H) (Struct_sigma $G $H)
+          (Struct_sigma $epsilon (@id (Functor_cat $B $D) $H)))))
+    $Y $Z $g
+  ↪ @native_ordinary_postwhisker_laxity_actual $K $B $D $F $G $H $epsilon $X $Y $Z $g;
+
+// The capped-first route is the component of that same whole reference.
+rule @fdapp1_int_cell _ _ _
+    (@tapp1_at_transf _ _ _ _ $X
+      (@comp_prod_fapp1_fapp0 Cat_cat $K $B $D
+        (Struct_sigma $F $H) (Struct_sigma $G $H)
+        (Struct_sigma $epsilon (@id (Functor_cat $B $D) $H))))
+    $Y $Z $g $f
+  ↪ @tapp0_fapp0 (Hom_cat $K $X $Y)
+      (Hom_cat $D (@fapp0 $B $D $H (@fapp0 $K $B $F $X))
+        (@fapp0 $B $D $H (@fapp0 $K $B $G $Z))) _ _ $f
+      (@native_ordinary_postwhisker_laxity_actual $K $B $D $F $G $H $epsilon $X $Y $Z $g);

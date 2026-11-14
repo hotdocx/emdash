@@ -1,0 +1,6 @@
+require open emdash.emdash3_2;
+assertnot [A : Grpd] (P Q : τ A → Grpd) (a : τ A) (q : τ (Q a)) ⊢
+ @sigma_Fst A P (@Struct_sigma A Q a q) : τ A;
+assertnot [A : Grpd] (P Q : τ A → Grpd) (a : τ A) (q : τ (Q a)) ⊢
+ @sigma_Snd A P (@Struct_sigma A Q a q) : τ (Q a);
+require open emdash.native_ordinary_postwhisker_extraction_controls;

@@ -1,0 +1,44 @@
+{
+  "schema": "emdash-postwhisker-extraction-warning-review-v1",
+  "parentNerveReceipt": "20261114T052724Z-3693b681aec04f97a8c26ccf6589fabd",
+  "coupledReceipt": "20261114T073215Z-cee8b36582244882a1d35c2a3ec33123",
+  "parentNerveInputs": 413,
+  "coupledInputs": 418,
+  "changedParentInputs": [
+    "emdash3_2.lp"
+  ],
+  "categories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 3061
+  },
+  "retainedInventories": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "parser_issues": true
+  },
+  "mappedLocationsRetained": true,
+  "lineMappings": [
+    {
+      "beforeLine": 12248,
+      "insertedLines": 19
+    },
+    {
+      "beforeLineInIntermediate": 24567,
+      "insertedLines": 77
+    }
+  ],
+  "review": "The two extraction clauses match fixed ordinary postwhiskering with the second transformation leg exactly id_H and the original intrinsic modification. Source/target/family inferred slots remain wildcards; the identity functor-category tag is a semantic/SR discriminator. Whole/capped, identity-H and loop controls pass in the complete unchanged nerve scope except for the copied core. No new warning family is introduced. This is not a global confluence claim.",
+  "rawBoundary": "The unchanged native moving-filler theorem still fails, now after the ordinary postwhiskering layer is removed. Its remaining cell contains the identity section itself. Canonical-reference component computation is separately checked; readable-composite endpoint comparisons remain failed diagnostics.",
+  "pairBetaExperiment": "Explicit Sigma projection parameters preserve rejection of wrong-family annotations but do not solve the generic readable image equation. This experiment is unselected and is absent from the coupled source.",
+  "canonicalControlsReceipt": "20261114T082013Z-bab99c7a1dd74cf3a8b850ff829c7666",
+  "canonicalControlsInputs": 6,
+  "canonicalInventoriesMatchComponentProof": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locations": true,
+    "parser_issues": true
+  },
+  "additionalNoncollapse": "The canonical controls use a variable H with a constant-source/target ordinary lax transformation and a nonidentity base loop. This exercises the new clauses and rejects generic normalization of its comparison to identity; it is not a claim that every concrete functor preserves distinct cells."
+}

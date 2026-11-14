@@ -1,0 +1,17 @@
+{
+  "status": "unselected: wrong-family rejection preserved but the same readable image equation still fails",
+  "baseCoreSha256": "fded72dd7baf33d0f21dddc80fc63cc09c3d9e9f450080703c1142249d9b6dbd",
+  "candidateCoreSha256": "afb007936bbca396d83235cd5a1a024d2eed57505dc59c8460500608823f97f2",
+  "changes": [
+    {
+      "old": "rule sigma_Fst (Struct_sigma $1 _) ↪ $1;",
+      "new": "rule @sigma_Fst _ _ (@Struct_sigma _ _ $1 _) ↪ $1;"
+    },
+    {
+      "old": "rule sigma_Snd (Struct_sigma _ $2) ↪ $2;",
+      "new": "rule @sigma_Snd _ _ (@Struct_sigma _ _ _ $2) ↪ $2;"
+    }
+  ],
+  "purpose": "Check whether inferred Sigma projection parameters obstruct visible-pair beta, using the unchanged failed generic image consumer and wrong-family typing negatives.",
+  "receipt": "20261114T070839Z-587833ba2c044c46b0b1334e9117566c"
+}

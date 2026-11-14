@@ -1,0 +1,14 @@
+{
+  "schema": "emdash-ordinary-postwhisker-extraction-edits-v1",
+  "baseCoreSha256": "941a2fe20066271cfd8230db4ce757244d563c1ca928b7f911b4069ee4a26739",
+  "anchor": "// Typed object-classifier views for the existing total-duality cell.",
+  "insertFragments": [
+    "owners.lpfragment",
+    "rules.lpfragment"
+  ],
+  "candidateCoreSha256": "fded72dd7baf33d0f21dddc80fc63cc09c3d9e9f450080703c1142249d9b6dbd",
+  "reexports": [
+    "native_ordinary_postwhisker_reference.lp",
+    "native_ordinary_postwhisker_actual_pending.lp"
+  ]
+}
