@@ -1,0 +1,43 @@
+/* Whole classified unit from the retained ordinary normality interface.
+   Raw total-dual Sigma-identity readings stay separate diagnostics. */
+require open emdash.native_self_comma_ordinary_controls;
+
+symbol native_ordinary_section_unit [A : Cat] (E : τ (Catd A))
+ (s : τ (Obj (@Pi_cat A E))) (x : τ (Obj A))
+ : τ (@= (@StrictTransfor Terminal_cat (Fibre_cat E x)
+      (@Fibre_func A (@Const_catd A Terminal_cat) E s x)
+      (@Fibre_func A (@Const_catd A Terminal_cat) E s x))
+    (@fdapp1_int_cell A (@hom_ A A (@id_func A) x)
+      (@hom_ Cat_cart A E Terminal_cat)
+      (@tapp1_at_transf A Cat_cart (@Const_catd A Terminal_cat) E x s)
+      x x (@id A x) (@id A x))
+    (@id (Functor_cart_cat Terminal_cat (Fibre_cat E x))
+      (@Fibre_func A (@Const_catd A Terminal_cat) E s x)))
+≔ @eq_refl _ _;
+
+// Stage the constructor beta at a variable p before specializing to id.
+symbol native_self_comma_classified_beta [A B : Cat]
+ (T : τ (Functor A B)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ : τ (@= (@StrictTransfor Terminal_cat (Fibre_cat (@SelfComma_catd A B T) y)
+      (@functord_transport_lhs_func A (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+        (@hom_con_identity_graph_sec A B T) x y p)
+      (@functord_transport_rhs_func A (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+        (@hom_con_identity_graph_sec A B T) x y p))
+    (@fdapp1_int_cell A (@hom_ A A (@id_func A) x)
+      (@hom_ Cat_cart A (@SelfComma_catd A B T) Terminal_cat)
+      (@tapp1_at_transf A Cat_cart (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+        x (@hom_con_identity_graph_sec A B T)) x y p (@id A x))
+    (@hom_con_identity_graph_naturality A B T x y p))
+≔ @eq_refl _ _;
+
+symbol native_self_comma_classified_unit [A B : Cat]
+ (T : τ (Functor A B)) (x : τ (Obj A))
+ : τ (@= (@StrictTransfor Terminal_cat (Fibre_cat (@SelfComma_catd A B T) x)
+      (@native_self_comma_component A B T x) (@native_self_comma_component A B T x))
+    (@hom_con_identity_graph_naturality A B T x x (@id A x))
+    (@id (Functor_cart_cat Terminal_cat (Fibre_cat (@SelfComma_catd A B T) x))
+      (@native_self_comma_component A B T x)))
+≔ @eq_trans _ _ _ _
+    (@eq_sym _ _ _ (@native_self_comma_classified_beta A B T x x (@id A x)))
+    (@native_ordinary_section_unit A (@SelfComma_catd A B T)
+      (@hom_con_identity_graph_sec A B T) x);

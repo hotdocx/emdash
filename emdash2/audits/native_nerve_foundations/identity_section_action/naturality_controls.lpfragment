@@ -1,0 +1,20 @@
+require open emdash.native_self_comma_ordinary_cell_actual;
+
+assert [A B : Cat] (T : τ (Functor A B)) [x y : τ (Obj A)] (p : τ (Hom A x y)) ⊢
+ @functord_laxity_transf A (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+   (@hom_con_identity_graph_sec A B T) x y p
+ ≡ @strict_transfor _ _ _ _ (@hom_con_identity_graph_naturality A B T x y p);
+
+// Both observation orders retain p and its original T-image identity.
+assert [A B : Cat] (T : τ (Functor A B)) [x y : τ (Obj A)]
+ (p : τ (Hom A x y)) (u : τ (Obj Terminal_cat)) ⊢
+ @tapp0_fapp0 Terminal_cat (Fibre_cat (@SelfComma_catd A B T) y) _ _ u
+   (@functord_laxity_transf A (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+     (@hom_con_identity_graph_sec A B T) x y p)
+ ≡ @fdapp1_int_cell A (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+     (@hom_con_identity_graph_sec A B T) x y p u;
+
+// Constant T equalizes the fibre endpoints, while p and q remain distinct.
+assertnot [A B : Cat] (b : τ (Obj B)) [x y : τ (Obj A)] (p q : τ (Hom A x y)) ⊢
+ @hom_con_identity_graph_naturality A B (@Const_func A B b) x y p
+ ≡ @hom_con_identity_graph_naturality A B (@Const_func A B b) x y q;

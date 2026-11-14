@@ -1,0 +1,6 @@
+{
+  "baseCoreSha256": "518e64950d74a5dfbefcaa878d0aec12d51b4c6d0a1f340c63197455b8ee0ada",
+  "anchor": "// Generic object projection for Cat-valued postcomposition:",
+  "insert": "constant_postcomposition_owner.lpfragment",
+  "candidateCoreSha256": "9a67ae2603950669712faddf14faa4b32b7de2ca2282f9e40a16bee9ced255ea"
+}

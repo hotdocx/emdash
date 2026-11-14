@@ -1,0 +1,29 @@
+/* Whole references for the canonical self-comma identity section.
+   Their data are the existing graph object and retained section arrow. */
+require open emdash.emdash3_2;
+
+symbol native_self_comma_component [A B : Cat]
+ (T : τ (Functor A B)) (x : τ (Obj A))
+ : τ (Functor Terminal_cat (Fibre_cat (@SelfComma_catd A B T) x))
+≔ @Const_func Terminal_cat (Fibre_cat (@SelfComma_catd A B T) x)
+    (@hom_con_identity_graph_obj A B T x);
+
+symbol native_self_comma_cell_reference [A B : Cat]
+ (T : τ (Functor A B)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ : τ (@StrictTransfor Terminal_cat (Fibre_cat (@SelfComma_catd A B T) y)
+    (@Const_func Terminal_cat (Fibre_cat (@SelfComma_catd A B T) y)
+      (@piapp1_src_obj A (@SelfComma_catd A B T) (@hom_con_identity_graph_sec A B T) x y p))
+    (@Const_func Terminal_cat (Fibre_cat (@SelfComma_catd A B T) y)
+      (@hom_con_identity_graph_obj A B T y)))
+≔ @Const_transf Terminal_cat (Fibre_cat (@SelfComma_catd A B T) y) _ _
+    (@hom_con_identity_graph_action A B T x y p);
+
+// The reference recovers the already computed object without a whole η law.
+assert [A B : Cat] (T : τ (Functor A B)) (x : τ (Obj A)) ⊢
+ fapp0 (@native_self_comma_component A B T x) Terminal_obj
+ ≡ @piapp0 A (@SelfComma_catd A B T) (@hom_con_identity_graph_sec A B T) x;
+
+assert [A B : Cat] (T : τ (Functor A B)) [x y : τ (Obj A)] (p : τ (Hom A x y)) ⊢
+ @tapp0_fapp0 Terminal_cat (Fibre_cat (@SelfComma_catd A B T) y) _ _ Terminal_obj
+   (@strict_transfor _ _ _ _ (@native_self_comma_cell_reference A B T x y p))
+ ≡ @hom_con_identity_graph_action A B T x y p;

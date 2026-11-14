@@ -1,0 +1,8 @@
+{
+  "baseCoreSha256": "430bf8aa821176fdedf045f2c9af31f416df2bae3fbcc938d09dcd4c72379b0d",
+  "replaceScalar": "rule @fdapp1_int_cell\n      $A\n      _\n      _\n      (@hom_con_identity_graph_sec $A $B $T)\n      $u\n      $u'\n      $h\n      Terminal_obj\n  \u21aa @hom_con_identity_graph_action $A $B $T $u $u' $h;",
+  "withScalar": "rule @fdapp1_int_cell\n      $A\n      _\n      _\n      (@hom_con_identity_graph_sec $A $B $T)\n      $u\n      $u'\n      $h\n      _\n  \u21aa @hom_con_identity_graph_action $A $B $T $u $u' $h;",
+  "anchor": "/*\n  Covariant represented mirror of the self-comma identity section.",
+  "insert": "naturality_before_owner_order.lpfragment",
+  "candidateCoreSha256": "c8d6e80a5b4e8cbb5709293c9d5097da8c67255cb23ba9f542c3e0e99b9fdb7d"
+}

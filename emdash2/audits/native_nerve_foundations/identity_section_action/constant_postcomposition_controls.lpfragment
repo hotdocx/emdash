@@ -1,0 +1,18 @@
+require open emdash.native_self_comma_naturality_controls;
+
+assert [K : Cat] (E : τ (Functor K Cat_cart)) (W : Cat)
+ [x y : τ (Obj K)] (p : τ (Hom K x y)) (b : τ (Obj (fapp0 E x))) ⊢
+ @hom_postcomp_fapp0 Cat_cart K E W x y p (@Const_func W (fapp0 E x) b)
+ ≡ @Const_func W (fapp0 E y) (fapp0 (@fapp1_fapp0 K Cat_cart E x y p) b);
+
+assert [K : Cat] (E : τ (Functor K Cat_cart)) (W : Cat)
+ (x : τ (Obj K)) (b : τ (Obj (fapp0 E x))) ⊢
+ @hom_postcomp_fapp0 Cat_cart K E W x x (@id K x) (@Const_func W (fapp0 E x) b)
+ ≡ @Const_func W (fapp0 E x) b;
+
+// A constant coefficient makes its transport identity; the chosen object
+// of the constant diagram must still be retained.
+assertnot [K C : Cat] [x y : τ (Obj K)] (p : τ (Hom K x y)) (b c : τ (Obj C)) ⊢
+ @hom_postcomp_fapp0 Cat_cart K (@Const_catd K C) Terminal_cat x y p
+   (@Const_func Terminal_cat C b)
+ ≡ @Const_func Terminal_cat C c;

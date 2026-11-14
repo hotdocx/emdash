@@ -1,0 +1,8 @@
+// Classified ordinary naturality of the named identity-section constructor.
+// This selects the same constructed strict terminal-fibre transformation as
+// the displayed whole projection. It does not infer equality by cancelling
+// strict_transfor, or give arbitrary Cat-valued transformations this rule.
+rule @fdapp1_int_cell _ _ _
+    (@tapp1_at_transf _ _ _ _ $x (@hom_con_identity_graph_sec $A $B $T))
+    $x $y $p (@id $A $x)
+  ↪ @hom_con_identity_graph_naturality $A $B $T $x $y $p;

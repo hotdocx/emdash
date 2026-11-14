@@ -1,0 +1,7 @@
+{
+  "owner": "emdash3_2_strict_functor_actions.lp",
+  "baseSha256": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+  "candidateSha256": "d33ab2eb8fe39f07babded7bea4986bdfca0ba6fa4ab659f546fdfe414a97e2a",
+  "anchor": "// Functor-valued mapped inverses retain their whole owner through point\n",
+  "insert": "inverse_cart_owner.lpfragment"
+}

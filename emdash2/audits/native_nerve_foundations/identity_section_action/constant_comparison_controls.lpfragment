@@ -1,0 +1,32 @@
+require open emdash.native_self_comma_naturality_controls;
+
+symbol native_cart_constant_comparison [K : Cat]
+ (E : τ (Functor K Cat_cart)) (W : Cat) [x y : τ (Obj K)]
+ (p : τ (Hom K x y)) (b : τ (Obj (fapp0 E x)))
+ : τ (@= (Functor W (fapp0 E y))
+    (@hom_postcomp_fapp0 Cat_cart K E W x y p (@Const_func W (fapp0 E x) b))
+    (@Const_func W (fapp0 E y) (fapp0 (@fapp1_fapp0 K Cat_cart E x y p) b)))
+≔ @eq_refl _ _;
+
+symbol native_cart_constant_unit [K : Cat]
+ (E : τ (Functor K Cat_cart)) (W : Cat)
+ (x : τ (Obj K)) (b : τ (Obj (fapp0 E x)))
+ : τ (@= (Functor W (fapp0 E x))
+    (@hom_postcomp_fapp0 Cat_cart K E W x x (@id K x) (@Const_func W (fapp0 E x) b))
+    (@Const_func W (fapp0 E x) b))
+≔ @eq_refl _ _;
+
+// The comparison is proof-time and must retain the transported value.
+assertnot [K : Cat] (E : τ (Functor K Cat_cart)) (W : Cat)
+ [x y : τ (Obj K)] (p : τ (Hom K x y)) (b : τ (Obj (fapp0 E x))) ⊢
+ @hom_postcomp_fapp0 Cat_cart K E W x y p (@Const_func W (fapp0 E x) b)
+ ≡ @Const_func W (fapp0 E y) (fapp0 (@fapp1_fapp0 K Cat_cart E x y p) b);
+
+assertnot [K C : Cat] [x y : τ (Obj K)] (p : τ (Hom K x y))
+ (b c : τ (Obj C)) ⊢ @eq_refl (Functor Terminal_cat C)
+   (@hom_postcomp_fapp0 Cat_cart K (@Const_catd K C) Terminal_cat x y p
+      (@Const_func Terminal_cat C b))
+ : τ (@= (Functor Terminal_cat C)
+    (@hom_postcomp_fapp0 Cat_cart K (@Const_catd K C) Terminal_cat x y p
+      (@Const_func Terminal_cat C b))
+    (@Const_func Terminal_cat C c));

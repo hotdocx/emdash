@@ -1,0 +1,9 @@
+// Whole constant-postcomposition comparison, derived independently before
+// this rule. Keep both runtime owners: expanding the inner constant early
+// prevents the existing mapped-inverse cancellation from matching.
+// The right constant has exactly the transported object, not arbitrary data.
+unif_rule @hom_postcomp_fapp0 Cat_cart $K $E $W $x $y $p (@Const_func _ _ $b)
+  ≡ @Const_func $W0 $C0 $b0
+  ↪ [ $W0 ≡ $W; $C0 ≡ @fapp0 $K Cat_cart $E $y;
+      $b0 ≡ @fapp0 (@fapp0 $K Cat_cart $E $x) (@fapp0 $K Cat_cart $E $y)
+        (@fapp1_fapp0 $K Cat_cart $E $x $y $p) $b ];

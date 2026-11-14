@@ -1,0 +1,6 @@
+// Whole component of the canonical self-comma identity section. This is
+// defining constructor computation, not terminal-source extensionality.
+// The original graph object remains the value at every terminal input.
+rule @tapp0_fapp0 _ _ _ _ $x (@hom_con_identity_graph_sec $A $B $T)
+  ↪ @Const_func Terminal_cat (@Fibre_cat $A (@SelfComma_catd $A $B $T) $x)
+      (@hom_con_identity_graph_obj $A $B $T $x);

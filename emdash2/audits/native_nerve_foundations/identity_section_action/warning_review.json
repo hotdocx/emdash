@@ -1,0 +1,81 @@
+{
+  "schema": "emdash-identity-section-warning-review-v1",
+  "parentReceipt": "20261114T073215Z-cee8b36582244882a1d35c2a3ec33123",
+  "coupledReceipt": "20261114T113019Z-3aa82e7a8e7848fba0a471e044b04551",
+  "parentInputs": 418,
+  "coupledInputs": 432,
+  "changedParentInputs": [
+    "emdash3_2.lp",
+    "emdash3_2_strict_functor_actions.lp"
+  ],
+  "categories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 3065
+  },
+  "addedCategories": {
+    "unjoinable critical pair": 4
+  },
+  "removedCategories": {},
+  "newLocations": {
+    "emdash3_2.lp:12953": 1,
+    "emdash3_2.lp:17310": 1,
+    "emdash3_2_strict_functor_actions.lp:387": 2
+  },
+  "missingMappedLocations": {},
+  "lineEdits": [
+    {
+      "owner": "emdash3_2.lp",
+      "kind": "insert",
+      "oldStartLine": 7543,
+      "oldLineCount": 0,
+      "newStartLine": 7543,
+      "newLineCount": 9
+    },
+    {
+      "owner": "emdash3_2.lp",
+      "kind": "replace",
+      "oldStartLine": 23583,
+      "oldLineCount": 14,
+      "newStartLine": 23592,
+      "newLineCount": 7
+    },
+    {
+      "owner": "emdash3_2.lp",
+      "kind": "replace",
+      "oldStartLine": 23626,
+      "oldLineCount": 1,
+      "newStartLine": 23628,
+      "newLineCount": 1
+    },
+    {
+      "owner": "emdash3_2.lp",
+      "kind": "insert",
+      "oldStartLine": 23628,
+      "oldLineCount": 0,
+      "newStartLine": 23630,
+      "newLineCount": 15
+    },
+    {
+      "owner": "emdash3_2.lp",
+      "kind": "insert",
+      "oldStartLine": 24034,
+      "oldLineCount": 0,
+      "newStartLine": 24051,
+      "newLineCount": 16
+    },
+    {
+      "owner": "emdash3_2_strict_functor_actions.lp",
+      "kind": "insert",
+      "oldStartLine": 408,
+      "oldLineCount": 0,
+      "newStartLine": 408,
+      "newLineCount": 10
+    }
+  ],
+  "parserIssues": {},
+  "review": "The four new reports concern the admitted-Cat_cart postcomposition-of-constant constructor cut: ordinary composition, represented inclusion, and two mapped inverse cancellations. No new section-component, whole-naturality or classified-cell warning family appears. The whole constant-composition path was derived on the pre-cut source. Unit and both projection orders pass; the canonical section retains the base arrow even under a constant functor. This does not establish global runtime confluence.",
+  "overlapControls": "The same mapped-inverse assertion fails on the unchanged parent. The existing Cat_cat point application owner omitted Cat_cart. The two corresponding Cat_cart clauses pass both runtime cancellations, the explicit constructor-first point proof, represented-constant comparison and changed-inverse-data rejection. No warning family is added by that owner repair. The proof-time constant-postcomposition alternative is retained unselected.",
+  "rawBoundary": "Final-source full normalization completes in 268.668s / 2861320 KiB (62 inputs, 450s/3GiB). It removes the identity-section intrinsic cell and both printed total-dual strict laxity terms, but retains Cartesian horizontal-composition projections. The result is not theta; raw_normal_form.json records its exact digest and next existing owner.",
+  "inverseParentReceipt": "20261114T112339Z-5efad930d2214b39890bbdda99c3bc73",
+  "inverseControlsReceipt": "20261114T112703Z-d1c6d0ee546c45c59fb33b74a2ab293d"
+}

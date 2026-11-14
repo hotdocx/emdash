@@ -1,0 +1,14 @@
+// Whole terminal-fibre naturality of the canonical identity section.
+// Its component is the existing retained arrow (p,id_T[p]); the section
+// remains lax in the base A. No independent comparison is an input.
+symbol hom_con_identity_graph_naturality [A B : Cat]
+ (T : τ (Functor A B)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ : τ (@StrictTransfor Terminal_cat (Fibre_cat (@SelfComma_catd A B T) y)
+    (@functord_transport_lhs_func A (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+      (@hom_con_identity_graph_sec A B T) x y p)
+    (@functord_transport_rhs_func A (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+      (@hom_con_identity_graph_sec A B T) x y p))
+≔ @Const_transf Terminal_cat (Fibre_cat (@SelfComma_catd A B T) y)
+    (@piapp1_src_obj A (@SelfComma_catd A B T) (@hom_con_identity_graph_sec A B T) x y p)
+    (@hom_con_identity_graph_obj A B T y)
+    (@hom_con_identity_graph_action A B T x y p);

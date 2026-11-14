@@ -1,0 +1,4 @@
+/* Preserve the qualified nerve and ordinary postwhiskering scopes before
+   checking the canonical identity-section computations and unit agreement. */
+require open emdash.native_ordinary_postwhisker_extraction_qualification;
+require open emdash.native_self_comma_normality_units;

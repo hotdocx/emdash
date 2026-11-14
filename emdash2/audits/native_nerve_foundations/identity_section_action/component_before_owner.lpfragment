@@ -1,0 +1,14 @@
+// Selected object projection of the stable identity section.  The rule lives
+// at the actual terminal-source component application exposed by `piapp0`.
+rule @fapp0
+      _
+      _
+      (@tapp0_fapp0
+        _
+        _
+        _
+        _
+        $u
+        (@hom_con_identity_graph_sec $A $B $T))
+      Terminal_obj
+  ↪ @hom_con_identity_graph_obj $A $B $T $u;

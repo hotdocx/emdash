@@ -1,0 +1,12 @@
+/* The retained section arrow supplies a whole strict transformation on
+   its terminal fibre; no separate naturality witness is supplied. */
+require open emdash.native_self_comma_component_controls;
+
+symbol native_self_comma_cell_actual [A B : Cat]
+ (T : τ (Functor A B)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ : τ (@StrictTransfor Terminal_cat (Fibre_cat (@SelfComma_catd A B T) y)
+    (@functord_transport_lhs_func A (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+      (@hom_con_identity_graph_sec A B T) x y p)
+    (@functord_transport_rhs_func A (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+      (@hom_con_identity_graph_sec A B T) x y p))
+≔ @native_self_comma_cell_reference A B T x y p;

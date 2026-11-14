@@ -1,0 +1,7 @@
+require open emdash.native_self_comma_reference;
+
+// The old point projection does not supply this whole constructor beta.
+assertnot [A B : Cat] (T : τ (Functor A B)) (x : τ (Obj A)) ⊢
+ @tapp0_fapp0 A Cat_cart (@Const_catd A Terminal_cat) (@SelfComma_catd A B T) x
+   (@hom_con_identity_graph_sec A B T)
+ ≡ @native_self_comma_component A B T x;

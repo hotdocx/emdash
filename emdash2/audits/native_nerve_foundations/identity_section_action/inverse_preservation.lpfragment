@@ -1,0 +1,19 @@
+/* Actual constructor overlaps with the mapped-inverse owner. */
+require open emdash.native_self_comma_normality_units;
+require open emdash.emdash3_2_strict_functor_actions;
+
+assert [K W : Cat] (E : τ (Functor K Cat_cart))
+ [x y : τ (Obj K)] (i : τ (@DefIso K x y)) (b : τ (Obj (@fapp0 K Cat_cart E x))) ⊢
+ @hom_postcomp_fapp0 Cat_cart Cat_cart (@id_func Cat_cart) W (@fapp0 K Cat_cart E y) (@fapp0 K Cat_cart E x)
+   (@defiso_fmap_from K Cat_cart E x y i)
+   (@hom_postcomp_fapp0 Cat_cart Cat_cart (@id_func Cat_cart) W (@fapp0 K Cat_cart E x) (@fapp0 K Cat_cart E y)
+     (@defiso_fmap_to K Cat_cart E x y i) (@Const_func W (@fapp0 K Cat_cart E x) b))
+ ≡ @Const_func W (@fapp0 K Cat_cart E x) b;
+
+assert [K W : Cat] (E : τ (Functor K Cat_cart))
+ [x y : τ (Obj K)] (i : τ (@DefIso K x y)) (b : τ (Obj (@fapp0 K Cat_cart E y))) ⊢
+ @hom_postcomp_fapp0 Cat_cart Cat_cart (@id_func Cat_cart) W (@fapp0 K Cat_cart E x) (@fapp0 K Cat_cart E y)
+   (@defiso_fmap_to K Cat_cart E x y i)
+   (@hom_postcomp_fapp0 Cat_cart Cat_cart (@id_func Cat_cart) W (@fapp0 K Cat_cart E y) (@fapp0 K Cat_cart E x)
+     (@defiso_fmap_from K Cat_cart E x y i) (@Const_func W (@fapp0 K Cat_cart E y) b))
+ ≡ @Const_func W (@fapp0 K Cat_cart E y) b;

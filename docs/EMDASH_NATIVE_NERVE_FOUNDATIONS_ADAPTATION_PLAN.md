@@ -13,6 +13,28 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF canonical identity-section computation, 2026-11-14: the [qualified whole/classified action](../emdash2/audits/native_nerve_foundations/identity_section_action/README.md)
+exposes the existing graph object and section arrow at their whole component,
+displayed naturality and ordinary internal-action owners. Its base arrow is
+retained even for constant T. Constant postcomposition is derived before its
+constructor cut. An independent mapped-inverse test also fails on the unchanged
+parent: the old point owner covered Cat_cat but omitted Cat_cart. Two matching
+clauses at that existing owner qualify both cancellation directions, the
+constructor-first point path, represented constants and changed-inverse data.
+The proof-time alternative is retained unselected. The final 432-input scope
+passes in 533.479s / 1,348,860 KiB (1200s/2GiB), retaining all 418 parent inputs
+with only the core and mapped-inverse owner changed, and preserving Ω. Four
+constant-postcomposition overlaps are reviewed with those actual consumers;
+all inherited mapped warning locations remain. The classified section unit is
+proved through retained normality, not a new raw total-dual Sigma identity law.
+The last raw moving-filler theorem remains failed. Final-source normalization
+completes in 268.668s / 2,861,320 KiB (450s/3GiB; 48.48s for normalization).
+The identity-section cell and total-dual strict laxity terms disappear; the
+result still retains Cartesian horizontal-composition projections. Inspect
+the existing Cartesian inclusion's literal-pair guards next, without another
+total-duality law. Whole-index/raw-action, degeneracy and integration gates
+stay open.
+
 NF ordinary postwhiskering extraction, 2026-11-14: the [qualified whole/capped projection](../emdash2/audits/native_nerve_foundations/raw_reconstruction_review/postwhisker_extraction/README.md)
 places the admitted reference at its intrinsic owner, retaining the fixed
 id_H leg and arbitrary lax epsilon. The coupled 418-input scope passes in

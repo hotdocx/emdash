@@ -1,0 +1,7 @@
+{
+  "baseCoreSha256": "3f4057d3df9934399473b2f126a24953946dfefeee7bb468a7d1afa1c9eed180",
+  "replace": "constant_postcomposition_owner.lpfragment",
+  "with": "constant_postcomposition_comparison.lpfragment",
+  "separator": "",
+  "candidateCoreSha256": "2b4a76d56fb7d9c4bad6065879269b40557eb110610ddd859a3656b2a58dba70"
+}

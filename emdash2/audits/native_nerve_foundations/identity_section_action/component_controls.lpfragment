@@ -1,0 +1,23 @@
+require open emdash.native_self_comma_reference;
+
+assert [A B : Cat] (T : τ (Functor A B)) (x : τ (Obj A)) ⊢
+ @tapp0_fapp0 A Cat_cart (@Const_catd A Terminal_cat) (@SelfComma_catd A B T) x
+   (@hom_con_identity_graph_sec A B T)
+ ≡ @native_self_comma_component A B T x;
+
+assert [A B : Cat] (T : τ (Functor A B)) (x : τ (Obj A))
+ (u v : τ (Obj Terminal_cat)) (p : τ (Hom Terminal_cat u v)) ⊢
+ @fapp1_fapp0 Terminal_cat (Fibre_cat (@SelfComma_catd A B T) x)
+   (@tapp0_fapp0 A Cat_cart _ _ x (@hom_con_identity_graph_sec A B T)) u v p
+ ≡ @id (Fibre_cat (@SelfComma_catd A B T) x) (@hom_con_identity_graph_obj A B T x);
+
+// An arbitrary section does not acquire this constructor computation.
+assertnot [A : Cat] (E : τ (Catd A)) (s : τ (Obj (@Pi_cat A E))) (x : τ (Obj A)) ⊢
+ @tapp0_fapp0 A Cat_cart (@Const_catd A Terminal_cat) E x s
+ ≡ @Const_func Terminal_cat (Fibre_cat E x) (@piapp0 A E s x);
+
+// Constant T makes the two fibre categories equal, but the original source
+// objects x and y remain distinct data in their graph objects.
+assertnot [A B : Cat] (b : τ (Obj B)) (x y : τ (Obj A)) ⊢
+ @native_self_comma_component A B (@Const_func A B b) x
+ ≡ @native_self_comma_component A B (@Const_func A B b) y;

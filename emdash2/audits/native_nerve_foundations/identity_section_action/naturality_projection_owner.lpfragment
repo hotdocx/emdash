@@ -1,0 +1,6 @@
+// Whole displayed comparison, before taking its terminal component.
+rule @fdapp1_comma_projection_transf _ _ _
+    (@hom_con_identity_graph_sec $A $B $T)
+    (@fdapp1_int_transfd _ _ _ (@hom_con_identity_graph_sec $A $B $T))
+    $x $y $p
+  ↪ @strict_transfor _ _ _ _ (@hom_con_identity_graph_naturality $A $B $T $x $y $p);

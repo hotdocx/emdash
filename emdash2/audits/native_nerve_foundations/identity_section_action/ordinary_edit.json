@@ -1,0 +1,6 @@
+{
+  "baseCoreSha256": "9a67ae2603950669712faddf14faa4b32b7de2ca2282f9e40a16bee9ced255ea",
+  "anchor": "// Read the transported identity literally from the self-comma identity\n// section for T := E[p].",
+  "insert": "ordinary_cell_owner.lpfragment",
+  "candidateCoreSha256": "3f4057d3df9934399473b2f126a24953946dfefeee7bb468a7d1afa1c9eed180"
+}

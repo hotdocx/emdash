@@ -1,0 +1,8 @@
+// Postcomposing a constant diagram preserves its constructor normal form.
+// native_cart_postcomp_constant_path derives this case from the existing
+// represented composition reading and ordinary constant-composition beta.
+// lhs-audit: keep 1 -- category-functor composition in the admitted coefficient.
+rule @hom_postcomp_fapp0 Cat_cart $K $E $W $x $y $p (@Const_func _ _ $b)
+  ↪ @Const_func $W (@fapp0 $K Cat_cart $E $y)
+      (@fapp0 (@fapp0 $K Cat_cart $E $x) (@fapp0 $K Cat_cart $E $y)
+        (@fapp1_fapp0 $K Cat_cart $E $x $y $p) $b);

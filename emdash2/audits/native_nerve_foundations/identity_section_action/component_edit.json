@@ -1,0 +1,7 @@
+{
+  "baseCoreSha256": "fded72dd7baf33d0f21dddc80fc63cc09c3d9e9f450080703c1142249d9b6dbd",
+  "replace": "component_before_owner.lpfragment",
+  "with": "component_owner.lpfragment",
+  "separator": "\n",
+  "candidateCoreSha256": "430bf8aa821176fdedf045f2c9af31f416df2bae3fbcc938d09dcd4c72379b0d"
+}

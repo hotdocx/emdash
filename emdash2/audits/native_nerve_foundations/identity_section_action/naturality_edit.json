@@ -1,0 +1,10 @@
+{
+  "baseCoreSha256": "430bf8aa821176fdedf045f2c9af31f416df2bae3fbcc938d09dcd4c72379b0d",
+  "replaceScalar": "rule @fdapp1_int_cell\n      $A\n      _\n      _\n      (@hom_con_identity_graph_sec $A $B $T)\n      $u\n      $u'\n      $h\n      Terminal_obj\n  \u21aa @hom_con_identity_graph_action $A $B $T $u $u' $h;",
+  "withScalar": "rule @fdapp1_int_cell\n      $A\n      _\n      _\n      (@hom_con_identity_graph_sec $A $B $T)\n      $u\n      $u'\n      $h\n      _\n  \u21aa @hom_con_identity_graph_action $A $B $T $u $u' $h;",
+  "anchor": "/*\n  Covariant represented mirror of the self-comma identity section.",
+  "insert": "naturality_owner.lpfragment",
+  "candidateCoreSha256": "518e64950d74a5dfbefcaa878d0aec12d51b4c6d0a1f340c63197455b8ee0ada",
+  "projectionAnchor": "// Read the transported identity literally from the self-comma identity\n// section for T := E[p].",
+  "projectionInsert": "naturality_projection_owner.lpfragment"
+}

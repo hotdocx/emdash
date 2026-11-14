@@ -1,0 +1,20 @@
+/* The represented postcomposition of a constant diagram agrees with the
+   existing ordinary-composition beta. This proof precedes the new cut. */
+require open emdash.native_functor_hom_whiskering_paths;
+require open emdash.native_postcomp_image_proof;
+
+symbol native_cart_postcomp_constant_path [K : Cat]
+ (E : τ (Functor K Cat_cart)) (W : Cat)
+ [x y : τ (Obj K)] (p : τ (Hom K x y)) (b : τ (Obj (fapp0 E x)))
+ : τ (@= (Functor W (fapp0 E y))
+    (@hom_postcomp_fapp0 Cat_cart K E W x y p
+      (@Const_func W (fapp0 E x) b))
+    (@Const_func W (fapp0 E y)
+      (fapp0 (@fapp1_fapp0 K Cat_cart E x y p) b)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (Functor_cart_cat W (fapp0 E x)) (Functor_cart_cat W (fapp0 E y)))
+      (Functor W (fapp0 E y))
+      (λ H, fapp0 H (@Const_func W (fapp0 E x) b)) _ _
+      (@native_whole_postcomp_image_path K Cat_cart E W x y p))
+    (@native_postcomp_reading_path Cat_cart W (fapp0 E x) (fapp0 E y)
+      (@Const_func W (fapp0 E x) b) (@fapp1_fapp0 K Cat_cart E x y p));

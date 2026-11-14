@@ -1,0 +1,34 @@
+require open emdash.native_cart_postcomp_constant_controls;
+
+assert [A B : Cat] (T : τ (Functor A B)) [x y : τ (Obj A)] (p : τ (Hom A x y)) ⊢
+ @fdapp1_int_cell A (@hom_ A A (@id_func A) x)
+   (@hom_ Cat_cart A (@SelfComma_catd A B T) Terminal_cat)
+   (@tapp1_at_transf A Cat_cart (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+     x (@hom_con_identity_graph_sec A B T)) x y p (@id A x)
+ ≡ @hom_con_identity_graph_naturality A B T x y p;
+
+symbol native_self_comma_projection_agreement [A B : Cat]
+ (T : τ (Functor A B)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ : τ (@= (@Transf Terminal_cat (Fibre_cat (@SelfComma_catd A B T) y)
+      (@functord_transport_lhs_func A (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+        (@hom_con_identity_graph_sec A B T) x y p)
+      (@functord_transport_rhs_func A (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+        (@hom_con_identity_graph_sec A B T) x y p))
+   (@strict_transfor _ _ _ _
+     (@fdapp1_int_cell A (@hom_ A A (@id_func A) x)
+       (@hom_ Cat_cart A (@SelfComma_catd A B T) Terminal_cat)
+       (@tapp1_at_transf A Cat_cart (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+         x (@hom_con_identity_graph_sec A B T)) x y p (@id A x)))
+   (@functord_laxity_transf A (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+       (@hom_con_identity_graph_sec A B T) x y p))
+≔ @eq_refl _ _;
+
+assertnot [A B : Cat] (b : τ (Obj B)) [x y : τ (Obj A)] (p q : τ (Hom A x y)) ⊢
+ @fdapp1_int_cell A (@hom_ A A (@id_func A) x)
+   (@hom_ Cat_cart A (@SelfComma_catd A B (@Const_func A B b)) Terminal_cat)
+   (@tapp1_at_transf A Cat_cart (@Const_catd A Terminal_cat) (@SelfComma_catd A B (@Const_func A B b))
+     x (@hom_con_identity_graph_sec A B (@Const_func A B b))) x y p (@id A x)
+ ≡ @fdapp1_int_cell A (@hom_ A A (@id_func A) x)
+     (@hom_ Cat_cart A (@SelfComma_catd A B (@Const_func A B b)) Terminal_cat)
+     (@tapp1_at_transf A Cat_cart (@Const_catd A Terminal_cat) (@SelfComma_catd A B (@Const_func A B b))
+       x (@hom_con_identity_graph_sec A B (@Const_func A B b))) x y q (@id A x);

@@ -1,0 +1,11 @@
+require open emdash.native_self_comma_represented_preservation;
+require open emdash.native_self_comma_inverse_overlap;
+
+// Distinct supplied inverse data are not cancelled against one another.
+assertnot [K W : Cat] (E : τ (Functor K Cat_cart))
+ [x y : τ (Obj K)] (i j : τ (@DefIso K x y)) (b : τ (Obj (@fapp0 K Cat_cart E x))) ⊢
+ @fapp0 (@fapp0 K Cat_cart E y) (@fapp0 K Cat_cart E x)
+   (@defiso_fmap_from K Cat_cart E x y i)
+   (@fapp0 (@fapp0 K Cat_cart E x) (@fapp0 K Cat_cart E y)
+     (@defiso_fmap_to K Cat_cart E x y j) b)
+ ≡ b;

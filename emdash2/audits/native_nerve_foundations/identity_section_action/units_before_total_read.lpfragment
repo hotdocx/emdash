@@ -1,0 +1,41 @@
+/* Unit comparison through the existing Sigma identity view and the
+   ordinary constant-diagram functor. No new unit reduction is installed. */
+require open emdash.native_cart_postcomp_constant_controls;
+
+// Form the Sigma identity comparison before specializing its base to a
+// total dual, so erased identity tags are never used to recover that base.
+symbol native_identity_section_sigma_unit [K : Cat] (E : τ (Catd K))
+ (x : τ (Obj K)) (u : τ (Obj (Fibre_cat E x)))
+ : τ (@= (Obj (Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma x u)))
+    (@sigma_arrow K E x x u u (@id K x) (@id (Fibre_cat E x) u))
+    (@id (@Sigma_cat K E) (Struct_sigma x u)))
+≔ @eq_refl _ _;
+
+symbol native_self_comma_arrow_unit [A B : Cat]
+ (T : τ (Functor A B)) (x : τ (Obj A))
+ : τ (@= (Obj (Hom_cat (Fibre_cat (@SelfComma_catd A B T) x)
+      (@hom_con_identity_graph_obj A B T x) (@hom_con_identity_graph_obj A B T x)))
+    (@hom_con_identity_graph_action A B T x x (@id A x))
+    (@id (Fibre_cat (@SelfComma_catd A B T) x) (@hom_con_identity_graph_obj A B T x)))
+≔ @native_identity_section_sigma_unit (TotalOp_cat A)
+    (@TotalOp_catd (Op_cat A) (@hom_con B (fapp0 T x) A T)) x (@id B (fapp0 T x));
+
+symbol native_self_comma_naturality_unit [A B : Cat]
+ (T : τ (Functor A B)) (x : τ (Obj A))
+ : τ (@= (@StrictTransfor Terminal_cat (Fibre_cat (@SelfComma_catd A B T) x)
+      (@native_self_comma_component A B T x) (@native_self_comma_component A B T x))
+    (@hom_con_identity_graph_naturality A B T x x (@id A x))
+    (@id (Functor_cart_cat Terminal_cat (Fibre_cat (@SelfComma_catd A B T) x))
+      (@native_self_comma_component A B T x)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Obj (Hom_cat (Fibre_cat (@SelfComma_catd A B T) x)
+        (@hom_con_identity_graph_obj A B T x) (@hom_con_identity_graph_obj A B T x)))
+      (@StrictTransfor Terminal_cat (Fibre_cat (@SelfComma_catd A B T) x)
+        (@native_self_comma_component A B T x) (@native_self_comma_component A B T x))
+      (λ h, @Const_transf Terminal_cat (Fibre_cat (@SelfComma_catd A B T) x)
+        (@hom_con_identity_graph_obj A B T x) (@hom_con_identity_graph_obj A B T x) h)
+      _ _ (@native_self_comma_arrow_unit A B T x))
+    (@fapp1_id_path (Fibre_cat (@SelfComma_catd A B T) x)
+      (Functor_cart_cat Terminal_cat (Fibre_cat (@SelfComma_catd A B T) x))
+      (@Const_func_func Terminal_cat (Fibre_cat (@SelfComma_catd A B T) x))
+      (@hom_con_identity_graph_obj A B T x));

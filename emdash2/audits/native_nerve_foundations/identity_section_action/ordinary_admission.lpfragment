@@ -1,0 +1,16 @@
+/* Exact ordinary internal-action endpoints, before selecting an ordinary
+   cell computation. The displayed whole reference is already constructed. */
+require open emdash.native_self_comma_cell_actual;
+
+symbol native_self_comma_ordinary_cell_actual [A B : Cat]
+ (T : τ (Functor A B)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ : τ (Hom (Fibre_cat (@hom_ Cat_cart A (@SelfComma_catd A B T) Terminal_cat) y)
+    (fapp0 (@functord_transport_lhs_func A (@hom_ A A (@id_func A) x)
+      (@hom_ Cat_cart A (@SelfComma_catd A B T) Terminal_cat)
+      (@tapp1_at_transf A Cat_cart (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+        x (@hom_con_identity_graph_sec A B T)) x y p) (@id A x))
+    (fapp0 (@functord_transport_rhs_func A (@hom_ A A (@id_func A) x)
+      (@hom_ Cat_cart A (@SelfComma_catd A B T) Terminal_cat)
+      (@tapp1_at_transf A Cat_cart (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+        x (@hom_con_identity_graph_sec A B T)) x y p) (@id A x)))
+≔ @hom_con_identity_graph_naturality A B T x y p;

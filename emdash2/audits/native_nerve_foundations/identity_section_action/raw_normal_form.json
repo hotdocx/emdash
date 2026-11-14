@@ -1,0 +1,22 @@
+{
+  "schema": "emdash-identity-section-normal-form-v1",
+  "receipt": "20261114T114046Z-4b3f8ba1e6bb4436af490a850bc0f8dc",
+  "inputCount": 62,
+  "normalFormSha256": "49436ac1f5fcb6d64d83e141af230b69b84bce9dc402488f6e1416d2bfea518b",
+  "normalFormBytes": 20007,
+  "isOriginalFiller": false,
+  "absentHeads": [
+    "native_whisker_laxity",
+    "fdapp1_int_cell",
+    "hom_con_identity_graph_action"
+  ],
+  "remainingProjectionHeads": {
+    "comp_prod_fapp1_fapp0": 7,
+    "tapp0_fapp0": 2,
+    "tapp1_fapp0": 1,
+    "fdapp1_int_presheaf_arrow": 3
+  },
+  "normalizationCommandSeconds": 48.48,
+  "memoryRationale": "The prior unchanged raw reconstruction exhausted 2 GiB. This diagnostic retained the measured 3 GiB bound, with 9174 MiB host memory available before launch; serial, file, subject-reduction and no-swap guards remain. Full normalization peaks at 2861320 KiB, close to its ceiling; do not expand this diagnostic indiscriminately.",
+  "nextOwner": "Inspect the existing strict_transfor(comp_prod_fapp1_fapp0 Cat_cart ...) inclusion, which requires literal source and target pairs, against the actual normalized components. Do not add another TotalOp strictness law: the previous residual terms disappear on normalization."
+}

@@ -1,0 +1,9 @@
+/* Whole represented constant comparison; preserve both runtime owners. */
+require open emdash.native_self_comma_inverse_overlap;
+
+symbol native_represented_constant_path [A B : Cat] (b : τ (Obj B))
+ : τ (@= (Functor A (Homd_index_cat B))
+    (@Homd_coeff_rep A B (@Const_func A B b))
+    (@Const_func A (Homd_index_cat B)
+      (fapp0 (@Homd_coeff_conjoint B B (@id_func B)) b)))
+≔ @eq_refl _ _;

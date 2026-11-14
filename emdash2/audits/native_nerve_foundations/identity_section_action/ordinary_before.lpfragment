@@ -1,0 +1,18 @@
+require open emdash.native_cart_postcomp_constant_controls;
+
+// Preserve the distinction between an ordinary image and the classified
+// naturality value; no injectivity of strict_transfor is assumed here.
+assertnot [A B : Cat] (T : τ (Functor A B)) [x y : τ (Obj A)] (p : τ (Hom A x y)) ⊢
+ @fdapp1_int_cell A (@hom_ A A (@id_func A) x)
+   (@hom_ Cat_cart A (@SelfComma_catd A B T) Terminal_cat)
+   (@tapp1_at_transf A Cat_cart (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+     x (@hom_con_identity_graph_sec A B T)) x y p (@id A x)
+ ≡ @hom_con_identity_graph_naturality A B T x y p;
+
+assert [A B : Cat] (T : τ (Functor A B)) [x y : τ (Obj A)] (p : τ (Hom A x y)) ⊢
+ @strict_transfor _ _ _ _
+   (@fdapp1_int_cell A (@hom_ A A (@id_func A) x)
+     (@hom_ Cat_cart A (@SelfComma_catd A B T) Terminal_cat)
+     (@tapp1_at_transf A Cat_cart (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+       x (@hom_con_identity_graph_sec A B T)) x y p (@id A x))
+ ≡ @strict_transfor _ _ _ _ (@hom_con_identity_graph_naturality A B T x y p);
