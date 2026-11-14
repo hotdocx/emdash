@@ -1,0 +1,4 @@
+/* Requalify the earlier cubical inverse package on the current sources.
+   The three reviewed shared files keep their current versions. */
+require open emdash.native_cube_coefficient_qualification;
+require open emdash.native_profiled_inverse_selected_consumer;

@@ -1,0 +1,34 @@
+/* The independent geometric cube shapes are fixed; coefficient variation
+   is the already qualified whole oplax diagram functor. */
+require open emdash.native_cube_current_source_integration;
+require open emdash.native_oplax_coefficient;
+
+symbol geometric_cube_level_coeff (n : τ Nat_grpd) : τ (Functor Cat_cart Cat_cart)
+≔ native_oplax_diagram_coeff (nerve_geometric_shape_cat n);
+
+symbol geometric_cube_level_map_func (n : τ Nat_grpd) (A B : Cat)
+ : τ (Functor (Functor_cart_cat A B)
+     (Functor_cart_cat (nerve_geometric_cube_cat A n) (nerve_geometric_cube_cat B n)))
+≔ @fapp1_func Cat_cart Cat_cart (geometric_cube_level_coeff n) A B;
+
+symbol geometric_cube_level_map [A B : Cat] (n : τ Nat_grpd) (F : τ (Functor A B))
+ : τ (Functor (nerve_geometric_cube_cat A n) (nerve_geometric_cube_cat B n))
+≔ fapp0 (geometric_cube_level_map_func n A B) F;
+
+// Preserve the old complete postcomposition functor, including higher action.
+symbol geometric_cube_level_map_path [A B : Cat] (n : τ Nat_grpd) (F : τ (Functor A B))
+ : τ (@= (Functor (nerve_geometric_cube_cat A n) (nerve_geometric_cube_cat B n))
+    (@geometric_cube_level_map A B n F)
+    (@nerve_oplax_postcomp_func (nerve_geometric_shape_cat n) A B F))
+≔ @native_oplax_coeff_map_path (nerve_geometric_shape_cat n) A B F;
+
+symbol geometric_cube_level_map_identity (A : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (nerve_geometric_cube_cat A n) (nerve_geometric_cube_cat A n))
+    (@geometric_cube_level_map A A n (@id_func A)) (@id_func (nerve_geometric_cube_cat A n)))
+≔ @fapp1_id_path Cat_cart Cat_cart (geometric_cube_level_coeff n) A;
+
+symbol geometric_cube_level_map_composition [A B D : Cat] (F : τ (Functor A B)) (G : τ (Functor B D)) (n : τ Nat_grpd)
+ : τ (@= (Functor (nerve_geometric_cube_cat A n) (nerve_geometric_cube_cat D n))
+    (@geometric_cube_level_map A D n (@comp_cat_fapp0 A B D G F))
+    (@comp_cat_fapp0 _ _ _ (@geometric_cube_level_map B D n G) (@geometric_cube_level_map A B n F)))
+≔ @native_cart_valued_composition_path Cat_cart (geometric_cube_level_coeff n) A B D G F;

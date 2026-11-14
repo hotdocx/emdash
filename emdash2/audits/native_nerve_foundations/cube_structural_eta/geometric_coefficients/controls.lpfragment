@@ -1,0 +1,16 @@
+/* Preserve all degree and shape parameters of the geometric coefficient. */
+require open emdash.geometric_cube_coefficient_faces;
+
+assert [C : Cat] (n : τ Nat_grpd) ⊢
+ fapp0 (geometric_cube_level_coeff n) C ≡ nerve_geometric_cube_cat C n;
+
+assertnot [A B : Cat] (p n : τ Nat_grpd) (f : τ (CubeFaceCode p n))
+ (H : τ (Functor (Functor_cart_cat A B)
+   (Functor_cart_cat (nerve_geometric_cube_cat A n) (nerve_geometric_cube_cat B p)))) ⊢
+ @geometric_cube_face_coefficient_hom_path A B p n f
+ : τ (@= (Functor (Functor_cart_cat A B)
+     (Functor_cart_cat (nerve_geometric_cube_cat A n) (nerve_geometric_cube_cat B p)))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart)
+        (nerve_geometric_cube_cat A n) (nerve_geometric_cube_cat B n) (nerve_geometric_cube_cat B p)
+        (@geometric_cube_face_func B p n f)) (geometric_cube_level_map_func n A B)) H);

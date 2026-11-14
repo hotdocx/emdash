@@ -1,0 +1,48 @@
+{
+  "schema": "emdash-cube-geometric-coefficient-warning-review-v1",
+  "parentReceipt": "20261114T030340Z-f76e5f3e0459482fb0c6acc8dbd4572c",
+  "historicalReceipt": "20261113T074655Z-dacd039d4deb489f85664804b2b33e51",
+  "qualificationReceipt": "20261114T034604Z-4b122069d2e34266843cf846d9de88de",
+  "parentInputCount": 278,
+  "qualificationInputCount": 389,
+  "allCurrentParentInputsRetainedUnchanged": true,
+  "categories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 3018
+  },
+  "additionalLocations": {
+    "native_reverse_closure_objects.lp:48": 12,
+    "native_reverse_closure_objects.lp:53": 1,
+    "native_reverse_closure_objects.lp:55": 12,
+    "native_reverse_closure_objects.lp:60": 10,
+    "native_reverse_closure_objects.lp:63": 3,
+    "emdash3_2_semicubical_index.lp:26": 7,
+    "native_geometric_comparison_roots.lp:43": 2,
+    "native_geometric_comparison_roots.lp:48": 2
+  },
+  "currentInventoriesRetained": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locations": true
+  },
+  "importedOwnerCounts": {
+    "native_reverse_closure_objects.lp": {
+      "earlier": 30,
+      "combined": 38
+    },
+    "emdash3_2_semicubical_index.lp": {
+      "earlier": 7,
+      "combined": 7
+    },
+    "native_geometric_comparison_roots.lp": {
+      "earlier": 4,
+      "combined": 4
+    }
+  },
+  "review": "All 49 reports additional to the current parent occur at imported cubical owners. Of these, 41 were present at those owners in the earlier cubical scope. Eight additional profile-admission reports arise with the current NType, semisimplicial-index and triangle-Hom identity presentations loaded before that owner. They concern unchanged admission/unit/higher-Hom rules, not new geometric coefficient computation. The actual domains remain the declared mapping/transformation categories; untyped source-category substitutions are not new admissible inputs. Whole profile restoration and its retained raw-carrier controls, inverse/unit consumers, and the unchanged Omega readback pass in the combined scope. No guard or reduction is added to suppress reports.",
+  "newGeometricRules": 0,
+  "newGeometricStructuralConstants": 0,
+  "parserIssues": {},
+  "qualificationBoundary": "Current and imported cubical inverse consumers plus geometric level action and whole face naturality on Cart(A,B). This does not prove coefficient naturality of the geometric/native comparison or finish whole cubical coefficient assembly."
+}

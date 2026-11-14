@@ -15,17 +15,32 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
-| Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. Native level coefficient action and complete face naturality are qualified against the original production maps. | Geometric coefficient comparison and whole cubical coefficient assembly; remaining raw higher-action diagnostics, required degeneracies and production qualification. |
+| Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. Native and geometric coefficient actions and complete face naturality are qualified; the earlier inverse package is requalified on the current shared sources. | Encoder/decoder coefficient comparison and whole cubical coefficient assembly; remaining raw higher-action diagnostics, required degeneracies and production qualification. |
 | Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked. Whole coefficient face comparison, both complete index-Hom comparisons, geometric coherence and empty augmentation are checked. A fixed-C whole augmented indexed inverse package is qualified on declared family/decoder interfaces and the selected strict-forward core, preserving the original level maps and higher data. Whole indexed coefficient isomorphism and original-map covariance are qualified on the Cartesian parameter profile. | Required degeneracies, remaining raw-action diagnostics and production qualification. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
-Next coefficient slice: qualify geometric coefficient comparison and whole
-cubical coefficient assembly on the current source state. Native cubical
-coefficient action/face naturality and the augmented simplicial whole indexed
-coefficient package are checked on Cart(A,B). Preserve the cubical native
-levels and face order, and keep the
-admitted parameter profile and actual-action/readback obligations explicit;
+Next coefficient slice: construct the walking/closure coefficient comparison
+for the original cubical encoder/decoder, then assemble the whole cubical
+coefficient package. Both cubical coefficient actions/face naturalities and
+the augmented simplicial whole indexed package are checked on Cart(A,B).
+Preserve the cubical native levels and face order, and keep the admitted
+parameter profile and actual-action/readback obligations explicit;
 required degeneracies and production/frontend qualification remain open.
+
+NF geometric cubical coefficients, 2026-11-13: the [qualified combined source](../emdash2/audits/native_nerve_foundations/cube_structural_eta/geometric_coefficients/README.md)
+keeps all 278 current inputs, imports 106 missing cubical inputs and retains
+the three reviewed current source versions. The earlier whole cubical inverse
+package and its consumers pass in this combined state. Geometric level
+coefficient action and complete face naturality on Cart(A,B) are derived
+from the existing oplax diagram/reindexing owners; old maps and tensor order
+are preserved. No new formal rule or structural constant is added.
+The 389-input scope passes in 806.969s / 1,348,384 KiB at 1200s/2GiB, retaining
+Ω. Current-parent import takes 739.39s and the cubical extension takes 55.86s.
+All current warnings remain; 49 imported-owner reports are reviewed, including
+eight context-dependent identity reports beyond the earlier cubical inventory.
+Next construct the walking/closure coefficient comparison and whole cubical
+coefficient assembly. Raw-action, degeneracy and production/frontend gates
+remain open.
 
 NF cubical coefficient action, 2026-11-13: the [qualified native layer](../emdash2/audits/native_nerve_foundations/cube_structural_eta/coefficient_actions/README.md)
 provides whole native level action and all-word face naturality on Cart(A,B),

@@ -28,6 +28,21 @@ original higher reconstruction. Its rules remain unselected. The whole native
 negative-index map U_t recorded there remains required; the PathOut-cone
 continuation below supplies a separate whole-data input for tracing the graph.
 
+NF geometric cubical coefficients, 2026-11-13: the [qualified combined source](../emdash2/audits/native_nerve_foundations/cube_structural_eta/geometric_coefficients/README.md)
+keeps all 278 current inputs, imports 106 missing cubical inputs and retains
+the three reviewed current source versions. The earlier whole cubical inverse
+package and its consumers pass in this combined state. Geometric level
+coefficient action and complete face naturality on Cart(A,B) are derived
+from the existing oplax diagram/reindexing owners; old maps and tensor order
+are preserved. No new formal rule or structural constant is added.
+The 389-input scope passes in 806.969s / 1,348,384 KiB at 1200s/2GiB, retaining
+Ω. Current-parent import takes 739.39s and the cubical extension takes 55.86s.
+All current warnings remain; 49 imported-owner reports are reviewed, including
+eight context-dependent identity reports beyond the earlier cubical inventory.
+Next construct the walking/closure coefficient comparison and whole cubical
+coefficient assembly. Raw-action, degeneracy and production/frontend gates
+remain open.
+
 NF cubical coefficient action, 2026-11-13: the [qualified native layer](../emdash2/audits/native_nerve_foundations/cube_structural_eta/coefficient_actions/README.md)
 provides whole native level action and all-word face naturality on Cart(A,B),
 preserving production CubicalLevel types and {L,R,*} order. Components compare
