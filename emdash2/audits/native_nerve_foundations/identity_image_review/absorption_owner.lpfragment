@@ -1,0 +1,10 @@
+// Proof-time left-unit cut when the left factor is an actual identity image.
+// Delegate identity recognition to the guarded functor-unit comparison;
+// retain the entire right factor and check it against the requested result.
+// This is composition of existing unit laws, not an unguarded normalization.
+unif_rule @comp_fapp0 $B $w $m $z
+    (@fapp1_fapp0 $A $D $F $x $y (@id $K $v)) $h
+  ≡ $r
+  ↪ [ $m ≡ $z;
+      (@fapp1_fapp0 $A $D $F $x $y (@id $K $v)) ≡ (@id $B $m);
+      $h ≡ $r ];

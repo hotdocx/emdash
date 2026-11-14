@@ -1,0 +1,31 @@
+/* Unit comparison through compatible object views, with no path arguments. */
+require open emdash.native_identity_image_admission;
+require open emdash.native_identity_projection_reference;
+
+symbol native_compatible_identity_image [A B C D : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor B C))
+ (P : τ (Functor (Functor_cat A C) D))
+ : τ (@= (Obj (Hom_cat D
+      (fapp0 P (@native_identity_endpoint A B C F G))
+      (fapp0 P (@native_identity_endpoint A B C F G))))
+    (@fapp1_fapp0 (Functor_cat A C) D P
+      (@native_identity_endpoint A B C F G) (@native_identity_endpoint A B C F G)
+      (@id (Functor_cat A C) (@comp_cat_fapp0 A B C G F)))
+    (@id D (fapp0 P (@native_identity_endpoint A B C F G))))
+≔ @eq_refl _ _;
+
+symbol native_compatible_identity_composite [A B C D : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor B C))
+ (P : τ (Functor (Functor_cat A C) D))
+ (b c : τ (Obj D)) (h : τ (Hom D b c))
+ (k : τ (Hom D c (fapp0 P (@native_identity_endpoint A B C F G))))
+ : τ (@= (Obj (Hom_cat D b (fapp0 P (@native_identity_endpoint A B C F G))))
+    (@comp_fapp0 D b (fapp0 P (@native_identity_endpoint A B C F G))
+      (fapp0 P (@native_identity_endpoint A B C F G))
+      (@fapp1_fapp0 (Functor_cat A C) D P
+        (@native_identity_endpoint A B C F G) (@native_identity_endpoint A B C F G)
+        (@id (Functor_cat A C) (@comp_cat_fapp0 A B C G F)))
+      (@hom_postcomp_fapp0 D D (@id_func D) b c
+        (fapp0 P (@native_identity_endpoint A B C F G)) k h))
+    (@comp_fapp0 D b c (fapp0 P (@native_identity_endpoint A B C F G)) k h))
+≔ @eq_refl _ _;

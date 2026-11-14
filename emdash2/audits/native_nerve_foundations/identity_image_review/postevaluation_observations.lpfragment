@@ -1,0 +1,46 @@
+/* Independent retained components before any whole evaluation cut. */
+require open emdash.native_postevaluation_reference;
+
+symbol native_postevaluation_higher_reference [K C : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u : τ (Hom C w (fapp0 F x)))
+ [p q : τ (Hom K x y)] (theta : τ (Hom (Hom_cat K x y) p q))
+ : τ (Obj (Hom_cat (Hom_cat C w (fapp0 F y))
+    (@comp_fapp0 C w (fapp0 F x) (fapp0 F y) (@fapp1_fapp0 K C F x y p) u)
+    (@comp_fapp0 C w (fapp0 F x) (fapp0 F y) (@fapp1_fapp0 K C F x y q) u)))
+≔ @comp_prod_fapp1_fapp0 C w (fapp0 F x) (fapp0 F y)
+    (Struct_sigma u (@fapp1_fapp0 K C F x y p))
+    (Struct_sigma u (@fapp1_fapp0 K C F x y q))
+    (Struct_sigma (@id (Hom_cat C w (fapp0 F x)) u)
+      (@fapp1_fapp0 (Hom_cat K x y) (Hom_cat C (fapp0 F x) (fapp0 F y))
+        (@fapp1_func K C F x y) p q theta));
+
+// Read the old evaluator action through the same canonical Hom classifier.
+symbol native_postevaluation_higher_actual [K C : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u : τ (Hom C w (fapp0 F x)))
+ [p q : τ (Hom K x y)] (theta : τ (Hom (Hom_cat K x y) p q))
+ : τ (Obj (Hom_cat (Hom_cat C w (fapp0 F y))
+    (@comp_fapp0 C w (fapp0 F x) (fapp0 F y) (@fapp1_fapp0 K C F x y p) u)
+    (@comp_fapp0 C w (fapp0 F x) (fapp0 F y) (@fapp1_fapp0 K C F x y q) u)))
+≔ @fapp1_fapp0 (Hom_cat K x y) (Hom_cat C w (fapp0 F y))
+    (@native_postevaluation K C F w x y u) p q theta;
+
+assert [K C : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u : τ (Hom C w (fapp0 F x)))
+ [p q : τ (Hom K x y)] (theta : τ (Hom (Hom_cat K x y) p q)) ⊢
+ @native_postevaluation_higher_actual K C F w x y u p q theta
+ ≡ @native_postevaluation_higher_reference K C F w x y u p q theta;
+
+symbol native_preimage_higher_comparison [K C : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u : τ (Hom C w (fapp0 F x)))
+ [p q : τ (Hom K x y)] (theta : τ (Hom (Hom_cat K x y) p q))
+ : τ (@= (Obj (Hom_cat (Hom_cat C w (fapp0 F y))
+    (@comp_fapp0 C w (fapp0 F x) (fapp0 F y) (@fapp1_fapp0 K C F x y p) u)
+    (@comp_fapp0 C w (fapp0 F x) (fapp0 F y) (@fapp1_fapp0 K C F x y q) u)))
+    (@fapp1_fapp0 (Hom_cat K x y) (Hom_cat C w (fapp0 F y))
+      (@native_precomposition_image K C F w x y u) p q theta)
+    (@native_postevaluation_higher_reference K C F w x y u p q theta))
+≔ @hom_precomp_along_fapp1_comp_prod_path C C (@id_func C)
+    (fapp0 F y) w (fapp0 F x) u
+    (@fapp1_fapp0 K C F x y p) (@fapp1_fapp0 K C F x y q)
+    (@fapp1_fapp0 (Hom_cat K x y) (Hom_cat C (fapp0 F x) (fapp0 F y))
+      (@fapp1_func K C F x y) p q theta);

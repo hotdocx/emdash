@@ -1,0 +1,63 @@
+{
+  "schema": "emdash-native-identity-argument-inspection-v1",
+  "receipt": "20261114T143802Z-cde57543ebf4425ab28db47a19993451",
+  "normalFormBytes": 2330851,
+  "normalFormSha256": "7ccf3d6ee66eb42a91b30eefa258adc51130ef1ab61328dd337547865de6f121",
+  "arguments": {
+    "source": {
+      "bytes": 35295,
+      "sha256": "9710083b4ac47fa5101682d2b6d3f757ab67a0454cd9ebdcf29c387352ff5515",
+      "head": "CoAbove2_cat"
+    },
+    "target": {
+      "bytes": 277,
+      "sha256": "659dba6340edc931dcae5ed4b747bf6fb096afdfa7fd95f559f9d812f79d84df",
+      "head": "CoAbove2_cat"
+    },
+    "functor": {
+      "bytes": 5517,
+      "sha256": "4031b5297aafbf200b1113dd195d82278b6d8640133ba127ce9c56a65f873565",
+      "head": "@fapp1_func"
+    },
+    "from": {
+      "bytes": 138981,
+      "sha256": "56f13949c4c92e1f3600bae9f3b7f0259a0f10e9dbb92cee20209f1deaf8ead9",
+      "head": "@hom_precomp_along_fapp0"
+    },
+    "to": {
+      "bytes": 138981,
+      "sha256": "56f13949c4c92e1f3600bae9f3b7f0259a0f10e9dbb92cee20209f1deaf8ead9",
+      "head": "@hom_precomp_along_fapp0"
+    },
+    "identityCategory": {
+      "bytes": 17363,
+      "sha256": "d28c613a3025ffbf3fa14558191b71881551791962d0cf3690fc634eb788388d",
+      "head": "@Sigma_cat"
+    },
+    "identityObject": {
+      "bytes": 138981,
+      "sha256": "56f13949c4c92e1f3600bae9f3b7f0259a0f10e9dbb92cee20209f1deaf8ead9",
+      "head": "@hom_precomp_along_fapp0"
+    }
+  },
+  "imageTargetIsTotalDualOfCompositionCategory": true,
+  "identicalEndpoints": true,
+  "sourceIsTotalDualOfIdentityCategory": false,
+  "sameSigmaBase": true,
+  "sameFamilyDualBase": true,
+  "sameHomCategoryPointAndDomain": true,
+  "sameHomFunctor": false,
+  "differingFunctors": {
+    "source": {
+      "bytes": 24217,
+      "sha256": "0b476db6ea91bc851f563dca34db6c6dfb2fd3084aee3466e8ea763087456c7b",
+      "head": "@comp_fapp0"
+    },
+    "identity": {
+      "bytes": 6309,
+      "sha256": "ac2bef2ac5c859e65726307745849b213309eaef5e19d9aff1c04c4a87512767",
+      "head": "@comp_fapp0"
+    }
+  },
+  "boundary": "Exact syntactic inspection only. The differing whole transport functors must be compared before claiming the source-category unit condition."
+}

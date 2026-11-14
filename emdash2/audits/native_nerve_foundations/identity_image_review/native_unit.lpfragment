@@ -1,0 +1,14 @@
+/* Specialize the retained base-change map to the native walking-arrow target.
+   The identity object remains arbitrary in the actual source total. */
+require open emdash.native_pullback_transport_unit;
+require open emdash.native_actual_graph_higher;
+
+symbol native_arrow_transport_unit [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a2 : τ (Hom C x x2))
+ (t : τ (Obj (@native_pretransport_total (@LaxArrow_cat C) C (cubical_tgt_func C) x (@lax_edge C x y u) (@lax_edge C x2 y2 v) u (@hom_precomp_along_fapp0 C C (@id_func C) y2 x x2 a2 v))))
+ : τ (@= (Obj (Hom_cat (Hom_cat (@PathOut_cat C x) (@pathout_obj C x y u) (@pathout_obj C x y2 (@hom_precomp_along_fapp0 C C (@id_func C) y2 x x2 a2 v)))
+    (fapp0 (@native_pullback_transport_hom (@LaxArrow_cat C) C (cubical_tgt_func C) x (@lax_edge C x y u) (@lax_edge C x2 y2 v) u (@hom_precomp_along_fapp0 C C (@id_func C) y2 x x2 a2 v)) t) (fapp0 (@native_pullback_transport_hom (@LaxArrow_cat C) C (cubical_tgt_func C) x (@lax_edge C x y u) (@lax_edge C x2 y2 v) u (@hom_precomp_along_fapp0 C C (@id_func C) y2 x x2 a2 v)) t)))
+   (fapp0 (@fapp1_func (TotalOp_cat (@native_pretransport_total (@LaxArrow_cat C) C (cubical_tgt_func C) x (@lax_edge C x y u) (@lax_edge C x2 y2 v) u (@hom_precomp_along_fapp0 C C (@id_func C) y2 x x2 a2 v))) (Hom_cat (@PathOut_cat C x) (@pathout_obj C x y u) (@pathout_obj C x y2 (@hom_precomp_along_fapp0 C C (@id_func C) y2 x x2 a2 v))) (@native_pullback_transport_hom (@LaxArrow_cat C) C (cubical_tgt_func C) x (@lax_edge C x y u) (@lax_edge C x2 y2 v) u (@hom_precomp_along_fapp0 C C (@id_func C) y2 x x2 a2 v)) t t) (@id (@native_posttransport_total (@LaxArrow_cat C) C (cubical_tgt_func C) x (@lax_edge C x y u) (@lax_edge C x2 y2 v) u (@hom_precomp_along_fapp0 C C (@id_func C) y2 x x2 a2 v)) t))
+   (@id (Hom_cat (@PathOut_cat C x) (@pathout_obj C x y u) (@pathout_obj C x y2 (@hom_precomp_along_fapp0 C C (@id_func C) y2 x x2 a2 v))) (fapp0 (@native_pullback_transport_hom (@LaxArrow_cat C) C (cubical_tgt_func C) x (@lax_edge C x y u) (@lax_edge C x2 y2 v) u (@hom_precomp_along_fapp0 C C (@id_func C) y2 x x2 a2 v)) t)))
+≔ @native_pullback_transport_unit (@LaxArrow_cat C) C (cubical_tgt_func C) x (@lax_edge C x y u) (@lax_edge C x2 y2 v) u (@hom_precomp_along_fapp0 C C (@id_func C) y2 x x2 a2 v) t;

@@ -1,0 +1,6 @@
+{
+  "baseCoreSha256": "6a40c2c5db8a0b13174632ef09290b28e693d48659a765c2e4e254b469f7b013",
+  "candidateCoreSha256": "ce75ecc0d8fd60d8689efd9934c14d88d90d164ef7c1ff59d7f03c9e9d9110fd",
+  "anchor": "// The pre/right projection uses the same selected strict action.",
+  "insert": "absorption_owner.lpfragment"
+}

@@ -1,0 +1,14 @@
+require open emdash.native_compatible_identity_controls;
+
+// The source object view is non-runtime; the target identity has lost O.
+symbol native_compatible_target_unit [A B C D : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor B C))
+ (P : τ (Functor (Functor_cat A C) (TotalOp_cat D)))
+ : τ (@= (Obj (Hom_cat (TotalOp_cat D)
+      (fapp0 P (@native_identity_endpoint A B C F G))
+      (fapp0 P (@native_identity_endpoint A B C F G))))
+    (@fapp1_fapp0 (Functor_cat A C) (TotalOp_cat D) P
+      (@native_identity_endpoint A B C F G) (@native_identity_endpoint A B C F G)
+      (@id (Functor_cat A C) (@comp_cat_fapp0 A B C G F)))
+    (@id (TotalOp_cat D) (fapp0 P (@native_identity_endpoint A B C F G))))
+≔ @eq_refl _ _;

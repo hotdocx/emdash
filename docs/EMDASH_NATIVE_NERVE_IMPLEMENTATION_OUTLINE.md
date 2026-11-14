@@ -26,6 +26,30 @@ maps, inverse data, face order and admitted profiles. Required degeneracies
 and production/frontend qualification remain open; the indexed packages alone
 do not close those separate requirements.
 
+NF identity-image source review, 2026-11-14: the [explicit-argument review](../emdash2/audits/native_nerve_foundations/identity_image_review/README.md)
+locates the residual unit in two whole transport presentations: evaluation of
+postcomposition versus precomposition of the actual image. The selected
+whole evaluation comparison is explicit core coherence, not inferred from
+point observations. Independent old higher action agrees before that view;
+its local comparison/noncollapse controls and the exact native transport
+comparison pass. Both runtime heads remain unchanged.
+The experimental global image-unit and composition hints are unselected:
+they did not close the native theorem and exposed invalid dual-category
+inference. Instead the unit proof maps the checked Sigma identity comparison
+through the whole Hom action, then uses the existing strict functor unit.
+This passes for an arbitrary source-total object (106.202s), the actual generic
+Sigma pullback Hom (143.857s), and the native walking-arrow target specialization
+(213.860s). No new unit axiom, operational equality argument or category-duality
+identification is introduced. The earlier capped-action attempt remains a
+failed inference diagnostic. The complete 482-input scope passes in 606.481s / 1,388,120 KiB
+(1200s/2GiB), retaining all 440 parent inputs with only the copied core changed.
+The original Ω observation and all mapped warning inventories are preserved;
+this remains non-library qualification.
+The original moving-higher-cell reconstruction remains open. Its later identity
+transformation has a separate repeated-target annotation mismatch; exact
+inspection is recorded, not yet a qualified repair. Required degeneracies and
+production/frontend integration remain open.
+
 NF classified-identity review, 2026-11-14: the [identity-inclusion review](../emdash2/audits/native_nerve_foundations/classified_identity_projection/README.md)
 confirms through parent inspection that the existing stable endpoint view
 admits an identity which remains stuck. Removing the repeated annotation

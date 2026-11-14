@@ -1,0 +1,6 @@
+{
+  "baseCoreSha256": "fd453a574d2bffd573bcda5ea19a9c942d15ff025552aaccb2ff69cded2ecd5e",
+  "candidateCoreSha256": "6a40c2c5db8a0b13174632ef09290b28e693d48659a765c2e4e254b469f7b013",
+  "anchor": "/*\n   Typed equality view of the generic strict identity cut.",
+  "insert": "identity_owner.lpfragment"
+}

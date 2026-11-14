@@ -1,0 +1,37 @@
+{
+  "schema": "emdash-identity-image-warning-review-v1",
+  "parentReceipt": "20261114T141021Z-ef3e195cc0184a77ac848820d167007c",
+  "coupledReceipt": "20261114T173647Z-84a98551cb3546479b88d79c82bb7e2e",
+  "parentInputCount": 440,
+  "coupledInputCount": 482,
+  "changedParentInputs": [
+    "emdash3_2.lp"
+  ],
+  "parentCategories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 3012
+  },
+  "coupledCategories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 3012
+  },
+  "addedRuleFamilies": [],
+  "removedRuleFamilies": [],
+  "newLocations": {},
+  "removedMappedLocations": {},
+  "parserIssues": {},
+  "lineEdit": {
+    "file": "emdash3_2.lp",
+    "kind": "insert",
+    "beforeLine": 13155,
+    "insertedLines": 21
+  },
+  "lhsAudit": {
+    "beforeUnreviewed": 0,
+    "afterUnreviewed": 0,
+    "beforeKept": 80,
+    "afterKept": 80,
+    "manualReview": "The Cat_cat guards select ordinary whole composition. The source/index data are recovered once from the postcomposition owner; other inferred composition/evaluation slots stay anonymous. The complete compared composite, F and u are retained in the residual conditions."
+  },
+  "review": "The only selected formal change is one whole evaluation unification comparison at its owning position. Runtime rewrites, identity discriminators, transformation profiles and inverse data are unchanged. New proof consumers reuse actual Hom action and the strict unit. Changed-input/runtime-nonconversion controls and inherited higher observation Omega remain. This is not a confluence or consistency claim."
+}

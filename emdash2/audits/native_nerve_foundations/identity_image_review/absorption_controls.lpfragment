@@ -1,0 +1,26 @@
+require open emdash.native_identity_image_admission;
+
+symbol native_identity_image_left_unit [A B : Cat] (F : τ (Functor A B))
+ (x : τ (Obj A)) (b : τ (Obj B)) (h : τ (Hom B b (fapp0 F x)))
+ : τ (@= (Obj (Hom_cat B b (fapp0 F x)))
+    (@comp_fapp0 B b (fapp0 F x) (fapp0 F x)
+      (@fapp1_fapp0 A B F x x (@id A x)) h) h)
+≔ @eq_refl _ _;
+
+assertnot [B : Cat] (F : τ (Functor IdentityImage_A B))
+ (b : τ (Obj B)) (h : τ (Hom B b (fapp0 F Terminal_obj))) ⊢
+ @eq_refl (Obj (Hom_cat B b (fapp0 F Terminal_obj)))
+   (@comp_fapp0 B b (fapp0 F Terminal_obj) (fapp0 F Terminal_obj)
+      (@native_other_identity_image B F) h)
+ : τ (@= (Obj (Hom_cat B b (fapp0 F Terminal_obj)))
+    (@comp_fapp0 B b (fapp0 F Terminal_obj) (fapp0 F Terminal_obj)
+      (@native_other_identity_image B F) h) h);
+
+assertnot [A B : Cat] (F : τ (Functor A B)) (x : τ (Obj A))
+ (b : τ (Obj B)) (h k : τ (Hom B b (fapp0 F x))) ⊢
+ @eq_refl (Obj (Hom_cat B b (fapp0 F x)))
+   (@comp_fapp0 B b (fapp0 F x) (fapp0 F x)
+      (@fapp1_fapp0 A B F x x (@id A x)) h)
+ : τ (@= (Obj (Hom_cat B b (fapp0 F x)))
+    (@comp_fapp0 B b (fapp0 F x) (fapp0 F x)
+      (@fapp1_fapp0 A B F x x (@id A x)) h) k);

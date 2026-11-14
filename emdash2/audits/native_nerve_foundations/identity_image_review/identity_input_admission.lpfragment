@@ -1,0 +1,12 @@
+/* Confirm the negative guard example is a well-typed identity image. */
+require open emdash.native_identity_image_controls;
+
+symbol native_other_identity_image [B : Cat] (F : τ (Functor IdentityImage_A B))
+ : τ (Obj (Hom_cat B (fapp0 F Terminal_obj) (fapp0 F Terminal_obj)))
+≔ @fapp1_fapp0 IdentityImage_A B F Terminal_obj Terminal_obj native_other_identity;
+
+assertnot [B : Cat] (F : τ (Functor IdentityImage_A B)) ⊢
+ @eq_refl (Obj (Hom_cat B (fapp0 F Terminal_obj) (fapp0 F Terminal_obj)))
+    (@native_other_identity_image B F)
+ : τ (@= (Obj (Hom_cat B (fapp0 F Terminal_obj) (fapp0 F Terminal_obj)))
+    (@native_other_identity_image B F) (@id B (fapp0 F Terminal_obj)));

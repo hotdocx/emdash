@@ -1,0 +1,34 @@
+/* Actual base-change Hom consumer of the staged transport unit.
+   These transparent audit references retain the production Sigma map. */
+require open emdash.native_transport_unit_image;
+
+symbol native_pullback_transport_hom [K C : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u : τ (Hom C w (fapp0 F x)))
+ (z : τ (Obj (Hom_cat C w (fapp0 F y))))
+ : τ (Functor (TotalOp_cat (@native_pretransport_total K C F w x y u z))
+     (Hom_cat (@Sigma_cat C (@hom_ C C (@id_func C) w))
+       (Struct_sigma (fapp0 F x) u) (Struct_sigma (fapp0 F y) z)))
+≔ @fapp1_func
+    (@Sigma_cat K (@Pullback_catd K C (@hom_ C C (@id_func C) w) F))
+    (@Sigma_cat C (@hom_ C C (@id_func C) w))
+    (@sigma_pullback_total_func K C F (@hom_ C C (@id_func C) w))
+    (Struct_sigma x u) (Struct_sigma y z);
+
+symbol native_pullback_transport_unit [K C : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u : τ (Hom C w (fapp0 F x)))
+ (z : τ (Obj (Hom_cat C w (fapp0 F y))))
+ (t : τ (Obj (@native_pretransport_total K C F w x y u z)))
+ : τ (@= (Obj (Hom_cat
+      (Hom_cat (@Sigma_cat C (@hom_ C C (@id_func C) w))
+        (Struct_sigma (fapp0 F x) u) (Struct_sigma (fapp0 F y) z))
+      (fapp0 (@native_pullback_transport_hom K C F w x y u z) t)
+      (fapp0 (@native_pullback_transport_hom K C F w x y u z) t)))
+    (fapp0 (@fapp1_func _ _ (@native_pullback_transport_hom K C F w x y u z) t t)
+      (@id (@native_posttransport_total K C F w x y u z) t))
+    (@id (Hom_cat (@Sigma_cat C (@hom_ C C (@id_func C) w))
+      (Struct_sigma (fapp0 F x) u) (Struct_sigma (fapp0 F y) z))
+      (fapp0 (@native_pullback_transport_hom K C F w x y u z) t)))
+≔ @native_transport_unit_image K C
+    (Hom_cat (@Sigma_cat C (@hom_ C C (@id_func C) w))
+      (Struct_sigma (fapp0 F x) u) (Struct_sigma (fapp0 F y) z))
+    F w x y u z (@native_pullback_transport_hom K C F w x y u z) t;

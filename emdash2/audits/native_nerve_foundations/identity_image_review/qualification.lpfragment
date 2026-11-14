@@ -1,0 +1,7 @@
+/* Combined qualification preserves the complete parent nerve packages. */
+require open emdash.native_identity_projection_qualification;
+require open emdash.native_identity_projection_product_overlap;
+require open emdash.native_postevaluation_controls;
+require open emdash.native_actual_transport_comparison;
+require open emdash.native_staged_identity_unit;
+require open emdash.native_arrow_transport_unit;

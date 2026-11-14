@@ -1,0 +1,30 @@
+{
+  "schema": "emdash-native-identity-transfor-inspection-v1",
+  "sourceReceipt": "20261114T143802Z-cde57543ebf4425ab28db47a19993451",
+  "normalFormSha256": "7ccf3d6ee66eb42a91b30eefa258adc51130ef1ab61328dd337547865de6f121",
+  "sameSource": true,
+  "sameTarget": false,
+  "targetDifference": {
+    "path": [
+      1,
+      1,
+      2,
+      2,
+      2,
+      4
+    ],
+    "left": {
+      "bytes": 1426,
+      "sha256": "2c6ef0ae470cd96e9841366789189fb21ea27845a5d82ccfe0abf7734f057475",
+      "head": "@hom_precomp_along_func"
+    },
+    "right": {
+      "bytes": 3647,
+      "sha256": "e194bb22cc17104c79f5943e5f533e1ead6d784e26dfa482ab9015da15c17428",
+      "head": "id"
+    },
+    "leftPrefix": "(@hom_precomp_along_func (CoAbove2_cat (Op_cat (@Sigma_cat (CoAbove2_cat (Op_cat C)) (@TotalOp_catd (Op_cat C) (@comp_fapp0 Cat_cat (Op_cat C) (Functor_cart_cat C Cat_cart) Cat_cart (Sigma_coeff_func C) (@hom_int C C (id",
+    "rightPrefix": "(id Cat_cat (@Sigma_cat (Hom_cat C x x2) (@TotalOp_catd (CoAbove2_cat (Hom_cat C x x2)) (@hom_con (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@Struct_sigma (Obj C) (λ k, Obj (Hom_cat C x k)) y u)"
+  },
+  "boundary": "Syntactic inspection only; the same-target typing and strict identity action must be tested before relaxing the owner pattern. No identification of arbitrary dual categories is licensed."
+}

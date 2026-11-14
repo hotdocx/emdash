@@ -1,0 +1,6 @@
+{
+  "baseCoreSha256": "0dfb05abfbd6486913f41f07e125a54f813b84fd8c82be4298cd82cb328d27fb",
+  "candidateCoreSha256": "fd453a574d2bffd573bcda5ea19a9c942d15ff025552aaccb2ff69cded2ecd5e",
+  "anchor": "// 7c. Ordinary curry and uncurry\n",
+  "insert": "evaluation_owner.lpfragment"
+}

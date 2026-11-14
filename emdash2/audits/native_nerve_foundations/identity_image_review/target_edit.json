@@ -1,0 +1,6 @@
+{
+  "baseCoreSha256": "ce75ecc0d8fd60d8689efd9934c14d88d90d164ef7c1ff59d7f03c9e9d9110fd",
+  "candidateCoreSha256": "11e1b1033554e48f9a920f2f61a5af36c7b0c716ebd446c4d5c6ef029e700faa",
+  "replace": "identity_owner.lpfragment",
+  "with": "identity_target_owner.lpfragment"
+}

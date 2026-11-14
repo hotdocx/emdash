@@ -1,0 +1,20 @@
+// Whole fixed-input evaluation of the represented postcomposition telescope.
+// This specifies the core evaluation coherence, using the retained F and u.
+// Existing higher observations agree before this view; no whole equality is
+// inferred merely from their components. Both runtime owners stay unchanged.
+// Compare the complete right composite so reassociation does not erase its
+// actual intermediate maps. No inverse inference of F from its Hom action.
+// lhs-audit: keep Cat_cat -- comparison of complete ordinary functors.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _ (@fapp0_func _ _ $u) (Functor_cart_include _ _))
+    (@hom_postcomp_tele_func $C $K $F $w $x $y)
+  ≡ @comp_fapp0 Cat_cat $S $M $T $G $H
+  ↪ [ $S ≡ Hom_cat $K $x $y;
+      $T ≡ Hom_cat $C $w (@fapp0 $K $C $F $y);
+      (@comp_fapp0 Cat_cat $S $M $T $G $H)
+        ≡ (@comp_cat_fapp0 (Hom_cat $K $x $y)
+          (Hom_cat $C (@fapp0 $K $C $F $x) (@fapp0 $K $C $F $y))
+          (Hom_cat $C $w (@fapp0 $K $C $F $y))
+          (@hom_precomp_along_func $C $C (@id_func $C)
+            (@fapp0 $K $C $F $y) $w (@fapp0 $K $C $F $x) $u)
+          (@fapp1_func $K $C $F $x $y)) ];

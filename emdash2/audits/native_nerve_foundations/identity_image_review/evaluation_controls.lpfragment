@@ -1,0 +1,17 @@
+require open emdash.native_postevaluation_comparison;
+require open emdash.native_postevaluation_observations;
+
+// The evaluated arrow is retained in the complete comparison.
+assertnot [K C : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u v : τ (Hom C w (fapp0 F x))) ⊢
+ @eq_refl (Functor (Hom_cat K x y) (Hom_cat C w (fapp0 F y)))
+   (@native_postevaluation K C F w x y u)
+ : τ (@= (Functor (Hom_cat K x y) (Hom_cat C w (fapp0 F y)))
+    (@native_postevaluation K C F w x y u)
+    (@native_precomposition_image K C F w x y v));
+
+// This is proof-time coherence, preserving the two runtime presentations.
+assertnot [K C : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u : τ (Hom C w (fapp0 F x))) ⊢
+ @native_postevaluation K C F w x y u
+ ≡ @native_precomposition_image K C F w x y u;

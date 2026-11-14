@@ -1,0 +1,9 @@
+// Proof-time identity image with compatible source presentations.
+// Require equality with the actual source identity as an arrow value, not
+// merely equality of Hom carriers. This also handles erased duality tags.
+// No faithfulness of F, and no identity law for an unrelated arrow, follows.
+unif_rule @fapp1_fapp0 $A $B $F $x $y (@id $K $z)
+  ≡ @id $D $w
+  ↪ [ $y ≡ $x;
+      (@id $K $z) ≡ (@id $A $x);
+      $D ≡ $B; $w ≡ @fapp0 $A $B $F $x ];

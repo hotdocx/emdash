@@ -1,0 +1,33 @@
+require open emdash.native_postevaluation_controls;
+
+// Retain the existing unit and its total-dual source presentation.
+symbol native_identity_image_unit [A B : Cat] (F : τ (Functor A B)) (x : τ (Obj A))
+ : τ (@= (Obj (Hom_cat B (fapp0 F x) (fapp0 F x)))
+    (@fapp1_fapp0 A B F x x (@id A x)) (@id B (fapp0 F x)))
+≔ @fapp1_id_path A B F x;
+
+symbol native_identity_image_dual_unit [A B : Cat]
+ (F : τ (Functor (TotalOp_cat A) B)) (x : τ (Obj A))
+ : τ (@= (Obj (Hom_cat B (fapp0 F x) (fapp0 F x)))
+    (@fapp1_fapp0 (TotalOp_cat A) B F x x (@id A x)) (@id B (fapp0 F x)))
+≔ @fapp1_id_path (TotalOp_cat A) B F x;
+
+// Two abstract one-object categories can share the arrow carrier without
+// sharing their chosen identity. This is a guard test, not a new core model.
+constant symbol IdentityImage_A : Cat;
+constant symbol IdentityImage_D : Cat;
+constant symbol IdentityImage_Arrows : Cat;
+rule Obj IdentityImage_A ↪ Obj Terminal_cat;
+rule Obj IdentityImage_D ↪ Obj Terminal_cat;
+rule Hom_cat IdentityImage_A _ _ ↪ IdentityImage_Arrows;
+rule Hom_cat IdentityImage_D _ _ ↪ IdentityImage_Arrows;
+
+symbol native_other_identity : τ (Obj IdentityImage_Arrows)
+≔ @id IdentityImage_D Terminal_obj;
+
+assertnot [B : Cat] (F : τ (Functor IdentityImage_A B)) ⊢
+ @eq_refl (Obj (Hom_cat B (fapp0 F Terminal_obj) (fapp0 F Terminal_obj)))
+   (@fapp1_fapp0 IdentityImage_A B F Terminal_obj Terminal_obj native_other_identity)
+ : τ (@= (Obj (Hom_cat B (fapp0 F Terminal_obj) (fapp0 F Terminal_obj)))
+    (@fapp1_fapp0 IdentityImage_A B F Terminal_obj Terminal_obj native_other_identity)
+    (@id B (fapp0 F Terminal_obj)));
