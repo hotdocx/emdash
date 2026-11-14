@@ -1,0 +1,44 @@
+/* Whole Hom preservation of pre/postcomposition by a strict functor.
+   Stage the existing image observations before applying composition, so
+   the proof does not ask unification to chain two independent views. */
+require open emdash.emdash3_2_strict_functor_actions;
+
+symbol native_whole_postcomp_image_path [A B : Cat] (F : τ (Functor A B))
+ (w : τ (Obj B)) [y z : τ (Obj A)] (g : τ (Hom A y z))
+ : τ (@= (Functor (Hom_cat B w (fapp0 F y)) (Hom_cat B w (fapp0 F z)))
+    (@hom_postcomp_func B A F w y z g)
+    (@hom_postcomp_func B B (@id_func B) w (fapp0 F y) (fapp0 F z) (@fapp1_fapp0 A B F y z g)))
+≔ @eq_refl _ (@hom_postcomp_func B A F w y z g);
+
+symbol native_whole_precomp_image_path [A B : Cat] (F : τ (Functor A B))
+ (z : τ (Obj B)) [x y : τ (Obj A)] (f : τ (Hom A x y))
+ : τ (@= (Functor (Hom_cat B (fapp0 F y) z) (Hom_cat B (fapp0 F x) z))
+    (@hom_precomp_along_func A B F z x y f)
+    (@hom_precomp_along_func B B (@id_func B) z (fapp0 F x) (fapp0 F y) (@fapp1_fapp0 A B F x y f)))
+≔ @eq_refl _ (@hom_precomp_along_func A B F z x y f);
+
+symbol native_functor_postcomposition_hom_path [A B : Cat] (F : τ (Functor A B))
+ [x y z : τ (Obj A)] (g : τ (Hom A y z))
+ : τ (@= (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 F z)))
+    (@comp_cat_fapp0 _ _ _ (@fapp1_func A B F x z)
+      (@hom_postcomp_func A A (@id_func A) x y z g))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_postcomp_func B B (@id_func B) (fapp0 F x) (fapp0 F y) (fapp0 F z)
+        (@fapp1_fapp0 A B F y z g)) (@fapp1_func A B F x y)))
+≔ @eq_ap (Functor (Hom_cat B (fapp0 F x) (fapp0 F y)) (Hom_cat B (fapp0 F x) (fapp0 F z)))
+    (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 F z)))
+    (λ H, @comp_cat_fapp0 _ _ _ H (@fapp1_func A B F x y)) _ _
+    (@native_whole_postcomp_image_path A B F (fapp0 F x) y z g);
+
+symbol native_functor_precomposition_hom_path [A B : Cat] (F : τ (Functor A B))
+ [x y z : τ (Obj A)] (f : τ (Hom A x y))
+ : τ (@= (Functor (Hom_cat A y z) (Hom_cat B (fapp0 F x) (fapp0 F z)))
+    (@comp_cat_fapp0 _ _ _ (@fapp1_func A B F x z)
+      (@hom_precomp_along_func A A (@id_func A) z x y f))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_precomp_along_func B B (@id_func B) (fapp0 F z) (fapp0 F x) (fapp0 F y)
+        (@fapp1_fapp0 A B F x y f)) (@fapp1_func A B F y z)))
+≔ @eq_ap (Functor (Hom_cat B (fapp0 F y) (fapp0 F z)) (Hom_cat B (fapp0 F x) (fapp0 F z)))
+    (Functor (Hom_cat A y z) (Hom_cat B (fapp0 F x) (fapp0 F z)))
+    (λ H, @comp_cat_fapp0 _ _ _ H (@fapp1_func A B F y z)) _ _
+    (@native_whole_precomp_image_path A B F (fapp0 F z) x y f);

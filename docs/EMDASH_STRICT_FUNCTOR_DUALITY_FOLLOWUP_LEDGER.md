@@ -8,6 +8,23 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF whole indexed coefficient comparison, 2026-11-13: the [qualified assembly](../emdash2/audits/native_nerve_foundations/simplex_core/indexed_comparison/README.md)
+provides the whole simplicial coefficient isomorphism and covariance of the
+original indexed decoder and encoder on the admitted Cartesian parameter
+profile. The coefficient decoder is explicitly declared coherent construction
+structure; independent complete parameter-Hom evaluation precedes it.
+The selected strict-forward inverse core and old fixed-C inverse data supply
+the inverse package; its underlying C-component is the original whole indexed
+encoder, including Hom action. No inverse-naturality axiom is added.
+The 265-input scope passes in 738.200s / 1,364,888 KiB at 1200s/2GiB,
+retaining all 254 parent inputs and Ω. The parent import takes 736.27s;
+the new proof/consumer import is below 0.5s. Two identity-projection overlap
+reports are reviewed against typed unit and projection consumers; all inherited
+warnings remain. The first failed scope is preserved with its missing-import
+boundary. Next reuse the construction for cubical coefficient assembly;
+raw-action diagnostics, required degeneracies and production/frontend
+integration remain open.
+
 NF comparison coefficient covariance, 2026-11-13: the [qualified comparison](../emdash2/audits/native_nerve_foundations/simplex_core/comparison_coefficients/README.md)
 derives encoder and decoder naturality as whole functors on Cart(A,B) at
 every internal augmented vertex count. The recovered positive decoder agrees

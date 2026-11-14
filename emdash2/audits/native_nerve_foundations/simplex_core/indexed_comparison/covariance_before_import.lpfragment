@@ -1,0 +1,77 @@
+/* Whole indexed covariance for the retained decoder and encoder. The
+   forward root is declared coherent structure; inverse covariance below
+   follows from the old fixed-C inverses by the generic inverse-square law. */
+require open emdash.native_indexed_coefficient_inverse;
+require open emdash.native_functor_square_image;
+
+symbol native_indexed_decoder_cart_covariance [A B : Cat] (F : τ (Functor A B))
+ : τ (@= (Hom NativeNerveCartesianFamily_cat (geometric_augmented_nerve_func A) (native_augmented_nerve_func B))
+    (@comp_fapp0 NativeNerveCartesianFamily_cat (geometric_augmented_nerve_func A)
+      (geometric_augmented_nerve_func B) (native_augmented_nerve_func B)
+      (native_simplex_decode_cart B) (@geometric_nerve_coefficient_map A B F))
+    (@comp_fapp0 NativeNerveCartesianFamily_cat (geometric_augmented_nerve_func A)
+      (native_augmented_nerve_func A) (native_augmented_nerve_func B)
+      (@native_nerve_coefficient_map A B F) (native_simplex_decode_cart A)))
+≔ @eq_trans _ _ _ _
+    (@eq_sym _ _ _ (@native_postcomp_reading_path NativeNerveCartesianFamily_cat
+      (geometric_augmented_nerve_func A) (geometric_augmented_nerve_func B) (native_augmented_nerve_func B)
+      (@geometric_nerve_coefficient_map A B F) (native_simplex_decode_cart B)))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor (Functor_cart_cat A B)
+          (Hom_cat NativeNerveCartesianFamily_cat (geometric_augmented_nerve_func A) (native_augmented_nerve_func B)))
+        (Hom NativeNerveCartesianFamily_cat (geometric_augmented_nerve_func A) (native_augmented_nerve_func B))
+        (λ H, fapp0 H F) _ _ (native_indexed_decoder_hom_covariance A B))
+      (@native_precomp_reading_path NativeNerveCartesianFamily_cat
+        (geometric_augmented_nerve_func A) (native_augmented_nerve_func A) (native_augmented_nerve_func B)
+        (native_simplex_decode_cart A) (@native_nerve_coefficient_map A B F)));
+
+symbol native_indexed_decoder_covariance [A B : Cat] (F : τ (Functor A B))
+ : τ (@= (@Transf (Op_cat SemiDeltaPlus_cat) Cat_cart
+      (geometric_augmented_nerve_func A) (native_augmented_nerve_func B))
+    (@comp_fapp0 (Functor_cat (Op_cat SemiDeltaPlus_cat) Cat_cart)
+      (geometric_augmented_nerve_func A) (geometric_augmented_nerve_func B) (native_augmented_nerve_func B)
+      (native_simplex_decode_transf B) (@strict_transfor _ _ _ _ (@geometric_nerve_coefficient_map A B F)))
+    (@comp_fapp0 (Functor_cat (Op_cat SemiDeltaPlus_cat) Cat_cart)
+      (geometric_augmented_nerve_func A) (native_augmented_nerve_func A) (native_augmented_nerve_func B)
+      (@strict_transfor _ _ _ _ (@native_nerve_coefficient_map A B F)) (native_simplex_decode_transf A)))
+≔ @native_functor_square_image NativeNerveCartesianFamily_cat
+    (Functor_cat (Op_cat SemiDeltaPlus_cat) Cat_cart)
+    (Functor_cart_include (Op_cat SemiDeltaPlus_cat) Cat_cart)
+    (geometric_augmented_nerve_func A) (geometric_augmented_nerve_func B)
+    (native_augmented_nerve_func A) (native_augmented_nerve_func B)
+    (@geometric_nerve_coefficient_map A B F) (native_simplex_decode_cart B)
+    (native_simplex_decode_cart A) (@native_nerve_coefficient_map A B F)
+    (@native_indexed_decoder_cart_covariance A B F);
+
+symbol native_indexed_encoder_covariance [A B : Cat] (F : τ (Functor A B))
+ : τ (@= (@Transf (Op_cat SemiDeltaPlus_cat) Cat_cart
+      (native_augmented_nerve_func A) (geometric_augmented_nerve_func B))
+    (@comp_fapp0 (Functor_cat (Op_cat SemiDeltaPlus_cat) Cat_cart)
+      (native_augmented_nerve_func A) (native_augmented_nerve_func B) (geometric_augmented_nerve_func B)
+      (native_simplex_inverse_left B) (@strict_transfor _ _ _ _ (@native_nerve_coefficient_map A B F)))
+    (@comp_fapp0 (Functor_cat (Op_cat SemiDeltaPlus_cat) Cat_cart)
+      (native_augmented_nerve_func A) (geometric_augmented_nerve_func A) (geometric_augmented_nerve_func B)
+      (@strict_transfor _ _ _ _ (@geometric_nerve_coefficient_map A B F)) (native_simplex_inverse_left A)))
+≔ @omega_equiv_inverse_square_path (Functor_cat (Op_cat SemiDeltaPlus_cat) Cat_cart)
+    (geometric_augmented_nerve_func A) (native_augmented_nerve_func A)
+    (geometric_augmented_nerve_func B) (native_augmented_nerve_func B)
+    (@strict_transfor _ _ _ _ (@geometric_nerve_coefficient_map A B F))
+    (@strict_transfor _ _ _ _ (@native_nerve_coefficient_map A B F))
+    (native_simplex_decode_transf A) (native_simplex_decode_transf B)
+    (@iso_evidence_omega_along (Functor_cat (Op_cat SemiDeltaPlus_cat) Cat_cart)
+      (geometric_augmented_nerve_func A) (native_augmented_nerve_func A) (native_simplex_assembled_nerve_iso A))
+    (@iso_evidence_omega_along (Functor_cat (Op_cat SemiDeltaPlus_cat) Cat_cart)
+      (geometric_augmented_nerve_func B) (native_augmented_nerve_func B) (native_simplex_assembled_nerve_iso B))
+    (@native_indexed_decoder_covariance A B F);
+
+symbol native_indexed_decoder_coefficient_unit (C : Cat)
+ : τ (@= (Hom NativeNerveCartesianFamily_cat (geometric_augmented_nerve_func C) (native_augmented_nerve_func C))
+    (@tapp1_fapp0 Cat_cart NativeNerveCartesianFamily_cat _ _ C C
+      native_indexed_decoder_coefficient_transf (@id_func C)) (native_simplex_decode_cart C))
+≔ @eq_trans _ _ _ _
+    (@native_postcomp_reading_path NativeNerveCartesianFamily_cat
+      (geometric_augmented_nerve_func C) (geometric_augmented_nerve_func C) (native_augmented_nerve_func C)
+      (@geometric_nerve_coefficient_map C C (@id_func C)) (native_simplex_decode_cart C))
+    (@native_join_postcompose_comparison NativeNerveCartesianFamily_cat
+      (geometric_augmented_nerve_func C) (geometric_augmented_nerve_func C) (native_augmented_nerve_func C)
+      (native_simplex_decode_cart C) _ _ (geometric_nerve_coefficient_identity C));

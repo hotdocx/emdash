@@ -1,0 +1,39 @@
+{
+  "schema": "emdash-native-indexed-comparison-warning-review-v1",
+  "parentReceipt": "20261114T004906Z-914d6f55b65046dd813f331d71dd54da",
+  "beforeImportReceipt": "20261114T013048Z-1d4c77eecb85488a957f52983b1c8c57",
+  "qualificationReceipt": "20261114T014829Z-63c634a964804ee2b488836dbc54c981",
+  "parentInputCount": 254,
+  "qualificationInputCount": 265,
+  "allParentInputsRetainedUnchanged": true,
+  "categories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 2956
+  },
+  "additionalLocations": {
+    "native_indexed_decoder_coefficient_root.lp:20": 2
+  },
+  "inheritedInventoriesRetained": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locations": true
+  },
+  "matchesBeforeImportScope": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locations": true,
+    "parser_issues": true
+  },
+  "newOwnerReview": {
+    "owner": "native_indexed_decoder_coefficient_root.lp",
+    "identityReports": 2,
+    "description": "Capped parameter action overlaps generic transfor identity. One report has the typed identity shape; the second uses an untyped self-substitution for a category object. No inherited report is removed.",
+    "qualification": "The typed whole unit comparison passes using the existing geometric coefficient identity law. Whole and capped parameter projections agree on their retained postcomposition cut; full evaluated parameter action was compared before declaring the root. The whole coefficient inverse recovers the original indexed encoder and its Hom action; the changed-F control rejects an unrelated coefficient map.",
+    "disposition": "Retain the two reports and the proof-time unit boundary. No runtime unit fold, warning-suppression guard or blanket strictness rule is installed. This is not a confluence certificate."
+  },
+  "parserIssues": {},
+  "declaredBoundary": "One coherent coefficient-decoder constructor with three projection clauses. The earlier family/coefficient interfaces and selected strict-forward inverse core remain assumptions. No new inverse-naturality or nerve inverse axiom.",
+  "derivedBoundary": "Independent complete parameter-Hom evaluations, whole coefficient isomorphism package, original decoder covariance and original encoder covariance via inverse-square cancellation."
+}

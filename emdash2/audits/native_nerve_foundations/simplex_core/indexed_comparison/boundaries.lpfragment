@@ -1,0 +1,75 @@
+/* Independent evaluation of both complete parameter-Hom boundaries.
+   This file precedes the declared coefficient-decoder internalization. */
+require open emdash.native_comparison_coefficient_qualification;
+require open emdash.native_functor_hom_parameter_paths;
+
+symbol native_indexed_decoder_left_hom (A B : Cat)
+ : τ (Functor (Functor_cart_cat A B)
+     (Hom_cat NativeNerveCartesianFamily_cat (geometric_augmented_nerve_func A) (native_augmented_nerve_func B)))
+≔ @comp_cat_fapp0 _ _ _
+    (@hom_postcomp_func NativeNerveCartesianFamily_cat NativeNerveCartesianFamily_cat
+      (@id_func NativeNerveCartesianFamily_cat) (geometric_augmented_nerve_func A)
+      (geometric_augmented_nerve_func B) (native_augmented_nerve_func B) (native_simplex_decode_cart B))
+    (geometric_nerve_coefficient_hom A B);
+
+symbol native_indexed_decoder_right_hom (A B : Cat)
+ : τ (Functor (Functor_cart_cat A B)
+     (Hom_cat NativeNerveCartesianFamily_cat (geometric_augmented_nerve_func A) (native_augmented_nerve_func B)))
+≔ @comp_cat_fapp0 _ _ _
+    (@hom_precomp_along_func NativeNerveCartesianFamily_cat NativeNerveCartesianFamily_cat
+      (@id_func NativeNerveCartesianFamily_cat) (native_augmented_nerve_func B)
+      (geometric_augmented_nerve_func A) (native_augmented_nerve_func A) (native_simplex_decode_cart A))
+    (native_nerve_coefficient_hom A B);
+
+symbol native_indexed_decoder_left_component_hom (A B : Cat) (m : τ Nat_grpd)
+ : τ (Functor (Functor_cart_cat A B)
+     (Functor_cart_cat (geometric_augmented_simplex_cat A m) (native_augmented_simplex_cat B m)))
+≔ @comp_cat_fapp0 _ _ _
+    (@fapp1_func NativeNerveCartesianFamily_cat Cat_cart (native_nerve_component_evaluation m)
+      (geometric_augmented_nerve_func A) (native_augmented_nerve_func B))
+    (native_indexed_decoder_left_hom A B);
+
+symbol native_indexed_decoder_left_component_path (A B : Cat) (m : τ Nat_grpd)
+ : τ (@= (Functor (Functor_cart_cat A B)
+     (Functor_cart_cat (geometric_augmented_simplex_cat A m) (native_augmented_simplex_cat B m)))
+    (native_indexed_decoder_left_component_hom A B m)
+    (@comp_cat_fapp0 _ _ _ (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart) (geometric_augmented_simplex_cat A m) (geometric_augmented_simplex_cat B m) (native_augmented_simplex_cat B m) (native_augmented_simplex_decode B m)) (geometric_augmented_level_map_func m A B)))
+≔ @native_functor_postcomposition_parameter_path (Functor_cart_cat A B)
+    NativeNerveCartesianFamily_cat Cat_cart (native_nerve_component_evaluation m)
+    (geometric_augmented_nerve_func A) (geometric_augmented_nerve_func B) (native_augmented_nerve_func B) (native_simplex_decode_cart B)
+    (geometric_nerve_coefficient_hom A B) (geometric_augmented_level_map_func m A B)
+    (geometric_nerve_coefficient_component_hom_path A B m)
+    (native_augmented_simplex_decode B m)
+    (native_nerve_component_evaluation_path m (geometric_augmented_nerve_func B)
+      (native_augmented_nerve_func B) (native_simplex_decode_cart B));
+
+symbol native_indexed_decoder_right_component_hom (A B : Cat) (m : τ Nat_grpd)
+ : τ (Functor (Functor_cart_cat A B)
+     (Functor_cart_cat (geometric_augmented_simplex_cat A m) (native_augmented_simplex_cat B m)))
+≔ @comp_cat_fapp0 _ _ _
+    (@fapp1_func NativeNerveCartesianFamily_cat Cat_cart (native_nerve_component_evaluation m)
+      (geometric_augmented_nerve_func A) (native_augmented_nerve_func B))
+    (native_indexed_decoder_right_hom A B);
+
+symbol native_indexed_decoder_right_component_path (A B : Cat) (m : τ Nat_grpd)
+ : τ (@= (Functor (Functor_cart_cat A B)
+     (Functor_cart_cat (geometric_augmented_simplex_cat A m) (native_augmented_simplex_cat B m)))
+    (native_indexed_decoder_right_component_hom A B m)
+    (@comp_cat_fapp0 _ _ _ (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart) (native_augmented_simplex_cat B m) (geometric_augmented_simplex_cat A m) (native_augmented_simplex_cat A m) (native_augmented_simplex_decode A m)) (native_augmented_level_map_func m A B)))
+≔ @native_functor_precomposition_parameter_path (Functor_cart_cat A B)
+    NativeNerveCartesianFamily_cat Cat_cart (native_nerve_component_evaluation m)
+    (geometric_augmented_nerve_func A) (native_augmented_nerve_func A) (native_augmented_nerve_func B) (native_simplex_decode_cart A)
+    (native_nerve_coefficient_hom A B) (native_augmented_level_map_func m A B)
+    (native_nerve_coefficient_component_hom_path A B m)
+    (native_augmented_simplex_decode A m)
+    (native_nerve_component_evaluation_path m (geometric_augmented_nerve_func A)
+      (native_augmented_nerve_func A) (native_simplex_decode_cart A));
+
+// Whole parameter compatibility at every index, before declaring the root.
+symbol native_indexed_decoder_component_boundary_path (A B : Cat) (m : τ Nat_grpd)
+ : τ (@= (Functor (Functor_cart_cat A B)
+     (Functor_cart_cat (geometric_augmented_simplex_cat A m) (native_augmented_simplex_cat B m)))
+    (native_indexed_decoder_left_component_hom A B m) (native_indexed_decoder_right_component_hom A B m))
+≔ @eq_trans _ _ _ _ (native_indexed_decoder_left_component_path A B m)
+    (@eq_trans _ _ _ _ (native_augmented_decode_coefficient_hom_path A B m)
+      (@eq_sym _ _ _ (native_indexed_decoder_right_component_path A B m)));

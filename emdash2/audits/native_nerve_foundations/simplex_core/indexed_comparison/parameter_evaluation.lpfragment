@@ -1,0 +1,53 @@
+/* Evaluate a parameterized whole Hom action using the actual functor.
+   These are proof operations; no map takes the observation paths as input. */
+require open emdash.native_functor_hom_whiskering_paths;
+
+
+symbol native_functor_postcomposition_parameter_path [K A B : Cat] (F : τ (Functor A B))
+ [x y z : τ (Obj A)] (g : τ (Hom A y z))
+ (P : τ (Functor K (Hom_cat A x y))) (Q : τ (Functor K (Hom_cat B (fapp0 F x) (fapp0 F y))))
+ (q : τ (@= (Functor K (Hom_cat B (fapp0 F x) (fapp0 F y))) (@comp_cat_fapp0 _ _ _ (@fapp1_func A B F x y) P) Q))
+ (h : τ (Hom B (fapp0 F y) (fapp0 F z))) (p : τ (@= (Hom B (fapp0 F y) (fapp0 F z)) (@fapp1_fapp0 A B F y z g) h))
+ : τ (@= (Functor K (Hom_cat B (fapp0 F x) (fapp0 F z)))
+    (@comp_cat_fapp0 _ _ _ (@fapp1_func A B F x z) (@comp_cat_fapp0 _ _ _ (@hom_postcomp_func A A (@id_func A) x y z g) P))
+    (@comp_cat_fapp0 _ _ _ (@hom_postcomp_func B B (@id_func B) (fapp0 F x) (fapp0 F y) (fapp0 F z) h) Q))
+≔ @eq_trans (Functor K (Hom_cat B (fapp0 F x) (fapp0 F z))) _ _ _
+    (@comp_assoc Cat_cat K (Hom_cat A x y) (Hom_cat A x z) (Hom_cat B (fapp0 F x) (fapp0 F z))
+      (@fapp1_func A B F x z) (@hom_postcomp_func A A (@id_func A) x y z g) P)
+    (@eq_trans (Functor K (Hom_cat B (fapp0 F x) (fapp0 F z))) _ _ _
+      (@eq_ap (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 F z))) (Functor K (Hom_cat B (fapp0 F x) (fapp0 F z)))
+        (λ H, @comp_cat_fapp0 _ _ _ H P) _ _
+        (@native_functor_postcomposition_hom_path A B F x y z g))
+      (@eq_trans (Functor K (Hom_cat B (fapp0 F x) (fapp0 F z))) _ _ _
+        (@eq_sym _ _ _ (@comp_assoc Cat_cat K (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 F y)) (Hom_cat B (fapp0 F x) (fapp0 F z))
+          (@hom_postcomp_func B B (@id_func B) (fapp0 F x) (fapp0 F y) (fapp0 F z) (@fapp1_fapp0 A B F y z g)) (@fapp1_func A B F x y) P))
+        (@eq_trans (Functor K (Hom_cat B (fapp0 F x) (fapp0 F z))) _ _ _
+          (@eq_ap (Functor K (Hom_cat B (fapp0 F x) (fapp0 F y))) (Functor K (Hom_cat B (fapp0 F x) (fapp0 F z)))
+            (λ H, @comp_cat_fapp0 _ _ _ (@hom_postcomp_func B B (@id_func B) (fapp0 F x) (fapp0 F y) (fapp0 F z) (@fapp1_fapp0 A B F y z g)) H) _ _ q)
+          (@eq_ap (Hom B (fapp0 F y) (fapp0 F z)) (Functor K (Hom_cat B (fapp0 F x) (fapp0 F z)))
+            (λ k, @comp_cat_fapp0 _ _ _ (@hom_postcomp_func B B (@id_func B) (fapp0 F x) (fapp0 F y) (fapp0 F z) k) Q) _ _ p))));
+
+
+symbol native_functor_precomposition_parameter_path [K A B : Cat] (F : τ (Functor A B))
+ [x y z : τ (Obj A)] (f : τ (Hom A x y))
+ (P : τ (Functor K (Hom_cat A y z))) (Q : τ (Functor K (Hom_cat B (fapp0 F y) (fapp0 F z))))
+ (q : τ (@= (Functor K (Hom_cat B (fapp0 F y) (fapp0 F z))) (@comp_cat_fapp0 _ _ _ (@fapp1_func A B F y z) P) Q))
+ (h : τ (Hom B (fapp0 F x) (fapp0 F y))) (p : τ (@= (Hom B (fapp0 F x) (fapp0 F y)) (@fapp1_fapp0 A B F x y f) h))
+ : τ (@= (Functor K (Hom_cat B (fapp0 F x) (fapp0 F z)))
+    (@comp_cat_fapp0 _ _ _ (@fapp1_func A B F x z) (@comp_cat_fapp0 _ _ _ (@hom_precomp_along_func A A (@id_func A) z x y f) P))
+    (@comp_cat_fapp0 _ _ _ (@hom_precomp_along_func B B (@id_func B) (fapp0 F z) (fapp0 F x) (fapp0 F y) h) Q))
+≔ @eq_trans (Functor K (Hom_cat B (fapp0 F x) (fapp0 F z))) _ _ _
+    (@comp_assoc Cat_cat K (Hom_cat A y z) (Hom_cat A x z) (Hom_cat B (fapp0 F x) (fapp0 F z))
+      (@fapp1_func A B F x z) (@hom_precomp_along_func A A (@id_func A) z x y f) P)
+    (@eq_trans (Functor K (Hom_cat B (fapp0 F x) (fapp0 F z))) _ _ _
+      (@eq_ap (Functor (Hom_cat A y z) (Hom_cat B (fapp0 F x) (fapp0 F z))) (Functor K (Hom_cat B (fapp0 F x) (fapp0 F z)))
+        (λ H, @comp_cat_fapp0 _ _ _ H P) _ _
+        (@native_functor_precomposition_hom_path A B F x y z f))
+      (@eq_trans (Functor K (Hom_cat B (fapp0 F x) (fapp0 F z))) _ _ _
+        (@eq_sym _ _ _ (@comp_assoc Cat_cat K (Hom_cat A y z) (Hom_cat B (fapp0 F y) (fapp0 F z)) (Hom_cat B (fapp0 F x) (fapp0 F z))
+          (@hom_precomp_along_func B B (@id_func B) (fapp0 F z) (fapp0 F x) (fapp0 F y) (@fapp1_fapp0 A B F x y f)) (@fapp1_func A B F y z) P))
+        (@eq_trans (Functor K (Hom_cat B (fapp0 F x) (fapp0 F z))) _ _ _
+          (@eq_ap (Functor K (Hom_cat B (fapp0 F y) (fapp0 F z))) (Functor K (Hom_cat B (fapp0 F x) (fapp0 F z)))
+            (λ H, @comp_cat_fapp0 _ _ _ (@hom_precomp_along_func B B (@id_func B) (fapp0 F z) (fapp0 F x) (fapp0 F y) (@fapp1_fapp0 A B F x y f)) H) _ _ q)
+          (@eq_ap (Hom B (fapp0 F x) (fapp0 F y)) (Functor K (Hom_cat B (fapp0 F x) (fapp0 F z)))
+            (λ k, @comp_cat_fapp0 _ _ _ (@hom_precomp_along_func B B (@id_func B) (fapp0 F z) (fapp0 F x) (fapp0 F y) k) Q) _ _ p))));

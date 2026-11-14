@@ -1,0 +1,20 @@
+/* A strict functor sends a whole commuting square to a commuting square.
+   This is a proof producer; it adds no operational coherence argument. */
+require open emdash.emdash3_2_strict_functor_actions;
+
+symbol native_functor_square_image [K L : Cat] (H : τ (Functor K L))
+ [w x y z : τ (Obj K)]
+ (a : τ (Hom K w x)) (b : τ (Hom K x z))
+ (c : τ (Hom K w y)) (d : τ (Hom K y z))
+ (p : τ (@= (Hom K w z) (@comp_fapp0 K w x z b a) (@comp_fapp0 K w y z d c)))
+ : τ (@= (Hom L (fapp0 H w) (fapp0 H z))
+    (@comp_fapp0 L (fapp0 H w) (fapp0 H x) (fapp0 H z)
+      (@fapp1_fapp0 K L H x z b) (@fapp1_fapp0 K L H w x a))
+    (@comp_fapp0 L (fapp0 H w) (fapp0 H y) (fapp0 H z)
+      (@fapp1_fapp0 K L H y z d) (@fapp1_fapp0 K L H w y c)))
+≔ @eq_trans (Hom L (fapp0 H w) (fapp0 H z)) _ _ _
+    (@eq_sym _ _ _ (@functor_composition_path K L H w x z b a))
+    (@eq_trans (Hom L (fapp0 H w) (fapp0 H z)) _ _ _
+      (@eq_ap (Hom K w z) (Hom L (fapp0 H w) (fapp0 H z))
+        (λ h, @fapp1_fapp0 K L H w z h) _ _ p)
+      (@functor_composition_path K L H w y z d c));

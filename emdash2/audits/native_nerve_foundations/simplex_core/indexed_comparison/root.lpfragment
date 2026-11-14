@@ -1,0 +1,53 @@
+/* Coherent whole coefficient internalization of the existing indexed
+   decoder. This is declared construction structure, not an inference from
+   component extensionality. Both evaluated parameter boundaries were
+   independently compared in the preceding owner. */
+require open emdash.native_indexed_decoder_boundaries;
+
+injective symbol native_indexed_decoder_coefficient_cart
+ : τ (@StrictTransfor Cat_cart NativeNerveCartesianFamily_cat
+     geometric_nerve_coefficient_func native_nerve_coefficient_func);
+
+rule @tapp0_fapp0 _ _ _ _ $C
+    (@strict_transfor _ _ _ _ native_indexed_decoder_coefficient_cart)
+ ↪ native_simplex_decode_cart $C;
+
+rule @tapp1_func _ _ _ _ $A $B
+    (@strict_transfor _ _ _ _ native_indexed_decoder_coefficient_cart)
+ ↪ native_indexed_decoder_left_hom $A $B;
+
+// Preserve the same postcomposition cut as the whole Hom projection.
+rule @tapp1_fapp0 _ _ _ _ $A $B
+    (@strict_transfor _ _ _ _ native_indexed_decoder_coefficient_cart) $F
+ ↪ @hom_postcomp_fapp0 NativeNerveCartesianFamily_cat NativeNerveCartesianFamily_cat
+      (@id_func NativeNerveCartesianFamily_cat) (geometric_augmented_nerve_func $A)
+      (geometric_augmented_nerve_func $B) (native_augmented_nerve_func $B)
+      (native_simplex_decode_cart $B) (@geometric_nerve_coefficient_map $A $B $F);
+
+symbol native_indexed_decoder_coefficient_transf
+ : τ (@Transf Cat_cart NativeNerveCartesianFamily_cat
+     geometric_nerve_coefficient_func native_nerve_coefficient_func)
+≔ @strict_transfor _ _ _ _ native_indexed_decoder_coefficient_cart;
+
+symbol native_indexed_decoder_hom_covariance (A B : Cat)
+ : τ (@= (Functor (Functor_cart_cat A B)
+     (Hom_cat NativeNerveCartesianFamily_cat (geometric_augmented_nerve_func A) (native_augmented_nerve_func B)))
+    (native_indexed_decoder_left_hom A B) (native_indexed_decoder_right_hom A B))
+≔ @native_coefficient_post_hom_path Cat_cart NativeNerveCartesianFamily_cat
+    geometric_nerve_coefficient_func native_nerve_coefficient_func
+    native_indexed_decoder_coefficient_cart A B;
+
+// Defining higher coefficient action observes the original complete level
+// action. This uses the independent comparison, not a new supplied path.
+symbol native_indexed_decoder_hom_component (A B : Cat) (m : τ Nat_grpd)
+ : τ (@= (Functor (Functor_cart_cat A B)
+     (Functor_cart_cat (geometric_augmented_simplex_cat A m) (native_augmented_simplex_cat B m)))
+    (@comp_cat_fapp0 _ _ _
+      (@fapp1_func NativeNerveCartesianFamily_cat Cat_cart (native_nerve_component_evaluation m)
+        (geometric_augmented_nerve_func A) (native_augmented_nerve_func B))
+      (@tapp1_func Cat_cart NativeNerveCartesianFamily_cat _ _ A B native_indexed_decoder_coefficient_transf))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart)
+        (geometric_augmented_simplex_cat A m) (geometric_augmented_simplex_cat B m) (native_augmented_simplex_cat B m)
+        (native_augmented_simplex_decode B m)) (geometric_augmented_level_map_func m A B)))
+≔ native_indexed_decoder_left_component_path A B m;
