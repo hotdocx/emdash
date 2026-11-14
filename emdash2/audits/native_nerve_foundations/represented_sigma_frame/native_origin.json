@@ -1,0 +1,11 @@
+{
+  "sourceReceipt": "20261114T143802Z-cde57543ebf4425ab28db47a19993451",
+  "normalFormSha256": "7ccf3d6ee66eb42a91b30eefa258adc51130ef1ab61328dd337547865de6f121",
+  "extractedFunctor": {
+    "bytes": 62922,
+    "sha256": "d0d85f1c0c3ceca9fc333d576b20f820d4836e179c9a9fa74b954fffc8a6b980",
+    "head": "@comp_fapp0"
+  },
+  "referenceSha256": "a429c686865afc3494a0d91028c1c18d4c9c5fc16e57d8051ac72e0e1f434956",
+  "freeDataBoundary": "The map depends only on C,x,y,x2,y2,u,v. It does not contain the moving square/cell parameters. Exact source matching remains a proof obligation."
+}

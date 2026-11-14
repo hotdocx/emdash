@@ -1,0 +1,30 @@
+/* Observe the existing maps independently of their whole comparison proofs. */
+require open emdash.native_represented_fibre_native;
+
+assert [W : Cat] (q r : τ (Obj W)) (p : τ (Hom W q r)) ⊢
+ fapp0 (@native_represented_sigma_frame W q r) p ≡ @Struct_sigma (Obj W) (λ s : τ (Obj W), Obj (Hom_cat W q s)) r p;
+
+assert [W : Cat] (q r : τ (Obj W)) (p : τ (Hom W q r)) ⊢
+ fapp0 (@native_represented_negative_frame W q r) p ≡ @Struct_sigma (Obj W) (λ s : τ (Obj W), Obj (Hom_cat W q s)) r p;
+
+assert [C : Cat] (x y x2 y2 : τ (Obj C))
+ (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a : τ (Hom C x x2)) (b : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b))) ⊢
+ fapp0 (@native_represented_exact_map C x y x2 y2 u v)
+   (@lax_square C x x2 y y2 u v a b alpha)
+ ≡ @Struct_sigma (Obj (@LaxArrow_cat C))
+     (λ s : τ (Obj (@LaxArrow_cat C)), Obj (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) s))
+     (@lax_edge C x2 y2 v) (@lax_square C x x2 y y2 u v a b alpha);
+
+// Total duality reverses the endpoints and retains the higher input cell.
+assertnot [W : Cat] (q r : τ (Obj W)) (p p' : τ (Hom W q r))
+ (theta omega : τ (Hom (Hom_cat W q r) p p')) ⊢
+ @fapp1_fapp0 (TotalOp_cat (Hom_cat W q r))
+   (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q)))
+   (@native_represented_negative_frame W q r) p' p
+   (@native_total_arrow_read (Hom_cat W q r) p p' theta)
+ ≡ @fapp1_fapp0 (TotalOp_cat (Hom_cat W q r))
+   (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q)))
+   (@native_represented_negative_frame W q r) p' p
+   (@native_total_arrow_read (Hom_cat W q r) p p' omega);

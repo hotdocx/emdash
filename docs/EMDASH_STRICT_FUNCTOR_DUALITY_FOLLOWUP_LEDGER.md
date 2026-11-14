@@ -8,6 +8,22 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF represented Sigma fibre comparison, 2026-11-14: the [whole-frame derivation](../emdash2/audits/native_nerve_foundations/represented_sigma_frame/README.md)
+identifies the represented Sigma map evaluated at (r,id_r) with the existing
+fibre inclusion Hom_W(q,r) → PathOut_W(q), for arbitrary W. Direct reflexivity
+fails; the staged associativity/component/evaluation proof passes (100.445s).
+The actual crossed duality/evaluation map is then proved equal to the total
+dual of that inclusion (95.273s). The exact native map, independent of the
+moving square/cell parameters, matches this whole construction (168.436s).
+Object readbacks and higher-input retention pass in the complete 68-input
+new scope (255.222s / 1,042,576 KiB). Only derived definitions and proofs are
+added: the core and shared implementation bytes are unchanged, as are the
+nearest native warning inventories. Carry the parent 494-input evidence;
+no new core law or operational equality payload is introduced. Applying the
+whole negative-map comparison within the raw precomposition/Sigma action is
+still required; full native reconstruction, degeneracies and integration
+remain open.
+
 NF Sigma endpoint/unit review, 2026-11-14: the [endpoint review](../emdash2/audits/native_nerve_foundations/sigma_map_endpoint_review/README.md)
 first finds erased total-dual identity tags in stable precomposition units.
 The whole/point/higher unit joins pass focused controls (101.203s), retaining

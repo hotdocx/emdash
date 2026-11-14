@@ -1,0 +1,20 @@
+{
+  "schema": "emdash-represented-frame-warning-review-v1",
+  "comparisonReceipt": "20261114T185658Z-7996e01af8e44489ab328a11d63d2c31",
+  "controlsReceipt": "20261114T215033Z-06336a5dd97d40f099c8fe3354b6158e",
+  "comparisonCategories": {
+    "replaceable pattern variable": 178,
+    "unjoinable critical pair": 2219
+  },
+  "controlsCategories": {
+    "replaceable pattern variable": 178,
+    "unjoinable critical pair": 2219
+  },
+  "sameLocations": true,
+  "sameRuleFamilies": true,
+  "parserIssues": {},
+  "changedCommonInputs": [],
+  "addedRuleFiles": [],
+  "removedRuleFiles": [],
+  "review": "Only derived aliases, proof terms and readback controls are added. Shared implementation bytes and warning inventory remain unchanged. The parent 494-input qualification is carried forward for those unchanged boundaries; the new focused native scope checks every added positive declaration. No confluence or full reconstruction claim."
+}

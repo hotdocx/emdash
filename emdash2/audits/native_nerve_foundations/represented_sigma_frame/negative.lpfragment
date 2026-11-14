@@ -1,0 +1,83 @@
+/* Whole negative evaluation, from existing primitive duality and composition. */
+require open emdash.native_represented_fibre_positive;
+
+symbol native_frame_r_comp_path [A B C : Cat] (F : τ (Functor A B)) (G : τ (Functor B C))
+ : τ (@= (Functor (CoAbove2_cat A) (CoAbove2_cat C))
+    (@comp_cat_fapp0 (CoAbove2_cat A) (CoAbove2_cat B) (CoAbove2_cat C)
+      (@CoAbove2_func B C G) (@CoAbove2_func A B F))
+    (@CoAbove2_func A C (@comp_cat_fapp0 A B C G F)))
+≔ @eq_refl _ _;
+
+symbol native_frame_o_comp_path [A B C : Cat] (F : τ (Functor A B)) (G : τ (Functor B C))
+ : τ (@= (Functor (TotalOp_cat A) (TotalOp_cat C))
+    (@comp_cat_fapp0 (TotalOp_cat A) (TotalOp_cat B) (TotalOp_cat C)
+      (@TotalOp_func B C G) (@TotalOp_func A B F))
+    (@TotalOp_func A C (@comp_cat_fapp0 A B C G F)))
+≔ @eq_refl _ _;
+
+symbol native_frame_cart_eval [A B : Cat] (a : τ (Obj A))
+ : τ (Functor (Functor_cart_cat A B) B)
+≔ @comp_cat_fapp0 (Functor_cart_cat A B) (Functor_cat A B) B
+    (@fapp0_func A B a) (Functor_cart_include A B);
+
+symbol native_frame_op_eval [A B : Cat] (a : τ (Obj A))
+ : τ (Functor (Op_cat (Functor_cart_cat A B)) (Op_cat B))
+≔ @comp_cat_fapp0 (Op_cat (Functor_cart_cat A B))
+    (Functor_cart_cat (Op_cat A) (Op_cat B)) (Op_cat B)
+    (@native_frame_cart_eval (Op_cat A) (Op_cat B) a) (Op_func_func A B);
+
+symbol native_frame_op_eval_path [A B : Cat] (a : τ (Obj A))
+ : τ (@= (Functor (Op_cat (Functor_cart_cat A B)) (Op_cat B))
+    (@native_frame_op_eval A B a)
+    (@Op_func (Functor_cart_cat A B) B (@native_frame_cart_eval A B a)))
+≔ @eq_refl _ _;
+
+symbol native_frame_negative_observer [A B : Cat] (a : τ (Obj A))
+ : τ (Functor (TotalOp_cat (Functor_cart_cat A B)) (TotalOp_cat B))
+≔ (@comp_cat_fapp0 (TotalOp_cat (Functor_cart_cat A B)) (CoAbove2_cat (Functor_cart_cat (Op_cat A) (Op_cat B))) (TotalOp_cat B) (@comp_cat_fapp0 (CoAbove2_cat (Functor_cart_cat (Op_cat A) (Op_cat B))) (CoAbove2_cat (Functor_cat (Op_cat A) (Op_cat B))) (TotalOp_cat B) (@CoAbove2_func (Functor_cat (Op_cat A) (Op_cat B)) (Op_cat B) (@fapp0_func (Op_cat A) (Op_cat B) a)) (@CoAbove2_func (Functor_cart_cat (Op_cat A) (Op_cat B)) (Functor_cat (Op_cat A) (Op_cat B)) (Functor_cart_include (Op_cat A) (Op_cat B)))) (@CoAbove2_func (Op_cat (Functor_cart_cat A B)) (Functor_cart_cat (Op_cat A) (Op_cat B)) (Op_func_func A B)));
+
+symbol native_frame_negative_observer_path [A B : Cat] (a : τ (Obj A))
+ : τ (@= (Functor (TotalOp_cat (Functor_cart_cat A B)) (TotalOp_cat B)) (@native_frame_negative_observer A B a)
+    (@TotalOp_func (Functor_cart_cat A B) B (@native_frame_cart_eval A B a)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (CoAbove2_cat (Functor_cart_cat (Op_cat A) (Op_cat B))) (TotalOp_cat B)) (Functor (TotalOp_cat (Functor_cart_cat A B)) (TotalOp_cat B))
+      (λ L : τ (Functor (CoAbove2_cat (Functor_cart_cat (Op_cat A) (Op_cat B))) (TotalOp_cat B)), (@comp_cat_fapp0 (TotalOp_cat (Functor_cart_cat A B)) (CoAbove2_cat (Functor_cart_cat (Op_cat A) (Op_cat B))) (TotalOp_cat B) L (@CoAbove2_func (Op_cat (Functor_cart_cat A B)) (Functor_cart_cat (Op_cat A) (Op_cat B)) (Op_func_func A B))))
+      _ _ (@native_frame_r_comp_path (Functor_cart_cat (Op_cat A) (Op_cat B)) (Functor_cat (Op_cat A) (Op_cat B)) (Op_cat B) (Functor_cart_include (Op_cat A) (Op_cat B)) (@fapp0_func (Op_cat A) (Op_cat B) a)))
+    (@eq_trans _ _ _ _
+      (@native_frame_r_comp_path (Op_cat (Functor_cart_cat A B)) (Functor_cart_cat (Op_cat A) (Op_cat B)) (Op_cat B) (Op_func_func A B) (@comp_cat_fapp0 (Functor_cart_cat (Op_cat A) (Op_cat B)) (Functor_cat (Op_cat A) (Op_cat B)) (Op_cat B) (@fapp0_func (Op_cat A) (Op_cat B) a) (Functor_cart_include (Op_cat A) (Op_cat B))))
+      (@eq_ap (Functor (Op_cat (Functor_cart_cat A B)) (Op_cat B)) (Functor (TotalOp_cat (Functor_cart_cat A B)) (TotalOp_cat B))
+        (λ L : τ (Functor (Op_cat (Functor_cart_cat A B)) (Op_cat B)), (@CoAbove2_func (Op_cat (Functor_cart_cat A B)) (Op_cat B) L))
+        _ _ (@native_frame_op_eval_path A B a)));
+
+symbol native_frame_negative_sigma_curve [K : Cat] (E D : τ (Catd K))
+ (k : τ (Obj K)) (u : τ (Obj (Fibre_cat E k)))
+ : τ (Functor (TotalOp_cat (Hom_cat (Functor_cart_cat K Cat_cart) E D)) (TotalOp_cat (@Sigma_cat K D)))
+≔ (@comp_cat_fapp0 (TotalOp_cat (Hom_cat (Functor_cart_cat K Cat_cart) E D)) (TotalOp_cat (Functor_cart_cat (@Sigma_cat K E) (@Sigma_cat K D))) (TotalOp_cat (@Sigma_cat K D)) (@native_frame_negative_observer (@Sigma_cat K E) (@Sigma_cat K D) (Struct_sigma k u)) (@TotalOp_func (Hom_cat (Functor_cart_cat K Cat_cart) E D) (Functor_cart_cat (@Sigma_cat K E) (@Sigma_cat K D)) (@fapp1_func (Functor_cart_cat K Cat_cart) Cat_cart (Sigma_coeff_func K) E D)));
+
+symbol native_frame_negative_sigma_curve_path [K : Cat] (E D : τ (Catd K))
+ (k : τ (Obj K)) (u : τ (Obj (Fibre_cat E k)))
+ : τ (@= (Functor (TotalOp_cat (Hom_cat (Functor_cart_cat K Cat_cart) E D)) (TotalOp_cat (@Sigma_cat K D)))
+    (@native_frame_negative_sigma_curve K E D k u)
+    (@TotalOp_func (Hom_cat (Functor_cart_cat K Cat_cart) E D) (@Sigma_cat K D) (@native_sigma_eval_curve K E D k u)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (TotalOp_cat (Functor_cart_cat (@Sigma_cat K E) (@Sigma_cat K D))) (TotalOp_cat (@Sigma_cat K D))) (Functor (TotalOp_cat (Hom_cat (Functor_cart_cat K Cat_cart) E D)) (TotalOp_cat (@Sigma_cat K D)))
+      (λ L : τ (Functor (TotalOp_cat (Functor_cart_cat (@Sigma_cat K E) (@Sigma_cat K D))) (TotalOp_cat (@Sigma_cat K D))), (@comp_cat_fapp0 (TotalOp_cat (Hom_cat (Functor_cart_cat K Cat_cart) E D)) (TotalOp_cat (Functor_cart_cat (@Sigma_cat K E) (@Sigma_cat K D))) (TotalOp_cat (@Sigma_cat K D)) L (@TotalOp_func (Hom_cat (Functor_cart_cat K Cat_cart) E D) (Functor_cart_cat (@Sigma_cat K E) (@Sigma_cat K D)) (@fapp1_func (Functor_cart_cat K Cat_cart) Cat_cart (Sigma_coeff_func K) E D))))
+      _ _ (@native_frame_negative_observer_path (@Sigma_cat K E) (@Sigma_cat K D) (Struct_sigma k u)))
+    (@native_frame_o_comp_path (Hom_cat (Functor_cart_cat K Cat_cart) E D) (Functor_cart_cat (@Sigma_cat K E) (@Sigma_cat K D)) (@Sigma_cat K D) (@fapp1_func (Functor_cart_cat K Cat_cart) Cat_cart (Sigma_coeff_func K) E D) (@native_frame_cart_eval (@Sigma_cat K E) (@Sigma_cat K D) (Struct_sigma k u)));
+
+symbol native_represented_negative_frame [W : Cat] (q r : τ (Obj W))
+ : τ (Functor (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q))))
+≔ (@comp_cat_fapp0 (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q))) (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q))) (@native_frame_negative_sigma_curve W (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q) r (@id W r)) (@TotalOp_func (Hom_cat W q r) (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q)) (@hom_int_precomp_tele_func W W (@id_func W) r q)));
+
+symbol native_represented_negative_frame_path [W : Cat] (q r : τ (Obj W))
+ : τ (@= (Functor (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q)))) (@native_represented_negative_frame W q r)
+    (@TotalOp_func (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q)) (@sigma_intro_tapp0_func W (@hom_ W W (@id_func W) q) r)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (TotalOp_cat (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q))) (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q)))) (Functor (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q))))
+      (λ L : τ (Functor (TotalOp_cat (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q))) (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q)))), (@comp_cat_fapp0 (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q))) (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q))) L (@TotalOp_func (Hom_cat W q r) (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q)) (@hom_int_precomp_tele_func W W (@id_func W) r q))))
+      _ _ (@native_frame_negative_sigma_curve_path W (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q) r (@id W r)))
+    (@eq_trans _ _ _ _
+      (@native_frame_o_comp_path (Hom_cat W q r) (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q)) (@Sigma_cat W (@hom_ W W (@id_func W) q)) (@hom_int_precomp_tele_func W W (@id_func W) r q) (@native_sigma_eval_curve W (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q) r (@id W r)))
+      (@eq_ap (Functor (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q))) (Functor (TotalOp_cat (Hom_cat W q r)) (TotalOp_cat (@Sigma_cat W (@hom_ W W (@id_func W) q))))
+        (λ L : τ (Functor (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q))), @TotalOp_func (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q)) L)
+        _ _ (@native_represented_sigma_frame_path W q r)));

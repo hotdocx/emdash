@@ -1,0 +1,35 @@
+/* Whole represented fibre inclusion, by the existing whole views. */
+require open emdash.native_represented_fibre_reference;
+
+symbol native_represented_eval_identity [W : Cat] (q r : τ (Obj W))
+ : τ (Functor (Functor_cart_cat (Hom_cat W r r) (Hom_cat W q r)) (Hom_cat W q r))
+≔ @comp_cat_fapp0 (Functor_cart_cat (Hom_cat W r r) (Hom_cat W q r)) (Functor_cat (Hom_cat W r r) (Hom_cat W q r)) (Hom_cat W q r)
+    (@fapp0_func (Hom_cat W r r) (Hom_cat W q r) (@id W r))
+    (Functor_cart_include (Hom_cat W r r) (Hom_cat W q r));
+
+symbol native_represented_component_path [W : Cat] (q r : τ (Obj W))
+ : τ (@= (Functor (Hom_cat W q r) (Functor_cart_cat (Hom_cat W r r) (Hom_cat W q r))) (@comp_cat_fapp0 (Hom_cat W q r) (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q)) (Functor_cart_cat (Hom_cat W r r) (Hom_cat W q r)) (@Functor_cart_component_func W Cat_cart (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q) r) (@hom_int_precomp_tele_func W W (@id_func W) r q)) (@hom_precomp_along_tele_func W W (@id_func W) r q r))
+≔ @eq_refl _ _;
+
+symbol native_represented_inner_func [W : Cat] (q r : τ (Obj W))
+ : τ (Functor (Hom_cat W q r) (Hom_cat W q r))
+≔ @comp_cat_fapp0 (Hom_cat W q r) (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q)) (Hom_cat W q r) (@comp_cat_fapp0 (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q)) (Functor_cart_cat (Hom_cat W r r) (Hom_cat W q r)) (Hom_cat W q r) (@native_represented_eval_identity W q r) (@Functor_cart_component_func W Cat_cart (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q) r)) (@hom_int_precomp_tele_func W W (@id_func W) r q);
+
+symbol native_represented_inner_path [W : Cat] (q r : τ (Obj W))
+ : τ (@= (Functor (Hom_cat W q r) (Hom_cat W q r)) (@native_represented_inner_func W q r) (@id_func (Hom_cat W q r)))
+≔ @eq_trans _ _ _ _
+    (@eq_sym _ _ _ (@comp_assoc Cat_cat (Hom_cat W q r) (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q)) (Functor_cart_cat (Hom_cat W r r) (Hom_cat W q r)) (Hom_cat W q r) (@native_represented_eval_identity W q r) (@Functor_cart_component_func W Cat_cart (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q) r) (@hom_int_precomp_tele_func W W (@id_func W) r q)))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor (Hom_cat W q r) (Functor_cart_cat (Hom_cat W r r) (Hom_cat W q r))) (Functor (Hom_cat W q r) (Hom_cat W q r))
+        (λ L : τ (Functor (Hom_cat W q r) (Functor_cart_cat (Hom_cat W r r) (Hom_cat W q r))), @comp_cat_fapp0 (Hom_cat W q r) (Functor_cart_cat (Hom_cat W r r) (Hom_cat W q r)) (Hom_cat W q r) (@native_represented_eval_identity W q r) L)
+        (@comp_cat_fapp0 (Hom_cat W q r) (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q)) (Functor_cart_cat (Hom_cat W r r) (Hom_cat W q r)) (@Functor_cart_component_func W Cat_cart (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q) r) (@hom_int_precomp_tele_func W W (@id_func W) r q)) (@hom_precomp_along_tele_func W W (@id_func W) r q r) (@native_represented_component_path W q r))
+      (@nerve_precomp_evaluation_path W q r r (@id W r)));
+
+symbol native_represented_sigma_frame_path [W : Cat] (q r : τ (Obj W))
+ : τ (@= (Functor (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q))) (@native_represented_sigma_frame W q r) (@sigma_intro_tapp0_func W (@hom_ W W (@id_func W) q) r))
+≔ @eq_trans _ _ _ _
+    (@eq_sym _ _ _ (@comp_assoc Cat_cat (Hom_cat W q r) (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q)) (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q)) (@sigma_intro_tapp0_func W (@hom_ W W (@id_func W) q) r) (@comp_cat_fapp0 (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q)) (Functor_cart_cat (Hom_cat W r r) (Hom_cat W q r)) (Hom_cat W q r) (@native_represented_eval_identity W q r) (@Functor_cart_component_func W Cat_cart (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q) r)) (@hom_int_precomp_tele_func W W (@id_func W) r q)))
+    (@eq_ap (Functor (Hom_cat W q r) (Hom_cat W q r)) (Functor (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q)))
+      (λ L : τ (Functor (Hom_cat W q r) (Hom_cat W q r)), @comp_cat_fapp0 (Hom_cat W q r) (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q)) (@sigma_intro_tapp0_func W (@hom_ W W (@id_func W) q) r) L)
+      (@native_represented_inner_func W q r) (@id_func (Hom_cat W q r))
+      (@native_represented_inner_path W q r));

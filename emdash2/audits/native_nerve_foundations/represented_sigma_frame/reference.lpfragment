@@ -1,0 +1,11 @@
+/* Whole represented Sigma frame at the represented identity. */
+require open emdash.native_sigma_eval_higher_controls;
+require open emdash.native_precomp_evaluation;
+
+symbol native_represented_sigma_frame [W : Cat] (q r : τ (Obj W))
+ : τ (Functor (Hom_cat W q r) (@Sigma_cat W (@hom_ W W (@id_func W) q)))
+≔ @comp_cat_fapp0 (Hom_cat W q r)
+    (Hom_cat (Functor_cart_cat W Cat_cart) (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q))
+    (@Sigma_cat W (@hom_ W W (@id_func W) q))
+    (@native_sigma_eval_curve W (@hom_ W W (@id_func W) r) (@hom_ W W (@id_func W) q) r (@id W r))
+    (@hom_int_precomp_tele_func W W (@id_func W) r q);
