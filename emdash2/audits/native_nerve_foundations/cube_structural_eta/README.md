@@ -1,16 +1,25 @@
 # Iterated-walking cube inverses from native-arrow η
 
 Date: 2026-11-12
-Status: qualified non-library inverse and face/identity continuations; whole same-index coherence and promotion remain open
+Last reviewed: 2026-11-14
+Status: whole indexed coefficient comparison and inverse package qualified in audits; raw-action diagnostics, degeneracies and production integration remain open
 Parent: [selected generic native-arrow interface](../simplex_core/actual_hom_action/structural_interface/README.md)
 Plan: [native adaptation](../../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 
-Current continuation: [inverse-boundary review and owner repair](inverse_assembly_review/README.md).
-The older audit-kernel regression is repaired by two proof-time comparisons;
-owner and coupled nerve checks pass. The canonical-inverse alternative remains
-unselected pending the user's proof-boundary choice. Use the review replayer's
-`owner-fixed` mode for the corrected source; the parent's older modes remain
-historical source-pinned replays.
+Current checked boundary: [whole indexed coefficient comparison](indexed_comparison/README.md),
+built on the [degreewise coefficient comparison](comparison_coefficients/README.md)
+checkpoint `66531aed`. Both whole coefficient families, the retained decoder
+and selected encoder, complete coefficient covariance, and actual whole inverse
+data pass in the 413-input combined scope. The inverse uses the user-selected
+strict-forward core, recorded in the [inverse-boundary review](inverse_assembly_review/README.md).
+Family/decoder internalizations remain declared construction interfaces;
+their derived comparisons and selected inverse laws retain that boundary.
+
+The dated entries below retain their historical acceptance boundaries and
+replay modes. Their former open/pending statements do not supersede the
+current boundary above or the living plan. Independent raw higher-action
+diagnostics, required degeneracies and production/frontend integration remain
+open; these audit results are not production promotion.
 
 Retained comparison construction, 2026-11-13: [comparison roots](comparison_roots/README.md).
 The original level maps now have declared whole transformation owners with

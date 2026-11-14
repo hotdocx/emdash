@@ -1,0 +1,32 @@
+{
+  "schema": "emdash-cube-indexed-coefficient-warning-review-v1",
+  "parentReceipt": "20261114T051653Z-3cab3767b0604f609061d5196f91ffe5",
+  "qualificationReceipt": "20261114T052724Z-3693b681aec04f97a8c26ccf6589fabd",
+  "parentInputCount": 401,
+  "qualificationInputCount": 413,
+  "allParentInputsRetainedUnchanged": true,
+  "categories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 3061
+  },
+  "additionalLocations": {
+    "native_cube_nerve_coefficient_roots.lp:20": 1,
+    "native_cube_nerve_coefficient_roots.lp:21": 10,
+    "native_cube_nerve_coefficient_roots.lp:30": 2,
+    "native_cube_nerve_coefficient_roots.lp:69": 1,
+    "native_cube_nerve_coefficient_roots.lp:70": 10,
+    "native_cube_nerve_coefficient_roots.lp:79": 2,
+    "native_cube_indexed_decoder_coefficient_root.lp:20": 2
+  },
+  "parentInventoriesRetained": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locations": true
+  },
+  "familyReview": "Twenty-six reports occur at the two coefficient-family projection ladders: two full-Hom versus capped observations, twenty generic/specialized functor identity presentations and four capped transformation-unit presentations. They are the same owner families as the qualified simplicial construction. Typed coefficient identity/composition, component and higher-Hom consumers, complete index-Hom comparisons and the indexed decoder/inverse consume these owners in the coupled scope. The raw lax-parameter and unrelated-Hom controls remain rejected. Inferred slots stay underscores; no new identity fold or guard is introduced.",
+  "decoderReview": "Two additional reports concern the capped whole coefficient decoder against generic transformation units. The typed unit proof, whole/capped projection consumer, original indexed inverse Hom observation, full coefficient covariance and actual isomorphism projections pass. The strict forward classifier remains explicit; these reports do not justify arbitrary-lax inversion or component extensionality.",
+  "inferredSlots": "All generic projection LHS inferred source/target/family slots remain underscores. Manual owner review and the advisory scan cover the fourteen family clauses and three decoder clauses; the scan reports no candidates. No unification rule is added.",
+  "parserIssues": {},
+  "qualificationBoundary": "Whole cubical coefficient families, indexed decoder/inverse package and covariance of the original maps on the admitted Cartesian parameter profile. Declared construction internalizations and the selected generic inverse laws remain explicit assumptions; no global confluence or production promotion is claimed."
+}

@@ -1,0 +1,75 @@
+/* Independent evaluation of both complete parameter-Hom boundaries.
+   This file precedes the declared coefficient-decoder internalization. */
+require open emdash.native_cube_coefficient_family_qualification;
+require open emdash.native_functor_hom_parameter_paths;
+
+symbol native_cube_indexed_decoder_left_hom (A B : Cat)
+ : τ (Functor (Functor_cart_cat A B)
+     (Hom_cat NativeCubeNerveCartesianFamily_cat (geometric_semicubical_nerve_func A) (semicubical_nerve_func B)))
+≔ @comp_cat_fapp0 _ _ _
+    (@hom_postcomp_func NativeCubeNerveCartesianFamily_cat NativeCubeNerveCartesianFamily_cat
+      (@id_func NativeCubeNerveCartesianFamily_cat) (geometric_semicubical_nerve_func A)
+      (geometric_semicubical_nerve_func B) (semicubical_nerve_func B) (native_geometric_decode_cart B))
+    (geometric_cube_nerve_coefficient_hom A B);
+
+symbol native_cube_indexed_decoder_right_hom (A B : Cat)
+ : τ (Functor (Functor_cart_cat A B)
+     (Hom_cat NativeCubeNerveCartesianFamily_cat (geometric_semicubical_nerve_func A) (semicubical_nerve_func B)))
+≔ @comp_cat_fapp0 _ _ _
+    (@hom_precomp_along_func NativeCubeNerveCartesianFamily_cat NativeCubeNerveCartesianFamily_cat
+      (@id_func NativeCubeNerveCartesianFamily_cat) (semicubical_nerve_func B)
+      (geometric_semicubical_nerve_func A) (semicubical_nerve_func A) (native_geometric_decode_cart A))
+    (native_cube_nerve_coefficient_hom A B);
+
+symbol native_cube_indexed_decoder_left_component_hom (A B : Cat) (m : τ Nat_grpd)
+ : τ (Functor (Functor_cart_cat A B)
+     (Functor_cart_cat (nerve_geometric_cube_cat A m) (CubicalLevel_cat B m)))
+≔ @comp_cat_fapp0 _ _ _
+    (@fapp1_func NativeCubeNerveCartesianFamily_cat Cat_cart (native_cube_nerve_component_evaluation m)
+      (geometric_semicubical_nerve_func A) (semicubical_nerve_func B))
+    (native_cube_indexed_decoder_left_hom A B);
+
+symbol native_cube_indexed_decoder_left_component_path (A B : Cat) (m : τ Nat_grpd)
+ : τ (@= (Functor (Functor_cart_cat A B)
+     (Functor_cart_cat (nerve_geometric_cube_cat A m) (CubicalLevel_cat B m)))
+    (native_cube_indexed_decoder_left_component_hom A B m)
+    (@comp_cat_fapp0 _ _ _ (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart) (nerve_geometric_cube_cat A m) (nerve_geometric_cube_cat B m) (CubicalLevel_cat B m) (nerve_geometric_cube_decode B m)) (geometric_cube_level_map_func m A B)))
+≔ @native_functor_postcomposition_parameter_path (Functor_cart_cat A B)
+    NativeCubeNerveCartesianFamily_cat Cat_cart (native_cube_nerve_component_evaluation m)
+    (geometric_semicubical_nerve_func A) (geometric_semicubical_nerve_func B) (semicubical_nerve_func B) (native_geometric_decode_cart B)
+    (geometric_cube_nerve_coefficient_hom A B) (geometric_cube_level_map_func m A B)
+    (geometric_cube_nerve_coefficient_component_hom_path A B m)
+    (nerve_geometric_cube_decode B m)
+    (native_cube_nerve_component_evaluation_path m (geometric_semicubical_nerve_func B)
+      (semicubical_nerve_func B) (native_geometric_decode_cart B));
+
+symbol native_cube_indexed_decoder_right_component_hom (A B : Cat) (m : τ Nat_grpd)
+ : τ (Functor (Functor_cart_cat A B)
+     (Functor_cart_cat (nerve_geometric_cube_cat A m) (CubicalLevel_cat B m)))
+≔ @comp_cat_fapp0 _ _ _
+    (@fapp1_func NativeCubeNerveCartesianFamily_cat Cat_cart (native_cube_nerve_component_evaluation m)
+      (geometric_semicubical_nerve_func A) (semicubical_nerve_func B))
+    (native_cube_indexed_decoder_right_hom A B);
+
+symbol native_cube_indexed_decoder_right_component_path (A B : Cat) (m : τ Nat_grpd)
+ : τ (@= (Functor (Functor_cart_cat A B)
+     (Functor_cart_cat (nerve_geometric_cube_cat A m) (CubicalLevel_cat B m)))
+    (native_cube_indexed_decoder_right_component_hom A B m)
+    (@comp_cat_fapp0 _ _ _ (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart) (CubicalLevel_cat B m) (nerve_geometric_cube_cat A m) (CubicalLevel_cat A m) (nerve_geometric_cube_decode A m)) (native_cube_level_map_func m A B)))
+≔ @native_functor_precomposition_parameter_path (Functor_cart_cat A B)
+    NativeCubeNerveCartesianFamily_cat Cat_cart (native_cube_nerve_component_evaluation m)
+    (geometric_semicubical_nerve_func A) (semicubical_nerve_func A) (semicubical_nerve_func B) (native_geometric_decode_cart A)
+    (native_cube_nerve_coefficient_hom A B) (native_cube_level_map_func m A B)
+    (native_cube_nerve_coefficient_component_hom_path A B m)
+    (nerve_geometric_cube_decode A m)
+    (native_cube_nerve_component_evaluation_path m (geometric_semicubical_nerve_func A)
+      (semicubical_nerve_func A) (native_geometric_decode_cart A));
+
+// Whole parameter compatibility at every index, before declaring the root.
+symbol native_cube_indexed_decoder_component_boundary_path (A B : Cat) (m : τ Nat_grpd)
+ : τ (@= (Functor (Functor_cart_cat A B)
+     (Functor_cart_cat (nerve_geometric_cube_cat A m) (CubicalLevel_cat B m)))
+    (native_cube_indexed_decoder_left_component_hom A B m) (native_cube_indexed_decoder_right_component_hom A B m))
+≔ @eq_trans _ _ _ _ (native_cube_indexed_decoder_left_component_path A B m)
+    (@eq_trans _ _ _ _ (native_geometric_cube_decode_coefficient_hom_path A B m)
+      (@eq_sym _ _ _ (native_cube_indexed_decoder_right_component_path A B m)));

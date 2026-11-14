@@ -1,8 +1,8 @@
 # Corrected foundations and native nerve continuation
 
-Date: 2026-11-13
+Date: 2026-11-14
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
-Status: active consolidated goal; foundations installed, original frontend and local book/article revisions accepted; fixed-C indexed nerve packages and the simplicial coefficient package qualified in audits; cubical coefficient/degeneracy/integration gates remain open
+Status: active consolidated goal; foundations installed, original frontend and local book/article revisions accepted; both whole indexed nerve coefficient packages qualified in audits; raw-action/degeneracy/integration gates remain open
 Depends-On: active v3.2 source, root/nested AGENTS, source-pinned qualification
 Supersedes: accumulated execution narrative, not its evidence or required outcomes; earlier default-lax and unshifted-duality contracts
 Side-Task-Ledger: [current obligations and dispositions](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER.md)
@@ -11,22 +11,38 @@ Infinity-Codex-Decision-Responses: prior-thread 0099/0105 design and launch deci
 
 ## Current execution contract
 
-Current priority: cubical coefficient/profile assembly and remaining
-actual-action qualification. The fixed-C indexed packages and the whole
-simplicial indexed coefficient package are qualified in audits. The user-selected
+Current priority: remaining actual-action qualification on the shared source
+state, followed by required degeneracies and integration. Both cubical and
+augmented simplicial whole indexed coefficient packages are qualified in audits. The user-selected
 native-arrow eta, biclosed closure,
 coherent terminal-join/coslice laws and profiled whole inverse assembly remain
 explicit core boundaries. Family/decoder internalizations are declared
 construction interfaces; the nerve comparisons and packages are derived
 relative to those boundaries. The [structural review](EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md#selected-primitive-boundary)
-records these boundaries. Cubical coefficient-level coherence, independent raw-action
-qualification, production/frontend promotion and final integration remain open.
+records these boundaries. Independent raw-action qualification, required
+degeneracies, production/frontend promotion and final integration remain open.
 
 The [fixed-square boundary experiment](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/native_index_boundary/README.md)
 checks a whole component at a fixed native square, but does not repair the
 original higher reconstruction. Its rules remain unselected. The whole native
 negative-index map U_t recorded there remains required; the PathOut-cone
 continuation below supplies a separate whole-data input for tracing the graph.
+
+NF whole cubical coefficient package, 2026-11-14: the [combined indexed assembly](../emdash2/audits/native_nerve_foundations/cube_structural_eta/indexed_comparison/README.md)
+qualifies both whole coefficient families, complete index-Hom comparisons,
+the coherent coefficient decoder, selected whole inverse, and covariance of
+the retained indexed maps. It follows the qualified simplicial construction,
+reusing generic proof operations and the original fixed-C inverse data.
+Family/decoder internalizations remain declared construction interfaces; whole
+inverse laws come from the selected strict-forward core. The 413-input scope
+passes in 406.014s / 1,381,664 KiB at 1200s/2GiB, preserving all 401 parent
+inputs and Ω. Parent import takes 405.12s; family assembly adds about 0.40s
+and the new comparison consumer stays below the 0.5s reporting threshold.
+Twenty-eight projection/unit overlap reports are reviewed with the actual
+whole, inverse and negative consumers; inherited warning inventories remain.
+Both nerve branches now have whole indexed coefficient packages in audits.
+Independent raw-action diagnostics, required degeneracies, production/frontend
+promotion and final integration remain open.
 
 NF cubical comparison coefficients, 2026-11-14: the [walking/closure construction](../emdash2/audits/native_nerve_foundations/cube_structural_eta/comparison_coefficients/README.md)
 constructs the original decoder and encoder at every internal degree as whole

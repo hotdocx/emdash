@@ -1,0 +1,46 @@
+/* Defining whole-Hom observations of the coefficient constructors.
+   These constrain action on the complete parameter category, not only its
+   objects. They are declared construction data, not component extensionality. */
+require open emdash.native_cube_nerve_component_evaluation;
+
+symbol native_cube_nerve_coefficient_component_hom (A B : Cat) (n : τ Nat_grpd)
+ : τ (Functor (Functor_cart_cat A B) (Functor_cart_cat (CubicalLevel_cat A n) (CubicalLevel_cat B n)))
+≔ @comp_cat_fapp0 (Functor_cart_cat A B)
+    (Hom_cat NativeCubeNerveCartesianFamily_cat (semicubical_nerve_func A) (semicubical_nerve_func B))
+    (Functor_cart_cat (CubicalLevel_cat A n) (CubicalLevel_cat B n))
+    (@fapp1_func NativeCubeNerveCartesianFamily_cat Cat_cart (native_cube_nerve_component_evaluation n)
+      (semicubical_nerve_func A) (semicubical_nerve_func B))
+    (native_cube_nerve_coefficient_hom A B);
+
+// Independent object readback of the actual evaluation/map projections.
+symbol native_cube_nerve_coefficient_component_point_path [A B : Cat] (F : τ (Functor A B)) (n : τ Nat_grpd)
+ : τ (@= (Functor (CubicalLevel_cat A n) (CubicalLevel_cat B n))
+    (fapp0 (native_cube_nerve_coefficient_component_hom A B n) F) (@native_cube_level_map A B n F))
+≔ native_cube_nerve_component_evaluation_path n (semicubical_nerve_func A) (semicubical_nerve_func B)
+    (@native_cube_nerve_coefficient_map A B F);
+
+// Whole evaluation is the defining higher-parameter action interface.
+constant symbol native_cube_nerve_coefficient_component_hom_path (A B : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (Functor_cart_cat A B) (Functor_cart_cat (CubicalLevel_cat A n) (CubicalLevel_cat B n)))
+    (native_cube_nerve_coefficient_component_hom A B n) (native_cube_level_map_func n A B));
+
+symbol geometric_cube_nerve_coefficient_component_hom (A B : Cat) (n : τ Nat_grpd)
+ : τ (Functor (Functor_cart_cat A B) (Functor_cart_cat (nerve_geometric_cube_cat A n) (nerve_geometric_cube_cat B n)))
+≔ @comp_cat_fapp0 (Functor_cart_cat A B)
+    (Hom_cat NativeCubeNerveCartesianFamily_cat (geometric_semicubical_nerve_func A) (geometric_semicubical_nerve_func B))
+    (Functor_cart_cat (nerve_geometric_cube_cat A n) (nerve_geometric_cube_cat B n))
+    (@fapp1_func NativeCubeNerveCartesianFamily_cat Cat_cart (native_cube_nerve_component_evaluation n)
+      (geometric_semicubical_nerve_func A) (geometric_semicubical_nerve_func B))
+    (geometric_cube_nerve_coefficient_hom A B);
+
+// Independent object readback of the actual evaluation/map projections.
+symbol geometric_cube_nerve_coefficient_component_point_path [A B : Cat] (F : τ (Functor A B)) (n : τ Nat_grpd)
+ : τ (@= (Functor (nerve_geometric_cube_cat A n) (nerve_geometric_cube_cat B n))
+    (fapp0 (geometric_cube_nerve_coefficient_component_hom A B n) F) (@geometric_cube_level_map A B n F))
+≔ native_cube_nerve_component_evaluation_path n (geometric_semicubical_nerve_func A) (geometric_semicubical_nerve_func B)
+    (@geometric_cube_nerve_coefficient_map A B F);
+
+// Whole evaluation is the defining higher-parameter action interface.
+constant symbol geometric_cube_nerve_coefficient_component_hom_path (A B : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (Functor_cart_cat A B) (Functor_cart_cat (nerve_geometric_cube_cat A n) (nerve_geometric_cube_cat B n)))
+    (geometric_cube_nerve_coefficient_component_hom A B n) (geometric_cube_level_map_func n A B));

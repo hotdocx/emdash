@@ -1,12 +1,28 @@
 # Foundations and native nerves: current obligations
 
-Date: 2026-11-13
+Date: 2026-11-14
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
 Status: active; fixed-C whole indexed nerve packages qualified in audits; coefficient/profile, degeneracy, frontend and final integration gates remain open
 Parent: [current execution plan](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER_HISTORY_THROUGH_2026-10-27.md)
 
 ## Current boundary
+
+NF whole cubical coefficient package, 2026-11-14: the [combined indexed assembly](../emdash2/audits/native_nerve_foundations/cube_structural_eta/indexed_comparison/README.md)
+qualifies both whole coefficient families, complete index-Hom comparisons,
+the coherent coefficient decoder, selected whole inverse, and covariance of
+the retained indexed maps. It follows the qualified simplicial construction,
+reusing generic proof operations and the original fixed-C inverse data.
+Family/decoder internalizations remain declared construction interfaces; whole
+inverse laws come from the selected strict-forward core. The 413-input scope
+passes in 406.014s / 1,381,664 KiB at 1200s/2GiB, preserving all 401 parent
+inputs and Ω. Parent import takes 405.12s; family assembly adds about 0.40s
+and the new comparison consumer stays below the 0.5s reporting threshold.
+Twenty-eight projection/unit overlap reports are reviewed with the actual
+whole, inverse and negative consumers; inherited warning inventories remain.
+Both nerve branches now have whole indexed coefficient packages in audits.
+Independent raw-action diagnostics, required degeneracies, production/frontend
+promotion and final integration remain open.
 
 NF cubical comparison coefficients, 2026-11-14: the [walking/closure construction](../emdash2/audits/native_nerve_foundations/cube_structural_eta/comparison_coefficients/README.md)
 constructs the original decoder and encoder at every internal degree as whole

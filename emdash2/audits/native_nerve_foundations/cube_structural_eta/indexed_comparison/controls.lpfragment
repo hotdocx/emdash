@@ -1,0 +1,34 @@
+/* Whole and capped projections retain the same actual Hom owner. */
+require open emdash.native_cube_indexed_comparison_covariance;
+
+assert [C : Cat] ⊢ @tapp0_fapp0 Cat_cart NativeCubeNerveCartesianFamily_cat _ _ C
+ native_cube_indexed_decoder_coefficient_transf ≡ native_geometric_decode_cart C;
+
+assert [A B : Cat] (F : τ (Functor A B)) ⊢
+ @fapp0 (Functor_cart_cat A B)
+   (Hom_cat NativeCubeNerveCartesianFamily_cat (geometric_semicubical_nerve_func A) (semicubical_nerve_func B))
+   (@tapp1_func Cat_cart NativeCubeNerveCartesianFamily_cat _ _ A B native_cube_indexed_decoder_coefficient_transf) F
+ ≡ @tapp1_fapp0 Cat_cart NativeCubeNerveCartesianFamily_cat _ _ A B native_cube_indexed_decoder_coefficient_transf F;
+
+// The whole coefficient inverse retains the original indexed inverse action.
+assert [C : Cat] (n p : τ Nat_grpd) ⊢
+ @tapp1_func (Op_cat SemiCubePlus_cat) Cat_cart _ _ n p
+   (@strict_transfor_underlying _ _ _ _
+     (@tapp0_fapp0 Cat_cart NativeCubeNerveCartesianFamily_cat _ _ C native_cube_indexed_encoder_coefficient_transf))
+ ≡ @tapp1_func (Op_cat SemiCubePlus_cat) Cat_cart _ _ n p (native_geometric_inverse_left C);
+
+assert ⊢ @iso_evidence_to (Functor_cat Cat_cart NativeCubeNerveCartesianFamily_cat) _ _
+ native_cube_indexed_coefficient_comparison_iso ≡ native_cube_indexed_decoder_coefficient_transf;
+assert ⊢ @iso_evidence_from (Functor_cat Cat_cart NativeCubeNerveCartesianFamily_cat) _ _
+ native_cube_indexed_coefficient_comparison_iso ≡ native_cube_indexed_encoder_coefficient_transf;
+
+// Covariance keeps the actual coefficient map on both sides.
+assertnot [A B : Cat] (F G : τ (Functor A B)) ⊢
+ @native_cube_indexed_decoder_cart_covariance A B F
+ : τ (@= (Hom NativeCubeNerveCartesianFamily_cat (geometric_semicubical_nerve_func A) (semicubical_nerve_func B))
+    (@comp_fapp0 NativeCubeNerveCartesianFamily_cat (geometric_semicubical_nerve_func A)
+      (geometric_semicubical_nerve_func B) (semicubical_nerve_func B)
+      (native_geometric_decode_cart B) (@geometric_cube_nerve_coefficient_map A B F))
+    (@comp_fapp0 NativeCubeNerveCartesianFamily_cat (geometric_semicubical_nerve_func A)
+      (semicubical_nerve_func A) (semicubical_nerve_func B)
+      (@native_cube_nerve_coefficient_map A B G) (native_geometric_decode_cart A)));

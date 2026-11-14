@@ -1,0 +1,24 @@
+/* Evaluate a whole Cartesian family at an actual index object. Retain the
+   inclusion into ambient transformations; do not identify their higher Homs. */
+require open emdash.native_cube_nerve_coefficient_roots;
+require open emdash.native_duality_whisker_paths;
+
+symbol native_cube_nerve_component_evaluation (n : τ Nat_grpd)
+ : τ (Functor NativeCubeNerveCartesianFamily_cat Cat_cart)
+≔ @comp_cat_fapp0 NativeCubeNerveCartesianFamily_cat
+    (Functor_cat (Op_cat SemiCubePlus_cat) Cat_cart) Cat_cart
+    (@fapp0_func (Op_cat SemiCubePlus_cat) Cat_cart n)
+    (Functor_cart_include (Op_cat SemiCubePlus_cat) Cat_cart);
+
+// This point observation is derived before any whole parameter-Hom
+// observation below is supplied.
+symbol native_cube_nerve_component_evaluation_path (n : τ Nat_grpd)
+ (E D : τ (Functor (Op_cat SemiCubePlus_cat) Cat_cart))
+ (U : τ (@StrictTransfor (Op_cat SemiCubePlus_cat) Cat_cart E D))
+ : τ (@= (Functor (fapp0 E n) (fapp0 D n))
+    (@fapp1_fapp0 NativeCubeNerveCartesianFamily_cat Cat_cart (native_cube_nerve_component_evaluation n) E D U)
+    (@tapp0_fapp0 (Op_cat SemiCubePlus_cat) Cat_cart E D n (@strict_transfor _ _ _ _ U)))
+≔ @native_composite_functor_action_path NativeCubeNerveCartesianFamily_cat
+    (Functor_cat (Op_cat SemiCubePlus_cat) Cat_cart) Cat_cart
+    (@fapp0_func (Op_cat SemiCubePlus_cat) Cat_cart n)
+    (Functor_cart_include (Op_cat SemiCubePlus_cat) Cat_cart) E D U;

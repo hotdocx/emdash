@@ -1,17 +1,33 @@
 # Native nerves on the corrected foundations
 
-Date: 2026-11-13
+Date: 2026-11-14
 Plan-ID: NATIVE-NERVE-FOUNDATIONS-ADAPTATION-V3.2
 Depends-On: qualified strict-default/corrected-duality foundations and the scoped Pi/Sigma profile correction
 Supersedes: no donor proof or source pin; adapts the paused legacy work under receiver authorities
 Side-Task-Ledger: NF stages, source-pinned audit records and the parent follow-up ledger
 Infinity-Codex-Origin: session `01a12a87-a47e-73f1-9351-1159597be30d`
 Infinity-Codex-Decision-Responses: user-authorized consolidated book/article and legacy-nerve continuation, recorded in the parent living plan
-Status: fixed-C whole indexed cubical and augmented semisimplicial inverse packages qualified in audits; coefficient/profile, raw-action, degeneracy and integration gates remain open
+Status: whole indexed cubical and augmented semisimplicial coefficient inverse packages qualified in audits; raw-action, degeneracy and integration gates remain open
 Parent: [consolidated foundations goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
+
+NF whole cubical coefficient package, 2026-11-14: the [combined indexed assembly](../emdash2/audits/native_nerve_foundations/cube_structural_eta/indexed_comparison/README.md)
+qualifies both whole coefficient families, complete index-Hom comparisons,
+the coherent coefficient decoder, selected whole inverse, and covariance of
+the retained indexed maps. It follows the qualified simplicial construction,
+reusing generic proof operations and the original fixed-C inverse data.
+Family/decoder internalizations remain declared construction interfaces; whole
+inverse laws come from the selected strict-forward core. The 413-input scope
+passes in 406.014s / 1,381,664 KiB at 1200s/2GiB, preserving all 401 parent
+inputs and Ω. Parent import takes 405.12s; family assembly adds about 0.40s
+and the new comparison consumer stays below the 0.5s reporting threshold.
+Twenty-eight projection/unit overlap reports are reviewed with the actual
+whole, inverse and negative consumers; inherited warning inventories remain.
+Both nerve branches now have whole indexed coefficient packages in audits.
+Independent raw-action diagnostics, required degeneracies, production/frontend
+promotion and final integration remain open.
 
 NF cubical comparison coefficients, 2026-11-14: the [walking/closure construction](../emdash2/audits/native_nerve_foundations/cube_structural_eta/comparison_coefficients/README.md)
 constructs the original decoder and encoder at every internal degree as whole

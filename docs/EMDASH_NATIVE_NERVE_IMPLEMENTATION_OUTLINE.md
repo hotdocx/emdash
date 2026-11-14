@@ -1,6 +1,6 @@
 # Native nerve implementation outline
 
-Date: 2026-11-13
+Date: 2026-11-14
 Status: active construction outline; checked pieces and open obligations are distinguished below
 Owner: [native adaptation plan](EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 Scope: the full NF-1–NF-CLOSE goal; declared generic core contracts are distinct from derived nerve comparisons
@@ -15,17 +15,32 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
-| Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. Native and geometric coefficient actions, complete face naturality, and degreewise encoder/decoder coefficient comparisons are qualified; the earlier inverse package is requalified on the current shared sources. | Whole cubical coefficient assembly; remaining raw higher-action diagnostics, required degeneracies and production qualification. |
+| Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. Native/geometric coefficient actions, complete face naturality, degreewise comparisons, and the whole indexed coefficient inverse package are qualified on the admitted Cartesian parameter profile; original maps and higher action are retained. | Remaining raw higher-action diagnostics, required degeneracies and production qualification. |
 | Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked. Whole coefficient face comparison, both complete index-Hom comparisons, geometric coherence and empty augmentation are checked. A fixed-C whole augmented indexed inverse package is qualified on declared family/decoder interfaces and the selected strict-forward core, preserving the original level maps and higher data. Whole indexed coefficient isomorphism and original-map covariance are qualified on the Cartesian parameter profile. | Required degeneracies, remaining raw-action diagnostics and production qualification. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
-Next coefficient slice: assemble the whole cubical coefficient package from
-the checked walking/closure comparison for the original encoder/decoder.
-Both cubical coefficient actions/face naturalities, the degreewise comparison,
-and the augmented simplicial whole indexed package are checked on Cart(A,B).
-Preserve the cubical native levels and face order, and keep the admitted
-parameter profile and actual-action/readback obligations explicit;
-required degeneracies and production/frontend qualification remain open.
+Both cubical and augmented simplicial whole indexed coefficient packages
+are checked on Cart(A,B). The next core qualification is the retained raw
+higher-action/readback obligations on this source state. Preserve the original
+maps, inverse data, face order and admitted profiles. Required degeneracies
+and production/frontend qualification remain open; the indexed packages alone
+do not close those separate requirements.
+
+NF whole cubical coefficient package, 2026-11-14: the [combined indexed assembly](../emdash2/audits/native_nerve_foundations/cube_structural_eta/indexed_comparison/README.md)
+qualifies both whole coefficient families, complete index-Hom comparisons,
+the coherent coefficient decoder, selected whole inverse, and covariance of
+the retained indexed maps. It follows the qualified simplicial construction,
+reusing generic proof operations and the original fixed-C inverse data.
+Family/decoder internalizations remain declared construction interfaces; whole
+inverse laws come from the selected strict-forward core. The 413-input scope
+passes in 406.014s / 1,381,664 KiB at 1200s/2GiB, preserving all 401 parent
+inputs and Ω. Parent import takes 405.12s; family assembly adds about 0.40s
+and the new comparison consumer stays below the 0.5s reporting threshold.
+Twenty-eight projection/unit overlap reports are reviewed with the actual
+whole, inverse and negative consumers; inherited warning inventories remain.
+Both nerve branches now have whole indexed coefficient packages in audits.
+Independent raw-action diagnostics, required degeneracies, production/frontend
+promotion and final integration remain open.
 
 NF cubical comparison coefficients, 2026-11-14: the [walking/closure construction](../emdash2/audits/native_nerve_foundations/cube_structural_eta/comparison_coefficients/README.md)
 constructs the original decoder and encoder at every internal degree as whole

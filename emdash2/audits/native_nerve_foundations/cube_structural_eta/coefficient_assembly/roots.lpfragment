@@ -1,0 +1,106 @@
+/* Coefficient functor internalizations, with a full Hom projection ladder.
+   These are declared construction interfaces for the already checked level
+   actions and index squares. Their higher parameter action is tied to the
+   original whole level functors by the separate evaluation observation. */
+require open emdash.native_cube_coefficient_index_homs;
+
+symbol NativeCubeNerveCartesianFamily_cat : Cat
+≔ Functor_cart_cat (Op_cat SemiCubePlus_cat) Cat_cart;
+
+injective symbol native_cube_nerve_coefficient_func
+ : τ (Functor Cat_cart NativeCubeNerveCartesianFamily_cat);
+rule @fapp0 _ _ native_cube_nerve_coefficient_func $C ↪ semicubical_nerve_func $C;
+
+injective symbol native_cube_nerve_coefficient_hom (A B : Cat)
+ : τ (Functor (Functor_cart_cat A B)
+      (Hom_cat NativeCubeNerveCartesianFamily_cat (semicubical_nerve_func A) (semicubical_nerve_func B)));
+injective symbol native_cube_nerve_coefficient_map [A B : Cat] (F : τ (Functor A B))
+ : τ (@StrictTransfor (Op_cat SemiCubePlus_cat) Cat_cart
+      (semicubical_nerve_func A) (semicubical_nerve_func B));
+rule @fapp1_func _ _ native_cube_nerve_coefficient_func $A $B ↪ native_cube_nerve_coefficient_hom $A $B;
+rule @fapp1_fapp0 _ _ native_cube_nerve_coefficient_func $A $B $F ↪ @native_cube_nerve_coefficient_map $A $B $F;
+rule @fapp0 _ _ (native_cube_nerve_coefficient_hom $A $B) $F ↪ @native_cube_nerve_coefficient_map $A $B $F;
+
+rule @tapp0_fapp0 _ _ _ _ $n
+    (@strict_transfor _ _ _ _ (@native_cube_nerve_coefficient_map $A $B $F))
+ ↪ @native_cube_level_map $A $B $n $F;
+rule @tapp1_func _ _ _ _ $n $p
+    (@strict_transfor _ _ _ _ (@native_cube_nerve_coefficient_map $A $B $F))
+ ↪ @native_cube_coefficient_index_left_hom $A $B $F $n $p;
+rule @tapp1_fapp0 _ _ _ _ $n $p
+    (@strict_transfor _ _ _ _ (@native_cube_nerve_coefficient_map $A $B $F)) $f
+ ↪ @comp_cat_fapp0 (CubicalLevel_cat $A $n) (CubicalLevel_cat $A $p) (CubicalLevel_cat $B $p)
+      (@native_cube_level_map $A $B $p $F) (@semicubical_nerve_action_func $A $n $p $f);
+
+symbol native_cube_nerve_coefficient_post_path [A B : Cat] (F : τ (Functor A B)) (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (CubicalLevel_cat A n) (CubicalLevel_cat B p)))
+    (@tapp1_func (Op_cat SemiCubePlus_cat) Cat_cart _ _ n p
+      (@strict_transfor _ _ _ _ (@native_cube_nerve_coefficient_map A B F)))
+    (@native_cube_coefficient_index_right_hom A B F n p))
+≔ @native_cube_coefficient_index_hom_path A B F n p;
+
+symbol native_cube_nerve_coefficient_identity (C : Cat)
+ : τ (@= (@StrictTransfor (Op_cat SemiCubePlus_cat) Cat_cart
+      (semicubical_nerve_func C) (semicubical_nerve_func C))
+    (@native_cube_nerve_coefficient_map C C (@id_func C))
+    (@id NativeCubeNerveCartesianFamily_cat (semicubical_nerve_func C)))
+≔ @fapp1_id_path Cat_cart NativeCubeNerveCartesianFamily_cat native_cube_nerve_coefficient_func C;
+
+symbol native_cube_nerve_coefficient_composition [A B D : Cat] (F : τ (Functor A B)) (G : τ (Functor B D))
+ : τ (@= (@StrictTransfor (Op_cat SemiCubePlus_cat) Cat_cart
+      (semicubical_nerve_func A) (semicubical_nerve_func D))
+    (@native_cube_nerve_coefficient_map A D (@comp_cat_fapp0 A B D G F))
+    (@comp_fapp0 NativeCubeNerveCartesianFamily_cat (semicubical_nerve_func A)
+      (semicubical_nerve_func B) (semicubical_nerve_func D)
+      (@native_cube_nerve_coefficient_map B D G) (@native_cube_nerve_coefficient_map A B F)))
+≔ @functor_composition_path Cat_cart NativeCubeNerveCartesianFamily_cat native_cube_nerve_coefficient_func A B D G F;
+
+injective symbol geometric_cube_nerve_coefficient_func
+ : τ (Functor Cat_cart NativeCubeNerveCartesianFamily_cat);
+rule @fapp0 _ _ geometric_cube_nerve_coefficient_func $C ↪ geometric_semicubical_nerve_func $C;
+
+injective symbol geometric_cube_nerve_coefficient_hom (A B : Cat)
+ : τ (Functor (Functor_cart_cat A B)
+      (Hom_cat NativeCubeNerveCartesianFamily_cat (geometric_semicubical_nerve_func A) (geometric_semicubical_nerve_func B)));
+injective symbol geometric_cube_nerve_coefficient_map [A B : Cat] (F : τ (Functor A B))
+ : τ (@StrictTransfor (Op_cat SemiCubePlus_cat) Cat_cart
+      (geometric_semicubical_nerve_func A) (geometric_semicubical_nerve_func B));
+rule @fapp1_func _ _ geometric_cube_nerve_coefficient_func $A $B ↪ geometric_cube_nerve_coefficient_hom $A $B;
+rule @fapp1_fapp0 _ _ geometric_cube_nerve_coefficient_func $A $B $F ↪ @geometric_cube_nerve_coefficient_map $A $B $F;
+rule @fapp0 _ _ (geometric_cube_nerve_coefficient_hom $A $B) $F ↪ @geometric_cube_nerve_coefficient_map $A $B $F;
+
+rule @tapp0_fapp0 _ _ _ _ $n
+    (@strict_transfor _ _ _ _ (@geometric_cube_nerve_coefficient_map $A $B $F))
+ ↪ @geometric_cube_level_map $A $B $n $F;
+rule @tapp1_func _ _ _ _ $n $p
+    (@strict_transfor _ _ _ _ (@geometric_cube_nerve_coefficient_map $A $B $F))
+ ↪ @geometric_cube_coefficient_index_left_hom $A $B $F $n $p;
+rule @tapp1_fapp0 _ _ _ _ $n $p
+    (@strict_transfor _ _ _ _ (@geometric_cube_nerve_coefficient_map $A $B $F)) $f
+ ↪ @comp_cat_fapp0 (nerve_geometric_cube_cat $A $n) (nerve_geometric_cube_cat $A $p) (nerve_geometric_cube_cat $B $p)
+      (@geometric_cube_level_map $A $B $p $F) (@geometric_semicubical_nerve_action $A $n $p $f);
+
+symbol geometric_cube_nerve_coefficient_post_path [A B : Cat] (F : τ (Functor A B)) (n p : τ Nat_grpd)
+ : τ (@= (Functor (Hom_cat (Op_cat SemiCubePlus_cat) n p)
+      (Functor_cart_cat (nerve_geometric_cube_cat A n) (nerve_geometric_cube_cat B p)))
+    (@tapp1_func (Op_cat SemiCubePlus_cat) Cat_cart _ _ n p
+      (@strict_transfor _ _ _ _ (@geometric_cube_nerve_coefficient_map A B F)))
+    (@geometric_cube_coefficient_index_right_hom A B F n p))
+≔ @geometric_cube_coefficient_index_hom_path A B F n p;
+
+symbol geometric_cube_nerve_coefficient_identity (C : Cat)
+ : τ (@= (@StrictTransfor (Op_cat SemiCubePlus_cat) Cat_cart
+      (geometric_semicubical_nerve_func C) (geometric_semicubical_nerve_func C))
+    (@geometric_cube_nerve_coefficient_map C C (@id_func C))
+    (@id NativeCubeNerveCartesianFamily_cat (geometric_semicubical_nerve_func C)))
+≔ @fapp1_id_path Cat_cart NativeCubeNerveCartesianFamily_cat geometric_cube_nerve_coefficient_func C;
+
+symbol geometric_cube_nerve_coefficient_composition [A B D : Cat] (F : τ (Functor A B)) (G : τ (Functor B D))
+ : τ (@= (@StrictTransfor (Op_cat SemiCubePlus_cat) Cat_cart
+      (geometric_semicubical_nerve_func A) (geometric_semicubical_nerve_func D))
+    (@geometric_cube_nerve_coefficient_map A D (@comp_cat_fapp0 A B D G F))
+    (@comp_fapp0 NativeCubeNerveCartesianFamily_cat (geometric_semicubical_nerve_func A)
+      (geometric_semicubical_nerve_func B) (geometric_semicubical_nerve_func D)
+      (@geometric_cube_nerve_coefficient_map B D G) (@geometric_cube_nerve_coefficient_map A B F)))
+≔ @functor_composition_path Cat_cart NativeCubeNerveCartesianFamily_cat geometric_cube_nerve_coefficient_func A B D G F;
