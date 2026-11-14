@@ -1,0 +1,25 @@
+{
+  "schema": "emdash-cube-coefficient-source-review-v1",
+  "currentParent": "simplex_core/indexed_comparison, indexed-comparison-qualification",
+  "earlierCubical": "cube_structural_eta/inverse_assembly_review, selected-inverse-integration",
+  "commonInputDifferences": {
+    "emdash3_2.lp": {
+      "current": "e276a683ddf4ff2d9ec716a86eef6b467355e3d670bc6d4f82bbfc3aa7b8e660",
+      "earlierCubical": "829685d66c0d7a8eb91fc0747cd0f2bed711f33ab7fc4d8cd94af578a2af3242"
+    },
+    "emdash3_2_sigma_fibre_inclusion.lp": {
+      "current": "c63115dee0aad219c607808634258c71f06b42eeed214fefc416e7589614b6a4",
+      "earlierCubical": "d2d6ec0bc00e5193b308620f1f1fca38992f11166e70c92ee49c5cd491d396f8"
+    },
+    "native_const_source_graph_prefix.lp": {
+      "current": "39a72a24459896de87712ec8ac39ee46585c2d207c5e05662f52fe7d47a600e0",
+      "earlierCubical": "09ea7bb71cd775478d5259f962a4fc78a9d1d9badeedc1098329df772fa7c82c"
+    }
+  },
+  "decision": "Keep the current kernel and helper sources. This slice imports the unchanged production levels/faces and the existing capability comparison; it does not overwrite current sources with the earlier cubical package or transfer its full qualification. Requalify the combined cubical inverse package when its consumers are integrated.",
+  "reviewedChanges": {
+    "emdash3_2.lp": "The current source adds three owned whole comparisons: CoAbove2 with fixed Cartesian postwhiskering, total-duality mapping involution, and Cartesian prewhiskering by a constant functor.",
+    "emdash3_2_sigma_fibre_inclusion.lp": "The current source adds the whole constant-Sigma/product second-projection constructor comparison.",
+    "native_const_source_graph_prefix.lp": "The current source gives constant-source PathOut a stable whole constructor, preserves the earlier body for its complete Hom action, and adds a guarded whole target beta. Earlier consumers relying on whole-head unfolding require explicit review; matching projections do not by themselves identify whole maps."
+  }
+}

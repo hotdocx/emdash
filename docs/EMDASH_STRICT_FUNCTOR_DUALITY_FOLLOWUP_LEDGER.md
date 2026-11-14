@@ -8,6 +8,21 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF cubical coefficient action, 2026-11-13: the [qualified native layer](../emdash2/audits/native_nerve_foundations/cube_structural_eta/coefficient_actions/README.md)
+provides whole native level action and all-word face naturality on Cart(A,B),
+preserving production CubicalLevel types and {L,R,*} order. Components compare
+with the original capability-carrying face maps; capability equality is used
+only in proofs. Whole reference agreement and independent map identity/
+composition are derived by Nat induction through the existing arrow owner.
+The 278-input scope passes in 583.234s / 1,384,212 KiB at 1200s/2GiB,
+retaining all 265 parent inputs and Ω. Its parent import takes 581.73s and the
+new proof/consumer import takes 0.62s. Thirteen constructor/identity reports
+are reviewed; all inherited warnings remain. The source review records the
+three older cubical shared-source differences and retains the current versions.
+Next qualify geometric coefficient comparison and whole cubical coefficient
+assembly on this source state; raw-action, degeneracy and integration gates
+remain open.
+
 NF whole indexed coefficient comparison, 2026-11-13: the [qualified assembly](../emdash2/audits/native_nerve_foundations/simplex_core/indexed_comparison/README.md)
 provides the whole simplicial coefficient isomorphism and covariance of the
 original indexed decoder and encoder on the admitted Cartesian parameter

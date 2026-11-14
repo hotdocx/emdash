@@ -1,0 +1,39 @@
+/* Independent map laws by the literal level recursion, using only the
+   already qualified arrow coefficient. No new level-root law is a premise. */
+require open emdash.native_cube_level_coefficients;
+require open emdash.native_cart_valued_action_paths;
+
+symbol native_cube_level_map_identity (A : Cat) (n : τ Nat_grpd)
+ : τ (@= (Functor (CubicalLevel_cat A n) (CubicalLevel_cat A n))
+    (@native_cube_level_map A A n (@id_func A)) (@id_func (CubicalLevel_cat A n)))
+≔ @nat_elim
+    (λ n : τ Nat_grpd, @= (Functor (CubicalLevel_cat A n) (CubicalLevel_cat A n))
+      (@native_cube_level_map A A n (@id_func A)) (@id_func (CubicalLevel_cat A n)))
+    (@eq_refl _ _)
+    (λ n : τ Nat_grpd, λ ih : τ (@= (Functor (CubicalLevel_cat A n) (CubicalLevel_cat A n))
+      (@native_cube_level_map A A n (@id_func A)) (@id_func (CubicalLevel_cat A n))),
+      @eq_trans _ _ _ _
+        (@eq_ap (Functor (CubicalLevel_cat A n) (CubicalLevel_cat A n))
+          (Functor (CubicalLevel_cat A (succ n)) (CubicalLevel_cat A (succ n)))
+          (λ H, @nerve_native_arrow_map _ _ H) _ _ ih)
+        (@fapp1_id_path Cat_cart Cat_cart nerve_native_arrow_coeff (CubicalLevel_cat A n))) n;
+
+symbol native_cube_level_map_composition [A B D : Cat] (F : τ (Functor A B)) (G : τ (Functor B D)) (n : τ Nat_grpd)
+ : τ (@= (Functor (CubicalLevel_cat A n) (CubicalLevel_cat D n))
+    (@native_cube_level_map A D n (@comp_cat_fapp0 A B D G F))
+    (@comp_cat_fapp0 _ _ _ (@native_cube_level_map B D n G) (@native_cube_level_map A B n F)))
+≔ @nat_elim
+    (λ n : τ Nat_grpd, @= (Functor (CubicalLevel_cat A n) (CubicalLevel_cat D n))
+      (@native_cube_level_map A D n (@comp_cat_fapp0 A B D G F))
+      (@comp_cat_fapp0 _ _ _ (@native_cube_level_map B D n G) (@native_cube_level_map A B n F)))
+    (@eq_refl _ _)
+    (λ n : τ Nat_grpd, λ ih : τ (@= (Functor (CubicalLevel_cat A n) (CubicalLevel_cat D n))
+      (@native_cube_level_map A D n (@comp_cat_fapp0 A B D G F))
+      (@comp_cat_fapp0 _ _ _ (@native_cube_level_map B D n G) (@native_cube_level_map A B n F))),
+      @eq_trans _ _ _ _
+        (@eq_ap (Functor (CubicalLevel_cat A n) (CubicalLevel_cat D n))
+          (Functor (CubicalLevel_cat A (succ n)) (CubicalLevel_cat D (succ n)))
+          (λ H, @nerve_native_arrow_map _ _ H) _ _ ih)
+        (@native_cart_valued_composition_path Cat_cart nerve_native_arrow_coeff
+          (CubicalLevel_cat A n) (CubicalLevel_cat B n) (CubicalLevel_cat D n)
+          (@native_cube_level_map B D n G) (@native_cube_level_map A B n F))) n;

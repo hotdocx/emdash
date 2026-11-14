@@ -1,0 +1,22 @@
+/* Parameter and orientation controls at the old native owners. */
+require open emdash.native_cube_coefficient_naturality;
+require open emdash.native_cube_coefficient_map_laws;
+
+assert [A B : Cat] (F : τ (Functor A B))
+ (x y : τ (Obj (LaxArrow_cat A))) ⊢
+ @fapp1_func _ _ (@native_cube_level_map A B (succ zero) F) x y
+ ≡ @fapp1_func _ _ (@nerve_native_arrow_map A B F) x y;
+
+assertnot [C : Cat] ⊢ native_cube_source_component_path C zero
+ : τ (@= (Functor (LaxArrow_cat C) C)
+    (@tapp0_fapp0 Cat_cart Cat_cart _ _ C (@strict_transfor _ _ _ _ (native_cube_source_coefficient zero)))
+    (cubical_tgt_func C));
+
+assertnot [A B : Cat] (p n : τ Nat_grpd) (f : τ (CubeFaceCode p n))
+ (H : τ (Functor (Functor_cart_cat A B) (Functor_cart_cat (CubicalLevel_cat A n) (CubicalLevel_cat B p)))) ⊢
+ native_cube_face_coefficient_hom_path A B f
+ : τ (@= (Functor (Functor_cart_cat A B) (Functor_cart_cat (CubicalLevel_cat A n) (CubicalLevel_cat B p)))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart)
+        (CubicalLevel_cat A n) (CubicalLevel_cat B n) (CubicalLevel_cat B p) (@cube_face_action_func B p n f))
+      (native_cube_level_map_func n A B)) H);

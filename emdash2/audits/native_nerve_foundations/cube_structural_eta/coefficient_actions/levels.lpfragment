@@ -1,0 +1,53 @@
+/* Native cubical coefficient iteration, preserving the production level
+   categories. The whole arrow operation is shared with the simplex work. */
+require open emdash.native_arrow_coefficient;
+require open emdash.emdash3_2_cubical_levels;
+require open emdash.emdash3_2_strict_functor_actions;
+
+symbol native_cube_coefficient_reference (n : τ Nat_grpd)
+ : τ (Functor Cat_cart Cat_cart)
+≔ @nat_elim (λ _ : τ Nat_grpd, Functor Cat_cart Cat_cart) (@id_func Cat_cart)
+    (λ _ : τ Nat_grpd, λ H : τ (Functor Cat_cart Cat_cart),
+      @comp_cat_fapp0 Cat_cart Cat_cart Cat_cart nerve_native_arrow_coeff H) n;
+
+symbol native_cube_level_map_func (n : τ Nat_grpd) (A B : Cat)
+ : τ (Functor (Functor_cart_cat A B) (Functor_cart_cat (CubicalLevel_cat A n) (CubicalLevel_cat B n)))
+≔ @nat_elim
+    (λ n : τ Nat_grpd, Functor (Functor_cart_cat A B)
+      (Functor_cart_cat (CubicalLevel_cat A n) (CubicalLevel_cat B n)))
+    (@id_func (Functor_cart_cat A B))
+    (λ n : τ Nat_grpd,
+      λ H : τ (Functor (Functor_cart_cat A B) (Functor_cart_cat (CubicalLevel_cat A n) (CubicalLevel_cat B n))),
+      @comp_cat_fapp0 _ _ _
+        (@fapp1_func Cat_cart Cat_cart nerve_native_arrow_coeff (CubicalLevel_cat A n) (CubicalLevel_cat B n)) H) n;
+
+symbol native_cube_level_map [A B : Cat] (n : τ Nat_grpd) (F : τ (Functor A B))
+ : τ (Functor (CubicalLevel_cat A n) (CubicalLevel_cat B n))
+≔ fapp0 (native_cube_level_map_func n A B) F;
+
+// Stable Nat owner: constructor clauses match the literal functor iteration,
+// while object/Hom projections use the unchanged production level types.
+injective symbol native_cube_level_coeff (n : τ Nat_grpd) : τ (Functor Cat_cart Cat_cart);
+rule native_cube_level_coeff zero ↪ @id_func Cat_cart;
+rule native_cube_level_coeff (succ $n)
+ ↪ @comp_cat_fapp0 Cat_cart Cat_cart Cat_cart nerve_native_arrow_coeff (native_cube_level_coeff $n);
+rule @fapp0 _ _ (native_cube_level_coeff $n) $C ↪ CubicalLevel_cat $C $n;
+rule @fapp1_func _ _ (native_cube_level_coeff $n) $A $B ↪ native_cube_level_map_func $n $A $B;
+rule @fapp1_fapp0 _ _ (native_cube_level_coeff $n) $A $B $F ↪ @native_cube_level_map $A $B $n $F;
+
+symbol native_cube_coefficient_reference_path (n : τ Nat_grpd)
+ : τ (@= (Functor Cat_cart Cat_cart) (native_cube_level_coeff n) (native_cube_coefficient_reference n))
+≔ @nat_elim
+    (λ n : τ Nat_grpd, @= (Functor Cat_cart Cat_cart) (native_cube_level_coeff n) (native_cube_coefficient_reference n))
+    (@eq_refl _ _)
+    (λ n : τ Nat_grpd, λ p : τ (@= (Functor Cat_cart Cat_cart)
+        (native_cube_level_coeff n) (native_cube_coefficient_reference n)),
+      @eq_ap (Functor Cat_cart Cat_cart) (Functor Cat_cart Cat_cart)
+        (λ H, @comp_cat_fapp0 Cat_cart Cat_cart Cat_cart nerve_native_arrow_coeff H) _ _ p) n;
+
+assert [A B : Cat] (F : τ (Functor A B)) ⊢ @native_cube_level_map A B zero F ≡ F;
+assert [A B : Cat] ⊢ native_cube_level_map_func (succ zero) A B ≡ nerve_native_arrow_map_func A B;
+assert [A B : Cat] (F : τ (Functor A B)) ⊢
+ @native_cube_level_map A B (succ zero) F ≡ @nerve_native_arrow_map A B F;
+assertnot [A B : Cat] (F G : τ (Functor A B)) ⊢
+ @native_cube_level_map A B zero F ≡ @native_cube_level_map A B zero G;

@@ -15,16 +15,32 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
 | Core | Present evidence | Decisive remaining feasibility slice |
 | --- | --- | --- |
-| Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. | Coefficient/profile assembly, remaining raw higher-action diagnostics, required degeneracies and production qualification. |
+| Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. Native level coefficient action and complete face naturality are qualified against the original production maps. | Geometric coefficient comparison and whole cubical coefficient assembly; remaining raw higher-action diagnostics, required degeneracies and production qualification. |
 | Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked. Whole coefficient face comparison, both complete index-Hom comparisons, geometric coherence and empty augmentation are checked. A fixed-C whole augmented indexed inverse package is qualified on declared family/decoder interfaces and the selected strict-forward core, preserving the original level maps and higher data. Whole indexed coefficient isomorphism and original-map covariance are qualified on the Cartesian parameter profile. | Required degeneracies, remaining raw-action diagnostics and production qualification. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
-Next coefficient slice: reuse the construction for cubical coefficient
-actions and comparison. The augmented simplicial whole indexed coefficient
-isomorphism, face naturality and original-map covariance on Cart(A,B) are
-checked. Preserve the cubical native levels and face order, and keep the
+Next coefficient slice: qualify geometric coefficient comparison and whole
+cubical coefficient assembly on the current source state. Native cubical
+coefficient action/face naturality and the augmented simplicial whole indexed
+coefficient package are checked on Cart(A,B). Preserve the cubical native
+levels and face order, and keep the
 admitted parameter profile and actual-action/readback obligations explicit;
 required degeneracies and production/frontend qualification remain open.
+
+NF cubical coefficient action, 2026-11-13: the [qualified native layer](../emdash2/audits/native_nerve_foundations/cube_structural_eta/coefficient_actions/README.md)
+provides whole native level action and all-word face naturality on Cart(A,B),
+preserving production CubicalLevel types and {L,R,*} order. Components compare
+with the original capability-carrying face maps; capability equality is used
+only in proofs. Whole reference agreement and independent map identity/
+composition are derived by Nat induction through the existing arrow owner.
+The 278-input scope passes in 583.234s / 1,384,212 KiB at 1200s/2GiB,
+retaining all 265 parent inputs and Ω. Its parent import takes 581.73s and the
+new proof/consumer import takes 0.62s. Thirteen constructor/identity reports
+are reviewed; all inherited warnings remain. The source review records the
+three older cubical shared-source differences and retains the current versions.
+Next qualify geometric coefficient comparison and whole cubical coefficient
+assembly on this source state; raw-action, degeneracy and integration gates
+remain open.
 
 NF whole indexed coefficient comparison, 2026-11-13: the [qualified assembly](../emdash2/audits/native_nerve_foundations/simplex_core/indexed_comparison/README.md)
 provides the whole simplicial coefficient isomorphism and covariance of the

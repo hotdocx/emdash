@@ -1,0 +1,42 @@
+{
+  "schema": "emdash-native-cube-coefficient-warning-review-v1",
+  "parentReceipt": "20261114T014829Z-63c634a964804ee2b488836dbc54c981",
+  "levelReceipt": "20261114T024323Z-6b945016f6e34b88b83ab8ccb0858094",
+  "componentReceipt": "20261114T025708Z-05bc5d65473a4d0fa250436129b2c745",
+  "qualificationReceipt": "20261114T030340Z-f76e5f3e0459482fb0c6acc8dbd4572c",
+  "parentInputCount": 265,
+  "qualificationInputCount": 278,
+  "allParentInputsRetainedUnchanged": true,
+  "categories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 2969
+  },
+  "additionalLocations": {
+    "native_cube_level_coefficients.lp:34": 1,
+    "native_cube_level_coefficients.lp:35": 2,
+    "native_cube_level_coefficients.lp:36": 10
+  },
+  "inheritedInventoriesRetained": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locations": true
+  },
+  "levelAndComponentInventoriesMatch": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locations": true,
+    "parser_issues": true
+  },
+  "newOwnerReview": {
+    "owner": "native_cube_level_coefficients.lp",
+    "constructorProjectionReports": 4,
+    "identityProjectionReports": 9,
+    "description": "The stable Nat coefficient overlaps zero/successor object/Hom/capped projections and existing identity presentations. No inherited warning is removed.",
+    "qualification": "Whole reference agreement is proved by Nat induction. Zero and degree-one recovery retain the original functor parameter and complete arrow Hom action. Independent map identity/composition follow by Nat induction through the old arrow coefficient. Whole face components preserve production word order and use capability comparison only in proofs; the identity-lift, orientation and unrelated-Hom controls pass.",
+    "disposition": "Retain the measured overlaps with anonymous inferred slots. No guard or identity fold is added merely to suppress the reports; no confluence claim is made."
+  },
+  "parserIssues": {},
+  "boundary": "Native cubical coefficient action and whole face naturality on Cart(A,B). Geometric coefficient comparison, whole cubical coefficient assembly and the old-package/current-source integration remain open."
+}
