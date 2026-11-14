@@ -13,6 +13,19 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF indexed coefficient assembly, 2026-11-13: the [whole coefficient layer](../emdash2/audits/native_nerve_foundations/simplex_core/coefficient_assembly/README.md)
+qualifies native/geometric coefficient functors into
+Cart(Op(SemiDeltaPlus),Cat_cart), with original level projections and derived
+complete index-Hom compatibility. The coefficient roots and defining whole
+parameter-Hom observations are declared construction interfaces, not inferred
+from object readbacks. The 244-input check passes in 577.641s / 1,401,864 KiB
+at 1200s/2GiB, preserving all 238 parent inputs and Ω. Its parent import takes
+576.09s; the new constructor/consumer import takes 0.52s. Twenty-six new
+projection/identity overlap reports are reviewed without claiming confluence.
+Next qualify comparison/inverse covariance, then reuse the applicable
+coefficient construction for cubes. Raw-action diagnostics, required
+degeneracies and production/frontend integration remain open.
+
 NF coefficient action, 2026-11-13: the [augmented coefficient layer](../emdash2/audits/native_nerve_foundations/simplex_core/coefficient_actions/README.md)
 qualifies whole native/geometric level action and strict coefficient face
 maps, with naturality on the complete Cart(A,B) parameter category. Fixed-F

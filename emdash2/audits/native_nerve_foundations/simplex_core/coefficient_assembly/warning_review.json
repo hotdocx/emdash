@@ -1,0 +1,37 @@
+{
+  "schema": "emdash-native-indexed-coefficient-warning-review-v1",
+  "parentReceipt": "20261113T230533Z-e5c3df90deb44942bf88092e5267e277",
+  "qualificationReceipt": "20261113T235110Z-8316f65bcba2446cac51c1826fbafb65",
+  "parentInputCount": 238,
+  "qualificationInputCount": 244,
+  "allParentInputsRetainedUnchanged": true,
+  "categories": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 2954
+  },
+  "additionalLocations": {
+    "native_nerve_coefficient_roots.lp:20": 1,
+    "native_nerve_coefficient_roots.lp:21": 10,
+    "native_nerve_coefficient_roots.lp:30": 2,
+    "native_nerve_coefficient_roots.lp:69": 1,
+    "native_nerve_coefficient_roots.lp:70": 10,
+    "native_nerve_coefficient_roots.lp:79": 2
+  },
+  "inheritedInventoriesRetained": {
+    "categories": true,
+    "rule_families": true,
+    "term_heads": true,
+    "locations": true
+  },
+  "newOwnerReview": {
+    "owner": "native_nerve_coefficient_roots.lp",
+    "wholeVersusCappedProjectionReports": 2,
+    "coefficientIdentityReports": 20,
+    "transforIdentityReports": 4,
+    "description": "Two symmetric native/geometric ladders overlap generic whole/capped projection, functor identity and transformation identity rules. Some untyped overlap substitutions do not respect the declared category/index profiles.",
+    "qualification": "The completed ladder includes both whole-Hom and capped companions. Typed whole coefficient identity/composition paths pass. The capped index action is level_map(p,F) after the original nerve action; its unit is compatible with the inherited nerve unit law and generic composition unit. Independent component evaluation and actual component Hom action are checked; complete opposite index-Hom agreement is derived from the parent coefficient squares before declaring the roots.",
+    "disposition": "Retain these measured overlap reports as a reviewed audit boundary, not a confluence result. Keep inferred slots anonymous. No identity fold, transfor extensionality rule or warning-suppression guard is added. Remaining raw-action diagnostics and production qualification remain open."
+  },
+  "parserIssues": {},
+  "interpretation": "The coefficient roots and whole parameter-Hom observations are declared interfaces. They retain Cart parameter Homs and do not assert arbitrary lax parameter action or comparison/inverse covariance."
+}
