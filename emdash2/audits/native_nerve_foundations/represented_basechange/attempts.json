@@ -1,0 +1,156 @@
+{
+  "qualification": "Exploratory failures, not alternate accepted interfaces. Exact immutable source blobs are retained by the repository runner. Selected failures additionally have tracked replay modes.",
+  "attempts": [
+    {
+      "stage": "formation",
+      "receipt": "20261115T044316Z-6f038ebe6a7646e6a8d452e47b96cf9e",
+      "outcome": "failed",
+      "target": "native_rep_basechange_curves.lp",
+      "wallSeconds": 94.1533182199928,
+      "inputs": {
+        "emdash3_2.lp": "31f15b4b6ad947972a0c0685c941daeaecd120f3af7472f8d741985ca2c4d8f3",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_rep_basechange.lp": "75d10a42f675cc7119b22976894d118cfe360a94da1481e1212963fe0c9d4415",
+        "native_rep_basechange_curves.lp": "e2634ab6da32971b08f340a0803504bc63fc27a039de48f385c94246b7db6e23",
+        "native_sigma_eval_higher.lp": "38c186db37cf6a4b1407db0249df97d406ff9b188e92385f098a17541b1f50fb",
+        "native_strict_curve_naturality.lp": "5efcee89190413dce670ce4449c4215258996494e8fee2aa64621cacad7f4ccd",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44"
+      },
+      "exactInputStore": "emdash2/logs/check-inputs/"
+    },
+    {
+      "stage": "explicit-pair",
+      "receipt": "20261115T044928Z-c2fbf24fe84344deb70252b5b6a3bdf4",
+      "outcome": "failed",
+      "target": "native_rep_basechange_curves.lp",
+      "wallSeconds": 88.8821212289622,
+      "inputs": {
+        "emdash3_2.lp": "31f15b4b6ad947972a0c0685c941daeaecd120f3af7472f8d741985ca2c4d8f3",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_rep_basechange.lp": "75d10a42f675cc7119b22976894d118cfe360a94da1481e1212963fe0c9d4415",
+        "native_rep_basechange_curves.lp": "7b4f71d6ab3a20aba79a3ddda33f4e5ce8dae1177afee3590328c2a81c5c956b",
+        "native_sigma_eval_higher.lp": "38c186db37cf6a4b1407db0249df97d406ff9b188e92385f098a17541b1f50fb",
+        "native_strict_curve_naturality.lp": "5efcee89190413dce670ce4449c4215258996494e8fee2aa64621cacad7f4ccd",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44"
+      },
+      "exactInputStore": "emdash2/logs/check-inputs/"
+    },
+    {
+      "stage": "explicit-proof",
+      "receipt": "20261115T050748Z-b17590264dea4bc1b5882e8bc91f5b8e",
+      "outcome": "failed",
+      "target": "native_rep_basechange_curves.lp",
+      "wallSeconds": 95.45091894100187,
+      "inputs": {
+        "emdash3_2.lp": "31f15b4b6ad947972a0c0685c941daeaecd120f3af7472f8d741985ca2c4d8f3",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_rep_basechange.lp": "75d10a42f675cc7119b22976894d118cfe360a94da1481e1212963fe0c9d4415",
+        "native_rep_basechange_curves.lp": "a68f2fc1885b750d8410c7f489c76634346d9cb09ddad1d8fcb0e2bbbdc50e73",
+        "native_sigma_eval_higher.lp": "38c186db37cf6a4b1407db0249df97d406ff9b188e92385f098a17541b1f50fb",
+        "native_strict_curve_naturality.lp": "5efcee89190413dce670ce4449c4215258996494e8fee2aa64621cacad7f4ccd",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44"
+      },
+      "exactInputStore": "emdash2/logs/check-inputs/"
+    },
+    {
+      "stage": "generic-specialization",
+      "receipt": "20261115T051155Z-528c02e13ee048d6bd6909f83f10f1b0",
+      "outcome": "failed",
+      "target": "native_rep_basechange_curves.lp",
+      "wallSeconds": 95.91622746398207,
+      "inputs": {
+        "emdash3_2.lp": "31f15b4b6ad947972a0c0685c941daeaecd120f3af7472f8d741985ca2c4d8f3",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_rep_basechange.lp": "75d10a42f675cc7119b22976894d118cfe360a94da1481e1212963fe0c9d4415",
+        "native_rep_basechange_curves.lp": "a1862f56ccfabf33c7c9ab4f5c569f888184c18e3df33890d0b2179b12ef537f",
+        "native_sigma_composite_eval.lp": "cb0f2a829aa1a277e278edfb3f9b7eb0874e0a6fa1dce66a1b5cd77283499912",
+        "native_sigma_eval_higher.lp": "38c186db37cf6a4b1407db0249df97d406ff9b188e92385f098a17541b1f50fb",
+        "native_strict_curve_naturality.lp": "5efcee89190413dce670ce4449c4215258996494e8fee2aa64621cacad7f4ccd",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44"
+      },
+      "exactInputStore": "emdash2/logs/check-inputs/"
+    },
+    {
+      "stage": "split-comparison",
+      "receipt": "20261115T051523Z-b1e24c03ce7e4555b1ddea057efef818",
+      "outcome": "failed",
+      "target": "native_rep_basechange_diagnostic.lp",
+      "wallSeconds": 93.10851066099713,
+      "inputs": {
+        "emdash3_2.lp": "31f15b4b6ad947972a0c0685c941daeaecd120f3af7472f8d741985ca2c4d8f3",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_rep_basechange.lp": "75d10a42f675cc7119b22976894d118cfe360a94da1481e1212963fe0c9d4415",
+        "native_rep_basechange_diagnostic.lp": "5f03676e786e0886014e62dce5bbaf5f03f5ffd4ba9613937eb04efb2526263b",
+        "native_sigma_composite_eval.lp": "cb0f2a829aa1a277e278edfb3f9b7eb0874e0a6fa1dce66a1b5cd77283499912",
+        "native_sigma_eval_higher.lp": "38c186db37cf6a4b1407db0249df97d406ff9b188e92385f098a17541b1f50fb",
+        "native_strict_curve_naturality.lp": "5efcee89190413dce670ce4449c4215258996494e8fee2aa64621cacad7f4ccd",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44"
+      },
+      "exactInputStore": "emdash2/logs/check-inputs/"
+    },
+    {
+      "stage": "observer-source",
+      "receipt": "20261115T052219Z-697d02c7e969472a9716889fed64481c",
+      "outcome": "failed",
+      "target": "native_rep_basechange_curves.lp",
+      "wallSeconds": 83.00203595904168,
+      "inputs": {
+        "emdash3_2.lp": "31f15b4b6ad947972a0c0685c941daeaecd120f3af7472f8d741985ca2c4d8f3",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_rep_basechange.lp": "75d10a42f675cc7119b22976894d118cfe360a94da1481e1212963fe0c9d4415",
+        "native_rep_basechange_curves.lp": "8cd7f304011837754b74acf704fca37a6f7e4a5dacdcbf5d7d4b77053d6fcc0e",
+        "native_sigma_composite_eval.lp": "cb0f2a829aa1a277e278edfb3f9b7eb0874e0a6fa1dce66a1b5cd77283499912",
+        "native_sigma_eval_higher.lp": "38c186db37cf6a4b1407db0249df97d406ff9b188e92385f098a17541b1f50fb",
+        "native_strict_curve_naturality.lp": "5efcee89190413dce670ce4449c4215258996494e8fee2aa64621cacad7f4ccd",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44"
+      },
+      "exactInputStore": "emdash2/logs/check-inputs/"
+    },
+    {
+      "stage": "normalized-curve-only",
+      "receipt": "20261115T052441Z-5536d6cc774d40cb988fce78b87c98ef",
+      "outcome": "failed",
+      "target": "native_rep_basechange_curves.lp",
+      "wallSeconds": 91.74742050096393,
+      "inputs": {
+        "emdash3_2.lp": "31f15b4b6ad947972a0c0685c941daeaecd120f3af7472f8d741985ca2c4d8f3",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_cart_eval_naturality_pending.lp": "86f2cbc056a8b2082c839523cc289c9cbeb1efaa2532f9f8d9bae9895edb076f",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_evaluation.lp": "f760c58133370ceeacda9c7929241a0d83729434c3400a342de1e4527aeaad3d",
+        "native_rep_basechange.lp": "75d10a42f675cc7119b22976894d118cfe360a94da1481e1212963fe0c9d4415",
+        "native_rep_basechange_curves.lp": "2a47b849021e97faa2faf37b95b1f4cd44d24aa66966fa0fc26a0207de084bd4",
+        "native_sigma_composite_eval.lp": "cb0f2a829aa1a277e278edfb3f9b7eb0874e0a6fa1dce66a1b5cd77283499912",
+        "native_sigma_eval_higher.lp": "38c186db37cf6a4b1407db0249df97d406ff9b188e92385f098a17541b1f50fb",
+        "native_strict_curve_naturality.lp": "5efcee89190413dce670ce4449c4215258996494e8fee2aa64621cacad7f4ccd",
+        "native_strict_whole_post_pending.lp": "108f6f7739993c64ddf1f8b9a147b4c445f071fd55b687311245288b6d4fabb8",
+        "native_transport_lemmas.lp": "acadc0aac26fa10bcce14e8072ce85bfaaff13bc4eb67710881a12aae4082c44"
+      },
+      "exactInputStore": "emdash2/logs/check-inputs/"
+    }
+  ]
+}

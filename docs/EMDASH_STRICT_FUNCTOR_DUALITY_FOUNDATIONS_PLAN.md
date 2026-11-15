@@ -1,6 +1,6 @@
 # Corrected foundations and native nerve continuation
 
-Date: 2026-11-14
+Date: 2026-11-15
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
 Status: active consolidated goal; foundations installed, original frontend and local book/article revisions accepted; both whole indexed nerve coefficient packages qualified in audits; raw-action/degeneracy/integration gates remain open
 Depends-On: active v3.2 source, root/nested AGENTS, source-pinned qualification
@@ -27,6 +27,21 @@ checks a whole component at a fixed native square, but does not repair the
 original higher reconstruction. Its rules remain unselected. The whole native
 negative-index map U_t recorded there remains required; the PathOut-cone
 continuation below supplies a separate whole-data input for tracing the graph.
+
+NF whole represented base change, 2026-11-15: the [derived whole comparison](../emdash2/audits/native_nerve_foundations/represented_basechange/README.md)
+uses the existing Cartesian Sigma base-change transformation, prewhiskered by
+represented Hom. Positive and total-dual frame comparisons pass (95.672s and
+97.370s). Their application to the exact two native frame maps, retaining the
+original common reindexing, passes in 176.605s / 1,014,948 KiB with 73 inputs.
+Direct specialization exposed proof-elaboration endpoint mismatches; generic
+derivation followed by normalization of the proof goal resolves them without
+new core rules or changed operational values. The actual H[t]≐Z comparison
+inside precomposition and final higher-cell readback remain open. Next consume
+this whole frame agreement through the existing precomposition intertwiner,
+then combine the retained Sigma-action and unit proofs. All core/shared source
+bytes and native warning inventories are unchanged; carry the parent 518-input
+qualification. Required degeneracies and production/frontend integration remain
+open.
 
 NF actual mapped-unit assembly, 2026-11-14: [value-preserving proof staging](../emdash2/audits/native_nerve_foundations/native_reconstruction_assembly/README.md)
 now applies the generic unit comparison to the exact first factor of the

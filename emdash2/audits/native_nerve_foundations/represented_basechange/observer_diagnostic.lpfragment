@@ -1,0 +1,46 @@
+/* Fixed-object curves of the whole represented Sigma diagrams. */
+require open emdash.native_rep_basechange;
+require open emdash.native_strict_curve_naturality;
+require open emdash.native_sigma_eval_higher;
+require open emdash.native_sigma_composite_eval;
+
+symbol native_rep_curve [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ : τ (Functor (Hom_cat C x y) (@Sigma_cat K (@hom_ C K F x)))
+≔ @comp_cat_fapp0 (Hom_cat C x y)
+    (Functor_cart_cat (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x)))
+    (@Sigma_cat K (@hom_ C K F x))
+    (@nerve_cart_evaluate (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (Hom_cat C y (fapp0 F j))) k v))
+    (@fapp1_func (Op_cat C) Cat_cart (@native_rep_total K C F) y x);
+
+symbol native_rep_frame [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ : τ (Functor (Hom_cat C x y) (@Sigma_cat K (@hom_ C K F x)))
+≔ @comp_cat_fapp0 (Hom_cat C x y)
+    (Hom_cat (Functor_cart_cat K Cat_cart) (@hom_ C K F y) (@hom_ C K F x))
+    (@Sigma_cat K (@hom_ C K F x))
+    (@native_sigma_eval_curve K (@hom_ C K F y) (@hom_ C K F x) k v)
+    (@hom_int_precomp_tele_func C K F y x);
+
+flag "print_implicits" on;
+flag "print_domains" off;
+compute λ K : Cat, λ C : Cat, λ F : τ (Functor K C),
+ λ x : τ (Obj C), λ y : τ (Obj C), λ k : τ (Obj K), λ v : τ (Hom C y (fapp0 F k)),
+ (@native_sigma_eval_observer K (@hom_ C K F y) (@hom_ C K F x) k v);
+compute λ K : Cat, λ C : Cat, λ F : τ (Functor K C),
+ λ x : τ (Obj C), λ y : τ (Obj C), λ k : τ (Obj K), λ v : τ (Hom C y (fapp0 F k)),
+ (@nerve_cart_evaluate (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x))
+ (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (Hom_cat C y (fapp0 F j))) k v));
+compute λ K : Cat, λ C : Cat, λ F : τ (Functor K C),
+ λ x : τ (Obj C), λ y : τ (Obj C), λ k : τ (Obj K), λ v : τ (Hom C y (fapp0 F k)),
+ (@native_rep_curve K C F x y k v);
+compute λ K : Cat, λ C : Cat, λ F : τ (Functor K C),
+ λ x : τ (Obj C), λ y : τ (Obj C), λ k : τ (Obj K), λ v : τ (Hom C y (fapp0 F k)),
+ (@comp_cat_fapp0 _ _ _
+ (@native_sigma_eval_observer K (@hom_ C K F y) (@hom_ C K F x) k v)
+ (@fapp1_func (Op_cat C) Cat_cart
+   (@comp_cat_fapp0 (Op_cat C) (Functor_cart_cat K Cat_cart) Cat_cart (Sigma_coeff_func K) (@hom_int C K F)) y x));
+assert [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k))) ⊢
+ (@native_sigma_eval_observer K (@hom_ C K F y) (@hom_ C K F x) k v) ≡ (@nerve_cart_evaluate (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x))
+ (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (Hom_cat C y (fapp0 F j))) k v));

@@ -1,0 +1,77 @@
+/* The actual negative represented frame, using the previously qualified
+   crossed-duality Sigma evaluator.  No opposite or composition law is added. */
+require open emdash.native_rep_basechange_frames;
+require open emdash.native_represented_fibre_negative;
+
+symbol native_rep_negative_frame [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ : τ (Functor (TotalOp_cat (Hom_cat C x y))
+    (TotalOp_cat (@Sigma_cat K (@hom_ C K F x))))
+≔ @comp_cat_fapp0 _ _ _
+    (@native_frame_negative_sigma_curve K (@hom_ C K F y) (@hom_ C K F x) k v)
+    (@TotalOp_func (Hom_cat C x y)
+      (Hom_cat (Functor_cart_cat K Cat_cart) (@hom_ C K F y) (@hom_ C K F x))
+      (@hom_int_precomp_tele_func C K F y x));
+
+symbol native_rep_negative_frame_path [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ : τ (@= (Functor (TotalOp_cat (Hom_cat C x y))
+      (TotalOp_cat (@Sigma_cat K (@hom_ C K F x))))
+    (@native_rep_negative_frame K C F x y k v)
+    (@TotalOp_func (Hom_cat C x y) (@Sigma_cat K (@hom_ C K F x))
+      (@native_rep_frame K C F x y k v)))
+≔
+begin
+  assume K C F x y k v;
+  simplify;
+  refine @eq_trans _ _ _ _
+    (@eq_ap
+      (Functor (TotalOp_cat (Hom_cat (Functor_cart_cat K Cat_cart) (@hom_ C K F y) (@hom_ C K F x)))
+        (TotalOp_cat (@Sigma_cat K (@hom_ C K F x))))
+      (Functor (TotalOp_cat (Hom_cat C x y)) (TotalOp_cat (@Sigma_cat K (@hom_ C K F x))))
+      (λ L, @comp_cat_fapp0 _ _ _ L
+        (@TotalOp_func (Hom_cat C x y)
+          (Hom_cat (Functor_cart_cat K Cat_cart) (@hom_ C K F y) (@hom_ C K F x))
+          (@hom_int_precomp_tele_func C K F y x)))
+      _ _ (@native_frame_negative_sigma_curve_path K (@hom_ C K F y) (@hom_ C K F x) k v))
+    (@native_frame_o_comp_path (Hom_cat C x y)
+      (Hom_cat (Functor_cart_cat K Cat_cart) (@hom_ C K F y) (@hom_ C K F x))
+      (@Sigma_cat K (@hom_ C K F x))
+      (@hom_int_precomp_tele_func C K F y x)
+      (@native_sigma_eval_curve K (@hom_ C K F y) (@hom_ C K F x) k v))
+end;
+
+symbol native_rep_negative_basechange_path [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ : τ (@= (Functor (TotalOp_cat (Hom_cat C x y))
+      (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x))))
+    (@comp_cat_fapp0 _ _ _
+      (@TotalOp_func (@Sigma_cat K (@hom_ C K F x)) (@Sigma_cat C (@hom_ C C (@id_func C) x))
+        (@sigma_pullback_total_func K C F (@hom_ C C (@id_func C) x)))
+      (@native_rep_negative_frame K C F x y k v))
+    (@native_rep_negative_frame C C (@id_func C) x y (fapp0 F k) v))
+≔
+begin
+  assume K C F x y k v;
+  simplify;
+  refine @eq_trans _ _ _ _
+    (@eq_ap
+      (Functor (TotalOp_cat (Hom_cat C x y)) (TotalOp_cat (@Sigma_cat K (@hom_ C K F x))))
+      (Functor (TotalOp_cat (Hom_cat C x y)) (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x))))
+      (λ L, @comp_cat_fapp0 _ _ _
+        (@TotalOp_func (@Sigma_cat K (@hom_ C K F x)) (@Sigma_cat C (@hom_ C C (@id_func C) x))
+          (@sigma_pullback_total_func K C F (@hom_ C C (@id_func C) x))) L)
+      _ _ (@native_rep_negative_frame_path K C F x y k v))
+    (@eq_trans _ _ _ _
+      (@native_frame_o_comp_path (Hom_cat C x y) (@Sigma_cat K (@hom_ C K F x))
+        (@Sigma_cat C (@hom_ C C (@id_func C) x))
+        (@native_rep_frame K C F x y k v)
+        (@sigma_pullback_total_func K C F (@hom_ C C (@id_func C) x)))
+      (@eq_trans _ _ _ _
+        (@eq_ap
+          (Functor (Hom_cat C x y) (@Sigma_cat C (@hom_ C C (@id_func C) x)))
+          (Functor (TotalOp_cat (Hom_cat C x y)) (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x))))
+          (λ L, @TotalOp_func (Hom_cat C x y) (@Sigma_cat C (@hom_ C C (@id_func C) x)) L)
+          _ _ (@native_rep_frame_basechange_path K C F x y k v))
+        (@eq_sym _ _ _ (@native_rep_negative_frame_path C C (@id_func C) x y (fapp0 F k) v))))
+end;

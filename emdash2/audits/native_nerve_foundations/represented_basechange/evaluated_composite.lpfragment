@@ -1,0 +1,34 @@
+/* Evaluation of the Hom of a composite Sigma diagram.  Derived before
+   specializing the diagram to a represented family, so its endpoints stay
+   independent throughout elaboration. */
+require open emdash.native_sigma_eval_higher;
+require open emdash.native_cart_eval_naturality_pending;
+
+symbol native_sigma_composite_eval_path [J K : Cat]
+ (P : τ (Functor J (Functor_cart_cat K Cat_cart)))
+ (x y : τ (Obj J)) (k : τ (Obj K))
+ (u : τ (Obj (Fibre_cat (fapp0 P x) k)))
+ : τ (@= (Functor (Hom_cat J x y) (@Sigma_cat K (fapp0 P y)))
+    (@comp_cat_fapp0 _ _ _
+      (@native_sigma_eval_observer K (fapp0 P x) (fapp0 P y) k u)
+      (@fapp1_func J Cat_cart
+        (@comp_cat_fapp0 J (Functor_cart_cat K Cat_cart) Cat_cart (Sigma_coeff_func K) P) x y))
+    (@comp_cat_fapp0 _ _ _
+      (@native_sigma_eval_curve K (fapp0 P x) (fapp0 P y) k u)
+      (@fapp1_func J (Functor_cart_cat K Cat_cart) P x y)))
+≔ @eq_trans _ _ _ _
+    (@eq_ap
+      (Functor (Hom_cat J x y)
+        (Functor_cart_cat (@Sigma_cat K (fapp0 P x)) (@Sigma_cat K (fapp0 P y))))
+      (Functor (Hom_cat J x y) (@Sigma_cat K (fapp0 P y)))
+      (λ L, @comp_cat_fapp0 _ _ _
+        (@native_sigma_eval_observer K (fapp0 P x) (fapp0 P y) k u) L)
+      _ _ (@eq_sym _ _ _
+        (@native_composite_hom_path J (Functor_cart_cat K Cat_cart) Cat_cart P (Sigma_coeff_func K) x y)))
+    (@comp_assoc Cat_cat (Hom_cat J x y)
+      (Hom_cat (Functor_cart_cat K Cat_cart) (fapp0 P x) (fapp0 P y))
+      (Functor_cart_cat (@Sigma_cat K (fapp0 P x)) (@Sigma_cat K (fapp0 P y)))
+      (@Sigma_cat K (fapp0 P y))
+      (@native_sigma_eval_observer K (fapp0 P x) (fapp0 P y) k u)
+      (@fapp1_func (Functor_cart_cat K Cat_cart) Cat_cart (Sigma_coeff_func K) (fapp0 P x) (fapp0 P y))
+      (@fapp1_func J (Functor_cart_cat K Cat_cart) P x y));

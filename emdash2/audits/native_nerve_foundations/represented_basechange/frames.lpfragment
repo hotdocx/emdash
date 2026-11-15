@@ -1,0 +1,27 @@
+/* Whole represented-frame base change, obtained from strict parameter
+   naturality and the two already-derived curve presentations. */
+require open emdash.native_rep_basechange_curves;
+
+symbol native_rep_frame_basechange_path [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ : τ (@= (Functor (Hom_cat C x y) (@Sigma_cat C (@hom_ C C (@id_func C) x)))
+    (@comp_cat_fapp0 _ _ _
+      (@sigma_pullback_total_func K C F (@hom_ C C (@id_func C) x))
+      (@native_rep_frame K C F x y k v))
+    (@native_rep_frame C C (@id_func C) x y (fapp0 F k) v))
+≔
+begin
+  assume K C F x y k v;
+  simplify;
+  refine @eq_trans _ _ _ _
+    (@eq_ap
+      (Functor (Hom_cat C x y) (@Sigma_cat K (@hom_ C K F x)))
+      (Functor (Hom_cat C x y) (@Sigma_cat C (@hom_ C C (@id_func C) x)))
+      (λ L : τ (Functor (Hom_cat C x y) (@Sigma_cat K (@hom_ C K F x))),
+        @comp_cat_fapp0 _ _ _
+          (@sigma_pullback_total_func K C F (@hom_ C C (@id_func C) x)) L)
+      _ _ (@eq_sym _ _ _ (@native_rep_curve_frame_path K C F x y k v)))
+    (@eq_trans _ _ _ _
+      (@native_rep_curve_basechange_path K C F x y k v)
+      (@native_rep_curve_frame_path C C (@id_func C) x y (fapp0 F k) v))
+end;

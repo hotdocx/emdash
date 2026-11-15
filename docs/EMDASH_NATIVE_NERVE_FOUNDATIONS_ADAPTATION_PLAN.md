@@ -1,6 +1,6 @@
 # Native nerves on the corrected foundations
 
-Date: 2026-11-14
+Date: 2026-11-15
 Plan-ID: NATIVE-NERVE-FOUNDATIONS-ADAPTATION-V3.2
 Depends-On: qualified strict-default/corrected-duality foundations and the scoped Pi/Sigma profile correction
 Supersedes: no donor proof or source pin; adapts the paused legacy work under receiver authorities
@@ -12,6 +12,21 @@ Parent: [consolidated foundations goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATION
 Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
+
+NF whole represented base change, 2026-11-15: the [derived whole comparison](../emdash2/audits/native_nerve_foundations/represented_basechange/README.md)
+uses the existing Cartesian Sigma base-change transformation, prewhiskered by
+represented Hom. Positive and total-dual frame comparisons pass (95.672s and
+97.370s). Their application to the exact two native frame maps, retaining the
+original common reindexing, passes in 176.605s / 1,014,948 KiB with 73 inputs.
+Direct specialization exposed proof-elaboration endpoint mismatches; generic
+derivation followed by normalization of the proof goal resolves them without
+new core rules or changed operational values. The actual H[t]≐Z comparison
+inside precomposition and final higher-cell readback remain open. Next consume
+this whole frame agreement through the existing precomposition intertwiner,
+then combine the retained Sigma-action and unit proofs. All core/shared source
+bytes and native warning inventories are unchanged; carry the parent 518-input
+qualification. Required degeneracies and production/frontend integration remain
+open.
 
 NF actual mapped-unit assembly, 2026-11-14: [value-preserving proof staging](../emdash2/audits/native_nerve_foundations/native_reconstruction_assembly/README.md)
 now applies the generic unit comparison to the exact first factor of the

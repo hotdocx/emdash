@@ -1,0 +1,74 @@
+/* Fixed-object curves of the whole represented Sigma diagrams. */
+require open emdash.native_rep_basechange;
+require open emdash.native_strict_curve_naturality;
+require open emdash.native_sigma_eval_higher;
+
+symbol native_rep_curve [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ : τ (Functor (Hom_cat C x y) (@Sigma_cat K (@hom_ C K F x)))
+≔ @comp_cat_fapp0 (Hom_cat C x y)
+    (Functor_cart_cat (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x)))
+    (@Sigma_cat K (@hom_ C K F x))
+    (@nerve_cart_evaluate (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (Hom_cat C y (fapp0 F j))) k v))
+    (@fapp1_func (Op_cat C) Cat_cart (@native_rep_total K C F) y x);
+
+symbol native_rep_frame [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ : τ (Functor (Hom_cat C x y) (@Sigma_cat K (@hom_ C K F x)))
+≔ @comp_cat_fapp0 (Hom_cat C x y)
+    (Hom_cat (Functor_cart_cat K Cat_cart) (@hom_ C K F y) (@hom_ C K F x))
+    (@Sigma_cat K (@hom_ C K F x))
+    (@native_sigma_eval_curve K (@hom_ C K F y) (@hom_ C K F x) k v)
+    (@hom_int_precomp_tele_func C K F y x);
+
+symbol native_rep_curve_frame_path [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ : τ (@= (Functor (Hom_cat C x y) (@Sigma_cat K (@hom_ C K F x)))
+    (@native_rep_curve K C F x y k v) (@native_rep_frame K C F x y k v))
+≔ @eq_trans (Functor (Hom_cat C x y) (@Sigma_cat K (@hom_ C K F x)))
+    (@native_rep_curve K C F x y k v)
+    (@comp_cat_fapp0 (Hom_cat C x y)
+      (Functor_cart_cat (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x)))
+      (@Sigma_cat K (@hom_ C K F x))
+      (@nerve_cart_evaluate (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x))
+        (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (Hom_cat C y (fapp0 F j))) k v))
+      (@comp_cat_fapp0 (Hom_cat C x y)
+        (Hom_cat (Functor_cart_cat K Cat_cart) (@hom_ C K F y) (@hom_ C K F x))
+        (Functor_cart_cat (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x)))
+        (@fapp1_func (Functor_cart_cat K Cat_cart) Cat_cart (Sigma_coeff_func K) (@hom_ C K F y) (@hom_ C K F x))
+        (@hom_int_precomp_tele_func C K F y x)))
+    (@native_rep_frame K C F x y k v)
+    (@eq_ap
+      (Functor (Hom_cat C x y) (Functor_cart_cat (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x))))
+      (Functor (Hom_cat C x y) (@Sigma_cat K (@hom_ C K F x)))
+      (λ L : τ (Functor (Hom_cat C x y) (Functor_cart_cat (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x)))),
+        @comp_cat_fapp0 (Hom_cat C x y)
+          (Functor_cart_cat (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x)))
+          (@Sigma_cat K (@hom_ C K F x))
+        (@nerve_cart_evaluate (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (Hom_cat C y (fapp0 F j))) k v)) L)
+      _ _ (@eq_sym _ _ _ (@native_composite_hom_path (Op_cat C) (Functor_cart_cat K Cat_cart) Cat_cart
+        (@hom_int C K F) (Sigma_coeff_func K) y x)))
+    (@comp_assoc Cat_cat (Hom_cat C x y)
+      (Hom_cat (Functor_cart_cat K Cat_cart) (@hom_ C K F y) (@hom_ C K F x))
+      (Functor_cart_cat (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x)))
+      (@Sigma_cat K (@hom_ C K F x))
+      (@nerve_cart_evaluate (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (Hom_cat C y (fapp0 F j))) k v))
+      (@fapp1_func (Functor_cart_cat K Cat_cart) Cat_cart (Sigma_coeff_func K) (@hom_ C K F y) (@hom_ C K F x))
+      (@hom_int_precomp_tele_func C K F y x));
+
+// Component projection uses the original base-change object computation.
+assert [K C : Cat] (F : τ (Functor K C)) (y : τ (Obj C))
+ (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k))) ⊢
+ fapp0 (@tapp0_fapp0 (Op_cat C) Cat_cart (@native_rep_total K C F) (@native_rep_total C C (@id_func C)) y
+   (@strict_transfor (Op_cat C) Cat_cart (@native_rep_total K C F) (@native_rep_total C C (@id_func C)) (@native_rep_basechange_cart K C F)))
+   (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (Hom_cat C y (fapp0 F j))) k v)
+ ≡ @Struct_sigma (Obj C) (λ j : τ (Obj C), Obj (Hom_cat C y j)) (fapp0 F k) v;
+
+symbol native_rep_curve_basechange_path [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ : τ (@= (Functor (Hom_cat C x y) (@Sigma_cat C (@hom_ C C (@id_func C) x)))
+    (@comp_cat_fapp0 _ _ _ (@sigma_pullback_total_func K C F (@hom_ C C (@id_func C) x))
+      (@native_rep_curve K C F x y k v))
+    (@native_rep_curve C C (@id_func C) x y (fapp0 F k) v))
+≔ @native_strict_curve_naturality (Op_cat C) (@native_rep_total K C F) (@native_rep_total C C (@id_func C))
+    (@native_rep_basechange_cart K C F) y x (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (Hom_cat C y (fapp0 F j))) k v);

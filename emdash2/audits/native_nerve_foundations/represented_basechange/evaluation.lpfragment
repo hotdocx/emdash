@@ -1,0 +1,66 @@
+/* Whole evaluation of strict parameter naturality. All paths are proof data. */
+require open emdash.native_cart_eval_naturality_pending;
+
+symbol native_eval_post_parameter_path [J A B C : Cat]
+ (F : τ (Functor B C)) (u : τ (Obj A)) (P : τ (Functor J (Functor_cart_cat A B)))
+ : τ (@= (Functor J C)
+    (@comp_cat_fapp0 J B C F (@comp_cat_fapp0 J (Functor_cart_cat A B) B (@nerve_cart_evaluate A B u) P))
+    (@comp_cat_fapp0 J (Functor_cart_cat A C) C (@nerve_cart_evaluate A C u)
+      (@comp_cat_fapp0 J (Functor_cart_cat A B) (Functor_cart_cat A C)
+        (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart) A B C F) P)))
+≔ @eq_trans _ _ _ _
+    (@comp_assoc Cat_cat J (Functor_cart_cat A B) B C F (@nerve_cart_evaluate A B u) P)
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor (Functor_cart_cat A B) C) (Functor J C)
+        (λ L, @comp_cat_fapp0 J (Functor_cart_cat A B) C L P)
+        _ _ (@eq_sym _ _ _ (@native_cart_eval_post_path A B C F u)))
+      (@eq_sym _ _ _ (@comp_assoc Cat_cat J (Functor_cart_cat A B) (Functor_cart_cat A C) C
+        (@nerve_cart_evaluate A C u) (@hom_postcomp_func Cat_cart Cat_cart (@id_func Cat_cart) A B C F) P)));
+
+symbol native_eval_pre_parameter_path [J A B C : Cat]
+ (F : τ (Functor A B)) (u : τ (Obj A)) (P : τ (Functor J (Functor_cart_cat B C)))
+ : τ (@= (Functor J C)
+    (@comp_cat_fapp0 J (Functor_cart_cat A C) C (@nerve_cart_evaluate A C u)
+      (@comp_cat_fapp0 J (Functor_cart_cat B C) (Functor_cart_cat A C)
+        (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart) C A B F) P))
+    (@comp_cat_fapp0 J (Functor_cart_cat B C) C (@nerve_cart_evaluate B C (fapp0 F u)) P))
+≔ @eq_trans _ _ _ _
+    (@comp_assoc Cat_cat J (Functor_cart_cat B C) (Functor_cart_cat A C) C
+      (@nerve_cart_evaluate A C u) (@hom_precomp_along_func Cat_cart Cat_cart (@id_func Cat_cart) C A B F) P)
+    (@eq_ap (Functor (Functor_cart_cat B C) C) (Functor J C)
+      (λ L, @comp_cat_fapp0 J (Functor_cart_cat B C) C L P)
+      _ _ (@native_cart_eval_pre_path A B C F u));
+
+symbol native_strict_naturality_hom_path [K C : Cat] (E D : τ (Functor K C))
+ (U : τ (@StrictTransfor K C E D)) (x y : τ (Obj K))
+ : τ (@= (Functor (Hom_cat K x y) (Hom_cat C (fapp0 E x) (fapp0 D y)))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_postcomp_func C C (@id_func C) (fapp0 E x) (fapp0 E y) (fapp0 D y)
+        (@tapp0_fapp0 K C E D y (@strict_transfor K C E D U)))
+      (@fapp1_func K C E x y))
+    (@comp_cat_fapp0 _ _ _
+      (@hom_precomp_along_func C C (@id_func C) (fapp0 D y) (fapp0 E x) (fapp0 D x)
+        (@tapp0_fapp0 K C E D x (@strict_transfor K C E D U)))
+      (@fapp1_func K C D x y)))
+≔ @eq_trans _ _ _ _
+    (@eq_sym _ _ _ (@native_whole_pre_reading K C E D (@strict_transfor K C E D U) x y))
+    (@native_strict_whole_post_reading K C E D U x y);
+
+symbol native_strict_curve_naturality [K : Cat] (E D : τ (Functor K Cat_cart))
+ (U : τ (@StrictTransfor K Cat_cart E D)) (x y : τ (Obj K)) (u : τ (Obj (fapp0 E x)))
+ : τ (@= (Functor (Hom_cat K x y) (fapp0 D y))
+    (@comp_cat_fapp0 _ _ _ (@tapp0_fapp0 K Cat_cart E D y (@strict_transfor K Cat_cart E D U))
+      (@comp_cat_fapp0 _ _ _ (@nerve_cart_evaluate (fapp0 E x) (fapp0 E y) u) (@fapp1_func K Cat_cart E x y)))
+    (@comp_cat_fapp0 _ _ _
+      (@nerve_cart_evaluate (fapp0 D x) (fapp0 D y)
+        (fapp0 (@tapp0_fapp0 K Cat_cart E D x (@strict_transfor K Cat_cart E D U)) u))
+      (@fapp1_func K Cat_cart D x y)))
+≔ @eq_trans _ _ _ _
+    (@native_eval_post_parameter_path (Hom_cat K x y) (fapp0 E x) (fapp0 E y) (fapp0 D y)
+      (@tapp0_fapp0 K Cat_cart E D y (@strict_transfor K Cat_cart E D U)) u (@fapp1_func K Cat_cart E x y))
+    (@eq_trans _ _ _ _
+      (@eq_ap (Functor (Hom_cat K x y) (Functor_cart_cat (fapp0 E x) (fapp0 D y))) (Functor (Hom_cat K x y) (fapp0 D y))
+        (λ L, @comp_cat_fapp0 _ _ _ (@nerve_cart_evaluate (fapp0 E x) (fapp0 D y) u) L)
+        _ _ (@native_strict_naturality_hom_path K Cat_cart E D U x y))
+      (@native_eval_pre_parameter_path (Hom_cat K x y) (fapp0 E x) (fapp0 D x) (fapp0 D y)
+        (@tapp0_fapp0 K Cat_cart E D x (@strict_transfor K Cat_cart E D U)) u (@fapp1_func K Cat_cart D x y)));

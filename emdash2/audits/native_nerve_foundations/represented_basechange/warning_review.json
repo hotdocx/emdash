@@ -1,0 +1,67 @@
+{
+  "baseReceipt": "20261115T035945Z-804c9fe0c2fa4ab5a69b518a1cd56b6a",
+  "nativeMatchesBase": {
+    "categories": true,
+    "locations": true,
+    "term_heads": true,
+    "rule_families": true,
+    "parser_issues": true
+  },
+  "inventories": {
+    "positive": {
+      "categories": {
+        "replaceable pattern variable": 176,
+        "unjoinable critical pair": 2109
+      },
+      "locationCount": 509,
+      "ruleFamilyCount": 265,
+      "parserIssueCount": 0
+    },
+    "negative": {
+      "categories": {
+        "replaceable pattern variable": 176,
+        "unjoinable critical pair": 2109
+      },
+      "locationCount": 509,
+      "ruleFamilyCount": 265,
+      "parserIssueCount": 0
+    },
+    "native": {
+      "categories": {
+        "replaceable pattern variable": 178,
+        "unjoinable critical pair": 2219
+      },
+      "locationCount": 533,
+      "ruleFamilyCount": 266,
+      "parserIssueCount": 0
+    },
+    "observer-diagnostic": {
+      "categories": {
+        "replaceable pattern variable": 176,
+        "unjoinable critical pair": 2109
+      },
+      "locationCount": 509,
+      "ruleFamilyCount": 265,
+      "parserIssueCount": 0
+    },
+    "direct-before": {
+      "categories": {
+        "replaceable pattern variable": 176,
+        "unjoinable critical pair": 2109
+      },
+      "locationCount": 509,
+      "ruleFamilyCount": 265,
+      "parserIssueCount": 0
+    },
+    "curve-before": {
+      "categories": {
+        "replaceable pattern variable": 176,
+        "unjoinable critical pair": 2109
+      },
+      "locationCount": 509,
+      "ruleFamilyCount": 265,
+      "parserIssueCount": 0
+    }
+  },
+  "qualification": "No core, rewrite, unification rule or inherited implementation changes. Carry the unchanged 518-input parent qualification. Warning equality is not a confluence result."
+}

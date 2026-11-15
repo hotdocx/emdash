@@ -1,0 +1,22 @@
+/* Whole parameter transformation already supplied by Cartesian Sigma base change. */
+require open emdash.native_cart_eval_naturality_pending;
+
+symbol native_rep_total [K C : Cat] (F : τ (Functor K C))
+ : τ (Functor (Op_cat C) Cat_cart)
+≔ @comp_cat_fapp0 (Op_cat C) (Functor_cart_cat K Cat_cart) Cat_cart
+    (Sigma_coeff_func K) (@hom_int C K F);
+
+symbol native_rep_basechange_cart [K C : Cat] (F : τ (Functor K C))
+ : τ (Hom (Functor_cart_cat (Op_cat C) Cat_cart)
+    (@native_rep_total K C F) (@native_rep_total C C (@id_func C)))
+≔ @hom_precomp_along_fapp1_fapp0 Cat_cart Cat_cart (@id_func Cat_cart)
+    Cat_cart (Op_cat C) (Functor_cart_cat C Cat_cart) (@hom_int C C (@id_func C))
+    (@Sigma_pullback_coeff_source K C F) (Sigma_coeff_func C)
+    (@sigma_pullback_coeff_transf K C F);
+
+symbol native_rep_basechange_component [K C : Cat] (F : τ (Functor K C)) (x : τ (Obj C))
+ : τ (@= (Functor (@Sigma_cat K (@hom_ C K F x)) (@Sigma_cat C (@hom_ C C (@id_func C) x)))
+    (@tapp0_fapp0 (Op_cat C) Cat_cart (@native_rep_total K C F) (@native_rep_total C C (@id_func C)) x
+      (@strict_transfor (Op_cat C) Cat_cart (@native_rep_total K C F) (@native_rep_total C C (@id_func C)) (@native_rep_basechange_cart K C F)))
+    (@sigma_pullback_total_func K C F (@hom_ C C (@id_func C) x)))
+≔ @eq_refl _ _;

@@ -1,12 +1,27 @@
 # Foundations and native nerves: current obligations
 
-Date: 2026-11-14
+Date: 2026-11-15
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
-Status: active; fixed-C whole indexed nerve packages qualified in audits; coefficient/profile, degeneracy, frontend and final integration gates remain open
+Status: active; both whole indexed nerve coefficient packages qualified in audits; raw-action, degeneracy, frontend and final integration gates remain open
 Parent: [current execution plan](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER_HISTORY_THROUGH_2026-10-27.md)
 
 ## Current boundary
+
+NF whole represented base change, 2026-11-15: the [derived whole comparison](../emdash2/audits/native_nerve_foundations/represented_basechange/README.md)
+uses the existing Cartesian Sigma base-change transformation, prewhiskered by
+represented Hom. Positive and total-dual frame comparisons pass (95.672s and
+97.370s). Their application to the exact two native frame maps, retaining the
+original common reindexing, passes in 176.605s / 1,014,948 KiB with 73 inputs.
+Direct specialization exposed proof-elaboration endpoint mismatches; generic
+derivation followed by normalization of the proof goal resolves them without
+new core rules or changed operational values. The actual H[t]≐Z comparison
+inside precomposition and final higher-cell readback remain open. Next consume
+this whole frame agreement through the existing precomposition intertwiner,
+then combine the retained Sigma-action and unit proofs. All core/shared source
+bytes and native warning inventories are unchanged; carry the parent 518-input
+qualification. Required degeneracies and production/frontend integration remain
+open.
 
 NF actual mapped-unit assembly, 2026-11-14: [value-preserving proof staging](../emdash2/audits/native_nerve_foundations/native_reconstruction_assembly/README.md)
 now applies the generic unit comparison to the exact first factor of the
