@@ -1,0 +1,49 @@
+{
+  "baseReceipt": "20261115T053343Z-3b793a90356945088a5ad02a7e97c6a1",
+  "nativeMatchesBase": {
+    "categories": true,
+    "locations": true,
+    "term_heads": true,
+    "rule_families": true,
+    "parser_issues": true
+  },
+  "inventories": {
+    "native": {
+      "categories": {
+        "replaceable pattern variable": 178,
+        "unjoinable critical pair": 2219
+      },
+      "locationCount": 533,
+      "ruleFamilyCount": 266,
+      "parserIssueCount": 0
+    },
+    "boundary": {
+      "categories": {
+        "replaceable pattern variable": 178,
+        "unjoinable critical pair": 2219
+      },
+      "locationCount": 533,
+      "ruleFamilyCount": 266,
+      "parserIssueCount": 0
+    },
+    "before": {
+      "categories": {
+        "replaceable pattern variable": 178,
+        "unjoinable critical pair": 2219
+      },
+      "locationCount": 533,
+      "ruleFamilyCount": 266,
+      "parserIssueCount": 0
+    },
+    "generic": {
+      "categories": {
+        "replaceable pattern variable": 176,
+        "unjoinable critical pair": 2109
+      },
+      "locationCount": 509,
+      "ruleFamilyCount": 265,
+      "parserIssueCount": 0
+    }
+  },
+  "qualification": "No kernel or inherited implementation changes. Carry the unchanged 518-input coupled evidence. This warning comparison is not a confluence result."
+}

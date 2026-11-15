@@ -1,0 +1,20 @@
+/* Evaluate the existing whole precomposition intertwiner on its actual
+   tail.  This is a derived proof, not a new action or computation rule. */
+require open emdash.native_precomp_composite_path;
+
+symbol native_precomp_image_path [I A B : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor I A))
+ (v : τ (Obj A)) (p q : τ (Obj I)) (alpha : τ (Hom I p q))
+ (d : τ (Hom A (fapp0 G q) v))
+ : τ (@= (Hom B (fapp0 F (fapp0 G p)) (fapp0 F v))
+    (@fapp1_fapp0 A B F (fapp0 G p) v
+      (@hom_precomp_along_fapp0 I A G v p q alpha d))
+    (@hom_precomp_along_fapp0 I B (@comp_cat_fapp0 I A B F G)
+      (fapp0 F v) p q alpha (@fapp1_fapp0 A B F (fapp0 G q) v d)))
+≔ @eq_sym _ _ _
+    (@eq_ap
+      (Functor (Hom_cat A (fapp0 G q) v)
+        (Hom_cat B (fapp0 F (fapp0 G p)) (fapp0 F v)))
+      (Hom B (fapp0 F (fapp0 G p)) (fapp0 F v))
+      (λ L, fapp0 L d)
+      _ _ (@native_precomp_intertwiner_path I A B F G v p q alpha));

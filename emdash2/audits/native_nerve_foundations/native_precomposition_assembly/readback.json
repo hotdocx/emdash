@@ -1,0 +1,8 @@
+{
+  "receipt": "20261115T062749Z-4cc8a0f623d547b7b2e9b43aca833853",
+  "comparisonScriptSha256": "65523154b9a2bf6302be936650ff674175057067b4915a176cd9559994de92a6",
+  "originalMiddleNormalFormSha256": "1420e4e2e58eb11308fecbe3a08ba6b1b2d769bac925dae826d12e9a0f835bd4",
+  "mappedSourceNormalFormSha256": "16d3d724a4c79742be411c437d34f3d6a546ed61dfd03046fe5985bba0bd9c12",
+  "alphaEquivalent": true,
+  "qualification": "Diagnostic comparison of domain-elided printed syntax; separate Lambdapi typing and native proof are required and recorded."
+}

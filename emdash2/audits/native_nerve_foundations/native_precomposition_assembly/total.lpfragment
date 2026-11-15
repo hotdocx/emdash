@@ -1,0 +1,72 @@
+/* Keep the declared pullback source of Sigma base change in the dual map's
+   operational type arguments before the represented family is specialized. */
+require open emdash.native_rep_basechange_negative;
+
+symbol native_precomp_total [K C : Cat] (F : τ (Functor K C)) (w : τ (Obj C))
+ : τ (Functor (TotalOp_cat (@Sigma_cat K (@hom_ C K F w)))
+    (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) w))))
+≔ @TotalOp_func
+    (@Sigma_cat K (@comp_cat_fapp0 K C Cat_cart (@hom_ C C (@id_func C) w) F))
+    (@Sigma_cat C (@hom_ C C (@id_func C) w))
+    (@sigma_pullback_total_func K C F (@hom_ C C (@id_func C) w));
+
+symbol native_precomp_total_path [K C : Cat] (F : τ (Functor K C)) (w : τ (Obj C))
+ : τ (@= (Functor (TotalOp_cat (@Sigma_cat K (@hom_ C K F w)))
+      (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) w))))
+    (@native_precomp_total K C F w)
+    (@TotalOp_func (@Sigma_cat K (@hom_ C K F w))
+      (@Sigma_cat C (@hom_ C C (@id_func C) w))
+      (@sigma_pullback_total_func K C F (@hom_ C C (@id_func C) w))))
+≔ @eq_refl _ _;
+
+// Compose the agreement before F specializes to the native composite.
+symbol native_precomp_total_frame_path [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ : τ (@= (Functor (TotalOp_cat (Hom_cat C x y))
+      (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x))))
+    (@comp_cat_fapp0 _ _ _ (@native_precomp_total K C F x)
+      (@native_rep_negative_frame K C F x y k v))
+    (@native_rep_negative_frame C C (@id_func C) x y (fapp0 F k) v))
+≔
+begin
+  assume K C F x y k v;
+  simplify;
+  refine @eq_trans _ _ _ _
+    (@eq_ap
+      (Functor (TotalOp_cat (@Sigma_cat K (@hom_ C K F x)))
+        (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x))))
+      (Functor (TotalOp_cat (Hom_cat C x y))
+        (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x))))
+      (λ L, @comp_cat_fapp0 _ _ _ L (@native_rep_negative_frame K C F x y k v))
+      _ _ (@native_precomp_total_path K C F x))
+    (@native_rep_negative_basechange_path K C F x y k v)
+end;
+
+// Reindex the same whole square while the pullback source remains opaque.
+symbol native_precomp_total_frame_along_path [J K C : Cat]
+ (F : τ (Functor K C)) (x y : τ (Obj C)) (k : τ (Obj K))
+ (v : τ (Hom C y (fapp0 F k)))
+ (P : τ (Functor J (TotalOp_cat (Hom_cat C x y))))
+ : τ (@= (Functor J (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x))))
+    (@comp_cat_fapp0 J (TotalOp_cat (@Sigma_cat K (@hom_ C K F x)))
+      (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x))) (@native_precomp_total K C F x)
+      (@comp_cat_fapp0 J (TotalOp_cat (Hom_cat C x y))
+        (TotalOp_cat (@Sigma_cat K (@hom_ C K F x))) (@native_rep_negative_frame K C F x y k v) P))
+    (@comp_cat_fapp0 J (TotalOp_cat (Hom_cat C x y))
+      (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x)))
+      (@native_rep_negative_frame C C (@id_func C) x y (fapp0 F k) v) P))
+≔
+begin
+  assume J K C F x y k v P;
+  simplify;
+  refine @eq_trans _ _ _ _
+    (@comp_assoc Cat_cat J (TotalOp_cat (Hom_cat C x y))
+      (TotalOp_cat (@Sigma_cat K (@hom_ C K F x)))
+      (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x)))
+      (@native_precomp_total K C F x) (@native_rep_negative_frame K C F x y k v) P)
+    (@eq_ap
+      (Functor (TotalOp_cat (Hom_cat C x y)) (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x))))
+      (Functor J (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x))))
+      (λ L, @comp_cat_fapp0 _ _ _ L P)
+      _ _ (@native_precomp_total_frame_path K C F x y k v))
+end;

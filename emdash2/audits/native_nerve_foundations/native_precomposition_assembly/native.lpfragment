@@ -1,0 +1,204 @@
+/* Exact precomposition parameters from the original reconstruction.
+   These are proof-only references to existing operations and native data. */
+require open emdash.native_precomp_image;
+require open emdash.native_precomp_total;
+require open emdash.native_rep_basechange_native;
+require open emdash.native_recon_unit_reference;
+
+symbol native_image_source_cat [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : Cat
+≔ (CoAbove2_cat (Op_cat (@Sigma_cat (CoAbove2_cat (Op_cat (@Sigma_cat (CoAbove2_cat (Op_cat C)) (@TotalOp_catd (Op_cat C) (@comp_fapp0 Cat_cat (Op_cat C) (Functor_cart_cat C Cat_cart) Cat_cart (Sigma_coeff_func C) (@hom_int C C (id Cat_cat C))))))) (@hom_ C (CoAbove2_cat (Op_cat (@Sigma_cat (CoAbove2_cat (Op_cat C)) (@TotalOp_catd (Op_cat C) (@comp_fapp0 Cat_cat (Op_cat C) (Functor_cart_cat C Cat_cart) Cat_cart (Sigma_coeff_func C) (@hom_int C C (id Cat_cat C))))))) (@comp_fapp0 Cat_cat (CoAbove2_cat (Op_cat (@Sigma_cat (CoAbove2_cat (Op_cat C)) (@TotalOp_catd (Op_cat C) (@comp_fapp0 Cat_cat (Op_cat C) (Functor_cart_cat C Cat_cart) Cat_cart (Sigma_coeff_func C) (@hom_int C C (id Cat_cat C))))))) (Product_cat C C) C (@CoAbove2_func (Product_cat (CoAbove2_cat C) (CoAbove2_cat C)) (CoAbove2_cat C) (@Op_func (Product_cat (CoAbove2_cat (Op_cat C)) (CoAbove2_cat (Op_cat C))) (CoAbove2_cat (Op_cat C)) (@Product_projR_func (CoAbove2_cat (Op_cat C)) (CoAbove2_cat (Op_cat C))))) (@CoAbove2_func (Op_cat (@Sigma_cat (CoAbove2_cat (Op_cat C)) (@TotalOp_catd (Op_cat C) (@comp_fapp0 Cat_cat (Op_cat C) (Functor_cart_cat C Cat_cart) Cat_cart (Sigma_coeff_func C) (@hom_int C C (id Cat_cat C)))))) (Product_cat (CoAbove2_cat C) (CoAbove2_cat C)) (@Op_func (@Sigma_cat (CoAbove2_cat (Op_cat C)) (@TotalOp_catd (Op_cat C) (@comp_fapp0 Cat_cat (Op_cat C) (Functor_cart_cat C Cat_cart) Cat_cart (Sigma_coeff_func C) (@hom_int C C (id Cat_cat C))))) (Product_cat (CoAbove2_cat (Op_cat C)) (CoAbove2_cat (Op_cat C))) (@sigma_map_func (CoAbove2_cat (Op_cat C)) (@TotalOp_catd (Op_cat C) (@comp_fapp0 Cat_cat (Op_cat C) (Functor_cart_cat C Cat_cart) Cat_cart (Sigma_coeff_func C) (@hom_int C C (id Cat_cat C)))) (Const_catd (CoAbove2_cat (Op_cat C)) (CoAbove2_cat (Op_cat C))) (@strict_transfor (CoAbove2_cat (Op_cat C)) Cat_cart (@TotalOp_catd (Op_cat C) (@comp_fapp0 Cat_cat (Op_cat C) (Functor_cart_cat C Cat_cart) Cat_cart (Sigma_coeff_func C) (@hom_int C C (id Cat_cat C)))) (Const_catd (CoAbove2_cat (Op_cat C)) (CoAbove2_cat (Op_cat C))) (@TotalOp_funcd (Op_cat C) (@comp_fapp0 Cat_cat (Op_cat C) (Functor_cart_cat C Cat_cart) Cat_cart (Sigma_coeff_func C) (@hom_int C C (id Cat_cat C))) (Const_catd (Op_cat C) C) (@sigma_proj1_family_funcd (Op_cat C) C (@hom_int C C (id Cat_cat C))))))))) x))));
+
+symbol native_image_target_cat [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : Cat
+≔ (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x))));
+
+symbol native_image_total [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (Functor (@native_image_source_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_target_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔ @native_precomp_total (@native_basechange_base C x y x2 y2 u v a a2 b b2 alpha beta A theta) C (@native_basechange_functor C x y x2 y2 u v a a2 b b2 alpha beta A theta) x;
+
+symbol native_image_fixed [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (Obj (@native_image_source_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔ (@Struct_sigma (Obj (@Sigma_cat (CoAbove2_cat (Op_cat C)) (@TotalOp_catd (Op_cat C) (@comp_fapp0 Cat_cat (Op_cat C) (Functor_cart_cat C Cat_cart) Cat_cart (Sigma_coeff_func C) (@hom_int C C (id Cat_cat C)))))) (λ k, Obj (Hom_cat C x (@sigma_Fst (Obj C) (λ k0, Obj (Hom_cat C (@sigma_Fst (Obj C) (λ k1, Obj (@Sigma_cat C (@hom_ C C (id Cat_cat C) k1))) k) k0)) (@sigma_Snd (Obj C) (λ k0, Obj (@Sigma_cat C (@hom_ C C (id Cat_cat C) k0))) k)))) (@Struct_sigma (Obj C) (λ k, Obj (@Sigma_cat C (@hom_ C C (id Cat_cat C) k))) x (@Struct_sigma (Obj C) (λ k, Obj (Hom_cat C x k)) y u)) u);
+
+symbol native_image_p [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (Obj (@native_basechange_index C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔ (@Struct_sigma (Obj (Hom_cat C x x2)) (λ k, Obj (@Sigma_cat (CoAbove2_cat (Op_cat (Hom_cat C y y2))) (@TotalOp_catd (Op_cat (Hom_cat C y y2)) (@hom_con (Hom_cat C x y2) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x x2 k v) (Hom_cat C y y2) (@hom_precomp_along_func C C (id Cat_cat C) y2 x y u))))) a2 (@Struct_sigma (Obj (Hom_cat C y y2)) (λ k, Obj (Hom_cat (Hom_cat C x y2) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x y u k) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x x2 a2 v))) b2 beta));
+
+symbol native_image_q [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (Obj (@native_basechange_index C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔ (@Struct_sigma (Obj (Hom_cat C x x2)) (λ k, Obj (@Sigma_cat (CoAbove2_cat (Op_cat (Hom_cat C y y2))) (@TotalOp_catd (Op_cat (Hom_cat C y y2)) (@hom_con (Hom_cat C x y2) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x x2 k v) (Hom_cat C y y2) (@hom_precomp_along_func C C (id Cat_cat C) y2 x y u))))) a (@Struct_sigma (Obj (Hom_cat C y y2)) (λ k, Obj (Hom_cat (Hom_cat C x y2) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x y u k) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x x2 a v))) b alpha));
+
+symbol native_image_cell [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (Hom (@native_basechange_index C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_p C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_q C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔ (@Struct_sigma (Obj (Hom_cat (Hom_cat C x x2) a a2)) (λ k, Obj (Hom_cat (@Sigma_cat (CoAbove2_cat (Op_cat (Hom_cat C y y2))) (@TotalOp_catd (Op_cat (Hom_cat C y y2)) (@hom_con (Hom_cat C x y2) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x x2 a2 v) (Hom_cat C y y2) (@hom_precomp_along_func C C (id Cat_cat C) y2 x y u)))) (@Struct_sigma (Obj (Hom_cat C y y2)) (λ k0, Obj (Hom_cat (Hom_cat C x y2) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x y u k0) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x x2 a2 v))) b2 beta) (@hom_precomp_along_fapp0 (CoAbove2_cat (Op_cat (Hom_cat C x x2))) (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@comp_fapp0 Cat_cat (CoAbove2_cat (Op_cat (Hom_cat C x x2))) (CoAbove2_cat (Op_cat (Hom_cat (Functor_cart_cat C Cat_cart) (@hom_ C C (id Cat_cat C) x2) (@hom_ C C (id Cat_cat C) x)))) (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@comp_fapp0 Cat_cat (CoAbove2_cat (Op_cat (Hom_cat (Functor_cart_cat C Cat_cart) (@hom_ C C (id Cat_cat C) x2) (@hom_ C C (id Cat_cat C) x)))) (CoAbove2_cat (Op_cat (Functor_cart_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x2)) (@Sigma_cat C (@hom_ C C (id Cat_cat C) x))))) (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@comp_fapp0 Cat_cat (CoAbove2_cat (Op_cat (Functor_cart_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x2)) (@Sigma_cat C (@hom_ C C (id Cat_cat C) x))))) (CoAbove2_cat (Functor_cart_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x2))) (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x))))) (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@comp_fapp0 Cat_cat (CoAbove2_cat (Functor_cart_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x2))) (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x))))) (CoAbove2_cat (Functor_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x2))) (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x))))) (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@CoAbove2_func (Functor_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x2))) (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x))) (@fapp0_func (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x2))) (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x))) (@Struct_sigma (Obj C) (λ k0, Obj (Hom_cat C x2 k0)) y2 v))) (@CoAbove2_func (Functor_cart_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x2))) (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (Functor_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x2))) (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (Functor_cart_include (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x2))) (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))))) (@CoAbove2_func (Op_cat (Functor_cart_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x2)) (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (Functor_cart_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x2))) (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (Op_func_func (@Sigma_cat C (@hom_ C C (id Cat_cat C) x2)) (@Sigma_cat C (@hom_ C C (id Cat_cat C) x))))) (@CoAbove2_func (Op_cat (Hom_cat (Functor_cart_cat C Cat_cart) (@hom_ C C (id Cat_cat C) x2) (@hom_ C C (id Cat_cat C) x))) (Op_cat (Functor_cart_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x2)) (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@Op_func (Hom_cat (Functor_cart_cat C Cat_cart) (@hom_ C C (id Cat_cat C) x2) (@hom_ C C (id Cat_cat C) x)) (Functor_cart_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x2)) (@Sigma_cat C (@hom_ C C (id Cat_cat C) x))) (@fapp1_func (Functor_cart_cat C Cat_cart) Cat_cart (Sigma_coeff_func C) (@hom_ C C (id Cat_cat C) x2) (@hom_ C C (id Cat_cat C) x))))) (@CoAbove2_func (Op_cat (Hom_cat C x x2)) (Op_cat (Hom_cat (Functor_cart_cat C Cat_cart) (@hom_ C C (id Cat_cat C) x2) (@hom_ C C (id Cat_cat C) x))) (@Op_func (Hom_cat C x x2) (Hom_cat (Functor_cart_cat C Cat_cart) (@hom_ C C (id Cat_cat C) x2) (@hom_ C C (id Cat_cat C) x)) (@hom_int_precomp_tele_func C C (id Cat_cat C) x2 x)))) (@Struct_sigma (Obj C) (λ k0, Obj (Hom_cat C x k0)) y u) a2 a k (@Struct_sigma (Obj (Hom_cat C y y2)) (λ k0, Obj (Hom_cat (Hom_cat C x y2) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x y u k0) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x x2 a v))) b alpha)))) A theta);
+
+symbol native_image_tail [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (Hom (@native_image_source_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (fapp0 (@native_basechange_source_frame C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_q C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_image_fixed C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔ @native_recon_tail_staged (@native_basechange_base C x y x2 y2 u v a a2 b b2 alpha beta A theta) C (@native_basechange_functor C x y x2 y2 u v a a2 b b2 alpha beta A theta) x (@Struct_sigma (Obj C) (λ k, Obj (@Sigma_cat C (@hom_ C C (id Cat_cat C) k))) x (@Struct_sigma (Obj C) (λ k, Obj (Hom_cat C x k)) y u)) (@Struct_sigma (Obj C) (λ k, Obj (@Sigma_cat C (@hom_ C C (id Cat_cat C) k))) x2 (@Struct_sigma (Obj C) (λ k, Obj (Hom_cat C x2 k)) y2 v)) u (@hom_postcomp_fapp0 C C (id Cat_cat C) x x2 y2 v a) (@Struct_sigma (Obj (Hom_cat C x x2)) (λ k, Obj (@Sigma_cat (CoAbove2_cat (Op_cat (Hom_cat C y y2))) (@TotalOp_catd (Op_cat (Hom_cat C y y2)) (@hom_con (Hom_cat C x y2) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x x2 k v) (Hom_cat C y y2) (@hom_precomp_along_func C C (id Cat_cat C) y2 x y u))))) a (@Struct_sigma (Obj (Hom_cat C y y2)) (λ k, Obj (Hom_cat (Hom_cat C x y2) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x y u k) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x x2 a v))) b alpha)) alpha;
+
+symbol native_image_mapped_tail [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (Hom (@native_image_target_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (fapp0 (@native_image_total C x y x2 y2 u v a a2 b b2 alpha beta A theta) (fapp0 (@native_basechange_source_frame C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_q C x y x2 y2 u v a a2 b b2 alpha beta A theta))) (fapp0 (@native_image_total C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_fixed C x y x2 y2 u v a a2 b b2 alpha beta A theta)))
+≔ @fapp1_fapp0 (@native_image_source_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_target_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_total C x y x2 y2 u v a a2 b b2 alpha beta A theta) (fapp0 (@native_basechange_source_frame C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_q C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_image_fixed C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_tail C x y x2 y2 u v a a2 b b2 alpha beta A theta);
+
+symbol native_image_intermediate [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (Obj (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔ @hom_precomp_along_fapp0 (@native_basechange_index C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_target_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@comp_cat_fapp0 (@native_basechange_index C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_source_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_target_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_total C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_basechange_source_frame C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_image_total C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_fixed C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_image_p C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_q C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_cell C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_mapped_tail C x y x2 y2 u v a a2 b b2 alpha beta A theta);
+
+symbol native_image_mapped_source [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (Obj (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔ @fapp1_fapp0 (@native_image_source_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_target_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_total C x y x2 y2 u v a a2 b b2 alpha beta A theta) (fapp0 (@native_basechange_source_frame C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_p C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_image_fixed C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@hom_precomp_along_fapp0 (@native_basechange_index C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_source_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_basechange_source_frame C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_fixed C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_p C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_q C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_cell C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_tail C x y x2 y2 u v a a2 b b2 alpha beta A theta));
+
+flag "print_implicits" on;
+flag "print_domains" off;
+compute λ C : Cat,
+ λ x : τ (Obj C), λ y : τ (Obj C), λ x1 : τ (Obj C), λ y1 : τ (Obj C),
+ λ u : τ (Hom C x y), λ v : τ (Hom C x1 y1),
+ λ a : τ (Hom C x x1), λ a1 : τ (Hom C x x1),
+ λ b : τ (Hom C y y1), λ b1 : τ (Hom C y y1),
+ λ alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)),
+ λ beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)),
+ λ A : τ (Hom (Hom_cat C x x1) a a1),
+ λ theta : τ (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A)),
+ @native_recon_middle C x y x1 y1 u v a a1 b b1 alpha beta A theta;
+
+compute λ C : Cat,
+ λ x : τ (Obj C), λ y : τ (Obj C), λ x1 : τ (Obj C), λ y1 : τ (Obj C),
+ λ u : τ (Hom C x y), λ v : τ (Hom C x1 y1),
+ λ a : τ (Hom C x x1), λ a1 : τ (Hom C x x1),
+ λ b : τ (Hom C y y1), λ b1 : τ (Hom C y y1),
+ λ alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)),
+ λ beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)),
+ λ A : τ (Hom (Hom_cat C x x1) a a1),
+ λ theta : τ (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A)),
+ @native_image_mapped_source C x y x1 y1 u v a a1 b b1 alpha beta A theta;
+
+flag "print_implicits" off;
+symbol native_image_total_path [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (@= (Functor (@native_image_source_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_target_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_image_total C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_basechange_total C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔
+begin
+  assume C x y x2 y2 u v a a2 b b2 alpha beta A theta;
+  simplify;
+  refine @native_precomp_total_path (@native_basechange_base C x y x2 y2 u v a a2 b b2 alpha beta A theta) C (@native_basechange_functor C x y x2 y2 u v a a2 b b2 alpha beta A theta) x
+end;
+
+symbol native_image_frame_path [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (@= (Functor (@native_basechange_index C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_target_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+    (@comp_cat_fapp0 (@native_basechange_index C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_source_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_target_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_total C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_basechange_source_frame C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_basechange_target_frame C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔
+begin
+  assume C x y x2 y2 u v a a2 b b2 alpha beta A theta;
+  simplify;
+  refine @native_precomp_total_frame_along_path (@native_basechange_index C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_basechange_base C x y x2 y2 u v a a2 b b2 alpha beta A theta) C (@native_basechange_functor C x y x2 y2 u v a a2 b b2 alpha beta A theta)
+    x x2 (@native_basechange_object C x y x2 y2 u v a a2 b b2 alpha beta A theta) v (@native_basechange_tail C x y x2 y2 u v a a2 b b2 alpha beta A theta)
+end;
+
+symbol native_image_intertwiner_path [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (@= (Obj (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_recon_middle C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_intermediate C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔
+begin
+  assume C x y x2 y2 u v a a2 b b2 alpha beta A theta;
+  simplify;
+  refine @native_precomp_image_path (@native_basechange_index C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_source_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_target_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta)
+    (@native_image_total C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_basechange_source_frame C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_fixed C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_p C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_q C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_cell C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_tail C x y x2 y2 u v a a2 b b2 alpha beta A theta)
+end;
+
+symbol native_image_tail_path [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (@= (Hom (@native_image_target_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (fapp0 (@native_image_total C x y x2 y2 u v a a2 b b2 alpha beta A theta) (fapp0 (@native_basechange_source_frame C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_q C x y x2 y2 u v a a2 b b2 alpha beta A theta))) (fapp0 (@native_image_total C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_image_fixed C x y x2 y2 u v a a2 b b2 alpha beta A theta))) (@native_image_mapped_tail C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@Struct_sigma (Obj (Hom_cat C y y2)) (λ f, Obj (Hom_cat (Hom_cat C x y2) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x y u f) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x x2 a v))) b alpha))
+≔
+begin
+  assume C x y x2 y2 u v a a2 b b2 alpha beta A theta;
+  simplify;
+  refine @eq_refl _ _
+end;

@@ -13,6 +13,21 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF native precomposition image, 2026-11-15: the [exact image and tail proofs](../emdash2/audits/native_nerve_foundations/native_precomposition_assembly/README.md)
+retain the original composed pullback source in the dual total map. Generic
+agreement, frame comparison and reindexing are derived before the native
+functor specializes. The original mapped-source value is retained, and the
+native image-through-precomposition and mapped-tail equations pass in the
+85-input scope (183.957s / 1,063,568 KiB). No core/shared implementation bytes
+or warning inventories change; carry the parent 518-input qualification.
+The final H[t]≐Z proof remains open: ordinary rewriting of the whole frame
+inside dependent precomposition leaves endpoint obligations for an arbitrary
+functor (178.942s). Next expose the already-derived whole frame law through a
+narrowly typed owner-level proof-time view, with all parameters retained and
+its own owner/negative/warning/coupled qualification. Do not carry equality
+proofs in operational symbols. The original higher-cell readback, degeneracies
+and production/frontend integration remain unfinished.
+
 NF whole represented base change, 2026-11-15: the [derived whole comparison](../emdash2/audits/native_nerve_foundations/represented_basechange/README.md)
 uses the existing Cartesian Sigma base-change transformation, prewhiskered by
 represented Hom. Positive and total-dual frame comparisons pass (95.672s and
