@@ -1,0 +1,33 @@
+/* Derived curves and their capped observations. No whole identity is assumed. */
+require open emdash.native_fd_evaluated_action;
+
+symbol native_fd_source_curve [K : Cat] [E D : τ (Catd K)] (FF : τ (Functord E D))
+ (x y : τ (Obj K)) (p : τ (Hom K x y)) (u : τ (Obj (@Fibre_cat K E x)))
+ (v : τ (Obj (@Fibre_cat K E y)))
+ : τ (Functor (Hom_cat (@Fibre_cat K E y) (fapp0 (@catd_transport_func K E x y p) u) v) (Hom_cat (@Fibre_cat K E y) (fapp0 (@catd_transport_func K E x y p) u) v))
+≔ @comp_cat_fapp0 _ _ _
+    (@nerve_cart_evaluate (fapp0 (@native_fd_source_family K E D FF x y p u) (fapp0 (@catd_transport_func K E x y p) u)) (fapp0 (@native_fd_source_family K E D FF x y p u) v) (@id (@Fibre_cat K E y) (fapp0 (@catd_transport_func K E x y p) u)))
+    (@fapp1_func (@Fibre_cat K E y) Cat_cart (@native_fd_source_family K E D FF x y p u) (fapp0 (@catd_transport_func K E x y p) u) v);
+
+symbol native_fd_target_curve [K : Cat] [E D : τ (Catd K)] (FF : τ (Functord E D))
+ (x y : τ (Obj K)) (p : τ (Hom K x y)) (u : τ (Obj (@Fibre_cat K E x)))
+ (v : τ (Obj (@Fibre_cat K E y)))
+ : τ (Functor (Hom_cat (@Fibre_cat K E y) (fapp0 (@catd_transport_func K E x y p) u) v) (Hom_cat (@Fibre_cat K D y) (fapp0 (@functord_transport_lhs_func K E D FF x y p) u) (fapp0 (@Fibre_func K E D FF y) v)))
+≔ @comp_cat_fapp0 _ _ _
+    (@nerve_cart_evaluate (fapp0 (@native_fd_target_family K E D FF x y p u) (fapp0 (@catd_transport_func K E x y p) u)) (fapp0 (@native_fd_target_family K E D FF x y p u) v)
+      (fapp0 (@tapp0_fapp0 (@Fibre_cat K E y) Cat_cart (@native_fd_source_family K E D FF x y p u) (@native_fd_target_family K E D FF x y p u) (fapp0 (@catd_transport_func K E x y p) u) (@strict_transfor (@Fibre_cat K E y) Cat_cart (@native_fd_source_family K E D FF x y p u) (@native_fd_target_family K E D FF x y p u) (@native_fd_evaluated_arrow K E D FF x y p u))) (@id (@Fibre_cat K E y) (fapp0 (@catd_transport_func K E x y p) u))))
+    (@fapp1_func (@Fibre_cat K E y) Cat_cart (@native_fd_target_family K E D FF x y p u) (fapp0 (@catd_transport_func K E x y p) u) v);
+
+symbol native_fd_source_curve_point_path [K : Cat] [E D : τ (Catd K)] (FF : τ (Functord E D))
+ (x y : τ (Obj K)) (p : τ (Hom K x y)) (u : τ (Obj (@Fibre_cat K E x)))
+ (v : τ (Obj (@Fibre_cat K E y))) (alpha : τ (Obj (Hom_cat (@Fibre_cat K E y) (fapp0 (@catd_transport_func K E x y p) u) v)))
+ : τ (@= (Obj (Hom_cat (@Fibre_cat K E y) (fapp0 (@catd_transport_func K E x y p) u) v)) (fapp0 (@native_fd_source_curve K E D FF x y p u v) alpha) alpha)
+≔ @eq_refl _ _;
+
+symbol native_fd_target_curve_point_path [K : Cat] [E D : τ (Catd K)] (FF : τ (Functord E D))
+ (x y : τ (Obj K)) (p : τ (Hom K x y)) (u : τ (Obj (@Fibre_cat K E x)))
+ (v : τ (Obj (@Fibre_cat K E y))) (alpha : τ (Obj (Hom_cat (@Fibre_cat K E y) (fapp0 (@catd_transport_func K E x y p) u) v)))
+ : τ (@= (Obj (Hom_cat (@Fibre_cat K D y) (fapp0 (@functord_transport_lhs_func K E D FF x y p) u) (fapp0 (@Fibre_func K E D FF y) v))) (fapp0 (@native_fd_target_curve K E D FF x y p u v) alpha)
+    (@comp_fapp0 (@Fibre_cat K D y) (fapp0 (@functord_transport_lhs_func K E D FF x y p) u) (fapp0 (@Fibre_func K E D FF y) (fapp0 (@catd_transport_func K E x y p) u)) (fapp0 (@Fibre_func K E D FF y) v)
+      (@fapp1_fapp0 (@Fibre_cat K E y) (@Fibre_cat K D y) (@Fibre_func K E D FF y) (fapp0 (@catd_transport_func K E x y p) u) v alpha) (@fdapp1_int_cell K E D FF x y p u)))
+≔ @eq_refl _ _;

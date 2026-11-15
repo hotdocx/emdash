@@ -28,6 +28,21 @@ original higher reconstruction. Its rules remain unselected. The whole native
 negative-index map U_t recorded there remains required; the PathOut-cone
 continuation below supplies a separate whole-data input for tracing the graph.
 
+NF intrinsic fibre image, 2026-11-15: [strict v-naturality and fixed-index evaluation](../emdash2/audits/native_nerve_foundations/intrinsic_fibre_linearity/README.md)
+derive the actual point equation fdapp1(FF,p,α) ≐ FF[y][α] ∘ λ_FF(p,u),
+retaining general lax FF and its existing extracted cell. The native
+specialization and its image through whole Sigma fibre introduction/base
+change pass with retained-cell controls (104 inputs, 258.353s /
+1,204,956 KiB, 2-GiB cap). No core rule or operational proof argument is
+added. Direct identification of the explicit target with Z remains at one
+represented-precomposition equation; the stronger whole source-curve
+identity is not assumed. A higher Sigma-evaluation comparison is separately
+derived by strict naturality of a typed identity between the already-equal
+whole evaluators (123.875s). Next use these higher projections to compute the
+represented frame's image of A, then its precomposition on the original
+Sigma pair. Source-image, full moving-cell, whole negative-index, degeneracy
+and integration qualification remain open.
+
 NF whole right-factor comparison, 2026-11-15: the [whole composite and evaluation](../emdash2/audits/native_nerve_foundations/native_reconstruction_composite/README.md)
 form H ∘ O(S) before taking Hom action, then transport the existing whole
 Sigma-action comparison through H and evaluate it on the original input.

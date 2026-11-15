@@ -1,0 +1,7 @@
+/* Proof-only object-image congruence; no map carries this proof argument. */
+require open emdash.emdash3_2;
+
+opaque symbol native_object_image_congruence [A B : Cat] (F : τ (Functor A B))
+ (x y : τ (Obj A)) (p : τ (@= (Obj A) x y))
+ : τ (@= (Obj B) (@fapp0 A B F x) (@fapp0 A B F y))
+≔ @eq_ap (Obj A) (Obj B) (λ t : τ (Obj A), @fapp0 A B F t) x y p;

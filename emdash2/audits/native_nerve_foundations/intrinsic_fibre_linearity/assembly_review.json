@@ -1,0 +1,17 @@
+{
+  "qualification": "Exact source assemblies only; recorded execution outcomes are not upgraded.",
+  "modesVerified": [
+    "evaluated",
+    "source-curve-failure",
+    "curve-points",
+    "linearity",
+    "native-protected-error",
+    "native-image",
+    "constructor-image",
+    "qualification",
+    "target-readback-failure",
+    "sigma-evaluation-higher"
+  ],
+  "defaultMode": "qualification",
+  "coreSha256": "966ab76d16ff035dae32c4a5c9491ce4fa0af0ccbf3570957f19d5297d1e9048"
+}

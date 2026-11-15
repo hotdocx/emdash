@@ -1,0 +1,16 @@
+/* Existing whole Sigma-Hom fibre introduction followed by total base change. */
+require open emdash.native_actual_hom_fibre_intro;
+
+symbol native_pullback_arrow_fibre_func [K C : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K))
+ (u : τ (Hom C w (fapp0 F x))) (z : τ (Hom C w (fapp0 F y)))
+ (p : τ (Hom K x y))
+ : τ (Functor
+    (Hom_cat (Hom_cat C w (fapp0 F y)) (@hom_postcomp_fapp0 C K F w x y p u) z)
+    (Hom_cat (@Sigma_cat C (@hom_ C C (@id_func C) w))
+      (Struct_sigma (fapp0 F x) u) (Struct_sigma (fapp0 F y) z)))
+≔ @comp_cat_fapp0 _ _ _
+    (@fapp1_func (@Sigma_cat K (@hom_ C K F w)) (@Sigma_cat C (@hom_ C C (@id_func C) w))
+      (@sigma_pullback_total_func K C F (@hom_ C C (@id_func C) w))
+      (Struct_sigma x u) (Struct_sigma y z))
+    (@nerve_sigma_arrow_fibre_func K (@hom_ C K F w) x y u z p);

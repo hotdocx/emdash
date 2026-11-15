@@ -1,0 +1,53 @@
+{
+  "linearity": {
+    "baselineReceipt": "20261115T074349Z-0b57372532d5460bb842bb1d3b99c6a2",
+    "candidateReceipt": "20261115T153319Z-30cba82441824e3d953083ceafa7b000",
+    "inputCount": 13,
+    "sharedLocalInputs": 8,
+    "unchangedCoupledInputs": 8,
+    "categories": {
+      "replaceable pattern variable": 176,
+      "unjoinable critical pair": 2109
+    },
+    "categoriesUnchanged": true,
+    "locationsUnchanged": true,
+    "termHeadsUnchanged": true,
+    "ruleFamiliesUnchanged": true,
+    "parserIssues": {},
+    "qualification": "Shared sources unchanged. Local warning comparison only; carry broader qualification for unchanged sources, not as a completed readback claim."
+  },
+  "qualification": {
+    "baselineReceipt": "20261115T074349Z-0b57372532d5460bb842bb1d3b99c6a2",
+    "candidateReceipt": "20261115T163624Z-257b31856c40405aa33cbfee5fb1ecb5",
+    "inputCount": 104,
+    "sharedLocalInputs": 76,
+    "unchangedCoupledInputs": 92,
+    "categories": {
+      "replaceable pattern variable": 178,
+      "unjoinable critical pair": 2219
+    },
+    "categoriesUnchanged": true,
+    "locationsUnchanged": true,
+    "termHeadsUnchanged": true,
+    "ruleFamiliesUnchanged": true,
+    "parserIssues": {},
+    "qualification": "Shared sources unchanged. Local warning comparison only; carry broader qualification for unchanged sources, not as a completed readback claim."
+  },
+  "sigma-higher": {
+    "baselineReceipt": "20261115T074349Z-0b57372532d5460bb842bb1d3b99c6a2",
+    "candidateReceipt": "20261115T171231Z-e43b0dd17f3e4e808012416432c0bc8f",
+    "inputCount": 10,
+    "sharedLocalInputs": 9,
+    "unchangedCoupledInputs": 9,
+    "categories": {
+      "replaceable pattern variable": 176,
+      "unjoinable critical pair": 2109
+    },
+    "categoriesUnchanged": true,
+    "locationsUnchanged": true,
+    "termHeadsUnchanged": true,
+    "ruleFamiliesUnchanged": true,
+    "parserIssues": {},
+    "qualification": "Shared sources unchanged. Local warning comparison only; carry broader qualification for unchanged sources, not as a completed readback claim."
+  }
+}

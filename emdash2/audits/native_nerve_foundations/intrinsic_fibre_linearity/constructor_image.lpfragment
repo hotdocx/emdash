@@ -1,0 +1,26 @@
+/* Exact constructor image in the same whole right-factor route. */
+require open emdash.native_pullback_arrow_fibre;
+require open emdash.native_fd_native_image;
+require open emdash.native_right_whole;
+
+symbol native_endpoint_fibre_intro [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (Functor (Hom_cat (Hom_cat C x y2) (@hom_postcomp_fapp0 C (@LaxArrow_cat C) (@cubical_tgt_func C) x (@lax_edge C x y u) (@lax_edge C x2 y2 v) (@lax_square C x x2 y y2 u v a b alpha) u) (@hom_precomp_along_fapp0 C C (@id_func C) y2 x x2 a2 v)) (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)))
+≔ @native_pullback_arrow_fibre_func (@LaxArrow_cat C) C (@cubical_tgt_func C) x (@lax_edge C x y u) (@lax_edge C x2 y2 v) u (@hom_precomp_along_fapp0 C C (@id_func C) y2 x x2 a2 v) (@lax_square C x x2 y y2 u v a b alpha);
+
+symbol native_constructor_image_path [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (@= (Obj (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)))
+    (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_context_pair (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x2 y2 v) (@lax_square C x x2 y y2 u v a b alpha) (@lax_square C x x2 y y2 u v a2 b2 beta) (fapp0 (@native_current_moving_lift C x y x2 y2 u v a a2 b b2 alpha beta A) theta)))
+    (fapp0 (@native_endpoint_fibre_intro C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@fdapp1_int_hom_fapp0 (@LaxArrow_cat C) (@hom_ (@LaxArrow_cat C) (@LaxArrow_cat C) (@id_func (@LaxArrow_cat C)) (@lax_edge C x y u)) (@hom_ C (@LaxArrow_cat C) (@cubical_tgt_func C) (fapp0 (@cubical_src_func C) (@lax_edge C x y u))) (@tapp1_at_transf (@LaxArrow_cat C) C (@cubical_src_func C) (@cubical_tgt_func C) (@lax_edge C x y u) (nerve_native_universal_transf C)) (@lax_edge C x y u) (@lax_edge C x2 y2 v) (@lax_square C x x2 y y2 u v a b alpha) (@id (@LaxArrow_cat C) (@lax_edge C x y u)) (@lax_square C x x2 y y2 u v a2 b2 beta) (fapp0 (@native_current_moving_lift C x y x2 y2 u v a a2 b b2 alpha beta A) theta))))
+≔ @eq_refl _ _;

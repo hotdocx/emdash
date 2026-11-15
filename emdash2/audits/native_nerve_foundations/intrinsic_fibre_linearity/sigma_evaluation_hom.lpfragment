@@ -1,0 +1,32 @@
+/* Higher projection of the already-qualified whole Sigma evaluator.
+   The identity view uses its existing proof-time whole equality. */
+require open emdash.native_strict_curve_naturality;
+require open emdash.native_sigma_eval_higher;
+
+symbol native_sigma_eval_fibre_curve [K : Cat] (E D : τ (Catd K))
+ (k : τ (Obj K)) (u : τ (Obj (@Fibre_cat K E k)))
+ : τ (Functor (Hom_cat (Functor_cart_cat K Cat_cart) E D) (@Sigma_cat K D))
+≔ @comp_cat_fapp0 _ _ _ (@sigma_intro_tapp0_func K D k)
+    (@comp_cat_fapp0 _ _ _
+      (@nerve_cart_evaluate (@Fibre_cat K E k) (@Fibre_cat K D k) u)
+      (@Functor_cart_component_func K Cat_cart E D k));
+
+symbol native_sigma_eval_fibre_curve_path [K : Cat] (E D : τ (Catd K))
+ (k : τ (Obj K)) (u : τ (Obj (@Fibre_cat K E k)))
+ : τ (@= (Functor (Hom_cat (Functor_cart_cat K Cat_cart) E D) (@Sigma_cat K D)) (@native_sigma_eval_curve K E D k u) (@native_sigma_eval_fibre_curve K E D k u))
+≔ @eq_refl _ _;
+
+symbol native_sigma_eval_identity_view [K : Cat] (E D : τ (Catd K))
+ (k : τ (Obj K)) (u : τ (Obj (@Fibre_cat K E k)))
+ : τ (@StrictTransfor (Hom_cat (Functor_cart_cat K Cat_cart) E D) (@Sigma_cat K D) (@native_sigma_eval_curve K E D k u) (@native_sigma_eval_fibre_curve K E D k u))
+≔ @id (Functor_cart_cat (Hom_cat (Functor_cart_cat K Cat_cart) E D) (@Sigma_cat K D)) (@native_sigma_eval_curve K E D k u);
+
+symbol native_sigma_eval_higher_view [K : Cat] (E D : τ (Catd K))
+ (k : τ (Obj K)) (u : τ (Obj (@Fibre_cat K E k)))
+ (U V : τ (Obj (Hom_cat (Functor_cart_cat K Cat_cart) E D)))
+ : τ (@= (Functor (Hom_cat (Hom_cat (Functor_cart_cat K Cat_cart) E D) U V)
+    (Hom_cat (@Sigma_cat K D) (fapp0 (@native_sigma_eval_curve K E D k u) U) (fapp0 (@native_sigma_eval_curve K E D k u) V)))
+    (@fapp1_func (Hom_cat (Functor_cart_cat K Cat_cart) E D) (@Sigma_cat K D) (@native_sigma_eval_curve K E D k u) U V)
+    (@fapp1_func (Hom_cat (Functor_cart_cat K Cat_cart) E D) (@Sigma_cat K D) (@native_sigma_eval_fibre_curve K E D k u) U V))
+≔ @native_strict_naturality_hom_path (Hom_cat (Functor_cart_cat K Cat_cart) E D) (@Sigma_cat K D) (@native_sigma_eval_curve K E D k u) (@native_sigma_eval_fibre_curve K E D k u)
+    (@native_sigma_eval_identity_view K E D k u) U V;
