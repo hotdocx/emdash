@@ -1,0 +1,51 @@
+/* Diagnostic readback of the composed whole action; no new law. */
+require open emdash.native_right_pair_evaluation;
+flag "print_implicits" on;
+flag "print_domains" off;
+compute λ C : Cat,
+ λ x : τ (Obj C), λ y : τ (Obj C), λ x1 : τ (Obj C), λ y1 : τ (Obj C),
+ λ u : τ (Hom C x y), λ v : τ (Hom C x1 y1),
+ λ a : τ (Hom C x x1), λ a1 : τ (Hom C x x1),
+ λ b : τ (Hom C y y1), λ b1 : τ (Hom C y y1),
+ λ alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)),
+ λ beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)),
+ λ A : τ (Hom (Hom_cat C x x1) a a1),
+ λ theta : τ (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A)),
+ @native_right_pair_cell C x y x1 y1 u v a a1 b b1 alpha beta A theta;
+flag "print_implicits" off;
+
+// First qualify the actual original moving-fibre carrier.
+assert [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A))) ⊢ @native_right_pair_cell C x y x2 y2 u v a a2 b b2 alpha beta A theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A));
+
+// Explicitly typed higher-input noncollapse after carrier admission.
+assertnot [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ (omega : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A))) ⊢
+ @eq_refl (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)) (@native_right_pair_cell C x y x2 y2 u v a a2 b b2 alpha beta A theta)
+ : τ (@= (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)) (@native_right_pair_cell C x y x2 y2 u v a a2 b b2 alpha beta A theta) omega);
+
+symbol native_right_pair_leaf_path [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (@= (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)) (@native_right_pair_cell C x y x2 y2 u v a a2 b b2 alpha beta A theta) theta)
+≔
+begin
+  assume C x y x2 y2 u v a a2 b b2 alpha beta A theta;
+  simplify;
+  refine @eq_refl _ _
+end;

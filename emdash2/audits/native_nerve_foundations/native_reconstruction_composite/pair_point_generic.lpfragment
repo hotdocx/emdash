@@ -1,0 +1,12 @@
+/* Form the same point evaluation before the native parameters specialize. */
+require open emdash.native_right_pair_generic;
+require open emdash.native_sigma_context_cell;
+
+symbol native_right_generic_pair_cell [W V : Cat] (q r : τ (Obj W))
+ (a b : τ (Hom W q r)) (h : τ (Hom (Hom_cat W q r) a b))
+ (D : τ (Catd (TotalOp_cat (Hom_cat W q r)))) (FF : τ (Functord (@native_sigma_context_family W q r b) D))
+ (H : τ (Functor (TotalOp_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) D)) V))
+ : τ (Obj (Hom_cat V (fapp0 H (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_frame_precomp_value W q r a b h))) (fapp0 H (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_sigma_context_source W q r b)))))
+≔ @fapp0 (Hom_cat (TotalOp_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b))) (@native_frame_precomp_value W q r a b h) (@native_sigma_context_source W q r b)) (Hom_cat V (fapp0 H (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_frame_precomp_value W q r a b h))) (fapp0 H (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_sigma_context_source W q r b)))) (@native_right_generic_pair_hom W V q r a b h D FF H)
+    (@native_total_arrow_read (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b)) (@native_sigma_context_source W q r b) (@native_frame_precomp_value W q r a b h)
+      (@native_sigma_context_transport W q r a b h));

@@ -8,6 +8,20 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF whole right-factor comparison, 2026-11-15: the [whole composite and evaluation](../emdash2/audits/native_nerve_foundations/native_reconstruction_composite/README.md)
+form H ∘ O(S) before taking Hom action, then transport the existing whole
+Sigma-action comparison through H and evaluate it on the original input.
+The 97-input native scope passes in 325.290s / 2,490,232 KiB, with unchanged
+shared source bytes and local warning families. Point formation required a
+measured 4-GiB scope after isolated 2-GiB allocation failures; defaults and
+core computation are unchanged. The paired original-fibre readback still
+fails at two endpoint images; leaf/noncollapse controls are not reached.
+Next use the exact native endpoint-pair proof and investigate the existing
+strict v-naturality of intrinsic Homd to compute the fibre image, retaining
+FF's extracted lax cell. This adds no operational proof payload and does not
+close original higher reconstruction, whole negative-index action,
+degeneracy or production/frontend gates.
+
 NF original-endpoint unit cancellation, 2026-11-15: the [selected proof](../emdash2/audits/native_nerve_foundations/native_reconstruction_cancellation/README.md)
 cancels the exact native mapped unit in its original Hom carrier, for an
 arbitrary following arrow and target. The 72-input scope passes in 285.933s /

@@ -1,0 +1,51 @@
+{
+  "receipt": "20261115T123314Z-4c0677af4447457695150f722901126a",
+  "sourceReceipt": "20261115T012408Z-2b48788e14614b46a3897c22c820d342",
+  "qualification": "Printed values only; no typing or equality theorem is inferred.",
+  "observationCount": 5,
+  "samePrintedValueModuloBinders": false,
+  "expectedValueHash": "b364f6a850288109567111212e6efa5dbbede360fd4c60f6b7ec8c60b9e102eb",
+  "actualValueHash": "6792e943ae115865e6aaa17d75c244fd2c7a1c14725bd655e061044c15f1982a",
+  "expectedHead": "@fapp1_fapp0",
+  "actualHead": "@fapp1_fapp0",
+  "expectedBytes": 521546,
+  "actualBytes": 632085,
+  "arguments": [
+    {
+      "name": "sourceCategory",
+      "sameModuloBinders": false,
+      "beforeValueHash": "62c6825105dff93969ec647cb463dc2559568391b64c0e3efe362ad658e5ec43",
+      "afterValueHash": "54965adba58aeb3394e57030e35879a25785301d7d5041f3cac6bc2c055c12a3"
+    },
+    {
+      "name": "targetCategory",
+      "sameModuloBinders": true,
+      "beforeValueHash": "f528c7a6b05fd2a2e0b5747585adddcaee38032c793ef06cb876994a8013cc42",
+      "afterValueHash": "f528c7a6b05fd2a2e0b5747585adddcaee38032c793ef06cb876994a8013cc42"
+    },
+    {
+      "name": "functor",
+      "sameModuloBinders": true,
+      "beforeValueHash": "3e539cb9c27b8229bcfc7e6d3e0f0610ba181e33d0a0b8c471c0260c4eb1038e",
+      "afterValueHash": "3e539cb9c27b8229bcfc7e6d3e0f0610ba181e33d0a0b8c471c0260c4eb1038e"
+    },
+    {
+      "name": "sourceObject",
+      "sameModuloBinders": false,
+      "beforeValueHash": "312f55a44c34f25248953b4a1fa5dbb2b33c47051f3727cd8f02569fd6b15f4a",
+      "afterValueHash": "28b7d5799b65980f341492ac7a8af141158f24e757479ebd8b2501aade0c47f6"
+    },
+    {
+      "name": "targetObject",
+      "sameModuloBinders": true,
+      "beforeValueHash": "e09c282358da334d065dd62251e5c202e9f68bd4be3c03d23c80f07487ff5320",
+      "afterValueHash": "e09c282358da334d065dd62251e5c202e9f68bd4be3c03d23c80f07487ff5320"
+    },
+    {
+      "name": "arrow",
+      "sameModuloBinders": false,
+      "beforeValueHash": "e9bb00f9d6f2fba7c7ac9a373cc2d74153af9cdde8768b148ae68f4607ec1c6e",
+      "afterValueHash": "9a86f02fb428a3fd477e64717b81553aecbbe49c7e929300bdec7bb0281040b5"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "observedAtUtc": "2026-11-15T13:28:35.304759+00:00",
+  "memoryKiB": {
+    "MemTotal": 32522608,
+    "MemAvailable": 17950084,
+    "SwapTotal": 8388604,
+    "SwapFree": 726276
+  },
+  "proposedTargetMemoryMiB": 4096,
+  "target": "native_right_pair_point.lp",
+  "reason": "Three 2-GiB allocation failures; isolated native point formation remains the failing stage after generic proof and point staging. Check unchanged staged source at 4 GiB to distinguish completion/typing failure from containment."
+}

@@ -1,0 +1,9 @@
+/* Proof-only evaluation congruence, staged before dependent carriers. */
+require open emdash.emdash3_2;
+
+opaque symbol native_functor_value_congruence [A B : Cat]
+ (F G : τ (Functor A B)) (p : τ (@= (Functor A B) F G))
+ (x : τ (Obj A))
+ : τ (@= (Obj B) (@fapp0 A B F x) (@fapp0 A B G x))
+≔ @eq_ap (Functor A B) (Obj B)
+    (λ J : τ (Functor A B), @fapp0 A B J x) F G p;

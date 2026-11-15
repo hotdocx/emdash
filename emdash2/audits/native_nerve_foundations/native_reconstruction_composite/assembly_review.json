@@ -1,0 +1,17 @@
+{
+  "qualification": "Source assemblies only; execution outcomes remain those of the recorded checker receipts.",
+  "modesVerified": [
+    "whole",
+    "readback-failure",
+    "pair-before",
+    "pair-generic",
+    "native-allocation",
+    "point-allocation",
+    "staged-point-allocation",
+    "staged-point",
+    "native-evaluation",
+    "paired-readback-failure"
+  ],
+  "defaultMode": "native-evaluation",
+  "coreSha256": "966ab76d16ff035dae32c4a5c9491ce4fa0af0ccbf3570957f19d5297d1e9048"
+}

@@ -1,0 +1,55 @@
+/* Native specialization of the whole Sigma-action comparison under H. */
+require open emdash.native_right_whole;
+require open emdash.native_right_pair_generic;
+
+symbol native_right_pair_hom [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (Functor (Hom_cat (TotalOp_cat (@native_right_source C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (Hom_cat (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta))))
+≔ @native_right_generic_pair_hom (@LaxArrow_cat C) (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@lax_edge C x y u) (@lax_edge C x2 y2 v) (@lax_square C x x2 y y2 u v a b alpha) (@lax_square C x x2 y y2 u v a2 b2 beta) (fapp0 (@native_current_moving_lift C x y x2 y2 u v a a2 b b2 alpha beta A) theta) (@native_sigma_actual_target_family C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_displayed C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_recon_map C x y x2 y2 u v a a2 b b2 alpha beta A theta);
+
+symbol native_right_pair_path [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (@= (Functor (Hom_cat (TotalOp_cat (@native_right_source C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (Hom_cat (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta)))) (@native_right_hom C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_right_pair_hom C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔
+begin
+  assume C x y x2 y2 u v a a2 b b2 alpha beta A theta;
+  simplify;
+  refine @native_right_generic_pair_path (@LaxArrow_cat C) (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@lax_edge C x y u) (@lax_edge C x2 y2 v) (@lax_square C x x2 y y2 u v a b alpha) (@lax_square C x x2 y y2 u v a2 b2 beta) (fapp0 (@native_current_moving_lift C x y x2 y2 u v a a2 b b2 alpha beta A) theta) (@native_sigma_actual_target_family C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_displayed C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_recon_map C x y x2 y2 u v a a2 b b2 alpha beta A theta)
+end;
+
+symbol native_right_pair_cell [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (Obj (Hom_cat (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta))))
+≔ @fapp0 (Hom_cat (TotalOp_cat (@native_right_source C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (Hom_cat (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta))) (@native_right_pair_hom C x y x2 y2 u v a a2 b b2 alpha beta A theta)
+    (@native_total_arrow_read (@native_right_source C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta)
+      (@native_sigma_context_transport (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x2 y2 v) (@lax_square C x x2 y y2 u v a b alpha) (@lax_square C x x2 y y2 u v a2 b2 beta) (fapp0 (@native_current_moving_lift C x y x2 y2 u v a a2 b b2 alpha beta A) theta)));
+
+symbol native_right_pair_cell_path [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (@= (Obj (Hom_cat (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta)))) (@native_right_cell C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_right_pair_cell C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔ @eq_ap (Functor (Hom_cat (TotalOp_cat (@native_right_source C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (Hom_cat (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta)))) (Obj (Hom_cat (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta))))
+    (λ J : τ (Functor (Hom_cat (TotalOp_cat (@native_right_source C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (Hom_cat (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta)))), @fapp0 (Hom_cat (TotalOp_cat (@native_right_source C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (Hom_cat (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta))) J
+      (@native_total_arrow_read (@native_right_source C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta)
+        (@native_sigma_context_transport (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x2 y2 v) (@lax_square C x x2 y y2 u v a b alpha) (@lax_square C x x2 y y2 u v a2 b2 beta) (fapp0 (@native_current_moving_lift C x y x2 y2 u v a a2 b b2 alpha beta A) theta))))
+    (@native_right_hom C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_right_pair_hom C x y x2 y2 u v a a2 b b2 alpha beta A theta)
+    (@native_right_pair_path C x y x2 y2 u v a a2 b b2 alpha beta A theta);

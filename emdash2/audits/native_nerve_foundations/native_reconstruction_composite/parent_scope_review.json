@@ -1,0 +1,15 @@
+{
+  "parentReceipt": "20261115T081255Z-c252fe8e6cb648e883515b322797cae3",
+  "nativeReceipt": "20261115T134053Z-8d3c697a15eb492caa8c9565c74bc06b",
+  "nativeInputCount": 97,
+  "unchangedParentInputs": 91,
+  "newInputNames": [
+    "native_functor_value_congruence.lp",
+    "native_right_pair_evaluation.lp",
+    "native_right_pair_generic.lp",
+    "native_right_pair_point.lp",
+    "native_right_pair_point_generic.lp",
+    "native_right_whole.lp"
+  ],
+  "qualification": "Source-scope comparison only. Parent coupled qualification is carried for unchanged sources; selected native construction/evaluation has its own fresh check. Original higher reconstruction is not complete."
+}

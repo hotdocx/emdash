@@ -1,0 +1,53 @@
+{
+  "whole": {
+    "baselineReceipt": "20261115T074349Z-0b57372532d5460bb842bb1d3b99c6a2",
+    "candidateReceipt": "20261115T122647Z-88f9de2598654ed282b20f69758a9c2a",
+    "inputCount": 92,
+    "sharedInputs": 75,
+    "changedSharedInputs": [],
+    "categories": {
+      "replaceable pattern variable": 178,
+      "unjoinable critical pair": 2219
+    },
+    "categoriesUnchanged": true,
+    "locationsUnchanged": true,
+    "termHeadsUnchanged": true,
+    "ruleFamiliesUnchanged": true,
+    "parserIssues": {},
+    "qualification": "Common-source local warning comparison. All shared source bytes are unchanged; this is not a confluence or completed native readback claim."
+  },
+  "pair-generic": {
+    "baselineReceipt": "20261115T074349Z-0b57372532d5460bb842bb1d3b99c6a2",
+    "candidateReceipt": "20261115T125304Z-0e1908bdb3e64a558d863694b1119bfc",
+    "inputCount": 78,
+    "sharedInputs": 66,
+    "changedSharedInputs": [],
+    "categories": {
+      "replaceable pattern variable": 178,
+      "unjoinable critical pair": 2219
+    },
+    "categoriesUnchanged": true,
+    "locationsUnchanged": true,
+    "termHeadsUnchanged": true,
+    "ruleFamiliesUnchanged": true,
+    "parserIssues": {},
+    "qualification": "Common-source local warning comparison. All shared source bytes are unchanged; this is not a confluence or completed native readback claim."
+  },
+  "native-evaluation": {
+    "baselineReceipt": "20261115T074349Z-0b57372532d5460bb842bb1d3b99c6a2",
+    "candidateReceipt": "20261115T134053Z-8d3c697a15eb492caa8c9565c74bc06b",
+    "inputCount": 97,
+    "sharedInputs": 75,
+    "changedSharedInputs": [],
+    "categories": {
+      "replaceable pattern variable": 178,
+      "unjoinable critical pair": 2219
+    },
+    "categoriesUnchanged": true,
+    "locationsUnchanged": true,
+    "termHeadsUnchanged": true,
+    "ruleFamiliesUnchanged": true,
+    "parserIssues": {},
+    "qualification": "Nearest shared-source local warning comparison. No production/core source edits; larger coupled qualification is carried for unchanged sources, not rerun."
+  }
+}

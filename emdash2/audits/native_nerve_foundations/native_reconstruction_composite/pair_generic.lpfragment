@@ -1,0 +1,42 @@
+/* Lift the existing whole Sigma-Hom comparison through an arbitrary H.
+   The exact image endpoints are kept. No endpoint equality is supplied. */
+require open emdash.native_sigma_context_whole_before;
+
+// Proof-only congruence, checked before dependent Hom carriers specialize.
+opaque symbol native_post_totalop_congruence [A B V : Cat]
+ (L : τ (Functor (TotalOp_cat B) V)) (F G : τ (Functor A B))
+ (p : τ (@= (Functor A B) F G))
+ : τ (@= (Functor (TotalOp_cat A) V)
+    (@comp_cat_fapp0 (TotalOp_cat A) (TotalOp_cat B) V L (@TotalOp_func A B F))
+    (@comp_cat_fapp0 (TotalOp_cat A) (TotalOp_cat B) V L (@TotalOp_func A B G)))
+≔ @eq_ap (Functor A B) (Functor (TotalOp_cat A) V)
+    (λ J : τ (Functor A B), @comp_cat_fapp0 (TotalOp_cat A) (TotalOp_cat B) V L (@TotalOp_func A B J))
+    F G p;
+
+symbol native_right_generic_hom [W V : Cat] (q r : τ (Obj W))
+ (a b : τ (Hom W q r)) (h : τ (Hom (Hom_cat W q r) a b))
+ (D : τ (Catd (TotalOp_cat (Hom_cat W q r)))) (FF : τ (Functord (@native_sigma_context_family W q r b) D))
+ (H : τ (Functor (TotalOp_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) D)) V))
+ : τ (Functor (Hom_cat (TotalOp_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b))) (@native_frame_precomp_value W q r a b h) (@native_sigma_context_source W q r b)) (Hom_cat V (fapp0 H (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_frame_precomp_value W q r a b h))) (fapp0 H (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_sigma_context_source W q r b)))))
+≔ @fapp1_func (TotalOp_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b))) V
+    (@comp_cat_fapp0 (TotalOp_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b))) (TotalOp_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) D)) V H (@TotalOp_func (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b)) (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) D) (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF))) (@native_frame_precomp_value W q r a b h) (@native_sigma_context_source W q r b);
+
+symbol native_right_generic_pair_hom [W V : Cat] (q r : τ (Obj W))
+ (a b : τ (Hom W q r)) (h : τ (Hom (Hom_cat W q r) a b))
+ (D : τ (Catd (TotalOp_cat (Hom_cat W q r)))) (FF : τ (Functord (@native_sigma_context_family W q r b) D))
+ (H : τ (Functor (TotalOp_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) D)) V))
+ : τ (Functor (Hom_cat (TotalOp_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b))) (@native_frame_precomp_value W q r a b h) (@native_sigma_context_source W q r b)) (Hom_cat V (fapp0 H (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_frame_precomp_value W q r a b h))) (fapp0 H (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_sigma_context_source W q r b)))))
+≔ @comp_cat_fapp0 (TotalOp_cat (Hom_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b)) (@native_sigma_context_source W q r b) (@native_frame_precomp_value W q r a b h))) (TotalOp_cat (Hom_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) D) (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_sigma_context_source W q r b)) (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_frame_precomp_value W q r a b h)))) (Hom_cat V (fapp0 H (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_frame_precomp_value W q r a b h))) (fapp0 H (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_sigma_context_source W q r b))))
+    (@fapp1_func (TotalOp_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) D)) V H (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_frame_precomp_value W q r a b h)) (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_sigma_context_source W q r b))) (@TotalOp_func (Hom_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b)) (@native_sigma_context_source W q r b) (@native_frame_precomp_value W q r a b h)) (Hom_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) D) (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_sigma_context_source W q r b)) (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_frame_precomp_value W q r a b h))) (@native_sigma_context_retyped_pair W q r a b h D FF));
+
+symbol native_right_generic_pair_path [W V : Cat] (q r : τ (Obj W))
+ (a b : τ (Hom W q r)) (h : τ (Hom (Hom_cat W q r) a b))
+ (D : τ (Catd (TotalOp_cat (Hom_cat W q r)))) (FF : τ (Functord (@native_sigma_context_family W q r b) D))
+ (H : τ (Functor (TotalOp_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) D)) V))
+ : τ (@= (Functor (Hom_cat (TotalOp_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b))) (@native_frame_precomp_value W q r a b h) (@native_sigma_context_source W q r b)) (Hom_cat V (fapp0 H (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_frame_precomp_value W q r a b h))) (fapp0 H (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_sigma_context_source W q r b))))) (@native_right_generic_hom W V q r a b h D FF H)
+    (@native_right_generic_pair_hom W V q r a b h D FF H))
+≔ @native_post_totalop_congruence (Hom_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b)) (@native_sigma_context_source W q r b) (@native_frame_precomp_value W q r a b h)) (Hom_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) D) (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_sigma_context_source W q r b)) (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_frame_precomp_value W q r a b h))) (Hom_cat V (fapp0 H (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_frame_precomp_value W q r a b h))) (fapp0 H (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_sigma_context_source W q r b))))
+    (@fapp1_func (TotalOp_cat (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) D)) V H (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_frame_precomp_value W q r a b h)) (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_sigma_context_source W q r b)))
+    (@native_sigma_context_actual_hom W q r a b h D FF)
+    (@native_sigma_context_retyped_pair W q r a b h D FF)
+    (@native_sigma_context_hom_path W q r a b h D FF);
