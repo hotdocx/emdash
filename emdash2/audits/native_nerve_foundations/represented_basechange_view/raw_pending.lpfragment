@@ -1,0 +1,5 @@
+/* Recheck the unchanged original moving-cell reconstruction after the
+   qualified whole-view consumer. No supplied native-arrow eta is imported
+   here as a replacement proof of this independent readback. */
+require open emdash.native_basechange_view_native_controls;
+require open emdash.native_const_section_comp_native_pending;

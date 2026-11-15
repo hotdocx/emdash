@@ -1,0 +1,14 @@
+{
+  "baselineReceipt": "20261115T062749Z-4cc8a0f623d547b7b2e9b43aca833853",
+  "candidateReceipt": "20261115T074349Z-0b57372532d5460bb842bb1d3b99c6a2",
+  "categories": {
+    "replaceable pattern variable": 178,
+    "unjoinable critical pair": 2219
+  },
+  "categoriesUnchanged": true,
+  "mappedLocationsUnchanged": true,
+  "termHeadsUnchanged": true,
+  "ruleFamiliesUnchanged": true,
+  "parserIssues": {},
+  "qualification": "Local scope only. Line map accounts for the two copied-core insertions. Coupled qualification remains required; this is not a confluence proof."
+}

@@ -13,6 +13,23 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF native endpoint views, 2026-11-15: the [qualified whole comparisons](../emdash2/audits/native_nerve_foundations/represented_basechange_view/README.md)
+expose the independently derived represented-frame base-change square and
+composite-family reindexing at their existing owners. Typed reflexivity now
+establishes the intermediate target comparison; the retained image proof
+then proves the actual H[t]≐Z endpoint equation (90-input local scope,
+383.519s / 975,084 KiB). Validation was corrected to use typed reflexivity and
+typed negations for proof-time comparisons; bare equivalence assertions only
+check runtime values. The SOP now states that distinction. Typed identity,
+changed-parameter and native changed-filler controls pass. Both whole runtime
+normal forms are unchanged. The 540-input coupled gate passes in 1065.719s /
+1,488,172 KiB, retaining all 518 parent inputs, six normal forms and mapped
+warning inventories; only the copied core changes among shared sources.
+The unchanged original higher readback still fails at its final composite
+(485.884s). Next combine the existing mapped-unit and Sigma-action proofs
+explicitly, retaining the original higher filler. Whole native-index,
+degeneracy and production/frontend obligations remain open.
+
 NF native precomposition image, 2026-11-15: the [exact image and tail proofs](../emdash2/audits/native_nerve_foundations/native_precomposition_assembly/README.md)
 retain the original composed pullback source in the dual total map. Generic
 agreement, frame comparison and reindexing are derived before the native

@@ -1,0 +1,18 @@
+/* The already-derived family equation is now directly usable after
+   reassociation. These controls retain the maps and represented point. */
+require open emdash.native_recon_hom_family_paths;
+
+assert [K L C : Cat] (F : τ (Functor L C)) (G : τ (Functor K L)) (w : τ (Obj C)) ⊢
+ @eq_refl (Functor K Cat_cart) (@hom_ C K (@comp_cat_fapp0 K L C F G) w)
+ : τ (@= (Functor K Cat_cart) (@hom_ C K (@comp_cat_fapp0 K L C F G) w) (@comp_cat_fapp0 K L Cat_cart
+     (@comp_cat_fapp0 L C Cat_cart (@hom_ C C (@id_func C) w) F) G));
+
+assertnot [K L C : Cat] (F : τ (Functor L C)) (G G1 : τ (Functor K L)) (w : τ (Obj C)) ⊢
+ @eq_refl (Functor K Cat_cart) (@hom_ C K (@comp_cat_fapp0 K L C F G) w)
+ : τ (@= (Functor K Cat_cart) (@hom_ C K (@comp_cat_fapp0 K L C F G) w) (@comp_cat_fapp0 K L Cat_cart
+     (@comp_cat_fapp0 L C Cat_cart (@hom_ C C (@id_func C) w) F) G1));
+
+assertnot [K L C : Cat] (F : τ (Functor L C)) (G : τ (Functor K L)) (w w1 : τ (Obj C)) ⊢
+ @eq_refl (Functor K Cat_cart) (@hom_ C K (@comp_cat_fapp0 K L C F G) w)
+ : τ (@= (Functor K Cat_cart) (@hom_ C K (@comp_cat_fapp0 K L C F G) w) (@comp_cat_fapp0 K L Cat_cart
+     (@comp_cat_fapp0 L C Cat_cart (@hom_ C C (@id_func C) w1) F) G));

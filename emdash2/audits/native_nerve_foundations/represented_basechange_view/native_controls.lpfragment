@@ -1,0 +1,14 @@
+/* Proof-time noncollapse at the actual higher native consumer. */
+require open emdash.native_basechange_view_qualification;
+
+assertnot [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta omega : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A))) ⊢
+ @eq_refl (Obj (Hom_cat (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x2 y2 v))
+    (@lax_square C x x2 y y2 u v a b alpha) (@lax_square C x x2 y y2 u v a2 b2 beta))) (fapp0 (@native_current_graph_fibre_action C x y x2 y2 u v a a2 b b2 alpha beta A) theta)
+ : τ (@= (Obj (Hom_cat (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x2 y2 v))
+    (@lax_square C x x2 y y2 u v a b alpha) (@lax_square C x x2 y y2 u v a2 b2 beta))) (fapp0 (@native_current_graph_fibre_action C x y x2 y2 u v a a2 b b2 alpha beta A) theta) (fapp0 (@native_current_graph_fibre_action C x y x2 y2 u v a a2 b b2 alpha beta A) omega));

@@ -385,6 +385,14 @@ Git for retired implementations, rather than an ignored alternative library.
 
 - Probe every nontrivial rewrite/unification change in a temporary full-file
   copy with a focused assertion before editing the active owner.
+- Match the assertion to the intended computation. Bare `assert ⊢ t ≡ u`
+  compares the values by runtime conversion after checking their types; it
+  does not test a proof-time unification comparison between those values.
+  For such a comparison, use a typing assertion such as
+  `assert ⊢ @eq_refl A t : τ (@= A t u)`, and the corresponding `assertnot`
+  for proof-time noncollapse. Give the carrier and reflexive term explicitly
+  so an unrelated inference failure cannot masquerade as a negative control.
+  Keep bare equivalence assertions for intended runtime reductions.
 - Put the candidate at its intended owning position when auditing critical
   pairs; an append-only import probe can miss later interactions.
 - Keep inferred source/target/category/family arguments as `_` on rule LHSs

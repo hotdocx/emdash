@@ -1,0 +1,31 @@
+/* Direct conversion of the independently derived whole frame square.
+   The baseline deliberately asks for conversion before the proposed view. */
+require open emdash.native_precomp_total;
+flag "print_implicits" on;
+flag "print_domains" off;
+
+compute λ J : Cat, λ K : Cat, λ C : Cat, λ F : τ (Functor K C),
+ λ x : τ (Obj C), λ y : τ (Obj C), λ k : τ (Obj K), λ v : τ (Hom C y (fapp0 F k)),
+ λ P : τ (Functor J (TotalOp_cat (Hom_cat C x y))),
+ @comp_cat_fapp0 J (TotalOp_cat (@Sigma_cat K (@hom_ C K F x)))
+   (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x)))
+   (@native_precomp_total K C F x)
+   (@comp_cat_fapp0 J (TotalOp_cat (Hom_cat C x y))
+     (TotalOp_cat (@Sigma_cat K (@hom_ C K F x))) (@native_rep_negative_frame K C F x y k v) P);
+
+compute λ J : Cat, λ K : Cat, λ C : Cat, λ F : τ (Functor K C),
+ λ x : τ (Obj C), λ y : τ (Obj C), λ k : τ (Obj K), λ v : τ (Hom C y (fapp0 F k)),
+ λ P : τ (Functor J (TotalOp_cat (Hom_cat C x y))),
+ @comp_cat_fapp0 J (TotalOp_cat (Hom_cat C x y))
+   (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x)))
+   (@native_rep_negative_frame C C (@id_func C) x y (fapp0 F k) v) P;
+
+flag "print_implicits" off;
+symbol native_basechange_frame_conversion [J K C : Cat]
+ (F : τ (Functor K C)) (x y : τ (Obj C)) (k : τ (Obj K))
+ (v : τ (Hom C y (fapp0 F k))) (P : τ (Functor J (TotalOp_cat (Hom_cat C x y))))
+ : τ (@= (Functor J (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x))))
+    (@comp_cat_fapp0 _ _ _ (@native_precomp_total K C F x)
+      (@comp_cat_fapp0 _ _ _ (@native_rep_negative_frame K C F x y k v) P))
+    (@comp_cat_fapp0 _ _ _ (@native_rep_negative_frame C C (@id_func C) x y (fapp0 F k) v) P))
+≔ @eq_refl _ _;

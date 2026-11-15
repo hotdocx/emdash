@@ -1,0 +1,30 @@
+// Derived total-dual represented-frame base-change square. Its independent
+// whole derivation is recorded in native_precomposition_assembly/. Ordinary
+// composition handles subsequent reindexing; no context-specific rule is used.
+// Keep the actual base map, point and every non-evaluation factor. The target
+// prefix is the complete canonical Sigma evaluator. This is proof-time only.
+// lhs-audit: keep Cat_cat and outer categories -- the common index and the
+// two distinct Cartesian Hom parameter categories are checked explicitly.
+unif_rule @comp_fapp0 Cat_cat $I $H $N
+    (@comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _
+        (@comp_fapp0 Cat_cat _ _ _
+          (@comp_fapp0 Cat_cat _ _ _
+            (@CoAbove2_func _ _ (@Op_func _ _ (@sigma_pullback_total_func $K $C $F $E)))
+            (@CoAbove2_func _ _ (@fapp0_func _ _ (Struct_sigma $k $v))))
+          $Inc)
+        $Dual)
+      $SigmaHom)
+    (@CoAbove2_func _ _ (@Op_func _ _ (@hom_int_precomp_tele_func $A $B $G $y $x)))
+  ≡ @comp_fapp0 Cat_cat $I0 $H0 $N0 $Prefix0
+      (@CoAbove2_func _ _ (@Op_func _ _
+        (@hom_int_precomp_tele_func $C0 $C1 (@id Cat_cat $C2) $y0 $x0)))
+  ↪ [ $A ≡ $C; $B ≡ $K; $G ≡ $F;
+      $C0 ≡ $C; $C1 ≡ $C; $C2 ≡ $C; $y0 ≡ $y; $x0 ≡ $x;
+      $I0 ≡ $I; $N0 ≡ $N;
+      $E ≡ (@hom_ $C $C (@id_func $C) $x);
+      $I ≡ (TotalOp_cat (Hom_cat $C $x $y)); $H ≡ (TotalOp_cat (Hom_cat (Functor_cart_cat $K Cat_cart) (@hom_ $C $K $F $y) (@hom_ $C $K $F $x))); $H0 ≡ (TotalOp_cat (Hom_cat (Functor_cart_cat $C Cat_cart) (@hom_ $C $C (@id_func $C) $y) (@hom_ $C $C (@id_func $C) $x))); $N ≡ (TotalOp_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)));
+      $Inc ≡ (@CoAbove2_func (Functor_cart_cat (Op_cat (@Sigma_cat $K (@hom_ $C $K $F $y))) (Op_cat (@Sigma_cat $K (@hom_ $C $K $F $x)))) (Functor_cat (Op_cat (@Sigma_cat $K (@hom_ $C $K $F $y))) (Op_cat (@Sigma_cat $K (@hom_ $C $K $F $x)))) (Functor_cart_include (Op_cat (@Sigma_cat $K (@hom_ $C $K $F $y))) (Op_cat (@Sigma_cat $K (@hom_ $C $K $F $x)))));
+      $Dual ≡ (@CoAbove2_func (Op_cat (Functor_cart_cat (@Sigma_cat $K (@hom_ $C $K $F $y)) (@Sigma_cat $K (@hom_ $C $K $F $x)))) (Functor_cart_cat (Op_cat (@Sigma_cat $K (@hom_ $C $K $F $y))) (Op_cat (@Sigma_cat $K (@hom_ $C $K $F $x)))) (Op_func_func (@Sigma_cat $K (@hom_ $C $K $F $y)) (@Sigma_cat $K (@hom_ $C $K $F $x))));
+      $SigmaHom ≡ (@TotalOp_func (Hom_cat (Functor_cart_cat $K Cat_cart) (@hom_ $C $K $F $y) (@hom_ $C $K $F $x)) (Functor_cart_cat (@Sigma_cat $K (@hom_ $C $K $F $y)) (@Sigma_cat $K (@hom_ $C $K $F $x))) (@fapp1_func (Functor_cart_cat $K Cat_cart) Cat_cart (Sigma_coeff_func $K) (@hom_ $C $K $F $y) (@hom_ $C $K $F $x)));
+      $Prefix0 ≡ (@comp_cat_fapp0 (TotalOp_cat (Hom_cat (Functor_cart_cat $C Cat_cart) (@hom_ $C $C (@id_func $C) $y) (@hom_ $C $C (@id_func $C) $x))) (TotalOp_cat (Functor_cart_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y)) (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)))) (TotalOp_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))) (@comp_cat_fapp0 (TotalOp_cat (Functor_cart_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y)) (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)))) (CoAbove2_cat (Functor_cart_cat (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))))) (TotalOp_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))) (@comp_cat_fapp0 (CoAbove2_cat (Functor_cart_cat (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))))) (CoAbove2_cat (Functor_cat (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))))) (TotalOp_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))) (@CoAbove2_func (Functor_cat (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))) (@fapp0_func (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))) (Struct_sigma (@fapp0 $K $C $F $k) $v))) (@CoAbove2_func (Functor_cart_cat (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)))) (Functor_cat (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)))) (Functor_cart_include (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)))))) (@CoAbove2_func (Op_cat (Functor_cart_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y)) (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)))) (Functor_cart_cat (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)))) (Op_func_func (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y)) (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))))) (@TotalOp_func (Hom_cat (Functor_cart_cat $C Cat_cart) (@hom_ $C $C (@id_func $C) $y) (@hom_ $C $C (@id_func $C) $x)) (Functor_cart_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y)) (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))) (@fapp1_func (Functor_cart_cat $C Cat_cart) Cat_cart (Sigma_coeff_func $C) (@hom_ $C $C (@id_func $C) $y) (@hom_ $C $C (@id_func $C) $x)))) ];

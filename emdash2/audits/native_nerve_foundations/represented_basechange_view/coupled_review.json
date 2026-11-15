@@ -1,0 +1,33 @@
+{
+  "baselineReceipt": "20261115T005553Z-c0250da274f346aeb63ac1835a5e61b4",
+  "coupledReceipt": "20261115T081255Z-c252fe8e6cb648e883515b322797cae3",
+  "baselineInputCount": 518,
+  "coupledInputCount": 540,
+  "changedSharedInputs": [
+    "emdash3_2.lp"
+  ],
+  "warnings": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 3074
+  },
+  "agreements": {
+    "categories": true,
+    "mappedLocations": true,
+    "termHeads": true,
+    "ruleFamilies": true,
+    "parserIssues": true
+  },
+  "allOriginalNormalFormsRetained": true,
+  "originalNormalFormCount": 6,
+  "originalNormalFormHashes": [
+    "04979f2e6a62c373e79618ece243a65ec0e30f0ceae397e6a662ae198417fcfd",
+    "86e5f1ef2fdae3f4b0d22d53324886e00767bfd4775e4cc9846f5c8049f10d2a",
+    "86e5f1ef2fdae3f4b0d22d53324886e00767bfd4775e4cc9846f5c8049f10d2a",
+    "86e5f1ef2fdae3f4b0d22d53324886e00767bfd4775e4cc9846f5c8049f10d2a",
+    "86e5f1ef2fdae3f4b0d22d53324886e00767bfd4775e4cc9846f5c8049f10d2a",
+    "979f96a9460dde465f685386109f6eb73c4df40ab4315f81f8f822eddec6559c"
+  ],
+  "wallSeconds": 1065.7192279239534,
+  "childrenMaxRssKiB": 1488172,
+  "qualification": "Coupled execution and typed consumer evidence, not a global confluence or consistency proof. Raw higher reconstruction remains open."
+}

@@ -1,0 +1,13 @@
+// Whole represented-family reindexing after composition has reassociated.
+// native_recon_hom_reindex_composite_path derives this independently from
+// the existing two-factor view. Keep both maps, their order and the point.
+// This joins source presentations at proof time; hom_ remains a stable head.
+// lhs-audit: keep Cat_cat, Cat_cart and base parameters -- represented-family
+// coefficient and ordered composite domains are the actual discriminators.
+unif_rule @comp_fapp0 Cat_cat $K $L Cat_cart
+    (@comp_fapp0 Cat_cat $L0 $C Cat_cart
+      (@hom_ $C1 $C2 (@id Cat_cat $C3) $w) $F) $G
+  ≡ @hom_ $C0 $K0 $H $w0
+  ↪ [ $L0 ≡ $L; $C1 ≡ $C; $C2 ≡ $C; $C3 ≡ $C;
+      $C0 ≡ $C; $K0 ≡ $K; $w0 ≡ $w;
+      $H ≡ @comp_cat_fapp0 $K $L $C $F $G ];

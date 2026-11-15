@@ -1,0 +1,4 @@
+/* Local owner controls and the first dependent native consumer share one
+   unchanged-core import. The separate full nerve integration remains due. */
+require open emdash.native_basechange_view_controls;
+require open emdash.native_basechange_view_native;

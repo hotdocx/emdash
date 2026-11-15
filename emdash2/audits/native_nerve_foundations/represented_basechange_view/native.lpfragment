@@ -1,0 +1,30 @@
+/* Actual dependent endpoint consumer of the derived whole conversion. */
+require open emdash.native_precomp_native;
+
+symbol native_view_intermediate_target_path [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (@= (Obj (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+    (@native_image_intermediate C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_recon_target C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔
+begin
+  assume C x y x2 y2 u v a a2 b b2 alpha beta A theta;
+  simplify;
+  refine @eq_refl _ _
+end;
+
+symbol native_view_boundary_path [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (@= (Obj (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+    (@native_recon_middle C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_recon_target C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔ @eq_trans _ _ _ _ (@native_image_intertwiner_path C x y x2 y2 u v a a2 b b2 alpha beta A theta)
+    (@native_view_intermediate_target_path C x y x2 y2 u v a a2 b b2 alpha beta A theta);

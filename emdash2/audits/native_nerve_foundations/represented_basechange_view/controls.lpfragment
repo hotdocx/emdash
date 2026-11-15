@@ -1,0 +1,79 @@
+/* Whole-map boundaries of the derived view: retain reindexing, evaluator
+   point and the actual Sigma Hom action. */
+require open emdash.native_basechange_view_baseline;
+
+symbol native_view_left [J K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (P : τ (Functor J (TotalOp_cat (Hom_cat C x y))))
+ : τ (Functor J (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x))))
+≔ @comp_cat_fapp0 _ _ _ (@native_precomp_total K C F x)
+    (@comp_cat_fapp0 _ _ _ (@native_rep_negative_frame K C F x y k v) P);
+
+symbol native_view_right [J K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (P : τ (Functor J (TotalOp_cat (Hom_cat C x y))))
+ : τ (Functor J (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x))))
+≔ @comp_cat_fapp0 _ _ _ (@native_rep_negative_frame C C (@id_func C) x y (fapp0 F k) v) P;
+
+// The independent whole proof supplies identity coherence. The typed
+// reflexivity assertion below separately tests proof-time conversion.
+// Bare assert-equivalence checks runtime equality, so it is not this test.
+symbol native_view_identity_path [J C : Cat] (x y k : τ (Obj C)) (v : τ (Hom C y k))
+ (P : τ (Functor J (TotalOp_cat (Hom_cat C x y))))
+ : τ (@= (Functor J (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x))))
+    (@native_view_left J C C (@id_func C) x y k v P)
+    (@native_view_right J C C (@id_func C) x y k v P))
+≔
+begin
+  assume J C x y k v P;
+  simplify;
+  refine @native_precomp_total_frame_along_path J C C (@id_func C) x y k v P
+end;
+
+assert [J C : Cat] (x y k : τ (Obj C)) (v : τ (Hom C y k))
+ (P : τ (Functor J (TotalOp_cat (Hom_cat C x y)))) ⊢
+ @eq_refl (Functor J (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x)))) (@native_view_left J C C (@id_func C) x y k v P)
+ : τ (@= (Functor J (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x))))
+     (@native_view_left J C C (@id_func C) x y k v P)
+     (@native_view_right J C C (@id_func C) x y k v P));
+
+assertnot [J K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (P Q : τ (Functor J (TotalOp_cat (Hom_cat C x y)))) ⊢
+ @eq_refl (Functor J (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x)))) (@native_view_left J K C F x y k v P)
+ : τ (@= (Functor J (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x)))) (@native_view_left J K C F x y k v P) (@native_view_right J K C F x y k v Q));
+
+assertnot [J K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v w : τ (Hom C y (fapp0 F k)))
+ (P : τ (Functor J (TotalOp_cat (Hom_cat C x y)))) ⊢
+ @eq_refl (Functor J (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x)))) (@native_view_left J K C F x y k v P)
+ : τ (@= (Functor J (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x)))) (@native_view_left J K C F x y k v P) (@native_view_right J K C F x y k w P));
+
+symbol native_view_other_sigma_action [J K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (P : τ (Functor J (TotalOp_cat (Hom_cat C x y))))
+ (H : τ (Functor
+    (Hom_cat (Functor_cart_cat K Cat_cart) (@hom_ C K F y) (@hom_ C K F x))
+    (Functor_cart_cat (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x)))))
+ : τ (Functor J (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x))))
+≔ @comp_cat_fapp0 _ _ _ (@native_precomp_total K C F x)
+    (@comp_cat_fapp0 _ _ _
+      (@comp_cat_fapp0 _ _ _
+        (@comp_cat_fapp0 _ _ _
+          (@native_frame_negative_observer (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x))
+            (@Struct_sigma (Obj K) (λ j, Obj (Hom_cat C y (fapp0 F j))) k v))
+          (@TotalOp_func
+            (Hom_cat (Functor_cart_cat K Cat_cart) (@hom_ C K F y) (@hom_ C K F x))
+            (Functor_cart_cat (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x))) H))
+        (@TotalOp_func (Hom_cat C x y)
+          (Hom_cat (Functor_cart_cat K Cat_cart) (@hom_ C K F y) (@hom_ C K F x))
+          (@hom_int_precomp_tele_func C K F y x))) P);
+
+assertnot [J K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (P : τ (Functor J (TotalOp_cat (Hom_cat C x y))))
+ (H : τ (Functor
+    (Hom_cat (Functor_cart_cat K Cat_cart) (@hom_ C K F y) (@hom_ C K F x))
+    (Functor_cart_cat (@Sigma_cat K (@hom_ C K F y)) (@Sigma_cat K (@hom_ C K F x))))) ⊢
+ @eq_refl (Functor J (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x)))) (@native_view_other_sigma_action J K C F x y k v P H)
+ : τ (@= (Functor J (TotalOp_cat (@Sigma_cat C (@hom_ C C (@id_func C) x)))) (@native_view_other_sigma_action J K C F x y k v P H) (@native_view_right J K C F x y k v P));

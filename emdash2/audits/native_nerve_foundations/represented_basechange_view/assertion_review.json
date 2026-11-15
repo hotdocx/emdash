@@ -1,0 +1,19 @@
+{
+  "checkerSource": "source/src/handle/query.ml",
+  "sourceSha256": "a98bc19eadd43f2cc37a67af831fdb4514a7660fab599f40300794bc91d947db",
+  "typingBranchLines": [
+    203,
+    214
+  ],
+  "conversionBranchLines": [
+    215,
+    238
+  ],
+  "finding": "Bare equivalence assertions check Eval.eq_modulo on values after type checking. New unification views require typing assertions for eq_refl, including typed negative controls.",
+  "affectedLocalControls": [
+    "controls_runtime_before.lpfragment"
+  ],
+  "correction": "Replaced bare controls by explicitly typed reflexivity assertions; retained runtime normal-form checks separately. Earlier identity-conversion/common-factor diagnosis is withdrawn.",
+  "additionalAuthoringEvidence": "attempts.json",
+  "correctedControlReceipt": "20261115T081255Z-c252fe8e6cb648e883515b322797cae3"
+}

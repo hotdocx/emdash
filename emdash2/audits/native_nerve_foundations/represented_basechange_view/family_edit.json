@@ -1,0 +1,7 @@
+{
+  "baseCoreSha256": "96371de9f81ef62d975756cbc884fa7ea5f5f2a9892cc23a8223ebf7960a5163",
+  "candidateCoreSha256": "966ab76d16ff035dae32c4a5c9491ce4fa0af0ccbf3570957f19d5297d1e9048",
+  "anchor": "// The Cartesian varying-base constructor computes through hom_con;\n",
+  "insert": "family_view.lpfragment",
+  "qualification": "Derived proof-time view, qualified locally and in the 540-input coupled scope recorded by verification.json. Production promotion and original higher reconstruction remain open."
+}
