@@ -1,0 +1,23 @@
+// Point observation of the canonical total-dual Sigma-family projection.
+// native_projection_point_ctor_path derives it by encoded-Sigma induction
+// before this view. Endpoints are constructor-visible; the arrow is arbitrary.
+// The same encoded-pair family is retained in both projections of f. No
+// categorical Sigma eta, arbitrary-map projection or new data is supplied.
+// lhs-audit: keep nested constructors -- canonical Cartesian projection and
+// its two endpoint pairs are the actual semantic/profile discriminators.
+unif_rule @sigma_Snd _ _ (@fapp1_fapp0 _ _
+    (@sigma_map_func $B $E $D (@strict_transfor _ _ _ _
+      (@TotalOp_funcd $K $E0 $D0 (@sigma_proj1_family_funcd $K0 $A $H))))
+    (Struct_sigma $x (Struct_sigma $a $u))
+    (Struct_sigma $y (Struct_sigma $b $v)) $f)
+  ≡ @fapp1_fapp0 _ _ (@Sigma_proj1_func $A0 $Hy)
+      (Struct_sigma $b0 $v0) $transported (@sigma_Snd $I $P $f0)
+  ↪ [ $K0 ≡ $K; $B ≡ CoAbove2_cat $K; $A0 ≡ $A;
+      $E0 ≡ (@comp_cat_fapp0 $K (Functor_cart_cat $A Cat_cart) Cat_cart (Sigma_coeff_func $A) $H); $D0 ≡ @Const_catd $K $A;
+      $E ≡ @TotalOp_catd $K (@comp_cat_fapp0 $K (Functor_cart_cat $A Cat_cart) Cat_cart (Sigma_coeff_func $A) $H);
+      $D ≡ @Const_catd (CoAbove2_cat $K) (TotalOp_cat $A);
+      $Hy ≡ (@fapp0 $K (Functor_cart_cat $A Cat_cart) $H $y); $I ≡ Obj (Hom_cat $K $x $y);
+      $b0 ≡ $b; $v0 ≡ $v; $f0 ≡ $f;
+      $transported ≡ (@fapp0 (@Sigma_cat $A (@fapp0 $K (Functor_cart_cat $A Cat_cart) $H $x)) (@Sigma_cat $A (@fapp0 $K (Functor_cart_cat $A Cat_cart) $H $y)) (@sigma_map_func $A (@fapp0 $K (Functor_cart_cat $A Cat_cart) $H $x) (@fapp0 $K (Functor_cart_cat $A Cat_cart) $H $y)
+        (@strict_transfor $A Cat_cart (@fapp0 $K (Functor_cart_cat $A Cat_cart) $H $x) (@fapp0 $K (Functor_cart_cat $A Cat_cart) $H $y)
+          (@fapp1_fapp0 $K (Functor_cart_cat $A Cat_cart) $H $x $y (@sigma_Fst $I $P $f)))) (@Struct_sigma (Obj $A) (λ c, Obj (@Fibre_cat $A (@fapp0 $K (Functor_cart_cat $A Cat_cart) $H $x) c)) $a $u)) ];

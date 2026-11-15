@@ -8,6 +8,20 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF original-endpoint unit cancellation, 2026-11-15: the [selected proof](../emdash2/audits/native_nerve_foundations/native_reconstruction_cancellation/README.md)
+cancels the exact native mapped unit in its original Hom carrier, for an
+arbitrary following arrow and target. The 72-input scope passes in 285.933s /
+967,732 KiB. All 70 shared sources, including the qualified core, are
+unchanged; local warning locations, heads and families match. Carry the
+parent 540-input coupled evidence. Three independently derived comparison
+views helped an earlier specialization but are unnecessary for this proof
+and remain unselected. Retyping the unit at a compared endpoint and the
+first right-factor draft remain failed, recorded experiments. Next compose
+the actual whole H with the total-dual Sigma map before taking Hom action;
+compare its result with the original right factor and moving-cell readback.
+The full reconstruction, whole negative-index action, required degeneracies
+and production/frontend integration remain open.
+
 NF native endpoint views, 2026-11-15: the [qualified whole comparisons](../emdash2/audits/native_nerve_foundations/represented_basechange_view/README.md)
 expose the independently derived represented-frame base-change square and
 composite-family reindexing at their existing owners. Typed reflexivity now

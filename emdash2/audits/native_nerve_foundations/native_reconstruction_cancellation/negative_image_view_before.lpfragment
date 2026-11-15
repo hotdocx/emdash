@@ -1,0 +1,21 @@
+// Capped total-dual instance of strict precomposition-image naturality.
+// The whole law is native_precomp_intertwiner_path; the independent
+// native_negative_precomp_image_path derives this projected presentation.
+// Capping total duality exposes the positive F action with reversed Hom
+// endpoints. Keep the actual composite and mapped tail as residuals; never
+// recover an input by assuming F injective. Runtime heads are unchanged.
+// lhs-audit: keep 2 -- total-dual category in each nested precomposition
+// head; this is the measured projection-order instance, not an untyped image.
+unif_rule @fapp1_fapp0 $A $B $F $v $Gp
+    (@hom_precomp_along_fapp0 $I (CoAbove2_cat (Op_cat $A0))
+      $G $v0 $p $q $h $d)
+  ≡ @hom_precomp_along_fapp0 $I0 (CoAbove2_cat (Op_cat $B0))
+      $R $Fv $p0 $q0 $h0 $e
+  ↪ [ $A0 ≡ $A; $B0 ≡ $B; $I0 ≡ $I; $v0 ≡ $v;
+      $p0 ≡ $p; $q0 ≡ $q; $h0 ≡ $h;
+      $Gp ≡ @fapp0 $I (TotalOp_cat $A) $G $p;
+      $Fv ≡ @fapp0 $A $B $F $v;
+      $R ≡ @comp_cat_fapp0 $I (TotalOp_cat $A) (TotalOp_cat $B)
+        (@TotalOp_func $A $B $F) $G;
+      $e ≡ @fapp1_fapp0 $A $B $F $v
+        (@fapp0 $I (TotalOp_cat $A) $G $q) $d ];

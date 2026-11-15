@@ -1,0 +1,23 @@
+/* The existing postcomposition/precomposition reading, derived while its
+   functor argument is opaque and then specialized to a composite. */
+require open emdash.emdash3_2;
+
+symbol native_postpre_image_path [A B : Cat] (F : τ (Functor B A))
+ (w : τ (Obj A)) (x y : τ (Obj B)) (h : τ (Hom B x y))
+ (g : τ (Hom A w (@fapp0 B A F x)))
+ : τ (@= (Hom A w (@fapp0 B A F y))
+    (@hom_postcomp_fapp0 A B F w x y h g)
+    (@hom_precomp_along_fapp0 A A (@id_func A) (@fapp0 B A F y)
+      w (@fapp0 B A F x) g (@fapp1_fapp0 B A F x y h)))
+≔ @eq_refl _ _;
+
+symbol native_postpre_composite_image_path [K L C : Cat]
+ (F : τ (Functor L C)) (G : τ (Functor K L))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (h : τ (Hom K x y))
+ (g : τ (Hom C w (@fapp0 L C F (@fapp0 K L G x))))
+ : τ (@= (Hom C w (@fapp0 L C F (@fapp0 K L G y)))
+    (@hom_postcomp_fapp0 C K (@comp_cat_fapp0 K L C F G) w x y h g)
+    (@hom_precomp_along_fapp0 C C (@id_func C) (@fapp0 L C F (@fapp0 K L G y))
+      w (@fapp0 L C F (@fapp0 K L G x)) g
+      (@fapp1_fapp0 K C (@comp_cat_fapp0 K L C F G) x y h)))
+≔ @native_postpre_image_path C K (@comp_cat_fapp0 K L C F G) w x y h g;

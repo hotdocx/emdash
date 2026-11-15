@@ -1,0 +1,14 @@
+/* Typed proof-time controls for the derived canonical projection. */
+require open emdash.native_projection_point;
+
+assert [K A : Cat] (H : τ (Functor K (Functor_cart_cat A Cat_cart)))
+ (x y : τ (Obj K)) (a b : τ (Obj A))
+ (u : τ (Obj (@Fibre_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H x) a))) (v : τ (Obj (@Fibre_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H y) b))) (f : τ (Obj (@native_projection_hom K A H x y (@Struct_sigma (Obj A) (λ c, Obj (@Fibre_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H x) c)) a u) (@Struct_sigma (Obj A) (λ c, Obj (@Fibre_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H y) c)) b v)))) ⊢
+ @eq_refl (Obj (Hom_cat A b a)) (@native_projection_lhs K A H x y (@Struct_sigma (Obj A) (λ c, Obj (@Fibre_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H x) c)) a u) (@Struct_sigma (Obj A) (λ c, Obj (@Fibre_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H y) c)) b v) f)
+ : τ (@= (Obj (Hom_cat A b a)) (@native_projection_lhs K A H x y (@Struct_sigma (Obj A) (λ c, Obj (@Fibre_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H x) c)) a u) (@Struct_sigma (Obj A) (λ c, Obj (@Fibre_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H y) c)) b v) f) (@native_projection_rhs_ctor K A H x y a b u v f));
+
+assertnot [K A : Cat] (H : τ (Functor K (Functor_cart_cat A Cat_cart)))
+ (x y : τ (Obj K)) (a b : τ (Obj A))
+ (u : τ (Obj (@Fibre_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H x) a))) (v : τ (Obj (@Fibre_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H y) b))) (f g : τ (Obj (@native_projection_hom K A H x y (@Struct_sigma (Obj A) (λ c, Obj (@Fibre_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H x) c)) a u) (@Struct_sigma (Obj A) (λ c, Obj (@Fibre_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H y) c)) b v)))) ⊢
+ @eq_refl (Obj (Hom_cat A b a)) (@native_projection_lhs K A H x y (@Struct_sigma (Obj A) (λ c, Obj (@Fibre_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H x) c)) a u) (@Struct_sigma (Obj A) (λ c, Obj (@Fibre_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H y) c)) b v) f)
+ : τ (@= (Obj (Hom_cat A b a)) (@native_projection_lhs K A H x y (@Struct_sigma (Obj A) (λ c, Obj (@Fibre_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H x) c)) a u) (@Struct_sigma (Obj A) (λ c, Obj (@Fibre_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H y) c)) b v) f) (@native_projection_rhs_ctor K A H x y a b u v g));

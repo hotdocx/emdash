@@ -1,0 +1,19 @@
+/* Cancel the retained mapped unit in its own original Hom carrier.
+   This is a proof consumer; no endpoint cast or operational evidence input. */
+require open emdash.native_recon_unit_value_staged;
+
+symbol native_mapped_unit_cancel [K C D : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u : τ (Hom C w (fapp0 F x)))
+ (z : τ (Obj (Hom_cat C w (fapp0 F y))))
+ (H : τ (Functor (TotalOp_cat (@native_pretransport_total K C F w x y u z)) D))
+ (t s : τ (Obj (@native_pretransport_total K C F w x y u z)))
+ (r : τ (Obj (Hom_cat D (fapp0 H t) (fapp0 H s))))
+ : τ (@= (Obj (Hom_cat D (fapp0 H t) (fapp0 H s)))
+    (@comp_fapp0 D (fapp0 H t) (fapp0 H t) (fapp0 H s) r
+      (@native_recon_unit_value_staged K C D F w x y u z H t)) r)
+≔ @eq_ap (Obj (Hom_cat D (fapp0 H t) (fapp0 H t)))
+    (Obj (Hom_cat D (fapp0 H t) (fapp0 H s)))
+    (λ l, @comp_fapp0 D (fapp0 H t) (fapp0 H t) (fapp0 H s) r l)
+    (@native_recon_unit_value_staged K C D F w x y u z H t)
+    (@id D (fapp0 H t))
+    (@native_transport_unit_image K C D F w x y u z H t);

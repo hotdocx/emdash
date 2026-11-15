@@ -1,0 +1,16 @@
+{
+  "baselineReceipt": "20261115T081255Z-c252fe8e6cb648e883515b322797cae3",
+  "candidateReceipt": "20261115T114819Z-c303db5c4d7d410fb0533f319c672110",
+  "commonInputs": 7,
+  "changedCommonInputs": [],
+  "categories": {
+    "replaceable pattern variable": 176,
+    "unjoinable critical pair": 2109
+  },
+  "categoriesUnchanged": true,
+  "locationsUnchanged": true,
+  "termHeadsUnchanged": true,
+  "ruleFamiliesUnchanged": true,
+  "parserIssues": {},
+  "qualification": "Common-source warning inventory only; candidate adds a derived proof, no new rewrite/unification rule. Parent source and broader qualification are carried unchanged."
+}

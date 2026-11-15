@@ -1,0 +1,16 @@
+// Composite-input instance of the existing post/precomposition image view.
+// The independent native_postpre_composite_image_path specializes the old
+// opaque-functor equation before its arrow image projects to another head.
+// Preserve the original broader rules and retain the actual projected image
+// as a residual condition. This does not assume faithfulness of either map.
+// lhs-audit: keep the composite constructor -- this is the measured source
+// of erased image heads, not an unrestricted raw-composition comparison.
+unif_rule @hom_postcomp_fapp0 $C $K
+    (@comp_fapp0 Cat_cat $K0 $L $C0 $F $G) $w $x $y $h $g
+  ≡ @hom_precomp_along_fapp0 $C1 $C2 (@id Cat_cat $C3)
+      $Fy $w0 $Fx $g0 $image
+  ↪ [ $K0 ≡ $K; $C0 ≡ $C; $C1 ≡ $C; $C2 ≡ $C; $C3 ≡ $C;
+      $w0 ≡ $w; $g0 ≡ $g;
+      $Fx ≡ @fapp0 $L $C $F (@fapp0 $K $L $G $x);
+      $Fy ≡ @fapp0 $L $C $F (@fapp0 $K $L $G $y);
+      $image ≡ @fapp1_fapp0 $K $C (@comp_cat_fapp0 $K $L $C $F $G) $x $y $h ];

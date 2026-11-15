@@ -1,0 +1,35 @@
+/* Typed controls for the projected composite image. */
+require open emdash.native_postpre_composite_image;
+
+assert [K L C : Cat] (F : τ (Functor L C)) (G : τ (Functor K L))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (h : τ (Hom K x y))
+ (g : τ (Hom C w (@fapp0 L C F (@fapp0 K L G x)))) ⊢
+ @eq_refl (Hom C w (@fapp0 L C F (@fapp0 K L G y)))
+   (@hom_postcomp_fapp0 C K (@comp_cat_fapp0 K L C F G) w x y h g)
+ : τ (@= (Hom C w (@fapp0 L C F (@fapp0 K L G y)))
+     (@hom_postcomp_fapp0 C K (@comp_cat_fapp0 K L C F G) w x y h g)
+     (@hom_precomp_along_fapp0 C C (@id_func C) (@fapp0 L C F (@fapp0 K L G y))
+       w (@fapp0 L C F (@fapp0 K L G x)) g
+       (@fapp1_fapp0 K C (@comp_cat_fapp0 K L C F G) x y h)));
+
+assertnot [K L C : Cat] (F : τ (Functor L C)) (G : τ (Functor K L))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (h : τ (Hom K x y))
+ (g : τ (Hom C w (@fapp0 L C F (@fapp0 K L G x))))
+ (e : τ (Hom C (@fapp0 L C F (@fapp0 K L G x)) (@fapp0 L C F (@fapp0 K L G y)))) ⊢
+ @eq_refl (Hom C w (@fapp0 L C F (@fapp0 K L G y)))
+   (@hom_postcomp_fapp0 C K (@comp_cat_fapp0 K L C F G) w x y h g)
+ : τ (@= (Hom C w (@fapp0 L C F (@fapp0 K L G y)))
+     (@hom_postcomp_fapp0 C K (@comp_cat_fapp0 K L C F G) w x y h g)
+     (@hom_precomp_along_fapp0 C C (@id_func C) (@fapp0 L C F (@fapp0 K L G y))
+       w (@fapp0 L C F (@fapp0 K L G x)) g e));
+
+assertnot [K L C : Cat] (F : τ (Functor L C)) (G : τ (Functor K L))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (h : τ (Hom K x y))
+ (g g1 : τ (Hom C w (@fapp0 L C F (@fapp0 K L G x)))) ⊢
+ @eq_refl (Hom C w (@fapp0 L C F (@fapp0 K L G y)))
+   (@hom_postcomp_fapp0 C K (@comp_cat_fapp0 K L C F G) w x y h g)
+ : τ (@= (Hom C w (@fapp0 L C F (@fapp0 K L G y)))
+     (@hom_postcomp_fapp0 C K (@comp_cat_fapp0 K L C F G) w x y h g)
+     (@hom_precomp_along_fapp0 C C (@id_func C) (@fapp0 L C F (@fapp0 K L G y))
+       w (@fapp0 L C F (@fapp0 K L G x)) g1
+       (@fapp1_fapp0 K C (@comp_cat_fapp0 K L C F G) x y h)));

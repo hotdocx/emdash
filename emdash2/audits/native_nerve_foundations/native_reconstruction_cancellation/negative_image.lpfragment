@@ -1,0 +1,22 @@
+/* Derive the projected total-dual image through whole functors first.
+   Obj(Hom_cat ...) boundaries avoid decomposing the injective Hom alias
+   before total duality reverses its endpoints. Operational values are unchanged. */
+require open emdash.native_precomp_image;
+
+symbol native_negative_precomp_image_path [I A B : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor I (TotalOp_cat A)))
+ (v : τ (Obj A)) (p q : τ (Obj I)) (h : τ (Hom I p q))
+ (d : τ (Obj (Hom_cat A v (@fapp0 I (TotalOp_cat A) G q))))
+ : τ (@= (Obj (Hom_cat B (@fapp0 A B F v) (@fapp0 A B F (@fapp0 I (TotalOp_cat A) G p))))
+    (@fapp0 (Hom_cat A v (@fapp0 I (TotalOp_cat A) G p)) (Hom_cat B (@fapp0 A B F v) (@fapp0 A B F (@fapp0 I (TotalOp_cat A) G p))) (@fapp1_func A B F v (@fapp0 I (TotalOp_cat A) G p)) (@fapp0 (Hom_cat (TotalOp_cat A) (@fapp0 I (TotalOp_cat A) G q) v) (Hom_cat (TotalOp_cat A) (@fapp0 I (TotalOp_cat A) G p) v) (@hom_precomp_along_func I (TotalOp_cat A) G v p q h) d))
+    (@fapp0 (Hom_cat (TotalOp_cat B) (@fapp0 A B F (@fapp0 I (TotalOp_cat A) G q)) (@fapp0 A B F v)) (Hom_cat (TotalOp_cat B) (@fapp0 A B F (@fapp0 I (TotalOp_cat A) G p)) (@fapp0 A B F v)) (@hom_precomp_along_func I (TotalOp_cat B) (@comp_cat_fapp0 I (TotalOp_cat A) (TotalOp_cat B) (@TotalOp_func A B F) G) (@fapp0 A B F v) p q h) (@fapp0 (Hom_cat A v (@fapp0 I (TotalOp_cat A) G q)) (Hom_cat B (@fapp0 A B F v) (@fapp0 A B F (@fapp0 I (TotalOp_cat A) G q))) (@fapp1_func A B F v (@fapp0 I (TotalOp_cat A) G q)) d)))
+≔
+begin
+  assume I A B F G v p q h d;
+  simplify;
+  refine @eq_sym (Obj (Hom_cat (TotalOp_cat B) (@fapp0 A B F (@fapp0 I (TotalOp_cat A) G p)) (@fapp0 A B F v))) _ _
+    (@eq_ap (Functor (Hom_cat (TotalOp_cat A) (@fapp0 I (TotalOp_cat A) G q) v) (Hom_cat (TotalOp_cat B) (@fapp0 A B F (@fapp0 I (TotalOp_cat A) G p)) (@fapp0 A B F v))) (Obj (Hom_cat (TotalOp_cat B) (@fapp0 A B F (@fapp0 I (TotalOp_cat A) G p)) (@fapp0 A B F v)))
+      (λ L, @fapp0 (Hom_cat (TotalOp_cat A) (@fapp0 I (TotalOp_cat A) G q) v) (Hom_cat (TotalOp_cat B) (@fapp0 A B F (@fapp0 I (TotalOp_cat A) G p)) (@fapp0 A B F v)) L d)
+      _ _ (@native_precomp_intertwiner_path I (TotalOp_cat A) (TotalOp_cat B)
+        (@TotalOp_func A B F) G v p q h))
+end;

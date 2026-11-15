@@ -1,0 +1,45 @@
+{
+  "qualification": "Independent proofs before their corresponding views. This record does not qualify the subsequent operational consumers or combined candidate.",
+  "proofs": [
+    {
+      "name": "negative-image",
+      "receipt": "20261115T092303Z-14d8d6936f5b4170a0eaf14ba3acc7e9",
+      "outcome": "passed-fresh",
+      "wallSeconds": 75.90317633503582,
+      "childrenMaxRssKiB": 315388,
+      "inputs": {
+        "emdash3_2.lp": "966ab76d16ff035dae32c4a5c9491ce4fa0af0ccbf3570957f19d5297d1e9048",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_negative_precomp_image.lp": "ccd4d826dd795712721140493d9b2a105fd1fa8f865900b4bb968acc55980536",
+        "native_precomp_composite_path.lp": "d2ace23d7f411024a43b68cc8cfdf09b91bb02323e4a1876e16bb9a328701733",
+        "native_precomp_image.lp": "a1acf7971c76b3cbbd04db23166543e13dfbbfad5e56c728d732d869bcf2c222"
+      }
+    },
+    {
+      "name": "composite-image",
+      "receipt": "20261115T095248Z-88e53b0f458f4bb6a3559611c6593ddf",
+      "outcome": "passed-fresh",
+      "wallSeconds": 118.97054672398372,
+      "childrenMaxRssKiB": 320708,
+      "inputs": {
+        "emdash3_2.lp": "966ab76d16ff035dae32c4a5c9491ce4fa0af0ccbf3570957f19d5297d1e9048",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_postpre_composite_image.lp": "cb2c4b10a27fd9065a616b90d41c0a674f9cfea40d37aa6a69fe99cd7a949ad6"
+      }
+    },
+    {
+      "name": "projection-induction",
+      "receipt": "20261115T104452Z-076bcd76462744158d28f190c5e345c9",
+      "outcome": "passed-fresh",
+      "wallSeconds": 102.17490560701117,
+      "childrenMaxRssKiB": 325120,
+      "inputs": {
+        "emdash3_2.lp": "97d165836131c75ce64d031b4e01fa92b80a714445e6fa7f2c85738a7e1b2b03",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_projection_point.lp": "43bff5026362ad1441d528c6f351bc3b3d10e7e0844c8e7b2d226c2b24386652"
+      }
+    }
+  ]
+}

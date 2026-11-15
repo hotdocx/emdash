@@ -1,0 +1,20 @@
+{
+  "qualification": "Exact source assemblies verified; this does not rerun the checker or change any mathematical execution outcome.",
+  "modesVerified": [
+    "negative-proof",
+    "composite-proof",
+    "projection-proof",
+    "unit-annotation-failure",
+    "unit-obj-failure",
+    "unit-dual-failure",
+    "generic-cancellation",
+    "native-cancellation-before",
+    "right-failure",
+    "generic-unstaged-failure",
+    "native-cancellation-with-views",
+    "native-fixed-target-failure",
+    "native-cancellation"
+  ],
+  "defaultMode": "native-cancellation",
+  "parentReplaySha256": "3cc7a53a4fbf3b948d09438bbb34ca83268a95c137b081f8ee0160d6dce758d0"
+}

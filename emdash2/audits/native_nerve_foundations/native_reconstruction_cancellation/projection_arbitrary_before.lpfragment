@@ -1,0 +1,49 @@
+/* Whole canonical projection data and its first-Hom object observation. */
+require open emdash.emdash3_2_cubical_square_total;
+
+symbol native_projection_sum [K A : Cat] (H : τ (Functor K (Functor_cart_cat A Cat_cart)))
+ : τ (Functor K Cat_cart)
+≔ @comp_cat_fapp0 K (Functor_cart_cat A Cat_cart) Cat_cart (Sigma_coeff_func A) H;
+
+symbol native_projection_map [K A : Cat] (H : τ (Functor K (Functor_cart_cat A Cat_cart)))
+ : τ (Functor (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K (@native_projection_sum K A H))) (@Sigma_cat (CoAbove2_cat K) (@Const_catd (CoAbove2_cat K) (TotalOp_cat A))))
+≔ @sigma_map_func (CoAbove2_cat K) (@TotalOp_catd K (@native_projection_sum K A H)) (@Const_catd (CoAbove2_cat K) (TotalOp_cat A))
+    (@strict_transfor (CoAbove2_cat K) Cat_cart (@TotalOp_catd K (@native_projection_sum K A H)) (@Const_catd (CoAbove2_cat K) (TotalOp_cat A))
+      (@TotalOp_funcd K (@native_projection_sum K A H) (@Const_catd K A) (@sigma_proj1_family_funcd K A H)));
+
+symbol native_projection_transport [K A : Cat] (H : τ (Functor K (Functor_cart_cat A Cat_cart)))
+ (x y : τ (Obj K)) (p : τ (Obj (Hom_cat K x y)))
+ : τ (Functor (@Sigma_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H x)) (@Sigma_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H y)))
+≔ @sigma_map_func A (@fapp0 K (Functor_cart_cat A Cat_cart) H x) (@fapp0 K (Functor_cart_cat A Cat_cart) H y)
+    (@strict_transfor A Cat_cart (@fapp0 K (Functor_cart_cat A Cat_cart) H x) (@fapp0 K (Functor_cart_cat A Cat_cart) H y)
+      (@fapp0 (Hom_cat K x y)
+        (Hom_cat (Functor_cart_cat A Cat_cart) (@fapp0 K (Functor_cart_cat A Cat_cart) H x) (@fapp0 K (Functor_cart_cat A Cat_cart) H y))
+        (@fapp1_func K (Functor_cart_cat A Cat_cart) H x y) p));
+
+symbol native_projection_hom [K A : Cat] (H : τ (Functor K (Functor_cart_cat A Cat_cart)))
+ (x y : τ (Obj K)) (u : τ (Obj (@Sigma_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H x)))) (v : τ (Obj (@Sigma_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H y)))) : Cat
+≔ Hom_cat (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K (@native_projection_sum K A H))) (Struct_sigma x u) (Struct_sigma y v);
+
+symbol native_projection_lhs [K A : Cat] (H : τ (Functor K (Functor_cart_cat A Cat_cart)))
+ (x y : τ (Obj K)) (u : τ (Obj (@Sigma_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H x)))) (v : τ (Obj (@Sigma_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H y)))) (f : τ (Obj (@native_projection_hom K A H x y u v)))
+ : τ (Obj (Hom_cat A (@sigma_obj_base A (@fapp0 K (Functor_cart_cat A Cat_cart) H y) v) (@sigma_obj_base A (@fapp0 K (Functor_cart_cat A Cat_cart) H x) u)))
+≔ sigma_Snd (@fapp0 (@native_projection_hom K A H x y u v)
+    (Hom_cat (@Sigma_cat (CoAbove2_cat K) (@Const_catd (CoAbove2_cat K) (TotalOp_cat A))) (fapp0 (@native_projection_map K A H) (Struct_sigma x u)) (fapp0 (@native_projection_map K A H) (Struct_sigma y v)))
+    (@fapp1_func (@Sigma_cat (CoAbove2_cat K) (@TotalOp_catd K (@native_projection_sum K A H))) (@Sigma_cat (CoAbove2_cat K) (@Const_catd (CoAbove2_cat K) (TotalOp_cat A))) (@native_projection_map K A H) (Struct_sigma x u) (Struct_sigma y v)) f);
+
+symbol native_projection_rhs [K A : Cat] (H : τ (Functor K (Functor_cart_cat A Cat_cart)))
+ (x y : τ (Obj K)) (u : τ (Obj (@Sigma_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H x)))) (v : τ (Obj (@Sigma_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H y)))) (f : τ (Obj (@native_projection_hom K A H x y u v)))
+ : τ (Obj (Hom_cat A (@sigma_obj_base A (@fapp0 K (Functor_cart_cat A Cat_cart) H y) v) (@sigma_obj_base A (@fapp0 K (Functor_cart_cat A Cat_cart) H x) u)))
+≔ @fapp0 (Hom_cat (@Sigma_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H y)) v (fapp0 (@native_projection_transport K A H x y (sigma_Fst f)) u))
+    (Hom_cat A (@sigma_obj_base A (@fapp0 K (Functor_cart_cat A Cat_cart) H y) v) (@sigma_obj_base A (@fapp0 K (Functor_cart_cat A Cat_cart) H x) u))
+    (@fapp1_func (@Sigma_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H y)) A (@Sigma_proj1_func A (@fapp0 K (Functor_cart_cat A Cat_cart) H y)) v
+      (fapp0 (@native_projection_transport K A H x y (sigma_Fst f)) u))
+    (sigma_Snd f);
+
+symbol native_projection_point_path [K A : Cat] (H : τ (Functor K (Functor_cart_cat A Cat_cart)))
+ (x y : τ (Obj K)) (u : τ (Obj (@Sigma_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H x)))) (v : τ (Obj (@Sigma_cat A (@fapp0 K (Functor_cart_cat A Cat_cart) H y)))) (f : τ (Obj (@native_projection_hom K A H x y u v)))
+ : τ (@= (Obj (Hom_cat A (@sigma_obj_base A (@fapp0 K (Functor_cart_cat A Cat_cart) H y) v) (@sigma_obj_base A (@fapp0 K (Functor_cart_cat A Cat_cart) H x) u))) (@native_projection_lhs K A H x y u v f) (@native_projection_rhs K A H x y u v f))
+≔ @sigma_ind _ _
+    (λ f : τ (Obj (@native_projection_hom K A H x y u v)), @= (Obj (Hom_cat A (@sigma_obj_base A (@fapp0 K (Functor_cart_cat A Cat_cart) H y) v) (@sigma_obj_base A (@fapp0 K (Functor_cart_cat A Cat_cart) H x) u)))
+      (@native_projection_lhs K A H x y u v f) (@native_projection_rhs K A H x y u v f))
+    (λ p a, @eq_refl (Obj (Hom_cat A (@sigma_obj_base A (@fapp0 K (Functor_cart_cat A Cat_cart) H y) v) (@sigma_obj_base A (@fapp0 K (Functor_cart_cat A Cat_cart) H x) u))) (@native_projection_lhs K A H x y u v (Struct_sigma p a))) f;

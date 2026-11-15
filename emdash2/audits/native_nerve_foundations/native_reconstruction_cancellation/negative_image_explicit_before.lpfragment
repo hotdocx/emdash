@@ -1,0 +1,23 @@
+/* Capped total-dual instance of the existing whole precomposition law.
+   Total duality reverses the Hom endpoints; its object projection retains
+   the original arrow data. No extra coherence witness is supplied. */
+require open emdash.native_precomp_image;
+flag "print_implicits" on;
+
+symbol native_negative_precomp_image_path [I A B : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor I (TotalOp_cat A)))
+ (v : τ (Obj A)) (p q : τ (Obj I)) (h : τ (Hom I p q))
+ (d : τ (Hom A v (@fapp0 I (TotalOp_cat A) G q)))
+ : τ (@= (Hom B (@fapp0 A B F v) (@fapp0 A B F (@fapp0 I (TotalOp_cat A) G p)))
+    (@fapp1_fapp0 A B F v (@fapp0 I (TotalOp_cat A) G p)
+      (@hom_precomp_along_fapp0 I (TotalOp_cat A) G v p q h d))
+    (@hom_precomp_along_fapp0 I (TotalOp_cat B)
+      (@comp_cat_fapp0 I (TotalOp_cat A) (TotalOp_cat B) (@TotalOp_func A B F) G)
+      (@fapp0 A B F v) p q h (@fapp1_fapp0 A B F v (@fapp0 I (TotalOp_cat A) G q) d)))
+≔
+begin
+  assume I A B F G v p q h d;
+  simplify;
+  refine @native_precomp_image_path I (TotalOp_cat A) (TotalOp_cat B)
+    (@TotalOp_func A B F) G v p q h d
+end;

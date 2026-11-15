@@ -1,0 +1,19 @@
+/* Apply unit cancellation to the exact native map and mapped-unit factor.
+   The remaining arrow stays at its original endpoints; no retyping at Z. */
+require open emdash.native_cancel_generic;
+require open emdash.native_cancel_right_data;
+
+symbol native_cancel_original_unit [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+
+ (r : τ (Obj (Hom_cat (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_recon_middle C x y x2 y2 u v a a2 b b2 alpha beta A theta) (fapp0 (@native_recon_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_cancel_right_target C x y x2 y2 u v a a2 b b2 alpha beta A theta)))))
+ : τ (@= (Obj (Hom_cat (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_recon_middle C x y x2 y2 u v a a2 b b2 alpha beta A theta) (fapp0 (@native_recon_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_cancel_right_target C x y x2 y2 u v a a2 b b2 alpha beta A theta))))
+    (@comp_fapp0 (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_recon_middle C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_recon_middle C x y x2 y2 u v a a2 b b2 alpha beta A theta) (fapp0 (@native_recon_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_cancel_right_target C x y x2 y2 u v a a2 b b2 alpha beta A theta)) r (@native_recon_left C x y x2 y2 u v a a2 b b2 alpha beta A theta)) r)
+≔ @native_comp_unit_congruence (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_recon_middle C x y x2 y2 u v a a2 b b2 alpha beta A theta) (fapp0 (@native_recon_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_cancel_right_target C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+    (@native_recon_left C x y x2 y2 u v a a2 b b2 alpha beta A theta) r
+    (@native_recon_left_unit_path C x y x2 y2 u v a a2 b b2 alpha beta A theta);

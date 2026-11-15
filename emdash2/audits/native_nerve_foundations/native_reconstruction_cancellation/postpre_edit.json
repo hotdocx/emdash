@@ -1,0 +1,7 @@
+{
+  "baseCoreSha256": "2d44d5b4563271d421eadffc0fe3ba275c45d3768fae15bfd0a8b7e7dd8d2c7e",
+  "candidateCoreSha256": "97d165836131c75ce64d031b4e01fa92b80a714445e6fa7f2c85738a7e1b2b03",
+  "anchor": "// The already-normalized identity-family presentation needs its own direct\n",
+  "insert": "postpre_image_view.lpfragment",
+  "qualification": "Composite-input instance of the independently derived image reading; owner controls and native unit use pending."
+}

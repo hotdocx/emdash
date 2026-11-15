@@ -1,0 +1,21 @@
+{
+  "baselineReceipt": "20261115T074349Z-0b57372532d5460bb842bb1d3b99c6a2",
+  "candidateReceipt": "20261115T121056Z-21318b8b375f4e37bda95c021c9cb88f",
+  "inputCount": 72,
+  "commonInputs": 70,
+  "changedCommonInputs": [],
+  "categories": {
+    "replaceable pattern variable": 178,
+    "unjoinable critical pair": 2219
+  },
+  "categoriesUnchanged": true,
+  "locationsUnchanged": true,
+  "termHeadsUnchanged": true,
+  "ruleFamiliesUnchanged": true,
+  "parserIssues": {},
+  "qualification": "Nearest native local scope, shared files byte-identical. Carry broader coupled evidence for unchanged sources. The broader log has six additional reports at two shared-owner locations and is not the nearest local warning baseline.",
+  "broaderScopeExtraReports": {
+    "emdash3_2_sigma_fibre_inclusion.lp:80": 2,
+    "native_const_source_graph_prefix.lp:281": 4
+  }
+}

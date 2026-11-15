@@ -1,0 +1,44 @@
+/* Reuse the actual mapped-unit value at the common native endpoint.
+   These are audit definitions and proofs, with no new core equations. */
+require open emdash.native_basechange_view_native;
+
+symbol native_cancel_boundary_conversion [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (@= (Obj (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)) (@native_recon_middle C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_recon_target C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔
+begin
+  assume C x y x2 y2 u v a a2 b b2 alpha beta A theta;
+  simplify;
+  refine @eq_refl _ _
+end;
+
+symbol native_cancel_left [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (Hom (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_recon_target C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_recon_target C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔ (@native_recon_left C x y x2 y2 u v a a2 b b2 alpha beta A theta);
+
+symbol native_cancel_left_unit [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (@= (Hom (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_recon_target C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_recon_target C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+    (@native_cancel_left C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@id (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_recon_target C x y x2 y2 u v a a2 b b2 alpha beta A theta)))
+≔
+begin
+  assume C x y x2 y2 u v a a2 b b2 alpha beta A theta;
+  simplify;
+  refine @native_recon_left_unit_path C x y x2 y2 u v a a2 b b2 alpha beta A theta
+end;

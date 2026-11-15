@@ -1,0 +1,36 @@
+/* Capped total-dual instance of the existing whole precomposition law.
+   Total duality reverses the Hom endpoints; its object projection retains
+   the original arrow data. No extra coherence witness is supplied. */
+require open emdash.native_precomp_image;
+
+// Proof opacity prevents re-elaborating J-derived proof internals after
+// specialization. The operational maps and the proved equation are unchanged.
+opaque symbol native_precomp_image_certificate [I A B : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor I A))
+ (v : τ (Obj A)) (p q : τ (Obj I)) (alpha : τ (Hom I p q))
+ (d : τ (Hom A (fapp0 G q) v))
+ : τ (@= (Hom B (fapp0 F (fapp0 G p)) (fapp0 F v))
+    (@fapp1_fapp0 A B F (fapp0 G p) v
+      (@hom_precomp_along_fapp0 I A G v p q alpha d))
+    (@hom_precomp_along_fapp0 I B (@comp_cat_fapp0 I A B F G)
+      (fapp0 F v) p q alpha (@fapp1_fapp0 A B F (fapp0 G q) v d)))
+≔ @native_precomp_image_path I A B F G v p q alpha d;
+
+
+symbol native_negative_precomp_image_path [I A B : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor I (TotalOp_cat A)))
+ (v : τ (Obj A)) (p q : τ (Obj I)) (h : τ (Hom I p q))
+ (d : τ (Hom A v (fapp0 G q)))
+ : τ (@= (Hom B (fapp0 F v) (fapp0 F (fapp0 G p)))
+    (@fapp1_fapp0 A B F v (fapp0 G p)
+      (@hom_precomp_along_fapp0 I (TotalOp_cat A) G v p q h d))
+    (@hom_precomp_along_fapp0 I (TotalOp_cat B)
+      (@comp_cat_fapp0 I (TotalOp_cat A) (TotalOp_cat B) (@TotalOp_func A B F) G)
+      (fapp0 F v) p q h (@fapp1_fapp0 A B F v (fapp0 G q) d)))
+≔
+begin
+  assume I A B F G v p q h d;
+  simplify;
+  refine @native_precomp_image_certificate I (TotalOp_cat A) (TotalOp_cat B)
+    (@TotalOp_func A B F) G v p q h d
+end;
