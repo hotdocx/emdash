@@ -1,0 +1,89 @@
+{
+  "receipt": "20261115T012408Z-2b48788e14614b46a3897c22c820d342",
+  "normalFormSha256": "161aad72f786503db0dd8106c7406232ba154ccf9d165fa57716184177956a3e",
+  "normalFormBytes": 1159217,
+  "variables": [
+    "C",
+    "x",
+    "y",
+    "x2",
+    "y2",
+    "u",
+    "v",
+    "a",
+    "a2",
+    "b",
+    "b2",
+    "alpha",
+    "beta",
+    "A",
+    "theta"
+  ],
+  "parts": {
+    "ambient": {
+      "bytes": 253,
+      "sha256": "840422e9490e4e391b3eb531f67ae14e7e6a71637c5033f504519705dd902090",
+      "head": "@Sigma_cat"
+    },
+    "from": {
+      "bytes": 201,
+      "sha256": "f45c296a91e2af4b47f1424430ab90f5c8ac8089f6789484487c49771fdb78d3",
+      "head": "@Struct_sigma"
+    },
+    "middle": {
+      "bytes": 144500,
+      "sha256": "7cd855c10273ed550350c99a3f938b8a9a7ed7da5102f98f6f2359b974b88ac7",
+      "head": "@fapp1_fapp0"
+    },
+    "to": {
+      "bytes": 17230,
+      "sha256": "eafde48d290c8db96007281b07b50bd843192f3398556654891ea08a5694d925",
+      "head": "@hom_precomp_along_fapp0"
+    },
+    "left": {
+      "bytes": 475421,
+      "sha256": "6fbee0d1c2478539892cd58c62133fdbaedbb5f238dc0b484515e7506eecdbfa",
+      "head": "@fapp1_fapp0"
+    },
+    "right": {
+      "bytes": 521546,
+      "sha256": "ec91f5d624f1ec67f44069d7196535dacba7f4877294adce505f5b24d1c9d3b5",
+      "head": "@fapp1_fapp0"
+    }
+  },
+  "rightAction": {
+    "source": {
+      "bytes": 35295,
+      "sha256": "9710083b4ac47fa5101682d2b6d3f757ab67a0454cd9ebdcf29c387352ff5515",
+      "head": "CoAbove2_cat"
+    },
+    "target": {
+      "bytes": 277,
+      "sha256": "659dba6340edc931dcae5ed4b747bf6fb096afdfa7fd95f559f9d812f79d84df",
+      "head": "CoAbove2_cat"
+    },
+    "functor": {
+      "bytes": 5517,
+      "sha256": "4031b5297aafbf200b1113dd195d82278b6d8640133ba127ce9c56a65f873565",
+      "head": "@fapp1_func"
+    },
+    "from": {
+      "bytes": 138981,
+      "sha256": "56f13949c4c92e1f3600bae9f3b7f0259a0f10e9dbb92cee20209f1deaf8ead9",
+      "head": "@hom_precomp_along_fapp0"
+    },
+    "to": {
+      "bytes": 6612,
+      "sha256": "c285699474843f91fc2e3ca3ddce4df37f0e95f5aa5bf8d0c0503e583c27fba8",
+      "head": "@Struct_sigma"
+    },
+    "arrow": {
+      "bytes": 334844,
+      "sha256": "2296e57287eecf7b5d66d68fdc07d548373d85ba31748269b862709c5bbc99d5",
+      "head": "@fapp1_fapp0"
+    }
+  },
+  "sameFunctor": true,
+  "unitEndpointAgreement": true,
+  "outerMiddleEqualsTarget": false
+}

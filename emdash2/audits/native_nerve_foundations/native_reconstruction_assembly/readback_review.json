@@ -1,0 +1,24 @@
+{
+  "receipt": "20261115T035945Z-804c9fe0c2fa4ab5a69b518a1cd56b6a",
+  "qualification": "Printed value syntax only; typing/proofs are checked separately by Lambdapi.",
+  "readbacks": [
+    {
+      "name": "map",
+      "samePrintedValueModuloBinders": true,
+      "expectedValueHash": "3e539cb9c27b8229bcfc7e6d3e0f0610ba181e33d0a0b8c471c0260c4eb1038e",
+      "actualValueHash": "3e539cb9c27b8229bcfc7e6d3e0f0610ba181e33d0a0b8c471c0260c4eb1038e"
+    },
+    {
+      "name": "argument",
+      "samePrintedValueModuloBinders": true,
+      "expectedValueHash": "312f55a44c34f25248953b4a1fa5dbb2b33c47051f3727cd8f02569fd6b15f4a",
+      "actualValueHash": "312f55a44c34f25248953b4a1fa5dbb2b33c47051f3727cd8f02569fd6b15f4a"
+    },
+    {
+      "name": "left",
+      "samePrintedValueModuloBinders": true,
+      "expectedValueHash": "d1313f21c6fbdddc576a13d95d6cb504f956beb2937341f6894d3c2035ed0f67",
+      "actualValueHash": "d1313f21c6fbdddc576a13d95d6cb504f956beb2937341f6894d3c2035ed0f67"
+    }
+  ]
+}

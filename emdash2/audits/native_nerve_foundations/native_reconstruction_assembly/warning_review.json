@@ -1,0 +1,15 @@
+{
+  "schema": "emdash-native-unit-assembly-warning-review-v1",
+  "comparisonReceipt": "20261115T012408Z-2b48788e14614b46a3897c22c820d342",
+  "controlsReceipt": "20261115T035945Z-804c9fe0c2fa4ab5a69b518a1cd56b6a",
+  "categories": {
+    "replaceable pattern variable": 178,
+    "unjoinable critical pair": 2219
+  },
+  "sameLocations": true,
+  "sameRuleFamilies": true,
+  "parserIssues": {},
+  "changedSharedInputs": [],
+  "authoredRules": [],
+  "review": "Only defined references, proofs and controls are added. All existing implementation and core bytes are unchanged; carry the parent 518-input qualification. The independent endpoint equation remains failed and required."
+}

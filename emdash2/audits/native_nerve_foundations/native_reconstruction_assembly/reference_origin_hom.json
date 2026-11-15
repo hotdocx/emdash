@@ -1,0 +1,19 @@
+{
+  "receipt": "20261115T012408Z-2b48788e14614b46a3897c22c820d342",
+  "normalFormSha256": "161aad72f786503db0dd8106c7406232ba154ccf9d165fa57716184177956a3e",
+  "staged": true,
+  "tailStaged": false,
+  "unitStaged": false,
+  "originalMapSha256": "4031b5297aafbf200b1113dd195d82278b6d8640133ba127ce9c56a65f873565",
+  "originalArgumentSha256": "56f13949c4c92e1f3600bae9f3b7f0259a0f10e9dbb92cee20209f1deaf8ead9",
+  "originalLeftSha256": "6fbee0d1c2478539892cd58c62133fdbaedbb5f238dc0b484515e7506eecdbfa",
+  "sourceSha256": "d438d457a982fe1c2f32ec4632b3ec87f81692d511f6f6fdd023479779e4d21b",
+  "boundarySha256": "ebd7333bed3f48c9f69955fd883cff5bbc70b424a1df36be689f7fd57b475521",
+  "facts": {
+    "sameWholeMapInBothFactors": true,
+    "mapTargetIsTotalDualOfAmbient": true,
+    "middleIsWholeMapObjectProjection": true,
+    "unitObjectIsRightMapSource": true
+  },
+  "boundary": "Actual first factor only; middle/target agreement is checked separately, not assumed."
+}

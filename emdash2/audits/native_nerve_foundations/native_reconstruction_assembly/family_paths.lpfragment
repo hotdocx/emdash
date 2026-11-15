@@ -1,0 +1,16 @@
+/* The exact reassociated family equation follows by opaque specialization. */
+require open emdash.emdash3_2;
+
+symbol native_recon_hom_reindex_path [K C : Cat] (F : τ (Functor K C)) (w : τ (Obj C))
+ : τ (@= (Functor K Cat_cart)
+    (@hom_ C K F w)
+    (@comp_cat_fapp0 K C Cat_cart (@hom_ C C (@id_func C) w) F))
+≔ @eq_refl _ _;
+
+symbol native_recon_hom_reindex_composite_path [K L C : Cat]
+ (F : τ (Functor L C)) (G : τ (Functor K L)) (w : τ (Obj C))
+ : τ (@= (Functor K Cat_cart)
+    (@hom_ C K (@comp_cat_fapp0 K L C F G) w)
+    (@comp_cat_fapp0 K L Cat_cart
+      (@comp_cat_fapp0 L C Cat_cart (@hom_ C C (@id_func C) w) F) G))
+≔ @native_recon_hom_reindex_path K C (@comp_cat_fapp0 K L C F G) w;

@@ -8,6 +8,20 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF actual mapped-unit assembly, 2026-11-14: [value-preserving proof staging](../emdash2/audits/native_nerve_foundations/native_reconstruction_assembly/README.md)
+now applies the generic unit comparison to the exact first factor of the
+native reconstruction. Opaque functor, Sigma-tail and unit-image definitions
+avoid the observed retyping failures without changing core rules or data.
+Typed constructor readback and filler retention pass; printed map/argument/
+first-factor values agree modulo bound names. The 71-input scope passes in
+202.584s / 1,052,784 KiB with unchanged shared sources and warning families;
+carry the parent 518-input evidence. The independent H[t]≐Z endpoint equation
+still fails (201.968s), so cancellation in the original composite is not yet
+qualified. Next compare whole base-change/precomposition actions and combine
+with the retained Sigma-action proof. No new axioms, operational proof
+payloads or production changes are introduced. Degeneracy/integration gates
+remain open.
+
 NF contextual Sigma action, 2026-11-14: the [whole action comparison](../emdash2/audits/native_nerve_foundations/sigma_map_context/README.md)
 uses the proved incoming endpoint pair through an arbitrary displayed map.
 Guarded proof-time forms of the existing endpoint/object/whole-Hom equations

@@ -1,0 +1,15 @@
+/* Form the original Sigma tail before F[p] projects to a native side arrow. */
+require open emdash.emdash3_2;
+
+symbol native_recon_tail_staged [K C : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K))
+ (u : τ (Hom C w (fapp0 F x))) (z : τ (Hom C w (fapp0 F y)))
+ (p : τ (Hom K x y))
+ (alpha : τ (Hom (Hom_cat C w (fapp0 F y))
+    (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F y) w (fapp0 F x) u
+      (@fapp1_fapp0 K C F x y p)) z))
+ : τ (Obj (Hom_cat (TotalOp_cat (@Sigma_cat K (@hom_ C K F w)))
+    (Struct_sigma y z) (Struct_sigma x u)))
+≔ @native_total_arrow_read (@Sigma_cat K (@hom_ C K F w))
+    (Struct_sigma x u) (Struct_sigma y z)
+    (@sigma_arrow K (@hom_ C K F w) x y u z p alpha);
