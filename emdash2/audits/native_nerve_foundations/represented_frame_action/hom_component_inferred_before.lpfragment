@@ -1,0 +1,33 @@
+/* Next Hom of the existing whole represented-component comparison. */
+require open emdash.native_strict_curve_naturality;
+
+symbol native_hom_component_curve [A B : Cat] (F : τ (Functor B A))
+ (Y X : τ (Obj A)) (b : τ (Obj B))
+ : τ (Functor (Hom_cat A X Y)
+    (Functor_cart_cat (Hom_cat A Y (fapp0 F b)) (Hom_cat A X (fapp0 F b))))
+≔ @comp_cat_fapp0 _ _ _
+    (@Functor_cart_component_func B Cat_cart (@hom_ A B F Y) (@hom_ A B F X) b)
+    (@hom_int_precomp_tele_func A B F Y X);
+
+symbol native_hom_component_identity [A B : Cat] (F : τ (Functor B A))
+ (Y X : τ (Obj A)) (b : τ (Obj B))
+ : τ (@StrictTransfor (Hom_cat A X Y)
+    (Functor_cart_cat (Hom_cat A Y (fapp0 F b)) (Hom_cat A X (fapp0 F b)))
+    (@native_hom_component_curve A B F Y X b)
+    (@hom_precomp_along_tele_func A A (@id_func A) (fapp0 F b) X Y))
+≔ @id (Functor_cart_cat (Hom_cat A X Y)
+    (Functor_cart_cat (Hom_cat A Y (fapp0 F b)) (Hom_cat A X (fapp0 F b))))
+    (@native_hom_component_curve A B F Y X b);
+
+symbol native_hom_component_higher_path [A B : Cat] (F : τ (Functor B A))
+ (Y X : τ (Obj A)) (b : τ (Obj B)) (p q : τ (Hom A X Y))
+ : τ (@= (Functor (Hom_cat (Hom_cat A X Y) p q)
+    (Hom_cat (Functor_cart_cat (Hom_cat A Y (fapp0 F b)) (Hom_cat A X (fapp0 F b)))
+      (fapp0 (@native_hom_component_curve A B F Y X b) p)
+      (fapp0 (@native_hom_component_curve A B F Y X b) q)))
+    (@fapp1_func _ _ (@native_hom_component_curve A B F Y X b) p q)
+    (@fapp1_func _ _ (@hom_precomp_along_tele_func A A (@id_func A) (fapp0 F b) X Y) p q))
+≔ @native_strict_naturality_hom_path _ _
+    (@native_hom_component_curve A B F Y X b)
+    (@hom_precomp_along_tele_func A A (@id_func A) (fapp0 F b) X Y)
+    (@native_hom_component_identity A B F Y X b) p q;

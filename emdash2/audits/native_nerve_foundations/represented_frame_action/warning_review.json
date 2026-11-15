@@ -1,0 +1,16 @@
+{
+  "baselineReceipt": "20261115T182439Z-bfa2118ecab94bfabcf326f0ea63aeb1",
+  "candidateReceipt": "20261115T183922Z-f90790267b984ba5a2de60be5dfbc9c4",
+  "insertedBeforeLine": 17222,
+  "lineDelta": 19,
+  "categories": {
+    "replaceable pattern variable": 176,
+    "unjoinable critical pair": 2109
+  },
+  "categoriesEqual": true,
+  "locationsEqualAfterSourceMapping": true,
+  "termHeadsEqual": true,
+  "ruleFamiliesEqual": true,
+  "parserIssues": {},
+  "boundary": "Diagnostic inventory, not a global confluence certificate. The baseline stops in the missing projection comparison; the candidate completes the whole frame-Hom consumer."
+}

@@ -1,0 +1,27 @@
+/* Next Hom of precomposition evaluation, retaining both original maps. */
+require open emdash.native_hom_component_higher;
+require open emdash.native_transfor_hom_congruence;
+
+symbol native_precomp_eval_identity [C : Cat] (X Y Z : τ (Obj C))
+ (v : τ (Hom C Y Z))
+ : τ (@StrictTransfor (Hom_cat C X Y) (Hom_cat C X Z)
+    (@nerve_precomp_evaluation_func C X Y Z v)
+    (@hom_postcomp_func C C (@id_func C) X Y Z v))
+≔ @id (Functor_cart_cat (Hom_cat C X Y) (Hom_cat C X Z))
+    (@nerve_precomp_evaluation_func C X Y Z v);
+
+symbol native_precomp_eval_identity_path [C : Cat] (X Y Z : τ (Obj C))
+ (v : τ (Hom C Y Z))
+ : τ (@= (@Transf (Hom_cat C X Y) (Hom_cat C X Z) (@nerve_precomp_evaluation_func C X Y Z v) (@hom_postcomp_func C C (@id_func C) X Y Z v)) (@id (Functor_cat (Hom_cat C X Y) (Hom_cat C X Z)) (@nerve_precomp_evaluation_func C X Y Z v)) (@id (Functor_cat (Hom_cat C X Y) (Hom_cat C X Z)) (@hom_postcomp_func C C (@id_func C) X Y Z v)))
+≔ @eq_refl _ _;
+
+symbol native_precomp_eval_higher_path [C : Cat] (X Y Z : τ (Obj C))
+ (v : τ (Hom C Y Z)) (a b : τ (Hom C X Y))
+ : τ (@= (Functor (Hom_cat (Hom_cat C X Y) a b)
+    (Hom_cat (Hom_cat C X Z)
+      (fapp0 (@nerve_precomp_evaluation_func C X Y Z v) a)
+      (fapp0 (@nerve_precomp_evaluation_func C X Y Z v) b)))
+    (@fapp1_func (Hom_cat C X Y) (Hom_cat C X Z) (@nerve_precomp_evaluation_func C X Y Z v) a b)
+    (@fapp1_func (Hom_cat C X Y) (Hom_cat C X Z) (@hom_postcomp_func C C (@id_func C) X Y Z v) a b))
+≔ @native_transfor_hom_congruence (Hom_cat C X Y) (Hom_cat C X Z) (@nerve_precomp_evaluation_func C X Y Z v) (@hom_postcomp_func C C (@id_func C) X Y Z v)
+    (@id (Functor_cat (Hom_cat C X Y) (Hom_cat C X Z)) (@nerve_precomp_evaluation_func C X Y Z v)) (@id (Functor_cat (Hom_cat C X Y) (Hom_cat C X Z)) (@hom_postcomp_func C C (@id_func C) X Y Z v)) (@native_precomp_eval_identity_path C X Y Z v) a b;

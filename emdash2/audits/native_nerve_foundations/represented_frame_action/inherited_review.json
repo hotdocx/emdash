@@ -1,0 +1,17 @@
+{
+  "baselineReceipt": "20261115T163624Z-257b31856c40405aa33cbfee5fb1ecb5",
+  "candidateReceipt": "20261115T191707Z-61c9d4ca877e48aa9a8d2f232d2aceae",
+  "inputCount": 104,
+  "changedInputs": [
+    "emdash3_2.lp"
+  ],
+  "categories": {
+    "replaceable pattern variable": 178,
+    "unjoinable critical pair": 2219
+  },
+  "categoriesEqual": true,
+  "locationsEqualAfterSourceMapping": true,
+  "termHeadsEqual": true,
+  "ruleFamiliesEqual": true,
+  "parserIssues": {}
+}

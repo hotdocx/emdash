@@ -1,0 +1,18 @@
+require open emdash.native_precomp_eval_exact;
+flag "print_implicits" on;
+flag "print_domains" off;
+print native_precomp_eval_exact_action_path;
+
+/* source identity action and its ordinary Hom reading. */
+compute λ C : Cat, λ X : τ (Obj C), λ Y : τ (Obj C), λ Z : τ (Obj C), λ v : τ (Hom C Y Z), λ a : τ (Hom C X Y), λ b : τ (Hom C X Y),
+ @tapp1_func (Hom_cat C X Y) (Hom_cat C X Z) (@nerve_precomp_evaluation_func C X Y Z v) (@hom_postcomp_func C C (@id_func C) X Y Z v) a b (@id (Functor_cat (Hom_cat C X Y) (Hom_cat C X Z)) (@nerve_precomp_evaluation_func C X Y Z v));
+compute λ C : Cat, λ X : τ (Obj C), λ Y : τ (Obj C), λ Z : τ (Obj C), λ v : τ (Hom C Y Z), λ a : τ (Hom C X Y), λ b : τ (Hom C X Y),
+ @fapp1_func (Hom_cat C X Y) (Hom_cat C X Z) (@nerve_precomp_evaluation_func C X Y Z v) a b;
+assert [C : Cat] (X Y Z : τ (Obj C)) (v : τ (Hom C Y Z)) (a b : τ (Hom C X Y)) ⊢ @tapp1_func (Hom_cat C X Y) (Hom_cat C X Z) (@nerve_precomp_evaluation_func C X Y Z v) (@hom_postcomp_func C C (@id_func C) X Y Z v) a b (@id (Functor_cat (Hom_cat C X Y) (Hom_cat C X Z)) (@nerve_precomp_evaluation_func C X Y Z v)) ≡ @fapp1_func (Hom_cat C X Y) (Hom_cat C X Z) (@nerve_precomp_evaluation_func C X Y Z v) a b;
+
+/* target identity action and its ordinary Hom reading. */
+compute λ C : Cat, λ X : τ (Obj C), λ Y : τ (Obj C), λ Z : τ (Obj C), λ v : τ (Hom C Y Z), λ a : τ (Hom C X Y), λ b : τ (Hom C X Y),
+ @tapp1_func (Hom_cat C X Y) (Hom_cat C X Z) (@nerve_precomp_evaluation_func C X Y Z v) (@hom_postcomp_func C C (@id_func C) X Y Z v) a b (@id (Functor_cat (Hom_cat C X Y) (Hom_cat C X Z)) (@hom_postcomp_func C C (@id_func C) X Y Z v));
+compute λ C : Cat, λ X : τ (Obj C), λ Y : τ (Obj C), λ Z : τ (Obj C), λ v : τ (Hom C Y Z), λ a : τ (Hom C X Y), λ b : τ (Hom C X Y),
+ @fapp1_func (Hom_cat C X Y) (Hom_cat C X Z) (@hom_postcomp_func C C (@id_func C) X Y Z v) a b;
+assert [C : Cat] (X Y Z : τ (Obj C)) (v : τ (Hom C Y Z)) (a b : τ (Hom C X Y)) ⊢ @tapp1_func (Hom_cat C X Y) (Hom_cat C X Z) (@nerve_precomp_evaluation_func C X Y Z v) (@hom_postcomp_func C C (@id_func C) X Y Z v) a b (@id (Functor_cat (Hom_cat C X Y) (Hom_cat C X Z)) (@hom_postcomp_func C C (@id_func C) X Y Z v)) ≡ @fapp1_func (Hom_cat C X Y) (Hom_cat C X Z) (@hom_postcomp_func C C (@id_func C) X Y Z v) a b;

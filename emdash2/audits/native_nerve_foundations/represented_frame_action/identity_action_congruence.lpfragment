@@ -1,0 +1,12 @@
+/* Proof congruence for the existing off-diagonal action on transformations. */
+require open emdash.emdash3_2;
+
+opaque symbol native_transfor_hom_congruence [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon xi : τ (@Transf A B F G))
+ (p : τ (@= (@Transf A B F G) epsilon xi)) (x y : τ (Obj A))
+ : τ (@= (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y)))
+    (@tapp1_func A B F G x y epsilon) (@tapp1_func A B F G x y xi))
+≔ @eq_ap (@Transf A B F G)
+    (Functor (Hom_cat A x y) (Hom_cat B (fapp0 F x) (fapp0 G y)))
+    (λ eta : τ (@Transf A B F G), @tapp1_func A B F G x y eta)
+    epsilon xi p;

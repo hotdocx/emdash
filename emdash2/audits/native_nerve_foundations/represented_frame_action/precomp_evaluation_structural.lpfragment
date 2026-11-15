@@ -1,0 +1,12 @@
+/* Consumer of the explicitly declared generic first-Hom evaluation coherence. */
+require open emdash.native_hom_component_higher;
+
+symbol native_precomp_eval_higher_path [C : Cat] (X Y Z : τ (Obj C))
+ (v : τ (Hom C Y Z)) (a b : τ (Hom C X Y))
+ : τ (@= (Functor (Hom_cat (Hom_cat C X Y) a b)
+    (Hom_cat (Hom_cat C X Z)
+      (fapp0 (@nerve_precomp_evaluation_func C X Y Z v) a)
+      (fapp0 (@nerve_precomp_evaluation_func C X Y Z v) b)))
+    (@fapp1_func (Hom_cat C X Y) (Hom_cat C X Z) (@nerve_precomp_evaluation_func C X Y Z v) a b)
+    (@fapp1_func (Hom_cat C X Y) (Hom_cat C X Z) (@hom_postcomp_func C C (@id_func C) X Y Z v) a b))
+≔ @eq_refl _ _;

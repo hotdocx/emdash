@@ -1,0 +1,13 @@
+require open emdash.native_rep_frame_hom;
+flag "print_implicits" on;
+flag "print_domains" off;
+compute λ K : Cat, λ C : Cat, λ F : τ (Functor K C), λ x : τ (Obj C), λ y : τ (Obj C), λ k : τ (Obj K), λ v : τ (Hom C y (fapp0 F k)), λ a : τ (Hom C x y), λ b : τ (Hom C x y), λ alpha : τ (Hom (Hom_cat C x y) a b),
+ fapp0 (@native_rep_frame K C F x y k v) a;
+type λ K : Cat, λ C : Cat, λ F : τ (Functor K C), λ x : τ (Obj C), λ y : τ (Obj C), λ k : τ (Obj K), λ v : τ (Hom C y (fapp0 F k)), λ a : τ (Hom C x y), λ b : τ (Hom C x y), λ alpha : τ (Hom (Hom_cat C x y) a b),
+ fapp0 (@native_frame_hom_vertical K C F x y k v a b) alpha;
+compute λ K : Cat, λ C : Cat, λ F : τ (Functor K C), λ x : τ (Obj C), λ y : τ (Obj C), λ k : τ (Obj K), λ v : τ (Hom C y (fapp0 F k)), λ a : τ (Hom C x y), λ b : τ (Hom C x y), λ alpha : τ (Hom (Hom_cat C x y) a b),
+ fapp0 (@native_frame_hom_vertical K C F x y k v a b) alpha;
+type λ K : Cat, λ C : Cat, λ F : τ (Functor K C), λ x : τ (Obj C), λ y : τ (Obj C), λ k : τ (Obj K), λ v : τ (Hom C y (fapp0 F k)), λ a : τ (Hom C x y), λ b : τ (Hom C x y), λ alpha : τ (Hom (Hom_cat C x y) a b),
+ @sigma_arrow K (@hom_ C K F x) k k (fapp0 (@hom_postcomp_func C C (@id_func C) x y (fapp0 F k) v) a) (fapp0 (@hom_postcomp_func C C (@id_func C) x y (fapp0 F k) v) b) (@id K k) (@fapp1_fapp0 (Hom_cat C x y) (Hom_cat C x (fapp0 F k)) (@hom_postcomp_func C C (@id_func C) x y (fapp0 F k) v) a b alpha);
+compute λ K : Cat, λ C : Cat, λ F : τ (Functor K C), λ x : τ (Obj C), λ y : τ (Obj C), λ k : τ (Obj K), λ v : τ (Hom C y (fapp0 F k)), λ a : τ (Hom C x y), λ b : τ (Hom C x y), λ alpha : τ (Hom (Hom_cat C x y) a b),
+ @sigma_arrow K (@hom_ C K F x) k k (fapp0 (@hom_postcomp_func C C (@id_func C) x y (fapp0 F k) v) a) (fapp0 (@hom_postcomp_func C C (@id_func C) x y (fapp0 F k) v) b) (@id K k) (@fapp1_fapp0 (Hom_cat C x y) (Hom_cat C x (fapp0 F k)) (@hom_postcomp_func C C (@id_func C) x y (fapp0 F k) v) a b alpha);

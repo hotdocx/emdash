@@ -1,0 +1,12 @@
+/* Evaluation of the actual whole frame-Hom comparison, before constructor readback. */
+require open emdash.native_rep_frame_hom;
+require open emdash.native_functor_value_congruence;
+
+symbol native_rep_frame_exact_cell_path [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ : τ (@= (Obj (Hom_cat (@Sigma_cat K (@hom_ C K F x)) (fapp0 (@native_rep_frame K C F x y k v) a) (fapp0 (@native_rep_frame K C F x y k v) b)))
+    (@fapp0 (Hom_cat (Hom_cat C x y) a b) (Hom_cat (@Sigma_cat K (@hom_ C K F x)) (fapp0 (@native_rep_frame K C F x y k v) a) (fapp0 (@native_rep_frame K C F x y k v) b)) (@fapp1_func (Hom_cat C x y) (@Sigma_cat K (@hom_ C K F x)) (@native_rep_frame K C F x y k v) a b) alpha)
+    (@fapp0 (Hom_cat (Hom_cat C x y) a b) (Hom_cat (@Sigma_cat K (@hom_ C K F x)) (fapp0 (@native_rep_frame K C F x y k v) a) (fapp0 (@native_rep_frame K C F x y k v) b)) (@native_frame_hom_vertical K C F x y k v a b) alpha))
+≔ @native_functor_value_congruence (Hom_cat (Hom_cat C x y) a b) (Hom_cat (@Sigma_cat K (@hom_ C K F x)) (fapp0 (@native_rep_frame K C F x y k v) a) (fapp0 (@native_rep_frame K C F x y k v) b)) (@fapp1_func (Hom_cat C x y) (@Sigma_cat K (@hom_ C K F x)) (@native_rep_frame K C F x y k v) a b) (@native_frame_hom_vertical K C F x y k v a b)
+    (@native_rep_frame_hom_path K C F x y k v a b) alpha;

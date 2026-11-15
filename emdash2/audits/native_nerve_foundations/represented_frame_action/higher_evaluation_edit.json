@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "baseCoreSha256": "966ab76d16ff035dae32c4a5c9491ce4fa0af0ccbf3570957f19d5297d1e9048",
+  "candidateCoreSha256": "01bab9aff77018a2f30657ce51a763b2b4aa01b03fedcf174a95ba71ca056553",
+  "anchor": "// Whole Cartesian component of represented precomposition. Keep the\n",
+  "insert": "higher_evaluation.lpfragment"
+}

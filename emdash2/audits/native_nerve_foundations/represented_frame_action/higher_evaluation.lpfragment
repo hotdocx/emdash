@@ -1,0 +1,18 @@
+// Explicit first-Hom coherence of the preceding whole evaluation comparison.
+// This compares complete maps; neither runtime head expands into the other.
+// The component evaluator retains its actual inclusion and endpoint data.
+// This is declared generic Hom/evaluation structure, not a nerve inverse law.
+// lhs-audit: keep Cat_cat -- composition of the actual whole Hom maps.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _
+      (@tapp0_func $U $V $L $M $g)
+      (@fapp1_func _ _ (Functor_cart_include $U0 $V0) $L0 $M0))
+    (@hom_precomp_along_tele_fapp1_func $A $A (@id Cat_cat $A) $Z $X $Y $a $b)
+  ≡ @hom_postcomp_fapp1_func $A1 $A1 (@id Cat_cat $A1) $X1 $Y1 $Z1 $g1 $a1 $b1
+  ↪ [ $A1 ≡ $A; $X1 ≡ $X; $Y1 ≡ $Y; $Z1 ≡ $Z;
+      $g1 ≡ $g; $a1 ≡ $a; $b1 ≡ $b;
+      $U ≡ Hom_cat $A $Y $Z; $V ≡ Hom_cat $A $X $Z;
+      $U0 ≡ $U; $V0 ≡ $V;
+      $L ≡ @hom_precomp_along_func $A $A (@id Cat_cat $A) $Z $X $Y $a;
+      $M ≡ @hom_precomp_along_func $A $A (@id Cat_cat $A) $Z $X $Y $b;
+      $L0 ≡ $L; $M0 ≡ $M ];

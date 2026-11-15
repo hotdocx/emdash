@@ -1,0 +1,26 @@
+/* Actual higher-cell image of the represented frame. */
+require open emdash.native_rep_frame_hom;
+require open emdash.native_rep_basechange_negative;
+require open emdash.native_functor_value_congruence;
+
+symbol native_rep_frame_cell_path [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ : τ (@= (Obj (Hom_cat (@Sigma_cat K (@hom_ C K F x)) (fapp0 (@native_rep_frame K C F x y k v) a) (fapp0 (@native_rep_frame K C F x y k v) b)))
+    (@fapp1_fapp0 (Hom_cat C x y) (@Sigma_cat K (@hom_ C K F x)) (@native_rep_frame K C F x y k v) a b alpha)
+    (@sigma_arrow K (@hom_ C K F x) k k (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v) (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y b v) (@id K k) (@fapp1_fapp0 (Hom_cat C x y) (Hom_cat C x (fapp0 F k)) (@hom_postcomp_func C C (@id_func C) x y (fapp0 F k) v) a b alpha)))
+≔ @native_functor_value_congruence (Hom_cat (Hom_cat C x y) a b) (Hom_cat (@Sigma_cat K (@hom_ C K F x)) (fapp0 (@native_rep_frame K C F x y k v) a) (fapp0 (@native_rep_frame K C F x y k v) b))
+    (@fapp1_func (Hom_cat C x y) (@Sigma_cat K (@hom_ C K F x)) (@native_rep_frame K C F x y k v) a b) (@native_frame_hom_vertical K C F x y k v a b) (@native_rep_frame_hom_path K C F x y k v a b) alpha;
+
+symbol native_rep_negative_frame_cell_path [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ : τ (@= (Hom (TotalOp_cat (@Sigma_cat K (@hom_ C K F x))) (fapp0 (@native_rep_negative_frame K C F x y k v) b) (fapp0 (@native_rep_negative_frame K C F x y k v) a))
+    (@fapp1_fapp0 (TotalOp_cat (Hom_cat C x y)) (TotalOp_cat (@Sigma_cat K (@hom_ C K F x))) (@native_rep_negative_frame K C F x y k v) b a alpha)
+    (@sigma_arrow K (@hom_ C K F x) k k (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v) (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y b v) (@id K k) (@fapp1_fapp0 (Hom_cat C x y) (Hom_cat C x (fapp0 F k)) (@hom_postcomp_func C C (@id_func C) x y (fapp0 F k) v) a b alpha)))
+≔
+begin
+  assume K C F x y k v a b alpha;
+  simplify;
+  refine @native_rep_frame_cell_path K C F x y k v a b alpha
+end;

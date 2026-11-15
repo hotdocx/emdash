@@ -496,6 +496,18 @@ unreduced printed residual.
 
 ### Selected primitive boundary
 
+User clarification, 2026-11-15: generic higher-action coherence and a whole
+native negative-index internalization may be declared core interfaces with
+projection ladders. Operational data must not acquire equality-proof or
+separately supplied laxity arguments. The remaining action checks qualify
+compatibility and retained higher computation; they do not reimpose a demand
+to derive the selected native-arrow eta from the lower Sigma/Homd rules.
+The dimension-recursive nerve comparisons remain derived. The first concrete
+[Hom/evaluation candidate](../emdash2/audits/native_nerve_foundations/represented_frame_action/README.md)
+adds a whole first-Hom comparison for fixed-input precomposition evaluation;
+its whole frame-action consumer, coupled nerve scope and inherited fibre-image
+scope pass. Explicit Sigma-constructor readback remains open.
+
 The [index-Hom audit](../emdash2/audits/native_nerve_foundations/cube_structural_eta/index_homs/README.md) additionally declares a proof-side discrete-source
 mapping eta: actual source Path(A), A set-truncated, and equality of complete
 object values reconstruct equality of strict functors. The full semicubical
