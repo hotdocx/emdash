@@ -13,7 +13,7 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
-NF original target endpoint, 2026-11-15: the [represented-frame continuation](../emdash2/audits/native_nerve_foundations/represented_frame_action/README.md)
+NF original endpoints, 2026-11-15: the [represented-frame continuation](../emdash2/audits/native_nerve_foundations/represented_frame_action/README.md)
 closes the explicit positive/total-dual Sigma constructor readbacks, derives
 precomposition on an incoming Sigma arrow, and proves the formula for the
 actual original target Z. The retained intrinsic fibre image now agrees with
@@ -26,9 +26,13 @@ The 128-input local scope passes in 329.341s / 1,182,096 KiB. The 577-input
 coupled scope passes in 379.535s / 1,462,468 KiB, retaining all inputs from both
 prior 550- and 104-input scopes, all six higher-data normal forms and mapped
 warnings. Both use 2GiB; only the copied core changes among shared inputs.
-The original source image, right-factor/higher-cell reconstruction, whole
-negative-index U_t, degeneracies and production/frontend integration remain
-open. The checked negative represented frame is not the whole U_t interface.
+The original source image is now independently proved as `(b2,beta)`;
+its typed changed-filler control passes (127 inputs, 419.716s / 1,147,736 KiB).
+This proof-only extension preserves the coupled core/shared sources and local
+warnings. Both endpoint images are therefore qualified. The right-factor and
+full higher-cell reconstruction, whole negative-index U_t, degeneracies and
+production/frontend integration remain open. The checked negative represented
+frame is not the whole U_t interface.
 
 NF intrinsic fibre image, 2026-11-15: [strict v-naturality and fixed-index evaluation](../emdash2/audits/native_nerve_foundations/intrinsic_fibre_linearity/README.md)
 derive the actual point equation fdapp1(FF,p,α) ≐ FF[y][α] ∘ λ_FF(p,u),

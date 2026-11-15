@@ -1,0 +1,32 @@
+/* The actual canonical source image, with the original source pair retained. */
+require open emdash.native_endpoint_target_close;
+
+symbol native_original_source_value [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (Obj (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)))
+≔ (@Struct_sigma (Obj (Hom_cat C y y2)) (λ f, Obj (Hom_cat (Hom_cat C x y2) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x y u f) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x x2 a2 v))) b2 beta);
+
+symbol native_right_source_image_value [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (Obj (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta)))
+≔ (fapp0 (@native_right_map C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta));
+
+symbol native_right_source_endpoint_path [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (@= (Obj (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta))) (@native_right_source_image_value C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_original_source_value C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔ @eq_refl (Obj (TotalOp_cat (@native_recon_ambient C x y x2 y2 u v a a2 b b2 alpha beta A theta))) (@native_right_source_image_value C x y x2 y2 u v a a2 b b2 alpha beta A theta);

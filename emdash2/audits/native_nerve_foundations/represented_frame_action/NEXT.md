@@ -1,4 +1,4 @@
-# Next: source image, original higher cell and whole negative index
+# Next: original higher cell and whole negative index
 
 The positive and total-dual represented-frame constructor computations now
 pass, as does precomposition on an arbitrary incoming Sigma arrow. The actual
@@ -9,13 +9,12 @@ unchanged. Selected core: `5cbcefe6…`, with the one structural first-Hom
 evaluation contract and the independently derived capped postcomposition
 view. No operational equality or laxity witness was added.
 
-Next inspect the actual source of `native_right_hom`: the image of
-`native_sigma_actual_source` under `native_right_map`. Compare it with the
-original source pair `(b2,beta)`, using the canonical identity input and the
-existing intrinsic-cell/constructor projections. Do not infer this from the
-target endpoint comparison.
+The source image is now independently checked: `native_right_map` sends
+`native_sigma_actual_source` to the exact original pair `(b2,beta)`. The typed
+changed-filler control rejects an unrelated beta replacement. The source and
+target comparisons concern images, not an equality of their preimages.
 
-Then revisit the existing paired whole-Hom action and original raw right
+Next revisit the existing paired whole-Hom action and original raw right
 factor. Preserve their original carriers and all moving-cell data. In
 particular, do not impose the earlier unsupported preimage condition
 `t = S[e]`; only the required images through H have been compared. No
@@ -32,10 +31,30 @@ must remain derived. The current negative-frame result is not U_t.
 
 Qualification should exercise the actual original moving cell and the chosen
 whole interface, with no equality-proof payloads in data constructors. Keep
-source-image, original-right-factor, moving-cell and whole-index obligations
-distinct. Required degeneracies and production/frontend integration follow.
+original-right-factor, moving-cell and whole-index obligations distinct. Required degeneracies and production/frontend integration follow.
 
 For elaboration, the selected constructor proofs stage the common carrier and
 both actual values as transparent definitions. The normal forms agree at the
 claimed readbacks; the earlier inline versions failed typing. Keep those
 failures as authoring diagnostics. No new primitive carrier or cast is needed.
+
+## Whole-index shape to review before further raw expansion
+
+There is a concrete candidate using existing operators. Write O=TotalOp,
+J for the native Hom index and D for the ordinary target Hom category. If
+chi : Transf(F,G) is the actual native whole comparison over J, then
+
+```text
+U_t = tapp1_at_transf(O(chi),t)
+    : Functord(hom_{O(J)}(t,-), hom_{O(D)}(G[t],O(F)[-])).
+```
+
+Its h-component has the required type
+`O(Hom_J(h,t)) -> O(Hom_D(F[h],G[t]))`. The existing TotalOp_transf projection
+uses the original post/left action, giving `G[delta] ∘ chi[h]` on objects.
+This is a conditional type outline, not an implemented native U_t. Check the
+actual lax/oplax profile, whole family comparisons and native construction of
+chi. It must be extracted from the native data, not supplied as a new argument
+or obtained circularly from the opaque index being reconstructed. Review the
+existing native-arrow/comma and Hom owners before adding any structure; a
+general comma library is not a prerequisite for this consumer.

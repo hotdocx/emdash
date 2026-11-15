@@ -1,7 +1,7 @@
-# Represented-frame action and original target endpoint
+# Represented-frame action and original endpoints
 
-Status: qualified non-library constructor/precomposition computation and original
-target endpoint closure, 2026-11-15. Full higher reconstruction remains open.
+Status: qualified non-library constructor/precomposition computation and both
+original endpoints, 2026-11-15. Full higher reconstruction remains open.
 These are non-library audit sources, not production promotion.
 Parent: [intrinsic fibre image](../intrinsic_fibre_linearity/README.md).
 
@@ -139,13 +139,38 @@ The inline `frame_cell*`, `frame_precomp_before` and earlier `negative_cell*`
 attempts remain replayable failed authoring/proof routes. They are superseded
 by the selected staged definitions, not silently counted as successful tests.
 
+## Original source endpoint
+
+`source_endpoint.lpfragment` now proves the other actual image:
+
+```text
+(H ∘ O(S))[canonical identity input] ≐ (b2,beta).
+```
+
+The expected pair is copied from the original outer composition, with its
+source/log pin retained in `source_endpoint_origin.json`. It is not inferred
+from the target comparison. The 126-input source proof passes in 322.409s /
+1,129,596 KiB (`20261115T221009Z-50aa87002786410eb7de1d7312636a43`). The
+127-input control scope independently types an unrelated same-carrier filler
+before rejecting its substitution; it passes in 419.716s / 1,147,736 KiB
+(`20261115T223842Z-d63e69602fca4f7f9557bde44c023a70`).
+
+These are proof-only additions on the same qualified core. Shared source
+hashes and the local 2,219 / 178 warning inventory are unchanged; carry the
+577-input coupled result. `source_endpoint_review.json` records that boundary.
+The parent import takes 418.14s in that run; the new non-import commands are
+below the 0.5s reporting threshold. No larger aggregate is rerun for these
+definitions and assertions.
+
 ## Remaining boundary
 
-The original target endpoint is now closed. The source image, comparison with
-the original raw right factor, full moving-cell reconstruction, whole native
+Both original endpoint comparisons are now closed. Comparison with the
+original raw right factor, full moving-cell reconstruction, whole native
 negative-index map, required degeneracies and production/frontend integration
-remain open. The checked negative represented frame is not the still-required
-whole mixed negative-index interface U_t. See the [next consumer](NEXT.md).
+remain open. Equal endpoint images do not identify their preimages or the
+higher arrow between them. The checked negative represented frame is not the
+still-required whole mixed negative-index interface U_t. See the
+[next consumer](NEXT.md).
 
 ## Corrected interpretation of the identity-proof attempt
 
@@ -172,6 +197,8 @@ resource profile and exact input snapshot of each recorded mode.
 ```bash
 python3 emdash2/audits/native_nerve_foundations/represented_frame_action/replay.py --assemble-only
 python3 emdash2/audits/native_nerve_foundations/represented_frame_action/replay.py
+python3 emdash2/audits/native_nerve_foundations/represented_frame_action/replay.py --mode endpoint-coupled
+python3 emdash2/audits/native_nerve_foundations/represented_frame_action/replay.py --mode source-controls
 python3 emdash2/audits/native_nerve_foundations/represented_frame_action/replay.py --mode endpoint-qualification
 python3 emdash2/audits/native_nerve_foundations/represented_frame_action/replay.py --mode postcomp-derivation
 python3 emdash2/audits/native_nerve_foundations/represented_frame_action/replay.py --mode endpoint-no-view

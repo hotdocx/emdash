@@ -1,0 +1,8 @@
+{
+  "receipt": "20261115T012408Z-2b48788e14614b46a3897c22c820d342",
+  "logSha256": "6a864a88352ec00aa8017e4d677f6049438d7731003cd6516cd5ef472e33c6dc",
+  "normalFormSha256": "161aad72f786503db0dd8106c7406232ba154ccf9d165fa57716184177956a3e",
+  "extraction": "source object argument of the exact original outer composition; no other source value substituted",
+  "sourceObjectSha256": "f45c296a91e2af4b47f1424430ab90f5c8ac8089f6789484487c49771fdb78d3",
+  "sourceObject": "(@Struct_sigma (Obj (Hom_cat C y y2)) (λ f, Obj (Hom_cat (Hom_cat C x y2) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x y u f) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x x2 a2 v))) b2 beta)"
+}

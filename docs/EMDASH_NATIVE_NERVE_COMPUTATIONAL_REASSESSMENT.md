@@ -506,7 +506,9 @@ The dimension-recursive nerve comparisons remain derived. The first concrete
 [Hom/evaluation candidate](../emdash2/audits/native_nerve_foundations/represented_frame_action/README.md)
 adds a whole first-Hom comparison for fixed-input precomposition evaluation;
 its whole frame action, explicit positive/total-dual constructors and original
-target endpoint now check. A separately derived capped postcomposition view
+target endpoint now check. Its source endpoint is independently qualified
+with a changed-filler control on the unchanged coupled core. A separately
+derived capped postcomposition view
 completes the endpoint join. The 577-input coupled qualification preserves both
 prior scopes and six retained normal forms; full higher reconstruction and the
 whole negative-index interface remain open.

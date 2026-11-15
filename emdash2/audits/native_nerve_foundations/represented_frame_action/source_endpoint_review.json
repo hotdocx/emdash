@@ -1,0 +1,23 @@
+{
+  "baselineReceipt": "20261115T213008Z-9f3a243e9b2b48ea84847bd4910f0a70",
+  "sourceControlReceipt": "20261115T223842Z-d63e69602fca4f7f9557bde44c023a70",
+  "inputCount": 127,
+  "categories": {
+    "replaceable pattern variable": 178,
+    "unjoinable critical pair": 2219
+  },
+  "categoriesEqual": true,
+  "locationsEqual": true,
+  "termHeadsEqual": true,
+  "ruleFamiliesEqual": true,
+  "parserIssues": {},
+  "unchangedCoupledInputs": true,
+  "newInputsOutsideCoupled": [
+    "native_source_endpoint.lp",
+    "native_source_endpoint_controls.lp"
+  ],
+  "boundary": "Proof-only source endpoint extension. Carry the 577-input coupled result at unchanged shared source hashes; no larger aggregate rerun is needed.",
+  "parentImportSeconds": 418.14,
+  "commandReportingThresholdSeconds": 0.5,
+  "newNonImportCommandsAboveThreshold": []
+}
