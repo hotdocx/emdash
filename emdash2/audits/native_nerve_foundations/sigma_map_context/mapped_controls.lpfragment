@@ -1,0 +1,33 @@
+/* Mapping the independently proved endpoint equation uses ordinary ap. */
+require open emdash.native_sigma_context_reference;
+
+symbol native_sigma_context_mapped_path [W : Cat] (q r : τ (Obj W))
+ (a b : τ (Hom W q r)) (h : τ (Hom (Hom_cat W q r) a b))
+ (D : τ (Catd (TotalOp_cat (Hom_cat W q r))))
+ (FF : τ (Functord (@native_sigma_context_family W q r b) D))
+ : τ (@= (Obj (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) D))
+    (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_frame_precomp_value W q r a b h))
+    (fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) (@native_sigma_context_pair W q r a b h)))
+≔ @eq_ap (Obj (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b)))
+    (Obj (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) D))
+    (λ t : τ (Obj (@Sigma_cat (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b))),
+      fapp0 (@sigma_map_func (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r b) D FF) t)
+    _ _ (@native_frame_precomp_pair_path W q r a b h);
+
+// A general total object cannot be replaced by a supplied pair.
+assertnot [K : Cat] (E D : τ (Catd K)) (FF : τ (Functord E D))
+ (t : τ (Obj (@Sigma_cat K E))) (k : τ (Obj K)) (u : τ (Obj (Fibre_cat E k))) ⊢
+ @eq_refl (Obj (@Sigma_cat K D)) (fapp0 (@sigma_map_func K E D FF) t)
+ : τ (@= (Obj (@Sigma_cat K D)) (fapp0 (@sigma_map_func K E D FF) t)
+    (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K D j)) k
+      (fapp0 (@tapp0_fapp0 K Cat_cart E D k FF) u)));
+
+// The displayed map itself is retained by the comparison.
+assertnot [K : Cat] (E D : τ (Catd K)) (FF GG : τ (Functord E D))
+ (k : τ (Obj K)) (u : τ (Obj (Fibre_cat E k))) ⊢
+ @eq_refl (Obj (@Sigma_cat K D))
+    (fapp0 (@sigma_map_func K E D FF) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K E j)) k u))
+ : τ (@= (Obj (@Sigma_cat K D))
+    (fapp0 (@sigma_map_func K E D FF) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K E j)) k u))
+    (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K D j)) k
+      (fapp0 (@tapp0_fapp0 K Cat_cart E D k GG) u)));

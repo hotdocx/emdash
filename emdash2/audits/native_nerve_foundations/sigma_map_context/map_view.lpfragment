@@ -1,0 +1,11 @@
+// Sufficient proof-time form of the existing Sigma-map object beta.
+// The input must equal the actual source pair. Keep FF, its component,
+// both families and every carrier; no arbitrary-object Sigma eta is used.
+unif_rule @fapp0 _ _ (@sigma_map_func $K $E $D $FF) $q
+  ≡ @Struct_sigma $J $V $k
+      (@fapp0 $A0 $B0 (@tapp0_fapp0 $K0 $C0 $E0 $D0 $k0 $FF0) $u)
+  ↪ [ $K0 ≡ $K; $C0 ≡ Cat_cart; $E0 ≡ $E; $D0 ≡ $D;
+      $k0 ≡ $k; $FF0 ≡ $FF;
+      $A0 ≡ @Fibre_cat $K $E $k; $B0 ≡ @Fibre_cat $K $D $k;
+      $J ≡ Obj $K; $V ≡ (λ j, Obj (@Fibre_cat $K $D j));
+      $q ≡ (@Struct_sigma (Obj $K) (λ j, Obj (@Fibre_cat $K $E j)) $k $u) ];

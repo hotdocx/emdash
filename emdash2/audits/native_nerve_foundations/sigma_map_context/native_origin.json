@@ -1,0 +1,22 @@
+{
+  "sourceReceipt": "20261114T143802Z-cde57543ebf4425ab28db47a19993451",
+  "sourceNormalFormSha256": "7ccf3d6ee66eb42a91b30eefa258adc51130ef1ab61328dd337547865de6f121",
+  "targetFamily": {
+    "bytes": 13686,
+    "sha256": "a40ad70fb84d81cc8f8827d7db3d739d64b72d7b03b68823a4f86bd266458416",
+    "head": "@TotalOp_catd"
+  },
+  "displayedMap": {
+    "bytes": 112337,
+    "sha256": "7a5898a8b05631e9909efcdd3ae33d6f619d7b78d7f3878355e4a2dda7f8976c",
+    "head": "@comp_prod_fapp1_fapp0"
+  },
+  "sourceEndpoint": {
+    "bytes": 12484,
+    "sha256": "23f88cd68b28a6c17a78a1deffaf6a17bc06f726f3386e80f195495c9d070fb1",
+    "head": "@Struct_sigma"
+  },
+  "sourceSha256": "af271fd7dd876cc3fa0091da48f8d49ac6e7661d223acca7d2739661a3add014",
+  "projectionSha256": "ebbf83c4c701dc0cdea0783a3ed3a1a7a9a613385bc5b9c0c722a9d3f87d39ed",
+  "boundary": "Exact existing whole map data with derived generic comparison; original raw arrow is not reconstructed or replaced here."
+}

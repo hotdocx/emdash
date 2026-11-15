@@ -1,0 +1,6 @@
+{
+  "baseCoreSha256": "4f33f8c0724b269442ad236b61ff791d3d36239d65e3027bcb08b0616fade99b",
+  "candidateCoreSha256": "31f15b4b6ad947972a0c0685c941daeaecd120f3af7472f8d741985ca2c4d8f3",
+  "anchor": "// Fourth projection stage, with endpoints written directly through `homd_`.\n",
+  "insert": "whole_view.lpfragment"
+}

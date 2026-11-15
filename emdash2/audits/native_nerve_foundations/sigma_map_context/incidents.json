@@ -1,0 +1,19 @@
+{
+  "schema": "emdash-sigma-context-incidents-v1",
+  "excluded": [
+    {
+      "receipt": "20261115T000732Z-ac446f67099e4c69a93c41c647c8904f",
+      "sourceSha256": "0396897763743e525f297da3a218b360ed0a19474e0e6b7ad9fe5d81a4a6bce1",
+      "reason": "Authoring helper split the result declaration at the Functord argument instead of its newline-delimited result type. The malformed consumer was identified during source review, its own checker was stopped after 65.168s (exit 143), and the declaration was corrected. Not mathematical or performance evidence.",
+      "receiptInput": "native_sigma_context_whole_before.lp",
+      "sourceRetention": "Excluded authoring typo; exact bytes remain in the receipt input snapshot, not in the active audit programs."
+    },
+    {
+      "receipt": "20261115T001621Z-78586fcb6f1e4185b34c4fcf85df0a5a",
+      "reason": "Normal-form diagnostic used grouped typed lambda binders, which this parser rejects. Replaced with individual typed binders. The 122.720s failed run is syntax evidence, not a mathematical obstruction.",
+      "receiptInput": "native_sigma_hom_normal.lp",
+      "sourceSha256": "6000abaa8467a7b0af5f2efe582741fd8a23b24f1b13d4d6219722e930bacc0e",
+      "sourceRetention": "Excluded authoring typo; exact bytes remain in the receipt input snapshot, not in the active audit programs."
+    }
+  ]
+}

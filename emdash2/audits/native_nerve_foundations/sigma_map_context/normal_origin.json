@@ -1,0 +1,11 @@
+{
+  "sourceReceipt": "20261115T001951Z-8c3df01510ea4b19acb2eb4589911dd1",
+  "normalFormSha256": "3936ee63ab6b7ecbfa88d00feceda50e549a748801f7a9bbd1dffad4415dd9fd",
+  "normalFormBytes": 9057,
+  "replacement": {
+    "old": "(id (Functor_cat (CoAbove2_cat Cat_cart) Cat_cart) total_op_cart)",
+    "new": "mu",
+    "occurrences": 1
+  },
+  "purpose": "Audit-only alternate higher-leg data, first typed at the same whole mapping profile, then rejected as equal to the specified Sigma action."
+}

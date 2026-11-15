@@ -1,0 +1,25 @@
+// Derived represented-fibre point comparison. The whole frame comparison
+// is qualified above; its canonical precomposition was derived independently.
+// Keep the whole frame, transport tail, endpoints, family and higher input.
+// This is not arbitrary Sigma eta or a runtime precomposition unfolding.
+unif_rule @hom_precomp_along_fapp0 $S $P
+    (@comp_fapp0 Cat_cat $X $M $Y $H
+      (@CoAbove2_func _ _ (@Op_func _ _
+        (@hom_int_precomp_tele_func $A $B (@id Cat_cat $W) $r $q))))
+    $z $b $a $h $g
+  ≡ @Struct_sigma $U $V $a0 $h0
+  ↪ [ $A ≡ $W; $B ≡ $W;
+      $S ≡ TotalOp_cat (Hom_cat $W $q $r);
+      $P ≡ TotalOp_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q));
+      (@comp_cat_fapp0 $X $M $Y $H
+        (@TotalOp_func (Hom_cat $W $q $r)
+          (Hom_cat (Functor_cart_cat $W Cat_cart)
+            (@hom_ $W $W (@id_func $W) $r) (@hom_ $W $W (@id_func $W) $q))
+          (@hom_int_precomp_tele_func $W $W (@id_func $W) $r $q)))
+        ≡ (@TotalOp_func (Hom_cat $W $q $r) (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q))
+          (@sigma_intro_tapp0_func $W (@hom_ $W $W (@id_func $W) $q) $r));
+      $z ≡ (@Struct_sigma (Obj $W) (λ j, Obj (Hom_cat $W $q j)) $q (@id $W $q));
+      $g ≡ (@sigma_transport_arrow $W (@hom_ $W $W (@id_func $W) $q) $q $r $a (@id $W $q));
+      $U ≡ Obj (Hom_cat $W $q $r);
+      $V ≡ (λ j, Obj (Hom_cat (Hom_cat $W $q $r) j $b));
+      $a0 ≡ $a; $h0 ≡ $h ];

@@ -1,0 +1,40 @@
+{
+  "schema": "emdash-sigma-context-warning-review-v1",
+  "comparisonReceipt": "20261114T232147Z-69a4d0b6566d4b0ba4eec9b9c4c7f15f",
+  "focusedReceipt": "20261115T004113Z-b9f111851cfc4b77bcddc84e42f05a5d",
+  "comparisonCategories": {
+    "replaceable pattern variable": 178,
+    "unjoinable critical pair": 2219
+  },
+  "focusedCategories": {
+    "replaceable pattern variable": 178,
+    "unjoinable critical pair": 2219
+  },
+  "sameMappedLocations": true,
+  "sameRuleFamilies": true,
+  "sameTermHeads": true,
+  "parserIssues": {},
+  "ownerReview": "Three proof-time forms of already established comparisons/betas: represented endpoint, Sigma-map object action, whole Sigma Hom action. The last retains the full intrinsic-action input and whole negative-total composite, including its second leg. Inferred fields are variables checked in residual constraints, not compound discriminators. No runtime, primitive or injectivity change.",
+  "coupled": {
+    "receipt": "20261115T005553Z-c0250da274f346aeb63ac1835a5e61b4",
+    "parentReceipt": "20261114T233735Z-c7fbfe4620b94964972920546375b872",
+    "inputs": 518,
+    "parentInputs": 506,
+    "changedParentInputs": [
+      "emdash3_2.lp"
+    ],
+    "categories": {
+      "replaceable pattern variable": 181,
+      "unjoinable critical pair": 3074
+    },
+    "sameMappedLocations": true,
+    "sameRuleFamilies": true,
+    "parserIssues": {},
+    "retainedNormalForms": [
+      "\u03bb C c y z u v p q alpha beta A Omega, Omega"
+    ],
+    "retainedNormalFormHashes": [
+      "979f96a9460dde465f685386109f6eb73c4df40ab4315f81f8f822eddec6559c"
+    ]
+  }
+}

@@ -13,6 +13,22 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF contextual Sigma action, 2026-11-14: the [whole action comparison](../emdash2/audits/native_nerve_foundations/sigma_map_context/README.md)
+uses the proved incoming endpoint pair through an arbitrary displayed map.
+Guarded proof-time forms of the existing endpoint/object/whole-Hom equations
+admit and compare the whole action (234.687s). Canonical transport evaluation
+and changed-leg/input/tail controls pass (235.032s; 82 inputs). The transport
+reference needs its constructor's `Hom` result ascription; its constructor
+body is unchanged and no cast is added. Exact native target-family,
+displayed-map and source data and the whole source-family comparison pass (255.082s), then instantiate
+the generic whole comparison. Its arbitrary-arrow evaluation and the complete
+518-input scope pass in 623.247s / 1,422,000 KiB. All 506 parent inputs are
+retained, with only the copied core changed; the original higher observations
+and mapped warning families are preserved. No new primitive, Sigma eta or
+operational equality payload is introduced. The unchanged direct reconstruction still fails on
+this source (252.349s); its proof now needs the checked action and
+mapped-identity comparisons assembled. Degeneracies and integration remain open.
+
 NF represented fibre precomposition, 2026-11-14: the [generic and native endpoint comparison](../emdash2/audits/native_nerve_foundations/fibre_precomposition/README.md)
 now derives the actual endpoint pair, retaining its moving higher cell.
 An independently proved whole-map view plus sufficient whole/capped

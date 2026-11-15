@@ -1,0 +1,6 @@
+{
+  "baseCoreSha256": "7098de1bcd16911fd463c49cb1452b6a2b3497009c3ad3aa1ff2b2194ee1c2a0",
+  "candidateCoreSha256": "4f33f8c0724b269442ad236b61ff791d3d36239d65e3027bcb08b0616fade99b",
+  "anchor": "rule @sigma_map_obj $K $E $D $\u03b7 (Struct_sigma $k $u)\n",
+  "insert": "map_view.lpfragment"
+}

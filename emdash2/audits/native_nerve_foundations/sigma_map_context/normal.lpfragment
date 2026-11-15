@@ -1,0 +1,9 @@
+/* Inspect the existing constructor-visible whole Sigma Hom action. */
+require open emdash.emdash3_2;
+flag "print_implicits" on;
+flag "print_domains" off;
+compute λ K : Cat, λ E : τ (Catd K), λ D : τ (Catd K), λ FF : τ (Functord E D),
+ λ x : τ (Obj K), λ y : τ (Obj K), λ u : τ (Obj (Fibre_cat E x)), λ v : τ (Obj (Fibre_cat E y)),
+ @fapp1_func (@Sigma_cat K E) (@Sigma_cat K D) (@sigma_map_func K E D FF)
+   (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K E j)) x u)
+   (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K E j)) y v);
