@@ -1,0 +1,32 @@
+/* Formation diagnosis only: these aliases add no constructor or coherence law. */
+require open emdash.native_rep_frame_exact_cell;
+
+symbol native_frame_cell_carrier [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) : Grpd
+≔ Obj (Hom_cat (@Sigma_cat K (@hom_ C K F x)) (fapp0 (@native_rep_frame K C F x y k v) a) (fapp0 (@native_rep_frame K C F x y k v) b));
+
+symbol native_frame_actual_value [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ : τ (@native_frame_cell_carrier K C F x y k v a b)
+≔ @fapp1_fapp0 (Hom_cat C x y) (@Sigma_cat K (@hom_ C K F x)) (@native_rep_frame K C F x y k v) a b alpha;
+
+symbol native_frame_vertical_value [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ : τ (@native_frame_cell_carrier K C F x y k v a b)
+≔ @sigma_arrow K (@hom_ C K F x) k k (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v) (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y b v) (@id K k) (@fapp1_fapp0 (Hom_cat C x y) (Hom_cat C x (fapp0 F k)) (@hom_postcomp_func C C (@id_func C) x y (fapp0 F k) v) a b alpha);
+
+symbol native_frame_constructor_claim [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b)) : Grpd
+≔ @= (@native_frame_cell_carrier K C F x y k v a b)
+    (@native_frame_actual_value K C F x y k v a b alpha)
+    (@native_frame_vertical_value K C F x y k v a b alpha);
+
+symbol native_frame_constructor_path [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ : τ (@native_frame_constructor_claim K C F x y k v a b alpha)
+≔ @native_rep_frame_exact_cell_path K C F x y k v a b alpha;

@@ -1,0 +1,11 @@
+// Capped projection of the preceding whole mapped-arrow comparison.
+// Independently derived by native_postcomp_mapped_point_path before this
+// clause is installed. Capping erased the whole owner in the native endpoint
+// consumer; retain both semantic heads and every actual image/input argument.
+unif_rule @hom_postcomp_fapp0 $A $B $F $W $X $Y $p $g
+  ≡ @hom_postcomp_fapp0 $A0 $A0 (@id Cat_cat $A0) $W0 $FX $FY $image $g0
+  ↪ [ $A0 ≡ $A; $W0 ≡ $W;
+      $FX ≡ @fapp0 $B $A $F $X;
+      $FY ≡ @fapp0 $B $A $F $Y;
+      $image ≡ @fapp1_fapp0 $B $A $F $X $Y $p;
+      $g0 ≡ $g ];

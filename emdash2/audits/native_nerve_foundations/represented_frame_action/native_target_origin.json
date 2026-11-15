@@ -1,0 +1,7 @@
+{
+  "source": "native_recon_unit_reference.lp",
+  "sourceSha256": "83c5ebaacb169fa5f782079dde22fecc3d34574a78b047a5d842aef67a186bea",
+  "owner": "native_recon_target",
+  "extraction": "exact precomposition arguments and the two factors of its actual functor; all source context parameters retained",
+  "coreSha256": "01bab9aff77018a2f30657ce51a763b2b4aa01b03fedcf174a95ba71ca056553"
+}

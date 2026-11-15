@@ -505,8 +505,11 @@ to derive the selected native-arrow eta from the lower Sigma/Homd rules.
 The dimension-recursive nerve comparisons remain derived. The first concrete
 [Hom/evaluation candidate](../emdash2/audits/native_nerve_foundations/represented_frame_action/README.md)
 adds a whole first-Hom comparison for fixed-input precomposition evaluation;
-its whole frame-action consumer, coupled nerve scope and inherited fibre-image
-scope pass. Explicit Sigma-constructor readback remains open.
+its whole frame action, explicit positive/total-dual constructors and original
+target endpoint now check. A separately derived capped postcomposition view
+completes the endpoint join. The 577-input coupled qualification preserves both
+prior scopes and six retained normal forms; full higher reconstruction and the
+whole negative-index interface remain open.
 
 The [index-Hom audit](../emdash2/audits/native_nerve_foundations/cube_structural_eta/index_homs/README.md) additionally declares a proof-side discrete-source
 mapping eta: actual source Path(A), A set-truncated, and equality of complete

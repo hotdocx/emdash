@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "baseCoreSha256": "01bab9aff77018a2f30657ce51a763b2b4aa01b03fedcf174a95ba71ca056553",
+  "candidateCoreSha256": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+  "anchor": "// Postcomposing a constant diagram preserves its constructor normal form.\n",
+  "insert": "postcomp_image_view.lpfragment"
+}

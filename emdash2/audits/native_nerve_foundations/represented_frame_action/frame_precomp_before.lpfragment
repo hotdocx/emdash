@@ -1,0 +1,89 @@
+/* Precomposition by the actual total-dual frame on an incoming Sigma arrow. */
+require open emdash.native_rep_frame_negative_cell;
+require open emdash.native_total_hom_arrow_path;
+
+symbol native_frame_precomp_actual [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ (l : τ (Obj K)) (w : τ (Hom C x (fapp0 F l))) (p : τ (Hom K l k))
+ (gamma : τ (Hom (Hom_cat C x (fapp0 F k))
+    (@hom_postcomp_fapp0 C K F x l k p w)
+    (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v)))
+ : τ (Hom (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) (fapp0 (@native_rep_frame K C F x y k v) b))
+≔ @hom_precomp_along_fapp0 (TotalOp_cat (Hom_cat C x y)) (TotalOp_cat (@Sigma_cat K (@hom_ C K F x))) (@native_rep_negative_frame K C F x y k v) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) b a alpha (@sigma_arrow K (@hom_ C K F x) l k w (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v) p gamma);
+
+symbol native_frame_precomp_mapped [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ (l : τ (Obj K)) (w : τ (Hom C x (fapp0 F l))) (p : τ (Hom K l k))
+ (gamma : τ (Hom (Hom_cat C x (fapp0 F k))
+    (@hom_postcomp_fapp0 C K F x l k p w)
+    (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v)))
+ : τ (Hom (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) (fapp0 (@native_rep_frame K C F x y k v) b))
+≔ @comp_fapp0 (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) (fapp0 (@native_rep_frame K C F x y k v) a) (fapp0 (@native_rep_frame K C F x y k v) b) (@native_frame_negative_value K C F x y k v a b alpha) (@sigma_arrow K (@hom_ C K F x) l k w (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v) p gamma);
+
+symbol native_frame_precomp_vertical [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ (l : τ (Obj K)) (w : τ (Hom C x (fapp0 F l))) (p : τ (Hom K l k))
+ (gamma : τ (Hom (Hom_cat C x (fapp0 F k))
+    (@hom_postcomp_fapp0 C K F x l k p w)
+    (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v)))
+ : τ (Hom (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) (fapp0 (@native_rep_frame K C F x y k v) b))
+≔ @comp_fapp0 (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) (fapp0 (@native_rep_frame K C F x y k v) a) (fapp0 (@native_rep_frame K C F x y k v) b) (@native_frame_vertical_value K C F x y k v a b alpha) (@sigma_arrow K (@hom_ C K F x) l k w (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v) p gamma);
+
+symbol native_frame_precomp_expected [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ (l : τ (Obj K)) (w : τ (Hom C x (fapp0 F l))) (p : τ (Hom K l k))
+ (gamma : τ (Hom (Hom_cat C x (fapp0 F k))
+    (@hom_postcomp_fapp0 C K F x l k p w)
+    (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v)))
+ : τ (Hom (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) (fapp0 (@native_rep_frame K C F x y k v) b))
+≔ @sigma_arrow K (@hom_ C K F x) l k w (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y b v) p (@comp_fapp0 (Hom_cat C x (fapp0 F k)) (@hom_postcomp_fapp0 C K F x l k p w) (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v) (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y b v) (@fapp1_fapp0 (Hom_cat C x y) (Hom_cat C x (fapp0 F k)) (@hom_postcomp_func C C (@id_func C) x y (fapp0 F k) v) a b alpha) gamma);
+
+symbol native_frame_precomp_mapped_path [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ (l : τ (Obj K)) (w : τ (Hom C x (fapp0 F l))) (p : τ (Hom K l k))
+ (gamma : τ (Hom (Hom_cat C x (fapp0 F k))
+    (@hom_postcomp_fapp0 C K F x l k p w)
+    (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v)))
+ : τ (@= (Hom (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) (fapp0 (@native_rep_frame K C F x y k v) b)) (@native_frame_precomp_actual K C F x y k v a b alpha l w p gamma) (@native_frame_precomp_mapped K C F x y k v a b alpha l w p gamma))
+≔ @native_hom_precomp_raw_path (TotalOp_cat (Hom_cat C x y)) (TotalOp_cat (@Sigma_cat K (@hom_ C K F x))) (@native_rep_negative_frame K C F x y k v)
+    (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) b a alpha (@sigma_arrow K (@hom_ C K F x) l k w (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v) p gamma);
+
+symbol native_frame_precomp_vertical_path [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ (l : τ (Obj K)) (w : τ (Hom C x (fapp0 F l))) (p : τ (Hom K l k))
+ (gamma : τ (Hom (Hom_cat C x (fapp0 F k))
+    (@hom_postcomp_fapp0 C K F x l k p w)
+    (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v)))
+ : τ (@= (Hom (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) (fapp0 (@native_rep_frame K C F x y k v) b)) (@native_frame_precomp_mapped K C F x y k v a b alpha l w p gamma) (@native_frame_precomp_vertical K C F x y k v a b alpha l w p gamma))
+≔ @eq_ap (@native_frame_cell_carrier K C F x y k v a b) (Hom (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) (fapp0 (@native_rep_frame K C F x y k v) b))
+    (λ t : τ (@native_frame_cell_carrier K C F x y k v a b), @comp_fapp0 (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) (fapp0 (@native_rep_frame K C F x y k v) a) (fapp0 (@native_rep_frame K C F x y k v) b) t (@sigma_arrow K (@hom_ C K F x) l k w (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v) p gamma))
+    (@native_frame_negative_value K C F x y k v a b alpha) (@native_frame_vertical_value K C F x y k v a b alpha) (@native_frame_negative_constructor_path K C F x y k v a b alpha);
+
+symbol native_frame_precomp_constructor_path [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ (l : τ (Obj K)) (w : τ (Hom C x (fapp0 F l))) (p : τ (Hom K l k))
+ (gamma : τ (Hom (Hom_cat C x (fapp0 F k))
+    (@hom_postcomp_fapp0 C K F x l k p w)
+    (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v)))
+ : τ (@= (Hom (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) (fapp0 (@native_rep_frame K C F x y k v) b)) (@native_frame_precomp_vertical K C F x y k v a b alpha l w p gamma) (@native_frame_precomp_expected K C F x y k v a b alpha l w p gamma))
+≔ @eq_refl (Hom (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) (fapp0 (@native_rep_frame K C F x y k v) b)) (@native_frame_precomp_vertical K C F x y k v a b alpha l w p gamma);
+
+symbol native_frame_precomp_path [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ (l : τ (Obj K)) (w : τ (Hom C x (fapp0 F l))) (p : τ (Hom K l k))
+ (gamma : τ (Hom (Hom_cat C x (fapp0 F k))
+    (@hom_postcomp_fapp0 C K F x l k p w)
+    (@hom_precomp_along_fapp0 C C (@id_func C) (fapp0 F k) x y a v)))
+ : τ (@= (Hom (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) (fapp0 (@native_rep_frame K C F x y k v) b)) (@native_frame_precomp_actual K C F x y k v a b alpha l w p gamma) (@native_frame_precomp_expected K C F x y k v a b alpha l w p gamma))
+≔ @eq_trans (Hom (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) (fapp0 (@native_rep_frame K C F x y k v) b)) (@native_frame_precomp_actual K C F x y k v a b alpha l w p gamma) (@native_frame_precomp_mapped K C F x y k v a b alpha l w p gamma) (@native_frame_precomp_expected K C F x y k v a b alpha l w p gamma)
+    (@native_frame_precomp_mapped_path K C F x y k v a b alpha l w p gamma)
+    (@eq_trans (Hom (@Sigma_cat K (@hom_ C K F x)) (@Struct_sigma (Obj K) (λ j : τ (Obj K), Obj (@Fibre_cat K (@hom_ C K F x) j)) l w) (fapp0 (@native_rep_frame K C F x y k v) b)) (@native_frame_precomp_mapped K C F x y k v a b alpha l w p gamma) (@native_frame_precomp_vertical K C F x y k v a b alpha l w p gamma) (@native_frame_precomp_expected K C F x y k v a b alpha l w p gamma)
+      (@native_frame_precomp_vertical_path K C F x y k v a b alpha l w p gamma) (@native_frame_precomp_constructor_path K C F x y k v a b alpha l w p gamma));

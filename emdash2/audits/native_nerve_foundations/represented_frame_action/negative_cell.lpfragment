@@ -1,0 +1,28 @@
+/* The actual total-dual frame, using the same checked object carrier. */
+require open emdash.native_rep_frame_cell_formation;
+require open emdash.native_rep_basechange_negative;
+require open emdash.native_sigma_eval_higher;
+
+symbol native_frame_negative_value [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ : τ (@native_frame_cell_carrier K C F x y k v a b)
+≔ @fapp1_fapp0 (TotalOp_cat (Hom_cat C x y)) (TotalOp_cat (@Sigma_cat K (@hom_ C K F x))) (@native_rep_negative_frame K C F x y k v) b a alpha;
+
+symbol native_frame_negative_image_path [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ : τ (@= (@native_frame_cell_carrier K C F x y k v a b)
+    (@native_frame_negative_value K C F x y k v a b alpha)
+    (@native_frame_actual_value K C F x y k v a b alpha))
+≔ @native_sigma_eval_cell_path K (@hom_ C K F y) (@hom_ C K F x) k v
+    (@hom_int_precomp_func C K F y x a) (@hom_int_precomp_func C K F y x b) (@fapp1_fapp0 (Hom_cat C x y) (Hom_cat (Functor_cart_cat K Cat_cart) (@hom_ C K F y) (@hom_ C K F x)) (@hom_int_precomp_tele_func C K F y x) a b alpha);
+
+symbol native_frame_negative_constructor_path [K C : Cat] (F : τ (Functor K C))
+ (x y : τ (Obj C)) (k : τ (Obj K)) (v : τ (Hom C y (fapp0 F k)))
+ (a b : τ (Hom C x y)) (alpha : τ (Hom (Hom_cat C x y) a b))
+ : τ (@= (@native_frame_cell_carrier K C F x y k v a b)
+    (@native_frame_negative_value K C F x y k v a b alpha)
+    (@native_frame_vertical_value K C F x y k v a b alpha))
+≔ @eq_trans _ _ _ _ (@native_frame_negative_image_path K C F x y k v a b alpha)
+    (@native_frame_constructor_path K C F x y k v a b alpha);

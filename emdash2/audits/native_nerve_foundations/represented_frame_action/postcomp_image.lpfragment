@@ -1,0 +1,23 @@
+/* Independent point consequence of the existing whole mapped-arrow view. */
+require open emdash.native_functor_value_congruence;
+
+symbol native_postcomp_mapped_whole_path [A B : Cat] (F : τ (Functor B A))
+ (w : τ (Obj A)) (x y : τ (Obj B)) (p : τ (Hom B x y))
+ : τ (@= (Functor (Hom_cat A w (fapp0 F x)) (Hom_cat A w (fapp0 F y)))
+    (@hom_postcomp_func A B F w x y p)
+    (@hom_postcomp_func A A (@id_func A) w (fapp0 F x) (fapp0 F y)
+      (@fapp1_fapp0 B A F x y p)))
+≔ @eq_refl _ _;
+
+symbol native_postcomp_mapped_point_path [A B : Cat] (F : τ (Functor B A))
+ (w : τ (Obj A)) (x y : τ (Obj B)) (p : τ (Hom B x y))
+ (g : τ (Hom A w (fapp0 F x)))
+ : τ (@= (Hom A w (fapp0 F y))
+    (@hom_postcomp_fapp0 A B F w x y p g)
+    (@hom_postcomp_fapp0 A A (@id_func A) w (fapp0 F x) (fapp0 F y)
+      (@fapp1_fapp0 B A F x y p) g))
+≔ @native_functor_value_congruence (Hom_cat A w (fapp0 F x)) (Hom_cat A w (fapp0 F y))
+    (@hom_postcomp_func A B F w x y p)
+    (@hom_postcomp_func A A (@id_func A) w (fapp0 F x) (fapp0 F y)
+      (@fapp1_fapp0 B A F x y p))
+    (@native_postcomp_mapped_whole_path A B F w x y p) g;

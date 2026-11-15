@@ -13,23 +13,22 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
-NF represented-frame action, 2026-11-15: the [structural Hom/evaluation continuation](../emdash2/audits/native_nerve_foundations/represented_frame_action/README.md)
-adds one explicit generic first-Hom comparison at the existing evaluation
-owner. Whole represented-frame action and its evaluation on an arbitrary
-higher cell are derived from it and the existing Sigma/component comparisons.
-The 21-input focused scope passes in 139.591s / 317,360 KiB; removing only the
-clause restores the intended failure (143.485s). Runtime maps, higher inputs
-and operational signatures are unchanged. Shared warning categories,
-mapped locations, heads and families match. The 550-input coupled gate passes
-in 784.056s / 1,479,820 KiB, retaining all 540 parent inputs and six normal
-forms. The inherited 104-input fibre-image scope separately passes in
-183.608s / 1,190,728 KiB with unchanged mapped warnings.
-Both use a 2-GiB cap; only the copied core changes among shared inputs.
-Explicit Sigma-constructor readback still fails at endpoint presentation;
-the subsequent negative-frame consumer is not reached. The earlier identity-action argument is withdrawn
-as evidence for the target action: both sides normalize to the source map.
-Whole negative-index action, original reconstruction, degeneracies and
-production/frontend integration remain open.
+NF original target endpoint, 2026-11-15: the [represented-frame continuation](../emdash2/audits/native_nerve_foundations/represented_frame_action/README.md)
+closes the explicit positive/total-dual Sigma constructor readbacks, derives
+precomposition on an incoming Sigma arrow, and proves the formula for the
+actual original target Z. The retained intrinsic fibre image now agrees with
+that target. Transparent type/value staging resolves the inline constructor
+elaboration failures; existing Sigma evaluation handles the dual case. One
+capped postcomposition view exposes an independently derived consequence of
+its existing whole comparison, with actual image/input guards and no runtime
+head replacement. It adds no operational proof or supplied laxity argument.
+The 128-input local scope passes in 329.341s / 1,182,096 KiB. The 577-input
+coupled scope passes in 379.535s / 1,462,468 KiB, retaining all inputs from both
+prior 550- and 104-input scopes, all six higher-data normal forms and mapped
+warnings. Both use 2GiB; only the copied core changes among shared inputs.
+The original source image, right-factor/higher-cell reconstruction, whole
+negative-index U_t, degeneracies and production/frontend integration remain
+open. The checked negative represented frame is not the whole U_t interface.
 
 NF intrinsic fibre image, 2026-11-15: [strict v-naturality and fixed-index evaluation](../emdash2/audits/native_nerve_foundations/intrinsic_fibre_linearity/README.md)
 derive the actual point equation fdapp1(FF,p,α) ≐ FF[y][α] ∘ λ_FF(p,u),

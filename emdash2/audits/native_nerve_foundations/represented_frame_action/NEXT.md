@@ -1,35 +1,41 @@
-# Next consumer: actual frame cell and negative-index action
+# Next: source image, original higher cell and whole negative index
 
-The structural first-Hom evaluation comparison is now the selected candidate.
-The whole represented-frame Hom comparison and its evaluation at arbitrary
-alpha pass. The explicit Sigma-constructor readback does not yet pass.
+The positive and total-dual represented-frame constructor computations now
+pass, as does precomposition on an arbitrary incoming Sigma arrow. The actual
+original target Z is `(b,(v ⋅ A) ∘ alpha)`, and
+`native_right_endpoint_target_path` identifies it with the retained intrinsic
+fibre image. These are derived proofs; the original maps and inputs are
+unchanged. Selected core: `5cbcefe6…`, with the one structural first-Hom
+evaluation contract and the independently derived capped postcomposition
+view. No operational equality or laxity witness was added.
 
-Before adding another core clause, compare these pairs on the current copied
-core, with all K,C,F,x,y,k,v,a,b,alpha parameters retained:
+Next inspect the actual source of `native_right_hom`: the image of
+`native_sigma_actual_source` under `native_right_map`. Compare it with the
+original source pair `(b2,beta)`, using the canonical identity input and the
+existing intrinsic-cell/constructor projections. Do not infer this from the
+target endpoint comparison.
 
-1. `fapp0(fapp1_func(frame,a,b),alpha)` and the direct capped
-   `fapp1_fapp0(frame,a,b,alpha)`.
-2. `fapp0(native_frame_hom_vertical(...),alpha)` and the explicit vertical
-   `sigma_arrow` with the frame's original precomposition endpoint values.
+Then revisit the existing paired whole-Hom action and original raw right
+factor. Preserve their original carriers and all moving-cell data. In
+particular, do not impose the earlier unsupported preimage condition
+`t = S[e]`; only the required images through H have been compared. No
+faithfulness of H or the fibre maps is available. The existing generic mapped
+unit cancellation remains usable at its original endpoint.
 
-The first exact whole-comparison evaluation is already
-`native_rep_frame_exact_cell_path`. Its proof has no constructor claim.
-Use a formation-only observation to separate a statement-typing failure from
-proof reuse. Keep `Hom` versus `Obj(Hom_cat ...)` and all family metadata
-visible when inspecting a mismatch; do not force distinct a,b or x,y to agree.
-The constructor's normal form is a pair `(id_k, postcomp_v[alpha])`, retaining
-alpha. Do not replace the original frame or assume faithfulness.
+The user permits whole structural interfaces at their semantic owners. Review
+the selected generic native-arrow eta and its actual higher projections before
+turning a missing core coherence into a long independent semantic theorem.
+A whole negative-index constructor U_t may be a structural internalization
+with correct projections and retained higher data. It cannot be supplied as
+an extra operational input, and the final dimension-specific nerve inverse
+must remain derived. The current negative-frame result is not U_t.
 
-After the positive image joins, use the actual total-dual frame and mapped-
-arrow precomposition to obtain `(b,(v ⋅ A) ∘ alpha)` in the original native
-endpoint calculation. Its source-image and original moving-cell comparisons
-still need their own qualification.
+Qualification should exercise the actual original moving cell and the chosen
+whole interface, with no equality-proof payloads in data constructors. Keep
+source-image, original-right-factor, moving-cell and whole-index obligations
+distinct. Required degeneracies and production/frontend integration follow.
 
-The user permits generic core structure with whole projection ladders. A
-missing ordinary Hom/evaluation or native negative-index internalization may
-therefore be declared at its semantic owner, with exact types and retained
-higher data. Do not rederive the already-selected generic eta axiom as a
-prerequisite, supply the final nerve-specific inverse, or pass paths/laxity
-witnesses into operational constructors. Preserve the distinction between
-structural contracts, their implementation-interaction checks, and derived
-all-dimensional nerve comparisons.
+For elaboration, the selected constructor proofs stage the common carrier and
+both actual values as transparent definitions. The normal forms agree at the
+claimed readbacks; the earlier inline versions failed typing. Keep those
+failures as authoring diagnostics. No new primitive carrier or cast is needed.

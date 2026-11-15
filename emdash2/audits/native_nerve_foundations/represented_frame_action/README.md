@@ -1,7 +1,7 @@
-# Represented-frame higher action and structural evaluation coherence
+# Represented-frame action and original target endpoint
 
-Status: qualified non-library structural coherence and whole frame action,
-2026-11-15; explicit constructor readback remains open.
+Status: qualified non-library constructor/precomposition computation and original
+target endpoint closure, 2026-11-15. Full higher reconstruction remains open.
 These are non-library audit sources, not production promotion.
 Parent: [intrinsic fibre image](../intrinsic_fibre_linearity/README.md).
 
@@ -33,7 +33,7 @@ whole first-Hom action. `frame_cell_exact.lpfragment` then evaluates that
 comparison on an arbitrary higher cell. The original frame and its data are
 retained. No operational map acquires a proof argument or supplied laxity cell.
 
-The selected local scope is `qualification.lpfragment`, which includes whole
+The initial local scope is `qualification.lpfragment`, which includes whole
 proof-time comparison, separate runtime heads, arbitrary-other-map rejection,
 whole/capped projection agreement and evaluation on an arbitrary higher cell.
 
@@ -62,30 +62,90 @@ inputs and all six higher-data normal forms. The 3,074 critical-pair reports /
 Only the copied core changes among shared inputs. The measured cumulative
 profile is 2400s/2GiB; defaults remain unchanged.
 
-The most recent 104-input intrinsic fibre-image scope is also replayed on this
+At that checkpoint, the 104-input intrinsic fibre-image scope is also replayed on this
 core because ten of its files are outside the coupled closure. It passes in
 183.608s / 1,190,728 KiB at its existing 1200s/2GiB profile, receipt
 `20261115T191707Z-61c9d4ca877e48aa9a8d2f232d2aceae`. Its warning inventory is
 unchanged after source mapping. `coupled_review.json` and
 `inherited_review.json` retain these comparisons.
 
-## Remaining constructor readback
+## Constructor and original-target continuation
 
-The exact evaluated comparison passes, but identifying its result with the
-explicit vertical Sigma-arrow spelling remains unresolved. The individual
-frame image and vertical constructor both form and their computations have
-been inspected. Using postcomposition endpoint spellings fails with y versus
-x; retaining the frame's original precomposition endpoints removes that
-mismatch but still fails with b versus a. Neither endpoint is identified.
-The negative-frame comparison in `frame_cell.lpfragment` is not reached.
+Both runtime projection-order checks pass: applying the whole frame Hom is
+convertible to its capped action, and the vertical Hom view computes to the
+explicit Sigma arrow. The earlier inline theorem still failed elaboration.
+`cell_formation.lpfragment` stages the carrier and the two values as transparent
+definitions and proves the same constructor statement. It adds no operation,
+coherence axiom or cast. The corresponding total-dual statement in
+`negative_cell.lpfragment` uses the already existing
+`native_sigma_eval_cell_path`; reflexivity between its two evaluation orders
+was insufficient. No extra duality rule is needed.
 
-These failed attempts are retained in `frame_cell_before.lpfragment` and
-`frame_cell_precomp_before.lpfragment`; the separate successful inspection is
-`frame_cell_inspection.lpfragment`. They are not part of the selected positive
-scope. The [next step](NEXT.md) separates generic capped action from the
-constructor presentation. Source-image, original moving-cell reconstruction,
-whole negative-index action, degeneracies and production/frontend integration
-remain open.
+`frame_precomp.lpfragment` then combines the existing mapped-precomposition
+reading, the derived vertical image and ordinary Sigma composition. For the
+actual negative represented frame N, the result has the form
+
+```text
+precomp_N(alpha, (p,gamma)) ≐ (p, postcomp_v[alpha] ∘ gamma).
+```
+
+The actual original target is factored in `native_target.lpfragment`, retaining
+both original functors and the actual moving-cell input. Its index projection
+recovers A; the checked formula is the intended `(b,(v ⋅ A) ∘ alpha)`.
+`native_target_origin.json` pins the extracted original source. These aliases
+are proof/diagnostic views of existing data, not a replacement reconstruction.
+
+Joining this result to the intrinsic fibre image exposed one final capped
+postcomposition mismatch. `postcomp_image.lpfragment` independently derives
+its point equation from the existing whole mapped-arrow comparison on the
+unchanged core. `postcomp_image_view.lpfragment` exposes that consequence at
+the capped semantic owner, retaining all endpoints, the actual image and the
+incoming arrow. Unlike the preceding first-Hom structural contract, this is
+a derived comparison view. Both runtime heads are preserved. The negative
+controls explicitly type the unrelated candidate before rejecting it.
+
+The resulting `native_right_endpoint_target_path` in
+`native_endpoint_close.lpfragment` proves the actual target endpoint agreement
+between the retained intrinsic image and the original target Z. No operational
+constructor receives equality-proof or supplied laxity arguments.
+
+| Scope | Result |
+| --- | --- |
+| Runtime cell readbacks | 81.323s; both projection orders pass |
+| Staged positive constructor | 80.452s |
+| Actual total-dual constructor | 82.056s, using existing Sigma evaluation |
+| Generic precomposition formula | 82.506s |
+| Original target formula | 147.494s, with every original context parameter |
+| Independent mapped-postcomposition point proof | 156.122s on the prior core |
+| Endpoint closure and retained-image/input controls | 128 inputs, 329.341s / 1,182,096 KiB |
+| Coupled qualification | 577 inputs, 379.535s / 1,462,468 KiB |
+
+The final coupled receipt is
+`20261115T213803Z-89d2f5b3094140a6958f08a917f8ede1`. It retains every input of
+both preceding 550- and 104-input qualifications, changing only the copied
+core among shared inputs. All six higher-data normal forms and the mapped
+3,074 / 181 warning inventory are unchanged. The local receipt is
+`20261115T213008Z-9f3a243e9b2b48ea84847bd4910f0a70`. The same closure without
+the derived point view fails at its intended postcomposition equation
+(`20261115T200705Z-28b0ce8ef32c487f9eb28acbba6f359a`).
+
+All checks retain subject reduction, warnings and 2GiB containment. Generic
+scopes use 450s, native scopes 1200s and the coupled scope 2400s; these are
+explicit measured profiles, not changes to defaults. The source/stage and
+receipt details are in `verification.json`, with the final warning/source
+comparison in `endpoint_coupled_review.json`.
+
+The inline `frame_cell*`, `frame_precomp_before` and earlier `negative_cell*`
+attempts remain replayable failed authoring/proof routes. They are superseded
+by the selected staged definitions, not silently counted as successful tests.
+
+## Remaining boundary
+
+The original target endpoint is now closed. The source image, comparison with
+the original raw right factor, full moving-cell reconstruction, whole native
+negative-index map, required degeneracies and production/frontend integration
+remain open. The checked negative represented frame is not the still-required
+whole mixed negative-index interface U_t. See the [next consumer](NEXT.md).
 
 ## Corrected interpretation of the identity-proof attempt
 
@@ -112,7 +172,9 @@ resource profile and exact input snapshot of each recorded mode.
 ```bash
 python3 emdash2/audits/native_nerve_foundations/represented_frame_action/replay.py --assemble-only
 python3 emdash2/audits/native_nerve_foundations/represented_frame_action/replay.py
-python3 emdash2/audits/native_nerve_foundations/represented_frame_action/replay.py --mode inherited-fibre
+python3 emdash2/audits/native_nerve_foundations/represented_frame_action/replay.py --mode endpoint-qualification
+python3 emdash2/audits/native_nerve_foundations/represented_frame_action/replay.py --mode postcomp-derivation
+python3 emdash2/audits/native_nerve_foundations/represented_frame_action/replay.py --mode endpoint-no-view
 python3 emdash2/audits/native_nerve_foundations/represented_frame_action/replay.py --mode no-rule
 python3 emdash2/audits/native_nerve_foundations/represented_frame_action/replay.py --mode constructor-inspection
 ```
