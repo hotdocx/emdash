@@ -1,0 +1,4 @@
+/* Retain the entire prior nerve scope and the current compatibility consumers. */
+require open emdash.native_post_stability_qualification;
+require open emdash.native_ordinary_runtime_stability;
+require open emdash.native_moving_frame_coupled;

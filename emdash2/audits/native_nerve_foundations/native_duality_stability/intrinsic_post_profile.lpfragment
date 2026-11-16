@@ -1,0 +1,59 @@
+// Direct Cartesian-input companion of the total-dual profile above.
+// Preserve the ordinary postwhiskering object and route only intrinsic
+// Homd action through the existing Cartesian postcomposition operation.
+
+// lhs-audit: keep nested Cat_cat/Cat_cart and identity-H -- actual fixed
+// postwhiskering of a supplied Cartesian transformation into coefficients.
+rule @fdapp1_int_presheaf_arrow _ _ _
+    (@comp_prod_fapp1_fapp0 Cat_cat $K $B Cat_cart
+      (Struct_sigma $F $H) (Struct_sigma $G $H)
+      (Struct_sigma (@strict_transfor $K $B $F $G $U)
+        (@id (Functor_cat $B Cat_cart) $H)))
+    $x $u $y $v
+  ↪ @fdapp1_int_presheaf_arrow $K (@comp_cat_fapp0 $K $B Cat_cart $H $F) (@comp_cat_fapp0 $K $B Cat_cart $H $G)
+    (@strict_transfor $K Cat_cart (@comp_cat_fapp0 $K $B Cat_cart $H $F) (@comp_cat_fapp0 $K $B Cat_cart $H $G)
+      (@hom_postcomp_fapp1_fapp0 Cat_cart Cat_cart (@id_func Cat_cart)
+        $K $B Cat_cart $H $F $G $U))
+    $x $u $y $v;
+
+// lhs-audit: keep nested Cat_cat/Cat_cart and identity-H -- actual fixed
+// postwhiskering of a supplied Cartesian transformation into coefficients.
+rule @fdapp1_int_hom_func _ _ _
+    (@comp_prod_fapp1_fapp0 Cat_cat $K $B Cat_cart
+      (Struct_sigma $F $H) (Struct_sigma $G $H)
+      (Struct_sigma (@strict_transfor $K $B $F $G $U)
+        (@id (Functor_cat $B Cat_cart) $H)))
+    $x $y $p $u $v
+  ↪ @fdapp1_int_hom_func $K (@comp_cat_fapp0 $K $B Cat_cart $H $F) (@comp_cat_fapp0 $K $B Cat_cart $H $G)
+    (@strict_transfor $K Cat_cart (@comp_cat_fapp0 $K $B Cat_cart $H $F) (@comp_cat_fapp0 $K $B Cat_cart $H $G)
+      (@hom_postcomp_fapp1_fapp0 Cat_cart Cat_cart (@id_func Cat_cart)
+        $K $B Cat_cart $H $F $G $U))
+    $x $y $p $u $v;
+
+// lhs-audit: keep nested Cat_cat/Cat_cart and identity-H -- actual fixed
+// postwhiskering of a supplied Cartesian transformation into coefficients.
+rule @fdapp1_int_hom_fapp0 _ _ _
+    (@comp_prod_fapp1_fapp0 Cat_cat $K $B Cat_cart
+      (Struct_sigma $F $H) (Struct_sigma $G $H)
+      (Struct_sigma (@strict_transfor $K $B $F $G $U)
+        (@id (Functor_cat $B Cat_cart) $H)))
+    $x $y $p $u $v $alpha
+  ↪ @fdapp1_int_hom_fapp0 $K (@comp_cat_fapp0 $K $B Cat_cart $H $F) (@comp_cat_fapp0 $K $B Cat_cart $H $G)
+    (@strict_transfor $K Cat_cart (@comp_cat_fapp0 $K $B Cat_cart $H $F) (@comp_cat_fapp0 $K $B Cat_cart $H $G)
+      (@hom_postcomp_fapp1_fapp0 Cat_cart Cat_cart (@id_func Cat_cart)
+        $K $B Cat_cart $H $F $G $U))
+    $x $y $p $u $v $alpha;
+
+// lhs-audit: keep nested Cat_cat/Cat_cart and identity-H -- actual fixed
+// postwhiskering of a supplied Cartesian transformation into coefficients.
+rule @fdapp1_int_cell _ _ _
+    (@comp_prod_fapp1_fapp0 Cat_cat $K $B Cat_cart
+      (Struct_sigma $F $H) (Struct_sigma $G $H)
+      (Struct_sigma (@strict_transfor $K $B $F $G $U)
+        (@id (Functor_cat $B Cat_cart) $H)))
+    $x $y $p $u
+  ↪ @fdapp1_int_cell $K (@comp_cat_fapp0 $K $B Cat_cart $H $F) (@comp_cat_fapp0 $K $B Cat_cart $H $G)
+    (@strict_transfor $K Cat_cart (@comp_cat_fapp0 $K $B Cat_cart $H $F) (@comp_cat_fapp0 $K $B Cat_cart $H $G)
+      (@hom_postcomp_fapp1_fapp0 Cat_cart Cat_cart (@id_func Cat_cart)
+        $K $B Cat_cart $H $F $G $U))
+    $x $y $p $u;

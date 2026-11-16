@@ -1,0 +1,3 @@
+// Keep TotalOp_transf stable. The whole Cartesian-inclusion comparison above
+// is proof-time coherence; generic Sigma fixed-fibre beta supplies the native
+// consumer without globally changing the ordinary dual-transfor normal form.

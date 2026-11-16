@@ -26,6 +26,15 @@ maps, inverse data, face order and admitted profiles. Required degeneracies
 and production/frontend qualification remain open; the indexed packages alone
 do not close those separate requirements.
 
+NF compatibility, 2026-11-16: the [stability audit](../emdash2/audits/native_nerve_foundations/native_duality_stability/README.md)
+restores strict-duality, constant-diagram and higher strict-naturality consumers
+while preserving native higher projection (83-input qualification). Coupled
+validation reaches 530 completed modules but allocation-fails at a Sigma-Hom
+specialization; isolation reproduces it. The compact diagnostic value is verified
+equal, but does not fix allocation. Recover `represented` mode and separate
+theorem-type formation from proof-body checking next. Complete reconstruction,
+degeneracies and production qualification remain open.
+
 NF higher projection, 2026-11-16: the [boundary audit](../emdash2/audits/native_nerve_foundations/native_boundary_projection/README.md)
 admits the original higher-cell projection at its exact carrier and checks
 the selected native index's direct higher beta. The actual fibre data survives

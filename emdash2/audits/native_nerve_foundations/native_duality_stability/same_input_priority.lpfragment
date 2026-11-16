@@ -1,0 +1,13 @@
+// Preserve whole-functor congruence when the actual input is unchanged.
+// The more general mapped-image view below is needed for different source
+// categories/arrows, but must not force a higher point equation before an
+// already-available whole strict-naturality comparison can be used.
+unif_rule @hom_precomp_along_func $A $B
+    (@comp_fapp0 Cat_cat $A $M $B $V $U) $Z $W $X $h
+  ≡ @hom_precomp_along_func $A $B $G $Z $W $X $h
+  ↪ [ $G ≡ @comp_cat_fapp0 $A $M $B $V $U ];
+
+unif_rule @hom_precomp_along_fapp0 $A $B
+    (@comp_fapp0 Cat_cat $A $M $B $V $U) $Z $W $X $h $g
+  ≡ @hom_precomp_along_fapp0 $A $B $G $Z $W $X $h $g
+  ↪ [ $G ≡ @comp_cat_fapp0 $A $M $B $V $U ];

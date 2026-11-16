@@ -7,6 +7,18 @@ Owner: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 
 ## Assessment
 
+Ordinary-owner stability, 2026-11-16: the [compatibility review](../emdash2/audits/native_nerve_foundations/native_duality_stability/README.md)
+confirms that eager Cartesian presentation folds bypassed existing ordinary
+duality and postwhiskering computations. Keeping those heads stable and consuming
+known strict input at the intrinsic Homd owners restores the existing consumers.
+A scoped mapped-image hint also preserves whole strict-naturality comparison.
+These are computational repairs, not additional strictness of ambient FF.
+The full coupled source still hits allocation at a Sigma-Hom specialization,
+including in isolation. No new mathematical counterexample is identified, but
+computational qualification remains unproved. A verified compact diagnostic
+definition alone does not fix it. Isolate type formation and proof-body checking
+before further resource increases or broader interface changes.
+
 Boundary completion, 2026-11-16: the [new qualification](../emdash2/audits/native_nerve_foundations/native_boundary_projection/README.md)
 closes the original higher-cell carrier constraints and checks the selected
 native index's higher beta. One cause was an older unification rule omitting

@@ -1,0 +1,11 @@
+// Preserve the marker before an intrinsic displayed-action consumer sees it.
+// Use the existing Cartesian postwhiskering owner, not the Cartesian product
+// action whose inclusion deliberately expands to ordinary horizontal action.
+// lhs-audit: keep 1 -- actual ordinary fixed postwhiskering with a Cartesian input.
+rule @comp_prod_fapp1_fapp0 Cat_cat $I $A $B
+    (Struct_sigma $F $H) (Struct_sigma $G $H)
+    (Struct_sigma (@strict_transfor $I $A $F $G $U) (@id (Functor_cat $A $B) $H))
+  ↪ @strict_transfor $I $B
+      (@comp_cat_fapp0 $I $A $B $H $F) (@comp_cat_fapp0 $I $A $B $H $G)
+      (@hom_postcomp_fapp1_fapp0 Cat_cart Cat_cart (@id Cat_cat Cat_cart)
+        $I $A $B $H $F $G $U);

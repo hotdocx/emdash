@@ -1,0 +1,6 @@
+{
+  "receipt": "20261116T173022Z-923a52d398e5440abdd8c744fc1996f3",
+  "constraints": [
+    "0. Const_transf (fapp1_fapp0 H F) ≡ hom_postcomp_fapp1_fapp0 (id Cat_cat Cat_cart) K H (Const_transf F)"
+  ]
+}

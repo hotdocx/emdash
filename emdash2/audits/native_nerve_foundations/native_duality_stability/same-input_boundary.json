@@ -1,0 +1,6 @@
+{
+  "receipt": "20261116T181511Z-c8bf0f00e3b441f8a0a6494ce60f77a0",
+  "constraints": [
+    "0. fapp1_fapp0 (tapp0_fapp0 y (strict_transfor U)) (tapp0_fapp0 u (strict_transfor (fapp1_fapp0 (fapp1_func E) alpha))) ≡ tapp0_fapp0 (fapp0 (Fibre_func (strict_transfor U) x) u) (strict_transfor (fapp1_fapp0 (fapp1_func D) alpha))"
+  ]
+}

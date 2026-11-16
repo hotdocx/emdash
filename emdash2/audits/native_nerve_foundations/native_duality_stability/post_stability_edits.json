@@ -1,0 +1,16 @@
+[
+  {
+    "file": "emdash3_2.lp",
+    "baseSha256": "d9d925292d96bba8bbefbcf2c1fd6199a811176385c81a27ecf9a932523a43a1",
+    "candidateSha256": "9dafa3577b5e4def5c66260c000222c25d8621f69bb7bf4c07af2bf6f86181e5",
+    "replace": "post_eager_before.lpfragment",
+    "with": "post_stable_replacement.lpfragment"
+  },
+  {
+    "file": "emdash3_2.lp",
+    "baseSha256": "9dafa3577b5e4def5c66260c000222c25d8621f69bb7bf4c07af2bf6f86181e5",
+    "candidateSha256": "9a94df304856fe2341ee612c3a11659d603ea59d901f27ff7807ce1e336fede7",
+    "anchor": "// The explicit types retain the T(S) orientation during elaboration. These",
+    "insert": "intrinsic_post_profile.lpfragment"
+  }
+]

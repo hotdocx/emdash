@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "baseSha256": "9a94df304856fe2341ee612c3a11659d603ea59d901f27ff7807ce1e336fede7",
+  "candidateSha256": "0281974642afe7ee895acf11e29a5685a2ef5634404f25db9a65a0e16e131851",
+  "anchor": "// Composite-input guard: the unguarded view intercepted an existing lax",
+  "insert": "same_input_priority.lpfragment"
+}

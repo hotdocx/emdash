@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "baseSha256": "51cdae548a6cd0fb4552de9253153262eba0b29c98ee349843d53dd2d4307d9e",
+  "candidateSha256": "4f1b1c150ccefd6ac200e2be7f257609df4be86471c831f2559672c64ecec83f",
+  "replace": "represented_image_comparison.lpfragment",
+  "with": "represented_hint_removed.lpfragment"
+}

@@ -30,6 +30,15 @@ varying-square action and the original higher reconstruction remain required.
 The PathOut-cone continuation supplies a separate whole-data input for tracing
 the graph.
 
+NF compatibility and resource boundary, 2026-11-16: the [current stability audit](../emdash2/audits/native_nerve_foundations/native_duality_stability/README.md)
+qualifies an 83-input scope preserving ordinary duality/postwhiskering heads,
+old compatibility consumers and the native higher projection. The full coupled
+scope still allocation-fails at an isolated Sigma-Hom specialization. Opacity,
+hint-removal and a runtime-equal compact diagnostic definition do not repair
+that owner. Resume the qualified `represented` assembly; next isolate theorem
+type formation versus proof checking. The adaptation plan owns exact evidence.
+No completed reconstruction, degeneracy result or production promotion is claimed.
+
 NF original higher projection, 2026-11-16: [the current audit](../emdash2/audits/native_nerve_foundations/native_boundary_projection/README.md)
 closes the original carrier-admission constraints and checks the native index's
 direct higher beta with the original fibre data. Complete graph reconstruction

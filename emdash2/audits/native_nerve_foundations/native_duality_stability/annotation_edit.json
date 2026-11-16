@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "baseSha256": "67f8daca33e2c1342fdfc81d4edbd9fb4ba82e5596196a9444384c12c06f1e8e",
+  "candidateSha256": "d9d925292d96bba8bbefbcf2c1fd6199a811176385c81a27ecf9a932523a43a1",
+  "replace": "intrinsic_profile.lpfragment",
+  "with": "intrinsic_profile_annotated.lpfragment"
+}

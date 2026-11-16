@@ -1,0 +1,31 @@
+/* Compare the unchanged diagnostic value with its existing semantic owner. */
+require open emdash.native_sigma_context_prefix;
+
+symbol native_sigma_displayed_compact [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (Functord (@native_sigma_context_family (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x2 y2 v) (@lax_square C x x2 y y2 u v a2 b2 beta)) (@native_sigma_actual_target_family C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔ let N : Cat ≔ @LaxArrow_cat C in
+  let q : τ (Obj N) ≔ @lax_edge C x y u in
+  let r : τ (Obj N) ≔ @lax_edge C x2 y2 v in
+  let t : τ (Hom N q r) ≔ @lax_square C x x2 y y2 u v a2 b2 beta in
+  @native_uncurry_hom_map N
+    (@hom_ N N (@id_func N) q)
+    (@hom_ C N (@cubical_tgt_func C) (fapp0 (@cubical_src_func C) q))
+    (@tapp1_at_transf N C (@cubical_src_func C) (@cubical_tgt_func C) q
+      (@nerve_native_universal_transf C))
+    q r (@id N q) t;
+
+assert [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A))) ⊢
+ (@native_sigma_actual_displayed C x y x2 y2 u v a a2 b b2 alpha beta A theta)
+ ≡ (@native_sigma_displayed_compact C x y x2 y2 u v a a2 b b2 alpha beta A theta);

@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "baseSha256": "8c08f49d8e1818a3a503c9cb00631e1a12df8fdb01d93fac59da554342d4716c",
+  "candidateSha256": "67f8daca33e2c1342fdfc81d4edbd9fb4ba82e5596196a9444384c12c06f1e8e",
+  "anchor": "// The explicit types retain the T(S) orientation during elaboration. These",
+  "insert": "intrinsic_profile.lpfragment"
+}

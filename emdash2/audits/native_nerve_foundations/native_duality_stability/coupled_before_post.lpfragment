@@ -1,0 +1,3 @@
+/* Retain the complete prior nerve scope and the current direct higher action. */
+require open emdash.native_duality_stable_qualification;
+require open emdash.native_moving_frame_coupled;

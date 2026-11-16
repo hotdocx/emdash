@@ -1,0 +1,7 @@
+{
+  "file": "native_target_interface_controls.lp",
+  "baseSha256": "8087b7891f0a14115aad5531476ccb31fce4d3a8fbae733f31903287ada33a3f",
+  "candidateSha256": "d8428840b2fb57b13f146516d182fa602b16d2a060099bce0e0d75ea03ec052e",
+  "replace": "interface_before.lpfragment",
+  "with": "interface_stable.lpfragment"
+}

@@ -1,0 +1,155 @@
+{
+  "status": "scope-specific warning inventories; incomplete resource scopes do not qualify later owners",
+  "scopes": {
+    "stable-before": {
+      "receipt": "20261116T170252Z-c115d61966e84ac795b398e0420c51b2",
+      "outcome": "failed",
+      "counts": {
+        "replaceable pattern variable": 182,
+        "unjoinable critical pair": 2252
+      },
+      "parserIssues": {},
+      "inventorySha256": "c3d989dfdf698d2e3f65cd160a6544a839e0c68533aba93ab328652ec342bf48"
+    },
+    "intrinsic": {
+      "receipt": "20261116T171620Z-ab07324253a64321967f25cd459e1c85",
+      "outcome": "passed-fresh",
+      "counts": {
+        "replaceable pattern variable": 182,
+        "unjoinable critical pair": 2263
+      },
+      "parserIssues": {},
+      "inventorySha256": "b6d0d7ccf0f9ea593a03e12343b7bc658da09dca627bb843e22e1ed79e463f5c"
+    },
+    "coupled-before-post": {
+      "receipt": "20261116T173022Z-923a52d398e5440abdd8c744fc1996f3",
+      "outcome": "failed",
+      "counts": {
+        "replaceable pattern variable": 185,
+        "unjoinable critical pair": 2951
+      },
+      "parserIssues": {},
+      "inventorySha256": "66474594f77196633c0ad0c16494f792208a76b7907ce9cea22dda8196831571"
+    },
+    "post-focused": {
+      "receipt": "20261116T174305Z-c12ec13cc025441c878e17913f029df0",
+      "outcome": "passed-fresh",
+      "counts": {
+        "replaceable pattern variable": 185,
+        "unjoinable critical pair": 2652
+      },
+      "parserIssues": {},
+      "inventorySha256": "59de96273c8c8dfe200f123e25d38eb64ee7d92199c48e873134741c88712499"
+    },
+    "post-coupled-before-image": {
+      "receipt": "20261116T175206Z-5af0241a63524984b09654dfc77e6aac",
+      "outcome": "failed",
+      "counts": {
+        "replaceable pattern variable": 185,
+        "unjoinable critical pair": 3118
+      },
+      "parserIssues": {},
+      "inventorySha256": "8fd57ced161406d9e1f5124e263ac9a4717d4e516684f07f81e30c2f692eb52c"
+    },
+    "same-input": {
+      "receipt": "20261116T181511Z-c8bf0f00e3b441f8a0a6494ce60f77a0",
+      "outcome": "failed",
+      "counts": {
+        "replaceable pattern variable": 180,
+        "unjoinable critical pair": 2136
+      },
+      "parserIssues": {},
+      "inventorySha256": "43e39b81d433c9d0dfabfe49f4dd433ef0bf0c666084964bc27a75a136928e99"
+    },
+    "no-image-control": {
+      "receipt": "20261116T182231Z-4ea379d42fb1431094657322099b4cae",
+      "outcome": "passed-fresh",
+      "counts": {
+        "replaceable pattern variable": 180,
+        "unjoinable critical pair": 2136
+      },
+      "parserIssues": {},
+      "inventorySha256": "fbbed66c5e6e3aaaf0642de59f1022d9710c8b5ce503d2ab0131721f79bcd86d"
+    },
+    "represented": {
+      "receipt": "20261116T182855Z-03989bc13ba44911b4bc570780751c89",
+      "outcome": "passed-fresh",
+      "counts": {
+        "replaceable pattern variable": 185,
+        "unjoinable critical pair": 2652
+      },
+      "parserIssues": {},
+      "inventorySha256": "74ceafe9eff37b6492242ac444d19740906cfab69875f992a69079481cf2e592"
+    },
+    "coupled-2g": {
+      "receipt": "20261116T184038Z-043fd0107caf4b3b9e9f3c54a371eba4",
+      "outcome": "allocation-failed",
+      "counts": {
+        "replaceable pattern variable": 185,
+        "unjoinable critical pair": 3118
+      },
+      "parserIssues": {},
+      "inventorySha256": "1f7a66f61d13a94be20d5d12cf39da54127c591eb3b35a8ad1414ec3e558be7e"
+    },
+    "coupled-3g": {
+      "receipt": "20261116T185326Z-55cde0e750ee4f8d810ba90135c5e641",
+      "outcome": "allocation-failed",
+      "counts": {
+        "replaceable pattern variable": 185,
+        "unjoinable critical pair": 3118
+      },
+      "parserIssues": {},
+      "inventorySha256": "1f7a66f61d13a94be20d5d12cf39da54127c591eb3b35a8ad1414ec3e558be7e"
+    },
+    "context-isolated": {
+      "receipt": "20261116T190708Z-74adc6458e8d478997f08160738c4d79",
+      "outcome": "allocation-failed",
+      "counts": {
+        "replaceable pattern variable": 182,
+        "unjoinable critical pair": 2246
+      },
+      "parserIssues": {},
+      "inventorySha256": "890bc55c066e594c35686da88fa7d6545b15e1ee0758deee96a81ec9d385931a"
+    },
+    "context-opaque": {
+      "receipt": "20261116T191251Z-bf531600bec045ed9236a684762a074d",
+      "outcome": "allocation-failed",
+      "counts": {
+        "replaceable pattern variable": 182,
+        "unjoinable critical pair": 2246
+      },
+      "parserIssues": {},
+      "inventorySha256": "890bc55c066e594c35686da88fa7d6545b15e1ee0758deee96a81ec9d385931a"
+    },
+    "context-no-image": {
+      "receipt": "20261116T192408Z-020eac3bb72b445b88599df4152ff2d4",
+      "outcome": "allocation-failed",
+      "counts": {
+        "replaceable pattern variable": 182,
+        "unjoinable critical pair": 2246
+      },
+      "parserIssues": {},
+      "inventorySha256": "46966cd72db91d889599160700002a3ddfe974c1f485a25e912995f24fda8468"
+    },
+    "compact-control": {
+      "receipt": "20261116T194304Z-60de88225678482aa3f2792343861723",
+      "outcome": "passed-fresh",
+      "counts": {
+        "replaceable pattern variable": 182,
+        "unjoinable critical pair": 2246
+      },
+      "parserIssues": {},
+      "inventorySha256": "890bc55c066e594c35686da88fa7d6545b15e1ee0758deee96a81ec9d385931a"
+    },
+    "context-compact": {
+      "receipt": "20261116T194956Z-3fc1f2e4bd7c4a219b82d73c6c4a6e33",
+      "outcome": "allocation-failed",
+      "counts": {
+        "replaceable pattern variable": 182,
+        "unjoinable critical pair": 2246
+      },
+      "parserIssues": {},
+      "inventorySha256": "890bc55c066e594c35686da88fa7d6545b15e1ee0758deee96a81ec9d385931a"
+    }
+  }
+}

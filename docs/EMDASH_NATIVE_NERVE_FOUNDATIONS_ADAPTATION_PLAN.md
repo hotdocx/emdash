@@ -13,6 +13,28 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF compatibility and allocation review, 2026-11-16: the [stability audit](../emdash2/audits/native_nerve_foundations/native_duality_stability/README.md)
+preserves the ordinary TotalOp and fixed-postwhiskering runtime heads, moving
+their known Cartesian-input computation to the intrinsic Homd projection
+ladder. This restores unchanged strict-duality and constant-diagram consumers
+without making arbitrary FF strict. Restricting the mapped-image hint to the
+represented precomposition target restores the unchanged base-2-cell naturality
+proof while retaining native higher projection. The combined 83-input scope
+passes in 335.739s / 1,143,852 KiB at 450s / 2GiB. No operational proof or
+separately supplied laxity argument is introduced.
+The full 605-input replay reaches 530 completed modules, then allocation-fails
+at `native_sigma_actual_hom_path`, at both 2GiB and a headroom-checked 3GiB.
+The isolated owner reproduces the failure. Proof opacity and image-hint removal
+do not fix it. A 454-character semantic displayed-map definition is runtime-equal
+to the expanded 112,255-character diagnostic body, but its full-owner replay
+still allocation-fails. These experiments do not close coupled qualification.
+Resume `native_duality_stability/replay.py --mode represented --assemble-only`;
+the last mutable probe contains an unqualified compact-definition trial.
+Next separate theorem-type formation from proof-body checking at that owner,
+then return to complete graph reconstruction. Required degeneracies and
+production/frontend integration remain open; the indexed nerve packages retain
+their recorded conditional audit status.
+
 NF original higher-cell admission, 2026-11-16: the [boundary-projection audit](../emdash2/audits/native_nerve_foundations/native_boundary_projection/README.md)
 closes both previously remaining boundary comparisons. The unchanged original
 `sigma_arrow_fibre(theta)` declaration now checks at the native index's exact

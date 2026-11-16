@@ -1,0 +1,7 @@
+{
+  "file": "native_sigma_context_whole_before.lp",
+  "baseSha256": "f558deac760a3f543770d39b8fa88bcc26bb9a4e1899aa1b3c735a9f33ded46e",
+  "candidateSha256": "33401e21df164db8dd6d899707f316a631ff9179309f77a2ca241faa1fd77af3",
+  "replace": "context_proof_before.lpfragment",
+  "with": "context_proof_opaque.lpfragment"
+}

@@ -1,0 +1,7 @@
+// Constructor projection retains the existing Cartesian admission through O.
+rule @TotalOp_transf _ _ _ _ (@strict_transfor $A $B $F $G $U)
+  ↪ @strict_transfor (TotalOp_cat $A) (TotalOp_cat $B)
+      (@TotalOp_func $A $B $G) (@TotalOp_func $A $B $F)
+      (@CoAbove2_transf (Op_cat $A) (Op_cat $B)
+        (@Op_func $A $B $G) (@Op_func $A $B $F)
+        (@Op_transf $A $B $F $G $U));

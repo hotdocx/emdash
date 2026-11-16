@@ -1,0 +1,6 @@
+{
+  "receipt": "20261116T170252Z-c115d61966e84ac795b398e0420c51b2",
+  "constraints": [
+    "0. sigma_Fst theta ≡ fdapp1_int_hom_fapp0 (comp_prod_fapp1_fapp0 (Struct_sigma (TotalOp_transf (strict_transfor (fdapp1_int_presheaf_cart (TotalOp_funcd (sigma_proj1_family_funcd (hom_int id_func))) x1 (Struct_sigma y1 v) x (Struct_sigma y u)))) (id (Functor_cat (fapp0 (id Cat_cat Cat_cat) (CoAbove2_cat Cat_cart)) (fapp0 (id Cat_cat Cat_cat) Cat_cart)) (fapp1_fapp0 (id Cat_cat Cat_cat) total_op_cart)))) A (Struct_sigma b alpha) theta"
+  ]
+}

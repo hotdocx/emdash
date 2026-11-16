@@ -1,0 +1,82 @@
+// The fixed postwhisker of a total-dual Cartesian transformation is strict.
+// Consume that known constructor profile only at the intrinsic Homd action;
+// keep the ordinary TotalOp_transf object and its laxity projections stable.
+// All four rungs use the same existing Cartesian postwhiskering body. No
+// equality or comparison-cell argument is introduced, and arbitrary FF does
+// not match this constructor.
+
+// lhs-audit: keep nested Cat_cat/Cat_cart and identity-H -- fixed postwhiskering
+// into admitted coefficients. Repeated dual/Cartesian endpoints select the
+// actual supplied strict input, not an arbitrary ambient transformation.
+rule @fdapp1_int_presheaf_arrow _ _ _
+    (@comp_prod_fapp1_fapp0 Cat_cat $K $B0 Cat_cart
+      (Struct_sigma $F0 $H) (Struct_sigma $G0 $H)
+      (Struct_sigma
+        (@TotalOp_transf $A $B $F $G (@strict_transfor $A $B $F $G $U))
+        (@id (Functor_cat $B0 Cat_cart) $H)))
+    $x $u $y $v
+  ↪ @fdapp1_int_presheaf_arrow $K (@comp_cat_fapp0 $K $B0 Cat_cart $H $F0) (@comp_cat_fapp0 $K $B0 Cat_cart $H $G0)
+    (@strict_transfor $K Cat_cart (@comp_cat_fapp0 $K $B0 Cat_cart $H $F0) (@comp_cat_fapp0 $K $B0 Cat_cart $H $G0)
+      (@hom_postcomp_fapp1_fapp0 Cat_cart Cat_cart (@id_func Cat_cart)
+        $K $B0 Cat_cart $H $F0 $G0
+        (@CoAbove2_transf (Op_cat $A) (Op_cat $B)
+          (@Op_func $A $B $G) (@Op_func $A $B $F)
+          (@Op_transf $A $B $F $G $U))))
+    $x $u $y $v;
+
+// lhs-audit: keep nested Cat_cat/Cat_cart and identity-H -- fixed postwhiskering
+// into admitted coefficients. Repeated dual/Cartesian endpoints select the
+// actual supplied strict input, not an arbitrary ambient transformation.
+rule @fdapp1_int_hom_func _ _ _
+    (@comp_prod_fapp1_fapp0 Cat_cat $K $B0 Cat_cart
+      (Struct_sigma $F0 $H) (Struct_sigma $G0 $H)
+      (Struct_sigma
+        (@TotalOp_transf $A $B $F $G (@strict_transfor $A $B $F $G $U))
+        (@id (Functor_cat $B0 Cat_cart) $H)))
+    $x $y $p $u $v
+  ↪ @fdapp1_int_hom_func $K (@comp_cat_fapp0 $K $B0 Cat_cart $H $F0) (@comp_cat_fapp0 $K $B0 Cat_cart $H $G0)
+    (@strict_transfor $K Cat_cart (@comp_cat_fapp0 $K $B0 Cat_cart $H $F0) (@comp_cat_fapp0 $K $B0 Cat_cart $H $G0)
+      (@hom_postcomp_fapp1_fapp0 Cat_cart Cat_cart (@id_func Cat_cart)
+        $K $B0 Cat_cart $H $F0 $G0
+        (@CoAbove2_transf (Op_cat $A) (Op_cat $B)
+          (@Op_func $A $B $G) (@Op_func $A $B $F)
+          (@Op_transf $A $B $F $G $U))))
+    $x $y $p $u $v;
+
+// lhs-audit: keep nested Cat_cat/Cat_cart and identity-H -- fixed postwhiskering
+// into admitted coefficients. Repeated dual/Cartesian endpoints select the
+// actual supplied strict input, not an arbitrary ambient transformation.
+rule @fdapp1_int_hom_fapp0 _ _ _
+    (@comp_prod_fapp1_fapp0 Cat_cat $K $B0 Cat_cart
+      (Struct_sigma $F0 $H) (Struct_sigma $G0 $H)
+      (Struct_sigma
+        (@TotalOp_transf $A $B $F $G (@strict_transfor $A $B $F $G $U))
+        (@id (Functor_cat $B0 Cat_cart) $H)))
+    $x $y $p $u $v $alpha
+  ↪ @fdapp1_int_hom_fapp0 $K (@comp_cat_fapp0 $K $B0 Cat_cart $H $F0) (@comp_cat_fapp0 $K $B0 Cat_cart $H $G0)
+    (@strict_transfor $K Cat_cart (@comp_cat_fapp0 $K $B0 Cat_cart $H $F0) (@comp_cat_fapp0 $K $B0 Cat_cart $H $G0)
+      (@hom_postcomp_fapp1_fapp0 Cat_cart Cat_cart (@id_func Cat_cart)
+        $K $B0 Cat_cart $H $F0 $G0
+        (@CoAbove2_transf (Op_cat $A) (Op_cat $B)
+          (@Op_func $A $B $G) (@Op_func $A $B $F)
+          (@Op_transf $A $B $F $G $U))))
+    $x $y $p $u $v $alpha;
+
+// lhs-audit: keep nested Cat_cat/Cat_cart and identity-H -- fixed postwhiskering
+// into admitted coefficients. Repeated dual/Cartesian endpoints select the
+// actual supplied strict input, not an arbitrary ambient transformation.
+rule @fdapp1_int_cell _ _ _
+    (@comp_prod_fapp1_fapp0 Cat_cat $K $B0 Cat_cart
+      (Struct_sigma $F0 $H) (Struct_sigma $G0 $H)
+      (Struct_sigma
+        (@TotalOp_transf $A $B $F $G (@strict_transfor $A $B $F $G $U))
+        (@id (Functor_cat $B0 Cat_cart) $H)))
+    $x $y $p $u
+  ↪ @fdapp1_int_cell $K (@comp_cat_fapp0 $K $B0 Cat_cart $H $F0) (@comp_cat_fapp0 $K $B0 Cat_cart $H $G0)
+    (@strict_transfor $K Cat_cart (@comp_cat_fapp0 $K $B0 Cat_cart $H $F0) (@comp_cat_fapp0 $K $B0 Cat_cart $H $G0)
+      (@hom_postcomp_fapp1_fapp0 Cat_cart Cat_cart (@id_func Cat_cart)
+        $K $B0 Cat_cart $H $F0 $G0
+        (@CoAbove2_transf (Op_cat $A) (Op_cat $B)
+          (@Op_func $A $B $G) (@Op_func $A $B $F)
+          (@Op_transf $A $B $F $G $U))))
+    $x $y $p $u;

@@ -1,0 +1,3 @@
+// Keep ordinary fixed postwhiskering stable. Its Cartesian input profile
+// is consumed by the intrinsic Homd projections, preserving constant and
+// total-dual ordinary transformation computations.

@@ -1,0 +1,11 @@
+/* These semantically compatible ordinary/Cartesian presentations retain
+   distinct runtime heads. Their whole proof-time comparison is preserved. */
+require open emdash.emdash3_2;
+
+assertnot [K B C : Cat] (F G : τ (Functor K B)) (H : τ (Functor B C))
+ (U : τ (@StrictTransfor K B F G)) ⊢
+ (@comp_prod_fapp1_fapp0 Cat_cat K B C (Struct_sigma F H) (Struct_sigma G H)
+   (Struct_sigma (@strict_transfor K B F G U) (@id (Functor_cat B C) H)))
+ ≡ (@strict_transfor K C (@comp_cat_fapp0 K B C H F) (@comp_cat_fapp0 K B C H G)
+     (@hom_postcomp_fapp1_fapp0 Cat_cart Cat_cart (@id_func Cat_cart)
+       K B C H F G U));
