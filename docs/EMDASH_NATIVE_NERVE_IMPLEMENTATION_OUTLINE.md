@@ -7,21 +7,30 @@ Scope: the full NF-1–NF-CLOSE goal; declared generic core contracts are distin
 
 ## Working order — core feasibility first
 
+User continuation, 2026-11-16: [production MVP extraction and qualification](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md)
+is now the immediate task. Both whole face-indexed comparison packages already
+exist in a coherent qualified audit snapshot. Preserve their structural
+contracts and independent higher computation, promote the actual interfaces,
+and retain complete raw normalization and degeneracies as post-MVP work within
+the unchanged overall goal. The first release is semicubical/augmented
+semisimplicial; it does not advertise the deferred degeneracy extensions.
+
 User clarification, 2026-10-27: the motivating question is whether both nerve
 ideas are expressible in principle in the foundations, not whether a
 comprehensive nerve library can be built immediately. The recent cubical
 face/degeneracy work is retained, but further expansion waits behind the core
 constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
-| Core | Present evidence | Decisive remaining feasibility slice |
+| Core | Present evidence | Production and follow-up boundary |
 | --- | --- | --- |
-| Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. Native/geometric coefficient actions, complete face naturality, degreewise comparisons, and the whole indexed coefficient inverse package are qualified on the admitted Cartesian parameter profile; original maps and higher action are retained. | Remaining raw higher-action diagnostics, required degeneracies and production qualification. |
-| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked. Whole coefficient face comparison, both complete index-Hom comparisons, geometric coherence and empty augmentation are checked. A fixed-C whole augmented indexed inverse package is qualified on declared family/decoder interfaces and the selected strict-forward core, preserving the original level maps and higher data. Whole indexed coefficient isomorphism and original-map covariance are qualified on the Cartesian parameter profile. | Required degeneracies, remaining raw-action diagnostics and production qualification. |
+| Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. Native/geometric coefficient actions, complete face naturality, degreewise comparisons, and the whole indexed coefficient inverse package are qualified on the admitted Cartesian parameter profile; original maps and higher action are retained. | MVP extraction and owning qualification; raw higher-action refinement, degeneracies and remaining integration follow. |
+| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked. Whole coefficient face comparison, both complete index-Hom comparisons, geometric coherence and empty augmentation are checked. A fixed-C whole augmented indexed inverse package is qualified on declared family/decoder interfaces and the selected strict-forward core, preserving the original level maps and higher data. Whole indexed coefficient isomorphism and original-map covariance are qualified on the Cartesian parameter profile. | MVP extraction and owning qualification; degeneracies, raw-action refinement and remaining integration follow. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
 Both cubical and augmented simplicial whole indexed coefficient packages
-are checked on Cart(A,B). The next core qualification is the retained raw
-higher-action/readback obligations on this source state. Preserve the original
+are checked on Cart(A,B). The next qualification is extraction into production
+under the MVP plan. Retain the raw higher-action/readback obligations separately.
+Preserve the original
 maps, inverse data, face order and admitted profiles. Required degeneracies
 and production/frontend qualification remain open; the indexed packages alone
 do not close those separate requirements.
@@ -34,9 +43,12 @@ specialization; isolation reproduces it. The compact diagnostic value is verifie
 equal, but does not fix allocation. The [statement diagnostic](../emdash2/audits/native_nerve_foundations/native_sigma_statement/README.md)
 now localizes failure to original-carrier admission without a theorem proof;
 the reference map checks at its own carrier. Inferred-reflexivity observations
-do not qualify explicit conversion, which still allocation-fails. Recover
-`represented` mode for the construction. The source-identical 4GiB retry also
-allocation-fails; next separate explicit-carrier inference from conversion.
+did not qualify explicit conversion at the earlier limits. Retain
+`represented` mode for this later raw-action candidate. The source-identical
+6GiB retry now passes isolated map admission; both source categories and direct
+endpoint runtime comparisons also pass. The full theorem and coupled scope
+remain separate, and Σ-induction leaves the original reconstruction unsolved.
+Continue MVP extraction from its coherent qualified snapshot first.
 Complete reconstruction, degeneracies and production qualification remain open.
 
 NF higher projection, 2026-11-16: the [boundary audit](../emdash2/audits/native_nerve_foundations/native_boundary_projection/README.md)

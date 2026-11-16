@@ -8,6 +8,14 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+The [production MVP plan](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md) owns the
+immediate continuation after the user's 2026-11-16 prioritization. Promote
+the qualified whole semicubical and augmented semisimplicial comparisons on
+their admitted coefficient profiles, with an explicit structural-contract
+inventory. Keep complete raw moving-cell reconstruction/normalization,
+degeneracies and remaining frontend/final integration as follow-up within the
+same overall goal. No required full-goal outcome is cancelled or marked complete.
+
 NF stability, 2026-11-16: [83-input compatibility qualification](../emdash2/audits/native_nerve_foundations/native_duality_stability/README.md)
 restores ordinary-head compatibility and keeps native higher projection.
 Coupled and isolated Sigma-Hom specialization still allocation-fail. The
@@ -15,9 +23,10 @@ compact diagnostic map is verified runtime-equal but does not fix that owner.
 The [admission diagnostic](../emdash2/audits/native_nerve_foundations/native_sigma_statement/README.md)
 reproduces allocation without the equality proof; the reference map checks in
 its own declared carrier. Neither inferred-reflexivity category observations
-nor the printed reference anchors qualify the actual conversion. Resume
-`represented` for the construction. The unchanged-input 4GiB control also
-allocation-fails; separate explicit carrier inference from conversion next.
+nor the printed reference anchors alone qualify the actual conversion. Retain
+`represented` for this later raw-action candidate. The unchanged-input 6GiB
+control passes isolated map admission; the full theorem/coupled check and
+original reconstruction remain open. Continue the MVP extraction first.
 Complete reconstruction, degeneracies and final integration remain open.
 
 NF original higher projection, 2026-11-16: the [boundary audit](../emdash2/audits/native_nerve_foundations/native_boundary_projection/README.md)

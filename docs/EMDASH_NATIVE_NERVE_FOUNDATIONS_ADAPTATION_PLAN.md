@@ -13,6 +13,27 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+## Current priority: production MVP
+
+User direction, 2026-11-16: prioritize a useful production MVP and retain
+remaining refinements for follow-up. The [MVP promotion plan](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md)
+now owns the immediate continuation: extract and qualify the already checked
+whole semicubical and augmented semisimplicial comparisons, with their actual
+inverse data, face/index/Cartesian-coefficient action and selected structural
+core contracts. Start from the coherent 582-input `native_negative_index_core`
+snapshot, not the later raw-action candidate whose complete gate remains open.
+Both result roots exclude the allocation-heavy auxiliary Sigma-Hom diagnostic.
+
+Full raw moving-cell reconstruction and normalization refinement, required
+degeneracies and remaining frontend/final integration stay in the overall
+goal. They are not prerequisites for this explicitly face-indexed native MVP
+unless a shipped interface actually depends on them. Preserve independent
+higher-data controls and honest runtime/proof-time/assumption boundaries;
+do not replace the derived nerve comparisons with new nerve-specific axioms.
+MVP completion will not mark the full goal complete.
+
+## Retained investigation evidence
+
 NF compatibility and allocation review, 2026-11-16: the [stability audit](../emdash2/audits/native_nerve_foundations/native_duality_stability/README.md)
 preserves the ordinary TotalOp and fixed-postwhiskering runtime heads, moving
 their known Cartesian-input computation to the intrinsic Homd projection
@@ -40,9 +61,14 @@ actual Functor conversion. A fresh unrelated Functor codomain does not repair
 the source conversion. All nine 82-input diagnostic snapshots are retained;
 none adds a core rule or operational proof argument. A tenth execution retries
 the identical map-admission inputs at a headroom-checked 4GiB; it also
-allocation-fails (332.617s / 3,915,056 KiB). Caps above 4GiB remain untested
-for this isolated target. Next isolate explicit carrier inference from conversion, then return
-to complete graph reconstruction. Required degeneracies and
+allocation-fails (332.617s / 3,915,056 KiB). The subsequent 6GiB retry passes
+on exactly the same 82 inputs (332.619s / 4,370,356 KiB), qualifying isolated
+map admission without changing formal code. Both source Hom categories form
+and both direct endpoint runtime comparisons pass. The original theorem and
+full coupled scope have not been rerun at that cap. The separate Σ-induction
+attempt leaves an original reconstruction equation unsolved; it is not a proof.
+This investigation now follows the production MVP priority above.
+Required degeneracies and
 production/frontend integration remain open; the indexed nerve packages retain
 their recorded conditional audit status.
 

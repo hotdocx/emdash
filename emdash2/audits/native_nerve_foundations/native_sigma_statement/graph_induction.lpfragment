@@ -1,0 +1,20 @@
+/* Proof-only Sigma induction on the actual moving-fibre carrier.
+   The constructor variable bcell is distinct from the original endpoint b.
+   The operational graph and its higher input are unchanged. */
+require open emdash.native_duality_stable_qualification;
+require open emdash.native_actual_graph_higher;
+
+symbol native_graph_tail_by_sigma_ind [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A)))
+ : τ (@= (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A))
+     (sigma_Snd (fapp0 (@native_current_graph_fibre_action C x y x1 y1 u v a a1 b b1 alpha beta A) theta)) theta)
+≔ @sigma_ind _ _
+    (λ s : τ (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A)),
+      @= (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A)) (sigma_Snd (fapp0 (@native_current_graph_fibre_action C x y x1 y1 u v a a1 b b1 alpha beta A) s)) s)
+    (λ bcell gamma, @eq_refl (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A)) (@Struct_sigma _ _ bcell gamma))
+    theta;

@@ -1,0 +1,59 @@
+// Diagnostic only: form each source carrier before comparing it.
+symbol native_sigma_source_actual_cat [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : Cat
+≔ (Hom_cat (@Sigma_cat (TotalOp_cat (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x2 y2 v))) (@native_sigma_context_family (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x2 y2 v) (@lax_square C x x2 y y2 u v a2 b2 beta))) (@native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta));
+print native_sigma_source_actual_cat;
+
+symbol native_sigma_source_reference_cat [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : Cat
+≔ (Hom_cat (@Sigma_cat (TotalOp_cat (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x2 y2 v))) (@native_sigma_context_family (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x2 y2 v) (@lax_square C x x2 y y2 u v a2 b2 beta))) (@native_sigma_context_source (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x2 y2 v) (@lax_square C x x2 y y2 u v a2 b2 beta)) (@native_frame_precomp_value (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x2 y2 v) (@lax_square C x x2 y y2 u v a b alpha) (@lax_square C x x2 y y2 u v a2 b2 beta) (fapp0 (@native_current_moving_lift C x y x2 y2 u v a a2 b b2 alpha beta A) theta)));
+print native_sigma_source_reference_cat;
+
+// Check ordinary map inference using the reference carrier alone.
+symbol native_sigma_reference_self_view [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ (Z : Cat) (f : τ (Functor (@native_sigma_source_reference_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) Z))
+ : τ (Functor (@native_sigma_source_reference_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) Z)
+≔ f;
+print native_sigma_reference_self_view;
+
+// Explicit comparison: no inferred equality carrier or reflexive value.
+symbol native_sigma_source_named_reference_anchor [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (@= (Obj Cat_cat) (@native_sigma_source_actual_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) (@native_sigma_source_reference_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta))
+≔ @eq_refl (Obj Cat_cat) (@native_sigma_source_reference_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta);
+print native_sigma_source_named_reference_anchor;
+
+// Actual decoded Functor admission; not an OmegaEquiv observation.
+symbol native_sigma_source_named_view [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ (Z : Cat) (f : τ (Functor (@native_sigma_source_reference_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) Z))
+ : τ (Functor (@native_sigma_source_actual_cat C x y x2 y2 u v a a2 b b2 alpha beta A theta) Z)
+≔ f;

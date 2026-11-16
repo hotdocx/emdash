@@ -1,0 +1,7 @@
+{
+  "file": "native_sigma_context_native.lp",
+  "baseSha256": "09db0bf0c3f7f707e658839077dd18cb9910452cf026cda664e767cba9bec30b",
+  "candidateSha256": "4a7de373cbae946f432162bd3b427fbdfaaea0b09d067a7517fc1aff9654fff9",
+  "append": "endpoint_runtime.lpfragment",
+  "separator": "\n"
+}

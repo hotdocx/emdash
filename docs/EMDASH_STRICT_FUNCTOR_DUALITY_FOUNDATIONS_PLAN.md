@@ -11,8 +11,11 @@ Infinity-Codex-Decision-Responses: prior-thread 0099/0105 design and launch deci
 
 ## Current execution contract
 
-Current priority: remaining actual-action qualification on the shared source
-state, followed by required degeneracies and integration. Both cubical and
+Current priority, updated by user direction on 2026-11-16:
+[promote a face-indexed native nerve MVP](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md)
+from the coherent qualified snapshot. Retain the full raw-action investigation,
+required degeneracies and remaining integration as later parts of this goal;
+the MVP does not redefine or establish full completion. Both cubical and
 augmented simplicial whole indexed coefficient packages are qualified in audits. The user-selected
 native-arrow eta, biclosed closure,
 coherent terminal-join/coslice laws and profiled whole inverse assembly remain
@@ -37,10 +40,12 @@ scope still allocation-fails at an isolated Sigma-Hom specialization. Opacity,
 hint-removal and a runtime-equal compact diagnostic definition do not repair
 that owner. The [statement/admission diagnostic](../emdash2/audits/native_nerve_foundations/native_sigma_statement/README.md)
 now reproduces allocation without the theorem proof, while the reference map
-checks in its own declared carrier. Inferred category observations do not
-qualify explicit conversion. Resume the qualified `represented` assembly;
-the unchanged-input 4GiB retry also allocation-fails. Next separate explicit
-carrier inference from conversion. The adaptation plan owns exact evidence.
+checks in its own declared carrier. Inferred category observations alone do not
+qualify explicit conversion. Retain the local `represented` candidate separately;
+the unchanged-input 6GiB retry now passes isolated map admission. Explicit
+carrier formation and direct endpoint conversion pass; the original theorem
+and reconstruction remain open. Continue production MVP extraction first.
+The adaptation plan owns exact evidence.
 No completed reconstruction, degeneracy result or production promotion is claimed.
 
 NF original higher projection, 2026-11-16: [the current audit](../emdash2/audits/native_nerve_foundations/native_boundary_projection/README.md)

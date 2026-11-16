@@ -7,6 +7,19 @@ Owner: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 
 ## Assessment
 
+MVP review, 2026-11-16: the user requested prioritizing a usable production
+slice before perfecting the remaining raw-action work. The [MVP plan](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md)
+selects the coherent 582-input qualified snapshot for extraction of the whole
+semicubical and augmented semisimplicial interfaces. Their verified 410-input
+file closure excludes the allocation-heavy auxiliary Sigma-Hom diagnostic.
+Keep the selected generic structural laws and derived nerve comparisons
+distinct; no additional nerve-equivalence axiom is proposed. The new source
+formation and direct endpoint comparisons pass. A source-identical 6GiB retry
+also qualifies the isolated map admission; the full theorem/coupled replay and
+independent Σ-induction reconstruction remain unqualified. These are
+retained follow-up obligations, not evidence of a new mathematical obstruction
+or grounds to block an independent, accurately scoped MVP indefinitely.
+
 Ordinary-owner stability, 2026-11-16: the [compatibility review](../emdash2/audits/native_nerve_foundations/native_duality_stability/README.md)
 confirms that eager Cartesian presentation folds bypassed existing ordinary
 duality and postwhiskering computations. Keeping those heads stable and consuming
@@ -15,9 +28,11 @@ A scoped mapped-image hint also preserves whole strict-naturality comparison.
 These are computational repairs, not additional strictness of ambient FF.
 The full coupled source still hits allocation at a Sigma-Hom specialization,
 including in isolation. No new mathematical counterexample is identified, but
-computational qualification remains unproved. A verified compact diagnostic
-definition alone does not fix it. Isolate type formation and proof-body checking
-before further resource increases or broader interface changes.
+full coupled qualification remains unproved. A verified compact diagnostic
+definition alone does not fix it. The statement diagnostic now separates
+carrier formation from conversion and qualifies isolated map admission at
+6GiB; preserve that measured result without claiming the whole theorem or
+changing the normal resource defaults.
 
 Boundary completion, 2026-11-16: the [new qualification](../emdash2/audits/native_nerve_foundations/native_boundary_projection/README.md)
 closes the original higher-cell carrier constraints and checks the selected
