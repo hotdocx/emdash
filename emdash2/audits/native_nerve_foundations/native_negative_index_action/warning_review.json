@@ -1,0 +1,22 @@
+{
+  "baseline": "20261116T044531Z-e6b22761eb904341a79947723f254a63",
+  "qualification": "20261116T051049Z-2478239c8c1941fdb06ffbef3abf6a53",
+  "warningEquality": {
+    "categories": true,
+    "locations": true,
+    "term_heads": true,
+    "rule_families": true,
+    "parser_issues": true
+  },
+  "warningCounts": {
+    "replaceable pattern variable": 178,
+    "unjoinable critical pair": 2219
+  },
+  "qualificationInputs": 109,
+  "changedBaselineInputs": [],
+  "carriedCoupledReceipt": "20261116T024156Z-abdc924298b24a939eed7b38f6aa9f96",
+  "carriedCoupledInputs": 582,
+  "sharedCoupledInputs": 104,
+  "changedCoupledInputs": [],
+  "scope": "Selected extension contains definitions/proofs/observations only. No core or native-owner changes. The failed canonical-cell rule is unselected."
+}

@@ -1,0 +1,26 @@
+/* Reuse the established represented-frame comparison at the actual
+   moving source; no type transport enters an operational constructor. */
+require open emdash.native_index_fibre_projection;
+require open emdash.native_rep_frame_precomp;
+
+symbol native_index_source_frame_path [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ : τ (@= (Obj (@Sigma_cat (TotalOp_cat (Hom_cat C y y1)) (@native_index_inner_family C x y x1 y1 u v a1)))
+    (@native_index_moving_source C x y x1 y1 u v a a1 b alpha A)
+    (@native_frame_precomp_actual C C (@id_func C) x x1 y1 v a a1 A y u b alpha))
+≔ @eq_refl _ _;
+
+symbol native_index_source_pair_path [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ : τ (@= (Obj (@Sigma_cat (TotalOp_cat (Hom_cat C y y1)) (@native_index_inner_family C x y x1 y1 u v a1)))
+    (@native_index_moving_source C x y x1 y1 u v a a1 b alpha A)
+    (@native_frame_precomp_expected C C (@id_func C) x x1 y1 v a a1 A y u b alpha))
+≔ @eq_trans _ _ _ _
+    (@native_index_source_frame_path C x y x1 y1 u v a a1 b alpha A)
+    (@native_frame_precomp_path C C (@id_func C) x x1 y1 v a a1 A y u b alpha);

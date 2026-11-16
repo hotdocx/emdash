@@ -1,0 +1,14 @@
+// Canonical higher-cell projection of the structural native negative index.
+// The base arrow is the actual native modification (A,(B,Gamma)); Gamma is
+// its original stored cell, not separately supplied laxity evidence.
+// lhs-audit: keep 1 -- O(J) and its represented identity use the same carrier.
+rule @fdapp1_int_cell (CoAbove2_cat (Op_cat $J)) _ _
+    (@nerve_native_negative_index $C
+      (Struct_sigma $x (Struct_sigma $y $u))
+      (Struct_sigma $x1 (Struct_sigma $y1 $v))
+      (Struct_sigma $a1 (Struct_sigma $b1 $beta)))
+    (Struct_sigma $a1 (Struct_sigma $b1 $beta))
+    (Struct_sigma $a (Struct_sigma $b $alpha))
+    (Struct_sigma $A (Struct_sigma $B $Gamma))
+    (@id $J (Struct_sigma $a1 (Struct_sigma $b1 $beta)))
+  ↪ $Gamma;

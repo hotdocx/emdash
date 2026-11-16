@@ -1,0 +1,32 @@
+{
+  "receipt": "20261116T041733Z-38effc8ed7ee4ab78f580afae2aadc3e",
+  "status": "unqualified admission; no operational cast added",
+  "constraints": [
+    {
+      "index": 0,
+      "sha256": "39ab68bf5f68ee9e54094f08f877c3cccb073824d872e8d4c3cd2882722cd429",
+      "text": "0. hom_precomp_along_fapp0 id_func (fapp0 (nerve_native_right_hom_func (lax_edge x y u) (lax_edge x1 y1 v)) (Struct_sigma a1 (Struct_sigma b1 beta))) alpha (hom_postcomp_fapp1_fapp0 id_func (fapp0 (cubical_src_func C) (Struct_sigma x (Struct_sigma y u))) v A) ≡ sigma_Snd (hom_precomp_along_fapp0 (comp_fapp0 (comp_fapp0 (comp_fapp0 (comp_fapp0 (CoAbove2_func (fapp0_func (pathout_obj x1 y1 v))) (CoAbove2_func (Functor_cart_include (Op_cat (Sigma_cat (hom_ (id Cat_cat C) x1))) (Op_cat (Sigma_cat (hom_ (id Cat_cat C) x)))))) (CoAbove2_func (Op_func_func (Sigma_cat (hom_ (id Cat_cat C) x1)) (Sigma_cat (hom_ (id Cat_cat C) x))))) (CoAbove2_func (Op_func (fapp1_func (Sigma_coeff_func C))))) (CoAbove2_func (Op_func (hom_int_precomp_tele_func id_func)))) (fapp0 (tapp0_fapp0 x id_funcd) (pathout_obj x y u)) A (Struct_sigma b alpha))"
+    },
+    {
+      "index": 1,
+      "sha256": "744e35a6f2a78d764005980460f0434a0e33cc09416269295cb9e02fd50cdaef",
+      "text": "1. hom_postcomp_fapp0 (comp_fapp0 (CoAbove2_func (Op_func Product_projR_func)) (CoAbove2_func (Op_func (sigma_map_func (strict_transfor (homdc_total_target_funcd (hom_int id_func))))))) (fapp0 (cubical_src_func C) (Struct_sigma x (Struct_sigma y u))) (Struct_sigma a (Struct_sigma b alpha)) u ≡ hom_precomp_along_fapp0 (id Cat_cat C) y1 u (sigma_Fst (hom_precomp_along_fapp0 (comp_fapp0 (comp_fapp0 (comp_fapp0 (comp_fapp0 (CoAbove2_func (fapp0_func (pathout_obj x1 y1 v))) (CoAbove2_func (Functor_cart_include (Op_cat (Sigma_cat (hom_ (id Cat_cat C) x1))) (Op_cat (Sigma_cat (hom_ (id Cat_cat C) x)))))) (CoAbove2_func (Op_func_func (Sigma_cat (hom_ (id Cat_cat C) x1)) (Sigma_cat (hom_ (id Cat_cat C) x))))) (CoAbove2_func (Op_func (fapp1_func (Sigma_coeff_func C))))) (CoAbove2_func (Op_func (hom_int_precomp_tele_func id_func)))) (fapp0 (tapp0_fapp0 x id_funcd) (pathout_obj x y u)) A (Struct_sigma b alpha)))"
+    },
+    {
+      "index": 2,
+      "sha256": "14661fe9ba3d510a3a8f5001cabfc2e8ccdfd21d13fe433d2f1ba0298b031b65",
+      "text": "2. hom_postcomp_fapp0 (comp_fapp0 (CoAbove2_func (Op_func Product_projR_func)) (CoAbove2_func (Op_func (sigma_map_func (strict_transfor (homdc_total_target_funcd (hom_int id_func))))))) (fapp0 (cubical_src_func C) (Struct_sigma x (Struct_sigma y u))) (Struct_sigma a (Struct_sigma b alpha)) u ≡ hom_precomp_along_fapp0 (id Cat_cat C) y1 u (sigma_Fst (hom_precomp_along_fapp0 (comp_fapp0 (comp_fapp0 (comp_fapp0 (comp_fapp0 (CoAbove2_func (fapp0_func (pathout_obj x1 y1 v))) (CoAbove2_func (Functor_cart_include (Op_cat (Sigma_cat (hom_ (id Cat_cat C) x1))) (Op_cat (Sigma_cat (hom_ (id Cat_cat C) x)))))) (CoAbove2_func (Op_func_func (Sigma_cat (hom_ (id Cat_cat C) x1)) (Sigma_cat (hom_ (id Cat_cat C) x))))) (CoAbove2_func (Op_func (fapp1_func (Sigma_coeff_func C))))) (CoAbove2_func (Op_func (hom_int_precomp_tele_func id_func)))) (fapp0 (tapp0_fapp0 x id_funcd) (pathout_obj x y u)) A (Struct_sigma b alpha)))"
+    },
+    {
+      "index": 3,
+      "sha256": "acc3465c7a13d3b2b94218dbc61954334b5994a39f242400c26924e39783c81e",
+      "text": "3. hom_precomp_along_fapp0 (hom_precomp_along_func id_func y1 u) (fapp0 (tapp0_fapp0 y1 id_funcd) (hom_precomp_along_fapp0 id_func y1 a1 v)) (fapp1_fapp0 (Sigma_proj1_func (native_index_inner_family x y x1 y1 u v a1)) theta) beta ≡ hom_precomp_along_fapp0 (comp_fapp0 (comp_fapp0 (fapp0_func u) (Functor_cart_include (Fibre_cat (hom_ (cubical_tgt_func C) (fapp0 (cubical_src_func C) (Struct_sigma x (Struct_sigma y u)))) (Struct_sigma x (Struct_sigma y u))) (Fibre_cat (hom_ (cubical_tgt_func C) (fapp0 (cubical_src_func C) (Struct_sigma x (Struct_sigma y u)))) (Struct_sigma x1 (Struct_sigma y1 v))))) (hom_postcomp_tele_func (comp_fapp0 (CoAbove2_func (Op_func Product_projR_func)) (CoAbove2_func (Op_func (sigma_map_func (strict_transfor (homdc_total_target_funcd (hom_int id_func))))))) (fapp0 (cubical_src_func C) (Struct_sigma x (Struct_sigma y u))))) (fapp0 (tapp0_fapp0 (Struct_sigma x1 (Struct_sigma y1 v)) (tapp1_at_transf (Struct_sigma x (Struct_sigma y u)) (nerve_native_universal_transf C))) (Struct_sigma a1 (Struct_sigma b1 beta))) (Struct_sigma A theta) beta"
+    },
+    {
+      "index": 4,
+      "sha256": "8a23e336a4ad9ed212ddedc407071983d7320081d841f614f5299a26ce6d4099",
+      "text": "4. hom_postcomp_fapp0 (comp_fapp0 (CoAbove2_func (Op_func Product_projR_func)) (CoAbove2_func (Op_func (sigma_map_func (strict_transfor (homdc_total_target_funcd (hom_int id_func))))))) (fapp0 (cubical_src_func C) (Struct_sigma x (Struct_sigma y u))) (Struct_sigma a (Struct_sigma b alpha)) u ≡ hom_precomp_along_fapp0 (id Cat_cat C) y1 u (sigma_Fst (hom_precomp_along_fapp0 (comp_fapp0 (comp_fapp0 (comp_fapp0 (comp_fapp0 (CoAbove2_func (fapp0_func (pathout_obj x1 y1 v))) (CoAbove2_func (Functor_cart_include (Op_cat (Sigma_cat (hom_ (id Cat_cat C) x1))) (Op_cat (Sigma_cat (hom_ (id Cat_cat C) x)))))) (CoAbove2_func (Op_func_func (Sigma_cat (hom_ (id Cat_cat C) x1)) (Sigma_cat (hom_ (id Cat_cat C) x))))) (CoAbove2_func (Op_func (fapp1_func (Sigma_coeff_func C))))) (CoAbove2_func (Op_func (hom_int_precomp_tele_func id_func)))) (fapp0 (tapp0_fapp0 x id_funcd) (pathout_obj x y u)) A (Struct_sigma b alpha)))"
+    }
+  ],
+  "assessment": "Source fibre, source base (repeated), and target action comparisons remain. The actual source-pair equality is now proved separately; implicit use by these projections is not established."
+}

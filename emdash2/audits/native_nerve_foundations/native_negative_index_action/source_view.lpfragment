@@ -1,0 +1,18 @@
+/* Admit the original whole source-family presentation before specializing W. */
+require open emdash.native_index_sigma_transport;
+require open emdash.native_nerve_realization_review;
+
+symbol native_index_source_view [W : Cat] (q r : τ (Obj W)) (t : τ (Hom W q r))
+ (D : τ (Catd (TotalOp_cat (Hom_cat W q r))))
+ (U : τ (@Functord (TotalOp_cat (Hom_cat W q r))
+    (@native_uncurry_source W (@hom_ W W (@id_func W) q) q r (@id W q) t) D))
+ : τ (@Functord (TotalOp_cat (Hom_cat W q r)) (@native_sigma_context_family W q r t) D)
+≔ U;
+
+symbol native_index_sigma_context_view [C : Cat]
+ (q r : τ (Obj (@LaxArrow_cat C))) (t : τ (Hom (@LaxArrow_cat C) q r))
+ : τ (@Functord (TotalOp_cat (Hom_cat (@LaxArrow_cat C) q r))
+    (@native_sigma_context_family (@LaxArrow_cat C) q r t)
+    (@nerve_native_index_target C q r t))
+≔ @native_index_source_view (@LaxArrow_cat C) q r t (@nerve_native_index_target C q r t)
+    (@nerve_native_negative_index C q r t);

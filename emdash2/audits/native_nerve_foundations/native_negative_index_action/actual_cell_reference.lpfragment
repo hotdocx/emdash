@@ -1,0 +1,37 @@
+/* Canonical higher action, using the actual native fibre projection. */
+require open emdash.native_index_fibre_projection;
+
+symbol native_index_action_carrier [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A))) : Grpd
+≔ let N : Cat ≔ @LaxArrow_cat C in
+  let q : τ (Obj N) ≔ @lax_edge C x y u in
+  let r : τ (Obj N) ≔ @lax_edge C x1 y1 v in
+  let J : Cat ≔ Hom_cat N q r in
+  let h : τ (Obj J) ≔ @lax_square C x x1 y y1 u v a b alpha in
+  let t : τ (Obj J) ≔ @lax_square C x x1 y y1 u v a1 b1 beta in
+  let S : τ (Catd (TotalOp_cat J)) ≔ @nerve_native_index_source C q r t in
+  let T : τ (Catd (TotalOp_cat J)) ≔ @nerve_native_index_target C q r t in
+  let U : τ (@Functord (TotalOp_cat J) S T) ≔ @nerve_native_negative_index C q r t in
+  let delta : τ (Hom (TotalOp_cat J) t h) ≔
+    fapp0 (@native_current_moving_lift C x y x1 y1 u v a a1 b b1 alpha beta A) theta in
+  Obj (Hom_cat (@Fibre_cat (TotalOp_cat J) T h)
+    (fapp0 (@functord_transport_lhs_func (TotalOp_cat J) S T U t h delta) (@id J t))
+    (fapp0 (@functord_transport_rhs_func (TotalOp_cat J) S T U t h delta) (@id J t)));
+
+symbol native_index_action_projection [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A)))
+ : τ (@native_index_action_carrier C x y x1 y1 u v a a1 b b1 alpha beta A theta)
+≔ @sigma_arrow_fibre (TotalOp_cat (Hom_cat C y y1))
+    (@native_index_inner_family C x y x1 y1 u v a1)
+    (@native_current_square_tail C x y x1 y1 u v a1 b1 beta)
+    (@native_index_moving_source C x y x1 y1 u v a a1 b alpha A) theta;

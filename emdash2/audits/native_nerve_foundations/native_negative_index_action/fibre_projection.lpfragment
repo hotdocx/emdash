@@ -1,0 +1,38 @@
+/* Read the original higher fibre through the existing arbitrary-endpoint
+   Sigma projection. No reconstruction of the native modification is used. */
+require open emdash.native_actual_hom_family;
+
+symbol native_index_inner_family [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a1 : τ (Hom C x x1)) : τ (Catd (TotalOp_cat (Hom_cat C y y1)))
+≔ @TotalOp_catd (Op_cat (Hom_cat C y y1))
+    (@homd_ C (@hom_ C C (@id_func C) x) (@hom_ C C (@id_func C) x)
+      (@id_funcd C (@hom_ C C (@id_func C) x)) y u y1
+      (@hom_precomp_along_fapp0 C C (@id_func C) y1 x x1 a1 v));
+
+symbol native_index_moving_source [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ : τ (Obj (@Sigma_cat (TotalOp_cat (Hom_cat C y y1))
+    (@native_index_inner_family C x y x1 y1 u v a1)))
+≔ fapp0 (@catd_transport_func (Hom_cat C x x1)
+    (@native_current_hom_family C x y x1 y1 u v) a a1 A)
+    (@native_current_square_tail C x y x1 y1 u v a b alpha);
+
+flag "print_implicits" off;
+flag "print_domains" off;
+compute λ C : Cat,
+ λ x : τ (Obj C), λ y : τ (Obj C), λ x1 : τ (Obj C), λ y1 : τ (Obj C),
+ λ u : τ (Hom C x y), λ v : τ (Hom C x1 y1),
+ λ a : τ (Hom C x x1), λ a1 : τ (Hom C x x1),
+ λ b : τ (Hom C y y1), λ b1 : τ (Hom C y y1),
+ λ alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)),
+ λ beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)),
+ λ A : τ (Hom (Hom_cat C x x1) a a1),
+ λ theta : τ (Obj (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A)),
+ @sigma_arrow_fibre (TotalOp_cat (Hom_cat C y y1))
+    (@native_index_inner_family C x y x1 y1 u v a1)
+    (@native_current_square_tail C x y x1 y1 u v a1 b1 beta)
+    (@native_index_moving_source C x y x1 y1 u v a a1 b alpha A) theta;

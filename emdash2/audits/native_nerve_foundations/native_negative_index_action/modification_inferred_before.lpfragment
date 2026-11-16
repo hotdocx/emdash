@@ -1,0 +1,45 @@
+/* Actual native modifications, with the original third cell explicit. */
+require open emdash.native_nerve_realization_review;
+
+// Whiskering of the moving left boundary by the fixed target arrow v.
+symbol native_index_right_cell [C : Cat] (x x1 y1 : τ (Obj C))
+ (a a1 : τ (Hom C x x1)) (v : τ (Hom C x1 y1))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ : τ (Hom (Hom_cat C x y1)
+    (@hom_precomp_along_fapp0 C C (@id_func C) y1 x x1 a v)
+    (@hom_precomp_along_fapp0 C C (@id_func C) y1 x x1 a1 v))
+≔ @tapp0_fapp0 (Hom_cat C x1 y1) (Hom_cat C x y1)
+    (@hom_precomp_along_func C C (@id_func C) y1 x x1 a)
+    (@hom_precomp_along_func C C (@id_func C) y1 x x1 a1) v
+    (@hom_precomp_along_tele_transf C C (@id_func C) y1 x x1 a a1 A);
+
+symbol native_index_modification_fibre [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1)) (B : τ (Hom (Hom_cat C y y1) b b1)) : Cat
+≔ Hom_cat (Hom_cat (Hom_cat C x y1)
+    (@hom_precomp_along_fapp0 C C (@id_func C) y1 x y u b)
+    (@hom_precomp_along_fapp0 C C (@id_func C) y1 x x1 a1 v))
+    (@comp_fapp0 (Hom_cat C x y1)
+      (@hom_precomp_along_fapp0 C C (@id_func C) y1 x y u b)
+      (@hom_precomp_along_fapp0 C C (@id_func C) y1 x x1 a v)
+      (@hom_precomp_along_fapp0 C C (@id_func C) y1 x x1 a1 v)
+      (@native_index_right_cell C x x1 y1 a a1 v A) alpha)
+    (@comp_fapp0 (Hom_cat C x y1)
+      (@hom_precomp_along_fapp0 C C (@id_func C) y1 x y u b)
+      (@hom_precomp_along_fapp0 C C (@id_func C) y1 x y u b1)
+      (@hom_precomp_along_fapp0 C C (@id_func C) y1 x x1 a1 v)
+      beta (@hom_precomp_along_fapp1_fapp0 C C (@id_func C) y1 x y u b b1 B));
+
+symbol native_index_modification [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1)) (B : τ (Hom (Hom_cat C y y1) b b1))
+ (Gamma : τ (Obj (@native_index_modification_fibre C x y x1 y1 u v a a1 b b1 alpha beta A B)))
+ : τ (Hom (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v))
+    (@lax_square C x x1 y y1 u v a b alpha) (@lax_square C x x1 y y1 u v a1 b1 beta))
+≔ Struct_sigma A (Struct_sigma B Gamma);

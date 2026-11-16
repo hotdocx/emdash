@@ -30,6 +30,24 @@ varying-square action and the original higher reconstruction remain required.
 The PathOut-cone continuation supplies a separate whole-data input for tracing
 the graph.
 
+NF native-index action boundary, 2026-11-16: the [actual-carrier continuation](../emdash2/audits/native_nerve_foundations/native_negative_index_action/README.md)
+checks the image of canonical Sigma transport through the existing whole
+comparison; its readback retains `(h, fdapp1_int_cell(FF,h,id_b))` for general
+lax FF. The whole source-family view admits the unchanged U_t, and the
+existing arbitrary-endpoint Sigma fibre projection accepts the original
+native modification. The actual moving source is proved equal to
+`(b,(v ⋅ A) ∘ α)` using the established whole-frame theorem. The combined
+109-input scope passes in 229.714s / 956,136 KiB, with unchanged warning
+inventories. All 104 inputs shared with the parent 582-input scope are
+unchanged; no new core or native-owner rule is selected. The projected cell
+is not yet admitted at U_t's extracted-cell type: source/base projection
+comparisons and the target higher-action comparison remain explicit. The
+direct Γ-return rule failed subject reduction and remains unselected; raw
+three-cell pair constructors are not substituted for the actual moving
+fibre. Next qualify those semantic projection comparisons and retry the
+original moving-cell reconstruction. Degeneracies and production/frontend
+integration remain open.
+
 NF structural native index, 2026-11-16: the [direct whole native-index audit](../emdash2/audits/native_nerve_foundations/native_negative_index_core/README.md)
 implements the user-selected structural U_t constructor over the existing
 whole Homd/total-family source and target. Its index conversion is defined,
