@@ -32,6 +32,15 @@ higher-data controls and honest runtime/proof-time/assumption boundaries;
 do not replace the derived nerve comparisons with new nerve-specific axioms.
 MVP completion will not mark the full goal complete.
 
+The [full export extraction](../emdash2/audits/native_nerve_foundations/mvp_extraction/README.md)
+is now qualified: 271 inputs, sixteen public construction/law roots, both
+inverse packages and twelve interface controls pass in 386.243s / 1,066,784 KiB
+at 2GiB. Mathematical bodies are preserved; unused audit declarations and
+absent-guard rule variants are excluded. The source map records eight existing
+production-owner differences. Their review/integration, independent pre-η
+higher-data reviewers and production registration/gates are next. No production
+`.lp` file has been changed by this extraction tranche.
+
 ## Retained investigation evidence
 
 NF compatibility and allocation review, 2026-11-16: the [stability audit](../emdash2/audits/native_nerve_foundations/native_duality_stability/README.md)

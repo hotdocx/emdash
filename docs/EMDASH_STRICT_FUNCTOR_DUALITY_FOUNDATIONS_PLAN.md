@@ -25,6 +25,14 @@ relative to those boundaries. The [structural review](EMDASH_NATIVE_NERVE_COMPUT
 records these boundaries. Independent raw-action qualification, required
 degeneracies, production/frontend promotion and final integration remain open.
 
+MVP extraction, 2026-11-16: the [full export candidate](../emdash2/audits/native_nerve_foundations/mvp_extraction/README.md)
+passes with 271 inputs, retaining both inverse packages and the independently
+derived dimensional, face and index-Hom laws. The candidate introduces no new
+mathematical rule or operational proof argument. Next review/integrate its eight
+existing-owner differences and preserve the independent higher-data reviewers
+before production registration and owning validation. Production source is
+unchanged by this extraction; the full goal remains open.
+
 The [fixed-square boundary experiment](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/native_index_boundary/README.md)
 checks a whole component at a fixed native square, but does not repair the
 original higher reconstruction. Its rules remain unselected. The structural

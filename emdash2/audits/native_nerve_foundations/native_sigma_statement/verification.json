@@ -181,8 +181,9 @@
       ],
       "warningCounts": {
         "unjoinableCriticalPairs": 2246,
-        "replaceablePatterns": 5,
-        "uselessLetBindings": 0
+        "replaceablePatterns": 182,
+        "uselessLetBindings": 0,
+        "parserIssues": {}
       }
     },
     "right": {
@@ -283,8 +284,9 @@
       ],
       "warningCounts": {
         "unjoinableCriticalPairs": 2246,
-        "replaceablePatterns": 5,
-        "uselessLetBindings": 0
+        "replaceablePatterns": 182,
+        "uselessLetBindings": 0,
+        "parserIssues": {}
       }
     },
     "inferred": {
@@ -383,8 +385,9 @@
       "failureContains": [],
       "warningCounts": {
         "unjoinableCriticalPairs": 2246,
-        "replaceablePatterns": 5,
-        "uselessLetBindings": 0
+        "replaceablePatterns": 182,
+        "uselessLetBindings": 0,
+        "parserIssues": {}
       }
     },
     "carriers": {
@@ -483,8 +486,9 @@
       "failureContains": [],
       "warningCounts": {
         "unjoinableCriticalPairs": 2246,
-        "replaceablePatterns": 5,
-        "uselessLetBindings": 1
+        "replaceablePatterns": 182,
+        "uselessLetBindings": 1,
+        "parserIssues": {}
       }
     },
     "printed": {
@@ -583,8 +587,9 @@
       "failureContains": [],
       "warningCounts": {
         "unjoinableCriticalPairs": 2246,
-        "replaceablePatterns": 5,
-        "uselessLetBindings": 1
+        "replaceablePatterns": 182,
+        "uselessLetBindings": 1,
+        "parserIssues": {}
       }
     },
     "functor-views": {
@@ -685,8 +690,9 @@
       ],
       "warningCounts": {
         "unjoinableCriticalPairs": 2246,
-        "replaceablePatterns": 5,
-        "uselessLetBindings": 5
+        "replaceablePatterns": 182,
+        "uselessLetBindings": 5,
+        "parserIssues": {}
       }
     },
     "generic-views": {
@@ -787,8 +793,9 @@
       ],
       "warningCounts": {
         "unjoinableCriticalPairs": 2246,
-        "replaceablePatterns": 5,
-        "uselessLetBindings": 10
+        "replaceablePatterns": 182,
+        "uselessLetBindings": 10,
+        "parserIssues": {}
       }
     },
     "explicit-anchors": {
@@ -889,8 +896,9 @@
       ],
       "warningCounts": {
         "unjoinableCriticalPairs": 2246,
-        "replaceablePatterns": 5,
-        "uselessLetBindings": 4
+        "replaceablePatterns": 182,
+        "uselessLetBindings": 4,
+        "parserIssues": {}
       }
     },
     "reference-anchors": {
@@ -1003,8 +1011,9 @@
       },
       "warningCounts": {
         "unjoinableCriticalPairs": 2246,
-        "replaceablePatterns": 5,
-        "uselessLetBindings": 5
+        "replaceablePatterns": 182,
+        "uselessLetBindings": 5,
+        "parserIssues": {}
       }
     },
     "right-4g": {
@@ -1105,8 +1114,9 @@
       ],
       "warningCounts": {
         "unjoinableCriticalPairs": 2246,
-        "replaceablePatterns": 5,
-        "uselessLetBindings": 0
+        "replaceablePatterns": 182,
+        "uselessLetBindings": 0,
+        "parserIssues": {}
       }
     },
     "carrier-formation": {
@@ -1214,8 +1224,9 @@
       "failureBoundary": "native_sigma_source_named_reference_anchor",
       "warningCounts": {
         "unjoinableCriticalPairs": 2246,
-        "replaceablePatterns": 5,
-        "uselessLetBindings": 0
+        "replaceablePatterns": 182,
+        "uselessLetBindings": 0,
+        "parserIssues": {}
       }
     },
     "endpoint-runtime": {
@@ -1314,8 +1325,9 @@
       "failureContains": [],
       "warningCounts": {
         "unjoinableCriticalPairs": 2246,
-        "replaceablePatterns": 5,
-        "uselessLetBindings": 0
+        "replaceablePatterns": 182,
+        "uselessLetBindings": 0,
+        "parserIssues": {}
       }
     },
     "graph-induction": {
@@ -1401,8 +1413,9 @@
       ],
       "warningCounts": {
         "unjoinableCriticalPairs": 2257,
-        "replaceablePatterns": 5,
-        "uselessLetBindings": 0
+        "replaceablePatterns": 182,
+        "uselessLetBindings": 0,
+        "parserIssues": {}
       }
     },
     "right-6g": {
@@ -1501,8 +1514,9 @@
       "failureContains": [],
       "warningCounts": {
         "unjoinableCriticalPairs": 2246,
-        "replaceablePatterns": 5,
-        "uselessLetBindings": 0
+        "replaceablePatterns": 182,
+        "uselessLetBindings": 0,
+        "parserIssues": {}
       }
     }
   },

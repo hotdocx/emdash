@@ -72,8 +72,11 @@ failure; actual completion remains below the earlier 450-second deadline.
 No normal default or formal source was changed. This qualifies the actual
 decoded Functor admission, but not the original equality proof or coupled gate.
 
-The carrier/endpoint diagnostic executions retain 2,246 critical-pair reports and five replaceable-
-pattern reports from the unchanged imported construction. The extra useless
+The carrier/endpoint diagnostic executions retain 2,246 critical-pair reports
+and 182 replaceable-pattern-variable reports from the unchanged imported
+construction. The canonical repository parser corrects the earlier count of
+five, which counted a different literal message rather than this warning class.
+The extra useless
 let-binding warnings belong to these diagnostics. Matching counts are not a
 confluence certificate.
 

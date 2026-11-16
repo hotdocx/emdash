@@ -1,0 +1,21 @@
+{
+  "status": "MVP exports include independent constructions and laws, not only the final inverse packages",
+  "modules": {
+    "native_cube_indexed_coefficient_inverse.lp": "Whole indexed cubical coefficient comparison and retained inverse data",
+    "native_indexed_coefficient_inverse.lp": "Whole indexed augmented semisimplicial coefficient comparison and retained inverse data",
+    "native_geometric_all_inverse.lp": "Derived cubical inverse laws at arbitrary internal dimension",
+    "native_simplex_all_inverse.lp": "Derived simplex inverse laws at arbitrary internal dimension",
+    "native_geometric_walking_all_words.lp": "Independent cubical face-word compatibility",
+    "native_geometric_index_hom_comparison.lp": "Complete cubical index-Hom comparisons",
+    "native_join_actual_index_homs.lp": "Complete augmented simplex index-Hom comparisons",
+    "native_geometric_word_identity.lp": "Independent geometric cubical identity laws",
+    "native_geometric_word_composition.lp": "Independent geometric cubical composition laws",
+    "native_geometric_composition_controls.lp": "Geometric cubical identity/composition on actual index Homs",
+    "native_simplex_native_identity.lp": "Derived native simplex identity laws",
+    "native_simplex_public_composition.lp": "Derived native simplex face composition",
+    "native_augmented_simplex_coherence.lp": "Empty augmentation and whole simplex coherence",
+    "native_augmented_index_action_laws.lp": "Augmented simplex identity/composition on actual index Homs",
+    "native_cube_coefficient_index_homs.lp": "Cubical coefficient compatibility on complete index Homs",
+    "native_coefficient_index_homs.lp": "Simplex coefficient compatibility on complete index Homs"
+  }
+}

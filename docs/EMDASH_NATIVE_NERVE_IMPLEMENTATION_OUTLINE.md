@@ -15,6 +15,12 @@ and retain complete raw normalization and degeneracies as post-MVP work within
 the unchanged overall goal. The first release is semicubical/augmented
 semisimplicial; it does not advertise the deferred degeneracy extensions.
 
+The [extracted full export set](../emdash2/audits/native_nerve_foundations/mvp_extraction/README.md)
+now passes its 271-input check, including the independent dimensional/face/
+index-Hom derivations and both final inverse packages. Next integrate the
+eight changed production owners and the selected modules/reviewers; extraction
+qualification does not itself promote the source.
+
 User clarification, 2026-10-27: the motivating question is whether both nerve
 ideas are expressible in principle in the foundations, not whether a
 comprehensive nerve library can be built immediately. The recent cubical

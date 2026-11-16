@@ -2,7 +2,7 @@
 
 Date: 2026-11-16
 Plan-ID: NATIVE-NERVE-MVP-PROMOTION-V3.2
-Status: active intermediate milestone; source extraction and production qualification not yet completed
+Status: full export extraction qualified; production-owner integration and qualification remain open
 Parent: [native nerve adaptation](EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 Goal: [consolidated foundations and nerves](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 Decision: user requested a useful production MVP before perfecting the remaining raw-action diagnostics, and agreed to that prioritization on 2026-11-16
@@ -91,9 +91,29 @@ entire probe tree into production or make production import `tmp/` or audits.
 Review changes to existing core owners individually instead of replacing the
 production kernel wholesale with an audit copy.
 
+## Qualified extraction, 2026-11-16
+
+The [extraction audit](../emdash2/audits/native_nerve_foundations/mvp_extraction/README.md)
+now emits 208 theory modules from the pinned source, preserving 966 mathematical
+commands and the sixteen explicit public result/construction/law roots.
+The independent all-dimensional inverse, face-word, identity, composition,
+index-Hom and coefficient derivations are included, even where the final
+inverse-package declaration does not reference their proof symbols.
+The closure omits 506 unused declarations and 53 rule instances whose new
+audit guards are absent; deliberately incomplete test operators are excluded.
+No mathematical body or operational argument list is changed.
+
+The full 271-input candidate passes with subject reduction and twelve existing
+interface controls in 386.243s / 1,066,784 KiB at 900s/2GiB. Exact regenerated
+inputs, source positions, warnings and receipts are retained. Production files
+are unchanged. Next review and integrate the eight existing-owner differences,
+preserve the independent higher-data reviewers at their pre-η positions, and
+complete source registration and owning integration gates. The extraction
+check is not production promotion.
+
 ## Bounded implementation sequence
 
-1. **Inventory and extract.** Pin the source snapshot, classify its needed
+1. **Inventory and extract — qualified candidate complete.** Pin the source snapshot, classify its needed
    structural contracts, derived definitions and observation-only code, and
    map every exported owner to a production module. Preserve mathematical
    bodies and ordering unless an actual production interaction requires a

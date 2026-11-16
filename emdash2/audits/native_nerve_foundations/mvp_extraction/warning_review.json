@@ -1,0 +1,28 @@
+{
+  "status": "canonical repository warning parser; counts are not a confluence certificate",
+  "baselineReceipt": "20261116T024156Z-abdc924298b24a939eed7b38f6aa9f96",
+  "extractedReceipt": "20261116T225301Z-1abf43d095764befba86a6779e8e2653",
+  "baseline": {
+    "categories": {
+      "replaceable pattern variable": 181,
+      "unjoinable critical pair": 3074
+    },
+    "parserIssues": {},
+    "core": {
+      "replaceablePatternVariables": 176,
+      "criticalPairReports": 2109
+    }
+  },
+  "extracted": {
+    "categories": {
+      "replaceable pattern variable": 181,
+      "unjoinable critical pair": 2832
+    },
+    "parserIssues": {},
+    "core": {
+      "replaceablePatternVariables": 176,
+      "criticalPairReports": 2109
+    }
+  },
+  "assessment": "Core counts match on byte-identical source. The extraction omits unused declarations and absent-guard rule families. Production overlap/consumer qualification remains separate."
+}

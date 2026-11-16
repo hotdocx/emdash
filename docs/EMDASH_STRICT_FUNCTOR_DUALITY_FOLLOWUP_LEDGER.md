@@ -16,6 +16,13 @@ inventory. Keep complete raw moving-cell reconstruction/normalization,
 degeneracies and remaining frontend/final integration as follow-up within the
 same overall goal. No required full-goal outcome is cancelled or marked complete.
 
+The [MVP full export extraction](../emdash2/audits/native_nerve_foundations/mvp_extraction/README.md)
+is qualified at 271 inputs / 2GiB. Preserve its explicit sixteen-module export
+specification, source map and scoped warnings. The next obligations are the
+eight existing production-owner differences, independent pre-η higher-data
+reviewers, registration and production qualification. Raw-action refinements
+remain on their separate post-MVP track.
+
 NF stability, 2026-11-16: [83-input compatibility qualification](../emdash2/audits/native_nerve_foundations/native_duality_stability/README.md)
 restores ordinary-head compatibility and keeps native higher projection.
 Coupled and isolated Sigma-Hom specialization still allocation-fail. The
