@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "baseSha256": "f7553eb39c8c12493bafccd7e0ab8377f2c39b88ba73e5a6e0385ef5c1a12594",
+  "candidateSha256": "012d0a4170c9538a601ea3ca212358f0eaa4f203c6cea037297937a8b10b8269",
+  "anchor": "// Derived whole represented-fibre comparison. Its independent proof uses",
+  "insert": "sigma_fibre_beta.lpfragment"
+}

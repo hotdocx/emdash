@@ -1,0 +1,29 @@
+// Whole fixed-postwhiskering compatibility with the Cartesian inclusion.
+// H is a default strict functor; U is already a Cartesian transformation.
+// lhs-audit: keep Cat_cat -- complete ordinary mapping functors.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@hom_postcomp_func Cat_cat Cat_cat (@id Cat_cat Cat_cat) $I $A $B $H)
+    (Functor_cart_include $I $A)
+  ≡ @comp_fapp0 Cat_cat _ _ _ (Functor_cart_include $I0 $B0)
+      (@hom_postcomp_func Cat_cart Cat_cart (@id Cat_cat Cat_cart) $I0 $A0 $B0 $H0)
+  ↪ [ $I0 ≡ $I; $A0 ≡ $A; $B0 ≡ $B; $H0 ≡ $H ];
+
+// Preserve the marker before an intrinsic displayed-action consumer sees it.
+// Use the existing Cartesian postwhiskering owner, not the Cartesian product
+// action whose inclusion deliberately expands to ordinary horizontal action.
+// lhs-audit: keep 1 -- actual ordinary fixed postwhiskering with a Cartesian input.
+rule @comp_prod_fapp1_fapp0 Cat_cat $I $A $B
+    (Struct_sigma $F $H) (Struct_sigma $G $H)
+    (Struct_sigma (@strict_transfor $I $A $F $G $U) (@id (Functor_cat $A $B) $H))
+  ↪ @strict_transfor $I $B
+      (@comp_cat_fapp0 $I $A $B $H $F) (@comp_cat_fapp0 $I $A $B $H $G)
+      (@hom_postcomp_fapp1_fapp0 Cat_cart Cat_cart (@id Cat_cat Cat_cart)
+        $I $A $B $H $F $G $U);
+
+// Component of that Cartesian postwhiskering: (H U)[i] = H[U[i]].
+rule @tapp0_fapp0 _ _ _ _ $i
+    (@strict_transfor _ _ _ _
+      (@hom_postcomp_fapp1_fapp0 Cat_cart Cat_cart (@id Cat_cat Cat_cart)
+        $I $A $B $H $F $G $U))
+  ↪ @fapp1_fapp0 $A $B $H (@fapp0 $I $A $F $i) (@fapp0 $I $A $G $i)
+      (@tapp0_fapp0 $I $A $F $G $i (@strict_transfor $I $A $F $G $U));

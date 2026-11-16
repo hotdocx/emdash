@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "baseSha256": "012d0a4170c9538a601ea3ca212358f0eaa4f203c6cea037297937a8b10b8269",
+  "candidateSha256": "5382fe76546b15ca18b6cdb0bcd5047a1b88bc70f98502260bbe1d2b76911965",
+  "replace": "sigma_fibre_beta.lpfragment",
+  "with": "sigma_fibre_complete.lpfragment"
+}

@@ -1,0 +1,49 @@
+// Whole fixed-fibre beta for normal displayed maps:
+// Sigma(FF) o i_E(k) = i_D(k) o FF[k]. No nonidentity base comparison is
+// identified; the input fibre inclusion uses only the normal identity leg.
+// lhs-audit: keep 1 -- composition of complete category functors.
+rule @comp_fapp0 Cat_cat _ _ _ (@sigma_map_func $K $E $D $FF)
+    (@sigma_intro_tapp0_func $K $E $k)
+  ↪ @comp_cat_fapp0 (Fibre_cat $E $k) (Fibre_cat $D $k) (@Sigma_cat $K $D)
+      (@sigma_intro_tapp0_func $K $D $k) (@Fibre_func $K $E $D $FF $k);
+
+// The actual negative-total observation has a retained outer functor H.
+// Match its complete left-associated composite; H, FF and k are preserved.
+// lhs-audit: keep 1 -- contextual composition after total-duality projections.
+rule @comp_fapp0 Cat_cat _ _ $Z
+    (@comp_fapp0 Cat_cat _ _ _ $H
+      (@CoAbove2_func _ _ (@Op_func _ _ (@sigma_map_func $K $E $D $FF))))
+    (@CoAbove2_func _ _ (@Op_func _ _ (@sigma_intro_tapp0_func $K $E $k)))
+  ↪ @comp_cat_fapp0 (TotalOp_cat (Fibre_cat $E $k)) (TotalOp_cat (Fibre_cat $D $k)) $Z
+      (@comp_cat_fapp0 (TotalOp_cat (Fibre_cat $D $k)) (TotalOp_cat (@Sigma_cat $K $D)) $Z
+        $H (@TotalOp_func (Fibre_cat $D $k) (@Sigma_cat $K $D)
+          (@sigma_intro_tapp0_func $K $D $k)))
+      (@TotalOp_func (Fibre_cat $E $k) (Fibre_cat $D $k) (@Fibre_func $K $E $D $FF $k));
+
+// Constant-family second projection after fibre introduction, as a whole map.
+// lhs-audit: keep 1 -- the actual product/fibre constructor pair.
+rule @comp_fapp0 Cat_cat _ _ _ (@Product_projR_func $K $A)
+    (@sigma_intro_tapp0_func $K (@Const_catd $K $A) $k)
+  ↪ @id_func $A;
+
+// Total-dual observation of the same whole beta.
+// lhs-audit: keep 1 -- the actual total-dual product/fibre constructor pair.
+rule @comp_fapp0 Cat_cat _ _ _
+    (@CoAbove2_func _ _ (@Op_func _ _ (@Product_projR_func $K $A)))
+    (@CoAbove2_func _ _ (@Op_func _ _
+      (@sigma_intro_tapp0_func $K (@Const_catd $K $A) $k)))
+  ↪ @id_func (TotalOp_cat $A);
+
+// Whole base projection after fibre introduction. The entire fibre is
+// forgotten, so the result is the constant functor at the actual base point.
+// lhs-audit: keep 1 -- canonical Sigma projection/introduction pair.
+rule @comp_fapp0 Cat_cat _ _ _ (@Sigma_proj1_func $K $E)
+    (@sigma_intro_tapp0_func $K $E $k)
+  ↪ @Const_func (Fibre_cat $E $k) $K $k;
+
+// The same computation in the total-dual presentation.
+// lhs-audit: keep 1 -- canonical total-dual Sigma projection/introduction.
+rule @comp_fapp0 Cat_cat _ _ _
+    (@CoAbove2_func _ _ (@Op_func _ _ (@Sigma_proj1_func $K $E)))
+    (@CoAbove2_func _ _ (@Op_func _ _ (@sigma_intro_tapp0_func $K $E $k)))
+  ↪ @Const_func (TotalOp_cat (Fibre_cat $E $k)) (TotalOp_cat $K) $k;

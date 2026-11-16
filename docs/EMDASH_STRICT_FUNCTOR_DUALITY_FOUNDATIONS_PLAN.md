@@ -30,6 +30,16 @@ varying-square action and the original higher reconstruction remain required.
 The PathOut-cone continuation supplies a separate whole-data input for tracing
 the graph.
 
+NF whole target action, 2026-11-16: the [native target candidate](../emdash2/audits/native_nerve_foundations/native_target_action/README.md)
+checks a whole target-action/Sigma-projection comparison on the actual moving
+fibre. It uses declared generic Cartesian-inclusion coherence and whole Sigma
+fibre beta laws; controls retain general lax comparisons. The original higher-
+cell admission still fails with two boundary comparisons, so this is not
+completed reconstruction. The candidate is unpromoted; projection exposure,
+new overlap reports and coupled qualification remain open. The adaptation plan
+records the exact scope. Continue this bounded native consumer, not broad core
+redesign or another derivation of the already-selected universality contracts.
+
 NF stable boundary continuation, 2026-11-16: the [moving-frame audit](../emdash2/audits/native_nerve_foundations/native_moving_frame_interface/README.md)
 now retains the fixed precomposition functor head, restoring the old whole
 comparison while preserving source computation (82-input scope, 397.751s).

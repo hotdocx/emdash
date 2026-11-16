@@ -26,6 +26,14 @@ maps, inverse data, face order and admitted profiles. Required degeneracies
 and production/frontend qualification remain open; the indexed packages alone
 do not close those separate requirements.
 
+NF whole target action, 2026-11-16: the [new candidate](../emdash2/audits/native_nerve_foundations/native_target_action/README.md)
+checks the whole actual target action against Sigma projection on the original
+modification fibre, using explicit generic inclusion/coherence and fibre beta
+laws. The original higher-cell admission still has two boundary comparisons;
+whole-to-projection exposure and coupled qualification remain open. This is
+concrete progress at the native-arrow reconstruction gate, not a completed
+new nerve feature. See the adaptation plan for measurements and warning changes.
+
 NF stable boundary continuation, 2026-11-16: [whole-owner retention and a guarded projection view](../emdash2/audits/native_nerve_foundations/native_moving_frame_interface/README.md)
 restore the old whole comparison and reduce the original higher-cell admission
 from five constraints to two. The extra right-whisker point view does not solve

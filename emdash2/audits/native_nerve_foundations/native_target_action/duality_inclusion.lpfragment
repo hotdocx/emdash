@@ -1,0 +1,24 @@
+// Whole compatibility of total duality with the Cartesian inclusion.
+// This is explicit structural coherence of the two existing mapping actions;
+// it does not admit an arbitrary lax transformation to the Cartesian Hom.
+// lhs-audit: keep Cat_cat -- equality of complete mapping functors.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (TotalOp_func_func $A $B)
+    (@CoAbove2_func _ _ (@Op_func _ _ (Functor_cart_include $A $B)))
+  ≡ @comp_fapp0 Cat_cat $S $M $T $G $H
+  ↪ [ $S ≡ TotalOp_cat (Functor_cart_cat $A $B);
+      $T ≡ Functor_cat (TotalOp_cat $A) (TotalOp_cat $B);
+      (@comp_fapp0 Cat_cat $S $M $T $G $H) ≡
+        (@comp_cat_fapp0 (TotalOp_cat (Functor_cart_cat $A $B))
+          (Functor_cart_cat (TotalOp_cat $A) (TotalOp_cat $B))
+          (Functor_cat (TotalOp_cat $A) (TotalOp_cat $B))
+          (Functor_cart_include (TotalOp_cat $A) (TotalOp_cat $B))
+          (TotalOp_cart_func_func $A $B)) ];
+
+// Constructor projection retains the existing Cartesian admission through O.
+rule @TotalOp_transf _ _ _ _ (@strict_transfor $A $B $F $G $U)
+  ↪ @strict_transfor (TotalOp_cat $A) (TotalOp_cat $B)
+      (@TotalOp_func $A $B $G) (@TotalOp_func $A $B $F)
+      (@CoAbove2_transf (Op_cat $A) (Op_cat $B)
+        (@Op_func $A $B $G) (@Op_func $A $B $F)
+        (@Op_transf $A $B $F $G $U));

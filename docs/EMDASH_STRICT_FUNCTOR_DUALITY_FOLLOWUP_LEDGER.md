@@ -8,6 +8,12 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF whole target action, 2026-11-16: [the candidate whole comparison](../emdash2/audits/native_nerve_foundations/native_target_action/README.md)
+and generic noncollapse controls pass. The original higher-cell admission
+still has two boundary comparisons. Whole-to-projection exposure, the added
+overlap reports and coupled qualification remain open; no production promotion
+or new degeneracy result is claimed. The adaptation plan owns exact evidence.
+
 NF stable boundary continuation, 2026-11-16: [whole-owner retention and a guarded projection view](../emdash2/audits/native_nerve_foundations/native_moving_frame_interface/README.md)
 restore the old whole comparison and reduce the original higher-cell admission
 from five constraints to two. The extra right-whisker point view does not solve

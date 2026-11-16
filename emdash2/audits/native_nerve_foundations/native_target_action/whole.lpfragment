@@ -1,0 +1,52 @@
+/* Whole target action on the original native modification fibre. */
+require open emdash.native_index_fibre_projection;
+
+symbol native_target_moving_actual [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ : τ (Functor (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A)
+    (Hom_cat (Hom_cat C y y1) b b1))
+≔ let N : Cat ≔ @LaxArrow_cat C in
+  let q : τ (Obj N) ≔ @lax_edge C x y u in
+  let r : τ (Obj N) ≔ @lax_edge C x1 y1 v in
+  let J : Cat ≔ Hom_cat N q r in
+  let I : Cat ≔ Hom_cat C y y1 in
+  let h : τ (Obj J) ≔ @lax_square C x x1 y y1 u v a b alpha in
+  let t : τ (Obj J) ≔ @lax_square C x x1 y y1 u v a1 b1 beta in
+  @comp_cat_fapp0
+    (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A)
+    (Hom_cat J h t) (Hom_cat I b b1)
+    (@fapp1_func J I (@fapp1_func N C (@cubical_tgt_func C) q r) h t)
+    (@native_current_moving_lift C x y x1 y1 u v a a1 b b1 alpha beta A);
+
+symbol native_target_moving_projection [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ : τ (Functor (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A)
+    (Hom_cat (Hom_cat C y y1) b b1))
+≔ let I : Cat ≔ Hom_cat C y y1 in
+  let P : τ (Catd (TotalOp_cat I)) ≔ @native_index_inner_family C x y x1 y1 u v a1 in
+  let S : Cat ≔ @Sigma_cat (TotalOp_cat I) P in
+  let s : τ (Obj S) ≔ @native_current_square_tail C x y x1 y1 u v a1 b1 beta in
+  let r : τ (Obj S) ≔ @native_index_moving_source C x y x1 y1 u v a a1 b alpha A in
+  @TotalOp_func (Hom_cat S s r) (Hom_cat (TotalOp_cat I) b1 b)
+    (@fapp1_func S (TotalOp_cat I) (@Sigma_proj1_func (TotalOp_cat I) P) s r);
+
+symbol native_target_moving_path [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b1 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a1 b1)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ : τ (@= (Functor
+    (@native_current_moving_fibre C x y x1 y1 u v a a1 b b1 alpha beta A)
+    (Hom_cat (Hom_cat C y y1) b b1))
+    (@native_target_moving_actual C x y x1 y1 u v a a1 b b1 alpha beta A)
+    (@native_target_moving_projection C x y x1 y1 u v a a1 b b1 alpha beta A))
+≔ @eq_refl _ _;

@@ -1,0 +1,16 @@
+[
+  {
+    "file": "emdash3_2.lp",
+    "baseSha256": "bb065048a7caa20880577817703bccf2b9d0d8c5b8f65ae1738e4d7ff0817d16",
+    "candidateSha256": "e942c83a7894215a5e90775cd34772fdb86dfde81db831c0e036f500f475e3cf",
+    "anchor": "// Object components reuse the original arrow in its total-opposite Hom.",
+    "insert": "duality_inclusion.lpfragment"
+  },
+  {
+    "file": "emdash3_2.lp",
+    "baseSha256": "e942c83a7894215a5e90775cd34772fdb86dfde81db831c0e036f500f475e3cf",
+    "candidateSha256": "d0a854ee0d9bc50af10e5bf4b24082b9a3a22ed54b8322b9cfb66d781da3e6d1",
+    "anchor": "// Part 1: fixed postwhiskering, after the ordinary horizontal owner.",
+    "insert": "postwhisker_inclusion.lpfragment"
+  }
+]

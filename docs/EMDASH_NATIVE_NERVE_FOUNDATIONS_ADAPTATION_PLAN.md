@@ -13,6 +13,24 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF whole target action, 2026-11-16: the [target-action candidate](../emdash2/audits/native_nerve_foundations/native_target_action/README.md)
+derives agreement between the actual native target Hom action on the original
+moving modification fibre and the total-dual Sigma base projection (44 inputs,
+246.603s / 900,656 KiB). The candidate declares whole Cartesian-inclusion
+coherence for total duality and fixed postcomposition, completes the Cartesian
+postcomposition projection ladder, and adds generic whole Sigma fixed-fibre
+beta/projection laws. Generic controls pass (133.615s / 366,040 KiB), preserving
+ambient lax transformations and FF's comparison on a nonidentity base loop.
+No operational equality or supplied laxity argument is added. The unchanged
+original higher-cell admission still fails with two boundary comparisons
+(261.424s / 943,564 KiB); the whole theorem has not yet resolved its nested
+projection use. The final scope adds twelve critical-pair and two replaceable-
+pattern reports; exact inventories are retained, and full overlap/coupled
+qualification remains open. All runs retain 450s / 2GiB with subject reduction.
+This is an unpromoted candidate based on `stable-left`. Next expose the whole
+boundary laws through the existing projection ladder, preserving the original
+Γ filler; do not count this as completed reconstruction or new degeneracies.
+
 NF stable boundary continuation, 2026-11-16: the [moving-frame audit](../emdash2/audits/native_nerve_foundations/native_moving_frame_interface/README.md)
 now retains the fixed precomposition functor head, restoring the old whole
 comparison while preserving source computation (82-input scope, 397.751s).

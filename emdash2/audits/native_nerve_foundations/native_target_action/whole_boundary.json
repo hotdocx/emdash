@@ -1,0 +1,9 @@
+{
+  "receipt": "20261116T134417Z-3289bff2aac5482e8f7473999ce1b5f5",
+  "constraints": [
+    {
+      "sha256": "4f151433ab02c5ce561f5cc1a8473e33f9c9d39ff294e3ca8e9d5be1e6718137",
+      "text": "0. CoAbove2_func (Op_func (fapp1_func (Sigma_proj1_func (native_index_inner_family x y x1 y1 u v a1)))) ≡ comp_fapp0 (comp_fapp0 (CoAbove2_func (Op_func Product_projR_func)) (CoAbove2_func (Op_func (sigma_map_func (strict_transfor (hom_postcomp_fapp1_fapp0 (id Cat_cat Cat_cart) (TotalOp_cat (Hom_cat (Hom_cat C x x1) a a1)) total_op_cart (CoAbove2_transf (Op_transf (fdapp1_int_presheaf_cart (hom_postcomp_fapp1_fapp0 (id Cat_cat Cat_cart) (TotalOp_cat (CoAbove2_cat (Op_cat (Hom_cat C x x1)))) total_op_cart (CoAbove2_transf (Op_transf (fdapp1_int_presheaf_cart (TotalOp_funcd (sigma_proj1_family_funcd (hom_int id_func))) x1 (Struct_sigma y1 v) x (Struct_sigma y u))))) a (Struct_sigma b alpha) a1 (Struct_sigma b1 beta)))))))))) (CoAbove2_func (Op_func (sigma_intro_tapp0_func (TotalOp_catd (homd_ id_funcd a (native_current_square_tail x y x1 y1 u v a b alpha) a1 (native_current_square_tail x y x1 y1 u v a1 b1 beta))) A)))"
+    }
+  ]
+}

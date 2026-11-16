@@ -1,0 +1,99 @@
+{
+  "status": "local observations qualify the consumer only; complete overlap and coupled qualification remain open",
+  "scopes": {
+    "before": {
+      "receipt": "20261116T125956Z-d7f31fcc6fd64dca993b2fa54766b6f0",
+      "categories": {
+        "replaceable pattern variable": 178,
+        "unjoinable critical pair": 2227
+      },
+      "parserIssues": {},
+      "inventorySha256": "f44df21b72fedba047766fb3ec65e70f5f380cf289b3f4a76534dbe1ab708120"
+    },
+    "inclusion-sr": {
+      "receipt": "20261116T133347Z-16f289ad98d7430fb55e3044a0d540af",
+      "categories": {
+        "replaceable pattern variable": 61,
+        "unjoinable critical pair": 942
+      },
+      "parserIssues": {},
+      "inventorySha256": "4d1f35b0ffaac3417cfa429202426de2009ad73c9448e9be3ece8da6540d055d"
+    },
+    "cart-action": {
+      "receipt": "20261116T134417Z-3289bff2aac5482e8f7473999ce1b5f5",
+      "categories": {
+        "replaceable pattern variable": 178,
+        "unjoinable critical pair": 2239
+      },
+      "parserIssues": {},
+      "inventorySha256": "fd6b81fe463b904c2d3c9c02f26027ae8c7028b0d23e7051de96a4137936fd73"
+    },
+    "fibre-beta": {
+      "receipt": "20261116T141734Z-1eefdbed6fe14b8db1a45e60ea58f8b3",
+      "categories": {
+        "replaceable pattern variable": 180,
+        "unjoinable critical pair": 2223
+      },
+      "parserIssues": {},
+      "inventorySha256": "3ab0ea24f552e2d46a6776c3c44d563cabf72234e48f4c9ae56688516cb21173"
+    },
+    "whole": {
+      "receipt": "20261116T142925Z-e9dfddc9e0e4465d875618182ae4ef35",
+      "categories": {
+        "replaceable pattern variable": 180,
+        "unjoinable critical pair": 2239
+      },
+      "parserIssues": {},
+      "inventorySha256": "a1e22430233f45620ee6daeb0ecf40e4939a7350915156fb9bbfc360866204dc"
+    },
+    "controls": {
+      "receipt": "20261116T143711Z-e999ce40f2b94e8a9c8a0014e763a4ef",
+      "categories": {
+        "replaceable pattern variable": 178,
+        "unjoinable critical pair": 2129
+      },
+      "parserIssues": {},
+      "inventorySha256": "0b980105e6f2e2fe5c1d65c6580137f0ab32341a0e6c80616ee7a738a93e571d"
+    },
+    "original-action": {
+      "receipt": "20261116T145918Z-4d2eecbfbf744012b8500c7cd6a8d76c",
+      "categories": {
+        "replaceable pattern variable": 180,
+        "unjoinable critical pair": 2239
+      },
+      "parserIssues": {},
+      "inventorySha256": "8a7d03f00235b4d6406d68706f927e061b0cf2439d3ba68194a239a6934cd01f"
+    }
+  },
+  "wholeVersusBefore": {
+    "categories": {
+      "added": {
+        "replaceable pattern variable": 2,
+        "unjoinable critical pair": 12
+      },
+      "removed": {}
+    },
+    "termHeads": {
+      "added": {
+        "sigma_Fst": 1,
+        "sigma_Snd": 1,
+        "comp_prod_fapp1_fapp0": 6,
+        "tapp0_fapp0": 1,
+        "TotalOp_transf": 3
+      },
+      "removed": {}
+    },
+    "ruleFamilies": {
+      "added": {
+        "fapp0 × sigma_Fst": 1,
+        "fapp0 × sigma_Snd": 1,
+        "comp_prod_fapp1_fapp0 × comp_prod_fapp1_fapp0": 2,
+        "TotalOp_transf × strict_transfor": 3,
+        "Functor_cat × comp_prod_fapp1_fapp0": 1,
+        "comp_prod_fapp1_fapp0 × strict_transfor": 3,
+        "hom_postcomp_fapp1_fapp0 × tapp0_fapp0": 1
+      },
+      "removed": {}
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "baseSha256": "d0a854ee0d9bc50af10e5bf4b24082b9a3a22ed54b8322b9cfb66d781da3e6d1",
+  "candidateSha256": "f7553eb39c8c12493bafccd7e0ab8377f2c39b88ba73e5a6e0385ef5c1a12594",
+  "anchor": "// Hom-action functoriality for postcomposition. These joins prevent the",
+  "insert": "cart_postcomp_action.lpfragment"
+}

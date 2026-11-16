@@ -1,11 +1,29 @@
 # Native nerve computational reassessment
 
-Date: 2026-11-13
+Date: 2026-11-16
 Status: bounded review and active continuation decision
 Initial review checkpoint: `02b66635`; runtime parent: `5cc7ce9c`; selected continuation: native eta, biclosed and coherent terminal-join core
 Owner: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 
 ## Assessment
+
+Shared-kernel interface review, 2026-11-16: keep the already-selected native
+eta, biclosure, terminal-join universality and profiled inverse assembly as
+explicit structural interfaces. The [new target-action candidate](../emdash2/audits/native_nerve_foundations/native_target_action/README.md)
+identifies a smaller general computation boundary: total duality and fixed
+postcomposition must preserve the existing Cartesian inclusion, and Sigma
+maps/projections must compute on whole fibre introductions. Declaring these
+whole laws allows the actual native target comparison to check, without
+operational proof arguments or stronger naturality for arbitrary FF.
+
+The unchanged original higher-cell consumer nevertheless retains two boundary
+comparisons. This supports completing the generic projection ladder; it does
+not establish that the local whole theorem is already computationally usable
+in every dependent context. Qualify the actual consumer and new overlaps before
+promotion. Do not expand the core investigation beyond those concrete owners
+or replace the remaining nerve result by a nerve-specific assumed inverse.
+Both indexed coefficient packages remain checked audit results; original
+higher reconstruction, degeneracies and integration remain separate gates.
 
 NF-3S native face composition, 2026-11-13: the [all-word continuation](../emdash2/audits/native_nerve_foundations/simplex_core/face_composition/README.md)
 derives all three whole coefficient interaction laws, then nonempty raw-word
