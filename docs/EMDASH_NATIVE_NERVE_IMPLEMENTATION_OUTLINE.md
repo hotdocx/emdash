@@ -31,9 +31,13 @@ restores strict-duality, constant-diagram and higher strict-naturality consumers
 while preserving native higher projection (83-input qualification). Coupled
 validation reaches 530 completed modules but allocation-fails at a Sigma-Hom
 specialization; isolation reproduces it. The compact diagnostic value is verified
-equal, but does not fix allocation. Recover `represented` mode and separate
-theorem-type formation from proof-body checking next. Complete reconstruction,
-degeneracies and production qualification remain open.
+equal, but does not fix allocation. The [statement diagnostic](../emdash2/audits/native_nerve_foundations/native_sigma_statement/README.md)
+now localizes failure to original-carrier admission without a theorem proof;
+the reference map checks at its own carrier. Inferred-reflexivity observations
+do not qualify explicit conversion, which still allocation-fails. Recover
+`represented` mode for the construction. The source-identical 4GiB retry also
+allocation-fails; next separate explicit-carrier inference from conversion.
+Complete reconstruction, degeneracies and production qualification remain open.
 
 NF higher projection, 2026-11-16: the [boundary audit](../emdash2/audits/native_nerve_foundations/native_boundary_projection/README.md)
 admits the original higher-cell projection at its exact carrier and checks

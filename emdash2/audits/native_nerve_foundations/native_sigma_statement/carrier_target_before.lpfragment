@@ -1,0 +1,26 @@
+symbol native_sigma_target_carrier_path [C : Cat]
+ (x y x2 y2 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x2 y2))
+ (a a2 : τ (Hom C x x2)) (b b2 : τ (Hom C y y2))
+ (alpha : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a b)))
+ (beta : τ (Obj (@homdc_square_fibre C x x2 y y2 u v a2 b2)))
+ (A : τ (Hom (Hom_cat C x x2) a a2))
+ (theta : τ (Obj (@native_current_moving_fibre C x y x2 y2 u v a a2 b b2 alpha beta A)))
+ : τ (let N : Cat ≔ @LaxArrow_cat C in
+  let q : τ (Obj N) ≔ @lax_edge C x y u in
+  let r : τ (Obj N) ≔ @lax_edge C x2 y2 v in
+  let h : τ (Hom N q r) ≔ @lax_square C x x2 y y2 u v a b alpha in
+  let t : τ (Hom N q r) ≔ @lax_square C x x2 y y2 u v a2 b2 beta in
+  let delta : τ (Hom (Hom_cat N q r) h t) ≔
+    fapp0 (@native_current_moving_lift C x y x2 y2 u v a a2 b b2 alpha beta A) theta in
+  let J : Cat ≔ TotalOp_cat (Hom_cat N q r) in
+  let E : τ (Catd J) ≔ @native_sigma_context_family N q r t in
+  let D : τ (Catd J) ≔ @native_sigma_actual_target_family C x y x2 y2 u v a a2 b b2 alpha beta A theta in
+  let F : τ (Functor (@Sigma_cat J E) (@Sigma_cat J D)) ≔
+    @sigma_map_func J E D (@native_sigma_actual_displayed C x y x2 y2 u v a a2 b b2 alpha beta A theta) in
+  let s0 : τ (Obj (@Sigma_cat J E)) ≔ @native_sigma_actual_source C x y x2 y2 u v a a2 b b2 alpha beta A theta in
+  let t0 : τ (Obj (@Sigma_cat J E)) ≔ @native_sigma_endpoint_value C x y x2 y2 u v a a2 b b2 alpha beta A theta in
+  let s1 : τ (Obj (@Sigma_cat J E)) ≔ @native_sigma_context_source N q r t in
+  let t1 : τ (Obj (@Sigma_cat J E)) ≔ @native_frame_precomp_value N q r h t delta in
+  @= (Obj Cat_cat) (Hom_cat (@Sigma_cat J D) (fapp0 F s0) (fapp0 F t0))
+    (Hom_cat (@Sigma_cat J D) (fapp0 F s1) (fapp0 F t1)))
+≔ @eq_refl _ _;

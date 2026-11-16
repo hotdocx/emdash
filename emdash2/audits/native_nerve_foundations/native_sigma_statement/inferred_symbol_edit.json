@@ -1,0 +1,7 @@
+{
+  "file": "native_sigma_context_native.lp",
+  "baseSha256": "aa270fbadaf4ff0d96f895afe837f1a6d368aed02f9db51db1c08e2a925b9168",
+  "candidateSha256": "666489d0bd7ddeaeced1f37f616b4dfae27aef12d8c8b0c54e16c38b152df092",
+  "replace": "right_map_inferred.lpfragment",
+  "with": "right_map_inferred_symbol.lpfragment"
+}

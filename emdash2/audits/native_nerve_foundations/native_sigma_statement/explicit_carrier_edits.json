@@ -1,0 +1,16 @@
+[
+  {
+    "file": "native_sigma_context_native.lp",
+    "baseSha256": "666489d0bd7ddeaeced1f37f616b4dfae27aef12d8c8b0c54e16c38b152df092",
+    "candidateSha256": "9a1d5803af5e95d2bd9621b204d94258ad98a071fedeb37c0fafe9f05d4ba299",
+    "replace": "carrier_source_before.lpfragment",
+    "with": "carrier_source_explicit.lpfragment"
+  },
+  {
+    "file": "native_sigma_context_native.lp",
+    "baseSha256": "9a1d5803af5e95d2bd9621b204d94258ad98a071fedeb37c0fafe9f05d4ba299",
+    "candidateSha256": "fb700d6f7e79e9cb0b259d0c8f9d0a342958f5270110c80956567a74d09cf107",
+    "replace": "carrier_target_before.lpfragment",
+    "with": "carrier_target_explicit.lpfragment"
+  }
+]

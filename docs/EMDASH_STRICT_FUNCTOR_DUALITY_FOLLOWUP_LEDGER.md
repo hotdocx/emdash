@@ -12,7 +12,12 @@ NF stability, 2026-11-16: [83-input compatibility qualification](../emdash2/audi
 restores ordinary-head compatibility and keeps native higher projection.
 Coupled and isolated Sigma-Hom specialization still allocation-fail. The
 compact diagnostic map is verified runtime-equal but does not fix that owner.
-Resume `represented`; distinguish theorem-type formation from proof checking.
+The [admission diagnostic](../emdash2/audits/native_nerve_foundations/native_sigma_statement/README.md)
+reproduces allocation without the equality proof; the reference map checks in
+its own declared carrier. Neither inferred-reflexivity category observations
+nor the printed reference anchors qualify the actual conversion. Resume
+`represented` for the construction. The unchanged-input 4GiB control also
+allocation-fails; separate explicit carrier inference from conversion next.
 Complete reconstruction, degeneracies and final integration remain open.
 
 NF original higher projection, 2026-11-16: the [boundary audit](../emdash2/audits/native_nerve_foundations/native_boundary_projection/README.md)

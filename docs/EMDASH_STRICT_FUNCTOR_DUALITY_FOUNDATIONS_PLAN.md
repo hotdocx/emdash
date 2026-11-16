@@ -35,8 +35,12 @@ qualifies an 83-input scope preserving ordinary duality/postwhiskering heads,
 old compatibility consumers and the native higher projection. The full coupled
 scope still allocation-fails at an isolated Sigma-Hom specialization. Opacity,
 hint-removal and a runtime-equal compact diagnostic definition do not repair
-that owner. Resume the qualified `represented` assembly; next isolate theorem
-type formation versus proof checking. The adaptation plan owns exact evidence.
+that owner. The [statement/admission diagnostic](../emdash2/audits/native_nerve_foundations/native_sigma_statement/README.md)
+now reproduces allocation without the theorem proof, while the reference map
+checks in its own declared carrier. Inferred category observations do not
+qualify explicit conversion. Resume the qualified `represented` assembly;
+the unchanged-input 4GiB retry also allocation-fails. Next separate explicit
+carrier inference from conversion. The adaptation plan owns exact evidence.
 No completed reconstruction, degeneracy result or production promotion is claimed.
 
 NF original higher projection, 2026-11-16: [the current audit](../emdash2/audits/native_nerve_foundations/native_boundary_projection/README.md)

@@ -28,10 +28,21 @@ The isolated owner reproduces the failure. Proof opacity and image-hint removal
 do not fix it. A 454-character semantic displayed-map definition is runtime-equal
 to the expanded 112,255-character diagnostic body, but its full-owner replay
 still allocation-fails. These experiments do not close coupled qualification.
-Resume `native_duality_stability/replay.py --mode represented --assemble-only`;
-the last mutable probe contains an unqualified compact-definition trial.
-Next separate theorem-type formation from proof-body checking at that owner,
-then return to complete graph reconstruction. Required degeneracies and
+Resume `native_duality_stability/replay.py --mode represented --assemble-only`
+for the candidate construction. The [statement/admission diagnostic](../emdash2/audits/native_nerve_foundations/native_sigma_statement/README.md)
+now separates this failure from the proof body: forming the original theorem
+type, or admitting its reference map at the original Functor carrier without
+an equality theorem, allocation-fails. The reference map checks in its own
+declared carrier. Separate inferred-reflexivity category observations pass,
+but their printed bodies select the reference categories; explicitly spelling
+out either anchor allocation-fails. These observations do not qualify the
+actual Functor conversion. A fresh unrelated Functor codomain does not repair
+the source conversion. All nine 82-input diagnostic snapshots are retained;
+none adds a core rule or operational proof argument. A tenth execution retries
+the identical map-admission inputs at a headroom-checked 4GiB; it also
+allocation-fails (332.617s / 3,915,056 KiB). Caps above 4GiB remain untested
+for this isolated target. Next isolate explicit carrier inference from conversion, then return
+to complete graph reconstruction. Required degeneracies and
 production/frontend integration remain open; the indexed nerve packages retain
 their recorded conditional audit status.
 
