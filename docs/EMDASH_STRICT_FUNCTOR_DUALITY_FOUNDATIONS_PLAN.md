@@ -30,6 +30,25 @@ varying-square action and the original higher reconstruction remain required.
 The PathOut-cone continuation supplies a separate whole-data input for tracing
 the graph.
 
+NF stable boundary continuation, 2026-11-16: the [moving-frame audit](../emdash2/audits/native_nerve_foundations/native_moving_frame_interface/README.md)
+now retains the fixed precomposition functor head, restoring the old whole
+comparison while preserving source computation (82-input scope, 397.751s).
+The existing generic whole/point Hom evaluation laws are independently checked.
+A composite-functor projection view handles the already-reduced native target
+image and passes changed-image/input controls (11 inputs, 180.935s). The
+unguarded version is rejected because it interfered with a core lax-transfor
+proof. The original higher-cell declaration has two remaining constraints,
+down from five: repeated left-boundary occurrences are resolved; nested right
+whiskering and target higher action remain. A separately proved right-whisker
+point view passes local controls but leaves these two original constraints
+unchanged and remains unselected as a repair. Continue from `stable-left`, not
+from the eager fixed-functor or right-view stages. Full coupled qualification,
+original Γ reconstruction, degeneracies and promotion remain open. This is
+progress at the shared native reconstruction gate, not a new nerve-index or
+degeneracy result. Keep further core work at whole Hom/Sigma/comma action
+owners with actual projections and retained higher data; distinguish declared
+structural contracts from derived projection equations.
+
 NF whole moving-frame construction, 2026-11-16: the [new audit](../emdash2/audits/native_nerve_foundations/native_moving_frame_interface/README.md)
 constructs the whole source family from represented postcomposition and the
 existing double-dual Sigma coefficient, at the original native fibre types.

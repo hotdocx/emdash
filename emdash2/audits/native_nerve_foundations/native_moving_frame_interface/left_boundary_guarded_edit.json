@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "baseSha256": "5fbd00d8ad566fc5841713155ead28efa96bacc32a42231b58fd0c0a0fcbd624",
+  "candidateSha256": "bb065048a7caa20880577817703bccf2b9d0d8c5b8f65ae1738e4d7ff0817d16",
+  "replace": "left_boundary_view.lpfragment",
+  "with": "left_boundary_guarded_view.lpfragment"
+}

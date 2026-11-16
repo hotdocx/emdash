@@ -1,0 +1,50 @@
+{
+  "scopes": {
+    "stable-owner": {
+      "receipt": "20261116T102836Z-32824195fc954b8e8669566d6cdab603",
+      "outcome": "passed-fresh",
+      "counts": {
+        "replaceable pattern variable": 178,
+        "unjoinable critical pair": 2227
+      },
+      "parserIssues": {}
+    },
+    "left-before": {
+      "receipt": "20261116T104209Z-d1f414d153e94027bab5fbe1dbb8d79b",
+      "outcome": "failed",
+      "counts": {
+        "replaceable pattern variable": 176,
+        "unjoinable critical pair": 2117
+      },
+      "parserIssues": {}
+    },
+    "stable-left": {
+      "receipt": "20261116T105241Z-97b164a037514cb4b19dc3194c6504b6",
+      "outcome": "passed-fresh",
+      "counts": {
+        "replaceable pattern variable": 176,
+        "unjoinable critical pair": 2117
+      },
+      "parserIssues": {}
+    },
+    "right-before": {
+      "receipt": "20261116T110808Z-55b1e035f693464e940d09fa3ed17e70",
+      "outcome": "failed",
+      "counts": {
+        "replaceable pattern variable": 176,
+        "unjoinable critical pair": 2117
+      },
+      "parserIssues": {}
+    },
+    "right-controls": {
+      "receipt": "20261116T111952Z-535559d937234ed4923c418122533972",
+      "outcome": "passed-fresh",
+      "counts": {
+        "replaceable pattern variable": 176,
+        "unjoinable critical pair": 2117
+      },
+      "parserIssues": {}
+    }
+  },
+  "interpretation": "Left/right views are proof-time projection comparisons of independently checked whole laws. The unrestricted left view failed an existing core transfor proof and is rejected. The composite-guarded left view passes core/native controls. Right view has unchanged native residual constraints and remains unselected. The stable-head owner preserves the older whole comparison. Broader coupled validation remains required."
+}

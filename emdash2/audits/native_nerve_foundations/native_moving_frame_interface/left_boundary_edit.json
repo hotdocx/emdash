@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "baseSha256": "f69c14ff5e18fa636f6b0e56483e345aded0c1c16a2ab0c30719251fb92f8d33",
+  "candidateSha256": "5fbd00d8ad566fc5841713155ead28efa96bacc32a42231b58fd0c0a0fcbd624",
+  "anchor": "// The already-normalized identity-family presentation needs its own direct",
+  "insert": "left_boundary_view.lpfragment"
+}

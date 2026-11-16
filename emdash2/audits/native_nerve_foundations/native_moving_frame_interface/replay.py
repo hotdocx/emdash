@@ -25,7 +25,7 @@ def digest(path):
 def main():
     record = json.loads((HERE / "verification.json").read_text())
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=tuple(record["modes"]), default="qualification")
+    parser.add_argument("--mode", choices=tuple(record["modes"]), default="stable-left")
     parser.add_argument("--assemble-only", action="store_true")
     args = parser.parse_args()
     mode = record["modes"][args.mode]

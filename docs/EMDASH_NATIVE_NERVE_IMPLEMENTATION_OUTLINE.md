@@ -26,6 +26,13 @@ maps, inverse data, face order and admitted profiles. Required degeneracies
 and production/frontend qualification remain open; the indexed packages alone
 do not close those separate requirements.
 
+NF stable boundary continuation, 2026-11-16: [whole-owner retention and a guarded projection view](../emdash2/audits/native_nerve_foundations/native_moving_frame_interface/README.md)
+restore the old whole comparison and reduce the original higher-cell admission
+from five constraints to two. The extra right-whisker point view does not solve
+its nested use and remains unselected. Resume the `stable-left` candidate;
+complete whole boundary/target action and the repaired coupled gate before
+promotion. No new nerve-index or degeneracy feature is claimed by this tranche.
+
 NF whole moving-frame candidate, 2026-11-16: [the construction and local qualification](../emdash2/audits/native_nerve_foundations/native_moving_frame_interface/README.md)
 now cover the whole source family, actual source pair, and whole/component
 Cartesian-duality coherence. The coupled run exposed an old proof whose

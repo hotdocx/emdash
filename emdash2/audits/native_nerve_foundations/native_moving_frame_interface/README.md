@@ -1,9 +1,9 @@
 # Whole moving-frame transport
 
 Date: 2026-11-16
-Status: whole construction and local structural-action qualification pass;
-represented-identity proof repaired; full coupled qualification and original
-higher-cell reconstruction remain open; not production promotion
+Status: stable-owner and guarded left-boundary checks pass locally; original
+higher-cell admission has two remaining constraints; full coupled qualification
+and reconstruction remain open; not production promotion
 Parent: [actual native index action](../native_negative_index_action/README.md)
 
 ## Construction and structural boundary
@@ -63,6 +63,38 @@ noninvertible naturality cells keep their existing profile.
 
 ## Observations and remaining boundary
 
+Current continuation: the repaired 590-input run passes the earlier point
+comparison, then exposes an older whole-functor comparison that eager
+`hom_precomp_along_func` expansion bypassed (407.913s). The working
+`precomp_stable_candidate.lpfragment` keeps that fixed functor head stable and
+compares it with the canonical Sigma map at proof time; its point projection
+still computes. The unchanged old whole comparison and the newer source and
+duality checks pass together in an 82-input scope (397.751s / 1,027,596 KiB).
+No second legacy theorem statement or proof was weakened.
+
+The whole fixed-input Hom/evaluation equation and its generic point equation
+already check independently. The native point case needs the functor image
+after it has reduced to b. An unrestricted comparison view interfered with a
+core lax-transformation proof and is rejected. The retained view selects the
+composite-functor case and explicitly checks both functors' image and the
+fixed input. Its native positive case and changed-image/input controls pass
+(11 inputs, 180.935s / 373,376 KiB).
+
+The original native action declaration now has **two constraints instead of
+five**. The three removed constraints were repeated occurrences of the same
+left-boundary mismatch, not three independent theorems. The remaining equations
+concern right whiskering under composition and the whole target higher action.
+See `left_boundary_actual.json`.
+
+A separate right-whiskering point equation is derived from the existing whole
+first-Hom evaluation law. Its identity-factor comparison and noncollapse
+controls pass (13 inputs, 90.420s), but adding this point view leaves both
+original constraints byte-for-byte unchanged (`right_boundary_actual.json`).
+It is therefore **unselected as a reconstruction repair**. Resume subsequent
+work from `replay.py --mode stable-left --assemble-only`, without assuming
+that this extra point view has solved its nested use. A full coupled run on
+the stable-left snapshot is still required before promotion.
+
 The actual source now computes to a pair with original base b and fibre
 `R_v[A]∘α`. The printed value retains A and α. Both the original whole family
 action and the canonical construction compare by typed reflexivity on the
@@ -89,15 +121,14 @@ was changed for this proof repair.
 The larger context check reached its 450-second limit before the repaired
 proof, during imports/native-owner checking. It remains a timeout, with no
 attribution to host load or change to tool defaults. The full coupled run on
-the repaired snapshot has not been obtained. The prior failed aggregate is
+the repaired snapshot subsequently reached the next whole-comparison boundary. The prior failed aggregate is
 not relabelled green, and the candidate remains unpromoted. A later continuation
-must use the `repaired-owner` assembly, retaining this proof repair, before
+must use the latest `stable-left` assembly, retaining this proof repair, before
 resuming the coupled or original-reconstruction targets.
 
-The original native extracted-cell admission still fails. Its five equations
-now expose the transported pair rather than opaque `sigma_Fst`/`sigma_Snd`
-of the source transport. They compare the remaining ordinary whiskering
-presentations and the actual target higher action. See `precomp_boundary.json`.
+The earlier source-only stage's five equations are retained in
+`precomp_boundary.json`. The current stable-left result reduces these to the
+two equations above; it does not yet admit the original extracted cell.
 The original Γ reconstruction has not been declared proved, and no operational
 equality, `PathOver`, cast or supplied laxity field was introduced.
 
@@ -118,7 +149,8 @@ another source-family redesign or substitution of a raw three-cell carrier.
 ## Replay
 
 `verification.json` pins every stage, emitted source and outcome. Default
-replay checks the 15-input local action/duality qualification. The `family`
+replay checks the latest guarded left-boundary scope. The `stable-owner` mode
+replays the 82-input old/new whole-owner comparison scope. The `family`
 mode checks the independent construction on the unchanged parent.
 Candidate modes install edits at their owning positions in a temporary full
 source copy; they never edit the production owner. Failed modes preserve

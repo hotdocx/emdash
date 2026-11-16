@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "baseSha256": "bb065048a7caa20880577817703bccf2b9d0d8c5b8f65ae1738e4d7ff0817d16",
+  "candidateSha256": "9c23dde298a47ad4393b956d4b9cd8240f260cd8c4b4ecd1c58e150c89d813c2",
+  "anchor": "// Typed equality view of the proof-time comparison above.\nsymbol hom_precomp_along_fapp1_comp_prod_path",
+  "insert": "right_whisker_view.lpfragment"
+}

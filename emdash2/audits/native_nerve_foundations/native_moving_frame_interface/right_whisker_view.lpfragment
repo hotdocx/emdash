@@ -1,0 +1,13 @@
+// Capped consequence of the existing whole first-Hom evaluation law,
+// independently derived by native_right_whisker_product_path. This is the
+// right-whiskering counterpart of the preceding precomposition view.
+// The identity-F and literal identity in the fixed second factor are real
+// discriminators; arbitrary mixed horizontal action is not identified here.
+unif_rule @hom_postcomp_fapp1_fapp0 $C $C (@id Cat_cat $C)
+    $W $X $Y $v $a $b $alpha
+  ≡ @comp_prod_fapp1_fapp0 $C0 $W0 $X0 $Y0 $P $Q
+      (Struct_sigma $alpha0 (@id $I $v0))
+  ↪ [ $C0 ≡ $C; $W0 ≡ $W; $X0 ≡ $X; $Y0 ≡ $Y;
+      $I ≡ Hom_cat $C $X $Y; $v0 ≡ $v; $alpha0 ≡ $alpha;
+      $P ≡ @Product_pair (Hom_cat $C $W $X) (Hom_cat $C $X $Y) $a $v;
+      $Q ≡ @Product_pair (Hom_cat $C $W $X) (Hom_cat $C $X $Y) $b $v ];

@@ -496,6 +496,17 @@ unreduced printed residual.
 
 ### Selected primitive boundary
 
+Continuation, 2026-11-16: [the stable boundary work](../emdash2/audits/native_nerve_foundations/native_moving_frame_interface/README.md)
+confirms two distinct tasks. A whole operator genuinely missing higher
+behavior may receive an explicit structural contract and projection ladder;
+this is the status of the selected core universality and duality coherence.
+A law already available at a whole owner needs its computational projections
+and compatible context, rather than another independent axiom. The guarded
+left-boundary view removes repeated failures in the original native test;
+a valid standalone right-whisker view does not remove its nested failure.
+Keep the next work on whole boundary/target action with the actual higher
+input. No operational proof payload or nerve inverse assumption is added.
+
 Working candidate, 2026-11-16: [whole moving-frame computation](../emdash2/audits/native_nerve_foundations/native_moving_frame_interface/README.md)
 uses a semantic coefficient-functor construction and declared whole-frame
 compatibility at the existing precomposition ladder. Whole total-duality

@@ -1,0 +1,36 @@
+/* Whole fixed-input Hom evaluation and its already-proved point equation.
+   The last native assertion is the concrete normalized-image consumer. */
+require open emdash.native_nerve_realization_review;
+
+symbol native_left_boundary_whole_path [A B : Cat] (F : τ (Functor B A))
+ (w : τ (Obj A)) (x y : τ (Obj B)) (g : τ (Hom A w (fapp0 F x)))
+ : τ (@= (Functor (Hom_cat B x y) (Hom_cat A w (fapp0 F y)))
+    (@fib_cov_tapp0_func B (@hom_ A B F w) x y g)
+    (@comp_cat_fapp0 (Hom_cat B x y) (Hom_cat A (fapp0 F x) (fapp0 F y))
+      (Hom_cat A w (fapp0 F y))
+      (@hom_precomp_along_func A A (@id_func A) (fapp0 F y) w (fapp0 F x) g)
+      (@fapp1_func B A F x y)))
+≔ @eq_refl _ _;
+
+symbol native_left_boundary_point_path [A B : Cat] (F : τ (Functor B A))
+ (w : τ (Obj A)) (x y : τ (Obj B)) (p : τ (Hom B x y))
+ (g : τ (Hom A w (fapp0 F x)))
+ : τ (@= (Hom A w (fapp0 F y))
+    (@hom_postcomp_fapp0 A B F w x y p g)
+    (@hom_precomp_along_fapp0 A A (@id_func A) (fapp0 F y) w (fapp0 F x) g
+      (@fapp1_fapp0 B A F x y p)))
+≔ @eq_refl _ _;
+
+assert [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b))) ⊢
+ @eq_refl (Hom C x y1)
+   (@hom_postcomp_fapp0 C (@LaxArrow_cat C) (@cubical_tgt_func C) x
+     (@lax_edge C x y u) (@lax_edge C x1 y1 v)
+     (@lax_square C x x1 y y1 u v a b alpha) u)
+ : τ (@= (Hom C x y1)
+   (@hom_postcomp_fapp0 C (@LaxArrow_cat C) (@cubical_tgt_func C) x
+     (@lax_edge C x y u) (@lax_edge C x1 y1 v)
+     (@lax_square C x x1 y y1 u v a b alpha) u)
+   (@hom_precomp_along_fapp0 C C (@id_func C) y1 x y u b));

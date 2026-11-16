@@ -1,0 +1,13 @@
+// The existing Hom/evaluation point law after a composite functor's image
+// has computed. The composite-functor discriminator avoids intercepting the
+// separate identity/duality comparisons used by ambient lax transformations.
+// Preserve both actual functors and every point/arrow; runtime heads stay put.
+unif_rule @hom_postcomp_fapp0 $A $B
+    (@comp_fapp0 Cat_cat $B $M $A $G $F) $W $X $Y $h $g
+  ≡ @hom_precomp_along_fapp0 $A0 $A0 (@id Cat_cat $A0) $FY $W0 $FX $g0 $image
+  ↪ [ $A0 ≡ $A; $W0 ≡ $W;
+      $FX ≡ @fapp0 $B $A (@comp_fapp0 Cat_cat $B $M $A $G $F) $X;
+      $FY ≡ @fapp0 $B $A (@comp_fapp0 Cat_cat $B $M $A $G $F) $Y;
+      $g0 ≡ $g;
+      $image ≡ @fapp1_fapp0 $B $A
+        (@comp_fapp0 Cat_cat $B $M $A $G $F) $X $Y $h ];

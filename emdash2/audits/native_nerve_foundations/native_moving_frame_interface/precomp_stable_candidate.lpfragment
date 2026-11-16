@@ -1,0 +1,64 @@
+/* Structural moving-frame compatibility at the surviving precomposition
+   telescope and its ordinary projections. The complete original negative
+   frame is a semantic guard; no arbitrary precomposition is changed.
+   N is the checked whole family assembled from represented postcomposition
+   and the double-dual Sigma coefficient functor. O_fib(N) supplies this
+   negative precomposition presentation using existing duality owners. */
+rule @hom_con_precomp_tele_func _ _
+    (@comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _
+        (@comp_fapp0 Cat_cat _ _ _
+          (@comp_fapp0 Cat_cat _ _ _
+            (@CoAbove2_func _ _ (@fapp0_func _ _ (Struct_sigma $y1 $v)))
+            (@CoAbove2_func _ _ (Functor_cart_include _ _)))
+          (@CoAbove2_func _ _ (Op_func_func _ _)))
+        (@CoAbove2_func _ _ (@Op_func _ _
+          (@fapp1_func _ Cat_cart (Sigma_coeff_func $C)
+            (@hom_ $C $C (@id Cat_cat $C) $x1)
+            (@hom_ $C $C (@id Cat_cat $C) $x)))))
+      (@CoAbove2_func _ _ (@Op_func _ _
+        (@hom_int_precomp_tele_func $C $C (@id Cat_cat $C) $x1 $x)))) (Struct_sigma $y $u) $a $a1
+  ↪ @fapp1_func (CoAbove2_cat (Hom_cat $C $x $x1)) Cat_cart
+      (@TotalOp_catd (Hom_cat $C $x $x1)
+        (@native_moving_frame_family $C $x $y $x1 $y1 $u $v)) $a $a1;
+
+// Keep the fixed precomposition functor stable: eager expansion bypassed
+// the established whole represented-frame comparison. Compare its complete
+// canonical Sigma map instead; the following capped clause owns computation.
+unif_rule @hom_precomp_along_func _ _
+    (@comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _
+        (@comp_fapp0 Cat_cat _ _ _
+          (@comp_fapp0 Cat_cat _ _ _
+            (@CoAbove2_func _ _ (@fapp0_func _ _ (Struct_sigma $y1 $v)))
+            (@CoAbove2_func _ _ (Functor_cart_include _ _)))
+          (@CoAbove2_func _ _ (Op_func_func _ _)))
+        (@CoAbove2_func _ _ (@Op_func _ _
+          (@fapp1_func _ Cat_cart (Sigma_coeff_func $C)
+            (@hom_ $C $C (@id Cat_cat $C) $x1)
+            (@hom_ $C $C (@id Cat_cat $C) $x)))))
+      (@CoAbove2_func _ _ (@Op_func _ _
+        (@hom_int_precomp_tele_func $C $C (@id Cat_cat $C) $x1 $x)))) (Struct_sigma $y $u) $a1 $a $A
+  ≡ @sigma_map_func $K0 $E0 $D0 $U0
+  ↪ [ (@sigma_map_func $K0 $E0 $D0 $U0) ≡ (@fapp1_fapp0 (CoAbove2_cat (Hom_cat $C $x $x1)) Cat_cart
+      (@TotalOp_catd (Hom_cat $C $x $x1)
+        (@native_moving_frame_family $C $x $y $x1 $y1 $u $v)) $a $a1 $A) ];
+
+rule @hom_precomp_along_fapp0 _ _
+    (@comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _
+        (@comp_fapp0 Cat_cat _ _ _
+          (@comp_fapp0 Cat_cat _ _ _
+            (@CoAbove2_func _ _ (@fapp0_func _ _ (Struct_sigma $y1 $v)))
+            (@CoAbove2_func _ _ (Functor_cart_include _ _)))
+          (@CoAbove2_func _ _ (Op_func_func _ _)))
+        (@CoAbove2_func _ _ (@Op_func _ _
+          (@fapp1_func _ Cat_cart (Sigma_coeff_func $C)
+            (@hom_ $C $C (@id Cat_cat $C) $x1)
+            (@hom_ $C $C (@id Cat_cat $C) $x)))))
+      (@CoAbove2_func _ _ (@Op_func _ _
+        (@hom_int_precomp_tele_func $C $C (@id Cat_cat $C) $x1 $x)))) (Struct_sigma $y $u) $a1 $a $A $g
+  ↪ @fapp0 _ _
+      (@fapp1_fapp0 (CoAbove2_cat (Hom_cat $C $x $x1)) Cat_cart
+        (@TotalOp_catd (Hom_cat $C $x $x1)
+        (@native_moving_frame_family $C $x $y $x1 $y1 $u $v)) $a $a1 $A) $g;

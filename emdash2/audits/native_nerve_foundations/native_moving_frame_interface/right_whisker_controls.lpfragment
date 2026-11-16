@@ -1,0 +1,35 @@
+/* Varying-cell and fixed-factor noncollapse at well-formed carriers. */
+require open emdash.native_right_whisker_before;
+
+assertnot [C : Cat] (w x y : τ (Obj C)) (v : τ (Hom C x y))
+ (a b : τ (Hom C w x)) (alpha beta : τ (Hom (Hom_cat C w x) a b)) ⊢
+ @eq_refl (Hom (Hom_cat C w y)
+   (@hom_postcomp_fapp0 C C (@id_func C) w x y v a)
+   (@hom_postcomp_fapp0 C C (@id_func C) w x y v b))
+   (@hom_postcomp_fapp1_fapp0 C C (@id_func C) w x y v a b alpha)
+ : τ (@= (Hom (Hom_cat C w y)
+   (@hom_postcomp_fapp0 C C (@id_func C) w x y v a)
+   (@hom_postcomp_fapp0 C C (@id_func C) w x y v b))
+   (@hom_postcomp_fapp1_fapp0 C C (@id_func C) w x y v a b alpha)
+   (@comp_prod_fapp1_fapp0 C w x y
+     (@Product_pair (Hom_cat C w x) (Hom_cat C x y) a v)
+     (@Product_pair (Hom_cat C w x) (Hom_cat C x y) b v)
+     (@Product_pair (Hom_cat (Hom_cat C w x) a b) (Hom_cat (Hom_cat C x y) v v)
+       beta (@id (Hom_cat C x y) v))));
+
+assertnot [C : Cat] (w x y : τ (Obj C)) (v : τ (Hom C x y))
+ (a b : τ (Hom C w x)) (alpha : τ (Hom (Hom_cat C w x) a b))
+ (rho : τ (Hom (Hom_cat C x y) v v)) ⊢
+ @eq_refl (Hom (Hom_cat C w y)
+   (@hom_postcomp_fapp0 C C (@id_func C) w x y v a)
+   (@hom_postcomp_fapp0 C C (@id_func C) w x y v b))
+   (@hom_postcomp_fapp1_fapp0 C C (@id_func C) w x y v a b alpha)
+ : τ (@= (Hom (Hom_cat C w y)
+   (@hom_postcomp_fapp0 C C (@id_func C) w x y v a)
+   (@hom_postcomp_fapp0 C C (@id_func C) w x y v b))
+   (@hom_postcomp_fapp1_fapp0 C C (@id_func C) w x y v a b alpha)
+   (@comp_prod_fapp1_fapp0 C w x y
+     (@Product_pair (Hom_cat C w x) (Hom_cat C x y) a v)
+     (@Product_pair (Hom_cat C w x) (Hom_cat C x y) b v)
+     (@Product_pair (Hom_cat (Hom_cat C w x) a b) (Hom_cat (Hom_cat C x y) v v)
+       alpha rho)));

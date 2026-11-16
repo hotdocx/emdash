@@ -1,0 +1,7 @@
+{
+  "file": "native_nerve_realization_review.lp",
+  "baseSha256": "647e74826f731ccb734af536dce3911b07119d218c0e58ed6c911a6e51999295",
+  "candidateSha256": "f46e12a810b9acda5db62b41aaa96cf8d20fa7ee1acd7a686e0dece271ad415b",
+  "replace": "precomp_action_candidate.lpfragment",
+  "with": "precomp_stable_candidate.lpfragment"
+}

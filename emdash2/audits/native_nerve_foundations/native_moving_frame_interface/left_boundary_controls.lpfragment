@@ -1,0 +1,30 @@
+/* Both the image and fixed input remain actual data of the comparison. */
+require open emdash.native_left_boundary_before;
+
+assertnot [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b b0 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b))) ⊢
+ @eq_refl (Hom C x y1)
+   (@hom_postcomp_fapp0 C (@LaxArrow_cat C) (@cubical_tgt_func C) x
+     (@lax_edge C x y u) (@lax_edge C x1 y1 v)
+     (@lax_square C x x1 y y1 u v a b alpha) u)
+ : τ (@= (Hom C x y1)
+   (@hom_postcomp_fapp0 C (@LaxArrow_cat C) (@cubical_tgt_func C) x
+     (@lax_edge C x y u) (@lax_edge C x1 y1 v)
+     (@lax_square C x x1 y y1 u v a b alpha) u)
+   (@hom_precomp_along_fapp0 C C (@id_func C) y1 x y u b0));
+
+assertnot [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u u0 : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b))) ⊢
+ @eq_refl (Hom C x y1)
+   (@hom_postcomp_fapp0 C (@LaxArrow_cat C) (@cubical_tgt_func C) x
+     (@lax_edge C x y u) (@lax_edge C x1 y1 v)
+     (@lax_square C x x1 y y1 u v a b alpha) u)
+ : τ (@= (Hom C x y1)
+   (@hom_postcomp_fapp0 C (@LaxArrow_cat C) (@cubical_tgt_func C) x
+     (@lax_edge C x y u) (@lax_edge C x1 y1 v)
+     (@lax_square C x x1 y y1 u v a b alpha) u)
+   (@hom_precomp_along_fapp0 C C (@id_func C) y1 x y u0 b));
