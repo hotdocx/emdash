@@ -1,0 +1,25 @@
+// Projection-order comparison with all dependent product categories retained.
+// Obj is not an injective category classifier: Product_pair _ _ introduces
+// six unconstrained category metavariables in the actual native consumer.
+// Keep inferred LHS positions as captured comparison data and spell out the
+// RHS carriers; this changes no mathematical law or runtime normal form.
+unif_rule
+  @hom_precomp_along_fapp1_fapp0
+    $A $B $F $Z $W $X $h $g $k $alpha
+  ≡ @comp_prod_fapp1_fapp0 $B0 $FW $FX $Z0 $pg $pg0 $theta
+  ↪ [ $B0 ≡ $B; $FW ≡ @fapp0 $A $B $F $W;
+      $FX ≡ @fapp0 $A $B $F $X; $Z0 ≡ $Z;
+      $pg ≡ @Product_pair
+        (Hom_cat $B (@fapp0 $A $B $F $W) (@fapp0 $A $B $F $X))
+        (Hom_cat $B (@fapp0 $A $B $F $X) $Z)
+        (@fapp1_fapp0 $A $B $F $W $X $h) $g;
+      $pg0 ≡ @Product_pair
+        (Hom_cat $B (@fapp0 $A $B $F $W) (@fapp0 $A $B $F $X))
+        (Hom_cat $B (@fapp0 $A $B $F $X) $Z)
+        (@fapp1_fapp0 $A $B $F $W $X $h) $k;
+      $theta ≡ @Product_pair
+        (Hom_cat (Hom_cat $B (@fapp0 $A $B $F $W) (@fapp0 $A $B $F $X))
+          (@fapp1_fapp0 $A $B $F $W $X $h) (@fapp1_fapp0 $A $B $F $W $X $h))
+        (Hom_cat (Hom_cat $B (@fapp0 $A $B $F $X) $Z) $g $k)
+        (@id (Hom_cat $B (@fapp0 $A $B $F $W) (@fapp0 $A $B $F $X))
+          (@fapp1_fapp0 $A $B $F $W $X $h)) $alpha ];

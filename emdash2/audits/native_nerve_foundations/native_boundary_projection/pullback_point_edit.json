@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "baseSha256": "43f0f3951c3cabd8950f0536272de0b65f21433746143402580c60aaf1676f93",
+  "candidateSha256": "158e65cf7034ec5c10cac883cfce6643aa5fa4abfbe9cc787ef21f73a7af71bb",
+  "anchor": "// Retain base change at its first Hom owner; refine recursive next action.",
+  "insert": "pullback_point_view.lpfragment"
+}

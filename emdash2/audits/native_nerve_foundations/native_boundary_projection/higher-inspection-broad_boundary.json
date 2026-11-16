@@ -1,0 +1,9 @@
+{
+  "receipt": "20261116T160116Z-2c54e49ada384d2ba303fb4aed5df5e2",
+  "failure": "[native_strict_laxity_controls.lp:24:0-31:60] Assertion failed.",
+  "constraints": [],
+  "completedModules": [
+    "native_index_higher_beta.lp",
+    "native_index_higher_controls.lp"
+  ]
+}

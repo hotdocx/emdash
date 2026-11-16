@@ -1,0 +1,14 @@
+// Capped companion of the recursive whole Hom rule. Both observation
+// orders retain the same actual higher input and the same total-dual owner.
+rule @fapp1_fapp0 _ _
+    (@fapp1_func _ _ (@Sigma_proj1_func $K $E)
+      (Struct_sigma $x $u) (Struct_sigma $y $v)) $h $k $theta
+  ↪ @fapp1_fapp0 (Hom_cat (@Sigma_cat $K $E) (Struct_sigma $x $u) (Struct_sigma $y $v)) (Hom_cat $K $x $y)
+      (@TotalOp_func
+      (@Sigma_cat (TotalOp_cat (Hom_cat $K $x $y))
+        (@TotalOp_catd (Op_cat (Hom_cat $K $x $y))
+          (@homd_ $K $E $E (@id_funcd $K $E) $x $u $y $v)))
+      (TotalOp_cat (Hom_cat $K $x $y))
+      (@Sigma_proj1_func (TotalOp_cat (Hom_cat $K $x $y))
+        (@TotalOp_catd (Op_cat (Hom_cat $K $x $y))
+          (@homd_ $K $E $E (@id_funcd $K $E) $x $u $y $v)))) $h $k $theta;

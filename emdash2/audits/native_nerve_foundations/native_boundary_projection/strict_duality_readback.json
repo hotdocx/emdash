@@ -1,0 +1,6 @@
+{
+  "receipt": "20261116T161156Z-97816026cbcf40499d8b264f28f750e6",
+  "actual": "λ A B F G U x y p, id (Hom_cat B (fapp0 F x) (fapp0 G y)) (hom_postcomp_fapp0 (CoAbove2_func (Op_func F)) (fapp0 G y) p (tapp0_fapp0 y (strict_transfor U)))",
+  "expected": "λ A B F G U x y p, id (Hom_cat B (fapp0 F x) (fapp0 G y)) (tapp1_fapp0 (strict_transfor U) p)",
+  "status": "The existing strict-total-duality runtime assertion still fails. These are the two inspected normal forms, not a repaired comparison."
+}

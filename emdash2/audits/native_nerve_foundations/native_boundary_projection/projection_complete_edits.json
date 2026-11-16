@@ -1,0 +1,16 @@
+[
+  {
+    "file": "emdash3_2.lp",
+    "baseSha256": "058c44461f1095dda77462d466b128cf4a4af387dfddf75aa1248cb3093c9991",
+    "candidateSha256": "6150dd46a2be78ceec93e4a98da5fc6635a87332ea57f304abefb92791cfa238",
+    "anchor": "// Structured-arrow projection: pi_1[(p,alpha)] = p.",
+    "insert": "sigma_point_candidate.lpfragment"
+  },
+  {
+    "file": "emdash3_2.lp",
+    "baseSha256": "6150dd46a2be78ceec93e4a98da5fc6635a87332ea57f304abefb92791cfa238",
+    "candidateSha256": "e82a3a2333585cc8d0f45149bc668303f396c386b5d2045520297371923b9f26",
+    "anchor": "// Capped next projection joins the whole route on a visible Sigma cell.",
+    "insert": "sigma_projection_joins.lpfragment"
+  }
+]

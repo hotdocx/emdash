@@ -30,6 +30,15 @@ varying-square action and the original higher reconstruction remain required.
 The PathOut-cone continuation supplies a separate whole-data input for tracing
 the graph.
 
+NF original higher projection, 2026-11-16: [the current audit](../emdash2/audits/native_nerve_foundations/native_boundary_projection/README.md)
+closes the original carrier-admission constraints and checks the native index's
+direct higher beta with the original fibre data. Complete graph reconstruction
+still needs its outer Sigma base-change/unit computation. Strict-total-duality
+runtime compatibility and full coupled qualification remain explicit gates.
+Resume its `higher-qualified` mode; the additional generalized base-change
+experiment is unselected. The adaptation plan records exact evidence and next
+steps. No production promotion or completed nerve milestone is claimed.
+
 NF whole target action, 2026-11-16: the [native target candidate](../emdash2/audits/native_nerve_foundations/native_target_action/README.md)
 checks a whole target-action/Sigma-projection comparison on the actual moving
 fibre. It uses declared generic Cartesian-inclusion coherence and whole Sigma

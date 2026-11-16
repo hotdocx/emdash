@@ -1,0 +1,28 @@
+/* First-Hom consequence of the existing whole fixed-input Hom evaluation.
+   This is a proof-only observation; operational maps receive no path input. */
+require open emdash.native_strict_curve_naturality;
+
+symbol native_fixed_input_hom_path [C K : Cat] (F : τ (Functor K C))
+ (w : τ (Obj C)) (x y : τ (Obj K)) (u : τ (Hom C w (fapp0 F x)))
+ (p q : τ (Hom K x y))
+ : τ (@= (Functor
+     (Hom_cat (Hom_cat K x y) p q)
+     (Hom_cat (Hom_cat C w (fapp0 F y))
+       (fapp0 (@fib_cov_tapp0_func K (@hom_ C K F w) x y u) p)
+       (fapp0 (@fib_cov_tapp0_func K (@hom_ C K F w) x y u) q)))
+   (@fapp1_func (Hom_cat K x y) (Hom_cat C w (fapp0 F y))
+     (@fib_cov_tapp0_func K (@hom_ C K F w) x y u) p q)
+   (@fapp1_func (Hom_cat K x y) (Hom_cat C w (fapp0 F y))
+     (@comp_cat_fapp0 (Hom_cat K x y)
+       (Hom_cat C (fapp0 F x) (fapp0 F y)) (Hom_cat C w (fapp0 F y))
+       (@hom_precomp_along_func C C (@id_func C) (fapp0 F y) w (fapp0 F x) u)
+       (@fapp1_func K C F x y)) p q))
+≔ let S : Cat ≔ Hom_cat K x y in
+  let D : Cat ≔ Hom_cat C w (fapp0 F y) in
+  let L : τ (Functor S D) ≔ @fib_cov_tapp0_func K (@hom_ C K F w) x y u in
+  let R : τ (Functor S D) ≔
+    @comp_cat_fapp0 S (Hom_cat C (fapp0 F x) (fapp0 F y)) D
+      (@hom_precomp_along_func C C (@id_func C) (fapp0 F y) w (fapp0 F x) u)
+      (@fapp1_func K C F x y) in
+  @native_strict_naturality_hom_path S D L R
+    (@id (Functor_cart_cat S D) L) p q;

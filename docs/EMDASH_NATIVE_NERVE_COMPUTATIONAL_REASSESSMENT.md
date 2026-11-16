@@ -7,6 +7,17 @@ Owner: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 
 ## Assessment
 
+Boundary completion, 2026-11-16: the [new qualification](../emdash2/audits/native_nerve_foundations/native_boundary_projection/README.md)
+closes the original higher-cell carrier constraints and checks the selected
+native index's higher beta. One cause was an older unification rule omitting
+six category arguments, not a new categorical obstruction. The full normal
+form now retains the original fibre projection with no unresolved native
+index/intrinsic-action head. Its surrounding Sigma base-change/unit composite
+is still open, as is a strict-total-duality runtime compatibility assertion.
+Continue at these existing whole owners; do not replace their acceptance
+checks by a nerve-specific inverse assumption. The generalized base-change
+experiment remains unselected pending its own projection/interaction evidence.
+
 Shared-kernel interface review, 2026-11-16: keep the already-selected native
 eta, biclosure, terminal-join universality and profiled inverse assembly as
 explicit structural interfaces. The [new target-action candidate](../emdash2/audits/native_nerve_foundations/native_target_action/README.md)

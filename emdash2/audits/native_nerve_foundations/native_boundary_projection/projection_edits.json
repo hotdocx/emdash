@@ -1,0 +1,16 @@
+[
+  {
+    "file": "emdash3_2.lp",
+    "baseSha256": "0c2ca0a6771dfae5422c4d6ba264048606564b32f8ffebb6569549d055186c86",
+    "candidateSha256": "6098642dfca3b852c7e1bed0896d29c9f8243a2a9d63b83a168345d82dfb5f83",
+    "replace": "sigma_next_before.lpfragment",
+    "with": "sigma_next_candidate.lpfragment"
+  },
+  {
+    "file": "emdash3_2.lp",
+    "baseSha256": "6098642dfca3b852c7e1bed0896d29c9f8243a2a9d63b83a168345d82dfb5f83",
+    "candidateSha256": "058c44461f1095dda77462d466b128cf4a4af387dfddf75aa1248cb3093c9991",
+    "anchor": "// Capped next projection joins the whole route on a visible Sigma cell.",
+    "insert": "sigma_next_capped.lpfragment"
+  }
+]

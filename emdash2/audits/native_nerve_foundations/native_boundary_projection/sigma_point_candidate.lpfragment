@@ -1,0 +1,15 @@
+// Candidate: cap the existing whole Sigma-Hom projection on an arbitrary
+// arrow. The outer objects remain visible so the negative Sigma carrier is
+// the established one. The first whole Hom head remains stable.
+// lhs-audit: keep 1,2 -- actual Sigma source and base are SR/profile guards.
+rule @fapp1_fapp0 (@Sigma_cat $K $E) $K (@Sigma_proj1_func $K $E)
+    (Struct_sigma $x $u) (Struct_sigma $y $v) $p
+  ↪ @sigma_Fst
+      (Obj (Op_cat (Hom_cat $K $x $y)))
+      (λ base : τ (Obj (Op_cat (Hom_cat $K $x $y))),
+        Obj (Fibre_cat (@homd_ $K $E $E (@id_funcd $K $E) $x $u $y $v) base)) $p;
+
+// Identity observation of the same projection. This does not unfold the
+// identity arrow itself. Its equality is independently derived in the probe.
+rule sigma_Fst (@id (@Sigma_cat $K $E) (Struct_sigma $x $u))
+  ↪ @id $K $x;

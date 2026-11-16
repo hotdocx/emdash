@@ -1,0 +1,5 @@
+unif_rule @hom_precomp_along_fapp0
+      $A $A (@id Cat_cat $A) $Z $W $X $h $g
+  ≡ @hom_postcomp_fapp0
+      $A $A (@id Cat_cat $A) $W $X $Z $g $h
+  ↪ [ tt ≡ tt ];

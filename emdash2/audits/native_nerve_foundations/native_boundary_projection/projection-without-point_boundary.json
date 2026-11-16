@@ -1,0 +1,7 @@
+{
+  "receipt": "20261116T154208Z-982a10c95211400dbf7dc9dcaa221657",
+  "constraints": [
+    "Cannot solve ⊢ @sigma_Fst (Obj (Hom_cat $7 $17 $25)) (λ k:τ (Obj (Hom_cat $7 $17 $25)), Obj (Hom_cat (@fapp0 $7 Cat_cart $11 $25) (@fapp0 (@fapp0 $7 Cat_cart $11 $17) (@fapp0 $7 Cat_cart $11 $25) (@fapp1_fapp0 $7 Cat_cart $11 $17 $25 k) $19) $27)) $31 ≡ @fapp1_fapp0 (@Sigma_cat $7 $11) $7 (@Sigma_proj1_func $7 $11) (@Struct_sigma (Obj $7) (λ k:τ (Obj $7), Obj (@fapp0 $7 Cat_cart $11 k)) $17 $19) (@Struct_sigma (Obj $7) (λ k:τ (Obj $7), Obj (@fapp0 $7 Cat_cart $11 k)) $25 $27) $31.",
+    "Cannot solve ⊢ @sigma_Fst (Obj (Hom_cat $7 $17 $25)) (λ k:τ (Obj (Hom_cat $7 $17 $25)), Obj (Hom_cat (@fapp0 $7 Cat_cart $11 $25) (@fapp0 (@fapp0 $7 Cat_cart $11 $17) (@fapp0 $7 Cat_cart $11 $25) (@fapp1_fapp0 $7 Cat_cart $11 $17 $25 k) $19) $27)) $29 ≡ @fapp1_fapp0 (@Sigma_cat $7 $11) $7 (@Sigma_proj1_func $7 $11) (@Struct_sigma (Obj $7) (λ k:τ (Obj $7), Obj (@fapp0 $7 Cat_cart $11 k)) $17 $19) (@Struct_sigma (Obj $7) (λ k:τ (Obj $7), Obj (@fapp0 $7 Cat_cart $11 k)) $25 $27) $29."
+  ]
+}

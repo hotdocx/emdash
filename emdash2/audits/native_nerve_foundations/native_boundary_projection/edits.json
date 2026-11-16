@@ -1,0 +1,16 @@
+[
+  {
+    "file": "emdash3_2.lp",
+    "baseSha256": "5382fe76546b15ca18b6cdb0bcd5047a1b88bc70f98502260bbe1d2b76911965",
+    "candidateSha256": "79313d8136292add71ca647fe846f5585ce0e51aadbc9dbd84d7fe43b651abcf",
+    "replace": "prepost_before.lpfragment",
+    "with": "prepost_comparison.lpfragment"
+  },
+  {
+    "file": "emdash3_2.lp",
+    "baseSha256": "79313d8136292add71ca647fe846f5585ce0e51aadbc9dbd84d7fe43b651abcf",
+    "candidateSha256": "f8976b8de61feaad19336ece7ae529dc76c29c0a4961fd173e7e736fa25bf19f",
+    "anchor": "// Typed equality view of the proof-time comparison above.\nsymbol hom_precomp_along_fapp1_comp_prod_path",
+    "insert": "right_whisker_view.lpfragment"
+  }
+]

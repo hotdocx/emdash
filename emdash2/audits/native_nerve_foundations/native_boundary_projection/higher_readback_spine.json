@@ -1,0 +1,132 @@
+{
+  "receipt": "20261116T161156Z-97816026cbcf40499d8b264f28f750e6",
+  "normalFormSha256": "3ecff05c27343a39389ee36711daf19b51bcb7301f91805463ebd2599c154a5c",
+  "normalFormChars": 941239,
+  "residualCounts": {
+    "nerve_native_negative_index": 0,
+    "fdapp1_int_cell": 0,
+    "fdapp1_int_hom_fapp0": 0,
+    "sigma_pullback_total_func": 3,
+    "native_index_action_projection": 0,
+    "sigma_arrow_fibre": 1
+  },
+  "semanticSpine": {
+    "head": "@comp_fapp0",
+    "chars": 941191,
+    "parts": [
+      {
+        "head": "@fapp1_fapp0",
+        "chars": 482516,
+        "parts": [
+          {
+            "head": "@fapp1_func",
+            "chars": 5505,
+            "parts": [
+              {
+                "head": "@sigma_pullback_total_func",
+                "chars": 2091,
+                "parts": [
+                  {
+                    "head": "@comp_fapp0",
+                    "chars": 1818,
+                    "parts": [
+                      {
+                        "head": "@CoAbove2_func",
+                        "chars": 258,
+                        "parts": [
+                          {
+                            "head": "@Op_func",
+                            "chars": 176
+                          }
+                        ]
+                      },
+                      {
+                        "head": "@CoAbove2_func",
+                        "chars": 1304,
+                        "parts": [
+                          {
+                            "head": "@Op_func",
+                            "chars": 1041
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "head": "id",
+            "chars": 158917
+          }
+        ]
+      },
+      {
+        "head": "@fapp1_fapp0",
+        "chars": 291311,
+        "parts": [
+          {
+            "head": "@fapp1_func",
+            "chars": 5505,
+            "parts": [
+              {
+                "head": "@sigma_pullback_total_func",
+                "chars": 2091,
+                "parts": [
+                  {
+                    "head": "@comp_fapp0",
+                    "chars": 1818,
+                    "parts": [
+                      {
+                        "head": "@CoAbove2_func",
+                        "chars": 258,
+                        "parts": [
+                          {
+                            "head": "@Op_func",
+                            "chars": 176
+                          }
+                        ]
+                      },
+                      {
+                        "head": "@CoAbove2_func",
+                        "chars": 1304,
+                        "parts": [
+                          {
+                            "head": "@Op_func",
+                            "chars": 1041
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "head": "@Struct_sigma",
+            "chars": 102669,
+            "parts": [
+              {
+                "head": "@Struct_sigma",
+                "chars": 6940,
+                "parts": [
+                  "A",
+                  "theta"
+                ]
+              },
+              {
+                "head": "@sigma_arrow_fibre",
+                "chars": 1233,
+                "parts": [
+                  "theta"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

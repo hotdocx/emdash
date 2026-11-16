@@ -1,0 +1,18 @@
+// Capped observation of the existing whole Sigma-Hom base-change comparison.
+// Total duality keeps object data, so its point is read through the positive
+// total base change. All functors, families, endpoints and the actual arrow
+// remain explicit. This is proof-time comparison, not object eta expansion.
+unif_rule @fapp1_fapp0 _ _ (@sigma_pullback_total_func $A $K $F $E)
+    (Struct_sigma $x $u) (Struct_sigma $y $v) $h
+  ≡ @fapp0 $S $T (@sigma_pullback_total_func $I $J $G $D) $h0
+  ↪ [ $I ≡ TotalOp_cat (Hom_cat $A $x $y);
+      $J ≡ TotalOp_cat (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y));
+      $G ≡ @TotalOp_func (Hom_cat $A $x $y)
+        (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y))
+        (@fapp1_func $A $K $F $x $y);
+      $D ≡ @TotalOp_catd
+        (Op_cat (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y)))
+        (@homd_ $K $E $E (@id_funcd $K $E)
+          (@fapp0 $A $K $F $x) $u (@fapp0 $A $K $F $y) $v);
+      $S ≡ @Sigma_cat $I (@Pullback_catd $I $J $D $G);
+      $T ≡ @Sigma_cat $J $D; $h0 ≡ $h ];

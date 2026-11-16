@@ -13,6 +13,28 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF original higher-cell admission, 2026-11-16: the [boundary-projection audit](../emdash2/audits/native_nerve_foundations/native_boundary_projection/README.md)
+closes both previously remaining boundary comparisons. The unchanged original
+`sigma_arrow_fibre(theta)` declaration now checks at the native index's exact
+extracted-cell carrier. Repairs retain actual arrows in pre/postcomposition
+comparisons, restrict mapped-image comparison to a composite-functor input,
+spell out six category arguments omitted by an August pre-migration rule,
+and complete the existing Sigma projection ladder. The 52-input qualification
+passes in 259.773s / 942,892 KiB at 2GiB. The selected whole U_t constructor's
+proposed higher beta then passes subject reduction and direct runtime and
+unrelated-cell controls. Its 57-input inspection passes in 278.162s /
+1,119,416 KiB at the existing 3GiB readback profile. Full normalization removes
+the native index/intrinsic-action heads and retains the actual fibre projection
+under Sigma base-change maps; no operational proof or supplied laxity is added.
+The complete graph reconstruction still fails at its outer Sigma composite.
+An imported strict-total-duality runtime assertion also fails and remains an
+explicit compatibility obligation. A generalized base-change next-Hom candidate
+with a point comparison passes SR but does not close reconstruction; it is
+unselected. Resume `native_boundary_projection/replay.py --mode higher-qualified
+--assemble-only`, not the mutable last probe. Next qualify the remaining whole
+base-change/unit computation and strict-duality compatibility, then the full
+coupled scope. Degeneracies and production/frontend integration remain open.
+
 NF whole target action, 2026-11-16: the [target-action candidate](../emdash2/audits/native_nerve_foundations/native_target_action/README.md)
 derives agreement between the actual native target Hom action on the original
 moving modification fibre and the total-dual Sigma base projection (44 inputs,

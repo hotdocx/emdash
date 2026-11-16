@@ -1,0 +1,12 @@
+{
+  "receipt": "20261116T152509Z-f1d6aec650ab41cc869361818dcc6b43",
+  "constraints": [
+    "0. @fapp0 A B G Z ≡ @fapp0 A B G Y",
+    "1. @fapp0 A B G Y ≡ @fapp0 A B G Z",
+    "2. @fapp1_fapp0 A B G Z Y g ≡ id B (@fapp0 A B G Z)",
+    "3. @fapp0 A B G Z ≡ @fapp0 A B G Y",
+    "4. @fapp0 A B G Z ≡ @fapp0 A B G Y",
+    "5. @fapp1_fapp0 A B G Z X (@hom_postcomp_fapp0 (CoAbove2_cat (Op_cat A)) (CoAbove2_cat (Op_cat A)) (id Cat_cat (CoAbove2_cat (Op_cat A))) X Y Z g f) ≡ @fapp1_fapp0 A B G Y X f",
+    "6. @fapp0 A B G Z ≡ @fapp0 A B G Y"
+  ]
+}

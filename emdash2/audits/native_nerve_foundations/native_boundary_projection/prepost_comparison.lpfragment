@@ -1,0 +1,11 @@
+// The existing identity-family pre/postcomposition comparison, with explicit
+// comparison of both actual arrows and endpoints. Repeated LHS variables in
+// the old pattern required literal agreement before the established inner
+// Hom-action comparisons could run. This is sufficient congruence, not
+// cancellation, injectivity or a runtime unfolding of either stable owner.
+unif_rule @hom_precomp_along_fapp0
+      $A $A (@id Cat_cat $A) $Z $W $X $h $g
+  ≡ @hom_postcomp_fapp0
+      $A0 $A0 (@id Cat_cat $A0) $W0 $X0 $Z0 $g0 $h0
+  ↪ [ $A0 ≡ $A; $W0 ≡ $W; $X0 ≡ $X; $Z0 ≡ $Z;
+      $h0 ≡ $h; $g0 ≡ $g ];

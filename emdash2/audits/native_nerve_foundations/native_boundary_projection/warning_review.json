@@ -1,0 +1,104 @@
+{
+  "status": "non-library candidate; broader coupled qualification and the recorded strict-duality runtime assertion remain open",
+  "scopes": {
+    "prepost-original": {
+      "receipt": "20261116T151514Z-4941512186724e86bf7773cb7f2ba54e",
+      "counts": {
+        "replaceable pattern variable": 180,
+        "unjoinable critical pair": 2239
+      },
+      "parserIssues": {},
+      "inventorySha256": "141b42c2dc15006b915d91f7174707986a1971230396651fb20f78eda9a39338"
+    },
+    "image-broad": {
+      "receipt": "20261116T152509Z-f1d6aec650ab41cc869361818dcc6b43",
+      "counts": {
+        "replaceable pattern variable": 178,
+        "unjoinable critical pair": 2095
+      },
+      "parserIssues": {},
+      "inventorySha256": "1b0968a375ff49ba9fa093b76a792cbd11078089dbfecaabdba67d33c5fb4232"
+    },
+    "image-guarded": {
+      "receipt": "20261116T152934Z-172033a5edff48118f11dd6ec5d23054",
+      "counts": {
+        "replaceable pattern variable": 180,
+        "unjoinable critical pair": 2239
+      },
+      "parserIssues": {},
+      "inventorySha256": "dbe15935222a6b8cf7c1e14bd6a5f0d76f627b34660fb24eacbd4f851e7245ba"
+    },
+    "horizontal": {
+      "receipt": "20261116T153628Z-d86af60d08ec4d5ca63734325f6ea3e1",
+      "counts": {
+        "replaceable pattern variable": 180,
+        "unjoinable critical pair": 2239
+      },
+      "parserIssues": {},
+      "inventorySha256": "00259a037fcdc9323c8a30b332119b5104d8b19db87fef13b4e0337aca44ee82"
+    },
+    "projection-without-point": {
+      "receipt": "20261116T154208Z-982a10c95211400dbf7dc9dcaa221657",
+      "counts": {
+        "replaceable pattern variable": 145,
+        "unjoinable critical pair": 1281
+      },
+      "parserIssues": {},
+      "inventorySha256": "36ad6b7492314db4bac13dea7d969decc73496c945b89f80dda3cb32f97ccb3b"
+    },
+    "qualification": {
+      "receipt": "20261116T154450Z-11218cfa85834bff9141a7b8edb8e2c9",
+      "counts": {
+        "replaceable pattern variable": 182,
+        "unjoinable critical pair": 2255
+      },
+      "parserIssues": {},
+      "inventorySha256": "d170f67eab2f5d23a8447991a1b68c450e68e8ac2d849c00fbeccb21a744e09e"
+    },
+    "higher-original": {
+      "receipt": "20261116T155152Z-bb8bd6a3b33241dc94d3f1da0e447f2a",
+      "counts": {
+        "replaceable pattern variable": 182,
+        "unjoinable critical pair": 2266
+      },
+      "parserIssues": {},
+      "inventorySha256": "ac50869da88c38e222c1999f41c623495c71c1a4dbeb8dc715fbbb133a09e4b3"
+    },
+    "higher-inspection-broad": {
+      "receipt": "20261116T160116Z-2c54e49ada384d2ba303fb4aed5df5e2",
+      "counts": {
+        "replaceable pattern variable": 182,
+        "unjoinable critical pair": 2266
+      },
+      "parserIssues": {},
+      "inventorySha256": "ac50869da88c38e222c1999f41c623495c71c1a4dbeb8dc715fbbb133a09e4b3"
+    },
+    "higher-qualified": {
+      "receipt": "20261116T161156Z-97816026cbcf40499d8b264f28f750e6",
+      "counts": {
+        "replaceable pattern variable": 182,
+        "unjoinable critical pair": 2266
+      },
+      "parserIssues": {},
+      "inventorySha256": "ac50869da88c38e222c1999f41c623495c71c1a4dbeb8dc715fbbb133a09e4b3"
+    },
+    "pullback-before": {
+      "receipt": "20261116T162702Z-df6169f5394740f2b4381452ef6f8039",
+      "counts": {
+        "replaceable pattern variable": 163,
+        "unjoinable critical pair": 1779
+      },
+      "parserIssues": {},
+      "inventorySha256": "74e7af102dfbf95fd66f4a267c0c90f0b202ea56b9d462820fbf4711e93bb779"
+    },
+    "pullback-point": {
+      "receipt": "20261116T163205Z-903311d6ea9c46e5bc664f1f2cd163bf",
+      "counts": {
+        "replaceable pattern variable": 182,
+        "unjoinable critical pair": 2274
+      },
+      "parserIssues": {},
+      "inventorySha256": "e036db20832da0004b6b5740abee8fe55537d213a96cebb087efb665f44b8df3"
+    }
+  }
+}

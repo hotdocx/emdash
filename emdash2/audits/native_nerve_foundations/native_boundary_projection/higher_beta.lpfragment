@@ -1,0 +1,20 @@
+/* Higher projection of the selected whole native negative-index constructor.
+   The original moving fibre theta is retained. Its existing Sigma projection
+   supplies the cell; no independent comparison or equality witness is input. */
+require open emdash.native_index_action_reference;
+
+// The represented identity is the same J used by the negative index base.
+// Unlike the earlier raw (A,(B,Gamma)) experiment, theta keeps its actual
+// native fibre type, and the already-typed projection owns its endpoints.
+// lhs-audit: keep 1 -- O(J) and its represented identity retain the same carrier.
+rule @fdapp1_int_cell (CoAbove2_cat (Op_cat $J)) _ _
+    (@nerve_native_negative_index $C
+      (Struct_sigma $x (Struct_sigma $y $u))
+      (Struct_sigma $x1 (Struct_sigma $y1 $v))
+      (Struct_sigma $a1 (Struct_sigma $b1 $beta)))
+    (Struct_sigma $a1 (Struct_sigma $b1 $beta))
+    (Struct_sigma $a (Struct_sigma $b $alpha))
+    (Struct_sigma $A $theta)
+    (@id $J (Struct_sigma $a1 (Struct_sigma $b1 $beta)))
+  ↪ @native_index_action_projection $C $x $y $x1 $y1 $u $v
+      $a $a1 $b $b1 $alpha $beta $A $theta;

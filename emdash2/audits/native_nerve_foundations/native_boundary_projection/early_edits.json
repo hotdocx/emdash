@@ -1,0 +1,16 @@
+[
+  {
+    "file": "emdash3_2.lp",
+    "baseSha256": "5382fe76546b15ca18b6cdb0bcd5047a1b88bc70f98502260bbe1d2b76911965",
+    "candidateSha256": "79313d8136292add71ca647fe846f5585ce0e51aadbc9dbd84d7fe43b651abcf",
+    "replace": "prepost_before.lpfragment",
+    "with": "prepost_comparison.lpfragment"
+  },
+  {
+    "file": "emdash3_2.lp",
+    "baseSha256": "79313d8136292add71ca647fe846f5585ce0e51aadbc9dbd84d7fe43b651abcf",
+    "candidateSha256": "0ca1045aa1a333b765f35a8172744dac1a7f4e152661be9a35149343312db810",
+    "anchor": "// Three-arrow instance at the two retained represented owners.",
+    "insert": "right_whisker_view.lpfragment"
+  }
+]

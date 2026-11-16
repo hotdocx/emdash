@@ -1,0 +1,7 @@
+{
+  "receipt": "20261116T152033Z-faa09155dbc74d29855cad535d7224b1",
+  "constraints": [
+    "0. id Cat_cat (Hom_cat (Hom_cat C w (fapp0 F y)) (fapp0 (comp_cat_fapp0 (hom_precomp_along_func id_func (fapp0 F y) u) (fapp1_func F)) p) (fapp0 (comp_cat_fapp0 (hom_precomp_along_func id_func (fapp0 F y) u) (fapp1_func F)) q)) ≡ hom_precomp_along_func id_func (fapp0 (comp_cat_fapp0 (hom_precomp_along_func id_func (fapp0 F y) u) (fapp1_func F)) q) (id (Hom_cat C w (fapp0 F y)) (fapp0 (comp_fapp0 (comp_fapp0 (fapp0_func u) (Functor_cart_include (Fibre_cat (hom_ F w) x) (Fibre_cat (hom_ F w) y))) (hom_postcomp_tele_func F w)) p))",
+    "1. id Cat_cat (Hom_cat (Hom_cat C w (fapp0 F y)) (fapp0 (fib_cov_tapp0_func (hom_ F w) u) p) (fapp0 (fib_cov_tapp0_func (hom_ F w) u) q)) ≡ hom_postcomp_func id_func (fapp0 (fib_cov_tapp0_func (hom_ F w) u) p) (id (Hom_cat C w (fapp0 F y)) (fapp0 (comp_fapp0 (comp_fapp0 (fapp0_func u) (Functor_cart_include (Fibre_cat (hom_ F w) x) (Fibre_cat (hom_ F w) y))) (hom_postcomp_tele_func F w)) q))"
+  ]
+}

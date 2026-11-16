@@ -1,0 +1,19 @@
+rule @fapp1_func _ _ (@fapp1_func _ _ (@sigma_pullback_total_func $A $K $F $E) (Struct_sigma $x $u) (Struct_sigma $y $v))
+      $h $k
+  ↪ @fapp1_func (Hom_cat (@Sigma_cat $A (@Pullback_catd $A $K $E $F)) (Struct_sigma $x $u) (Struct_sigma $y $v)) (Hom_cat (@Sigma_cat $K $E) (Struct_sigma (@fapp0 $A $K $F $x) $u) (Struct_sigma (@fapp0 $A $K $F $y) $v))
+      (@TotalOp_func
+        (@Sigma_cat (TotalOp_cat (Hom_cat $A $x $y)) (@Pullback_catd (TotalOp_cat (Hom_cat $A $x $y)) (TotalOp_cat (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y))) (@TotalOp_catd (Op_cat (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y))) (@homd_ $K $E $E (@id_funcd $K $E) (@fapp0 $A $K $F $x) $u (@fapp0 $A $K $F $y) $v)) (@TotalOp_func (Hom_cat $A $x $y) (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y)) (@fapp1_func $A $K $F $x $y))))
+        (@Sigma_cat (TotalOp_cat (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y))) (@TotalOp_catd (Op_cat (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y))) (@homd_ $K $E $E (@id_funcd $K $E) (@fapp0 $A $K $F $x) $u (@fapp0 $A $K $F $y) $v)))
+        (@sigma_pullback_total_func (TotalOp_cat (Hom_cat $A $x $y))
+          (TotalOp_cat (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y))) (@TotalOp_func (Hom_cat $A $x $y) (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y)) (@fapp1_func $A $K $F $x $y))
+          (@TotalOp_catd (Op_cat (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y))) (@homd_ $K $E $E (@id_funcd $K $E) (@fapp0 $A $K $F $x) $u (@fapp0 $A $K $F $y) $v)))) $h $k;
+
+rule @fapp1_fapp0 _ _ (@fapp1_func _ _ (@sigma_pullback_total_func $A $K $F $E) (Struct_sigma $x $u) (Struct_sigma $y $v))
+      $h $k $alpha
+  ↪ @fapp1_fapp0 (Hom_cat (@Sigma_cat $A (@Pullback_catd $A $K $E $F)) (Struct_sigma $x $u) (Struct_sigma $y $v)) (Hom_cat (@Sigma_cat $K $E) (Struct_sigma (@fapp0 $A $K $F $x) $u) (Struct_sigma (@fapp0 $A $K $F $y) $v))
+      (@TotalOp_func
+        (@Sigma_cat (TotalOp_cat (Hom_cat $A $x $y)) (@Pullback_catd (TotalOp_cat (Hom_cat $A $x $y)) (TotalOp_cat (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y))) (@TotalOp_catd (Op_cat (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y))) (@homd_ $K $E $E (@id_funcd $K $E) (@fapp0 $A $K $F $x) $u (@fapp0 $A $K $F $y) $v)) (@TotalOp_func (Hom_cat $A $x $y) (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y)) (@fapp1_func $A $K $F $x $y))))
+        (@Sigma_cat (TotalOp_cat (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y))) (@TotalOp_catd (Op_cat (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y))) (@homd_ $K $E $E (@id_funcd $K $E) (@fapp0 $A $K $F $x) $u (@fapp0 $A $K $F $y) $v)))
+        (@sigma_pullback_total_func (TotalOp_cat (Hom_cat $A $x $y))
+          (TotalOp_cat (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y))) (@TotalOp_func (Hom_cat $A $x $y) (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y)) (@fapp1_func $A $K $F $x $y))
+          (@TotalOp_catd (Op_cat (Hom_cat $K (@fapp0 $A $K $F $x) (@fapp0 $A $K $F $y))) (@homd_ $K $E $E (@id_funcd $K $E) (@fapp0 $A $K $F $x) $u (@fapp0 $A $K $F $y) $v)))) $h $k $alpha;

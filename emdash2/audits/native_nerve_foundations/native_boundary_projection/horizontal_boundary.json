@@ -1,0 +1,6 @@
+{
+  "receipt": "20261116T153628Z-d86af60d08ec4d5ca63734325f6ea3e1",
+  "constraints": [
+    "0. fapp1_fapp0 (fapp1_func (Sigma_proj1_func (fapp0 (hom_int id_func) x))) theta ≡ fapp1_fapp0 (Sigma_proj1_func (native_index_inner_family x y x1 y1 u v a1)) theta"
+  ]
+}

@@ -1,0 +1,12 @@
+// Constructor beta after the first capped projection has exposed sigma_Fst.
+rule sigma_Fst (@sigma_arrow_intro _ _
+    (Struct_sigma _ _) (Struct_sigma _ _) $p _) ↪ $p;
+
+// Constant-family observation of the same first-Hom owner after Sigma
+// has reduced to Product. Do not expand the whole projection functor.
+// lhs-audit: keep 1,2 -- source product/base after constant-family reduction.
+rule @fapp1_fapp0 (Product_cat $K $A) $K
+    (@Sigma_proj1_func $K (@Const_catd $K $A))
+    (Struct_sigma $x $u) (Struct_sigma $y $v) $p
+  ↪ @sigma_Fst (Obj (Hom_cat $K $x $y))
+      (λ _ : τ (Obj (Hom_cat $K $x $y)), Obj (Hom_cat $A $u $v)) $p;

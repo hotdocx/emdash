@@ -8,6 +8,13 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF original higher projection, 2026-11-16: the [boundary audit](../emdash2/audits/native_nerve_foundations/native_boundary_projection/README.md)
+closes carrier admission and checks direct higher beta, retaining the actual
+fibre data. Outer Sigma reconstruction, strict-total-duality runtime
+compatibility and coupled qualification remain open. Resume `higher-qualified`;
+the extra `pullback-point` mode is an unselected experiment. The adaptation
+plan owns measurements and continuation details.
+
 NF whole target action, 2026-11-16: [the candidate whole comparison](../emdash2/audits/native_nerve_foundations/native_target_action/README.md)
 and generic noncollapse controls pass. The original higher-cell admission
 still has two boundary comparisons. Whole-to-projection exposure, the added

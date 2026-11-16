@@ -1,0 +1,13 @@
+unif_rule
+  @hom_precomp_along_fapp1_fapp0
+    $A $B $F $Z $W $X $h $g $k $alpha
+  ≡ @comp_prod_fapp1_fapp0
+      $B _ _ $Z $pg $pg' $theta
+  ↪ [
+      $pg ≡ @Product_pair _ _
+        (@fapp1_fapp0 $A $B $F $W $X $h) $g;
+      $pg' ≡ @Product_pair _ _
+        (@fapp1_fapp0 $A $B $F $W $X $h) $k;
+      $theta ≡ @Product_pair _ _
+        (@id _ (@fapp1_fapp0 $A $B $F $W $X $h)) $alpha
+    ];

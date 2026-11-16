@@ -1,0 +1,20 @@
+/* The generic comparison retains both actual arrows. */
+require open emdash.native_fixed_input_hom;
+
+assert [C : Cat] (x y z : τ (Obj C)) (f : τ (Hom C x y)) (g : τ (Hom C y z)) ⊢
+ @eq_refl (Hom C x z) (@hom_precomp_along_fapp0 C C (@id_func C) z x y f g)
+ : τ (@= (Hom C x z)
+     (@hom_precomp_along_fapp0 C C (@id_func C) z x y f g)
+     (@hom_postcomp_fapp0 C C (@id_func C) x y z g f));
+
+assertnot [C : Cat] (x y z : τ (Obj C)) (f f1 : τ (Hom C x y)) (g : τ (Hom C y z)) ⊢
+ @eq_refl (Hom C x z) (@hom_precomp_along_fapp0 C C (@id_func C) z x y f g)
+ : τ (@= (Hom C x z)
+     (@hom_precomp_along_fapp0 C C (@id_func C) z x y f g)
+     (@hom_postcomp_fapp0 C C (@id_func C) x y z g f1));
+
+assertnot [C : Cat] (x y z : τ (Obj C)) (f : τ (Hom C x y)) (g g1 : τ (Hom C y z)) ⊢
+ @eq_refl (Hom C x z) (@hom_precomp_along_fapp0 C C (@id_func C) z x y f g)
+ : τ (@= (Hom C x z)
+     (@hom_precomp_along_fapp0 C C (@id_func C) z x y f g)
+     (@hom_postcomp_fapp0 C C (@id_func C) x y z g1 f));

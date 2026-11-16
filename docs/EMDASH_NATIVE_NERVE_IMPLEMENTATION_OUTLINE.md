@@ -26,6 +26,15 @@ maps, inverse data, face order and admitted profiles. Required degeneracies
 and production/frontend qualification remain open; the indexed packages alone
 do not close those separate requirements.
 
+NF higher projection, 2026-11-16: the [boundary audit](../emdash2/audits/native_nerve_foundations/native_boundary_projection/README.md)
+admits the original higher-cell projection at its exact carrier and checks
+the selected native index's direct higher beta. The actual fibre data survives
+full normalization. Complete graph reconstruction remains at an outer Sigma
+base-change/unit composite; a strict-total-duality runtime compatibility check
+and full coupled qualification are also open. The `higher-qualified` assembly
+is the current local candidate; the generalized `pullback-point` experiment is
+unselected. No new degeneracy or production result is claimed.
+
 NF whole target action, 2026-11-16: the [new candidate](../emdash2/audits/native_nerve_foundations/native_target_action/README.md)
 checks the whole actual target action against Sigma projection on the original
 modification fibre, using explicit generic inclusion/coherence and fibre beta
