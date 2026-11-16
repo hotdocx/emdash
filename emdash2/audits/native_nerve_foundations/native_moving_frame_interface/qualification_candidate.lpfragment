@@ -1,0 +1,3 @@
+/* Coupled local qualification of moving-frame and whole duality coherence. */
+require open emdash.native_moving_frame_controls;
+require open emdash.native_cart_duality_controls;

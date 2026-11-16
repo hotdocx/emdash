@@ -26,6 +26,15 @@ maps, inverse data, face order and admitted profiles. Required degeneracies
 and production/frontend qualification remain open; the indexed packages alone
 do not close those separate requirements.
 
+NF whole moving-frame candidate, 2026-11-16: [the construction and local qualification](../emdash2/audits/native_nerve_foundations/native_moving_frame_interface/README.md)
+now cover the whole source family, actual source pair, and whole/component
+Cartesian-duality coherence. The coupled run exposed an old proof whose
+statement is preserved and whose repair passes at its owner. Full coupled
+qualification and original higher reconstruction remain open; the candidate
+is not promoted. Resume from the `repaired-owner` assembly, then address the
+remaining whiskering/target action. See the adaptation plan for exact receipts
+and the separate context timeout.
+
 NF structural-completion review, 2026-11-16: the [projection audit](../emdash2/audits/native_nerve_foundations/native_index_projection_comparisons/README.md)
 proves generic point/unit consequences, but its runtime candidate leaves the
 actual native boundary constraints unchanged and remains unselected. The

@@ -13,6 +13,26 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF whole moving-frame construction, 2026-11-16: the [new audit](../emdash2/audits/native_nerve_foundations/native_moving_frame_interface/README.md)
+constructs the whole source family from represented postcomposition and the
+existing double-dual Sigma coefficient, at the original native fibre types.
+A declared comparison at the surviving precomposition owners makes the actual
+source compute to `(b, R_v[A]∘α)`. Explicit whole Cartesian-duality involution
+and its Cartesian-transfor projections qualify the whole-action comparison,
+both observation orders, unit and noncollapse controls (15 inputs, 113.042s /
+380,580 KiB). They do not make ambient lax transformations strict or add
+operational proof arguments. The 590-input coupled run retained all 582 parent
+inputs but failed at an old represented-identity reflexive proof. Its statement
+is unchanged; the source independently computes to `(a,h)`, and using the
+existing canonical-value path repairs the proof (73-input owner scope,
+206.362s). A larger 75-input context replay timed out at 450s before that proof;
+it remains a timeout. The candidate is not promoted or fully coupled-qualified.
+Continue from `replay.py --mode repaired-owner --assemble-only`, preserving the
+proof repair. Complete the repaired coupled qualification and the original
+whiskering/target-action/higher-cell reconstruction; degeneracy and integration
+obligations remain open. The earlier generic Sigma-projection candidate stays
+unselected.
+
 NF structural-completion review, 2026-11-16: the [projection audit](../emdash2/audits/native_nerve_foundations/native_index_projection_comparisons/README.md)
 derives arbitrary-arrow Sigma base projection and unit laws from the existing
 whole comparison on the unchanged core (87.200s). An owner-position runtime

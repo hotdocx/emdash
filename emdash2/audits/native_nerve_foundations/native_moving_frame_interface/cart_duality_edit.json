@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "baseSha256": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+  "candidateSha256": "3abcb9bebba8e78465527ddb818f7f862fe7fa24aea394be27b2a9195cb9e66b",
+  "anchor": "// Category-valued total opposite needs the shifted coefficient source R(Cat).",
+  "insert": "cart_duality_involution_candidate.lpfragment"
+}

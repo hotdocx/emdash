@@ -1,0 +1,43 @@
+/* Both observation orders retain an arbitrary Cartesian higher input. */
+require open emdash.native_total_cart_roundtrip;
+
+symbol native_cart_double_map (A B : Cat)
+ : τ (Functor (Functor_cart_cat A B) (Functor_cart_cat A B))
+≔ @comp_cat_fapp0 (Functor_cart_cat A B)
+    (TotalOp_cat (Functor_cart_cat (TotalOp_cat A) (TotalOp_cat B)))
+    (Functor_cart_cat A B)
+    (TotalOp_cart_func_func (TotalOp_cat A) (TotalOp_cat B))
+    (@TotalOp_func (TotalOp_cat (Functor_cart_cat A B))
+      (Functor_cart_cat (TotalOp_cat A) (TotalOp_cat B))
+      (TotalOp_cart_func_func A B));
+
+assert [A B : Cat] (F G : τ (Functor A B))
+ (alpha : τ (Hom (Functor_cart_cat A B) F G)) ⊢
+ (@fapp1_fapp0 (Functor_cart_cat A B) (Functor_cart_cat A B)
+   (native_cart_double_map A B) F G alpha) ≡ alpha;
+
+symbol native_cart_double_map_nested [A B : Cat] (F G : τ (Functor A B))
+ (alpha : τ (Hom (Functor_cart_cat A B) F G))
+ : τ (Hom (Functor_cart_cat A B) F G)
+≔ let L : Cat ≔ Functor_cart_cat A B in
+  let M : Cat ≔ Functor_cart_cat (TotalOp_cat A) (TotalOp_cat B) in
+  let J : τ (Functor L (TotalOp_cat M)) ≔
+    @TotalOp_func (TotalOp_cat L) M (TotalOp_cart_func_func A B) in
+  @fapp1_fapp0 (TotalOp_cat M) L
+    (TotalOp_cart_func_func (TotalOp_cat A) (TotalOp_cat B))
+    (fapp0 J F) (fapp0 J G) (@fapp1_fapp0 L (TotalOp_cat M) J F G alpha);
+
+assert [A B : Cat] (F G : τ (Functor A B))
+ (alpha : τ (Hom (Functor_cart_cat A B) F G)) ⊢
+ @eq_refl (Hom (Functor_cart_cat A B) F G) (@native_cart_double_map_nested A B F G alpha)
+ : τ (@= (Hom (Functor_cart_cat A B) F G)
+   (@native_cart_double_map_nested A B F G alpha) alpha);
+
+assertnot [A B : Cat] (F G : τ (Functor A B))
+ (alpha beta : τ (Hom (Functor_cart_cat A B) F G)) ⊢
+ @eq_refl (Hom (Functor_cart_cat A B) F G)
+   (@fapp1_fapp0 (Functor_cart_cat A B) (Functor_cart_cat A B)
+     (native_cart_double_map A B) F G alpha)
+ : τ (@= (Hom (Functor_cart_cat A B) F G)
+   (@fapp1_fapp0 (Functor_cart_cat A B) (Functor_cart_cat A B)
+     (native_cart_double_map A B) F G alpha) beta);

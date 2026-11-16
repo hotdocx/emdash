@@ -1,0 +1,39 @@
+/* Whole moving-frame transport, constructed from the represented target
+   action and existing strict Sigma totalization. No equality is input. */
+require open emdash.native_index_fibre_projection;
+require open emdash.native_precomp_eval_higher;
+
+symbol native_moving_frame_transport [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (A : τ (Hom (Hom_cat C x x1) a a1))
+ : τ (Functor
+    (Fibre_cat (@native_current_hom_family C x y x1 y1 u v) a)
+    (Fibre_cat (@native_current_hom_family C x y x1 y1 u v) a1))
+≔ let I : Cat ≔ Hom_cat C y y1 in
+  let D : Cat ≔ Hom_cat C x y1 in
+  let H : τ (Functor I D) ≔
+    @fib_cov_tapp0_func C (@hom_ C C (@id_func C) x) y y1 u in
+  let R : τ (Functor (Hom_cat C x x1) D) ≔
+    @nerve_precomp_evaluation_func C x x1 y1 v in
+  let P : τ (Catd (Op_cat I)) ≔ @hom_con D (fapp0 R a) I H in
+  let P1 : τ (Catd (Op_cat I)) ≔ @hom_con D (fapp0 R a1) I H in
+  let M : τ (Hom (Functor_cart_cat (Op_cat I) Cat_cart) P P1) ≔
+    @hom_con_int_postcomp_func D I H (fapp0 R a) (fapp0 R a1)
+      (@fapp1_fapp0 (Hom_cat C x x1) D R a a1 A) in
+  @TotalOp_func
+    (@Sigma_cat (TotalOp_cat I) (@TotalOp_catd (Op_cat I) P))
+    (@Sigma_cat (TotalOp_cat I) (@TotalOp_catd (Op_cat I) P1))
+    (@sigma_map_func (TotalOp_cat I)
+      (@TotalOp_catd (Op_cat I) P) (@TotalOp_catd (Op_cat I) P1)
+      (@strict_transfor (TotalOp_cat I) Cat_cart
+        (@TotalOp_catd (Op_cat I) P) (@TotalOp_catd (Op_cat I) P1)
+        (@TotalOp_funcd (Op_cat I) P P1 M)));
+
+// Constructor readback from the whole map.
+assert [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (A : τ (Hom (Hom_cat C x x1) a a1)) ⊢
+ sigma_Fst (fapp0 (@native_moving_frame_transport C x y x1 y1 u v a a1 A)
+   (@native_current_square_tail C x y x1 y1 u v a b alpha)) ≡ b;

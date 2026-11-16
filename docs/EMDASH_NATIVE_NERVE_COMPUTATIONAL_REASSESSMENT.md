@@ -496,6 +496,17 @@ unreduced printed residual.
 
 ### Selected primitive boundary
 
+Working candidate, 2026-11-16: [whole moving-frame computation](../emdash2/audits/native_nerve_foundations/native_moving_frame_interface/README.md)
+uses a semantic coefficient-functor construction and declared whole-frame
+compatibility at the existing precomposition ladder. Whole total-duality
+involution on Cartesian mapping categories and R/R plus T/R laws on Cartesian
+transfors are explicit structural coherence, not conclusions inferred from
+object beta. The whole source-action and retained-data checks pass locally.
+The full coupled candidate is not yet qualified: one represented-unit proof
+was repaired without changing its equation, and the repaired coupled run is
+still required. No source-carrier replacement or operational proof payload
+is introduced; the original Γ reconstruction remains open.
+
 Review, 2026-11-16: [the projection experiment](../emdash2/audits/native_nerve_foundations/native_index_projection_comparisons/README.md)
 shows that a locally valid generic Sigma projection extension leaves the
 native higher-cell admission constraints unchanged. It remains unselected.

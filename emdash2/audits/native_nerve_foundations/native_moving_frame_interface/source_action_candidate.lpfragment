@@ -1,0 +1,29 @@
+/* Candidate structural whole moving-frame compatibility.
+   The selected native family is unchanged; only its whole first Hom action
+   is read through the independently constructed represented total.
+   These are declared computation laws, not a new proof of the comparison.
+   Both aliases in this prototype pattern must be tested on the real consumer. */
+// lhs-audit: keep 2 -- family action lands in the admitted Cartesian coefficient.
+rule @fapp1_func _ Cat_cart
+    (@TotalOp_catd (Op_cat (Hom_cat (TotalOp_cat $C) $x1 $x))
+      (@homd_ (TotalOp_cat $C)
+        (@homdc_op_edge_catd $C $C (@hom_int $C $C (@id_func $C)))
+        (@homdc_op_edge_catd $C $C (@hom_int $C $C (@id_func $C)))
+        (@id_funcd (TotalOp_cat $C)
+          (@homdc_op_edge_catd $C $C (@hom_int $C $C (@id_func $C))))
+        $x1 (Struct_sigma $y1 $v) $x (Struct_sigma $y $u))) $a $a1
+  ↪ @fapp1_func (Hom_cat $C $x $x1) Cat_cart
+      (@native_moving_frame_family $C $x $y $x1 $y1 $u $v) $a $a1;
+
+// Capped companion of the same whole computation.
+// lhs-audit: keep 2 -- the same Cartesian coefficient action.
+rule @fapp1_fapp0 _ Cat_cart
+    (@TotalOp_catd (Op_cat (Hom_cat (TotalOp_cat $C) $x1 $x))
+      (@homd_ (TotalOp_cat $C)
+        (@homdc_op_edge_catd $C $C (@hom_int $C $C (@id_func $C)))
+        (@homdc_op_edge_catd $C $C (@hom_int $C $C (@id_func $C)))
+        (@id_funcd (TotalOp_cat $C)
+          (@homdc_op_edge_catd $C $C (@hom_int $C $C (@id_func $C))))
+        $x1 (Struct_sigma $y1 $v) $x (Struct_sigma $y $u))) $a $a1 $A
+  ↪ @fapp1_fapp0 (Hom_cat $C $x $x1) Cat_cart
+      (@native_moving_frame_family $C $x $y $x1 $y1 $u $v) $a $a1 $A;

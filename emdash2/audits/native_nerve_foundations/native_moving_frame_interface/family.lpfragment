@@ -1,0 +1,51 @@
+/* Internalize the preceding transport before varying a, a1 or A. */
+require open emdash.native_moving_frame_transport;
+
+// The existing double-dual total, assembled as a whole coefficient functor.
+// N_K(P) = O(Sigma_(R K)(O_fib(P))).
+symbol native_negative_sigma_coeff_func (K : Cat)
+ : τ (Functor (Functor_cart_cat K Cat_cart) Cat_cart)
+≔ let C0 : Cat ≔ Functor_cart_cat K Cat_cart in
+  let C1 : Cat ≔ Functor_cart_cat (CoAbove2_cat K) Cat_cart in
+  @comp_cat_fapp0 C0 (CoAbove2_cat C1) Cat_cart
+    (@comp_cat_fapp0 (CoAbove2_cat C1) (CoAbove2_cat Cat_cart) Cat_cart
+      total_op_cart (@CoAbove2_func C1 Cat_cart (Sigma_coeff_func (CoAbove2_cat K))))
+    (@CoAbove2_func (CoAbove2_cat C0) C1 (TotalOp_catd_func K));
+
+// a |-> O(Sigma_(O I)(O_fib(b |-> Hom(H[b],v a)))).
+// The codomain and all higher parameter action are the existing Cat_cart.
+symbol native_moving_frame_family [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ : τ (Catd (Hom_cat C x x1))
+≔ let I : Cat ≔ Hom_cat C y y1 in
+  let D : Cat ≔ Hom_cat C x y1 in
+  let H : τ (Functor I D) ≔
+    @fib_cov_tapp0_func C (@hom_ C C (@id_func C) x) y y1 u in
+  @comp_cat_fapp0 (Hom_cat C x x1) (Functor_cart_cat (Op_cat I) Cat_cart) Cat_cart
+    (@native_negative_sigma_coeff_func (Op_cat I))
+    (@comp_cat_fapp0 (Hom_cat C x x1) D (Functor_cart_cat (Op_cat I) Cat_cart)
+      (@hom_con_int D I H) (@nerve_precomp_evaluation_func C x x1 y1 v));
+
+// Retype the entire first Hom action at the original native fibre categories.
+symbol native_moving_frame_hom [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1))
+ : τ (Functor (Hom_cat (Hom_cat C x x1) a a1)
+    (Functor_cart_cat
+      (Fibre_cat (@native_current_hom_family C x y x1 y1 u v) a)
+      (Fibre_cat (@native_current_hom_family C x y x1 y1 u v) a1)))
+≔ @fapp1_func (Hom_cat C x x1) Cat_cart
+    (@native_moving_frame_family C x y x1 y1 u v) a a1;
+
+assert [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (A : τ (Hom (Hom_cat C x x1) a a1)) ⊢
+ @eq_refl
+   (Functor (Fibre_cat (@native_current_hom_family C x y x1 y1 u v) a)
+     (Fibre_cat (@native_current_hom_family C x y x1 y1 u v) a1))
+   (fapp0 (@native_moving_frame_hom C x y x1 y1 u v a a1) A)
+ : τ (@=
+   (Functor (Fibre_cat (@native_current_hom_family C x y x1 y1 u v) a)
+     (Fibre_cat (@native_current_hom_family C x y x1 y1 u v) a1))
+   (fapp0 (@native_moving_frame_hom C x y x1 y1 u v a a1) A)
+   (@native_moving_frame_transport C x y x1 y1 u v a a1 A));

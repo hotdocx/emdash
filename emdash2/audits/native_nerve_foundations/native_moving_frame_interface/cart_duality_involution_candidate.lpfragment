@@ -1,0 +1,17 @@
+// Whole involution of total duality on the admitted Cartesian mapping
+// categories. This is declared structural coherence of the existing maps,
+// not a consequence claimed from their object beta alone. The left side is
+// the actual normal form of O_map(O A,O B) composed with O(O_map(A,B)).
+// All four mapping actions are retained as discriminators; no arbitrary
+// functor, transformation or extra inverse/equality datum is discarded.
+// lhs-audit: keep 1 -- categorical composition; nested Cat_cat slots have the same role.
+rule @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _
+        (CoAbove2_func_func (CoAbove2_cat $A) (CoAbove2_cat $B))
+        (@CoAbove2_func _ _
+          (Op_func_func (CoAbove2_cat (Op_cat $A)) (CoAbove2_cat (Op_cat $B)))))
+      (@CoAbove2_func _ _ (@Op_func _ _
+        (CoAbove2_func_func (Op_cat $A) (Op_cat $B)))))
+    (@Op_func _ _ (Op_func_func $A $B))
+  ↪ @id_func (Functor_cart_cat $A $B);

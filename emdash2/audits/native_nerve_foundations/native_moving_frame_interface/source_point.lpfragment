@@ -1,0 +1,30 @@
+/* Isolate the actual source point without demanding a runtime normal form
+   for the whole coefficient-Hom presentation. */
+require open emdash.native_moving_family_inspection;
+
+symbol native_frame_source_value [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ : τ (Obj (Fibre_cat (@native_frame_original_family C x y x1 y1 u v) a1))
+≔ fapp0 (@catd_transport_func (Hom_cat C x x1)
+    (@native_frame_original_family C x y x1 y1 u v) a a1 A)
+    (sigma_Snd (@lax_square C x x1 y y1 u v a b alpha));
+
+flag "print_implicits" off;
+flag "print_domains" off;
+compute λ C : Cat,
+ λ x : τ (Obj C), λ y : τ (Obj C), λ x1 : τ (Obj C), λ y1 : τ (Obj C),
+ λ u : τ (Hom C x y), λ v : τ (Hom C x1 y1),
+ λ a : τ (Hom C x x1), λ a1 : τ (Hom C x x1), λ b : τ (Hom C y y1),
+ λ alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)),
+ λ A : τ (Hom (Hom_cat C x x1) a a1),
+ @native_frame_source_value C x y x1 y1 u v a a1 b alpha A;
+
+assert [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (A : τ (Hom (Hom_cat C x x1) a a1)) ⊢
+ sigma_Fst (@native_frame_source_value C x y x1 y1 u v a a1 b alpha A) ≡ b;

@@ -1,0 +1,7 @@
+{
+  "file": "native_fibre_precomp_context_before.lp",
+  "baseSha256": "00fc232adb904a9a4abe112427633ec99f1148f6d42f5e8b2b7035e3000f2342",
+  "candidateSha256": "af5a3fd232cf08b7c7766b395bb72803981f046245cbbe36c0abfc63f0df8975",
+  "replace": "identity_context_before.lpfragment",
+  "with": "identity_context_after.lpfragment"
+}

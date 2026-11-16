@@ -1,0 +1,58 @@
+{
+  "baseline": "20261116T074417Z-3c17623866c24103a9c60bb95b0da80e",
+  "qualification": "Whole-first and component-first total-duality observations on an arbitrary Cartesian transfor retain that input. Source unit and changed-base/filler controls pass. Eight new reports concern Cartesian duality involution/commutation versus existing component/identity/composition actions. No confluence claim or ambient lax strictness change. Broader coupled qualification is not yet green.",
+  "baselineWarnings": {
+    "replaceable pattern variable": 176,
+    "unjoinable critical pair": 2109
+  },
+  "qualificationWarnings": {
+    "replaceable pattern variable": 176,
+    "unjoinable critical pair": 2117
+  },
+  "addedFamilies": [
+    {
+      "heads": [
+        "Op_transf",
+        "tapp0_fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "CoAbove2_transf",
+        "CoAbove2_transf"
+      ],
+      "count": 2
+    },
+    {
+      "heads": [
+        "CoAbove2_transf",
+        "Op_transf"
+      ],
+      "count": 2
+    },
+    {
+      "heads": [
+        "CoAbove2_transf",
+        "tapp0_fapp0"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "CoAbove2_transf",
+        "tapp1_func"
+      ],
+      "count": 1
+    },
+    {
+      "heads": [
+        "CoAbove2_transf",
+        "tapp1_fapp0"
+      ],
+      "count": 1
+    }
+  ],
+  "removedFamilies": [],
+  "parserIssues": {}
+}

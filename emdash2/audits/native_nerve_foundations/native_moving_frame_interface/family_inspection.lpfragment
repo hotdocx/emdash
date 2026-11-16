@@ -1,0 +1,19 @@
+/* Inspect the actual family's stable runtime head before selecting patterns. */
+require open emdash.native_nerve_realization_review;
+
+symbol native_frame_original_family [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ : τ (Catd (Hom_cat C x x1))
+≔ @TotalOp_catd (Op_cat (Hom_cat (TotalOp_cat C) x1 x))
+    (@homd_ (TotalOp_cat C)
+      (@homdc_op_edge_catd C C (@hom_int C C (@id_func C)))
+      (@homdc_op_edge_catd C C (@hom_int C C (@id_func C)))
+      (@id_funcd (TotalOp_cat C) (@homdc_op_edge_catd C C (@hom_int C C (@id_func C))))
+      x1 (Struct_sigma y1 v) x (Struct_sigma y u));
+
+flag "print_implicits" on;
+flag "print_domains" on;
+compute λ C : Cat,
+ λ x : τ (Obj C), λ y : τ (Obj C), λ x1 : τ (Obj C), λ y1 : τ (Obj C),
+ λ u : τ (Hom C x y), λ v : τ (Hom C x1 y1),
+ @native_frame_original_family C x y x1 y1 u v;

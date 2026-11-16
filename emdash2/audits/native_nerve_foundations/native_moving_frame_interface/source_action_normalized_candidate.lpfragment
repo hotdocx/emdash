@@ -1,0 +1,46 @@
+/* Declared whole moving-frame compatibility, at the actual runtime family.
+   The full frame is retained: evaluation, Cartesian admission, both duality
+   maps, Sigma's Hom action and represented precomposition. Category/family
+   arguments of the latter two are semantic admission guards. The earlier
+   homd_/homdc_op_edge_catd alias pattern did not match this family.
+   This changes no family carrier and takes no proof/comparison arguments. */
+// lhs-audit: keep 2 -- actual Cartesian coefficient; nested Cat_cat slots own functor composition.
+rule @fapp1_func _ Cat_cart
+    (@TotalOp_catd _
+      (@hom_con _ (Struct_sigma $y $u) _
+        (@comp_fapp0 Cat_cat _ _ _
+          (@comp_fapp0 Cat_cat _ _ _
+            (@comp_fapp0 Cat_cat _ _ _
+              (@comp_fapp0 Cat_cat _ _ _
+                (@CoAbove2_func _ _ (@fapp0_func _ _ (Struct_sigma $y1 $v)))
+                (@CoAbove2_func _ _ (Functor_cart_include _ _)))
+              (@CoAbove2_func _ _ (Op_func_func _ _)))
+            (@CoAbove2_func _ _ (@Op_func _ _
+              (@fapp1_func _ Cat_cart (Sigma_coeff_func $C)
+                (@hom_ $C $C (@id Cat_cat $C) $x1)
+                (@hom_ $C $C (@id Cat_cat $C) $x)))))
+          (@CoAbove2_func _ _ (@Op_func _ _
+            (@hom_int_precomp_tele_func $C $C (@id Cat_cat $C) $x1 $x)))))) $a $a1
+  ↪ @fapp1_func (Hom_cat $C $x $x1) Cat_cart
+      (@native_moving_frame_family $C $x $y $x1 $y1 $u $v) $a $a1;
+
+// Capped projection of the same complete frame comparison.
+// lhs-audit: keep 2 -- same Cartesian coefficient and nested composition guards.
+rule @fapp1_fapp0 _ Cat_cart
+    (@TotalOp_catd _
+      (@hom_con _ (Struct_sigma $y $u) _
+        (@comp_fapp0 Cat_cat _ _ _
+          (@comp_fapp0 Cat_cat _ _ _
+            (@comp_fapp0 Cat_cat _ _ _
+              (@comp_fapp0 Cat_cat _ _ _
+                (@CoAbove2_func _ _ (@fapp0_func _ _ (Struct_sigma $y1 $v)))
+                (@CoAbove2_func _ _ (Functor_cart_include _ _)))
+              (@CoAbove2_func _ _ (Op_func_func _ _)))
+            (@CoAbove2_func _ _ (@Op_func _ _
+              (@fapp1_func _ Cat_cart (Sigma_coeff_func $C)
+                (@hom_ $C $C (@id Cat_cat $C) $x1)
+                (@hom_ $C $C (@id Cat_cat $C) $x)))))
+          (@CoAbove2_func _ _ (@Op_func _ _
+            (@hom_int_precomp_tele_func $C $C (@id Cat_cat $C) $x1 $x)))))) $a $a1 $A
+  ↪ @fapp1_fapp0 (Hom_cat $C $x $x1) Cat_cart
+      (@native_moving_frame_family $C $x $y $x1 $y1 $u $v) $a $a1 $A;

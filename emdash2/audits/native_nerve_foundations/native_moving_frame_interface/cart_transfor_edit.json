@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "baseSha256": "3abcb9bebba8e78465527ddb818f7f862fe7fa24aea394be27b2a9195cb9e66b",
+  "candidateSha256": "f69c14ff5e18fa636f6b0e56483e345aded0c1c16a2ab0c30719251fb92f8d33",
+  "anchor": "rule @CoAbove2_transf _ _ _ _ (@id (Functor_cart_cat $A $B) $F)",
+  "insert": "cart_transfor_duality_candidate.lpfragment"
+}

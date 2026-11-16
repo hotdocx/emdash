@@ -1,0 +1,43 @@
+/* Whole action agreement and retained data at the actual native carrier. */
+require open emdash.native_moving_source_point;
+
+symbol native_moving_frame_action_path [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1))
+ : τ (@= (Functor (Hom_cat (Hom_cat C x x1) a a1)
+    (Functor_cart_cat
+      (Fibre_cat (@native_frame_original_family C x y x1 y1 u v) a)
+      (Fibre_cat (@native_frame_original_family C x y x1 y1 u v) a1)))
+    (@fapp1_func (Hom_cat C x x1) Cat_cart
+      (@native_frame_original_family C x y x1 y1 u v) a a1)
+    (@fapp1_func (Hom_cat C x x1) Cat_cart
+      (@native_moving_frame_family C x y x1 y1 u v) a a1))
+≔ @eq_refl _ _;
+
+assert [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b))) ⊢
+ (@native_frame_source_value C x y x1 y1 u v a a b alpha (@id (Hom_cat C x x1) a))
+ ≡ (sigma_Snd (@lax_square C x x1 y y1 u v a b alpha));
+
+assertnot [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b b0 : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (A : τ (Hom (Hom_cat C x x1) a a1)) ⊢
+ @eq_refl (Hom C y y1)
+   (sigma_Fst (@native_frame_source_value C x y x1 y1 u v a a1 b alpha A))
+ : τ (@= (Hom C y y1)
+   (sigma_Fst (@native_frame_source_value C x y x1 y1 u v a a1 b alpha A)) b0);
+
+assertnot [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (A : τ (Hom (Hom_cat C x x1) a a1)) ⊢
+ @eq_refl (Obj (Fibre_cat (@native_frame_original_family C x y x1 y1 u v) a1))
+   (@native_frame_source_value C x y x1 y1 u v a a1 b alpha A)
+ : τ (@= (Obj (Fibre_cat (@native_frame_original_family C x y x1 y1 u v) a1))
+   (@native_frame_source_value C x y x1 y1 u v a a1 b alpha A)
+   (@native_frame_source_value C x y x1 y1 u v a a1 b beta A));

@@ -1,0 +1,3 @@
+/* Retain the complete prior coupled scope and add the moving-frame interface. */
+require open emdash.native_negative_core_coupled;
+require open emdash.native_moving_frame_qualification;

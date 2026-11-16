@@ -1,0 +1,12 @@
+// Cartesian transformation projections of the same duality involutions.
+// These constructors already require the Cartesian transfor profile; the
+// ambient lax Transf and its naturality cell are not made strict.
+rule @CoAbove2_transf _ _ _ _ (@CoAbove2_transf _ _ _ _ $eta)
+  ↪ $eta;
+
+// Match the category/functor normal form: T(R(eta)) computes to R(T(eta)).
+// Retain the actual strict transformation and its reversed endpoints.
+rule @Op_transf _ _ _ _ (@CoAbove2_transf $A $B $F $G $eta)
+  ↪ @CoAbove2_transf (Op_cat $A) (Op_cat $B)
+      (@Op_func $A $B $G) (@Op_func $A $B $F)
+      (@Op_transf $A $B $F $G $eta);
