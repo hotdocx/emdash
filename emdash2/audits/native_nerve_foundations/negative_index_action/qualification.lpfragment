@@ -1,0 +1,81 @@
+/* One focused qualification scope: whole construction, runtime observations,
+   unit and a typed changed-filler control. No new core rules. */
+require open emdash.native_negative_index_generic;
+require open emdash.native_relative_unit;
+require open emdash.native_prewhisker_reference_base;
+
+/* Evaluating the negative-index component at the represented identity keeps
+   the original transformation component, which need not be an identity. */
+assert [J D : Cat] (F G : τ (Functor J D))
+ (chi : τ (@Transf J D F G)) (t : τ (Obj J)) ⊢
+ fapp0 (@tapp0_fapp0 (TotalOp_cat J) Cat_cart
+    (@hom_ (TotalOp_cat J) (TotalOp_cat J) (@id_func (TotalOp_cat J)) t)
+    (@hom_ (TotalOp_cat D) (TotalOp_cat J) (@TotalOp_func J D F) (fapp0 G t)) t
+    (@native_negative_index_from_transf J D F G chi t)) (@id J t)
+ ≡ @tapp0_fapp0 J D F G t chi;
+
+/* Both candidate images inhabit exactly the same native Hom. */
+assert [A B D : Cat] (F : τ (Functor A D)) (G : τ (Functor B D))
+ (a0 a1 : τ (Obj A)) (b0 b1 : τ (Obj B))
+ (h0 : τ (Hom D (fapp0 F a0) (fapp0 G b0)))
+ (h1 : τ (Hom D (fapp0 F a1) (fapp0 G b1)))
+ (p : τ (Hom A a0 a1)) (q : τ (Hom B b0 b1))
+ (theta theta1 : τ (Hom (Hom_cat D (fapp0 F a0) (fapp0 G b1))
+    (@comp_fapp0 D (fapp0 F a0) (fapp0 G b0) (fapp0 G b1)
+      (@fapp1_fapp0 B D G b0 b1 q) h0)
+    (@comp_fapp0 D (fapp0 F a0) (fapp0 F a1) (fapp0 G b1)
+      h1 (@fapp1_fapp0 A D F a0 a1 p)))) ⊢
+ (@fapp1_fapp0 (@native_relative_arrow_cat A B D F G) (@LaxArrow_cat D)
+    (@native_relative_arrow_inclusion A B D F G)
+    (@native_relative_arrow_obj A B D F G a0 b0 h0)
+    (@native_relative_arrow_obj A B D F G a1 b1 h1)
+    (@native_relative_arrow_map A B D F G a0 a1 b0 b1 h0 h1 p q theta)) : τ (Hom (@LaxArrow_cat D)
+    (@lax_edge D (fapp0 F a0) (fapp0 G b0) h0)
+    (@lax_edge D (fapp0 F a1) (fapp0 G b1) h1));
+
+assert [A B D : Cat] (F : τ (Functor A D)) (G : τ (Functor B D))
+ (a0 a1 : τ (Obj A)) (b0 b1 : τ (Obj B))
+ (h0 : τ (Hom D (fapp0 F a0) (fapp0 G b0)))
+ (h1 : τ (Hom D (fapp0 F a1) (fapp0 G b1)))
+ (p : τ (Hom A a0 a1)) (q : τ (Hom B b0 b1))
+ (theta theta1 : τ (Hom (Hom_cat D (fapp0 F a0) (fapp0 G b1))
+    (@comp_fapp0 D (fapp0 F a0) (fapp0 G b0) (fapp0 G b1)
+      (@fapp1_fapp0 B D G b0 b1 q) h0)
+    (@comp_fapp0 D (fapp0 F a0) (fapp0 F a1) (fapp0 G b1)
+      h1 (@fapp1_fapp0 A D F a0 a1 p)))) ⊢
+ (@fapp1_fapp0 (@native_relative_arrow_cat A B D F G) (@LaxArrow_cat D)
+    (@native_relative_arrow_inclusion A B D F G)
+    (@native_relative_arrow_obj A B D F G a0 b0 h0)
+    (@native_relative_arrow_obj A B D F G a1 b1 h1)
+    (@native_relative_arrow_map A B D F G a0 a1 b0 b1 h0 h1 p q theta1)) : τ (Hom (@LaxArrow_cat D)
+    (@lax_edge D (fapp0 F a0) (fapp0 G b0) h0)
+    (@lax_edge D (fapp0 F a1) (fapp0 G b1) h1));
+
+assertnot [A B D : Cat] (F : τ (Functor A D)) (G : τ (Functor B D))
+ (a0 a1 : τ (Obj A)) (b0 b1 : τ (Obj B))
+ (h0 : τ (Hom D (fapp0 F a0) (fapp0 G b0)))
+ (h1 : τ (Hom D (fapp0 F a1) (fapp0 G b1)))
+ (p : τ (Hom A a0 a1)) (q : τ (Hom B b0 b1))
+ (theta theta1 : τ (Hom (Hom_cat D (fapp0 F a0) (fapp0 G b1))
+    (@comp_fapp0 D (fapp0 F a0) (fapp0 G b0) (fapp0 G b1)
+      (@fapp1_fapp0 B D G b0 b1 q) h0)
+    (@comp_fapp0 D (fapp0 F a0) (fapp0 F a1) (fapp0 G b1)
+      h1 (@fapp1_fapp0 A D F a0 a1 p)))) ⊢
+ @eq_refl (Hom (@LaxArrow_cat D)
+    (@lax_edge D (fapp0 F a0) (fapp0 G b0) h0)
+    (@lax_edge D (fapp0 F a1) (fapp0 G b1) h1)) (@fapp1_fapp0 (@native_relative_arrow_cat A B D F G) (@LaxArrow_cat D)
+    (@native_relative_arrow_inclusion A B D F G)
+    (@native_relative_arrow_obj A B D F G a0 b0 h0)
+    (@native_relative_arrow_obj A B D F G a1 b1 h1)
+    (@native_relative_arrow_map A B D F G a0 a1 b0 b1 h0 h1 p q theta))
+ : τ (@= (Hom (@LaxArrow_cat D)
+    (@lax_edge D (fapp0 F a0) (fapp0 G b0) h0)
+    (@lax_edge D (fapp0 F a1) (fapp0 G b1) h1)) (@fapp1_fapp0 (@native_relative_arrow_cat A B D F G) (@LaxArrow_cat D)
+    (@native_relative_arrow_inclusion A B D F G)
+    (@native_relative_arrow_obj A B D F G a0 b0 h0)
+    (@native_relative_arrow_obj A B D F G a1 b1 h1)
+    (@native_relative_arrow_map A B D F G a0 a1 b0 b1 h0 h1 p q theta)) (@fapp1_fapp0 (@native_relative_arrow_cat A B D F G) (@LaxArrow_cat D)
+    (@native_relative_arrow_inclusion A B D F G)
+    (@native_relative_arrow_obj A B D F G a0 b0 h0)
+    (@native_relative_arrow_obj A B D F G a1 b1 h1)
+    (@native_relative_arrow_map A B D F G a0 a1 b0 b1 h0 h1 p q theta1)));

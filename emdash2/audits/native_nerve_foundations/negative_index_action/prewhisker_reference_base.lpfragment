@@ -1,0 +1,35 @@
+/* Generic prewhiskering reference. Its cell is the existing extracted cell
+   of epsilon, evaluated on H[g]; it is not a supplied comparison. */
+require open emdash.emdash3_2;
+
+symbol native_ordinary_prewhisker [K B D : Cat]
+ (H : τ (Functor K B)) [F G : τ (Functor B D)]
+ (epsilon : τ (@Transf B D F G))
+ : τ (@Transf K D (@comp_cat_fapp0 K B D F H) (@comp_cat_fapp0 K B D G H))
+≔ fapp0 (@comp_cat_con_fapp1_func K B D H F G) epsilon;
+
+symbol native_ordinary_prewhisker_laxity_reference [K B D : Cat]
+ (H : τ (Functor K B)) [F G : τ (Functor B D)]
+ (epsilon : τ (@Transf B D F G)) (X : τ (Obj K))
+ [Y Z : τ (Obj K)] (g : τ (Hom K Y Z))
+ : τ (@Transf (Hom_cat K X Y) (Hom_cat D (fapp0 F (fapp0 H X)) (fapp0 G (fapp0 H Z)))
+    (@comp_cat_fapp0 (Hom_cat K X Y) (Hom_cat B (fapp0 H X) (fapp0 H Y))
+      (Hom_cat D (fapp0 F (fapp0 H X)) (fapp0 G (fapp0 H Z)))
+      (@functord_transport_lhs_func B (@hom_ B B (@id_func B) (fapp0 H X))
+        (@hom_ D B G (fapp0 F (fapp0 H X)))
+        (@tapp1_at_transf B D F G (fapp0 H X) epsilon)
+        (fapp0 H Y) (fapp0 H Z) (@fapp1_fapp0 K B H Y Z g))
+      (@fapp1_func K B H X Y))
+    (@comp_cat_fapp0 (Hom_cat K X Y) (Hom_cat B (fapp0 H X) (fapp0 H Y))
+      (Hom_cat D (fapp0 F (fapp0 H X)) (fapp0 G (fapp0 H Z)))
+      (@functord_transport_rhs_func B (@hom_ B B (@id_func B) (fapp0 H X))
+        (@hom_ D B G (fapp0 F (fapp0 H X)))
+        (@tapp1_at_transf B D F G (fapp0 H X) epsilon)
+        (fapp0 H Y) (fapp0 H Z) (@fapp1_fapp0 K B H Y Z g))
+      (@fapp1_func K B H X Y)))
+≔ fapp0 (@comp_cat_con_fapp1_func
+    (Hom_cat K X Y) (Hom_cat B (fapp0 H X) (fapp0 H Y))
+    (Hom_cat D (fapp0 F (fapp0 H X)) (fapp0 G (fapp0 H Z)))
+    (@fapp1_func K B H X Y) _ _)
+    (@tapp1_post_laxity_transf B D F G epsilon
+      (fapp0 H X) (fapp0 H Y) (fapp0 H Z) (@fapp1_fapp0 K B H Y Z g));

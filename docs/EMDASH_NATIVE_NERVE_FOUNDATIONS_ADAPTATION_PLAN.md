@@ -1,6 +1,6 @@
 # Native nerves on the corrected foundations
 
-Date: 2026-11-15
+Date: 2026-11-16
 Plan-ID: NATIVE-NERVE-FOUNDATIONS-ADAPTATION-V3.2
 Depends-On: qualified strict-default/corrected-duality foundations and the scoped Pi/Sigma profile correction
 Supersedes: no donor proof or source pin; adapts the paused legacy work under receiver authorities
@@ -12,6 +12,26 @@ Parent: [consolidated foundations goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATION
 Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
+
+NF whole negative-index template, 2026-11-16: the [whole-template and relative-arrow audit](../emdash2/audits/native_nerve_foundations/negative_index_action/README.md)
+constructs Uχ(t) from an existing whole transformation by total duality and
+`tapp1_at_transf`. Its whole component, identity case and recovery of χ[t]
+check. A relative Hom total maps to the existing native arrow category by
+actual Sigma base change; arbitrary square fillers and runtime units are
+preserved. Prewhiskering the native universal arrow constructs the whole
+relative comparison with component h. The 14-input qualification passes in
+378.874s / 327,016 KiB (450s / 2GiB), with unchanged core/shared sources and
+all warning inventories. Carry the prior 577-input coupled evidence at its
+unchanged boundary. No new core rule or operational proof argument is added.
+The direct intrinsic naturality observation still fails at endpoint types;
+a whole generic prewhiskering reference is formed, but its admission at the
+extractor's boundaries requires two composite-Hom comparisons. I[id] itself
+passes at runtime, so this is not evidence that the inclusion violates its
+unit law. The bridge from the actual native Hom to this relative total is
+not checked. Neither the generic template nor the relative comparison closes
+native U_t, original higher-cell reconstruction, degeneracies or integration.
+Next qualify prewhiskering at its whole action owners and the native bridge;
+do not supply the missing native comparison as independent data.
 
 NF original endpoints, 2026-11-15: the [represented-frame continuation](../emdash2/audits/native_nerve_foundations/represented_frame_action/README.md)
 closes the explicit positive/total-dual Sigma constructor readbacks, derives

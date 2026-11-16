@@ -1,0 +1,33 @@
+{
+  "baseline": "20261116T005547Z-d51d423430714b9ab61fe43554522bb0",
+  "qualification": "20261116T010848Z-f13420c2b51d4c78b662fbfc47f7d3d6",
+  "warningEquality": {
+    "categories": true,
+    "locations": true,
+    "term_heads": true,
+    "rule_families": true,
+    "parser_issues": true
+  },
+  "baselineCategories": {
+    "replaceable pattern variable": 176,
+    "unjoinable critical pair": 2109
+  },
+  "qualificationCategories": {
+    "replaceable pattern variable": 176,
+    "unjoinable critical pair": 2109
+  },
+  "localInputs": 14,
+  "sharedBaselineInputs": 10,
+  "changedBaselineInputs": [],
+  "carriedCoupledReceipt": "20261115T213803Z-89d2f5b3094140a6958f08a917f8ede1",
+  "carriedCoupledInputs": 577,
+  "sharedCoupledInputs": 7,
+  "changedCoupledInputs": [],
+  "newLocalInputs": [
+    "native_negative_index_generic.lp",
+    "native_negative_index_qualification.lp",
+    "native_prewhisker_reference_base.lp",
+    "native_relative_unit.lp"
+  ],
+  "scope": "No production or copied-core changes; existing 577-input coupled source boundary carried only for unchanged shared inputs."
+}

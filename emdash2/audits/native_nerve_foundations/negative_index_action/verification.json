@@ -1,0 +1,226 @@
+{
+  "schema": 1,
+  "status": "non-library; derived generic template and relative inclusion, native action still open",
+  "parentMode": "source-controls",
+  "parentModeSha256": "8add76a26c02740232f04607fcf73bd93e489d28672a20e8d1542d71cc5bb72d",
+  "parentReplaySha256": "14f4169f19e617d2c6bfb56f44b5aab96664663747845c1cb7691e11afa6ebd4",
+  "coreSha256": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+  "checkerSha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+  "programs": {
+    "native_negative_index_generic.lp": "generic.lpfragment",
+    "native_relative_arrow_inclusion.lp": "relative_inclusion.lpfragment",
+    "native_relative_arrow_maps.lp": "relative_arrows.lpfragment",
+    "native_relative_comparison.lp": "relative_comparison.lpfragment",
+    "native_relative_comparison_base.lp": "relative_comparison_base.lpfragment",
+    "native_relative_laxity_inspection.lp": "relative_laxity_inspection.lpfragment",
+    "native_relative_unit.lp": "unit.lpfragment",
+    "native_prewhisker_reference.lp": "prewhisker_reference.lpfragment",
+    "native_prewhisker_reference_base.lp": "prewhisker_reference_base.lpfragment",
+    "native_negative_index_qualification.lp": "qualification.lpfragment"
+  },
+  "artifacts": {
+    "generic.lpfragment": "f85de0af6e78a3f56fa4632e9906c4aba29c7faf2a9f6ac6ae246d45f93d5032",
+    "prewhisker_reference.lpfragment": "97293b75a88f4bb304534620dd39c2c0dfd0948656692a26c01ecd328b36c3aa",
+    "prewhisker_reference_base.lpfragment": "bb65c2716e2da179a8079f3839a629cc2899019712e08e7824e52ff82d4096d7",
+    "qualification.lpfragment": "77979b55899ac5799223279ed3af963cef4ed19ed6ab23260bd481b5b34d2742",
+    "relative_arrows.lpfragment": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0",
+    "relative_comparison.lpfragment": "853776d64f43d8af701a9dfb16f6efefac6322c285f3154c4b24aa757a9c9f9a",
+    "relative_comparison_base.lpfragment": "f7fd62ad5fcef80691b01aa546ca7be9a18b39374c6a4f629b2b6e7a88e3deae",
+    "relative_inclusion.lpfragment": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+    "relative_laxity_inspection.lpfragment": "d4cc4fdf3c7a12ce7010604cf79d91d8b132497a8295f3abb9686c174d779afd",
+    "unit.lpfragment": "4741b77b16261d7a0d5f2d6a9ede1eb99b41f96049548a1f9467ffb6fdd4a6ec"
+  },
+  "modes": {
+    "generic": {
+      "target": "native_negative_index_generic.lp",
+      "expectedOutcome": "passed-fresh",
+      "expectedInputs": {
+        "emdash3_2.lp": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_negative_index_generic.lp": "f85de0af6e78a3f56fa4632e9906c4aba29c7faf2a9f6ac6ae246d45f93d5032"
+      },
+      "receipt": "logs/check-runs/20261115T232907Z-2b293620e537430f8ec9f3ee747537bc.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 157.6744169180165,
+      "maxRssKiB": 316920
+    },
+    "inclusion": {
+      "target": "native_relative_arrow_inclusion.lp",
+      "expectedOutcome": "passed-fresh",
+      "expectedInputs": {
+        "emdash3_2.lp": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d"
+      },
+      "receipt": "logs/check-runs/20261115T235417Z-6561fc9547c04b028b7f6711ad79797c.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 108.29451179003809,
+      "maxRssKiB": 323456
+    },
+    "arrows": {
+      "target": "native_relative_arrow_maps.lp",
+      "expectedOutcome": "passed-fresh",
+      "expectedInputs": {
+        "emdash3_2.lp": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+        "native_relative_arrow_maps.lp": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0"
+      },
+      "receipt": "logs/check-runs/20261116T000424Z-e1e5d4f005b0457080ce79334e5d6da7.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 124.31502332200762,
+      "maxRssKiB": 319224
+    },
+    "comparison-base": {
+      "target": "native_relative_comparison_base.lp",
+      "expectedOutcome": "passed-fresh",
+      "expectedInputs": {
+        "emdash3_2.lp": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+        "native_relative_arrow_maps.lp": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0",
+        "native_relative_comparison_base.lp": "32e3e0cb4011878db0288a2b27057d5b0aa40c7af726c4dd1b0fb9ed9c1f5e73"
+      },
+      "receipt": "logs/check-runs/20261116T005547Z-d51d423430714b9ab61fe43554522bb0.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 172.50607825099723,
+      "maxRssKiB": 316368
+    },
+    "naturality-before": {
+      "target": "native_relative_comparison.lp",
+      "expectedOutcome": "failed",
+      "expectedInputs": {
+        "emdash3_2.lp": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+        "native_relative_arrow_maps.lp": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0",
+        "native_relative_comparison.lp": "853776d64f43d8af701a9dfb16f6efefac6322c285f3154c4b24aa757a9c9f9a"
+      },
+      "receipt": "logs/check-runs/20261116T001210Z-9e509571e2824f6ab59c20b3440275cd.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 151.28999993897742,
+      "maxRssKiB": 324360,
+      "failureContains": [
+        "Those two types are not unifiable."
+      ]
+    },
+    "inspection": {
+      "target": "native_relative_laxity_inspection.lp",
+      "expectedOutcome": "passed-fresh",
+      "expectedInputs": {
+        "emdash3_2.lp": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+        "native_relative_arrow_maps.lp": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0",
+        "native_relative_comparison_base.lp": "32e3e0cb4011878db0288a2b27057d5b0aa40c7af726c4dd1b0fb9ed9c1f5e73",
+        "native_relative_laxity_inspection.lp": "d4cc4fdf3c7a12ce7010604cf79d91d8b132497a8295f3abb9686c174d779afd"
+      },
+      "receipt": "logs/check-runs/20261116T003222Z-9b3548d7938c4e3eab0345dfe642198c.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 196.53746205900097,
+      "maxRssKiB": 321312,
+      "normalFormHashes": [
+        "414d617ad1a72f4708c312b09beea4c536170cbb497ced58bf85923626a08de7",
+        "568625d1839ac8e61c766f0280b413e464c12cc622698fe8d0b608aa323c09f0",
+        "9d4a159220386d0754a4c7b5b7cb87b91752203c2cfb8a7c8cb6332bf3798fe3"
+      ]
+    },
+    "unit": {
+      "target": "native_relative_unit.lp",
+      "expectedOutcome": "passed-fresh",
+      "expectedInputs": {
+        "emdash3_2.lp": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+        "native_relative_arrow_maps.lp": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0",
+        "native_relative_comparison_base.lp": "32e3e0cb4011878db0288a2b27057d5b0aa40c7af726c4dd1b0fb9ed9c1f5e73",
+        "native_relative_unit.lp": "4741b77b16261d7a0d5f2d6a9ede1eb99b41f96049548a1f9467ffb6fdd4a6ec"
+      },
+      "receipt": "logs/check-runs/20261116T005928Z-171ed3c3a1f94771a3587849a8152035.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 215.83802445500623,
+      "maxRssKiB": 315644
+    },
+    "prewhisker-before": {
+      "target": "native_prewhisker_reference.lp",
+      "expectedOutcome": "failed",
+      "expectedInputs": {
+        "emdash3_2.lp": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_prewhisker_reference.lp": "97293b75a88f4bb304534620dd39c2c0dfd0948656692a26c01ecd328b36c3aa"
+      },
+      "receipt": "logs/check-runs/20261116T010307Z-83322ea5469045098b348f73e69c7589.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 257.0207887139986,
+      "maxRssKiB": 313712,
+      "failureContains": [
+        "The proof is not finished:",
+        "1. @hom_postcomp_func D B G"
+      ]
+    },
+    "qualification": {
+      "target": "native_negative_index_qualification.lp",
+      "expectedOutcome": "passed-fresh",
+      "expectedInputs": {
+        "emdash3_2.lp": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_negative_index_generic.lp": "f85de0af6e78a3f56fa4632e9906c4aba29c7faf2a9f6ac6ae246d45f93d5032",
+        "native_negative_index_qualification.lp": "77979b55899ac5799223279ed3af963cef4ed19ed6ab23260bd481b5b34d2742",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_prewhisker_reference_base.lp": "02604066d9fd6ec29c557d088afbea8eb2873a4c3c8ac34f0a878f10622b8971",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+        "native_relative_arrow_maps.lp": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0",
+        "native_relative_comparison_base.lp": "32e3e0cb4011878db0288a2b27057d5b0aa40c7af726c4dd1b0fb9ed9c1f5e73",
+        "native_relative_unit.lp": "4741b77b16261d7a0d5f2d6a9ede1eb99b41f96049548a1f9467ffb6fdd4a6ec"
+      },
+      "receipt": "logs/check-runs/20261116T010848Z-f13420c2b51d4c78b662fbfc47f7d3d6.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 378.8741851889645,
+      "maxRssKiB": 327016
+    }
+  },
+  "programSuffixes": {
+    "native_prewhisker_reference_base.lp": "\n",
+    "native_relative_comparison_base.lp": "\n"
+  }
+}

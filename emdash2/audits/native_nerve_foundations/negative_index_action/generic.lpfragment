@@ -1,0 +1,43 @@
+/* Whole negative-index construction from an existing ordinary transformation.
+   This is generic; the native comparison must still be constructed/identified. */
+require open emdash.emdash3_2;
+
+symbol native_negative_index_from_transf [J D : Cat]
+ (F G : τ (Functor J D)) (chi : τ (@Transf J D F G)) (t : τ (Obj J))
+ : τ (@Functord (TotalOp_cat J)
+    (@hom_ (TotalOp_cat J) (TotalOp_cat J) (@id_func (TotalOp_cat J)) t)
+    (@hom_ (TotalOp_cat D) (TotalOp_cat J) (@TotalOp_func J D F) (fapp0 G t)))
+≔ @tapp1_at_transf (TotalOp_cat J) (TotalOp_cat D)
+    (@TotalOp_func J D G) (@TotalOp_func J D F) t
+    (@TotalOp_transf J D F G chi);
+
+/* Whole h-component: total duality selects the original post/left action. */
+assert [J D : Cat] (F G : τ (Functor J D))
+ (chi : τ (@Transf J D F G)) (t h : τ (Obj J)) ⊢
+ @tapp0_fapp0 (TotalOp_cat J) Cat_cart
+    (@hom_ (TotalOp_cat J) (TotalOp_cat J) (@id_func (TotalOp_cat J)) t)
+    (@hom_ (TotalOp_cat D) (TotalOp_cat J) (@TotalOp_func J D F) (fapp0 G t)) h
+    (@native_negative_index_from_transf J D F G chi t)
+ ≡ @TotalOp_func (Hom_cat J h t) (Hom_cat D (fapp0 F h) (fapp0 G t))
+    (@tapp1_post_endpoint_func J D F G chi h t);
+
+/* The actual identity transformation recovers ordinary functor Hom action. */
+assert [J D : Cat] (F : τ (Functor J D)) (t : τ (Obj J)) ⊢
+ @native_negative_index_from_transf J D F F (@id (Functor_cat J D) F) t
+ ≡ @fapp1_at_transf (TotalOp_cat J) (TotalOp_cat D) (@TotalOp_func J D F) t;
+
+/* A general comparison is not silently made into an identity. */
+assertnot [J D : Cat] (F : τ (Functor J D))
+ (chi : τ (@Transf J D F F)) (t h : τ (Obj J)) ⊢
+ @eq_refl
+    (Functor (TotalOp_cat (Hom_cat J h t))
+      (TotalOp_cat (Hom_cat D (fapp0 F h) (fapp0 F t))))
+    (@TotalOp_func (Hom_cat J h t) (Hom_cat D (fapp0 F h) (fapp0 F t))
+      (@tapp1_post_endpoint_func J D F F chi h t))
+ : τ (@=
+    (Functor (TotalOp_cat (Hom_cat J h t))
+      (TotalOp_cat (Hom_cat D (fapp0 F h) (fapp0 F t))))
+    (@TotalOp_func (Hom_cat J h t) (Hom_cat D (fapp0 F h) (fapp0 F t))
+      (@tapp1_post_endpoint_func J D F F chi h t))
+    (@TotalOp_func (Hom_cat J h t) (Hom_cat D (fapp0 F h) (fapp0 F t))
+      (@fapp1_func J D F h t)));

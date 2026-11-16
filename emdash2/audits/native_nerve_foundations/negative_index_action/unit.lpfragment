@@ -1,0 +1,29 @@
+/* Unit observation for the derived relative-arrow inclusion.
+   The proof is the existing generic strict functor law, specialized after typing. */
+require open emdash.native_relative_comparison_base;
+
+symbol native_relative_inclusion_unit_path [A B D : Cat]
+ (F : τ (Functor A D)) (G : τ (Functor B D))
+ (a : τ (Obj A)) (b : τ (Obj B)) (h : τ (Hom D (fapp0 F a) (fapp0 G b)))
+ : τ (@= (Hom (@LaxArrow_cat D)
+    (@lax_edge D (fapp0 F a) (fapp0 G b) h)
+    (@lax_edge D (fapp0 F a) (fapp0 G b) h))
+    (@fapp1_fapp0 (@native_relative_arrow_cat A B D F G) (@LaxArrow_cat D)
+      (@native_relative_arrow_inclusion A B D F G)
+      (@native_relative_arrow_obj A B D F G a b h)
+      (@native_relative_arrow_obj A B D F G a b h)
+      (@id (@native_relative_arrow_cat A B D F G)
+        (@native_relative_arrow_obj A B D F G a b h)))
+    (@id (@LaxArrow_cat D) (@lax_edge D (fapp0 F a) (fapp0 G b) h)))
+≔ @fapp1_id_path (@native_relative_arrow_cat A B D F G) (@LaxArrow_cat D)
+    (@native_relative_arrow_inclusion A B D F G)
+    (@native_relative_arrow_obj A B D F G a b h);
+
+assert [A B D : Cat] (F : τ (Functor A D)) (G : τ (Functor B D))
+ (a : τ (Obj A)) (b : τ (Obj B)) (h : τ (Hom D (fapp0 F a) (fapp0 G b))) ⊢
+ @fapp1_fapp0 (@native_relative_arrow_cat A B D F G) (@LaxArrow_cat D)
+    (@native_relative_arrow_inclusion A B D F G)
+    (@native_relative_arrow_obj A B D F G a b h)
+    (@native_relative_arrow_obj A B D F G a b h)
+    (@id (@native_relative_arrow_cat A B D F G) (@native_relative_arrow_obj A B D F G a b h))
+ ≡ @id (@LaxArrow_cat D) (@lax_edge D (fapp0 F a) (fapp0 G b) h);

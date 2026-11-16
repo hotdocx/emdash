@@ -1,0 +1,51 @@
+/* The comparison is the existing native universal transfor, precomposed
+   with the constructed relative-arrow inclusion; no comparison is supplied. */
+require open emdash.native_relative_arrow_maps;
+require open emdash.native_nerve_realization_review;
+
+symbol native_relative_left [A B D : Cat]
+ (F : τ (Functor A D)) (G : τ (Functor B D))
+ : τ (Functor (@native_relative_arrow_cat A B D F G) D)
+≔ @comp_cat_fapp0 (@native_relative_arrow_cat A B D F G) (@LaxArrow_cat D) D
+    (@cubical_src_func D) (@native_relative_arrow_inclusion A B D F G);
+
+symbol native_relative_right [A B D : Cat]
+ (F : τ (Functor A D)) (G : τ (Functor B D))
+ : τ (Functor (@native_relative_arrow_cat A B D F G) D)
+≔ @comp_cat_fapp0 (@native_relative_arrow_cat A B D F G) (@LaxArrow_cat D) D
+    (@cubical_tgt_func D) (@native_relative_arrow_inclusion A B D F G);
+
+symbol native_relative_comparison [A B D : Cat]
+ (F : τ (Functor A D)) (G : τ (Functor B D))
+ : τ (@Transf (@native_relative_arrow_cat A B D F G) D
+    (@native_relative_left A B D F G) (@native_relative_right A B D F G))
+≔ fapp0 (@comp_cat_con_fapp1_func (@native_relative_arrow_cat A B D F G)
+    (@LaxArrow_cat D) D (@native_relative_arrow_inclusion A B D F G)
+    (@cubical_src_func D) (@cubical_tgt_func D)) (@nerve_native_universal_transf D);
+
+assert [A B D : Cat] (F : τ (Functor A D)) (G : τ (Functor B D))
+ (a : τ (Obj A)) (b : τ (Obj B)) (h : τ (Hom D (fapp0 F a) (fapp0 G b))) ⊢
+ @tapp0_fapp0 (@native_relative_arrow_cat A B D F G) D
+    (@native_relative_left A B D F G) (@native_relative_right A B D F G)
+    (@native_relative_arrow_obj A B D F G a b h) (@native_relative_comparison A B D F G)
+ ≡ h;
+
+assert [A B D : Cat] (F : τ (Functor A D)) (G : τ (Functor B D))
+ (a0 a1 : τ (Obj A)) (b0 b1 : τ (Obj B))
+ (h0 : τ (Hom D (fapp0 F a0) (fapp0 G b0)))
+ (h1 : τ (Hom D (fapp0 F a1) (fapp0 G b1)))
+ (p : τ (Hom A a0 a1)) (q : τ (Hom B b0 b1))
+ (theta : τ (Hom (Hom_cat D (fapp0 F a0) (fapp0 G b1))
+    (@comp_fapp0 D (fapp0 F a0) (fapp0 G b0) (fapp0 G b1)
+      (@fapp1_fapp0 B D G b0 b1 q) h0)
+    (@comp_fapp0 D (fapp0 F a0) (fapp0 F a1) (fapp0 G b1)
+      h1 (@fapp1_fapp0 A D F a0 a1 p)))) ⊢
+ @tapp1_post_laxity_cell (@native_relative_arrow_cat A B D F G) D
+    (@native_relative_left A B D F G) (@native_relative_right A B D F G)
+    (@native_relative_comparison A B D F G)
+    (@native_relative_arrow_obj A B D F G a0 b0 h0)
+    (@native_relative_arrow_obj A B D F G a0 b0 h0)
+    (@native_relative_arrow_obj A B D F G a1 b1 h1)
+    (@native_relative_arrow_map A B D F G a0 a1 b0 b1 h0 h1 p q theta)
+    (@id (@native_relative_arrow_cat A B D F G) (@native_relative_arrow_obj A B D F G a0 b0 h0))
+ ≡ theta;
