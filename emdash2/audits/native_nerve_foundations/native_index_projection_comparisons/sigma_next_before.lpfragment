@@ -1,0 +1,12 @@
+// Keep the first Hom owner; refine its recursive next action.
+rule @fapp1_func _ _ (@fapp1_func _ _ (@Sigma_proj1_func $K $E) (Struct_sigma $x $u) (Struct_sigma $y $v))
+      (Struct_sigma $p $a) (Struct_sigma $q $b)
+  ↪ @fapp1_func (Hom_cat (@Sigma_cat $K $E) (Struct_sigma $x $u) (Struct_sigma $y $v)) (Hom_cat $K $x $y)
+      (@TotalOp_func
+      (@Sigma_cat (TotalOp_cat (Hom_cat $K $x $y))
+        (@TotalOp_catd (Op_cat (Hom_cat $K $x $y))
+          (@homd_ $K $E $E (@id_funcd $K $E) $x $u $y $v)))
+      (TotalOp_cat (Hom_cat $K $x $y))
+      (@Sigma_proj1_func (TotalOp_cat (Hom_cat $K $x $y))
+        (@TotalOp_catd (Op_cat (Hom_cat $K $x $y))
+          (@homd_ $K $E $E (@id_funcd $K $E) $x $u $y $v)))) (Struct_sigma $p $a) (Struct_sigma $q $b);

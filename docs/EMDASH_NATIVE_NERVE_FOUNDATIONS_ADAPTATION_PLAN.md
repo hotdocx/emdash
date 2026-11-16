@@ -13,6 +13,21 @@ Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
 Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
+NF structural-completion review, 2026-11-16: the [projection audit](../emdash2/audits/native_nerve_foundations/native_index_projection_comparisons/README.md)
+derives arbitrary-arrow Sigma base projection and unit laws from the existing
+whole comparison on the unchanged core (87.200s). An owner-position runtime
+completion passes whole/capped, unit, constructor, constant-family and
+noncollapse observations, but the actual native consumer still fails with
+exactly the same five boundary constraints (153.672s). That generic runtime
+extension remains unselected; it must not be treated as a reconstruction
+repair. Continue by completing the existing whole moving-frame and target
+higher-action contracts, then U_t's canonical higher beta through the actual
+Sigma fibre projection. The moving-source pair formula is already proved;
+its computational exposure and target compatibility remain open. This route
+uses no operational equality or independently supplied laxity arguments and
+does not assume the recursive nerve equivalences. The selected core/native
+owner and their 582-input coupled qualification are unchanged.
+
 NF native-index action boundary, 2026-11-16: the [actual-carrier continuation](../emdash2/audits/native_nerve_foundations/native_negative_index_action/README.md)
 checks the image of canonical Sigma transport through the existing whole
 comparison; its readback retains `(h, fdapp1_int_cell(FF,h,id_b))` for general

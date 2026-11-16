@@ -1,0 +1,33 @@
+/* Observe the proven source-pair equation through the existing base functor. */
+require open emdash.native_index_source_frame_paths;
+
+symbol native_index_source_base_path [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (A : τ (Hom (Hom_cat C x x1) a a1))
+ : τ (@= (Obj (TotalOp_cat (Hom_cat C y y1)))
+    (@fapp0 _ _ (@Sigma_proj1_func (TotalOp_cat (Hom_cat C y y1))
+      (@native_index_inner_family C x y x1 y1 u v a1))
+      (@native_index_moving_source C x y x1 y1 u v a a1 b alpha A)) b)
+≔ @eq_ap
+    (Obj (@Sigma_cat (TotalOp_cat (Hom_cat C y y1)) (@native_index_inner_family C x y x1 y1 u v a1)))
+    (Obj (TotalOp_cat (Hom_cat C y y1)))
+    (λ z : τ (Obj (@Sigma_cat (TotalOp_cat (Hom_cat C y y1)) (@native_index_inner_family C x y x1 y1 u v a1))),
+      @fapp0 _ _ (@Sigma_proj1_func (TotalOp_cat (Hom_cat C y y1))
+        (@native_index_inner_family C x y x1 y1 u v a1)) z)
+    _ _ (@native_index_source_pair_path C x y x1 y1 u v a a1 b alpha A);
+
+assert [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a a1 : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (A : τ (Hom (Hom_cat C x x1) a a1)) ⊢
+ @eq_refl (Obj (TotalOp_cat (Hom_cat C y y1)))
+    (@fapp0 _ _ (@Sigma_proj1_func (TotalOp_cat (Hom_cat C y y1))
+      (@native_index_inner_family C x y x1 y1 u v a1))
+      (@native_index_moving_source C x y x1 y1 u v a a1 b alpha A))
+ : τ (@= (Obj (TotalOp_cat (Hom_cat C y y1)))
+    (@fapp0 _ _ (@Sigma_proj1_func (TotalOp_cat (Hom_cat C y y1))
+      (@native_index_inner_family C x y x1 y1 u v a1))
+      (@native_index_moving_source C x y x1 y1 u v a a1 b alpha A)) b);

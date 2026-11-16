@@ -1,0 +1,31 @@
+{
+  "baseline": "20261116T062223Z-7692e95764d74bcdaa2455416d3191b3",
+  "candidate": "20261116T063551Z-8c97a30537e34bc5bc0db807cabcd6b2",
+  "baselineWarnings": {
+    "replaceable pattern variable": 176,
+    "unjoinable critical pair": 2109
+  },
+  "candidateWarnings": {
+    "replaceable pattern variable": 178,
+    "unjoinable critical pair": 2125
+  },
+  "addedFamilies": [
+    {
+      "heads": [
+        "fapp1_fapp0",
+        "fapp1_fapp0"
+      ],
+      "count": 15
+    },
+    {
+      "heads": [
+        "Sigma_cat",
+        "fapp1_fapp0"
+      ],
+      "count": 1
+    }
+  ],
+  "removedFamilies": [],
+  "parserIssues": {},
+  "scope": "Unselected candidate only. Whole/capped, higher-unit, stable-constructor, constant-family and typed wrong-arrow observations pass. Coupled interaction review still required."
+}

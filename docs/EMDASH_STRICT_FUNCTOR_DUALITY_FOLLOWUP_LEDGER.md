@@ -8,6 +8,14 @@ History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER
 
 ## Current boundary
 
+NF structural-completion review, 2026-11-16: the [projection audit](../emdash2/audits/native_nerve_foundations/native_index_projection_comparisons/README.md)
+proves generic point/unit consequences, but its runtime candidate leaves the
+actual native boundary constraints unchanged and remains unselected. The
+next task is whole moving-frame/target-action compatibility and U_t's higher
+beta on the original Sigma fibre, without operational proof arguments. See
+the adaptation plan for the exact qualification boundary; reconstruction,
+degeneracies and production integration are not closed.
+
 NF native-index action boundary, 2026-11-16: the [actual-carrier continuation](../emdash2/audits/native_nerve_foundations/native_negative_index_action/README.md)
 checks the image of canonical Sigma transport through the existing whole
 comparison; its readback retains `(h, fdapp1_int_cell(FF,h,id_b))` for general

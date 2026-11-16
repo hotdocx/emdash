@@ -496,6 +496,17 @@ unreduced printed residual.
 
 ### Selected primitive boundary
 
+Review, 2026-11-16: [the projection experiment](../emdash2/audits/native_nerve_foundations/native_index_projection_comparisons/README.md)
+shows that a locally valid generic Sigma projection extension leaves the
+native higher-cell admission constraints unchanged. It remains unselected.
+Complete the existing native moving-frame and target higher-action contracts
+at their whole owners, then the U_t higher beta returning the original Sigma
+fibre cell. The source-pair formula already has an independent proof; do not
+confuse that proof with automatic computation under its projections. This
+completion may use explicitly declared structural compatibility, within the
+selected boundary below, without adding proof arguments to operational data
+or assuming the dimension-recursive nerve comparison itself.
+
 User clarification, 2026-11-15: generic higher-action coherence and a whole
 native negative-index internalization may be declared core interfaces with
 projection ladders. Operational data must not acquire equality-proof or

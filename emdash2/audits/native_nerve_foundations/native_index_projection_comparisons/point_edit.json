@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "baseSha256": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+  "candidateSha256": "b13734005ab9eccb4fe753bd555524aeadf4fa11c1b4e78455c51ed33509c80b",
+  "anchor": "// Structured-arrow projection: pi_1[(p,alpha)] = p.",
+  "insert": "sigma_point_candidate.lpfragment"
+}
