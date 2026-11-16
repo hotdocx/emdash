@@ -1,0 +1,16 @@
+[
+  {
+    "file": "emdash3_2.lp",
+    "anchor": "// Capped projection of the preceding whole mapped-arrow comparison.",
+    "insert": "prewhisker_postcomp_view.lpfragment",
+    "baseSha256": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+    "candidateSha256": "6c5546c7d1b442a72c4deebe6dc9c85fc029067c3a2798b194e0e1ad1ec37503"
+  },
+  {
+    "file": "emdash3_2.lp",
+    "anchor": "// Whole strict-functor action with an already blended postcomposition map.",
+    "insert": "prewhisker_context_view.lpfragment",
+    "baseSha256": "6c5546c7d1b442a72c4deebe6dc9c85fc029067c3a2798b194e0e1ad1ec37503",
+    "candidateSha256": "0cb0bf14a17255594d4840e332b37954afaeca080ac573c6f0a38342b6a4c614"
+  }
+]

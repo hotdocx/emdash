@@ -1,0 +1,48 @@
+/* The generic whole and capped prewhiskering computations. */
+require open emdash.native_prewhisker_view_controls;
+
+assert [K B D : Cat] (H : τ (Functor K B)) (F G : τ (Functor B D))
+ (epsilon : τ (@Transf B D F G)) (X Y Z : τ (Obj K)) (g : τ (Hom K Y Z)) ⊢
+ @eq_refl (@Transf (Hom_cat K X Y) (Hom_cat D (fapp0 F (fapp0 H X)) (fapp0 G (fapp0 H Z)))
+    (@functord_transport_lhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ D K (@comp_cat_fapp0 K B D G H) (fapp0 F (fapp0 H X)))
+      (@tapp1_at_transf K D (@comp_cat_fapp0 K B D F H) (@comp_cat_fapp0 K B D G H) X
+        (@native_ordinary_prewhisker K B D H F G epsilon)) Y Z g)
+    (@functord_transport_rhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ D K (@comp_cat_fapp0 K B D G H) (fapp0 F (fapp0 H X)))
+      (@tapp1_at_transf K D (@comp_cat_fapp0 K B D F H) (@comp_cat_fapp0 K B D G H) X
+        (@native_ordinary_prewhisker K B D H F G epsilon)) Y Z g)) (@tapp1_post_laxity_transf K D (@comp_cat_fapp0 K B D F H) (@comp_cat_fapp0 K B D G H)
+    (@native_ordinary_prewhisker K B D H F G epsilon) X Y Z g)
+ : τ (@= (@Transf (Hom_cat K X Y) (Hom_cat D (fapp0 F (fapp0 H X)) (fapp0 G (fapp0 H Z)))
+    (@functord_transport_lhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ D K (@comp_cat_fapp0 K B D G H) (fapp0 F (fapp0 H X)))
+      (@tapp1_at_transf K D (@comp_cat_fapp0 K B D F H) (@comp_cat_fapp0 K B D G H) X
+        (@native_ordinary_prewhisker K B D H F G epsilon)) Y Z g)
+    (@functord_transport_rhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ D K (@comp_cat_fapp0 K B D G H) (fapp0 F (fapp0 H X)))
+      (@tapp1_at_transf K D (@comp_cat_fapp0 K B D F H) (@comp_cat_fapp0 K B D G H) X
+        (@native_ordinary_prewhisker K B D H F G epsilon)) Y Z g)) (@tapp1_post_laxity_transf K D (@comp_cat_fapp0 K B D F H) (@comp_cat_fapp0 K B D G H)
+    (@native_ordinary_prewhisker K B D H F G epsilon) X Y Z g) (@native_ordinary_prewhisker_laxity_reference K B D H F G epsilon X Y Z g));
+
+assert [K B D : Cat] (H : τ (Functor K B)) (F G : τ (Functor B D))
+ (epsilon : τ (@Transf B D F G)) (X Y Z : τ (Obj K))
+ (g : τ (Hom K Y Z)) (f : τ (Hom K X Y)) ⊢
+ @tapp1_post_laxity_cell K D (@comp_cat_fapp0 K B D F H) (@comp_cat_fapp0 K B D G H)
+    (@native_ordinary_prewhisker K B D H F G epsilon) X Y Z g f
+ ≡ @tapp0_fapp0 (Hom_cat K X Y)
+    (Hom_cat D (fapp0 F (fapp0 H X)) (fapp0 G (fapp0 H Z))) _ _ f
+    (@native_ordinary_prewhisker_laxity_actual K B D H F G epsilon X Y Z g);
+
+assert [K B D : Cat] (H : τ (Functor K B)) (F G : τ (Functor B D))
+ (epsilon : τ (@Transf B D F G)) (X Y : τ (Obj K)) (p : τ (Hom K X Y)) ⊢
+ @native_whisker_laxity K D (@comp_cat_fapp0 K B D F H) (@comp_cat_fapp0 K B D G H)
+    (@native_ordinary_prewhisker K B D H F G epsilon) X Y p
+ ≡ @native_whisker_laxity B D F G epsilon (fapp0 H X) (fapp0 H Y) (@fapp1_fapp0 K B H X Y p);
+
+/* Actual identity prewhiskering overlaps with the unchanged constructor cut. */
+assert [B D : Cat] (F G : τ (Functor B D))
+ (epsilon : τ (@Transf B D F G)) (X Y Z : τ (Obj B))
+ (g : τ (Hom B Y Z)) (f : τ (Hom B X Y)) ⊢
+ @tapp1_post_laxity_cell B D F G
+    (@native_ordinary_prewhisker B B D (@id_func B) F G epsilon) X Y Z g f
+ ≡ @tapp1_post_laxity_cell B D F G epsilon X Y Z g f;

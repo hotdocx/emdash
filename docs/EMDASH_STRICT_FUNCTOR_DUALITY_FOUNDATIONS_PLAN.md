@@ -24,9 +24,32 @@ degeneracies, production/frontend promotion and final integration remain open.
 
 The [fixed-square boundary experiment](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/native_index_boundary/README.md)
 checks a whole component at a fixed native square, but does not repair the
-original higher reconstruction. Its rules remain unselected. The whole native
-negative-index map U_t recorded there remains required; the PathOut-cone
-continuation below supplies a separate whole-data input for tracing the graph.
+original higher reconstruction. Its rules remain unselected. The structural
+whole native U_t interface and fixed-square ladder are qualified below; its
+varying-square action and the original higher reconstruction remain required.
+The PathOut-cone continuation supplies a separate whole-data input for tracing
+the graph.
+
+NF structural native index, 2026-11-16: the [direct whole native-index audit](../emdash2/audits/native_nerve_foundations/native_negative_index_core/README.md)
+implements the user-selected structural U_t constructor over the existing
+whole Homd/total-family source and target. Its index conversion is defined,
+and the entire forward interpretation returns U_t by typed reflexivity.
+The variable-target component, original-filler recovery and both lower
+projection orders pass; an independently typed changed-filler control passes
+at the same actual carrier. No operational equality or supplied laxity
+argument is added. The 11-input local scope passes in 76.485s / 346,372 KiB.
+The 582-input coupled scope passes in 406.287s / 1,494,936 KiB at 2GiB,
+retaining all 577 prior inputs, all 13 printed normal forms and every warning
+inventory. Only the native owner changes among shared sources; the core is
+unchanged. This qualifies the structural interface and fixed-square ladder,
+not the original varying-square reconstruction. The unchanged original
+moving target still fails at its imported higher-tail equation (145.441s,
+3GiB profile). Full normalization reaches the higher Hom action of
+sigma_map_func(U_t); no tapp0 component of U_t remains. Next resolve that
+actual higher consumer and the required varying-square computation, rather
+than removing an unimplicated component guard. The [auxiliary prewhiskering candidates](../emdash2/audits/native_nerve_foundations/prewhisker_action/README.md)
+remain unselected and are not prerequisites for this authorized structural
+route. Degeneracies and production/frontend integration remain open.
 
 NF whole negative-index template, 2026-11-16: the [whole-template and relative-arrow audit](../emdash2/audits/native_nerve_foundations/negative_index_action/README.md)
 constructs Uχ(t) from an existing whole transformation by total duality and

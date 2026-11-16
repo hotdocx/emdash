@@ -1,0 +1,158 @@
+{
+  "receipt": "20261116T025723Z-d090a9aa314b40d19220012a907343bb",
+  "normalFormSha256": "01ad0ff82f74c259db777e72b3b65c7ed33baa3f99378a0f6a7ab1cf07260571",
+  "normalFormBytes": 1047700,
+  "tapp0Count": 0,
+  "nativeIndexCount": 1,
+  "nativeIndexAncestors": [
+    {
+      "head": "@fapp1_fapp0",
+      "characters": 409704,
+      "sha256": "e66bbb900cc99a6e135a8c83a2112c7cb7615eba382986b281f56b0424f8c04e",
+      "arguments": [
+        {
+          "position": 1,
+          "characters": 35272,
+          "prefix": "(CoAbove2_cat (Op_cat (@Sigma_cat (CoAbove2_cat (Op_cat (@Sigma_cat (Hom_cat C x x2) (@TotalOp_catd (CoAbove2_cat (Hom_cat C x x2)) (@hom_con (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@Struct_sigma (Obj C) (\u03bb k, Obj (Hom_ca",
+          "containsNativeIndex": false
+        },
+        {
+          "position": 2,
+          "characters": 277,
+          "prefix": "(CoAbove2_cat (Op_cat (@Sigma_cat (CoAbove2_cat (Op_cat (Hom_cat C y y2))) (@TotalOp_catd (Op_cat (Hom_cat C y y2)) (@hom_con (Hom_cat C x y2) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x x2 a2 v) (Hom_cat C y y2) (@hom_precomp_along_func C C (i",
+          "containsNativeIndex": false
+        },
+        {
+          "position": 3,
+          "characters": 5505,
+          "prefix": "(@fapp1_func (@Sigma_cat (CoAbove2_cat (Op_cat (@Sigma_cat (CoAbove2_cat (Op_cat C)) (@TotalOp_catd (Op_cat C) (@comp_fapp0 Cat_cat (Op_cat C) (Functor_cart_cat C Cat_cart) Cat_cart (Sigma_coeff_func C) (@hom_int C C (id Cat_cat C))))))) (@comp_fapp0",
+          "containsNativeIndex": false
+        },
+        {
+          "position": 4,
+          "characters": 138943,
+          "prefix": "(@hom_precomp_along_fapp0 (CoAbove2_cat (Op_cat (@Sigma_cat (Hom_cat C x x2) (@TotalOp_catd (CoAbove2_cat (Hom_cat C x x2)) (@hom_con (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@Struct_sigma (Obj C) (\u03bb k, Obj (Hom_cat C x k)",
+          "containsNativeIndex": false
+        },
+        {
+          "position": 5,
+          "characters": 6603,
+          "prefix": "(@Struct_sigma (Obj (@Sigma_cat (Hom_cat C x x2) (@TotalOp_catd (CoAbove2_cat (Hom_cat C x x2)) (@hom_con (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@Struct_sigma (Obj C) (\u03bb k, Obj (Hom_cat C x k)) y u) (CoAbove2_cat (Op_cat",
+          "containsNativeIndex": false
+        },
+        {
+          "position": 6,
+          "characters": 223086,
+          "prefix": "(@fapp1_fapp0 (@Sigma_cat (CoAbove2_cat (Op_cat (@Sigma_cat (Hom_cat C x x2) (@TotalOp_catd (CoAbove2_cat (Hom_cat C x x2)) (@hom_con (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@Struct_sigma (Obj C) (\u03bb k, Obj (Hom_cat C x k)",
+          "containsNativeIndex": true
+        }
+      ]
+    },
+    {
+      "head": "@fapp1_fapp0",
+      "characters": 223084,
+      "sha256": "135a4aadda7b75bb2b3cc01b1edfd74f798167a006d4a8395aedd63b76493361",
+      "arguments": [
+        {
+          "position": 1,
+          "characters": 18757,
+          "prefix": "(@Sigma_cat (CoAbove2_cat (Op_cat (@Sigma_cat (Hom_cat C x x2) (@TotalOp_catd (CoAbove2_cat (Hom_cat C x x2)) (@hom_con (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@Struct_sigma (Obj C) (\u03bb k, Obj (Hom_cat C x k)) y u) (CoAbov",
+          "containsNativeIndex": false
+        },
+        {
+          "position": 2,
+          "characters": 17351,
+          "prefix": "(@Sigma_cat (CoAbove2_cat (Op_cat (@Sigma_cat (Hom_cat C x x2) (@TotalOp_catd (CoAbove2_cat (Hom_cat C x x2)) (@hom_con (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@Struct_sigma (Obj C) (\u03bb k, Obj (Hom_cat C x k)) y u) (CoAbov",
+          "containsNativeIndex": false
+        },
+        {
+          "position": 3,
+          "characters": 33254,
+          "prefix": "(@sigma_map_func (CoAbove2_cat (Op_cat (@Sigma_cat (Hom_cat C x x2) (@TotalOp_catd (CoAbove2_cat (Hom_cat C x x2)) (@hom_con (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@Struct_sigma (Obj C) (\u03bb k, Obj (Hom_cat C x k)) y u) (C",
+          "containsNativeIndex": true
+        },
+        {
+          "position": 4,
+          "characters": 12471,
+          "prefix": "(@Struct_sigma (Obj (@Sigma_cat (Hom_cat C x x2) (@TotalOp_catd (CoAbove2_cat (Hom_cat C x x2)) (@hom_con (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@Struct_sigma (Obj C) (\u03bb k, Obj (Hom_cat C x k)) y u) (CoAbove2_cat (Op_cat",
+          "containsNativeIndex": false
+        },
+        {
+          "position": 5,
+          "characters": 86364,
+          "prefix": "(@hom_precomp_along_fapp0 (CoAbove2_cat (Op_cat (@Sigma_cat (Hom_cat C x x2) (@TotalOp_catd (CoAbove2_cat (Hom_cat C x x2)) (@hom_con (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@Struct_sigma (Obj C) (\u03bb k, Obj (Hom_cat C x k)",
+          "containsNativeIndex": false
+        },
+        {
+          "position": 6,
+          "characters": 54869,
+          "prefix": "(@Struct_sigma (Obj (@Sigma_cat (CoAbove2_cat (Op_cat (Hom_cat (Hom_cat C x x2) a a2))) (@TotalOp_catd (Op_cat (Hom_cat (Hom_cat C x x2) a a2)) (@hom_con (CoAbove2_cat (Op_cat (@Sigma_cat (CoAbove2_cat (Op_cat (Hom_cat C y y2))) (@TotalOp_catd (Op_ca",
+          "containsNativeIndex": false
+        }
+      ]
+    },
+    {
+      "head": "@sigma_map_func",
+      "characters": 33252,
+      "sha256": "9d94ddc1455afe26133aa58ac7d903c30d4af9f4259e842468d0021f60580164",
+      "arguments": [
+        {
+          "position": 1,
+          "characters": 3656,
+          "prefix": "(CoAbove2_cat (Op_cat (@Sigma_cat (Hom_cat C x x2) (@TotalOp_catd (CoAbove2_cat (Hom_cat C x x2)) (@hom_con (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@Struct_sigma (Obj C) (\u03bb k, Obj (Hom_cat C x k)) y u) (CoAbove2_cat (Op_c",
+          "containsNativeIndex": false
+        },
+        {
+          "position": 2,
+          "characters": 15087,
+          "prefix": "(@TotalOp_catd (Op_cat (@Sigma_cat (Hom_cat C x x2) (@TotalOp_catd (CoAbove2_cat (Hom_cat C x x2)) (@hom_con (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@Struct_sigma (Obj C) (\u03bb k, Obj (Hom_cat C x k)) y u) (CoAbove2_cat (Op_",
+          "containsNativeIndex": false
+        },
+        {
+          "position": 3,
+          "characters": 13676,
+          "prefix": "(@TotalOp_catd (Op_cat (@Sigma_cat (Hom_cat C x x2) (@TotalOp_catd (CoAbove2_cat (Hom_cat C x x2)) (@hom_con (CoAbove2_cat (Op_cat (@Sigma_cat C (@hom_ C C (id Cat_cat C) x)))) (@Struct_sigma (Obj C) (\u03bb k, Obj (Hom_cat C x k)) y u) (CoAbove2_cat (Op_",
+          "containsNativeIndex": false
+        },
+        {
+          "position": 4,
+          "characters": 814,
+          "prefix": "(@nerve_native_negative_index C (@Struct_sigma (Obj C) (\u03bb k, Obj (@Sigma_cat C (@hom_ C C (id Cat_cat C) k))) x (@Struct_sigma (Obj C) (\u03bb k, Obj (Hom_cat C x k)) y u)) (@Struct_sigma (Obj C) (\u03bb k, Obj (@Sigma_cat C (@hom_ C C (id Cat_cat C) k))) x2 (",
+          "containsNativeIndex": true
+        }
+      ]
+    },
+    {
+      "head": "@nerve_native_negative_index",
+      "characters": 812,
+      "sha256": "9dcf045da888fb32842fc20e2310bc990890b43b95f5330841521c4554333bc5",
+      "arguments": [
+        {
+          "position": 1,
+          "characters": 1,
+          "prefix": "C",
+          "containsNativeIndex": false
+        },
+        {
+          "position": 2,
+          "characters": 135,
+          "prefix": "(@Struct_sigma (Obj C) (\u03bb k, Obj (@Sigma_cat C (@hom_ C C (id Cat_cat C) k))) x (@Struct_sigma (Obj C) (\u03bb k, Obj (Hom_cat C x k)) y u))",
+          "containsNativeIndex": false
+        },
+        {
+          "position": 3,
+          "characters": 138,
+          "prefix": "(@Struct_sigma (Obj C) (\u03bb k, Obj (@Sigma_cat C (@hom_ C C (id Cat_cat C) k))) x2 (@Struct_sigma (Obj C) (\u03bb k, Obj (Hom_cat C x2 k)) y2 v))",
+          "containsNativeIndex": false
+        },
+        {
+          "position": 4,
+          "characters": 506,
+          "prefix": "(@Struct_sigma (Obj (Hom_cat C x x2)) (\u03bb k, Obj (@Sigma_cat (CoAbove2_cat (Op_cat (Hom_cat C y y2))) (@TotalOp_catd (Op_cat (Hom_cat C y y2)) (@hom_con (Hom_cat C x y2) (@hom_precomp_along_fapp0 C C (id Cat_cat C) y2 x x2 k v) (Hom_cat C y y2) (@hom_",
+          "containsNativeIndex": false
+        }
+      ]
+    }
+  ],
+  "finding": "Visible components have projected. The retained native index occurs as the displayed map of sigma_map_func under its higher Hom action. This is not evidence that the component rule was blocked by its coefficient guard."
+}

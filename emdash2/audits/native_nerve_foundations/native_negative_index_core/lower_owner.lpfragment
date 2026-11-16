@@ -1,0 +1,22 @@
+// Projection-order companions of the declared whole negative index above.
+// An early generic fold may already have selected either lower owner.
+// These clauses use the same component, with no independent cell data.
+// lhs-audit: keep 1 -- total-dual native source and its erased identity carrier.
+rule @fdapp1_int_hom_func (CoAbove2_cat (Op_cat $S)) _ _
+    (@tapp1_at_transf _ _ _ _
+      (Struct_sigma $x (Struct_sigma $y $u)) (@nerve_native_universal_transf $C))
+    (Struct_sigma $x (Struct_sigma $y $u))
+    (Struct_sigma $x1 (Struct_sigma $y1 $v))
+    (Struct_sigma $a (Struct_sigma $b $alpha))
+    (@id $S (Struct_sigma $x (Struct_sigma $y $u))) $t
+  ↪ @native_universal_square_hom_actual $C $x $y $x1 $y1 $u $v $a $b $alpha $t;
+
+// lhs-audit: keep 1 -- identical source guard for capped-first projection.
+rule @fdapp1_int_hom_fapp0 (CoAbove2_cat (Op_cat $S)) _ _
+    (@tapp1_at_transf _ _ _ _
+      (Struct_sigma $x (Struct_sigma $y $u)) (@nerve_native_universal_transf $C))
+    (Struct_sigma $x (Struct_sigma $y $u))
+    (Struct_sigma $x1 (Struct_sigma $y1 $v))
+    (Struct_sigma $a (Struct_sigma $b $alpha))
+    (@id $S (Struct_sigma $x (Struct_sigma $y $u))) $t $delta
+  ↪ @fapp0 _ _ (@native_universal_square_hom_actual $C $x $y $x1 $y1 $u $v $a $b $alpha $t) $delta;

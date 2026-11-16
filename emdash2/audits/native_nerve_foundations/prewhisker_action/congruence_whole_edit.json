@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "anchor": "// Ordinary postcomposition through the actual image F[g]. Keep both whole",
+  "insert": "postcomp_congruence_whole_before.lpfragment",
+  "baseSha256": "f8e1f545cab649bce3e641ca742b4349bc081ca91f515ea00bf6797bcc15c302",
+  "candidateSha256": "6c9b31c47afe5ebe3e51e11c39d2d667ae8a0a666a7390b9878ee7172e2a7c54"
+}

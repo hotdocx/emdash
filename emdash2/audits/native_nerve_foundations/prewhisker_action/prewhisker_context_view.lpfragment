@@ -1,0 +1,18 @@
+// The independently proved native_prewhisker_hom_context_path in a
+// whole outer-functor context. The measured extractor type retains these
+// bracketings; unification does not chain associativity with the inner view.
+// lhs-audit: keep Cat_cat -- comparison of complete ordinary functors.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _ $J
+      (@hom_postcomp_func $B $B0 (@id Cat_cat $B3) $Hx $Hy $Hz $image))
+    (@fapp1_func $K $B1 $H $x $y)
+  ≡ @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _ $J1 (@fapp1_func $K1 $B2 $H1 $x1 $z))
+    (@hom_postcomp_func $K2 $K3 (@id Cat_cat $K4) $x2 $y2 $z2 $g)
+  ↪ [ $B0 ≡ $B; $B1 ≡ $B; $B2 ≡ $B; $B3 ≡ $B;
+      $K1 ≡ $K; $K2 ≡ $K; $K3 ≡ $K; $K4 ≡ $K;
+      $H1 ≡ $H; $J1 ≡ $J;
+      $x1 ≡ $x; $x2 ≡ $x; $y2 ≡ $y; $z2 ≡ $z;
+      $Hx ≡ @fapp0 $K $B $H $x; $Hy ≡ @fapp0 $K $B $H $y;
+      $Hz ≡ @fapp0 $K $B $H $z;
+      $image ≡ @fapp1_fapp0 $K $B $H $y $z $g ];

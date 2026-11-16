@@ -1,0 +1,21 @@
+/* The existing generic naturality facade stages the boundary before
+   specializing the whole relative-arrow inclusion. */
+require open emdash.native_relative_comparison_base;
+
+assert [A B D : Cat] (F : τ (Functor A D)) (G : τ (Functor B D))
+ (a0 a1 : τ (Obj A)) (b0 b1 : τ (Obj B))
+ (h0 : τ (Hom D (fapp0 F a0) (fapp0 G b0)))
+ (h1 : τ (Hom D (fapp0 F a1) (fapp0 G b1)))
+ (p : τ (Hom A a0 a1)) (q : τ (Hom B b0 b1))
+ (theta : τ (Hom (Hom_cat D (fapp0 F a0) (fapp0 G b1))
+    (@comp_fapp0 D (fapp0 F a0) (fapp0 G b0) (fapp0 G b1)
+      (@fapp1_fapp0 B D G b0 b1 q) h0)
+    (@comp_fapp0 D (fapp0 F a0) (fapp0 F a1) (fapp0 G b1)
+      h1 (@fapp1_fapp0 A D F a0 a1 p)))) ⊢
+ @native_whisker_laxity (@native_relative_arrow_cat A B D F G) D
+    (@native_relative_left A B D F G) (@native_relative_right A B D F G)
+    (@native_relative_comparison A B D F G)
+    (@native_relative_arrow_obj A B D F G a0 b0 h0)
+    (@native_relative_arrow_obj A B D F G a1 b1 h1)
+    (@native_relative_arrow_map A B D F G a0 a1 b0 b1 h0 h1 p q theta)
+ ≡ theta;

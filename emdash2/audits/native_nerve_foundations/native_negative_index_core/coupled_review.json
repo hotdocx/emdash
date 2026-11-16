@@ -1,0 +1,25 @@
+{
+  "baseline": "20261115T213803Z-89d2f5b3094140a6958f08a917f8ede1",
+  "candidate": "20261116T024156Z-abdc924298b24a939eed7b38f6aa9f96",
+  "baselineInputs": 577,
+  "candidateInputs": 582,
+  "missingBaselineInputs": [],
+  "changedSharedInputs": [
+    "native_nerve_realization_review.lp"
+  ],
+  "warningEquality": {
+    "categories": true,
+    "locations": true,
+    "term_heads": true,
+    "rule_families": true,
+    "parser_issues": true
+  },
+  "warningCounts": {
+    "replaceable pattern variable": 181,
+    "unjoinable critical pair": 3074
+  },
+  "normalFormsUnchanged": true,
+  "normalFormCount": 13,
+  "coreUnchanged": true,
+  "scope": "Structural native index, whole roundtrip and component/lower projections. Varying-square higher action is not established by this gate."
+}

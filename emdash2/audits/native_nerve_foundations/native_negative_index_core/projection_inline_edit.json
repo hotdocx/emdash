@@ -1,0 +1,7 @@
+{
+  "file": "native_nerve_realization_review.lp",
+  "anchor": "// Recover the actual directed filler through the intrinsic extraction ladder.",
+  "insert": "projections_inline_before.lpfragment",
+  "baseSha256": "7efb3902eca7b4defbb8015324b539a90dbb8b3b8a0fb07c7e67fa2184fffbec",
+  "candidateSha256": "6a1220419b4ef9ec9a1f9ec0095ce29f8b2df569b46d0b437ae28e6e8847307f"
+}

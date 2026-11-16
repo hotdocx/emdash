@@ -1,0 +1,53 @@
+/* Independent whole-functor proofs before any new comparison view. */
+require open emdash.native_postcomp_mapped_point;
+
+symbol native_prewhisker_postcomp_path [K B D : Cat]
+ (H : τ (Functor K B)) (G : τ (Functor B D))
+ (w : τ (Obj D)) (y z : τ (Obj K)) (g : τ (Hom K y z))
+ : τ (@= (Functor (Hom_cat D w (fapp0 G (fapp0 H y)))
+      (Hom_cat D w (fapp0 G (fapp0 H z))))
+    (@hom_postcomp_func D K (@comp_cat_fapp0 K B D G H) w y z g)
+    (@hom_postcomp_func D B G w (fapp0 H y) (fapp0 H z)
+      (@fapp1_fapp0 K B H y z g)))
+≔ @eq_trans _ _ _ _
+    (@native_postcomp_mapped_whole_path D K (@comp_cat_fapp0 K B D G H) w y z g)
+    (@eq_sym _ _ _ (@native_postcomp_mapped_whole_path D B G w
+      (fapp0 H y) (fapp0 H z) (@fapp1_fapp0 K B H y z g)));
+
+symbol native_prewhisker_hom_square_path [K B : Cat]
+ (H : τ (Functor K B)) (x y z : τ (Obj K)) (g : τ (Hom K y z))
+ : τ (@= (Functor (Hom_cat K x y) (Hom_cat B (fapp0 H x) (fapp0 H z)))
+    (@comp_cat_fapp0 (Hom_cat K x y) (Hom_cat B (fapp0 H x) (fapp0 H y))
+      (Hom_cat B (fapp0 H x) (fapp0 H z))
+      (@hom_postcomp_func B B (@id_func B) (fapp0 H x) (fapp0 H y) (fapp0 H z)
+        (@fapp1_fapp0 K B H y z g)) (@fapp1_func K B H x y))
+    (@comp_cat_fapp0 (Hom_cat K x y) (Hom_cat K x z)
+      (Hom_cat B (fapp0 H x) (fapp0 H z)) (@fapp1_func K B H x z)
+      (@hom_postcomp_func K K (@id_func K) x y z g)))
+≔ @eq_ap
+    (Functor (Hom_cat B (fapp0 H x) (fapp0 H y)) (Hom_cat B (fapp0 H x) (fapp0 H z)))
+    (Functor (Hom_cat K x y) (Hom_cat B (fapp0 H x) (fapp0 H z)))
+    (λ P : τ (Functor (Hom_cat B (fapp0 H x) (fapp0 H y)) (Hom_cat B (fapp0 H x) (fapp0 H z))),
+      @comp_cat_fapp0 (Hom_cat K x y) (Hom_cat B (fapp0 H x) (fapp0 H y))
+        (Hom_cat B (fapp0 H x) (fapp0 H z)) P (@fapp1_func K B H x y))
+    _ _ (@eq_sym _ _ _ (@native_postcomp_mapped_whole_path B K H (fapp0 H x) y z g));
+
+/* Compatibility survives an arbitrary whole outer functor J. */
+symbol native_prewhisker_hom_context_path [K B V : Cat]
+ (H : τ (Functor K B)) (x y z : τ (Obj K)) (g : τ (Hom K y z))
+ (J : τ (Functor (Hom_cat B (fapp0 H x) (fapp0 H z)) V))
+ : τ (@= (Functor (Hom_cat K x y) V)
+    (@comp_cat_fapp0 (Hom_cat K x y) (Hom_cat B (fapp0 H x) (fapp0 H y)) V
+      (@comp_cat_fapp0 (Hom_cat B (fapp0 H x) (fapp0 H y))
+        (Hom_cat B (fapp0 H x) (fapp0 H z)) V J
+        (@hom_postcomp_func B B (@id_func B) (fapp0 H x) (fapp0 H y) (fapp0 H z)
+          (@fapp1_fapp0 K B H y z g))) (@fapp1_func K B H x y))
+    (@comp_cat_fapp0 (Hom_cat K x y) (Hom_cat K x z) V
+      (@comp_cat_fapp0 (Hom_cat K x z) (Hom_cat B (fapp0 H x) (fapp0 H z)) V
+        J (@fapp1_func K B H x z)) (@hom_postcomp_func K K (@id_func K) x y z g)))
+≔ @eq_ap
+    (Functor (Hom_cat K x y) (Hom_cat B (fapp0 H x) (fapp0 H z)))
+    (Functor (Hom_cat K x y) V)
+    (λ P : τ (Functor (Hom_cat K x y) (Hom_cat B (fapp0 H x) (fapp0 H z))),
+      @comp_cat_fapp0 (Hom_cat K x y) (Hom_cat B (fapp0 H x) (fapp0 H z)) V J P)
+    _ _ (@native_prewhisker_hom_square_path K B H x y z g);

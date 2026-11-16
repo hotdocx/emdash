@@ -1,0 +1,8 @@
+{
+  "file": "emdash3_2.lp",
+  "anchor": "// Typed object-classifier views for the existing total-duality cell.",
+  "insert": "owner.lpfragment",
+  "baseSha256": "0cb0bf14a17255594d4840e332b37954afaeca080ac573c6f0a38342b6a4c614",
+  "candidateSha256": "70acc28f2bf4ae5fdc0506464c7b3ee0b37fdeb914c373032cbb054149e4f9da",
+  "insertSuffix": "\n\n"
+}

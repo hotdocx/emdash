@@ -1,0 +1,25 @@
+/* Selected structural native negative-index interface.
+   The whole source and target are the existing Homd/total-family owners.
+   No comparison, equation or independent laxity witness is an input. */
+symbol nerve_native_index_source [C : Cat]
+ (q r : τ (Obj (@LaxArrow_cat C))) (t : τ (Hom (@LaxArrow_cat C) q r))
+ : τ (Catd (TotalOp_cat (Hom_cat (@LaxArrow_cat C) q r)))
+≔ @native_uncurry_source (@LaxArrow_cat C)
+    (@hom_ (@LaxArrow_cat C) (@LaxArrow_cat C) (@id_func (@LaxArrow_cat C)) q)
+    q r (@id (@LaxArrow_cat C) q) t;
+
+symbol nerve_native_index_target [C : Cat]
+ (q r : τ (Obj (@LaxArrow_cat C))) (t : τ (Hom (@LaxArrow_cat C) q r))
+ : τ (Catd (TotalOp_cat (Hom_cat (@LaxArrow_cat C) q r)))
+≔ @native_uncurry_target (@LaxArrow_cat C)
+    (@hom_ (@LaxArrow_cat C) (@LaxArrow_cat C) (@id_func (@LaxArrow_cat C)) q)
+    (@hom_ C (@LaxArrow_cat C) (@cubical_tgt_func C) (fapp0 (@cubical_src_func C) q))
+    (@tapp1_at_transf (@LaxArrow_cat C) C (@cubical_src_func C) (@cubical_tgt_func C)
+      q (@nerve_native_universal_transf C)) q r (@id (@LaxArrow_cat C) q) t;
+
+// This is a declared whole constructor, not a derived theorem from Sigma beta.
+// Its h-component is the total dual of δ |-> R[δ] o alpha_h.
+injective symbol nerve_native_negative_index [C : Cat]
+ (q r : τ (Obj (@LaxArrow_cat C))) (t : τ (Hom (@LaxArrow_cat C) q r))
+ : τ (@Functord (TotalOp_cat (Hom_cat (@LaxArrow_cat C) q r))
+    (@nerve_native_index_source C q r t) (@nerve_native_index_target C q r t));

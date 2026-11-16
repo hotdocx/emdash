@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2.lp",
+  "replace": "postcomp_raw_before.lpfragment",
+  "with": "postcomp_raw_view.lpfragment",
+  "baseSha256": "eabfd569556d122a7f18b9d00775ea9335cbf3e4e51c58b1d2a2b5d45800978a",
+  "candidateSha256": "abc1afa93640ec5d2d295ec8e32156e9f5cbd0856f7a51b23bcbc4645bc4e1ab"
+}

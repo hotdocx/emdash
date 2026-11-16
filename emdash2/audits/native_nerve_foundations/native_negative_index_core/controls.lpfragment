@@ -1,0 +1,58 @@
+/* Actual native filler retention at one explicitly fixed carrier. */
+assert [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b))) ⊢
+ fapp0 (@tapp0_fapp0 (TotalOp_cat (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v))) Cat_cart
+    (@nerve_native_index_source C (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha))
+    (@nerve_native_index_target C (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha))
+    (@lax_square C x x1 y y1 u v a b alpha)
+    (@nerve_native_negative_index C (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha)))
+    (@id (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v)) (@lax_square C x x1 y y1 u v a b alpha))
+ : τ (Hom (Hom_cat C x y1)
+    (@hom_postcomp_fapp0 C (@LaxArrow_cat C) (@cubical_tgt_func C) x
+      (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha) u)
+    (fapp0 (@nerve_native_right_hom_func C (@lax_edge C x y u) (@lax_edge C x1 y1 v))
+      (@lax_square C x x1 y y1 u v a b alpha)));
+
+assert [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b))) ⊢
+ @nerve_postcomp_cell_view C (@LaxArrow_cat C) (@cubical_tgt_func C) x
+    (@lax_edge C x y u) (@lax_edge C x1 y1 v)
+    (@lax_square C x x1 y y1 u v a b alpha) u
+    (@hom_precomp_along_fapp0 C C (@id_func C) y1 x x1 a v) beta
+ : τ (Hom (Hom_cat C x y1)
+    (@hom_postcomp_fapp0 C (@LaxArrow_cat C) (@cubical_tgt_func C) x
+      (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha) u)
+    (fapp0 (@nerve_native_right_hom_func C (@lax_edge C x y u) (@lax_edge C x1 y1 v))
+      (@lax_square C x x1 y y1 u v a b alpha)));
+
+assertnot [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha beta : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b))) ⊢
+ @eq_refl (Hom (Hom_cat C x y1)
+    (@hom_postcomp_fapp0 C (@LaxArrow_cat C) (@cubical_tgt_func C) x
+      (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha) u)
+    (fapp0 (@nerve_native_right_hom_func C (@lax_edge C x y u) (@lax_edge C x1 y1 v))
+      (@lax_square C x x1 y y1 u v a b alpha))) (fapp0 (@tapp0_fapp0 (TotalOp_cat (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v))) Cat_cart
+    (@nerve_native_index_source C (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha))
+    (@nerve_native_index_target C (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha))
+    (@lax_square C x x1 y y1 u v a b alpha)
+    (@nerve_native_negative_index C (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha)))
+    (@id (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v)) (@lax_square C x x1 y y1 u v a b alpha)))
+ : τ (@= (Hom (Hom_cat C x y1)
+    (@hom_postcomp_fapp0 C (@LaxArrow_cat C) (@cubical_tgt_func C) x
+      (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha) u)
+    (fapp0 (@nerve_native_right_hom_func C (@lax_edge C x y u) (@lax_edge C x1 y1 v))
+      (@lax_square C x x1 y y1 u v a b alpha))) (fapp0 (@tapp0_fapp0 (TotalOp_cat (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v))) Cat_cart
+    (@nerve_native_index_source C (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha))
+    (@nerve_native_index_target C (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha))
+    (@lax_square C x x1 y y1 u v a b alpha)
+    (@nerve_native_negative_index C (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha)))
+    (@id (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v)) (@lax_square C x x1 y y1 u v a b alpha))) (@nerve_postcomp_cell_view C (@LaxArrow_cat C) (@cubical_tgt_func C) x
+    (@lax_edge C x y u) (@lax_edge C x1 y1 v)
+    (@lax_square C x x1 y y1 u v a b alpha) u
+    (@hom_precomp_along_fapp0 C C (@id_func C) y1 x x1 a v) beta));

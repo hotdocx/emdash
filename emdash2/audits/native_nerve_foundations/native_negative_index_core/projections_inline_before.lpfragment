@@ -1,0 +1,39 @@
+// Component of the declared whole negative-index map at a visible square.
+// The target t and its complete Hom action remain variable.
+rule @tapp0_fapp0 _ Cat_cart _ _
+    (Struct_sigma $a (Struct_sigma $b $alpha))
+    (@nerve_native_negative_index $C (Struct_sigma $x (Struct_sigma $y $u))
+      (Struct_sigma $x1 (Struct_sigma $y1 $v)) $t)
+  ↪ @TotalOp_func
+      (TotalOp_cat (@Fibre_cat _
+        (@nerve_native_index_source $C (@lax_edge $C $x $y $u) (@lax_edge $C $x1 $y1 $v) $t)
+        (@lax_square $C $x $x1 $y $y1 $u $v $a $b $alpha)))
+      (TotalOp_cat (@Fibre_cat _
+        (@nerve_native_index_target $C (@lax_edge $C $x $y $u) (@lax_edge $C $x1 $y1 $v) $t)
+        (@lax_square $C $x $x1 $y $y1 $u $v $a $b $alpha)))
+      (@native_universal_square_hom_actual $C $x $y $x1 $y1 $u $v $a $b $alpha $t);
+
+// Return the whole map through the existing index/total-family presentation.
+symbol nerve_native_intrinsic_index [C : Cat]
+ (q r : τ (Obj (@LaxArrow_cat C))) (t : τ (Hom (@LaxArrow_cat C) q r))
+ : τ (Obj (Hom_cat (Homd_index_cat (Hom_cat (@LaxArrow_cat C) q r))
+    (fapp0 (@homd_id_tgt_func (@LaxArrow_cat C)
+      (@hom_ (@LaxArrow_cat C) (@LaxArrow_cat C) (@id_func (@LaxArrow_cat C)) q)
+      q (@id (@LaxArrow_cat C) q) r) t)
+    (fapp0 (@homd_ff_tgt_func (@LaxArrow_cat C)
+      (@hom_ (@LaxArrow_cat C) (@LaxArrow_cat C) (@id_func (@LaxArrow_cat C)) q)
+      (@hom_ C (@LaxArrow_cat C) (@cubical_tgt_func C) (fapp0 (@cubical_src_func C) q))
+      (@tapp1_at_transf (@LaxArrow_cat C) C (@cubical_src_func C) (@cubical_tgt_func C)
+        q (@nerve_native_universal_transf C)) q (@id (@LaxArrow_cat C) q) r) t)))
+≔ @fapp1_fapp0 (Catd_cat (TotalOp_cat (Hom_cat (@LaxArrow_cat C) q r)))
+    (CoAbove2_cat (Homd_index_cat (Hom_cat (@LaxArrow_cat C) q r)))
+    (Homd_index_from_total_family_func (Hom_cat (@LaxArrow_cat C) q r))
+    (@nerve_native_index_source C q r t) (@nerve_native_index_target C q r t)
+    (@nerve_native_negative_index C q r t);
+
+// The actual native intrinsic index selects this structural whole operation.
+// lhs-audit: keep 1 -- actual total-dual source and its erased identity tag.
+rule @fdapp1_int_presheaf_arrow (CoAbove2_cat (Op_cat $S)) _ _
+    (@tapp1_at_transf _ _ _ _ $q (@nerve_native_universal_transf $C))
+    $q (@id $S $q) $r $t
+  ↪ @nerve_native_intrinsic_index $C $q $r $t;

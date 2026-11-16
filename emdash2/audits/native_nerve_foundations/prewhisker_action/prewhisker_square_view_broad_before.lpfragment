@@ -1,0 +1,17 @@
+// Whole strict-functor square after postcomposition is presented by H[g].
+// native_prewhisker_hom_square_path derives it before this view is added.
+// Keep the existing runtime owners and do not invert an object image.
+// lhs-audit: keep Cat_cat -- comparison of whole ordinary functors.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@hom_postcomp_func $B $B0 $IdB $Hx $Hy $Hz $image)
+    (@fapp1_func $K $B1 $H $x $y)
+  ≡ @comp_fapp0 Cat_cat _ _ _
+    (@fapp1_func $K1 $B2 $H1 $x1 $z)
+    (@hom_postcomp_func $K2 $K3 $IdK $x2 $y2 $z2 $g)
+  ↪ [ $B0 ≡ $B; $B1 ≡ $B; $B2 ≡ $B;
+      $K1 ≡ $K; $K2 ≡ $K; $K3 ≡ $K; $H1 ≡ $H;
+      $x1 ≡ $x; $x2 ≡ $x; $y2 ≡ $y; $z2 ≡ $z;
+      $IdB ≡ @id Cat_cat $B; $IdK ≡ @id Cat_cat $K;
+      $Hx ≡ @fapp0 $K $B $H $x; $Hy ≡ @fapp0 $K $B $H $y;
+      $Hz ≡ @fapp0 $K $B $H $z;
+      $image ≡ @fapp1_fapp0 $K $B $H $y $z $g ];

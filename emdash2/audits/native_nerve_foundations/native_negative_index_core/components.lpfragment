@@ -1,0 +1,41 @@
+require open emdash.native_nerve_realization_review;
+
+// The actual whole intrinsic index is selected before taking a component.
+assert [C : Cat] (q r : τ (Obj (@LaxArrow_cat C)))
+ (t : τ (Hom (@LaxArrow_cat C) q r)) ⊢
+ @fdapp1_int_presheaf_arrow (@LaxArrow_cat C)
+    (@hom_ (@LaxArrow_cat C) (@LaxArrow_cat C) (@id_func (@LaxArrow_cat C)) q)
+    (@hom_ C (@LaxArrow_cat C) (@cubical_tgt_func C) (fapp0 (@cubical_src_func C) q))
+    (@tapp1_at_transf (@LaxArrow_cat C) C (@cubical_src_func C) (@cubical_tgt_func C)
+      q (@nerve_native_universal_transf C)) q (@id (@LaxArrow_cat C) q) r t
+ ≡ @nerve_native_intrinsic_index C q r t;
+
+// This whole h-component retains arbitrary target t and its complete Hom.
+assert [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b)))
+ (t : τ (Hom (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v))) ⊢
+ @tapp0_fapp0 (TotalOp_cat (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v))) Cat_cart
+    (@nerve_native_index_source C (@lax_edge C x y u) (@lax_edge C x1 y1 v) t)
+    (@nerve_native_index_target C (@lax_edge C x y u) (@lax_edge C x1 y1 v) t)
+    (@lax_square C x x1 y y1 u v a b alpha)
+    (@nerve_native_negative_index C (@lax_edge C x y u) (@lax_edge C x1 y1 v) t)
+ ≡ @TotalOp_func _ _ (@native_universal_square_hom_actual C x y x1 y1 u v a b alpha t);
+
+// Its represented-identity value recovers the original extracted filler.
+assert [C : Cat]
+ (x y x1 y1 : τ (Obj C)) (u : τ (Hom C x y)) (v : τ (Hom C x1 y1))
+ (a : τ (Hom C x x1)) (b : τ (Hom C y y1))
+ (alpha : τ (Obj (@homdc_square_fibre C x x1 y y1 u v a b))) ⊢
+ fapp0 (@tapp0_fapp0 (TotalOp_cat (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v))) Cat_cart
+    (@nerve_native_index_source C (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha))
+    (@nerve_native_index_target C (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha))
+    (@lax_square C x x1 y y1 u v a b alpha)
+    (@nerve_native_negative_index C (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha)))
+    (@id (Hom_cat (@LaxArrow_cat C) (@lax_edge C x y u) (@lax_edge C x1 y1 v)) (@lax_square C x x1 y y1 u v a b alpha))
+ ≡ @fdapp1_int_cell (@LaxArrow_cat C) _ _
+    (@tapp1_at_transf (@LaxArrow_cat C) C (@cubical_src_func C) (@cubical_tgt_func C)
+      (@lax_edge C x y u) (@nerve_native_universal_transf C))
+    (@lax_edge C x y u) (@lax_edge C x1 y1 v) (@lax_square C x x1 y y1 u v a b alpha)
+    (@id (@LaxArrow_cat C) (@lax_edge C x y u));

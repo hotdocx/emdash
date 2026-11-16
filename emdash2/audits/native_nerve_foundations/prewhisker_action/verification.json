@@ -1,0 +1,538 @@
+{
+  "schema": 1,
+  "status": "unselected auxiliary derivation; independent whole boundary proofs qualified; native readback unresolved",
+  "parentMode": "qualification",
+  "coreSha256": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+  "checkerSha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+  "programs": {
+    "native_prewhisker_boundary_paths.lp": "prewhisker_boundary_paths.lpfragment",
+    "native_prewhisker_view_controls.lp": "view_controls.lpfragment",
+    "native_prewhisker_computation.lp": "computation.lpfragment",
+    "native_relative_laxity_staged.lp": "relative_laxity_staged.lpfragment",
+    "native_prewhisker_relative_observation.lp": "relative_observation.lpfragment"
+  },
+  "stages": {
+    "plain": [],
+    "broad": [
+      "prewhisker_views_broad_edit.json"
+    ],
+    "square": [
+      "prewhisker_views_rigid_square_edit.json"
+    ],
+    "context": [
+      "prewhisker_views_edit.json"
+    ],
+    "product": [
+      "prewhisker_views_edit.json",
+      "owner_product_edit.json"
+    ],
+    "owner": [
+      "prewhisker_views_edit.json",
+      "owner_expanding_edit.json"
+    ],
+    "whole-congruence": [
+      "prewhisker_views_edit.json",
+      "owner_expanding_edit.json",
+      "congruence_whole_edit.json"
+    ],
+    "expanding": [
+      "prewhisker_views_edit.json",
+      "owner_expanding_edit.json",
+      "congruence_expanding_edit.json"
+    ],
+    "stable": [
+      "prewhisker_views_edit.json",
+      "owner_unit_late_edit.json",
+      "congruence_unit_late_edit.json"
+    ],
+    "raw-broad": [
+      "prewhisker_views_edit.json",
+      "owner_unit_late_edit.json",
+      "congruence_unit_late_edit.json",
+      "raw_view_broad_edit.json"
+    ],
+    "guarded-late": [
+      "prewhisker_views_edit.json",
+      "owner_unit_late_edit.json",
+      "congruence_unit_late_edit.json",
+      "raw_view_unit_late_edit.json"
+    ],
+    "unit-priority": [
+      "prewhisker_views_edit.json",
+      "owner_edit.json",
+      "congruence_edit.json",
+      "raw_view_edit.json"
+    ]
+  },
+  "artifacts": {
+    "owner_unit_late_before.lpfragment": "de285daca5e544c44ee84cb36ea24d9b16543870e790813f8a2732109a8dd8eb",
+    "prewhisker_postcomp_view_broad_before.lpfragment": "04599f5876208fb2cd3077d301bda388a844454b11a70298df59c2da165edcfb",
+    "congruence_expanding_edit.json": "7ded0780573bcb83cc793a64ee679bc7f49ae0b4f3f161d2c5bec2bf0dafb47c",
+    "owner_product_edit.json": "6910e137dd4792923e9bfb51567066d39c7a834987fdb5983879e10a3c3bf174",
+    "owner_unit_late_edit.json": "19d4f3950a319a1c5710c2c77c036f308633f5f324c6d8e1173c0e40f82a9605",
+    "owner_product_before.lpfragment": "dc2def41966fd2dbc08728eae2a649360481ee3788a78ea4741aa73f8af4824f",
+    "relative_laxity_staged.lpfragment": "9da2aea9aa3ee1562f15233709c16ade172a13c2ded911e8a73c2cca2a19d0a2",
+    "raw_view_broad_edit.json": "7ad7310634ecd5983874af768026f4f8ccf06ebf4be0f50214068be6796b31d5",
+    "computation_unstaged_before.lpfragment": "feff9ac9095c19320a99c41dfac8ce2b4d9ea18ae80205ca672391201d331b04",
+    "owner_expanding_edit.json": "7d8b0ca9558aebb16384816b47b8f62f20d44ab71aedc0c7751cd72b90851b7f",
+    "congruence_edit.json": "0d13436758dbc696dc99f241c50f931184c7e6acec5cdc8244dc8acbae508a6a",
+    "prewhisker_views_broad_edit.json": "ae45f9e5a5aaa263dace8a2b2696f8c925cd37756fdf02968fa87d27f1703387",
+    "postcomp_raw_broad_before.lpfragment": "89802ce60fbbb1880130669e7220858d7212ba939be77cb46c841a38aef40fc4",
+    "prewhisker_views_rigid_square_edit.json": "d1149c3a8e8ec54c8754eb8680c5046919a2e30d2630f0fc3fb310de55ddfa5b",
+    "prewhisker_context_view.lpfragment": "d2a7d7ba21909580a085557620aa55dce7a884cdbc2dbba6e5d48397f23e2242",
+    "prewhisker_square_view_broad_before.lpfragment": "a29b398d2ecefc39b85902f3f868ab32326f378edbcfaa411ba310d42ce05310",
+    "owner.lpfragment": "0e385124e8ff2dd70708d43221a2a984cf61368713ca00b16097394d17c5b371",
+    "congruence_whole_edit.json": "95d378626908996af6ad4e75fd16f72ecda87cff75bd7fc3488b358a665477de",
+    "computation_expanding_before.lpfragment": "e67176805335cec9aedf80dd3148c7bb594721393bd01a9aaa316d916d8bffb6",
+    "prewhisker_boundary_paths.lpfragment": "d8fba69aedb764bee916cd7e47e86a9aa27239fc5695e245495605e0da412bde",
+    "postcomp_raw_view.lpfragment": "840cfd42fa364fc662f7e52794d22ab4f74dae1049da1cc576a1827f5b241d42",
+    "owner_expanding_before.lpfragment": "dd2747e5eebc139a6a008e21327481d1bd99dea78286352b1a6e579289f03af3",
+    "prewhisker_views_edit.json": "848e7fe4f62d58b0e71b0a30c88d47f1dc7cdb7eac70b7f9be3bcef3e222a763",
+    "postcomp_raw_before.lpfragment": "b5faa09cf7b8a060d67acfe0d579b5bb391e5a32ac4138c097cdaa01eadfd05f",
+    "congruence_unit_late_edit.json": "ff8882f1a047a7bc0c66d8653705c87e327a27d2f98f045f1230d098b7f31d8b",
+    "postcomp_congruence.lpfragment": "d5d87aef6e4648c7e93c7a4d7f14f9db7e1f166e67a1cc91e87e95c8358ebe71",
+    "view_controls.lpfragment": "ea8d269dddfea1c94f815e65751a5566038c884cbb31bfd0edb9a3e17093a6ad",
+    "raw_view_edit.json": "a932055825ca54dc32db8a6862a66d2f973c8b7e8d651bc8e520042fee58c1bf",
+    "relative_observation.lpfragment": "772a557933768b8ce779447ebb37026f5868fc3b16edb53a829d08f507b37bf4",
+    "owner_edit.json": "da87575c08b249dcad59f43b42657b0f2740e0b4d1e5f9aa0b8af4e27f597684",
+    "postcomp_congruence_whole_before.lpfragment": "b7acc2d59654b540970286dbd514fb4adddf10285ab7a89670869d03b176c5ad",
+    "computation.lpfragment": "a9c90e5d3caf68be45622effa86dc2465008884616f3c9054ede8254c0a952e8",
+    "prewhisker_postcomp_view.lpfragment": "a229e4905a402d3e7863e37ba4d96c2b4d433b90e7a5a0036593b67bb242659b",
+    "raw_view_unit_late_edit.json": "050b79f9dfbf2ff35c4e58c314f6dc89f5974eb5d9a7e298c5c0cb5425712a59",
+    "prewhisker_square_view.lpfragment": "66d5d033ed85c4804b38e2190b309c3ecc91127b3c5c8596c12f50a4d3f0e67d"
+  },
+  "modes": {
+    "paths": {
+      "stage": "plain",
+      "target": "native_prewhisker_boundary_paths.lp",
+      "expectedOutcome": "passed-fresh",
+      "expectedInputs": {
+        "emdash3_2.lp": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_functor_value_congruence.lp": "6f702af5310a8153a93f122c124adcb0d3d48f4954094b40e36f4f0388fd44c3",
+        "native_postcomp_mapped_point.lp": "a1a155fcdd6d7dd369894d291c053398a85ca129a00f5b5b91cb4c80f0f13c6e",
+        "native_prewhisker_boundary_paths.lp": "d8fba69aedb764bee916cd7e47e86a9aa27239fc5695e245495605e0da412bde"
+      },
+      "receipt": "logs/check-runs/20261116T012157Z-defec63e311d446e993316b8e3e0dce9.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 112.20205274195177,
+      "maxRssKiB": 314232
+    },
+    "broad-before": {
+      "stage": "broad",
+      "target": "native_prewhisker_reference.lp",
+      "expectedOutcome": "failed",
+      "expectedInputs": {
+        "emdash3_2.lp": "ec7dc30c11791a213dfb20fc5e1080f8cf9e2e39b5d7fffa32d7d36b440ddacd",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_prewhisker_reference.lp": "97293b75a88f4bb304534620dd39c2c0dfd0948656692a26c01ecd328b36c3aa"
+      },
+      "receipt": "logs/check-runs/20261116T012441Z-ad165545fcd24237bb2d3fce54b2b3f3.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 107.49808375502471,
+      "maxRssKiB": 273780,
+      "failureContains": [
+        "Unification goals are unsatisfiable."
+      ]
+    },
+    "square-before": {
+      "stage": "square",
+      "target": "native_prewhisker_reference.lp",
+      "expectedOutcome": "failed",
+      "expectedInputs": {
+        "emdash3_2.lp": "088684f202b555abb8061a63d6fd61aa8a1b11812d50dd940ffd5abbc1473e01",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_prewhisker_reference.lp": "97293b75a88f4bb304534620dd39c2c0dfd0948656692a26c01ecd328b36c3aa"
+      },
+      "receipt": "logs/check-runs/20261116T012749Z-b67e0d73acc044f8951776178eb8add3.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 121.80824118398596,
+      "maxRssKiB": 315076,
+      "failureContains": [
+        "The proof is not finished:"
+      ]
+    },
+    "formation": {
+      "stage": "context",
+      "target": "native_prewhisker_reference.lp",
+      "expectedOutcome": "passed-fresh",
+      "expectedInputs": {
+        "emdash3_2.lp": "0cb0bf14a17255594d4840e332b37954afaeca080ac573c6f0a38342b6a4c614",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_prewhisker_reference.lp": "97293b75a88f4bb304534620dd39c2c0dfd0948656692a26c01ecd328b36c3aa"
+      },
+      "receipt": "logs/check-runs/20261116T013030Z-63aaee26d1ef4a41bf3d80c982dffa18.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 116.2006507870392,
+      "maxRssKiB": 307540
+    },
+    "product-before": {
+      "stage": "product",
+      "target": "native_prewhisker_computation.lp",
+      "expectedOutcome": "failed",
+      "expectedInputs": {
+        "emdash3_2.lp": "a2bd1b3caf481f1b3edc41f6fd21978a98c00a55138687fe788cd9cbf8f465da",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_functor_value_congruence.lp": "6f702af5310a8153a93f122c124adcb0d3d48f4954094b40e36f4f0388fd44c3",
+        "native_postcomp_mapped_point.lp": "a1a155fcdd6d7dd369894d291c053398a85ca129a00f5b5b91cb4c80f0f13c6e",
+        "native_prewhisker_boundary_paths.lp": "d8fba69aedb764bee916cd7e47e86a9aa27239fc5695e245495605e0da412bde",
+        "native_prewhisker_computation.lp": "feff9ac9095c19320a99c41dfac8ce2b4d9ea18ae80205ca672391201d331b04",
+        "native_prewhisker_view_controls.lp": "ea8d269dddfea1c94f815e65751a5566038c884cbb31bfd0edb9a3e17093a6ad"
+      },
+      "receipt": "logs/check-runs/20261116T013340Z-295f77fc57bc45f9a286342b6834bad8.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 134.49151629104745,
+      "maxRssKiB": 318516,
+      "programOverrides": {
+        "native_prewhisker_computation.lp": "computation_unstaged_before.lpfragment"
+      },
+      "failureContains": [
+        "[native_prewhisker_computation.lp:4:0-8:74] Assertion failed."
+      ]
+    },
+    "owner-before": {
+      "stage": "owner",
+      "target": "native_prewhisker_relative_observation.lp",
+      "expectedOutcome": "failed",
+      "expectedInputs": {
+        "emdash3_2.lp": "f8e1f545cab649bce3e641ca742b4349bc081ca91f515ea00bf6797bcc15c302",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_functor_value_congruence.lp": "6f702af5310a8153a93f122c124adcb0d3d48f4954094b40e36f4f0388fd44c3",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_postcomp_mapped_point.lp": "a1a155fcdd6d7dd369894d291c053398a85ca129a00f5b5b91cb4c80f0f13c6e",
+        "native_prewhisker_boundary_paths.lp": "d8fba69aedb764bee916cd7e47e86a9aa27239fc5695e245495605e0da412bde",
+        "native_prewhisker_computation.lp": "feff9ac9095c19320a99c41dfac8ce2b4d9ea18ae80205ca672391201d331b04",
+        "native_prewhisker_relative_observation.lp": "772a557933768b8ce779447ebb37026f5868fc3b16edb53a829d08f507b37bf4",
+        "native_prewhisker_view_controls.lp": "ea8d269dddfea1c94f815e65751a5566038c884cbb31bfd0edb9a3e17093a6ad",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+        "native_relative_arrow_maps.lp": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0",
+        "native_relative_comparison.lp": "853776d64f43d8af701a9dfb16f6efefac6322c285f3154c4b24aa757a9c9f9a",
+        "native_relative_comparison_base.lp": "32e3e0cb4011878db0288a2b27057d5b0aa40c7af726c4dd1b0fb9ed9c1f5e73",
+        "native_relative_laxity_staged.lp": "9da2aea9aa3ee1562f15233709c16ade172a13c2ded911e8a73c2cca2a19d0a2"
+      },
+      "receipt": "logs/check-runs/20261116T013734Z-cfd9af2d99324ee9ada1ff05772128cb.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 113.15542877395637,
+      "maxRssKiB": 287684,
+      "programOverrides": {
+        "native_prewhisker_computation.lp": "computation_unstaged_before.lpfragment"
+      },
+      "failureContains": [
+        "Unable to prove type preservation."
+      ]
+    },
+    "whole-congruence-before": {
+      "stage": "whole-congruence",
+      "target": "native_prewhisker_relative_observation.lp",
+      "expectedOutcome": "failed",
+      "expectedInputs": {
+        "emdash3_2.lp": "6c9b31c47afe5ebe3e51e11c39d2d667ae8a0a666a7390b9878ee7172e2a7c54",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_functor_value_congruence.lp": "6f702af5310a8153a93f122c124adcb0d3d48f4954094b40e36f4f0388fd44c3",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_postcomp_mapped_point.lp": "a1a155fcdd6d7dd369894d291c053398a85ca129a00f5b5b91cb4c80f0f13c6e",
+        "native_prewhisker_boundary_paths.lp": "d8fba69aedb764bee916cd7e47e86a9aa27239fc5695e245495605e0da412bde",
+        "native_prewhisker_computation.lp": "feff9ac9095c19320a99c41dfac8ce2b4d9ea18ae80205ca672391201d331b04",
+        "native_prewhisker_relative_observation.lp": "772a557933768b8ce779447ebb37026f5868fc3b16edb53a829d08f507b37bf4",
+        "native_prewhisker_view_controls.lp": "ea8d269dddfea1c94f815e65751a5566038c884cbb31bfd0edb9a3e17093a6ad",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+        "native_relative_arrow_maps.lp": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0",
+        "native_relative_comparison.lp": "853776d64f43d8af701a9dfb16f6efefac6322c285f3154c4b24aa757a9c9f9a",
+        "native_relative_comparison_base.lp": "32e3e0cb4011878db0288a2b27057d5b0aa40c7af726c4dd1b0fb9ed9c1f5e73",
+        "native_relative_laxity_staged.lp": "9da2aea9aa3ee1562f15233709c16ade172a13c2ded911e8a73c2cca2a19d0a2"
+      },
+      "receipt": "logs/check-runs/20261116T014259Z-dfdfb05bb82641a49871ffd9e3057453.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 105.61537284398219,
+      "maxRssKiB": 288496,
+      "programOverrides": {
+        "native_prewhisker_computation.lp": "computation_unstaged_before.lpfragment"
+      },
+      "failureContains": [
+        "Unable to prove type preservation."
+      ]
+    },
+    "raw-capped-before": {
+      "stage": "expanding",
+      "target": "native_prewhisker_relative_observation.lp",
+      "expectedOutcome": "failed",
+      "expectedInputs": {
+        "emdash3_2.lp": "358467e6595ae0172fe4f8ac27b7b77b32576f178f94d5c895be0ff22df952d5",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_functor_value_congruence.lp": "6f702af5310a8153a93f122c124adcb0d3d48f4954094b40e36f4f0388fd44c3",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_postcomp_mapped_point.lp": "a1a155fcdd6d7dd369894d291c053398a85ca129a00f5b5b91cb4c80f0f13c6e",
+        "native_prewhisker_boundary_paths.lp": "d8fba69aedb764bee916cd7e47e86a9aa27239fc5695e245495605e0da412bde",
+        "native_prewhisker_computation.lp": "feff9ac9095c19320a99c41dfac8ce2b4d9ea18ae80205ca672391201d331b04",
+        "native_prewhisker_relative_observation.lp": "772a557933768b8ce779447ebb37026f5868fc3b16edb53a829d08f507b37bf4",
+        "native_prewhisker_view_controls.lp": "ea8d269dddfea1c94f815e65751a5566038c884cbb31bfd0edb9a3e17093a6ad",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+        "native_relative_arrow_maps.lp": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0",
+        "native_relative_comparison.lp": "853776d64f43d8af701a9dfb16f6efefac6322c285f3154c4b24aa757a9c9f9a",
+        "native_relative_comparison_base.lp": "32e3e0cb4011878db0288a2b27057d5b0aa40c7af726c4dd1b0fb9ed9c1f5e73",
+        "native_relative_laxity_staged.lp": "9da2aea9aa3ee1562f15233709c16ade172a13c2ded911e8a73c2cca2a19d0a2"
+      },
+      "receipt": "logs/check-runs/20261116T014512Z-3eb4e453b374444f8bffcf82b5cd5877.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 78.47152718401048,
+      "maxRssKiB": 313084,
+      "programOverrides": {
+        "native_prewhisker_computation.lp": "computation_unstaged_before.lpfragment"
+      },
+      "failureContains": [
+        "Those two types are not unifiable.",
+        "[native_prewhisker_computation.lp:10:0-16:92]"
+      ]
+    },
+    "expanding-staged-before": {
+      "stage": "expanding",
+      "target": "native_prewhisker_relative_observation.lp",
+      "expectedOutcome": "failed",
+      "expectedInputs": {
+        "emdash3_2.lp": "358467e6595ae0172fe4f8ac27b7b77b32576f178f94d5c895be0ff22df952d5",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_functor_value_congruence.lp": "6f702af5310a8153a93f122c124adcb0d3d48f4954094b40e36f4f0388fd44c3",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_postcomp_mapped_point.lp": "a1a155fcdd6d7dd369894d291c053398a85ca129a00f5b5b91cb4c80f0f13c6e",
+        "native_prewhisker_boundary_paths.lp": "d8fba69aedb764bee916cd7e47e86a9aa27239fc5695e245495605e0da412bde",
+        "native_prewhisker_computation.lp": "e67176805335cec9aedf80dd3148c7bb594721393bd01a9aaa316d916d8bffb6",
+        "native_prewhisker_relative_observation.lp": "772a557933768b8ce779447ebb37026f5868fc3b16edb53a829d08f507b37bf4",
+        "native_prewhisker_view_controls.lp": "ea8d269dddfea1c94f815e65751a5566038c884cbb31bfd0edb9a3e17093a6ad",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+        "native_relative_arrow_maps.lp": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0",
+        "native_relative_comparison.lp": "853776d64f43d8af701a9dfb16f6efefac6322c285f3154c4b24aa757a9c9f9a",
+        "native_relative_comparison_base.lp": "32e3e0cb4011878db0288a2b27057d5b0aa40c7af726c4dd1b0fb9ed9c1f5e73",
+        "native_relative_laxity_staged.lp": "9da2aea9aa3ee1562f15233709c16ade172a13c2ded911e8a73c2cca2a19d0a2"
+      },
+      "receipt": "logs/check-runs/20261116T014823Z-60226ff8691d4ec7a2d180770b2a1664.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 75.89950414805207,
+      "maxRssKiB": 331868,
+      "programOverrides": {
+        "native_prewhisker_computation.lp": "computation_expanding_before.lpfragment"
+      },
+      "failureContains": [
+        "[native_relative_laxity_staged.lp:5:0-21:7]",
+        "Assertion failed."
+      ]
+    },
+    "expanding-inspection": {
+      "stage": "expanding",
+      "target": "native_relative_laxity_inspection.lp",
+      "expectedOutcome": "passed-fresh",
+      "expectedInputs": {
+        "emdash3_2.lp": "358467e6595ae0172fe4f8ac27b7b77b32576f178f94d5c895be0ff22df952d5",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+        "native_relative_arrow_maps.lp": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0",
+        "native_relative_comparison_base.lp": "32e3e0cb4011878db0288a2b27057d5b0aa40c7af726c4dd1b0fb9ed9c1f5e73",
+        "native_relative_laxity_inspection.lp": "d4cc4fdf3c7a12ce7010604cf79d91d8b132497a8295f3abb9686c174d779afd"
+      },
+      "receipt": "logs/check-runs/20261116T015054Z-fbe9ce2ac5fb43298c3899c96f612ace.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 74.00543793902034,
+      "maxRssKiB": 325940,
+      "normalFormHashes": [
+        "414d617ad1a72f4708c312b09beea4c536170cbb497ced58bf85923626a08de7",
+        "568625d1839ac8e61c766f0280b413e464c12cc622698fe8d0b608aa323c09f0",
+        "df473b7a45e0e87802388d876c7b14e89f412e5fdb88559aa6526146e9ccd25e"
+      ]
+    },
+    "stable-before": {
+      "stage": "stable",
+      "target": "native_prewhisker_relative_observation.lp",
+      "expectedOutcome": "failed",
+      "expectedInputs": {
+        "emdash3_2.lp": "4bcc6c6b6f360b53aa9c31c885a5c04d212b12bee9954fcae96b31464be81d98",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_functor_value_congruence.lp": "6f702af5310a8153a93f122c124adcb0d3d48f4954094b40e36f4f0388fd44c3",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_postcomp_mapped_point.lp": "a1a155fcdd6d7dd369894d291c053398a85ca129a00f5b5b91cb4c80f0f13c6e",
+        "native_prewhisker_boundary_paths.lp": "d8fba69aedb764bee916cd7e47e86a9aa27239fc5695e245495605e0da412bde",
+        "native_prewhisker_computation.lp": "a9c90e5d3caf68be45622effa86dc2465008884616f3c9054ede8254c0a952e8",
+        "native_prewhisker_relative_observation.lp": "772a557933768b8ce779447ebb37026f5868fc3b16edb53a829d08f507b37bf4",
+        "native_prewhisker_view_controls.lp": "ea8d269dddfea1c94f815e65751a5566038c884cbb31bfd0edb9a3e17093a6ad",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+        "native_relative_arrow_maps.lp": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0",
+        "native_relative_comparison.lp": "853776d64f43d8af701a9dfb16f6efefac6322c285f3154c4b24aa757a9c9f9a",
+        "native_relative_comparison_base.lp": "32e3e0cb4011878db0288a2b27057d5b0aa40c7af726c4dd1b0fb9ed9c1f5e73",
+        "native_relative_laxity_staged.lp": "9da2aea9aa3ee1562f15233709c16ade172a13c2ded911e8a73c2cca2a19d0a2"
+      },
+      "receipt": "logs/check-runs/20261116T015506Z-796ca21981c34810abdae8f178bcc9e7.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 72.90799407096347,
+      "maxRssKiB": 313184,
+      "failureContains": [
+        "Unable to prove type preservation."
+      ]
+    },
+    "raw-broad-before": {
+      "stage": "raw-broad",
+      "target": "native_prewhisker_relative_observation.lp",
+      "expectedOutcome": "failed",
+      "expectedInputs": {
+        "emdash3_2.lp": "4c8a3cc7ce4a4dc8e34354492d095e6c0c4638769c3e334513267a189dd732f7",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_functor_value_congruence.lp": "6f702af5310a8153a93f122c124adcb0d3d48f4954094b40e36f4f0388fd44c3",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_postcomp_mapped_point.lp": "a1a155fcdd6d7dd369894d291c053398a85ca129a00f5b5b91cb4c80f0f13c6e",
+        "native_prewhisker_boundary_paths.lp": "d8fba69aedb764bee916cd7e47e86a9aa27239fc5695e245495605e0da412bde",
+        "native_prewhisker_computation.lp": "a9c90e5d3caf68be45622effa86dc2465008884616f3c9054ede8254c0a952e8",
+        "native_prewhisker_relative_observation.lp": "772a557933768b8ce779447ebb37026f5868fc3b16edb53a829d08f507b37bf4",
+        "native_prewhisker_view_controls.lp": "ea8d269dddfea1c94f815e65751a5566038c884cbb31bfd0edb9a3e17093a6ad",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+        "native_relative_arrow_maps.lp": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0",
+        "native_relative_comparison.lp": "853776d64f43d8af701a9dfb16f6efefac6322c285f3154c4b24aa757a9c9f9a",
+        "native_relative_comparison_base.lp": "32e3e0cb4011878db0288a2b27057d5b0aa40c7af726c4dd1b0fb9ed9c1f5e73",
+        "native_relative_laxity_staged.lp": "9da2aea9aa3ee1562f15233709c16ade172a13c2ded911e8a73c2cca2a19d0a2"
+      },
+      "receipt": "logs/check-runs/20261116T015830Z-04fc1e45b1f441988b3a2b71940b2d4c.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 67.85276909999084,
+      "maxRssKiB": 277776,
+      "failureContains": [
+        "Cat_cart.",
+        "The rewriting rule does not preserve typing."
+      ]
+    },
+    "raw-guarded-before": {
+      "stage": "guarded-late",
+      "target": "native_prewhisker_relative_observation.lp",
+      "expectedOutcome": "failed",
+      "expectedInputs": {
+        "emdash3_2.lp": "f4419e986b491881e013efe441ac8d0eeb895a8c3eb609fa69bdc7d51df93fcc",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_functor_value_congruence.lp": "6f702af5310a8153a93f122c124adcb0d3d48f4954094b40e36f4f0388fd44c3",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_postcomp_mapped_point.lp": "a1a155fcdd6d7dd369894d291c053398a85ca129a00f5b5b91cb4c80f0f13c6e",
+        "native_prewhisker_boundary_paths.lp": "d8fba69aedb764bee916cd7e47e86a9aa27239fc5695e245495605e0da412bde",
+        "native_prewhisker_computation.lp": "a9c90e5d3caf68be45622effa86dc2465008884616f3c9054ede8254c0a952e8",
+        "native_prewhisker_relative_observation.lp": "772a557933768b8ce779447ebb37026f5868fc3b16edb53a829d08f507b37bf4",
+        "native_prewhisker_view_controls.lp": "ea8d269dddfea1c94f815e65751a5566038c884cbb31bfd0edb9a3e17093a6ad",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+        "native_relative_arrow_maps.lp": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0",
+        "native_relative_comparison.lp": "853776d64f43d8af701a9dfb16f6efefac6322c285f3154c4b24aa757a9c9f9a",
+        "native_relative_comparison_base.lp": "32e3e0cb4011878db0288a2b27057d5b0aa40c7af726c4dd1b0fb9ed9c1f5e73",
+        "native_relative_laxity_staged.lp": "9da2aea9aa3ee1562f15233709c16ade172a13c2ded911e8a73c2cca2a19d0a2"
+      },
+      "receipt": "logs/check-runs/20261116T020029Z-0439a468734d4949adef9245da638766.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 78.09790941898245,
+      "maxRssKiB": 327932,
+      "failureContains": [
+        "[native_relative_laxity_staged.lp:5:0-21:7]",
+        "Assertion failed."
+      ]
+    },
+    "stable-inspection": {
+      "stage": "guarded-late",
+      "target": "native_relative_laxity_inspection.lp",
+      "expectedOutcome": "passed-fresh",
+      "expectedInputs": {
+        "emdash3_2.lp": "f4419e986b491881e013efe441ac8d0eeb895a8c3eb609fa69bdc7d51df93fcc",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+        "native_relative_arrow_maps.lp": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0",
+        "native_relative_comparison_base.lp": "32e3e0cb4011878db0288a2b27057d5b0aa40c7af726c4dd1b0fb9ed9c1f5e73",
+        "native_relative_laxity_inspection.lp": "d4cc4fdf3c7a12ce7010604cf79d91d8b132497a8295f3abb9686c174d779afd"
+      },
+      "receipt": "logs/check-runs/20261116T020418Z-cbdb1e5d9218407bba5e164436de55cf.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 76.55444203398656,
+      "maxRssKiB": 319764,
+      "normalFormHashes": [
+        "414d617ad1a72f4708c312b09beea4c536170cbb497ced58bf85923626a08de7",
+        "568625d1839ac8e61c766f0280b413e464c12cc622698fe8d0b608aa323c09f0",
+        "df473b7a45e0e87802388d876c7b14e89f412e5fdb88559aa6526146e9ccd25e"
+      ]
+    },
+    "unit-priority-before": {
+      "stage": "unit-priority",
+      "target": "native_prewhisker_relative_observation.lp",
+      "expectedOutcome": "failed",
+      "expectedInputs": {
+        "emdash3_2.lp": "abc1afa93640ec5d2d295ec8e32156e9f5cbd0856f7a51b23bcbc4645bc4e1ab",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_functor_value_congruence.lp": "6f702af5310a8153a93f122c124adcb0d3d48f4954094b40e36f4f0388fd44c3",
+        "native_nerve_realization_review.lp": "2827540de7f15b61a705c054b88da3da5187f9070de96a54f0d686b36079c3b3",
+        "native_postcomp_mapped_point.lp": "a1a155fcdd6d7dd369894d291c053398a85ca129a00f5b5b91cb4c80f0f13c6e",
+        "native_prewhisker_boundary_paths.lp": "d8fba69aedb764bee916cd7e47e86a9aa27239fc5695e245495605e0da412bde",
+        "native_prewhisker_computation.lp": "a9c90e5d3caf68be45622effa86dc2465008884616f3c9054ede8254c0a952e8",
+        "native_prewhisker_relative_observation.lp": "772a557933768b8ce779447ebb37026f5868fc3b16edb53a829d08f507b37bf4",
+        "native_prewhisker_view_controls.lp": "ea8d269dddfea1c94f815e65751a5566038c884cbb31bfd0edb9a3e17093a6ad",
+        "native_relative_arrow_inclusion.lp": "39813b9d5259ca4099266e2e7b10d54a64490aea862f2a684d23c1114fe7436d",
+        "native_relative_arrow_maps.lp": "eafe0fbfa3af1f580589c02e622fda98a644da457008c9a99ba1f6e01285f7c0",
+        "native_relative_comparison.lp": "853776d64f43d8af701a9dfb16f6efefac6322c285f3154c4b24aa757a9c9f9a",
+        "native_relative_comparison_base.lp": "32e3e0cb4011878db0288a2b27057d5b0aa40c7af726c4dd1b0fb9ed9c1f5e73",
+        "native_relative_laxity_staged.lp": "9da2aea9aa3ee1562f15233709c16ade172a13c2ded911e8a73c2cca2a19d0a2"
+      },
+      "receipt": "logs/check-runs/20261116T020909Z-bdc2ec368e744147a3d8e8442915b079.json",
+      "timeoutMs": 450000,
+      "memoryMiB": 2048,
+      "wallSeconds": 76.07159534195671,
+      "maxRssKiB": 327968,
+      "failureContains": [
+        "[native_relative_laxity_staged.lp:5:0-21:7]",
+        "Assertion failed."
+      ]
+    }
+  },
+  "parentModeSha256": "b9cd9689f925393b259e2bbb75f4662239e13e34db954a78d97611d4e5e4a13e",
+  "parentReplaySha256": "d3807b435445d8e2248a43cbd83f0a06b8e984045c9bc23b49ba8ae33d94e22e"
+}

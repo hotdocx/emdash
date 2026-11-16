@@ -1,0 +1,9 @@
+unif_rule @hom_postcomp_fapp0 $A $B $F $W $X $Y $h $g
+  ≡ @comp_fapp0
+      $A
+      $W
+      _
+      _
+      (@fapp1_fapp0 $B $A $F $X $Y $h)
+      $g
+  ↪ [ tt ≡ tt ];

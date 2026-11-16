@@ -1,0 +1,114 @@
+/* Generic prewhiskering reference. Its cell is the existing extracted cell
+   of epsilon, evaluated on H[g]; it is not a supplied comparison. */
+
+symbol native_ordinary_prewhisker [K B D : Cat]
+ (H : τ (Functor K B)) [F G : τ (Functor B D)]
+ (epsilon : τ (@Transf B D F G))
+ : τ (@Transf K D (@comp_cat_fapp0 K B D F H) (@comp_cat_fapp0 K B D G H))
+≔ fapp0 (@comp_cat_con_fapp1_func K B D H F G) epsilon;
+
+symbol native_ordinary_prewhisker_laxity_reference [K B D : Cat]
+ (H : τ (Functor K B)) [F G : τ (Functor B D)]
+ (epsilon : τ (@Transf B D F G)) (X : τ (Obj K))
+ [Y Z : τ (Obj K)] (g : τ (Hom K Y Z))
+ : τ (@Transf (Hom_cat K X Y) (Hom_cat D (fapp0 F (fapp0 H X)) (fapp0 G (fapp0 H Z)))
+    (@comp_cat_fapp0 (Hom_cat K X Y) (Hom_cat B (fapp0 H X) (fapp0 H Y))
+      (Hom_cat D (fapp0 F (fapp0 H X)) (fapp0 G (fapp0 H Z)))
+      (@functord_transport_lhs_func B (@hom_ B B (@id_func B) (fapp0 H X))
+        (@hom_ D B G (fapp0 F (fapp0 H X)))
+        (@tapp1_at_transf B D F G (fapp0 H X) epsilon)
+        (fapp0 H Y) (fapp0 H Z) (@fapp1_fapp0 K B H Y Z g))
+      (@fapp1_func K B H X Y))
+    (@comp_cat_fapp0 (Hom_cat K X Y) (Hom_cat B (fapp0 H X) (fapp0 H Y))
+      (Hom_cat D (fapp0 F (fapp0 H X)) (fapp0 G (fapp0 H Z)))
+      (@functord_transport_rhs_func B (@hom_ B B (@id_func B) (fapp0 H X))
+        (@hom_ D B G (fapp0 F (fapp0 H X)))
+        (@tapp1_at_transf B D F G (fapp0 H X) epsilon)
+        (fapp0 H Y) (fapp0 H Z) (@fapp1_fapp0 K B H Y Z g))
+      (@fapp1_func K B H X Y)))
+≔ fapp0 (@comp_cat_con_fapp1_func
+    (Hom_cat K X Y) (Hom_cat B (fapp0 H X) (fapp0 H Y))
+    (Hom_cat D (fapp0 F (fapp0 H X)) (fapp0 G (fapp0 H Z)))
+    (@fapp1_func K B H X Y) _ _)
+    (@tapp1_post_laxity_transf B D F G epsilon
+      (fapp0 H X) (fapp0 H Y) (fapp0 H Z) (@fapp1_fapp0 K B H Y Z g));
+
+/* Admission at actual whole intrinsic-action boundaries, before H specializes. */
+symbol native_ordinary_prewhisker_laxity_actual [K B D : Cat]
+ (H : τ (Functor K B)) [F G : τ (Functor B D)]
+ (epsilon : τ (@Transf B D F G)) (X : τ (Obj K))
+ [Y Z : τ (Obj K)] (g : τ (Hom K Y Z))
+ : τ (Transf
+    (@functord_transport_lhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ D K (@comp_cat_fapp0 K B D G H) (fapp0 F (fapp0 H X)))
+      (@tapp1_at_transf K D (@comp_cat_fapp0 K B D F H) (@comp_cat_fapp0 K B D G H)
+        X (@native_ordinary_prewhisker K B D H F G epsilon)) Y Z g)
+    (@functord_transport_rhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ D K (@comp_cat_fapp0 K B D G H) (fapp0 F (fapp0 H X)))
+      (@tapp1_at_transf K D (@comp_cat_fapp0 K B D F H) (@comp_cat_fapp0 K B D G H)
+        X (@native_ordinary_prewhisker K B D H F G epsilon)) Y Z g))
+≔ @native_ordinary_prewhisker_laxity_reference K B D H F G epsilon X Y Z g;
+
+// Structural whole comparison for fixed prewhiskering. Keep the existing
+// intrinsic modification head stable until its component is requested; eager
+// expansion of H's whole Hom action loses the represented unit presentation.
+// The reference is the actual prewhiskering of epsilon's extracted cell.
+unif_rule @fdapp1_comma_projection_transf _ _ _
+    (@tapp1_at_transf _ _ _ _ $X
+      (@hom_precomp_along_fapp1_fapp0 Cat_cat Cat_cat (@id Cat_cat Cat_cat)
+        $D $K $B $H $F $G $epsilon))
+    (@fdapp1_int_transfd _ _ _
+      (@tapp1_at_transf _ _ _ _ $X
+        (@hom_precomp_along_fapp1_fapp0 Cat_cat Cat_cat (@id Cat_cat Cat_cat)
+          $D $K $B $H $F $G $epsilon))) $Y $Z $g
+  ≡ @hom_precomp_along_fapp1_fapp0 Cat_cat Cat_cat (@id Cat_cat Cat_cat)
+      $Target $Source $Middle $Action $Left $Right $omega
+  ↪ [ $Source ≡ Hom_cat $K $X $Y;
+      $Middle ≡ Hom_cat $B (@fapp0 $K $B $H $X) (@fapp0 $K $B $H $Y);
+      $Target ≡ Hom_cat $D (@fapp0 $B $D $F (@fapp0 $K $B $H $X))
+        (@fapp0 $B $D $G (@fapp0 $K $B $H $Z));
+      $Action ≡ @fapp1_func $K $B $H $X $Y;
+      $Left ≡ @functord_transport_lhs_func $B (@hom_ $B $B (@id_func $B) (@fapp0 $K $B $H $X))
+        (@hom_ $D $B $G (@fapp0 $B $D $F (@fapp0 $K $B $H $X)))
+        (@tapp1_at_transf $B $D $F $G (@fapp0 $K $B $H $X) $epsilon)
+        (@fapp0 $K $B $H $Y) (@fapp0 $K $B $H $Z) (@fapp1_fapp0 $K $B $H $Y $Z $g);
+      $Right ≡ @functord_transport_rhs_func $B (@hom_ $B $B (@id_func $B) (@fapp0 $K $B $H $X))
+        (@hom_ $D $B $G (@fapp0 $B $D $F (@fapp0 $K $B $H $X)))
+        (@tapp1_at_transf $B $D $F $G (@fapp0 $K $B $H $X) $epsilon)
+        (@fapp0 $K $B $H $Y) (@fapp0 $K $B $H $Z) (@fapp1_fapp0 $K $B $H $Y $Z $g);
+      $omega ≡ @tapp1_post_laxity_transf $B $D $F $G $epsilon
+        (@fapp0 $K $B $H $X) (@fapp0 $K $B $H $Y) (@fapp0 $K $B $H $Z)
+        (@fapp1_fapp0 $K $B $H $Y $Z $g) ];
+
+// Project the same whole comparison; preserve the actual Hom input f.
+rule @fdapp1_int_cell _ _ _
+    (@tapp1_at_transf _ _ _ _ $X
+      (@hom_precomp_along_fapp1_fapp0 Cat_cat Cat_cat (@id Cat_cat Cat_cat)
+        $D $K $B $H $F $G $epsilon))
+    $Y $Z $g $f
+  ↪ @tapp0_fapp0 (Hom_cat $K $X $Y)
+      (Hom_cat $D (@fapp0 $B $D $F (@fapp0 $K $B $H $X))
+        (@fapp0 $B $D $G (@fapp0 $K $B $H $Z))) _ _ $f
+      (@native_ordinary_prewhisker_laxity_actual $K $B $D $H $F $G $epsilon $X $Y $Z $g);
+
+// Canonical naturality is evaluated before H's Hom functor expands.
+// This is the identity-input specialization of the same whole law.
+rule @fdapp1_int_cell _ _ _
+    (@tapp1_at_transf _ _ _ _ $X
+      (@hom_precomp_along_fapp1_fapp0 Cat_cat Cat_cat (@id Cat_cat Cat_cat)
+        $D $K $B $H $F $G $epsilon))
+    $X $Y $p (@id $K $X)
+  ↪ @native_whisker_laxity $B $D $F $G $epsilon
+      (@fapp0 $K $B $H $X) (@fapp0 $K $B $H $Y) (@fapp1_fapp0 $K $B $H $X $Y $p);
+
+// Total-dual sources erase their identity tag before the outer projection.
+// The actual O(S) source is retained, so a foreign identity cannot be used.
+rule @fdapp1_int_cell _ _ _
+    (@tapp1_at_transf _ _ _ _ $X
+      (@hom_precomp_along_fapp1_fapp0 Cat_cat Cat_cat (@id Cat_cat Cat_cat)
+        $D (CoAbove2_cat (Op_cat $S)) $B $H $F $G $epsilon))
+    $X $Y $p (@id $S $X)
+  ↪ @native_whisker_laxity $B $D $F $G $epsilon
+      (@fapp0 (CoAbove2_cat (Op_cat $S)) $B $H $X)
+      (@fapp0 (CoAbove2_cat (Op_cat $S)) $B $H $Y)
+      (@fapp1_fapp0 (CoAbove2_cat (Op_cat $S)) $B $H $X $Y $p);

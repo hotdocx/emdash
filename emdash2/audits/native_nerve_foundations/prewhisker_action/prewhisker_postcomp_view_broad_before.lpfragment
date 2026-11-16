@@ -1,0 +1,10 @@
+// Whole postcomposition along a composite, after the inner arrow image
+// has projected. Derived by native_prewhisker_postcomp_path on the prior
+// core. Every functor, endpoint and image is retained as a condition.
+unif_rule @hom_postcomp_func $D $B $G $w $Hy $Hz
+    (@fapp1_fapp0 $K $B0 $H $y $z $g)
+  ≡ @hom_postcomp_func $D1 $K1 $GH $w1 $y1 $z1 $g1
+  ↪ [ $D1 ≡ $D; $B0 ≡ $B; $K1 ≡ $K; $w1 ≡ $w;
+      $y1 ≡ $y; $z1 ≡ $z; $g1 ≡ $g;
+      $Hy ≡ @fapp0 $K $B $H $y; $Hz ≡ @fapp0 $K $B $H $z;
+      $GH ≡ @comp_cat_fapp0 $K $B $D $G $H ];

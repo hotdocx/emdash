@@ -1,0 +1,8 @@
+// Sufficient congruence in the whole postcomposition owner. Keep the
+// category, endpoints and actual arrow identical; compare only the retained
+// functor. This does not infer injectivity or erase any argument.
+// The concrete consumer is SR for fixed-prewhiskering laxity: its declared
+// endpoint retains fixed precomposition while the reference uses raw comp.
+unif_rule @hom_postcomp_func $A $B $F $w $x $y $p
+  ≡ @hom_postcomp_func $A $B $G $w $x $y $p
+  ↪ [ $F ≡ $G ];

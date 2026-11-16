@@ -1,0 +1,7 @@
+// The actual image can already have projected (notably for fixed Cat
+// precomposition). Preserve the original category, source and input guards;
+// only the reducible mapped-arrow pattern becomes a residual condition.
+unif_rule @hom_postcomp_fapp0 $A $B $F $W $X $Y $h $g
+  ≡ @comp_fapp0 $A $W $FX $FY $image $g
+  ↪ [ $FX ≡ @fapp0 $B $A $F $X; $FY ≡ @fapp0 $B $A $F $Y;
+      $image ≡ @fapp1_fapp0 $B $A $F $X $Y $h ];

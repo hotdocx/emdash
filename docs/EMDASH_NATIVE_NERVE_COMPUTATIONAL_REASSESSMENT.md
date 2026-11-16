@@ -511,7 +511,16 @@ with a changed-filler control on the unchanged coupled core. A separately
 derived capped postcomposition view
 completes the endpoint join. The 577-input coupled qualification preserves both
 prior scopes and six retained normal forms; full higher reconstruction and the
-whole negative-index interface remain open.
+negative index’s varying-square computation remain open.
+
+The [direct native-index continuation](../emdash2/audits/native_nerve_foundations/native_negative_index_core/README.md)
+now declares U_t over its original whole source/target families. Conversion
+through the existing index presentation, its whole round trip and the
+fixed-square projection ladder are qualified in the 582-input coupled scope,
+with unchanged retained normal forms and warnings. Its varying-square higher
+computation and the original moving-cell reconstruction remain required.
+The relative-arrow/prewhiskering derivation is not an added prerequisite for
+this selected structural constructor.
 
 The [index-Hom audit](../emdash2/audits/native_nerve_foundations/cube_structural_eta/index_homs/README.md) additionally declares a proof-side discrete-source
 mapping eta: actual source Path(A), A set-truncated, and equality of complete

@@ -1,0 +1,3 @@
+/* Current whole cubical/semisimplicial packages and native-index projections. */
+require open emdash.native_endpoint_frame_coupled;
+require open emdash.native_negative_core_qualification;

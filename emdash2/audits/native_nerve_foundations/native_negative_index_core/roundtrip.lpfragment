@@ -1,0 +1,20 @@
+require open emdash.native_negative_core_components;
+
+// The entire forward index interpretation returns the selected whole U_t.
+assert [C : Cat] (q r : τ (Obj (@LaxArrow_cat C)))
+ (t : τ (Hom (@LaxArrow_cat C) q r)) ⊢
+ @eq_refl (@Functord (TotalOp_cat (Hom_cat (@LaxArrow_cat C) q r))
+    (@nerve_native_index_source C q r t) (@nerve_native_index_target C q r t))
+    (@native_uncurry_hom_map (@LaxArrow_cat C)
+      (@hom_ (@LaxArrow_cat C) (@LaxArrow_cat C) (@id_func (@LaxArrow_cat C)) q)
+      (@hom_ C (@LaxArrow_cat C) (@cubical_tgt_func C) (fapp0 (@cubical_src_func C) q))
+      (@tapp1_at_transf (@LaxArrow_cat C) C (@cubical_src_func C) (@cubical_tgt_func C)
+        q (@nerve_native_universal_transf C)) q r (@id (@LaxArrow_cat C) q) t)
+ : τ (@= (@Functord (TotalOp_cat (Hom_cat (@LaxArrow_cat C) q r))
+    (@nerve_native_index_source C q r t) (@nerve_native_index_target C q r t))
+    (@native_uncurry_hom_map (@LaxArrow_cat C)
+      (@hom_ (@LaxArrow_cat C) (@LaxArrow_cat C) (@id_func (@LaxArrow_cat C)) q)
+      (@hom_ C (@LaxArrow_cat C) (@cubical_tgt_func C) (fapp0 (@cubical_src_func C) q))
+      (@tapp1_at_transf (@LaxArrow_cat C) C (@cubical_src_func C) (@cubical_tgt_func C)
+        q (@nerve_native_universal_transf C)) q r (@id (@LaxArrow_cat C) q) t)
+    (@nerve_native_negative_index C q r t));

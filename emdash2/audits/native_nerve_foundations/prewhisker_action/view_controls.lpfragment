@@ -1,0 +1,59 @@
+/* Direct whole views and changed-arrow guards at the selected owners. */
+require open emdash.native_prewhisker_boundary_paths;
+
+assert [K B D : Cat] (H : τ (Functor K B)) (G : τ (Functor B D))
+ (w : τ (Obj D)) (y z : τ (Obj K)) (g : τ (Hom K y z)) ⊢
+ @eq_refl (Functor (Hom_cat D w (fapp0 G (fapp0 H y))) (Hom_cat D w (fapp0 G (fapp0 H z))))
+    (@hom_postcomp_func D K (@comp_cat_fapp0 K B D G H) w y z g)
+ : τ (@= (Functor (Hom_cat D w (fapp0 G (fapp0 H y))) (Hom_cat D w (fapp0 G (fapp0 H z))))
+    (@hom_postcomp_func D K (@comp_cat_fapp0 K B D G H) w y z g)
+    (@hom_postcomp_func D B G w (fapp0 H y) (fapp0 H z) (@fapp1_fapp0 K B H y z g)));
+
+assert [K B D : Cat] (H : τ (Functor K B)) (G : τ (Functor B D))
+ (w : τ (Obj D)) (y z : τ (Obj K)) (g g1 : τ (Hom K y z)) ⊢
+ @hom_postcomp_func D B G w (fapp0 H y) (fapp0 H z) (@fapp1_fapp0 K B H y z g1)
+ : τ (Functor (Hom_cat D w (fapp0 G (fapp0 H y))) (Hom_cat D w (fapp0 G (fapp0 H z))));
+
+assertnot [K B D : Cat] (H : τ (Functor K B)) (G : τ (Functor B D))
+ (w : τ (Obj D)) (y z : τ (Obj K)) (g g1 : τ (Hom K y z)) ⊢
+ @eq_refl (Functor (Hom_cat D w (fapp0 G (fapp0 H y))) (Hom_cat D w (fapp0 G (fapp0 H z))))
+    (@hom_postcomp_func D K (@comp_cat_fapp0 K B D G H) w y z g)
+ : τ (@= (Functor (Hom_cat D w (fapp0 G (fapp0 H y))) (Hom_cat D w (fapp0 G (fapp0 H z))))
+    (@hom_postcomp_func D K (@comp_cat_fapp0 K B D G H) w y z g)
+    (@hom_postcomp_func D B G w (fapp0 H y) (fapp0 H z) (@fapp1_fapp0 K B H y z g1)));
+
+assert [K B V : Cat] (H : τ (Functor K B))
+ (x y z : τ (Obj K)) (g g1 : τ (Hom K y z))
+ (J : τ (Functor (Hom_cat B (fapp0 H x) (fapp0 H z)) V)) ⊢
+ @eq_refl (Functor (Hom_cat K x y) V) (@comp_cat_fapp0 (Hom_cat K x y) (Hom_cat B (fapp0 H x) (fapp0 H y)) V
+      (@comp_cat_fapp0 (Hom_cat B (fapp0 H x) (fapp0 H y)) (Hom_cat B (fapp0 H x) (fapp0 H z)) V J
+        (@hom_postcomp_func B B (@id_func B) (fapp0 H x) (fapp0 H y) (fapp0 H z)
+          (@fapp1_fapp0 K B H y z g))) (@fapp1_func K B H x y))
+ : τ (@= (Functor (Hom_cat K x y) V) (@comp_cat_fapp0 (Hom_cat K x y) (Hom_cat B (fapp0 H x) (fapp0 H y)) V
+      (@comp_cat_fapp0 (Hom_cat B (fapp0 H x) (fapp0 H y)) (Hom_cat B (fapp0 H x) (fapp0 H z)) V J
+        (@hom_postcomp_func B B (@id_func B) (fapp0 H x) (fapp0 H y) (fapp0 H z)
+          (@fapp1_fapp0 K B H y z g))) (@fapp1_func K B H x y)) (@comp_cat_fapp0 (Hom_cat K x y) (Hom_cat K x z) V
+      (@comp_cat_fapp0 (Hom_cat K x z) (Hom_cat B (fapp0 H x) (fapp0 H z)) V J
+        (@fapp1_func K B H x z)) (@hom_postcomp_func K K (@id_func K) x y z g)));
+
+assert [K B V : Cat] (H : τ (Functor K B))
+ (x y z : τ (Obj K)) (g g1 : τ (Hom K y z))
+ (J : τ (Functor (Hom_cat B (fapp0 H x) (fapp0 H z)) V)) ⊢
+ (@comp_cat_fapp0 (Hom_cat K x y) (Hom_cat K x z) V
+      (@comp_cat_fapp0 (Hom_cat K x z) (Hom_cat B (fapp0 H x) (fapp0 H z)) V J
+        (@fapp1_func K B H x z)) (@hom_postcomp_func K K (@id_func K) x y z g1))
+ : τ (Functor (Hom_cat K x y) V);
+
+assertnot [K B V : Cat] (H : τ (Functor K B))
+ (x y z : τ (Obj K)) (g g1 : τ (Hom K y z))
+ (J : τ (Functor (Hom_cat B (fapp0 H x) (fapp0 H z)) V)) ⊢
+ @eq_refl (Functor (Hom_cat K x y) V) (@comp_cat_fapp0 (Hom_cat K x y) (Hom_cat B (fapp0 H x) (fapp0 H y)) V
+      (@comp_cat_fapp0 (Hom_cat B (fapp0 H x) (fapp0 H y)) (Hom_cat B (fapp0 H x) (fapp0 H z)) V J
+        (@hom_postcomp_func B B (@id_func B) (fapp0 H x) (fapp0 H y) (fapp0 H z)
+          (@fapp1_fapp0 K B H y z g))) (@fapp1_func K B H x y))
+ : τ (@= (Functor (Hom_cat K x y) V) (@comp_cat_fapp0 (Hom_cat K x y) (Hom_cat B (fapp0 H x) (fapp0 H y)) V
+      (@comp_cat_fapp0 (Hom_cat B (fapp0 H x) (fapp0 H y)) (Hom_cat B (fapp0 H x) (fapp0 H z)) V J
+        (@hom_postcomp_func B B (@id_func B) (fapp0 H x) (fapp0 H y) (fapp0 H z)
+          (@fapp1_fapp0 K B H y z g))) (@fapp1_func K B H x y)) (@comp_cat_fapp0 (Hom_cat K x y) (Hom_cat K x z) V
+      (@comp_cat_fapp0 (Hom_cat K x z) (Hom_cat B (fapp0 H x) (fapp0 H z)) V J
+        (@fapp1_func K B H x z)) (@hom_postcomp_func K K (@id_func K) x y z g1)));
