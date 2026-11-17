@@ -137,6 +137,25 @@ remain recorded, and already compiled parents were not needlessly repeated.
 This closes the central production gate, not the complete 1,604-target formal
 CI or the frontend source-pin review.
 
+## Final native CI continuation, 2026-11-17
+
+After the source/frontend and exposition checkpoints through `7b7e5e62`,
+the full `make -C emdash2 ci` gate is running with the pinned checker and
+unchanged per-target profiles. The bounded outer scope is
+`emdash-native-mvp-ci-20261117.scope`; its log is
+`emdash2/logs/native-nerve-production-ci-20261117.out`. Registration and
+the stable health snapshot pass, and the central diagnostic has passed in
+17.477s using the current checked dependency objects. The rest of the
+1,604-target suite is not yet qualified. No mathematical source is changing
+while this gate runs; another full TypeScript replay follows only after any
+native integration corrections are settled.
+
+The [installed inventory review](../emdash2/audits/native_nerve_foundations/mvp_production_integration/inventory.json)
+rehashes all 229 promoted files and their source map. They are all tracked,
+and the selected files contain no imports from audit/scratch modules. The
+275-input public qualifier covers all 216 targets assigned to the MVP group.
+These are source/coverage checks, not a replacement for full execution.
+
 ## Deliverable and scope
 
 Promote the checked **semicubical and augmented semisimplicial** comparison
@@ -396,23 +415,22 @@ that its remaining work is impossible or complete.
 
 ## Frontend continuation review
 
-The preserved SP-5F candidate still applies with its documented
-`--unidiff-zero` option: all eighteen current files match its recorded
-preimages exactly. It remains an incomplete candidate; no TypeScript file or
-source pin is changed by this review. The live Homd-duality test compares the
-native core hash with its historical `70b7a550…` pin, so its earlier transfer
-receipt cannot qualify the current native source merely by updating that hash.
-The next frontend slice must review the explicit forward Sigma-section
-construction and actual chain/PathInd consumers against the current source,
-then run focused checks and the required later integration gate. Workspace
-setup passes at pnpm 11.16.0 / Node 24.11.1. This does not restart the already
-accepted original frontend migration or claim the paused candidate is complete.
+The [resumption baseline](../emdash2/audits/pi_sigma_section_profile/frontend_resumption_2026_11_17.json)
+retains its original 28-pass / 1-failure / 2-skip result and historical source
+pin. Subsequent source review and explicit forward-section adaptation are
+checkpointed at `ddf405a7`. Current native conformance qualifies the adapted
+chain, PathInd and displayed-transformation consumers; source hashes were
+advanced only after that review.
 
+The full shared TypeScript replay completed 3,008 tests with thirteen failures.
+Their owning repairs are checkpointed at `9556f808`, with 48 focused passes,
+six optional skips, current-native stress conformance and 29 active-consumer
+passes. The [SP-5F audit](../emdash2/audits/pi_sigma_section_profile/frontend_requalification/README.md)
+preserves the failed full run and scoped dispositions; it does not claim a
+green final shared gate. The [MVP book/article update](EMDASH_NATIVE_NERVE_MVP_EXPOSITION_PLAN.md)
+is locally qualified and checkpointed at `7b7e5e62`.
 
-The focused SP-5F resumption baseline now completes with **28 pass / 1 fail /
-2 optional native skips**. The failure is the retained old source pin; it is
-not repaired by changing a hash. The [resumption record](../emdash2/audits/pi_sigma_section_profile/frontend_resumption_2026_11_17.json)
-pins that baseline and the reviewed unchanged candidate inputs. The next
-implementation slice is the existing explicit forward-section adaptation and
-its actual chain/PathInd consumers. No generic checker redesign or native
-mathematical change is selected for that slice.
+No generic checker redesign, new nerve assumption or native mathematical
+change was needed for these frontend and exposition checkpoints. Broader
+formal/shared integration, raw moving-cell reconstruction and degeneracies
+remain explicit requirements.

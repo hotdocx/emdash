@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-17",
+  "status": "static installed-source and import inventory passed; full native CI running separately",
+  "head": "7b7e5e62bf599e1731c9abfeb0a6246624c35205",
+  "manifest": "docs/EMDASH_NATIVE_NERVE_MVP_PROMOTION_MANIFEST.json",
+  "manifestSha256": "3f2b4b94010fca35fb60735cf5fc3135fd24dfd155ae10919e0aec232fc92592",
+  "entries": 229,
+  "counts": {
+    "newTheory": 209,
+    "newReviewers": 7,
+    "existingOwners": 13,
+    "total": 229
+  },
+  "allInstalledHashesMatch": true,
+  "allInstalledSourcesTracked": true,
+  "auditOrScratchImports": [],
+  "qualifier": "examples/native_nerve_mvp_qualification.lp",
+  "qualifierInputCount": 275,
+  "groupTargetCount": 216,
+  "uncoveredGroupTargets": [],
+  "ci": {
+    "command": "make -C emdash2 ci",
+    "log": "emdash2/logs/native-nerve-production-ci-20261117.out",
+    "scope": "emdash-native-mvp-ci-20261117.scope",
+    "sessionId": 9806,
+    "outerTimeoutSeconds": 21600,
+    "outerMemoryMiB": 8192,
+    "swapAllowed": false,
+    "perTargetProfiles": "unchanged registry and guard",
+    "checkerSha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f"
+  },
+  "notEstablished": [
+    "complete native CI",
+    "final shared TypeScript gate",
+    "raw moving-cell reconstruction",
+    "degeneracies"
+  ]
+}
