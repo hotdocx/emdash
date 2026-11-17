@@ -1,6 +1,6 @@
 {
   "date": "2026-11-17",
-  "status": "static installed-source and import inventory passed; full native CI running separately",
+  "status": "static installed-source and import inventory passed; initial full native CI failed, see ci_initial.json",
   "head": "7b7e5e62bf599e1731c9abfeb0a6246624c35205",
   "manifest": "docs/EMDASH_NATIVE_NERVE_MVP_PROMOTION_MANIFEST.json",
   "manifestSha256": "3f2b4b94010fca35fb60735cf5fc3135fd24dfd155ae10919e0aec232fc92592",
@@ -27,7 +27,9 @@
     "outerMemoryMiB": 8192,
     "swapAllowed": false,
     "perTargetProfiles": "unchanged registry and guard",
-    "checkerSha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f"
+    "checkerSha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+    "status": "failed",
+    "result": "ci_initial.json"
   },
   "notEstablished": [
     "complete native CI",

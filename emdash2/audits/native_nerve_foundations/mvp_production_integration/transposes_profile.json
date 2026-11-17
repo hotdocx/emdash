@@ -1,0 +1,144 @@
+{
+  "date": "2026-11-17",
+  "status": "target and original reviewer pass the existing aggressive-GC profile; full CI remains open",
+  "change": "Assign action-profile-2g-90s to the transpose owner and its reviewer only. Keep 2 GiB, 90 seconds, source, checker and SR unchanged.",
+  "nativeSourceChanged": false,
+  "newProfileDeclared": false,
+  "defaultChanged": false,
+  "sourceInputCount": 94,
+  "identicalTargetInputsAcrossAttempts": true,
+  "receipts": {
+    "initial": {
+      "id": "20261117T204245Z-4d5de3e9a7ad4fc3922cf1e277ae6a9a",
+      "target": "emdash3_2_one_cat_kernel_cokernel_transposes.lp",
+      "outcome": "allocation-failed",
+      "wallSeconds": 24.932488263002597,
+      "childrenMaxRssKiB": 1819752,
+      "inputSnapshot": "2f0924b169ba5f1239909f45ce5c84493163cb08cd258d014c7395aa1362d846",
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 90000
+      },
+      "logSha256": "18e549b21c3aeb55daf0700a8f603be0946efee7f2d142a7c04c24891764c87a"
+    },
+    "gcControl": {
+      "id": "20261117T204420Z-a1cbde788a22402d8af0acef6a26f31d",
+      "target": "emdash3_2_one_cat_kernel_cokernel_transposes.lp",
+      "outcome": "passed-fresh",
+      "wallSeconds": 50.329751473036595,
+      "childrenMaxRssKiB": 1443344,
+      "inputSnapshot": "2f0924b169ba5f1239909f45ce5c84493163cb08cd258d014c7395aa1362d846",
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "--too-long=0.5"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 90000
+      },
+      "logSha256": "edf2be1ef9fe71d88ff0a351c3a4fddb071533b5c45fca02c23679449be65e1f"
+    },
+    "registeredProfile": {
+      "id": "20261117T204657Z-bb1ff7181adf4cba99d6b38c9651917b",
+      "target": "emdash3_2_one_cat_kernel_cokernel_transposes.lp",
+      "outcome": "passed-fresh",
+      "wallSeconds": 48.571687627001666,
+      "childrenMaxRssKiB": 1443576,
+      "inputSnapshot": "2f0924b169ba5f1239909f45ce5c84493163cb08cd258d014c7395aa1362d846",
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "action-profile-2g-90s",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 90000
+      },
+      "logSha256": "ce2df9aa8acc2464bc13238242af1e4ff1b6bede60213f3276e37fa7a64b1432"
+    },
+    "reviewer": {
+      "id": "20261117T204834Z-f835c4b50c274a0688de4456b0a355b3",
+      "target": "examples/one_cat_kernel_cokernel_transposes.lp",
+      "outcome": "passed-fresh",
+      "wallSeconds": 47.51963043701835,
+      "childrenMaxRssKiB": 1443332,
+      "inputSnapshot": "d07a76671bd1c964b9ce378bc060b0606818aad94b656f476a7915a7d96312e6",
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "action-profile-2g-90s",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 90000
+      },
+      "logSha256": "64d78fbdf13562bb0c4d43e9b9383fab8d4c00753ec69e0298b3bb351b394952"
+    }
+  },
+  "diagnosis": {
+    "initialFailure": "allocation during minor GC while importing image_coimage_adjunction_families",
+    "timedImportOwner": "emdash3_2_image_coimage_adjunction_families.lp:20-27",
+    "timedCommandSeconds": 25.51,
+    "otherImportSeconds": 24.07,
+    "targetCommandsAboveHalfSecond": 0,
+    "interpretation": "Import-context type formation remains expensive. More frequent GC avoids the allocation failure; this is not an overall performance or semantic redesign result."
+  },
+  "registrySha256": "dbb9144bbd6725230e11f6d9515369f2da8df12158ca400978f7cf84dcfc073d",
+  "retainedBoundary": "The initial full CI failed after 66 successful reported targets; these focused passes do not make that aggregate green.",
+  "tooling": {
+    "testModules": [
+      "tests.test_check_registry",
+      "tests.test_staged_target"
+    ],
+    "tests": 19,
+    "result": "passed",
+    "log": "emdash2/logs/native-nerve-ci-profile-tooling-20261117.out",
+    "logSha256": "e410571264abb1d1184606b404b5d7c5c720663cf867a7da15406bbd9ae11e58"
+  }
+}

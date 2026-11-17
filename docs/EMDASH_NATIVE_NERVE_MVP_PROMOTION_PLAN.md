@@ -140,15 +140,29 @@ CI or the frontend source-pin review.
 ## Final native CI continuation, 2026-11-17
 
 After the source/frontend and exposition checkpoints through `7b7e5e62`,
-the full `make -C emdash2 ci` gate is running with the pinned checker and
-unchanged per-target profiles. The bounded outer scope is
+the full `make -C emdash2 ci` gate ran with the pinned checker and
+unchanged per-target profiles. Its bounded outer scope was
 `emdash-native-mvp-ci-20261117.scope`; its log is
 `emdash2/logs/native-nerve-production-ci-20261117.out`. Registration and
-the stable health snapshot pass, and the central diagnostic has passed in
+the stable health snapshot pass, and the central diagnostic passed in
 17.477s using the current checked dependency objects. The rest of the
-1,604-target suite is not yet qualified. No mathematical source is changing
-while this gate runs; another full TypeScript replay follows only after any
-native integration corrections are settled.
+1,604-target suite is not yet qualified. The initial run stopped after 66
+successful reported targets at an allocation failure in
+`one_cat_kernel_cokernel_transposes`. The
+[failed-run record](../emdash2/audits/native_nerve_foundations/mvp_production_integration/ci_initial.json)
+preserves all 67 reported outcomes and the exact content snapshot. No production
+LP source changed during or after the run. Another full TypeScript replay follows
+only after native integration corrections are settled.
+
+The unchanged 94-input target passes with `o=20,v=1024`, still at 2GiB/90s.
+The owner and its original reviewer now select the existing
+`action-profile-2g-90s` profile. Their registered checks pass in **48.572s /
+1,443,576 KiB** and **47.520s / 1,443,332 KiB**, respectively. The
+[runtime qualification](../emdash2/audits/native_nerve_foundations/mvp_production_integration/transposes_profile.json)
+records all receipts. The warning/timing control locates 25.51s in imported
+image/coimage family type formation; the transpose file itself has no command
+above 0.5s. This remains a performance follow-up, not a reason to add a
+mathematical comparison or raise the memory ceiling. Full CI remains open.
 
 The [installed inventory review](../emdash2/audits/native_nerve_foundations/mvp_production_integration/inventory.json)
 rehashes all 229 promoted files and their source map. They are all tracked,

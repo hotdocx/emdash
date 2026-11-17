@@ -1,0 +1,424 @@
+{
+  "status": "failed at allocation; 66 reported targets passed, one allocation failure, remaining targets not executed",
+  "startingHead": "7b7e5e62bf599e1731c9abfeb0a6246624c35205",
+  "command": "make -C emdash2 ci",
+  "loggedSnapshot": {
+    "generated_at": "2026-11-17T15:43:10-0500",
+    "lambdapi_version": "dev-3.0.0-90-gdb4f7809-dirty",
+    "timeout": "90s",
+    "check_content_snapshot": "439ad0f915de9f6757c73030076b84c543264fd54319b07acc8bf1cda981c356",
+    "source_metrics_snapshot": "fd3876be99037051247d0d3926ca5bae7950815a3641f5836e112e1ac07ca10f",
+    "warnings_enabled": false,
+    "extra_lambdapi_flags": ""
+  },
+  "log": "emdash2/logs/native-nerve-production-ci-20261117.out",
+  "logSha256": "5483a5d64495b1aa30183fdd57bd2a3250c7cb3a568f324097b00a040e0f0d15",
+  "registeredTargets": 1604,
+  "reportedChecks": 67,
+  "checks": [
+    {
+      "duration_s": 1.4156190230278298,
+      "evidence": "current",
+      "file": "emdash3_2.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 1.0855385169852525,
+      "evidence": "current",
+      "file": "emdash3_2_preadditive_categories.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 5.856064714025706,
+      "evidence": "current",
+      "file": "emdash3_2_additive_categories.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 7.105415309080854,
+      "evidence": "current",
+      "file": "emdash3_2_weak_kernels.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 14.973943224991672,
+      "evidence": "current",
+      "file": "emdash3_2_computational_weak_pullbacks.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 7.078244801959954,
+      "evidence": "current",
+      "file": "emdash3_2_computational_weak_pullback_compatibility.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 6.812389135942794,
+      "evidence": "current",
+      "file": "emdash3_2_computational_weak_pullback_cones.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 6.805189789040014,
+      "evidence": "current",
+      "file": "emdash3_2_kernels_cokernels.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 6.868740145000629,
+      "evidence": "current",
+      "file": "emdash3_2_computational_fiber_products.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 7.2174631209345534,
+      "evidence": "current",
+      "file": "emdash3_2_computational_pushouts.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 5.4083325050305575,
+      "evidence": "current",
+      "file": "emdash3_2_chain_pair_data.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 16.22526413295418,
+      "evidence": "current",
+      "file": "emdash3_2_chain_pair_kernel_tests.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 12.061682163970545,
+      "evidence": "current",
+      "file": "emdash3_2_homology_records.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 11.631420428981073,
+      "evidence": "current",
+      "file": "emdash3_2_computational_homology.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 11.885744671919383,
+      "evidence": "current",
+      "file": "emdash3_2_short_exact_sequences.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 12.008591581950895,
+      "evidence": "current",
+      "file": "emdash3_2_exactness_reindex.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 11.761848133057356,
+      "evidence": "current",
+      "file": "emdash3_2_abelian_categories.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 22.71699309698306,
+      "evidence": "current",
+      "file": "emdash3_2_abelian_fiber_pushout_stability.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 22.543361171963625,
+      "evidence": "current",
+      "file": "emdash3_2_preabelian_bimorphism_lemmas.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 27.93424213200342,
+      "evidence": "current",
+      "file": "emdash3_2_abelian_images.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 23.95462900097482,
+      "evidence": "current",
+      "file": "emdash3_2_abelian_image_bimorphisms.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_exactness_covers_foundation.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_exactness_covers.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_exactness_covers_from_exact.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_abelian_canonical_kernel_exactness.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_abelian_canonical_cokernel_foundation.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_abelian_canonical_cokernel_factor.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_abelian_canonical_cokernel_epic.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_abelian_canonical_cokernel_exactness.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_abelian_canonical_cokernel_covers.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_preadditive_difference_paths.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_exactness_extensions_foundation.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_exactness_extensions_to_exact_foundation.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_exactness_extensions_to_exact_extension.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_exactness_extensions_to_exact_zero.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_exactness_extensions_to_exact.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_abelian_canonical_kernel_extensions_foundation.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 28.412681339829064,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_abelian_canonical_kernel_extensions.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 27.20199718105141,
+      "evidence": "current",
+      "file": "emdash3_2_abelian_bimorphisms.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 1.1179284329991788,
+      "evidence": "current",
+      "file": "emdash3_2_iso_evidence_constructors.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 7.086230874992907,
+      "evidence": "current",
+      "file": "emdash3_2_mono_epi_comparisons.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 6.968755115987733,
+      "evidence": "current",
+      "file": "emdash3_2_cokernel_composite_comparison.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 11.681896855006926,
+      "evidence": "current",
+      "file": "emdash3_2_cokernel_composite_pushout.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 11.407197512919083,
+      "evidence": "current",
+      "file": "emdash3_2_cokernel_composite_monic.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 31.388295065960847,
+      "evidence": "current",
+      "file": "emdash3_2_abelian_cokernel_composite_monic.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 11.46729438600596,
+      "evidence": "current",
+      "file": "emdash3_2_homology_cokernel_inclusion.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 35.35189668298699,
+      "evidence": "current",
+      "file": "emdash3_2_homology_cokernel_inclusion_monic.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 31.243871105951257,
+      "evidence": "current",
+      "file": "emdash3_2_abelian_homology_cokernel_inclusion.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 1.1222284289542586,
+      "evidence": "current",
+      "file": "emdash3_2_hom_factor_spaces.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 6.373108588973992,
+      "evidence": "current",
+      "file": "emdash3_2_hom_factor_cubical.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 73.92183551760391,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_hom_factor_source_isos.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 11.503950931015424,
+      "evidence": "current",
+      "file": "emdash3_2_hom_factor_composition.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 5.892860668012872,
+      "evidence": "current",
+      "file": "emdash3_2_hom_factor_views.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 26.43243952607736,
+      "evidence": "current",
+      "file": "emdash3_2_hom_factor_epic_descent.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 30.804870409076102,
+      "evidence": "current",
+      "file": "emdash3_2_cokernel_monic_factor_descent.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 6.9112021250184625,
+      "evidence": "current",
+      "file": "emdash3_2_iso_evidence_monic.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 6.992304606945254,
+      "evidence": "current",
+      "file": "emdash3_2_kernel_maps.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 6.03949980402831,
+      "evidence": "current",
+      "file": "emdash3_2_strict_transfor_component_paths.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 1.680150548927486,
+      "evidence": "current",
+      "file": "emdash3_2_kernel_cokernel_adjunctions.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 7.908595503075048,
+      "evidence": "current",
+      "file": "emdash3_2_image_coimage_adjunction_families.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 25.845247967983596,
+      "evidence": "current",
+      "file": "emdash3_2_one_cat_kernel_cokernel_transposes.lp",
+      "returncode": 134
+    },
+    {
+      "duration_s": 73.92183551760391,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_chain_pair_map_cycle_lifts.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 73.92183551760391,
+      "evidence": "current-isolated-object-chain",
+      "file": "emdash3_2_short_exact_row_chain_columns.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 3.289033305947669,
+      "evidence": "current",
+      "file": "emdash3_2_commutative_algebra_affine_glue.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 17.477079257951118,
+      "evidence": "current",
+      "file": "emdash3_2_checks.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 73.92183551760391,
+      "evidence": "current-isolated-object-chain",
+      "file": "examples/chain_pair_map_cycle_lifts.lp",
+      "returncode": 0
+    },
+    {
+      "duration_s": 73.92183551760391,
+      "evidence": "current-isolated-object-chain",
+      "file": "examples/hom_factor_source_isos.lp",
+      "returncode": 0
+    }
+  ],
+  "failureReceipt": "20261117T204245Z-4d5de3e9a7ad4fc3922cf1e277ae6a9a",
+  "followup": "Unchanged-source GC control and exact-target/reviewer profile qualification; no LP source repair selected."
+}
