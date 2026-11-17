@@ -1,6 +1,7 @@
 # TypeScript Elaborator For Emdash v3.2 — Start Here
 
 Reviewed: 2026-10-27 (foundations boundary; other receipts retain their dates).
+Native MVP source status reviewed: 2026-11-17; transfer qualification is unchanged.
 This is current orientation; detailed qualification lives
 with the source contracts and plans linked below. The former running narrative
 is preserved in [handoff history](history/TYPESCRIPT_ELABORATOR_HANDOFF_THROUGH_2026-09-23.md).
@@ -24,9 +25,12 @@ has its own remaining adaptation under the
 [frontend plan](EMDASH_FOUNDATIONS_FRONTEND_MIGRATION_PLAN.md).
 Do not qualify an affected transfer merely by editing a source hash.
 
-The local book/article revision is complete. Native nerve reconstruction is
-the active consolidated-goal continuation; its newer audit rules are not
-production source or automatically transferred profiles. The earlier
+The local book/article revision is complete. The face-indexed native nerve MVP
+is installed and source-qualified under its
+[promotion plan](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md). Its structural
+interfaces and whole comparisons are not automatically transferred TypeScript
+profiles. Raw higher-action reconstruction, degeneracies and the recorded
+frontend/final integration remain active-goal work. The earlier
 [action-profile audit](EMDASH_ACTION_PROFILE_INTEGRATION_FINAL_AUDIT.md)
 and [September reassessment](TYPESCRIPT_EMDASH_FOUNDATIONS_DEVOPS_AND_CONTINUATION_REVIEW.md)
 remain source-pinned history. Their former generic-lax-functor and deferred

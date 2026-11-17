@@ -133,14 +133,16 @@ unif_rule
     (@defiso_to _ _ _ (@Adjunction_hom_prof_comparison $R $L $F $G $J))) $h
   ≡ @comp_fapp0 $C $a $b $c $g $f
   ↪ [ (@comp_fapp0 $C $a $b $c $g $f)
-        ≡ (@fapp0 _ _ (@adjunction_transpose_semantic_func $R $L $F $G $J $X $Y) $h) ];
+        ≡ (@fapp0 (Hom_cat $L (@fapp0 $R $L $F $X) $Y) (Hom_cat $R $X (@fapp0 $L $R $G $Y))
+          (@adjunction_transpose_semantic_func $R $L $F $G $J $X $Y) $h) ];
 
 unif_rule
   @fapp0 _ _ (@tapp0_fapp0 _ _ _ _ (Struct_sigma $X $Y)
     (@defiso_from _ _ _ (@Adjunction_hom_prof_comparison $R $L $F $G $J))) $k
   ≡ @comp_fapp0 $C $a $b $c $g $f
   ↪ [ (@comp_fapp0 $C $a $b $c $g $f)
-        ≡ (@fapp0 _ _ (@adjunction_untranspose_semantic_func $R $L $F $G $J $X $Y) $k) ];
+        ≡ (@fapp0 (Hom_cat $R $X (@fapp0 $L $R $G $Y)) (Hom_cat $L (@fapp0 $R $L $F $X) $Y)
+          (@adjunction_untranspose_semantic_func $R $L $F $G $J $X $Y) $k) ];
 
 // Direct scoped proof-time views for the stable observation. Chaining the
 // generic raw agreement with the existing mate view does not solve these goals.
@@ -161,13 +163,15 @@ unif_rule
     (@Adjunction_hom_prof_comparison $R $L $F $G $J) (Struct_sigma $X $Y)) $h
   ≡ @comp_fapp0 $C $a $b $c $g $f
   ↪ [ (@comp_fapp0 $C $a $b $c $g $f)
-        ≡ (@fapp0 _ _ (@adjunction_transpose_semantic_func $R $L $F $G $J $X $Y) $h) ];
+        ≡ (@fapp0 (Hom_cat $L (@fapp0 $R $L $F $X) $Y) (Hom_cat $R $X (@fapp0 $L $R $G $Y))
+          (@adjunction_transpose_semantic_func $R $L $F $G $J $X $Y) $h) ];
 unif_rule
   @fapp0 _ _ (@defiso_at_from _ _ _ _
     (@Adjunction_hom_prof_comparison $R $L $F $G $J) (Struct_sigma $X $Y)) $k
   ≡ @comp_fapp0 $C $a $b $c $g $f
   ↪ [ (@comp_fapp0 $C $a $b $c $g $f)
-        ≡ (@fapp0 _ _ (@adjunction_untranspose_semantic_func $R $L $F $G $J $X $Y) $k) ];
+        ≡ (@fapp0 (Hom_cat $R $X (@fapp0 $L $R $G $Y)) (Hom_cat $L (@fapp0 $R $L $F $X) $Y)
+          (@adjunction_untranspose_semantic_func $R $L $F $G $J $X $Y) $k) ];
 
 // Keep the whole mapped inverse as runtime owner. Its actual coefficient is
 // Cat_cart, while the public component is observed in Cat_cat. These scoped
@@ -193,14 +197,16 @@ unif_rule
       (@Adjunction_hom_prof_comparison $R $L $F $G $J) (Struct_sigma $X $Y))) $h
   ≡ @comp_fapp0 $C $a $b $c $g $f
   ↪ [ (@comp_fapp0 $C $a $b $c $g $f)
-        ≡ @fapp0 _ _ (@adjunction_transpose_semantic_func $R $L $F $G $J $X $Y) $h ];
+        ≡ @fapp0 (Hom_cat $L (@fapp0 $R $L $F $X) $Y) (Hom_cat $R $X (@fapp0 $L $R $G $Y))
+          (@adjunction_transpose_semantic_func $R $L $F $G $J $X $Y) $h ];
 unif_rule
   @fapp0 _ _ (@defiso_fmap_from _ _ Cat_cart_include _ _
     (@defiso_at _ Cat_cart _ _
       (@Adjunction_hom_prof_comparison $R $L $F $G $J) (Struct_sigma $X $Y))) $k
   ≡ @comp_fapp0 $C $a $b $c $g $f
   ↪ [ (@comp_fapp0 $C $a $b $c $g $f)
-        ≡ @fapp0 _ _ (@adjunction_untranspose_semantic_func $R $L $F $G $J $X $Y) $k ];
+        ≡ @fapp0 (Hom_cat $R $X (@fapp0 $L $R $G $Y)) (Hom_cat $L (@fapp0 $R $L $F $X) $Y)
+          (@adjunction_untranspose_semantic_func $R $L $F $G $J $X $Y) $k ];
 
 symbol adjunction_transpose_semantic_path
   [R L : Cat] [F : τ (Functor R L)] [G : τ (Functor L R)]

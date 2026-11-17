@@ -7231,7 +7231,7 @@ The native-nerve continuation still requires full raw moving-cell
 reconstruction, degeneracy extensions and final integration. The face-indexed
 whole mapping comparisons, selected inverse maps and arbitrary-dimensional
 encoding/decoding are installed and source-qualified in the MVP source set;
-compiled-cache and broader integration gates remain open. The remaining outcomes stay in the active plan
+broader CI/frontend integration gates remain open. The remaining outcomes stay in the active plan
 and are not waived as optional research.
 
 The broader foundations intentionally do not yet include:

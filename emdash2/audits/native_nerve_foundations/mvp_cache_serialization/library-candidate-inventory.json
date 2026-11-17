@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "baseline": "80b616200ac0243637b242c4067ddc2d314b62c4",
+  "coreCandidateSha256": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+  "owners": [
+    {
+      "file": "emdash3_2_adjunction_mates.lp",
+      "baselineSha256": "5727953905e6c267ab8843a6995875384eb1b361c05b8ce961f9f0a36e442205",
+      "candidateSha256": "72d096dadfa372ca65a5ee65cde806ca968780deec1557572f49802bf7cf688f",
+      "status": "installed after owner compilation, original reviewers and combined MVP consumer passed",
+      "currentCompiledGroupDependency": true,
+      "initialCandidateSha256": "72d096dadfa372ca65a5ee65cde806ca968780deec1557572f49802bf7cf688f"
+    },
+    {
+      "file": "emdash3_2_diagram_evaluation.lp",
+      "baselineSha256": "06cb05df0b64f43a4013cfe2db0c2d5227d14b959d619ab347f1f04f2b1941b1",
+      "candidateSha256": "24e4bd7cdc3d996786bdb0a05342724f9358c060e3b3bcf8b4b9408bcc7f08f1",
+      "status": "installed after owner compilation, original reviewers and combined MVP consumer passed",
+      "currentCompiledGroupDependency": true,
+      "initialCandidateSha256": "24e4bd7cdc3d996786bdb0a05342724f9358c060e3b3bcf8b4b9408bcc7f08f1"
+    },
+    {
+      "file": "emdash3_2_gray_transformation_graph.lp",
+      "baselineSha256": "db87cf675f63982930023ec8b397315111dadb0800a1c1d5ec2e82aaed9cd68a",
+      "candidateSha256": "7d730cf9b52cdc3f829fcfb95b329848df587c8d7205d7c5c2dfd3ef009d2aa2",
+      "status": "installed after owner compilation, original reviewers and combined MVP consumer passed",
+      "currentCompiledGroupDependency": true,
+      "initialCandidateSha256": "7d730cf9b52cdc3f829fcfb95b329848df587c8d7205d7c5c2dfd3ef009d2aa2"
+    },
+    {
+      "file": "emdash3_2_homology_window_column_usability.lp",
+      "baselineSha256": "08b62c24e37d07865755f6f57a4e6ee0b24226b78cc9cf967a043ead9620aa86",
+      "candidateSha256": "cef20179a6b1408cc7de8ccc846edd4e892c01f9af6c9de1135a4e03c9b5f1d8",
+      "status": "installed after owner compilation, original reviewers and combined MVP consumer passed",
+      "currentCompiledGroupDependency": true,
+      "initialCandidateSha256": "e24ba614e77e8c5dcf681744425bed61c1b90980baf8a341efeba84322407aa5"
+    },
+    {
+      "file": "emdash3_2_pullbacks.lp",
+      "baselineSha256": "6c5da1932d8be47d9c4ea860573c03796a46efa1a612cb8ef0a893fb1fdb93de",
+      "candidateSha256": "a0766756dfe7c2e539fcbeef619ef5c430a18ce9e263b89d3a5b0171b711e293",
+      "status": "installed after owner compilation, original reviewers and combined MVP consumer passed",
+      "currentCompiledGroupDependency": false,
+      "initialCandidateSha256": "a0766756dfe7c2e539fcbeef619ef5c430a18ce9e263b89d3a5b0171b711e293"
+    }
+  ],
+  "selectedCandidatePatch": "library-owner-repair.patch",
+  "initialUnselectedPatch": "unqualified-library-candidates.patch"
+}

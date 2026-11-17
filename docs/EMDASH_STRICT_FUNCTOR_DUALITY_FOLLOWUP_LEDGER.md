@@ -26,14 +26,23 @@ proof interactions are repaired in that qualified candidate.
 The 275-input production source qualifier passes in 418.897s / 999,980 KiB,
 with subject reduction, unchanged warnings and the original higher-data controls.
 Catalog/source-health and tooling checks pass. Remaining promotion work is
-compiled-cache qualification, source-pin review and broader integration checks.
+source-pin review and broader integration checks.
 The first production-location attempt finishes core typechecking but fails
 compiled-cache serialization. The new MVP group checks the complete
 source closure without compiled artifacts; this keeps the same
-formal source, subject reduction and bounded resource policy. Investigate the
-serializer separately where other compile-based validation groups need it.
+formal source, subject reduction and bounded resource policy. The scoped core/library cache repairs and their consumer qualification are
+recorded below; complete broader registered-group validation afterward.
 Exact measurements and receipts live in the promotion plan. The following
 raw-action entries remain post-MVP obligations, not blockers by default.
+
+Compiled-core update, 2026-11-17: the explicit-RHS-type repair is now
+installed after core compilation, loaded-core MVP and full central diagnostic
+passes. The [serialization audit](../emdash2/audits/native_nerve_foundations/mvp_cache_serialization/README.md)
+records the `Plac` diagnosis, unchanged core warning inventory and the five installed library cache repairs.
+Their combined MVP and original reviewer scope passes at 3GiB, including the
+window comparison migrated to the existing Cartesian-action constructor.
+Continue broader CI/frontend integration; no nerve definition or structural
+assumption changes.
 
 NF stability, 2026-11-16: [83-input compatibility qualification](../emdash2/audits/native_nerve_foundations/native_duality_stability/README.md)
 restores ordinary-head compatibility and keeps native higher projection.

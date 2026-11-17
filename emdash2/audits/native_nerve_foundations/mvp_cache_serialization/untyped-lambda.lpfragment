@@ -1,0 +1,6 @@
+// Parser/serialization reproducer only; not a library declaration.
+constant symbol A : TYPE;
+symbol lhs_view (f : A → A) : A;
+symbol rhs_view (g : A → A) : A;
+unif_rule lhs_view $f ≡ rhs_view $g
+  ↪ [ (λ x, $f x) ≡ (λ x, $g x) ];

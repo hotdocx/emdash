@@ -833,7 +833,7 @@ unif_rule
   ≡ $view
   ↪ [ $B ≡ OddDual_cat (Functor_cat $J $D); $C ≡ OddDual_cat $D;
       @comp_fapp0 Cat_cat $A $B $C
-        (@OddDual_func _ _ (@fapp0_func $J $D $i))
+        (@OddDual_func (Functor_cat $J $D) $D (@fapp0_func $J $D $i))
         (@comp_fapp0 Cat_cat $A $M $B
           (@comp_fapp0 Cat_cat $M $N $B $q $p) $g) ≡ $view ];
 

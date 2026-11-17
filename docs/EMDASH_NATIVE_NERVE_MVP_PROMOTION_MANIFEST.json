@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "status": "installed and registered source closure qualified; compiled-cache and broader integration gates remain open",
+  "status": "installed MVP plus core/library cache repairs qualified in scoped consumers; broader CI/frontend integration remains open",
   "sourcePreparation": "python3 emdash2/audits/native_nerve_foundations/mvp_projection_application/prepare.py --mode proof-stage-central",
   "sourceMap": "emdash2/audits/native_nerve_foundations/mvp_extraction/source_map.json",
   "sourceMapSha256": "706f780f124575fb3ef73c9a70d49b4dbee8f5172cc9e670f9571c277b87ff00",
   "counts": {
     "newTheory": 209,
     "newReviewers": 7,
-    "existingOwners": 10,
-    "total": 226
+    "existingOwners": 13,
+    "total": 229
   },
   "entries": [
     {
@@ -1522,8 +1522,10 @@
       "kind": "existing-owner",
       "candidateSha256": "2dde30814705d90f2c4e4ab131db21d64b821c1227c2f627f6b875ac3caa21a9",
       "productionBeforeSha256": "fe85009da18343b8e5a0d70f7661a385af5b8f66cbdfb8d6d453a2cf59bee21e",
-      "installedSha256": "3e125389e5b716dee0b53fac47c90ae03862ed20b81f5cf12c963d5cab8186e9",
-      "postCopyEdit": "Comment-only LHS discriminator annotation; all mathematical text unchanged."
+      "installedSha256": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+      "postCopyEdit": "Comment-only LHS discriminator annotation; all mathematical text unchanged.",
+      "sourceQualifiedBeforeCacheRepairSha256": "3e125389e5b716dee0b53fac47c90ae03862ed20b81f5cf12c963d5cab8186e9",
+      "cacheSerializationRepair": "mvp_cache_serialization/explicit-unifier-types.patch; explicit existing RHS types, unchanged LHS and runtime rules"
     },
     {
       "destination": "emdash2/emdash3_2_cubical_square_total.lp",
@@ -1537,14 +1539,18 @@
       "kind": "existing-owner",
       "candidateSha256": "06cb05df0b64f43a4013cfe2db0c2d5227d14b959d619ab347f1f04f2b1941b1",
       "productionBeforeSha256": "3026b38b1d1f5bb58666561669fa47c58317b237a9f547bdd5de3df2e45d5933",
-      "installedSha256": "06cb05df0b64f43a4013cfe2db0c2d5227d14b959d619ab347f1f04f2b1941b1"
+      "installedSha256": "24e4bd7cdc3d996786bdb0a05342724f9358c060e3b3bcf8b4b9408bcc7f08f1",
+      "installedBeforeLibraryCacheRepairSha256": "06cb05df0b64f43a4013cfe2db0c2d5227d14b959d619ab347f1f04f2b1941b1",
+      "cacheRepairAudit": "emdash2/audits/native_nerve_foundations/mvp_cache_serialization/README.md"
     },
     {
       "destination": "emdash2/emdash3_2_gray_transformation_graph.lp",
       "kind": "existing-owner",
       "candidateSha256": "db87cf675f63982930023ec8b397315111dadb0800a1c1d5ec2e82aaed9cd68a",
       "productionBeforeSha256": "2c34218d040dd3418b57d8d9ca751627cb6feeed315259bb70534a4469d704e3",
-      "installedSha256": "db87cf675f63982930023ec8b397315111dadb0800a1c1d5ec2e82aaed9cd68a"
+      "installedSha256": "7d730cf9b52cdc3f829fcfb95b329848df587c8d7205d7c5c2dfd3ef009d2aa2",
+      "installedBeforeLibraryCacheRepairSha256": "db87cf675f63982930023ec8b397315111dadb0800a1c1d5ec2e82aaed9cd68a",
+      "cacheRepairAudit": "emdash2/audits/native_nerve_foundations/mvp_cache_serialization/README.md"
     },
     {
       "destination": "emdash2/emdash3_2_join_cross_compatibility.lp",
@@ -1616,12 +1622,35 @@
       "productionBeforeSha256": null,
       "installedSha256": "a0cd9a03db931fa78e7f5c5e4f5324e0b421ac20692b80848fbb13a2720b26f1",
       "qualification": "production import aggregate; requires owning check"
+    },
+    {
+      "destination": "emdash2/emdash3_2_adjunction_mates.lp",
+      "kind": "existing-owner",
+      "candidateSha256": "72d096dadfa372ca65a5ee65cde806ca968780deec1557572f49802bf7cf688f",
+      "productionBeforeSha256": "5727953905e6c267ab8843a6995875384eb1b361c05b8ce961f9f0a36e442205",
+      "installedSha256": "72d096dadfa372ca65a5ee65cde806ca968780deec1557572f49802bf7cf688f",
+      "cacheRepairAudit": "emdash2/audits/native_nerve_foundations/mvp_cache_serialization/README.md"
+    },
+    {
+      "destination": "emdash2/emdash3_2_homology_window_column_usability.lp",
+      "kind": "existing-owner",
+      "candidateSha256": "cef20179a6b1408cc7de8ccc846edd4e892c01f9af6c9de1135a4e03c9b5f1d8",
+      "productionBeforeSha256": "08b62c24e37d07865755f6f57a4e6ee0b24226b78cc9cf967a043ead9620aa86",
+      "installedSha256": "cef20179a6b1408cc7de8ccc846edd4e892c01f9af6c9de1135a4e03c9b5f1d8",
+      "cacheRepairAudit": "emdash2/audits/native_nerve_foundations/mvp_cache_serialization/README.md"
+    },
+    {
+      "destination": "emdash2/emdash3_2_pullbacks.lp",
+      "kind": "existing-owner",
+      "candidateSha256": "a0766756dfe7c2e539fcbeef619ef5c430a18ce9e263b89d3a5b0171b711e293",
+      "productionBeforeSha256": "6c5da1932d8be47d9c4ea860573c03796a46efa1a612cb8ef0a893fb1fdb93de",
+      "installedSha256": "a0766756dfe7c2e539fcbeef619ef5c430a18ce9e263b89d3a5b0171b711e293",
+      "cacheRepairAudit": "emdash2/audits/native_nerve_foundations/mvp_cache_serialization/README.md"
     }
   ],
   "remainingPreparation": [
-    "Review the compiled-cache serialization failure for existing compile-based validation groups.",
-    "Complete source-pin review and broader owning integration/CI gates; do not claim they passed from the MVP source qualifier.",
-    "Retain full raw moving-cell reconstruction, degeneracies and frontend/final integration as full-goal follow-up."
+    "Complete broader formal CI and frontend/source-pin integration; scoped consumer passes are not an all-target CI result.",
+    "Retain full raw moving-cell reconstruction and required degeneracies as full-goal continuation."
   ],
   "notIncluded": [
     "audit-only drivers, experimental constructors and rejected variations",
@@ -1632,7 +1661,11 @@
   "qualificationReceipts": {
     "central": "20261117T082111Z-5e71352cc26e493e9ce103a4b9cbbf0b",
     "mvpAndReviewers": "20261117T084130Z-2c38aa63bb654b4698c58706c8b6df0b",
-    "installedSourceClosure": "20261117T091818Z-c3941f58dafa44a4947de5e424fa6c13"
+    "installedSourceClosure": "20261117T091818Z-c3941f58dafa44a4947de5e424fa6c13",
+    "coreCompiled": "20261117T094229Z-3bdbdce44b14498bb56e902869eae0dc",
+    "mvpLoadingCompiledCore": "20261117T094548Z-00508a11de324e8ebb9e94a08cf3e157",
+    "centralLoadingCompiledCore": "20261117T095149Z-63b16f92c0cb4040b232f2defc9fd96d",
+    "combinedCacheConsumers": "20261117T103638Z-4e1f1686449d4d279a40384ec07354f4"
   },
   "productionValidationAttempts": [
     {
@@ -1641,12 +1674,13 @@
       "mode": "check -c",
       "outcome": "failed",
       "phase": "compiled object serialization after End checking",
-      "failure": "src/core/sign.ml:198, Sign.unlink.unlink_term, Meta assertion",
+      "failure": "src/core/sign.ml:198, Sign.unlink.unlink_term, Plac placeholder assertion",
       "wallSeconds": 137.7991568610305,
       "maxRssKiB": 478080,
       "timeoutSeconds": 180,
       "memoryMiB": 2048,
-      "followup": "The MVP group uses guarded fresh source checking; compile-based consumers remain a separate tooling gate."
+      "followup": "The MVP group uses guarded fresh source checking; compile-based consumers remain a separate tooling gate.",
+      "diagnosisCorrection": "The exact checker source line handles Plac, not Meta; see mvp_cache_serialization audit."
     },
     {
       "receipt": "20261117T091818Z-c3941f58dafa44a4947de5e424fa6c13",
@@ -1661,5 +1695,9 @@
       "memoryMiB": 2048,
       "compileObject": false
     }
+  ],
+  "postInstallationPatches": [
+    "emdash2/audits/native_nerve_foundations/mvp_cache_serialization/explicit-unifier-types.patch",
+    "emdash2/audits/native_nerve_foundations/mvp_cache_serialization/library-owner-repair.patch"
   ]
 }

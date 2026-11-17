@@ -443,6 +443,12 @@ Git for retired implementations, rather than an ignored alternative library.
 - Use rewrites only for intended runtime normal forms. Use narrowly typed
   `unif_rule`s for proof-time comparison when neither side should compute to
   the other.
+- In a `unif_rule` RHS, spell out known lambda domains and carrier arguments
+  instead of leaving literal `_` holes. The pinned checker can accept those
+  constraints from source but reject their stored `Plac` nodes when writing
+  compiled signatures; the [cache audit](audits/native_nerve_foundations/mvp_cache_serialization/README.md)
+  records the reproducer and explicit-type repair. Keep the usual inferred-slot
+  `_` convention on LHS patterns; this correction does not strengthen them.
 - Validate a `unif_rule` with typed `eq_refl`; `assert t ≡ u` tests conversion
   and does not exercise proof-time unification.
 - Unification rules are experimental and not reliably transitive. Prefer two

@@ -144,7 +144,11 @@ unif_rule @comp_fapp0 Cat_cat $A $B _
       $F0 ≡ @comp_cat_fapp0 $A $B $C $F $H;
       $G0 ≡ @comp_cat_fapp0 $A $B $C $G $H;
       @lax_transfor $A0 $C0 $F0 $G0 $L0
-        ≡ @fapp0 _ _ (@comp_cat_con_fapp1_func $A $B $C $H $F $G)
+        ≡ @fapp0 (@Transf_cat $B $C $F $G)
+            (@Transf_cat $A $C
+              (@comp_cat_fapp0 $A $B $C $F $H)
+              (@comp_cat_fapp0 $A $B $C $G $H))
+            (@comp_cat_con_fapp1_func $A $B $C $H $F $G)
             (@lax_transfor $B $C $F $G $L) ];
 
 // Public object observation, retained as the graph functor's ordinary action.

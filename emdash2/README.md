@@ -33,7 +33,7 @@ native nerve MVP is installed through `emdash3_2_native_nerve_mvp.lp`:
 whole semicubical and augmented semisimplicial comparisons, retained inverse
 data, face action and Cartesian coefficient variation. These results use the
 selected structural core interfaces. Production source qualification passes;
-compiled-cache/final integration, full raw-action reconstruction and
+broader CI/frontend integration, full raw-action reconstruction and
 degeneracies remain open. See the
 [living plan](../docs/EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md) and
 [current mathematical account](reports/EMDASH_FOUNDATIONS.md).

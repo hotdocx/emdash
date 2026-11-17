@@ -49,10 +49,10 @@ unif_rule
         (@comp_prod_fapp1_fapp0 Cat_cat _ _ _ _ _
           (@Struct_sigma _ _
             (@TotalOp_transf _ _ _ _
-              (@fdapp1_int_presheaf_arrow _ _ _
-                (@strict_transfor _ _ _ _
-                  (@TotalOp_funcd _ _ _ (@sigma_proj1_family_funcd $K $D $G)))
-                $a $u $b $v))
+              (@strict_transfor _ _ _ _
+                (@fdapp1_int_presheaf_cart _ _ _
+                  (@TotalOp_funcd _ _ _ (@sigma_proj1_family_funcd $K $D $G))
+                  $a $u $b $v)))
             (@id _ $fixed)))))
     (@fapp1_func _ _ (@homology_window_right_column_func $I $C $C1 $P $t $Ab $T $KP $window) $x $y)
   ≡ @comp_fapp0 Cat_cat _ _ _
@@ -71,7 +71,13 @@ unif_rule
         (@computational_abelian_preabelian $C $P $t $Ab) $T $window))) (@comp_cat_fapp0 $I (@ZeroArrowCone_cat $C $t $T) $C
         (@zero_arrow_cone_vertex_func $C $t $T walking_arrow_tgt) (@short_exact_row_family_func $I $C $C1 $P $t
         (@computational_abelian_preabelian $C $P $t $Ab) $T (@homology_window_family_row1 $I $C $C1 $P $t
-        (@computational_abelian_preabelian $C $P $t $Ab) $T $window))) (@fapp0 _ _ (@comp_cat_cov_fapp1_func $I
+        (@computational_abelian_preabelian $C $P $t $Ab) $T $window))) (@fapp0 (@Transf_cat $I (@ZeroArrowCone_cat $C $t $T) (@short_exact_row_family_func $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T
+        (@homology_window_family_row0 $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T $window)) (@short_exact_row_family_func $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T
+        (@homology_window_family_row1 $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T $window)))
+          (@Transf_cat $I $C (@comp_cat_fapp0 $I (@ZeroArrowCone_cat $C $t $T) $C (@zero_arrow_cone_vertex_func $C $t $T walking_arrow_tgt) (@short_exact_row_family_func $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T
+        (@homology_window_family_row0 $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T $window))) (@comp_cat_fapp0 $I (@ZeroArrowCone_cat $C $t $T) $C (@zero_arrow_cone_vertex_func $C $t $T walking_arrow_tgt) (@short_exact_row_family_func $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T
+        (@homology_window_family_row1 $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T $window))))
+          (@comp_cat_cov_fapp1_func $I
         (@ZeroArrowCone_cat $C $t $T) $C (@zero_arrow_cone_vertex_func $C $t $T walking_arrow_tgt)
         (@short_exact_row_family_func $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T
         (@homology_window_family_row0 $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T $window))
@@ -92,10 +98,10 @@ unif_rule
         (@comp_prod_fapp1_fapp0 Cat_cat _ _ _ _ _
           (@Struct_sigma _ _
             (@TotalOp_transf _ _ _ _
-              (@fdapp1_int_presheaf_arrow _ _ _
-                (@strict_transfor _ _ _ _
-                  (@TotalOp_funcd _ _ _ (@sigma_proj1_family_funcd $K $D $G)))
-                $a $u $b $v))
+              (@strict_transfor _ _ _ _
+                (@fdapp1_int_presheaf_cart _ _ _
+                  (@TotalOp_funcd _ _ _ (@sigma_proj1_family_funcd $K $D $G))
+                  $a $u $b $v)))
             (@id _ $fixed)))))
     (@fapp1_func _ _ (@homology_window_left_column_func $I $C $C1 $P $t $Ab $T $KP $window) $x $y)
   ≡ @comp_fapp0 Cat_cat _ _ _
@@ -114,7 +120,17 @@ unif_rule
         (@computational_abelian_preabelian $C $P $t $Ab) $T $window))) (@comp_cat_fapp0 $I (@ZeroArrowCone_cat $C $t $T) $C
         (@zero_arrow_cone_first_func $C $t $T) (@short_exact_row_family_func $I $C $C1 $P $t
         (@computational_abelian_preabelian $C $P $t $Ab) $T (@homology_window_family_row2 $I $C $C1 $P $t
-        (@computational_abelian_preabelian $C $P $t $Ab) $T $window))) (@fapp0 _ _ (@comp_cat_cov_fapp1_func $I
+        (@computational_abelian_preabelian $C $P $t $Ab) $T $window))) (@fapp0 (@Transf_cat $I (@ZeroArrowCone_cat $C $t $T) (@short_exact_row_family_func $I $C $C1 $P
+        $t (@computational_abelian_preabelian $C $P $t $Ab) $T (@homology_window_family_row1 $I $C $C1 $P $t
+        (@computational_abelian_preabelian $C $P $t $Ab) $T $window)) (@short_exact_row_family_func $I $C $C1 $P $t
+        (@computational_abelian_preabelian $C $P $t $Ab) $T (@homology_window_family_row2 $I $C $C1 $P $t
+        (@computational_abelian_preabelian $C $P $t $Ab) $T $window)))
+          (@Transf_cat $I $C (@comp_cat_fapp0 $I (@ZeroArrowCone_cat $C $t $T) $C (@zero_arrow_cone_first_func $C $t $T) (@short_exact_row_family_func $I $C $C1 $P
+        $t (@computational_abelian_preabelian $C $P $t $Ab) $T (@homology_window_family_row1 $I $C $C1 $P $t
+        (@computational_abelian_preabelian $C $P $t $Ab) $T $window))) (@comp_cat_fapp0 $I (@ZeroArrowCone_cat $C $t $T) $C (@zero_arrow_cone_first_func $C $t $T) (@short_exact_row_family_func $I $C $C1 $P $t
+        (@computational_abelian_preabelian $C $P $t $Ab) $T (@homology_window_family_row2 $I $C $C1 $P $t
+        (@computational_abelian_preabelian $C $P $t $Ab) $T $window))))
+          (@comp_cat_cov_fapp1_func $I
         (@ZeroArrowCone_cat $C $t $T) $C (@zero_arrow_cone_first_func $C $t $T) (@short_exact_row_family_func $I $C $C1 $P
         $t (@computational_abelian_preabelian $C $P $t $Ab) $T (@homology_window_family_row1 $I $C $C1 $P $t
         (@computational_abelian_preabelian $C $P $t $Ab) $T $window)) (@short_exact_row_family_func $I $C $C1 $P $t

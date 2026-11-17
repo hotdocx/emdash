@@ -9447,12 +9447,22 @@ unif_rule
   ≡ @comp_prod_fapp1_fapp0
       $B _ _ $Z $pg $pg' $theta
   ↪ [
-      $pg ≡ @Product_pair _ _
+      $pg ≡ @Product_pair
+        (Hom_cat $B (@fapp0 $A $B $F $W) (@fapp0 $A $B $F $X))
+        (Hom_cat $B (@fapp0 $A $B $F $X) $Z)
         (@fapp1_fapp0 $A $B $F $W $X $h) $g;
-      $pg' ≡ @Product_pair _ _
+      $pg' ≡ @Product_pair
+        (Hom_cat $B (@fapp0 $A $B $F $W) (@fapp0 $A $B $F $X))
+        (Hom_cat $B (@fapp0 $A $B $F $X) $Z)
         (@fapp1_fapp0 $A $B $F $W $X $h) $k;
-      $theta ≡ @Product_pair _ _
-        (@id _ (@fapp1_fapp0 $A $B $F $W $X $h)) $alpha
+      $theta ≡ @Product_pair
+        (Hom_cat
+          (Hom_cat $B (@fapp0 $A $B $F $W) (@fapp0 $A $B $F $X))
+          (@fapp1_fapp0 $A $B $F $W $X $h)
+          (@fapp1_fapp0 $A $B $F $W $X $h))
+        (Hom_cat (Hom_cat $B (@fapp0 $A $B $F $X) $Z) $g $k)
+        (@id (Hom_cat $B (@fapp0 $A $B $F $W) (@fapp0 $A $B $F $X))
+          (@fapp1_fapp0 $A $B $F $W $X $h)) $alpha
     ];
 
 // Typed equality view of the proof-time comparison above.
@@ -16076,8 +16086,8 @@ unif_rule @fapp0 _ _ (@sigma_map_func $K $E $D $FF) $q
   ↪ [ $K0 ≡ $K; $C0 ≡ Cat_cart; $E0 ≡ $E; $D0 ≡ $D;
       $k0 ≡ $k; $FF0 ≡ $FF;
       $A0 ≡ @Fibre_cat $K $E $k; $B0 ≡ @Fibre_cat $K $D $k;
-      $J ≡ Obj $K; $V ≡ (λ j, Obj (@Fibre_cat $K $D j));
-      $q ≡ (@Struct_sigma (Obj $K) (λ j, Obj (@Fibre_cat $K $E j)) $k $u) ];
+      $J ≡ Obj $K; $V ≡ (λ j : τ (Obj $K), Obj (@Fibre_cat $K $D j));
+      $q ≡ (@Struct_sigma (Obj $K) (λ j : τ (Obj $K), Obj (@Fibre_cat $K $E j)) $k $u) ];
 
 rule @sigma_map_obj $K $E $D $η (Struct_sigma $k $u)
   ↪ @Struct_sigma
@@ -18977,8 +18987,8 @@ unif_rule @fapp1_func $P $Q (@sigma_map_func $K $E $D $FF) $from $to
             $unit)))))
   ↪ [ $K0 ≡ $K; $E0 ≡ $E; $D0 ≡ $D; $FF0 ≡ $FF;
       $P ≡ @Sigma_cat $K $E; $Q ≡ @Sigma_cat $K $D;
-      $from ≡ (@Struct_sigma (Obj $K) (λ j, Obj (@Fibre_cat $K $E j)) $x $u);
-      $to ≡ (@Struct_sigma (Obj $K) (λ j, Obj (@Fibre_cat $K $E j)) $y $v);
+      $from ≡ (@Struct_sigma (Obj $K) (λ j : τ (Obj $K), Obj (@Fibre_cat $K $E j)) $x $u);
+      $to ≡ (@Struct_sigma (Obj $K) (λ j : τ (Obj $K), Obj (@Fibre_cat $K $E j)) $y $v);
       (@CoAbove2_func $RCs $RCt
     (@Op_func $OCs $OCt
       (@sigma_map_func $J $S $T
@@ -18988,8 +18998,8 @@ unif_rule @fapp1_func $P $Q (@sigma_map_func $K $E $D $FF) $from $to
               (@fdapp1_int_presheaf_arrow $K0 $E0 $D0 $FF0 $x $u $y $v))
             $unit))))) ≡
         (@fapp1_func (@Sigma_cat $K $E) (@Sigma_cat $K $D) (@sigma_map_func $K $E $D $FF)
-          (@Struct_sigma (Obj $K) (λ j, Obj (@Fibre_cat $K $E j)) $x $u)
-          (@Struct_sigma (Obj $K) (λ j, Obj (@Fibre_cat $K $E j)) $y $v)) ];
+          (@Struct_sigma (Obj $K) (λ j : τ (Obj $K), Obj (@Fibre_cat $K $E j)) $x $u)
+          (@Struct_sigma (Obj $K) (λ j : τ (Obj $K), Obj (@Fibre_cat $K $E j)) $y $v)) ];
 
 // Fourth projection stage, with endpoints written directly through `homd_`.
 //
@@ -20055,10 +20065,10 @@ unif_rule @hom_precomp_along_fapp0 $S $P
           (@hom_int_precomp_tele_func $W $W (@id_func $W) $r $q)))
         ≡ (@TotalOp_func (Hom_cat $W $q $r) (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q))
           (@sigma_intro_tapp0_func $W (@hom_ $W $W (@id_func $W) $q) $r));
-      $z ≡ (@Struct_sigma (Obj $W) (λ j, Obj (Hom_cat $W $q j)) $q (@id $W $q));
+      $z ≡ (@Struct_sigma (Obj $W) (λ j : τ (Obj $W), Obj (Hom_cat $W $q j)) $q (@id $W $q));
       $g ≡ (@sigma_transport_arrow $W (@hom_ $W $W (@id_func $W) $q) $q $r $a (@id $W $q));
       $U ≡ Obj (Hom_cat $W $q $r);
-      $V ≡ (λ j, Obj (Hom_cat (Hom_cat $W $q $r) j $b));
+      $V ≡ (λ j : τ (Obj (Hom_cat $W $q $r)), Obj (Hom_cat (Hom_cat $W $q $r) j $b));
       $a0 ≡ $a; $h0 ≡ $h ];
 
 // Whole evaluation in section-first order. Pi is already the category of

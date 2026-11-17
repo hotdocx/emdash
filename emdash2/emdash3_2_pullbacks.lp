@@ -951,7 +951,10 @@ unif_rule
       (Op_cat $C)
       (@hom_con $C $X $C (@id_func $C))
       (@hom_con $C $Y $C (@id_func $C))
-      (@strict_transfor _ _ _ _ (@hom_con_int_postcomp_func
+      (@strict_transfor (Op_cat $C) Cat_cart
+        (@hom_con $C $X $C (@id_func $C))
+        (@hom_con $C $Y $C (@id_func $C))
+        (@hom_con_int_postcomp_func
         $C $C (@id_func $C) $X $Y $f)));
     $Gb ≡ (@slice_base_change_obj $C $PB $X $Y $f $b)
   ];

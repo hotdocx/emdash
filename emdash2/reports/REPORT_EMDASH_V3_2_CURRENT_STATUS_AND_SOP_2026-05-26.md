@@ -35,7 +35,8 @@ through `emdash3_2_native_nerve_mvp.lp`: whole semicubical and augmented
 semisimplicial native/geometric comparisons, actual inverse data, face/index-Hom
 laws and Cartesian coefficient variation. Candidate central and combined
 MVP/reviewer scopes passed before installation, and the complete 275-input
-production source qualifier now passes. Compiled-cache qualification,
+production source qualifier now passes. The scoped compiled-owner repairs
+also pass their combined consumers. Broader formal CI,
 broader integration and the affected frontend repair remain open; the
 [promotion plan](../../docs/EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md) owns that
 boundary. Full raw moving-cell reconstruction and degeneracies remain required
@@ -1147,8 +1148,8 @@ migration is implied by that review.
   structural boundaries. The [promotion inventory](../../docs/EMDASH_NATIVE_NERVE_MVP_PROMOTION_MANIFEST.json)
   maps the installed source set; `examples/native_nerve_mvp_qualification.lp`
   orders the independent data checks before native-arrow η and checks the
-  public interfaces. Its production source check passes; compiled-cache and
-  broader integration gates remain open.
+  public interfaces. Its production source and scoped compiled-owner checks
+  pass; broader integration gates remain open.
 - `emdash3_2_truncation_reflector.lp`: classified computational homotopy-
   truncation reflector. It realizes `NType_cat(n)` through the existing
   `TruncGrpdU(n)` retained-evidence package, supplies point-computing

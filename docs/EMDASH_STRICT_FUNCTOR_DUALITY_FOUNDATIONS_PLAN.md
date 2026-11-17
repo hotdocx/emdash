@@ -2,7 +2,7 @@
 
 Date: 2026-11-17
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
-Status: active consolidated goal; foundations installed, original frontend and local book/article revisions accepted; face-indexed nerve MVP installed and source-qualified; compiled-cache, raw-action/degeneracy/integration gates remain open
+Status: active consolidated goal; foundations installed, original frontend and local book/article revisions accepted; face-indexed nerve MVP installed and source-qualified; broader CI, raw-action/degeneracy/integration gates remain open
 Depends-On: active v3.2 source, root/nested AGENTS, source-pinned qualification
 Supersedes: accumulated execution narrative, not its evidence or required outcomes; earlier default-lax and unshifted-duality contracts
 Side-Task-Ledger: [current obligations and dispositions](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER.md)
@@ -32,16 +32,25 @@ preserve the original operational maps, public statements and actual inverse
 data. The [promotion plan](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md)
 records the experiments, selected repairs, measurements and exact receipts.
 
-The 226-file production inventory is installed and registered in this
+The expanded production inventory is installed and registered in this
 worktree, including the public `emdash3_2_native_nerve_mvp.lp` entry. It is
 not finally integrated. The first production-location check completes core
 typechecking, then fails in compiled-cache serialization. The complete installed
 275-input MVP passes the existing guarded source-only route in 418.897s /
 999,980 KiB, with subject reduction, original higher-data controls and an
 unchanged warning inventory. Catalog/source-health and tooling checks pass.
-Compiled-cache consumers, source-pin review and broader final integration
-remain explicit gates. No new mathematical or nerve-specific inverse
+The scoped compiled-cache repairs are qualified below. Source-pin review
+and broader final integration remain explicit gates. No new mathematical or nerve-specific inverse
 assumption was added for promotion.
+
+Compiled-core update, 2026-11-17: the explicit-RHS-type repair is now
+installed after core compilation, loaded-core MVP and full central diagnostic
+passes. The [serialization audit](../emdash2/audits/native_nerve_foundations/mvp_cache_serialization/README.md)
+records the `Plac` diagnosis, unchanged core warning inventory and the five installed library cache repairs.
+Their combined MVP and original reviewer scope passes at 3GiB, including the
+window comparison migrated to the existing Cartesian-action constructor.
+Continue broader CI/frontend integration; no nerve definition or structural
+assumption changes.
 
 The following raw-action investigations are retained follow-up evidence;
 they do not replace this installed MVP or reopen its selected scope.

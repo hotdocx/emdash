@@ -1,0 +1,44 @@
+--- a/emdash3_2.lp
++++ b/emdash3_2.lp
+@@ -9450 +9450,3 @@
+-      $pg ≡ @Product_pair _ _
++      $pg ≡ @Product_pair
++        (Hom_cat $B (@fapp0 $A $B $F $W) (@fapp0 $A $B $F $X))
++        (Hom_cat $B (@fapp0 $A $B $F $X) $Z)
+@@ -9452 +9454,3 @@
+-      $pg' ≡ @Product_pair _ _
++      $pg' ≡ @Product_pair
++        (Hom_cat $B (@fapp0 $A $B $F $W) (@fapp0 $A $B $F $X))
++        (Hom_cat $B (@fapp0 $A $B $F $X) $Z)
+@@ -9454,2 +9458,8 @@
+-      $theta ≡ @Product_pair _ _
+-        (@id _ (@fapp1_fapp0 $A $B $F $W $X $h)) $alpha
++      $theta ≡ @Product_pair
++        (Hom_cat
++          (Hom_cat $B (@fapp0 $A $B $F $W) (@fapp0 $A $B $F $X))
++          (@fapp1_fapp0 $A $B $F $W $X $h)
++          (@fapp1_fapp0 $A $B $F $W $X $h))
++        (Hom_cat (Hom_cat $B (@fapp0 $A $B $F $X) $Z) $g $k)
++        (@id (Hom_cat $B (@fapp0 $A $B $F $W) (@fapp0 $A $B $F $X))
++          (@fapp1_fapp0 $A $B $F $W $X $h)) $alpha
+@@ -16079,2 +16089,2 @@
+-      $J ≡ Obj $K; $V ≡ (λ j, Obj (@Fibre_cat $K $D j));
+-      $q ≡ (@Struct_sigma (Obj $K) (λ j, Obj (@Fibre_cat $K $E j)) $k $u) ];
++      $J ≡ Obj $K; $V ≡ (λ j : τ (Obj $K), Obj (@Fibre_cat $K $D j));
++      $q ≡ (@Struct_sigma (Obj $K) (λ j : τ (Obj $K), Obj (@Fibre_cat $K $E j)) $k $u) ];
+@@ -18980,2 +18990,2 @@
+-      $from ≡ (@Struct_sigma (Obj $K) (λ j, Obj (@Fibre_cat $K $E j)) $x $u);
+-      $to ≡ (@Struct_sigma (Obj $K) (λ j, Obj (@Fibre_cat $K $E j)) $y $v);
++      $from ≡ (@Struct_sigma (Obj $K) (λ j : τ (Obj $K), Obj (@Fibre_cat $K $E j)) $x $u);
++      $to ≡ (@Struct_sigma (Obj $K) (λ j : τ (Obj $K), Obj (@Fibre_cat $K $E j)) $y $v);
+@@ -18991,2 +19001,2 @@
+-          (@Struct_sigma (Obj $K) (λ j, Obj (@Fibre_cat $K $E j)) $x $u)
+-          (@Struct_sigma (Obj $K) (λ j, Obj (@Fibre_cat $K $E j)) $y $v)) ];
++          (@Struct_sigma (Obj $K) (λ j : τ (Obj $K), Obj (@Fibre_cat $K $E j)) $x $u)
++          (@Struct_sigma (Obj $K) (λ j : τ (Obj $K), Obj (@Fibre_cat $K $E j)) $y $v)) ];
+@@ -20058 +20068 @@
+-      $z ≡ (@Struct_sigma (Obj $W) (λ j, Obj (Hom_cat $W $q j)) $q (@id $W $q));
++      $z ≡ (@Struct_sigma (Obj $W) (λ j : τ (Obj $W), Obj (Hom_cat $W $q j)) $q (@id $W $q));
+@@ -20061 +20071 @@
+-      $V ≡ (λ j, Obj (Hom_cat (Hom_cat $W $q $r) j $b));
++      $V ≡ (λ j : τ (Obj (Hom_cat $W $q $r)), Obj (Hom_cat (Hom_cat $W $q $r) j $b));

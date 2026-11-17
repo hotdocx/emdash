@@ -2,7 +2,7 @@
 
 Date: 2026-11-17
 Plan-ID: NATIVE-NERVE-MVP-PROMOTION-V3.2
-Status: installed source closure qualified; compiled-cache and broader integration gates remain open
+Status: installed MVP and scoped core/library repairs qualified; broader CI/frontend integration gates remain open
 Depends-On: qualified corrected foundations and the source-pinned whole native nerve comparison audits
 Supersedes: no prior qualification; selects a face-indexed production checkpoint before the retained raw-action and degeneracy work
 Side-Task-Ledger: [consolidated obligations](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER.md)
@@ -25,9 +25,9 @@ The comma, section-congruence and ordinary Hom-comparison integration
 failures described below are cleared by this combined candidate.
 
 The [installation manifest](EMDASH_NATIVE_NERVE_MVP_PROMOTION_MANIFEST.json)
-now inventories **226 production LP files**: 209 new theory/entry modules,
-seven reviewers (including the qualification aggregate), and ten modified
-existing owners. They are installed and registered in this worktree. This bounded source
+now inventories **229 production LP files**: 209 new theory/entry modules,
+seven reviewers (including the qualification aggregate), and thirteen modified
+existing owners, including the later cache/compatibility repairs below. They are installed and registered in this worktree. This bounded source
 checkpoint does not establish broader integration or release qualification. The public entry is
 `emdash2/emdash3_2_native_nerve_mvp.lp`. The source catalog and standing
 foundational descriptions have been updated. Source metrics/health are refreshed
@@ -50,17 +50,61 @@ Its warning inventory matches the candidate: 2,818 critical-pair reports and
 181 replaceable-pattern reports; strict parsing accounts for every head and
 rule-family block. These counts do not establish confluence.
 The [production record](../emdash2/audits/native_nerve_foundations/mvp_promotion_reviewers/production_verification.json)
-preserves both executions. The failed serializer remains a tooling follow-up,
-including its effect on other compile-based validation groups.
+preserves both executions. The serializer failure is retained as evidence;
+the scoped core/library repairs below now address it. Broader validation of
+the registered groups remains a separate gate.
 
 Registry, catalog, inferred-slot audit, source TOC, active-reference/header
-lints and book evidence pass. The 226 installed LP hashes match the manifest. After the source check,
+lints and book evidence pass. The installed LP hashes match the manifest. After the source check,
 eight whitespace-only lines in two extracted simplex modules were cleaned
 for Git hygiene; the manifest retains both hashes and verifies all nonempty
 lines unchanged. No mathematical command changed and no second full replay
 was needed for this formatting-only correction.
-`ci-tooling` passes. Full semantic CI, compiled-cache consumers and frontend
-source-pin review are not established by these scoped gates.
+`ci-tooling` passes. Full semantic CI and frontend source-pin review are not
+established by these scoped gates.
+
+## Compiled-core repair, 2026-11-17
+
+The [cache serialization audit](../emdash2/audits/native_nerve_foundations/mvp_cache_serialization/README.md)
+corrects the first diagnosis: the signature writer rejected `Plac` placeholders,
+not ordinary unresolved `Meta` nodes. A six-line reproducer passes source
+checking and fails compilation with an omitted RHS lambda domain; spelling
+that domain out compiles. No checker patch is selected.
+
+The installed core repair makes eight unifier RHS lambda domains and the
+carriers in one existing precomposition comparison explicit. LHS patterns,
+actual comparison data, operational definitions and runtime rules are unchanged.
+The core compiles in **108.088s / 476,480 KiB** at 180s/2GiB; warning categories,
+heads and rule families match the previous core. The full MVP then loads the
+fresh core object and passes in **262.808s / 1,064,932 KiB** at 900s/2GiB.
+The complete central diagnostic also passes with that object in
+**638.976s / 2,675,276 KiB** at 1500s/4GiB. Exact receipts and bytes are in
+the audit and promotion manifest.
+
+A source inventory identifies the same RHS placeholder issue in five other
+library owners. Four occur in existing compile-based validation groups; the
+pullback owner is outside those groups. All five now compile and their scoped repairs are installed. The original
+window consumer also exposed two stale LHS patterns for the intrinsic
+Cartesian action; migrating them to the already installed
+`fdapp1_int_presheaf_cart` constructor restores the existing whole comparisons
+and their original positive/negative reviewer. The original window file fails
+under the new core too; no failure is hidden by replacing its assertions.
+
+The combined MVP/adjunction/diagram/graph/pullback/window consumer passes on
+468 inputs in **270.172s / 1,463,256 KiB** at **900s/3GiB**, after a preserved
+2GiB allocation failure on the exact same inputs. The source command review
+confirms unchanged declarations, operational definitions, runtime rewrites,
+unification-rule counts and pattern-variable sets. No mathematical interface
+or operational proof argument was added. Broader CI and frontend source-pin
+review remain open. The new MVP source-only qualifier remains useful and unchanged.
+
+The registered `SPECIAL_HOMOLOGY_WINDOW_FAMILY_CHECK_FILES` production gate
+is now running through its normal wrapper after installation. Its closure has
+116 source/package inputs and every child retains a 2GiB profile (the core's
+measured 180s deadline, otherwise the existing target deadlines). This is a
+broader production gate, not the audit consumer above. Its result is pending;
+`logs/native-nerve-cache-production-group.out` is the active execution output.
+Do not call full CI or the frontend source-pin review complete from this run.
 
 ## Deliverable and scope
 

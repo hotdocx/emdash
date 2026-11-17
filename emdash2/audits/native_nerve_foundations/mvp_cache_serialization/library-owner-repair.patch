@@ -1,0 +1,90 @@
+--- a/emdash3_2_adjunction_mates.lp
++++ b/emdash3_2_adjunction_mates.lp
+@@ -136 +136,2 @@
+-        ≡ (@fapp0 _ _ (@adjunction_transpose_semantic_func $R $L $F $G $J $X $Y) $h) ];
++        ≡ (@fapp0 (Hom_cat $L (@fapp0 $R $L $F $X) $Y) (Hom_cat $R $X (@fapp0 $L $R $G $Y))
++          (@adjunction_transpose_semantic_func $R $L $F $G $J $X $Y) $h) ];
+@@ -143 +144,2 @@
+-        ≡ (@fapp0 _ _ (@adjunction_untranspose_semantic_func $R $L $F $G $J $X $Y) $k) ];
++        ≡ (@fapp0 (Hom_cat $R $X (@fapp0 $L $R $G $Y)) (Hom_cat $L (@fapp0 $R $L $F $X) $Y)
++          (@adjunction_untranspose_semantic_func $R $L $F $G $J $X $Y) $k) ];
+@@ -164 +166,2 @@
+-        ≡ (@fapp0 _ _ (@adjunction_transpose_semantic_func $R $L $F $G $J $X $Y) $h) ];
++        ≡ (@fapp0 (Hom_cat $L (@fapp0 $R $L $F $X) $Y) (Hom_cat $R $X (@fapp0 $L $R $G $Y))
++          (@adjunction_transpose_semantic_func $R $L $F $G $J $X $Y) $h) ];
+@@ -170 +173,2 @@
+-        ≡ (@fapp0 _ _ (@adjunction_untranspose_semantic_func $R $L $F $G $J $X $Y) $k) ];
++        ≡ (@fapp0 (Hom_cat $R $X (@fapp0 $L $R $G $Y)) (Hom_cat $L (@fapp0 $R $L $F $X) $Y)
++          (@adjunction_untranspose_semantic_func $R $L $F $G $J $X $Y) $k) ];
+@@ -196 +200,2 @@
+-        ≡ @fapp0 _ _ (@adjunction_transpose_semantic_func $R $L $F $G $J $X $Y) $h ];
++        ≡ @fapp0 (Hom_cat $L (@fapp0 $R $L $F $X) $Y) (Hom_cat $R $X (@fapp0 $L $R $G $Y))
++          (@adjunction_transpose_semantic_func $R $L $F $G $J $X $Y) $h ];
+@@ -203 +208,2 @@
+-        ≡ @fapp0 _ _ (@adjunction_untranspose_semantic_func $R $L $F $G $J $X $Y) $k ];
++        ≡ @fapp0 (Hom_cat $R $X (@fapp0 $L $R $G $Y)) (Hom_cat $L (@fapp0 $R $L $F $X) $Y)
++          (@adjunction_untranspose_semantic_func $R $L $F $G $J $X $Y) $k ];
+--- a/emdash3_2_diagram_evaluation.lp
++++ b/emdash3_2_diagram_evaluation.lp
+@@ -836 +836 @@
+-        (@OddDual_func _ _ (@fapp0_func $J $D $i))
++        (@OddDual_func (Functor_cat $J $D) $D (@fapp0_func $J $D $i))
+--- a/emdash3_2_gray_transformation_graph.lp
++++ b/emdash3_2_gray_transformation_graph.lp
+@@ -147 +147,5 @@
+-        ≡ @fapp0 _ _ (@comp_cat_con_fapp1_func $A $B $C $H $F $G)
++        ≡ @fapp0 (@Transf_cat $B $C $F $G)
++            (@Transf_cat $A $C
++              (@comp_cat_fapp0 $A $B $C $F $H)
++              (@comp_cat_fapp0 $A $B $C $G $H))
++            (@comp_cat_con_fapp1_func $A $B $C $H $F $G)
+--- a/emdash3_2_homology_window_column_usability.lp
++++ b/emdash3_2_homology_window_column_usability.lp
+@@ -52,4 +52,4 @@
+-              (@fdapp1_int_presheaf_arrow _ _ _
+-                (@strict_transfor _ _ _ _
+-                  (@TotalOp_funcd _ _ _ (@sigma_proj1_family_funcd $K $D $G)))
+-                $a $u $b $v))
++              (@strict_transfor _ _ _ _
++                (@fdapp1_int_presheaf_cart _ _ _
++                  (@TotalOp_funcd _ _ _ (@sigma_proj1_family_funcd $K $D $G))
++                  $a $u $b $v)))
+@@ -74 +74,7 @@
+-        (@computational_abelian_preabelian $C $P $t $Ab) $T $window))) (@fapp0 _ _ (@comp_cat_cov_fapp1_func $I
++        (@computational_abelian_preabelian $C $P $t $Ab) $T $window))) (@fapp0 (@Transf_cat $I (@ZeroArrowCone_cat $C $t $T) (@short_exact_row_family_func $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T
++        (@homology_window_family_row0 $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T $window)) (@short_exact_row_family_func $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T
++        (@homology_window_family_row1 $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T $window)))
++          (@Transf_cat $I $C (@comp_cat_fapp0 $I (@ZeroArrowCone_cat $C $t $T) $C (@zero_arrow_cone_vertex_func $C $t $T walking_arrow_tgt) (@short_exact_row_family_func $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T
++        (@homology_window_family_row0 $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T $window))) (@comp_cat_fapp0 $I (@ZeroArrowCone_cat $C $t $T) $C (@zero_arrow_cone_vertex_func $C $t $T walking_arrow_tgt) (@short_exact_row_family_func $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T
++        (@homology_window_family_row1 $I $C $C1 $P $t (@computational_abelian_preabelian $C $P $t $Ab) $T $window))))
++          (@comp_cat_cov_fapp1_func $I
+@@ -95,4 +101,4 @@
+-              (@fdapp1_int_presheaf_arrow _ _ _
+-                (@strict_transfor _ _ _ _
+-                  (@TotalOp_funcd _ _ _ (@sigma_proj1_family_funcd $K $D $G)))
+-                $a $u $b $v))
++              (@strict_transfor _ _ _ _
++                (@fdapp1_int_presheaf_cart _ _ _
++                  (@TotalOp_funcd _ _ _ (@sigma_proj1_family_funcd $K $D $G))
++                  $a $u $b $v)))
+@@ -117 +123,11 @@
+-        (@computational_abelian_preabelian $C $P $t $Ab) $T $window))) (@fapp0 _ _ (@comp_cat_cov_fapp1_func $I
++        (@computational_abelian_preabelian $C $P $t $Ab) $T $window))) (@fapp0 (@Transf_cat $I (@ZeroArrowCone_cat $C $t $T) (@short_exact_row_family_func $I $C $C1 $P
++        $t (@computational_abelian_preabelian $C $P $t $Ab) $T (@homology_window_family_row1 $I $C $C1 $P $t
++        (@computational_abelian_preabelian $C $P $t $Ab) $T $window)) (@short_exact_row_family_func $I $C $C1 $P $t
++        (@computational_abelian_preabelian $C $P $t $Ab) $T (@homology_window_family_row2 $I $C $C1 $P $t
++        (@computational_abelian_preabelian $C $P $t $Ab) $T $window)))
++          (@Transf_cat $I $C (@comp_cat_fapp0 $I (@ZeroArrowCone_cat $C $t $T) $C (@zero_arrow_cone_first_func $C $t $T) (@short_exact_row_family_func $I $C $C1 $P
++        $t (@computational_abelian_preabelian $C $P $t $Ab) $T (@homology_window_family_row1 $I $C $C1 $P $t
++        (@computational_abelian_preabelian $C $P $t $Ab) $T $window))) (@comp_cat_fapp0 $I (@ZeroArrowCone_cat $C $t $T) $C (@zero_arrow_cone_first_func $C $t $T) (@short_exact_row_family_func $I $C $C1 $P $t
++        (@computational_abelian_preabelian $C $P $t $Ab) $T (@homology_window_family_row2 $I $C $C1 $P $t
++        (@computational_abelian_preabelian $C $P $t $Ab) $T $window))))
++          (@comp_cat_cov_fapp1_func $I
+--- a/emdash3_2_pullbacks.lp
++++ b/emdash3_2_pullbacks.lp
+@@ -954 +954,4 @@
+-      (@strict_transfor _ _ _ _ (@hom_con_int_postcomp_func
++      (@strict_transfor (Op_cat $C) Cat_cart
++        (@hom_con $C $X $C (@id_func $C))
++        (@hom_con $C $Y $C (@id_func $C))
++        (@hom_con_int_postcomp_func

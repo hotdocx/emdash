@@ -7,7 +7,7 @@ Supersedes: no donor proof or source pin; adapts the paused legacy work under re
 Side-Task-Ledger: NF stages, source-pinned audit records and the parent follow-up ledger
 Infinity-Codex-Origin: session `01a12a87-a47e-73f1-9351-1159597be30d`
 Infinity-Codex-Decision-Responses: user-authorized consolidated book/article and legacy-nerve continuation, recorded in the parent living plan
-Status: face-indexed MVP installed and source-qualified; compiled-cache, raw-action, degeneracy and integration gates remain open
+Status: face-indexed MVP installed and source-qualified; broader CI, raw-action, degeneracy and integration gates remain open
 Parent: [consolidated foundations goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
@@ -40,6 +40,15 @@ passes on its 275-input closure, preserving the original higher-data controls.
 The promotion plan records the separate compiled-cache serialization assertion
 and remaining integration gates. This source checkpoint does not complete the
 full goal. Historical candidate descriptions below retain their original boundaries.
+
+Compiled-core update, 2026-11-17: the explicit-RHS-type repair is now
+installed after core compilation, loaded-core MVP and full central diagnostic
+passes. The [serialization audit](../emdash2/audits/native_nerve_foundations/mvp_cache_serialization/README.md)
+records the `Plac` diagnosis, unchanged core warning inventory and the five installed library cache repairs.
+Their combined MVP and original reviewer scope passes at 3GiB, including the
+window comparison migrated to the existing Cartesian-action constructor.
+Continue broader CI/frontend integration; no nerve definition or structural
+assumption changes.
 
 ## Retained investigation evidence
 

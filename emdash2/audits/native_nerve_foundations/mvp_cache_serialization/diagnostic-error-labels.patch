@@ -1,0 +1,36 @@
+diff --git a/src/core/sign.ml b/src/core/sign.ml
+index dd81fec0..54f84d05 100644
+--- a/src/core/sign.ml
++++ b/src/core/sign.ml
+@@ -194,7 +194,9 @@ let unlink : t -> unit = fun sign ->
+     | Abst(a,b) -> unlink_term a; unlink_term (snd(unbind b))
+     | LLet(a,t,b) -> unlink_term a; unlink_term t; unlink_term (snd(unbind b))
+     | Appl(a,b) -> unlink_term a; unlink_term b
+-    | Meta _ -> assert false
++    | Meta(m,ts) ->
++        Format.eprintf "UNLINK_DIAGNOSTIC meta=%d args=%d@." m.meta_key (Array.length ts);
++        assert false
+     | Plac _ -> assert false
+     | Wild   -> assert false
+     | TRef _ -> assert false
+@@ -208,10 +210,16 @@ let unlink : t -> unit = fun sign ->
+     List.iter unlink_term r.lhs;
+     unlink_term r.rhs
+   in
+-  let f _ s =
+-    unlink_term !(s.sym_type);
+-    Option.iter unlink_term !(s.sym_def);
+-    List.iter unlink_rule !(s.sym_rules)
++  let f name s =
++    let locate field run =
++      try run () with exn ->
++        Format.eprintf "UNLINK_DIAGNOSTIC symbol=%s field=%s@." name field;
++        raise exn
++    in
++    locate "type" (fun () -> unlink_term !(s.sym_type));
++    locate "definition" (fun () -> Option.iter unlink_term !(s.sym_def));
++    List.iteri (fun i r ->
++      locate ("rule-" ^ string_of_int i) (fun () -> unlink_rule r)) !(s.sym_rules)
+   in
+   StrMap.iter f !(sign.sign_symbols);
+   let f _ {dep_symbols=sm; _} =
