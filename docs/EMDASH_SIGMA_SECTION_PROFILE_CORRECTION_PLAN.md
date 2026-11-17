@@ -1,7 +1,7 @@
 # Sigma sections: preserve the higher mapping profile
 
 Date: 2026-10-26
-Status: reviewed native correction installed; production core and focused consumers pass; affected frontend adaptation and final integration remain open
+Status: native correction installed; affected frontend and late aggregate repairs pass focused/native checks; final integration remains open
 Parent: [foundations goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 Application: [native nerve continuation](EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 Baseline: `81157237`, core SHA-256 `70b7a550b6d932dcfca561300b3ac0cf37f28dfca14afc2429249141eff5182e`
@@ -55,7 +55,7 @@ coefficients, dualities and identity/relative Homd interface remain as selected.
 | SP-3 | Replay the current native consumer | The common totalization prefix passes with the corrected core, a plain typed identity view and no added section-identity comparison. The native inverse remains unresolved. |
 | SP-4 | Qualify central and affected library/reviewer scopes | Complete central/groupoidal gate passes in 537.190s / 2,550,112 KiB under 900s/4 GiB. Central assertions remain 2,441 (2,158 positive/283 negative). The two earlier failures and all focused repairs are retained. |
 | SP-5 | Integrate the qualified native correction and its consumers | Four native files exactly match the checked outputs; fresh core/focused consumers, registry, LHS audit, catalog, TOC and report headers pass. All 141 original central source/package inputs rehash. Frontend adaptation remains required; old pins and deferred final-integration obligations are retained. |
-| SP-5F | Adapt the affected frontend semantics, separately from native NF-1 | Candidate restored and adapted; forward-section, PathInd, recursive-chain and displayed-transformation native consumers pass (54 assertions). Existing live-pin conformance also passes (13 cases / 256 assertions), and focused frontend replay passes 140 cases / 18 optional native skips. Selected pins are reviewed and advanced. Shared TypeScript gate is running; no frontend completion claimed. |
+| SP-5F | Adapt the affected frontend semantics, separately from native NF-1 | Explicit forward-section repair checkpointed at `ddf405a7`. Selected native conformance passes (54 assertions plus 13 cases / 256 assertions). The completed shared run has 13 failures; all now have passing focused dispositions (48 passed / 6 optional skips), including the current-native stress oracle. Final shared integration remains unqualified. |
 | SP-6 | Update the affected exposition and later resume the native inverse | Clarification and installed-source status complete in book 0.10.2-dev / overview 0.4.2-dev, with owning checks and visual review. Frontend/final integration and native reconstruction remain open. |
 
 The direct lexical inventory names the core, central checks, cubical square
@@ -218,13 +218,31 @@ aggregate. Inputs did not drift. The GC log retains approximately 2046MiB
 after collection at the 2048MiB cap. See the
 [heap-boundary record](../emdash2/audits/pi_sigma_section_profile/frontend_requalification/aggregate_heap_boundary.json).
 
-A source-identical replay now uses a 3GiB Node heap under the unchanged 4GiB
-no-swap process scope, 7200s deadline and 128MiB file cap. Host headroom was
-checked before launch. No repository default, code or Lambdapi limit changes.
-Log: `emdash2/logs/pi-sigma-frontend-check-ts-3g-20261117.out`.
-Keep the failed worker execution distinct from its passing individual tests;
-do not describe the shared gate or full frontend integration as qualified
-before the replay result.
+The source-identical 3GiB Node replay completed under the unchanged 4GiB
+no-swap process scope, 7200s deadline and 128MiB file cap: **2,890 passed /
+13 failed / 105 skipped**, 3,008 tests in 3,679.169s. There was no heap failure.
+The [complete-run record](../emdash2/audits/pi_sigma_section_profile/frontend_requalification/aggregate_3g.json)
+preserves the snapshot and remaining cases. This run reaches later registered
+tests beyond the earlier heap-limited report; the earlier passing-case count
+was not complete-suite qualification. No code or defaults changed for replay.
+
+Those thirteen cases are now repaired in their owning scopes. The isolated
+2B stress types use the current Cartesian family coefficient, explicit
+`Pi_func` after `Functor_cart_include`, and strict fibre components viewed
+through `strict_transfor`. The native oracle checks 25 complete declarations,
+their present bodies, twelve whole runtime comparisons and a negative
+control (41 assertions). No native or generic checker rule changed.
+
+Frozen acquisition contracts now read byte-verified historical Git sources.
+They are not repinned as current mathematics. Historical PathOut evidence is
+kept separate from the migrated owner/linkage; counts track the two existing
+Cartesian runtime clauses. The final nine-scope replay passes **48 tests /
+6 optional skips** in 238.412s; affected active consumers separately pass
+29 tests / 2 optional skips. Current typecheck and lint pass. The
+[late-fixture qualification](../emdash2/audits/pi_sigma_section_profile/frontend_requalification/late_fixture_qualification.json)
+records sources, logs, the native receipt and exact dispositions. The shared
+aggregate remains a failed historical run, not a retroactively green result.
+Full integration remains open.
 
 A five-second CPU sample of the live replay locates repeated
 `validateEnvironment` calls in the existing formal Freyd exactness tests and
@@ -237,8 +255,8 @@ sampling. No executable source or runtime limit changed during this run.
 
 Checkpoint reassessment after profiling: retain a **scoped local checkpoint**
 of the source-reviewed repair and its green affected consumers, without
-claiming the aggregate or full-goal gates are closed. The broader run remains
-active on the same executable bytes. Its sampled Freyd environment builders
+claiming the aggregate or full-goal gates are closed. At that checkpoint the
+broader run remained active on the same executable bytes. Its sampled Freyd environment builders
 and the generic checker are outside this tranche's changes. This replaces
 the earlier self-imposed wait-before-any-checkpoint ordering; it does not
 waive the shared gate, lower its scope, cancel its running process, authorize
@@ -250,7 +268,7 @@ owns the selected source dispositions and native receipts. Exact staged review
 precedes the scoped checkpoint. The shared integration gate remains a required
 subsequent qualification of the same repair.
 
-Next executable order:
+Completed resumption sequence:
 
 1. Establish focused binder, displayed-transformation, chain and fixed-source
    PathInd baselines. Keep optional native checks serial with other Lambdapi
@@ -266,6 +284,11 @@ Next executable order:
 4. Run native conformance, typecheck/lint and one shared TypeScript integration
    gate after the affected slice is green. Retain the original accepted
    frontend migration as a separate historical result.
+
+Next: checkpoint the green late-fixture repair, finish the local book/article
+MVP exposition, then qualify the remaining integration boundary. Do not repeat
+the hour-long aggregate merely to replace a recorded failure with a green
+badge; its focused repairs are explicit evidence until the final gate.
 
 The face-indexed native MVP is already installed. This is its recorded
 frontend/final integration continuation, not a prerequisite for deriving its

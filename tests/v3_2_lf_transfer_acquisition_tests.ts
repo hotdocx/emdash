@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { runBoundedLambdapi } from './v3_2_lambdapi_test_command';
+import { readFrozenFoundationsSource } from './v3_2_historical_source';
 import { describe, it } from 'node:test';
 import {
     CORE_LF_SCALE_ENGINE_REVIEW,
@@ -429,10 +430,8 @@ describe(
             );
             CORE_LF_SCALE_STRESS_1_ACQUISITION_CONTRACTS.forEach(
                 contract => {
-                    const activeSource = readFileSync(
-                        resolve(repositoryRoot, contract.authorityPath),
-                        'utf8'
-                    );
+                    const activeSource = readFrozenFoundationsSource(
+                        contract.authorityPath, contract.sourceSha256);
                     assert.equal(
                         sha256(activeSource),
                         contract.sourceSha256

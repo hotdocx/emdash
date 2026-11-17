@@ -941,7 +941,7 @@ describe('SCALE-RUNTIME-DEPS-1 generic runtime composition', () => {
         assert.equal(
             compileCoreDirectedContinuationRuntimeTransfer()
                 .runtime.ruleIds.length,
-            10
+            12
         );
         assert.equal(
             'compileCoreLfRuntimeFragment' in browser,

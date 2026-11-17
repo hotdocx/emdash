@@ -52,6 +52,7 @@ import {
     CoreLfScaleStress2b1Compilation,
     compileCoreLfScaleStress2b1Representation
 } from './scale_stress_2b_representation';
+import { CORE_STRESS_PI_SUPPORT_MODULE } from './scale_stress_native_pi_support';
 
 const moduleId = 'emdash.emdash3_2';
 
@@ -65,6 +66,9 @@ const functorClassifier =
     coreDirectedContinuationTransferSymbol('functor-classifier');
 const homClassifier =
     coreDirectedContinuationTransferSymbol('hom-classifier');
+const familyCoefficient =
+    coreDirectedContinuationTransferSymbol('cartesian-category-coefficient');
+// Descendant fragments also reuse the ambient universe linkage.
 const categoryOfCategories =
     coreDirectedContinuationTransferSymbol('category-of-categories');
 const displayedCategoryCategory =
@@ -359,12 +363,10 @@ const sectionPullbackAt = (
     ]);
 
 const source = (
-    sourceFragment: string,
-    canonicalCommandOrdinal: number
+    sourceFragment: string
 ) => ({
     authorityPath: 'emdash2/emdash3_2.lp',
-    sourceFragment,
-    canonicalCommandOrdinal
+    sourceFragment
 });
 
 const modifiers = (
@@ -415,7 +417,7 @@ const fibreCategoryBody = (): CoreLfTransferExpression => {
                 k => fapp0(
                     builder,
                     K,
-                    builder.global(categoryOfCategories),
+                    builder.global(familyCoefficient),
                     E,
                     k
                 ),
@@ -621,12 +623,12 @@ const internalPiBaseActionRule = () => {
     const F = builder.capture('F');
     const E = builder.capture('E');
     const base =
-        opposite(builder, builder.global(categoryOfCategories));
+        opposite(builder, builder.global(familyCoefficient));
     const sourceFamily = builder.global(displayedCategoryFunctor);
     const targetFamily = constantFamily(
         builder,
         base,
-        builder.global(categoryOfCategories)
+        builder.global(familyCoefficient)
     );
     return {
         order: 6,
@@ -674,8 +676,7 @@ const internalPiBaseActionRule = () => {
         )),
         provenance: source(
             'rule @fdapp1_int_cell _ _ _ ' +
-                'Pi_int_funcd $B $A $F $E',
-            1375
+                'Pi_int_funcd $B $A $F $E'
         )
     };
 };
@@ -689,7 +690,7 @@ const pullbackPiBaseActionRule = () => {
     const p = builder.capture('p');
     const E = builder.capture('E');
     const oppositeCategories =
-        opposite(builder, builder.global(categoryOfCategories));
+        opposite(builder, builder.global(familyCoefficient));
     const Gx = fapp0(builder, K, oppositeCategories, G, x);
     const Gy = fapp0(builder, K, oppositeCategories, G, y);
     const Gp = fapp1(
@@ -704,7 +705,7 @@ const pullbackPiBaseActionRule = () => {
     const displayedFamiliesAtGx = fapp0(
         builder,
         oppositeCategories,
-        builder.global(categoryOfCategories),
+        builder.global(familyCoefficient),
         builder.global(displayedCategoryFunctor),
         Gx
     );
@@ -718,7 +719,7 @@ const pullbackPiBaseActionRule = () => {
     const targetFamily = constantFamily(
         builder,
         K,
-        builder.global(categoryOfCategories)
+        builder.global(familyCoefficient)
     );
     return {
         order: 7,
@@ -784,8 +785,7 @@ const pullbackPiBaseActionRule = () => {
                 '      $K\n' +
                 '      _\n' +
                 '      _\n' +
-                '      (@Pi_pullback_funcd $K $G)',
-            1376
+                '      (@Pi_pullback_funcd $K $G)'
         )
     };
 };
@@ -798,8 +798,7 @@ const declarations = [
         body: coreLfTransferAbsentBody(),
         modifiers: modifiers('constant', 'opaque'),
         provenance: source(
-            'constant symbol Terminal_cat : Cat;',
-            516
+            'constant symbol Terminal_cat : Cat;'
         )
     },
     {
@@ -810,8 +809,7 @@ const declarations = [
         modifiers: modifiers('ordinary', 'transparent'),
         provenance: source(
             'symbol Fibre_cat [K : Cat] ' +
-                '(E : τ (Catd K)) (k : τ (Obj K)) : Cat',
-            940
+                '(E : τ (Catd K)) (k : τ (Obj K)) : Cat'
         )
     },
     {
@@ -821,8 +819,7 @@ const declarations = [
         body: coreLfTransferAbsentBody(),
         modifiers: modifiers('ordinary', 'transparent'),
         provenance: source(
-            'symbol functord_transport_lhs_func [K : Cat]',
-            1166
+            'symbol functord_transport_lhs_func [K : Cat]'
         )
     },
     {
@@ -832,8 +829,7 @@ const declarations = [
         body: coreLfTransferAbsentBody(),
         modifiers: modifiers('ordinary', 'transparent'),
         provenance: source(
-            'symbol functord_transport_rhs_func [K : Cat]',
-            1167
+            'symbol functord_transport_rhs_func [K : Cat]'
         )
     },
     {
@@ -843,8 +839,7 @@ const declarations = [
         body: coreLfTransferAbsentBody(),
         modifiers: modifiers('ordinary', 'opaque'),
         provenance: source(
-            'symbol fdapp1_int_cell [K : Cat]',
-            1195
+            'symbol fdapp1_int_cell [K : Cat]'
         )
     },
     {
@@ -854,8 +849,7 @@ const declarations = [
         body: coreLfTransferAbsentBody(),
         modifiers: modifiers('ordinary', 'opaque'),
         provenance: source(
-            'symbol section_pullback_func [A B : Cat]',
-            1333
+            'symbol section_pullback_func [A B : Cat]'
         )
     }
 ] as const;
@@ -867,21 +861,15 @@ const runtimeRules = [
 
 export const CORE_LF_SCALE_STRESS_2B2_MODULE:
 CoreLfModuleSpec = createCoreLfModuleSpec({
-    revision: 'SCALE-STRESS-2B2-PI-BASE-ACTION-REPRESENTATION-1',
+    revision: 'SCALE-STRESS-2B2-PI-BASE-ACTION-REPRESENTATION-2',
     moduleId,
     fragmentId: 'scale-stress-2b2-pi-base-action',
     authorityPath:
         CORE_LF_SCALE_STRESS_2_PI_BASE_ACTION_ACQUISITION.authorityPath,
-    sourceSha256:
-        CORE_LF_SCALE_STRESS_2_PI_BASE_ACTION_ACQUISITION.sourceSha256,
-    canonicalExport: {
-        exporterVersion:
-            CORE_LF_SCALE_STRESS_2_PI_BASE_ACTION_ACQUISITION
-                .canonicalExport.exporterVersion,
-        sha256:
-            CORE_LF_SCALE_STRESS_2_PI_BASE_ACTION_ACQUISITION
-                .canonicalExport.sha256
-    },
+    // The immutable acquisition contract above remains historical. These
+    // represented types and computations use the reviewed current native core.
+    sourceSha256: CORE_STRESS_PI_SUPPORT_MODULE.sourceSha256,
+    canonicalExport: CORE_STRESS_PI_SUPPORT_MODULE.canonicalExport,
     dependencies: [],
     externalSymbols: [
         category,
@@ -889,6 +877,7 @@ CoreLfModuleSpec = createCoreLfModuleSpec({
         objectClassifier,
         functorClassifier,
         homClassifier,
+        familyCoefficient,
         categoryOfCategories,
         displayedCategoryCategory,
         constantDisplayedFamily,

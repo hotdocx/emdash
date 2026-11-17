@@ -1,0 +1,93 @@
+{
+  "date": "2026-11-17",
+  "status": "focused and current-native qualification passed; full shared integration remains open",
+  "baseCheckpoint": "ddf405a7d56f6858406c9526be31c4bb581fb964",
+  "failedAggregate": "aggregate_3g.json",
+  "dispositions": [
+    {
+      "failureCount": 2,
+      "scope": "runtime-fragment and 3A1 counts",
+      "resolution": "Account for the existing Cartesian category object/Hom rules and coefficient declaration; no computation changed."
+    },
+    {
+      "failureCount": 2,
+      "scope": "frozen stress acquisition contracts",
+      "resolution": "Read exact byte-verified baseline Git sources; preserve original contracts and distinguish them from current conformance."
+    },
+    {
+      "failureCount": 7,
+      "scope": "isolated 2B internal-Pi/Sigma stress representation",
+      "resolution": "Use Cat_cart, the native Pi_func after Functor_cart_include body, and StrictTransfor fibre components through strict_transfor; include only the native signature closure required by those types."
+    },
+    {
+      "failureCount": 2,
+      "scope": "historical PathOut source and predecessor checks",
+      "resolution": "Retain immutable proposal/audit records; check current source against its qualified pin, an explicit list of changed historical commands, and current owner linkage."
+    }
+  ],
+  "boundary": {
+    "genericEngineChanges": false,
+    "nativeSourceChanges": false,
+    "frozenAcquisitionRepinned": false,
+    "newDefaultProfile": false,
+    "isolatedSupport": "six existing native signatures, no rules; no new browser/public export"
+  },
+  "focused": {
+    "tests": 54,
+    "suites": 9,
+    "passed": 48,
+    "failed": 0,
+    "skipped": 6,
+    "durationSeconds": 238.411676041,
+    "nativeOptIn": "EMDASH_RUN_LAMBDAPI_SCALE_TELESCOPE_STRESS_PROBES=1",
+    "historicalOptIn": "EMDASH_RUN_LAMBDAPI_LEGACY_SCALE_TELESCOPE_STRESS_PROBES=1 remains separate and was not run"
+  },
+  "activeConsumers": {
+    "passed": 29,
+    "failed": 0,
+    "skipped": 2,
+    "durationSeconds": 275.59325853
+  },
+  "native": {
+    "receipt": "20261117T193959Z-39aaa007296f4f399a8bdb9c3d9580d8",
+    "outcome": "passed-fresh",
+    "inputSnapshot": "cba3117f0137c5be0fe21372c30eb9757e27122ff1bf87f292a58154c6301d0c",
+    "checkerSha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+    "logSha256": "d902aaf8e01e8d925fcd509c7460bb8ffaa90bedb0d10b06fa019e8777ae8617",
+    "declarations": 25,
+    "wholeRuntimeComparisons": 12,
+    "assertions": 41,
+    "negativeControl": "unrelated family cannot replace the Pi target",
+    "sourceSha256": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+    "supportBodies": "Native declaration bodies are checked when present. The isolated composition signature intentionally withholds its body."
+  },
+  "otherGates": {
+    "typecheck": "passed",
+    "lint": "passed"
+  },
+  "sources": {
+    "src/v3_2/scale_stress_native_pi_support.ts": "6843470ceb0fb4f22550e5db2fc834be94e98b7f6452fe603cb6f10e4adc44f8",
+    "src/v3_2/scale_stress_2b_representation.ts": "fd0e1367f7f0ffee074e6a74a1685afa8d64c58961f76c5c0e6e7de3747c0132",
+    "src/v3_2/scale_stress_2b2_representation.ts": "e4262daec3df31cf5f846bbe9e2d3ccc81f14e14ba3aa164a20347c94504e754",
+    "src/v3_2/scale_stress_2b3_representation.ts": "c032549a07d4a0e3c64e63c1bbbb8c6593f169d95047250605ab793301e64bf8",
+    "tests/v3_2_historical_source.ts": "ab87ec47b4305cbc7be625cb59cd93b12b673bfeb2d12977990c7eaa585db395",
+    "tests/v3_2_stress_native_source.ts": "2f2cfd89e40644911d13358a922ab3b5b78283d8cb1bed5c817f06d12ff4660f",
+    "tests/v3_2_lf_runtime_fragment_tests.ts": "8d6dc1299a670768c83e9431363be01f893109a3d48cdb695b50e0cbc1d8b3e4",
+    "tests/v3_2_lf_transfer_acquisition_tests.ts": "06818d1d58b0989aff2ec67ddfa52dbffdbc3db8dec995eab9d738734bb1ff46",
+    "tests/v3_2_pathout_foundation_proposal_tests.ts": "71dab61d8c3eacbba4f4021665432b30a3ac004d1f46eddc8c6502079ed2db80",
+    "tests/v3_2_pathout_trust_boundary_audit_tests.ts": "57d529364baad7b092cb4e736f689246b278baabcf149349a765ade97ceed3f7",
+    "tests/v3_2_scale_stress_2b_representation_tests.ts": "0081cd4292fa3b789277c620fba9e76f107a334a80f4754e61adb48b1f48aea0",
+    "tests/v3_2_scale_stress_2b2_representation_tests.ts": "9780cfa849cb0ea466a49a98af132dc3bbee786567987618cbd4c23eeee0b91c",
+    "tests/v3_2_scale_stress_2b3_representation_tests.ts": "15f4b79ed199e0ac049ccc378f9b3fffe46eed06b31b16ea3e6035ae458270f3",
+    "tests/v3_2_scale_stress_3a1_representation_tests.ts": "e6f95b436822a113f33d6628c52e6ca04485bd6042ebd50a689b14827c389ad3",
+    "tests/v3_2_scale_stress_3b_acquisition_tests.ts": "049263db008c7ab0b9ad7ff52dd0ac299137a6a531ba732491ee4d859bd754f7",
+    "emdash2/audits/pi_sigma_section_profile/frontend_requalification/emit_stress_native.cjs": "3f9ad053a72cd6d94bb98bf6e7e123625664ec288087569fdbb1b6619cf34bf5"
+  },
+  "logs": {
+    "emdash2/logs/pi-sigma-late-fixtures-final-20261117.out": "bc1d1649aff2c2c3e9786066bff6f8261e6b333e4efe051d390e3f108b015ac3",
+    "emdash2/logs/pi-sigma-stress-native-final-20261117.out": "c508597c32f76b01d853f71fc390c094b8d6e12f6be061d8e2f9defdeb9b97f9",
+    "emdash2/logs/pi-sigma-stress-active-consumers-20261117.out": "5a31630922ab34c1dd26dd9c775894bfaa095a29c9de930ace49d9614a511531",
+    "emdash2/logs/native-nerve-current-typecheck-20261117.out": "70685b4df7789c854b9e1ceab7d78a6d0f9a0831c11eb0010b7b5fdbe0e50c39",
+    "emdash2/logs/native-nerve-current-lint-20261117.out": "f742f989be94e529cde1c75bc31645378f1840908710384b8406b93407d056d9"
+  }
+}

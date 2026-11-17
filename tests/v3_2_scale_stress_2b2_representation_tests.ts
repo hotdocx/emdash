@@ -148,7 +148,7 @@ describe(
                 .compiled.latestRuntime?.runtime.ruleIds;
             assert.notEqual(prior, undefined);
             if (prior === undefined) return;
-            assert.equal(prior.length, 19);
+            assert.equal(prior.length, 21);
             assert.deepEqual(
                 compilation.compiled.latestRuntime?.runtime.ruleIds,
                 [
@@ -172,12 +172,12 @@ describe(
                     [
                         'stress.internal-pi.base-action',
                         'external-oracle-required',
-                        19
+                        21
                     ],
                     [
                         'stress.internal-pi.pullback-base-action',
                         'external-oracle-required',
-                        20
+                        22
                     ]
                 ]
             );
@@ -258,11 +258,11 @@ describe(
         });
 
         it(
-            'matches live acquisition and Lambdapi base-arrow action',
+            'replays historical acquisition and Lambdapi base-arrow action',
             {
                 skip:
                     process.env
-                        .EMDASH_RUN_LAMBDAPI_SCALE_TELESCOPE_STRESS_PROBES !==
+                        .EMDASH_RUN_LAMBDAPI_LEGACY_SCALE_TELESCOPE_STRESS_PROBES !==
                     '1'
             },
             () => {

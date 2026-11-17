@@ -56,6 +56,7 @@ import {
     CoreLfScaleStress2b2Compilation,
     compileCoreLfScaleStress2b2Representation
 } from './scale_stress_2b2_representation';
+import { CORE_STRESS_PI_SUPPORT_SYMBOLS, CORE_STRESS_PI_SUPPORT_LINKAGE, CORE_STRESS_PI_SUPPORT_MODULE } from './scale_stress_native_pi_support';
 
 const moduleId = 'emdash.emdash3_2';
 
@@ -71,6 +72,9 @@ const functorClassifier =
     coreDirectedContinuationTransferSymbol('functor-classifier');
 const transforClassifier =
     coreDirectedContinuationTransferSymbol('transfor-classifier');
+const familyCoefficient =
+    coreDirectedContinuationTransferSymbol('cartesian-category-coefficient');
+// Descendant fragments also reuse the ambient universe linkage.
 const categoryOfCategories =
     coreDirectedContinuationTransferSymbol('category-of-categories');
 const displayedCategoryCategory =
@@ -199,14 +203,14 @@ const functorType = (
         { plicity: 'explicit', value: target }
     ]));
 
-const transforType = (
+const strictTransforType = (
     builder: CoreLfTransferScopedBuilder,
     source_: CoreLfTransferBuilderExpression,
     target: CoreLfTransferBuilderExpression,
     sourceFunctor: CoreLfTransferBuilderExpression,
     targetFunctor: CoreLfTransferBuilderExpression
 ): CoreLfTransferBuilderExpression =>
-    decode(builder, globalCall(builder, transforClassifier, [
+    decode(builder, globalCall(builder, CORE_STRESS_PI_SUPPORT_SYMBOLS.strict, [
         { plicity: 'implicit', value: source_ },
         { plicity: 'implicit', value: target },
         { plicity: 'explicit', value: sourceFunctor },
@@ -430,12 +434,10 @@ const sigmaPair = (
 };
 
 const source = (
-    sourceFragment: string,
-    canonicalCommandOrdinal: number
+    sourceFragment: string
 ) => ({
     authorityPath: 'emdash2/emdash3_2.lp',
-    sourceFragment,
-    canonicalCommandOrdinal
+    sourceFragment
 });
 
 const modifiers = (
@@ -563,7 +565,7 @@ const sigmaDisplayedTransformationType =
                 const constantCategories = constantFamily(
                     builder,
                     K,
-                    builder.global(categoryOfCategories)
+                    builder.global(familyCoefficient)
                 );
                 return builder.pi(
                     'S',
@@ -674,7 +676,7 @@ const displayedComponentType = (): CoreLfTransferExpression => {
                                     FF,
                                     GG
                                 ),
-                                _epsilon => transforType(
+                                _epsilon => strictTransforType(
                                     builder,
                                     fibre(builder, K, E, z),
                                     fibre(builder, K, D, z),
@@ -723,7 +725,7 @@ const sigmaObjectComponentRule = () => {
     const constantCategories = constantFamily(
         builder,
         K,
-        builder.global(categoryOfCategories)
+        builder.global(familyCoefficient)
     );
     return {
         order: 5,
@@ -785,7 +787,7 @@ const sigmaObjectComponentRule = () => {
         left: builder.pattern(tapp0(
             builder,
             sigmaTotal(builder, K, R),
-            builder.global(categoryOfCategories),
+            builder.global(familyCoefficient),
             sigmaFamily(builder, K, R, S),
             sigmaFamily(builder, K, R, T),
             sigmaPair(builder, K, R, k, r),
@@ -801,24 +803,20 @@ const sigmaObjectComponentRule = () => {
         right: builder.template(tapp0(
             builder,
             fibre(builder, K, R, k),
-            builder.global(categoryOfCategories),
+            builder.global(familyCoefficient),
             fibreFunctorAt(builder, K, R, constantCategories, S, k),
             fibreFunctorAt(builder, K, R, constantCategories, T, k),
             r,
-            displayedComponentAt(
-                builder,
-                K,
-                R,
-                constantCategories,
-                S,
-                T,
-                k,
-                eta
-            )
+            globalCall(builder, CORE_STRESS_PI_SUPPORT_SYMBOLS.strictView, [
+                { plicity: 'implicit', value: fibre(builder, K, R, k) },
+                { plicity: 'implicit', value: builder.global(familyCoefficient) },
+                { plicity: 'implicit', value: fibreFunctorAt(builder, K, R, constantCategories, S, k) },
+                { plicity: 'implicit', value: fibreFunctorAt(builder, K, R, constantCategories, T, k) },
+                { plicity: 'explicit', value: displayedComponentAt(builder, K, R, constantCategories, S, T, k, eta) }
+            ])
         )),
         provenance: source(
-            '(@Sigma_transfd_funcd $K $R $S $T $eta)',
-            1156
+            '(@Sigma_transfd_funcd $K $R $S $T $eta)'
         )
     };
 };
@@ -831,8 +829,7 @@ const declarations = [
         body: coreLfTransferAbsentBody(),
         modifiers: modifiers('injective', 'opaque'),
         provenance: source(
-            'injective symbol Transfd_cat [K : Cat]',
-            405
+            'injective symbol Transfd_cat [K : Cat]'
         )
     },
     {
@@ -844,8 +841,7 @@ const declarations = [
         ),
         modifiers: modifiers('injective', 'transparent'),
         provenance: source(
-            'injective symbol Transfd [K : Cat]',
-            406
+            'injective symbol Transfd [K : Cat]'
         )
     },
     {
@@ -855,8 +851,7 @@ const declarations = [
         body: coreLfTransferAbsentBody(),
         modifiers: modifiers('constant', 'opaque'),
         provenance: source(
-            'constant symbol Sigma_transfd_funcd [K : Cat]',
-            1084
+            'constant symbol Sigma_transfd_funcd [K : Cat]'
         )
     },
     {
@@ -866,8 +861,7 @@ const declarations = [
         body: coreLfTransferAbsentBody(),
         modifiers: modifiers('ordinary', 'transparent'),
         provenance: source(
-            'symbol Fibre_func [K : Cat]',
-            1146
+            'symbol Fibre_func [K : Cat]'
         )
     },
     {
@@ -877,8 +871,7 @@ const declarations = [
         body: coreLfTransferAbsentBody(),
         modifiers: modifiers('ordinary', 'opaque'),
         provenance: source(
-            'symbol tdapp0_fapp0 [K : Cat]',
-            1148
+            'symbol tdapp0_fapp0 [K : Cat]'
         )
     }
 ] as const;
@@ -887,23 +880,16 @@ const runtimeRules = [sigmaObjectComponentRule()] as const;
 
 export const CORE_LF_SCALE_STRESS_2B3_MODULE:
 CoreLfModuleSpec = createCoreLfModuleSpec({
-    revision: 'SCALE-STRESS-2B3-SIGMA-TRANSFOR-REPRESENTATION-1',
+    revision: 'SCALE-STRESS-2B3-SIGMA-TRANSFOR-REPRESENTATION-2',
     moduleId,
     fragmentId: 'scale-stress-2b3-sigma-transfor',
     authorityPath:
         CORE_LF_SCALE_STRESS_2_SIGMA_TRANSFOR_ACQUISITION
             .authorityPath,
-    sourceSha256:
-        CORE_LF_SCALE_STRESS_2_SIGMA_TRANSFOR_ACQUISITION
-            .sourceSha256,
-    canonicalExport: {
-        exporterVersion:
-            CORE_LF_SCALE_STRESS_2_SIGMA_TRANSFOR_ACQUISITION
-                .canonicalExport.exporterVersion,
-        sha256:
-            CORE_LF_SCALE_STRESS_2_SIGMA_TRANSFOR_ACQUISITION
-                .canonicalExport.sha256
-    },
+    // The immutable acquisition contract above remains historical. These
+    // represented types and computations use the reviewed current native core.
+    sourceSha256: CORE_STRESS_PI_SUPPORT_MODULE.sourceSha256,
+    canonicalExport: CORE_STRESS_PI_SUPPORT_MODULE.canonicalExport,
     dependencies: [],
     externalSymbols: [
         category,
@@ -912,7 +898,10 @@ CoreLfModuleSpec = createCoreLfModuleSpec({
         objectClassifier,
         functorClassifier,
         transforClassifier,
+        familyCoefficient,
         categoryOfCategories,
+        CORE_STRESS_PI_SUPPORT_SYMBOLS.strict,
+        CORE_STRESS_PI_SUPPORT_SYMBOLS.strictView,
         displayedCategoryCategory,
         constantDisplayedFamily,
         functorObject,
@@ -986,7 +975,8 @@ const linkForExternal = (
         ...CORE_DIRECTED_CONTINUATION_TRANSFER_LINKAGE.entries,
         ...CORE_LF_SCALE_STRESS_2A_LINKAGE.entries,
         ...CORE_LF_SCALE_STRESS_2B1_LINKAGE.entries,
-        ...CORE_LF_SCALE_STRESS_2B2_LINKAGE.entries
+        ...CORE_LF_SCALE_STRESS_2B2_LINKAGE.entries,
+        ...CORE_STRESS_PI_SUPPORT_LINKAGE.entries
     ].find(candidate =>
         candidate.symbol.moduleId === symbol.moduleId &&
         candidate.symbol.name === symbol.name

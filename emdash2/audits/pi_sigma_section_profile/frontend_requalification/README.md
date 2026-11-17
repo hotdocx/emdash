@@ -1,7 +1,7 @@
 # Pi/Sigma frontend requalification
 
 Date: 2026-11-17 UTC
-Status: selected changed and existing live-pin scopes qualified and repinned; shared aggregate qualification in progress
+Status: selected transfer and late-fixture repairs qualified; complete shared run failed thirteen cases, all repaired in focused scopes; final integration open
 Plan: [section-profile correction](../../../../docs/EMDASH_SIGMA_SECTION_PROFILE_CORRECTION_PLAN.md)
 Baseline checkpoint: `6c523f10930a407fe44a28695fd34e532a048b3a`
 
@@ -57,8 +57,21 @@ reviewer fixtures now use Cart and pass all 11 owning tests. The corrected
 shared aggregate reported all 1,839 tests passing, but its main worker exhausted
 the 2GiB V8 heap and exited nonzero. The
 [heap-boundary record](aggregate_heap_boundary.json) preserves that failure.
-A source-identical replay uses a 3GiB V8 heap under the same 4GiB no-swap
-process bound. No code/default changes or green shared gate are claimed yet.
+A source-identical replay used a 3GiB V8 heap under the same 4GiB no-swap
+process bound. It completed 3,008 tests: 2,890 passed, 13 failed and 105
+skipped, without heap failure. This reached later registered cases beyond
+the earlier heap-limited report. The [complete run](aggregate_3g.json)
+retains its input snapshot and failures.
+
+The thirteen failures have passing focused dispositions in
+[late_fixture_qualification.json](late_fixture_qualification.json): current
+Cartesian internal-Pi/Sigma stress declarations and computations, explicit
+frozen acquisition sources, migrated PathOut ownership and runtime counts.
+The final nine-scope replay passes 48 tests with six optional skips. The
+current native oracle checks 25 declarations and twelve whole runtime
+comparisons, including the declaration bodies and a negative control
+(41 assertions). No generic checker or native source changed. The aggregate
+is not retroactively green; final shared integration remains open.
 The ordinary runtime classifier distinction and negative implicit-retyping controls remain. No arbitrary
 Sigma-section inverse is supplied. The historical ND acquisition contract is
 not repinned by this review.

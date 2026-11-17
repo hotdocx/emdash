@@ -161,6 +161,8 @@ describe(
                 compileCoreLfScaleStress2b1Representation();
             const expectedPrior = [
                 'directed.category-object.decode',
+                'directed.cartesian-category-object.decode',
+                'directed.cartesian-category-hom.decode',
                 'directed.displayed-family.decode',
                 'directed.displayed-functor.decode',
                 'directed.category-hom.decode',
@@ -209,7 +211,7 @@ describe(
             );
             assert.deepEqual(
                 validations.map(entry => entry[2]),
-                [10, 11, 12, 13, 14, 15, 16, 17, 18]
+                [12, 13, 14, 15, 16, 17, 18, 19, 20]
             );
             assert.deepEqual(
                 programs
@@ -295,11 +297,11 @@ describe(
         });
 
         it(
-            'matches live acquisition and Lambdapi positive/negative use',
+            'replays historical acquisition and Lambdapi positive/negative use',
             {
                 skip:
                     process.env
-                        .EMDASH_RUN_LAMBDAPI_SCALE_TELESCOPE_STRESS_PROBES !==
+                        .EMDASH_RUN_LAMBDAPI_LEGACY_SCALE_TELESCOPE_STRESS_PROBES !==
                     '1'
             },
             () => {

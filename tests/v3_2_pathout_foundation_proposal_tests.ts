@@ -17,8 +17,10 @@ import {
     CORE_CATEGORICAL_DIRECT_MIXED_SOURCE_ACTION_TRANSFER_REVISION
 } from '../src/v3_2/categorical_direct_mixed_source_action_transfer';
 import {
-    CORE_CATEGORICAL_MIXED_ACTION_TRANSFER_BOUNDARY
+    CORE_CATEGORICAL_MIXED_ACTION_TRANSFER_BOUNDARY,
+    CORE_CATEGORICAL_MIXED_ACTION_TRANSFER_LINKAGE
 } from '../src/v3_2/categorical_mixed_action_transfer';
+import { CORE_HOMD_DUALITY_RUNTIME_MODULE } from '../src/v3_2/categorical_homd_duality_transfer';
 import {
     CORE_DIRECTED_1A_PRIMITIVE_NAMES
 } from '../src/v3_2/directed_1a';
@@ -199,45 +201,47 @@ describe('PATHOUT-LIBRARY-FOUNDATION-1B0 proposal', () => {
             );
         });
 
-    it('selects the smallest predecessor with opposite-Hom evidence', () => {
+    it('records the historical predecessor separately from its migrated implementation', () => {
         const predecessor =
             CORE_PATHOUT_FOUNDATION_1B0_PROPOSAL.selectedPredecessor;
         assert.equal(
-            CORE_CATEGORICAL_DIRECT_MIXED_SOURCE_ACTION_TRANSFER_REVISION,
-            predecessor.boundaryRevision
+            predecessor.boundaryRevision,
+            'DIRECT-MIXED-SOURCE-ACTION-1E2-RUNTIME-1'
         );
+        assert.equal(CORE_CATEGORICAL_DIRECT_MIXED_SOURCE_ACTION_TRANSFER_REVISION,
+            'DIRECT-MIXED-SOURCE-ACTION-NATIVE-CART-2');
         assert.equal(
             CORE_CATEGORICAL_DISPLAYED_ND_HIGHER_FOUNDATION_BOUNDARY
                 .declarationNames.includes('hom_int'),
             true
         );
         assert.equal(
-            CORE_CATEGORICAL_MIXED_ACTION_TRANSFER_BOUNDARY
-                .declarationNames.includes('hom_'),
+            CORE_CATEGORICAL_MIXED_ACTION_TRANSFER_LINKAGE.entries
+                .some(entry => entry.symbol.name === 'hom_'),
             true
         );
         assert.equal(
             CORE_CATEGORICAL_MIXED_ACTION_TRANSFER_BOUNDARY.runtimeRuleIds
                 .includes(
                     'categorical.mixed-action.' +
-                    'internal-hom-object-projection'
+                    'represented-hom-object-projection'
                 ),
+            true
+        );
+        assert.equal(
+            CORE_HOMD_DUALITY_RUNTIME_MODULE.runtimeRules.some(rule =>
+                rule.id === 'categorical.homd-duality.opposite-hom'),
             true
         );
         assert.equal(
             CORE_CATEGORICAL_DIRECT_MIXED_SOURCE_ACTION_BOUNDARY
                 .existingPrerequisiteRuntimeRuleIds.includes(
-                    predecessor.reusedOppositeHomRuntimeRule
-                ),
-            true
-        );
-        assert.equal(
-            CORE_CATEGORICAL_DIRECT_MIXED_SOURCE_ACTION_BOUNDARY
-                .newMathematicalRuntimeRuleIds.includes(
                     predecessor.inheritedReviewedSourceActionRuntimeRule
                 ),
             true
         );
+        assert.deepEqual(CORE_CATEGORICAL_DIRECT_MIXED_SOURCE_ACTION_BOUNDARY
+            .newMathematicalRuntimeRuleIds, []);
         assert.equal(
             CORE_CATEGORICAL_DISPLAYED_CHAIN_TRANSFER_BOUNDARY
                 .existingPrerequisiteDeclarationNames

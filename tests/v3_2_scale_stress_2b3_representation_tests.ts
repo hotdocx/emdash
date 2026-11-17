@@ -4,6 +4,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { currentStressNativeSource } from './v3_2_stress_native_source';
 import { readFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { runBoundedLambdapi } from './v3_2_lambdapi_test_command';
@@ -145,7 +146,7 @@ describe(
                 .compiled.latestRuntime?.runtime.ruleIds;
             assert.notEqual(prior, undefined);
             if (prior === undefined) return;
-            assert.equal(prior.length, 21);
+            assert.equal(prior.length, 23);
             assert.deepEqual(
                 compilation.compiled.latestRuntime?.runtime.ruleIds,
                 [
@@ -165,7 +166,7 @@ describe(
                 rule.subjectValidation.kind,
                 'external-oracle-required'
             );
-            assert.equal(rule.checkedWithEarlierRuleIds.length, 21);
+            assert.equal(rule.checkedWithEarlierRuleIds.length, 23);
             assert.deepEqual(
                 CORE_LF_SCALE_STRESS_2B3_BOUNDARY
                     .runtimeSubjectOracleRuleIds,
@@ -226,12 +227,24 @@ describe(
             );
         });
 
+        it('checks the current native stress declarations and every projected rule', {
+            skip: process.env.EMDASH_RUN_LAMBDAPI_SCALE_TELESCOPE_STRESS_PROBES !== '1'
+        }, () => {
+            const source = currentStressNativeSource();
+            assert.doesNotMatch(source, /\b(?:dttlf_|emdash_v3_2_)\w+/u);
+            const result = checkLambdapiProbe({ source, sourceMap: [] }, {
+                packageRoot: lambdapiRoot, timeoutMs: 60_000
+            });
+            assert.equal(result.accepted, true, result.diagnostics);
+            assert.equal(result.timedOut, false);
+        });
+
         it(
-            'matches live acquisition and Lambdapi Sigma uncurrying',
+            'replays historical acquisition and Lambdapi Sigma uncurrying',
             {
                 skip:
                     process.env
-                        .EMDASH_RUN_LAMBDAPI_SCALE_TELESCOPE_STRESS_PROBES !==
+                        .EMDASH_RUN_LAMBDAPI_LEGACY_SCALE_TELESCOPE_STRESS_PROBES !==
                     '1'
             },
             () => {

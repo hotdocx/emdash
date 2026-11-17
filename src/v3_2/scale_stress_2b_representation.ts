@@ -31,12 +31,14 @@ import {
     createCoreLfTransferPolicyOverlay
 } from './lf_transfer';
 import {
-    CoreLfTransferDeclarationLink
+    CoreLfTransferDeclarationLink,
+    compileCoreLfDeclarations
 } from './lf_transfer_compiler';
 import {
     CoreLfCompiledMixedModule,
     CoreLfMixedDeclarationLinkage,
     CoreLfMixedPhasePlan,
+    CoreLfMixedDeclarationContext,
     compileCoreLfMixedPhases,
     createCoreLfMixedDeclarationLinkage,
     planCoreLfMixedPhases
@@ -57,6 +59,10 @@ import {
     CoreLfScaleStress2aCompilation,
     compileCoreLfScaleStress2aRepresentation
 } from './scale_stress_2_representation';
+import {
+    CORE_STRESS_PI_SUPPORT_SYMBOLS, CORE_STRESS_PI_SUPPORT_MODULE,
+    CORE_STRESS_PI_SUPPORT_POLICY, CORE_STRESS_PI_SUPPORT_LINKAGE
+} from './scale_stress_native_pi_support';
 
 const moduleId = 'emdash.emdash3_2';
 
@@ -70,6 +76,9 @@ const objectClassifier =
     coreDirectedContinuationTransferSymbol('object-classifier');
 const functorClassifier =
     coreDirectedContinuationTransferSymbol('functor-classifier');
+const familyCoefficient =
+    coreDirectedContinuationTransferSymbol('cartesian-category-coefficient');
+// Descendant fragments also reuse the ambient universe linkage.
 const categoryOfCategories =
     coreDirectedContinuationTransferSymbol('category-of-categories');
 const displayedCategoryCategory =
@@ -300,12 +309,10 @@ const tapp0 = (
     ]);
 
 const source = (
-    sourceFragment: string,
-    canonicalCommandOrdinal: number
+    sourceFragment: string
 ) => ({
     authorityPath: 'emdash2/emdash3_2.lp',
-    sourceFragment,
-    canonicalCommandOrdinal
+    sourceFragment
 });
 
 const modifiers = (
@@ -385,8 +392,8 @@ const displayedCategoryFunctorType =
     const builder = new CoreLfTransferScopedBuilder();
     return builder.term(functorType(
         builder,
-        opposite(builder, builder.global(categoryOfCategories)),
-        builder.global(categoryOfCategories)
+        opposite(builder, builder.global(familyCoefficient)),
+        builder.global(familyCoefficient)
     ));
 };
 
@@ -450,7 +457,7 @@ const sectionCategoryFunctorType =
         K => functorType(
             builder,
             displayedCategory(builder, K),
-            builder.global(categoryOfCategories)
+            builder.global(familyCoefficient)
         ),
         explicitMode
     ));
@@ -459,7 +466,7 @@ const sectionCategoryFunctorType =
 const internalPiType = (): CoreLfTransferExpression => {
     const builder = new CoreLfTransferScopedBuilder();
     const base =
-        opposite(builder, builder.global(categoryOfCategories));
+        opposite(builder, builder.global(familyCoefficient));
     return builder.term(decode(builder, displayedFunctor(
         builder,
         base,
@@ -467,7 +474,7 @@ const internalPiType = (): CoreLfTransferExpression => {
         constantFamily(
             builder,
             base,
-            builder.global(categoryOfCategories)
+            builder.global(familyCoefficient)
         )
     )));
 };
@@ -484,7 +491,7 @@ const pullbackPiType = (): CoreLfTransferExpression => {
                 K,
                 opposite(
                     builder,
-                    builder.global(categoryOfCategories)
+                    builder.global(familyCoefficient)
                 )
             ),
             G => decode(builder, displayedFunctor(
@@ -495,7 +502,7 @@ const pullbackPiType = (): CoreLfTransferExpression => {
                     K,
                     opposite(
                         builder,
-                        builder.global(categoryOfCategories)
+                        builder.global(familyCoefficient)
                     ),
                     builder.global(displayedCategoryFunctor),
                     G
@@ -503,7 +510,7 @@ const pullbackPiType = (): CoreLfTransferExpression => {
                 constantFamily(
                     builder,
                     K,
-                    builder.global(categoryOfCategories)
+                    builder.global(familyCoefficient)
                 )
             )),
             explicitMode
@@ -539,8 +546,7 @@ const oppositeObjectRule = () => {
             [{ plicity: 'explicit', value: A }]
         )),
         provenance: source(
-            'rule Obj (Op_cat $A) ↪ Obj $A;',
-            240
+            'rule Obj (Op_cat $A) ↪ Obj $A;'
         )
     };
 };
@@ -585,21 +591,20 @@ const pullbackFibreRule = () => {
         left: builder.pattern(fapp0(
             builder,
             A,
-            builder.global(categoryOfCategories),
+            builder.global(familyCoefficient),
             pullbackFamily(builder, A, B, E, F),
             a
         )),
         right: builder.template(fapp0(
             builder,
             B,
-            builder.global(categoryOfCategories),
+            builder.global(familyCoefficient),
             E,
             fapp0(builder, A, B, F, a)
         )),
         provenance: source(
-            'rule @fapp0 _ Cat_cat ' +
-                '(@Pullback_catd $A $B $E $F) $a',
-            944
+            'rule @fapp0 _ Cat_cart ' +
+                '(@Pullback_catd $A $B $E $F) $a'
         )
     };
 };
@@ -647,8 +652,7 @@ const pullbackFunctorObjectRule = () => {
             pullbackFamily(builder, A, B, E, F)
         ),
         provenance: source(
-            '(@Pullback_catd_func $A $B $F) $E',
-            948
+            '(@Pullback_catd_func $A $B $F) $E'
         )
     };
 };
@@ -681,15 +685,14 @@ const constantFibreRule = () => {
         left: builder.pattern(fapp0(
             builder,
             K,
-            builder.global(categoryOfCategories),
+            builder.global(familyCoefficient),
             constantFamily(builder, K, A),
             x
         )),
         right: builder.template(A),
         provenance: source(
-            'rule @fapp0 $K Cat_cat ' +
-                '(@Const_catd $K $A) $_ ↪ $A;',
-            957
+            'rule @fapp0 $K Cat_cart ' +
+                '(@Const_catd $K $A) $_ ↪ $A;'
         )
     };
 };
@@ -734,8 +737,7 @@ const constantPullbackRule = () => {
         right: builder.template(constantFamily(builder, A, C)),
         provenance: source(
             'rule @Pullback_catd $A $B ' +
-                '(@Const_catd $B $C) $F',
-            959
+                '(@Const_catd $B $C) $F'
         )
     };
 };
@@ -765,7 +767,7 @@ const sectionFunctorObjectRule = () => {
         left: builder.pattern(fapp0(
             builder,
             displayedCategory(builder, K),
-            builder.global(categoryOfCategories),
+            builder.global(familyCoefficient),
             globalCall(builder, sectionCategoryFunctor, [{
                 plicity: 'explicit',
                 value: K
@@ -781,22 +783,39 @@ const sectionFunctorObjectRule = () => {
             ]
         )),
         provenance: source(
-            'rule @fapp0 _ Cat_cat (@Pi_func $K) $E',
-            1006
+            'rule @fapp0 _ Cat_cart (@Pi_func $K) $E'
         )
     };
+};
+
+// Native internal-Pi components first include Cartesian diagrams into Catd.
+const includedPi = (builder: CoreLfTransferScopedBuilder, K: CoreLfTransferBuilderExpression) => {
+    const cart = builder.global(familyCoefficient);
+    const symbols = CORE_STRESS_PI_SUPPORT_SYMBOLS;
+    const binary = (symbol: CoreLfQualifiedSymbol, A: CoreLfTransferBuilderExpression,
+        B: CoreLfTransferBuilderExpression) => globalCall(builder, symbol, [
+            { plicity: 'explicit', value: A }, { plicity: 'explicit', value: B }
+        ]);
+    return globalCall(builder, symbols.composition, [
+        { plicity: 'implicit', value: binary(symbols.cartesian, K, cart) },
+        { plicity: 'implicit', value: displayedCategory(builder, K) },
+        { plicity: 'implicit', value: cart },
+        { plicity: 'explicit', value: globalCall(builder, sectionCategoryFunctor,
+            [{ plicity: 'explicit', value: K }]) },
+        { plicity: 'explicit', value: binary(symbols.inclusion, K, cart) }
+    ]);
 };
 
 const internalPiComponentRule = () => {
     const builder = new CoreLfTransferScopedBuilder();
     const K = builder.capture('K');
     const base =
-        opposite(builder, builder.global(categoryOfCategories));
+        opposite(builder, builder.global(familyCoefficient));
     const sourceFamily = builder.global(displayedCategoryFunctor);
     const targetFamily = constantFamily(
         builder,
         base,
-        builder.global(categoryOfCategories)
+        builder.global(familyCoefficient)
     );
     return {
         order: 13,
@@ -811,25 +830,20 @@ const internalPiComponentRule = () => {
         left: builder.pattern(tapp0(
             builder,
             base,
-            builder.global(categoryOfCategories),
+            builder.global(familyCoefficient),
             sourceFamily,
             targetFamily,
             K,
             builder.global(internalPi)
         )),
-        right: builder.template(globalCall(
-            builder,
-            sectionCategoryFunctor,
-            [{ plicity: 'explicit', value: K }]
-        )),
+        right: builder.template(includedPi(builder, K)),
         provenance: source(
-            '(Op_cat Cat_cat)\n' +
-                '      Cat_cat\n' +
+            '(Op_cat Cat_cart)\n' +
+                '      Cat_cart\n' +
                 '      _\n' +
                 '      _\n' +
                 '      $K\n' +
-                '      Pi_int_funcd',
-            1014
+                '      Pi_int_funcd'
         )
     };
 };
@@ -839,12 +853,12 @@ const pullbackPiFoldRule = () => {
     const K = builder.capture('K');
     const G = builder.capture('G');
     const oppositeCategories =
-        opposite(builder, builder.global(categoryOfCategories));
+        opposite(builder, builder.global(familyCoefficient));
     const sourceFamily = builder.global(displayedCategoryFunctor);
     const targetFamily = constantFamily(
         builder,
         oppositeCategories,
-        builder.global(categoryOfCategories)
+        builder.global(familyCoefficient)
     );
     return {
         order: 15,
@@ -889,8 +903,7 @@ const pullbackPiFoldRule = () => {
             ]
         )),
         provenance: source(
-            '(@Pullback_catd_func $K (Op_cat Cat_cat) $G)',
-            1016
+            '(@Pullback_catd_func $K (Op_cat Cat_cart) $G)'
         )
     };
 };
@@ -901,7 +914,7 @@ const pullbackPiComponentRule = () => {
     const G = builder.capture('G');
     const x = builder.capture('x');
     const oppositeCategories =
-        opposite(builder, builder.global(categoryOfCategories));
+        opposite(builder, builder.global(familyCoefficient));
     const sourceFamily = pullbackFamily(
         builder,
         K,
@@ -912,7 +925,7 @@ const pullbackPiComponentRule = () => {
     const targetFamily = constantFamily(
         builder,
         K,
-        builder.global(categoryOfCategories)
+        builder.global(familyCoefficient)
     );
     return {
         order: 16,
@@ -941,7 +954,7 @@ const pullbackPiComponentRule = () => {
         left: builder.pattern(tapp0(
             builder,
             K,
-            builder.global(categoryOfCategories),
+            builder.global(familyCoefficient),
             sourceFamily,
             targetFamily,
             x,
@@ -950,25 +963,10 @@ const pullbackPiComponentRule = () => {
                 { plicity: 'explicit', value: G }
             ])
         )),
-        right: builder.template(globalCall(
-            builder,
-            sectionCategoryFunctor,
-            [{
-                plicity: 'explicit',
-                value: fapp0(
-                    builder,
-                    K,
-                    oppositeCategories,
-                    G,
-                    x
-                )
-            }]
-        )),
+        right: builder.template(includedPi(builder,
+            fapp0(builder, K, oppositeCategories, G, x))),
         provenance: source(
-            '(@Pi_pullback_funcd $K $G)\n' +
-                '  ↪ @Pi_func ' +
-                '(@fapp0 $K (Op_cat Cat_cat) $G $x);',
-            1017
+            '(@Pi_pullback_funcd $K $G)'
         )
     };
 };
@@ -981,8 +979,7 @@ const declarations = [
         body: coreLfTransferAbsentBody(),
         modifiers: modifiers('injective', 'opaque'),
         provenance: source(
-            'injective symbol Op_cat : Cat → Cat;',
-            238
+            'injective symbol Op_cat : Cat → Cat;'
         )
     },
     {
@@ -995,8 +992,7 @@ const declarations = [
         modifiers: modifiers('injective', 'transparent'),
         provenance: source(
             'injective symbol Functord [K : Cat] ' +
-                '(E D : τ (Catd K)) : Grpd',
-            399
+                '(E D : τ (Catd K)) : Grpd'
         )
     },
     {
@@ -1007,8 +1003,7 @@ const declarations = [
         modifiers: modifiers('ordinary', 'transparent'),
         provenance: source(
             'symbol Catd_cat_func : ' +
-                'τ (Functor (Op_cat Cat_cat) Cat_cat)',
-            542
+                'τ (Functor (Op_cat Cat_cart) Cat_cart)'
         )
     },
     {
@@ -1018,8 +1013,7 @@ const declarations = [
         body: coreLfTransferAbsentBody(),
         modifiers: modifiers('injective', 'opaque'),
         provenance: source(
-            'injective symbol Pullback_catd [A B : Cat]',
-            941
+            'injective symbol Pullback_catd [A B : Cat]'
         )
     },
     {
@@ -1029,8 +1023,7 @@ const declarations = [
         body: coreLfTransferAbsentBody(),
         modifiers: modifiers('injective', 'opaque'),
         provenance: source(
-            'injective symbol Pullback_catd_func [A B : Cat]',
-            947
+            'injective symbol Pullback_catd_func [A B : Cat]'
         )
     },
     {
@@ -1041,8 +1034,7 @@ const declarations = [
         modifiers: modifiers('injective', 'opaque'),
         provenance: source(
             'injective symbol Pi_func (K : Cat) ' +
-                ': τ (Functor (Catd_cat K) Cat_cat);',
-            1005
+                ': τ (Functor (Catd_cat K) Cat_cart);'
         )
     },
     {
@@ -1052,8 +1044,7 @@ const declarations = [
         body: coreLfTransferAbsentBody(),
         modifiers: modifiers('constant', 'opaque'),
         provenance: source(
-            'constant symbol Pi_int_funcd',
-            1013
+            'constant symbol Pi_int_funcd'
         )
     },
     {
@@ -1063,8 +1054,7 @@ const declarations = [
         body: coreLfTransferAbsentBody(),
         modifiers: modifiers('injective', 'opaque'),
         provenance: source(
-            'injective symbol Pi_pullback_funcd [K : Cat]',
-            1015
+            'injective symbol Pi_pullback_funcd [K : Cat]'
         )
     }
 ] as const;
@@ -1083,21 +1073,15 @@ const runtimeRules = [
 
 export const CORE_LF_SCALE_STRESS_2B1_MODULE:
 CoreLfModuleSpec = createCoreLfModuleSpec({
-    revision: 'SCALE-STRESS-2B1-INTERNAL-PI-REPRESENTATION-1',
+    revision: 'SCALE-STRESS-2B1-INTERNAL-PI-REPRESENTATION-2',
     moduleId,
     fragmentId: 'scale-stress-2b1-internal-pi',
     authorityPath:
         CORE_LF_SCALE_STRESS_2_INTERNAL_PI_ACQUISITION.authorityPath,
-    sourceSha256:
-        CORE_LF_SCALE_STRESS_2_INTERNAL_PI_ACQUISITION.sourceSha256,
-    canonicalExport: {
-        exporterVersion:
-            CORE_LF_SCALE_STRESS_2_INTERNAL_PI_ACQUISITION
-                .canonicalExport.exporterVersion,
-        sha256:
-            CORE_LF_SCALE_STRESS_2_INTERNAL_PI_ACQUISITION
-                .canonicalExport.sha256
-    },
+    // The immutable acquisition contract above remains historical. These
+    // represented types and computations use the reviewed current native core.
+    sourceSha256: CORE_STRESS_PI_SUPPORT_MODULE.sourceSha256,
+    canonicalExport: CORE_STRESS_PI_SUPPORT_MODULE.canonicalExport,
     dependencies: [],
     externalSymbols: [
         category,
@@ -1105,7 +1089,12 @@ CoreLfModuleSpec = createCoreLfModuleSpec({
         decodeOwner,
         objectClassifier,
         functorClassifier,
+        familyCoefficient,
         categoryOfCategories,
+        CORE_STRESS_PI_SUPPORT_SYMBOLS.ordinary,
+        CORE_STRESS_PI_SUPPORT_SYMBOLS.cartesian,
+        CORE_STRESS_PI_SUPPORT_SYMBOLS.inclusion,
+        CORE_STRESS_PI_SUPPORT_SYMBOLS.composition,
         displayedCategoryCategory,
         constantDisplayedFamily,
         sectionCategory,
@@ -1181,7 +1170,8 @@ const linkForExternal = (
 ): CoreLfTransferDeclarationLink => {
     const link = [
         ...CORE_DIRECTED_CONTINUATION_TRANSFER_LINKAGE.entries,
-        ...CORE_LF_SCALE_STRESS_2A_LINKAGE.entries
+        ...CORE_LF_SCALE_STRESS_2A_LINKAGE.entries,
+        ...CORE_STRESS_PI_SUPPORT_LINKAGE.entries
     ].find(candidate =>
         candidate.symbol.moduleId === symbol.moduleId &&
         candidate.symbol.name === symbol.name
@@ -1284,12 +1274,18 @@ CoreLfScaleStress2b1Compilation {
                 CORE_DIRECTED_CONTINUATION_RUNTIME_SUBJECT_ORACLE
         }
     );
+    const support = compileCoreLfDeclarations(CORE_STRESS_PI_SUPPORT_MODULE,
+        CORE_STRESS_PI_SUPPORT_POLICY, CORE_STRESS_PI_SUPPORT_LINKAGE, {
+            initialEnvironment: prerequisite.compiled.declarations.environment,
+            runtimeProgram: continuationRuntime.runtime
+        });
+    const initialDeclarations = new CoreLfMixedDeclarationContext(
+        prerequisite.compiled.declarations, [support]);
     const compiled = compileCoreLfMixedPhases(
         CORE_LF_SCALE_STRESS_2B1_PLAN,
         CORE_LF_SCALE_STRESS_2B1_LINKAGE,
         {
-            initialDeclarations:
-                prerequisite.compiled.declarations,
+            initialDeclarations,
             runtimeDependencies: [{
                 relation: 'earlier-fragment',
                 fragment: continuationRuntime

@@ -135,8 +135,8 @@ describe(
                     ['Prof_tensor', 'installed-opaque']
                 ]
             );
-            assert.equal(compiled.initialDeclarationCount, 9);
-            assert.equal(compiled.environment.declarations.length, 14);
+            assert.equal(compiled.initialDeclarationCount, 10);
+            assert.equal(compiled.environment.declarations.length, 15);
             compiled.createChecker().validateEnvironment();
 
             const source = provenance(
