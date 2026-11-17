@@ -1665,7 +1665,9 @@
     "coreCompiled": "20261117T094229Z-3bdbdce44b14498bb56e902869eae0dc",
     "mvpLoadingCompiledCore": "20261117T094548Z-00508a11de324e8ebb9e94a08cf3e157",
     "centralLoadingCompiledCore": "20261117T095149Z-63b16f92c0cb4040b232f2defc9fd96d",
-    "combinedCacheConsumers": "20261117T103638Z-4e1f1686449d4d279a40384ec07354f4"
+    "combinedCacheConsumers": "20261117T103638Z-4e1f1686449d4d279a40384ec07354f4",
+    "registeredWindowProductionGroup": "20261117T104754Z-267eb89bbd43474abf2e5f382974c1a0",
+    "registeredCentralProduction": "20261117T120702Z-dfa0cd919d16451fa05132d702ddedd5"
   },
   "productionValidationAttempts": [
     {

@@ -99,12 +99,43 @@ or operational proof argument was added. Broader CI and frontend source-pin
 review remain open. The new MVP source-only qualifier remains useful and unchanged.
 
 The registered `SPECIAL_HOMOLOGY_WINDOW_FAMILY_CHECK_FILES` production gate
-is now running through its normal wrapper after installation. Its closure has
-116 source/package inputs and every child retains a 2GiB profile (the core's
-measured 180s deadline, otherwise the existing target deadlines). This is a
-broader production gate, not the audit consumer above. Its result is pending;
-`logs/native-nerve-cache-production-group.out` is the active execution output.
-Do not call full CI or the frontend source-pin review complete from this run.
+passes through its normal wrapper: eight targets, 116 source/package inputs,
+and 116 completed fresh checker invocations including the prerequisites and
+an additional reviewer. Total duration is **1523.145s**, receipt
+`20261117T104754Z-267eb89bbd43474abf2e5f382974c1a0`; every child retains its
+registered 2GiB profile. That total is not the window owner's duration.
+
+The central production diagnostic runs through
+`check_staged_target.py --compile emdash3_2_checks.lp`. Its 140-input closure
+uses the registered profiles, at most 4GiB (7,616 MiB host memory was available
+before launch), and builds checked, ignored dependency objects in the current
+formal workspace. Its first attempt reaches the existing terminal-adjunction
+family owner and allocation-fails at 2GiB. The exact 98 source/package/object
+inputs pass at 3GiB/90s in **33.216s / 1,880,740 KiB**, with warnings, timings
+and SR, receipt `20261117T113659Z-162e10af51f340d8827d490ce6c905ce`.
+The first Hom-isomorphism definition takes 25.10s; this cost remains visible.
+No mathematical source changed. Only that target now selects the existing
+`action-profile-3g-90s` profile; defaults and other profiles are unchanged.
+Host available memory before that retry was 7,915 MiB.
+
+The next standalone owner, `one_cat_homology_family_comparison`, also
+allocation-fails at 2GiB, after 75.612s. Its exact 132 inputs pass at
+3GiB/180s in **103.304s / 2,189,112 KiB**, receipt
+`20261117T115547Z-c6dcdf7c5a9844c893f2fad7ab622db2`. The timing trace
+identifies existing proof commands taking 20–26s each. Only this target selects
+the new `foundations-3g-180s` profile; no mathematical source or default
+changes. Host available memory before retry was 7,961 MiB. These measurements
+remain performance follow-up data, not a blanket usability qualification.
+
+The staged production diagnostic now **passes** after fresh compilation of
+its 139 LP owners. The final target takes **43.533s / 2,230,924 KiB** under
+its existing 1500s/4GiB profile, receipt
+`20261117T120702Z-dfa0cd919d16451fa05132d702ddedd5`. Its receipt pins 140
+source/package inputs and 138 checked parent objects; the parent compile
+cost is separate from that final-target time. The original failed attempts
+remain recorded, and already compiled parents were not needlessly repeated.
+This closes the central production gate, not the complete 1,604-target formal
+CI or the frontend source-pin review.
 
 ## Deliverable and scope
 
@@ -361,3 +392,27 @@ map admission at the original Hom carrier now passes at 6 GiB; the complete
 theorem and raw reconstruction remain open. These facts
 motivate keeping the raw-action investigation separate; they do not establish
 that its remaining work is impossible or complete.
+
+
+## Frontend continuation review
+
+The preserved SP-5F candidate still applies with its documented
+`--unidiff-zero` option: all eighteen current files match its recorded
+preimages exactly. It remains an incomplete candidate; no TypeScript file or
+source pin is changed by this review. The live Homd-duality test compares the
+native core hash with its historical `70b7a550…` pin, so its earlier transfer
+receipt cannot qualify the current native source merely by updating that hash.
+The next frontend slice must review the explicit forward Sigma-section
+construction and actual chain/PathInd consumers against the current source,
+then run focused checks and the required later integration gate. Workspace
+setup passes at pnpm 11.16.0 / Node 24.11.1. This does not restart the already
+accepted original frontend migration or claim the paused candidate is complete.
+
+
+The focused SP-5F resumption baseline now completes with **28 pass / 1 fail /
+2 optional native skips**. The failure is the retained old source pin; it is
+not repaired by changing a hash. The [resumption record](../emdash2/audits/pi_sigma_section_profile/frontend_resumption_2026_11_17.json)
+pins that baseline and the reviewed unchanged candidate inputs. The next
+implementation slice is the existing explicit forward-section adaptation and
+its actual chain/PathInd consumers. No generic checker redesign or native
+mathematical change is selected for that slice.

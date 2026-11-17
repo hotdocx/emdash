@@ -85,6 +85,51 @@ equality as the Foundations report's expository contract. The subsequent native
 installation is recorded separately from frontend/final integration. No broad
 chapter redesign is indicated.
 
+## Frontend resumption review, 2026-11-17
+
+The preserved eighteen-file candidate remains an applicable starting point:
+all active file hashes equal its recorded preimages, and
+`git apply --check --unidiff-zero` succeeds. No frontend source or source pin
+has been changed by this review. Its old 13-pass/1-skip result remains partial
+historical evidence, with no native conformance or shared aggregate result.
+
+The current native `sigma_functord_sec` and `sigma_functord_sec_func` still
+have the injective forward-only declarations and object projection used by
+the candidate. The reviewed nested surface-lowering branches already construct
+`sigma_functord_sec` explicitly; removing their obsolete classifier-equality
+prerequisite labels does not require introducing another coercion mechanism.
+The active adaptation should remove the retired whole-category, object and
+next-Hom identifications, reuse the existing forward owner earlier in the
+binder closure, and route actual PathInd results through it. It must not
+restore a reverse conversion for arbitrary Sigma sections.
+
+The [focused resumption baseline](../emdash2/audits/pi_sigma_section_profile/frontend_resumption_2026_11_17.json)
+now finishes with **28 passed / 1 failed / 2 optional native checks skipped**
+in 169.488s, with a 2GiB no-swap process scope and 1GiB V8 old-space cap.
+The failure is the displayed-chain native source pin, still at `70b7a550…`
+against current `9d2e502e…`. The passing tests retain their historical profile;
+they do not qualify the removed native identifications. No pin or frontend
+source is changed. The central native production gate has now passed.
+
+Next executable order:
+
+1. Establish focused binder, displayed-transformation, chain and fixed-source
+   PathInd baselines. Keep optional native checks serial with other Lambdapi
+   work.
+2. Restore and adapt the reviewed candidate without a generic-checker redesign.
+   Check actual values, higher mapping types and emitted terms, including
+   rejection of implicit classifier retyping.
+3. Compare complete selected native declarations and runtime/proof clauses
+   against the current authority before updating any source pin. The preserved
+   candidate's old source hash is not current qualification.
+4. Run native conformance, typecheck/lint and one shared TypeScript integration
+   gate after the affected slice is green. Retain the original accepted
+   frontend migration as a separate historical result.
+
+The face-indexed native MVP is already installed. This is its recorded
+frontend/final integration continuation, not a prerequisite for deriving its
+native inverse maps and not a new broad transfer project.
+
 ## Boundaries
 
 - Native integration is recorded in [the exact source/gate record](../emdash2/audits/pi_sigma_section_profile/integration.json).

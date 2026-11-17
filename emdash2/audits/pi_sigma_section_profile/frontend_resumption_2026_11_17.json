@@ -1,0 +1,39 @@
+{
+  "schema": "emdash-pi-sigma-frontend-resumption-v1",
+  "status": "reviewed baseline; candidate not applied; not frontend qualification",
+  "head": "b7525dfb5114ea55cb230b3d41a34881328b208d",
+  "nativeCoreSha256": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+  "candidate": "frontend_candidate.json",
+  "candidatePreimagesMatching": 18,
+  "candidateApplicabilityCommand": "git apply --check --unidiff-zero emdash2/audits/pi_sigma_section_profile/frontend_candidate.patch",
+  "workspaceCheck": "passed: pnpm 11.16.0 / Node 24.11.1",
+  "baseline": {
+    "tests": [
+      "tests/v3_2_categorical_fibred_binder_transfer_tests.ts",
+      "tests/v3_2_categorical_fibred_transfd_transfer_tests.ts",
+      "tests/v3_2_categorical_displayed_chain_transfer_tests.ts",
+      "tests/v3_2_pathind_fixed_source_transfer_tests.ts"
+    ],
+    "nodeVersion": "24.11.1",
+    "nodeOptions": "--max-old-space-size=1024",
+    "testConcurrency": 1,
+    "physicalMemoryMiB": 2048,
+    "swapBytes": 0,
+    "timeoutSeconds": 300,
+    "fileMiB": 64,
+    "passed": 28,
+    "failed": 1,
+    "skipped": 2,
+    "milliseconds": 169487.92134,
+    "failure": "Displayed-chain transfer still pins the native core at 70b7a550... while current source is 9d2e502e...; no source pin has been advanced.",
+    "log": "emdash2/logs/pi-sigma-frontend-baseline-20261117.out",
+    "logSha256": "1471ef67fc8e7d30f3bb92804bbcb2640110dd1fa360f8dd0a6b69b05d60adf6",
+    "nativeChecks": "optional flags explicitly disabled; no native conformance claimed"
+  },
+  "review": [
+    "The current native forward sigma_functord_sec and sigma_functord_sec_func declarations and object projection match the candidate design.",
+    "Reviewed nested surface lowering paths already insert sigma_functord_sec; obsolete prerequisite labels do not justify another conversion mechanism.",
+    "Remove retired category/object/next-Hom retyping, preserve the forward construction, then qualify actual chain/PathInd consumers.",
+    "Historical behavior tests and source hash equality alone cannot qualify current native semantics; keep scope-specific source review and conformance."
+  ]
+}

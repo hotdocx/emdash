@@ -120,3 +120,38 @@ Available host memory was 7,845 MiB before the retry. No default, formal
 source, checker, SR or no-swap setting changed for that retry. The original
 2GiB allocation failure remains recorded. Full semantic CI and frontend
 integration remain separate gates.
+
+
+## Registered production gate
+
+The normal `SPECIAL_HOMOLOGY_WINDOW_FAMILY_CHECK_FILES` recipe now passes
+on the installed source: eight registered targets, 116 source/package inputs,
+116 completed fresh checker invocations including prerequisites and the
+recipe's additional reviewer, **1523.145s total**, receipt
+`20261117T104754Z-267eb89bbd43474abf2e5f382974c1a0`. Every child uses its
+registered 2GiB profile; the total is not a per-owner duration. This qualifies
+the actual production recipe, not only the audit package. The production
+central staged check is the next active gate; full CI remains unfinished.
+
+
+The central production stage subsequently reaches the unchanged
+`one_cat_terminal_adjunction_families` owner and allocation-fails at 2GiB.
+An exact-input 3GiB retry passes in 33.216s / 1,880,740 KiB, with SR, warnings
+and timings. Its first Hom-isomorphism definition accounts for 25.10s. The
+owner now selects the existing `action-profile-3g-90s` profile; no source,
+default limit, checker or other target profile changes. The stage resumes
+from the already checked dependency objects. This is a measured resource
+qualification, not a theorem or a general performance result.
+
+
+The registered central production stage is now complete: all 139 LP owners
+compile, and the final diagnostic passes in 43.533s / 2,230,924 KiB at its
+existing 1500s/4GiB profile, receipt
+`20261117T120702Z-dfa0cd919d16451fa05132d702ddedd5`. The final receipt records
+140 source/package inputs and 138 compiled parent objects. Final-target time
+excludes earlier parent compilation. The second measured override is
+`one_cat_homology_family_comparison` at 3GiB/180s after a preserved 2GiB
+allocation failure; its exact-input retry passed in 103.304s. Both overrides
+leave the mathematical source, normal defaults and other profiles unchanged.
+The broader formal suite and frontend integration are not established by this
+central gate.
