@@ -209,8 +209,9 @@ make the retained post/left naturality strict.
 
 ## 28.3 One Selected Right Closure
 
-The tensor-shaped category used here is characterized through one right
-closure. For categories $A,B,C$, the checked boundary is
+The first tensor interface used here is characterized through one right
+closure. The native nerve continuation below adds a separate selected
+biclosed interface. For categories $A,B,C$, the right-closure boundary is
 
 $$
 \mathsf{GrayHom}_{\mathrm{lax}}(A\otimes_R B,C)
@@ -234,8 +235,8 @@ uncurry transport not only objects but this transformation tower.
 
 The adjective *right* fixes which variable is moved into the internal hom. A
 mirror closure would instead expose the opposite orientation and its
-corresponding lax or oplax convention. The present theorem chooses one of
-these directions rather than asserting that they have already been related.
+corresponding lax or oplax convention. Equation (28.9) by itself establishes
+one direction; it does not derive the additional closure used later.
 
 Coevaluation is not another primitive:
 
@@ -364,10 +365,11 @@ action calculus one dimension too early.
 
 The retained action can accept a higher arrow of the input hom and return a
 higher cell between interchanger boundaries. In a larger cubical consumer it
-would be the route by which faces of a three-dimensional comparison are
-observed. This chapter checks only the owner and its identity observation; it
-does not claim that a walking cube, all of its faces, or a general cubical
-coherence theorem has been constructed.
+is the route by which higher comparison data can be observed. Theorem 28.1
+checks this owner and its identity observation. The later native nerve
+construction supplies whole cubical levels and their face comparisons under
+additional structural interfaces; it is not obtained merely by relabelling
+this one observation as a cubical coherence theorem.
 
 Finally, the interchanger is not collapsed to an identity term. Its
 post/left provenance also remains distinct from the pre/right mirror. If the
@@ -403,18 +405,35 @@ literature equivalence.
 It is not enough to assert a full Crans–Gray monoidal structure. Such a claim
 would require at least:
 
-- the mirror closure and a settled comparison between the two orientations;
-- functorial action of the tensor in both parameters;
+- a model and comparison for the selected closure profiles and orientations;
+- the required tensor parameter action and its complete coherence;
 - associativity and unit data, with their higher coherences;
 - compatibility of curry, uncurry, evaluation, and coevaluation with those
   actions; and
 - a comparison with an established combinatorial or globular construction in
   the dimensions being claimed.
 
-None of these is manufactured by adding fields to Theorem 28.1. They are new
-whole constructions. The tensor in this chapter is consequently written
-$\otimes_R$: it records the selected right closure rather than pretending
-that the mirror and monoidal boundaries have already been built.
+The native nerve continuation now supplies the needed second closure and
+whole interaction laws as an explicit biclosed core interface. It uses the
+selected `Functor_oplax_cat` mapping profile; that profile is not silently
+identified with the earlier `GrayHom_lax`. Together with native-arrow eta
+and the profiled whole inverse core, it supports whole native/geometric cube
+comparisons in arbitrary internal dimension, including zero. The face-indexed
+families retain their coordinate order and Cartesian coefficient variation.
+
+<!-- evidence:NATIVE-NERVE-FACE-COMPARISON -->
+
+> **Formal status — checked relative to the selected core interfaces.**
+> Evidence `NATIVE-NERVE-FACE-COMPARISON`. The whole semicubical comparison
+> has actual encoder/decoder data, both inverse laws and face/index-Hom
+> compatibility. The second closure is a declared structural interface, not
+> a theorem derived from (28.9). Chapter 29 states the common indexed result
+> and its coefficient boundary.
+
+The notation $\otimes_R$ continues to record the chosen order and bracketing.
+The installed biclosed interface and nerve comparison do not establish the
+full monoidal and model-comparison obligations listed above, tensor symmetry,
+or the missing degeneracy extension.
 
 The current foundation separates strict public functors from conventional
 lax transformations. It preserves the nonidentity interchanger while making

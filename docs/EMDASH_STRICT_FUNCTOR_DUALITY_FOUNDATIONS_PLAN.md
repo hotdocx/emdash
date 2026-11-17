@@ -55,6 +55,17 @@ assumption changes.
 The following raw-action investigations are retained follow-up evidence;
 they do not replace this installed MVP or reopen its selected scope.
 
+Integration/exposition update, 2026-11-17: the explicit Sigma-section frontend
+repair is checkpointed at `ddf405a7`, and the later aggregate-fixture repair at
+`9556f808`. The completed shared run had thirteen failures; all have passing
+focused dispositions, including the current-native stress oracle. This is
+not a green full shared gate. The [MVP exposition](EMDASH_NATIVE_NERVE_MVP_EXPOSITION_PLAN.md)
+is complete locally in book 0.11.0-dev and overview 0.5.0-dev, with owning
+checks, visual review and deterministic repeat exports. Next qualify the
+remaining integration boundary; retain degeneracies and full raw moving-cell
+reconstruction as explicit continuation work. No new nerve/core assumptions
+were needed for these frontend and exposition updates.
+
 The [fixed-square boundary experiment](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/native_index_boundary/README.md)
 checks a whole component at a fixed native square, but does not repair the
 original higher reconstruction. Its rules remain unselected. The structural
@@ -1729,7 +1740,7 @@ in scope until actually achieved or explicitly reassigned by the user.
 | NF-2S | Independent all-flags native simplexes and selected higher shapes | Independent native totals and geometric join shapes, both whole maps and inverse laws at internal n are installed. Retain terminal-join universality and the distinct raw-action follow-up. |
 | NF-3S | Same-index semisimplicial equivalence | Installed augmented whole indexed coefficient inverse package, face/index-Hom coherence and empty augmentation. Final integration remains. |
 | NF-4S | Simplicial degeneracies | Higher-shape identity insertion and required index/unit laws |
-| SP-5F | Frontend adaptation to the later Pi/Sigma correction | Explicit forward construction installed in the working tree; native consumers and 140 focused cases pass, reviewed source pins advanced. Shared TypeScript gate running before checkpoint. |
+| SP-5F | Frontend adaptation to the later Pi/Sigma correction | Explicit forward repair checkpointed at `ddf405a7`; late fixtures repaired at `9556f808`. Native conformance, affected consumers, typecheck and lint pass. All thirteen failures in the completed shared run have passing focused dispositions; a green final shared gate remains open. |
 | R14 / NF-CLOSE | Production integration and final qualification | Remaining warning/normalization/health gates, source-pin review, registration, owning CI and updated book/article claims for new nerve results |
 
 Current priority is final qualification of the installed face-indexed MVP,

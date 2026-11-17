@@ -5251,6 +5251,46 @@
           "symbol": "homd_"
         }
       ]
+    },
+    "NATIVE-NERVE-FACE-COMPARISON": {
+      "status": "checked",
+      "statement": "Relative to the declared native-arrow eta, selected tensor biclosure, terminal-join universality, family/action internalization and strict-forward inverse-assembly interfaces, whole semicubical and augmented semisimplicial native/geometric comparisons have actual inverse data, both all-dimensional inverse laws, face/index-Hom compatibility and Cartesian coefficient variation. This does not establish degeneracies, full raw moving-cell normalization or the ordinary-ordinal mapping-category equivalence.",
+      "owners": [
+        {
+          "file": "emdash3_2_native_biclosed_interface.lp",
+          "symbol": "nerve_left_closure_iso"
+        },
+        {
+          "file": "emdash3_2_native_simplex_all_inverse.lp",
+          "symbol": "native_simplex_iso"
+        },
+        {
+          "file": "emdash3_2_native_geometric_all_inverse.lp",
+          "symbol": "nerve_geometric_cube_iso"
+        },
+        {
+          "file": "emdash3_2_native_indexed_coefficient_inverse.lp",
+          "symbol": "native_indexed_coefficient_comparison_equivalence"
+        },
+        {
+          "file": "emdash3_2_native_cube_indexed_coefficient_inverse.lp",
+          "symbol": "native_cube_indexed_coefficient_comparison_equivalence"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "examples/native_nerve_mvp.lp",
+          "symbol": "native_geometric_inverse_left"
+        },
+        {
+          "file": "examples/native_nerve_mvp.lp",
+          "symbol": "native_simplex_inverse_left"
+        },
+        {
+          "file": "examples/native_nerve_pre_eta_higher.lp",
+          "symbol": "native_cone_index_actual"
+        }
+      ]
     }
   }
 }

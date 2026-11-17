@@ -437,7 +437,7 @@
       "number": 28,
       "path": "book/chapters/28-laxity-interchange-and-gray-direction.md",
       "title": "Laxity, Interchange, And The Gray Direction",
-      "conceptualOwner": "whole internal laxity action, strict-object profiles, and the selected right-closed walking-square interchanger",
+      "conceptualOwner": "whole internal laxity, selected closure profiles, the walking-square interchanger and the biclosed core used by native nerves",
       "spiralFrom": [
         "chapter-9",
         "chapter-11",
@@ -453,16 +453,17 @@
         "FUNCTORD-DISPLAYED-LAXITY",
         "FUNCTORD-WHOLE-LAXITY",
         "GRAY-COMPUTATIONAL-PROFILE",
-        "GRAY-RIGHT-CLOSURE"
+        "GRAY-RIGHT-CLOSURE",
+        "NATIVE-NERVE-FACE-COMPARISON"
       ],
-      "boundary": "the active construction is one profiled strict-object/lax-arrow right closure with a derived walking square and oriented interchanger; it does not provide the mirror closure, full Crans-Gray biclosed monoidal structure, tensor functoriality or coherence, or global migration of historical strict endpoint cuts"
+      "boundary": "The right-closure walking square is checked. The native nerve continuation additionally uses a declared biclosed oplax mapping interface and derives whole face-indexed cube comparisons on Cartesian coefficients. Full Crans-Gray monoidal/model comparison, symmetry, degeneracies and complete raw moving-cell normalization remain unclaimed."
     },
     {
       "id": "chapter-29",
       "number": 29,
       "path": "book/chapters/29-simplexes-from-dependent-homs.md",
       "title": "Simplexes From Dependent Homs",
-      "conceptualOwner": "computational semisimplicial faces and variable-dimensional ordinal simplexes realized by recursive PathOut, homd, Sigma, and whole action",
+      "conceptualOwner": "computational face codes, canonical ordinal simplexes and whole native/geometric face-indexed nerve comparisons with explicit core assumptions",
       "spiralFrom": [
         "chapter-5",
         "chapter-9",
@@ -478,9 +479,10 @@
       "secondaryEvidence": [
         "SEMISIMPLICIAL-FACE-SUBSTRATE",
         "DEPENDENT-SIMPLEX-INTERNAL-ACTION",
-        "ORDINAL-DEPENDENT-FOUR-SIMPLEX"
+        "ORDINAL-DEPENDENT-FOUR-SIMPLEX",
+        "NATIVE-NERVE-FACE-COMPARISON"
       ],
-      "boundary": "injective faces, standard semisimplices, native dependent simplexes through dimension four, intrinsic flagged codes, variable-dimensional canonical ordinal sources, generic nonempty-face action, and retained higher action are active; degeneracies, a whole DependentSimplex_cat classifier and Functor_cat(Delta[n],C) equivalence, judgmental agreement of all presentations, and general Kan, Segal, Rezk, complicial, or oriental structure remain unclaimed"
+      "boundary": "Canonical ordinal sources remain distinct from the new whole native simplex and selected oplax join-shape mapping categories. Whole semicubical and augmented semisimplicial comparisons, inverses and face/coefficient compatibility are checked relative to explicit structural interfaces. Degeneracies, full raw moving-cell normalization, ordinary-ordinal Functor_cat(Delta[n],C) equivalence and general Kan, Segal, Rezk, complicial or oriental structure remain unclaimed."
     },
     {
       "id": "chapter-30",

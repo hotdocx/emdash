@@ -1515,8 +1515,8 @@ revive dated “next” instructions from audits.
 
 | ID | Required outcome | Current disposition |
 | --- | --- | --- |
-| C01 | Comprehensive book revision for the settled foundations | Complete locally; current draft 0.10.2-dev. [Source/artifact review](EMDASH_FOUNDATIONS_BOOK_ARTICLE_REVIEW.md). New mathematical results require later claim updates, not another wholesale foundations rewrite. |
-| C02 | Corresponding research overview | Complete locally, 0.4.2-dev, in the same review. Publication is not authorized. |
+| C01 | Comprehensive book revision for the settled foundations | Foundations review complete locally; the subsequent [MVP exposition update](EMDASH_NATIVE_NERVE_MVP_EXPOSITION_PLAN.md) is complete in draft 0.11.0-dev with source/render/artifact checks. Earlier [foundations review](EMDASH_FOUNDATIONS_BOOK_ARTICLE_REVIEW.md) remains its own snapshot. |
+| C02 | Corresponding research overview | Complete locally; MVP claims updated in 0.5.0-dev with exact document bindings and checked artifacts. Publication is not authorized. |
 | C03 | Adapt and complete the legacy simplicial/cubical nerve work | Face-indexed cubical and augmented simplicial MVP installed, with whole comparisons, both inverse laws and actual inverse data on the selected structural interfaces. The [NF plan](EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md) retains raw-action reconstruction, degeneracies and final integration. Donor thread stays paused. |
 | C04 | Update and consolidate frequently read foundational references | Substantive refresh complete at `f74e14f6`; [review](EMDASH_FOUNDATIONS_REFERENCE_REFRESH_REVIEW.md). Active plan/ledger consolidation is a documentation-only continuation, preserving all historical evidence. |
 
@@ -1550,7 +1550,7 @@ experiment. Detailed old observations and rejected alternatives remain in the
 | R11 | Redundant strict-functor admission/view declarations and join wrappers retired in production. Real transformation profiles retained. | Do not recreate a second functor API or erase StrictTransfor/StrictFunctord distinctions. |
 | R12 | Supported batch-checker build and substantial source coverage qualified; cumulative allocation/retention remain measured concerns. | Maintain explicit runtime pins and acceptable computational usability. Resume broad performance/health work at integration, not as a detour from native reconstruction. |
 | R13 | Deliberate signature/variance changes have scoped consumer dispositions. | Preserve original operational data, inverse choices and noncollapse boundaries. New regressions need a concrete disposition; optional presentation changes may wait. |
-| R14 | Foundations and face-indexed native nerve MVP installed; original frontend accepted; foundations book/article and standing references updated. | Complete the later Pi/Sigma frontend gate, remaining production health/final CI and documentation/source-pin integration. Update the new nerve claims in book chapter 29/status appendix and the overview; do not redo the completed foundations exposition. Overall goal remains incomplete. |
+| R14 | Foundations and face-indexed native nerve MVP installed; original frontend accepted; MVP book/article update complete. | Complete final shared/frontend and production health/CI integration. The later Pi/Sigma repair and all aggregate failures pass focused scopes; a green full gate is not claimed. Raw-action reconstruction and degeneracies remain required. |
 
 R01–R03's [adoption review](../emdash2/audits/strict-default-action-boundary/foundation_terminal_adoption_review.md)
 records the user-approved contract. R10/R11/R14's
@@ -1651,8 +1651,8 @@ and its active adaptation. The explicit forward construction, PathInd and chain
 consumers are restored and qualified against current native source. Five native
 receipts cover 54 assertions; thirteen existing live-pin conformance cases cover
 256 assertions. Reviewed source pins are advanced, and focused replay passes
-140 cases / 18 optional native skips. The shared TypeScript gate is running
-before checkpoint; see the [current audit](../emdash2/audits/pi_sigma_section_profile/frontend_requalification/README.md).
+140 cases / 18 optional native skips. This repair is checkpointed at `ddf405a7`;
+see the [current audit](../emdash2/audits/pi_sigma_section_profile/frontend_requalification/README.md).
 
 The two browser-reviewer assumption captions and their actual fixtures now
 use `Functor_cart_cat` for pointwise application and nested exchange.
@@ -1660,18 +1660,22 @@ Fixed-inner evaluation retains its ordinary mapping category. All 11 owning
 tests pass; this changes no generic checking or elaboration operation.
 
 The [MVP exposition continuation](EMDASH_NATIVE_NERVE_MVP_EXPOSITION_PLAN.md)
-now pins the actual mapping profiles, zero/augmentation conventions and
-book/article source targets. It is prepared review only; no book/article
-source or artifact is changed while the frontend gate runs. In particular,
+now explains the actual mapping profiles and zero/augmentation conventions
+in book 0.11.0-dev and overview 0.5.0-dev. Owning source/render/artifact checks,
+visual review, repeat PDF hashes and article binding tests pass. In particular,
 the new selected join-shape comparison does not settle the book's separate
 ordinary-ordinal mapping-category question.
 
 The first current shared gate finished 1,808 passed / 31 failed / 63 skipped.
 Its reported failures have scoped passing repairs, including current PathOut
-consumers and historical review isolation. The final shared gate is running;
-the [SP-5F audit](../emdash2/audits/pi_sigma_section_profile/frontend_requalification/README.md)
-records exact evidence. Do not confuse that pending gate with a completed
-frontend or full-goal qualification.
+consumers and historical review isolation. A later heap-limited replay did
+not complete the suite. The full 3GiB replay completed 3,008 tests with
+2,890 passed / 13 failed / 105 skipped. All thirteen cases are repaired at
+`9556f808`: the nine owning scopes pass 48 tests / 6 optional skips, including
+current-native stress conformance; 29 active consumer tests also pass. The
+[SP-5F audit](../emdash2/audits/pi_sigma_section_profile/frontend_requalification/README.md)
+preserves the failed aggregate and exact focused dispositions. A green final
+shared gate and full-goal qualification remain open.
 
 Production-health evidence is incomplete. The preserved uncommitted health
 report is an inventory/not-run result, not execution evidence; do not stage or

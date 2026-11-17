@@ -3,7 +3,7 @@ title: Functorial Type Theory: An Executable Architecture for Directed Dependenc
 authors: The emdash contributors
 edition: overview research article
 status: research draft
-date: 2026-10-26
+date: 2026-11-17
 ---
 
 > **Research-draft status.** This article describes the checked emdash v3.2
@@ -70,11 +70,13 @@ product paths admit both coherent sequential transport factorizations. More
 generally, $\mathsf{Groupoidify}(C)$ is characterized by a whole equivalence
 between groupoidal maps out and path-valued functors on $C$. A selected
 strict-object/lax-arrow Gray closure then recovers a nonidentity walking-square
-interchanger from the same internal laxity action. Fourth, face codes and
-directed join supply ordinal simplexes, while iterated outgoing paths give
-their dependent cells. One Nat recursion constructs their canonical source in
-variable dimension, with faces and higher action checked through dimension
-four. Fifth, the TypeScript
+interchanger from the same internal laxity action. Fourth, face codes,
+directed join and outgoing paths provide recursive simplex constructions.
+The native continuation now gives whole semicubical and augmented
+semisimplicial comparisons with selected geometric mapping categories,
+including both inverse laws and face compatibility in internal dimension.
+These results retain explicit structural interfaces and a Cartesian
+coefficient profile. Fifth, the TypeScript
 frontend accepts ordinary, natural, displayed-functorial, and
 displayed-natural abstractions. It recursively factors variable occurrences
 through weakening, pairing, evaluation, reindexing, totalization, and
@@ -1441,19 +1443,36 @@ supply the extra tetrahedral faces and retain another hom action.
 An intrinsic flag code records the changing native category. A stage
 $F,G:K\to B$, $\epsilon:F\Rightarrow G$ sends an old source $s$ to the new
 code $\mathrm{step}(\mathrm{code},F[s])$ and source
-$(G[s],\epsilon[s])$. The first stage comes from the ordinal join and later
+$(G[s],\epsilon[s])$. The first stage comes from the selected join source and later
 stages lift $\epsilon$ through $\mathrm{PathOut}$. Nat recursion therefore
 constructs the source for variable $n$, maps it under every
 $H:\Delta[n]\to C$, and restricts it along nonempty faces. Dimensions zero
 through four, the five faces of the four-simplex, noncollapse, and one next
 action are checked.
 
-The active `DependentSimplexObservation(C,n)` is an object package, not
-yet a whole category. A mapping-category equivalence also needs a matching
-shape/profile: strict maps from ordinary ordinals preserve composites
-exactly, whereas dependent triangles can retain nonidentity fillers. The
-required equivalences, degeneracies, and general Kan, Segal, or Rezk theorems
-remain open.
+The earlier `DependentSimplexObservation(C,n)` remains an object package.
+A separate native construction now supplies whole simplex categories and
+compares them with `Functor_oplax_cat` mapping categories of selected
+join-built shapes. A parallel construction compares native cubical levels
+with mapping categories of fixed-bracketing tensor cubes. The whole maps have
+actual inverse data and both inverse laws at an internal natural-number
+parameter, including the zero and empty-augmentation conventions.
+
+Both comparisons assemble over their common face indices. They respect
+complete face words, index Hom action and Cartesian coefficient variation.
+The coefficient universe restricts parameter transformations; it does not
+truncate the target category. The constructions use declared native-arrow
+eta, biclosed tensor and terminal-join interfaces, whole family/action
+internalization, and profiled inverse assembly. The recursive comparisons are
+derived relative to those interfaces, not proofs of all their premises from
+lower Sigma/Hom rules.
+
+The selected geometric shapes are not silently identified with ordinary
+ordinals: strict maps from an ordinary ordinal preserve its composites
+exactly, while dependent triangles may retain nonidentity fillers. The public
+packages are semicubical and augmented semisimplicial. Degeneracies, complete
+raw moving-cell reconstruction, an ordinary-ordinal mapping-category
+identification, and general Kan, Segal or Rezk theorems remain separate work.
 
 # 9. Research Boundaries
 
@@ -1503,15 +1522,16 @@ The principal open boundaries are:
   full combined calculus. Lambdapi's local rule checks and the project's
   diagnostics are implementation evidence, not replacements for those
   theorems.
-- **Higher categories.** Whole laxity, opaque action classifiers, one
-  profiled right Gray closure, and its walking interchanger are checked. The
-  mirror closure, tensor functoriality and coherence, full Crans--Gray
-  monoidality, fully lax units, and a
-  general weak-$\\omega$-category metatheory remain open.
-- **Simplicial methods.** Injective face codes, the augmented semi-simplex
-  index, native simplexes through dimension four, and the variable canonical
-  source are checked. Degeneracies, the whole mapping-category equivalence,
-  and general Kan, Segal, Rezk, complicial, or oriental structure are not.
+- **Higher categories.** Whole laxity, the profiled right closure and its
+  walking interchanger are checked. The native nerve continuation additionally
+  uses a declared biclosed oplax mapping interface and selected parameter laws.
+  Full Crans--Gray monoidality and model comparison, general tensor coherence,
+  and a weak-$\\omega$-category metatheory remain open.
+- **Simplicial and cubical methods.** Whole native/geometric face-indexed
+  comparisons, both inverse laws and Cartesian coefficient variation are
+  checked relative to explicit structural interfaces. Degeneracies, complete
+  raw moving-cell reconstruction, ordinary-ordinal mapping identification,
+  and general Kan, Segal, Rezk, complicial or oriental structure remain open.
 
 These limits are architectural information, not disclaimers added after the
 fact. Fail-closed elaboration, explicit product manifests, runtime versus

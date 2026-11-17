@@ -618,7 +618,20 @@ need not be a poset of open subsets. See [Chapter 19](#chapter-19).
 **Semisimplicial diagram.** A functor from the opposite augmented category of
 injective ordinal maps. It has face action but no degeneracy action. The active
 groupoid-valued diagrams realize levelwise through the path-category functor
-while retaining whole map and higher action. See [Chapter 29](#chapter-29).
+while retaining whole map and higher action. The native/geometric nerve
+comparison additionally uses whole `Cat_cart`-valued families on that face
+index. See [Chapter 29](#chapter-29).
+
+<a id="glossary-native-geometric-nerve"></a>
+
+**Native/geometric nerve comparison.** Whole comparison maps with actual
+inverse data between recursive dependent-cell categories and selected oplax
+mapping categories of geometric shapes. The installed semicubical and
+augmented semisimplicial packages respect faces and Cartesian coefficient
+variation under declared reconstruction, closure, universality and assembly
+interfaces. Their geometric shapes are not silently identified with ordinary
+ordinals, and their face indices have no completed degeneracy extension.
+See [Chapters 28–29](#chapter-28).
 
 <a id="glossary-standard-semisimplex"></a>
 

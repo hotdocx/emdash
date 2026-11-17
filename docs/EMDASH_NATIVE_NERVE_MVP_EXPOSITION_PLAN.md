@@ -2,10 +2,19 @@
 
 Date: 2026-11-17
 Plan-ID: NATIVE-NERVE-MVP-EXPOSITION-V3.2
-Status: source review prepared; book/article editing and artifact qualification not started
+Status: local book/article MVP update complete; owning checks, visual review and repeat artifact hashes pass; publication and full-goal integration remain open
 Parent: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 Depends-On: [installed native MVP](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md) and the current frontend checkpoint
 Scope: explain the installed face-indexed comparisons; preserve the raw-action and degeneracy obligations
+
+Book draft 0.11.0-dev and overview 0.5.0-dev now describe the installed MVP.
+Chapters 28/29, status/glossary/navigation, evidence and architecture metadata
+are updated. The book-only work began after frontend checkpoint `ddf405a7`;
+article byte bindings changed only after the shared aggregate had finished.
+The subsequent focused frontend repair is checkpointed as `9556f808`.
+The [exposition qualification](../emdash2/audits/native_nerve_foundations/mvp_exposition/qualification.json)
+records exact sources, generated artifacts, reviewed pages and owning gates.
+No native theory, renderer or generic checker changed for this update.
 
 ## Source boundary
 
@@ -58,7 +67,7 @@ the recursive maps and comparison laws are derived relative to them and the
 approved native-arrow η, tensor biclosure, terminal-join universality and
 profiled inverse-assembly contracts. Distinguish these roles throughout.
 
-## Changes to prepare after the frontend checkpoint
+## Implemented scope
 
 1. Update book chapter 28's one-closure/cubical boundary and chapter 29's
    introduction and section 29.10. Preserve the older ordinal construction
@@ -75,13 +84,24 @@ profiled inverse-assembly contracts. Distinguish these roles throughout.
 4. Update the overview's geometric application/research-boundary account.
    Preserve its separate ordinary-ordinal caveat. Review all bound Arrowgram
    and proof identities before updating `ai_research_overview*` byte pins;
-   the current materializer binds the October draft exactly.
+   the materializer now binds this draft exactly; both Arrowgram blocks and
+   their proof source are unchanged.
 5. Follow book/article metadata and artifact ownership, run the owning
    assembly/check/render/release gates, and inspect the resulting pages.
    Never edit assembled book Markdown or PDFs by hand. This authorizes no
    external publication, push or release.
 
 ## Acceptance and retained work
+
+The owning book release passes 190 evidence claims, all 46 source files,
+3,260 math spans and the 426-page PDF with 18 embedded fonts. The article
+release passes its 17 registry tests, two Arrowgram validations, browser
+render checks and 20-page PDF with 14 embedded fonts. Repeat exports match
+both final PDF hashes. Changed pages were visually inspected without
+clipping, overlap or missing math. Preview processes stopped after export.
+The article binding/capability tests pass all 15 cases; current root
+typecheck and lint pass. Artifacts remain local drafts; no publication or
+distribution-file promotion occurred.
 
 The source text, evidence records, metadata, browser document binding and
 generated artifacts must agree. Each new claim must point to an installed

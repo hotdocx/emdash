@@ -19,22 +19,24 @@ a separately written coherence record.
 
 This chapter relates that native dependent presentation to the familiar
 combinatorics of standard simplexes. Injective monotone maps give a computing
-category of faces. Directed joins give the finite ordinal categories
-$\Delta[n]$. Representables give standard semisimplices. Iterated outgoing
+category of faces. Finite ordinals explain their combinatorics, while directed
+joins provide the formal source shapes. Representables give standard
+semisimplices. Iterated outgoing
 paths give the native dependent cells. Finally, a structural recursion builds
 one canonical dependent simplex inside every $\Delta[n]$ and maps it along
 every functor $\Delta[n]\to C$.
 
-The result is deliberately semisimplicial: faces are present, degeneracies are
-not. It is also deliberately weaker than a categorical normal-form theorem.
-The construction computes one canonical simplex and all of its nonempty face
-observations in variable dimension; it does not yet identify the whole
-mapping category $\operatorname{Functor}(\Delta[n],C)$ with a whole category
-of dependent simplexes.
+The constructions are deliberately semisimplicial: faces are present,
+degeneracies are not. The canonical ordinal construction computes one chosen
+simplex and its nonempty face observations in variable dimension. A further
+construction now gives whole native simplex categories and comparison maps
+with selected geometric mapping categories. Their transformation profile and
+structural assumptions are part of the theorem; they do not identify ordinary
+ordinal diagrams with arbitrary filled dependent simplexes.
 
 ## 29.1 The Shape Before The Coordinates
 
-Write $\Delta[n]$ for the finite ordinal category
+Write $\Delta_{\mathrm{ord}}[n]$ for the finite ordinal category
 
 $$
 0\longrightarrow 1\longrightarrow\cdots\longrightarrow n,
@@ -42,7 +44,7 @@ $$
 $$
 
 including the unique composite arrow $i\to j$ whenever $i\leq j$. A functor
-$H:\Delta[n]\to C$ is the conventional categorical presentation of an
+$H:\Delta_{\mathrm{ord}}[n]\to C$ is the conventional categorical presentation of an
 $n$-simplex in $C$. At dimension two it selects three vertices, the three
 arrows
 
@@ -67,7 +69,7 @@ requires its own mapping/universality qualification.
 
 There are already three distinct notions in this paragraph.
 
-- The category $\Delta[n]$ is the *ordinal shape*.
+- The category $\Delta_{\mathrm{ord}}[n]$ is the *ordinary ordinal shape*.
 - The representable $\operatorname{Hom}(-,[n])$ on the category of injective
   ordinal maps is the *standard semisimplex*.
 - The data obtained by repeatedly entering an outgoing-path category is the
@@ -79,7 +81,10 @@ inside a target. The value of the construction below is not that these three
 expressions can be printed. It is that their face and higher-cell operations
 are owned by functors already present in the theory.
 
-The ordinal shapes themselves grow by directed join:
+For the native formulas below, write $\Delta[n]$ for the repository's
+selected join-built source. Its recursion has the familiar ordinal form,
+but no identification of all its higher structure with
+$\Delta_{\mathrm{ord}}[n]$ is being asserted:
 
 $$
 \Delta[0]\equiv\mathbf 1,
@@ -533,43 +538,148 @@ equivalent. It shows a computational bridge at a precise point: the same
 simplex can be observed combinatorially by injective faces and natively as an
 iterated dependent outgoing path.
 
-## 29.10 The Whole Mapping-Category Boundary
+## 29.10 Whole Native And Geometric Nerves
 
-The strongest tempting statement is
+The ordinary-ordinal statement must still be qualified:
 
 $$
-\operatorname{Functor}_{\mathrm{cat}}(\Delta[n],C)
+\operatorname{Functor}_{\mathrm{cat}}(\Delta_{\mathrm{ord}}[n],C)
 \simeq
 \mathsf{DependentSimplex}_{\mathrm{cat}}(C,n).
 \tag{29.21}
 $$
 
-Equation (29.21) is not yet a theorem. Its shape and transformation profile
-must also be specified: strict functors from an ordinary ordinal cannot
-classify arbitrary nonidentity dependent-triangle fillers merely by a change
-of notation. Its right side is intentionally written
-with a future name. The active `DependentSimplexObservation(C,n)` in (29.20)
-is a groupoid-valued object total; it is not a whole category with the arrows
-and higher cells required by (29.21).
+Equation (29.21) is not established with its displayed ordinary mapping
+category. A strict functor from an ordinary ordinal cannot classify arbitrary
+nonidentity dependent-triangle fillers merely by a change of notation. The
+`DependentSimplexObservation(C,n)` in (29.20) remains its earlier groupoid-valued
+object total. The whole construction below has its own category and geometric
+shape; it does not silently change that observation type.
 
-Constructing the right side requires a category whose objects recover
-(29.20), whose homs express compatible transformations of all dependent
-frames, and whose higher action agrees with the native internal-action tower.
-One must then construct comparison functors in both directions, whole beta and
-eta witnesses, and compatibility with face action. An objectwise decoding
-function, even one that computes in every dimension, is not that equivalence.
+### The selected mapping profile
 
-The other major absent operation is degeneracy. The current index has
-injective monotone maps only. Adding surjections would require a computational
-account of repeated vertices and identity cells compatible with the dependent
-recursion. No degeneracy law is inferred merely because each ambient category
-has identities.
+Write $\mathcal M(S,C)$ for the selected oplax mapping category
+`Functor_oplax_cat S C`. Its objects are strict functors, with the declared
+oplax transformation profile. Let $J_n$ be `native_join_simplex_shape n` and
+let $\mathcal S_n(C)$ be `native_simplex_cat C n`. The native categories are
+constructed by internal recursion of whole category-valued coefficients,
+using dependent totals and outgoing-path data. The geometric shapes are
+constructed separately by the selected join operation.
+
+There are whole functors
+
+$$
+\mathcal S_n(C)
+\underset{\mathrm{decode}_n}{\overset{\mathrm{encode}_n}{\rightleftarrows}}
+\mathcal M(J_n,C),
+\tag{29.22}
+$$
+
+with internal whole-functor comparisons
+
+$$
+\mathrm{decode}_n\circ\mathrm{encode}_n
+=\operatorname{id}_{\mathcal S_n(C)},
+\qquad
+\mathrm{encode}_n\circ\mathrm{decode}_n
+=\operatorname{id}_{\mathcal M(J_n,C)}.
+\tag{29.23}
+$$
+
+Here $n$ is an internal natural-number parameter. The maps retain their
+actual inverse data; the inverse is not merely asserted to exist. The
+comparison includes the zero-dimensional case and the whole action on maps,
+not only the objects of a finite list of dimensions.
+
+These results are relative to selected structural interfaces. Native-arrow
+reconstruction has a generic eta contract. The geometric tensor has both
+closures with their whole beta/eta laws. Terminal join has a coherent
+coslice-universality interface. Whole nerve families and their parameter
+actions have declared internalization interfaces. For the chosen strictly
+natural comparison, the inverse core assembles its pointwise inverse data
+into a whole inverse. The recursive maps, face comparisons and final inverse packages are derived using those
+interfaces. The theorem is not a derivation of every interface from the
+lowest Sigma/Hom rules.
+
+The comparison functors take the native or geometric data themselves. They
+do not require the caller to attach a separate collection of boundary-equality
+proofs to each cell. Equality evidence belongs to the comparison theorem and
+its inverse package. This remains distinct from a claim that every raw
+presentation has the same literal runtime normal form.
+
+### Whole families on the face indices
+
+The augmented index $\mathcal D=\mathsf{SemiDeltaPlus}_{\mathrm{cat}}$ counts
+vertices. At index zero the native level is terminal and the geometric shape
+is empty. At index $n+1$ the native level is $\mathcal S_n(C)$ and the
+geometric shape is $J_n$. This is the same dimension-to-vertex offset used
+earlier in the chapter.
+
+The whole native and geometric families have types
+
+$$
+N_\triangle(C),G_\triangle(C):
+T(\mathcal D)\longrightarrow\mathsf{Cat}_{\mathrm{cart}},
+\tag{29.24}
+$$
+
+where $T$ is the dimension-one opposite from Chapter 14. Both families
+interpret the same face codes. Their comparison respects complete index Hom
+action, identities, composition and the empty augmentation. It is not just
+a collection of unrelated levelwise equivalences.
+
+There is a parallel cubical result. Let
+$\mathcal Q=\mathsf{SemiCubePlus}_{\mathrm{cat}}$ and let $Q_n$ be
+`nerve_geometric_shape_cat n`: terminal in degree zero, and the selected
+fixed-bracketing tensor cube in positive degrees. The geometric level is
+$\mathcal M(Q_n,C)$, and its native counterpart is
+`CubicalLevel_cat C n`. Whole encoder and decoder maps give both inverse laws
+and respect the existing cube face words, with coordinate order retained.
+The resulting semicubical families have the form (29.24) with $\mathcal Q$
+in place of $\mathcal D$.
+
+The parameter $C$ is also internal. For either face index $\mathcal I$, write
+
+$$
+\mathcal F_{\mathcal I}
+=\operatorname{Cart}\bigl(T(\mathcal I),
+                         \mathsf{Cat}_{\mathrm{cart}}\bigr).
+\tag{29.25}
+$$
+
+The native and geometric assignments are whole functors
+$N_{\mathcal I},G_{\mathcal I}:\mathsf{Cat}_{\mathrm{cart}}\to\mathcal F_{\mathcal I}$. Their comparison is packaged with whole
+inverse data in the corresponding functor category. The Cartesian parameter
+profile is essential: it does not admit an arbitrary lax transformation
+between coefficient maps as a strict parameter transformation. It does not,
+however, truncate $C$; $C$ remains an arbitrary strict omega-category.
+
+<!-- evidence:NATIVE-NERVE-FACE-COMPARISON -->
+
+> **Formal status — checked relative to the stated structural interfaces.**
+> **Theorem 29.2 (whole native/geometric face-indexed comparisons).** Evidence
+> `NATIVE-NERVE-FACE-COMPARISON`. Whole native and geometric semicubical and
+> augmented semisimplicial nerves carry both comparison directions, actual
+> inverse data, all-dimensional inverse laws, face/index-Hom compatibility
+> and Cartesian coefficient variation.
+
+The public entry is `emdash3_2_native_nerve_mvp.lp`. The reconstruction,
+closure, universality, internalization and inverse contracts just listed
+remain premises of this result.
+
+### The remaining boundary
+
+Degeneracy is still absent from these public face-indexed packages. Adding
+surjections requires whole identity-insertion operations and their face and
+unit laws. Independent reconstruction and normalization of the original
+moving higher-cell presentations also remain under investigation. Theorem
+29.2 does not close those separate operational checks.
 
 Consequently this chapter does not claim a full simplicial object, arbitrary
-horn fillers, a Kan complex, a Segal or Rezk theorem, complicial structure, or
-a comparison with Street orientals. The existing two-dimensional path-groupoid
-horn fillers are bounded consumers, not a general consequence of Theorem
-29.1.
+horn fillers, a Kan complex, a Segal or Rezk theorem, complicial structure,
+or a comparison with Street orientals. Nor does (29.22) establish the
+ordinary-ordinal statement (29.21). The earlier canonical ordinal source and
+the newer whole selected-shape comparison are distinct results.
 
 ## 29.11 The End Of The Fifth Spiral
 
@@ -592,10 +702,11 @@ not be introduced as an ever-growing list of coherence fields when the theory
 already knows how a dependent arrow acts. The retained action is the resource
 from which the next dimension is observed.
 
-The lesson is also a boundary. Constructing one canonical simplex in every
-dimension is not the same as classifying all simplexes. Faces are not
-degeneracies. A semisimplicial substrate is not a Kan or Segal theory. By
-keeping those differences visible, the checked recursion can serve as a
+The two theorems retain different boundaries. Theorem 29.1 constructs one
+canonical ordinal simplex; Theorem 29.2 compares whole native and geometric
+categories under explicit structural interfaces. Neither supplies the absent
+degeneracies or a Kan or Segal theory. Keeping those differences visible lets
+the checked recursion serve as a
 foundation for later simplicial methods without being mistaken for their
 completion.
 

@@ -28,9 +28,11 @@ spiral begins with paths, structured transport, and groupoidal closure in
 Circle/Integer encode–decode theorem; [Chapter 27](#chapter-27) passes from
 the WalkingEnd and WalkingArrow tests to category-indexed free inversion; and
 [Chapter 28](#chapter-28) recovers a directed interchanger from whole laxity
-inside one profiled Gray closure. [Chapter 29](#chapter-29) then turns
-dependent hom, outgoing paths, face codes, and join into a
-variable-dimensional semisimplicial construction. [Chapter 30](#chapter-30)
+inside a profiled Gray closure and explains the additional biclosed interface
+used for native nerves. [Chapter 29](#chapter-29) turns dependent hom,
+outgoing paths, face codes and join into variable-dimensional constructions,
+then states the whole native/geometric face-indexed comparisons under their
+explicit structural interfaces. [Chapter 30](#chapter-30)
 returns to universal structure: it follows products and terminality into
 slices, chosen pullbacks, and the dependent chain
 $\Sigma_u\dashv u^*\dashv\Pi_u$. The

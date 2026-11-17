@@ -38,9 +38,9 @@ const KIB = 1024;
 const MIB = 1024 * KIB;
 
 export const CORE_AI_RESEARCH_OVERVIEW_FILES_PROFILE = Object.freeze({
-    revision: 'emdash-ai-research-overview-files-v4' as const,
+    revision: 'emdash-ai-research-overview-files-v5' as const,
     snapshotRevision:
-        'emdash-ai-research-overview-files-snapshot-v4' as const,
+        'emdash-ai-research-overview-files-snapshot-v5' as const,
     backend: 'typescript-emdash-explicit-core' as const,
     encoding: 'utf-8' as const,
     managementProfileRevision:
@@ -49,7 +49,7 @@ export const CORE_AI_RESEARCH_OVERVIEW_FILES_PROFILE = Object.freeze({
     maximumDocumentSourceBytes: 4 * MIB,
     maximumProofSourceBytes: 2 * MIB,
     managementSourceSha256:
-        'sha256:52758a57698e1f62d717e25721753909631719b1140702d88acc4b57a7286457',
+        'sha256:00541064a23a1c8941f6f8763aebcfc8a7ace0de96e8071cd74f9dc80666cc82',
     proofSourceSha256:
         CORE_AI_RESEARCH_OVERVIEW_PROFILE.proofSourceSha256,
     readsFixedFiles: true as const,

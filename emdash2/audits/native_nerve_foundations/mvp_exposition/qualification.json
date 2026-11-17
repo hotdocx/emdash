@@ -1,0 +1,105 @@
+{
+  "date": "2026-11-17",
+  "status": "local exposition and artifact qualification passed; no publication or whole-goal completion",
+  "nativeCoreSha256": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+  "mathematicalBoundary": "Installed semicubical and augmented semisimplicial native/geometric comparisons, relative to declared reconstruction, biclosure, terminal-join, internalization and profiled inverse-assembly interfaces; degeneracies and raw moving-cell reconstruction remain open.",
+  "changes": "Book chapters 28/29 and connected evidence/navigation/status; overview abstract, section 8.5 and research boundaries; exact article byte bindings. No LP, renderer or generic LF changes.",
+  "book": {
+    "version": "0.11.0-dev",
+    "artifact": "emdash2/output/pdf/functorial-type-theory-0.11.0-dev.pdf",
+    "sha256": "62e1186c4f57ee8cf2242c447399ea81d8183c88c204b00b16ccc49aec7fee1c",
+    "pages": 426,
+    "embeddedFonts": 18,
+    "claims": 190,
+    "sourceFiles": 46,
+    "mathSpans": 3260,
+    "gates": [
+      "book:release (includes assembly, evidence, typography, KaTeX, source, browser/render and PDF checks)",
+      "repeat owned book PDF export"
+    ],
+    "repeatHashEqual": true,
+    "visuallyReviewedPages": [
+      1,
+      8,
+      235,
+      240,
+      241,
+      243,
+      251,
+      252,
+      253,
+      377,
+      387
+    ],
+    "visualOutcome": "Readable changed prose, equations and tables; no clipping, overlap or missing math in reviewed pages."
+  },
+  "article": {
+    "version": "0.5.0-dev",
+    "artifact": "emdash2/output/pdf/emdash-v3.2-overview-0.5.0-dev.pdf",
+    "sha256": "126eba81de7cba7ea4dd1873712dee1095bb98edd64ca78a25f64d080c33b0a7",
+    "pages": 20,
+    "pageBudget": "target 16, no configured maximum; existing policy unchanged",
+    "embeddedFonts": 14,
+    "registryTests": 17,
+    "arrowgramBlocks": 2,
+    "arrowgramBodiesUnchangedFrom": "ddf405a7",
+    "arrowgramBodySha256": [
+      "b016711b4db44a81918cc52a57a3bcc340f2430a6a8a885c588f93bf8e791d4a",
+      "14f16531b434076cc64f29cd2dd3bc3a25f20b705b81f6c8eef5172b1ebed496"
+    ],
+    "gates": [
+      "article:release",
+      "repeat owned article PDF export"
+    ],
+    "repeatHashEqual": true,
+    "visuallyReviewedPages": [
+      1,
+      2,
+      18,
+      19,
+      20
+    ],
+    "visualOutcome": "Readable title, abstract, updated construction and research boundary; no clipping, overlap or missing math in reviewed pages.",
+    "repeatInvocationCorrection": "The first repeat command supplied an extra article argument to the package script, which already supplies it. It exited at usage validation without exporting. The corrected direct owned exporter succeeded and matched the accepted artifact hash; source and renderer were unchanged."
+  },
+  "frontendBinding": {
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "durationSeconds": 42.146197486,
+    "rootTypecheck": "passed",
+    "rootLint": "passed",
+    "proofSourceChanged": false
+  },
+  "deliveryBoundary": {
+    "generatedArtifactTracked": false,
+    "distributionPromoted": false,
+    "externalPublication": false,
+    "sharedAggregateGreen": false
+  },
+  "sources": {
+    "emdash2/book/book.json": "4ecfaaa8322c425d6a1c3964f6c06964eecc8327efdbf2924cfe9207cde56e6f",
+    "emdash2/book/evidence.json": "881f7b08f444898b4209874f1a3b6fdc8961edaf65b0104d3eb9dd2777245ed6",
+    "emdash2/book/expansion.json": "8237df5e3a4604084061f706930c0f5ecbccde7ba20a750adc3eb8643d0b5ce4",
+    "emdash2/book/chapters/28-laxity-interchange-and-gray-direction.md": "a174b862760e0d703def41ea3ed5baadca518ca7be0239a8d89a076f3a1d1eb3",
+    "emdash2/book/chapters/29-simplexes-from-dependent-homs.md": "721df35e5f772c971f519ec1c05c2d66c671a3a9ee6b77d3d4ea7a47a3299d17",
+    "emdash2/book/appendices/d-glossary-and-index.md": "4b267307fdd31d436e1bc2b8415df1507930ea8e7ddbf25a1a2fe88750597c88",
+    "emdash2/book/appendices/f-status-and-research.md": "e2ae332b222e61fff1f7d0ef16ed13ba79caa9bdf32eb48e7f6d62599f98a99f",
+    "emdash2/book/frontmatter/02-how-to-read.md": "ef229b11530a7fec8f198b77a0d69affeef4e72a71bc87f0ca59f19e454885a7",
+    "emdash2/print/articles.json": "f99ced48fc0ec499e2c10b3b0a7bd78f5cb3d302443e286801b0c2e722d039bf",
+    "emdash2/print/public/emdash-v3-2-overview.md": "e42612ad66a729b05b573b4075ce75b3c8ab540d6b3ead9b51dec68ad6b49dd2",
+    "src/v3_2/ai_research_overview.ts": "00541064a23a1c8941f6f8763aebcfc8a7ace0de96e8071cd74f9dc80666cc82",
+    "src/v3_2/ai_research_overview_files.ts": "e75e20b33071bb1886603af55c3cea2c0701f2795219e8b96ebcfc66b53b1a76",
+    "src/v3_2/ai_proof_demo.ts": "1f06e96e8230008e4d25952e8920ac9d43a2da5d4c5ad6a152b7772e81a22565"
+  },
+  "logs": {
+    "emdash2/logs/native-nerve-book-release-refined-20261117.out": "0961880730d7e13ac380e145551d2c1f3240331f31219fccd9b6fc9b464eb897",
+    "emdash2/logs/native-nerve-book-repeat-20261117.out": "8a69f986e9e60ee180e055c9743e6068020dc31ed63390b9fb70353afd46004a",
+    "emdash2/logs/native-nerve-article-release-20261117.out": "85539a120da812cea100338c1da6fd9f05f39d4eb5a853d220ab227879cfb73f",
+    "emdash2/logs/native-nerve-article-repeat-20261117.out": "9b50e83ce2589fb9e140b59fbf728e0e283f1a824f3a3861e3da7d9c13036a74",
+    "emdash2/logs/native-nerve-article-repeat-corrected-20261117.out": "622a17c4cd79d1bed352b3f6fce741d0f556c5feab8ecdb1b3a8c4558a0dabe9",
+    "emdash2/logs/native-nerve-article-binding-20261117.out": "801363faccc4cf09316d1e8746aa4cc9486557099d1dcdaf703103d7f41f2c69",
+    "emdash2/logs/native-nerve-current-typecheck-20261117.out": "70685b4df7789c854b9e1ceab7d78a6d0f9a0831c11eb0010b7b5fdbe0e50c39",
+    "emdash2/logs/native-nerve-current-lint-20261117.out": "f742f989be94e529cde1c75bc31645378f1840908710384b8406b93407d056d9"
+  }
+}
