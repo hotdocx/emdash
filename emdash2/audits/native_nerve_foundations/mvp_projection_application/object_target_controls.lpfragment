@@ -1,0 +1,23 @@
+require open emdash.native_mvp_projection_application_explicit;
+
+// A real Sigma map from the identity functor seen as a constant-family
+// section: the resulting product-valued composite has right coordinate x.
+symbol probe_sigma_diagonal (K : Cat) : τ (Functor K (Product_cat K K))
+≔ @comp_cat_fapp0 K (@Sigma_cat K (@Const_catd K Terminal_cat)) (Product_cat K K)
+    (@sigma_map_func K (@Const_catd K Terminal_cat) (@Const_catd K K) (@id_func K))
+    (@section_total_func K (@Const_catd K Terminal_cat) (@Const_func K Terminal_cat Terminal_obj));
+
+assert [K : Cat] (x : τ (Obj K)) ⊢
+ @eq_refl (Obj K)
+   (@fapp0 K K (@sigma_Snd (Functor K K) (λ _ : τ (Functor K K), Functor K K) (@probe_sigma_diagonal K)) x)
+ : τ (@= (Obj K)
+   (@fapp0 K K (@sigma_Snd (Functor K K) (λ _ : τ (Functor K K), Functor K K) (@probe_sigma_diagonal K)) x) x);
+
+assertnot [K : Cat] (x y : τ (Obj K)) ⊢
+ @eq_refl (Obj K)
+   (@fapp0 K K (@sigma_Snd (Functor K K) (λ _ : τ (Functor K K), Functor K K) (@probe_sigma_diagonal K)) x)
+ : τ (@= (Obj K)
+   (@fapp0 K K (@sigma_Snd (Functor K K) (λ _ : τ (Functor K K), Functor K K) (@probe_sigma_diagonal K)) x) y);
+
+compute λ K : Cat, λ x : τ (Obj K),
+ @fapp0 K K (@sigma_Snd (Functor K K) (λ _ : τ (Functor K K), Functor K K) (@probe_sigma_diagonal K)) x;

@@ -1,0 +1,98 @@
+/* Diagnostic: same total-dual target link, with the underlying map kept internal as a whole parameter. */
+flag "eta_equality" on;
+require open emdash.emdash3_2_cubical_internalization;
+
+
+// Hom_B(F[-],-), retaining the Cartesian inner family required by
+// the corrected two-sided total. No ordinary-family coercion is needed.
+symbol represented_comma_prof [A B : Cat] (F : τ (Functor A B))
+  : τ (Functor (Op_cat A) (Functor_cart_cat B Cat_cart))
+≔ @comp_cat_fapp0 (Op_cat A) (Op_cat B) (Functor_cart_cat B Cat_cart)
+    (@hom_int B B (@id_func B)) (@Op_func A B F);
+
+
+symbol RepresentedComma_cat [A B : Cat] (F : τ (Functor A B)) : Cat
+≔ @homdc_total_cat A B (@represented_comma_prof A B F);
+
+
+symbol represented_comma_target_func [A B : Cat] (F : τ (Functor A B))
+  : τ (Functor (@RepresentedComma_cat A B F) B)
+≔ @homdc_total_target_func A B (@represented_comma_prof A B F);
+
+
+protected symbol comma_graph_target_base_catd [C : Cat]
+  : τ (Catd (TotalOp_cat C))
+≔ @homdc_op_edge_catd C C (@hom_int C C (@id_func C));
+
+
+// The actual whole input classifier.
+
+// The original represented-comma family, over its corrected total-dual base.
+protected symbol represented_comma_family_catd [X Y : Cat] (J : τ (Functor X Y))
+  : τ (Catd (TotalOp_cat X))
+≔ @Pullback_catd (TotalOp_cat X) (TotalOp_cat Y)
+    (@comma_graph_target_base_catd Y) (@TotalOp_func X Y J);
+
+
+protected symbol represented_comma_family_reframe [X Y : Cat] (J : τ (Functor X Y))
+  : τ (@Functord (TotalOp_cat X) (@represented_comma_family_catd X Y J)
+      (@homdc_op_edge_catd X Y (@represented_comma_prof X Y J)))
+≔ @id_funcd (TotalOp_cat X) (@represented_comma_family_catd X Y J);
+
+// Whole total-dual Sigma identity reframe. All actual family and identity
+// indices remain constraints; no arbitrary displayed map is identified.
+unif_rule @CoAbove2_func _ _ (@Op_func _ _
+    (@sigma_map_func $K $E $D (@id $M $E0)))
+  ≡ @id Cat_cat $C
+  ↪ [ $M ≡ @Catd_cat $K; $E0 ≡ $E; $D ≡ $E;
+      $C ≡ TotalOp_cat (@Sigma_cat $K $E) ];
+
+
+
+// Total duality of the existing transformation, with its whole input map
+// abstracted before the actual represented section is substituted.
+protected symbol comma_target_total_dual
+ [K X Y : Cat] (J : τ (Functor X Y))
+ (H : τ (Functor (TotalOp_cat K)
+   (@Sigma_cat (TotalOp_cat X) (@represented_comma_family_catd X Y J))))
+ (G : τ (Functor (TotalOp_cat K) (TotalOp_cat Y)))
+ (U : τ (@Transf (TotalOp_cat K) (TotalOp_cat Y)
+   (@comp_cat_fapp0 (TotalOp_cat K)
+     (@Sigma_cat (TotalOp_cat X) (@homdc_op_edge_catd X Y (@represented_comma_prof X Y J)))
+     (TotalOp_cat Y)
+     (@homdc_total_target_underlying_func X Y (@represented_comma_prof X Y J))
+     (@comp_cat_fapp0 (TotalOp_cat K)
+       (@Sigma_cat (TotalOp_cat X) (@represented_comma_family_catd X Y J))
+       (@Sigma_cat (TotalOp_cat X) (@homdc_op_edge_catd X Y (@represented_comma_prof X Y J)))
+       (@sigma_map_func (TotalOp_cat X)
+         (@represented_comma_family_catd X Y J)
+         (@homdc_op_edge_catd X Y (@represented_comma_prof X Y J))
+         (@represented_comma_family_reframe X Y J)) H)) G))
+ : τ (@Transf K Y
+     (@TotalOp_func (TotalOp_cat K) (TotalOp_cat Y) G)
+     (@comp_cat_fapp0 K (TotalOp_cat (@Sigma_cat (TotalOp_cat X) (@represented_comma_family_catd X Y J))) Y
+       (@represented_comma_target_func X Y J)
+       (@TotalOp_func (TotalOp_cat K)
+         (@Sigma_cat (TotalOp_cat X) (@represented_comma_family_catd X Y J)) H)))
+≔ @TotalOp_transf (TotalOp_cat K) (TotalOp_cat Y)
+    (@comp_cat_fapp0 (TotalOp_cat K)
+      (@Sigma_cat (TotalOp_cat X) (@homdc_op_edge_catd X Y (@represented_comma_prof X Y J)))
+      (TotalOp_cat Y)
+      (@homdc_total_target_underlying_func X Y (@represented_comma_prof X Y J))
+      (@comp_cat_fapp0 (TotalOp_cat K)
+        (@Sigma_cat (TotalOp_cat X) (@represented_comma_family_catd X Y J))
+        (@Sigma_cat (TotalOp_cat X) (@homdc_op_edge_catd X Y (@represented_comma_prof X Y J)))
+        (@sigma_map_func (TotalOp_cat X)
+          (@represented_comma_family_catd X Y J)
+          (@homdc_op_edge_catd X Y (@represented_comma_prof X Y J))
+          (@represented_comma_family_reframe X Y J)) H)) G U;
+
+type @comma_target_total_dual;
+
+// General displayed maps remain actual data, even in the same family.
+assertnot [K : Cat] (E : τ (Catd K)) (FF : τ (@Functord K E E)) ⊢
+ @eq_refl (Functor (TotalOp_cat (@Sigma_cat K E)) (TotalOp_cat (@Sigma_cat K E)))
+   (@TotalOp_func (@Sigma_cat K E) (@Sigma_cat K E) (@sigma_map_func K E E FF))
+ : τ (@= (Functor (TotalOp_cat (@Sigma_cat K E)) (TotalOp_cat (@Sigma_cat K E)))
+   (@TotalOp_func (@Sigma_cat K E) (@Sigma_cat K E) (@sigma_map_func K E E FF))
+   (@id_func (TotalOp_cat (@Sigma_cat K E))));

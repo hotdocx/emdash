@@ -1,0 +1,23 @@
+require open emdash.emdash3_2;
+
+// Projection of the whole composite agrees with application before projection.
+assert [X Y A B : Cat] (G : τ (Functor Y (Product_cat A B)))
+ (F : τ (Functor X Y)) (x : τ (Obj X)) ⊢
+ @eq_refl (Obj B) (@fapp0 X B (sigma_Snd (@comp_cat_fapp0 X Y (Product_cat A B) G F)) x)
+ : τ (@= (Obj B)
+   (@fapp0 X B (sigma_Snd (@comp_cat_fapp0 X Y (Product_cat A B) G F)) x)
+   (@fapp0 Y B (sigma_Snd G) (@fapp0 X Y F x)));
+
+// This is a proof-time view, not an eager runtime projection-of-composition cut.
+assertnot [X Y A B : Cat] (G : τ (Functor Y (Product_cat A B)))
+ (F : τ (Functor X Y)) (x : τ (Obj X)) ⊢
+ @fapp0 X B (sigma_Snd (@comp_cat_fapp0 X Y (Product_cat A B) G F)) x
+ ≡ @fapp0 Y B (sigma_Snd G) (@fapp0 X Y F x);
+
+// A different actual input functor is not erased by the view.
+assertnot [X Y A B : Cat] (G : τ (Functor Y (Product_cat A B)))
+ (F F0 : τ (Functor X Y)) (x : τ (Obj X)) ⊢
+ @eq_refl (Obj B) (@fapp0 X B (sigma_Snd (@comp_cat_fapp0 X Y (Product_cat A B) G F)) x)
+ : τ (@= (Obj B)
+   (@fapp0 X B (sigma_Snd (@comp_cat_fapp0 X Y (Product_cat A B) G F)) x)
+   (@fapp0 Y B (sigma_Snd G) (@fapp0 X Y F0 x)));

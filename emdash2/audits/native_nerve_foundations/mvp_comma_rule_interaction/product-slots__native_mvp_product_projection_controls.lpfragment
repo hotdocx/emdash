@@ -1,0 +1,26 @@
+/* Whole product-projection views retain the complete input functor. */
+require open emdash.emdash3_2;
+
+assert [X A B : Cat]
+ (F G : τ (Functor X (Product_cat A B))) ⊢
+ @eq_refl (Functor X A) (@comp_cat_fapp0 X (Product_cat A B) A (@Product_projL_func A B) F)
+ : τ (@= (Functor X A) (@comp_cat_fapp0 X (Product_cat A B) A (@Product_projL_func A B) F)
+     (@sigma_Fst (Functor X A) (λ _ : τ (Functor X A), Functor X B) F));
+
+assertnot [X A B : Cat]
+ (F G : τ (Functor X (Product_cat A B))) ⊢
+ @eq_refl (Functor X A) (@comp_cat_fapp0 X (Product_cat A B) A (@Product_projL_func A B) F)
+ : τ (@= (Functor X A) (@comp_cat_fapp0 X (Product_cat A B) A (@Product_projL_func A B) F)
+     (@sigma_Fst (Functor X A) (λ _ : τ (Functor X A), Functor X B) G));
+
+assert [X A B : Cat]
+ (F G : τ (Functor X (Product_cat A B))) ⊢
+ @eq_refl (Functor X B) (@comp_cat_fapp0 X (Product_cat A B) B (@Product_projR_func A B) F)
+ : τ (@= (Functor X B) (@comp_cat_fapp0 X (Product_cat A B) B (@Product_projR_func A B) F)
+     (@sigma_Snd (Functor X A) (λ _ : τ (Functor X A), Functor X B) F));
+
+assertnot [X A B : Cat]
+ (F G : τ (Functor X (Product_cat A B))) ⊢
+ @eq_refl (Functor X B) (@comp_cat_fapp0 X (Product_cat A B) B (@Product_projR_func A B) F)
+ : τ (@= (Functor X B) (@comp_cat_fapp0 X (Product_cat A B) B (@Product_projR_func A B) F)
+     (@sigma_Snd (Functor X A) (λ _ : τ (Functor X A), Functor X B) G));

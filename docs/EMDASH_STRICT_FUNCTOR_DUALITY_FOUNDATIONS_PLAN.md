@@ -46,6 +46,30 @@ passes at 2GiB, with protected-helper observations restored to their original
 owner. Repair the exact existing-library endpoint comparison before production
 promotion; no nerve result is being substituted for that compatibility gate.
 
+The [localized comma audit](../emdash2/audits/native_nerve_foundations/mvp_comma_rule_interaction/README.md)
+now identifies a unification decision-tree interaction with the old compound
+view. A smaller identity view and defined canonical-family helper pass the
+generic consumer, retaining the original map and public declaration. Their
+actual central consumer clears the allocation/link boundary, then stops at a
+later whole-section reindexing equality. The former section owner's congruence
+needs review against its current composition alias. No production source or
+nerve definition has been replaced.
+
+The section alias's missing congruence is now isolated by a failing baseline
+and passing scoped migration, including retained reviewers and map/section
+noncollapse. The complete comma owner and the whole 273-input MVP now check
+on that candidate. The central diagnostic reaches a later ordinary
+unit-component proof. Staging its existing generic lemma does not repair the
+object-projection comparison; a proof-time projection/application join is now
+under review, with runtime data and forms retained.
+Production promotion still awaits the remaining compatibility gate.
+
+The [projection/application candidate](../emdash2/audits/native_nerve_foundations/mvp_projection_application/README.md)
+clears the original unit-component proof. Its general object-target form also
+passes a real Sigma-diagonal control and distinct-object negative. The central
+diagnostic is running on that form; the previously green MVP scope predates
+this last comparison and must be replayed before promotion.
+
 The [fixed-square boundary experiment](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/native_index_boundary/README.md)
 checks a whole component at a fixed native square, but does not repair the
 original higher reconstruction. Its rules remain unselected. The structural

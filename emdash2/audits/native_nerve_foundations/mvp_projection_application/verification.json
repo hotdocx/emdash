@@ -1,0 +1,308 @@
+{
+  "schema": 1,
+  "status": "general object-target projection view qualified on actual Sigma diagonal and negatives; full production and MVP gates pending",
+  "parentMode": "production-section",
+  "parentPrepareSha256": "8d7a3bbe90ba2c7241729923784d8d2e7b3de0cdde2832f1e2730fe6d3f9ab33",
+  "runs": {
+    "path-before-view": {
+      "id": "20261117T060234Z-558119af9d6247c5842c1e0388d657f5",
+      "target": "native_mvp_projection_application_controls.lp",
+      "outcome": "failed",
+      "inputs": {
+        "emdash3_2.lp": "b211f0bc556aee736e054941ce8a32d85048c929117b1aa1d9c8c7479704b30d",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_mvp_projection_application_controls.lp": "fbc98c1b960a720a1d3df5e34e833e850055050a9934ed91483a7fd6295a91d6"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "--too-long=0.5",
+          "--no-colors"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 180000
+      },
+      "wallSeconds": 1.0676619979785755,
+      "childrenMaxRssKiB": 83060,
+      "checkerSha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+      "warnings": {
+        "replaceable pattern variable": 39,
+        "unjoinable critical pair": 553
+      },
+      "warningParserIssues": {}
+    },
+    "implicit-direct": {
+      "id": "20261117T061359Z-f105ad274d0a4c01beef782d4db3230f",
+      "target": "native_mvp_projection_application_controls.lp",
+      "outcome": "failed",
+      "inputs": {
+        "emdash3_2.lp": "5adaa138b2b2bd9c46ab09ac36664a5e310a0bcb94c077ebff290e6e3529af9a",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_mvp_projection_application_controls.lp": "c8ba4d2420a24d22ffe9ccae0df85cb526512158f0c674a3aacb4ecb6600f987"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "--too-long=0.5",
+          "--no-colors"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 180000
+      },
+      "wallSeconds": 116.06043926998973,
+      "childrenMaxRssKiB": 477476,
+      "checkerSha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+      "warnings": {
+        "replaceable pattern variable": 176,
+        "unjoinable critical pair": 2109
+      },
+      "warningParserIssues": {}
+    },
+    "implicit-staged": {
+      "id": "20261117T062341Z-c3f8c14005fd451e985906c0b5b95c45",
+      "target": "native_mvp_projection_application_controls.lp",
+      "outcome": "failed",
+      "inputs": {
+        "emdash3_2.lp": "5adaa138b2b2bd9c46ab09ac36664a5e310a0bcb94c077ebff290e6e3529af9a",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_mvp_projection_application_controls.lp": "680f41690254f8c46a2841e1f93e5fcc213d6cea83d554b8165baab7768e5078"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "--too-long=0.5",
+          "--no-colors"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 180000
+      },
+      "wallSeconds": 133.44552086596377,
+      "childrenMaxRssKiB": 475432,
+      "checkerSha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+      "warnings": {
+        "replaceable pattern variable": 176,
+        "unjoinable critical pair": 2109
+      },
+      "warningParserIssues": {}
+    },
+    "explicit": {
+      "id": "20261117T063157Z-63f18415a0434a838ea63a69549744f5",
+      "target": "native_mvp_projection_application_explicit.lp",
+      "outcome": "passed-fresh",
+      "inputs": {
+        "emdash3_2.lp": "5adaa138b2b2bd9c46ab09ac36664a5e310a0bcb94c077ebff290e6e3529af9a",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_mvp_projection_application_explicit.lp": "0837bbc315014bad5842e7788134ad3fe17c6a2cdbb19f4316626d79cf0ab003"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "--too-long=0.5",
+          "--no-colors"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 180000
+      },
+      "wallSeconds": 168.4695296359714,
+      "childrenMaxRssKiB": 475424,
+      "checkerSha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+      "warnings": {
+        "replaceable pattern variable": 176,
+        "unjoinable critical pair": 2109
+      },
+      "warningParserIssues": {}
+    },
+    "consumer": {
+      "id": "20261117T065224Z-86cbf2edea4f448bb3961f14d2ab25d0",
+      "target": "emdash3_2_one_cat_hom_comparison_data.lp",
+      "outcome": "failed",
+      "inputs": {
+        "emdash3_2.lp": "5adaa138b2b2bd9c46ab09ac36664a5e310a0bcb94c077ebff290e6e3529af9a",
+        "emdash3_2_adjunction_mates.lp": "5727953905e6c267ab8843a6995875384eb1b361c05b8ce961f9f0a36e442205",
+        "emdash3_2_arrow_diagram_families.lp": "0e30cb7ad0c9ec3e255db6ef3220a488dbc321391f0a051d0c5340d32d82ca8d",
+        "emdash3_2_cubical_arrow.lp": "616ddf049b03d38469cb4fa2fad2afe4a1ee4cfb610ffa1d12f10091be6c8fda",
+        "emdash3_2_cubical_dependent_hom.lp": "ca6d940cbc2ae606459b706dbbd2373dac406092fcca406626b38957f36762b2",
+        "emdash3_2_cubical_internalization.lp": "69ec9722d37b2239051356fcd25343cd9b6f79d7e5d9e2463d7fd1a161b5378d",
+        "emdash3_2_cubical_square_total.lp": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
+        "emdash3_2_defiso_evaluation_points.lp": "422997df24e74dceff52128ca6da6efc977c6201652d88c0235f424f576d3acc",
+        "emdash3_2_diagram_evaluation.lp": "06cb05df0b64f43a4013cfe2db0c2d5227d14b959d619ab347f1f04f2b1941b1",
+        "emdash3_2_discrete_functor_paths.lp": "68e2fe9ce130013429607c9b90617e6b6ae07477e7bafcb4c93326395c3cf858",
+        "emdash3_2_eq1_evidence_property.lp": "7d93a91d0cfb38e80905fd6f5e29a061b2888b04815999ca9d4a309d8811619c",
+        "emdash3_2_eq1_hom_action.lp": "132c1deb741003b6ad4b20a9e937f833ed1cbd6c5f28117472bcc5bb501ab257",
+        "emdash3_2_gray_interchanger.lp": "d9d0897eba24fd1c30e5afdc839981a14714a1b20a1b118f209ba88908c97d8a",
+        "emdash3_2_gray_interchanger_orientation.lp": "b7601959072630e9f955317f64bb4282e55ac62965f5b7e6eb9943c39931ba0b",
+        "emdash3_2_gray_profiles.lp": "592277b7fe31d16450be1483dc1c19cfc6a51761563db2e4b35d16dead690309",
+        "emdash3_2_gray_right_closure.lp": "240f037f274a11baf0a30b3a2e1804a77e562da1b6caa509b3fb7df38a88315b",
+        "emdash3_2_gray_transformation_graph.lp": "db87cf675f63982930023ec8b397315111dadb0800a1c1d5ec2e82aaed9cd68a",
+        "emdash3_2_gray_walking_square.lp": "d5ad348d9d637960358a2d8fab9a79d97265d7cb709a449b0138727b0b94cdcb",
+        "emdash3_2_groupoidal_object_maps.lp": "0b9cd1b89c5414e2ba38004d4c53ec3199ca6a05e1118bca014c8824d030adb1",
+        "emdash3_2_identity_presented_iso_mapping.lp": "d01699975415409aa1411b3f18d20669d6b585b39bbe7be87a7ca868d07b6525",
+        "emdash3_2_iso_evidence_constructors.lp": "e26058aa055715b99358969c7a46f5495c0f9cb481eb27713f0ff5378d0aba29",
+        "emdash3_2_omega_equiv_composition.lp": "9783ba9a79ca04e88c1a6dd8eb510d976061e466fac2060b997b7b3f3abf8835",
+        "emdash3_2_one_cat_action_paths.lp": "3adb53f5bdee3e71dd6c9c6f2e0d23ba58e7ffb0e8c06b5c35946d23e7b8d163",
+        "emdash3_2_one_cat_adjunction_families.lp": "999737f820d904ca4a8f1e2aa2e443674999e7a49eac702338c0b5746e546d5c",
+        "emdash3_2_one_cat_adjunction_family_views.lp": "d7463b1ec3d377331f8f678d10264b999c1e22a1b7a2811e91851607f77d73c0",
+        "emdash3_2_one_cat_arrow_diagrams.lp": "7cf252e8694a4ffa1f54d66f61e0b6803cc25b2a68dc7e7cd9fde7d90790be35",
+        "emdash3_2_one_cat_functor_closure.lp": "02da4792c7ed4a9ceeac9acd3ae62c19f1b116929e489e2ceface15529dba6c5",
+        "emdash3_2_one_cat_functor_profiles.lp": "cd14584f137fdb2ee3e25c6016888d115ad07e07259e08ab48e626fa6811a4b2",
+        "emdash3_2_one_cat_hom_comparison_data.lp": "2f051e2f1c604523505298d667933c2690ebd4cd60ad4e2b04c7e5255d52f668",
+        "emdash3_2_one_cat_iso_maps.lp": "0442df3acb2142e332e0ab5548d7d965c6b4cf33483866950fc619dbe383d127",
+        "emdash3_2_one_cat_modifications.lp": "980ffead150ec47cf977d71ec24f667a649a727a3007b99f0649362f9c52c1d3",
+        "emdash3_2_one_cat_omega_maps.lp": "20103063130e33bcc61419a69e6d69c4c7a25f26748af1eb7ad74a1cbb32cb52",
+        "emdash3_2_one_cat_op.lp": "96e582872c5c00315d2d9668c32f75f483db852421efece79c188b08caec91de",
+        "emdash3_2_one_cat_pointwise_equivalences.lp": "884ee933b0a5faa878e7931f50aa44df79ddc87eac704ba841ee10c2d3ea5e3b",
+        "emdash3_2_one_cat_transfor_profiles.lp": "97001a20be33254b3729baf07e6e143fe1b547db2f9315745eeee9e80903b57d",
+        "emdash3_2_path_pseudo_laxity.lp": "d9f17cfc08b4ff1668372f32671538d3bd612a280f8ef1cb5a83a8aa40b0174f",
+        "emdash3_2_pathout_transformation_reframing.lp": "e49914d81d9c1bca2408884a7c2a44e92efcc2d7d5888940eb6ecd5a1a9ce9d7",
+        "emdash3_2_prof_defiso_evaluation_paths.lp": "b50e3d336ba0284132ccf4a0f9d4c2c68b8f0f38b01adcb83548543569c39641",
+        "emdash3_2_represented_comma_families.lp": "ae949ade2b1e197d570707239ac5e11912978d797d0cbd14165833bb35511ac7",
+        "emdash3_2_set_path_pointwise_transformation.lp": "ccf55bd7468aef368a197f06c7931cc62b83c64eb94dfb85da831f982af832db",
+        "emdash3_2_shaped_pathout.lp": "245f50bdd089c3522a99c023b46b19a90a788e037ad946b62d68e8a8f3a397b8",
+        "emdash3_2_strict_functor_actions.lp": "d33ab2eb8fe39f07babded7bea4986bdfca0ba6fa4ab659f546fdfe414a97e2a",
+        "emdash3_2_strict_pointwise_equivalences.lp": "8f11120bb15fdb9a87d048af5bfce1e4c1c54b1a0cd7a7e48a5f5cab8451e483",
+        "emdash3_2_terminal_objects.lp": "84f0b9427bc125f08d99e9229c1a2e2745098d427e8d33ae2891b1d553e2f50f",
+        "emdash3_2_transfor_whiskering.lp": "34e700a53ca1c922b4fc92579ce3f0b80ab36de250d855e85b88928394f907fd",
+        "emdash3_2_walking_arrow.lp": "601555655224fbf1b4512a5158717a93d561e58836ccff498ccab27deb61eec7",
+        "emdash3_2_walking_arrow_introduction.lp": "99bcbcb14bfab2fac17af1ab6459a33c735ae25d086e75f81e4aa7e33f40e31d",
+        "emdash3_2_zero_arrow_cones.lp": "cb62a4083708d9f008a5a0a72ba9e9086e672fce032c5edbdab7cd8289ac7c18",
+        "emdash3_2_zero_arrow_diagrams.lp": "e1b30de376f283497333d56becaa93e809fff791c787a86597570e5dbcfeb8bc",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "--too-long=0.5",
+          "--no-colors"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 600000
+      },
+      "wallSeconds": 406.4671798830386,
+      "childrenMaxRssKiB": 1307160,
+      "checkerSha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+      "warnings": {
+        "replaceable pattern variable": 184,
+        "unjoinable critical pair": 2660
+      },
+      "warningParserIssues": {}
+    },
+    "object-target": {
+      "id": "20261117T070712Z-be727e9479994f39bb9bb1859a89aa40",
+      "target": "native_mvp_projection_object_controls.lp",
+      "outcome": "passed-fresh",
+      "inputs": {
+        "emdash3_2.lp": "2dde30814705d90f2c4e4ab131db21d64b821c1227c2f627f6b875ac3caa21a9",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "native_mvp_projection_application_explicit.lp": "0837bbc315014bad5842e7788134ad3fe17c6a2cdbb19f4316626d79cf0ab003",
+        "native_mvp_projection_object_controls.lp": "b43693dfab9cce9621dbbeee2eb17b54952c97f32a8f405e0a01284d04a46245"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "--too-long=0.5",
+          "--no-colors"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 180000
+      },
+      "wallSeconds": 121.07900480693206,
+      "childrenMaxRssKiB": 478288,
+      "checkerSha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+      "warnings": {
+        "replaceable pattern variable": 176,
+        "unjoinable critical pair": 2109
+      },
+      "warningParserIssues": {}
+    }
+  },
+  "qualification": {
+    "newRuntimeRules": false,
+    "newOperationalParameters": false,
+    "independentPathAttempt": "failed before the view; not evidence of an independently derived theorem",
+    "routeObservations": "The staged object-projection helper normalizes to application-before-projection. Earlier runtime assertions identifying it with projection-of-the-whole-composite failed and remain unselected.",
+    "explicitProbe": "Proof-time agreement passes with explicit projection carriers; runtime forms remain distinct; a different actual input functor is rejected.",
+    "interpretation": "Proof-time product action coherence view; no supplied unit/counit law or altered unit/counit data."
+  },
+  "parentCaseSha256": "aba23dfcb490a694f0193766219008f7046db0dc4a306273a1a18c2765d67c17",
+  "consumerBoundary": {
+    "unitComponentProofNowChecks": true,
+    "currentDeclaration": "one_cat_hom_comparison_counit_component_path",
+    "currentConstraint": "projected composite application at x versus the bare object x",
+    "sourceFileUnchanged": true,
+    "qualification": "The view restricted to application-shaped comparison targets does not cover the variable endpoint."
+  },
+  "objectTargetQualification": {
+    "receipt": "20261117T070712Z-be727e9479994f39bb9bb1859a89aa40",
+    "sameConditionalComputedObject": true,
+    "arbitraryMapAndDistinctObjectNegativesPass": true,
+    "runtimeNormalFormsRetained": true,
+    "newRuntimeRules": false,
+    "newOperationalParameters": false
+  }
+}

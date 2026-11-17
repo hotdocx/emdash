@@ -134,6 +134,40 @@ rule. These observations are checked before native-arrow η is imported.
 Production files have not been modified. The next step is the localized
 existing-library endpoint comparison, not another nerve-only replay.
 
+The [comma rule-interaction audit](../emdash2/audits/native_nerve_foundations/mvp_comma_rule_interaction/README.md)
+narrows that failure further. The trace stops while the checker forces its
+combined unification decision tree, before a rule-matching walk. Withholding
+the old compound comma view avoids allocation but leaves its equation unsolved.
+A smaller identity view plus a defined helper using the underlying map's
+declared family passes at 2GiB. The actual-owner candidate preserves the public
+link declaration and its original body after definition expansion. The central
+consumer now clears the original link and subsequent definitions without
+allocation failure, but stops at the later `comma_classification_raw_reindex`
+whole-section equality. Review the former section congruence's migration to
+the current composition alias. No nerve interface or supplied structural
+boundary is changed by this candidate; production promotion remains open.
+
+The missing section-congruence propagation is reproduced in a focused control:
+the map comparison succeeds, but applying it to the same whole section fails.
+The direct migration of the old congruence to displayed composition passes
+with retained map/section negatives and the unchanged owner reviewers. On the
+combined core/comma candidate, the central check passes the complete comma
+owner and stops at the later ordinary Hom-comparison unit-component proof.
+The full 273-input MVP replay passes on this corrected core in 336.861s /
+987,744 KiB, including the original higher-data observations. The current
+proof-staging control reaches the same object-projection mismatch even in the
+general lemma and remains unselected. A projection/application comparison is
+being qualified without changing unit/counit data or runtime normal forms.
+
+The [projection/application audit](../emdash2/audits/native_nerve_foundations/mvp_projection_application/README.md)
+qualifies the explicit small comparison, runtime boundary and input-data
+control. It also clears the original unit-component proof. The counit's target
+is a bare object rather than an application. The generalized comparison target
+passes a real Sigma diagonal and distinct-object negative, with runtime heads
+unchanged. The central diagnostic is running on that version; the full MVP
+must also be replayed on this subsequent core candidate. No unit or counit law
+is supplied as an assumption.
+
 ## Bounded implementation sequence
 
 1. **Inventory and extract — qualified candidate complete.** Pin the source snapshot, classify its needed

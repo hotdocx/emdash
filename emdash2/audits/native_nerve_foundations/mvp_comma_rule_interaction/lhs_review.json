@@ -1,0 +1,26 @@
+{
+  "scope": "Advisory listed rewrite heads only; the new whole-section unifier was reviewed manually against its former stable-head contract.",
+  "results": {
+    "qualified-core": {
+      "coreSha256": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+      "exitCode": 0,
+      "report": {
+        "candidate_clauses": 0,
+        "candidate_slots": 0,
+        "annotated_clauses": 55,
+        "annotated_slots": 80
+      }
+    },
+    "section-candidate": {
+      "coreSha256": "9205711ec2781f8fb447ca23dd72096a0513e907de5151eed30a355dec03a30d",
+      "exitCode": 0,
+      "report": {
+        "candidate_clauses": 0,
+        "candidate_slots": 0,
+        "annotated_clauses": 55,
+        "annotated_slots": 80
+      }
+    }
+  },
+  "scriptSha256": "1ac349accdadfe60de52c48791cda50afcb879301219f98c88cf641951fe88d4"
+}

@@ -36,6 +36,17 @@ remaining allocation to the original body's endpoint comparison. The complete
 273-input MVP/independent-reviewer/owner scope passes at 2GiB. Production is
 unchanged; the exact existing-library comparison remains the promotion gate.
 
+The [subsequent comma audit](../emdash2/audits/native_nerve_foundations/mvp_comma_rule_interaction/README.md)
+records the decision-tree allocation evidence and a qualified smaller
+identity/helper formulation. Its actual-owner candidate preserves the public
+declaration and the original body by definition expansion. The central consumer
+clears the former allocation/link boundary and reaches a later section
+reindexing equality. The section-congruence migration then clears the complete
+comma owner, and the corrected 273-input MVP passes. The central diagnostic
+now stops at an ordinary Hom-comparison unit-component proof; its existing
+generic lemma is being staged before specialization. The earlier failed
+cleanup and contextual-rule variants remain unselected.
+
 NF stability, 2026-11-16: [83-input compatibility qualification](../emdash2/audits/native_nerve_foundations/native_duality_stability/README.md)
 restores ordinary-head compatibility and keeps native higher projection.
 Coupled and isolated Sigma-Hom specialization still allocation-fail. The

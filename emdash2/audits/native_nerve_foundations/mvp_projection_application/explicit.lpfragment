@@ -1,0 +1,20 @@
+require open emdash.emdash3_2;
+
+// Explicit projection carriers keep inference separate from the comparison.
+symbol probe_explicit_product_snd [X A B : Cat]
+ (H : τ (Functor X (Product_cat A B))) (x : τ (Obj X)) : τ (Obj B)
+≔ @sigma_Snd (Obj A) (λ _ : τ (Obj A), Obj B)
+    (@fapp0 X (Product_cat A B) H x);
+
+assert [X Y A B : Cat] (G : τ (Functor Y (Product_cat A B))) (F : τ (Functor X Y)) (x : τ (Obj X)) ⊢ @eq_refl (Obj B) (@fapp0 X B (@sigma_Snd (Functor X A) (λ _ : τ (Functor X A), Functor X B) (@comp_cat_fapp0 X Y (Product_cat A B) G F)) x)
+ : τ (@= (Obj B) (@fapp0 X B (@sigma_Snd (Functor X A) (λ _ : τ (Functor X A), Functor X B) (@comp_cat_fapp0 X Y (Product_cat A B) G F)) x) (@fapp0 Y B (@sigma_Snd (Functor Y A) (λ _ : τ (Functor Y A), Functor Y B) G) (@fapp0 X Y F x)));
+
+assertnot [X Y A B : Cat] (G : τ (Functor Y (Product_cat A B))) (F : τ (Functor X Y)) (x : τ (Obj X)) ⊢ (@fapp0 X B (@sigma_Snd (Functor X A) (λ _ : τ (Functor X A), Functor X B) (@comp_cat_fapp0 X Y (Product_cat A B) G F)) x) ≡ (@fapp0 Y B (@sigma_Snd (Functor Y A) (λ _ : τ (Functor Y A), Functor Y B) G) (@fapp0 X Y F x));
+
+assertnot [X Y A B : Cat] (G : τ (Functor Y (Product_cat A B))) (F F0 : τ (Functor X Y)) (x : τ (Obj X)) ⊢ @eq_refl (Obj B) (@fapp0 X B (@sigma_Snd (Functor X A) (λ _ : τ (Functor X A), Functor X B) (@comp_cat_fapp0 X Y (Product_cat A B) G F)) x)
+ : τ (@= (Obj B) (@fapp0 X B (@sigma_Snd (Functor X A) (λ _ : τ (Functor X A), Functor X B) (@comp_cat_fapp0 X Y (Product_cat A B) G F)) x) (@fapp0 Y B (@sigma_Snd (Functor Y A) (λ _ : τ (Functor Y A), Functor Y B) G) (@fapp0 X Y F0 x)));
+
+flag "print_implicits" off;
+flag "print_domains" off;
+compute λ X : Cat, λ Y : Cat, λ A : Cat, λ B : Cat, λ G : τ (Functor Y (Product_cat A B)), λ F : τ (Functor X Y), λ x : τ (Obj X), @fapp0 X B (@sigma_Snd (Functor X A) (λ _ : τ (Functor X A), Functor X B) (@comp_cat_fapp0 X Y (Product_cat A B) G F)) x;
+compute λ X : Cat, λ Y : Cat, λ A : Cat, λ B : Cat, λ G : τ (Functor Y (Product_cat A B)), λ F : τ (Functor X Y), λ x : τ (Obj X), @probe_explicit_product_snd X A B (@comp_cat_fapp0 X Y (Product_cat A B) G F) x;
