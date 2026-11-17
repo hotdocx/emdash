@@ -63,7 +63,7 @@ export const CORE_CATEGORICAL_STRUCTURAL_TRANSFER_REVISION =
     'USABILITY-1C-CATEGORICAL-STRUCTURAL-SIGNATURES-1' as const;
 
 export const CORE_CATEGORICAL_STRUCTURAL_SOURCE_SHA256 =
-    'sha256:70b7a550b6d932dcfca561300b3ac0cf37f28dfca14afc2429249141eff5182e';
+    'sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427';
 
 const category =
     coreDirectedContinuationTransferSymbol('category-universe');

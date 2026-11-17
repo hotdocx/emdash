@@ -201,9 +201,9 @@ const rawProposal = {
             },
             {
                 id: 'fibred-binder',
-                declarationSlots: 2,
-                runtimeRuleSlots: 3,
-                proofRuleSlots: 1,
+                declarationSlots: 4,
+                runtimeRuleSlots: 4,
+                proofRuleSlots: 0,
                 newMathematicalOwners: 0,
                 newMathematicalRuntimeRules: 0,
                 genericEnginesOnly: true
@@ -211,7 +211,7 @@ const rawProposal = {
             {
                 id: 'displayed-transfor',
                 declarationSlots: 8,
-                runtimeRuleSlots: 21,
+                runtimeRuleSlots: 19,
                 proofRuleSlots: 1,
                 newMathematicalOwners: 0,
                 newMathematicalRuntimeRules: 1,
@@ -238,9 +238,9 @@ const rawProposal = {
         ],
         cumulativeSliceCounts: {
             representativeSlices: 7,
-            declarationSlots: 48,
-            runtimeRuleSlots: 96,
-            proofRuleSlots: 3,
+            declarationSlots: 50,
+            runtimeRuleSlots: 95,
+            proofRuleSlots: 2,
             newMathematicalOwners: 4,
             newMathematicalRuntimeRules: 16
         },
@@ -552,11 +552,11 @@ export function validateCoreCategoricalFibredGraduationProposal(
         proposal.transferEvidence.cumulativeSliceCounts
             .representativeSlices !== 7 ||
         proposal.transferEvidence.cumulativeSliceCounts
-            .declarationSlots !== 48 ||
+            .declarationSlots !== 50 ||
         proposal.transferEvidence.cumulativeSliceCounts
-            .runtimeRuleSlots !== 96 ||
+            .runtimeRuleSlots !== 95 ||
         proposal.transferEvidence.cumulativeSliceCounts
-            .proofRuleSlots !== 3 ||
+            .proofRuleSlots !== 2 ||
         proposal.transferEvidence.cumulativeSliceCounts
             .newMathematicalOwners !== 4 ||
         proposal.transferEvidence.cumulativeSliceCounts

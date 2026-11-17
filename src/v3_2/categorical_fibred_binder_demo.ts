@@ -49,9 +49,9 @@ export interface CoreCategoricalFibredBinderDemoResult {
     readonly classifierCompatibility: {
         readonly direct: string;
         readonly nested: string;
-        readonly proofTime: 'solved';
+        readonly proofTime: 'stuck';
         readonly runtime: 'not-equal';
-        readonly proofRuleId: 'stress.sigma-pi.uncurrying';
+        readonly proofRuleId: null;
     };
     readonly negativeInput:
         'λ a :^fd demo_E. a : Functord(demo_E,demo_D)';
@@ -170,10 +170,9 @@ CoreCategoricalFibredBinderDemoResult {
             { line: 112 }
         );
     if (
-        compatibility.proofTime.status !== 'solved' ||
+        compatibility.proofTime.status !== 'stuck' ||
         compatibility.runtime.status !== 'not-equal' ||
-        compatibility.proofTime.ruleApplications[0]?.ruleId !==
-            'stress.sigma-pi.uncurrying'
+        compatibility.proofTime.ruleApplications.length !== 0
     ) {
         throw new Error(
             'FIBRED-BINDER-1 classifier boundary drifted'
@@ -248,9 +247,9 @@ CoreCategoricalFibredBinderDemoResult {
         classifierCompatibility: Object.freeze({
             direct: compatibility.explicitDirectClassifier,
             nested: compatibility.explicitNestedClassifier,
-            proofTime: 'solved' as const,
+            proofTime: 'stuck' as const,
             runtime: 'not-equal' as const,
-            proofRuleId: 'stress.sigma-pi.uncurrying' as const
+            proofRuleId: null
         }),
         negativeInput:
             'λ a :^fd demo_E. a : Functord(demo_E,demo_D)',
@@ -294,8 +293,7 @@ export function formatCoreCategoricalFibredBinderDemo(
         'Classifier presentations:',
         `  direct: ${result.classifierCompatibility.direct}`,
         `  nested: ${result.classifierCompatibility.nested}`,
-        '  proof-time comparison: solved via ' +
-            result.classifierCompatibility.proofRuleId,
+        '  proof-time comparison: stuck (use the explicit forward section map)',
         '  runtime conversion: not-equal (presentations preserved)',
         '',
         'Rejected input:',

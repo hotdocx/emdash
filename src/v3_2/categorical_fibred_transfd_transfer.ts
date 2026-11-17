@@ -1,7 +1,7 @@
 /**
  * FIBRED-TRANSFD-1 transfer closure for direct displayed transformations.
  *
- * This module selects eight active v3.2 declarations, twenty-one existing
+ * This module selects active v3.2 declarations and nineteen existing
  * runtime rules, and the direct second-hom proof
  * rule. It introduces no new mathematical owner. The three declarations
  * already reviewed by SCALE-STRESS-2B3 retain their reviewed Core names; the
@@ -113,7 +113,7 @@ export const CORE_CATEGORICAL_FIBRED_TRANSFD_TRANSFER_REVISION =
     'FIBRED-TRANSFD-1-DIRECT-NEXT-HOM-TRANSFER-D061-1' as const;
 
 export const CORE_CATEGORICAL_FIBRED_TRANSFD_SOURCE_SHA256 =
-    'sha256:70b7a550b6d932dcfca561300b3ac0cf37f28dfca14afc2429249141eff5182e';
+    'sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427';
 
 const category =
     coreDirectedContinuationTransferSymbol('category-universe');
@@ -1849,157 +1849,6 @@ const sectionNextHomRule =
     };
 };
 
-const sigmaPiObjectJoinRule =
-(): CoreLfTransferRuntimeRule => {
-    const builder = new CoreLfTransferScopedBuilder();
-    const K = builder.capture('K');
-    const R = builder.capture('R');
-    const D = builder.capture('D');
-    const sigma = sigmaCategoryAt(builder, K, R);
-    const constantTerminal = constantFamilyAt(
-        builder,
-        sigma,
-        builder.global(terminalCategory)
-    );
-    const pullback = globalCall(
-        builder,
-        sigmaProjectionPullback,
-        [
-            { plicity: 'implicit', value: K },
-            { plicity: 'explicit', value: R },
-            { plicity: 'explicit', value: D }
-        ]
-    );
-    return {
-        order: 3,
-        id: 'categorical.transfd.sigma-pi-object-join',
-        groupId: 'categorical.transfd.sigma-pi-object-join',
-        clauseOrder: 0,
-        sourceOwner: objectClassifier,
-        variables: [
-            {
-                name: 'K',
-                type: builder.template(builder.global(category))
-            },
-            {
-                name: 'R',
-                type: builder.template(displayedFamilyType(builder, K))
-            },
-            {
-                name: 'D',
-                type: builder.template(displayedFamilyType(builder, K))
-            }
-        ],
-        left: builder.pattern(objectClassifierAt(
-            builder,
-            transforCategoryAt(
-                builder,
-                sigma,
-                builder.global(familyCoefficient),
-                constantTerminal,
-                pullback
-            )
-        )),
-        right: builder.template(objectClassifierAt(
-            builder,
-            transforCategoryAt(
-                builder,
-                K,
-                builder.global(familyCoefficient),
-                R,
-                D
-            )
-        )),
-        provenance: source(
-            'rule Obj (@Transf_cat (@Sigma_cat $K $R) Cat_cart ' +
-            '(@Const_catd (@Sigma_cat $K $R) Terminal_cat) ' +
-            '(@Sigma_proj1_pullback_catd $K $R $D)) ↪ ' +
-            'Obj (@Transf_cat $K Cat_cart $R $D)'
-        )
-    };
-};
-
-const sigmaPiNextHomRule =
-(): CoreLfTransferRuntimeRule => {
-    const builder = new CoreLfTransferScopedBuilder();
-    const K = builder.capture('K');
-    const R = builder.capture('R');
-    const D = builder.capture('D');
-    const s = builder.capture('s');
-    const t = builder.capture('t');
-    const sigma = sigmaCategoryAt(builder, K, R);
-    const constantTerminal = constantFamilyAt(
-        builder,
-        sigma,
-        builder.global(terminalCategory)
-    );
-    const pullback = globalCall(
-        builder,
-        sigmaProjectionPullback,
-        [
-            { plicity: 'implicit', value: K },
-            { plicity: 'explicit', value: R },
-            { plicity: 'explicit', value: D }
-        ]
-    );
-    const pi = sectionCategoryAt(builder, sigma, pullback);
-    return {
-        order: 4,
-        id: 'categorical.transfd.sigma-pi-next-hom',
-        groupId: 'categorical.transfd.sigma-pi-next-hom',
-        clauseOrder: 0,
-        sourceOwner: displayedTransformationCategory,
-        variables: [
-            {
-                name: 'K',
-                type: builder.template(builder.global(category))
-            },
-            {
-                name: 'R',
-                type: builder.template(displayedFamilyType(builder, K))
-            },
-            {
-                name: 'D',
-                type: builder.template(displayedFamilyType(builder, K))
-            },
-            {
-                name: 's',
-                type: builder.template(objectType(builder, pi))
-            },
-            {
-                name: 't',
-                type: builder.template(objectType(builder, pi))
-            }
-        ],
-        left: builder.pattern(
-            displayedTransformationCategoryAt(
-                builder,
-                sigma,
-                constantTerminal,
-                pullback,
-                s,
-                t
-            )
-        ),
-        right: builder.template(
-            displayedTransformationCategoryAt(
-                builder,
-                K,
-                R,
-                D,
-                s,
-                t
-            )
-        ),
-        provenance: source(
-            'rule @Transfd_cat (@Sigma_cat $K $R) ' +
-            '(@Const_catd (@Sigma_cat $K $R) Terminal_cat) ' +
-            '(@Sigma_proj1_pullback_catd $K $R $D) $s $t ↪ ' +
-            '@Transfd_cat $K $R $D $s $t'
-        )
-    };
-};
-
 const displayedComponentCompositionRule = (
     presentation: 'direct' | 'ordinary',
     order: number
@@ -3217,8 +3066,6 @@ const runtimeRules = Object.freeze([
     homDisplayedFunctorRule(),
     transfdObjectBridgeRule(),
     sectionNextHomRule(),
-    sigmaPiObjectJoinRule(),
-    sigmaPiNextHomRule(),
     displayedComponentCompositionRule('direct', 5),
     displayedComponentCompositionRule('ordinary', 6),
     genericComponentIdentityRule(7),
@@ -3628,8 +3475,24 @@ export function coreCategoricalFibredTransfdClassifiers(
         'hom-category',
         [
             { value: pi },
-            { value: sourceFunctor },
-            { value: targetFunctor }
+            { value: kernelCall(kernelFree(
+                CORE_CATEGORICAL_FIBRED_BINDER_CORE_NAMES.sigmaFunctordSection,
+                nodeProvenance
+            ), [
+                { plicity: 'implicit', value: base },
+                { plicity: 'implicit', value: sourceFamily },
+                { plicity: 'implicit', value: targetFamily },
+                { plicity: 'explicit', value: sourceFunctor }
+            ], nodeProvenance) },
+            { value: kernelCall(kernelFree(
+                CORE_CATEGORICAL_FIBRED_BINDER_CORE_NAMES.sigmaFunctordSection,
+                nodeProvenance
+            ), [
+                { plicity: 'implicit', value: base },
+                { plicity: 'implicit', value: sourceFamily },
+                { plicity: 'implicit', value: targetFamily },
+                { plicity: 'explicit', value: targetFunctor }
+            ], nodeProvenance) }
         ],
         nodeProvenance
     );
@@ -3684,7 +3547,7 @@ Object.freeze({
     newMathematicalProofRuleCount: 0,
     directOrdinaryRuntimeCategoryCollapseInstalled: false,
     directOrdinaryObjectClassifierBridgeInstalled: true,
-    sigmaPiRuntimeNextHomBridgeInstalled: true,
+    sigmaPiRuntimeNextHomBridgeInstalled: false,
     allEntriesUseGenericTransferEngines: true,
     doesNotProvide: Object.freeze([
         'arbitrary-pointwise-coherence-synthesis',

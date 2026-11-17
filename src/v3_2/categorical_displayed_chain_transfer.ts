@@ -11,6 +11,8 @@
  * compilers; no intrinsic Core case is added.
  */
 
+import { CORE_CATEGORICAL_FIBRED_BINDER_FORWARD_LINKAGE } from './categorical_fibred_binder_transfer';
+
 import {
     CORE_CATEGORICAL_COMPREHENSION_TRANSFER_LINKAGE
 } from './categorical_comprehension_transfer';
@@ -105,7 +107,7 @@ export const CORE_CATEGORICAL_DISPLAYED_CHAIN_TRANSFER_REVISION =
     'DISPLAYED-CHAIN-1A-GENERIC-TRANSFER-1' as const;
 
 export const CORE_CATEGORICAL_DISPLAYED_CHAIN_SOURCE_SHA256 =
-    'sha256:70b7a550b6d932dcfca561300b3ac0cf37f28dfca14afc2429249141eff5182e';
+    'sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427';
 
 const category =
     coreDirectedContinuationTransferSymbol('category-universe');
@@ -1040,43 +1042,6 @@ const pointFunctorBody = (): CoreLfTransferExpression => {
     ));
 };
 
-const sigmaSectionType = (): CoreLfTransferExpression => {
-    const builder = new CoreLfTransferScopedBuilder();
-    return builder.term(builder.pi(
-        'K',
-        builder.global(category),
-        K => builder.pi(
-            'R',
-            displayedFamilyType(builder, K),
-            R => builder.pi(
-                'D',
-                displayedFamilyType(builder, K),
-                D => builder.pi(
-                    'FF',
-                    displayedFunctorType(builder, K, R, D),
-                    _FF => objectType(
-                        builder,
-                        sectionCategoryAt(
-                            builder,
-                            sigmaTotal(builder, K, R),
-                            sigmaProjectionPullbackAt(
-                                builder,
-                                K,
-                                R,
-                                D
-                            )
-                        )
-                    ),
-                    explicitMode
-                ),
-                implicitMode
-            ),
-            implicitMode
-        ),
-        implicitMode
-    ));
-};
-
 const ambientDeclarations:
 readonly CoreLfTransferDeclaration[] = Object.freeze([
     Object.freeze({
@@ -1150,20 +1115,8 @@ const existingDeclarations = Object.freeze([
     ...prerequisiteDeclarations
 ]);
 
-const semanticDeclarations:
-readonly CoreLfTransferDeclaration[] = Object.freeze([
-    Object.freeze({
-        order: 0,
-        symbol: sigmaFunctordSection,
-        type: sigmaSectionType(),
-        body: coreLfTransferAbsentBody(),
-        modifiers: modifiers('injective', 'opaque'),
-        provenance: source(
-            'injective symbol sigma_functord_sec [K : Cat] ' +
-                '[R D : τ (Catd K)]'
-        )
-    })
-]);
+// sigma_functord_sec is inherited from the earlier binder/section closure.
+const semanticDeclarations: readonly CoreLfTransferDeclaration[] = Object.freeze([]);
 
 const prerequisiteExternalSymbols = Object.freeze([
     category,
@@ -1242,6 +1195,7 @@ CoreLfTransferPolicyOverlay = createCoreLfTransferPolicyOverlay(
 );
 
 const earlierLinks = [
+    ...CORE_CATEGORICAL_FIBRED_BINDER_FORWARD_LINKAGE.entries,
     ...CORE_CATEGORICAL_DISPLAYED_EVALUATION_TRANSFER_LINKAGE.entries,
     ...CORE_CATEGORICAL_DISPLAYED_EVALUATION_PREREQUISITE_LINKAGE.entries,
     ...CORE_CATEGORICAL_FIBRED_DEPENDENT_TARGET_TRANSFER_LINKAGE.entries,
@@ -1813,6 +1767,7 @@ CoreLfTransferPolicyOverlay = createCoreLfTransferPolicyOverlay(
 );
 
 const semanticExternalSymbols = Object.freeze([
+    sigmaFunctordSection,
     category,
     decodeOwner,
     objectClassifier,

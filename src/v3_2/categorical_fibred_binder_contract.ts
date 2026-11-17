@@ -7,7 +7,7 @@
  */
 
 export const CORE_CATEGORICAL_FIBRED_BINDER_CONTRACT_REVISION =
-    'FIBRED-BINDER-1-DIRECT-NESTED-CONTRACT-1' as const;
+    'FIBRED-BINDER-1-EXPLICIT-SECTION-CONTRACT-2' as const;
 
 const deepFreeze = <T>(value: T): T => {
     if (
@@ -57,7 +57,7 @@ export const CORE_CATEGORICAL_FIBRED_BINDER_CONTRACT = deepFreeze({
         direct: 'Functord_cat(E,D)',
         nested:
             'Pi_cat(Sigma_cat(E),Sigma_proj1_pullback_catd(E,D))',
-        proofTimeRelation: 'active-sigma-pi-uncurrying-unification',
+        proofTimeRelation: 'distinct-classifiers-with-forward-section-map',
         runtimeRelation: 'intentionally-not-equal',
         preserveElaboratedPresentation: true
     },
@@ -71,16 +71,14 @@ export const CORE_CATEGORICAL_FIBRED_BINDER_CONTRACT = deepFreeze({
             'id_funcd',
             'comp_fapp0'
         ],
-        proofRules: [
-            'sigma-pi-uncurrying'
-        ],
+        proofRules: [],
         runtimeRules: [
             'displayed-functor-composition-point-projection',
             'functor-composition-object-projection',
             'cartesian-coefficient-composition-projection'
         ],
         genericRepresentation:
-            'SCALE-STRESS-2A source-ordered declaration/proof fragment'
+            'SCALE-STRESS-2A declarations without the retired classifier comparison'
     },
     semanticDelta: {
         newLambdapiOwners: 0,
@@ -122,7 +120,7 @@ export function validateCoreCategoricalFibredBinderContract(): void {
         contract.surface.callbackStoredAfterConstruction ||
         contract.surface.primitiveCoreBinderModeAdded ||
         contract.classifierPresentations.proofTimeRelation !==
-            'active-sigma-pi-uncurrying-unification' ||
+            'distinct-classifiers-with-forward-section-map' ||
         contract.classifierPresentations.runtimeRelation !==
             'intentionally-not-equal' ||
         contract.supportedBodies.map(body => body.id).join(',') !==

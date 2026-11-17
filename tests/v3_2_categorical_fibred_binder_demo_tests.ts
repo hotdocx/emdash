@@ -41,7 +41,7 @@ describe('TypeScript v3.2 fibred binder demo', () => {
                 result.classifierCompatibility.proofTime,
                 result.classifierCompatibility.runtime
             ],
-            ['solved', 'not-equal']
+            ['stuck', 'not-equal']
         );
         assert.equal(
             result.newLambdapiMathematicalOwnerOrRule,
@@ -63,7 +63,7 @@ describe('TypeScript v3.2 fibred binder demo', () => {
         );
         assert.match(
             output,
-            /proof-time comparison: solved/u
+            /proof-time comparison: stuck \(use the explicit forward section map\)/u
         );
         assert.match(
             output,

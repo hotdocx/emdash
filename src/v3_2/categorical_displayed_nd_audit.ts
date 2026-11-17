@@ -374,7 +374,7 @@ Readonly<{
     directOrdinaryRuntime: 'not-equal';
     directOrdinaryProofTime: 'solved';
     directOrdinaryObjectRuntime: 'equal';
-    directSigmaPiRuntime: 'equal';
+    directSigmaPiRuntime: 'not-equal';
 }> {
     const emdash = new CoreCategoricalProgram({
         sourceFile: '<displayed-nd-0a-audit>',
@@ -437,7 +437,7 @@ Readonly<{
         compatibility.directOrdinaryRuntime.status !== 'not-equal' ||
         compatibility.directOrdinaryProofTime.status !== 'solved' ||
         compatibility.directOrdinaryObjectRuntime.status !== 'equal' ||
-        compatibility.directSigmaPiRuntime.status !== 'equal'
+        compatibility.directSigmaPiRuntime.status !== 'not-equal'
     ) {
         throw new CoreCategoricalDisplayedNdAuditError(
             'DISPLAYED_ND_AUDIT_AUTHORITY_DRIFT',
@@ -453,7 +453,7 @@ Readonly<{
         directOrdinaryRuntime: 'not-equal',
         directOrdinaryProofTime: 'solved',
         directOrdinaryObjectRuntime: 'equal',
-        directSigmaPiRuntime: 'equal'
+        directSigmaPiRuntime: 'not-equal'
     });
 }
 

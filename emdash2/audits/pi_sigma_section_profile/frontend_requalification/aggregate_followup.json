@@ -1,0 +1,174 @@
+{
+  "status": "focused dispositions pass; corrected aggregate had no assertion failure but hit 2GiB V8 heap; unchanged-input 3GiB replay running",
+  "initialAggregate": "aggregate_initial.json",
+  "sourceReview": "additional_source_review.json",
+  "sourceDeclarationRows": 55,
+  "sourceDisposition": "55 complete selected declarations/inductive commands unchanged from f0e22340; three selected runtime fragments still match. The historical ND acquisition and other ancestor pins remain unchanged.",
+  "currentCanonicalExportSha256": "ecd5bee18b51f634a77d981ebc6d64ff4e90d3120e1d543e94f469b68d716d58",
+  "reviewProviderDisposition": "v2-v4 historical reviews validate their frozen SCALE-STRESS-2A provider metadata; current transitivity transfers five checked definitions with no inherited Sigma/Pi proof and an explicit forward-section result. No operational equality argument is added.",
+  "nativeReceipts": [
+    {
+      "id": "20261117T162517Z-d39593d2f0c546c2a107608dc0194a59",
+      "outcome": "passed-fresh",
+      "inputs": {
+        "emdash3_2.lp": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "emdash3_2.lpo": "51c5cd96c05e3b17470c7b4ef8fa19fee1e3d5600351db292c9bf5eaf8fb13e6",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "tmp/elab0-9OIXzw/probe.lp": "cc46a3432e75677c9f3c68a13c67e75118a20cc3542b0f8276a45e35d443b825"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 30000
+      },
+      "checker": {
+        "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
+        "sha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+        "version": "dev-3.0.0-90-gdb4f7809-dirty"
+      },
+      "wallSeconds": 7.549905246007256,
+      "childrenMaxRssKiB": 432184,
+      "log": "logs/check-runs/20261117T162517Z-d39593d2f0c546c2a107608dc0194a59.log",
+      "logSha256": "331660d8289f50b52c0bfde4c03abde538d2e046fe78c1ad3447870aa7f5446f",
+      "assertionCount": 32
+    },
+    {
+      "id": "20261117T162558Z-3a40636e81c14420a6724049a8764883",
+      "outcome": "passed-fresh",
+      "inputs": {
+        "emdash3_2.lp": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "emdash3_2.lpo": "51c5cd96c05e3b17470c7b4ef8fa19fee1e3d5600351db292c9bf5eaf8fb13e6",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "tmp/elab0-7VtIee/probe.lp": "6d1f3cedc05274e4428fc1e51d26c912481e9d3d3ab5f1504f9cd3a9d2fdbc90"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 60000
+      },
+      "checker": {
+        "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
+        "sha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+        "version": "dev-3.0.0-90-gdb4f7809-dirty"
+      },
+      "wallSeconds": 23.954104517004453,
+      "childrenMaxRssKiB": 435072,
+      "log": "logs/check-runs/20261117T162558Z-3a40636e81c14420a6724049a8764883.log",
+      "logSha256": "965c0c718261b23d79365a0f00ef87b2151b23eee46546553c80be56637d756a",
+      "assertionCount": 8
+    },
+    {
+      "id": "20261117T162823Z-b8e298abfc1c457884038bab135c96da",
+      "outcome": "passed-fresh",
+      "inputs": {
+        "emdash3_2.lp": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "emdash3_2.lpo": "51c5cd96c05e3b17470c7b4ef8fa19fee1e3d5600351db292c9bf5eaf8fb13e6",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "tmp/elab0-aENO97/probe.lp": "1eb9b58e429fffba500a5d42caa3431c62e7555585174da1f7e224c6e16852c0"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 60000
+      },
+      "checker": {
+        "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
+        "sha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+        "version": "dev-3.0.0-90-gdb4f7809-dirty"
+      },
+      "wallSeconds": 7.759389030979946,
+      "childrenMaxRssKiB": 444072,
+      "log": "logs/check-runs/20261117T162823Z-b8e298abfc1c457884038bab135c96da.log",
+      "logSha256": "4054705fd18ae1065e46697413fad0bc29b856de270213e41cc0676d5e9502b3",
+      "assertionCount": 21
+    }
+  ],
+  "nativeAssertionCount": 61,
+  "focusedResults": [
+    {
+      "log": "emdash2/logs/pi-sigma-frontend-followup-focused-20261117.out",
+      "passed": 72,
+      "failed": 1,
+      "skipped": 2,
+      "remainingFailure": "The revision-label assertion was subsequently corrected and passed in pi-sigma-frontend-final-labels-20261117.out."
+    },
+    {
+      "log": "emdash2/logs/pi-sigma-frontend-followup-bindings-20261117.out",
+      "passed": 72,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "runnerCorrection": {
+    "reason": "The oversized-source negative intentionally creates a sparse file of 64 MiB + 1 byte; the first parent file cap was exactly 64 MiB.",
+    "nodeFileLimitMiB": 128,
+    "lambdapiFileLimitMiB": 64,
+    "repositoryDefaultsChanged": false
+  },
+  "articleBindingReview": {
+    "baseline": "f8af1fca",
+    "baselineSha256": "c9b44fda0e2d8083d39e2926896ee45ecd54a2beaf26c7014acedeb4e38d5059",
+    "currentSha256": "3fa9987c94fd24586b4b2b19accd18f8223dccc47d209c9078799cfcb8fefdf9",
+    "diagramBodiesUnchanged": true,
+    "diagramSha256": [
+      "b016711b4db44a81918cc52a57a3bcc340f2430a6a8a885c588f93bf8e791d4a",
+      "14f16531b434076cc64f29cd2dd3bc3a25f20b705b81f6c8eef5172b1ebed496"
+    ],
+    "proofSourceSha256": "1f06e96e8230008e4d25952e8920ac9d43a2da5d4c5ad6a152b7772e81a22565",
+    "articleTextChangedInThisSlice": false
+  },
+  "notClaimed": [
+    "initial aggregate green",
+    "final shared gate completed",
+    "full formal CI completed"
+  ],
+  "browserReviewer": {
+    "log": "emdash2/logs/pi-sigma-frontend-browser-reviewer-typed-20261117.out",
+    "passed": 11,
+    "failed": 0,
+    "disposition": "Cartesian joint-application and exchange fixtures; fixed-inner evaluation remains ordinary."
+  },
+  "finalGateLog": "emdash2/logs/pi-sigma-frontend-check-ts-3g-20261117.out",
+  "heapBoundary": "aggregate_heap_boundary.json",
+  "checkpointBoundary": "Source-reviewed repair and green affected consumers only; aggregate replay remains active, no full frontend/goal closure claimed."
+}

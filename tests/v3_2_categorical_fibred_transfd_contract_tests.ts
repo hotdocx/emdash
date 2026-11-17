@@ -62,7 +62,7 @@ describe(
             );
             assert.equal(
                 presentations.sigmaPiRuntimeRelation,
-                'active-next-hom-and-sigma-uncurrying-reduction'
+                'distinct-section-hom-with-forward-functor-action'
             );
         });
 

@@ -8987,8 +8987,9 @@ export class CoreCategoricalProgram {
     }
 
     /**
-     * Execute the active proof-only Sigma/Pi uncurrying comparison while
-     * retaining the negative runtime comparison.
+     * Compare the direct displayed-map and Sigma-section classifiers.
+     * They remain distinct; use the explicit forward section constructor
+     * for a value, rather than retyping either whole category.
      */
     displayedFunctorClassifierCompatibility(
         sourceValue: CoreCategoricalDisplayedFamily,

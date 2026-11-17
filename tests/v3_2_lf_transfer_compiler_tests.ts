@@ -814,7 +814,7 @@ describe('SCALE-0C reviewed continuation migration', () => {
         assert.equal(
             CORE_DIRECTED_CONTINUATION_TRANSFER_MODULE.canonicalExport
                 ?.sha256,
-            'sha256:5fe27c717a83f950431cf61a806a493499f3b03635310c63dcf3c9b751c327cd'
+            'sha256:ecd5bee18b51f634a77d981ebc6d64ff4e90d3120e1d543e94f469b68d716d58'
         );
     });
 

@@ -78,7 +78,6 @@ describe(
                 evidence.dependentPrerequisites,
                 [
                     'sigma-projection-pullback',
-                    'sigma-pi-uncurrying-proof',
                     'displayed-identity'
                 ]
             );
@@ -193,7 +192,6 @@ describe(
                 evidence.dependentPrerequisites,
                 [
                     'sigma-projection-pullback',
-                    'sigma-pi-uncurrying-proof',
                     'generic-category-composition',
                     'displayed-hom-classifier-reduction'
                 ]
@@ -236,12 +234,9 @@ describe(
                     E,
                     D
                 );
-            assert.equal(compatibility.proofTime.status, 'solved');
+            assert.equal(compatibility.proofTime.status, 'stuck');
             assert.equal(compatibility.runtime.status, 'not-equal');
-            assert.equal(
-                compatibility.proofTime.ruleApplications[0]?.ruleId,
-                'stress.sigma-pi.uncurrying'
-            );
+            assert.deepEqual(compatibility.proofTime.ruleApplications, []);
             assert.match(
                 compatibility.explicitDirectClassifier,
                 /displayed-functor-category/u

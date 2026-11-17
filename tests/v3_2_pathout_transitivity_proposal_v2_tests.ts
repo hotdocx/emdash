@@ -6,9 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it } from 'node:test';
-import {
-    CORE_CATEGORICAL_FIBRED_BINDER_TRANSFER_BOUNDARY
-} from '../src/v3_2/categorical_fibred_binder_transfer';
+import { CORE_LF_SCALE_STRESS_2A_MODULE } from '../src/v3_2/scale_stress_2_representation';
 import {
     CORE_PATHOUT_TRANSITIVITY_1E_PROPOSAL
 } from '../src/v3_2/pathout_transitivity_proposal';
@@ -156,7 +154,7 @@ describe('PATHOUT-LIBRARY-TRANSITIVITY-1E corrected proposal v2', () => {
         );
     });
 
-    it('reuses one inherited proof provider without runtime collapse', () => {
+    it('records the historical proof provider without activating it', () => {
         const implementation = CORE_PATHOUT_TRANSITIVITY_1E_PROPOSAL_V2
             .exactImplementation;
         const provider = implementation.inheritedProofProviders[0];
@@ -166,7 +164,7 @@ describe('PATHOUT-LIBRARY-TRANSITIVITY-1E corrected proposal v2', () => {
         assert.equal(provider?.recheckAgainstDescendantEnvironment, true);
         assert.equal(provider?.runtimeClassifierCollapseAuthorized, false);
         assert.deepEqual(
-            CORE_CATEGORICAL_FIBRED_BINDER_TRANSFER_BOUNDARY.proofRuleIds,
+            CORE_LF_SCALE_STRESS_2A_MODULE.proofRules.map(rule => rule.id),
             ['stress.sigma-pi.uncurrying']
         );
     });

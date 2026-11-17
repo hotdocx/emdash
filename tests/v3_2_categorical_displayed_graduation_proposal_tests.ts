@@ -215,7 +215,7 @@ describe(
                 status: 'displayed-chain-1a-generic-transfer',
                 genericTransferDeclarations: 5,
                 prerequisiteRuntimeRules: 5,
-                newMathematicalOwners: 1,
+                newMathematicalOwners: 0,
                 newMathematicalRuntimeRules: 5,
                 objectLevelRules: 1,
                 structuredArrowOrBaseActionRules: 4,

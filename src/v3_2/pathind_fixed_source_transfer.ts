@@ -72,7 +72,6 @@ import {
     CORE_PATHOUT_FOUNDATION_1B_PREREQUISITE_LINKAGE,
     CORE_PATHOUT_FOUNDATION_1B_REVISION,
     CORE_PATHOUT_FOUNDATION_1B_SYMBOLS,
-    CORE_PATHOUT_FOUNDATION_SOURCE_SHA256,
     CorePathoutFoundation1bCompilation,
     compileCorePathoutFoundation1bTransfer
 } from './pathout_foundation_transfer';
@@ -84,6 +83,10 @@ const MODULE_ID = 'emdash.emdash3_2';
 
 export const CORE_PATHIND_FIXED_SOURCE_1C_REVISION =
     'PATHIND-FIXED-SOURCE-NATIVE-CART-2' as const;
+
+// Fixed-source requalification does not refresh the ancestor PathOut profile.
+export const CORE_PATHIND_FIXED_SOURCE_1C_SOURCE_SHA256 =
+    'sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427';
 
 const category =
     coreDirectedContinuationTransferSymbol('category-universe');
@@ -131,6 +134,7 @@ const sectionCategory = symbol('Pi_cat');
 const sectionCategoryFunctor = symbol('Pi_func');
 const objectFunctor = symbol('Obj_func');
 const sigmaProjectionPullback = symbol('Sigma_proj1_pullback_catd');
+const sigmaFunctordSection = symbol('sigma_functord_sec');
 
 const {
     identityArrow,
@@ -1110,13 +1114,12 @@ const pathInductionSigmaPullbackRule =
             motive,
             u
         )),
-        right: builder.template(strictCovarianceAt(
-            builder,
-            Z,
-            D,
-            x,
-            u
-        )),
+        right: builder.template(globalCall(builder, sigmaFunctordSection, [
+            { plicity: 'implicit', value: Z },
+            { plicity: 'implicit', value: representableFamilyAt(builder, Z, x) },
+            { plicity: 'implicit', value: D },
+            { plicity: 'explicit', value: strictCovarianceAt(builder, Z, D, x, u) }
+        ])),
         provenance: source(
             'rule @path_ind_sec $Z $x ' +
                 '(@Sigma_proj1_pullback_catd $Z (@Rep_catd $Z $x) $D) ' +
@@ -1456,7 +1459,7 @@ CoreLfModuleSpec = createCoreLfModuleSpec({
     moduleId: MODULE_ID,
     fragmentId: 'pathind-fixed-source-1c-trusted',
     authorityPath: 'emdash2/emdash3_2.lp',
-    sourceSha256: CORE_PATHOUT_FOUNDATION_SOURCE_SHA256,
+    sourceSha256: CORE_PATHIND_FIXED_SOURCE_1C_SOURCE_SHA256,
     dependencies: [],
     externalSymbols: trustedExternalSymbols.map(target => ({
         symbol: target,
@@ -1511,6 +1514,7 @@ const runtimeExternalSymbols = Object.freeze([
     pathoutObject,
     pathoutReflexiveArrow,
     sigmaProjectionPullback,
+    sigmaFunctordSection,
     covariantFibreAction,
     ...trustedDeclarations.map(declaration => declaration.symbol)
 ]);
@@ -1521,7 +1525,7 @@ CoreLfModuleSpec = createCoreLfModuleSpec({
     moduleId: MODULE_ID,
     fragmentId: 'pathind-fixed-source-1c-runtime',
     authorityPath: 'emdash2/emdash3_2.lp',
-    sourceSha256: CORE_PATHOUT_FOUNDATION_SOURCE_SHA256,
+    sourceSha256: CORE_PATHIND_FIXED_SOURCE_1C_SOURCE_SHA256,
     dependencies: [],
     externalSymbols: runtimeExternalSymbols.map(target => ({
         symbol: target,
@@ -1592,7 +1596,7 @@ CoreLfModuleSpec = createCoreLfModuleSpec({
     moduleId: MODULE_ID,
     fragmentId: 'pathind-fixed-source-1c-library',
     authorityPath: 'emdash2/emdash3_2.lp',
-    sourceSha256: CORE_PATHOUT_FOUNDATION_SOURCE_SHA256,
+    sourceSha256: CORE_PATHIND_FIXED_SOURCE_1C_SOURCE_SHA256,
     dependencies: [],
     externalSymbols: libraryExternalSymbols.map(target => ({
         symbol: target,

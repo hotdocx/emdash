@@ -487,7 +487,7 @@ describe('DISPLAYED-ND-1A recursive displayed coherence', () => {
                 .declarationCount,
             7
         );
-        assert.equal(transfer.runtime.rules.length, 21);
+        assert.equal(transfer.runtime.rules.length, 19);
         assert.deepEqual(CORE_CATEGORICAL_FIBRED_TRANSFD_TRANSFER_BOUNDARY.inheritedDeclarationNames,['id']);
         assert.equal(
             CORE_CATEGORICAL_FIBRED_TRANSFD_TRANSFER_BOUNDARY

@@ -65,13 +65,13 @@ export const CORE_CATEGORICAL_FIBRED_TRANSFD_CONTRACT = deepFreeze({
             'Hom_cat(Transf_cat(K,Cat_cart,E,D),FF,GG)',
         sigmaPiNextHom:
             'Hom_cat(Pi_cat(Sigma_cat(E),' +
-            'Sigma_proj1_pullback_catd(E,D)),FF,GG)',
+            'Sigma_proj1_pullback_catd(E,D)),sigma_functord_sec(FF),sigma_functord_sec(GG))',
         directOrdinaryCategoryRelation:
             'active-direct-second-hom-proof-rule',
         directOrdinaryRuntimeRelation:
             'category-not-equal-object-classifiers-equal',
         sigmaPiRuntimeRelation:
-            'active-next-hom-and-sigma-uncurrying-reduction',
+            'distinct-section-hom-with-forward-functor-action',
         preserveElaboratedPresentation: true
     },
     transferredExistingAuthority: {
@@ -91,8 +91,6 @@ export const CORE_CATEGORICAL_FIBRED_TRANSFD_CONTRACT = deepFreeze({
                 'Obj(Hom_cat(Transf_cat(K,Cat_cart,E,D),FF,GG))',
             'Hom_cat(Pi_cat(E),s,t) -> ' +
                 'Transfd_cat(Const_catd(K,Terminal_cat),E,s,t)',
-            'Sigma/Pi object-classifier uncurrying join',
-            'Sigma/Pi next-hom uncurrying',
             'displayed component of vertical composition, direct facade',
             'displayed component of vertical composition, ordinary facade'
         ],

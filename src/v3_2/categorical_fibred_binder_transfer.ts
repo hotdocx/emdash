@@ -1,10 +1,10 @@
 /**
  * FIBRED-BINDER-1 transfer closure for direct displayed-functor abstraction.
  *
- * The exact SCALE-STRESS-2A Catd/Sigma-projection declarations and
- * Sigma/Pi proof rule are compiled unchanged on top of FIBRED-STRUCTURE-1A.
- * This promotes no new mathematical declaration or rule: it reuses the
- * already-active authority in the first root-only usability consumer.
+ * The Catd/Sigma-projection declarations are reused on top of
+ * FIBRED-STRUCTURE-1A. The historical SCALE-STRESS-2A category comparison is
+ * not installed: displayed maps enter the broader Sigma section category
+ * through its explicit forward constructor.
  */
 
 import {
@@ -13,7 +13,6 @@ import {
 } from './categorical_fibred_binder_contract';
 import {
     CoreCategoricalFibredStructureCompilation,
-    CORE_CATEGORICAL_FIBRED_STRUCTURE_SOURCE_SHA256,
     compileCoreCategoricalFibredStructureTransfer
 } from './categorical_fibred_structure_transfer';
 import {
@@ -23,11 +22,13 @@ import {
     CORE_DIRECTED_1A_PRIMITIVE_NAMES
 } from './directed_1a';
 import {
+    CORE_DIRECTED_CONTINUATION_TRANSFER_LINKAGE,
     coreDirectedContinuationTransferSymbol
 } from './directed_continuation_transfer';
 import {
     KernelExpression,
     Provenance,
+    binderMode,
     kernelApplication,
     kernelCall,
     kernelFree
@@ -41,6 +42,8 @@ import {
     CoreLfTransferPolicyOverlay,
     CoreLfTransferRuntimeRule,
     CoreLfTransferScopedBuilder,
+    coreLfQualifiedSymbol,
+    coreLfTransferAbsentBody,
     createCoreLfModuleSpec,
     createCoreLfTransferPolicyOverlay
 } from './lf_transfer';
@@ -50,7 +53,9 @@ import {
 import {
     CoreLfCompiledMixedModule,
     CoreLfMixedProofPhase,
-    compileCoreLfMixedPhases
+    compileCoreLfMixedPhases,
+    createCoreLfMixedDeclarationLinkage,
+    planCoreLfMixedPhases
 } from './lf_transfer_mixed';
 import {
     CoreLfCompiledProofProgram,
@@ -66,11 +71,16 @@ import {
 import {
     CORE_LF_SCALE_STRESS_2A_LINKAGE,
     CORE_LF_SCALE_STRESS_2A_MODULE,
+    CORE_LF_SCALE_STRESS_2A_POLICY,
     CORE_LF_SCALE_STRESS_2A_PLAN
 } from './scale_stress_2_representation';
 
 export const CORE_CATEGORICAL_FIBRED_BINDER_TRANSFER_REVISION =
-    'FIBRED-BINDER-1-EXISTING-SIGMA-PI-CLOSURE-1' as const;
+    'FIBRED-BINDER-1-EXPLICIT-SIGMA-SECTION-2' as const;
+
+// Qualified selected commands; ancestor profiles keep their independent pins.
+export const CORE_CATEGORICAL_FIBRED_BINDER_SOURCE_SHA256 =
+    'sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427';
 
 const MODULE_ID = 'emdash.emdash3_2';
 
@@ -359,7 +369,7 @@ CoreLfModuleSpec = createCoreLfModuleSpec({
     fragmentId: 'fibred-binder-1-pointwise-composition-runtime',
     authorityPath: 'emdash2/emdash3_2.lp',
     sourceSha256:
-        CORE_CATEGORICAL_FIBRED_STRUCTURE_SOURCE_SHA256,
+        CORE_CATEGORICAL_FIBRED_BINDER_SOURCE_SHA256,
     dependencies: [],
     externalSymbols: [
         category,
@@ -408,6 +418,87 @@ CoreLfTransferPolicyOverlay = createCoreLfTransferPolicyOverlay(
 
 const sigmaProjectionPullback =
     CORE_LF_SCALE_STRESS_2A_MODULE.declarations[1].symbol;
+const sigmaCategory = coreDirectedContinuationTransferSymbol('sigma-category');
+const sectionCategory = coreDirectedContinuationTransferSymbol('section-category');
+const sigmaSection = coreLfQualifiedSymbol(MODULE_ID, 'sigma_functord_sec');
+const sigmaSectionFunctor = coreLfQualifiedSymbol(MODULE_ID, 'sigma_functord_sec_func');
+const implicitMode = binderMode('implicit', 'functorial');
+const explicitMode = binderMode('explicit', 'functorial');
+
+const forwardClassifiers = (
+    b: CoreLfTransferScopedBuilder,
+    K: CoreLfTransferBuilderExpression,
+    R: CoreLfTransferBuilderExpression,
+    D: CoreLfTransferBuilderExpression
+) => ({
+    direct: globalCall(b, displayedFunctorCategory, [
+        { plicity: 'implicit', value: K },
+        { plicity: 'explicit', value: R },
+        { plicity: 'explicit', value: D }
+    ]),
+    section: globalCall(b, sectionCategory, [
+        { plicity: 'implicit', value: globalCall(b, sigmaCategory, [
+            { plicity: 'implicit', value: K },
+            { plicity: 'explicit', value: R }
+        ]) },
+        { plicity: 'explicit', value: globalCall(b, sigmaProjectionPullback, [
+            { plicity: 'implicit', value: K },
+            { plicity: 'explicit', value: R },
+            { plicity: 'explicit', value: D }
+        ]) }
+    ])
+});
+
+const forwardType = (whole: boolean) => {
+    const b = new CoreLfTransferScopedBuilder();
+    return b.term(b.pi('K', b.global(category), K =>
+        b.pi('R', displayedFamilyType(b, K), R =>
+            b.pi('D', displayedFamilyType(b, K), D => {
+                const { direct, section } = forwardClassifiers(b, K, R, D);
+                return whole ? functorType(b, direct, section)
+                    : b.pi('FF', objectType(b, direct),
+                        () => objectType(b, section), explicitMode);
+            }, implicitMode), implicitMode), implicitMode));
+};
+
+const forwardApply = (
+    b: CoreLfTransferScopedBuilder,
+    K: CoreLfTransferBuilderExpression,
+    R: CoreLfTransferBuilderExpression,
+    D: CoreLfTransferBuilderExpression,
+    FF?: CoreLfTransferBuilderExpression
+) => globalCall(b, FF === undefined ? sigmaSectionFunctor : sigmaSection, [
+    { plicity: 'implicit', value: K },
+    { plicity: 'implicit', value: R },
+    { plicity: 'implicit', value: D },
+    ...(FF === undefined ? [] : [{ plicity: 'explicit' as const, value: FF }])
+]);
+
+const forwardObjectRule = (): CoreLfTransferRuntimeRule => {
+    const b = new CoreLfTransferScopedBuilder();
+    const K = b.capture('K'), R = b.capture('R'), D = b.capture('D'), FF = b.capture('FF');
+    const { direct, section } = forwardClassifiers(b, K, R, D);
+    return {
+        order: 4,
+        id: 'categorical.sigma-section.forward-object',
+        groupId: 'categorical.sigma-section.forward-object',
+        clauseOrder: 0,
+        sourceOwner: functorObject,
+        variables: [
+            { name: 'K', type: b.template(b.global(category)) },
+            { name: 'R', type: b.template(displayedFamilyType(b, K)) },
+            { name: 'D', type: b.template(displayedFamilyType(b, K)) },
+            { name: 'FF', type: b.template(objectType(b, direct)) }
+        ],
+        left: b.pattern(fapp0At(b, b.wildcard(direct), b.wildcard(section),
+            forwardApply(b, K, R, D), FF)),
+        right: b.template(forwardApply(b, K, R, D, FF)),
+        provenance: {
+            authorityPath: 'emdash2/emdash3_2.lp',
+            sourceFragment: 'rule @fapp0 _ _ (@sigma_functord_sec_func $K $R $D) $FF ↪ @sigma_functord_sec $K $R $D $FF;'
+        }
+    };
+};
 
 const localCoreName = (
     symbol: typeof sigmaProjectionPullback
@@ -432,7 +523,9 @@ Object.freeze({
         CORE_LF_SCALE_STRESS_2A_MODULE.declarations[0].symbol
     ),
     sigmaProjectionPullback:
-        localCoreName(sigmaProjectionPullback)
+        localCoreName(sigmaProjectionPullback),
+    sigmaFunctordSection: 'emdash_v3_2_displayed_chain_1a_sigma_functord_sec',
+    sigmaFunctordSectionFunctor: 'emdash_v3_2_fibred_binder_sigma_functord_sec_func'
 });
 
 const proofPhase = CORE_LF_SCALE_STRESS_2A_PLAN.phases.find(
@@ -446,6 +539,85 @@ if (proofPhase === undefined) {
         'FIBRED-BINDER-1 lost the SCALE-STRESS-2A proof phase'
     );
 }
+
+// Retain the historical stress program only in its isolated test. The active
+// closure reuses its declarations and has no Sigma/Pi classifier equality.
+const activeModule = createCoreLfModuleSpec({
+    ...CORE_LF_SCALE_STRESS_2A_MODULE,
+    revision: CORE_CATEGORICAL_FIBRED_BINDER_TRANSFER_REVISION,
+    fragmentId: 'categorical-fibred-binder-forward-section',
+    sourceSha256: CORE_CATEGORICAL_FIBRED_BINDER_SOURCE_SHA256,
+    externalSymbols: [
+        ...CORE_LF_SCALE_STRESS_2A_MODULE.externalSymbols,
+        ...[functorClassifier, functorObject].map(symbol => ({
+            symbol, availability: 'earlier-fragment' as const
+        }))
+    ],
+    declarations: [
+        ...CORE_LF_SCALE_STRESS_2A_MODULE.declarations,
+        ...[sigmaSection, sigmaSectionFunctor].map((symbol, i) => ({
+            order: i + 2,
+            symbol,
+            type: forwardType(i === 1),
+            body: coreLfTransferAbsentBody(),
+            modifiers: { visibility: 'public' as const, rigidity: 'injective' as const,
+                sourceOpacity: 'opaque' as const },
+            provenance: { authorityPath: 'emdash2/emdash3_2.lp',
+                sourceFragment: `injective symbol ${symbol.name} [K : Cat]` }
+        }))
+    ],
+    proofRules: [],
+    runtimeRules: [forwardObjectRule()]
+});
+const activePolicy = createCoreLfTransferPolicyOverlay(activeModule, {
+    revision: 'FIBRED-BINDER-1-EXPLICIT-SIGMA-SECTION-POLICY-2',
+    moduleRevision: activeModule.revision,
+    entries: [
+        ...CORE_LF_SCALE_STRESS_2A_POLICY.entries.filter(
+            entry => entry.target.kind !== 'proof-rule'
+        ),
+        ...[sigmaSection, sigmaSectionFunctor].map((symbol, i) => ({
+            order: i + 2, target: { kind: 'declaration' as const, symbol },
+            policy: 'opaque-signature' as const,
+            evidence: 'Existing native forward section owner, without classifier retyping'
+        })),
+        { order: 4, target: { kind: 'runtime-rule' as const,
+            id: 'categorical.sigma-section.forward-object' },
+        policy: 'runtime-rewrite' as const, evidence: 'Existing whole forward functor object projection' }
+    ]
+});
+const activePlan = planCoreLfMixedPhases(activeModule, activePolicy);
+export const CORE_CATEGORICAL_FIBRED_BINDER_FORWARD_LINKAGE =
+    createCoreLfMixedDeclarationLinkage(activePlan, {
+        revision: 'FIBRED-BINDER-1-FORWARD-SECTION-LINKAGE-2',
+        moduleRevision: activeModule.revision,
+        entries: [
+            ...CORE_LF_SCALE_STRESS_2A_LINKAGE.entries,
+            ...[functorClassifier, functorObject].map(symbol => {
+                const link = CORE_DIRECTED_CONTINUATION_TRANSFER_LINKAGE.entries.find(
+                    entry => entry.symbol.moduleId === symbol.moduleId && entry.symbol.name === symbol.name);
+                if (!link) throw new Error(`Missing forward section dependency ${symbol.name}`);
+                return link;
+            }),
+            { symbol: sigmaSection, kind: 'free-declaration' as const,
+                coreName: CORE_CATEGORICAL_FIBRED_BINDER_CORE_NAMES.sigmaFunctordSection,
+                backendName: sigmaSection.name },
+            { symbol: sigmaSectionFunctor, kind: 'free-declaration' as const,
+                coreName: CORE_CATEGORICAL_FIBRED_BINDER_CORE_NAMES.sigmaFunctordSectionFunctor,
+                backendName: sigmaSectionFunctor.name }
+        ].map((entry, order) => ({ ...entry, order }))
+    });
+const emptyProofModule = createCoreLfModuleSpec({
+    ...proofPhase.module,
+    revision: 'FIBRED-BINDER-1-NO-CLASSIFIER-EQUALITY-2',
+    sourceSha256: CORE_CATEGORICAL_FIBRED_BINDER_SOURCE_SHA256,
+    proofRules: []
+});
+const emptyProofPolicy = createCoreLfTransferPolicyOverlay(emptyProofModule, {
+    revision: 'FIBRED-BINDER-1-NO-CLASSIFIER-EQUALITY-POLICY-2',
+    moduleRevision: emptyProofModule.revision,
+    entries: []
+});
 
 export interface CoreCategoricalFibredBinderClassifiers {
     readonly direct: KernelExpression;
@@ -520,23 +692,24 @@ Object.freeze({
         'SCALE-STRESS-2A-REPRESENTATION-1',
     declarationNames: Object.freeze([
         'Catd',
-        'Sigma_proj1_pullback_catd'
+        'Sigma_proj1_pullback_catd',
+        'sigma_functord_sec',
+        'sigma_functord_sec_func'
     ]),
-    proofRuleIds: Object.freeze([
-        'stress.sigma-pi.uncurrying'
-    ]),
-    declarationCount: 2,
-    proofRuleCount: 1,
-    runtimeRuleCount: 2,
+    proofRuleIds: Object.freeze([] as string[]),
+    declarationCount: 4,
+    proofRuleCount: 0,
+    runtimeRuleCount: 3,
     inheritedRuntimeRuleIds: Object.freeze(['categorical.composition.object.delta']),
     transferredRuntimeRuleIds: Object.freeze([
         'categorical.displayed-functor-composition.point',
-        'categorical.family-coefficient.composition'
+        'categorical.family-coefficient.composition',
+        'categorical.sigma-section.forward-object'
     ]),
     newMathematicalOwnerCount: 0,
     newMathematicalRuntimeRuleCount: 0,
     newMathematicalProofRuleCount: 0,
-    proofTimeComparisonInstalled: true,
+    proofTimeComparisonInstalled: false,
     runtimeClassifierCollapseInstalled: false,
     doesNotProvide: Object.freeze([
         'new-kernel-owner-or-rule',
@@ -579,11 +752,11 @@ CoreCategoricalFibredBinderCompilation {
         }
     );
     const mixed = compileCoreLfMixedPhases(
-        CORE_LF_SCALE_STRESS_2A_PLAN,
-        CORE_LF_SCALE_STRESS_2A_LINKAGE,
+        activePlan,
+        CORE_CATEGORICAL_FIBRED_BINDER_FORWARD_LINKAGE,
         {
             initialDeclarations: prerequisite.declarationContext,
-            initialCheckingRuntime: runtimeFragment.runtime
+            runtimeDependencies: [{ relation: 'earlier-fragment', fragment: runtimeFragment }]
         }
     );
     const declarationPhases = mixed.phases.filter(
@@ -591,36 +764,40 @@ CoreCategoricalFibredBinderCompilation {
     );
     const compiled =
         declarationPhases.at(-1)?.declarations;
-    const proofProgram = mixed.proofProgram;
-    if (compiled === undefined || proofProgram === undefined) {
+    if (compiled === undefined) {
         throw new Error(
             'FIBRED-BINDER-1 did not compile its declaration/proof closure'
         );
     }
+    const proofProgram = compileCoreLfProofProgram(
+        emptyProofModule, emptyProofPolicy, mixed.declarations,
+        { runtimeProgram: mixed.latestRuntime?.runtime }
+    );
+    const wholeRuntime = mixed.latestRuntime;
+    if (!wholeRuntime) throw new Error('Missing forward section runtime');
     return Object.freeze({
         prerequisite,
         mixed,
         compiled,
         declarationContext: mixed.declarations,
         proofProgram,
-        runtimeFragment,
-        runtime: runtimeFragment.localProgram,
-        composedRuntime: runtimeFragment.runtime
+        runtimeFragment: wholeRuntime,
+        runtime: wholeRuntime.localProgram,
+        composedRuntime: wholeRuntime.runtime
     });
 }
 
 /**
- * Recheck the exact proof rule in a descendant user declaration
- * environment. The qualified authority declarations still come from the
- * immutable transfer context; only user assumptions are added.
+ * Provide ordinary comparison in a descendant environment without the
+ * retired Sigma/Pi classifier equality. No proof rule is installed here.
  */
 export function compileCoreCategoricalFibredBinderProof(
     compilation: CoreCategoricalFibredBinderCompilation,
     environment: CoreLfDeclarationEnvironment
 ): CoreLfCompiledProofProgram {
     return compileCoreLfProofProgram(
-        proofPhase.module,
-        proofPhase.policy,
+        emptyProofModule,
+        emptyProofPolicy,
         {
             environment,
             declaration: symbol =>

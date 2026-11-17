@@ -8,9 +8,9 @@
  * presentation rule after the five declarations have been compiled.
  */
 
-import {
-    CORE_CATEGORICAL_FIBRED_BINDER_TRANSFER_BOUNDARY
-} from './categorical_fibred_binder_transfer';
+// This is a historical, non-authorizing proposal. Its former provider is
+// preserved in the frozen source snapshot, not in today's active binder.
+import { CORE_LF_SCALE_STRESS_2A_MODULE } from './scale_stress_2_representation';
 import {
     CORE_PATHOUT_TRANSITIVITY_1E_PROPOSAL,
     validateCorePathoutTransitivity1eProposal
@@ -295,8 +295,8 @@ export function validateCorePathoutTransitivity1eProposalV2(
         evidence.sectionComponentResidual.wholeDisplayedIdentityDeltaRequired ||
         evidence.sectionComponentResidual.genericEngineChangeRequired ||
         evidence.sectionComponentResidual.mathematicalRuleRequired ||
-        !CORE_CATEGORICAL_FIBRED_BINDER_TRANSFER_BOUNDARY.proofRuleIds
-            .includes(INHERITED_PROOF_RULE_ID)
+        !CORE_LF_SCALE_STRESS_2A_MODULE.proofRules
+            .some(rule => rule.id === INHERITED_PROOF_RULE_ID)
     ) {
         throw new CorePathoutTransitivity1eProposalV2Error(
             'PATHOUT_TRANSITIVITY_PROPOSAL_V2_AUTHORITY_DRIFT',

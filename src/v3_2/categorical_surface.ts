@@ -944,7 +944,6 @@ export type CoreCategoricalDependentApplicationPrerequisiteId =
     | 'section-object-evaluation'
     | 'displayed-identity'
     | 'sigma-projection-pullback'
-    | 'sigma-pi-uncurrying-proof'
     | 'displayed-transfor-component-capped'
     | 'displayed-transfor-higher-cell'
     | 'displayed-transfor-horizontal-action'
@@ -11124,7 +11123,6 @@ export class CoreCategoricalScopedBuilder {
                     [
                         'sigma-functord-section',
                         'sigma-projection-pullback',
-                        'sigma-pi-uncurrying-proof',
                         'sigma-first-projection',
                         'section-pullback-functor',
                         'constant-displayed-family-object'
@@ -12179,7 +12177,6 @@ export class CoreCategoricalScopedBuilder {
                 structuralPrerequisites = Object.freeze([]);
                 dependentPrerequisites = Object.freeze([
                     'sigma-projection-pullback',
-                    'sigma-pi-uncurrying-proof',
                     'sigma-first-projection',
                     'section-pullback-functor',
                     'constant-displayed-family-object'
@@ -12222,7 +12219,6 @@ export class CoreCategoricalScopedBuilder {
                     mergeDependentPrerequisites(
                         [
                             'sigma-projection-pullback',
-                            'sigma-pi-uncurrying-proof'
                         ],
                         compilation.dependentPrerequisites
                     );
@@ -13539,7 +13535,6 @@ export class CoreCategoricalScopedBuilder {
                         [
                             'sigma-functord-section',
                             'sigma-projection-pullback',
-                            'sigma-pi-uncurrying-proof',
                             'sigma-first-projection',
                             'section-pullback-functor',
                             'constant-displayed-family-object'
@@ -14813,7 +14808,6 @@ export class CoreCategoricalScopedBuilder {
             readonly CoreCategoricalDependentApplicationPrerequisiteId[] =
                 Object.freeze([
                     'sigma-projection-pullback',
-                    'sigma-pi-uncurrying-proof'
                 ]);
         if (weakeningSection !== undefined) {
             rule = 'categorical.displayed-functor-weakening';

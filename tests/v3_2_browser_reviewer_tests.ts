@@ -63,10 +63,11 @@ const directCompilation = (
             const B = program.category('review_B');
             const C = program.category('review_C');
             const functorsBC = program.functorCategory(B, C);
-            const functorsAC = program.functorCategory(A, C);
-            const H = program.functor('review_H', A, functorsBC);
+            const cartesianBC = program.cartesianFunctorCategory(B, C);
+            const cartesianAC = program.cartesianFunctorCategory(A, C);
+            const H = program.functor('review_H', A, cartesianBC);
             const K = program.functor('review_K', A, B);
-            const E = program.functor('review_E', B, functorsAC);
+            const E = program.functor('review_E', B, cartesianAC);
             const F = program.functor('review_F', A, functorsBC);
             const G = program.functor('review_G', A, B);
             const y0 = program.object('review_y0', B);
@@ -88,7 +89,7 @@ const directCompilation = (
                 return program.compile(program.lambda(
                     'x',
                     A,
-                    functorsBC,
+                    cartesianBC,
                     x => program.lambda(
                         'y',
                         B,
@@ -562,7 +563,8 @@ describe('REVIEWER-INTEGRATE-1A integrated browser entry', () => {
                 presetId: preset.id,
                 source: preset.source
             });
-            assert.equal(result.status, 'accepted');
+            assert.equal(result.status, 'accepted',
+                result.status === 'rejected' ? `${preset.id}: ${result.diagnostic.message}` : preset.id);
             if (result.status !== 'accepted') continue;
             const direct = directCompilation(preset.id);
             assert.equal(result.explicitCore, direct.explicitCore);

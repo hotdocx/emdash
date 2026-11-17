@@ -536,13 +536,12 @@ describe(
             const product = c.prerequisite, comprehension = product.prerequisite;
             const composition = comprehension.prerequisite, dependent = composition.dependent;
             const structural = dependent.structural;
-            const refs = Object.assign({},
-                structural.initialDeclarations.externalFreeReferences,
-                structural.compiled.externalFreeReferences,
-                dependent.compiled.externalFreeReferences,
-                composition.compiled.externalFreeReferences,
-                comprehension.compiled.externalFreeReferences,
-                product.compiled.externalFreeReferences, c.compiled.externalFreeReferences);
+            const modules = [structural.initialDeclarations, structural.compiled,
+                dependent.compiled, composition.compiled, comprehension.compiled,
+                product.compiled, c.compiled];
+            const refs = Object.assign({}, ...modules.flatMap(module => [
+                module.externalFreeReferences, module.externalTransparentDefinitions
+            ]));
             const fullCompiled = w.emdash.compile(full);
             const atCompiled = w.emdash.compile(fullAtP);
             const cappedCompiled = w.emdash.compile(capped);

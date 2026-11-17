@@ -49,7 +49,7 @@ export type CoreBrowserReviewerExpectedMode =
         readonly kind: 'ordinary-functor';
         readonly binderMode: 'f';
         readonly source: 'A';
-        readonly target: 'C' | 'Functor(B,C)';
+        readonly target: 'C' | 'Cart(B,C)';
     }
     | {
         readonly kind: 'term';
@@ -196,7 +196,7 @@ readonly CoreBrowserReviewerPreset[] = deepFreeze([
         },
         assumptions: [
             'A, B, C : Cat',
-            'H : Functor A (Functor_cat B C)',
+            'H : Functor A (Functor_cart_cat B C)',
             'K : Functor A B'
         ]
     },
@@ -211,11 +211,11 @@ readonly CoreBrowserReviewerPreset[] = deepFreeze([
             kind: 'ordinary-functor',
             binderMode: 'f',
             source: 'A',
-            target: 'Functor(B,C)'
+            target: 'Cart(B,C)'
         },
         assumptions: [
             'A, B, C : Cat',
-            'E : Functor B (Functor_cat A C)'
+            'E : Functor B (Functor_cart_cat A C)'
         ]
     },
     {
@@ -526,10 +526,11 @@ const createFixture = (
         const B = program.category('review_B');
         const C = program.category('review_C');
         const functorsBC = program.functorCategory(B, C);
-        const functorsAC = program.functorCategory(A, C);
-        const H = program.functor('review_H', A, functorsBC);
+        const cartesianBC = program.cartesianFunctorCategory(B, C);
+        const cartesianAC = program.cartesianFunctorCategory(A, C);
+        const H = program.functor('review_H', A, cartesianBC);
         const K = program.functor('review_K', A, B);
-        const E = program.functor('review_E', B, functorsAC);
+        const E = program.functor('review_E', B, cartesianAC);
         const F = program.functor('review_F', A, functorsBC);
         const G = program.functor('review_G', A, B);
         const y0 = program.object('review_y0', B);
@@ -560,7 +561,7 @@ const createFixture = (
                         ? {
                             kind: 'ordinary-functor' as const,
                             source: A,
-                            target: functorsBC,
+                            target: cartesianBC,
                             bodyExpected: {
                                 kind: 'ordinary-functor' as const,
                                 source: B,

@@ -68,7 +68,7 @@ const nativeTransfer = () => {
     const structural = dependent.structural;
     const modules = [structural.initialDeclarations, structural.compiled,
         dependent.compiled, composition.compiled, comprehension.compiled,
-        product.compiled, structure.compiled, binder.compiled, c.compiled];
+        product.compiled, structure.compiled, ...binder.declarationContext.modules, c.compiled];
     const references = Object.assign({}, ...modules.flatMap(module => [
         module.externalFreeReferences, module.externalTransparentDefinitions
     ]));

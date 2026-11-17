@@ -1,0 +1,321 @@
+{
+  "status": "five-second observational CPU sample during the source-identical 3GiB replay; no code changes",
+  "profileSha256": "17ce9e7a380b8688b6fd19c2f6676c77aa7d2769c13f9f8c07ef14e571c11d51",
+  "sampleCount": 4490,
+  "garbageCollectorSamples": 391,
+  "testAttribution": {
+    "v3_2_algebra_formal_freyd_native_exactness_tests.ts": 4086,
+    "(garbage collector)": 391,
+    "(program)": 8,
+    "visitMetas": 5
+  },
+  "validationStacks": [
+    [
+      {
+        "function": "(root)",
+        "source": "",
+        "profileLine": 0
+      },
+      {
+        "function": "run",
+        "source": "node:internal/test_runner/test",
+        "profileLine": 1491
+      },
+      {
+        "function": "",
+        "source": "node:internal/per_context/primordials",
+        "profileLine": 474
+      },
+      {
+        "function": "",
+        "source": "node:internal/per_context/primordials",
+        "profileLine": 477
+      },
+      {
+        "function": "arrayToSafePromiseIterable",
+        "source": "node:internal/per_context/primordials",
+        "profileLine": 459
+      },
+      {
+        "function": "",
+        "source": "node:internal/per_context/primordials",
+        "profileLine": 463
+      },
+      {
+        "function": "SafePromise",
+        "source": "node:internal/per_context/primordials",
+        "profileLine": 433
+      },
+      {
+        "function": "",
+        "source": "node:internal/per_context/primordials",
+        "profileLine": 464
+      },
+      {
+        "function": "",
+        "source": "node:internal/test_runner/test",
+        "profileLine": 1516
+      },
+      {
+        "function": "start",
+        "source": "node:internal/test_runner/test",
+        "profileLine": 978
+      },
+      {
+        "function": "run",
+        "source": "node:internal/test_runner/test",
+        "profileLine": 1043
+      },
+      {
+        "function": "runInAsyncScope",
+        "source": "node:async_hooks",
+        "profileLine": 207
+      },
+      {
+        "function": "",
+        "source": "tests/v3_2_algebra_formal_freyd_native_exactness_tests.ts",
+        "profileLine": 112
+      },
+      {
+        "function": "extend",
+        "source": "src/v3_2/lf_declarations.ts",
+        "profileLine": 219
+      },
+      {
+        "function": "validateEnvironment",
+        "source": "src/v3_2/checker.ts",
+        "profileLine": 635
+      }
+    ],
+    [
+      {
+        "function": "(root)",
+        "source": "",
+        "profileLine": 0
+      },
+      {
+        "function": "run",
+        "source": "node:internal/test_runner/test",
+        "profileLine": 1043
+      },
+      {
+        "function": "postRun",
+        "source": "node:internal/test_runner/test",
+        "profileLine": 1192
+      },
+      {
+        "function": "processPendingSubtests",
+        "source": "node:internal/test_runner/test",
+        "profileLine": 783
+      },
+      {
+        "function": "run",
+        "source": "node:internal/test_runner/test",
+        "profileLine": 1043
+      },
+      {
+        "function": "runInAsyncScope",
+        "source": "node:async_hooks",
+        "profileLine": 207
+      },
+      {
+        "function": "",
+        "source": "tests/v3_2_algebra_formal_freyd_native_exactness_tests.ts",
+        "profileLine": 138
+      },
+      {
+        "function": "symbolic",
+        "source": "tests/v3_2_algebra_formal_freyd_native_exactness_tests.ts",
+        "profileLine": 95
+      },
+      {
+        "function": "createFormalFreydExactnessPointProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_exactness_point_signatures.ts",
+        "profileLine": 19
+      },
+      {
+        "function": "createFormalFreydDiagramProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_diagram_signatures.ts",
+        "profileLine": 73
+      },
+      {
+        "function": "createFormalFreydNativeExactnessProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_native_exactness_signatures.ts",
+        "profileLine": 39
+      },
+      {
+        "function": "createFormalFreydNativeConnectingProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_native_connecting_signatures.ts",
+        "profileLine": 15
+      },
+      {
+        "function": "createFormalFreydNativeModelObservationProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_native_model_observation_signatures.ts",
+        "profileLine": 21
+      },
+      {
+        "function": "createFormalFreydNativeModelProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_native_model_signatures.ts",
+        "profileLine": 35
+      },
+      {
+        "function": "createFormalFreydRawWitnessProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_raw_witnesses.ts",
+        "profileLine": 28
+      },
+      {
+        "function": "createFormalFreydActualHomologyProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_actual_homology_signatures.ts",
+        "profileLine": 18
+      },
+      {
+        "function": "createFormalFreydKernelChoiceProviderProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_kernel_choice_provider_signatures.ts",
+        "profileLine": 31
+      },
+      {
+        "function": "createFormalFreydSpineProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_spine_signatures.ts",
+        "profileLine": 59
+      },
+      {
+        "function": "createFormalPresentationMorphismProofEnvironment",
+        "source": "src/v3_2/algebra_formal_presentation_morphism_signatures.ts",
+        "profileLine": 36
+      },
+      {
+        "function": "createFormalFiniteModuleProofEnvironment",
+        "source": "src/v3_2/algebra_formal_finite_module_signatures.ts",
+        "profileLine": 47
+      },
+      {
+        "function": "createAffineFormalLocalizationProofEnvironment",
+        "source": "src/v3_2/algebra_formal_localization_signatures.ts",
+        "profileLine": 43
+      },
+      {
+        "function": "createAffineFormalZariskiProofEnvironment",
+        "source": "src/v3_2/algebra_formal_zariski_signatures.ts",
+        "profileLine": 177
+      },
+      {
+        "function": "",
+        "source": "src/v3_2/algebra_formal_zariski_signatures.ts",
+        "profileLine": 179
+      },
+      {
+        "function": "extend",
+        "source": "src/v3_2/lf_declarations.ts",
+        "profileLine": 219
+      },
+      {
+        "function": "validateEnvironment",
+        "source": "src/v3_2/checker.ts",
+        "profileLine": 635
+      }
+    ],
+    [
+      {
+        "function": "(root)",
+        "source": "",
+        "profileLine": 0
+      },
+      {
+        "function": "run",
+        "source": "node:internal/test_runner/test",
+        "profileLine": 1043
+      },
+      {
+        "function": "postRun",
+        "source": "node:internal/test_runner/test",
+        "profileLine": 1192
+      },
+      {
+        "function": "processPendingSubtests",
+        "source": "node:internal/test_runner/test",
+        "profileLine": 783
+      },
+      {
+        "function": "run",
+        "source": "node:internal/test_runner/test",
+        "profileLine": 1043
+      },
+      {
+        "function": "runInAsyncScope",
+        "source": "node:async_hooks",
+        "profileLine": 207
+      },
+      {
+        "function": "",
+        "source": "tests/v3_2_algebra_formal_freyd_native_exactness_tests.ts",
+        "profileLine": 138
+      },
+      {
+        "function": "symbolic",
+        "source": "tests/v3_2_algebra_formal_freyd_native_exactness_tests.ts",
+        "profileLine": 95
+      },
+      {
+        "function": "createFormalFreydExactnessPointProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_exactness_point_signatures.ts",
+        "profileLine": 19
+      },
+      {
+        "function": "createFormalFreydDiagramProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_diagram_signatures.ts",
+        "profileLine": 73
+      },
+      {
+        "function": "createFormalFreydNativeExactnessProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_native_exactness_signatures.ts",
+        "profileLine": 39
+      },
+      {
+        "function": "createFormalFreydNativeConnectingProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_native_connecting_signatures.ts",
+        "profileLine": 15
+      },
+      {
+        "function": "createFormalFreydNativeModelObservationProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_native_model_observation_signatures.ts",
+        "profileLine": 21
+      },
+      {
+        "function": "createFormalFreydNativeModelProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_native_model_signatures.ts",
+        "profileLine": 35
+      },
+      {
+        "function": "createFormalFreydRawWitnessProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_raw_witnesses.ts",
+        "profileLine": 28
+      },
+      {
+        "function": "createFormalFreydActualHomologyProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_actual_homology_signatures.ts",
+        "profileLine": 18
+      },
+      {
+        "function": "createFormalFreydKernelChoiceProviderProofEnvironment",
+        "source": "src/v3_2/algebra_formal_freyd_kernel_choice_provider_signatures.ts",
+        "profileLine": 31
+      },
+      {
+        "function": "add",
+        "source": "src/v3_2/algebra_formal_freyd_kernel_choice_provider_signatures.ts",
+        "profileLine": 39
+      },
+      {
+        "function": "extend",
+        "source": "src/v3_2/lf_declarations.ts",
+        "profileLine": 219
+      },
+      {
+        "function": "validateEnvironment",
+        "source": "src/v3_2/checker.ts",
+        "profileLine": 635
+      }
+    ]
+  ],
+  "qualification": "The last reporter label is not the executing cost owner. This sample does not prove a leak, a kernel normalization failure or complete test coverage."
+}

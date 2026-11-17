@@ -134,7 +134,7 @@ describe('DISPLAYED-ND-0A coherence and higher-action audit', () => {
                     directOrdinaryRuntime: 'not-equal',
                     directOrdinaryProofTime: 'solved',
                     directOrdinaryObjectRuntime: 'equal',
-                    directSigmaPiRuntime: 'equal'
+                    directSigmaPiRuntime: 'not-equal'
                 }
             );
         });

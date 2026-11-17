@@ -20,7 +20,7 @@ import {
 } from './lf_conversion';
 
 export const CORE_CATEGORICAL_FIBRED_WEAKEN_REINDEX_DEMO_REVISION =
-    'FIBRED-WEAKEN-REINDEX-1-DEMO-1' as const;
+    'FIBRED-WEAKEN-REINDEX-1-DEMO-2' as const;
 
 const runtimeRuleIds = (
     result: CoreLfComparisonResult
@@ -52,9 +52,8 @@ export interface CoreCategoricalFibredWeakenReindexDemoResult {
         readonly termTypeChecking: 'direct-displayed-owner';
         readonly classifierBridge: {
             readonly runtime: 'not-equal';
-            readonly proofTime: 'solved';
-            readonly proofRuleId:
-                'stress.sigma-pi.uncurrying';
+            readonly proofTime: 'stuck';
+            readonly proofRuleId: null;
         };
     };
     readonly reindexing: {
@@ -108,10 +107,8 @@ CoreCategoricalFibredWeakenReindexDemoResult {
         emdash.displayedFunctorClassifierCompatibility(E, D);
     if (
         classifierCompatibility.runtime.status !== 'not-equal' ||
-        classifierCompatibility.proofTime.status !== 'solved' ||
-        classifierCompatibility.proofTime
-            .ruleApplications[0]?.ruleId !==
-                'stress.sigma-pi.uncurrying'
+        classifierCompatibility.proofTime.status !== 'stuck' ||
+        classifierCompatibility.proofTime.ruleApplications.length !== 0
     ) {
         throw new Error('Displayed weakening classifier bridge drifted');
     }
@@ -221,9 +218,8 @@ CoreCategoricalFibredWeakenReindexDemoResult {
                 'direct-displayed-owner' as const,
             classifierBridge: Object.freeze({
                 runtime: 'not-equal' as const,
-                proofTime: 'solved' as const,
-                proofRuleId:
-                    'stress.sigma-pi.uncurrying' as const
+                proofTime: 'stuck' as const,
+                proofRuleId: null
             })
         }),
         reindexing: Object.freeze({
@@ -260,10 +256,7 @@ export function formatCoreCategoricalFibredWeakenReindexDemo(
         `  Term type checking: ${result.weakening.termTypeChecking}`,
         '  Category classifier runtime: ' +
             result.weakening.classifierBridge.runtime,
-        '  Category classifier proof time: ' +
-            result.weakening.classifierBridge.proofTime +
-            ' via ' +
-            result.weakening.classifierBridge.proofRuleId,
+        '  Category classifier proof time: stuck (use the explicit forward section map)',
         '',
         'Displayed reindexing:',
         `  Input: ${result.reindexing.input}`,

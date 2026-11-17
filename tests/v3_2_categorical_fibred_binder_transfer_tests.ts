@@ -86,11 +86,11 @@ describe(
                 compileCoreCategoricalFibredBinderTransfer();
             assert.deepEqual(
                 compilation.mixed.phases.map(phase => phase.kind),
-                ['declaration', 'declaration', 'proof']
+                ['declaration', 'declaration', 'declaration', 'declaration', 'runtime']
             );
             assert.deepEqual(
                 compilation.proofProgram.ruleIds,
-                ['stress.sigma-pi.uncurrying']
+                []
             );
             assert.deepEqual(
                 CORE_LF_SCALE_STRESS_2A_MODULE.declarations.map(
@@ -106,13 +106,12 @@ describe(
             assert.equal(
                 CORE_CATEGORICAL_FIBRED_BINDER_TRANSFER_BOUNDARY
                     .runtimeRuleCount,
-                2
+                3
             );
             assert.deepEqual(
                 compilation.runtime.rules.map(rule => rule.id),
                 [
-                    'categorical.displayed-functor-composition.point',
-                    'categorical.family-coefficient.composition'
+                    'categorical.sigma-section.forward-object'
                 ]
             );
             assert.ok(compilation.composedRuntime.ruleIds.includes('categorical.composition.object.delta'));
@@ -125,7 +124,7 @@ describe(
             );
         });
 
-        it('solves direct/nested classifiers in both proof orientations', () => {
+        it('keeps direct/nested classifiers distinct in both proof orientations', () => {
             const { classifiers, proof } = fixture();
             const forward = proof.compare(
                 classifiers.nested,
@@ -135,16 +134,10 @@ describe(
                 classifiers.direct,
                 classifiers.nested
             );
-            assert.equal(forward.status, 'solved');
-            assert.equal(symmetric.status, 'solved');
-            assert.equal(
-                forward.ruleApplications[0]?.ruleId,
-                'stress.sigma-pi.uncurrying'
-            );
-            assert.equal(
-                symmetric.ruleApplications[0]?.orientation,
-                'symmetric'
-            );
+            assert.equal(forward.status, 'stuck');
+            assert.equal(symmetric.status, 'stuck');
+            assert.deepEqual(forward.ruleApplications, []);
+            assert.deepEqual(symmetric.ruleApplications, []);
         });
 
         it('preserves the runtime non-conversion boundary', () => {
@@ -165,7 +158,7 @@ describe(
         });
 
         it(
-            'agrees with Lambdapi on identity, composition, and classifier compatibility',
+            'agrees with Lambdapi on the forward section and retained classifier boundary',
             {
                 skip:
                     process.env
@@ -231,7 +224,27 @@ describe(
                             '        (@Fibre_func',
                             '          fb_K fb_E fb_D fb_FF fb_x)',
                             '        fb_u);',
-                            'assert ⊢',
+                            'assert ⊢ @sigma_functord_sec_func fb_K fb_E fb_D',
+                            '  : τ (Functor (@Functord_cat fb_K fb_E fb_D)',
+                            '      (@Pi_cat (@Sigma_cat fb_K fb_E)',
+                            '        (@Sigma_proj1_pullback_catd fb_K fb_E fb_D)));',
+                            'assert ⊢ fapp0 (@sigma_functord_sec_func fb_K fb_E fb_D) fb_FF',
+                            '  ≡ @sigma_functord_sec fb_K fb_E fb_D fb_FF;',
+                            'symbol fb_HH : τ (Functord fb_E fb_D);',
+                            'symbol fb_alpha : τ (Hom (@Functord_cat fb_K fb_E fb_D) fb_FF fb_HH);',
+                            'assert ⊢ @fapp1_fapp0',
+                            '  (@Functord_cat fb_K fb_E fb_D)',
+                            '  (@Pi_cat (@Sigma_cat fb_K fb_E)',
+                            '    (@Sigma_proj1_pullback_catd fb_K fb_E fb_D))',
+                            '  (@sigma_functord_sec_func fb_K fb_E fb_D) fb_FF fb_HH fb_alpha',
+                            '  : τ (Hom (@Pi_cat (@Sigma_cat fb_K fb_E)',
+                            '      (@Sigma_proj1_pullback_catd fb_K fb_E fb_D))',
+                            '    (@sigma_functord_sec fb_K fb_E fb_D fb_FF)',
+                            '    (@sigma_functord_sec fb_K fb_E fb_D fb_HH));',
+                            'assertnot ⊢ fb_FF',
+                            '  : τ (Obj (@Pi_cat (@Sigma_cat fb_K fb_E)',
+                            '      (@Sigma_proj1_pullback_catd fb_K fb_E fb_D)));',
+                            'assertnot ⊢',
                             '  @eq_refl',
                             '    Cat_grpd',
                             '    (@Pi_cat',

@@ -1,0 +1,1419 @@
+{
+  "status": "selected command inventory; native/consumer qualification recorded separately",
+  "baseline": "f0e22340",
+  "baselineNativeSha256": "70b7a550b6d932dcfca561300b3ac0cf37f28dfca14afc2429249141eff5182e",
+  "currentNativeSha256": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+  "selectedModules": {
+    "status": "selection inventory only",
+    "modules": [
+      {
+        "name": "binder-forward",
+        "revision": "FIBRED-BINDER-1-EXPLICIT-SIGMA-SECTION-2",
+        "sourceSha256": "sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "moduleSha256": "62588a674a2252ee63ad5e6c0fbea51246fdbb5ae7d9699aa388b61dca954988",
+        "declarations": [
+          {
+            "name": "Catd",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "injective",
+              "sourceOpacity": "transparent"
+            },
+            "bodyKind": "explicit-term",
+            "typeSha256": "2e6ae882fd1c557ed640939030d4b4afdd283134dbd77f72b492515d6177e3c8",
+            "bodySha256": "20304959021282ddd39a1b895b981720cc61cba7a94d04a77db2a8d81480c112",
+            "sourceFragment": "injective symbol Catd (K : Cat) : Grpd ≔ Obj (Catd_cat K);"
+          },
+          {
+            "name": "Sigma_proj1_pullback_catd",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "injective",
+              "sourceOpacity": "opaque"
+            },
+            "bodyKind": "absent",
+            "typeSha256": "1dd5435ce410a728562655e09c674d8351458f6a941b6bf9bf0a1fd9a4a559d1",
+            "bodySha256": "c1da90f72acca1ecde148593c1d5a21086c14a9e0643149022ee7a5f80d3c864",
+            "sourceFragment": "injective symbol Sigma_proj1_pullback_catd [K : Cat] (R D : τ (Catd K)) : τ (Catd (@Sigma_cat K R));"
+          },
+          {
+            "name": "sigma_functord_sec",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "injective",
+              "sourceOpacity": "opaque"
+            },
+            "bodyKind": "absent",
+            "typeSha256": "220724e06f06c713279fd7e73c79ebc6dd3e283e6fe4ace4108baf8d437fcd30",
+            "bodySha256": "c1da90f72acca1ecde148593c1d5a21086c14a9e0643149022ee7a5f80d3c864",
+            "sourceFragment": "injective symbol sigma_functord_sec [K : Cat]"
+          },
+          {
+            "name": "sigma_functord_sec_func",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "injective",
+              "sourceOpacity": "opaque"
+            },
+            "bodyKind": "absent",
+            "typeSha256": "dff118b8060c680c7c8ef6166d2b6204ef0691e78887cd00e55f3ea350dbd60d",
+            "bodySha256": "c1da90f72acca1ecde148593c1d5a21086c14a9e0643149022ee7a5f80d3c864",
+            "sourceFragment": "injective symbol sigma_functord_sec_func [K : Cat]"
+          }
+        ],
+        "runtimeRules": [
+          {
+            "id": "categorical.sigma-section.forward-object",
+            "owner": "fapp0",
+            "sourceFragment": "rule @fapp0 _ _ (@sigma_functord_sec_func $K $R $D) $FF ↪ @sigma_functord_sec $K $R $D $FF;"
+          }
+        ],
+        "proofRules": []
+      },
+      {
+        "name": "binder-runtime",
+        "revision": "FIBRED-BINDER-1-EXISTING-POINTWISE-COMPOSITION-RUNTIME-1",
+        "sourceSha256": "sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "moduleSha256": "919f38a60a321a3323af499f5638856554cb477e73e8e1471b3775335ce4bc79",
+        "declarations": [],
+        "runtimeRules": [
+          {
+            "id": "categorical.displayed-functor-composition.point",
+            "owner": "tapp0_fapp0",
+            "sourceFragment": "rule @tapp0_fapp0 $K Cat_cart $E $C $x (@comp_fapp0 (@Catd_cat $K) $E $D $C $FF $GG)"
+          },
+          {
+            "id": "categorical.family-coefficient.composition",
+            "owner": "comp_fapp0",
+            "sourceFragment": "rule @comp_fapp0 Cat_cart $A $B $C $G $F"
+          }
+        ],
+        "proofRules": []
+      },
+      {
+        "name": "CORE_CATEGORICAL_FIBRED_TRANSFD_TRANSFER_MODULE",
+        "revision": "FIBRED-TRANSFD-1-DIRECT-NEXT-HOM-TRANSFER-D061-1",
+        "sourceSha256": "sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "moduleSha256": "0bdd0aed4af4505b7ebced6b6714e8912cc4b51bb6cb50ead46f57b332262294",
+        "declarations": [
+          {
+            "name": "Transfd_cat",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "injective",
+              "sourceOpacity": "opaque"
+            },
+            "bodyKind": "absent",
+            "typeSha256": "9b8ce24bbec02352b94b0be1498e0b98fabc4e0ae5a129ad4a1a0134f1a9878d",
+            "bodySha256": "c1da90f72acca1ecde148593c1d5a21086c14a9e0643149022ee7a5f80d3c864",
+            "sourceFragment": "injective symbol Transfd_cat [K : Cat]"
+          },
+          {
+            "name": "Transfd",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "injective",
+              "sourceOpacity": "transparent"
+            },
+            "bodyKind": "explicit-term",
+            "typeSha256": "9304a2d2247c7e26362e3b82940e8db623b36aaddda82d6b6a328a39eddec258",
+            "bodySha256": "73e1c23af1ffb9d939afbf1497a4277824164868dc901231fda5a789be6d0f24",
+            "sourceFragment": "injective symbol Transfd [K : Cat]"
+          },
+          {
+            "name": "tdapp0_fapp0",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "ordinary",
+              "sourceOpacity": "opaque"
+            },
+            "bodyKind": "absent",
+            "typeSha256": "f22f565990ca140ecc967ad54aae62d9290accdb7c2409bee735f2a97c2907e6",
+            "bodySha256": "c1da90f72acca1ecde148593c1d5a21086c14a9e0643149022ee7a5f80d3c864",
+            "sourceFragment": "symbol tdapp0_fapp0 [K : Cat]"
+          },
+          {
+            "name": "functord_transport_lhs_func",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "ordinary",
+              "sourceOpacity": "transparent"
+            },
+            "bodyKind": "explicit-term",
+            "typeSha256": "0596196076e7a15597478bd92c52fb2a742f1e070ab995a494ba10baa2be2686",
+            "bodySha256": "9b90c1c431030739a0e107db2fde54d630f0a86856bcd2407eba68bbc2308fea",
+            "sourceFragment": "symbol functord_transport_lhs_func [K : Cat] [E D : τ (Catd K)]"
+          },
+          {
+            "name": "functord_transport_rhs_func",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "ordinary",
+              "sourceOpacity": "transparent"
+            },
+            "bodyKind": "explicit-term",
+            "typeSha256": "0596196076e7a15597478bd92c52fb2a742f1e070ab995a494ba10baa2be2686",
+            "bodySha256": "42e38904994702b6ff2a63cc001feb447e9e76779eeba20bdd61ccde8018ee5f",
+            "sourceFragment": "symbol functord_transport_rhs_func [K : Cat] [E D : τ (Catd K)]"
+          },
+          {
+            "name": "tdapp1_int_cell",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "ordinary",
+              "sourceOpacity": "opaque"
+            },
+            "bodyKind": "absent",
+            "typeSha256": "32091988eec05e71f28c9f62fcb4183e3811bb0b20f93cde72962cda519f35d3",
+            "bodySha256": "c1da90f72acca1ecde148593c1d5a21086c14a9e0643149022ee7a5f80d3c864",
+            "sourceFragment": "symbol tdapp1_int_cell [K : Cat] [E D : τ (Catd K)]"
+          },
+          {
+            "name": "comp_prod_fapp1_fapp0",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "ordinary",
+              "sourceOpacity": "opaque"
+            },
+            "bodyKind": "absent",
+            "typeSha256": "f4b230445adffc226ab048d3582cfc424241b38461c144f43c38d0eeb676678b",
+            "bodySha256": "c1da90f72acca1ecde148593c1d5a21086c14a9e0643149022ee7a5f80d3c864",
+            "sourceFragment": "symbol comp_prod_fapp1_fapp0 [A : Cat]"
+          }
+        ],
+        "runtimeRules": [],
+        "proofRules": []
+      },
+      {
+        "name": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+        "revision": "FIBRED-TRANSFD-1-RUNTIME-D061-1",
+        "sourceSha256": "sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "moduleSha256": "18b540d72fdecec537565738e51fd76936023d6eb51da6b503972a60fca7cf3f",
+        "declarations": [],
+        "runtimeRules": [
+          {
+            "id": "categorical.transfd.direct-hom",
+            "owner": "Hom_cat",
+            "sourceFragment": "rule Hom_cat (@Functord_cat $K $E $D) $FF $GG ↪ @Transfd_cat $K $E $D $FF $GG"
+          },
+          {
+            "id": "categorical.transfd.object-ordinary-next-hom",
+            "owner": "Obj",
+            "sourceFragment": "rule Obj (@Transfd_cat $K $E $D $FF $GG) ↪ Obj (Hom_cat (@Transf_cat $K Cat_cart $E $D) $FF $GG)"
+          },
+          {
+            "id": "categorical.transfd.section-next-hom",
+            "owner": "Hom_cat",
+            "sourceFragment": "rule Hom_cat (@Pi_cat $K $E) $s $t ↪ @Transfd_cat $K (@Const_catd $K Terminal_cat) $E $s $t"
+          },
+          {
+            "id": "categorical.transfd.component-composition.direct",
+            "owner": "tdapp0_fapp0",
+            "sourceFragment": "rule @tdapp0_fapp0 _ _ _ _ _ $z (@comp_fapp0 (@Functord_cat ...) $FF $GG $HH $eta $epsilon)"
+          },
+          {
+            "id": "categorical.transfd.component-composition.ordinary",
+            "owner": "tdapp0_fapp0",
+            "sourceFragment": "rule @tdapp0_fapp0 _ _ _ _ _ $z (@comp_fapp0 (@Transf_cat ...) $FF $GG $HH $eta $epsilon)"
+          },
+          {
+            "id": "categorical.transfd.generic-component-identity",
+            "owner": "tapp0_fapp0",
+            "sourceFragment": "rule @tapp0_fapp0 $A $B $F $F $Y (@id (Functor_cat $A $B) $F) ↪ @id $B (@fapp0 $A $B $F $Y)"
+          },
+          {
+            "id": "categorical.transfd.displayed-component-identity.direct",
+            "owner": "tdapp0_fapp0",
+            "sourceFragment": "rule @tdapp0_fapp0 $K $E $D $FF $FF $z (@id (@Functord_cat ...) $FF) ↪ @id (Functor_cat (Fibre_cat $E $z) (Fibre_cat $D $z)) (@Fibre_func $K $E $D $FF $z)"
+          },
+          {
+            "id": "categorical.transfd.displayed-component-identity.ordinary",
+            "owner": "tdapp0_fapp0",
+            "sourceFragment": "rule @tdapp0_fapp0 $K $E $D $FF $FF $z (@id (@Transf_cat ...) $FF) ↪ @id (Functor_cat (Fibre_cat $E $z) (Fibre_cat $D $z)) (@Fibre_func $K $E $D $FF $z)"
+          },
+          {
+            "id": "categorical.transfd.horizontal-component",
+            "owner": "tdapp0_fapp0",
+            "sourceFragment": "rule @tdapp0_fapp0 $K $W $Z _ _ $k (@comp_prod_fapp1_fapp0 (@Catd_cat $K) ...)"
+          },
+          {
+            "id": "categorical.transfd.horizontal-point",
+            "owner": "tapp0_fapp0",
+            "sourceFragment": "rule @tapp0_fapp0 _ _ _ _ $i (@comp_prod_fapp1_fapp0 Cat_cat ...)"
+          },
+          {
+            "id": "categorical.transfd.horizontal-full-action",
+            "owner": "tapp1_func",
+            "sourceFragment": "rule @tapp1_func _ _ _ _ $i $j (@comp_prod_fapp1_fapp0 Cat_cat ...)"
+          },
+          {
+            "id": "categorical.transfd.horizontal-capped-action",
+            "owner": "tapp1_fapp0",
+            "sourceFragment": "rule @tapp1_fapp0 _ _ _ _ $i $j (@comp_prod_fapp1_fapp0 Cat_cat ...) $p"
+          },
+          {
+            "id": "categorical.transfd.identity-full-action",
+            "owner": "tapp1_func",
+            "sourceFragment": "rule @tapp1_func $A $B $F $F $X $Y (@id (Functor_cat $A $B) $F) ↪ @fapp1_func $A $B $F $X $Y"
+          },
+          {
+            "id": "categorical.transfd.identity-capped-action",
+            "owner": "tapp1_fapp0",
+            "sourceFragment": "rule @tapp1_fapp0 $A $B $F $F $X $Y (@id (Functor_cat $A $B) $F) $p ↪ @fapp1_fapp0 $A $B $F $X $Y $p"
+          },
+          {
+            "id": "categorical.transfd.identity-base-action",
+            "owner": "tapp1_fapp0",
+            "sourceFragment": "rule @tapp1_fapp0 $A $B $F $G $X $X $epsilon (@id $A $X) ↪ @tapp0_fapp0 $A $B $F $G $X $epsilon"
+          },
+          {
+            "id": "categorical.strict-transfor-view.identity",
+            "owner": "strict_transfor",
+            "sourceFragment": "rule @strict_transfor $A $B $F $F (@id (Functor_cart_cat $A $B) $F)"
+          },
+          {
+            "id": "categorical.strict-transfor-view.composition",
+            "owner": "comp_fapp0",
+            "sourceFragment": "rule @comp_fapp0 (Functor_cat $A $B) _ _ _ (@strict_transfor $A $B $G $H $V) (@strict_transfor $A $B $F $G $U)"
+          },
+          {
+            "id": "categorical.strict-transfor-view.composite-point",
+            "owner": "tapp0_fapp0",
+            "sourceFragment": "rule @tapp0_fapp0 _ _ _ _ $x (@strict_transfor $A $B $F $H (@comp_fapp0 (Functor_cart_cat $A $B) $F $G $H $V $U))"
+          },
+          {
+            "id": "categorical.strict-transfor-view.horizontal",
+            "owner": "strict_transfor",
+            "sourceFragment": "rule @strict_transfor _ _ _ _ (@comp_prod_fapp1_fapp0 Cat_cart $A $B $C"
+          }
+        ],
+        "proofRules": []
+      },
+      {
+        "name": "CORE_CATEGORICAL_FIBRED_TRANSFD_PROOF_MODULE",
+        "revision": "FIBRED-TRANSFD-1-PROOF-1",
+        "sourceSha256": "sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "moduleSha256": "bca7f2fbd235ea006b35c1ca3ed15e0cbac5e0e74092362c43d957b7c37e761d",
+        "declarations": [],
+        "runtimeRules": [],
+        "proofRules": [
+          {
+            "id": "categorical.transfd.direct-second-hom",
+            "sourceFragment": "unif_rule Hom_cat (@Transf_cat $K Cat_cart $E $D) $FF $GG ≡ @Transfd_cat $K2 $E2 $D2 $FF2 $GG2"
+          }
+        ]
+      },
+      {
+        "name": "CORE_CATEGORICAL_DISPLAYED_CHAIN_PREREQUISITE_MODULE",
+        "revision": "DISPLAYED-CHAIN-1A-EXISTING-PREREQUISITES-1",
+        "sourceSha256": "sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "moduleSha256": "81c4e5b0cd0645721a8520af6403d2cb38ec299bb1cd5d0849f920f433547830",
+        "declarations": [
+          {
+            "name": "Terminal_obj",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "constant",
+              "sourceOpacity": "opaque"
+            },
+            "bodyKind": "absent",
+            "typeSha256": "bd48416fb7c9beab033bb7e146efb60cc6de9b85fd6afa5142972370b64ec695",
+            "bodySha256": "c1da90f72acca1ecde148593c1d5a21086c14a9e0643149022ee7a5f80d3c864",
+            "sourceFragment": "constant symbol Terminal_obj : τ (Obj Terminal_cat);"
+          },
+          {
+            "name": "Obj_func__displayed_chain_mirror",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "injective",
+              "sourceOpacity": "transparent"
+            },
+            "bodyKind": "explicit-term",
+            "typeSha256": "4f70f96ce6177a81d7c07b9bade7fa037921e10d4d270b83c81fa7072f1225be",
+            "bodySha256": "58e4399a922b2b96d79a56074d8864dc421af14726e063da848c7b18d9305f83",
+            "sourceFragment": "checked transparent TypeScript mirror of active injective symbol Obj_func [Y : Cat] (y : τ (Obj Y)) ≔ @Const_func Terminal_cat Y y"
+          },
+          {
+            "name": "sigma_map_func",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "injective",
+              "sourceOpacity": "opaque"
+            },
+            "bodyKind": "absent",
+            "typeSha256": "71705f78108b34d04db7f0a45e8ad8252b83911a5d4c5cb850d7185b22ef7a43",
+            "bodySha256": "c1da90f72acca1ecde148593c1d5a21086c14a9e0643149022ee7a5f80d3c864",
+            "sourceFragment": "injective symbol sigma_map_func [K : Cat] [E D : τ (Catd K)]"
+          },
+          {
+            "name": "fdapp1_int_cell",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "ordinary",
+              "sourceOpacity": "opaque"
+            },
+            "bodyKind": "absent",
+            "typeSha256": "3676af83fce11f891829e8ae55624ae80078256acf24f30905d4a064dccf1437",
+            "bodySha256": "c1da90f72acca1ecde148593c1d5a21086c14a9e0643149022ee7a5f80d3c864",
+            "sourceFragment": "symbol fdapp1_int_cell [K : Cat] [E D : τ (Catd K)]"
+          },
+          {
+            "name": "fdapp1_int_hom_fapp0",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "ordinary",
+              "sourceOpacity": "opaque"
+            },
+            "bodyKind": "absent",
+            "typeSha256": "54a4dd788ec2508ff15003b8c93c3287c261c3d8530ae89f2371adfd29fa10b3",
+            "bodySha256": "c1da90f72acca1ecde148593c1d5a21086c14a9e0643149022ee7a5f80d3c864",
+            "sourceFragment": "symbol fdapp1_int_hom_fapp0 [K : Cat] [E D : τ (Catd K)]"
+          }
+        ],
+        "runtimeRules": [],
+        "proofRules": []
+      },
+      {
+        "name": "CORE_CATEGORICAL_DISPLAYED_CHAIN_PREREQUISITE_RUNTIME_MODULE",
+        "revision": "DISPLAYED-CHAIN-1A-EXISTING-PREREQUISITE-RUNTIME-1",
+        "sourceSha256": "sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "moduleSha256": "aa57e94e7bf0f71bb95febb0de2721c56a6cd2a5ab5da578117d10d9e6546ed7",
+        "declarations": [],
+        "runtimeRules": [
+          {
+            "id": "categorical.displayed-chain.sigma-map-object",
+            "owner": "fapp0",
+            "sourceFragment": "rule @fapp0 _ _ (@sigma_map_func $K $E $D $eta) (Struct_sigma $k $u)"
+          },
+          {
+            "id": "categorical.displayed-chain.sigma-map-structured-arrow",
+            "owner": "fapp1_fapp0",
+            "sourceFragment": "rule @fapp1_fapp0 _ _ (@sigma_map_func $K $E $D $eta) (Struct_sigma $x $u) (Struct_sigma $y $v) (Struct_sigma $p $alpha)"
+          },
+          {
+            "id": "categorical.displayed-chain.sigma-projection-pullback-object-prerequisite",
+            "owner": "fapp0",
+            "sourceFragment": "rule @fapp0 _ Cat_cart (@Sigma_proj1_pullback_catd $K $R $D) (Struct_sigma $k $r)"
+          },
+          {
+            "id": "categorical.displayed-chain.constant-family-structured-arrow-prerequisite",
+            "owner": "fapp1_fapp0",
+            "sourceFragment": "rule @fapp1_fapp0 $K Cat_cart (@Const_catd $K $A) $x $y $_ ↪ @id_func $A"
+          },
+          {
+            "id": "categorical.displayed-chain.section-object.delta-normalize",
+            "owner": "piapp0",
+            "sourceFragment": "typed explicit-Core delta-normal form of the active transparent piapp0/piapp0_func definitions through existing composition, fapp0_func, and tapp0_fapp0 computation"
+          }
+        ],
+        "proofRules": []
+      },
+      {
+        "name": "CORE_CATEGORICAL_DISPLAYED_CHAIN_TRANSFER_MODULE",
+        "revision": "DISPLAYED-CHAIN-1A-GENERIC-TRANSFER-1",
+        "sourceSha256": "sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "moduleSha256": "6a34cd0a1321d464d115d5c872214541c3a9712b7cd6cea1f1af3e9877ca4f16",
+        "declarations": [],
+        "runtimeRules": [],
+        "proofRules": []
+      },
+      {
+        "name": "CORE_CATEGORICAL_DISPLAYED_CHAIN_RUNTIME_MODULE",
+        "revision": "DISPLAYED-CHAIN-1A-RUNTIME-D057-1",
+        "sourceSha256": "sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "moduleSha256": "e3bd03b588f1c564e5541359c4be157b8f654e07fc039e66cd17142de0ec08ec",
+        "declarations": [],
+        "runtimeRules": [
+          {
+            "id": "categorical.displayed-chain.sigma-first-projection-structured-arrow",
+            "owner": "fapp1_fapp0",
+            "sourceFragment": "rule @fapp1_fapp0 (@Sigma_cat $K $E) $K (@Sigma_proj1_func $K $E) (Struct_sigma _ _) (Struct_sigma _ _) (Struct_sigma $p _)"
+          },
+          {
+            "id": "categorical.displayed-chain.sigma-projection-pullback-structured-arrow",
+            "owner": "fapp1_fapp0",
+            "sourceFragment": "rule @fapp1_fapp0 (@Sigma_cat $K $R) Cat_cart (@Sigma_proj1_pullback_catd $K $R $D) (Struct_sigma $x _) (Struct_sigma $y _) (Struct_sigma $p _)"
+          },
+          {
+            "id": "categorical.displayed-chain.sigma-functord-section-object",
+            "owner": "tapp0_fapp0",
+            "sourceFragment": "rule @tapp0_fapp0 (@Sigma_cat $K $R) Cat_cart (@Const_catd (@Sigma_cat $K $R) Terminal_cat) (@Sigma_proj1_pullback_catd $K $R $D) (Struct_sigma $k $r) (@sigma_functord_sec $K $R $D $FF)"
+          },
+          {
+            "id": "categorical.displayed-chain.sigma-functord-section-structured-arrow",
+            "owner": "fdapp1_int_cell",
+            "sourceFragment": "rule @fdapp1_int_cell (@Sigma_cat $K $R) (@Const_catd (@Sigma_cat $K $R) Terminal_cat) (@Sigma_proj1_pullback_catd $K $R $D) (@sigma_functord_sec $K $R $D $FF) (Struct_sigma $x $u) (Struct_sigma $y $v) (Struct_sigma $p $alpha) Terminal_obj"
+          },
+          {
+            "id": "categorical.displayed-chain.section-weakening-arrow",
+            "owner": "fdapp1_int_cell",
+            "sourceFragment": "rule @fdapp1_int_cell $B $R $E (@section_weaken_funcd $B $R $E $s) $z $zPrime $q _"
+          },
+          {
+            "id": "categorical.displayed-chain.internal-cell-identity.direct",
+            "owner": "tdapp1_int_cell",
+            "sourceFragment": "rule @tdapp1_int_cell $K $E $D $FF $FF (@id (@Functord_cat ...) $FF) $x $y $p $u ↪ @fdapp1_int_cell $K $E $D $FF $x $y $p $u"
+          },
+          {
+            "id": "categorical.displayed-chain.internal-cell-identity.ordinary",
+            "owner": "tdapp1_int_cell",
+            "sourceFragment": "rule @tdapp1_int_cell $K $E $D $FF $FF (@id (@Transf_cat ...) $FF) $x $y $p $u ↪ @fdapp1_int_cell $K $E $D $FF $x $y $p $u"
+          }
+        ],
+        "proofRules": []
+      },
+      {
+        "name": "CORE_PATHIND_FIXED_SOURCE_1C_TRUSTED_MODULE",
+        "revision": "PATHIND-FIXED-SOURCE-NATIVE-CART-2-TRUSTED",
+        "sourceSha256": "sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "moduleSha256": "d06d9ed9a4440998a58dfd8943903a4ba0e3238b9250244b2ef1d62141b26dab",
+        "declarations": [
+          {
+            "name": "path_ind_sec",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "ordinary",
+              "sourceOpacity": "opaque"
+            },
+            "bodyKind": "absent",
+            "typeSha256": "19eecb9419cec49e20098e13b7b0551a88957f03269705218e58f4f85c3ba607",
+            "bodySha256": "c1da90f72acca1ecde148593c1d5a21086c14a9e0643149022ee7a5f80d3c864",
+            "sourceFragment": "symbol path_ind_sec [Z : Cat]"
+          },
+          {
+            "name": "path_ind_func_fapp0",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "ordinary",
+              "sourceOpacity": "opaque"
+            },
+            "bodyKind": "absent",
+            "typeSha256": "ea6f73b471c86c21e006ac8c0352affc6bed6d734ca532df078d1b58b71b0321",
+            "bodySha256": "c1da90f72acca1ecde148593c1d5a21086c14a9e0643149022ee7a5f80d3c864",
+            "sourceFragment": "symbol path_ind_func_fapp0 [Z : Cat]"
+          }
+        ],
+        "runtimeRules": [],
+        "proofRules": []
+      },
+      {
+        "name": "CORE_PATHIND_FIXED_SOURCE_1C_RUNTIME_MODULE",
+        "revision": "PATHIND-FIXED-SOURCE-NATIVE-CART-2-RUNTIME",
+        "sourceSha256": "sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "moduleSha256": "8a5c0716d576413dcdb5a77f417b3eb3e8a8a099a1202c298cfb513257a9a176",
+        "declarations": [],
+        "runtimeRules": [
+          {
+            "id": "pathind.fixed-source.displayed-functor-object",
+            "owner": "Obj",
+            "sourceFragment": "rule Obj (@Functord_cat $K $E $D) ↪ Obj (@Transf_cat $K Cat_cart $E $D)"
+          },
+          {
+            "id": "pathind.fixed-source.displayed-hom-object-fusion",
+            "owner": "Obj",
+            "sourceFragment": "derived TypeScript weak-head fusion of active lines 5481 and 9177"
+          },
+          {
+            "id": "pathind.fixed-source.path-ind-section-object-action",
+            "owner": "fapp0",
+            "sourceFragment": "rule @fapp0 _ _ (@path_ind_func_fapp0 $Z $x $E) $u"
+          },
+          {
+            "id": "pathind.fixed-source.path-ind-point-computation",
+            "owner": "tapp0_fapp0",
+            "sourceFragment": "rule @tapp0_fapp0 (PathOut_cat $Z $x) Cat_cart (Const_catd _ Terminal_cat) $E (Struct_sigma $y $p) (@path_ind_sec $Z $x $E $u)"
+          },
+          {
+            "id": "pathind.fixed-source.path-ind-sigma-pullback-computation",
+            "owner": "path_ind_sec",
+            "sourceFragment": "rule @path_ind_sec $Z $x (@Sigma_proj1_pullback_catd $Z (@Rep_catd $Z $x) $D) $u"
+          }
+        ],
+        "proofRules": []
+      },
+      {
+        "name": "CORE_PATHIND_FIXED_SOURCE_1C_LIBRARY_MODULE",
+        "revision": "PATHIND-FIXED-SOURCE-NATIVE-CART-2-LIBRARY",
+        "sourceSha256": "sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "moduleSha256": "2ead8d0d8315c64cf50ef4bbb4c9b054779ade957b67a026fd7e24c4ab8acf62",
+        "declarations": [
+          {
+            "name": "pathout_refl_eval_func",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "ordinary",
+              "sourceOpacity": "transparent"
+            },
+            "bodyKind": "explicit-term",
+            "typeSha256": "6a8bee1df7df136a41433b3371ef02a51317998e6cafefdaf646ad3609d06ab6",
+            "bodySha256": "dc1a786f5ab62378cbf517b8685e00c61b6b69b368102e5c9eb02b36912157f1",
+            "sourceFragment": "symbol pathout_refl_eval_func [Z : Cat]"
+          },
+          {
+            "name": "pathout_refl_eval_base_func",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "ordinary",
+              "sourceOpacity": "transparent"
+            },
+            "bodyKind": "explicit-term",
+            "typeSha256": "3fa9bcfd3275f07082bf87e3ac798415237198d6f272567102c7351a150a5b09",
+            "bodySha256": "8125e3e89587875edf13ac5f846234491efbd4b735eddb3a2e492fb5cc150360",
+            "sourceFragment": "symbol pathout_refl_eval_base_func [Z : Cat]"
+          },
+          {
+            "name": "pathout_refl_arrow_sec",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "ordinary",
+              "sourceOpacity": "transparent"
+            },
+            "bodyKind": "explicit-term",
+            "typeSha256": "cd91fe733499cb707a8ba645f7e3ed0184051e205af67b8971092e3038625a16",
+            "bodySha256": "e77291806515ede3269be62f514b750a0a59cab93df0a1501ccb7a8cff1bf242",
+            "sourceFragment": "symbol pathout_refl_arrow_sec [Z : Cat]"
+          },
+          {
+            "name": "PathInd_src_catd",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "ordinary",
+              "sourceOpacity": "transparent"
+            },
+            "bodyKind": "explicit-term",
+            "typeSha256": "8ff05761171e012131d89f4d45ba26f5fba3c9c1a16913f94e1a49704f5769e8",
+            "bodySha256": "8a6d278d24247b366614636bcf8da6baa0bf386a756c310588f3c5f77615db0c",
+            "sourceFragment": "symbol PathInd_src_catd [Z : Cat]"
+          },
+          {
+            "name": "PathInd_tgt_catd",
+            "modifiers": {
+              "visibility": "public",
+              "rigidity": "ordinary",
+              "sourceOpacity": "transparent"
+            },
+            "bodyKind": "explicit-term",
+            "typeSha256": "8ff05761171e012131d89f4d45ba26f5fba3c9c1a16913f94e1a49704f5769e8",
+            "bodySha256": "03c4a52bde4efdd92ee886f13422422332f570eaf27849b009a177855a76e7ca",
+            "sourceFragment": "symbol PathInd_tgt_catd [Z : Cat]"
+          }
+        ],
+        "runtimeRules": [],
+        "proofRules": []
+      }
+    ]
+  },
+  "declarations": [
+    {
+      "module": "binder-forward",
+      "selectedName": "Catd",
+      "nativeName": "Catd",
+      "state": "unchanged",
+      "before": {
+        "text": "injective symbol Catd (K : Cat) : Grpd ≔ Obj (Catd_cat K);",
+        "line": 5607
+      },
+      "current": {
+        "text": "injective symbol Catd (K : Cat) : Grpd ≔ Obj (Catd_cat K);",
+        "line": 5623
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "injective",
+        "sourceOpacity": "transparent"
+      },
+      "transferBodyKind": "explicit-term"
+    },
+    {
+      "module": "binder-forward",
+      "selectedName": "Sigma_proj1_pullback_catd",
+      "nativeName": "Sigma_proj1_pullback_catd",
+      "state": "unchanged",
+      "before": {
+        "text": "injective symbol Sigma_proj1_pullback_catd [K : Cat] (R D : τ (Catd K)) : τ (Catd (@Sigma_cat K R));",
+        "line": 14958
+      },
+      "current": {
+        "text": "injective symbol Sigma_proj1_pullback_catd [K : Cat] (R D : τ (Catd K)) : τ (Catd (@Sigma_cat K R));",
+        "line": 15729
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "injective",
+        "sourceOpacity": "opaque"
+      },
+      "transferBodyKind": "absent"
+    },
+    {
+      "module": "binder-forward",
+      "selectedName": "sigma_functord_sec",
+      "nativeName": "sigma_functord_sec",
+      "state": "unchanged",
+      "before": {
+        "text": "injective symbol sigma_functord_sec [K : Cat] [R D : τ (Catd K)] (FF : τ (Functord R D)) : τ (Obj (@Pi_cat (@Sigma_cat K R) (@Sigma_proj1_pullback_catd K R D)));",
+        "line": 15075
+      },
+      "current": {
+        "text": "injective symbol sigma_functord_sec [K : Cat] [R D : τ (Catd K)] (FF : τ (Functord R D)) : τ (Obj (@Pi_cat (@Sigma_cat K R) (@Sigma_proj1_pullback_catd K R D)));",
+        "line": 15886
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "injective",
+        "sourceOpacity": "opaque"
+      },
+      "transferBodyKind": "absent"
+    },
+    {
+      "module": "binder-forward",
+      "selectedName": "sigma_functord_sec_func",
+      "nativeName": "sigma_functord_sec_func",
+      "state": "unchanged",
+      "before": {
+        "text": "injective symbol sigma_functord_sec_func [K : Cat] [R D : τ (Catd K)] : τ (@Functor (@Functord_cat K R D) (@Pi_cat (@Sigma_cat K R) (@Sigma_proj1_pullback_catd K R D)));",
+        "line": 15107
+      },
+      "current": {
+        "text": "injective symbol sigma_functord_sec_func [K : Cat] [R D : τ (Catd K)] : τ (@Functor (@Functord_cat K R D) (@Pi_cat (@Sigma_cat K R) (@Sigma_proj1_pullback_catd K R D)));",
+        "line": 15918
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "injective",
+        "sourceOpacity": "opaque"
+      },
+      "transferBodyKind": "absent"
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_TRANSFER_MODULE",
+      "selectedName": "Transfd_cat",
+      "nativeName": "Transfd_cat",
+      "state": "unchanged",
+      "before": {
+        "text": "injective symbol Transfd_cat [K : Cat] [E D : τ (Catd K)] (FF GG : τ (Functord E D)) : Cat;",
+        "line": 5677
+      },
+      "current": {
+        "text": "injective symbol Transfd_cat [K : Cat] [E D : τ (Catd K)] (FF GG : τ (Functord E D)) : Cat;",
+        "line": 5693
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "injective",
+        "sourceOpacity": "opaque"
+      },
+      "transferBodyKind": "absent"
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_TRANSFER_MODULE",
+      "selectedName": "Transfd",
+      "nativeName": "Transfd",
+      "state": "unchanged",
+      "before": {
+        "text": "injective symbol Transfd [K : Cat] [E D : τ (Catd K)] (FF GG : τ (Functord E D)) : Grpd ≔ Obj (@Transfd_cat K E D FF GG);",
+        "line": 5681
+      },
+      "current": {
+        "text": "injective symbol Transfd [K : Cat] [E D : τ (Catd K)] (FF GG : τ (Functord E D)) : Grpd ≔ Obj (@Transfd_cat K E D FF GG);",
+        "line": 5697
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "injective",
+        "sourceOpacity": "transparent"
+      },
+      "transferBodyKind": "explicit-term"
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_TRANSFER_MODULE",
+      "selectedName": "tdapp0_fapp0",
+      "nativeName": "tdapp0_fapp0",
+      "state": "unchanged",
+      "before": {
+        "text": "symbol tdapp0_fapp0 [K : Cat] [E D : τ (Catd K)] [FF GG : τ (Functord E D)] (z : τ (Obj K)) (ϵ : τ (Transfd FF GG)) : τ (@StrictTransfor (Fibre_cat E z) (Fibre_cat D z) (Fibre_func FF z) (Fibre_func GG z));",
+        "line": 17287
+      },
+      "current": {
+        "text": "symbol tdapp0_fapp0 [K : Cat] [E D : τ (Catd K)] [FF GG : τ (Functord E D)] (z : τ (Obj K)) (ϵ : τ (Transfd FF GG)) : τ (@StrictTransfor (Fibre_cat E z) (Fibre_cat D z) (Fibre_func FF z) (Fibre_func GG z));",
+        "line": 18247
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "ordinary",
+        "sourceOpacity": "opaque"
+      },
+      "transferBodyKind": "absent"
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_TRANSFER_MODULE",
+      "selectedName": "functord_transport_lhs_func",
+      "nativeName": "functord_transport_lhs_func",
+      "state": "unchanged",
+      "before": {
+        "text": "symbol functord_transport_lhs_func [K : Cat] [E D : τ (Catd K)] (FF : τ (Functord E D)) [x y : τ (Obj K)] (p : τ (Hom K x y)) : τ (Functor (Fibre_cat E x) (Fibre_cat D y)) ≔ @comp_cat_fapp0 (Fibre_cat E x) (Fibre_cat D x) (Fibre_cat D y) (@catd_transport_func K D x y p) (@Fibre_func K E D FF x);",
+        "line": 17663
+      },
+      "current": {
+        "text": "symbol functord_transport_lhs_func [K : Cat] [E D : τ (Catd K)] (FF : τ (Functord E D)) [x y : τ (Obj K)] (p : τ (Hom K x y)) : τ (Functor (Fibre_cat E x) (Fibre_cat D y)) ≔ @comp_cat_fapp0 (Fibre_cat E x) (Fibre_cat D x) (Fibre_cat D y) (@catd_transport_func K D x y p) (@Fibre_func K E D FF x);",
+        "line": 18623
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "ordinary",
+        "sourceOpacity": "transparent"
+      },
+      "transferBodyKind": "explicit-term"
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_TRANSFER_MODULE",
+      "selectedName": "functord_transport_rhs_func",
+      "nativeName": "functord_transport_rhs_func",
+      "state": "unchanged",
+      "before": {
+        "text": "symbol functord_transport_rhs_func [K : Cat] [E D : τ (Catd K)] (FF : τ (Functord E D)) [x y : τ (Obj K)] (p : τ (Hom K x y)) : τ (Functor (Fibre_cat E x) (Fibre_cat D y)) ≔ @comp_cat_fapp0 (Fibre_cat E x) (Fibre_cat E y) (Fibre_cat D y) (@Fibre_func K E D FF y) (@catd_transport_func K E x y p);",
+        "line": 17679
+      },
+      "current": {
+        "text": "symbol functord_transport_rhs_func [K : Cat] [E D : τ (Catd K)] (FF : τ (Functord E D)) [x y : τ (Obj K)] (p : τ (Hom K x y)) : τ (Functor (Fibre_cat E x) (Fibre_cat D y)) ≔ @comp_cat_fapp0 (Fibre_cat E x) (Fibre_cat E y) (Fibre_cat D y) (@Fibre_func K E D FF y) (@catd_transport_func K E x y p);",
+        "line": 18639
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "ordinary",
+        "sourceOpacity": "transparent"
+      },
+      "transferBodyKind": "explicit-term"
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_TRANSFER_MODULE",
+      "selectedName": "tdapp1_int_cell",
+      "nativeName": "tdapp1_int_cell",
+      "state": "unchanged",
+      "before": {
+        "text": "symbol tdapp1_int_cell [K : Cat] [E D : τ (Catd K)] [FF GG : τ (Functord E D)] (ϵ : τ (Transfd FF GG)) [x y : τ (Obj K)] (p : τ (Hom K x y)) (u : τ (Obj (Fibre_cat E x))) : τ (Hom (Fibre_cat D y) (fapp0 (functord_transport_lhs_func FF p) u) (fapp0 (functord_transport_rhs_func GG p) u));",
+        "line": 18788
+      },
+      "current": {
+        "text": "symbol tdapp1_int_cell [K : Cat] [E D : τ (Catd K)] [FF GG : τ (Functord E D)] (ϵ : τ (Transfd FF GG)) [x y : τ (Obj K)] (p : τ (Hom K x y)) (u : τ (Obj (Fibre_cat E x))) : τ (Hom (Fibre_cat D y) (fapp0 (functord_transport_lhs_func FF p) u) (fapp0 (functord_transport_rhs_func GG p) u));",
+        "line": 19803
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "ordinary",
+        "sourceOpacity": "opaque"
+      },
+      "transferBodyKind": "absent"
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_TRANSFER_MODULE",
+      "selectedName": "comp_prod_fapp1_fapp0",
+      "nativeName": "comp_prod_fapp1_fapp0",
+      "state": "changed",
+      "before": {
+        "text": "symbol comp_prod_fapp1_fapp0 [A : Cat] [W X Z : τ (Obj A)] [pg pg' : τ (Obj (Product_cat (Hom_cat A W X) (Hom_cat A X Z)))] (alpha : τ (Hom (Product_cat (Hom_cat A W X) (Hom_cat A X Z)) pg pg')) : τ (Hom (Hom_cat A W Z) (@comp_fapp0 A W X Z (sigma_Snd pg) (sigma_Fst pg)) (@comp_fapp0 A W X Z (sigma_Snd pg') (sigma_Fst pg')));",
+        "line": 9174
+      },
+      "current": {
+        "text": "symbol comp_prod_fapp1_fapp0 [A : Cat] [W X Z : τ (Obj A)] [pg pg' : τ (Obj (Product_cat (Hom_cat A W X) (Hom_cat A X Z)))] (alpha : τ (Hom (Product_cat (Hom_cat A W X) (Hom_cat A X Z)) pg pg')) : τ (Obj (Hom_cat (Hom_cat A W Z) (@comp_fapp0 A W X Z (sigma_Snd pg) (sigma_Fst pg)) (@comp_fapp0 A W X Z (sigma_Snd pg') (sigma_Fst pg'))));",
+        "line": 9403
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "ordinary",
+        "sourceOpacity": "opaque"
+      },
+      "transferBodyKind": "absent"
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_PREREQUISITE_MODULE",
+      "selectedName": "Terminal_obj",
+      "nativeName": "Terminal_obj",
+      "state": "unchanged",
+      "before": {
+        "text": "constant symbol Terminal_obj : τ (Obj Terminal_cat);",
+        "line": 7267
+      },
+      "current": {
+        "text": "constant symbol Terminal_obj : τ (Obj Terminal_cat);",
+        "line": 7283
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "constant",
+        "sourceOpacity": "opaque"
+      },
+      "transferBodyKind": "absent"
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_PREREQUISITE_MODULE",
+      "selectedName": "Obj_func__displayed_chain_mirror",
+      "nativeName": "Obj_func",
+      "state": "unchanged",
+      "before": {
+        "text": "injective symbol Obj_func [Y : Cat] (y : τ (Obj Y)) : τ (Functor Terminal_cat Y) ≔ @Const_func Terminal_cat Y y;",
+        "line": 7339
+      },
+      "current": {
+        "text": "injective symbol Obj_func [Y : Cat] (y : τ (Obj Y)) : τ (Functor Terminal_cat Y) ≔ @Const_func Terminal_cat Y y;",
+        "line": 7364
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "injective",
+        "sourceOpacity": "transparent"
+      },
+      "transferBodyKind": "explicit-term"
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_PREREQUISITE_MODULE",
+      "selectedName": "sigma_map_func",
+      "nativeName": "sigma_map_func",
+      "state": "unchanged",
+      "before": {
+        "text": "injective symbol sigma_map_func [K : Cat] [E D : τ (Catd K)] (η : τ (Functord E D)) : τ (Functor (Sigma_cat E) (Sigma_cat D));",
+        "line": 15146
+      },
+      "current": {
+        "text": "injective symbol sigma_map_func [K : Cat] [E D : τ (Catd K)] (η : τ (Functord E D)) : τ (Functor (Sigma_cat E) (Sigma_cat D));",
+        "line": 15937
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "injective",
+        "sourceOpacity": "opaque"
+      },
+      "transferBodyKind": "absent"
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_PREREQUISITE_MODULE",
+      "selectedName": "fdapp1_int_cell",
+      "nativeName": "fdapp1_int_cell",
+      "state": "unchanged",
+      "before": {
+        "text": "symbol fdapp1_int_cell [K : Cat] [E D : τ (Catd K)] (FF : τ (Functord E D)) [x y : τ (Obj K)] (p : τ (Hom K x y)) (u : τ (Obj (Fibre_cat E x))) : τ (Obj (Hom_cat (Fibre_cat D y) (fapp0 (functord_transport_lhs_func FF p) u) (fapp0 (functord_transport_rhs_func FF p) u)));",
+        "line": 18209
+      },
+      "current": {
+        "text": "symbol fdapp1_int_cell [K : Cat] [E D : τ (Catd K)] (FF : τ (Functord E D)) [x y : τ (Obj K)] (p : τ (Hom K x y)) (u : τ (Obj (Fibre_cat E x))) : τ (Obj (Hom_cat (Fibre_cat D y) (fapp0 (functord_transport_lhs_func FF p) u) (fapp0 (functord_transport_rhs_func FF p) u)));",
+        "line": 19239
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "ordinary",
+        "sourceOpacity": "opaque"
+      },
+      "transferBodyKind": "absent"
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_PREREQUISITE_MODULE",
+      "selectedName": "fdapp1_int_hom_fapp0",
+      "nativeName": "fdapp1_int_hom_fapp0",
+      "state": "unchanged",
+      "before": {
+        "text": "symbol fdapp1_int_hom_fapp0 [K : Cat] [E D : τ (Catd K)] (FF : τ (Functord E D)) [x y : τ (Obj K)] (p : τ (Hom K x y)) (u : τ (Obj (Fibre_cat E x))) [v : τ (Obj (Fibre_cat E y))] (alpha : τ (Hom (Fibre_cat E y) (@fapp0 (Fibre_cat E x) (Fibre_cat E y) (@catd_transport_func K E x y p) u) v)) : τ (Hom (Fibre_cat D y) (@fapp0 (Fibre_cat E x) (Fibre_cat D y) (@functord_transport_lhs_func K E D FF x y p) u) (@fapp0 (Fibre_cat E y) (Fibre_cat D y) (@Fibre_func K E D FF y) v));",
+        "line": 17761
+      },
+      "current": {
+        "text": "symbol fdapp1_int_hom_fapp0 [K : Cat] [E D : τ (Catd K)] (FF : τ (Functord E D)) [x y : τ (Obj K)] (p : τ (Hom K x y)) (u : τ (Obj (Fibre_cat E x))) [v : τ (Obj (Fibre_cat E y))] (alpha : τ (Hom (Fibre_cat E y) (@fapp0 (Fibre_cat E x) (Fibre_cat E y) (@catd_transport_func K E x y p) u) v)) : τ (Hom (Fibre_cat D y) (@fapp0 (Fibre_cat E x) (Fibre_cat D y) (@functord_transport_lhs_func K E D FF x y p) u) (@fapp0 (Fibre_cat E y) (Fibre_cat D y) (@Fibre_func K E D FF y) v));",
+        "line": 18721
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "ordinary",
+        "sourceOpacity": "opaque"
+      },
+      "transferBodyKind": "absent"
+    },
+    {
+      "module": "CORE_PATHIND_FIXED_SOURCE_1C_TRUSTED_MODULE",
+      "selectedName": "path_ind_sec",
+      "nativeName": "path_ind_sec",
+      "state": "unchanged",
+      "before": {
+        "text": "symbol path_ind_sec [Z : Cat] (x : τ (Obj Z)) (E : τ (Catd (@PathOut_cat Z x))) (u : τ (Obj (Fibre_cat E (@pathout_refl_obj Z x)))) : τ (Obj (Pi_cat E));",
+        "line": 23520
+      },
+      "current": {
+        "text": "symbol path_ind_sec [Z : Cat] (x : τ (Obj Z)) (E : τ (Catd (@PathOut_cat Z x))) (u : τ (Obj (Fibre_cat E (@pathout_refl_obj Z x)))) : τ (Obj (Pi_cat E));",
+        "line": 25557
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "ordinary",
+        "sourceOpacity": "opaque"
+      },
+      "transferBodyKind": "absent"
+    },
+    {
+      "module": "CORE_PATHIND_FIXED_SOURCE_1C_TRUSTED_MODULE",
+      "selectedName": "path_ind_func_fapp0",
+      "nativeName": "path_ind_func_fapp0",
+      "state": "unchanged",
+      "before": {
+        "text": "symbol path_ind_func_fapp0 [Z : Cat] (x : τ (Obj Z)) (E : τ (Catd (@PathOut_cat Z x))) : τ (Functor (Fibre_cat E (@pathout_refl_obj Z x)) (Pi_cat E));",
+        "line": 23566
+      },
+      "current": {
+        "text": "symbol path_ind_func_fapp0 [Z : Cat] (x : τ (Obj Z)) (E : τ (Catd (@PathOut_cat Z x))) : τ (Functor (Fibre_cat E (@pathout_refl_obj Z x)) (Pi_cat E));",
+        "line": 25603
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "ordinary",
+        "sourceOpacity": "opaque"
+      },
+      "transferBodyKind": "absent"
+    },
+    {
+      "module": "CORE_PATHIND_FIXED_SOURCE_1C_LIBRARY_MODULE",
+      "selectedName": "pathout_refl_eval_func",
+      "nativeName": "pathout_refl_eval_func",
+      "state": "unchanged",
+      "before": {
+        "text": "symbol pathout_refl_eval_func [Z : Cat] (x : τ (Obj Z)) : τ (Functor (@Catd_cat (@PathOut_cat Z x)) Cat_cart) ≔ @fapp0_func (@PathOut_cat Z x) Cat_cart (@pathout_refl_obj Z x);",
+        "line": 23411
+      },
+      "current": {
+        "text": "symbol pathout_refl_eval_func [Z : Cat] (x : τ (Obj Z)) : τ (Functor (@Catd_cat (@PathOut_cat Z x)) Cat_cart) ≔ @fapp0_func (@PathOut_cat Z x) Cat_cart (@pathout_refl_obj Z x);",
+        "line": 25448
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "ordinary",
+        "sourceOpacity": "transparent"
+      },
+      "transferBodyKind": "explicit-term"
+    },
+    {
+      "module": "CORE_PATHIND_FIXED_SOURCE_1C_LIBRARY_MODULE",
+      "selectedName": "pathout_refl_eval_base_func",
+      "nativeName": "pathout_refl_eval_base_func",
+      "state": "unchanged",
+      "before": {
+        "text": "symbol pathout_refl_eval_base_func [Z : Cat] [x y : τ (Obj Z)] (p : τ (Hom Z x y)) (E : τ (Catd (@PathOut_cat Z x))) : τ (Functor (Fibre_cat E (@pathout_refl_obj Z x)) (Fibre_cat E (@pathout_obj Z x y p))) ≔ @fapp1_fapp0 (@PathOut_cat Z x) Cat_cart E (@pathout_refl_obj Z x) (@pathout_obj Z x y p) (@pathout_refl_arrow Z x y p);",
+        "line": 23466
+      },
+      "current": {
+        "text": "symbol pathout_refl_eval_base_func [Z : Cat] [x y : τ (Obj Z)] (p : τ (Hom Z x y)) (E : τ (Catd (@PathOut_cat Z x))) : τ (Functor (Fibre_cat E (@pathout_refl_obj Z x)) (Fibre_cat E (@pathout_obj Z x y p))) ≔ @fapp1_fapp0 (@PathOut_cat Z x) Cat_cart E (@pathout_refl_obj Z x) (@pathout_obj Z x y p) (@pathout_refl_arrow Z x y p);",
+        "line": 25503
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "ordinary",
+        "sourceOpacity": "transparent"
+      },
+      "transferBodyKind": "explicit-term"
+    },
+    {
+      "module": "CORE_PATHIND_FIXED_SOURCE_1C_LIBRARY_MODULE",
+      "selectedName": "pathout_refl_arrow_sec",
+      "nativeName": "pathout_refl_arrow_sec",
+      "state": "unchanged",
+      "before": {
+        "text": "symbol pathout_refl_arrow_sec [Z : Cat] (x : τ (Obj Z)) : τ (Obj (Pi_cat (@Rep_catd (@PathOut_cat Z x) (@pathout_refl_obj Z x)))) ≔ @path_ind_sec Z x (@Rep_catd (@PathOut_cat Z x) (@pathout_refl_obj Z x)) (@id (@PathOut_cat Z x) (@pathout_refl_obj Z x));",
+        "line": 23532
+      },
+      "current": {
+        "text": "symbol pathout_refl_arrow_sec [Z : Cat] (x : τ (Obj Z)) : τ (Obj (Pi_cat (@Rep_catd (@PathOut_cat Z x) (@pathout_refl_obj Z x)))) ≔ @path_ind_sec Z x (@Rep_catd (@PathOut_cat Z x) (@pathout_refl_obj Z x)) (@id (@PathOut_cat Z x) (@pathout_refl_obj Z x));",
+        "line": 25569
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "ordinary",
+        "sourceOpacity": "transparent"
+      },
+      "transferBodyKind": "explicit-term"
+    },
+    {
+      "module": "CORE_PATHIND_FIXED_SOURCE_1C_LIBRARY_MODULE",
+      "selectedName": "PathInd_src_catd",
+      "nativeName": "PathInd_src_catd",
+      "state": "unchanged",
+      "before": {
+        "text": "symbol PathInd_src_catd [Z : Cat] (x : τ (Obj Z)) : τ (Catd (@Catd_cat (@PathOut_cat Z x))) ≔ @pathout_refl_eval_func Z x;",
+        "line": 23549
+      },
+      "current": {
+        "text": "symbol PathInd_src_catd [Z : Cat] (x : τ (Obj Z)) : τ (Catd (@Catd_cat (@PathOut_cat Z x))) ≔ @pathout_refl_eval_func Z x;",
+        "line": 25586
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "ordinary",
+        "sourceOpacity": "transparent"
+      },
+      "transferBodyKind": "explicit-term"
+    },
+    {
+      "module": "CORE_PATHIND_FIXED_SOURCE_1C_LIBRARY_MODULE",
+      "selectedName": "PathInd_tgt_catd",
+      "nativeName": "PathInd_tgt_catd",
+      "state": "unchanged",
+      "before": {
+        "text": "symbol PathInd_tgt_catd [Z : Cat] (x : τ (Obj Z)) : τ (Catd (@Catd_cat (@PathOut_cat Z x))) ≔ @Pi_func (@PathOut_cat Z x);",
+        "line": 23557
+      },
+      "current": {
+        "text": "symbol PathInd_tgt_catd [Z : Cat] (x : τ (Obj Z)) : τ (Catd (@Catd_cat (@PathOut_cat Z x))) ≔ @Pi_func (@PathOut_cat Z x);",
+        "line": 25594
+      },
+      "transferModifiers": {
+        "visibility": "public",
+        "rigidity": "ordinary",
+        "sourceOpacity": "transparent"
+      },
+      "transferBodyKind": "explicit-term"
+    }
+  ],
+  "rules": [
+    {
+      "module": "binder-forward",
+      "id": "categorical.sigma-section.forward-object",
+      "owner": "fapp0",
+      "sourceFragment": "rule @fapp0 _ _ (@sigma_functord_sec_func $K $R $D) $FF ↪ @sigma_functord_sec $K $R $D $FF;",
+      "literalFragmentMatches": [
+        {
+          "text": "rule @fapp0 _ _ (@sigma_functord_sec_func $K $R $D) $FF ↪ @sigma_functord_sec $K $R $D $FF;",
+          "line": 15927
+        }
+      ]
+    },
+    {
+      "module": "binder-runtime",
+      "id": "categorical.displayed-functor-composition.point",
+      "owner": "tapp0_fapp0",
+      "sourceFragment": "rule @tapp0_fapp0 $K Cat_cart $E $C $x (@comp_fapp0 (@Catd_cat $K) $E $D $C $FF $GG)",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "binder-runtime",
+      "id": "categorical.family-coefficient.composition",
+      "owner": "comp_fapp0",
+      "sourceFragment": "rule @comp_fapp0 Cat_cart $A $B $C $G $F",
+      "literalFragmentMatches": [
+        {
+          "text": "rule @comp_fapp0 Cat_cart $A $B $C $G $F ↪ @comp_fapp0 Cat_cat $A $B $C $G $F;",
+          "line": 5466
+        }
+      ]
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.transfd.direct-hom",
+      "owner": "Hom_cat",
+      "sourceFragment": "rule Hom_cat (@Functord_cat $K $E $D) $FF $GG ↪ @Transfd_cat $K $E $D $FF $GG",
+      "literalFragmentMatches": [
+        {
+          "text": "rule Hom_cat (@Functord_cat $K $E $D) $FF $GG ↪ @Transfd_cat $K $E $D $FF $GG;",
+          "line": 5706
+        }
+      ]
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.transfd.object-ordinary-next-hom",
+      "owner": "Obj",
+      "sourceFragment": "rule Obj (@Transfd_cat $K $E $D $FF $GG) ↪ Obj (Hom_cat (@Transf_cat $K Cat_cart $E $D) $FF $GG)",
+      "literalFragmentMatches": [
+        {
+          "text": "rule Obj (@Transfd_cat $K $E $D $FF $GG) ↪ Obj (Hom_cat (@Transf_cat $K Cat_cart $E $D) $FF $GG);",
+          "line": 9956
+        }
+      ]
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.transfd.section-next-hom",
+      "owner": "Hom_cat",
+      "sourceFragment": "rule Hom_cat (@Pi_cat $K $E) $s $t ↪ @Transfd_cat $K (@Const_catd $K Terminal_cat) $E $s $t",
+      "literalFragmentMatches": [
+        {
+          "text": "rule Hom_cat (@Pi_cat $K $E) $s $t ↪ @Transfd_cat $K (@Const_catd $K Terminal_cat) $E $s $t;",
+          "line": 14963
+        }
+      ]
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.transfd.component-composition.direct",
+      "owner": "tdapp0_fapp0",
+      "sourceFragment": "rule @tdapp0_fapp0 _ _ _ _ _ $z (@comp_fapp0 (@Functord_cat ...) $FF $GG $HH $eta $epsilon)",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.transfd.component-composition.ordinary",
+      "owner": "tdapp0_fapp0",
+      "sourceFragment": "rule @tdapp0_fapp0 _ _ _ _ _ $z (@comp_fapp0 (@Transf_cat ...) $FF $GG $HH $eta $epsilon)",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.transfd.generic-component-identity",
+      "owner": "tapp0_fapp0",
+      "sourceFragment": "rule @tapp0_fapp0 $A $B $F $F $Y (@id (Functor_cat $A $B) $F) ↪ @id $B (@fapp0 $A $B $F $Y)",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.transfd.displayed-component-identity.direct",
+      "owner": "tdapp0_fapp0",
+      "sourceFragment": "rule @tdapp0_fapp0 $K $E $D $FF $FF $z (@id (@Functord_cat ...) $FF) ↪ @id (Functor_cat (Fibre_cat $E $z) (Fibre_cat $D $z)) (@Fibre_func $K $E $D $FF $z)",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.transfd.displayed-component-identity.ordinary",
+      "owner": "tdapp0_fapp0",
+      "sourceFragment": "rule @tdapp0_fapp0 $K $E $D $FF $FF $z (@id (@Transf_cat ...) $FF) ↪ @id (Functor_cat (Fibre_cat $E $z) (Fibre_cat $D $z)) (@Fibre_func $K $E $D $FF $z)",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.transfd.horizontal-component",
+      "owner": "tdapp0_fapp0",
+      "sourceFragment": "rule @tdapp0_fapp0 $K $W $Z _ _ $k (@comp_prod_fapp1_fapp0 (@Catd_cat $K) ...)",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.transfd.horizontal-point",
+      "owner": "tapp0_fapp0",
+      "sourceFragment": "rule @tapp0_fapp0 _ _ _ _ $i (@comp_prod_fapp1_fapp0 Cat_cat ...)",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.transfd.horizontal-full-action",
+      "owner": "tapp1_func",
+      "sourceFragment": "rule @tapp1_func _ _ _ _ $i $j (@comp_prod_fapp1_fapp0 Cat_cat ...)",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.transfd.horizontal-capped-action",
+      "owner": "tapp1_fapp0",
+      "sourceFragment": "rule @tapp1_fapp0 _ _ _ _ $i $j (@comp_prod_fapp1_fapp0 Cat_cat ...) $p",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.transfd.identity-full-action",
+      "owner": "tapp1_func",
+      "sourceFragment": "rule @tapp1_func $A $B $F $F $X $Y (@id (Functor_cat $A $B) $F) ↪ @fapp1_func $A $B $F $X $Y",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.transfd.identity-capped-action",
+      "owner": "tapp1_fapp0",
+      "sourceFragment": "rule @tapp1_fapp0 $A $B $F $F $X $Y (@id (Functor_cat $A $B) $F) $p ↪ @fapp1_fapp0 $A $B $F $X $Y $p",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.transfd.identity-base-action",
+      "owner": "tapp1_fapp0",
+      "sourceFragment": "rule @tapp1_fapp0 $A $B $F $G $X $X $epsilon (@id $A $X) ↪ @tapp0_fapp0 $A $B $F $G $X $epsilon",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.strict-transfor-view.identity",
+      "owner": "strict_transfor",
+      "sourceFragment": "rule @strict_transfor $A $B $F $F (@id (Functor_cart_cat $A $B) $F)",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.strict-transfor-view.composition",
+      "owner": "comp_fapp0",
+      "sourceFragment": "rule @comp_fapp0 (Functor_cat $A $B) _ _ _ (@strict_transfor $A $B $G $H $V) (@strict_transfor $A $B $F $G $U)",
+      "literalFragmentMatches": [
+        {
+          "text": "rule @comp_fapp0 (Functor_cat $A $B) _ _ _ (@strict_transfor $A $B $G $H $V) (@strict_transfor $A $B $F $G $U) ↪ @strict_transfor $A $B $F $H (@comp_fapp0 (Functor_cart_cat $A $B) $F $G $H $V $U);",
+          "line": 9855
+        }
+      ]
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.strict-transfor-view.composite-point",
+      "owner": "tapp0_fapp0",
+      "sourceFragment": "rule @tapp0_fapp0 _ _ _ _ $x (@strict_transfor $A $B $F $H (@comp_fapp0 (Functor_cart_cat $A $B) $F $G $H $V $U))",
+      "literalFragmentMatches": [
+        {
+          "text": "rule @tapp0_fapp0 _ _ _ _ $x (@strict_transfor $A $B $F $H (@comp_fapp0 (Functor_cart_cat $A $B) $F $G $H $V $U)) ↪ @comp_fapp0 $B (@fapp0 $A $B $F $x) (@fapp0 $A $B $G $x) (@fapp0 $A $B $H $x) (@tapp0_fapp0 $A $B $G $H $x (@strict_transfor $A $B $G $H $V)) (@tapp0_fapp0 $A $B $F $G $x (@strict_transfor $A $B $F $G $U));",
+          "line": 10261
+        }
+      ]
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_RUNTIME_MODULE",
+      "id": "categorical.strict-transfor-view.horizontal",
+      "owner": "strict_transfor",
+      "sourceFragment": "rule @strict_transfor _ _ _ _ (@comp_prod_fapp1_fapp0 Cat_cart $A $B $C",
+      "literalFragmentMatches": [
+        {
+          "text": "rule @strict_transfor _ _ _ _ (@comp_prod_fapp1_fapp0 Cat_cart $A $B $C $P $Q $theta) ↪ @comp_prod_fapp1_fapp0 Cat_cat $A $B $C $P $Q (Struct_sigma (@strict_transfor $A $B (sigma_Fst $P) (sigma_Fst $Q) (sigma_Fst $theta)) (@strict_transfor $B $C (sigma_Snd $P) (sigma_Snd $Q) (sigma_Snd $theta)));",
+          "line": 11240
+        }
+      ]
+    },
+    {
+      "module": "CORE_CATEGORICAL_FIBRED_TRANSFD_PROOF_MODULE",
+      "id": "categorical.transfd.direct-second-hom",
+      "sourceFragment": "unif_rule Hom_cat (@Transf_cat $K Cat_cart $E $D) $FF $GG ≡ @Transfd_cat $K2 $E2 $D2 $FF2 $GG2",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_PREREQUISITE_RUNTIME_MODULE",
+      "id": "categorical.displayed-chain.sigma-map-object",
+      "owner": "fapp0",
+      "sourceFragment": "rule @fapp0 _ _ (@sigma_map_func $K $E $D $eta) (Struct_sigma $k $u)",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_PREREQUISITE_RUNTIME_MODULE",
+      "id": "categorical.displayed-chain.sigma-map-structured-arrow",
+      "owner": "fapp1_fapp0",
+      "sourceFragment": "rule @fapp1_fapp0 _ _ (@sigma_map_func $K $E $D $eta) (Struct_sigma $x $u) (Struct_sigma $y $v) (Struct_sigma $p $alpha)",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_PREREQUISITE_RUNTIME_MODULE",
+      "id": "categorical.displayed-chain.sigma-projection-pullback-object-prerequisite",
+      "owner": "fapp0",
+      "sourceFragment": "rule @fapp0 _ Cat_cart (@Sigma_proj1_pullback_catd $K $R $D) (Struct_sigma $k $r)",
+      "literalFragmentMatches": [
+        {
+          "text": "rule @fapp0 _ Cat_cart (@Sigma_proj1_pullback_catd $K $R $D) (Struct_sigma $k $r) ↪ @Fibre_cat $K $D $k;",
+          "line": 15793
+        }
+      ]
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_PREREQUISITE_RUNTIME_MODULE",
+      "id": "categorical.displayed-chain.constant-family-structured-arrow-prerequisite",
+      "owner": "fapp1_fapp0",
+      "sourceFragment": "rule @fapp1_fapp0 $K Cat_cart (@Const_catd $K $A) $x $y $_ ↪ @id_func $A",
+      "literalFragmentMatches": [
+        {
+          "text": "rule @fapp1_fapp0 $K Cat_cart (@Const_catd $K $A) $x $y $_ ↪ @id_func $A;",
+          "line": 14366
+        }
+      ]
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_PREREQUISITE_RUNTIME_MODULE",
+      "id": "categorical.displayed-chain.section-object.delta-normalize",
+      "owner": "piapp0",
+      "sourceFragment": "typed explicit-Core delta-normal form of the active transparent piapp0/piapp0_func definitions through existing composition, fapp0_func, and tapp0_fapp0 computation",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_RUNTIME_MODULE",
+      "id": "categorical.displayed-chain.sigma-first-projection-structured-arrow",
+      "owner": "fapp1_fapp0",
+      "sourceFragment": "rule @fapp1_fapp0 (@Sigma_cat $K $E) $K (@Sigma_proj1_func $K $E) (Struct_sigma _ _) (Struct_sigma _ _) (Struct_sigma $p _)",
+      "literalFragmentMatches": [
+        {
+          "text": "rule @fapp1_fapp0 (@Sigma_cat $K $E) $K (@Sigma_proj1_func $K $E) (Struct_sigma _ _) (Struct_sigma _ _) (Struct_sigma $p _) ↪ $p;",
+          "line": 15564
+        }
+      ]
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_RUNTIME_MODULE",
+      "id": "categorical.displayed-chain.sigma-projection-pullback-structured-arrow",
+      "owner": "fapp1_fapp0",
+      "sourceFragment": "rule @fapp1_fapp0 (@Sigma_cat $K $R) Cat_cart (@Sigma_proj1_pullback_catd $K $R $D) (Struct_sigma $x _) (Struct_sigma $y _) (Struct_sigma $p _)",
+      "literalFragmentMatches": [
+        {
+          "text": "rule @fapp1_fapp0 (@Sigma_cat $K $R) Cat_cart (@Sigma_proj1_pullback_catd $K $R $D) (Struct_sigma $x _) (Struct_sigma $y _) (Struct_sigma $p _) ↪ @fapp1_fapp0 $K Cat_cart $D $x $y $p;",
+          "line": 15804
+        }
+      ]
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_RUNTIME_MODULE",
+      "id": "categorical.displayed-chain.sigma-functord-section-object",
+      "owner": "tapp0_fapp0",
+      "sourceFragment": "rule @tapp0_fapp0 (@Sigma_cat $K $R) Cat_cart (@Const_catd (@Sigma_cat $K $R) Terminal_cat) (@Sigma_proj1_pullback_catd $K $R $D) (Struct_sigma $k $r) (@sigma_functord_sec $K $R $D $FF)",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_RUNTIME_MODULE",
+      "id": "categorical.displayed-chain.sigma-functord-section-structured-arrow",
+      "owner": "fdapp1_int_cell",
+      "sourceFragment": "rule @fdapp1_int_cell (@Sigma_cat $K $R) (@Const_catd (@Sigma_cat $K $R) Terminal_cat) (@Sigma_proj1_pullback_catd $K $R $D) (@sigma_functord_sec $K $R $D $FF) (Struct_sigma $x $u) (Struct_sigma $y $v) (Struct_sigma $p $alpha) Terminal_obj",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_RUNTIME_MODULE",
+      "id": "categorical.displayed-chain.section-weakening-arrow",
+      "owner": "fdapp1_int_cell",
+      "sourceFragment": "rule @fdapp1_int_cell $B $R $E (@section_weaken_funcd $B $R $E $s) $z $zPrime $q _",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_RUNTIME_MODULE",
+      "id": "categorical.displayed-chain.internal-cell-identity.direct",
+      "owner": "tdapp1_int_cell",
+      "sourceFragment": "rule @tdapp1_int_cell $K $E $D $FF $FF (@id (@Functord_cat ...) $FF) $x $y $p $u ↪ @fdapp1_int_cell $K $E $D $FF $x $y $p $u",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_CATEGORICAL_DISPLAYED_CHAIN_RUNTIME_MODULE",
+      "id": "categorical.displayed-chain.internal-cell-identity.ordinary",
+      "owner": "tdapp1_int_cell",
+      "sourceFragment": "rule @tdapp1_int_cell $K $E $D $FF $FF (@id (@Transf_cat ...) $FF) $x $y $p $u ↪ @fdapp1_int_cell $K $E $D $FF $x $y $p $u",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_PATHIND_FIXED_SOURCE_1C_RUNTIME_MODULE",
+      "id": "pathind.fixed-source.displayed-functor-object",
+      "owner": "Obj",
+      "sourceFragment": "rule Obj (@Functord_cat $K $E $D) ↪ Obj (@Transf_cat $K Cat_cart $E $D)",
+      "literalFragmentMatches": [
+        {
+          "text": "rule Obj (@Functord_cat $K $E $D) ↪ Obj (@Transf_cat $K Cat_cart $E $D);",
+          "line": 9951
+        }
+      ]
+    },
+    {
+      "module": "CORE_PATHIND_FIXED_SOURCE_1C_RUNTIME_MODULE",
+      "id": "pathind.fixed-source.displayed-hom-object-fusion",
+      "owner": "Obj",
+      "sourceFragment": "derived TypeScript weak-head fusion of active lines 5481 and 9177",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_PATHIND_FIXED_SOURCE_1C_RUNTIME_MODULE",
+      "id": "pathind.fixed-source.path-ind-section-object-action",
+      "owner": "fapp0",
+      "sourceFragment": "rule @fapp0 _ _ (@path_ind_func_fapp0 $Z $x $E) $u",
+      "literalFragmentMatches": [
+        {
+          "text": "rule @fapp0 _ _ (@path_ind_func_fapp0 $Z $x $E) $u ↪ @path_ind_sec $Z $x $E $u;",
+          "line": 25610
+        }
+      ]
+    },
+    {
+      "module": "CORE_PATHIND_FIXED_SOURCE_1C_RUNTIME_MODULE",
+      "id": "pathind.fixed-source.path-ind-point-computation",
+      "owner": "tapp0_fapp0",
+      "sourceFragment": "rule @tapp0_fapp0 (PathOut_cat $Z $x) Cat_cart (Const_catd _ Terminal_cat) $E (Struct_sigma $y $p) (@path_ind_sec $Z $x $E $u)",
+      "literalFragmentMatches": []
+    },
+    {
+      "module": "CORE_PATHIND_FIXED_SOURCE_1C_RUNTIME_MODULE",
+      "id": "pathind.fixed-source.path-ind-sigma-pullback-computation",
+      "owner": "path_ind_sec",
+      "sourceFragment": "rule @path_ind_sec $Z $x (@Sigma_proj1_pullback_catd $Z (@Rep_catd $Z $x) $D) $u",
+      "literalFragmentMatches": []
+    }
+  ]
+}

@@ -44,13 +44,13 @@ describe(
             );
         });
 
-        it('keeps direct/nested compatibility proof-only', () => {
+        it('keeps direct/nested classifiers distinct', () => {
             const presentations =
                 CORE_CATEGORICAL_FIBRED_BINDER_CONTRACT
                     .classifierPresentations;
             assert.equal(
                 presentations.proofTimeRelation,
-                'active-sigma-pi-uncurrying-unification'
+                'distinct-classifiers-with-forward-section-map'
             );
             assert.equal(
                 presentations.runtimeRelation,

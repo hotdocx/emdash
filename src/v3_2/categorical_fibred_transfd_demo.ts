@@ -51,7 +51,7 @@ export interface CoreCategoricalFibredTransfdDemoResult {
         readonly directOrdinaryRuntime: 'not-equal';
         readonly directOrdinaryProofTime: 'solved';
         readonly directOrdinaryObjectRuntime: 'equal';
-        readonly directSigmaPiRuntime: 'equal';
+        readonly directSigmaPiRuntime: 'not-equal';
         readonly proofRuleId:
             'categorical.transfd.direct-second-hom';
     };
@@ -183,7 +183,7 @@ CoreCategoricalFibredTransfdDemoResult {
             'solved' ||
         compatibility.directOrdinaryObjectRuntime.status !==
             'equal' ||
-        compatibility.directSigmaPiRuntime.status !== 'equal' ||
+        compatibility.directSigmaPiRuntime.status !== 'not-equal' ||
         compatibility.directOrdinaryProofTime
             .ruleApplications[0]?.ruleId !==
             'categorical.transfd.direct-second-hom'
@@ -276,7 +276,7 @@ CoreCategoricalFibredTransfdDemoResult {
             directOrdinaryRuntime: 'not-equal' as const,
             directOrdinaryProofTime: 'solved' as const,
             directOrdinaryObjectRuntime: 'equal' as const,
-            directSigmaPiRuntime: 'equal' as const,
+            directSigmaPiRuntime: 'not-equal' as const,
             proofRuleId:
                 'categorical.transfd.direct-second-hom' as const
         }),

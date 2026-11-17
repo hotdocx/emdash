@@ -1,7 +1,7 @@
 # Native nerve implementation outline
 
-Date: 2026-11-16
-Status: active construction outline; checked pieces and open obligations are distinguished below
+Date: 2026-11-17
+Status: face-indexed MVP installed and source-qualified; final integration, raw-action and degeneracy work remain
 Owner: [native adaptation plan](EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 Scope: the full NF-1–NF-CLOSE goal; declared generic core contracts are distinct from derived nerve comparisons
 
@@ -16,10 +16,13 @@ the unchanged overall goal. The first release is semicubical/augmented
 semisimplicial; it does not advertise the deferred degeneracy extensions.
 
 The [extracted full export set](../emdash2/audits/native_nerve_foundations/mvp_extraction/README.md)
-now passes its 271-input check, including the independent dimensional/face/
-index-Hom derivations and both final inverse packages. Next integrate the
-eight changed production owners and the selected modules/reviewers; extraction
-qualification does not itself promote the source.
+passed its 271-input check. The selected modules and repaired existing owners
+are now installed through `emdash3_2_native_nerve_mvp.lp`; the production
+source qualifier, central diagnostic and affected consumer groups pass.
+The [promotion plan](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md) records their
+exact scope. The later Pi/Sigma frontend correction is now under its shared
+integration gate. Full formal CI, raw-action refinement, degeneracies and
+the exposition of the new nerve results remain separate required work.
 
 User clarification, 2026-10-27: the motivating question is whether both nerve
 ideas are expressible in principle in the foundations, not whether a
@@ -29,16 +32,16 @@ constructions below. No unfinished inverse is supplied to make a skeleton pass.
 
 | Core | Present evidence | Production and follow-up boundary |
 | --- | --- | --- |
-| Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. Native/geometric coefficient actions, complete face naturality, degreewise comparisons, and the whole indexed coefficient inverse package are qualified on the admitted Cartesian parameter profile; original maps and higher action are retained. | MVP extraction and owning qualification; raw higher-action refinement, degeneracies and remaining integration follow. |
-| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked. Whole coefficient face comparison, both complete index-Hom comparisons, geometric coherence and empty augmentation are checked. A fixed-C whole augmented indexed inverse package is qualified on declared family/decoder interfaces and the selected strict-forward core, preserving the original level maps and higher data. Whole indexed coefficient isomorphism and original-map covariance are qualified on the Cartesian parameter profile. | MVP extraction and owning qualification; degeneracies, raw-action refinement and remaining integration follow. |
+| Cubical | Both all-degree inverse laws; every existing face code and complete index-Hom comparison; whole geometric/native families; a selected fixed-C whole indexed inverse package, relative to the strict-forward inverse core, preserving the original level encoders and higher action. Native/geometric coefficient actions, complete face naturality, degreewise comparisons, and the whole indexed coefficient inverse package are qualified on the admitted Cartesian parameter profile; original maps and higher action are retained. | Face-indexed MVP installed and source-qualified; raw higher-action refinement, degeneracies and final integration remain. |
+| Simplicial | Independent native totals and geometric join shapes; whole encoder/decoder and both inverse laws at arbitrary internal n, including zero, relative to coherent walking and terminal-join core laws; independent geometric and native maps for every nonempty face code, with whole native coefficient naturality relative to the explicit coefficient interfaces. All-dimensional native identity/composition on every nonempty public face and actual index Hom are checked. Whole coefficient face comparison, both complete index-Hom comparisons, geometric coherence and empty augmentation are checked. A fixed-C whole augmented indexed inverse package is qualified on declared family/decoder interfaces and the selected strict-forward core, preserving the original level maps and higher data. Whole indexed coefficient isomorphism and original-map covariance are qualified on the Cartesian parameter profile. | Augmented face-indexed MVP installed and source-qualified; degeneracies, raw-action refinement and final integration remain. |
 | Computational foundation | Installed corrected-duality Homd ladder and strict defaults; bounded whole-functor proof consumers. | Keep new core operations internal and usable; identify actual owner/profile gaps rather than count point checks. |
 
 Both cubical and augmented simplicial whole indexed coefficient packages
-are checked on Cart(A,B). The next qualification is extraction into production
-under the MVP plan. Retain the raw higher-action/readback obligations separately.
+are checked on Cart(A,B) and installed in production sources under the MVP
+plan. Retain the raw higher-action/readback obligations separately.
 Preserve the original
 maps, inverse data, face order and admitted profiles. Required degeneracies
-and production/frontend qualification remain open; the indexed packages alone
+and final production/frontend qualification remain open; the indexed packages alone
 do not close those separate requirements.
 
 NF compatibility, 2026-11-16: the [stability audit](../emdash2/audits/native_nerve_foundations/native_duality_stability/README.md)

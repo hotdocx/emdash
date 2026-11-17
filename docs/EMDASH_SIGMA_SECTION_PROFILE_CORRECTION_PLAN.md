@@ -55,7 +55,7 @@ coefficients, dualities and identity/relative Homd interface remain as selected.
 | SP-3 | Replay the current native consumer | The common totalization prefix passes with the corrected core, a plain typed identity view and no added section-identity comparison. The native inverse remains unresolved. |
 | SP-4 | Qualify central and affected library/reviewer scopes | Complete central/groupoidal gate passes in 537.190s / 2,550,112 KiB under 900s/4 GiB. Central assertions remain 2,441 (2,158 positive/283 negative). The two earlier failures and all focused repairs are retained. |
 | SP-5 | Integrate the qualified native correction and its consumers | Four native files exactly match the checked outputs; fresh core/focused consumers, registry, LHS audit, catalog, TOC and report headers pass. All 141 original central source/package inputs rehash. Frontend adaptation remains required; old pins and deferred final-integration obligations are retained. |
-| SP-5F | Adapt the affected frontend semantics, separately from native NF-1 | An incomplete 18-file candidate is preserved with partial 13-pass/1-skip evidence. Finish explicit forward construction, actual chain/PathInd consumers, conformance and aggregate qualification when resuming this integration task. It is not a prerequisite of the native inverse. Requalify source pins only after semantic review. |
+| SP-5F | Adapt the affected frontend semantics, separately from native NF-1 | Candidate restored and adapted; forward-section, PathInd, recursive-chain and displayed-transformation native consumers pass (54 assertions). Existing live-pin conformance also passes (13 cases / 256 assertions), and focused frontend replay passes 140 cases / 18 optional native skips. Selected pins are reviewed and advanced. Shared TypeScript gate is running; no frontend completion claimed. |
 | SP-6 | Update the affected exposition and later resume the native inverse | Clarification and installed-source status complete in book 0.10.2-dev / overview 0.4.2-dev, with owning checks and visual review. Frontend/final integration and native reconstruction remain open. |
 
 The direct lexical inventory names the core, central checks, cubical square
@@ -111,6 +111,145 @@ against current `9d2e502e…`. The passing tests retain their historical profile
 they do not qualify the removed native identifications. No pin or frontend
 source is changed. The central native production gate has now passed.
 
+### Active frontend implementation, 2026-11-17
+
+The reviewed candidate is now applied in the goal worktree; it is not yet
+checkpointed or fully qualified. The active binder closure omits the retired
+classifier proof rule and the two object/next-Hom runtime collapses. It owns
+the existing forward section constructor earlier, and fixed-source PathInd
+returns that explicit section. Generic LF/checker code and native LP source
+are unchanged by this frontend slice.
+
+TypeScript typechecking and changed-file lint pass at their recorded inputs;
+the full shared gate supplies the final replay. The updated
+PathInd case checks both the forward section value/type and rejection of
+implicit retyping of its unwrapped covariance map. Chain metadata now verifies
+that the section owner is inherited rather than redeclared.
+
+Native conformance passes for the forward section (including its whole Hom
+action), fixed-source PathInd signatures/bodies/computations, and emitted
+recursive chain maps/cells. The chain's first emission attempt exposed a
+metadata collection issue: it collected only the final binder declaration
+phase. Existing conformance collectors now gather all checked binder phases;
+no backend-name substitution or generic serializer change was introduced.
+The displayed-transformation/chain consumer replay passes 14 cases with one
+optional native skip. A wider focused run found five stale metadata/demo
+expectations; after correcting them, all 25 cases in their four owning suites
+pass. These are bounded results, not a new aggregate result.
+
+The [source inventory](../emdash2/audits/pi_sigma_section_profile/frontend_requalification/source_review.json)
+compares 23 selected native declarations: 22 are unchanged, while one uses
+the definitionally equivalent `Obj(Hom_cat(…))` presentation of `Hom(…)`.
+This lexical inventory is not a runtime/proof-rule qualification. Selected
+clause review and five successful native receipts qualify 54 assertions for
+the binder forward map, PathInd, recursive chain and displayed transformations,
+including whole Hom action and rejected implicit retyping. Their selected
+pins now name `9d2e502e…`; ancestor pins are not silently advanced.
+
+The shared frontend gate also includes existing live-pin scopes. Their review
+inventories 104 declaration rows across 34 module specifications; every
+complete selected declaration is unchanged from `f0e22340`. The mixed-ladder fixture
+exposed missing phase linkage, stale handwritten variable types and
+independent-inference issues. It now emits actual checked metadata. A minimal
+opposite-Hom action diagnostic confirms that its bare comparison fails during
+carrier inference while an explicitly typed whole definition and comparison
+pass (`20261117T151153Z-65318904bd48433fa051c508c2f725fc`). The complete typed
+fixture proceeds past this comparison, then exposes an actual normalization
+mismatch at `categorical.mixed-action.represented-coefficient-object`:
+the transfer selects `Homd_coeff_rep(F)`, while native Cartesian
+`hom_postcomp_fapp0` reduces to its ordinary composition body. A minimal replay
+reproduces it (`20261117T151639Z-921cef5347a94b3c86d5db91aaaae805`). Both the
+general native composition rule and the later represented specialization
+already occur at `f0e22340`; this is not evidence of a newly introduced nerve
+failure. The transfer now returns the actual native composition body in this
+one rule; the stable represented constructor and its distinct proof-time view
+are retained. The complete mixed fixture passes, including all whole redex
+comparisons and the identity/general-FF ladder
+(`20261117T152221Z-4cf874f94e144475880012a044c30fde`, 101 assertions).
+All thirteen selected native cases now pass, with 256 assertions. Their exact
+receipts, reviewed source dispositions and the eight advanced pin files are
+recorded in [live-pin qualification](../emdash2/audits/pi_sigma_section_profile/frontend_requalification/live_pin_qualification.json).
+No native rule or generic checker has changed. The earlier failing evidence is
+preserved; no runtime assertion was weakened to a proof-time test.
+The historical ND acquisition contract remains pinned to its own source.
+
+After the typed-fixture adjustment, TypeScript typechecking, the changed
+fixture's lint and exact diff hygiene pass. The final 26-suite focused replay
+passes **140 cases / 18 optional native skips** in 258.170s. The shared
+`check:ts` gate is now running once, with the earlier measured 7200s cumulative
+headroom, a 2GiB Node heap and a 4GiB no-swap process scope. This changes no
+repository default and is not a Lambdapi resource-profile change.
+
+The first shared gate completed workspace, registration, typecheck and lint,
+then finished **1,808 passed / 31 failed / 63 skipped** in 2,230.532s of test
+execution. Its 1,068 executable inputs did not drift. The
+[aggregate record](../emdash2/audits/pi_sigma_section_profile/frontend_requalification/aggregate_initial.json)
+preserves the exact snapshot and failure groups; this was not a green run.
+
+The subsequent bounded repairs retain the actual weakening and PathOut
+computations while rejecting the retired classifier identification. Historical
+PathOut v2–v4 review data now validate their frozen provider metadata; the
+current five-definition transfer has no inherited Sigma/Pi proof provider.
+Its path-induction result is the explicit forward section. The affected
+12-suite replay passes 72 cases with one stale revision-label assertion, then
+that corrected assertion passes separately. Native base-owner, weakening and
+PathOut replays pass all three cases, with 61 assertions.
+
+Four remaining live source bindings are reviewed through 55 unchanged native
+declaration/inductive commands and the current canonical export. The article
+materializer is rebound to the already-revised October draft after verifying
+both diagram bodies unchanged; the article and proof sources are not edited.
+Those binding/CLI scopes pass all 72 cases. The sparse-file negative had
+required 64 MiB + 1 byte; a 128MiB parent Node file cap admits that fixture
+while remaining bounded. Lambdapi keeps its separate 64MiB cap.
+
+The two deferred reviewer captions also exposed stale actual fixtures. Joint
+application and nested exchange now use the existing Cartesian mapping
+category; fixed-inner evaluation retains its ordinary mapping category. All
+11 browser-reviewer tests pass. No generic checker or native owner changes.
+The [follow-up record](../emdash2/audits/pi_sigma_section_profile/frontend_requalification/aggregate_followup.json)
+collects these dispositions and receipts.
+
+All reported aggregate failures now have passing focused dispositions. The
+corrected shared run reported **1,839 passed / 63 skipped**, but its main
+worker then exhausted the configured 2GiB V8 heap. Its final summary therefore
+includes one failed worker and the gate exits nonzero; this is not a green
+aggregate. Inputs did not drift. The GC log retains approximately 2046MiB
+after collection at the 2048MiB cap. See the
+[heap-boundary record](../emdash2/audits/pi_sigma_section_profile/frontend_requalification/aggregate_heap_boundary.json).
+
+A source-identical replay now uses a 3GiB Node heap under the unchanged 4GiB
+no-swap process scope, 7200s deadline and 128MiB file cap. Host headroom was
+checked before launch. No repository default, code or Lambdapi limit changes.
+Log: `emdash2/logs/pi-sigma-frontend-check-ts-3g-20261117.out`.
+Keep the failed worker execution distinct from its passing individual tests;
+do not describe the shared gate or full frontend integration as qualified
+before the replay result.
+
+A five-second CPU sample of the live replay locates repeated
+`validateEnvironment` calls in the existing formal Freyd exactness tests and
+their proof-environment construction chain. It is not executing the
+cancellation test named by the last reporter event. The
+[profile summary](../emdash2/audits/pi_sigma_section_profile/frontend_requalification/aggregate_tail_profile.json)
+retains sampled stacks and proportions; the sample is not a leak diagnosis
+or a mathematical counterexample. The inspector client was detached after
+sampling. No executable source or runtime limit changed during this run.
+
+Checkpoint reassessment after profiling: retain a **scoped local checkpoint**
+of the source-reviewed repair and its green affected consumers, without
+claiming the aggregate or full-goal gates are closed. The broader run remains
+active on the same executable bytes. Its sampled Freyd environment builders
+and the generic checker are outside this tranche's changes. This replaces
+the earlier self-imposed wait-before-any-checkpoint ordering; it does not
+waive the shared gate, lower its scope, cancel its running process, authorize
+integration into main, or mark SP-5F's final integration complete. Any later
+failure still needs its own disposition.
+
+The [qualification record](../emdash2/audits/pi_sigma_section_profile/frontend_requalification/qualification.json)
+owns the selected source dispositions and native receipts. Exact staged review
+precedes the scoped checkpoint. The shared integration gate remains a required
+subsequent qualification of the same repair.
+
 Next executable order:
 
 1. Establish focused binder, displayed-transformation, chain and fixed-source
@@ -119,7 +258,9 @@ Next executable order:
 2. Restore and adapt the reviewed candidate without a generic-checker redesign.
    Check actual values, higher mapping types and emitted terms, including
    rejection of implicit classifier retyping.
-3. Compare complete selected native declarations and runtime/proof clauses
+3. Resolve the retained mixed-transfer normalization mismatch without treating
+   a proof-time comparison as runtime conversion. Compare complete selected
+   native declarations and runtime/proof clauses
    against the current authority before updating any source pin. The preserved
    candidate's old source hash is not current qualification.
 4. Run native conformance, typecheck/lint and one shared TypeScript integration

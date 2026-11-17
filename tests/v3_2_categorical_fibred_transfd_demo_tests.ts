@@ -46,7 +46,7 @@ describe('TypeScript v3.2 fibred displayed-transfor demo', () => {
                 result.classifierCompatibility
                     .directSigmaPiRuntime
             ],
-            ['not-equal', 'solved', 'equal', 'equal']
+            ['not-equal', 'solved', 'equal', 'not-equal']
         );
         assert.deepEqual(
             result.verticalComponentRuntimeRuleIds,

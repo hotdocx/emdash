@@ -39,7 +39,7 @@ describe('FIBRED-DEPENDENT-TARGET-1 TypeScript profile', () => {
         const dependent = composition.dependent, structural = dependent.structural;
         const modules = [structural.initialDeclarations, structural.compiled, dependent.compiled,
             composition.compiled, comprehension.compiled, product.compiled, structure.compiled,
-            binder.compiled, transfd.compiled, weaken.compiled, c.compiled];
+            ...binder.declarationContext.modules, transfd.compiled, weaken.compiled, c.compiled];
         const references = Object.assign({}, ...modules.flatMap(module => [
             module.externalFreeReferences, module.externalTransparentDefinitions
         ]));

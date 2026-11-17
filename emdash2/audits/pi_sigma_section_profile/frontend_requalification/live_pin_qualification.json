@@ -1,0 +1,567 @@
+{
+  "status": "thirteen existing conformance cases qualified; shared frontend gate pending",
+  "nativeSourceSha256": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+  "baseline": "f0e22340",
+  "declarationRows": 104,
+  "moduleSpecifications": 34,
+  "runtimeRules": 133,
+  "proofRules": 0,
+  "declarationDisposition": "All complete selected native declarations are unchanged; this does not by itself qualify rule interaction.",
+  "runtimeDispositions": [
+    "Retained transferred source rules match unchanged native clauses or their typed specializations after inferred-slot cleanup.",
+    "Retired Sigma section identifications are absent from the active binder/transfd closure.",
+    "Selected section forward action is qualified separately in qualification.json. Other changed section_postcomp_sec and identity-graph clauses are outside the selected rule lists.",
+    "represented-coefficient-object now returns the native Cartesian composition body. The later represented specialization is shadowed; runtime equality with Homd_coeff_rep is not claimed.",
+    "The mixed fixture emits complete checked phase linkage and variable types, validates bodies at their declared type and compares whole original redexes at the reduct type. It does not replace runtime comparisons with proof-time tests."
+  ],
+  "nativeReceipts": [
+    {
+      "id": "20261117T142650Z-5100748ba0e4468d9779262ee486bbea",
+      "target": "tmp/elab0-eSqM9J/probe.lp",
+      "outcome": "passed-fresh",
+      "inputSnapshot": "1983641a24dfab685b101d36128e308d231c4b75a6720ff6756feb7a25c70b29",
+      "inputs": {
+        "emdash3_2.lp": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "emdash3_2.lpo": "51c5cd96c05e3b17470c7b4ef8fa19fee1e3d5600351db292c9bf5eaf8fb13e6",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "tmp/elab0-eSqM9J/probe.lp": "a90136860f205ef1221f93498d96c7303aa8e60ba6462bef3cb35dbc691f657e"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 60000
+      },
+      "checker": {
+        "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
+        "sha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+        "version": "dev-3.0.0-90-gdb4f7809-dirty"
+      },
+      "wallSeconds": 1.0106181669980288,
+      "childrenMaxRssKiB": 144848,
+      "log": "logs/check-runs/20261117T142650Z-5100748ba0e4468d9779262ee486bbea.log",
+      "logSha256": "193e75bd944d817e9add0e433ff7b62c23621da7ad64929319a35faed6e90656",
+      "assertionCount": 16
+    },
+    {
+      "id": "20261117T142654Z-aa51c0c4438d42898a1891d2ed91e551",
+      "target": "tmp/elab0-1SeCM3/probe.lp",
+      "outcome": "passed-fresh",
+      "inputSnapshot": "84f4366fe448a7ccfc8b20725be17f48e4caac0dcebbceb1c15ff5538b624f6b",
+      "inputs": {
+        "emdash3_2.lp": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "emdash3_2.lpo": "51c5cd96c05e3b17470c7b4ef8fa19fee1e3d5600351db292c9bf5eaf8fb13e6",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "tmp/elab0-1SeCM3/probe.lp": "cc037a17f013ee553e9a0d0023d137c8a008fbdb6610673722bb321c5320e289"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 60000
+      },
+      "checker": {
+        "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
+        "sha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+        "version": "dev-3.0.0-90-gdb4f7809-dirty"
+      },
+      "wallSeconds": 1.645773175987415,
+      "childrenMaxRssKiB": 162192,
+      "log": "logs/check-runs/20261117T142654Z-aa51c0c4438d42898a1891d2ed91e551.log",
+      "logSha256": "1ebf7dc20ae7587c25957d3b3b27da517d513123b4499f414ec0cd9ef4b9cac5",
+      "assertionCount": 10
+    },
+    {
+      "id": "20261117T142656Z-8a2aba998beb415286cdeaae48409de1",
+      "target": "tmp/elab0-I3KuoB/probe.lp",
+      "outcome": "passed-fresh",
+      "inputSnapshot": "1d53a308d79ae9c49d8ecbcde1065732ff6bb1f3c9264887023256cfeaf37973",
+      "inputs": {
+        "emdash3_2.lp": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "emdash3_2.lpo": "51c5cd96c05e3b17470c7b4ef8fa19fee1e3d5600351db292c9bf5eaf8fb13e6",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "tmp/elab0-I3KuoB/probe.lp": "749f34273a01e7e34487833a027f51d12dd250d7c8b958d75db6a814842ed433"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 60000
+      },
+      "checker": {
+        "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
+        "sha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+        "version": "dev-3.0.0-90-gdb4f7809-dirty"
+      },
+      "wallSeconds": 7.133466119994409,
+      "childrenMaxRssKiB": 451932,
+      "log": "logs/check-runs/20261117T142656Z-8a2aba998beb415286cdeaae48409de1.log",
+      "logSha256": "3a0087feda87f579ab032031c65e277fef422fed93681bf3487c607ccbb80216",
+      "assertionCount": 8
+    },
+    {
+      "id": "20261117T142706Z-c6680f515ace4dd486590dbacaf524c0",
+      "target": "tmp/elab0-x3SoSG/probe.lp",
+      "outcome": "passed-fresh",
+      "inputSnapshot": "66f208d9190737ade6c76ec73b5979bcb89e1746f37eb27329197518e0009e3b",
+      "inputs": {
+        "emdash3_2.lp": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "emdash3_2.lpo": "51c5cd96c05e3b17470c7b4ef8fa19fee1e3d5600351db292c9bf5eaf8fb13e6",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "tmp/elab0-x3SoSG/probe.lp": "a0b498685780c20ca9b0a7a248f6624b9cbd6724bf41e04d95b52452dfc6b834"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 60000
+      },
+      "checker": {
+        "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
+        "sha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+        "version": "dev-3.0.0-90-gdb4f7809-dirty"
+      },
+      "wallSeconds": 6.253681214991957,
+      "childrenMaxRssKiB": 451584,
+      "log": "logs/check-runs/20261117T142706Z-c6680f515ace4dd486590dbacaf524c0.log",
+      "logSha256": "49fc8c329aad51938ffbc89820ad495927178d4487d1337a0d37164a956ed9f7",
+      "assertionCount": 3
+    },
+    {
+      "id": "20261117T142715Z-585eee2150a94022ade017b535325f01",
+      "target": "tmp/elab0-OkIpid/probe.lp",
+      "outcome": "passed-fresh",
+      "inputSnapshot": "5d870dedcf938dde416b4285a4e920be4d80018730f82e59e43c9b99c55030b2",
+      "inputs": {
+        "emdash3_2.lp": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "emdash3_2.lpo": "51c5cd96c05e3b17470c7b4ef8fa19fee1e3d5600351db292c9bf5eaf8fb13e6",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "tmp/elab0-OkIpid/probe.lp": "4f02ae3d938068f086b5511d6cb93628205a32875d1a8b7f82b33f50ec38fed7"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 60000
+      },
+      "checker": {
+        "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
+        "sha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+        "version": "dev-3.0.0-90-gdb4f7809-dirty"
+      },
+      "wallSeconds": 5.7412766619818285,
+      "childrenMaxRssKiB": 447868,
+      "log": "logs/check-runs/20261117T142715Z-585eee2150a94022ade017b535325f01.log",
+      "logSha256": "d262160c6f058b8cfa3dfee73994fa19346b271a51f2abf7a8dab6cdd794b91e",
+      "assertionCount": 3
+    },
+    {
+      "id": "20261117T142727Z-135dd33238d746a78b75315a969994f4",
+      "target": "tmp/elab0-wzLb1h/probe.lp",
+      "outcome": "passed-fresh",
+      "inputSnapshot": "f9caf8d46c526ba8344894700886fd0c1e6aa20177ec6fd649d294ccb4f43e9e",
+      "inputs": {
+        "emdash3_2.lp": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "emdash3_2.lpo": "51c5cd96c05e3b17470c7b4ef8fa19fee1e3d5600351db292c9bf5eaf8fb13e6",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "tmp/elab0-wzLb1h/probe.lp": "1a14ee5135db2ce89711a30faf7cc98388d4e3908018ffac4c7e5cae98bb1269"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 60000
+      },
+      "checker": {
+        "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
+        "sha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+        "version": "dev-3.0.0-90-gdb4f7809-dirty"
+      },
+      "wallSeconds": 5.710858969017863,
+      "childrenMaxRssKiB": 444028,
+      "log": "logs/check-runs/20261117T142727Z-135dd33238d746a78b75315a969994f4.log",
+      "logSha256": "6210ed44a31dfea717cc368a1ba3293e4f5fdb6f1e409eeaa6dd7259ed5f83d0",
+      "assertionCount": 13
+    },
+    {
+      "id": "20261117T142734Z-3b9ad7deeea2462dbbc93bebbffe6248",
+      "target": "tmp/elab0-voPStn/probe.lp",
+      "outcome": "passed-fresh",
+      "inputSnapshot": "b3f683afb3ae448cc14404be29bfbca3df70aebfd34282472c55c7334c59259b",
+      "inputs": {
+        "emdash3_2.lp": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "emdash3_2.lpo": "51c5cd96c05e3b17470c7b4ef8fa19fee1e3d5600351db292c9bf5eaf8fb13e6",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "tmp/elab0-voPStn/probe.lp": "76a1508a2fd9e7056a819d2f12c8ee90f3b36e04f6a601ace8408b26c7b08ca4"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 60000
+      },
+      "checker": {
+        "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
+        "sha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+        "version": "dev-3.0.0-90-gdb4f7809-dirty"
+      },
+      "wallSeconds": 0.6730541960569099,
+      "childrenMaxRssKiB": 126552,
+      "log": "logs/check-runs/20261117T142734Z-3b9ad7deeea2462dbbc93bebbffe6248.log",
+      "logSha256": "d870f0aeb701ca5a7d5368e7e39abcfec644526d8dc869547a396627d1d20d78",
+      "assertionCount": 9
+    },
+    {
+      "id": "20261117T142736Z-8835ab05085941048a7fe6af338630d1",
+      "target": "tmp/elab0-sjXMUv/probe.lp",
+      "outcome": "passed-fresh",
+      "inputSnapshot": "a58a4546e2624b722f24aac6917499270c4afbe2ce71c7e8f872733156c67c73",
+      "inputs": {
+        "emdash3_2.lp": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "emdash3_2.lpo": "51c5cd96c05e3b17470c7b4ef8fa19fee1e3d5600351db292c9bf5eaf8fb13e6",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "tmp/elab0-sjXMUv/probe.lp": "dcb2e05e000eb52efffa82445ebe975ce03b99a00cd70cc423dfab63700e5de4"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 60000
+      },
+      "checker": {
+        "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
+        "sha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+        "version": "dev-3.0.0-90-gdb4f7809-dirty"
+      },
+      "wallSeconds": 6.008868588018231,
+      "childrenMaxRssKiB": 451132,
+      "log": "logs/check-runs/20261117T142736Z-8835ab05085941048a7fe6af338630d1.log",
+      "logSha256": "4a09433f7953a338fa6dcb73f4776fc8a87617d15279f9d5b06e7baa8beeee79",
+      "assertionCount": 7
+    },
+    {
+      "id": "20261117T142744Z-93b74e259a2246fabfbc5620dc0eeabd",
+      "target": "tmp/elab0-JirGAi/probe.lp",
+      "outcome": "passed-fresh",
+      "inputSnapshot": "94c3c0abb747a5ba2942dbd76023bc73a7c8d6e736364653854cf6e6bc0c96dc",
+      "inputs": {
+        "emdash3_2.lp": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "emdash3_2.lpo": "51c5cd96c05e3b17470c7b4ef8fa19fee1e3d5600351db292c9bf5eaf8fb13e6",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "tmp/elab0-JirGAi/probe.lp": "4142bee8e6674157e13de11bee6b64dd303680f3e572da3117fb90e0774a869f"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 60000
+      },
+      "checker": {
+        "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
+        "sha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+        "version": "dev-3.0.0-90-gdb4f7809-dirty"
+      },
+      "wallSeconds": 5.844770864001475,
+      "childrenMaxRssKiB": 448760,
+      "log": "logs/check-runs/20261117T142744Z-93b74e259a2246fabfbc5620dc0eeabd.log",
+      "logSha256": "a34030c8f0a28b142c82748c66ba5805ae9f409347f5cd5f17f0d1e2ef2600b9",
+      "assertionCount": 44
+    },
+    {
+      "id": "20261117T142750Z-49e4cb54170647b3b2495a97a6f13639",
+      "target": "tmp/elab0-koJxNw/probe.lp",
+      "outcome": "passed-fresh",
+      "inputSnapshot": "86827708fa0ab8a60264cd612b0e2d9c15542d4351b57d8264103e41fa7d3931",
+      "inputs": {
+        "emdash3_2.lp": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "emdash3_2.lpo": "51c5cd96c05e3b17470c7b4ef8fa19fee1e3d5600351db292c9bf5eaf8fb13e6",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "tmp/elab0-koJxNw/probe.lp": "b671a6d2f13405294b663b0cf2dc93ff2141b710f652f2de87f1ceea043b0560"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 60000
+      },
+      "checker": {
+        "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
+        "sha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+        "version": "dev-3.0.0-90-gdb4f7809-dirty"
+      },
+      "wallSeconds": 7.458669590996578,
+      "childrenMaxRssKiB": 467464,
+      "log": "logs/check-runs/20261117T142750Z-49e4cb54170647b3b2495a97a6f13639.log",
+      "logSha256": "dd5e92c85bb2a466e9c9d2e69c3fb1237b9fcbecdaaee1f353e067a71c4e6481",
+      "assertionCount": 35
+    },
+    {
+      "id": "20261117T143822Z-ab7537145fe049b2a652fd5a78fb61c1",
+      "target": "tmp/elab0-mnQ1qi/probe.lp",
+      "outcome": "passed-fresh",
+      "inputSnapshot": "916d6d6e05ee3dcfb7636b9ddf8a172f636d43a94c4ba10b27d913673d539fce",
+      "inputs": {
+        "emdash3_2.lp": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "emdash3_2.lpo": "51c5cd96c05e3b17470c7b4ef8fa19fee1e3d5600351db292c9bf5eaf8fb13e6",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "tmp/elab0-mnQ1qi/probe.lp": "a03054bd5f975dffdd5ce2574f5a1c19100f8f456276dfe864b35a46e530212e"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 60000
+      },
+      "checker": {
+        "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
+        "sha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+        "version": "dev-3.0.0-90-gdb4f7809-dirty"
+      },
+      "wallSeconds": 6.1577062249416485,
+      "childrenMaxRssKiB": 452132,
+      "log": "logs/check-runs/20261117T143822Z-ab7537145fe049b2a652fd5a78fb61c1.log",
+      "logSha256": "a823ad77061b41dd6b16f7999c84b0cc780dffc93509c513c8361129f1808d57",
+      "assertionCount": 4
+    },
+    {
+      "id": "20261117T143832Z-4358107fb4ac44c3a6ed1c5b92a9b136",
+      "target": "tmp/elab0-sX4lkv/probe.lp",
+      "outcome": "passed-fresh",
+      "inputSnapshot": "10fd70d1b7a307cc153f23534236713d34daeeb93111a45dd04b4de6d219ce8d",
+      "inputs": {
+        "emdash3_2.lp": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "emdash3_2.lpo": "51c5cd96c05e3b17470c7b4ef8fa19fee1e3d5600351db292c9bf5eaf8fb13e6",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "tmp/elab0-sX4lkv/probe.lp": "2d6e8ed35e3682fa7e8659dd60108ba4f939891632c803e3186bcf55703bd436"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 60000
+      },
+      "checker": {
+        "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
+        "sha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+        "version": "dev-3.0.0-90-gdb4f7809-dirty"
+      },
+      "wallSeconds": 1.0209167250432074,
+      "childrenMaxRssKiB": 143588,
+      "log": "logs/check-runs/20261117T143832Z-4358107fb4ac44c3a6ed1c5b92a9b136.log",
+      "logSha256": "dbab97a03bbc43875ddffc5b7ab42ed65d18fc2d7f32a76587d8959c9c72ecac",
+      "assertionCount": 3
+    },
+    {
+      "id": "20261117T152221Z-4cf874f94e144475880012a044c30fde",
+      "target": "tmp/elab0-C6ehph/probe.lp",
+      "outcome": "passed-fresh",
+      "inputSnapshot": "4cf9ef6dcc2b5f117cdeca8b0864c87d8fab6360055107b8fc37dd8961114dee",
+      "inputs": {
+        "emdash3_2.lp": "9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427",
+        "emdash3_2.lpo": "51c5cd96c05e3b17470c7b4ef8fa19fee1e3d5600351db292c9bf5eaf8fb13e6",
+        "lambdapi.pkg": "34978130ba112855d3b88619c93af96f1117639c0908fed96e0392ef8b4e823b",
+        "tmp/elab0-C6ehph/probe.lp": "3432e47e62a7f8cdf3f1bcaa12574bcbe1ca64b267a3d430afe3fdbc588e699f"
+      },
+      "settings": {
+        "camlrunparam": "",
+        "fileMiB": 64,
+        "flags": [
+          "-w"
+        ],
+        "memoryMiB": 2048,
+        "ocamlrunparam": "o=20,v=1024",
+        "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+        "profile": "default",
+        "pythonVersion": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "resourceBackend": "auto",
+        "runtimeEnvironment": {
+          "CAML_LD_LIBRARY_PATH": "/home/user1/.opam/default/lib/stublibs:/home/user1/.opam/default/lib/ocaml/stublibs:/home/user1/.opam/default/lib/ocaml",
+          "LD_LIBRARY_PATH": "",
+          "LD_PRELOAD": ""
+        },
+        "timeoutMs": 60000
+      },
+      "checker": {
+        "path": "/home/user1/emdash1-strict-functor-duality-v1/emdash2/.cache/verification-toolchain/a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b/bin/lambdapi",
+        "sha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+        "version": "dev-3.0.0-90-gdb4f7809-dirty"
+      },
+      "wallSeconds": 7.1858381709316745,
+      "childrenMaxRssKiB": 474644,
+      "log": "logs/check-runs/20261117T152221Z-4cf874f94e144475880012a044c30fde.log",
+      "logSha256": "a4d3de4b3afa3b5e234ae26ac266d672974ba4670db0facd2a9e7ecdfbe2fd5c",
+      "assertionCount": 101
+    }
+  ],
+  "nativeAssertionCount": 256,
+  "advancedPinFiles": [
+    "categorical_fibred_product_transfer.ts",
+    "categorical_fibred_structure_transfer.ts",
+    "categorical_displayed_evaluation_transfer.ts",
+    "categorical_displayed_chain_2a_closure_transfer.ts",
+    "categorical_displayed_nd_higher_foundation_transfer.ts",
+    "categorical_displayed_nd_higher_target_transfer.ts",
+    "categorical_homd_duality_transfer.ts",
+    "categorical_mixed_mode_transfer.ts"
+  ],
+  "notClaimed": [
+    "all native owners or new nerve contracts transferred",
+    "historical ND acquisition requalified",
+    "full TypeScript aggregate passed",
+    "broader formal CI passed"
+  ]
+}

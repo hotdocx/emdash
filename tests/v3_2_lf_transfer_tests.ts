@@ -312,11 +312,11 @@ const activeRepresentativeInput = (): CoreLfModuleSpecInput => {
         fragmentId: 'scale-representation-witness',
         authorityPath: 'emdash2/emdash3_2.lp',
         sourceSha256:
-            'sha256:70b7a550b6d932dcfca561300b3ac0cf37f28dfca14afc2429249141eff5182e',
+            'sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427',
         canonicalExport: {
             exporterVersion: 'dev-3.0.0-90-gdb4f7809-dirty',
             sha256:
-                'sha256:5fe27c717a83f950431cf61a806a493499f3b03635310c63dcf3c9b751c327cd'
+                'sha256:ecd5bee18b51f634a77d981ebc6d64ff4e90d3120e1d543e94f469b68d716d58'
         },
         dependencies: [],
         externalSymbols: [

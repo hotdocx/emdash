@@ -30,7 +30,7 @@ import {
 
 const moduleId = 'emdash.emdash3_2';
 const sym = (name: string) => coreLfQualifiedSymbol(moduleId, name);
-export const CORE_CATEGORICAL_MIXED_ACTION_TRANSFER_REVISION = 'MIXED-ACTION-NATIVE-HOMD-2' as const;
+export const CORE_CATEGORICAL_MIXED_ACTION_TRANSFER_REVISION = 'MIXED-ACTION-NATIVE-HOMD-3' as const;
 const site = (sourceFragment: string) => ({ authorityPath: 'emdash2/emdash3_2.lp', sourceFragment });
 const implicit = binderMode('implicit', 'functorial');
 const explicit = binderMode('explicit', 'functorial');
@@ -324,11 +324,15 @@ const identityRuntimeRules = [
     rule('coefficient-include-arrow','fapp1_fapp0',[['A',cat],['B',cat],['F',(b,s)=>fn(b,s.A,s.B)]],
         (b,s)=>capped(b,cart(b),Q(b),b.global(sym('Homd_coeff_include')),s.A,s.B,s.F),
         (b,s)=>call(b,'Homd_coeff_rep',[s.A,s.B,s.F],2)),
+    // The earlier native Cartesian postcomposition rule selects the ordinary
+    // composite, before the later represented specialization can match.
+    // Keep that runtime form; Homd_coeff_rep has a separate proof-time view.
     rule('represented-coefficient-object','hom_postcomp_fapp0',[['A',cat],['B',cat],['F',(b,s)=>fn(b,s.A,s.B)]],
         (b,s)=>b.call(b.global(sym('hom_postcomp_fapp0')),[cart(b),cart(b),id(b,cart(b)),s.A,s.B,index(b,s.B),
             call(b,'Homd_coeff_conjoint',[s.B,s.B,id(b,s.B)],2),s.F]
                 .map((value,i)=>({value,plicity:[2,3,6,7].includes(i)?'explicit':'implicit'}))),
-        (b,s)=>call(b,'Homd_coeff_rep',[s.A,s.B,s.F],2)),
+        (b,s)=>comp(b,s.A,s.B,index(b,s.B),
+            call(b,'Homd_coeff_conjoint',[s.B,s.B,id(b,s.B)],2),s.F)),
     rule('coefficient-right-represented-composition','comp_fapp0',[
         ['A',cat],['B',cat],['C',cat],['P',(b,s)=>obj(b,hom(b,Q(b),s.B,s.C))],['F',(b,s)=>fn(b,s.A,s.B)]],
         (b,s)=>call(b,'comp_fapp0',[Q(b),s.A,s.B,s.C,s.P,call(b,'Homd_coeff_rep',[s.A,s.B,s.F],2)],4),

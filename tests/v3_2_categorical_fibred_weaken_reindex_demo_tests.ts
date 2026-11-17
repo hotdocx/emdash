@@ -27,8 +27,8 @@ describe('TypeScript v3.2 fibred weakening/reindexing demo', () => {
         );
         assert.deepEqual(result.weakening.classifierBridge, {
             runtime: 'not-equal',
-            proofTime: 'solved',
-            proofRuleId: 'stress.sigma-pi.uncurrying'
+            proofTime: 'stuck',
+            proofRuleId: null
         });
         assert.equal(result.reindexing.pointStatus, 'equal');
         assert.equal(
@@ -67,7 +67,7 @@ describe('TypeScript v3.2 fibred weakening/reindexing demo', () => {
         );
         assert.match(
             output,
-            /proof time: solved via stress\.sigma-pi\.uncurrying/u
+            /proof time: stuck \(use the explicit forward section map\)/u
         );
         assert.match(
             output,

@@ -26,6 +26,8 @@ import {
     CORE_CATEGORICAL_DISPLAYED_CHAIN_TRANSFER_BOUNDARY,
     CORE_CATEGORICAL_DISPLAYED_CHAIN_TRANSFER_MODULE,
     CORE_CATEGORICAL_DISPLAYED_CHAIN_TRANSFER_POLICY,
+    CORE_CATEGORICAL_FIBRED_BINDER_CORE_NAMES,
+    coreLfQualifiedSymbol,
     compileCoreCategoricalDisplayedChainTransfer
 } from '../src/v3_2';
 
@@ -47,7 +49,7 @@ const assertDeepFrozen = (value: unknown): void => {
 };
 
 describe('DISPLAYED-CHAIN-1A generic transfer', () => {
-    it('separates existing acquisition from the one-owner delta', () => {
+    it('inherits the forward section owner without declaring it twice', () => {
         const boundary =
             CORE_CATEGORICAL_DISPLAYED_CHAIN_TRANSFER_BOUNDARY;
         assert.deepEqual(
@@ -75,11 +77,8 @@ describe('DISPLAYED-CHAIN-1A generic transfer', () => {
             boundary.checkedTransparentMirrorAddsBackendOwnerCount,
             0
         );
-        assert.deepEqual(
-            boundary.newOwnerNames,
-            ['sigma_functord_sec']
-        );
-        assert.equal(boundary.newMathematicalOwnerCount, 1);
+        assert.deepEqual(boundary.newOwnerNames, []);
+        assert.equal(boundary.newMathematicalOwnerCount, 0);
         assert.equal(boundary.newMathematicalRuntimeRuleCount, 5);
         assert.equal(boundary.newMathematicalProofRuleCount, 0);
         assert.equal(boundary.newIntrinsicCoreOwnerCount, 0);
@@ -132,12 +131,19 @@ describe('DISPLAYED-CHAIN-1A generic transfer', () => {
                 status: declaration.status,
                 hasBody: declaration.body !== undefined
             })),
-            [{
-                name: 'sigma_functord_sec',
-                status: 'installed-opaque',
-                hasBody: false
-            }]
+            []
         );
+        const inheritedSection = compilation.declarationContext.declaration(
+            coreLfQualifiedSymbol('emdash.emdash3_2', 'sigma_functord_sec')
+        );
+        assert.equal(inheritedSection?.status, 'installed-opaque');
+        assert.equal(inheritedSection?.link.kind, 'free-declaration');
+        if (inheritedSection?.link.kind !== 'free-declaration') {
+            assert.fail('Missing inherited forward section owner');
+        }
+        assert.equal(inheritedSection.link.coreName,
+            CORE_CATEGORICAL_FIBRED_BINDER_CORE_NAMES.sigmaFunctordSection);
+        assert.equal(inheritedSection.link.backendName, 'sigma_functord_sec');
         assert.deepEqual(
             compilation.prerequisite.prerequisite.prerequisite
                 .prerequisite.compiled.declarations
@@ -247,7 +253,16 @@ describe('DISPLAYED-CHAIN-1A generic transfer', () => {
             ),
             true
         );
-        assert.equal(compilation.composedRuntime.ruleIds.length, 128);
+        assert.equal(compilation.composedRuntime.ruleIds.length, 127);
+        assert.ok(compilation.composedRuntime.ruleIds.includes(
+            'categorical.sigma-section.forward-object'
+        ));
+        assert.ok(!compilation.composedRuntime.ruleIds.includes(
+            'categorical.transfd.sigma-pi-object-join'
+        ));
+        assert.ok(!compilation.composedRuntime.ruleIds.includes(
+            'categorical.transfd.sigma-pi-next-hom'
+        ));
         assert.equal(
             compilation.composedRuntime.ruleIds.some(ruleId =>
                 /diagnostic/u.test(ruleId)
@@ -298,7 +313,7 @@ describe('DISPLAYED-CHAIN-1A generic transfer', () => {
         assert.deepEqual(
             CORE_CATEGORICAL_DISPLAYED_CHAIN_TRANSFER_POLICY
                 .entries.map(entry => entry.policy),
-            ['opaque-signature']
+            []
         );
         assert.equal(
             CORE_CATEGORICAL_DISPLAYED_CHAIN_PREREQUISITE_MODULE
@@ -308,7 +323,7 @@ describe('DISPLAYED-CHAIN-1A generic transfer', () => {
         assert.equal(
             CORE_CATEGORICAL_DISPLAYED_CHAIN_TRANSFER_MODULE
                 .declarations.length,
-            1
+            0
         );
         assert.equal(
             CORE_CATEGORICAL_DISPLAYED_CHAIN_PREREQUISITE_RUNTIME_MODULE

@@ -420,13 +420,12 @@ describe(
             const composition = c.prerequisite.prerequisite;
             const dependent = composition.dependent;
             const structural = dependent.structural;
-            const references = Object.assign({},
-                structural.initialDeclarations.externalFreeReferences,
-                structural.compiled.externalFreeReferences,
-                dependent.compiled.externalFreeReferences,
-                composition.compiled.externalFreeReferences,
-                c.prerequisite.compiled.externalFreeReferences,
-                c.compiled.externalFreeReferences);
+            const modules = [structural.initialDeclarations, structural.compiled,
+                dependent.compiled, composition.compiled,
+                c.prerequisite.compiled, c.compiled];
+            const references = Object.assign({}, ...modules.flatMap(module => [
+                module.externalFreeReferences, module.externalTransparentDefinitions
+            ]));
             const transport = w.emdash.compile(w.transport);
             const expected = w.emdash.compile(w.componentwise);
             const split = w.emdash.compile(w.splitBase);

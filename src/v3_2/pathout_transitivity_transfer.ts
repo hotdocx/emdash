@@ -3,8 +3,8 @@
  *
  * Exact local boundary: no opaque declaration or local runtime support,
  * no local proof rule, and five checked transparent definitions over
- * already-qualified providers. One existing Sigma/Pi proof provider is
- * rechecked lazily against the final environment. The active source's
+ * already-qualified providers. Sigma/Pi section formation uses the explicit
+ * forward constructor; its former whole classifier comparison is absent. The active source's
  * `injective` modifier on CompTarget_catd remains provenance metadata only.
  */
 
@@ -78,17 +78,17 @@ import {
 import {
     CORE_PATHOUT_FOUNDATION_1B_LIBRARY_LINKAGE,
     CORE_PATHOUT_FOUNDATION_1B_PREREQUISITE_LINKAGE,
-    CORE_PATHOUT_FOUNDATION_1B_SYMBOLS,
-    CORE_PATHOUT_FOUNDATION_SOURCE_SHA256
+    CORE_PATHOUT_FOUNDATION_1B_SYMBOLS
 } from './pathout_foundation_transfer';
-import {
-    validateCorePathoutTransitivity1eReviewV4
-} from './pathout_transitivity_review_v4';
 
 const MODULE_ID = 'emdash.emdash3_2';
 
 export const CORE_PATHOUT_TRANSITIVITY_1E_REVISION =
-    'PATHOUT-LIBRARY-TRANSITIVITY-1E-TRANSFER-4' as const;
+    'PATHOUT-LIBRARY-TRANSITIVITY-1E-TRANSFER-5' as const;
+
+// Requalification of these five definitions does not repin ancestor PathOut.
+export const CORE_PATHOUT_TRANSITIVITY_1E_SOURCE_SHA256 =
+    'sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427';
 
 const category =
     coreDirectedContinuationTransferSymbol('category-universe');
@@ -799,7 +799,7 @@ createCoreLfModuleSpec({
     moduleId: MODULE_ID,
     fragmentId: 'pathout-transitivity-1e-derived-library',
     authorityPath: 'emdash2/emdash3_2.lp',
-    sourceSha256: CORE_PATHOUT_FOUNDATION_SOURCE_SHA256,
+    sourceSha256: CORE_PATHOUT_TRANSITIVITY_1E_SOURCE_SHA256,
     dependencies: [],
     externalSymbols: externalSymbols.map(symbol_ => ({
         symbol: symbol_,
@@ -845,7 +845,7 @@ CoreLfModuleSpec = createCoreLfModuleSpec({
     moduleId: MODULE_ID,
     fragmentId: 'pathout-transitivity-1e-runtime-local-support',
     authorityPath: 'emdash2/emdash3_2.lp',
-    sourceSha256: CORE_PATHOUT_FOUNDATION_SOURCE_SHA256,
+    sourceSha256: CORE_PATHOUT_TRANSITIVITY_1E_SOURCE_SHA256,
     dependencies: [],
     externalSymbols: runtimeExternalSymbols.map(symbol_ => ({
         symbol: symbol_,
@@ -992,9 +992,7 @@ export const CORE_PATHOUT_TRANSITIVITY_1E_BOUNDARY = Object.freeze({
     trustedDeclarationNames: Object.freeze([] as string[]),
     runtimeRuleIds: Object.freeze(runtimeRules.map(rule => rule.id)),
     proofRuleIds: Object.freeze([] as string[]),
-    inheritedProofProviderIds: Object.freeze([
-        'stress.sigma-pi.uncurrying'
-    ]),
+    inheritedProofProviderIds: Object.freeze([] as string[]),
     transparentDefinitionNames: Object.freeze(
         declarations.map(declaration => declaration.symbol.name)
     ),
@@ -1003,7 +1001,7 @@ export const CORE_PATHOUT_TRANSITIVITY_1E_BOUNDARY = Object.freeze({
     mathematicalRuntimeRuleCount: 0,
     derivedRuntimeSupportRuleCount: runtimeRules.length,
     proofRuleCount: 0,
-    inheritedProofProviderCount: 1,
+    inheritedProofProviderCount: 0,
     transparentDefinitionCount: declarations.length,
     requiredExistingProviderNames: Object.freeze([
         'Catd_cat',
@@ -1020,9 +1018,10 @@ export const CORE_PATHOUT_TRANSITIVITY_1E_BOUNDARY = Object.freeze({
     ]),
     requiredExistingProviderCount: 12,
     typedLibraryConsumerCount: 2,
-    selectedDefinitionalObservationCount: 8,
+    selectedDefinitionalObservationCount: 7,
     selectedRuntimeDefinitionalObservationCount: 7,
-    selectedInheritedProofTimeObservationCount: 1,
+    selectedInheritedProofTimeObservationCount: 0,
+    rejectedClassifierComparisonCount: 1,
     negativeConsumerCount: 8,
     boundedOracleAssertionCount: 8,
     allDefinitionsUseCheckedTransparentPolicy: true,
@@ -1049,7 +1048,7 @@ export const CORE_PATHOUT_TRANSITIVITY_1E_BOUNDARY = Object.freeze({
     wholeDisplayedIdentityDeltaIncluded: true,
     wholeRepresentableFamilyDeltaIncluded: false,
     runtimePiToFunctordCollapseIncluded: false,
-    inheritedProofRecheckedAgainstFinalEnvironment: true,
+    inheritedProofRecheckedAgainstFinalEnvironment: false,
     pathCategoryBridgeIncluded: false,
     rawCompositionRuntimeCollapseIncluded: false,
     rootOnlyQualification: true,
@@ -1077,7 +1076,8 @@ let cachedCompilation: CorePathoutTransitivity1eCompilation | undefined;
 export function compileCorePathoutTransitivity1eTransfer():
 CorePathoutTransitivity1eCompilation {
     if (cachedCompilation !== undefined) return cachedCompilation;
-    validateCorePathoutTransitivity1eReviewV4();
+    // The current foundations authorize this source-qualified transfer.
+    // The v4 review remains historical: its Sigma/Pi comparison is retired.
     const predecessor = compileCorePathindInternalized1dTransfer();
     const compiled = compileCoreLfDeclarations(
         CORE_PATHOUT_TRANSITIVITY_1E_MODULE,
@@ -1117,9 +1117,9 @@ CorePathoutTransitivity1eCompilation {
 }
 
 /**
- * Lazily recheck the exact inherited Sigma/Pi proof provider in the final
- * transitivity environment. This installs no local proof rule and does not
- * turn the proof-time category comparison into runtime conversion.
+ * Query the current binder proof context in the transitivity environment.
+ * The historical API name is retained, but the retired Sigma/Pi provider is
+ * absent. Its former category comparison now remains unsolved.
  */
 export function compileCorePathoutTransitivity1eInheritedProof(
     compilation: CorePathoutTransitivity1eCompilation =

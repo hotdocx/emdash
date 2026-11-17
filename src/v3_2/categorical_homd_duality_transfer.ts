@@ -20,7 +20,7 @@ const Cat = sym('Cat'), Obj = sym('Obj'), tau = sym('τ'), Functor = sym('Functo
 const Op = sym('Op_cat'), Hom = sym('Hom_cat'), fapp = sym('fapp0');
 const C2 = sym('CoAt2_cat'), C2F = sym('CoAt2_func');
 const implicit = binderMode('implicit', 'functorial'), explicit = binderMode('explicit', 'functorial');
-const sourceSha256 = 'sha256:70b7a550b6d932dcfca561300b3ac0cf37f28dfca14afc2429249141eff5182e';
+const sourceSha256 = 'sha256:9d2e502ecb91ba1f80026644df49810332dfcdab77a22dbd2f6917b5b9019427';
 const source = (sourceFragment: string) => ({ authorityPath: 'emdash2/emdash3_2.lp', sourceFragment });
 const call = (b: Builder, s: CoreLfQualifiedSymbol, args: readonly Expr[], implicitCount = 0): Expr =>
     b.call(b.global(s), args.map((value,index) => ({ value, plicity: index < implicitCount ? 'implicit' : 'explicit' })));

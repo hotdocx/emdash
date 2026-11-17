@@ -30,7 +30,13 @@ import {
     compileCoreCategoricalMixedModeTransfer,
     coreCategoricalMixedModeCoreName
 } from '../src/v3_2/categorical_mixed_mode_transfer';
-import { kernelFree, provenance } from '../src/v3_2/kernel';
+import {
+    KernelExpression, binderMode, kernelApplication, kernelBinder, kernelBound, kernelCall,
+    kernelFree, kernelLambda, kernelPi, kernelUniverse, provenance
+} from '../src/v3_2/kernel';
+import { CoreLfCompiledRuntimeExpression } from '../src/v3_2/lf_transfer_runtime';
+import { createCoreLfChecker } from '../src/v3_2/lf_checker';
+import { isCoreKind } from '../src/v3_2/checker';
 import { serializeKernelExpression } from '../src/v3_2/lambdapi';
 import { checkLambdapiProbe } from '../src/v3_2/probe';
 import { compileCoreCategoricalMixedActionTransfer } from '../src/v3_2/categorical_mixed_action_transfer';
@@ -229,10 +235,11 @@ describe('MIXED-NEST-0A generic transfer', () => {
         const dependent = composition.dependent, structural = dependent.structural;
         const modules = [structural.initialDeclarations, structural.compiled, dependent.compiled,
             composition.compiled, comprehension.compiled, product.compiled, structure.compiled,
-            binder.compiled, transfd.compiled, weaken.compiled, pi.compiled,
+            ...binder.declarationContext.modules, transfd.compiled, weaken.compiled, pi.compiled,
             evaluation.prerequisiteCompiled, evaluation.compiled, chain.prerequisiteCompiled,
             chain.compiled, chain2.compiled, duality.compiled, foundation.signatureCompiled,
-            foundation.compiled, c.prerequisite.compiled, c.compiled, ladder.initialCompiled, ladder.compiled];
+            foundation.compiled, c.prerequisite.compiled, c.compiled, ladder.initialCompiled,
+            ladder.precomposition.compiled, ladder.identityCompiled, ladder.compiled];
         const references = Object.assign({}, ...modules.flatMap(m => [m.externalFreeReferences,
             m.externalTransparentDefinitions, Object.fromEntries(m.linkage.entries.flatMap(link =>
                 link.kind === 'free-declaration' && link.backendName
@@ -241,41 +248,68 @@ describe('MIXED-NEST-0A generic transfer', () => {
             serializeKernelExpression(term, { externalFreeReferences: { ...references, ...names } });
         const site = provenance('derived', 'native mixed total-duality conformance');
         const declarations = [...c.compiled.declarations, ...ladder.initialCompiled.declarations,
-            ...ladder.compiled.declarations].flatMap(d => [
+            ...ladder.precomposition.compiled.declarations, ...ladder.identityCompiled.declarations,
+            ...ladder.compiled.declarations].flatMap((d, index) => [
             `assert ⊢ @${d.symbol.name} : ${serialize(d.type)};`,
-            ...(d.body ? [`assert ⊢ @${d.symbol.name} ≡ ${serialize(d.body)};`] : [])
+            // Check the body at the declared whole type before comparing it.
+            // Independent inference can select a proof-time-equal carrier.
+            ...(d.body ? [
+                `symbol native_body_${index} : ${serialize(d.type)} ≔ ${serialize(d.body)};`,
+                `assert ⊢ @${d.symbol.name} ≡ @native_body_${index};`
+            ] : [])
         ]);
-        const equations = [...c.runtime.rules, ...ladder.runtime.rules].flatMap((rule, index) => {
-            const family = rule.id.endsWith('transfor-family-fibre') || rule.id.endsWith('functor-hom-fold');
-            const mixedConstructor = rule.id.includes('mixed-functor-');
-            const types: Record<string, string> = family ? {
-                K: 'Cat', A: 'τ (Catd (Op_cat K))', B: 'τ (Catd K)',
-                FF: 'τ (Obj (Pi_cat (TotalOp_catd (@Functor_catd K A B))))',
-                GG: 'τ (Obj (Pi_cat (@Functor_catd K A B)))', k: 'τ (Obj K)'
-            } : mixedConstructor ? {
-                K: 'Cat', A: 'τ (Catd (Op_cat K))', B: 'τ (Catd K)'
-            } : {
-                A: 'Cat', x: 'τ (Obj A)', y: 'τ (Obj A)', K: 'Cat', E: 'τ (Catd K)',
-                X: 'τ (Obj (Pi_cat (TotalOp_catd E)))', Y: 'τ (Obj (Pi_cat E))', k: 'τ (Obj K)',
-                B: 'Cat', F: 'τ (Functor A B)', G: 'τ (Functor A B)',
-                W: 'τ (Obj A)', f: 'τ (Hom A x y)', U: 'τ (@Transf A B F G)'
-            };
-            if (rule.id.endsWith('represented-hom-object-projection')) {
-                types.F = 'τ (Functor B A)'; types.y = 'τ (Obj B)';
-            }
-            if (rule.id.endsWith('represented-package-object')) types.x = 'τ (Obj K)';
-            if (rule.id.endsWith('cartesian-include-arrow')) types.U = 'τ (Hom (Functor_cart_cat A B) F G)';
+        const programs = [c.runtime, ladder.initialRuntimeFragment.localProgram, ladder.runtime];
+        const equations = programs.flatMap(runtime => runtime.rules.map(rule => ({ runtime, rule })))
+            .flatMap(({ runtime, rule }, index) => {
             const names = Object.fromEntries(rule.variables.map(v => [v.name, `r${index}_${v.name}`]));
-            const rename = (type: string) => type.replace(/\b[A-Za-z]+\b/gu, name => names[name] ?? name);
-            const runtime = index < c.runtime.rules.length ? c.runtime : ladder.runtime;
+            // Emit the actual checked variable types, including newer Homd
+            // owners. A handwritten per-rule type table can silently go stale.
+            const variableType = (term: CoreLfCompiledRuntimeExpression): KernelExpression => {
+                switch (term.tag) {
+                    case 'universe': return kernelUniverse(site);
+                    case 'bound': return kernelBound(term.index, site);
+                    case 'reference': return kernelFree(term.name, site);
+                    case 'capture': return kernelFree(rule.variables[term.slot].name, site);
+                    case 'application': return kernelApplication(term.owner,
+                        term.arguments.map(a => ({ value: variableType(a.value) })), site);
+                    case 'call': return kernelCall(variableType(term.callee),
+                        term.arguments.map(a => ({ plicity: a.plicity, value: variableType(a.value) })), site);
+                    case 'pi':
+                    case 'lambda': {
+                        const binder = kernelBinder(term.binder.hint,
+                            variableType(term.binder.type), term.binder.mode, site);
+                        return term.tag === 'pi'
+                            ? kernelPi(binder, variableType(term.body), site)
+                            : kernelLambda(binder, variableType(term.body), site);
+                    }
+                    case 'wildcard':
+                        assert.ok(term.checking, `Unspecified native variable type for ${rule.id}`);
+                        return variableType(term.checking);
+                }
+            };
             const left = runtime.instantiateRuleLeft(rule, rule.variables.map(v => kernelFree(v.name, site)), site);
             const result = runtime.rewriteHead(left);
             assert.equal(result.status, 'rewritten');
             if (result.status !== 'rewritten') throw new Error('Missing native mixed projection');
             assert.equal(result.ruleId, rule.id);
+            let environment = ladder.compiled.environment;
+            for (const variable of rule.variables) {
+                environment = environment.extend({
+                    name: variable.name, type: variableType(variable.type),
+                    mode: binderMode('explicit', 'functorial'),
+                    provenance: site, transparency: 'opaque'
+                });
+            }
+            const checker = createCoreLfChecker(environment, 2048, ladder.composedRuntime);
+            const expectedType = checker.infer(checker.rootContext, result.after).type;
+            assert.ok(!isCoreKind(expectedType), `Rule ${rule.id} must have an object-language type`);
             return [
-                ...rule.variables.map(v => `symbol ${names[v.name]} : ${rename(types[v.name])};`),
-                `assert ⊢ ${serialize(left, names)} ≡ ${serialize(result.after, names)};`
+                ...rule.variables.map(v => `symbol ${names[v.name]} : ${serialize(variableType(v.type), names)};`),
+                // Check the original redex at the reduct's inferred type.
+                // Native independent inference can decompose reducible Hom
+                // carriers before normalizing their opposite presentation.
+                `symbol native_rule_${index} : ${serialize(expectedType, names)} ≔ ${serialize(left, names)};`,
+                `assert ⊢ native_rule_${index} ≡ ${serialize(result.after, names)};`
             ];
         });
         const e = new CoreCategoricalProgram({profile:'fibred-displayed-mixed-nest-1'});
@@ -307,7 +341,8 @@ describe('MIXED-NEST-0A generic transfer', () => {
             'assert ⊢ homd_index_presheaf (fapp0 (@homd_tgt_func K D E FF x u y) v) ≡ @homd_ K D E FF x u y v;',
             'assert ⊢ fapp0 (@homd_ K D E FF x u y v) f ≡ Hom_cat (Fibre_cat E y) (fapp0 (fapp1_fapp0 E f) u) (fapp0 (Fibre_func FF y) v);'
         ].join('\n');
-        assert.doesNotMatch(source, /dttlf_|emdash_v3_2_/u);
+        assert.deepEqual([...new Set(source.match(/\b(?:dttlf_|emdash_v3_2_)\w+/gu) ?? [])], [],
+            'Native conformance requires complete checked backend linkage');
         const result = checkLambdapiProbe({ source, sourceMap: [] }, {
             packageRoot: resolve(__dirname, '../emdash2'), timeoutMs: 60_000
         });

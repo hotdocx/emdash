@@ -28,7 +28,7 @@ import type {
 } from '../src/v3_2';
 
 describe('FIBRED-TRANSFD-1 existing-authority transfer', () => {
-    it('checks seven local declarations, inherited id, twenty-one runtime rules, and one proof rule', () => {
+    it('checks seven local declarations, inherited id, nineteen runtime rules, and one proof rule', () => {
         const compilation =
             compileCoreCategoricalFibredTransfdTransfer();
         assert.deepEqual(
@@ -49,9 +49,9 @@ describe('FIBRED-TRANSFD-1 existing-authority transfer', () => {
                 .declarationCount,
             7
         );
-        assert.equal(compilation.runtime.rules.length, 21);
+        assert.equal(compilation.runtime.rules.length, 19);
         assert.deepEqual(
-            compilation.runtime.ruleIds.slice(10, 17),
+            compilation.runtime.ruleIds.slice(8, 15),
             [
                 'categorical.transfd.horizontal-component',
                 'categorical.transfd.horizontal-point',
@@ -167,7 +167,7 @@ describe('FIBRED-TRANSFD-1 existing-authority transfer', () => {
         );
         assert.equal(
             compatibility.directSigmaPiRuntime.status,
-            'equal'
+            'not-equal'
         );
         assert.equal(
             compatibility.directOrdinaryProofTime

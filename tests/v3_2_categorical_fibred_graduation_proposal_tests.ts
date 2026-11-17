@@ -102,9 +102,9 @@ describe('TypeScript v3.2 FIBRED-GRADUATE-1 proposal', () => {
         assert.equal(evidence.rows.length, 7);
         assert.deepEqual(evidence.cumulativeSliceCounts, {
             representativeSlices: 7,
-            declarationSlots: 48,
-            runtimeRuleSlots: 96,
-            proofRuleSlots: 3,
+            declarationSlots: 50,
+            runtimeRuleSlots: 95,
+            proofRuleSlots: 2,
             newMathematicalOwners: 4,
             newMathematicalRuntimeRules: 16
         });

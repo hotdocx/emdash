@@ -870,27 +870,39 @@ describe('PATHIND-TRUSTED-PROFILE-1C transfer', () => {
         );
     });
 
-    it('folds the Sigma-pullback motive to fib_cov_transf', () => {
+    it('returns the explicit forward section for a Sigma-pullback motive', () => {
         const witness = fixture();
-        assertDefinitionallyEqual(
-            pathInductionSection(
-                witness.Z,
-                witness.x,
-                sigmaProjectionPullback(
-                    witness.Z,
-                    representable(witness.Z, witness.x),
-                    witness.D
-                ),
-                witness.uD
-            ),
-            strictCovariance(
-                witness.Z,
-                witness.D,
-                witness.x,
-                witness.uD
-            ),
-            witness
+        const represented = representable(witness.Z, witness.x);
+        const motive = sigmaProjectionPullback(
+            witness.Z, represented, witness.D
         );
+        const section = pathInductionSection(
+            witness.Z, witness.x, motive, witness.uD
+        );
+        const covariance = strictCovariance(
+            witness.Z, witness.D, witness.x, witness.uD
+        );
+        const forwardSection = call(
+            CORE_CATEGORICAL_FIBRED_BINDER_CORE_NAMES.sigmaFunctordSection,
+            [
+                { plicity: 'implicit', value: witness.Z },
+                { plicity: 'implicit', value: represented },
+                { plicity: 'implicit', value: witness.D },
+                { plicity: 'explicit', value: covariance }
+            ]
+        );
+        assertDefinitionallyEqual(section, forwardSection, witness);
+        const expectedType = objectType(sectionCategory(
+            pathoutCategory(witness.Z, witness.x), motive
+        ));
+        const checker = createCoreLfChecker(
+            witness.environment, 8192, witness.runtime
+        );
+        checker.check(checker.rootContext, section, expectedType);
+        checker.check(checker.rootContext, forwardSection, expectedType);
+        assert.throws(() => checker.check(
+            checker.rootContext, covariance, expectedType
+        ));
     });
 
     it('types the rho-section consumer and exposes transport along rho',
@@ -1189,7 +1201,13 @@ describe('PATHIND-TRUSTED-PROFILE-1C transfer', () => {
                 '  @path_ind_sec Z x',
                 '    (@Sigma_proj1_pullback_catd Z (@Rep_catd Z x) D)',
                 '    u',
-                '    ≡ @strict_transfor Z Cat_cart (@Rep_catd Z x) D (@fib_cov_transf Z D x u);',
+                '    ≡ @sigma_functord_sec Z (@Rep_catd Z x) D',
+                '        (@strict_transfor Z Cat_cart (@Rep_catd Z x) D (@fib_cov_transf Z D x u));',
+                'assertnot [Z : Cat] (D : τ (Catd Z))',
+                '  (x : τ (Obj Z)) (u : τ (Obj (Fibre_cat D x))) ⊢',
+                '  @strict_transfor Z Cat_cart (@Rep_catd Z x) D (@fib_cov_transf Z D x u)',
+                '  : τ (Obj (@Pi_cat (@Sigma_cat Z (@Rep_catd Z x))',
+                '      (@Sigma_proj1_pullback_catd Z (@Rep_catd Z x) D)));',
                 'assert [Z : Cat] (x y : τ (Obj Z))',
                 '  (p : τ (Hom Z x y)) ⊢',
                 '  @piapp0',

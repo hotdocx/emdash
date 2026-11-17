@@ -5,6 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { compileCoreCategoricalFibredStructureTransfer } from '../src/v3_2/categorical_fibred_structure_transfer';
+import { CORE_CATEGORICAL_FIBRED_BINDER_CORE_NAMES } from '../src/v3_2/categorical_fibred_binder_transfer';
 import { coreCategoricalFamilyCoefficient } from '../src/v3_2/categorical_family_coefficient';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -480,7 +481,7 @@ describe('PATHOUT-LIBRARY-TRANSITIVITY-1E transfer', () => {
         const boundary = CORE_PATHOUT_TRANSITIVITY_1E_BOUNDARY;
         assert.equal(
             CORE_PATHOUT_TRANSITIVITY_1E_REVISION,
-            'PATHOUT-LIBRARY-TRANSITIVITY-1E-TRANSFER-4'
+            'PATHOUT-LIBRARY-TRANSITIVITY-1E-TRANSFER-5'
         );
         assert.deepEqual(
             [
@@ -511,12 +512,11 @@ describe('PATHOUT-LIBRARY-TRANSITIVITY-1E transfer', () => {
                 boundary.negativeConsumerCount,
                 boundary.boundedOracleAssertionCount
             ],
-            [0, 0, 0, 5, 1, 12, 2, 8, 7, 1, 8, 8]
+            [0, 0, 0, 5, 0, 12, 2, 7, 7, 0, 8, 8]
         );
         assert.deepEqual(boundary.runtimeRuleIds, []);
-        assert.deepEqual(boundary.inheritedProofProviderIds, [
-            'stress.sigma-pi.uncurrying'
-        ]);
+        assert.deepEqual(boundary.inheritedProofProviderIds, []);
+        assert.equal(boundary.rejectedClassifierComparisonCount, 1);
         assert.deepEqual(boundary.transparentDefinitionNames, [
             'CompTarget_catd',
             'CompTarget_fapp1_func',
@@ -599,7 +599,7 @@ describe('PATHOUT-LIBRARY-TRANSITIVITY-1E transfer', () => {
             );
         });
 
-    it('computes three observations and proves the Sigma/Pi observation',
+    it('computes the forward section and rejects the retired Sigma/Pi comparison',
         () => {
         const w = fixture();
         const repX = representable(w.Z, w.x);
@@ -638,23 +638,13 @@ describe('PATHOUT-LIBRARY-TRANSITIVITY-1E transfer', () => {
             w.compilation,
             w.environment
         );
-        assert.deepEqual(inherited.proofProgram.ruleIds, [
-            'stress.sigma-pi.uncurrying'
-        ]);
+        assert.deepEqual(inherited.proofProgram.ruleIds, []);
         const proofResult = inherited.proofProgram.compare(
             sectionCategoryComparison.normalizedLeft,
             sectionCategoryComparison.normalizedRight
         );
-        assert.equal(proofResult.status, 'solved');
-        if (proofResult.status !== 'solved') {
-            assert.fail('Inherited Sigma/Pi proof provider did not solve');
-        }
-        assert.deepEqual(
-            proofResult.ruleApplications.map(application =>
-                application.ruleId
-            ),
-            ['stress.sigma-pi.uncurrying']
-        );
+        assert.equal(proofResult.status, 'stuck');
+        assert.deepEqual(proofResult.ruleApplications, []);
         assertDefinitionallyEqual(
             pathInductionSection(
                 w.Z,
@@ -662,7 +652,12 @@ describe('PATHOUT-LIBRARY-TRANSITIVITY-1E transfer', () => {
                 motive,
                 displayedIdentity(w.Z, repX)
             ),
-            pathCompositionSection(w.Z, w.x),
+            call(CORE_CATEGORICAL_FIBRED_BINDER_CORE_NAMES.sigmaFunctordSection, [
+                { plicity: 'implicit', value: w.Z },
+                { plicity: 'implicit', value: repX },
+                { plicity: 'implicit', value: target },
+                { plicity: 'explicit', value: pathCompositionSection(w.Z, w.x) }
+            ]),
             w
         );
     });
@@ -873,7 +868,7 @@ assert [Z : Cat] (x y : τ (Obj Z)) (p : τ (Hom Z x y)) ⊢
   Fibre_cat (@CompMotive_catd Z x) (@pathout_obj Z x y p)
     ≡ @Functord_cat Z (@Rep_catd Z y) (@Rep_catd Z x);
 
-assert [Z : Cat] (x : τ (Obj Z)) ⊢
+assertnot [Z : Cat] (x : τ (Obj Z)) ⊢
   @eq_refl Cat_grpd
     (@Pi_cat (@PathOut_cat Z x) (@CompMotive_catd Z x))
   : τ (@= Cat_grpd
@@ -883,7 +878,8 @@ assert [Z : Cat] (x : τ (Obj Z)) ⊢
 assert [Z : Cat] (x : τ (Obj Z)) ⊢
   @path_ind_sec
     Z x (@CompMotive_catd Z x) (@id_funcd Z (@Rep_catd Z x))
-    ≡ @path_comp_sec Z x;
+    ≡ @sigma_functord_sec Z (@Rep_catd Z x) (@CompTarget_catd Z x)
+        (@path_comp_sec Z x);
 
 assert [Z : Cat] (x y : τ (Obj Z)) (p : τ (Hom Z x y)) ⊢
   @fapp1_fapp0 Z Cat_cart (@CompTarget_catd Z x) x y p

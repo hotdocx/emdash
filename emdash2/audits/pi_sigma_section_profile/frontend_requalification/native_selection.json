@@ -1,0 +1,44 @@
+{
+  "tests": [
+    "v3_2_categorical_direct_mixed_constant_middle_transfer_tests.ts",
+    "v3_2_categorical_displayed_chain_2a_tests.ts",
+    "v3_2_categorical_displayed_evaluation_conformance_tests.ts",
+    "v3_2_categorical_fibred_product_transfer_tests.ts",
+    "v3_2_categorical_fibred_structure_transfer_tests.ts",
+    "v3_2_categorical_hom_catd_action_transfer_tests.ts",
+    "v3_2_categorical_homd_duality_tests.ts",
+    "v3_2_categorical_mixed_mode_transfer_tests.ts",
+    "v3_2_categorical_direct_mixed_source_action_transfer_tests.ts",
+    "v3_2_categorical_homd_foundation_migration_tests.ts",
+    "v3_2_categorical_mixed_action_transfer_tests.ts"
+  ],
+  "flags": [
+    "EMDASH_RUN_LAMBDAPI_CATEGORICAL_CHAIN2_PROBES",
+    "EMDASH_RUN_LAMBDAPI_CATEGORICAL_DISPLAYED_EVALUATION_PROBES",
+    "EMDASH_RUN_LAMBDAPI_CATEGORICAL_FIBRED_PRODUCT_PROBES",
+    "EMDASH_RUN_LAMBDAPI_CATEGORICAL_FIBRED_STRUCTURE_PROBES",
+    "EMDASH_RUN_LAMBDAPI_DIRECT_MIXED_PROBES",
+    "EMDASH_RUN_LAMBDAPI_DIRECT_MIXED_STRUCTURES",
+    "EMDASH_RUN_LAMBDAPI_HOMD_DUALITY_PROBES",
+    "EMDASH_RUN_LAMBDAPI_HOMD_IDENTITY_PROBES",
+    "EMDASH_RUN_LAMBDAPI_HOM_CATD_ACTION_PROBES",
+    "EMDASH_RUN_LAMBDAPI_MIXED_DUALITY_PROBES",
+    "EMDASH_RUN_LAMBDAPI_NATIVE_HOMD_PROBES"
+  ],
+  "status": "existing optional native conformance selection; thirteen cases across eleven suites",
+  "caseNames": [
+    "checks native distributor, weakening and constant-middle whole actions",
+    "checks emitted three-level maps and paired internal action in Lambdapi",
+    "checks owner components, both consumers, action, and variance",
+    "checks emitted product transport and the selected uncurry cut in Lambdapi",
+    "agrees with Lambdapi on fibre, transport, and split-arrow non-collapse",
+    "checks emitted whole projection action and pairing in Lambdapi",
+    "agrees with Lambdapi on point, beta, and raw reindex boundaries",
+    "checks the total-dual section types and whole native action ladder",
+    "checks the whole dual functor and retained variance in Lambdapi",
+    "checks emitted mixed signatures and every fibre/duality projection natively",
+    "checks emitted native actions and rejects a lax negative-family map",
+    "checks exact native types, defined bodies and the emitted whole higher action",
+    "matches native identity and relative declarations and whole ladders"
+  ]
+}

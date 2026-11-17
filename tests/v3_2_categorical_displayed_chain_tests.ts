@@ -140,7 +140,7 @@ describe('DISPLAYED-CHAIN-1A recursive contextual consumer', () => {
         const product = structure.prerequisite, comprehension = product.prerequisite;
         const composition = comprehension.prerequisite, dependent = composition.dependent, structural = dependent.structural;
         const modules = [structural.initialDeclarations, structural.compiled, dependent.compiled, composition.compiled,
-            comprehension.compiled, product.compiled, structure.compiled, binder.compiled, transfd.compiled,
+            comprehension.compiled, product.compiled, structure.compiled, ...binder.declarationContext.modules, transfd.compiled,
             weaken.compiled, pi.compiled, evaluation.prerequisiteCompiled, evaluation.compiled, c.prerequisiteCompiled, c.compiled];
         const references = Object.assign({}, ...modules.flatMap(module => [
             module.externalFreeReferences, module.externalTransparentDefinitions
@@ -214,7 +214,7 @@ describe('DISPLAYED-CHAIN-1A recursive contextual consumer', () => {
         assert.equal(
             CORE_CATEGORICAL_DISPLAYED_CHAIN_TRANSFER_BOUNDARY
                 .newMathematicalOwnerCount,
-            1
+            0
         );
         assert.equal(outerCallbacks, 1);
         assert.equal(innerCallbacks, 1);
@@ -260,7 +260,6 @@ describe('DISPLAYED-CHAIN-1A recursive contextual consumer', () => {
                 'displayed-identity',
                 'sigma-functord-section',
                 'sigma-projection-pullback',
-                'sigma-pi-uncurrying-proof',
                 'sigma-first-projection',
                 'section-pullback-functor',
                 'constant-displayed-family-object'

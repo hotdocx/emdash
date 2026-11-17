@@ -67,7 +67,7 @@ describe('TypeScript v3.2 displayed dependent-chain demo', () => {
                 result.negativeDiagnostic.code,
                 'DISPLAYED_BASE_MISMATCH'
             );
-            assert.equal(result.newLambdapiMathematicalOwnerCount, 1);
+            assert.equal(result.newLambdapiMathematicalOwnerCount, 0);
             assert.equal(result.newLambdapiRuntimeRuleCount, 5);
             assert.equal(result.intrinsicCoreOwnerCount, 0);
             assert.equal(result.stringParserDependency, false);
@@ -105,7 +105,7 @@ describe('TypeScript v3.2 displayed dependent-chain demo', () => {
             );
             assert.match(
                 output,
-                /New Lambdapi mathematical owners\/rules: 1\/5/u
+                /New Lambdapi mathematical owners\/rules: 0\/5/u
             );
             assert.match(
                 output,

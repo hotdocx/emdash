@@ -244,7 +244,7 @@ describe('DISPLAYED-CHAIN-2A mixed contextual consumer', () => {
         const product = structure.prerequisite, comprehension = product.prerequisite;
         const composition = comprehension.prerequisite, dependent = composition.dependent, structural = dependent.structural;
         const modules = [structural.initialDeclarations, structural.compiled, dependent.compiled, composition.compiled,
-            comprehension.compiled, product.compiled, structure.compiled, binder.compiled, transfd.compiled,
+            comprehension.compiled, product.compiled, structure.compiled, ...binder.declarationContext.modules, transfd.compiled,
             weaken.compiled, pi.compiled, evaluation.prerequisiteCompiled, evaluation.compiled,
             chain.prerequisiteCompiled, chain.compiled, c.compiled];
         const references = Object.assign({}, ...modules.flatMap(module => [

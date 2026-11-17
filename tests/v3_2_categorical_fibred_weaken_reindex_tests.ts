@@ -62,7 +62,7 @@ describe('FIBRED-WEAKEN-REINDEX-1 surface', () => {
         const dependent = composition.dependent, structural = dependent.structural;
         const modules = [structural.initialDeclarations, structural.compiled,
             dependent.compiled, composition.compiled, comprehension.compiled,
-            product.compiled, structure.compiled, binder.compiled, transfd.compiled, c.compiled];
+            product.compiled, structure.compiled, ...binder.declarationContext.modules, transfd.compiled, c.compiled];
         const references = Object.assign({}, ...modules.flatMap(module => [
             module.externalFreeReferences, module.externalTransparentDefinitions
         ]));
@@ -117,11 +117,8 @@ describe('FIBRED-WEAKEN-REINDEX-1 surface', () => {
         const compatibility =
             emdash.displayedFunctorClassifierCompatibility(E, D);
         assert.equal(compatibility.runtime.status, 'not-equal');
-        assert.equal(compatibility.proofTime.status, 'solved');
-        assert.equal(
-            compatibility.proofTime.ruleApplications[0]?.ruleId,
-            'stress.sigma-pi.uncurrying'
-        );
+        assert.equal(compatibility.proofTime.status, 'stuck');
+        assert.deepEqual(compatibility.proofTime.ruleApplications, []);
 
         const k = emdash.object('k', K, { line: 11 });
         const Ek = emdash.fibre(E, k, { line: 12 });

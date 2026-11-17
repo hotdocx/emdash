@@ -1722,20 +1722,20 @@ in scope until actually achieved or explicitly reassigned by the user.
 
 | Stage | Required outcome | Current next boundary |
 | --- | --- | --- |
-| NF-1 | Whole walking Observe/Realize with both actual inverses, original noninvertible filler and next-Hom action | Simultaneous moving-boundary comparison; native second inverse; owning qualification/promotion |
-| NF-2C | Whole variable-dimensional cube decoder and encoder, including degree zero | Wₙ/NCₙ whole maps and encode-after-decode check at variable n; both geometric zero inverse laws now check. Positive geometric closure, reverse round trip and face coherence remain. Retain bracketing and coordinate order. |
-| NF-3C | Native/geometric semicubical nerves on one face index | Whole inverse transformations and coherent face action |
+| NF-1 | Whole walking Observe/Realize with both actual inverses, original noninvertible filler and next-Hom action | Selected structural-interface route supports the installed MVP. Complete raw moving-cell reconstruction and coupled normalization remain separate open requirements. |
+| NF-2C | Whole variable-dimensional cube decoder and encoder, including degree zero | Installed MVP has both whole maps and round trips at internal n, including zero, with the fixed bracketing and coordinate order. Retain its declared biclosure and inverse-assembly boundary. |
+| NF-3C | Native/geometric semicubical nerves on one face index | Installed whole indexed coefficient inverse package; all face words and index-Hom comparisons qualified on the admitted Cartesian parameter profile. Final integration remains. |
 | NF-4C | Cubical degeneracies | Geometric first-coordinate insertion and its whole face-degeneracy law now check at every dimension; native/other-coordinate operations and all cross-coordinate relations remain. |
-| NF-2S | Independent all-flags native simplexes and selected higher shapes | Internal Nat coefficient recursion and whole 3-cell filler functors now check. Next geometric higher successor/profile and whole comparison; Ψ-to-Φ conversions, index structure and inverse comparisons remain required. |
-| NF-3S | Same-index semisimplicial equivalence | Common augmented index and vertex convention, whole inverse transformations and face coherence |
+| NF-2S | Independent all-flags native simplexes and selected higher shapes | Independent native totals and geometric join shapes, both whole maps and inverse laws at internal n are installed. Retain terminal-join universality and the distinct raw-action follow-up. |
+| NF-3S | Same-index semisimplicial equivalence | Installed augmented whole indexed coefficient inverse package, face/index-Hom coherence and empty augmentation. Final integration remains. |
 | NF-4S | Simplicial degeneracies | Higher-shape identity insertion and required index/unit laws |
-| SP-5F | Frontend adaptation to the later Pi/Sigma correction | Resume preserved 18-file candidate, semantic review, actual PathInd/chain consumers, conformance and affected aggregate |
+| SP-5F | Frontend adaptation to the later Pi/Sigma correction | Explicit forward construction installed in the working tree; native consumers and 140 focused cases pass, reviewed source pins advanced. Shared TypeScript gate running before checkpoint. |
 | R14 / NF-CLOSE | Production integration and final qualification | Remaining warning/normalization/health gates, source-pin review, registration, owning CI and updated book/article claims for new nerve results |
 
-Current priority is core feasibility on both branches: the cubical maps are
-already substantially developed; the native simplicial triangle now checks
-and its higher geometric shape/comparison is next. Return to shared/cubical
-reconstruction before broader index expansion.
+Current priority is final qualification of the installed face-indexed MVP,
+including its recorded frontend correction. Both core constructions are past
+the feasibility-skeleton stage. Then resume the retained raw-action and
+degeneracy requirements without relabelling their omission as completion.
 Do not spend repeated tranches only on scalar graph controls.
 Independent higher simplex totals must not be defined as the geometric mapping
 category or as Path of an object package. Same-index comparisons require
