@@ -47,9 +47,11 @@ def main() -> None:
         if digest(target) != edit["baseSha256"]:
             raise SystemExit(f"edit base changed: {edit['file']}")
         text = target.read_text()
-        if text.count(edit["before"]) != 1:
-            raise SystemExit(f"edit occurrence is not unique: {edit['file']}")
-        target.write_text(text.replace(edit["before"], edit["after"], 1))
+        for change in edit.get("replacements", [edit]):
+            if text.count(change["before"]) != 1:
+                raise SystemExit(f"edit occurrence is not unique: {edit['file']}")
+            text = text.replace(change["before"], change["after"], 1)
+        target.write_text(text)
         if digest(target) != edit["candidateSha256"]:
             raise SystemExit(f"edit result changed: {edit['file']}")
     for name, fragment in case["programs"].items():

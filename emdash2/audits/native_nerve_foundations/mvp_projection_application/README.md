@@ -1,7 +1,7 @@
 # Product projection and composition application
 
 Date: 2026-11-17 UTC
-Status: general object-target view qualified in a focused probe; full consumer/MVP pending
+Status: object comparison clears; composite-source curry comparison remains in counit proof
 Parent: [qualified comma/section corrections](../mvp_comma_rule_interaction/README.md)
 Plan: [MVP promotion](../../../../docs/EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md)
 Evidence: [exact receipts and inputs](verification.json)
@@ -60,8 +60,25 @@ passes in **121.079s / 478,288 KiB at 180s/2GiB**, receipt
 `20261117T070712Z-be727e9479994f39bb9bb1859a89aa40`. Its runtime normal form
 still retains the projected composite. The general target is constrained to
 the same computed object; it is not an unconstrained equality conclusion.
-Production remains unchanged. The complete central diagnostic is running on
-this version, and the 273-input MVP still needs replay on this newer core.
+Production remains unchanged. The central results below concern this version;
+the 273-input MVP still needs replay on this newer core.
+
+The 900-second central run completed 105 dependency modules without reporting
+a typing failure, then timed out during a later import. The first large
+import command accounted for 811.27s. An exact-input retry used 1,500 seconds
+with the same 4GiB/no-swap/serial bounds; defaults are unchanged. This is
+cumulative validation headroom, not a performance qualification. Preserve the
+timeout as such. Its receipt child-RSS field does not measure the scoped
+checker's peak; a live sample was 1,310,604 KiB at elapsed 10m21s.
+
+The exact 1,500s retry finishes in **840.982s / 2,535,064 KiB** without a
+resource failure. The former object comparison is cleared. The counit proof
+now reaches a whole represented-curry comparison after its composite source
+functor has expanded into two opposite factors. The existing generic component
+lemma is being staged before unit/counit specialization on this corrected core;
+its earlier attempt was blocked before this point by the object comparison.
+No operational definition, public statement or rule in that library module
+changes in the staging candidate.
 
 ## Replay
 
@@ -88,7 +105,9 @@ the measured per-target resource bounds.
 | `central` | Complete central production diagnostic; pending on this core. |
 | `consumer-object` | Original Hom-comparison owner with general object-target view; pending. |
 | `mvp-object` | Full nerve interaction scope with general object-target view; pending. |
-| `central-object` | Complete central diagnostic with general object-target view; running. |
+| `central-object` | 900s timeout; 1,500s retry reaches a finite composite-source curry comparison in the counit proof. |
+| `proof-stage-object` | Existing generic component lemma staged on the corrected core; direct owner check pending. |
+| `proof-stage-central` | The same staging in the full central diagnostic; pending. |
 
 Replay after changing the projection/application owners, this view, or its
 actual consumer. Production acceptance requires the actual consumer and full

@@ -164,9 +164,26 @@ qualifies the explicit small comparison, runtime boundary and input-data
 control. It also clears the original unit-component proof. The counit's target
 is a bare object rather than an application. The generalized comparison target
 passes a real Sigma diagonal and distinct-object negative, with runtime heads
-unchanged. The central diagnostic is running on that version; the full MVP
-must also be replayed on this subsequent core candidate. No unit or counit law
-is supplied as an assumption.
+unchanged. The central results below concern that version; the full MVP must
+also be replayed on this subsequent core candidate. No unit or counit law is
+supplied as an assumption.
+
+The 900s central attempt completes 105 dependencies without a typing failure
+and times out during another import. The same inputs were retried at
+1,500s with the unchanged 4GiB cap; the increased import cost remains a
+performance concern. This timeout does not qualify the remaining consumer.
+
+The exact 1,500s retry finishes in 840.982s without a resource failure. The
+object comparison is cleared, and the counit proof reaches a different whole
+represented-curry comparison for a composite source functor. Re-stage the
+existing generic component lemma on this corrected core before specializing
+it to the unit/counit; operational maps and public statements stay unchanged.
+
+The [prepared promotion manifest](EMDASH_NATIVE_NERVE_MVP_PROMOTION_MANIFEST.json)
+pins 209 new theory/entry modules, three prepared reviewers and nine modified
+existing owners. It verifies current production preimages and candidate bytes;
+it is not permission to bypass the open gates. Registration, focused reviewer
+placement and catalog/health updates remain pending qualification.
 
 ## Bounded implementation sequence
 
