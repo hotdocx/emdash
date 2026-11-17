@@ -1,0 +1,17 @@
+{
+  "file": "emdash3_2_native_nerve_realization_review.lp",
+  "baseSha256": "20c562513c3b7a60a4fd6d871447428d1d3c163141369a2fa851d408a62b9b5f",
+  "candidateSha256": "f91da359615357809c63a349dbaa5e8a162fd059ed7d28c8fc3de37479a27b98",
+  "append": "pre_eta_square_local_checks.lpfragment",
+  "source": "native_nerve_realization_review.lp",
+  "sourceSha256": "eb589a008130fe9d0e6c137020e8bae3178b9af0d143fa047b90cfc99241443b",
+  "originalAssertionOrdinals": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "qualification": "All six original assertion bodies and their order unchanged; restored to protected-helper owner."
+}

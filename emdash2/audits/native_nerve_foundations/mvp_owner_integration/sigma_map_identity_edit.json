@@ -1,0 +1,10 @@
+{
+  "file": "emdash3_2.lp",
+  "baseSha256": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+  "candidateSha256": "de04a57b593757fe50e67c1748a1e09faa41ba70133b3fdfe1f71a16daf43b17",
+  "replace": "sigma_map_identity_before.lpfragment",
+  "with": "sigma_map_identity_after.lpfragment",
+  "status": "unselected isolation control; only the two newly proposed whole-identity rewrites are withheld",
+  "replaceSuffix": "\n",
+  "withSuffix": "\n"
+}

@@ -1,0 +1,8 @@
+{
+  "file": "emdash3_2_represented_comma_families.lp",
+  "baseSha256": "9c9b18ead5d894635b068e6ea397f7c305cf3e31d1804a8e181818ed189e5305",
+  "candidateSha256": "e88059233940ea502573099d7df82b5aae6333c029c8adc2055a8eb3790c7bdf",
+  "replace": "comma_trace_before.lpfragment",
+  "with": "comma_trace_after.lpfragment",
+  "status": "diagnostic-only query insertion; do not promote"
+}

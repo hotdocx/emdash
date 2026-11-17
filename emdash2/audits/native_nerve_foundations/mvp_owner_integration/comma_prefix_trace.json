@@ -1,0 +1,31 @@
+{
+  "source": "emdash3_2_represented_comma_families.lp",
+  "sourceSha256": "9c9b18ead5d894635b068e6ea397f7c305cf3e31d1804a8e181818ed189e5305",
+  "definitions": [
+    "comma_graph_source_raw_catd",
+    "comma_graph_source_catd",
+    "comma_graph_middle_inner_cart",
+    "comma_graph_middle_inner_catd",
+    "comma_graph_middle_raw_catd",
+    "comma_graph_middle_catd",
+    "comma_graph_target_base_catd",
+    "comma_graph_target_catd",
+    "comma_graph_sigma_transf",
+    "comma_graph_sigma_parameter_funcd",
+    "comma_graph_sigma_op_funcd",
+    "comma_graph_identity_sec",
+    "comma_graph_middle_sec",
+    "comma_graph_rep_cart",
+    "comma_graph_rep_catd",
+    "comma_graph_basechange_source_func",
+    "comma_graph_basechange_source_catd",
+    "comma_graph_target_raw_catd",
+    "comma_graph_basechange_transf",
+    "comma_graph_basechange_op_raw_funcd",
+    "comma_graph_basechange_source_reframe_funcd",
+    "comma_graph_basechange_target_reframe_funcd",
+    "comma_graph_basechange_op_funcd",
+    "comma_graph_target_sec"
+  ],
+  "qualification": "diagnostic only; no proof or computation changed"
+}

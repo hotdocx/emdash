@@ -1,0 +1,7 @@
+{
+  "file": "emdash3_2_diagram_evaluation.lp",
+  "baseSha256": "6a242683678bab68c002bb986239e52ddb1ad14d35720a7a0b4943e6edaed461",
+  "candidateSha256": "06cb05df0b64f43a4013cfe2db0c2d5227d14b959d619ab347f1f04f2b1941b1",
+  "replace": "diagram_evaluation_before.lpfragment",
+  "with": "diagram_evaluation_after.lpfragment"
+}

@@ -1,0 +1,18 @@
+// Identity postcomposition joins the generic Pi identity route.
+rule @section_postcomp_sec
+      $K $E $E (@id (@Catd_cat $K) $E) $s
+  ↪ $s;
+
+// Proof-time associativity of the documented postcomposition operation.
+// The two stable section-map presentations retain their runtime owners.
+unif_rule @section_postcomp_sec $K $M $D $GG
+    (@section_postcomp_sec $K $E $M $FF $s)
+  ≡ @section_postcomp_sec $K $E $D
+      (@comp_fapp0 (@Catd_cat $K) $E $M $D $GG $FF) $s
+  ↪ [ tt ≡ tt ];
+
+// Sufficient congruence for mapping the same original section.
+// This does not infer equality of the maps from equality of their images.
+unif_rule @section_postcomp_sec $K $E $D $FF $s
+  ≡ @section_postcomp_sec $K $E0 $D0 $GG $s
+  ↪ [ $E ≡ $E0; $D ≡ $D0; $FF ≡ $GG ];

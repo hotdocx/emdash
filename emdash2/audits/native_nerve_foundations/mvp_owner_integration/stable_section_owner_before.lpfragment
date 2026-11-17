@@ -1,0 +1,8 @@
+// Section postcomposition is the existing displayed vertical composite.
+// The public name remains, while all intrinsic higher action is inherited.
+symbol section_postcomp_sec
+  [K : Cat] [E D : τ (Catd K)]
+  (FF : τ (Functord E D))
+  (s : τ (Obj (Pi_cat E)))
+  : τ (Obj (Pi_cat D))
+≔ @comp_catd_fapp0 K (@Const_catd K Terminal_cat) E D FF s;

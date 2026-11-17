@@ -18,10 +18,23 @@ same overall goal. No required full-goal outcome is cancelled or marked complete
 
 The [MVP full export extraction](../emdash2/audits/native_nerve_foundations/mvp_extraction/README.md)
 is qualified at 271 inputs / 2GiB. Preserve its explicit sixteen-module export
-specification, source map and scoped warnings. The next obligations are the
-eight existing production-owner differences, independent pre-η higher-data
-reviewers, registration and production qualification. Raw-action refinements
-remain on their separate post-MVP track.
+specification, source map and scoped warnings. The following integration review
+records the eight existing-owner differences and independent higher-data
+observations. Existing-library compatibility, registration and production
+qualification remain open. Raw-action refinements remain on their separate
+post-MVP track.
+
+The [owner-integration candidate](../emdash2/audits/native_nerve_foundations/mvp_owner_integration/OWNER_REVIEW.md)
+has a passing Sigma-introduction/section control, but the central diagnostic
+allocation boundary remains. The canonical-family variant failed a nested
+section admission; removing the new whole Sigma identity clauses did not help.
+Both remain unselected. The exact unchanged-production baseline passes at
+4GiB, confirming that the allocation is an integration regression. Restoring
+the stable section-postcomposition owner also fails the actual consumer, so
+that control remains unselected. Type formation now passes, localizing the
+remaining allocation to the original body's endpoint comparison. The complete
+273-input MVP/independent-reviewer/owner scope passes at 2GiB. Production is
+unchanged; the exact existing-library comparison remains the promotion gate.
 
 NF stability, 2026-11-16: [83-input compatibility qualification](../emdash2/audits/native_nerve_foundations/native_duality_stability/README.md)
 restores ordinary-head compatibility and keeps native higher projection.

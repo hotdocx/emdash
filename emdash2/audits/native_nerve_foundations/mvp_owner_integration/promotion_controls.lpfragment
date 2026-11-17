@@ -1,0 +1,6 @@
+/* Production-promotion interaction scope. Check the original independent
+   higher-data observations before importing the native-arrow eta interface. */
+require open emdash.examples.native_nerve_pre_eta_higher;
+require open emdash.examples.native_nerve_pre_eta_square;
+require open emdash.native_mvp_owner_controls;
+require open emdash.examples.native_nerve_mvp;

@@ -1,0 +1,1666 @@
+[
+  {
+    "file": "emdash3_2_native_pointed_section.lp",
+    "source": "native_pointed_section.lp",
+    "baseSha256": "6c69269e6fd53ba82701bfcf8c09f97c3ad70e867312a88586167c47f245c1c0",
+    "candidateSha256": "6186e2a95a2538239c5fa92cb8ab0276341ac518ee94e802cff62d48da506e6d",
+    "oldHeader": "/* Extracted native nerve candidate from native_pointed_section.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_pointed_section.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_word_cases.lp",
+    "source": "native_cube_word_cases.lp",
+    "baseSha256": "ce46e3e490cbeab60dd7c4353c13f45c6f346ba11c7f983171504392804fc439",
+    "candidateSha256": "6d26857524372011f903dd399f7fe8944d0e963ceb7dbed936fcf696def2a2d8",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_word_cases.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_word_cases.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_all_inverse.lp",
+    "source": "native_geometric_all_inverse.lp",
+    "baseSha256": "fa38b858b11b385a231437a3692067c9996888f434876c848d3dccb772bd5095",
+    "candidateSha256": "25fd5040570138e78d38d65511753841b4b8c4f5570e45b34a3805a7a5e1b038",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_all_inverse.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_all_inverse.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_realizer.lp",
+    "source": "native_join_realizer.lp",
+    "baseSha256": "6724f4e84d3bb95e4312988742304491233607ceffa7960b9f41b7d690d65c03",
+    "candidateSha256": "1dfbe4452fb29c8fd8b4ba3fb032304c288bc167d90a2ef3dcebdf63abb9f285",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_realizer.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_realizer.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_oplax_dual_coefficient.lp",
+    "source": "native_oplax_dual_coefficient.lp",
+    "baseSha256": "6ea85556edaefe072da468f36c97bc4bee6b66293a3439ef3f9c72e92b63644d",
+    "candidateSha256": "4db5900b39626e4d45425fc7a4226f2fdf40c21f7f2a10376cb1c18904f6898f",
+    "oldHeader": "/* Extracted native nerve candidate from native_oplax_dual_coefficient.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_oplax_dual_coefficient.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_nerve_generation_review.lp",
+    "source": "native_nerve_generation_review.lp",
+    "baseSha256": "c5c165bea5e826446a5ba6fd3d2f20d9cf5f6cb950697de4f8edf99d12d4f437",
+    "candidateSha256": "be9e72ad2fa1678607ef5343e0347332541930b01d4eee06cd1d51c35fabfc69",
+    "oldHeader": "/* Extracted native nerve candidate from native_nerve_generation_review.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_nerve_generation_review.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_zero_inverse.lp",
+    "source": "native_geometric_zero_inverse.lp",
+    "baseSha256": "00f73bfd635aee2990caa6f008466a7993143b4f6b1a519a62e9103fffc2e22e",
+    "candidateSha256": "6d2e795f0378e677a9264fe04f379d5093a402bc429cb76a18d9044858ae468d",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_zero_inverse.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_zero_inverse.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_discrete_source_functor_eta.lp",
+    "source": "native_discrete_source_functor_eta.lp",
+    "baseSha256": "ac477e8e47795b139ba90127d7048c37e083bacfac326d9d04a48f6d0ac0db52",
+    "candidateSha256": "c6d8ae43a8f4febdc21151323dfd99f8041b60b827d00496d35967100c2a5956",
+    "oldHeader": "/* Extracted native nerve candidate from native_discrete_source_functor_eta.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_discrete_source_functor_eta.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_sigma_intro_family.lp",
+    "source": "native_sigma_intro_family.lp",
+    "baseSha256": "1e8ae8795d6422b85d83179e92cc93242a0fb9877a7aed981b16aaf50dcf9342",
+    "candidateSha256": "7e09243390086e123e6298a8253468a200a3f87b65dd458c10664c7e0a1e6964",
+    "oldHeader": "/* Extracted native nerve candidate from native_sigma_intro_family.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_sigma_intro_family.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_augmented_coefficient_faces.lp",
+    "source": "native_augmented_coefficient_faces.lp",
+    "baseSha256": "a6d52a832efeda1b2d0d6b5c8f534d406e8659d893ba1fe5d83cb90450ccd6da",
+    "candidateSha256": "aa41ca9a2d2f8bd6efafe22aa4e6c2396821b57a5c10fb700b7f53e7f60d7b72",
+    "oldHeader": "/* Extracted native nerve candidate from native_augmented_coefficient_faces.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_augmented_coefficient_faces.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_geometric_cube_coefficient_faces.lp",
+    "source": "geometric_cube_coefficient_faces.lp",
+    "baseSha256": "384259cb47a343e6d98eafb166401d2c6f509725cbc09b2f0ea4a96109749261",
+    "candidateSha256": "c0107e005539d797ccc0569231552e85ea53079ceadc6c5ad1d37c0e1e678009",
+    "oldHeader": "/* Extracted native nerve candidate from geometric_cube_coefficient_faces.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: geometric_cube_coefficient_faces.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_coefficient_operations.lp",
+    "source": "native_cube_coefficient_operations.lp",
+    "baseSha256": "5f1150f7da8792908684636cf1539f8bb13f714d21801f41b3ca56cc7799b33a",
+    "candidateSha256": "a34e90c025f51efcb14ed38dae8d6acca31c26e5c733baab1a897261530b4eac",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_coefficient_operations.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_coefficient_operations.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_coefficient_reference_square.lp",
+    "source": "native_coefficient_reference_square.lp",
+    "baseSha256": "a660c0200436f37e83b916069c3cf3551b9d89d7780ee30a3eedc89ffcc49158",
+    "candidateSha256": "5a5410998b0e17c2896679d1d62ff29afe0208b093a2303f438b7ae23d3d2155",
+    "oldHeader": "/* Extracted native nerve candidate from native_coefficient_reference_square.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_coefficient_reference_square.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_walking_factorization.lp",
+    "source": "native_geometric_walking_factorization.lp",
+    "baseSha256": "e4dba7e1738fa6661bc6e9ad2035c3c477c41f386a0800f1d7b1d79c8a321382",
+    "candidateSha256": "93b576d7990fd0c2a36056132994b077bd225d3cf6dfa91588b536f6d61af4a0",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_walking_factorization.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_walking_factorization.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_augmented_coefficient_face_components.lp",
+    "source": "native_augmented_coefficient_face_components.lp",
+    "baseSha256": "faa1384d209abb657f51c9717c245390902ff06af3fb1bc862cd5c70b9e11b9e",
+    "candidateSha256": "7056498ac3feaa8bf8f1c2160835af310aa22a9ef313b04a606d37ae3c084890",
+    "oldHeader": "/* Extracted native nerve candidate from native_augmented_coefficient_face_components.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_augmented_coefficient_face_components.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_biclosed_interface.lp",
+    "source": "native_biclosed_interface.lp",
+    "baseSha256": "a2017c38dd3b47a01fae8771beb3e1c14b676aa6d71bd4dccbb848cbb36d5a07",
+    "candidateSha256": "f5d49005535caee2e8cb016f8783aa6ea2858a2b1ba75e49468c4870feb2277a",
+    "oldHeader": "/* Extracted native nerve candidate from native_biclosed_interface.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_biclosed_interface.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_constant_diagram_exchange.lp",
+    "source": "native_constant_diagram_exchange.lp",
+    "baseSha256": "d9604656d6de7df8e72b04df0e0ae655df767c62c2642c0c0712f703e34de36e",
+    "candidateSha256": "98a0ad0fb1e9dfa89ee66fb43f0a8fd229149be328d12163eb4e4f722247875e",
+    "oldHeader": "/* Extracted native nerve candidate from native_constant_diagram_exchange.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_constant_diagram_exchange.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_family_hom_comparisons.lp",
+    "source": "native_simplex_family_hom_comparisons.lp",
+    "baseSha256": "1cada5339114d44d39485c9cebc68447549032401d624245cc8930614f05b48e",
+    "candidateSha256": "8593ebf1534ee1883101b99292a1d12c558c2d1d5126d223c62a646f80f8f522",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_family_hom_comparisons.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_family_hom_comparisons.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_oplax_precomp_composition.lp",
+    "source": "native_oplax_precomp_composition.lp",
+    "baseSha256": "6d9de4f463bc3761c13b37adfc1673ce2ad2674a58b3fee11d36920448064a01",
+    "candidateSha256": "fd4f2c4ce42a2b65140c7d819a892416fec913dffed9b9a5deba4be74f19de1a",
+    "oldHeader": "/* Extracted native nerve candidate from native_oplax_precomp_composition.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_oplax_precomp_composition.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_nerve_realization_review.lp",
+    "source": "native_nerve_realization_review.lp",
+    "baseSha256": "533b71a2daba6d235c1672a74e9743f36fe6fb43accfd292ba1771b6d2f63203",
+    "candidateSha256": "20c562513c3b7a60a4fd6d871447428d1d3c163141369a2fa851d408a62b9b5f",
+    "oldHeader": "/* Extracted native nerve candidate from native_nerve_realization_review.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_nerve_realization_review.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_indexed_coefficient_inverse.lp",
+    "source": "native_cube_indexed_coefficient_inverse.lp",
+    "baseSha256": "98a648baece33c373bb02005bb3ae35cc6be2e51f790f9e420a8ff0ac6e972d6",
+    "candidateSha256": "60b0cad37a00d3ab23f6f968d2932b5960bead2107b72b37c9d09d68a2ff487c",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_indexed_coefficient_inverse.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_indexed_coefficient_inverse.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_tensor_right_identity.lp",
+    "source": "native_tensor_right_identity.lp",
+    "baseSha256": "10da4469c3a7a1cc50eb4eed4661bd4b49cf141e394adb7fe48b6b12a6d2ed2c",
+    "candidateSha256": "99d9840114a7a8e5de1d96160fb0cd32c82932846e29a47fc47a0419a670fc25",
+    "oldHeader": "/* Extracted native nerve candidate from native_tensor_right_identity.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_tensor_right_identity.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_strict_decoder.lp",
+    "source": "native_simplex_strict_decoder.lp",
+    "baseSha256": "0e0e4c38c4f2a7182bb7dd155a94740674c4a443c439fc8018d6580096496cf6",
+    "candidateSha256": "616ff62f05d11351b5d36cd33204af5956c12d939a10d2c07562d993b9c8310d",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_strict_decoder.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_strict_decoder.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_lift_composition_staged.lp",
+    "source": "native_lift_composition_staged.lp",
+    "baseSha256": "db20e9c1be65352f1d051fd694c5453065304a1a69dbb24442749cdc5a3a045a",
+    "candidateSha256": "d578137d6d9628e86b38deae3039295321698b4f48e78a2e2661d6d1fc1bbf0d",
+    "oldHeader": "/* Extracted native nerve candidate from native_lift_composition_staged.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_lift_composition_staged.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_fixed_whisker_interchange.lp",
+    "source": "native_fixed_whisker_interchange.lp",
+    "baseSha256": "d6378a109c7a55f060e7b451025b94ee4c0cb740e5b03d0f12d11dce6369b825",
+    "candidateSha256": "41084abe82905c99b042de52ff02abfb0f365f4c2297d9cabd6b53fa60c7fc67",
+    "oldHeader": "/* Extracted native nerve candidate from native_fixed_whisker_interchange.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_fixed_whisker_interchange.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_oplax_postcomp_interface.lp",
+    "source": "native_oplax_postcomp_interface.lp",
+    "baseSha256": "6af93163234b8ce3e2431ba345dae89d26f3aca9cbdc830b0f4f4cdefe4e8950",
+    "candidateSha256": "bb82161b38078ff58477f38ed66cb207c0e500715d06bd6b3a5370702c8938df",
+    "oldHeader": "/* Extracted native nerve candidate from native_oplax_postcomp_interface.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_oplax_postcomp_interface.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_reverse_readback.lp",
+    "source": "native_join_reverse_readback.lp",
+    "baseSha256": "8638fb845aef8a0befdc7e2e7b5e4e6f329862f08f5096620253884fcddf4e20",
+    "candidateSha256": "8b70ca0d2a691641ffcc70a3a1fabd92e6ef40164dfc3da66cc99dc2393e6ec1",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_reverse_readback.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_reverse_readback.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_target_naturality.lp",
+    "source": "native_geometric_target_naturality.lp",
+    "baseSha256": "bc13390dc0501d08740d291f2992823969b24f154ed26a412c6f0c39019e1035",
+    "candidateSha256": "c8e5711ba853e295688ba7b7cea40291fc71efacd494f045f5b474ee27ee2579",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_target_naturality.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_target_naturality.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_triangle_coefficient_identities.lp",
+    "source": "native_simplex_triangle_coefficient_identities.lp",
+    "baseSha256": "09dd8daae60d55cd24b018d2dd9240dfec4fb061f222cbfdf6f7cc2b98d966ba",
+    "candidateSha256": "4a160fe77bce260fd14a08d1efb1faa45c23e506cd4a3112495b4d853b21486f",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_triangle_coefficient_identities.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_triangle_coefficient_identities.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_geometric_face_coherence.lp",
+    "source": "native_join_geometric_face_coherence.lp",
+    "baseSha256": "2b3c06610cd095907b1ed7dd72c782f6cacf06aca74509cd902c32f3e6dacb6d",
+    "candidateSha256": "54fc8f4010e4a6dee60bdae02d118f99b8f7e24b53c7f215cc508d50c2ddfa2b",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_geometric_face_coherence.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_geometric_face_coherence.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_tensor_left_action.lp",
+    "source": "native_tensor_left_action.lp",
+    "baseSha256": "46445929f1f0409c07c6f35690acebd163e3a757419857d97f440dd59733edff",
+    "candidateSha256": "9642d8f6873efaa1436645cbf9942ecec089e71e710c88804b49859c9f691e5a",
+    "oldHeader": "/* Extracted native nerve candidate from native_tensor_left_action.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_tensor_left_action.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_left_curry_first_axis.lp",
+    "source": "native_left_curry_first_axis.lp",
+    "baseSha256": "4dc68343e20b53ce454f90c1e81f463c60d00d2cb6a801382caa0368cbe41d49",
+    "candidateSha256": "ef934ca60cda4631c82557a4071a3f4a38c718b4b23a2725fd55c08d4936a10e",
+    "oldHeader": "/* Extracted native nerve candidate from native_left_curry_first_axis.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_left_curry_first_axis.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_coefficient_naturality.lp",
+    "source": "native_cube_coefficient_naturality.lp",
+    "baseSha256": "cd53a369d0e9c188e06c2be7db2143fcff792141b348ae5fa6939e0fc4e1bcf6",
+    "candidateSha256": "489ea9ecafc4d75058a363e3f274b48ff296ca9fb568a8b73ed3feee9320d399",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_coefficient_naturality.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_coefficient_naturality.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_postcomposition_owner.lp",
+    "source": "native_postcomposition_owner.lp",
+    "baseSha256": "2a5aa2e4580f09ea2a4925d841fcbcad7fb3762c57937a33e8bbf10c298d48c4",
+    "candidateSha256": "3a8f2d9b5c3756c569ed84286f0449b32bfb0ea8d475b5b760574fc3c2437e7b",
+    "oldHeader": "/* Extracted native nerve candidate from native_postcomposition_owner.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_postcomposition_owner.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_postcomposition_evaluation_core.lp",
+    "source": "native_postcomposition_evaluation_core.lp",
+    "baseSha256": "6ab1829b611322a9c1a08b04c13338ea37dd0fa069fe5e309aee629f57c324f0",
+    "candidateSha256": "cb60f10834b3ed2d1d25104585d0d5b6077480829dca654220bd67e1feb7d379",
+    "oldHeader": "/* Extracted native nerve candidate from native_postcomposition_evaluation_core.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_postcomposition_evaluation_core.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_recursive_admission.lp",
+    "source": "native_join_recursive_admission.lp",
+    "baseSha256": "95fb8de6943729b5dec3cb947d573fed5d18ea9676cb098ccf8c4e438d83341f",
+    "candidateSha256": "66a38d82b4dbf6286d300217688eb46075a2a7736a42229c4b51e5590ee24745",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_recursive_admission.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_recursive_admission.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_oplax_coefficient.lp",
+    "source": "native_oplax_coefficient.lp",
+    "baseSha256": "06fdcf631d0a8223f0f4c022e1bd1f04f686aab632fa1e292ad64c97e42b1bb4",
+    "candidateSha256": "f01115b9151c4e71cab0bec753d607b61874f500619b79d51763c341416764e2",
+    "oldHeader": "/* Extracted native nerve candidate from native_oplax_coefficient.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_oplax_coefficient.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_word_cases.lp",
+    "source": "native_simplex_word_cases.lp",
+    "baseSha256": "6b3835766cca1c0353ef11fc82982a17c9b64ef09a556bf3f6cd0aabfeb4663b",
+    "candidateSha256": "7b5d83d82c49215ed6fdfe3b4c265c25a1eaf3672c92722599c3090964409a7e",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_word_cases.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_word_cases.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_recursive_encoder.lp",
+    "source": "native_join_recursive_encoder.lp",
+    "baseSha256": "b079a3156f27c2416915804231e734f920def8da806be768927505b90e3722ea",
+    "candidateSha256": "e485119044debf6d0a3ce7055274105a9b575854815f746bc5d244b3b99bec8e",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_recursive_encoder.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_recursive_encoder.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_cone_extension.lp",
+    "source": "native_join_cone_extension.lp",
+    "baseSha256": "6edf9527abbf59a6101a7a36a1df4b9533e5a5e7dddcadd94763c008388eb9f4",
+    "candidateSha256": "f3bcb0897b5a4b58f99d14b2ef855cf1a998da954cf194f676ef38d7e03c67d3",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_cone_extension.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_cone_extension.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_indexed_decoder_boundaries.lp",
+    "source": "native_cube_indexed_decoder_boundaries.lp",
+    "baseSha256": "1ecfec5b3a9e593679d8d7394f05af3c2c5bcd9dcc7025e5242d75dab99b1f4a",
+    "candidateSha256": "b9f3903c2935b954be4735b2e6b07c6620168d4907f495be9bdcdffafd25e9ac",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_indexed_decoder_boundaries.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_indexed_decoder_boundaries.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_postcomposition_parameter_core.lp",
+    "source": "native_postcomposition_parameter_core.lp",
+    "baseSha256": "773c0f4c5d6100d8c49976da82528d9349f79089adf86c9cfe94670719fc4b51",
+    "candidateSha256": "ee1056e5a004c37b855ddf2051d2de809a300d752ca636b831018193ac9c7a50",
+    "oldHeader": "/* Extracted native nerve candidate from native_postcomposition_parameter_core.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_postcomposition_parameter_core.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_walking_face_words.lp",
+    "source": "native_walking_face_words.lp",
+    "baseSha256": "e8566551fe67bde69094369ba0c8f460de29f3c9991ee2d1c26ec61da1328c1e",
+    "candidateSha256": "f525c77dfdfe5adfa084c44bd528349e5e74d496cbc7087defffb8742178cda7",
+    "oldHeader": "/* Extracted native nerve candidate from native_walking_face_words.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_walking_face_words.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_reverse_func.lp",
+    "source": "native_join_reverse_func.lp",
+    "baseSha256": "527b3e02a0271fc77494472954b9aeef1a62e05ab0733a00b4f191f729cc2837",
+    "candidateSha256": "e8e3b341137c5de8fb857ad758f4b8e357343c6d13c1a010da55bb3b50c2cf3b",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_reverse_func.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_reverse_func.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_terminal_valued_comparison.lp",
+    "source": "native_terminal_valued_comparison.lp",
+    "baseSha256": "56f5825bd22aae926ce16d69bca5ff2ee7b29c39e5e8b70982a3e1cafecb9995",
+    "candidateSha256": "f950dfff235d637e47354ec3bfdc7ba6bf29fb6f1987bae5bb1ac0d5331678f7",
+    "oldHeader": "/* Extracted native nerve candidate from native_terminal_valued_comparison.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_terminal_valued_comparison.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_positive_join_first_face_component.lp",
+    "source": "native_positive_join_first_face_component.lp",
+    "baseSha256": "c24de0a17f03fcfbe580f4e269f18c64d226dc9a16ab9dfe3564f6cce2449bc2",
+    "candidateSha256": "266d4cfc84a78f2ebe175446a6c34c984ea4d749a7c51082153622c29cf42062",
+    "oldHeader": "/* Extracted native nerve candidate from native_positive_join_first_face_component.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_positive_join_first_face_component.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_word_reversal.lp",
+    "source": "native_cube_word_reversal.lp",
+    "baseSha256": "b7380164e951fa1668a213b15275324a056b2aeab8289d7f893388a4415847d1",
+    "candidateSha256": "b4c2f35b7acd07a0fa0f3c562c165f826001bcb0a258b52c6776702a300705ee",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_word_reversal.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_word_reversal.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_face_endpoint_laws.lp",
+    "source": "native_simplex_face_endpoint_laws.lp",
+    "baseSha256": "e7a9bad5e16f00e01980ba8f3a0fe2fa7235c6f7a3b39d74c989d496c1f37af6",
+    "candidateSha256": "e5d93fe6e9c725926f8f1957b77f37dc4bbbc9d9129e28f8da47d723f80074c4",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_face_endpoint_laws.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_face_endpoint_laws.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_native_identity.lp",
+    "source": "native_simplex_native_identity.lp",
+    "baseSha256": "43e4f9fa45bb0f58ef6e615a571624da548a49652d4cc7bc36c568e26c03abbc",
+    "candidateSha256": "7d16aa454fb6df426bb17a8961defc47203f8ab82562ffc7c4533457f8b0f30f",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_native_identity.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_native_identity.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_endpoint_laws.lp",
+    "source": "native_geometric_endpoint_laws.lp",
+    "baseSha256": "259f2437115d074bf951e6f922f589c5069076c4b7e1cc6e156ee0a1ac16f042",
+    "candidateSha256": "1e505d45f147f189ae06b101c5a227a297b8f36ee6a1a07e42b51d5edca2721b",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_endpoint_laws.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_endpoint_laws.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_keep_conditional.lp",
+    "source": "native_keep_conditional.lp",
+    "baseSha256": "1a7f60a5903defe4bee973448d4d48e170e7ea3132362c83ee1dd2a292d13ba5",
+    "candidateSha256": "13d2f28ac74f041c2a54c876854f347db9cb38b3b2c6a59a209755a1863c7fd5",
+    "oldHeader": "/* Extracted native nerve candidate from native_keep_conditional.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_keep_conditional.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_const_source_graph_prefix.lp",
+    "source": "native_const_source_graph_prefix.lp",
+    "baseSha256": "85e906dc20f5e0ad89970969c9be54ba884560fd84ecd92f5b225129f7e458ad",
+    "candidateSha256": "abf79df10ad7a3ed7a17c5c78f431a2aa1491e5a45927277a691a74ec6ad29c7",
+    "oldHeader": "/* Extracted native nerve candidate from native_const_source_graph_prefix.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_const_source_graph_prefix.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_public_decode_composition.lp",
+    "source": "native_cube_public_decode_composition.lp",
+    "baseSha256": "84d4235ac4489f6b9ac89b771ca904c39b02cf6d948ace2bd432c5a6fbdb7a74",
+    "candidateSha256": "239f031d734828331bf0d94b6b0a172e16628c256a0f7205df94fd0607a4d4f2",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_public_decode_composition.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_public_decode_composition.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_raw_composition.lp",
+    "source": "native_simplex_raw_composition.lp",
+    "baseSha256": "985f5e7473ee9de66ab66ff390c9b5806c28b8687f447a5894c760d3ec123cc4",
+    "candidateSha256": "4502911e0a4d9cc0d4d3f8b67089247b5b6b47ac9725b1e2fead46a866f0d70b",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_raw_composition.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_raw_composition.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_constant_precomposition.lp",
+    "source": "native_constant_precomposition.lp",
+    "baseSha256": "b927d6d023b7d46e0acd800496e7bed2c19e3def9e8b8fa52d9bac06a47a6f34",
+    "candidateSha256": "36c8733c867f13d8c5a82e0497dbcbc0bd4a41ea14e25efff6967d485de17faa",
+    "oldHeader": "/* Extracted native nerve candidate from native_constant_precomposition.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_constant_precomposition.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_nerve_coefficient_component_homs.lp",
+    "source": "native_cube_nerve_coefficient_component_homs.lp",
+    "baseSha256": "f11e1591cc159c113c09cc5d4c270c9081b1140385cd784df99a05d45a0955cc",
+    "candidateSha256": "a3d07c6737d59cdbe0fdf5fe894bbf8d0e3d572a7ddcaa55ea990ef458a2bcc6",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_nerve_coefficient_component_homs.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_nerve_coefficient_component_homs.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_face_coefficients.lp",
+    "source": "native_simplex_face_coefficients.lp",
+    "baseSha256": "195ed360ca2b5ea16fe7106046d1af80dcf0a7a4482bf0ba0be75b214d1b2247",
+    "candidateSha256": "9ee25363b304cf04014b536534c1bdbc2f48aeb11d3ca0b223f582d661ef1b9f",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_face_coefficients.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_face_coefficients.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cart_valued_action_paths.lp",
+    "source": "native_cart_valued_action_paths.lp",
+    "baseSha256": "93e638fe1c7e6c8510b3e5506cd65991760ce658c5085182aa7094d2e215db74",
+    "candidateSha256": "0d56de99ae415d9d5bc614ecb6ca0dd3457689332284f21e5b7974bbe88d979b",
+    "oldHeader": "/* Extracted native nerve candidate from native_cart_valued_action_paths.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cart_valued_action_paths.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_nerve_coefficient_component_homs.lp",
+    "source": "native_nerve_coefficient_component_homs.lp",
+    "baseSha256": "8817768b3e07853e15df86ae9fe96407a76e8b72300c134219fa6c19abb9a5f3",
+    "candidateSha256": "a1d8ebef9f301aab8908e17147ee8030a748159141ad2c839487f9034090eacb",
+    "oldHeader": "/* Extracted native nerve candidate from native_nerve_coefficient_component_homs.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_nerve_coefficient_component_homs.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_source_apex_view.lp",
+    "source": "native_join_source_apex_view.lp",
+    "baseSha256": "6056054e9c24dbcffc8a0e2df0c0bfa4d589f01719d6a579de520588aa24aae6",
+    "candidateSha256": "6e4d3bce189314ea75cd24782c7e1a06ba7a91b167ac4071d2fb5dceedf78c91",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_source_apex_view.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_source_apex_view.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_terminal_join_right_core.lp",
+    "source": "native_terminal_join_right_core.lp",
+    "baseSha256": "4ae42142f8a30666b8f88498e89cf6b691401b8c19598956cb0ed2feac78a90b",
+    "candidateSha256": "16fb46a780e854d0385282f968386f0534af16600cbb5d93bea5f4f99d467dea",
+    "oldHeader": "/* Extracted native nerve candidate from native_terminal_join_right_core.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_terminal_join_right_core.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_augmented_simplex_coherence.lp",
+    "source": "native_augmented_simplex_coherence.lp",
+    "baseSha256": "02fd397c53938b3a400af4fccae3ba8a2044e9de937078603207839254c0d528",
+    "candidateSha256": "e3cf9cad502c3ca0d7a2e5d0364fdb91820a1f7a5c07848944835c43fed62f38",
+    "oldHeader": "/* Extracted native nerve candidate from native_augmented_simplex_coherence.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_augmented_simplex_coherence.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_tensor_left_composition.lp",
+    "source": "native_tensor_left_composition.lp",
+    "baseSha256": "429fac0f3ea9f78eb5e30297854f3d191dc1de867f7dfd57931c2ae3a25fbb15",
+    "candidateSha256": "d164729e6604fe1fbed82123ad2f38e4ed179451fe0c02b009f40ee095f0874e",
+    "oldHeader": "/* Extracted native nerve candidate from native_tensor_left_composition.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_tensor_left_composition.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_face_skip.lp",
+    "source": "native_join_face_skip.lp",
+    "baseSha256": "7575f630701af2119a5e0d40ebe9c97fb10a4cae527cd069ce75d90d917974a5",
+    "candidateSha256": "01ac2326479611ecfce17055b3a05790effff6dc0444542aa7e9c852ac1ef21e",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_face_skip.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_face_skip.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_comparison_roots.lp",
+    "source": "native_geometric_comparison_roots.lp",
+    "baseSha256": "d8572b822cb3dd9a81aeee0cd134febc5dd32f781201aff11e6172300fb65793",
+    "candidateSha256": "b4090908b6637175c0a4af6a9f5a127b7b198db5c8c40ce8c8660f6728abc4ce",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_comparison_roots.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_comparison_roots.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_reconstruction.lp",
+    "source": "native_cube_reconstruction.lp",
+    "baseSha256": "bb763008cda984e667a0572c59a73e81b09a7e43747e868b3cb201f3bedfb47d",
+    "candidateSha256": "aa0e8287099fb9e6a33172ad219dc6b94059f0ad94267f8b2f89422ca1f49436",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_reconstruction.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_reconstruction.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_word_operators.lp",
+    "source": "native_geometric_word_operators.lp",
+    "baseSha256": "5e95fce104df5d73e9815c9876846b417a67c003b16292fd7004534bce0012bd",
+    "candidateSha256": "1ae875cfbb430b570621b935f2154c2ca8eacdb3f12e008439f0ed032c889222",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_word_operators.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_word_operators.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_reverse_closure_objects.lp",
+    "source": "native_reverse_closure_objects.lp",
+    "baseSha256": "c85f981a5a9bf02ffd45e97ceefb371379edbd92e55dd307573710b6de77268a",
+    "candidateSha256": "f4de5a8525124d0ddac00739052dbacd78a8c6497c7c7eb589e8f11e0c741568",
+    "oldHeader": "/* Extracted native nerve candidate from native_reverse_closure_objects.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_reverse_closure_objects.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_cube_all_degrees.lp",
+    "source": "native_geometric_cube_all_degrees.lp",
+    "baseSha256": "317b09fba3482660d939257cb3b3c186b7bf2327445a85f52eb204bac8e6923e",
+    "candidateSha256": "d32c28a2e0a4f3bfd0cbf01073d541fa631e01d319ef43079ecd82fe2e651ec8",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_cube_all_degrees.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_cube_all_degrees.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_positive_inverses.lp",
+    "source": "native_geometric_positive_inverses.lp",
+    "baseSha256": "538205cd4857bb4a6ac530067369cbfeae093f031da60718e2b61039856adbdd",
+    "candidateSha256": "99b77ea900dac6dc188dce45caa7503cb9907912e5c16fe1dd006599e5c1e4ee",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_positive_inverses.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_positive_inverses.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_face_coefficients.lp",
+    "source": "native_cube_face_coefficients.lp",
+    "baseSha256": "f7c1918cdd9d91402d8314a915df34f482af7bb5c1dac9179f0f953604898f05",
+    "candidateSha256": "f360a1b65f4af75806b2937297905d2130e47f8c1ea6424cc7d7fda068b5ecda",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_face_coefficients.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_face_coefficients.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_zero_coefficient.lp",
+    "source": "native_join_zero_coefficient.lp",
+    "baseSha256": "2ec20c4cc208b694fb5827804aa5ac45f57c76c0a177302ce39de90dd093166f",
+    "candidateSha256": "89012e02641787b936b794084fffad92db08db691bd7734cf8d0c23da4ac9380",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_zero_coefficient.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_zero_coefficient.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_triangle_faces.lp",
+    "source": "native_simplex_triangle_faces.lp",
+    "baseSha256": "e931f3c8ef2fadbcfb49a7e7047e92dd4c311afd924c4d2b45c2a21259d05a8f",
+    "candidateSha256": "fcd6dd9d2d3fb72ce7257dd2c58ad1c698c8d0b928bd51d53fa4cf80721e1713",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_triangle_faces.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_triangle_faces.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_negative_diagram_total.lp",
+    "source": "native_negative_diagram_total.lp",
+    "baseSha256": "723d04b341532463b9c3cc4098a01d2539b442ca9ddcec39e03cfa96e931e0c4",
+    "candidateSha256": "5bed4d677057ae581ceaeb44b52bb34c27daed295d05624d96bc0ea9ee34d6a2",
+    "oldHeader": "/* Extracted native nerve candidate from native_negative_diagram_total.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_negative_diagram_total.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cart_inverse_component_data.lp",
+    "source": "native_cart_inverse_component_data.lp",
+    "baseSha256": "c9e94a3fe0ab6e87054222ce3a87be37f537fe70224f2f28875884873850ca6a",
+    "candidateSha256": "5a37550fd1c0297fdbf5c920bbf200347d7518a13ce761d66f77b450d887592a",
+    "oldHeader": "/* Extracted native nerve candidate from native_cart_inverse_component_data.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cart_inverse_component_data.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_terminal_contraction.lp",
+    "source": "native_terminal_contraction.lp",
+    "baseSha256": "bb7a7514e69ae75500e94ac60bc6e052acc989b006fd782c2b1f9c3973c709ff",
+    "candidateSha256": "1414bcbbfff8b6e9bb7b3a53f84cfd702e1b621e3399476db55f51c18731ff51",
+    "oldHeader": "/* Extracted native nerve candidate from native_terminal_contraction.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_terminal_contraction.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_walking_endpoint_paths.lp",
+    "source": "native_join_walking_endpoint_paths.lp",
+    "baseSha256": "b68d4585900c0e0fba1952f9d3b034c710ae3e344a547ea40657fbc1cb7db556",
+    "candidateSha256": "fa06c27af5305ee5dc957bb5d5b23d0acfd1c7fff83c8ea07adc9c289edb53fd",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_walking_endpoint_paths.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_walking_endpoint_paths.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_face_evaluation.lp",
+    "source": "native_cube_face_evaluation.lp",
+    "baseSha256": "5c2fcb09530c8a7ca8c86b85f93bb232cb482ed09791655d39a6af6cfe410dfa",
+    "candidateSha256": "f5f7b97bad3e477db7a730e7b8dc275e9c478a07fe96daaebcbaa374f9263c78",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_face_evaluation.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_face_evaluation.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_augmented_level_coefficients.lp",
+    "source": "native_augmented_level_coefficients.lp",
+    "baseSha256": "cfd30bce7f6257466c4b8904e977b3663db47368d283cf57c980d87d4c9b86f4",
+    "candidateSha256": "52f15fb5374a80cef35f170a1e70ec224222b0ced82c860b4b3d1a4ac057b3f9",
+    "oldHeader": "/* Extracted native nerve candidate from native_augmented_level_coefficients.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_augmented_level_coefficients.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_terminal_join_universality.lp",
+    "source": "native_terminal_join_universality.lp",
+    "baseSha256": "3d5dae33ade42e4578e3932be471cf7a59b2d60368463d75f2e1124088044969",
+    "candidateSha256": "4a71ff54b3e537a4ab188512d9e2e45b6b8ed89b37a974ddbcbc48ff9b912feb",
+    "oldHeader": "/* Extracted native nerve candidate from native_terminal_join_universality.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_terminal_join_universality.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_restriction_laws.lp",
+    "source": "native_join_restriction_laws.lp",
+    "baseSha256": "6bd2e4751052573e955c542a727da70abd686afffdb398a48d1605ec4132d015",
+    "candidateSha256": "95e4d085a0d0912893e25ba9a2b0f719ba6bdfa8f7b4e18a24b6a7facf5b4cbd",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_restriction_laws.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_restriction_laws.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_exchange_target_naturality.lp",
+    "source": "native_exchange_target_naturality.lp",
+    "baseSha256": "9b286f5fd7ed7696d4609bc9b9c041604587438dc4699daebd1abe03beff7402",
+    "candidateSha256": "5b439397df27aa3cb3bd1366ef5d17c0ea935e0e062e86e66fc702658307bff7",
+    "oldHeader": "/* Extracted native nerve candidate from native_exchange_target_naturality.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_exchange_target_naturality.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_structural_walking_realization.lp",
+    "source": "native_structural_walking_realization.lp",
+    "baseSha256": "64b9fd0c0276acbba2775910f2a86ac84d89bc042574c81627c56221b6b827e3",
+    "candidateSha256": "183ad8e38ef6bb8c81fdc2c691ef8f509ff1ea373aa051b01fcda0473108ee1b",
+    "oldHeader": "/* Extracted native nerve candidate from native_structural_walking_realization.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_structural_walking_realization.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_parameter_family.lp",
+    "source": "native_join_parameter_family.lp",
+    "baseSha256": "e05065fcd1d10bb15f77c907aa5b9721ba215d5b3cc1a1ae970f128325b2a07f",
+    "candidateSha256": "4cdfb32709bba93c67184bc3fcff278dedaa401e7880fed0042e02f9d0877d35",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_parameter_family.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_parameter_family.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_word_reversal_coherence.lp",
+    "source": "native_cube_word_reversal_coherence.lp",
+    "baseSha256": "b20a06546b0ee0c52f7e10b11b40943299ec85f6b49079d86de97d5e85587b55",
+    "candidateSha256": "74df7d6f2e821dd1d65abbff83ca048af4e618ec6fe74818ee47e2381909b133",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_word_reversal_coherence.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_word_reversal_coherence.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_capability_comparison.lp",
+    "source": "native_cube_capability_comparison.lp",
+    "baseSha256": "d5ae7bacabffe5074da1dc733323cd45ee8f9f26b465219e7ec5635c7325fc5a",
+    "candidateSha256": "25fdbc32c8417e8c521dcef3304c69c1b0c5f200607952fd56360f65d8dcb706",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_capability_comparison.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_capability_comparison.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_comparison_pasting.lp",
+    "source": "native_join_comparison_pasting.lp",
+    "baseSha256": "b4fbfcba4f56bcce1057d85ef1da03df4575ec94f4da513bec0fd341a106b45c",
+    "candidateSha256": "1ca220842f30b4a40cfc8d8b2b0c4c8d8041fbb0214329e1dc80e997bcdfc105",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_comparison_pasting.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_comparison_pasting.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_coefficient_strict_hom_paths.lp",
+    "source": "native_coefficient_strict_hom_paths.lp",
+    "baseSha256": "7daeb186a04c279a088ff6bce51931601ea7dc76cbe5b3667a63a361b2beddb7",
+    "candidateSha256": "fcffeb50d1dfb500c2144fd31d6a088b3f3460a8fc1404b38862aab3cdd583cd",
+    "oldHeader": "/* Extracted native nerve candidate from native_coefficient_strict_hom_paths.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_coefficient_strict_hom_paths.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_right_closure_naturality.lp",
+    "source": "native_right_closure_naturality.lp",
+    "baseSha256": "6330147102b057c9f5e518c0e6a1593b7de0328e405f9de6113d98de8e7462d2",
+    "candidateSha256": "8ea05ce7198b7d9ebbe4a15ec728ff45cc3fec53314d961af21561bf48d17c58",
+    "oldHeader": "/* Extracted native nerve candidate from native_right_closure_naturality.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_right_closure_naturality.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_face_keep.lp",
+    "source": "native_join_face_keep.lp",
+    "baseSha256": "d16d24dc4f02b9993a4934dbd4575a1ed60e609d2b12a1bf44e1bbb85badd9a5",
+    "candidateSha256": "2a9935a864094c4f379dc91c89de9e90ad83c8d7d3d51baa60652cacf3cf9632",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_face_keep.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_face_keep.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_arrow_classifier_interface.lp",
+    "source": "native_arrow_classifier_interface.lp",
+    "baseSha256": "9531264107c1cb7557df9ce41bcff112e73f34944eae139b897ea8a797d35c9b",
+    "candidateSha256": "0fcac4bd2bf37d721cfb4d65df1e69baf77023302b772b718b0f6b1aa5061218",
+    "oldHeader": "/* Extracted native nerve candidate from native_arrow_classifier_interface.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_arrow_classifier_interface.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_classified_inverse_component.lp",
+    "source": "native_classified_inverse_component.lp",
+    "baseSha256": "c4a4d0db0cfdd65548bbaf3fb3d7783958ccc6062e7ab91ff97aeb62884e18e6",
+    "candidateSha256": "f379951a54863eaefe86484c7da92925c159c83b1a123b0f1a67df362475a1bf",
+    "oldHeader": "/* Extracted native nerve candidate from native_classified_inverse_component.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_classified_inverse_component.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_zero.lp",
+    "source": "native_geometric_zero.lp",
+    "baseSha256": "7670bb1ab35f1e63a819ae5eed95eecc7b5503be6f4ca69aaf35704a5b120e3a",
+    "candidateSha256": "8a49c206a7fe9a68c1a9757d664dc63c35f426b91e3c22bd148e0ee59b179278",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_zero.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_zero.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_augmented_simplex_levels.lp",
+    "source": "native_augmented_simplex_levels.lp",
+    "baseSha256": "6a44be93eb453a1f493ec84006965277b26ec2d6349a473d5b06a782166040f6",
+    "candidateSha256": "6d3e0f6ce3a81022a864f3967dc3f525ea5a37e752ed622539784f31fc7de006",
+    "oldHeader": "/* Extracted native nerve candidate from native_augmented_simplex_levels.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_augmented_simplex_levels.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_keep_selected.lp",
+    "source": "native_keep_selected.lp",
+    "baseSha256": "220a8d6e1d55faaedf1b4ff487086167310a288262dcd053186bff951c4ca16a",
+    "candidateSha256": "580873d26fd4a0090bb5ef02abd24ced44807ab2c8dabd6582ee27e11c6839ca",
+    "oldHeader": "/* Extracted native nerve candidate from native_keep_selected.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_keep_selected.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_profiled_inverse_core.lp",
+    "source": "native_profiled_inverse_core.lp",
+    "baseSha256": "89e3e54c7948b43d57c6421c8bb3d43a39ca6892fcf6e7065709999755222aa8",
+    "candidateSha256": "413621f78340a501a5e7bb69521733f70f07bb94f2f5a3798e489d53aefd2347",
+    "oldHeader": "/* Extracted native nerve candidate from native_profiled_inverse_core.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_profiled_inverse_core.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_native_face_naturality.lp",
+    "source": "native_simplex_native_face_naturality.lp",
+    "baseSha256": "2562dc5cb63368f652a09a93605f6f72532403eb744ed8541d2b8c283ae9f73a",
+    "candidateSha256": "46f53286989648cfe350a0d8406998e27e51aab9cb354cb02a522159ad0cacb4",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_native_face_naturality.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_native_face_naturality.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_sigma_diagram_total.lp",
+    "source": "native_sigma_diagram_total.lp",
+    "baseSha256": "1eee96ea396797309c985ef79bba82d8d6a25f59d1862151015cd4b101d5b5f8",
+    "candidateSha256": "e728fc346c63ee745ad2b2c07e0ef5ac9227028c2f866d3200c09f2a897f7cba",
+    "oldHeader": "/* Extracted native nerve candidate from native_sigma_diagram_total.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_sigma_diagram_total.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_empty_diagrams.lp",
+    "source": "native_empty_diagrams.lp",
+    "baseSha256": "955367da5aee561af36a960e26057aeecd971c7da3d637b00370240bb22a199f",
+    "candidateSha256": "e01a5481ed51212746f35895ec4c272e85f7ae2e2af7f80351059ac24b966ceb",
+    "oldHeader": "/* Extracted native nerve candidate from native_empty_diagrams.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_empty_diagrams.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_apex_after_step.lp",
+    "source": "native_join_apex_after_step.lp",
+    "baseSha256": "81b70f3d1764740afd17aaad97fc31f5ab381b7e1158849c80e76e19e9f76093",
+    "candidateSha256": "3b326128ef0898a04a7433b9db4cb9985d34e1588ab7d1c695e8ddeac7c7da75",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_apex_after_step.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_apex_after_step.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_tensor_coordinate_review.lp",
+    "source": "native_tensor_coordinate_review.lp",
+    "baseSha256": "59d305a481da42f054cf3638616f3cbef20a61d68ce68b70059f30e802c11457",
+    "candidateSha256": "ea137ae64bf38ff00ab472d4005e2248bd4c6b9c8375f577b90efaf5c837c1c4",
+    "oldHeader": "/* Extracted native nerve candidate from native_tensor_coordinate_review.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_tensor_coordinate_review.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_public_composition.lp",
+    "source": "native_simplex_public_composition.lp",
+    "baseSha256": "8b59507bd54ece1b04dd60f2db22c402b898cf4e642e98eb8059476d74602e35",
+    "candidateSha256": "20a8553265732cb3234bb061cb12d16f4a7c154b56926dde3fe20494edbabdcc",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_public_composition.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_public_composition.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_recursive_simplex_coefficients.lp",
+    "source": "native_recursive_simplex_coefficients.lp",
+    "baseSha256": "d002d2a53c2feb2c35ecc63dc8780b1bc889c306d916ae782c39d3a8a5f49137",
+    "candidateSha256": "d82373977e4d90069c977a4a204c4d9f69e7159cf094b78c36f91e2158be1a50",
+    "oldHeader": "/* Extracted native nerve candidate from native_recursive_simplex_coefficients.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_recursive_simplex_coefficients.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_walking_cube_maps.lp",
+    "source": "native_walking_cube_maps.lp",
+    "baseSha256": "c554166b4cc8c37f179fb1f00ef6f690ad790a87322d6a5401df1950bcfb9bcd",
+    "candidateSha256": "973885c727f91de9e799e830de136c090c3be81f427052c22790029b6f71bcc6",
+    "oldHeader": "/* Extracted native nerve candidate from native_walking_cube_maps.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_walking_cube_maps.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_inverse_skeleton.lp",
+    "source": "native_simplex_inverse_skeleton.lp",
+    "baseSha256": "678ca4005af0c4f7ee175a1f8faa52f80c99a241d4566f9b3130b3a9d6d1af46",
+    "candidateSha256": "f2c8656bb97bce5162ef7c9e3198640abd38e1577a7c496988d01aa9d3580d04",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_inverse_skeleton.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_inverse_skeleton.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_oplax_total_duality.lp",
+    "source": "native_oplax_total_duality.lp",
+    "baseSha256": "4a2dc6d772b3184e6898fb23fd4b9b04c1d66dcb17078d9b2eecb94924b1c933",
+    "candidateSha256": "6860408e9c48fcf6c30f1f0f6d6d98055b9149e1f84f46d1115a0051b6c1e444",
+    "oldHeader": "/* Extracted native nerve candidate from native_oplax_total_duality.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_oplax_total_duality.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_reverse_composition.lp",
+    "source": "native_cube_reverse_composition.lp",
+    "baseSha256": "6dcd2d1b97aa514a932394d779697df9bb18a486b185513c7b49ed6681cd6f13",
+    "candidateSha256": "a1c0fc8b201092323cd8bdd2a2ad54173e53fbd23389ceba1016e594ffb9eb42",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_reverse_composition.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_reverse_composition.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_face_words.lp",
+    "source": "native_join_face_words.lp",
+    "baseSha256": "2c67a5ce1e0b8d4edbe2fc763182f7722925d40e63f4e84d4c94d385571bf64d",
+    "candidateSha256": "29e00d9287fdb83d879705426d3418d2d661bb9deb24a28cdc3d1577af1c6710",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_face_words.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_face_words.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_recursive_simplex_observations.lp",
+    "source": "native_recursive_simplex_observations.lp",
+    "baseSha256": "b7c11987e0d51c64b914d6a78a6de6bd998ea651db07c0892ffcaa20e5d80e10",
+    "candidateSha256": "d1e8af3e52c3c062dbd33d26d05e2d640612dce36a5795d02ce828c692924023",
+    "oldHeader": "/* Extracted native nerve candidate from native_recursive_simplex_observations.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_recursive_simplex_observations.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_generic_left_maps.lp",
+    "source": "native_generic_left_maps.lp",
+    "baseSha256": "ad503425d363ef5ad1439c9f18fa7c0e336426ebc26f0bdc3b04e0bd2f6b9d1b",
+    "candidateSha256": "bb1e3628e577532b32d988932aa7657a7d0eb7631f8e27a1b499a517b2786837",
+    "oldHeader": "/* Extracted native nerve candidate from native_generic_left_maps.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_generic_left_maps.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_coefficient_index_homs.lp",
+    "source": "native_coefficient_index_homs.lp",
+    "baseSha256": "23b8f79dcd4517b923ae18c6e45287e0d1ff637aa95ef825995d14065f8d07c6",
+    "candidateSha256": "87e091bdf36e7a3c5b639de41dfd236a8f0da8e78e608ef404abf0911835d134",
+    "oldHeader": "/* Extracted native nerve candidate from native_coefficient_index_homs.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_coefficient_index_homs.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_tensor_right_laws.lp",
+    "source": "native_tensor_right_laws.lp",
+    "baseSha256": "c566c0f423023000e980177d0ee5285680fc2badb6b22a6e62b7f796679af869",
+    "candidateSha256": "4030d732021497d248b9e8850afd25fdfe03972a5ff79e0b6fd4f83b2acfaf14",
+    "oldHeader": "/* Extracted native nerve candidate from native_tensor_right_laws.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_tensor_right_laws.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_face_words.lp",
+    "source": "native_geometric_face_words.lp",
+    "baseSha256": "90f67c189b409162db564c9790bafba5b2571aa26ae91a13d7ff986ee5a35872",
+    "candidateSha256": "f4db23ef34d3a98f9dba49870bf219cafded575f3624fe3dad607a5585bf10f1",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_face_words.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_face_words.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_arrow_coefficient.lp",
+    "source": "native_arrow_coefficient.lp",
+    "baseSha256": "d604b5b4f5df52b2753b338877923dfa1113b3941e5b612fe4b4993e11ba53d3",
+    "candidateSha256": "5b29924872ae8beb35b9b498241e60d79099defc7dad5c07e2b1b7f9597e0fb8",
+    "oldHeader": "/* Extracted native nerve candidate from native_arrow_coefficient.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_arrow_coefficient.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_augmented_simplex_faces.lp",
+    "source": "native_augmented_simplex_faces.lp",
+    "baseSha256": "8f21d00e8c50441f5c2f2201cc6f9d5b5a43e7f1a754c68f4ff268eb29d322dc",
+    "candidateSha256": "ef689005ef055db13855b4a0e2e59da22f59788583289dce6cfabcca2ed16b10",
+    "oldHeader": "/* Extracted native nerve candidate from native_augmented_simplex_faces.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_augmented_simplex_faces.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_positive_decode.lp",
+    "source": "native_geometric_positive_decode.lp",
+    "baseSha256": "8500a510bbead4a6877ae6776d7c08185991a2c901cc18e3e5e3b4845245d482",
+    "candidateSha256": "d19b7c98317cdc0f4e13429f7559ebe2a88aef03ca70c2e389d654d5a26d4fdf",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_positive_decode.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_positive_decode.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_indexed_decoder_coefficient_root.lp",
+    "source": "native_indexed_decoder_coefficient_root.lp",
+    "baseSha256": "f8d224b77449c1db3807613580711bd1ff4af9730171e465c2f962a7eecf951a",
+    "candidateSha256": "e30ea0c12356e562e41515fb04bc27f3d8c54ac45226b491a9598afefe5370c3",
+    "oldHeader": "/* Extracted native nerve candidate from native_indexed_decoder_coefficient_root.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_indexed_decoder_coefficient_root.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_curried_square_maps.lp",
+    "source": "native_curried_square_maps.lp",
+    "baseSha256": "1b1a25b96af5910fd1353322caedb0d18983b679174450e25ff94a159172def2",
+    "candidateSha256": "9001ed64bc2a5109d94c0934848b76ef0da1429902f8cdae9badb3105f7389ee",
+    "oldHeader": "/* Extracted native nerve candidate from native_curried_square_maps.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_curried_square_maps.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_level_coefficients.lp",
+    "source": "native_cube_level_coefficients.lp",
+    "baseSha256": "49b065b2dfca0d3d3b589ee2940dae6953a84842c302f60c2137f3632e2a99ae",
+    "candidateSha256": "eb5127a32b874e009f8c914f5e8350f285c3cf48c256856d3272e869b0de571b",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_level_coefficients.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_level_coefficients.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_nerve_coefficient_roots.lp",
+    "source": "native_cube_nerve_coefficient_roots.lp",
+    "baseSha256": "1f30c2e973edc2d43b7fc1d09189e07db8399f69471d319db21a6bb178fd1432",
+    "candidateSha256": "0a8c427161153c659c67e3b275a363228cefde9b53381412e1059f5c3eca5bb8",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_nerve_coefficient_roots.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_nerve_coefficient_roots.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_tensor_axis_naturality.lp",
+    "source": "native_tensor_axis_naturality.lp",
+    "baseSha256": "4863ed61637976ce4490d7c29e98fcd743124bd025a6ac2a27cffce39a018083",
+    "candidateSha256": "e737fc25746093c7b2e7d113c51b26927398194b27a8438cf1fc985bf9523bb0",
+    "oldHeader": "/* Extracted native nerve candidate from native_tensor_axis_naturality.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_tensor_axis_naturality.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_nerve_composite_review.lp",
+    "source": "native_nerve_composite_review.lp",
+    "baseSha256": "59f53aca85807ee5d4385ad892da234d494b7f3bbb3c86bc53a3a47fcc0af749",
+    "candidateSha256": "b31d6e62dc90bc03017be16049059d540d6c5bddd4dfec6c13616a2508f2c1fd",
+    "oldHeader": "/* Extracted native nerve candidate from native_nerve_composite_review.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_nerve_composite_review.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_all_degree_boundary.lp",
+    "source": "native_join_all_degree_boundary.lp",
+    "baseSha256": "c0837bb63bfe4e2e294e36324d2b14c17eef591dc10478d301f5b8835c7904df",
+    "candidateSha256": "17acff5174207a091b85bf67acfe5588c3379c33aec47a4b328ba9766c53c66f",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_all_degree_boundary.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_all_degree_boundary.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_whole_inverse.lp",
+    "source": "native_simplex_whole_inverse.lp",
+    "baseSha256": "8beff500b7165b7a99d5f8cdc1a2db8d1d4a93f7e5bc236eabaaca2d8f3db52c",
+    "candidateSha256": "7cc95a25800d3d615074f284cbea7873a4f6c6e33ee603ed63d0d30765f4d6a5",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_whole_inverse.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_whole_inverse.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_tensor_profile_laws.lp",
+    "source": "native_tensor_profile_laws.lp",
+    "baseSha256": "d2da3b18c438dc646b0218573cba6757ab9152ed1d432048642d9575388e01fc",
+    "candidateSha256": "7dbb218c4c0213f9e4c90db7bb66349ead1558ca5582b0351478639b096485f7",
+    "oldHeader": "/* Extracted native nerve candidate from native_tensor_profile_laws.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_tensor_profile_laws.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_face_comparison_types.lp",
+    "source": "native_join_face_comparison_types.lp",
+    "baseSha256": "c9cda97148c609920e83be1f47a5cb238769d95b5d3e1f5348b7d4a8394fa0b3",
+    "candidateSha256": "2e7d4789b7b6c059d21ccbf6a3c18ff80c4a84eb6e2aebdb744a12e5fa50eaa6",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_face_comparison_types.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_face_comparison_types.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_evaluation_target_naturality.lp",
+    "source": "native_evaluation_target_naturality.lp",
+    "baseSha256": "a8ea14a7499e5b50bcd7134a27f0721a76df0041c120429a2570e96ef323cf43",
+    "candidateSha256": "875fb26efcb2b8586b1ed4728eb110555e3efbf45e37d7242a75413d68be1209",
+    "oldHeader": "/* Extracted native nerve candidate from native_evaluation_target_naturality.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_evaluation_target_naturality.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_profile_restore.lp",
+    "source": "native_profile_restore.lp",
+    "baseSha256": "772b1c493de8c296fbfd1c5c8438c1ccfe2d5d466e8b7f6b4b5d112aa93e03cf",
+    "candidateSha256": "28a6a4dcc4399eb22b3b08c5fcf792a710fc953a0e64f82f4a6141615990c19f",
+    "oldHeader": "/* Extracted native nerve candidate from native_profile_restore.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_profile_restore.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_word_identity.lp",
+    "source": "native_geometric_word_identity.lp",
+    "baseSha256": "02080bb5328b06ae0143926765fb1a4383d0af0db6a3efef9eff8c767b51a5cd",
+    "candidateSha256": "c8e9b5d2fa25b0d54d6fd8d5f28a681368fe3ceba2580d9de161943c75b91bd0",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_word_identity.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_word_identity.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_vertex_core.lp",
+    "source": "native_join_vertex_core.lp",
+    "baseSha256": "3020e95294ebe26004184adf0de6bfd921b306a5d9835fef445a2e541107aa1d",
+    "candidateSha256": "49f2c0643a365ca0e6c64d9c96f736ff879201e620f6917a744a2dd15aa1b7aa",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_vertex_core.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_vertex_core.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_coefficient_index_homs.lp",
+    "source": "native_cube_coefficient_index_homs.lp",
+    "baseSha256": "a286f40a3fe494b6ba2440e50b3fbf3417963e6c230030772168c744eb37034e",
+    "candidateSha256": "f788e27385d8725ca33a551645157681943c73a1682ac4c1816b89ab1f9d47c4",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_coefficient_index_homs.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_coefficient_index_homs.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_evaluation_views.lp",
+    "source": "native_cube_evaluation_views.lp",
+    "baseSha256": "92080807e4d230e13ed91ea8b41d2b7ca162a7de42a36a7abae85960e36433c8",
+    "candidateSha256": "3f87bc66b5b06d8ef7be1af8f5d7cfc3f4f066d5e7c8fad1b1d74b79838c825b",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_evaluation_views.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_evaluation_views.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_nerve_component_evaluation.lp",
+    "source": "native_cube_nerve_component_evaluation.lp",
+    "baseSha256": "9ece3c5b55f3a48bd699fd2bbfc23b9438e9a2a4f21c41a70a41035d32d144a8",
+    "candidateSha256": "09cecd5f2c768536f7bb27b13147a055c961842c6d67578edeef87e5d32d85cd",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_nerve_component_evaluation.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_nerve_component_evaluation.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_oplax_pathout.lp",
+    "source": "native_oplax_pathout.lp",
+    "baseSha256": "525d9b865982dc333e5646247cef98795b8ac0c7079876e616f20486b94e42c6",
+    "candidateSha256": "92e5956375a8a2ed82405c3d19ee19e56975b3133524e736c6246eabd3f0b95b",
+    "oldHeader": "/* Extracted native nerve candidate from native_oplax_pathout.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_oplax_pathout.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_odd_cell_reading.lp",
+    "source": "native_odd_cell_reading.lp",
+    "baseSha256": "b2fb5e825cdaa60f7b16e890099f28ba0da063e8adf62b0c3c56b272e80e5b4c",
+    "candidateSha256": "ed0bcabb4f9cb48f3c4542764829d42aaeb3cdb356b9a07cec48b5b55b75c822",
+    "oldHeader": "/* Extracted native nerve candidate from native_odd_cell_reading.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_odd_cell_reading.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_pointed_observer_data.lp",
+    "source": "native_pointed_observer_data.lp",
+    "baseSha256": "3dff94d535cc9b459961d58714a43fac4544fbf05758e6e3f0e654c663e3187b",
+    "candidateSha256": "fe4b426a8e33489c8a4a6704a2065b8455424c033df7febfd60d0ab65e19efbf",
+    "oldHeader": "/* Extracted native nerve candidate from native_pointed_observer_data.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_pointed_observer_data.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_terminal_join_right_type.lp",
+    "source": "native_terminal_join_right_type.lp",
+    "baseSha256": "f7705b87eda289d51952ebe1697835da7976b29b7f513dc2cfb110956606bc38",
+    "candidateSha256": "090c13ef9a97bf285f8975dcf247c882cd660a08c086304353735ce039ba503b",
+    "oldHeader": "/* Extracted native nerve candidate from native_terminal_join_right_type.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_terminal_join_right_type.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_shape_reindex_derived.lp",
+    "source": "native_shape_reindex_derived.lp",
+    "baseSha256": "6d39a95e0fd0dc9c3ab61368246d96860b12227459f4a080ae18533d28901a74",
+    "candidateSha256": "502fa57fb39109020dd3d5c959240be63dd7c6e16d9d21b2326cbb3b8e27eb20",
+    "oldHeader": "/* Extracted native nerve candidate from native_shape_reindex_derived.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_shape_reindex_derived.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_positive_join_first_face_conditional.lp",
+    "source": "native_positive_join_first_face_conditional.lp",
+    "baseSha256": "ceb20d4db5309b32db5c9cdb2839d58eb60efb94bd01c36ae8ef9a58a864c2b9",
+    "candidateSha256": "a35be1b52665cda2577c23cca7cbb5a83ed56e94c59a8ffe754c6724f783805f",
+    "oldHeader": "/* Extracted native nerve candidate from native_positive_join_first_face_conditional.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_positive_join_first_face_conditional.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_recursive_simplex_step.lp",
+    "source": "native_recursive_simplex_step.lp",
+    "baseSha256": "dbc9c1a0d2222da2e308b8c74b65f0cf74766b5471cdcc48d3e3de3ac0cba7e8",
+    "candidateSha256": "3b43a634479dc244a3b1c34f6cf904fa389a1bf6bbacb6c0fdf080f55624b0ce",
+    "oldHeader": "/* Extracted native nerve candidate from native_recursive_simplex_step.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_recursive_simplex_step.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_recursive_controls.lp",
+    "source": "native_join_recursive_controls.lp",
+    "baseSha256": "225877e69118348fc3c6f8e252371fa7c6e135f6456131de4c0ee9a2908801b9",
+    "candidateSha256": "4e385ecf776f50fc17e43f0ccb9f772a5b2e603be1d87ad82e95629de0329912",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_recursive_controls.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_recursive_controls.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_index_hom_comparison.lp",
+    "source": "native_geometric_index_hom_comparison.lp",
+    "baseSha256": "494f76ffd9f76d940ff2eb2f62b31a1fb43b666dbfea0e4d3ae2721e850a83cf",
+    "candidateSha256": "4a6d28a1bf7caf5537ec9bde4d14df6b77c2b2cdee145d89ebee33adda6eaa9e",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_index_hom_comparison.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_index_hom_comparison.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_coefficient_unit_paths.lp",
+    "source": "native_simplex_coefficient_unit_paths.lp",
+    "baseSha256": "2a0f462d2fe21c786d29a0a762b40720d83d4c9dba5f7021a5e38b17896a7707",
+    "candidateSha256": "d9166fc1c3530ed1f8de52efd445dfdeddc60e2ca67596ce4120d53a7206d3cb",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_coefficient_unit_paths.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_coefficient_unit_paths.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_augmented_decoder_coefficient.lp",
+    "source": "native_augmented_decoder_coefficient.lp",
+    "baseSha256": "3180cbf34315f188ac02db14f8d59ea1130de9d2c36f54c51d2fca5ed803d832",
+    "candidateSha256": "b5481f0ec66d476fc32df1b60d0a2d6c8df68f174884264926eff87953951c6e",
+    "oldHeader": "/* Extracted native nerve candidate from native_augmented_decoder_coefficient.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_augmented_decoder_coefficient.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_recursive_decoder.lp",
+    "source": "native_join_recursive_decoder.lp",
+    "baseSha256": "9d37531afb105dcac886ae0dd41178245cfb367a1abf12f3f0d64df8f8694da5",
+    "candidateSha256": "28a97a5c98f752c811bd1982984de81cf4a202a840a64b7c7bcac023ca9fddf3",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_recursive_decoder.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_recursive_decoder.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_whole_family.lp",
+    "source": "native_geometric_whole_family.lp",
+    "baseSha256": "6a021ab547c66664090c13711aa170fa2b7f574eda3751917abaad240e876f33",
+    "candidateSha256": "9f7c8b9b0b24a07bc1144b77b30b9d26511a1e54df64c4f37144b5a8395a0feb",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_whole_family.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_whole_family.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_postcomposition_consumers.lp",
+    "source": "native_postcomposition_consumers.lp",
+    "baseSha256": "c15c749c5f445b8d395477b52aa5ad227d3ba88333fcde2686e46a2891c00f8e",
+    "candidateSha256": "9d5bfcc132b79e6c016a0bbdf897ad0d8a6f6bfde8e43eed5ee72d23ef0bd704",
+    "oldHeader": "/* Extracted native nerve candidate from native_postcomposition_consumers.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_postcomposition_consumers.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_terminal_join_keep_type.lp",
+    "source": "native_terminal_join_keep_type.lp",
+    "baseSha256": "f13cc2c83f9072920dc0471e0859ab01df27223983676524a906f43aa8c22702",
+    "candidateSha256": "e92064f124e3a4e447666c3afe8165e3365a7a162a9b89a7c4569652da19ec5c",
+    "oldHeader": "/* Extracted native nerve candidate from native_terminal_join_keep_type.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_terminal_join_keep_type.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_reverse_recursive_admission.lp",
+    "source": "native_join_reverse_recursive_admission.lp",
+    "baseSha256": "d1dccc829b11f4b3c747d4144a5ec19dae09c9abbdae4be4516d55031868c613",
+    "candidateSha256": "a7fedb958cb5d170a3de45a54b1b0642f332819be523a08b5d77acdd0b04db78",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_reverse_recursive_admission.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_reverse_recursive_admission.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_left_word_composition.lp",
+    "source": "native_left_word_composition.lp",
+    "baseSha256": "ee3de6422e4cdd8d0cd5b2d42052294f0b213545be7642910fc17943ba35e773",
+    "candidateSha256": "0ffd97d00aefdc7c67a438a9e8ecc4a2e3a274802161d9083353d019269410ab",
+    "oldHeader": "/* Extracted native nerve candidate from native_left_word_composition.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_left_word_composition.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_profiled_inverse_selected.lp",
+    "source": "native_profiled_inverse_selected.lp",
+    "baseSha256": "2c7c215bd43e5f85d6d308f2c9f7e3fcd34b2cabfc2766138765bb35c7e390fd",
+    "candidateSha256": "c460820dea26bfe52f2efbcaf83571377fbfaec485864bddbfc97c0beaa06a8d",
+    "oldHeader": "/* Extracted native nerve candidate from native_profiled_inverse_selected.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_profiled_inverse_selected.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_peeling.lp",
+    "source": "native_geometric_peeling.lp",
+    "baseSha256": "c6c50fba11828bed26d064ec1f1f650e92828c65bedd89feb99e263f1f31f995",
+    "candidateSha256": "bbd7b420daf3804cdeb4ca1063465bc92311f02bd3f57a4529bff9174c51d9cd",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_peeling.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_peeling.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_append_composition.lp",
+    "source": "native_cube_append_composition.lp",
+    "baseSha256": "a8f3b2c991cfd7bea2e2940c360bbf2a9ac665de9bde1f16d25627d032446cd3",
+    "candidateSha256": "3cd6b695cf4e541ad769080d0725247a8c00202f3cc0664433ab6a0fafd8c474",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_append_composition.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_append_composition.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_empty_comparison_coefficient.lp",
+    "source": "native_empty_comparison_coefficient.lp",
+    "baseSha256": "2d21901442355f0a1d023e6d728e144ba94f4bf714de1e23b6dfa381a0cf6506",
+    "candidateSha256": "c7bf76657dba55b60e59a9e6efff4a414c2a6821e6901fa60fd3f5a24db16424",
+    "oldHeader": "/* Extracted native nerve candidate from native_empty_comparison_coefficient.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_empty_comparison_coefficient.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_face_vertex.lp",
+    "source": "native_join_face_vertex.lp",
+    "baseSha256": "d6f4c38121126e87cd5fe70629afd1fcb820d0e3cc1beb6915789eb0757af6d7",
+    "candidateSha256": "fd141bfee3b93c45ed75f82ffa4d66f55687d6892ac3b124202f1733c12eac7c",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_face_vertex.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_face_vertex.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_composition_controls.lp",
+    "source": "native_geometric_composition_controls.lp",
+    "baseSha256": "ae126db242d43140d21a32f940a1a94101cdf7f9b9114dc3f04f2fa1731d08f8",
+    "candidateSha256": "6ceb905cb3387cff20f09e2ff3a713080d55d06a01b68c63b5523764b03f5f71",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_composition_controls.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_composition_controls.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_zero_comparison.lp",
+    "source": "native_simplex_zero_comparison.lp",
+    "baseSha256": "4d5a9bcbdd927b5ee17d2e9b8cb9663f99ca20aef106af1d3dd84662b8161604",
+    "candidateSha256": "81b342f0b7ac534ecdb209a88c8a3e9867a12ce67db89618131a1737592a0546",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_zero_comparison.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_zero_comparison.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_face_reversal.lp",
+    "source": "native_simplex_face_reversal.lp",
+    "baseSha256": "d1a8959dcc1b8d03a9c5d686e336e99df6b707fd974d8380f19e57d2f3fa216d",
+    "candidateSha256": "76094c64ab6b2741c4121629cfccc7047605eefdea8632c0676c816488e22265",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_face_reversal.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_face_reversal.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_index_composition.lp",
+    "source": "native_simplex_index_composition.lp",
+    "baseSha256": "ba4ed871ec9f183c9c461c24cabbb52241c8405dad0e590377d7e5f034b42ef4",
+    "candidateSha256": "b1720c33036be8dd12cce5f738d7a3dd0267f3fd5edf3d32b1e8e040d5ee607d",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_index_composition.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_index_composition.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_walking_append_paths.lp",
+    "source": "native_walking_append_paths.lp",
+    "baseSha256": "b8189079e025b529b61132805e73f302b3aeb4797c2d490e787c0d2a1164bf24",
+    "candidateSha256": "610877c07cf7453e7dccc9ad78b3f5be8e4cae3b63999aa6200b07f98f21bcb7",
+    "oldHeader": "/* Extracted native nerve candidate from native_walking_append_paths.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_walking_append_paths.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_decode_composition.lp",
+    "source": "native_simplex_decode_composition.lp",
+    "baseSha256": "9431304fe30849c5116dc1a94de72b1df9c9ec3b60ff8c1c107f7ad7345105bf",
+    "candidateSha256": "9ddc0ef45244ae05af522ac161b7568daf7c86c5298c0bc51eef7cf1b04252cd",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_decode_composition.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_decode_composition.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_face_recursion.lp",
+    "source": "native_simplex_face_recursion.lp",
+    "baseSha256": "c28ffc8e15d96d02283a2b760f157a46551289d2fc3a38a20ee65a24a7c096ab",
+    "candidateSha256": "e0840318540c258426fa817704d777d11a2d18be724e19775bae638abd2300d0",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_face_recursion.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_face_recursion.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_coefficient_components.lp",
+    "source": "native_cube_coefficient_components.lp",
+    "baseSha256": "f78fb075e26fbc0807e26c6d57fb08a4beb6ae2f773a64184571a75b262513d6",
+    "candidateSha256": "02fe63566ef461597d59c69ce62ecca5e97851d1830c06071a5d081d0197c6bc",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_coefficient_components.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_coefficient_components.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_all_inverse.lp",
+    "source": "native_simplex_all_inverse.lp",
+    "baseSha256": "ea3096ae3453a448da59482f69fb39444a5830bc3647f1a93df48056da95ea1e",
+    "candidateSha256": "fb313880d7d08c33aabdeba1edefe06a5546a7a61ad66c0fa060c3fbca7a3b97",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_all_inverse.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_all_inverse.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_reverse_geometric_maps.lp",
+    "source": "native_reverse_geometric_maps.lp",
+    "baseSha256": "1fb9b2e9dcf60f274e97d67eb6e6878be95352b6d68d635470418131dc0c5f63",
+    "candidateSha256": "2819cbb9920810ac3c7d87b207f06ecfa1c3b2eb8e95d3a91a75e47f5be2fab1",
+    "oldHeader": "/* Extracted native nerve candidate from native_reverse_geometric_maps.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_reverse_geometric_maps.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_retraction.lp",
+    "source": "native_cube_retraction.lp",
+    "baseSha256": "17b75e88b22942c3b17ab4f679fe96a33a014ce8cfd027c5956feeb5de55357e",
+    "candidateSha256": "a0c9b0245bd5f8cd05e87e385deb2d0aff318859fceacfb666ffff234907028c",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_retraction.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_retraction.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_identity_words.lp",
+    "source": "native_simplex_identity_words.lp",
+    "baseSha256": "b56d3698d6b9d1185a72a19ec902c82dc957b963ab7e32b20ba373d7d631f36f",
+    "candidateSha256": "e27fd1883fa2da0e759d97de96494f4a83473e4cce11474255f8b200bb5f556c",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_identity_words.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_identity_words.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_simplex_faces.lp",
+    "source": "native_geometric_simplex_faces.lp",
+    "baseSha256": "5ad0206defa2b2e2cf4b1e1eced04cb4145b4d313d2b9bacbddbd937c7d6b7d1",
+    "candidateSha256": "17f84f242e046407b3f48e63d8ff4c732bcd01d9b0f0da5f2c78828ccbbcd948",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_simplex_faces.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_simplex_faces.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_face_inverse_paths.lp",
+    "source": "native_join_face_inverse_paths.lp",
+    "baseSha256": "6811be8c745a3bc8843510eaf56ec8d873d40420e80937ff754ef0a7fd0fcdcf",
+    "candidateSha256": "e1f04a1b3ad4fa77992b5d6099ba8bbb83126ba15fe41754f76b60abac332706",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_face_inverse_paths.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_face_inverse_paths.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_geometric_cube_level_coefficients.lp",
+    "source": "geometric_cube_level_coefficients.lp",
+    "baseSha256": "007e9a0f5f2ef2fafa2376cf9a014fb133436161c8d0c125b28c001d2de7081e",
+    "candidateSha256": "1b9d6d690048475644798012d73a650b5b2f672b12346d6b51cb03f599d446aa",
+    "oldHeader": "/* Extracted native nerve candidate from geometric_cube_level_coefficients.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: geometric_cube_level_coefficients.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_oplax_shape_reindex.lp",
+    "source": "native_oplax_shape_reindex.lp",
+    "baseSha256": "990c1213714dc6bbee1f3d3a93d597ebfabe52612e904ba262163a9c07abdf57",
+    "candidateSha256": "3fb5426849de1ee77e133619d5ad5a41e9b44e917deadd459fb02b465bfdd0ba",
+    "oldHeader": "/* Extracted native nerve candidate from native_oplax_shape_reindex.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_oplax_shape_reindex.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_augmented_encoder_coefficient.lp",
+    "source": "native_augmented_encoder_coefficient.lp",
+    "baseSha256": "427fae21013a1883f74452132ceeea5bee52f81e472dd60ab6c065f452201082",
+    "candidateSha256": "71ce137791e02c4e2d77591695d8fe3c3bce990e62ecb2ece2d463a1d0601d4e",
+    "oldHeader": "/* Extracted native nerve candidate from native_augmented_encoder_coefficient.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_augmented_encoder_coefficient.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_pathout_observation.lp",
+    "source": "native_join_pathout_observation.lp",
+    "baseSha256": "e979ef07937867519180213b473fe094397cc8b1bc8dcd3bf306c08f207cacb8",
+    "candidateSha256": "040c94ff57158076c46c82166c9c4d70ab7bac77ad4ae5b152694cde9031e9d6",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_pathout_observation.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_pathout_observation.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_augmented_coefficient_naturality.lp",
+    "source": "native_augmented_coefficient_naturality.lp",
+    "baseSha256": "4d8cb95ab30166510dabca616e386936b2fa1a7a4ff649bf99760350fda5d372",
+    "candidateSha256": "d0acc614077d979b79595e62f2e1fba1b328b39ba51cebb5cdd533edd5ff1e21",
+    "oldHeader": "/* Extracted native nerve candidate from native_augmented_coefficient_naturality.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_augmented_coefficient_naturality.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_walking_all_words.lp",
+    "source": "native_geometric_walking_all_words.lp",
+    "baseSha256": "0ee59a3f8e9f4f7fd0c9cf46b210a8046dee86f8582e8a9c35ca679efedabc0f",
+    "candidateSha256": "cd590804add0f54d348d4868f85917ee59175acd136806d88c8d6445e92a295e",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_walking_all_words.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_walking_all_words.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_comparison_coefficient_naturality.lp",
+    "source": "native_comparison_coefficient_naturality.lp",
+    "baseSha256": "42c939e4854b3a73b719c35adac0ab969d1fc29aa74b29e19f7ce8d70c41bcbe",
+    "candidateSha256": "098916bc5399cae5ee442abae2d975f15091291376b23c264e6f17612ac34935",
+    "oldHeader": "/* Extracted native nerve candidate from native_comparison_coefficient_naturality.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_comparison_coefficient_naturality.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_face_restriction.lp",
+    "source": "native_join_face_restriction.lp",
+    "baseSha256": "df57638b3fd21edc75d41eec8bc4342b8369592fd797f12f210b69f5198192aa",
+    "candidateSha256": "8f202fb4d7c2bb13c5e3e2cf3f77e62d337fa6faf2fbef251644bfce2b2368a8",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_face_restriction.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_face_restriction.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_indexed_decoder_coefficient_root.lp",
+    "source": "native_cube_indexed_decoder_coefficient_root.lp",
+    "baseSha256": "bf28d4e54790c80abf4d12e8eed8624f126ed97467663d958de3055e068ddf44",
+    "candidateSha256": "8f6e8bd98ff8a7065d221b348fb7bad338fac83ae510283bee4c9814aed96c30",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_indexed_decoder_coefficient_root.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_indexed_decoder_coefficient_root.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_whole_source.lp",
+    "source": "native_join_whole_source.lp",
+    "baseSha256": "0e8d22b29be0b2a3ed33599c10572297806702fb409840f20a039738955cede8",
+    "candidateSha256": "5d9d759cc7c8b8f5f667670d16f301df46434fc3740a015c57b9059b0dd0ea37",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_whole_source.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_whole_source.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_geometric_word_composition.lp",
+    "source": "native_geometric_word_composition.lp",
+    "baseSha256": "ea0cb18a37cb3f77f0f2be79945f1daae4bbb618b44d510f958c5835959d3103",
+    "candidateSha256": "20cb983643fc313f4d21a36fb95cbc201cd3a707676eaba15c62172a82c6c21f",
+    "oldHeader": "/* Extracted native nerve candidate from native_geometric_word_composition.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_geometric_word_composition.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_nerve_component_evaluation.lp",
+    "source": "native_nerve_component_evaluation.lp",
+    "baseSha256": "268d9f700d5e1de45f1032dc7eb6adfbc6b61f5b8a5b2a5d2478b713a0bad0f5",
+    "candidateSha256": "2b9a3132e3af63dd1d891052477f423acc0ebb44a615251097765474996012e3",
+    "oldHeader": "/* Extracted native nerve candidate from native_nerve_component_evaluation.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_nerve_component_evaluation.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_outer_faces.lp",
+    "source": "native_cube_outer_faces.lp",
+    "baseSha256": "39b9b13250e455ca37219e5ac283b5b3dee4d0ab157786a4d082a933065cd170",
+    "candidateSha256": "3b363fba860b9c75dcbf39a846ff93bbafb22c2728abac368a6952e5fa86e2f0",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_outer_faces.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_outer_faces.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_walking_observer_prefix.lp",
+    "source": "native_walking_observer_prefix.lp",
+    "baseSha256": "c8ad978631450ff116ba2952528305ae9d63a4a453639ce49b9101989a230704",
+    "candidateSha256": "eecbf6541c5e6e6fdc5dd7f15debec0cebda20ce3a2811653f2a715d40481f25",
+    "oldHeader": "/* Extracted native nerve candidate from native_walking_observer_prefix.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_walking_observer_prefix.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_terminal_join_keep_core.lp",
+    "source": "native_terminal_join_keep_core.lp",
+    "baseSha256": "e117d0fc284b362a395a9b69e108411e34284818ebb28ea1a16d78f03ba02250",
+    "candidateSha256": "70cc725328fe81b4024d4fce5ca554948128ab9ca80eb5cb2792cb70d3301eaa",
+    "oldHeader": "/* Extracted native nerve candidate from native_terminal_join_keep_core.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_terminal_join_keep_core.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_triangle_controls.lp",
+    "source": "native_simplex_triangle_controls.lp",
+    "baseSha256": "d6bf2a126419b7ccb880fafa360b4c0cafb1c69f68954b3401dd823842557326",
+    "candidateSha256": "a2f5112ecb7ca468e5e3a1eb8a531dc5d2e7a225dc379268380929ecad5970bf",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_triangle_controls.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_triangle_controls.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_walking_shift_inverses.lp",
+    "source": "native_walking_shift_inverses.lp",
+    "baseSha256": "c2e93d4eaf0b37610629ca7271b3094220806cefdfe173b3b1cd50a6614e1a08",
+    "candidateSha256": "550386cd1f7555affb83ad0fb657776d6a2704c930e3eeaa8226563f6307c254",
+    "oldHeader": "/* Extracted native nerve candidate from native_walking_shift_inverses.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_walking_shift_inverses.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_nerve_coefficient_roots.lp",
+    "source": "native_nerve_coefficient_roots.lp",
+    "baseSha256": "9e130dd570dfbf1e986670dbc964c91417b0c952ce4457c0521c4bd12fb6b048",
+    "candidateSha256": "0eace1ddf53d5eec0f4a51c44c242d9405b86bde1975332802707a2adc374973",
+    "oldHeader": "/* Extracted native nerve candidate from native_nerve_coefficient_roots.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_nerve_coefficient_roots.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_append_composition.lp",
+    "source": "native_simplex_append_composition.lp",
+    "baseSha256": "b4078ee4cbdd21975a88a05d22af0e86704dbcb95b6a5e6c4090143e73e5050f",
+    "candidateSha256": "c0c830fa48dabd982fedcfd159abfe32c8a6243714938b172ab7fa8638c92a13",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_append_composition.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_append_composition.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_indexed_coefficient_inverse.lp",
+    "source": "native_indexed_coefficient_inverse.lp",
+    "baseSha256": "25d54bbc7387972142fbec93c05d510cfce0276d4515d114d0ef80bb85f6b513",
+    "candidateSha256": "01702deeba1a282fcee687ef1bd94c8f1cd4272291f0f6816437708345bb6f55",
+    "oldHeader": "/* Extracted native nerve candidate from native_indexed_coefficient_inverse.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_indexed_coefficient_inverse.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_augmented_index_action_laws.lp",
+    "source": "native_augmented_index_action_laws.lp",
+    "baseSha256": "958579be06f966a5154e4d73cbb817daf1e2363021ef0d09778d3a3196d1bbf1",
+    "candidateSha256": "c676907bb771034a4cc9cde7c27ad69bf0471e008d5f8dd70ffdcb8f53fa170e",
+    "oldHeader": "/* Extracted native nerve candidate from native_augmented_index_action_laws.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_augmented_index_action_laws.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_left_coevaluation_naturality.lp",
+    "source": "native_left_coevaluation_naturality.lp",
+    "baseSha256": "51c725f8555a48726b733913108b8906ffac7bee229665e208cb196ef543a34f",
+    "candidateSha256": "c151a0e71742f36a9630ba0ab8961c3fed4ebc9a07dbdc4af74472fb4b90b88d",
+    "oldHeader": "/* Extracted native nerve candidate from native_left_coevaluation_naturality.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_left_coevaluation_naturality.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_actual_index_homs.lp",
+    "source": "native_join_actual_index_homs.lp",
+    "baseSha256": "8ead61dc0a480a276879f6d7717a0cbeb7b4d1783da0bf523318d84579744a7d",
+    "candidateSha256": "b77c7bc8499522a0cfb35ab79b889a20fb0fe92ba5cfde8ff21327225f32307a",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_actual_index_homs.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_actual_index_homs.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_walking_shift.lp",
+    "source": "native_walking_shift.lp",
+    "baseSha256": "80fc7e90223879ac84f7127bf47c691235c7cafaf28dfa6a4105798b9eb210b7",
+    "candidateSha256": "57c1aeff789fd70069d82708af0ab2e78a43c9c46cadddb0d74a472877c71a2e",
+    "oldHeader": "/* Extracted native nerve candidate from native_walking_shift.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_walking_shift.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_face_components.lp",
+    "source": "native_join_face_components.lp",
+    "baseSha256": "c5a113a669a81f7bd19122267cc42ec35c2f36aae9b30ce331843d4e47d16580",
+    "candidateSha256": "8c60e12a572ca23cde7b180eaaa8584921ef63323528c81e6c7c324520fcda4f",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_face_components.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_face_components.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_postcomposition_laxity.lp",
+    "source": "native_postcomposition_laxity.lp",
+    "baseSha256": "8d1baaa05894f24804d8b6ecd7ee8c13e5b9ac20f8c640f2605d0c8ea476b127",
+    "candidateSha256": "f31cadc7e595e9f29f28e95aef4a90b3ff74bf0fd6e5c10e2e04c69c5445661c",
+    "oldHeader": "/* Extracted native nerve candidate from native_postcomposition_laxity.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_postcomposition_laxity.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_indexed_decoder_boundaries.lp",
+    "source": "native_indexed_decoder_boundaries.lp",
+    "baseSha256": "08b23581594952449f88933ab1ae53162e4308606dff5fc22743528797d96324",
+    "candidateSha256": "e2d12933ad56241e213d8d97532a00b672e45a2189b57f641a201fafbd428bf6",
+    "oldHeader": "/* Extracted native nerve candidate from native_indexed_decoder_boundaries.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_indexed_decoder_boundaries.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_face_operators.lp",
+    "source": "native_simplex_face_operators.lp",
+    "baseSha256": "8c105bac50d9540ebe19b28d5c8c09d6b967c08ee442c6a8b442cbc48899df2b",
+    "candidateSha256": "d5f951e7c6df5f670dc7313a955eabaa08022e5eeee3fdfdb9eaa1aaa0b36bbb",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_face_operators.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_face_operators.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_cube_inherited_naturality.lp",
+    "source": "native_cube_inherited_naturality.lp",
+    "baseSha256": "c2e511cf8b7117db05dadc4c57bd8e38d5e4b7360784f4e4804035878ec88e50",
+    "candidateSha256": "c845e8ff376d85ee61564ba78b390f87dfb4c7cdb25bf62bfb3c727c75f3479e",
+    "oldHeader": "/* Extracted native nerve candidate from native_cube_inherited_naturality.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_cube_inherited_naturality.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_cross_profile.lp",
+    "source": "native_join_cross_profile.lp",
+    "baseSha256": "92900c8d4a7213f424f71f0fdd1e2f1d55b1d87de98b1a5255b6d771fe7eb318",
+    "candidateSha256": "c9fa91140838612590991ce09b6c34b1fb0dc522a243c5c0c7afbbe201708d91",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_cross_profile.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_cross_profile.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_positive_join_first_face.lp",
+    "source": "native_positive_join_first_face.lp",
+    "baseSha256": "ee9d7b290c8b49dab64815f7b8be9c72ca28ec705355a2d1e5b1a4139d941451",
+    "candidateSha256": "6a28356e7ca3648fe8334dbddf07002abcf955c1b0c5edcef662664f9218669d",
+    "oldHeader": "/* Extracted native nerve candidate from native_positive_join_first_face.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_positive_join_first_face.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_oplax_postcomposition_parameters.lp",
+    "source": "native_oplax_postcomposition_parameters.lp",
+    "baseSha256": "bb50238d314e76d87439bf39aa237ed090dcfd5b5a6775b58d7054cf050e262b",
+    "candidateSha256": "87f9fedb60aafaa852f6477c48f18f2f999e6bd12fe7b0f8ada46943d458e9e9",
+    "oldHeader": "/* Extracted native nerve candidate from native_oplax_postcomposition_parameters.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_oplax_postcomposition_parameters.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_join_vertex_coherence_types.lp",
+    "source": "native_join_vertex_coherence_types.lp",
+    "baseSha256": "3be8c5c2d916a5ae9e8e6b7e349eb19c6df45d0b8b2ffd791e2d742a9422f9df",
+    "candidateSha256": "18d6c65a3ebf776c7753b9c1950ea3ff773aee6435c96a942e1777b27975e8c1",
+    "oldHeader": "/* Extracted native nerve candidate from native_join_vertex_coherence_types.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_join_vertex_coherence_types.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_drop_first.lp",
+    "source": "native_simplex_drop_first.lp",
+    "baseSha256": "cde31ea609ee30f7e061228bf989461fc7f6911b7df8bcfa6578ae15d2bf746e",
+    "candidateSha256": "70ca118b422e20513d22d82e1a6011c1cd89983941eb8426fb1bb2b7fb822c04",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_drop_first.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_drop_first.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_keep_composition.lp",
+    "source": "native_simplex_keep_composition.lp",
+    "baseSha256": "bd0882d1e74658d93a87be2312cba433fb8b269f165a6ea1f7b83e1dfae4553f",
+    "candidateSha256": "f818d9b6791b4111e812b5fbc78336c05eacb151fee574335eaf2616267e065c",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_keep_composition.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_keep_composition.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_left_curry_parameter_paths.lp",
+    "source": "native_left_curry_parameter_paths.lp",
+    "baseSha256": "61bb419c34edf4fe547ddc27c32d5a22227f74b6efd0047d5c42c9f26be4c244",
+    "candidateSha256": "f45eb39df7be92ca00a3e2021929bc19451f5cbe7dbeef95f5739a5015c1e4a9",
+    "oldHeader": "/* Extracted native nerve candidate from native_left_curry_parameter_paths.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_left_curry_parameter_paths.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_whole_families.lp",
+    "source": "native_simplex_whole_families.lp",
+    "baseSha256": "e0efaea2d58305b1364cc514edb1f12fab918ff3c603a180e3bae40262baa887",
+    "candidateSha256": "68150756f1f8231334a2f6e417783b9aafaeb91609ece61c7b102935ac605915",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_whole_families.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_whole_families.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_simplex_reverse_composition.lp",
+    "source": "native_simplex_reverse_composition.lp",
+    "baseSha256": "ef0c4970a8c071dc6436f211823af07040badd482e77300f4bd0aeb543be3ea2",
+    "candidateSha256": "e827bd8faf7ecc67479d1f4f85e9fa07b3e0cf2cb8886eb7358c69d97e9431bd",
+    "oldHeader": "/* Extracted native nerve candidate from native_simplex_reverse_composition.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_simplex_reverse_composition.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  },
+  {
+    "file": "emdash3_2_native_nerve_graph_whole_review.lp",
+    "source": "native_nerve_graph_whole_review.lp",
+    "baseSha256": "ed3480dd9eb5ca8ec7011b85c1a6ac3cc9117d29c9bb78dd09a2e133c8d7e5f3",
+    "candidateSha256": "954ce7a966059272381df540388199d8bd2db9fab2e905922519291b45ca757b",
+    "oldHeader": "/* Extracted native nerve candidate from native_nerve_graph_whole_review.lp; source map: extraction.json. */",
+    "newHeader": "/*\n  Native nerve construction and laws.\n  Audited source: native_nerve_graph_whole_review.lp\n  Source lineage: audits/native_nerve_foundations/mvp_extraction/source_map.json\n*/"
+  }
+]

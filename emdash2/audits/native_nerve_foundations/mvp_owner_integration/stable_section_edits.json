@@ -1,0 +1,23 @@
+[
+  {
+    "file": "emdash3_2.lp",
+    "baseSha256": "5cbcefe6347197fbfba4dad0d7723c56024e0959576f608da1dd62cc838cec91",
+    "candidateSha256": "42292a1b97a8d2ee470bc0a5421a8368099a75626ef51355732a707e5346bc16",
+    "replace": "stable_section_owner_before.lpfragment",
+    "with": "stable_section_owner_after.lpfragment"
+  },
+  {
+    "file": "emdash3_2.lp",
+    "baseSha256": "42292a1b97a8d2ee470bc0a5421a8368099a75626ef51355732a707e5346bc16",
+    "candidateSha256": "f521c0164a3f4abcffa2826d17017d0b9a197fc269a70950b50e229268ebb92b",
+    "replace": "stable_section_units_before.lpfragment",
+    "with": "stable_section_units_after.lpfragment"
+  },
+  {
+    "file": "emdash3_2.lp",
+    "baseSha256": "f521c0164a3f4abcffa2826d17017d0b9a197fc269a70950b50e229268ebb92b",
+    "candidateSha256": "2081818f53172183febf40e9c893957fb87a4acec8a8046cda2b08265d9e7cab",
+    "replace": "stable_section_projections_before.lpfragment",
+    "with": "stable_section_projections_after.lpfragment"
+  }
+]

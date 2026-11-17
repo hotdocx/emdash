@@ -1,0 +1,9 @@
+{
+  "file": "emdash3_2_represented_comma_families.lp",
+  "baseSha256": "9c9b18ead5d894635b068e6ea397f7c305cf3e31d1804a8e181818ed189e5305",
+  "candidateSha256": "d8bfadcb03df88b7c657fa8617091fcc96e36d303304af2ac28aa32a3fc9e8fc",
+  "replace": "comma_link_before.lpfragment",
+  "with": "comma_link_formation.lpfragment",
+  "trailer": "\n\n// Diagnostic: declaration type formed; no proof body is claimed.\ntype @comma_basechange_gamma_target_link;\n",
+  "status": "diagnostic-only type formation; truncate after this declaration, do not promote"
+}

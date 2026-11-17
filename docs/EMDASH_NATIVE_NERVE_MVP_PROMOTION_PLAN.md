@@ -105,11 +105,34 @@ No mathematical body or operational argument list is changed.
 
 The full 271-input candidate passes with subject reduction and twelve existing
 interface controls in 386.243s / 1,066,784 KiB at 900s/2GiB. Exact regenerated
-inputs, source positions, warnings and receipts are retained. Production files
-are unchanged. Next review and integrate the eight existing-owner differences,
-preserve the independent higher-data reviewers at their pre-η positions, and
-complete source registration and owning integration gates. The extraction
-check is not production promotion.
+inputs, source positions, warnings and receipts are retained. The following
+owner review and independent observations qualify the next interaction slice;
+existing-library compatibility, source registration and owning integration
+gates still precede production promotion.
+
+Owner review, 2026-11-17 UTC: [the integration audit](../emdash2/audits/native_nerve_foundations/mvp_owner_integration/OWNER_REVIEW.md)
+has reviewed the eight existing-owner differences and all 87 core diff hunks.
+A canonical Sigma-introduction owner cleanup passes its focused check and the
+unchanged section reviewers. The central production consumer still needs
+qualification: 4GiB/6GiB attempts allocate-fail near the represented-comma
+target link. A command trace localizes the boundary after 103 definitions.
+The broad represented-family alias change and omission of two Sigma identity
+rules are unselected; the latter does not remove the allocation. The exact
+unchanged-production baseline passes in 566.930s / 2,535,008 KiB at 4GiB,
+confirming an introduced integration regression. Restoring the existing stable
+`section_postcomp_sec` owner passes its core check but still allocation-fails
+in the central consumer; this control remains unselected. A type-only diagnostic
+separates the localized comma link's type formation from its proof body:
+the declared type passes with the preceding import order retained, so the
+remaining allocation is in checking the original body against its endpoints.
+The corrected 273-input interaction scope now passes in 365.319s /
+1,079,412 KiB at 900s/2GiB. It checks the complete public MVP, the original
+independent higher action and Ω normalization, all six square assertions at
+their protected helper's owner, and the existing section/Sigma controls.
+Assertion placement was repaired without changing any mathematical body or
+rule. These observations are checked before native-arrow η is imported.
+Production files have not been modified. The next step is the localized
+existing-library endpoint comparison, not another nerve-only replay.
 
 ## Bounded implementation sequence
 

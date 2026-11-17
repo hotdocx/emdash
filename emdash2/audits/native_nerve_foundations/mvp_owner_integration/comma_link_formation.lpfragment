@@ -1,0 +1,8 @@
+protected symbol comma_basechange_gamma_target_link [K X Y : Cat] (J : τ (Functor X Y)) (A : τ (Functor K X)) (D : τ (Functor K
+  Y)) (h : τ (@StrictTransfor (Op_cat K) (@Catd_cat K)
+    (@hom_int_view K K (@id_func K))
+    (@comp_cat_fapp0 (Op_cat K) (Op_cat Y) (@Catd_cat K)
+      (@hom_int_view Y K D) (@Op_func K Y (@comp_cat_fapp0 K X Y J A)))))
+ (Y1 : τ (IsNCat (cat_succ cat_zero) Y))
+ : τ (@Transf K Y (@comma_section_gamma_target_observed_op K X Y J A D h)
+     (@represented_comma_hom_action_target_func K X Y J A D h));

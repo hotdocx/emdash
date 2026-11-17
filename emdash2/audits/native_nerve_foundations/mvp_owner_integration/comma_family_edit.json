@@ -1,0 +1,8 @@
+{
+  "file": "emdash3_2_represented_comma_families.lp",
+  "baseSha256": "9c9b18ead5d894635b068e6ea397f7c305cf3e31d1804a8e181818ed189e5305",
+  "candidateSha256": "136f5f5657ef2e43e3a47373619d0e84f87542c54b6aab86f08bf129946e7a65",
+  "replace": "comma_family_before.lpfragment",
+  "with": "comma_family_after.lpfragment",
+  "qualification": "candidate canonical alias; no new rewrite/unification rule"
+}

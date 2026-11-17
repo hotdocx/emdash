@@ -1,0 +1,4 @@
+protected symbol represented_comma_family_catd [X Y : Cat] (J : τ (Functor X Y))
+  : τ (Catd (TotalOp_cat X))
+≔ @Pullback_catd (TotalOp_cat X) (TotalOp_cat Y)
+    (@comma_graph_target_base_catd Y) (@TotalOp_func X Y J);

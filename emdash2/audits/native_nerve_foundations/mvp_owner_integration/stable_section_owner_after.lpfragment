@@ -1,0 +1,10 @@
+// Stable object action of Pi on a displayed functor.  A section s : 1 -> E
+// is postcomposed with FF : E -> D, while the named head retains the whole
+// section action rather than expanding to a generic displayed composite.
+// Keep this primitive noninjective: associativity compares section maps with
+// different intermediate families, which must not be identified by inference.
+symbol section_postcomp_sec
+  [K : Cat] [E D : τ (Catd K)]
+  (FF : τ (Functord E D))
+  (s : τ (Obj (Pi_cat E)))
+  : τ (Obj (Pi_cat D));

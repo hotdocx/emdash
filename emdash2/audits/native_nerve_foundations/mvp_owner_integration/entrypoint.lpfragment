@@ -1,0 +1,18 @@
+/* Whole semicubical and augmented semisimplicial nerve comparisons.
+   The selected structural contracts and Cartesian coefficient profile remain explicit. */
+require open emdash.emdash3_2_native_cube_indexed_coefficient_inverse;
+require open emdash.emdash3_2_native_indexed_coefficient_inverse;
+require open emdash.emdash3_2_native_geometric_all_inverse;
+require open emdash.emdash3_2_native_simplex_all_inverse;
+require open emdash.emdash3_2_native_geometric_walking_all_words;
+require open emdash.emdash3_2_native_geometric_index_hom_comparison;
+require open emdash.emdash3_2_native_join_actual_index_homs;
+require open emdash.emdash3_2_native_geometric_word_identity;
+require open emdash.emdash3_2_native_geometric_word_composition;
+require open emdash.emdash3_2_native_geometric_composition_controls;
+require open emdash.emdash3_2_native_simplex_native_identity;
+require open emdash.emdash3_2_native_simplex_public_composition;
+require open emdash.emdash3_2_native_augmented_simplex_coherence;
+require open emdash.emdash3_2_native_augmented_index_action_laws;
+require open emdash.emdash3_2_native_cube_coefficient_index_homs;
+require open emdash.emdash3_2_native_coefficient_index_homs;

@@ -28,10 +28,23 @@ degeneracies, production/frontend promotion and final integration remain open.
 MVP extraction, 2026-11-16: the [full export candidate](../emdash2/audits/native_nerve_foundations/mvp_extraction/README.md)
 passes with 271 inputs, retaining both inverse packages and the independently
 derived dimensional, face and index-Hom laws. The candidate introduces no new
-mathematical rule or operational proof argument. Next review/integrate its eight
-existing-owner differences and preserve the independent higher-data reviewers
-before production registration and owning validation. Production source is
-unchanged by this extraction; the full goal remains open.
+mathematical rule or operational proof argument. The following owner review
+records its integration candidate and independent observations. Production
+source is unchanged; compatibility, registration and owning validation remain
+required, and the full goal remains open.
+
+The [production-owner review](../emdash2/audits/native_nerve_foundations/mvp_owner_integration/OWNER_REVIEW.md)
+now records the scoped Sigma projection cleanup and the existing-library
+compatibility gate. Keep the original production families and identity guards
+while interpreting the current allocation experiments. No owner change is
+promoted on the nerve-only check. The unchanged-production baseline passes at
+4GiB. Restoring the stable section owner does not repair that consumer and
+remains unselected. The comma link's declared type now checks with the preceding
+import order preserved; its original body comparison remains unresolved.
+The complete 273-input public MVP/independent-reviewer/section-owner scope now
+passes at 2GiB, with protected-helper observations restored to their original
+owner. Repair the exact existing-library endpoint comparison before production
+promotion; no nerve result is being substituted for that compatibility gate.
 
 The [fixed-square boundary experiment](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/native_index_boundary/README.md)
 checks a whole component at a fixed native square, but does not repair the
