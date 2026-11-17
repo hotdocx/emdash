@@ -50,14 +50,17 @@ and unfinished qualification. The book/article revision is complete locally
 (book 0.10.2-dev and overview 0.4.2-dev); it is not a publication event.
 The original frontend migration was accepted at its recorded snapshot. The
 later Pi/Sigma profile correction has its own remaining frontend adaptation.
-Native nerve reconstruction is the active continuation; its isolated audit
-candidates are not installed production rules.
+Native nerve reconstruction is the active continuation. The face-indexed MVP
+is installed through `emdash3_2_native_nerve_mvp.lp`, with its complete
+production source closure qualified. Its whole native/geometric comparisons and inverse
+packages are distinct from the unfinished raw-action and degeneracy extensions.
 
 The ordinary-universe self-classification and selected computational contracts
 are not a consistency theorem or a complete semantic model. In particular,
 Q's represented/unit computations do not establish unrestricted profunctor
-composition/coherence, and local checks do not establish the missing whole
-native inverse or higher nerve equivalences.
+composition/coherence, and local checks are not a global semantic-model or
+normalization theorem. The nerve results retain the explicit structural
+assumptions described below.
 
 The principal application routes remain whole universal constructions,
 native homological computation, directed induction, groupoidal realization,
@@ -4298,9 +4301,11 @@ hom_int_view(A,B,F) : T(A) → Catd_cat(B).
 The second is the ordinary view of the first. Keeping these owners preserves
 their pre/postcomposition action and distinguishes Cartesian parameter maps
 from ambient lax transformations. Current semisimplicial and cubical
-constructions use this Hom/Sigma architecture. Whole native nerve inverses,
-same-index equivalences and degeneracies are active unfinished continuation
-work, not consequences of the local cell formula.
+constructions use this Hom/Sigma architecture. The installed face-indexed MVP
+adds whole native/geometric comparisons with actual inverse data over common
+indices. They use additional explicit structural interfaces and are not
+consequences of the local cell formula alone. Degeneracies and full raw-action
+reconstruction remain unfinished continuation work.
 
 ### Two-Sided Dependent Homs And Directed Squares
 
@@ -4574,12 +4579,50 @@ the established `gray_interchanger`. Applying the generic immediate-face
 family yields four edges in dimension two and six square faces in dimension
 three, and works at arbitrary `n` without a dimension-specific record.
 
-Whole Gray/native decoding and its inverse, same-index comparisons and
-simplicial/cubical degeneracies are required by the active native-nerve
-continuation. They are not established by this object decoder. Connections,
-permutations, Kan/Segal/Rezk results and broader tensor coherence retain their
-separate research boundary. The general FF-relative Homd construction is
-already the defined interface of Section 9, not an unimplemented extra assignment.
+That object decoder does not by itself establish whole inverse or indexed
+comparison laws. Those are supplied by the newer face-indexed construction
+below. Simplicial/cubical degeneracies remain required continuation work.
+Connections, permutations, Kan/Segal/Rezk results and broader tensor coherence
+retain their separate research boundary. The general FF-relative Homd
+construction is already the defined interface of Section 9.
+
+### Whole Native And Geometric Face-Indexed Nerves
+
+`emdash3_2_native_nerve_mvp.lp` is the entry for the semicubical and augmented
+semisimplicial MVP. Write `Cart(A,B)` for `Functor_cart_cat(A,B)`. Its two
+indices and coefficient-family types are:
+
+```text
+J□ = Op_cat(SemiCubePlus_cat)
+JΔ = Op_cat(SemiDeltaPlus_cat)
+
+N□geom, N□native : Cat_cart → Cart(J□,Cat_cart)
+NΔgeom, NΔnative : Cat_cart → Cart(JΔ,Cat_cart).
+```
+
+The comparisons are whole transformations between these coefficient functors,
+with selected left/right inverse maps and whole laws. Their endpoints retain
+the native and independent geometric constructions at arbitrary internal
+dimension, including their recorded zero/augmentation conventions. The exports
+also retain independent face-word, identity/composition and complete index-Hom
+comparisons; the final inverse packages do not replace those derivations.
+
+The main results are
+`native_cube_indexed_coefficient_comparison_equivalence` and
+`native_indexed_coefficient_comparison_equivalence`, with their corresponding
+`*_comparison_iso` observations. The equivalences live in the ordinary
+`Functor_cat` of coefficient functors, while the nerve-family targets above
+retain their Cartesian profiles. The selected decoder has the strict profile
+required by inverse assembly; ambient transformations are not made strict.
+
+The construction uses declared native-arrow/comma η, tensor biclosure,
+terminal-join/coslice universality, profiled inverse assembly and the selected
+parameter/internalization coherences. The dimension-recursive comparisons and
+inverse packages are derived relative to those interfaces. No operational
+constructor receives an extra equality proof or independently supplied laxity
+cell. The [promotion plan](../../docs/EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md)
+records the source boundary and production-location checks. Full raw moving-cell
+reconstruction and degeneracies remain open beyond this face-indexed MVP.
 
 This same dependent hom architecture is shared by total-category homs and
 section action:
@@ -7184,12 +7227,12 @@ representation.
 
 ## 17. What Is Deferred
 
-The native-nerve continuation actively requires whole simplicial/cubical
-mapping comparisons, actual inverse maps, all-dimensional encoding/decoding
-and degeneracy extensions. Its current first-inverse and transport results
-are isolated candidates; the second inverse and later stages are unfinished.
-These obligations are tracked in the active plan rather than waived as
-optional research.
+The native-nerve continuation still requires full raw moving-cell
+reconstruction, degeneracy extensions and final integration. The face-indexed
+whole mapping comparisons, selected inverse maps and arbitrary-dimensional
+encoding/decoding are installed and source-qualified in the MVP source set;
+compiled-cache and broader integration gates remain open. The remaining outcomes stay in the active plan
+and are not waived as optional research.
 
 The broader foundations intentionally do not yet include:
 

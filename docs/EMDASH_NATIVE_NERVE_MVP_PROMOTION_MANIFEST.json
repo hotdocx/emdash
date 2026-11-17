@@ -1,1352 +1,1665 @@
 {
   "schema": 1,
-  "status": "prepared inventory only; production and latest-core MVP gates remain open",
-  "sourcePreparation": "python3 emdash2/audits/native_nerve_foundations/mvp_projection_application/prepare.py --mode central-object",
+  "status": "installed and registered source closure qualified; compiled-cache and broader integration gates remain open",
+  "sourcePreparation": "python3 emdash2/audits/native_nerve_foundations/mvp_projection_application/prepare.py --mode proof-stage-central",
   "sourceMap": "emdash2/audits/native_nerve_foundations/mvp_extraction/source_map.json",
   "sourceMapSha256": "706f780f124575fb3ef73c9a70d49b4dbee8f5172cc9e670f9571c277b87ff00",
   "counts": {
     "newTheory": 209,
-    "newReviewers": 3,
-    "existingOwners": 9,
-    "total": 221
+    "newReviewers": 7,
+    "existingOwners": 10,
+    "total": 226
   },
   "entries": [
     {
       "destination": "emdash2/emdash3_2_geometric_cube_coefficient_faces.lp",
       "kind": "new-theory",
       "candidateSha256": "c0107e005539d797ccc0569231552e85ea53079ceadc6c5ad1d37c0e1e678009",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "c0107e005539d797ccc0569231552e85ea53079ceadc6c5ad1d37c0e1e678009"
     },
     {
       "destination": "emdash2/emdash3_2_geometric_cube_level_coefficients.lp",
       "kind": "new-theory",
       "candidateSha256": "1b9d6d690048475644798012d73a650b5b2f672b12346d6b51cb03f599d446aa",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "1b9d6d690048475644798012d73a650b5b2f672b12346d6b51cb03f599d446aa"
     },
     {
       "destination": "emdash2/emdash3_2_native_arrow_classifier_interface.lp",
       "kind": "new-theory",
       "candidateSha256": "0fcac4bd2bf37d721cfb4d65df1e69baf77023302b772b718b0f6b1aa5061218",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "0fcac4bd2bf37d721cfb4d65df1e69baf77023302b772b718b0f6b1aa5061218"
     },
     {
       "destination": "emdash2/emdash3_2_native_arrow_coefficient.lp",
       "kind": "new-theory",
       "candidateSha256": "5b29924872ae8beb35b9b498241e60d79099defc7dad5c07e2b1b7f9597e0fb8",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "5b29924872ae8beb35b9b498241e60d79099defc7dad5c07e2b1b7f9597e0fb8"
     },
     {
       "destination": "emdash2/emdash3_2_native_augmented_coefficient_face_components.lp",
       "kind": "new-theory",
       "candidateSha256": "7056498ac3feaa8bf8f1c2160835af310aa22a9ef313b04a606d37ae3c084890",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "7056498ac3feaa8bf8f1c2160835af310aa22a9ef313b04a606d37ae3c084890"
     },
     {
       "destination": "emdash2/emdash3_2_native_augmented_coefficient_faces.lp",
       "kind": "new-theory",
       "candidateSha256": "aa41ca9a2d2f8bd6efafe22aa4e6c2396821b57a5c10fb700b7f53e7f60d7b72",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "aa41ca9a2d2f8bd6efafe22aa4e6c2396821b57a5c10fb700b7f53e7f60d7b72"
     },
     {
       "destination": "emdash2/emdash3_2_native_augmented_coefficient_naturality.lp",
       "kind": "new-theory",
       "candidateSha256": "d0acc614077d979b79595e62f2e1fba1b328b39ba51cebb5cdd533edd5ff1e21",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "d0acc614077d979b79595e62f2e1fba1b328b39ba51cebb5cdd533edd5ff1e21"
     },
     {
       "destination": "emdash2/emdash3_2_native_augmented_decoder_coefficient.lp",
       "kind": "new-theory",
       "candidateSha256": "b5481f0ec66d476fc32df1b60d0a2d6c8df68f174884264926eff87953951c6e",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "b5481f0ec66d476fc32df1b60d0a2d6c8df68f174884264926eff87953951c6e"
     },
     {
       "destination": "emdash2/emdash3_2_native_augmented_encoder_coefficient.lp",
       "kind": "new-theory",
       "candidateSha256": "71ce137791e02c4e2d77591695d8fe3c3bce990e62ecb2ece2d463a1d0601d4e",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "71ce137791e02c4e2d77591695d8fe3c3bce990e62ecb2ece2d463a1d0601d4e"
     },
     {
       "destination": "emdash2/emdash3_2_native_augmented_index_action_laws.lp",
       "kind": "new-theory",
       "candidateSha256": "c676907bb771034a4cc9cde7c27ad69bf0471e008d5f8dd70ffdcb8f53fa170e",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "c676907bb771034a4cc9cde7c27ad69bf0471e008d5f8dd70ffdcb8f53fa170e"
     },
     {
       "destination": "emdash2/emdash3_2_native_augmented_level_coefficients.lp",
       "kind": "new-theory",
       "candidateSha256": "52f15fb5374a80cef35f170a1e70ec224222b0ced82c860b4b3d1a4ac057b3f9",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "52f15fb5374a80cef35f170a1e70ec224222b0ced82c860b4b3d1a4ac057b3f9"
     },
     {
       "destination": "emdash2/emdash3_2_native_augmented_simplex_coherence.lp",
       "kind": "new-theory",
       "candidateSha256": "e3cf9cad502c3ca0d7a2e5d0364fdb91820a1f7a5c07848944835c43fed62f38",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "e3cf9cad502c3ca0d7a2e5d0364fdb91820a1f7a5c07848944835c43fed62f38"
     },
     {
       "destination": "emdash2/emdash3_2_native_augmented_simplex_faces.lp",
       "kind": "new-theory",
       "candidateSha256": "ef689005ef055db13855b4a0e2e59da22f59788583289dce6cfabcca2ed16b10",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "ef689005ef055db13855b4a0e2e59da22f59788583289dce6cfabcca2ed16b10"
     },
     {
       "destination": "emdash2/emdash3_2_native_augmented_simplex_levels.lp",
       "kind": "new-theory",
       "candidateSha256": "6d3e0f6ce3a81022a864f3967dc3f525ea5a37e752ed622539784f31fc7de006",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "6d3e0f6ce3a81022a864f3967dc3f525ea5a37e752ed622539784f31fc7de006"
     },
     {
       "destination": "emdash2/emdash3_2_native_biclosed_interface.lp",
       "kind": "new-theory",
       "candidateSha256": "f5d49005535caee2e8cb016f8783aa6ea2858a2b1ba75e49468c4870feb2277a",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "f5d49005535caee2e8cb016f8783aa6ea2858a2b1ba75e49468c4870feb2277a"
     },
     {
       "destination": "emdash2/emdash3_2_native_cart_inverse_component_data.lp",
       "kind": "new-theory",
       "candidateSha256": "5a37550fd1c0297fdbf5c920bbf200347d7518a13ce761d66f77b450d887592a",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "5a37550fd1c0297fdbf5c920bbf200347d7518a13ce761d66f77b450d887592a"
     },
     {
       "destination": "emdash2/emdash3_2_native_cart_valued_action_paths.lp",
       "kind": "new-theory",
       "candidateSha256": "0d56de99ae415d9d5bc614ecb6ca0dd3457689332284f21e5b7974bbe88d979b",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "0d56de99ae415d9d5bc614ecb6ca0dd3457689332284f21e5b7974bbe88d979b"
     },
     {
       "destination": "emdash2/emdash3_2_native_classified_inverse_component.lp",
       "kind": "new-theory",
       "candidateSha256": "f379951a54863eaefe86484c7da92925c159c83b1a123b0f1a67df362475a1bf",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "f379951a54863eaefe86484c7da92925c159c83b1a123b0f1a67df362475a1bf"
     },
     {
       "destination": "emdash2/emdash3_2_native_coefficient_index_homs.lp",
       "kind": "new-theory",
       "candidateSha256": "87e091bdf36e7a3c5b639de41dfd236a8f0da8e78e608ef404abf0911835d134",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "87e091bdf36e7a3c5b639de41dfd236a8f0da8e78e608ef404abf0911835d134"
     },
     {
       "destination": "emdash2/emdash3_2_native_coefficient_reference_square.lp",
       "kind": "new-theory",
       "candidateSha256": "5a5410998b0e17c2896679d1d62ff29afe0208b093a2303f438b7ae23d3d2155",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "5a5410998b0e17c2896679d1d62ff29afe0208b093a2303f438b7ae23d3d2155"
     },
     {
       "destination": "emdash2/emdash3_2_native_coefficient_strict_hom_paths.lp",
       "kind": "new-theory",
       "candidateSha256": "fcffeb50d1dfb500c2144fd31d6a088b3f3460a8fc1404b38862aab3cdd583cd",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "fcffeb50d1dfb500c2144fd31d6a088b3f3460a8fc1404b38862aab3cdd583cd"
     },
     {
       "destination": "emdash2/emdash3_2_native_comparison_coefficient_naturality.lp",
       "kind": "new-theory",
       "candidateSha256": "098916bc5399cae5ee442abae2d975f15091291376b23c264e6f17612ac34935",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "098916bc5399cae5ee442abae2d975f15091291376b23c264e6f17612ac34935"
     },
     {
       "destination": "emdash2/emdash3_2_native_const_source_graph_prefix.lp",
       "kind": "new-theory",
       "candidateSha256": "abf79df10ad7a3ed7a17c5c78f431a2aa1491e5a45927277a691a74ec6ad29c7",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "abf79df10ad7a3ed7a17c5c78f431a2aa1491e5a45927277a691a74ec6ad29c7"
     },
     {
       "destination": "emdash2/emdash3_2_native_constant_diagram_exchange.lp",
       "kind": "new-theory",
       "candidateSha256": "98a0ad0fb1e9dfa89ee66fb43f0a8fd229149be328d12163eb4e4f722247875e",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "98a0ad0fb1e9dfa89ee66fb43f0a8fd229149be328d12163eb4e4f722247875e"
     },
     {
       "destination": "emdash2/emdash3_2_native_constant_precomposition.lp",
       "kind": "new-theory",
       "candidateSha256": "36c8733c867f13d8c5a82e0497dbcbc0bd4a41ea14e25efff6967d485de17faa",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "36c8733c867f13d8c5a82e0497dbcbc0bd4a41ea14e25efff6967d485de17faa"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_append_composition.lp",
       "kind": "new-theory",
       "candidateSha256": "3cd6b695cf4e541ad769080d0725247a8c00202f3cc0664433ab6a0fafd8c474",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "3cd6b695cf4e541ad769080d0725247a8c00202f3cc0664433ab6a0fafd8c474"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_capability_comparison.lp",
       "kind": "new-theory",
       "candidateSha256": "25fdbc32c8417e8c521dcef3304c69c1b0c5f200607952fd56360f65d8dcb706",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "25fdbc32c8417e8c521dcef3304c69c1b0c5f200607952fd56360f65d8dcb706"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_coefficient_components.lp",
       "kind": "new-theory",
       "candidateSha256": "02fe63566ef461597d59c69ce62ecca5e97851d1830c06071a5d081d0197c6bc",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "02fe63566ef461597d59c69ce62ecca5e97851d1830c06071a5d081d0197c6bc"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_coefficient_index_homs.lp",
       "kind": "new-theory",
       "candidateSha256": "f788e27385d8725ca33a551645157681943c73a1682ac4c1816b89ab1f9d47c4",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "f788e27385d8725ca33a551645157681943c73a1682ac4c1816b89ab1f9d47c4"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_coefficient_naturality.lp",
       "kind": "new-theory",
       "candidateSha256": "489ea9ecafc4d75058a363e3f274b48ff296ca9fb568a8b73ed3feee9320d399",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "489ea9ecafc4d75058a363e3f274b48ff296ca9fb568a8b73ed3feee9320d399"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_coefficient_operations.lp",
       "kind": "new-theory",
       "candidateSha256": "a34e90c025f51efcb14ed38dae8d6acca31c26e5c733baab1a897261530b4eac",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "a34e90c025f51efcb14ed38dae8d6acca31c26e5c733baab1a897261530b4eac"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_evaluation_views.lp",
       "kind": "new-theory",
       "candidateSha256": "3f87bc66b5b06d8ef7be1af8f5d7cfc3f4f066d5e7c8fad1b1d74b79838c825b",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "3f87bc66b5b06d8ef7be1af8f5d7cfc3f4f066d5e7c8fad1b1d74b79838c825b"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_face_coefficients.lp",
       "kind": "new-theory",
       "candidateSha256": "f360a1b65f4af75806b2937297905d2130e47f8c1ea6424cc7d7fda068b5ecda",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "f360a1b65f4af75806b2937297905d2130e47f8c1ea6424cc7d7fda068b5ecda"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_face_evaluation.lp",
       "kind": "new-theory",
       "candidateSha256": "f5f7b97bad3e477db7a730e7b8dc275e9c478a07fe96daaebcbaa374f9263c78",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "f5f7b97bad3e477db7a730e7b8dc275e9c478a07fe96daaebcbaa374f9263c78"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_indexed_coefficient_inverse.lp",
       "kind": "new-theory",
       "candidateSha256": "60b0cad37a00d3ab23f6f968d2932b5960bead2107b72b37c9d09d68a2ff487c",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "60b0cad37a00d3ab23f6f968d2932b5960bead2107b72b37c9d09d68a2ff487c"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_indexed_decoder_boundaries.lp",
       "kind": "new-theory",
       "candidateSha256": "b9f3903c2935b954be4735b2e6b07c6620168d4907f495be9bdcdffafd25e9ac",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "b9f3903c2935b954be4735b2e6b07c6620168d4907f495be9bdcdffafd25e9ac"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_indexed_decoder_coefficient_root.lp",
       "kind": "new-theory",
       "candidateSha256": "8f6e8bd98ff8a7065d221b348fb7bad338fac83ae510283bee4c9814aed96c30",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "8f6e8bd98ff8a7065d221b348fb7bad338fac83ae510283bee4c9814aed96c30"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_inherited_naturality.lp",
       "kind": "new-theory",
       "candidateSha256": "c845e8ff376d85ee61564ba78b390f87dfb4c7cdb25bf62bfb3c727c75f3479e",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "c845e8ff376d85ee61564ba78b390f87dfb4c7cdb25bf62bfb3c727c75f3479e"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_level_coefficients.lp",
       "kind": "new-theory",
       "candidateSha256": "eb5127a32b874e009f8c914f5e8350f285c3cf48c256856d3272e869b0de571b",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "eb5127a32b874e009f8c914f5e8350f285c3cf48c256856d3272e869b0de571b"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_nerve_coefficient_component_homs.lp",
       "kind": "new-theory",
       "candidateSha256": "a3d07c6737d59cdbe0fdf5fe894bbf8d0e3d572a7ddcaa55ea990ef458a2bcc6",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "a3d07c6737d59cdbe0fdf5fe894bbf8d0e3d572a7ddcaa55ea990ef458a2bcc6"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_nerve_coefficient_roots.lp",
       "kind": "new-theory",
       "candidateSha256": "0a8c427161153c659c67e3b275a363228cefde9b53381412e1059f5c3eca5bb8",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "0a8c427161153c659c67e3b275a363228cefde9b53381412e1059f5c3eca5bb8"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_nerve_component_evaluation.lp",
       "kind": "new-theory",
       "candidateSha256": "09cecd5f2c768536f7bb27b13147a055c961842c6d67578edeef87e5d32d85cd",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "09cecd5f2c768536f7bb27b13147a055c961842c6d67578edeef87e5d32d85cd"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_outer_faces.lp",
       "kind": "new-theory",
       "candidateSha256": "3b363fba860b9c75dcbf39a846ff93bbafb22c2728abac368a6952e5fa86e2f0",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "3b363fba860b9c75dcbf39a846ff93bbafb22c2728abac368a6952e5fa86e2f0"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_public_decode_composition.lp",
       "kind": "new-theory",
       "candidateSha256": "239f031d734828331bf0d94b6b0a172e16628c256a0f7205df94fd0607a4d4f2",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "239f031d734828331bf0d94b6b0a172e16628c256a0f7205df94fd0607a4d4f2"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_reconstruction.lp",
       "kind": "new-theory",
       "candidateSha256": "aa0e8287099fb9e6a33172ad219dc6b94059f0ad94267f8b2f89422ca1f49436",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "aa0e8287099fb9e6a33172ad219dc6b94059f0ad94267f8b2f89422ca1f49436"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_retraction.lp",
       "kind": "new-theory",
       "candidateSha256": "a0c9b0245bd5f8cd05e87e385deb2d0aff318859fceacfb666ffff234907028c",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "a0c9b0245bd5f8cd05e87e385deb2d0aff318859fceacfb666ffff234907028c"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_reverse_composition.lp",
       "kind": "new-theory",
       "candidateSha256": "a1c0fc8b201092323cd8bdd2a2ad54173e53fbd23389ceba1016e594ffb9eb42",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "a1c0fc8b201092323cd8bdd2a2ad54173e53fbd23389ceba1016e594ffb9eb42"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_word_cases.lp",
       "kind": "new-theory",
       "candidateSha256": "6d26857524372011f903dd399f7fe8944d0e963ceb7dbed936fcf696def2a2d8",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "6d26857524372011f903dd399f7fe8944d0e963ceb7dbed936fcf696def2a2d8"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_word_reversal.lp",
       "kind": "new-theory",
       "candidateSha256": "b4c2f35b7acd07a0fa0f3c562c165f826001bcb0a258b52c6776702a300705ee",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "b4c2f35b7acd07a0fa0f3c562c165f826001bcb0a258b52c6776702a300705ee"
     },
     {
       "destination": "emdash2/emdash3_2_native_cube_word_reversal_coherence.lp",
       "kind": "new-theory",
       "candidateSha256": "74df7d6f2e821dd1d65abbff83ca048af4e618ec6fe74818ee47e2381909b133",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "74df7d6f2e821dd1d65abbff83ca048af4e618ec6fe74818ee47e2381909b133"
     },
     {
       "destination": "emdash2/emdash3_2_native_curried_square_maps.lp",
       "kind": "new-theory",
       "candidateSha256": "9001ed64bc2a5109d94c0934848b76ef0da1429902f8cdae9badb3105f7389ee",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "9001ed64bc2a5109d94c0934848b76ef0da1429902f8cdae9badb3105f7389ee"
     },
     {
       "destination": "emdash2/emdash3_2_native_discrete_source_functor_eta.lp",
       "kind": "new-theory",
       "candidateSha256": "c6d8ae43a8f4febdc21151323dfd99f8041b60b827d00496d35967100c2a5956",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "c6d8ae43a8f4febdc21151323dfd99f8041b60b827d00496d35967100c2a5956"
     },
     {
       "destination": "emdash2/emdash3_2_native_empty_comparison_coefficient.lp",
       "kind": "new-theory",
       "candidateSha256": "c7bf76657dba55b60e59a9e6efff4a414c2a6821e6901fa60fd3f5a24db16424",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "c7bf76657dba55b60e59a9e6efff4a414c2a6821e6901fa60fd3f5a24db16424"
     },
     {
       "destination": "emdash2/emdash3_2_native_empty_diagrams.lp",
       "kind": "new-theory",
       "candidateSha256": "e01a5481ed51212746f35895ec4c272e85f7ae2e2af7f80351059ac24b966ceb",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "e01a5481ed51212746f35895ec4c272e85f7ae2e2af7f80351059ac24b966ceb"
     },
     {
       "destination": "emdash2/emdash3_2_native_evaluation_target_naturality.lp",
       "kind": "new-theory",
       "candidateSha256": "875fb26efcb2b8586b1ed4728eb110555e3efbf45e37d7242a75413d68be1209",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "875fb26efcb2b8586b1ed4728eb110555e3efbf45e37d7242a75413d68be1209"
     },
     {
       "destination": "emdash2/emdash3_2_native_exchange_target_naturality.lp",
       "kind": "new-theory",
       "candidateSha256": "5b439397df27aa3cb3bd1366ef5d17c0ea935e0e062e86e66fc702658307bff7",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "5b439397df27aa3cb3bd1366ef5d17c0ea935e0e062e86e66fc702658307bff7"
     },
     {
       "destination": "emdash2/emdash3_2_native_fixed_whisker_interchange.lp",
       "kind": "new-theory",
       "candidateSha256": "41084abe82905c99b042de52ff02abfb0f365f4c2297d9cabd6b53fa60c7fc67",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "41084abe82905c99b042de52ff02abfb0f365f4c2297d9cabd6b53fa60c7fc67"
     },
     {
       "destination": "emdash2/emdash3_2_native_generic_left_maps.lp",
       "kind": "new-theory",
       "candidateSha256": "bb1e3628e577532b32d988932aa7657a7d0eb7631f8e27a1b499a517b2786837",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "bb1e3628e577532b32d988932aa7657a7d0eb7631f8e27a1b499a517b2786837"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_all_inverse.lp",
       "kind": "new-theory",
       "candidateSha256": "25fd5040570138e78d38d65511753841b4b8c4f5570e45b34a3805a7a5e1b038",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "25fd5040570138e78d38d65511753841b4b8c4f5570e45b34a3805a7a5e1b038"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_comparison_roots.lp",
       "kind": "new-theory",
       "candidateSha256": "b4090908b6637175c0a4af6a9f5a127b7b198db5c8c40ce8c8660f6728abc4ce",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "b4090908b6637175c0a4af6a9f5a127b7b198db5c8c40ce8c8660f6728abc4ce"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_composition_controls.lp",
       "kind": "new-theory",
       "candidateSha256": "6ceb905cb3387cff20f09e2ff3a713080d55d06a01b68c63b5523764b03f5f71",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "6ceb905cb3387cff20f09e2ff3a713080d55d06a01b68c63b5523764b03f5f71"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_cube_all_degrees.lp",
       "kind": "new-theory",
       "candidateSha256": "d32c28a2e0a4f3bfd0cbf01073d541fa631e01d319ef43079ecd82fe2e651ec8",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "d32c28a2e0a4f3bfd0cbf01073d541fa631e01d319ef43079ecd82fe2e651ec8"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_endpoint_laws.lp",
       "kind": "new-theory",
       "candidateSha256": "1e505d45f147f189ae06b101c5a227a297b8f36ee6a1a07e42b51d5edca2721b",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "1e505d45f147f189ae06b101c5a227a297b8f36ee6a1a07e42b51d5edca2721b"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_face_words.lp",
       "kind": "new-theory",
       "candidateSha256": "f4db23ef34d3a98f9dba49870bf219cafded575f3624fe3dad607a5585bf10f1",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "f4db23ef34d3a98f9dba49870bf219cafded575f3624fe3dad607a5585bf10f1"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_index_hom_comparison.lp",
       "kind": "new-theory",
       "candidateSha256": "4a6d28a1bf7caf5537ec9bde4d14df6b77c2b2cdee145d89ebee33adda6eaa9e",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "4a6d28a1bf7caf5537ec9bde4d14df6b77c2b2cdee145d89ebee33adda6eaa9e"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_peeling.lp",
       "kind": "new-theory",
       "candidateSha256": "bbd7b420daf3804cdeb4ca1063465bc92311f02bd3f57a4529bff9174c51d9cd",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "bbd7b420daf3804cdeb4ca1063465bc92311f02bd3f57a4529bff9174c51d9cd"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_positive_decode.lp",
       "kind": "new-theory",
       "candidateSha256": "d19b7c98317cdc0f4e13429f7559ebe2a88aef03ca70c2e389d654d5a26d4fdf",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "d19b7c98317cdc0f4e13429f7559ebe2a88aef03ca70c2e389d654d5a26d4fdf"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_positive_inverses.lp",
       "kind": "new-theory",
       "candidateSha256": "99b77ea900dac6dc188dce45caa7503cb9907912e5c16fe1dd006599e5c1e4ee",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "99b77ea900dac6dc188dce45caa7503cb9907912e5c16fe1dd006599e5c1e4ee"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_simplex_faces.lp",
       "kind": "new-theory",
       "candidateSha256": "17f84f242e046407b3f48e63d8ff4c732bcd01d9b0f0da5f2c78828ccbbcd948",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "17f84f242e046407b3f48e63d8ff4c732bcd01d9b0f0da5f2c78828ccbbcd948"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_target_naturality.lp",
       "kind": "new-theory",
       "candidateSha256": "c8e5711ba853e295688ba7b7cea40291fc71efacd494f045f5b474ee27ee2579",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "c8e5711ba853e295688ba7b7cea40291fc71efacd494f045f5b474ee27ee2579"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_walking_all_words.lp",
       "kind": "new-theory",
       "candidateSha256": "cd590804add0f54d348d4868f85917ee59175acd136806d88c8d6445e92a295e",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "cd590804add0f54d348d4868f85917ee59175acd136806d88c8d6445e92a295e"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_walking_factorization.lp",
       "kind": "new-theory",
       "candidateSha256": "93b576d7990fd0c2a36056132994b077bd225d3cf6dfa91588b536f6d61af4a0",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "93b576d7990fd0c2a36056132994b077bd225d3cf6dfa91588b536f6d61af4a0"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_whole_family.lp",
       "kind": "new-theory",
       "candidateSha256": "9f7c8b9b0b24a07bc1144b77b30b9d26511a1e54df64c4f37144b5a8395a0feb",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "9f7c8b9b0b24a07bc1144b77b30b9d26511a1e54df64c4f37144b5a8395a0feb"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_word_composition.lp",
       "kind": "new-theory",
       "candidateSha256": "20cb983643fc313f4d21a36fb95cbc201cd3a707676eaba15c62172a82c6c21f",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "20cb983643fc313f4d21a36fb95cbc201cd3a707676eaba15c62172a82c6c21f"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_word_identity.lp",
       "kind": "new-theory",
       "candidateSha256": "c8e9b5d2fa25b0d54d6fd8d5f28a681368fe3ceba2580d9de161943c75b91bd0",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "c8e9b5d2fa25b0d54d6fd8d5f28a681368fe3ceba2580d9de161943c75b91bd0"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_word_operators.lp",
       "kind": "new-theory",
       "candidateSha256": "1ae875cfbb430b570621b935f2154c2ca8eacdb3f12e008439f0ed032c889222",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "1ae875cfbb430b570621b935f2154c2ca8eacdb3f12e008439f0ed032c889222"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_zero.lp",
       "kind": "new-theory",
       "candidateSha256": "8a49c206a7fe9a68c1a9757d664dc63c35f426b91e3c22bd148e0ee59b179278",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "8a49c206a7fe9a68c1a9757d664dc63c35f426b91e3c22bd148e0ee59b179278"
     },
     {
       "destination": "emdash2/emdash3_2_native_geometric_zero_inverse.lp",
       "kind": "new-theory",
       "candidateSha256": "6d2e795f0378e677a9264fe04f379d5093a402bc429cb76a18d9044858ae468d",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "6d2e795f0378e677a9264fe04f379d5093a402bc429cb76a18d9044858ae468d"
     },
     {
       "destination": "emdash2/emdash3_2_native_indexed_coefficient_inverse.lp",
       "kind": "new-theory",
       "candidateSha256": "01702deeba1a282fcee687ef1bd94c8f1cd4272291f0f6816437708345bb6f55",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "01702deeba1a282fcee687ef1bd94c8f1cd4272291f0f6816437708345bb6f55"
     },
     {
       "destination": "emdash2/emdash3_2_native_indexed_decoder_boundaries.lp",
       "kind": "new-theory",
       "candidateSha256": "e2d12933ad56241e213d8d97532a00b672e45a2189b57f641a201fafbd428bf6",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "e2d12933ad56241e213d8d97532a00b672e45a2189b57f641a201fafbd428bf6"
     },
     {
       "destination": "emdash2/emdash3_2_native_indexed_decoder_coefficient_root.lp",
       "kind": "new-theory",
       "candidateSha256": "e30ea0c12356e562e41515fb04bc27f3d8c54ac45226b491a9598afefe5370c3",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "e30ea0c12356e562e41515fb04bc27f3d8c54ac45226b491a9598afefe5370c3"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_actual_index_homs.lp",
       "kind": "new-theory",
       "candidateSha256": "b77c7bc8499522a0cfb35ab79b889a20fb0fe92ba5cfde8ff21327225f32307a",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "b77c7bc8499522a0cfb35ab79b889a20fb0fe92ba5cfde8ff21327225f32307a"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_all_degree_boundary.lp",
       "kind": "new-theory",
       "candidateSha256": "17acff5174207a091b85bf67acfe5588c3379c33aec47a4b328ba9766c53c66f",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "17acff5174207a091b85bf67acfe5588c3379c33aec47a4b328ba9766c53c66f"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_apex_after_step.lp",
       "kind": "new-theory",
       "candidateSha256": "3b326128ef0898a04a7433b9db4cb9985d34e1588ab7d1c695e8ddeac7c7da75",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "3b326128ef0898a04a7433b9db4cb9985d34e1588ab7d1c695e8ddeac7c7da75"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_comparison_pasting.lp",
       "kind": "new-theory",
       "candidateSha256": "1ca220842f30b4a40cfc8d8b2b0c4c8d8041fbb0214329e1dc80e997bcdfc105",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "1ca220842f30b4a40cfc8d8b2b0c4c8d8041fbb0214329e1dc80e997bcdfc105"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_cone_extension.lp",
       "kind": "new-theory",
       "candidateSha256": "f3bcb0897b5a4b58f99d14b2ef855cf1a998da954cf194f676ef38d7e03c67d3",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "f3bcb0897b5a4b58f99d14b2ef855cf1a998da954cf194f676ef38d7e03c67d3"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_cross_profile.lp",
       "kind": "new-theory",
       "candidateSha256": "c9fa91140838612590991ce09b6c34b1fb0dc522a243c5c0c7afbbe201708d91",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "c9fa91140838612590991ce09b6c34b1fb0dc522a243c5c0c7afbbe201708d91"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_face_comparison_types.lp",
       "kind": "new-theory",
       "candidateSha256": "2e7d4789b7b6c059d21ccbf6a3c18ff80c4a84eb6e2aebdb744a12e5fa50eaa6",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "2e7d4789b7b6c059d21ccbf6a3c18ff80c4a84eb6e2aebdb744a12e5fa50eaa6"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_face_components.lp",
       "kind": "new-theory",
       "candidateSha256": "8c60e12a572ca23cde7b180eaaa8584921ef63323528c81e6c7c324520fcda4f",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "8c60e12a572ca23cde7b180eaaa8584921ef63323528c81e6c7c324520fcda4f"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_face_inverse_paths.lp",
       "kind": "new-theory",
       "candidateSha256": "e1f04a1b3ad4fa77992b5d6099ba8bbb83126ba15fe41754f76b60abac332706",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "e1f04a1b3ad4fa77992b5d6099ba8bbb83126ba15fe41754f76b60abac332706"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_face_keep.lp",
       "kind": "new-theory",
       "candidateSha256": "2a9935a864094c4f379dc91c89de9e90ad83c8d7d3d51baa60652cacf3cf9632",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "2a9935a864094c4f379dc91c89de9e90ad83c8d7d3d51baa60652cacf3cf9632"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_face_restriction.lp",
       "kind": "new-theory",
       "candidateSha256": "8f202fb4d7c2bb13c5e3e2cf3f77e62d337fa6faf2fbef251644bfce2b2368a8",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "8f202fb4d7c2bb13c5e3e2cf3f77e62d337fa6faf2fbef251644bfce2b2368a8"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_face_skip.lp",
       "kind": "new-theory",
       "candidateSha256": "01ac2326479611ecfce17055b3a05790effff6dc0444542aa7e9c852ac1ef21e",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "01ac2326479611ecfce17055b3a05790effff6dc0444542aa7e9c852ac1ef21e"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_face_vertex.lp",
       "kind": "new-theory",
       "candidateSha256": "fd141bfee3b93c45ed75f82ffa4d66f55687d6892ac3b124202f1733c12eac7c",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "fd141bfee3b93c45ed75f82ffa4d66f55687d6892ac3b124202f1733c12eac7c"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_face_words.lp",
       "kind": "new-theory",
       "candidateSha256": "29e00d9287fdb83d879705426d3418d2d661bb9deb24a28cdc3d1577af1c6710",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "29e00d9287fdb83d879705426d3418d2d661bb9deb24a28cdc3d1577af1c6710"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_geometric_face_coherence.lp",
       "kind": "new-theory",
       "candidateSha256": "54fc8f4010e4a6dee60bdae02d118f99b8f7e24b53c7f215cc508d50c2ddfa2b",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "54fc8f4010e4a6dee60bdae02d118f99b8f7e24b53c7f215cc508d50c2ddfa2b"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_parameter_family.lp",
       "kind": "new-theory",
       "candidateSha256": "4cdfb32709bba93c67184bc3fcff278dedaa401e7880fed0042e02f9d0877d35",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "4cdfb32709bba93c67184bc3fcff278dedaa401e7880fed0042e02f9d0877d35"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_pathout_observation.lp",
       "kind": "new-theory",
       "candidateSha256": "040c94ff57158076c46c82166c9c4d70ab7bac77ad4ae5b152694cde9031e9d6",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "040c94ff57158076c46c82166c9c4d70ab7bac77ad4ae5b152694cde9031e9d6"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_realizer.lp",
       "kind": "new-theory",
       "candidateSha256": "1dfbe4452fb29c8fd8b4ba3fb032304c288bc167d90a2ef3dcebdf63abb9f285",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "1dfbe4452fb29c8fd8b4ba3fb032304c288bc167d90a2ef3dcebdf63abb9f285"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_recursive_admission.lp",
       "kind": "new-theory",
       "candidateSha256": "66a38d82b4dbf6286d300217688eb46075a2a7736a42229c4b51e5590ee24745",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "66a38d82b4dbf6286d300217688eb46075a2a7736a42229c4b51e5590ee24745"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_recursive_controls.lp",
       "kind": "new-theory",
       "candidateSha256": "4e385ecf776f50fc17e43f0ccb9f772a5b2e603be1d87ad82e95629de0329912",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "4e385ecf776f50fc17e43f0ccb9f772a5b2e603be1d87ad82e95629de0329912"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_recursive_decoder.lp",
       "kind": "new-theory",
       "candidateSha256": "28a97a5c98f752c811bd1982984de81cf4a202a840a64b7c7bcac023ca9fddf3",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "28a97a5c98f752c811bd1982984de81cf4a202a840a64b7c7bcac023ca9fddf3"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_recursive_encoder.lp",
       "kind": "new-theory",
       "candidateSha256": "e485119044debf6d0a3ce7055274105a9b575854815f746bc5d244b3b99bec8e",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "e485119044debf6d0a3ce7055274105a9b575854815f746bc5d244b3b99bec8e"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_restriction_laws.lp",
       "kind": "new-theory",
       "candidateSha256": "95e4d085a0d0912893e25ba9a2b0f719ba6bdfa8f7b4e18a24b6a7facf5b4cbd",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "95e4d085a0d0912893e25ba9a2b0f719ba6bdfa8f7b4e18a24b6a7facf5b4cbd"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_reverse_func.lp",
       "kind": "new-theory",
       "candidateSha256": "e8e3b341137c5de8fb857ad758f4b8e357343c6d13c1a010da55bb3b50c2cf3b",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "e8e3b341137c5de8fb857ad758f4b8e357343c6d13c1a010da55bb3b50c2cf3b"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_reverse_readback.lp",
       "kind": "new-theory",
       "candidateSha256": "8b70ca0d2a691641ffcc70a3a1fabd92e6ef40164dfc3da66cc99dc2393e6ec1",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "8b70ca0d2a691641ffcc70a3a1fabd92e6ef40164dfc3da66cc99dc2393e6ec1"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_reverse_recursive_admission.lp",
       "kind": "new-theory",
       "candidateSha256": "a7fedb958cb5d170a3de45a54b1b0642f332819be523a08b5d77acdd0b04db78",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "a7fedb958cb5d170a3de45a54b1b0642f332819be523a08b5d77acdd0b04db78"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_source_apex_view.lp",
       "kind": "new-theory",
       "candidateSha256": "6e4d3bce189314ea75cd24782c7e1a06ba7a91b167ac4071d2fb5dceedf78c91",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "6e4d3bce189314ea75cd24782c7e1a06ba7a91b167ac4071d2fb5dceedf78c91"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_vertex_coherence_types.lp",
       "kind": "new-theory",
       "candidateSha256": "18d6c65a3ebf776c7753b9c1950ea3ff773aee6435c96a942e1777b27975e8c1",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "18d6c65a3ebf776c7753b9c1950ea3ff773aee6435c96a942e1777b27975e8c1"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_vertex_core.lp",
       "kind": "new-theory",
       "candidateSha256": "49f2c0643a365ca0e6c64d9c96f736ff879201e620f6917a744a2dd15aa1b7aa",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "49f2c0643a365ca0e6c64d9c96f736ff879201e620f6917a744a2dd15aa1b7aa"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_walking_endpoint_paths.lp",
       "kind": "new-theory",
       "candidateSha256": "fa06c27af5305ee5dc957bb5d5b23d0acfd1c7fff83c8ea07adc9c289edb53fd",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "fa06c27af5305ee5dc957bb5d5b23d0acfd1c7fff83c8ea07adc9c289edb53fd"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_whole_source.lp",
       "kind": "new-theory",
       "candidateSha256": "5d9d759cc7c8b8f5f667670d16f301df46434fc3740a015c57b9059b0dd0ea37",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "5d9d759cc7c8b8f5f667670d16f301df46434fc3740a015c57b9059b0dd0ea37"
     },
     {
       "destination": "emdash2/emdash3_2_native_join_zero_coefficient.lp",
       "kind": "new-theory",
       "candidateSha256": "89012e02641787b936b794084fffad92db08db691bd7734cf8d0c23da4ac9380",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "89012e02641787b936b794084fffad92db08db691bd7734cf8d0c23da4ac9380"
     },
     {
       "destination": "emdash2/emdash3_2_native_keep_conditional.lp",
       "kind": "new-theory",
       "candidateSha256": "13d2f28ac74f041c2a54c876854f347db9cb38b3b2c6a59a209755a1863c7fd5",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "13d2f28ac74f041c2a54c876854f347db9cb38b3b2c6a59a209755a1863c7fd5"
     },
     {
       "destination": "emdash2/emdash3_2_native_keep_selected.lp",
       "kind": "new-theory",
       "candidateSha256": "580873d26fd4a0090bb5ef02abd24ced44807ab2c8dabd6582ee27e11c6839ca",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "580873d26fd4a0090bb5ef02abd24ced44807ab2c8dabd6582ee27e11c6839ca"
     },
     {
       "destination": "emdash2/emdash3_2_native_left_coevaluation_naturality.lp",
       "kind": "new-theory",
       "candidateSha256": "c151a0e71742f36a9630ba0ab8961c3fed4ebc9a07dbdc4af74472fb4b90b88d",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "c151a0e71742f36a9630ba0ab8961c3fed4ebc9a07dbdc4af74472fb4b90b88d"
     },
     {
       "destination": "emdash2/emdash3_2_native_left_curry_first_axis.lp",
       "kind": "new-theory",
       "candidateSha256": "ef934ca60cda4631c82557a4071a3f4a38c718b4b23a2725fd55c08d4936a10e",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "ef934ca60cda4631c82557a4071a3f4a38c718b4b23a2725fd55c08d4936a10e"
     },
     {
       "destination": "emdash2/emdash3_2_native_left_curry_parameter_paths.lp",
       "kind": "new-theory",
       "candidateSha256": "f45eb39df7be92ca00a3e2021929bc19451f5cbe7dbeef95f5739a5015c1e4a9",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "f45eb39df7be92ca00a3e2021929bc19451f5cbe7dbeef95f5739a5015c1e4a9"
     },
     {
       "destination": "emdash2/emdash3_2_native_left_word_composition.lp",
       "kind": "new-theory",
       "candidateSha256": "0ffd97d00aefdc7c67a438a9e8ecc4a2e3a274802161d9083353d019269410ab",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "0ffd97d00aefdc7c67a438a9e8ecc4a2e3a274802161d9083353d019269410ab"
     },
     {
       "destination": "emdash2/emdash3_2_native_lift_composition_staged.lp",
       "kind": "new-theory",
       "candidateSha256": "d578137d6d9628e86b38deae3039295321698b4f48e78a2e2661d6d1fc1bbf0d",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "d578137d6d9628e86b38deae3039295321698b4f48e78a2e2661d6d1fc1bbf0d"
     },
     {
       "destination": "emdash2/emdash3_2_native_negative_diagram_total.lp",
       "kind": "new-theory",
       "candidateSha256": "5bed4d677057ae581ceaeb44b52bb34c27daed295d05624d96bc0ea9ee34d6a2",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "5bed4d677057ae581ceaeb44b52bb34c27daed295d05624d96bc0ea9ee34d6a2"
     },
     {
       "destination": "emdash2/emdash3_2_native_nerve_coefficient_component_homs.lp",
       "kind": "new-theory",
       "candidateSha256": "a1d8ebef9f301aab8908e17147ee8030a748159141ad2c839487f9034090eacb",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "a1d8ebef9f301aab8908e17147ee8030a748159141ad2c839487f9034090eacb"
     },
     {
       "destination": "emdash2/emdash3_2_native_nerve_coefficient_roots.lp",
       "kind": "new-theory",
       "candidateSha256": "0eace1ddf53d5eec0f4a51c44c242d9405b86bde1975332802707a2adc374973",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "0eace1ddf53d5eec0f4a51c44c242d9405b86bde1975332802707a2adc374973"
     },
     {
       "destination": "emdash2/emdash3_2_native_nerve_component_evaluation.lp",
       "kind": "new-theory",
       "candidateSha256": "2b9a3132e3af63dd1d891052477f423acc0ebb44a615251097765474996012e3",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "2b9a3132e3af63dd1d891052477f423acc0ebb44a615251097765474996012e3"
     },
     {
       "destination": "emdash2/emdash3_2_native_nerve_composite_review.lp",
       "kind": "new-theory",
       "candidateSha256": "b31d6e62dc90bc03017be16049059d540d6c5bddd4dfec6c13616a2508f2c1fd",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "b31d6e62dc90bc03017be16049059d540d6c5bddd4dfec6c13616a2508f2c1fd"
     },
     {
       "destination": "emdash2/emdash3_2_native_nerve_generation_review.lp",
       "kind": "new-theory",
       "candidateSha256": "be9e72ad2fa1678607ef5343e0347332541930b01d4eee06cd1d51c35fabfc69",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "be9e72ad2fa1678607ef5343e0347332541930b01d4eee06cd1d51c35fabfc69"
     },
     {
       "destination": "emdash2/emdash3_2_native_nerve_graph_whole_review.lp",
       "kind": "new-theory",
       "candidateSha256": "954ce7a966059272381df540388199d8bd2db9fab2e905922519291b45ca757b",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "954ce7a966059272381df540388199d8bd2db9fab2e905922519291b45ca757b"
     },
     {
       "destination": "emdash2/emdash3_2_native_nerve_mvp.lp",
       "kind": "new-theory",
       "candidateSha256": "5eaa769ccfa8a9266e5b9306657089f334cf51e10bfca32675d7214d68fee654",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "5eaa769ccfa8a9266e5b9306657089f334cf51e10bfca32675d7214d68fee654"
     },
     {
       "destination": "emdash2/emdash3_2_native_nerve_realization_review.lp",
       "kind": "new-theory",
       "candidateSha256": "f91da359615357809c63a349dbaa5e8a162fd059ed7d28c8fc3de37479a27b98",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "f91da359615357809c63a349dbaa5e8a162fd059ed7d28c8fc3de37479a27b98"
     },
     {
       "destination": "emdash2/emdash3_2_native_odd_cell_reading.lp",
       "kind": "new-theory",
       "candidateSha256": "ed0bcabb4f9cb48f3c4542764829d42aaeb3cdb356b9a07cec48b5b55b75c822",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "ed0bcabb4f9cb48f3c4542764829d42aaeb3cdb356b9a07cec48b5b55b75c822"
     },
     {
       "destination": "emdash2/emdash3_2_native_oplax_coefficient.lp",
       "kind": "new-theory",
       "candidateSha256": "f01115b9151c4e71cab0bec753d607b61874f500619b79d51763c341416764e2",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "f01115b9151c4e71cab0bec753d607b61874f500619b79d51763c341416764e2"
     },
     {
       "destination": "emdash2/emdash3_2_native_oplax_dual_coefficient.lp",
       "kind": "new-theory",
       "candidateSha256": "4db5900b39626e4d45425fc7a4226f2fdf40c21f7f2a10376cb1c18904f6898f",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "4db5900b39626e4d45425fc7a4226f2fdf40c21f7f2a10376cb1c18904f6898f"
     },
     {
       "destination": "emdash2/emdash3_2_native_oplax_pathout.lp",
       "kind": "new-theory",
       "candidateSha256": "92e5956375a8a2ed82405c3d19ee19e56975b3133524e736c6246eabd3f0b95b",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "92e5956375a8a2ed82405c3d19ee19e56975b3133524e736c6246eabd3f0b95b"
     },
     {
       "destination": "emdash2/emdash3_2_native_oplax_postcomp_interface.lp",
       "kind": "new-theory",
       "candidateSha256": "bb82161b38078ff58477f38ed66cb207c0e500715d06bd6b3a5370702c8938df",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "bb82161b38078ff58477f38ed66cb207c0e500715d06bd6b3a5370702c8938df"
     },
     {
       "destination": "emdash2/emdash3_2_native_oplax_postcomposition_parameters.lp",
       "kind": "new-theory",
       "candidateSha256": "87f9fedb60aafaa852f6477c48f18f2f999e6bd12fe7b0f8ada46943d458e9e9",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "87f9fedb60aafaa852f6477c48f18f2f999e6bd12fe7b0f8ada46943d458e9e9"
     },
     {
       "destination": "emdash2/emdash3_2_native_oplax_precomp_composition.lp",
       "kind": "new-theory",
       "candidateSha256": "fd4f2c4ce42a2b65140c7d819a892416fec913dffed9b9a5deba4be74f19de1a",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "fd4f2c4ce42a2b65140c7d819a892416fec913dffed9b9a5deba4be74f19de1a"
     },
     {
       "destination": "emdash2/emdash3_2_native_oplax_shape_reindex.lp",
       "kind": "new-theory",
       "candidateSha256": "3fb5426849de1ee77e133619d5ad5a41e9b44e917deadd459fb02b465bfdd0ba",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "3fb5426849de1ee77e133619d5ad5a41e9b44e917deadd459fb02b465bfdd0ba"
     },
     {
       "destination": "emdash2/emdash3_2_native_oplax_total_duality.lp",
       "kind": "new-theory",
       "candidateSha256": "6860408e9c48fcf6c30f1f0f6d6d98055b9149e1f84f46d1115a0051b6c1e444",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "6860408e9c48fcf6c30f1f0f6d6d98055b9149e1f84f46d1115a0051b6c1e444"
     },
     {
       "destination": "emdash2/emdash3_2_native_pointed_observer_data.lp",
       "kind": "new-theory",
       "candidateSha256": "fe4b426a8e33489c8a4a6704a2065b8455424c033df7febfd60d0ab65e19efbf",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "fe4b426a8e33489c8a4a6704a2065b8455424c033df7febfd60d0ab65e19efbf"
     },
     {
       "destination": "emdash2/emdash3_2_native_pointed_section.lp",
       "kind": "new-theory",
       "candidateSha256": "6186e2a95a2538239c5fa92cb8ab0276341ac518ee94e802cff62d48da506e6d",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "6186e2a95a2538239c5fa92cb8ab0276341ac518ee94e802cff62d48da506e6d"
     },
     {
       "destination": "emdash2/emdash3_2_native_positive_join_first_face.lp",
       "kind": "new-theory",
       "candidateSha256": "6a28356e7ca3648fe8334dbddf07002abcf955c1b0c5edcef662664f9218669d",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "6a28356e7ca3648fe8334dbddf07002abcf955c1b0c5edcef662664f9218669d"
     },
     {
       "destination": "emdash2/emdash3_2_native_positive_join_first_face_component.lp",
       "kind": "new-theory",
       "candidateSha256": "266d4cfc84a78f2ebe175446a6c34c984ea4d749a7c51082153622c29cf42062",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "266d4cfc84a78f2ebe175446a6c34c984ea4d749a7c51082153622c29cf42062"
     },
     {
       "destination": "emdash2/emdash3_2_native_positive_join_first_face_conditional.lp",
       "kind": "new-theory",
       "candidateSha256": "a35be1b52665cda2577c23cca7cbb5a83ed56e94c59a8ffe754c6724f783805f",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "a35be1b52665cda2577c23cca7cbb5a83ed56e94c59a8ffe754c6724f783805f"
     },
     {
       "destination": "emdash2/emdash3_2_native_postcomposition_consumers.lp",
       "kind": "new-theory",
       "candidateSha256": "9d5bfcc132b79e6c016a0bbdf897ad0d8a6f6bfde8e43eed5ee72d23ef0bd704",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "9d5bfcc132b79e6c016a0bbdf897ad0d8a6f6bfde8e43eed5ee72d23ef0bd704"
     },
     {
       "destination": "emdash2/emdash3_2_native_postcomposition_evaluation_core.lp",
       "kind": "new-theory",
       "candidateSha256": "cb60f10834b3ed2d1d25104585d0d5b6077480829dca654220bd67e1feb7d379",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "cb60f10834b3ed2d1d25104585d0d5b6077480829dca654220bd67e1feb7d379"
     },
     {
       "destination": "emdash2/emdash3_2_native_postcomposition_laxity.lp",
       "kind": "new-theory",
       "candidateSha256": "f31cadc7e595e9f29f28e95aef4a90b3ff74bf0fd6e5c10e2e04c69c5445661c",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "f31cadc7e595e9f29f28e95aef4a90b3ff74bf0fd6e5c10e2e04c69c5445661c"
     },
     {
       "destination": "emdash2/emdash3_2_native_postcomposition_owner.lp",
       "kind": "new-theory",
       "candidateSha256": "3a8f2d9b5c3756c569ed84286f0449b32bfb0ea8d475b5b760574fc3c2437e7b",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "3a8f2d9b5c3756c569ed84286f0449b32bfb0ea8d475b5b760574fc3c2437e7b"
     },
     {
       "destination": "emdash2/emdash3_2_native_postcomposition_parameter_core.lp",
       "kind": "new-theory",
       "candidateSha256": "ee1056e5a004c37b855ddf2051d2de809a300d752ca636b831018193ac9c7a50",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "ee1056e5a004c37b855ddf2051d2de809a300d752ca636b831018193ac9c7a50"
     },
     {
       "destination": "emdash2/emdash3_2_native_profile_restore.lp",
       "kind": "new-theory",
       "candidateSha256": "28a6a4dcc4399eb22b3b08c5fcf792a710fc953a0e64f82f4a6141615990c19f",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "28a6a4dcc4399eb22b3b08c5fcf792a710fc953a0e64f82f4a6141615990c19f"
     },
     {
       "destination": "emdash2/emdash3_2_native_profiled_inverse_core.lp",
       "kind": "new-theory",
       "candidateSha256": "413621f78340a501a5e7bb69521733f70f07bb94f2f5a3798e489d53aefd2347",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "413621f78340a501a5e7bb69521733f70f07bb94f2f5a3798e489d53aefd2347"
     },
     {
       "destination": "emdash2/emdash3_2_native_profiled_inverse_selected.lp",
       "kind": "new-theory",
       "candidateSha256": "c460820dea26bfe52f2efbcaf83571377fbfaec485864bddbfc97c0beaa06a8d",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "c460820dea26bfe52f2efbcaf83571377fbfaec485864bddbfc97c0beaa06a8d"
     },
     {
       "destination": "emdash2/emdash3_2_native_recursive_simplex_coefficients.lp",
       "kind": "new-theory",
       "candidateSha256": "d82373977e4d90069c977a4a204c4d9f69e7159cf094b78c36f91e2158be1a50",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "d82373977e4d90069c977a4a204c4d9f69e7159cf094b78c36f91e2158be1a50"
     },
     {
       "destination": "emdash2/emdash3_2_native_recursive_simplex_observations.lp",
       "kind": "new-theory",
       "candidateSha256": "d1e8af3e52c3c062dbd33d26d05e2d640612dce36a5795d02ce828c692924023",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "d1e8af3e52c3c062dbd33d26d05e2d640612dce36a5795d02ce828c692924023"
     },
     {
       "destination": "emdash2/emdash3_2_native_recursive_simplex_step.lp",
       "kind": "new-theory",
       "candidateSha256": "3b43a634479dc244a3b1c34f6cf904fa389a1bf6bbacb6c0fdf080f55624b0ce",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "3b43a634479dc244a3b1c34f6cf904fa389a1bf6bbacb6c0fdf080f55624b0ce"
     },
     {
       "destination": "emdash2/emdash3_2_native_reverse_closure_objects.lp",
       "kind": "new-theory",
       "candidateSha256": "f4de5a8525124d0ddac00739052dbacd78a8c6497c7c7eb589e8f11e0c741568",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "f4de5a8525124d0ddac00739052dbacd78a8c6497c7c7eb589e8f11e0c741568"
     },
     {
       "destination": "emdash2/emdash3_2_native_reverse_geometric_maps.lp",
       "kind": "new-theory",
       "candidateSha256": "2819cbb9920810ac3c7d87b207f06ecfa1c3b2eb8e95d3a91a75e47f5be2fab1",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "2819cbb9920810ac3c7d87b207f06ecfa1c3b2eb8e95d3a91a75e47f5be2fab1"
     },
     {
       "destination": "emdash2/emdash3_2_native_right_closure_naturality.lp",
       "kind": "new-theory",
       "candidateSha256": "8ea05ce7198b7d9ebbe4a15ec728ff45cc3fec53314d961af21561bf48d17c58",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "8ea05ce7198b7d9ebbe4a15ec728ff45cc3fec53314d961af21561bf48d17c58"
     },
     {
       "destination": "emdash2/emdash3_2_native_shape_reindex_derived.lp",
       "kind": "new-theory",
       "candidateSha256": "502fa57fb39109020dd3d5c959240be63dd7c6e16d9d21b2326cbb3b8e27eb20",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "502fa57fb39109020dd3d5c959240be63dd7c6e16d9d21b2326cbb3b8e27eb20"
     },
     {
       "destination": "emdash2/emdash3_2_native_sigma_diagram_total.lp",
       "kind": "new-theory",
       "candidateSha256": "e728fc346c63ee745ad2b2c07e0ef5ac9227028c2f866d3200c09f2a897f7cba",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "e728fc346c63ee745ad2b2c07e0ef5ac9227028c2f866d3200c09f2a897f7cba"
     },
     {
       "destination": "emdash2/emdash3_2_native_sigma_intro_family.lp",
       "kind": "new-theory",
       "candidateSha256": "7e09243390086e123e6298a8253468a200a3f87b65dd458c10664c7e0a1e6964",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "7e09243390086e123e6298a8253468a200a3f87b65dd458c10664c7e0a1e6964"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_all_inverse.lp",
       "kind": "new-theory",
       "candidateSha256": "fb313880d7d08c33aabdeba1edefe06a5546a7a61ad66c0fa060c3fbca7a3b97",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "fb313880d7d08c33aabdeba1edefe06a5546a7a61ad66c0fa060c3fbca7a3b97"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_append_composition.lp",
       "kind": "new-theory",
       "candidateSha256": "c0c830fa48dabd982fedcfd159abfe32c8a6243714938b172ab7fa8638c92a13",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "aabb83845ded7c28548dd5a7b038b6366929957bfd6c6b08b3248a83c069df87",
+      "qualifiedInstalledSha256": "c0c830fa48dabd982fedcfd159abfe32c8a6243714938b172ab7fa8638c92a13",
+      "postQualificationFormatting": {
+        "only": "remove spaces from otherwise-empty lines",
+        "lines": [
+          30,
+          40,
+          66,
+          76,
+          102,
+          112
+        ],
+        "nonemptyLinesUnchanged": true
+      }
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_coefficient_unit_paths.lp",
       "kind": "new-theory",
       "candidateSha256": "d9166fc1c3530ed1f8de52efd445dfdeddc60e2ca67596ce4120d53a7206d3cb",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "d9166fc1c3530ed1f8de52efd445dfdeddc60e2ca67596ce4120d53a7206d3cb"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_decode_composition.lp",
       "kind": "new-theory",
       "candidateSha256": "9ddc0ef45244ae05af522ac161b7568daf7c86c5298c0bc51eef7cf1b04252cd",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "9ddc0ef45244ae05af522ac161b7568daf7c86c5298c0bc51eef7cf1b04252cd"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_drop_first.lp",
       "kind": "new-theory",
       "candidateSha256": "70ca118b422e20513d22d82e1a6011c1cd89983941eb8426fb1bb2b7fb822c04",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "70ca118b422e20513d22d82e1a6011c1cd89983941eb8426fb1bb2b7fb822c04"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_face_coefficients.lp",
       "kind": "new-theory",
       "candidateSha256": "9ee25363b304cf04014b536534c1bdbc2f48aeb11d3ca0b223f582d661ef1b9f",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "9ee25363b304cf04014b536534c1bdbc2f48aeb11d3ca0b223f582d661ef1b9f"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_face_endpoint_laws.lp",
       "kind": "new-theory",
       "candidateSha256": "e5d93fe6e9c725926f8f1957b77f37dc4bbbc9d9129e28f8da47d723f80074c4",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "e5d93fe6e9c725926f8f1957b77f37dc4bbbc9d9129e28f8da47d723f80074c4"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_face_operators.lp",
       "kind": "new-theory",
       "candidateSha256": "d5f951e7c6df5f670dc7313a955eabaa08022e5eeee3fdfdb9eaa1aaa0b36bbb",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "d5f951e7c6df5f670dc7313a955eabaa08022e5eeee3fdfdb9eaa1aaa0b36bbb"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_face_recursion.lp",
       "kind": "new-theory",
       "candidateSha256": "e0840318540c258426fa817704d777d11a2d18be724e19775bae638abd2300d0",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "e0840318540c258426fa817704d777d11a2d18be724e19775bae638abd2300d0"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_face_reversal.lp",
       "kind": "new-theory",
       "candidateSha256": "76094c64ab6b2741c4121629cfccc7047605eefdea8632c0676c816488e22265",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "76094c64ab6b2741c4121629cfccc7047605eefdea8632c0676c816488e22265"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_family_hom_comparisons.lp",
       "kind": "new-theory",
       "candidateSha256": "8593ebf1534ee1883101b99292a1d12c558c2d1d5126d223c62a646f80f8f522",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "8593ebf1534ee1883101b99292a1d12c558c2d1d5126d223c62a646f80f8f522"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_identity_words.lp",
       "kind": "new-theory",
       "candidateSha256": "e27fd1883fa2da0e759d97de96494f4a83473e4cce11474255f8b200bb5f556c",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "e27fd1883fa2da0e759d97de96494f4a83473e4cce11474255f8b200bb5f556c"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_index_composition.lp",
       "kind": "new-theory",
       "candidateSha256": "b1720c33036be8dd12cce5f738d7a3dd0267f3fd5edf3d32b1e8e040d5ee607d",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "b1720c33036be8dd12cce5f738d7a3dd0267f3fd5edf3d32b1e8e040d5ee607d"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_inverse_skeleton.lp",
       "kind": "new-theory",
       "candidateSha256": "f2c8656bb97bce5162ef7c9e3198640abd38e1577a7c496988d01aa9d3580d04",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "f2c8656bb97bce5162ef7c9e3198640abd38e1577a7c496988d01aa9d3580d04"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_keep_composition.lp",
       "kind": "new-theory",
       "candidateSha256": "f818d9b6791b4111e812b5fbc78336c05eacb151fee574335eaf2616267e065c",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "f818d9b6791b4111e812b5fbc78336c05eacb151fee574335eaf2616267e065c"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_native_face_naturality.lp",
       "kind": "new-theory",
       "candidateSha256": "46f53286989648cfe350a0d8406998e27e51aab9cb354cb02a522159ad0cacb4",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "46f53286989648cfe350a0d8406998e27e51aab9cb354cb02a522159ad0cacb4"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_native_identity.lp",
       "kind": "new-theory",
       "candidateSha256": "7d16aa454fb6df426bb17a8961defc47203f8ab82562ffc7c4533457f8b0f30f",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "7d16aa454fb6df426bb17a8961defc47203f8ab82562ffc7c4533457f8b0f30f"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_public_composition.lp",
       "kind": "new-theory",
       "candidateSha256": "20a8553265732cb3234bb061cb12d16f4a7c154b56926dde3fe20494edbabdcc",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "20a8553265732cb3234bb061cb12d16f4a7c154b56926dde3fe20494edbabdcc"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_raw_composition.lp",
       "kind": "new-theory",
       "candidateSha256": "4502911e0a4d9cc0d4d3f8b67089247b5b6b47ac9725b1e2fead46a866f0d70b",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "4502911e0a4d9cc0d4d3f8b67089247b5b6b47ac9725b1e2fead46a866f0d70b"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_reverse_composition.lp",
       "kind": "new-theory",
       "candidateSha256": "e827bd8faf7ecc67479d1f4f85e9fa07b3e0cf2cb8886eb7358c69d97e9431bd",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "c52af6352ef1d0d27c1634718d2b44f0840fe465608b3186c95c7c476073aa42",
+      "qualifiedInstalledSha256": "e827bd8faf7ecc67479d1f4f85e9fa07b3e0cf2cb8886eb7358c69d97e9431bd",
+      "postQualificationFormatting": {
+        "only": "remove spaces from otherwise-empty lines",
+        "lines": [
+          34,
+          47
+        ],
+        "nonemptyLinesUnchanged": true
+      }
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_strict_decoder.lp",
       "kind": "new-theory",
       "candidateSha256": "616ff62f05d11351b5d36cd33204af5956c12d939a10d2c07562d993b9c8310d",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "616ff62f05d11351b5d36cd33204af5956c12d939a10d2c07562d993b9c8310d"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_triangle_coefficient_identities.lp",
       "kind": "new-theory",
       "candidateSha256": "4a160fe77bce260fd14a08d1efb1faa45c23e506cd4a3112495b4d853b21486f",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "4a160fe77bce260fd14a08d1efb1faa45c23e506cd4a3112495b4d853b21486f"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_triangle_controls.lp",
       "kind": "new-theory",
       "candidateSha256": "a2f5112ecb7ca468e5e3a1eb8a531dc5d2e7a225dc379268380929ecad5970bf",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "a2f5112ecb7ca468e5e3a1eb8a531dc5d2e7a225dc379268380929ecad5970bf"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_triangle_faces.lp",
       "kind": "new-theory",
       "candidateSha256": "fcd6dd9d2d3fb72ce7257dd2c58ad1c698c8d0b928bd51d53fa4cf80721e1713",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "fcd6dd9d2d3fb72ce7257dd2c58ad1c698c8d0b928bd51d53fa4cf80721e1713"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_whole_families.lp",
       "kind": "new-theory",
       "candidateSha256": "68150756f1f8231334a2f6e417783b9aafaeb91609ece61c7b102935ac605915",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "68150756f1f8231334a2f6e417783b9aafaeb91609ece61c7b102935ac605915"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_whole_inverse.lp",
       "kind": "new-theory",
       "candidateSha256": "7cc95a25800d3d615074f284cbea7873a4f6c6e33ee603ed63d0d30765f4d6a5",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "7cc95a25800d3d615074f284cbea7873a4f6c6e33ee603ed63d0d30765f4d6a5"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_word_cases.lp",
       "kind": "new-theory",
       "candidateSha256": "7b5d83d82c49215ed6fdfe3b4c265c25a1eaf3672c92722599c3090964409a7e",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "7b5d83d82c49215ed6fdfe3b4c265c25a1eaf3672c92722599c3090964409a7e"
     },
     {
       "destination": "emdash2/emdash3_2_native_simplex_zero_comparison.lp",
       "kind": "new-theory",
       "candidateSha256": "81b342f0b7ac534ecdb209a88c8a3e9867a12ce67db89618131a1737592a0546",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "81b342f0b7ac534ecdb209a88c8a3e9867a12ce67db89618131a1737592a0546"
     },
     {
       "destination": "emdash2/emdash3_2_native_structural_walking_realization.lp",
       "kind": "new-theory",
       "candidateSha256": "183ad8e38ef6bb8c81fdc2c691ef8f509ff1ea373aa051b01fcda0473108ee1b",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "183ad8e38ef6bb8c81fdc2c691ef8f509ff1ea373aa051b01fcda0473108ee1b"
     },
     {
       "destination": "emdash2/emdash3_2_native_tensor_axis_naturality.lp",
       "kind": "new-theory",
       "candidateSha256": "e737fc25746093c7b2e7d113c51b26927398194b27a8438cf1fc985bf9523bb0",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "e737fc25746093c7b2e7d113c51b26927398194b27a8438cf1fc985bf9523bb0"
     },
     {
       "destination": "emdash2/emdash3_2_native_tensor_coordinate_review.lp",
       "kind": "new-theory",
       "candidateSha256": "ea137ae64bf38ff00ab472d4005e2248bd4c6b9c8375f577b90efaf5c837c1c4",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "ea137ae64bf38ff00ab472d4005e2248bd4c6b9c8375f577b90efaf5c837c1c4"
     },
     {
       "destination": "emdash2/emdash3_2_native_tensor_left_action.lp",
       "kind": "new-theory",
       "candidateSha256": "9642d8f6873efaa1436645cbf9942ecec089e71e710c88804b49859c9f691e5a",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "9642d8f6873efaa1436645cbf9942ecec089e71e710c88804b49859c9f691e5a"
     },
     {
       "destination": "emdash2/emdash3_2_native_tensor_left_composition.lp",
       "kind": "new-theory",
       "candidateSha256": "d164729e6604fe1fbed82123ad2f38e4ed179451fe0c02b009f40ee095f0874e",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "d164729e6604fe1fbed82123ad2f38e4ed179451fe0c02b009f40ee095f0874e"
     },
     {
       "destination": "emdash2/emdash3_2_native_tensor_profile_laws.lp",
       "kind": "new-theory",
       "candidateSha256": "7dbb218c4c0213f9e4c90db7bb66349ead1558ca5582b0351478639b096485f7",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "7dbb218c4c0213f9e4c90db7bb66349ead1558ca5582b0351478639b096485f7"
     },
     {
       "destination": "emdash2/emdash3_2_native_tensor_right_identity.lp",
       "kind": "new-theory",
       "candidateSha256": "99d9840114a7a8e5de1d96160fb0cd32c82932846e29a47fc47a0419a670fc25",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "99d9840114a7a8e5de1d96160fb0cd32c82932846e29a47fc47a0419a670fc25"
     },
     {
       "destination": "emdash2/emdash3_2_native_tensor_right_laws.lp",
       "kind": "new-theory",
       "candidateSha256": "4030d732021497d248b9e8850afd25fdfe03972a5ff79e0b6fd4f83b2acfaf14",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "4030d732021497d248b9e8850afd25fdfe03972a5ff79e0b6fd4f83b2acfaf14"
     },
     {
       "destination": "emdash2/emdash3_2_native_terminal_contraction.lp",
       "kind": "new-theory",
       "candidateSha256": "1414bcbbfff8b6e9bb7b3a53f84cfd702e1b621e3399476db55f51c18731ff51",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "1414bcbbfff8b6e9bb7b3a53f84cfd702e1b621e3399476db55f51c18731ff51"
     },
     {
       "destination": "emdash2/emdash3_2_native_terminal_join_keep_core.lp",
       "kind": "new-theory",
       "candidateSha256": "70cc725328fe81b4024d4fce5ca554948128ab9ca80eb5cb2792cb70d3301eaa",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "70cc725328fe81b4024d4fce5ca554948128ab9ca80eb5cb2792cb70d3301eaa"
     },
     {
       "destination": "emdash2/emdash3_2_native_terminal_join_keep_type.lp",
       "kind": "new-theory",
       "candidateSha256": "e92064f124e3a4e447666c3afe8165e3365a7a162a9b89a7c4569652da19ec5c",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "e92064f124e3a4e447666c3afe8165e3365a7a162a9b89a7c4569652da19ec5c"
     },
     {
       "destination": "emdash2/emdash3_2_native_terminal_join_right_core.lp",
       "kind": "new-theory",
       "candidateSha256": "16fb46a780e854d0385282f968386f0534af16600cbb5d93bea5f4f99d467dea",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "16fb46a780e854d0385282f968386f0534af16600cbb5d93bea5f4f99d467dea"
     },
     {
       "destination": "emdash2/emdash3_2_native_terminal_join_right_type.lp",
       "kind": "new-theory",
       "candidateSha256": "090c13ef9a97bf285f8975dcf247c882cd660a08c086304353735ce039ba503b",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "090c13ef9a97bf285f8975dcf247c882cd660a08c086304353735ce039ba503b"
     },
     {
       "destination": "emdash2/emdash3_2_native_terminal_join_universality.lp",
       "kind": "new-theory",
       "candidateSha256": "4a71ff54b3e537a4ab188512d9e2e45b6b8ed89b37a974ddbcbc48ff9b912feb",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "4a71ff54b3e537a4ab188512d9e2e45b6b8ed89b37a974ddbcbc48ff9b912feb"
     },
     {
       "destination": "emdash2/emdash3_2_native_terminal_valued_comparison.lp",
       "kind": "new-theory",
       "candidateSha256": "f950dfff235d637e47354ec3bfdc7ba6bf29fb6f1987bae5bb1ac0d5331678f7",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "f950dfff235d637e47354ec3bfdc7ba6bf29fb6f1987bae5bb1ac0d5331678f7"
     },
     {
       "destination": "emdash2/emdash3_2_native_walking_append_paths.lp",
       "kind": "new-theory",
       "candidateSha256": "610877c07cf7453e7dccc9ad78b3f5be8e4cae3b63999aa6200b07f98f21bcb7",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "610877c07cf7453e7dccc9ad78b3f5be8e4cae3b63999aa6200b07f98f21bcb7"
     },
     {
       "destination": "emdash2/emdash3_2_native_walking_cube_maps.lp",
       "kind": "new-theory",
       "candidateSha256": "973885c727f91de9e799e830de136c090c3be81f427052c22790029b6f71bcc6",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "973885c727f91de9e799e830de136c090c3be81f427052c22790029b6f71bcc6"
     },
     {
       "destination": "emdash2/emdash3_2_native_walking_face_words.lp",
       "kind": "new-theory",
       "candidateSha256": "f525c77dfdfe5adfa084c44bd528349e5e74d496cbc7087defffb8742178cda7",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "f525c77dfdfe5adfa084c44bd528349e5e74d496cbc7087defffb8742178cda7"
     },
     {
       "destination": "emdash2/emdash3_2_native_walking_observer_prefix.lp",
       "kind": "new-theory",
       "candidateSha256": "eecbf6541c5e6e6fdc5dd7f15debec0cebda20ce3a2811653f2a715d40481f25",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "eecbf6541c5e6e6fdc5dd7f15debec0cebda20ce3a2811653f2a715d40481f25"
     },
     {
       "destination": "emdash2/emdash3_2_native_walking_shift.lp",
       "kind": "new-theory",
       "candidateSha256": "57c1aeff789fd70069d82708af0ab2e78a43c9c46cadddb0d74a472877c71a2e",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "57c1aeff789fd70069d82708af0ab2e78a43c9c46cadddb0d74a472877c71a2e"
     },
     {
       "destination": "emdash2/emdash3_2_native_walking_shift_inverses.lp",
       "kind": "new-theory",
       "candidateSha256": "550386cd1f7555affb83ad0fb657776d6a2704c930e3eeaa8226563f6307c254",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "550386cd1f7555affb83ad0fb657776d6a2704c930e3eeaa8226563f6307c254"
     },
     {
       "destination": "emdash2/examples/native_nerve_mvp.lp",
       "kind": "new-reviewer",
       "candidateSha256": "2aa3f857a44c1facee4dff925a4927afc1b3de89eb118aa7c30ec65fb80cbcfb",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "2aa3f857a44c1facee4dff925a4927afc1b3de89eb118aa7c30ec65fb80cbcfb"
     },
     {
       "destination": "emdash2/examples/native_nerve_pre_eta_higher.lp",
       "kind": "new-reviewer",
       "candidateSha256": "d0a2af024284e65f59ab623fa29dd6f378e4eb0dad9843d1727f44f7681b37f1",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "d0a2af024284e65f59ab623fa29dd6f378e4eb0dad9843d1727f44f7681b37f1"
     },
     {
       "destination": "emdash2/examples/native_nerve_pre_eta_square.lp",
       "kind": "new-reviewer",
       "candidateSha256": "70c4bb5a53ba1537dc44d2848f741fc4bc3aaaf5259243ce69b63c3fc5e40453",
-      "productionBeforeSha256": null
+      "productionBeforeSha256": null,
+      "installedSha256": "70c4bb5a53ba1537dc44d2848f741fc4bc3aaaf5259243ce69b63c3fc5e40453"
     },
     {
       "destination": "emdash2/emdash3_2.lp",
       "kind": "existing-owner",
       "candidateSha256": "2dde30814705d90f2c4e4ab131db21d64b821c1227c2f627f6b875ac3caa21a9",
-      "productionBeforeSha256": "fe85009da18343b8e5a0d70f7661a385af5b8f66cbdfb8d6d453a2cf59bee21e"
+      "productionBeforeSha256": "fe85009da18343b8e5a0d70f7661a385af5b8f66cbdfb8d6d453a2cf59bee21e",
+      "installedSha256": "3e125389e5b716dee0b53fac47c90ae03862ed20b81f5cf12c963d5cab8186e9",
+      "postCopyEdit": "Comment-only LHS discriminator annotation; all mathematical text unchanged."
     },
     {
       "destination": "emdash2/emdash3_2_cubical_square_total.lp",
       "kind": "existing-owner",
       "candidateSha256": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b",
-      "productionBeforeSha256": "1e6eff322f4fe135b8a18955b8abbdc424f4d18e8cfdd0ed7c97ef9543672d14"
+      "productionBeforeSha256": "1e6eff322f4fe135b8a18955b8abbdc424f4d18e8cfdd0ed7c97ef9543672d14",
+      "installedSha256": "d49cdc1fc2d98aa5b99f2b1d0202370a185272ed1c418e032b3457bb4912092b"
     },
     {
       "destination": "emdash2/emdash3_2_diagram_evaluation.lp",
       "kind": "existing-owner",
       "candidateSha256": "06cb05df0b64f43a4013cfe2db0c2d5227d14b959d619ab347f1f04f2b1941b1",
-      "productionBeforeSha256": "3026b38b1d1f5bb58666561669fa47c58317b237a9f547bdd5de3df2e45d5933"
+      "productionBeforeSha256": "3026b38b1d1f5bb58666561669fa47c58317b237a9f547bdd5de3df2e45d5933",
+      "installedSha256": "06cb05df0b64f43a4013cfe2db0c2d5227d14b959d619ab347f1f04f2b1941b1"
     },
     {
       "destination": "emdash2/emdash3_2_gray_transformation_graph.lp",
       "kind": "existing-owner",
       "candidateSha256": "db87cf675f63982930023ec8b397315111dadb0800a1c1d5ec2e82aaed9cd68a",
-      "productionBeforeSha256": "2c34218d040dd3418b57d8d9ca751627cb6feeed315259bb70534a4469d704e3"
+      "productionBeforeSha256": "2c34218d040dd3418b57d8d9ca751627cb6feeed315259bb70534a4469d704e3",
+      "installedSha256": "db87cf675f63982930023ec8b397315111dadb0800a1c1d5ec2e82aaed9cd68a"
     },
     {
       "destination": "emdash2/emdash3_2_join_cross_compatibility.lp",
       "kind": "existing-owner",
       "candidateSha256": "c0da5589d51acfe14ff173f5eaa689d4cd8949aae3e218f3905318861cbab2d5",
-      "productionBeforeSha256": "5343adcaa8379ffc313c20ff0fed6792f5f71cf2ef1a601ae316d6ea0fef5e7e"
+      "productionBeforeSha256": "5343adcaa8379ffc313c20ff0fed6792f5f71cf2ef1a601ae316d6ea0fef5e7e",
+      "installedSha256": "c0da5589d51acfe14ff173f5eaa689d4cd8949aae3e218f3905318861cbab2d5"
     },
     {
       "destination": "emdash2/emdash3_2_represented_comma_families.lp",
       "kind": "existing-owner",
       "candidateSha256": "ae949ade2b1e197d570707239ac5e11912978d797d0cbd14165833bb35511ac7",
-      "productionBeforeSha256": "9c9b18ead5d894635b068e6ea397f7c305cf3e31d1804a8e181818ed189e5305"
+      "productionBeforeSha256": "9c9b18ead5d894635b068e6ea397f7c305cf3e31d1804a8e181818ed189e5305",
+      "installedSha256": "ae949ade2b1e197d570707239ac5e11912978d797d0cbd14165833bb35511ac7"
     },
     {
       "destination": "emdash2/emdash3_2_sigma_fibre_inclusion.lp",
       "kind": "existing-owner",
       "candidateSha256": "be060f4415613b08acf5f102f64d9b8860539a36920c2235f056b14ccce678bb",
-      "productionBeforeSha256": "6460e03874a236eafa1047aae18c72c6ebb3302bebb9a663b1e58dc75793ea34"
+      "productionBeforeSha256": "6460e03874a236eafa1047aae18c72c6ebb3302bebb9a663b1e58dc75793ea34",
+      "installedSha256": "be060f4415613b08acf5f102f64d9b8860539a36920c2235f056b14ccce678bb"
     },
     {
       "destination": "emdash2/emdash3_2_strict_functor_actions.lp",
       "kind": "existing-owner",
       "candidateSha256": "d33ab2eb8fe39f07babded7bea4986bdfca0ba6fa4ab659f546fdfe414a97e2a",
-      "productionBeforeSha256": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb"
+      "productionBeforeSha256": "3dbb86a33f2584ae7dffdf593913a6a4145fd96397dc3220152e9f4ce5dcbcbb",
+      "installedSha256": "d33ab2eb8fe39f07babded7bea4986bdfca0ba6fa4ab659f546fdfe414a97e2a"
     },
     {
       "destination": "emdash2/emdash3_2_walking_arrow_introduction.lp",
       "kind": "existing-owner",
       "candidateSha256": "99bcbcb14bfab2fac17af1ab6459a33c735ae25d086e75f81e4aa7e33f40e31d",
-      "productionBeforeSha256": "ddabd2cfd843233790116a7880847fe9240aba183298e8b2b62279256adc6b1f"
+      "productionBeforeSha256": "ddabd2cfd843233790116a7880847fe9240aba183298e8b2b62279256adc6b1f",
+      "installedSha256": "99bcbcb14bfab2fac17af1ab6459a33c735ae25d086e75f81e4aa7e33f40e31d"
+    },
+    {
+      "destination": "emdash2/emdash3_2_one_cat_hom_comparison_data.lp",
+      "kind": "existing-owner",
+      "candidateSha256": "206c52c213a9108044a5fa616f71b0d725be98b9ad5b11d8cb64301e36656f98",
+      "productionBeforeSha256": "2f051e2f1c604523505298d667933c2690ebd4cd60ad4e2b04c7e5255d52f668",
+      "installedSha256": "206c52c213a9108044a5fa616f71b0d725be98b9ad5b11d8cb64301e36656f98"
+    },
+    {
+      "destination": "emdash2/examples/section_postcomposition_congruence.lp",
+      "kind": "new-reviewer",
+      "candidateSha256": "bd772ce878f6b94bfc40e65e7105a8b482c3719c14899efe79edc76c1356bf37",
+      "productionBeforeSha256": null,
+      "installedSha256": "bd772ce878f6b94bfc40e65e7105a8b482c3719c14899efe79edc76c1356bf37"
+    },
+    {
+      "destination": "emdash2/examples/product_functor_projection_application.lp",
+      "kind": "new-reviewer",
+      "candidateSha256": "4f8e8982281a265ac3dd9ec0a12b99d054b3d54765fa8f86acbf30a9e2c077e8",
+      "productionBeforeSha256": null,
+      "installedSha256": "4f8e8982281a265ac3dd9ec0a12b99d054b3d54765fa8f86acbf30a9e2c077e8"
+    },
+    {
+      "destination": "emdash2/examples/sigma_introduction_hom_projection.lp",
+      "kind": "new-reviewer",
+      "candidateSha256": "12f3061af88ef86287874833778f350db383681814fa627737657b08971467c6",
+      "productionBeforeSha256": null,
+      "installedSha256": "12f3061af88ef86287874833778f350db383681814fa627737657b08971467c6"
+    },
+    {
+      "destination": "emdash2/examples/native_nerve_mvp_qualification.lp",
+      "kind": "new-reviewer",
+      "candidateSha256": "a0cd9a03db931fa78e7f5c5e4f5324e0b421ac20692b80848fbb13a2720b26f1",
+      "productionBeforeSha256": null,
+      "installedSha256": "a0cd9a03db931fa78e7f5c5e4f5324e0b421ac20692b80848fbb13a2720b26f1",
+      "qualification": "production import aggregate; requires owning check"
     }
   ],
   "remainingPreparation": [
-    "Register theory sources and reviewers after qualification, using measured profiles without changing defaults.",
-    "Place the qualified Sigma owner, section-congruence and product-projection focused controls in their production reviewer owners.",
-    "Preserve the pre-eta execution position of the independent data observations.",
-    "Refresh owning catalogs/health/assumption documentation and run the relevant integration gates."
+    "Review the compiled-cache serialization failure for existing compile-based validation groups.",
+    "Complete source-pin review and broader owning integration/CI gates; do not claim they passed from the MVP source qualifier.",
+    "Retain full raw moving-cell reconstruction, degeneracies and frontend/final integration as full-goal follow-up."
   ],
   "notIncluded": [
     "audit-only drivers, experimental constructors and rejected variations",
     "ignored logs, receipts and compilation artifacts",
     "raw moving-cell diagnostics and degeneracy work deferred beyond the MVP"
+  ],
+  "reviewerPreparation": "emdash2/audits/native_nerve_foundations/mvp_promotion_reviewers/manifest.json",
+  "qualificationReceipts": {
+    "central": "20261117T082111Z-5e71352cc26e493e9ce103a4b9cbbf0b",
+    "mvpAndReviewers": "20261117T084130Z-2c38aa63bb654b4698c58706c8b6df0b",
+    "installedSourceClosure": "20261117T091818Z-c3941f58dafa44a4947de5e424fa6c13"
+  },
+  "productionValidationAttempts": [
+    {
+      "receipt": "20261117T091107Z-7b0c985642d24d53a23b8c9a47e0230b",
+      "target": "emdash3_2.lp",
+      "mode": "check -c",
+      "outcome": "failed",
+      "phase": "compiled object serialization after End checking",
+      "failure": "src/core/sign.ml:198, Sign.unlink.unlink_term, Meta assertion",
+      "wallSeconds": 137.7991568610305,
+      "maxRssKiB": 478080,
+      "timeoutSeconds": 180,
+      "memoryMiB": 2048,
+      "followup": "The MVP group uses guarded fresh source checking; compile-based consumers remain a separate tooling gate."
+    },
+    {
+      "receipt": "20261117T091818Z-c3941f58dafa44a4947de5e424fa6c13",
+      "target": "examples/native_nerve_mvp_qualification.lp",
+      "mode": "fresh source check",
+      "outcome": "passed-fresh",
+      "inputCount": 275,
+      "inputSnapshot": "1fe13cba590ba1b12540c3e0b13742b398e4bc36af3477475e8ff87e9c1dc521",
+      "wallSeconds": 418.8969861109508,
+      "maxRssKiB": 999980,
+      "timeoutSeconds": 900,
+      "memoryMiB": 2048,
+      "compileObject": false
+    }
   ]
 }

@@ -59,8 +59,13 @@ and [follow-up ledger](../docs/EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER.md)
 own qualification and remaining gates. The local book/article revision is
 complete. Native nerve reconstruction is the current continuation under its
 [adaptation plan](../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md);
-its audit candidates are not production promotion. The separate legacy donor
-thread remains paused. Do not resume unrelated homology, spectral, frontend
+the face-indexed MVP sources are installed and source-qualified in this
+worktree under the
+[promotion plan](../docs/EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md). Keep its
+declared structural interfaces distinct from the derived nerve comparisons;
+full raw-action reconstruction, degeneracies and final integration remain open.
+The separate legacy donor thread remains paused. Do not resume unrelated
+homology, spectral, frontend
 or broad health work merely because an older narrative calls it next.
 
 The earlier action-profile integration and its main-integration review remain

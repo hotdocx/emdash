@@ -346,8 +346,10 @@ external naturality evidence when no internal construction owns it.
   correction are installed in the native sources of this worktree. The
   [living foundations plan](./docs/EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
   distinguishes that source qualification from remaining promotion/CI gates.
-  The book/article revision is complete locally; the later Pi/Sigma frontend
-  adaptation and native nerve inverse/comparison work remain open. Historical
+  The book/article revision is complete locally. The face-indexed native nerve
+  MVP is installed and source-qualified in the formal tree; compiled-cache
+  and broader integration gates, full raw-action reconstruction, degeneracies and the later
+  Pi/Sigma frontend adaptation remain open. Historical
   pre-migration Empty diagnostics are not descriptions of the current types,
   and current checks are not a global consistency certificate.
 - The text adapter is not a parser for every notation in the book or for

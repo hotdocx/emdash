@@ -115,6 +115,38 @@ rule @fapp1_fapp0
   ↪ @gray_transf_standard_square
       $B $C $F $G $L $x $y $g;
 
+// Whole endpoint projections of the existing graph constructor. These are
+// structural graph beta comparisons, not consequences of point agreement.
+// Total opposite uses its actual stable R/T heads after normalization.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@CoAbove2_func _ _ (@Op_func _ _ (@Sigma_proj1_func _ _)))
+    (@gray_transf_graph_func _ _ $F _ _)
+  ≡ $observed ↪ [ $F ≡ $observed ];
+
+// Keep the actual displayed target projection and its strict coefficient
+// duality. The input graph transformation L itself remains default lax.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _
+      (@CoAbove2_func _ _ (@Op_func _ _ (@Product_projR_func _ _)))
+      (@CoAbove2_func _ _ (@Op_func _ _ (@sigma_map_func _ _ _
+        (@strict_transfor _ _ _ _
+          (@TotalOp_funcd _ _ _ (@sigma_proj1_family_funcd _ _ _)))))))
+    (@gray_transf_graph_func _ _ _ $G _)
+  ≡ $observed ↪ [ $G ≡ $observed ];
+
+// Whole graph construction commutes with strict parameter reindexing.
+// Both classified carriers and both endpoint maps remain residual obligations;
+// this does not equate arbitrary graph inputs or assert native reconstruction.
+unif_rule @comp_fapp0 Cat_cat $A $B _
+    (@gray_transf_graph_func $B $C $F $G $L) $H
+  ≡ @gray_transf_graph_func $A0 $C0 $F0 $G0 $L0
+  ↪ [ $A0 ≡ $A; $C0 ≡ $C;
+      $F0 ≡ @comp_cat_fapp0 $A $B $C $F $H;
+      $G0 ≡ @comp_cat_fapp0 $A $B $C $G $H;
+      @lax_transfor $A0 $C0 $F0 $G0 $L0
+        ≡ @fapp0 _ _ (@comp_cat_con_fapp1_func $A $B $C $H $F $G)
+            (@lax_transfor $B $C $F $G $L) ];
+
 // Public object observation, retained as the graph functor's ordinary action.
 symbol gray_transf_graph_obj
   [B C : Cat]

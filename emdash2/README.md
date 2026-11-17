@@ -28,9 +28,13 @@ current dependent-Hom interface.
 The migration and the scoped Pi/Sigma profile correction are installed in
 this worktree's native source. The local book/article revision is complete.
 The original frontend migration was accepted before the later Pi/Sigma
-change, which has separate remaining frontend adaptation. Native nerve
-reconstruction is the active continuation; isolated audit candidates are not
-production promotion or completed inverse/equivalence results. See the
+change, which has separate remaining frontend adaptation. The face-indexed
+native nerve MVP is installed through `emdash3_2_native_nerve_mvp.lp`:
+whole semicubical and augmented semisimplicial comparisons, retained inverse
+data, face action and Cartesian coefficient variation. These results use the
+selected structural core interfaces. Production source qualification passes;
+compiled-cache/final integration, full raw-action reconstruction and
+degeneracies remain open. See the
 [living plan](../docs/EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md) and
 [current mathematical account](reports/EMDASH_FOUNDATIONS.md).
 
@@ -302,7 +306,12 @@ The direct Yoneda object slice additionally sends a native cube to its coherent
 face family and evaluates at the identity face; the beta is the existing whole
 nerve identity path, not a full eta equivalence. The independent Gray decoder
 above supplies the geometric/computadic object reading. These are complementary
-adequacy statements, not an asserted equivalence of mapping categories.
+adequacy statements; they do not alone establish a mapping-category equivalence.
+The newer `emdash3_2_native_nerve_mvp.lp` entry supplies whole native/geometric
+comparisons over the common face indices, including coefficient variation and
+both inverse laws. The [promotion plan](../docs/EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md)
+records its explicit core assumptions, current qualification and remaining
+degeneracy/raw-action boundaries.
 
 The inherited path-cubical specialization now supplies structured squares,
 fill sections, recursive face addresses and variable open-box data over

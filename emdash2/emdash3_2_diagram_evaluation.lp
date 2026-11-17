@@ -18,6 +18,36 @@ rule Hom_cat (EvenDual_cat $A) $x $y ↪ OddDual_cat (Hom_cat $A $x $y);
 rule @id (OddDual_cat $A) $x ↪ @id $A $x;
 rule @id (EvenDual_cat $A) $x ↪ @id $A $x;
 
+// Total reversal commutes with the alternating dualities. These are
+// structural whole-presentation comparisons; no object-level identification.
+unif_rule OddDual_cat (CoAbove2_cat (Op_cat $A))
+  ≡ CoAbove2_cat (Op_cat (OddDual_cat $B)) ↪ [ $A ≡ $B ];
+unif_rule EvenDual_cat (CoAbove2_cat (Op_cat $A))
+  ≡ CoAbove2_cat (Op_cat (EvenDual_cat $B)) ↪ [ $A ≡ $B ];
+
+// Derived cancellation of commuting total and alternating dualities.
+// Check the proof before installing its elaboration view: the existing
+// commuting comparison and total involution suffice, with no new axiom.
+symbol native_total_odd_commutation_path (A : Cat)
+ : τ (@= (Obj Cat_cat) (OddDual_cat (TotalOp_cat A)) (TotalOp_cat (OddDual_cat A)))
+≔ @eq_refl _ _;
+symbol native_total_odd_cancellation_path (A : Cat)
+ : τ (@= (Obj Cat_cat) (TotalOp_cat (OddDual_cat (TotalOp_cat A))) (OddDual_cat A))
+≔ @eq_ap (Obj Cat_cat) (Obj Cat_cat) (λ B : Cat, TotalOp_cat B)
+    (OddDual_cat (TotalOp_cat A)) (TotalOp_cat (OddDual_cat A))
+    (native_total_odd_commutation_path A);
+
+// Proof-time closure of precisely that derived two-step comparison.
+unif_rule CoAbove2_cat (Op_cat (OddDual_cat (CoAbove2_cat (Op_cat $A))))
+ ≡ OddDual_cat $B ↪ [ $A ≡ $B ];
+
+assert [A : Cat] ⊢
+ @eq_refl (Obj Cat_cat) (TotalOp_cat (OddDual_cat (TotalOp_cat A)))
+ : τ (@= (Obj Cat_cat) (TotalOp_cat (OddDual_cat (TotalOp_cat A))) (OddDual_cat A));
+assertnot [A B : Cat] ⊢
+ @eq_refl (Obj Cat_cat) (TotalOp_cat (OddDual_cat (TotalOp_cat A)))
+ : τ (@= (Obj Cat_cat) (TotalOp_cat (OddDual_cat (TotalOp_cat A))) (OddDual_cat B));
+
 // Strict-functor identity after the source identity has lost its dual tag.
 // These are the alternating-duality counterparts of the existing T/R joins.
 // lhs-audit: keep 1 -- the Odd source determines the erased identity's actual category.
@@ -76,6 +106,13 @@ injective symbol OddDual_func [A B : Cat] (F : τ (Functor A B))
   : τ (Functor (OddDual_cat A) (OddDual_cat B));
 injective symbol EvenDual_func [A B : Cat] (F : τ (Functor A B))
   : τ (Functor (EvenDual_cat A) (EvenDual_cat B));
+// Alternating dualities preserve the actual constant functor and its point.
+// Paired clauses keep the recursive whole Hom projections aligned.
+rule @OddDual_func _ _ (@Const_func $A $B $b)
+  ↪ @Const_func (OddDual_cat $A) (OddDual_cat $B) $b;
+rule @EvenDual_func _ _ (@Const_func $A $B $b)
+  ↪ @Const_func (EvenDual_cat $A) (EvenDual_cat $B) $b;
+
 rule @OddDual_func _ _ (@OddDual_func _ _ $F) ↪ $F;
 rule @EvenDual_func _ _ (@EvenDual_func _ _ $F) ↪ $F;
 rule @fapp0 _ _ (@OddDual_func $A $B $F) $x ↪ @fapp0 $A $B $F $x;
@@ -118,6 +155,15 @@ unif_rule
   ↪ [ $A1 ≡ $A; $a ≡ @fapp0 $B $A $F $Y;
       $b ≡ @fapp0 $B $A $F $X; $c ≡ $W; $g1 ≡ $g;
       $p1 ≡ @fapp1_fapp0 $B $A $F $Y $X $p ];
+
+// The same commuting presentations on an actual strict functor. Retain
+// the functor and both endpoints; no inverse is inferred from its action.
+unif_rule @OddDual_func _ _ (@CoAbove2_func _ _ (@Op_func $A $B $F))
+  ≡ @CoAbove2_func _ _ (@Op_func _ _ (@OddDual_func $A0 $B0 $G))
+  ↪ [ $A0 ≡ $A; $B0 ≡ $B; $G ≡ $F ];
+unif_rule @EvenDual_func _ _ (@CoAbove2_func _ _ (@Op_func $A $B $F))
+  ≡ @CoAbove2_func _ _ (@Op_func _ _ (@EvenDual_func $A0 $B0 $G))
+  ↪ [ $A0 ≡ $A; $B0 ≡ $B; $G ≡ $F ];
 
 // Opposite transformation profile, using the conventional omega-lax Hom.
 // Objects encode F by OddDual_func(F); no object-classifier identification.
@@ -240,6 +286,26 @@ symbol oplax_precomp_func [A B C : Cat] (D : τ (Functor A B))
     (Functor_cat (OddDual_cat A) (OddDual_cat C))
     (@comp_cat_con_func (OddDual_cat A) (OddDual_cat B) (OddDual_cat C)
       (@OddDual_func A B D));
+
+// Structural whole target-naturality of mixed evaluation for a strict F.
+// Use the actual OddDual/pre/postcomposition heads, retain every map, and
+// keep both evaluation profiles. This is not Cartesian exchange on lax maps.
+unif_rule
+  @comp_fapp0 Cat_cat _ _ _
+    (@OddDual_func _ _
+      (@hom_postcomp_func Cat_cat Cat_cat (@id Cat_cat Cat_cat) $P $U $V
+        (@OddDual_func $A $B $F)))
+    (@diagram_evaluation_func $S $A)
+  ≡ @comp_fapp0 Cat_cat _ _ _
+      (@OddDual_func _ _
+        (@hom_precomp_along_func Cat_cat Cat_cat (@id Cat_cat Cat_cat) $Q $R $W
+          (@OddDual_func _ _
+            (@hom_postcomp_func Cat_cat Cat_cat (@id Cat_cat Cat_cat) $S0 $A0 $B0 $F0))))
+      (@diagram_evaluation_func $S1 $B1)
+  ↪ [ $S0 ≡ $S; $A0 ≡ $A; $B0 ≡ $B; $F0 ≡ $F; $S1 ≡ $S; $B1 ≡ $B;
+      $P ≡ OddDual_cat (Functor_cat $S $A); $U ≡ OddDual_cat $A; $V ≡ OddDual_cat $B;
+      $Q ≡ OddDual_cat $B; $R ≡ OddDual_cat (Functor_cat $S $A);
+      $W ≡ OddDual_cat (Functor_cat $S $B) ];
 
 // Whole shape evaluation of a parameterized family; no pointwise assembly.
 symbol diagram_family_shape_func [K I C : Cat]

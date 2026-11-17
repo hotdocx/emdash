@@ -63,19 +63,15 @@ unif_rule @fapp1_fapp0 _ _ (@Pullback_catd_func $A $B $F) $E0 _
 // Project canonical total base change on a section. The prewhiskering is the
 // existing Cartesian Hom-action of sigma_pullback_coeff_transf; F survives
 // as its total-dual base action and in the reindexed source family.
-unif_rule @section_postcomp_sec $K _ _
-    (@strict_transfor _ _ _ _
-      (@TotalOp_funcd $L _ _ (@sigma_proj1_family_funcd $L $B $H)))
-    (@section_postcomp_sec $K _ _
-      (@strict_transfor _ _ _ _
+unif_rule @comp_fapp0 (Catd_cat $K) (@Const_catd $K Terminal_cat) _ _ (@strict_transfor _ _ _ _
+      (@TotalOp_funcd $L _ _ (@sigma_proj1_family_funcd $L $B $H))) (@comp_fapp0 (Catd_cat $K) (@Const_catd $K Terminal_cat) _ _ (@strict_transfor _ _ _ _
         (@TotalOp_funcd $L _ _
           (@hom_precomp_along_fapp1_fapp0 Cat_cart Cat_cart (@id Cat_cat Cat_cart)
             Cat_cart $L (Functor_cart_cat $B Cat_cart) $H _ _
             (@sigma_pullback_coeff_transf $A $B $F)))) $s)
   ≡ @comp_fapp0 Cat_cat _ _ _
     (@CoAbove2_func _ _ (@Op_func _ _ $F0))
-    (@section_postcomp_sec $K0 _ _
-      (@strict_transfor _ _ _ _
+    (@comp_fapp0 (Catd_cat $K0) (@Const_catd $K0 Terminal_cat) _ _ (@strict_transfor _ _ _ _
         (@TotalOp_funcd $L0 _ _ (@sigma_proj1_family_funcd $L0 $A0 $H0))) $s0)
   ↪ [ $K ≡ CoAbove2_cat $L; $K0 ≡ $K; $L0 ≡ $L; $A0 ≡ $A;
       $F0 ≡ $F; $s0 ≡ $s;
@@ -84,24 +80,18 @@ unif_rule @section_postcomp_sec $K _ _
 
 // Sigma of the actual strict parameter map preserves the inner base. Its
 // displayed components can still be lax; U is not assumed to be an identity.
-unif_rule @section_postcomp_sec $K _ _
-    (@strict_transfor _ _ _ _
-      (@TotalOp_funcd $L _ _ (@sigma_proj1_family_funcd $L $A $D)))
-    (@section_postcomp_sec $K _ _
-      (@strict_transfor _ _ _ _
+unif_rule @comp_fapp0 (Catd_cat $K) (@Const_catd $K Terminal_cat) _ _ (@strict_transfor _ _ _ _
+      (@TotalOp_funcd $L _ _ (@sigma_proj1_family_funcd $L $A $D))) (@comp_fapp0 (Catd_cat $K) (@Const_catd $K Terminal_cat) _ _ (@strict_transfor _ _ _ _
         (@TotalOp_funcd $L _ _ (@Sigma_parameter_funcd $L $A $E $D _))) $s)
-  ≡ @section_postcomp_sec $K0 _ _
-    (@strict_transfor _ _ _ _
+  ≡ @comp_fapp0 (Catd_cat $K0) (@Const_catd $K0 Terminal_cat) _ _ (@strict_transfor _ _ _ _
       (@TotalOp_funcd $L0 _ _ (@sigma_proj1_family_funcd $L0 $A0 $E0))) $s0
   ↪ [ $K ≡ CoAbove2_cat $L; $K0 ≡ $K; $L0 ≡ $L; $A0 ≡ $A;
       $E0 ≡ $E; $s0 ≡ $s ];
 
 // The original identity graph projects to its whole identity base functor.
-unif_rule @section_postcomp_sec _ _ _
-    (@strict_transfor _ _ _ _
+unif_rule @comp_fapp0 (Catd_cat _) (@Const_catd _ Terminal_cat) _ _ (@strict_transfor _ _ _ _
       (@TotalOp_funcd _ _ _
-        (@sigma_proj1_family_funcd _ $K (@hom_int $K $K (@id Cat_cat $K)))))
-    (@hom_identity_graph_sec $K)
+        (@sigma_proj1_family_funcd _ $K (@hom_int $K $K (@id Cat_cat $K))))) (@hom_identity_graph_sec $K)
   ≡ @id Cat_cat (CoAbove2_cat (Op_cat $K))
   ↪ [ tt ≡ tt ];
 

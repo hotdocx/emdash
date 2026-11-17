@@ -53,10 +53,11 @@ symbol JoinCrossCompatibility
     (@join_map_extend_cross A B C d);
 
 // Propositional whole cross beta for join elimination.
-constant symbol join_map_extend_cross_beta
+symbol join_map_extend_cross_beta
   [A B C : Cat]
   (d : τ (@JoinMapObjectData A B C))
-  : τ (@JoinCrossCompatibility A B C d);
+  : τ (@JoinCrossCompatibility A B C d)
+≔ @eq_refl _ _;
 
 // Equality-induced whole directed cell between the two cross transfors.
 symbol join_map_extend_cross_cell

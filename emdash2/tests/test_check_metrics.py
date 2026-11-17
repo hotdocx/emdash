@@ -450,8 +450,10 @@ class TargetDeadlineTests(unittest.TestCase):
         from scripts import check_metrics as metrics
         from scripts.run_lambdapi import execution_settings
         for target, override, expected in [
-            ("emdash3_2.lp", {}, 90_000),
-            ("emdash3_2_checks.lp", {}, 180_000),
+            ("ordinary.lp", {}, 90_000),
+            ("emdash3_2.lp", {}, 180_000),
+            ("emdash3_2_checks.lp", {}, 1_500_000),
+            ("examples/native_nerve_mvp_qualification.lp", {}, 900_000),
             ("emdash3_2_checks.lp", {"EMDASH_LP_TIMEOUT": "240s"}, 240_000),
         ]:
             with self.subTest(target=target, override=override), patch.dict(os.environ, override, clear=True), patch("scripts.check_metrics.subprocess.run") as run:

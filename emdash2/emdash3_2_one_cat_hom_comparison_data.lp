@@ -276,34 +276,39 @@ protected symbol hom_comparison_admitted_hom_action_component_path [I C : Cat]
           (@profmap_internal_hom_action I C F G r))))
     (@hom_comparison_prof_hom_action_component_path I C I1 C1 F G r x);
 
+// The reconstructed component is the original identity image r_x,x(id_x).
+protected symbol hom_comparison_reconstruction_component_path [A C : Cat] (A1 : τ (IsNCat (cat_succ cat_zero) A))
+ (C1 : τ (IsNCat (cat_succ cat_zero) C)) (F G : τ (Functor A C))
+ (r : τ (@ProfMap A A (@Unit_prof A) (@Hom_prof_along A A C F G))) (x : τ (Obj A))
+ : τ (@= (Hom C (@fapp0 A C F x) (@fapp0 A C G x)) (@tapp0_fapp0 A C F G x (@one_cat_transf_from_hom_action A C C1 F G (@profmap_internal_hom_action A C F G r))) (@fapp0 (Hom_cat A x x) (Hom_cat C (@fapp0 A C F x) (@fapp0 A C G x)) (@tapp0_fapp0 (Product_cat (Op_cat A) A) Cat_cart (@Unit_prof A) (@Hom_prof_along A A C F G) (@Product_pair (Op_cat A) A x x) r) (@id A x)))
+≔ @eq_ap (Functor (Hom_cat A x x) (Hom_cat C (@fapp0 A C F x) (@fapp0 A C G x))) (Hom C (@fapp0 A C F x) (@fapp0 A C G x))
+   (λ p : τ (Functor (Hom_cat A x x) (Hom_cat C (@fapp0 A C F x) (@fapp0 A C G x))),
+      @fapp0 (Hom_cat A x x) (Hom_cat C (@fapp0 A C F x) (@fapp0 A C G x)) p (@id A x))
+   (@tapp0_fapp0 A Cat_cart (@hom_ A A (@id_func A) x)
+   (@hom_ C A G (@fapp0 A C F x)) x
+   (@tapp0_fapp0 (Op_cat A) (@Catd_cat A) (@hom_int_view A A (@id_func A))
+     (@comp_cat_fapp0 (Op_cat A) (Op_cat C) (@Catd_cat A)
+       (@hom_int_view C A G) (@Op_func A C F)) x (@strict_transfor (Op_cat A) (Catd_cat A)
+        (one_cat_hom_action_source A) (@one_cat_hom_action_target A C F G)
+        (@one_cat_hom_action_cart A C C1 F G (@profmap_internal_hom_action A C F G r))))) (@tapp0_fapp0 (Product_cat (Op_cat A) A) Cat_cart (@Unit_prof A) (@Hom_prof_along A A C F G) (@Product_pair (Op_cat A) A x x) r) (@hom_comparison_admitted_hom_action_component_path A C A1 C1 F G r x);
+
+
 symbol one_cat_hom_comparison_unit_component_path [A B : Cat] (A1 : τ (IsNCat (cat_succ cat_zero) A))
  (B1 : τ (IsNCat (cat_succ cat_zero) B)) (F : τ (Functor A B)) (G : τ (Functor B A))
  (i : τ (@ProfComparison A B (@Hom_prof_along A B B F (@id_func B)) (@Hom_prof_along A B A (@id_func A) G))) (x : τ (Obj A))
  : τ (@= (Hom A (@fapp0 A A (@id_func A) x) (@fapp0 A A (@comp_cat_fapp0 A B A G F) x)) (@tapp0_fapp0 A A (@id_func A) (@comp_cat_fapp0 A B A G F) x (@one_cat_hom_comparison_unit A B A1 B1 F G i)) (@fapp0 _ _ (@tapp0_fapp0 (Product_cat (Op_cat A) B) Cat_cart (@Hom_prof_along A B B F (@id_func B)) (@Hom_prof_along A B A (@id_func A) G) (@Product_pair (Op_cat A) B x (@fapp0 A B F x)) (@defiso_to (Prof_cat A B) (@Hom_prof_along A B B F (@id_func B)) (@Hom_prof_along A B A (@id_func A) G) i)) (@id B (@fapp0 A B F x))))
-≔ @eq_ap (Functor (Hom_cat A x x) (Hom_cat A (@fapp0 A A (@id_func A) x) (@fapp0 A A (@comp_cat_fapp0 A B A G F) x))) (Hom A (@fapp0 A A (@id_func A) x) (@fapp0 A A (@comp_cat_fapp0 A B A G F) x))
-   (λ q : τ (Functor (Hom_cat A x x) (Hom_cat A (@fapp0 A A (@id_func A) x) (@fapp0 A A (@comp_cat_fapp0 A B A G F) x))), @fapp0 (Hom_cat A x x) (Hom_cat A (@fapp0 A A (@id_func A) x) (@fapp0 A A (@comp_cat_fapp0 A B A G F) x)) q (@id A x))
-   (@tapp0_fapp0 A Cat_cart (@hom_ A A (@id_func A) x)
-   (@hom_ A A (@comp_cat_fapp0 A B A G F) (@fapp0 A A (@id_func A) x)) x
-   (@tapp0_fapp0 (Op_cat A) (@Catd_cat A) (@hom_int_view A A (@id_func A))
-     (@comp_cat_fapp0 (Op_cat A) (Op_cat A) (@Catd_cat A)
-       (@hom_int_view A A (@comp_cat_fapp0 A B A G F)) (@Op_func A A (@id_func A))) x (@strict_transfor (Op_cat A) (Catd_cat A)
-        (one_cat_hom_action_source A) (@one_cat_hom_action_target A A (@id_func A) (@comp_cat_fapp0 A B A G F))
-        (@one_cat_hom_action_cart A A A1 (@id_func A) (@comp_cat_fapp0 A B A G F) (@profmap_internal_hom_action A A (@id_func A) (@comp_cat_fapp0 A B A G F) (@hom_comparison_unit_profmap A B F G i)))))) (@tapp0_fapp0 (Product_cat (Op_cat A) A) Cat_cart (@Unit_prof A) (@Hom_prof_along A A A (@id_func A) (@comp_cat_fapp0 A B A G F)) (@Product_pair (Op_cat A) A x x) (@hom_comparison_unit_profmap A B F G i)) (@hom_comparison_admitted_hom_action_component_path A A A1 A1 (@id_func A) (@comp_cat_fapp0 A B A G F) (@hom_comparison_unit_profmap A B F G i) x);
+≔ @hom_comparison_reconstruction_component_path A A A1 A1
+    (@id_func A) (@comp_cat_fapp0 A B A G F)
+    (@hom_comparison_unit_profmap A B F G i) x;
 
 // Ordinary law ε_b=Φ⁻¹_Gb,b(id_Gb), retaining the actual whole ε.
 symbol one_cat_hom_comparison_counit_component_path [A B : Cat] (A1 : τ (IsNCat (cat_succ cat_zero) A))
  (B1 : τ (IsNCat (cat_succ cat_zero) B)) (F : τ (Functor A B)) (G : τ (Functor B A))
  (i : τ (@ProfComparison A B (@Hom_prof_along A B B F (@id_func B)) (@Hom_prof_along A B A (@id_func A) G))) (x : τ (Obj B))
  : τ (@= (Hom B (@fapp0 B B (@comp_cat_fapp0 B A B F G) x) (@fapp0 B B (@id_func B) x)) (@tapp0_fapp0 B B (@comp_cat_fapp0 B A B F G) (@id_func B) x (@one_cat_hom_comparison_counit A B A1 B1 F G i)) (@fapp0 _ _ (@tapp0_fapp0 (Product_cat (Op_cat A) B) Cat_cart (@Hom_prof_along A B A (@id_func A) G) (@Hom_prof_along A B B F (@id_func B)) (@Product_pair (Op_cat A) B (@fapp0 B A G x) x) (@defiso_from (Prof_cat A B) (@Hom_prof_along A B B F (@id_func B)) (@Hom_prof_along A B A (@id_func A) G) i)) (@id A (@fapp0 B A G x))))
-≔ @eq_ap (Functor (Hom_cat B x x) (Hom_cat B (@fapp0 B B (@comp_cat_fapp0 B A B F G) x) (@fapp0 B B (@id_func B) x))) (Hom B (@fapp0 B B (@comp_cat_fapp0 B A B F G) x) (@fapp0 B B (@id_func B) x))
-   (λ q : τ (Functor (Hom_cat B x x) (Hom_cat B (@fapp0 B B (@comp_cat_fapp0 B A B F G) x) (@fapp0 B B (@id_func B) x))), @fapp0 (Hom_cat B x x) (Hom_cat B (@fapp0 B B (@comp_cat_fapp0 B A B F G) x) (@fapp0 B B (@id_func B) x)) q (@id B x))
-   (@tapp0_fapp0 B Cat_cart (@hom_ B B (@id_func B) x)
-   (@hom_ B B (@id_func B) (@fapp0 B B (@comp_cat_fapp0 B A B F G) x)) x
-   (@tapp0_fapp0 (Op_cat B) (@Catd_cat B) (@hom_int_view B B (@id_func B))
-     (@comp_cat_fapp0 (Op_cat B) (Op_cat B) (@Catd_cat B)
-       (@hom_int_view B B (@id_func B)) (@Op_func B B (@comp_cat_fapp0 B A B F G))) x (@strict_transfor (Op_cat B) (Catd_cat B)
-        (one_cat_hom_action_source B) (@one_cat_hom_action_target B B (@comp_cat_fapp0 B A B F G) (@id_func B))
-        (@one_cat_hom_action_cart B B B1 (@comp_cat_fapp0 B A B F G) (@id_func B) (@profmap_internal_hom_action B B (@comp_cat_fapp0 B A B F G) (@id_func B) (@hom_comparison_counit_profmap A B F G i)))))) (@tapp0_fapp0 (Product_cat (Op_cat B) B) Cat_cart (@Unit_prof B) (@Hom_prof_along B B B (@comp_cat_fapp0 B A B F G) (@id_func B)) (@Product_pair (Op_cat B) B x x) (@hom_comparison_counit_profmap A B F G i)) (@hom_comparison_admitted_hom_action_component_path B B B1 B1 (@comp_cat_fapp0 B A B F G) (@id_func B) (@hom_comparison_counit_profmap A B F G i) x);
+≔ @hom_comparison_reconstruction_component_path B B B1 B1
+    (@comp_cat_fapp0 B A B F G) (@id_func B)
+    (@hom_comparison_counit_profmap A B F G i) x;
 
 // Project the original displayed naturality cell over (id_x,f).
 protected symbol hom_comparison_prof_cov_cell [A C : Cat] (F G : τ (Functor A C))
@@ -393,22 +398,6 @@ protected symbol hom_comparison_transf_post_path [A C : Cat] (C1 : τ (IsNCat (c
      (@fapp1_fapp0 A C G x y f) (@tapp0_fapp0 A C F G x eta))
    (@tapp1_fapp0 A C F G x y eta f))
 ≔ @hom_comparison_transf_post_comp_path A C C1 F G eta x x y f (@id A x);
-
-// The reconstructed component is the original identity image r_x,x(id_x).
-protected symbol hom_comparison_reconstruction_component_path [A C : Cat] (A1 : τ (IsNCat (cat_succ cat_zero) A))
- (C1 : τ (IsNCat (cat_succ cat_zero) C)) (F G : τ (Functor A C))
- (r : τ (@ProfMap A A (@Unit_prof A) (@Hom_prof_along A A C F G))) (x : τ (Obj A))
- : τ (@= (Hom C (@fapp0 A C F x) (@fapp0 A C G x)) (@tapp0_fapp0 A C F G x (@one_cat_transf_from_hom_action A C C1 F G (@profmap_internal_hom_action A C F G r))) (@fapp0 (Hom_cat A x x) (Hom_cat C (@fapp0 A C F x) (@fapp0 A C G x)) (@tapp0_fapp0 (Product_cat (Op_cat A) A) Cat_cart (@Unit_prof A) (@Hom_prof_along A A C F G) (@Product_pair (Op_cat A) A x x) r) (@id A x)))
-≔ @eq_ap (Functor (Hom_cat A x x) (Hom_cat C (@fapp0 A C F x) (@fapp0 A C G x))) (Hom C (@fapp0 A C F x) (@fapp0 A C G x))
-   (λ p : τ (Functor (Hom_cat A x x) (Hom_cat C (@fapp0 A C F x) (@fapp0 A C G x))),
-      @fapp0 (Hom_cat A x x) (Hom_cat C (@fapp0 A C F x) (@fapp0 A C G x)) p (@id A x))
-   (@tapp0_fapp0 A Cat_cart (@hom_ A A (@id_func A) x)
-   (@hom_ C A G (@fapp0 A C F x)) x
-   (@tapp0_fapp0 (Op_cat A) (@Catd_cat A) (@hom_int_view A A (@id_func A))
-     (@comp_cat_fapp0 (Op_cat A) (Op_cat C) (@Catd_cat A)
-       (@hom_int_view C A G) (@Op_func A C F)) x (@strict_transfor (Op_cat A) (Catd_cat A)
-        (one_cat_hom_action_source A) (@one_cat_hom_action_target A C F G)
-        (@one_cat_hom_action_cart A C C1 F G (@profmap_internal_hom_action A C F G r))))) (@tapp0_fapp0 (Product_cat (Op_cat A) A) Cat_cart (@Unit_prof A) (@Hom_prof_along A A C F G) (@Product_pair (Op_cat A) A x x) r) (@hom_comparison_admitted_hom_action_component_path A C A1 C1 F G r x);
 
 // The reconstructed whole α retains the original nonidentity action: α[f]=r_x,y(f).
 symbol one_cat_profmap_reconstruction_action_path [A C : Cat] (A1 : τ (IsNCat (cat_succ cat_zero) A))

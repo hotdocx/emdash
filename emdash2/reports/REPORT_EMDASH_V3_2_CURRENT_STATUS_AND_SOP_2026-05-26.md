@@ -30,8 +30,16 @@ that inherited comparison. The original frontend migration was accepted at
 adaptation began at `e8ffc4d0`. The later native correction `bc37e5fc` created
 new frontend adaptation work; it does not make the original accepted tranche
 unfinished. Book and overview are locally revised at 0.10.2-dev and 0.4.2-dev.
-Native nerve reconstruction is now active; broad health/final integration
-and the affected frontend repair are separate remaining obligations.
+Native nerve reconstruction is active. The face-indexed MVP is now installed
+through `emdash3_2_native_nerve_mvp.lp`: whole semicubical and augmented
+semisimplicial native/geometric comparisons, actual inverse data, face/index-Hom
+laws and Cartesian coefficient variation. Candidate central and combined
+MVP/reviewer scopes passed before installation, and the complete 275-input
+production source qualifier now passes. Compiled-cache qualification,
+broader integration and the affected frontend repair remain open; the
+[promotion plan](../../docs/EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md) owns that
+boundary. Full raw moving-cell reconstruction and degeneracies remain required
+follow-up rather than completed MVP claims.
 
 The strict-functor/corrected-duality migration is now installed in this
 worktree's active Lambdapi sources. The [living plan](../../docs/EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
@@ -1123,9 +1131,24 @@ migration is implied by that review.
   whole arbitrary-`p,n` decoder from representable face codes to native
   restriction functors. The existing nerve-action path reaches the computing
   `{L,R,*}` action and another Hom action remains. `emdash3_2_cubical.lp` is
-  the rule-free import facade for the resulting layer. Degeneracies,
-  connections, Kan operations, and Gray/parameterized-hom comparisons remain
-  future work.
+  the rule-free import facade for the resulting layer. The newer MVP entry
+  below supplies selected geometric/native comparisons. Degeneracies,
+  connections, Kan operations and broader tensor coherence remain open.
+- `emdash3_2_native_nerve_mvp.lp`: whole face-indexed semicubical and augmented
+  semisimplicial comparison entry. Its 16 export roots retain independent
+  dimensional inverses, face-word laws, complete index-Hom comparisons and
+  coefficient action, as well as the final inverse packages. The coefficient
+  universe is `Cat_cart`; family targets are the Cartesian mapping categories
+  on `Op_cat SemiCubePlus_cat` and `Op_cat SemiDeltaPlus_cat`.
+  `emdash3_2_native_cube_indexed_coefficient_inverse.lp` and
+  `emdash3_2_native_indexed_coefficient_inverse.lp` own the final
+  `OmegaEquivAlong` and `IsoEvidence` packages. Native-arrow η, biclosure,
+  join/coslice universality and profiled inverse assembly remain explicit
+  structural boundaries. The [promotion inventory](../../docs/EMDASH_NATIVE_NERVE_MVP_PROMOTION_MANIFEST.json)
+  maps the installed source set; `examples/native_nerve_mvp_qualification.lp`
+  orders the independent data checks before native-arrow η and checks the
+  public interfaces. Its production source check passes; compiled-cache and
+  broader integration gates remain open.
 - `emdash3_2_truncation_reflector.lp`: classified computational homotopy-
   truncation reflector. It realizes `NType_cat(n)` through the existing
   `TruncGrpdU(n)` retained-evidence package, supplies point-computing
@@ -1450,7 +1473,7 @@ refresh does not assert fresh checking of every registered target.
 The foundations migration ledger records the installed source and the scopes
 of the library, reviewer and central checks. The Pi/Sigma correction has its
 own installed-source record. The accepted frontend tranche, completed local
-book/article revision, and active native-nerve candidates have separate
+book/article revision, and installed native-nerve MVP have separate
 receipts. Earlier LES/snake and consolidation snapshots remain valid evidence
 for their pinned sources; they are not today's aggregate totals. Preserve
 source/resource identities and the remaining final-integration gates.

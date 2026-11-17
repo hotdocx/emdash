@@ -1,13 +1,14 @@
 # Product projection and composition application
 
 Date: 2026-11-17 UTC
-Status: object comparison clears; composite-source curry comparison remains in counit proof
+Status: complete Hom-comparison, central and combined MVP/reviewer candidates pass; selected repairs installed
 Parent: [qualified comma/section corrections](../mvp_comma_rule_interaction/README.md)
 Plan: [MVP promotion](../../../../docs/EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md)
 Evidence: [exact receipts and inputs](verification.json)
 
-The corrected core checks the complete comma owner and the full nerve MVP.
-Its remaining existing-library gate is an object-action comparison inside
+The selected correction clears the complete comma owner, central diagnostic
+and full nerve MVP. The existing-library failure investigated here was an
+object-action comparison inside
 `one_cat_hom_comparison_unit_component_path`. The term has projected a
 product-valued composite functor before applying it. Its expected endpoint
 uses application before projection.
@@ -60,8 +61,8 @@ passes in **121.079s / 478,288 KiB at 180s/2GiB**, receipt
 `20261117T070712Z-be727e9479994f39bb9bb1859a89aa40`. Its runtime normal form
 still retains the projected composite. The general target is constrained to
 the same computed object; it is not an unconstrained equality conclusion.
-Production remains unchanged. The central results below concern this version;
-the 273-input MVP still needs replay on this newer core.
+This historical intermediate version was not promoted by that focused check
+alone. The final combined qualification and installation are recorded below.
 
 The 900-second central run completed 105 dependency modules without reporting
 a typing failure, then timed out during a later import. The first large
@@ -79,6 +80,20 @@ lemma is being staged before unit/counit specialization on this corrected core;
 its earlier attempt was blocked before this point by the object comparison.
 No operational definition, public statement or rule in that library module
 changes in the staging candidate.
+
+The restaged 50-input Hom-comparison owner **passes in 470.029s /
+1,333,364 KiB at 900s/2GiB**, receipt
+`20261117T080814Z-245a886674e844fd9776ea1aca87a258`. The existing general
+component proof is reused before specialization; the unit/counit statements,
+operational constructions and all rules in that module are unchanged. The
+complete central diagnostic then passes on that combined candidate: 140
+inputs, 1077.327s / 2,617,480 KiB, receipt
+`20261117T082111Z-5e71352cc26e493e9ce103a4b9cbbf0b`. The complete MVP plus
+prepared production reviewers also passes: 277 inputs, 433.895s /
+1,000,508 KiB, receipt
+`20261117T084130Z-2c38aa63bb654b4698c58706c8b6df0b`. Both have subject
+reduction and warnings enabled. The qualified repairs are installed; the
+promotion plan records production-location validation and final integration.
 
 ## Replay
 
@@ -106,9 +121,14 @@ the measured per-target resource bounds.
 | `consumer-object` | Original Hom-comparison owner with general object-target view; pending. |
 | `mvp-object` | Full nerve interaction scope with general object-target view; pending. |
 | `central-object` | 900s timeout; 1,500s retry reaches a finite composite-source curry comparison in the counit proof. |
-| `proof-stage-object` | Existing generic component lemma staged on the corrected core; direct owner check pending. |
-| `proof-stage-central` | The same staging in the full central diagnostic; pending. |
+| `proof-stage-object` | Complete 50-input Hom-comparison owner passes after staging existing proofs. |
+| `proof-stage-central` | Complete 140-input central diagnostic passes on the selected combined candidate. |
+| `promoted-reviewers` | Complete 277-input MVP plus prepared production reviewer closures passes. |
 
 Replay after changing the projection/application owners, this view, or its
 actual consumer. Production acceptance requires the actual consumer and full
 MVP scopes on the selected core, not only the small observer.
+
+After installation, these historical preparation commands retain their original
+source pins. Use the production registered qualifier for active sources; do not
+weaken the audit pins to make historical preparation accept changed owners.

@@ -5456,9 +5456,25 @@ injective symbol Cat_cart_include : τ (Functor Cat_cart Cat_cat);
 rule fapp0 Cat_cart_include $A ↪ $A;
 rule @fapp1_fapp0 _ _ Cat_cart_include _ _ $F ↪ $F;
 rule @id Cat_cart $A ↪ @id Cat_cat $A;
+// Strict identity action after the Cartesian coefficient has erased its
+// identity tag to the underlying ordinary category identity.
+// lhs-audit: keep 1 -- Cat_cart is the actual source of this erased identity.
+rule @fapp1_fapp0 Cat_cart $B $F $C $C (@id Cat_cat $C)
+  ↪ @id $B (@fapp0 Cat_cart $B $F $C);
+
 // lhs-audit: keep 1 -- only composition inside the Cartesian coefficient.
 rule @comp_fapp0 Cat_cart $A $B $C $G $F
   ↪ @comp_fapp0 Cat_cat $A $B $C $G $F;
+
+// Cat_cart composition has projected to its ordinary functor-object owner.
+// This is the existing strict-functor composition law after that projection;
+// it does not constrain transformation naturality.
+// lhs-audit: keep 1 -- Cat_cart's composition has normalized to Cat_cat.
+rule @comp_fapp0 Cat_cat _ _ _
+      (@fapp1_fapp0 $A Cat_cart $F $Y $Z $g)
+      (@fapp1_fapp0 $A Cat_cart $F $X $Y $f)
+  ↪ @fapp1_fapp0 $A Cat_cart $F $X $Z
+      (@comp_fapp0 $A $X $Y $Z $g $f);
 
 /*
   Internal path-category action.
@@ -7284,6 +7300,13 @@ injective symbol Terminal_func : Π (A : Cat), τ (Functor A Terminal_cat);
 // Opposite preserves the unique terminal-valued functor.
 rule @Op_func _ _ (@Terminal_func $A) ↪ @Terminal_func (Op_cat $A);
 
+// The chosen terminal functor has its own projection ladder. These clauses
+// compute that constructor only; they do not identify arbitrary F:A→1.
+rule @fapp0 _ _ (@Terminal_func _) _ ↪ Terminal_obj;
+rule @fapp1_func _ _ (@Terminal_func $A) $x $y
+  ↪ @Terminal_func (Hom_cat $A $x $y);
+rule @fapp1_fapp0 _ _ (@Terminal_func _) _ _ _ ↪ Terminal_obj;
+
 // Evaluation at a fixed object, as a functor out of a functor category.
 //
 // Surface/formula:
@@ -7302,7 +7325,9 @@ rule fapp0 (fapp0_func $x) $F ↪ fapp0 $F $x;
 //   Const_func(b)[f] = id_b.
 injective symbol Const_func [A B : Cat] (b : τ (Obj B)) : τ (Functor A B);
 // Constant-functor object/arrow actions and functorial compatibility.
-rule @fapp0 $A $B (@Const_func $A $B $b) $_ ↪ $b;
+// The constructor already determines both endpoint categories. Repeating
+// their inferred tags blocks beta at proof-time-equal family presentations.
+rule @fapp0 _ _ (@Const_func _ _ $b) _ ↪ $b;
 
 // Full hom action of a constant functor is constant at `id_b`.
 rule @fapp1_func $A $B (@Const_func $A $B $b) $x $y
@@ -7516,6 +7541,27 @@ unif_rule @hom_postcomp_func $B $A $F $W $Y $Z $g
       $FZ ≡ @fapp0 $A $B $F $Z;
       $image ≡ @fapp1_fapp0 $A $B $F $Y $Z $g ];
 
+// Capped projection of the preceding whole mapped-arrow comparison.
+// Independently derived by native_postcomp_mapped_point_path before this
+// clause is installed. Capping erased the whole owner in the native endpoint
+// consumer; retain both semantic heads and every actual image/input argument.
+unif_rule @hom_postcomp_fapp0 $A $B $F $W $X $Y $p $g
+  ≡ @hom_postcomp_fapp0 $A0 $A0 (@id Cat_cat $A0) $W0 $FX $FY $image $g0
+  ↪ [ $A0 ≡ $A; $W0 ≡ $W;
+      $FX ≡ @fapp0 $B $A $F $X;
+      $FY ≡ @fapp0 $B $A $F $Y;
+      $image ≡ @fapp1_fapp0 $B $A $F $X $Y $p;
+      $g0 ≡ $g ];
+
+// Postcomposing a constant diagram preserves its constructor normal form.
+// native_cart_postcomp_constant_path derives this case from the existing
+// represented composition reading and ordinary constant-composition beta.
+// lhs-audit: keep 1 -- category-functor composition in the admitted coefficient.
+rule @hom_postcomp_fapp0 Cat_cart $K $E $W $x $y $p (@Const_func _ _ $b)
+  ↪ @Const_func $W (@fapp0 $K Cat_cart $E $y)
+      (@fapp0 (@fapp0 $K Cat_cart $E $x) (@fapp0 $K Cat_cart $E $y)
+        (@fapp1_fapp0 $K Cat_cart $E $x $y $p) $b);
+
 // Generic object projection for Cat-valued postcomposition:
 // hom_postcomp_E(p,G)[w] ↪ E[p](G[w]).
 rule @fapp0
@@ -7562,9 +7608,32 @@ rule @fapp1_fapp0
 rule @hom_postcomp_func $A $B $F $W $X $X (@id $B $X)
   ↪ @id_func (Hom_cat $A $W (@fapp0 $B $A $F $X));
 
+// The Cartesian source identity has the underlying Cat_cat tag after
+// normalization. These are the corresponding ordinary postcomposition units.
+// lhs-audit: keep 2 -- actual Cartesian source and erased identity tag.
+rule @hom_postcomp_func $A Cat_cart $F $W $C $C (@id Cat_cat $C)
+  ↪ @id_func (Hom_cat $A $W (@fapp0 Cat_cart $A $F $C));
+// lhs-audit: keep 2 -- same source discriminator at the capped owner.
+rule @hom_postcomp_fapp0 _ Cat_cart _ _ $C $C (@id Cat_cat $C) $g ↪ $g;
+
 // Identity base arrow acts trivially at the stable postcomposition point head.
 rule @hom_postcomp_fapp0 $A $B $F $W $X $X (@id $B $X) $g
   ↪ $g;
+
+// Total-dual source identities retain the underlying carrier after
+// normalization. These are the corresponding instances of the same unit cut.
+// lhs-audit: keep 1,2 -- result Hom category and actual erased-source discriminator.
+rule @hom_postcomp_func $A (CoAbove2_cat (Op_cat $B)) $F $W $X $X (@id $B $X)
+  ↪ @id_func (Hom_cat $A $W (@fapp0 (CoAbove2_cat (Op_cat $B)) $A $F $X));
+// lhs-audit: keep 2 -- same erased total-dual source, at the capped owner.
+rule @hom_postcomp_fapp0 _ (CoAbove2_cat (Op_cat $B)) _ _ $X $X (@id $B $X) $g
+  ↪ $g;
+
+// Unit joins after the terminal source identity becomes Terminal_obj.
+// Repeated endpoints retain the actual source point; no Unit-object eta.
+rule @hom_postcomp_func $A Terminal_cat $F $W $x $x Terminal_obj
+  ↪ @id_func (Hom_cat $A $W (@fapp0 Terminal_cat $A $F $x));
+rule @hom_postcomp_fapp0 _ Terminal_cat _ _ $x $x Terminal_obj $g ↪ $g;
 
 // Strict default maps preserve represented postcomposition. Whole functors
 // accumulate; their point projection retains consecutive cuts so the existing
@@ -7633,6 +7702,27 @@ rule @comp_fapp0
 rule @hom_postcomp_fapp0 $A $A (@id Cat_cat $A) $W $X $X (@id $A $X) $f ↪ $f
 // The identity's inferred category may reduce through a duality first.
 with @hom_postcomp_fapp0 $A $A (@id Cat_cat $A) $X $X $Y $f (@id _ $X) ↪ $f;
+
+// Independent proof of represented postcomposition at its identity input.
+// This is checked before the projected runtime rule immediately below it.
+protected symbol native_postcomp_identity_input_path [A B : Cat]
+ (F : τ (Functor B A)) [X Y : τ (Obj B)] (h : τ (Hom B X Y))
+ : τ (@= (Hom A (fapp0 F X) (fapp0 F Y))
+     (@hom_postcomp_fapp0 A B F (fapp0 F X) X Y h (@id A (fapp0 F X)))
+     (@fapp1_fapp0 B A F X Y h))
+≔ @eq_ap
+    (Functor (Hom_cat A (fapp0 F X) (fapp0 F X)) (Hom_cat A (fapp0 F X) (fapp0 F Y)))
+    (Hom A (fapp0 F X) (fapp0 F Y))
+    (λ H : τ (Functor (Hom_cat A (fapp0 F X) (fapp0 F X)) (Hom_cat A (fapp0 F X) (fapp0 F Y))),
+      fapp0 H (@id A (fapp0 F X)))
+    (@hom_postcomp_func A B F (fapp0 F X) X Y h)
+    (@hom_postcomp_func A A (@id_func A) (fapp0 F X) (fapp0 F X) (fapp0 F Y)
+      (@fapp1_fapp0 B A F X Y h))
+    (@eq_refl _ (@hom_postcomp_func A B F (fapp0 F X) X Y h));
+
+// Only a literal identity input is consumed. The original F and h survive.
+rule @hom_postcomp_fapp0 $A $B $F _ $X $Y $h (@id _ _)
+ ↪ @fapp1_fapp0 $B $A $F $X $Y $h;
 
 // Hom-action of the telescope as f varies: alpha : f ->^(Hom_B(X,Y)) g.
 symbol hom_postcomp_tele_fapp1_func [A B : Cat]
@@ -7784,6 +7874,14 @@ unif_rule @hom_postcomp_fapp0 $A $B $F $W $X $Y $h $g
       (@fapp1_fapp0 $B $A $F $X $Y $h)
       $g
   ↪ [ tt ≡ tt ];
+
+// Same stable-owner comparison after Cat_cart composition projects to Cat_cat.
+// Retain every actual endpoint, functor and arrow as a side condition.
+unif_rule @hom_postcomp_fapp0 Cat_cart $K $E $W $x $y $p $F
+  ≡ @comp_fapp0 Cat_cat $W0 $X0 $Y0 $G0 $F0
+  ↪ [ $W0 ≡ $W; $X0 ≡ @fapp0 $K Cat_cart $E $x;
+      $Y0 ≡ @fapp0 $K Cat_cart $E $y;
+      $G0 ≡ @fapp1_fapp0 $K Cat_cart $E $x $y $p; $F0 ≡ $F ];
 
 // Proof-time identity-family comparison with ordinary raw composition.
 unif_rule @hom_postcomp_fapp0 $A $A (@id Cat_cat $A) $W $X $Y $h $g
@@ -8204,6 +8302,16 @@ rule @hom_precomp_along_func $A $B $F $Z $X $X (@id $A $X)
 rule @hom_precomp_along_fapp0 $A $B $F $Z $X $X (@id $A $X) $g
   ↪ $g;
 
+// The identity of O(K) has reduced to id_K before stable precomposition.
+// These join the existing whole/point unit cuts without weakening their
+// actual source and endpoint guards.
+// lhs-audit: keep 1 -- total-dual source whose identity tag has erased.
+rule @hom_precomp_along_func (CoAbove2_cat (Op_cat $K)) $B $F $Z $X $X (@id $K $X)
+  ↪ @id_func (Hom_cat $B (@fapp0 (TotalOp_cat $K) $B $F $X) $Z);
+// lhs-audit: keep 1 -- same selected total-dual source at the capped owner.
+rule @hom_precomp_along_fapp0 (CoAbove2_cat (Op_cat $K)) _ _ _ $X $X (@id $K $X) $g
+  ↪ $g;
+
 // Strict default maps preserve contravariant accumulation. Both whole and
 // capped precomposition keep the existing composite-base normal form.
 rule @comp_fapp0 Cat_cat _ _ _
@@ -8211,6 +8319,20 @@ rule @comp_fapp0 Cat_cat _ _ _
     (@hom_precomp_along_func $A $B $F $Z $X $Y $q)
   ↪ @hom_precomp_along_func $A $B $F $Z $W $Y
       (@comp_fapp0 $A $W $X $Y $q $p);
+
+// Join strict precomposition accumulation with the established left-associated
+// functor-composition normal form. The arbitrary outside map H is retained.
+// lhs-audit: keep 1 -- this is composition of whole ordinary functors.
+rule @comp_fapp0 Cat_cat _ _ $C
+    (@comp_fapp0 Cat_cat _ _ _ $H
+      (@hom_precomp_along_func $A $B $F $Z $W $X $p))
+    (@hom_precomp_along_func $A $B $F $Z $X $Y $q)
+  ↪ @comp_fapp0 Cat_cat
+      (Hom_cat $B (@fapp0 $A $B $F $Y) $Z)
+      (Hom_cat $B (@fapp0 $A $B $F $W) $Z)
+      $C $H
+      (@hom_precomp_along_func $A $B $F $Z $W $Y
+        (@comp_fapp0 $A $W $X $Y $q $p));
 
 rule @hom_precomp_along_fapp0 $A $B $F $Z $W $X $p
     (@hom_precomp_along_fapp0 $A $B $F $Z $X $Y $q $g)
@@ -8264,6 +8386,21 @@ rule @hom_precomp_along_fapp0
       $h
       (@id (@Catd_cat $K) _)
   ↪ @fapp1_fapp0 $A (@Catd_cat $K) $F $W $X $h;
+
+// Sufficient congruence under the same actual precomposition input.
+// This compares the complete functor and all endpoints. It is not
+// injectivity of precomposition, cancellation, or a runtime unfolding.
+unif_rule @hom_precomp_along_func $A $B $F $Z $W $X $h
+  ≡ @hom_precomp_along_func $A0 $B0 $G $Z0 $W0 $X0 $h
+  ↪ [ $A0 ≡ $A; $B0 ≡ $B; $G ≡ $F;
+      $Z0 ≡ $Z; $W0 ≡ $W; $X0 ≡ $X ];
+
+// The existing capped observation needs the same sufficient comparison
+// after projection has erased its whole functor. Retain both actual arrows.
+unif_rule @hom_precomp_along_fapp0 $A $B $F $Z $W $X $h $g
+  ≡ @hom_precomp_along_fapp0 $A0 $B0 $G $Z0 $W0 $X0 $h $g
+  ↪ [ $A0 ≡ $A; $B0 ≡ $B; $G ≡ $F;
+      $Z0 ≡ $Z; $W0 ≡ $W; $X0 ≡ $X ];
 
 // Proof-time raw-composition reading of the stable precomposition point head.
 unif_rule @hom_precomp_along_fapp0 $A $B $F $Z $W $X $h $g
@@ -8431,6 +8568,31 @@ unif_rule
   ↪ [ $B ≡ $A; $W1 ≡ $W; $X1 ≡ $X; $Z1 ≡ $Z;
       $f1 ≡ $f; $q1 ≡ $q; $p1 ≡ $p ];
 
+// Derived scalar strict-functor composition in retained precomposition.
+// Match the actual image heads as well as the composite. This avoids
+// capturing unrelated factorizations whose factors need not be those images.
+unif_rule @fapp1_fapp0 $A $B $F $x $z (@comp_fapp0 $A $x $y $z $c $a)
+  ≡ @hom_precomp_along_fapp0 $B0 $B0 (@id Cat_cat $B0) $Fz $Fx $Fy
+      (@fapp1_fapp0 $A0 $B0 $F0 $x0 $y0 $a0)
+      (@fapp1_fapp0 $A0 $B0 $F0 $y0 $z0 $c0)
+  ↪ [ $A0 ≡ $A; $B0 ≡ $B; $F0 ≡ $F;
+      $x0 ≡ $x; $y0 ≡ $y; $z0 ≡ $z; $a0 ≡ $a; $c0 ≡ $c;
+      $Fx ≡ @fapp0 $A $B $F $x; $Fy ≡ @fapp0 $A $B $F $y;
+      $Fz ≡ @fapp0 $A $B $F $z ];
+
+// Derived image of represented postcomposition, in the retained pre/right
+// target presentation. This closes a nontransitive elaboration chain; it
+// changes no runtime owner and keeps both original image arrows and F.
+unif_rule @fapp1_fapp0 $A $B $F $x $z
+    (@hom_postcomp_fapp0 $A $A (@id Cat_cat $A) $x $y $z $g $f)
+  ≡ @hom_precomp_along_fapp0 $B0 $B0 (@id Cat_cat $B0) $Fz $Fx $Fy
+      (@fapp1_fapp0 $A0 $B0 $F0 $x0 $y0 $f0)
+      (@fapp1_fapp0 $A0 $B0 $F0 $y0 $z0 $g0)
+  ↪ [ $A0 ≡ $A; $B0 ≡ $B; $F0 ≡ $F;
+      $x0 ≡ $x; $y0 ≡ $y; $z0 ≡ $z; $f0 ≡ $f; $g0 ≡ $g;
+      $Fx ≡ @fapp0 $A $B $F $x; $Fy ≡ @fapp0 $A $B $F $y;
+      $Fz ≡ @fapp0 $A $B $F $z ];
+
 // Fold-direction codomain accumulation for precomposition.
 rule @comp_fapp0
       $B
@@ -8582,6 +8744,19 @@ rule @hom_precomp_along_fapp1_fapp0
       $g
       $k
       $alpha
+  ↪ $alpha;
+
+// Whole higher unit after the ordinary projection has selected this owner.
+// This joins fapp1(id) with the existing capped precomposition unit.
+rule @hom_precomp_along_fapp1_func $A $B $F $Z $X $X (@id $A $X) $g $h
+  ↪ @id_func (Hom_cat (Hom_cat $B (@fapp0 $A $B $F $X) $Z) $g $h);
+
+// The same whole/capped joins after total-source identity normalization.
+// lhs-audit: keep 1 -- total-dual source and its actual erased identity.
+rule @hom_precomp_along_fapp1_func (CoAbove2_cat (Op_cat $K)) $B $F $Z $X $X (@id $K $X) $g $h
+  ↪ @id_func (Hom_cat (Hom_cat $B (@fapp0 (TotalOp_cat $K) $B $F $X) $Z) $g $h);
+// lhs-audit: keep 1 -- companion of the same whole higher action.
+rule @hom_precomp_along_fapp1_fapp0 (CoAbove2_cat (Op_cat $K)) _ _ _ $X $X (@id $K $X) _ _ $alpha
   ↪ $alpha;
 
 // Identity 2-cell under precomposition maps to the identity at the stable
@@ -8806,6 +8981,12 @@ rule @fapp1_fapp0 _ _ (@hom_con_int $A $B $F) $W $X $f
 rule fapp0 (@hom_con_int_postcomp_tele_func $A $B $F $W $X) $f
   ↪ @hom_con_int_postcomp_func $A $B $F $W $X $f;
 
+// The identity carrier is inferred: duality can erase its original tag.
+// Identity at the represented-target action owner, matching the strict
+// functor identity of hom_con_int before or after telescope projection.
+rule @hom_con_int_postcomp_func $A $B $F $W $W (@id _ $W)
+  ↪ @id (Functor_cart_cat (Op_cat $B) Cat_cart) (@hom_con $A $W $B $F);
+
 /*
   Proof-time action projection of the whole opposite comparison
 
@@ -8945,6 +9126,20 @@ rule @fapp0 _ _ (@Product_projL_func $A $B) $p
 rule @fapp0 _ _ (@Product_projR_func $A $B) $p
   ↪ sigma_Snd $p;
 
+// Whole product projection, proof-time only. Preserve the ordinary
+// composition and product projection owners and the complete input functor.
+unif_rule
+  @comp_fapp0 Cat_cat _ (Product_cat $A $B) $A (@Product_projL_func $A $B) $F
+  ≡ @sigma_Fst _ _ $F0
+  ↪ [ $F0 ≡ $F ];
+
+// Whole right product projection, matching the retained left view.
+// Preserve the actual product-valued functor and both runtime heads.
+unif_rule
+  @comp_fapp0 Cat_cat _ (Product_cat $A $B) $B (@Product_projR_func $A $B) $F
+  ≡ @sigma_Snd _ _ $F0
+  ↪ [ $F0 ≡ $F ];
+
 // Projection of a paired functor application.
 rule sigma_Fst (@fapp0 $X (Product_cat $A $B) $H $i)
   ↪ @fapp0 $X $A (sigma_Fst $H) $i;
@@ -8966,6 +9161,19 @@ rule @fapp0 $X (Product_cat $A $B) (Struct_sigma $F $G) $i
 // Cartesian mapping categories preserve target products.
 rule Functor_cart_cat $X (Product_cat $A $B)
   ↪ Product_cat (Functor_cart_cat $X $A) (Functor_cart_cat $X $B);
+
+// Proof-time projection-order companion. The projected whole functor keeps
+// its runtime head. The compared object and both actual functors are retained;
+// the right-hand comparison removes one composition under the projection.
+// The product target is the genuine functor-component discriminator.
+// lhs-audit: keep 4 -- the nested comp_fapp0 product target fixes the
+// second functor component; outer inferred categories are erased.
+unif_rule @fapp0 _ _
+    (@sigma_Snd _ _ (@comp_fapp0 Cat_cat $X $Y (Product_cat $A $B) $G $F)) $x
+  ≡ $z
+  ↪ [ $z ≡ @fapp0 $Y $B
+        (@sigma_Snd (Functor $Y $A) (λ _ : τ (Functor $Y.[] $A.[]), Functor $Y.[] $B.[]) $G)
+        (@fapp0 $X $Y $F $x) ];
 
 // Product homs compute componentwise.
 rule Hom_cat (Product_cat $A $B) $p $q
@@ -9151,6 +9359,14 @@ symbol comp_prod_func [A : Cat]
       (Product_cat (Hom_cat A W X) (Hom_cat A X Z))
       (Hom_cat A W Z));
 
+// Defining whole composition of R(A). Its Homs are total opposites,
+// so this is the actual total dual of the original composition functor.
+// lhs-audit: keep 1 -- defining higher-dual category composition.
+rule @comp_prod_func (CoAbove2_cat $A) $W $X $Z
+  ↪ @TotalOp_func
+      (Product_cat (Hom_cat $A $W $X) (Hom_cat $A $X $Z))
+      (Hom_cat $A $W $Z) (@comp_prod_func $A $W $X $Z);
+
 // Object beta: composing a pair `(g,f)` yields `f o g`.
 rule fapp0 (@comp_prod_func $A $W $X $Z) $pg
   ↪ @comp_fapp0 $A $W $X $Z (sigma_Snd $pg) (sigma_Fst $pg);
@@ -9170,7 +9386,20 @@ symbol comp_prod_fapp1_func [A : Cat]
         (@comp_fapp0 A W X Z (sigma_Snd pg) (sigma_Fst pg))
         (@comp_fapp0 A W X Z (sigma_Snd pg') (sigma_Fst pg'))));
 
+// Whole Hom projection of that same dual composition. Retain the total
+// dual of the entire Hom-action functor, with source endpoints reversed.
+// lhs-audit: keep 1 -- Hom projection of the higher-dual composition.
+rule @comp_prod_fapp1_func (CoAbove2_cat $A) $W $X $Z $P $Q
+  ↪ @TotalOp_func
+      (Hom_cat (Product_cat (Hom_cat $A $W $X) (Hom_cat $A $X $Z)) $Q $P)
+      (Hom_cat (Hom_cat $A $W $Z)
+        (@comp_fapp0 $A $W $X $Z (sigma_Snd $Q) (sigma_Fst $Q))
+        (@comp_fapp0 $A $W $X $Z (sigma_Snd $P) (sigma_Fst $P)))
+      (@comp_prod_fapp1_func $A $W $X $Z $Q $P);
+
 // Capped hom action of product/uncurried composition.
+// Use the canonical Hom category, as fapp1_fapp0 does, so dual
+// endpoints compute before the injective Hom alias is compared.
 symbol comp_prod_fapp1_fapp0 [A : Cat]
   [W X Z : τ (Obj A)]
   [pg pg' : τ (Obj
@@ -9179,10 +9408,16 @@ symbol comp_prod_fapp1_fapp0 [A : Cat]
     (Product_cat (Hom_cat A W X) (Hom_cat A X Z))
     pg
     pg'))
-  : τ (Hom
+  : τ (Obj (Hom_cat
       (Hom_cat A W Z)
       (@comp_fapp0 A W X Z (sigma_Snd pg) (sigma_Fst pg))
-      (@comp_fapp0 A W X Z (sigma_Snd pg') (sigma_Fst pg')));
+      (@comp_fapp0 A W X Z (sigma_Snd pg') (sigma_Fst pg'))));
+
+// Capped-first readback of the same whole action. No higher cell is
+// inverted or discarded: only its total-dual endpoint presentation changes.
+// lhs-audit: keep 1 -- component projection of the higher-dual composition.
+rule @comp_prod_fapp1_fapp0 (CoAbove2_cat $A) $W $X $Z $P $Q $theta
+  ↪ @comp_prod_fapp1_fapp0 $A $W $X $Z $Q $P $theta;
 
 // Projection from generic full action to the stable composition-action head.
 rule @fapp1_func _ _ (@comp_prod_func $A $W $X $Z) $pg $pg'
@@ -9276,12 +9511,12 @@ symbol Functor_comp_pair_func [A B C : Cat]
 ≔ @comp_prod_func Cat_cart A B C;
 
 // The actual identity pair after the product identity has projected.
-// This preserves identity for composition's existing strict first action;
-// arbitrary endomorphisms of either input are not matched.
-rule @comp_prod_fapp1_fapp0 (Catd_cat $K) $W $X $Z
+// Composition's existing strict Hom action preserves that identity in every
+// category. Both selected identities remain guards; arbitrary loops are kept.
+rule @comp_prod_fapp1_fapp0 $B $W $X $Z
       (Struct_sigma $g $f) (Struct_sigma $g $f)
       (Struct_sigma (@id _ $g) (@id _ $f))
-  ↪ @id (Hom_cat (Catd_cat $K) $W $Z) (@comp_fapp0 (Catd_cat $K) $W $X $Z $f $g);
+  ↪ @id (Hom_cat $B $W $Z) (@comp_fapp0 $B $W $X $Z $f $g);
 
 // Unit whiskering at the existing composition Hom-action owner. The
 // identity 1-cell and its identity 2-cell share the actual category B.
@@ -9599,7 +9834,9 @@ rule @fapp1_fapp0 _ _ (Functor_cart_include $A $B) $F $G $epsilon
   ↪ @strict_transfor $A $B $F $G $epsilon;
 
 // Projection-order clauses for Cartesian identity and composition.
-rule @strict_transfor $A $B $F $F (@id (Functor_cart_cat $A $B) $F)
+// Recognize the classified identity without matching redundant annotations.
+// Elaboration retains the usual identity at the public source endpoint.
+rule @strict_transfor _ _ _ _ (@id (Functor_cart_cat $A $B) $F)
   ↪ @id (Functor_cat $A $B) $F;
 // Inclusion preserves composition in the same fold direction as functor action.
 // Retain the classified composite so its downstream strict observations remain
@@ -9725,6 +9962,21 @@ unif_rule
       $FF ≡ $FF';
       $GG ≡ $GG'
     ];
+
+// Included Cartesian composition in the displayed runtime facade.
+// Runtime keeps the Catd composition visible to the Homd endpoint views.
+// This is the direct comparison obtained by combining the existing
+// Catd/Functor category view and Functor_cart inclusion composition.
+// Both actual strict operands and every family index remain constraints.
+// lhs-audit: keep 1 -- actual displayed composition owner.
+unif_rule @comp_fapp0 (Catd_cat $K) $E $D $C
+    (@strict_transfor $K1 Cat_cart $D1 $C1 $V)
+    (@strict_transfor $K2 Cat_cart $E2 $D2 $U)
+  ≡ @strict_transfor $K0 Cat_cart $E0 $C0 $W
+  ↪ [ $K1 ≡ $K; $K2 ≡ $K; $K0 ≡ $K;
+      $E2 ≡ $E; $E0 ≡ $E; $D1 ≡ $D; $D2 ≡ $D;
+      $C1 ≡ $C; $C0 ≡ $C;
+      $W ≡ @comp_fapp0 (Functor_cart_cat $K Cat_cart) $E $D $C $V $U ];
 
 // Product-valued transfors project componentwise.
 //
@@ -9858,6 +10110,33 @@ rule @fapp1_fapp0
       $eta $eta' $Theta
   ↪ @tapp0_hom_fapp0 $A $B $F $G $eta $eta' $Y $Theta;
 
+// Whole component evaluation of represented vertical composition.
+// This definition shares one body between whole and capped observations.
+symbol transf_postcomp_component_func [I B K : Cat]
+  (F : τ (Functor K (Functor_cat I B))) (W : τ (Functor I B))
+  [X Y : τ (Obj K)] (p : τ (Hom K X Y)) (i : τ (Obj I))
+  : τ (Functor (@Transf_cat I B W (fapp0 F X))
+      (Hom_cat B (fapp0 W i) (fapp0 (fapp0 F Y) i)))
+≔ @comp_cat_fapp0 (@Transf_cat I B W (fapp0 F X))
+    (Hom_cat B (fapp0 W i) (fapp0 (fapp0 F X) i))
+    (Hom_cat B (fapp0 W i) (fapp0 (fapp0 F Y) i))
+    (@hom_postcomp_func B B (@id_func B) (fapp0 W i)
+      (fapp0 (fapp0 F X) i) (fapp0 (fapp0 F Y) i)
+      (@tapp0_fapp0 I B (fapp0 F X) (fapp0 F Y) i
+        (@fapp1_fapp0 K (Functor_cat I B) F X Y p)))
+    (@tapp0_func I B W (fapp0 F X) i);
+
+rule @comp_fapp0 Cat_cat _ _ _ (@tapp0_func _ _ _ _ $i)
+    (@hom_postcomp_func (Functor_cat $I $B) $K $F $W $X $Y $p)
+  ↪ @transf_postcomp_component_func $I $B $K $F $W $X $Y $p $i;
+
+// Projection-first companion of the same whole evaluator law. The actual
+// Functor_cat codomain is the transfor-profile discriminator; both orders
+// retain represented postcomposition, not a second raw-composition form.
+rule @tapp0_fapp0 _ _ _ _ $i
+    (@hom_postcomp_fapp0 (Functor_cat $I $B) $K $F $W $X $Y $p $alpha)
+  ↪ @fapp0 _ _ (@transf_postcomp_component_func $I $B $K $F $W $X $Y $p $i) $alpha;
+
 // Component of a postcomposition-telescope action uses the original
 // horizontal composition owner with its first argument fixed. The alternative
 // stable precomposition reading below is proof-time, via its existing comparison.
@@ -9960,7 +10239,8 @@ rule @fapp1_fapp0 _ $B (@fapp0_func $A $B $x) $F $G $η
   ↪ @tapp0_fapp0 $A $B $F $G $x $η;
 
 // Identity transfor components are identity arrows.
-rule @tapp0_fapp0 $A $B _ _ $Y (@id (Functor_cat $A $B) $F)
+// Infer category annotations from the typed identity instead of matching them twice.
+rule @tapp0_fapp0 _ _ _ _ $Y (@id (Functor_cat $A $B) $F)
   ↪ @id $B (@fapp0 $A $B $F $Y);
 
 // Displayed identity components: infer both family presentations from the identity.
@@ -10305,6 +10585,45 @@ rule @tapp0_fapp0
       (@strict_transfor _ _ _ _ (@Op_transf $A $B $F $G $eta))
   ↪ @tapp0_fapp0 $A $B $F $G $x (@strict_transfor $A $B $F $G $eta);
 
+// Projection ladder for the existing Cartesian above-two mapping action.
+// Only Cartesian transformations are admitted here, as in Op_transf.
+injective symbol CoAbove2_transf [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (Hom (Functor_cart_cat A B) F G))
+ : τ (Hom (Functor_cart_cat (CoAbove2_cat A) (CoAbove2_cat B))
+     (@CoAbove2_func A B F) (@CoAbove2_func A B G));
+
+rule @fapp1_fapp0 _ _ (CoAbove2_func_func $A $B) $F $G $epsilon
+  ↪ @CoAbove2_transf $A $B $F $G $epsilon;
+
+rule @CoAbove2_transf _ _ _ _ (@id (Functor_cart_cat $A $B) $F)
+  ↪ @id (Functor_cart_cat (CoAbove2_cat $A) (CoAbove2_cat $B))
+      (@CoAbove2_func $A $B $F);
+
+rule @CoAbove2_transf _ _ _ _
+      (@comp_fapp0 (Functor_cart_cat $A $B) $F $G $H $eta $epsilon)
+  ↪ @comp_fapp0 (Functor_cart_cat (CoAbove2_cat $A) (CoAbove2_cat $B))
+      (@CoAbove2_func $A $B $F) (@CoAbove2_func $A $B $G) (@CoAbove2_func $A $B $H)
+      (@CoAbove2_transf $A $B $G $H $eta) (@CoAbove2_transf $A $B $F $G $epsilon);
+
+rule @tapp0_fapp0 _ _ _ _ $x
+      (@strict_transfor _ _ _ _ (@CoAbove2_transf $A $B $F $G $epsilon))
+  ↪ @tapp0_fapp0 $A $B $F $G $x (@strict_transfor $A $B $F $G $epsilon);
+
+// Primitive above-two duality respects fixed Cartesian postwhiskering.
+// This is explicit whole-transformation coherence, at the duality owner.
+// Both runtime owners stay stable; every actual functor and cell is retained.
+// The identity guards select ordinary Cartesian composition, not an arbitrary
+// blended Hom functor or ambient lax transformation.
+// lhs-audit: keep Cat_cart -- the two Hom actions use Cartesian coefficients.
+unif_rule @CoAbove2_transf _ _ _ _
+    (@hom_postcomp_fapp1_fapp0 Cat_cart Cat_cart $I $K $B $C $H $E $D $U)
+  ≡ @hom_postcomp_fapp1_fapp0 Cat_cart Cat_cart $J _ _ _ $RH $RE $RD
+      (@CoAbove2_transf _ _ $E0 $D0 $U0)
+  ↪ [ $I ≡ @id Cat_cat Cat_cart; $J ≡ @id Cat_cat Cat_cart;
+      $RH ≡ @CoAbove2_func $B $C $H;
+      $RE ≡ @CoAbove2_func $K $B $E; $RD ≡ @CoAbove2_func $K $B $D;
+      $E0 ≡ $E; $D0 ≡ $D; $U0 ≡ $U ];
+
 // 6b. Internalized hom endpoint actions and rigid two-sided projections
 
 // Component of `hom_int` along its contravariant represented-object argument.
@@ -10394,6 +10713,19 @@ symbol tapp1_func : Π [A B : Cat], Π [F G : τ (Functor A B)],
 rule fapp0 (@tapp1_func $A $B $F $G $X $Y $ϵ) $f
   ↪ @tapp1_fapp0 $A $B $F $G $X $Y $ϵ $f;
 
+// Whole off-diagonal action of the Cartesian above-two transfor projection.
+// Hom(R(A)) is O(Hom(A)); retain that whole variance in the result.
+rule @tapp1_func _ _ _ _ $x $y
+      (@strict_transfor _ _ _ _ (@CoAbove2_transf $A $B $F $G $epsilon))
+  ↪ @TotalOp_func (Hom_cat $A $x $y)
+      (Hom_cat $B (@fapp0 $A $B $F $x) (@fapp0 $A $B $G $y))
+      (@tapp1_func $A $B $F $G $x $y (@strict_transfor $A $B $F $G $epsilon));
+
+// Component-first observation agrees with evaluation of that whole functor.
+rule @tapp1_fapp0 _ _ _ _ $x $y
+      (@strict_transfor _ _ _ _ (@CoAbove2_transf $A $B $F $G $epsilon)) $p
+  ↪ @tapp1_fapp0 $A $B $F $G $x $y (@strict_transfor $A $B $F $G $epsilon) $p;
+
 // Projections of the whole total-duality mapping operator.
 injective symbol TotalOp_transf
   [A B : Cat] [F G : τ (Functor A B)] (epsilon : τ (Transf F G))
@@ -10414,6 +10746,18 @@ symbol TotalOp_transf_func [A B : Cat] (F G : τ (Functor A B))
     (TotalOp_cat (Functor_cat A B))
     (Functor_cat (TotalOp_cat A) (TotalOp_cat B))
     (TotalOp_func_func A B) G F;
+
+// The actual whole total-duality mapping operators are involutive.
+// This is explicit core coherence, not an inference from functor objects
+// or transformation components and not inversion of an arbitrary lax map.
+// Both named maps and their concrete indices are retained by the contract.
+// lhs-audit: keep Cat_cat -- equality of complete category functors.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (TotalOp_func_func $A0 $B0)
+    (@CoAbove2_func _ _ (@Op_func _ _ (TotalOp_func_func $A $B)))
+  ≡ @id Cat_cat $X
+  ↪ [ $A0 ≡ TotalOp_cat $A; $B0 ≡ TotalOp_cat $B;
+      $X ≡ Functor_cat $A $B ];
 
 rule @TotalOp_transf _ _ _ _ (@TotalOp_transf $A $B $F $G $epsilon)
   ↪ $epsilon;
@@ -10513,6 +10857,40 @@ rule @tapp1_fapp0
       $p
   ↪ @path_map_transf_cell
       $A $B $f $g $h $x $y $p;
+
+// Fixed-object Cartesian evaluation commutes with primitive duality.
+// Both are whole functor comparisons; no varying-object Cartesian closure
+// of the ambient lax transformation category is used.
+rule @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _ (@fapp0_func _ _ $a) (Functor_cart_include _ _))
+    (Op_func_func $A $B)
+  ↪ @Op_func (Functor_cart_cat $A $B) $B
+      (@comp_cat_fapp0 (Functor_cart_cat $A $B) (Functor_cat $A $B) $B
+        (@fapp0_func $A $B $a) (Functor_cart_include $A $B));
+rule @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _ (@fapp0_func _ _ $a) (Functor_cart_include _ _))
+    (CoAbove2_func_func $A $B)
+  ↪ @CoAbove2_func (Functor_cart_cat $A $B) $B
+      (@comp_cat_fapp0 (Functor_cart_cat $A $B) (Functor_cat $A $B) $B
+        (@fapp0_func $A $B $a) (Functor_cart_include $A $B));
+
+// Join duality distribution performed before the evaluation/duality cut.
+// This is the other reduction order of the two whole rules above, using
+// involution. The original point and primitive mapping-action owner remain.
+rule @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _
+      (@Op_func _ _ (@fapp0_func _ _ $a))
+      (@Op_func _ _ (Functor_cart_include _ _)))
+    (@Op_func _ _ (Op_func_func $A $B))
+  ↪ @comp_cat_fapp0 (Functor_cart_cat $A $B) (Functor_cat $A $B) $B
+      (@fapp0_func $A $B $a) (Functor_cart_include $A $B);
+rule @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _
+      (@CoAbove2_func _ _ (@fapp0_func _ _ $a))
+      (@CoAbove2_func _ _ (Functor_cart_include _ _)))
+    (@CoAbove2_func _ _ (CoAbove2_func_func $A $B))
+  ↪ @comp_cat_fapp0 (Functor_cart_cat $A $B) (Functor_cat $A $B) $B
+      (@fapp0_func $A $B $a) (Functor_cart_include $A $B);
 
 // The higher action of internalized precomposition is the two-endpoint Hom
 // action on the fixed represented arrow and the varying arrow of F.
@@ -10623,7 +11001,8 @@ rule sigma_Snd (@tapp1_func $X (Product_cat $A $B) $F $G $i $j $eta)
   ↪ @tapp1_func $X $B (sigma_Snd $F) (sigma_Snd $G) $i $j (sigma_Snd $eta);
 
 // Identity transfor off-diagonal action is ordinary functor hom-action.
-rule @tapp1_func $A $B _ _ $X $Y (@id (Functor_cat $A $B) $F)
+// Infer category annotations from the typed identity instead of matching them twice.
+rule @tapp1_func _ _ _ _ $X $Y (@id (Functor_cat $A $B) $F)
   ↪ @fapp1_func $A $B $F $X $Y;
 
 // Opposite transfor off-diagonal action swaps the base endpoints.
@@ -10843,15 +11222,17 @@ rule @hom_precomp_along_fapp1_fapp0 (Catd_cat $K) (Catd_cat $K) (@id Cat_cat (Ca
       (Struct_sigma $g $h) (Struct_sigma $g $k)
       (Struct_sigma (@id (Hom_cat (Catd_cat $K) $W $X) $g) $alpha);
 
-// The existing Cartesian mapping inclusion observes horizontal composition
-// through the ordinary composition owner, retaining both actual inputs.
+// Cartesian mapping inclusion observes the existing horizontal action.
+// Product objects and cells need not be constructor pairs: use their actual
+// projections, retaining both functors and both classified transformations.
+// This is the same inclusion computation as the literal-pair case; it adds
+// neither product eta nor strict naturality for an ambient lax input.
 rule @strict_transfor _ _ _ _
-      (@comp_prod_fapp1_fapp0 Cat_cart $A $B $C
-        (Struct_sigma $F $G) (Struct_sigma $F' $G') (Struct_sigma $U $V))
-  ↪ @comp_prod_fapp1_fapp0 Cat_cat $A $B $C
-      (Struct_sigma $F $G) (Struct_sigma $F' $G')
-      (Struct_sigma (@strict_transfor $A $B $F $F' $U)
-        (@strict_transfor $B $C $G $G' $V));
+      (@comp_prod_fapp1_fapp0 Cat_cart $A $B $C $P $Q $theta)
+  ↪ @comp_prod_fapp1_fapp0 Cat_cat $A $B $C $P $Q
+      (Struct_sigma
+        (@strict_transfor $A $B (sigma_Fst $P) (sigma_Fst $Q) (sigma_Fst $theta))
+        (@strict_transfor $B $C (sigma_Snd $P) (sigma_Snd $Q) (sigma_Snd $theta)));
 
 // Object component of the same fixed prewhiskering, before the next Hom.
 rule @tapp0_fapp0 _ _ _ _ $y
@@ -10983,6 +11364,28 @@ rule @tapp1_func $K $A _ _ $k $k' (@strict_transfor _ _ _ _ (@Const_transf $K $A
 rule @tapp1_fapp0 $K $A _ _ $k $k' (@strict_transfor _ _ _ _ (@Const_transf $K $A $x $y $p)) $_
   ↪ $p;
 
+// Fixed postwhiskering of an actual constant strict transformation.
+// This whole proof-time view retains H and the original component p; it
+// neither changes runtime whiskering nor strictifies arbitrary transformations.
+unif_rule
+  @comp_prod_fapp1_fapp0 Cat_cat $K $A $B
+    (Struct_sigma _ $H) (Struct_sigma _ $H)
+    (Struct_sigma (@strict_transfor _ _ _ _ (@Const_transf $K $A $x $y $p)) (@id _ $H))
+  ≡ @strict_transfor _ _ _ _ (@Const_transf $K0 $B0 $x0 $y0 $p0)
+  ↪ [ $K0 ≡ $K; $B0 ≡ $B; $x0 ≡ @fapp0 $A $B $H $x;
+      $y0 ≡ @fapp0 $A $B $H $y; $p0 ≡ @fapp1_fapp0 $A $B $H $x $y $p ];
+
+// Fixed Cartesian prewhiskering by a constant functor is the constant
+// transformation on the actual component. Keep the input functor as a
+// residual condition so its Catd-normalized presentation is also admitted.
+// This is a generic constructor beta, with stable runtime owners.
+// lhs-audit: keep Cat_cart -- Cartesian Hom action supplies strict transfors.
+unif_rule @hom_precomp_along_fapp1_fapp0 Cat_cart Cat_cart $I $C $K $B $P $F $G $U
+  ≡ @Const_transf $K0 _ _ _
+      (@tapp0_fapp0 $B0 $C0 $F0 $G0 $b (@strict_transfor _ _ _ _ $U0))
+  ↪ [ $I ≡ @id Cat_cat Cat_cart; $K0 ≡ $K; $B0 ≡ $B; $C0 ≡ $C;
+      $P ≡ @Const_func $K $B $b; $F0 ≡ $F; $G0 ≡ $G; $U0 ≡ $U ];
+
 /*
   Pure Cat/Catd convenience helpers.
 
@@ -11066,6 +11469,19 @@ symbol comp_cat_con_func [X Y Z : Cat]
 symbol comp_cat_con_func_func [X Y Z : Cat]
   : τ (Functor (Functor_cart_cat X Y) (Functor_cart_cat (Functor_cart_cat Y Z) (Functor_cart_cat X Z)))
 ≔ @hom_precomp_along_tele_func Cat_cart Cat_cart (@id_func Cat_cart) Z X Y;
+
+// Fixed evaluation commutes with ordinary fixed post/precomposition.
+// Proof-time whole comparisons; both runtime presentation owners survive.
+// lhs-audit: keep 1 -- composition of ordinary functors is the semantic owner.
+unif_rule @comp_fapp0 Cat_cat _ _ _ (@fapp0_func _ _ $i)
+    (@hom_postcomp_func Cat_cat Cat_cat (@id Cat_cat Cat_cat) $I $A _ $F)
+  ≡ @comp_fapp0 Cat_cat _ _ _ $F0 (@fapp0_func $I0 $A0 $i0)
+  ↪ [ $I0 ≡ $I; $A0 ≡ $A; $F0 ≡ $F; $i0 ≡ $i ];
+// lhs-audit: keep 1 -- fixed ordinary Cat precomposition and evaluation.
+unif_rule @comp_fapp0 Cat_cat _ _ _ (@fapp0_func _ _ $i)
+    (@hom_precomp_along_func Cat_cat Cat_cat (@id Cat_cat Cat_cat) $C $I $J $F)
+  ≡ @fapp0_func $J0 $C0 $j
+  ↪ [ $J0 ≡ $J; $C0 ≡ $C; $j ≡ @fapp0 $I $J $F $i ];
 
 // Postcomposition by internal opposite is the pointwise opposite-family functor.
 // Formation of the shifted family uses the original postcomposition owner.
@@ -11528,6 +11944,13 @@ unif_rule @hom_precomp_along_func $A $B $F $Z $W $X $h
       $mapped ≡ @fapp1_fapp0 $A $B $F $W $X $h
     ];
 
+// Sufficient congruence at the stable precomposition owner. The source,
+// target, endpoint and actual arrow are fixed; only the complete acting
+// functor is compared. This does not infer F=G from equality of outputs.
+unif_rule @hom_precomp_along_func $A $B $F $Z $W $X $h
+  ≡ @hom_precomp_along_func $A $B $G $Z $W $X $h
+  ↪ [ $F ≡ $G ];
+
 /*
   Deferred Cat-specialized higher-action folds.
 
@@ -11668,12 +12091,64 @@ rule sigma_Snd (@tapp1_fapp0 $X (Product_cat $A $B) $F $G $i $j $eta $p)
   ↪ @tapp1_fapp0 $X $B (sigma_Snd $F) (sigma_Snd $G) $i $j (sigma_Snd $eta) $p;
 
 // Identity transfor capped off-diagonal action is ordinary functor action.
-rule @tapp1_fapp0 $A $B _ _ $X $Y (@id (Functor_cat $A $B) $F) $p
+// Infer category annotations from the typed identity instead of matching them twice.
+rule @tapp1_fapp0 _ _ _ _ $X $Y (@id (Functor_cat $A $B) $F) $p
   ↪ @fapp1_fapp0 $A $B $F $X $Y $p;
 
 // Off-diagonal action at an identity base arrow is the ordinary component.
 rule @tapp1_fapp0 $A $B $F $G $X $X $ϵ (@id $A $X)
   ↪ @tapp0_fapp0 $A $B $F $G $X $ϵ;
+
+// The same off-diagonal unit after its terminal identity tag has erased.
+rule @tapp1_fapp0 Terminal_cat $B $F $G $x $x $e Terminal_obj
+  ↪ @tapp0_fapp0 Terminal_cat $B $F $G $x $e;
+
+// The ordinary component unit after total-dual source identity normalization.
+// Source and both endpoints remain explicit; arbitrary base arrows are kept.
+// lhs-audit: keep 1 -- actual R(T(A)) source and its erased identity carrier.
+rule @tapp1_fapp0 (CoAbove2_cat (Op_cat $A)) $B $F $G $x $x $epsilon (@id $A $x)
+  ↪ @tapp0_fapp0 (CoAbove2_cat (Op_cat $A)) $B $F $G $x $epsilon;
+
+// Whole component functor of ordinary fixed prewhiskering, including its
+// action on modifications. The fixed D is the only precomposition argument;
+// no naturality square of an arbitrary transfor is made strict.
+// lhs-audit: keep 1 -- ordinary functor composition is the whole-map owner.
+rule @comp_fapp0 Cat_cat _ _ _ (@tapp0_func _ _ _ _ $i)
+    (@hom_precomp_along_fapp1_func Cat_cat Cat_cat (@id Cat_cat Cat_cat)
+      $C $I $A $D $F $G)
+  ↪ @tapp0_func $A $C $F $G (@fapp0 $I $A $D $i);
+
+// Companion at the measured capped projection order: generic Hom action
+// can project before the whole component composition above. Keep the same
+// existing prewhiskering owner and the actual higher input Omega.
+rule @tapp0_hom_fapp0 _ _ _ _ _ _ $i
+    (@fapp1_fapp0 _ _
+      (@hom_precomp_along_fapp1_func Cat_cat Cat_cat (@id Cat_cat Cat_cat)
+        $C $I $A $D $F $G) $epsilon $eta $Omega)
+  ↪ @tapp0_hom_fapp0 $A $C $F $G $epsilon $eta (@fapp0 $I $A $D $i) $Omega;
+
+
+// Whole component functor of ordinary fixed postwhiskering. The original
+// functor H acts on the component Hom; arbitrary lax squares are retained.
+// lhs-audit: keep 1 -- ordinary functor composition owns the whole component.
+rule @comp_fapp0 Cat_cat _ _ _ (@tapp0_func _ _ _ _ $i)
+    (@hom_postcomp_fapp1_func Cat_cat Cat_cat (@id Cat_cat Cat_cat)
+      $I $A $C $H $F $G)
+  ↪ @comp_cat_fapp0 _ _ _
+      (@fapp1_func $A $C $H (@fapp0 $I $A $F $i) (@fapp0 $I $A $G $i))
+      (@tapp0_func $I $A $F $G $i);
+
+// The measured capped order can project before the whole equation above.
+// This is the same component action, with its actual modification retained.
+rule @tapp0_hom_fapp0 _ _ _ _ _ _ $i
+    (@fapp1_fapp0 _ _
+      (@hom_postcomp_fapp1_func Cat_cat Cat_cat (@id Cat_cat Cat_cat)
+        $I $A $C $H $F $G) $epsilon $eta $Omega)
+  ↪ @fapp1_fapp0 _ _
+      (@fapp1_func $A $C $H (@fapp0 $I $A $F $i) (@fapp0 $I $A $G $i))
+      (@tapp0_fapp0 $I $A $F $G $i $epsilon)
+      (@tapp0_fapp0 $I $A $F $G $i $eta)
+      (@tapp0_hom_fapp0 $I $A $F $G $epsilon $eta $i $Omega);
 
 // Cartesian-coefficient instances of the existing strict vertical-action laws.
 // Coefficient composition has projected to ordinary functor composition.
@@ -11876,6 +12351,25 @@ rule @comp_fapp0 Cat_cat _ _ _
       (@fapp1_func $A $B $F $W $Y)
       (@hom_precomp_along_func $A $A (@id_func $A) $Y $W $X $h);
 
+// Whole strict-functor action with an already blended postcomposition map.
+// The independent native_ordinary_postwhisker_action_path derives this square
+// before this view. Keep both ordinary runtime owners and every actual map.
+// Endpoint equations are residual conditions: H is not assumed injective.
+// lhs-audit: keep Cat_cat -- comparison of complete ordinary functors.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@fapp1_func $B $D $H $X $GZ)
+    (@hom_postcomp_func $B0 $K $G $X0 $Y $Z $g)
+  ≡ @comp_fapp0 Cat_cat _ _ _
+    (@hom_postcomp_func $D0 $K0 $HG $HX $Y0 $Z0 $g0)
+    (@fapp1_func $B1 $D1 $H1 $X1 $GY)
+  ↪ [ $B0 ≡ $B; $B1 ≡ $B; $D0 ≡ $D; $D1 ≡ $D; $K0 ≡ $K;
+      $X0 ≡ $X; $X1 ≡ $X; $H1 ≡ $H;
+      $Y0 ≡ $Y; $Z0 ≡ $Z; $g0 ≡ $g;
+      $GZ ≡ @fapp0 $K $B $G $Z; $GY ≡ @fapp0 $K $B $G $Y;
+      $HG ≡ @comp_cat_fapp0 $K $B $D $H $G;
+      $HX ≡ @fapp0 $B $D $H $X ];
+
+
 // Strict functoriality after the canonical post/left observation has capped.
 // This is the component of the whole law, at its stable semantic owner.
 rule @hom_postcomp_fapp0 $B $A $F _ $Y $Z $g
@@ -11934,6 +12428,27 @@ unif_rule
       $f ≡ @fapp1_fapp0 $A $B $F $X $Y $p
     ];
 
+// Conventional pre/right reading after Cat_cart's composition projection.
+// This leaves the post/left comparison noninvertible.
+unif_rule @tapp1_fapp0 $K Cat_cart $E $D $x $y $epsilon $p
+  ≡ @comp_fapp0 Cat_cat $S $M $T $g $f
+  ↪ [ $S ≡ @fapp0 $K Cat_cart $E $x;
+      $M ≡ @fapp0 $K Cat_cart $E $y;
+      $T ≡ @fapp0 $K Cat_cart $D $y;
+      $g ≡ @tapp0_fapp0 $K Cat_cart $E $D $y $epsilon;
+      $f ≡ @fapp1_fapp0 $K Cat_cart $E $x $y $p ];
+
+// Total-dual postcomposition at epsilon[y] is the original pre/right
+// action. Recognize the stable R(T(F)) head, not the reducible TotalOp alias.
+// Both runtime owners remain; all maps, endpoints and the component are checked.
+unif_rule @hom_postcomp_fapp0 _ _
+      (@CoAbove2_func _ _ (@Op_func $A $B $F)) $Z $y $x $p $q
+  ≡ @tapp1_fapp0 $A0 $B0 $F0 $G0 $x0 $y0 $epsilon $p0
+  ↪ [ $A0 ≡ $A; $B0 ≡ $B; $F0 ≡ $F;
+      $x0 ≡ $x; $y0 ≡ $y; $p0 ≡ $p;
+      $Z ≡ @fapp0 $A $B $G0 $y;
+      $q ≡ @tapp0_fapp0 $A $B $F $G0 $y $epsilon ];
+
 // The selected pre/right action after ordinary precomposition has capped.
 // The original pathout_general_pre_raw_path consumer reaches this stable
 // head before raw composition folds to tapp1. Preserve both runtime heads.
@@ -11964,6 +12479,18 @@ unif_rule
       $Y0 ≡ $Y; $epsilon0 ≡ $epsilon;
       $Z ≡ @fapp0 $A $B $G $Y;
       $u ≡ @fapp0 $A $B $F $X0; $v ≡ @fapp0 $A $B $F $Y;
+      $q ≡ @fapp1_fapp0 $A $B $F $X0 $Y $p0 ];
+
+// Conventional pre/right action in its stable postcomposition presentation.
+// Preserve both runtime heads and constrain the original component and F[p].
+unif_rule
+  @hom_postcomp_fapp0 _ _ (@id Cat_cat $B) $u $v $Z
+    (@tapp0_fapp0 $A $B $F $G $Y $epsilon) $q
+  ≡ @tapp1_fapp0 $A0 $B0 $F0 $G0 $X0 $Y0 $epsilon0 $p0
+  ↪ [ $A0 ≡ $A; $B0 ≡ $B; $F0 ≡ $F; $G0 ≡ $G;
+      $Y0 ≡ $Y; $epsilon0 ≡ $epsilon;
+      $u ≡ @fapp0 $A $B $F $X0; $v ≡ @fapp0 $A $B $F $Y;
+      $Z ≡ @fapp0 $A $B $G $Y;
       $q ≡ @fapp1_fapp0 $A $B $F $X0 $Y $p0 ];
 
 // Conventional lax is the default Transf profile.
@@ -12061,6 +12588,22 @@ unif_rule
       $A $B $F $G $X
       (@strict_transfor $A $B $F $G $U))
   ];
+
+// Whole post/left reading for an actual strict transformation.
+// This is the whole-Hom counterpart of the existing capped identity reading;
+// runtime heads stay distinct and all component/action data are constrained.
+unif_rule @tapp1_func $A $B $F $G $X $Y
+      (@strict_transfor $A $B $F $G $U)
+  ≡ @comp_fapp0 Cat_cat _ _ _
+      (@hom_precomp_along_func $B0 $B0 $IdB $GY $FX $GX $component)
+      $action
+  ↪ [ $B0 ≡ $B; $IdB ≡ @id Cat_cat $B;
+      $GY ≡ @fapp0 $A $B $G $Y;
+      $FX ≡ @fapp0 $A $B $F $X;
+      $GX ≡ @fapp0 $A $B $G $X;
+      $component ≡ @tapp0_fapp0 $A $B $F $G $X
+        (@strict_transfor $A $B $F $G $U);
+      $action ≡ @fapp1_func $A $B $G $X $Y ];
 
 // Cat-valued post/left projection guarded by the strict-transfor view.
 rule @fapp0 _ _
@@ -12653,6 +13196,49 @@ rule @comp_fapp0
   ↪ @comp_cat_fapp0
       (Functor_cart_cat $A $B) (Functor_cat $A $B) $B
       (@fapp0_func $A $B $x) (Functor_cart_include $A $B);
+
+// Whole fixed-object evaluation of Cartesian pre/postcomposition.
+// These views preserve the existing evaluation and composition runtime heads.
+// Every original category, functor and evaluated point is retained.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _ (@fapp0_func $A $C $u)
+        (Functor_cart_include $A $C))
+      (@hom_precomp_along_func Cat_cart Cat_cart $Id $C1 $A $B $F)
+  ≡ @comp_fapp0 Cat_cat _ _ _ (@fapp0_func $B0 $C0 $v)
+      (Functor_cart_include $B0 $C0)
+  ↪ [ $Id ≡ @id Cat_cat Cat_cart; $C1 ≡ $C;
+      $B0 ≡ $B; $C0 ≡ $C; $v ≡ @fapp0 $A $B $F $u ];
+
+unif_rule @comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _ (@fapp0_func $A $C $u)
+        (Functor_cart_include $A $C))
+      (@hom_postcomp_func Cat_cart Cat_cart $Id $A $B $C $F)
+  ≡ @comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _ $F0 (@fapp0_func $A0 $B0 $u0))
+      (Functor_cart_include $A0 $B0)
+  ↪ [ $Id ≡ @id Cat_cat Cat_cart;
+      $A0 ≡ $A; $B0 ≡ $B; $u0 ≡ $u; $F0 ≡ $F ];
+
+// Whole fixed-input evaluation of the represented postcomposition telescope.
+// This specifies the core evaluation coherence, using the retained F and u.
+// Existing higher observations agree before this view; no whole equality is
+// inferred merely from their components. Both runtime owners stay unchanged.
+// Compare the complete right composite so reassociation does not erase its
+// actual intermediate maps. No inverse inference of F from its Hom action.
+// lhs-audit: keep Cat_cat -- comparison of complete ordinary functors.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _ (@fapp0_func _ _ $u) (Functor_cart_include _ _))
+    (@hom_postcomp_tele_func $C $K $F $w $x $y)
+  ≡ @comp_fapp0 Cat_cat $S $M $T $G $H
+  ↪ [ $S ≡ Hom_cat $K $x $y;
+      $T ≡ Hom_cat $C $w (@fapp0 $K $C $F $y);
+      (@comp_fapp0 Cat_cat $S $M $T $G $H)
+        ≡ (@comp_cat_fapp0 (Hom_cat $K $x $y)
+          (Hom_cat $C (@fapp0 $K $C $F $x) (@fapp0 $K $C $F $y))
+          (Hom_cat $C $w (@fapp0 $K $C $F $y))
+          (@hom_precomp_along_func $C $C (@id_func $C)
+            (@fapp0 $K $C $F $y) $w (@fapp0 $K $C $F $x) $u)
+          (@fapp1_func $K $C $F $x $y)) ];
 
 // 7c. Ordinary curry and uncurry
 /*
@@ -13621,6 +14207,20 @@ unif_rule @comp_fapp0 Cat_cat $K $C Cat_cart
   ≡ @hom_ $C0 $K0 $F0 $w0
   ↪ [ $C ≡ $C0; $K ≡ $K0; $F ≡ $F0; $w ≡ $w0 ];
 
+// Whole represented-family reindexing after composition has reassociated.
+// native_recon_hom_reindex_composite_path derives this independently from
+// the existing two-factor view. Keep both maps, their order and the point.
+// This joins source presentations at proof time; hom_ remains a stable head.
+// lhs-audit: keep Cat_cat, Cat_cart and base parameters -- represented-family
+// coefficient and ordered composite domains are the actual discriminators.
+unif_rule @comp_fapp0 Cat_cat $K $L Cat_cart
+    (@comp_fapp0 Cat_cat $L0 $C Cat_cart
+      (@hom_ $C1 $C2 (@id Cat_cat $C3) $w) $F) $G
+  ≡ @hom_ $C0 $K0 $H $w0
+  ↪ [ $L0 ≡ $L; $C1 ≡ $C; $C2 ≡ $C; $C3 ≡ $C;
+      $C0 ≡ $C; $K0 ≡ $K; $w0 ≡ $w;
+      $H ≡ @comp_cat_fapp0 $K $L $C $F $G ];
+
 // The Cartesian varying-base constructor computes through hom_con;
 // fixed lax-family pullback retains its separate existing owner.
 
@@ -13707,6 +14307,11 @@ rule @Const_func $K Cat_cart $C ↪ @Const_catd $K $C;
 rule @hom_postcomp_fapp0 Cat_cat Cat_cat (@id Cat_cat Cat_cat) $K $A $B $F
       (@Const_func $K $A $a)
   ↪ @Const_func $K $B (@fapp0 $A $B $F $a);
+
+// Generic constant-composition beta after Const_func(...,Cat_cart,...) has
+// selected its canonical Const_catd head. Keep the actual outer map F.
+rule @comp_fapp0 Cat_cat _ _ $B $F (@Const_catd $K $C)
+  ↪ @Const_func $K $B (@fapp0 Cat_cart $B $F $C);
 
 // Whole dual and postcomposition views of a constant coefficient family.
 rule @Op_func _ _ (@Const_catd $K $C)
@@ -13809,6 +14414,26 @@ rule @hom_postcomp_fapp0 Cat_cat Cat_cat (@id Cat_cat Cat_cat) _ _ _ total_op_ca
   ↪ @TotalOp_catd $K $E;
 
 
+// Whole total-fibre duality and reindexing: two presentations already
+// joined by the independent staged family-formation proof. Keep every map
+// and shifted base, without changing their runtime normal forms.
+unif_rule @TotalOp_catd $K (@comp_fapp0 Cat_cat _ _ _ $H $E)
+  ≡ @comp_fapp0 Cat_cat $A0 $B0 $C0
+      (@TotalOp_catd $L $H0) (@CoAbove2_func $K0 $L0 $E0)
+  ↪ [ $K0 ≡ $K; $L0 ≡ $L; $A0 ≡ CoAbove2_cat $K;
+      $B0 ≡ CoAbove2_cat $L; $C0 ≡ Cat_cart; $H0 ≡ $H; $E0 ≡ $E ];
+
+// Ordinary postcomposition after the same family formation. The proof is
+// the existing categorical associativity law instantiated before the inner
+// total-dual family becomes stable. No functor or family argument is erased.
+unif_rule @comp_fapp0 Cat_cat $A $M $B $H (@TotalOp_catd $K $E)
+  ≡ @comp_fapp0 Cat_cat $A0 $M0 $B0
+      (@comp_fapp0 Cat_cat $M1 $C1 $B1 $H0 total_op_cart)
+      (@CoAbove2_func $K0 Cat_cart $E0)
+  ↪ [ $A ≡ CoAbove2_cat $K; $M ≡ Cat_cart; $A0 ≡ $A;
+      $M0 ≡ CoAbove2_cat Cat_cart; $M1 ≡ $M0; $C1 ≡ Cat_cart;
+      $B0 ≡ $B; $B1 ≡ $B; $H0 ≡ $H; $K0 ≡ $K; $E0 ≡ $E ];
+
 // Actual Cartesian coefficient duality inverse.
 rule @comp_fapp0 Cat_cat _ _ _ total_op_cart
       (@CoAbove2_func _ _ total_op_cart)
@@ -13821,6 +14446,84 @@ rule @TotalOp_catd (CoAbove2_cat Cat_cart) total_op_cart
 rule @TotalOp_catd Cat_cart (@id Cat_cat Cat_cart)
   ↪ total_op_cart;
 
+// Whole representable Hom under total duality. T(O(A))=R(A), so the
+// corresponding ordinary Hom family receives total fibre duality.
+// Both runtime family heads remain; every original functor and endpoint
+// is retained in the variance constraints. No R-action on lax transfors is used.
+unif_rule @hom_con $D $w0 $C $G
+  ≡ @TotalOp_catd $A (@hom_ $B $A $F $w)
+  ↪ [ $D ≡ TotalOp_cat $B; $C ≡ TotalOp_cat $A;
+      $w0 ≡ $w; $G ≡ @TotalOp_func $A $B $F ];
+
+// Whole transport projection of the total-dual representable family.
+// Keep the runtime owners distinct: O(pre_F(p)) compares with post_O(F)(p).
+// All original category, functor, endpoint and arrow data are retained.
+unif_rule @hom_postcomp_func $D $C $G $w $y $x $p
+  ≡ @CoAbove2_func _ _
+      (@Op_func _ _ (@hom_precomp_along_func $A $B $F $w0 $x0 $y0 $p0))
+  ↪ [ $D ≡ TotalOp_cat $B; $C ≡ TotalOp_cat $A;
+      $G ≡ @TotalOp_func $A $B $F;
+      $w0 ≡ $w; $x0 ≡ $x; $y0 ≡ $y; $p0 ≡ $p ];
+
+// Sufficient whole comparison for the derived total-precomposition chain.
+// Recover the original map by total involution, rather than matching a
+// reducible TotalOp_func wrapper. Every arrow and functor remains constrained.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@hom_postcomp_func $D $C $H $w $y $x $p)
+    (@CoAbove2_func _ _ (@Op_func _ _
+      (@hom_precomp_along_func $B $B (@id Cat_cat $B) $w0 $u $v $h)))
+  ≡ @CoAbove2_func _ _ (@Op_func _ _
+      (@hom_precomp_along_func $B0 $B0 (@id Cat_cat $B0) $w1 $u1 $v1 $k))
+  ↪ [ $B ≡ TotalOp_cat $D; $B0 ≡ $B; $w0 ≡ $w; $w1 ≡ $w;
+      $u ≡ @fapp0 $C $D $H $y; $u1 ≡ @fapp0 $C $D $H $x;
+      $v1 ≡ $v;
+      $k ≡ @comp_fapp0 $B $u1 $u $v $h
+        (@fapp1_fapp0 (TotalOp_cat $C) $B (@TotalOp_func $C $D $H) $x $y $p) ];
+
+// Whole strict-functor intertwining, postcomposed with a fixed arrow e and
+// read through total duality. This reflects the separately checked path;
+// it does not replace either runtime composite by the other.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@CoAbove2_func _ _ (@Op_func _ _
+      (@hom_precomp_along_func $B $B (@id Cat_cat $B) $GX $W $GY $k)))
+    (@CoAbove2_func _ _ (@Op_func _ _ (@fapp1_func $A $B $G $Y $X)))
+  ≡ @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _
+      (@CoAbove2_func _ _ (@Op_func _ _
+        (@hom_precomp_along_func $B1 $B1 (@id Cat_cat $B1) $GX1 $W1 $GZ $e)))
+      (@CoAbove2_func _ _ (@Op_func _ _ (@fapp1_func $A1 $B1 $G1 $Z $X1))))
+    (@hom_postcomp_func $C $C (@id Cat_cat $C) $X2 $Y1 $Z1 $g)
+  ↪ [ $B1 ≡ $B; $A1 ≡ $A; $G1 ≡ $G;
+      $X1 ≡ $X; $X2 ≡ $X; $Y1 ≡ $Y; $Z1 ≡ $Z; $C ≡ TotalOp_cat $A;
+      $GX ≡ @fapp0 $A $B $G $X; $GX1 ≡ $GX;
+      $GY ≡ @fapp0 $A $B $G $Y; $GZ ≡ @fapp0 $A $B $G $Z; $W1 ≡ $W;
+      $k ≡ @comp_fapp0 $B $W $GZ $GY (@fapp1_fapp0 $A $B $G $Z $Y $g) $e ];
+
+// Capped observations of the proved total-precomposition context equations.
+// Projection has erased the whole-functor pattern; retain all original data.
+unif_rule @hom_postcomp_fapp0 $D $C $H $w $y $x $p
+    (@hom_precomp_along_fapp0 $B $B (@id Cat_cat $B) $w0 $u $v $h $r)
+  ≡ @hom_precomp_along_fapp0 $B0 $B0 (@id Cat_cat $B0) $w1 $u1 $v1 $k $r1
+  ↪ [ $B ≡ TotalOp_cat $D; $B0 ≡ $B; $w0 ≡ $w; $w1 ≡ $w;
+      $u ≡ @fapp0 $C $D $H $y; $u1 ≡ @fapp0 $C $D $H $x;
+      $v1 ≡ $v; $r1 ≡ $r;
+      $k ≡ @comp_fapp0 $B $u1 $u $v $h
+        (@fapp1_fapp0 (TotalOp_cat $C) $B (@TotalOp_func $C $D $H) $x $y $p) ];
+
+// Keep the composite arrow as a real discriminator. A variable in this
+// position overmatches unrelated reflexive precomposition comparisons.
+unif_rule @hom_precomp_along_fapp0 $B $B (@id Cat_cat $B) $GX $W $GY
+    (@comp_fapp0 $B $W $GZ $GY (@fapp1_fapp0 $A $B $G $Z $Y $g) $e)
+    (@fapp1_fapp0 $A $B $G $Y $X $f)
+  ≡ @hom_precomp_along_fapp0 $B1 $B1 (@id Cat_cat $B1) $GX1 $W1 $GZ1 $e0
+    (@fapp1_fapp0 $A1 $B1 $G1 $Z1 $X1
+      (@hom_postcomp_fapp0 $C $C (@id Cat_cat $C) $X2 $Y1 $Z2 $g0 $f0))
+  ↪ [ $B1 ≡ $B; $A1 ≡ $A; $G1 ≡ $G;
+      $X1 ≡ $X; $X2 ≡ $X; $Y1 ≡ $Y; $Z1 ≡ $Z; $Z2 ≡ $Z; $C ≡ TotalOp_cat $A;
+      $GX ≡ @fapp0 $A $B $G $X; $GX1 ≡ $GX;
+      $GY ≡ @fapp0 $A $B $G $Y; $GZ ≡ @fapp0 $A $B $G $Z;
+      $GZ1 ≡ $GZ; $W1 ≡ $W; $f0 ≡ $f; $g0 ≡ $g; $e0 ≡ $e ];
+
 // The total-dual counterpart of the existing Op_funcd, on strict maps.
 injective symbol TotalOp_funcd [K : Cat] [E D : τ (Catd K)]
   (U : τ (Hom (Functor_cart_cat K Cat_cart) E D))
@@ -13828,6 +14531,11 @@ injective symbol TotalOp_funcd [K : Cat] [E D : τ (Catd K)]
       (@TotalOp_catd K E) (@TotalOp_catd K D)));
 rule @fapp1_fapp0 _ _ (@TotalOp_catd_func $K) $E $D $U
   ↪ @TotalOp_funcd $K $E $D $U;
+// The projected action of the existing total-family duality preserves
+// its actual Cartesian identity. General strict transformations remain data.
+rule @TotalOp_funcd $K $E $E (@id (Functor_cart_cat $K Cat_cart) $E)
+  ↪ @id (Functor_cart_cat (CoAbove2_cat $K) Cat_cart) (@TotalOp_catd $K $E);
+
 rule @tapp0_fapp0 _ Cat_cart _ _ $x
       (@strict_transfor _ _ _ _ (@TotalOp_funcd $K $E $D $U))
   ↪ @TotalOp_func (Fibre_cat $E $x) (Fibre_cat $D $x)
@@ -14310,6 +15018,15 @@ rule @fapp1_fapp0 $K $C
     (@strict_transfor _ _ _ _ (@Const_transf $K Cat_cart Terminal_cat $C $H)) _ _ _
   ↪ @id $C (@fapp0 Terminal_cat $C $H Terminal_obj);
 
+// The constant-section/functor comparison respects fixed postcomposition.
+// Its source is genuinely terminal; arbitrary displayed maps are untouched.
+// This is a whole proof-time comparison, not a change of either runtime owner.
+unif_rule
+  @comp_fapp0 (Catd_cat $K) (@Const_catd $K Terminal_cat) _ _
+    (@strict_transfor _ _ _ _ (@Const_transf $K Cat_cart $A $B $F)) $s
+  ≡ @comp_fapp0 Cat_cat $K0 $A0 $B0 $F0 $s0
+  ↪ [ $K0 ≡ $K; $A0 ≡ $A; $B0 ≡ $B; $F0 ≡ $F; $s0 ≡ $s ];
+
 // Fixed-base layer: functorial section-category constructor at a fixed base.
 //
 // Surface/formula:
@@ -14322,16 +15039,14 @@ injective symbol Pi_func (K : Cat) : τ (Functor (Catd_cat K) Cat_cart);
 rule @fapp0 _ Cat_cart (@Pi_func $K) $E
   ↪ @Pi_cat $K $E;
 
-// Stable object action of Pi on a displayed functor.  A section s : 1 -> E
-// is postcomposed with FF : E -> D, while the named head retains the whole
-// section action rather than expanding to a generic displayed composite.
-// Keep this primitive noninjective: associativity compares section maps with
-// different intermediate families, which must not be identified by inference.
+// Section postcomposition is the existing displayed vertical composite.
+// The public name remains, while all intrinsic higher action is inherited.
 symbol section_postcomp_sec
   [K : Cat] [E D : τ (Catd K)]
   (FF : τ (Functord E D))
   (s : τ (Obj (Pi_cat E)))
-  : τ (Obj (Pi_cat D));
+  : τ (Obj (Pi_cat D))
+≔ @comp_catd_fapp0 K (@Const_catd K Terminal_cat) E D FF s;
 
 // Stable displayed-identity bridge for Pi. Generic strict functoriality
 // catches `Pi_func(K)[id]`, while this development often keeps the displayed
@@ -14358,24 +15073,18 @@ rule @fapp0
       $s
   ↪ @section_postcomp_sec $K $E $D $FF $s;
 
-// Identity postcomposition joins the generic Pi identity route.
-rule @section_postcomp_sec
-      $K $E $E (@id (@Catd_cat $K) $E) $s
-  ↪ $s;
+// Section identity and associativity now use the existing composition owners.
 
-// Proof-time associativity of the documented postcomposition operation.
-// The two stable section-map presentations retain their runtime owners.
-unif_rule @section_postcomp_sec $K $M $D $GG
-    (@section_postcomp_sec $K $E $M $FF $s)
-  ≡ @section_postcomp_sec $K $E $D
-      (@comp_fapp0 (@Catd_cat $K) $E $M $D $GG $FF) $s
-  ↪ [ tt ≡ tt ];
-
-// Sufficient congruence for mapping the same original section.
-// This does not infer equality of the maps from equality of their images.
-unif_rule @section_postcomp_sec $K $E $D $FF $s
-  ≡ @section_postcomp_sec $K $E0 $D0 $GG $s
-  ↪ [ $E ≡ $E0; $D ≡ $D0; $FF ≡ $GG ];
+// Whole-section congruence, retained from the former stable section owner.
+// The terminal source selects sections. Compare both families and the
+// displayed map; the same original section remains a discriminator.
+// lhs-audit: keep 1,2 -- the displayed category and terminal family select
+// precisely the whole-section specialization of vertical composition.
+unif_rule @comp_fapp0 (@Catd_cat $K) (@Const_catd $K Terminal_cat)
+    $E $D $FF $s
+  ≡ @comp_fapp0 (@Catd_cat $K0) (@Const_catd $K0 Terminal_cat)
+      $E0 $D0 $GG $s
+  ↪ [ $K0 ≡ $K; $E0 ≡ $E; $D0 ≡ $D; $GG ≡ $FF ];
 
 // Internalized-x layer: global natural package for Pi over varying bases.
 //
@@ -14498,6 +15207,27 @@ symbol fib_cov_tapp0_func [K : Cat] (E : τ (Catd K))
       (@fapp0_func (Fibre_cat E x) (Fibre_cat E y) u)
       (Functor_cart_include (Fibre_cat E x) (Fibre_cat E y)))
     (@fapp1_func K Cat_cart E x y);
+
+// Proved whole naturality of the fixed-input transport curve.
+// The comparison is between complete existing composites, after their
+// canonical left-associated normalization; it is not a fold to a new head.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _
+        (@comp_fapp0 Cat_cat _ _ _
+          (@tapp0_fapp0 $K Cat_cart $E $D $y
+            (@strict_transfor $K Cat_cart $E $D $U))
+          (@fapp0_func $A $B $u)) (Functor_cart_include $A $B))
+      (@fapp1_func $K Cat_cart $E $x $y)
+  ≡ @comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _ (@fapp0_func $C $H $w)
+        (Functor_cart_include $C $H))
+      (@fapp1_func $K0 Cat_cart $D0 $x0 $y0)
+  ↪ [ $A ≡ @Fibre_cat $K $E $x; $B ≡ @Fibre_cat $K $E $y;
+      $C ≡ @Fibre_cat $K $D $x; $H ≡ @Fibre_cat $K $D $y;
+      $K0 ≡ $K; $D0 ≡ $D; $x0 ≡ $x; $y0 ≡ $y;
+      $w ≡ @fapp0 (@Fibre_cat $K $E $x) (@Fibre_cat $K $D $x)
+        (@tapp0_fapp0 $K Cat_cart $E $D $x
+          (@strict_transfor $K Cat_cart $E $D $U)) $u ];
 
 // General endpoint notation for dependent homs along a displayed functor. The
 // old one-family endpoint is the identity-family specialization.
@@ -14659,6 +15389,13 @@ symbol sigma_arrow [K : Cat] (E : τ (Catd K))
       Obj (Fibre_cat (@homd_ K E E (@id_funcd K E) x u y v) f))
     p
     alpha;
+
+// A visible Sigma identity has the canonical pair of identities.
+// Keep the runtime identity head for generic functor-unit matching. The
+// inferred pair carrier is supplied by the typed equality; retain both entries.
+unif_rule @id (@Sigma_cat $K $E) (Struct_sigma $k $u)
+  ≡ Struct_sigma $p $alpha
+  ↪ [ $p ≡ @id $K $k; $alpha ≡ @id (@Fibre_cat $K $E $k) $u ];
 
 /*
   Stable arbitrary-endpoint Sigma arrow. The older transparent `sigma_arrow`
@@ -14823,6 +15560,20 @@ rule @fapp1_fapp0
       (Struct_sigma $p _)
   ↪ $p;
 
+// Constant-family Sigma reduces to Product_cat before the guarded generic
+// projection beta. Preserve the whole Sigma/Hom owners and project only a
+// constructor-visible arrow, exactly as the existing generic Sigma clause.
+// lhs-audit: keep 1,2 -- surviving product source and base target after constant-family reduction.
+rule @fapp1_fapp0 (Product_cat $K $A) $K
+    (@Sigma_proj1_func $K (@Const_catd $K $A)) _ _ (Struct_sigma $p _)
+  ↪ $p;
+
+// Constant-family Sigma is the existing product presentation. Compare
+// its whole base projection without unfolding the Sigma projection ladder.
+unif_rule @Sigma_proj1_func $K (@Const_catd $K $A)
+  ≡ @Product_projL_func $K0 $A0
+  ↪ [ $K0 ≡ $K; $A0 ≡ $A ];
+
 // First projection of the stable arbitrary-endpoint constructor.
 rule @fapp1_fapp0
       _ _
@@ -14887,6 +15638,16 @@ rule @fapp1_func _ _ (@fapp1_func _ _ (@Sigma_proj1_func $K $E) (Struct_sigma $x
       (@Sigma_proj1_func (TotalOp_cat (Hom_cat $K $x $y))
         (@TotalOp_catd (Op_cat (Hom_cat $K $x $y))
           (@homd_ $K $E $E (@id_funcd $K $E) $x $u $y $v)))) (Struct_sigma $p $a) (Struct_sigma $q $b);
+
+// Whole proof-time reading of the stable first Hom projection.
+// The negative total is exactly the actual Sigma-Hom, with all original
+// family and endpoint data retained. Runtime keeps the first Hom head.
+unif_rule @fapp1_func _ _ (@Sigma_proj1_func $K $E)
+    (Struct_sigma $x $u) (Struct_sigma $y $v)
+  ≡ @CoAbove2_func _ _ (@Op_func _ _ (@Sigma_proj1_func $J $H))
+  ↪ [ $J ≡ TotalOp_cat (Hom_cat $K $x $y);
+      $H ≡ @TotalOp_catd (Op_cat (Hom_cat $K $x $y))
+        (@homd_ $K $E $E (@id_funcd $K $E) $x $u $y $v) ];
 
 // Capped next projection joins the whole route on a visible Sigma cell.
 rule @fapp1_fapp0 _ _
@@ -14992,6 +15753,32 @@ unif_rule
       $D ≡ $D0
     ];
 
+// Staged whole pullback identity, before its family argument specializes.
+symbol native_sigma_projection_pullback_path [K : Cat] (E D : τ (Catd K))
+ : τ (@= (Catd (@Sigma_cat K E))
+   (@Sigma_proj1_pullback_catd K E D)
+   (@Pullback_catd (@Sigma_cat K E) K D (@Sigma_proj1_func K E)))
+≔ @eq_refl (Catd (@Sigma_cat K E)) (@Sigma_proj1_pullback_catd K E D);
+
+// Total fibre duality commutes with this same whole base change.
+symbol native_sigma_projection_total_path [B : Cat]
+ (E : τ (Catd (CoAbove2_cat B))) (D : τ (Catd B))
+ : τ (@= (Catd (@Sigma_cat (CoAbove2_cat B) E))
+   (@Sigma_proj1_pullback_catd (CoAbove2_cat B) E (@TotalOp_catd B D))
+   (@TotalOp_catd (CoAbove2_cat (@Sigma_cat (CoAbove2_cat B) E))
+     (@Pullback_catd (CoAbove2_cat (@Sigma_cat (CoAbove2_cat B) E)) B D
+       (@CoAbove2_func (@Sigma_cat (CoAbove2_cat B) E) (CoAbove2_cat B)
+         (@Sigma_proj1_func (CoAbove2_cat B) E)))))
+≔ @native_sigma_projection_pullback_path (CoAbove2_cat B) E (@TotalOp_catd B D);
+
+// The proved commuting presentation, with the stable pullback owner retained.
+unif_rule @Sigma_proj1_pullback_catd $K $E (@TotalOp_catd $B $D)
+  ≡ @TotalOp_catd $A $P
+  ↪ [ $K ≡ CoAbove2_cat $B;
+      $A ≡ CoAbove2_cat (@Sigma_cat $K $E);
+      $P ≡ @Pullback_catd (CoAbove2_cat (@Sigma_cat $K $E)) $B $D
+        (@CoAbove2_func (@Sigma_cat $K $E) $K (@Sigma_proj1_func $K $E)) ];
+
 // Fibre over (k,r): Sigma_proj1_pullback_catd(R,D)[(k,r)] ↪ D[k].
 rule @fapp0
       _
@@ -15012,6 +15799,18 @@ rule @fapp1_fapp0
       (Struct_sigma $y _)
       (Struct_sigma $p _)
   ↪ @fapp1_fapp0 $K Cat_cart $D $x $y $p;
+
+// Whole Hom action of the stable projection pullback. The family owner
+// stays stable; observing its Hom uses D's actual Hom after the base Hom.
+rule @fapp1_func _ _ (@Sigma_proj1_pullback_catd $K $R $D)
+    (Struct_sigma $x $u) (Struct_sigma $y $v)
+  ↪ @comp_cat_fapp0
+      (Hom_cat (@Sigma_cat $K $R) (Struct_sigma $x $u) (Struct_sigma $y $v))
+      (Hom_cat $K $x $y)
+      (Functor_cart_cat (Fibre_cat $D $x) (Fibre_cat $D $y))
+      (@fapp1_func $K Cat_cart $D $x $y)
+      (@fapp1_func (@Sigma_cat $K $R) $K (@Sigma_proj1_func $K $R)
+        (Struct_sigma $x $u) (Struct_sigma $y $v));
 
 /*
   Proof-time comparisons retain `Sigma_proj1_pullback_catd` as the runtime
@@ -15058,6 +15857,17 @@ unif_rule
         (@Sigma_proj1_func $Z $E)
     ];
 
+// Represented projection pullback after base change. This is the semantic
+// image of the independently proved Sigma-projection reindexing path.
+// Preserve both runtime heads and every actual map/endpoint.
+unif_rule @Pullback_catd $A _
+    (@Sigma_proj1_pullback_catd $K $R (@hom_ $C $B $H $x)) $F
+  ≡ @hom_ $C0 $A0 $G $x0
+  ↪ [ $B ≡ $K; $C0 ≡ $C; $A0 ≡ $A; $x0 ≡ $x;
+      $G ≡ @comp_cat_fapp0 $A $K $C $H
+        (@comp_cat_fapp0 $A (@Sigma_cat $K $R) $K
+          (@Sigma_proj1_func $K $R) $F) ];
+
 // DISPLAYED-CHAIN-1A explicit object-level bridge from a displayed functor to
 // its section over the Sigma total. A stable wrapper is required: the
 // proof-time category comparison alone is insufficient to establish subject
@@ -15071,14 +15881,14 @@ injective symbol sigma_functord_sec [K : Cat] [R D : τ (Catd K)]
         (@Sigma_proj1_pullback_catd K R D)));
 
 // Component at (k,r): uncurry(FF)[(k,r)] = FF[k](r).
-// lhs-audit: keep 1,3,4 -- the Sigma source, terminal source family, and
-// projection-pullback target family are the semantic discriminator and
-// subject-reduction guard.
+// lhs-audit: keep 1,3 -- retain the Sigma and terminal source guards.
+// The stable section constructor determines its target family; inferring
+// that slot admits the proved negative-Hom presentation at the next index.
 rule @tapp0_fapp0
       (@Sigma_cat $K $R)
       Cat_cart
       (@Const_catd (@Sigma_cat $K $R) Terminal_cat)
-      (@Sigma_proj1_pullback_catd $K $R $D)
+      _
       (Struct_sigma $k $r)
       (@sigma_functord_sec $K $R $D $FF)
   ↪ @Obj_func
@@ -15118,6 +15928,15 @@ injective symbol sigma_map_func [K : Cat] [E D : τ (Catd K)]
   (η : τ (Functord E D))
   : τ (Functor (Sigma_cat E) (Sigma_cat D));
 
+// Identity cuts at the stable Sigma-map owner, in both existing carrier views.
+// These are projected strict functor identity laws, not general lax collapse.
+// lhs-audit: keep 4 -- actual displayed identity carrier.
+rule @sigma_map_func $K $E $E (@id (Catd_cat $K) $E)
+ ↪ @id_func (@Sigma_cat $K $E);
+// lhs-audit: keep 4 -- ordinary functor-category view of the same identity.
+rule @sigma_map_func $K $E $E (@id (Functor_cat $K Cat_cart) $E)
+ ↪ @id_func (@Sigma_cat $K $E);
+
 // Stable Sigma-map / represented-composition proof-time join.
 // Composite endpoint tags are inferred from the actual Sigma maps;
 // they can carry proof-time-equal total-dual family presentations.
@@ -15137,6 +15956,12 @@ injective symbol sigma_map_obj
   (η : τ (Functord E D))
   (q : τ (Obj (@Sigma_cat K E)))
   : τ (Obj (@Sigma_cat K D));
+
+// The same identity after the arbitrary-object Sigma-map projection.
+// lhs-audit: keep 4 -- actual displayed identity carrier.
+rule @sigma_map_obj $K $E $E (@id (Catd_cat $K) $E) $q ↪ $q;
+// lhs-audit: keep 4 -- ordinary view; preserve the original arbitrary object.
+rule @sigma_map_obj $K $E $E (@id (Functor_cat $K Cat_cart) $E) $q ↪ $q;
 
 // Stable second-hom projection of Sigma totalization. A displayed transfor
 // between displayed maps induces an ordinary transfor between total maps.
@@ -15241,6 +16066,18 @@ rule @fapp0 _ _
   ↪ Struct_sigma
       $k
       (fapp0 (@tapp0_fapp0 $K Cat_cart $E $D $k $η) $u);
+
+// Sufficient proof-time form of the existing Sigma-map object beta.
+// The input must equal the actual source pair. Keep FF, its component,
+// both families and every carrier; no arbitrary-object Sigma eta is used.
+unif_rule @fapp0 _ _ (@sigma_map_func $K $E $D $FF) $q
+  ≡ @Struct_sigma $J $V $k
+      (@fapp0 $A0 $B0 (@tapp0_fapp0 $K0 $C0 $E0 $D0 $k0 $FF0) $u)
+  ↪ [ $K0 ≡ $K; $C0 ≡ Cat_cart; $E0 ≡ $E; $D0 ≡ $D;
+      $k0 ≡ $k; $FF0 ≡ $FF;
+      $A0 ≡ @Fibre_cat $K $E $k; $B0 ≡ @Fibre_cat $K $D $k;
+      $J ≡ Obj $K; $V ≡ (λ j, Obj (@Fibre_cat $K $D j));
+      $q ≡ (@Struct_sigma (Obj $K) (λ j, Obj (@Fibre_cat $K $E j)) $k $u) ];
 
 rule @sigma_map_obj $K $E $D $η (Struct_sigma $k $u)
   ↪ @Struct_sigma
@@ -15515,6 +16352,13 @@ rule @comp_prod_fapp1_fapp0 Cat_cat _ _ _
 symbol sigma_const_target_func [K : Cat] [E : τ (Catd K)] [C : Cat]
   (FF : τ (@Functord K E (@Const_catd K C)))
   : τ (Functor (@Sigma_cat K E) C);
+
+// A constant Cartesian family map totalizes as id_K times its actual
+// fibre functor. This is only the second projection's constructor beta;
+// arbitrary displayed maps retain the stable sigma_const_target_func owner.
+rule @sigma_const_target_func $K _ _
+    (@strict_transfor _ _ _ _ (@Const_transf $K Cat_cart $A $B $F))
+  ↪ @comp_cat_fapp0 (Product_cat $K $A) $A $B $F (@Product_projR_func $K $A);
 
 rule sigma_Snd (@sigma_map_func $K $E (@Const_catd $K $C) $FF)
   ↪ @sigma_const_target_func $K $E $C $FF;
@@ -16225,6 +17069,75 @@ symbol Homd_index_from_total_family_func (I : Cat)
       (@CoAbove2_func (CoAbove2_cat Cat_cart) Cat_cart total_op_cart));
 
 
+symbol sigma_index_postcomp_read_path [A B : Cat] (F : τ (Functor B A))
+ (W : τ (Obj A)) [X Y : τ (Obj B)] (h : τ (Hom B X Y))
+ (g : τ (Hom A W (@fapp0 B A F X)))
+ : τ (@= (Obj (Hom_cat A W (@fapp0 B A F Y)))
+    (@hom_postcomp_fapp0 A B F W X Y h g)
+    (@comp_fapp0 A W (@fapp0 B A F X) (@fapp0 B A F Y)
+      (@fapp1_fapp0 B A F X Y h) g))
+≔ @eq_refl _ _;
+
+symbol sigma_index_R_comp_path [A B C : Cat]
+ (F : τ (Functor A B)) (G : τ (Functor B C))
+ : τ (@= (Functor (CoAbove2_cat A) (CoAbove2_cat C))
+    (@CoAbove2_func A C (@comp_cat_fapp0 A B C G F))
+    (@comp_cat_fapp0 (CoAbove2_cat A) (CoAbove2_cat B) (CoAbove2_cat C)
+      (@CoAbove2_func B C G) (@CoAbove2_func A B F)))
+≔ @eq_refl _ _;
+
+symbol sigma_index_dual_inverse_path [K : Cat] (E : τ (Catd K))
+ : τ (@= (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+    (@comp_cat_fapp0 (CoAbove2_cat K) Cat_cart (CoAbove2_cat Cat_cart)
+      (@CoAbove2_func (CoAbove2_cat Cat_cart) Cat_cart total_op_cart)
+      (@TotalOp_catd K E))
+    (@CoAbove2_func K Cat_cart E))
+≔ @eq_sym (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+    (@CoAbove2_func K Cat_cart E)
+    (@comp_cat_fapp0 (CoAbove2_cat K) Cat_cart (CoAbove2_cat Cat_cart)
+      (@CoAbove2_func (CoAbove2_cat Cat_cart) Cat_cart total_op_cart)
+      (@TotalOp_catd K E))
+    (@sigma_index_R_comp_path K (CoAbove2_cat Cat_cart) Cat_cart
+      (@CoAbove2_func (CoAbove2_cat K) Cat_cart (@TotalOp_catd K E)) total_op_cart);
+
+symbol sigma_index_return_path [K : Cat] (E : τ (Catd K))
+ : τ (@= (Functor (Op_cat K) (Op_cat Cat_cart))
+    (@fapp0 (Catd_cat (CoAbove2_cat K))
+      (CoAbove2_cat (Homd_index_cat (Op_cat K)))
+      (Homd_index_from_total_family_func (Op_cat K)) (@TotalOp_catd K E))
+    (@Op_func K Cat_cart E))
+≔ @eq_trans (Functor (Op_cat K) (Op_cat Cat_cart))
+    _
+    (@TotalOp_func (CoAbove2_cat K) (CoAbove2_cat Cat_cart)
+      (@comp_cat_fapp0 (CoAbove2_cat K) Cat_cart (CoAbove2_cat Cat_cart)
+        (@CoAbove2_func (CoAbove2_cat Cat_cart) Cat_cart total_op_cart)
+        (@TotalOp_catd K E)))
+    _
+    (@eq_ap (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+      (Functor (Op_cat K) (Op_cat Cat_cart))
+      (λ H : τ (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart)),
+        @TotalOp_func (CoAbove2_cat K) (CoAbove2_cat Cat_cart) H)
+      _ _
+      (@sigma_index_postcomp_read_path Cat_cat Cat_cat (@id_func Cat_cat)
+        (CoAbove2_cat K) Cat_cart (CoAbove2_cat Cat_cart)
+        (@CoAbove2_func (CoAbove2_cat Cat_cart) Cat_cart total_op_cart)
+        (@TotalOp_catd K E)))
+    (@eq_ap (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart))
+      (Functor (Op_cat K) (Op_cat Cat_cart))
+      (λ H : τ (Functor (CoAbove2_cat K) (CoAbove2_cat Cat_cart)),
+        @TotalOp_func (CoAbove2_cat K) (CoAbove2_cat Cat_cart) H)
+      _ _ (@sigma_index_dual_inverse_path K E));
+
+// Whole index-return presentation, proved above before installing the view.
+// Keep the complete R/T projection rather than depending on contextual
+// unification of its inner postcomposition. No arbitrary lax R-action.
+// lhs-audit: keep 1,2,3 -- the named coefficient inverse's ordinary Cat action.
+unif_rule @CoAbove2_func _ _ (@Op_func _ _
+    (@hom_postcomp_fapp0 Cat_cat Cat_cat (@id Cat_cat Cat_cat) _ _ _
+      (@CoAbove2_func _ _ total_op_cart) (@TotalOp_catd $K $E)))
+  ≡ @Op_func $K0 $C0 $E0
+  ↪ [ $K0 ≡ $K; $C0 ≡ Cat_cart; $E0 ≡ $E ];
+
 // Whole constant-index constructor. It packages an actual ordinary functor
 // as an arrow between constant P-objects, using the derived return map.
 symbol Homd_index_const_func (I H : Cat)
@@ -16333,6 +17246,44 @@ symbol Functor_cart_component_func [A B : Cat] (F G : τ (Functor A B))
     (@tapp0_func A B F G a)
     (@fapp1_func (Functor_cart_cat A B) (Functor_cat A B)
       (Functor_cart_include A B) F G);
+
+// Fixed-input evaluation of represented precomposition is postcomposition.
+// Keep both runtime heads; this compares complete functors, not their points.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _ (@fapp0_func _ _ $g) (Functor_cart_include _ _))
+    (@hom_precomp_along_tele_func $A $A (@id Cat_cat $A) $Z $X $Y)
+  ≡ @hom_postcomp_func $A0 $A0 (@id Cat_cat $A0) $X0 $Y0 $Z0 $g0
+  ↪ [ $A0 ≡ $A; $X0 ≡ $X; $Y0 ≡ $Y; $Z0 ≡ $Z; $g0 ≡ $g ];
+
+// Explicit first-Hom coherence of the preceding whole evaluation comparison.
+// This compares complete maps; neither runtime head expands into the other.
+// The component evaluator retains its actual inclusion and endpoint data.
+// This is declared generic Hom/evaluation structure, not a nerve inverse law.
+// lhs-audit: keep Cat_cat -- composition of the actual whole Hom maps.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _
+      (@tapp0_func $U $V $L $M $g)
+      (@fapp1_func _ _ (Functor_cart_include $U0 $V0) $L0 $M0))
+    (@hom_precomp_along_tele_fapp1_func $A $A (@id Cat_cat $A) $Z $X $Y $a $b)
+  ≡ @hom_postcomp_fapp1_func $A1 $A1 (@id Cat_cat $A1) $X1 $Y1 $Z1 $g1 $a1 $b1
+  ↪ [ $A1 ≡ $A; $X1 ≡ $X; $Y1 ≡ $Y; $Z1 ≡ $Z;
+      $g1 ≡ $g; $a1 ≡ $a; $b1 ≡ $b;
+      $U ≡ Hom_cat $A $Y $Z; $V ≡ Hom_cat $A $X $Z;
+      $U0 ≡ $U; $V0 ≡ $V;
+      $L ≡ @hom_precomp_along_func $A $A (@id Cat_cat $A) $Z $X $Y $a;
+      $M ≡ @hom_precomp_along_func $A $A (@id Cat_cat $A) $Z $X $Y $b;
+      $L0 ≡ $L; $M0 ≡ $M ];
+
+// Whole Cartesian component of represented precomposition. Keep the
+// original composite at runtime so prefix composition does not erase the
+// left endpoint before a proof applies functorial congruence.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _
+      (@tapp0_func _ Cat_cart _ _ $b)
+      (@fapp1_func _ _ (Functor_cart_include _ Cat_cart) _ _))
+    (@hom_int_precomp_tele_func $A $B $F $Y $X)
+  ≡ @hom_precomp_along_tele_func $A0 $A0 (@id Cat_cat $A0) $Z0 $X0 $Y0
+  ↪ [ $A0 ≡ $A; $Z0 ≡ @fapp0 $B $A $F $b; $X0 ≡ $X; $Y0 ≡ $Y ];
 
 // Whole u-parameter of transport at a fixed y. Cartesian E_1 admits this
 // transpose of evaluation, including strict transformations in the index.
@@ -17097,6 +18048,28 @@ unif_rule @Hom_fapp0 (Catd_cat $K) $D $E $HD $HE $FF $M
       $HG ≡ @homd_int $K $D $C $GG;
       $HGF ≡ @homd_int $K $E $C (@comp_catd_fapp0 $K $E $D $C $GG $FF) ];
 
+// Normalized post-then-pre form of the adjacent Hom_fapp0 composition view.
+// Both original maps, target reindexing and relative Homd are retained.
+// Identity is a side condition: the actual value may retain id_func's facade.
+// Every repeated endpoint is a separate pattern variable and is checked below.
+// lhs-audit: keep 1,2 -- the displayed-category precomposition profile.
+unif_rule @hom_precomp_along_fapp0
+    (Catd_cat $K) (Catd_cat $Kb) $Id $HE $E $D $FF
+    (@comp_fapp0 (Catd_cat $Ka) $D1 $HD1 $HE1 $M
+      (@comp_fapp0 (Catd_cat $Kc) $D2 $C $HD2 $HG $GG))
+  ≡ @comp_fapp0 (Catd_cat $K0) $E0 $C0 $HE0 $HGF
+      (@comp_fapp0 (Catd_cat $K1) $E1 $D0 $C1 $GG0 $FF0)
+  ↪ [ $Kb ≡ $K; $Ka ≡ $K; $Kc ≡ $K; $K0 ≡ $K; $K1 ≡ $K;
+      $Id ≡ @id Cat_cat (Catd_cat $K);
+      $E0 ≡ $E; $E1 ≡ $E; $D0 ≡ $D; $D1 ≡ $D; $D2 ≡ $D;
+      $C0 ≡ $C; $C1 ≡ $C;
+      $HE ≡ @Homd_target_catd $K $E; $HE0 ≡ $HE; $HE1 ≡ $HE;
+      $HD1 ≡ @Homd_target_catd $K $D; $HD2 ≡ $HD1;
+      $M ≡ @strict_transfor $K Cat_cart $HD1 $HE (@Homd_target_map $K $E $D $FF);
+      $HG ≡ @homd_int $K $D $C $GG;
+      $HGF ≡ @homd_int $K $E $C (@comp_catd_fapp0 $K $E $D $C $GG $FF);
+      $GG0 ≡ $GG; $FF0 ≡ $FF ];
+
 // 14. Section action over dependent homs
 // -------------------------------------------------------------------------------------------------
 
@@ -17188,6 +18161,12 @@ with @tdapp1_int_fapp0_transfd $K $E $D $FF $FF
 // -------------------------------------------------------------------------------------------------
 // Normality of the existing intrinsic constructor at the actual displayed identity.
 rule @fdapp1_int_transfd $K $E $E (@id (Catd_cat $K) $E)
+  ↪ @id (@Functord_cat $K $E (fapp0 (Homd_target_index_func $K) (@Homd_coeff_diagram $K $E))) (@strict_transfor $K Cat_cart $E (fapp0 (Homd_target_index_func $K) (@Homd_coeff_diagram $K $E)) (@homd_id_int $K $E));
+
+
+// Ordinary carrier mirror of the same actual intrinsic identity.
+// lhs-audit: keep 4 -- identity in the ordinary family carrier.
+rule @fdapp1_int_transfd $K $E $E (@id (Functor_cat $K Cat_cart) $E)
   ↪ @id (@Functord_cat $K $E (fapp0 (Homd_target_index_func $K) (@Homd_coeff_diagram $K $E))) (@strict_transfor $K Cat_cart $E (fapp0 (Homd_target_index_func $K) (@Homd_coeff_diagram $K $E)) (@homd_id_int $K $E));
 
 
@@ -17938,6 +18917,31 @@ symbol fdapp1_int_presheaf_arrow [K : Cat] [E D : τ (Catd K)]
       (fapp0 (homd_id_tgt_func E x u y) v)
       (fapp0 (homd_ff_tgt_func FF x u y) v)));
 
+// Canonical strict index action of an actual Cartesian displayed map.
+// This refines the existing constructor, not the classifier of general FF.
+// Its ordinary view and components are the existing intrinsic Hom action.
+symbol fdapp1_int_presheaf_cart [K : Cat] [E D : τ (Catd K)]
+ (U : τ (Hom (Functor_cart_cat K Cat_cart) E D))
+ (x : τ (Obj K)) (u : τ (Obj (Fibre_cat E x)))
+ (y : τ (Obj K)) (v : τ (Obj (Fibre_cat E y)))
+ : τ (@StrictTransfor (Hom_cat K x y) (Op_cat Cat_cart)
+    (@fapp0 (Fibre_cat E y) (Homd_index_cat (Hom_cat K x y))
+      (@homd_ff_tgt_func K E D (@strict_transfor K Cat_cart E D U) x u y) v)
+    (@fapp0 (Fibre_cat E y) (Homd_index_cat (Hom_cat K x y))
+      (@homd_id_tgt_func K E x u y) v));
+
+rule @fdapp1_int_presheaf_arrow _ _ _ (@strict_transfor $K Cat_cart $E $D $U)
+      $x $u $y $v
+  ↪ @strict_transfor (Hom_cat $K $x $y) (Op_cat Cat_cart) _ _
+      (@fdapp1_int_presheaf_cart $K $E $D $U $x $u $y $v);
+
+// Identity observed before or after the ordinary-view projection.
+rule @fdapp1_int_presheaf_cart $K $E $E
+      (@id (Functor_cart_cat $K Cat_cart) $E) $x $u $y $v
+  ↪ @id (Functor_cart_cat (Hom_cat $K $x $y) (Op_cat Cat_cart))
+      (@fapp0 (Fibre_cat $E $y) (Homd_index_cat (Hom_cat $K $x $y))
+        (@homd_id_tgt_func $K $E $x $u $y) $v);
+
 // Third projection fold for identity-specialized displayed hom-action.
 //
 // Surface/formula:
@@ -17956,6 +18960,36 @@ rule @fapp1_func _ _ (@sigma_map_func $K $E $D $FF)
       (fapp0 (@homd_id_tgt_func $K $E $x $u $y) $v)
       (fapp0 (@homd_ff_tgt_func $K $E $D $FF $x $u $y) $v)
       (@fdapp1_int_presheaf_arrow $K $E $D $FF $x $u $y $v);
+
+// Proof-time form of the existing whole Sigma Hom-action beta.
+// The intrinsic displayed-action head retains all original input data.
+// Compare the complete negative-total map with the constructor-visible
+// action; neither its coefficient transformation nor its other leg is dropped.
+// Source/target objects must equal the specified pairs: no Sigma eta is used.
+unif_rule @fapp1_func $P $Q (@sigma_map_func $K $E $D $FF) $from $to
+  ≡ (@CoAbove2_func $RCs $RCt
+    (@Op_func $OCs $OCt
+      (@sigma_map_func $J $S $T
+        (@comp_prod_fapp1_fapp0 $C0 $W0 $X0 $Z0 $pg $pg1
+          (@Struct_sigma $U0 $V0
+            (@TotalOp_transf $L0 $B0 $F0 $G0
+              (@fdapp1_int_presheaf_arrow $K0 $E0 $D0 $FF0 $x $u $y $v))
+            $unit)))))
+  ↪ [ $K0 ≡ $K; $E0 ≡ $E; $D0 ≡ $D; $FF0 ≡ $FF;
+      $P ≡ @Sigma_cat $K $E; $Q ≡ @Sigma_cat $K $D;
+      $from ≡ (@Struct_sigma (Obj $K) (λ j, Obj (@Fibre_cat $K $E j)) $x $u);
+      $to ≡ (@Struct_sigma (Obj $K) (λ j, Obj (@Fibre_cat $K $E j)) $y $v);
+      (@CoAbove2_func $RCs $RCt
+    (@Op_func $OCs $OCt
+      (@sigma_map_func $J $S $T
+        (@comp_prod_fapp1_fapp0 $C0 $W0 $X0 $Z0 $pg $pg1
+          (@Struct_sigma $U0 $V0
+            (@TotalOp_transf $L0 $B0 $F0 $G0
+              (@fdapp1_int_presheaf_arrow $K0 $E0 $D0 $FF0 $x $u $y $v))
+            $unit))))) ≡
+        (@fapp1_func (@Sigma_cat $K $E) (@Sigma_cat $K $D) (@sigma_map_func $K $E $D $FF)
+          (@Struct_sigma (Obj $K) (λ j, Obj (@Fibre_cat $K $E j)) $x $u)
+          (@Struct_sigma (Obj $K) (λ j, Obj (@Fibre_cat $K $E j)) $y $v)) ];
 
 // Fourth projection stage, with endpoints written directly through `homd_`.
 //
@@ -17993,6 +19027,12 @@ symbol fdapp1_int_hom_func [K : Cat] [E D : τ (Catd K)]
           y
           v)
         p));
+
+// Whole fixed-index component of the strengthened constructor.
+rule @tapp0_fapp0 _ _ _ _ $p
+      (@strict_transfor _ _ _ _ (@fdapp1_int_presheaf_cart $K $E $D $U $x $u $y $v))
+  ↪ @fdapp1_int_hom_func $K $E $D (@strict_transfor $K Cat_cart $E $D $U)
+      $x $y $p $u $v;
 
 // Fourth projection fold by evaluating the presheaf arrow at p.
 //
@@ -18165,6 +19205,15 @@ rule @fapp1_func _ _ (@section_total_func $K $E $s) $x $y
           (@homd_ $K $E $E (@id_funcd $K $E)
             $x (@piapp0 $K $E $s $x) $y (@piapp0 $K $E $s $y)))
         (@piapp1_func $K $E $s $x $y));
+
+// Whole section totalization through its terminal-source displayed map.
+// This is a structural presentation law, not an inverse theorem or an
+// extensionality rule inferred from the object/arrow observations.
+unif_rule @comp_fapp0 Cat_cat _ _ _
+    (@sigma_map_func $K (@Const_catd $K Terminal_cat) $E $s)
+    (Struct_sigma (@id Cat_cat $K) (@Const_func $K Terminal_cat Terminal_obj))
+  ≡ @section_total_func $K0 $E0 $s0
+  ↪ [ $K0 ≡ $K; $E0 ≡ $E; $s0 ≡ $s ];
 
 // Raw canonical-triangle cell extracted from the internal displayed hom-action.
 // This is the stable component-level displayed laxity normal form.
@@ -18346,58 +19395,42 @@ rule @fdapp1_int_hom_fapp0
       $p
       Terminal_obj;
 
-// Component of a postcomposed section: apply FF in the selected fibre.
-// This late placement follows the Fibre_func and piapp0 declarations used by
-// the projection; the stable section owner itself remains with Pi_func.
-// lhs-audit: keep 1,2,3 -- the exact base, terminal source, and target family
-// guard this section-component projection.
-rule @tapp0_fapp0
-      $K Cat_cart
-      (@Const_catd $K Terminal_cat)
-      $D
-      $k
-      (@section_postcomp_sec $K $E $D $FF $s)
-  ↪ @Obj_func
-      (Fibre_cat $D $k)
-      (@fapp0
-        (Fibre_cat $E $k)
-        (Fibre_cat $D $k)
-        (@Fibre_func $K $E $D $FF $k)
-        (@piapp0 $K $E $s $k));
-
-// Constant-family presentation of the same component.  A section into a
-// constant family is also an ordinary functor, whose object application can
-// bypass the terminal-source tapp0 projection above.
-// lhs-audit: keep 1,2 -- the ordinary source and constant target category
-// guard this projection-order join.
-rule @fapp0
-      $K
-      $A
-      (@section_postcomp_sec
-        $K $E (@Const_catd $K $A) $FF $s)
-      $k
-  ↪ @fapp0
-      (Fibre_cat $E $k)
-      $A
+// Fibre and intrinsic action are inherited from displayed composition.
+// The ordinary constant-target view still evaluates at the canonical
+// terminal point, as in the former section-specific observation.
+// lhs-audit: keep 1,2,4 -- the nested comp_fapp0 category and constant families
+// select the ordinary-functor view of a displayed section composite.
+rule @fapp0 $K $A
+      (@comp_fapp0 (Catd_cat $K) (@Const_catd $K Terminal_cat) $E
+        (@Const_catd $K $A) $FF $s) $k
+  ↪ @fapp0 (Fibre_cat $E $k) $A
       (@Fibre_func $K $E (@Const_catd $K $A) $FF $k)
       (@piapp0 $K $E $s $k);
 
-// The postcomposed section action is extracted through FF's existing whole
-// internal hom action.  This includes FF's laxity and the image of s[p]; no
-// strictness or independent composition square is assumed.
-// lhs-audit: keep 1,2,3 -- the base, terminal source, and target family guard
-// this exact section-action projection.
-rule @fdapp1_int_cell
-      $K
-      (@Const_catd $K Terminal_cat)
-      $D
-      (@section_postcomp_sec $K $E $D $FF $s)
-      $x $y $p Terminal_obj
-  ↪ @fdapp1_int_hom_fapp0
-      $K $E $D $FF $x $y $p
-      (@piapp0 $K $E $s $x)
-      (@piapp0 $K $E $s $y)
-      (@piapp1_fapp0 $K $E $s $x $y $p);
+symbol native_const_section_comp_total [K C : Cat] (E : τ (Catd K))
+ (FF : τ (@Functord K E (@Const_catd K C))) (s : τ (Obj (@Pi_cat K E)))
+ : τ (Functor K C)
+≔ @comp_cat_fapp0 K (@Sigma_cat K E) C
+    (@comp_cat_fapp0 (@Sigma_cat K E) (Product_cat K C) C
+      (@Product_projR_func K C) (@sigma_map_func K E (@Const_catd K C) FF))
+    (@section_total_func K E s);
+
+// Ordinary Hom action of the terminal-source, constant-target composite.
+// The nested Catd and constant-family heads select this ordinary-functor view.
+// All actual FF and section data stay in the proved Sigma factorization.
+// lhs-audit: keep 1,2,4 -- nested composition category and constant families
+// are the interpretation discriminators; outer inferred categories are erased.
+rule @fapp1_func _ _
+    (@comp_fapp0 (Catd_cat $K) (@Const_catd $K Terminal_cat) $E
+      (@Const_catd $K $C) $FF $s) $x $y
+  ↪ @fapp1_func $K $C (@native_const_section_comp_total $K $C $E $FF $s) $x $y;
+
+// Capping first uses the same actual whole functor, not a second cell formula.
+// lhs-audit: keep 1,2,4 -- same displayed-composite ordinary-view discriminators.
+rule @fapp1_fapp0 _ _
+    (@comp_fapp0 (Catd_cat $K) (@Const_catd $K Terminal_cat) $E
+      (@Const_catd $K $C) $FF $s) $x $y $p
+  ↪ @fapp1_fapp0 $K $C (@native_const_section_comp_total $K $C $E $FF $s) $x $y $p;
 
 /*
   Whole comparison between mapping a section total and totalizing the mapped
@@ -18517,12 +19550,13 @@ rule @fdapp1_int_cell
 // Section-action projection for the explicit Sigma uncurrying wrapper.
 // Action over (p,alpha) is the underlying internalized displayed-functor
 // action on alpha.
-// lhs-audit: keep 1,2,3 -- the Sigma base, terminal source family, and
-// projection-pullback target family guard the uncurrying action.
+// lhs-audit: keep 1,2 -- the Sigma base and terminal source remain guards.
+// Infer the target from the section constructor, as for its object component;
+// a represented-family view must not disable the original scalar action.
 rule @fdapp1_int_cell
       (@Sigma_cat $K $R)
       (@Const_catd (@Sigma_cat $K $R) Terminal_cat)
-      (@Sigma_proj1_pullback_catd $K $R $D)
+      _
       (@sigma_functord_sec $K $R $D $FF)
       (Struct_sigma $x $u)
       (Struct_sigma $y $v)
@@ -18911,6 +19945,122 @@ rule @tapp0_fapp0
 rule fapp0 (@sigma_intro_tapp0_func $K $E $k) $u
   ↪ Struct_sigma $k $u;
 
+// Structural Sigma introduction/recursion unit at the whole functor level.
+// This is a canonical source-generation contract, not an equation for an
+// arbitrary displayed map or a native nerve inverse. Runtime heads stay intact.
+// Constrain both presented families and totals to the actual introduction.
+unif_rule @sigma_const_target_func $K $E $C (@sigma_intro_transf $K0 $E0)
+  ≡ @id Cat_cat $T
+  ↪ [ $K0 ≡ $K; $E0 ≡ $E; $C ≡ @Sigma_cat $K $E; $T ≡ @Sigma_cat $K $E ];
+
+// The existing fibre inclusion exposes its full Hom action through the
+// same inclusion in the negative Sigma-Hom family. No base arrow is supplied.
+rule @fapp1_func _ _ (@sigma_intro_tapp0_func $K $E $k) $u $v
+  ↪ @TotalOp_func
+      (TotalOp_cat (Hom_cat (@Fibre_cat $K $E $k) $u $v))
+      (@Sigma_cat (TotalOp_cat (Hom_cat $K $k $k))
+        (@TotalOp_catd (Op_cat (Hom_cat $K $k $k))
+          (@homd_ $K $E $E (@id_funcd $K $E) $k $u $k $v)))
+      (@sigma_intro_tapp0_func (TotalOp_cat (Hom_cat $K $k $k))
+        (@TotalOp_catd (Op_cat (Hom_cat $K $k $k))
+          (@homd_ $K $E $E (@id_funcd $K $E) $k $u $k $v)) (@id $K $k));
+
+// Capping the same whole map gives the canonical vertical Sigma arrow.
+rule @fapp1_fapp0 _ _ (@sigma_intro_tapp0_func $K $E $k) $u $v $h
+  ↪ @sigma_arrow $K $E $k $k $u $v (@id $K $k) $h;
+
+// Evaluate a Cartesian Sigma-map family at an actual total pair.
+// This is the whole counterpart of Sigma(U)[(k,u)] = (k,U[k](u)).
+rule @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _
+      (@fapp0_func _ _ (Struct_sigma $k $u)) (Functor_cart_include _ _))
+    (@fapp1_func _ _ (Sigma_coeff_func $K) $E $D)
+  ↪ @comp_cat_fapp0
+      (Hom_cat (Functor_cart_cat $K Cat_cart) $E $D)
+      (@Fibre_cat $K $D $k) (@Sigma_cat $K $D)
+      (@sigma_intro_tapp0_func $K $D $k)
+      (@comp_cat_fapp0
+        (Hom_cat (Functor_cart_cat $K Cat_cart) $E $D)
+        (Functor_cart_cat (@Fibre_cat $K $E $k) (@Fibre_cat $K $D $k))
+        (@Fibre_cat $K $D $k)
+        (@comp_cat_fapp0
+          (Functor_cart_cat (@Fibre_cat $K $E $k) (@Fibre_cat $K $D $k))
+          (Functor_cat (@Fibre_cat $K $E $k) (@Fibre_cat $K $D $k)) (@Fibre_cat $K $D $k)
+          (@fapp0_func (@Fibre_cat $K $E $k) (@Fibre_cat $K $D $k) $u)
+          (Functor_cart_include (@Fibre_cat $K $E $k) (@Fibre_cat $K $D $k)))
+        (@Functor_cart_component_func $K Cat_cart $E $D $k));
+
+// Derived whole represented-fibre comparison. Its independent proof uses
+// the existing Sigma evaluator, represented components, duality and units.
+// Keep the complete actual prefix as a residual condition; no arbitrary
+// prefix, family or source variance is discarded. This is proof-time only.
+// lhs-audit: keep Cat_cat -- the comparison is between ordinary whole functors.
+unif_rule @comp_fapp0 Cat_cat $X $M $Y $H
+    (@CoAbove2_func _ _ (@Op_func _ _
+      (@hom_int_precomp_tele_func $A $B (@id Cat_cat $W) $r $q)))
+  ≡ @CoAbove2_func _ _ (@Op_func _ _ (@sigma_intro_tapp0_func $K $D $k))
+  ↪ [ $A ≡ $W; $B ≡ $W; $K ≡ $W; $k ≡ $r;
+      $D ≡ (@hom_ $W $W (@id_func $W) $q);
+      $X ≡ (TotalOp_cat (Hom_cat $W $q $r)); $M ≡ (TotalOp_cat (Hom_cat (Functor_cart_cat $W Cat_cart) (@hom_ $W $W (@id_func $W) $r) (@hom_ $W $W (@id_func $W) $q))); $Y ≡ (TotalOp_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q)));
+      $H ≡ (@comp_cat_fapp0 (TotalOp_cat (Hom_cat (Functor_cart_cat $W Cat_cart) (@hom_ $W $W (@id_func $W) $r) (@hom_ $W $W (@id_func $W) $q))) (TotalOp_cat (Functor_cart_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $r)) (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q)))) (TotalOp_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q))) (@comp_cat_fapp0 (TotalOp_cat (Functor_cart_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $r)) (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q)))) (CoAbove2_cat (Functor_cart_cat (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $r))) (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q))))) (TotalOp_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q))) (@comp_cat_fapp0 (CoAbove2_cat (Functor_cart_cat (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $r))) (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q))))) (CoAbove2_cat (Functor_cat (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $r))) (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q))))) (TotalOp_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q))) (@CoAbove2_func (Functor_cat (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $r))) (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q)))) (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q))) (@fapp0_func (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $r))) (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q))) (Struct_sigma $r (@id $W $r)))) (@CoAbove2_func (Functor_cart_cat (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $r))) (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q)))) (Functor_cat (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $r))) (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q)))) (Functor_cart_include (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $r))) (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q)))))) (@CoAbove2_func (Op_cat (Functor_cart_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $r)) (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q)))) (Functor_cart_cat (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $r))) (Op_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q)))) (Op_func_func (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $r)) (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q))))) (@TotalOp_func (Hom_cat (Functor_cart_cat $W Cat_cart) (@hom_ $W $W (@id_func $W) $r) (@hom_ $W $W (@id_func $W) $q)) (Functor_cart_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $r)) (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q))) (@fapp1_func (Functor_cart_cat $W Cat_cart) Cat_cart (Sigma_coeff_func $W) (@hom_ $W $W (@id_func $W) $r) (@hom_ $W $W (@id_func $W) $q)))) ];
+
+// Derived total-dual represented-frame base-change square. Its independent
+// whole derivation is recorded in native_precomposition_assembly/. Ordinary
+// composition handles subsequent reindexing; no context-specific rule is used.
+// Keep the actual base map, point and every non-evaluation factor. The target
+// prefix is the complete canonical Sigma evaluator. This is proof-time only.
+// lhs-audit: keep Cat_cat and outer categories -- the common index and the
+// two distinct Cartesian Hom parameter categories are checked explicitly.
+unif_rule @comp_fapp0 Cat_cat $I $H $N
+    (@comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _
+        (@comp_fapp0 Cat_cat _ _ _
+          (@comp_fapp0 Cat_cat _ _ _
+            (@CoAbove2_func _ _ (@Op_func _ _ (@sigma_pullback_total_func $K $C $F $E)))
+            (@CoAbove2_func _ _ (@fapp0_func _ _ (Struct_sigma $k $v))))
+          $Inc)
+        $Dual)
+      $SigmaHom)
+    (@CoAbove2_func _ _ (@Op_func _ _ (@hom_int_precomp_tele_func $A $B $G $y $x)))
+  ≡ @comp_fapp0 Cat_cat $I0 $H0 $N0 $Prefix0
+      (@CoAbove2_func _ _ (@Op_func _ _
+        (@hom_int_precomp_tele_func $C0 $C1 (@id Cat_cat $C2) $y0 $x0)))
+  ↪ [ $A ≡ $C; $B ≡ $K; $G ≡ $F;
+      $C0 ≡ $C; $C1 ≡ $C; $C2 ≡ $C; $y0 ≡ $y; $x0 ≡ $x;
+      $I0 ≡ $I; $N0 ≡ $N;
+      $E ≡ (@hom_ $C $C (@id_func $C) $x);
+      $I ≡ (TotalOp_cat (Hom_cat $C $x $y)); $H ≡ (TotalOp_cat (Hom_cat (Functor_cart_cat $K Cat_cart) (@hom_ $C $K $F $y) (@hom_ $C $K $F $x))); $H0 ≡ (TotalOp_cat (Hom_cat (Functor_cart_cat $C Cat_cart) (@hom_ $C $C (@id_func $C) $y) (@hom_ $C $C (@id_func $C) $x))); $N ≡ (TotalOp_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)));
+      $Inc ≡ (@CoAbove2_func (Functor_cart_cat (Op_cat (@Sigma_cat $K (@hom_ $C $K $F $y))) (Op_cat (@Sigma_cat $K (@hom_ $C $K $F $x)))) (Functor_cat (Op_cat (@Sigma_cat $K (@hom_ $C $K $F $y))) (Op_cat (@Sigma_cat $K (@hom_ $C $K $F $x)))) (Functor_cart_include (Op_cat (@Sigma_cat $K (@hom_ $C $K $F $y))) (Op_cat (@Sigma_cat $K (@hom_ $C $K $F $x)))));
+      $Dual ≡ (@CoAbove2_func (Op_cat (Functor_cart_cat (@Sigma_cat $K (@hom_ $C $K $F $y)) (@Sigma_cat $K (@hom_ $C $K $F $x)))) (Functor_cart_cat (Op_cat (@Sigma_cat $K (@hom_ $C $K $F $y))) (Op_cat (@Sigma_cat $K (@hom_ $C $K $F $x)))) (Op_func_func (@Sigma_cat $K (@hom_ $C $K $F $y)) (@Sigma_cat $K (@hom_ $C $K $F $x))));
+      $SigmaHom ≡ (@TotalOp_func (Hom_cat (Functor_cart_cat $K Cat_cart) (@hom_ $C $K $F $y) (@hom_ $C $K $F $x)) (Functor_cart_cat (@Sigma_cat $K (@hom_ $C $K $F $y)) (@Sigma_cat $K (@hom_ $C $K $F $x))) (@fapp1_func (Functor_cart_cat $K Cat_cart) Cat_cart (Sigma_coeff_func $K) (@hom_ $C $K $F $y) (@hom_ $C $K $F $x)));
+      $Prefix0 ≡ (@comp_cat_fapp0 (TotalOp_cat (Hom_cat (Functor_cart_cat $C Cat_cart) (@hom_ $C $C (@id_func $C) $y) (@hom_ $C $C (@id_func $C) $x))) (TotalOp_cat (Functor_cart_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y)) (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)))) (TotalOp_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))) (@comp_cat_fapp0 (TotalOp_cat (Functor_cart_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y)) (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)))) (CoAbove2_cat (Functor_cart_cat (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))))) (TotalOp_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))) (@comp_cat_fapp0 (CoAbove2_cat (Functor_cart_cat (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))))) (CoAbove2_cat (Functor_cat (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))))) (TotalOp_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))) (@CoAbove2_func (Functor_cat (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))) (@fapp0_func (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))) (Struct_sigma (@fapp0 $K $C $F $k) $v))) (@CoAbove2_func (Functor_cart_cat (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)))) (Functor_cat (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)))) (Functor_cart_include (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)))))) (@CoAbove2_func (Op_cat (Functor_cart_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y)) (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)))) (Functor_cart_cat (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y))) (Op_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x)))) (Op_func_func (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y)) (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))))) (@TotalOp_func (Hom_cat (Functor_cart_cat $C Cat_cart) (@hom_ $C $C (@id_func $C) $y) (@hom_ $C $C (@id_func $C) $x)) (Functor_cart_cat (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $y)) (@Sigma_cat $C (@hom_ $C $C (@id_func $C) $x))) (@fapp1_func (Functor_cart_cat $C Cat_cart) Cat_cart (Sigma_coeff_func $C) (@hom_ $C $C (@id_func $C) $y) (@hom_ $C $C (@id_func $C) $x)))) ];
+
+// Derived represented-fibre point comparison. The whole frame comparison
+// is qualified above; its canonical precomposition was derived independently.
+// Keep the whole frame, transport tail, endpoints, family and higher input.
+// This is not arbitrary Sigma eta or a runtime precomposition unfolding.
+unif_rule @hom_precomp_along_fapp0 $S $P
+    (@comp_fapp0 Cat_cat $X $M $Y $H
+      (@CoAbove2_func _ _ (@Op_func _ _
+        (@hom_int_precomp_tele_func $A $B (@id Cat_cat $W) $r $q))))
+    $z $b $a $h $g
+  ≡ @Struct_sigma $U $V $a0 $h0
+  ↪ [ $A ≡ $W; $B ≡ $W;
+      $S ≡ TotalOp_cat (Hom_cat $W $q $r);
+      $P ≡ TotalOp_cat (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q));
+      (@comp_cat_fapp0 $X $M $Y $H
+        (@TotalOp_func (Hom_cat $W $q $r)
+          (Hom_cat (Functor_cart_cat $W Cat_cart)
+            (@hom_ $W $W (@id_func $W) $r) (@hom_ $W $W (@id_func $W) $q))
+          (@hom_int_precomp_tele_func $W $W (@id_func $W) $r $q)))
+        ≡ (@TotalOp_func (Hom_cat $W $q $r) (@Sigma_cat $W (@hom_ $W $W (@id_func $W) $q))
+          (@sigma_intro_tapp0_func $W (@hom_ $W $W (@id_func $W) $q) $r));
+      $z ≡ (@Struct_sigma (Obj $W) (λ j, Obj (Hom_cat $W $q j)) $q (@id $W $q));
+      $g ≡ (@sigma_transport_arrow $W (@hom_ $W $W (@id_func $W) $q) $q $r $a (@id $W $q));
+      $U ≡ Obj (Hom_cat $W $q $r);
+      $V ≡ (λ j, Obj (Hom_cat (Hom_cat $W $q $r) j $b));
+      $a0 ≡ $a; $h0 ≡ $h ];
+
 // Whole evaluation in section-first order. Pi is already the category of
 // terminal-source displayed maps, including their lax higher action.
 // This is its actual identity view, not a new evaluation constructor.
@@ -19036,6 +20186,30 @@ rule @fapp1_func $B (Functor_cart_cat $A $B) (@Const_func_func $A $B) $x $y
 rule @fapp1_fapp0 $B (Functor_cart_cat $A $B) (@Const_func_func $A $B) $x $y $p
   ↪ @Const_transf $A $B $x $y $p;
 
+
+// Whole evaluation after constant-diagram introduction. The Cartesian
+// inclusion is retained explicitly; arbitrary lax diagrams are not collapsed.
+// This is the structural weakening/evaluation beta comparison, not a runtime
+// terminal-source eta rule or a mapping-category identification.
+unif_rule
+  @comp_fapp0 Cat_cat _ _ _
+    (@comp_fapp0 Cat_cat _ _ _ (@fapp0_func $I $C _) (Functor_cart_include $I $C))
+    (@Const_func_func $I $C)
+  ≡ @id Cat_cat $C0
+  ↪ [ $C0 ≡ $C ];
+
+// Precomposition by a constant shape is evaluation followed by ordinary
+// weakening. This is a whole structural beta, not terminal-source eta.
+// Both the source shape and selected point survive the comparison.
+// lhs-audit: keep 1,2,3 -- ordinary Cat identity-family precomposition is the selected owner.
+unif_rule
+  @hom_precomp_along_func Cat_cat Cat_cat (@id Cat_cat Cat_cat)
+    $C $A $B (@Const_func _ _ $b)
+  ≡ @comp_fapp0 Cat_cat _ _ _
+      (@comp_fapp0 Cat_cat _ _ _
+        (Functor_cart_include $A1 $C1) (@Const_func_func $A1 $C1))
+      (@fapp0_func $B1 $C1 $b1)
+  ↪ [ $A1 ≡ $A; $B1 ≡ $B; $C1 ≡ $C; $b1 ≡ $b ];
 
 // Pairing telescope for products.
 //
@@ -19719,6 +20893,31 @@ rule @tapp0_fapp0
       (Fibre_cat (@Pullback_catd $A $B $E $F) $a)
       (@piapp0 $B $E $s (@fapp0 $A $B $F $a));
 
+// A section of a constant family is an ordinary functor. Reindexing it
+// selects the existing whole ordinary composite, joining the constant-family
+// intrinsic-action route with section-component evaluation.
+rule @section_pullback_sec $A $B $F (@Const_catd $B $C) $s
+  ↪ @comp_cat_fapp0 $A $B $C $s $F;
+
+// Reindex a section's existing intrinsic Hom action. No independent
+// comparison is supplied and the original nonidentity cell is retained.
+// Whole Hom, capped action and transported-identity projections agree.
+rule @fdapp1_int_hom_func _ _ _
+    (@section_pullback_sec $A $B $F $E $s) $x $y $p _ _
+  ↪ @fdapp1_int_hom_func $B (@Const_catd $B Terminal_cat) $E $s
+      (@fapp0 $A $B $F $x) (@fapp0 $A $B $F $y)
+      (@fapp1_fapp0 $A $B $F $x $y $p) Terminal_obj Terminal_obj;
+rule @fdapp1_int_hom_fapp0 _ _ _
+    (@section_pullback_sec $A $B $F $E $s) $x $y $p _ _ _
+  ↪ @fdapp1_int_hom_fapp0 $B (@Const_catd $B Terminal_cat) $E $s
+      (@fapp0 $A $B $F $x) (@fapp0 $A $B $F $y)
+      (@fapp1_fapp0 $A $B $F $x $y $p) Terminal_obj Terminal_obj Terminal_obj;
+rule @fdapp1_int_cell _ _ _
+    (@section_pullback_sec $A $B $F $E $s) $x $y $p _
+  ↪ @fdapp1_int_cell $B (@Const_catd $B Terminal_cat) $E $s
+      (@fapp0 $A $B $F $x) (@fapp0 $A $B $F $y)
+      (@fapp1_fapp0 $A $B $F $x $y $p) Terminal_obj;
+
 // The source endpoint of a pulled section action agrees propositionally with
 // the original section action along the whole mapped base arrow.  This is a
 // typed projection theorem, not a runtime fold for piapp1_src_obj.
@@ -19794,6 +20993,33 @@ rule @tapp0_fapp0
       (Fibre_cat $R $k)
       (Fibre_cat $E $k)
       (@piapp0 $K $E $s $k);
+
+// Complete index of section weakening. Its negative-family map is the
+// section's actual next-Hom section after the canonical terminal map.
+// This refines the existing weakening constructor; it does not strengthen s.
+symbol native_section_weaken_index [K : Cat]
+ (R E : τ (Catd K)) (s : τ (Obj (@Pi_cat K E)))
+ (x : τ (Obj K)) (u : τ (Obj (Fibre_cat R x)))
+ (y : τ (Obj K)) (v : τ (Obj (Fibre_cat R y)))
+ : τ (Obj (Hom_cat (Homd_index_cat (Hom_cat K x y))
+   (fapp0 (@homd_id_tgt_func K R x u y) v)
+   (fapp0 (@homd_ff_tgt_func K R E (@section_weaken_funcd K R E s) x u y) v)))
+≔ let I : Cat ≔ Hom_cat K x y in
+  let S : τ (Catd (TotalOp_cat I)) ≔
+    @TotalOp_catd (Op_cat I) (@homd_ K R R (@id_funcd K R) x u y v) in
+  let T : τ (Catd (TotalOp_cat I)) ≔
+    @TotalOp_catd (Op_cat I)
+      (@homd_ K E E (@id_funcd K E) x (@piapp0 K E s x) y (@piapp0 K E s y)) in
+  @fapp1_fapp0 (Catd_cat (TotalOp_cat I)) (CoAbove2_cat (Homd_index_cat I))
+    (Homd_index_from_total_family_func I) S T
+    (@comp_catd_fapp0 (TotalOp_cat I) S (@Const_catd (TotalOp_cat I) Terminal_cat) T
+      (@piapp1_func K E s x y)
+      (@strict_transfor (TotalOp_cat I) Cat_cart S (@Const_catd (TotalOp_cat I) Terminal_cat)
+        (@Terminal_cart_funcd (TotalOp_cat I) S)));
+
+rule @fdapp1_int_presheaf_arrow _ _ _ (@section_weaken_funcd $K $R $E $s)
+    $x $u $y $v
+  ↪ @native_section_weaken_index $K $R $E $s $x $u $y $v;
 
 // Base-arrow action is the original section action and is independent of the
 // newly weakened source-fibre object.
@@ -19972,6 +21198,32 @@ rule @fdapp1_int_hom_fapp0 $K _ _ (@Product_pair_funcd $K $E $B $C $FF $GG)
 // Legacy raw/same-base Op mirror retained in the comparison block below.
 
 
+// Normality at an identity base arrow, for the existing intrinsic displayed
+// action. This does not strictify the comparison at a nonidentity p.
+// Whole Hom, capped arrow and transported-identity views share one unit.
+rule @fdapp1_int_cell $K $E $D $FF $x $x (@id $K $x) $u
+  ↪ @id (@Fibre_cat $K $D $x)
+      (@fapp0 (@Fibre_cat $K $E $x) (@Fibre_cat $K $D $x) (@Fibre_func $K $E $D $FF $x) $u);
+rule @fdapp1_int_hom_func $K $E $D $FF $x $x (@id $K $x) $u $v
+  ↪ @fapp1_func (@Fibre_cat $K $E $x) (@Fibre_cat $K $D $x)
+      (@Fibre_func $K $E $D $FF $x) $u $v;
+rule @fdapp1_int_hom_fapp0 $K $E $D $FF $x $x (@id $K $x) $u $v $a
+  ↪ @fapp1_fapp0 (@Fibre_cat $K $E $x) (@Fibre_cat $K $D $x)
+      (@Fibre_func $K $E $D $FF $x) $u $v $a;
+
+// Canonical terminal-base views of the same intrinsic unit computation.
+// The visible unit arrow has lost its id constructor; endpoints still agree.
+rule @fdapp1_int_cell Terminal_cat $E $D $FF $x $x Terminal_obj $u
+  ↪ @id (@Fibre_cat Terminal_cat $D $x)
+      (@fapp0 (@Fibre_cat Terminal_cat $E $x) (@Fibre_cat Terminal_cat $D $x)
+        (@Fibre_func Terminal_cat $E $D $FF $x) $u);
+rule @fdapp1_int_hom_func Terminal_cat $E $D $FF $x $x Terminal_obj $u $v
+  ↪ @fapp1_func (@Fibre_cat Terminal_cat $E $x) (@Fibre_cat Terminal_cat $D $x)
+      (@Fibre_func Terminal_cat $E $D $FF $x) $u $v;
+rule @fdapp1_int_hom_fapp0 Terminal_cat $E $D $FF $x $x Terminal_obj $u $v $a
+  ↪ @fapp1_fapp0 (@Fibre_cat Terminal_cat $E $x) (@Fibre_cat Terminal_cat $D $x)
+      (@Fibre_func Terminal_cat $E $D $FF $x) $u $v $a;
+
 /* Identity and the existing weakened constant section, at whole and point
    displayed-hom projections. No arbitrary section or laxity is collapsed. */
 
@@ -19993,6 +21245,26 @@ rule @fdapp1_int_hom_func $K $E $E (@id (Catd_cat $K) $E)
 
 // lhs-audit: keep 1 -- same nested id-category SR guard.
 rule @fdapp1_int_hom_fapp0 $K _ _ (@id (Catd_cat $K) _)
+      _ _ _ _ _ $alpha
+  ↪ $alpha;
+
+// Ordinary carrier view of the existing displayed identity action.
+// Only the identity transfor is selected; general FF keeps its extracted cell.
+// lhs-audit: keep 1 -- ordinary identity carrier is the component-projection guard.
+rule @fdapp1_int_cell $K $E $E (@id (Functor_cat $K Cat_cart) $E) $x $y $p $u
+  ↪ @id (Fibre_cat $E $y)
+      (@fapp0 (Fibre_cat $E $x) (Fibre_cat $E $y)
+        (@catd_transport_func $K $E $x $y $p) $u);
+
+// lhs-audit: keep 1 -- same nested id-category SR guard.
+rule @fdapp1_int_hom_func $K $E $E (@id (Functor_cat $K Cat_cart) $E)
+      $x $y $p $u $v
+  ↪ @id Cat_cat
+      (@fapp0 (Op_cat (Hom_cat $K $x $y)) Cat_cart
+        (@homd_ $K $E $E (@id_funcd $K $E) $x $u $y $v) $p);
+
+// lhs-audit: keep 1 -- same nested id-category SR guard.
+rule @fdapp1_int_hom_fapp0 $K _ _ (@id (Functor_cat $K Cat_cart) _)
       _ _ _ _ _ $alpha
   ↪ $alpha;
 
@@ -20180,6 +21452,21 @@ rule @fdapp1_int_hom_fapp0 $K _ _ (@Op_funcd $K _ _ (@section_weaken_funcd $K _ 
 */
 
 
+// Canonical default-strict functor action on represented fibre Homs.
+// fapp1_at_transf already has identity extracted compositor. Its whole and
+// capped intrinsic Hom projections therefore use the original next Hom of F.
+// This is specific to that semantic head, not strictness of arbitrary FF.
+rule @fdapp1_int_hom_func _ _ _ (@fapp1_at_transf $A $B $F $X) $Y $Z $g $f $h
+ ↪ @fapp1_func (Hom_cat $A $X $Z)
+     (Hom_cat $B (@fapp0 $A $B $F $X) (@fapp0 $A $B $F $Z))
+     (@fapp1_func $A $B $F $X $Z)
+     (@hom_postcomp_fapp0 $A $A (@id_func $A) $X $Y $Z $g $f) $h;
+rule @fdapp1_int_hom_fapp0 _ _ _ (@fapp1_at_transf $A $B $F $X) $Y $Z $g $f $h $alpha
+ ↪ @fapp1_fapp0 (Hom_cat $A $X $Z)
+     (Hom_cat $B (@fapp0 $A $B $F $X) (@fapp0 $A $B $F $Z))
+     (@fapp1_func $A $B $F $X $Z)
+     (@hom_postcomp_fapp0 $A $A (@id_func $A) $X $Y $Z $g $f) $h $alpha;
+
 // Cartesian displayed maps have strictly natural base comparison. Their
 // intrinsic Hom action is the actual first Hom of the fibre component.
 // This includes the ordinary view of any valid shifted Op_funcd(U).
@@ -20279,6 +21566,17 @@ rule @fdapp1_int_tgt_arrow $K $E $E (@id (Catd_cat $K) $E) $x $u $y
   ↪ @id (Functor_cart_cat (Fibre_cat $E $y) (Homd_index_cat (Hom_cat $K $x $y)))
       (@homd_id_tgt_func $K $E $x $u $y);
 rule @fdapp1_int_presheaf_arrow $K $E $E (@id (Catd_cat $K) $E) $x $u $y $v
+  ↪ @id (Homd_index_cat (Hom_cat $K $x $y))
+      (fapp0 (@homd_id_tgt_func $K $E $x $u $y) $v);
+
+// Whole-section/target/presheaf identity projections in the ordinary view.
+// lhs-audit: keep 4 -- actual ordinary identity carrier.
+rule @fdapp1_int_section_arrow $K $E $E (@id (Functor_cat $K Cat_cart) $E) $x $u
+  ↪ @id (@Homd_target_section_cat $K $E $x) (@homd_id_src_sec $K $E $x $u);
+rule @fdapp1_int_tgt_arrow $K $E $E (@id (Functor_cat $K Cat_cart) $E) $x $u $y
+  ↪ @id (Functor_cart_cat (Fibre_cat $E $y) (Homd_index_cat (Hom_cat $K $x $y)))
+      (@homd_id_tgt_func $K $E $x $u $y);
+rule @fdapp1_int_presheaf_arrow $K $E $E (@id (Functor_cat $K Cat_cart) $E) $x $u $y $v
   ↪ @id (Homd_index_cat (Hom_cat $K $x $y))
       (fapp0 (@homd_id_tgt_func $K $E $x $u $y) $v);
 
@@ -21008,6 +22306,15 @@ unif_rule @comp_fapp0 Cat_cat _ _ _
   ↪ [ $Source ≡ Op_cat $A;
       $R ≡ @Prof_reindex $X $A $X $B (@Unit_prof $X) $F $G ];
 
+// Fixed-left observation of a represented profunctor. The whole comparison
+// is derived independently from the existing Cartesian curry view and its
+// object evaluation; retain both runtime owners and the actual right map.
+unif_rule
+  @Pullback_catd _ _ (@Prof_reindex _ $A _ $B (Unit_prof $C) $F $G)
+    (Struct_sigma (@Const_func _ _ $a) (@id Cat_cat $B))
+  ≡ @hom_ $C0 $B0 $G0 $x
+  ↪ [ $C0 ≡ $C; $B0 ≡ $B; $G0 ≡ $G; $x ≡ @fapp0 $A $C $F $a ];
+
 // Right-representable hom profunctor, as the identity-left specialization.
 symbol Hom_prof [B X : Cat]
   (G : τ (Functor B X))
@@ -21180,6 +22487,15 @@ rule @Prof_reindex
       $F
       $G
   ↪ @Const_catd (Product_cat (Op_cat $A') $B') $C;
+
+// Constant-left represented Hom, at the whole family level. This is the
+// partial-evaluation interface of Unit_prof/endpoint reindexing. Preserve
+// both runtime owners; the actual right projection is a discriminator.
+unif_rule @Prof_reindex _ $A _ $B (@Unit_prof $C) (@Const_func $A $C $x) $G
+  ≡ @hom_ $C0 $K0
+      (@comp_fapp0 Cat_cat $K1 $B0 $C1 $G0 (@Product_projR_func $TA $B0)) $x0
+  ↪ [ $C0 ≡ $C; $C1 ≡ $C; $TA ≡ Op_cat $A; $B0 ≡ $B;
+      $K0 ≡ Product_cat (Op_cat $A) $B; $K1 ≡ $K0; $G0 ≡ $G; $x0 ≡ $x ];
 
 // A constant pair of represented endpoints selects the constant Hom family.
 // This whole-family fold lets an ordinary arrow introduce a join cross cell;
@@ -22327,6 +23643,18 @@ rule @fapp1_fapp0 _ _ (@join_elim_func $A $B $C $F $G $cross) _ _
         (@Prof_reindex $C $A $C $B (@Unit_prof $C) $F $G)
         $ab $cross) $t;
 
+// Whole action on the canonical join cross datum, at its constructor.
+// This computes the existing propositional join-cross beta, retaining the
+// original internally natural cross object and all its higher action.
+// lhs-audit: keep 1 -- the target profunctor category is the composite owner.
+rule @comp_fapp0 (Prof_cat $A $B) _ _ _
+    (@Prof_reindex_transf _ _ _ _ _ _
+      (@Prof_func_hom _ _ (@join_elim_func $A $B _ _ _ $theta))
+      (@join_fst_func $A $B) (@join_snd_func $A $B))
+    (@join_cross_transf $A $B)
+  ↪ $theta;
+
+
 // -------------------------------------------------------------------------------------------------
 // 18z. Late cross-section normalization bridges
 // -------------------------------------------------------------------------------------------------
@@ -22466,6 +23794,58 @@ symbol SelfComma_catd [A B : Cat]
   : τ (Catd A)
 ≔ @Pullback_catd A B (@CommaFib_catd A B T) T;
 
+// The identity carrier is inferred: duality can erase its original tag.
+// Whole Hom out of the represented identity object of a Sigma.
+// Its fibre at g is the existing comma category (id_J downarrow g), J=Hom_A(x,y).
+// The Hom/action rungs use that same whole family and retain every input cell.
+// lhs-audit: keep 1 -- represented Sigma source and its actual identity object.
+rule @hom_ (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id _ $x))
+  ↪ (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y)));
+
+// Whole first-Hom action, before selecting the target-fibre arrow.
+rule @hom_postcomp_tele_func (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id _ $x)) $g $h
+  ↪ @fapp1_func (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h;
+
+// Its functor component is the same canonical comma transport.
+rule @hom_postcomp_func (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id _ $x)) $g $h $theta
+  ↪ @fapp1_fapp0 (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h $theta;
+
+// Capping first observes that same functor on the original total arrow.
+rule @hom_postcomp_fapp0 (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id _ $x)) $g $h $theta $alpha
+  ↪ @fapp0 (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g) (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $h)
+      (@fapp1_fapp0 (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h $theta) $alpha;
+
+// The identity carrier is inferred: duality can erase its original tag.
+// Higher projection orders of the same whole represented Sigma-Hom unit.
+// These reuse the actual Hom functors of the comma family and keep all cells.
+rule @hom_postcomp_tele_fapp1_func (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id _ $x)) $g $h $theta $theta1
+  ↪ @fapp1_func (Hom_cat (Hom_cat $A $x $y) $g $h) (Functor_cart_cat (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g) (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $h))
+      (@fapp1_func (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h) $theta $theta1;
+
+rule @hom_postcomp_tele_fapp1_fapp0 (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id _ $x)) $g $h $theta $theta1 $Gamma
+  ↪ @fapp1_fapp0 (Hom_cat (Hom_cat $A $x $y) $g $h) (Functor_cart_cat (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g) (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $h))
+      (@fapp1_func (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h) $theta $theta1 $Gamma;
+
+rule @hom_postcomp_tele_transf (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id _ $x)) $g $h $theta $theta1 $Gamma
+  ↪ @strict_transfor (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g) (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $h) (@fapp1_fapp0 (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h $theta) (@fapp1_fapp0 (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h $theta1)
+      (@fapp1_fapp0 (Hom_cat (Hom_cat $A $x $y) $g $h) (Functor_cart_cat (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g) (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $h))
+      (@fapp1_func (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h) $theta $theta1 $Gamma);
+
+rule @hom_postcomp_fapp1_func (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id _ $x)) $g $h $theta $alpha $beta
+  ↪ @fapp1_func (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g) (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $h) (@fapp1_fapp0 (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h $theta) $alpha $beta;
+
+rule @hom_postcomp_fapp1_fapp0 (@Sigma_cat $A (@hom_ $A $A (@id Cat_cat $A) $x)) _
+      (@sigma_intro_tapp0_func $A (@hom_ $A $A (@id Cat_cat $A) $x) $y) (Struct_sigma $x (@id _ $x)) $g $h $theta $alpha $beta $Gamma
+  ↪ @fapp1_fapp0 (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g) (@Fibre_cat (Hom_cat $A $x $y) (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $h) (@fapp1_fapp0 (Hom_cat $A $x $y) Cat_cart (@CommaFib_catd (Hom_cat $A $x $y) (Hom_cat $A $x $y) (@id_func (Hom_cat $A $x $y))) $g $h $theta) $alpha $beta $Gamma;
+
 // The canonical object (u,id_Tu) in the self-comma fibre.
 symbol hom_con_identity_graph_obj [A B : Cat]
   (T : τ (Functor A B))
@@ -22484,20 +23864,13 @@ injective symbol hom_con_identity_graph_sec [A B : Cat]
   (T : τ (Functor A B))
   : τ (Obj (Pi_cat (@SelfComma_catd A B T)));
 
-// Selected object projection of the stable identity section.  The rule lives
-// at the actual terminal-source component application exposed by `piapp0`.
-rule @fapp0
-      _
-      _
-      (@tapp0_fapp0
-        _
-        _
-        _
-        _
-        $u
-        (@hom_con_identity_graph_sec $A $B $T))
-      Terminal_obj
-  ↪ @hom_con_identity_graph_obj $A $B $T $u;
+// Whole component of the canonical self-comma identity section. This is
+// defining constructor computation, not terminal-source extensionality.
+// The original graph object remains the value at every terminal input.
+rule @tapp0_fapp0 _ _ _ _ $x (@hom_con_identity_graph_sec $A $B $T)
+  ↪ @Const_func Terminal_cat (@Fibre_cat $A (@SelfComma_catd $A $B $T) $x)
+      (@hom_con_identity_graph_obj $A $B $T $x);
+
 // Canonical comma arrow (h,id_T[h]).  The fibre is opposite, so this is the
 // Sigma arrow from (u',id_Tu') to (u,T[h]) in the underlying total.
 symbol hom_con_identity_graph_action [A B : Cat]
@@ -22527,8 +23900,23 @@ rule @fdapp1_int_cell
       $u
       $u'
       $h
-      Terminal_obj
+      _
   ↪ @hom_con_identity_graph_action $A $B $T $u $u' $h;
+
+// Whole terminal-fibre naturality of the canonical identity section.
+// Its component is the existing retained arrow (p,id_T[p]); the section
+// remains lax in the base A. No independent comparison is an input.
+symbol hom_con_identity_graph_naturality [A B : Cat]
+ (T : τ (Functor A B)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ : τ (@StrictTransfor Terminal_cat (Fibre_cat (@SelfComma_catd A B T) y)
+    (@functord_transport_lhs_func A (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+      (@hom_con_identity_graph_sec A B T) x y p)
+    (@functord_transport_rhs_func A (@Const_catd A Terminal_cat) (@SelfComma_catd A B T)
+      (@hom_con_identity_graph_sec A B T) x y p))
+≔ @Const_transf Terminal_cat (Fibre_cat (@SelfComma_catd A B T) y)
+    (@piapp1_src_obj A (@SelfComma_catd A B T) (@hom_con_identity_graph_sec A B T) x y p)
+    (@hom_con_identity_graph_obj A B T y)
+    (@hom_con_identity_graph_action A B T x y p);
 
 /*
   Covariant represented mirror of the self-comma identity section.
@@ -22617,6 +24005,151 @@ rule @fdapp1_int_cell
       (@hom_identity_graph_sec $A)
       $y $x $g Terminal_obj
   ↪ @hom_identity_graph_action $A $y $x $g;
+// Proved whole target-family view for the canonical identity-graph index.
+// The index retains the original A,x,y; the side conditions retain both
+// graph points, the complete transport and the reference family. Runtime
+// owners remain unchanged, and no equality proof is an operational input.
+// lhs-audit: keep 1 -- the whole index source recovers its original base/endpoints.
+unif_rule @Op_func (CoAbove2_cat (Hom_cat $A $x $y)) Cat_cart
+      (@hom_con $C $w $I $F)
+  ≡ @CoAbove2_func _ _ (@Op_func _ _
+      (@hom_postcomp_fapp0 Cat_cat Cat_cat (@id Cat_cat Cat_cat)
+        $J Cat_cart (CoAbove2_cat Cat_cart)
+        (@CoAbove2_func _ _ total_op_cart) $D))
+  ↪ [ $I ≡ Hom_cat (TotalOp_cat $A) $y $x;
+      $C ≡ @Fibre_cat (TotalOp_cat $A) (@hom_identity_graph_catd $A) $x;
+      $w ≡ @fapp0
+        (@Fibre_cat (TotalOp_cat $A) (@Const_catd (TotalOp_cat $A) Terminal_cat) $x)
+        (@Fibre_cat (TotalOp_cat $A) (@hom_identity_graph_catd $A) $x)
+        (@Fibre_func (TotalOp_cat $A) (@Const_catd (TotalOp_cat $A) Terminal_cat)
+          (@hom_identity_graph_catd $A) (@hom_identity_graph_sec $A) $x) Terminal_obj;
+      $F ≡ @fib_cov_tapp0_func (TotalOp_cat $A) (@hom_identity_graph_catd $A) $y $x
+        (@fapp0
+          (@Fibre_cat (TotalOp_cat $A) (@Const_catd (TotalOp_cat $A) Terminal_cat) $y)
+          (@Fibre_cat (TotalOp_cat $A) (@hom_identity_graph_catd $A) $y)
+          (@Fibre_func (TotalOp_cat $A) (@Const_catd (TotalOp_cat $A) Terminal_cat)
+            (@hom_identity_graph_catd $A) (@hom_identity_graph_sec $A) $y) Terminal_obj);
+      $J ≡ TotalOp_cat (Hom_cat (TotalOp_cat $A) $y $x);
+      $D ≡ @SelfComma_catd $J $J (@id_func $J) ];
+
+// Whole index action of the canonical identity-graph section. The body
+// is the actual image of the existing self-comma section on the Hom category.
+// Endpoint admission uses the proved whole-family view above; no proof is
+// passed to this operator, and the section retains its lax profile.
+symbol hom_identity_graph_index [A : Cat]
+ (y x : τ (Obj A))
+ : τ (Obj (Hom_cat (Homd_index_cat (Hom_cat (TotalOp_cat A) y x))
+    (@fapp0 Terminal_cat (Homd_index_cat (Hom_cat (TotalOp_cat A) y x))
+      (@homd_id_tgt_func (TotalOp_cat A) (@Const_catd (TotalOp_cat A) Terminal_cat)
+        y Terminal_obj x) Terminal_obj)
+    (@fapp0 Terminal_cat (Homd_index_cat (Hom_cat (TotalOp_cat A) y x))
+      (@homd_ff_tgt_func (TotalOp_cat A) (@Const_catd (TotalOp_cat A) Terminal_cat)
+        (@hom_identity_graph_catd A) (@hom_identity_graph_sec A)
+        y Terminal_obj x) Terminal_obj)))
+≔ @fapp1_fapp0
+    (Catd_cat (TotalOp_cat (Hom_cat (TotalOp_cat A) y x)))
+    (CoAbove2_cat (Homd_index_cat (Hom_cat (TotalOp_cat A) y x)))
+    (Homd_index_from_total_family_func (Hom_cat (TotalOp_cat A) y x))
+    (@Const_catd (TotalOp_cat (Hom_cat (TotalOp_cat A) y x)) Terminal_cat)
+    (@SelfComma_catd (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))
+      (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))
+      (@id_func (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))))
+    (@hom_con_identity_graph_sec (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))
+      (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))
+      (@id_func (TotalOp_cat (Hom_cat (TotalOp_cat A) y x))));
+
+// The canonical terminal inputs used by piapp1 select this whole index.
+rule @fdapp1_int_presheaf_arrow _ _ _ (@hom_identity_graph_sec $A)
+      $y Terminal_obj $x Terminal_obj
+  ↪ @hom_identity_graph_index $A $y $x;
+
+// Recursive whole index of Sigma uncurrying. The reference section uses
+// FF's original intrinsic index action; no independent laxity cell is input.
+/* Whole next-Hom section of Sigma uncurrying, built from the existing
+   intrinsic index action of FF. No comparison cell or equality is input. */
+
+symbol native_uncurry_source [K : Cat] (E : τ (Catd K))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (Catd (TotalOp_cat (Hom_cat K x y)))
+≔ @TotalOp_catd (Op_cat (Hom_cat K x y))
+   (@homd_ K E E (@id_funcd K E) x u y v);
+
+symbol native_uncurry_target [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (Catd (TotalOp_cat (Hom_cat K x y)))
+≔ @TotalOp_catd (Op_cat (Hom_cat K x y))
+   (@homd_ K E D FF x (fapp0 (@Fibre_func K E D FF x) u) y v);
+
+symbol native_uncurry_hom_map [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (@Functord (TotalOp_cat (Hom_cat K x y))
+   (@native_uncurry_source K E x y u v) (@native_uncurry_target K E D FF x y u v))
+≔ @fapp1_fapp0 (CoAbove2_cat (Homd_index_cat (Hom_cat K x y)))
+   (Catd_cat (TotalOp_cat (Hom_cat K x y)))
+   (Homd_index_total_family_func (Hom_cat K x y))
+   (fapp0 (@homd_id_tgt_func K E x u y) v)
+   (fapp0 (@homd_ff_tgt_func K E D FF x u y) v)
+   (@fdapp1_int_presheaf_arrow K E D FF x u y v);
+
+symbol native_uncurry_hom_section [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (Obj (@Pi_cat
+   (TotalOp_cat (Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v)))
+   (@Sigma_proj1_pullback_catd (TotalOp_cat (Hom_cat K x y))
+     (@native_uncurry_source K E x y u v) (@native_uncurry_target K E D FF x y u v))))
+≔ @sigma_functord_sec (TotalOp_cat (Hom_cat K x y))
+   (@native_uncurry_source K E x y u v) (@native_uncurry_target K E D FF x y u v)
+   (@native_uncurry_hom_map K E D FF x y u v);
+
+/* Admit the derived next-Hom section at the existing piapp1 endpoint. */
+
+symbol native_uncurry_hom_actual [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (Obj (@Pi_cat
+   (TotalOp_cat (Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v)))
+   (@TotalOp_catd
+     (Op_cat (Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v)))
+     (@homd_ (@Sigma_cat K E)
+       (@Sigma_proj1_pullback_catd K E D) (@Sigma_proj1_pullback_catd K E D)
+       (@id_funcd (@Sigma_cat K E) (@Sigma_proj1_pullback_catd K E D))
+       (Struct_sigma x u) (fapp0 (@Fibre_func K E D FF x) u)
+       (Struct_sigma y v) (fapp0 (@Fibre_func K E D FF y) v)))))
+≔ @native_uncurry_hom_section K E D FF x y u v;
+
+
+symbol native_uncurry_hom_index [K : Cat] [E D : τ (Catd K)]
+ (FF : τ (Functord E D))
+ (x y : τ (Obj K)) (u : τ (Obj (Fibre_cat E x))) (v : τ (Obj (Fibre_cat E y)))
+ : τ (Obj (Hom_cat
+   (Homd_index_cat (Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v)))
+   (fapp0 (@homd_id_tgt_func (@Sigma_cat K E)
+      (@Const_catd (@Sigma_cat K E) Terminal_cat)
+      (Struct_sigma x u) Terminal_obj (Struct_sigma y v)) Terminal_obj)
+   (fapp0 (@homd_ff_tgt_func (@Sigma_cat K E)
+      (@Const_catd (@Sigma_cat K E) Terminal_cat) (@Sigma_proj1_pullback_catd K E D)
+      (@sigma_functord_sec K E D FF)
+      (Struct_sigma x u) Terminal_obj (Struct_sigma y v)) Terminal_obj)))
+≔ let I : Cat ≔ Hom_cat (@Sigma_cat K E) (Struct_sigma x u) (Struct_sigma y v) in
+  let P : τ (Catd (@Sigma_cat K E)) ≔ @Sigma_proj1_pullback_catd K E D in
+  @fapp1_fapp0 (Catd_cat (TotalOp_cat I)) (CoAbove2_cat (Homd_index_cat I))
+    (Homd_index_from_total_family_func I)
+    (@Const_catd (TotalOp_cat I) Terminal_cat)
+    (@TotalOp_catd (Op_cat I)
+      (@homd_ (@Sigma_cat K E) P P (@id_funcd (@Sigma_cat K E) P)
+        (Struct_sigma x u) (fapp0 (@Fibre_func K E D FF x) u)
+        (Struct_sigma y v) (fapp0 (@Fibre_func K E D FF y) v)))
+    (@native_uncurry_hom_actual K E D FF x y u v);
+
+// The existing section constructor selects this defined whole index.
+rule @fdapp1_int_presheaf_arrow _ _ _
+    (@sigma_functord_sec $K $E $D $FF)
+    (Struct_sigma $x $u) Terminal_obj (Struct_sigma $y $v) Terminal_obj
+  ↪ @native_uncurry_hom_index $K $E $D $FF $x $y $u $v;
+
 // -----------------------------------------------------------------------------------------------
 // Arbitrary internal-action projection.  Every rung below is a definition
 // through an existing component owner; no component square is postulated.
@@ -22791,6 +24324,22 @@ rule @tapp0_fapp0
           (@catd_transport_func $K $E $x $y $p)
           $u));
 
+// Whole displayed comparison, before taking its terminal component.
+rule @fdapp1_comma_projection_transf _ _ _
+    (@hom_con_identity_graph_sec $A $B $T)
+    (@fdapp1_int_transfd _ _ _ (@hom_con_identity_graph_sec $A $B $T))
+    $x $y $p
+  ↪ @strict_transfor _ _ _ _ (@hom_con_identity_graph_naturality $A $B $T $x $y $p);
+
+// Classified ordinary naturality of the named identity-section constructor.
+// This selects the same constructed strict terminal-fibre transformation as
+// the displayed whole projection. It does not infer equality by cancelling
+// strict_transfor, or give arbitrary Cat-valued transformations this rule.
+rule @fdapp1_int_cell _ _ _
+    (@tapp1_at_transf _ _ _ _ $x (@hom_con_identity_graph_sec $A $B $T))
+    $x $y $p (@id $A $x)
+  ↪ @hom_con_identity_graph_naturality $A $B $T $x $y $p;
+
 // Read the transported identity literally from the self-comma identity
 // section for T := E[p].
 symbol fdapp1_identity_section_alpha
@@ -22834,6 +24383,32 @@ symbol fdapp1_project_identity_section_component
     (@fdapp1_identity_section_alpha K E x y p u);
 
 
+// Strict ordinary transformations have identity extracted post/left
+// comparison. Read the existing intrinsic action, with no supplied cell.
+rule @fdapp1_comma_projection_transf _ _ _
+    (@tapp1_at_transf _ _ _ _ $X (@strict_transfor $A $B $F $G $U))
+    (@fdapp1_int_transfd _ _ _
+      (@tapp1_at_transf _ _ _ _ $X (@strict_transfor $A $B $F $G $U)))
+    $Y $Z $g
+  ↪ @id (Functor_cat (Hom_cat $A $X $Y)
+        (Hom_cat $B (@fapp0 $A $B $F $X) (@fapp0 $A $B $G $Z)))
+      (@functord_transport_lhs_func $A (@hom_ $A $A (@id_func $A) $X)
+        (@hom_ $B $A $G (@fapp0 $A $B $F $X))
+        (@tapp1_at_transf $A $B $F $G $X (@strict_transfor $A $B $F $G $U))
+        $Y $Z $g);
+
+// Component-first observation joins the same whole identity.
+rule @fdapp1_int_cell _ _ _
+    (@tapp1_at_transf _ _ _ _ $X (@strict_transfor $A $B $F $G $U))
+    $Y $Z $g $f
+  ↪ @id (Hom_cat $B (@fapp0 $A $B $F $X) (@fapp0 $A $B $G $Z))
+      (@fapp0 (Hom_cat $A $X $Y)
+        (Hom_cat $B (@fapp0 $A $B $F $X) (@fapp0 $A $B $G $Z))
+        (@functord_transport_lhs_func $A (@hom_ $A $A (@id_func $A) $X)
+          (@hom_ $B $A $G (@fapp0 $A $B $F $X))
+          (@tapp1_at_transf $A $B $F $G $X (@strict_transfor $A $B $F $G $U))
+          $Y $Z $g) $f);
+
 // Conventional-lax computation at the intrinsic whole action owner. No new witness.
 rule @fdapp1_comma_projection_transf
       $A _ _
@@ -22874,6 +24449,87 @@ symbol functord_laxity_transf
 ≔ @fdapp1_comma_projection_transf
     K E D FF (@fdapp1_int_transfd K E D FF) x y p;
 
+
+// Whole normality is projected only from FF's actual intrinsic action.
+// An independently supplied modification eta is not replaced by identity.
+rule @fdapp1_comma_projection_transf $K $E $D $FF
+    (@fdapp1_int_transfd $K $E $D $FF) $x $x (@id $K $x)
+  ↪ @id (Functor_cat (@Fibre_cat $K $E $x) (@Fibre_cat $K $D $x))
+      (@Fibre_func $K $E $D $FF $x);
+
+// Normality after the existing duality identity rules erase the base tag.
+// These are generic dual-source instances of the existing intrinsic unit,
+// not rules for an arbitrary supplied modification or a nonidentity loop.
+
+// dimension-one transpose.
+// lhs-audit: keep 1 -- actual dual source; the identity retains its underlying K tag.
+rule @fdapp1_comma_projection_transf (Op_cat $K) $E $D $FF
+    (@fdapp1_int_transfd _ _ _ $FF) $x $x (@id $K $x)
+  ↪ @id (Functor_cat (@Fibre_cat (Op_cat $K) $E $x) (@Fibre_cat (Op_cat $K) $D $x))
+      (@Fibre_func (Op_cat $K) $E $D $FF $x);
+// lhs-audit: keep 1 -- same dual-source identity, observed through the capped owner.
+rule @fdapp1_int_cell (Op_cat $K) $E $D $FF $x $x (@id $K $x) $u
+  ↪ @id (@Fibre_cat (Op_cat $K) $D $x)
+      (@fapp0 (@Fibre_cat (Op_cat $K) $E $x) (@Fibre_cat (Op_cat $K) $D $x)
+        (@Fibre_func (Op_cat $K) $E $D $FF $x) $u);
+
+// higher reversal.
+// lhs-audit: keep 1 -- actual dual source; the identity retains its underlying K tag.
+rule @fdapp1_comma_projection_transf (CoAbove2_cat $K) $E $D $FF
+    (@fdapp1_int_transfd _ _ _ $FF) $x $x (@id $K $x)
+  ↪ @id (Functor_cat (@Fibre_cat (CoAbove2_cat $K) $E $x) (@Fibre_cat (CoAbove2_cat $K) $D $x))
+      (@Fibre_func (CoAbove2_cat $K) $E $D $FF $x);
+// lhs-audit: keep 1 -- same dual-source identity, observed through the capped owner.
+rule @fdapp1_int_cell (CoAbove2_cat $K) $E $D $FF $x $x (@id $K $x) $u
+  ↪ @id (@Fibre_cat (CoAbove2_cat $K) $D $x)
+      (@fapp0 (@Fibre_cat (CoAbove2_cat $K) $E $x) (@Fibre_cat (CoAbove2_cat $K) $D $x)
+        (@Fibre_func (CoAbove2_cat $K) $E $D $FF $x) $u);
+
+// total reversal.
+// lhs-audit: keep 1 -- actual dual source; the identity retains its underlying K tag.
+rule @fdapp1_comma_projection_transf (CoAbove2_cat (Op_cat $K)) $E $D $FF
+    (@fdapp1_int_transfd _ _ _ $FF) $x $x (@id $K $x)
+  ↪ @id (Functor_cat (@Fibre_cat (CoAbove2_cat (Op_cat $K)) $E $x) (@Fibre_cat (CoAbove2_cat (Op_cat $K)) $D $x))
+      (@Fibre_func (CoAbove2_cat (Op_cat $K)) $E $D $FF $x);
+// lhs-audit: keep 1 -- same dual-source identity, observed through the capped owner.
+rule @fdapp1_int_cell (CoAbove2_cat (Op_cat $K)) $E $D $FF $x $x (@id $K $x) $u
+  ↪ @id (@Fibre_cat (CoAbove2_cat (Op_cat $K)) $D $x)
+      (@fapp0 (@Fibre_cat (CoAbove2_cat (Op_cat $K)) $E $x) (@Fibre_cat (CoAbove2_cat (Op_cat $K)) $D $x)
+        (@Fibre_func (CoAbove2_cat (Op_cat $K)) $E $D $FF $x) $u);
+
+// dimension-two reversal.
+// lhs-audit: keep 1 -- actual dual source; the identity retains its underlying K tag.
+rule @fdapp1_comma_projection_transf (CoAt2_cat $K) $E $D $FF
+    (@fdapp1_int_transfd _ _ _ $FF) $x $x (@id $K $x)
+  ↪ @id (Functor_cat (@Fibre_cat (CoAt2_cat $K) $E $x) (@Fibre_cat (CoAt2_cat $K) $D $x))
+      (@Fibre_func (CoAt2_cat $K) $E $D $FF $x);
+// lhs-audit: keep 1 -- same dual-source identity, observed through the capped owner.
+rule @fdapp1_int_cell (CoAt2_cat $K) $E $D $FF $x $x (@id $K $x) $u
+  ↪ @id (@Fibre_cat (CoAt2_cat $K) $D $x)
+      (@fapp0 (@Fibre_cat (CoAt2_cat $K) $E $x) (@Fibre_cat (CoAt2_cat $K) $D $x)
+        (@Fibre_func (CoAt2_cat $K) $E $D $FF $x) $u);
+
+// Whole terminal-base unit, still guarded by the actual intrinsic data.
+rule @fdapp1_comma_projection_transf Terminal_cat $E $D $FF
+    (@fdapp1_int_transfd Terminal_cat $E $D $FF) $x $x Terminal_obj
+  ↪ @id (Functor_cat (@Fibre_cat Terminal_cat $E $x) (@Fibre_cat Terminal_cat $D $x))
+      (@Fibre_func Terminal_cat $E $D $FF $x);
+
+// Projection-order unit when the actual intrinsic identity has already
+// become the identity modification of homd_id_int. Keep that constructor:
+// an arbitrary independently supplied eta is still not a unit certificate.
+// lhs-audit: keep 1 -- actual displayed identity, distinguished from an ordinary functor identity.
+rule @fdapp1_comma_projection_transf $K $E $E (@id (Catd_cat $K) $E)
+    (@id (@Functord_cat $K $E _) (@strict_transfor _ _ _ _ (@homd_id_int $K $E)))
+    $x $x (@id $K $x)
+  ↪ @id (Functor_cat (@Fibre_cat $K $E $x) (@Fibre_cat $K $E $x))
+      (@id_func (@Fibre_cat $K $E $x));
+// lhs-audit: keep 1 -- actual displayed identity, distinguished from an ordinary functor identity.
+rule @fdapp1_comma_projection_transf Terminal_cat $E $E (@id (Catd_cat Terminal_cat) $E)
+    (@id (@Functord_cat Terminal_cat $E _) (@strict_transfor _ _ _ _ (@homd_id_int Terminal_cat $E)))
+    $x $x Terminal_obj
+  ↪ @id (Functor_cat (@Fibre_cat Terminal_cat $E $x) (@Fibre_cat Terminal_cat $E $x))
+      (@id_func (@Fibre_cat Terminal_cat $E $x));
 
 // Computation at the existing intrinsic owner. The default lax
 // convention makes the extracted pre/right whole cell an identity; there is
@@ -23047,6 +24703,391 @@ symbol tapp1_post_laxity_cell
       Y Z g)
     f
     (@tapp1_post_laxity_transf A B F G epsilon X Y Z g);
+
+
+symbol native_whisker_laxity [K B : Cat] [F G : τ (Functor K B)]
+ (epsilon : τ (@Transf K B F G)) [x y : τ (Obj K)] (p : τ (Hom K x y))
+ : τ (Obj (Hom_cat (Hom_cat B (fapp0 F x) (fapp0 G y))
+     (@comp_fapp0 B (fapp0 F x) (fapp0 G x) (fapp0 G y)
+       (@fapp1_fapp0 K B G x y p) (@tapp0_fapp0 K B F G x epsilon))
+     (@comp_fapp0 B (fapp0 F x) (fapp0 F y) (fapp0 G y)
+       (@tapp0_fapp0 K B F G y epsilon) (@fapp1_fapp0 K B F x y p))))
+≔ @tapp1_post_laxity_cell K B F G epsilon x x y p (@id K x);
+
+// Derived pre/right whiskering equations. Both sides expose their actual
+// component/action heads, avoiding a catch-all compound-composition matcher.
+unif_rule @comp_fapp0 $B $W _ _
+      (@tapp1_fapp0 $A $B $F $G $x $y $epsilon $p) $q
+  ≡ @comp_fapp0 $B0 $W0 _ _
+      (@tapp0_fapp0 $A1 $B1 $F1 $G1 $y1 $epsilon1)
+      (@comp_fapp0 $B0 _ _ _
+        (@fapp1_fapp0 $A2 $B2 $F2 $x2 $y2 $p2) $q0)
+  ↪ [ $B0 ≡ $B; $W0 ≡ $W; $q0 ≡ $q;
+      $A1 ≡ $A; $B1 ≡ $B; $F1 ≡ $F; $G1 ≡ $G;
+      $y1 ≡ $y; $epsilon1 ≡ $epsilon;
+      $A2 ≡ $A; $B2 ≡ $B; $F2 ≡ $F;
+      $x2 ≡ $x; $y2 ≡ $y; $p2 ≡ $p ];
+
+unif_rule @comp_fapp0 $B _ _ $Z $r
+      (@tapp1_fapp0 $A $B $F $G $x $y $epsilon $p)
+  ≡ @comp_fapp0 $B0 _ _ $Z0
+      (@comp_fapp0 $B0 _ _ _ $r0
+        (@tapp0_fapp0 $A1 $B1 $F1 $G1 $y1 $epsilon1))
+      (@fapp1_fapp0 $A2 $B2 $F2 $x2 $y2 $p2)
+  ↪ [ $B0 ≡ $B; $Z0 ≡ $Z; $r0 ≡ $r;
+      $A1 ≡ $A; $B1 ≡ $B; $F1 ≡ $F; $G1 ≡ $G;
+      $y1 ≡ $y; $epsilon1 ≡ $epsilon;
+      $A2 ≡ $A; $B2 ≡ $B; $F2 ≡ $F;
+      $x2 ≡ $x; $y2 ≡ $y; $p2 ≡ $p ];
+
+symbol native_vertical_laxity [A B : Cat]
+ [F G H : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (eta : τ (@Transf A B G H))
+ [x y : τ (Obj A)] (p : τ (Hom A x y))
+ : τ (Obj (Hom_cat (Hom_cat B (fapp0 F x) (fapp0 H y))
+    (@comp_fapp0 B (fapp0 F x) (fapp0 H x) (fapp0 H y)
+      (@fapp1_fapp0 A B H x y p)
+      (@comp_fapp0 B (fapp0 F x) (fapp0 G x) (fapp0 H x)
+        (@tapp0_fapp0 A B G H x eta) (@tapp0_fapp0 A B F G x epsilon)))
+    (@comp_fapp0 B (fapp0 F x) (fapp0 F y) (fapp0 H y)
+      (@comp_fapp0 B (fapp0 F y) (fapp0 G y) (fapp0 H y)
+        (@tapp0_fapp0 A B G H y eta) (@tapp0_fapp0 A B F G y epsilon))
+      (@fapp1_fapp0 A B F x y p))))
+≔ let Fx : τ (Obj B) ≔ @fapp0 A B F x in
+  let Fy : τ (Obj B) ≔ @fapp0 A B F y in
+  let Gx : τ (Obj B) ≔ @fapp0 A B G x in
+  let Gy : τ (Obj B) ≔ @fapp0 A B G y in
+  let Hx : τ (Obj B) ≔ @fapp0 A B H x in
+  let Hy : τ (Obj B) ≔ @fapp0 A B H y in
+  let ex : τ (Obj (Hom_cat B Fx Gx)) ≔ @tapp0_fapp0 A B F G x epsilon in
+  let ey : τ (Obj (Hom_cat B Fy Gy)) ≔ @tapp0_fapp0 A B F G y epsilon in
+  let hx : τ (Obj (Hom_cat B Gx Hx)) ≔ @tapp0_fapp0 A B G H x eta in
+  let hy : τ (Obj (Hom_cat B Gy Hy)) ≔ @tapp0_fapp0 A B G H y eta in
+  let fp : τ (Obj (Hom_cat B Fx Fy)) ≔ @fapp1_fapp0 A B F x y p in
+  let gp : τ (Obj (Hom_cat B Gx Gy)) ≔ @fapp1_fapp0 A B G x y p in
+  let hp : τ (Obj (Hom_cat B Hx Hy)) ≔ @fapp1_fapp0 A B H x y p in
+  let epost : τ (Obj (Hom_cat B Fx Gy)) ≔ @comp_fapp0 B Fx Gx Gy gp ex in
+  let epre : τ (Obj (Hom_cat B Fx Gy)) ≔ @comp_fapp0 B Fx Fy Gy ey fp in
+  let hpost : τ (Obj (Hom_cat B Gx Hy)) ≔ @comp_fapp0 B Gx Hx Hy hp hx in
+  let hpre : τ (Obj (Hom_cat B Gx Hy)) ≔ @comp_fapp0 B Gx Gy Hy hy gp in
+  @comp_fapp0 (Hom_cat B Fx Hy)
+    (@comp_fapp0 B Fx Hx Hy hp (@comp_fapp0 B Fx Gx Hx hx ex))
+    (@comp_fapp0 B Fx Gx Hy hpre ex)
+    (@comp_fapp0 B Fx Fy Hy (@comp_fapp0 B Fy Gy Hy hy ey) fp)
+    (@comp_prod_fapp1_fapp0 B Fx Gy Hy
+      (@Product_pair (Hom_cat B Fx Gy) (Hom_cat B Gy Hy) epost hy)
+      (@Product_pair (Hom_cat B Fx Gy) (Hom_cat B Gy Hy) epre hy)
+      (@Product_pair (Hom_cat (Hom_cat B Fx Gy) epost epre)
+        (Hom_cat (Hom_cat B Gy Hy) hy hy)
+        (@native_whisker_laxity A B F G epsilon x y p)
+        (@id (Hom_cat B Gy Hy) hy)))
+    (@comp_prod_fapp1_fapp0 B Fx Gx Hy
+      (@Product_pair (Hom_cat B Fx Gx) (Hom_cat B Gx Hy) ex hpost)
+      (@Product_pair (Hom_cat B Fx Gx) (Hom_cat B Gx Hy) ex hpre)
+      (@Product_pair (Hom_cat (Hom_cat B Fx Gx) ex ex)
+        (Hom_cat (Hom_cat B Gx Hy) hpost hpre)
+        (@id (Hom_cat B Fx Gx) ex)
+        (@native_whisker_laxity A B G H eta x y p)));
+
+// Canonical naturality of a vertical composite, extracted from its actual
+// internal action. Both original naturality cells occur in the defined body.
+// The ordinary Functor_cat composite distinguishes this from displayed maps.
+rule @fdapp1_int_cell _ _ _
+      (@tapp1_at_transf $A $B $F $H $x
+        (@comp_fapp0 (Functor_cat $A $B) $F $G $H $eta $epsilon))
+      $x $y $p (@id $A $x)
+  ↪ @native_vertical_laxity $A $B $F $G $H $epsilon $eta $x $y $p;
+
+symbol native_fixed_postcomp_family [K B : Cat]
+ (H : τ (Functor B Cat_cart)) (F : τ (Functor K B)) : τ (Catd K)
+≔ @comp_cat_fapp0 K B Cat_cart H F;
+
+symbol native_fixed_postcomp_transf [K B : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B Cat_cart)) (epsilon : τ (@Transf K B F G))
+ : τ (Functord (@native_fixed_postcomp_family K B H F)
+              (@native_fixed_postcomp_family K B H G))
+≔ @comp_prod_fapp1_fapp0 Cat_cat K B Cat_cart
+    (Struct_sigma F H) (Struct_sigma G H)
+    (Struct_sigma epsilon (@id (Functor_cat B Cat_cart) H));
+
+// H maps the original comparison through its actual Hom functor.
+symbol native_fixed_postcomp_laxity [K B : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B Cat_cart)) (epsilon : τ (@Transf K B F G))
+ [x y : τ (Obj K)] (p : τ (Hom K x y))
+ : τ (@StrictTransfor
+     (fapp0 H (fapp0 F x)) (fapp0 H (fapp0 G y))
+     (@fapp1_fapp0 B Cat_cart H (fapp0 F x) (fapp0 G y)
+       (@comp_fapp0 B (fapp0 F x) (fapp0 G x) (fapp0 G y)
+         (@fapp1_fapp0 K B G x y p) (@tapp0_fapp0 K B F G x epsilon)))
+     (@fapp1_fapp0 B Cat_cart H (fapp0 F x) (fapp0 G y)
+       (@comp_fapp0 B (fapp0 F x) (fapp0 F y) (fapp0 G y)
+         (@tapp0_fapp0 K B F G y epsilon) (@fapp1_fapp0 K B F x y p))))
+≔ @fapp1_fapp0
+    (Hom_cat B (fapp0 F x) (fapp0 G y))
+    (Functor_cart_cat (fapp0 H (fapp0 F x)) (fapp0 H (fapp0 G y)))
+    (@fapp1_func B Cat_cart H (fapp0 F x) (fapp0 G y)) _ _
+    (@native_whisker_laxity K B F G epsilon x y p);
+
+symbol native_fixed_postcomp_cell [K B : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B Cat_cart)) (epsilon : τ (@Transf K B F G))
+ [x y : τ (Obj K)] (p : τ (Hom K x y)) (u : τ (Obj (fapp0 H (fapp0 F x))))
+ : τ (Obj (Hom_cat
+     (Fibre_cat (@native_fixed_postcomp_family K B H G) y)
+     (fapp0 (functord_transport_lhs_func (@native_fixed_postcomp_transf K B F G H epsilon) p) u)
+     (fapp0 (functord_transport_rhs_func (@native_fixed_postcomp_transf K B F G H epsilon) p) u)))
+≔ @tapp0_fapp0 (fapp0 H (fapp0 F x)) (fapp0 H (fapp0 G y)) _ _ u
+    (strict_transfor (@native_fixed_postcomp_laxity K B F G H epsilon x y p));
+
+// Fixed postcomposition maps the original extracted comparison through H.
+// The ordinary input epsilon remains lax. Only H's Cat_cart codomain is fixed.
+// Match the actual intrinsic modification, not an arbitrary supplied one.
+// The fixed identity carries its functor-category tag: required by SR to
+// identify its off-diagonal action with H's strict arrow action.
+rule @fdapp1_comma_projection_transf _ _ _
+      (@comp_prod_fapp1_fapp0 Cat_cat $K $B Cat_cart
+        (Struct_sigma $F $H) (Struct_sigma $G $H)
+        (Struct_sigma $epsilon (@id (Functor_cat $B Cat_cart) $H)))
+      (@fdapp1_int_transfd _ _ _
+        (@comp_prod_fapp1_fapp0 Cat_cat $K $B Cat_cart
+          (Struct_sigma $F $H) (Struct_sigma $G $H)
+          (Struct_sigma $epsilon (@id (Functor_cat $B Cat_cart) $H))))
+      $x $y $p
+  ↪ strict_transfor (@native_fixed_postcomp_laxity $K $B $F $G $H $epsilon $x $y $p);
+
+// Capping before whole extraction retains the same original comparison.
+rule @fdapp1_int_cell _ _ _
+      (@comp_prod_fapp1_fapp0 Cat_cat $K $B Cat_cart
+        (Struct_sigma $F $H) (Struct_sigma $G $H)
+        (Struct_sigma $epsilon (@id (Functor_cat $B Cat_cart) $H)))
+      $x $y $p $u
+  ↪ @native_fixed_postcomp_cell $K $B $F $G $H $epsilon $x $y $p $u;
+
+// The ordinary Cat_cart-valued naturality cell and its displayed extraction
+// are two projections of the same intrinsic action. Keep the whole transfor.
+// This does not make epsilon strict across K: its comparison remains present.
+rule @strict_transfor _ _ _ _
+      (@fdapp1_int_cell _ _ _
+        (@tapp1_at_transf $K Cat_cart $E $D $x $epsilon)
+        $x $y $p (@id $K $x))
+  ↪ @fdapp1_comma_projection_transf $K $E $D $epsilon
+      (@fdapp1_int_transfd $K $E $D $epsilon) $x $y $p;
+
+/* Ordinary fixed postwhiskering: map the existing whole naturality cell
+   through H's actual Hom functor. No comparison is supplied independently. */
+
+symbol native_ordinary_postwhisker [K B D : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B D)) (epsilon : τ (@Transf K B F G))
+ : τ (@Transf K D (@comp_cat_fapp0 K B D H F) (@comp_cat_fapp0 K B D H G))
+≔ @comp_prod_fapp1_fapp0 Cat_cat K B D
+    (Struct_sigma F H) (Struct_sigma G H)
+    (Struct_sigma epsilon (@id (Functor_cat B D) H));
+
+symbol native_ordinary_postwhisker_laxity_reference
+ [K B D : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B D)) (epsilon : τ (@Transf K B F G))
+ (X : τ (Obj K)) [Y Z : τ (Obj K)] (g : τ (Hom K Y Z))
+ : τ (@Transf (Hom_cat K X Y)
+    (Hom_cat D (fapp0 H (fapp0 F X)) (fapp0 H (fapp0 G Z)))
+    (@comp_cat_fapp0 _ _ _ (@fapp1_func B D H (fapp0 F X) (fapp0 G Z))
+      (@functord_transport_lhs_func K (@hom_ K K (@id_func K) X)
+        (@hom_ B K G (fapp0 F X)) (@tapp1_at_transf K B F G X epsilon) Y Z g))
+    (@comp_cat_fapp0 _ _ _ (@fapp1_func B D H (fapp0 F X) (fapp0 G Z))
+      (@functord_transport_rhs_func K (@hom_ K K (@id_func K) X)
+        (@hom_ B K G (fapp0 F X)) (@tapp1_at_transf K B F G X epsilon) Y Z g)))
+≔ @native_ordinary_postwhisker
+    (Hom_cat K X Y) (Hom_cat B (fapp0 F X) (fapp0 G Z))
+    (Hom_cat D (fapp0 H (fapp0 F X)) (fapp0 H (fapp0 G Z)))
+    (@functord_transport_lhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ B K G (fapp0 F X)) (@tapp1_at_transf K B F G X epsilon) Y Z g)
+    (@functord_transport_rhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ B K G (fapp0 F X)) (@tapp1_at_transf K B F G X epsilon) Y Z g)
+    (@fapp1_func B D H (fapp0 F X) (fapp0 G Z))
+    (@tapp1_post_laxity_transf K B F G epsilon X Y Z g);
+
+// Check admission at the actual postwhiskered intrinsic-action endpoints.
+// A failure here is an endpoint/comparison obligation, not permission to cast.
+symbol native_ordinary_postwhisker_laxity_actual
+ [K B D : Cat] [F G : τ (Functor K B)]
+ (H : τ (Functor B D)) (epsilon : τ (@Transf K B F G))
+ (X : τ (Obj K)) [Y Z : τ (Obj K)] (g : τ (Hom K Y Z))
+ : τ (Transf
+    (@functord_transport_lhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ D K (@comp_cat_fapp0 K B D H G) (fapp0 H (fapp0 F X)))
+      (@tapp1_at_transf K D (@comp_cat_fapp0 K B D H F) (@comp_cat_fapp0 K B D H G)
+        X (@native_ordinary_postwhisker K B D F G H epsilon)) Y Z g)
+    (@functord_transport_rhs_func K (@hom_ K K (@id_func K) X)
+      (@hom_ D K (@comp_cat_fapp0 K B D H G) (fapp0 H (fapp0 F X)))
+      (@tapp1_at_transf K D (@comp_cat_fapp0 K B D H F) (@comp_cat_fapp0 K B D H G)
+        X (@native_ordinary_postwhisker K B D F G H epsilon)) Y Z g))
+≔ @native_ordinary_postwhisker_laxity_reference K B D F G H epsilon X Y Z g;
+
+// Fixed ordinary postwhiskering maps the existing whole post/left cell
+// through H's Hom action. The second transformation leg is exactly id_H;
+// epsilon remains arbitrary lax. Match the intrinsic modification itself.
+rule @fdapp1_comma_projection_transf _ _ _
+    (@tapp1_at_transf _ _ _ _ $X
+      (@comp_prod_fapp1_fapp0 Cat_cat $K $B $D
+        (Struct_sigma $F $H) (Struct_sigma $G $H)
+        (Struct_sigma $epsilon (@id (Functor_cat $B $D) $H))))
+    (@fdapp1_int_transfd _ _ _
+      (@tapp1_at_transf _ _ _ _ $X
+        (@comp_prod_fapp1_fapp0 Cat_cat $K $B $D
+          (Struct_sigma $F $H) (Struct_sigma $G $H)
+          (Struct_sigma $epsilon (@id (Functor_cat $B $D) $H)))))
+    $Y $Z $g
+  ↪ @native_ordinary_postwhisker_laxity_actual $K $B $D $F $G $H $epsilon $X $Y $Z $g;
+
+// The capped-first route is the component of that same whole reference.
+rule @fdapp1_int_cell _ _ _
+    (@tapp1_at_transf _ _ _ _ $X
+      (@comp_prod_fapp1_fapp0 Cat_cat $K $B $D
+        (Struct_sigma $F $H) (Struct_sigma $G $H)
+        (Struct_sigma $epsilon (@id (Functor_cat $B $D) $H))))
+    $Y $Z $g $f
+  ↪ @tapp0_fapp0 (Hom_cat $K $X $Y)
+      (Hom_cat $D (@fapp0 $B $D $H (@fapp0 $K $B $F $X))
+        (@fapp0 $B $D $H (@fapp0 $K $B $G $Z))) _ _ $f
+      (@native_ordinary_postwhisker_laxity_actual $K $B $D $F $G $H $epsilon $X $Y $Z $g);
+
+// Typed object-classifier views for the existing total-duality cell.
+symbol native_total_two_cell_read [C : Cat] [x y : τ (Obj C)]
+ [f g : τ (Obj (Hom_cat C x y))]
+ (alpha : τ (Obj (Hom_cat (Hom_cat C x y) f g)))
+ : τ (Obj (Hom_cat (Hom_cat (TotalOp_cat C) y x) g f))
+≔ alpha;
+
+symbol native_total_arrow_read [C : Cat] [x y : τ (Obj C)]
+ (p : τ (Obj (Hom_cat C x y))) : τ (Obj (Hom_cat (TotalOp_cat C) y x))
+≔ p;
+
+symbol native_total_laxity_value [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) [x y : τ (Obj A)] (p : τ (Hom A x y))
+ : τ (Obj (Hom_cat
+     (Hom_cat (TotalOp_cat B) (fapp0 G y) (fapp0 F x))
+     (@comp_fapp0 B (fapp0 F x) (fapp0 F y) (fapp0 G y)
+       (@tapp0_fapp0 A B F G y epsilon) (@fapp1_fapp0 A B F x y p))
+     (@comp_fapp0 B (fapp0 F x) (fapp0 G x) (fapp0 G y)
+       (@fapp1_fapp0 A B G x y p) (@tapp0_fapp0 A B F G x epsilon))))
+≔ @native_total_two_cell_read B (fapp0 F x) (fapp0 G y)
+    (@comp_fapp0 B (fapp0 F x) (fapp0 G x) (fapp0 G y)
+      (@fapp1_fapp0 A B G x y p) (@tapp0_fapp0 A B F G x epsilon))
+    (@comp_fapp0 B (fapp0 F x) (fapp0 F y) (fapp0 G y)
+      (@tapp0_fapp0 A B F G y epsilon) (@fapp1_fapp0 A B F x y p))
+    (@native_whisker_laxity A B F G epsilon x y p);
+
+// Derived whole reference and its typed capped observation.
+// f |-> G[f] o h, internal in f : Y -> X.
+symbol native_laxity_post_curve [A B : Cat] (G : τ (Functor A B))
+ (X Y : τ (Obj A)) (W : τ (Obj B))
+ (h : τ (Hom B W (fapp0 G Y)))
+ : τ (Functor (Hom_cat A Y X) (Hom_cat B W (fapp0 G X)))
+≔ @comp_cat_fapp0 (Hom_cat A Y X)
+    (Hom_cat B (fapp0 G Y) (fapp0 G X)) (Hom_cat B W (fapp0 G X))
+    (@hom_precomp_along_func B B (@id_func B) (fapp0 G X) W (fapp0 G Y) h)
+    (@fapp1_func A B G Y X);
+
+// Whisker the extracted naturality of epsilon at g by the whole G[f] action.
+symbol native_laxity_post_whisker [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X : τ (Obj A))
+ [Z Y : τ (Obj A)] (g : τ (Hom A Z Y))
+ : τ (@Transf (Hom_cat A Y X) (Hom_cat B (fapp0 F Z) (fapp0 G X))
+    (@native_laxity_post_curve A B G X Y (fapp0 F Z)
+      (@comp_fapp0 B (fapp0 F Z) (fapp0 G Z) (fapp0 G Y)
+        (@fapp1_fapp0 A B G Z Y g) (@tapp0_fapp0 A B F G Z epsilon)))
+    (@native_laxity_post_curve A B G X Y (fapp0 F Z)
+      (@comp_fapp0 B (fapp0 F Z) (fapp0 F Y) (fapp0 G Y)
+        (@tapp0_fapp0 A B F G Y epsilon) (@fapp1_fapp0 A B F Z Y g))))
+≔ @fapp0
+    (@Transf_cat (Hom_cat B (fapp0 G Y) (fapp0 G X))
+      (Hom_cat B (fapp0 F Z) (fapp0 G X)) _ _)
+    (@Transf_cat (Hom_cat A Y X)
+      (Hom_cat B (fapp0 F Z) (fapp0 G X)) _ _)
+    (@comp_cat_con_fapp1_func
+      (Hom_cat A Y X) (Hom_cat B (fapp0 G Y) (fapp0 G X))
+      (Hom_cat B (fapp0 F Z) (fapp0 G X))
+      (@fapp1_func A B G Y X) _ _)
+    (@hom_precomp_along_tele_transf B B (@id_func B)
+      (fapp0 G X) (fapp0 F Z) (fapp0 G Y) _ _
+      (@native_whisker_laxity A B F G epsilon Z Y g));
+
+// Total duality reverses the comparison; f remains internal in O(Hom_A(Y,X)).
+symbol native_total_post_whisker [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X : τ (Obj A))
+ [Z Y : τ (Obj A)] (g : τ (Hom A Z Y))
+ : τ (@Transf (TotalOp_cat (Hom_cat A Y X))
+    (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X)))
+    (@TotalOp_func (Hom_cat A Y X) (Hom_cat B (fapp0 F Z) (fapp0 G X))
+      (@native_laxity_post_curve A B G X Y (fapp0 F Z)
+        (@comp_fapp0 B (fapp0 F Z) (fapp0 F Y) (fapp0 G Y)
+          (@tapp0_fapp0 A B F G Y epsilon) (@fapp1_fapp0 A B F Z Y g))))
+    (@TotalOp_func (Hom_cat A Y X) (Hom_cat B (fapp0 F Z) (fapp0 G X))
+      (@native_laxity_post_curve A B G X Y (fapp0 F Z)
+        (@comp_fapp0 B (fapp0 F Z) (fapp0 G Z) (fapp0 G Y)
+          (@fapp1_fapp0 A B G Z Y g) (@tapp0_fapp0 A B F G Z epsilon)))))
+≔ @TotalOp_transf (Hom_cat A Y X)
+    (Hom_cat B (fapp0 F Z) (fapp0 G X)) _ _
+    (@native_laxity_post_whisker A B F G epsilon X Z Y g);
+
+symbol native_total_whisker_lhs [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X : τ (Obj A))
+ [Z Y : τ (Obj A)] (g : τ (Hom A Z Y))
+ : τ (Functor (TotalOp_cat (Hom_cat A Y X))
+    (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X))))
+≔ @functord_transport_lhs_func (TotalOp_cat A)
+    (@hom_ (TotalOp_cat A) (TotalOp_cat A) (@id_func (TotalOp_cat A)) X)
+    (@hom_ (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) (fapp0 G X))
+    (@tapp1_at_transf (TotalOp_cat A) (TotalOp_cat B)
+      (@TotalOp_func A B G) (@TotalOp_func A B F) X
+      (@TotalOp_transf A B F G epsilon))
+    Y Z (@native_total_arrow_read A Z Y g);
+
+symbol native_total_whisker_rhs [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X : τ (Obj A))
+ [Z Y : τ (Obj A)] (g : τ (Hom A Z Y))
+ : τ (Functor (TotalOp_cat (Hom_cat A Y X))
+    (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X))))
+≔ @functord_transport_rhs_func (TotalOp_cat A)
+    (@hom_ (TotalOp_cat A) (TotalOp_cat A) (@id_func (TotalOp_cat A)) X)
+    (@hom_ (TotalOp_cat B) (TotalOp_cat A) (@TotalOp_func A B F) (fapp0 G X))
+    (@tapp1_at_transf (TotalOp_cat A) (TotalOp_cat B)
+      (@TotalOp_func A B G) (@TotalOp_func A B F) X
+      (@TotalOp_transf A B F G epsilon))
+    Y Z (@native_total_arrow_read A Z Y g);
+
+symbol native_total_whisker_cell_explicit [A B : Cat] [F G : τ (Functor A B)]
+ (epsilon : τ (@Transf A B F G)) (X : τ (Obj A))
+ [Z Y : τ (Obj A)] (g : τ (Hom A Z Y)) (f : τ (Hom A Y X))
+ : τ (Hom (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X)))
+    (@fapp0 (TotalOp_cat (Hom_cat A Y X)) (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X))) (@native_total_whisker_lhs A B F G epsilon X Z Y g) f)
+    (@fapp0 (TotalOp_cat (Hom_cat A Y X)) (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X))) (@native_total_whisker_rhs A B F G epsilon X Z Y g) f))
+≔ @tapp0_fapp0 (TotalOp_cat (Hom_cat A Y X)) (TotalOp_cat (Hom_cat B (fapp0 F Z) (fapp0 G X)))
+    (@TotalOp_func (Hom_cat A Y X) (Hom_cat B (fapp0 F Z) (fapp0 G X)) (@native_laxity_post_curve A B G X Y (fapp0 F Z) (@comp_fapp0 B (fapp0 F Z) (fapp0 F Y) (fapp0 G Y) (@tapp0_fapp0 A B F G Y epsilon) (@fapp1_fapp0 A B F Z Y g))))
+    (@TotalOp_func (Hom_cat A Y X) (Hom_cat B (fapp0 F Z) (fapp0 G X)) (@native_laxity_post_curve A B G X Y (fapp0 F Z) (@comp_fapp0 B (fapp0 F Z) (fapp0 G Z) (fapp0 G Y) (@fapp1_fapp0 A B G Z Y g) (@tapp0_fapp0 A B F G Z epsilon)))) f
+    (@native_total_post_whisker A B F G epsilon X Z Y g);
+
+// Keep the actual whole extraction head. Its existing component ladder
+// reaches this capped owner, which reads the derived whole reference with
+// its canonical endpoints. No arbitrary supplied modification is collapsed.
+rule @fdapp1_int_cell _ _ _
+    (@tapp1_at_transf _ _ _ _ $X (@TotalOp_transf $A $B $F $G $epsilon))
+    $Y $Z $g $f
+  ↪ @native_total_whisker_cell_explicit $A $B $F $G $epsilon $X $Z $Y $g $f;
+
+// Total duality exchanges the two boundary composites and reverses their
+// Hom direction. The canonical naturality cell retains the original data.
+// The actual identity input selects that cell of the intrinsic action.
+rule @fdapp1_int_cell _ _ _
+      (@tapp1_at_transf _ _ _ _ $y (@TotalOp_transf $A $B $F $G $epsilon))
+      $y $x $p (@id $A $y)
+  ↪ @native_total_laxity_value $A $B $F $G $epsilon $x $y $p;
+
+// The same canonical identity after the dual source has normalized (for
+// example to the actual native Sigma). Keep its carrier tied to the actual
+// intrinsic source; do not match an identity from an unrelated category.
+rule @fdapp1_int_cell $K _ _
+      (@tapp1_at_transf $K _ _ _ $y (@TotalOp_transf $A $B $F $G $epsilon))
+      $y $x $p (@id $K $y)
+  ↪ @native_total_laxity_value $A $B $F $G $epsilon $x $y $p;
 
 // Whole pre/right ordinary laxity. Fixing the target makes h : W -> X a
 // base arrow X -> W in Op(A), while q : X -> Y remains the retained variable.
@@ -23255,6 +25296,21 @@ rule @tapp1_fapp0
       $K $E $D $FF $eta $x $y $p $u $u' $h;
 
 // -------------------------------------------------------------------------------------------------
+
+// The same projection after the whole extraction has already been observed
+// at its source-fibre Hom. Retain the original whole off-diagonal functor.
+rule @fdapp1_comma_projection_tapp1_func _ _ _
+      (@comp_prod_fapp1_fapp0 Cat_cat $K $B Cat_cart
+        (Struct_sigma $F $H) (Struct_sigma $G $H)
+        (Struct_sigma $epsilon (@id (Functor_cat $B Cat_cart) $H)))
+      (@fdapp1_int_transfd _ _ _
+        (@comp_prod_fapp1_fapp0 Cat_cat $K $B Cat_cart
+          (Struct_sigma $F $H) (Struct_sigma $G $H)
+          (Struct_sigma $epsilon (@id (Functor_cat $B Cat_cart) $H))))
+      $x $y $p $u $v
+  ↪ @tapp1_func (@fapp0 $B Cat_cart $H (@fapp0 $K $B $F $x))
+      (@fapp0 $B Cat_cart $H (@fapp0 $K $B $G $y)) _ _ $u $v
+      (strict_transfor (@native_fixed_postcomp_laxity $K $B $F $G $H $epsilon $x $y $p));
 
 // 19. Applications: PathOut, path induction, and transitivity
 // -------------------------------------------------------------------------------------------------

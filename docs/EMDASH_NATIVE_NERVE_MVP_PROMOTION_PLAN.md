@@ -1,11 +1,66 @@
 # Native nerve MVP promotion
 
-Date: 2026-11-16
+Date: 2026-11-17
 Plan-ID: NATIVE-NERVE-MVP-PROMOTION-V3.2
-Status: full export extraction qualified; production-owner integration and qualification remain open
+Status: installed source closure qualified; compiled-cache and broader integration gates remain open
+Depends-On: qualified corrected foundations and the source-pinned whole native nerve comparison audits
+Supersedes: no prior qualification; selects a face-indexed production checkpoint before the retained raw-action and degeneracy work
+Side-Task-Ledger: [consolidated obligations](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER.md)
+Infinity-Codex-Origin: session `01a12a87-a47e-73f1-9351-1159597be30d`
+Infinity-Codex-Decision-Responses: user-approved MVP-first priority on 2026-11-16; selected structural interfaces recorded in the parent plan
 Parent: [native nerve adaptation](EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 Goal: [consolidated foundations and nerves](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 Decision: user requested a useful production MVP before perfecting the remaining raw-action diagnostics, and agreed to that prioritization on 2026-11-16
+
+## Current production status, 2026-11-17
+
+The complete central production diagnostic passes on the final candidate:
+140 inputs, **1077.327s / 2,617,480 KiB**, receipt
+`20261117T082111Z-5e71352cc26e493e9ce103a4b9cbbf0b`. The complete MVP plus
+prepared production reviewers also passes: 277 inputs,
+**433.895s / 1,000,508 KiB**, receipt
+`20261117T084130Z-2c38aa63bb654b4698c58706c8b6df0b`. Both retain subject
+reduction, warnings, and the independent pre-η higher-data observations.
+The comma, section-congruence and ordinary Hom-comparison integration
+failures described below are cleared by this combined candidate.
+
+The [installation manifest](EMDASH_NATIVE_NERVE_MVP_PROMOTION_MANIFEST.json)
+now inventories **226 production LP files**: 209 new theory/entry modules,
+seven reviewers (including the qualification aggregate), and ten modified
+existing owners. They are installed and registered in this worktree. This bounded source
+checkpoint does not establish broader integration or release qualification. The public entry is
+`emdash2/emdash3_2_native_nerve_mvp.lp`. The source catalog and standing
+foundational descriptions have been updated. Source metrics/health are refreshed
+without claiming a new all-target formal run; final integration and source-pin
+review remain separate gates.
+
+The first production-location attempt completes core typechecking but fails
+while writing the compiled `.lpo` cache (`Sign.unlink`, assertion at
+`src/core/sign.ml:198`), receipt
+`20261117T091107Z-7b0c985642d24d53a23b8c9a47e0230b`:
+**137.799s / 478,080 KiB**, 180s/2GiB. This is a failed execution, not a
+qualified compiled artifact or a typing counterexample. The new MVP group
+uses the existing guarded source-checking mode on a fresh exact source copy,
+with no compiled artifacts. Its **275-input production import closure** covers
+all 216 new registered group targets; its 900s/2GiB production-location check
+**passes in 418.897s / 999,980 KiB**, receipt
+`20261117T091818Z-c3941f58dafa44a4947de5e424fa6c13`. The complete installed
+source closure is qualified with subject reduction and no compiled artifacts.
+Its warning inventory matches the candidate: 2,818 critical-pair reports and
+181 replaceable-pattern reports; strict parsing accounts for every head and
+rule-family block. These counts do not establish confluence.
+The [production record](../emdash2/audits/native_nerve_foundations/mvp_promotion_reviewers/production_verification.json)
+preserves both executions. The failed serializer remains a tooling follow-up,
+including its effect on other compile-based validation groups.
+
+Registry, catalog, inferred-slot audit, source TOC, active-reference/header
+lints and book evidence pass. The 226 installed LP hashes match the manifest. After the source check,
+eight whitespace-only lines in two extracted simplex modules were cleaned
+for Git hygiene; the manifest retains both hashes and verifies all nonempty
+lines unchanged. No mathematical command changed and no second full replay
+was needed for this formatting-only correction.
+`ci-tooling` passes. Full semantic CI, compiled-cache consumers and frontend
+source-pin review are not established by these scoped gates.
 
 ## Deliverable and scope
 
@@ -110,6 +165,8 @@ owner review and independent observations qualify the next interaction slice;
 existing-library compatibility, source registration and owning integration
 gates still precede production promotion.
 
+## Integration history before source qualification
+
 Owner review, 2026-11-17 UTC: [the integration audit](../emdash2/audits/native_nerve_foundations/mvp_owner_integration/OWNER_REVIEW.md)
 has reviewed the eight existing-owner differences and all 87 core diff hunks.
 A canonical Sigma-introduction owner cleanup passes its focused check and the
@@ -179,11 +236,23 @@ represented-curry comparison for a composite source functor. Re-stage the
 existing generic component lemma on this corrected core before specializing
 it to the unit/counit; operational maps and public statements stay unchanged.
 
+That restaged 50-input owner now passes in 470.029s / 1,333,364 KiB at
+900s/2GiB. Reusing the existing generic component proof removes the remaining
+local proof obstruction. Qualify the complete central diagnostic and the full
+MVP on this combined candidate before installing production sources.
+
 The [prepared promotion manifest](EMDASH_NATIVE_NERVE_MVP_PROMOTION_MANIFEST.json)
-pins 209 new theory/entry modules, three prepared reviewers and nine modified
-existing owners. It verifies current production preimages and candidate bytes;
-it is not permission to bypass the open gates. Registration, focused reviewer
-placement and catalog/health updates remain pending qualification.
+initially pinned 209 new theory/entry modules, six prepared reviewers and ten modified
+existing owners; the production qualification aggregate adds the seventh reviewer. It verifies current production preimages and candidate bytes;
+it is not permission to bypass the open gates. Registration, focused reviewer placement and catalog/source-health updates
+are now completed as recorded in the current status above.
+
+The three additional focused [reviewer forms](../emdash2/audits/native_nerve_foundations/mvp_promotion_reviewers/README.md)
+are prepared from the qualified controls without changing their assertions.
+They were included in the 225-file prepared inventory. Their changed production
+import closures pass the 277-input MVP/reviewer qualification recorded above.
+The additional production qualification aggregate brings the installed inventory
+to 226 files.
 
 ## Bounded implementation sequence
 

@@ -1,8 +1,8 @@
 # Corrected foundations and native nerve continuation
 
-Date: 2026-11-16
+Date: 2026-11-17
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
-Status: active consolidated goal; foundations installed, original frontend and local book/article revisions accepted; both whole indexed nerve coefficient packages qualified in audits; raw-action/degeneracy/integration gates remain open
+Status: active consolidated goal; foundations installed, original frontend and local book/article revisions accepted; face-indexed nerve MVP installed and source-qualified; compiled-cache, raw-action/degeneracy/integration gates remain open
 Depends-On: active v3.2 source, root/nested AGENTS, source-pinned qualification
 Supersedes: accumulated execution narrative, not its evidence or required outcomes; earlier default-lax and unshifted-duality contracts
 Side-Task-Ledger: [current obligations and dispositions](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER.md)
@@ -25,50 +25,26 @@ relative to those boundaries. The [structural review](EMDASH_NATIVE_NERVE_COMPUT
 records these boundaries. Independent raw-action qualification, required
 degeneracies, production/frontend promotion and final integration remain open.
 
-MVP extraction, 2026-11-16: the [full export candidate](../emdash2/audits/native_nerve_foundations/mvp_extraction/README.md)
-passes with 271 inputs, retaining both inverse packages and the independently
-derived dimensional, face and index-Hom laws. The candidate introduces no new
-mathematical rule or operational proof argument. The following owner review
-records its integration candidate and independent observations. Production
-source is unchanged; compatibility, registration and owning validation remain
-required, and the full goal remains open.
+MVP source installation, 2026-11-17: both the complete 140-input central
+production diagnostic and the 277-input MVP/reviewer candidate now pass.
+The scoped comma, section-congruence and ordinary Hom-comparison repairs
+preserve the original operational maps, public statements and actual inverse
+data. The [promotion plan](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md)
+records the experiments, selected repairs, measurements and exact receipts.
 
-The [production-owner review](../emdash2/audits/native_nerve_foundations/mvp_owner_integration/OWNER_REVIEW.md)
-now records the scoped Sigma projection cleanup and the existing-library
-compatibility gate. Keep the original production families and identity guards
-while interpreting the current allocation experiments. No owner change is
-promoted on the nerve-only check. The unchanged-production baseline passes at
-4GiB. Restoring the stable section owner does not repair that consumer and
-remains unselected. The comma link's declared type now checks with the preceding
-import order preserved; its original body comparison remains unresolved.
-The complete 273-input public MVP/independent-reviewer/section-owner scope now
-passes at 2GiB, with protected-helper observations restored to their original
-owner. Repair the exact existing-library endpoint comparison before production
-promotion; no nerve result is being substituted for that compatibility gate.
+The 226-file production inventory is installed and registered in this
+worktree, including the public `emdash3_2_native_nerve_mvp.lp` entry. It is
+not finally integrated. The first production-location check completes core
+typechecking, then fails in compiled-cache serialization. The complete installed
+275-input MVP passes the existing guarded source-only route in 418.897s /
+999,980 KiB, with subject reduction, original higher-data controls and an
+unchanged warning inventory. Catalog/source-health and tooling checks pass.
+Compiled-cache consumers, source-pin review and broader final integration
+remain explicit gates. No new mathematical or nerve-specific inverse
+assumption was added for promotion.
 
-The [localized comma audit](../emdash2/audits/native_nerve_foundations/mvp_comma_rule_interaction/README.md)
-now identifies a unification decision-tree interaction with the old compound
-view. A smaller identity view and defined canonical-family helper pass the
-generic consumer, retaining the original map and public declaration. Their
-actual central consumer clears the allocation/link boundary, then stops at a
-later whole-section reindexing equality. The former section owner's congruence
-needs review against its current composition alias. No production source or
-nerve definition has been replaced.
-
-The section alias's missing congruence is now isolated by a failing baseline
-and passing scoped migration, including retained reviewers and map/section
-noncollapse. The complete comma owner and the whole 273-input MVP now check
-on that candidate. The central diagnostic reaches a later ordinary
-unit-component proof. Staging its existing generic lemma does not repair the
-object-projection comparison; a proof-time projection/application join is now
-under review, with runtime data and forms retained.
-Production promotion still awaits the remaining compatibility gate.
-
-The [projection/application candidate](../emdash2/audits/native_nerve_foundations/mvp_projection_application/README.md)
-clears the original unit-component proof. Its general object-target form also
-passes a real Sigma-diagonal control and distinct-object negative. The central
-diagnostic is running on that form; the previously green MVP scope predates
-this last comparison and must be replayed before promotion.
+The following raw-action investigations are retained follow-up evidence;
+they do not replace this installed MVP or reopen its selected scope.
 
 The [fixed-square boundary experiment](../emdash2/audits/native_nerve_foundations/simplex_core/actual_hom_action/native_index_boundary/README.md)
 checks a whole component at a fixed native square, but does not repair the

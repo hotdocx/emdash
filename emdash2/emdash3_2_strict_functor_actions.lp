@@ -405,6 +405,16 @@ with @hom_postcomp_fapp0
         $g)
   ↪ $g;
 
+// Cat_cart has the same functor objects. Its mapped inverse functors
+// therefore have the same application cancellation as the Cat_cat case.
+// Retain the actual map, source endpoints and chosen inverse data.
+rule @fapp0 _ _ (@defiso_fmap_from $C Cat_cart $F $x $y $I)
+      (@fapp0 _ _ (@defiso_fmap_to $C Cat_cart $F $x $y $I) $a)
+  ↪ $a
+with @fapp0 _ _ (@defiso_fmap_to $C Cat_cart $F $x $y $I)
+      (@fapp0 _ _ (@defiso_fmap_from $C Cat_cart $F $x $y $I) $a)
+  ↪ $a;
+
 // Functor-valued mapped inverses retain their whole owner through point
 // cancellation, just as evaluated inverses do. Cat_cat is the actual target
 // classifier here; the source coefficient and its inverse data remain intact.

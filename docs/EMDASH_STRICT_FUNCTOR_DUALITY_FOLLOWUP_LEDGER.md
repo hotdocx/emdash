@@ -1,8 +1,8 @@
 # Foundations and native nerves: current obligations
 
-Date: 2026-11-16
+Date: 2026-11-17
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
-Status: active; both whole indexed nerve coefficient packages qualified in audits; raw-action, degeneracy, frontend and final integration gates remain open
+Status: active; face-indexed nerve MVP installed and source-qualified; raw-action, degeneracy, frontend and final integration gates remain open
 Parent: [current execution plan](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER_HISTORY_THROUGH_2026-10-27.md)
 
@@ -16,36 +16,24 @@ inventory. Keep complete raw moving-cell reconstruction/normalization,
 degeneracies and remaining frontend/final integration as follow-up within the
 same overall goal. No required full-goal outcome is cancelled or marked complete.
 
-The [MVP full export extraction](../emdash2/audits/native_nerve_foundations/mvp_extraction/README.md)
-is qualified at 271 inputs / 2GiB. Preserve its explicit sixteen-module export
-specification, source map and scoped warnings. The following integration review
-records the eight existing-owner differences and independent higher-data
-observations. Existing-library compatibility, registration and production
-qualification remain open. Raw-action refinements remain on their separate
-post-MVP track.
+The installed [MVP inventory](EMDASH_NATIVE_NERVE_MVP_PROMOTION_MANIFEST.json)
+contains 209 new theory/entry modules, seven reviewers and ten existing-owner
+changes. Both the complete central diagnostic and the combined candidate
+MVP/reviewer scope pass, including the original pre-η higher-data controls.
+The old comma allocation, missing section congruence and ordinary unit/counit
+proof interactions are repaired in that qualified candidate.
 
-The [owner-integration candidate](../emdash2/audits/native_nerve_foundations/mvp_owner_integration/OWNER_REVIEW.md)
-has a passing Sigma-introduction/section control, but the central diagnostic
-allocation boundary remains. The canonical-family variant failed a nested
-section admission; removing the new whole Sigma identity clauses did not help.
-Both remain unselected. The exact unchanged-production baseline passes at
-4GiB, confirming that the allocation is an integration regression. Restoring
-the stable section-postcomposition owner also fails the actual consumer, so
-that control remains unselected. Type formation now passes, localizing the
-remaining allocation to the original body's endpoint comparison. The complete
-273-input MVP/independent-reviewer/owner scope passes at 2GiB. Production is
-unchanged; the exact existing-library comparison remains the promotion gate.
-
-The [subsequent comma audit](../emdash2/audits/native_nerve_foundations/mvp_comma_rule_interaction/README.md)
-records the decision-tree allocation evidence and a qualified smaller
-identity/helper formulation. Its actual-owner candidate preserves the public
-declaration and the original body by definition expansion. The central consumer
-clears the former allocation/link boundary and reaches a later section
-reindexing equality. The section-congruence migration then clears the complete
-comma owner, and the corrected 273-input MVP passes. The central diagnostic
-now stops at an ordinary Hom-comparison unit-component proof; its existing
-generic lemma is being staged before specialization. The earlier failed
-cleanup and contextual-rule variants remain unselected.
+The 275-input production source qualifier passes in 418.897s / 999,980 KiB,
+with subject reduction, unchanged warnings and the original higher-data controls.
+Catalog/source-health and tooling checks pass. Remaining promotion work is
+compiled-cache qualification, source-pin review and broader integration checks.
+The first production-location attempt finishes core typechecking but fails
+compiled-cache serialization. The new MVP group checks the complete
+source closure without compiled artifacts; this keeps the same
+formal source, subject reduction and bounded resource policy. Investigate the
+serializer separately where other compile-based validation groups need it.
+Exact measurements and receipts live in the promotion plan. The following
+raw-action entries remain post-MVP obligations, not blockers by default.
 
 NF stability, 2026-11-16: [83-input compatibility qualification](../emdash2/audits/native_nerve_foundations/native_duality_stability/README.md)
 restores ordinary-head compatibility and keeps native higher projection.

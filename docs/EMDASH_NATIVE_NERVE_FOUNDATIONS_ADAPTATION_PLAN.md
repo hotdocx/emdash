@@ -1,13 +1,13 @@
 # Native nerves on the corrected foundations
 
-Date: 2026-11-16
+Date: 2026-11-17
 Plan-ID: NATIVE-NERVE-FOUNDATIONS-ADAPTATION-V3.2
 Depends-On: qualified strict-default/corrected-duality foundations and the scoped Pi/Sigma profile correction
 Supersedes: no donor proof or source pin; adapts the paused legacy work under receiver authorities
 Side-Task-Ledger: NF stages, source-pinned audit records and the parent follow-up ledger
 Infinity-Codex-Origin: session `01a12a87-a47e-73f1-9351-1159597be30d`
 Infinity-Codex-Decision-Responses: user-authorized consolidated book/article and legacy-nerve continuation, recorded in the parent living plan
-Status: whole indexed cubical and augmented semisimplicial coefficient inverse packages qualified in audits; raw-action, degeneracy and integration gates remain open
+Status: face-indexed MVP installed and source-qualified; compiled-cache, raw-action, degeneracy and integration gates remain open
 Parent: [consolidated foundations goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
@@ -32,14 +32,14 @@ higher-data controls and honest runtime/proof-time/assumption boundaries;
 do not replace the derived nerve comparisons with new nerve-specific axioms.
 MVP completion will not mark the full goal complete.
 
-The [full export extraction](../emdash2/audits/native_nerve_foundations/mvp_extraction/README.md)
-is now qualified: 271 inputs, sixteen public construction/law roots, both
-inverse packages and twelve interface controls pass in 386.243s / 1,066,784 KiB
-at 2GiB. Mathematical bodies are preserved; unused audit declarations and
-absent-guard rule variants are excluded. The source map records eight existing
-production-owner differences. Their review/integration, independent pre-η
-higher-data reviewers and production registration/gates are next. No production
-`.lp` file has been changed by this extraction tranche.
+The complete central production diagnostic and MVP/reviewer candidate now
+pass. The [installed source inventory](EMDASH_NATIVE_NERVE_MVP_PROMOTION_MANIFEST.json)
+records 226 LP files, including the public entry, both whole inverse packages
+and independent higher-data reviewers. Production-location source qualification
+passes on its 275-input closure, preserving the original higher-data controls.
+The promotion plan records the separate compiled-cache serialization assertion
+and remaining integration gates. This source checkpoint does not complete the
+full goal. Historical candidate descriptions below retain their original boundaries.
 
 ## Retained investigation evidence
 

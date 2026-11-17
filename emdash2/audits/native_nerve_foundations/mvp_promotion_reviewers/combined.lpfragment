@@ -1,0 +1,6 @@
+/* Qualify production reviewer imports after the original independent MVP scope.
+   Test-only map views are introduced only after the MVP checks have completed. */
+require open emdash.native_mvp_promotion_controls;
+require open emdash.examples.sigma_introduction_hom_projection;
+require open emdash.examples.section_postcomposition_congruence;
+require open emdash.examples.product_functor_projection_application;

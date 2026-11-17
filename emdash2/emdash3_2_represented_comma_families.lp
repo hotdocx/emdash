@@ -1139,25 +1139,51 @@ symbol represented_comma_hom_action_target_func [K X Y : Cat] (J : τ (Functor X
       (@hom_int_view Y K D) (@Op_func K Y (@comp_cat_fapp0 K X Y J A))))) : τ (Functor K Y)
 ≔ @comp_cat_fapp0 K (@RepresentedComma_cat X Y J) Y
    (@represented_comma_target_func X Y J) (@represented_comma_hom_action_func K X Y J A D h);
+// Whole total-dual Sigma identity reframe. All actual family and identity
+// indices remain constraints; no arbitrary displayed map is identified.
+unif_rule @CoAbove2_func _ _ (@Op_func _ _
+    (@sigma_map_func $K $E $D (@id $M $E0)))
+  ≡ @id Cat_cat $C
+  ↪ [ $M ≡ @Catd_cat $K; $E0 ≡ $E; $D ≡ $E;
+      $C ≡ TotalOp_cat (@Sigma_cat $K $E) ];
 
-// Proof-time target observation after an identity family reframe. The two
-// sides retain the specific product projection, displayed map and final map.
-// Compare the actual families before removing the identity Sigma map. This
-// view belongs at the comma consumer, not in every importing kernel module.
-unif_rule @comp_fapp0 Cat_cat _ _ _
-    (@comp_fapp0 Cat_cat _ _ _
-      (@comp_fapp0 Cat_cat _ _ _
-        (@CoAbove2_func _ _ (@Op_func _ _ (@Product_projR_func $A $B)))
-        (@CoAbove2_func _ _ (@Op_func _ _ (@sigma_map_func $K $D $C $FF))))
-      (@CoAbove2_func _ _ (@Op_func _ _
-        (@sigma_map_func $K $E $D (@id (@Catd_cat $K0) $E0))))) $H
-  ≡ @comp_fapp0 Cat_cat _ _ _
-    (@comp_fapp0 Cat_cat _ _ _
-      (@CoAbove2_func _ _ (@Op_func _ _ (@Product_projR_func $A1 $B1)))
-      (@CoAbove2_func _ _ (@Op_func _ _ (@sigma_map_func $K1 $D1 $C1 $FF1)))) $H1
-  ↪ [ $K0 ≡ $K; $E0 ≡ $E; $D ≡ $E;
-      $A1 ≡ $A; $B1 ≡ $B; $K1 ≡ $K; $D1 ≡ $D; $C1 ≡ $C;
-      $FF1 ≡ $FF; $H1 ≡ $H ];
+
+protected symbol comma_target_total_dual
+ [K X Y : Cat] (J : τ (Functor X Y))
+ (H : τ (Functor (TotalOp_cat K)
+   (@Sigma_cat (TotalOp_cat X) (@represented_comma_family_catd X Y J))))
+ (G : τ (Functor (TotalOp_cat K) (TotalOp_cat Y)))
+ (U : τ (@Transf (TotalOp_cat K) (TotalOp_cat Y)
+   (@comp_cat_fapp0 (TotalOp_cat K)
+     (@Sigma_cat (TotalOp_cat X) (@homdc_op_edge_catd X Y (@represented_comma_prof X Y J)))
+     (TotalOp_cat Y)
+     (@homdc_total_target_underlying_func X Y (@represented_comma_prof X Y J))
+     (@comp_cat_fapp0 (TotalOp_cat K)
+       (@Sigma_cat (TotalOp_cat X) (@represented_comma_family_catd X Y J))
+       (@Sigma_cat (TotalOp_cat X) (@homdc_op_edge_catd X Y (@represented_comma_prof X Y J)))
+       (@sigma_map_func (TotalOp_cat X)
+         (@represented_comma_family_catd X Y J)
+         (@homdc_op_edge_catd X Y (@represented_comma_prof X Y J))
+         (@represented_comma_family_reframe X Y J)) H)) G))
+ : τ (@Transf K Y
+     (@TotalOp_func (TotalOp_cat K) (TotalOp_cat Y) G)
+     (@comp_cat_fapp0 K (TotalOp_cat (@Sigma_cat (TotalOp_cat X) (@represented_comma_family_catd X Y J))) Y
+       (@represented_comma_target_func X Y J)
+       (@TotalOp_func (TotalOp_cat K)
+         (@Sigma_cat (TotalOp_cat X) (@represented_comma_family_catd X Y J)) H)))
+≔ @TotalOp_transf (TotalOp_cat K) (TotalOp_cat Y)
+    (@comp_cat_fapp0 (TotalOp_cat K)
+      (@Sigma_cat (TotalOp_cat X) (@homdc_op_edge_catd X Y (@represented_comma_prof X Y J)))
+      (TotalOp_cat Y)
+      (@homdc_total_target_underlying_func X Y (@represented_comma_prof X Y J))
+      (@comp_cat_fapp0 (TotalOp_cat K)
+        (@Sigma_cat (TotalOp_cat X) (@represented_comma_family_catd X Y J))
+        (@Sigma_cat (TotalOp_cat X) (@homdc_op_edge_catd X Y (@represented_comma_prof X Y J)))
+        (@sigma_map_func (TotalOp_cat X)
+          (@represented_comma_family_catd X Y J)
+          (@homdc_op_edge_catd X Y (@represented_comma_prof X Y J))
+          (@represented_comma_family_reframe X Y J)) H)) G U;
+
 
 protected symbol comma_basechange_gamma_target_link [K X Y : Cat] (J : τ (Functor X Y)) (A : τ (Functor K X)) (D : τ (Functor K
   Y)) (h : τ (@StrictTransfor (Op_cat K) (@Catd_cat K)
@@ -1167,8 +1193,10 @@ protected symbol comma_basechange_gamma_target_link [K X Y : Cat] (J : τ (Funct
  (Y1 : τ (IsNCat (cat_succ cat_zero) Y))
  : τ (@Transf K Y (@comma_section_gamma_target_observed_op K X Y J A D h)
      (@represented_comma_hom_action_target_func K X Y J A D h))
-≔ @TotalOp_transf (TotalOp_cat K) (TotalOp_cat Y) (@comma_basechange_gamma_target_raw0 K X Y J A D h) (@comma_basechange_gamma_target_raw2 K X Y J
-  A D h) (@comma_basechange_gamma_target_raw_link K X Y J A D h Y1);
+≔ @comma_target_total_dual K X Y J
+    (@represented_comma_family_underlying_func K X Y J A D h)
+    (@comma_basechange_gamma_target_raw2 K X Y J A D h)
+    (@comma_basechange_gamma_target_raw_link K X Y J A D h Y1);
 
 // The original Sigma compositor, retaining its actual forward arrow.
 protected symbol comma_sigma_compositor_omega [K : Cat] (E M D : τ (Catd K))
