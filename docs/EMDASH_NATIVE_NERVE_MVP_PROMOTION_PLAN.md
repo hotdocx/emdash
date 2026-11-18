@@ -1,8 +1,8 @@
 # Native nerve MVP promotion
 
-Date: 2026-11-17
+Date: 2026-11-18
 Plan-ID: NATIVE-NERVE-MVP-PROMOTION-V3.2
-Status: installed MVP and scoped core/library repairs qualified; broader CI/frontend integration gates remain open
+Status: checked face-indexed MVP selected for local main. Final aggregate qualification and later research remain open.
 Depends-On: qualified corrected foundations and the source-pinned whole native nerve comparison audits
 Supersedes: no prior qualification; selects a face-indexed production checkpoint before the retained raw-action and degeneracy work
 Side-Task-Ledger: [consolidated obligations](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER.md)
@@ -11,6 +11,13 @@ Infinity-Codex-Decision-Responses: user-approved MVP-first priority on 2026-11-1
 Parent: [native nerve adaptation](EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 Goal: [consolidated foundations and nerves](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 Decision: user requested a useful production MVP before perfecting the remaining raw-action diagnostics, and agreed to that prioritization on 2026-11-16
+
+## Local main handoff, 2026-11-18
+
+The user chose the installed face-indexed package as the shared development
+baseline and deferred the remaining nerve research. The [handoff](EMDASH_FOUNDATIONS_MAIN_HANDOFF.md)
+records source-only verification on a fresh Git export, earlier aggregate
+outcomes and portable recovery of the unfinished experiments.
 
 ## Current production status, 2026-11-17
 

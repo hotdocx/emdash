@@ -22,25 +22,17 @@ displayed-functor category at all higher cells. The scoped correction passes
 the core, focused/native replays and the complete central/groupoidal gate in
 isolation. The four native files are now installed with fresh core/focused
 checks and exact central-closure correspondence; [integration evidence](../audits/pi_sigma_section_profile/integration.json)
-records the affected frontend adaptation and final gates still pending under
+records its original integration. The subsequent frontend results are under
 [its plan](../../docs/EMDASH_SIGMA_SECTION_PROFILE_CORRECTION_PLAN.md).
-The older source/check receipts below do not establish a semantic model of
-that inherited comparison. The original frontend migration was accepted at
-`f0e22340`, the book/article revision completed at `1fe72617`, and native nerve
-adaptation began at `e8ffc4d0`. The later native correction `bc37e5fc` created
-new frontend adaptation work; it does not make the original accepted tranche
-unfinished. Book and overview are locally revised at 0.10.2-dev and 0.4.2-dev.
-Native nerve reconstruction is active. The face-indexed MVP is now installed
-through `emdash3_2_native_nerve_mvp.lp`: whole semicubical and augmented
-semisimplicial native/geometric comparisons, actual inverse data, face/index-Hom
-laws and Cartesian coefficient variation. Candidate central and combined
-MVP/reviewer scopes passed before installation, and the complete 275-input
-production source qualifier now passes. The scoped compiled-owner repairs
-also pass their combined consumers. Broader formal CI,
-broader integration and the affected frontend repair remain open; the
-[promotion plan](../../docs/EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md) owns that
-boundary. Full raw moving-cell reconstruction and degeneracies remain required
-follow-up rather than completed MVP claims.
+The original frontend migration was accepted at `f0e22340`. The subsequent
+native correction `bc37e5fc` now has the explicit frontend repair `ddf405a7`
+and the scoped fixture qualification `9556f808`. Book 0.11.0-dev and overview
+0.5.0-dev describe the checked semicubical and augmented semisimplicial
+comparisons exported by `emdash3_2_native_nerve_mvp.lp`. These include actual
+inverse data, face/index-Hom laws and Cartesian coefficient variation. The
+[local main handoff](../../docs/EMDASH_FOUNDATIONS_MAIN_HANDOFF.md) records the
+275-input production qualifier, the outstanding full-suite gates and the
+paused mathematical follow-up.
 
 The strict-functor/corrected-duality migration is now installed in this
 worktree's active Lambdapi sources. The [living plan](../../docs/EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)

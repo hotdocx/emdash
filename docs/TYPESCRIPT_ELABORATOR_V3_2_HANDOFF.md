@@ -1,7 +1,7 @@
 # TypeScript Elaborator For Emdash v3.2 — Start Here
 
 Reviewed: 2026-10-27 (foundations boundary; other receipts retain their dates).
-Native MVP source status reviewed: 2026-11-17; transfer qualification is unchanged.
+Native MVP and Pi/Sigma transfer handoff reviewed: 2026-11-18.
 This is current orientation; detailed qualification lives
 with the source contracts and plans linked below. The former running narrative
 is preserved in [handoff history](history/TYPESCRIPT_ELABORATOR_HANDOFF_THROUGH_2026-09-23.md).
@@ -20,17 +20,17 @@ The [current architecture report](../emdash2/reports/REPORT_EMDASH_V3_2_CURRENT_
 and [Foundations](../emdash2/reports/EMDASH_FOUNDATIONS.md) give the actual
 interfaces. The native homology/universality results retain their ordinary,
 model, normality and interpretation contracts. The original frontend
-foundations migration was accepted at `f0e22340`; the later Pi/Sigma correction
-has its own remaining adaptation under the
-[frontend plan](EMDASH_FOUNDATIONS_FRONTEND_MIGRATION_PLAN.md).
-Do not qualify an affected transfer merely by editing a source hash.
+foundations migration was accepted at `f0e22340`. The later Pi/Sigma repair
+uses the explicit forward section map. Its native conformance and focused
+TypeScript checks pass. The full shared gate remains open. See the [frontend
+qualification](../emdash2/audits/pi_sigma_section_profile/frontend_requalification/README.md).
+Advance an affected source pin only after reviewing its native declarations
+and computations.
 
-The local book/article revision is complete. The face-indexed native nerve MVP
-is installed and source-qualified under its
-[promotion plan](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md). Its structural
-interfaces and whole comparisons are not automatically transferred TypeScript
-profiles. Raw higher-action reconstruction, degeneracies and the recorded
-frontend/final integration remain active-goal work. The earlier
+The [main handoff](EMDASH_FOUNDATIONS_MAIN_HANDOFF.md) records the installed
+face-indexed native nerve API and its local book/article exposition. Further
+mathematical work is paused. Frontend conformance applies to the named
+transferred profiles. The earlier
 [action-profile audit](EMDASH_ACTION_PROFILE_INTEGRATION_FINAL_AUDIT.md)
 and [September reassessment](TYPESCRIPT_EMDASH_FOUNDATIONS_DEVOPS_AND_CONTINUATION_REVIEW.md)
 remain source-pinned history. Their former generic-lax-functor and deferred

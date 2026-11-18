@@ -1,20 +1,20 @@
 # Foundations and native nerves: current obligations
 
-Date: 2026-11-17
+Date: 2026-11-18
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
-Status: active; face-indexed nerve MVP installed and source-qualified; raw-action, degeneracy, frontend and final integration gates remain open
+Status: paused at the local main handoff. Degeneracies, raw higher-cell reconstruction and aggregate qualification are deferred.
 Parent: [current execution plan](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 History: [complete earlier ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER_HISTORY_THROUGH_2026-10-27.md)
 
 ## Current boundary
 
-The [production MVP plan](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md) owns the
-immediate continuation after the user's 2026-11-16 prioritization. The whole
-semicubical and augmented semisimplicial comparisons are installed on their
-admitted coefficient profiles, with an explicit structural-contract inventory.
-Finish their recorded integration gates. Keep complete raw moving-cell reconstruction/normalization,
-degeneracies and remaining frontend/final integration as follow-up within the
-same overall goal. No required full-goal outcome is cancelled or marked complete.
+The November 18 [local main handoff](EMDASH_FOUNDATIONS_MAIN_HANDOFF.md) is the
+baseline for other work. It preserves the installed native/geometric face
+comparisons and local book/article drafts. The user deferred degeneracies and
+remaining proofs. An explicit resumption can begin with the [cubical probe](../emdash2/audits/native_nerve_foundations/deferred_degeneracies/README.md)
+or the original raw-action diagnostic. The outstanding formal and TypeScript
+aggregate gates retain their recorded outcomes. Dated execution orders below
+belong to the investigations that produced them.
 
 The installed [MVP inventory](EMDASH_NATIVE_NERVE_MVP_PROMOTION_MANIFEST.json)
 contains 209 new theory/entry modules, seven reviewers and thirteen existing-owner

@@ -1,0 +1,10 @@
+require open emdash.emdash3_2;
+symbol A : Cat;
+symbol B : Cat;
+symbol F : τ (Functor A B);
+symbol x : τ (Obj A);
+symbol y : τ (Obj A);
+symbol native_op_hom : τ (Functor (Hom_cat A y x)
+  (Hom_cat B (@fapp0 A B F y) (@fapp0 A B F x)))
+≔ @fapp1_func (Op_cat A) (Op_cat B) (@Op_func A B F) x y;
+assert ⊢ native_op_hom ≡ @fapp1_func A B F y x;

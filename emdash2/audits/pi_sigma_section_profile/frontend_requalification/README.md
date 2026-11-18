@@ -76,6 +76,17 @@ The ordinary runtime classifier distinction and negative implicit-retyping contr
 Sigma-section inverse is supplied. The historical ND acquisition contract is
 not repinned by this review.
 
+## Preserved minimal reproducers
+
+The [untyped opposite-action assertion](reproducers/op-action-isolated.lpfragment)
+failed at native inference in `20261117T151032Z-e724d6f7db5a44dc8f374a059f8a0942`.
+The [explicitly typed version](reproducers/op-action-typed.lpfragment) passed in
+`20261117T151153Z-65318904bd48433fa051c508c2f725fc`. The [represented object
+comparison](reproducers/represented-object.lpfragment) failed at the stable
+head in `20261117T151639Z-921cef5347a94b3c86d5db91aaaae805`. The earlier
+qualification explains the resulting transfer repair. Their original bytes
+are retained for diagnosis outside the registered library.
+
 ## Reproduction
 
 From the repository root, run the inventory scripts through the same bounded

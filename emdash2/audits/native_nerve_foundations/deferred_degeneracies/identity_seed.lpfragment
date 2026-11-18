@@ -1,0 +1,126 @@
+/* Unqualified next-stage candidate. No new structural law or rewrite rule.
+   Prepared against production 7b7e5e62 while the serial native CI runs.
+   This is identity insertion only, not a complete degeneracy index. */
+require open emdash.emdash3_2_native_geometric_zero;
+require open emdash.emdash3_2_native_cube_face_evaluation;
+require open emdash.emdash3_2_cubical_levels;
+require open emdash.emdash3_2_native_geometric_word_operators;
+
+// Whole constant diagrams in the existing oplax mapping profile.
+symbol candidate_oplax_constant_func (I C : Cat)
+  : τ (Functor C (Functor_oplax_cat I C))
+≔ @OddDual_func (OddDual_cat C)
+    (Functor_cat (OddDual_cat I) (OddDual_cat C))
+    (@comp_cat_fapp0 (OddDual_cat C)
+      (Functor_cart_cat (OddDual_cat I) (OddDual_cat C))
+      (Functor_cat (OddDual_cat I) (OddDual_cat C))
+      (Functor_cart_include (OddDual_cat I) (OddDual_cat C))
+      (@Const_func_func (OddDual_cat I) (OddDual_cat C)));
+
+// Generalizes the already-derived degree-zero evaluation/constant comparison.
+symbol candidate_oplax_eval_constant (I C : Cat) (i : τ (Obj I))
+  : τ (@= (Functor C C)
+      (@comp_cat_fapp0 C (Functor_oplax_cat I C) C
+        (@diagram_oplax_evaluation_at_func I C i)
+        (candidate_oplax_constant_func I C))
+      (@id_func C))
+≔ @eq_trans _ _ _ _
+    (@eq_sym _ _ _ (@nerve_odd_comp_path _ _ _
+      (@comp_cat_fapp0 (OddDual_cat C)
+        (Functor_cart_cat (OddDual_cat I) (OddDual_cat C))
+        (Functor_cat (OddDual_cat I) (OddDual_cat C))
+        (Functor_cart_include (OddDual_cat I) (OddDual_cat C))
+        (@Const_func_func (OddDual_cat I) (OddDual_cat C)))
+      (@fapp0_func (OddDual_cat I) (OddDual_cat C) i)))
+    (@eq_ap (Functor (OddDual_cat C) (OddDual_cat C)) (Functor C C)
+      (λ H : τ (Functor (OddDual_cat C) (OddDual_cat C)), @OddDual_func _ _ H)
+      _ _ (@nerve_eval_const_path (OddDual_cat I) (OddDual_cat C) i));
+
+// Native identity arrows use the existing graph of the identity transformation.
+// They do not use a geometric encoder/decoder as their definition.
+symbol candidate_native_identity_func (C : Cat)
+  : τ (Functor C (CubicalArrow_cat C))
+≔ @gray_transf_graph_func C C (@id_func C) (@id_func C)
+    (@make_lax_transfor C C (@id_func C) (@id_func C)
+      (@id (Functor_cat C C) (@id_func C))
+      (@nerve_default_lax_profile C C (@id_func C) (@id_func C)
+        (@id (Functor_cat C C) (@id_func C))));
+
+symbol candidate_native_identity_source (C : Cat)
+  : τ (@= (Functor C C)
+      (@comp_cat_fapp0 C (CubicalArrow_cat C) C
+        (cubical_src_func C) (candidate_native_identity_func C)) (@id_func C))
+≔ @eq_refl _ _;
+
+symbol candidate_native_identity_target (C : Cat)
+  : τ (@= (Functor C C)
+      (@comp_cat_fapp0 C (CubicalArrow_cat C) C
+        (cubical_tgt_func C) (candidate_native_identity_func C)) (@id_func C))
+≔ @eq_refl _ _;
+
+// Independent walking-diagram presentation for the later comparison.
+symbol candidate_observed_identity_func (C : Cat)
+  : τ (Functor C (CubicalArrow_cat C))
+≔ @comp_cat_fapp0 C (Functor_oplax_cat WalkingArrow_cat C) (CubicalArrow_cat C)
+    (nerve_walking_observe_func C) (candidate_oplax_constant_func WalkingArrow_cat C);
+
+symbol candidate_observed_identity_source (C : Cat)
+  : τ (@= (Functor C C)
+      (@comp_cat_fapp0 C (CubicalArrow_cat C) C
+        (cubical_src_func C) (candidate_observed_identity_func C)) (@id_func C))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (Functor_oplax_cat WalkingArrow_cat C) C) (Functor C C)
+      (λ H : τ (Functor (Functor_oplax_cat WalkingArrow_cat C) C),
+        @comp_cat_fapp0 C (Functor_oplax_cat WalkingArrow_cat C) C H
+          (candidate_oplax_constant_func WalkingArrow_cat C))
+      _ _ (nerve_walking_source_observation C))
+    (candidate_oplax_eval_constant WalkingArrow_cat C walking_arrow_src);
+
+symbol candidate_observed_identity_target (C : Cat)
+  : τ (@= (Functor C C)
+      (@comp_cat_fapp0 C (CubicalArrow_cat C) C
+        (cubical_tgt_func C) (candidate_observed_identity_func C)) (@id_func C))
+≔ @eq_trans _ _ _ _
+    (@eq_ap (Functor (Functor_oplax_cat WalkingArrow_cat C) C) (Functor C C)
+      (λ H : τ (Functor (Functor_oplax_cat WalkingArrow_cat C) C),
+        @comp_cat_fapp0 C (Functor_oplax_cat WalkingArrow_cat C) C H
+          (candidate_oplax_constant_func WalkingArrow_cat C))
+      _ _ (nerve_walking_target_observation C))
+    (candidate_oplax_eval_constant WalkingArrow_cat C walking_arrow_tgt);
+
+symbol candidate_native_outer_degeneracy (C : Cat) (n : τ Nat_grpd)
+  : τ (Functor (CubicalLevel_cat C n) (CubicalLevel_cat C (succ n)))
+≔ candidate_native_identity_func (CubicalLevel_cat C n);
+
+assert (C : Cat) (x : τ (Obj C)) ⊢
+  fapp0 (candidate_native_identity_func C) x ≡ @cubical_edge C x x (@id C x);
+
+// Retain the changing endpoint; a constant arrow at another object is not it.
+assertnot (C : Cat) (x y : τ (Obj C)) ⊢
+  fapp0 (candidate_native_identity_func C) x ≡ @cubical_edge C y y (@id C y);
+
+// The native outer slot is the RIGHTMOST geometric tensor coordinate.
+// Drop it recursively through the existing whole keep-map operation.
+// This is not the old first/left-coordinate projection.
+symbol candidate_geometric_outer_projection (n : τ Nat_grpd)
+  : τ (Functor (nerve_geometric_shape_cat (succ n)) (nerve_geometric_shape_cat n))
+≔ @nat_elim
+    (λ k : τ Nat_grpd,
+      Functor (nerve_geometric_shape_cat (succ k)) (nerve_geometric_shape_cat k))
+    (@Const_func WalkingArrow_cat Terminal_cat Terminal_obj)
+    (λ k : τ Nat_grpd,
+      λ previous : τ (Functor (nerve_geometric_shape_cat (succ k)) (nerve_geometric_shape_cat k)),
+        native_geometric_keep_map (succ k) k previous) n;
+
+symbol candidate_geometric_outer_degeneracy (C : Cat) (n : τ Nat_grpd)
+  : τ (Functor (nerve_geometric_cube_cat C n) (nerve_geometric_cube_cat C (succ n)))
+≔ @oplax_precomp_func (nerve_geometric_shape_cat (succ n))
+    (nerve_geometric_shape_cat n) C (candidate_geometric_outer_projection n);
+
+assert ⊢ candidate_geometric_outer_projection zero
+  ≡ @Const_func WalkingArrow_cat Terminal_cat Terminal_obj;
+assert ⊢ candidate_geometric_outer_projection (succ zero)
+  ≡ native_tensor_retain_first_func WalkingArrow_cat WalkingArrow_cat;
+
+// Still required: typecheck this candidate, independent arrow/higher beta,
+// whole native/geometric compatibility, all coordinates and index relations.

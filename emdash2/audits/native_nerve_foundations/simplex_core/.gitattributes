@@ -1,0 +1,6 @@
+# Exact historical replay inputs include a terminal blank line in these five blobs.
+empty_augmentation/coherence.lpfragment whitespace=-blank-at-eof
+family_assembly/hom_comparisons.lpfragment whitespace=-blank-at-eof
+family_assembly/index_actions.lpfragment whitespace=-blank-at-eof
+join_vertex_coherence/walking_endpoints_before.lpfragment whitespace=-blank-at-eof
+join_vertex_coherence/walking_endpoints_staged_before.lpfragment whitespace=-blank-at-eof

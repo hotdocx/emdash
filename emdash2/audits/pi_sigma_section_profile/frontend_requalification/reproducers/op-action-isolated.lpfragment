@@ -1,0 +1,9 @@
+require open emdash.emdash3_2;
+symbol A : Cat;
+symbol B : Cat;
+symbol F : τ (Functor A B);
+symbol x : τ (Obj A);
+symbol y : τ (Obj A);
+assert ⊢ Hom_cat (Op_cat A) x y ≡ Hom_cat A y x;
+assert ⊢ @fapp0 (Op_cat A) (Op_cat B) (@Op_func A B F) x ≡ @fapp0 A B F x;
+assert ⊢ @fapp1_func (Op_cat A) (Op_cat B) (@Op_func A B F) x y ≡ @fapp1_func A B F y x;

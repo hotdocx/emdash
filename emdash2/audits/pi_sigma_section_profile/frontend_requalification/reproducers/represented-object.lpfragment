@@ -1,0 +1,10 @@
+require open emdash.emdash3_2;
+symbol A : Cat;
+symbol B : Cat;
+symbol F : τ (Functor A B);
+symbol native_rep_view : τ (Hom Homd_coeff_cat A B)
+≔ @hom_postcomp_fapp0 Cat_cart Cat_cart (@id_func Cat_cart)
+  A B (Homd_index_cat B) (@Homd_coeff_conjoint B B (@id_func B)) F;
+compute native_rep_view;
+compute @Homd_coeff_rep A B F;
+assert ⊢ native_rep_view ≡ @Homd_coeff_rep A B F;

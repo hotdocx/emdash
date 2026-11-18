@@ -47,26 +47,20 @@ extension retain the Q-valued whole y-transformation and x/u/y/v/f ladder.
 Use the actual declarations and rules to determine these profiles; a surviving
 pre-migration source comment is not an alternative contract.
 
-The mathematical migration and the scoped Pi/Sigma higher-profile correction
-are installed in the production sources of this worktree. The old identification
-of all Sigma-projection sections with displayed functors is retired; use
-`sigma_functord_sec_func` in its declared forward direction. The original
-frontend migration was accepted at its recorded snapshot; the subsequent
-Pi/Sigma change has a separate unfinished frontend adaptation.
+The foundations and Pi/Sigma higher-profile correction are installed. Use
+`sigma_functord_sec_func` for the forward map from displayed functors to
+Sigma-projection sections. The frontend repair uses the same explicit map
+and has passed its focused native and TypeScript checks.
+Keep the two categories' higher mapping profiles distinct. The former
+unrestricted whole-category, object and next-Hom identifications are retired.
 
-The [consolidated foundations plan](../docs/EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
-and [follow-up ledger](../docs/EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER.md)
-own qualification and remaining gates. The local book/article revision is
-complete. Native nerve reconstruction is the current continuation under its
-[adaptation plan](../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md);
-the face-indexed MVP sources are installed and source-qualified in this
-worktree under the
-[promotion plan](../docs/EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md). Keep its
-declared structural interfaces distinct from the derived nerve comparisons;
-full raw-action reconstruction, degeneracies and final integration remain open.
-The separate legacy donor thread remains paused. Do not resume unrelated
-homology, spectral, frontend
-or broad health work merely because an older narrative calls it next.
+The [local main handoff](../docs/EMDASH_FOUNDATIONS_MAIN_HANDOFF.md) records
+the checked face-indexed nerve API, structural assumptions and the current
+book/article drafts. Further nerve development, including degeneracies and
+raw higher-cell reconstruction, is paused. The [obligation ledger](../docs/EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER.md)
+retains the open aggregate gates and recovery points for explicit resumption.
+The separate legacy donor remains paused. Its historical experiments and
+dated scheduling notes are reference material.
 
 The earlier action-profile integration and its main-integration review remain
 historical source/decision evidence. They do not override the current strict

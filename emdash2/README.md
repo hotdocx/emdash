@@ -25,23 +25,13 @@ their separate higher-dimensional meanings and shifted family bases.
 The direct Q-valued Homd ladder and its defined general-FF extension are the
 current dependent-Hom interface.
 
-The migration and the scoped Pi/Sigma profile correction are installed in
-this worktree's native source. The local book/article revision is complete.
-The original frontend migration was accepted before the later Pi/Sigma
-change, which has separate remaining frontend adaptation. The face-indexed
-native nerve MVP is installed through `emdash3_2_native_nerve_mvp.lp`:
-whole semicubical and augmented semisimplicial comparisons, retained inverse
-data, face action and Cartesian coefficient variation. These results use the
-selected structural core interfaces. Production source qualification passes;
-broader CI/frontend integration, full raw-action reconstruction and
-degeneracies remain open. See the
-[living plan](../docs/EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md) and
-[current mathematical account](reports/EMDASH_FOUNDATIONS.md).
-
-The [main/worktree handoff](../docs/EMDASH_FOUNDATIONS_MAIN_HANDOFF.md)
-inventories the tracked implementation, checker patch and current replay
-recipes. It distinguishes this development baseline from a release or a
-completed frontend/native-nerve integration.
+The public entry `emdash3_2_native_nerve_mvp.lp` exports the checked
+semicubical and augmented semisimplicial comparisons, including actual
+inverse data, face action and Cartesian coefficient variation. The explicit
+Pi/Sigma frontend repair passes its affected scopes. The current book and
+overview explain the MVP and its structural assumptions. The [main handoff](../docs/EMDASH_FOUNDATIONS_MAIN_HANDOFF.md)
+records the qualified sources, full-suite boundaries, and the deferred
+higher-cell and degeneracy work.
 
 The versioned opposite/Sigma diagnostics and earlier action-profile ledgers
 remain historical evidence. Current local checks are not a global consistency,

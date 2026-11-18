@@ -1,8 +1,8 @@
 # Corrected foundations and native nerve continuation
 
-Date: 2026-11-17
+Date: 2026-11-18
 Plan-ID: STRICT-FUNCTOR-DUALITY-FOUNDATIONS-V3.2
-Status: active consolidated goal; foundations installed, original frontend and local book/article revisions accepted; face-indexed nerve MVP installed and source-qualified; broader CI, raw-action/degeneracy/integration gates remain open
+Status: paused after the local main handoff of the checked face-indexed MVP. Degeneracies, original higher-cell reconstruction and broader qualification remain open.
 Depends-On: active v3.2 source, root/nested AGENTS, source-pinned qualification
 Supersedes: accumulated execution narrative, not its evidence or required outcomes; earlier default-lax and unshifted-duality contracts
 Side-Task-Ledger: [current obligations and dispositions](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER.md)
@@ -11,19 +11,16 @@ Infinity-Codex-Decision-Responses: prior-thread 0099/0105 design and launch deci
 
 ## Current execution contract
 
-Current priority, updated by user direction on 2026-11-16:
-[promote a face-indexed native nerve MVP](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md)
-from the coherent qualified snapshot. Retain the full raw-action investigation,
-required degeneracies and remaining integration as later parts of this goal;
-the MVP does not redefine or establish full completion. Both cubical and
-augmented simplicial whole indexed coefficient packages are qualified in audits. The user-selected
-native-arrow eta, biclosed closure,
-coherent terminal-join/coslice laws and profiled whole inverse assembly remain
-explicit core boundaries. Family/decoder internalizations are declared
-construction interfaces; the nerve comparisons and packages are derived
-relative to those boundaries. The [structural review](EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md#selected-primitive-boundary)
-records these boundaries. Independent raw-action qualification, required
-degeneracies, production/frontend promotion and final integration remain open.
+On 2026-11-18 the user chose the checked face-indexed MVP as the local `main`
+baseline for parallel work and deferred further nerve development. The
+[main handoff](EMDASH_FOUNDATIONS_MAIN_HANDOFF.md) records the source, checks,
+open gates and recovery points. The research goal and its NF-4C/NF-4S work
+remain paused through this branch integration.
+
+The installed whole comparisons retain native-arrow eta, tensor biclosure,
+terminal-join/coslice universality, family/action internalization and profiled
+inverse assembly as explicit structural interfaces. Their derivations and the
+original higher-cell diagnostic are recorded in the [structural review](EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md#selected-primitive-boundary).
 
 MVP source installation, 2026-11-17: both the complete 140-input central
 production diagnostic and the 277-input MVP/reviewer candidate now pass.
@@ -33,8 +30,7 @@ data. The [promotion plan](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md)
 records the experiments, selected repairs, measurements and exact receipts.
 
 The expanded production inventory is installed and registered in this
-worktree, including the public `emdash3_2_native_nerve_mvp.lp` entry. It is
-not finally integrated. The first production-location check completes core
+worktree, including the public `emdash3_2_native_nerve_mvp.lp` entry. The first production-location check completes core
 typechecking, then fails in compiled-cache serialization. The complete installed
 275-input MVP passes the existing guarded source-only route in 418.897s /
 999,980 KiB, with subject reduction, original higher-data controls and an
@@ -1736,21 +1732,19 @@ in scope until actually achieved or explicitly reassigned by the user.
 | NF-1 | Whole walking Observe/Realize with both actual inverses, original noninvertible filler and next-Hom action | Selected structural-interface route supports the installed MVP. Complete raw moving-cell reconstruction and coupled normalization remain separate open requirements. |
 | NF-2C | Whole variable-dimensional cube decoder and encoder, including degree zero | Installed MVP has both whole maps and round trips at internal n, including zero, with the fixed bracketing and coordinate order. Retain its declared biclosure and inverse-assembly boundary. |
 | NF-3C | Native/geometric semicubical nerves on one face index | Installed whole indexed coefficient inverse package; all face words and index-Hom comparisons qualified on the admitted Cartesian parameter profile. Final integration remains. |
-| NF-4C | Cubical degeneracies | Geometric first-coordinate insertion and its whole face-degeneracy law now check at every dimension; native/other-coordinate operations and all cross-coordinate relations remain. |
+| NF-4C | Cubical degeneracies | Deferred. The first geometric coordinate has a checked face law. The [native outer-coordinate probe](../emdash2/audits/native_nerve_foundations/deferred_degeneracies/README.md) stops at its object observation. Other coordinates, relations and comparison compatibility remain open. |
 | NF-2S | Independent all-flags native simplexes and selected higher shapes | Independent native totals and geometric join shapes, both whole maps and inverse laws at internal n are installed. Retain terminal-join universality and the distinct raw-action follow-up. |
 | NF-3S | Same-index semisimplicial equivalence | Installed augmented whole indexed coefficient inverse package, face/index-Hom coherence and empty augmentation. Final integration remains. |
-| NF-4S | Simplicial degeneracies | Higher-shape identity insertion and required index/unit laws |
+| NF-4S | Simplicial degeneracies | Deferred. Repeated-vertex maps on the join shapes, native identity insertion and the enlarged index laws remain open. |
 | SP-5F | Frontend adaptation to the later Pi/Sigma correction | Explicit forward repair checkpointed at `ddf405a7`; late fixtures repaired at `9556f808`. Native conformance, affected consumers, typecheck and lint pass. All thirteen failures in the completed shared run have passing focused dispositions; a green final shared gate remains open. |
-| R14 / NF-CLOSE | Production integration and final qualification | Remaining warning/normalization/health gates, source-pin review, registration, owning CI and updated book/article claims for new nerve results |
+| R14 / NF-CLOSE | Production integration and final qualification | Local main handoff and MVP exposition complete. The full native and shared TypeScript gates and remaining performance/normalization review are outstanding. |
 
-Current priority is final qualification of the installed face-indexed MVP,
-including its recorded frontend correction. Both core constructions are past
-the feasibility-skeleton stage. Then resume the retained raw-action and
-degeneracy requirements without relabelling their omission as completion.
-Do not spend repeated tranches only on scalar graph controls.
-Independent higher simplex totals must not be defined as the geometric mapping
-category or as Path of an object package. Same-index comparisons require
-actual whole maps, inverse data and coherent index action.
+The November 18 handoff supersedes earlier scheduling notes. On explicit
+resumption, use the [follow-up ledger](EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER.md)
+for the open gates and deferred mathematical work.
+Preserve the independent native higher simplex totals and their geometric
+mapping-category comparison. Same-index comparisons require whole maps,
+actual inverse data and coherent index action.
 
 ### Consolidated continuation authorized 2026-10-25
 

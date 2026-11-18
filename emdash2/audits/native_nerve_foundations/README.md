@@ -1,10 +1,10 @@
 # Native nerve adaptation: receiver evidence
 
-Status: qualified non-library all-degree cubical and simplicial levelwise comparisons; same-index coherence and promotion remain open.
+Status: the face-indexed comparisons are installed in the native library. Remaining nerve research is paused at the [local main handoff](../../../docs/EMDASH_FOUNDATIONS_MAIN_HANDOFF.md).
 Owner: [adaptation plan](../../../docs/EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md).
 Receiver baseline: `e8ffc4d0`; legacy donor: `280e7a03`.
 
-Current continuation: [inverse-boundary review and owner repair](cube_structural_eta/inverse_assembly_review/README.md).
+Historical inverse-boundary investigation: [inverse-boundary review and owner repair](cube_structural_eta/inverse_assembly_review/README.md).
 The older audit-kernel regression is repaired by two proof-time comparisons;
 owner and coupled nerve checks pass. The canonical-inverse alternative remains
 unselected pending the user's proof-boundary choice. Use the review replayer's

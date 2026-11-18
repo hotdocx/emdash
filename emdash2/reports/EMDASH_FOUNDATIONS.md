@@ -46,14 +46,12 @@ The [current status/SOP](REPORT_EMDASH_V3_2_CURRENT_STATUS_AND_SOP_2026-05-26.md
 [native declarations](../emdash3_2.lp), and
 [qualification ledger](../../docs/EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER.md)
 separate installed computation, structural contracts, proof-time comparison,
-and unfinished qualification. The book/article revision is complete locally
-(book 0.10.2-dev and overview 0.4.2-dev); it is not a publication event.
-The original frontend migration was accepted at its recorded snapshot. The
-later Pi/Sigma profile correction has its own remaining frontend adaptation.
-Native nerve reconstruction is the active continuation. The face-indexed MVP
-is installed through `emdash3_2_native_nerve_mvp.lp`, with its complete
-production source closure qualified. Its whole native/geometric comparisons and inverse
-packages are distinct from the unfinished raw-action and degeneracy extensions.
+and unfinished qualification. Book 0.11.0-dev and overview 0.5.0-dev describe
+the face-indexed MVP exported by `emdash3_2_native_nerve_mvp.lp`. Its whole
+native/geometric comparisons and inverse data pass the complete production
+source qualifier. The explicit Pi/Sigma frontend repair passes its affected
+scopes. The [main handoff](../../docs/EMDASH_FOUNDATIONS_MAIN_HANDOFF.md)
+records the open aggregate gates and deferred degeneracy and raw-action work.
 
 The ordinary-universe self-classification and selected computational contracts
 are not a consistency theorem or a complete semantic model. In particular,

@@ -1,13 +1,13 @@
 # Native nerves on the corrected foundations
 
-Date: 2026-11-17
+Date: 2026-11-18
 Plan-ID: NATIVE-NERVE-FOUNDATIONS-ADAPTATION-V3.2
 Depends-On: qualified strict-default/corrected-duality foundations and the scoped Pi/Sigma profile correction
 Supersedes: no donor proof or source pin; adapts the paused legacy work under receiver authorities
 Side-Task-Ledger: NF stages, source-pinned audit records and the parent follow-up ledger
 Infinity-Codex-Origin: session `01a12a87-a47e-73f1-9351-1159597be30d`
 Infinity-Codex-Decision-Responses: user-authorized consolidated book/article and legacy-nerve continuation, recorded in the parent living plan
-Status: face-indexed MVP installed and source-qualified; broader CI, raw-action, degeneracy and integration gates remain open
+Status: local main baseline contains the checked face-indexed MVP. Research continuation paused.
 Parent: [consolidated foundations goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 Receiver: `goal/strict-functor-duality-v3.2`, checkpoint `1fe72617`
 Donor: `goal/native-nerve-legacy-completion-v3.2`, checkpoint `280e7a03`
@@ -15,26 +15,18 @@ Common baseline: `f8af1fca472657ff1598c639eb29c0566e7b2ec0`
 
 ## Current priority: production MVP
 
-User direction, 2026-11-16: prioritize a useful production MVP and retain
-remaining refinements for follow-up. The [MVP promotion plan](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md)
-now owns the immediate continuation: extract and qualify the already checked
-whole semicubical and augmented semisimplicial comparisons, with their actual
-inverse data, face/index/Cartesian-coefficient action and selected structural
-core contracts. Start from the coherent 582-input `native_negative_index_core`
-snapshot, not the later raw-action candidate whose complete gate remains open.
-Both result roots exclude the allocation-heavy auxiliary Sigma-Hom diagnostic.
-
-Full raw moving-cell reconstruction and normalization refinement, required
-degeneracies and remaining frontend/final integration stay in the overall
-goal. They are not prerequisites for this explicitly face-indexed native MVP
-unless a shipped interface actually depends on them. Preserve independent
-higher-data controls and honest runtime/proof-time/assumption boundaries;
-do not replace the derived nerve comparisons with new nerve-specific axioms.
-MVP completion will not mark the full goal complete.
+The user accepted the installed whole semicubical and augmented semisimplicial
+MVP as the local main development baseline on November 18. The [main handoff](EMDASH_FOUNDATIONS_MAIN_HANDOFF.md)
+records the scope of the checks and the exact sources for resuming later.
+NF-1 raw moving-cell reconstruction, NF-4C and NF-4S remain deferred. The
+historical execution sequence below documents their dependencies.
+The coherent [582-input source snapshot](../emdash2/audits/native_nerve_foundations/native_negative_index_core/README.md)
+records the extraction baseline. Keep the structural contracts and independent
+higher-cell controls when interpreting the derived comparison packages.
 
 The complete central production diagnostic and MVP/reviewer candidate now
 pass. The [installed source inventory](EMDASH_NATIVE_NERVE_MVP_PROMOTION_MANIFEST.json)
-records 226 LP files, including the public entry, both whole inverse packages
+records 229 LP files, including the public entry, both whole inverse packages
 and independent higher-data reviewers. Production-location source qualification
 passes on its 275-input closure, preserving the original higher-data controls.
 The promotion plan records the separate compiled-cache serialization assertion

@@ -342,16 +342,14 @@ external naturality evidence when no internal construction owns it.
 
 ## Current Boundaries
 
-- The strict-default/corrected-duality migration and scoped Pi/Sigma profile
-  correction are installed in the native sources of this worktree. The
-  [living foundations plan](./docs/EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
-  distinguishes that source qualification from remaining promotion/CI gates.
-  The book/article revision is complete locally. The face-indexed native nerve
-  MVP is installed and source-qualified in the formal tree, including the
-  scoped compiled-owner repairs. Broader integration gates, full raw-action reconstruction, degeneracies and the later
-  Pi/Sigma frontend adaptation remain open. Historical
-  pre-migration Empty diagnostics are not descriptions of the current types,
-  and current checks are not a global consistency certificate.
+- Local `main` includes the corrected foundations and the checked face-indexed
+  cubical and simplicial nerve MVP. The explicit Pi/Sigma frontend repair
+  passes its affected scopes. The local book and overview describe the
+  structural assumptions and both indexed comparisons. Degeneracies and raw
+  higher-cell reconstruction are deferred. The [main handoff](./docs/EMDASH_FOUNDATIONS_MAIN_HANDOFF.md)
+  records the open full-suite gates and how to resume the work.
+  The historical Empty diagnostics concern the pre-migration profiles.
+  Global consistency remains an open metatheoretic question.
 - The text adapter is not a parser for every notation in the book or for
   arbitrary Lambdapi source. It accepts the reviewed mathematical
   constructions and fails closed outside them.

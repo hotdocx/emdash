@@ -1,28 +1,25 @@
 # Native nerve implementation outline
 
-Date: 2026-11-17
-Status: face-indexed MVP installed and source-qualified; final integration, raw-action and degeneracy work remain
+Date: 2026-11-18
+Status: checked face-indexed MVP handed off for local main. Research continuation paused.
 Owner: [native adaptation plan](EMDASH_NATIVE_NERVE_FOUNDATIONS_ADAPTATION_PLAN.md)
 Scope: the full NF-1–NF-CLOSE goal; declared generic core contracts are distinct from derived nerve comparisons
 
 ## Working order — core feasibility first
 
-User continuation, 2026-11-16: [production MVP extraction and qualification](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md)
-is now the immediate task. Both whole face-indexed comparison packages already
-exist in a coherent qualified audit snapshot. Preserve their structural
-contracts and independent higher computation, promote the actual interfaces,
-and retain complete raw normalization and degeneracies as post-MVP work within
-the unchanged overall goal. The first release is semicubical/augmented
-semisimplicial; it does not advertise the deferred degeneracy extensions.
+The November 18 [main handoff](EMDASH_FOUNDATIONS_MAIN_HANDOFF.md) records the
+accepted working baseline, the preserved degeneracy probe and the historical
+raw-action replay. Remaining proofs and degeneracies are deferred. The dated
+steps below record the order used to construct the MVP.
 
 The [extracted full export set](../emdash2/audits/native_nerve_foundations/mvp_extraction/README.md)
 passed its 271-input check. The selected modules and repaired existing owners
 are now installed through `emdash3_2_native_nerve_mvp.lp`; the production
 source qualifier, central diagnostic and affected consumer groups pass.
 The [promotion plan](EMDASH_NATIVE_NERVE_MVP_PROMOTION_PLAN.md) records their
-exact scope. The later Pi/Sigma frontend correction is now under its shared
-integration gate. Full formal CI, raw-action refinement, degeneracies and
-the exposition of the new nerve results remain separate required work.
+exact scope. The later Pi/Sigma frontend repair passed its affected scopes, and the
+book/article MVP exposition is complete. Full formal and shared TypeScript
+CI, original higher-cell reconstruction and degeneracies remain open.
 
 User clarification, 2026-10-27: the motivating question is whether both nerve
 ideas are expressible in principle in the foundations, not whether a

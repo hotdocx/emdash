@@ -1,0 +1,126 @@
+{
+  "date": "2026-11-18",
+  "scope": "local main development handoff, at the checked face-indexed scope",
+  "previousMain": "1c54971f982f0bb2eb7f371ae9c3b31701376dd9",
+  "implementationCommit": "f9a8ddb8c83fbd4d6be69a1f7237c64d2904041a",
+  "sourceBranch": "goal/strict-functor-duality-v3.2",
+  "mainlineComparison": {
+    "commitsAheadBeforeHandoff": 119,
+    "commitsBehind": 0
+  },
+  "production": {
+    "manifest": "docs/EMDASH_NATIVE_NERVE_MVP_PROMOTION_MANIFEST.json",
+    "manifestSha256": "3f2b4b94010fca35fb60735cf5fc3135fd24dfd155ae10919e0aec232fc92592",
+    "entriesRehashedInGitExport": 229,
+    "sourceMapSha256": "706f780f124575fb3ef73c9a70d49b4dbee8f5172cc9e670f9571c277b87ff00",
+    "allRegisteredGroupTargetsCovered": 216,
+    "recipe": "git archive of the implementation commit; extract the manifest entries and all transitive source inputs into an empty package, then run the public qualifier with the pinned batch checker",
+    "receipt": "20261118T131559Z-8ed9ad99851c484eb58b196246a1c8f2",
+    "target": "examples/native_nerve_mvp_qualification.lp",
+    "outcome": "passed-fresh",
+    "wallSeconds": 735.9930583720561,
+    "childrenMaxRssKiB": 991444,
+    "inputSnapshot": "425562bf80c2ee9f0fc7118749ec10a48e30b2e2fd64628c8e13fb98cd1dac45",
+    "logSha256": "f32ca9905cead0b30aea8f26af503ae452a1c758e3ae39941bed5866c6db8314",
+    "sourceAndPackageInputs": 275,
+    "compiledObjectInputs": 0,
+    "checkerSha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+    "memoryMiB": 2048,
+    "timeoutMs": 900000,
+    "flags": [
+      "--too-long=0.5",
+      "--no-colors"
+    ],
+    "subjectReduction": true,
+    "swapAllowed": false,
+    "warningReview": {
+      "comparisonReceipt": "20261117T091818Z-c3941f58dafa44a4947de5e424fa6c13",
+      "unjoinableCriticalPairReports": 2818,
+      "replaceablePatternReports": 181,
+      "sameCategoriesHeadsAndRuleFamilyCounts": true,
+      "sourceLocationsDiffer": true,
+      "parserIssues": 0
+    }
+  },
+  "preservedSources": [
+    {
+      "path": "emdash2/audits/native_nerve_foundations/deferred_degeneracies/identity_seed.lpfragment",
+      "originalPath": "emdash2/tmp/probes/native-cube-degeneracy-20261117/identity_seed.lp",
+      "sourceSha256": "93706eb5c9f1e81010ad853a217dcacf7cdfcf50df41b6ff81c3b7aefd8f8448",
+      "receipt": "20261117T205332Z-c1d865a0e4584552b8c8cefc5e8153ed",
+      "result": "failed"
+    },
+    {
+      "path": "emdash2/audits/pi_sigma_section_profile/frontend_requalification/reproducers/op-action-isolated.lpfragment",
+      "originalPath": "emdash2/tmp/probes/pi-sigma-frontend-20261117/op-action-isolated.lp",
+      "sourceSha256": "7e93b8c5858bff99f0324069f16215552dcd3da75f2c27068a2eb725903c264b",
+      "receipt": "20261117T151032Z-e724d6f7db5a44dc8f374a059f8a0942",
+      "result": "failed"
+    },
+    {
+      "path": "emdash2/audits/pi_sigma_section_profile/frontend_requalification/reproducers/op-action-typed.lpfragment",
+      "originalPath": "emdash2/tmp/probes/pi-sigma-frontend-20261117/op-action-typed.lp",
+      "sourceSha256": "bbff87329623a817d7fea48919942bf4d3121ece0baf3d78f648ff452c73a556",
+      "receipt": "20261117T151153Z-65318904bd48433fa051c508c2f725fc",
+      "result": "passed-fresh"
+    },
+    {
+      "path": "emdash2/audits/pi_sigma_section_profile/frontend_requalification/reproducers/represented-object.lpfragment",
+      "originalPath": "emdash2/tmp/probes/pi-sigma-frontend-20261117/represented-object.lp",
+      "sourceSha256": "2ea2f2a6c7918a312f863e6ed26bd830f6ebefbad9d602cf80a3ebd9ba45aa31",
+      "receipt": "20261117T151639Z-921cef5347a94b3c86d5db91aaaae805",
+      "result": "failed"
+    }
+  ],
+  "deferredRawHigherCell": {
+    "sourceCommit": "2fac79b6dc4a097b771bb459b9f26c0dc50ee2fe",
+    "replay": "emdash2/audits/native_nerve_foundations/native_sigma_statement/replay.py",
+    "cleanGitAssemblyModes": {
+      "graph-induction": 67,
+      "right-6g": 82
+    },
+    "operation": "--assemble-only, using the pinned historical source in an empty directory",
+    "outcomesAtOriginalCheck": {
+      "graph-induction": "open constructor equation",
+      "right-6g": "map admission passed at 6 GiB"
+    }
+  },
+  "scopeEvidence": {
+    "nativeCI": "ci_initial.json and transposes_profile.json; 66 passed before allocation failure, owner and reviewer subsequently passed; full gate outstanding",
+    "typeScript": "All 16 files in late_fixture_qualification.json rehashed, including the repaired transfer and affected tests. Its focused results stand. The last full gate had thirteen failures.",
+    "exposition": "Source and local artifacts rehash against mvp_exposition/qualification.json (book 0.11.0-dev and overview 0.5.0-dev).",
+    "checker": "The diagnostic compiler checkout matches the three patched source hashes in toolchains/verification.json plus the tracked diagnostic-error-labels.patch; the qualified binary is the batch build."
+  },
+  "optionalLocalRecovery": {
+    "relativeTo": "git rev-parse --path-format=absolute --git-common-dir",
+    "path": "emdash-handoffs/native-nerve-supplement-f9a8ddb8-20261118.tar.gz",
+    "sha256": "e13c443a43e2511a735cbcd7724bee85737d9a50fc139f80e49de4ff3296c9c1",
+    "compressedBytes": 36435666,
+    "distinctPayloads": 1161,
+    "archivedPaths": 28256,
+    "matchingGitPathsSkipped": 369265,
+    "sourceRoots": [
+      "emdash2/tmp/probes/native_nerve_foundations",
+      "emdash2/tmp/probes/pi-sigma-frontend-20261117",
+      "emdash2/tmp/probes/native-cube-degeneracy-20261117"
+    ],
+    "contents": "INDEX.json maps each payload hash to original worktree paths. blobs/<sha256> contains its bytes. All 1161 distinct payloads were read back and hash-verified. This machine-local supplement preserves exploratory variants. Building the MVP and resuming the selected research use tracked files.",
+    "excluded": "compiler/build trees, package dependencies, raw logs, conversation archives and generated PDF artifacts"
+  },
+  "openResearch": [
+    "both degeneracy extensions",
+    "full moving higher-cell reconstruction and coupled normalization",
+    "full native and shared TypeScript integration"
+  ],
+  "exactAuditWhitespace": {
+    "attributeFile": "emdash2/audits/native_nerve_foundations/simplex_core/.gitattributes",
+    "explanation": "The five historical source fragments are hashed in their replay manifests. Preserve their final blank line and exempt only that EOF diagnostic on those paths. The full fast-forward diff passes the whitespace check.",
+    "pinnedBytes": {
+      "emdash2/audits/native_nerve_foundations/simplex_core/empty_augmentation/coherence.lpfragment": "1e675ebf0155fc5587702ad4b221019cc37aa51cd39739a7cb10e8156902ad59",
+      "emdash2/audits/native_nerve_foundations/simplex_core/family_assembly/hom_comparisons.lpfragment": "f5c625b6f19dfc4bae259adeaf65ed124caa6c5ebf1e728aca8b5777db0abbb7",
+      "emdash2/audits/native_nerve_foundations/simplex_core/family_assembly/index_actions.lpfragment": "ffc83a4115e806765fe70806f3510d0baa7b7b0d944e2b09445544c34e5b0a48",
+      "emdash2/audits/native_nerve_foundations/simplex_core/join_vertex_coherence/walking_endpoints_before.lpfragment": "ffd085084e97b7f95396189551a07dfa19e88b87eb4f617356f4c761e33be1c7",
+      "emdash2/audits/native_nerve_foundations/simplex_core/join_vertex_coherence/walking_endpoints_staged_before.lpfragment": "83ad57fcf2eb80a66a441f69316bbdcf8ad8c481c9cf85a9eacf0e6307a96c49"
+    }
+  }
+}
