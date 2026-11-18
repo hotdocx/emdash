@@ -5,6 +5,9 @@ Status: development baseline for parallel work. The nerve research goal is pause
 Source: `goal/strict-functor-duality-v3.2` through `f9a8ddb8`, plus this preservation checkpoint.
 Previous local main: `1c54971f982f0bb2eb7f371ae9c3b31701376dd9` (the October foundations handoff).
 
+`~/emdash1` fast-forwarded to `b30eae64` on `main`. The subsequent checkout
+verification records evidence for the same mathematical and executable sources.
+
 Start new worktrees from local `main`. The native entry exports the semicubical
 and augmented semisimplicial comparisons at arbitrary internal dimension. Both
 have whole encoders and decoders, actual inverse data, both inverse laws, and
@@ -32,7 +35,10 @@ identity Homd ladder and defined FF-relative extension are described in
 The November 18 handoff check rebuilt the public qualifier from a fresh Git
 export and passed in 735.993 s with 991,444 KiB peak child RSS, under the
 existing 900 s / 2 GiB budget. Warning totals, term heads and rule-family
-counts matched the November 17 source-only check.
+counts matched the November 17 source-only check. The receiving `main` checkout
+also passed the registered MVP check on all 275 source inputs with its own
+locally built checker in 710.552 s. Root typechecking passed. Three focused
+frontend suites passed 22 tests with four optional skips.
 
 ## Starting from the fast-forwarded main
 
@@ -76,6 +82,14 @@ maps hashes to original paths, and each `blobs/<sha256>` entry holds the
 corresponding original bytes. All entries were read back and verified. To
 move this optional historical supplement to another machine, copy the archive
 separately from the Git clone.
+
+Historical replayers that check the executable digest expect the November 17
+checker (`94dc5576…`). The receiving checkout built and verified the same Git
+source and patch with executable digest `a1bd42c7…`. For an exact historical
+execution, the shared Git directory also holds `emdash-handoffs/lambdapi-batch-94dc5576-20261118.tar.gz`.
+Restoring it into an empty cache and running `python3 scripts/verification-toolchain.py verify-batch --directory <restored-cache>` verified the original build.
+Use that cache in the historical worktree when the replayer pins the binary.
+Source assembly with `--assemble-only` is independent of this executable.
 
 Local logs, compiler objects, generated source trees and node_modules belong
 to their individual worktrees. The [consolidated plan](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)

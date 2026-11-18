@@ -105,7 +105,16 @@
       "emdash2/tmp/probes/native-cube-degeneracy-20261117"
     ],
     "contents": "INDEX.json maps each payload hash to original worktree paths. blobs/<sha256> contains its bytes. All 1161 distinct payloads were read back and hash-verified. This machine-local supplement preserves exploratory variants. Building the MVP and resuming the selected research use tracked files.",
-    "excluded": "compiler/build trees, package dependencies, raw logs, conversation archives and generated PDF artifacts"
+    "excluded": "compiler/build trees, package dependencies, raw logs, conversation archives and generated PDF artifacts",
+    "historicalChecker": {
+      "path": "emdash-handoffs/lambdapi-batch-94dc5576-20261118.tar.gz",
+      "sha256": "8a41f78b1c91b1c121f5884c2e4904e661b4e418120e2c6d80d050fdca62749e",
+      "compressedBytes": 21452366,
+      "binarySha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+      "profileSha256": "a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b",
+      "restoredAndVerifiedWith": "python3 scripts/verification-toolchain.py verify-batch --directory <restored-cache>",
+      "purpose": "Local recovery for historical replayers that bind the exact executable. Includes the original executable and build record, a shallow copy of the pinned source commit with the tracked patch, and the verified original build log."
+    }
   },
   "openResearch": [
     "both degeneracy extensions",
@@ -121,6 +130,78 @@
       "emdash2/audits/native_nerve_foundations/simplex_core/family_assembly/index_actions.lpfragment": "ffc83a4115e806765fe70806f3510d0baa7b7b0d944e2b09445544c34e5b0a48",
       "emdash2/audits/native_nerve_foundations/simplex_core/join_vertex_coherence/walking_endpoints_before.lpfragment": "ffd085084e97b7f95396189551a07dfa19e88b87eb4f617356f4c761e33be1c7",
       "emdash2/audits/native_nerve_foundations/simplex_core/join_vertex_coherence/walking_endpoints_staged_before.lpfragment": "83ad57fcf2eb80a66a441f69316bbdcf8ad8c481c9cf85a9eacf0e6307a96c49"
+    }
+  },
+  "receivingCheckout": {
+    "initialFastForwardCommit": "b30eae64c8862343c973903314e747aa640794de",
+    "advancedFrom": "1c54971f982f0bb2eb7f371ae9c3b31701376dd9",
+    "freshBatchProfile": "a95c399de8195a0e785d7bb9cab5399becdd5549432b2a00a869301d6a59bf0b",
+    "sourceCommit": "db4f7809961b8c107247613067fb567491fb0b84",
+    "patchSha256": "fe854f84a61a02b31b5eaa85cd9375f370d7388ac71c9ccdeae88ff565b813d9",
+    "receivingBinarySha256": "a1bd42c79a67e0a138dbad7d9e695032bbda9df03e7d38b6594d642de5617f2a",
+    "historicalBinarySha256": "94dc55766ec793e137cba7936f40e56074f4d92a02259cae8de9474c65e4677f",
+    "matchingBuildRecordFields": [
+      "profileSha256",
+      "sourceCommit",
+      "patchSha256",
+      "ocaml",
+      "guardSha256",
+      "buildCommand",
+      "version"
+    ],
+    "verifiedLocally": [
+      "frozen-lockfile workspace bootstrap and workspace contract",
+      "verification-toolchain.py verify-batch",
+      "emdash dev doctor --formal",
+      "root TypeScript typecheck",
+      "registered tests and formal targets",
+      "source hash of every manifest entry and all 275 qualifier inputs"
+    ],
+    "focusedFrontend": {
+      "suites": [
+        "v3_2_categorical_homd_foundation_migration_tests.ts",
+        "v3_2_pathind_fixed_source_transfer_tests.ts",
+        "v3_2_scale_stress_2b3_representation_tests.ts"
+      ],
+      "tests": 26,
+      "passed": 22,
+      "failed": 0,
+      "skippedOptional": 4,
+      "durationSeconds": 292.649871524,
+      "log": "emdash2/logs/native-nerve-main-frontend-smoke-20261118.out",
+      "logSha256": "37af0b3d6da0a97aea78ceb7efb64dd4f250afed155a8eb6518d83b2733d70e7"
+    },
+    "localDraftArtifacts": "Both PDFs were copied byte-for-byte to the ignored output directory and checked against the exposition qualification.",
+    "initialTree": "919c00e7ade91d92cd21fbe66c78dcdcc5ec853b",
+    "registeredMvpCheck": {
+      "command": "bash emdash2/scripts/check_native_nerve_mvp.sh with the verified receiving checker on PATH",
+      "receipt": "20261118T134309Z-df4de3cc7d984a679396b33ad86045ad",
+      "outcome": "passed-fresh",
+      "target": "examples/native_nerve_mvp_qualification.lp",
+      "inputSnapshot": "425562bf80c2ee9f0fc7118749ec10a48e30b2e2fd64628c8e13fb98cd1dac45",
+      "same275SourceInputsAsGitExport": true,
+      "compiledObjectInputs": 0,
+      "wallSeconds": 710.5516033919994,
+      "maxChildRssKiB": 1000484,
+      "settings": {
+        "memoryMiB": 2048,
+        "timeoutMs": 900000,
+        "fileMiB": 64,
+        "flags": [
+          "--too-long=0.5",
+          "--no-colors"
+        ],
+        "ocamlrunparam": "o=20,v=1024"
+      },
+      "guard": "systemd",
+      "logSha256": "e592fd8ae1ad840ba6a00cd39cb814258ce6325a59cce65fef1d7976c8e61b00",
+      "warningInventoryMatchesFreshGitExport": {
+        "categories": true,
+        "locations": true,
+        "term_heads": true,
+        "rule_families": true,
+        "parser_issues": true
+      }
     }
   }
 }
