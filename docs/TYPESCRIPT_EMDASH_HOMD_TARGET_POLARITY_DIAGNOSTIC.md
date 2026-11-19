@@ -2,7 +2,13 @@
 
 Date: 2026-09-12
 
-Status: closed Empty derivation reproduced; target redesign required, independence from other defects not established
+Status: historical closed Empty derivation under the September coupled signature
+
+The source and reproduction instructions below describe the former positive
+section target. The installed root now binds y through a Q-valued transformation.
+The [current account](../emdash2/reports/EMDASH_FOUNDATIONS.md#9-dependent-homs-and-fibre-transport)
+and the [ordinary polarity example](EMDASH_HOMD_DUALITY_COMMUNICATION_REVIEW.md#positive-section-polarity-already-fails-for-ordinary-categories)
+distinguish the semantic direction error from the historical kernel derivation.
 
 Parent: [native universality and homology plan](TYPESCRIPT_EMDASH_NATIVE_UNIVERSALITY_AND_HOMOLOGY_PLAN.md)
 

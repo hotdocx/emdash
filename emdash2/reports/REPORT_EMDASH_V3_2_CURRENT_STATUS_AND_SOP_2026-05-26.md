@@ -2273,11 +2273,15 @@ consumer profiles do not imply a general kernel binder.
 
 ### Sections 11–17: representables, dependent hom, and displayed action
 
-The identity core has a direct whole Q-valued y-transformation. Set
-P(I)=T(Functor_cat(I,T(Cat_cart))), Hom_Q(A,B)=Cart(A,P(B)),
-S_E(x)=Transf_(K,Q)(iota(E),iota(Hom_K(x,−))), and H_E[x]=T(S_E(x)).
-`homd_id_int(E)` is a canonical strict diagram map E→H_E; its source-u
-component is the transpose of `homd_id_src_func(E,x):T(E[x])→S_E(x)`.
+Write `Q = Homd_coeff_cat` (`UProf` in prose), `I_x = Hom_K(x,−)` and
+`D_K = Functor_cat(K,Q)`. The whole y-section category is
+`S_E(x) = Hom_{D_K}(ι∘E,ι∘I_x)`. The root `homd_id_int(E)` is a strict
+diagram map `E → H_E`, where `Homd_target_catd` first applies `CoAt2_func`
+to the whole `Homd_representable_func(K)` and then takes Hom from `ι∘E` in
+`C₂(D_K)`. Consequently `H_E[x] = T(S_E(x))`. The root component is the
+transpose of `homd_id_src_func(E,x):T(E[x])→S_E(x)`. See the
+[types and notation](REPORT_EMDASH_V3_2_CANONICAL_SURFACE_SYNTAX_2026-06-05.md#direct-dependent-hom-ladder)
+and the [polarity and base-shift examples](../../docs/EMDASH_HOMD_DUALITY_COMMUNICATION_REVIEW.md#what-failed-and-at-which-dimension).
 
 For FF : Functord(D,E), `homd_int(FF):Functord(E,H_D)` is the ordinary view
 of the defined relative composite. Its public ladder is

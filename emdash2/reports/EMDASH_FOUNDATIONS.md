@@ -1,6 +1,7 @@
 # emdash Foundations
 
 Last reviewed: 2026-10-27 (current foundations and standing-reference refresh)
+Dependent Hom and duality notation reviewed: 2026-11-19
 
 This document describes the active Lambdapi v3.2 foundations: strict
 ω-categories, strict functors, and conventional lax transformations. The
@@ -1152,6 +1153,16 @@ Public functors preserve identity and composition strictly. For a default
 `epsilon : F ⇒ G`, the pre/right leg is strict and the post/left comparison
 `G[p] ∘ epsilon[x] ⇒ epsilon[y] ∘ F[p]` can be noninvertible. A
 `StrictTransfor` is a genuine refinement, not a requirement on every transfor.
+
+Point functors `X,Y : 1 → C` explain the variance of opposite. A
+transformation `X ⇒ Y` can be an arrow `a:x→y` of an ordinary C. A whole
+opposite that was covariant on these transformations and sent points to
+their opposites would produce `Xᵒᵖ ⇒ Yᵒᵖ`, hence an arrow `y→x` in C.
+In the universe of types the choice `∅→1` makes the reverse impossible.
+The current dimension-one operation `op : C₂(Cat_cart) → Cat_cart`
+reverses dimension two of its source, the dimension of this transformation.
+The [historical opposite diagnostic](../../docs/TYPESCRIPT_EMDASH_INTERNAL_OP_VARIANCE_DIAGNOSTIC.md)
+records the actual old-signature `Empty_grpd` term.
 
 Ordinary functors have object and arrow actions:
 
@@ -4224,13 +4235,33 @@ homd_id_(E,x,u,y,v) : T(Hom_K(x,y)) → Cat_cart
 homd_id_(E,x,u,y,v)[f] = Hom_(E[y])(E[f](u),v).
 ```
 
-The whole y-assembly is part of the interface. Put
+To see what must vary over y, fix `x,u` and write `h_y(v,f)` for this
+Hom category. An arrow `q:y→z` gives a forward map of fillers
 
 ```text
-P(I) = T(Functor_cat(I,T(Cat_cart)))
+h_y(v,f) → h_z(E[q](v),q∘f),          a ↦ E[q](a).
+```
+
+Indeed `E[q](a)` starts at `E[q](E[f](u)) = E[q∘f](u)` by strict family
+composition. With K the walking arrow `0→1`, let `E[0]` be discrete on two
+objects u,v and `E[1]` terminal. At `x=0, f=id₀`, the forward comparison is
+`∅→1`. The old *positive* section over `Kᵒᵖ` would have required `1→∅`.
+This is a defect of the old section direction even for ordinary categories.
+The earlier closed `Empty_grpd` derivations concern the signatures on their
+recorded revisions. [Polarity diagnostic](../../docs/TYPESCRIPT_EMDASH_HOMD_TARGET_POLARITY_DIAGNOSTIC.md)
+
+For the whole y-assembly, write `U = Cat_cart` and `Q = Homd_coeff_cat`
+(also called `UProf`). Its represented inclusion `ι : U → Q` fixes objects.
+For `F:A→B`, the represented Q arrow `ι(F):A⇸_Q B` has presheaf value
+`Hom_B(b,F[a])`. The mate `κ(F):B⇸_Q A` has value `Hom_B(F[a],b)`.
+Their kernel owners are `Homd_coeff_rep` and `Homd_coeff_conjoint`.
+
+```text
+P(I) = T(Functor_cat(I,T(U)))
 Hom_Q(A,B) = Cart(A,P(B))
-I_x = Hom_K(x,−) : K → Cat_cart
-S_E(x) = Transf_(K,Q)(iota(E),iota(I_x)).
+I_x = Hom_K(x,−) : K → U
+D_K = Functor_cat(K,Q)
+S_E(x) = Hom_{D_K}(ι∘E,ι∘I_x).
 ```
 
 The kernel names are `Homd_index_cat`, `Homd_coeff_cat`,
@@ -4240,11 +4271,36 @@ whole higher mapping category with the old Cartesian presheaf category.
 Q's represented/unit cuts are structural computational contracts used by
 Homd. They are not a completed general coend or profunctor-coherence theorem.
 
+The fibre transports `f ↦ E[f](u)` are the y-components of a strict diagram
+map `c : I_x ⇒ₛ E` (`fib_cov_transf`). Taking its represented mate gives
+`homd_id_src_sec(E,x,u)`. This is one lax Q-valued transformation, with
+component `h_y = κ(c[y])`. For `J = I_x[q]` and `F = E[q]` its lax square
+has direction `ι(J) ∘_Q h_y ⇒ h_z ∘_Q ι(F)`. The right represented composite
+computes by restriction along F. In the represented reading, inserting
+`id_{J(f)}` on the left recovers the forward map of fillers above.
+
+Variation in x uses mates as well. For `p:x→x′`, precomposition gives
+`pre_p : I_x′ ⇒ₛ I_x` with `pre_p[y](g) = g∘p`. Taking its mate gives the
+forward x-action on represented diagrams and reverses the comparison for a
+base 2-cell `p⇒p′`. The following whole functors determine the root target.
+
+```text
+Γ⁰_K = Homd_representable_func(K) : C₂(K) → D_K
+Γ⁰_K[x] = ι∘I_x
+Γ_K = CoAt2_func(Γ⁰_K) : K → C₂(D_K)
+H_E = Hom_{C₂(D_K)}(ι∘E,−) ∘ Γ_K : K → U.
+```
+
+`Hom_{C₂(D_K)}(F,G) = T(Hom_{D_K}(F,G))` explains why the *whole*
+y-transformation category occurs as `T(S_E(x))` at the root. The T inside
+P(I) fixes the mapping profile of the separate f-index.
+
 The identity core has a direct ladder:
 
 | Owner | Type or value |
 | --- | --- |
 | `homd_id_int(E)` | Hom_(Cart(K,Cat_cart))(E,H_E), where H_E[x] = T(S_E(x)) |
+| its component at x | E[x] → T(S_E(x)), the transpose of the following source-u map |
 | `homd_id_src_func(E,x)` | T(E[x]) → S_E(x) |
 | `homd_id_src_sec(E,x,u)` | Obj(S_E(x)) |
 | `homd_id_tgt_func(E,x,u,y)` | E[y] → P(Hom_K(x,y)) |
@@ -4277,9 +4333,32 @@ operational equality-proof wrapper. The five terminal Homd constant
 presentations use accepted whole proof-time comparisons; they are not
 literal constant runtime reductions.
 
-The former type `Pi(Functor_catd(E,Presheaf_x))` is not the type of S_E(x).
-The actual y-assembly is the Q-valued transformation above. Ordinary Pi and
-mixed `Functor_catd` retain their own current interfaces in Sections 7 and 10.
+### Ordinary negative sections and the higher base obstruction
+
+For ordinary K, ordinary fibres, strict E and Set-valued Homs, take the
+discrete set `I_y = Hom_K(x,y)` and the ordinary functor category
+`M_x[y] = [E[y],[I_yᵒᵖ,Set]]`. Restriction makes `M_x : Kᵒᵖ → Cat₁`, with
+`M_x(qᵒᵖ)(H)(v,f) = H(E[q](v),q∘f)`. Here positive sections are ordinary
+functorial sections of the Grothendieck projection, equivalently lax
+transformations from `const(1)` in the 2-category of ordinary categories.
+A negative section then has exactly
+the needed components `h_y ⇒ M_x(qᵒᵖ)(h_z)`. Strict transport supplies its
+unit and composition laws. In `Π⁻ (y:K), M_x[y]` the printed K names the
+geometric base. Taking positive sections of the fibrewise opposite reverses
+the component comparison, and transposing that section category restores the
+direction of maps between sections. This gives an ordinary interpretation.
+
+For a general ω-base, the attempted restriction construction fails earlier.
+For fixed x, `y ↦ I_x[y] ⊢ T(U)` varies over `T(K)` by precomposition.
+Taking its fibrewise transpose to obtain the fibres `P(I_x[y])` changes that
+base to `C₂(T(K))`. The proposed `Functor_catd` over `T(K)` needs its positive
+input over `T(K)`, while choosing `C₂(T(K))` would require its negative input
+E over `C₂(K)`. The given E lives over K. A noninvertible base 2-cell can
+distinguish those profiles. Changing the section sign cannot form that
+diagonal family. The installed `S_E(x)` binds y through Q composition. The
+[communication review](../../docs/EMDASH_HOMD_DUALITY_COMMUNICATION_REVIEW.md#the-higher-family-formation-obstruction)
+gives the walking-2-cell examples, and the [notation guide](REPORT_EMDASH_V3_2_CANONICAL_SURFACE_SYNTAX_2026-06-05.md#direct-dependent-hom-ladder)
+spells out the strict x and lax y binders.
 
 ### Simplicial Reading Of Dependent Homs
 
@@ -7148,6 +7227,12 @@ Hom_prof_along(F,G)
 Companion_prof(F)
 Conjoint_prof(F).
 ```
+
+For `F:A→B`, `Companion_prof(F):Prof(A,B)` takes `(a,b)` to `Hom_B(F[a],b)`.
+`Conjoint_prof(F):Prof(B,A)` takes `(b,a)` to `Hom_B(b,F[a])`. With the
+endpoint convention of §9 these are the respective *values* of `κ(F)`
+and `ι(F)`. The product-base `Prof_cat` and the curried `Hom_Q` have their
+own higher mapping profiles.
 
 The primitive tensor is symbolic composition of profunctors:
 

@@ -1,7 +1,7 @@
 # emdash v3.2 Canonical Surface Syntax
 
 Date: 2026-06-05
-Last reviewed: 2026-10-27 (current strict-functor/lax-transfor contracts)
+Homd notation reviewed: 2026-11-19 against the installed strict-functor/lax-transfor declarations
 Status: current notation authority for v3.2 comments, examples, and surface planning
 
 This report uses the current foundations directly. `Functor` classifies strict
@@ -47,9 +47,8 @@ This notation governs mathematical comments and examples. It becomes parser
 syntax only through a separately qualified elaboration profile. The bounded
 TypeScript adapter is described below; its source-version boundaries remain
 those of the [handoff](../../docs/TYPESCRIPT_ELABORATOR_V3_2_HANDOFF.md).
-The original frontend migration was accepted before the later native
-Pi/Sigma profile correction; its affected adaptation remains separate.
-A documentation update does not refresh source pins or qualify a parser route.
+The later Pi/Sigma frontend repair passes its affected scopes. The
+[main handoff](../../docs/EMDASH_FOUNDATIONS_MAIN_HANDOFF.md) records the shared-suite boundary.
 
 The versioned opposite, Sigma-Hom and Homd-target diagnostics document the
 pre-migration encodings. Their old types are not current notation. The
@@ -77,8 +76,10 @@ The operators are intentionally different:
 Π       terminal-shape section category
 ```
 
-Subscripts carry displayed indices or future substitutions. Superscripts carry
-ambient category or displayed-family annotations.
+Bracketed subscripts carry displayed indices or future substitutions.
+`ₛ` marks a transformation profile and the Q in `⇸_Q` specifies the
+coefficient category. Superscripts on the Hom operators annotate the ambient
+category or displayed family.
 
 ## Implemented Bounded Categorical Binder Text
 
@@ -310,7 +311,8 @@ Hom_cat Cat_cat A B ↪ Functor_cat A B
 ```
 
 Objects are strict functors and arrows are conventional lax transformations.
-`Cart(A,B)` denotes the Cartesian mapping category with strict transformations.
+Write `A ⊢ B` for this category and `A ⊢ₛ B` for `Cart(A,B)`, the
+Cartesian mapping category with strict transformations (`Hom_cat Cat_cart A B`).
 Its object classifier is still `Functor(A,B)`; it is not a second functor
 carrier or an admission wrapper. Joint Cartesian evaluation/currying uses
 this Cartesian profile. Fixed-object evaluation and selected Gray closure
@@ -362,6 +364,24 @@ quantification; there is no object variable `e` available to the target family.
 If the target depends on an actual object of `E[z]`, that is a different
 dependent/telescopic construction, likely represented through `Sigma_cat E`.
 
+In mathematical prose `:ⁿ` is the printed form of `:^n`. A subscript on the **binder**
+specifies naturality across the shape. For diagrams `A,B : K → U`, with
+`U = Cat_cart`, the following expressions denote whole categories.
+
+| Shaped expression | Meaning |
+| --- | --- |
+| `x :ⁿ K ; A[x] ⊢ B[x]` | `Functord_cat A B`, with conventional lax naturality in x |
+| `x :ⁿₛ K ; A[x] ⊢ B[x]` | `Hom_cat (Functor_cart_cat K Cat_cart) A B`, with strict naturality in x |
+| `y :ⁿ K ; A[y] ⇸_Q B[y]` | `Hom_cat (Functor_cat K Q) (ι∘A) (ι∘B)`, with conventional lax naturality in y |
+
+In the third row `Q` (also `UProf`) denotes `Homd_coeff_cat`, and `ι` is
+`Homd_coeff_include`. The represented inclusion is implicit on the two
+U-valued diagrams. The arrow `A ⇸_Q B` denotes `Hom_Q(A,B)`.
+Putting `ₛ` on `⊢ₛ` specifies a local mapping category. Putting it on `:ⁿₛ`
+specifies how the components of a transformation vary across the base.
+These displays are reading conventions for the existing owners. The text
+adapter's executable binder forms are listed above.
+
 ## Section Categories
 
 Canonical form:
@@ -387,6 +407,22 @@ Hom_(Pi_cat D)(s,t) -> Transfd_cat(Terminal_catd Z,D,s,t)
 `Pi_cat` is a stable section-category facade, not a transparent notation-only
 alias. Its ordinary comparison is `Transf_cat(Z,Cat_cart,Const_Z(1),D)`.
 For a constant family, Pi compares with `Functor_cat(Z,A)`.
+
+Write `Π⁺` for this positive section convention when specifying a sign. In
+`Π⁻ (y:K), M[y]` the printed K is the geometric base and the already formed
+body has type `M : T(K) → U`. The dimension-one convention abbreviates
+
+```text
+Π⁻ (y:K), M[y] := T(Π⁺_{C₂(T(K))}(Op_catd(M))).
+```
+
+The base of the inner Π is the actual base of the fibrewise transpose.
+For ordinary K this base is `Kᵒᵖ`. The outer transpose restores the
+direction of maps between the negative sections. This derived spelling is
+applicable once M exists. The ordinary Set-valued Homd interpretation and
+the obstruction to forming its analogous ω-family are explained in
+[Foundations §9](EMDASH_FOUNDATIONS.md#9-dependent-homs-and-fibre-transport).
+The review writes `Π⁻_O` explicitly for its separate [total-duality variant](../../docs/EMDASH_HOMD_DUALITY_COMMUNICATION_REVIEW.md#higher-negative-sections-and-their-convention).
 
 For a Sigma-projection pullback, use the explicit forward map
 
@@ -1973,6 +2009,8 @@ A[k⁻] ⊢_[k] B[k]
 for `Functor_catd(A,B)`, with A : Catd(T(K)) and B : Catd(K). Its fibre is
 `Cart(A[k],B[k])`, not the ordinary lax-mapping category. The indexed operator
 remains distinct from plain `⊢`, even when k is omitted in an abbreviation.
+`A[k⁻] ⊢ₛ_[k] B[k]` is the profile-explicit spelling of this same mixed
+family. The mark `k⁻` identifies the negative occurrence of the parameter.
 
 Its generic mixed-Hom explanation must include the negative section's
 actual whole presentation:
@@ -2008,16 +2046,41 @@ dependent-chain exchange and a larger parser grammar remain separate tasks.
 
 ## Direct Dependent-Hom Ladder
 
-Let E,D : K → Cat_cart and FF : Functord(D,E). Use T,R,O as above and set
+Let `U = Cat_cart`, `E,D : K → U` and `FF : Functord(D,E)`. With
+`P(I) = Homd_index_cat I`, the compact identity type and its expansion are
 
 ```text
-P(I) = T(Functor_cat(I,T(Cat_cart)))
-Hom_Q(A,B) = Cart(A,P(B))
-I_x = Hom_K(x,−)
-S_D(x) = Transf_(K,Q)(iota(D),iota(I_x))
-H_D[x] = T(S_D(x)).
+homd_id_int(E) : x :ⁿₛ K ; E[x] ⊢ (y :ⁿ K ; E[y] ⇸_Q Hom_K(x,y))ᵒᵖ
+
+P(I) = T(I ⊢ T(U))                  Hom_Q(A,B) = A ⊢ₛ P(B)
+I_x = Hom_K(x,−) : K → U            D_K = K ⊢ Q
+S_E(x) = Hom_{D_K}(ι∘E,ι∘I_x)        H_E[x] = T(S_E(x))
+Γ⁰_K = Homd_representable_func(K) : C₂(K) → D_K
+Γ_K  = C₂_func(Γ⁰_K) : K → C₂(D_K)
+H_E  = Hom_{C₂(D_K)}(ι∘E,−) ∘ Γ_K : K → U
+homd_id_int(E) ∈ Obj(Hom_{Cart(K,U)}(E,H_E)).
 ```
 
+Here `C₂_func` denotes `CoAt2_func`. The outer `ᵒᵖ` acts on the **whole**
+y-transformation category. Unfolding `A ⇸_Q B` describes the component at y
+while the y-binder keeps the Q diagram actions. In the slot spelling
+`Hom_K(~,−)`, `~` denotes the represented-mate x-action of Γ⁰_K and `−`
+the represented y-action. The literal target uses Γ_K as shown above.
+
+The corresponding Lambdapi result types make the object classifiers explicit:
+
+```text
+homd_id_int E         : τ (Hom (Functor_cart_cat K Cat_cart) E (@Homd_target_catd K E))
+homd_id_src_sec E x u : τ (Obj (@Homd_target_section_cat K E x))
+```
+
+The x-component is `E[x] → T(S_E(x))`. Its transposed source view
+`homd_id_src_func(E,x) : T(E[x]) → S_E(x)` sends u to
+`homd_id_src_sec(E,x,u) ∈ Obj(S_E(x))`. Evaluating at y gives
+`homd_id_tgt_func(E,x,u,y) : E[y] → P(Hom_K(x,y))`. Its value at v is an object
+of P. Its presheaf view `homd_id_(E,x,u,y,v)` evaluates f to
+`Hom_{E[y]}(E[f](u),v)`. The same definitions with D in place of E give
+S_D and H_D below.
 The public rungs have these current types:
 
 ```text

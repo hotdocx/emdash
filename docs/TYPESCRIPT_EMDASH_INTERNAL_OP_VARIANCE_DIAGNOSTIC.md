@@ -2,7 +2,12 @@
 
 Date: 2026-09-08
 
-Status: confirmed inherited soundness defect; repair architecture requires review
+Status: historical diagnostic of the September signature
+
+The closed Empty derivation below uses the former whole opposite and its
+point-functor action. “Current” in the dated investigation refers to that
+revision. For the installed source, see [Foundations §4](../emdash2/reports/EMDASH_FOUNDATIONS.md#4-the-universe-of-categories)
+and the [duality review](EMDASH_HOMD_DUALITY_COMMUNICATION_REVIEW.md#whole-opposite-and-historical-logical-inconsistency).
 
 Parent: [strict internal homology pilot](TYPESCRIPT_EMDASH_STRICT_INTERNAL_HOMOLOGY_PILOT_PLAN.md)
 

@@ -11,6 +11,7 @@ Dated “next” statements are not current work authorization.
 
 - [Current architecture and source owners](REPORT_EMDASH_V3_2_CURRENT_STATUS_AND_SOP_2026-05-26.md).
 - [Foundations](EMDASH_FOUNDATIONS.md) and [canonical syntax](REPORT_EMDASH_V3_2_CANONICAL_SURFACE_SYNTAX_2026-06-05.md).
+- [Dependent Hom and duality communication review](../../docs/EMDASH_HOMD_DUALITY_COMMUNICATION_REVIEW.md). The strict x-root, lax Q-valued y-section, historical counterexamples and scope of the ordinary negative-section repair.
 - [TypeScript entry point](../../docs/TYPESCRIPT_ELABORATOR_V3_2_HANDOFF.md) and [DevOps commands](../../docs/DEVOPS.md).
 - [Repository consolidation](../../docs/EMDASH_REPOSITORY_CONSOLIDATION_PLAN.md) records maintenance, corrected full TypeScript qualification and main integration; [profile/performance repair](../../docs/TYPESCRIPT_PROFILE_AND_PERFORMANCE_REPAIR_PLAN.md) retains the source/performance evidence.
 - [Native homology final audit](../../docs/TYPESCRIPT_EMDASH_NATIVE_UNIVERSALITY_FINAL_AUDIT.md), [categorical consolidation audit](../../docs/TYPESCRIPT_EMDASH_CATEGORICAL_CORE_CONSOLIDATION_FINAL_AUDIT.md) and [universality assembly audit](../../docs/TYPESCRIPT_EMDASH_CATEGORICAL_UNIVERSALITY_FINAL_AUDIT.md) record qualified results and supplied contracts.

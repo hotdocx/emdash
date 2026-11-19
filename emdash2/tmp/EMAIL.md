@@ -3,10 +3,9 @@ LONGER TECHNICAL APPENDIX
 
 Functorial Type Theory in emdash v3.2
 
-Local development snapshot reviewed 2026-10-28, after the strict-functor
-and corrected-duality foundations migration. This is an unsent correspondence
-draft. The local book is 0.10.2-dev and overview article is 0.4.2-dev; these
-local revisions are not a claim of a new DOI, Pages or other publication.
+Unsent correspondence draft. Dependent Hom notation and development status
+reviewed on 2026-11-19 against local main. The current local drafts are book
+0.11.0-dev and overview 0.5.0-dev. The DOI below identifies the archived book.
 
 Abstract. Functorial Type Theory asks what happens when the substitutional
 discipline of dependent type theory is extended to genuinely categorical
@@ -41,7 +40,7 @@ inner Sigma total has made edges into objects. Generic Sigma-Hom then exposes
 lax squares, and iterating the resulting derived lax-arrow category produces
 cubes; `{L,R,*}` face codes act through whole restriction functors and retain
 higher action. Finally, injective face codes form an internal semi-simplex
-category. Directed join builds the geometric candidate shapes `Delta[n]`,
+category. Directed join builds the source shapes `Delta[n]`,
 and the internal dependent hom
 keeps the base-arrow layer of a dependent cell functorial. Iterated outgoing
 paths place that layer beneath an independently varying target endpoint. This
@@ -49,6 +48,8 @@ nested double fibration produces native dependent simplexes. One Nat recursion
 constructs a canonical ordinal source in variable dimension, maps it into
 arbitrary target categories, exposes every nonempty face, and retains another
 higher action; selected computations are checked through dimension four.
+A separate construction compares whole native cube and simplex categories
+with selected geometric oplax mapping categories over their common face indices.
 
 A further algebraic thread connects these internal structures to a focused
 native TypeScript computer-algebra engine. Categorical programs lower whole
@@ -91,25 +92,27 @@ The public Cat:Cat convention and selected structural computation contracts
 retain their research status; applications retain their supplied models and
 ordinary-target assumptions.
 
-The original TypeScript foundations migration and local book/article update
-were accepted at their recorded snapshots. A later Pi/Sigma section-profile
-correction still needs its separate frontend adaptation. Current native nerve
-work is an isolated audit: it has substantial whole-map computation, but its
-unfinished reconstruction, comparison and index laws are not production
-results or established equivalences.
+The explicit Pi/Sigma frontend repair passes its affected scopes. The native
+library now exports whole semicubical and augmented semisimplicial comparisons
+under the selected structural contracts. The full native and shared frontend
+CI gates, degeneracies and original moving-cell reconstruction remain open.
+The [local main handoff](../../docs/EMDASH_FOUNDATIONS_MAIN_HANDOFF.md) records the evidence.
 
 Conventions. `Cat` names the public universe with
 `Hom_Cat(A,B) = Functor_cat(A,B)`: strict functors, lax transformations.
-`Cart(A,B)` has strict functors and strict transformations. The admitted
-coefficient universe `Cat_cart` satisfies `Hom_Cat_cart(A,B) = Cart(A,B)`.
-Both a family E and a represented family Hom_K(x,−) land in Cat_cart.
-This does not make an arbitrary displayed map FF strictly natural across K.
+Write `A ⊢ B` for this mapping category and `A ⊢ₛ B = Cart(A,B)` for the
+category of strict functors with strict transformations. The admitted
+coefficient `U = Cat_cart` satisfies `Hom_U(A,B) = Cart(A,B)`. Both E and
+`Hom_K(x,−)` land in U. A displayed map FF can be lax across K. The notation
+`⊢` also applies to diagrams, and `F:A→B` denotes a functor in prose when
+its source and target are clear.
 
 Write T for dimension-one reversal (`Op_cat`), R for reversal of dimensions
 2 and above (`CoAbove2_cat`), O=R∘T for total reversal (`TotalOp_cat`), and C₂
 for dimension-two reversal (`CoAt2_cat`). Unadorned `^op` below means T.
 Fibrewise T sends a family over K to one over C₂(K); fibrewise O sends it
-to one over R(K). These operations coincide on objects, not on higher cells.
+to one over R(K). All four dualities leave the objects of a category
+unchanged; they reverse different dimensions of cells.
 
 Directed dependent hom and arrow induction
 -------------------------------------------
@@ -127,21 +130,52 @@ homd_id_(E,x,u,y,v) : T(Hom_K(x,y)) ⊢ Cat_cart
 homd_id_(E,x,u,y,v)[f] = Hom_{E[y]}(E[f](u),v).
 ```
 
-The whole y-assembly is not the former unqualified
-`Π(Functor_catd(E,Presheaf_x))`. Its actual internal classifiers are
+The migration preserves this value while correcting its whole y-assembly.
+For fixed E,x,u, abbreviate the target component
+`homd_id_tgt_func(E,x,u,y)` by homd_y; its presheaf value at v,f is the
+displayed Hom. The name homd_z means the same component at z. A forward
+`q:y→z` gives
 
 ```
-P(I)       = T(Functor_cat(I,T(Cat_cart)))
-Hom_Q(A,B) = Cart(A,P(B))
-I_x        = Hom_K(x,−) : K ⊢ Cat_cart
-S_E(x)     = Transf_{K,Q}(ι(E),ι(I_x)).
+χ_q : homd_y(v,f) → homd_z(E[q](v),q∘f),     χ_q(a) = E[q](a).
 ```
 
-Here ι is the implemented represented inclusion into Q. An object of P(I)
-has a presheaf view `T(I) ⊢ Cat_cart`; that observation does not identify
-P(I)'s higher mapping structure with a Cartesian presheaf category. Q's
-represented/unit operations are structural computational interfaces, not a
-claim to have constructed general coend semantics.
+The former positive `Π(Functor_catd(E,Presheaf_x))` over Kᵒᵖ requested the
+reverse comparison. This already fails for an ordinary walking-arrow base:
+if E[0] is discrete with distinct u,v and E[1] is terminal, its component
+at x=0 and f=id₀ would require 1→∅ instead of the available ∅→1.
+
+For ordinary K, ordinary fibres and Set-valued Homs, let `M : Kᵒᵖ → Cat₁`
+be the family of local functor categories under restriction. Write
+`Π⁻ (y:K), M[y] := (Π⁺ (y:Kᵒᵖ), M[y]ᵒᵖ)ᵒᵖ`. The printed K is the geometric
+base. Opposite fibre transport gives a section comparison `homd_y → M(qᵒᵖ)(homd_z)`.
+The outer opposite restores the direction of maps between these sections.
+For a higher base the proposed restriction family has a separate formation
+problem. Taking the fibrewise transpose of `y ↦ Hom_K(x,y) ⊢ T(U)` changes
+its base from `T(K)` to `C₂(T(K))`, while the mixed family with negative input
+E requires its positive input over `T(K)`. The installed construction instead
+binds y through a Q-valued transformation.
+
+```
+I_x = Hom_K(x,−) : K → U               D_K = K ⊢ Q
+P(I) = T(I ⊢ T(U))                    Hom_Q(A,B) = A ⊢ₛ P(B)
+S_E(x) = Hom_{D_K}(ι∘E,ι∘I_x).
+```
+
+`Q` or `UProf` names the coefficient `Homd_coeff_cat`. The represented inclusion
+`ι : U → Q` fixes objects and sends `F:A→B` to `ι(F):A⇸_Q B` with value
+`Hom_B(b,F[a])`. Its represented mate `κ(F):B⇸_Q A` has value `Hom_B(F[a],b)`.
+The strict transport diagram map `I_x ⇒ₛ E` sends f to `E[f](u)`. Its mate
+is an object of `S_E(x)`. The component at y lies in `Cart(E[y],P(I_x[y]))`.
+At any fixed v it has an ordinary presheaf view `T(I_x[y]) → U`. P retains
+the directed index transformations required by the higher action.
+
+For `F=E[q]` and `J=I_x[q]`, lax naturality compares
+`ι(J) ∘_Q homd_y ⇒ homd_z ∘_Q ι(F)`. The right represented composite acts by
+restriction along F. In the represented interpretation, inserting `id_{J(f)}`
+on the left and applying the square recovers `a ↦ E[q](a)`. The selected
+represented composition laws are structural kernel contracts. A general
+coend model for this higher mapping profile remains separate.
 
 The identity construction has a direct internal projection ladder:
 
@@ -149,7 +183,8 @@ The identity construction has a direct internal projection ladder:
 homd_id_int(E) : Hom_{Cart(K,Cat_cart)}(E,H_E)
   where H_E[x] = T(S_E(x))
 
-at x: homd_id_src_func(E,x)       : T(E[x]) ⊢ S_E(x)
+at x: root component              : E[x] ⊢ T(S_E(x))
+      homd_id_src_func(E,x)       : T(E[x]) ⊢ S_E(x)  (transposed view)
 at u: homd_id_src_sec(E,x,u)      : Obj(S_E(x))
 at y: homd_id_tgt_func(E,x,u,y)   : E[y] ⊢ P(Hom_K(x,y))
 at v: an object of P(Hom_K(x,y))
@@ -160,6 +195,33 @@ at f: Hom_{E[y]}(E[f](u),v).
 The canonical root is a strict transformation; general transfors remain
 lax. y is internal to the whole Q-valued transformation. There is no larger
 `(y,v,f)` base or final currying step standing in for this ladder.
+
+The intermediate term `homd_E(x,u) = homd_id_src_sec(E,x,u)` belongs to
+`Obj(Hom_{K ⊢ Q}(ι∘E,ι∘I_x))`.
+
+For a compact display, let the natural-variable binder `x :ⁿₛ K` specify
+strict naturality across x, leaving ⊢ with its usual meaning. The inner
+`y :ⁿ K` and ⇸_Q denote the lax
+Q-transformation just described. With the whole x-action of H_E retained,
+
+```
+homd_id_int(E) : x :ⁿₛ K ; E[x] ⊢ (y :ⁿ K ; E[y] ⇸_Q Hom_K(x,y))ᵒᵖ.
+```
+
+For the whole x-action, `Hom_K(~,−)` abbreviates Γ⁰_K. Its y-diagrams already
+include ι. The `−` slot uses represented postcomposition in y. The `~` slot
+uses the mate of precomposition in x. The explicit target is
+
+```
+Γ⁰_K := Homd_representable_func(K) : C₂(K) → D_K
+Γ_K  := CoAt2_func(Γ⁰_K) : K → C₂(D_K)
+H_E  := Hom_{C₂(D_K)}(ι∘E,−) ∘ Γ_K : K → U.
+```
+
+Consequently `H_E[x] = T(S_E(x))` because `Hom_{C₂(D_K)}(F,G) = T(Hom_{D_K}(F,G))`.
+This outer opposite acts on maps between whole y-transformations. The inner
+opposite in `P(I)` governs maps between index diagrams. The [notation guide](../reports/REPORT_EMDASH_V3_2_CANONICAL_SURFACE_SYNTAX_2026-06-05.md#direct-dependent-hom-ladder)
+gives the reading of the binders.
 
 For `FF : Functord(D,E)`, the public `homd_int(FF)` is a defined composite
 of the identity core with the target action of FF. Its leaf is
@@ -173,7 +235,8 @@ cells. Those cells are extracted from its internal action, not supplied as
 extra witnesses to Homd. The five terminal constant presentations are whole
 proof-time comparisons, not literal constant runtime reductions.
 
-For `I=Hom_K(x,y)` and `H=homd_id_(E,x,u,y,v)`, Sigma-Hom is
+For `I=Hom_K(x,y)`, the Sigma-Hom rule uses the identity specialization
+`H=homd_(id_E,x,u,y,v)` with the presheaf value above:
 
 ```
 H : T(I) ⊢ Cat_cart
@@ -293,9 +356,8 @@ recursively factored through identity, weakening, pairing, evaluation,
 reindexing, totalization, and internal action. The resulting explicit Core
 can be checked directly by TypeScript/emdash and, for the reviewed profile,
 emitted to Lambdapi/emdash for conformance. Unsupported variance or escaped
-variables are rejected. The subsequent native Pi/Sigma correction has an
-explicit unfinished frontend adaptation; these examples do not qualify that
-newer transfer merely by retaining its former source syntax.
+variables are rejected. The later Pi/Sigma correction uses an explicit forward
+section map in the affected frontend profiles, which pass their focused checks.
 
 
 A directed HIT and its normalization
@@ -549,20 +611,14 @@ NC₀(C) = C
 NCₙ₊₁(C) = LaxArrow(NCₙ(C)).
 ```
 
-The existing `{L,R,*}` face-code layer supplies selected whole restrictions
-and retains higher action. Its profiled map APIs must not be confused with
-an automatic common-index equivalence of geometric and native nerves.
-
-The current isolated continuation constructs whole maps in both directions
-between geometric oplax diagrams and native cubes at every dimension, using
-the selected right tensor bracketing. The intermediate iterated walking
-profile is `G_I(C)=Functor_oplax_cat(I,C)`, with its actual Odd-dual encoding.
-Both geometric degree-zero inverse laws and the whole first round trip on
-iterated walking diagrams are derived. The native walking second inverse,
-whole mixed-evaluation/positive closure cancellation, and common-index
-compatibility remain open. Existing diagram-object round trips do not prove
-those missing equalities of whole mapping functors. Wider degeneracies,
-connections and Kan/Segal/Rezk claims retain their own boundaries.
+The `{L,R,*}` face codes act by whole restriction functors. The installed
+semicubical comparison has both inverse laws in every internal dimension,
+including zero. Its geometric levels use `Functor_oplax_cat` on the selected
+fixed-bracketing tensor shapes. Whole comparison respects face words,
+index Homs and Cartesian coefficient variation. Native-arrow η, tensor
+biclosure, family/action internalization and profiled inverse assembly are
+explicit assumptions. Degeneracies and full raw higher-cell reconstruction
+remain deferred.
 
 
 Simplexes from dependent homs
@@ -649,33 +705,9 @@ constructs a canonical source for variable `n`. Mapping it under arbitrary
 five tetrahedral faces of the four-simplex, noncollapse, and a retained next
 action are checked.
 
-The S_k categories in this earlier construction depend on the previously
-chosen flag. `DependentSimplexObservation(C,n)` collects an intrinsic code
-and an object of its decoded category in a Grpd-valued package; by itself it
-does not supply the directed category of all n-simplexes. The newer isolated
-whole construction is described immediately below.
-
-The geometric levels already exist as
-`CoherentNerveLevel_cat(C,n) = Functor_cat(Delta[n],C)`. Generic nonempty
-face realizations also exist, but their whole identity/composition comparison
-and join reconstruction remain assembly boundaries. Consequently neither the
-whole native simplicial nerve nor a whole equivalence with these geometric
-levels has been completed. The intended comparison must preserve face and
-higher action, with actual maps and a retained inverse.
-
-The current index is `SemiDeltaPlus_cat`, with vertex counts and injective
-maps only: dimension n uses n+1 vertices and a p-face uses
-`FaceCode(p+1,n+1)`. A full simplex category also needs degeneracies. Moreover,
-a native triangle retains an arbitrary directed α, so its geometric mapping
-profile must be specified; ordinary strictly commuting ordinal diagrams
-alone do not classify arbitrary higher lax triangles. The Cat-valued
-comparison is stronger than a comparison of object collections. Degeneracies,
-full nerve equivalence, and any further Kan/Segal/Rezk properties are distinct
-completion tasks, not consequences of the current object decoder.
-
-
-Current continuation. The isolated all-flags native construction now has
-whole coefficients and variable-dimensional map action:
+The flag-dependent `DependentSimplexObservation(C,n)` collects an intrinsic
+code and an object of its decoded category. The whole native levels are
+constructed separately by internal recursion of category-valued coefficients:
 
 ```
 S⁻_K(E) = O(Σ_{R(K)} TotalOp_catd(E))
@@ -684,15 +716,16 @@ H₀ = LaxArrow_coeff,     Hₙ₊₁ = Step(Hₙ)
 NS₀(C)=C,               NSₙ₊₁(C)=Hₙ(C).
 ```
 
-It recovers the earlier arrow and triangle carriers and includes a whole
-functor from genuine 3-cells to native 3-simplexes. The generic geometric
-cone extension `D:S→PathOut_C(x) ↦ Join(1,S)→C` now computes vertices,
-cross edges and the supplied cross-section's original α. Its action-derived
-join-cell image still has a boundary conversion to resolve. The whole
-parameterized successor and its inverse/index comparisons are the next
-feasibility tasks. These audit candidates are not yet promoted production
-or completed nerve equivalences; prepending and appending a join vertex
-must not be identified without the actual comparison.
+For `J_n = native_join_simplex_shape(n)`, the installed comparison relates
+`NSₙ(C)` to `Functor_oplax_cat(J_n,C)`. It has whole maps in both directions,
+actual inverse data and both inverse laws, relative in particular to the
+terminal-join/coslice universality interface. The augmented `SemiDeltaPlus_cat`
+index counts vertices. Index zero has the empty geometric shape and terminal
+native data, and index n+1 uses J_n. The comparison respects all existing
+face codes and Cartesian coefficient variation. The earlier ordinary mapping
+profile `CoherentNerveLevel_cat(C,n)` and an identification with diagrams on
+ordinary finite ordinals are separate questions. Degeneracies and wider
+Kan, Segal and Rezk questions lie beyond this face-indexed result.
 
 
 Profunctors, weighted universals, and duality
@@ -1573,38 +1606,55 @@ SHORTER TECHNICAL APPENDIX
 Book: https://doi.org/10.5281/zenodo.21544186
 Code: https://github.com/hotdocx/emdash
 
-Local development snapshot: 2026-10-28, after the native foundations
-migration; local book 0.10.2-dev and overview 0.4.2-dev. The DOI names an
-archived publication, not this unsent draft or a new release.
+Unsent draft, with dependent Hom notation and status reviewed on 2026-11-19.
+The local book is 0.11.0-dev and overview 0.5.0-dev. The DOI names the
+archived edition.
 
 The current calculus uses strict ω-categories, strict public functors and
 conventional lax transformations. `Hom_Cat(A,B)=Functor_cat(A,B)`. Admitted
 families and ordinary Hom land in `Cat_cart`, whose Homs are Cartesian
 mapping categories of strict functors and strict transformations. General
-`FF : Functord(D,E)` remains lax across the base. The native migration and
-local book/article revision are installed; the later Pi/Sigma frontend
-adaptation and complete nerve equivalences remain open.
+`FF : Functord(D,E)` remains lax across the base. The Pi/Sigma frontend
+repair passes its affected scopes. The checked native nerve comparisons
+cover the face indices. Degeneracies and full-suite qualification remain open.
+The notation ⊢ applies to strict functors in general, including diagrams
+into a coefficient; unannotated → is also used for functors when its meaning
+is clear. An explicit ambient category distinguishes ordinary Hom profiles.
 
 Write T=`Op_cat` for reversal of dimension 1, R=`CoAbove2_cat` for reversal
 of dimensions ≥2, O=`TotalOp_cat` for total reversal, and C₂=`CoAt2_cat`.
 Fibrewise T changes the base K to C₂(K); fibrewise O changes it to R(K).
-Unadorned `^op` means T. The Cat:Cat convention and selected structural
-contracts are not a global consistency theorem.
+All four dualities leave objects unchanged and reverse different dimensions
+of cells. Unadorned `^op` means T. The Cat:Cat convention and selected
+structural contracts are not a global consistency theorem.
 
-The dependent Hom starts with `E : K ⊢ Cat_cart`. For fixed x and u:E[x], put
+The dependent Hom starts with `E : K ⊢ Cat_cart` and retains the value
+`homd_y(v,f)=Hom_{E[y]}(E[f](u),v)`. Here homd_y abbreviates the target
+component `homd_id_tgt_func(E,x,u,y)`, with E,x,u fixed. Transport along q:y→z gives
+`homd_y(v,f)→homd_z(E[q](v),qf)`. The old positive Π over Kᵒᵖ asked for the
+reverse, which already fails on the ordinary walking arrow. In the fully
+ordinary, Set-valued interpretation with `M : Kᵒᵖ → Cat₁`, write
+`Π⁻ (y:K), M[y] := (Π⁺ (y:Kᵒᵖ), M[y]ᵒᵖ)ᵒᵖ`. Opposite transport in the inner
+family supplies the forward section direction. For a higher base the proposed
+mixed family has incompatible input bases. For fixed x and u:E[x], put
 
 ```
 I_x = Hom_K(x,−)
 P(I) = T(Functor_cat(I,T(Cat_cart)))
 Hom_Q(A,B) = Cart(A,P(B))
-S_E(x) = Transf_{K,Q}(ι(E),ι(I_x)).
+S_E(x) = Hom_{K ⊢ Q}(ι∘E,ι∘I_x).
 ```
+
+Here ι:Cat_cart→Q fixes category objects and sends F:A→B to the Q arrow
+with value `ι(F)(a,b)=Hom_B(b,F(a))`. Q is also called **UProf**, the
+profunctor coefficient universe, with kernel owner `Homd_coeff_cat`.
+Its higher profiles are not identified with the later Prof_cat classifier.
 
 The identity root and its direct projection ladder are
 
 ```
 homd_id_int(E) : Hom_{Cart(K,Cat_cart)}(E,H_E),  H_E[x]=T(S_E(x))
-  at x: T(E[x]) ⊢ S_E(x)
+  at x: E[x] ⊢ T(S_E(x)), with transposed source view T(E[x]) ⊢ S_E(x)
   at u: Obj(S_E(x))
   at y: E[y] ⊢ P(Hom_K(x,y))
   at v: an object of P(Hom_K(x,y))
@@ -1612,13 +1662,17 @@ homd_id_int(E) : Hom_{Cart(K,Cat_cart)}(E,H_E),  H_E[x]=T(S_E(x))
   at f: Hom_{E[y]}(E[f](u),v).
 ```
 
-y remains internal to the Q-valued transformation. This replaces the former
-`Π(Functor_catd(E,Presheaf_x))` type; no combined `(y,v,f)` base defines the
-ladder. The public FF-relative interface is a defined composite with leaf
+In the compact spelling `x :ⁿₛ K ; E[x] ⊢ (y :ⁿ K ; E[y] ⇸_Q Hom_K(x,y))ᵒᵖ`,
+the root is strict across x and the inner binder denotes a lax transformation
+in Q. P(I) retains directed index action and has a presheaf view at each fixed
+object. The ordinary negative-section interpretation has a separate scope.
+For `FF : Functord(D,E)`, the public relative interface is a defined composite
+with leaf
 `Hom_{E[y]}(E[f](u),FF[y](v))`, retaining FF's extracted comparison cells.
 No equality proof is carried as an argument to this construction.
 
-For `I=Hom_K(x,y)` and `H=homd_id_(E,x,u,y,v)`, the whole Sigma-Hom is
+For `I=Hom_K(x,y)` and the identity specialization `H=homd_(id_E,x,u,y,v)`,
+the whole Sigma-Hom is
 
 ```
 Hom_{Σ_K E}((x,u),(y,v)) = O(Σ_{O(I)} TotalOp_catd(H)).
@@ -1668,7 +1722,7 @@ functorial, natural, displayed-functorial and displayed-natural binders.
 Elaboration lowers them to explicit emdash Core. The Core
 is checked by TypeScript/emdash; selected judgments are also emitted to the
 authoritative Lambdapi/emdash backend for conformance. The later Pi/Sigma
-native correction still needs its separately tracked frontend adaptation.
+repair passes its affected frontend and native conformance checks.
 
 ---
 
@@ -1795,12 +1849,10 @@ TwoSided_E = O(Σ_{O(K₁)} D_E).
 For `E=hom_int(id_C)`, this gives `LaxArrow(C)` with edge objects and
 square arrows `(a,(b,α))`, `α:b∘u⇒v∘a`. The cell is genuine data, extracted
 through the same Homd/Sigma classifier rather than a new square record.
-Native cube levels iterate LaxArrow internally. In the current isolated audit,
-whole native/geometric maps exist in both directions at every dimension;
-both geometric zero inverses and the iterated-walking first round trip are
-proved. The native walking second inverse, whole positive tensor-closure
-cancellation and common-index comparison remain open. Diagram-object
-readbacks are not substituted for those whole equalities.
+Native cube levels iterate LaxArrow internally. The installed semicubical
+comparison relates them to oplax diagram categories on fixed-bracketing tensor
+cubes. Its whole maps, both inverse laws, face action and Cartesian coefficient
+variation hold in internal dimension under the selected structural interfaces.
 
 ---
 
@@ -1840,13 +1892,12 @@ variable `n`; arbitrary `H : Functor(Delta[n],C)` maps it into `C`, and the
 existing nonempty `FaceCode` action exposes its faces while retaining higher
 action. Dimensions zero through four are checked. The recursion is flagged:
 `DependentSimplexObservation(C,n)` is the earlier object-package surface.
-The new isolated all-flags construction additionally has internal Nat recursion
-of whole native coefficients, variable-dimensional map action and a whole
-3-cell filler functor. Its geometric successor begins with the constructed
-cone `D:S→PathOut_C(x) ↦ Join(1,S)→C`; the supplied cross-section retains
-its nonidentity α. Whole apex/diagram action, the actual join-cell image,
-inverse laws and the simplicial index remain unfinished. Ordinary ordinal
-functors alone do not classify arbitrary higher triangle cells.
+The installed native simplex categories use internal Nat recursion on whole
+coefficients. They compare in both directions with oplax mapping categories
+of the selected join shapes, using coherent terminal-join universality and the
+profiled inverse interface. Both inverse laws and common-index face action
+are checked. An ordinary-ordinal mapping-category comparison and full raw
+moving-cell reconstruction remain separate questions.
 
 The actual `SemiDeltaPlus_cat` index has injective maps and counts vertices,
 so dimension n corresponds to n+1 there. Adding degeneracies gives a further
