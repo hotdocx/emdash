@@ -64,6 +64,20 @@ class ReportRegistryTests(unittest.TestCase):
             [],
         )
 
+    def test_provider_neutral_provenance_and_mixed_headers(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.write_plan(root, "plan.md", "active implementation plan")
+            path = root / "plan.md"
+            neutral = path.read_text().replace("Infinity-Codex-", "Infinity-")
+            index = self.index_text(active=["plan.md"])
+            path.write_text(neutral + "\n## Example\n\nInfinity-Codex-Origin: historical example\n")
+            self.assertEqual(registry_issues(index, root), [])
+            path.write_text(neutral.replace("Infinity-Origin: test fixture", "Infinity-Origin: pending"))
+            self.assertTrue(any("still pending" in msg for msg in registry_issues(index, root)))
+            path.write_text(neutral.replace("Infinity-Origin:", "Infinity-Codex-Origin:"))
+            self.assertTrue(any("mixed legacy" in msg for msg in registry_issues(index, root)))
+
     def test_all_four_valid_lifecycles_are_accepted(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

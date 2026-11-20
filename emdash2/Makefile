@@ -1,5 +1,5 @@
 .RECIPEPREFIX := >
-.PHONY: check check-warnings warning-summary audit-rules examples catalog toc ci ci-tooling ci-render book-evidence book-typography book-check book-pdf book-release health watch infinity-codex-test prune-logs clean
+.PHONY: check check-warnings warning-summary audit-rules examples catalog toc ci ci-tooling ci-render book-evidence book-typography book-check book-pdf book-release health watch infinity-codex-test infinity-antigravity-test prune-logs clean
 
 check:
 # scripts/check.sh checks the active v3.2 development and v3.2 diagnostics.
@@ -41,7 +41,7 @@ ci-tooling:
 > for script in scripts/*.sh ../scripts/*.sh ../scripts/pnpmw ../scripts/emdash; do bash -n "$$script" || exit; done
 > python3 ../scripts/test_devops.py
 > python3 ../scripts/test_verification_toolchain.py
-> python3 -m unittest tests.test_infinity_codex tests.test_book_typography tests.test_book_evidence tests.test_source_toc tests.test_report_registry tests.test_check_metrics tests.test_check_registry tests.test_check_runner tests.test_staged_target tests.test_validation_artifacts tests.test_warning_summary scripts.test_lambdapi_resource_guard scripts.test_native_snake_pair_profile scripts.test_native_snake_gc_profile
+> python3 -m unittest tests.test_infinity_codex tests.test_infinity_antigravity tests.test_book_typography tests.test_book_evidence tests.test_source_toc tests.test_report_registry tests.test_check_metrics tests.test_check_registry tests.test_check_runner tests.test_staged_target tests.test_validation_artifacts tests.test_warning_summary scripts.test_lambdapi_resource_guard scripts.test_native_snake_pair_profile scripts.test_native_snake_gc_profile
 > node --test ../scripts/check-test-registration.test.mjs ../scripts/test-progress.test.mjs
 > node ../scripts/check-test-registration.mjs
 
@@ -82,6 +82,9 @@ watch:
 infinity-codex-test:
 > python3 -m json.tool ../.codex/hooks.json >/dev/null
 > python3 -m unittest tests.test_infinity_codex
+
+infinity-antigravity-test:
+> python3 -m unittest tests.test_infinity_antigravity
 
 prune-logs:
 # Manual cleanup only; this is never called by check, probes, or CI.

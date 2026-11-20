@@ -1,0 +1,6 @@
+{
+  "name": "emdash",
+  "description": "Exact algebra computations, reusable constructions and mathematical workspaces.",
+  "version": "0.1.0",
+  "author": { "name": "Emdash" }
+}

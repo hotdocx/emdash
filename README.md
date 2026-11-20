@@ -414,6 +414,9 @@ Use the smallest gate that covers a change:
 ./scripts/pnpmw run book:check           # authored book contracts
 ```
 
+Codex CLI and Antigravity CLI can work independently or review each other's
+changes. See the [agent setup and handoff guide](docs/AGENT_COLLABORATION.md).
+
 Repository workflow and authority are defined in [`AGENTS.md`](./AGENTS.md);
 formal-kernel changes also follow
 [`emdash2/AGENTS.md`](./emdash2/AGENTS.md). Renewed TypeScript work starts

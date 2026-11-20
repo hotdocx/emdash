@@ -20,6 +20,7 @@
         "toolchains/**",
         "*.md",
         "docs/**",
+        "plugins/emdash/README.md",
         "emdash2/reports/**",
         "emdash2/AGENTS.md"
       ],
@@ -67,6 +68,14 @@
         "toolchains/**",
         ".github/scripts/**",
         ".github/workflows/**",
+        ".agents/hooks.json",
+        ".codex/hooks.json",
+        "plugins/emdash/.antigravity-plugin/plugin.json",
+        "plugins/emdash/.codex-plugin/plugin.json",
+        "plugins/emdash/codex-mcp.json",
+        "plugins/emdash/mcp_config.json",
+        "plugins/emdash/scripts/start-mcp.mjs",
+        "emdash2/.gitignore",
         "emdash2/scripts/**",
         "emdash2/tests/**",
         "emdash2/checks.json",
@@ -439,6 +448,7 @@
     {
       "paths": [
         "*.md",
+        "plugins/emdash/README.md",
         "docs/**",
         "emdash2/reports/**",
         "emdash2/AGENTS.md",
@@ -570,7 +580,8 @@
     },
     {
       "paths": [
-        ".codex/**"
+        ".codex/**",
+        ".agents/hooks.json"
       ],
       "gates": [
         "tooling",
@@ -606,6 +617,11 @@
     {
       "paths": [
         ".github/scripts/**",
+        "emdash2/.gitignore",
+        "plugins/emdash/.antigravity-plugin/plugin.json",
+        "plugins/emdash/.codex-plugin/plugin.json",
+        "plugins/emdash/codex-mcp.json",
+        "plugins/emdash/mcp_config.json",
         ".gitignore"
       ],
       "gates": [

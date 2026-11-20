@@ -3,6 +3,7 @@
 .gemini/
 tmp/probes/
 tmp/ai-responses/
+tmp/ai-responses-antigravity/
 tmp/deferred-native-duality/
 *.lpo
 *.lpi

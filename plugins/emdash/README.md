@@ -1,7 +1,7 @@
 # Emdash algebra goal assistant
 
 The local runtime helps an agent compute, view and reuse mathematical data in
-ordinary files. This directory is the source of the locally installed Codex
+ordinary files. This directory is the source of the local Codex and Antigravity CLI
 plugin governed by the [living plan](../../docs/EMDASH_ALGEBRA_GOAL_ASSISTANT_PLUGIN_PLAN.md). Public distribution
 and cloud delivery are coordinated by the [release plan](../../docs/EMDASH_LOCAL_CLOUD_RELEASE_PLAN.md).
 
@@ -48,6 +48,25 @@ The current local CLI acceptance used Codex 0.158.0 and Node 24.11.1. It verifie
 real installed-plugin MCP calls from a clean unrelated directory. The Codex app
 uses the shared local plugin/MCP configuration; GUI invocation is not a separate
 qualification claim from that CLI smoke.
+
+## Local Antigravity installation
+
+From this contributor checkout, build the portable runtime, validate the
+plugin and install it in the current user's Antigravity configuration.
+
+```bash
+node packages/emdash/scripts/build-goal-runtime.mjs
+agy plugin validate ./plugins/emdash --strict
+agy plugin install "$PWD/plugins/emdash"
+agy plugin list
+```
+
+Open a fresh `agy` session and inspect `/mcp`. Antigravity exposes the
+plugin-qualified server as `emdash_emdash-local`. Its six tools use the
+same Node launcher and the same explicit absolute mathematics workspace
+as the Codex plugin. Repeat the build and install after updating the
+runtime. Recovery hooks live at the contributor repository root and work
+independently of this optional algebra plugin.
 
 ## Build and use the portable runtime
 

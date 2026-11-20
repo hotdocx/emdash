@@ -1,0 +1,145 @@
+# Codex and Antigravity in the same worktree
+
+Start either `codex` or `agy` at the Git root or inside a package. Both use
+the repository's `AGENTS.md` files. Read the nested SOP for the files in
+scope. One CLI can carry a task through design, implementation, validation
+and self-review. Install the second CLI when someone will use it.
+Each worktree must contain the hook definitions and scripts for the agents
+used there. Host plugin installation is shared across worktrees.
+
+## Hand off a design or change
+
+1. The author records the task, decision to review, worktree, branch and
+   `git rev-parse HEAD` in the existing plan or handoff message. For a dirty
+   worktree, list the affected paths, including untracked files. Record the
+   relevant patch or content hashes if editing will resume before review.
+2. The reviewer opens that worktree and reads the applicable SOP and plan.
+   For a design, check assumptions, owners, alternatives and the proposed
+   acceptance test. For an implementation, inspect `git status --short`,
+   `git diff --cached`, `git diff` and the named new files. Reproduce the
+   focused check for a disputed finding. Keep one writer for a shared file.
+3. The reviewer returns findings with file locations, evidence, any checks
+   they ran and the revision or patch they actually examined. The writer
+   records the disposition and checks for each fix. Either agent can take
+   the next editing turn. Describe a solo pass as a self-review.
+
+After Codex implements a change, open `agy --mode plan` in the same
+worktree and adapt this review request.
+
+> Review the changes to FILES against PLAN at REVISION, including the named
+> untracked files. Inspect the diff and focused test results. Return findings
+> in priority order with file locations. Leave edits to the author.
+
+For the reverse handoff, open `codex --sandbox read-only` in the worktree
+and give it the same request. For a design review, replace the diff with the
+plan section and the decision the author needs. Carry the reviewer's conclusion
+and any unresolved objection into the plan. Request another agent explicitly
+when wanted. The hooks only archive and supply recovery pointers.
+
+For a requested one-turn review, either agent can invoke its peer from the
+worktree shell. Set `review_request` to the scoped request with the actual
+paths and revision, then choose the command for the reviewer.
+
+```bash
+# Antigravity reviews a Codex design or patch
+agy --mode plan --print-timeout 3m --output-format json -p "$review_request"
+
+# Codex reviews an Antigravity design or patch
+codex exec --sandbox read-only "$review_request"
+```
+
+Inspect the returned findings and any denied actions before recording the
+review as complete. If the peer is unavailable, the author can continue
+with the normal single-agent checks.
+
+## Recover a decision
+
+| Provider | Hook definition | Worktree-local archive | Command from the Git root |
+| --- | --- | --- | --- |
+| Codex | [.codex/hooks.json](../.codex/hooks.json) | `emdash2/tmp/ai-responses/` | `python3 scripts/infinity_codex.py` |
+| Antigravity CLI | [.agents/hooks.json](../.agents/hooks.json) | `emdash2/tmp/ai-responses-antigravity/` | `python3 scripts/infinity_antigravity.py` |
+
+Append `list --limit 5`, `latest-id --session SESSION`, `resolve ID`,
+`show ID` or `verify` to either command. On a fresh installation, inspect
+`/hooks`, complete a short turn, look up its ID, and compare `show` with
+the reply. Codex requires trust for the current hook definition. Both
+adapters use the same Python standard-library archive writer, private file
+modes, SHA-256 checks, immutable responses and per-provider indexes.
+
+Use `infinity-codex:<session>:<turn>` or
+`infinity-antigravity:<conversation>:step-<index>` to cite a decision.
+Either CLI can run either reader. The prefix identifies its producer. If
+the archive is in a different worktree, run the reader there or supply
+`--archive-root PATH` before the subcommand. For handoffs across machines,
+include the decision and evidence in the plan so the recipient can review it
+without access to private history.
+
+New report plans use `Infinity-Origin` and `Infinity-Decision-Responses`.
+For a registered report, append a decision with the producer's command.
+
+```bash
+python3 scripts/infinity_antigravity.py annotate-plan --decision "$decision_id" emdash2/reports/PLAN.md
+```
+
+The first Antigravity annotation of a legacy plan converts its two
+`Infinity-Codex-*` field names. Appending a decision retains the origin and
+previous decision IDs. For root plans outside `emdash2/reports/`, put the ID
+directly in the existing decision ledger.
+
+## What the hooks capture
+
+Codex supplies the final response in its Stop payload. Its existing resume,
+compaction and prompt hooks supply recovery pointers. Google documents a
+different Stop contract, with a conversation UUID, a transcript path,
+a termination reason and idle status. [Codex hooks](https://developers.openai.com/codex/hooks)
+and [Antigravity hooks](https://antigravity.google/docs/hooks/).
+
+On the first invocation of an explicit user turn, Infinity Antigravity
+records the minimum response step and supplies pointers for both archives.
+This also covers `agy --conversation ID` resumes, which can skip
+`SessionStart`. On a successful, fully idle Stop it reads the terminal
+completed model response from that conversation's CLI transcript and saves
+its `content` exactly. The stable lookup key uses the transcript step because
+`executionNum` can return to zero on each user turn. The adapter reads up to
+16 MiB from the tail and accepts the documented `transcript.jsonl` or the
+observed `transcript_full.jsonl` in the CLI's conversation directory.
+
+Google's public hook contract describes event fields. In a fresh and a
+resumed turn on `agy` 1.5.12 (2026-11-19), the CLI reported `NO_TOOL_CALL`
+and a terminal `MODEL / PLANNER_RESPONSE / DONE` row. The adapter recognizes
+that row. If a final is missing, truncated, malformed or from an unknown format,
+check the hook stderr and the private `events.jsonl`. A duplicate Stop
+preserves the first response. Conflicting content for its ID produces a
+diagnostic. Only the final content field is copied. Prompt, reasoning and
+tool records stay in the native transcript. CLI sessions spanning other workspace roots
+are outside this capture scope. The hook regression tests run without an
+agent login.
+
+```bash
+make -C emdash2 infinity-codex-test infinity-antigravity-test
+```
+
+## CLI setup and optional tools
+
+Use `agy update` and `agy --version` for the installed release. The CLI runs
+independently of the Antigravity desktop app and standalone IDE. Install a
+desktop surface if you want its editor or graphical review interface. The
+repository adapter targets the CLI's conversation directory. [Google downloads](https://antigravity.google/download)
+and [workspace customization discovery](https://antigravity.google/docs/customization-discovery/).
+
+| Need | Antigravity entry point |
+| --- | --- |
+| Help using Antigravity | Built-in `/antigravity-guide` searches the official product guide. [Guide command](https://antigravity.google/docs/commands/antigravity-guide/) |
+| Help writing hooks, rules or plugins | Built-in `/agy-customizations` loads the customization reference. [CLI commands](https://antigravity.google/docs/cli/reference/) |
+| Look up Codex hooks or OpenAI APIs from Antigravity | Register OpenAI's public documentation server with `agy mcp add --type http openai-developer-docs https://developers.openai.com/mcp`. It allows anonymous access. [OpenAI Docs MCP](https://developers.openai.com/learn/docs-mcp) |
+| Search Google developer and Gemini API documentation | Google's `retrieving-developer-knowledge` skill and Developer Knowledge MCP server. [Official skill](https://github.com/google/skills/tree/main/skills/developers/retrieving-developer-knowledge) and [CLI connection instructions](https://developers.google.com/knowledge/mcp?tab=google-antigravity) |
+| Work with local Emdash mathematical data | Install the [Emdash plugin](../plugins/emdash/README.md#local-antigravity-installation). Both CLIs use the same algebra skill and Node MCP server. |
+
+Use the personal Antigravity MCP configuration for Google credentials and a
+quota project. The documented Google-credentials setup requires Application
+Default Credentials, the Developer Knowledge API enabled in the selected
+project, and permission to use it. In `agy`, `/mcp` reports the actual
+connection and tool list. `agy mcp list` reports configured servers. A local
+Emdash installation can run independently of Google documentation access.
+The repository's `emdash-cloud` companion uses an authenticated GetPaidX
+connection. Local recovery and peer review work without that service.

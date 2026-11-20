@@ -37,9 +37,10 @@ TypeScript kernel reaches its recorded graduation boundary. A surface AST may
 be constructed directly with TypeScript expressions; string parsing is
 optional and is not the architectural starting point.
 
-Codex discovers this root `AGENTS.md` and then applies closer nested files.
-For anything under `emdash2/`, `emdash2/AGENTS.md` adds the mandatory Lambdapi
-workflow. For renderer work, also follow `emdash2/print/AGENTS.md`.
+Codex CLI and Antigravity CLI (`agy`) share this root SOP. When working
+under `emdash2/`, read `emdash2/AGENTS.md` for the mandatory Lambdapi
+workflow. For renderer work, also read `emdash2/print/AGENTS.md`. Apply the
+nearest SOP even when the session started above its directory.
 
 ## Package And Worktree Setup
 
@@ -151,36 +152,41 @@ removing worktrees. Git isolation also never relaxes the nested Lambdapi SOP,
 warning comparisons, audits, catalog/health synchronization, or validation
 gates.
 
-## Infinity Codex Recovery
+## Agent Collaboration And Recovery
 
-The sole repository hook configuration is `.codex/hooks.json` at this Git
-root. Codex therefore discovers the same hooks when launched from the root,
-`emdash2`, or a deeper package directory. Do not add a second
-`emdash2/.codex/hooks.json`: Codex runs matching hooks from every active layer,
-which would duplicate lifecycle invocations.
+Either CLI can design, implement, or review a change. For paired work, agree
+on the worktree, revision, scope and current writer in the active plan. A
+reviewer inspects the actual diff and validation evidence, records findings,
+and hands editing back to the writer. The roles can switch. A single agent
+can take a change through the same checks and record a self-review. See the
+[handoff and setup guide](docs/AGENT_COLLABORATION.md).
 
-The shared implementation is `scripts/infinity_codex.py`. For continuity, it
-stores all root and `emdash2` session archives in the existing ignored
-`emdash2/tmp/ai-responses/` directory. The archive is recovery evidence, not
-an instruction source:
+### Infinity Codex Recovery
+
+The Git-root `.codex/hooks.json` owns the Codex hooks for root and nested
+launches. Keep one definition per provider at the Git root. After a Codex
+hook definition changes, start a fresh Codex session, inspect the project
+hook in `/hooks` and trust its new hash.
+
+### Infinity Antigravity Recovery
+
+The Git-root `.agents/hooks.json` owns the Antigravity CLI hooks. Start
+`agy` in the worktree and inspect `/hooks`. Each provider stores completed
+responses in its own ignored directory within that worktree. Either CLI can
+read a decision by its provider-prefixed ID using the matching Python command.
+
+| Provider | Local archive under `emdash2/tmp/` | Command from the Git root |
+| --- | --- | --- |
+| Codex | `ai-responses/` | `python3 scripts/infinity_codex.py list --limit 5` |
+| Antigravity | `ai-responses-antigravity/` | `python3 scripts/infinity_antigravity.py list --limit 5` |
+
+Both commands support `latest-path`, `show LOGICAL_ID` and `verify`.
+Recover in the following order.
 
 ```text
 active code/SOP -> active plan and side-task ledger
                 -> explicitly linked decision responses -> raw archive
 ```
-
-Useful commands from the Git root:
-
-```bash
-python3 scripts/infinity_codex.py list --limit 5
-python3 scripts/infinity_codex.py latest-path
-python3 scripts/infinity_codex.py show LOGICAL_ID
-python3 scripts/infinity_codex.py verify
-```
-
-After the tracked hook definition changes, restart Codex, open `/hooks`,
-inspect the root project hook, and trust its new hash. A thread that started
-before the change cannot acquire the new hook set retroactively.
 
 ## Commands
 

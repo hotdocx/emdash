@@ -5,8 +5,8 @@ Status: active repository-wide workflow for long-running implementation goals
 
 ## Purpose
 
-This workflow makes long-running, mostly unsupervised Codex `/goal`
-implementation recoverable and reviewable. It supplements `AGENTS.md` and the
+Use this workflow for long-running implementation with Codex `/goal` or an
+Antigravity CLI session working from a living plan. It supplements `AGENTS.md` and the
 task-specific plan; it never relaxes a package's authority order, safety rules,
 or validation SOP.
 
@@ -17,21 +17,20 @@ The TypeScript elaborator master plan includes a prompt that authorizes a
 narrow class: one dedicated local goal branch/worktree and local validated
 checkpoint commits there.
 
-## Infinity Codex Prerequisite
+## Recovery Before A Persistent Goal
 
-The Git-root `.codex/hooks.json` and shared `scripts/infinity_codex.py` provide
-one recovery archive for sessions launched from either the root or
-`emdash2`. Before beginning a persistent goal after a hook installation or
-change:
+After installing or changing hooks, start a fresh session with the CLI that
+will own the work. Inspect its Git-root configuration in `/hooks` and complete
+a disposable turn. For Codex, trust the current hook hash. Run `list --limit 1`
+and `verify` with the matching
+[archive command](AGENT_COLLABORATION.md#recover-a-decision). An empty archive
+passes integrity verification, so confirm the disposable response appears.
 
-1. start a new Codex session from this trusted repository;
-2. open `/hooks`, inspect the root project hook, and trust its current hash;
-3. run `python3 scripts/infinity_codex.py verify`;
-4. complete a disposable turn and confirm that `list --limit 1` finds it.
-
-A session that predates a hook change cannot acquire the new lifecycle hooks
-retroactively. The archive remains recovery evidence and never overrides
-current code, authorities, or the living plan.
+Either agent can take the next slice alone. When handing an active goal to a
+peer, record the writer, proposed reviewer, worktree, reviewed revision or
+dirty patch, checks and open decision in the existing plan. A peer can review
+a design before implementation or review a finished slice. Checkpoints and
+other Git mutations still require the original user authorization.
 
 ## Preferred Topology
 

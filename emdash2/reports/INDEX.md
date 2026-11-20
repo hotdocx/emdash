@@ -123,7 +123,10 @@ deferred. Exact status, evidence and resumption boundaries live in each owner.
 - Put intentionally unimplemented designs under `Deferred Proposals` and
   displaced predecessors under `Superseded Or Historical Plans`.
 - Every entry in those four lifecycle sections requires `Plan-ID`, dependency,
-  supersession, side-task-ledger, Infinity Codex provenance, and status fields.
+  supersession, side-task-ledger, Infinity provenance, and status fields.
+  New plans use `Infinity-Origin` and `Infinity-Decision-Responses` for
+  decisions from either agent. Existing `Infinity-Codex-*` header pairs
+  remain valid.
   Status must agree with the section, and a file may occur in only one of the
   four. `make ci` enforces these invariants.
 - Continue to distinguish current orientation, decision records, audits,

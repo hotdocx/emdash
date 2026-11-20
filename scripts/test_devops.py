@@ -33,6 +33,14 @@ class DevOpsTests(unittest.TestCase):
     def gates(self, *paths):
         return {row["gate"] for row in devops.select_gates(list(paths))["include"]}
 
+    def test_agent_hook_and_plugin_definitions_select_their_tooling_checks(self):
+        tooling = devops.contract()["gates"]["tooling"]["inputs"]
+        for path in (".agents/hooks.json", ".codex/hooks.json", "plugins/emdash/mcp_config.json",
+                     "plugins/emdash/codex-mcp.json", "plugins/emdash/.antigravity-plugin/plugin.json"):
+            with self.subTest(path=path):
+                self.assertEqual(self.gates(path), {"tooling", "docs"})
+                self.assertTrue(any(devops.matches(path, pattern) for pattern in tooling))
+
     def test_document_changes_do_not_select_semantic_or_render_aggregates(self):
         self.assertEqual(self.gates("docs/review.md", "README.md"), {"docs"})
 

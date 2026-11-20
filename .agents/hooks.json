@@ -1,0 +1,10 @@
+{
+  "infinity-antigravity": {
+    "PreInvocation": [
+      { "command": "python3 ../scripts/infinity_antigravity.py hook PreInvocation", "timeout": 30 }
+    ],
+    "Stop": [
+      { "command": "python3 ../scripts/infinity_antigravity.py hook Stop", "timeout": 30 }
+    ]
+  }
+}

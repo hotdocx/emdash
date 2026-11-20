@@ -442,7 +442,7 @@ The adjacent MCP reassessment additionally inspected
 `scripts/workspace-automations-process.ts` and the Codex Easy smoke source;
 those tests were read, not rerun.
 
-Emdash's [plugin configuration](../plugins/emdash/.mcp.json),
+Emdash's [plugin configuration](../plugins/emdash/codex-mcp.json),
 [launcher](../plugins/emdash/scripts/start-mcp.mjs) and
 [command catalog](../src/v3_2/algebra_goal_commands.ts) establish its actual local
 Node/STDIO behavior and current bounded workflow tools. Node can run in either

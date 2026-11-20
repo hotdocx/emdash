@@ -17,8 +17,6 @@ REQUIRED_FIELDS = [
     "Depends-On",
     "Supersedes",
     "Side-Task-Ledger",
-    "Infinity-Codex-Origin",
-    "Infinity-Codex-Decision-Responses",
     "Status",
 ]
 
@@ -57,6 +55,8 @@ def header_fields(path: Path) -> dict[str, str]:
     fields: dict[str, str] = {}
     current: str | None = None
     for line in lines:
+        if re.match(r"^(?:#{2,6}[ \t]|`{3,}|~{3,})", line):
+            break
         match = re.match(r"^([A-Za-z][A-Za-z-]*):\s*(.*)$", line)
         if match is not None:
             current = match.group(1)
@@ -117,12 +117,17 @@ def registry_issues(index_text: str, reports_root: Path) -> list[str]:
                 continue
 
             fields = header_fields(path)
-            for field in REQUIRED_FIELDS:
+            provenance = "Infinity"
+            if any(key in fields for key in ("Infinity-Codex-Origin", "Infinity-Codex-Decision-Responses")):
+                if "Infinity-Origin" in fields or "Infinity-Decision-Responses" in fields:
+                    issues.append(f"{display}: mixed legacy and neutral Infinity headers")
+                provenance = "Infinity-Codex"
+            for field in [*REQUIRED_FIELDS, f"{provenance}-Origin", f"{provenance}-Decision-Responses"]:
                 value = fields.get(field)
                 if not value:
                     issues.append(f"{display}: missing {field}")
                     continue
-                if field.startswith("Infinity-Codex") and value == "pending":
+                if field.startswith("Infinity-") and value == "pending":
                     issues.append(f"{display}: {field} is still pending")
 
             status = fields.get("Status")

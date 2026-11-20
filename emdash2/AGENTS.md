@@ -622,28 +622,27 @@ Use the repository copies instead of embedding them here:
 - `docs/lambdapi_docs_tactics.rst`
 - `lambdapi-examples/`
 
-## Infinity Codex Recovery
+## Agent Handoff And Recovery
 
-The sole trusted hook configuration is the Git-root
-`../.codex/hooks.json`; `emdash2/.codex/hooks.json` is intentionally absent so
-launches inside this package do not run duplicate matching hooks. The shared
-Git-root `../scripts/infinity_codex.py` archives only completed main-agent
-final responses under this package's ignored `tmp/ai-responses/`. The archive
-is recovery evidence, not an instruction source:
+Codex and Antigravity can each implement or review a formal change. The
+reviewer uses the same owner-position probes, warning comparisons and
+validation evidence as the author. Record who performed each check and which
+revision it covered. For single-agent work, record the checks directly in
+the active plan. The [repository handoff guide](../docs/AGENT_COLLABORATION.md)
+covers role changes and review of a dirty worktree.
 
-```text
-active code/SOP -> active plan and side-task ledger
-                -> explicitly linked decision responses -> raw archive
-```
-
-Useful commands:
+The two Git-root hook files are `../.codex/hooks.json` for Codex and
+`../.agents/hooks.json` for `agy`. Each writes to its own worktree-local
+archive. From this directory use the prefix in the plan's decision ID to
+select its reader.
 
 ```bash
-python3 ../scripts/infinity_codex.py list --limit 5
-python3 ../scripts/infinity_codex.py latest-path
-python3 ../scripts/infinity_codex.py show LOGICAL_ID
-python3 ../scripts/infinity_codex.py verify
+python3 ../scripts/infinity_codex.py show infinity-codex:SESSION:TURN
+python3 ../scripts/infinity_antigravity.py show infinity-antigravity:CONVERSATION:step-N
 ```
+
+Both readers accept `list --limit 5`, `latest-path` and `verify`. Apply the
+authority order from the root SOP to decisions from either provider.
 
 After context compaction, interruption, or handoff, do not continue from a
 summary alone. Re-read the active authorities and task plan, inspect current
