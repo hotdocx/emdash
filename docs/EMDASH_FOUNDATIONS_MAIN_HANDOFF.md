@@ -7,6 +7,10 @@ Previous local main: `1c54971f982f0bb2eb7f371ae9c3b31701376dd9` (the October fou
 
 `~/emdash1` fast-forwarded to `b30eae64` on `main`. The subsequent checkout
 verification records evidence for the same mathematical and executable sources.
+The later merge `776927cf` integrated the Homd communication and canonical
+notation on local main. It changed documentation. For the decisions leading
+to the face-indexed scope, the original higher-cell control and the
+confluence worktree boundary, see the [nerve retrospective](EMDASH_NATIVE_NERVE_RETROSPECTIVE_2026-11-20.md).
 
 Start new worktrees from local `main`. The native entry exports the semicubical
 and augmented semisimplicial comparisons at arbitrary internal dimension. Both

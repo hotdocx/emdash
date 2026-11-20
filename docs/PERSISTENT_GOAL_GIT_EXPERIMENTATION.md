@@ -121,6 +121,16 @@ test it at its owning position and in the first real consumer. For kernel
 rules, compare warnings and complete the audits/catalog/health workflow
 required by `emdash2/AGENTS.md`.
 
+When reporting progress, name the user-visible deliverable that advanced,
+the first outstanding consumer and what the last check actually observed.
+If successive local fixes leave that consumer failing, compare the old
+baseline and the actual varying input before proposing more rules. An
+explicitly chosen generic structural law belongs at its owner, with its
+assumption recorded. A smaller milestone should name its independent
+checks, deferred work and recovery point. Record that disposition once
+in the owning plan or audit and link it from the other plans.
+[Native nerve retrospective](EMDASH_NATIVE_NERVE_RETROSPECTIVE_2026-11-20.md)
+
 If an experiment invalidates the plan, revise the plan. Do not preserve a
 failed architecture merely because it was previously scheduled.
 

@@ -74,6 +74,12 @@ the archive is in a different worktree, run the reader there or supply
 include the decision and evidence in the plan so the recipient can review it
 without access to private history.
 
+For a retrospective, identify a range by session and turn IDs. The Codex
+archive contains completed final responses. A native rollout can also
+locate visible user and commentary messages. Check the physical files
+against the index when counts differ. The [post-0331 example](EMDASH_NATIVE_NERVE_RETROSPECTIVE_2026-11-20.md#coverage-and-local-replay)
+shows two distinct finals with the same printed sequence number.
+
 New report plans use `Infinity-Origin` and `Infinity-Decision-Responses`.
 For a registered report, append a decision with the producer's command.
 

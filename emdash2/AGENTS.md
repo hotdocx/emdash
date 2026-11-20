@@ -213,165 +213,75 @@ receipts. Book architecture and claim identity remain at their existing owners.
 
 ## Avoid Hung Typechecks
 
-For any repository Lambdapi task, distinguish import cost, type formation,
-construction and the first real consumer before changing formal interfaces.
-Preserve exact source/dependency versions, flags, resource limits, runtime
-parameters and logs. A constructor passing does not qualify its projections
-or an end-to-end consumer; separate historical failures need separate checks.
+Run each checker through the [resource guard](scripts/lambdapi_resource_guard.sh)
+using the repository check, probe or metrics runner. The default is one
+checker at a time, 90 seconds, 2 GiB address space per process, 64 MiB per
+file and no core dumps. On this workstation the user-systemd scope also
+caps memory across descendants and disables swap. The `prlimit` fallback
+enforces per-process limits only. Keep subject reduction enabled. In a
+staged build, guard each checker invocation individually. Preserve these
+protections for alternative checker binaries and resource experiments.
 
-For an allocation failure, one useful control is:
+1. **Locate the cost.** Pin source, imports, checker, flags, resource
+   backend and runtime settings. Time import alone, type formation,
+   construction and the first real consumer on matched inputs. Use
+   `--too-long=0.5`, scoped profiling or a warning-enabled probe to identify
+   the expensive owner. Inspect rewrite patterns and unification as well as
+   proof terms. Record wall and CPU time, allocation traffic, live heap
+   and peak RSS separately. On a timeout, record the last observed command.
+   Attribute it to a rewrite loop or transient host load only with supporting
+   measurements. Repeat the timed-out run when a new hypothesis or control
+   can distinguish causes.
+2. **Change one runtime variable.** For allocation, a useful control on
+   OCaml 5.4 is `OCAMLRUNPARAM=o=20,v=1024`. Here `o` lowers
+   `space_overhead` from its default 120, collecting eligible blocks more
+   often at a possible CPU cost. `v=1024` reports exit statistics.
+   `allocated_words` measures traffic and `top_heap_words` is a heap
+   size in runtime words. Check the installed `gc.mli` and `ocamlrun.1`
+   when the runtime changes. Record effective `OCAMLRUNPARAM` or
+   `CAMLRUNPARAM`, including wrapper defaults.
+3. **Select a measured limit.** Target-specific increases are authorized
+   (2026-09-26 for action profiles, repository-wide 2026-10-16, cumulative
+   library deadlines reaffirmed 2026-10-23). For a time increase keep the
+   existing memory cap. Before a memory increase inspect available memory
+   and competing workloads. Leave headroom for the editor, agents and
+   other work. Keep host power settings and unrelated processes intact.
+   The explicit maxima are `EMDASH_LP_TIMEOUT=3600s` and
+   `EMDASH_LP_MEMORY_MIB=8192`. Use the smallest justified increase and
+   record its reason, exact inputs and outcome. Treat slow individual
+   constructions as engineering issues even when the cumulative gate
+   eventually passes. An extension of the supported ceilings needs its
+   own bounded tooling validation.
+4. **Report the scope that actually passed.** Record the process exit,
+   failed or unreached observations, and the resource receipt. In the
+   nerve investigation an unchanged 82-input map-admission probe failed
+   at 4 GiB and passed at 6 GiB. Its proof-body obligation and the
+   605-input coupled run were separate. [Statement and carrier audit](audits/native_nerve_foundations/native_sigma_statement/README.md)
 
-```bash
-OCAMLRUNPARAM=o=20,v=1024 EMDASH_LAMBDAPI_WARNINGS=1 \
-  scripts/probe.sh path/to/affected.lp
-```
-
-The installed OCaml 5.4 `gc.mli` documents default `space_overhead=120`:
-a smaller value collects unreachable major-heap blocks more eagerly, at a
-possible CPU cost. `ocamlrun.1` maps this field to `o`; `v=1024` reports exit
-GC statistics and can be omitted for routine checks. Verify the installed
-runtime documentation when versions change. `allocated_words` is allocation
-traffic, while `top_heap_words` is heap size in runtime words, not process
-RSS or total address space. Measure time as well as memory.
-
-This command changes collection frequency, not checker logic, proof terms,
-rewrite/unification rules, chosen inverses, opacity or the memory ceiling.
-Keep it scoped and log the effective `OCAMLRUNPARAM`/`CAMLRUNPARAM`, including
-wrapper defaults; do not reuse performance evidence across different runtime
-settings. GC tuning cannot guarantee success for excessive live data,
-nontermination or invalid types. After a success, check the actual required
-consumer. Measured, target-specific limit adjustments do not require separate
-user authorization (user direction, 2026-10-16). Keep the normal defaults and
-the serialization/file/deadline/no-swap restrictions; no unbounded fallback is
-permitted. Select the smallest useful adjustment within the guard's supported
-bounds and record its reason, exact source/dependency hashes, flags, runtime
-settings, limits and outcome in the active plan and execution receipt.
-
-Memory containment protects the editor, Codex and other host processes; a
-longer deadline is diagnostic headroom, not a performance qualification.
-Retain the current memory cap for a time-only experiment. Before increasing
-memory, inspect available host memory and competing workloads, leaving ample
-headroom for those processes. If that headroom is unavailable, do not launch
-the larger-memory experiment. A configured ceiling is not a recommended
-allocation. Do not disable the guard, swap restriction or subject reduction,
-change host power settings, or terminate unrelated processes to obtain a pass.
-
-Treat unexpectedly slow foundational checks as implementation diagnostics:
-first separate unchanged import cost, the changed owner and its real consumer;
-compare with the pinned pre-change source under the same runtime settings.
-Use command timing (for example `--too-long=0.5`), scoped checker profiling,
-GC statistics and process measurements to locate the cost. Distinguish wall
-time, CPU time, allocation traffic, live heap and RSS; do not infer a rewrite
-loop or a host fault from a timeout alone. Review reducible LHS patterns,
-redundant strictness rules and expensive normalization before broad redesign.
-Do not keep repeating an unchanged timed-out check without a new hypothesis
-or measurement. A raised deadline does not make a slow core acceptably usable.
-
-The 2026-09-15 native snake and earlier combined pair/certificate constructor
-replays demonstrate this technique at 2GiB without changing their source.
-Their exact scope and measurements live in the native snake/model plans;
-they do not establish that all old endpoint or inverse-projection failures
-are fixed. This procedure is repository-wide, not specific to those goals.
-
-Interactive probes now run through `scripts/lambdapi_resource_guard.sh`:
-one checker at a time, 2 GiB address space per process by default, 64 MiB per
-file, no core dumps and a hard deadline (90 seconds by default). On this workstation its
-user-systemd scope additionally limits aggregate test/descendant memory to
-the chosen limit (2 GiB by default) and disables swap. The `prlimit` fallback is per-process only. Do not
-bypass this guard for expensive normalization experiments or alternate
-checker binaries. Apply it to each command in a staged gate, not to the
-whole multi-target gate; resource exhaustion is not a mathematical
-counterexample. The active homology plan records the motivating global OOM
-events and requires serial, memory-bounded compiler experiments too.
-
-The guard accepts an explicit `EMDASH_LP_TIMEOUT`
-up to 3600 seconds, while retaining the 90-second default and the existing
-file/serial restrictions. Use an increased limit only for a measured
-target, recording the reason, exact limit and result in its living plan.
-The original native-universality use was complete bounded model adoption with
-its second connecting/reuse pass. A time increase does not resolve a memory
-failure or qualify an incomplete computation. Longer probes use the existing
-`EMDASH_PROBE_TIMEOUT` override; do not bypass the guard or subject reduction.
-
-Measured target-specific memory increases follow the headroom procedure above.
-`scripts/check_native_snake_pairs.sh` retains the measured
-6 GiB/180s base profile for its registered pair/certificate owners and
-reviewer. Exact `targetProfileOverrides` in `checks.json` can select a separately
-measured profile without changing that wrapper's target membership; the
-action-profile integration's pair owner now uses 8 GiB/300s. Keep the normal
-guard, serial lock, file/core limits and no-swap
-scope; record resource measurements and do not turn this into a global
-default increase. Guard/profile tests exercise the bounds without allocating
-large heaps.
-
-For cumulative library validation, the user reaffirmed on 2026-10-23 that
-the total duration has no special mathematical significance and may increase
-as needed. The 3600-second ceiling is bounded headroom for that aggregate;
-individual-command timings and allocation remain separate usability evidence.
-Keep named profiles and memory limits unchanged unless separately justified.
-This is not a policy adjustment to transient host load.
-The 2026-10-25 foundations aggregate completed 518 library owners before its
-1800-second deadline, with continuing CPU-active progress and no typing failure.
-The measured whole-library scope justifies the tested 3600-second explicit
-ceiling. This changes neither the 90-second default nor any named profile,
-memory cap, file limit, subject-reduction requirement or no-swap/serial guard.
-
-The action-profile integration goal first received standing authorization for
-measured memory/timeout increases on 2026-09-26. The repository-wide procedure
-above now applies without further approval questions. Keep the 2 GiB/90-second normal
-defaults and use explicit target-specific profiles, recording reasons,
-measurements and remaining limitations in the integration plan. Preserve
-subject reduction, the serial lock, file/core limits and no-swap scopes.
-Use the existing guard's supported limits where sufficient; a necessary guard
-extension must remain bounded and receive its own validation.
-After measured allocation failures at 6 GiB with both `o=20` and `o=5`, this
-goal extended the supported explicit `EMDASH_LP_MEMORY_MIB` ceiling to 8192.
-The 2048 default and existing native 6144 profiles remain unchanged. This
-ceiling is supported by the guard, runner and registry; it does not select
-8 GiB for other targets automatically.
-
-For Node 24.11.1 here, isolated `node --test` workers do not inherit V8 heap
-flags supplied only on the command line. Pass those limits through
-`NODE_OPTIONS` and verify the worker's `v8.getHeapStatistics().heap_size_limit`.
-Check this inside an actual test worker; do not infer its heap limit from
-launcher arguments. The OS guard remains independently enforced.
-For large proof–CAS fixtures, compile only the affected TypeScript dependency
-tree and run its JavaScript output before comparing heap measurements. A
-resident ts-node/compiler changes that footprint: the consolidation LES run
-exhausted 512MiB under ts-node, while unchanged compiled JS passed at the
-same V8/OS limits. This is a runner change, not a proof or unfolding change;
-record both the compiler inputs and the actual worker flags.
-
-Early-development hangs can signal rewrite/unification trouble. Keep
-every Lambdapi invocation bounded by its recorded per-target deadline.
-The central diagnostics and several focused consumers now have measured green
-runs near 60 seconds, so the former 60-second distinction between probes and
-registered checks can produce false failures. A healthy focused check still
-returns immediately; the larger ceiling does not authorize unnecessary broad
-or aggregate runs.
+Use the supported entry points from `emdash2`:
 
 ```bash
-EMDASH_TYPECHECK_TIMEOUT=90s make check
-timeout 90s lambdapi check emdash3_2.lp
+OCAMLRUNPARAM=o=20,v=1024 EMDASH_LAMBDAPI_WARNINGS=1 scripts/probe.sh tmp/probes/name.lp
+EMDASH_LAMBDAPI_FLAGS='--debug=u' scripts/probe.sh tmp/probes/name.lp
 EMDASH_LAMBDAPI_WARNINGS=1 EMDASH_TYPECHECK_TIMEOUT=90s make check
 ```
 
-`scripts/check.sh`, `scripts/check_examples.sh`, `scripts/probe.sh`,
-`scripts/check_warning_summary.sh`, and `scripts/check_metrics.py` all default
-to 90 seconds per Lambdapi target. Resumable health evidence still requires
-exact checked-content and environment identity, including the timeout. An
-additive registered-file extension may reuse only the predecessor file subset
-whose paths and bytes rehash to its recorded snapshot under the same
-environment; every newly registered target must check fresh.
+`EMDASH_PROBE_TIMEOUT` overrides probe duration. The registry owns named
+profiles and exact target overrides, including the native-snake pair
+recipe. Keep defaults and unrelated profiles intact. Health reuse requires
+the recorded environment (including timeout) and unchanged input bytes.
+An additive extension reuses only the rehashed predecessor subset and must
+check the new targets. The 518-owner partial run at 1800 seconds and the
+6 GiB action-profile experiments explain the current explicit ceilings.
+[Aggregate history](../docs/EMDASH_STRICT_FUNCTOR_DUALITY_FOLLOWUP_LEDGER_HISTORY_THROUGH_2026-10-27.md)
+and [memory qualification](../docs/EMDASH_ACTION_PROFILE_RESOURCE_QUALIFICATION.md).
 
-All check/probe/metrics scripts append `EMDASH_LAMBDAPI_FLAGS`, for example:
-
-```bash
-EMDASH_LAMBDAPI_FLAGS='--debug=u' scripts/probe.sh tmp/probes/name.lp
-```
-
-If a quiet run times out or hides the interaction, rerun the smallest target
-with warnings enabled before rejecting the proposed rule.
+For Node 24.11.1 proof–CAS experiments, pass worker heap limits through
+`NODE_OPTIONS` and verify `v8.getHeapStatistics().heap_size_limit` inside
+an actual `node --test` worker. For heap comparisons compile the affected
+TypeScript dependency tree and run its JS output. Record compiler inputs
+and worker flags. A resident ts-node/compiler can change the outcome under
+the same V8 and OS limits. [LES measurements](../docs/TYPESCRIPT_EMDASH_CATEGORICAL_CORE_CONSOLIDATION_LEDGER.md)
 
 Source-generating Python helpers are authoring/replay tools, not proof
 checkers. Preserve their small inputs, unique insertion/replacement guards,
@@ -443,8 +353,6 @@ Git for retired implementations, rather than an ignored alternative library.
   compiled signatures; the [cache audit](audits/native_nerve_foundations/mvp_cache_serialization/README.md)
   records the reproducer and explicit-type repair. Keep the usual inferred-slot
   `_` convention on LHS patterns; this correction does not strengthen them.
-- Validate a `unif_rule` with typed `eq_refl`; `assert t ≡ u` tests conversion
-  and does not exercise proof-time unification.
 - Unification rules are experimental and not reliably transitive. Prefer two
   rigid heads or a stable intermediary by default. This is not a blanket
   impossibility claim for variable-sided rules: the exact terminal-uniqueness
@@ -494,6 +402,11 @@ Git for retired implementations, rather than an ignored alternative library.
 - Distinguish derived definitions, declared structural constructors,
   proof-time agreements and runtime reductions. Do not describe a newly
   supplied whole contract as a theorem derived from earlier beta rules.
+- For reconstruction, vary the original higher input while holding its
+  boundary fixed. Compare the target action with an independently computed
+  image and keep a changed-input negative control. Inspect both heads of
+  a passing identity test to catch two reductions to the same source
+  projection. [Native reconstruction review](../docs/EMDASH_NATIVE_NERVE_COMPUTATIONAL_REASSESSMENT.md)
 
 ## Generic Owners And Higher Structure
 
@@ -586,16 +499,12 @@ Git for retired implementations, rather than an ignored alternative library.
 
 ## Long-Running Cross-Layer Experiments
 
-The active cross-layer TypeScript systematic-transfer plan is
-`../docs/TYPESCRIPT_ELABORATOR_V3_2_SCALE_QUALIFICATION_PLAN.md`. The
-reviewed outer-LF/directed continuation is recorded in
-`../docs/TYPESCRIPT_ELABORATOR_V3_2_DTT_LF_CONTINUATION_PLAN.md`, and the
-completed exact-profile history remains in
-`../docs/TYPESCRIPT_ELABORATOR_V3_2_MASTER_PLAN.md`. Their Git workflow is
-`../docs/PERSISTENT_GOAL_GIT_EXPERIMENTATION.md`. These root documents may
-schedule or record a Lambdapi experiment, but they do not outrank the active
-kernel authorities or relax this file's owner-position, warning,
-subject-reduction, audit, catalog, health, example, and CI requirements.
+For a TypeScript-facing task use the [elaborator handoff](../docs/TYPESCRIPT_ELABORATOR_V3_2_HANDOFF.md)
+to find the current profile, its source pins and its owning plan. The
+scale ledger records architecture history and deferred bulk transfer.
+Follow the [persistent-goal workflow](../docs/PERSISTENT_GOAL_GIT_EXPERIMENTATION.md)
+when applicable. Every native experiment retains this SOP's owner-position,
+warning, subject-reduction, audit, catalog, health and CI requirements.
 
 A missing TypeScript elaboration route is a consumer signal, not automatic
 authority for a new kernel rewrite. First determine whether the gap belongs in

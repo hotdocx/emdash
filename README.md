@@ -108,10 +108,12 @@ naturality requires its actual profile or a justified named computation. Fixed-b
 Gray cubes and an internal Nat-recursive decoder then reach native cubical
 levels. Dimensions one
 through three, the selected `I tensor_R I` direction, four square edges, six
-cube faces, and arbitrary-variable-dimension recursion are checked. Source
-functoriality and the packaged groupoidification adjunction, the mirror Gray
-closure, tensor coherence, inverse decoding, and full Gray monoidality remain
-explicit boundaries.
+cube faces, and arbitrary-variable-dimension recursion are checked. This is
+the earlier positive Gray decoder. The installed face-indexed nerve comparison
+now has actual inverse data and both inverse laws on the selected biclosed
+profile. Source functoriality and the packaged groupoidification adjunction,
+general tensor coherence and full Gray monoidality are separate questions.
+[Whole native and geometric nerves](emdash2/reports/EMDASH_FOUNDATIONS.md#whole-native-and-geometric-face-indexed-nerves)
 
 An internal semisimplicial substrate now complements that local cell calculus:
 computing face codes form an augmented injective simplex category; iterated
@@ -138,9 +140,11 @@ and the top dependent filler without a parallel simplex record. The
 dimension-four acceptance level is also active: it derives another whole
 `PathOut` action, exposes tetrahedral faces through 0234, and deliberately
 retains the final 1234/top-filler frame so the later internal code carries
-recursive readable endpoint views. Degeneracies,
-generic-dimensional horns/Kan filling, and the whole mapping-category/
-displayed-cell comparison remain future work.
+recursive readable endpoint views. Degeneracies and generic-dimensional
+horns/Kan filling remain open. The full displayed-cell comparison for this
+flagged construction has its own scope. The installed augmented
+semisimplicial comparison uses the whole face-indexed coefficient families
+described in [Foundations](emdash2/reports/EMDASH_FOUNDATIONS.md#whole-native-and-geometric-face-indexed-nerves).
 
 That finite pattern now has an internal code. Codes are intrinsically indexed
 by their decoded category: zero is indexed by `C`, and a successor at flag

@@ -1651,6 +1651,10 @@ ambient-functor-valued decoder, not yet a whole functor from
 `SemiDeltaPlus_cat` to `Cat_cat` and not generic strict-profile evidence:
 identity and composition comparisons remain scoped join-uniqueness work.
 
+For the installed comparison between geometric and native nerves, the
+coefficient family uses the augmented face index, including zero vertices.
+Its notation and mapping profile are given [with the cubical comparison below](#whole-face-indexed-comparisons).
+
 For the recursive target-dependent reading, use
 
 ```text
@@ -3961,6 +3965,19 @@ The immediate boundary
 of an `n`-cube is the recursive `2n`-entry family with the new `L/R` pair first
 and all older faces star-lifted afterward. Degeneracy, connection, reversal,
 permutation, and Kan-composition notation remains unselected.
+
+### Whole face-indexed comparisons
+
+The `N□(C)` above is the earlier native face functor into `Cat_cat`. For
+the whole comparison, Foundations writes `N□geom, N□native` and
+`NΔgeom, NΔnative`. Each coefficient functor has type `Cat_cart → Cart(J,Cat_cart)`,
+where `Cart(A,B) = Functor_cart_cat(A,B)`. Use
+`J = Op_cat(SemiCubePlus_cat)` for cubical dimension and
+`J = Op_cat(SemiDeltaPlus_cat)` for simplex vertex count.
+At coefficient `C`, `N□native` evaluates to `semicubical_nerve_func C`.
+The inverse evidence lives in the ordinary `Functor_cat` of these
+coefficient functors. Both indices here contain face maps. The selected
+core assumptions and exact owners are in [Foundations](EMDASH_FOUNDATIONS.md#whole-native-and-geometric-face-indexed-nerves).
 
 ## Future Substitution Syntax
 

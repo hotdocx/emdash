@@ -98,8 +98,7 @@ def recovery_context(root: Path, payload: dict[str, Any]) -> str:
         f"- Optional Antigravity archive index: {ANTIGRAVITY.archive_root() / 'INDEX.md'}",
         f"- Active kernel report map: {EMDASH2_ROOT / 'reports' / 'INDEX.md'}",
         f"- Kernel recovery SOP: {EMDASH2_ROOT / 'AGENTS.md'} (Agent Handoff And Recovery)",
-        f"- TypeScript elaborator plan: {GIT_ROOT / 'docs' / 'TYPESCRIPT_ELABORATOR_V3_2_MASTER_PLAN.md'}",
-        f"- Infinity Codex design: {EMDASH2_ROOT / 'reports' / 'REPORT_EMDASH_INFINITY_CODEX_IMPLEMENTATION_PLAN_2026-06-23.md'}",
+        f"- TypeScript profile handoff: {GIT_ROOT / 'docs' / 'TYPESCRIPT_ELABORATOR_V3_2_HANDOFF.md'}",
     ]
     session_dir = find_session_dir(root, session_id) if session_id else None
     if session_dir is not None:

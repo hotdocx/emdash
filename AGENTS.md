@@ -245,42 +245,13 @@ Print and book workspace, from the root:
 ./scripts/pnpmw run book:render
 ```
 
-The repository-wide gate is `./scripts/pnpmw run check:all`. Keep every
-Lambdapi invocation bounded as required by the nested SOP: 90 seconds and
-2 GiB by default. Measured, target-specific resource adjustments do not need
-separate user approval (user direction, 2026-10-16). The guard supports explicit
-limits up to 3600 seconds and 8 GiB; select only what the measured target needs,
-record the reason and outcome, and keep defaults unchanged. Memory increases
-require available host headroom for the editor, Codex and other workloads;
-a time extension alone keeps the memory cap unchanged. Preserve serial
-execution, file limits, subject reduction and no-swap containment. Trace slow
-core checks as potential implementation problems, rather than treating a
-larger deadline as an adequate performance result. The separate proportional-
-validation policy still forbids unnecessary aggregates.
-
-For a cumulative formal-library aggregate, the user explicitly reaffirmed on
-2026-10-23 that its total deadline can increase as needed. The 3600-second
-ceiling supplies bounded aggregate headroom; it does not change the 90-second
-default, any named profile, or a memory limit. Do not attribute a timeout to
-transient host load without evidence or change tooling to compensate for load.
-The 2026-10-25 foundations check reached 1800 seconds after 518 completed
-library owners without a typing failure. Its measured cumulative scope
-motivated the tested 3600-second explicit ceiling; memory limits, defaults and
-named profiles were not increased. A timeout remains a timeout, and slow
-individual constructions still require their own performance review.
-
-For the action-profile integration goal, the user explicitly authorized any
-needed measured memory/timeout increases on 2026-09-26, without further
-approval requests. Keep normal defaults unchanged, use explicit per-target
-profiles, and record the reason and measurements in its living plan. Preserve
-subject reduction, serial execution, file limits and the no-swap policy.
-Its measured normalization replay required extending the supported explicit
-memory ceiling to 8 GiB; defaults and existing named profiles remain unchanged.
-
-For Lambdapi allocation failures or timeouts, follow the repository-wide
-[resource/GC procedure in the Lambdapi SOP](emdash2/AGENTS.md#avoid-hung-typechecks).
-Keep runtime profiles explicit and distinguish them from changes to formal
-computation. This does not change the default memory limit or authorize broad checks.
+The repository-wide gate is `./scripts/pnpmw run check:all`. Keep Lambdapi
+serial and bounded. The defaults are 90 seconds and 2 GiB. The user has
+authorized measured, target-specific increases (including cumulative
+library checks) up to the supported 3600 seconds and 8 GiB. Check host
+headroom before increasing memory. Preserve subject reduction, file limits
+and no-swap containment. The nested SOP owns diagnosis, exact-input receipts
+and profile selection. [Resource and GC procedure](emdash2/AGENTS.md#avoid-hung-typechecks)
 
 ## Change And Validation Rules
 

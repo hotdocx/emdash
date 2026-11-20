@@ -204,10 +204,12 @@ class InfinityCodexTests(unittest.TestCase):
             context,
         )
         self.assertIn(
-            f"TypeScript elaborator plan: "
-            f"{GIT_ROOT / 'docs' / 'TYPESCRIPT_ELABORATOR_V3_2_MASTER_PLAN.md'}",
+            f"TypeScript profile handoff: "
+            f"{GIT_ROOT / 'docs' / 'TYPESCRIPT_ELABORATOR_V3_2_HANDOFF.md'}",
             context,
         )
+        self.assertNotIn("TYPESCRIPT_ELABORATOR_V3_2_MASTER_PLAN.md", context)
+        self.assertNotIn("REPORT_EMDASH_INFINITY_CODEX_IMPLEMENTATION_PLAN", context)
         self.assertIn("Latest archived final for this session:", context)
         self.assertIn("Latest archived final globally:", context)
         self.assertIn("Recent finals for this session:", context)

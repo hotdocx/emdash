@@ -2422,10 +2422,12 @@ coordinate-swapped interchanger. The existing
 immediate-frame family gives four edges and six faces at dimensions two and
 three and remains variable-dimensional.
 
-This is object-level semantic adequacy, not a full equivalence between Gray
-mapping categories and native cubical levels. Tensor action in parameters,
-unit/associativity/symmetry data, inverse decoding, degeneracies, connections,
-and Kan structure remain separate future consumers.
+This earlier decoder qualifies the object-level reading. The later
+`emdash3_2_native_nerve_mvp.lp` entry supplies both whole inverse laws and
+Cartesian coefficient action for the selected face-indexed comparison,
+using the declared reconstruction and biclosure interfaces. Broader tensor
+coherence, degeneracies, connections and Kan structure remain open.
+[Whole native and geometric nerves](EMDASH_FOUNDATIONS.md#whole-native-and-geometric-face-indexed-nerves)
 
 Section 17 contains generic Sigma/Pi introduction/evaluation, constant
 sections, ordinary structural logic, generic functor hom-action, section

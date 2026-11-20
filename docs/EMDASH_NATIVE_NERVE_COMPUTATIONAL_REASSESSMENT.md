@@ -1,7 +1,7 @@
 # Native nerve computational reassessment
 
 Date: 2026-11-16
-Status: bounded review and active continuation decision
+Status: design decisions and source-specific checks behind the installed face-indexed MVP. The [main handoff](EMDASH_FOUNDATIONS_MAIN_HANDOFF.md) owns current qualification and deferred work.
 Initial review checkpoint: `02b66635`; runtime parent: `5cc7ce9c`; selected continuation: native eta, biclosed and coherent terminal-join core
 Owner: [consolidated goal](EMDASH_STRICT_FUNCTOR_DUALITY_FOUNDATIONS_PLAN.md)
 
