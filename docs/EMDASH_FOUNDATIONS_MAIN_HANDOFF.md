@@ -11,6 +11,8 @@ The later merge `776927cf` integrated the Homd communication and canonical
 notation on local main. It changed documentation. For the decisions leading
 to the face-indexed scope, the original higher-cell control and the
 confluence worktree boundary, see the [nerve retrospective](EMDASH_NATIVE_NERVE_RETROSPECTIVE_2026-11-20.md).
+For the remaining repository checks, the [phase two handoff](EMDASH_REPOSITORY_READINESS_PHASE_2_HANDOFF.md)
+records the phase-one checkpoint, resource measurements and restart commands.
 
 Start new worktrees from local `main`. The native entry exports the semicubical
 and augmented semisimplicial comparisons at arbitrary internal dimension. Both

@@ -25,6 +25,7 @@ For a fresh math thread, read the [repository guidance](AGENTS.md) and the
 consumer in the checkout you will edit. The [main handoff](docs/EMDASH_FOUNDATIONS_MAIN_HANDOFF.md)
 gives the checker setup, the qualified face-indexed nerve entry and the
 deferred proofs for a later resumption.
+For continuing the maintenance review, start with the [phase two handoff](docs/EMDASH_REPOSITORY_READINESS_PHASE_2_HANDOFF.md).
 
 The long-term product direction is an **open-source, AI-native, cloud-capable
 scientific computing system in the TypeScript ecosystem**, with integrated
