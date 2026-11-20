@@ -2867,6 +2867,7 @@
     "emdash3_2.lp": "native-nerve-core",
     "examples/native_nerve_mvp_qualification.lp": "native-nerve-mvp",
     "emdash3_2_one_cat_terminal_adjunction_families.lp": "action-profile-3g-90s",
+    "emdash3_2_one_cat_terminal_adjunction_family_observations.lp": "action-profile-3g-90s",
     "emdash3_2_one_cat_homology_family_comparison.lp": "foundations-3g-180s",
     "emdash3_2_one_cat_kernel_cokernel_transposes.lp": "action-profile-2g-90s",
     "examples/one_cat_kernel_cokernel_transposes.lp": "action-profile-2g-90s"

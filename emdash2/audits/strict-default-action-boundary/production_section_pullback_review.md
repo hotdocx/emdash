@@ -80,8 +80,8 @@ lambda_(Eval o FF)(p,u)
   = Eval_y,1(lambda_FF(p,u)).
 ```
 
-The source and target of Eval_y,1 are the transported FF[x](u) and
-FF[y](R[p](u)). The input lambda_FF is the existing intrinsically extracted
+The source and target of Eval_y,1 are the transported `FF[x](u)` and
+`FF[y](R[p](u))`. The input lambda_FF is the existing intrinsically extracted
 cell; it is retained as data, not replaced by identity or assumed invertible.
 This is a concrete general-FF consumer. It does not yet qualify composition
 of two arbitrary lax displayed maps.

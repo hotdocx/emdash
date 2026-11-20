@@ -31,7 +31,7 @@ Hom_(Sigma E)((x,u),(y,v)) → Op(Sigma(homd_(id_E,x,u,y,v))).
 ```
 
 The dependent-Hom family on the right is indexed by Hom_K(x,y)ᵒᵖ, and its
-fibre at p is Hom_E[y](E[p](u),v). The outer opposite reverses the base
+fibre at p is `Hom_E[y](E[p](u),v)`. The outer opposite reverses the base
 direction but also reverses fibre arrows; there is no compensating fibre
 duality in that rule.
 

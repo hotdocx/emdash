@@ -59,7 +59,7 @@ This rejects the unchanged arbitrary-lax Theta contract. It is an external
 finite diagnostic, not a model or consistency certificate for the full kernel.
 
 For the actual conventional-lax eta input, its canonical internal action is
-Theta[x,y](f)=eta[y]∘F[f]. Strict functor action and the selected pre/right
+`Theta[x,y](f)=eta[y]∘F[f]`. Strict functor action and the selected pre/right
 convention make the x comparison strict. The diagnostic also checks a
 canonical case with m=b: the outer comparison is identity while a→b remains
 noninvertible. This distinction preserves the intended lax eta input.

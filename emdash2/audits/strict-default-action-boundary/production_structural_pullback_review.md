@@ -75,7 +75,7 @@ operational equality or create another duality operation.
 
 The first concrete consumer is the source type of recursive Sigma base
 change. With I_A=Hom_A(x,y), I_K=Hom_K(Fx,Fy), and
-H(f)=Hom_E[Fy](E[f](u),v), its positive presentation uses
+`H(f)=Hom_E[Fy](E[f](u),v)`, its positive presentation uses
 
 ```text
 O_fib(H) : O(I_K) -> Cat_cart

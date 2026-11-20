@@ -6,7 +6,9 @@ import argparse
 from contextlib import contextmanager
 import os
 from pathlib import Path
+import shutil
 import sys
+from tempfile import TemporaryDirectory
 
 if __package__:
     from .check_registry import ROOT, input_hashes, load_registry, profile_for, source_dependencies
@@ -84,14 +86,59 @@ def check_registered_stage(target: Path, package_root: Path, *, compile_object: 
     return 0
 
 
+def check_fresh_targets(targets: list[Path], *, compile_object: bool, compile_first: Path | None = None,
+                        formal_root: Path = ROOT) -> int:
+    """Check registered targets in one temporary package containing only their source inputs."""
+    registry = load_registry(formal_root)
+    registered = set(registry["core"] + registry["reviewers"])
+    if not targets or any(str(target) not in registered for target in targets):
+        raise ValueError("fresh checks require exact registered targets")
+    snapshot = input_hashes(targets, formal_root)
+    if compile_first is not None and (
+        str(compile_first) not in registered or str(compile_first) not in snapshot or compile_first in targets
+    ):
+        raise ValueError("--compile-first must name a registered dependency of the selected targets")
+    with TemporaryDirectory(prefix="emdash-registered-") as directory:
+        stage = Path(directory)
+        for relative in snapshot:
+            destination = stage / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(formal_root / relative, destination)
+        if input_hashes(targets, stage) != snapshot:
+            raise ValueError("source inputs changed while preparing the fresh package")
+        if compile_first is not None:
+            code = check_registered_stage(compile_first, stage, compile_object=True, formal_root=formal_root)
+            if code:
+                return code
+        for target in dict.fromkeys(targets):
+            code = check_registered_stage(target, stage, compile_object=compile_object, formal_root=formal_root)
+            if code:
+                return code
+        if input_hashes(targets, formal_root) != snapshot or input_hashes(targets, stage) != snapshot:
+            print("registered or staged inputs changed during the fresh check", file=sys.stderr)
+            return 74
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--package-root", type=Path, default=Path.cwd())
-    parser.add_argument("--compile", action="store_true")
-    parser.add_argument("target", type=Path)
+    package = parser.add_mutually_exclusive_group()
+    package.add_argument("--package-root", type=Path)
+    package.add_argument("--fresh", action="store_true", help="stage the selected source closure without cached objects")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--compile", action="store_true")
+    mode.add_argument("--compile-first", type=Path, metavar="OWNER",
+                      help="in a fresh package compile this dependency before checking the selected sources")
+    parser.add_argument("targets", type=Path, nargs="+")
     args = parser.parse_args()
     try:
-        return check_registered_stage(args.target, args.package_root,
+        if args.fresh:
+            return check_fresh_targets(args.targets, compile_object=args.compile, compile_first=args.compile_first)
+        if args.compile_first is not None:
+            parser.error("--compile-first requires --fresh")
+        if len(args.targets) != 1:
+            parser.error("select one target in an existing package, or use --fresh")
+        return check_registered_stage(args.targets[0], args.package_root or Path.cwd(),
                                       compile_object=args.compile)
     except (OSError, ValueError) as error:
         parser.exit(2, f"staged check rejected: {error}\n")

@@ -26,7 +26,9 @@ now provides an inexpensive Python DevOps branch:
 ```
 
 Use the appropriate relative or absolute path to `scripts/emdash` when outside
-the Git root. `doctor` reads prerequisites; it does not install packages.
+the Git root. The mathematical commands load dependencies from that checkout.
+Relative run files and workspace paths resolve from the caller's directory.
+`doctor` reports local prerequisites.
 `--formal` compares the installed checker/compiler and dependency versions with
 the verification manifest. Exploratory environments can still run explicit
 checks, but their evidence keeps its actual tool identity.
@@ -124,6 +126,16 @@ exception merely by sharing a filename. The action-profile integration ledger
 records the measurements behind its registered overrides.
 
 Staged compiled-parent recipes retain their source-copy and explicit target order.
+`python3 emdash2/scripts/check_staged_target.py --fresh --compile TARGET`
+creates a temporary package with only the registered source closure. It
+compiles parents serially at their own bounded settings and can take several
+registered targets sharing that package. The checkout's compiled files stay
+in their original location. This matters on a cold checkout: in November
+2026 the core alone took 143 seconds under its reviewed 180-second profile.
+An ordinary reviewer's 90-second cap can expire before its assertions.
+The formal smoke gate compiles the arrow-diagram owner and its parents
+once in the same fresh package, then checks the original three reviewer
+sources. Each checker invocation retains its registered settings.
 `scripts/check_staged_target.py` verifies the complete source/package closure
 against the registered workspace before selecting a measured profile. It
 prepares missing parents in local import order, applies each parent's own
@@ -134,6 +146,15 @@ whole group. Group timings cover prerequisites and must not be read as individua
 target measurements. TypeScript export helpers also use the guard. Opt-in
 conformance test files execute serially, with their existing individual checker
 deadlines and a separate 600-second outer suite deadline.
+
+The terminal adjunction family observations owner uses its parent's existing
+3 GiB / 90 s profile. On November 20 its 100-input staged compilation
+exhausted 2 GiB with both default GC and `o=20,v=1024`. With the same
+inputs, flags, checker and GC setting, 3 GiB passed in 24.856 s at
+2,010,880 KiB peak child RSS. The input snapshot was
+`60e9521c06bcf5099a87c7ec59f53281092f1b00f209fa253c9cee1d1f548431`.
+The matched GC receipts are `20261120T105047Z-052eae38030145a4b637d7e41c1d8f2c`
+and `20261120T105152Z-93c59f77f6e2489b884e7f900a6a669c`.
 
 New source/group receipts and raw logs are in ignored
 `emdash2/logs/check-runs/`. Content-addressed input blobs are in
@@ -172,6 +193,14 @@ policy also require full qualification. It calls the gate selector and retains r
 gate failed, was cancelled or was missing. Maintainers can make this named check
 required through repository rulesets; no remote ruleset change is made by this
 implementation.
+
+To inspect a manual gate, use `./scripts/emdash dev check --gate NAME --explain`.
+For a full-tree document check, including in a clean checkout, use
+`./scripts/emdash dev check --gate docs --base 0000000000000000000000000000000000000000`.
+Gates receive the exact selected paths through a temporary JSON file. The
+Actions matrix carries a compact explanation for large change sets. The plan
+log retains the paths. Documentation checks inspect authored links and ignore
+fenced code examples, including indented examples in lists.
 
 Documentation-only changes select document hygiene. Formal source/toolchain
 changes select the full formal and relevant conformance gates. Changes to shared

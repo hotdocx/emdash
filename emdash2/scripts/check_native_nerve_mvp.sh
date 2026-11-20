@@ -43,7 +43,6 @@ trap cleanup EXIT
 cp lambdapi.pkg ./*.lp "$stage_root/"
 cp examples/*.lp "$stage_root/examples/"
 cd "$stage_root"
-# The pinned checker accepts the core but asserts while serializing its .lpo.
-# Source checking already qualifies this complete closure within the named
-# profile; it retains subject reduction and does not rely on cached objects.
+# This gate qualifies the source-only closure. Compiled-core loading has its
+# own qualification; keeping this package free of objects exercises both paths separately.
 python3 "$formal_root/scripts/check_staged_target.py" "$target"

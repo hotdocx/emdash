@@ -20,9 +20,11 @@ and total dualities are distinguished explicitly. The
 [current Foundations account](./emdash2/reports/EMDASH_FOUNDATIONS.md) gives
 the actual types and computational boundaries.
 
-For new parallel worktrees, the [migrated-foundations handoff](./docs/EMDASH_FOUNDATIONS_MAIN_HANDOFF.md)
-records the local main baseline, reproducible checker patch, auxiliary-source
-inventory, and unfinished frontend/native integration boundaries.
+For a fresh math thread, read the [repository guidance](AGENTS.md) and the
+[native SOP](emdash2/AGENTS.md), then locate the declaration and its first
+consumer in the checkout you will edit. The [main handoff](docs/EMDASH_FOUNDATIONS_MAIN_HANDOFF.md)
+gives the checker setup, the qualified face-indexed nerve entry and the
+deferred proofs for a later resumption.
 
 The long-term product direction is an **open-source, AI-native, cloud-capable
 scientific computing system in the TypeScript ecosystem**, with integrated
@@ -207,13 +209,14 @@ of global metatheory.
 
 ## Read And Review
 
-Start with the concise
+The checked-in overview is
 [*Functorial Type Theory: An Executable Architecture for Directed Dependency*](./docs/emdash3_2.pdf)
-overview, then continue to the current development edition of
+(0.4.2-dev). The checked-in edition of
 [*Functorial Type Theory: Univalent Foundations for Mathematics*](./docs/emdash-book.pdf)
-(`0.9.2-dev`;
-[earlier archived book record and DOI](https://doi.org/10.5281/zenodo.21544186),
-[assembled Markdown](./docs/emdash-book.md)).
+is 0.10.2-dev, also available as [assembled Markdown](./docs/emdash-book.md).
+The local draft sources are book 0.11.0-dev and overview 0.5.0-dev and
+include the face-indexed comparisons. [Draft handoff](docs/EMDASH_FOUNDATIONS_MAIN_HANDOFF.md)
+· [Earlier archived book and DOI](https://doi.org/10.5281/zenodo.21544186)
 The active mathematical source is
 [`emdash2/emdash3_2.lp`](./emdash2/emdash3_2.lp), together with its one-way
 extension modules under `emdash2/`. The maintained code repository is

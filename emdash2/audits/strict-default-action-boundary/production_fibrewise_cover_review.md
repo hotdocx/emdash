@@ -8,7 +8,7 @@ Evidence: [verification](production_fibrewise_cover_verification.json)
 
 The original fibrewise dependent sum now reads both families in Cat_cart.
 Its constructor, fibre value, base-arrow computation and whole first
-projection are unchanged. In particular transport retains E[p](e) and the
+projection are unchanged. In particular transport retains `E[p](e)` and the
 actual D-action along the canonical Sigma transport arrow. The displayed
 projection keeps its ambient Functord type.
 

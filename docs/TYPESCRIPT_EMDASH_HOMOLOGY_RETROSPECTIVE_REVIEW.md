@@ -293,7 +293,8 @@ The reviewed end of Došen's *Cut Elimination in Categories*, §§6.8–6.10,
 explicitly discusses additional difficulties when adjunctions interact.
 One cannot infer a normalization theorem for their combination from the
 individual triangle laws. The local text is
-[/home/user1/dosen-book/kosta-dosen-book-cut-elimination-in-categories.txt](/home/user1/dosen-book/kosta-dosen-book-cut-elimination-in-categories.txt).
+`kosta-dosen-book-cut-elimination-in-categories.txt` in the optional Došen
+collection. [Local resource index](../emdash2/research/LOCAL_RESOURCES.md)
 Petrić–Zekić's [coherence theorem](https://arxiv.org/abs/2001.09736v4),
 §§5 and 7, concerns structural closed/biproduct arrows and has a proper-object
 restriction in the symmetric-monoidal-closed case. It does not supply

@@ -756,11 +756,11 @@ strict fibre transformations.
 
 > **Formal status — research boundary.** The forward owner and its projection
 > ladder are implemented. The
-> [Pi/Sigma profile audit](../../audits/pi_sigma_section_profile/README.md)
+> [Pi/Sigma profile audit](https://github.com/hotdocx/emdash/blob/bc37e5fc68e92db58dbd9a8bc65a907e1fa938c0/emdash2/audits/pi_sigma_section_profile/README.md)
 > records the removal of a legacy whole-category identification while
 > preserving the forward construction and path-induction computations.
-> Frontend adaptation and final integration remain open;
-> neither whole equivalence nor an unrestricted inverse is claimed here.
+> The explicit forward-map frontend repair passed its focused native and
+> TypeScript checks. Broader integration remains open.
 
 ### The WalkingEnd Rule Package
 

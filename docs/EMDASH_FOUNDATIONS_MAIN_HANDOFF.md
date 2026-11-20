@@ -44,25 +44,36 @@ also passed the registered MVP check on all 275 source inputs with its own
 locally built checker in 710.552 s. Root typechecking passed. Three focused
 frontend suites passed 22 tests with four optional skips.
 
-## Starting from the fast-forwarded main
+<a id="starting-from-the-fast-forwarded-main"></a>
+## Start a fresh math thread
 
-For a fresh checkout use `./scripts/bootstrap-worktree.sh` to install its own
-pnpm link graph. For formal work, build and verify the repository-pinned
-batch checker. The patch and its expected input/output hashes are in
-[the verification manifest](../toolchains/verification.json). The standard
-MVP check uses a fresh source package and the repository guard.
+Start from the actual branch, revision and local changes in the chosen
+worktree. Read the [native SOP](../emdash2/AGENTS.md) and use the
+[report index](../emdash2/reports/INDEX.md) to locate the mathematical owner
+and its first consumer. For a fresh checkout bootstrap its own pnpm link
+graph. For formal work, build and verify the [pinned batch checker](../toolchains/verification.json).
 
 ```bash
 ./scripts/bootstrap-worktree.sh
+./scripts/emdash dev doctor --formal
 python3 scripts/verification-toolchain.py build-batch
 python3 scripts/verification-toolchain.py verify-batch
-python3 emdash2/scripts/check_registry.py
-PATH="$(python3 scripts/verification-toolchain.py batch-path):$PATH" \
-  bash emdash2/scripts/check_native_nerve_mvp.sh
 ```
 
-The setup and validation commands serve different tasks. An unrelated feature
-can use its own focused checks. The [TypeScript handoff](TYPESCRIPT_ELABORATOR_V3_2_HANDOFF.md)
+For a registered reviewer in a cold checkout, stage the source closure and
+compile each missing parent at its own reviewed profile. The following example
+checks terminal reindexing. Substitute the actual reviewer for the task.
+
+```bash
+batch_bin=$(python3 scripts/verification-toolchain.py batch-path)
+PATH="$batch_bin:$PATH" python3 emdash2/scripts/check_staged_target.py \
+  --fresh --compile examples/prof_reindex_terminal_normalization.lp
+```
+
+For the entire face-indexed nerve export, use
+`PATH="$batch_bin:$PATH" bash emdash2/scripts/check_native_nerve_mvp.sh`.
+That qualifier checks its full dependency closure from source. The
+[TypeScript handoff](TYPESCRIPT_ELABORATOR_V3_2_HANDOFF.md)
 identifies the frontend profiles that have transferred. The root hook, toolchain
 builder, resource guard, LP target registry, native sources, book/article
 sources and the correspondence draft `emdash2/tmp/EMAIL.md` all travel in Git.

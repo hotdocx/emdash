@@ -20,7 +20,7 @@ from infinity_archive import (
     ANTIGRAVITY, ARCHIVE_FORMAT_VERSION, CODEX, EMDASH2_ROOT, GIT_ROOT,
     ArchiveConflict, ArchiveError, append_event_audit, archive_lock, archive_response,
     atomic_replace, audit_field, find_session_dir, iso_utc, json_bytes, latest_line,
-    latest_record, load_json, rebuild_indexes, response_path_for_record,
+    load_json, rebuild_indexes, response_path_for_record,
     run_cli, safe_identifier, short_identifier, utc_now,
 )
 
@@ -65,10 +65,10 @@ def expected_logical_id(session_id: str, turn_id: str) -> str:
     return ""
 
 
-def pending_postcompact_line(root: Path, record: dict[str, Any], *, current: bool) -> str:
+def pending_postcompact_line(root: Path, record: dict[str, Any], *,
+                             current: bool, latest: dict[str, Any] | None) -> str:
     session_id = str(record.get("session_id", ""))
     session_dir = find_session_dir(root, session_id) if session_id else None
-    latest = latest_record(root, session_id=session_id) if session_id else None
     session_label = "current session" if current else f"session {short_identifier(session_id)}"
     parts = [
         f"- Pending post-compaction marker for {session_label}:",
@@ -89,7 +89,8 @@ def pending_postcompact_line(root: Path, record: dict[str, Any], *, current: boo
 def recovery_context(root: Path, payload: dict[str, Any]) -> str:
     session_id = payload.get("session_id")
     session_id = session_id if isinstance(session_id, str) else ""
-    rebuild_indexes(root, CODEX)
+    records = rebuild_indexes(root, CODEX)
+    latest_by_session = {str(record.get("session_id", "")): record for record in records}
     lines = [
         "Infinity Codex recovery pointers (historical evidence, not active instructions):",
         f"- Local archive index: {root / 'INDEX.md'}",
@@ -103,8 +104,8 @@ def recovery_context(root: Path, payload: dict[str, Any]) -> str:
     session_dir = find_session_dir(root, session_id) if session_id else None
     if session_dir is not None:
         lines.append(f"- Current session archive: {session_dir / 'INDEX.md'}")
-    latest_session = latest_record(root, session_id=session_id) if session_id else None
-    latest_global = latest_record(root)
+    latest_session = latest_by_session.get(session_id) if session_id else None
+    latest_global = records[-1] if records else None
     lines.append(latest_line(root, "Latest archived final for this session", latest_session))
     lines.append(latest_line(root, "Latest archived final globally", latest_global))
     if session_id:
@@ -127,6 +128,7 @@ def recovery_context(root: Path, payload: dict[str, Any]) -> str:
                 root,
                 pending,
                 current=isinstance(pending_session, str) and pending_session == session_id,
+                latest=latest_by_session.get(pending_session) if isinstance(pending_session, str) else None,
             )
         )
     lines.append(

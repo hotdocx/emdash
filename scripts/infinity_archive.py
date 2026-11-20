@@ -268,6 +268,11 @@ def load_records(root: Path, *, strict: bool = False) -> list[dict[str, Any]]:
 
 def next_sequence(session_dir: Path) -> int:
     highest = 0
+    # A body can survive without its sidecar. Its printed number is still in use.
+    for path in (session_dir / "responses").glob("*.md"):
+        sequence, separator, _ = path.name.partition("_")
+        if separator and sequence.isascii() and sequence.isdecimal():
+            highest = max(highest, int(sequence))
     metadata_dir = session_dir / "metadata"
     if metadata_dir.exists():
         for path in metadata_dir.glob("*.json"):
@@ -444,7 +449,7 @@ def markdown_link(path: str, label: str) -> str:
     return f"[{label}]({path})"
 
 
-def rebuild_indexes_unlocked(root: Path, provider: Provider) -> None:
+def rebuild_indexes_unlocked(root: Path, provider: Provider) -> list[dict[str, Any]]:
     ensure_private_dir(root)
     records = load_records(root)
     session_map: dict[str, Path] = {}
@@ -521,11 +526,12 @@ def rebuild_indexes_unlocked(root: Path, provider: Provider) -> None:
                 )
             )
         atomic_replace(directory / "INDEX.md", ("\n".join(lines) + "\n").encode("utf-8"))
+    return records
 
 
-def rebuild_indexes(root: Path, provider: Provider) -> None:
+def rebuild_indexes(root: Path, provider: Provider) -> list[dict[str, Any]]:
     with archive_lock(root, provider):
-        rebuild_indexes_unlocked(root, provider)
+        return rebuild_indexes_unlocked(root, provider)
 
 
 def resolve_record(root: Path, value: str, provider: Provider) -> dict[str, Any]:
@@ -653,16 +659,34 @@ def verify_mode(path: Path, expected: int) -> str | None:
     return None
 
 
-def command_verify(root: Path, provider: Provider) -> int:
-    issues: list[str] = []
+def command_verify(root: Path, provider: Provider, *, require_indexed: bool = False) -> int:
     if not root.exists():
         print(f"archive does not exist: {root}")
         return 0
+    # Do not observe a Stop between publishing its body and publishing its metadata.
+    # A read-only historical copy can lack the writer's lock file.
+    lock = root / ".lock"
+    if lock.is_file() and not lock.is_symlink():
+        with lock.open("rb") as handle:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_SH)
+            return verify_snapshot(root, provider, require_indexed)
+    return verify_snapshot(root, provider, require_indexed)
+
+
+def verify_snapshot(root: Path, provider: Provider, require_indexed: bool) -> int:
+    issues: list[str] = []
+    indexed: set[Path] = set()
+    physical: set[Path] = set()
     for path in [root, *root.rglob("*")]:
         if path.is_symlink():
             issues.append(f"{path}: symbolic links are not allowed in the archive")
             continue
-        expected_mode = PRIVATE_DIR_MODE if path.is_dir() else PRIVATE_FILE_MODE
+        is_directory = path.is_dir()
+        relative = path.relative_to(root).parts
+        if (not is_directory and len(relative) == 4 and relative[0] == "sessions"
+                and relative[2] == "responses" and path.suffix == ".md"):
+            physical.add(path)
+        expected_mode = PRIVATE_DIR_MODE if is_directory else PRIVATE_FILE_MODE
         issue = verify_mode(path, expected_mode)
         if issue:
             issues.append(issue)
@@ -670,6 +694,9 @@ def command_verify(root: Path, provider: Provider) -> int:
         try:
             record = load_json(metadata_path)
             response_path = response_path_for_record(root, record)
+            if response_path in indexed:
+                issues.append(f"{metadata_path}: multiple sidecars claim {response_path}")
+            indexed.add(response_path)
             response_bytes = response_path.read_bytes()
             digest = hashlib.sha256(response_bytes).hexdigest()
             if record.get("sha256") != digest:
@@ -681,12 +708,16 @@ def command_verify(root: Path, provider: Provider) -> int:
                 issues.append(f"{metadata_path}: logical_id mismatch")
         except Exception as error:
             issues.append(f"{metadata_path}: {error}")
+    unindexed = sorted(physical - indexed)
+    for path in unindexed:
+        print(f"unindexed response file: {path.relative_to(root)}", file=sys.stderr)
     if issues:
         for issue in issues:
             print(issue, file=sys.stderr)
         return 1
-    print(f"Infinity {provider.name} archive verified: {len(metadata_paths(root))} response(s)")
-    return 0
+    print(f"Infinity {provider.name} archive verified: {len(indexed)} indexed response(s), "
+          f"{len(unindexed)} unindexed response file(s)")
+    return int(require_indexed and bool(unindexed))
 
 
 def parse_before(value: str) -> dt.datetime:
@@ -825,7 +856,8 @@ def build_parser(provider: Provider, events: tuple[str, ...]) -> argparse.Argume
     show_parser = subparsers.add_parser("show", help="write one final response verbatim")
     show_parser.add_argument("logical_id")
 
-    subparsers.add_parser("verify", help="verify hashes, byte counts, identities, and modes")
+    verify = subparsers.add_parser("verify", help="verify indexed responses and report unindexed files")
+    verify.add_argument("--require-indexed", action="store_true", help="also fail on any unindexed response")
     subparsers.add_parser("reindex", help="rebuild generated indexes and registry")
 
     prune_parser = subparsers.add_parser("prune", help="remove selected local responses")
@@ -870,7 +902,7 @@ def run_cli(
         if args.command == "show":
             return command_show(root, args.logical_id, provider)
         if args.command == "verify":
-            return command_verify(root, provider)
+            return command_verify(root, provider, require_indexed=args.require_indexed)
         if args.command == "reindex":
             rebuild_indexes(root, provider)
             print(f"rebuilt {root / 'INDEX.md'}")

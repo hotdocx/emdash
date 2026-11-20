@@ -54,7 +54,7 @@ lambda_(GG o FF)(p,u)
 
 This retains the first extracted cell as actual input to the second
 intrinsic action. The further equality with
-GG[y][lambda_FF(p,u)] o lambda_GG(p,FF[x](u)) is still to be qualified from
+`GG[y][lambda_FF(p,u)] o lambda_GG(p,FF[x](u))` is still to be qualified from
 the intrinsic action's fibre-variable naturality. It is not claimed as an
 already checked expansion here.
 

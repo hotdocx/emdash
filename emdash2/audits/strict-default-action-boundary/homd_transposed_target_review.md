@@ -92,7 +92,7 @@ admitted to the strict displayed-map classifier.
 
 The whole pre/right x-action is defined by fixed postcomposition with the
 x′-component after E₁(x,x′). At p:x→x′ it sends u to the section at
-(x′,E[p](u)). The actual target-family action on the canonical section
+`(x′,E[p](u))`. The actual target-family action on the canonical section
 computes to the same object value. This is not a claim that the entire
 two boundary functors agree or that the extracted comparison is identity.
 
@@ -142,7 +142,7 @@ h_E(x,u) ∘ ιFF : S_D(x).
 ```
 
 That defined section view computes through y/v/f to
-Hom_E[y](E[f](u),FF[y](v)), without any strict-naturality equation for FF.
+`Hom_E[y](E[f](u),FF[y](v))`, without any strict-naturality equation for FF.
 Identity strict FF also recovers the identity section directly after root
 x/u projection. The literal lower projections of the raw relative root
 are not separately claimed to normalize all the way to this leaf: the

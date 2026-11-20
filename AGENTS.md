@@ -92,8 +92,9 @@ Before nontrivial edits:
    `workspace:check`, typecheck/lint as relevant, and the nearest focused
    tests; for plan or documentation work inspect the exact diff and run only
    its owning document checks;
-5. run `EMDASH_TYPECHECK_TIMEOUT=90s make -C emdash2 check` when the proposed
-   elaborator target depends on current kernel names or computation.
+5. run `make -C emdash2 check` when the proposed elaborator target depends
+   on current kernel names or computation. Let the registry select reviewed
+   per-target deadlines, including the core's cold-source profile.
 
 The complete root aggregate is not a routine pre-edit baseline:
 

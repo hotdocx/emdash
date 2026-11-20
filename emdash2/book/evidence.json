@@ -5162,7 +5162,7 @@
     },
     "CAT-DEPENDENT-HOM": {
       "status": "checked",
-      "statement": "For admitted families, the identity Homd root has a whole Q-valued section and direct x/u/y/v/f projections. Its defined extension accepts general lax FF and computes Hom(E[f](u),FF[y](v)); no whole equality of the index category with a Cartesian presheaf category is asserted.",
+      "statement": "For admitted families, the identity Homd root has a whole Q-valued section and direct x/u/y/v/f projections. Its defined extension accepts general lax FF and computes `Hom(E[f](u),FF[y](v))`; no whole equality of the index category with a Cartesian presheaf category is asserted.",
       "owners": [
         {
           "file": "emdash3_2.lp",

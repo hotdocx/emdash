@@ -11,6 +11,8 @@
       ],
       "inputs": [
         "AGENTS.md",
+        ".cursorrules",
+        ".rgignore",
         "package.json",
         "pnpm-lock.yaml",
         "pnpm-workspace.yaml",
@@ -200,20 +202,12 @@
       "commands": [
         [
           "python3",
-          "emdash2/scripts/run_lambdapi.py",
-          "--quiet",
-          "examples/arrow_diagram_families.lp"
-        ],
-        [
-          "python3",
-          "emdash2/scripts/run_lambdapi.py",
-          "--quiet",
-          "examples/prof_reindex_terminal_normalization.lp"
-        ],
-        [
-          "python3",
-          "emdash2/scripts/run_lambdapi.py",
-          "--quiet",
+          "emdash2/scripts/check_staged_target.py",
+          "--fresh",
+          "--compile-first",
+          "emdash3_2_arrow_diagram_families.lp",
+          "examples/arrow_diagram_families.lp",
+          "examples/prof_reindex_terminal_normalization.lp",
           "examples/freyd_native_snake_pair_exactness.lp"
         ]
       ],
@@ -448,6 +442,8 @@
     {
       "paths": [
         "*.md",
+        ".cursorrules",
+        ".rgignore",
         "plugins/emdash/README.md",
         "docs/**",
         "emdash2/reports/**",

@@ -563,7 +563,7 @@ worktree, initialize the shared pnpm workspace:
 Run bounded formal checks from this directory:
 
 ```bash
-EMDASH_TYPECHECK_TIMEOUT=90s make check
+make check
 make examples
 make ci
 ```
@@ -615,9 +615,11 @@ join-built ordinals, and iterated outgoing paths construct canonical dependent
 simplexes in variable dimension while preserving the exact
 mapping-category and degeneracy boundaries.
 
-Chapter 30 adds selected Cartesian and indexed structures. In local edition
-0.9.2-dev, Chapters 12, 30 and 31 explain whole Hom-data extraction and ordinary
-Adjunction introduction, primary terminal-family universality, Γ and the
+In local book draft 0.11.0-dev, chapters 28 and 29 also give the whole
+face-indexed comparisons and their structural assumptions. Chapter 30 adds
+selected Cartesian and indexed structures. Chapters 12, 30 and 31 explain
+whole Hom-data extraction and ordinary Adjunction introduction, primary
+terminal-family universality, Γ and the
 whole family/global H comparison, native K/Q/H/δ, the general snake and
 its LES comparison, and both nonsplit displayed certificates. The higher
 terminality review records the profile-dependent refinement boundary.

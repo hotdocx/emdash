@@ -2019,7 +2019,7 @@ implementation may now resume; the review authorizes nothing beyond it.
 The corrected-v8 implementation is
 [`src/v3_2/pathind_fixed_source_transfer.ts`](../src/v3_2/pathind_fixed_source_transfer.ts),
 with focused qualification in
-[`tests/v3_2_pathind_fixed_source_transfer_tests.ts`](../tests/v3_2/pathind_fixed_source_transfer_tests.ts).
+[`tests/v3_2_pathind_fixed_source_transfer_tests.ts`](../tests/v3_2_pathind_fixed_source_transfer_tests.ts).
 Semantic checkpoint `a361dc3` freezes those exact implementation, test, and
 completion-ledger bytes.
 It reuses the whole qualified 1B predecessor and adds exactly five opaque
@@ -2103,7 +2103,7 @@ bounded proposal and separate review before implementation.
 The non-authorizing proposal is
 [`src/v3_2/pathind_internalized_proposal.ts`](../src/v3_2/pathind_internalized_proposal.ts),
 with focused immutability, drift, provider, staging, and non-export checks in
-[`tests/v3_2_pathind_internalized_proposal_tests.ts`](../tests/v3_2/pathind_internalized_proposal_tests.ts).
+[`tests/v3_2_pathind_internalized_proposal_tests.ts`](../tests/v3_2_pathind_internalized_proposal_tests.ts).
 It pins the completed 1C semantic/ledger checkpoints `a361dc3`/`033dbb8`, the
 unchanged active source/check digests, and the original trust-boundary audit.
 It installs no declaration, rule, Core owner, checker behavior, syntax, or
@@ -2190,7 +2190,7 @@ standing unattended delegation, the separate immutable review in
 [`src/v3_2/pathind_internalized_review.ts`](../src/v3_2/pathind_internalized_review.ts)
 approves decision `D-TS-EMDASH-PATHIND-INTERNALIZED-001` exactly as proposed,
 with later human supersession. Focused review tests are in
-[`tests/v3_2_pathind_internalized_review_tests.ts`](../tests/v3_2/pathind_internalized_review_tests.ts).
+[`tests/v3_2_pathind_internalized_review_tests.ts`](../tests/v3_2_pathind_internalized_review_tests.ts).
 
 The review authorizes only root-local implementation of four opaque owners,
 four runtime projections, zero proof rules, and ten transparent definitions
@@ -2382,7 +2382,7 @@ versus
 Corrected non-authorizing proposal v3 is
 [`src/v3_2/pathind_internalized_proposal_v3.ts`](../src/v3_2/pathind_internalized_proposal_v3.ts),
 with focused tests in
-[`tests/v3_2_pathind_internalized_proposal_v3_tests.ts`](../tests/v3_2/pathind_internalized_proposal_v3_tests.ts).
+[`tests/v3_2_pathind_internalized_proposal_v3_tests.ts`](../tests/v3_2_pathind_internalized_proposal_v3_tests.ts).
 It replaces v2's order-two support fusion one-for-one with the exact stable
 post-prefix form above. The boundary remains **4/5/0/10**: four opaque owners,
 four active mathematical projections, one derived presentation-support rule,
@@ -2420,7 +2420,7 @@ checkpoint `5a1d635`, with SHA-256
 The separate immutable review candidate is
 [`src/v3_2/pathind_internalized_review_v3.ts`](../src/v3_2/pathind_internalized_review_v3.ts),
 with focused tests in
-[`tests/v3_2_pathind_internalized_review_v3_tests.ts`](../tests/v3_2/pathind_internalized_review_v3_tests.ts).
+[`tests/v3_2_pathind_internalized_review_v3_tests.ts`](../tests/v3_2_pathind_internalized_review_v3_tests.ts).
 It authorizes only the exact one-for-one post-prefix replacement under the
 user's standing unattended delegation, with later human supersession. It
 explicitly denies retention of the v2 pre-prefix rule, any sixth runtime rule,
@@ -2518,7 +2518,7 @@ checkpoint `001a899`, with SHA-256
 The separate immutable review is
 [`src/v3_2/pathind_internalized_review_v4.ts`](../src/v3_2/pathind_internalized_review_v4.ts),
 with focused tests in
-[`tests/v3_2/pathind_internalized_review_v4_tests.ts`](../tests/v3_2/pathind_internalized_review_v4_tests.ts).
+[`tests/v3_2/pathind_internalized_review_v4_tests.ts`](../tests/v3_2_pathind_internalized_review_v4_tests.ts).
 It authorizes exactly four owners, four mathematical projections, the two
 non-mathematical support fusions, zero proof rules, and ten definitions. It
 denies a seventh runtime rule, generic category collapse, proof integration,
@@ -2748,7 +2748,7 @@ profile.
 The frozen proposal is
 [`src/v3_2/pathout_transitivity_proposal.ts`](../src/v3_2/pathout_transitivity_proposal.ts),
 with focused drift and policy tests in
-[`tests/v3_2_pathout_transitivity_proposal_tests.ts`](../tests/v3_2/pathout_transitivity_proposal_tests.ts).
+[`tests/v3_2_pathout_transitivity_proposal_tests.ts`](../tests/v3_2_pathout_transitivity_proposal_tests.ts).
 It selects exact **0/0/0/5** implementation: zero trusted declarations, zero
 runtime rules, zero proof rules, and five checked transparent definitions,
 linked through ordinary free-declaration references at comparison limit 512.
@@ -2792,7 +2792,7 @@ and does not authorize its own implementation. It is frozen at checkpoint
 The separate immutable review is
 [`src/v3_2/pathout_transitivity_review.ts`](../src/v3_2/pathout_transitivity_review.ts),
 with focused tests in
-[`tests/v3_2/pathout_transitivity_review_tests.ts`](../tests/v3_2/pathout_transitivity_review_tests.ts).
+[`tests/v3_2/pathout_transitivity_review_tests.ts`](../tests/v3_2_pathout_transitivity_review_tests.ts).
 Under the user's standing unattended delegation, with later human
 supersession, it approves only that exact proposal checkpoint and digest. Its
 authorization copies the complete proposal boundary and permits only five
@@ -2905,7 +2905,7 @@ barrel. Its synchronized artifact, tests, and plan are checkpointed at
 The separate immutable review is
 [`src/v3_2/pathout_transitivity_review_v2.ts`](../src/v3_2/pathout_transitivity_review_v2.ts),
 with focused tests in
-[`tests/v3_2_pathout_transitivity_review_v2_tests.ts`](../tests/v3_2/pathout_transitivity_review_v2_tests.ts).
+[`tests/v3_2_pathout_transitivity_review_v2_tests.ts`](../tests/v3_2_pathout_transitivity_review_v2_tests.ts).
 Under the user's standing unattended delegation, with later human
 supersession, it approves only proposal checkpoint `b1e6f0f` and that exact
 digest. Its authorization copies the complete v2 boundary: one exact local
@@ -2981,7 +2981,7 @@ five unchanged definitions, and the same inherited proof provider.
 The corrected, non-authorizing proposal is
 [`src/v3_2/pathout_transitivity_proposal_v3.ts`](../src/v3_2/pathout_transitivity_proposal_v3.ts),
 with focused tests in
-[`tests/v3_2_pathout_transitivity_proposal_v3_tests.ts`](../tests/v3_2/pathout_transitivity_proposal_v3_tests.ts).
+[`tests/v3_2_pathout_transitivity_proposal_v3_tests.ts`](../tests/v3_2_pathout_transitivity_proposal_v3_tests.ts).
 It pins v2 proposal/review checkpoints `b1e6f0f`/`31f23db`, their exact
 digests, and ledger checkpoint `8668764`. It preserves all five definitions,
 eleven providers, two typed consumers, the seven-runtime/one-proof-time
@@ -3017,7 +3017,7 @@ tests, and synchronized plans are checkpointed at `fe1a9b7`, with SHA-256
 The separate immutable review is
 [`src/v3_2/pathout_transitivity_review_v3.ts`](../src/v3_2/pathout_transitivity_review_v3.ts),
 with focused tests in
-[`tests/v3_2_pathout_transitivity_review_v3_tests.ts`](../tests/v3_2/pathout_transitivity_review_v3_tests.ts).
+[`tests/v3_2_pathout_transitivity_review_v3_tests.ts`](../tests/v3_2_pathout_transitivity_review_v3_tests.ts).
 Under the standing unattended delegation, with later human supersession, it
 approves only proposal checkpoint `fe1a9b7` and that digest. Its authorization
 requires one stable post-`CompTarget`-delta complete-parent support, replacing
@@ -3139,7 +3139,7 @@ self-authorizing. The proposal is checkpointed at `2498053`, with SHA-256
 The separate immutable review is
 [`src/v3_2/pathout_transitivity_review_v4.ts`](../src/v3_2/pathout_transitivity_review_v4.ts),
 with focused tests in
-[`tests/v3_2_pathout_transitivity_review_v4_tests.ts`](../tests/v3_2/pathout_transitivity_review_v4_tests.ts).
+[`tests/v3_2_pathout_transitivity_review_v4_tests.ts`](../tests/v3_2_pathout_transitivity_review_v4_tests.ts).
 Under the standing unattended delegation, with later human supersession, it
 approves only proposal checkpoint `2498053` and that digest. It authorizes one
 complete original-consumer-parent support, replacing v3 rather than

@@ -77,7 +77,10 @@ without access to private history.
 For a retrospective, identify a range by session and turn IDs. The Codex
 archive contains completed final responses. A native rollout can also
 locate visible user and commentary messages. Check the physical files
-against the index when counts differ. The [post-0331 example](EMDASH_NATIVE_NERVE_RETROSPECTIVE_2026-11-20.md#coverage-and-local-replay)
+against the index when counts differ. `verify` checks the indexed hashes
+and lists any response files lacking a sidecar. Use `verify --require-indexed`
+when every physical response must be covered. Both modes are read-only.
+The [post-0331 example](EMDASH_NATIVE_NERVE_RETROSPECTIVE_2026-11-20.md#coverage-and-local-replay)
 shows two distinct finals with the same printed sequence number.
 
 New report plans use `Infinity-Origin` and `Infinity-Decision-Responses`.

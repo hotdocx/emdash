@@ -263,7 +263,7 @@ Use the supported entry points from `emdash2`:
 ```bash
 OCAMLRUNPARAM=o=20,v=1024 EMDASH_LAMBDAPI_WARNINGS=1 scripts/probe.sh tmp/probes/name.lp
 EMDASH_LAMBDAPI_FLAGS='--debug=u' scripts/probe.sh tmp/probes/name.lp
-EMDASH_LAMBDAPI_WARNINGS=1 EMDASH_TYPECHECK_TIMEOUT=90s make check
+EMDASH_LAMBDAPI_WARNINGS=1 make check
 ```
 
 `EMDASH_PROBE_TIMEOUT` overrides probe duration. The registry owns named

@@ -22,7 +22,7 @@ sf_family_map_view(sf_fibcov(E,x,u))[y]
 
 The component is the existing defined functor
 `eval_u ∘ E₁(x,y)`, copied from the pinned native source, not a new object-only
-transport operation. Its f-value is E[f](u), and its first-Hom action retains
+transport operation. Its f-value is `E[f](u)`, and its first-Hom action retains
 the component E[α][u] for a variable base two-cell α:f⇒g. No rule classifies
 E[α] as a strict transformation.
 
@@ -44,7 +44,7 @@ q ↦ fib_cov(E,x,z,u) ∘ postcompose(q).
 
 Both full and capped tapp1 projections use that owner. The variable
 base-two-cell action remains available as an ordinary transformation.
-Reading its value at p as E[qp](u) is a typed proof-time comparison; the
+Reading its value at p as `E[qp](u)` is a typed proof-time comparison; the
 ordinary Hom owner retains its stable postcomposition head at runtime.
 
 For FF:D⇒E admitted to the strict displayed-map category, the new whole

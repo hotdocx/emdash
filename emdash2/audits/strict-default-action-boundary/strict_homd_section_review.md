@@ -55,11 +55,11 @@ The direct ladder below fixed x is:
 | at u: sf_homd_id_src_sec(E,x,u) | Obj(S_E(x)), the whole transformation above |
 | at y: sf_homd_id_tgt_func(E,x,u,y) | E[y] → Functor_cat(T(Hom_K(x,y)),Cat) |
 | at v: sf_homd_id_(E,x,u,y,v) | T(Hom_K(x,y)) → Cat |
-| at f | Hom_E[y](E[f](u),v) |
+| at f | `Hom_E[y](E[f](u),v)` |
 
 The fixed-x source functor and its first-Hom action are structural owners.
 Their object projection uses the derived section, and their y/v/f action
-projects to the existing whole precomposition functor along E[f](h).
+projects to the existing whole precomposition functor along `E[f](h)`.
 Both intermediate transformation carriers are ordinary Transf. Identity
 and composition are checked before and after the y/v projections. The
 inner u/index naturality boundaries remain unequal in a typed negative
@@ -87,7 +87,7 @@ homd_rel_src_sec(FF,x,u)
 ```
 
 Its whole y-component computes to homd_id_tgt_func(E,x,u,y) ∘ FF[y], and
-its leaf computes to Hom_E[y](E[f](u),FF[y](v)). Identity FF recovers the
+its leaf computes to `Hom_E[y](E[f](u),FF[y](v))`. Identity FF recovers the
 identity section. These are definitions with inherited computation, not
 another primitive FF-dependent Homd theory. A raw ambient FF is rejected
 by this experimental strict displayed-map interface. The public Functord

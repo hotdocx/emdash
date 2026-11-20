@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 EMDASH2_ROOT = Path(__file__).resolve().parent.parent
@@ -16,6 +17,9 @@ GIT_ROOT = EMDASH2_ROOT.parent
 SCRIPT = GIT_ROOT / "scripts" / "infinity_codex.py"
 HOOKS = GIT_ROOT / ".codex" / "hooks.json"
 LEGACY_HOOKS = EMDASH2_ROOT / ".codex" / "hooks.json"
+sys.path.insert(0, str(GIT_ROOT / "scripts"))
+import infinity_archive
+import infinity_codex
 
 
 class InfinityCodexTests(unittest.TestCase):
@@ -359,6 +363,30 @@ class InfinityCodexTests(unittest.TestCase):
             self.assertEqual(stat.S_IMODE(path.stat().st_mode), expected, path)
         verify = self.run_cli("verify")
         self.assertIn(b"archive verified", verify.stdout)
+
+    def test_unindexed_body_is_reported_and_its_sequence_is_reserved(self) -> None:
+        self.run_hook(self.stop_payload("private original"))
+        body = self.one_response()
+        self.one_metadata().unlink()
+        verify = self.run_cli("verify")
+        self.assertIn(body.name.encode(), verify.stderr)
+        self.assertIn(b"0 indexed response(s), 1 unindexed", verify.stdout)
+        self.assertNotIn(b"private original", verify.stdout + verify.stderr)
+        self.assertEqual(self.run_cli("verify", "--require-indexed", check=False).returncode, 1)
+        self.run_hook(self.stop_payload("next", turn_id="next-turn"))
+        self.assertEqual(sorted(p.name[:4] for p in body.parent.glob("*.md")), ["0001", "0002"])
+        self.assertEqual(body.read_bytes(), b"private original")
+        self.assertEqual(len(list(self.archive.glob("sessions/*/metadata/*.json"))), 1)
+
+    def test_recovery_uses_one_metadata_scan_for_all_pending_sessions(self) -> None:
+        for thread in ("first", "second"):
+            self.run_hook(self.stop_payload(thread, session_id=thread))
+            self.run_hook({"hook_event_name": "PostCompact", "session_id": thread, "turn_id": "pending"})
+        with patch.object(infinity_archive, "load_records", wraps=infinity_archive.load_records) as load:
+            context = infinity_codex.recovery_context(self.archive, {"session_id": "first"})
+        self.assertEqual(load.call_count, 1)
+        self.assertIn("Pending post-compaction marker for current session:", context)
+        self.assertIn("Pending post-compaction marker for session second:", context)
 
     def test_verify_rejects_corrupt_metadata(self) -> None:
         self.run_hook(self.stop_payload("valid"))

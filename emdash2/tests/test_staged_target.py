@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from scripts.check_staged_target import check_registered_stage
+from scripts.check_staged_target import check_fresh_targets, check_registered_stage
 
 
 class RegisteredStageTests(unittest.TestCase):
@@ -51,6 +51,52 @@ class RegisteredStageTests(unittest.TestCase):
         self.assertTrue(options["compile_object"])
         self.assertEqual((env["EMDASH_LP_MEMORY_MIB"], env["EMDASH_LP_TIMEOUT"], env["OCAMLRUNPARAM"]),
                          ("3072", "180s", "o=20"))
+
+    def test_fresh_group_reuses_only_objects_compiled_in_that_package(self):
+        (self.root / "parent.lpo").write_bytes(b"unrelated worktree object")
+        def run(target, stage, **kwargs):
+            if target == Path("parent.lp"):
+                self.assertFalse((stage / "parent.lpo").exists())
+            else:
+                self.assertEqual((stage / "parent.lpo").read_bytes(), b"checked fixture object")
+            return self.fake(target, stage, **kwargs)
+
+        with patch("scripts.check_staged_target.run_check", run), redirect_stdout(StringIO()):
+            code = check_fresh_targets([Path("parent.lp"), Path("target.lp"), Path("target.lp")],
+                                       compile_object=True, formal_root=self.root)
+        self.assertEqual(code, 0)
+        self.assertEqual([call[0] for call in self.calls], [Path("parent.lp"), Path("target.lp")])
+        self.assertFalse(self.calls[0][1].exists())
+        self.assertEqual((self.root / "parent.lpo").read_bytes(), b"unrelated worktree object")
+
+    def test_fresh_group_rejects_an_unregistered_member_before_running(self):
+        with patch("scripts.check_staged_target.run_check") as run:
+            with self.assertRaisesRegex(ValueError, "exact registered targets"):
+                check_fresh_targets([Path("parent.lp"), Path("scratch.lp")],
+                                    compile_object=True, formal_root=self.root)
+        run.assert_not_called()
+
+    def test_fresh_group_can_compile_a_parent_then_check_the_reviewer_from_source(self):
+        with patch("scripts.check_staged_target.run_check", self.fake), redirect_stdout(StringIO()):
+            code = check_fresh_targets([Path("target.lp")], compile_object=False,
+                                       compile_first=Path("parent.lp"), formal_root=self.root)
+        self.assertEqual(code, 0)
+        self.assertEqual([(c[0], c[2]["compile_object"]) for c in self.calls],
+                         [(Path("parent.lp"), True), (Path("target.lp"), False)])
+        with self.assertRaisesRegex(ValueError, "registered dependency"):
+            check_fresh_targets([Path("parent.lp")], compile_object=False,
+                                compile_first=Path("target.lp"), formal_root=self.root)
+
+    def test_fresh_group_cleans_up_on_checker_failure(self):
+        stages = []
+        def fail(target, stage, **kwargs):
+            stages.append(stage)
+            return {"id": "fixture", "outcome": "failed", "checkerExit": 7, "wallSeconds": 0.1}
+
+        with patch("scripts.check_staged_target.run_check", fail), redirect_stdout(StringIO()):
+            code = check_fresh_targets([Path("target.lp")], compile_object=False, formal_root=self.root)
+        self.assertEqual(code, 7)
+        self.assertFalse(stages[0].exists())
 
     def test_explicit_limits_override_profile_and_default_stays_default(self):
         with patch.dict(os.environ, {"EMDASH_LP_MEMORY_MIB": "4096", "EMDASH_TYPECHECK_TIMEOUT": "240s"}, clear=True), patch("scripts.check_staged_target.run_check", self.fake):

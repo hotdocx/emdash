@@ -3015,8 +3015,8 @@ do not erase the decision trail.
 Use the guarded runner and the owning target's registered resource profile:
 
 ```bash
-EMDASH_TYPECHECK_TIMEOUT=90s make check
-python3 scripts/run_lambdapi.py --no-colors --quiet --timeout-ms 90000 emdash3_2.lp
+make check
+python3 scripts/run_lambdapi.py --no-colors --quiet emdash3_2.lp
 make check-warnings
 ```
 
