@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -12,7 +13,7 @@ from typing import Any, BinaryIO, Iterator
 
 from infinity_archive import (
     ANTIGRAVITY, CODEX, GIT_ROOT, ArchiveError, append_event_audit, archive_lock,
-    archive_response, atomic_replace, json_bytes, load_json, run_cli,
+    archive_response_unlocked, atomic_replace, json_bytes, load_json, run_cli,
 )
 
 CLI_BRAIN = Path.home() / ".gemini/antigravity-cli/brain"
@@ -70,25 +71,7 @@ def transcript_for(payload: dict[str, Any], session: str, brain: Path) -> Path:
     return path
 
 
-def user_turn_start(path: Path, minimum_step: int) -> bool:
-    # A SessionStart hook or the CLI can append system context around the user step.
-    with path.open("rb") as handle:
-        for offset, row in enumerate(recent_steps(handle), start=1):
-            if row["step_index"] != minimum_step - offset:
-                return False
-            if row.get("source") == "SYSTEM" and row.get("type") in ("SYSTEM_MESSAGE", "EPHEMERAL_MESSAGE"):
-                continue
-            return (row.get("source"), row.get("type"), row.get("status")) == (
-                "USER_EXPLICIT", "USER_INPUT", "DONE",
-            )
-    return False
-
-
-def final_step(path: Path, minimum_step: int) -> tuple[str, str]:
-    with path.open("rb") as handle:
-        row = next(recent_steps(handle), None)
-    if row is None or row["step_index"] < minimum_step:
-        raise ArchiveError("transcript has not published a response for this turn")
+def response_text(row: dict[str, Any]) -> str:
     if (row.get("source"), row.get("type"), row.get("status")) != ("MODEL", "PLANNER_RESPONSE", "DONE"):
         raise ArchiveError("terminal transcript step is not a completed model response")
     truncated = row.get("truncated_fields", [])
@@ -98,7 +81,46 @@ def final_step(path: Path, minimum_step: int) -> tuple[str, str]:
     message = row.get("content")
     if not isinstance(message, str) or not message:
         raise ArchiveError("terminal response has no text")
-    return f"step-{row['step_index']}", message
+    return message
+
+
+def final_step(path: Path, minimum_step: int) -> tuple[int, str]:
+    with path.open("rb") as handle:
+        row = next(recent_steps(handle), None)
+    if row is None or row["step_index"] < minimum_step:
+        raise ArchiveError("transcript has not published a response for this turn")
+    return row["step_index"], response_text(row)
+
+
+def continuation_anchor(index: int, text: str) -> dict[str, Any]:
+    return {"step_index": index, "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}
+
+
+def start_boundary(path: Path, floor: int, waiting: dict[str, Any] | None) -> tuple[str, int] | None:
+    """Match an explicit input or the exact checkpoint from a non-idle Stop."""
+    with path.open("rb") as handle:
+        for offset, row in enumerate(recent_steps(handle)):
+            index = row["step_index"]
+            if offset == 0:
+                head = index
+                if head < floor - 1:
+                    return None
+            if index != head - offset:
+                return None
+            # A callback may be delivered before or after PreInvocation samples
+            # initialNumSteps. Only native context may intervene at this boundary.
+            if (row.get("source") in ("SYSTEM", "SYSTEM_SDK")
+                    and row.get("type") in ("SYSTEM_MESSAGE", "EPHEMERAL_MESSAGE")
+                    and row.get("status", "DONE") == "DONE"):
+                continue
+            if index >= floor:
+                return None
+            if (row.get("source"), row.get("type"), row.get("status")) == ("USER_EXPLICIT", "USER_INPUT", "DONE"):
+                return "context_emitted", head + 1
+            if waiting and index == waiting.get("step_index") and waiting == continuation_anchor(index, response_text(row)):
+                return "continuation_armed", head + 1
+            return None
+    return None
 
 
 def recovery_pointers(root: Path, session: str) -> str:
@@ -109,6 +131,94 @@ def recovery_pointers(root: Path, session: str) -> str:
         f"Optional Codex archive: {CODEX.archive_root()}. "
         "Consult linked decision IDs as historical evidence."
     )
+
+
+def pre_invocation(state_path: Path, payload: dict[str, Any], session: str, brain: Path) -> str:
+    # Keep the previous checkpoint until a valid replacement is ready. On any
+    # rejected start, disarm it before a later Stop can reuse it.
+    admitted = False
+    try:
+        try:
+            previous = load_json(state_path) if state_path.is_file() else {}
+        except (ValueError, ArchiveError):
+            previous = {}
+        floor = payload.get("initialNumSteps")
+        if type(floor) is not int or floor < 1:
+            raise ArchiveError("missing initial transcript step count")
+        waiting = previous.get("waiting")
+        if not isinstance(waiting, dict):
+            waiting = None
+        start = start_boundary(transcript_for(payload, session, brain), floor, waiting)
+        if start is None:
+            return "no_explicit_turn"
+        status, minimum = start
+        state: dict[str, Any] = {"minimum_step": minimum}
+        if status == "continuation_armed":
+            # Retain the anchor for a duplicate PreInvocation at the same boundary.
+            state["waiting"] = waiting
+        atomic_replace(state_path, json_bytes(state))
+        admitted = True
+        return status
+    finally:
+        if not admitted:
+            state_path.unlink(missing_ok=True)
+
+
+def stop_candidate(
+    state_path: Path, payload: dict[str, Any], session: str, brain: Path,
+) -> tuple[str, tuple[int, str] | None]:
+    idle = payload.get("fullyIdle")
+    if (type(idle) is not bool or payload.get("error")
+            or payload.get("terminationReason") not in ("NO_TOOL_CALL", "model_stop")):
+        state_path.unlink(missing_ok=True)
+        return "incomplete_stop", None
+    if not state_path.is_file():
+        return ("no_explicit_turn" if idle else "incomplete_stop"), None
+
+    state = load_json(state_path)
+    minimum = state["minimum_step"]
+    selected = state.get("selected_step")
+    if not idle and selected is not None:
+        return "incomplete_stop", None
+    waiting = state.get("waiting")
+    if idle and waiting and minimum <= waiting["step_index"]:
+        # A non-idle Stop recorded progress. Only a validated new invocation
+        # can move the floor past that progress and select a terminal answer.
+        return "waiting_for_completion", None
+    if not idle:
+        try:
+            path = transcript_for(payload, session, brain)
+            if waiting and minimum > waiting["step_index"]:
+                boundary = start_boundary(path, minimum, waiting)
+                if boundary and boundary[0] == "continuation_armed":
+                    # A duplicate of the old Stop arrived after the wake-up.
+                    return "waiting_for_completion", None
+            index, text = final_step(path, minimum)
+            state = {"minimum_step": minimum, "waiting": continuation_anchor(index, text)}
+            atomic_replace(state_path, json_bytes(state))
+        except (ArchiveError, OSError, ValueError):
+            state_path.unlink(missing_ok=True)
+            raise
+        return "waiting_for_completion", None
+
+    index, text = final_step(transcript_for(payload, session, brain), minimum)
+    if selected is not None and index != selected:
+        return "no_explicit_turn", None
+    return "selected", (index, text)
+
+
+def event_details(payload: dict[str, Any]) -> dict[str, Any]:
+    details: dict[str, Any] = {"hasError": bool(payload.get("error"))}
+    for name in ("fullyIdle", "continuationActive"):
+        if type(payload.get(name)) is bool:
+            details[name] = payload[name]
+    for name in ("executionNum", "invocationNum", "initialNumSteps"):
+        if type(payload.get(name)) is int:
+            details[name] = payload[name]
+    reason = payload.get("terminationReason")
+    if isinstance(reason, str) and reason.isascii() and len(reason) <= 64 and reason.replace("_", "").isalpha():
+        details["terminationReason"] = reason
+    return details
 
 
 def handle_event(
@@ -136,47 +246,34 @@ def handle_event(
         raise ArchiveError("hook event name does not match its handler")
     state_path = root / "state" / f"{session}.json"
     audit = {"hook_event_name": event, "session_id": session}
+    details = event_details(payload)
     try:
         if event == "PreInvocation":
             with archive_lock(root, ANTIGRAVITY):
-                # Invalidate the old turn first. A failed or implicit new turn must
-                # never reuse the previous turn's lower bound.
-                state_path.unlink(missing_ok=True)
-                floor = payload.get("initialNumSteps")
-                if type(floor) is not int or floor < 1:
-                    raise ArchiveError("missing initial transcript step count")
-                explicit = user_turn_start(transcript_for(payload, session, brain), floor)
-                if explicit:
-                    atomic_replace(state_path, json_bytes({"minimum_step": floor}))
-            status = "no_explicit_turn"
-            if explicit:
+                status = pre_invocation(state_path, payload, session, brain)
+            if status == "context_emitted":
                 reply["injectSteps"] = [{"ephemeralMessage": recovery_pointers(root, session)}]
-                status = "context_emitted"
-        elif (payload.get("fullyIdle") is not True or payload.get("error")
-              or payload.get("terminationReason") not in ("NO_TOOL_CALL", "model_stop")):
-            status = "incomplete_stop"
         else:
             with archive_lock(root, ANTIGRAVITY):
-                candidate = None
-                if state_path.is_file():
-                    floor = load_json(state_path)["minimum_step"]
-                    candidate = final_step(transcript_for(payload, session, brain), floor)
-            status = "no_explicit_turn"
-            if candidate:
-                turn, message = candidate
-                audit["turn_id"] = turn
-                _, created = archive_response(
-                    root, ANTIGRAVITY, session_id=session, turn_id=turn, message=message,
-                    cwd=workspaces[0], model=payload.get("modelName", ""),
-                )
-                status = "archived" if created else "already_archived"
+                status, candidate = stop_candidate(state_path, payload, session, brain)
+                if candidate is not None:
+                    index, message = candidate
+                    turn = f"step-{index}"
+                    audit["turn_id"] = turn
+                    _, created = archive_response_unlocked(
+                        root, ANTIGRAVITY, session_id=session, turn_id=turn, message=message,
+                        cwd=workspaces[0], model=payload.get("modelName", ""),
+                    )
+                    # Seal only after publication. A repeat of this exact Stop remains
+                    # eligible for idempotence and immutable-content conflict checks.
+                    atomic_replace(state_path, json_bytes({"minimum_step": index, "selected_step": index}))
+                    status = "archived" if created else "already_archived"
     except (OSError, KeyError, ValueError, ArchiveError) as error:
-        # Keep raw payloads, prompts, reasoning and tool results out of diagnostics.
         append_event_audit(root, audit, provider=ANTIGRAVITY, context_emitted=False,
-                           status="failed", note=str(error))
+                           status="failed", note=str(error), details=details)
         raise
     append_event_audit(root, audit, provider=ANTIGRAVITY,
-                       context_emitted="injectSteps" in reply, status=status)
+                       context_emitted="injectSteps" in reply, status=status, details=details)
     return reply
 
 

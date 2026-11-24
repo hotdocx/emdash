@@ -105,11 +105,12 @@ class InfinityAntigravityTests(unittest.TestCase):
         self.cli("verify")
 
     def test_incomplete_unknown_stale_and_conflicting_responses(self):
-        self.start(user())
-        self.rows(user(), answer())
         for change in ({"fullyIdle": False}, {"fullyIdle": 1}, {"terminationReason": "ERROR"},
                        {"terminationReason": "MAX_INVOCATIONS"}, {"error": "private error"}):
+            self.start(user())
+            self.rows(user(), answer())
             self.assertEqual(self.hook("Stop", **(self.stop | change)), ALLOW)
+        self.start(user())
         for change in ({"status": "RUNNING"}, {"source": "SYSTEM"}, {"type": "OTHER"},
                        {"truncated_fields": ["content"]}, {"tool_calls": ["tool"]}, {"content": ""}):
             self.rows(user(), answer() | change)
@@ -138,6 +139,106 @@ class InfinityAntigravityTests(unittest.TestCase):
         self.rows(user(), answer(4))
         self.assertEqual(self.hook("Stop", **self.stop), ALLOW)
         self.assertEqual(len(self.cli("list").stdout.splitlines()), 1)
+
+    def test_background_wakeups_archive_only_the_main_agents_final(self):
+        # agy may run PreInvocation before publishing the task notification,
+        # after it, or while the hook's supplied count still precedes it.
+        for notification_visible, floor in ((False, 4), (True, 5), (True, 4)):
+            with self.subTest(notification_visible=notification_visible, floor=floor):
+                self.root = self.temp / f"archive-{notification_visible}-{floor}"
+                self.start(user())
+                before = [user(), answer(1) | {"tool_calls": ["tool"]},
+                          {"step_index": 2, "source": "MODEL", "type": "GENERIC", "status": "RUNNING"},
+                          answer(3, "private progress")]
+                notification = {"step_index": 4, "source": "SYSTEM", "type": "SYSTEM_MESSAGE",
+                                "status": "DONE", "content": "private task result"}
+                self.rows(*before)
+                non_idle = self.stop | {"fullyIdle": False}
+                self.assertEqual(self.hook("Stop", **non_idle), ALLOW)
+                self.assertEqual(self.hook("Stop", **non_idle), ALLOW)
+                # A repeated Stop before resumption cannot publish that progress.
+                self.assertEqual(self.hook("Stop", **self.stop), ALLOW)
+                self.assertEqual(self.cli("list").stdout, b"")
+                if notification_visible:
+                    self.rows(*before, notification)
+                for _ in range(2):
+                    self.assertEqual(self.hook("PreInvocation", invocationNum=0, initialNumSteps=floor), {})
+                self.assertEqual(self.hook("Stop", **non_idle), ALLOW)
+                # A second wake-up can cross another process lifetime and another task result.
+                before += [notification, answer(5, "private progress again")]
+                self.rows(*before)
+                self.hook("Stop", **non_idle)
+                self.hook("PreInvocation", invocationNum=0, initialNumSteps=6)
+                self.rows(*before, notification | {"step_index": 6}, answer(7, "final without a goal marker\n"))
+                self.assertEqual(self.hook("Stop", **self.stop), ALLOW)
+                self.assertEqual(self.hook("Stop", **self.stop), ALLOW)
+                self.assertEqual(self.cli("show", f"infinity-antigravity:{SESSION}:step-7").stdout,
+                                 b"final without a goal marker\n")
+                self.assertEqual(len(self.cli("list").stdout.splitlines()), 1)
+                events = [json.loads(line) for line in (self.root / "events.jsonl").read_bytes().splitlines()]
+                self.assertTrue(any(e["status"] == "waiting_for_completion" and
+                                    e["details"]["fullyIdle"] is False for e in events))
+                self.assertTrue(any(e["status"] == "continuation_armed" and
+                                    e["details"]["initialNumSteps"] == floor for e in events))
+                self.assertEqual(events[-1]["details"]["terminationReason"], "NO_TOOL_CALL")
+                self.assertEqual(events[-1]["status"], "already_archived")
+                for p in self.root.rglob("*"):
+                    if p.is_file():
+                        self.assertNotIn(b"private ", p.read_bytes())
+
+    def test_interruption_does_not_authorize_later_system_only_output(self):
+        message = answer(1, "waiting")
+        wake = {"step_index": 2, "source": "SYSTEM", "type": "SYSTEM_MESSAGE", "status": "DONE"}
+        for name, failure in (
+            ("closed_without_stop", None), ("quota", {"terminationReason": "ERROR", "error": "private quota error"}),
+            ("cancelled", {"terminationReason": "USER_CANCELED"}), ("limit", {"terminationReason": "MAX_INVOCATIONS"}),
+        ):
+            with self.subTest(name=name):
+                self.root = self.temp / name
+                self.start(user())
+                self.rows(user(), message)
+                if failure is not None:
+                    self.hook("Stop", **(self.stop | {"fullyIdle": False}))
+                    self.hook("Stop", **(self.stop | failure))
+                self.rows(user(), message, wake)
+                self.hook("PreInvocation", invocationNum=0, initialNumSteps=3)
+                unconfirmed = answer(3, "<!-- GOAL_COMPLETE -->")
+                self.rows(user(), message, wake, unconfirmed)
+                self.hook("Stop", **self.stop)
+                self.assertEqual(self.cli("list").stdout, b"")
+                self.assertNotIn(b"private quota error", (self.root / "events.jsonl").read_bytes())
+                self.assertIn("injectSteps", self.start(user(), message, wake, unconfirmed, user(4)))
+                self.rows(user(), message, wake, unconfirmed, user(4), answer(5, "resumed"))
+                self.hook("Stop", **self.stop)
+                self.assertEqual(self.cli("show", f"infinity-antigravity:{SESSION}:step-5").stdout, b"resumed")
+
+    def test_replaced_or_unrelated_transcript_cannot_inherit_a_pending_turn(self):
+        prior = answer(1, "intermediate")
+        wake = {"step_index": 2, "source": "SYSTEM", "type": "SYSTEM_MESSAGE", "status": "DONE"}
+        for suffix in ([answer(1, "changed"), wake], [prior, wake | {"step_index": 3}],
+                       [prior, wake | {"source": "MODEL"}], [prior, user(2) | {"source": "USER_IMPLICIT"}]):
+            self.start(user())
+            self.rows(user(), prior)
+            self.hook("Stop", **(self.stop | {"fullyIdle": False}))
+            self.rows(user(), *suffix)
+            self.hook("PreInvocation", invocationNum=0, initialNumSteps=suffix[-1]["step_index"] + 1)
+            self.rows(user(), *suffix, answer(4))
+            self.hook("Stop", **self.stop)
+            self.assertEqual(self.cli("list").stdout, b"")
+
+    def test_failed_publication_can_retry_and_a_published_turn_does_not_reopen(self):
+        self.start(user())
+        self.rows(user(), answer())
+        with patch.object(agy, "archive_response_unlocked", side_effect=OSError("storage unavailable")):
+            with self.assertRaises(OSError):
+                self.hook("Stop", **self.stop)
+        self.assertNotIn("selected_step", archive.load_json(self.root / "state" / f"{SESSION}.json"))
+        self.hook("Stop", **self.stop)
+        self.rows(user(), answer(), answer(2, "unrelated output"))
+        self.hook("Stop", **(self.stop | {"fullyIdle": False}))
+        self.hook("Stop", **self.stop)
+        self.assertEqual(len(self.cli("list").stdout.splitlines()), 1)
+        self.assertEqual(self.cli("latest-id").stdout.decode().strip(), f"infinity-antigravity:{SESSION}:step-1")
 
     def test_scope_paths_and_explicit_user_turns(self):
         self.rows(user())

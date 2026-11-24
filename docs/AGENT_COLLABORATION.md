@@ -106,12 +106,20 @@ and [Antigravity hooks](https://antigravity.google/docs/hooks/).
 On the first invocation of an explicit user turn, Infinity Antigravity
 records the minimum response step and supplies pointers for both archives.
 This also covers `agy --conversation ID` resumes, which can skip
-`SessionStart`. On a successful, fully idle Stop it reads the terminal
-completed model response from that conversation's CLI transcript and saves
-its `content` exactly. The stable lookup key uses the transcript step because
-`executionNum` can return to zero on each user turn. The adapter reads up to
-16 MiB from the tail and accepts the documented `transcript.jsonl` or the
-observed `transcript_full.jsonl` in the CLI's conversation directory.
+`SessionStart`. If the model yields while a command or subagent is still
+working, the CLI can start another invocation at zero when the result
+arrives. At the non-idle Stop the hook records the intermediate step number
+and a hash of its text. At the new invocation it checks that checkpoint
+against the same CLI transcript, allowing native system notifications on
+either side of the invocation boundary. In a live background-task check on
+`agy` 1.5.15, both Stops reported `NO_TOOL_CALL`. The idle flag changed
+from false to true, and the archive captured the terminal reply once.
+
+On a successful, fully idle Stop the hook saves the terminal model response's
+`content` exactly. The transcript step supplies the stable lookup key because
+`executionNum` can reset. The adapter reads up to 16 MiB from the tail and
+accepts the documented `transcript.jsonl` or the observed
+`transcript_full.jsonl` in the CLI's conversation directory.
 
 Google's public hook contract describes event fields. In a fresh and a
 resumed turn on `agy` 1.5.12 (2026-11-19), the CLI reported `NO_TOOL_CALL`
@@ -121,8 +129,20 @@ check the hook stderr and the private `events.jsonl`. A duplicate Stop
 preserves the first response. Conflicting content for its ID produces a
 diagnostic. Only the final content field is copied. Prompt, reasoning and
 tool records stay in the native transcript. CLI sessions spanning other workspace roots
-are outside this capture scope. The hook regression tests run without an
-agent login.
+are outside this capture scope.
+
+For an interrupted session, inspect its entries in the archive's private
+`events.jsonl`. New entries record the CLI's stop reason, idle flag and
+error presence when available. Older `incomplete_stop` entries combine
+several outcomes. A quota error or cancellation disarms the execution.
+A subsequent explicit user message starts a new boundary in the resumed
+conversation. A process exit can occur before a Stop is delivered. The
+presence of a model text row or a `GOAL_COMPLETE` marker alone cannot
+establish completion. For historical recovery, compare the full native
+row with the recorded Stop and the following turn boundary. Backfilled
+files use their recovery time for `captured_at`.
+
+The hook regression tests run without an agent login.
 
 ```bash
 make -C emdash2 infinity-codex-test infinity-antigravity-test

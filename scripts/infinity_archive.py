@@ -362,87 +362,97 @@ def archive_response(
     root: Path, provider: Provider, *, session_id: str, turn_id: str,
     message: str, cwd: str, model: str,
 ) -> tuple[dict[str, Any], bool]:
+    with archive_lock(root, provider):
+        return archive_response_unlocked(
+            root, provider, session_id=session_id, turn_id=turn_id, message=message, cwd=cwd, model=model,
+        )
+
+
+def archive_response_unlocked(
+    root: Path, provider: Provider, *, session_id: str, turn_id: str,
+    message: str, cwd: str, model: str,
+) -> tuple[dict[str, Any], bool]:
+    """Publish while the caller holds this provider's archive lock."""
     response_bytes = message.encode("utf-8")
     incoming_hash = hashlib.sha256(response_bytes).hexdigest()
     captured_at = utc_now(provider)
 
-    with archive_lock(root, provider):
-        session_dir = allocate_session_dir(root, session_id, captured_at)
-        ensure_private_dir(session_dir / "responses")
-        ensure_private_dir(session_dir / "metadata")
-        metadata_path = session_dir / "metadata" / f"{safe_identifier(turn_id)}.json"
+    session_dir = allocate_session_dir(root, session_id, captured_at)
+    ensure_private_dir(session_dir / "responses")
+    ensure_private_dir(session_dir / "metadata")
+    metadata_path = session_dir / "metadata" / f"{safe_identifier(turn_id)}.json"
 
-        if metadata_path.exists():
-            try:
-                existing = load_json(metadata_path)
-                existing_path = response_path_for_record(root, existing)
-                existing_bytes = existing_path.read_bytes()
-                if (
-                    existing.get("logical_id") == provider.logical_id(session_id, turn_id)
-                    and existing.get("sha256") == incoming_hash
-                    and existing_bytes == response_bytes
-                ):
-                    rebuild_indexes_unlocked(root, provider)
-                    return existing, False
-                existing_hash = str(existing.get("sha256", ""))
-            except (OSError, ValueError, ArchiveError) as error:
-                existing_hash = None
-                reason = f"existing metadata or response is unreadable: {error}"
-            else:
-                reason = "turn id already exists with different response content"
-            diagnostic = write_conflict_diagnostic(
-                root, provider,
-                session_id=session_id,
-                turn_id=turn_id,
-                existing_hash=existing_hash,
-                incoming_hash=incoming_hash,
-                reason=reason,
-            )
-            raise ArchiveConflict(f"{reason}; diagnostic: {diagnostic}")
-
-        sequence = next_sequence(session_dir)
-        response_name = (
-            f"{sequence:04d}_{filename_timestamp(captured_at)}_"
-            f"{safe_identifier(turn_id)}.md"
-        )
-        response_path = session_dir / "responses" / response_name
-        response_relative = response_path.relative_to(root).as_posix()
-        metadata_relative = metadata_path.relative_to(root).as_posix()
-        record = {
-            "archive_format_version": ARCHIVE_FORMAT_VERSION,
-            "logical_id": provider.logical_id(session_id, turn_id),
-            "session_id": session_id,
-            "turn_id": turn_id,
-            "sequence": sequence,
-            "captured_at": iso_utc(captured_at),
-            "model": model,
-            "cwd": cwd,
-            "sha256": incoming_hash,
-            "byte_count": len(response_bytes),
-            "response_path": response_relative,
-            "metadata_path": metadata_relative,
-        }
-
-        published_response = False
+    if metadata_path.exists():
         try:
-            atomic_publish(response_path, response_bytes)
-            published_response = True
-            atomic_publish(metadata_path, json_bytes(record))
-        except Exception:
-            if published_response and not metadata_path.exists():
-                with contextlib.suppress(FileNotFoundError):
-                    response_path.unlink()
-            raise
-
-        write_session_metadata(
-            session_dir,
+            existing = load_json(metadata_path)
+            existing_path = response_path_for_record(root, existing)
+            existing_bytes = existing_path.read_bytes()
+            if (
+                existing.get("logical_id") == provider.logical_id(session_id, turn_id)
+                and existing.get("sha256") == incoming_hash
+                and existing_bytes == response_bytes
+            ):
+                rebuild_indexes_unlocked(root, provider)
+                return existing, False
+            existing_hash = str(existing.get("sha256", ""))
+        except (OSError, ValueError, ArchiveError) as error:
+            existing_hash = None
+            reason = f"existing metadata or response is unreadable: {error}"
+        else:
+            reason = "turn id already exists with different response content"
+        diagnostic = write_conflict_diagnostic(
+            root, provider,
             session_id=session_id,
-            cwd=cwd,
-            model=model,
-            captured_at=captured_at,
+            turn_id=turn_id,
+            existing_hash=existing_hash,
+            incoming_hash=incoming_hash,
+            reason=reason,
         )
-        rebuild_indexes_unlocked(root, provider)
-        return record, True
+        raise ArchiveConflict(f"{reason}; diagnostic: {diagnostic}")
+
+    sequence = next_sequence(session_dir)
+    response_name = (
+        f"{sequence:04d}_{filename_timestamp(captured_at)}_"
+        f"{safe_identifier(turn_id)}.md"
+    )
+    response_path = session_dir / "responses" / response_name
+    response_relative = response_path.relative_to(root).as_posix()
+    metadata_relative = metadata_path.relative_to(root).as_posix()
+    record = {
+        "archive_format_version": ARCHIVE_FORMAT_VERSION,
+        "logical_id": provider.logical_id(session_id, turn_id),
+        "session_id": session_id,
+        "turn_id": turn_id,
+        "sequence": sequence,
+        "captured_at": iso_utc(captured_at),
+        "model": model,
+        "cwd": cwd,
+        "sha256": incoming_hash,
+        "byte_count": len(response_bytes),
+        "response_path": response_relative,
+        "metadata_path": metadata_relative,
+    }
+
+    published_response = False
+    try:
+        atomic_publish(response_path, response_bytes)
+        published_response = True
+        atomic_publish(metadata_path, json_bytes(record))
+    except Exception:
+        if published_response and not metadata_path.exists():
+            with contextlib.suppress(FileNotFoundError):
+                response_path.unlink()
+        raise
+
+    write_session_metadata(
+        session_dir,
+        session_id=session_id,
+        cwd=cwd,
+        model=model,
+        captured_at=captured_at,
+    )
+    rebuild_indexes_unlocked(root, provider)
+    return record, True
 
 
 def markdown_link(path: str, label: str) -> str:
@@ -577,6 +587,7 @@ def append_event_audit(
     context_emitted: bool,
     status: str,
     note: str | None = None,
+    details: dict[str, Any] | None = None,
 ) -> None:
     record: dict[str, Any] = {
         "archive_format_version": ARCHIVE_FORMAT_VERSION,
@@ -589,6 +600,8 @@ def append_event_audit(
         "context_emitted": context_emitted,
         "status": status,
     }
+    if details:
+        record["details"] = details
     if note:
         record["note"] = note
     with archive_lock(root, provider):
