@@ -19,6 +19,7 @@ export interface BuildBookSeriesOptions extends CheckBookSeriesOptions {
     readonly outDir: string;
 }
 export declare function escapeHtml(raw: string): string;
+export declare function renderInlineFormatting(text: string, currentVolumeSlug: string): string;
 /**
  * Audit generated HTML string to enforce **zero** external HTTP/HTTPS/protocol-relative
  * stylesheet, script, image, iframe, or CSS `@import` URLs (`NC-14c` / Phase B3 gate).

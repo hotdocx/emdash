@@ -4,10 +4,10 @@
   "volumeNumber": 0,
   "title": "Functorial Type Theory",
   "subtitle": "Univalent Foundations for Mathematics",
-  "displayTitle": "Volume 0 — Functorial Type Theory: Univalent Foundations for Mathematics",
-  "edition": "endash direct-kernel foundations edition (Volume 0)",
+  "displayTitle": "Functorial Type Theory: Univalent Foundations for Mathematics",
+  "edition": "Volume 0 · endash direct-kernel foundations edition",
   "editionVersion": "1.3.0-endash",
-  "publicationDate": "2026-11-25",
+  "publicationDate": "2026-12-01",
   "status": "active",
   "authors": [
     "The emdash and endash contributors"

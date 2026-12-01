@@ -1,10 +1,11 @@
 # `endash` — Direct Functorial Type Theory Prover, Standard Library, & Three-Volume Monograph Series
 
-**Read the Monographs & Overview (PDF):**
-- [**Overview Article** — *`endash`: A Direct Glued-NbE Kernel for Functorial Type Theory, Certified Higher Algebra, and Arithmetic Geometry*](./books/pdf/endash-overview-article.pdf) ([Markdown](./OVERVIEW_ARTICLE.md))
+**Read the Monographs, Research Paper, & Overview (PDF):**
+- [**Research Paper** — *Functorial Type Theory Without the Profunctor Ladder: Direct Glued Normalization-by-Evaluation, Certified Algebra, and Machine-Checked Geometry in `endash`*](./books/pdf/endash-research-paper.pdf) ([Markdown](./RESEARCH_PAPER.md))
+- [**Executive Overview Outline** — *`endash`: A Direct Glued-NbE Kernel for Functorial Type Theory, Certified Higher Algebra, and Arithmetic Geometry*](./books/pdf/endash-overview-article.pdf) ([Markdown](./OVERVIEW_ARTICLE.md))
 - [**Volume 0** — *Functorial Type Theory: Univalent Foundations for Mathematics* (`1.3.0-endash`, Ch. 1–33)](./books/pdf/endash-vol0-foundations.pdf)
-- [**Volume I** — *Synthetic & Computational Higher Algebra* (`1.1.0-endash`, Ch. 1–28)](./books/pdf/endash-vol1-higher-algebra.pdf)
-- [**Volume II** — *Synthetic & Computational Algebraic Geometry* (`0.8.0-endash`, Ch. 1–26 + Appendices B & C)](./books/pdf/endash-vol2-algebraic-geometry.pdf)
+- [**Volume I** — *Functorial Type Theory, Volume I: Synthetic & Computational Higher Algebra* (`1.1.0-endash`, Ch. 1–28)](./books/pdf/endash-vol1-higher-algebra.pdf)
+- [**Volume II** — *Functorial Type Theory, Volume II: Synthetic & Computational Algebraic Geometry* (`0.8.0-endash`, Ch. 1–26 + Appendices B & C)](./books/pdf/endash-vol2-algebraic-geometry.pdf)
 
 **npm Packages:**
 - [`@hotdocx/endash-kernel`](https://www.npmjs.com/package/@hotdocx/endash-kernel) — Standalone Glued-NbE proof verifier, `.en` parser/elaborator, tactic goal inspector, LCF-certified `BigInt` CAS, CLI (`endash`), STDIO MCP server (`endash-mcp`), `< 190 KiB` gzipped browser engine, and TypeScript `.d.ts` SDK interfaces (`0` runtime dependencies).
@@ -38,7 +39,8 @@
 - [**LANGUAGE_AND_TOOLING_GUIDE.md**](./LANGUAGE_AND_TOOLING_GUIDE.md) — **Start here to write `.en` proofs or integrate `endash`**: `.en` syntax, declarations, attributes, tactics, CLI (`endash`), MCP Server (`endash-mcp`), and JS/TS SDK (`@hotdocx/endash-kernel` & `@hotdocx/endash-stdlib`).
 - [**SPECIFICATION.md**](./SPECIFICATION.md) — Formal mathematical & algorithmic specification of universes, bitstream duality, bunched modal contexts, Došen spines, HITs, univalence, Glued NbE, and LCF CAS verification.
 - [**AGENTS.md**](./AGENTS.md) — Dedicated quick-reference SOP for AI/LLM coding & theorem-proving agents (Claude Code, Codex, Antigravity, Cursor).
-- [**OVERVIEW_ARTICLE.md**](./OVERVIEW_ARTICLE.md) — Concise research overview article with independently verifiable public SHA-256 artifact & library pins ([PDF](./books/pdf/endash-overview-article.pdf)).
+- [**RESEARCH_PAPER.md**](./RESEARCH_PAPER.md) — Self-contained research paper presenting the direct Glued-NbE calculus, `Q`-free $\Sigma^\pm$, worked categorical/topos derivations, LCF CAS synthesis, and three-volume results ([PDF](./books/pdf/endash-research-paper.pdf)).
+- [**OVERVIEW_ARTICLE.md**](./OVERVIEW_ARTICLE.md) — Concise executive overview outline with independently verifiable public SHA-256 artifact & library pins ([PDF](./books/pdf/endash-overview-article.pdf)).
 - [**books/series.json**](./books/series.json) — Three-volume monograph sources, `evidence.json` registers, and 10-source literature concordances (`lurie-ha-map.json`, `stacks-ega-map.json`, `rh-spine-map.json`).
 - [**formalization.yaml**](./formalization.yaml) — Architectural blueprint & module taxonomy.
 

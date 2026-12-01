@@ -4,10 +4,10 @@
   "volumeNumber": 2,
   "title": "Synthetic & Computational Algebraic Geometry",
   "subtitle": "Functor of Points, Quasi-Coherent & fppf Descent, Vector Bundles & Picard Group, Euler Exact Sequence & Serre Duality, Synthetic Tangent Bundles, Azumaya Algebras, Grothendieck K_0, Sheaf Recollement & Poincaré Duality, Lambda-Rings & Grothendieck-Riemann-Roch, Joyal Delta-Rings & Witt Vectors, Certified Lefschetz-Weil Frobenius Traces, Higher Infinitesimal Jets & Hasse Derivatives, Stepanov Multiplicity & Modular Seesaw-Slope RH, Block Laplace & Sylvester Resultants, Lifting-the-Exponent & Consecutive-Run Multiplicity, Dyadic Page Windows & the Five-Engine RH Spine, Positive Landau & Cofinal VWin Sub-Windows, ValMult Slope Shifts & Constructive Zeta Spine, Universal Hasse & Odd-Fq Stepanov Curves, Choice-Free Sernau RootLemma & Gauss Filtration, Re-Wired Dirichlet GRH Spine & Semantic Ablation Gates, Sharp Genus-1 Hasse Curve RH, Short Sign-Only Deligne Frobenius Bound, and De-Seamed Dirichlet GRH Spine & Inhabited Bridge",
-  "displayTitle": "Volume II — Synthetic & Computational Algebraic Geometry",
-  "edition": "endash direct-kernel Algebraic Geometry edition (Volume II)",
+  "displayTitle": "Functorial Type Theory, Volume II: Synthetic & Computational Algebraic Geometry",
+  "edition": "Volume II · endash direct-kernel Algebraic Geometry edition",
   "editionVersion": "0.8.0-endash",
-  "publicationDate": "2026-11-30",
+  "publicationDate": "2026-12-01",
   "status": "active",
   "authors": [
     "The emdash and endash contributors"

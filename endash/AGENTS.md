@@ -10,7 +10,7 @@ This repository provides everything an AI/LLM agent needs to author, inspect, re
 - `stdlib/en/` — **68 plain-source `.en` files** (`58` library modules across `AlgebraicGeometry/`, `CategoryTheory/`, `Combinatorics/`, `GroupTheory/`, `HigherAlgebra/` + `10` `*Showcase.en` files). Read these directly with `rg` / `read_file` for idiomatic `.en` patterns!
 - `stdlib/ts/` — **37 plain-source `.ts` files** implementing all `22` built-in standard library modules (`Init.Prelude`, `Init.Nat`, `Init.Data.List`, `HoTT.Circle`, `HoTT.Groupoidify`, `HoTT.Spectra`, `Cat.*`, `Topos.Sheaf`, `Algebra.*`).
 - `books/` — Source Markdown, `evidence.json`, and 10-namespace catalogs for Volumes `0`, `I`, and `II`, plus rendered PDFs in `books/pdf/`.
-- `LANGUAGE_AND_TOOLING_GUIDE.md` & `SPECIFICATION.md` — Complete `.en` grammar, tactic catalog, attribute syntax, and type-theoretic rules.
+- `LANGUAGE_AND_TOOLING_GUIDE.md`, `SPECIFICATION.md`, & `RESEARCH_PAPER.md` — Complete `.en` grammar, tactic catalog, attribute syntax, type-theoretic rules, and research article.
 
 ## 2. Recommended Agent Loop for Authoring `.en` Proofs
 

@@ -1,7 +1,8 @@
 # `endash`: A Direct Glued-NbE Kernel for Functorial Type Theory, Univalent Foundations, Certified Higher Algebra, and Arithmetic Geometry
 
-- **Manuscript Type**: Research Overview Article (`1.0.0`, Public Edition)
+- **Manuscript Type**: Executive Overview Outline (`1.0.0`, Public Edition)
 - **Date**: 2026-12-01
+- **Full Research Paper**: [RESEARCH_PAPER.md](./RESEARCH_PAPER.md) ([PDF](./books/pdf/endash-research-paper.pdf))
 - **Formal Specification**: [SPECIFICATION.md](./SPECIFICATION.md)
 - **Language, Tactic, & Tooling Reference**: [LANGUAGE_AND_TOOLING_GUIDE.md](./LANGUAGE_AND_TOOLING_GUIDE.md)
 - **Three-Volume Monograph Series**: [Volume 0 PDF](./books/pdf/endash-vol0-foundations.pdf) · [Volume I PDF](./books/pdf/endash-vol1-higher-algebra.pdf) · [Volume II PDF](./books/pdf/endash-vol2-algebraic-geometry.pdf) · [Series Manifest](./books/series.json)

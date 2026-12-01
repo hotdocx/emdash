@@ -1,34 +1,41 @@
 {
-  "format": "endash-pdf-manifest-v1",
-  "renderedMathCount": 7215,
+  "format": "endash-pdf-manifest-v2",
+  "renderedMathCount": 533,
   "files": [
+    {
+      "id": "research-paper",
+      "filename": "endash-research-paper.pdf",
+      "pages": 17,
+      "sizeKiB": 499.5,
+      "sha256": "7ced162b515d8160bde3949b92e77191ebf592b3335ab6fbce6f703d0cc06ad5"
+    },
     {
       "id": "overview-article",
       "filename": "endash-overview-article.pdf",
       "pages": 5,
-      "sizeKiB": 277.3,
-      "sha256": "c27963e017ac029f1f8d3796573ab5169d9eda043325767b0753af606b45199c"
+      "sizeKiB": 248.5,
+      "sha256": "b42f7534cbb97cc866f5631dfcc19006a516dafbf9e3ca6d22b6f837e7b11688"
     },
     {
       "id": "vol0-foundations",
       "filename": "endash-vol0-foundations.pdf",
-      "pages": 393,
-      "sizeKiB": 4937.4,
-      "sha256": "a5577d15a091fef9a3e7c1bf686b29bba7940a3ef4e991159f6416cd8458b0d5"
+      "pages": 415,
+      "sizeKiB": 4967.7,
+      "sha256": "4b60d7e0ead312d1b3f839af8f7e46d33d5be29b4f27e601c0ee77120438f911"
     },
     {
       "id": "vol1-higher-algebra",
       "filename": "endash-vol1-higher-algebra.pdf",
-      "pages": 149,
-      "sizeKiB": 3132.5,
-      "sha256": "b79187b85d20b38717ac763dc5cf3ab89f4888ed2362e48ed77dc16de2fc7c2d"
+      "pages": 155,
+      "sizeKiB": 3148.9,
+      "sha256": "919f987e66eaec01741e83de0021d79f68ac6b7bc94dd51e1d099b5f89cf786e"
     },
     {
       "id": "vol2-algebraic-geometry",
       "filename": "endash-vol2-algebraic-geometry.pdf",
-      "pages": 133,
-      "sizeKiB": 3089.4,
-      "sha256": "f737768039da4ec60bb28005c00eb5619f9f16e3a093cd6b6c1f36349015965b"
+      "pages": 151,
+      "sizeKiB": 3150.2,
+      "sha256": "f417a9c32ad556bc967aad6a6c3b0eedff4b95966bc54d574576fac5c1e0477e"
     }
   ]
 }

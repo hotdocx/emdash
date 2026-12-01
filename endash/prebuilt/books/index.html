@@ -182,6 +182,43 @@ th, td {
 }
 th { background: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
 hr.section-sep { border: 0; border-top: 1px solid var(--border); margin: 2.8rem 0; }
+hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.6rem 0; }
+.book-cover-page {
+  text-align: center;
+  padding: 3.4rem 1.8rem 3.2rem;
+  margin-bottom: 2.4rem;
+  border-bottom: 2px solid var(--border);
+}
+.book-cover-page .cover-title {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 2.35rem;
+  font-weight: 700;
+  line-height: 1.22;
+  color: #1f2328;
+  max-width: 22ch;
+  margin: 0 auto 1.75rem;
+}
+.book-cover-page .cover-authors {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 1.2rem;
+  color: #24292f;
+  margin: 0 auto 0.7rem;
+}
+.book-cover-page .cover-edition {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+ol, ul {
+  margin: 0.75rem 0 0.95rem;
+  padding-left: 1.65rem;
+}
+li {
+  margin: 0.36rem 0;
+}
+li > p {
+  margin: 0.35rem 0;
+}
 .cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -201,14 +238,43 @@ hr.section-sep { border: 0; border-top: 1px solid var(--border); margin: 2.8rem 
   main.reader { padding: 1.4rem; }
 }
 @page {
-  size: A4;
-  margin: 18mm 16mm 20mm 16mm;
+  size: letter;
+  margin: 0.72in 0.65in 0.75in 0.65in;
 }
+
 @media print {
   header.topbar, aside.sidebar, .no-print { display: none !important; }
-  body { background: #ffffff; font-size: 11pt; }
+  body { background: #ffffff; font-size: 10.5pt; }
   .layout { display: block; max-width: none; padding: 0; margin: 0; }
   main.reader { border: 0; padding: 0; }
+  .book-cover-page {
+    width: 8.5in;
+    min-height: 10.95in;
+    margin: 0;
+    padding: 0 1.05in;
+    border-bottom: 0;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    break-inside: avoid-page;
+    break-after: page;
+    page-break-after: always;
+  }
+  .book-cover-page .cover-title {
+    font-size: 25pt;
+    line-height: 1.2;
+    max-width: 19ch;
+    margin-bottom: 0.55in;
+  }
+  .book-cover-page .cover-authors {
+    font-size: 13.5pt;
+    margin-bottom: 0.22in;
+  }
+  .book-cover-page .cover-edition {
+    font-size: 10pt;
+  }
   h1 { break-before: page; }
   pre, blockquote, table { break-inside: avoid; }
 }
@@ -218,14 +284,22 @@ hr.section-sep { border: 0; border-top: 1px solid var(--border); margin: 2.8rem 
 
 
 /* Publication & Print Typography Refinements */
-.katex-display { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
-.math-display { background: #f8fafc; border-left: 3px solid #94a3b8; padding: 0.45rem 0.9rem; margin: 1rem 0; }
+.katex-display { margin: 0.85em 0; overflow-x: auto; overflow-y: hidden; }
+.math-display { background: #f8fafc; border-left: 3px solid #94a3b8; padding: 0.45rem 0.9rem; margin: 0.95rem 0; }
 .math-inline { font-style: normal; }
+ol, ul { margin: 0.65rem 0 0.85rem; padding-left: 1.6rem; }
+li { margin: 0.32rem 0; }
+li > p { margin: 0.3rem 0; }
+hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.5rem 0; }
+@page {
+  size: letter;
+  margin: 0.72in 0.65in 0.75in 0.65in;
+}
 @media print {
   header.topbar, aside.sidebar, .no-print { display: none !important; }
-  body { background: #ffffff !important; color: #111827 !important; font-size: 10.2pt !important; line-height: 1.52 !important; }
+  body { background: #ffffff !important; color: #111827 !important; font-size: 10.1pt !important; line-height: 1.52 !important; }
   .layout { display: block !important; max-width: none !important; padding: 0 !important; margin: 0 !important; }
-  main.reader { border: 0 !important; padding: 0 !important; border-radius: 0 !important; }
+  main.reader { border: 0 !important; padding: 0 !important; border-radius: 0 !important; max-width: none !important; }
   pre {
     white-space: pre-wrap !important;
     word-break: break-word !important;
@@ -235,13 +309,60 @@ hr.section-sep { border: 0; border-top: 1px solid var(--border); margin: 2.8rem 
     padding: 0.55rem 0.7rem !important;
     border: 1px solid #cbd5e1 !important;
   }
-  table { font-size: 8.2pt !important; table-layout: auto !important; word-break: break-word !important; }
-  th, td { padding: 0.32rem 0.45rem !important; }
+  table { font-size: 8.1pt !important; table-layout: auto !important; width: 100% !important; word-break: break-word !important; }
+  th, td { padding: 0.32rem 0.45rem !important; overflow-wrap: break-word !important; }
+  tr[id^="ev-"] > td:nth-child(2) { white-space: nowrap !important; word-break: normal !important; overflow-wrap: normal !important; }
   .en-literate-card, blockquote { break-inside: avoid-page; }
-  h1, h2, h3 { break-after: avoid-page; }
+  h1, h2, h3, h4 { break-after: avoid-page; }
+  .book-cover-page {
+    width: 100% !important;
+    height: 9.45in !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 0.45in !important;
+    border-bottom: 0 !important;
+    background: #ffffff !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+    break-inside: avoid-page !important;
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+  .book-cover-page .cover-title {
+    font-family: Georgia, "Times New Roman", Times, serif !important;
+    font-size: 25pt !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    color: #1f2328 !important;
+    max-width: 20ch !important;
+    margin: 0 auto 0.52in !important;
+  }
+  .book-cover-page .cover-authors {
+    font-family: Georgia, "Times New Roman", Times, serif !important;
+    font-size: 13.5pt !important;
+    color: #24292f !important;
+    margin: 0 auto 0.22in !important;
+  }
+  .book-cover-page .cover-edition {
+    font-family: system-ui, -apple-system, sans-serif !important;
+    font-size: 9.8pt !important;
+    color: #57606a !important;
+  }
   section.book-section + hr.section-sep { display: none !important; }
-  section.book-section + hr.section-sep + section.book-section > h1:first-child,
-  section.book-section + section.book-section { break-before: page; }
+  section.book-section > h1:first-child,
+  section.book-section > .anchor-target:first-child + h1,
+  .book-cover-page + section.book-section > h1 {
+    break-before: auto !important;
+    page-break-before: auto !important;
+  }
+  section.book-section + hr.section-sep + section.book-section,
+  section.book-section + section.book-section {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
 }
 </style>
 </head>
@@ -261,20 +382,20 @@ hr.section-sep { border: 0; border-top: 1px solid var(--border); margin: 2.8rem 
       <div class="cards-grid">
         <div class="vol-card">
       <div style="font-size:0.8rem;font-weight:700;color:#1d4ed8;text-transform:uppercase">Volume 0 · 1.3.0-endash</div>
-      <h2 style="margin:0.35rem 0 0.6rem"><a href="./vol0/index.html" style="color:#0f172a;text-decoration:none">Volume 0 — Functorial Type Theory: Univalent Foundations for Mathematics</a></h2>
-      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">48 sections · <strong>194/203</strong> 0-axiom checked evidence claims · <strong>9</strong> live-verified <code>```en</code> blocks</p>
+      <h2 style="margin:0.35rem 0 0.6rem"><a href="./vol0/index.html" style="color:#0f172a;text-decoration:none">Functorial Type Theory: Univalent Foundations for Mathematics</a></h2>
+      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">48 sections · <strong>194/203</strong> 0-axiom checked evidence claims · <strong>0</strong> live-verified <code>```en</code> blocks</p>
       <p style="margin:0.8rem 0 0"><a href="./vol0/index.html" style="font-weight:700;color:#1d4ed8">Open Volume 0 Reader →</a></p>
     </div>
 <div class="vol-card">
       <div style="font-size:0.8rem;font-weight:700;color:#1d4ed8;text-transform:uppercase">Volume 1 · 1.1.0-endash</div>
-      <h2 style="margin:0.35rem 0 0.6rem"><a href="./vol1/index.html" style="color:#0f172a;text-decoration:none">Volume I — Synthetic &amp; Computational Higher Algebra</a></h2>
-      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">35 sections · <strong>92/92</strong> 0-axiom checked evidence claims · <strong>65</strong> live-verified <code>```en</code> blocks</p>
+      <h2 style="margin:0.35rem 0 0.6rem"><a href="./vol1/index.html" style="color:#0f172a;text-decoration:none">Functorial Type Theory, Volume I: Synthetic &amp; Computational Higher Algebra</a></h2>
+      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">35 sections · <strong>92/92</strong> 0-axiom checked evidence claims · <strong>0</strong> live-verified <code>```en</code> blocks</p>
       <p style="margin:0.8rem 0 0"><a href="./vol1/index.html" style="font-weight:700;color:#1d4ed8">Open Volume 1 Reader →</a></p>
     </div>
 <div class="vol-card">
       <div style="font-size:0.8rem;font-weight:700;color:#1d4ed8;text-transform:uppercase">Volume 2 · 0.8.0-endash</div>
-      <h2 style="margin:0.35rem 0 0.6rem"><a href="./vol2/index.html" style="color:#0f172a;text-decoration:none">Volume II — Synthetic &amp; Computational Algebraic Geometry</a></h2>
-      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">35 sections · <strong>90/90</strong> 0-axiom checked evidence claims · <strong>54</strong> live-verified <code>```en</code> blocks</p>
+      <h2 style="margin:0.35rem 0 0.6rem"><a href="./vol2/index.html" style="color:#0f172a;text-decoration:none">Functorial Type Theory, Volume II: Synthetic &amp; Computational Algebraic Geometry</a></h2>
+      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">35 sections · <strong>90/90</strong> 0-axiom checked evidence claims · <strong>0</strong> live-verified <code>```en</code> blocks</p>
       <p style="margin:0.8rem 0 0"><a href="./vol2/index.html" style="font-weight:700;color:#1d4ed8">Open Volume 2 Reader →</a></p>
     </div>
       </div>

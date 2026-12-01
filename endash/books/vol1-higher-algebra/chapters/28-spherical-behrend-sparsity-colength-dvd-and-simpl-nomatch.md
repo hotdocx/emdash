@@ -14,7 +14,7 @@ In `HigherAlgebra.BehrendSparsityAndColengthDvd` (`0` axioms, `0` `Classical.cho
 
 1. **Strict Spherical Convexity & Pigeonhole Radius Selection (`behrend_convexity_coord_identity`, `eq_of_add_mul_eq_of_sum_sq_eq`, `exists_sphere_slice_pigeonhole`)**:
    Partitioning the discrete cube $\{0, \dots, H - 1\}^n$ (`cubeVecs n H`) into `n * (H - 1)^2 + 1` squared-norm shells `sphereSlice n H R`, finite pigeonhole maximization (`bestSphereRadius n H`) constructively selects $R^*$ with:
-   $$\lvert S_{R^*}\rvert \cdot \bigl(n(H - 1)^2 + 1\bigr) \ge H^n \qquad (\text{`exists_sphere_slice_pigeonhole`}).$$
+   $$\lvert S_{R^*}\rvert \cdot \bigl(n(H - 1)^2 + 1\bigr) \ge H^n \qquad (\texttt{exists\_sphere\_slice\_pigeonhole}).$$
    For any $u, v, w \in S_R$ and positive integer weights $\alpha, \alpha' \ge 1$ satisfying $(\alpha + \alpha')v_l = \alpha u_l + \alpha' w_l$ (`VecMeanRel`), the exact coordinate identity:
    $$\alpha\alpha'(u_l - w_l)^2 + \bigl((\alpha + \alpha')v_l\bigr)^2 = (\alpha + \alpha')\bigl(\alpha u_l^2 + \alpha' w_l^2\bigr)$$
    sums over $l < n$ on $\sum u_l^2 = \sum v_l^2 = \sum w_l^2 = R$ to force $\sum_l \alpha\alpha'(u_l - w_l)^2 = 0$, hence $u = v = w$ (`eq_of_add_mul_eq_of_sum_sq_eq`)!

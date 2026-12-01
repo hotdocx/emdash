@@ -1,13 +1,13 @@
 {
   "format": "endash-public-release-v1",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "releaseDate": "2026-12-01",
-  "sourceRevision": "b80e13a0dd59266c3c92d0e1dd7324c0de8b2bcc",
+  "sourceRevision": "16a8537b009f7e4adad2f18495371e8480ae5312",
   "tcbPinSha256": "64dbb55814aa4affbb944d61204a2d155632ce280a1c64b51709c039901c9a6e",
   "verifiedDeclarations": 7721,
   "zeroAxioms": true,
   "artifacts": {
-    "cliSha256": "c3494bef4dea131e5edf9fbfc41727e504fc2090c00029fe38ace012690f9786",
+    "cliSha256": "1e14fe84e20b6d24c4e8f3925b254185560742c986959a3fcf39a03da0978d09",
     "mcpSha256": "2ca7c28e379f3c6d54bd2f0bdbd5bc6ec7b0fc6cb30577eb69ea929f3f3adb83",
     "browserSha256": "564d5cb8e92eacd5bd36b6f5b6316406da733269d34ff03a1c3e5ccd4c28b9ac",
     "coreSnapshotSha256": "1f4b4f70b57fd5c474753251e19d413805033189457e350e0277cc84809034b6",

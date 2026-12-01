@@ -4,10 +4,10 @@
   "volumeNumber": 1,
   "title": "Synthetic & Computational Higher Algebra",
   "subtitle": "Spectra, Stable Categories, Day Convolution, Algebras, Dualizability, Cotangent Complex, Deformation Theory, Equivariant Homotopy, Certified Group Theory, Morita & Azumaya Algebras, Grothendieck K_0, Free Loop Spaces & Cyclic Homology, Six-Functor Formalisms & Verdier Duality, Harder-Narasimhan Filtrations & Bost Slope Vanishing, Fock-Gram, Weil Representation, & Rallis Seesaw Duality, Smith Normal Form & Arakelov Quotient Slopes, Finite Fourier-Gauss Duality & Multi-Scale Growth Windows, Exact Rationals, Cauchy Reals, & Paired Dirichlet Eta, Unconditional Odd-Prime LTE & General Finite-Group Gauss Inversion, Centered Prime Remainders, Mertens, & OneSidedBound, Exact Product Formula, Norm Heights, Twisted Lattices, & Sernau star_inequality, PrimeSums Seam Closure, Dispersion, Wolsey Greedy, & LongForms, and Spherical Behrend Sparsity, ColengthDvd, & Glued-NbE Controlled Unfolding",
-  "displayTitle": "Volume I — Synthetic & Computational Higher Algebra",
-  "edition": "endash direct-kernel Higher Algebra edition (Volume I)",
+  "displayTitle": "Functorial Type Theory, Volume I: Synthetic & Computational Higher Algebra",
+  "edition": "Volume I · endash direct-kernel Higher Algebra edition",
   "editionVersion": "1.1.0-endash",
-  "publicationDate": "2026-11-30",
+  "publicationDate": "2026-12-01",
   "status": "active",
   "authors": [
     "The emdash and endash contributors"

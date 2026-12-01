@@ -106,7 +106,7 @@ the **zeroth Hochschild homology** $HH_0(A) = A/[A, A]$ rather than $A$ itself
 ([Loday 1998](#ref-loday), @stacks[09PF]). Forming `HH0Set A` as the
 0-truncated HoTT pushout collapsing every commutator $ab - ba$ to $0$ yields
 `hh0_cyclic`, the cyclic Dennis trace `dennisTraceMat2F2_cyclic`, and the
-Morita-invariant functional `mat2HH0ToF2 : HH_0(M_2(\mathbb{F}_2)) \to \mathbb{F}_2$
+Morita-invariant functional `mat2HH0ToF2` $: HH_0(M_2(\mathbb{F}_2)) \to \mathbb{F}_2$
 witnessing $[E_{11}] \neq [0]$ (`mat2_hh0_E11_ne_zero`).
 <!-- evidence:VOL1-CH10-SYMM-TRACE-AND-DENNIS-HH0 -->
 

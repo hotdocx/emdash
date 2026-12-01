@@ -73,7 +73,7 @@ The exposition follows nine concentric spirals:
    transfors, adjunctions and monads, Yoneda and profunctors, strict vs.
    univalent categories (`BZ2` separation) and dagger categories
    (`SIP.DaggerCat1`), the Structure Identity Principle (`SIP.sip_univalent_cat1`
-   and `CommRing` univalence `(R \cong S) \simeq (R = S)`) and Rezk completion,
+   and `CommRing` univalence $(R \cong S) \simeq (R = S)$) and Rezk completion,
    weighted limits (RAPL), computational directed join $A \star B$ ($\beta+\eta$
    by NbE `refl`, whole mapping equivalence, opposite swap), and the
    Cone–Coslice adjunction $(\mathbf{1} \star -, \mathrm{north}) \dashv (\mathrm{north} \downarrow -)$.

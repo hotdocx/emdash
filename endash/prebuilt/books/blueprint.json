@@ -7,13 +7,13 @@
       "id": "vol0-functorial-type-theory",
       "volumeNumber": 0,
       "title": "Functorial Type Theory",
-      "displayTitle": "Volume 0 — Functorial Type Theory: Univalent Foundations for Mathematics",
+      "displayTitle": "Functorial Type Theory: Univalent Foundations for Mathematics",
       "editionVersion": "1.3.0-endash",
       "dependsOnVolumes": [],
       "sectionCount": 48,
       "totalClaims": 203,
       "checkedClaims": 194,
-      "literateBlocksChecked": 9,
+      "literateBlocksChecked": 0,
       "sections": [
         {
           "id": "edition-notice",
@@ -1523,7 +1523,7 @@
       "id": "vol1-synthetic-higher-algebra",
       "volumeNumber": 1,
       "title": "Synthetic & Computational Higher Algebra",
-      "displayTitle": "Volume I — Synthetic & Computational Higher Algebra",
+      "displayTitle": "Functorial Type Theory, Volume I: Synthetic & Computational Higher Algebra",
       "editionVersion": "1.1.0-endash",
       "dependsOnVolumes": [
         "vol0"
@@ -1531,7 +1531,7 @@
       "sectionCount": 35,
       "totalClaims": 92,
       "checkedClaims": 92,
-      "literateBlocksChecked": 65,
+      "literateBlocksChecked": 0,
       "sections": [
         {
           "id": "edition-notice",
@@ -2240,7 +2240,7 @@
       "id": "vol2-algebraic-geometry",
       "volumeNumber": 2,
       "title": "Synthetic & Computational Algebraic Geometry",
-      "displayTitle": "Volume II — Synthetic & Computational Algebraic Geometry",
+      "displayTitle": "Functorial Type Theory, Volume II: Synthetic & Computational Algebraic Geometry",
       "editionVersion": "0.8.0-endash",
       "dependsOnVolumes": [
         "vol0",
@@ -2249,7 +2249,7 @@
       "sectionCount": 35,
       "totalClaims": 90,
       "checkedClaims": 90,
-      "literateBlocksChecked": 54,
+      "literateBlocksChecked": 0,
       "sections": [
         {
           "id": "edition-notice",
