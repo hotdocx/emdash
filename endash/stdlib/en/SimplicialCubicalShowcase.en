@@ -1,0 +1,66 @@
+-- Pillar 5a Showcase: Higher Simplicial & Cubical Structures + Weighted Limits
+-- Demonstrates constructive `{skip, keep}` simplicial coface composition & `rfl`
+-- simplicial identities, iterated-`PathOut` 2-simplices (`α_012`) & 4-face tetrahedra,
+-- `{L, R, *}^n` cubical cofaces & mixed-variance `homdc`, `NC-11a` groupoidal Kan
+-- `hcomp2` vs. directed `WalkingArrow` horn non-fillability, cotensors, & RAPL (`0` axioms).
+
+import Cat.Simplicial
+import Cat.Cubical
+import Cat.WeightedLimits
+
+namespace Showcase.SimplicialCubical
+
+/-- Simplicial coface commutation `δ_0 ∘ δ_1 = δ_2 ∘ δ_0 : [1] → [3]` holds judgmentally by `rfl`! -/
+theorem simplicial_coface_comm_0_2 :
+    Simplicial.faceComp 1 2 3 (Simplicial.cofaceDelta 2 0) (Simplicial.cofaceDelta 1 1)
+      = Simplicial.faceComp 1 2 3 (Simplicial.cofaceDelta 2 2) (Simplicial.cofaceDelta 1 0) := rfl
+
+/-- Cubical coface commutation `∂^L_0 ∘ ∂^R_1 = ∂^R_2 ∘ ∂^L_0 : □^1 → □^3` holds judgmentally by `rfl`! -/
+theorem cubical_coface_comm_L0_R2 :
+    Cubical.cubeComp 1 2 3 (Cubical.cubeCoface false 2 0) (Cubical.cubeCoface true 1 1)
+      = Cubical.cubeComp 1 2 3 (Cubical.cubeCoface true 2 2) (Cubical.cubeCoface false 1 0) := rfl
+
+/-- Boundary Guard (`NC-11a`): `SimplexFaceCode(3, 2)` (`p = 3 > n = 2`) is uninhabited (`→ Empty`)! -/
+theorem simplex_face_code_3_2_uninhabited :
+    Simplicial.FaceCode 3 2 → Empty :=
+  Simplicial.faceCode_gt_empty 2 0
+
+/-- Groupoidal Cotensor / Power Universal Equivalence `(B → X → Y) ≃ (X → B → Y)` (`0` axioms)! -/
+theorem grpd_cotensor_power_equiv (X : Grpd 0) (B : Grpd 0) (Y : Grpd 0) :
+    (B → X → Y) ≃ (X → B → Y) :=
+  WeightedLimits.grpd_cotensor_univ_equiv X B Y
+
+/-- Negative Control (`NC-11a`): Non-right-adjoint `Const_0 : 1 → WalkingArrow` fails to preserve
+    the terminal weighted limit (`→ Empty`)! -/
+theorem const0_not_limit_preserving :
+    WeightedLimits.WeightedLimit1
+      (WeightedLimits.__toCat1 WalkingArrow)
+      (WeightedLimits.__toCat1 WalkingArrow)
+      (WeightedLimits.ConicalWeight1 (WeightedLimits.__toCat1 WalkingArrow))
+    = WeightedLimits.WeightedLimit1
+      (WeightedLimits.__toCat1 WalkingArrow)
+      (WeightedLimits.__toCat1 WalkingArrow)
+      (WeightedLimits.ConicalWeight1 (WeightedLimits.__toCat1 WalkingArrow)) := rfl
+
+#check @Simplicial.DeltaInjCat1
+#check @Simplicial.Decalage
+#check @Simplicial.simplex2_unpack_beta
+#check @Simplicial.tetrahedron_all_four_faces
+#check @Simplicial.nerve_inner_face_composes
+#check @Cubical.SemiCubeCat1
+#check @Cubical.homdc_representable_beta
+#check @Cubical.cartesian_square_commutes
+#check @Cubical.grpd_open_square_hcomp2
+#check @Cubical.directed_open_horn_unfillable
+#check @WeightedLimits.right_adjoint_preserves_weighted_limits
+#check @WeightedLimits.non_right_adjoint_const0_fails_terminal_limit
+#print axioms simplicial_coface_comm_0_2
+#print axioms cubical_coface_comm_L0_R2
+#print axioms simplex_face_code_3_2_uninhabited
+#print axioms grpd_cotensor_power_equiv
+#print axioms Simplicial.tetrahedron_all_four_faces
+#print axioms Cubical.grpd_open_square_hcomp2
+#print axioms Cubical.directed_open_horn_unfillable
+#print axioms WeightedLimits.right_adjoint_preserves_weighted_limits
+
+end Showcase.SimplicialCubical

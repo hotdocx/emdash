@@ -1,0 +1,864 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "hott-book",
+      "title": "Homotopy Type Theory: Univalent Foundations of Mathematics",
+      "authors": "The Univalent Foundations Program",
+      "repository": "https://github.com/HoTT/book",
+      "revision": "578b85cc8d586b1677ec4335148adeb443057d24",
+      "revisionDate": "2026-05-12",
+      "license": {
+        "spdx": "CC-BY-SA-3.0",
+        "name": "Creative Commons Attribution-ShareAlike 3.0 Unported",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+      },
+      "sourceMap": [
+        {
+          "path": "introduction.tex",
+          "use": "orientation and reader-path reference"
+        },
+        {
+          "path": "preliminaries.tex",
+          "labels": [
+            "sec:types-vs-sets",
+            "sec:function-types",
+            "sec:universes",
+            "sec:pi-types",
+            "sec:sigma-types",
+            "sec:inductive-types",
+            "sec:pat",
+            "sec:identity-types",
+            "rmk:propeq-vs-jdeq"
+          ],
+          "use": "prerequisite-spine reference"
+        },
+        {
+          "path": "basics.tex",
+          "labels": [
+            "sec:equality",
+            "sec:functors",
+            "sec:fibrations",
+            "thm:transport-compose",
+            "sec:basics-equivalences",
+            "sec:compute-sigma",
+            "sec:compute-pi",
+            "sec:compute-universe",
+            "sec:compute-coprod",
+            "sec:compute-nat",
+            "sec:universal-properties"
+          ],
+          "use": "transport and encode-decode reference"
+        },
+        {
+          "path": "equivalences.tex",
+          "labels": [
+            "sec:quasi-inverses",
+            "sec:contrf",
+            "defn:equivalence",
+            "sec:equiv-closures",
+            "thm:total-fiber-equiv"
+          ],
+          "use": "classical comparison reference"
+        },
+        {
+          "path": "logic.tex",
+          "labels": [
+            "sec:basics-sets",
+            "defn:set",
+            "subsec:hprops",
+            "defn:isprop",
+            "sec:intuitionism",
+            "sec:contractibility",
+            "defn:contractible",
+            "thm:contr-paths"
+          ],
+          "use": "path-fibration contractibility reference"
+        },
+        {
+          "path": "hits.tex",
+          "labels": [
+            "sec:intro-hits",
+            "sec:dependent-paths",
+            "sec:circle",
+            "thm:S1rec",
+            "thm:S1ump",
+            "defn-Z",
+            "thm:sign-induction",
+            "thm:looptothe",
+            "sec:naturality"
+          ],
+          "use": "higher-constructor and loop-power reference"
+        },
+        {
+          "path": "hlevels.tex",
+          "labels": [
+            "sec:n-types",
+            "def:hlevel",
+            "thm:h-level-retracts",
+            "thm:isaprop-isofhlevel",
+            "thm:hleveln-of-hlevelSn",
+            "sec:truncations"
+          ],
+          "use": "truncation and sethood reference"
+        },
+        {
+          "path": "homotopy.tex",
+          "labels": [
+            "sec:pi1-s1-intro",
+            "sec:pi1s1-initial-thoughts",
+            "sec:pi1s1-classical-proof",
+            "sec:pi1s1-universal-cover",
+            "subsec:pi1s1-encode-decode"
+          ],
+          "use": "Chapter 8 rhetorical-spine reference"
+        },
+        {
+          "path": "categories.tex",
+          "labels": [
+            "cha:category-theory",
+            "sec:cats",
+            "ct:precategory",
+            "ct:isomorphism",
+            "ct:idtoiso",
+            "ct:category",
+            "sec:transfors",
+            "ct:functor",
+            "ct:nattrans",
+            "ct:functor-cat",
+            "ct:interchange",
+            "sec:adjunctions",
+            "ct:adjoints",
+            "sec:equivalences",
+            "ct:equiv",
+            "ct:full-faithful",
+            "ct:essentially-surjective",
+            "sec:yoneda",
+            "ct:yoneda",
+            "ct:yoneda-embedding",
+            "ct:representable",
+            "ct:adj-repr",
+            "sec:strict-categories",
+            "ct:strict-category",
+            "sec:dagger-categories",
+            "ct:dagger-precategory",
+            "ct:unitary",
+            "ct:dagger-category",
+            "sec:sip",
+            "thm:sip",
+            "defn:fo-notion-of-structure",
+            "sec:rezk",
+            "thm:rezk-completion"
+          ],
+          "use": "expanded category-theory spiral for HoTT Chapter 9 sections 9.1-9.9"
+        },
+        {
+          "path": "formal.tex",
+          "labels": [
+            "cha:rules",
+            "sec:formal-prelim",
+            "sec:syntax-informally",
+            "sec:syntax-more-formally",
+            "subsec:contexts",
+            "sec:more-formal-pi",
+            "sec:more-formal-sigma",
+            "sec:more-formal-unit",
+            "sec:more-formal-identity",
+            "sec:hott-features",
+            "thm:conversion-preserves-typing",
+            "thm:strong-normalization",
+            "lem:normal-forms",
+            "subsec:general-remarks"
+          ],
+          "use": "categorical-kernel-first adaptation of HoTT Appendix A sections A.1-A.4"
+        }
+      ],
+      "adaptations": [
+        {
+          "id": "HOTT-CH1-TYPE-THEORY-SPINE",
+          "target": "book/chapters/01-judgments-and-computation.md",
+          "sourcePath": "preliminaries.tex",
+          "sourceLabels": [
+            "sec:types-vs-sets",
+            "sec:function-types",
+            "sec:universes",
+            "sec:pi-types",
+            "sec:sigma-types",
+            "sec:inductive-types",
+            "sec:pat",
+            "sec:identity-types",
+            "rmk:propeq-vs-jdeq"
+          ],
+          "adaptationType": "structural",
+          "description": "Retains the judgments/functions/families/inductive types/identity sequence while separating Lambdapi conversion, proof-time comparison, and internal equality evidence."
+        },
+        {
+          "id": "HOTT-CH2-FUNCTORS-AND-FAMILIES",
+          "target": "book/chapters/02-categories-functors-and-families.md",
+          "sourcePath": "basics.tex",
+          "sourceLabels": [
+            "sec:equality",
+            "sec:functors",
+            "sec:fibrations",
+            "thm:transport-compose",
+            "sec:compute-sigma",
+            "sec:compute-pi"
+          ],
+          "adaptationType": "conceptual",
+          "description": "Reworks the higher-groupoid, functions-as-functors, and families-as-fibrations themes into explicit iterated hom-categories, directed functors, Cat-valued families, total categories, and section categories."
+        },
+        {
+          "id": "HOTT-CH3-LOGIC-AND-SETHOOD",
+          "target": "book/chapters/03-logic-propositions-and-sets.md",
+          "sourcePath": "logic.tex",
+          "sourceLabels": [
+            "sec:basics-sets",
+            "defn:set",
+            "subsec:hprops",
+            "defn:isprop",
+            "sec:intuitionism",
+            "sec:contractibility",
+            "defn:contractible"
+          ],
+          "adaptationType": "structural",
+          "description": "Retains the propositions-as-types, mere propositions, sets, constructive logic, and contractibility progression while tying each implemented claim to emdash evidence and deferring truncation recursion to Chapter 7."
+        },
+        {
+          "id": "HOTT-CH4-EQUIVALENCE-INTERFACES",
+          "target": "book/chapters/04-equivalence-and-univalence.md",
+          "sourcePath": "equivalences.tex",
+          "sourceLabels": [
+            "sec:quasi-inverses",
+            "sec:contrf",
+            "defn:equivalence",
+            "sec:equiv-closures"
+          ],
+          "adaptationType": "structural",
+          "description": "Uses the inverse-data-to-contractible-fibres progression, then separates type equivalence, ordinary categorical isomorphism, and recursive equality-valued omega-equivalence."
+        },
+        {
+          "id": "HOTT-CH4-UNIVALENCE-BOUNDARY",
+          "target": "book/chapters/04-equivalence-and-univalence.md",
+          "sourcePath": "basics.tex",
+          "sourceLabels": [
+            "sec:compute-universe"
+          ],
+          "adaptationType": "comparative",
+          "description": "Compares the HoTT identity-to-equivalence and univalence interface with emdash groupoid, truncated-universe, and directed categorical equality boundaries without claiming one global univalence axiom."
+        },
+        {
+          "id": "HOTT-CH5-IDENTITY-INDUCTION",
+          "target": "book/chapters/05-induction-and-universal-properties.md",
+          "sourcePath": "preliminaries.tex",
+          "sourceLabels": [
+            "sec:identity-types",
+            "rmk:propeq-vs-jdeq"
+          ],
+          "adaptationType": "conceptual",
+          "description": "Uses based identity induction as the groupoidal reference point for the explicit fixed-source outgoing-arrow induction construction."
+        },
+        {
+          "id": "HOTT-CH5-UNIVERSAL-PROPERTIES",
+          "target": "book/chapters/05-induction-and-universal-properties.md",
+          "sourcePath": "basics.tex",
+          "sourceLabels": [
+            "sec:universal-properties"
+          ],
+          "adaptationType": "conceptual",
+          "description": "Adapts the universal-property viewpoint to contextual categorical elimination while distinguishing the checked arrow-induction interface from unimplemented general homotopy-initiality packages."
+        },
+        {
+          "id": "HOTT-CH6-HIT-ELIMINATION",
+          "target": "book/chapters/06-directed-hits.md",
+          "sourcePath": "hits.tex",
+          "sourceLabels": [
+            "sec:intro-hits",
+            "sec:dependent-paths",
+            "sec:circle",
+            "thm:S1rec",
+            "thm:S1ump",
+            "sec:naturality"
+          ],
+          "adaptationType": "structural",
+          "description": "Retains the constructors/recursion/dependent elimination/computation organization for one selected directed HIT, replacing loop paths by a directed generator and dependent paths by contextual coherence."
+        },
+        {
+          "id": "HOTT-CH7-TRUNCATION-HEIGHT",
+          "target": "book/chapters/07-truncation-and-categorical-height.md",
+          "sourcePath": "hlevels.tex",
+          "sourceLabels": [
+            "sec:n-types",
+            "def:hlevel",
+            "thm:h-level-retracts",
+            "thm:isaprop-isofhlevel",
+            "thm:hleveln-of-hlevelSn",
+            "sec:truncations"
+          ],
+          "adaptationType": "structural",
+          "description": "Retains recursive h-levels and closure ideas while distinguishing emdash truncation properties, finite categorical height, and the later classified truncation reflector from a general directed truncation or arbitrary HIT schema."
+        },
+        {
+          "id": "HOTT-PROLOGUE-LOOP-COMPUTATION",
+          "target": "book/chapters/00-prologue.md",
+          "sourcePath": "homotopy.tex",
+          "sourceLabels": [
+            "sec:pi1-s1-intro",
+            "sec:pi1s1-initial-thoughts"
+          ],
+          "adaptationType": "structural",
+          "description": "Uses the question-first loop-space calculation as a rhetorical point of departure; all prose is newly written for the noninvertible WalkingEnd/Nat setting."
+        },
+        {
+          "id": "HOTT-CH8-ENCODE-DECODE-SPINE",
+          "target": "book/chapters/08-walking-endomorphism.md",
+          "sourcePath": "homotopy.tex",
+          "sourceLabels": [
+            "sec:pi1s1-initial-thoughts",
+            "sec:pi1s1-classical-proof",
+            "sec:pi1s1-universal-cover",
+            "subsec:pi1s1-encode-decode"
+          ],
+          "adaptationType": "structural",
+          "description": "Retains the getting-started/model/cover/encode-decode progression while replacing paths and integers by directed arrows, natural powers, a contextual decoder, and directed normalization."
+        },
+        {
+          "id": "HOTT-CH8-HIT-AND-POWER-COMPARISON",
+          "target": "book/chapters/08-walking-endomorphism.md",
+          "sourcePath": "hits.tex",
+          "sourceLabels": [
+            "sec:dependent-paths",
+            "sec:circle",
+            "defn-Z",
+            "thm:sign-induction",
+            "thm:looptothe"
+          ],
+          "adaptationType": "conceptual",
+          "description": "Compares constructor computation and loop powers with the selected directed HIT, explicitly removing inverse powers and predecessor cases."
+        },
+        {
+          "id": "HOTT-CH8-NAT-ENCODE-DECODE-PATTERN",
+          "target": "book/chapters/08-walking-endomorphism.md",
+          "sourcePath": "basics.tex",
+          "sourceLabels": [
+            "thm:transport-compose",
+            "sec:compute-coprod",
+            "sec:compute-nat"
+          ],
+          "adaptationType": "conceptual",
+          "description": "Uses the generalize-the-endpoint and calculate-two-inverses proof pattern, with directed functor action replacing path transport."
+        },
+        {
+          "id": "HOTT-APPENDIX-C-COMPARISON",
+          "target": "book/appendices/c-hott-correspondence.md",
+          "sourcePath": "homotopy.tex",
+          "sourceLabels": [
+            "sec:pi1-s1-intro",
+            "subsec:pi1s1-encode-decode"
+          ],
+          "adaptationType": "comparative",
+          "description": "Records the precise analogy, the points where invertibility, predecessor, univalence, and group cancellation do not transfer to WalkingEnd, and the later whole free-inversion comparison with the Circle."
+        },
+        {
+          "id": "HOTT-CH26-CIRCLE-HIT",
+          "target": "book/chapters/26-circle-and-integer-line.md",
+          "sourcePath": "hits.tex",
+          "sourceLabels": [
+            "sec:dependent-paths",
+            "sec:circle",
+            "thm:S1rec",
+            "thm:S1ump",
+            "defn-Z",
+            "thm:sign-induction",
+            "thm:looptothe"
+          ],
+          "adaptationType": "structural",
+          "description": "Uses the Circle constructor, induction, recursion, and integer-power progression while making emdash's dependent judgmental loop computation, telescope-localized Integer, and ordinary propositional ap boundary explicit."
+        },
+        {
+          "id": "HOTT-CH26-CIRCLE-ENCODE-DECODE",
+          "target": "book/chapters/26-circle-and-integer-line.md",
+          "sourcePath": "homotopy.tex",
+          "sourceLabels": [
+            "sec:pi1-s1-intro",
+            "sec:pi1s1-universal-cover",
+            "subsec:pi1s1-encode-decode"
+          ],
+          "adaptationType": "structural",
+          "description": "Adapts the universal-cover encode-decode proof as the exposition spine for the checked emdash Circle/Integer equivalence, retaining the distinction among carrier equivalence, categorical Hom equivalence, and whole higher action."
+        },
+        {
+          "id": "HOTT-CAT-9-1",
+          "target": "book/chapters/10-categories-precategories-and-categorical-identity.md",
+          "sourcePath": "categories.tex",
+          "sourceLabels": [
+            "sec:cats",
+            "ct:precategory",
+            "ct:isomorphism",
+            "ct:idtoiso",
+            "ct:category"
+          ],
+          "adaptationType": "comparative",
+          "description": "Adapts categories and precategories as a univalent 1-categorical specialization, with an explicit translation to native iterated Cat, equality-local structure, and finite categorical height."
+        },
+        {
+          "id": "HOTT-CAT-9-2",
+          "target": "book/chapters/11-functors-transfors-and-functor-categories.md",
+          "sourcePath": "categories.tex",
+          "sourceLabels": [
+            "sec:transfors",
+            "ct:functor",
+            "ct:nattrans",
+            "ct:functor-cat",
+            "ct:interchange"
+          ],
+          "adaptationType": "structural",
+          "description": "Replaces pointwise-only naturality by off-diagonal tapp1 action, generic higher iteration, and a separate cut-calculus spiral in Chapter 9."
+        },
+        {
+          "id": "HOTT-CAT-9-3",
+          "target": "book/chapters/12-adjunctions-and-equivalences.md",
+          "sourcePath": "categories.tex",
+          "sourceLabels": [
+            "sec:adjunctions",
+            "ct:adjoints"
+          ],
+          "adaptationType": "computational",
+          "description": "Leads with the checked unit/counit triangle cuts and then develops hom and profunctor representability as the mathematical reading of adjunction."
+        },
+        {
+          "id": "HOTT-CAT-9-4",
+          "target": "book/chapters/12-adjunctions-and-equivalences.md",
+          "sourcePath": "categories.tex",
+          "sourceLabels": [
+            "sec:equivalences",
+            "ct:equiv",
+            "ct:full-faithful",
+            "ct:essentially-surjective"
+          ],
+          "adaptationType": "comparative",
+          "description": "Separates ordinary categorical equivalence, fully-faithful/essentially-surjective data, strict category isomorphism, carrier equivalence, and native omega-equivalence evidence."
+        },
+        {
+          "id": "HOTT-CAT-9-5",
+          "target": "book/chapters/13-yoneda-representability-and-profunctors.md",
+          "sourcePath": "categories.tex",
+          "sourceLabels": [
+            "sec:yoneda",
+            "ct:yoneda",
+            "ct:yoneda-embedding",
+            "ct:representable",
+            "ct:adj-repr"
+          ],
+          "adaptationType": "conceptual",
+          "description": "Connects the Yoneda lemma and representability to native representables, the unit profunctor, and the checked shaped co-Yoneda beta while retaining the full Cat-valued theorem boundary."
+        },
+        {
+          "id": "HOTT-CAT-9-6",
+          "target": "book/chapters/14-strictness-dagger-and-duality.md",
+          "sourcePath": "categories.tex",
+          "sourceLabels": [
+            "sec:strict-categories",
+            "ct:strict-category"
+          ],
+          "adaptationType": "terminological",
+          "description": "Preserves HoTT object-set strictness while separating it from strict transfor naturality and runtime rewrite strictness."
+        },
+        {
+          "id": "HOTT-CAT-9-7",
+          "target": "book/chapters/14-strictness-dagger-and-duality.md",
+          "sourcePath": "categories.tex",
+          "sourceLabels": [
+            "sec:dagger-categories",
+            "ct:dagger-precategory",
+            "ct:unitary",
+            "ct:dagger-category"
+          ],
+          "adaptationType": "conceptual",
+          "description": "Develops dagger and unitary structure as additional free-form data and compares it carefully with, but does not identify it with, active opposite duality."
+        },
+        {
+          "id": "HOTT-CAT-9-8",
+          "target": "book/chapters/15-structure-identity-and-saturation.md",
+          "sourcePath": "categories.tex",
+          "sourceLabels": [
+            "sec:sip",
+            "thm:sip",
+            "defn:fo-notion-of-structure"
+          ],
+          "adaptationType": "architectural",
+          "description": "Presents a structure-over-carrier identity schema and identifies current evidence-property results as footholds rather than an implemented general structure identity principle."
+        },
+        {
+          "id": "HOTT-CAT-9-9",
+          "target": "book/chapters/15-structure-identity-and-saturation.md",
+          "sourcePath": "categories.tex",
+          "sourceLabels": [
+            "sec:rezk",
+            "thm:rezk-completion"
+          ],
+          "adaptationType": "comparative",
+          "description": "Introduces Rezk completion by its universal property and compares the Yoneda-image and HIT/encode-decode routes without claiming an active native saturation construction."
+        },
+        {
+          "id": "HOTT-FORMAL-A-1",
+          "target": "book/appendices/g-formal-presentation.md",
+          "sourcePath": "formal.tex",
+          "sourceLabels": [
+            "sec:formal-prelim",
+            "sec:syntax-informally"
+          ],
+          "adaptationType": "architectural",
+          "description": "Replaces a raw type-term first presentation by a readable categorical signature while keeping the full mathematical surface distinct from the bounded executable text subset."
+        },
+        {
+          "id": "HOTT-FORMAL-A-2",
+          "target": "book/appendices/g-formal-presentation.md",
+          "sourcePath": "formal.tex",
+          "sourceLabels": [
+            "sec:syntax-more-formally",
+            "subsec:contexts",
+            "sec:more-formal-pi",
+            "sec:more-formal-sigma",
+            "sec:more-formal-identity"
+          ],
+          "adaptationType": "structural",
+          "description": "Adapts explicit judgments, contexts, and formation/introduction/elimination/computation rules to the actual Lambdapi categorical encoding."
+        },
+        {
+          "id": "HOTT-FORMAL-A-3",
+          "target": "book/appendices/g-formal-presentation.md",
+          "sourcePath": "formal.tex",
+          "sourceLabels": [
+            "sec:hott-features"
+          ],
+          "adaptationType": "comparative",
+          "description": "Compares the book's qualified equality/univalence layers, selected directed WalkingEnd signature, and now-active Circle/Integer computation without presenting any one of them as a generic HIT compiler."
+        },
+        {
+          "id": "HOTT-FORMAL-A-4",
+          "target": "book/appendices/g-formal-presentation.md",
+          "sourcePath": "formal.tex",
+          "sourceLabels": [
+            "thm:conversion-preserves-typing",
+            "thm:strong-normalization",
+            "lem:normal-forms",
+            "subsec:general-remarks"
+          ],
+          "adaptationType": "boundary",
+          "description": "Retains the metatheory taxonomy while explicitly declining to transfer HoTT's conversion, normalization, canonicity, decidability, or consistency results to the emdash rewrite system without proof."
+        }
+      ]
+    },
+    {
+      "id": "max-zeuner-constructive-algebraic-geometry",
+      "title": "Univalent Foundations of Constructive Algebraic Geometry",
+      "authors": "Max Zeuner",
+      "arxiv": "2407.17362",
+      "version": "v1",
+      "versionDate": "2024-07-24",
+      "canonicalUrl": "https://arxiv.org/abs/2407.17362",
+      "license": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "use": "Attributed conceptual, structural, and selective textual adaptation for the constructive algebraic-geometry spiral; emdash changes the primary invertibility-locus presentation from a largest compact open to an ordinary sieve and asks representability as a separate comparison theorem.",
+      "sourceMap": [
+        {
+          "section": "2.2",
+          "title": "The Zariski lattice",
+          "use": "constructive basic-open algebra and the distinction between a point-set spectrum and a functorial presentation"
+        },
+        {
+          "section": "3.1",
+          "title": "From ringed lattices to locally ringed lattices",
+          "use": "largest compact-open invertibility support and locally ringed motivation"
+        },
+        {
+          "section": "3.3",
+          "title": "Spectral schemes",
+          "use": "finite affine-cover architecture and the distinction between recovering an already-global object and constructing it by gluing"
+        },
+        {
+          "section": "4.1",
+          "title": "Zariski coverage",
+          "use": "constructive coverage and locality background"
+        },
+        {
+          "section": "4.2",
+          "title": "Compact opens",
+          "use": "compact-open representation and basic-open comparison"
+        },
+        {
+          "section": "5.1",
+          "title": "Functor of points of a locally ringed lattice",
+          "use": "comparison between open-based and functorial presentations"
+        },
+        {
+          "section": "5.3",
+          "title": "Comparison theorem",
+          "use": "explicit boundary around the equivalence between functorial and locally ringed-lattice qcqs schemes"
+        }
+      ],
+      "adaptations": [
+        {
+          "id": "ZEUNER-CH18-INVERTIBILITY-SIEVE",
+          "target": "book/chapters/18-presheaves-and-sieves.md",
+          "sourceSections": ["3.1", "4.2", "5.1"],
+          "adaptationType": "comparative",
+          "description": "Recasts the largest compact-open invertibility support as the representability question for the ordinary invertibility sieve D_U(s). The compact-open definition is retained as the correct coherent or qcqs specialization when a representing compact open exists; no emdash implementation of Zeuner's comparison theorem is claimed."
+        },
+        {
+          "id": "ZEUNER-CH22-AFFINE-BASIC-OPEN",
+          "target": "book/chapters/22-affine-geometry-and-the-sieve-df.md",
+          "sourceSections": ["2.2", "4.1", "4.2", "5.1"],
+          "adaptationType": "structural",
+          "description": "Adapts the functor-of-points, finite Zariski coverage, and localization-represented basic-open narrative while taking the ordinary sieve of invertibility probes as primary. A selected localization represents that sieve pointwise; a compact open or Zariski-lattice element is a further representation when available. The chapter does not import Zeuner's qcqs comparison theorem, compact-open classification, or general scheme theorem as an emdash result."
+        },
+        {
+          "id": "ZEUNER-CH23-SITE-RELATIVE-SCHEMES",
+          "target": "book/chapters/23-schemes-from-covering-charts.md",
+          "sourceSections": ["3.3", "4.2", "5.1", "5.3"],
+          "adaptationType": "comparative",
+          "description": "Adapts the finite affine-cover and global-versus-functorial scheme architecture to a global-first, site-relative presentation. Emdash starts with a supplied reflective ringed object and one covering sieve, selects two constructively generating affine realizations, and derives restrictions and a selected actual overlap from the single global structure presheaf. The chapter does not import an atlas-gluing theorem, a compact-open classifier, the functorial/local-ringed-lattice qcqs comparison, or a representation-independent category of schemes."
+        },
+        {
+          "id": "ZEUNER-CH24-PROJECTIVE-BOUNDARY",
+          "target": "book/chapters/24-projective-line-and-boundary.md",
+          "sourceSections": ["2.2", "3.3", "4.2", "5.3"],
+          "adaptationType": "comparative",
+          "description": "Carries the finite-affine-cover rhythm and explicit representation boundary into the supplied projective-line case. The Laurent-coordinate construction is read through actual principal-open restrictions and the sieve-first viewpoint, while the chapter states explicitly that Zeuner does not supply its projective-line or Proj construction. No atlas-gluing theorem, qcqs comparison, graded Proj, projective-space object, or non-affineness theorem is imported as an emdash result."
+        }
+      ]
+    },
+    {
+      "id": "pedrot-pursuing-shtuck",
+      "title": "Pursuing Shtuck",
+      "authors": "Pierre-Marie Pédrot",
+      "hal": "hal-04251754",
+      "version": "v1",
+      "versionDate": "2023-10-20",
+      "canonicalUrl": "https://inria.hal.science/hal-04251754v1",
+      "license": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "use": "Attributed conceptual and structural adaptation for the computational return/glue/silent presentation of direct sheaf completion. Emdash applies that intuition directly to varying categorical cover questions and Cat-valued presheaves inside the outer logical framework, rather than importing Pédrot's internal modal type theory or its metatheory.",
+      "sourceMap": [
+        {
+          "section": "2",
+          "title": "The Standard Way",
+          "use": "presheaves, covering sieves, matching families, sheaves, and the reflector benchmark"
+        },
+        {
+          "section": "5.3",
+          "title": "Free Sheaves",
+          "use": "free completion by return, glue, and a silent quotient constructor"
+        },
+        {
+          "section": "7",
+          "title": "A Computational Interpretation of ShTT",
+          "use": "tree-like and operational intuition for proof-irrelevant branching and silent transitions"
+        }
+      ],
+      "adaptations": [
+        {
+          "id": "PEDROT-CH20-RETURN-GLUE-SILENT",
+          "target": "book/chapters/20-sheafification-by-cover-completion.md",
+          "sourceSections": ["2", "5.3", "7"],
+          "adaptationType": "conceptual",
+          "description": "Adapts the free-sheaf constructor pattern and silent-transition intuition to the active emdash construction over the category of eligible covering-sieve questions. The chapter uses fresh prose, Cat-valued whole presheaf maps, and the checked Hom-category universal property; it does not transfer Pédrot's internal type theory, monad results, dependent elimination, canonicity analysis, or universe claims."
+        }
+      ]
+    },
+    {
+      "id": "hadzihasanovic-higher-categorical-diagrams",
+      "title": "Combinatorics of higher-categorical diagrams",
+      "authors": "Amar Hadzihasanovic",
+      "arxiv": "2404.07273",
+      "version": "v2",
+      "versionDate": "2024-10-30",
+      "canonicalUrl": "https://arxiv.org/abs/2404.07273",
+      "license": {
+        "spdx": "LicenseRef-ArXiv-Nonexclusive-Distribution-1.0",
+        "name": "arXiv.org perpetual non-exclusive distribution license",
+        "url": "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+      },
+      "use": "Bibliographic and comparative orientation for Gray products and oriented cubes. Chapter 28 contrasts this combinatorial construction with emdash's selected profiled right-closure experiment; no copied or closely adapted prose, and no claim that the checked emdash tensor is the full combinatorial or Crans-Gray tensor.",
+      "sourceMap": [
+        {
+          "section": "7.2",
+          "title": "Gray products",
+          "use": "combinatorial Gray-product orientation and the distinction between a constructed tensor and one selected closure boundary"
+        },
+        {
+          "section": "9.3",
+          "title": "Oriented cubes",
+          "use": "comparative context for the four-vertex walking-square stress test"
+        }
+      ],
+      "adaptations": []
+    },
+    {
+      "id": "dosen-cut-elimination",
+      "title": "Cut Elimination in Categories",
+      "authors": "Kosta Došen",
+      "series": "Trends in Logic 6",
+      "publisher": "Kluwer Academic Publishers, Dordrecht",
+      "year": 1999,
+      "doi": "10.1007/978-94-017-1207-1",
+      "canonicalUrl": "https://link.springer.com/book/10.1007/978-94-017-1207-1",
+      "license": {
+        "spdx": "LicenseRef-All-Rights-Reserved",
+        "name": "All rights reserved"
+      },
+      "use": "Bibliographic and conceptual reference only; no copied or closely adapted prose.",
+      "adaptations": []
+    },
+    {
+      "id": "posur-constructive-freyd",
+      "title": "A Constructive Approach to Freyd Categories",
+      "authors": "Sebastian Posur",
+      "arxiv": "1712.03492",
+      "version": "v1",
+      "year": 2017,
+      "canonicalUrl": "https://arxiv.org/abs/1712.03492v1",
+      "use": "Mathematical and algorithmic reference for Chapter 31; no source prose or code reproduced.",
+      "sourceMap": [
+        {
+          "section": "3",
+          "use": "presentation maps, coefficient agreement witnesses, cokernels, the two-weak-pullback kernel and normality constructions"
+        },
+        {
+          "section": "4",
+          "use": "effective ring and lifting requirements"
+        }
+      ],
+      "adaptations": []
+    },
+    {
+      "id": "barakat-robertz-homalg",
+      "title": "homalg: A Meta-Package for Homological Algebra",
+      "authors": "Mohamed Barakat and Daniel Robertz",
+      "arxiv": "math/0701146",
+      "version": "v2",
+      "year": 2007,
+      "canonicalUrl": "https://arxiv.org/abs/math/0701146v2",
+      "use": "Reference for the separation of ring algorithms and homological constructions in Chapter 31; no source prose or code reproduced.",
+      "sourceMap": [
+        {
+          "section": "1-7",
+          "use": "ring-independent homological operations and their computational ring requirements"
+        }
+      ],
+      "adaptations": []
+    },
+    {
+      "id": "barakat-lange-hegermann-axiomatic",
+      "title": "An Axiomatic Setup for Algorithmic Homological Algebra and an Alternative Approach to Localization",
+      "authors": "Mohamed Barakat and Markus Lange-Hegermann",
+      "arxiv": "1003.1943",
+      "version": "v5",
+      "versionDate": "2017-10-26",
+      "canonicalUrl": "https://arxiv.org/abs/1003.1943v5",
+      "use": "Reference for explicit constructive operation contracts; no source prose or code reproduced. The localization results are not claimed as implemented by Chapter 31.",
+      "sourceMap": [
+        {
+          "section": "1-7",
+          "use": "algorithmic Abelian operations and the distinction between universal requirements and selected computations"
+        }
+      ],
+      "adaptations": []
+    },
+    {
+      "id": "posur-constructive-methods",
+      "title": "Methods of Constructive Category Theory",
+      "authors": "Sebastian Posur",
+      "arxiv": "1908.04132",
+      "version": "v1",
+      "year": 2019,
+      "canonicalUrl": "https://arxiv.org/abs/1908.04132v1",
+      "use": "Comparative context for constructive categorical algorithms and generalized morphisms in Chapter 31; no source prose or code reproduced.",
+      "sourceMap": [
+        {
+          "pages": "26, 42, 44-45",
+          "use": "reviewed operation and relation-calculus examples; no general proof transfer is inferred"
+        }
+      ],
+      "adaptations": []
+    },
+    {
+      "id": "posur-image-completion",
+      "title": "Closing the Category of Finitely Presented Functors under Images Made Constructive",
+      "authors": "Sebastian Posur",
+      "arxiv": "1911.11469",
+      "version": "v3",
+      "year": 2020,
+      "canonicalUrl": "https://arxiv.org/abs/1911.11469v3",
+      "use": "Reference for distinguishing image completion from Freyd and free Abelian constructions; no source prose or code reproduced.",
+      "sourceMap": [
+        {
+          "section": "1-5",
+          "use": "cospan/image representation and constructive syzygy-inclusion requirements"
+        }
+      ],
+      "adaptations": []
+    },
+    {
+      "id": "posur-free-abelian-theorem-proving",
+      "title": "On Free Abelian Categories for Theorem Proving",
+      "authors": "Sebastian Posur",
+      "arxiv": "2103.08379",
+      "version": "v1",
+      "year": 2021,
+      "canonicalUrl": "https://arxiv.org/abs/2103.08379v1",
+      "use": "Reference for the prospective universal-diagram mode in Chapter 31; no source prose or code reproduced and no universal prover claimed.",
+      "sourceMap": [
+        {
+          "section": "1",
+          "use": "Adelman objects and two-sided homotopy solving"
+        },
+        {
+          "section": "2",
+          "use": "universal snake instances and exact-functor interpretation"
+        }
+      ],
+      "adaptations": []
+    },
+    {
+      "id": "cap-project",
+      "title": "Categories, Algorithms, and Programming",
+      "authors": "The CAP contributors",
+      "repository": "https://github.com/homalg-project/CAP_project",
+      "revision": "d21dc5f5f420",
+      "use": "Pinned design and differential reference for Chapter 31; no runtime dependency or reproduced software code.",
+      "sourceMap": [
+        {
+          "component": "CAP operations and derivations",
+          "use": "prerequisite-aware categorical computation"
+        },
+        {
+          "component": "CompilerForCAP",
+          "use": "categorical program compilation as design inspiration"
+        }
+      ],
+      "adaptations": []
+    },
+    {
+      "id": "homalg-project",
+      "title": "The homalg Project",
+      "authors": "The homalg contributors",
+      "repository": "https://github.com/homalg-project/homalg_project",
+      "revision": "802993da0095",
+      "use": "Pinned design reference for computational rings, matrices and homological operations; no runtime dependency or reproduced software code.",
+      "sourceMap": [
+        {
+          "component": "matrices, modules and ring dictionaries",
+          "use": "separation of computational ring services and categorical constructions"
+        }
+      ],
+      "adaptations": []
+    }
+  ]
+}

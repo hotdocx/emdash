@@ -1,0 +1,2618 @@
+{
+  "version": 1,
+  "kernel": "endash-direct-nbe-v1",
+  "volumeId": "vol2-algebraic-geometry",
+  "zeroAxiomsRequired": true,
+  "statuses": [
+    "checked",
+    "formal-consequence",
+    "mathematical-development",
+    "research-boundary"
+  ],
+  "claims": {
+    "VOL2-CH1-SPEC-YONEDA-ZARISKI": {
+      "status": "checked",
+      "statement": "For set-truncated commutative rings A and B, the functor of points Spec(A)(R) := Hom_{CAlg}(A, R) satisfies constructive Yoneda anti-representability Nat(Spec B, Spec A) ≃ Hom_{CAlg}(A, B), and principal Zariski opens D(f)(R) satisfy D(1) ≃ Spec(A) and D(f g) ≃ D(f) ×_{Spec A} D(g) (EGA I §1.1–1.2, Stacks 01I7 & 01HR).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.QCohDescent",
+          "symbol": "AlgebraicGeometry.SpecPts"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohDescent",
+          "symbol": "AlgebraicGeometry.affine_spec_yoneda_equiv"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohDescent",
+          "symbol": "AlgebraicGeometry.ZariskiOpenPts"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohDescent",
+          "symbol": "AlgebraicGeometry.zariskiOpen_mul_inter_equiv"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a2_qcoh_functor_of_points_and_descent.test.ts",
+          "symbol": "AlgebraicGeometry.affine_spec_yoneda_equiv"
+        }
+      ]
+    },
+    "VOL2-CH1-SIEVE-LOCALIZATION-REP": {
+      "status": "checked",
+      "statement": "Principal Zariski sieves D_U(f) : Sheaf.Sieve in Algebra.Geometry align judgmentally with functorial unit predicates CrIsUnit, and any universal ring localization ι : A -> A_f represents D(f) via Spec(A_f)(R) ≃ D(f)(R) (EGA I §1.3, Stacks 00E0).",
+      "owners": [
+        {
+          "module": "Algebra.Geometry",
+          "symbol": "Geometry.zariskiPrincipalSieve"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohDescent",
+          "symbol": "AlgebraicGeometry.affinePrincipalZariskiSieve"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohDescent",
+          "symbol": "AlgebraicGeometry.zariskiOpen_representable_by_localization"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a2_qcoh_functor_of_points_and_descent.test.ts",
+          "symbol": "AlgebraicGeometry.zariskiOpen_representable_by_localization"
+        }
+      ]
+    },
+    "VOL2-CH1-QCOH-BASE-CHANGE-DESCENT": {
+      "status": "checked",
+      "statement": "Quasi-coherent modules on Spec(A) satisfy QCoh(Spec A) ≃ Mod_A with Γ(Spec A, M~) ≃ M, pullback and pushforward along f : Spec(B) -> Spec(A) form an adjunction f* ⊣ f_*, and 2-chart Laurent cocycle descent GluedQCohP1 recovers Γ(P^1_R, O_{P^1}) ≃ R (EGA I §1.4 & §2.5, Stacks 01I9, 01AG, & 0238).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.QCohDescent",
+          "symbol": "AlgebraicGeometry.qcoh_spec_hom_equiv_rmod_hom"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohDescent",
+          "symbol": "AlgebraicGeometry.qcoh_spec_global_sections_equiv"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohDescent",
+          "symbol": "AlgebraicGeometry.qcoh_pullback_pushforward_adj_equiv"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohDescent",
+          "symbol": "AlgebraicGeometry.gluedQCohGlobalRMod"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohDescent",
+          "symbol": "AlgebraicGeometry.structureSheaf_p1_global_equiv"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a2_qcoh_functor_of_points_and_descent.test.ts",
+          "symbol": "AlgebraicGeometry.qcoh_pullback_pushforward_adj_equiv"
+        }
+      ]
+    },
+    "VOL2-CH1-NC18A-EMPTY-D0-AND-NONCOCYCLE": {
+      "status": "checked",
+      "statement": "On any non-trivial ring (0 ≠ 1), D(0_A)(R) ≃ Empty, and the genuine GL_2(F_2) coordinate-swap module automorphism fails triple-overlap QCoh cocycle coherence θ_{12} ∘ θ_{01} = θ_{02} (NC-18a Part 2).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.QCohDescent",
+          "symbol": "AlgebraicGeometry.zariskiOpen_zero_equiv_empty"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohDescent",
+          "symbol": "AlgebraicGeometry.twistedSwapQCoh_fails_three_chart_cocycle"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a2_qcoh_functor_of_points_and_descent.test.ts",
+          "symbol": "AlgebraicGeometry.twistedSwapQCoh_fails_three_chart_cocycle"
+        }
+      ]
+    },
+    "VOL2-CH2-VECTOR-BUNDLES-GLR-TORSORS": {
+      "status": "checked",
+      "statement": "Affine vector bundles correspond to monoidally dualizable and finitely generated projective R-modules, and the frame bundle of R^r carries a verified principal GL_r(R)-torsor structure (EGA I §9.4–9.5, Stacks 0B8N & 049A, Symmetry §7.4).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.unitsGrp1"
+        },
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.affineVB_to_fgProjective"
+        },
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.fgProjective_to_affineVB"
+        },
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.GLrGrp1"
+        },
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.glrFrame_isPrincipalTorsor"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a3_vector_bundles_divisors_and_picard.test.ts",
+          "symbol": "AlgebraicGeometry.glrFrame_isPrincipalTorsor"
+        }
+      ]
+    },
+    "VOL2-CH2-EFFECTIVE-CARTIER-DIVISORS": {
+      "status": "checked",
+      "statement": "Effective Cartier divisor pairs (L, s) generated by regular non-zerodivisor sections are closed under monoidal tensor multiplication and invariant under unit scaling (EGA IV §21.1, Stacks 01WR).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.IsRegularElem"
+        },
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.EffectiveCartierPair"
+        },
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.addEffectiveCartier_congr"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a3_vector_bundles_divisors_and_picard.test.ts",
+          "symbol": "AlgebraicGeometry.addEffectiveCartier_congr"
+        }
+      ]
+    },
+    "VOL2-CH2-TWISTING-SHEAVES-AND-PIC-ISO-Z": {
+      "status": "checked",
+      "statement": "Serre twisting sheaves O_{P^1}(n) satisfy O(n) ⊗ O(m) ≃ O(n+m), O(n)^∨ ≃ O(-n), Γ(P^1_R, O(0)) ≃ R, and Γ(P^1_R, O(1)) ≃ R^2, and the degree map establishes a constructive group isomorphism deg : Pic^{glued}(P^1_R) ≃ (Z, +) (EGA II §2.5 & §4.2, Stacks 01X0 & 0BXJ).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.twist_tensor_add"
+        },
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.twist_dual_left_inv"
+        },
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.o0_global_sections_equiv"
+        },
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.o1_global_sections_equiv"
+        },
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.picGluedP1_equiv_int"
+        },
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.pic_glued_p1_iso_int"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a3_vector_bundles_divisors_and_picard.test.ts",
+          "symbol": "AlgebraicGeometry.pic_glued_p1_iso_int"
+        }
+      ]
+    },
+    "VOL2-CH2-NC18B1-NEG-TWIST-AND-O1-NONTRIVIAL": {
+      "status": "checked",
+      "statement": "Negative twisting sheaves have vanishing global sections Γ(P^1_R, O(-1 - k)) ≃ Unit, O(1) ≄ O_{P^1} both in Pic^{glued}(P^1_R) and on F_2-global sections (4 ≠ 2 via Pigeonhole), and s = 0 fails IsRegularElem (NC-18b Part 1).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.twisting_neg_global_sections_contractible"
+        },
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.o_minus_1_no_nonzero_global_section"
+        },
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.o1_ne_o0_in_pic"
+        },
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.o1_global_sections_not_equiv_o0_f2"
+        },
+        {
+          "module": "AlgebraicGeometry.LineBundlesPicard",
+          "symbol": "AlgebraicGeometry.zero_fails_effective_cartier_regular"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a3_vector_bundles_divisors_and_picard.test.ts",
+          "symbol": "AlgebraicGeometry.o1_ne_o0_in_pic"
+        }
+      ]
+    },
+    "VOL2-CH3-KAEHLER-GLUE-CANONICAL-BUNDLE": {
+      "status": "checked",
+      "statement": "Every A-derivation d satisfies the Leibniz unit-inversion law d(t^{-1}) = -t^{-2} d(t), gluing Ω^1_{U_0/R} and Ω^1_{U_1/R} into the canonical line bundle ω_{P^1/R} := Ω^1_{P^1/R} ≃ O(-2) of degree -2 (EGA IV §16.4, Stacks 01V4).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.derivation_unit_inv_law"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.canonical_bundle_eq_o_minus_2_in_pic"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.omega1_sections_equiv_o_minus_2"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a4_euler_sequence_canonical_and_serre.test.ts",
+          "symbol": "AlgebraicGeometry.canonical_bundle_eq_o_minus_2_in_pic"
+        }
+      ]
+    },
+    "VOL2-CH3-EULER-EXACT-SEQUENCE-AND-DET": {
+      "status": "checked",
+      "statement": "The glued Euler sequence 0 -> Ω^1_{P^1/R} -> O(-1)^{⊕2} -> O_{P^1} -> 0 is exact with local section splittings on U_0 and U_1 and exterior determinant isomorphism Λ^2(O(-1)^{⊕2}) ≃ ω_{P^1/R} (EGA IV §16.5, Stacks 0FMI).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.euler_comp_zero_chart0"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.euler_exact_ker_equiv_chart0"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.euler_exact_ker_equiv_chart1"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.eulerGlobalIncl"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.eulerGlobalEval"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.euler_det_eq_canonical_in_pic"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a4_euler_sequence_canonical_and_serre.test.ts",
+          "symbol": "AlgebraicGeometry.euler_exact_ker_equiv_chart0"
+        }
+      ]
+    },
+    "VOL2-CH3-RIEMANN-ROCH-RESIDUE-SERRE-DUALITY": {
+      "status": "checked",
+      "statement": "For all n ∈ Z, Cech cohomology satisfies H^0(P^1_R, O(n)) ≃ R^{max(0, n+1)} and H^1(P^1_R, O(n)) ≃ R^{max(0, -n-1)}, yielding genus g(P^1) = 0, Riemann-Roch χ(P^1, O(n)) = n + 1, coboundary-invariant residue trace res : H^1(O(-2)) ≃ R, and non-degenerate Serre duality H^1(O(m)) ≃ Hom_R(H^0(O(-m-2)), R) (EGA III §2.1–2.2, Stacks 01XS & 0B59).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.h0_p1_all_int_equiv"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.h1_p1_all_int_equiv"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.h1_o_minus_2_equiv_base"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.riemann_roch_p1"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.serrePairingP1"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.serre_duality_all_int_equiv_dual"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a4_euler_sequence_canonical_and_serre.test.ts",
+          "symbol": "AlgebraicGeometry.serre_duality_all_int_equiv_dual"
+        }
+      ]
+    },
+    "VOL2-CH3-NC18B2-EULER-NONSPLIT-AND-OMEGA-H0": {
+      "status": "checked",
+      "statement": "Although locally split on U_0 and U_1, the Euler short exact sequence admits no global section splitting on P^1_R over any non-trivial ring, and Γ(P^1_R, ω_{P^1/R}) = 0 (NC-18b Part 2).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.euler_sequence_not_globally_split"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.euler_sequence_not_globally_split_f2"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.omega1_global_sections_contractible"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.omega1_no_nonzero_global_section"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a4_euler_sequence_canonical_and_serre.test.ts",
+          "symbol": "AlgebraicGeometry.euler_sequence_not_globally_split"
+        }
+      ]
+    },
+    "VOL2-CH4-GROEBNER-MACAULAY-HILBERT-SERRE": {
+      "status": "checked",
+      "statement": "GradedAlg.HilbertCert (`by cas_hilbert`) verifies homogeneous ideal equality D_L G = L F and D_B F = B G, Buchberger S-pair standard reductions, Macaulay inclusion-exclusion HF_{S/I}(d), and Hilbert-Serre binomial polynomials inside src/check.ts, certifying P^2 (HP = C(d+2, 2), deg = 1, p_a = 0) and smooth plane conics (HP = 2d + 1, deg = 2, p_a = 0) (EGA II §2.6, Stacks 00JV).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "GradedAlg.HilbertCert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "GradedAlg.proj_plane_p2_deg1_pa0_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "GradedAlg.smooth_conic_p2_deg2_pa0_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.proj_plane_p2_hilbert_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.smooth_conic_p2_hilbert_cert"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a5_proj_hilbert_groebner_and_weil_zeta.test.ts",
+          "symbol": "AlgebraicGeometry.smooth_conic_p2_hilbert_cert"
+        }
+      ]
+    },
+    "VOL2-CH4-ELLIPTIC-VS-TWISTED-CUBIC-AND-BEZOUT": {
+      "status": "checked",
+      "statement": "LCF Hilbert-Serre certification separates the genus-1 smooth plane elliptic cubic V(x_0^2 x_2 - x_1^3 - x_1 x_2^2) ⊂ P^2 (HP = 3d, deg = 3, p_a = 1) from the genus-0 non-complete-intersection twisted cubic in P^3 (HP = 3d + 1, deg = 3, p_a = 0) and certifies Bezout conic ∩ line degree 2 (EGA III §5.2, Stacks 0B9T).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "GradedAlg.elliptic_cubic_p2_deg3_pa1_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "GradedAlg.twisted_cubic_p3_deg3_pa0_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "GradedAlg.bezout_conic_line_p2_deg2_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.elliptic_cubic_p2_hilbert_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.twisted_cubic_p3_hilbert_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.bezout_conic_line_hilbert_cert"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a5_proj_hilbert_groebner_and_weil_zeta.test.ts",
+          "symbol": "AlgebraicGeometry.twisted_cubic_p3_hilbert_cert"
+        }
+      ]
+    },
+    "VOL2-CH4-BLOWUP-A2-REES-HILBERT": {
+      "status": "checked",
+      "statement": "The Rees blowup graph ideal ⟨x_0 u_1 - x_1 u_0⟩ of Bl_{(0,0)} A^2 is kernel-certified with HF(0..4) = [1, 4, 9, 16, 25] and Hilbert-Serre polynomial HP(d) = 1·C(d,0) + 3·C(d,1) + 2·C(d,2) = (d + 1)^2 (EGA II §8.1, Stacks 01OF).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "GradedAlg.blowup_a2_rees_quadric_deg2_pa0_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.blowup_a2_origin_rees_hilbert_cert"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a5_proj_hilbert_groebner_and_weil_zeta.test.ts",
+          "symbol": "AlgebraicGeometry.blowup_a2_origin_rees_hilbert_cert"
+        }
+      ]
+    },
+    "VOL2-CH4-NC18B3-HILBERT-ANTIFORGERY": {
+      "status": "checked",
+      "statement": "Trusted kernel declareTheorem and `by cas_hilbert` deterministically reject non-homogeneous generators, incomplete non-Groebner bases with non-zero S-pair remainders, and forged projective degrees or arithmetic genera (NC-18b Part 3a-c).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "GradedAlg._haVerifyHilbertPacked"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "GradedAlg._haCheckAllSPairs"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a5_proj_hilbert_groebner_and_weil_zeta.test.ts",
+          "symbol": "GradedAlg.HilbertCert"
+        }
+      ]
+    },
+    "VOL2-CH5-CELL-DECOMP-FANO-PLANE-POINT-COUNT": {
+      "status": "checked",
+      "statement": "Constructive Bruhat/hyperplane cell decomposition P^{n+1}(k) ≃ A^{n+1}(k) ⊔ P^n(k) proves |P^n(F_q)| = ∑_{i=0}^n q^i with (q - 1)|P^n(F_q)| = q^{n+1} - 1, certifying |P^1(F_2)| = 3, the 7-point Fano plane P^2(F_2) ≃ Fin 7, |P^3(F_2)| = 15, and |P^1(F_3)| = 4 (Weil 1949, EGA II §2.4, Stacks 01J6, Symmetry §2.24).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.projSpace_cell_decomp_equiv"
+        },
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.projSpaceFintype_card"
+        },
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.card_fano_plane_p2_f2"
+        },
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.fanoPlane_equiv_fin7"
+        },
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.projCard_geom_series"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a5_proj_hilbert_groebner_and_weil_zeta.test.ts",
+          "symbol": "AlgebraicGeometry.fanoPlane_equiv_fin7"
+        }
+      ]
+    },
+    "VOL2-CH5-VERONESE-SMOOTH-CONIC-Q-PLUS-1": {
+      "status": "checked",
+      "statement": "Stereographic/Veronese rational parametrization identifies SmoothConicPts(R) ≃ P^1(R) over any SetCommRing1, certifying |C(F_q)| = q + 1 with 0 axioms (Weil 1949, EGA II §2.4).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.conicAffineChart_equiv_base"
+        },
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.smoothConic_equiv_p1"
+        },
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.smoothConic_fintype_card_eq_q_plus_1"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a5_proj_hilbert_groebner_and_weil_zeta.test.ts",
+          "symbol": "AlgebraicGeometry.smoothConic_fintype_card_eq_q_plus_1"
+        }
+      ]
+    },
+    "VOL2-CH5-HASSE-WEIL-ZETA-RATIONALITY-AND-FE": {
+      "status": "checked",
+      "statement": "The Hasse-Weil Zeta power series Z_{P^1/F_q}(t) satisfies exact rationality (1 - t)(1 - q t) Z_{P^1}(t) = 1 at every degree m ≥ 0 and satisfies the genus-0 Riemann-Roch functional equation Z_{P^1}(1 / (q t)) = q t^2 Z_{P^1}(t) (Weil 1949, EGA III §2.4, Stacks 020M).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.zeta_p1_rational_series_deg0"
+        },
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.zeta_p1_rational_series_deg1"
+        },
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.zeta_p1_rational_series_deg_succ2"
+        },
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.zeta_p1_functional_equation_cleared"
+        },
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.zeta_p1_functional_equation_units"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a5_proj_hilbert_groebner_and_weil_zeta.test.ts",
+          "symbol": "AlgebraicGeometry.zeta_p1_functional_equation_units"
+        }
+      ]
+    },
+    "VOL2-CH5-NC18B3D-BROKEN-ZETA-EXPONENT": {
+      "status": "checked",
+      "statement": "Replacing the genus-0 Riemann-Roch prefactor q^{1-g} t^{2-2g} = q t^2 by a linear exponent q t^1 in the Hasse-Weil Zeta functional equation is refuted over every commutative ring whenever q t is a unit, (1 - t)(1 - q t) is regular, and t ≠ 1 (NC-18b Part 3d).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.ProjHilbertZeta",
+          "symbol": "AlgebraicGeometry.zeta_p1_wrong_linear_exponent_refuted"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_a5_proj_hilbert_groebner_and_weil_zeta.test.ts",
+          "symbol": "AlgebraicGeometry.zeta_p1_wrong_linear_exponent_refuted"
+        }
+      ]
+    },
+    "VOL2-CH6-SYNTHETIC-DISK-AND-TANGENT": {
+      "status": "checked",
+      "statement": "The first-order formal disk D(R) := Spec(R[ε]/(ε^2)) classifies square-zero elements, and the synthetic tangent bundle TX(R) := X(R[ε]/(ε^2)) satisfies T(Spec_A B)(R) ≃ Σ_{x : (Spec_A B)(R)} Der_A(B, x_* R) ≃ V(Ω^1_{B/A})(R) (SGA 1 I.4, EGA IV §16.5, Stacks 0B2C).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.DualNumbers1"
+        },
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.formalDisk_pts_equiv_sqZero_elems"
+        },
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.SyntheticTangentPts"
+        },
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.affine_tangent_equiv_derivations"
+        },
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.affine_tangent_equiv_kaehler_hom"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f2_synthetic_tangent_lie_and_etale_modality.test.ts",
+          "symbol": "AlgebraicGeometry.affine_tangent_equiv_derivations"
+        }
+      ]
+    },
+    "VOL2-CH6-VECTOR-FIELD-LIE-JACOBI": {
+      "status": "checked",
+      "statement": "Synthetic vector fields / endomorphism derivations Der_A(B, B) form a Lie algebra under [D_1, D_2] = D_1 ∘ D_2 - D_2 ∘ D_1 satisfying antisymmetry and the Jacobi identity (EGA IV §16.5, Mathlib RingTheory.Derivation.Lie).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.derivationLieBracket"
+        },
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.derivationLieBracket_antisymm"
+        },
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.derivationLieBracket_jacobi"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f2_synthetic_tangent_lie_and_etale_modality.test.ts",
+          "symbol": "AlgebraicGeometry.derivationLieBracket_jacobi"
+        }
+      ]
+    },
+    "VOL2-CH6-D-ETALE-ORTHOGONALITY-AND-TP1": {
+      "status": "checked",
+      "statement": "Formally étale morphisms (D-orthogonal unique lifting) are closed under composition and pullback, Spec(F_2 × F_2) -> Spec(F_2) is D-étale, and T(P^1_R) ≃ O(2) has 3-dimensional global vector fields Γ(P^1_R, T P^1) ≃ R^3 (SGA 1 I.4, EGA IV §17.1, Stacks 00UQ).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.IsFormallyEtaleMor"
+        },
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.comp_isFormallyEtaleAt"
+        },
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.pullback_isFormallyEtaleAt"
+        },
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.f2Etale_dEtale_at_f2"
+        },
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.tangentP1_equiv_o2"
+        },
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.tangentP1_global_sections_equiv_r3"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f2_synthetic_tangent_lie_and_etale_modality.test.ts",
+          "symbol": "AlgebraicGeometry.tangentP1_equiv_o2"
+        }
+      ]
+    },
+    "VOL2-CH6-NC19A2-FROBENIUS-AND-SL2-NONABELIAN": {
+      "status": "checked",
+      "statement": "The characteristic-2 Frobenius endomorphism on F_2[ε]/(ε^2) fails D-unramified and D-étale unique lifting, and global vector fields on P^1_R are non-abelian via [t ∂_t, ∂_t] = -∂_t ≠ 0 (NC-19a Part 2).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.char2_frobenius_not_dUnramified"
+        },
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.char2_frobenius_not_dEtale"
+        },
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.f2Dual_vector_fields_nonabelian"
+        },
+        {
+          "module": "AlgebraicGeometry.SyntheticTangentEtale",
+          "symbol": "AlgebraicGeometry.p1_sl2_euler_dt_bracket_nonzero"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f2_synthetic_tangent_lie_and_etale_modality.test.ts",
+          "symbol": "AlgebraicGeometry.char2_frobenius_not_dEtale"
+        }
+      ]
+    },
+    "VOL2-CH7-DETERMINANT-TRICK-NAKAYAMA": {
+      "status": "checked",
+      "statement": "Constructive Cramer cofactor expansion produces r = 1 + δ (δ ∈ I) annihilating M whenever M = I M, proving M = 0 whenever I ⊆ Jac(R) without prime or maximal ideals (EGA I §0.7, Stacks 00DV).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.Ideal1"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.IsInJacobson1"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.nakayama_det_trick_rank1"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.nakayama_det_trick_rank2"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.nakayama_jacobson_vanish_rank2"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f3_nakayama_flatness_and_fppf_descent.test.ts",
+          "symbol": "AlgebraicGeometry.nakayama_jacobson_vanish_rank2"
+        }
+      ]
+    },
+    "VOL2-CH7-FLAT-MODULES-PROJECTIVE-TORSIONFREE": {
+      "status": "checked",
+      "statement": "Free modules R^n, direct sums, and finitely generated projective modules satisfy functorial tensor-injectivity flatness IsFlatMod1, and every flat module is torsion-free against regular elements of R (EGA 0 §6.1, Stacks 00H9 & 00HC).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.IsFlatMod1"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.regular_isFlat"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.freePow_isFlat"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.fgProjective_isFlat"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.flat_torsionFree_regular"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f3_nakayama_flatness_and_fppf_descent.test.ts",
+          "symbol": "AlgebraicGeometry.fgProjective_isFlat"
+        }
+      ]
+    },
+    "VOL2-CH7-FAITHFULLY-FLAT-AMITSUR-DESCENT": {
+      "status": "checked",
+      "statement": "Split/retracted cosimplicial Amitsur equalizers establish M ≃ Eq(B ⊗_A M ⇉ B ⊗_A B ⊗_A M) (amitsur_cosimplicial_descent_equiv) and descend along conservative faithfully flat pullback via Barr-Beck (fppf_barr_beck_descent_iso, SGA 1 VIII.1, Stacks 023M).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.IsFaithfullyFlatMod1"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.amitsur_cosimplicial_descent_equiv"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.fppf_barr_beck_descent_iso"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f3_nakayama_flatness_and_fppf_descent.test.ts",
+          "symbol": "AlgebraicGeometry.amitsur_cosimplicial_descent_equiv"
+        }
+      ]
+    },
+    "VOL2-CH7-NC19B1-Z2-NONFLAT-AND-NONJACOBSON": {
+      "status": "checked",
+      "statement": "Z/2Z is provably not flat over Z via non-injective tensoring with 2Z ↪ Z (z2_not_flat_over_Z), and idempotent ideals in F_2 × F_2 refute naive Nakayama without the Jacobson hypothesis (NC-19b Part 1a-b).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.z2_not_flat_over_Z"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.nakayama_fails_without_jacobson_f2Prod"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f3_nakayama_flatness_and_fppf_descent.test.ts",
+          "symbol": "AlgebraicGeometry.z2_not_flat_over_Z"
+        }
+      ]
+    },
+    "VOL2-CH8-MATRIX-MORITA-AND-CENTER": {
+      "status": "checked",
+      "statement": "Over Spec(R), the rank-2 vector bundle progenerator E = O^{⊕2} establishes Mod_R ≃ Mod_{M_2(R)} and identifies the global center Z(M_2(R)) ≃ R (SGA 4 IV.4, Stacks 074D).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.Mat2AssocRing1"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.morita_unit_equiv"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.morita_counit_equiv"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.morita_hom_equiv"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.mat2_center_equiv_base"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f4_morita_progenerators_and_azumaya.test.ts",
+          "symbol": "HigherAlgebra.mat2_center_equiv_base"
+        }
+      ]
+    },
+    "VOL2-CH8-AZUMAYA-SEPARABILITY-AND-BRAUER": {
+      "status": "checked",
+      "statement": "The enveloping sandwich map M_2(R) ⊗_R M_2(R)^{op} -> End_R(M_2(R)) is an R-linear equivalence over every SetCommRing1 (azumaya_mat2_sandwich_equiv, [M_2(R)] = 1 ∈ Br(R)) with HH_0(M_2(R)) ≃ R (SGA 4 IV.4, Stacks 074E).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.mat2_hh0_morita_invariance_equiv"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.azumaya_mat2_sandwich_equiv"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f4_morita_progenerators_and_azumaya.test.ts",
+          "symbol": "HigherAlgebra.azumaya_mat2_sandwich_equiv"
+        }
+      ]
+    },
+    "VOL2-CH8-NC19B2-ETALE-COVER-NONMORITA": {
+      "status": "checked",
+      "statement": "Although Spec(F_2 × F_2) -> Spec(F_2) is finite étale and faithfully flat, F_2 × F_2 is not Morita equivalent to F_2 by center cardinality 4 ≠ 2, and [E_{11}, E_{12}] = E_{12} ≠ 0 vanishes in HH_0 (NC-19b Part 2).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.f2Prod_not_morita_equiv_f2"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.mat2_E12_nonzero"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.mat2_E12_vanishes_in_hh0"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f4_morita_progenerators_and_azumaya.test.ts",
+          "symbol": "HigherAlgebra.f2Prod_not_morita_equiv_f2"
+        }
+      ]
+    },
+    "VOL2-CH9-K0-GLUED-P1-CHERN-CHARACTER": {
+      "status": "checked",
+      "statement": "The rank and First Chern Character map (rk, c_1) establishes constructive equivalences K_0^{glued}(P^1_R) ≃ Z ⊕ Z ≃ Z[ε]/(ε^2) modulo twisted Euler exact sequences (SGA 6 IV.2, Stacks 0B0F).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.K0GluedP1"
+        },
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.k0_p1_rank_c1_equiv"
+        },
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.k0_p1_ring_equiv_int_dualNumbers"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
+          "symbol": "AlgebraicGeometry.k0_p1_rank_c1_equiv"
+        }
+      ]
+    },
+    "VOL2-CH9-EULER-UNIPOTENCE-TAU-SQ-ZERO": {
+      "status": "checked",
+      "statement": "In K_0^{glued}(P^1_R), the reduced hyperplane class τ := [O(1)] - [O(0)] satisfies the unipotent relation τ^2 = [O(2)] - 2[O(1)] + [O(0)] = 0 (k0_p1_tau_sq_zero, SGA 6 IV.2).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.k0P1TauClass"
+        },
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.k0P1TauSqClass"
+        },
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.k0_p1_tau_sq_zero"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
+          "symbol": "AlgebraicGeometry.k0_p1_tau_sq_zero"
+        }
+      ]
+    },
+    "VOL2-CH9-NC19B3-K0-HYPERPLANE-NONTRIVIAL": {
+      "status": "checked",
+      "statement": "Despite τ^2 = 0, the First Chern number c_1(τ) = 1 ≠ 0 proves τ = [O(1)] - [O(0)] ≠ 0 and [O(1)] ≠ [O(0)] in K_0^{glued}(P^1_R) (NC-19b Part 3).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.k0_p1_tau_nonzero"
+        },
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.k0_p1_o1_ne_o0"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
+          "symbol": "AlgebraicGeometry.k0_p1_tau_nonzero"
+        }
+      ]
+    },
+    "VOL2-CH10-EXTERIOR-DERHAM-AND-CONNES-HKR": {
+      "status": "checked",
+      "statement": "Alternating wedge pairings imply u ∧ v = -(v ∧ u) in all characteristics, Kahler-de Rham d_{dR} satisfies d_{dR}^2 = 0 and Leibniz descent, and HKR antisymmetrization intertwines Connes' cyclic B_0 with d_{dR} while vanishing on Hochschild 2-boundaries (SGA 7 II.1, EGA IV §16.6, HA §5.3.3.2).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.AlgebraicDeRhamHKR",
+          "symbol": "AlgebraicGeometry.wedge_antisymm_of_alt"
+        },
+        {
+          "module": "AlgebraicGeometry.AlgebraicDeRhamHKR",
+          "symbol": "AlgebraicGeometry.deRham_d_sq_zero"
+        },
+        {
+          "module": "AlgebraicGeometry.AlgebraicDeRhamHKR",
+          "symbol": "AlgebraicGeometry.deRham_kahler_leibniz_descent"
+        },
+        {
+          "module": "AlgebraicGeometry.AlgebraicDeRhamHKR",
+          "symbol": "AlgebraicGeometry.deRham_mixedComplex"
+        },
+        {
+          "module": "AlgebraicGeometry.AlgebraicDeRhamHKR",
+          "symbol": "AlgebraicGeometry.hkr_intertwines_connesB0_d0"
+        },
+        {
+          "module": "AlgebraicGeometry.AlgebraicDeRhamHKR",
+          "symbol": "AlgebraicGeometry.hkr_proj_vanishes_on_b2"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
+          "symbol": "AlgebraicGeometry.deRham_d_sq_zero"
+        }
+      ]
+    },
+    "VOL2-CH10-CERTIFIED-POINCARE-AND-GM-RESIDUE": {
+      "status": "checked",
+      "statement": "DeRhamAlg.DeRhamCert (`by cas_derham`) kernel-certifies algebraic Poincaré vanishing H^*_{dR}(A^2_Q) = [1, 0, 0] and non-exact logarithmic residue survival H^*_{dR}(G_{m,Q}) = [1, 1, 0] via [dt/t] ≠ 0 (SGA 7 II.1, Stacks 0FKL).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "DeRhamAlg.DeRhamCert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "DeRhamAlg.affine_plane_a2_q_poincare_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "DeRhamAlg.punctured_gm_q_residue_h1_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.AlgebraicDeRhamHKR",
+          "symbol": "AlgebraicGeometry.affine_plane_a2_q_derham_poincare"
+        },
+        {
+          "module": "AlgebraicGeometry.AlgebraicDeRhamHKR",
+          "symbol": "AlgebraicGeometry.punctured_gm_q_derham_residue_h1"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
+          "symbol": "AlgebraicGeometry.punctured_gm_q_derham_residue_h1"
+        }
+      ]
+    },
+    "VOL2-CH10-CERTIFIED-CARTIER-AND-CUSP-JUMP": {
+      "status": "checked",
+      "statement": "DeRhamAlg.DeRhamCert (`by cas_derham`) kernel-certifies characteristic-2 Cartier survival H^*_{dR}(F_2[x]_{<4}) = [2, 1, 0] (Stacks 0FKL) and singular cusp curve y^2 = x^3 Kahler torsion jumps over Q and F_2.",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "DeRhamAlg.char2_cartier_f2x_h1_nonzero_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "DeRhamAlg.singular_cusp_kahler_jump_q_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.AlgebraicDeRhamHKR",
+          "symbol": "AlgebraicGeometry.char2_cartier_f2x_derham_survival"
+        },
+        {
+          "module": "AlgebraicGeometry.AlgebraicDeRhamHKR",
+          "symbol": "AlgebraicGeometry.singular_cusp_kahler_jump_q"
+        },
+        {
+          "module": "AlgebraicGeometry.AlgebraicDeRhamHKR",
+          "symbol": "AlgebraicGeometry.singular_cusp_char2_wt6_derham_jump"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
+          "symbol": "AlgebraicGeometry.char2_cartier_f2x_derham_survival"
+        }
+      ]
+    },
+    "VOL2-CH10-NC19C1-DERHAM-ANTIFORGERY": {
+      "status": "checked",
+      "statement": "Trusted kernel declareTheorem and `by cas_derham` deterministically reject operators violating d^1 ∘ d^0 = 0, forged exactness H^1_{dR}(G_{m,Q}) = 0, forged char-2 Poincaré vanishing, and composite non-field moduli charMod = 4 (NC-19c Part 1).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "DeRhamAlg._drVerifyDeRhamPacked"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "DeRhamAlg._drIsPrimeNat"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
+          "symbol": "DeRhamAlg.DeRhamCert"
+        }
+      ]
+    },
+    "VOL2-APPB-PRIME-STALK-LOCALIZATION-BRIDGE": {
+      "status": "checked",
+      "statement": "Choice-free dictionary between SpecPts / ZariskiOpenPts and classical prime ideals, prime filters, and stalk localizations: φ ∈ Spec(A)(K) ⇒ ker(φ) prime over domains K, ι_p ∈ D(f)(A_p) ⇔ f ∉ p, and 1 = 0 ∈ A_f ⇔ ∃ n, f^n = 0 (EGA I §1.1–1.2, Stacks 00E0 & 00CM).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.PrimeFilter1"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.PrimeIdeal1"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.primeIdeal_complement_isPrimeFilter"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.ker_domain_point_isPrime"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.stalk_point_in_zariskiOpen_iff"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.loc_one_eq_zero_iff_nilpotent"
+        },
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.nilpotent_zariskiOpen_empty"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f3_nakayama_flatness_and_fppf_descent.test.ts",
+          "symbol": "AlgebraicGeometry.stalk_point_in_zariskiOpen_iff"
+        }
+      ]
+    },
+    "VOL2-APPB-NC19B1C-REDUCIBLE-IDEAL-NOT-PRIME": {
+      "status": "checked",
+      "statement": "The zero ideal (0) in the reducible ring F_2 × F_2 provably fails PrimeIdeal1 since (1, 0) ∉ (0) and (0, 1) ∉ (0) while (1, 0)(0, 1) = (0, 0) ∈ (0) (NC-19b Part 1c).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.FlatnessFppfDescent",
+          "symbol": "AlgebraicGeometry.zeroIdeal_f2Prod_not_prime"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f3_nakayama_flatness_and_fppf_descent.test.ts",
+          "symbol": "AlgebraicGeometry.zeroIdeal_f2Prod_not_prime"
+        }
+      ]
+    },
+    "VOL2-CH11-SIERPINSKI-RECOLLEMENT-AND-EXCISION": {
+      "status": "checked",
+      "statement": "On the 2-point Sierpiński trait SierpinskiSheaf R, open/closed six-functors (j_!, j^*, j_*, i^*, i_*, i^!) satisfy i^*(j_! N) = 0 and exact localization 0 -> j_! j^* F -> F -> i_* i^* F -> 0 (SGA 4 IV.9.5, Weil FK.I.8), while cdExcision_kernel_equiv identifies the Mayer–Vietoris difference kernel with F(U) ×_{F(W)} F(V) (Stacks 0AH5).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.SierpinskiSheaf"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.sierp_iStar_jShriek_eq_zero"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.sierp_localization_comp_zero_on_X"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.sierp_localization_exact_iso_on_U"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.cdExcision_kernel_equiv"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w3_six_functors_recollement_and_verdier_duality.test.ts",
+          "symbol": "HigherAlgebra.cdExcision_kernel_equiv"
+        }
+      ]
+    },
+    "VOL2-CH11-PROPER-BASE-CHANGE-AND-POINCARE": {
+      "status": "checked",
+      "statement": "ProperBaseChangeSquare1 pasting, universal Verdier shriek–star intertwining D_Y(f_! F) ≃ f_* D_X(F), and self-dual Poincaré curve Betti Euler symmetry χ(C) = 2 b_0 - b_1 are proved with 0 axioms (SGA 4 XVII–XVIII, Weil thm_fk111_proper_base_change & FK.II.1, Stacks 0A9P).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.properBaseChange_paste_vertical"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.properBaseChange_paste_horizontal"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.verdier_intertwines_shriek_star_hom_equiv"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.poincare_curve_euler_formula"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w3_six_functors_recollement_and_verdier_duality.test.ts",
+          "symbol": "HigherAlgebra.poincare_curve_euler_formula"
+        }
+      ]
+    },
+    "VOL2-CH11-NC20B1-NONPROPER-BC-REFUTATION": {
+      "status": "checked",
+      "statement": "Along the non-proper open immersion j : U -> X on SierpinskiSheaf R with U ×_X Z = ∅, i^*(j_* R) = R ≄ 0 = i^*(j_! R) refutes naive base change for every non-trivial ring R (NC-20b Part 1a).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.sierpinski_naive_base_change_fails"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w3_six_functors_recollement_and_verdier_duality.test.ts",
+          "symbol": "HigherAlgebra.sierpinski_naive_base_change_fails"
+        }
+      ]
+    },
+    "VOL2-CH12-LAMBDA-RINGS-AND-ADAMS-OPERATIONS": {
+      "status": "checked",
+      "statement": "Division-free binomial intBinom2 satisfies universal Vandermonde binom(a+b, 2) = binom(a, 2) + ab + binom(b, 2), equipping K_0^{glued}(P^1_R) with exterior square λ^2 (λ^2([O(n)]) = 0, Whitney sum law) and Adams ring endomorphisms ψ^k satisfying ψ^2(x) = x^2 - 2λ^2(x) and ψ^k([O(n)]) = [O(kn)] (SGA 6 V.2–V.4, Stacks 02U0).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.LambdaRingsGRR",
+          "symbol": "AlgebraicGeometry.intBinom2_add"
+        },
+        {
+          "module": "AlgebraicGeometry.LambdaRingsGRR",
+          "symbol": "AlgebraicGeometry.TruncatedLambdaRing1"
+        },
+        {
+          "module": "AlgebraicGeometry.LambdaRingsGRR",
+          "symbol": "AlgebraicGeometry.k0P1Lambda2_lineBundle"
+        },
+        {
+          "module": "AlgebraicGeometry.LambdaRingsGRR",
+          "symbol": "AlgebraicGeometry.k0P1Lambda2_whitney_add"
+        },
+        {
+          "module": "AlgebraicGeometry.LambdaRingsGRR",
+          "symbol": "AlgebraicGeometry.adamsP1_on_lineBundle"
+        },
+        {
+          "module": "AlgebraicGeometry.LambdaRingsGRR",
+          "symbol": "AlgebraicGeometry.adamsP1_mul"
+        },
+        {
+          "module": "AlgebraicGeometry.LambdaRingsGRR",
+          "symbol": "AlgebraicGeometry.chow_adams2_eq_newton"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w4_lambda_rings_adams_chow_and_grr.test.ts",
+          "symbol": "AlgebraicGeometry.adamsP1_on_lineBundle"
+        }
+      ]
+    },
+    "VOL2-CH12-CHOW-TODD-AND-GRR": {
+      "status": "checked",
+      "statement": "In the graded Chow ring A^*(P^1) = Z[h]/(h^2) with degree pushforward p_*(a_0 + a_1 h) = a_1 and integral Todd class td(T_{P^1}) = td(O(2)) = 1 + h, chernCharP1 : K_0^{glued}(P^1_R) ≃ A^*(P^1) preserves multiplication and satisfies Functorial Grothendieck–Riemann–Roch ch(p_! e) = p_*(ch(e) · td(T_{P^1})) = χ(P^1_R, e) (SGA 6 VIII.3, EGA III §2.5, Stacks 02U0).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.LambdaRingsGRR",
+          "symbol": "AlgebraicGeometry.chernCharP1_equiv"
+        },
+        {
+          "module": "AlgebraicGeometry.LambdaRingsGRR",
+          "symbol": "AlgebraicGeometry.chernCharP1_mul"
+        },
+        {
+          "module": "AlgebraicGeometry.LambdaRingsGRR",
+          "symbol": "AlgebraicGeometry.toddTangentP1"
+        },
+        {
+          "module": "AlgebraicGeometry.LambdaRingsGRR",
+          "symbol": "AlgebraicGeometry.k0ProperPushP1_lineBundle"
+        },
+        {
+          "module": "AlgebraicGeometry.LambdaRingsGRR",
+          "symbol": "AlgebraicGeometry.grr_projective_line"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w4_lambda_rings_adams_chow_and_grr.test.ts",
+          "symbol": "AlgebraicGeometry.grr_projective_line"
+        }
+      ]
+    },
+    "VOL2-CH12-NC20B2-TODD-NECESSITY-AND-LAMBDA2": {
+      "status": "checked",
+      "statement": "Omitting the Todd class td(T_{P^1}) = 1 + h fails already on O_{P^1} since p_*(ch([O_{P^1}])) = 0 ≠ 1 = p_!([O_{P^1}]) (grr_fails_without_todd_class), and λ^2([O] + [O]) = [O] ≠ 0 refutes additivity of λ^2 (k0P1Lambda2_not_additive, NC-20b Part 2).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.LambdaRingsGRR",
+          "symbol": "AlgebraicGeometry.grr_fails_without_todd_class"
+        },
+        {
+          "module": "AlgebraicGeometry.LambdaRingsGRR",
+          "symbol": "AlgebraicGeometry.k0P1Lambda2_not_additive"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w4_lambda_rings_adams_chow_and_grr.test.ts",
+          "symbol": "AlgebraicGeometry.grr_fails_without_todd_class"
+        }
+      ]
+    },
+    "VOL2-CH13-JOYAL-DELTA-RINGS": {
+      "status": "checked",
+      "statement": "2-typical Joyal δ-rings DeltaRing2Typical1 imply division-free additivity of Frobenius lifts φ(x) := x^2 + 2δ(x) over every commutative ring (deltaFrob_add), and Z carries canonical δ_Z(z) := -binom(z, 2) with φ_Z(z) = z (intDeltaRing2Typical, intDelta2_frob_eq_id, Bhatt–Scholze Prisms §2, Stacks 01Z0).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.WittDeltaEtale",
+          "symbol": "AlgebraicGeometry.DeltaRing2Typical1"
+        },
+        {
+          "module": "AlgebraicGeometry.WittDeltaEtale",
+          "symbol": "AlgebraicGeometry.deltaFrob_add"
+        },
+        {
+          "module": "AlgebraicGeometry.WittDeltaEtale",
+          "symbol": "AlgebraicGeometry.intDeltaRing2Typical"
+        },
+        {
+          "module": "AlgebraicGeometry.WittDeltaEtale",
+          "symbol": "AlgebraicGeometry.intDelta2_frob_eq_id"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w5_witt_delta_etale_and_lefschetz_weil_trace.test.ts",
+          "symbol": "AlgebraicGeometry.deltaFrob_add"
+        }
+      ]
+    },
+    "VOL2-CH13-WITT-VECTORS-AND-ETALE-TORSORS": {
+      "status": "checked",
+      "statement": "Length-2 Witt vectors W_2(R) satisfy universal ghost additivity/multiplicativity, Teichmüller multiplicativity, Verschiebung additivity, and characteristic lifting W_2(F_2) ≅ Z/4Z (Witt2F2CommRing1, FV = 2), paired with Artin–Schreier Ker(x^2 - x : F_4 -> F_4) ≃ F_2 and Kummer multiplicativity (SGA 4½, Weil lem_fk101_etale_iff_fibres_finite_separable, Stacks 01Z0 & 03PK).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.WittDeltaEtale",
+          "symbol": "AlgebraicGeometry.witt2_ghost_add"
+        },
+        {
+          "module": "AlgebraicGeometry.WittDeltaEtale",
+          "symbol": "AlgebraicGeometry.witt2_ghost_mul"
+        },
+        {
+          "module": "AlgebraicGeometry.WittDeltaEtale",
+          "symbol": "AlgebraicGeometry.Witt2F2CommRing1"
+        },
+        {
+          "module": "AlgebraicGeometry.WittDeltaEtale",
+          "symbol": "AlgebraicGeometry.witt2F2_FV_eq_two_teich"
+        },
+        {
+          "module": "AlgebraicGeometry.WittDeltaEtale",
+          "symbol": "AlgebraicGeometry.artinSchreier_ker_equiv_f2"
+        },
+        {
+          "module": "AlgebraicGeometry.WittDeltaEtale",
+          "symbol": "AlgebraicGeometry.kummerPow_mul"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w5_witt_delta_etale_and_lefschetz_weil_trace.test.ts",
+          "symbol": "AlgebraicGeometry.Witt2F2CommRing1"
+        }
+      ]
+    },
+    "VOL2-CH13-NC20B3-WITT-NONSPLITTING": {
+      "status": "checked",
+      "statement": "W_2(F_2) refutes any additive/ring isomorphism to F_2 × F_2 since 1 +_W 1 = (0, 1) ≠ 0 (witt2F2_not_ringIso_f2_prod), and the Teichmüller lift is non-additive [1] +_W [1] ≠ [1 +_{F_2} 1] (witt2F2_teich_not_additive, NC-20b Part 3).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.WittDeltaEtale",
+          "symbol": "AlgebraicGeometry.witt2F2_not_ringIso_f2_prod"
+        },
+        {
+          "module": "AlgebraicGeometry.WittDeltaEtale",
+          "symbol": "AlgebraicGeometry.witt2F2_teich_not_additive"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w5_witt_delta_etale_and_lefschetz_weil_trace.test.ts",
+          "symbol": "AlgebraicGeometry.witt2F2_not_ringIso_f2_prod"
+        }
+      ]
+    },
+    "VOL2-CH14-LEFSCHETZ-SUPERTRACE-AND-FUNCTIONAL-EQ": {
+      "status": "checked",
+      "statement": "Graded Lefschetz Frobenius supertrace conservation STr(F | C^•) = STr(F | H^•) (lefschetz_supertrace_three_term), the Poincaré reciprocal functional equation P_1(S, pT) = p P_1(T, S) (weil_curve_reciprocal_functional_eq), and quadratic Newton–Lefschetz α^2 + β^2 = a_p^2 - 2p are proved over arbitrary CommRing1s (SGA 5 III.4, Weil FK.III.3, Stacks 03SL).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.LefschetzWeilTrace",
+          "symbol": "AlgebraicGeometry.lefschetz_supertrace_three_term"
+        },
+        {
+          "module": "AlgebraicGeometry.LefschetzWeilTrace",
+          "symbol": "AlgebraicGeometry.weil_curve_reciprocal_functional_eq"
+        },
+        {
+          "module": "AlgebraicGeometry.LefschetzWeilTrace",
+          "symbol": "AlgebraicGeometry.newton_lefschetz_quadratic_trace"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w5_witt_delta_etale_and_lefschetz_weil_trace.test.ts",
+          "symbol": "AlgebraicGeometry.weil_curve_reciprocal_functional_eq"
+        }
+      ]
+    },
+    "VOL2-CH14-CERTIFIED-ELLIPTIC-WEIL-BOUNDS": {
+      "status": "checked",
+      "statement": "WeilAlg.WeilTraceCert (`by cas_lefschetz`) kernel-certifies Tate discriminant non-vanishing, exhaustive F_p & F_{p^2} point counts, Newton–Lefschetz N_2 + a_p^2 = (p + 1)^2, and Lagrange 4-square Hasse–Weil bounds 4p - a_p^2 = Σ s_j^2 ≥ 0 across smooth elliptic curves over F_2, F_3, F_5, and F_7 (Weil thm_fk404_deligne_weil_conjecture).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "WeilAlg.WeilTraceCert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "WeilAlg.elliptic_f5_ordinary_weil_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.LefschetzWeilTrace",
+          "symbol": "AlgebraicGeometry.elliptic_f2_supersingular_weil"
+        },
+        {
+          "module": "AlgebraicGeometry.LefschetzWeilTrace",
+          "symbol": "AlgebraicGeometry.elliptic_f3_gauss_weil"
+        },
+        {
+          "module": "AlgebraicGeometry.LefschetzWeilTrace",
+          "symbol": "AlgebraicGeometry.elliptic_f5_ordinary_weil"
+        },
+        {
+          "module": "AlgebraicGeometry.LefschetzWeilTrace",
+          "symbol": "AlgebraicGeometry.elliptic_f7_eisenstein_weil"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w5_witt_delta_etale_and_lefschetz_weil_trace.test.ts",
+          "symbol": "AlgebraicGeometry.elliptic_f5_ordinary_weil"
+        }
+      ]
+    },
+    "VOL2-CH14-NC20C1-SINGULAR-AND-WEIL-ANTIFORGERY": {
+      "status": "checked",
+      "statement": "Trusted kernel declareTheorem and `by cas_lefschetz` deterministically reject singular nodal/cuspidal cubics failing Tate discriminant invertibility and Newton–Lefschetz trace recurrence, forged Frobenius traces a_p, and Weil-bound violations a_p^2 > 4p (NC-20c Part 1).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "WeilAlg.WeilTraceCert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "WeilAlg._wlLenInt"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w5_witt_delta_etale_and_lefschetz_weil_trace.test.ts",
+          "symbol": "WeilAlg.WeilTraceCert"
+        }
+      ]
+    },
+    "VOL2-CH15-JET2-TOWER-AND-THICK-DISK": {
+      "status": "checked",
+      "statement": "Second-order jet algebras Jet2Ring1 R = R[ε]/(ε^3) satisfy CommRing1 axioms with ε^3 = 0 (jet2Eps_cube_zero), functorial projections J_2(R) ->> J_1(R) ->> R (jet2ToDualHom1, jet2AugHom1, jet_tower_aug_factors), zero section jet2ZeroSecHom1, and cube-zero evaluation jet2EvalAtCubeZero on D_2(R) = {d ∈ R | d^3 = 0} (EGA IV §16.8, SGA 7 XVII.2).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.Jet2Ring1"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.jet2ToDualHom1"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.jet2AugHom1"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.jet2ZeroSecHom1"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.jet_tower_aug_factors"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.jet2EvalAtCubeZero"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.jet2Eps_cube_zero"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_r2_infinitesimal_jets_hasse_derivatives_and_valuations.test.ts",
+          "symbol": "AlgebraicGeometry.jet_tower_aug_factors"
+        }
+      ]
+    },
+    "VOL2-CH15-HASSE-DERIVATIVES-VANDERMONDE-AND-VALUATIONS": {
+      "status": "checked",
+      "statement": "Characteristic-free Hasse–Schmidt derivatives hasseDeriv satisfy the synthetic Taylor jet bridge p(a + ε) = (p(a), (D^(1)p(a), D^(2)p(a))) (jet2_taylor_eval_eq_hasse), 2nd-order Leibniz (hasseDeriv2_mul_eval), universal Vandermonde iteration D^(i)(D^(j)p)(a) = binom(i+j, i) D^(i+j)p(a) (hasseDeriv_iter_vandermonde), exact linear-power multiplicity equivalence (hasse_vanishes_implies_linearPow, linearPow_implies_hasseDeriv_vanishes, Stacks 09CH, RH ValuationMultiplicityOfConsecutiveRun), and integral-domain cancellation on DiscreteValuation1 (dvr_domain_nonzero_mul, Stacks 00I8).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.hasseDeriv"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.jet2_taylor_eval_eq_hasse"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.hasseDeriv2_mul_eval"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.hasseDeriv_iter_vandermonde"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.polyDivLinear_bezout"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.hasse_vanishes_implies_linearPow"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.linearPow_implies_hasseDeriv_vanishes"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.DiscreteValuation1"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.dvr_domain_nonzero_mul"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.f2TAdic_ge_two_iff_hasse01_zero"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_r2_infinitesimal_jets_hasse_derivatives_and_valuations.test.ts",
+          "symbol": "AlgebraicGeometry.hasseDeriv_iter_vandermonde"
+        }
+      ]
+    },
+    "VOL2-CH15-NC21A2-CHAR2-COLLAPSE-AND-Z6-REFUTATION": {
+      "status": "checked",
+      "statement": "On f(x) = (x - 1)^2 ∈ F_2[x], naive factorial derivatives satisfy f(1) = f'(1) = f''(1) = 0 whereas Hasse D^(2)f(1) = 1 ≠ 0 refutes multiplicity >= 3 (naive_deriv2_char2_collapses_vs_hasse), ε^2 ≠ 0 in J_2(Z) and D_2(J_2(F_2)) ≄ D_1(J_2(F_2)) (jet2_eps_sq_nonzero_int, thickDisk2_not_equiv_disk1_on_jet2F2), and non-domain Z/6Z refutes DiscreteValuation1 (z6_refutes_discreteValuation, NC-21a Part 2).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.naive_deriv2_char2_collapses_vs_hasse"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.jet2_eps_sq_nonzero_int"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.thickDisk2_not_equiv_disk1_on_jet2F2"
+        },
+        {
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.z6_refutes_discreteValuation"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_r2_infinitesimal_jets_hasse_derivatives_and_valuations.test.ts",
+          "symbol": "AlgebraicGeometry.naive_deriv2_char2_collapses_vs_hasse"
+        }
+      ]
+    },
+    "VOL2-CH16-STEPANOV-MULTIPLICITY-AND-WEIL-GRAM": {
+      "status": "checked",
+      "statement": "Helper lemmas stepanov_multiplicity_degree_bound (on a caller-supplied factor chain, Stacks 09CH) and castelnuovo_severi_weil_gram_bound (on a caller-supplied Gram slack a_q^2 + d = 4 g^2 q, Stacks 03W2) pair with ThetaAlg.StepanovCert (`by cas_stepanov`) certifying explicit nonzero Stepanov auxiliary polynomials of Hasse vanishing order m >= 2 together with exact point enumeration and four-square trace slack for specified smooth Weierstrass elliptic curves over F_3, F_5 (mult = 2 and mult = 3), F_7, and F_11.",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.stepanov_multiplicity_degree_bound"
+        },
+        {
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.castelnuovo_severi_weil_gram_bound"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "ThetaAlg.StepanovCert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "ThetaAlg.stepanov_f5_ordinary_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.stepanov_f3_gauss_curve_rh"
+        },
+        {
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.stepanov_f5_ordinary_curve_rh"
+        },
+        {
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.stepanov_f5_mult3_curve_rh"
+        },
+        {
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.stepanov_f7_eisenstein_curve_rh"
+        },
+        {
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.stepanov_f11_smooth_curve_rh"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_r5_stepanov_curve_rh_and_modular_seesaw_zero_free.test.ts",
+          "symbol": "AlgebraicGeometry.stepanov_f5_ordinary_curve_rh"
+        }
+      ]
+    },
+    "VOL2-CH16-MODULAR-SEESAW-SLOPE-CRITICAL-LINE": {
+      "status": "checked",
+      "statement": "Under functional-equation reflection symmetry, critical_strip_reflection_iff proves RightHalfPlaneZeroFree <-> AllStripZerosOnCriticalLine (RH CharacterBoxes.ClaimStrip), and combining m-step Rallis seesaw period pullback, uniform VWinBound source-slope floor, linear valuation-multiplicity decay, and Bost's Slope Vanishing Inequality proves iterated_seesaw_bost_slope_zero_free and modular_rh_from_seesaw_slope_package with 0 axioms (RH ThetaPairLifts.ThirdPlaceSeries.TopPlug & CharacterBoxes.MainConclusion).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.critical_strip_reflection_iff"
+        },
+        {
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.IteratedThetaSeesawSlopePackage"
+        },
+        {
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.iterated_seesaw_bost_slope_zero_free"
+        },
+        {
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.modular_rh_from_seesaw_slope_package"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_r5_stepanov_curve_rh_and_modular_seesaw_zero_free.test.ts",
+          "symbol": "AlgebraicGeometry.modular_rh_from_seesaw_slope_package"
+        }
+      ]
+    },
+    "VOL2-CH16-NC21BC-OFFLINE-PAIR-VWIN-AND-STEPANOV-GUARDS": {
+      "status": "checked",
+      "statement": "Functional-equation reflection symmetry alone admits the off-line pair {(3, 1), (1, 3)} ({3/4, 1/4}) refuting AllStripZerosOnCriticalLine (strip_symmetry_alone_allows_offline_pair), omitting VWinBound admits nonzero bounded morphisms at every tower height m (seesaw_slope_fails_without_vwin_floor, NC-21b Part 3), and checkTerm / `by cas_stepanov` deterministically reject P = 0, nonzero D^(k)P for k < m, degree violations D < m · N, and singular curves (NC-21c Part 1).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.strip_symmetry_alone_allows_offline_pair"
+        },
+        {
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.seesaw_slope_fails_without_vwin_floor"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "ThetaAlg.StepanovCert"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_r5_stepanov_curve_rh_and_modular_seesaw_zero_free.test.ts",
+          "symbol": "AlgebraicGeometry.strip_symmetry_alone_allows_offline_pair"
+        }
+      ]
+    },
+    "VOL2-CH17-LAPLACE-BEZOUT-AND-ODD-LTE": {
+      "status": "checked",
+      "statement": "Over any CommRing1, 4x4 determinants expand along rows {0, 1} into signed products of complementary 2x2 minors (laplace_expansion_2plus2, RH Formalism.ResultantValuation.ResultantConjugate, Stacks 00L1), Bezout polynomial identities u(x)f(x) + v(x)g(x) = R bound min(v(f(α)), v(g(α))) <= v(R) on any DiscreteValuation1 (resultant_bezout_common_eval_dvd), and constructive Lifting-the-Exponent proves both coprime preservation (lte_coprime_step) and odd-prime step gain v_p(u^i - 1) = 1 + v_p(i) (lte_odd_prime_step, RH Formalism.ResultantValuation.WindowValuation).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.laplace_expansion_2plus2"
+        },
+        {
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.resultant_bezout_common_eval_dvd"
+        },
+        {
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.geom_sum_telescopes"
+        },
+        {
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.lte_coprime_step"
+        },
+        {
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.lte_odd_prime_step"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_n3_laplace_resultants_lte_vandermonde_and_consecutive_run.test.ts",
+          "symbol": "AlgebraicGeometry.laplace_expansion_2plus2"
+        }
+      ]
+    },
+    "VOL2-CH17-VANDERMONDE-AND-CONSECUTIVE-RUN": {
+      "status": "checked",
+      "statement": "Symmetric log-Vandermonde sums satisfy recursive head/pair splittings (vandN_succ_left, vandN_succ_right), cross-row lower bounds (vandN_rowPar_lower_bound), and interlaced gap upper bounds (vandN_interlace_upper_bound, RH Formalism.LogVandermondeBounds.VandPlace), while steep theta vanishing 8 · v(w) + 3 · runGain <= 3 · v(θ) establishes both 8 · v(w) <= 3 · v(θ) and v(w) + runGain <= v(θ) with linear divisor accumulation across consecutive runs (valuation_multiplicity_of_consecutive_run, consecutive_run_linear_divisor_gain, RH ThetaPairLifts.ThirdPlaceSeries.ValuationMultiplicityOfConsecutiveRun, Stacks 09CH).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.vandN_succ_left"
+        },
+        {
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.vandN_succ_right"
+        },
+        {
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.vandN_rowPar_lower_bound"
+        },
+        {
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.vandN_interlace_upper_bound"
+        },
+        {
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.valuation_multiplicity_of_consecutive_run"
+        },
+        {
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.consecutive_run_linear_divisor_gain"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_n3_laplace_resultants_lte_vandermonde_and_consecutive_run.test.ts",
+          "symbol": "AlgebraicGeometry.valuation_multiplicity_of_consecutive_run"
+        }
+      ]
+    },
+    "VOL2-CH17-CERTIFIED-RESULTANTS-AND-NC22B1": {
+      "status": "checked",
+      "statement": "SmithAlg.ResultantLteCert (`by cas_resultant`) kernel-certifies Sylvester resultant determinants, degree-bounded Bezout polynomial cofactors u(x)f(x) + v(x)g(x) = Res(f,g), and odd-prime Lifting-the-Exponent valuations across p = 3, 5, 7, while lte_fails_at_prime_two proves v_2(3 - 1) = 1 yet v_2(3^2 - 1) = 3 ≠ 1 + v_2(2) = 2 and checkTerm rejects common-root nonzero resultants, forged cofactors, degree-overflowing cofactors, and p = 2 LTE claims (NC-22b Part 1).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SmithAlg.ResultantLteCert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SmithAlg.resultant_quad_lin_p3_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SmithAlg.resultant_two_quads_p7_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.res_quad_lin_p3_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.res_two_quads_p7_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.lte_fails_at_prime_two"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_n3_laplace_resultants_lte_vandermonde_and_consecutive_run.test.ts",
+          "symbol": "AlgebraicGeometry.lte_fails_at_prime_two"
+        }
+      ]
+    },
+    "VOL2-CH18-DYADIC-PAGES-VVLE-AND-DESWIN": {
+      "status": "checked",
+      "statement": "Pure structural induction on Nat computes choice-free dyadic page exponents exists_dyadic_pageN satisfying X <= 2^e < 2X for every X >= 1 with 0 Classical.choice (RH CharacterBoxes.ExistsPageN), vvle_mono restricts monotone Sha envelopes across sub-windows (RH CharacterBoxes.DesWin), and topDesWin_connected intersects finite EventualFamily window predicates with VVleWindow at a certified dyadic page scale (RH ThetaPairLifts.ThirdPlaceSeries.TopShape).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.dyadicPow2"
+        },
+        {
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.exists_dyadic_pageN"
+        },
+        {
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.vvle_mono"
+        },
+        {
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.topDesWin_connected"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_n5_dyadic_pages_window_intersection_and_novel_rh_spine.test.ts",
+          "symbol": "AlgebraicGeometry.exists_dyadic_pageN"
+        }
+      ]
+    },
+    "VOL2-CH18-ENGINES-1-TO-3-SCALE-SYNTHESIS": {
+      "status": "checked",
+      "statement": "At any scale x above the Siegel–Weil, Hilbert–Samuel, and Arakelov thresholds with bounded Sha envelope, engines_1_to_3_growth_bound_at_scale chains Rallis seesaw period pullback (Vol. I Ch. 20), consecutive-run valuation multiplicity (Ch. 17), Smith divisor-gain cancellation via Bost SlopeIneq (Vol. I Ch. 21), and 4-character translate isolation + SizeWindows cancellation (Vol. I Ch. 22) to prove gSigAt x <= 2 · bRampAt x with 0 axioms.",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.ClassicalAutomorphicAndAnalyticLiterature"
+        },
+        {
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.engines_1_to_3_growth_bound_at_scale"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_n5_dyadic_pages_window_intersection_and_novel_rh_spine.test.ts",
+          "symbol": "AlgebraicGeometry.engines_1_to_3_growth_bound_at_scale"
+        }
+      ]
+    },
+    "VOL2-CH18-NC22BC-LANDAU-SIGNED-AND-DISJOINT-WINDOWS": {
+      "status": "checked",
+      "statement": "Signed non-conjugate residues (+2) and (-2) cancel identically to zero despite (+2) > 0 (landau_positivity_fails_for_signed_residues, explaining conjugate pairing χ · bar(χ) in RH CharacterBoxes.ZeroFreeAllOfTopG), and bounded disjoint scale intervals [2, 4] and [6, 8] have empty intersection (window_intersection_fails_on_disjoint_scales, NC-22b Part 3 & NC-22c Part 1).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.landau_positivity_fails_for_signed_residues"
+        },
+        {
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.window_intersection_fails_on_disjoint_scales"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_n5_dyadic_pages_window_intersection_and_novel_rh_spine.test.ts",
+          "symbol": "AlgebraicGeometry.window_intersection_fails_on_disjoint_scales"
+        }
+      ]
+    },
+    "VOL2-APPC-FIVE-ENGINE-DERIVED-RH-REDUCTION": {
+      "status": "checked",
+      "statement": "derived_rh_from_classical_literature_and_engines_1_to_4 proves AllStripZerosOnCriticalLine isZero (forall a b : Nat, isZero (a, b) -> a = b for a caller-supplied StripCoord predicate) from the 43-field record ClassicalAutomorphicAndAnalyticLiterature (combining pre-2026 classical slots with audited post-classical 2026 arithmetic bridge fields) with 0 kernel axioms (RH ThetaPairLifts.ThirdPlaceSeries.EveryCharacterOfLiteratureOfVWin, TopPlug, CharacterBoxes.ZeroFreeAllOfTopG, MainConclusion).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.ClassicalAutomorphicAndAnalyticLiterature"
+        },
+        {
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.derived_rh_from_classical_literature_and_engines_1_to_4"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_n5_dyadic_pages_window_intersection_and_novel_rh_spine.test.ts",
+          "symbol": "AlgebraicGeometry.derived_rh_from_classical_literature_and_engines_1_to_4"
+        }
+      ]
+    },
+    "VOL2-APPC-TOY-LITERATURE-MODEL-NONVACUITY": {
+      "status": "checked",
+      "statement": "toy_literature_model_inhabited constructs an explicit finite model inhabiting both ClassicalAutomorphicAndAnalyticLiterature and critical-line zeros ToyCriticalZero (1, 1) (σ = 1/2) while instantiating derived_rh_from_classical_literature_and_engines_1_to_4 with 0 axioms, proving logical consistency and non-vacuity of the classical literature boundary (NC-22c Part 1a).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.toyLiteratureModel"
+        },
+        {
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.toy_literature_model_inhabited"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_n5_dyadic_pages_window_intersection_and_novel_rh_spine.test.ts",
+          "symbol": "AlgebraicGeometry.toy_literature_model_inhabited"
+        }
+      ]
+    },
+    "VOL2-CH19-POSITIVE-LANDAU-RPOW-WINDOW": {
+      "status": "checked",
+      "statement": "PositiveLandauMellinBridge records Landau's 1905 Mellin-positivity window peak theorem positively on Complex1 := CauchyReal1 × CauchyReal1, and zeroFree_of_rpow_window proves with 0 axioms and 0 Classical.choice that a cofinal full-window bound CofinalRpowWindowBound gRamp rpowEnv θ refutes every zero s satisfying realOfRat θ <_R Re(s) via realLt_not_le (RH CharacterBoxes.ZeroFreeAllOfTopG, Stacks 09CK).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.CofinalRpowWindowBound"
+        },
+        {
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.PositiveLandauMellinBridge"
+        },
+        {
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.zeroFree_of_rpow_window"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_q3_positive_landau_windows_and_load_bearing_vwin.test.ts",
+          "symbol": "AlgebraicGeometry.zeroFree_of_rpow_window"
+        }
+      ]
+    },
+    "VOL2-CH19-VWIN-DYADIC-PAGE-SUBWINDOWS": {
+      "status": "checked",
+      "statement": "canonicalDyadicPageFn and canonicalDyadicPageFn_valid inhabit IsValidDyadicPageFn choice-free directly from exists_dyadic_pageN, and vwin_dyadic_page_subwindow + cofinal_window_bound_from_vwin_and_deswin + zeroFree_from_vwin_and_landau intersect EventualFamily thresholds with VWinSubwindowSupply via vvle_mono across every y ∈ [Y, Y^2] simultaneously (RH CharacterBoxes.ExistsPageN & DesWin).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.IsValidDyadicPageFn"
+        },
+        {
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.canonicalDyadicPageFn"
+        },
+        {
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.canonicalDyadicPageFn_valid"
+        },
+        {
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.VWinSubwindowSupply"
+        },
+        {
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.vwin_dyadic_page_subwindow"
+        },
+        {
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.cofinal_window_bound_from_vwin_and_deswin"
+        },
+        {
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.zeroFree_from_vwin_and_landau"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_q3_positive_landau_windows_and_load_bearing_vwin.test.ts",
+          "symbol": "AlgebraicGeometry.vwin_dyadic_page_subwindow"
+        }
+      ]
+    },
+    "VOL2-CH19-NC23A3-OSCILLATING-RAMP-AND-PAGE-WITNESS": {
+      "status": "checked",
+      "statement": "single_point_bound_cannot_discharge_window_criterion constructs a parity-oscillating ramp bounded at every even scale 2k yet violating CofinalRpowWindowBound on every quadratic window [Y, Y^2] (Y >= 2), and vwin_requires_dyadic_page_witness refutes constant page e(y) = 0 at scale S(y) = 2 (NC-23a Part 3).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.single_point_bound_cannot_discharge_window_criterion"
+        },
+        {
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.vwin_requires_dyadic_page_witness"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_q3_positive_landau_windows_and_load_bearing_vwin.test.ts",
+          "symbol": "AlgebraicGeometry.single_point_bound_cannot_discharge_window_criterion"
+        }
+      ]
+    },
+    "VOL2-CH20-VALMULT-RESULTANT-SMITH-SLOPE-SHIFT": {
+      "status": "checked",
+      "statement": "ValMultOrder1 enforces zero-section discipline and 8·ord(w) + 3D <= 3·ord(θ) (paired with valmult_naive_3D_without_run_sections_false at ord(w)=ord(θ)=0, D=1), and valmult_consecutive_run_smith_slope_shift directly chains lte_unit_int_odd_prime, vandN_rowPar_lower_bound, resultant_bezout_common_eval_dvd, smith_det_valuation_eq_coker_length, valuation_multiplicity_of_consecutive_run, consecutive_run_linear_divisor_gain, and pointwise_ask_le_main_plus_err_of_bost_slope without bypassing Engine 1 or Engine 2 (Stacks 0B4T).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.ValMultOrder1"
+        },
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.liftBoundedMorToSmithGain"
+        },
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.valmult_consecutive_run_smith_slope_shift"
+        },
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.valmult_naive_3D_without_run_sections_false"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_q4_genuine_lte_valmult_smith_gauss_and_rational_growth.test.ts",
+          "symbol": "AlgebraicGeometry.valmult_consecutive_run_smith_slope_shift"
+        }
+      ]
+    },
+    "VOL2-CH20-CONSTRUCTIVE-CAUCHY-STRIP-ZETA-SPINE": {
+      "status": "checked",
+      "statement": "Splitting pre-2026 classical pillars (Pre2026ClassicalLiteratureAssumptions) from post-classical 2026 instantiation glue (Alpoge2026BridgeInstantiateAssumptions), pointwise_scale_rpow_bound_from_engines_1_to_3, right_half_plane_zero_free_from_literature_and_bridge, parametric_cauchy_strip_rh_from_literature_and_bridge, and conditional_cauchy_strip_zeta_rh_from_literature_and_bridge prove IsNontrivialZetaZero s -> RealEq (complexRe s) realHalf with 0 axioms, 0 Classical.choice, 0 LEM, and 26/26 transitive Engine 1–5 dependencies (RH CharacterBoxes.MainConclusion & TopPlug).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.Pre2026ClassicalLiteratureAssumptions"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.Alpoge2026BridgeInstantiateAssumptions"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.pointwise_scale_rpow_bound_from_engines_1_to_3"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.right_half_plane_zero_free_from_literature_and_bridge"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.parametric_cauchy_strip_rh_from_literature_and_bridge"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.conditional_cauchy_strip_zeta_rh_from_literature_and_bridge"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_q6_dependency_closure_antivacuity_and_monograph_audit.test.ts",
+          "symbol": "AlgebraicGeometry.conditional_cauchy_strip_zeta_rh_from_literature_and_bridge"
+        }
+      ]
+    },
+    "VOL2-CH21-UNIVERSAL-HASSE-DISTINCT-ROOTS": {
+      "status": "checked",
+      "statement": "Over any CommRing1 R with pairwise unit root differences b - a ∈ R^× (and universally over every Field1 K under PairwiseDistinct), Hasse Bezout quotient cancellation hasse_vanishes_quotient_at_unit_diff_root establishes universal_hasse_distinct_roots_multiplicity_bound and universal_hasse_distinct_roots_over_field (m · |roots| <= degP), eliminating MultiplicityFactorChain (Stacks 09CH).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.IsUnitElem1"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.Field1"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.hasseDeriv1_mul_eval"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.hasseDeriv_succ_bezout_eval"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.hasse_vanishes_quotient_at_unit_diff_root"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.universal_hasse_distinct_roots_multiplicity_bound"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.universal_hasse_distinct_roots_over_field"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_q5_universal_hasse_multiplicity_and_odd_fq_stepanov.test.ts",
+          "symbol": "AlgebraicGeometry.universal_hasse_distinct_roots_multiplicity_bound"
+        }
+      ]
+    },
+    "VOL2-CH21-UNIVERSAL-ODD-FQ-STEPANOV-AND-TWISTS": {
+      "status": "checked",
+      "statement": "Over every OddFiniteField1 K (q = 2r + 1 >= 3) and every Weierstrass cubic y^2 = f(x) = x^3 + ax + b, stepanovAuxPoly Q(x) = 2f(x)(f(x)^r - 1) - f'(x)(x^q - x) has nonzero leading coefficient 2, degree 3r + 3 = (3q+3)/2 (stepanovAuxPoly_deg_and_lead), and Hasse vanishing of order 2 on nonzero-square points (stepanovAuxPoly_hasse_vanishes_order2), proving universal_odd_char_weierstrass_stepanov_bound (2|S_sq| <= (3q+3)/2, Stacks 03W2) alongside quadratic_twist_point_sum_over_fq (#E(F_q) + #E^(d_q)(F_q) = 2q + 2).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.OddFiniteField1"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.f3OddFiniteField1"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.euler_square_criterion_odd_fq"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.stepanovAuxPoly"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.stepanovAuxPoly_deg_and_lead"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.stepanovAuxPoly_hasse_vanishes_order2"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.universal_odd_char_weierstrass_stepanov_bound"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.twist_nonsquare_excludes_simultaneous_squares"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.quadratic_twist_point_sum_over_fq"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_q5_universal_hasse_multiplicity_and_odd_fq_stepanov.test.ts",
+          "symbol": "AlgebraicGeometry.universal_odd_char_weierstrass_stepanov_bound"
+        }
+      ]
+    },
+    "VOL2-CH21-NC23B2-REPEATED-MOD4-AND-F9-SPLIT": {
+      "status": "checked",
+      "statement": "hasse_distinct_bound_fails_with_repeated_root refutes multiplicity bounds without PairwiseDistinct, hasse_distinct_bound_fails_for_nonunit_diff_mod4 exhibits x^2 ∈ (Z/4Z)[x] vanishing to order 2 at both 0 and 2 (4 > deg 2) since 2 - 0 ∉ (Z/4Z)^×, and fixed_fp_nonsquare_becomes_square_in_fp2 proves 2 ∉ (F_3^×)^2 splits as (0, 1)^2 = (2, 0) in F_9 = F_3[u]/(u^2 - 2) (NC-23b Part 2).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.hasse_distinct_bound_fails_with_repeated_root"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.Z4CommRing1"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.hasse_distinct_bound_fails_for_nonunit_diff_mod4"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.F9CommRing1"
+        },
+        {
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.fixed_fp_nonsquare_becomes_square_in_fp2"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_q5_universal_hasse_multiplicity_and_odd_fq_stepanov.test.ts",
+          "symbol": "AlgebraicGeometry.fixed_fp_nonsquare_becomes_square_in_fp2"
+        }
+      ]
+    },
+    "VOL2-APPC-POSITIVE-GAIN-AND-FOUR-OMISSIONS": {
+      "status": "checked",
+      "statement": "positive_gain_consistency_model_inhabited simultaneously inhabits Pre2026ClassicalLiteratureAssumptions, Alpoge2026BridgeInstantiateAssumptions, positive consecutive-run gain D = sumRunGains [1] = 1 >= 1, certified Smith determinant det = 3^1 (positive_gain_smith_p3_det_cert), and nontrivial Cauchy zero s_0 = 1/2 + 14i, while omit_functional_eq_allows_quarter_zero, omit_landau_allows_three_quarters_zero, omit_siegel_weil_allows_three_quarters_zero, and omit_vwin_sha_bound_allows_three_quarters_zero prove necessity of each classical pillar via off-line zeros (σ = 1/4 or 3/4 ≠_R 1/2, NC-23c).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.positive_gain_smith_p3_det_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.positive_gain_consistency_model_inhabited"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.omit_functional_eq_allows_quarter_zero"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.omit_landau_allows_three_quarters_zero"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.omit_siegel_weil_allows_three_quarters_zero"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.omit_vwin_sha_bound_allows_three_quarters_zero"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_q6_dependency_closure_antivacuity_and_monograph_audit.test.ts",
+          "symbol": "AlgebraicGeometry.positive_gain_consistency_model_inhabited"
+        }
+      ]
+    },
+    "VOL2-CH22-LOCAL-RING-STEPANOV-COUNT": {
+      "status": "checked",
+      "statement": "FiniteResidueLiftData1, TaylorPowDividesAt, commRingHom1_maps_pairwiseUnitDiff, and stepanov_count transfer Sernau local-ring residue-lift multiplicity bound E * |k_W| <= deg Phi without Function.surjInv, certified sharp at W = Z/4Z -> F_2, Phi = X^2(X-1)^2, E = 2 (stepanov_count_sharp_boundary_z4_to_f2, RH UpperBound.ElementaryDivisors.RootLemma).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.FiniteResidueLiftData1"
+        },
+        {
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.TaylorPowDividesAt"
+        },
+        {
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.stepanov_count"
+        },
+        {
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.stepanov_count_sharp_boundary_z4_to_f2"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_z2_sernau_stepanov_count_and_gauss_filtration_defect.test.ts",
+          "symbol": "AlgebraicGeometry.stepanov_count"
+        }
+      ]
+    },
+    "VOL2-CH22-CHOICE-FREE-GAUSS-FILTRATION-AND-DEFECT": {
+      "status": "checked",
+      "statement": "ratNatCeil, adicFiltration, MvPoly1, gaussFiltration, weight_zeroOrder_mul_card_le, defect_nonpos_of_extreme_term, and mem_gaussFiltration_sub_defect_div_three prove Sernau multivariate Gauss filtration defect improvement constructively via decidable rat_le_or_lt minimization without Classical.choice or LEM.",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.ratNatCeil"
+        },
+        {
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.adicFiltration"
+        },
+        {
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.gaussFiltration"
+        },
+        {
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.weight_zeroOrder_mul_card_le"
+        },
+        {
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.defect_nonpos_of_extreme_term"
+        },
+        {
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.mem_gaussFiltration_sub_defect_div_three"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_z2_sernau_stepanov_count_and_gauss_filtration_defect.test.ts",
+          "symbol": "AlgebraicGeometry.mem_gaussFiltration_sub_defect_div_three"
+        }
+      ]
+    },
+    "VOL2-CH22-NC24A2-POINTWISE-NONUNIT-AND-OUTSIDE-WINDOW": {
+      "status": "checked",
+      "statement": "stepanov_count_fails_on_pointwise_only_f2_x_xMinus1, stepanov_count_fails_for_nonresidue_lifts_z4, and defect_nonpos_fails_outside_half_one_window establish failure of stepanov_count and extreme-term defect nonpositivity when Taylor order, residue distinctness, or [1/2, 1] weight-rise hypotheses are dropped (NC-24a Part 2).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.stepanov_count_fails_on_pointwise_only_f2_x_xMinus1"
+        },
+        {
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.stepanov_count_fails_for_nonresidue_lifts_z4"
+        },
+        {
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.defect_nonpos_fails_outside_half_one_window"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_z2_sernau_stepanov_count_and_gauss_filtration_defect.test.ts",
+          "symbol": "AlgebraicGeometry.defect_nonpos_fails_outside_half_one_window"
+        }
+      ]
+    },
+    "VOL2-CH23-SCALAR-SLOPE-AND-ZERO-DISCARDED-BINDERS": {
+      "status": "checked",
+      "statement": "valmult_consecutive_run_smith_slope_shift returns scalar sintLe askVal (sintAdd mainVal (sintAdd errSrc errTgt)) with zero unprojected Prod wrappers, and modelVWinSupply, positiveGainSlopeSupply, and positiveGainBridgeModel consume 100% of relational proof arguments with 0 DISCARDED_PROOF_ARGUMENT findings.",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.valmult_consecutive_run_smith_slope_shift"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.modelVWinSupply"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.positiveGainSlopeSupply"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.positiveGainBridgeModel"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_z6_semantic_ablation_symbol_hygiene_and_monograph_audit.test.ts",
+          "symbol": "AlgebraicGeometry.positiveGainBridgeModel"
+        }
+      ]
+    },
+    "VOL2-CH23-SERNAU-DIRICHLET-GRH-SPINE": {
+      "status": "checked",
+      "statement": "SernauDirichletGRHBridge1 and sernau_dirichlet_grh_spine_from_literature_and_star_bridge connect mem_gaussFiltration_sub_defect_div_three, star_inequality, eventually_primeRemainder_le_rpow, and LFunction_ne_zero_of_primeRemainder_le for Dirichlet GRH alongside sernau_centered_remainder_consistency_witness.",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.SernauDirichletGRHBridge1"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.sernau_dirichlet_grh_spine_from_literature_and_star_bridge"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.sernau_centered_remainder_consistency_witness"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_z6_semantic_ablation_symbol_hygiene_and_monograph_audit.test.ts",
+          "symbol": "AlgebraicGeometry.sernau_dirichlet_grh_spine_from_literature_and_star_bridge"
+        }
+      ]
+    },
+    "VOL2-CH23-SEMANTIC-ABLATION-AND-SYMBOL-HYGIENE-GATES": {
+      "status": "checked",
+      "statement": "auditDiscardedProofArguments, runSemanticAblationCheck, and checkBookSeries enforce DISCARDED_PROOF_ARGUMENT rejection, genuine kernel failure on weakened exponents or dropped hypotheses, exact snap.env.globals symbol verification, and Dirichlet GRH citation hygiene (NC-24c Part 2).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.sernau_dirichlet_grh_spine_from_literature_and_star_bridge"
+        },
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.star_inequality"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_z6_semantic_ablation_symbol_hygiene_and_monograph_audit.test.ts",
+          "symbol": "runSemanticAblationCheck"
+        }
+      ]
+    },
+    "VOL2-CH24-WEIERSTRASS-BEZOUT-AND-KUMMER-BIQUADRATICS": {
+      "status": "checked",
+      "statement": "discriminant_bezout_identity, nonsingular_no_double_root, kummer_B2_coprimality_identity, kummer_duplication_coprime, and kummer_affine_sum_identity establish universal CommRing1 Weierstrass cubic separability and Kummer biquadratic addition/duplication identities.",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.discriminant_bezout_identity"
+        },
+        {
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.nonsingular_no_double_root"
+        },
+        {
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.kummer_B2_coprimality_identity"
+        },
+        {
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.kummer_duplication_coprime"
+        },
+        {
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.kummer_affine_sum_identity"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_z5_sharp_genus1_hasse_curve_rh_bound.test.ts",
+          "symbol": "AlgebraicGeometry.discriminant_bezout_identity"
+        }
+      ]
+    },
+    "VOL2-CH24-PARALLELOGRAM-BILINEARITY-AND-SHARP-HASSE-BOUND": {
+      "status": "checked",
+      "statement": "Over NonsingularOddFqEllipticKummer1 (packaging Nat parallelogram degree law without pre-assuming bilinearity), endPairing_zsmul_bilin and deg_linear_comb_frob_eq derive deg([a]*1 - [b]*pi) = a^2 - a*b*t + b^2*q >= 0, proving sharp_genus1_hasse_trace_sq_le_four_q (t^2 <= 4q, Stacks 03W2), odd_trace_hasse_sharpening, and ordinaryF3Sharp_attains_odd_hasse_equality.",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.NonsingularOddFqEllipticKummer1"
+        },
+        {
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.endPairing_zsmul_bilin"
+        },
+        {
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.deg_linear_comb_frob_eq"
+        },
+        {
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.sharp_genus1_hasse_trace_sq_le_four_q"
+        },
+        {
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.odd_trace_hasse_sharpening"
+        },
+        {
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.ordinaryF3Sharp_attains_odd_hasse_equality"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_z5_sharp_genus1_hasse_curve_rh_bound.test.ts",
+          "symbol": "AlgebraicGeometry.sharp_genus1_hasse_trace_sq_le_four_q"
+        }
+      ]
+    },
+    "VOL2-CH24-NC24C1-SINGULAR-CUBICS-AND-NONPARALLELOGRAM": {
+      "status": "checked",
+      "statement": "singular_nodal_and_cuspidal_disc_zero certifies 4A^3 + 27B^2 = 0 and simultaneous double roots on nodal and cuspidal Weierstrass cubics over F_5, while non_parallelogram_violates_hasse_bound exhibits a non-parallelogram degree assignment violating t^2 <= 4q (NC-24c Part 1).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.singular_nodal_and_cuspidal_disc_zero"
+        },
+        {
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.non_parallelogram_violates_hasse_bound"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_z5_sharp_genus1_hasse_curve_rh_bound.test.ts",
+          "symbol": "AlgebraicGeometry.non_parallelogram_violates_hasse_bound"
+        }
+      ]
+    },
+    "VOL2-CH25-ENDOMORPHISM-POLE-AND-TRIDIAGONAL-PARSEVAL": {
+      "status": "checked",
+      "statement": "endomorphism_power_sum_eigenvalue_bound proves positive-multiplicity power-sum Frobenius eigenvalue bounds without invertibility on K_k, while bilinear_character_kernel_unitary, char2_f2_dim2_kernel_unitary_cert, char3_f3_dim1_kernel_unitary_cert, and tridiagonal_path_character_sum_sq_bound prove all-characteristic tridiagonal character unitarity and |sum|^2 <=_Q T^{2k} Q^{d(k+1)} (2611.00789v1 lem:tensor & lem:parseval).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.endomorphism_power_sum_eigenvalue_bound"
+        },
+        {
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.bilinear_character_kernel_unitary"
+        },
+        {
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.char2_f2_dim2_kernel_unitary_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.char3_f3_dim1_kernel_unitary_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.tridiagonal_path_character_sum_sq_bound"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_u3_deligne_sign_only_frobenius_weil_bound.test.ts",
+          "symbol": "AlgebraicGeometry.endomorphism_power_sum_eigenvalue_bound"
+        }
+      ]
+    },
+    "VOL2-CH25-GYSIN-REMAINDER-AND-DELIGNE-WEIGHT-BOUND": {
+      "status": "checked",
+      "statement": "gysin_weak_lefschetz_remainder_trace_positivity, gysin_empty_hyperplane_section_cert, and conic_gm_remainder_trace_cert establish (-1) Tate-twist Gysin remainder positivity, powering deligne_frobenius_weight_upper_and_pure_bound_from_etale_lefschetz and pre1993_conic_gm_literature_witness modulo pre-1993 Pre1993EtaleAndWeakLefschetzAssumptions (Stacks 00OY, SGA 4, SGA 4.5, Katz 1993).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.gysin_weak_lefschetz_remainder_trace_positivity"
+        },
+        {
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.gysin_empty_hyperplane_section_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.conic_gm_remainder_trace_cert"
+        },
+        {
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.Pre1993EtaleAndWeakLefschetzAssumptions"
+        },
+        {
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.deligne_frobenius_weight_upper_and_pure_bound_from_etale_lefschetz"
+        },
+        {
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.pre1993_conic_gm_literature_witness"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_u3_deligne_sign_only_frobenius_weil_bound.test.ts",
+          "symbol": "AlgebraicGeometry.deligne_frobenius_weight_upper_and_pure_bound_from_etale_lefschetz"
+        }
+      ]
+    },
+    "VOL2-CH25-NC25B1-SIGNED-MULTIPLICITY-AND-WRONG-TWIST": {
+      "status": "checked",
+      "statement": "signed_multiplicity_pole_cancellation_counterexample proves signed multiplicities m_1 = +1, m_2 = -1 cancel power-sum poles and break eigenvalue domination, while gysin_wrong_tate_twist_breaks_cancellation proves omitting the (-1) Tate twist factor breaks higher-degree Gysin trace cancellation (NC-25b Part 1).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.signed_multiplicity_pole_cancellation_counterexample"
+        },
+        {
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.gysin_wrong_tate_twist_breaks_cancellation"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_u3_deligne_sign_only_frobenius_weil_bound.test.ts",
+          "symbol": "AlgebraicGeometry.signed_multiplicity_pole_cancellation_counterexample"
+        }
+      ]
+    },
+    "VOL2-CH26-DESEAMED-BRIDGE-AND-EXTERNAL-ONESIDED": {
+      "status": "checked",
+      "statement": "De-seamed SernauDirichletGRHBridge1 retires both transportPrimeClassBound (Seam #1) and oneSidedDataFromStarAndFiltration (Seam #2), wiring sernau_dirichlet_grh_spine_from_literature_and_star_bridge directly through dvd_two_mul_succ_and_not_dvd_succ_of_cong, oneSidedPrimeData_of_star_and_gaussFiltration, and generalized eventually_primeRemainder_le_rpow for Dirichlet GRH.",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.SernauDirichletGRHBridge1"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.sernau_dirichlet_grh_spine_from_literature_and_star_bridge"
+        },
+        {
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.PrimeScaleCalibration1"
+        },
+        {
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.oneSidedPrimeData_of_star_and_gaussFiltration"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.dvd_two_mul_succ_and_not_dvd_succ_of_cong"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_u6_deseamed_spine_deligne_monograph_and_build_speedup.test.ts",
+          "symbol": "AlgebraicGeometry.sernau_dirichlet_grh_spine_from_literature_and_star_bridge"
+        }
+      ]
+    },
+    "VOL2-CH26-INHABITED-TOY-BRIDGE-MODEL": {
+      "status": "checked",
+      "statement": "u6ToyRootOrbit, u6ToyStarData, u6ToyScaleCalib, u6ToySernauBridge, and sernau_bridge_toy_model_inhabited constructively inhabit the de-seamed SernauDirichletGRHBridge1 record universally in kMult over Z/4Z -> F_2 with 0 axioms, 0 DISCARDED_PROOF_ARGUMENT, and 0 THEOREM_DATA_PROJECTION findings.",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.u6ToyRootOrbit"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.u6ToyStarData"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.u6ToyScaleCalib"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.u6ToySernauBridge"
+        },
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.sernau_bridge_toy_model_inhabited"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_u6_deseamed_spine_deligne_monograph_and_build_speedup.test.ts",
+          "symbol": "AlgebraicGeometry.sernau_bridge_toy_model_inhabited"
+        }
+      ]
+    },
+    "VOL2-CH26-NC25C2-SEAM3-CONSTANT-MOTIVE-AND-ABLATIONS": {
+      "status": "checked",
+      "statement": "auditDiscardedProofArguments rejects constant-motive Eq.rec/eq-j proof-consumption shims (closing Seam #3), auditTheoremDataProjections enforces 0 THEOREM_DATA_PROJECTION violations across all 57 .en modules, and runSemanticAblationCheck rejects weakened Deligne multiplicity, Behrend sphere/base, and PrimeSums/LongForms mutations (NC-25c Part 2).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.sernau_bridge_toy_model_inhabited"
+        },
+        {
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.deligne_frobenius_weight_upper_and_pure_bound_from_etale_lefschetz"
+        },
+        {
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.exists_spherical_behrend_three_term_free"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_u6_deseamed_spine_deligne_monograph_and_build_speedup.test.ts",
+          "symbol": "auditTheoremDataProjections"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,84 @@
+-- Pillar 3 Showcase: Directed Functorial Type Theory & Three-Pillar Bridge
+-- Demonstrates bunched functorial abstractions `fun^f (x : Op C, y : C) => ...`,
+-- directed composition in `WalkingEnd` (`Hom(WalkingEnd, base, base) ≃ Nat`),
+-- the `WalkingEnd → Path Circle` group-completion & monodromy bridge, and the
+-- side-by-side contrast between directed `WalkingEnd.loop` (non-invertible)
+-- and groupoidal `Circle.loop` (invertible).
+
+import HoTT.Circle
+
+namespace Showcase.Functorial
+
+/-- Representable Hom bifunctor `Op WalkingEnd × WalkingEnd → CatCart 0` built via `fun^f`! -/
+def walkingHomBifunctor :
+    Functor (Op WalkingEnd) (Functor WalkingEnd (CatCart 0)) :=
+  fun^f (x : Op WalkingEnd, y : WalkingEnd) : CatCart 0 =>
+    Hom WalkingEnd x y
+
+/-- Representable Hom bifunctor on the fundamental groupoid `Path Circle`. -/
+def circleHomBifunctor :
+    Functor (Op (Path Circle)) (Functor (Path Circle) (CatCart 0)) :=
+  fun^f (x : Op (Path Circle), y : Path Circle) : CatCart 0 =>
+    Hom (Path Circle) x y
+
+/-- Lax-staged 2-categorical constant family across a semicolon `;` bunch boundary! -/
+def laxStagedWalkingFamily :
+    FunctorLax WalkingEnd (FunctorLax WalkingEnd (CatLax 0)) :=
+  fun^f (x : WalkingEnd; y : WalkingEnd) : CatLax 0 =>
+    WalkingEnd
+
+/-- Directed 2-fold endomorphism `loop ∘ loop` in `WalkingEnd`. -/
+def directedDoubleLoop : Hom WalkingEnd WalkingEnd.base WalkingEnd.base :=
+  WalkingEnd.loop ∘ WalkingEnd.loop
+
+/-- Judgmental Došen spine encoding: `WalkingEnd.encode (loop ∘ loop) = 2` by `rfl`! -/
+theorem directed_double_loop_encode :
+    WalkingEnd.encode directedDoubleLoop = 2 := rfl
+
+/-- Directed Pillar 3 Equivalence: `Obj (Hom WalkingEnd base base) ≃ Nat`. -/
+theorem walking_end_hom_equiv_nat :
+    Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base) ≃ Nat :=
+  WalkingEnd.homEquivNat
+
+/-- Group-completion functor `WalkingEnd → Path Circle` maps `WalkingEnd.loop ↦ Circle.loop` judgmentally! -/
+theorem group_completion_on_generator :
+    WalkingEnd.toCircleHom WalkingEnd.loop = Circle.loop := rfl
+
+/-- Group-completion maps `loop ∘ loop` in `WalkingEnd` judgmentally to `Circle.loop ∙ Circle.loop`! -/
+theorem group_completion_on_double_loop :
+    WalkingEnd.toCircleHom directedDoubleLoop = (Circle.loop ∙ Circle.loop) := rfl
+
+/-- Commuting Three-Pillar Encoding Square:
+    `WalkingEnd ──toCircleHom──► Path(Circle)`
+    `    │                            │`
+    ` encode                       encodeBase`
+    `    ▼                            ▼`
+    `   Nat ──────Int.ofNat──────►   Int` -/
+theorem three_pillar_encoding_square
+    (p : Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base)) :
+    Circle.encodeBase (WalkingEnd.toCircleHom p) = Int.ofNat (WalkingEnd.encode p) :=
+  WalkingEnd.encode_toCircle_eq_ofNat p
+
+/-- Monodromy restriction `(Circle → G) → Functor WalkingEnd (Path G)` computes on `loop` by `rfl`! -/
+theorem monodromy_loop_beta (G : Grpd 0) (h : Circle → G) :
+    (WalkingEnd.restrictCircleMap G h).map1 WalkingEnd.loop = congrArg h Circle.loop := rfl
+
+/-- Directed vs. Groupoidal Contrast (Part A): `WalkingEnd.loop` has NO inverse (`NC-6`)! -/
+theorem directed_loop_not_invertible :
+    ¬ IsIso WalkingEnd WalkingEnd.base WalkingEnd.base WalkingEnd.loop :=
+  WalkingEnd.loop_not_isIso
+
+/-- Directed vs. Groupoidal Contrast (Part B): `Circle.loop` IS invertible in `Path Circle`! -/
+theorem groupoid_loop_is_invertible :
+    IsIso (Path Circle) Circle.base Circle.base Circle.loop :=
+  Circle.loop_isIso
+
+#check @walkingHomBifunctor
+#check @three_pillar_encoding_square
+#eval WalkingEnd.encode directedDoubleLoop
+#eval Int.ofNat (WalkingEnd.encode directedDoubleLoop)
+#print axioms three_pillar_encoding_square
+#print axioms directed_loop_not_invertible
+#print axioms groupoid_loop_is_invertible
+
+end Showcase.Functorial

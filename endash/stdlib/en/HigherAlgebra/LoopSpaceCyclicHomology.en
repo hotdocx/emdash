@@ -1,0 +1,485 @@
+/-
+  Phase W2 (Volume I Chapter 17 Core):
+  Synthetic Free Loop Space `LX = (Circle -> X)`, Conjugacy Inertia Groupoid,
+  `X^{S^1}` vs. `TX = X^D` Comparison, Kassel–Loday Mixed Complexes, Folded
+  2-Periodic Cyclic Complexes (`HC, HC^-, HP`), Hodge-Filtered HKR, &
+  LCF-Certified Goodwillie Invariance (`by cas_cyclic`)
+  (`stdlib/en/HigherAlgebra/LoopSpaceCyclicHomology.en`, `0` Axioms, `0 LOC` TCB Delta).
+
+  Synthesizes:
+    1. **Synthetic Free Loop Space `FreeLoopSpace X := Circle -> X` & Inertia Decomposition**
+       (`@[ha "5.5.3.8"]`, `@[symmetry "6.6"]`, `@[vol1 "chapter-17"]`):
+       - Basepoint evaluation `freeLoopEv0 : LX -> X`, constant-loop section
+         `freeLoopConst : X -> LX` (`freeLoopEv0 ∘ freeLoopConst = id_X` by `rfl`),
+         functorial map `freeLoopMap`, and binary product preservation
+         `freeLoop_prod_equiv : L(X × Y) ≃ LX × LY`;
+       - Universal 1-groupoid inertia equivalence `freeLoopSpace_equiv_sigma_loops :
+         FreeLoopSpace X ≃ Σ (x : X), (x = x)` (identifying `L(BG)` with the conjugacy
+         inertia groupoid of `G`!);
+       - **Circle Loops `X^{S^1}` vs. Infinitesimal Disk Loops `TX = X^D` Contrast**:
+         On 0-truncated sets (`IsSetGrpd X`), `isSet_freeLoop_equiv_base : LX ≃ X` collapses
+         `S^1`-loops to constant loops, whereas `TX = X^D` detects nontrivial Kähler
+         derivations on affine set-schemes (`DualNumbersSet1`), while on 1-groupoids `Circle`
+         itself `FreeLoopSpace Circle` has non-trivial winding fibers!
+    2. **Pointed Loop Winding Invariant & `NC-20a` (Part 2a) Non-Triviality Refutations**:
+       - `PointedFreeLoop X x0 := Σ (f : Circle -> X), f Circle.base = x0`,
+       - `pointedCircleWinding : PointedFreeLoop Circle Circle.base -> Int`,
+       - `circle_loop_fiber_not_unit : ((Circle.base = Circle.base) ≃ Unit) -> Empty`,
+       - `pointedFreeLoop_circle_not_unit : (PointedFreeLoop Circle Circle.base ≃ Unit) -> Empty`,
+       - `freeLoop_circle_not_set : IsSetGrpd (FreeLoopSpace Circle) -> Empty`!
+    3. **2-Periodic Folded Cyclic Complex, Connes `S`-Shift, & Hodge-Filtered `F^1 HC^-`**:
+       - `foldedEvenToOdd` (`[B_0 | b_2] : C_0 × C_2 -> C_1`) & `foldedOddToEven`
+         (`(b_1, B_1) : C_1 -> C_0 × C_2`),
+       - `folded_even_after_odd_zero` (`(B_0 ∘ b_1 + b_2 ∘ B_1)(y) = 0`) and
+         `folded_odd_after_even_zero` (`b_1(B_0 x + b_2 z) = 0` & `B_1(B_0 x + b_2 z) = 0`
+         whenever `B_1 ∘ b_2 = 0`, establishing `D_{cyc}^2 = 0` on `M_0 ⊕ M_2 ⇄ M_1`!),
+       - `NegCyclic1Cocycle1` (`(c_1, c_0)` with `b_1(c_1) = 0` and `B_0(c_0) + b_2(...) = ...`),
+         Connes periodicity projection `connesPeriodicityS1 : NegCyclic1Pair -> C_0` (`(c_1, c_0) ↦ c_0`),
+         and Hodge-filtration inclusion `hodgeFiltrationF1 : ker(b_1) ∩ ker(B_1) -> ...`
+         intertwined via HKR `hkrProj1` with closed Kähler 1-forms `ker(d^1_{dR})`!
+    4. **LCF-Certified `HH_*`, `HC_*`, & `HP_*` (`by cas_cyclic`, `CyclicAlg.CyclicCert`)**:
+       - `base_field_q_cyclic` (`[1, 0, 1, 0, 1, 0]`),
+       - `dual_numbers_q_goodwillie_invariance` (`[2, 1, 2, 0, 1, 0]` — Goodwillie's theorem
+         `HP_*(Q[x]/(x^2)) = [1, 0] = HP_*(Q)`!),
+       - `char2_dual_numbers_periodic_survival` (`[2, 2, 2, 1, 2, 1]` — char-2 failure of Goodwillie!),
+       - `punctured_gm_laurent_periodic_cyclic` (`[3, 3, 3, 1, 1, 1]` — `HP_odd(G_m) ≅ Q·[dt/t]`)!
+-/
+
+import Cat.JoinSpectra
+import AlgebraicGeometry.AlgebraicDeRhamHKR
+
+namespace HigherAlgebra
+
+open AlgebraicGeometry
+
+-- ============================================================================
+-- 1. Synthetic Free Loop Space `FreeLoopSpace X := Circle -> X` & Inertia
+--    (`@[ha "5.5.3.8"]`, `@[symmetry "6.6"]`, `0` Axioms)
+-- ============================================================================
+
+/-- Synthetic free / derived loop space `LX := (Circle -> X)` (`X^{S^1}`). -/
+@[ha "5.5.3.8", symmetry "6.6", vol1 "chapter-17", tag "EN_HA_W2_01" "Synthetic Free Loop Space LX = (Circle -> X) and Inertia Equivalence"]
+def FreeLoopSpace (X : Type) : Type :=
+  Circle -> X
+
+/-- Basepoint evaluation `ev_0 : LX -> X` (`γ ↦ γ(base)`). -/
+def freeLoopEv0 (X : Type) (gamma : FreeLoopSpace X) : X :=
+  gamma Circle.base
+
+/-- Constant-loop inclusion `c : X -> LX` (`x ↦ (fun _ => x)`). -/
+def freeLoopConst (X : Type) (x : X) : FreeLoopSpace X :=
+  fun (_ : Circle) => x
+
+/-- `ev_0 ∘ c = id_X` holds judgmentally by `rfl`! -/
+theorem freeLoopEv0_const (X : Type) (x : X) :
+    freeLoopEv0 X (freeLoopConst X x) = x :=
+  rfl
+
+/-- Functorial action `Lf : LX -> LY` by post-composition. -/
+def freeLoopMap (X Y : Type) (f : X -> Y) (gamma : FreeLoopSpace X) : FreeLoopSpace Y :=
+  fun (s : Circle) => f (gamma s)
+
+theorem freeLoopMap_id (X : Type) (gamma : FreeLoopSpace X) :
+    freeLoopMap X X (fun (x : X) => x) gamma = gamma :=
+  rfl
+
+theorem freeLoopMap_comp
+    (X Y Z : Type)
+    (g : Y -> Z)
+    (f : X -> Y)
+    (gamma : FreeLoopSpace X) :
+    freeLoopMap X Z (fun (x : X) => g (f x)) gamma =
+      freeLoopMap Y Z g (freeLoopMap X Y f gamma) :=
+  rfl
+
+/-- Free loop spaces commute with binary Cartesian products: `L(X × Y) ≃ LX × LY`. -/
+theorem freeLoop_prod_left_inv (X Y : Type) (gamma : Circle -> Prod X Y) :
+    (fun (s : Circle) => ((gamma s).fst, (gamma s).snd)) = gamma := by
+  ext s
+  exact alg_prod_eq X Y ((gamma s).fst, (gamma s).snd) (gamma s) rfl rfl
+
+def freeLoop_prod_equiv (X Y : Type) :
+    FreeLoopSpace (Prod X Y) ≃ Prod (FreeLoopSpace X) (FreeLoopSpace Y) :=
+  (fun (gamma : Circle -> Prod X Y) =>
+    (fun (s : Circle) => (gamma s).fst, fun (s : Circle) => (gamma s).snd),
+    (fun (pq : Prod (Circle -> X) (Circle -> Y)) (s : Circle) => (pq.fst s, pq.snd s),
+      (freeLoop_prod_left_inv X Y,
+       fun (pq : Prod (Circle -> X) (Circle -> Y)) =>
+        alg_prod_eq (Circle -> X) (Circle -> Y)
+          (fun (s : Circle) => pq.fst s, fun (s : Circle) => pq.snd s)
+          pq
+          rfl
+          rfl)))
+
+/-- **Universal Inertia / Conjugacy Loop Equivalence (`freeLoopSpace_equiv_sigma_loops`, `0` axioms!)**:
+    For EVERY type `X : Type` (`Grpd 0`), `FreeLoopSpace X = (Circle -> X) ≃ Σ (x : X), (x = x)`!
+    When `X = BG` is a pointed connected 1-groupoid (`GroupTheory.UnivalentGroupsActions`),
+    `Σ (x : BG), (x = x)` is the univalent **inertia / adjoint conjugacy groupoid `G //_{conj} G`**! -/
+@[ha "5.5.3.8", symmetry "6.6", vol1 "chapter-17", tag "EN_HA_W2_02" "Universal Free Loop Inertia Equivalence (Circle -> X) ≃ Sigma (x : X), (x = x)"]
+def freeLoopSpace_equiv_sigma_loops (X : Type) :
+    FreeLoopSpace X ≃ Sigma (x : X), (x = x) :=
+  JoinSpectra.circle_free_map_equiv X
+
+/-- Constructive retract-of-set helper: any retract `r ∘ s = id_A` of an `hSet` is an `hSet`?
+    Even sharper: on ANY `hSet` `X` (`IsSetGrpd X`), every self-loop `p : x = x` equals `rfl`,
+    so `Σ (x : X), (x = x) ≃ X`, collapsing `FreeLoopSpace X ≃ X`! -/
+def sigmaSelfLoop_equiv_of_isSet (X : Type) (hSet : IsSetGrpd X) :
+    (Sigma (x : X), (x = x)) ≃ X :=
+  (fun (xp : Sigma (x : X), (x = x)) => xp.fst,
+    (fun (x : X) => (x, rfl),
+      (fun (xp : Sigma (x : X), (x = x)) =>
+        alg_sigma_prop_ext X (fun (x : X) => x = x)
+          (fun (x : X) (p q : x = x) =>
+            hSet x x p q)
+          (xp.fst, rfl)
+          xp
+          rfl,
+       fun (_ : X) => rfl)))
+
+/-- Local constructive equivalence composition `A ≃ B -> B ≃ C -> A ≃ C` (`0` axioms). -/
+def w2TransEquiv (A B C : Type) (e1 : A ≃ B) (e2 : B ≃ C) : A ≃ C :=
+  (fun (a : A) => e2.fst (e1.fst a),
+    (fun (c : C) => e1.snd.fst (e2.snd.fst c),
+      (fun (a : A) =>
+        calc
+          e1.snd.fst (e2.snd.fst (e2.fst (e1.fst a)))
+            = e1.snd.fst (e1.fst a) := congrArg e1.snd.fst (e2.snd.snd.fst (e1.fst a))
+          _ = a := e1.snd.snd.fst a,
+       fun (c : C) =>
+        calc
+          e2.fst (e1.fst (e1.snd.fst (e2.snd.fst c)))
+            = e2.fst (e2.snd.fst c) := congrArg e2.fst (e1.snd.snd.snd (e2.snd.fst c))
+          _ = c := e2.snd.snd.snd c)))
+
+/-- **`X^{S^1}` Collapses on 0-Truncated Sets (`isSet_freeLoop_equiv_base`, `0` axioms!)**:
+    In contrast to the synthetic tangent bundle `TX(R) = X(R[ε]/(ε^2))` (`Vol. II Ch. 6`),
+    which detects non-zero Kähler derivations on set-level affine schemes `Spec_A(B)`,
+    the circle loop space `FreeLoopSpace X = (Circle -> X)` collapses to `X` whenever `X` is a set! -/
+@[ha "5.5.3.8", vol1 "chapter-17", tag "EN_HA_W2_03" "Circle Loop Collapse on 0-Truncated Sets (LX ≃ X for hSets vs. Non-Trivial TX = X^D)"]
+def isSet_freeLoop_equiv_base (X : Type) (hSet : IsSetGrpd X) :
+    FreeLoopSpace X ≃ X :=
+  w2TransEquiv
+    (FreeLoopSpace X)
+    (Sigma (x : X), (x = x))
+    X
+    (freeLoopSpace_equiv_sigma_loops X)
+    (sigmaSelfLoop_equiv_of_isSet X hSet)
+
+-- ============================================================================
+-- 2. Pointed Loop Winding & `NC-20a` (Part 2a) Non-Triviality Refutations
+-- ============================================================================
+
+/-- Pointed free loop space `Ω^{pt}(X, x_0) := Σ (f : Circle -> X), f(base) = x_0`. -/
+def PointedFreeLoop (X : Type) (x0 : X) : Type :=
+  Sigma (f : FreeLoopSpace X), f Circle.base = x0
+
+/-- Universal pointed loop equivalence `Ω^{pt}(X, x_0) ≃ (x_0 = x_0)` (`0` axioms!). -/
+def pointedFreeLoop_equiv_omega (X : Type) (x0 : X) :
+    PointedFreeLoop X x0 ≃ (x0 = x0) :=
+  JoinSpectra.pointed_circle_map_equiv_loop X x0
+
+/-- Canonical winding-number invariant `PointedFreeLoop Circle Circle.base -> Int`. -/
+def pointedCircleWinding (pm : PointedFreeLoop Circle Circle.base) : Int :=
+  Circle.encodeBase ((pointedFreeLoop_equiv_omega Circle Circle.base).fst pm)
+
+/-- **`NC-20a` (Part 2a-i — Base Loop Fiber `Circle.base = Circle.base` Is NOT Contractible)**:
+    Any hypothetical equivalence `(Circle.base = Circle.base) ≃ Unit` equates `Circle.loop`
+    with `rfl`, contradicting `Circle.loop_ne_refl`! -/
+@[ha "5.5.3.8", vol1 "chapter-17", tag "EN_NC20A_CIRCLE_LOOP_FIBER_NONUNIT" "NC-20a Circle Loop Fiber (base = base) Is Not Equivalent to Unit"]
+theorem circle_loop_fiber_not_unit
+    (hUnit : (Circle.base = Circle.base) ≃ Unit) :
+    Empty :=
+  Circle.loop_ne_refl
+    (calc
+      Circle.loop
+        = hUnit.snd.fst (hUnit.fst Circle.loop) := Eq.symm (hUnit.snd.snd.fst Circle.loop)
+      _ = hUnit.snd.fst (hUnit.fst rfl) := rfl
+      _ = rfl := hUnit.snd.snd.fst rfl)
+
+/-- **`NC-20a` (Part 2a-ii — Pointed Free Loop Space of `Circle` Is NOT Contractible)**:
+    Since `PointedFreeLoop Circle Circle.base ≃ (Circle.base = Circle.base)`, contractibility
+    of pointed `S^1`-loops is refuted immediately by `circle_loop_fiber_not_unit`! -/
+theorem pointedFreeLoop_circle_not_unit
+    (hUnit : PointedFreeLoop Circle Circle.base ≃ Unit) :
+    Empty :=
+  circle_loop_fiber_not_unit
+    (w2TransEquiv
+      (Circle.base = Circle.base)
+      (PointedFreeLoop Circle Circle.base)
+      Unit
+      (CategoryTheory.symmEquiv
+        (PointedFreeLoop Circle Circle.base)
+        (Circle.base = Circle.base)
+        (pointedFreeLoop_equiv_omega Circle Circle.base))
+      hUnit)
+
+/-- **`NC-20a` (Part 2a-iii — `FreeLoopSpace Circle` Is NOT an `hSet`)**:
+    By judgmental `eqAp` composition fusion (`NC-8a`), applying `freeLoopEv0` after `freeLoopConst`
+    maps `congrArg (freeLoopConst Circle) Circle.loop` judgmentally back to `Circle.loop`,
+    refuting `IsSetGrpd (FreeLoopSpace Circle)` via `Circle.loop_ne_refl`! -/
+def w2ConstLoopPath : freeLoopConst Circle Circle.base = freeLoopConst Circle Circle.base :=
+  congrArg (freeLoopConst Circle) Circle.loop
+
+def w2Ev0MapPath (q : freeLoopConst Circle Circle.base = freeLoopConst Circle Circle.base) :
+    Circle.base = Circle.base :=
+  congrArg (freeLoopEv0 Circle) q
+
+theorem freeLoop_circle_not_set (hSet : IsSetGrpd (FreeLoopSpace Circle)) : Empty :=
+  Circle.loop_ne_refl
+    (congrArg w2Ev0MapPath
+      (hSet (freeLoopConst Circle Circle.base) (freeLoopConst Circle Circle.base) w2ConstLoopPath rfl))
+
+-- ============================================================================
+-- 3. 2-Periodic Folded Cyclic Complex `(M_0 ⊕ M_2 ⇄ M_1)`, Connes `S`-Shift,
+--    & Hodge-Filtered Negative Cyclic `F^1 HC^-` (`@[ha "5.3.3.2"]`, `0` Axioms)
+-- ============================================================================
+
+/-- Truncated Kassel–Loday mixed complex equipped with degree-2 closure `B_1 ∘ b_2 = 0`,
+    so the 2-periodic folded cyclic complex `C_{even} = C_0 × C_2 ⇄ C_{odd} = C_1`
+    satisfies BOTH `D_{even} ∘ D_{odd} = 0` AND `D_{odd} ∘ D_{even} = 0`! -/
+@[ha "5.3.3.2", stacks "09PF", vol1 "chapter-17", tag "EN_HA_W2_04" "2-Periodic Folded Cyclic Mixed Complex and Hodge-Filtered Negative Cyclic Homology"]
+structure PeriodicMixedComplex1 (R : CommRing1) where
+  base : MixedComplex2Term1 R
+  B1b2Zero :
+    forall (z : rmCar1 R (@MixedComplex2Term1.C2 R base)),
+      (@MixedComplex2Term1.B1 R base).fst ((@MixedComplex2Term1.b2 R base).fst z) =
+        rmZero1 R (@MixedComplex2Term1.C2 R base)
+
+def foldedEvenCar (R : CommRing1) (M : PeriodicMixedComplex1 R) : Type :=
+  Prod
+    (rmCar1 R (@MixedComplex2Term1.C0 R (@PeriodicMixedComplex1.base R M)))
+    (rmCar1 R (@MixedComplex2Term1.C2 R (@PeriodicMixedComplex1.base R M)))
+
+def foldedEvenZero (R : CommRing1) (M : PeriodicMixedComplex1 R) : foldedEvenCar R M :=
+  (rmZero1 R (@MixedComplex2Term1.C0 R (@PeriodicMixedComplex1.base R M)),
+   rmZero1 R (@MixedComplex2Term1.C2 R (@PeriodicMixedComplex1.base R M)))
+
+/-- Even-to-odd periodic differential `D_{even}(x_0, z_2) := B_0(x_0) + b_2(z_2) ∈ C_1`. -/
+def foldedEvenToOdd
+    (R : CommRing1)
+    (M : PeriodicMixedComplex1 R)
+    (xz : foldedEvenCar R M) :
+    rmCar1 R (@MixedComplex2Term1.C1 R (@PeriodicMixedComplex1.base R M)) :=
+  rmAdd1 R (@MixedComplex2Term1.C1 R (@PeriodicMixedComplex1.base R M))
+    ((@MixedComplex2Term1.B0 R (@PeriodicMixedComplex1.base R M)).fst xz.fst)
+    ((@MixedComplex2Term1.b2 R (@PeriodicMixedComplex1.base R M)).fst xz.snd)
+
+/-- Odd-to-even periodic differential `D_{odd}(y_1) := (b_1(y_1), B_1(y_1)) ∈ C_0 × C_2`. -/
+def foldedOddToEven
+    (R : CommRing1)
+    (M : PeriodicMixedComplex1 R)
+    (y : rmCar1 R (@MixedComplex2Term1.C1 R (@PeriodicMixedComplex1.base R M))) :
+    foldedEvenCar R M :=
+  ((@MixedComplex2Term1.b1 R (@PeriodicMixedComplex1.base R M)).fst y,
+   (@MixedComplex2Term1.B1 R (@PeriodicMixedComplex1.base R M)).fst y)
+
+/-- **`D_{even} ∘ D_{odd} = 0` (`folded_even_after_odd_zero`, `0` axioms!)**:
+    `D_{even}(D_{odd}(y)) = B_0(b_1(y)) + b_2(B_1(y)) = 0` directly from `mixedAntiComm`! -/
+theorem folded_even_after_odd_zero
+    (R : CommRing1)
+    (M : PeriodicMixedComplex1 R)
+    (y : rmCar1 R (@MixedComplex2Term1.C1 R (@PeriodicMixedComplex1.base R M))) :
+    foldedEvenToOdd R M (foldedOddToEven R M y) =
+      rmZero1 R (@MixedComplex2Term1.C1 R (@PeriodicMixedComplex1.base R M)) :=
+  @MixedComplex2Term1.mixedAntiComm R (@PeriodicMixedComplex1.base R M) y
+
+/-- **`D_{odd} ∘ D_{even} = 0` (`folded_odd_after_even_zero`, `0` axioms!)**:
+    Both components `b_1(B_0 x + b_2 z) = 0` and `B_1(B_0 x + b_2 z) = 0` vanish identically! -/
+theorem folded_odd_after_even_zero
+    (R : CommRing1)
+    (M : PeriodicMixedComplex1 R)
+    (xz : foldedEvenCar R M) :
+    foldedOddToEven R M (foldedEvenToOdd R M xz) = foldedEvenZero R M :=
+  alg_prod_eq
+    (rmCar1 R (@MixedComplex2Term1.C0 R (@PeriodicMixedComplex1.base R M)))
+    (rmCar1 R (@MixedComplex2Term1.C2 R (@PeriodicMixedComplex1.base R M)))
+    (foldedOddToEven R M (foldedEvenToOdd R M xz))
+    (foldedEvenZero R M)
+    (calc
+      (@MixedComplex2Term1.b1 R (@PeriodicMixedComplex1.base R M)).fst
+          (rmAdd1 R (@MixedComplex2Term1.C1 R (@PeriodicMixedComplex1.base R M))
+            ((@MixedComplex2Term1.B0 R (@PeriodicMixedComplex1.base R M)).fst xz.fst)
+            ((@MixedComplex2Term1.b2 R (@PeriodicMixedComplex1.base R M)).fst xz.snd))
+        = rmAdd1 R (@MixedComplex2Term1.C0 R (@PeriodicMixedComplex1.base R M))
+            ((@MixedComplex2Term1.b1 R (@PeriodicMixedComplex1.base R M)).fst
+              ((@MixedComplex2Term1.B0 R (@PeriodicMixedComplex1.base R M)).fst xz.fst))
+            ((@MixedComplex2Term1.b1 R (@PeriodicMixedComplex1.base R M)).fst
+              ((@MixedComplex2Term1.b2 R (@PeriodicMixedComplex1.base R M)).fst xz.snd)) :=
+          (@MixedComplex2Term1.b1 R (@PeriodicMixedComplex1.base R M)).snd.snd.fst
+            ((@MixedComplex2Term1.B0 R (@PeriodicMixedComplex1.base R M)).fst xz.fst)
+            ((@MixedComplex2Term1.b2 R (@PeriodicMixedComplex1.base R M)).fst xz.snd)
+      _ = rmAdd1 R (@MixedComplex2Term1.C0 R (@PeriodicMixedComplex1.base R M))
+            (rmZero1 R (@MixedComplex2Term1.C0 R (@PeriodicMixedComplex1.base R M)))
+            (rmZero1 R (@MixedComplex2Term1.C0 R (@PeriodicMixedComplex1.base R M))) :=
+          rmod_add_congr R (@MixedComplex2Term1.C0 R (@PeriodicMixedComplex1.base R M))
+            ((@MixedComplex2Term1.b1 R (@PeriodicMixedComplex1.base R M)).fst
+              ((@MixedComplex2Term1.B0 R (@PeriodicMixedComplex1.base R M)).fst xz.fst))
+            (rmZero1 R (@MixedComplex2Term1.C0 R (@PeriodicMixedComplex1.base R M)))
+            ((@MixedComplex2Term1.b1 R (@PeriodicMixedComplex1.base R M)).fst
+              ((@MixedComplex2Term1.b2 R (@PeriodicMixedComplex1.base R M)).fst xz.snd))
+            (rmZero1 R (@MixedComplex2Term1.C0 R (@PeriodicMixedComplex1.base R M)))
+            (@MixedComplex2Term1.bB0Zero R (@PeriodicMixedComplex1.base R M) xz.fst)
+            (@MixedComplex2Term1.bSqZero R (@PeriodicMixedComplex1.base R M) xz.snd)
+      _ = rmZero1 R (@MixedComplex2Term1.C0 R (@PeriodicMixedComplex1.base R M)) :=
+          @RMod1.zeroAdd R (@MixedComplex2Term1.C0 R (@PeriodicMixedComplex1.base R M))
+            (rmZero1 R (@MixedComplex2Term1.C0 R (@PeriodicMixedComplex1.base R M))))
+    (calc
+      (@MixedComplex2Term1.B1 R (@PeriodicMixedComplex1.base R M)).fst
+          (rmAdd1 R (@MixedComplex2Term1.C1 R (@PeriodicMixedComplex1.base R M))
+            ((@MixedComplex2Term1.B0 R (@PeriodicMixedComplex1.base R M)).fst xz.fst)
+            ((@MixedComplex2Term1.b2 R (@PeriodicMixedComplex1.base R M)).fst xz.snd))
+        = rmAdd1 R (@MixedComplex2Term1.C2 R (@PeriodicMixedComplex1.base R M))
+            ((@MixedComplex2Term1.B1 R (@PeriodicMixedComplex1.base R M)).fst
+              ((@MixedComplex2Term1.B0 R (@PeriodicMixedComplex1.base R M)).fst xz.fst))
+            ((@MixedComplex2Term1.B1 R (@PeriodicMixedComplex1.base R M)).fst
+              ((@MixedComplex2Term1.b2 R (@PeriodicMixedComplex1.base R M)).fst xz.snd)) :=
+          (@MixedComplex2Term1.B1 R (@PeriodicMixedComplex1.base R M)).snd.snd.fst
+            ((@MixedComplex2Term1.B0 R (@PeriodicMixedComplex1.base R M)).fst xz.fst)
+            ((@MixedComplex2Term1.b2 R (@PeriodicMixedComplex1.base R M)).fst xz.snd)
+      _ = rmAdd1 R (@MixedComplex2Term1.C2 R (@PeriodicMixedComplex1.base R M))
+            (rmZero1 R (@MixedComplex2Term1.C2 R (@PeriodicMixedComplex1.base R M)))
+            (rmZero1 R (@MixedComplex2Term1.C2 R (@PeriodicMixedComplex1.base R M))) :=
+          rmod_add_congr R (@MixedComplex2Term1.C2 R (@PeriodicMixedComplex1.base R M))
+            ((@MixedComplex2Term1.B1 R (@PeriodicMixedComplex1.base R M)).fst
+              ((@MixedComplex2Term1.B0 R (@PeriodicMixedComplex1.base R M)).fst xz.fst))
+            (rmZero1 R (@MixedComplex2Term1.C2 R (@PeriodicMixedComplex1.base R M)))
+            ((@MixedComplex2Term1.B1 R (@PeriodicMixedComplex1.base R M)).fst
+              ((@MixedComplex2Term1.b2 R (@PeriodicMixedComplex1.base R M)).fst xz.snd))
+            (rmZero1 R (@MixedComplex2Term1.C2 R (@PeriodicMixedComplex1.base R M)))
+            (@MixedComplex2Term1.BSqZero R (@PeriodicMixedComplex1.base R M) xz.fst)
+            (@PeriodicMixedComplex1.B1b2Zero R M xz.snd)
+      _ = rmZero1 R (@MixedComplex2Term1.C2 R (@PeriodicMixedComplex1.base R M)) :=
+          @RMod1.zeroAdd R (@MixedComplex2Term1.C2 R (@PeriodicMixedComplex1.base R M))
+            (rmZero1 R (@MixedComplex2Term1.C2 R (@PeriodicMixedComplex1.base R M))))
+
+/-- **Algebraic de Rham `PeriodicMixedComplex1` (`deRham_periodicMixedComplex`, `0` axioms!)**:
+    Every truncated de Rham complex `(Ω^0, Ω^1, Ω^2, d^0, d^1)` with `d^1 ∘ d^0 = 0` upgrades
+    immediately (`b_2 = 0 => B_1 ∘ b_2 = 0` by `d^1(0) = 0`) to a `PeriodicMixedComplex1`,
+    explaining why `HP_{even}` and `HP_{odd}` recover `Ω^0/ker ⊕ Ω^2/im` and `H^1_{dR}`! -/
+def deRham_periodicMixedComplex
+    (R : CommRing1)
+    (Om0 Om1 Om2 : RMod1 R)
+    (d0 : RModHom1 R Om0 Om1)
+    (d1 : RModHom1 R Om1 Om2)
+    (hdSq : forall (x : rmCar1 R Om0), d1.fst (d0.fst x) = rmZero1 R Om2) :
+    PeriodicMixedComplex1 R :=
+  @PeriodicMixedComplex1.mk R
+    (deRham_mixedComplex R Om0 Om1 Om2 d0 d1 hdSq)
+    (fun (_ : rmCar1 R Om2) => d1.snd.fst)
+
+/-- **Hodge-Filtered Negative Cyclic 1-Cocycles (`NegCyclic1Cocycle1` & `F^1 HC^-_1`, `0` axioms!)**:
+    In `HC^-_1(M) = Z_1(M[[u]], b + u B)`, a truncated `(1, u)`-cocycle is a pair
+    `(c_1, c_2) ∈ C_1 × C_2` with `b_1(c_1) = 0` and `B_1(c_1) + b_3(c_3) = 0` (`B_1(c_1) = 0`),
+    whereas an `HC_1`-chain `(c_1, x_0) ∈ C_1 × C_0` carries a `u^{-1}`-tail `x_0` mapped by Connes'
+    periodicity operator `S : HC_1 -> HC_{-1}` / `S : HC_2 -> HC_0` (`(z_2, x_0) ↦ x_0`), whose kernel
+    is precisely the **first Hodge filtration piece** `x_0 = 0`! -/
+structure HodgeFilteredNegCyclic1 (R : CommRing1) (M : PeriodicMixedComplex1 R) where
+  c1 : rmCar1 R (@MixedComplex2Term1.C1 R (@PeriodicMixedComplex1.base R M))
+  bClosed : (@MixedComplex2Term1.b1 R (@PeriodicMixedComplex1.base R M)).fst c1 =
+    rmZero1 R (@MixedComplex2Term1.C0 R (@PeriodicMixedComplex1.base R M))
+  BClosed : (@MixedComplex2Term1.B1 R (@PeriodicMixedComplex1.base R M)).fst c1 =
+    rmZero1 R (@MixedComplex2Term1.C2 R (@PeriodicMixedComplex1.base R M))
+
+/-- Every Hodge-filtered `F^1 HC^-_1` cocycle lies in `ker(D_{odd})` of the 2-periodic complex! -/
+theorem hodgeF1_lies_in_periodic_odd_kernel
+    (R : CommRing1)
+    (M : PeriodicMixedComplex1 R)
+    (w : HodgeFilteredNegCyclic1 R M) :
+    foldedOddToEven R M (@HodgeFilteredNegCyclic1.c1 R M w) = foldedEvenZero R M :=
+  alg_prod_eq
+    (rmCar1 R (@MixedComplex2Term1.C0 R (@PeriodicMixedComplex1.base R M)))
+    (rmCar1 R (@MixedComplex2Term1.C2 R (@PeriodicMixedComplex1.base R M)))
+    (foldedOddToEven R M (@HodgeFilteredNegCyclic1.c1 R M w))
+    (foldedEvenZero R M)
+    (@HodgeFilteredNegCyclic1.bClosed R M w)
+    (@HodgeFilteredNegCyclic1.BClosed R M w)
+
+-- ============================================================================
+-- 4. LCF-Certified `HH_*`, `HC_*`, & `HP_*` (`by cas_cyclic`, `0` Axioms)
+-- ============================================================================
+
+def cyZ0 : Int := Int.ofNat 0
+def cyZ1 : Int := Int.ofNat 1
+def cyZ2 : Int := Int.ofNat 2
+def cyZm1 : Int := Int.negSucc 0
+
+/-- **1. Ground Field `Q` Cyclic & Periodic Cyclic Homology (`[1, 0, 1, 0, 1, 0]`)**:
+    `HH_0(Q) = Q`, `HH_1(Q) = 0`, `HC_0(Q) = Q`, `HC_1(Q) = 0`, `HP_{even}(Q) = Q`, `HP_{odd}(Q) = 0`! -/
+@[ha "5.5.3.8", stacks "09PF", vol1 "chapter-17", tag "EN_HA_W2_05" "LCF-Certified Ground Field Cyclic and Periodic Cyclic Homology"]
+theorem base_field_q_cyclic :
+    CyclicAlg.CyclicCert
+      0
+      1
+      0
+      0
+      [[]]
+      []
+      []
+      []
+      [1, 0, 1, 0, 1, 0] := by
+  cas_cyclic
+
+/-- **2. Goodwillie's Theorem on `Q[x]/(x^2)` (`[2, 1, 2, 0, 1, 0]`, `0` axioms!)**:
+    On normalized Hochschild chains `M_0 = {1, x}`, `M_1 = {1⊗x, x⊗x}`, `M_2 = {1⊗x⊗x}`,
+    `HH_0 = 2` and `HH_1 = 1` (`[1⊗x] ≠ 0`), yet Connes' `B_0(x) = 1⊗x` and `b_2(1⊗x⊗x) = 2(x⊗x)`
+    annihilate all positive-weight classes in characteristic `0`, certifying
+    `HP_{even}(Q[x]/(x^2)) = 1 = HP_{even}(Q)` and `HP_{odd}(Q[x]/(x^2)) = 0 = HP_{odd}(Q)`! -/
+@[ha "5.5.3.8", stacks "09PF", vol1 "chapter-17", tag "EN_HA_W2_06" "LCF-Certified Goodwillie Nilpotent Invariance HP_*(Q[x]/(x^2)) = HP_*(Q)"]
+theorem dual_numbers_q_goodwillie_invariance :
+    CyclicAlg.CyclicCert
+      0
+      2
+      2
+      1
+      [[cyZ0, cyZ0],
+       [cyZ0, cyZ0]]
+      [[cyZ0],
+       [cyZ2]]
+      [[cyZ0, cyZ1],
+       [cyZ0, cyZ0]]
+      [[cyZ0, cyZ0]]
+      [2, 1, 2, 0, 1, 0] := by
+  cas_cyclic
+
+/-- **3. Characteristic-2 Failure of Goodwillie Invariance on `F_2[x]/(x^2)` (`[2, 2, 2, 1, 2, 1]`)**:
+    Evaluating the EXACT SAME integral mixed complex modulo `2` (`charMod = 2`) makes `b_2 ≡ 0`,
+    so `[x⊗x]` and `[1⊗x⊗x]` survive: `HP_{even}(F_2[x]/(x^2)) = 2` and `HP_{odd}(F_2[x]/(x^2)) = 1 ≠ 0`! -/
+@[ha "5.5.3.8", stacks "09PF", vol1 "chapter-17", tag "EN_HA_W2_07" "LCF-Certified Characteristic-2 Periodic Cyclic Survival on F_2[x]/(x^2)"]
+theorem char2_dual_numbers_periodic_survival :
+    CyclicAlg.CyclicCert
+      2
+      2
+      2
+      1
+      [[cyZ0, cyZ0],
+       [cyZ0, cyZ0]]
+      [[cyZ0],
+       [cyZ2]]
+      [[cyZ0, cyZ1],
+       [cyZ0, cyZ0]]
+      [[cyZ0, cyZ0]]
+      [2, 2, 2, 1, 2, 1] := by
+  cas_cyclic
+
+/-- **4. Punctured Line `G_{m,Q} = Spec Q[t, t^{-1}]` Periodic Cyclic Residue (`[3, 3, 3, 1, 1, 1]`)**:
+    On the HKR Laurent window `{t^{-1}, 1, t}`, `HP_{even} = 1` (`Q·1`) and `HP_{odd} = 1` (`Q·[dt/t]`),
+    matching `H^0_{dR}(G_{m,Q}) ≅ Q` and `H^1_{dR}(G_{m,Q}) ≅ Q`! -/
+@[ha "5.5.3.8", sga "7.II.1", stacks "0FKL", vol1 "chapter-17", tag "EN_HA_W2_08" "LCF-Certified Periodic Cyclic Residue on Punctured Multiplicative Line G_m"]
+theorem punctured_gm_laurent_periodic_cyclic :
+    CyclicAlg.CyclicCert
+      0
+      3
+      3
+      0
+      [[cyZ0, cyZ0, cyZ0],
+       [cyZ0, cyZ0, cyZ0],
+       [cyZ0, cyZ0, cyZ0]]
+      [[], [], []]
+      [[cyZm1, cyZ0, cyZ0],
+       [cyZ0, cyZ0, cyZ0],
+       [cyZ0, cyZ0, cyZ1]]
+      []
+      [3, 3, 3, 1, 1, 1] := by
+  cas_cyclic
+
+end HigherAlgebra

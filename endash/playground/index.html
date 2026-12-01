@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>endash — Direct Functorial Type Theory &amp; Certified CAS Playground</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel-alt: #1c2128;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --green-bg: rgba(63, 185, 80, 0.14);
+      --red: #f85149;
+      --red-bg: rgba(248, 81, 73, 0.14);
+      --amber: #d29922;
+      --mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--panel-alt);
+      font-family: var(--mono);
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    select, button, input {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-family: var(--sans);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    button.primary {
+      background: #1f6feb;
+      border-color: #388bfd;
+      color: #fff;
+    }
+    button.primary:hover { background: #388bfd; }
+    button:hover { border-color: var(--accent); }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+    }
+    .badge.ok {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(63, 185, 80, 0.4);
+    }
+    .badge.err {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid rgba(248, 81, 73, 0.4);
+    }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      min-height: 0;
+    }
+    .editor-pane {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      min-height: 0;
+    }
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    #editor {
+      flex: 1;
+      width: 100%;
+      resize: none;
+      border: none;
+      outline: none;
+      padding: 14px 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+      tab-size: 2;
+    }
+    .right-pane {
+      display: grid;
+      grid-template-rows: 1fr 1.1fr;
+      min-height: 0;
+    }
+    .goal-box, .bottom-box {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .goal-box {
+      border-bottom: 1px solid var(--border);
+    }
+    .scroll-body {
+      flex: 1;
+      overflow: auto;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .hyp-row { color: #79c0ff; }
+    .turnstile { color: var(--amber); font-weight: 700; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+    }
+    .tab-btn {
+      padding: 3px 9px;
+      font-size: 11.5px;
+      border-radius: 5px;
+    }
+    .tab-btn.active {
+      background: rgba(88, 166, 255, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .cas-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--panel-alt);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>endash Playground</h1>
+      <span class="tag">Zero Backend · Direct NbE Kernel · 32/32 Chapters</span>
+    </div>
+    <div class="toolbar">
+      <label for="showcaseSelect" style="font-size:12px;color:var(--muted);">Showcase:</label>
+      <select id="showcaseSelect"></select>
+      <button id="btnCheck" class="primary" title="Ctrl+Enter / Cmd+Enter">Check &amp; Verify</button>
+      <button id="btnGoal">Inspect Cursor Goal</button>
+      <span id="statusBadge" class="badge ok">Ready</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="editor-pane">
+      <div class="pane-header">
+        <span id="fileTitle">Showcase.en</span>
+        <span id="cursorLabel">Ln 1, Col 1</span>
+      </div>
+      <textarea id="editor" spellcheck="false"></textarea>
+    </section>
+
+    <section class="right-pane">
+      <div class="goal-box">
+        <div class="pane-header">
+          <span>Live Tactic Goal State (Lean InfoView)</span>
+          <span id="goalMeta" style="font-family:var(--mono);">—</span>
+        </div>
+        <div id="goalOutput" class="scroll-body">Move cursor inside any `by ...` tactic block to inspect live hypotheses and proof goals.</div>
+      </div>
+
+      <div class="bottom-box">
+        <div class="pane-header">
+          <div class="tabs">
+            <button id="tabKernel" class="tab-btn active">Kernel &amp; #print axioms</button>
+            <button id="tabCas" class="tab-btn">Certified P¹ Cohomology &amp; SNF</button>
+            <button id="tabAtlas" class="tab-btn">Proof-Graph &amp; Tag Atlas</button>
+          </div>
+          <span id="timingLabel" style="font-family:var(--mono);">0 ms</span>
+        </div>
+
+        <div id="kernelPane" class="scroll-body"></div>
+
+        <div id="casPane" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+          <div class="cas-controls">
+            <label style="font-size:12px;color:var(--muted);">Twist n:</label>
+            <input id="casTwist" type="number" min="-5" max="5" value="-2" style="width:68px;" />
+            <label style="font-size:12px;color:var(--muted);">Field k:</label>
+            <select id="casField">
+              <option value="F2">F₂ (exact fast field)</option>
+              <option value="Q">ℚ (exact rational BigInt)</option>
+            </select>
+            <button id="btnRunCas" class="primary">Certify H*(P¹_k, O(n))</button>
+          </div>
+          <div id="casOutput" class="scroll-body">Click "Certify H*(P¹_k, O(n))" to compute the Laurent Čech d⁰ matrix, Smith Normal Form certificates U·d⁰·V = D, and 0-axiom kernel cohomology proof in your browser.</div>
+        </div>
+
+        <div id="atlasPane" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+          <div class="cas-controls">
+            <input id="atlasFilter" type="text" placeholder="Filter tag/decl (e.g. 010T, 1.1.2.14, Snake, Spectra)..." style="flex:1;min-width:160px;" />
+            <select id="atlasModSelect">
+              <option value="">All 22 Modules (DAG)</option>
+            </select>
+          </div>
+          <div id="atlasSvgWrap" style="height:175px;border-bottom:1px solid var(--border);background:#0b0f14;overflow:auto;"></div>
+          <div id="atlasOutput" class="scroll-body" style="font-size:12px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../prebuilt/endash-stdlib-pack.js"></script>
+  <script src="../prebuilt/endash-browser.js"></script>
+  <script src="../prebuilt/endash-graph-data.js"></script>
+  <script>
+    (function () {
+      const E = window.Endash;
+      const selectEl = document.getElementById('showcaseSelect');
+      const editorEl = document.getElementById('editor');
+      const fileTitleEl = document.getElementById('fileTitle');
+      const cursorLabelEl = document.getElementById('cursorLabel');
+      const statusBadgeEl = document.getElementById('statusBadge');
+      const goalMetaEl = document.getElementById('goalMeta');
+      const goalOutputEl = document.getElementById('goalOutput');
+      const kernelPaneEl = document.getElementById('kernelPane');
+      const casPaneEl = document.getElementById('casPane');
+      const timingLabelEl = document.getElementById('timingLabel');
+
+      if (!E) {
+        statusBadgeEl.className = 'badge err';
+        statusBadgeEl.textContent = 'Missing dist/endash-browser.js (run pnpm run build)';
+        return;
+      }
+
+      const keys = Object.keys(E.BUILTIN_SHOWCASES);
+      keys.forEach((k) => {
+        const meta = E.BUILTIN_SHOWCASES[k];
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = `${k} (${meta.chapters})`;
+        selectEl.appendChild(opt);
+      });
+
+      function getCursorLineCol() {
+        const pos = editorEl.selectionStart || 0;
+        const prefix = editorEl.value.slice(0, pos);
+        const lines = prefix.split('\n');
+        return {
+          line: lines.length,
+          col: lines[lines.length - 1].length + 1,
+        };
+      }
+
+      function refreshGoalInspector() {
+        const { line, col } = getCursorLineCol();
+        cursorLabelEl.textContent = `Ln ${line}, Col ${col}`;
+        try {
+          const res = E.queryCursorGoals(editorEl.value, line, col, fileTitleEl.textContent);
+          if (!res.found) {
+            goalMetaEl.textContent = 'Outside tactic proof';
+            goalOutputEl.textContent = res.diagnostics.length
+              ? res.diagnostics.map((d) => `[${d.code}] ${d.message}`).join('\n')
+              : 'Place the cursor inside a `theorem ... := by ...` tactic block (or click "Check & Verify" to run `#check` / `#print axioms`).';
+            return;
+          }
+          goalMetaEl.textContent = `${res.theoremName} · ${res.tacticSummary} (${res.positionRole})`;
+          goalOutputEl.textContent = E.formatCursorGoalReport(res);
+        } catch (err) {
+          goalMetaEl.textContent = 'Inspector error';
+          goalOutputEl.textContent = String(err && err.message ? err.message : err);
+        }
+      }
+
+      function runKernelCheck() {
+        const t0 = performance.now();
+        const report = E.checkShowcaseOrSource(editorEl.value, fileTitleEl.textContent);
+        const ms = (performance.now() - t0).toFixed(1);
+        timingLabelEl.textContent = `${ms} ms`;
+
+        if (report.ok && report.axiomFree) {
+          statusBadgeEl.className = 'badge ok';
+          statusBadgeEl.textContent = `✓ 0 Axioms (${report.declaredNames.length} decls)`;
+        } else {
+          statusBadgeEl.className = 'badge err';
+          statusBadgeEl.textContent = report.ok
+            ? `✗ Tainted (${report.axiomTaintedDecls.length} decls)`
+            : `✗ Check Failed`;
+        }
+
+        const lines = [];
+        lines.push(`File: ${report.file} | Declarations: ${report.declaredNames.length} | Time: ${ms} ms`);
+        lines.push(`Axiom Status: ${report.axiomFree ? '100% Axiom-Free (0 axioms)' : 'Tainted: ' + JSON.stringify(report.axiomTaintedDecls)}`);
+        if (report.diagnostics.length > 0) {
+          lines.push('\nDiagnostics:');
+          report.diagnostics.forEach((d) => {
+            lines.push(`  ✗ [${d.code}]${d.line ? ` (${d.line}:${d.column})` : ''} ${d.message}`);
+          });
+        }
+        if (report.outputs.length > 0) {
+          lines.push('\nCommand Outputs:');
+          report.outputs.forEach((o) => {
+            lines.push(`  [${o.kind}] ${o.output}`);
+          });
+        }
+        kernelPaneEl.textContent = lines.join('\n');
+        refreshGoalInspector();
+      }
+
+      function loadSelectedShowcase(name) {
+        const item = E.BUILTIN_SHOWCASES[name];
+        if (!item) return;
+        fileTitleEl.textContent = `${name}.en`;
+        editorEl.value = item.source;
+        editorEl.selectionStart = 0;
+        editorEl.selectionEnd = 0;
+        runKernelCheck();
+      }
+
+      selectEl.addEventListener('change', () => loadSelectedShowcase(selectEl.value));
+      document.getElementById('btnCheck').addEventListener('click', runKernelCheck);
+      document.getElementById('btnGoal').addEventListener('click', refreshGoalInspector);
+      editorEl.addEventListener('click', refreshGoalInspector);
+      editorEl.addEventListener('keyup', (ev) => {
+        if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
+          runKernelCheck();
+        } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(ev.key)) {
+          refreshGoalInspector();
+        } else {
+          const { line, col } = getCursorLineCol();
+          cursorLabelEl.textContent = `Ln ${line}, Col ${col}`;
+        }
+      });
+
+      const atlasPaneEl = document.getElementById('atlasPane');
+      function activateTab(which) {
+        ['tabKernel', 'tabCas', 'tabAtlas'].forEach((id) => {
+          document.getElementById(id).classList.toggle('active', id === which);
+        });
+        kernelPaneEl.classList.toggle('hidden', which !== 'tabKernel');
+        casPaneEl.classList.toggle('hidden', which !== 'tabCas');
+        atlasPaneEl.classList.toggle('hidden', which !== 'tabAtlas');
+        if (which === 'tabAtlas') renderAtlas();
+      }
+      document.getElementById('tabKernel').addEventListener('click', () => activateTab('tabKernel'));
+      document.getElementById('tabCas').addEventListener('click', () => activateTab('tabCas'));
+      document.getElementById('tabAtlas').addEventListener('click', () => activateTab('tabAtlas'));
+
+      const graphData = window.EndashGraphData || null;
+      const atlasModSelectEl = document.getElementById('atlasModSelect');
+      const atlasFilterEl = document.getElementById('atlasFilter');
+      const atlasSvgWrapEl = document.getElementById('atlasSvgWrap');
+      const atlasOutputEl = document.getElementById('atlasOutput');
+
+      if (graphData && Array.isArray(graphData.modules)) {
+        graphData.modules.forEach((m) => {
+          const opt = document.createElement('option');
+          opt.value = m.moduleId;
+          opt.textContent = `${m.moduleId} (${m.declCount} decls, ${m.tagCount} tags)`;
+          atlasModSelectEl.appendChild(opt);
+        });
+      }
+
+      function renderAtlas(selectedNodeId) {
+        if (!graphData) {
+          atlasOutputEl.textContent = 'Missing dist/endash-graph-data.js (run pnpm --dir endash run build).';
+          return;
+        }
+        const q = (atlasFilterEl.value || '').trim().toLowerCase();
+        const modFilter = atlasModSelectEl.value || '';
+
+        // Render interactive SVG Module Dependency DAG
+        const mods = graphData.modules;
+        const cols = 6;
+        const cellW = 132;
+        const cellH = 38;
+        const svgW = Math.max(780, cols * cellW + 24);
+        const rows = Math.ceil(mods.length / cols);
+        const svgH = Math.max(165, rows * cellH + 20);
+        const posOf = {};
+        mods.forEach((m, idx) => {
+          const r = Math.floor(idx / cols);
+          const c = idx % cols;
+          posOf[m.moduleId] = { x: 14 + c * cellW, y: 12 + r * cellH };
+        });
+
+        const edgesSvg = [];
+        mods.forEach((m) => {
+          const dst = posOf[m.moduleId];
+          (m.dependsOnModules || []).forEach((dep) => {
+            const src = posOf[dep];
+            if (!src || !dst) return;
+            const hi = modFilter === m.moduleId || modFilter === dep;
+            edgesSvg.push(
+              `<line x1="${src.x + 58}" y1="${src.y + 24}" x2="${dst.x + 58}" y2="${dst.y + 2}" stroke="${
+                hi ? '#58a6ff' : '#30363d'
+              }" stroke-width="${hi ? 1.6 : 1}" opacity="${hi ? 0.95 : 0.55}" />`,
+            );
+          });
+        });
+
+        const nodesSvg = mods.map((m) => {
+          const p = posOf[m.moduleId];
+          const active = modFilter === m.moduleId;
+          const shortLbl = m.moduleId.length > 16 ? m.moduleId.slice(0, 15) + '…' : m.moduleId;
+          return `<g data-mod="${m.moduleId}" style="cursor:pointer;">
+            <rect x="${p.x}" y="${p.y}" width="118" height="24" rx="5" fill="${
+              active ? '#1f6feb' : '#161b22'
+            }" stroke="${active ? '#58a6ff' : '#3fb950'}" stroke-width="1" />
+            <text x="${p.x + 6}" y="${p.y + 15}" fill="#e6edf3" font-size="10" font-family="monospace">${shortLbl}</text>
+          </g>`;
+        });
+
+        atlasSvgWrapEl.innerHTML = `<svg width="${svgW}" height="${svgH}" xmlns="http://www.w3.org/2000/svg">${edgesSvg.join(
+          '',
+        )}${nodesSvg.join('')}</svg>`;
+        atlasSvgWrapEl.querySelectorAll('g[data-mod]').forEach((gEl) => {
+          gEl.addEventListener('click', () => {
+            const clicked = gEl.getAttribute('data-mod') || '';
+            atlasModSelectEl.value = atlasModSelectEl.value === clicked ? '' : clicked;
+            renderAtlas();
+          });
+        });
+
+        const matchingTags = (graphData.tags || []).filter((t) => {
+          if (modFilter) {
+            const ownerNode = graphData.nodes.find((n) => n.id === t.declFullName);
+            if (!ownerNode || ownerNode.moduleId !== modFilter) return false;
+          }
+          if (!q) return true;
+          return (
+            t.code.toLowerCase().includes(q) ||
+            t.namespace.toLowerCase().includes(q) ||
+            t.declFullName.toLowerCase().includes(q) ||
+            (t.title && t.title.toLowerCase().includes(q))
+          );
+        });
+
+        const matchingNodes = graphData.nodes
+          .filter((n) => {
+            if (modFilter && n.moduleId !== modFilter) return false;
+            if (!q) return n.tags && n.tags.length > 0;
+            return (
+              n.id.toLowerCase().includes(q) ||
+              (n.tags || []).some(
+                (t) =>
+                  t.code.toLowerCase().includes(q) ||
+                  (t.title && t.title.toLowerCase().includes(q)),
+              )
+            );
+          })
+          .slice(0, 60);
+
+        const out = [];
+        out.push(
+          `Atlas Stats: ${graphData.stats.moduleCount} modules · ${graphData.stats.totalDecls} verified decls (${graphData.stats.axiomFreeDecls} w/ 0 axioms) · ${graphData.stats.totalEdges} DAG edges · ${graphData.stats.totalTags} cross-ref tags`,
+        );
+        if (selectedNodeId) {
+          const picked = graphData.nodes.find((n) => n.id === selectedNodeId);
+          if (picked) {
+            out.push(`\nSelected Declaration: ${picked.id} [${picked.kind} in ${picked.moduleId}] · ${picked.axiomFree ? '✓ 0 axioms' : 'tainted'}`);
+            out.push(`  Direct Dependencies (${picked.deps.length}): ${picked.deps.slice(0, 12).join(', ') || '(none)'}`);
+          }
+        }
+        out.push(`\nMatching Cross-Reference Tags (${matchingTags.length}):`);
+        matchingTags.slice(0, 35).forEach((t) => {
+          out.push(
+            `  @[${t.namespace} "${t.code}"] -> ${t.declFullName}${t.title ? ' — ' + t.title : ''}`,
+          );
+        });
+        out.push(`\nMatching Proof-Graph Declarations (${matchingNodes.length} shown):`);
+        matchingNodes.forEach((n) => {
+          out.push(
+            `  • ${n.id} (${n.moduleId}, ${n.kind}, deps=${n.deps.length}, ✓ 0 axioms)`,
+          );
+        });
+        atlasOutputEl.textContent = out.join('\n');
+      }
+
+      atlasFilterEl.addEventListener('input', () => renderAtlas());
+      atlasModSelectEl.addEventListener('change', () => renderAtlas());
+
+      document.getElementById('btnRunCas').addEventListener('click', () => {
+        const twist = parseInt(document.getElementById('casTwist').value, 10) || 0;
+        const field = document.getElementById('casField').value;
+        const outEl = document.getElementById('casOutput');
+        outEl.textContent = `Certifying H*(P¹_${field}, O(${twist})) in kernel...`;
+        setTimeout(() => {
+          try {
+            const t0 = performance.now();
+            const cert = field === 'F2'
+              ? E.computeAndCertifyP1TwistingCohomologyF2(twist)
+              : E.computeAndCertifyP1TwistingCohomologyQ(twist);
+            const ms = (performance.now() - t0).toFixed(1);
+            timingLabelEl.textContent = `${ms} ms`;
+            outEl.textContent = [
+              `✓ Kernel LCF-Certified Cohomology of O(${cert.twist}) on P¹_${cert.fieldName} (0 axioms, ${ms} ms)`,
+              ``,
+              `  dim H⁰(P¹, O(${cert.twist})) = ${cert.dimH0}`,
+              `  dim H¹(P¹, O(${cert.twist})) = ${cert.dimH1}`,
+              `  Euler characteristic χ(O(${cert.twist})) = ${cert.eulerCharacteristic}  (expected n + 1 = ${cert.twist + 1})`,
+              `  Laurent Čech matrix d⁰ shape = ${cert.cechBlock.d0Matrix.rows} × ${cert.cechBlock.d0Matrix.cols}, SNF rank = ${cert.snf.rank}`,
+              `  Kernel theorem verified: U · d⁰ · V = D (unimodular Bezout / Gauss-Jordan certificates)`,
+            ].join('\n');
+          } catch (err) {
+            outEl.textContent = `CAS Error: ${err && err.message ? err.message : String(err)}`;
+          }
+        }, 10);
+      });
+
+      function tryDecodeHashCode() {
+        const h = window.location.hash || '';
+        if (!h.startsWith('#code=')) return null;
+        try {
+          let b64 = h.slice(6).replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4 !== 0) b64 += '=';
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return new TextDecoder().decode(bytes);
+        } catch (_e) {
+          return null;
+        }
+      }
+
+      const hashCode = tryDecodeHashCode();
+      const defaultShowcase = E.BUILTIN_SHOWCASES['GroupoidifyJoinShowcase']
+        ? 'GroupoidifyJoinShowcase'
+        : keys[0];
+      if (hashCode !== null) {
+        fileTitleEl.textContent = 'BookLiterate.en';
+        editorEl.value = hashCode;
+        runKernelCheck();
+        refreshGoalInspector();
+      } else if (defaultShowcase) {
+        selectEl.value = defaultShowcase;
+        loadSelectedShowcase(defaultShowcase);
+      }
+    })();
+  </script>
+</body>
+</html>

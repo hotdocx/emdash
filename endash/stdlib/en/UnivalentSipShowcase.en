@@ -1,0 +1,60 @@
+-- Chapters 14–15 Showcase: Dagger Categories, HoTT-Strict vs. Gaunt vs. Univalent 1-Categories,
+-- Structure Identity Principle (`SIP`: `StrIso(A, B) ≃ (A = B)`), Commutative Ring `Iso ≃ Eq`
+-- (`CommRingCat1` Univalence & Unit Transport), & Yoneda-Image Rezk Completion (`NC-12a`)!
+
+import HoTT.Circle
+import Cat.UnivalentSIP
+
+namespace Showcase.UnivalentSIP
+
+/-- `NC-12a` Soundness Separation (`BZ/2Z`):
+    `SIP.BZ2` has an `hSet` object type (`Unit` — HoTT-strict!), yet carries a non-trivial
+    involution automorphism `flip` (`flip ∘ flip = id`), refuting `IsUnivalentCat1 SIP.BZ2`! -/
+theorem bz2_strict_obj_type : SIP.IsSet Unit := SIP.bz2_is_strict_obj
+
+theorem bz2_refutes_univalence : SIP.IsUnivalentCat1 SIP.BZ2 → Empty :=
+  SIP.bz2_not_univalent
+
+/-- Every fundamental 1-groupoid category `PathCat1(G)` (for `G` a 1-groupoid such as `Circle`)
+    is univalent (`(x = y) ≃ Iso_{PathCat1 G}(x, y)`) (`0` axioms)! -/
+@[book "Ch15.PathCatUnivalent", tag "EN_SIP01" "PathCat1(Circle) Is Univalent"]
+theorem circle_path_cat1_univalent :
+    SIP.IsUnivalentCat1 (SIP.PathCat1 Circle) :=
+  SIP.path_cat1_is_univalent Circle Circle.isGroupoid
+
+/-- Every fundamental dagger 1-groupoid `PathDaggerCat1(G)` (with path-reversal dagger `p† := p⁻¹`)
+    is dagger-univalent (`0` axioms)! -/
+theorem circle_path_dagger_univalent :
+    SIP.IsUnivalentDaggerCat1 (SIP.PathDaggerCat1 Circle) :=
+  SIP.path_dagger_cat1_is_univalent Circle Circle.isGroupoid
+
+/-- Indiscrete category on `Bool` is NOT univalent (`0` axioms), while its Rezk completion
+    `TerminalCat1` IS gaunt and univalent, inducing equivalences on homs into all univalent targets! -/
+theorem indiscrete_bool_not_univalent :
+    SIP.IsUnivalentCat1 SIP.IndiscreteBoolCat1 → Empty :=
+  SIP.indiscrete_bool_not_univalent
+
+theorem terminal_cat1_gaunt : SIP.IsGauntCat1 SIP.TerminalCat1 :=
+  SIP.terminal_cat1_is_gaunt
+
+#check @SIP.gaunt_cat1_iso_is_prop
+#check @SIP.discrete_poset_is_gaunt
+#check @SIP.antisym_gives_standard_structure
+#check @SIP.sip_univalent_cat1
+#check @SIP.comm_ring_cat1_is_univalent
+#check @SIP.comm_ring_iso_equiv_eq
+#check @SIP.comm_ring_sip_transport_unit
+#check @SIP.rezk_completion_iso_equiv_obj_eq
+#check @SIP.indiscrete_bool_rezk_completion
+
+#print axioms bz2_strict_obj_type
+#print axioms bz2_refutes_univalence
+#print axioms circle_path_cat1_univalent
+#print axioms circle_path_dagger_univalent
+#print axioms indiscrete_bool_not_univalent
+#print axioms terminal_cat1_gaunt
+#print axioms SIP.sip_univalent_cat1
+#print axioms SIP.comm_ring_iso_equiv_eq
+#print axioms SIP.comm_ring_sip_transport_unit
+
+end Showcase.UnivalentSIP

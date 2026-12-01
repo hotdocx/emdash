@@ -1,0 +1,100 @@
+# endash Formalization Blueprint & Cross-Reference Manifest (v0.4)
+# Synthesizes MathOps best practices from AxiomMath/Stacks, formal-ag/weil-conjectures
+# (Challenge Comparator), deeptheory-labs/GRH, and leanprover/hex.
+
+format_version: "0.4"
+project:
+  name: "endash"
+  title: "Functorial Type Theory, Univalent Foundations, & Synthetic Higher Algebra"
+  kernel: "endash-direct-nbe-v1"
+  require_axiom_free: true
+  zero_npm_runtime_deps: true
+
+namespaces:
+  book:
+    title: "Functorial Type Theory: Univalent Foundations for Mathematics (32 Chapters)"
+    chapters: 32
+    evidence_bridge: "docs/BOOK_EVIDENCE_BRIDGE.json"
+  ha:
+    title: "Jacob Lurie, Higher Algebra (Ch. 1 Stable ∞-Categories & Ch. 7 Module Spectra)"
+  tag:
+    title: "Unique Alphanumeric Endash / Stacks Cross-Reference Tags"
+    unique_per_declaration: true
+  ega:
+    title: "Grothendieck–Dieudonné Éléments de Géométrie Algébrique (Schemes & Cohomology)"
+
+milestones:
+  - id: "B0-BOOK-32CH"
+    title: "Complete 32/32 Book Formalization (Lean Init/List, HoTT S¹, Functorial Yoneda/Došen, Homology/CAS, Sheaves/P¹, SIP, Groupoidify, JoinCat)"
+    status: "verified"
+    modules:
+      - "Init.Prelude"
+      - "Init.Nat"
+      - "Init.Data.List"
+      - "Cat.WalkingEnd"
+      - "Cat.WalkingArrow"
+      - "Cat.Adjunction"
+      - "Cat.ListBridge"
+      - "HoTT.Circle"
+      - "Cat.Simplicial"
+      - "Cat.Cubical"
+      - "Cat.Homology"
+      - "Algebra.CAS"
+      - "Cat.WeightedLimits"
+      - "Topos.Sheaf"
+      - "Algebra.Geometry"
+      - "Cat.UnivalentSIP"
+      - "HoTT.Groupoidify"
+      - "Cat.JoinSpectra"
+  - id: "B1-SPECTRA-COHOMOLOGY"
+    title: "HoTT Pushout & Trunc0 HITs, Σ_* ⊣ Ω_*, Ω-Spectra Sp, & Generalized Cohomology E^n(T)"
+    status: "verified"
+    modules:
+      - "HoTT.Spectra"
+    key_theorems:
+      - "Spectra.cohomology_equiv_pi_neg_map_spectrum"
+      - "Spectra.h0_point_equiv_int"
+      - "Spectra.h1_circle_equiv_int"
+      - "Spectra.susp_circle_not_isGroupoid"
+  - id: "B2-STABLE-INFINITY-EXT"
+    title: "Synthetic Stable Categories (HA 1.1.1.9), Eckmann–Hilton AbGroup Enrichment (HA 1.1.2.14), & Module Ext^n_R(M,N) Recovery"
+    status: "verified"
+    modules:
+      - "Cat.StableExt"
+    key_theorems:
+      - "StableExt.ext_equiv_pi_neg_map_spectrum"
+      - "StableExt.homAbGroup"
+      - "StableExt.yonedaCup"
+      - "StableExt.bockstein_z2_ext1_equiv_bool"
+      - "StableExt.koszul_qx_ext1_equiv_rat"
+      - "StableExt.pointed_grpd_not_stable"
+  - id: "B3-CAS-SPECTRAL-SEQUENCES"
+    title: "Typed CAS Projective Resolutions, Massey Exact Couples, & LCF-Certified UCSS / AHSS Spectral Sequences"
+    status: "verified"
+    modules:
+      - "Cat.SpectralSeq"
+    showcase: "stdlib/en/HigherAlgebraShowcase.en"
+    key_theorems:
+      - "SpectralSeq.exact_couple_diff_sq_zero"
+      - "SpectralSeq.koszul_f2xy_ext2_cert"
+      - "SpectralSeq.ucss_rp2_h2_torsion_cert"
+      - "SpectralSeq.ahss_cp2_h4_cert"
+      - "SpectralSeq.ahss_ku_rp2_torsion_cert"
+  - id: "Q4-EXPLORATORY-DIRECTED-SPECTRA"
+    title: "Exploratory 2026-09-20 Marked-Arrow Cone–Coslice Adjunction L_1 ⊣ R_1 & Relative Cone-Pair Cofiber H^1(Cone(Bool), Bool; Z) ≃ Int"
+    status: "verified-exploratory"
+    isolated_from_mainline_ha: true
+    modules:
+      - "Cat.DirectedSpectra"
+    key_theorems:
+      - "DirectedSpectra.marked_cone_coslice_adj_equiv"
+      - "DirectedSpectra.bare_cone_groupoidify_equiv_unit"
+      - "DirectedSpectra.relative_cone_cofiber_equiv_susp"
+      - "DirectedSpectra.relative_cone_bool_h1_equiv_int"
+      - "DirectedSpectra.naive_unmarked_cone_not_initial"
+
+comparator_policy:
+  enforce_zero_axioms: true
+  forbid_definition_tampering: true
+  enforce_nbe_statement_convertibility: true
+  audit_vacuous_hypotheses: true

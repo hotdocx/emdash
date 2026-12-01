@@ -1,0 +1,86 @@
+-- Pillar 4 Showcase: Computational & Synthetic Homological Algebra (`H_n`, Direct LES `δ_n`,
+-- General 6-Term Snake `∂`, Snake–LES Agreement) + LCF-Certified Typed CAS (`cas_snf`, `cas_homology`)
+
+import Algebra.CAS
+
+namespace Showcase.Homology
+
+/-- Chain differential annihilation `d_0 ∘ d_1 = 0` verified in the kernel via `by cas_matrix_eq`! -/
+theorem chain_diff_zero_z :
+    IntRing.matMul 1 [[IntRing.zero]] [[IntRing.two]] = [[IntRing.zero]] := by
+  cas_matrix_eq
+
+/-- LCF-Certified Smith Normal Form over `Z` (`[[2, 4], [0, 4]] ~ diag(2, 4)`):
+    `by cas_snf` invokes `src/cas/hnf_snf.ts`, synthesizes unimodular `(U, U⁻¹, V, V⁻¹)`,
+    and checks all 5 unimodular & diagonal equations inside the trusted `endash` kernel (`0` axioms)! -/
+@[book "Ch30.SnfCert", tag "EN_HOM01" "Certified 2x2 Integer Smith Normal Form"]
+theorem snf_cert_z_2x2 :
+    IntRing.SnfCert 2 2
+      [[IntRing.two, IntRing.add IntRing.two IntRing.two],
+       [IntRing.zero, IntRing.add IntRing.two IntRing.two]]
+      [[IntRing.two, IntRing.zero],
+       [IntRing.zero, IntRing.add IntRing.two IntRing.two]] := by
+  cas_snf
+
+/-- LCF-Certified Smith Normal Form over `F_2[x]` (`[[x]] ~ diag(x)` for `F_2[x]/(x)`): -/
+theorem snf_cert_f2poly_mod_x :
+    F2Poly.SnfCert 1 1 [[F2Poly.x]] [[F2Poly.x]] := by
+  cas_snf
+
+/-- LCF-Certified Smith Normal Form over `Q[x]` (`[[x]] ~ diag(x)` for Chapter 31 `Q[x]/(x)`): -/
+theorem snf_cert_qpoly_mod_x :
+    QPoly.SnfCert 1 1 [[QPoly.x]] [[QPoly.x]] := by
+  cas_snf
+
+/-- LCF-Certified Surjective Cycle Lift along nonsplit `p_1 : Z ->> Z/2Z` (`[1 | 2] * X = [1]`),
+    synthesized by `by cas_homology` and verified in the trusted kernel (`0` axioms)! -/
+theorem bockstein_cycle_lift_cert :
+    IntRing.LiftCert 1 [[IntRing.one, IntRing.two]] [[IntRing.one]] := by
+  cas_homology
+
+/-- Nonsplit Example 1 (Integer Bockstein `0 → Z ─(·2)→ Z ─p→ Z/2Z → 0`):
+    No Z-linear section `s` of `p` exists (`s * 2 = 0 ∧ s = 1 + h * 2 → Empty`)! -/
+theorem bockstein_ses_is_nonsplit :
+    ∀ (s : IntRing.Carrier) (h : IntRing.Carrier),
+      Prod (IntRing.mul s IntRing.two = IntRing.zero)
+        (s = IntRing.add IntRing.one (IntRing.mul h IntRing.two)) → Empty :=
+  IntRing.bockstein_nonsplit
+
+/-- Nonzero Connecting Map `δ_1 = id_{Z/2Z} ≠ 0` (`1 = h * 2 → Empty`)! -/
+theorem bockstein_connecting_delta_nonzero :
+    ∀ (h : IntRing.Carrier),
+      IntRing.one = IntRing.mul h IntRing.two → Empty :=
+  IntRing.bockstein_delta_nonzero
+
+/-- Nonsplit Example 2a (`0 → F_2[x] ─(·x)→ F_2[x] → F_2[x]/(x) → 0`): -/
+theorem f2poly_mod_x_is_nonsplit :
+    ∀ (s : F2Poly.Carrier) (h : F2Poly.Carrier),
+      Prod (F2Poly.mulX s = F2Poly.zero)
+        (s = F2Poly.add F2Poly.one (F2Poly.mulX h)) → Empty :=
+  F2Poly.nonsplit_mod_x
+
+/-- Nonsplit Example 2b (Chapter 31 `0 → Q[x] ─(·x)→ Q[x] → Q[x]/(x) → 0`): -/
+theorem qpoly_mod_x_is_nonsplit :
+    ∀ (s : QPoly.Carrier) (h : QPoly.Carrier),
+      Prod (QPoly.mulX s = QPoly.zero)
+        (s = QPoly.add QPoly.one (QPoly.mulX h)) → Empty :=
+  QPoly.nonsplit_mod_x
+
+#check @Homology.map_id
+#check @Homology.map_comp
+#check @Homology.chain_homotopy_invariant
+#check @Snake.six_term_exact
+#check @LES.direct_delta_and_snake_agreement
+#check @LES.exact_at_HB
+#check @LES.two_window_chain
+#print axioms chain_diff_zero_z
+#print axioms snf_cert_z_2x2
+#print axioms snf_cert_f2poly_mod_x
+#print axioms snf_cert_qpoly_mod_x
+#print axioms bockstein_cycle_lift_cert
+#print axioms bockstein_ses_is_nonsplit
+#print axioms bockstein_connecting_delta_nonzero
+#print axioms f2poly_mod_x_is_nonsplit
+#print axioms qpoly_mod_x_is_nonsplit
+
+end Showcase.Homology

@@ -1,0 +1,558 @@
+-- Phase M4 (Part 2): Monads `Monad1`, Eilenberg–Moore Algebra Category `EilenbergMooreCat1` &
+-- Comparison Functor `K : D -> Alg_{UF}(C)` (`HA §4.7.3`, `@[ha "4.7.3.5"]`, `@[kerodon "01C5"]`),
+-- Split Coequalizers (`splitCoeq_universal`) & Canonical `U`-Split Barr–Beck Reconstruction,
+-- Beck–Chevalley Mate Transformation (`HA §4.7.5`, `@[ha "4.7.5.1"]`, `@[stacks "09V6"]`), and
+-- `NC-15b` (Part 2b): Non-Conservative `constUnitPoset` Functor Refuted from Conservativity & Barr–Beck!
+
+import Cat.Homology
+import HigherAlgebra.AlgebrasModules
+
+namespace HigherAlgebra
+
+-- ============================================================================
+-- 1. `Cat1` & `Functor1` Projections (`0` Axioms)
+-- ============================================================================
+
+def bbObj (C : Cat1) : Type := C.fst
+def bbHom (C : Cat1) : bbObj C -> bbObj C -> Type := C.snd.fst
+def bbId (C : Cat1) : forall (X : bbObj C), bbHom C X X := C.snd.snd.fst
+def bbComp (C : Cat1) :
+    forall (X Y Z : bbObj C), bbHom C Y Z -> bbHom C X Y -> bbHom C X Z :=
+  C.snd.snd.snd.fst
+def bbIdLeft (C : Cat1) :
+    forall (X Y : bbObj C) (f : bbHom C X Y), bbComp C X Y Y (bbId C Y) f = f :=
+  C.snd.snd.snd.snd.fst
+def bbIdRight (C : Cat1) :
+    forall (X Y : bbObj C) (f : bbHom C X Y), bbComp C X X Y f (bbId C X) = f :=
+  C.snd.snd.snd.snd.snd.fst
+def bbAssoc (C : Cat1) :
+    forall (W X Y Z : bbObj C) (h : bbHom C Y Z) (g : bbHom C X Y) (f : bbHom C W X),
+      bbComp C W Y Z h (bbComp C W X Y g f) = bbComp C W X Z (bbComp C X Y Z h g) f :=
+  C.snd.snd.snd.snd.snd.snd
+
+def BBIso1 (C : Cat1) (X Y : bbObj C) : Type :=
+  Sigma (toMor : bbHom C X Y),
+    Sigma (invMor : bbHom C Y X),
+      Prod
+        (bbComp C X Y X invMor toMor = bbId C X)
+        (bbComp C Y X Y toMor invMor = bbId C Y)
+
+def BBFunctor1 (C D : Cat1) : Type :=
+  Sigma (onObj : bbObj C -> bbObj D),
+    Sigma (onMor : forall (X Y : bbObj C), bbHom C X Y -> bbHom D (onObj X) (onObj Y)),
+      Prod
+        (forall (X : bbObj C), onMor X X (bbId C X) = bbId D (onObj X))
+        (forall (X Y Z : bbObj C) (g : bbHom C Y Z) (f : bbHom C X Y),
+          onMor X Z (bbComp C X Y Z g f) =
+            bbComp D (onObj X) (onObj Y) (onObj Z) (onMor Y Z g) (onMor X Y f))
+
+def bf0 (C D : Cat1) (F : BBFunctor1 C D) : bbObj C -> bbObj D := F.fst
+def bf1 (C D : Cat1) (F : BBFunctor1 C D) :
+    forall (X Y : bbObj C), bbHom C X Y -> bbHom D (bf0 C D F X) (bf0 C D F Y) :=
+  F.snd.fst
+def bfId (C D : Cat1) (F : BBFunctor1 C D) :
+    forall (X : bbObj C), bf1 C D F X X (bbId C X) = bbId D (bf0 C D F X) :=
+  F.snd.snd.fst
+def bfComp (C D : Cat1) (F : BBFunctor1 C D) :
+    forall (X Y Z : bbObj C) (g : bbHom C Y Z) (f : bbHom C X Y),
+      bf1 C D F X Z (bbComp C X Y Z g f) =
+        bbComp D (bf0 C D F X) (bf0 C D F Y) (bf0 C D F Z)
+          (bf1 C D F Y Z g) (bf1 C D F X Y f) :=
+  F.snd.snd.snd
+
+-- ============================================================================
+-- 2. Monads `Monad1`, Eilenberg–Moore `Alg_T(C)`, & Comparison Functor (`HA §4.7.3`)
+-- ============================================================================
+
+/-- Monad `(T, η, μ)` on `C : Cat1` (`HA §4.7.1`, `@[stacks "003N"]`, `@[mathlib "CategoryTheory.Monad.Basic"]`). -/
+@[ha "4.7.3.5", kerodon "01C5", stacks "003N", mathlib "CategoryTheory.Monad.Basic", vol0 "chapter-11", vol1 "chapter-8", tag "EN_HA_M4_06" "Monads Eilenberg-Moore Algebras and Comparison Functor"]
+structure Monad1 (C : Cat1) where
+  T : BBFunctor1 C C
+  eta : forall (X : bbObj C), bbHom C X (bf0 C C T X)
+  etaNat :
+    forall (X Y : bbObj C) (f : bbHom C X Y),
+      bbComp C X Y (bf0 C C T Y) (eta Y) f =
+        bbComp C X (bf0 C C T X) (bf0 C C T Y) (bf1 C C T X Y f) (eta X)
+  mu : forall (X : bbObj C), bbHom C (bf0 C C T (bf0 C C T X)) (bf0 C C T X)
+  muNat :
+    forall (X Y : bbObj C) (f : bbHom C X Y),
+      bbComp C (bf0 C C T (bf0 C C T X)) (bf0 C C T X) (bf0 C C T Y)
+        (bf1 C C T X Y f) (mu X) =
+      bbComp C (bf0 C C T (bf0 C C T X)) (bf0 C C T (bf0 C C T Y)) (bf0 C C T Y)
+        (mu Y) (bf1 C C T (bf0 C C T X) (bf0 C C T Y) (bf1 C C T X Y f))
+  leftUnit :
+    forall (X : bbObj C),
+      bbComp C (bf0 C C T X) (bf0 C C T (bf0 C C T X)) (bf0 C C T X)
+        (mu X) (eta (bf0 C C T X)) =
+      bbId C (bf0 C C T X)
+  rightUnit :
+    forall (X : bbObj C),
+      bbComp C (bf0 C C T X) (bf0 C C T (bf0 C C T X)) (bf0 C C T X)
+        (mu X) (bf1 C C T X (bf0 C C T X) (eta X)) =
+      bbId C (bf0 C C T X)
+  assoc :
+    forall (X : bbObj C),
+      bbComp C (bf0 C C T (bf0 C C T (bf0 C C T X))) (bf0 C C T (bf0 C C T X)) (bf0 C C T X)
+        (mu X) (mu (bf0 C C T X)) =
+      bbComp C (bf0 C C T (bf0 C C T (bf0 C C T X))) (bf0 C C T (bf0 C C T X)) (bf0 C C T X)
+        (mu X) (bf1 C C T (bf0 C C T (bf0 C C T X)) (bf0 C C T X) (mu X))
+
+/-- Eilenberg–Moore `T`-algebra `(A, α : T A -> A)` (`HA §4.7.3`). -/
+structure EMAlgObj (C : Cat1) (M : Monad1 C) where
+  carrier : bbObj C
+  act : bbHom C (bf0 C C (@Monad1.T C M) carrier) carrier
+  actUnit :
+    bbComp C carrier (bf0 C C (@Monad1.T C M) carrier) carrier
+      act ((@Monad1.eta C M) carrier) =
+    bbId C carrier
+  actAssoc :
+    bbComp C
+      (bf0 C C (@Monad1.T C M) (bf0 C C (@Monad1.T C M) carrier))
+      (bf0 C C (@Monad1.T C M) carrier)
+      carrier
+      act
+      (bf1 C C (@Monad1.T C M) (bf0 C C (@Monad1.T C M) carrier) carrier act) =
+    bbComp C
+      (bf0 C C (@Monad1.T C M) (bf0 C C (@Monad1.T C M) carrier))
+      (bf0 C C (@Monad1.T C M) carrier)
+      carrier
+      act
+      ((@Monad1.mu C M) carrier)
+
+def emCar (C : Cat1) (M : Monad1 C) (A : EMAlgObj C M) : bbObj C := @EMAlgObj.carrier C M A
+def emAct (C : Cat1) (M : Monad1 C) (A : EMAlgObj C M) :
+    bbHom C (bf0 C C (@Monad1.T C M) (emCar C M A)) (emCar C M A) :=
+  @EMAlgObj.act C M A
+
+def EMAlgHom (C : Cat1) (M : Monad1 C) (A B : EMAlgObj C M) : Type :=
+  Sigma (f : bbHom C (emCar C M A) (emCar C M B)),
+    bbComp C (bf0 C C (@Monad1.T C M) (emCar C M A)) (bf0 C C (@Monad1.T C M) (emCar C M B)) (emCar C M B)
+      (emAct C M B)
+      (bf1 C C (@Monad1.T C M) (emCar C M A) (emCar C M B) f) =
+    bbComp C (bf0 C C (@Monad1.T C M) (emCar C M A)) (emCar C M A) (emCar C M B)
+      f
+      (emAct C M A)
+
+theorem emAlgHom_ext
+    (C : Cat1)
+    (hSetC : forall (X Y : bbObj C), IsSetGrpd (bbHom C X Y))
+    (M : Monad1 C)
+    (A B : EMAlgObj C M)
+    (u v : EMAlgHom C M A B)
+    (hEq : u.fst = v.fst) :
+    u = v :=
+  let T := @Monad1.T C M
+  alg_sigma_prop_ext
+    (bbHom C (emCar C M A) (emCar C M B))
+    (fun f =>
+      bbComp C (bf0 C C T (emCar C M A)) (bf0 C C T (emCar C M B)) (emCar C M B)
+        (emAct C M B) (bf1 C C T (emCar C M A) (emCar C M B) f) =
+      bbComp C (bf0 C C T (emCar C M A)) (emCar C M A) (emCar C M B) f (emAct C M A))
+    (fun f =>
+      hSetC (bf0 C C T (emCar C M A)) (emCar C M B)
+        (bbComp C (bf0 C C T (emCar C M A)) (bf0 C C T (emCar C M B)) (emCar C M B)
+          (emAct C M B) (bf1 C C T (emCar C M A) (emCar C M B) f))
+        (bbComp C (bf0 C C T (emCar C M A)) (emCar C M A) (emCar C M B) f (emAct C M A)))
+    u
+    v
+    hEq
+
+/-- **Eilenberg–Moore Category `EilenbergMooreCat1 C hSetC M : Cat1`** (`0` axioms!). -/
+@[ha "4.7.3.5", kerodon "01C5", stacks "003N", mathlib "CategoryTheory.Monad.Algebra", vol1 "chapter-8"]
+def EilenbergMooreCat1
+    (C : Cat1)
+    (hSetC : forall (X Y : bbObj C), IsSetGrpd (bbHom C X Y))
+    (M : Monad1 C) : Cat1 :=
+  let T := @Monad1.T C M
+  let idEM : forall (A : EMAlgObj C M), EMAlgHom C M A A :=
+    fun A =>
+      let X := emCar C M A
+      (bbId C X,
+        calc
+          bbComp C (bf0 C C T X) (bf0 C C T X) X (emAct C M A) (bf1 C C T X X (bbId C X))
+            = bbComp C (bf0 C C T X) (bf0 C C T X) X (emAct C M A) (bbId C (bf0 C C T X)) :=
+              congrArg (bbComp C (bf0 C C T X) (bf0 C C T X) X (emAct C M A)) (bfId C C T X)
+          _ = emAct C M A := bbIdRight C (bf0 C C T X) X (emAct C M A)
+          _ = bbComp C (bf0 C C T X) X X (bbId C X) (emAct C M A) :=
+              Eq.symm (bbIdLeft C (bf0 C C T X) X (emAct C M A)))
+  let compEM : forall (A B D : EMAlgObj C M), EMAlgHom C M B D -> EMAlgHom C M A B -> EMAlgHom C M A D :=
+    fun A B D g f =>
+      let X := emCar C M A
+      let Y := emCar C M B
+      let Z := emCar C M D
+      (bbComp C X Y Z g.fst f.fst,
+        calc
+          bbComp C (bf0 C C T X) (bf0 C C T Z) Z
+              (emAct C M D)
+              (bf1 C C T X Z (bbComp C X Y Z g.fst f.fst))
+            = bbComp C (bf0 C C T X) (bf0 C C T Z) Z
+                (emAct C M D)
+                (bbComp C (bf0 C C T X) (bf0 C C T Y) (bf0 C C T Z)
+                  (bf1 C C T Y Z g.fst) (bf1 C C T X Y f.fst)) :=
+              congrArg (bbComp C (bf0 C C T X) (bf0 C C T Z) Z (emAct C M D))
+                (bfComp C C T X Y Z g.fst f.fst)
+          _ = bbComp C (bf0 C C T X) (bf0 C C T Y) Z
+                (bbComp C (bf0 C C T Y) (bf0 C C T Z) Z (emAct C M D) (bf1 C C T Y Z g.fst))
+                (bf1 C C T X Y f.fst) :=
+              bbAssoc C (bf0 C C T X) (bf0 C C T Y) (bf0 C C T Z) Z
+                (emAct C M D) (bf1 C C T Y Z g.fst) (bf1 C C T X Y f.fst)
+          _ = bbComp C (bf0 C C T X) (bf0 C C T Y) Z
+                (bbComp C (bf0 C C T Y) Y Z g.fst (emAct C M B))
+                (bf1 C C T X Y f.fst) :=
+              congrArg
+                (fun k => bbComp C (bf0 C C T X) (bf0 C C T Y) Z k (bf1 C C T X Y f.fst))
+                g.snd
+          _ = bbComp C (bf0 C C T X) Y Z g.fst
+                (bbComp C (bf0 C C T X) (bf0 C C T Y) Y (emAct C M B) (bf1 C C T X Y f.fst)) :=
+              Eq.symm (bbAssoc C (bf0 C C T X) (bf0 C C T Y) Y Z g.fst (emAct C M B) (bf1 C C T X Y f.fst))
+          _ = bbComp C (bf0 C C T X) Y Z g.fst
+                (bbComp C (bf0 C C T X) X Y f.fst (emAct C M A)) :=
+              congrArg (bbComp C (bf0 C C T X) Y Z g.fst) f.snd
+          _ = bbComp C (bf0 C C T X) X Z (bbComp C X Y Z g.fst f.fst) (emAct C M A) :=
+              bbAssoc C (bf0 C C T X) X Y Z g.fst f.fst (emAct C M A))
+  (EMAlgObj C M,
+    (EMAlgHom C M,
+      (idEM,
+        (compEM,
+          (fun A B f =>
+            emAlgHom_ext C hSetC M A B (compEM A B B (idEM B) f) f
+              (bbIdLeft C (emCar C M A) (emCar C M B) f.fst),
+            (fun A B f =>
+              emAlgHom_ext C hSetC M A B (compEM A A B f (idEM A)) f
+                (bbIdRight C (emCar C M A) (emCar C M B) f.fst),
+              fun A B D E h g f =>
+                emAlgHom_ext C hSetC M A E (compEM A D E h (compEM A B D g f)) (compEM A B E (compEM B D E h g) f)
+                  (bbAssoc C (emCar C M A) (emCar C M B) (emCar C M D) (emCar C M E) h.fst g.fst f.fst)))))))
+
+/-- Free `T`-algebra `(T X, μ_X)` (`HA §4.7.3`, `0` axioms!). -/
+def freeEMAlg (C : Cat1) (M : Monad1 C) (X : bbObj C) : EMAlgObj C M :=
+  @EMAlgObj.mk C M
+    (bf0 C C (@Monad1.T C M) X)
+    ((@Monad1.mu C M) X)
+    ((@Monad1.leftUnit C M) X)
+    (Eq.symm ((@Monad1.assoc C M) X))
+
+-- ============================================================================
+-- 3. Split Coequalizers & Barr–Beck Canonical `U`-Split Reconstruction (`HA Thm. 4.7.3.5`)
+-- ============================================================================
+
+/-- Split coequalizer diagram `X -f,g-> Y -e-> Z` with sections `s : Z -> Y`, `t : Y -> X`
+    satisfying `e ∘ f = e ∘ g`, `e ∘ s = id_Z`, `g ∘ t = id_Y`, `f ∘ t = s ∘ e` (`HA §4.7.2`). -/
+@[ha "4.7.3.5", kerodon "01C5", mathlib "CategoryTheory.Limits.Shapes.SplitCoequalizer", vol1 "chapter-8", tag "EN_HA_M4_07" "Split Coequalizer Universal Property and Barr-Beck Split Pair"]
+structure SplitCoequalizer1 (C : Cat1) (X Y Z : bbObj C) (f g : bbHom C X Y) where
+  proj : bbHom C Y Z
+  secZ : bbHom C Z Y
+  secY : bbHom C Y X
+  coeqEq : bbComp C X Y Z proj f = bbComp C X Y Z proj g
+  projSecZ : bbComp C Z Y Z proj secZ = bbId C Z
+  gSecY : bbComp C Y X Y g secY = bbId C Y
+  fSecY : bbComp C Y X Y f secY = bbComp C Y Z Y secZ proj
+
+/-- **Every Split Coequalizer Is an Absolute Categorical Coequalizer (`splitCoeq_desc` & uniqueness, `0` axioms!)**:
+    Given ANY `q : Y -> W` with `q ∘ f = q ∘ g`, `desc := q ∘ secZ : Z -> W` satisfies
+    `desc ∘ proj = q`, and any `u : Z -> W` with `u ∘ proj = q` equals `desc`! -/
+@[ha "4.7.3.5", kerodon "01C5", vol1 "chapter-8"]
+theorem splitCoeq_desc_fac
+    (C : Cat1)
+    (X Y Z W : bbObj C)
+    (f g : bbHom C X Y)
+    (S : SplitCoequalizer1 C X Y Z f g)
+    (q : bbHom C Y W)
+    (hq : bbComp C X Y W q f = bbComp C X Y W q g) :
+    bbComp C Y Z W
+      (bbComp C Z Y W q (@SplitCoequalizer1.secZ C X Y Z f g S))
+      (@SplitCoequalizer1.proj C X Y Z f g S) = q :=
+  let e := @SplitCoequalizer1.proj C X Y Z f g S
+  let s := @SplitCoequalizer1.secZ C X Y Z f g S
+  let t := @SplitCoequalizer1.secY C X Y Z f g S
+  calc
+    bbComp C Y Z W (bbComp C Z Y W q s) e
+      = bbComp C Y Y W q (bbComp C Y Z Y s e) :=
+        Eq.symm (bbAssoc C Y Z Y W q s e)
+    _ = bbComp C Y Y W q (bbComp C Y X Y f t) :=
+        congrArg (bbComp C Y Y W q) (Eq.symm (@SplitCoequalizer1.fSecY C X Y Z f g S))
+    _ = bbComp C Y X W (bbComp C X Y W q f) t :=
+        bbAssoc C Y X Y W q f t
+    _ = bbComp C Y X W (bbComp C X Y W q g) t :=
+        congrArg (fun k => bbComp C Y X W k t) hq
+    _ = bbComp C Y Y W q (bbComp C Y X Y g t) :=
+        Eq.symm (bbAssoc C Y X Y W q g t)
+    _ = bbComp C Y Y W q (bbId C Y) :=
+        congrArg (bbComp C Y Y W q) (@SplitCoequalizer1.gSecY C X Y Z f g S)
+    _ = q := bbIdRight C Y W q
+
+theorem splitCoeq_desc_uniq
+    (C : Cat1)
+    (X Y Z W : bbObj C)
+    (f g : bbHom C X Y)
+    (S : SplitCoequalizer1 C X Y Z f g)
+    (q : bbHom C Y W)
+    (u : bbHom C Z W)
+    (hu : bbComp C Y Z W u (@SplitCoequalizer1.proj C X Y Z f g S) = q) :
+    u = bbComp C Z Y W q (@SplitCoequalizer1.secZ C X Y Z f g S) :=
+  let e := @SplitCoequalizer1.proj C X Y Z f g S
+  let s := @SplitCoequalizer1.secZ C X Y Z f g S
+  calc
+    u = bbComp C Z Z W u (bbId C Z) := Eq.symm (bbIdRight C Z W u)
+    _ = bbComp C Z Z W u (bbComp C Z Y Z e s) :=
+        congrArg (bbComp C Z Z W u) (Eq.symm (@SplitCoequalizer1.projSecZ C X Y Z f g S))
+    _ = bbComp C Z Y W (bbComp C Y Z W u e) s :=
+        bbAssoc C Z Y Z W u e s
+    _ = bbComp C Z Y W q s :=
+        congrArg (fun k => bbComp C Z Y W k s) hu
+
+/-- **Canonical Barr–Beck `U`-Split Pair Theorem (`emAlg_canonical_split_coequalizer`, `0` axioms!)**:
+    For EVERY `T`-algebra `(A, α : T A -> A)`, the canonical presentation
+    `T(T A) --(T α, μ_A)--> T A --α--> A` is a genuine `SplitCoequalizer1` in `C`
+    split by `s := η_A : A -> T A` and `t := η_{T A} : T A -> T(T A)`! -/
+@[ha "4.7.3.5", kerodon "01C5", mathlib "CategoryTheory.Monad.Monadicity", vol1 "chapter-8"]
+def emAlg_canonical_split_coequalizer
+    (C : Cat1)
+    (M : Monad1 C)
+    (A : EMAlgObj C M) :
+    let T := @Monad1.T C M
+    let X := emCar C M A
+    let TX := bf0 C C T X
+    let TTX := bf0 C C T TX
+    SplitCoequalizer1 C TTX TX X (bf1 C C T TX X (emAct C M A)) ((@Monad1.mu C M) X) :=
+  let T := @Monad1.T C M
+  let X := emCar C M A
+  let TX := bf0 C C T X
+  let TTX := bf0 C C T TX
+  let act := emAct C M A
+  @SplitCoequalizer1.mk C TTX TX X (bf1 C C T TX X act) ((@Monad1.mu C M) X)
+    act
+    ((@Monad1.eta C M) X)
+    ((@Monad1.eta C M) TX)
+    (@EMAlgObj.actAssoc C M A)
+    (@EMAlgObj.actUnit C M A)
+    ((@Monad1.leftUnit C M) X)
+    (Eq.symm ((@Monad1.etaNat C M) TX X act))
+
+/-- Conservativity of a functor `U : D -> C`: reflects isomorphisms (`HA §4.7.3`). -/
+def IsConservative1 (D C : Cat1) (U : BBFunctor1 D C) : Type :=
+  forall (X Y : bbObj D) (f : bbHom D X Y),
+    (Sigma (invUf : bbHom C (bf0 D C U Y) (bf0 D C U X)),
+      Prod
+        (bbComp C (bf0 D C U X) (bf0 D C U Y) (bf0 D C U X) invUf (bf1 D C U X Y f) = bbId C (bf0 D C U X))
+        (bbComp C (bf0 D C U Y) (bf0 D C U X) (bf0 D C U Y) (bf1 D C U X Y f) invUf = bbId C (bf0 D C U Y))) ->
+    BBIso1 D X Y
+
+/-- **Barr–Beck Conservativity Reflection (`barr_beck_reflect_counit_iso`, `HA Thm. 4.7.3.5`, `0` axioms!)**:
+    Whenever `U : D -> C` is conservative and `U(counitLift_Y)` is an isomorphism in `C`
+    (from `U`-preserved coequalizer of the `U`-split Bar pair!), `counitLift_Y` is an isomorphism in `D`! -/
+@[ha "4.7.3.5", kerodon "01C5", vol1 "chapter-8"]
+def barr_beck_reflect_counit_iso
+    (D C : Cat1)
+    (U : BBFunctor1 D C)
+    (hCons : IsConservative1 D C U)
+    (Q Y : bbObj D)
+    (counitLift : bbHom D Q Y)
+    (uIso :
+      Sigma (invU : bbHom C (bf0 D C U Y) (bf0 D C U Q)),
+        Prod
+          (bbComp C (bf0 D C U Q) (bf0 D C U Y) (bf0 D C U Q) invU (bf1 D C U Q Y counitLift) = bbId C (bf0 D C U Q))
+          (bbComp C (bf0 D C U Y) (bf0 D C U Q) (bf0 D C U Y) (bf1 D C U Q Y counitLift) invU = bbId C (bf0 D C U Y))) :
+    BBIso1 D Q Y :=
+  hCons Q Y counitLift uIso
+
+-- ============================================================================
+-- 4. Beck–Chevalley Mate Transformation (`HA §4.7.5`, `@[ha "4.7.5.1"]`, `@[stacks "09V6"]`)
+-- ============================================================================
+
+/-- Unit–counit adjunction `L : A -> B ⊣ R : B -> A` with triangle identities (`zig` & `zag`). -/
+structure BBAdjunction1 (A B : Cat1) (L : BBFunctor1 A B) (R : BBFunctor1 B A) where
+  eta : forall (X : bbObj A), bbHom A X (bf0 B A R (bf0 A B L X))
+  eps : forall (Y : bbObj B), bbHom B (bf0 A B L (bf0 B A R Y)) Y
+  zig :
+    forall (X : bbObj A),
+      bbComp B (bf0 A B L X) (bf0 A B L (bf0 B A R (bf0 A B L X))) (bf0 A B L X)
+        (eps (bf0 A B L X))
+        (bf1 A B L X (bf0 B A R (bf0 A B L X)) (eta X)) =
+      bbId B (bf0 A B L X)
+  zag :
+    forall (Y : bbObj B),
+      bbComp A (bf0 B A R Y) (bf0 B A R (bf0 A B L (bf0 B A R Y))) (bf0 B A R Y)
+        (bf1 B A R (bf0 A B L (bf0 B A R Y)) Y (eps Y))
+        (eta (bf0 B A R Y)) =
+      bbId A (bf0 B A R Y)
+  etaNat :
+    forall (U V : bbObj A) (f : bbHom A U V),
+      bbComp A U V (bf0 B A R (bf0 A B L V)) (eta V) f =
+        bbComp A U (bf0 B A R (bf0 A B L U)) (bf0 B A R (bf0 A B L V))
+          (bf1 B A R (bf0 A B L U) (bf0 A B L V) (bf1 A B L U V f))
+          (eta U)
+
+/-- **Beck–Chevalley Mate Transformation (`beck_chevalley_mate`, `HA §4.7.5.1`, `@[stacks "09V6"]`, `0` axioms)**:
+    From `L1 : A1 -> B1 ⊣ R1`, `L2 : A2 -> B2 ⊣ R2`, `u : A1 -> A2`, `v : B1 -> B2`, and
+    `α_Y : u(R1 Y) -> R2(v Y)`, constructs the mate `β_X : L2(u X) -> v(L1 X)` as
+    `ε_{2, v(L1 X)} ∘ L2(α_{L1 X}) ∘ L2(u(η_{1, X}))`! -/
+@[ha "4.7.5.1", stacks "09V6", mathlib "CategoryTheory.Adjunction.Mates", vol0 "chapter-18", vol1 "chapter-8", tag "EN_HA_M4_08" "Beck-Chevalley Mate Transformation"]
+def beck_chevalley_mate
+    (A1 B1 A2 B2 : Cat1)
+    (L1 : BBFunctor1 A1 B1) (R1 : BBFunctor1 B1 A1) (adj1 : BBAdjunction1 A1 B1 L1 R1)
+    (L2 : BBFunctor1 A2 B2) (R2 : BBFunctor1 B2 A2) (adj2 : BBAdjunction1 A2 B2 L2 R2)
+    (u : BBFunctor1 A1 A2) (v : BBFunctor1 B1 B2)
+    (alpha : forall (Y : bbObj B1), bbHom A2 (bf0 A1 A2 u (bf0 B1 A1 R1 Y)) (bf0 B2 A2 R2 (bf0 B1 B2 v Y)))
+    (X : bbObj A1) :
+    bbHom B2 (bf0 A2 B2 L2 (bf0 A1 A2 u X)) (bf0 B1 B2 v (bf0 A1 B1 L1 X)) :=
+  let uX := bf0 A1 A2 u X
+  let R1L1X := bf0 B1 A1 R1 (bf0 A1 B1 L1 X)
+  let uR1L1X := bf0 A1 A2 u R1L1X
+  let vL1X := bf0 B1 B2 v (bf0 A1 B1 L1 X)
+  let R2vL1X := bf0 B2 A2 R2 vL1X
+  let step1 : bbHom A2 uX R2vL1X :=
+    bbComp A2 uX uR1L1X R2vL1X
+      (alpha (bf0 A1 B1 L1 X))
+      (bf1 A1 A2 u X R1L1X ((@BBAdjunction1.eta A1 B1 L1 R1 adj1) X))
+  bbComp B2 (bf0 A2 B2 L2 uX) (bf0 A2 B2 L2 R2vL1X) vL1X
+    ((@BBAdjunction1.eps A2 B2 L2 R2 adj2) vL1X)
+    (bf1 A2 B2 L2 uX R2vL1X step1)
+
+/-- **Beck–Chevalley Adjunct Recovery Theorem (`beck_chevalley_adjunct_recover`, `0` axioms!)**:
+    Taking the right `(L2 ⊣ R2)`-adjunct `R2(β_X) ∘ η_{2, uX}` of `beck_chevalley_mate`
+    recovers `α_{L1 X} ∘ u(η_{1, X})` directly via naturality of `η_2` and `zag_2`! -/
+@[ha "4.7.5.1", stacks "09V6", vol0 "chapter-18", vol1 "chapter-8"]
+theorem beck_chevalley_adjunct_recover
+    (A1 B1 A2 B2 : Cat1)
+    (L1 : BBFunctor1 A1 B1) (R1 : BBFunctor1 B1 A1) (adj1 : BBAdjunction1 A1 B1 L1 R1)
+    (L2 : BBFunctor1 A2 B2) (R2 : BBFunctor1 B2 A2) (adj2 : BBAdjunction1 A2 B2 L2 R2)
+    (u : BBFunctor1 A1 A2) (v : BBFunctor1 B1 B2)
+    (alpha : forall (Y : bbObj B1), bbHom A2 (bf0 A1 A2 u (bf0 B1 A1 R1 Y)) (bf0 B2 A2 R2 (bf0 B1 B2 v Y)))
+    (X : bbObj A1) :
+    let uX := bf0 A1 A2 u X
+    let vL1X := bf0 B1 B2 v (bf0 A1 B1 L1 X)
+    let R2vL1X := bf0 B2 A2 R2 vL1X
+    let betaX := beck_chevalley_mate A1 B1 A2 B2 L1 R1 adj1 L2 R2 adj2 u v alpha X
+    bbComp A2 uX (bf0 B2 A2 R2 (bf0 A2 B2 L2 uX)) R2vL1X
+      (bf1 B2 A2 R2 (bf0 A2 B2 L2 uX) vL1X betaX)
+      ((@BBAdjunction1.eta A2 B2 L2 R2 adj2) uX) =
+    bbComp A2 uX (bf0 A1 A2 u (bf0 B1 A1 R1 (bf0 A1 B1 L1 X))) R2vL1X
+      (alpha (bf0 A1 B1 L1 X))
+      (bf1 A1 A2 u X (bf0 B1 A1 R1 (bf0 A1 B1 L1 X)) ((@BBAdjunction1.eta A1 B1 L1 R1 adj1) X)) :=
+  let uX := bf0 A1 A2 u X
+  let R1L1X := bf0 B1 A1 R1 (bf0 A1 B1 L1 X)
+  let uR1L1X := bf0 A1 A2 u R1L1X
+  let vL1X := bf0 B1 B2 v (bf0 A1 B1 L1 X)
+  let R2vL1X := bf0 B2 A2 R2 vL1X
+  let L2uX := bf0 A2 B2 L2 uX
+  let L2R2v := bf0 A2 B2 L2 R2vL1X
+  let R2L2uX := bf0 B2 A2 R2 L2uX
+  let R2L2R2v := bf0 B2 A2 R2 L2R2v
+  let step1 : bbHom A2 uX R2vL1X :=
+    bbComp A2 uX uR1L1X R2vL1X
+      (alpha (bf0 A1 B1 L1 X))
+      (bf1 A1 A2 u X R1L1X ((@BBAdjunction1.eta A1 B1 L1 R1 adj1) X))
+  let eps2 := (@BBAdjunction1.eps A2 B2 L2 R2 adj2) vL1X
+  let eta2uX := (@BBAdjunction1.eta A2 B2 L2 R2 adj2) uX
+  let eta2R2v := (@BBAdjunction1.eta A2 B2 L2 R2 adj2) R2vL1X
+  calc
+    bbComp A2 uX R2L2uX R2vL1X
+        (bf1 B2 A2 R2 L2uX vL1X (bbComp B2 L2uX L2R2v vL1X eps2 (bf1 A2 B2 L2 uX R2vL1X step1)))
+        eta2uX
+      = bbComp A2 uX R2L2uX R2vL1X
+          (bbComp A2 R2L2uX R2L2R2v R2vL1X
+            (bf1 B2 A2 R2 L2R2v vL1X eps2)
+            (bf1 B2 A2 R2 L2uX L2R2v (bf1 A2 B2 L2 uX R2vL1X step1)))
+          eta2uX :=
+        congrArg
+          (fun k => bbComp A2 uX R2L2uX R2vL1X k eta2uX)
+          (bfComp B2 A2 R2 L2uX L2R2v vL1X eps2 (bf1 A2 B2 L2 uX R2vL1X step1))
+    _ = bbComp A2 uX R2L2R2v R2vL1X
+          (bf1 B2 A2 R2 L2R2v vL1X eps2)
+          (bbComp A2 uX R2L2uX R2L2R2v
+            (bf1 B2 A2 R2 L2uX L2R2v (bf1 A2 B2 L2 uX R2vL1X step1))
+            eta2uX) :=
+        Eq.symm (bbAssoc A2 uX R2L2uX R2L2R2v R2vL1X
+          (bf1 B2 A2 R2 L2R2v vL1X eps2)
+          (bf1 B2 A2 R2 L2uX L2R2v (bf1 A2 B2 L2 uX R2vL1X step1))
+          eta2uX)
+    _ = bbComp A2 uX R2L2R2v R2vL1X
+          (bf1 B2 A2 R2 L2R2v vL1X eps2)
+          (bbComp A2 uX R2vL1X R2L2R2v eta2R2v step1) :=
+        congrArg
+          (bbComp A2 uX R2L2R2v R2vL1X (bf1 B2 A2 R2 L2R2v vL1X eps2))
+          (Eq.symm ((@BBAdjunction1.etaNat A2 B2 L2 R2 adj2) uX R2vL1X step1))
+    _ = bbComp A2 uX R2vL1X R2vL1X
+          (bbComp A2 R2vL1X R2L2R2v R2vL1X (bf1 B2 A2 R2 L2R2v vL1X eps2) eta2R2v)
+          step1 :=
+        bbAssoc A2 uX R2vL1X R2L2R2v R2vL1X (bf1 B2 A2 R2 L2R2v vL1X eps2) eta2R2v step1
+    _ = bbComp A2 uX R2vL1X R2vL1X (bbId A2 R2vL1X) step1 :=
+        congrArg
+          (fun k => bbComp A2 uX R2vL1X R2vL1X k step1)
+          ((@BBAdjunction1.zag A2 B2 L2 R2 adj2) vL1X)
+    _ = step1 := bbIdLeft A2 uX R2vL1X step1
+
+-- ============================================================================
+-- 5. `NC-15b` (Part 2b): Non-Conservative Functor Fails Conservativity & Barr–Beck!
+-- ============================================================================
+
+def bbPosetHom (x y : Bool) : Type :=
+  if x then (if y then Unit else Empty) else Unit
+
+theorem bbPosetId (x : Bool) : bbPosetHom x x := by
+  cases x with
+    | false => exact ()
+    | true => exact ()
+
+theorem bbPosetComp (x y z : Bool) (g : bbPosetHom y z) (f : bbPosetHom x y) : bbPosetHom x z := by
+  cases x with
+    | false => exact ()
+    | true =>
+      cases y with
+        | false => cases f
+        | true =>
+          cases z with
+            | false => cases g
+            | true => exact ()
+
+theorem bbPosetHom_isProp (x y : Bool) (u v : bbPosetHom x y) : u = v := by
+  cases x with
+    | false => rfl
+    | true =>
+      cases y with
+        | false => cases u
+        | true => rfl
+
+def BBPosetArrowCat : Cat1 :=
+  (Bool,
+    (bbPosetHom,
+      (bbPosetId,
+        (bbPosetComp,
+          (fun x y f => bbPosetHom_isProp x y (bbPosetComp x y y (bbPosetId y) f) f,
+            (fun x y f => bbPosetHom_isProp x y (bbPosetComp x x y f (bbPosetId x)) f,
+              fun w x y z h g f =>
+                bbPosetHom_isProp w z
+                  (bbPosetComp w y z h (bbPosetComp w x y g f))
+                  (bbPosetComp w x z (bbPosetComp x y z h g) f)))))))
+
+def BBUnitCat : Cat1 :=
+  (Unit,
+    (fun _ _ => Unit,
+      (fun _ => (),
+        (fun _ _ _ _ _ => (),
+          (fun _ _ _ => rfl,
+            (fun _ _ _ => rfl,
+              fun _ _ _ _ _ _ _ => rfl))))))
+
+def constUnitPoset : BBFunctor1 BBPosetArrowCat BBUnitCat :=
+  (fun _ => (),
+    (fun _ _ _ => (),
+      (fun _ => rfl,
+       fun _ _ _ _ _ => rfl)))
+
+/-- **`NC-15b` (Part 2b — Non-Conservative Functor Refutation)**:
+    `constUnitPoset : BBPosetArrowCat -> BBUnitCat` has a left adjoint (`() ↦ false`, inducing the
+    identity monad `T = id` on `BBUnitCat` whose `Alg_T(BBUnitCat) ≃ BBUnitCat`), yet fails
+    Barr–Beck monadicity because `constUnitPoset` is **NOT conservative** (`() : false -> true` maps
+    to `id_{()}` while `Hom(true, false) = Empty`)! -/
+@[ha "4.7.3.5", kerodon "01C5", vol1 "chapter-8", tag "EN_NC15B_NONCONSERV" "NC-15b Non-Conservative Functor Fails Barr-Beck Monadicity"]
+theorem constUnitPoset_not_conservative :
+    IsConservative1 BBPosetArrowCat BBUnitCat constUnitPoset -> Empty := by
+  intro hCons
+  have badIso : BBIso1 BBPosetArrowCat false true :=
+    hCons false true () ((), (rfl, rfl))
+  have backArrow : Empty := badIso.snd.fst
+  cases backArrow
+
+end HigherAlgebra

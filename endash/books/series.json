@@ -1,0 +1,41 @@
+{
+  "format": "endash-book-series-v1",
+  "seriesId": "endash-monographs",
+  "seriesTitle": "Functorial Type Theory, Synthetic Higher Algebra, & Algebraic Geometry",
+  "seriesSubtitle": "Machine-Checked Three-Volume Monographs Over the endash Direct Kernel",
+  "catalogPath": "catalogs/lurie-ha-map.json",
+  "agCatalogPath": "catalogs/stacks-ega-map.json",
+  "rhCatalogPath": "catalogs/rh-spine-map.json",
+  "volumes": [
+    {
+      "id": "vol0-functorial-type-theory",
+      "slug": "vol0",
+      "volumeNumber": 0,
+      "title": "Functorial Type Theory: Univalent Foundations for Mathematics",
+      "shortTitle": "Volume 0 · Foundations",
+      "dir": "vol0-foundations",
+      "dependsOnVolumes": [],
+      "required": true
+    },
+    {
+      "id": "vol1-synthetic-higher-algebra",
+      "slug": "vol1",
+      "volumeNumber": 1,
+      "title": "Synthetic & Computational Higher Algebra",
+      "shortTitle": "Volume I · Higher Algebra",
+      "dir": "vol1-higher-algebra",
+      "dependsOnVolumes": ["vol0"],
+      "required": true
+    },
+    {
+      "id": "vol2-algebraic-geometry",
+      "slug": "vol2",
+      "volumeNumber": 2,
+      "title": "Synthetic & Computational Algebraic Geometry",
+      "shortTitle": "Volume II · Algebraic Geometry",
+      "dir": "vol2-algebraic-geometry",
+      "dependsOnVolumes": ["vol0", "vol1"],
+      "required": true
+    }
+  ]
+}

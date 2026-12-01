@@ -1,0 +1,1530 @@
+/-
+  Phase F5 (Part 1 — Volume I Chapter 16 & Volume II Chapter 9 Core):
+  Universal Grothendieck Group `K_0` of Exact & Stable/Triangulated Categories,
+  3-Term Euler–Poincaré Alternating-Sum Invariance, Projective Line `K_0` Theorem
+  `(rk, c_1) : K_0^{glued}(P^1_R) ≃ Z ⊕ Z`, & Unipotent `K`-Ring `Z[τ]/(τ^2)`
+  (`stdlib/en/AlgebraicGeometry/GrothendieckK0Chern.en`, `0` Axioms, `0 LOC` TCB Delta).
+
+  Synthesizes:
+    1. **Universal `K_0`-Receptors on Short Exact Sequences & Bounded Euler–Poincaré Invariance**
+       (`@[sga "6.IV.2"]`, `@[stacks "0B0F"]`):
+       - `AbGroup1` (set-level additive abelian group receptors, instantiated on `IntSetCommRing1`
+         and `DirectSumAbGroup1`),
+       - `ExactSeqDatum1` & `ExactK0Receptor1` (`0 -> A -> B -> C -> 0  ==>  [B] = [A] + [C]`),
+       - `exactK0_zero` (`[0] = 0` derived purely from `0 -> 0 -> 0 -> 0 -> 0`),
+       - `euler_poincare_three_term`: for any 3-term cochain complex `0 -> C^0 -> C^1 -> C^2 -> 0`
+         with cycle/boundary/cohomology short exact sequences,
+           `[C^0] - [C^1] + [C^2] = [H^0] - [H^1] + [H^2]`!
+    2. **Grothendieck `K_0` of Verdier `TriangulatedCat` & Synthetic `StableExt.StableCat`**
+       (`@[ha "1.2.2.4"]`, `@[kerodon "017R"]`, `@[vol1 "chapter-16"]`):
+       - `TriangulatedK0Receptor` (`DistTri X Y Z f g h  ==>  [Y] = [X] + [Z]`),
+       - `triangulatedK0_zero` (`[0] = 0` from Verdier `TR1`),
+       - `triangulatedK0_shift_neg` (`[X[1]] = -[X]` derived from `TR1` + `TR2` rotation of `X = X -> 0`!),
+       - `triangulatedK0_double_shift` (`[(X[1])[1]] = [X]`),
+       - `StableK0Receptor` & `stableK0_susp_neg` on `StableExt.StableCat`!
+    3. **Genuine Quotient Construction of `K_0^{glued}(P^1_R)` Modulo Twisted Euler Sequences**
+       (`@[sga "6.IV.2"]`, `@[ega "IV.16.4"]`, `@[stacks "0B0F"]`, `@[vol2 "chapter-9"]`):
+       - Formal `Z`-linear combinations `K0P1Gen := List (Prod Int Int)` of twisted line bundles
+         `m · [O_{P^1}(n)]`, quotiented via `AlgCoeqSet` (`K0GluedP1`) by multiplicity linearity,
+         commutativity, zero-multiplicity, and the **Twisted Euler Short Exact Sequence**
+         `0 -> O(n) -> O(n+1) ⊕ O(n+1) -> O(n+2) -> 0` (`m[O(n+2)] = 2m[O(n+1)] - m[O(n)]`)!
+       - `k0_p1_rank_c1_equiv : K0GluedP1 ≃ Prod Int Int` (`(rk, c_1) : K_0^{glued}(P^1_R) ≃ Z ⊕ Z`),
+       - Commutative `K`-ring isomorphism `k0_p1_ring_equiv_int_dualNumbers : K0GluedP1 ≃ crCar (DualNumbers1 IntCommRing1)`
+         (`K_0(P^1_R) ≅ Z[τ]/(τ^2)` where `τ = [O(1)] - [O(0)]`!),
+       - `k0_p1_tau_sq_zero_rel`: `[O(2)] - 2[O(1)] + [O(0)] = 0` in `K0GluedP1` (`([O(1)] - [O(0)])^2 = 0`)!
+    4. **Mandatory Soundness & Negative Controls (`NC-19b` Part 3)**:
+       - `k0_p1_tau_nonzero`: `[O(1)] - [O(0)] ≠ 0` in `K0GluedP1` (`c_1([O(1)] - [O(0)]) = 1 ≠ 0`),
+       - `k0_p1_o1_ne_o0`: `[O(1)] ≠ [O(0)]` in `K0GluedP1`!
+-/
+
+import Init.Data.List
+import AlgebraicGeometry.SyntheticTangentEtale
+import AlgebraicGeometry.FlatnessFppfDescent
+import HigherAlgebra.Triangulated
+
+namespace AlgebraicGeometry
+
+open HigherAlgebra
+open Combinatorics
+open GroupTheory
+
+-- ============================================================================
+-- 1. Set-Level Abelian Group Receptors `AbGroup1` & Cancellation Algebra
+-- ============================================================================
+
+@[sga "6.IV.2", stacks "0B0F", vol1 "chapter-16", vol2 "chapter-9", tag "EN_AG_F5_01" "Grothendieck K_0 Receptors and Euler-Poincare Invariance"]
+structure AbGroup1 where
+  carrier : Type
+  isSet : IsSetGrpd carrier
+  zero : carrier
+  add : carrier -> carrier -> carrier
+  neg : carrier -> carrier
+  addAssoc : forall (a b c : carrier), add (add a b) c = add a (add b c)
+  addComm : forall (a b : carrier), add a b = add b a
+  zeroAdd : forall (a : carrier), add zero a = a
+  addZero : forall (a : carrier), add a zero = a
+  addLeftNeg : forall (a : carrier), add (neg a) a = zero
+
+def abCar (G : AbGroup1) : Type := AbGroup1.carrier G
+def abZero (G : AbGroup1) : abCar G := AbGroup1.zero G
+def abAdd (G : AbGroup1) : abCar G -> abCar G -> abCar G := AbGroup1.add G
+def abNeg (G : AbGroup1) : abCar G -> abCar G := AbGroup1.neg G
+
+def abSub (G : AbGroup1) (a b : abCar G) : abCar G :=
+  abAdd G a (abNeg G b)
+
+theorem ab_add_right_neg (G : AbGroup1) (a : abCar G) :
+    abAdd G a (abNeg G a) = abZero G :=
+  calc
+    abAdd G a (abNeg G a) = abAdd G (abNeg G a) a := AbGroup1.addComm G a (abNeg G a)
+    _ = abZero G := AbGroup1.addLeftNeg G a
+
+theorem ab_cancel_self_eq_zero (G : AbGroup1) (x : abCar G) (h : x = abAdd G x x) :
+    x = abZero G :=
+  calc
+    x = abAdd G (abZero G) x := Eq.symm (AbGroup1.zeroAdd G x)
+    _ = abAdd G (abAdd G (abNeg G x) x) x :=
+        congrArg (fun (u : abCar G) => abAdd G u x) (Eq.symm (AbGroup1.addLeftNeg G x))
+    _ = abAdd G (abNeg G x) (abAdd G x x) := AbGroup1.addAssoc G (abNeg G x) x x
+    _ = abAdd G (abNeg G x) x := congrArg (abAdd G (abNeg G x)) (Eq.symm h)
+    _ = abZero G := AbGroup1.addLeftNeg G x
+
+theorem ab_eq_neg_of_add_zero (G : AbGroup1) (x y : abCar G) (h : abAdd G x y = abZero G) :
+    y = abNeg G x :=
+  calc
+    y = abAdd G (abZero G) y := Eq.symm (AbGroup1.zeroAdd G y)
+    _ = abAdd G (abAdd G (abNeg G x) x) y :=
+        congrArg (fun (u : abCar G) => abAdd G u y) (Eq.symm (AbGroup1.addLeftNeg G x))
+    _ = abAdd G (abNeg G x) (abAdd G x y) := AbGroup1.addAssoc G (abNeg G x) x y
+    _ = abAdd G (abNeg G x) (abZero G) := congrArg (abAdd G (abNeg G x)) h
+    _ = abNeg G x := AbGroup1.addZero G (abNeg G x)
+
+theorem ab_neg_involutive (G : AbGroup1) (x : abCar G) :
+    abNeg G (abNeg G x) = x :=
+  Eq.symm (ab_eq_neg_of_add_zero G (abNeg G x) x (AbGroup1.addLeftNeg G x))
+
+theorem ab_middle_four (G : AbGroup1) (a b c d : abCar G) :
+    abAdd G (abAdd G a b) (abAdd G c d) = abAdd G (abAdd G a c) (abAdd G b d) :=
+  calc
+    abAdd G (abAdd G a b) (abAdd G c d)
+      = abAdd G a (abAdd G b (abAdd G c d)) := AbGroup1.addAssoc G a b (abAdd G c d)
+    _ = abAdd G a (abAdd G (abAdd G b c) d) :=
+        congrArg (abAdd G a) (Eq.symm (AbGroup1.addAssoc G b c d))
+    _ = abAdd G a (abAdd G (abAdd G c b) d) :=
+        congrArg (fun (u : abCar G) => abAdd G a (abAdd G u d)) (AbGroup1.addComm G b c)
+    _ = abAdd G a (abAdd G c (abAdd G b d)) :=
+        congrArg (abAdd G a) (AbGroup1.addAssoc G c b d)
+    _ = abAdd G (abAdd G a c) (abAdd G b d) :=
+        Eq.symm (AbGroup1.addAssoc G a c (abAdd G b d))
+
+theorem ab_neg_add (G : AbGroup1) (a b : abCar G) :
+    abNeg G (abAdd G a b) = abAdd G (abNeg G a) (abNeg G b) :=
+  Eq.symm
+    (ab_eq_neg_of_add_zero G (abAdd G a b) (abAdd G (abNeg G a) (abNeg G b))
+      (calc
+        abAdd G (abAdd G a b) (abAdd G (abNeg G a) (abNeg G b))
+          = abAdd G (abAdd G a (abNeg G a)) (abAdd G b (abNeg G b)) :=
+            ab_middle_four G a b (abNeg G a) (abNeg G b)
+        _ = abAdd G (abZero G) (abAdd G b (abNeg G b)) :=
+            congrArg (fun (u : abCar G) => abAdd G u (abAdd G b (abNeg G b))) (ab_add_right_neg G a)
+        _ = abAdd G b (abNeg G b) := AbGroup1.zeroAdd G (abAdd G b (abNeg G b))
+        _ = abZero G := ab_add_right_neg G b))
+
+def commRingAdditiveAbGroup (R : SetCommRing1) : AbGroup1 :=
+  AbGroup1.mk
+    (scrCar R)
+    (scrSet R)
+    (crZero (scrRing R))
+    (crAdd (scrRing R))
+    (crNeg (scrRing R))
+    (AssocRing1.addAssoc (crRing (scrRing R)))
+    (AssocRing1.addComm (crRing (scrRing R)))
+    (AssocRing1.zeroAdd (crRing (scrRing R)))
+    (AssocRing1.addZero (crRing (scrRing R)))
+    (AssocRing1.addLeftNeg (crRing (scrRing R)))
+
+def IntAbGroup1 : AbGroup1 :=
+  commRingAdditiveAbGroup IntSetCommRing1
+
+def DirectSumAbGroup1 (G H : AbGroup1) : AbGroup1 :=
+  AbGroup1.mk
+    (Prod (abCar G) (abCar H))
+    (CategoryTheory.prod_isSet (abCar G) (abCar H) (AbGroup1.isSet G) (AbGroup1.isSet H))
+    (abZero G, abZero H)
+    (fun u v => (abAdd G u.fst v.fst, abAdd H u.snd v.snd))
+    (fun u => (abNeg G u.fst, abNeg H u.snd))
+    (fun u v w =>
+      alg_prod_eq (abCar G) (abCar H)
+        (abAdd G (abAdd G u.fst v.fst) w.fst, abAdd H (abAdd H u.snd v.snd) w.snd)
+        (abAdd G u.fst (abAdd G v.fst w.fst), abAdd H u.snd (abAdd H v.snd w.snd))
+        (AbGroup1.addAssoc G u.fst v.fst w.fst)
+        (AbGroup1.addAssoc H u.snd v.snd w.snd))
+    (fun u v =>
+      alg_prod_eq (abCar G) (abCar H)
+        (abAdd G u.fst v.fst, abAdd H u.snd v.snd)
+        (abAdd G v.fst u.fst, abAdd H v.snd u.snd)
+        (AbGroup1.addComm G u.fst v.fst)
+        (AbGroup1.addComm H u.snd v.snd))
+    (fun u =>
+      alg_prod_eq (abCar G) (abCar H)
+        (abAdd G (abZero G) u.fst, abAdd H (abZero H) u.snd)
+        u
+        (AbGroup1.zeroAdd G u.fst)
+        (AbGroup1.zeroAdd H u.snd))
+    (fun u =>
+      alg_prod_eq (abCar G) (abCar H)
+        (abAdd G u.fst (abZero G), abAdd H u.snd (abZero H))
+        u
+        (AbGroup1.addZero G u.fst)
+        (AbGroup1.addZero H u.snd))
+    (fun u =>
+      alg_prod_eq (abCar G) (abCar H)
+        (abAdd G (abNeg G u.fst) u.fst, abAdd H (abNeg H u.snd) u.snd)
+        (abZero G, abZero H)
+        (AbGroup1.addLeftNeg G u.fst)
+        (AbGroup1.addLeftNeg H u.snd))
+
+-- ============================================================================
+-- 2. Exact-Category `K_0`-Receptors & 3-Term Euler–Poincaré Invariance
+--    (`@[sga "6.IV.2"]`, `@[stacks "0B0F"]`)
+-- ============================================================================
+
+structure ExactSeqDatum1 where
+  Obj : Type
+  zeroObj : Obj
+  SES : Obj -> Obj -> Obj -> Type
+  sesZero : SES zeroObj zeroObj zeroObj
+
+structure ExactK0Receptor1 (E : ExactSeqDatum1) (G : AbGroup1) where
+  cls : ExactSeqDatum1.Obj E -> abCar G
+  sesAdd :
+    forall (A B C : ExactSeqDatum1.Obj E),
+      ExactSeqDatum1.SES E A B C -> cls B = abAdd G (cls A) (cls C)
+
+/-- **`[0] = 0` in Any Exact `K_0`-Receptor (`exactK0_zero`, `0` axioms!)**! -/
+@[sga "6.IV.2", stacks "0B0F", vol1 "chapter-16", vol2 "chapter-9"]
+theorem exactK0_zero
+    (E : ExactSeqDatum1)
+    (G : AbGroup1)
+    (R : ExactK0Receptor1 E G) :
+    @ExactK0Receptor1.cls E G R (ExactSeqDatum1.zeroObj E) = abZero G :=
+  ab_cancel_self_eq_zero G
+    (@ExactK0Receptor1.cls E G R (ExactSeqDatum1.zeroObj E))
+    (@ExactK0Receptor1.sesAdd E G R
+      (ExactSeqDatum1.zeroObj E)
+      (ExactSeqDatum1.zeroObj E)
+      (ExactSeqDatum1.zeroObj E)
+      (ExactSeqDatum1.sesZero E))
+
+/-- **Bounded 3-Term Cochain Complex Euler–Poincaré Theorem (`euler_poincare_three_term`, `0` axioms!)**:
+    Given `0 -> C^0 --d^0--> C^1 --d^1--> C^2 -> 0` with short exact sequences:
+      `0 -> H^0 -> C^0 -> B^1 -> 0`,
+      `0 -> Z^1 -> C^1 -> B^2 -> 0`,
+      `0 -> B^1 -> Z^1 -> H^1 -> 0`,
+      `0 -> B^2 -> C^2 -> H^2 -> 0`,
+    the alternating `K_0` Euler characteristic `[C^0] - [C^1] + [C^2]` equals `[H^0] - [H^1] + [H^2]`! -/
+@[sga "6.IV.2", stacks "0B0F", vol1 "chapter-16", vol2 "chapter-9"]
+theorem euler_poincare_three_term
+    (E : ExactSeqDatum1)
+    (G : AbGroup1)
+    (R : ExactK0Receptor1 E G)
+    (C0 C1 C2 Z1 B1 B2 H0 H1 H2 : ExactSeqDatum1.Obj E)
+    (s0 : ExactSeqDatum1.SES E H0 C0 B1)
+    (s1 : ExactSeqDatum1.SES E Z1 C1 B2)
+    (sZ1 : ExactSeqDatum1.SES E B1 Z1 H1)
+    (s2 : ExactSeqDatum1.SES E B2 C2 H2) :
+    abAdd G (abSub G (@ExactK0Receptor1.cls E G R C0) (@ExactK0Receptor1.cls E G R C1))
+            (@ExactK0Receptor1.cls E G R C2) =
+    abAdd G (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+            (@ExactK0Receptor1.cls E G R H2) :=
+  calc
+    abAdd G (abSub G (@ExactK0Receptor1.cls E G R C0) (@ExactK0Receptor1.cls E G R C1))
+            (@ExactK0Receptor1.cls E G R C2)
+      = abAdd G
+          (abAdd G
+            (abAdd G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R B1))
+            (abNeg G (abAdd G (@ExactK0Receptor1.cls E G R Z1) (@ExactK0Receptor1.cls E G R B2))))
+          (abAdd G (@ExactK0Receptor1.cls E G R B2) (@ExactK0Receptor1.cls E G R H2)) :=
+        congrArg
+          (fun (p : Prod (abCar G) (Prod (abCar G) (abCar G))) =>
+            abAdd G (abAdd G p.fst (abNeg G p.snd.fst)) p.snd.snd)
+          (alg_prod_eq (abCar G) (Prod (abCar G) (abCar G))
+            (@ExactK0Receptor1.cls E G R C0,
+             (@ExactK0Receptor1.cls E G R C1, @ExactK0Receptor1.cls E G R C2))
+            (abAdd G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R B1),
+             (abAdd G (@ExactK0Receptor1.cls E G R Z1) (@ExactK0Receptor1.cls E G R B2),
+              abAdd G (@ExactK0Receptor1.cls E G R B2) (@ExactK0Receptor1.cls E G R H2)))
+            (@ExactK0Receptor1.sesAdd E G R H0 C0 B1 s0)
+            (alg_prod_eq (abCar G) (abCar G)
+              (@ExactK0Receptor1.cls E G R C1, @ExactK0Receptor1.cls E G R C2)
+              (abAdd G (@ExactK0Receptor1.cls E G R Z1) (@ExactK0Receptor1.cls E G R B2),
+               abAdd G (@ExactK0Receptor1.cls E G R B2) (@ExactK0Receptor1.cls E G R H2))
+              (@ExactK0Receptor1.sesAdd E G R Z1 C1 B2 s1)
+              (@ExactK0Receptor1.sesAdd E G R B2 C2 H2 s2)))
+    _ = abAdd G
+          (abAdd G
+            (abAdd G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R B1))
+            (abNeg G
+              (abAdd G
+                (abAdd G (@ExactK0Receptor1.cls E G R B1) (@ExactK0Receptor1.cls E G R H1))
+                (@ExactK0Receptor1.cls E G R B2))))
+          (abAdd G (@ExactK0Receptor1.cls E G R B2) (@ExactK0Receptor1.cls E G R H2)) :=
+        congrArg
+          (fun (u : abCar G) =>
+            abAdd G
+              (abAdd G
+                (abAdd G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R B1))
+                (abNeg G (abAdd G u (@ExactK0Receptor1.cls E G R B2))))
+              (abAdd G (@ExactK0Receptor1.cls E G R B2) (@ExactK0Receptor1.cls E G R H2)))
+          (@ExactK0Receptor1.sesAdd E G R B1 Z1 H1 sZ1)
+    _ = abAdd G
+          (abAdd G
+            (abAdd G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R B1))
+            (abAdd G
+              (abAdd G
+                (abNeg G (@ExactK0Receptor1.cls E G R B1))
+                (abNeg G (@ExactK0Receptor1.cls E G R H1)))
+              (abNeg G (@ExactK0Receptor1.cls E G R B2))))
+          (abAdd G (@ExactK0Receptor1.cls E G R B2) (@ExactK0Receptor1.cls E G R H2)) :=
+        congrArg
+          (fun (u : abCar G) =>
+            abAdd G
+              (abAdd G (abAdd G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R B1)) u)
+              (abAdd G (@ExactK0Receptor1.cls E G R B2) (@ExactK0Receptor1.cls E G R H2)))
+          (calc
+            abNeg G
+                (abAdd G
+                  (abAdd G (@ExactK0Receptor1.cls E G R B1) (@ExactK0Receptor1.cls E G R H1))
+                  (@ExactK0Receptor1.cls E G R B2))
+              = abAdd G
+                  (abNeg G (abAdd G (@ExactK0Receptor1.cls E G R B1) (@ExactK0Receptor1.cls E G R H1)))
+                  (abNeg G (@ExactK0Receptor1.cls E G R B2)) :=
+                ab_neg_add G
+                  (abAdd G (@ExactK0Receptor1.cls E G R B1) (@ExactK0Receptor1.cls E G R H1))
+                  (@ExactK0Receptor1.cls E G R B2)
+            _ = abAdd G
+                  (abAdd G
+                    (abNeg G (@ExactK0Receptor1.cls E G R B1))
+                    (abNeg G (@ExactK0Receptor1.cls E G R H1)))
+                  (abNeg G (@ExactK0Receptor1.cls E G R B2)) :=
+                congrArg (fun (v : abCar G) => abAdd G v (abNeg G (@ExactK0Receptor1.cls E G R B2)))
+                  (ab_neg_add G (@ExactK0Receptor1.cls E G R B1) (@ExactK0Receptor1.cls E G R H1)))
+    _ = abAdd G
+          (abAdd G
+            (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+            (abNeg G (@ExactK0Receptor1.cls E G R B2)))
+          (abAdd G (@ExactK0Receptor1.cls E G R B2) (@ExactK0Receptor1.cls E G R H2)) :=
+        congrArg
+          (fun (u : abCar G) =>
+            abAdd G u (abAdd G (@ExactK0Receptor1.cls E G R B2) (@ExactK0Receptor1.cls E G R H2)))
+          (calc
+            abAdd G
+                (abAdd G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R B1))
+                (abAdd G
+                  (abAdd G
+                    (abNeg G (@ExactK0Receptor1.cls E G R B1))
+                    (abNeg G (@ExactK0Receptor1.cls E G R H1)))
+                  (abNeg G (@ExactK0Receptor1.cls E G R B2)))
+              = abAdd G
+                  (abAdd G
+                    (abAdd G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R B1))
+                    (abAdd G
+                      (abNeg G (@ExactK0Receptor1.cls E G R B1))
+                      (abNeg G (@ExactK0Receptor1.cls E G R H1))))
+                  (abNeg G (@ExactK0Receptor1.cls E G R B2)) :=
+                Eq.symm
+                  (AbGroup1.addAssoc G
+                    (abAdd G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R B1))
+                    (abAdd G
+                      (abNeg G (@ExactK0Receptor1.cls E G R B1))
+                      (abNeg G (@ExactK0Receptor1.cls E G R H1)))
+                    (abNeg G (@ExactK0Receptor1.cls E G R B2)))
+            _ = abAdd G
+                  (abAdd G
+                    (abAdd G (@ExactK0Receptor1.cls E G R H0) (abNeg G (@ExactK0Receptor1.cls E G R B1)))
+                    (abAdd G (@ExactK0Receptor1.cls E G R B1) (abNeg G (@ExactK0Receptor1.cls E G R H1))))
+                  (abNeg G (@ExactK0Receptor1.cls E G R B2)) :=
+                congrArg (fun (w : abCar G) => abAdd G w (abNeg G (@ExactK0Receptor1.cls E G R B2)))
+                  (ab_middle_four G
+                    (@ExactK0Receptor1.cls E G R H0)
+                    (@ExactK0Receptor1.cls E G R B1)
+                    (abNeg G (@ExactK0Receptor1.cls E G R B1))
+                    (abNeg G (@ExactK0Receptor1.cls E G R H1)))
+            _ = abAdd G
+                  (abAdd G
+                    (abAdd G (@ExactK0Receptor1.cls E G R H0) (abNeg G (@ExactK0Receptor1.cls E G R B1)))
+                    (abAdd G (abNeg G (@ExactK0Receptor1.cls E G R H1)) (@ExactK0Receptor1.cls E G R B1)))
+                  (abNeg G (@ExactK0Receptor1.cls E G R B2)) :=
+                congrArg
+                  (fun (w : abCar G) =>
+                    abAdd G
+                      (abAdd G
+                        (abAdd G (@ExactK0Receptor1.cls E G R H0) (abNeg G (@ExactK0Receptor1.cls E G R B1)))
+                        w)
+                      (abNeg G (@ExactK0Receptor1.cls E G R B2)))
+                  (AbGroup1.addComm G
+                    (@ExactK0Receptor1.cls E G R B1)
+                    (abNeg G (@ExactK0Receptor1.cls E G R H1)))
+            _ = abAdd G
+                  (abAdd G
+                    (abAdd G (@ExactK0Receptor1.cls E G R H0) (abNeg G (@ExactK0Receptor1.cls E G R H1)))
+                    (abAdd G (abNeg G (@ExactK0Receptor1.cls E G R B1)) (@ExactK0Receptor1.cls E G R B1)))
+                  (abNeg G (@ExactK0Receptor1.cls E G R B2)) :=
+                congrArg (fun (w : abCar G) => abAdd G w (abNeg G (@ExactK0Receptor1.cls E G R B2)))
+                  (ab_middle_four G
+                    (@ExactK0Receptor1.cls E G R H0)
+                    (abNeg G (@ExactK0Receptor1.cls E G R B1))
+                    (abNeg G (@ExactK0Receptor1.cls E G R H1))
+                    (@ExactK0Receptor1.cls E G R B1))
+            _ = abAdd G
+                  (abAdd G
+                    (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+                    (abZero G))
+                  (abNeg G (@ExactK0Receptor1.cls E G R B2)) :=
+                congrArg
+                  (fun (z : abCar G) =>
+                    abAdd G
+                      (abAdd G (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1)) z)
+                      (abNeg G (@ExactK0Receptor1.cls E G R B2)))
+                  (AbGroup1.addLeftNeg G (@ExactK0Receptor1.cls E G R B1))
+            _ = abAdd G
+                  (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+                  (abNeg G (@ExactK0Receptor1.cls E G R B2)) :=
+                congrArg (fun (z : abCar G) => abAdd G z (abNeg G (@ExactK0Receptor1.cls E G R B2)))
+                  (AbGroup1.addZero G (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))))
+    _ = abAdd G
+          (abAdd G
+            (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+            (@ExactK0Receptor1.cls E G R H2))
+          (abAdd G (abNeg G (@ExactK0Receptor1.cls E G R B2)) (@ExactK0Receptor1.cls E G R B2)) :=
+        calc
+          abAdd G
+              (abAdd G
+                (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+                (abNeg G (@ExactK0Receptor1.cls E G R B2)))
+              (abAdd G (@ExactK0Receptor1.cls E G R B2) (@ExactK0Receptor1.cls E G R H2))
+            = abAdd G
+                (abAdd G
+                  (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+                  (@ExactK0Receptor1.cls E G R B2))
+                (abAdd G (abNeg G (@ExactK0Receptor1.cls E G R B2)) (@ExactK0Receptor1.cls E G R H2)) :=
+              ab_middle_four G
+                (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+                (abNeg G (@ExactK0Receptor1.cls E G R B2))
+                (@ExactK0Receptor1.cls E G R B2)
+                (@ExactK0Receptor1.cls E G R H2)
+          _ = abAdd G
+                (abAdd G
+                  (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+                  (@ExactK0Receptor1.cls E G R B2))
+                (abAdd G (@ExactK0Receptor1.cls E G R H2) (abNeg G (@ExactK0Receptor1.cls E G R B2))) :=
+              congrArg
+                (abAdd G
+                  (abAdd G
+                    (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+                    (@ExactK0Receptor1.cls E G R B2)))
+                (AbGroup1.addComm G (abNeg G (@ExactK0Receptor1.cls E G R B2)) (@ExactK0Receptor1.cls E G R H2))
+          _ = abAdd G
+                (abAdd G
+                  (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+                  (@ExactK0Receptor1.cls E G R H2))
+                (abAdd G (@ExactK0Receptor1.cls E G R B2) (abNeg G (@ExactK0Receptor1.cls E G R B2))) :=
+              ab_middle_four G
+                (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+                (@ExactK0Receptor1.cls E G R B2)
+                (@ExactK0Receptor1.cls E G R H2)
+                (abNeg G (@ExactK0Receptor1.cls E G R B2))
+          _ = abAdd G
+                (abAdd G
+                  (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+                  (@ExactK0Receptor1.cls E G R H2))
+                (abAdd G (abNeg G (@ExactK0Receptor1.cls E G R B2)) (@ExactK0Receptor1.cls E G R B2)) :=
+              congrArg
+                (abAdd G
+                  (abAdd G
+                    (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+                    (@ExactK0Receptor1.cls E G R H2)))
+                (AbGroup1.addComm G (@ExactK0Receptor1.cls E G R B2) (abNeg G (@ExactK0Receptor1.cls E G R B2)))
+    _ = abAdd G
+          (abAdd G
+            (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+            (@ExactK0Receptor1.cls E G R H2))
+          (abZero G) :=
+        congrArg
+          (abAdd G
+            (abAdd G
+              (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+              (@ExactK0Receptor1.cls E G R H2)))
+          (AbGroup1.addLeftNeg G (@ExactK0Receptor1.cls E G R B2))
+    _ = abAdd G (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+                (@ExactK0Receptor1.cls E G R H2) :=
+        AbGroup1.addZero G
+          (abAdd G
+            (abSub G (@ExactK0Receptor1.cls E G R H0) (@ExactK0Receptor1.cls E G R H1))
+            (@ExactK0Receptor1.cls E G R H2))
+
+-- ============================================================================
+-- 3. Grothendieck `K_0` of Verdier `TriangulatedCat` & Synthetic `StableCat`
+--    (`@[ha "1.2.2.4"]`, `@[kerodon "017R"]`, `@[vol1 "chapter-16"]`)
+-- ============================================================================
+
+@[ha "1.2.2.4", kerodon "017R", sga "6.IV.2", vol1 "chapter-16", tag "EN_HA_F5_02" "Grothendieck K_0 of Stable and Triangulated Categories"]
+structure TriangulatedK0Receptor (TC : TriangulatedCat) (G : AbGroup1) where
+  cls : preObj (TriangulatedCat.pre TC) -> abCar G
+  distAdd :
+    forall (X Y Z : preObj (TriangulatedCat.pre TC))
+      (f : preHom (TriangulatedCat.pre TC) X Y)
+      (g : preHom (TriangulatedCat.pre TC) Y Z)
+      (h : preHom (TriangulatedCat.pre TC) Z (TriangulatedCat.shiftObj TC X)),
+      TriangulatedCat.DistTri TC X Y Z f g h ->
+        cls Y = abAdd G (cls X) (cls Z)
+
+/-- **`[0] = 0` in Any `TriangulatedK0Receptor` (`triangulatedK0_zero`, `0` axioms!)**:
+    Derived directly from Verdier `TR1` (`tr1Identity zeroObj : DistTri 0 0 0 id 0 0`)! -/
+@[ha "1.2.2.4", kerodon "017R", vol1 "chapter-16"]
+theorem triangulatedK0_zero
+    (TC : TriangulatedCat)
+    (G : AbGroup1)
+    (R : TriangulatedK0Receptor TC G) :
+    @TriangulatedK0Receptor.cls TC G R (TriangulatedCat.zeroObj TC) = abZero G :=
+  ab_cancel_self_eq_zero G
+    (@TriangulatedK0Receptor.cls TC G R (TriangulatedCat.zeroObj TC))
+    (@TriangulatedK0Receptor.distAdd TC G R
+      (TriangulatedCat.zeroObj TC)
+      (TriangulatedCat.zeroObj TC)
+      (TriangulatedCat.zeroObj TC)
+      (cat1Id (preCat (TriangulatedCat.pre TC)) (TriangulatedCat.zeroObj TC))
+      (preZeroMor (TriangulatedCat.pre TC) (TriangulatedCat.zeroObj TC) (TriangulatedCat.zeroObj TC))
+      (preZeroMor (TriangulatedCat.pre TC) (TriangulatedCat.zeroObj TC)
+        (TriangulatedCat.shiftObj TC (TriangulatedCat.zeroObj TC)))
+      (TriangulatedCat.tr1Identity TC (TriangulatedCat.zeroObj TC)))
+
+/-- **Suspension Negates `K_0` Classes (`triangulatedK0_shift_neg : [X[1]] = -[X]`, `0` axioms!)**:
+    Rotating `TR1`'s `X --id--> X -> 0 -> X[1]` via `TR2` gives `X -> 0 -> X[1] -> X[1]`,
+    whence `[X] + [X[1]] = [0] = 0`, so `[X[1]] = -[X]`! -/
+@[ha "1.2.2.4", kerodon "017R", sga "6.IV.2", vol1 "chapter-16"]
+theorem triangulatedK0_shift_neg
+    (TC : TriangulatedCat)
+    (G : AbGroup1)
+    (R : TriangulatedK0Receptor TC G)
+    (X : preObj (TriangulatedCat.pre TC)) :
+    @TriangulatedK0Receptor.cls TC G R (TriangulatedCat.shiftObj TC X) =
+      abNeg G (@TriangulatedK0Receptor.cls TC G R X) :=
+  ab_eq_neg_of_add_zero G
+    (@TriangulatedK0Receptor.cls TC G R X)
+    (@TriangulatedK0Receptor.cls TC G R (TriangulatedCat.shiftObj TC X))
+    (calc
+      abAdd G
+          (@TriangulatedK0Receptor.cls TC G R X)
+          (@TriangulatedK0Receptor.cls TC G R (TriangulatedCat.shiftObj TC X))
+        = @TriangulatedK0Receptor.cls TC G R (TriangulatedCat.zeroObj TC) :=
+          Eq.symm
+            (@TriangulatedK0Receptor.distAdd TC G R
+              X
+              (TriangulatedCat.zeroObj TC)
+              (TriangulatedCat.shiftObj TC X)
+              (preZeroMor (TriangulatedCat.pre TC) X (TriangulatedCat.zeroObj TC))
+              (preZeroMor (TriangulatedCat.pre TC) (TriangulatedCat.zeroObj TC) (TriangulatedCat.shiftObj TC X))
+              (preNegMor (TriangulatedCat.pre TC)
+                (TriangulatedCat.shiftObj TC X)
+                (TriangulatedCat.shiftObj TC X)
+                (TriangulatedCat.shiftMor TC X X (cat1Id (preCat (TriangulatedCat.pre TC)) X)))
+              (TriangulatedCat.tr2Rotate TC
+                X X (TriangulatedCat.zeroObj TC)
+                (cat1Id (preCat (TriangulatedCat.pre TC)) X)
+                (preZeroMor (TriangulatedCat.pre TC) X (TriangulatedCat.zeroObj TC))
+                (preZeroMor (TriangulatedCat.pre TC) (TriangulatedCat.zeroObj TC) (TriangulatedCat.shiftObj TC X))
+                (TriangulatedCat.tr1Identity TC X)))
+      _ = abZero G := triangulatedK0_zero TC G R)
+
+/-- **Double Shift Periodicity (`triangulatedK0_double_shift : [(X[1])[1]] = [X]`, `0` axioms!)**! -/
+theorem triangulatedK0_double_shift
+    (TC : TriangulatedCat)
+    (G : AbGroup1)
+    (R : TriangulatedK0Receptor TC G)
+    (X : preObj (TriangulatedCat.pre TC)) :
+    @TriangulatedK0Receptor.cls TC G R (TriangulatedCat.shiftObj TC (TriangulatedCat.shiftObj TC X)) =
+      @TriangulatedK0Receptor.cls TC G R X :=
+  calc
+    @TriangulatedK0Receptor.cls TC G R (TriangulatedCat.shiftObj TC (TriangulatedCat.shiftObj TC X))
+      = abNeg G (@TriangulatedK0Receptor.cls TC G R (TriangulatedCat.shiftObj TC X)) :=
+        triangulatedK0_shift_neg TC G R (TriangulatedCat.shiftObj TC X)
+    _ = abNeg G (abNeg G (@TriangulatedK0Receptor.cls TC G R X)) :=
+        congrArg (abNeg G) (triangulatedK0_shift_neg TC G R X)
+    _ = @TriangulatedK0Receptor.cls TC G R X :=
+        ab_neg_involutive G (@TriangulatedK0Receptor.cls TC G R X)
+
+/-- Synthetic `StableExt.StableCat` `K_0`-receptor (`[triY T] = [triX T] + [triZ T]`). -/
+structure StableK0Receptor (C : StableExt.StableCat) (G : AbGroup1) where
+  cls : stObj C -> abCar G
+  zeroCls : cls (stZeroObj C) = abZero G
+  triAdd : forall (T : StableExt.ExactTriangle C), cls (triY C T) = abAdd G (cls (triX C T)) (cls (triZ C T))
+
+theorem stableK0_susp_neg
+    (C : StableExt.StableCat)
+    (Rot : TriangleRotationData C)
+    (G : AbGroup1)
+    (R : StableK0Receptor C G)
+    (T : StableExt.ExactTriangle C)
+    (hZeroMid : triZ C T = stZeroObj C)
+    (hIdXY : triY C T = triX C T) :
+    @StableK0Receptor.cls C G R (stSusp C (triX C T)) =
+      abNeg G (@StableK0Receptor.cls C G R (triX C T)) :=
+  ab_eq_neg_of_add_zero G
+    (@StableK0Receptor.cls C G R (triX C T))
+    (@StableK0Receptor.cls C G R (stSusp C (triX C T)))
+    (calc
+      abAdd G
+          (@StableK0Receptor.cls C G R (triX C T))
+          (@StableK0Receptor.cls C G R (stSusp C (triX C T)))
+        = abAdd G
+            (@StableK0Receptor.cls C G R (triY C T))
+            (@StableK0Receptor.cls C G R (stSusp C (triX C T))) :=
+          congrArg
+            (fun (u : stObj C) =>
+              abAdd G (@StableK0Receptor.cls C G R u) (@StableK0Receptor.cls C G R (stSusp C (triX C T))))
+            (Eq.symm hIdXY)
+      _ = abAdd G
+            (@StableK0Receptor.cls C G R (triX C (@TriangleRotationData.rotateForward C Rot T)))
+            (@StableK0Receptor.cls C G R (triZ C (@TriangleRotationData.rotateForward C Rot T))) :=
+          congrArg (fun (p : Prod (abCar G) (abCar G)) => abAdd G p.fst p.snd)
+            (alg_prod_eq (abCar G) (abCar G)
+              (@StableK0Receptor.cls C G R (triY C T),
+               @StableK0Receptor.cls C G R (stSusp C (triX C T)))
+              (@StableK0Receptor.cls C G R (triX C (@TriangleRotationData.rotateForward C Rot T)),
+               @StableK0Receptor.cls C G R (triZ C (@TriangleRotationData.rotateForward C Rot T)))
+              (congrArg (@StableK0Receptor.cls C G R) (Eq.symm (@TriangleRotationData.forwardX C Rot T)))
+              (congrArg (@StableK0Receptor.cls C G R) (Eq.symm (@TriangleRotationData.forwardZ C Rot T))))
+      _ = @StableK0Receptor.cls C G R (triY C (@TriangleRotationData.rotateForward C Rot T)) :=
+          Eq.symm (@StableK0Receptor.triAdd C G R (@TriangleRotationData.rotateForward C Rot T))
+      _ = @StableK0Receptor.cls C G R (triZ C T) :=
+          congrArg (@StableK0Receptor.cls C G R) (@TriangleRotationData.forwardY C Rot T)
+      _ = @StableK0Receptor.cls C G R (stZeroObj C) :=
+          congrArg (@StableK0Receptor.cls C G R) hZeroMid
+      _ = abZero G := @StableK0Receptor.zeroCls C G R)
+
+-- ============================================================================
+-- 4. Genuine Quotient Construction of `K_0^{glued}(P^1_R)` Modulo Twisted Euler
+--    Exact Sequences & `(rk, c_1) : K_0^{glued}(P^1_R) ≃ Z ⊕ Z`
+--    (`@[sga "6.IV.2"]`, `@[ega "IV.16.4"]`, `@[stacks "0B0F"]`, `@[vol2 "chapter-9"]`)
+-- ============================================================================
+
+def k0IntZero : Int := Int.ofNat 0
+def k0IntOne : Int := Int.ofNat 1
+def k0IntTwo : Int := Int.ofNat 2
+def k0IntSub (a b : Int) : Int := f3IntAdd a (Int.neg b)
+
+theorem f5_int_mul_neg_right (a b : Int) :
+    f3IntMul a (Int.neg b) = Int.neg (f3IntMul a b) :=
+  calc
+    f3IntMul a (Int.neg b) = f3IntMul (Int.neg b) a := f3IntMul_comm a (Int.neg b)
+    _ = Int.neg (f3IntMul b a) := f3IntMul_neg_left b a
+    _ = Int.neg (f3IntMul a b) := congrArg Int.neg (f3IntMul_comm b a)
+
+theorem f5_int_two_mul (m : Int) :
+    f3IntMul k0IntTwo m = f3IntAdd m m :=
+  f3Int_mul2_eq_double m
+
+theorem f5_int_two_sub_self (m : Int) :
+    f3IntAdd (f3IntMul k0IntTwo m) (Int.neg m) = m :=
+  calc
+    f3IntAdd (f3IntMul k0IntTwo m) (Int.neg m)
+      = f3IntAdd (f3IntAdd m m) (Int.neg m) :=
+        congrArg (fun (u : Int) => f3IntAdd u (Int.neg m)) (f5_int_two_mul m)
+    _ = f3IntAdd m (f3IntAdd m (Int.neg m)) := f3IntAdd_assoc m m (Int.neg m)
+    _ = f3IntAdd m k0IntZero := congrArg (f3IntAdd m) (f3IntAdd_neg_right m)
+    _ = m := f3IntAdd_zero_right m
+
+/-- Formal `Z`-linear combination `∑_i m_i [O_{P^1}(n_i)]` of twisted line bundles on `P^1_R`. -/
+def K0P1Gen : Type := List (Prod Int Int)
+
+def k0Append (xs ys : K0P1Gen) : K0P1Gen := by
+  induction xs with
+  | nil => exact ys
+  | cons h _ ih => exact h :: ih
+
+def k0GenRank (xs : K0P1Gen) : Int := by
+  induction xs with
+  | nil => exact k0IntZero
+  | cons h _ ih => exact f3IntAdd h.fst ih
+
+def k0GenChern (xs : K0P1Gen) : Int := by
+  induction xs with
+  | nil => exact k0IntZero
+  | cons h _ ih => exact f3IntAdd (f3IntMul h.fst h.snd) ih
+
+def k0GenRankChern (xs : K0P1Gen) : Prod Int Int :=
+  (k0GenRank xs, k0GenChern xs)
+
+theorem k0GenRank_append (xs ys : K0P1Gen) :
+    k0GenRank (k0Append xs ys) = f3IntAdd (k0GenRank xs) (k0GenRank ys) := by
+  induction xs with
+  | nil => exact Eq.symm (f3IntAdd_zero_left (k0GenRank ys))
+  | cons h t ih =>
+    exact
+      calc
+        f3IntAdd h.fst (k0GenRank (k0Append t ys))
+          = f3IntAdd h.fst (f3IntAdd (k0GenRank t) (k0GenRank ys)) := congrArg (f3IntAdd h.fst) ih
+        _ = f3IntAdd (f3IntAdd h.fst (k0GenRank t)) (k0GenRank ys) :=
+            Eq.symm (f3IntAdd_assoc h.fst (k0GenRank t) (k0GenRank ys))
+
+theorem k0GenChern_append (xs ys : K0P1Gen) :
+    k0GenChern (k0Append xs ys) = f3IntAdd (k0GenChern xs) (k0GenChern ys) := by
+  induction xs with
+  | nil => exact Eq.symm (f3IntAdd_zero_left (k0GenChern ys))
+  | cons h t ih =>
+    exact
+      calc
+        f3IntAdd (f3IntMul h.fst h.snd) (k0GenChern (k0Append t ys))
+          = f3IntAdd (f3IntMul h.fst h.snd) (f3IntAdd (k0GenChern t) (k0GenChern ys)) :=
+            congrArg (f3IntAdd (f3IntMul h.fst h.snd)) ih
+        _ = f3IntAdd (f3IntAdd (f3IntMul h.fst h.snd) (k0GenChern t)) (k0GenChern ys) :=
+            Eq.symm (f3IntAdd_assoc (f3IntMul h.fst h.snd) (k0GenChern t) (k0GenChern ys))
+
+/-- Elementary `K_0` + Twisted-Euler relation steps (`0` rank/`c_1` baked in!):
+    - `inl n`: `0 · [O(n)] ~ 0`
+    - `inr (inl (m1, (m2, n)))`: `(m1 + m2)[O(n)] ~ m1[O(n)] + m2[O(n)]`
+    - `inr (inr (inl (u, v)))`: `u + v ~ v + u`
+    - `inr (inr (inr (inl (m, n))))`: Twisted Euler `m[O(n+2)] ~ 2m[O(n+1)] - m[O(n)]`
+    - `inr (inr (inr (inr (m, n))))`: Twisted Euler `m[O(n)] ~ 2m[O(n+1)] - m[O(n+2)]`! -/
+def K0CoreStep : Type :=
+  Sum Int
+    (Sum (Prod Int (Prod Int Int))
+      (Sum (Prod (Prod Int Int) (Prod Int Int))
+        (Sum (Prod Int Int) (Prod Int Int))))
+
+def k0CoreLhs (s : K0CoreStep) : K0P1Gen := by
+  cases s with
+  | inl n => exact [(k0IntZero, n)]
+  | inr s1 =>
+    cases s1 with
+    | inl t => exact [(f3IntAdd t.fst t.snd.fst, t.snd.snd)]
+    | inr s2 =>
+      cases s2 with
+      | inl uv => exact [uv.fst, uv.snd]
+      | inr s3 =>
+        cases s3 with
+        | inl mn => exact [(mn.fst, f3IntAdd mn.snd k0IntTwo)]
+        | inr mn => exact [(mn.fst, mn.snd)]
+
+def k0CoreRhs (s : K0CoreStep) : K0P1Gen := by
+  cases s with
+  | inl _ => exact []
+  | inr s1 =>
+    cases s1 with
+    | inl t => exact [(t.fst, t.snd.snd), (t.snd.fst, t.snd.snd)]
+    | inr s2 =>
+      cases s2 with
+      | inl uv => exact [uv.snd, uv.fst]
+      | inr s3 =>
+        cases s3 with
+        | inl mn =>
+          exact [(f3IntMul k0IntTwo mn.fst, f3IntAdd mn.snd k0IntOne), (Int.neg mn.fst, mn.snd)]
+        | inr mn =>
+          exact [(f3IntMul k0IntTwo mn.fst, f3IntAdd mn.snd k0IntOne),
+                 (Int.neg mn.fst, f3IntAdd mn.snd k0IntTwo)]
+
+/-- Contextual `K_0` relation `pre ++ lhs ++ sfx ~ pre ++ rhs ++ sfx`. -/
+def K0P1Rel : Type :=
+  Prod K0P1Gen (Prod K0CoreStep K0P1Gen)
+
+def k0P1RelLeft (r : K0P1Rel) : K0P1Gen :=
+  k0Append r.fst (k0Append (k0CoreLhs r.snd.fst) r.snd.snd)
+
+def k0P1RelRight (r : K0P1Rel) : K0P1Gen :=
+  k0Append r.fst (k0Append (k0CoreRhs r.snd.fst) r.snd.snd)
+
+/-- **Genuine Glued Grothendieck Group `K0GluedP1 := K_0^{glued}(P^1_R)` (`0` axioms!)**! -/
+@[sga "6.IV.2", ega "IV.16.4", stacks "0B0F", vol2 "chapter-9", tag "EN_AG_F5_03" "Projective Line K_0(P^1_R) ≃ Z ⊕ Z and First Chern Character"]
+def K0GluedP1 : Type :=
+  AlgCoeqSet K0P1Rel K0P1Gen k0P1RelLeft k0P1RelRight
+
+def k0P1Proj (xs : K0P1Gen) : K0GluedP1 :=
+  algCoeqProj K0P1Rel K0P1Gen k0P1RelLeft k0P1RelRight xs
+
+theorem k0GluedP1_isSet : IsSetGrpd K0GluedP1 :=
+  Trunc0.isSet (AlgCoeqGrpd K0P1Rel K0P1Gen k0P1RelLeft k0P1RelRight)
+
+/-- Class `[O_{P^1}(n)] ∈ K_0^{glued}(P^1_R)` of the `n`-twisted Serre line bundle. -/
+def k0LineClass (n : Int) : K0GluedP1 :=
+  k0P1Proj [(k0IntOne, n)]
+
+/-- Canonical `{[O(0)], [O(1)]}` basis representative `(rk - c_1)[O(0)] + c_1[O(1)]`. -/
+def k0BasisGen (rc : Prod Int Int) : K0P1Gen :=
+  [(k0IntSub rc.fst rc.snd, k0IntZero), (rc.snd, k0IntOne)]
+
+def k0FromRankChern (rc : Prod Int Int) : K0GluedP1 :=
+  k0P1Proj (k0BasisGen rc)
+
+theorem k0GenRank_basis (rc : Prod Int Int) :
+    k0GenRank (k0BasisGen rc) = rc.fst :=
+  calc
+    f3IntAdd (f3IntAdd rc.fst (Int.neg rc.snd)) (f3IntAdd rc.snd k0IntZero)
+      = f3IntAdd (f3IntAdd rc.fst (Int.neg rc.snd)) rc.snd :=
+        congrArg (f3IntAdd (f3IntAdd rc.fst (Int.neg rc.snd))) (f3IntAdd_zero_right rc.snd)
+    _ = f3IntAdd rc.fst (f3IntAdd (Int.neg rc.snd) rc.snd) :=
+        f3IntAdd_assoc rc.fst (Int.neg rc.snd) rc.snd
+    _ = f3IntAdd rc.fst k0IntZero :=
+        congrArg (f3IntAdd rc.fst) (f3IntAdd_neg_left rc.snd)
+    _ = rc.fst := f3IntAdd_zero_right rc.fst
+
+theorem k0GenChern_basis (rc : Prod Int Int) :
+    k0GenChern (k0BasisGen rc) = rc.snd :=
+  calc
+    f3IntAdd
+        (f3IntMul (k0IntSub rc.fst rc.snd) k0IntZero)
+        (f3IntAdd (f3IntMul rc.snd k0IntOne) k0IntZero)
+      = f3IntAdd k0IntZero (f3IntAdd (f3IntMul rc.snd k0IntOne) k0IntZero) :=
+        congrArg (fun (u : Int) => f3IntAdd u (f3IntAdd (f3IntMul rc.snd k0IntOne) k0IntZero))
+          (f3IntMul_zero_right (k0IntSub rc.fst rc.snd))
+    _ = f3IntAdd (f3IntMul rc.snd k0IntOne) k0IntZero :=
+        f3IntAdd_zero_left (f3IntAdd (f3IntMul rc.snd k0IntOne) k0IntZero)
+    _ = f3IntMul rc.snd k0IntOne := f3IntAdd_zero_right (f3IntMul rc.snd k0IntOne)
+    _ = rc.snd := f3IntMul_one_right rc.snd
+
+theorem k0Core_preserves_rank (s : K0CoreStep) :
+    k0GenRank (k0CoreLhs s) = k0GenRank (k0CoreRhs s) := by
+  cases s with
+  | inl n => rfl
+  | inr s1 =>
+    cases s1 with
+    | inl t =>
+      exact
+        calc
+          f3IntAdd (f3IntAdd t.fst t.snd.fst) k0IntZero
+            = f3IntAdd t.fst t.snd.fst := f3IntAdd_zero_right (f3IntAdd t.fst t.snd.fst)
+          _ = f3IntAdd t.fst (f3IntAdd t.snd.fst k0IntZero) :=
+              congrArg (f3IntAdd t.fst) (Eq.symm (f3IntAdd_zero_right t.snd.fst))
+    | inr s2 =>
+      cases s2 with
+      | inl uv =>
+        exact
+          calc
+            f3IntAdd uv.fst.fst (f3IntAdd uv.snd.fst k0IntZero)
+              = f3IntAdd uv.fst.fst uv.snd.fst :=
+                congrArg (f3IntAdd uv.fst.fst) (f3IntAdd_zero_right uv.snd.fst)
+            _ = f3IntAdd uv.snd.fst uv.fst.fst := f3IntAdd_comm uv.fst.fst uv.snd.fst
+            _ = f3IntAdd uv.snd.fst (f3IntAdd uv.fst.fst k0IntZero) :=
+                congrArg (f3IntAdd uv.snd.fst) (Eq.symm (f3IntAdd_zero_right uv.fst.fst))
+      | inr s3 =>
+        cases s3 with
+        | inl mn =>
+          exact
+            calc
+              f3IntAdd mn.fst k0IntZero
+                = mn.fst := f3IntAdd_zero_right mn.fst
+              _ = f3IntAdd (f3IntMul k0IntTwo mn.fst) (Int.neg mn.fst) :=
+                  Eq.symm (f5_int_two_sub_self mn.fst)
+              _ = f3IntAdd (f3IntMul k0IntTwo mn.fst) (f3IntAdd (Int.neg mn.fst) k0IntZero) :=
+                  congrArg (f3IntAdd (f3IntMul k0IntTwo mn.fst))
+                    (Eq.symm (f3IntAdd_zero_right (Int.neg mn.fst)))
+        | inr mn =>
+          exact
+            calc
+              f3IntAdd mn.fst k0IntZero
+                = mn.fst := f3IntAdd_zero_right mn.fst
+              _ = f3IntAdd (f3IntMul k0IntTwo mn.fst) (Int.neg mn.fst) :=
+                  Eq.symm (f5_int_two_sub_self mn.fst)
+              _ = f3IntAdd (f3IntMul k0IntTwo mn.fst) (f3IntAdd (Int.neg mn.fst) k0IntZero) :=
+                  congrArg (f3IntAdd (f3IntMul k0IntTwo mn.fst))
+                    (Eq.symm (f3IntAdd_zero_right (Int.neg mn.fst)))
+
+theorem f5_euler_chern_identity (m n : Int) :
+    f3IntMul m (f3IntAdd n k0IntTwo) =
+      f3IntAdd (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne))
+               (f3IntMul (Int.neg m) n) :=
+  calc
+    f3IntMul m (f3IntAdd n k0IntTwo)
+      = f3IntAdd (f3IntMul m n) (f3IntMul m k0IntTwo) := f3IntMul_leftDistrib m n k0IntTwo
+    _ = f3IntAdd (f3IntMul m n) (f3IntMul k0IntTwo m) :=
+        congrArg (f3IntAdd (f3IntMul m n)) (f3IntMul_comm m k0IntTwo)
+    _ = f3IntAdd
+          (f3IntAdd (f3IntMul k0IntTwo (f3IntMul m n)) (Int.neg (f3IntMul m n)))
+          (f3IntMul k0IntTwo m) :=
+        congrArg (fun (u : Int) => f3IntAdd u (f3IntMul k0IntTwo m))
+          (Eq.symm (f5_int_two_sub_self (f3IntMul m n)))
+    _ = f3IntAdd
+          (f3IntAdd (f3IntMul k0IntTwo (f3IntMul m n)) (f3IntMul k0IntTwo m))
+          (Int.neg (f3IntMul m n)) :=
+        calc
+          f3IntAdd
+              (f3IntAdd (f3IntMul k0IntTwo (f3IntMul m n)) (Int.neg (f3IntMul m n)))
+              (f3IntMul k0IntTwo m)
+            = f3IntAdd (f3IntMul k0IntTwo (f3IntMul m n))
+                (f3IntAdd (Int.neg (f3IntMul m n)) (f3IntMul k0IntTwo m)) :=
+              f3IntAdd_assoc (f3IntMul k0IntTwo (f3IntMul m n))
+                (Int.neg (f3IntMul m n)) (f3IntMul k0IntTwo m)
+          _ = f3IntAdd (f3IntMul k0IntTwo (f3IntMul m n))
+                (f3IntAdd (f3IntMul k0IntTwo m) (Int.neg (f3IntMul m n))) :=
+              congrArg (f3IntAdd (f3IntMul k0IntTwo (f3IntMul m n)))
+                (f3IntAdd_comm (Int.neg (f3IntMul m n)) (f3IntMul k0IntTwo m))
+          _ = f3IntAdd
+                (f3IntAdd (f3IntMul k0IntTwo (f3IntMul m n)) (f3IntMul k0IntTwo m))
+                (Int.neg (f3IntMul m n)) :=
+              Eq.symm
+                (f3IntAdd_assoc (f3IntMul k0IntTwo (f3IntMul m n))
+                  (f3IntMul k0IntTwo m) (Int.neg (f3IntMul m n)))
+    _ = f3IntAdd
+          (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne))
+          (Int.neg (f3IntMul m n)) :=
+        congrArg (fun (u : Int) => f3IntAdd u (Int.neg (f3IntMul m n)))
+          (calc
+            f3IntAdd (f3IntMul k0IntTwo (f3IntMul m n)) (f3IntMul k0IntTwo m)
+              = f3IntAdd (f3IntMul (f3IntMul k0IntTwo m) n) (f3IntMul k0IntTwo m) :=
+                congrArg (fun (z : Int) => f3IntAdd z (f3IntMul k0IntTwo m))
+                  (Eq.symm (f3IntMul_assoc k0IntTwo m n))
+            _ = f3IntAdd
+                  (f3IntMul (f3IntMul k0IntTwo m) n)
+                  (f3IntMul (f3IntMul k0IntTwo m) k0IntOne) :=
+                congrArg (f3IntAdd (f3IntMul (f3IntMul k0IntTwo m) n))
+                  (Eq.symm (f3IntMul_one_right (f3IntMul k0IntTwo m)))
+            _ = f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne) :=
+                Eq.symm (f3IntMul_leftDistrib (f3IntMul k0IntTwo m) n k0IntOne))
+    _ = f3IntAdd
+          (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne))
+          (f3IntMul (Int.neg m) n) :=
+        congrArg (f3IntAdd (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne)))
+          (Eq.symm (f3IntMul_neg_left m n))
+
+theorem f5_euler_bwd_chern_identity (m n : Int) :
+    f3IntMul m n =
+      f3IntAdd (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne))
+               (f3IntMul (Int.neg m) (f3IntAdd n k0IntTwo)) :=
+  calc
+    f3IntMul m n
+      = f3IntAdd (f3IntMul m n) k0IntZero := Eq.symm (f3IntAdd_zero_right (f3IntMul m n))
+    _ = f3IntAdd (f3IntMul m n)
+          (f3IntAdd (f3IntMul m (f3IntAdd n k0IntTwo))
+                    (Int.neg (f3IntMul m (f3IntAdd n k0IntTwo)))) :=
+        congrArg (f3IntAdd (f3IntMul m n))
+          (Eq.symm (f3IntAdd_neg_right (f3IntMul m (f3IntAdd n k0IntTwo))))
+    _ = f3IntAdd
+          (f3IntAdd (f3IntMul m n) (f3IntMul m (f3IntAdd n k0IntTwo)))
+          (Int.neg (f3IntMul m (f3IntAdd n k0IntTwo))) :=
+        Eq.symm
+          (f3IntAdd_assoc (f3IntMul m n)
+            (f3IntMul m (f3IntAdd n k0IntTwo))
+            (Int.neg (f3IntMul m (f3IntAdd n k0IntTwo))))
+    _ = f3IntAdd
+          (f3IntAdd
+            (f3IntMul m n)
+            (f3IntAdd (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne))
+                      (f3IntMul (Int.neg m) n)))
+          (Int.neg (f3IntMul m (f3IntAdd n k0IntTwo))) :=
+        congrArg
+          (fun (u : Int) =>
+            f3IntAdd (f3IntAdd (f3IntMul m n) u) (Int.neg (f3IntMul m (f3IntAdd n k0IntTwo))))
+          (f5_euler_chern_identity m n)
+    _ = f3IntAdd
+          (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne))
+          (Int.neg (f3IntMul m (f3IntAdd n k0IntTwo))) :=
+        congrArg (fun (u : Int) => f3IntAdd u (Int.neg (f3IntMul m (f3IntAdd n k0IntTwo))))
+          (calc
+            f3IntAdd
+                (f3IntMul m n)
+                (f3IntAdd (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne))
+                          (f3IntMul (Int.neg m) n))
+              = f3IntAdd
+                  (f3IntMul m n)
+                  (f3IntAdd (f3IntMul (Int.neg m) n)
+                            (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne))) :=
+                congrArg (f3IntAdd (f3IntMul m n))
+                  (f3IntAdd_comm
+                    (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne))
+                    (f3IntMul (Int.neg m) n))
+            _ = f3IntAdd
+                  (f3IntAdd (f3IntMul m n) (f3IntMul (Int.neg m) n))
+                  (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne)) :=
+                Eq.symm
+                  (f3IntAdd_assoc (f3IntMul m n) (f3IntMul (Int.neg m) n)
+                    (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne)))
+            _ = f3IntAdd
+                  (f3IntAdd (f3IntMul m n) (Int.neg (f3IntMul m n)))
+                  (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne)) :=
+                congrArg
+                  (fun (z : Int) =>
+                    f3IntAdd (f3IntAdd (f3IntMul m n) z)
+                      (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne)))
+                  (f3IntMul_neg_left m n)
+            _ = f3IntAdd k0IntZero (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne)) :=
+                congrArg (fun (z : Int) => f3IntAdd z (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne)))
+                  (f3IntAdd_neg_right (f3IntMul m n))
+            _ = f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne) :=
+                f3IntAdd_zero_left (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne)))
+    _ = f3IntAdd
+          (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne))
+          (f3IntMul (Int.neg m) (f3IntAdd n k0IntTwo)) :=
+        congrArg (f3IntAdd (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne)))
+          (Eq.symm (f3IntMul_neg_left m (f3IntAdd n k0IntTwo)))
+
+theorem k0Core_preserves_chern (s : K0CoreStep) :
+    k0GenChern (k0CoreLhs s) = k0GenChern (k0CoreRhs s) := by
+  cases s with
+  | inl n => rfl
+  | inr s1 =>
+    cases s1 with
+    | inl t =>
+      exact
+        calc
+          f3IntAdd (f3IntMul (f3IntAdd t.fst t.snd.fst) t.snd.snd) k0IntZero
+            = f3IntMul (f3IntAdd t.fst t.snd.fst) t.snd.snd :=
+              f3IntAdd_zero_right (f3IntMul (f3IntAdd t.fst t.snd.fst) t.snd.snd)
+          _ = f3IntAdd (f3IntMul t.fst t.snd.snd) (f3IntMul t.snd.fst t.snd.snd) :=
+              f3IntMul_rightDistrib t.fst t.snd.fst t.snd.snd
+          _ = f3IntAdd (f3IntMul t.fst t.snd.snd)
+                (f3IntAdd (f3IntMul t.snd.fst t.snd.snd) k0IntZero) :=
+              congrArg (f3IntAdd (f3IntMul t.fst t.snd.snd))
+                (Eq.symm (f3IntAdd_zero_right (f3IntMul t.snd.fst t.snd.snd)))
+    | inr s2 =>
+      cases s2 with
+      | inl uv =>
+        exact
+          calc
+            f3IntAdd (f3IntMul uv.fst.fst uv.fst.snd)
+              (f3IntAdd (f3IntMul uv.snd.fst uv.snd.snd) k0IntZero)
+              = f3IntAdd (f3IntMul uv.fst.fst uv.fst.snd) (f3IntMul uv.snd.fst uv.snd.snd) :=
+                congrArg (f3IntAdd (f3IntMul uv.fst.fst uv.fst.snd))
+                  (f3IntAdd_zero_right (f3IntMul uv.snd.fst uv.snd.snd))
+            _ = f3IntAdd (f3IntMul uv.snd.fst uv.snd.snd) (f3IntMul uv.fst.fst uv.fst.snd) :=
+                f3IntAdd_comm (f3IntMul uv.fst.fst uv.fst.snd) (f3IntMul uv.snd.fst uv.snd.snd)
+            _ = f3IntAdd (f3IntMul uv.snd.fst uv.snd.snd)
+                  (f3IntAdd (f3IntMul uv.fst.fst uv.fst.snd) k0IntZero) :=
+                congrArg (f3IntAdd (f3IntMul uv.snd.fst uv.snd.snd))
+                  (Eq.symm (f3IntAdd_zero_right (f3IntMul uv.fst.fst uv.fst.snd)))
+      | inr s3 =>
+        cases s3 with
+        | inl mn =>
+          exact
+            calc
+              f3IntAdd (f3IntMul mn.fst (f3IntAdd mn.snd k0IntTwo)) k0IntZero
+                = f3IntMul mn.fst (f3IntAdd mn.snd k0IntTwo) :=
+                  f3IntAdd_zero_right (f3IntMul mn.fst (f3IntAdd mn.snd k0IntTwo))
+              _ = f3IntAdd
+                    (f3IntMul (f3IntMul k0IntTwo mn.fst) (f3IntAdd mn.snd k0IntOne))
+                    (f3IntMul (Int.neg mn.fst) mn.snd) :=
+                  f5_euler_chern_identity mn.fst mn.snd
+              _ = f3IntAdd
+                    (f3IntMul (f3IntMul k0IntTwo mn.fst) (f3IntAdd mn.snd k0IntOne))
+                    (f3IntAdd (f3IntMul (Int.neg mn.fst) mn.snd) k0IntZero) :=
+                  congrArg
+                    (f3IntAdd (f3IntMul (f3IntMul k0IntTwo mn.fst) (f3IntAdd mn.snd k0IntOne)))
+                    (Eq.symm (f3IntAdd_zero_right (f3IntMul (Int.neg mn.fst) mn.snd)))
+        | inr mn =>
+          exact
+            calc
+              f3IntAdd (f3IntMul mn.fst mn.snd) k0IntZero
+                = f3IntMul mn.fst mn.snd := f3IntAdd_zero_right (f3IntMul mn.fst mn.snd)
+              _ = f3IntAdd
+                    (f3IntMul (f3IntMul k0IntTwo mn.fst) (f3IntAdd mn.snd k0IntOne))
+                    (f3IntMul (Int.neg mn.fst) (f3IntAdd mn.snd k0IntTwo)) :=
+                  f5_euler_bwd_chern_identity mn.fst mn.snd
+              _ = f3IntAdd
+                    (f3IntMul (f3IntMul k0IntTwo mn.fst) (f3IntAdd mn.snd k0IntOne))
+                    (f3IntAdd (f3IntMul (Int.neg mn.fst) (f3IntAdd mn.snd k0IntTwo)) k0IntZero) :=
+                  congrArg
+                    (f3IntAdd (f3IntMul (f3IntMul k0IntTwo mn.fst) (f3IntAdd mn.snd k0IntOne)))
+                    (Eq.symm (f3IntAdd_zero_right (f3IntMul (Int.neg mn.fst) (f3IntAdd mn.snd k0IntTwo))))
+
+theorem k0Rel_preserves_rankChern (r : K0P1Rel) :
+    k0GenRankChern (k0P1RelLeft r) = k0GenRankChern (k0P1RelRight r) :=
+  alg_prod_eq Int Int
+    (k0GenRankChern (k0P1RelLeft r))
+    (k0GenRankChern (k0P1RelRight r))
+    (calc
+      k0GenRank (k0Append r.fst (k0Append (k0CoreLhs r.snd.fst) r.snd.snd))
+        = f3IntAdd (k0GenRank r.fst) (k0GenRank (k0Append (k0CoreLhs r.snd.fst) r.snd.snd)) :=
+          k0GenRank_append r.fst (k0Append (k0CoreLhs r.snd.fst) r.snd.snd)
+      _ = f3IntAdd (k0GenRank r.fst)
+            (f3IntAdd (k0GenRank (k0CoreLhs r.snd.fst)) (k0GenRank r.snd.snd)) :=
+          congrArg (f3IntAdd (k0GenRank r.fst)) (k0GenRank_append (k0CoreLhs r.snd.fst) r.snd.snd)
+      _ = f3IntAdd (k0GenRank r.fst)
+            (f3IntAdd (k0GenRank (k0CoreRhs r.snd.fst)) (k0GenRank r.snd.snd)) :=
+          congrArg
+            (fun (u : Int) => f3IntAdd (k0GenRank r.fst) (f3IntAdd u (k0GenRank r.snd.snd)))
+            (k0Core_preserves_rank r.snd.fst)
+      _ = f3IntAdd (k0GenRank r.fst) (k0GenRank (k0Append (k0CoreRhs r.snd.fst) r.snd.snd)) :=
+          congrArg (f3IntAdd (k0GenRank r.fst))
+            (Eq.symm (k0GenRank_append (k0CoreRhs r.snd.fst) r.snd.snd))
+      _ = k0GenRank (k0Append r.fst (k0Append (k0CoreRhs r.snd.fst) r.snd.snd)) :=
+          Eq.symm (k0GenRank_append r.fst (k0Append (k0CoreRhs r.snd.fst) r.snd.snd)))
+    (calc
+      k0GenChern (k0Append r.fst (k0Append (k0CoreLhs r.snd.fst) r.snd.snd))
+        = f3IntAdd (k0GenChern r.fst) (k0GenChern (k0Append (k0CoreLhs r.snd.fst) r.snd.snd)) :=
+          k0GenChern_append r.fst (k0Append (k0CoreLhs r.snd.fst) r.snd.snd)
+      _ = f3IntAdd (k0GenChern r.fst)
+            (f3IntAdd (k0GenChern (k0CoreLhs r.snd.fst)) (k0GenChern r.snd.snd)) :=
+          congrArg (f3IntAdd (k0GenChern r.fst)) (k0GenChern_append (k0CoreLhs r.snd.fst) r.snd.snd)
+      _ = f3IntAdd (k0GenChern r.fst)
+            (f3IntAdd (k0GenChern (k0CoreRhs r.snd.fst)) (k0GenChern r.snd.snd)) :=
+          congrArg
+            (fun (u : Int) => f3IntAdd (k0GenChern r.fst) (f3IntAdd u (k0GenChern r.snd.snd)))
+            (k0Core_preserves_chern r.snd.fst)
+      _ = f3IntAdd (k0GenChern r.fst) (k0GenChern (k0Append (k0CoreRhs r.snd.fst) r.snd.snd)) :=
+          congrArg (f3IntAdd (k0GenChern r.fst))
+            (Eq.symm (k0GenChern_append (k0CoreRhs r.snd.fst) r.snd.snd))
+      _ = k0GenChern (k0Append r.fst (k0Append (k0CoreRhs r.snd.fst) r.snd.snd)) :=
+          Eq.symm (k0GenChern_append r.fst (k0Append (k0CoreRhs r.snd.fst) r.snd.snd)))
+
+theorem intProd_isSet : IsSetGrpd (Prod Int Int) :=
+  CategoryTheory.prod_isSet Int Int Int.isSet Int.isSet
+
+/-- **Descended Rank + First Chern Character `k0P1RankChern : K0GluedP1 -> Z × Z` (`0` axioms!)**! -/
+def k0P1RankChern : K0GluedP1 -> Prod Int Int :=
+  (algCoeq_universal_equiv K0P1Rel K0P1Gen (Prod Int Int) intProd_isSet k0P1RelLeft k0P1RelRight).snd.fst
+    (k0GenRankChern, k0Rel_preserves_rankChern)
+
+theorem k0P1RankChern_proj (xs : K0P1Gen) :
+    k0P1RankChern (k0P1Proj xs) = k0GenRankChern xs :=
+  congrArg
+    (fun (fn : K0P1Gen -> Prod Int Int) => fn xs)
+    (congrArg
+      (fun (w : AlgCoeqFork K0P1Rel K0P1Gen k0P1RelLeft k0P1RelRight (Prod Int Int)) => w.fst)
+      ((algCoeq_universal_equiv K0P1Rel K0P1Gen (Prod Int Int) intProd_isSet k0P1RelLeft k0P1RelRight).snd.snd.snd
+        (k0GenRankChern, k0Rel_preserves_rankChern)))
+
+theorem k0P1RankChern_section (rc : Prod Int Int) :
+    k0P1RankChern (k0FromRankChern rc) = rc :=
+  calc
+    k0P1RankChern (k0P1Proj (k0BasisGen rc))
+      = k0GenRankChern (k0BasisGen rc) := k0P1RankChern_proj (k0BasisGen rc)
+    _ = rc := alg_prod_eq Int Int (k0GenRankChern (k0BasisGen rc)) rc
+                (k0GenRank_basis rc) (k0GenChern_basis rc)
+
+/-- Quotient `cons` action `k0Cons u : K0GluedP1 -> K0GluedP1` (`[xs] ↦ [u :: xs]`)! -/
+def k0Cons (u : Prod Int Int) : K0GluedP1 -> K0GluedP1 :=
+  (algCoeq_universal_equiv K0P1Rel K0P1Gen K0GluedP1 k0GluedP1_isSet k0P1RelLeft k0P1RelRight).snd.fst
+    (fun (xs : K0P1Gen) => k0P1Proj (u :: xs),
+      fun (r : K0P1Rel) =>
+        algCoeqSound K0P1Rel K0P1Gen k0P1RelLeft k0P1RelRight
+          (u :: r.fst, (r.snd.fst, r.snd.snd)))
+
+theorem k0Cons_proj (u : Prod Int Int) (xs : K0P1Gen) :
+    k0Cons u (k0P1Proj xs) = k0P1Proj (u :: xs) :=
+  congrArg
+    (fun (fn : K0P1Gen -> K0GluedP1) => fn xs)
+    (congrArg
+      (fun (w : AlgCoeqFork K0P1Rel K0P1Gen k0P1RelLeft k0P1RelRight K0GluedP1) => w.fst)
+      ((algCoeq_universal_equiv K0P1Rel K0P1Gen K0GluedP1 k0GluedP1_isSet k0P1RelLeft k0P1RelRight).snd.snd.snd
+        (fun (ys : K0P1Gen) => k0P1Proj (u :: ys),
+          fun (r : K0P1Rel) =>
+            algCoeqSound K0P1Rel K0P1Gen k0P1RelLeft k0P1RelRight
+              (u :: r.fst, (r.snd.fst, r.snd.snd)))))
+
+theorem k0Proj_cons_congr (u : Prod Int Int) (xs ys : K0P1Gen) (h : k0P1Proj xs = k0P1Proj ys) :
+    k0P1Proj (u :: xs) = k0P1Proj (u :: ys) :=
+  calc
+    k0P1Proj (u :: xs) = k0Cons u (k0P1Proj xs) := Eq.symm (k0Cons_proj u xs)
+    _ = k0Cons u (k0P1Proj ys) := congrArg (k0Cons u) h
+    _ = k0P1Proj (u :: ys) := k0Cons_proj u ys
+
+-- Basis absorption lemmas onto `[(a, 0), (b, 1)]`:
+theorem k0_absorb_twist0 (m a b : Int) :
+    k0P1Proj ((m, k0IntZero) :: (a, k0IntZero) :: (b, k0IntOne) :: []) =
+      k0P1Proj ((f3IntAdd m a, k0IntZero) :: (b, k0IntOne) :: []) :=
+  Eq.symm
+    (algCoeqSound K0P1Rel K0P1Gen k0P1RelLeft k0P1RelRight
+      ([], (inr (inl (m, (a, k0IntZero))), [(b, k0IntOne)])))
+
+theorem k0_absorb_twist1 (m a b : Int) :
+    k0P1Proj ((m, k0IntOne) :: (a, k0IntZero) :: (b, k0IntOne) :: []) =
+      k0P1Proj ((a, k0IntZero) :: (f3IntAdd m b, k0IntOne) :: []) :=
+  calc
+    k0P1Proj ((m, k0IntOne) :: (a, k0IntZero) :: (b, k0IntOne) :: [])
+      = k0P1Proj ((a, k0IntZero) :: (m, k0IntOne) :: (b, k0IntOne) :: []) :=
+        algCoeqSound K0P1Rel K0P1Gen k0P1RelLeft k0P1RelRight
+          ([], (inr (inr (inl ((m, k0IntOne), (a, k0IntZero)))), [(b, k0IntOne)]))
+    _ = k0P1Proj ((a, k0IntZero) :: (f3IntAdd m b, k0IntOne) :: []) :=
+        Eq.symm
+          (algCoeqSound K0P1Rel K0P1Gen k0P1RelLeft k0P1RelRight
+            ([(a, k0IntZero)], (inr (inl (m, (b, k0IntOne))), [])))
+
+def k0TargetBasisAfterCons (m n : Int) (rc : Prod Int Int) : Prod Int Int :=
+  (f3IntAdd m rc.fst, f3IntAdd (f3IntMul m n) rc.snd)
+
+theorem f5_basis_coeff0_twist0 (m : Int) (rc : Prod Int Int) :
+    f3IntAdd m (k0IntSub rc.fst rc.snd) =
+      k0IntSub (f3IntAdd m rc.fst) (f3IntAdd (f3IntMul m k0IntZero) rc.snd) :=
+  calc
+    f3IntAdd m (f3IntAdd rc.fst (Int.neg rc.snd))
+      = f3IntAdd (f3IntAdd m rc.fst) (Int.neg rc.snd) :=
+        Eq.symm (f3IntAdd_assoc m rc.fst (Int.neg rc.snd))
+    _ = f3IntAdd (f3IntAdd m rc.fst) (Int.neg (f3IntAdd k0IntZero rc.snd)) :=
+        congrArg (fun (u : Int) => f3IntAdd (f3IntAdd m rc.fst) (Int.neg u))
+          (Eq.symm (f3IntAdd_zero_left rc.snd))
+    _ = f3IntAdd (f3IntAdd m rc.fst) (Int.neg (f3IntAdd (f3IntMul m k0IntZero) rc.snd)) :=
+        congrArg (fun (u : Int) => f3IntAdd (f3IntAdd m rc.fst) (Int.neg (f3IntAdd u rc.snd)))
+          (Eq.symm (f3IntMul_zero_right m))
+
+theorem k0_absorb_basis_twist0 (m : Int) (rc : Prod Int Int) :
+    k0P1Proj ((m, k0IntZero) :: k0BasisGen rc) =
+      k0P1Proj (k0BasisGen (k0TargetBasisAfterCons m k0IntZero rc)) :=
+  calc
+    k0P1Proj ((m, k0IntZero) :: (k0IntSub rc.fst rc.snd, k0IntZero) :: (rc.snd, k0IntOne) :: [])
+      = k0P1Proj ((f3IntAdd m (k0IntSub rc.fst rc.snd), k0IntZero) :: (rc.snd, k0IntOne) :: []) :=
+        k0_absorb_twist0 m (k0IntSub rc.fst rc.snd) rc.snd
+    _ = k0P1Proj (k0BasisGen (k0TargetBasisAfterCons m k0IntZero rc)) :=
+        congrArg k0P1Proj
+          (congrArg
+            (fun (p : Prod Int Int) => (p.fst, k0IntZero) :: (p.snd, k0IntOne) :: [])
+            (alg_prod_eq Int Int
+              (f3IntAdd m (k0IntSub rc.fst rc.snd), rc.snd)
+              (k0IntSub (f3IntAdd m rc.fst) (f3IntAdd (f3IntMul m k0IntZero) rc.snd),
+               f3IntAdd (f3IntMul m k0IntZero) rc.snd)
+              (f5_basis_coeff0_twist0 m rc)
+              (calc
+                rc.snd = f3IntAdd k0IntZero rc.snd := Eq.symm (f3IntAdd_zero_left rc.snd)
+                _ = f3IntAdd (f3IntMul m k0IntZero) rc.snd :=
+                    congrArg (fun (u : Int) => f3IntAdd u rc.snd) (Eq.symm (f3IntMul_zero_right m)))))
+
+theorem f5_basis_coeff0_twist1 (m : Int) (rc : Prod Int Int) :
+    k0IntSub rc.fst rc.snd =
+      k0IntSub (f3IntAdd m rc.fst) (f3IntAdd (f3IntMul m k0IntOne) rc.snd) :=
+  calc
+    f3IntAdd rc.fst (Int.neg rc.snd)
+      = f3IntAdd (f3IntAdd (Int.neg m) m) (f3IntAdd rc.fst (Int.neg rc.snd)) :=
+        Eq.symm (calc
+          f3IntAdd (f3IntAdd (Int.neg m) m) (f3IntAdd rc.fst (Int.neg rc.snd))
+            = f3IntAdd k0IntZero (f3IntAdd rc.fst (Int.neg rc.snd)) :=
+              congrArg (fun (u : Int) => f3IntAdd u (f3IntAdd rc.fst (Int.neg rc.snd))) (f3IntAdd_neg_left m)
+          _ = f3IntAdd rc.fst (Int.neg rc.snd) := f3IntAdd_zero_left (f3IntAdd rc.fst (Int.neg rc.snd)))
+    _ = f3IntAdd (f3IntAdd m (Int.neg m)) (f3IntAdd rc.fst (Int.neg rc.snd)) :=
+        congrArg (fun (u : Int) => f3IntAdd u (f3IntAdd rc.fst (Int.neg rc.snd))) (f3IntAdd_comm (Int.neg m) m)
+    _ = f3IntAdd (f3IntAdd m rc.fst) (f3IntAdd (Int.neg m) (Int.neg rc.snd)) :=
+        ab_middle_four IntAbGroup1 m (Int.neg m) rc.fst (Int.neg rc.snd)
+    _ = f3IntAdd (f3IntAdd m rc.fst) (Int.neg (f3IntAdd m rc.snd)) :=
+        congrArg (f3IntAdd (f3IntAdd m rc.fst)) (Eq.symm (f3IntNeg_add m rc.snd))
+    _ = f3IntAdd (f3IntAdd m rc.fst) (Int.neg (f3IntAdd (f3IntMul m k0IntOne) rc.snd)) :=
+        congrArg (fun (u : Int) => f3IntAdd (f3IntAdd m rc.fst) (Int.neg (f3IntAdd u rc.snd)))
+          (Eq.symm (f3IntMul_one_right m))
+
+theorem k0_absorb_basis_twist1 (m : Int) (rc : Prod Int Int) :
+    k0P1Proj ((m, k0IntOne) :: k0BasisGen rc) =
+      k0P1Proj (k0BasisGen (k0TargetBasisAfterCons m k0IntOne rc)) :=
+  calc
+    k0P1Proj ((m, k0IntOne) :: (k0IntSub rc.fst rc.snd, k0IntZero) :: (rc.snd, k0IntOne) :: [])
+      = k0P1Proj ((k0IntSub rc.fst rc.snd, k0IntZero) :: (f3IntAdd m rc.snd, k0IntOne) :: []) :=
+        k0_absorb_twist1 m (k0IntSub rc.fst rc.snd) rc.snd
+    _ = k0P1Proj (k0BasisGen (k0TargetBasisAfterCons m k0IntOne rc)) :=
+        congrArg k0P1Proj
+          (congrArg
+            (fun (p : Prod Int Int) => (p.fst, k0IntZero) :: (p.snd, k0IntOne) :: [])
+            (alg_prod_eq Int Int
+              (k0IntSub rc.fst rc.snd, f3IntAdd m rc.snd)
+              (k0IntSub (f3IntAdd m rc.fst) (f3IntAdd (f3IntMul m k0IntOne) rc.snd),
+               f3IntAdd (f3IntMul m k0IntOne) rc.snd)
+              (f5_basis_coeff0_twist1 m rc)
+              (congrArg (fun (u : Int) => f3IntAdd u rc.snd) (Eq.symm (f3IntMul_one_right m)))))
+
+theorem k0_euler_step_fwd_reduce
+    (m n : Int)
+    (rc : Prod Int Int)
+    (ih0 : forall (q : Int) (w : Prod Int Int),
+      k0P1Proj ((q, n) :: k0BasisGen w) = k0P1Proj (k0BasisGen (k0TargetBasisAfterCons q n w)))
+    (ih1 : forall (q : Int) (w : Prod Int Int),
+      k0P1Proj ((q, f3IntAdd n k0IntOne) :: k0BasisGen w) =
+        k0P1Proj (k0BasisGen (k0TargetBasisAfterCons q (f3IntAdd n k0IntOne) w))) :
+    k0P1Proj ((m, f3IntAdd n k0IntTwo) :: k0BasisGen rc) =
+      k0P1Proj (k0BasisGen (k0TargetBasisAfterCons m (f3IntAdd n k0IntTwo) rc)) :=
+  calc
+    k0P1Proj ((m, f3IntAdd n k0IntTwo) :: k0BasisGen rc)
+      = k0P1Proj ((f3IntMul k0IntTwo m, f3IntAdd n k0IntOne) :: (Int.neg m, n) :: k0BasisGen rc) :=
+        algCoeqSound K0P1Rel K0P1Gen k0P1RelLeft k0P1RelRight
+          ([], (inr (inr (inr (inl (m, n)))), k0BasisGen rc))
+    _ = k0P1Proj ((f3IntMul k0IntTwo m, f3IntAdd n k0IntOne) ::
+          k0BasisGen (k0TargetBasisAfterCons (Int.neg m) n rc)) :=
+        k0Proj_cons_congr
+          (f3IntMul k0IntTwo m, f3IntAdd n k0IntOne)
+          ((Int.neg m, n) :: k0BasisGen rc)
+          (k0BasisGen (k0TargetBasisAfterCons (Int.neg m) n rc))
+          (ih0 (Int.neg m) rc)
+    _ = k0P1Proj
+          (k0BasisGen
+            (k0TargetBasisAfterCons (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne)
+              (k0TargetBasisAfterCons (Int.neg m) n rc))) :=
+        ih1 (f3IntMul k0IntTwo m) (k0TargetBasisAfterCons (Int.neg m) n rc)
+    _ = k0P1Proj (k0BasisGen (k0TargetBasisAfterCons m (f3IntAdd n k0IntTwo) rc)) :=
+        congrArg (fun (w : Prod Int Int) => k0P1Proj (k0BasisGen w))
+          (alg_prod_eq Int Int
+            (k0TargetBasisAfterCons (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne)
+              (k0TargetBasisAfterCons (Int.neg m) n rc))
+            (k0TargetBasisAfterCons m (f3IntAdd n k0IntTwo) rc)
+            (calc
+              f3IntAdd (f3IntMul k0IntTwo m) (f3IntAdd (Int.neg m) rc.fst)
+                = f3IntAdd (f3IntAdd (f3IntMul k0IntTwo m) (Int.neg m)) rc.fst :=
+                  Eq.symm (f3IntAdd_assoc (f3IntMul k0IntTwo m) (Int.neg m) rc.fst)
+              _ = f3IntAdd m rc.fst :=
+                  congrArg (fun (u : Int) => f3IntAdd u rc.fst) (f5_int_two_sub_self m))
+            (calc
+              f3IntAdd (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne))
+                (f3IntAdd (f3IntMul (Int.neg m) n) rc.snd)
+                = f3IntAdd
+                    (f3IntAdd (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne))
+                              (f3IntMul (Int.neg m) n))
+                    rc.snd :=
+                  Eq.symm
+                    (f3IntAdd_assoc
+                      (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne))
+                      (f3IntMul (Int.neg m) n) rc.snd)
+              _ = f3IntAdd (f3IntMul m (f3IntAdd n k0IntTwo)) rc.snd :=
+                  congrArg (fun (u : Int) => f3IntAdd u rc.snd)
+                    (Eq.symm (f5_euler_chern_identity m n))))
+
+theorem k0_euler_step_bwd_reduce
+    (m n : Int)
+    (rc : Prod Int Int)
+    (ih1 : forall (q : Int) (w : Prod Int Int),
+      k0P1Proj ((q, f3IntAdd n k0IntOne) :: k0BasisGen w) =
+        k0P1Proj (k0BasisGen (k0TargetBasisAfterCons q (f3IntAdd n k0IntOne) w)))
+    (ih2 : forall (q : Int) (w : Prod Int Int),
+      k0P1Proj ((q, f3IntAdd n k0IntTwo) :: k0BasisGen w) =
+        k0P1Proj (k0BasisGen (k0TargetBasisAfterCons q (f3IntAdd n k0IntTwo) w))) :
+    k0P1Proj ((m, n) :: k0BasisGen rc) =
+      k0P1Proj (k0BasisGen (k0TargetBasisAfterCons m n rc)) :=
+  calc
+    k0P1Proj ((m, n) :: k0BasisGen rc)
+      = k0P1Proj ((f3IntMul k0IntTwo m, f3IntAdd n k0IntOne) ::
+                  (Int.neg m, f3IntAdd n k0IntTwo) :: k0BasisGen rc) :=
+        algCoeqSound K0P1Rel K0P1Gen k0P1RelLeft k0P1RelRight
+          ([], (inr (inr (inr (inr (m, n)))), k0BasisGen rc))
+    _ = k0P1Proj ((f3IntMul k0IntTwo m, f3IntAdd n k0IntOne) ::
+          k0BasisGen (k0TargetBasisAfterCons (Int.neg m) (f3IntAdd n k0IntTwo) rc)) :=
+        k0Proj_cons_congr
+          (f3IntMul k0IntTwo m, f3IntAdd n k0IntOne)
+          ((Int.neg m, f3IntAdd n k0IntTwo) :: k0BasisGen rc)
+          (k0BasisGen (k0TargetBasisAfterCons (Int.neg m) (f3IntAdd n k0IntTwo) rc))
+          (ih2 (Int.neg m) rc)
+    _ = k0P1Proj
+          (k0BasisGen
+            (k0TargetBasisAfterCons (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne)
+              (k0TargetBasisAfterCons (Int.neg m) (f3IntAdd n k0IntTwo) rc))) :=
+        ih1 (f3IntMul k0IntTwo m) (k0TargetBasisAfterCons (Int.neg m) (f3IntAdd n k0IntTwo) rc)
+    _ = k0P1Proj (k0BasisGen (k0TargetBasisAfterCons m n rc)) :=
+        congrArg (fun (w : Prod Int Int) => k0P1Proj (k0BasisGen w))
+          (alg_prod_eq Int Int
+            (k0TargetBasisAfterCons (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne)
+              (k0TargetBasisAfterCons (Int.neg m) (f3IntAdd n k0IntTwo) rc))
+            (k0TargetBasisAfterCons m n rc)
+            (calc
+              f3IntAdd (f3IntMul k0IntTwo m) (f3IntAdd (Int.neg m) rc.fst)
+                = f3IntAdd (f3IntAdd (f3IntMul k0IntTwo m) (Int.neg m)) rc.fst :=
+                  Eq.symm (f3IntAdd_assoc (f3IntMul k0IntTwo m) (Int.neg m) rc.fst)
+              _ = f3IntAdd m rc.fst :=
+                  congrArg (fun (u : Int) => f3IntAdd u rc.fst) (f5_int_two_sub_self m))
+            (calc
+              f3IntAdd (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne))
+                (f3IntAdd (f3IntMul (Int.neg m) (f3IntAdd n k0IntTwo)) rc.snd)
+                = f3IntAdd
+                    (f3IntAdd (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne))
+                              (f3IntMul (Int.neg m) (f3IntAdd n k0IntTwo)))
+                    rc.snd :=
+                  Eq.symm
+                    (f3IntAdd_assoc
+                      (f3IntMul (f3IntMul k0IntTwo m) (f3IntAdd n k0IntOne))
+                      (f3IntMul (Int.neg m) (f3IntAdd n k0IntTwo)) rc.snd)
+              _ = f3IntAdd (f3IntMul m n) rc.snd :=
+                  congrArg (fun (u : Int) => f3IntAdd u rc.snd)
+                    (Eq.symm (f5_euler_bwd_chern_identity m n))))
+
+theorem k0_absorb_nonneg_pair (d : Nat) :
+    Prod
+      (forall (m : Int) (rc : Prod Int Int),
+        k0P1Proj ((m, inl d) :: k0BasisGen rc) =
+          k0P1Proj (k0BasisGen (k0TargetBasisAfterCons m (inl d) rc)))
+      (forall (m : Int) (rc : Prod Int Int),
+        k0P1Proj ((m, inl (Nat.succ d)) :: k0BasisGen rc) =
+          k0P1Proj (k0BasisGen (k0TargetBasisAfterCons m (inl (Nat.succ d)) rc))) := by
+  induction d with
+  | zero =>
+    exact (k0_absorb_basis_twist0, k0_absorb_basis_twist1)
+  | succ k ih =>
+    exact
+      (ih.snd,
+       fun (m : Int) (rc : Prod Int Int) =>
+         k0_euler_step_fwd_reduce m (inl k) rc ih.fst ih.snd)
+
+theorem f5_inr_add_one (k : Nat) :
+    f3IntAdd (inr (Nat.succ k)) k0IntOne = inr k := rfl
+
+theorem f5_inr_add_two_zero :
+    f3IntAdd (inr 0) k0IntTwo = k0IntOne := rfl
+
+theorem f5_inr0_add_one :
+    f3IntAdd (inr 0) k0IntOne = k0IntZero := rfl
+
+theorem f5_inr_succ_add_two (k : Nat) :
+    f3IntAdd (inr (Nat.succ k)) k0IntTwo = f3IntAdd (inr k) k0IntOne := by
+  cases k with
+  | zero => rfl
+  | succ _ => rfl
+
+theorem k0_absorb_neg_pair (k : Nat) :
+    Prod
+      (forall (m : Int) (rc : Prod Int Int),
+        k0P1Proj ((m, inr k) :: k0BasisGen rc) =
+          k0P1Proj (k0BasisGen (k0TargetBasisAfterCons m (inr k) rc)))
+      (forall (m : Int) (rc : Prod Int Int),
+        k0P1Proj ((m, f3IntAdd (inr k) k0IntOne) :: k0BasisGen rc) =
+          k0P1Proj (k0BasisGen (k0TargetBasisAfterCons m (f3IntAdd (inr k) k0IntOne) rc))) := by
+  induction k with
+  | zero =>
+    exact
+      (fun (m : Int) (rc : Prod Int Int) =>
+        k0_euler_step_bwd_reduce m (inr 0) rc k0_absorb_basis_twist0 k0_absorb_basis_twist1,
+       k0_absorb_basis_twist0)
+  | succ j ih =>
+    exact
+      (fun (m : Int) (rc : Prod Int Int) =>
+        k0_euler_step_bwd_reduce m (inr (Nat.succ j)) rc ih.fst ih.snd,
+       ih.fst)
+
+theorem k0_absorb_any_twist (m n : Int) (rc : Prod Int Int) :
+    k0P1Proj ((m, n) :: k0BasisGen rc) =
+      k0P1Proj (k0BasisGen (k0TargetBasisAfterCons m n rc)) := by
+  cases n with
+  | inl d => exact (k0_absorb_nonneg_pair d).fst m rc
+  | inr k => exact (k0_absorb_neg_pair k).fst m rc
+
+theorem k0_basis_zero_eq_nil :
+    k0P1Proj (k0BasisGen (k0IntZero, k0IntZero)) = k0P1Proj [] :=
+  calc
+    k0P1Proj [(k0IntZero, k0IntZero), (k0IntZero, k0IntOne)]
+      = k0P1Proj [(k0IntZero, k0IntOne)] :=
+        algCoeqSound K0P1Rel K0P1Gen k0P1RelLeft k0P1RelRight
+          ([], (inl k0IntZero, [(k0IntZero, k0IntOne)]))
+    _ = k0P1Proj [] :=
+        algCoeqSound K0P1Rel K0P1Gen k0P1RelLeft k0P1RelRight
+          ([], (inl k0IntOne, []))
+
+theorem k0Gen_reduces_to_basis (xs : K0P1Gen) :
+    k0P1Proj xs = k0FromRankChern (k0GenRankChern xs) := by
+  induction xs with
+  | nil => exact Eq.symm k0_basis_zero_eq_nil
+  | cons h t ih =>
+    exact
+      calc
+        k0P1Proj (h :: t)
+          = k0P1Proj (h :: k0BasisGen (k0GenRankChern t)) :=
+            k0Proj_cons_congr h t (k0BasisGen (k0GenRankChern t)) ih
+        _ = k0P1Proj (k0BasisGen (k0TargetBasisAfterCons h.fst h.snd (k0GenRankChern t))) :=
+            k0_absorb_any_twist h.fst h.snd (k0GenRankChern t)
+
+def k0P1RoundtripFn (q : K0GluedP1) : K0GluedP1 :=
+  k0FromRankChern (k0P1RankChern q)
+
+theorem k0P1Roundtrip_eq_id :
+    k0P1RoundtripFn = (fun (q : K0GluedP1) => q) :=
+  alg_equiv_to_inj
+    (K0GluedP1 -> K0GluedP1)
+    (AlgCoeqFork K0P1Rel K0P1Gen k0P1RelLeft k0P1RelRight K0GluedP1)
+    (algCoeq_universal_equiv K0P1Rel K0P1Gen K0GluedP1 k0GluedP1_isSet k0P1RelLeft k0P1RelRight)
+    k0P1RoundtripFn
+    (fun (q : K0GluedP1) => q)
+    (alg_sigma_prop_ext
+      (K0P1Gen -> K0GluedP1)
+      (fun fn => forall (r : K0P1Rel), fn (k0P1RelLeft r) = fn (k0P1RelRight r))
+      (fun fn =>
+        alg_pi_isProp K0P1Rel
+          (fun r => fn (k0P1RelLeft r) = fn (k0P1RelRight r))
+          (fun r => k0GluedP1_isSet (fn (k0P1RelLeft r)) (fn (k0P1RelRight r))))
+      ((algCoeq_universal_equiv K0P1Rel K0P1Gen K0GluedP1 k0GluedP1_isSet k0P1RelLeft k0P1RelRight).fst
+        k0P1RoundtripFn)
+      ((algCoeq_universal_equiv K0P1Rel K0P1Gen K0GluedP1 k0GluedP1_isSet k0P1RelLeft k0P1RelRight).fst
+        (fun (q : K0GluedP1) => q))
+      ((Spectra.__funextEquiv
+        K0P1Gen
+        K0GluedP1
+        ((algCoeq_universal_equiv K0P1Rel K0P1Gen K0GluedP1 k0GluedP1_isSet k0P1RelLeft k0P1RelRight).fst
+          k0P1RoundtripFn).fst
+        ((algCoeq_universal_equiv K0P1Rel K0P1Gen K0GluedP1 k0GluedP1_isSet k0P1RelLeft k0P1RelRight).fst
+          (fun (q : K0GluedP1) => q)).fst).snd.fst
+        (fun (xs : K0P1Gen) =>
+          calc
+            k0FromRankChern (k0P1RankChern (k0P1Proj xs))
+              = k0FromRankChern (k0GenRankChern xs) :=
+                congrArg k0FromRankChern (k0P1RankChern_proj xs)
+            _ = k0P1Proj xs := Eq.symm (k0Gen_reduces_to_basis xs))))
+
+/-- **Projective Line Grothendieck `K_0` & First Chern Character Theorem
+    (`k0_p1_rank_c1_equiv : K_0^{glued}(P^1_R) ≃ Z ⊕ Z`, `@[sga "6.IV.2"]`, `@[stacks "0B0F"]`, `0` axioms!)**! -/
+@[sga "6.IV.2", ega "IV.16.4", stacks "0B0F", mathlib "Algebra.Category.ModuleCat.KTheory", vol1 "chapter-16", vol2 "chapter-9"]
+def k0_p1_rank_c1_equiv : K0GluedP1 ≃ Prod Int Int :=
+  (k0P1RankChern,
+    (k0FromRankChern,
+      (fun (q : K0GluedP1) =>
+        congrArg (fun (fn : K0GluedP1 -> K0GluedP1) => fn q) k0P1Roundtrip_eq_id,
+       k0P1RankChern_section)))
+
+/--Notice `crCar (DualNumbers1 IntCommRing1)` IS literally `Prod Int Int` (`rk + c_1 · τ` with `τ^2 = 0`!),
+    so `k0_p1_rank_c1_equiv` identifies `K_0^{glued}(P^1_R)` with `Z[τ]/(τ^2)`! -/
+@[sga "6.IV.2", stacks "0B0F", vol2 "chapter-9"]
+def k0_p1_ring_equiv_int_dualNumbers : K0GluedP1 ≃ crCar (DualNumbers1 IntCommRing1) :=
+  k0_p1_rank_c1_equiv
+
+-- ============================================================================
+-- 5. Unipotent Hyperplane Class `τ = [O(1)] - [O(0)]` (`τ^2 = 0`) &
+--    Mandatory Soundness / Negative Controls (`NC-19b` Part 3)
+-- ============================================================================
+
+/-- Reduced hyperplane class `τ := [O(1)] - [O(0)] ∈ K_0^{glued}(P^1_R)`. -/
+def k0P1TauClass : K0GluedP1 :=
+  k0P1Proj [(Int.neg k0IntOne, k0IntZero), (k0IntOne, k0IntOne)]
+
+/-- Zero class `0 ∈ K_0^{glued}(P^1_R)`. -/
+def k0P1ZeroClass : K0GluedP1 :=
+  k0P1Proj []
+
+/-- Formal tensor-square of `τ = [O(1)] - [O(0)]` on twisted line bundles (`O(a) ⊗ O(b) ≃ O(a + b)`):
+    `([O(1)] - [O(0)])^2 = [O(2)] - 2[O(1)] + [O(0)]`! -/
+def k0P1TauSqClass : K0GluedP1 :=
+  k0P1Proj [(k0IntOne, k0IntTwo), (Int.neg k0IntTwo, k0IntOne), (k0IntOne, k0IntZero)]
+
+/-- **Unipotence Relation `([O(1)] - [O(0)])^2 = [O(2)] - 2[O(1)] + [O(0)] = 0` in `K0GluedP1` (`0` axioms!)**! -/
+@[sga "6.IV.2", ega "IV.16.4", stacks "0B0F", vol2 "chapter-9"]
+theorem k0_p1_tau_sq_zero : k0P1TauSqClass = k0P1ZeroClass :=
+  alg_equiv_to_inj
+    K0GluedP1
+    (Prod Int Int)
+    k0_p1_rank_c1_equiv
+    k0P1TauSqClass
+    k0P1ZeroClass
+    (calc
+      k0P1RankChern k0P1TauSqClass
+        = k0GenRankChern [(k0IntOne, k0IntTwo), (Int.neg k0IntTwo, k0IntOne), (k0IntOne, k0IntZero)] :=
+          k0P1RankChern_proj [(k0IntOne, k0IntTwo), (Int.neg k0IntTwo, k0IntOne), (k0IntOne, k0IntZero)]
+      _ = (k0IntZero, k0IntZero) := rfl
+      _ = k0GenRankChern [] := rfl
+      _ = k0P1RankChern k0P1ZeroClass := Eq.symm (k0P1RankChern_proj []))
+
+theorem k0_int_one_ne_zero (h : k0IntOne = k0IntZero) : Empty :=
+  CategoryTheory.bool_false_ne_true (Eq.symm (congrArg f3IntParity h))
+
+/-- **`NC-19b` (Part 3a — Non-Triviality of `τ = [O(1)] - [O(0)] ≠ 0` in `K_0^{glued}(P^1_R)`, `0` axioms!)**:
+    Although `τ^2 = 0` (`k0_p1_tau_sq_zero`), `c_1(τ) = 1 ≠ 0` in `Z`, so `τ ≠ 0` in `K0GluedP1`! -/
+@[sga "6.IV.2", stacks "0B0F", vol2 "chapter-9", tag "EN_NC19B_K0_TAU_NONZERO" "NC-19b Non-Triviality of [O(1)] - [O(0)] != 0 in K_0(P^1_R) Despite Square Vanishing"]
+theorem k0_p1_tau_nonzero (hEq : k0P1TauClass = k0P1ZeroClass) : Empty :=
+  k0_int_one_ne_zero
+    (f3_prod_eq_snd Int Int
+      (k0IntZero, k0IntOne)
+      (k0IntZero, k0IntZero)
+      (calc
+        (k0IntZero, k0IntOne)
+          = k0GenRankChern [(Int.neg k0IntOne, k0IntZero), (k0IntOne, k0IntOne)] := rfl
+        _ = k0P1RankChern k0P1TauClass :=
+            Eq.symm (k0P1RankChern_proj [(Int.neg k0IntOne, k0IntZero), (k0IntOne, k0IntOne)])
+        _ = k0P1RankChern k0P1ZeroClass := congrArg k0P1RankChern hEq
+        _ = (k0IntZero, k0IntZero) := k0P1RankChern_proj []))
+
+/-- **`NC-19b` (Part 3b — `[O(1)] ≠ [O(0)]` in `K_0^{glued}(P^1_R)`, `0` axioms!)**! -/
+theorem k0_p1_o1_ne_o0 (hEq : k0LineClass k0IntOne = k0LineClass k0IntZero) : Empty :=
+  k0_int_one_ne_zero
+    (f3_prod_eq_snd Int Int
+      (k0IntOne, k0IntOne)
+      (k0IntOne, k0IntZero)
+      (calc
+        (k0IntOne, k0IntOne)
+          = k0GenRankChern [(k0IntOne, k0IntOne)] := rfl
+        _ = k0P1RankChern (k0LineClass k0IntOne) := Eq.symm (k0P1RankChern_proj [(k0IntOne, k0IntOne)])
+        _ = k0P1RankChern (k0LineClass k0IntZero) := congrArg k0P1RankChern hEq
+        _ = (k0IntOne, k0IntZero) := k0P1RankChern_proj [(k0IntOne, k0IntZero)]))
+
+end AlgebraicGeometry

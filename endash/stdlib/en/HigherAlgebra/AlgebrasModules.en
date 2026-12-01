@@ -1,0 +1,952 @@
+-- Phase M4 (Part 1): Associative Algebras `AssocAlg` (`HA §4.1.2`), Commutative Algebras `CommAlg` &
+-- Tensor Product Categorical Coproduct `A ⊗ B` (`HA Prop. 3.2.4.7`, `@[ha "3.2.4.7"]`), Left/Right/Bimodules
+-- `LMod`/`RMod`/`BMod` & Free Module Adjunction `A ⊗ - ⊣ Forget_A` (`HA §§4.2–4.3`), Relative Tensor Product
+-- `M ⊗_A N` via `Pushout` + `Trunc0` (`HA §4.4.2`, `@[ha "4.4.2.8"]`), Scalar Extension/Restriction Adjunction
+-- `S ⊗_R - ⊣ Res^S_R` (`HA §4.5.3`, `@[ha "4.5.3.1"]`), and `NC-15b` (Part 2a): Concrete `2 × 2` Matrix
+-- Algebra `M_2(F_2)` Inhabiting `AssocAlg` while Refuting `CommAlg` Commutativity!
+
+import Init.Prelude
+import Init.Nat
+import HoTT.Spectra
+
+namespace HigherAlgebra
+
+-- ============================================================================
+-- 1. Propositional & Set Coequalizer Helpers (`0` Axioms)
+-- ============================================================================
+
+theorem alg_pi_isProp
+    (A : Type)
+    (B : A -> Type)
+    (hB : forall (a : A), IsProp (B a)) :
+    IsProp (forall (a : A), B a) := by
+  intro f g
+  ext a
+  exact hB a (f a) (g a)
+
+theorem alg_prod_eq
+    (A B : Type)
+    (u v : Prod A B)
+    (h1 : u.fst = v.fst)
+    (h2 : u.snd = v.snd) :
+    u = v := by
+  ext
+  · exact h1
+  · exact h2
+
+theorem alg_sigma_prop_ext
+    (A : Type)
+    (P : A -> Type)
+    (hProp : forall (x : A), IsProp (P x))
+    (u v : Sigma (x : A), P x)
+    (hFst : u.fst = v.fst) :
+    u = v :=
+  @Subtype.ext A P hProp u v hFst
+
+theorem alg_equiv_to_inj
+    (A B : Type)
+    (e : A ≃ B)
+    (x1 x2 : A)
+    (h : e.fst x1 = e.fst x2) :
+    x1 = x2 :=
+  calc
+    x1 = e.snd.fst (e.fst x1) := Eq.symm (e.snd.snd.fst x1)
+    _ = e.snd.fst (e.fst x2) := congrArg e.snd.fst h
+    _ = x2 := e.snd.snd.fst x2
+
+def algCoeqLhs (A B : Type) (f g : A -> B) (s : Sum A B) : B :=
+  match s with
+  | inl a => f a
+  | inr b => b
+
+def algCoeqRhs (A B : Type) (f g : A -> B) (s : Sum A B) : B :=
+  match s with
+  | inl a => g a
+  | inr b => b
+
+def AlgCoeqGrpd (A B : Type) (f g : A -> B) : Type :=
+  Pushout B B (Sum A B) (algCoeqLhs A B f g) (algCoeqRhs A B f g)
+
+def AlgCoeqSet (A B : Type) (f g : A -> B) : Type :=
+  Trunc0 (AlgCoeqGrpd A B f g)
+
+def algCoeqProj (A B : Type) (f g : A -> B) (b : B) : AlgCoeqSet A B f g :=
+  Trunc0.mk
+    (AlgCoeqGrpd A B f g)
+    (Pushout.inl B B (Sum A B) (algCoeqLhs A B f g) (algCoeqRhs A B f g) b)
+
+theorem algCoeqSound (A B : Type) (f g : A -> B) (a : A) :
+    algCoeqProj A B f g (f a) = algCoeqProj A B f g (g a) :=
+  let g1 := Pushout.glue B B (Sum A B) (algCoeqLhs A B f g) (algCoeqRhs A B f g) (inl a)
+  let g2 := Eq.symm (Pushout.glue B B (Sum A B) (algCoeqLhs A B f g) (algCoeqRhs A B f g) (inr (g a)))
+  congrArg
+    (Trunc0.mk (AlgCoeqGrpd A B f g))
+    (calc
+      Pushout.inl B B (Sum A B) (algCoeqLhs A B f g) (algCoeqRhs A B f g) (f a)
+        = Pushout.inr B B (Sum A B) (algCoeqLhs A B f g) (algCoeqRhs A B f g) (g a) := g1
+      _ = Pushout.inl B B (Sum A B) (algCoeqLhs A B f g) (algCoeqRhs A B f g) (g a) := g2)
+
+def AlgCoeqFork (A B : Type) (f g : A -> B) (Z : Type) : Type :=
+  Sigma (q : B -> Z), forall (a : A), q (f a) = q (g a)
+
+theorem algCoeq_inr_fn_eq
+    (A B Z : Type)
+    (f g : A -> B)
+    (k : AlgCoeqSet A B f g -> Z) :
+    (fun b => k (algCoeqProj A B f g b)) =
+      (fun b =>
+        k (Trunc0.mk (AlgCoeqGrpd A B f g)
+            (Pushout.inr B B (Sum A B) (algCoeqLhs A B f g) (algCoeqRhs A B f g) b))) := by
+  ext b
+  exact
+    congrArg
+      (fun p => k (Trunc0.mk (AlgCoeqGrpd A B f g) p))
+      (Pushout.glue B B (Sum A B) (algCoeqLhs A B f g) (algCoeqRhs A B f g) (inr b))
+
+theorem algCoeq_fork_glue
+    (A B Z : Type)
+    (f g : A -> B)
+    (q : B -> Z)
+    (hq : forall (a : A), q (f a) = q (g a))
+    (s : Sum A B) :
+    q (algCoeqLhs A B f g s) = q (algCoeqRhs A B f g s) := by
+  cases s with
+    | inl a => exact hq a
+    | inr _ => rfl
+
+def algCoeq_universal_equiv
+    (A B Z : Type)
+    (hSetZ : IsSetGrpd Z)
+    (f g : A -> B) :
+    (AlgCoeqSet A B f g -> Z) ≃ AlgCoeqFork A B f g Z :=
+  let CG := AlgCoeqGrpd A B f g
+  let trEqv := Spectra.trunc0_universal_equiv CG Z hSetZ
+  let poEqv := Spectra.pushout_universal_equiv B B (Sum A B) Z (algCoeqLhs A B f g) (algCoeqRhs A B f g)
+  let toFork : (AlgCoeqSet A B f g -> Z) -> AlgCoeqFork A B f g Z :=
+    fun k =>
+      (fun b => k (algCoeqProj A B f g b),
+       fun a => congrArg k (algCoeqSound A B f g a))
+  let fromFork : AlgCoeqFork A B f g Z -> (AlgCoeqSet A B f g -> Z) :=
+    fun w =>
+      trEqv.snd.fst (poEqv.snd.fst (w.fst, (w.fst, algCoeq_fork_glue A B Z f g w.fst w.snd)))
+  (toFork,
+    (fromFork,
+      (fun k =>
+        let q : B -> Z := fun b => k (algCoeqProj A B f g b)
+        let glueFn := algCoeq_fork_glue A B Z f g q (fun a => congrArg k (algCoeqSound A B f g a))
+        let cocone0 :
+            Sigma (hA : B -> Z),
+              Sigma (hB : B -> Z),
+                forall (s : Sum A B), hA (algCoeqLhs A B f g s) = hB (algCoeqRhs A B f g s) :=
+          (q, (q, glueFn))
+        let kRound := fromFork (toFork k)
+        alg_equiv_to_inj
+          (AlgCoeqSet A B f g -> Z)
+          (CG -> Z)
+          trEqv
+          kRound
+          k
+          (alg_equiv_to_inj
+            (CG -> Z)
+            (Sigma (hA : B -> Z), Sigma (hB : B -> Z), forall (s : Sum A B), hA (algCoeqLhs A B f g s) = hB (algCoeqRhs A B f g s))
+            poEqv
+            (trEqv.fst kRound)
+            (trEqv.fst k)
+            (calc
+              poEqv.fst (trEqv.fst kRound)
+                = poEqv.fst (poEqv.snd.fst cocone0) :=
+                  congrArg poEqv.fst (trEqv.snd.snd.snd (poEqv.snd.fst cocone0))
+              _ = cocone0 := poEqv.snd.snd.snd cocone0
+              _ = poEqv.fst (trEqv.fst k) :=
+                  congrArg
+                    (fun (tail : Sigma (hB : B -> Z), forall (s : Sum A B), q (algCoeqLhs A B f g s) = hB (algCoeqRhs A B f g s)) =>
+                      ((q, tail) : Sigma (hA : B -> Z), Sigma (hB : B -> Z), forall (s : Sum A B), hA (algCoeqLhs A B f g s) = hB (algCoeqRhs A B f g s)))
+                    (alg_sigma_prop_ext
+                      (B -> Z)
+                      (fun hB => forall (s : Sum A B), q (algCoeqLhs A B f g s) = hB (algCoeqRhs A B f g s))
+                      (fun hB =>
+                        alg_pi_isProp
+                          (Sum A B)
+                          (fun s => q (algCoeqLhs A B f g s) = hB (algCoeqRhs A B f g s))
+                          (fun s => hSetZ (q (algCoeqLhs A B f g s)) (hB (algCoeqRhs A B f g s))))
+                      (q, glueFn)
+                      (poEqv.fst (trEqv.fst k)).snd
+                      (algCoeq_inr_fn_eq A B Z f g k)))),
+       fun w =>
+        alg_sigma_prop_ext
+          (B -> Z)
+          (fun q => forall (a : A), q (f a) = q (g a))
+          (fun q => alg_pi_isProp A (fun a => q (f a) = q (g a)) (fun a => hSetZ (q (f a)) (q (g a))))
+          (toFork (fromFork w))
+          w
+          rfl)))
+
+-- ============================================================================
+-- 2. Associative Algebras `AssocAlg` & Commutative Algebras `CommAlg` (`HA §4.1 / §3.2.4`)
+-- ============================================================================
+
+/-- Associative unital algebra / monoid object `AssocAlg` (`HA §4.1.2`, `@[ha "4.1.2.6"]`). -/
+@[ha "4.1.2.6", kerodon "01B0", stacks "0079", mathlib "Algebra.Ring.Defs", vol0 "chapter-11", vol1 "chapter-8", tag "EN_HA_M4_01" "Associative Algebras Alg and Commutative Algebras CAlg"]
+structure AssocAlg where
+  carrier : Type
+  mul : carrier -> carrier -> carrier
+  one : carrier
+  mulAssoc : forall (x y z : carrier), mul (mul x y) z = mul x (mul y z)
+  oneMul : forall (x : carrier), mul one x = x
+  mulOne : forall (x : carrier), mul x one = x
+
+def aaCar (A : AssocAlg) : Type := AssocAlg.carrier A
+def aaMul (A : AssocAlg) : aaCar A -> aaCar A -> aaCar A := AssocAlg.mul A
+def aaOne (A : AssocAlg) : aaCar A := AssocAlg.one A
+def aaAssoc (A : AssocAlg) : forall (x y z : aaCar A), aaMul A (aaMul A x y) z = aaMul A x (aaMul A y z) :=
+  AssocAlg.mulAssoc A
+def aaOneMul (A : AssocAlg) : forall (x : aaCar A), aaMul A (aaOne A) x = x := AssocAlg.oneMul A
+def aaMulOne (A : AssocAlg) : forall (x : aaCar A), aaMul A x (aaOne A) = x := AssocAlg.mulOne A
+
+def AssocAlgHom (A B : AssocAlg) : Type :=
+  Sigma (fn : aaCar A -> aaCar B),
+    Prod
+      (fn (aaOne A) = aaOne B)
+      (forall (x y : aaCar A), fn (aaMul A x y) = aaMul B (fn x) (fn y))
+
+theorem assocAlgHom_ext
+    (A B : AssocAlg)
+    (hSetB : IsSetGrpd (aaCar B))
+    (f g : AssocAlgHom A B)
+    (hEq : forall (x : aaCar A), f.fst x = g.fst x) :
+    f = g := by
+  apply alg_sigma_prop_ext
+  · intro fn p1 p2
+    apply alg_prod_eq
+    · exact hSetB (fn (aaOne A)) (aaOne B) p1.fst p2.fst
+    · ext x y
+      exact hSetB (fn (aaMul A x y)) (aaMul B (fn x) (fn y)) (p1.snd x y) (p2.snd x y)
+  · ext x
+    exact hEq x
+
+/-- Commutative algebra / commutative monoid object `CommAlg` (`HA §2.1.3 / Prop. 3.2.4.7`). -/
+@[ha "3.2.4.7", kerodon "01BN", stacks "007B", mathlib "Algebra.Ring.CommRing", vol1 "chapter-8"]
+structure CommAlg where
+  alg : AssocAlg
+  mulComm : forall (x y : aaCar alg), aaMul alg x y = aaMul alg y x
+
+def caAlg (C : CommAlg) : AssocAlg := CommAlg.alg C
+def caCar (C : CommAlg) : Type := aaCar (caAlg C)
+def caMul (C : CommAlg) : caCar C -> caCar C -> caCar C := aaMul (caAlg C)
+def caOne (C : CommAlg) : caCar C := aaOne (caAlg C)
+def caComm (C : CommAlg) : forall (x y : caCar C), caMul C x y = caMul C y x := CommAlg.mulComm C
+
+def CommAlgHom (A B : CommAlg) : Type :=
+  AssocAlgHom (caAlg A) (caAlg B)
+
+/-- **Tensor Product of Commutative Algebras `tensorCommAlg A B`** (`HA Prop. 3.2.4.7`, `0` axioms):
+    Componentwise multiplication `(a1, b1) * (a2, b2) = (a1 * a2, b1 * b2)` with unit `(1_A, 1_B)`. -/
+def tensorCommAlg (A B : CommAlg) : CommAlg :=
+  CommAlg.mk
+    (AssocAlg.mk
+      (Prod (caCar A) (caCar B))
+      (fun u v => (caMul A u.fst v.fst, caMul B u.snd v.snd))
+      (caOne A, caOne B)
+      (fun u v w =>
+        alg_prod_eq (caCar A) (caCar B)
+          (caMul A (caMul A u.fst v.fst) w.fst, caMul B (caMul B u.snd v.snd) w.snd)
+          (caMul A u.fst (caMul A v.fst w.fst), caMul B u.snd (caMul B v.snd w.snd))
+          (aaAssoc (caAlg A) u.fst v.fst w.fst)
+          (aaAssoc (caAlg B) u.snd v.snd w.snd))
+      (fun u =>
+        alg_prod_eq (caCar A) (caCar B)
+          (caMul A (caOne A) u.fst, caMul B (caOne B) u.snd)
+          u
+          (aaOneMul (caAlg A) u.fst)
+          (aaOneMul (caAlg B) u.snd))
+      (fun u =>
+        alg_prod_eq (caCar A) (caCar B)
+          (caMul A u.fst (caOne A), caMul B u.snd (caOne B))
+          u
+          (aaMulOne (caAlg A) u.fst)
+          (aaMulOne (caAlg B) u.snd)))
+    (fun u v =>
+      alg_prod_eq (caCar A) (caCar B)
+        (caMul A u.fst v.fst, caMul B u.snd v.snd)
+        (caMul A v.fst u.fst, caMul B v.snd u.snd)
+        (caComm A u.fst v.fst)
+        (caComm B u.snd v.snd))
+
+def inlCommAlgHom (A B : CommAlg) : CommAlgHom A (tensorCommAlg A B) :=
+  (fun a => (a, caOne B),
+    (rfl,
+     fun a1 a2 =>
+      alg_prod_eq (caCar A) (caCar B)
+        (caMul A a1 a2, caOne B)
+        (caMul A a1 a2, caMul B (caOne B) (caOne B))
+        rfl
+        (Eq.symm (aaOneMul (caAlg B) (caOne B)))))
+
+def inrCommAlgHom (A B : CommAlg) : CommAlgHom B (tensorCommAlg A B) :=
+  (fun b => (caOne A, b),
+    (rfl,
+     fun b1 b2 =>
+      alg_prod_eq (caCar A) (caCar B)
+        (caOne A, caMul B b1 b2)
+        (caMul A (caOne A) (caOne A), caMul B b1 b2)
+        (Eq.symm (aaOneMul (caAlg A) (caOne A)))
+        rfl))
+
+/-- Middle-four interchange `(x1 * x2) * (y1 * y2) = (x1 * y1) * (x2 * y2)` in any `CommAlg`! -/
+theorem commAlg_middle_four (C : CommAlg) (x1 x2 y1 y2 : caCar C) :
+    caMul C (caMul C x1 x2) (caMul C y1 y2) = caMul C (caMul C x1 y1) (caMul C x2 y2) :=
+  let CA := caAlg C
+  calc
+    caMul C (caMul C x1 x2) (caMul C y1 y2)
+      = caMul C x1 (caMul C x2 (caMul C y1 y2)) := aaAssoc CA x1 x2 (caMul C y1 y2)
+    _ = caMul C x1 (caMul C (caMul C x2 y1) y2) :=
+        congrArg (caMul C x1) (Eq.symm (aaAssoc CA x2 y1 y2))
+    _ = caMul C x1 (caMul C (caMul C y1 x2) y2) :=
+        congrArg (fun k => caMul C x1 (caMul C k y2)) (caComm C x2 y1)
+    _ = caMul C x1 (caMul C y1 (caMul C x2 y2)) :=
+        congrArg (caMul C x1) (aaAssoc CA y1 x2 y2)
+    _ = caMul C (caMul C x1 y1) (caMul C x2 y2) :=
+        Eq.symm (aaAssoc CA x1 y1 (caMul C x2 y2))
+
+/-- **HA Proposition 3.2.4.7 (`commAlg_tensor_coproduct_universal_equiv`, `0` axioms!)**:
+    In `CommAlg`, the tensor product `tensorCommAlg A B` is the **categorical coproduct**:
+    `CommAlgHom (tensorCommAlg A B) C ≃ Prod (CommAlgHom A C) (CommAlgHom B C)`! -/
+@[ha "3.2.4.7", kerodon "01BN", stacks "00CR", mathlib "Algebra.Category.CommAlgCat", vol1 "chapter-8", tag "EN_HA_M4_02" "Commutative Algebra Tensor Coproduct Universal Property"]
+def commAlg_tensor_coproduct_universal_equiv
+    (A B C : CommAlg)
+    (hSetC : IsSetGrpd (caCar C)) :
+    CommAlgHom (tensorCommAlg A B) C ≃ Prod (CommAlgHom A C) (CommAlgHom B C) :=
+  let CA := caAlg C
+  let toPair : CommAlgHom (tensorCommAlg A B) C -> Prod (CommAlgHom A C) (CommAlgHom B C) :=
+    fun h =>
+      ((fun a => h.fst (a, caOne B),
+        (h.snd.fst,
+         fun a1 a2 =>
+          calc
+            h.fst (caMul A a1 a2, caOne B)
+              = h.fst (caMul A a1 a2, caMul B (caOne B) (caOne B)) :=
+                congrArg (fun z => h.fst (caMul A a1 a2, z)) (Eq.symm (aaOneMul (caAlg B) (caOne B)))
+            _ = caMul C (h.fst (a1, caOne B)) (h.fst (a2, caOne B)) :=
+                h.snd.snd (a1, caOne B) (a2, caOne B))),
+       (fun b => h.fst (caOne A, b),
+        (h.snd.fst,
+         fun b1 b2 =>
+          calc
+            h.fst (caOne A, caMul B b1 b2)
+              = h.fst (caMul A (caOne A) (caOne A), caMul B b1 b2) :=
+                congrArg (fun z => h.fst (z, caMul B b1 b2)) (Eq.symm (aaOneMul (caAlg A) (caOne A)))
+            _ = caMul C (h.fst (caOne A, b1)) (h.fst (caOne A, b2)) :=
+                h.snd.snd (caOne A, b1) (caOne A, b2))))
+  let fromPair : Prod (CommAlgHom A C) (CommAlgHom B C) -> CommAlgHom (tensorCommAlg A B) C :=
+    fun fg =>
+      let f := fg.fst
+      let g := fg.snd
+      (fun p => caMul C (f.fst p.fst) (g.fst p.snd),
+        (calc
+          caMul C (f.fst (caOne A)) (g.fst (caOne B))
+            = caMul C (caOne C) (g.fst (caOne B)) :=
+              congrArg (fun z => caMul C z (g.fst (caOne B))) f.snd.fst
+          _ = g.fst (caOne B) := aaOneMul CA (g.fst (caOne B))
+          _ = caOne C := g.snd.fst,
+         fun u v =>
+          calc
+            caMul C (f.fst (caMul A u.fst v.fst)) (g.fst (caMul B u.snd v.snd))
+              = caMul C (caMul C (f.fst u.fst) (f.fst v.fst)) (g.fst (caMul B u.snd v.snd)) :=
+                congrArg (fun z => caMul C z (g.fst (caMul B u.snd v.snd))) (f.snd.snd u.fst v.fst)
+            _ = caMul C (caMul C (f.fst u.fst) (f.fst v.fst)) (caMul C (g.fst u.snd) (g.fst v.snd)) :=
+                congrArg (caMul C (caMul C (f.fst u.fst) (f.fst v.fst))) (g.snd.snd u.snd v.snd)
+            _ = caMul C (caMul C (f.fst u.fst) (g.fst u.snd)) (caMul C (f.fst v.fst) (g.fst v.snd)) :=
+                commAlg_middle_four C (f.fst u.fst) (f.fst v.fst) (g.fst u.snd) (g.fst v.snd)))
+  (toPair,
+    (fromPair,
+      (fun h =>
+        assocAlgHom_ext (caAlg (tensorCommAlg A B)) CA hSetC
+          (fromPair (toPair h))
+          h
+          (fun p =>
+            calc
+              caMul C (h.fst (p.fst, caOne B)) (h.fst (caOne A, p.snd))
+                = h.fst (caMul A p.fst (caOne A), caMul B (caOne B) p.snd) :=
+                  Eq.symm (h.snd.snd (p.fst, caOne B) (caOne A, p.snd))
+              _ = h.fst (p.fst, caMul B (caOne B) p.snd) :=
+                  congrArg (fun z => h.fst (z, caMul B (caOne B) p.snd)) (aaMulOne (caAlg A) p.fst)
+              _ = h.fst p :=
+                  congrArg (fun z => h.fst (p.fst, z)) (aaOneMul (caAlg B) p.snd)),
+       fun fg =>
+        alg_prod_eq
+          (CommAlgHom A C)
+          (CommAlgHom B C)
+          (toPair (fromPair fg))
+          fg
+          (assocAlgHom_ext (caAlg A) CA hSetC
+            (toPair (fromPair fg)).fst
+            fg.fst
+            (fun a =>
+              calc
+                caMul C (fg.fst.fst a) (fg.snd.fst (caOne B))
+                  = caMul C (fg.fst.fst a) (caOne C) :=
+                    congrArg (caMul C (fg.fst.fst a)) fg.snd.snd.fst
+                _ = fg.fst.fst a := aaMulOne CA (fg.fst.fst a)))
+          (assocAlgHom_ext (caAlg B) CA hSetC
+            (toPair (fromPair fg)).snd
+            fg.snd
+            (fun b =>
+              calc
+                caMul C (fg.fst.fst (caOne A)) (fg.snd.fst b)
+                  = caMul C (caOne C) (fg.snd.fst b) :=
+                    congrArg (fun z => caMul C z (fg.snd.fst b)) fg.fst.snd.fst
+                _ = fg.snd.fst b := aaOneMul CA (fg.snd.fst b))))))
+
+-- ============================================================================
+-- 3. Left/Right/Bimodules & Free Module Adjunction `A ⊗ - ⊣ Forget_A` (`HA §§4.2–4.3`)
+-- ============================================================================
+
+/-- Left `A`-module `LMod A` (`HA §4.2.1`, `@[ha "4.2.4.1"]`, `@[kerodon "01B4"]`). -/
+@[ha "4.2.4.1", kerodon "01B4", stacks "007M", mathlib "Algebra.Module.Defs", vol1 "chapter-8", tag "EN_HA_M4_03" "Left Right and Bimodules and Free-Forgetful Adjunction"]
+structure LMod (A : AssocAlg) where
+  carrier : Type
+  actL : aaCar A -> carrier -> carrier
+  oneActL : forall (m : carrier), actL (aaOne A) m = m
+  mulActL : forall (a1 a2 : aaCar A) (m : carrier), actL (aaMul A a1 a2) m = actL a1 (actL a2 m)
+
+def lmCar (A : AssocAlg) (M : LMod A) : Type := @LMod.carrier A M
+def lmAct (A : AssocAlg) (M : LMod A) : aaCar A -> lmCar A M -> lmCar A M := @LMod.actL A M
+def lmOne (A : AssocAlg) (M : LMod A) : forall (m : lmCar A M), lmAct A M (aaOne A) m = m :=
+  @LMod.oneActL A M
+def lmMul (A : AssocAlg) (M : LMod A) :
+    forall (a1 a2 : aaCar A) (m : lmCar A M), lmAct A M (aaMul A a1 a2) m = lmAct A M a1 (lmAct A M a2 m) :=
+  @LMod.mulActL A M
+
+def LModHom (A : AssocAlg) (M N : LMod A) : Type :=
+  Sigma (fn : lmCar A M -> lmCar A N),
+    forall (a : aaCar A) (m : lmCar A M), fn (lmAct A M a m) = lmAct A N a (fn m)
+
+theorem lmodHom_ext
+    (A : AssocAlg)
+    (M N : LMod A)
+    (hSetN : IsSetGrpd (lmCar A N))
+    (f g : LModHom A M N)
+    (hEq : forall (m : lmCar A M), f.fst m = g.fst m) :
+    f = g := by
+  apply alg_sigma_prop_ext
+  · intro fn p1 p2
+    ext a m
+    exact hSetN (fn (lmAct A M a m)) (lmAct A N a (fn m)) (p1 a m) (p2 a m)
+  · ext m
+    exact hEq m
+
+/-- Right `A`-module `RMod A` (`HA §4.2`). -/
+structure RMod (A : AssocAlg) where
+  carrier : Type
+  actR : carrier -> aaCar A -> carrier
+  actROne : forall (m : carrier), actR m (aaOne A) = m
+  actRMul : forall (m : carrier) (a1 a2 : aaCar A), actR m (aaMul A a1 a2) = actR (actR m a1) a2
+
+def rmCar (A : AssocAlg) (M : RMod A) : Type := @RMod.carrier A M
+def rmAct (A : AssocAlg) (M : RMod A) : rmCar A M -> aaCar A -> rmCar A M := @RMod.actR A M
+
+/-- `(A, B)`-Bimodule `BMod A B` (`HA §4.3.2`, `@[ha "4.3.2.7"]`): commuting left `A`- and right `B`-actions. -/
+@[ha "4.3.2.7", stacks "007M", mathlib "Algebra.Module.Bimodule", vol1 "chapter-8"]
+structure BMod (A B : AssocAlg) where
+  carrier : Type
+  actL : aaCar A -> carrier -> carrier
+  actR : carrier -> aaCar B -> carrier
+  oneActL : forall (p : carrier), actL (aaOne A) p = p
+  mulActL : forall (a1 a2 : aaCar A) (p : carrier), actL (aaMul A a1 a2) p = actL a1 (actL a2 p)
+  actROne : forall (p : carrier), actR p (aaOne B) = p
+  actRMul : forall (p : carrier) (b1 b2 : aaCar B), actR p (aaMul B b1 b2) = actR (actR p b1) b2
+  assocLR : forall (a : aaCar A) (p : carrier) (b : aaCar B), actR (actL a p) b = actL a (actR p b)
+
+/-- Diagonal `(A, A)`-bimodule structure on any `AssocAlg A` (`0` axioms). -/
+def regularBMod (A : AssocAlg) : BMod A A :=
+  @BMod.mk A A
+    (aaCar A)
+    (aaMul A)
+    (aaMul A)
+    (aaOneMul A)
+    (aaAssoc A)
+    (aaMulOne A)
+    (fun p b1 b2 => Eq.symm (aaAssoc A p b1 b2))
+    (fun a p b => aaAssoc A a p b)
+
+/-- Free Left `A`-Module `FreeLMod A X := A × X` (`HA Prop. 4.2.4.4`, `0` axioms). -/
+def FreeLMod (A : AssocAlg) (X : Type) : LMod A :=
+  @LMod.mk A
+    (Prod (aaCar A) X)
+    (fun a pair => (aaMul A a pair.fst, pair.snd))
+    (fun pair =>
+      alg_prod_eq (aaCar A) X
+        (aaMul A (aaOne A) pair.fst, pair.snd)
+        pair
+        (aaOneMul A pair.fst)
+        rfl)
+    (fun a1 a2 pair =>
+      alg_prod_eq (aaCar A) X
+        (aaMul A (aaMul A a1 a2) pair.fst, pair.snd)
+        (aaMul A a1 (aaMul A a2 pair.fst), pair.snd)
+        (aaAssoc A a1 a2 pair.fst)
+        rfl)
+
+/-- **Free–Forgetful Module Adjunction (`free_lmod_adjunction_equiv`, `HA §4.2.4`, `0` axioms!)**:
+    `LModHom A (FreeLMod A X) M ≃ (X -> M.carrier)`! -/
+@[ha "4.2.4.1", kerodon "01B4", vol1 "chapter-8"]
+def free_lmod_adjunction_equiv
+    (A : AssocAlg)
+    (X : Type)
+    (M : LMod A)
+    (hSetM : IsSetGrpd (lmCar A M)) :
+    LModHom A (FreeLMod A X) M ≃ (X -> lmCar A M) :=
+  let toFn : LModHom A (FreeLMod A X) M -> (X -> lmCar A M) :=
+    fun phi x => phi.fst (aaOne A, x)
+  let fromFn : (X -> lmCar A M) -> LModHom A (FreeLMod A X) M :=
+    fun f =>
+      (fun pair => lmAct A M pair.fst (f pair.snd),
+       fun a pair =>
+        lmMul A M a pair.fst (f pair.snd))
+  (toFn,
+    (fromFn,
+      (fun phi =>
+        lmodHom_ext A (FreeLMod A X) M hSetM
+          (fromFn (toFn phi))
+          phi
+          (fun pair =>
+            calc
+              lmAct A M pair.fst (phi.fst (aaOne A, pair.snd))
+                = phi.fst (aaMul A pair.fst (aaOne A), pair.snd) :=
+                  Eq.symm (phi.snd pair.fst (aaOne A, pair.snd))
+              _ = phi.fst pair :=
+                  congrArg (fun z => phi.fst (z, pair.snd)) (aaMulOne A pair.fst)),
+       fun f =>
+        (Spectra.__funextEquiv X (lmCar A M) (toFn (fromFn f)) f).snd.fst
+          (fun x => lmOne A M (f x)))))
+
+-- ============================================================================
+-- 4. Relative Tensor Product `M ⊗_A N` & Scalar Extension Adjunction (`HA §§4.4–4.5`)
+-- ============================================================================
+
+def RelTensorRel (A : AssocAlg) (M : RMod A) (N : LMod A) : Type :=
+  Prod (rmCar A M) (Prod (aaCar A) (lmCar A N))
+
+def RelTensorGen (A : AssocAlg) (M : RMod A) (N : LMod A) : Type :=
+  Prod (rmCar A M) (lmCar A N)
+
+def relTensorLeft (A : AssocAlg) (M : RMod A) (N : LMod A) (t : RelTensorRel A M N) :
+    RelTensorGen A M N :=
+  (rmAct A M t.fst t.snd.fst, t.snd.snd)
+
+def relTensorRight (A : AssocAlg) (M : RMod A) (N : LMod A) (t : RelTensorRel A M N) :
+    RelTensorGen A M N :=
+  (t.fst, lmAct A N t.snd.fst t.snd.snd)
+
+/-- **Relative Tensor Product `RelTensorSet A M N := Coeq(M × A × N ⇉ M × N)`**
+    (`M ⊗_A N`, `HA §4.4.2.8` / Kerodon `01BA`, `0` axioms, via `Pushout` + `Trunc0`!). -/
+@[ha "4.4.2.8", kerodon "01BA", stacks "00CV", mathlib "LinearAlgebra.TensorProduct.Basic", vol1 "chapter-8", tag "EN_HA_M4_04" "Relative Tensor Product M tensor_A N and Scalar Extension"]
+def RelTensorSet (A : AssocAlg) (M : RMod A) (N : LMod A) : Type :=
+  AlgCoeqSet (RelTensorRel A M N) (RelTensorGen A M N)
+    (relTensorLeft A M N) (relTensorRight A M N)
+
+def relTensorPure (A : AssocAlg) (M : RMod A) (N : LMod A) (m : rmCar A M) (n : lmCar A N) :
+    RelTensorSet A M N :=
+  algCoeqProj (RelTensorRel A M N) (RelTensorGen A M N)
+    (relTensorLeft A M N) (relTensorRight A M N) (m, n)
+
+/-- Balanced middle-linearity `relTensorPure (m · a) n = relTensorPure m (a · n)` (`0` axioms!). -/
+theorem relTensor_balanced
+    (A : AssocAlg)
+    (M : RMod A)
+    (N : LMod A)
+    (m : rmCar A M)
+    (a : aaCar A)
+    (n : lmCar A N) :
+    relTensorPure A M N (rmAct A M m a) n = relTensorPure A M N m (lmAct A N a n) :=
+  algCoeqSound (RelTensorRel A M N) (RelTensorGen A M N)
+    (relTensorLeft A M N) (relTensorRight A M N) (m, (a, n))
+
+/-- `A`-balanced maps `M × N -> Z` (`b (m · a, n) = b (m, a · n)`). -/
+def BalancedMap (A : AssocAlg) (M : RMod A) (N : LMod A) (Z : Type) : Type :=
+  AlgCoeqFork (RelTensorRel A M N) (RelTensorGen A M N)
+    (relTensorLeft A M N) (relTensorRight A M N) Z
+
+/-- **Universal Property of Relative Tensor Product (`relTensor_universal_equiv`, `0` axioms!)**:
+    `(M ⊗_A N -> Z) ≃ BalancedMap A M N Z` for any set `Z`! -/
+@[ha "4.4.2.8", kerodon "01BA", stacks "00CV", vol1 "chapter-8"]
+def relTensor_universal_equiv
+    (A : AssocAlg)
+    (M : RMod A)
+    (N : LMod A)
+    (Z : Type)
+    (hSetZ : IsSetGrpd Z) :
+    (RelTensorSet A M N -> Z) ≃ BalancedMap A M N Z :=
+  algCoeq_universal_equiv
+    (RelTensorRel A M N)
+    (RelTensorGen A M N)
+    Z
+    hSetZ
+    (relTensorLeft A M N)
+    (relTensorRight A M N)
+
+/-- Restriction of scalars `restrictLMod R S φ N : LMod R` along any `φ : AssocAlgHom R S` (`HA §4.5.1`). -/
+def restrictLMod (R S : AssocAlg) (phi : AssocAlgHom R S) (N : LMod S) : LMod R :=
+  @LMod.mk R
+    (lmCar S N)
+    (fun r n => lmAct S N (phi.fst r) n)
+    (fun n =>
+      calc
+        lmAct S N (phi.fst (aaOne R)) n
+          = lmAct S N (aaOne S) n := congrArg (fun z => lmAct S N z n) phi.snd.fst
+        _ = n := lmOne S N n)
+    (fun r1 r2 n =>
+      calc
+        lmAct S N (phi.fst (aaMul R r1 r2)) n
+          = lmAct S N (aaMul S (phi.fst r1) (phi.fst r2)) n :=
+            congrArg (fun z => lmAct S N z n) (phi.snd.snd r1 r2)
+        _ = lmAct S N (phi.fst r1) (lmAct S N (phi.fst r2) n) :=
+            lmMul S N (phi.fst r1) (phi.fst r2) n)
+
+/-- `S` viewed as a right `R`-module via `s · r := s * φ(r)`! -/
+def algHomRightMod (R S : AssocAlg) (phi : AssocAlgHom R S) : RMod R :=
+  @RMod.mk R
+    (aaCar S)
+    (fun s r => aaMul S s (phi.fst r))
+    (fun s =>
+      calc
+        aaMul S s (phi.fst (aaOne R))
+          = aaMul S s (aaOne S) := congrArg (aaMul S s) phi.snd.fst
+        _ = s := aaMulOne S s)
+    (fun s r1 r2 =>
+      calc
+        aaMul S s (phi.fst (aaMul R r1 r2))
+          = aaMul S s (aaMul S (phi.fst r1) (phi.fst r2)) :=
+            congrArg (aaMul S s) (phi.snd.snd r1 r2)
+        _ = aaMul S (aaMul S s (phi.fst r1)) (phi.fst r2) :=
+            Eq.symm (aaAssoc S s (phi.fst r1) (phi.fst r2)))
+
+/-- **Extension–Restriction of Scalars Adjunction (`scalar_ext_res_adjunction_equiv`, `HA §4.5.3.1`, `0` axioms!)**:
+    `LModHom S (FreeLMod S X) N` vs general `M : LMod R`:
+    An `S`-linear map out of `S ×_R M` (`S`-equivariant `R`-balanced map `(s, m) ↦ s · f(m)`) is
+    canonically equivalent to `LModHom R M (restrictLMod R S φ N)`! -/
+def ScalarExtMap (R S : AssocAlg) (phi : AssocAlgHom R S) (M : LMod R) (N : LMod S) : Type :=
+  Sigma (b : aaCar S -> lmCar R M -> lmCar S N),
+    Prod
+      (forall (s1 s2 : aaCar S) (m : lmCar R M), b (aaMul S s1 s2) m = lmAct S N s1 (b s2 m))
+      (forall (s : aaCar S) (r : aaCar R) (m : lmCar R M),
+        b (aaMul S s (phi.fst r)) m = b s (lmAct R M r m))
+
+theorem scalarExtMap_ext
+    (R S : AssocAlg)
+    (phi : AssocAlgHom R S)
+    (M : LMod R)
+    (N : LMod S)
+    (hSetN : IsSetGrpd (lmCar S N))
+    (u v : ScalarExtMap R S phi M N)
+    (hEq : forall (s : aaCar S) (m : lmCar R M), u.fst s m = v.fst s m) :
+    u = v := by
+  apply alg_sigma_prop_ext
+  · intro b p1 p2
+    apply alg_prod_eq
+    · ext s1 s2 m
+      exact hSetN (b (aaMul S s1 s2) m) (lmAct S N s1 (b s2 m)) (p1.fst s1 s2 m) (p2.fst s1 s2 m)
+    · ext s r m
+      exact hSetN (b (aaMul S s (phi.fst r)) m) (b s (lmAct R M r m)) (p1.snd s r m) (p2.snd s r m)
+  · ext s m
+    exact hEq s m
+
+@[ha "4.5.3.1", kerodon "01BA", stacks "00CV", mathlib "LinearAlgebra.TensorProduct.Tower", vol1 "chapter-8", tag "EN_HA_M4_05" "Scalar Extension and Restriction Adjunction"]
+def scalar_ext_res_adjunction_equiv
+    (R S : AssocAlg)
+    (phi : AssocAlgHom R S)
+    (M : LMod R)
+    (N : LMod S)
+    (hSetN : IsSetGrpd (lmCar S N)) :
+    ScalarExtMap R S phi M N ≃ LModHom R M (restrictLMod R S phi N) :=
+  let toRes : ScalarExtMap R S phi M N -> LModHom R M (restrictLMod R S phi N) :=
+    fun u =>
+      (fun m => u.fst (aaOne S) m,
+       fun r m =>
+        calc
+          u.fst (aaOne S) (lmAct R M r m)
+            = u.fst (aaMul S (aaOne S) (phi.fst r)) m :=
+              Eq.symm (u.snd.snd (aaOne S) r m)
+          _ = u.fst (aaMul S (phi.fst r) (aaOne S)) m :=
+              congrArg
+                (fun z => u.fst z m)
+                (calc
+                  aaMul S (aaOne S) (phi.fst r) = phi.fst r := aaOneMul S (phi.fst r)
+                  _ = aaMul S (phi.fst r) (aaOne S) := Eq.symm (aaMulOne S (phi.fst r)))
+          _ = lmAct S N (phi.fst r) (u.fst (aaOne S) m) :=
+              u.snd.fst (phi.fst r) (aaOne S) m)
+  let fromRes : LModHom R M (restrictLMod R S phi N) -> ScalarExtMap R S phi M N :=
+    fun f =>
+      (fun s m => lmAct S N s (f.fst m),
+       (fun s1 s2 m => lmMul S N s1 s2 (f.fst m),
+        fun s r m =>
+          calc
+            lmAct S N (aaMul S s (phi.fst r)) (f.fst m)
+              = lmAct S N s (lmAct S N (phi.fst r) (f.fst m)) :=
+                lmMul S N s (phi.fst r) (f.fst m)
+            _ = lmAct S N s (f.fst (lmAct R M r m)) :=
+                congrArg (lmAct S N s) (Eq.symm (f.snd r m))))
+  (toRes,
+    (fromRes,
+      (fun u =>
+        scalarExtMap_ext R S phi M N hSetN
+          (fromRes (toRes u))
+          u
+          (fun s m =>
+            calc
+              lmAct S N s (u.fst (aaOne S) m)
+                = u.fst (aaMul S s (aaOne S)) m := Eq.symm (u.snd.fst s (aaOne S) m)
+              _ = u.fst s m := congrArg (fun z => u.fst z m) (aaMulOne S s)),
+       fun f =>
+        lmodHom_ext R M (restrictLMod R S phi N) hSetN
+          (toRes (fromRes f))
+          f
+          (fun m => lmOne S N (f.fst m)))))
+
+-- ============================================================================
+-- 5. `NC-15b` (Part 2a): `2 × 2` Matrix Algebra `M_2(F_2)` Inhabits `Alg` & Refutes `CAlg`!
+-- ============================================================================
+
+def m4Xor (x y : Bool) : Bool :=
+  if x then (if y then false else true) else y
+
+theorem m4Xor_false_left (x : Bool) : m4Xor false x = x := rfl
+
+theorem m4Xor_false_right (x : Bool) : m4Xor x false = x := by
+  cases x with
+    | false => rfl
+    | true => rfl
+
+theorem m4Xor_comm (x y : Bool) : m4Xor x y = m4Xor y x := by
+  cases x with
+    | false => exact Eq.symm (m4Xor_false_right y)
+    | true =>
+      cases y with
+        | false => rfl
+        | true => rfl
+
+theorem m4Xor_assoc (x y z : Bool) : m4Xor (m4Xor x y) z = m4Xor x (m4Xor y z) := by
+  cases x with
+    | false => rfl
+    | true =>
+      cases y with
+        | false => rfl
+        | true =>
+          cases z with
+            | false => rfl
+            | true => rfl
+
+theorem m4Xor_four_swap (a b c d : Bool) :
+    m4Xor (m4Xor a b) (m4Xor c d) = m4Xor (m4Xor a c) (m4Xor b d) :=
+  calc
+    m4Xor (m4Xor a b) (m4Xor c d)
+      = m4Xor a (m4Xor b (m4Xor c d)) := m4Xor_assoc a b (m4Xor c d)
+    _ = m4Xor a (m4Xor (m4Xor b c) d) := congrArg (m4Xor a) (Eq.symm (m4Xor_assoc b c d))
+    _ = m4Xor a (m4Xor (m4Xor c b) d) := congrArg (fun k => m4Xor a (m4Xor k d)) (m4Xor_comm b c)
+    _ = m4Xor a (m4Xor c (m4Xor b d)) := congrArg (m4Xor a) (m4Xor_assoc c b d)
+    _ = m4Xor (m4Xor a c) (m4Xor b d) := Eq.symm (m4Xor_assoc a c (m4Xor b d))
+
+theorem m4And_true_left (x : Bool) : Bool.and true x = x := rfl
+theorem m4And_false_left (x : Bool) : Bool.and false x = false := rfl
+
+theorem m4And_true_right (x : Bool) : Bool.and x true = x := by
+  cases x with
+    | false => rfl
+    | true => rfl
+
+theorem m4And_false_right (x : Bool) : Bool.and x false = false := by
+  cases x with
+    | false => rfl
+    | true => rfl
+
+theorem m4And_assoc (x y z : Bool) : Bool.and (Bool.and x y) z = Bool.and x (Bool.and y z) := by
+  cases x with
+    | false => rfl
+    | true => rfl
+
+theorem m4And_xor_left (a b c : Bool) :
+    Bool.and a (m4Xor b c) = m4Xor (Bool.and a b) (Bool.and a c) := by
+  cases a with
+    | false => rfl
+    | true => rfl
+
+theorem m4And_xor_right (a b c : Bool) :
+    Bool.and (m4Xor a b) c = m4Xor (Bool.and a c) (Bool.and b c) := by
+  cases c with
+    | false =>
+      calc
+        Bool.and (m4Xor a b) false = false := m4And_false_right (m4Xor a b)
+        _ = m4Xor false false := rfl
+        _ = m4Xor (Bool.and a false) false := congrArg (fun z => m4Xor z false) (Eq.symm (m4And_false_right a))
+        _ = m4Xor (Bool.and a false) (Bool.and b false) := congrArg (m4Xor (Bool.and a false)) (Eq.symm (m4And_false_right b))
+    | true =>
+      calc
+        Bool.and (m4Xor a b) true = m4Xor a b := m4And_true_right (m4Xor a b)
+        _ = m4Xor (Bool.and a true) b := congrArg (fun z => m4Xor z b) (Eq.symm (m4And_true_right a))
+        _ = m4Xor (Bool.and a true) (Bool.and b true) := congrArg (m4Xor (Bool.and a true)) (Eq.symm (m4And_true_right b))
+
+theorem mat2Entry_assoc (x0 x1 y00 y01 y10 y11 z0 z1 : Bool) :
+    m4Xor (Bool.and (m4Xor (Bool.and x0 y00) (Bool.and x1 y10)) z0)
+          (Bool.and (m4Xor (Bool.and x0 y01) (Bool.and x1 y11)) z1) =
+    m4Xor (Bool.and x0 (m4Xor (Bool.and y00 z0) (Bool.and y01 z1)))
+          (Bool.and x1 (m4Xor (Bool.and y10 z0) (Bool.and y11 z1))) :=
+  calc
+    m4Xor (Bool.and (m4Xor (Bool.and x0 y00) (Bool.and x1 y10)) z0)
+          (Bool.and (m4Xor (Bool.and x0 y01) (Bool.and x1 y11)) z1)
+      = m4Xor (m4Xor (Bool.and (Bool.and x0 y00) z0) (Bool.and (Bool.and x1 y10) z0))
+              (Bool.and (m4Xor (Bool.and x0 y01) (Bool.and x1 y11)) z1) :=
+        congrArg
+          (fun k => m4Xor k (Bool.and (m4Xor (Bool.and x0 y01) (Bool.and x1 y11)) z1))
+          (m4And_xor_right (Bool.and x0 y00) (Bool.and x1 y10) z0)
+    _ = m4Xor (m4Xor (Bool.and (Bool.and x0 y00) z0) (Bool.and (Bool.and x1 y10) z0))
+              (m4Xor (Bool.and (Bool.and x0 y01) z1) (Bool.and (Bool.and x1 y11) z1)) :=
+        congrArg
+          (m4Xor (m4Xor (Bool.and (Bool.and x0 y00) z0) (Bool.and (Bool.and x1 y10) z0)))
+          (m4And_xor_right (Bool.and x0 y01) (Bool.and x1 y11) z1)
+    _ = m4Xor (m4Xor (Bool.and (Bool.and x0 y00) z0) (Bool.and (Bool.and x0 y01) z1))
+              (m4Xor (Bool.and (Bool.and x1 y10) z0) (Bool.and (Bool.and x1 y11) z1)) :=
+        m4Xor_four_swap
+          (Bool.and (Bool.and x0 y00) z0)
+          (Bool.and (Bool.and x1 y10) z0)
+          (Bool.and (Bool.and x0 y01) z1)
+          (Bool.and (Bool.and x1 y11) z1)
+    _ = m4Xor (m4Xor (Bool.and x0 (Bool.and y00 z0)) (Bool.and x0 (Bool.and y01 z1)))
+              (m4Xor (Bool.and x1 (Bool.and y10 z0)) (Bool.and x1 (Bool.and y11 z1))) :=
+        calc
+          m4Xor (m4Xor (Bool.and (Bool.and x0 y00) z0) (Bool.and (Bool.and x0 y01) z1))
+                (m4Xor (Bool.and (Bool.and x1 y10) z0) (Bool.and (Bool.and x1 y11) z1))
+            = m4Xor (m4Xor (Bool.and x0 (Bool.and y00 z0)) (Bool.and x0 (Bool.and y01 z1)))
+                    (m4Xor (Bool.and (Bool.and x1 y10) z0) (Bool.and (Bool.and x1 y11) z1)) :=
+              congrArg
+                (fun k => m4Xor k (m4Xor (Bool.and (Bool.and x1 y10) z0) (Bool.and (Bool.and x1 y11) z1)))
+                (calc
+                  m4Xor (Bool.and (Bool.and x0 y00) z0) (Bool.and (Bool.and x0 y01) z1)
+                    = m4Xor (Bool.and x0 (Bool.and y00 z0)) (Bool.and (Bool.and x0 y01) z1) :=
+                      congrArg (fun u => m4Xor u (Bool.and (Bool.and x0 y01) z1)) (m4And_assoc x0 y00 z0)
+                  _ = m4Xor (Bool.and x0 (Bool.and y00 z0)) (Bool.and x0 (Bool.and y01 z1)) :=
+                      congrArg (m4Xor (Bool.and x0 (Bool.and y00 z0))) (m4And_assoc x0 y01 z1))
+          _ = m4Xor (m4Xor (Bool.and x0 (Bool.and y00 z0)) (Bool.and x0 (Bool.and y01 z1)))
+                    (m4Xor (Bool.and x1 (Bool.and y10 z0)) (Bool.and x1 (Bool.and y11 z1))) :=
+              congrArg
+                (m4Xor (m4Xor (Bool.and x0 (Bool.and y00 z0)) (Bool.and x0 (Bool.and y01 z1))))
+                (calc
+                  m4Xor (Bool.and (Bool.and x1 y10) z0) (Bool.and (Bool.and x1 y11) z1)
+                    = m4Xor (Bool.and x1 (Bool.and y10 z0)) (Bool.and (Bool.and x1 y11) z1) :=
+                      congrArg (fun u => m4Xor u (Bool.and (Bool.and x1 y11) z1)) (m4And_assoc x1 y10 z0)
+                  _ = m4Xor (Bool.and x1 (Bool.and y10 z0)) (Bool.and x1 (Bool.and y11 z1)) :=
+                      congrArg (m4Xor (Bool.and x1 (Bool.and y10 z0))) (m4And_assoc x1 y11 z1))
+    _ = m4Xor (Bool.and x0 (m4Xor (Bool.and y00 z0) (Bool.and y01 z1)))
+              (Bool.and x1 (m4Xor (Bool.and y10 z0) (Bool.and y11 z1))) :=
+        calc
+          m4Xor (m4Xor (Bool.and x0 (Bool.and y00 z0)) (Bool.and x0 (Bool.and y01 z1)))
+                (m4Xor (Bool.and x1 (Bool.and y10 z0)) (Bool.and x1 (Bool.and y11 z1)))
+            = m4Xor (Bool.and x0 (m4Xor (Bool.and y00 z0) (Bool.and y01 z1)))
+                    (m4Xor (Bool.and x1 (Bool.and y10 z0)) (Bool.and x1 (Bool.and y11 z1))) :=
+              congrArg
+                (fun k => m4Xor k (m4Xor (Bool.and x1 (Bool.and y10 z0)) (Bool.and x1 (Bool.and y11 z1))))
+                (Eq.symm (m4And_xor_left x0 (Bool.and y00 z0) (Bool.and y01 z1)))
+          _ = m4Xor (Bool.and x0 (m4Xor (Bool.and y00 z0) (Bool.and y01 z1)))
+                    (Bool.and x1 (m4Xor (Bool.and y10 z0) (Bool.and y11 z1))) :=
+              congrArg
+                (m4Xor (Bool.and x0 (m4Xor (Bool.and y00 z0) (Bool.and y01 z1))))
+                (Eq.symm (m4And_xor_left x1 (Bool.and y10 z0) (Bool.and y11 z1)))
+
+/-- `2 × 2` matrices `((a, b), (c, d))` over `F_2`! -/
+def Mat2F2 : Type := Prod (Prod Bool Bool) (Prod Bool Bool)
+
+def mat2Id : Mat2F2 := ((true, false), (false, true))
+
+def mat2Mul (X Y : Mat2F2) : Mat2F2 :=
+  let x00 := X.fst.fst
+  let x01 := X.fst.snd
+  let x10 := X.snd.fst
+  let x11 := X.snd.snd
+  let y00 := Y.fst.fst
+  let y01 := Y.fst.snd
+  let y10 := Y.snd.fst
+  let y11 := Y.snd.snd
+  ((m4Xor (Bool.and x00 y00) (Bool.and x01 y10),
+    m4Xor (Bool.and x00 y01) (Bool.and x01 y11)),
+   (m4Xor (Bool.and x10 y00) (Bool.and x11 y10),
+    m4Xor (Bool.and x10 y01) (Bool.and x11 y11)))
+
+theorem mat2_eq
+    (U V : Mat2F2)
+    (h00 : U.fst.fst = V.fst.fst)
+    (h01 : U.fst.snd = V.fst.snd)
+    (h10 : U.snd.fst = V.snd.fst)
+    (h11 : U.snd.snd = V.snd.snd) :
+    U = V :=
+  alg_prod_eq
+    (Prod Bool Bool)
+    (Prod Bool Bool)
+    U V
+    (alg_prod_eq Bool Bool U.fst V.fst h00 h01)
+    (alg_prod_eq Bool Bool U.snd V.snd h10 h11)
+
+/-- Concrete `0`-axiom `AssocAlg` structure on `M_2(F_2)`! -/
+def Mat2F2AssocAlg : AssocAlg :=
+  AssocAlg.mk
+    Mat2F2
+    mat2Mul
+    mat2Id
+    (fun X Y Z =>
+      mat2_eq
+        (mat2Mul (mat2Mul X Y) Z)
+        (mat2Mul X (mat2Mul Y Z))
+        (mat2Entry_assoc X.fst.fst X.fst.snd Y.fst.fst Y.fst.snd Y.snd.fst Y.snd.snd Z.fst.fst Z.snd.fst)
+        (mat2Entry_assoc X.fst.fst X.fst.snd Y.fst.fst Y.fst.snd Y.snd.fst Y.snd.snd Z.fst.snd Z.snd.snd)
+        (mat2Entry_assoc X.snd.fst X.snd.snd Y.fst.fst Y.fst.snd Y.snd.fst Y.snd.snd Z.fst.fst Z.snd.fst)
+        (mat2Entry_assoc X.snd.fst X.snd.snd Y.fst.fst Y.fst.snd Y.snd.fst Y.snd.snd Z.fst.snd Z.snd.snd))
+    (fun X =>
+      mat2_eq
+        (mat2Mul mat2Id X)
+        X
+        (m4Xor_false_right X.fst.fst)
+        (m4Xor_false_right X.fst.snd)
+        (rfl)
+        (rfl))
+    (fun X =>
+      mat2_eq
+        (mat2Mul X mat2Id)
+        X
+        (calc
+          m4Xor (Bool.and X.fst.fst true) (Bool.and X.fst.snd false)
+            = m4Xor X.fst.fst (Bool.and X.fst.snd false) :=
+              congrArg (fun z => m4Xor z (Bool.and X.fst.snd false)) (m4And_true_right X.fst.fst)
+          _ = m4Xor X.fst.fst false := congrArg (m4Xor X.fst.fst) (m4And_false_right X.fst.snd)
+          _ = X.fst.fst := m4Xor_false_right X.fst.fst)
+        (calc
+          m4Xor (Bool.and X.fst.fst false) (Bool.and X.fst.snd true)
+            = m4Xor false (Bool.and X.fst.snd true) :=
+              congrArg (fun z => m4Xor z (Bool.and X.fst.snd true)) (m4And_false_right X.fst.fst)
+          _ = Bool.and X.fst.snd true := rfl
+          _ = X.fst.snd := m4And_true_right X.fst.snd)
+        (calc
+          m4Xor (Bool.and X.snd.fst true) (Bool.and X.snd.snd false)
+            = m4Xor X.snd.fst (Bool.and X.snd.snd false) :=
+              congrArg (fun z => m4Xor z (Bool.and X.snd.snd false)) (m4And_true_right X.snd.fst)
+          _ = m4Xor X.snd.fst false := congrArg (m4Xor X.snd.fst) (m4And_false_right X.snd.snd)
+          _ = X.snd.fst := m4Xor_false_right X.snd.fst)
+        (calc
+          m4Xor (Bool.and X.snd.fst false) (Bool.and X.snd.snd true)
+            = m4Xor false (Bool.and X.snd.snd true) :=
+              congrArg (fun z => m4Xor z (Bool.and X.snd.snd true)) (m4And_false_right X.snd.fst)
+          _ = Bool.and X.snd.snd true := rfl
+          _ = X.snd.snd := m4And_true_right X.snd.snd))
+
+def mat2E12 : Mat2F2 := ((false, true), (false, false))
+def mat2E21 : Mat2F2 := ((false, false), (true, false))
+
+/-- **`NC-15b` (Part 2a — `M_2(F_2)` Inhabits `AssocAlg` while Refuting `CommAlg` Commutativity!)**:
+    `mat2E12 * mat2E21 = E_11` whereas `mat2E21 * mat2E12 = E_22`, refuting commutativity into `Empty`! -/
+@[ha "4.1.2.6", ha "3.2.4.7", vol1 "chapter-8", tag "EN_NC15B_MAT2_NONCOMM" "NC-15b M_2(F_2) Associative Algebra Refutes CAlg Commutativity"]
+theorem mat2F2_not_commutative :
+    (forall (X Y : aaCar Mat2F2AssocAlg), aaMul Mat2F2AssocAlg X Y = aaMul Mat2F2AssocAlg Y X) ->
+      Empty := by
+  intro hComm
+  have hEntry : true = false :=
+    congrArg (fun (M : Mat2F2) => M.fst.fst) (hComm mat2E12 mat2E21)
+  contradiction
+
+end HigherAlgebra

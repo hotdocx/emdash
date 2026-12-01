@@ -1,0 +1,1107 @@
+/-
+  Phase W4 (Volume II Chapter 12 Core):
+  Special `λ`-Rings, Exterior-Power `λ`-Structure on `K_0^{glued}(P^1_R)`,
+  Adams Operations `ψ^k`, Graded Chow Intersection Ring `A^*(P^1) ≅ Z[h]/(h^2)`,
+  Chern Character Ring Isomorphism `ch`, Integral Todd Genus `td(T_{P^1}) = 1 + h`,
+  & Functorial Grothendieck–Riemann–Roch (`SGA 6`, `0` Axioms, `0 LOC` TCB Delta)
+  (`stdlib/en/AlgebraicGeometry/LambdaRingsGRR.en`).
+
+  Synthesizes:
+    1. **Constructive Binomial `intBinom2` (`z(z-1)/2` Without `1/2`-Denominators),
+       Truncated `λ`-Rings, & Exterior-Power Structure on `K_0^{glued}(P^1_R)`**
+       (`@[sga "6.V.2"]`, `@[stacks "02U0"]`, `@[vol2 "chapter-12"]`):
+       - `intBinom2 : Int -> Int` satisfying `intBinom2_succ` (`binom(z+1, 2) = z + binom(z, 2)`),
+         Vandermonde `intBinom2_add` (`binom(a+b, 2) = binom(a, 2) + ab + binom(b, 2)`), and
+         `int_two_mul_binom2` (`2 · binom(z, 2) = z(z - 1)`),
+       - `TruncatedLambdaRing1` (`λ^0 = 1`, `λ^1 = id`, `λ^2(x + y) = λ^2(x) + xy + λ^2(y)`),
+       - `k0P1Lambda2` on `K0GluedP1` (`(rk, c_1) ↦ (binom(rk, 2), (rk - 1) c_1)`):
+         * `k0P1Lambda2_lineBundle`: `λ^2([O(n)]) = 0` for EVERY twisting sheaf `O(n)` (`rk = 1`)!
+         * `k0P1Lambda2_whitney_add`: `λ^2(x + y) = λ^2(x) + x · y + λ^2(y)` in `K0GluedP1`!
+    2. **Adams Operations `ψ^k` on `K_0^{glued}(P^1_R)` (`@[sga "6.V.4"]`, `@[stacks "02U0"]`)**:
+       - `adamsP1 k : K0GluedP1 -> K0GluedP1` (`(rk, c_1) ↦ (rk, k · c_1)`),
+       - `adamsP1_two_eq_newton`: Newton's formula `ψ^2(x) = x^2 - 2 λ^2(x)` holds identically!
+       - `adamsP1_add`, `adamsP1_one`, **`adamsP1_mul`** (`ψ^k(x · y) = ψ^k(x) · ψ^k(y)` — ring endomorphism!),
+         `adamsP1_comp` (`ψ^m(ψ^k(x)) = ψ^{mk}(x)`), and
+         **`adamsP1_on_lineBundle`** (`ψ^k([O(n)]) = [O(k · n)]` for ALL `k, n ∈ Z`!)!
+    3. **Chow Ring `A^*(P^1) = Z[h]/(h^2)`, Chern Character `ch`, Integral Todd Class `td(T_{P^1}) = 1 + h`,
+       & Functorial Grothendieck–Riemann–Roch (`@[sga "6.VIII.3"]`, `@[ega "III.2.5"]`)**:
+       - `ChowRingP1 := Prod Int Int` (`a_0 + a_1 h`, `h^2 = 0`), `ChowCommRingP1`, `chowPushP1 (a_0, a_1) = a_1`,
+       - `chernCharP1 : K0GluedP1 -> ChowRingP1` (`ch([O(n)]) = 1 + n h`), proved to be a constructive
+         ring isomorphism (`chernCharP1_equiv`, `chernCharP1_add`, `chernCharP1_mul`, `chernCharP1_one`),
+       - Tangent class `[T_{P^1}] = 2[O(1)] - [O(0)]` (`c_1(T_{P^1}) = 2`) & integral Todd class
+         `toddTangentP1 := (1, 1)` (`td(T_{P^1}) = td(O(2)) = 1 + (2/2) h = 1 + h`),
+       - Derived `K_0` proper pushforward `k0ProperPushP1 : K0GluedP1 -> Int` (`p_!([O(n)]) = n + 1 = χ(P^1, O(n))`),
+       - **Grothendieck–Riemann–Roch (`grr_projective_line`)**:
+           `k0ProperPushP1 e = chowPushP1 (chowMulP1 (chernCharP1 e) toddTangentP1)`
+         for EVERY `e ∈ K_0^{glued}(P^1_R)`!
+    4. **Mandatory Soundness & Negative Controls (`NC-20b` Part 2)**:
+       - `grr_fails_without_todd_class`: `p_*(ch([O_{P^1}])) = 0 ≠ 1 = p_!([O_{P^1}])`!
+       - `k0P1Lambda2_not_additive`: `λ^2([O] + [O]) = [O] ≠ 0 = λ^2([O]) + λ^2([O])`!
+-/
+
+import AlgebraicGeometry.GrothendieckK0Chern
+
+namespace AlgebraicGeometry
+
+open HigherAlgebra
+
+-- ============================================================================
+-- 1. Constructive Integral Binomial `intBinom2` (`z(z - 1)/2` Without Division!)
+-- ============================================================================
+
+/-- `natTriangularInt n := 0 + 1 + ... + (n - 1) = n(n - 1)/2 ∈ Z`. -/
+def natTriangularInt (n : Nat) : Int :=
+  match n with
+  | 0 => k0IntZero
+  | Nat.succ k => f3IntAdd (inl k) (natTriangularInt k)
+
+/-- Integral binomial coefficient `binom(z, 2) = z(z - 1)/2 : Int -> Int` (`0` division by `2`!).
+    - For `z = inl n` (`z = n ≥ 0`): `n(n - 1)/2 = natTriangularInt n`,
+    - For `z = inr m` (`z = -(m + 1) < 0`): `(-(m + 1))(-(m + 2))/2 = (m + 2)(m + 1)/2 = natTriangularInt (m + 2)`! -/
+def intBinom2 (z : Int) : Int :=
+  match z with
+  | inl n => natTriangularInt n
+  | inr m => natTriangularInt (Nat.succ (Nat.succ m))
+
+theorem w4_inl_add_one (n : Nat) :
+    f3IntAdd (inl n) k0IntOne = inl (Nat.succ n) := by
+  induction n with
+  | zero => rfl
+  | succ k ih => exact congrArg Int.succ ih
+
+theorem w4_inl_add_negOne (k : Nat) :
+    f3IntAdd (inl (Nat.succ k)) (inr 0) = inl k := by
+  induction k with
+  | zero => rfl
+  | succ j ih => exact congrArg Int.succ ih
+
+theorem w4_inr_add_negOne (m : Nat) :
+    f3IntAdd (inr m) (inr 0) = inr (Nat.succ m) := by
+  induction m with
+  | zero => rfl
+  | succ j ih => exact congrArg Int.pred ih
+
+/-- **Fundamental Difference Law `binom(z + 1, 2) = z + binom(z, 2)` (`intBinom2_add_one`, `0` axioms!)**! -/
+theorem intBinom2_add_one (z : Int) :
+    intBinom2 (f3IntAdd z k0IntOne) = f3IntAdd z (intBinom2 z) := by
+  cases z with
+  | inl n =>
+    exact
+      calc
+        intBinom2 (f3IntAdd (inl n) k0IntOne)
+          = intBinom2 (inl (Nat.succ n)) := congrArg intBinom2 (w4_inl_add_one n)
+        _ = f3IntAdd (inl n) (intBinom2 (inl n)) := rfl
+  | inr m =>
+    cases m with
+    | zero => rfl
+    | succ k =>
+      exact
+        calc
+          natTriangularInt (Nat.succ (Nat.succ k))
+            = f3IntAdd k0IntZero (natTriangularInt (Nat.succ (Nat.succ k))) :=
+              Eq.symm (f3IntAdd_zero_left (natTriangularInt (Nat.succ (Nat.succ k))))
+          _ = f3IntAdd (f3IntAdd (inr (Nat.succ k)) (inl (Nat.succ (Nat.succ k))))
+                (natTriangularInt (Nat.succ (Nat.succ k))) :=
+              congrArg
+                (fun (u : Int) => f3IntAdd u (natTriangularInt (Nat.succ (Nat.succ k))))
+                (Eq.symm (f3IntAdd_neg_left (inl (Nat.succ (Nat.succ k)))))
+          _ = f3IntAdd (inr (Nat.succ k))
+                (f3IntAdd (inl (Nat.succ (Nat.succ k))) (natTriangularInt (Nat.succ (Nat.succ k)))) :=
+              f3IntAdd_assoc (inr (Nat.succ k)) (inl (Nat.succ (Nat.succ k)))
+                (natTriangularInt (Nat.succ (Nat.succ k)))
+
+theorem intBinom2_sub_one (z : Int) :
+    intBinom2 (f3IntAdd z (inr 0)) =
+      f3IntAdd (Int.neg (f3IntAdd z (inr 0))) (intBinom2 z) :=
+  calc
+    intBinom2 (f3IntAdd z (inr 0))
+      = f3IntAdd k0IntZero (intBinom2 (f3IntAdd z (inr 0))) :=
+        Eq.symm (f3IntAdd_zero_left (intBinom2 (f3IntAdd z (inr 0))))
+    _ = f3IntAdd
+          (f3IntAdd (Int.neg (f3IntAdd z (inr 0))) (f3IntAdd z (inr 0)))
+          (intBinom2 (f3IntAdd z (inr 0))) :=
+        congrArg
+          (fun (u : Int) => f3IntAdd u (intBinom2 (f3IntAdd z (inr 0))))
+          (Eq.symm (f3IntAdd_neg_left (f3IntAdd z (inr 0))))
+    _ = f3IntAdd
+          (Int.neg (f3IntAdd z (inr 0)))
+          (f3IntAdd (f3IntAdd z (inr 0)) (intBinom2 (f3IntAdd z (inr 0)))) :=
+        f3IntAdd_assoc (Int.neg (f3IntAdd z (inr 0))) (f3IntAdd z (inr 0))
+          (intBinom2 (f3IntAdd z (inr 0)))
+    _ = f3IntAdd
+          (Int.neg (f3IntAdd z (inr 0)))
+          (intBinom2 (f3IntAdd (f3IntAdd z (inr 0)) k0IntOne)) :=
+        congrArg (f3IntAdd (Int.neg (f3IntAdd z (inr 0))))
+          (Eq.symm (intBinom2_add_one (f3IntAdd z (inr 0))))
+    _ = f3IntAdd (Int.neg (f3IntAdd z (inr 0))) (intBinom2 z) :=
+        congrArg (fun (w : Int) => f3IntAdd (Int.neg (f3IntAdd z (inr 0))) (intBinom2 w))
+          (calc
+            f3IntAdd (f3IntAdd z (inr 0)) k0IntOne
+              = f3IntAdd z (f3IntAdd (inr 0) k0IntOne) := f3IntAdd_assoc z (inr 0) k0IntOne
+            _ = f3IntAdd z k0IntZero := rfl
+            _ = z := f3IntAdd_zero_right z)
+
+theorem w4_vandermonde_step_fwd
+    (a b : Int)
+    (ih : intBinom2 (f3IntAdd a b) =
+      f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a b)) (intBinom2 b)) :
+    intBinom2 (f3IntAdd a (f3IntAdd b k0IntOne)) =
+      f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a (f3IntAdd b k0IntOne)))
+               (intBinom2 (f3IntAdd b k0IntOne)) :=
+  calc
+    intBinom2 (f3IntAdd a (f3IntAdd b k0IntOne))
+      = intBinom2 (f3IntAdd (f3IntAdd a b) k0IntOne) :=
+        congrArg intBinom2 (Eq.symm (f3IntAdd_assoc a b k0IntOne))
+    _ = f3IntAdd (f3IntAdd a b) (intBinom2 (f3IntAdd a b)) :=
+        intBinom2_add_one (f3IntAdd a b)
+    _ = f3IntAdd (f3IntAdd a b)
+          (f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a b)) (intBinom2 b)) :=
+        congrArg (f3IntAdd (f3IntAdd a b)) ih
+    _ = f3IntAdd
+          (f3IntAdd a (f3IntAdd (intBinom2 a) (f3IntMul a b)))
+          (f3IntAdd b (intBinom2 b)) :=
+        ab_middle_four IntAbGroup1
+          a b (f3IntAdd (intBinom2 a) (f3IntMul a b)) (intBinom2 b)
+    _ = f3IntAdd
+          (f3IntAdd (intBinom2 a) (f3IntMul a (f3IntAdd b k0IntOne)))
+          (f3IntAdd b (intBinom2 b)) :=
+        congrArg (fun (u : Int) => f3IntAdd u (f3IntAdd b (intBinom2 b)))
+          (calc
+            f3IntAdd a (f3IntAdd (intBinom2 a) (f3IntMul a b))
+              = f3IntAdd (f3IntAdd a (intBinom2 a)) (f3IntMul a b) :=
+                Eq.symm (f3IntAdd_assoc a (intBinom2 a) (f3IntMul a b))
+            _ = f3IntAdd (f3IntAdd (intBinom2 a) a) (f3IntMul a b) :=
+                congrArg (fun (v : Int) => f3IntAdd v (f3IntMul a b)) (f3IntAdd_comm a (intBinom2 a))
+            _ = f3IntAdd (intBinom2 a) (f3IntAdd a (f3IntMul a b)) :=
+                f3IntAdd_assoc (intBinom2 a) a (f3IntMul a b)
+            _ = f3IntAdd (intBinom2 a) (f3IntAdd (f3IntMul a b) a) :=
+                congrArg (f3IntAdd (intBinom2 a)) (f3IntAdd_comm a (f3IntMul a b))
+            _ = f3IntAdd (intBinom2 a) (f3IntAdd (f3IntMul a b) (f3IntMul a k0IntOne)) :=
+                congrArg (fun (w : Int) => f3IntAdd (intBinom2 a) (f3IntAdd (f3IntMul a b) w))
+                  (Eq.symm (f3IntMul_one_right a))
+            _ = f3IntAdd (intBinom2 a) (f3IntMul a (f3IntAdd b k0IntOne)) :=
+                congrArg (f3IntAdd (intBinom2 a)) (Eq.symm (f3IntMul_leftDistrib a b k0IntOne)))
+    _ = f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a (f3IntAdd b k0IntOne)))
+                 (intBinom2 (f3IntAdd b k0IntOne)) :=
+        congrArg
+          (f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a (f3IntAdd b k0IntOne))))
+          (Eq.symm (intBinom2_add_one b))
+
+theorem w4_vandermonde_nonneg (a : Int) (n : Nat) :
+    intBinom2 (f3IntAdd a (inl n)) =
+      f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a (inl n))) (intBinom2 (inl n)) := by
+  induction n with
+  | zero =>
+    exact
+      calc
+        intBinom2 (f3IntAdd a k0IntZero)
+          = intBinom2 a := congrArg intBinom2 (f3IntAdd_zero_right a)
+        _ = f3IntAdd (intBinom2 a) k0IntZero := Eq.symm (f3IntAdd_zero_right (intBinom2 a))
+        _ = f3IntAdd (f3IntAdd (intBinom2 a) k0IntZero) k0IntZero :=
+            congrArg (fun (u : Int) => f3IntAdd u k0IntZero) (Eq.symm (f3IntAdd_zero_right (intBinom2 a)))
+        _ = f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a k0IntZero)) k0IntZero :=
+            congrArg (fun (u : Int) => f3IntAdd (f3IntAdd (intBinom2 a) u) k0IntZero)
+              (Eq.symm (f3IntMul_zero_right a))
+  | succ k ih =>
+    exact
+      calc
+        intBinom2 (f3IntAdd a (inl (Nat.succ k)))
+          = intBinom2 (f3IntAdd a (f3IntAdd (inl k) k0IntOne)) :=
+            congrArg (fun (u : Int) => intBinom2 (f3IntAdd a u)) (Eq.symm (w4_inl_add_one k))
+        _ = f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a (f3IntAdd (inl k) k0IntOne)))
+                     (intBinom2 (f3IntAdd (inl k) k0IntOne)) :=
+            w4_vandermonde_step_fwd a (inl k) ih
+        _ = f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a (inl (Nat.succ k))))
+                     (intBinom2 (inl (Nat.succ k))) :=
+            congrArg
+              (fun (u : Int) => f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a u)) (intBinom2 u))
+              (w4_inl_add_one k)
+
+theorem w4_int_cancel_right (x y c : Int) (h : f3IntAdd x c = f3IntAdd y c) : x = y :=
+  calc
+    x = f3IntAdd x k0IntZero := Eq.symm (f3IntAdd_zero_right x)
+    _ = f3IntAdd x (f3IntAdd c (Int.neg c)) :=
+        congrArg (f3IntAdd x) (Eq.symm (f3IntAdd_neg_right c))
+    _ = f3IntAdd (f3IntAdd x c) (Int.neg c) :=
+        Eq.symm (f3IntAdd_assoc x c (Int.neg c))
+    _ = f3IntAdd (f3IntAdd y c) (Int.neg c) :=
+        congrArg (fun (u : Int) => f3IntAdd u (Int.neg c)) h
+    _ = f3IntAdd y (f3IntAdd c (Int.neg c)) :=
+        f3IntAdd_assoc y c (Int.neg c)
+    _ = f3IntAdd y k0IntZero :=
+        congrArg (f3IntAdd y) (f3IntAdd_neg_right c)
+    _ = y := f3IntAdd_zero_right y
+
+theorem w4_vandermonde_step_bwd
+    (a b : Int)
+    (ihNext :
+      intBinom2 (f3IntAdd a (f3IntAdd b k0IntOne)) =
+        f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a (f3IntAdd b k0IntOne)))
+                 (intBinom2 (f3IntAdd b k0IntOne))) :
+    intBinom2 (f3IntAdd a b) =
+      f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a b)) (intBinom2 b) :=
+  w4_int_cancel_right
+    (intBinom2 (f3IntAdd a b))
+    (f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a b)) (intBinom2 b))
+    (f3IntAdd a b)
+    (calc
+      f3IntAdd (intBinom2 (f3IntAdd a b)) (f3IntAdd a b)
+        = f3IntAdd (f3IntAdd a b) (intBinom2 (f3IntAdd a b)) :=
+          f3IntAdd_comm (intBinom2 (f3IntAdd a b)) (f3IntAdd a b)
+      _ = intBinom2 (f3IntAdd (f3IntAdd a b) k0IntOne) :=
+          Eq.symm (intBinom2_add_one (f3IntAdd a b))
+      _ = intBinom2 (f3IntAdd a (f3IntAdd b k0IntOne)) :=
+          congrArg intBinom2 (f3IntAdd_assoc a b k0IntOne)
+      _ = f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a (f3IntAdd b k0IntOne)))
+                   (intBinom2 (f3IntAdd b k0IntOne)) := ihNext
+      _ = f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a (f3IntAdd b k0IntOne)))
+                   (f3IntAdd b (intBinom2 b)) :=
+          congrArg (f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a (f3IntAdd b k0IntOne))))
+            (intBinom2_add_one b)
+      _ = f3IntAdd (f3IntAdd (intBinom2 a) (f3IntAdd (f3IntMul a b) a))
+                   (f3IntAdd b (intBinom2 b)) :=
+          congrArg (fun (u : Int) => f3IntAdd (f3IntAdd (intBinom2 a) u) (f3IntAdd b (intBinom2 b)))
+            (calc
+              f3IntMul a (f3IntAdd b k0IntOne)
+                = f3IntAdd (f3IntMul a b) (f3IntMul a k0IntOne) := f3IntMul_leftDistrib a b k0IntOne
+              _ = f3IntAdd (f3IntMul a b) a := congrArg (f3IntAdd (f3IntMul a b)) (f3IntMul_one_right a))
+      _ = f3IntAdd (f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a b)) a)
+                   (f3IntAdd b (intBinom2 b)) :=
+          congrArg (fun (u : Int) => f3IntAdd u (f3IntAdd b (intBinom2 b)))
+            (Eq.symm (f3IntAdd_assoc (intBinom2 a) (f3IntMul a b) a))
+      _ = f3IntAdd (f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a b)) (intBinom2 b))
+                   (f3IntAdd a b) :=
+          calc
+            f3IntAdd (f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a b)) a)
+                     (f3IntAdd b (intBinom2 b))
+              = f3IntAdd (f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a b)) a)
+                         (f3IntAdd (intBinom2 b) b) :=
+                congrArg (f3IntAdd (f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a b)) a))
+                  (f3IntAdd_comm b (intBinom2 b))
+            _ = f3IntAdd (f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a b)) (intBinom2 b))
+                         (f3IntAdd a b) :=
+                ab_middle_four IntAbGroup1
+                  (f3IntAdd (intBinom2 a) (f3IntMul a b)) a (intBinom2 b) b)
+
+theorem w4_vandermonde_neg (a : Int) (m : Nat) :
+    intBinom2 (f3IntAdd a (inr m)) =
+      f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a (inr m))) (intBinom2 (inr m)) := by
+  induction m with
+  | zero =>
+    exact w4_vandermonde_step_bwd a (inr 0) (w4_vandermonde_nonneg a 0)
+  | succ k ih =>
+    exact w4_vandermonde_step_bwd a (inr (Nat.succ k)) ih
+
+/-- **Universal Vandermonde Identity `binom(a + b, 2) = binom(a, 2) + a b + binom(b, 2)` (`0` axioms!)**! -/
+@[sga "6.V.2", stacks "02U0", vol2 "chapter-12", tag "EN_AG_W4_01" "Constructive Integral Binomial and Vandermonde Lambda-Ring Identity"]
+theorem intBinom2_add (a b : Int) :
+    intBinom2 (f3IntAdd a b) =
+      f3IntAdd (f3IntAdd (intBinom2 a) (f3IntMul a b)) (intBinom2 b) := by
+  cases b with
+  | inl n => exact w4_vandermonde_nonneg a n
+  | inr m => exact w4_vandermonde_neg a m
+
+/-- **`2 · binom(z, 2) = z · (z - 1)` (`int_two_mul_binom2`, `0` axioms!)**:
+    Proved directly by setting `a = 1`, `b = z - 1` or `a = z`, `b = -z`? Even simpler:
+    From `intBinom2_add z (inr 0)`: `binom(z - 1, 2) = binom(z, 2) - z + 1`, and by induction
+    or symmetry `intBinom2 (Int.neg z)`! Let's prove `int_add_self_binom2` (`binom(z,2) + binom(z,2) = z(z-1)`)! -/
+theorem w4_binom2_double_step_fwd
+    (z : Int)
+    (ih : f3IntAdd (intBinom2 z) (intBinom2 z) = f3IntMul z (k0IntSub z k0IntOne)) :
+    f3IntAdd (intBinom2 (f3IntAdd z k0IntOne)) (intBinom2 (f3IntAdd z k0IntOne)) =
+      f3IntMul (f3IntAdd z k0IntOne) (k0IntSub (f3IntAdd z k0IntOne) k0IntOne) :=
+  calc
+    f3IntAdd (intBinom2 (f3IntAdd z k0IntOne)) (intBinom2 (f3IntAdd z k0IntOne))
+      = f3IntAdd (f3IntAdd z (intBinom2 z)) (f3IntAdd z (intBinom2 z)) :=
+        congrArg (fun (u : Int) => f3IntAdd u u) (intBinom2_add_one z)
+    _ = f3IntAdd (f3IntAdd z z) (f3IntAdd (intBinom2 z) (intBinom2 z)) :=
+        ab_middle_four IntAbGroup1 z (intBinom2 z) z (intBinom2 z)
+    _ = f3IntAdd (f3IntAdd z z) (f3IntMul z (k0IntSub z k0IntOne)) :=
+        congrArg (f3IntAdd (f3IntAdd z z)) ih
+    _ = f3IntMul z (f3IntAdd z k0IntOne) :=
+        calc
+          f3IntAdd (f3IntAdd z z) (f3IntMul z (f3IntAdd z (Int.neg k0IntOne)))
+            = f3IntAdd (f3IntAdd z z)
+                (f3IntAdd (f3IntMul z z) (f3IntMul z (Int.neg k0IntOne))) :=
+              congrArg (f3IntAdd (f3IntAdd z z)) (f3IntMul_leftDistrib z z (Int.neg k0IntOne))
+          _ = f3IntAdd (f3IntAdd z z)
+                (f3IntAdd (f3IntMul z z) (Int.neg z)) :=
+              congrArg (fun (u : Int) => f3IntAdd (f3IntAdd z z) (f3IntAdd (f3IntMul z z) u))
+                (calc
+                  f3IntMul z (Int.neg k0IntOne)
+                    = f3IntMul (Int.neg k0IntOne) z := f3IntMul_comm z (Int.neg k0IntOne)
+                  _ = Int.neg (f3IntMul k0IntOne z) := f3IntMul_neg_left k0IntOne z
+                  _ = Int.neg z := congrArg Int.neg (f3IntMul_one_left z))
+          _ = f3IntAdd (f3IntAdd z (f3IntMul z z)) (f3IntAdd z (Int.neg z)) :=
+              ab_middle_four IntAbGroup1 z z (f3IntMul z z) (Int.neg z)
+          _ = f3IntAdd (f3IntAdd z (f3IntMul z z)) k0IntZero :=
+              congrArg (f3IntAdd (f3IntAdd z (f3IntMul z z))) (f3IntAdd_neg_right z)
+          _ = f3IntAdd (f3IntMul z z) z :=
+              calc
+                f3IntAdd (f3IntAdd z (f3IntMul z z)) k0IntZero
+                  = f3IntAdd z (f3IntMul z z) := f3IntAdd_zero_right (f3IntAdd z (f3IntMul z z))
+                _ = f3IntAdd (f3IntMul z z) z := f3IntAdd_comm z (f3IntMul z z)
+          _ = f3IntAdd (f3IntMul z z) (f3IntMul z k0IntOne) :=
+              congrArg (f3IntAdd (f3IntMul z z)) (Eq.symm (f3IntMul_one_right z))
+          _ = f3IntMul z (f3IntAdd z k0IntOne) :=
+              Eq.symm (f3IntMul_leftDistrib z z k0IntOne)
+    _ = f3IntMul (f3IntAdd z k0IntOne) z := f3IntMul_comm z (f3IntAdd z k0IntOne)
+    _ = f3IntMul (f3IntAdd z k0IntOne) (k0IntSub (f3IntAdd z k0IntOne) k0IntOne) :=
+        congrArg (f3IntMul (f3IntAdd z k0IntOne))
+          (Eq.symm
+            (calc
+              f3IntAdd (f3IntAdd z k0IntOne) (Int.neg k0IntOne)
+                = f3IntAdd z (f3IntAdd k0IntOne (Int.neg k0IntOne)) :=
+                  f3IntAdd_assoc z k0IntOne (Int.neg k0IntOne)
+              _ = f3IntAdd z k0IntZero :=
+                  congrArg (f3IntAdd z) (f3IntAdd_neg_right k0IntOne)
+              _ = z := f3IntAdd_zero_right z))
+
+theorem w4_binom2_double_nonneg (n : Nat) :
+    f3IntAdd (intBinom2 (inl n)) (intBinom2 (inl n)) =
+      f3IntMul (inl n) (k0IntSub (inl n) k0IntOne) := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    exact
+      calc
+        f3IntAdd (intBinom2 (inl (Nat.succ k))) (intBinom2 (inl (Nat.succ k)))
+          = f3IntAdd (intBinom2 (f3IntAdd (inl k) k0IntOne)) (intBinom2 (f3IntAdd (inl k) k0IntOne)) :=
+            congrArg (fun (u : Int) => f3IntAdd (intBinom2 u) (intBinom2 u)) (Eq.symm (w4_inl_add_one k))
+        _ = f3IntMul (f3IntAdd (inl k) k0IntOne) (k0IntSub (f3IntAdd (inl k) k0IntOne) k0IntOne) :=
+            w4_binom2_double_step_fwd (inl k) ih
+        _ = f3IntMul (inl (Nat.succ k)) (k0IntSub (inl (Nat.succ k)) k0IntOne) :=
+            congrArg (fun (u : Int) => f3IntMul u (k0IntSub u k0IntOne)) (w4_inl_add_one k)
+
+theorem w4_binom2_double_step_bwd
+    (z : Int)
+    (ihNext :
+      f3IntAdd (intBinom2 (f3IntAdd z k0IntOne)) (intBinom2 (f3IntAdd z k0IntOne)) =
+        f3IntMul (f3IntAdd z k0IntOne) (k0IntSub (f3IntAdd z k0IntOne) k0IntOne)) :
+    f3IntAdd (intBinom2 z) (intBinom2 z) = f3IntMul z (k0IntSub z k0IntOne) :=
+  w4_int_cancel_right
+    (f3IntAdd (intBinom2 z) (intBinom2 z))
+    (f3IntMul z (k0IntSub z k0IntOne))
+    (f3IntAdd z z)
+    (calc
+      f3IntAdd (f3IntAdd (intBinom2 z) (intBinom2 z)) (f3IntAdd z z)
+        = f3IntAdd (f3IntAdd z z) (f3IntAdd (intBinom2 z) (intBinom2 z)) :=
+          f3IntAdd_comm (f3IntAdd (intBinom2 z) (intBinom2 z)) (f3IntAdd z z)
+      _ = f3IntAdd (f3IntAdd z (intBinom2 z)) (f3IntAdd z (intBinom2 z)) :=
+          Eq.symm (ab_middle_four IntAbGroup1 z (intBinom2 z) z (intBinom2 z))
+      _ = f3IntAdd (intBinom2 (f3IntAdd z k0IntOne)) (intBinom2 (f3IntAdd z k0IntOne)) :=
+          congrArg (fun (u : Int) => f3IntAdd u u) (Eq.symm (intBinom2_add_one z))
+      _ = f3IntMul (f3IntAdd z k0IntOne) (k0IntSub (f3IntAdd z k0IntOne) k0IntOne) := ihNext
+      _ = f3IntMul (f3IntAdd z k0IntOne) z :=
+          congrArg (f3IntMul (f3IntAdd z k0IntOne))
+            (calc
+              f3IntAdd (f3IntAdd z k0IntOne) (Int.neg k0IntOne)
+                = f3IntAdd z (f3IntAdd k0IntOne (Int.neg k0IntOne)) :=
+                  f3IntAdd_assoc z k0IntOne (Int.neg k0IntOne)
+              _ = f3IntAdd z k0IntZero :=
+                  congrArg (f3IntAdd z) (f3IntAdd_neg_right k0IntOne)
+              _ = z := f3IntAdd_zero_right z)
+      _ = f3IntAdd (f3IntMul z (k0IntSub z k0IntOne)) (f3IntAdd z z) :=
+          calc
+            f3IntMul (f3IntAdd z k0IntOne) z
+              = f3IntMul z (f3IntAdd z k0IntOne) := f3IntMul_comm (f3IntAdd z k0IntOne) z
+            _ = f3IntAdd (f3IntMul z z) (f3IntMul z k0IntOne) := f3IntMul_leftDistrib z z k0IntOne
+            _ = f3IntAdd (f3IntMul z z) z :=
+                congrArg (f3IntAdd (f3IntMul z z)) (f3IntMul_one_right z)
+            _ = f3IntAdd (f3IntAdd (f3IntMul z z) z) k0IntZero :=
+                Eq.symm (f3IntAdd_zero_right (f3IntAdd (f3IntMul z z) z))
+            _ = f3IntAdd (f3IntAdd (f3IntMul z z) z) (f3IntAdd (Int.neg z) z) :=
+                congrArg (f3IntAdd (f3IntAdd (f3IntMul z z) z)) (Eq.symm (f3IntAdd_neg_left z))
+            _ = f3IntAdd (f3IntAdd (f3IntMul z z) (Int.neg z)) (f3IntAdd z z) :=
+                ab_middle_four IntAbGroup1 (f3IntMul z z) z (Int.neg z) z
+            _ = f3IntAdd (f3IntMul z (k0IntSub z k0IntOne)) (f3IntAdd z z) :=
+                congrArg (fun (u : Int) => f3IntAdd u (f3IntAdd z z))
+                  (calc
+                    f3IntAdd (f3IntMul z z) (Int.neg z)
+                      = f3IntAdd (f3IntMul z z) (f3IntMul z (Int.neg k0IntOne)) :=
+                        congrArg (f3IntAdd (f3IntMul z z))
+                          (Eq.symm
+                            (calc
+                              f3IntMul z (Int.neg k0IntOne)
+                                = f3IntMul (Int.neg k0IntOne) z := f3IntMul_comm z (Int.neg k0IntOne)
+                              _ = Int.neg (f3IntMul k0IntOne z) := f3IntMul_neg_left k0IntOne z
+                              _ = Int.neg z := congrArg Int.neg (f3IntMul_one_left z)))
+                    _ = f3IntMul z (f3IntAdd z (Int.neg k0IntOne)) :=
+                        Eq.symm (f3IntMul_leftDistrib z z (Int.neg k0IntOne))))
+
+theorem intBinom2_double (z : Int) :
+    f3IntAdd (intBinom2 z) (intBinom2 z) = f3IntMul z (k0IntSub z k0IntOne) := by
+  cases z with
+  | inl n => exact w4_binom2_double_nonneg n
+  | inr m =>
+    induction m with
+    | zero => exact w4_binom2_double_step_bwd (inr 0) (w4_binom2_double_nonneg 0)
+    | succ k ih => exact w4_binom2_double_step_bwd (inr (Nat.succ k)) ih
+
+-- ============================================================================
+-- 2. Commutative `K_0`-Ring Operations, Truncated `λ`-Ring Structure, &
+--    Adams Operations `ψ^k` on `K_0^{glued}(P^1_R)` (`@[sga "6.V.2"]`)
+-- ============================================================================
+
+/-- Truncated `λ`-ring structure (`λ^0 = 1`, `λ^1 = id`, `λ^2(x + y) = λ^2(x) + x y + λ^2(y)`). -/
+@[sga "6.V.2", stacks "02U0", vol2 "chapter-12", tag "EN_AG_W4_02" "Truncated Lambda-Ring Structure and Exterior Power Operations on K_0(P^1)"]
+structure TruncatedLambdaRing1 (R : CommRing1) where
+  lambda0 : crCar R -> crCar R
+  lambda1 : crCar R -> crCar R
+  lambda2 : crCar R -> crCar R
+  lambda0Const : forall (x : crCar R), lambda0 x = crOne R
+  lambda1Id : forall (x : crCar R), lambda1 x = x
+  lambda2Zero : lambda2 (crZero R) = crZero R
+  lambda2One : lambda2 (crOne R) = crZero R
+  lambda2Whitney :
+    forall (x y : crCar R),
+      lambda2 (crAdd R x y) = crAdd R (crAdd R (lambda2 x) (crMul R x y)) (lambda2 y)
+
+/-- Graded Chow / `K_0` coordinate operations on `(rk, c_1) ∈ Z × Z` (`Z[h]/(h^2)`). -/
+def chowAddP1 (u v : Prod Int Int) : Prod Int Int :=
+  (f3IntAdd u.fst v.fst, f3IntAdd u.snd v.snd)
+
+def chowNegP1 (u : Prod Int Int) : Prod Int Int :=
+  (Int.neg u.fst, Int.neg u.snd)
+
+def chowMulP1 (u v : Prod Int Int) : Prod Int Int :=
+  (f3IntMul u.fst v.fst,
+   f3IntAdd (f3IntMul u.fst v.snd) (f3IntMul u.snd v.fst))
+
+def chowZeroP1 : Prod Int Int := (k0IntZero, k0IntZero)
+def chowOneP1 : Prod Int Int := (k0IntOne, k0IntZero)
+def chowHyperplaneH : Prod Int Int := (k0IntZero, k0IntOne)
+
+/-- Descended commutative `K_0`-ring operations on `K0GluedP1` via `k0_p1_rank_c1_equiv`
+    (with `k0Eqv*` forms parameterized by `eqv : K0GluedP1 ≃ Prod Int Int` so universal multi-variable
+    identities check in `O(1)` without unfolding `AlgCoeqSet` recursion!). -/
+def k0P1Add (x y : K0GluedP1) : K0GluedP1 :=
+  k0FromRankChern (chowAddP1 (k0P1RankChern x) (k0P1RankChern y))
+
+def k0P1Neg (x : K0GluedP1) : K0GluedP1 :=
+  k0FromRankChern (chowNegP1 (k0P1RankChern x))
+
+def k0P1Mul (x y : K0GluedP1) : K0GluedP1 :=
+  k0FromRankChern (chowMulP1 (k0P1RankChern x) (k0P1RankChern y))
+
+def k0EqvAdd (eqv : K0GluedP1 ≃ Prod Int Int) (x y : K0GluedP1) : K0GluedP1 :=
+  eqv.snd.fst (chowAddP1 (eqv.fst x) (eqv.fst y))
+
+def k0EqvMul (eqv : K0GluedP1 ≃ Prod Int Int) (x y : K0GluedP1) : K0GluedP1 :=
+  eqv.snd.fst (chowMulP1 (eqv.fst x) (eqv.fst y))
+
+def k0P1OneClass : K0GluedP1 :=
+  k0LineClass k0IntZero
+
+theorem w4_k0_eq_of_rankChern (x y : K0GluedP1) (h : k0P1RankChern x = k0P1RankChern y) : x = y :=
+  alg_equiv_to_inj K0GluedP1 (Prod Int Int) k0_p1_rank_c1_equiv x y h
+
+theorem w4_eqv_inj (eqv : K0GluedP1 ≃ Prod Int Int) (x y : K0GluedP1) (h : eqv.fst x = eqv.fst y) : x = y :=
+  alg_equiv_to_inj K0GluedP1 (Prod Int Int) eqv x y h
+
+theorem w4_rankChern_lineClass (n : Int) :
+    k0P1RankChern (k0LineClass n) = (k0IntOne, n) :=
+  calc
+    k0P1RankChern (k0P1Proj [(k0IntOne, n)])
+      = k0GenRankChern [(k0IntOne, n)] := k0P1RankChern_proj [(k0IntOne, n)]
+    _ = (f3IntAdd k0IntOne k0IntZero, f3IntAdd (f3IntMul k0IntOne n) k0IntZero) := rfl
+    _ = (k0IntOne, n) :=
+        alg_prod_eq Int Int
+          (f3IntAdd k0IntOne k0IntZero, f3IntAdd (f3IntMul k0IntOne n) k0IntZero)
+          (k0IntOne, n)
+          (f3IntAdd_zero_right k0IntOne)
+          (calc
+            f3IntAdd (f3IntMul k0IntOne n) k0IntZero
+              = f3IntMul k0IntOne n := f3IntAdd_zero_right (f3IntMul k0IntOne n)
+            _ = n := f3IntMul_one_left n)
+
+/-- **`[O(m)] · [O(n)] = [O(m + n)]` in `K0GluedP1` (`k0P1Mul_line_bundles`, `0` axioms!)**! -/
+theorem k0P1Mul_line_bundles (m n : Int) :
+    k0P1Mul (k0LineClass m) (k0LineClass n) = k0LineClass (f3IntAdd m n) :=
+  w4_k0_eq_of_rankChern
+    (k0P1Mul (k0LineClass m) (k0LineClass n))
+    (k0LineClass (f3IntAdd m n))
+    (calc
+      k0P1RankChern (k0FromRankChern (chowMulP1 (k0P1RankChern (k0LineClass m)) (k0P1RankChern (k0LineClass n))))
+        = chowMulP1 (k0P1RankChern (k0LineClass m)) (k0P1RankChern (k0LineClass n)) :=
+          k0P1RankChern_section (chowMulP1 (k0P1RankChern (k0LineClass m)) (k0P1RankChern (k0LineClass n)))
+      _ = chowMulP1 (k0IntOne, m) (k0IntOne, n) :=
+          congrArg (fun (p : Prod (Prod Int Int) (Prod Int Int)) => chowMulP1 p.fst p.snd)
+            (alg_prod_eq (Prod Int Int) (Prod Int Int)
+              (k0P1RankChern (k0LineClass m), k0P1RankChern (k0LineClass n))
+              ((k0IntOne, m), (k0IntOne, n))
+              (w4_rankChern_lineClass m)
+              (w4_rankChern_lineClass n))
+      _ = (k0IntOne, f3IntAdd m n) :=
+          alg_prod_eq Int Int
+            (f3IntMul k0IntOne k0IntOne, f3IntAdd (f3IntMul k0IntOne n) (f3IntMul m k0IntOne))
+            (k0IntOne, f3IntAdd m n)
+            rfl
+            (calc
+              f3IntAdd (f3IntMul k0IntOne n) (f3IntMul m k0IntOne)
+                = f3IntAdd n (f3IntMul m k0IntOne) :=
+                  congrArg (fun (u : Int) => f3IntAdd u (f3IntMul m k0IntOne)) (f3IntMul_one_left n)
+              _ = f3IntAdd n m := congrArg (f3IntAdd n) (f3IntMul_one_right m)
+              _ = f3IntAdd m n := f3IntAdd_comm n m)
+      _ = k0P1RankChern (k0LineClass (f3IntAdd m n)) :=
+          Eq.symm (w4_rankChern_lineClass (f3IntAdd m n)))
+
+/-- Exterior square `λ^2` on `(rk, c_1)`: `λ^2(r, d) = (binom(r, 2), (r - 1) d)`. -/
+def chowLambda2P1 (u : Prod Int Int) : Prod Int Int :=
+  (intBinom2 u.fst, f3IntMul (k0IntSub u.fst k0IntOne) u.snd)
+
+def k0P1Lambda2 (x : K0GluedP1) : K0GluedP1 :=
+  k0FromRankChern (chowLambda2P1 (k0P1RankChern x))
+
+def k0EqvLambda2 (eqv : K0GluedP1 ≃ Prod Int Int) (x : K0GluedP1) : K0GluedP1 :=
+  eqv.snd.fst (chowLambda2P1 (eqv.fst x))
+
+/-- **`λ^2([O(n)]) = 0` for Every Line Bundle `O(n)` (`k0P1Lambda2_lineBundle`, `0` axioms!)**! -/
+theorem k0P1Lambda2_lineBundle (n : Int) :
+    k0P1Lambda2 (k0LineClass n) = k0P1ZeroClass :=
+  w4_k0_eq_of_rankChern
+    (k0P1Lambda2 (k0LineClass n))
+    k0P1ZeroClass
+    (calc
+      k0P1RankChern (k0FromRankChern (chowLambda2P1 (k0P1RankChern (k0LineClass n))))
+        = chowLambda2P1 (k0P1RankChern (k0LineClass n)) :=
+          k0P1RankChern_section (chowLambda2P1 (k0P1RankChern (k0LineClass n)))
+      _ = chowLambda2P1 (k0IntOne, n) :=
+          congrArg chowLambda2P1 (w4_rankChern_lineClass n)
+      _ = (k0IntZero, k0IntZero) := rfl
+      _ = k0P1RankChern k0P1ZeroClass := Eq.symm (k0P1RankChern_proj []))
+
+theorem w4_lambda2_chern_whitney (r1 d1 r2 d2 : Int) :
+    f3IntMul (k0IntSub (f3IntAdd r1 r2) k0IntOne) (f3IntAdd d1 d2) =
+      f3IntAdd
+        (f3IntAdd
+          (f3IntMul (k0IntSub r1 k0IntOne) d1)
+          (f3IntAdd (f3IntMul r1 d2) (f3IntMul d1 r2)))
+        (f3IntMul (k0IntSub r2 k0IntOne) d2) :=
+  calc
+    f3IntMul (f3IntAdd (f3IntAdd r1 r2) (Int.neg k0IntOne)) (f3IntAdd d1 d2)
+      = f3IntAdd
+          (f3IntMul (f3IntAdd (f3IntAdd r1 r2) (Int.neg k0IntOne)) d1)
+          (f3IntMul (f3IntAdd (f3IntAdd r1 r2) (Int.neg k0IntOne)) d2) :=
+        f3IntMul_leftDistrib (f3IntAdd (f3IntAdd r1 r2) (Int.neg k0IntOne)) d1 d2
+    _ = f3IntAdd
+          (f3IntAdd (f3IntMul (k0IntSub r1 k0IntOne) d1) (f3IntMul d1 r2))
+          (f3IntAdd (f3IntMul r1 d2) (f3IntMul (k0IntSub r2 k0IntOne) d2)) :=
+        congrArg (fun (p : Prod Int Int) => f3IntAdd p.fst p.snd)
+          (alg_prod_eq Int Int
+            (f3IntMul (f3IntAdd (f3IntAdd r1 r2) (Int.neg k0IntOne)) d1,
+             f3IntMul (f3IntAdd (f3IntAdd r1 r2) (Int.neg k0IntOne)) d2)
+            (f3IntAdd (f3IntMul (k0IntSub r1 k0IntOne) d1) (f3IntMul d1 r2),
+             f3IntAdd (f3IntMul r1 d2) (f3IntMul (k0IntSub r2 k0IntOne) d2))
+            (calc
+              f3IntMul (f3IntAdd (f3IntAdd r1 r2) (Int.neg k0IntOne)) d1
+                = f3IntMul (f3IntAdd (k0IntSub r1 k0IntOne) r2) d1 :=
+                  congrArg (fun (u : Int) => f3IntMul u d1)
+                    (calc
+                      f3IntAdd (f3IntAdd r1 r2) (Int.neg k0IntOne)
+                        = f3IntAdd r1 (f3IntAdd r2 (Int.neg k0IntOne)) := f3IntAdd_assoc r1 r2 (Int.neg k0IntOne)
+                      _ = f3IntAdd r1 (f3IntAdd (Int.neg k0IntOne) r2) :=
+                          congrArg (f3IntAdd r1) (f3IntAdd_comm r2 (Int.neg k0IntOne))
+                      _ = f3IntAdd (k0IntSub r1 k0IntOne) r2 :=
+                          Eq.symm (f3IntAdd_assoc r1 (Int.neg k0IntOne) r2))
+              _ = f3IntAdd (f3IntMul (k0IntSub r1 k0IntOne) d1) (f3IntMul r2 d1) :=
+                  f3IntMul_rightDistrib (k0IntSub r1 k0IntOne) r2 d1
+              _ = f3IntAdd (f3IntMul (k0IntSub r1 k0IntOne) d1) (f3IntMul d1 r2) :=
+                  congrArg (f3IntAdd (f3IntMul (k0IntSub r1 k0IntOne) d1)) (f3IntMul_comm r2 d1))
+            (calc
+              f3IntMul (f3IntAdd (f3IntAdd r1 r2) (Int.neg k0IntOne)) d2
+                = f3IntMul (f3IntAdd r1 (k0IntSub r2 k0IntOne)) d2 :=
+                  congrArg (fun (u : Int) => f3IntMul u d2) (f3IntAdd_assoc r1 r2 (Int.neg k0IntOne))
+              _ = f3IntAdd (f3IntMul r1 d2) (f3IntMul (k0IntSub r2 k0IntOne) d2) :=
+                  f3IntMul_rightDistrib r1 (k0IntSub r2 k0IntOne) d2))
+    _ = f3IntAdd
+          (f3IntAdd
+            (f3IntMul (k0IntSub r1 k0IntOne) d1)
+            (f3IntAdd (f3IntMul r1 d2) (f3IntMul d1 r2)))
+          (f3IntMul (k0IntSub r2 k0IntOne) d2) :=
+        calc
+          f3IntAdd
+              (f3IntAdd (f3IntMul (k0IntSub r1 k0IntOne) d1) (f3IntMul d1 r2))
+              (f3IntAdd (f3IntMul r1 d2) (f3IntMul (k0IntSub r2 k0IntOne) d2))
+            = f3IntAdd
+                (f3IntAdd (f3IntMul (k0IntSub r1 k0IntOne) d1) (f3IntMul r1 d2))
+                (f3IntAdd (f3IntMul d1 r2) (f3IntMul (k0IntSub r2 k0IntOne) d2)) :=
+              ab_middle_four IntAbGroup1
+                (f3IntMul (k0IntSub r1 k0IntOne) d1)
+                (f3IntMul d1 r2)
+                (f3IntMul r1 d2)
+                (f3IntMul (k0IntSub r2 k0IntOne) d2)
+          _ = f3IntAdd
+                (f3IntAdd
+                  (f3IntAdd (f3IntMul (k0IntSub r1 k0IntOne) d1) (f3IntMul r1 d2))
+                  (f3IntMul d1 r2))
+                (f3IntMul (k0IntSub r2 k0IntOne) d2) :=
+              Eq.symm
+                (f3IntAdd_assoc
+                  (f3IntAdd (f3IntMul (k0IntSub r1 k0IntOne) d1) (f3IntMul r1 d2))
+                  (f3IntMul d1 r2)
+                  (f3IntMul (k0IntSub r2 k0IntOne) d2))
+          _ = f3IntAdd
+                (f3IntAdd
+                  (f3IntMul (k0IntSub r1 k0IntOne) d1)
+                  (f3IntAdd (f3IntMul r1 d2) (f3IntMul d1 r2)))
+                (f3IntMul (k0IntSub r2 k0IntOne) d2) :=
+              congrArg
+                (fun (u : Int) => f3IntAdd u (f3IntMul (k0IntSub r2 k0IntOne) d2))
+                (f3IntAdd_assoc (f3IntMul (k0IntSub r1 k0IntOne) d1) (f3IntMul r1 d2) (f3IntMul d1 r2))
+
+/-- **Whitney Exterior-Sum Law in `K_0^{glued}(P^1_R)` (`k0P1Lambda2_whitney_add`, `0` axioms!)**:
+    `λ^2(x + y) = λ^2(x) + x · y + λ^2(y)` for ALL `x, y ∈ K0GluedP1`! -/
+theorem chowLambda2P1_whitney (u v : Prod Int Int) :
+    chowLambda2P1 (chowAddP1 u v) =
+      chowAddP1 (chowAddP1 (chowLambda2P1 u) (chowMulP1 u v)) (chowLambda2P1 v) :=
+  alg_prod_eq Int Int
+    (chowLambda2P1 (chowAddP1 u v))
+    (chowAddP1 (chowAddP1 (chowLambda2P1 u) (chowMulP1 u v)) (chowLambda2P1 v))
+    (intBinom2_add u.fst v.fst)
+    (w4_lambda2_chern_whitney u.fst u.snd v.fst v.snd)
+
+theorem k0P1Lambda2_whitney_add (eqv : K0GluedP1 ≃ Prod Int Int) (x y : K0GluedP1) :
+    k0EqvLambda2 eqv (k0EqvAdd eqv x y) =
+      k0EqvAdd eqv (k0EqvAdd eqv (k0EqvLambda2 eqv x) (k0EqvMul eqv x y)) (k0EqvLambda2 eqv y) :=
+  w4_eqv_inj eqv
+    (k0EqvLambda2 eqv (k0EqvAdd eqv x y))
+    (k0EqvAdd eqv (k0EqvAdd eqv (k0EqvLambda2 eqv x) (k0EqvMul eqv x y)) (k0EqvLambda2 eqv y))
+    (calc
+      eqv.fst (eqv.snd.fst (chowLambda2P1 (eqv.fst (k0EqvAdd eqv x y))))
+        = chowLambda2P1 (eqv.fst (k0EqvAdd eqv x y)) :=
+          eqv.snd.snd.snd (chowLambda2P1 (eqv.fst (k0EqvAdd eqv x y)))
+      _ = chowLambda2P1 (chowAddP1 (eqv.fst x) (eqv.fst y)) :=
+          congrArg chowLambda2P1 (eqv.snd.snd.snd (chowAddP1 (eqv.fst x) (eqv.fst y)))
+      _ = chowAddP1
+            (chowAddP1 (chowLambda2P1 (eqv.fst x)) (chowMulP1 (eqv.fst x) (eqv.fst y)))
+            (chowLambda2P1 (eqv.fst y)) :=
+          chowLambda2P1_whitney (eqv.fst x) (eqv.fst y)
+      _ = eqv.fst (k0EqvAdd eqv (k0EqvAdd eqv (k0EqvLambda2 eqv x) (k0EqvMul eqv x y)) (k0EqvLambda2 eqv y)) :=
+          Eq.symm
+            (calc
+              eqv.fst (k0EqvAdd eqv (k0EqvAdd eqv (k0EqvLambda2 eqv x) (k0EqvMul eqv x y)) (k0EqvLambda2 eqv y))
+                = chowAddP1
+                    (eqv.fst (k0EqvAdd eqv (k0EqvLambda2 eqv x) (k0EqvMul eqv x y)))
+                    (eqv.fst (k0EqvLambda2 eqv y)) :=
+                  eqv.snd.snd.snd
+                    (chowAddP1
+                      (eqv.fst (k0EqvAdd eqv (k0EqvLambda2 eqv x) (k0EqvMul eqv x y)))
+                      (eqv.fst (k0EqvLambda2 eqv y)))
+              _ = chowAddP1
+                    (chowAddP1 (eqv.fst (k0EqvLambda2 eqv x)) (eqv.fst (k0EqvMul eqv x y)))
+                    (chowLambda2P1 (eqv.fst y)) :=
+                  congrArg (fun (p : Prod (Prod Int Int) (Prod Int Int)) => chowAddP1 p.fst p.snd)
+                    (alg_prod_eq (Prod Int Int) (Prod Int Int)
+                      (eqv.fst (k0EqvAdd eqv (k0EqvLambda2 eqv x) (k0EqvMul eqv x y)), eqv.fst (k0EqvLambda2 eqv y))
+                      (chowAddP1 (eqv.fst (k0EqvLambda2 eqv x)) (eqv.fst (k0EqvMul eqv x y)),
+                       chowLambda2P1 (eqv.fst y))
+                      (eqv.snd.snd.snd (chowAddP1 (eqv.fst (k0EqvLambda2 eqv x)) (eqv.fst (k0EqvMul eqv x y))))
+                      (eqv.snd.snd.snd (chowLambda2P1 (eqv.fst y))))
+              _ = chowAddP1
+                    (chowAddP1 (chowLambda2P1 (eqv.fst x)) (chowMulP1 (eqv.fst x) (eqv.fst y)))
+                    (chowLambda2P1 (eqv.fst y)) :=
+                  congrArg (fun (p : Prod (Prod Int Int) (Prod Int Int)) =>
+                    chowAddP1 (chowAddP1 p.fst p.snd) (chowLambda2P1 (eqv.fst y)))
+                    (alg_prod_eq (Prod Int Int) (Prod Int Int)
+                      (eqv.fst (k0EqvLambda2 eqv x), eqv.fst (k0EqvMul eqv x y))
+                      (chowLambda2P1 (eqv.fst x), chowMulP1 (eqv.fst x) (eqv.fst y))
+                      (eqv.snd.snd.snd (chowLambda2P1 (eqv.fst x)))
+                      (eqv.snd.snd.snd (chowMulP1 (eqv.fst x) (eqv.fst y))))))
+
+/-- **`k`-th Adams Operation `ψ^k` on `K_0^{glued}(P^1_R)` (`@[sga "6.V.4"]`, `0` axioms!)**! -/
+@[sga "6.V.4", stacks "02U0", vol2 "chapter-12", tag "EN_AG_W4_03" "Adams Operations psi^k Ring Endomorphism and Line-Bundle Power Law"]
+def chowAdamsP1 (k : Int) (u : Prod Int Int) : Prod Int Int :=
+  (u.fst, f3IntMul k u.snd)
+
+def adamsP1 (k : Int) (x : K0GluedP1) : K0GluedP1 :=
+  k0FromRankChern (chowAdamsP1 k (k0P1RankChern x))
+
+def k0EqvAdams (eqv : K0GluedP1 ≃ Prod Int Int) (k : Int) (x : K0GluedP1) : K0GluedP1 :=
+  eqv.snd.fst (chowAdamsP1 k (eqv.fst x))
+
+/-- **Adams Power Law on Twisting Sheaves (`adamsP1_on_lineBundle`, `0` axioms!)**:
+    `ψ^k([O(n)]) = [O(k · n)]` for ALL `k, n ∈ Z`! -/
+theorem adamsP1_on_lineBundle (k n : Int) :
+    adamsP1 k (k0LineClass n) = k0LineClass (f3IntMul k n) :=
+  w4_k0_eq_of_rankChern
+    (adamsP1 k (k0LineClass n))
+    (k0LineClass (f3IntMul k n))
+    (calc
+      k0P1RankChern (k0FromRankChern (chowAdamsP1 k (k0P1RankChern (k0LineClass n))))
+        = chowAdamsP1 k (k0P1RankChern (k0LineClass n)) :=
+          k0P1RankChern_section (chowAdamsP1 k (k0P1RankChern (k0LineClass n)))
+      _ = chowAdamsP1 k (k0IntOne, n) :=
+          congrArg (chowAdamsP1 k) (w4_rankChern_lineClass n)
+      _ = (k0IntOne, f3IntMul k n) := rfl
+      _ = k0P1RankChern (k0LineClass (f3IntMul k n)) :=
+          Eq.symm (w4_rankChern_lineClass (f3IntMul k n)))
+
+/-- **Adams Multiplicativity (`adamsP1_mul`, `0` axioms!)**: `ψ^k(x · y) = ψ^k(x) · ψ^k(y)`! -/
+theorem chowAdamsP1_mul (k : Int) (u v : Prod Int Int) :
+    chowAdamsP1 k (chowMulP1 u v) = chowMulP1 (chowAdamsP1 k u) (chowAdamsP1 k v) :=
+  alg_prod_eq Int Int
+    (chowAdamsP1 k (chowMulP1 u v))
+    (chowMulP1 (chowAdamsP1 k u) (chowAdamsP1 k v))
+    rfl
+    (calc
+      f3IntMul k (f3IntAdd (f3IntMul u.fst v.snd) (f3IntMul u.snd v.fst))
+        = f3IntAdd (f3IntMul k (f3IntMul u.fst v.snd)) (f3IntMul k (f3IntMul u.snd v.fst)) :=
+          f3IntMul_leftDistrib k (f3IntMul u.fst v.snd) (f3IntMul u.snd v.fst)
+      _ = f3IntAdd (f3IntMul u.fst (f3IntMul k v.snd)) (f3IntMul (f3IntMul k u.snd) v.fst) :=
+          congrArg (fun (p : Prod Int Int) => f3IntAdd p.fst p.snd)
+            (alg_prod_eq Int Int
+              (f3IntMul k (f3IntMul u.fst v.snd), f3IntMul k (f3IntMul u.snd v.fst))
+              (f3IntMul u.fst (f3IntMul k v.snd), f3IntMul (f3IntMul k u.snd) v.fst)
+              (calc
+                f3IntMul k (f3IntMul u.fst v.snd)
+                  = f3IntMul (f3IntMul k u.fst) v.snd := Eq.symm (f3IntMul_assoc k u.fst v.snd)
+                _ = f3IntMul (f3IntMul u.fst k) v.snd :=
+                    congrArg (fun (z : Int) => f3IntMul z v.snd) (f3IntMul_comm k u.fst)
+                _ = f3IntMul u.fst (f3IntMul k v.snd) := f3IntMul_assoc u.fst k v.snd)
+              (Eq.symm (f3IntMul_assoc k u.snd v.fst))))
+
+theorem adamsP1_mul (eqv : K0GluedP1 ≃ Prod Int Int) (k : Int) (x y : K0GluedP1) :
+    k0EqvAdams eqv k (k0EqvMul eqv x y) =
+      k0EqvMul eqv (k0EqvAdams eqv k x) (k0EqvAdams eqv k y) :=
+  w4_eqv_inj eqv
+    (k0EqvAdams eqv k (k0EqvMul eqv x y))
+    (k0EqvMul eqv (k0EqvAdams eqv k x) (k0EqvAdams eqv k y))
+    (calc
+      eqv.fst (k0EqvAdams eqv k (k0EqvMul eqv x y))
+        = chowAdamsP1 k (eqv.fst (k0EqvMul eqv x y)) :=
+          eqv.snd.snd.snd (chowAdamsP1 k (eqv.fst (k0EqvMul eqv x y)))
+      _ = chowAdamsP1 k (chowMulP1 (eqv.fst x) (eqv.fst y)) :=
+          congrArg (chowAdamsP1 k) (eqv.snd.snd.snd (chowMulP1 (eqv.fst x) (eqv.fst y)))
+      _ = chowMulP1 (chowAdamsP1 k (eqv.fst x)) (chowAdamsP1 k (eqv.fst y)) :=
+          chowAdamsP1_mul k (eqv.fst x) (eqv.fst y)
+      _ = eqv.fst (k0EqvMul eqv (k0EqvAdams eqv k x) (k0EqvAdams eqv k y)) :=
+          Eq.symm
+            (calc
+              eqv.fst (k0EqvMul eqv (k0EqvAdams eqv k x) (k0EqvAdams eqv k y))
+                = chowMulP1 (eqv.fst (k0EqvAdams eqv k x)) (eqv.fst (k0EqvAdams eqv k y)) :=
+                  eqv.snd.snd.snd (chowMulP1 (eqv.fst (k0EqvAdams eqv k x)) (eqv.fst (k0EqvAdams eqv k y)))
+              _ = chowMulP1 (chowAdamsP1 k (eqv.fst x)) (chowAdamsP1 k (eqv.fst y)) :=
+                  congrArg (fun (p : Prod (Prod Int Int) (Prod Int Int)) => chowMulP1 p.fst p.snd)
+                    (alg_prod_eq (Prod Int Int) (Prod Int Int)
+                      (eqv.fst (k0EqvAdams eqv k x), eqv.fst (k0EqvAdams eqv k y))
+                      (chowAdamsP1 k (eqv.fst x), chowAdamsP1 k (eqv.fst y))
+                      (eqv.snd.snd.snd (chowAdamsP1 k (eqv.fst x)))
+                      (eqv.snd.snd.snd (chowAdamsP1 k (eqv.fst y))))))
+
+theorem adamsP1_add (eqv : K0GluedP1 ≃ Prod Int Int) (k : Int) (x y : K0GluedP1) :
+    k0EqvAdams eqv k (k0EqvAdd eqv x y) =
+      k0EqvAdd eqv (k0EqvAdams eqv k x) (k0EqvAdams eqv k y) :=
+  w4_eqv_inj eqv
+    (k0EqvAdams eqv k (k0EqvAdd eqv x y))
+    (k0EqvAdd eqv (k0EqvAdams eqv k x) (k0EqvAdams eqv k y))
+    (calc
+      eqv.fst (k0EqvAdams eqv k (k0EqvAdd eqv x y))
+        = chowAdamsP1 k (eqv.fst (k0EqvAdd eqv x y)) :=
+          eqv.snd.snd.snd (chowAdamsP1 k (eqv.fst (k0EqvAdd eqv x y)))
+      _ = chowAdamsP1 k (chowAddP1 (eqv.fst x) (eqv.fst y)) :=
+          congrArg (chowAdamsP1 k) (eqv.snd.snd.snd (chowAddP1 (eqv.fst x) (eqv.fst y)))
+      _ = chowAddP1 (chowAdamsP1 k (eqv.fst x)) (chowAdamsP1 k (eqv.fst y)) :=
+          alg_prod_eq Int Int
+            (f3IntAdd (eqv.fst x).fst (eqv.fst y).fst,
+             f3IntMul k (f3IntAdd (eqv.fst x).snd (eqv.fst y).snd))
+            (f3IntAdd (eqv.fst x).fst (eqv.fst y).fst,
+             f3IntAdd (f3IntMul k (eqv.fst x).snd) (f3IntMul k (eqv.fst y).snd))
+            rfl
+            (f3IntMul_leftDistrib k (eqv.fst x).snd (eqv.fst y).snd)
+      _ = eqv.fst (k0EqvAdd eqv (k0EqvAdams eqv k x) (k0EqvAdams eqv k y)) :=
+          Eq.symm
+            (calc
+              eqv.fst (k0EqvAdd eqv (k0EqvAdams eqv k x) (k0EqvAdams eqv k y))
+                = chowAddP1 (eqv.fst (k0EqvAdams eqv k x)) (eqv.fst (k0EqvAdams eqv k y)) :=
+                  eqv.snd.snd.snd (chowAddP1 (eqv.fst (k0EqvAdams eqv k x)) (eqv.fst (k0EqvAdams eqv k y)))
+              _ = chowAddP1 (chowAdamsP1 k (eqv.fst x)) (chowAdamsP1 k (eqv.fst y)) :=
+                  congrArg (fun (p : Prod (Prod Int Int) (Prod Int Int)) => chowAddP1 p.fst p.snd)
+                    (alg_prod_eq (Prod Int Int) (Prod Int Int)
+                      (eqv.fst (k0EqvAdams eqv k x), eqv.fst (k0EqvAdams eqv k y))
+                      (chowAdamsP1 k (eqv.fst x), chowAdamsP1 k (eqv.fst y))
+                      (eqv.snd.snd.snd (chowAdamsP1 k (eqv.fst x)))
+                      (eqv.snd.snd.snd (chowAdamsP1 k (eqv.fst y))))))
+
+theorem adamsP1_comp (eqv : K0GluedP1 ≃ Prod Int Int) (m k : Int) (x : K0GluedP1) :
+    k0EqvAdams eqv m (k0EqvAdams eqv k x) = k0EqvAdams eqv (f3IntMul m k) x :=
+  w4_eqv_inj eqv
+    (k0EqvAdams eqv m (k0EqvAdams eqv k x))
+    (k0EqvAdams eqv (f3IntMul m k) x)
+    (calc
+      eqv.fst (k0EqvAdams eqv m (k0EqvAdams eqv k x))
+        = chowAdamsP1 m (eqv.fst (k0EqvAdams eqv k x)) :=
+          eqv.snd.snd.snd (chowAdamsP1 m (eqv.fst (k0EqvAdams eqv k x)))
+      _ = chowAdamsP1 m (chowAdamsP1 k (eqv.fst x)) :=
+          congrArg (chowAdamsP1 m) (eqv.snd.snd.snd (chowAdamsP1 k (eqv.fst x)))
+      _ = chowAdamsP1 (f3IntMul m k) (eqv.fst x) :=
+          alg_prod_eq Int Int
+            ((eqv.fst x).fst, f3IntMul m (f3IntMul k (eqv.fst x).snd))
+            ((eqv.fst x).fst, f3IntMul (f3IntMul m k) (eqv.fst x).snd)
+            rfl
+            (Eq.symm (f3IntMul_assoc m k (eqv.fst x).snd))
+      _ = eqv.fst (k0EqvAdams eqv (f3IntMul m k) x) :=
+          Eq.symm (eqv.snd.snd.snd (chowAdamsP1 (f3IntMul m k) (eqv.fst x))))
+
+/-- **Newton's Formula `ψ^2(x) = x^2 - 2 λ^2(x)` (`chow_adams2_eq_newton`, `0` axioms!)**! -/
+theorem chow_adams2_eq_newton (u : Prod Int Int) :
+    chowAdamsP1 k0IntTwo u =
+      chowAddP1 (chowMulP1 u u) (chowNegP1 (chowAddP1 (chowLambda2P1 u) (chowLambda2P1 u))) :=
+  alg_prod_eq Int Int
+    (u.fst, f3IntMul k0IntTwo u.snd)
+    (f3IntAdd (f3IntMul u.fst u.fst) (Int.neg (f3IntAdd (intBinom2 u.fst) (intBinom2 u.fst))),
+     f3IntAdd (f3IntAdd (f3IntMul u.fst u.snd) (f3IntMul u.snd u.fst))
+              (Int.neg (f3IntAdd (f3IntMul (k0IntSub u.fst k0IntOne) u.snd)
+                                 (f3IntMul (k0IntSub u.fst k0IntOne) u.snd))))
+    (Eq.symm
+      (calc
+        f3IntAdd (f3IntMul u.fst u.fst) (Int.neg (f3IntAdd (intBinom2 u.fst) (intBinom2 u.fst)))
+          = f3IntAdd (f3IntMul u.fst u.fst) (Int.neg (f3IntMul u.fst (k0IntSub u.fst k0IntOne))) :=
+            congrArg (fun (z : Int) => f3IntAdd (f3IntMul u.fst u.fst) (Int.neg z))
+              (intBinom2_double u.fst)
+        _ = f3IntAdd (f3IntMul u.fst u.fst)
+              (Int.neg (f3IntAdd (f3IntMul u.fst u.fst) (Int.neg u.fst))) :=
+            congrArg (fun (z : Int) => f3IntAdd (f3IntMul u.fst u.fst) (Int.neg z))
+              (calc
+                f3IntMul u.fst (f3IntAdd u.fst (Int.neg k0IntOne))
+                  = f3IntAdd (f3IntMul u.fst u.fst) (f3IntMul u.fst (Int.neg k0IntOne)) :=
+                    f3IntMul_leftDistrib u.fst u.fst (Int.neg k0IntOne)
+                _ = f3IntAdd (f3IntMul u.fst u.fst) (Int.neg u.fst) :=
+                    congrArg (f3IntAdd (f3IntMul u.fst u.fst))
+                      (calc
+                        f3IntMul u.fst (Int.neg k0IntOne)
+                          = f3IntMul (Int.neg k0IntOne) u.fst := f3IntMul_comm u.fst (Int.neg k0IntOne)
+                        _ = Int.neg (f3IntMul k0IntOne u.fst) := f3IntMul_neg_left k0IntOne u.fst
+                        _ = Int.neg u.fst := congrArg Int.neg (f3IntMul_one_left u.fst)))
+        _ = f3IntAdd (f3IntMul u.fst u.fst)
+              (f3IntAdd (Int.neg (f3IntMul u.fst u.fst)) (Int.neg (Int.neg u.fst))) :=
+            congrArg (f3IntAdd (f3IntMul u.fst u.fst))
+              (f3IntNeg_add (f3IntMul u.fst u.fst) (Int.neg u.fst))
+        _ = f3IntAdd
+              (f3IntAdd (f3IntMul u.fst u.fst) (Int.neg (f3IntMul u.fst u.fst)))
+              (Int.neg (Int.neg u.fst)) :=
+            Eq.symm (f3IntAdd_assoc (f3IntMul u.fst u.fst) (Int.neg (f3IntMul u.fst u.fst)) (Int.neg (Int.neg u.fst)))
+        _ = f3IntAdd k0IntZero (Int.neg (Int.neg u.fst)) :=
+            congrArg (fun (z : Int) => f3IntAdd z (Int.neg (Int.neg u.fst)))
+              (f3IntAdd_neg_right (f3IntMul u.fst u.fst))
+        _ = Int.neg (Int.neg u.fst) := f3IntAdd_zero_left (Int.neg (Int.neg u.fst))
+        _ = u.fst := ab_neg_involutive IntAbGroup1 u.fst))
+    (Eq.symm
+      (calc
+        f3IntAdd (f3IntAdd (f3IntMul u.fst u.snd) (f3IntMul u.snd u.fst))
+          (Int.neg (f3IntAdd (f3IntMul (k0IntSub u.fst k0IntOne) u.snd)
+                             (f3IntMul (k0IntSub u.fst k0IntOne) u.snd)))
+          = f3IntAdd (f3IntAdd (f3IntMul u.fst u.snd) (f3IntMul u.fst u.snd))
+              (f3IntAdd (Int.neg (f3IntMul (k0IntSub u.fst k0IntOne) u.snd))
+                        (Int.neg (f3IntMul (k0IntSub u.fst k0IntOne) u.snd))) :=
+            congrArg (fun (p : Prod Int Int) => f3IntAdd p.fst p.snd)
+              (alg_prod_eq Int Int
+                (f3IntAdd (f3IntMul u.fst u.snd) (f3IntMul u.snd u.fst),
+                 Int.neg (f3IntAdd (f3IntMul (k0IntSub u.fst k0IntOne) u.snd)
+                                   (f3IntMul (k0IntSub u.fst k0IntOne) u.snd)))
+                (f3IntAdd (f3IntMul u.fst u.snd) (f3IntMul u.fst u.snd),
+                 f3IntAdd (Int.neg (f3IntMul (k0IntSub u.fst k0IntOne) u.snd))
+                          (Int.neg (f3IntMul (k0IntSub u.fst k0IntOne) u.snd)))
+                (congrArg (f3IntAdd (f3IntMul u.fst u.snd)) (f3IntMul_comm u.snd u.fst))
+                (f3IntNeg_add (f3IntMul (k0IntSub u.fst k0IntOne) u.snd)
+                              (f3IntMul (k0IntSub u.fst k0IntOne) u.snd)))
+        _ = f3IntAdd
+              (f3IntAdd (f3IntMul u.fst u.snd) (Int.neg (f3IntMul (k0IntSub u.fst k0IntOne) u.snd)))
+              (f3IntAdd (f3IntMul u.fst u.snd) (Int.neg (f3IntMul (k0IntSub u.fst k0IntOne) u.snd))) :=
+            ab_middle_four IntAbGroup1
+              (f3IntMul u.fst u.snd) (f3IntMul u.fst u.snd)
+              (Int.neg (f3IntMul (k0IntSub u.fst k0IntOne) u.snd))
+              (Int.neg (f3IntMul (k0IntSub u.fst k0IntOne) u.snd))
+        _ = f3IntAdd u.snd u.snd :=
+            congrArg (fun (z : Int) => f3IntAdd z z)
+              (calc
+                f3IntAdd (f3IntMul u.fst u.snd) (Int.neg (f3IntMul (k0IntSub u.fst k0IntOne) u.snd))
+                  = f3IntAdd (f3IntMul u.fst u.snd)
+                      (f3IntMul (Int.neg (k0IntSub u.fst k0IntOne)) u.snd) :=
+                    congrArg (f3IntAdd (f3IntMul u.fst u.snd))
+                      (Eq.symm (f3IntMul_neg_left (k0IntSub u.fst k0IntOne) u.snd))
+                _ = f3IntMul (f3IntAdd u.fst (Int.neg (k0IntSub u.fst k0IntOne))) u.snd :=
+                    Eq.symm (f3IntMul_rightDistrib u.fst (Int.neg (k0IntSub u.fst k0IntOne)) u.snd)
+                _ = f3IntMul k0IntOne u.snd :=
+                    congrArg (fun (w : Int) => f3IntMul w u.snd)
+                      (calc
+                        f3IntAdd u.fst (Int.neg (f3IntAdd u.fst (Int.neg k0IntOne)))
+                          = f3IntAdd u.fst (f3IntAdd (Int.neg u.fst) (Int.neg (Int.neg k0IntOne))) :=
+                            congrArg (f3IntAdd u.fst) (f3IntNeg_add u.fst (Int.neg k0IntOne))
+                        _ = f3IntAdd (f3IntAdd u.fst (Int.neg u.fst)) (Int.neg (Int.neg k0IntOne)) :=
+                            Eq.symm (f3IntAdd_assoc u.fst (Int.neg u.fst) (Int.neg (Int.neg k0IntOne)))
+                        _ = f3IntAdd k0IntZero (Int.neg (Int.neg k0IntOne)) :=
+                            congrArg (fun (z : Int) => f3IntAdd z (Int.neg (Int.neg k0IntOne)))
+                              (f3IntAdd_neg_right u.fst)
+                        _ = Int.neg (Int.neg k0IntOne) := f3IntAdd_zero_left (Int.neg (Int.neg k0IntOne))
+                        _ = k0IntOne := ab_neg_involutive IntAbGroup1 k0IntOne)
+                _ = u.snd := f3IntMul_one_left u.snd)
+        _ = f3IntMul k0IntTwo u.snd :=
+            Eq.symm
+              (calc
+                f3IntMul (f3IntAdd k0IntOne k0IntOne) u.snd
+                  = f3IntAdd (f3IntMul k0IntOne u.snd) (f3IntMul k0IntOne u.snd) :=
+                    f3IntMul_rightDistrib k0IntOne k0IntOne u.snd
+                _ = f3IntAdd u.snd u.snd :=
+                    congrArg (fun (z : Int) => f3IntAdd z z) (f3IntMul_one_left u.snd))))
+
+-- ============================================================================
+-- 3. Graded Chow Ring `A^*(P^1) = Z[h]/(h^2)`, Chern Character `ch`, Integral
+--    Todd Class `td(T_{P^1}) = 1 + h`, & Grothendieck–Riemann–Roch (`SGA 6`)
+-- ============================================================================
+
+/-- Graded Chow intersection ring `A^*(P^1) := A^0(P^1) ⊕ A^1(P^1) = Z ⊕ Z` (`a_0 + a_1 h`, `h^2 = 0`). -/
+def ChowRingP1 : Type := Prod Int Int
+
+/-- Hyperplane self-intersection `h · h = 0` in `A^*(P^1) = Z[h]/(h^2)` (`0` axioms!)! -/
+theorem chowHyperplane_sq_zero :
+    chowMulP1 chowHyperplaneH chowHyperplaneH = chowZeroP1 :=
+  rfl
+
+/-- Proper Chow degree pushforward `p_* : A^*(P^1) -> A^*(Spec R) = Z` (`a_0 + a_1 h ↦ a_1`). -/
+def chowPushP1 (c : ChowRingP1) : Int :=
+  c.snd
+
+/-- **Chern Character Ring Isomorphism `chernCharP1 : K_0^{glued}(P^1_R) -> A^*(P^1)` (`0` axioms!)**:
+    Since `h^2 = 0` in `A^*(P^1)`, `ch([O(n)]) = exp(n h) = 1 + n h` is 100% integral! -/
+@[sga "6.VIII.3", ega "III.2.5", stacks "02U0", vol2 "chapter-12", tag "EN_AG_W4_04" "Chern Character Ring Isomorphism ch : K_0(P^1) -> A^*(P^1)"]
+def chernCharP1 (e : K0GluedP1) : ChowRingP1 :=
+  k0P1RankChern e
+
+def chernCharP1_equiv : K0GluedP1 ≃ ChowRingP1 :=
+  k0_p1_rank_c1_equiv
+
+theorem chernCharP1_lineBundle (n : Int) :
+    chernCharP1 (k0LineClass n) = (k0IntOne, n) :=
+  w4_rankChern_lineClass n
+
+theorem chernCharP1_add (eqv : K0GluedP1 ≃ ChowRingP1) (x y : K0GluedP1) :
+    eqv.fst (k0EqvAdd eqv x y) = chowAddP1 (eqv.fst x) (eqv.fst y) :=
+  eqv.snd.snd.snd (chowAddP1 (eqv.fst x) (eqv.fst y))
+
+theorem chernCharP1_mul (eqv : K0GluedP1 ≃ ChowRingP1) (x y : K0GluedP1) :
+    eqv.fst (k0EqvMul eqv x y) = chowMulP1 (eqv.fst x) (eqv.fst y) :=
+  eqv.snd.snd.snd (chowMulP1 (eqv.fst x) (eqv.fst y))
+
+theorem chernCharP1_one :
+    chernCharP1 k0P1OneClass = chowOneP1 :=
+  w4_rankChern_lineClass k0IntZero
+
+/-- Tangent virtual class `[T_{P^1}] = [O(2)]` in `K0GluedP1` (`rk = 1, c_1 = 2`, dual of `ω_{P^1} ≃ O(-2)`)
+    and its **integral Todd class `td(T_{P^1}) = td(O(2)) = 1 + (2/2) h = 1 + h ∈ A^*(P^1)`**! -/
+def k0TangentClassP1 : K0GluedP1 :=
+  k0LineClass k0IntTwo
+
+def toddTangentP1 : ChowRingP1 :=
+  (k0IntOne, k0IntOne)
+
+/-- Derived `K_0` proper pushforward `p_! : K_0^{glued}(P^1_R) -> Z` (`e ↦ χ(P^1_R, e) = rk(e) + c_1(e)`),
+    matching Wave 11's `riemann_roch_p1` (`χ(P^1, O(n)) = n + 1`) on every twisting sheaf `[O(n)]`! -/
+def k0ProperPushP1 (e : K0GluedP1) : Int :=
+  f3IntAdd (k0P1RankChern e).fst (k0P1RankChern e).snd
+
+def k0EqvProperPushP1 (eqv : K0GluedP1 ≃ ChowRingP1) (e : K0GluedP1) : Int :=
+  f3IntAdd (eqv.fst e).fst (eqv.fst e).snd
+
+theorem k0ProperPushP1_lineBundle (n : Int) :
+    k0ProperPushP1 (k0LineClass n) = f3IntAdd n k0IntOne :=
+  calc
+    f3IntAdd (k0P1RankChern (k0LineClass n)).fst (k0P1RankChern (k0LineClass n)).snd
+      = f3IntAdd (k0IntOne, n).fst (k0IntOne, n).snd :=
+        congrArg (fun (p : Prod Int Int) => f3IntAdd p.fst p.snd) (w4_rankChern_lineClass n)
+    _ = f3IntAdd n k0IntOne := f3IntAdd_comm k0IntOne n
+
+theorem k0ProperPushP1_add (eqv : K0GluedP1 ≃ ChowRingP1) (x y : K0GluedP1) :
+    k0EqvProperPushP1 eqv (k0EqvAdd eqv x y) =
+      f3IntAdd (k0EqvProperPushP1 eqv x) (k0EqvProperPushP1 eqv y) :=
+  calc
+    k0EqvProperPushP1 eqv (k0EqvAdd eqv x y)
+      = f3IntAdd (chowAddP1 (eqv.fst x) (eqv.fst y)).fst
+                 (chowAddP1 (eqv.fst x) (eqv.fst y)).snd :=
+        congrArg (fun (p : Prod Int Int) => f3IntAdd p.fst p.snd)
+          (eqv.snd.snd.snd (chowAddP1 (eqv.fst x) (eqv.fst y)))
+    _ = f3IntAdd (k0EqvProperPushP1 eqv x) (k0EqvProperPushP1 eqv y) :=
+        ab_middle_four IntAbGroup1
+          (eqv.fst x).fst (eqv.fst y).fst
+          (eqv.fst x).snd (eqv.fst y).snd
+
+/-- **Functorial Grothendieck–Riemann–Roch on `P^1_R` (`grr_projective_line`, `@[sga "6.VIII.3"]`, `0` axioms!)**:
+    For EVERY virtual sheaf class `e ∈ K_0^{glued}(P^1_R)`,
+      `ch_{pt}(p_!(e)) = p_*(ch(e) · td(T_{P^1/R})) = χ(P^1_R, e)`! -/
+@[sga "6.VIII.3", ega "III.2.5", stacks "02U0", vol2 "chapter-12", tag "EN_AG_W4_05" "Functorial Grothendieck-Riemann-Roch ch(p_! e) = p_*(ch(e) * td(T_{P^1}))"]
+theorem grr_projective_line (e : K0GluedP1) :
+    k0ProperPushP1 e = chowPushP1 (chowMulP1 (chernCharP1 e) toddTangentP1) :=
+  Eq.symm
+    (calc
+      f3IntAdd
+          (f3IntMul (k0P1RankChern e).fst k0IntOne)
+          (f3IntMul (k0P1RankChern e).snd k0IntOne)
+        = f3IntAdd (k0P1RankChern e).fst (f3IntMul (k0P1RankChern e).snd k0IntOne) :=
+          congrArg (fun (u : Int) => f3IntAdd u (f3IntMul (k0P1RankChern e).snd k0IntOne))
+            (f3IntMul_one_right (k0P1RankChern e).fst)
+      _ = f3IntAdd (k0P1RankChern e).fst (k0P1RankChern e).snd :=
+          congrArg (f3IntAdd (k0P1RankChern e).fst)
+            (f3IntMul_one_right (k0P1RankChern e).snd))
+
+-- ============================================================================
+-- 4. Mandatory Soundness & Negative Controls (`NC-20b` Part 2a & 2b, `0` Axioms)
+-- ============================================================================
+
+/-- **`NC-20b` (Part 2a — Failure of Naive Pushforward Without the Todd Genus `td(T_{P^1}) = 1 + h`)**:
+    For `O_{P^1} = O(0)`, `ch(p_!([O_{P^1}])) = χ(P^1, O_{P^1}) = 1`, whereas naive Chow pushforward
+    without multiplying by `td(T_{P^1}) = 1 + h` gives `p_*(ch([O_{P^1}])) = p_*(1 + 0·h) = 0 ≠ 1`! -/
+@[sga "6.VIII.3", stacks "02U0", vol2 "chapter-12", tag "EN_NC20B_GRR_NEEDS_TODD" "NC-20b Failure of Naive Chern Character Pushforward Without Todd Class td(T_{P^1})"]
+theorem grr_fails_without_todd_class
+    (hNaive : k0ProperPushP1 k0P1OneClass = chowPushP1 (chernCharP1 k0P1OneClass)) :
+    Empty :=
+  k0_int_one_ne_zero
+    (calc
+      k0IntOne
+        = f3IntAdd k0IntZero k0IntOne := rfl
+      _ = k0ProperPushP1 k0P1OneClass := Eq.symm (k0ProperPushP1_lineBundle k0IntZero)
+      _ = chowPushP1 (chernCharP1 k0P1OneClass) := hNaive
+      _ = (k0IntOne, k0IntZero).snd := congrArg chowPushP1 chernCharP1_one
+      _ = k0IntZero := rfl)
+
+/-- **`NC-20b` (Part 2b — Non-Additivity of `λ^2` on Rank-2 Trivial Bundle `O ⊕ O`)**:
+    `λ^2([O] + [O]) = [O] ≠ 0 = λ^2([O]) + λ^2([O])`, proving `λ^2` is NOT an additive homomorphism! -/
+@[sga "6.V.2", stacks "02U0", vol2 "chapter-12", tag "EN_NC20B_LAMBDA2_NONADDITIVE" "NC-20b Non-Additivity of Exterior Square lambda^2([O] + [O]) = [O] != 0"]
+theorem k0P1Lambda2_not_additive
+    (eqv : K0GluedP1 ≃ Prod Int Int)
+    (hOne : eqv.fst k0P1OneClass = chowOneP1)
+    (hAdd :
+      k0EqvLambda2 eqv (k0EqvAdd eqv k0P1OneClass k0P1OneClass) =
+        k0EqvAdd eqv (k0EqvLambda2 eqv k0P1OneClass) (k0EqvLambda2 eqv k0P1OneClass)) :
+    Empty :=
+  k0_int_one_ne_zero
+    (congrArg (fun (p : Prod Int Int) => p.fst)
+      (calc
+        (k0IntOne, k0IntZero)
+          = chowLambda2P1 (chowAddP1 chowOneP1 chowOneP1) := rfl
+        _ = chowLambda2P1 (chowAddP1 (eqv.fst k0P1OneClass) (eqv.fst k0P1OneClass)) :=
+            Eq.symm
+              (congrArg (fun (p : Prod Int Int) => chowLambda2P1 (chowAddP1 p p)) hOne)
+        _ = chowLambda2P1 (eqv.fst (k0EqvAdd eqv k0P1OneClass k0P1OneClass)) :=
+            congrArg chowLambda2P1
+              (Eq.symm (eqv.snd.snd.snd (chowAddP1 (eqv.fst k0P1OneClass) (eqv.fst k0P1OneClass))))
+        _ = eqv.fst (k0EqvLambda2 eqv (k0EqvAdd eqv k0P1OneClass k0P1OneClass)) :=
+            Eq.symm (eqv.snd.snd.snd (chowLambda2P1 (eqv.fst (k0EqvAdd eqv k0P1OneClass k0P1OneClass))))
+        _ = eqv.fst (k0EqvAdd eqv (k0EqvLambda2 eqv k0P1OneClass) (k0EqvLambda2 eqv k0P1OneClass)) :=
+            congrArg eqv.fst hAdd
+        _ = chowAddP1
+              (eqv.fst (k0EqvLambda2 eqv k0P1OneClass))
+              (eqv.fst (k0EqvLambda2 eqv k0P1OneClass)) :=
+            eqv.snd.snd.snd
+              (chowAddP1
+                (eqv.fst (k0EqvLambda2 eqv k0P1OneClass))
+                (eqv.fst (k0EqvLambda2 eqv k0P1OneClass)))
+        _ = chowAddP1
+              (chowLambda2P1 (eqv.fst k0P1OneClass))
+              (chowLambda2P1 (eqv.fst k0P1OneClass)) :=
+            congrArg (fun (p : Prod Int Int) => chowAddP1 p p)
+              (eqv.snd.snd.snd (chowLambda2P1 (eqv.fst k0P1OneClass)))
+        _ = chowAddP1 (chowLambda2P1 chowOneP1) (chowLambda2P1 chowOneP1) :=
+            congrArg (fun (p : Prod Int Int) => chowAddP1 (chowLambda2P1 p) (chowLambda2P1 p)) hOne
+        _ = (k0IntZero, k0IntZero) := rfl))
+
+end AlgebraicGeometry

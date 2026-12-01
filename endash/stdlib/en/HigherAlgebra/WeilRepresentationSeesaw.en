@@ -1,0 +1,1018 @@
+/-
+  Phase R4 (Volume I Chapter 20 Core):
+  Fock-Gram Positivity & Division-Free Lagrange Cauchy-Schwarz,
+  Discrete Fourier Transform & Poisson Summation, Finite Heisenberg-Weil Metaplectic
+  Representation, Categorical Rallis Seesaw Duality, Inductive m-Step Theta Chain Folding,
+  & LCF-Certified Cyclotomic / Gauss / Seesaw Certificates (`by cas_theta`)
+  (`stdlib/en/HigherAlgebra/WeilRepresentationSeesaw.en`, `0` Axioms, `0 LOC` TCB Delta).
+
+  Synthesizes:
+    1. **Weighted Fock-Gram Positivity & Division-Free Lagrange Cauchy-Schwarz**
+       (`@[rh "Formalism.FockGram.StatementFock"]`, `@[rh "Formalism.SmithDeterminants.StatementGram"]`):
+       - `fockGram_self_nonneg`: for every nonnegative weight list `ws : List Nat` and
+         signed vector `fs : List SignedInt`, `0 <=_Z <fs, fs>_ws`!
+       - `fockGram2_unit_cauchy_schwarz`: `<f, g>^2 <= <f, f> · <g, g>` via exact Lagrange positivity!
+    2. **Finite Heisenberg-Weil Representation, Fourier Intertwiner `S`, & Discrete Poisson Summation**
+       (`@[weil "FK.I.12"]`, `@[ha "5.2.1.3"]`):
+       - Weyl phase commutation `heisenberg_weyl_commutation_z2` (`M_1 (T_1 f) = - T_1 (M_1 f)`),
+       - Metaplectic Fourier intertwiner `weilFourier_intertwines_trans_mod` (`S (T_1 f) = M_1 (S f)`),
+       - Discrete Poisson summation `poisson_summation_z2_trivialSub` (`\sum_\xi \hat{f}(\xi) =_Z 2 f(0)`)
+         and double-Fourier inversion `weilFourier_sq_eq_double`,
+       - **`NC-21b` (Part 2a)**: `heisenberg_noncommutative` (`M_1 (T_1 \delta_0) \neq T_1 (M_1 \delta_0)`)!
+    3. **Categorical Rallis Seesaw Duality & Inductive `m`-Step Theta Chain Folding**
+       (`@[rh "ThetaPairLifts.ThirdPlaceSeries.TopPlug"]`, `@[ha "5.2.1.3"]`):
+       - `SeesawDualPair1` (`<\Theta f, g>_V = <f, \Theta^\dagger g>_U`) & `composeSeesawDualPair`,
+       - Concrete `2 × 2` bilinear kernel `nat2_rallis_seesaw_adj`,
+       - Inductive `m`-step chain `iterated_theta_seesaw_chain_adj` (`List` structural induction!)
+         and `iterated_seesaw_nonzero_pullback`!
+    4. **LCF-Certified `ThetaAlg.ThetaSeesawCert` Instances (`by cas_theta`)**:
+       - `theta_f3_z4_poisson_gauss_seesaw` (`p = 3, Z/4Z, |G(\chi_3)|^2 = 3`),
+       - `theta_f5_z6_poisson_gauss_seesaw` (`p = 5, Z/6Z, |G(\chi_5)|^2 = 5`),
+       - `theta_f7_z7_poisson_gauss_seesaw` (`p = 7, Z/7Z, |G(\chi_7)|^2 = 7`).
+-/
+
+import Init.Data.List
+import Cat.SpectralSeq
+import HigherAlgebra.HarderNarasimhanSlopes
+
+namespace HigherAlgebra
+
+open CategoryTheory
+
+def r4EmptyElim {A : Type} (e : Empty) : A :=
+  absurd () (fun (_ : Unit) => e)
+
+-- ============================================================================
+-- 1. Weighted Fock-Gram Positivity & Constructive Lagrange Cauchy-Schwarz
+--    (`@[rh "Formalism.FockGram.StatementFock"]`, `0` Axioms)
+-- ============================================================================
+
+def sintMul (u v : SignedInt) : SignedInt :=
+  (Nat.add (hnNatMulAux u.fst v.fst) (hnNatMulAux u.snd v.snd),
+   Nat.add (hnNatMulAux u.fst v.snd) (hnNatMulAux u.snd v.fst))
+
+def sintSq (u : SignedInt) : SignedInt :=
+  sintMul u u
+
+theorem r4_mul_succ_succ (x y : Nat) :
+    hnNatMulAux (Nat.succ x) (Nat.succ y) =
+      Nat.succ (Nat.add (Nat.add x y) (hnNatMulAux x y)) :=
+  calc
+    Nat.add (Nat.succ x) (hnNatMulAux (Nat.succ x) y)
+      = Nat.add (Nat.succ x) (Nat.add y (hnNatMulAux x y)) :=
+        congrArg (Nat.add (Nat.succ x)) (hnNatMul_succ_left x y)
+    _ = Nat.succ (Nat.add x (Nat.add y (hnNatMulAux x y))) := rfl
+    _ = Nat.succ (Nat.add (Nat.add x y) (hnNatMulAux x y)) :=
+        congrArg Nat.succ (Eq.symm (Nat.add_assoc x y (hnNatMulAux x y)))
+
+theorem hn_two_ab_le_sq_sum (a b : Nat) :
+    Nat.leProp (Nat.add (hnNatMulAux a b) (hnNatMulAux a b))
+               (Nat.add (hnNatMulAux a a) (hnNatMulAux b b)) := by
+  induction a generalizing b with
+  | zero =>
+    have hL : Nat.add (hnNatMulAux 0 b) (hnNatMulAux 0 b) = 0 :=
+      calc
+        Nat.add (hnNatMulAux 0 b) (hnNatMulAux 0 b)
+          = Nat.add 0 0 :=
+            congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+              (alg_prod_eq Nat Nat
+                (hnNatMulAux 0 b, hnNatMulAux 0 b)
+                (0, 0)
+                (hnNatMul_zero_left b)
+                (hnNatMul_zero_left b))
+        _ = 0 := rfl
+    exact
+      Eq.rec Nat 0
+        (fun (x : Nat) (_ : 0 = x) => Nat.leProp x (Nat.add (hnNatMulAux 0 0) (hnNatMulAux b b)))
+        ()
+        (Nat.add (hnNatMulAux 0 b) (hnNatMulAux 0 b))
+        (Eq.symm hL)
+  | succ a0 ih =>
+    cases b with
+    | zero => exact ()
+    | succ b0 =>
+      have hL :
+          Nat.add (hnNatMulAux (Nat.succ a0) (Nat.succ b0))
+                  (hnNatMulAux (Nat.succ a0) (Nat.succ b0)) =
+          Nat.add (Nat.succ (Nat.succ (Nat.add (Nat.add a0 b0) (Nat.add a0 b0))))
+                  (Nat.add (hnNatMulAux a0 b0) (hnNatMulAux a0 b0)) :=
+        calc
+          Nat.add (hnNatMulAux (Nat.succ a0) (Nat.succ b0))
+                  (hnNatMulAux (Nat.succ a0) (Nat.succ b0))
+            = Nat.add (Nat.succ (Nat.add (Nat.add a0 b0) (hnNatMulAux a0 b0)))
+                      (Nat.succ (Nat.add (Nat.add a0 b0) (hnNatMulAux a0 b0))) :=
+              congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+                (alg_prod_eq Nat Nat
+                  (hnNatMulAux (Nat.succ a0) (Nat.succ b0),
+                   hnNatMulAux (Nat.succ a0) (Nat.succ b0))
+                  (Nat.succ (Nat.add (Nat.add a0 b0) (hnNatMulAux a0 b0)),
+                   Nat.succ (Nat.add (Nat.add a0 b0) (hnNatMulAux a0 b0)))
+                  (r4_mul_succ_succ a0 b0)
+                  (r4_mul_succ_succ a0 b0))
+          _ = Nat.succ
+                (Nat.add (Nat.add (Nat.add a0 b0) (hnNatMulAux a0 b0))
+                         (Nat.succ (Nat.add (Nat.add a0 b0) (hnNatMulAux a0 b0)))) := rfl
+          _ = Nat.succ
+                (Nat.succ
+                  (Nat.add (Nat.add (Nat.add a0 b0) (hnNatMulAux a0 b0))
+                           (Nat.add (Nat.add a0 b0) (hnNatMulAux a0 b0)))) :=
+              congrArg Nat.succ
+                (Nat.add_succ
+                  (Nat.add (Nat.add a0 b0) (hnNatMulAux a0 b0))
+                  (Nat.add (Nat.add a0 b0) (hnNatMulAux a0 b0)))
+          _ = Nat.succ
+                (Nat.succ
+                  (Nat.add (Nat.add (Nat.add a0 b0) (Nat.add a0 b0))
+                           (Nat.add (hnNatMulAux a0 b0) (hnNatMulAux a0 b0)))) :=
+              congrArg (fun (z : Nat) => Nat.succ (Nat.succ z))
+                (hn_nat_middle_four (Nat.add a0 b0) (hnNatMulAux a0 b0) (Nat.add a0 b0) (hnNatMulAux a0 b0))
+      have hR :
+          Nat.add (hnNatMulAux (Nat.succ a0) (Nat.succ a0))
+                  (hnNatMulAux (Nat.succ b0) (Nat.succ b0)) =
+          Nat.add (Nat.succ (Nat.succ (Nat.add (Nat.add a0 b0) (Nat.add a0 b0))))
+                  (Nat.add (hnNatMulAux a0 a0) (hnNatMulAux b0 b0)) :=
+        calc
+          Nat.add (hnNatMulAux (Nat.succ a0) (Nat.succ a0))
+                  (hnNatMulAux (Nat.succ b0) (Nat.succ b0))
+            = Nat.add (Nat.succ (Nat.add (Nat.add a0 a0) (hnNatMulAux a0 a0)))
+                      (Nat.succ (Nat.add (Nat.add b0 b0) (hnNatMulAux b0 b0))) :=
+              congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+                (alg_prod_eq Nat Nat
+                  (hnNatMulAux (Nat.succ a0) (Nat.succ a0),
+                   hnNatMulAux (Nat.succ b0) (Nat.succ b0))
+                  (Nat.succ (Nat.add (Nat.add a0 a0) (hnNatMulAux a0 a0)),
+                   Nat.succ (Nat.add (Nat.add b0 b0) (hnNatMulAux b0 b0)))
+                  (r4_mul_succ_succ a0 a0)
+                  (r4_mul_succ_succ b0 b0))
+          _ = Nat.succ
+                (Nat.add (Nat.add (Nat.add a0 a0) (hnNatMulAux a0 a0))
+                         (Nat.succ (Nat.add (Nat.add b0 b0) (hnNatMulAux b0 b0)))) := rfl
+          _ = Nat.succ
+                (Nat.succ
+                  (Nat.add (Nat.add (Nat.add a0 a0) (hnNatMulAux a0 a0))
+                           (Nat.add (Nat.add b0 b0) (hnNatMulAux b0 b0)))) :=
+              congrArg Nat.succ
+                (Nat.add_succ
+                  (Nat.add (Nat.add a0 a0) (hnNatMulAux a0 a0))
+                  (Nat.add (Nat.add b0 b0) (hnNatMulAux b0 b0)))
+          _ = Nat.succ
+                (Nat.succ
+                  (Nat.add (Nat.add (Nat.add a0 a0) (Nat.add b0 b0))
+                           (Nat.add (hnNatMulAux a0 a0) (hnNatMulAux b0 b0)))) :=
+              congrArg (fun (z : Nat) => Nat.succ (Nat.succ z))
+                (hn_nat_middle_four (Nat.add a0 a0) (hnNatMulAux a0 a0) (Nat.add b0 b0) (hnNatMulAux b0 b0))
+          _ = Nat.succ
+                (Nat.succ
+                  (Nat.add (Nat.add (Nat.add a0 b0) (Nat.add a0 b0))
+                           (Nat.add (hnNatMulAux a0 a0) (hnNatMulAux b0 b0)))) :=
+              congrArg
+                (fun (z : Nat) => Nat.succ (Nat.succ (Nat.add z (Nat.add (hnNatMulAux a0 a0) (hnNatMulAux b0 b0)))))
+                (hn_nat_middle_four a0 a0 b0 b0)
+      have hCore :
+          Nat.leProp
+            (Nat.add (Nat.succ (Nat.succ (Nat.add (Nat.add a0 b0) (Nat.add a0 b0))))
+                     (Nat.add (hnNatMulAux a0 b0) (hnNatMulAux a0 b0)))
+            (Nat.add (Nat.succ (Nat.succ (Nat.add (Nat.add a0 b0) (Nat.add a0 b0))))
+                     (Nat.add (hnNatMulAux a0 a0) (hnNatMulAux b0 b0))) :=
+        hn_le_add_left_mono
+          (Nat.succ (Nat.succ (Nat.add (Nat.add a0 b0) (Nat.add a0 b0))))
+          (Nat.add (hnNatMulAux a0 b0) (hnNatMulAux a0 b0))
+          (Nat.add (hnNatMulAux a0 a0) (hnNatMulAux b0 b0))
+          (ih b0)
+      exact
+        Eq.rec Nat
+          (Nat.add (Nat.succ (Nat.succ (Nat.add (Nat.add a0 b0) (Nat.add a0 b0))))
+                   (Nat.add (hnNatMulAux a0 a0) (hnNatMulAux b0 b0)))
+          (fun (y : Nat) (_ : Nat.add (Nat.succ (Nat.succ (Nat.add (Nat.add a0 b0) (Nat.add a0 b0))))
+                                      (Nat.add (hnNatMulAux a0 a0) (hnNatMulAux b0 b0)) = y) =>
+            Nat.leProp
+              (Nat.add (hnNatMulAux (Nat.succ a0) (Nat.succ b0))
+                       (hnNatMulAux (Nat.succ a0) (Nat.succ b0)))
+              y)
+          (Eq.rec Nat
+            (Nat.add (Nat.succ (Nat.succ (Nat.add (Nat.add a0 b0) (Nat.add a0 b0))))
+                     (Nat.add (hnNatMulAux a0 b0) (hnNatMulAux a0 b0)))
+            (fun (x : Nat) (_ : Nat.add (Nat.succ (Nat.succ (Nat.add (Nat.add a0 b0) (Nat.add a0 b0))))
+                                        (Nat.add (hnNatMulAux a0 b0) (hnNatMulAux a0 b0)) = x) =>
+              Nat.leProp x
+                (Nat.add (Nat.succ (Nat.succ (Nat.add (Nat.add a0 b0) (Nat.add a0 b0))))
+                         (Nat.add (hnNatMulAux a0 a0) (hnNatMulAux b0 b0))))
+            hCore
+            (Nat.add (hnNatMulAux (Nat.succ a0) (Nat.succ b0))
+                     (hnNatMulAux (Nat.succ a0) (Nat.succ b0)))
+            (Eq.symm hL))
+          (Nat.add (hnNatMulAux (Nat.succ a0) (Nat.succ a0))
+                   (hnNatMulAux (Nat.succ b0) (Nat.succ b0)))
+          (Eq.symm hR)
+
+theorem sintSq_nonneg (u : SignedInt) : sintLe sintZero (sintSq u) := by
+  have hBase :
+      Nat.leProp (Nat.add (hnNatMulAux u.fst u.snd) (hnNatMulAux u.fst u.snd))
+                 (Nat.add (hnNatMulAux u.fst u.fst) (hnNatMulAux u.snd u.snd)) :=
+    hn_two_ab_le_sq_sum u.fst u.snd
+  have hL :
+      Nat.add 0 (Nat.add (hnNatMulAux u.fst u.snd) (hnNatMulAux u.snd u.fst)) =
+        Nat.add (hnNatMulAux u.fst u.snd) (hnNatMulAux u.fst u.snd) :=
+    congrArg (Nat.add (hnNatMulAux u.fst u.snd)) (hnNatMul_comm u.snd u.fst)
+  have hR :
+      Nat.add (Nat.add (hnNatMulAux u.fst u.fst) (hnNatMulAux u.snd u.snd)) 0 =
+        Nat.add (hnNatMulAux u.fst u.fst) (hnNatMulAux u.snd u.snd) :=
+    Nat.add_zero (Nat.add (hnNatMulAux u.fst u.fst) (hnNatMulAux u.snd u.snd))
+  exact
+    Eq.rec Nat
+      (Nat.add (hnNatMulAux u.fst u.fst) (hnNatMulAux u.snd u.snd))
+      (fun (y : Nat) (_ : Nat.add (hnNatMulAux u.fst u.fst) (hnNatMulAux u.snd u.snd) = y) =>
+        Nat.leProp (Nat.add 0 (Nat.add (hnNatMulAux u.fst u.snd) (hnNatMulAux u.snd u.fst))) y)
+      (Eq.rec Nat
+        (Nat.add (hnNatMulAux u.fst u.snd) (hnNatMulAux u.fst u.snd))
+        (fun (x : Nat) (_ : Nat.add (hnNatMulAux u.fst u.snd) (hnNatMulAux u.fst u.snd) = x) =>
+          Nat.leProp x (Nat.add (hnNatMulAux u.fst u.fst) (hnNatMulAux u.snd u.snd)))
+        hBase
+        (Nat.add 0 (Nat.add (hnNatMulAux u.fst u.snd) (hnNatMulAux u.snd u.fst)))
+        (Eq.symm hL))
+      (Nat.add (Nat.add (hnNatMulAux u.fst u.fst) (hnNatMulAux u.snd u.snd)) 0)
+      (Eq.symm hR)
+
+theorem r4_scale_nonneg (w : Nat) (u : SignedInt) (hu : sintLe sintZero u) :
+    sintLe sintZero (sintScaleNat w u) := by
+  induction w with
+  | zero => exact ()
+  | succ k ihw =>
+    have hU : Nat.leProp u.snd u.fst :=
+      Eq.rec Nat (Nat.add u.fst 0)
+        (fun (y : Nat) (_ : Nat.add u.fst 0 = y) => Nat.leProp u.snd y)
+        hu
+        u.fst
+        (Nat.add_zero u.fst)
+    have hK : Nat.leProp (hnNatMulAux u.snd k) (hnNatMulAux u.fst k) :=
+      Eq.rec Nat (Nat.add (hnNatMulAux u.fst k) 0)
+        (fun (y : Nat) (_ : Nat.add (hnNatMulAux u.fst k) 0 = y) => Nat.leProp (hnNatMulAux u.snd k) y)
+        ihw
+        (hnNatMulAux u.fst k)
+        (Nat.add_zero (hnNatMulAux u.fst k))
+    have hStep :
+        Nat.leProp
+          (Nat.add u.snd (hnNatMulAux u.snd k))
+          (Nat.add u.fst (hnNatMulAux u.fst k)) :=
+      hn_le_add_compat u.snd u.fst (hnNatMulAux u.snd k) (hnNatMulAux u.fst k) hU hK
+    exact
+      Eq.rec Nat (Nat.add u.fst (hnNatMulAux u.fst k))
+        (fun (y : Nat) (_ : Nat.add u.fst (hnNatMulAux u.fst k) = y) =>
+          Nat.leProp (Nat.add 0 (Nat.add u.snd (hnNatMulAux u.snd k))) y)
+        hStep
+        (Nat.add (Nat.add u.fst (hnNatMulAux u.fst k)) 0)
+        (Eq.symm (Nat.add_zero (Nat.add u.fst (hnNatMulAux u.fst k))))
+
+def fockGramStepGs
+    (w : Nat)
+    (ih : List SignedInt -> List SignedInt -> SignedInt)
+    (f : SignedInt)
+    (fRest : List SignedInt)
+    (gs : List SignedInt) :
+    SignedInt :=
+  match gs with
+  | [] => sintZero
+  | g :: gRest => sintAdd (sintScaleNat w (sintMul f g)) (ih fRest gRest)
+
+def fockGramStepFn
+    (w : Nat)
+    (ih : List SignedInt -> List SignedInt -> SignedInt)
+    (fs gs : List SignedInt) :
+    SignedInt :=
+  match fs with
+  | [] => sintZero
+  | f :: fRest => fockGramStepGs w ih f fRest gs
+
+def fockGramListFn (ws : List Nat) : List SignedInt -> List SignedInt -> SignedInt :=
+  match ws with
+  | [] => fun (_ _ : List SignedInt) => sintZero
+  | w :: wRest => fockGramStepFn w (fockGramListFn wRest)
+
+def fockGramList (ws : List Nat) (fs gs : List SignedInt) : SignedInt :=
+  fockGramListFn ws fs gs
+
+/-- **Fock-Gram Self-Positivity Theorem (`fockGram_self_nonneg`,
+    `@[rh "Formalism.FockGram.StatementFock"]`, `0` axioms!)**:
+    For EVERY weight list `ws : List Nat` and vector `fs : List SignedInt`, `0 <=_Z <fs, fs>_ws`! -/
+@[rh "Formalism.FockGram.StatementFock", rh "Formalism.SmithDeterminants.StatementGram", vol1 "chapter-20", tag "EN_HA_R4_01" "Weighted Fock-Gram Self-Positivity and Division-Free Cauchy-Schwarz"]
+theorem fockGram_self_nonneg (ws : List Nat) (fs : List SignedInt) :
+    sintLe sintZero (fockGramList ws fs fs) := by
+  induction ws generalizing fs with
+  | nil => exact ()
+  | cons w wRest ih =>
+    cases fs with
+    | nil => exact ()
+    | cons f fRest =>
+      exact
+        sintLe_add_compat
+          sintZero
+          (sintScaleNat w (sintSq f))
+          sintZero
+          (fockGramList wRest fRest fRest)
+          (r4_scale_nonneg w (sintSq f) (sintSq_nonneg f))
+          (ih fRest)
+
+theorem hnNatMul_assoc (a b c : Nat) :
+    hnNatMulAux (hnNatMulAux a b) c = hnNatMulAux a (hnNatMulAux b c) := by
+  induction c with
+  | zero => rfl
+  | succ k ih =>
+    exact
+      calc
+        Nat.add (hnNatMulAux a b) (hnNatMulAux (hnNatMulAux a b) k)
+          = Nat.add (hnNatMulAux a b) (hnNatMulAux a (hnNatMulAux b k)) :=
+            congrArg (Nat.add (hnNatMulAux a b)) ih
+        _ = hnNatMulAux a (Nat.add b (hnNatMulAux b k)) :=
+            Eq.symm (hnNatMul_add_right a b (hnNatMulAux b k))
+
+theorem r4_four_swap (a b c d : Nat) :
+    hnNatMulAux (hnNatMulAux a b) (hnNatMulAux c d) =
+      hnNatMulAux (hnNatMulAux a c) (hnNatMulAux b d) :=
+  calc
+    hnNatMulAux (hnNatMulAux a b) (hnNatMulAux c d)
+      = hnNatMulAux (hnNatMulAux (hnNatMulAux a b) c) d :=
+        Eq.symm (hnNatMul_assoc (hnNatMulAux a b) c d)
+    _ = hnNatMulAux (hnNatMulAux (hnNatMulAux a c) b) d :=
+        congrArg (fun (z : Nat) => hnNatMulAux z d) (hnNatMul_right_comm a b c)
+    _ = hnNatMulAux (hnNatMulAux a c) (hnNatMulAux b d) :=
+        hnNatMul_assoc (hnNatMulAux a c) b d
+
+theorem r4_expand_prod (a b c d : Nat) :
+    hnNatMulAux (Nat.add a b) (Nat.add c d) =
+      Nat.add (Nat.add (hnNatMulAux a c) (hnNatMulAux b d))
+              (Nat.add (hnNatMulAux a d) (hnNatMulAux b c)) :=
+  calc
+    hnNatMulAux (Nat.add a b) (Nat.add c d)
+      = Nat.add (hnNatMulAux a (Nat.add c d)) (hnNatMulAux b (Nat.add c d)) :=
+        hnNatMul_add_left a b (Nat.add c d)
+    _ = Nat.add (Nat.add (hnNatMulAux a c) (hnNatMulAux a d))
+                (Nat.add (hnNatMulAux b c) (hnNatMulAux b d)) :=
+        congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+          (alg_prod_eq Nat Nat
+            (hnNatMulAux a (Nat.add c d), hnNatMulAux b (Nat.add c d))
+            (Nat.add (hnNatMulAux a c) (hnNatMulAux a d),
+             Nat.add (hnNatMulAux b c) (hnNatMulAux b d))
+            (hnNatMul_add_right a c d)
+            (hnNatMul_add_right b c d))
+    _ = Nat.add (Nat.add (hnNatMulAux a c) (hnNatMulAux a d))
+                (Nat.add (hnNatMulAux b d) (hnNatMulAux b c)) :=
+        congrArg (Nat.add (Nat.add (hnNatMulAux a c) (hnNatMulAux a d)))
+          (Nat.add_comm (hnNatMulAux b c) (hnNatMulAux b d))
+    _ = Nat.add (Nat.add (hnNatMulAux a c) (hnNatMulAux b d))
+                (Nat.add (hnNatMulAux a d) (hnNatMulAux b c)) :=
+        hn_nat_middle_four (hnNatMulAux a c) (hnNatMulAux a d) (hnNatMulAux b d) (hnNatMulAux b c)
+
+/-- **Division-Free Cauchy-Schwarz Inequality (`fockGram2_unit_cauchy_schwarz`, `0` axioms!)**:
+    `(f1 g1 + f2 g2)^2 <= (f1^2 + f2^2)(g1^2 + g2^2)`! -/
+theorem fockGram2_unit_cauchy_schwarz (f1 f2 g1 g2 : Nat) :
+    Nat.leProp
+      (hnNatMulAux (Nat.add (hnNatMulAux f1 g1) (hnNatMulAux f2 g2))
+                   (Nat.add (hnNatMulAux f1 g1) (hnNatMulAux f2 g2)))
+      (hnNatMulAux (Nat.add (hnNatMulAux f1 f1) (hnNatMulAux f2 f2))
+                   (Nat.add (hnNatMulAux g1 g1) (hnNatMulAux g2 g2))) := by
+  have hCross :
+      Nat.leProp
+        (Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f2 g2))
+                 (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f1 g1)))
+        (Nat.add (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g2 g2))
+                 (hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g1 g1))) := by
+    have hBase :
+        Nat.leProp
+          (Nat.add (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f2 g1))
+                   (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f2 g1)))
+          (Nat.add (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f1 g2))
+                   (hnNatMulAux (hnNatMulAux f2 g1) (hnNatMulAux f2 g1))) :=
+      hn_two_ab_le_sq_sum (hnNatMulAux f1 g2) (hnNatMulAux f2 g1)
+    have hCrossEq :
+        hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f2 g1) =
+          hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f2 g2) :=
+      calc
+        hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f2 g1)
+          = hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux g1 f2) :=
+            congrArg (hnNatMulAux (hnNatMulAux f1 g2)) (hnNatMul_comm f2 g1)
+        _ = hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux g2 f2) :=
+            r4_four_swap f1 g2 g1 f2
+        _ = hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f2 g2) :=
+            congrArg (hnNatMulAux (hnNatMulAux f1 g1)) (hnNatMul_comm g2 f2)
+    have hL :
+        Nat.add (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f2 g1))
+                (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f2 g1)) =
+        Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f2 g2))
+                (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f1 g1)) :=
+      calc
+        Nat.add (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f2 g1))
+                (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f2 g1))
+          = Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f2 g2))
+                    (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f2 g2)) :=
+            congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+              (alg_prod_eq Nat Nat
+                (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f2 g1),
+                 hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f2 g1))
+                (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f2 g2),
+                 hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f2 g2))
+                hCrossEq hCrossEq)
+        _ = Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f2 g2))
+                    (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f1 g1)) :=
+            congrArg (Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f2 g2)))
+              (hnNatMul_comm (hnNatMulAux f1 g1) (hnNatMulAux f2 g2))
+    have hR :
+        Nat.add (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f1 g2))
+                (hnNatMulAux (hnNatMulAux f2 g1) (hnNatMulAux f2 g1)) =
+        Nat.add (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g2 g2))
+                (hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g1 g1)) :=
+      congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+        (alg_prod_eq Nat Nat
+          (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f1 g2),
+           hnNatMulAux (hnNatMulAux f2 g1) (hnNatMulAux f2 g1))
+          (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g2 g2),
+           hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g1 g1))
+          (r4_four_swap f1 g2 f1 g2)
+          (r4_four_swap f2 g1 f2 g1))
+    exact
+      Eq.rec Nat
+        (Nat.add (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f1 g2))
+                 (hnNatMulAux (hnNatMulAux f2 g1) (hnNatMulAux f2 g1)))
+        (fun (y : Nat) (_ : Nat.add (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f1 g2))
+                                    (hnNatMulAux (hnNatMulAux f2 g1) (hnNatMulAux f2 g1)) = y) =>
+          Nat.leProp
+            (Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f2 g2))
+                     (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f1 g1)))
+            y)
+        (Eq.rec Nat
+          (Nat.add (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f2 g1))
+                   (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f2 g1)))
+          (fun (x : Nat) (_ : Nat.add (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f2 g1))
+                                      (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f2 g1)) = x) =>
+            Nat.leProp x
+              (Nat.add (hnNatMulAux (hnNatMulAux f1 g2) (hnNatMulAux f1 g2))
+                       (hnNatMulAux (hnNatMulAux f2 g1) (hnNatMulAux f2 g1))))
+          hBase
+          (Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f2 g2))
+                   (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f1 g1)))
+          hL)
+        (Nat.add (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g2 g2))
+                 (hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g1 g1)))
+        hR
+  have hDiagEq :
+      Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f1 g1))
+              (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f2 g2)) =
+      Nat.add (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g1 g1))
+              (hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g2 g2)) :=
+    congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+      (alg_prod_eq Nat Nat
+        (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f1 g1),
+         hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f2 g2))
+        (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g1 g1),
+         hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g2 g2))
+        (r4_four_swap f1 g1 f1 g1)
+        (r4_four_swap f2 g2 f2 g2))
+  have hMid :
+      Nat.leProp
+        (Nat.add
+          (Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f1 g1))
+                   (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f2 g2)))
+          (Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f2 g2))
+                   (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f1 g1))))
+        (Nat.add
+          (Nat.add (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g1 g1))
+                   (hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g2 g2)))
+          (Nat.add (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g2 g2))
+                   (hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g1 g1)))) :=
+    hn_le_add_compat
+      (Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f1 g1))
+               (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f2 g2)))
+      (Nat.add (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g1 g1))
+               (hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g2 g2)))
+      (Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f2 g2))
+               (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f1 g1)))
+      (Nat.add (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g2 g2))
+               (hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g1 g1)))
+      (Eq.rec Nat
+        (Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f1 g1))
+                 (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f2 g2)))
+        (fun (y : Nat) (_ : Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f1 g1))
+                                    (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f2 g2)) = y) =>
+          Nat.leProp
+            (Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f1 g1))
+                     (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f2 g2)))
+            y)
+        (Nat.le_refl
+          (Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f1 g1))
+                   (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f2 g2))))
+        (Nat.add (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g1 g1))
+                 (hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g2 g2)))
+        hDiagEq)
+      hCross
+  exact
+    Eq.rec Nat
+      (Nat.add
+        (Nat.add (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g1 g1))
+                 (hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g2 g2)))
+        (Nat.add (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g2 g2))
+                 (hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g1 g1))))
+      (fun (y : Nat) (_ : Nat.add
+                            (Nat.add (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g1 g1))
+                                     (hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g2 g2)))
+                            (Nat.add (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g2 g2))
+                                     (hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g1 g1))) = y) =>
+        Nat.leProp
+          (hnNatMulAux (Nat.add (hnNatMulAux f1 g1) (hnNatMulAux f2 g2))
+                       (Nat.add (hnNatMulAux f1 g1) (hnNatMulAux f2 g2)))
+          y)
+      (Eq.rec Nat
+        (Nat.add
+          (Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f1 g1))
+                   (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f2 g2)))
+          (Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f2 g2))
+                   (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f1 g1))))
+        (fun (x : Nat) (_ : Nat.add
+                              (Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f1 g1))
+                                       (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f2 g2)))
+                              (Nat.add (hnNatMulAux (hnNatMulAux f1 g1) (hnNatMulAux f2 g2))
+                                       (hnNatMulAux (hnNatMulAux f2 g2) (hnNatMulAux f1 g1))) = x) =>
+          Nat.leProp x
+            (Nat.add
+              (Nat.add (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g1 g1))
+                       (hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g2 g2)))
+              (Nat.add (hnNatMulAux (hnNatMulAux f1 f1) (hnNatMulAux g2 g2))
+                       (hnNatMulAux (hnNatMulAux f2 f2) (hnNatMulAux g1 g1)))))
+        hMid
+        (hnNatMulAux (Nat.add (hnNatMulAux f1 g1) (hnNatMulAux f2 g2))
+                     (Nat.add (hnNatMulAux f1 g1) (hnNatMulAux f2 g2)))
+        (Eq.symm (r4_expand_prod (hnNatMulAux f1 g1) (hnNatMulAux f2 g2) (hnNatMulAux f1 g1) (hnNatMulAux f2 g2))))
+      (hnNatMulAux (Nat.add (hnNatMulAux f1 f1) (hnNatMulAux f2 f2))
+                   (Nat.add (hnNatMulAux g1 g1) (hnNatMulAux g2 g2)))
+      (Eq.symm (r4_expand_prod (hnNatMulAux f1 f1) (hnNatMulAux f2 f2) (hnNatMulAux g1 g1) (hnNatMulAux g2 g2)))
+
+-- ============================================================================
+-- 2. Finite Heisenberg-Weil Metaplectic Operators, Fourier Intertwiner `S`,
+--    & Discrete Poisson Summation (`@[weil "FK.I.12"]`, `@[ha "5.2.1.3"]`)
+-- ============================================================================
+
+/-- `Z/2Z`-indexed signed signal `(f_0, f_1) ∈ SignedInt × SignedInt`. -/
+def Z2SignedSignal : Type := Prod SignedInt SignedInt
+
+def z2Trans1 (f : Z2SignedSignal) : Z2SignedSignal :=
+  (f.snd, f.fst)
+
+def z2Mod1 (f : Z2SignedSignal) : Z2SignedSignal :=
+  (f.fst, sintNeg f.snd)
+
+def z2NegSig (f : Z2SignedSignal) : Z2SignedSignal :=
+  (sintNeg f.fst, sintNeg f.snd)
+
+def z2FourierS (f : Z2SignedSignal) : Z2SignedSignal :=
+  (sintAdd f.fst f.snd, sintSub f.fst f.snd)
+
+/-- **Heisenberg-Weil Weyl Phase Commutation (`heisenberg_weyl_commutation_z2`, `0` axioms!)**:
+    `M_1 (T_1 f) = - T_1 (M_1 f)` (`\psi(1 · 1) = -1` metaplectic cocycle)! -/
+@[weil "FK.I.12", ha "5.2.1.3", vol1 "chapter-20", tag "EN_HA_R4_02" "Finite Heisenberg-Weil Metaplectic Commutation and Fourier Intertwining"]
+theorem heisenberg_weyl_commutation_z2 (f : Z2SignedSignal) :
+    z2Mod1 (z2Trans1 f) = z2NegSig (z2Trans1 (z2Mod1 f)) := by
+  cases f with
+  | mk f0 f1 =>
+    cases f0 with
+    | mk a0 b0 =>
+      cases f1 with
+      | mk a1 b1 => rfl
+
+/-- **Metaplectic Fourier Intertwining (`weilFourier_intertwines_trans_mod`, `0` axioms!)**:
+    `S (T_1 f) = M_1 (S f)`! -/
+theorem weilFourier_intertwines_trans_mod (f : Z2SignedSignal) :
+    z2FourierS (z2Trans1 f) = z2Mod1 (z2FourierS f) := by
+  cases f with
+  | mk f0 f1 =>
+    exact
+      alg_prod_eq SignedInt SignedInt
+        (sintAdd f1 f0, sintSub f1 f0)
+        (sintAdd f0 f1, sintNeg (sintSub f0 f1))
+        (alg_prod_eq Nat Nat
+          (Nat.add f1.fst f0.fst, Nat.add f1.snd f0.snd)
+          (Nat.add f0.fst f1.fst, Nat.add f0.snd f1.snd)
+          (Nat.add_comm f1.fst f0.fst)
+          (Nat.add_comm f1.snd f0.snd))
+        (alg_prod_eq Nat Nat
+          (Nat.add f1.fst f0.snd, Nat.add f1.snd f0.fst)
+          (Nat.add f0.snd f1.fst, Nat.add f0.fst f1.snd)
+          (Nat.add_comm f1.fst f0.snd)
+          (Nat.add_comm f1.snd f0.fst))
+
+/-- **Discrete Poisson Summation / Theta Self-Duality (`poisson_summation_z2_trivialSub`, `0` axioms!)**:
+    For `H = {0} <= Z/2Z` (`|H^\perp| = 2`), `\sum_{\xi \in Z/2Z} \hat{f}(\xi) =_Z f(0) + f(0)`! -/
+@[weil "FK.I.12", vol1 "chapter-20", tag "EN_HA_R4_03" "Discrete Poisson Summation and Theta Self-Duality"]
+theorem poisson_summation_z2_trivialSub (f : Z2SignedSignal) :
+    sintEq (sintAdd (z2FourierS f).fst (z2FourierS f).snd) (sintAdd f.fst f.fst) :=
+  calc
+    Nat.add
+        (Nat.add (Nat.add f.fst.fst f.snd.fst) (Nat.add f.fst.fst f.snd.snd))
+        (Nat.add f.fst.snd f.fst.snd)
+      = Nat.add
+          (Nat.add (Nat.add f.fst.fst f.fst.fst) (Nat.add f.snd.fst f.snd.snd))
+          (Nat.add f.fst.snd f.fst.snd) :=
+        congrArg (fun (z : Nat) => Nat.add z (Nat.add f.fst.snd f.fst.snd))
+          (hn_nat_middle_four f.fst.fst f.snd.fst f.fst.fst f.snd.snd)
+    _ = Nat.add
+          (Nat.add f.fst.fst f.fst.fst)
+          (Nat.add (Nat.add f.snd.fst f.snd.snd) (Nat.add f.fst.snd f.fst.snd)) :=
+        Nat.add_assoc
+          (Nat.add f.fst.fst f.fst.fst)
+          (Nat.add f.snd.fst f.snd.snd)
+          (Nat.add f.fst.snd f.fst.snd)
+    _ = Nat.add
+          (Nat.add f.fst.fst f.fst.fst)
+          (Nat.add (Nat.add f.fst.snd f.fst.snd) (Nat.add f.snd.snd f.snd.fst)) :=
+        congrArg (Nat.add (Nat.add f.fst.fst f.fst.fst))
+          (calc
+            Nat.add (Nat.add f.snd.fst f.snd.snd) (Nat.add f.fst.snd f.fst.snd)
+              = Nat.add (Nat.add f.fst.snd f.fst.snd) (Nat.add f.snd.fst f.snd.snd) :=
+                Nat.add_comm (Nat.add f.snd.fst f.snd.snd) (Nat.add f.fst.snd f.fst.snd)
+            _ = Nat.add (Nat.add f.fst.snd f.fst.snd) (Nat.add f.snd.snd f.snd.fst) :=
+                congrArg (Nat.add (Nat.add f.fst.snd f.fst.snd)) (Nat.add_comm f.snd.fst f.snd.snd))
+    _ = Nat.add
+          (Nat.add f.fst.fst f.fst.fst)
+          (Nat.add (Nat.add f.fst.snd f.snd.snd) (Nat.add f.fst.snd f.snd.fst)) :=
+        congrArg (Nat.add (Nat.add f.fst.fst f.fst.fst))
+          (Eq.symm (hn_nat_middle_four f.fst.snd f.snd.snd f.fst.snd f.snd.fst))
+
+/-- Double-Fourier inversion `S(S f) =_Z (2 f_0, 2 f_1)` at both components (`0` axioms). -/
+theorem weilFourier_sq_eq_double (f : Z2SignedSignal) :
+    Prod
+      (sintEq (z2FourierS (z2FourierS f)).fst (sintAdd f.fst f.fst))
+      (sintEq (z2FourierS (z2FourierS f)).snd (sintAdd f.snd f.snd)) :=
+  (poisson_summation_z2_trivialSub f,
+   calc
+     Nat.add
+         (Nat.add (Nat.add f.fst.fst f.snd.fst) (Nat.add f.fst.snd f.snd.fst))
+         (Nat.add f.snd.snd f.snd.snd)
+       = Nat.add
+           (Nat.add (Nat.add f.fst.fst f.fst.snd) (Nat.add f.snd.fst f.snd.fst))
+           (Nat.add f.snd.snd f.snd.snd) :=
+         congrArg (fun (z : Nat) => Nat.add z (Nat.add f.snd.snd f.snd.snd))
+           (hn_nat_middle_four f.fst.fst f.snd.fst f.fst.snd f.snd.fst)
+     _ = Nat.add
+           (Nat.add f.snd.fst f.snd.fst)
+           (Nat.add (Nat.add f.fst.fst f.fst.snd) (Nat.add f.snd.snd f.snd.snd)) :=
+         calc
+           Nat.add
+               (Nat.add (Nat.add f.fst.fst f.fst.snd) (Nat.add f.snd.fst f.snd.fst))
+               (Nat.add f.snd.snd f.snd.snd)
+             = Nat.add
+                 (Nat.add (Nat.add f.snd.fst f.snd.fst) (Nat.add f.fst.fst f.fst.snd))
+                 (Nat.add f.snd.snd f.snd.snd) :=
+               congrArg (fun (z : Nat) => Nat.add z (Nat.add f.snd.snd f.snd.snd))
+                 (Nat.add_comm (Nat.add f.fst.fst f.fst.snd) (Nat.add f.snd.fst f.snd.fst))
+           _ = Nat.add
+                 (Nat.add f.snd.fst f.snd.fst)
+                 (Nat.add (Nat.add f.fst.fst f.fst.snd) (Nat.add f.snd.snd f.snd.snd)) :=
+               Nat.add_assoc
+                 (Nat.add f.snd.fst f.snd.fst)
+                 (Nat.add f.fst.fst f.fst.snd)
+                 (Nat.add f.snd.snd f.snd.snd)
+     _ = Nat.add
+           (Nat.add f.snd.fst f.snd.fst)
+           (Nat.add (Nat.add f.fst.snd f.snd.snd) (Nat.add f.fst.fst f.snd.snd)) :=
+         congrArg (Nat.add (Nat.add f.snd.fst f.snd.fst))
+           (calc
+             Nat.add (Nat.add f.fst.fst f.fst.snd) (Nat.add f.snd.snd f.snd.snd)
+               = Nat.add (Nat.add f.fst.snd f.fst.fst) (Nat.add f.snd.snd f.snd.snd) :=
+                 congrArg (fun (z : Nat) => Nat.add z (Nat.add f.snd.snd f.snd.snd))
+                   (Nat.add_comm f.fst.fst f.fst.snd)
+             _ = Nat.add (Nat.add f.fst.snd f.snd.snd) (Nat.add f.fst.fst f.snd.snd) :=
+                 hn_nat_middle_four f.fst.snd f.fst.fst f.snd.snd f.snd.snd))
+
+def z2Delta0 : Z2SignedSignal :=
+  ((1, 0), (0, 0))
+
+/-- **`NC-21b` (Part 2a — Heisenberg-Weil Phase Non-Commutativity `M_1 T_1 \neq T_1 M_1`, `0` axioms!)**:
+    On `\delta_0 = ((1, 0), (0, 0))`, `M_1 (T_1 \delta_0) = (0, -1)` whereas `T_1 (M_1 \delta_0) = (0, +1)`,
+    refuting BOTH strict equality AND `sintEq`-equivalence at coordinate `1` (`0 = 2 -> Empty`)! -/
+theorem r4_heisenberg_noncomm_strict
+    (hEq : z2Mod1 (z2Trans1 z2Delta0) = z2Trans1 (z2Mod1 z2Delta0)) :
+    Empty := by
+  have h01 : (0 : Nat) = 1 :=
+    congrArg (fun (s : Z2SignedSignal) => s.snd.fst) hEq
+  contradiction
+
+theorem r4_heisenberg_noncomm_sintEq
+    (hSEq : sintEq (z2Mod1 (z2Trans1 z2Delta0)).snd (z2Trans1 (z2Mod1 z2Delta0)).snd) :
+    Empty := by
+  contradiction
+
+@[weil "FK.I.12", vol1 "chapter-20", tag "EN_NC21B_HEISENBERG_NONCOMM" "NC-21b Heisenberg-Weil Non-Commutativity M_1 T_1 != T_1 M_1"]
+theorem heisenberg_noncommutative :
+    Prod
+      ((z2Mod1 (z2Trans1 z2Delta0) = z2Trans1 (z2Mod1 z2Delta0)) -> Empty)
+      (sintEq (z2Mod1 (z2Trans1 z2Delta0)).snd (z2Trans1 (z2Mod1 z2Delta0)).snd -> Empty) :=
+  (r4_heisenberg_noncomm_strict, r4_heisenberg_noncomm_sintEq)
+
+-- ============================================================================
+-- 3. Categorical Rallis Seesaw Duality & Inductive `m`-Step Theta Chain Folding
+--    (`@[rh "ThetaPairLifts.ThirdPlaceSeries.TopPlug"]`, `@[ha "5.2.1.3"]`)
+-- ============================================================================
+
+/-- Categorical Rallis seesaw dual-pair datum `SeesawDualPair1 U V R` (`0` axioms). -/
+@[rh "ThetaPairLifts.ThirdPlaceSeries.TopPlug", ha "5.2.1.3", vol1 "chapter-20"]
+structure SeesawDualPair1 (U V R : Type) where
+  thetaFwd : U -> V
+  thetaAdj : V -> U
+  pairU : U -> U -> R
+  pairV : V -> V -> R
+  seesawEq : forall (f : U) (g : V), pairV (thetaFwd f) g = pairU f (thetaAdj g)
+
+/-- Horizontal composition of two heterogeneous Rallis seesaw dual pairs (`U -> V -> W`)! -/
+def composeSeesawDualPair
+    (U V W R : Type)
+    (S1 : SeesawDualPair1 U V R)
+    (S2 : SeesawDualPair1 V W R)
+    (hCompat :
+      forall (x y : V),
+        @SeesawDualPair1.pairV U V R S1 x y = @SeesawDualPair1.pairU V W R S2 x y) :
+    SeesawDualPair1 U W R :=
+  @SeesawDualPair1.mk U W R
+    (fun (f : U) => @SeesawDualPair1.thetaFwd V W R S2 (@SeesawDualPair1.thetaFwd U V R S1 f))
+    (fun (h : W) => @SeesawDualPair1.thetaAdj U V R S1 (@SeesawDualPair1.thetaAdj V W R S2 h))
+    (@SeesawDualPair1.pairU U V R S1)
+    (@SeesawDualPair1.pairV V W R S2)
+    (fun (f : U) (h : W) =>
+      calc
+        @SeesawDualPair1.pairV V W R S2
+            (@SeesawDualPair1.thetaFwd V W R S2 (@SeesawDualPair1.thetaFwd U V R S1 f))
+            h
+          = @SeesawDualPair1.pairU V W R S2
+              (@SeesawDualPair1.thetaFwd U V R S1 f)
+              (@SeesawDualPair1.thetaAdj V W R S2 h) :=
+            @SeesawDualPair1.seesawEq V W R S2 (@SeesawDualPair1.thetaFwd U V R S1 f) h
+        _ = @SeesawDualPair1.pairV U V R S1
+              (@SeesawDualPair1.thetaFwd U V R S1 f)
+              (@SeesawDualPair1.thetaAdj V W R S2 h) :=
+            Eq.symm (hCompat (@SeesawDualPair1.thetaFwd U V R S1 f) (@SeesawDualPair1.thetaAdj V W R S2 h))
+        _ = @SeesawDualPair1.pairU U V R S1
+              f
+              (@SeesawDualPair1.thetaAdj U V R S1 (@SeesawDualPair1.thetaAdj V W R S2 h)) :=
+            @SeesawDualPair1.seesawEq U V R S1 f (@SeesawDualPair1.thetaAdj V W R S2 h))
+
+/-- Concrete `2 × 2` `Nat`-bilinear theta lift `<\Theta_K u, v> = <u, \Theta_{K^T} v>` (`0` axioms). -/
+def nat2Inner (u v : Prod Nat Nat) : Nat :=
+  Nat.add (hnNatMulAux u.fst v.fst) (hnNatMulAux u.snd v.snd)
+
+def nat2ThetaFwd (k00 k01 k10 k11 : Nat) (u : Prod Nat Nat) : Prod Nat Nat :=
+  (Nat.add (hnNatMulAux k00 u.fst) (hnNatMulAux k01 u.snd),
+   Nat.add (hnNatMulAux k10 u.fst) (hnNatMulAux k11 u.snd))
+
+def nat2ThetaAdj (k00 k01 k10 k11 : Nat) (v : Prod Nat Nat) : Prod Nat Nat :=
+  (Nat.add (hnNatMulAux k00 v.fst) (hnNatMulAux k10 v.snd),
+   Nat.add (hnNatMulAux k01 v.fst) (hnNatMulAux k11 v.snd))
+
+theorem nat2_rallis_seesaw_adj
+    (k00 k01 k10 k11 : Nat)
+    (u v : Prod Nat Nat) :
+    nat2Inner (nat2ThetaFwd k00 k01 k10 k11 u) v =
+      nat2Inner u (nat2ThetaAdj k00 k01 k10 k11 v) :=
+  calc
+    Nat.add
+        (hnNatMulAux (Nat.add (hnNatMulAux k00 u.fst) (hnNatMulAux k01 u.snd)) v.fst)
+        (hnNatMulAux (Nat.add (hnNatMulAux k10 u.fst) (hnNatMulAux k11 u.snd)) v.snd)
+      = Nat.add
+          (Nat.add (hnNatMulAux (hnNatMulAux k00 u.fst) v.fst)
+                   (hnNatMulAux (hnNatMulAux k01 u.snd) v.fst))
+          (Nat.add (hnNatMulAux (hnNatMulAux k10 u.fst) v.snd)
+                   (hnNatMulAux (hnNatMulAux k11 u.snd) v.snd)) :=
+        congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+          (alg_prod_eq Nat Nat
+            (hnNatMulAux (Nat.add (hnNatMulAux k00 u.fst) (hnNatMulAux k01 u.snd)) v.fst,
+             hnNatMulAux (Nat.add (hnNatMulAux k10 u.fst) (hnNatMulAux k11 u.snd)) v.snd)
+            (Nat.add (hnNatMulAux (hnNatMulAux k00 u.fst) v.fst)
+                     (hnNatMulAux (hnNatMulAux k01 u.snd) v.fst),
+             Nat.add (hnNatMulAux (hnNatMulAux k10 u.fst) v.snd)
+                     (hnNatMulAux (hnNatMulAux k11 u.snd) v.snd))
+            (hnNatMul_add_left (hnNatMulAux k00 u.fst) (hnNatMulAux k01 u.snd) v.fst)
+            (hnNatMul_add_left (hnNatMulAux k10 u.fst) (hnNatMulAux k11 u.snd) v.snd))
+    _ = Nat.add
+          (Nat.add (hnNatMulAux (hnNatMulAux k00 u.fst) v.fst)
+                   (hnNatMulAux (hnNatMulAux k10 u.fst) v.snd))
+          (Nat.add (hnNatMulAux (hnNatMulAux k01 u.snd) v.fst)
+                   (hnNatMulAux (hnNatMulAux k11 u.snd) v.snd)) :=
+        hn_nat_middle_four
+          (hnNatMulAux (hnNatMulAux k00 u.fst) v.fst)
+          (hnNatMulAux (hnNatMulAux k01 u.snd) v.fst)
+          (hnNatMulAux (hnNatMulAux k10 u.fst) v.snd)
+          (hnNatMulAux (hnNatMulAux k11 u.snd) v.snd)
+    _ = Nat.add
+          (Nat.add (hnNatMulAux u.fst (hnNatMulAux k00 v.fst))
+                   (hnNatMulAux u.fst (hnNatMulAux k10 v.snd)))
+          (Nat.add (hnNatMulAux u.snd (hnNatMulAux k01 v.fst))
+                   (hnNatMulAux u.snd (hnNatMulAux k11 v.snd))) :=
+        congrArg (fun (p : Prod (Prod Nat Nat) (Prod Nat Nat)) =>
+          Nat.add (Nat.add p.fst.fst p.fst.snd) (Nat.add p.snd.fst p.snd.snd))
+          (alg_prod_eq (Prod Nat Nat) (Prod Nat Nat)
+            ((hnNatMulAux (hnNatMulAux k00 u.fst) v.fst,
+              hnNatMulAux (hnNatMulAux k10 u.fst) v.snd),
+             (hnNatMulAux (hnNatMulAux k01 u.snd) v.fst,
+              hnNatMulAux (hnNatMulAux k11 u.snd) v.snd))
+            ((hnNatMulAux u.fst (hnNatMulAux k00 v.fst),
+              hnNatMulAux u.fst (hnNatMulAux k10 v.snd)),
+             (hnNatMulAux u.snd (hnNatMulAux k01 v.fst),
+              hnNatMulAux u.snd (hnNatMulAux k11 v.snd)))
+            (alg_prod_eq Nat Nat
+              (hnNatMulAux (hnNatMulAux k00 u.fst) v.fst,
+               hnNatMulAux (hnNatMulAux k10 u.fst) v.snd)
+              (hnNatMulAux u.fst (hnNatMulAux k00 v.fst),
+               hnNatMulAux u.fst (hnNatMulAux k10 v.snd))
+              (calc
+                hnNatMulAux (hnNatMulAux k00 u.fst) v.fst
+                  = hnNatMulAux (hnNatMulAux u.fst k00) v.fst :=
+                    congrArg (fun (z : Nat) => hnNatMulAux z v.fst) (hnNatMul_comm k00 u.fst)
+                _ = hnNatMulAux u.fst (hnNatMulAux k00 v.fst) := hnNatMul_assoc u.fst k00 v.fst)
+              (calc
+                hnNatMulAux (hnNatMulAux k10 u.fst) v.snd
+                  = hnNatMulAux (hnNatMulAux u.fst k10) v.snd :=
+                    congrArg (fun (z : Nat) => hnNatMulAux z v.snd) (hnNatMul_comm k10 u.fst)
+                _ = hnNatMulAux u.fst (hnNatMulAux k10 v.snd) := hnNatMul_assoc u.fst k10 v.snd))
+            (alg_prod_eq Nat Nat
+              (hnNatMulAux (hnNatMulAux k01 u.snd) v.fst,
+               hnNatMulAux (hnNatMulAux k11 u.snd) v.snd)
+              (hnNatMulAux u.snd (hnNatMulAux k01 v.fst),
+               hnNatMulAux u.snd (hnNatMulAux k11 v.snd))
+              (calc
+                hnNatMulAux (hnNatMulAux k01 u.snd) v.fst
+                  = hnNatMulAux (hnNatMulAux u.snd k01) v.fst :=
+                    congrArg (fun (z : Nat) => hnNatMulAux z v.fst) (hnNatMul_comm k01 u.snd)
+                _ = hnNatMulAux u.snd (hnNatMulAux k01 v.fst) := hnNatMul_assoc u.snd k01 v.fst)
+              (calc
+                hnNatMulAux (hnNatMulAux k11 u.snd) v.snd
+                  = hnNatMulAux (hnNatMulAux u.snd k11) v.snd :=
+                    congrArg (fun (z : Nat) => hnNatMulAux z v.snd) (hnNatMul_comm k11 u.snd)
+                _ = hnNatMulAux u.snd (hnNatMulAux k11 v.snd) := hnNatMul_assoc u.snd k11 v.snd)))
+    _ = Nat.add
+          (hnNatMulAux u.fst (Nat.add (hnNatMulAux k00 v.fst) (hnNatMulAux k10 v.snd)))
+          (hnNatMulAux u.snd (Nat.add (hnNatMulAux k01 v.fst) (hnNatMulAux k11 v.snd))) :=
+        congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+          (alg_prod_eq Nat Nat
+            (Nat.add (hnNatMulAux u.fst (hnNatMulAux k00 v.fst))
+                     (hnNatMulAux u.fst (hnNatMulAux k10 v.snd)),
+             Nat.add (hnNatMulAux u.snd (hnNatMulAux k01 v.fst))
+                     (hnNatMulAux u.snd (hnNatMulAux k11 v.snd)))
+            (hnNatMulAux u.fst (Nat.add (hnNatMulAux k00 v.fst) (hnNatMulAux k10 v.snd)),
+             hnNatMulAux u.snd (Nat.add (hnNatMulAux k01 v.fst) (hnNatMulAux k11 v.snd)))
+            (Eq.symm (hnNatMul_add_right u.fst (hnNatMulAux k00 v.fst) (hnNatMulAux k10 v.snd)))
+            (Eq.symm (hnNatMul_add_right u.snd (hnNatMulAux k01 v.fst) (hnNatMulAux k11 v.snd))))
+
+/-- Single dual-pair step `(thetaFwd, thetaAdj)` on `(U, pairU)` for arbitrary-length `m`-step towers! -/
+structure EndoSeesawStep1 (U R : Type) (pairU : U -> U -> R) where
+  thetaFwd : U -> U
+  thetaAdj : U -> U
+  seesawStep : forall (x y : U), pairU (thetaFwd x) y = pairU x (thetaAdj y)
+
+def chainThetaFwdStep
+    (U R : Type)
+    (pairU : U -> U -> R)
+    (S : EndoSeesawStep1 U R pairU)
+    (ih : U -> U)
+    (f0 : U) :
+    U :=
+  @EndoSeesawStep1.thetaFwd U R pairU S (ih f0)
+
+def chainThetaFwdFn
+    (U R : Type)
+    (pairU : U -> U -> R)
+    (steps : List (EndoSeesawStep1 U R pairU)) :
+    U -> U :=
+  match steps with
+  | [] => fun (f0 : U) => f0
+  | S :: rest => chainThetaFwdStep U R pairU S (chainThetaFwdFn U R pairU rest)
+
+def chainThetaFwd
+    (U R : Type)
+    (pairU : U -> U -> R)
+    (steps : List (EndoSeesawStep1 U R pairU))
+    (f0 : U) :
+    U :=
+  chainThetaFwdFn U R pairU steps f0
+
+def chainThetaAdjStep
+    (U R : Type)
+    (pairU : U -> U -> R)
+    (S : EndoSeesawStep1 U R pairU)
+    (ih : U -> U)
+    (gm : U) :
+    U :=
+  ih (@EndoSeesawStep1.thetaAdj U R pairU S gm)
+
+def chainThetaAdjFn
+    (U R : Type)
+    (pairU : U -> U -> R)
+    (steps : List (EndoSeesawStep1 U R pairU)) :
+    U -> U :=
+  match steps with
+  | [] => fun (gm : U) => gm
+  | S :: rest => chainThetaAdjStep U R pairU S (chainThetaAdjFn U R pairU rest)
+
+def chainThetaAdj
+    (U R : Type)
+    (pairU : U -> U -> R)
+    (steps : List (EndoSeesawStep1 U R pairU))
+    (gm : U) :
+    U :=
+  chainThetaAdjFn U R pairU steps gm
+
+/-- **Inductive `m`-Step Iterated Rallis Seesaw Folding (`iterated_theta_seesaw_chain_adj`,
+    `@[rh "ThetaPairLifts.ThirdPlaceSeries.TopPlug"]`, `0` axioms!)**:
+    Proved **once by structural induction on `steps : List (EndoSeesawStep1 U R pairU)`** of ANY length `m`:
+      `< \Theta_1(\cdots \Theta_m(f_0)\cdots), g_m >_U  =  < f_0, \Theta_m^\dagger(\cdots \Theta_1^\dagger(g_m)\cdots) >_U`! -/
+@[rh "ThetaPairLifts.ThirdPlaceSeries.TopPlug", ha "5.2.1.3", vol1 "chapter-20", tag "EN_HA_R4_04" "Inductive m-Step Rallis Seesaw Chain Folding and Nonvanishing Pullback"]
+theorem iterated_theta_seesaw_chain_adj
+    (U R : Type)
+    (pairU : U -> U -> R)
+    (f0 : U)
+    (steps : List (EndoSeesawStep1 U R pairU))
+    (gm : U) :
+    pairU (chainThetaFwd U R pairU steps f0) gm =
+      pairU f0 (chainThetaAdj U R pairU steps gm) := by
+  induction steps generalizing gm with
+  | nil => rfl
+  | cons S rest ih =>
+    exact
+      calc
+        pairU (@EndoSeesawStep1.thetaFwd U R pairU S (chainThetaFwd U R pairU rest f0)) gm
+          = pairU (chainThetaFwd U R pairU rest f0) (@EndoSeesawStep1.thetaAdj U R pairU S gm) :=
+            @EndoSeesawStep1.seesawStep U R pairU S (chainThetaFwd U R pairU rest f0) gm
+        _ = pairU f0 (chainThetaAdj U R pairU rest (@EndoSeesawStep1.thetaAdj U R pairU S gm)) :=
+            ih (@EndoSeesawStep1.thetaAdj U R pairU S gm)
+
+/-- **Iterated Seesaw Nonvanishing Pullback (`iterated_seesaw_nonzero_pullback`, `0` axioms!)**:
+    If `< \Theta^{(m)}(f_0), g_m > \neq 0_R`, then BOTH `< f_0, \Theta^{(m)\dagger}(g_m) > \neq 0_R`
+    AND the step-0 adjoint theta vector `\Theta^{(m)\dagger}(g_m) \neq 0_U`! -/
+theorem iterated_seesaw_nonzero_pullback
+    (U R : Type)
+    (pairU : U -> U -> R)
+    (zeroU : U)
+    (zeroR : R)
+    (hPairZeroRight : forall (u : U), pairU u zeroU = zeroR)
+    (steps : List (EndoSeesawStep1 U R pairU))
+    (f0 gm : U)
+    (hTopNonzero : pairU (chainThetaFwd U R pairU steps f0) gm = zeroR -> Empty) :
+    Prod
+      (pairU f0 (chainThetaAdj U R pairU steps gm) = zeroR -> Empty)
+      (chainThetaAdj U R pairU steps gm = zeroU -> Empty) :=
+  (fun (hBotZero : pairU f0 (chainThetaAdj U R pairU steps gm) = zeroR) =>
+     hTopNonzero
+       (calc
+         pairU (chainThetaFwd U R pairU steps f0) gm
+           = pairU f0 (chainThetaAdj U R pairU steps gm) :=
+             iterated_theta_seesaw_chain_adj U R pairU f0 steps gm
+         _ = zeroR := hBotZero),
+   fun (hVecZero : chainThetaAdj U R pairU steps gm = zeroU) =>
+     hTopNonzero
+       (calc
+         pairU (chainThetaFwd U R pairU steps f0) gm
+           = pairU f0 (chainThetaAdj U R pairU steps gm) :=
+             iterated_theta_seesaw_chain_adj U R pairU f0 steps gm
+         _ = pairU f0 zeroU := congrArg (pairU f0) hVecZero
+         _ = zeroR := hPairZeroRight f0))
+
+-- ============================================================================
+-- 4. LCF-Certified Cyclotomic Poisson Summation, Gauss Norms, PSD Fock-Gram,
+--    & Rallis Seesaw Pairings (`ThetaAlg.ThetaSeesawCert` via `by cas_theta`)
+-- ============================================================================
+
+def thZ (n : Nat) : Int := Int.ofNat n
+
+def thZm (nPlus1 : Nat) : Int :=
+  match nPlus1 with
+  | 0 => Int.ofNat 0
+  | Nat.succ k => Int.negSucc k
+
+/-- **1. `p = 3, Z/4Z` (`H = 2 Z/4Z`, `|G(\chi_3)|^2 = 3`, `det(G) = 1 >= 0`, seesaw `= -11`)**! -/
+@[rh "Formalism.FockGram.StatementFock", weil "FK.I.12", vol1 "chapter-20", tag "EN_HA_R4_05" "LCF-Certified Z/4Z Poisson Summation, Gauss Norm |G(chi_3)|^2 = 3, and Rallis Seesaw"]
+theorem theta_f3_z4_poisson_gauss_seesaw :
+    ThetaAlg.ThetaSeesawCert
+      [3, 4, 2]
+      [thZ 3, thZ 5, thZ 7, thZ 11]
+      [thZ 5, thZ 3, thZ 3, thZ 2]
+      [thZ 2, thZm 1, thZ 3, thZ 4, thZ 1, thZ 2, thZ 3, thZm 1]
+      [thZ 20, thZ 3, thZ 1, thZm 11] := by
+  cas_theta
+
+/-- **2. `p = 5, Z/6Z` (`H = 3 Z/6Z`, `|G(\chi_5)|^2 = 5`, `det(G) = 12 >= 0`, seesaw `= -8`)**! -/
+@[rh "Formalism.FockGram.StatementFock", weil "FK.I.12", vol1 "chapter-20", tag "EN_HA_R4_06" "LCF-Certified Z/6Z Poisson Summation, Gauss Norm |G(chi_5)|^2 = 5, and Rallis Seesaw"]
+theorem theta_f5_z6_poisson_gauss_seesaw :
+    ThetaAlg.ThetaSeesawCert
+      [5, 6, 3]
+      [thZ 2, thZm 1, thZ 4, thZ 5, thZm 3, thZ 1]
+      [thZ 4, thZ 2, thZ 2, thZ 4]
+      [thZ 1, thZ 2, thZm 2, thZ 3, thZ 2, thZ 1, thZm 1, thZ 4]
+      [thZ 21, thZ 5, thZ 12, thZm 8] := by
+  cas_theta
+
+/-- **3. `p = 7, Z/7Z` (`H = {0}`, `|G(\chi_7)|^2 = 7`, `det(G) = 14 >= 0`, seesaw `= 16`)**! -/
+@[rh "Formalism.FockGram.StatementFock", weil "FK.I.12", vol1 "chapter-20", tag "EN_HA_R4_07" "LCF-Certified Z/7Z Poisson Summation, Gauss Norm |G(chi_7)|^2 = 7, and Rallis Seesaw"]
+theorem theta_f7_z7_poisson_gauss_seesaw :
+    ThetaAlg.ThetaSeesawCert
+      [7, 7, 7]
+      [thZ 4, thZ 1, thZm 2, thZ 3, thZ 0, thZ 2, thZm 1]
+      [thZ 6, thZm 2, thZm 2, thZ 3]
+      [thZ 3, thZ 1, thZ 0, thZ 2, thZ 4, thZm 1, thZ 2, thZ 3]
+      [thZ 28, thZ 7, thZ 14, thZ 16] := by
+  cas_theta
+
+end HigherAlgebra

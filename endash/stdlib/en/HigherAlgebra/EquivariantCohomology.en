@@ -1,0 +1,1226 @@
+-- Phase Y4: Higher Group Actions, `BΣ_n` & Pointed Finite-Set Core, Homotopy Orbits `X_{hG}`
+-- vs. Homotopy Fixed Points `X^{hG}`, Norm Map `Nm_G : M_G -> M^G`, Semidirect Products `M ⋊_φ G`,
+-- Crossed Homomorphisms `Z^1(G, M) ≃ Sec(M ⋊_φ G ->> G)` / Group Cohomology `H^1(BG; M)`, &
+-- `NC-17b` (Part 2): Characteristic-2 Norm Vanishing on `F_2[C_2]` + Non-Trivial `H^1(C_2; F_2) ≃ F_2 ≠ 0`
+-- (`HigherAlgebra.EquivariantCohomology`, `0` Axioms, `0` TCB Delta).
+
+import GroupTheory.UnivalentGroupsActions
+
+namespace HigherAlgebra
+
+open Combinatorics
+open GroupTheory
+
+-- ============================================================================
+-- 1. Pointed `∞`-Groups `(BG, sh_G)`, `BΣ_n` Pointed Finite-Set Core,
+--    Homotopy Orbits `X_{hG}` vs. Homotopy Fixed Points `X^{hG}`, &
+--    Universal Adjunctions `colim_{BG} ⊣ triv_G ⊣ lim_{BG}`
+--    (`@[ha "2.1.3.1"]`, `@[ha "4.4.2.8"]`, `@[symmetry "4.7"]`, `@[cisinski "7.7"]`)
+-- ============================================================================
+
+/-- **Pointed `∞`-Group Delooping (`InfinityGrp1`)**:
+    A pointed groupoid/homotopy type `(BG, shG)` whose loop space `Ω(BG, shG) := (shG = shG)`
+    carries coherent higher group operations (`@[symmetry "4.7"]`, `@[ha "4.4.2.8"]`). -/
+@[ha "4.4.2.8", symmetry "4.7", cisinski "7.7", vol1 "chapter-13", tag "EN_HA_Y4_01" "Pointed Infinity-Group Delooping and Loop Space"]
+structure InfinityGrp1 where
+  BG : Type
+  shG : BG
+
+def infGrpLoops (B : InfinityGrp1) : Type :=
+  @InfinityGrp1.shG B = @InfinityGrp1.shG B
+
+def infGrpOne (B : InfinityGrp1) : infGrpLoops B :=
+  rfl
+
+def infGrpMul (B : InfinityGrp1) (p q : infGrpLoops B) : infGrpLoops B :=
+  CategoryTheory.pathTrans (@InfinityGrp1.BG B) (@InfinityGrp1.shG B) (@InfinityGrp1.shG B) (@InfinityGrp1.shG B) q p
+
+def infGrpInv (B : InfinityGrp1) (p : infGrpLoops B) : infGrpLoops B :=
+  Eq.symm p
+
+/-- 1-truncated pointed `∞`-groups recover Grayson's concrete `Grp1` via `loopGrp1`! -/
+def infGrpToGrp1 (B : InfinityGrp1) (hSetLoops : IsSetGrpd (infGrpLoops B)) : Grp1 (infGrpLoops B) :=
+  loopGrp1 (@InfinityGrp1.BG B) (@InfinityGrp1.shG B) hSetLoops
+
+/-- **Pointed Finite-Set Core `PointedFinSetCore n`** (`Aut_{Fin_*}(⟨n⟩_*)`, `@[ha "2.1.3.1"]`, `@[symmetry "4.7"]`):
+    Automorphisms of `⟨n⟩_* = FinSum (n + 1)` preserving the basepoint `* = inl ()`. -/
+@[ha "2.1.3.1", symmetry "4.7", vol1 "chapter-13", tag "EN_HA_Y4_02" "Pointed Finite-Set Symmetry Core Aut_{Fin_*}(<n>_*) ≃ Perm(Fin n)"]
+def PointedFinSetCore (n : Nat) : Type :=
+  Sigma (p : Perm (FinSum (Nat.succ n))), p.fst (inl ()) = inl ()
+
+theorem pointedFinSetCore_isSet (n : Nat) : IsSetGrpd (PointedFinSetCore n) :=
+  CategoryTheory.subtype_isSet
+    (Perm (FinSum (Nat.succ n)))
+    (perm_isSet (FinSum (Nat.succ n)) (finSum_isSet (Nat.succ n)))
+    (fun p => p.fst (inl ()) = inl ())
+    (fun p => finSum_isSet (Nat.succ n) (p.fst (inl ())) (inl ()))
+
+theorem pointedFinSetCore_inv_fixes_base (n : Nat) (p : PointedFinSetCore n) :
+    p.fst.snd.fst (inl ()) = inl () :=
+  calc
+    p.fst.snd.fst (inl ())
+      = p.fst.snd.fst (p.fst.fst (inl ())) := congrArg p.fst.snd.fst (Eq.symm p.snd)
+    _ = inl () := p.fst.snd.snd.fst (inl ())
+
+def pointedFinSetCoreToPerm (n : Nat) (p : PointedFinSetCore n) : Perm (FinSum n) :=
+  restrictFixesTopPerm n p.fst p.snd (pointedFinSetCore_inv_fixes_base n p)
+
+def permToPointedFinSetCore (n : Nat) (q : Perm (FinSum n)) : PointedFinSetCore n :=
+  (mapInrPerm n q, rfl)
+
+theorem pointedFinSetCore_round_left (n : Nat) (p : PointedFinSetCore n) :
+    permToPointedFinSetCore n (pointedFinSetCoreToPerm n p) = p :=
+  CategoryTheory.sigma_prop_ext
+    (Perm (FinSum (Nat.succ n)))
+    (fun s => s.fst (inl ()) = inl ())
+    (fun s => finSum_isSet (Nat.succ n) (s.fst (inl ())) (inl ()))
+    (permToPointedFinSetCore n (pointedFinSetCoreToPerm n p))
+    p
+    (perm_ext (FinSum (Nat.succ n)) (finSum_isSet (Nat.succ n))
+      (mapInrPerm n (restrictFixesTopPerm n p.fst p.snd (pointedFinSetCore_inv_fixes_base n p)))
+      p.fst
+      (mapInrPerm_restrictFixesTop n p.fst p.snd (pointedFinSetCore_inv_fixes_base n p)))
+
+theorem pointedFinSetCore_round_right (n : Nat) (q : Perm (FinSum n)) :
+    pointedFinSetCoreToPerm n (permToPointedFinSetCore n q) = q :=
+  perm_ext (FinSum n) (finSum_isSet n)
+    (pointedFinSetCoreToPerm n (permToPointedFinSetCore n q))
+    q
+    (fun x => rfl)
+
+/-- **Segal Pointed-Finite-Set Core Equivalence (`Aut_{Fin_*}(⟨n⟩_*) ≃ Σ_n`, `0` axioms)**! -/
+@[ha "2.1.3.1", symmetry "4.7", vol1 "chapter-13", tag "EN_HA_Y4_03" "Segal Pointed Finite-Set Core Equivalence"]
+theorem pointedFinSetCore_equiv_perm (n : Nat) :
+    PointedFinSetCore n ≃ Perm (FinSum n) :=
+  (pointedFinSetCoreToPerm n,
+    (permToPointedFinSetCore n,
+      (pointedFinSetCore_round_left n, pointedFinSetCore_round_right n)))
+
+/-- Trivial `G`-set functor `triv_G(Z)` equipping any 0-type `Z` with the identity `G`-action. -/
+def trivialGAction1 (G : Type) (gG : Grp1 G) (Z : Type) (hSetZ : IsSetGrpd Z) : GAction1 G gG Z :=
+  @GAction1.mk G gG Z hSetZ (fun _ z => z) (fun _ => rfl) (fun _ _ _ => rfl)
+
+/-- **0-Truncated Homotopy Orbits / Coinvariants `HomotopyOrbits0 G gG X aX := X_{hG}^0 = X / G`**
+    (built from kernel `Pushout` + `Trunc0`!). -/
+def HomotopyOrbits0 (G : Type) (gG : Grp1 G) (X : Type) (aX : GAction1 G gG X) : Type :=
+  OrbitSet1 G gG X aX
+
+/-- **Homotopy Fixed Points / Invariants `FixedPoints1 G gG X aX := X^{hG} = {x : X | ∀ g, g · x = x}`**. -/
+def FixedPoints1 (G : Type) (gG : Grp1 G) (X : Type) (aX : GAction1 G gG X) : Type :=
+  Sigma (x : X), forall (g : G), gaAct G gG X aX g x = x
+
+theorem fixedPoints_isProp_pred
+    (G : Type)
+    (gG : Grp1 G)
+    (X : Type)
+    (aX : GAction1 G gG X)
+    (x : X) :
+    IsProp (forall (g : G), gaAct G gG X aX g x = x) :=
+  CategoryTheory.pi_isProp G
+    (fun g => gaAct G gG X aX g x = x)
+    (fun g => gaSet G gG X aX (gaAct G gG X aX g x) x)
+
+theorem fixedPoints_isSet
+    (G : Type)
+    (gG : Grp1 G)
+    (X : Type)
+    (aX : GAction1 G gG X) :
+    IsSetGrpd (FixedPoints1 G gG X aX) :=
+  CategoryTheory.subtype_isSet X (gaSet G gG X aX)
+    (fun x => forall (g : G), gaAct G gG X aX g x = x)
+    (fixedPoints_isProp_pred G gG X aX)
+
+theorem fixedPoints_ext
+    (G : Type)
+    (gG : Grp1 G)
+    (X : Type)
+    (aX : GAction1 G gG X)
+    (u v : FixedPoints1 G gG X aX)
+    (h : u.fst = v.fst) :
+    u = v :=
+  CategoryTheory.sigma_prop_ext X
+    (fun x => forall (g : G), gaAct G gG X aX g x = x)
+    (fixedPoints_isProp_pred G gG X aX)
+    u v h
+
+def coeqForkToTrivGSetHom
+    (G : Type)
+    (gG : Grp1 G)
+    (X Z : Type)
+    (aX : GAction1 G gG X)
+    (hSetZ : IsSetGrpd Z)
+    (fk : CategoryTheory.CoeqFork (Prod G X) X (fun p => gaAct G gG X aX p.fst p.snd) (fun p => p.snd) Z) :
+    GSetHom1 G gG X Z aX (trivialGAction1 G gG Z hSetZ) :=
+  (fk.fst, fun g x => fk.snd (g, x))
+
+def trivGSetHomToCoeqFork
+    (G : Type)
+    (gG : Grp1 G)
+    (X Z : Type)
+    (aX : GAction1 G gG X)
+    (hSetZ : IsSetGrpd Z)
+    (phi : GSetHom1 G gG X Z aX (trivialGAction1 G gG Z hSetZ)) :
+    CategoryTheory.CoeqFork (Prod G X) X (fun p => gaAct G gG X aX p.fst p.snd) (fun p => p.snd) Z :=
+  (phi.fst, fun p => phi.snd p.fst p.snd)
+
+theorem coeqFork_trivGSetHom_left
+    (G : Type)
+    (gG : Grp1 G)
+    (X Z : Type)
+    (aX : GAction1 G gG X)
+    (hSetZ : IsSetGrpd Z)
+    (fk : CategoryTheory.CoeqFork (Prod G X) X (fun p => gaAct G gG X aX p.fst p.snd) (fun p => p.snd) Z) :
+    trivGSetHomToCoeqFork G gG X Z aX hSetZ (coeqForkToTrivGSetHom G gG X Z aX hSetZ fk) = fk :=
+  CategoryTheory.sigma_prop_ext
+    (X -> Z)
+    (fun q => forall (p : Prod G X), q (gaAct G gG X aX p.fst p.snd) = q p.snd)
+    (fun q =>
+      CategoryTheory.pi_isProp (Prod G X)
+        (fun p => q (gaAct G gG X aX p.fst p.snd) = q p.snd)
+        (fun p => hSetZ (q (gaAct G gG X aX p.fst p.snd)) (q p.snd)))
+    (trivGSetHomToCoeqFork G gG X Z aX hSetZ (coeqForkToTrivGSetHom G gG X Z aX hSetZ fk))
+    fk
+    rfl
+
+theorem coeqFork_trivGSetHom_right
+    (G : Type)
+    (gG : Grp1 G)
+    (X Z : Type)
+    (aX : GAction1 G gG X)
+    (hSetZ : IsSetGrpd Z)
+    (phi : GSetHom1 G gG X Z aX (trivialGAction1 G gG Z hSetZ)) :
+    coeqForkToTrivGSetHom G gG X Z aX hSetZ (trivGSetHomToCoeqFork G gG X Z aX hSetZ phi) = phi :=
+  CategoryTheory.sigma_prop_ext
+    (X -> Z)
+    (fun q => forall (g : G) (x : X), q (gaAct G gG X aX g x) = q x)
+    (fun q =>
+      CategoryTheory.pi_isProp G
+        (fun g => forall (x : X), q (gaAct G gG X aX g x) = q x)
+        (fun g =>
+          CategoryTheory.pi_isProp X
+            (fun x => q (gaAct G gG X aX g x) = q x)
+            (fun x => hSetZ (q (gaAct G gG X aX g x)) (q x))))
+    (coeqForkToTrivGSetHom G gG X Z aX hSetZ (trivGSetHomToCoeqFork G gG X Z aX hSetZ phi))
+    phi
+    rfl
+
+/-- **Orbits Left-Adjoint Universal Property (`colim_{BG} ⊣ triv_G`, `0` axioms)**:
+    `(X_{hG}^0 -> Z) ≃ Hom_G(X, triv_G(Z))`! -/
+@[ha "4.4.2.8", cisinski "7.7", mathlib "GroupTheory.GroupAction.Quotient", vol1 "chapter-13", tag "EN_HA_Y4_04" "Homotopy Orbits Left Adjoint colim_{BG} ⊣ triv_G"]
+theorem orbits_left_adjoint_triv
+    (G : Type)
+    (gG : Grp1 G)
+    (X Z : Type)
+    (aX : GAction1 G gG X)
+    (hSetZ : IsSetGrpd Z) :
+    (HomotopyOrbits0 G gG X aX -> Z) ≃
+    GSetHom1 G gG X Z aX (trivialGAction1 G gG Z hSetZ) :=
+  transEquiv
+    (HomotopyOrbits0 G gG X aX -> Z)
+    (CategoryTheory.CoeqFork (Prod G X) X (fun p => gaAct G gG X aX p.fst p.snd) (fun p => p.snd) Z)
+    (GSetHom1 G gG X Z aX (trivialGAction1 G gG Z hSetZ))
+    (CategoryTheory.coeq_set_universal_equiv (Prod G X) X Z hSetZ
+      (fun p => gaAct G gG X aX p.fst p.snd)
+      (fun p => p.snd))
+    (coeqForkToTrivGSetHom G gG X Z aX hSetZ,
+      (trivGSetHomToCoeqFork G gG X Z aX hSetZ,
+        (coeqFork_trivGSetHom_left G gG X Z aX hSetZ,
+         coeqFork_trivGSetHom_right G gG X Z aX hSetZ)))
+
+def trivHomToFixedMap
+    (G : Type)
+    (gG : Grp1 G)
+    (Z X : Type)
+    (hSetZ : IsSetGrpd Z)
+    (aX : GAction1 G gG X)
+    (phi : GSetHom1 G gG Z X (trivialGAction1 G gG Z hSetZ) aX)
+    (z : Z) :
+    FixedPoints1 G gG X aX :=
+  (phi.fst z, fun g => Eq.symm (phi.snd g z))
+
+def fixedMapToTrivHom
+    (G : Type)
+    (gG : Grp1 G)
+    (Z X : Type)
+    (hSetZ : IsSetGrpd Z)
+    (aX : GAction1 G gG X)
+    (psi : Z -> FixedPoints1 G gG X aX) :
+    GSetHom1 G gG Z X (trivialGAction1 G gG Z hSetZ) aX :=
+  (fun z => (psi z).fst, fun g z => Eq.symm ((psi z).snd g))
+
+theorem fixed_right_adj_left
+    (G : Type)
+    (gG : Grp1 G)
+    (Z X : Type)
+    (hSetZ : IsSetGrpd Z)
+    (aX : GAction1 G gG X)
+    (phi : GSetHom1 G gG Z X (trivialGAction1 G gG Z hSetZ) aX) :
+    fixedMapToTrivHom G gG Z X hSetZ aX (trivHomToFixedMap G gG Z X hSetZ aX phi) = phi :=
+  CategoryTheory.sigma_prop_ext
+    (Z -> X)
+    (fun fn => forall (g : G) (z : Z), fn z = gaAct G gG X aX g (fn z))
+    (fun fn =>
+      CategoryTheory.pi_isProp G
+        (fun g => forall (z : Z), fn z = gaAct G gG X aX g (fn z))
+        (fun g =>
+          CategoryTheory.pi_isProp Z
+            (fun z => fn z = gaAct G gG X aX g (fn z))
+            (fun z => gaSet G gG X aX (fn z) (gaAct G gG X aX g (fn z)))))
+    (fixedMapToTrivHom G gG Z X hSetZ aX (trivHomToFixedMap G gG Z X hSetZ aX phi))
+    phi
+    rfl
+
+theorem fixed_right_adj_right
+    (G : Type)
+    (gG : Grp1 G)
+    (Z X : Type)
+    (hSetZ : IsSetGrpd Z)
+    (aX : GAction1 G gG X)
+    (psi : Z -> FixedPoints1 G gG X aX) :
+    trivHomToFixedMap G gG Z X hSetZ aX (fixedMapToTrivHom G gG Z X hSetZ aX psi) = psi := by
+  ext z
+  exact fixedPoints_ext G gG X aX
+    (trivHomToFixedMap G gG Z X hSetZ aX (fixedMapToTrivHom G gG Z X hSetZ aX psi) z)
+    (psi z)
+    rfl
+
+/-- **Fixed-Points Right-Adjoint Universal Property (`triv_G ⊣ lim_{BG}`, `0` axioms)**:
+    `Hom_G(triv_G(Z), X) ≃ (Z -> X^{hG})`! -/
+@[ha "4.4.2.8", cisinski "7.7", mathlib "GroupTheory.GroupAction.FixedPoints", vol1 "chapter-13", tag "EN_HA_Y4_05" "Homotopy Fixed Points Right Adjoint triv_G ⊣ lim_{BG}"]
+theorem fixed_right_adjoint_triv
+    (G : Type)
+    (gG : Grp1 G)
+    (Z X : Type)
+    (hSetZ : IsSetGrpd Z)
+    (aX : GAction1 G gG X) :
+    GSetHom1 G gG Z X (trivialGAction1 G gG Z hSetZ) aX ≃
+    (Z -> FixedPoints1 G gG X aX) :=
+  (trivHomToFixedMap G gG Z X hSetZ aX,
+    (fixedMapToTrivHom G gG Z X hSetZ aX,
+      (fixed_right_adj_left G gG Z X hSetZ aX,
+       fixed_right_adj_right G gG Z X hSetZ aX)))
+
+-- ============================================================================
+-- 2. Abelian Groups `AbGrp1`, Equivariant `G`-Modules `GModule1`,
+--    The Norm Map `Nm_G : M_G -> M^G`, & Maschke Invertible-`|G|` Splitting
+-- ============================================================================
+
+structure AbGrp1 (M : Type) where
+  grpM : Grp1 M
+  addComm : forall (a b : M), gMul M grpM a b = gMul M grpM b a
+
+def abGrp (M : Type) (abM : AbGrp1 M) : Grp1 M := @AbGrp1.grpM M abM
+def abSet (M : Type) (abM : AbGrp1 M) : IsSetGrpd M := gSet M (abGrp M abM)
+def abZero (M : Type) (abM : AbGrp1 M) : M := gOne M (abGrp M abM)
+def abAdd (M : Type) (abM : AbGrp1 M) : M -> M -> M := gMul M (abGrp M abM)
+def abNeg (M : Type) (abM : AbGrp1 M) : M -> M := gInv M (abGrp M abM)
+def abAssoc (M : Type) (abM : AbGrp1 M) :
+    forall (a b c : M), abAdd M abM (abAdd M abM a b) c = abAdd M abM a (abAdd M abM b c) :=
+  gAssoc M (abGrp M abM)
+def abZeroAdd (M : Type) (abM : AbGrp1 M) : forall (a : M), abAdd M abM (abZero M abM) a = a :=
+  gOneMul M (abGrp M abM)
+def abAddZero (M : Type) (abM : AbGrp1 M) : forall (a : M), abAdd M abM a (abZero M abM) = a :=
+  gMulOne M (abGrp M abM)
+def abNegAdd (M : Type) (abM : AbGrp1 M) : forall (a : M), abAdd M abM (abNeg M abM a) a = abZero M abM :=
+  gInvMul M (abGrp M abM)
+def abAddNeg (M : Type) (abM : AbGrp1 M) : forall (a : M), abAdd M abM a (abNeg M abM a) = abZero M abM :=
+  gMulInv M (abGrp M abM)
+def abComm (M : Type) (abM : AbGrp1 M) : forall (a b : M), abAdd M abM a b = abAdd M abM b a :=
+  @AbGrp1.addComm M abM
+
+def abGrpToCommMonoid1 (M : Type) (abM : AbGrp1 M) : CommMonoid1 M :=
+  @CommMonoid1.mk M (abZero M abM) (abAdd M abM)
+    (abAssoc M abM) (abZeroAdd M abM) (abAddZero M abM) (abComm M abM)
+
+/-- Left `G`-module `GModule1 G gG M abM`: additive automorphisms of `M` compatible with `G`. -/
+@[ha "4.4.2.8", symmetry "8.2", stacks "01Z2", mathlib "RepresentationTheory.Basic", vol1 "chapter-13", tag "EN_HA_Y4_06" "Equivariant Left G-Module GModule1"]
+structure GModule1 (G : Type) (gG : Grp1 G) (M : Type) (abM : AbGrp1 M) where
+  actM : G -> M -> M
+  actOne : forall (m : M), actM (gOne G gG) m = m
+  actMul : forall (g h : G) (m : M), actM (gMul G gG g h) m = actM g (actM h m)
+  actAdd : forall (g : G) (m1 m2 : M),
+    actM g (abAdd M abM m1 m2) = abAdd M abM (actM g m1) (actM g m2)
+
+def gmAct (G : Type) (gG : Grp1 G) (M : Type) (abM : AbGrp1 M) (modM : GModule1 G gG M abM) : G -> M -> M :=
+  @GModule1.actM G gG M abM modM
+
+def gmOne (G : Type) (gG : Grp1 G) (M : Type) (abM : AbGrp1 M) (modM : GModule1 G gG M abM) :
+    forall (m : M), gmAct G gG M abM modM (gOne G gG) m = m :=
+  @GModule1.actOne G gG M abM modM
+
+def gmMul (G : Type) (gG : Grp1 G) (M : Type) (abM : AbGrp1 M) (modM : GModule1 G gG M abM) :
+    forall (g h : G) (m : M), gmAct G gG M abM modM (gMul G gG g h) m = gmAct G gG M abM modM g (gmAct G gG M abM modM h m) :=
+  @GModule1.actMul G gG M abM modM
+
+def gmAdd (G : Type) (gG : Grp1 G) (M : Type) (abM : AbGrp1 M) (modM : GModule1 G gG M abM) :
+    forall (g : G) (m1 m2 : M),
+      gmAct G gG M abM modM g (abAdd M abM m1 m2) =
+      abAdd M abM (gmAct G gG M abM modM g m1) (gmAct G gG M abM modM g m2) :=
+  @GModule1.actAdd G gG M abM modM
+
+def gModuleToGAction
+    (G : Type)
+    (gG : Grp1 G)
+    (M : Type)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM) :
+    GAction1 G gG M :=
+  @GAction1.mk G gG M (abSet M abM)
+    (gmAct G gG M abM modM)
+    (gmOne G gG M abM modM)
+    (gmMul G gG M abM modM)
+
+def gmActAsGrpHom
+    (G : Type)
+    (gG : Grp1 G)
+    (M : Type)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (g : G) :
+    GrpHom1 M M (abGrp M abM) (abGrp M abM) :=
+  (gmAct G gG M abM modM g, gmAdd G gG M abM modM g)
+
+theorem gmAct_zero
+    (G : Type)
+    (gG : Grp1 G)
+    (M : Type)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (g : G) :
+    gmAct G gG M abM modM g (abZero M abM) = abZero M abM :=
+  grpHom_map_one M M (abGrp M abM) (abGrp M abM) (gmActAsGrpHom G gG M abM modM g)
+
+theorem gmAct_neg
+    (G : Type)
+    (gG : Grp1 G)
+    (M : Type)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (g : G)
+    (m : M) :
+    gmAct G gG M abM modM g (abNeg M abM m) = abNeg M abM (gmAct G gG M abM modM g m) :=
+  grpHom_map_inv M M (abGrp M abM) (abGrp M abM) (gmActAsGrpHom G gG M abM modM g) m
+
+theorem gmAct_finFold_linear
+    (G : Type)
+    (gG : Grp1 G)
+    (M : Type)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (g : G)
+    (n : Nat) :
+    forall (f : FinSum n -> M),
+      gmAct G gG M abM modM g (finFold M (abGrpToCommMonoid1 M abM) n f) =
+      finFold M (abGrpToCommMonoid1 M abM) n (fun i => gmAct G gG M abM modM g (f i)) := by
+  induction n with
+  | zero =>
+    intro _
+    exact gmAct_zero G gG M abM modM g
+  | succ k ih =>
+    intro f
+    calc
+      gmAct G gG M abM modM g
+        (abAdd M abM (f (inl ())) (finFold M (abGrpToCommMonoid1 M abM) k (fun x => f (inr x))))
+        = abAdd M abM
+            (gmAct G gG M abM modM g (f (inl ())))
+            (gmAct G gG M abM modM g (finFold M (abGrpToCommMonoid1 M abM) k (fun x => f (inr x)))) :=
+            gmAdd G gG M abM modM g (f (inl ()))
+              (finFold M (abGrpToCommMonoid1 M abM) k (fun x => f (inr x)))
+      _ = abAdd M abM
+            (gmAct G gG M abM modM g (f (inl ())))
+            (finFold M (abGrpToCommMonoid1 M abM) k (fun x => gmAct G gG M abM modM g (f (inr x)))) :=
+            congrArg (abAdd M abM (gmAct G gG M abM modM g (f (inl ()))))
+              (ih (fun x => f (inr x)))
+
+/-- **Finite-Group Norm / Transfer Map `normMapFinSum` (`Nm_G(m) := ∑_{g ∈ G} g · m`)**! -/
+@[ha "4.4.2.8", cisinski "7.7", mathlib "Algebra.GroupPower.Ring", vol1 "chapter-13", tag "EN_HA_Y4_07" "Equivariant Norm Map Nm_G : M_G -> M^G"]
+def normMapFinSum
+    (gCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (M : Type)
+    (abM : AbGrp1 M)
+    (modM : GModule1 (FinSum gCard) gG M abM)
+    (m : M) :
+    M :=
+  finFold M (abGrpToCommMonoid1 M abM) gCard
+    (fun g => gmAct (FinSum gCard) gG M abM modM g m)
+
+/-- **Output Invariance of `Nm_G` (`h · Nm_G(m) = Nm_G(m)` via `leftMulPerm` reindexing)**! -/
+theorem normMap_fixed
+    (gCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (M : Type)
+    (abM : AbGrp1 M)
+    (modM : GModule1 (FinSum gCard) gG M abM)
+    (h : FinSum gCard)
+    (m : M) :
+    gmAct (FinSum gCard) gG M abM modM h (normMapFinSum gCard gG M abM modM m) =
+    normMapFinSum gCard gG M abM modM m :=
+  let cm := abGrpToCommMonoid1 M abM
+  calc
+    gmAct (FinSum gCard) gG M abM modM h (normMapFinSum gCard gG M abM modM m)
+      = finFold M cm gCard (fun g => gmAct (FinSum gCard) gG M abM modM h (gmAct (FinSum gCard) gG M abM modM g m)) :=
+          gmAct_finFold_linear (FinSum gCard) gG M abM modM h gCard
+            (fun g => gmAct (FinSum gCard) gG M abM modM g m)
+    _ = finFold M cm gCard (fun g => gmAct (FinSum gCard) gG M abM modM (gMul (FinSum gCard) gG h g) m) :=
+          finFold_congr M cm gCard
+            (fun g => gmAct (FinSum gCard) gG M abM modM h (gmAct (FinSum gCard) gG M abM modM g m))
+            (fun g => gmAct (FinSum gCard) gG M abM modM (gMul (FinSum gCard) gG h g) m)
+            (fun g => Eq.symm (gmMul (FinSum gCard) gG M abM modM h g m))
+    _ = normMapFinSum gCard gG M abM modM m :=
+          finFold_perm_invariant M cm gCard (leftMulPerm gCard gG h)
+            (fun g => gmAct (FinSum gCard) gG M abM modM g m)
+
+/-- **Input Coinvariance of `Nm_G` (`Nm_G(h · m) = Nm_G(m)` via `rightMulPerm` reindexing)**! -/
+theorem normMap_coinvariant
+    (gCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (M : Type)
+    (abM : AbGrp1 M)
+    (modM : GModule1 (FinSum gCard) gG M abM)
+    (h : FinSum gCard)
+    (m : M) :
+    normMapFinSum gCard gG M abM modM (gmAct (FinSum gCard) gG M abM modM h m) =
+    normMapFinSum gCard gG M abM modM m :=
+  let cm := abGrpToCommMonoid1 M abM
+  calc
+    normMapFinSum gCard gG M abM modM (gmAct (FinSum gCard) gG M abM modM h m)
+      = finFold M cm gCard (fun g => gmAct (FinSum gCard) gG M abM modM (gMul (FinSum gCard) gG g h) m) :=
+          finFold_congr M cm gCard
+            (fun g => gmAct (FinSum gCard) gG M abM modM g (gmAct (FinSum gCard) gG M abM modM h m))
+            (fun g => gmAct (FinSum gCard) gG M abM modM (gMul (FinSum gCard) gG g h) m)
+            (fun g => Eq.symm (gmMul (FinSum gCard) gG M abM modM g h m))
+    _ = normMapFinSum gCard gG M abM modM m :=
+          finFold_perm_invariant M cm gCard (rightMulPerm gCard gG h)
+            (fun g => gmAct (FinSum gCard) gG M abM modM g m)
+
+/-- **Canonical Norm Descent `Nm_G : M_{hG}^0 -> M^{hG}` (`HomotopyOrbits0 -> FixedPoints1`)**! -/
+def normHomotopyOrbitsToFixed
+    (gCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (M : Type)
+    (abM : AbGrp1 M)
+    (modM : GModule1 (FinSum gCard) gG M abM) :
+    HomotopyOrbits0 (FinSum gCard) gG M (gModuleToGAction (FinSum gCard) gG M abM modM) ->
+    FixedPoints1 (FinSum gCard) gG M (gModuleToGAction (FinSum gCard) gG M abM modM) :=
+  let aM := gModuleToGAction (FinSum gCard) gG M abM modM
+  let toFixed : M -> FixedPoints1 (FinSum gCard) gG M aM :=
+    fun m => (normMapFinSum gCard gG M abM modM m, fun h => normMap_fixed gCard gG M abM modM h m)
+  (CategoryTheory.coeq_set_universal_equiv
+    (Prod (FinSum gCard) M)
+    M
+    (FixedPoints1 (FinSum gCard) gG M aM)
+    (fixedPoints_isSet (FinSum gCard) gG M aM)
+    (fun p => gmAct (FinSum gCard) gG M abM modM p.fst p.snd)
+    (fun p => p.snd)).snd.fst
+    (toFixed,
+      fun p =>
+        fixedPoints_ext (FinSum gCard) gG M aM
+          (toFixed (gmAct (FinSum gCard) gG M abM modM p.fst p.snd))
+          (toFixed p.snd)
+          (normMap_coinvariant gCard gG M abM modM p.fst p.snd))
+
+def natMulAb (M : Type) (abM : AbGrp1 M) (n : Nat) (x : M) : M :=
+  finFold M (abGrpToCommMonoid1 M abM) n (fun _ => x)
+
+/-- On any fixed point `x ∈ M^{hG}`, `Nm_G(x) = |G| · x`! -/
+theorem normMap_on_fixed_eq_natMul
+    (gCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (M : Type)
+    (abM : AbGrp1 M)
+    (modM : GModule1 (FinSum gCard) gG M abM)
+    (x : FixedPoints1 (FinSum gCard) gG M (gModuleToGAction (FinSum gCard) gG M abM modM)) :
+    normMapFinSum gCard gG M abM modM x.fst = natMulAb M abM gCard x.fst :=
+  finFold_congr M (abGrpToCommMonoid1 M abM) gCard
+    (fun g => gmAct (FinSum gCard) gG M abM modM g x.fst)
+    (fun _ => x.fst)
+    x.snd
+
+/-- **Maschke / Invertible-`|G|` Averaging Retraction (`0` axioms)**:
+    Whenever multiplication by `|G|` admits a `G`-equivariant left inverse `invCard : M -> M`
+    (`∀ m, invCard (|G| · m) = m`), `(1/|G|) · Nm_G` splits the fixed-point inclusion `M^{hG} -> M`! -/
+@[ha "4.4.2.8", mathlib "RepresentationTheory.Maschke", vol1 "chapter-13", tag "EN_HA_Y4_08" "Maschke Averaging Retraction When |G| Is Invertible"]
+theorem norm_retraction_when_card_invertible
+    (gCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (M : Type)
+    (abM : AbGrp1 M)
+    (modM : GModule1 (FinSum gCard) gG M abM)
+    (invCard : M -> M)
+    (hEquivInv : forall (g : FinSum gCard) (m : M),
+      gmAct (FinSum gCard) gG M abM modM g (invCard m) = invCard (gmAct (FinSum gCard) gG M abM modM g m))
+    (hLeftInv : forall (m : M), invCard (natMulAb M abM gCard m) = m) :
+    Sigma
+      (retr : M -> FixedPoints1 (FinSum gCard) gG M (gModuleToGAction (FinSum gCard) gG M abM modM)),
+      forall (x : FixedPoints1 (FinSum gCard) gG M (gModuleToGAction (FinSum gCard) gG M abM modM)),
+        retr x.fst = x :=
+  let aM := gModuleToGAction (FinSum gCard) gG M abM modM
+  ((fun m =>
+      (invCard (normMapFinSum gCard gG M abM modM m),
+       fun g =>
+        calc
+          gmAct (FinSum gCard) gG M abM modM g (invCard (normMapFinSum gCard gG M abM modM m))
+            = invCard (gmAct (FinSum gCard) gG M abM modM g (normMapFinSum gCard gG M abM modM m)) :=
+                hEquivInv g (normMapFinSum gCard gG M abM modM m)
+          _ = invCard (normMapFinSum gCard gG M abM modM m) :=
+                congrArg invCard (normMap_fixed gCard gG M abM modM g m))),
+   fun x =>
+    fixedPoints_ext (FinSum gCard) gG M aM
+      (invCard (normMapFinSum gCard gG M abM modM x.fst),
+       fun g =>
+        calc
+          gmAct (FinSum gCard) gG M abM modM g (invCard (normMapFinSum gCard gG M abM modM x.fst))
+            = invCard (gmAct (FinSum gCard) gG M abM modM g (normMapFinSum gCard gG M abM modM x.fst)) :=
+                hEquivInv g (normMapFinSum gCard gG M abM modM x.fst)
+          _ = invCard (normMapFinSum gCard gG M abM modM x.fst) :=
+                congrArg invCard (normMap_fixed gCard gG M abM modM g x.fst))
+      x
+      (calc
+        invCard (normMapFinSum gCard gG M abM modM x.fst)
+          = invCard (natMulAb M abM gCard x.fst) :=
+              congrArg invCard (normMap_on_fixed_eq_natMul gCard gG M abM modM x)
+        _ = x.fst := hLeftInv x.fst))
+
+-- ============================================================================
+-- 3. Semidirect Products `M ⋊_φ G`, Crossed Homomorphisms `Z^1(G, M)`,
+--    1-Coboundaries `B^1(G, M)`, & Split Extension Classification
+--    `Z^1(G, M) ≃ Sec(M ⋊_φ G ->> G)` (`@[symmetry "8.2"]`, `@[stacks "01Z2"]`)
+-- ============================================================================
+
+def semidirectMul
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (u v : Prod M G) :
+    Prod M G :=
+  (abAdd M abM u.fst (gmAct G gG M abM modM u.snd v.fst), gMul G gG u.snd v.snd)
+
+def semidirectInv
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (u : Prod M G) :
+    Prod M G :=
+  (abNeg M abM (gmAct G gG M abM modM (gInv G gG u.snd) u.fst), gInv G gG u.snd)
+
+theorem semidirect_assoc
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (a b c : Prod M G) :
+    semidirectMul G M gG abM modM (semidirectMul G M gG abM modM a b) c =
+    semidirectMul G M gG abM modM a (semidirectMul G M gG abM modM b c) :=
+  CategoryTheory.prod_eq M G
+    (semidirectMul G M gG abM modM (semidirectMul G M gG abM modM a b) c)
+    (semidirectMul G M gG abM modM a (semidirectMul G M gG abM modM b c))
+    (calc
+      abAdd M abM
+        (abAdd M abM a.fst (gmAct G gG M abM modM a.snd b.fst))
+        (gmAct G gG M abM modM (gMul G gG a.snd b.snd) c.fst)
+        = abAdd M abM a.fst
+            (abAdd M abM
+              (gmAct G gG M abM modM a.snd b.fst)
+              (gmAct G gG M abM modM (gMul G gG a.snd b.snd) c.fst)) :=
+            abAssoc M abM a.fst
+              (gmAct G gG M abM modM a.snd b.fst)
+              (gmAct G gG M abM modM (gMul G gG a.snd b.snd) c.fst)
+      _ = abAdd M abM a.fst
+            (abAdd M abM
+              (gmAct G gG M abM modM a.snd b.fst)
+              (gmAct G gG M abM modM a.snd (gmAct G gG M abM modM b.snd c.fst))) :=
+            congrArg (fun z => abAdd M abM a.fst (abAdd M abM (gmAct G gG M abM modM a.snd b.fst) z))
+              (gmMul G gG M abM modM a.snd b.snd c.fst)
+      _ = abAdd M abM a.fst
+            (gmAct G gG M abM modM a.snd
+              (abAdd M abM b.fst (gmAct G gG M abM modM b.snd c.fst))) :=
+            congrArg (abAdd M abM a.fst)
+              (Eq.symm (gmAdd G gG M abM modM a.snd b.fst (gmAct G gG M abM modM b.snd c.fst))))
+    (gAssoc G gG a.snd b.snd c.snd)
+
+theorem semidirect_one_left
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (a : Prod M G) :
+    semidirectMul G M gG abM modM (abZero M abM, gOne G gG) a = a :=
+  CategoryTheory.prod_eq M G
+    (semidirectMul G M gG abM modM (abZero M abM, gOne G gG) a)
+    a
+    (calc
+      abAdd M abM (abZero M abM) (gmAct G gG M abM modM (gOne G gG) a.fst)
+        = gmAct G gG M abM modM (gOne G gG) a.fst :=
+            abZeroAdd M abM (gmAct G gG M abM modM (gOne G gG) a.fst)
+      _ = a.fst := gmOne G gG M abM modM a.fst)
+    (gOneMul G gG a.snd)
+
+theorem semidirect_one_right
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (a : Prod M G) :
+    semidirectMul G M gG abM modM a (abZero M abM, gOne G gG) = a :=
+  CategoryTheory.prod_eq M G
+    (semidirectMul G M gG abM modM a (abZero M abM, gOne G gG))
+    a
+    (calc
+      abAdd M abM a.fst (gmAct G gG M abM modM a.snd (abZero M abM))
+        = abAdd M abM a.fst (abZero M abM) :=
+            congrArg (abAdd M abM a.fst) (gmAct_zero G gG M abM modM a.snd)
+      _ = a.fst := abAddZero M abM a.fst)
+    (gMulOne G gG a.snd)
+
+theorem semidirect_inv_left
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (a : Prod M G) :
+    semidirectMul G M gG abM modM (semidirectInv G M gG abM modM a) a =
+    (abZero M abM, gOne G gG) :=
+  CategoryTheory.prod_eq M G
+    (semidirectMul G M gG abM modM (semidirectInv G M gG abM modM a) a)
+    (abZero M abM, gOne G gG)
+    (abNegAdd M abM (gmAct G gG M abM modM (gInv G gG a.snd) a.fst))
+    (gInvMul G gG a.snd)
+
+theorem semidirect_inv_right
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (a : Prod M G) :
+    semidirectMul G M gG abM modM a (semidirectInv G M gG abM modM a) =
+    (abZero M abM, gOne G gG) :=
+  CategoryTheory.prod_eq M G
+    (semidirectMul G M gG abM modM a (semidirectInv G M gG abM modM a))
+    (abZero M abM, gOne G gG)
+    (calc
+      abAdd M abM a.fst
+        (gmAct G gG M abM modM a.snd
+          (abNeg M abM (gmAct G gG M abM modM (gInv G gG a.snd) a.fst)))
+        = abAdd M abM a.fst
+            (abNeg M abM
+              (gmAct G gG M abM modM a.snd
+                (gmAct G gG M abM modM (gInv G gG a.snd) a.fst))) :=
+            congrArg (abAdd M abM a.fst)
+              (gmAct_neg G gG M abM modM a.snd (gmAct G gG M abM modM (gInv G gG a.snd) a.fst))
+      _ = abAdd M abM a.fst
+            (abNeg M abM
+              (gmAct G gG M abM modM (gMul G gG a.snd (gInv G gG a.snd)) a.fst)) :=
+            congrArg (fun z => abAdd M abM a.fst (abNeg M abM z))
+              (Eq.symm (gmMul G gG M abM modM a.snd (gInv G gG a.snd) a.fst))
+      _ = abAdd M abM a.fst
+            (abNeg M abM (gmAct G gG M abM modM (gOne G gG) a.fst)) :=
+            congrArg (fun z => abAdd M abM a.fst (abNeg M abM (gmAct G gG M abM modM z a.fst)))
+              (gMulInv G gG a.snd)
+      _ = abAdd M abM a.fst (abNeg M abM a.fst) :=
+            congrArg (fun z => abAdd M abM a.fst (abNeg M abM z))
+              (gmOne G gG M abM modM a.fst)
+      _ = abZero M abM := abAddNeg M abM a.fst)
+    (gMulInv G gG a.snd)
+
+/-- **Semidirect Product Group `semidirectGrp1` (`M ⋊_φ G`, `@[symmetry "8.2"]`, `@[mathlib "GroupTheory.SemidirectProduct"]`)**! -/
+@[symmetry "8.2", mathlib "GroupTheory.SemidirectProduct", vol1 "chapter-13", tag "EN_HA_Y4_09" "Semidirect Product Group M ⋊_phi G"]
+def semidirectGrp1
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM) :
+    Grp1 (Prod M G) :=
+  @Grp1.mk
+    (Prod M G)
+    (CategoryTheory.prod_isSet M G (abSet M abM) (gSet G gG))
+    (abZero M abM, gOne G gG)
+    (semidirectMul G M gG abM modM)
+    (semidirectInv G M gG abM modM)
+    (semidirect_assoc G M gG abM modM)
+    (semidirect_one_left G M gG abM modM)
+    (semidirect_one_right G M gG abM modM)
+    (semidirect_inv_left G M gG abM modM)
+    (semidirect_inv_right G M gG abM modM)
+
+/-- Canonical split-extension projection `π : M ⋊_φ G ->> G`. -/
+def semidirectProjHom
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM) :
+    GrpHom1 (Prod M G) G (semidirectGrp1 G M gG abM modM) gG :=
+  (fun p => p.snd, fun _ _ => rfl)
+
+theorem semidirectZeroSection_mul
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (g h : G) :
+    ((abZero M abM, gMul G gG g h) : Prod M G) =
+    semidirectMul G M gG abM modM (abZero M abM, g) (abZero M abM, h) :=
+  CategoryTheory.prod_eq M G
+    (abZero M abM, gMul G gG g h)
+    (semidirectMul G M gG abM modM (abZero M abM, g) (abZero M abM, h))
+    (Eq.symm
+      (calc
+        abAdd M abM (abZero M abM) (gmAct G gG M abM modM g (abZero M abM))
+          = gmAct G gG M abM modM g (abZero M abM) :=
+              abZeroAdd M abM (gmAct G gG M abM modM g (abZero M abM))
+        _ = abZero M abM := gmAct_zero G gG M abM modM g))
+    rfl
+
+def semidirectZeroSection
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM) :
+    GrpHom1 G (Prod M G) gG (semidirectGrp1 G M gG abM modM) :=
+  (fun g => (abZero M abM, g), semidirectZeroSection_mul G M gG abM modM)
+
+/-- **1-Cocycles / Crossed Homomorphisms `CocycleZ1 G M gG abM modM`**
+    (`d : G -> M` satisfying `d(gh) = d(g) + g · d(h)`, `@[stacks "01Z2"]`, `@[symmetry "8.2"]`). -/
+@[symmetry "8.2", stacks "01Z2", mathlib "RepresentationTheory.GroupCohomology.LowDegree", vol1 "chapter-13", tag "EN_HA_Y4_10" "Crossed Homomorphisms Z^1(G, M) and Principal 1-Coboundaries B^1(G, M)"]
+def CocycleZ1
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM) :
+    Type :=
+  Sigma (d : G -> M),
+    forall (g h : G),
+      d (gMul G gG g h) = abAdd M abM (d g) (gmAct G gG M abM modM g (d h))
+
+theorem cocycleZ1_isProp_law
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (d : G -> M) :
+    IsProp
+      (forall (g h : G),
+        d (gMul G gG g h) = abAdd M abM (d g) (gmAct G gG M abM modM g (d h))) :=
+  CategoryTheory.pi_isProp G
+    (fun g => forall (h : G), d (gMul G gG g h) = abAdd M abM (d g) (gmAct G gG M abM modM g (d h)))
+    (fun g =>
+      CategoryTheory.pi_isProp G
+        (fun h => d (gMul G gG g h) = abAdd M abM (d g) (gmAct G gG M abM modM g (d h)))
+        (fun h => abSet M abM (d (gMul G gG g h)) (abAdd M abM (d g) (gmAct G gG M abM modM g (d h)))))
+
+theorem cocycleZ1_ext
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (c1 c2 : CocycleZ1 G M gG abM modM)
+    (hPt : forall (g : G), c1.fst g = c2.fst g) :
+    c1 = c2 := by
+  have hFn : c1.fst = c2.fst := by
+    ext g
+    exact hPt g
+  exact CategoryTheory.sigma_prop_ext
+    (G -> M)
+    (fun d => forall (g h : G), d (gMul G gG g h) = abAdd M abM (d g) (gmAct G gG M abM modM g (d h)))
+    (cocycleZ1_isProp_law G M gG abM modM)
+    c1 c2 hFn
+
+/-- Every 1-cocycle vanishes at `1_G`: `d(1_G) = 0_M`! -/
+theorem cocycleZ1_at_one
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (c : CocycleZ1 G M gG abM modM) :
+    c.fst (gOne G gG) = abZero M abM :=
+  let e1 := c.fst (gOne G gG)
+  grp_mul_left_cancel M (abGrp M abM) e1 e1 (abZero M abM)
+    (calc
+      abAdd M abM e1 e1
+        = abAdd M abM e1 (gmAct G gG M abM modM (gOne G gG) e1) :=
+            congrArg (abAdd M abM e1) (Eq.symm (gmOne G gG M abM modM e1))
+      _ = c.fst (gMul G gG (gOne G gG) (gOne G gG)) :=
+            Eq.symm (c.snd (gOne G gG) (gOne G gG))
+      _ = e1 := congrArg c.fst (gOneMul G gG (gOne G gG))
+      _ = abAdd M abM e1 (abZero M abM) := Eq.symm (abAddZero M abM e1))
+
+/-- Principal 1-coboundary function `(∂m_0)(g) := g · m_0 - m_0`. -/
+def coboundaryFn
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (m0 : M)
+    (g : G) :
+    M :=
+  abAdd M abM (gmAct G gG M abM modM g m0) (abNeg M abM m0)
+
+/-- **`d^2 = 0` in Low-Degree Group Cohomology (`B^1(G, M) ⊆ Z^1(G, M)`, `0` axioms)**:
+    Every principal 1-coboundary `g |-> g · m_0 - m_0` satisfies the 1-cocycle identity! -/
+theorem coboundary_is_cocycle
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (m0 : M)
+    (g h : G) :
+    coboundaryFn G M gG abM modM m0 (gMul G gG g h) =
+    abAdd M abM
+      (coboundaryFn G M gG abM modM m0 g)
+      (gmAct G gG M abM modM g (coboundaryFn G M gG abM modM m0 h)) :=
+  let gm := gmAct G gG M abM modM g m0
+  let ghm := gmAct G gG M abM modM (gMul G gG g h) m0
+  let nm := abNeg M abM m0
+  let ngm := abNeg M abM gm
+  let hActSecond :
+      gmAct G gG M abM modM g (coboundaryFn G M gG abM modM m0 h) =
+      abAdd M abM ngm ghm :=
+    calc
+      gmAct G gG M abM modM g (abAdd M abM (gmAct G gG M abM modM h m0) nm)
+        = abAdd M abM
+            (gmAct G gG M abM modM g (gmAct G gG M abM modM h m0))
+            (gmAct G gG M abM modM g nm) :=
+            gmAdd G gG M abM modM g (gmAct G gG M abM modM h m0) nm
+      _ = abAdd M abM ghm (gmAct G gG M abM modM g nm) :=
+            congrArg (fun z => abAdd M abM z (gmAct G gG M abM modM g nm))
+              (Eq.symm (gmMul G gG M abM modM g h m0))
+      _ = abAdd M abM ghm ngm :=
+            congrArg (abAdd M abM ghm) (gmAct_neg G gG M abM modM g m0)
+      _ = abAdd M abM ngm ghm :=
+            abComm M abM ghm ngm
+  Eq.symm
+    (calc
+      abAdd M abM
+          (coboundaryFn G M gG abM modM m0 g)
+          (gmAct G gG M abM modM g (coboundaryFn G M gG abM modM m0 h))
+        = abAdd M abM (abAdd M abM gm nm) (abAdd M abM ngm ghm) :=
+            congrArg (abAdd M abM (abAdd M abM gm nm)) hActSecond
+      _ = abAdd M abM (abAdd M abM nm gm) (abAdd M abM ngm ghm) :=
+            congrArg (fun z => abAdd M abM z (abAdd M abM ngm ghm)) (abComm M abM gm nm)
+      _ = abAdd M abM nm (abAdd M abM gm (abAdd M abM ngm ghm)) :=
+            abAssoc M abM nm gm (abAdd M abM ngm ghm)
+      _ = abAdd M abM nm (abAdd M abM (abAdd M abM gm ngm) ghm) :=
+            congrArg (abAdd M abM nm) (Eq.symm (abAssoc M abM gm ngm ghm))
+      _ = abAdd M abM nm (abAdd M abM (abZero M abM) ghm) :=
+            congrArg (fun z => abAdd M abM nm (abAdd M abM z ghm)) (abAddNeg M abM gm)
+      _ = abAdd M abM nm ghm :=
+            congrArg (abAdd M abM nm) (abZeroAdd M abM ghm)
+      _ = abAdd M abM ghm nm :=
+            abComm M abM nm ghm)
+
+def principalCoboundaryZ1
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (m0 : M) :
+    CocycleZ1 G M gG abM modM :=
+  (coboundaryFn G M gG abM modM m0, coboundary_is_cocycle G M gG abM modM m0)
+
+def IsCoboundaryB1
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (c : CocycleZ1 G M gG abM modM) :
+    Type :=
+  Sigma (m0 : M), forall (g : G), c.fst g = coboundaryFn G M gG abM modM m0 g
+
+/-- Homomorphic sections `s : G -> M ⋊_φ G` splitting `π : M ⋊_φ G ->> G` (`π ∘ s = id_G`). -/
+def SemidirectSection1
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM) :
+    Type :=
+  Sigma (s : GrpHom1 G (Prod M G) gG (semidirectGrp1 G M gG abM modM)),
+    forall (g : G), (s.fst g).snd = g
+
+def cocycleToSemidirectSection
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (c : CocycleZ1 G M gG abM modM) :
+    SemidirectSection1 G M gG abM modM :=
+  (((fun g => (c.fst g, g)),
+    fun g h =>
+      CategoryTheory.prod_eq M G
+        (c.fst (gMul G gG g h), gMul G gG g h)
+        (semidirectMul G M gG abM modM (c.fst g, g) (c.fst h, h))
+        (c.snd g h)
+        rfl),
+   fun _ => rfl)
+
+theorem semidirectSection_cocycle_law
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (sec : SemidirectSection1 G M gG abM modM)
+    (g h : G) :
+    (sec.fst.fst (gMul G gG g h)).fst =
+    abAdd M abM (sec.fst.fst g).fst (gmAct G gG M abM modM g (sec.fst.fst h).fst) :=
+  calc
+    (sec.fst.fst (gMul G gG g h)).fst
+      = (semidirectMul G M gG abM modM (sec.fst.fst g) (sec.fst.fst h)).fst :=
+          congrArg (fun (p : Prod M G) => p.fst) (sec.fst.snd g h)
+    _ = abAdd M abM (sec.fst.fst g).fst (gmAct G gG M abM modM (sec.fst.fst g).snd (sec.fst.fst h).fst) := rfl
+    _ = abAdd M abM (sec.fst.fst g).fst (gmAct G gG M abM modM g (sec.fst.fst h).fst) :=
+          congrArg (fun z => abAdd M abM (sec.fst.fst g).fst (gmAct G gG M abM modM z (sec.fst.fst h).fst))
+            (sec.snd g)
+
+def semidirectSectionToCocycle
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (sec : SemidirectSection1 G M gG abM modM) :
+    CocycleZ1 G M gG abM modM :=
+  (fun g => (sec.fst.fst g).fst, semidirectSection_cocycle_law G M gG abM modM sec)
+
+theorem z1_semidirect_round_left
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (c : CocycleZ1 G M gG abM modM) :
+    semidirectSectionToCocycle G M gG abM modM (cocycleToSemidirectSection G M gG abM modM c) = c :=
+  cocycleZ1_ext G M gG abM modM
+    (semidirectSectionToCocycle G M gG abM modM (cocycleToSemidirectSection G M gG abM modM c))
+    c
+    (fun _ => rfl)
+
+theorem z1_semidirect_round_right
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM)
+    (sec : SemidirectSection1 G M gG abM modM) :
+    cocycleToSemidirectSection G M gG abM modM (semidirectSectionToCocycle G M gG abM modM sec) = sec :=
+  let sdG := semidirectGrp1 G M gG abM modM
+  CategoryTheory.sigma_prop_ext
+    (GrpHom1 G (Prod M G) gG sdG)
+    (fun s => forall (g : G), (s.fst g).snd = g)
+    (fun s =>
+      CategoryTheory.pi_isProp G
+        (fun g => (s.fst g).snd = g)
+        (fun g => gSet G gG (s.fst g).snd g))
+    (cocycleToSemidirectSection G M gG abM modM (semidirectSectionToCocycle G M gG abM modM sec))
+    sec
+    (grpHom_ext G (Prod M G) gG sdG
+      (cocycleToSemidirectSection G M gG abM modM (semidirectSectionToCocycle G M gG abM modM sec)).fst
+      sec.fst
+      (fun g =>
+        CategoryTheory.prod_eq M G
+          ((sec.fst.fst g).fst, g)
+          (sec.fst.fst g)
+          rfl
+          (Eq.symm (sec.snd g))))
+
+/-- **Split Extension Section Classification Theorem (`Z^1(G, M) ≃ Sec(M ⋊_φ G ->> G)`, `0` axioms)**! -/
+@[symmetry "8.2", stacks "01Z2", mathlib "GroupTheory.SemidirectProduct", vol1 "chapter-13", tag "EN_HA_Y4_11" "Split Extension Classification Z^1(G, M) ≃ Sec(M ⋊_phi G ->> G)"]
+theorem z1_equiv_semidirect_sections
+    (G M : Type)
+    (gG : Grp1 G)
+    (abM : AbGrp1 M)
+    (modM : GModule1 G gG M abM) :
+    CocycleZ1 G M gG abM modM ≃ SemidirectSection1 G M gG abM modM :=
+  (cocycleToSemidirectSection G M gG abM modM,
+    (semidirectSectionToCocycle G M gG abM modM,
+      (z1_semidirect_round_left G M gG abM modM,
+       z1_semidirect_round_right G M gG abM modM)))
+
+-- ============================================================================
+-- 4. `NC-17b` (Part 2): Characteristic-2 Norm Vanishing on `F_2[C_2]`
+--    (`Nm_{C_2}(1) = 1 + 1 = 0`, `Ĥ^0(C_2; F_2) ≠ 0`) &
+--    Non-Trivial First Group Cohomology `H^1(C_2; F_2) ≃ F_2 ≠ 0`
+-- ============================================================================
+
+theorem boolXor_comm_y4 (a b : Bool) : boolXor a b = boolXor b a := by
+  cases a with
+  | false =>
+    cases b with
+    | false => rfl
+    | true => rfl
+  | true =>
+    cases b with
+    | false => rfl
+    | true => rfl
+
+/-- Additive group `F_2 = Z/2Z` (`Bool` under `boolXor`). -/
+def boolF2AbGrp1 : AbGrp1 Bool :=
+  @AbGrp1.mk Bool boolC2Grp1 boolXor_comm_y4
+
+theorem finSum2C2_assoc (a b c : FinSum 2) :
+    boolToFinSum2 (boolXor (finSum2ToBool (boolToFinSum2 (boolXor (finSum2ToBool a) (finSum2ToBool b)))) (finSum2ToBool c)) =
+    boolToFinSum2 (boolXor (finSum2ToBool a) (finSum2ToBool (boolToFinSum2 (boolXor (finSum2ToBool b) (finSum2ToBool c))))) :=
+  calc
+    boolToFinSum2 (boolXor (finSum2ToBool (boolToFinSum2 (boolXor (finSum2ToBool a) (finSum2ToBool b)))) (finSum2ToBool c))
+      = boolToFinSum2 (boolXor (boolXor (finSum2ToBool a) (finSum2ToBool b)) (finSum2ToBool c)) :=
+          congrArg (fun z => boolToFinSum2 (boolXor z (finSum2ToBool c)))
+            (boolFinSum2_left (boolXor (finSum2ToBool a) (finSum2ToBool b)))
+    _ = boolToFinSum2 (boolXor (finSum2ToBool a) (boolXor (finSum2ToBool b) (finSum2ToBool c))) :=
+          congrArg boolToFinSum2 (boolXor_assoc (finSum2ToBool a) (finSum2ToBool b) (finSum2ToBool c))
+    _ = boolToFinSum2 (boolXor (finSum2ToBool a) (finSum2ToBool (boolToFinSum2 (boolXor (finSum2ToBool b) (finSum2ToBool c))))) :=
+          congrArg (fun z => boolToFinSum2 (boolXor (finSum2ToBool a) z))
+            (Eq.symm (boolFinSum2_left (boolXor (finSum2ToBool b) (finSum2ToBool c))))
+
+theorem finSum2C2_one_left (a : FinSum 2) :
+    boolToFinSum2 (boolXor (finSum2ToBool (boolToFinSum2 false)) (finSum2ToBool a)) = a :=
+  calc
+    boolToFinSum2 (boolXor false (finSum2ToBool a))
+      = boolToFinSum2 (finSum2ToBool a) := congrArg boolToFinSum2 (boolXor_false_left (finSum2ToBool a))
+    _ = a := boolFinSum2_right a
+
+theorem finSum2C2_one_right (a : FinSum 2) :
+    boolToFinSum2 (boolXor (finSum2ToBool a) (finSum2ToBool (boolToFinSum2 false))) = a :=
+  calc
+    boolToFinSum2 (boolXor (finSum2ToBool a) false)
+      = boolToFinSum2 (finSum2ToBool a) := congrArg boolToFinSum2 (boolXor_false_right (finSum2ToBool a))
+    _ = a := boolFinSum2_right a
+
+theorem finSum2C2_inv_self (a : FinSum 2) :
+    boolToFinSum2 (boolXor (finSum2ToBool a) (finSum2ToBool a)) = boolToFinSum2 false :=
+  congrArg boolToFinSum2 (boolXor_self (finSum2ToBool a))
+
+def finSum2C2Grp1 : Grp1 (FinSum 2) :=
+  @Grp1.mk
+    (FinSum 2)
+    (finSum_isSet 2)
+    (boolToFinSum2 false)
+    (fun x y => boolToFinSum2 (boolXor (finSum2ToBool x) (finSum2ToBool y)))
+    (fun x => x)
+    finSum2C2_assoc
+    finSum2C2_one_left
+    finSum2C2_one_right
+    finSum2C2_inv_self
+    finSum2C2_inv_self
+
+/-- Trivial `F_2[C_2]`-module `F_2` (`g · b = b`). -/
+def trivFinSum2F2Mod : GModule1 (FinSum 2) finSum2C2Grp1 Bool boolF2AbGrp1 :=
+  @GModule1.mk (FinSum 2) finSum2C2Grp1 Bool boolF2AbGrp1
+    (fun _ b => b)
+    (fun _ => rfl)
+    (fun _ _ _ => rfl)
+    (fun _ _ _ => rfl)
+
+def normMapC2F2 (b : Bool) : Bool :=
+  normMapFinSum 2 finSum2C2Grp1 Bool boolF2AbGrp1 trivFinSum2F2Mod b
+
+/-- **`NC-17b` (Part 2a.1): Characteristic-2 Norm Vanishing (`∀ b : F_2, Nm_{C_2}(b) = b ⊕ b = 0`)**! -/
+@[ha "4.4.2.8", vol1 "chapter-13", tag "EN_NC17B_NORM_F2_C2_VANISHES" "NC-17b Characteristic-2 Norm Vanishing on F_2[C_2]"]
+theorem normMap_f2_c2_vanishes (b : Bool) : normMapC2F2 b = false := by
+  cases b with
+  | false => rfl
+  | true => rfl
+
+/-- **`NC-17b` (Part 2a.2): `Nm_{C_2} : F_2 -> F_2` Fails Surjectivity (`1 ∉ im(Nm_{C_2})`, so Tate `Ĥ^0(C_2; F_2) ≠ 0`)**! -/
+theorem normMap_f2_c2_not_surjective
+    (w : Sigma (b : Bool), normMapC2F2 b = true) :
+    Empty :=
+  Bool.false_ne_true
+    (calc
+      false = normMapC2F2 w.fst := Eq.symm (normMap_f2_c2_vanishes w.fst)
+      _ = true := w.snd)
+
+/-- **`NC-17b` (Part 2a.3): `Nm_{C_2}` Cannot Be an Equivalence on `F_2` (`|C_2| = 2 = 0` in `F_2` Breaks Maschke)**! -/
+theorem normMap_f2_c2_not_equiv
+    (e : Sigma (inv : Bool -> Bool), forall (y : Bool), normMapC2F2 (inv y) = y) :
+    Empty :=
+  normMap_f2_c2_not_surjective (e.fst true, e.snd true)
+
+-- Non-Trivial First Group Cohomology `H^1(C_2; F_2) ≃ F_2 ≠ 0` (`idCocycle ∉ B^1(C_2, F_2)`)
+
+def trivBoolC2F2Mod : GModule1 Bool boolC2Grp1 Bool boolF2AbGrp1 :=
+  @GModule1.mk Bool boolC2Grp1 Bool boolF2AbGrp1
+    (fun _ b => b)
+    (fun _ => rfl)
+    (fun _ _ _ => rfl)
+    (fun _ _ _ => rfl)
+
+/-- Non-trivial 1-cocycle `idCocycleC2F2(g) := g` in `Z^1(C_2, F_2)`. -/
+def idCocycleC2F2 : CocycleZ1 Bool Bool boolC2Grp1 boolF2AbGrp1 trivBoolC2F2Mod :=
+  (fun g => g, fun _ _ => rfl)
+
+/-- Every principal 1-coboundary on trivial `F_2` vanishes identically (`g · m_0 - m_0 = m_0 ⊕ m_0 = 0`)! -/
+theorem trivC2F2_coboundary_vanishes (m0 g : Bool) :
+    coboundaryFn Bool Bool boolC2Grp1 boolF2AbGrp1 trivBoolC2F2Mod m0 g = false :=
+  boolXor_self m0
+
+/-- **`NC-17b` (Part 2b): `idCocycleC2F2 ∉ B^1(C_2, F_2)` (`H^1(C_2; F_2) ≠ 0`)**! -/
+@[symmetry "8.2", stacks "01Z2", vol1 "chapter-13", tag "EN_NC17B_H1_C2_F2_NONTRIVIAL" "NC-17b Non-Trivial First Group Cohomology H^1(C_2; F_2) != 0"]
+theorem idCocycleC2F2_not_coboundary
+    (hCob : IsCoboundaryB1 Bool Bool boolC2Grp1 boolF2AbGrp1 trivBoolC2F2Mod idCocycleC2F2) :
+    Empty :=
+  Bool.false_ne_true
+    (Eq.symm
+      (calc
+        true = coboundaryFn Bool Bool boolC2Grp1 boolF2AbGrp1 trivBoolC2F2Mod hCob.fst true :=
+              hCob.snd true
+        _ = false := trivC2F2_coboundary_vanishes hCob.fst true))
+
+theorem boolToCocycleC2F2_law (a g h : Bool) :
+    boolAnd a (boolXor g h) = boolXor (boolAnd a g) (boolAnd a h) := by
+  cases a with
+  | false => rfl
+  | true =>
+    cases g with
+    | false =>
+      cases h with
+      | false => rfl
+      | true => rfl
+    | true =>
+      cases h with
+      | false => rfl
+      | true => rfl
+
+def boolToCocycleC2F2 (a : Bool) : CocycleZ1 Bool Bool boolC2Grp1 boolF2AbGrp1 trivBoolC2F2Mod :=
+  (fun g => boolAnd a g, boolToCocycleC2F2_law a)
+
+theorem cocycleC2F2_eval_false
+    (c : CocycleZ1 Bool Bool boolC2Grp1 boolF2AbGrp1 trivBoolC2F2Mod) :
+    c.fst false = false :=
+  cocycleZ1_at_one Bool Bool boolC2Grp1 boolF2AbGrp1 trivBoolC2F2Mod c
+
+theorem cocycleC2F2_ptwise_from_true
+    (c : CocycleZ1 Bool Bool boolC2Grp1 boolF2AbGrp1 trivBoolC2F2Mod)
+    (v : Bool)
+    (hv : c.fst true = v)
+    (g : Bool) :
+    boolAnd v g = c.fst g := by
+  cases g with
+  | false =>
+    cases v with
+    | false => exact Eq.symm (cocycleC2F2_eval_false c)
+    | true => exact Eq.symm (cocycleC2F2_eval_false c)
+  | true =>
+    cases v with
+    | false => exact Eq.symm hv
+    | true => exact Eq.symm hv
+
+theorem h1_c2_f2_round_left
+    (c : CocycleZ1 Bool Bool boolC2Grp1 boolF2AbGrp1 trivBoolC2F2Mod) :
+    boolToCocycleC2F2 (c.fst true) = c :=
+  cocycleZ1_ext Bool Bool boolC2Grp1 boolF2AbGrp1 trivBoolC2F2Mod
+    (boolToCocycleC2F2 (c.fst true))
+    c
+    (cocycleC2F2_ptwise_from_true c (c.fst true) rfl)
+
+theorem h1_c2_f2_round_right (a : Bool) :
+    (boolToCocycleC2F2 a).fst true = a := by
+  cases a with
+  | false => rfl
+  | true => rfl
+
+/-- **Complete Classification `Z^1(C_2, F_2) ≃ F_2` (with `B^1 = 0`, so `H^1(C_2; F_2) ≃ F_2`)**! -/
+@[symmetry "8.2", stacks "01Z2", vol1 "chapter-13", tag "EN_HA_Y4_12" "Classification H^1(C_2; F_2) ≃ F_2"]
+theorem h1_c2_f2_classification_equiv :
+    CocycleZ1 Bool Bool boolC2Grp1 boolF2AbGrp1 trivBoolC2F2Mod ≃ Bool :=
+  (fun c => c.fst true,
+    (boolToCocycleC2F2,
+      (h1_c2_f2_round_left, h1_c2_f2_round_right)))
+
+end HigherAlgebra

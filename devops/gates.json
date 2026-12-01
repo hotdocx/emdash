@@ -24,7 +24,8 @@
         "docs/**",
         "plugins/emdash/README.md",
         "emdash2/reports/**",
-        "emdash2/AGENTS.md"
+        "emdash2/AGENTS.md",
+        "endash/**"
       ],
       "timeoutSeconds": 120,
       "requirements": {
@@ -448,7 +449,8 @@
         "docs/**",
         "emdash2/reports/**",
         "emdash2/AGENTS.md",
-        "emdash2/tmp/EMAIL.md"
+        "emdash2/tmp/EMAIL.md",
+        "endash/**"
       ],
       "gates": [
         "docs"

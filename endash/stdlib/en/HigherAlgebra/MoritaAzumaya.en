@@ -1,0 +1,3326 @@
+/-
+  Phase F4 (Volume I Chapter 15 & Volume II Chapter 8 Core):
+  Constructive Morita Equivalence `Mod_R ≃ Mod_{M_2(R)}`, Peirce Progenerator Bimodules,
+  Center & `HH_0` Morita Invariance, & Trivial Azumaya Matrix Separability
+  (`stdlib/en/HigherAlgebra/MoritaAzumaya.en`, `0` Axioms, `0 LOC` TCB Delta).
+
+  Synthesizes:
+    1. `2 × 2` Matrix Associative Ring `Mat2AssocRing1 R` (`M_2(R)` over ANY `CommRing1 R`),
+       Elementary Matrix Units `E_{11}, E_{12}, E_{21}, E_{22}`, Left `M_2(R)`-Modules
+       `Mat2Mod1 R` (`Mat2ModHom1`), Column Progenerator Functor `P ⊗_R - : Mod_R -> Mod_{M_2(R)}`
+       (`moritaToMat2Mod`), Idempotent/Hom Progenerator Functor `Hom_{M_2(R)}(P, -) ≃ E_{11}(-)`
+       (`moritaHomProgen_equiv_e11Submod`, `moritaFromMat2Mod`), and Full **Morita Equivalence**
+       (`morita_unit_equiv : M ≃ E_{11}(P ⊗_R M)`, `morita_counit_equiv : (E_{11} N)^2 ≃ N`,
+       and `morita_hom_equiv : Hom_R(M_1, M_2) ≃ Hom_{M_2(R)}(P ⊗_R M_1, P ⊗_R M_2)`,
+       `@[ha "4.8.4.1"]`, `@[stacks "074D"]`, `@[mathlib "RingTheory.Morita.Basic"]`).
+    2. **Center Isomorphism `Z(M_2(R)) ≃ R` (`mat2_center_equiv_base`)** & Categorical Center
+       Invariance (`NatEnd(Id_{Mod_A}) ≃ Z(A)`).
+    3. **Trace & Zeroth Hochschild Homology Morita Invariance**
+       (`mat2_hh0_equiv_base : HH_0(M_2(R)) ≃ R` & `mat2_hh0_morita_invariance_equiv :
+       HH_0(M_2(R)) ≃ HH_0(R)` in **EVERY characteristic**, using the rank-1 corner embedding
+       `r ↦ r · E_{11}` and cyclic trace `((a, b), (c, d)) ↦ a + d`, `@[ha "5.3.3.1"]`, `@[stacks "09PF"]`).
+    4. **Azumaya Matrix Sandwich Separability (`azumaya_mat2_sandwich_equiv`, `@[sga "4.IV.4"]`)**:
+       `M_2(R) ⊗_R M_2(R)^{op} ≃ End_R(M_2(R))` via `A ⊗ B^{op} ↦ (X ↦ A · X · B)` and explicit
+       matrix-unit Choi–Brauer inverse (`[M_2(R)] = 1 ∈ Br(R)`, `@[stacks "074E"]`, `@[ha "4.6.2.1"]`).
+    5. **Mandatory Soundness & Negative Controls (`NC-19b` Part 2)**:
+       - `f2Prod_not_morita_equiv_f2`: `F_2 × F_2` is **NOT** Morita equivalent to `F_2` because
+         Morita equivalence preserves centers while `|Z(F_2 × F_2)| = 4 ≠ 2 = |Z(F_2)|` by
+         Wave 10's Constructive Pigeonhole Principle (`finSum_card_unique`)!
+       - `mat2_commutator_E12_nonzero_yet_hh0_zero`: `[E_{11}, E_{12}] = E_{12} ≠ 0` in `M_2(R)`
+         over any non-trivial ring (and `F_2`), yet `[E_{12}] = [0]` in `HH_0(M_2(R))`!
+-/
+
+import AlgebraicGeometry.QCohDescent
+import Combinatorics.FiniteSetsCard
+
+namespace HigherAlgebra
+
+open AlgebraicGeometry
+open Combinatorics
+
+-- ============================================================================
+-- 0. Commutative Ring & `2 × 2` Matrix Algebraic Helpers (`0` Axioms, `0` `let`)
+-- ============================================================================
+
+theorem f4_ring_middle_four (A : AssocRing1) (a b c d : arCar A) :
+    arAdd A (arAdd A a b) (arAdd A c d) = arAdd A (arAdd A a c) (arAdd A b d) :=
+  calc
+    arAdd A (arAdd A a b) (arAdd A c d)
+      = arAdd A a (arAdd A b (arAdd A c d)) := AssocRing1.addAssoc A a b (arAdd A c d)
+    _ = arAdd A a (arAdd A (arAdd A b c) d) :=
+        congrArg (arAdd A a) (Eq.symm (AssocRing1.addAssoc A b c d))
+    _ = arAdd A a (arAdd A (arAdd A c b) d) :=
+        congrArg (fun (u : arCar A) => arAdd A a (arAdd A u d)) (AssocRing1.addComm A b c)
+    _ = arAdd A a (arAdd A c (arAdd A b d)) :=
+        congrArg (arAdd A a) (AssocRing1.addAssoc A c b d)
+    _ = arAdd A (arAdd A a c) (arAdd A b d) :=
+        Eq.symm (AssocRing1.addAssoc A a c (arAdd A b d))
+
+theorem f4_rmod_middle_four (R : CommRing1) (M : RMod1 R) (a b c d : rmCar1 R M) :
+    rmAdd1 R M (rmAdd1 R M a b) (rmAdd1 R M c d) =
+      rmAdd1 R M (rmAdd1 R M a c) (rmAdd1 R M b d) :=
+  calc
+    rmAdd1 R M (rmAdd1 R M a b) (rmAdd1 R M c d)
+      = rmAdd1 R M a (rmAdd1 R M b (rmAdd1 R M c d)) := @RMod1.addAssoc R M a b (rmAdd1 R M c d)
+    _ = rmAdd1 R M a (rmAdd1 R M (rmAdd1 R M b c) d) :=
+        congrArg (rmAdd1 R M a) (Eq.symm (@RMod1.addAssoc R M b c d))
+    _ = rmAdd1 R M a (rmAdd1 R M (rmAdd1 R M c b) d) :=
+        congrArg (fun (u : rmCar1 R M) => rmAdd1 R M a (rmAdd1 R M u d)) (@RMod1.addComm R M b c)
+    _ = rmAdd1 R M a (rmAdd1 R M c (rmAdd1 R M b d)) :=
+        congrArg (rmAdd1 R M a) (@RMod1.addAssoc R M c b d)
+    _ = rmAdd1 R M (rmAdd1 R M a c) (rmAdd1 R M b d) :=
+        Eq.symm (@RMod1.addAssoc R M a c (rmAdd1 R M b d))
+
+theorem f4_prod_eq_fst (A B : Type) (u v : Prod A B) (h : u = v) : u.fst = v.fst :=
+  congrArg (fun (p : Prod A B) => p.fst) h
+
+theorem f4_prod_eq_snd (A B : Type) (u v : Prod A B) (h : u = v) : u.snd = v.snd :=
+  congrArg (fun (p : Prod A B) => p.snd) h
+
+-- ============================================================================
+-- 1. `2 × 2` Matrix Ring `M_2(R)` (`Mat2AssocRing1 R`) & Elementary Units `E_{ij}`
+--    (`@[ha "4.8.4.1"]`, `@[stacks "074D"]`, `@[vol1 "chapter-15"]`, `@[vol2 "chapter-8"]`)
+-- ============================================================================
+
+def Mat2Car (R : CommRing1) : Type :=
+  Prod (Prod (crCar R) (crCar R)) (Prod (crCar R) (crCar R))
+
+theorem mat2R_eq
+    (R : CommRing1)
+    (U V : Mat2Car R)
+    (h00 : U.fst.fst = V.fst.fst)
+    (h01 : U.fst.snd = V.fst.snd)
+    (h10 : U.snd.fst = V.snd.fst)
+    (h11 : U.snd.snd = V.snd.snd) :
+    U = V :=
+  alg_prod_eq
+    (Prod (crCar R) (crCar R))
+    (Prod (crCar R) (crCar R))
+    U V
+    (alg_prod_eq (crCar R) (crCar R) U.fst V.fst h00 h01)
+    (alg_prod_eq (crCar R) (crCar R) U.snd V.snd h10 h11)
+
+theorem mat2R_isSet (R : SetCommRing1) : IsSetGrpd (Mat2Car (scrRing R)) :=
+  CategoryTheory.prod_isSet
+    (Prod (scrCar R) (scrCar R))
+    (Prod (scrCar R) (scrCar R))
+    (CategoryTheory.prod_isSet (scrCar R) (scrCar R) (scrSet R) (scrSet R))
+    (CategoryTheory.prod_isSet (scrCar R) (scrCar R) (scrSet R) (scrSet R))
+
+def mat2ZeroR (R : CommRing1) : Mat2Car R :=
+  ((crZero R, crZero R), (crZero R, crZero R))
+
+def mat2OneR (R : CommRing1) : Mat2Car R :=
+  ((crOne R, crZero R), (crZero R, crOne R))
+
+def mat2E11R (R : CommRing1) : Mat2Car R :=
+  ((crOne R, crZero R), (crZero R, crZero R))
+
+def mat2E12R (R : CommRing1) : Mat2Car R :=
+  ((crZero R, crOne R), (crZero R, crZero R))
+
+def mat2E21R (R : CommRing1) : Mat2Car R :=
+  ((crZero R, crZero R), (crOne R, crZero R))
+
+def mat2E22R (R : CommRing1) : Mat2Car R :=
+  ((crZero R, crZero R), (crZero R, crOne R))
+
+def mat2ScalarR (R : CommRing1) (r : crCar R) : Mat2Car R :=
+  ((r, crZero R), (crZero R, r))
+
+def mat2DiagE11R (R : CommRing1) (r : crCar R) : Mat2Car R :=
+  ((r, crZero R), (crZero R, crZero R))
+
+def mat2AddR (R : CommRing1) (X Y : Mat2Car R) : Mat2Car R :=
+  ((crAdd R X.fst.fst Y.fst.fst, crAdd R X.fst.snd Y.fst.snd),
+   (crAdd R X.snd.fst Y.snd.fst, crAdd R X.snd.snd Y.snd.snd))
+
+def mat2NegR (R : CommRing1) (X : Mat2Car R) : Mat2Car R :=
+  ((crNeg R X.fst.fst, crNeg R X.fst.snd),
+   (crNeg R X.snd.fst, crNeg R X.snd.snd))
+
+def mat2SmulR (R : CommRing1) (r : crCar R) (X : Mat2Car R) : Mat2Car R :=
+  ((crMul R r X.fst.fst, crMul R r X.fst.snd),
+   (crMul R r X.snd.fst, crMul R r X.snd.snd))
+
+def mat2MulR (R : CommRing1) (X Y : Mat2Car R) : Mat2Car R :=
+  ((crAdd R (crMul R X.fst.fst Y.fst.fst) (crMul R X.fst.snd Y.snd.fst),
+    crAdd R (crMul R X.fst.fst Y.fst.snd) (crMul R X.fst.snd Y.snd.snd)),
+   (crAdd R (crMul R X.snd.fst Y.fst.fst) (crMul R X.snd.snd Y.snd.fst),
+    crAdd R (crMul R X.snd.fst Y.fst.snd) (crMul R X.snd.snd Y.snd.snd)))
+
+theorem mat2R_entry_assoc
+    (R : CommRing1)
+    (x0 x1 y00 y01 y10 y11 z0 z1 : crCar R) :
+    crAdd R
+      (crMul R (crAdd R (crMul R x0 y00) (crMul R x1 y10)) z0)
+      (crMul R (crAdd R (crMul R x0 y01) (crMul R x1 y11)) z1) =
+    crAdd R
+      (crMul R x0 (crAdd R (crMul R y00 z0) (crMul R y01 z1)))
+      (crMul R x1 (crAdd R (crMul R y10 z0) (crMul R y11 z1))) :=
+  calc
+    crAdd R
+        (crMul R (crAdd R (crMul R x0 y00) (crMul R x1 y10)) z0)
+        (crMul R (crAdd R (crMul R x0 y01) (crMul R x1 y11)) z1)
+      = crAdd R
+          (crAdd R (crMul R (crMul R x0 y00) z0) (crMul R (crMul R x1 y10) z0))
+          (crMul R (crAdd R (crMul R x0 y01) (crMul R x1 y11)) z1) :=
+        congrArg
+          (fun (u : crCar R) => crAdd R u (crMul R (crAdd R (crMul R x0 y01) (crMul R x1 y11)) z1))
+          (AssocRing1.rightDistrib (crRing R) (crMul R x0 y00) (crMul R x1 y10) z0)
+    _ = crAdd R
+          (crAdd R (crMul R (crMul R x0 y00) z0) (crMul R (crMul R x1 y10) z0))
+          (crAdd R (crMul R (crMul R x0 y01) z1) (crMul R (crMul R x1 y11) z1)) :=
+        congrArg
+          (crAdd R (crAdd R (crMul R (crMul R x0 y00) z0) (crMul R (crMul R x1 y10) z0)))
+          (AssocRing1.rightDistrib (crRing R) (crMul R x0 y01) (crMul R x1 y11) z1)
+    _ = crAdd R
+          (crAdd R (crMul R (crMul R x0 y00) z0) (crMul R (crMul R x0 y01) z1))
+          (crAdd R (crMul R (crMul R x1 y10) z0) (crMul R (crMul R x1 y11) z1)) :=
+        f4_ring_middle_four (crRing R)
+          (crMul R (crMul R x0 y00) z0)
+          (crMul R (crMul R x1 y10) z0)
+          (crMul R (crMul R x0 y01) z1)
+          (crMul R (crMul R x1 y11) z1)
+    _ = crAdd R
+          (crAdd R (crMul R x0 (crMul R y00 z0)) (crMul R x0 (crMul R y01 z1)))
+          (crAdd R (crMul R (crMul R x1 y10) z0) (crMul R (crMul R x1 y11) z1)) :=
+        congrArg
+          (fun (u : crCar R) =>
+            crAdd R u (crAdd R (crMul R (crMul R x1 y10) z0) (crMul R (crMul R x1 y11) z1)))
+          (calc
+            crAdd R (crMul R (crMul R x0 y00) z0) (crMul R (crMul R x0 y01) z1)
+              = crAdd R (crMul R x0 (crMul R y00 z0)) (crMul R (crMul R x0 y01) z1) :=
+                congrArg (fun (z : crCar R) => crAdd R z (crMul R (crMul R x0 y01) z1))
+                  (AssocRing1.mulAssoc (crRing R) x0 y00 z0)
+            _ = crAdd R (crMul R x0 (crMul R y00 z0)) (crMul R x0 (crMul R y01 z1)) :=
+                congrArg (crAdd R (crMul R x0 (crMul R y00 z0)))
+                  (AssocRing1.mulAssoc (crRing R) x0 y01 z1))
+    _ = crAdd R
+          (crAdd R (crMul R x0 (crMul R y00 z0)) (crMul R x0 (crMul R y01 z1)))
+          (crAdd R (crMul R x1 (crMul R y10 z0)) (crMul R x1 (crMul R y11 z1))) :=
+        congrArg
+          (crAdd R (crAdd R (crMul R x0 (crMul R y00 z0)) (crMul R x0 (crMul R y01 z1))))
+          (calc
+            crAdd R (crMul R (crMul R x1 y10) z0) (crMul R (crMul R x1 y11) z1)
+              = crAdd R (crMul R x1 (crMul R y10 z0)) (crMul R (crMul R x1 y11) z1) :=
+                congrArg (fun (z : crCar R) => crAdd R z (crMul R (crMul R x1 y11) z1))
+                  (AssocRing1.mulAssoc (crRing R) x1 y10 z0)
+            _ = crAdd R (crMul R x1 (crMul R y10 z0)) (crMul R x1 (crMul R y11 z1)) :=
+                congrArg (crAdd R (crMul R x1 (crMul R y10 z0)))
+                  (AssocRing1.mulAssoc (crRing R) x1 y11 z1))
+    _ = crAdd R
+          (crMul R x0 (crAdd R (crMul R y00 z0) (crMul R y01 z1)))
+          (crAdd R (crMul R x1 (crMul R y10 z0)) (crMul R x1 (crMul R y11 z1))) :=
+        congrArg
+          (fun (u : crCar R) =>
+            crAdd R u (crAdd R (crMul R x1 (crMul R y10 z0)) (crMul R x1 (crMul R y11 z1))))
+          (Eq.symm (AssocRing1.leftDistrib (crRing R) x0 (crMul R y00 z0) (crMul R y01 z1)))
+    _ = crAdd R
+          (crMul R x0 (crAdd R (crMul R y00 z0) (crMul R y01 z1)))
+          (crMul R x1 (crAdd R (crMul R y10 z0) (crMul R y11 z1))) :=
+        congrArg
+          (crAdd R (crMul R x0 (crAdd R (crMul R y00 z0) (crMul R y01 z1))))
+          (Eq.symm (AssocRing1.leftDistrib (crRing R) x1 (crMul R y10 z0) (crMul R y11 z1)))
+
+theorem mat2R_entry_leftDistrib
+    (R : CommRing1)
+    (a0 a1 b0 c0 b1 c1 : crCar R) :
+    crAdd R (crMul R a0 (crAdd R b0 c0)) (crMul R a1 (crAdd R b1 c1)) =
+      crAdd R (crAdd R (crMul R a0 b0) (crMul R a1 b1))
+              (crAdd R (crMul R a0 c0) (crMul R a1 c1)) :=
+  calc
+    crAdd R (crMul R a0 (crAdd R b0 c0)) (crMul R a1 (crAdd R b1 c1))
+      = crAdd R (crAdd R (crMul R a0 b0) (crMul R a0 c0)) (crMul R a1 (crAdd R b1 c1)) :=
+        congrArg (fun (u : crCar R) => crAdd R u (crMul R a1 (crAdd R b1 c1)))
+          (AssocRing1.leftDistrib (crRing R) a0 b0 c0)
+    _ = crAdd R (crAdd R (crMul R a0 b0) (crMul R a0 c0)) (crAdd R (crMul R a1 b1) (crMul R a1 c1)) :=
+        congrArg (crAdd R (crAdd R (crMul R a0 b0) (crMul R a0 c0)))
+          (AssocRing1.leftDistrib (crRing R) a1 b1 c1)
+    _ = crAdd R (crAdd R (crMul R a0 b0) (crMul R a1 b1)) (crAdd R (crMul R a0 c0) (crMul R a1 c1)) :=
+        f4_ring_middle_four (crRing R) (crMul R a0 b0) (crMul R a0 c0) (crMul R a1 b1) (crMul R a1 c1)
+
+theorem mat2R_entry_rightDistrib
+    (R : CommRing1)
+    (a0 b0 a1 b1 c0 c1 : crCar R) :
+    crAdd R (crMul R (crAdd R a0 b0) c0) (crMul R (crAdd R a1 b1) c1) =
+      crAdd R (crAdd R (crMul R a0 c0) (crMul R a1 c1))
+              (crAdd R (crMul R b0 c0) (crMul R b1 c1)) :=
+  calc
+    crAdd R (crMul R (crAdd R a0 b0) c0) (crMul R (crAdd R a1 b1) c1)
+      = crAdd R (crAdd R (crMul R a0 c0) (crMul R b0 c0)) (crMul R (crAdd R a1 b1) c1) :=
+        congrArg (fun (u : crCar R) => crAdd R u (crMul R (crAdd R a1 b1) c1))
+          (AssocRing1.rightDistrib (crRing R) a0 b0 c0)
+    _ = crAdd R (crAdd R (crMul R a0 c0) (crMul R b0 c0)) (crAdd R (crMul R a1 c1) (crMul R b1 c1)) :=
+        congrArg (crAdd R (crAdd R (crMul R a0 c0) (crMul R b0 c0)))
+          (AssocRing1.rightDistrib (crRing R) a1 b1 c1)
+    _ = crAdd R (crAdd R (crMul R a0 c0) (crMul R a1 c1)) (crAdd R (crMul R b0 c0) (crMul R b1 c1)) :=
+        f4_ring_middle_four (crRing R) (crMul R a0 c0) (crMul R b0 c0) (crMul R a1 c1) (crMul R b1 c1)
+
+theorem mat2R_one_zero_entry (R : CommRing1) (x y : crCar R) :
+    crAdd R (crMul R (crOne R) x) (crMul R (crZero R) y) = x :=
+  calc
+    crAdd R (crMul R (crOne R) x) (crMul R (crZero R) y)
+      = crAdd R x (crMul R (crZero R) y) :=
+        congrArg (fun (u : crCar R) => crAdd R u (crMul R (crZero R) y))
+          (AssocRing1.oneMul (crRing R) x)
+    _ = crAdd R x (crZero R) := congrArg (crAdd R x) (ring_zeroMul R y)
+    _ = x := AssocRing1.addZero (crRing R) x
+
+theorem mat2R_zero_one_entry (R : CommRing1) (x y : crCar R) :
+    crAdd R (crMul R (crZero R) x) (crMul R (crOne R) y) = y :=
+  calc
+    crAdd R (crMul R (crZero R) x) (crMul R (crOne R) y)
+      = crAdd R (crZero R) (crMul R (crOne R) y) :=
+        congrArg (fun (u : crCar R) => crAdd R u (crMul R (crOne R) y)) (ring_zeroMul R x)
+    _ = crMul R (crOne R) y := AssocRing1.zeroAdd (crRing R) (crMul R (crOne R) y)
+    _ = y := AssocRing1.oneMul (crRing R) y
+
+theorem mat2R_right_one_zero_entry (R : CommRing1) (x y : crCar R) :
+    crAdd R (crMul R x (crOne R)) (crMul R y (crZero R)) = x :=
+  calc
+    crAdd R (crMul R x (crOne R)) (crMul R y (crZero R))
+      = crAdd R x (crMul R y (crZero R)) :=
+        congrArg (fun (u : crCar R) => crAdd R u (crMul R y (crZero R)))
+          (AssocRing1.mulOne (crRing R) x)
+    _ = crAdd R x (crZero R) := congrArg (crAdd R x) (ring_mulZero (crRing R) y)
+    _ = x := AssocRing1.addZero (crRing R) x
+
+theorem mat2R_right_zero_one_entry (R : CommRing1) (x y : crCar R) :
+    crAdd R (crMul R x (crZero R)) (crMul R y (crOne R)) = y :=
+  calc
+    crAdd R (crMul R x (crZero R)) (crMul R y (crOne R))
+      = crAdd R (crZero R) (crMul R y (crOne R)) :=
+        congrArg (fun (u : crCar R) => crAdd R u (crMul R y (crOne R)))
+          (ring_mulZero (crRing R) x)
+    _ = crMul R y (crOne R) := AssocRing1.zeroAdd (crRing R) (crMul R y (crOne R))
+    _ = y := AssocRing1.mulOne (crRing R) y
+
+/-- **`2 × 2` Matrix Associative Ring `Mat2AssocRing1 R` (`M_2(R)` over ANY `CommRing1 R`, `0` axioms!)**! -/
+@[ha "4.8.4.1", sga "4.IV.4", stacks "074D", mathlib "Data.Matrix.Basic", vol1 "chapter-15", vol2 "chapter-8", tag "EN_HA_F4_01" "2x2 Matrix Associative Ring M_2(R) and Elementary Matrix Units"]
+def Mat2AssocRing1 (R : CommRing1) : AssocRing1 :=
+  AssocRing1.mk
+    (Mat2Car R)
+    (mat2ZeroR R)
+    (mat2OneR R)
+    (mat2AddR R)
+    (mat2NegR R)
+    (mat2MulR R)
+    (fun X Y Z =>
+      mat2R_eq R (mat2AddR R (mat2AddR R X Y) Z) (mat2AddR R X (mat2AddR R Y Z))
+        (AssocRing1.addAssoc (crRing R) X.fst.fst Y.fst.fst Z.fst.fst)
+        (AssocRing1.addAssoc (crRing R) X.fst.snd Y.fst.snd Z.fst.snd)
+        (AssocRing1.addAssoc (crRing R) X.snd.fst Y.snd.fst Z.snd.fst)
+        (AssocRing1.addAssoc (crRing R) X.snd.snd Y.snd.snd Z.snd.snd))
+    (fun X Y =>
+      mat2R_eq R (mat2AddR R X Y) (mat2AddR R Y X)
+        (AssocRing1.addComm (crRing R) X.fst.fst Y.fst.fst)
+        (AssocRing1.addComm (crRing R) X.fst.snd Y.fst.snd)
+        (AssocRing1.addComm (crRing R) X.snd.fst Y.snd.fst)
+        (AssocRing1.addComm (crRing R) X.snd.snd Y.snd.snd))
+    (fun X =>
+      mat2R_eq R (mat2AddR R (mat2ZeroR R) X) X
+        (AssocRing1.zeroAdd (crRing R) X.fst.fst)
+        (AssocRing1.zeroAdd (crRing R) X.fst.snd)
+        (AssocRing1.zeroAdd (crRing R) X.snd.fst)
+        (AssocRing1.zeroAdd (crRing R) X.snd.snd))
+    (fun X =>
+      mat2R_eq R (mat2AddR R X (mat2ZeroR R)) X
+        (AssocRing1.addZero (crRing R) X.fst.fst)
+        (AssocRing1.addZero (crRing R) X.fst.snd)
+        (AssocRing1.addZero (crRing R) X.snd.fst)
+        (AssocRing1.addZero (crRing R) X.snd.snd))
+    (fun X =>
+      mat2R_eq R (mat2AddR R (mat2NegR R X) X) (mat2ZeroR R)
+        (AssocRing1.addLeftNeg (crRing R) X.fst.fst)
+        (AssocRing1.addLeftNeg (crRing R) X.fst.snd)
+        (AssocRing1.addLeftNeg (crRing R) X.snd.fst)
+        (AssocRing1.addLeftNeg (crRing R) X.snd.snd))
+    (fun X Y Z =>
+      mat2R_eq R (mat2MulR R (mat2MulR R X Y) Z) (mat2MulR R X (mat2MulR R Y Z))
+        (mat2R_entry_assoc R X.fst.fst X.fst.snd Y.fst.fst Y.fst.snd Y.snd.fst Y.snd.snd Z.fst.fst Z.snd.fst)
+        (mat2R_entry_assoc R X.fst.fst X.fst.snd Y.fst.fst Y.fst.snd Y.snd.fst Y.snd.snd Z.fst.snd Z.snd.snd)
+        (mat2R_entry_assoc R X.snd.fst X.snd.snd Y.fst.fst Y.fst.snd Y.snd.fst Y.snd.snd Z.fst.fst Z.snd.fst)
+        (mat2R_entry_assoc R X.snd.fst X.snd.snd Y.fst.fst Y.fst.snd Y.snd.fst Y.snd.snd Z.fst.snd Z.snd.snd))
+    (fun X =>
+      mat2R_eq R (mat2MulR R (mat2OneR R) X) X
+        (mat2R_one_zero_entry R X.fst.fst X.snd.fst)
+        (mat2R_one_zero_entry R X.fst.snd X.snd.snd)
+        (mat2R_zero_one_entry R X.fst.fst X.snd.fst)
+        (mat2R_zero_one_entry R X.fst.snd X.snd.snd))
+    (fun X =>
+      mat2R_eq R (mat2MulR R X (mat2OneR R)) X
+        (mat2R_right_one_zero_entry R X.fst.fst X.fst.snd)
+        (mat2R_right_zero_one_entry R X.fst.fst X.fst.snd)
+        (mat2R_right_one_zero_entry R X.snd.fst X.snd.snd)
+        (mat2R_right_zero_one_entry R X.snd.fst X.snd.snd))
+    (fun X Y Z =>
+      mat2R_eq R (mat2MulR R X (mat2AddR R Y Z)) (mat2AddR R (mat2MulR R X Y) (mat2MulR R X Z))
+        (mat2R_entry_leftDistrib R X.fst.fst X.fst.snd Y.fst.fst Z.fst.fst Y.snd.fst Z.snd.fst)
+        (mat2R_entry_leftDistrib R X.fst.fst X.fst.snd Y.fst.snd Z.fst.snd Y.snd.snd Z.snd.snd)
+        (mat2R_entry_leftDistrib R X.snd.fst X.snd.snd Y.fst.fst Z.fst.fst Y.snd.fst Z.snd.fst)
+        (mat2R_entry_leftDistrib R X.snd.fst X.snd.snd Y.fst.snd Z.fst.snd Y.snd.snd Z.snd.snd))
+    (fun X Y Z =>
+      mat2R_eq R (mat2MulR R (mat2AddR R X Y) Z) (mat2AddR R (mat2MulR R X Z) (mat2MulR R Y Z))
+        (mat2R_entry_rightDistrib R X.fst.fst Y.fst.fst X.fst.snd Y.fst.snd Z.fst.fst Z.snd.fst)
+        (mat2R_entry_rightDistrib R X.fst.fst Y.fst.fst X.fst.snd Y.fst.snd Z.fst.snd Z.snd.snd)
+        (mat2R_entry_rightDistrib R X.snd.fst Y.snd.fst X.snd.snd Y.snd.snd Z.fst.fst Z.snd.fst)
+        (mat2R_entry_rightDistrib R X.snd.fst Y.snd.fst X.snd.snd Y.snd.snd Z.fst.snd Z.snd.snd))
+
+/-- Underlying `R`-module `Mat2RMod1 R` (`M_2(R) ≃ R^4` as an `R`-module). -/
+def Mat2RMod1 (R : CommRing1) : RMod1 R :=
+  @RMod1.mk R
+    (Mat2Car R)
+    (mat2ZeroR R)
+    (mat2AddR R)
+    (mat2NegR R)
+    (mat2SmulR R)
+    (AssocRing1.addAssoc (Mat2AssocRing1 R))
+    (AssocRing1.addComm (Mat2AssocRing1 R))
+    (AssocRing1.zeroAdd (Mat2AssocRing1 R))
+    (AssocRing1.addZero (Mat2AssocRing1 R))
+    (AssocRing1.addLeftNeg (Mat2AssocRing1 R))
+    (fun X =>
+      mat2R_eq R (mat2SmulR R (crOne R) X) X
+        (AssocRing1.oneMul (crRing R) X.fst.fst)
+        (AssocRing1.oneMul (crRing R) X.fst.snd)
+        (AssocRing1.oneMul (crRing R) X.snd.fst)
+        (AssocRing1.oneMul (crRing R) X.snd.snd))
+    (fun r s X =>
+      mat2R_eq R (mat2SmulR R (crMul R r s) X) (mat2SmulR R r (mat2SmulR R s X))
+        (AssocRing1.mulAssoc (crRing R) r s X.fst.fst)
+        (AssocRing1.mulAssoc (crRing R) r s X.fst.snd)
+        (AssocRing1.mulAssoc (crRing R) r s X.snd.fst)
+        (AssocRing1.mulAssoc (crRing R) r s X.snd.snd))
+    (fun r =>
+      mat2R_eq R (mat2SmulR R r (mat2ZeroR R)) (mat2ZeroR R)
+        (ring_mulZero (crRing R) r)
+        (ring_mulZero (crRing R) r)
+        (ring_mulZero (crRing R) r)
+        (ring_mulZero (crRing R) r))
+    (fun X =>
+      mat2R_eq R (mat2SmulR R (crZero R) X) (mat2ZeroR R)
+        (ring_zeroMul R X.fst.fst)
+        (ring_zeroMul R X.fst.snd)
+        (ring_zeroMul R X.snd.fst)
+        (ring_zeroMul R X.snd.snd))
+    (fun r X Y =>
+      mat2R_eq R (mat2SmulR R r (mat2AddR R X Y)) (mat2AddR R (mat2SmulR R r X) (mat2SmulR R r Y))
+        (AssocRing1.leftDistrib (crRing R) r X.fst.fst Y.fst.fst)
+        (AssocRing1.leftDistrib (crRing R) r X.fst.snd Y.fst.snd)
+        (AssocRing1.leftDistrib (crRing R) r X.snd.fst Y.snd.fst)
+        (AssocRing1.leftDistrib (crRing R) r X.snd.snd Y.snd.snd))
+    (fun r s X =>
+      mat2R_eq R (mat2SmulR R (crAdd R r s) X) (mat2AddR R (mat2SmulR R r X) (mat2SmulR R s X))
+        (AssocRing1.rightDistrib (crRing R) r s X.fst.fst)
+        (AssocRing1.rightDistrib (crRing R) r s X.fst.snd)
+        (AssocRing1.rightDistrib (crRing R) r s X.snd.fst)
+        (AssocRing1.rightDistrib (crRing R) r s X.snd.snd))
+
+-- Elementary matrix unit multiplication table (`E_{ij} * E_{kl} = δ_{jk} E_{il}`):
+theorem mat2R_zero_zero_entry (R : CommRing1) {x y : crCar R} :
+    crAdd R (crMul R (crZero R) x) (crMul R (crZero R) y) = crZero R :=
+  calc
+    crAdd R (crMul R (crZero R) x) (crMul R (crZero R) y)
+      = crAdd R (crZero R) (crMul R (crZero R) y) :=
+        congrArg (fun (u : crCar R) => crAdd R u (crMul R (crZero R) y))
+          (ring_zeroMul R x)
+    _ = crMul R (crZero R) y := AssocRing1.zeroAdd (crRing R) (crMul R (crZero R) y)
+    _ = crZero R := ring_zeroMul R y
+
+theorem mat2R_E11_E11 (R : CommRing1) :
+    mat2MulR R (mat2E11R R) (mat2E11R R) = mat2E11R R :=
+  mat2R_eq R (mat2MulR R (mat2E11R R) (mat2E11R R)) (mat2E11R R)
+    (mat2R_one_zero_entry R (crOne R) (crZero R))
+    (mat2R_one_zero_entry R (crZero R) (crZero R))
+    (mat2R_zero_zero_entry R)
+    (mat2R_zero_zero_entry R)
+
+theorem mat2R_E11_E12 (R : CommRing1) :
+    mat2MulR R (mat2E11R R) (mat2E12R R) = mat2E12R R :=
+  mat2R_eq R (mat2MulR R (mat2E11R R) (mat2E12R R)) (mat2E12R R)
+    (mat2R_one_zero_entry R (crZero R) (crZero R))
+    (mat2R_one_zero_entry R (crOne R) (crZero R))
+    (mat2R_zero_zero_entry R)
+    (mat2R_zero_zero_entry R)
+
+theorem mat2R_E12_E11 (R : CommRing1) :
+    mat2MulR R (mat2E12R R) (mat2E11R R) = mat2ZeroR R :=
+  mat2R_eq R (mat2MulR R (mat2E12R R) (mat2E11R R)) (mat2ZeroR R)
+    (mat2R_zero_one_entry R (crOne R) (crZero R))
+    (mat2R_zero_one_entry R (crZero R) (crZero R))
+    (mat2R_zero_zero_entry R)
+    (mat2R_zero_zero_entry R)
+
+theorem mat2R_E11_E21 (R : CommRing1) :
+    mat2MulR R (mat2E11R R) (mat2E21R R) = mat2ZeroR R :=
+  mat2R_eq R (mat2MulR R (mat2E11R R) (mat2E21R R)) (mat2ZeroR R)
+    (mat2R_one_zero_entry R (crZero R) (crOne R))
+    (mat2R_one_zero_entry R (crZero R) (crZero R))
+    (mat2R_zero_zero_entry R)
+    (mat2R_zero_zero_entry R)
+
+theorem mat2R_E12_E21 (R : CommRing1) :
+    mat2MulR R (mat2E12R R) (mat2E21R R) = mat2E11R R :=
+  mat2R_eq R (mat2MulR R (mat2E12R R) (mat2E21R R)) (mat2E11R R)
+    (mat2R_zero_one_entry R (crZero R) (crOne R))
+    (mat2R_zero_one_entry R (crZero R) (crZero R))
+    (mat2R_zero_zero_entry R)
+    (mat2R_zero_zero_entry R)
+
+theorem mat2R_E21_E12 (R : CommRing1) :
+    mat2MulR R (mat2E21R R) (mat2E12R R) = mat2E22R R :=
+  mat2R_eq R (mat2MulR R (mat2E21R R) (mat2E12R R)) (mat2E22R R)
+    (mat2R_zero_zero_entry R)
+    (mat2R_zero_zero_entry R)
+    (mat2R_one_zero_entry R (crZero R) (crZero R))
+    (mat2R_one_zero_entry R (crOne R) (crZero R))
+
+theorem mat2R_E11_add_E22 (R : CommRing1) :
+    mat2AddR R (mat2E11R R) (mat2E22R R) = mat2OneR R :=
+  mat2R_eq R (mat2AddR R (mat2E11R R) (mat2E22R R)) (mat2OneR R)
+    (AssocRing1.addZero (crRing R) (crOne R))
+    (AssocRing1.zeroAdd (crRing R) (crZero R))
+    (AssocRing1.zeroAdd (crRing R) (crZero R))
+    (AssocRing1.zeroAdd (crRing R) (crOne R))
+
+-- ============================================================================
+-- 2. Left `M_2(R)`-Modules `Mat2Mod1 R` & Constructive Morita Equivalence
+--    `Mod_R ≃ Mod_{M_2(R)}` (`@[ha "4.8.4.1"]`, `@[stacks "074D"]`)
+-- ============================================================================
+
+/-- Left `M_2(R)`-module (`Mat2Mod1 R`, compatible with its underlying `R`-module `baseMod`). -/
+@[ha "4.8.4.1", stacks "074D", mathlib "RingTheory.Morita.Basic", vol1 "chapter-15", vol2 "chapter-8", tag "EN_HA_F4_02" "Constructive Morita Equivalence Mod_R ≃ Mod_{M_2(R)} via Progenerators"]
+structure Mat2Mod1 (R : CommRing1) where
+  baseMod : RMod1 R
+  matAct : Mat2Car R -> rmCar1 R baseMod -> rmCar1 R baseMod
+  actOne : forall (n : rmCar1 R baseMod), matAct (mat2OneR R) n = n
+  actMul : forall (X Y : Mat2Car R) (n : rmCar1 R baseMod), matAct (mat2MulR R X Y) n = matAct X (matAct Y n)
+  actAddMat :
+    forall (X Y : Mat2Car R) (n : rmCar1 R baseMod),
+      matAct (mat2AddR R X Y) n = rmAdd1 R baseMod (matAct X n) (matAct Y n)
+  actAddVec :
+    forall (X : Mat2Car R) (n1 n2 : rmCar1 R baseMod),
+      matAct X (rmAdd1 R baseMod n1 n2) = rmAdd1 R baseMod (matAct X n1) (matAct X n2)
+  actScalar :
+    forall (r : crCar R) (n : rmCar1 R baseMod),
+      matAct (mat2ScalarR R r) n = rmSmul1 R baseMod r n
+
+def mmMod (R : CommRing1) (N : Mat2Mod1 R) : RMod1 R := @Mat2Mod1.baseMod R N
+def mmCar (R : CommRing1) (N : Mat2Mod1 R) : Type := rmCar1 R (mmMod R N)
+def mmAct (R : CommRing1) (N : Mat2Mod1 R) : Mat2Car R -> mmCar R N -> mmCar R N := @Mat2Mod1.matAct R N
+
+theorem mmAct_zeroMat (R : CommRing1) (N : Mat2Mod1 R) (n : mmCar R N) :
+    mmAct R N (mat2ZeroR R) n = rmZero1 R (mmMod R N) :=
+  calc
+    mmAct R N (mat2ZeroR R) n
+      = mmAct R N (mat2ScalarR R (crZero R)) n := rfl
+    _ = rmSmul1 R (mmMod R N) (crZero R) n := @Mat2Mod1.actScalar R N (crZero R) n
+    _ = rmZero1 R (mmMod R N) := @RMod1.zeroSmul R (mmMod R N) n
+
+theorem mmAct_zeroVec (R : CommRing1) (N : Mat2Mod1 R) (X : Mat2Car R) :
+    mmAct R N X (rmZero1 R (mmMod R N)) = rmZero1 R (mmMod R N) :=
+  calc
+    mmAct R N X (rmZero1 R (mmMod R N))
+      = mmAct R N X (mmAct R N (mat2ZeroR R) (rmZero1 R (mmMod R N))) :=
+        congrArg (mmAct R N X) (Eq.symm (mmAct_zeroMat R N (rmZero1 R (mmMod R N))))
+    _ = mmAct R N (mat2MulR R X (mat2ZeroR R)) (rmZero1 R (mmMod R N)) :=
+        Eq.symm (@Mat2Mod1.actMul R N X (mat2ZeroR R) (rmZero1 R (mmMod R N)))
+    _ = mmAct R N (mat2ZeroR R) (rmZero1 R (mmMod R N)) :=
+        congrArg (fun (Z : Mat2Car R) => mmAct R N Z (rmZero1 R (mmMod R N)))
+          (ring_mulZero (Mat2AssocRing1 R) X)
+    _ = rmZero1 R (mmMod R N) := mmAct_zeroMat R N (rmZero1 R (mmMod R N))
+
+/-- Morphisms of left `M_2(R)`-modules (`Mat2ModHom1 R N1 N2`). -/
+def Mat2ModHom1 (R : CommRing1) (N1 N2 : Mat2Mod1 R) : Type :=
+  Sigma (h : RModHom1 R (mmMod R N1) (mmMod R N2)),
+    forall (X : Mat2Car R) (n : mmCar R N1),
+      h.fst (mmAct R N1 X n) = mmAct R N2 X (h.fst n)
+
+theorem mat2ModHom1_ext
+    (R : CommRing1)
+    (N1 N2 : Mat2Mod1 R)
+    (hSet2 : IsSetGrpd (mmCar R N2))
+    (u v : Mat2ModHom1 R N1 N2)
+    (hEq : forall (n : mmCar R N1), u.fst.fst n = v.fst.fst n) :
+    u = v :=
+  alg_sigma_prop_ext
+    (RModHom1 R (mmMod R N1) (mmMod R N2))
+    (fun (h : RModHom1 R (mmMod R N1) (mmMod R N2)) =>
+      forall (X : Mat2Car R) (n : mmCar R N1), h.fst (mmAct R N1 X n) = mmAct R N2 X (h.fst n))
+    (fun (h : RModHom1 R (mmMod R N1) (mmMod R N2)) =>
+      alg_pi_isProp (Mat2Car R)
+        (fun (X : Mat2Car R) => forall (n : mmCar R N1), h.fst (mmAct R N1 X n) = mmAct R N2 X (h.fst n))
+        (fun (X : Mat2Car R) =>
+          alg_pi_isProp (mmCar R N1)
+            (fun (n : mmCar R N1) => h.fst (mmAct R N1 X n) = mmAct R N2 X (h.fst n))
+            (fun (n : mmCar R N1) => hSet2 (h.fst (mmAct R N1 X n)) (mmAct R N2 X (h.fst n)))))
+    u v
+    (rmodHom1_ext R (mmMod R N1) (mmMod R N2) hSet2 u.fst v.fst hEq)
+
+/-- Column vector module `M ⊕ M` (`Col2RMod1 R M`) for `P ⊗_R M = R^2 ⊗_R M`. -/
+def Col2RMod1 (R : CommRing1) (M : RMod1 R) : RMod1 R :=
+  @RMod1.mk R
+    (Prod (rmCar1 R M) (rmCar1 R M))
+    (rmZero1 R M, rmZero1 R M)
+    (fun u v => (rmAdd1 R M u.fst v.fst, rmAdd1 R M u.snd v.snd))
+    (fun u => (@RMod1.neg R M u.fst, @RMod1.neg R M u.snd))
+    (fun r u => (rmSmul1 R M r u.fst, rmSmul1 R M r u.snd))
+    (fun u v w =>
+      alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+        (rmAdd1 R M (rmAdd1 R M u.fst v.fst) w.fst, rmAdd1 R M (rmAdd1 R M u.snd v.snd) w.snd)
+        (rmAdd1 R M u.fst (rmAdd1 R M v.fst w.fst), rmAdd1 R M u.snd (rmAdd1 R M v.snd w.snd))
+        (@RMod1.addAssoc R M u.fst v.fst w.fst)
+        (@RMod1.addAssoc R M u.snd v.snd w.snd))
+    (fun u v =>
+      alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+        (rmAdd1 R M u.fst v.fst, rmAdd1 R M u.snd v.snd)
+        (rmAdd1 R M v.fst u.fst, rmAdd1 R M v.snd u.snd)
+        (@RMod1.addComm R M u.fst v.fst)
+        (@RMod1.addComm R M u.snd v.snd))
+    (fun u =>
+      alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+        (rmAdd1 R M (rmZero1 R M) u.fst, rmAdd1 R M (rmZero1 R M) u.snd)
+        u
+        (@RMod1.zeroAdd R M u.fst)
+        (@RMod1.zeroAdd R M u.snd))
+    (fun u =>
+      alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+        (rmAdd1 R M u.fst (rmZero1 R M), rmAdd1 R M u.snd (rmZero1 R M))
+        u
+        (@RMod1.addZero R M u.fst)
+        (@RMod1.addZero R M u.snd))
+    (fun u =>
+      alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+        (rmAdd1 R M (@RMod1.neg R M u.fst) u.fst, rmAdd1 R M (@RMod1.neg R M u.snd) u.snd)
+        (rmZero1 R M, rmZero1 R M)
+        (@RMod1.addLeftNeg R M u.fst)
+        (@RMod1.addLeftNeg R M u.snd))
+    (fun u =>
+      alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+        (rmSmul1 R M (crOne R) u.fst, rmSmul1 R M (crOne R) u.snd)
+        u
+        (@RMod1.oneSmul R M u.fst)
+        (@RMod1.oneSmul R M u.snd))
+    (fun r s u =>
+      alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+        (rmSmul1 R M (crMul R r s) u.fst, rmSmul1 R M (crMul R r s) u.snd)
+        (rmSmul1 R M r (rmSmul1 R M s u.fst), rmSmul1 R M r (rmSmul1 R M s u.snd))
+        (@RMod1.mulSmul R M r s u.fst)
+        (@RMod1.mulSmul R M r s u.snd))
+    (fun r =>
+      alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+        (rmSmul1 R M r (rmZero1 R M), rmSmul1 R M r (rmZero1 R M))
+        (rmZero1 R M, rmZero1 R M)
+        (@RMod1.smulZero R M r)
+        (@RMod1.smulZero R M r))
+    (fun u =>
+      alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+        (rmSmul1 R M (crZero R) u.fst, rmSmul1 R M (crZero R) u.snd)
+        (rmZero1 R M, rmZero1 R M)
+        (@RMod1.zeroSmul R M u.fst)
+        (@RMod1.zeroSmul R M u.snd))
+    (fun r u v =>
+      alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+        (rmSmul1 R M r (rmAdd1 R M u.fst v.fst), rmSmul1 R M r (rmAdd1 R M u.snd v.snd))
+        (rmAdd1 R M (rmSmul1 R M r u.fst) (rmSmul1 R M r v.fst),
+         rmAdd1 R M (rmSmul1 R M r u.snd) (rmSmul1 R M r v.snd))
+        (@RMod1.smulAdd R M r u.fst v.fst)
+        (@RMod1.smulAdd R M r u.snd v.snd))
+    (fun r s u =>
+      alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+        (rmSmul1 R M (crAdd R r s) u.fst, rmSmul1 R M (crAdd R r s) u.snd)
+        (rmAdd1 R M (rmSmul1 R M r u.fst) (rmSmul1 R M s u.fst),
+         rmAdd1 R M (rmSmul1 R M r u.snd) (rmSmul1 R M s u.snd))
+        (@RMod1.addSmul R M r s u.fst)
+        (@RMod1.addSmul R M r s u.snd))
+
+def col2MatAct (R : CommRing1) (M : RMod1 R) (X : Mat2Car R) (v : Prod (rmCar1 R M) (rmCar1 R M)) :
+    Prod (rmCar1 R M) (rmCar1 R M) :=
+  (rmAdd1 R M (rmSmul1 R M X.fst.fst v.fst) (rmSmul1 R M X.fst.snd v.snd),
+   rmAdd1 R M (rmSmul1 R M X.snd.fst v.fst) (rmSmul1 R M X.snd.snd v.snd))
+
+theorem col2_actMul_row
+    (R : CommRing1)
+    (M : RMod1 R)
+    (x0 x1 y00 y01 y10 y11 : crCar R)
+    (m0 m1 : rmCar1 R M) :
+    rmAdd1 R M
+      (rmSmul1 R M (crAdd R (crMul R x0 y00) (crMul R x1 y10)) m0)
+      (rmSmul1 R M (crAdd R (crMul R x0 y01) (crMul R x1 y11)) m1) =
+    rmAdd1 R M
+      (rmSmul1 R M x0 (rmAdd1 R M (rmSmul1 R M y00 m0) (rmSmul1 R M y01 m1)))
+      (rmSmul1 R M x1 (rmAdd1 R M (rmSmul1 R M y10 m0) (rmSmul1 R M y11 m1))) :=
+  calc
+    rmAdd1 R M
+        (rmSmul1 R M (crAdd R (crMul R x0 y00) (crMul R x1 y10)) m0)
+        (rmSmul1 R M (crAdd R (crMul R x0 y01) (crMul R x1 y11)) m1)
+      = rmAdd1 R M
+          (rmAdd1 R M (rmSmul1 R M (crMul R x0 y00) m0) (rmSmul1 R M (crMul R x1 y10) m0))
+          (rmSmul1 R M (crAdd R (crMul R x0 y01) (crMul R x1 y11)) m1) :=
+        congrArg
+          (fun (u : rmCar1 R M) =>
+            rmAdd1 R M u (rmSmul1 R M (crAdd R (crMul R x0 y01) (crMul R x1 y11)) m1))
+          (@RMod1.addSmul R M (crMul R x0 y00) (crMul R x1 y10) m0)
+    _ = rmAdd1 R M
+          (rmAdd1 R M (rmSmul1 R M (crMul R x0 y00) m0) (rmSmul1 R M (crMul R x1 y10) m0))
+          (rmAdd1 R M (rmSmul1 R M (crMul R x0 y01) m1) (rmSmul1 R M (crMul R x1 y11) m1)) :=
+        congrArg (rmAdd1 R M (rmAdd1 R M (rmSmul1 R M (crMul R x0 y00) m0) (rmSmul1 R M (crMul R x1 y10) m0)))
+          (@RMod1.addSmul R M (crMul R x0 y01) (crMul R x1 y11) m1)
+    _ = rmAdd1 R M
+          (rmAdd1 R M (rmSmul1 R M (crMul R x0 y00) m0) (rmSmul1 R M (crMul R x0 y01) m1))
+          (rmAdd1 R M (rmSmul1 R M (crMul R x1 y10) m0) (rmSmul1 R M (crMul R x1 y11) m1)) :=
+        f4_rmod_middle_four R M
+          (rmSmul1 R M (crMul R x0 y00) m0)
+          (rmSmul1 R M (crMul R x1 y10) m0)
+          (rmSmul1 R M (crMul R x0 y01) m1)
+          (rmSmul1 R M (crMul R x1 y11) m1)
+    _ = rmAdd1 R M
+          (rmAdd1 R M (rmSmul1 R M x0 (rmSmul1 R M y00 m0)) (rmSmul1 R M x0 (rmSmul1 R M y01 m1)))
+          (rmAdd1 R M (rmSmul1 R M (crMul R x1 y10) m0) (rmSmul1 R M (crMul R x1 y11) m1)) :=
+        congrArg
+          (fun (u : rmCar1 R M) =>
+            rmAdd1 R M u (rmAdd1 R M (rmSmul1 R M (crMul R x1 y10) m0) (rmSmul1 R M (crMul R x1 y11) m1)))
+          (calc
+            rmAdd1 R M (rmSmul1 R M (crMul R x0 y00) m0) (rmSmul1 R M (crMul R x0 y01) m1)
+              = rmAdd1 R M (rmSmul1 R M x0 (rmSmul1 R M y00 m0)) (rmSmul1 R M (crMul R x0 y01) m1) :=
+                congrArg (fun (z : rmCar1 R M) => rmAdd1 R M z (rmSmul1 R M (crMul R x0 y01) m1))
+                  (@RMod1.mulSmul R M x0 y00 m0)
+            _ = rmAdd1 R M (rmSmul1 R M x0 (rmSmul1 R M y00 m0)) (rmSmul1 R M x0 (rmSmul1 R M y01 m1)) :=
+                congrArg (rmAdd1 R M (rmSmul1 R M x0 (rmSmul1 R M y00 m0)))
+                  (@RMod1.mulSmul R M x0 y01 m1))
+    _ = rmAdd1 R M
+          (rmAdd1 R M (rmSmul1 R M x0 (rmSmul1 R M y00 m0)) (rmSmul1 R M x0 (rmSmul1 R M y01 m1)))
+          (rmAdd1 R M (rmSmul1 R M x1 (rmSmul1 R M y10 m0)) (rmSmul1 R M x1 (rmSmul1 R M y11 m1))) :=
+        congrArg
+          (rmAdd1 R M (rmAdd1 R M (rmSmul1 R M x0 (rmSmul1 R M y00 m0)) (rmSmul1 R M x0 (rmSmul1 R M y01 m1))))
+          (calc
+            rmAdd1 R M (rmSmul1 R M (crMul R x1 y10) m0) (rmSmul1 R M (crMul R x1 y11) m1)
+              = rmAdd1 R M (rmSmul1 R M x1 (rmSmul1 R M y10 m0)) (rmSmul1 R M (crMul R x1 y11) m1) :=
+                congrArg (fun (z : rmCar1 R M) => rmAdd1 R M z (rmSmul1 R M (crMul R x1 y11) m1))
+                  (@RMod1.mulSmul R M x1 y10 m0)
+            _ = rmAdd1 R M (rmSmul1 R M x1 (rmSmul1 R M y10 m0)) (rmSmul1 R M x1 (rmSmul1 R M y11 m1)) :=
+                congrArg (rmAdd1 R M (rmSmul1 R M x1 (rmSmul1 R M y10 m0)))
+                  (@RMod1.mulSmul R M x1 y11 m1))
+    _ = rmAdd1 R M
+          (rmSmul1 R M x0 (rmAdd1 R M (rmSmul1 R M y00 m0) (rmSmul1 R M y01 m1)))
+          (rmAdd1 R M (rmSmul1 R M x1 (rmSmul1 R M y10 m0)) (rmSmul1 R M x1 (rmSmul1 R M y11 m1))) :=
+        congrArg
+          (fun (u : rmCar1 R M) =>
+            rmAdd1 R M u (rmAdd1 R M (rmSmul1 R M x1 (rmSmul1 R M y10 m0)) (rmSmul1 R M x1 (rmSmul1 R M y11 m1))))
+          (Eq.symm (@RMod1.smulAdd R M x0 (rmSmul1 R M y00 m0) (rmSmul1 R M y01 m1)))
+    _ = rmAdd1 R M
+          (rmSmul1 R M x0 (rmAdd1 R M (rmSmul1 R M y00 m0) (rmSmul1 R M y01 m1)))
+          (rmSmul1 R M x1 (rmAdd1 R M (rmSmul1 R M y10 m0) (rmSmul1 R M y11 m1))) :=
+        congrArg
+          (rmAdd1 R M (rmSmul1 R M x0 (rmAdd1 R M (rmSmul1 R M y00 m0) (rmSmul1 R M y01 m1))))
+          (Eq.symm (@RMod1.smulAdd R M x1 (rmSmul1 R M y10 m0) (rmSmul1 R M y11 m1)))
+
+/-- **Column Progenerator Tensor Functor `moritaToMat2Mod : Mod_R -> Mod_{M_2(R)}` (`P ⊗_R M`, `0` axioms!)**! -/
+@[ha "4.8.4.1", stacks "074D", vol1 "chapter-15", vol2 "chapter-8"]
+def moritaToMat2Mod (R : CommRing1) (M : RMod1 R) : Mat2Mod1 R :=
+  @Mat2Mod1.mk R
+    (Col2RMod1 R M)
+    (col2MatAct R M)
+    (fun v =>
+      alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+        (col2MatAct R M (mat2OneR R) v)
+        v
+        (calc
+          rmAdd1 R M (rmSmul1 R M (crOne R) v.fst) (rmSmul1 R M (crZero R) v.snd)
+            = rmAdd1 R M v.fst (rmSmul1 R M (crZero R) v.snd) :=
+              congrArg (fun (u : rmCar1 R M) => rmAdd1 R M u (rmSmul1 R M (crZero R) v.snd))
+                (@RMod1.oneSmul R M v.fst)
+          _ = rmAdd1 R M v.fst (rmZero1 R M) :=
+              congrArg (rmAdd1 R M v.fst) (@RMod1.zeroSmul R M v.snd)
+          _ = v.fst := @RMod1.addZero R M v.fst)
+        (calc
+          rmAdd1 R M (rmSmul1 R M (crZero R) v.fst) (rmSmul1 R M (crOne R) v.snd)
+            = rmAdd1 R M (rmZero1 R M) (rmSmul1 R M (crOne R) v.snd) :=
+              congrArg (fun (u : rmCar1 R M) => rmAdd1 R M u (rmSmul1 R M (crOne R) v.snd))
+                (@RMod1.zeroSmul R M v.fst)
+          _ = rmSmul1 R M (crOne R) v.snd := @RMod1.zeroAdd R M (rmSmul1 R M (crOne R) v.snd)
+          _ = v.snd := @RMod1.oneSmul R M v.snd))
+    (fun X Y v =>
+      alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+        (col2MatAct R M (mat2MulR R X Y) v)
+        (col2MatAct R M X (col2MatAct R M Y v))
+        (col2_actMul_row R M X.fst.fst X.fst.snd Y.fst.fst Y.fst.snd Y.snd.fst Y.snd.snd v.fst v.snd)
+        (col2_actMul_row R M X.snd.fst X.snd.snd Y.fst.fst Y.fst.snd Y.snd.fst Y.snd.snd v.fst v.snd))
+    (fun X Y v =>
+      alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+        (col2MatAct R M (mat2AddR R X Y) v)
+        (rmAdd1 R (Col2RMod1 R M) (col2MatAct R M X v) (col2MatAct R M Y v))
+        (calc
+          rmAdd1 R M (rmSmul1 R M (crAdd R X.fst.fst Y.fst.fst) v.fst)
+                     (rmSmul1 R M (crAdd R X.fst.snd Y.fst.snd) v.snd)
+            = rmAdd1 R M
+                (rmAdd1 R M (rmSmul1 R M X.fst.fst v.fst) (rmSmul1 R M Y.fst.fst v.fst))
+                (rmSmul1 R M (crAdd R X.fst.snd Y.fst.snd) v.snd) :=
+              congrArg (fun (u : rmCar1 R M) => rmAdd1 R M u (rmSmul1 R M (crAdd R X.fst.snd Y.fst.snd) v.snd))
+                (@RMod1.addSmul R M X.fst.fst Y.fst.fst v.fst)
+          _ = rmAdd1 R M
+                (rmAdd1 R M (rmSmul1 R M X.fst.fst v.fst) (rmSmul1 R M Y.fst.fst v.fst))
+                (rmAdd1 R M (rmSmul1 R M X.fst.snd v.snd) (rmSmul1 R M Y.fst.snd v.snd)) :=
+              congrArg (rmAdd1 R M (rmAdd1 R M (rmSmul1 R M X.fst.fst v.fst) (rmSmul1 R M Y.fst.fst v.fst)))
+                (@RMod1.addSmul R M X.fst.snd Y.fst.snd v.snd)
+          _ = rmAdd1 R M
+                (rmAdd1 R M (rmSmul1 R M X.fst.fst v.fst) (rmSmul1 R M X.fst.snd v.snd))
+                (rmAdd1 R M (rmSmul1 R M Y.fst.fst v.fst) (rmSmul1 R M Y.fst.snd v.snd)) :=
+              f4_rmod_middle_four R M
+                (rmSmul1 R M X.fst.fst v.fst) (rmSmul1 R M Y.fst.fst v.fst)
+                (rmSmul1 R M X.fst.snd v.snd) (rmSmul1 R M Y.fst.snd v.snd))
+        (calc
+          rmAdd1 R M (rmSmul1 R M (crAdd R X.snd.fst Y.snd.fst) v.fst)
+                     (rmSmul1 R M (crAdd R X.snd.snd Y.snd.snd) v.snd)
+            = rmAdd1 R M
+                (rmAdd1 R M (rmSmul1 R M X.snd.fst v.fst) (rmSmul1 R M Y.snd.fst v.fst))
+                (rmSmul1 R M (crAdd R X.snd.snd Y.snd.snd) v.snd) :=
+              congrArg (fun (u : rmCar1 R M) => rmAdd1 R M u (rmSmul1 R M (crAdd R X.snd.snd Y.snd.snd) v.snd))
+                (@RMod1.addSmul R M X.snd.fst Y.snd.fst v.fst)
+          _ = rmAdd1 R M
+                (rmAdd1 R M (rmSmul1 R M X.snd.fst v.fst) (rmSmul1 R M Y.snd.fst v.fst))
+                (rmAdd1 R M (rmSmul1 R M X.snd.snd v.snd) (rmSmul1 R M Y.snd.snd v.snd)) :=
+              congrArg (rmAdd1 R M (rmAdd1 R M (rmSmul1 R M X.snd.fst v.fst) (rmSmul1 R M Y.snd.fst v.fst)))
+                (@RMod1.addSmul R M X.snd.snd Y.snd.snd v.snd)
+          _ = rmAdd1 R M
+                (rmAdd1 R M (rmSmul1 R M X.snd.fst v.fst) (rmSmul1 R M X.snd.snd v.snd))
+                (rmAdd1 R M (rmSmul1 R M Y.snd.fst v.fst) (rmSmul1 R M Y.snd.snd v.snd)) :=
+              f4_rmod_middle_four R M
+                (rmSmul1 R M X.snd.fst v.fst) (rmSmul1 R M Y.snd.fst v.fst)
+                (rmSmul1 R M X.snd.snd v.snd) (rmSmul1 R M Y.snd.snd v.snd)))
+    (fun X u v =>
+      alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+        (col2MatAct R M X (rmAdd1 R (Col2RMod1 R M) u v))
+        (rmAdd1 R (Col2RMod1 R M) (col2MatAct R M X u) (col2MatAct R M X v))
+        (calc
+          rmAdd1 R M (rmSmul1 R M X.fst.fst (rmAdd1 R M u.fst v.fst))
+                     (rmSmul1 R M X.fst.snd (rmAdd1 R M u.snd v.snd))
+            = rmAdd1 R M
+                (rmAdd1 R M (rmSmul1 R M X.fst.fst u.fst) (rmSmul1 R M X.fst.fst v.fst))
+                (rmSmul1 R M X.fst.snd (rmAdd1 R M u.snd v.snd)) :=
+              congrArg (fun (z : rmCar1 R M) => rmAdd1 R M z (rmSmul1 R M X.fst.snd (rmAdd1 R M u.snd v.snd)))
+                (@RMod1.smulAdd R M X.fst.fst u.fst v.fst)
+          _ = rmAdd1 R M
+                (rmAdd1 R M (rmSmul1 R M X.fst.fst u.fst) (rmSmul1 R M X.fst.fst v.fst))
+                (rmAdd1 R M (rmSmul1 R M X.fst.snd u.snd) (rmSmul1 R M X.fst.snd v.snd)) :=
+              congrArg (rmAdd1 R M (rmAdd1 R M (rmSmul1 R M X.fst.fst u.fst) (rmSmul1 R M X.fst.fst v.fst)))
+                (@RMod1.smulAdd R M X.fst.snd u.snd v.snd)
+          _ = rmAdd1 R M
+                (rmAdd1 R M (rmSmul1 R M X.fst.fst u.fst) (rmSmul1 R M X.fst.snd u.snd))
+                (rmAdd1 R M (rmSmul1 R M X.fst.fst v.fst) (rmSmul1 R M X.fst.snd v.snd)) :=
+              f4_rmod_middle_four R M
+                (rmSmul1 R M X.fst.fst u.fst) (rmSmul1 R M X.fst.fst v.fst)
+                (rmSmul1 R M X.fst.snd u.snd) (rmSmul1 R M X.fst.snd v.snd))
+        (calc
+          rmAdd1 R M (rmSmul1 R M X.snd.fst (rmAdd1 R M u.fst v.fst))
+                     (rmSmul1 R M X.snd.snd (rmAdd1 R M u.snd v.snd))
+            = rmAdd1 R M
+                (rmAdd1 R M (rmSmul1 R M X.snd.fst u.fst) (rmSmul1 R M X.snd.fst v.fst))
+                (rmSmul1 R M X.snd.snd (rmAdd1 R M u.snd v.snd)) :=
+              congrArg (fun (z : rmCar1 R M) => rmAdd1 R M z (rmSmul1 R M X.snd.snd (rmAdd1 R M u.snd v.snd)))
+                (@RMod1.smulAdd R M X.snd.fst u.fst v.fst)
+          _ = rmAdd1 R M
+                (rmAdd1 R M (rmSmul1 R M X.snd.fst u.fst) (rmSmul1 R M X.snd.fst v.fst))
+                (rmAdd1 R M (rmSmul1 R M X.snd.snd u.snd) (rmSmul1 R M X.snd.snd v.snd)) :=
+              congrArg (rmAdd1 R M (rmAdd1 R M (rmSmul1 R M X.snd.fst u.fst) (rmSmul1 R M X.snd.fst v.fst)))
+                (@RMod1.smulAdd R M X.snd.snd u.snd v.snd)
+          _ = rmAdd1 R M
+                (rmAdd1 R M (rmSmul1 R M X.snd.fst u.fst) (rmSmul1 R M X.snd.snd u.snd))
+                (rmAdd1 R M (rmSmul1 R M X.snd.fst v.fst) (rmSmul1 R M X.snd.snd v.snd)) :=
+              f4_rmod_middle_four R M
+                (rmSmul1 R M X.snd.fst u.fst) (rmSmul1 R M X.snd.fst v.fst)
+                (rmSmul1 R M X.snd.snd u.snd) (rmSmul1 R M X.snd.snd v.snd)))
+    (fun r v =>
+      alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+        (col2MatAct R M (mat2ScalarR R r) v)
+        (rmSmul1 R M r v.fst, rmSmul1 R M r v.snd)
+        (calc
+          rmAdd1 R M (rmSmul1 R M r v.fst) (rmSmul1 R M (crZero R) v.snd)
+            = rmAdd1 R M (rmSmul1 R M r v.fst) (rmZero1 R M) :=
+              congrArg (rmAdd1 R M (rmSmul1 R M r v.fst)) (@RMod1.zeroSmul R M v.snd)
+          _ = rmSmul1 R M r v.fst := @RMod1.addZero R M (rmSmul1 R M r v.fst))
+        (calc
+          rmAdd1 R M (rmSmul1 R M (crZero R) v.fst) (rmSmul1 R M r v.snd)
+            = rmAdd1 R M (rmZero1 R M) (rmSmul1 R M r v.snd) :=
+              congrArg (fun (u : rmCar1 R M) => rmAdd1 R M u (rmSmul1 R M r v.snd))
+                (@RMod1.zeroSmul R M v.fst)
+          _ = rmSmul1 R M r v.snd := @RMod1.zeroAdd R M (rmSmul1 R M r v.snd)))
+
+/-- Peirce `E_{11}`-invariant submodule carrier `E11SubCar R N := { x ∈ N | E_{11} · x = x }`! -/
+def E11SubCar (R : CommRing1) (N : Mat2Mod1 R) : Type :=
+  Sigma (x : mmCar R N), mmAct R N (mat2E11R R) x = x
+
+theorem e11Sub_ext
+    (R : CommRing1)
+    (N : Mat2Mod1 R)
+    (hSetN : IsSetGrpd (mmCar R N))
+    (u v : E11SubCar R N)
+    (hEq : u.fst = v.fst) :
+    u = v :=
+  alg_sigma_prop_ext
+    (mmCar R N)
+    (fun (x : mmCar R N) => mmAct R N (mat2E11R R) x = x)
+    (fun (x : mmCar R N) => hSetN (mmAct R N (mat2E11R R) x) x)
+    u v hEq
+
+/-- Progenerator column module `P_R := R^2` (`moritaProgenMod R`). -/
+def moritaProgenMod (R : CommRing1) : Mat2Mod1 R :=
+  moritaToMat2Mod R (regularRMod1 R)
+
+def moritaHomProgenToE11
+    (R : SetCommRing1)
+    (N : Mat2Mod1 (scrRing R))
+    (Phi : Mat2ModHom1 (scrRing R) (moritaProgenMod (scrRing R)) N) :
+    E11SubCar (scrRing R) N :=
+  (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R)),
+    calc
+      mmAct (scrRing R) N (mat2E11R (scrRing R)) (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R)))
+        = Phi.fst.fst (col2MatAct (scrRing R) (regularRMod1 (scrRing R)) (mat2E11R (scrRing R))
+            (crOne (scrRing R), crZero (scrRing R))) :=
+          Eq.symm (Phi.snd (mat2E11R (scrRing R)) (crOne (scrRing R), crZero (scrRing R)))
+      _ = Phi.fst.fst (crOne (scrRing R), crZero (scrRing R)) :=
+          congrArg Phi.fst.fst
+            (alg_prod_eq (scrCar R) (scrCar R)
+              (col2MatAct (scrRing R) (regularRMod1 (scrRing R)) (mat2E11R (scrRing R))
+                (crOne (scrRing R), crZero (scrRing R)))
+              (crOne (scrRing R), crZero (scrRing R))
+              (mat2R_one_zero_entry (scrRing R) (crOne (scrRing R)) (crZero (scrRing R)))
+              (mat2R_zero_zero_entry (scrRing R))))
+
+def e11ToMoritaHomProgen
+    (R : SetCommRing1)
+    (N : Mat2Mod1 (scrRing R))
+    (x : E11SubCar (scrRing R) N) :
+    Mat2ModHom1 (scrRing R) (moritaProgenMod (scrRing R)) N :=
+      ((fun (ab : Prod (scrCar R) (scrCar R)) =>
+          mmAct (scrRing R) N ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R))) x.fst,
+        (mmAct_zeroMat (scrRing R) N x.fst,
+         (fun (u v : Prod (scrCar R) (scrCar R)) =>
+            calc
+              mmAct (scrRing R) N
+                  ((crAdd (scrRing R) u.fst v.fst, crZero (scrRing R)),
+                   (crAdd (scrRing R) u.snd v.snd, crZero (scrRing R))) x.fst
+                = mmAct (scrRing R) N
+                    (mat2AddR (scrRing R)
+                      ((u.fst, crZero (scrRing R)), (u.snd, crZero (scrRing R)))
+                      ((v.fst, crZero (scrRing R)), (v.snd, crZero (scrRing R)))) x.fst :=
+                  congrArg (fun (Z : Mat2Car (scrRing R)) => mmAct (scrRing R) N Z x.fst)
+                    (mat2R_eq (scrRing R)
+                      ((crAdd (scrRing R) u.fst v.fst, crZero (scrRing R)),
+                       (crAdd (scrRing R) u.snd v.snd, crZero (scrRing R)))
+                      (mat2AddR (scrRing R)
+                        ((u.fst, crZero (scrRing R)), (u.snd, crZero (scrRing R)))
+                        ((v.fst, crZero (scrRing R)), (v.snd, crZero (scrRing R))))
+                      rfl
+                      (Eq.symm (AssocRing1.zeroAdd (crRing (scrRing R)) (crZero (scrRing R))))
+                      rfl
+                      (Eq.symm (AssocRing1.zeroAdd (crRing (scrRing R)) (crZero (scrRing R)))))
+              _ = rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+                    (mmAct (scrRing R) N ((u.fst, crZero (scrRing R)), (u.snd, crZero (scrRing R))) x.fst)
+                    (mmAct (scrRing R) N ((v.fst, crZero (scrRing R)), (v.snd, crZero (scrRing R))) x.fst) :=
+                  @Mat2Mod1.actAddMat (scrRing R) N
+                    ((u.fst, crZero (scrRing R)), (u.snd, crZero (scrRing R)))
+                    ((v.fst, crZero (scrRing R)), (v.snd, crZero (scrRing R)))
+                    x.fst,
+          fun (r : scrCar R) (ab : Prod (scrCar R) (scrCar R)) =>
+            calc
+              mmAct (scrRing R) N
+                  ((crMul (scrRing R) r ab.fst, crZero (scrRing R)),
+                   (crMul (scrRing R) r ab.snd, crZero (scrRing R))) x.fst
+                = mmAct (scrRing R) N
+                    (mat2MulR (scrRing R)
+                      (mat2ScalarR (scrRing R) r)
+                      ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R)))) x.fst :=
+                  congrArg (fun (Z : Mat2Car (scrRing R)) => mmAct (scrRing R) N Z x.fst)
+                    (mat2R_eq (scrRing R)
+                      ((crMul (scrRing R) r ab.fst, crZero (scrRing R)),
+                       (crMul (scrRing R) r ab.snd, crZero (scrRing R)))
+                      (mat2MulR (scrRing R)
+                        (mat2ScalarR (scrRing R) r)
+                        ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R))))
+                      (Eq.symm
+                        (calc
+                          crAdd (scrRing R) (crMul (scrRing R) r ab.fst) (crMul (scrRing R) (crZero (scrRing R)) ab.snd)
+                            = crAdd (scrRing R) (crMul (scrRing R) r ab.fst) (crZero (scrRing R)) :=
+                              congrArg (crAdd (scrRing R) (crMul (scrRing R) r ab.fst))
+                                (ring_zeroMul (scrRing R) ab.snd)
+                          _ = crMul (scrRing R) r ab.fst :=
+                              AssocRing1.addZero (crRing (scrRing R)) (crMul (scrRing R) r ab.fst)))
+                      (Eq.symm
+                        (calc
+                          crAdd (scrRing R) (crMul (scrRing R) r (crZero (scrRing R)))
+                                            (crMul (scrRing R) (crZero (scrRing R)) (crZero (scrRing R)))
+                            = crAdd (scrRing R) (crZero (scrRing R))
+                                                (crMul (scrRing R) (crZero (scrRing R)) (crZero (scrRing R))) :=
+                              congrArg
+                                (fun (z : scrCar R) =>
+                                  crAdd (scrRing R) z (crMul (scrRing R) (crZero (scrRing R)) (crZero (scrRing R))))
+                                (ring_mulZero (crRing (scrRing R)) r)
+                          _ = crMul (scrRing R) (crZero (scrRing R)) (crZero (scrRing R)) :=
+                              AssocRing1.zeroAdd (crRing (scrRing R))
+                                (crMul (scrRing R) (crZero (scrRing R)) (crZero (scrRing R)))
+                          _ = crZero (scrRing R) := ring_zeroMul (scrRing R) (crZero (scrRing R))))
+                      (Eq.symm
+                        (calc
+                          crAdd (scrRing R) (crMul (scrRing R) (crZero (scrRing R)) ab.fst) (crMul (scrRing R) r ab.snd)
+                            = crAdd (scrRing R) (crZero (scrRing R)) (crMul (scrRing R) r ab.snd) :=
+                              congrArg (fun (z : scrCar R) => crAdd (scrRing R) z (crMul (scrRing R) r ab.snd))
+                                (ring_zeroMul (scrRing R) ab.fst)
+                          _ = crMul (scrRing R) r ab.snd :=
+                              AssocRing1.zeroAdd (crRing (scrRing R)) (crMul (scrRing R) r ab.snd)))
+                      (Eq.symm
+                        (calc
+                          crAdd (scrRing R) (crMul (scrRing R) (crZero (scrRing R)) (crZero (scrRing R)))
+                                            (crMul (scrRing R) r (crZero (scrRing R)))
+                            = crAdd (scrRing R) (crZero (scrRing R)) (crMul (scrRing R) r (crZero (scrRing R))) :=
+                              congrArg (fun (z : scrCar R) => crAdd (scrRing R) z (crMul (scrRing R) r (crZero (scrRing R))))
+                                (ring_zeroMul (scrRing R) (crZero (scrRing R)))
+                          _ = crMul (scrRing R) r (crZero (scrRing R)) :=
+                              AssocRing1.zeroAdd (crRing (scrRing R)) (crMul (scrRing R) r (crZero (scrRing R)))
+                          _ = crZero (scrRing R) := ring_mulZero (crRing (scrRing R)) r)))
+              _ = mmAct (scrRing R) N (mat2ScalarR (scrRing R) r)
+                    (mmAct (scrRing R) N ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R))) x.fst) :=
+                  @Mat2Mod1.actMul (scrRing R) N
+                    (mat2ScalarR (scrRing R) r)
+                    ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R))) x.fst
+              _ = rmSmul1 (scrRing R) (mmMod (scrRing R) N) r
+                    (mmAct (scrRing R) N ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R))) x.fst) :=
+                  @Mat2Mod1.actScalar (scrRing R) N r
+                    (mmAct (scrRing R) N ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R))) x.fst)))),
+       fun (X : Mat2Car (scrRing R)) (ab : Prod (scrCar R) (scrCar R)) =>
+        calc
+          mmAct (scrRing R) N
+              ((crAdd (scrRing R) (crMul (scrRing R) X.fst.fst ab.fst) (crMul (scrRing R) X.fst.snd ab.snd),
+                crZero (scrRing R)),
+               (crAdd (scrRing R) (crMul (scrRing R) X.snd.fst ab.fst) (crMul (scrRing R) X.snd.snd ab.snd),
+                crZero (scrRing R))) x.fst
+            = mmAct (scrRing R) N
+                (mat2MulR (scrRing R) X ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R)))) x.fst :=
+              congrArg (fun (Z : Mat2Car (scrRing R)) => mmAct (scrRing R) N Z x.fst)
+                (mat2R_eq (scrRing R)
+                  ((crAdd (scrRing R) (crMul (scrRing R) X.fst.fst ab.fst) (crMul (scrRing R) X.fst.snd ab.snd),
+                    crZero (scrRing R)),
+                   (crAdd (scrRing R) (crMul (scrRing R) X.snd.fst ab.fst) (crMul (scrRing R) X.snd.snd ab.snd),
+                    crZero (scrRing R)))
+                  (mat2MulR (scrRing R) X ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R))))
+                  rfl
+                  (Eq.symm
+                    (calc
+                      crAdd (scrRing R) (crMul (scrRing R) X.fst.fst (crZero (scrRing R)))
+                                        (crMul (scrRing R) X.fst.snd (crZero (scrRing R)))
+                        = crAdd (scrRing R) (crZero (scrRing R))
+                                            (crMul (scrRing R) X.fst.snd (crZero (scrRing R))) :=
+                          congrArg (fun (z : scrCar R) => crAdd (scrRing R) z (crMul (scrRing R) X.fst.snd (crZero (scrRing R))))
+                            (ring_mulZero (crRing (scrRing R)) X.fst.fst)
+                      _ = crMul (scrRing R) X.fst.snd (crZero (scrRing R)) :=
+                          AssocRing1.zeroAdd (crRing (scrRing R)) (crMul (scrRing R) X.fst.snd (crZero (scrRing R)))
+                      _ = crZero (scrRing R) := ring_mulZero (crRing (scrRing R)) X.fst.snd))
+                  rfl
+                  (Eq.symm
+                    (calc
+                      crAdd (scrRing R) (crMul (scrRing R) X.snd.fst (crZero (scrRing R)))
+                                        (crMul (scrRing R) X.snd.snd (crZero (scrRing R)))
+                        = crAdd (scrRing R) (crZero (scrRing R))
+                                            (crMul (scrRing R) X.snd.snd (crZero (scrRing R))) :=
+                          congrArg (fun (z : scrCar R) => crAdd (scrRing R) z (crMul (scrRing R) X.snd.snd (crZero (scrRing R))))
+                            (ring_mulZero (crRing (scrRing R)) X.snd.fst)
+                      _ = crMul (scrRing R) X.snd.snd (crZero (scrRing R)) :=
+                          AssocRing1.zeroAdd (crRing (scrRing R)) (crMul (scrRing R) X.snd.snd (crZero (scrRing R)))
+                      _ = crZero (scrRing R) := ring_mulZero (crRing (scrRing R)) X.snd.snd)))
+          _ = mmAct (scrRing R) N X
+                (mmAct (scrRing R) N ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R))) x.fst) :=
+              @Mat2Mod1.actMul (scrRing R) N X ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R))) x.fst)
+
+/-- **Progenerator Hom Identification (`moritaHomProgen_equiv_e11Submod`, `0` axioms!)**:
+    `Hom_{M_2(R)}(R^2, N) ≃ E_{11} N` via `Φ ↦ Φ(1, 0)` and `x ↦ ((a, b) ↦ ((a, 0), (b, 0)) · x)`! -/
+@[ha "4.8.4.1", stacks "074D", vol1 "chapter-15", vol2 "chapter-8"]
+def moritaHomProgen_equiv_e11Submod
+    (R : SetCommRing1)
+    (N : Mat2Mod1 (scrRing R))
+    (hSetN : IsSetGrpd (mmCar (scrRing R) N)) :
+    Mat2ModHom1 (scrRing R) (moritaProgenMod (scrRing R)) N ≃ E11SubCar (scrRing R) N :=
+  (moritaHomProgenToE11 R N,
+    (e11ToMoritaHomProgen R N,
+      (fun Phi =>
+        mat2ModHom1_ext (scrRing R) (moritaProgenMod (scrRing R)) N hSetN
+          ((fun (ab : Prod (scrCar R) (scrCar R)) =>
+              mmAct (scrRing R) N ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R)))
+                (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R))),
+            (mmAct_zeroMat (scrRing R) N (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R))),
+             (fun (u v : Prod (scrCar R) (scrCar R)) =>
+                calc
+                  mmAct (scrRing R) N
+                      ((crAdd (scrRing R) u.fst v.fst, crZero (scrRing R)),
+                       (crAdd (scrRing R) u.snd v.snd, crZero (scrRing R)))
+                      (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R)))
+                    = mmAct (scrRing R) N
+                        (mat2AddR (scrRing R)
+                          ((u.fst, crZero (scrRing R)), (u.snd, crZero (scrRing R)))
+                          ((v.fst, crZero (scrRing R)), (v.snd, crZero (scrRing R))))
+                        (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R))) :=
+                      congrArg
+                        (fun (Z : Mat2Car (scrRing R)) =>
+                          mmAct (scrRing R) N Z (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R))))
+                        (mat2R_eq (scrRing R)
+                          ((crAdd (scrRing R) u.fst v.fst, crZero (scrRing R)),
+                           (crAdd (scrRing R) u.snd v.snd, crZero (scrRing R)))
+                          (mat2AddR (scrRing R)
+                            ((u.fst, crZero (scrRing R)), (u.snd, crZero (scrRing R)))
+                            ((v.fst, crZero (scrRing R)), (v.snd, crZero (scrRing R))))
+                          rfl
+                          (Eq.symm (AssocRing1.zeroAdd (crRing (scrRing R)) (crZero (scrRing R))))
+                          rfl
+                          (Eq.symm (AssocRing1.zeroAdd (crRing (scrRing R)) (crZero (scrRing R)))))
+                  _ = rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+                        (mmAct (scrRing R) N ((u.fst, crZero (scrRing R)), (u.snd, crZero (scrRing R)))
+                          (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R))))
+                        (mmAct (scrRing R) N ((v.fst, crZero (scrRing R)), (v.snd, crZero (scrRing R)))
+                          (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R)))) :=
+                      @Mat2Mod1.actAddMat (scrRing R) N
+                        ((u.fst, crZero (scrRing R)), (u.snd, crZero (scrRing R)))
+                        ((v.fst, crZero (scrRing R)), (v.snd, crZero (scrRing R)))
+                        (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R))),
+              fun (r : scrCar R) (ab : Prod (scrCar R) (scrCar R)) =>
+                calc
+                  mmAct (scrRing R) N
+                      ((crMul (scrRing R) r ab.fst, crZero (scrRing R)),
+                       (crMul (scrRing R) r ab.snd, crZero (scrRing R)))
+                      (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R)))
+                    = mmAct (scrRing R) N
+                        (mat2MulR (scrRing R)
+                          (mat2ScalarR (scrRing R) r)
+                          ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R))))
+                        (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R))) :=
+                      congrArg
+                        (fun (Z : Mat2Car (scrRing R)) =>
+                          mmAct (scrRing R) N Z (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R))))
+                        (mat2R_eq (scrRing R)
+                          ((crMul (scrRing R) r ab.fst, crZero (scrRing R)),
+                           (crMul (scrRing R) r ab.snd, crZero (scrRing R)))
+                          (mat2MulR (scrRing R)
+                            (mat2ScalarR (scrRing R) r)
+                            ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R))))
+                          (Eq.symm
+                            (calc
+                              crAdd (scrRing R) (crMul (scrRing R) r ab.fst) (crMul (scrRing R) (crZero (scrRing R)) ab.snd)
+                                = crAdd (scrRing R) (crMul (scrRing R) r ab.fst) (crZero (scrRing R)) :=
+                                  congrArg (crAdd (scrRing R) (crMul (scrRing R) r ab.fst)) (ring_zeroMul (scrRing R) ab.snd)
+                              _ = crMul (scrRing R) r ab.fst := AssocRing1.addZero (crRing (scrRing R)) (crMul (scrRing R) r ab.fst)))
+                          (Eq.symm
+                            (calc
+                              crAdd (scrRing R) (crMul (scrRing R) r (crZero (scrRing R)))
+                                                (crMul (scrRing R) (crZero (scrRing R)) (crZero (scrRing R)))
+                                = crAdd (scrRing R) (crZero (scrRing R))
+                                                    (crMul (scrRing R) (crZero (scrRing R)) (crZero (scrRing R))) :=
+                                  congrArg
+                                    (fun (z : scrCar R) =>
+                                      crAdd (scrRing R) z (crMul (scrRing R) (crZero (scrRing R)) (crZero (scrRing R))))
+                                    (ring_mulZero (crRing (scrRing R)) r)
+                              _ = crMul (scrRing R) (crZero (scrRing R)) (crZero (scrRing R)) :=
+                                  AssocRing1.zeroAdd (crRing (scrRing R))
+                                    (crMul (scrRing R) (crZero (scrRing R)) (crZero (scrRing R)))
+                              _ = crZero (scrRing R) := ring_zeroMul (scrRing R) (crZero (scrRing R))))
+                          (Eq.symm
+                            (calc
+                              crAdd (scrRing R) (crMul (scrRing R) (crZero (scrRing R)) ab.fst) (crMul (scrRing R) r ab.snd)
+                                = crAdd (scrRing R) (crZero (scrRing R)) (crMul (scrRing R) r ab.snd) :=
+                                  congrArg (fun (z : scrCar R) => crAdd (scrRing R) z (crMul (scrRing R) r ab.snd))
+                                    (ring_zeroMul (scrRing R) ab.fst)
+                              _ = crMul (scrRing R) r ab.snd :=
+                                  AssocRing1.zeroAdd (crRing (scrRing R)) (crMul (scrRing R) r ab.snd)))
+                          (Eq.symm
+                            (calc
+                              crAdd (scrRing R) (crMul (scrRing R) (crZero (scrRing R)) (crZero (scrRing R)))
+                                                (crMul (scrRing R) r (crZero (scrRing R)))
+                                = crAdd (scrRing R) (crZero (scrRing R)) (crMul (scrRing R) r (crZero (scrRing R))) :=
+                                  congrArg (fun (z : scrCar R) => crAdd (scrRing R) z (crMul (scrRing R) r (crZero (scrRing R))))
+                                    (ring_zeroMul (scrRing R) (crZero (scrRing R)))
+                              _ = crMul (scrRing R) r (crZero (scrRing R)) :=
+                                  AssocRing1.zeroAdd (crRing (scrRing R)) (crMul (scrRing R) r (crZero (scrRing R)))
+                              _ = crZero (scrRing R) := ring_mulZero (crRing (scrRing R)) r)))
+                  _ = mmAct (scrRing R) N (mat2ScalarR (scrRing R) r)
+                        (mmAct (scrRing R) N ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R)))
+                          (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R)))) :=
+                      @Mat2Mod1.actMul (scrRing R) N
+                        (mat2ScalarR (scrRing R) r)
+                        ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R)))
+                        (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R)))
+                  _ = rmSmul1 (scrRing R) (mmMod (scrRing R) N) r
+                        (mmAct (scrRing R) N ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R)))
+                          (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R)))) :=
+                      @Mat2Mod1.actScalar (scrRing R) N r
+                        (mmAct (scrRing R) N ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R)))
+                          (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R))))))),
+           fun (X : Mat2Car (scrRing R)) (ab : Prod (scrCar R) (scrCar R)) =>
+            calc
+              mmAct (scrRing R) N
+                  ((crAdd (scrRing R) (crMul (scrRing R) X.fst.fst ab.fst) (crMul (scrRing R) X.fst.snd ab.snd),
+                    crZero (scrRing R)),
+                   (crAdd (scrRing R) (crMul (scrRing R) X.snd.fst ab.fst) (crMul (scrRing R) X.snd.snd ab.snd),
+                    crZero (scrRing R)))
+                  (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R)))
+                = mmAct (scrRing R) N
+                    (mat2MulR (scrRing R) X ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R))))
+                    (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R))) :=
+                  congrArg
+                    (fun (Z : Mat2Car (scrRing R)) =>
+                      mmAct (scrRing R) N Z (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R))))
+                    (mat2R_eq (scrRing R)
+                      ((crAdd (scrRing R) (crMul (scrRing R) X.fst.fst ab.fst) (crMul (scrRing R) X.fst.snd ab.snd),
+                        crZero (scrRing R)),
+                       (crAdd (scrRing R) (crMul (scrRing R) X.snd.fst ab.fst) (crMul (scrRing R) X.snd.snd ab.snd),
+                        crZero (scrRing R)))
+                      (mat2MulR (scrRing R) X ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R))))
+                      rfl
+                      (Eq.symm
+                        (calc
+                          crAdd (scrRing R) (crMul (scrRing R) X.fst.fst (crZero (scrRing R)))
+                                            (crMul (scrRing R) X.fst.snd (crZero (scrRing R)))
+                            = crAdd (scrRing R) (crZero (scrRing R))
+                                                (crMul (scrRing R) X.fst.snd (crZero (scrRing R))) :=
+                              congrArg (fun (z : scrCar R) => crAdd (scrRing R) z (crMul (scrRing R) X.fst.snd (crZero (scrRing R))))
+                                (ring_mulZero (crRing (scrRing R)) X.fst.fst)
+                          _ = crMul (scrRing R) X.fst.snd (crZero (scrRing R)) :=
+                              AssocRing1.zeroAdd (crRing (scrRing R)) (crMul (scrRing R) X.fst.snd (crZero (scrRing R)))
+                          _ = crZero (scrRing R) := ring_mulZero (crRing (scrRing R)) X.fst.snd))
+                      rfl
+                      (Eq.symm
+                        (calc
+                          crAdd (scrRing R) (crMul (scrRing R) X.snd.fst (crZero (scrRing R)))
+                                            (crMul (scrRing R) X.snd.snd (crZero (scrRing R)))
+                            = crAdd (scrRing R) (crZero (scrRing R))
+                                                (crMul (scrRing R) X.snd.snd (crZero (scrRing R))) :=
+                              congrArg (fun (z : scrCar R) => crAdd (scrRing R) z (crMul (scrRing R) X.snd.snd (crZero (scrRing R))))
+                                (ring_mulZero (crRing (scrRing R)) X.snd.fst)
+                          _ = crMul (scrRing R) X.snd.snd (crZero (scrRing R)) :=
+                              AssocRing1.zeroAdd (crRing (scrRing R)) (crMul (scrRing R) X.snd.snd (crZero (scrRing R)))
+                          _ = crZero (scrRing R) := ring_mulZero (crRing (scrRing R)) X.snd.snd)))
+              _ = mmAct (scrRing R) N X
+                    (mmAct (scrRing R) N ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R)))
+                      (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R)))) :=
+                  @Mat2Mod1.actMul (scrRing R) N X ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R)))
+                    (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R))))
+          Phi
+          (fun (ab : Prod (scrCar R) (scrCar R)) =>
+            calc
+              mmAct (scrRing R) N ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R)))
+                  (Phi.fst.fst (crOne (scrRing R), crZero (scrRing R)))
+                = Phi.fst.fst
+                    (col2MatAct (scrRing R) (regularRMod1 (scrRing R))
+                      ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R)))
+                      (crOne (scrRing R), crZero (scrRing R))) :=
+                  Eq.symm (Phi.snd ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R)))
+                    (crOne (scrRing R), crZero (scrRing R)))
+              _ = Phi.fst.fst ab :=
+                  congrArg Phi.fst.fst
+                    (alg_prod_eq (scrCar R) (scrCar R)
+                      (col2MatAct (scrRing R) (regularRMod1 (scrRing R))
+                        ((ab.fst, crZero (scrRing R)), (ab.snd, crZero (scrRing R)))
+                        (crOne (scrRing R), crZero (scrRing R)))
+                      ab
+                      (mat2R_right_one_zero_entry (scrRing R) ab.fst (crZero (scrRing R)))
+                      (mat2R_right_one_zero_entry (scrRing R) ab.snd (crZero (scrRing R))))),
+       fun x =>
+        e11Sub_ext (scrRing R) N hSetN
+          (moritaHomProgenToE11 R N (e11ToMoritaHomProgen R N x))
+          x
+          x.snd)))
+
+def moritaUnitToE11
+    (R : SetCommRing1)
+    (M : RMod1 (scrRing R))
+    (m : rmCar1 (scrRing R) M) :
+    E11SubCar (scrRing R) (moritaToMat2Mod (scrRing R) M) :=
+  ((m, rmZero1 (scrRing R) M),
+    alg_prod_eq (rmCar1 (scrRing R) M) (rmCar1 (scrRing R) M)
+      (col2MatAct (scrRing R) M (mat2E11R (scrRing R)) (m, rmZero1 (scrRing R) M))
+      (m, rmZero1 (scrRing R) M)
+      (calc
+        rmAdd1 (scrRing R) M (rmSmul1 (scrRing R) M (crOne (scrRing R)) m)
+                             (rmSmul1 (scrRing R) M (crZero (scrRing R)) (rmZero1 (scrRing R) M))
+          = rmAdd1 (scrRing R) M m (rmSmul1 (scrRing R) M (crZero (scrRing R)) (rmZero1 (scrRing R) M)) :=
+            congrArg
+              (fun (z : rmCar1 (scrRing R) M) =>
+                rmAdd1 (scrRing R) M z (rmSmul1 (scrRing R) M (crZero (scrRing R)) (rmZero1 (scrRing R) M)))
+              (@RMod1.oneSmul (scrRing R) M m)
+        _ = rmAdd1 (scrRing R) M m (rmZero1 (scrRing R) M) :=
+            congrArg (rmAdd1 (scrRing R) M m) (@RMod1.zeroSmul (scrRing R) M (rmZero1 (scrRing R) M))
+        _ = m := @RMod1.addZero (scrRing R) M m)
+      (calc
+        rmAdd1 (scrRing R) M (rmSmul1 (scrRing R) M (crZero (scrRing R)) m)
+                             (rmSmul1 (scrRing R) M (crZero (scrRing R)) (rmZero1 (scrRing R) M))
+          = rmAdd1 (scrRing R) M (rmZero1 (scrRing R) M)
+                                 (rmSmul1 (scrRing R) M (crZero (scrRing R)) (rmZero1 (scrRing R) M)) :=
+            congrArg
+              (fun (z : rmCar1 (scrRing R) M) =>
+                rmAdd1 (scrRing R) M z (rmSmul1 (scrRing R) M (crZero (scrRing R)) (rmZero1 (scrRing R) M)))
+              (@RMod1.zeroSmul (scrRing R) M m)
+        _ = rmSmul1 (scrRing R) M (crZero (scrRing R)) (rmZero1 (scrRing R) M) :=
+            @RMod1.zeroAdd (scrRing R) M (rmSmul1 (scrRing R) M (crZero (scrRing R)) (rmZero1 (scrRing R) M))
+        _ = rmZero1 (scrRing R) M := @RMod1.zeroSmul (scrRing R) M (rmZero1 (scrRing R) M)))
+
+def moritaUnitFromE11
+    (R : SetCommRing1)
+    (M : RMod1 (scrRing R))
+    (w : E11SubCar (scrRing R) (moritaToMat2Mod (scrRing R) M)) :
+    rmCar1 (scrRing R) M :=
+  w.fst.fst
+
+/-- **Morita Unit Equivalence (`morita_unit_equiv : M ≃ E_{11}(P ⊗_R M)`, `@[stacks "074D"]`, `0` axioms!)**! -/
+@[ha "4.8.4.1", stacks "074D", vol1 "chapter-15", vol2 "chapter-8"]
+def morita_unit_equiv
+    (R : SetCommRing1)
+    (M : RMod1 (scrRing R))
+    (hSetM : IsSetGrpd (rmCar1 (scrRing R) M)) :
+    rmCar1 (scrRing R) M ≃ E11SubCar (scrRing R) (moritaToMat2Mod (scrRing R) M) :=
+  (moritaUnitToE11 R M,
+    (moritaUnitFromE11 R M,
+      (fun (_ : rmCar1 (scrRing R) M) => rfl,
+       fun (w : E11SubCar (scrRing R) (moritaToMat2Mod (scrRing R) M)) =>
+        e11Sub_ext (scrRing R) (moritaToMat2Mod (scrRing R) M)
+          (CategoryTheory.prod_isSet (rmCar1 (scrRing R) M) (rmCar1 (scrRing R) M) hSetM hSetM)
+          (moritaUnitToE11 R M (moritaUnitFromE11 R M w))
+          w
+          (alg_prod_eq (rmCar1 (scrRing R) M) (rmCar1 (scrRing R) M)
+            (w.fst.fst, rmZero1 (scrRing R) M)
+            w.fst
+            rfl
+            (calc
+              rmZero1 (scrRing R) M
+                = rmAdd1 (scrRing R) M (rmZero1 (scrRing R) M) (rmZero1 (scrRing R) M) :=
+                  Eq.symm (@RMod1.zeroAdd (scrRing R) M (rmZero1 (scrRing R) M))
+              _ = rmAdd1 (scrRing R) M (rmSmul1 (scrRing R) M (crZero (scrRing R)) w.fst.fst)
+                                       (rmZero1 (scrRing R) M) :=
+                  congrArg (fun (z : rmCar1 (scrRing R) M) => rmAdd1 (scrRing R) M z (rmZero1 (scrRing R) M))
+                    (Eq.symm (@RMod1.zeroSmul (scrRing R) M w.fst.fst))
+              _ = rmAdd1 (scrRing R) M (rmSmul1 (scrRing R) M (crZero (scrRing R)) w.fst.fst)
+                                       (rmSmul1 (scrRing R) M (crZero (scrRing R)) w.fst.snd) :=
+                  congrArg (rmAdd1 (scrRing R) M (rmSmul1 (scrRing R) M (crZero (scrRing R)) w.fst.fst))
+                    (Eq.symm (@RMod1.zeroSmul (scrRing R) M w.fst.snd))
+              _ = w.fst.snd :=
+                  f4_prod_eq_snd (rmCar1 (scrRing R) M) (rmCar1 (scrRing R) M)
+                    (col2MatAct (scrRing R) M (mat2E11R (scrRing R)) w.fst)
+                    w.fst
+                    w.snd)))))
+
+def moritaCounitToMod
+    (R : SetCommRing1)
+    (N : Mat2Mod1 (scrRing R))
+    (uv : Prod (E11SubCar (scrRing R) N) (E11SubCar (scrRing R) N)) :
+    mmCar (scrRing R) N :=
+  rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+    uv.fst.fst
+    (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst)
+
+def moritaCounitFromMod
+    (R : SetCommRing1)
+    (N : Mat2Mod1 (scrRing R))
+    (n : mmCar (scrRing R) N) :
+    Prod (E11SubCar (scrRing R) N) (E11SubCar (scrRing R) N) :=
+  ((mmAct (scrRing R) N (mat2E11R (scrRing R)) n,
+    calc
+      mmAct (scrRing R) N (mat2E11R (scrRing R)) (mmAct (scrRing R) N (mat2E11R (scrRing R)) n)
+        = mmAct (scrRing R) N (mat2MulR (scrRing R) (mat2E11R (scrRing R)) (mat2E11R (scrRing R))) n :=
+          Eq.symm (@Mat2Mod1.actMul (scrRing R) N (mat2E11R (scrRing R)) (mat2E11R (scrRing R)) n)
+      _ = mmAct (scrRing R) N (mat2E11R (scrRing R)) n :=
+          congrArg (fun (Z : Mat2Car (scrRing R)) => mmAct (scrRing R) N Z n)
+            (mat2R_E11_E11 (scrRing R))),
+   (mmAct (scrRing R) N (mat2E12R (scrRing R)) n,
+    calc
+      mmAct (scrRing R) N (mat2E11R (scrRing R)) (mmAct (scrRing R) N (mat2E12R (scrRing R)) n)
+        = mmAct (scrRing R) N (mat2MulR (scrRing R) (mat2E11R (scrRing R)) (mat2E12R (scrRing R))) n :=
+          Eq.symm (@Mat2Mod1.actMul (scrRing R) N (mat2E11R (scrRing R)) (mat2E12R (scrRing R)) n)
+      _ = mmAct (scrRing R) N (mat2E12R (scrRing R)) n :=
+          congrArg (fun (Z : Mat2Car (scrRing R)) => mmAct (scrRing R) N Z n)
+            (mat2R_E11_E12 (scrRing R))))
+
+/-- **Morita Counit Peirce Reconstruction (`morita_counit_equiv : (E_{11} N) × (E_{11} N) ≃ N`, `0` axioms!)**:
+    Every left `M_2(R)`-module `N` decomposes canonically as `n = E_{11}·n + E_{21}·(E_{12}·n)`! -/
+@[ha "4.8.4.1", stacks "074D", vol1 "chapter-15", vol2 "chapter-8"]
+def morita_counit_equiv
+    (R : SetCommRing1)
+    (N : Mat2Mod1 (scrRing R))
+    (hSetN : IsSetGrpd (mmCar (scrRing R) N)) :
+    Prod (E11SubCar (scrRing R) N) (E11SubCar (scrRing R) N) ≃ mmCar (scrRing R) N :=
+  (moritaCounitToMod R N,
+    (moritaCounitFromMod R N,
+      (fun (uv : Prod (E11SubCar (scrRing R) N) (E11SubCar (scrRing R) N)) =>
+        alg_prod_eq (E11SubCar (scrRing R) N) (E11SubCar (scrRing R) N)
+          (moritaCounitFromMod R N (moritaCounitToMod R N uv))
+          uv
+          (e11Sub_ext (scrRing R) N hSetN
+            (moritaCounitFromMod R N (moritaCounitToMod R N uv)).fst
+            uv.fst
+            (calc
+              mmAct (scrRing R) N (mat2E11R (scrRing R))
+                  (rmAdd1 (scrRing R) (mmMod (scrRing R) N) uv.fst.fst
+                    (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst))
+                = rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+                    (mmAct (scrRing R) N (mat2E11R (scrRing R)) uv.fst.fst)
+                    (mmAct (scrRing R) N (mat2E11R (scrRing R))
+                      (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst)) :=
+                  @Mat2Mod1.actAddVec (scrRing R) N (mat2E11R (scrRing R)) uv.fst.fst
+                    (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst)
+              _ = rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+                    uv.fst.fst
+                    (mmAct (scrRing R) N (mat2E11R (scrRing R))
+                      (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst)) :=
+                  congrArg
+                    (fun (z : mmCar (scrRing R) N) =>
+                      rmAdd1 (scrRing R) (mmMod (scrRing R) N) z
+                        (mmAct (scrRing R) N (mat2E11R (scrRing R))
+                          (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst)))
+                    uv.fst.snd
+              _ = rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+                    uv.fst.fst
+                    (mmAct (scrRing R) N (mat2MulR (scrRing R) (mat2E11R (scrRing R)) (mat2E21R (scrRing R))) uv.snd.fst) :=
+                  congrArg (rmAdd1 (scrRing R) (mmMod (scrRing R) N) uv.fst.fst)
+                    (Eq.symm (@Mat2Mod1.actMul (scrRing R) N (mat2E11R (scrRing R)) (mat2E21R (scrRing R)) uv.snd.fst))
+              _ = rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+                    uv.fst.fst
+                    (mmAct (scrRing R) N (mat2ZeroR (scrRing R)) uv.snd.fst) :=
+                  congrArg
+                    (fun (Z : Mat2Car (scrRing R)) =>
+                      rmAdd1 (scrRing R) (mmMod (scrRing R) N) uv.fst.fst (mmAct (scrRing R) N Z uv.snd.fst))
+                    (mat2R_E11_E21 (scrRing R))
+              _ = rmAdd1 (scrRing R) (mmMod (scrRing R) N) uv.fst.fst (rmZero1 (scrRing R) (mmMod (scrRing R) N)) :=
+                  congrArg (rmAdd1 (scrRing R) (mmMod (scrRing R) N) uv.fst.fst)
+                    (mmAct_zeroMat (scrRing R) N uv.snd.fst)
+              _ = uv.fst.fst := @RMod1.addZero (scrRing R) (mmMod (scrRing R) N) uv.fst.fst))
+          (e11Sub_ext (scrRing R) N hSetN
+            (moritaCounitFromMod R N (moritaCounitToMod R N uv)).snd
+            uv.snd
+            (calc
+              mmAct (scrRing R) N (mat2E12R (scrRing R))
+                  (rmAdd1 (scrRing R) (mmMod (scrRing R) N) uv.fst.fst
+                    (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst))
+                = rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+                    (mmAct (scrRing R) N (mat2E12R (scrRing R)) uv.fst.fst)
+                    (mmAct (scrRing R) N (mat2E12R (scrRing R))
+                      (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst)) :=
+                  @Mat2Mod1.actAddVec (scrRing R) N (mat2E12R (scrRing R)) uv.fst.fst
+                    (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst)
+              _ = rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+                    (mmAct (scrRing R) N (mat2E12R (scrRing R)) (mmAct (scrRing R) N (mat2E11R (scrRing R)) uv.fst.fst))
+                    (mmAct (scrRing R) N (mat2E12R (scrRing R))
+                      (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst)) :=
+                  congrArg
+                    (fun (z : mmCar (scrRing R) N) =>
+                      rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+                        (mmAct (scrRing R) N (mat2E12R (scrRing R)) z)
+                        (mmAct (scrRing R) N (mat2E12R (scrRing R))
+                          (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst)))
+                    (Eq.symm uv.fst.snd)
+              _ = rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+                    (mmAct (scrRing R) N (mat2MulR (scrRing R) (mat2E12R (scrRing R)) (mat2E11R (scrRing R))) uv.fst.fst)
+                    (mmAct (scrRing R) N (mat2E12R (scrRing R))
+                      (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst)) :=
+                  congrArg
+                    (fun (z : mmCar (scrRing R) N) =>
+                      rmAdd1 (scrRing R) (mmMod (scrRing R) N) z
+                        (mmAct (scrRing R) N (mat2E12R (scrRing R))
+                          (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst)))
+                    (Eq.symm (@Mat2Mod1.actMul (scrRing R) N (mat2E12R (scrRing R)) (mat2E11R (scrRing R)) uv.fst.fst))
+              _ = rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+                    (mmAct (scrRing R) N (mat2ZeroR (scrRing R)) uv.fst.fst)
+                    (mmAct (scrRing R) N (mat2E12R (scrRing R))
+                      (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst)) :=
+                  congrArg
+                    (fun (Z : Mat2Car (scrRing R)) =>
+                      rmAdd1 (scrRing R) (mmMod (scrRing R) N) (mmAct (scrRing R) N Z uv.fst.fst)
+                        (mmAct (scrRing R) N (mat2E12R (scrRing R))
+                          (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst)))
+                    (mat2R_E12_E11 (scrRing R))
+              _ = rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+                    (rmZero1 (scrRing R) (mmMod (scrRing R) N))
+                    (mmAct (scrRing R) N (mat2E12R (scrRing R))
+                      (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst)) :=
+                  congrArg
+                    (fun (z : mmCar (scrRing R) N) =>
+                      rmAdd1 (scrRing R) (mmMod (scrRing R) N) z
+                        (mmAct (scrRing R) N (mat2E12R (scrRing R))
+                          (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst)))
+                    (mmAct_zeroMat (scrRing R) N uv.fst.fst)
+              _ = mmAct (scrRing R) N (mat2E12R (scrRing R))
+                    (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst) :=
+                  @RMod1.zeroAdd (scrRing R) (mmMod (scrRing R) N)
+                    (mmAct (scrRing R) N (mat2E12R (scrRing R))
+                      (mmAct (scrRing R) N (mat2E21R (scrRing R)) uv.snd.fst))
+              _ = mmAct (scrRing R) N (mat2MulR (scrRing R) (mat2E12R (scrRing R)) (mat2E21R (scrRing R))) uv.snd.fst :=
+                  Eq.symm (@Mat2Mod1.actMul (scrRing R) N (mat2E12R (scrRing R)) (mat2E21R (scrRing R)) uv.snd.fst)
+              _ = mmAct (scrRing R) N (mat2E11R (scrRing R)) uv.snd.fst :=
+                  congrArg (fun (Z : Mat2Car (scrRing R)) => mmAct (scrRing R) N Z uv.snd.fst)
+                    (mat2R_E12_E21 (scrRing R))
+              _ = uv.snd.fst := uv.snd.snd)),
+       fun (n : mmCar (scrRing R) N) =>
+        calc
+          rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+              (mmAct (scrRing R) N (mat2E11R (scrRing R)) n)
+              (mmAct (scrRing R) N (mat2E21R (scrRing R)) (mmAct (scrRing R) N (mat2E12R (scrRing R)) n))
+            = rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+                (mmAct (scrRing R) N (mat2E11R (scrRing R)) n)
+                (mmAct (scrRing R) N (mat2MulR (scrRing R) (mat2E21R (scrRing R)) (mat2E12R (scrRing R))) n) :=
+              congrArg (rmAdd1 (scrRing R) (mmMod (scrRing R) N) (mmAct (scrRing R) N (mat2E11R (scrRing R)) n))
+                (Eq.symm (@Mat2Mod1.actMul (scrRing R) N (mat2E21R (scrRing R)) (mat2E12R (scrRing R)) n))
+          _ = rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+                (mmAct (scrRing R) N (mat2E11R (scrRing R)) n)
+                (mmAct (scrRing R) N (mat2E22R (scrRing R)) n) :=
+              congrArg
+                (fun (Z : Mat2Car (scrRing R)) =>
+                  rmAdd1 (scrRing R) (mmMod (scrRing R) N)
+                    (mmAct (scrRing R) N (mat2E11R (scrRing R)) n) (mmAct (scrRing R) N Z n))
+                (mat2R_E21_E12 (scrRing R))
+          _ = mmAct (scrRing R) N (mat2AddR (scrRing R) (mat2E11R (scrRing R)) (mat2E22R (scrRing R))) n :=
+              Eq.symm (@Mat2Mod1.actAddMat (scrRing R) N (mat2E11R (scrRing R)) (mat2E22R (scrRing R)) n)
+          _ = mmAct (scrRing R) N (mat2OneR (scrRing R)) n :=
+              congrArg (fun (Z : Mat2Car (scrRing R)) => mmAct (scrRing R) N Z n)
+                (mat2R_E11_add_E22 (scrRing R))
+          _ = n := @Mat2Mod1.actOne (scrRing R) N n)))
+
+-- ============================================================================
+-- 3. Center `Z(M_2(R)) ≃ R` & Morita Invariance of `HH_0(M_2(R)) ≃ R ≃ HH_0(R)`
+--    (`@[sga "4.IV.4"]`, `@[stacks "074E"]`, `@[ha "5.3.3.1"]`, `@[stacks "09PF"]`)
+-- ============================================================================
+
+/-- Center `RingCenter1 A := { z ∈ A | ∀ x ∈ A, z * x = x * z }` of an `AssocRing1`. -/
+def RingCenter1 (A : AssocRing1) : Type :=
+  Sigma (z : arCar A), forall (x : arCar A), arMul A z x = arMul A x z
+
+theorem ringCenter1_ext
+    (A : AssocRing1)
+    (hSetA : IsSetGrpd (arCar A))
+    (u v : RingCenter1 A)
+    (hEq : u.fst = v.fst) :
+    u = v :=
+  alg_sigma_prop_ext
+    (arCar A)
+    (fun (z : arCar A) => forall (x : arCar A), arMul A z x = arMul A x z)
+    (fun (z : arCar A) =>
+      alg_pi_isProp (arCar A)
+        (fun (x : arCar A) => arMul A z x = arMul A x z)
+        (fun (x : arCar A) => hSetA (arMul A z x) (arMul A x z)))
+    u v hEq
+
+/-- For any set-level commutative ring `R`, `Z(R) ≃ R` (`commRing_center_equiv`, `0` axioms)! -/
+def commRing_center_equiv (R : SetCommRing1) :
+    RingCenter1 (crRing (scrRing R)) ≃ scrCar R :=
+  (fun u => u.fst,
+    (fun r => (r, fun x => CommRing1.mulComm (scrRing R) r x),
+      (fun u =>
+        ringCenter1_ext (crRing (scrRing R)) (scrSet R)
+          (u.fst, fun x => CommRing1.mulComm (scrRing R) u.fst x) u rfl,
+       fun (_ : scrCar R) => rfl)))
+
+theorem mat2R_scalar_comm (R : CommRing1) (r : crCar R) (X : Mat2Car R) :
+    mat2MulR R (mat2ScalarR R r) X = mat2MulR R X (mat2ScalarR R r) :=
+  mat2R_eq R (mat2MulR R (mat2ScalarR R r) X) (mat2MulR R X (mat2ScalarR R r))
+    (calc
+      crAdd R (crMul R r X.fst.fst) (crMul R (crZero R) X.snd.fst)
+        = crAdd R (crMul R r X.fst.fst) (crZero R) :=
+          congrArg (crAdd R (crMul R r X.fst.fst)) (ring_zeroMul R X.snd.fst)
+      _ = crMul R r X.fst.fst := AssocRing1.addZero (crRing R) (crMul R r X.fst.fst)
+      _ = crMul R X.fst.fst r := CommRing1.mulComm R r X.fst.fst
+      _ = crAdd R (crMul R X.fst.fst r) (crZero R) :=
+          Eq.symm (AssocRing1.addZero (crRing R) (crMul R X.fst.fst r))
+      _ = crAdd R (crMul R X.fst.fst r) (crMul R X.fst.snd (crZero R)) :=
+          congrArg (crAdd R (crMul R X.fst.fst r)) (Eq.symm (ring_mulZero (crRing R) X.fst.snd)))
+    (calc
+      crAdd R (crMul R r X.fst.snd) (crMul R (crZero R) X.snd.snd)
+        = crAdd R (crMul R r X.fst.snd) (crZero R) :=
+          congrArg (crAdd R (crMul R r X.fst.snd)) (ring_zeroMul R X.snd.snd)
+      _ = crMul R r X.fst.snd := AssocRing1.addZero (crRing R) (crMul R r X.fst.snd)
+      _ = crMul R X.fst.snd r := CommRing1.mulComm R r X.fst.snd
+      _ = crAdd R (crZero R) (crMul R X.fst.snd r) :=
+          Eq.symm (AssocRing1.zeroAdd (crRing R) (crMul R X.fst.snd r))
+      _ = crAdd R (crMul R X.fst.fst (crZero R)) (crMul R X.fst.snd r) :=
+          congrArg (fun (z : crCar R) => crAdd R z (crMul R X.fst.snd r))
+            (Eq.symm (ring_mulZero (crRing R) X.fst.fst)))
+    (calc
+      crAdd R (crMul R (crZero R) X.fst.fst) (crMul R r X.snd.fst)
+        = crAdd R (crZero R) (crMul R r X.snd.fst) :=
+          congrArg (fun (z : crCar R) => crAdd R z (crMul R r X.snd.fst))
+            (ring_zeroMul R X.fst.fst)
+      _ = crMul R r X.snd.fst := AssocRing1.zeroAdd (crRing R) (crMul R r X.snd.fst)
+      _ = crMul R X.snd.fst r := CommRing1.mulComm R r X.snd.fst
+      _ = crAdd R (crMul R X.snd.fst r) (crZero R) :=
+          Eq.symm (AssocRing1.addZero (crRing R) (crMul R X.snd.fst r))
+      _ = crAdd R (crMul R X.snd.fst r) (crMul R X.snd.snd (crZero R)) :=
+          congrArg (crAdd R (crMul R X.snd.fst r)) (Eq.symm (ring_mulZero (crRing R) X.snd.snd)))
+    (calc
+      crAdd R (crMul R (crZero R) X.fst.snd) (crMul R r X.snd.snd)
+        = crAdd R (crZero R) (crMul R r X.snd.snd) :=
+          congrArg (fun (z : crCar R) => crAdd R z (crMul R r X.snd.snd))
+            (ring_zeroMul R X.fst.snd)
+      _ = crMul R r X.snd.snd := AssocRing1.zeroAdd (crRing R) (crMul R r X.snd.snd)
+      _ = crMul R X.snd.snd r := CommRing1.mulComm R r X.snd.snd
+      _ = crAdd R (crZero R) (crMul R X.snd.snd r) :=
+          Eq.symm (AssocRing1.zeroAdd (crRing R) (crMul R X.snd.snd r))
+      _ = crAdd R (crMul R X.snd.fst (crZero R)) (crMul R X.snd.snd r) :=
+          congrArg (fun (z : crCar R) => crAdd R z (crMul R X.snd.snd r))
+            (Eq.symm (ring_mulZero (crRing R) X.snd.fst)))
+
+/-- **Center of `M_2(R)` Is `R` (`mat2_center_equiv_base : Z(M_2(R)) ≃ R`, `@[stacks "074E"]`, `0` axioms!)**! -/
+@[ha "4.8.4.1", sga "4.IV.4", stacks "074E", vol1 "chapter-15", vol2 "chapter-8", tag "EN_HA_F4_03" "Center Z(M_2(R)) ≃ R and HH_0 Morita Invariance"]
+def mat2_center_equiv_base (R : SetCommRing1) :
+    RingCenter1 (Mat2AssocRing1 (scrRing R)) ≃ scrCar R :=
+  (fun Z => Z.fst.fst.fst,
+    (fun r => (mat2ScalarR (scrRing R) r, mat2R_scalar_comm (scrRing R) r),
+      (fun Z =>
+        ringCenter1_ext (Mat2AssocRing1 (scrRing R)) (mat2R_isSet R)
+          (mat2ScalarR (scrRing R) Z.fst.fst.fst, mat2R_scalar_comm (scrRing R) Z.fst.fst.fst)
+          Z
+          (mat2R_eq (scrRing R) (mat2ScalarR (scrRing R) Z.fst.fst.fst) Z.fst
+            rfl
+            (calc
+              crZero (scrRing R)
+                = crAdd (scrRing R)
+                    (crMul (scrRing R) Z.fst.fst.fst (crZero (scrRing R)))
+                    (crMul (scrRing R) Z.fst.fst.snd (crZero (scrRing R))) :=
+                  Eq.symm
+                    (calc
+                      crAdd (scrRing R)
+                          (crMul (scrRing R) Z.fst.fst.fst (crZero (scrRing R)))
+                          (crMul (scrRing R) Z.fst.fst.snd (crZero (scrRing R)))
+                        = crAdd (scrRing R) (crZero (scrRing R))
+                            (crMul (scrRing R) Z.fst.fst.snd (crZero (scrRing R))) :=
+                          congrArg
+                            (fun (u : scrCar R) =>
+                              crAdd (scrRing R) u (crMul (scrRing R) Z.fst.fst.snd (crZero (scrRing R))))
+                            (ring_mulZero (crRing (scrRing R)) Z.fst.fst.fst)
+                      _ = crMul (scrRing R) Z.fst.fst.snd (crZero (scrRing R)) :=
+                          AssocRing1.zeroAdd (crRing (scrRing R))
+                            (crMul (scrRing R) Z.fst.fst.snd (crZero (scrRing R)))
+                      _ = crZero (scrRing R) := ring_mulZero (crRing (scrRing R)) Z.fst.fst.snd)
+              _ = crAdd (scrRing R)
+                    (crMul (scrRing R) (crOne (scrRing R)) Z.fst.fst.snd)
+                    (crMul (scrRing R) (crZero (scrRing R)) Z.fst.snd.snd) :=
+                  f4_prod_eq_snd (scrCar R) (scrCar R)
+                    (mat2MulR (scrRing R) Z.fst (mat2E11R (scrRing R))).fst
+                    (mat2MulR (scrRing R) (mat2E11R (scrRing R)) Z.fst).fst
+                    (f4_prod_eq_fst
+                      (Prod (scrCar R) (scrCar R))
+                      (Prod (scrCar R) (scrCar R))
+                      (mat2MulR (scrRing R) Z.fst (mat2E11R (scrRing R)))
+                      (mat2MulR (scrRing R) (mat2E11R (scrRing R)) Z.fst)
+                      (Z.snd (mat2E11R (scrRing R))))
+              _ = Z.fst.fst.snd :=
+                  mat2R_one_zero_entry (scrRing R) Z.fst.fst.snd Z.fst.snd.snd)
+            (calc
+              crZero (scrRing R)
+                = crAdd (scrRing R)
+                    (crMul (scrRing R) (crZero (scrRing R)) Z.fst.fst.fst)
+                    (crMul (scrRing R) (crZero (scrRing R)) Z.fst.snd.fst) :=
+                  Eq.symm
+                    (calc
+                      crAdd (scrRing R)
+                          (crMul (scrRing R) (crZero (scrRing R)) Z.fst.fst.fst)
+                          (crMul (scrRing R) (crZero (scrRing R)) Z.fst.snd.fst)
+                        = crAdd (scrRing R) (crZero (scrRing R))
+                            (crMul (scrRing R) (crZero (scrRing R)) Z.fst.snd.fst) :=
+                          congrArg
+                            (fun (u : scrCar R) =>
+                              crAdd (scrRing R) u (crMul (scrRing R) (crZero (scrRing R)) Z.fst.snd.fst))
+                            (ring_zeroMul (scrRing R) Z.fst.fst.fst)
+                      _ = crMul (scrRing R) (crZero (scrRing R)) Z.fst.snd.fst :=
+                          AssocRing1.zeroAdd (crRing (scrRing R))
+                            (crMul (scrRing R) (crZero (scrRing R)) Z.fst.snd.fst)
+                      _ = crZero (scrRing R) := ring_zeroMul (scrRing R) Z.fst.snd.fst)
+              _ = crAdd (scrRing R)
+                    (crMul (scrRing R) Z.fst.snd.fst (crOne (scrRing R)))
+                    (crMul (scrRing R) Z.fst.snd.snd (crZero (scrRing R))) :=
+                  Eq.symm
+                    (f4_prod_eq_fst (scrCar R) (scrCar R)
+                      (mat2MulR (scrRing R) Z.fst (mat2E11R (scrRing R))).snd
+                      (mat2MulR (scrRing R) (mat2E11R (scrRing R)) Z.fst).snd
+                      (f4_prod_eq_snd
+                        (Prod (scrCar R) (scrCar R))
+                        (Prod (scrCar R) (scrCar R))
+                        (mat2MulR (scrRing R) Z.fst (mat2E11R (scrRing R)))
+                        (mat2MulR (scrRing R) (mat2E11R (scrRing R)) Z.fst)
+                        (Z.snd (mat2E11R (scrRing R)))))
+              _ = Z.fst.snd.fst :=
+                  mat2R_right_one_zero_entry (scrRing R) Z.fst.snd.fst Z.fst.snd.snd)
+            (calc
+              Z.fst.fst.fst
+                = crAdd (scrRing R)
+                    (crMul (scrRing R) Z.fst.fst.fst (crOne (scrRing R)))
+                    (crMul (scrRing R) Z.fst.fst.snd (crZero (scrRing R))) :=
+                  Eq.symm (mat2R_right_one_zero_entry (scrRing R) Z.fst.fst.fst Z.fst.fst.snd)
+              _ = crAdd (scrRing R)
+                    (crMul (scrRing R) (crZero (scrRing R)) Z.fst.fst.snd)
+                    (crMul (scrRing R) (crOne (scrRing R)) Z.fst.snd.snd) :=
+                  f4_prod_eq_snd (scrCar R) (scrCar R)
+                    (mat2MulR (scrRing R) Z.fst (mat2E12R (scrRing R))).fst
+                    (mat2MulR (scrRing R) (mat2E12R (scrRing R)) Z.fst).fst
+                    (f4_prod_eq_fst
+                      (Prod (scrCar R) (scrCar R))
+                      (Prod (scrCar R) (scrCar R))
+                      (mat2MulR (scrRing R) Z.fst (mat2E12R (scrRing R)))
+                      (mat2MulR (scrRing R) (mat2E12R (scrRing R)) Z.fst)
+                      (Z.snd (mat2E12R (scrRing R))))
+              _ = Z.fst.snd.snd :=
+                  mat2R_zero_one_entry (scrRing R) Z.fst.fst.snd Z.fst.snd.snd)),
+       fun (_ : scrCar R) => rfl)))
+
+-- ============================================================================
+-- 3b. Morita Full-and-Faithfulness (`morita_hom_equiv`)
+-- ============================================================================
+
+def moritaMapHom (R : CommRing1) (M1 M2 : RMod1 R) (f : RModHom1 R M1 M2) :
+    Mat2ModHom1 R (moritaToMat2Mod R M1) (moritaToMat2Mod R M2) :=
+  ((fun (uv : Prod (rmCar1 R M1) (rmCar1 R M1)) => (f.fst uv.fst, f.fst uv.snd),
+    (alg_prod_eq (rmCar1 R M2) (rmCar1 R M2)
+      (f.fst (rmZero1 R M1), f.fst (rmZero1 R M1))
+      (rmZero1 R M2, rmZero1 R M2)
+      f.snd.fst f.snd.fst,
+     (fun (u v : Prod (rmCar1 R M1) (rmCar1 R M1)) =>
+        alg_prod_eq (rmCar1 R M2) (rmCar1 R M2)
+          (f.fst (rmAdd1 R M1 u.fst v.fst), f.fst (rmAdd1 R M1 u.snd v.snd))
+          (rmAdd1 R M2 (f.fst u.fst) (f.fst v.fst), rmAdd1 R M2 (f.fst u.snd) (f.fst v.snd))
+          (f.snd.snd.fst u.fst v.fst)
+          (f.snd.snd.fst u.snd v.snd),
+      fun (r : crCar R) (u : Prod (rmCar1 R M1) (rmCar1 R M1)) =>
+        alg_prod_eq (rmCar1 R M2) (rmCar1 R M2)
+          (f.fst (rmSmul1 R M1 r u.fst), f.fst (rmSmul1 R M1 r u.snd))
+          (rmSmul1 R M2 r (f.fst u.fst), rmSmul1 R M2 r (f.fst u.snd))
+          (f.snd.snd.snd r u.fst)
+          (f.snd.snd.snd r u.snd)))),
+   fun (X : Mat2Car R) (u : Prod (rmCar1 R M1) (rmCar1 R M1)) =>
+    alg_prod_eq (rmCar1 R M2) (rmCar1 R M2)
+      (f.fst (rmAdd1 R M1 (rmSmul1 R M1 X.fst.fst u.fst) (rmSmul1 R M1 X.fst.snd u.snd)),
+       f.fst (rmAdd1 R M1 (rmSmul1 R M1 X.snd.fst u.fst) (rmSmul1 R M1 X.snd.snd u.snd)))
+      (rmAdd1 R M2 (rmSmul1 R M2 X.fst.fst (f.fst u.fst)) (rmSmul1 R M2 X.fst.snd (f.fst u.snd)),
+       rmAdd1 R M2 (rmSmul1 R M2 X.snd.fst (f.fst u.fst)) (rmSmul1 R M2 X.snd.snd (f.fst u.snd)))
+      (calc
+        f.fst (rmAdd1 R M1 (rmSmul1 R M1 X.fst.fst u.fst) (rmSmul1 R M1 X.fst.snd u.snd))
+          = rmAdd1 R M2 (f.fst (rmSmul1 R M1 X.fst.fst u.fst)) (f.fst (rmSmul1 R M1 X.fst.snd u.snd)) :=
+            f.snd.snd.fst (rmSmul1 R M1 X.fst.fst u.fst) (rmSmul1 R M1 X.fst.snd u.snd)
+        _ = rmAdd1 R M2 (rmSmul1 R M2 X.fst.fst (f.fst u.fst)) (f.fst (rmSmul1 R M1 X.fst.snd u.snd)) :=
+            congrArg (fun (z : rmCar1 R M2) => rmAdd1 R M2 z (f.fst (rmSmul1 R M1 X.fst.snd u.snd)))
+              (f.snd.snd.snd X.fst.fst u.fst)
+        _ = rmAdd1 R M2 (rmSmul1 R M2 X.fst.fst (f.fst u.fst)) (rmSmul1 R M2 X.fst.snd (f.fst u.snd)) :=
+            congrArg (rmAdd1 R M2 (rmSmul1 R M2 X.fst.fst (f.fst u.fst)))
+              (f.snd.snd.snd X.fst.snd u.snd))
+      (calc
+        f.fst (rmAdd1 R M1 (rmSmul1 R M1 X.snd.fst u.fst) (rmSmul1 R M1 X.snd.snd u.snd))
+          = rmAdd1 R M2 (f.fst (rmSmul1 R M1 X.snd.fst u.fst)) (f.fst (rmSmul1 R M1 X.snd.snd u.snd)) :=
+            f.snd.snd.fst (rmSmul1 R M1 X.snd.fst u.fst) (rmSmul1 R M1 X.snd.snd u.snd)
+        _ = rmAdd1 R M2 (rmSmul1 R M2 X.snd.fst (f.fst u.fst)) (f.fst (rmSmul1 R M1 X.snd.snd u.snd)) :=
+            congrArg (fun (z : rmCar1 R M2) => rmAdd1 R M2 z (f.fst (rmSmul1 R M1 X.snd.snd u.snd)))
+              (f.snd.snd.snd X.snd.fst u.fst)
+        _ = rmAdd1 R M2 (rmSmul1 R M2 X.snd.fst (f.fst u.fst)) (rmSmul1 R M2 X.snd.snd (f.fst u.snd)) :=
+            congrArg (rmAdd1 R M2 (rmSmul1 R M2 X.snd.fst (f.fst u.fst)))
+              (f.snd.snd.snd X.snd.snd u.snd)))
+
+def moritaUnmapHom
+    (R : CommRing1)
+    (M1 M2 : RMod1 R)
+    (Psi : Mat2ModHom1 R (moritaToMat2Mod R M1) (moritaToMat2Mod R M2)) :
+    RModHom1 R M1 M2 :=
+  (fun (m : rmCar1 R M1) => (Psi.fst.fst (m, rmZero1 R M1)).fst,
+    (f4_prod_eq_fst (rmCar1 R M2) (rmCar1 R M2)
+      (Psi.fst.fst (rmZero1 R M1, rmZero1 R M1))
+      (rmZero1 R M2, rmZero1 R M2)
+      Psi.fst.snd.fst,
+     (fun (x y : rmCar1 R M1) =>
+        calc
+          (Psi.fst.fst (rmAdd1 R M1 x y, rmZero1 R M1)).fst
+            = (Psi.fst.fst (rmAdd1 R M1 x y, rmAdd1 R M1 (rmZero1 R M1) (rmZero1 R M1))).fst :=
+              congrArg (fun (z : rmCar1 R M1) => (Psi.fst.fst (rmAdd1 R M1 x y, z)).fst)
+                (Eq.symm (@RMod1.zeroAdd R M1 (rmZero1 R M1)))
+          _ = (rmAdd1 R (Col2RMod1 R M2)
+                (Psi.fst.fst (x, rmZero1 R M1))
+                (Psi.fst.fst (y, rmZero1 R M1))).fst :=
+              f4_prod_eq_fst (rmCar1 R M2) (rmCar1 R M2)
+                (Psi.fst.fst (rmAdd1 R M1 x y, rmAdd1 R M1 (rmZero1 R M1) (rmZero1 R M1)))
+                (rmAdd1 R (Col2RMod1 R M2) (Psi.fst.fst (x, rmZero1 R M1)) (Psi.fst.fst (y, rmZero1 R M1)))
+                (Psi.fst.snd.snd.fst (x, rmZero1 R M1) (y, rmZero1 R M1)),
+      fun (r : crCar R) (x : rmCar1 R M1) =>
+        calc
+          (Psi.fst.fst (rmSmul1 R M1 r x, rmZero1 R M1)).fst
+            = (Psi.fst.fst (rmSmul1 R M1 r x, rmSmul1 R M1 r (rmZero1 R M1))).fst :=
+              congrArg (fun (z : rmCar1 R M1) => (Psi.fst.fst (rmSmul1 R M1 r x, z)).fst)
+                (Eq.symm (@RMod1.smulZero R M1 r))
+          _ = rmSmul1 R M2 r (Psi.fst.fst (x, rmZero1 R M1)).fst :=
+              f4_prod_eq_fst (rmCar1 R M2) (rmCar1 R M2)
+                (Psi.fst.fst (rmSmul1 R M1 r x, rmSmul1 R M1 r (rmZero1 R M1)))
+                (rmSmul1 R M2 r (Psi.fst.fst (x, rmZero1 R M1)).fst,
+                 rmSmul1 R M2 r (Psi.fst.fst (x, rmZero1 R M1)).snd)
+                (Psi.fst.snd.snd.snd r (x, rmZero1 R M1)))))
+
+theorem col2_E11_zero_right (R : CommRing1) (M : RMod1 R) (m : rmCar1 R M) :
+    col2MatAct R M (mat2E11R R) (m, rmZero1 R M) = (m, rmZero1 R M) :=
+  alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+    (col2MatAct R M (mat2E11R R) (m, rmZero1 R M))
+    (m, rmZero1 R M)
+    (calc
+      rmAdd1 R M (rmSmul1 R M (crOne R) m) (rmSmul1 R M (crZero R) (rmZero1 R M))
+        = rmAdd1 R M m (rmSmul1 R M (crZero R) (rmZero1 R M)) :=
+          congrArg (fun (u : rmCar1 R M) => rmAdd1 R M u (rmSmul1 R M (crZero R) (rmZero1 R M)))
+            (@RMod1.oneSmul R M m)
+      _ = rmAdd1 R M m (rmZero1 R M) := congrArg (rmAdd1 R M m) (@RMod1.zeroSmul R M (rmZero1 R M))
+      _ = m := @RMod1.addZero R M m)
+    (calc
+      rmAdd1 R M (rmSmul1 R M (crZero R) m) (rmSmul1 R M (crZero R) (rmZero1 R M))
+        = rmAdd1 R M (rmZero1 R M) (rmSmul1 R M (crZero R) (rmZero1 R M)) :=
+          congrArg (fun (u : rmCar1 R M) => rmAdd1 R M u (rmSmul1 R M (crZero R) (rmZero1 R M)))
+            (@RMod1.zeroSmul R M m)
+      _ = rmSmul1 R M (crZero R) (rmZero1 R M) := @RMod1.zeroAdd R M (rmSmul1 R M (crZero R) (rmZero1 R M))
+      _ = rmZero1 R M := @RMod1.zeroSmul R M (rmZero1 R M))
+
+theorem col2_E21_swap (R : CommRing1) (M : RMod1 R) (m : rmCar1 R M) :
+    col2MatAct R M (mat2E21R R) (m, rmZero1 R M) = (rmZero1 R M, m) :=
+  alg_prod_eq (rmCar1 R M) (rmCar1 R M)
+    (col2MatAct R M (mat2E21R R) (m, rmZero1 R M))
+    (rmZero1 R M, m)
+    (calc
+      rmAdd1 R M (rmSmul1 R M (crZero R) m) (rmSmul1 R M (crZero R) (rmZero1 R M))
+        = rmAdd1 R M (rmZero1 R M) (rmSmul1 R M (crZero R) (rmZero1 R M)) :=
+          congrArg (fun (u : rmCar1 R M) => rmAdd1 R M u (rmSmul1 R M (crZero R) (rmZero1 R M)))
+            (@RMod1.zeroSmul R M m)
+      _ = rmSmul1 R M (crZero R) (rmZero1 R M) := @RMod1.zeroAdd R M (rmSmul1 R M (crZero R) (rmZero1 R M))
+      _ = rmZero1 R M := @RMod1.zeroSmul R M (rmZero1 R M))
+    (calc
+      rmAdd1 R M (rmSmul1 R M (crOne R) m) (rmSmul1 R M (crZero R) (rmZero1 R M))
+        = rmAdd1 R M m (rmSmul1 R M (crZero R) (rmZero1 R M)) :=
+          congrArg (fun (u : rmCar1 R M) => rmAdd1 R M u (rmSmul1 R M (crZero R) (rmZero1 R M)))
+            (@RMod1.oneSmul R M m)
+      _ = rmAdd1 R M m (rmZero1 R M) := congrArg (rmAdd1 R M m) (@RMod1.zeroSmul R M (rmZero1 R M))
+      _ = m := @RMod1.addZero R M m)
+
+theorem psi_on_inl_snd_zero
+    (R : CommRing1)
+    (M1 M2 : RMod1 R)
+    (Psi : Mat2ModHom1 R (moritaToMat2Mod R M1) (moritaToMat2Mod R M2))
+    (m : rmCar1 R M1) :
+    (Psi.fst.fst (m, rmZero1 R M1)).snd = rmZero1 R M2 :=
+  calc
+    (Psi.fst.fst (m, rmZero1 R M1)).snd
+      = (Psi.fst.fst (col2MatAct R M1 (mat2E11R R) (m, rmZero1 R M1))).snd :=
+        congrArg (fun (u : Prod (rmCar1 R M1) (rmCar1 R M1)) => (Psi.fst.fst u).snd)
+          (Eq.symm (col2_E11_zero_right R M1 m))
+    _ = (col2MatAct R M2 (mat2E11R R) (Psi.fst.fst (m, rmZero1 R M1))).snd :=
+        f4_prod_eq_snd (rmCar1 R M2) (rmCar1 R M2)
+          (Psi.fst.fst (col2MatAct R M1 (mat2E11R R) (m, rmZero1 R M1)))
+          (col2MatAct R M2 (mat2E11R R) (Psi.fst.fst (m, rmZero1 R M1)))
+          (Psi.snd (mat2E11R R) (m, rmZero1 R M1))
+    _ = rmAdd1 R M2 (rmZero1 R M2)
+          (rmSmul1 R M2 (crZero R) (Psi.fst.fst (m, rmZero1 R M1)).snd) :=
+        congrArg
+          (fun (u : rmCar1 R M2) =>
+            rmAdd1 R M2 u (rmSmul1 R M2 (crZero R) (Psi.fst.fst (m, rmZero1 R M1)).snd))
+          (@RMod1.zeroSmul R M2 (Psi.fst.fst (m, rmZero1 R M1)).fst)
+    _ = rmSmul1 R M2 (crZero R) (Psi.fst.fst (m, rmZero1 R M1)).snd :=
+        @RMod1.zeroAdd R M2 (rmSmul1 R M2 (crZero R) (Psi.fst.fst (m, rmZero1 R M1)).snd)
+    _ = rmZero1 R M2 := @RMod1.zeroSmul R M2 (Psi.fst.fst (m, rmZero1 R M1)).snd
+
+theorem psi_on_inr_eq
+    (R : CommRing1)
+    (M1 M2 : RMod1 R)
+    (Psi : Mat2ModHom1 R (moritaToMat2Mod R M1) (moritaToMat2Mod R M2))
+    (m : rmCar1 R M1) :
+    Psi.fst.fst (rmZero1 R M1, m) = (rmZero1 R M2, (Psi.fst.fst (m, rmZero1 R M1)).fst) :=
+  calc
+    Psi.fst.fst (rmZero1 R M1, m)
+      = Psi.fst.fst (col2MatAct R M1 (mat2E21R R) (m, rmZero1 R M1)) :=
+        congrArg Psi.fst.fst (Eq.symm (col2_E21_swap R M1 m))
+    _ = col2MatAct R M2 (mat2E21R R) (Psi.fst.fst (m, rmZero1 R M1)) :=
+        Psi.snd (mat2E21R R) (m, rmZero1 R M1)
+    _ = col2MatAct R M2 (mat2E21R R) ((Psi.fst.fst (m, rmZero1 R M1)).fst, rmZero1 R M2) :=
+        congrArg (col2MatAct R M2 (mat2E21R R))
+          (alg_prod_eq (rmCar1 R M2) (rmCar1 R M2)
+            (Psi.fst.fst (m, rmZero1 R M1))
+            ((Psi.fst.fst (m, rmZero1 R M1)).fst, rmZero1 R M2)
+            rfl
+            (psi_on_inl_snd_zero R M1 M2 Psi m))
+    _ = (rmZero1 R M2, (Psi.fst.fst (m, rmZero1 R M1)).fst) :=
+        col2_E21_swap R M2 (Psi.fst.fst (m, rmZero1 R M1)).fst
+
+/-- **Full-and-Faithfulness of Morita Progenerator Tensor (`morita_hom_equiv`, `@[ha "4.8.4.1"]`, `0` axioms!)**:
+    `Hom_R(M_1, M_2) ≃ Hom_{M_2(R)}(P ⊗_R M_1, P ⊗_R M_2)`! -/
+@[ha "4.8.4.1", stacks "074D", mathlib "RingTheory.Morita.Basic", vol1 "chapter-15", vol2 "chapter-8"]
+def morita_hom_equiv
+    (R : SetCommRing1)
+    (M1 M2 : RMod1 (scrRing R))
+    (hSetM2 : IsSetGrpd (rmCar1 (scrRing R) M2)) :
+    RModHom1 (scrRing R) M1 M2 ≃
+      Mat2ModHom1 (scrRing R) (moritaToMat2Mod (scrRing R) M1) (moritaToMat2Mod (scrRing R) M2) :=
+  (moritaMapHom (scrRing R) M1 M2,
+    (moritaUnmapHom (scrRing R) M1 M2,
+      (fun (f : RModHom1 (scrRing R) M1 M2) =>
+        rmodHom1_ext (scrRing R) M1 M2 hSetM2
+          (moritaUnmapHom (scrRing R) M1 M2 (moritaMapHom (scrRing R) M1 M2 f))
+          f
+          (fun (_ : rmCar1 (scrRing R) M1) => rfl),
+       fun (Psi : Mat2ModHom1 (scrRing R) (moritaToMat2Mod (scrRing R) M1) (moritaToMat2Mod (scrRing R) M2)) =>
+        mat2ModHom1_ext (scrRing R)
+          (moritaToMat2Mod (scrRing R) M1) (moritaToMat2Mod (scrRing R) M2)
+          (CategoryTheory.prod_isSet (rmCar1 (scrRing R) M2) (rmCar1 (scrRing R) M2) hSetM2 hSetM2)
+          (moritaMapHom (scrRing R) M1 M2 (moritaUnmapHom (scrRing R) M1 M2 Psi))
+          Psi
+          (fun (uv : Prod (rmCar1 (scrRing R) M1) (rmCar1 (scrRing R) M1)) =>
+            Eq.symm
+              (calc
+                Psi.fst.fst uv
+                  = Psi.fst.fst (rmAdd1 (scrRing R) M1 uv.fst (rmZero1 (scrRing R) M1),
+                                 rmAdd1 (scrRing R) M1 (rmZero1 (scrRing R) M1) uv.snd) :=
+                    congrArg Psi.fst.fst
+                      (Eq.symm
+                        (alg_prod_eq (rmCar1 (scrRing R) M1) (rmCar1 (scrRing R) M1)
+                          (rmAdd1 (scrRing R) M1 uv.fst (rmZero1 (scrRing R) M1),
+                           rmAdd1 (scrRing R) M1 (rmZero1 (scrRing R) M1) uv.snd)
+                          uv
+                          (@RMod1.addZero (scrRing R) M1 uv.fst)
+                          (@RMod1.zeroAdd (scrRing R) M1 uv.snd)))
+                _ = rmAdd1 (scrRing R) (Col2RMod1 (scrRing R) M2)
+                      (Psi.fst.fst (uv.fst, rmZero1 (scrRing R) M1))
+                      (Psi.fst.fst (rmZero1 (scrRing R) M1, uv.snd)) :=
+                    Psi.fst.snd.snd.fst (uv.fst, rmZero1 (scrRing R) M1) (rmZero1 (scrRing R) M1, uv.snd)
+                _ = rmAdd1 (scrRing R) (Col2RMod1 (scrRing R) M2)
+                      ((Psi.fst.fst (uv.fst, rmZero1 (scrRing R) M1)).fst, rmZero1 (scrRing R) M2)
+                      (Psi.fst.fst (rmZero1 (scrRing R) M1, uv.snd)) :=
+                    congrArg
+                      (fun (z : Prod (rmCar1 (scrRing R) M2) (rmCar1 (scrRing R) M2)) =>
+                        rmAdd1 (scrRing R) (Col2RMod1 (scrRing R) M2) z
+                          (Psi.fst.fst (rmZero1 (scrRing R) M1, uv.snd)))
+                      (alg_prod_eq (rmCar1 (scrRing R) M2) (rmCar1 (scrRing R) M2)
+                        (Psi.fst.fst (uv.fst, rmZero1 (scrRing R) M1))
+                        ((Psi.fst.fst (uv.fst, rmZero1 (scrRing R) M1)).fst, rmZero1 (scrRing R) M2)
+                        rfl
+                        (psi_on_inl_snd_zero (scrRing R) M1 M2 Psi uv.fst))
+                _ = rmAdd1 (scrRing R) (Col2RMod1 (scrRing R) M2)
+                      ((Psi.fst.fst (uv.fst, rmZero1 (scrRing R) M1)).fst, rmZero1 (scrRing R) M2)
+                      (rmZero1 (scrRing R) M2, (Psi.fst.fst (uv.snd, rmZero1 (scrRing R) M1)).fst) :=
+                    congrArg
+                      (rmAdd1 (scrRing R) (Col2RMod1 (scrRing R) M2)
+                        ((Psi.fst.fst (uv.fst, rmZero1 (scrRing R) M1)).fst, rmZero1 (scrRing R) M2))
+                      (psi_on_inr_eq (scrRing R) M1 M2 Psi uv.snd)
+                _ = ((Psi.fst.fst (uv.fst, rmZero1 (scrRing R) M1)).fst,
+                     (Psi.fst.fst (uv.snd, rmZero1 (scrRing R) M1)).fst) :=
+                    alg_prod_eq (rmCar1 (scrRing R) M2) (rmCar1 (scrRing R) M2)
+                      (rmAdd1 (scrRing R) M2 (Psi.fst.fst (uv.fst, rmZero1 (scrRing R) M1)).fst (rmZero1 (scrRing R) M2),
+                       rmAdd1 (scrRing R) M2 (rmZero1 (scrRing R) M2) (Psi.fst.fst (uv.snd, rmZero1 (scrRing R) M1)).fst)
+                      ((Psi.fst.fst (uv.fst, rmZero1 (scrRing R) M1)).fst,
+                       (Psi.fst.fst (uv.snd, rmZero1 (scrRing R) M1)).fst)
+                      (@RMod1.addZero (scrRing R) M2 (Psi.fst.fst (uv.fst, rmZero1 (scrRing R) M1)).fst)
+                      (@RMod1.zeroAdd (scrRing R) M2 (Psi.fst.fst (uv.snd, rmZero1 (scrRing R) M1)).fst))))))
+
+-- ============================================================================
+-- 3c. Matrix Trace & Morita Invariance of `HH_0(M_2(R)) ≃ R ≃ HH_0(R)`
+--     (`@[ha "5.3.3.1"]`, `@[stacks "09PF"]`, valid in EVERY characteristic!)
+-- ============================================================================
+
+/-- Matrix trace `mat2TraceR R ((a, b), (c, d)) := a + d : R`. -/
+def mat2TraceR (R : CommRing1) (X : Mat2Car R) : crCar R :=
+  crAdd R X.fst.fst X.snd.snd
+
+theorem mat2TraceR_add (R : CommRing1) (X Y : Mat2Car R) :
+    mat2TraceR R (mat2AddR R X Y) = crAdd R (mat2TraceR R X) (mat2TraceR R Y) :=
+  f4_ring_middle_four (crRing R) X.fst.fst Y.fst.fst X.snd.snd Y.snd.snd
+
+/-- **Cyclic Trace Identity (`mat2TraceR_cyclic : tr(X * Y) = tr(Y * X)`, `0` axioms!)**! -/
+@[ha "5.3.3.1", stacks "09PF", vol1 "chapter-15", vol2 "chapter-8"]
+theorem mat2TraceR_cyclic (R : CommRing1) (X Y : Mat2Car R) :
+    mat2TraceR R (mat2MulR R X Y) = mat2TraceR R (mat2MulR R Y X) :=
+  calc
+    crAdd R
+        (crAdd R (crMul R X.fst.fst Y.fst.fst) (crMul R X.fst.snd Y.snd.fst))
+        (crAdd R (crMul R X.snd.fst Y.fst.snd) (crMul R X.snd.snd Y.snd.snd))
+      = crAdd R
+          (crAdd R (crMul R Y.fst.fst X.fst.fst) (crMul R Y.snd.fst X.fst.snd))
+          (crAdd R (crMul R X.snd.fst Y.fst.snd) (crMul R X.snd.snd Y.snd.snd)) :=
+        congrArg
+          (fun (u : crCar R) =>
+            crAdd R u (crAdd R (crMul R X.snd.fst Y.fst.snd) (crMul R X.snd.snd Y.snd.snd)))
+          (calc
+            crAdd R (crMul R X.fst.fst Y.fst.fst) (crMul R X.fst.snd Y.snd.fst)
+              = crAdd R (crMul R Y.fst.fst X.fst.fst) (crMul R X.fst.snd Y.snd.fst) :=
+                congrArg (fun (z : crCar R) => crAdd R z (crMul R X.fst.snd Y.snd.fst))
+                  (CommRing1.mulComm R X.fst.fst Y.fst.fst)
+            _ = crAdd R (crMul R Y.fst.fst X.fst.fst) (crMul R Y.snd.fst X.fst.snd) :=
+                congrArg (crAdd R (crMul R Y.fst.fst X.fst.fst))
+                  (CommRing1.mulComm R X.fst.snd Y.snd.fst))
+    _ = crAdd R
+          (crAdd R (crMul R Y.fst.fst X.fst.fst) (crMul R Y.snd.fst X.fst.snd))
+          (crAdd R (crMul R Y.fst.snd X.snd.fst) (crMul R Y.snd.snd X.snd.snd)) :=
+        congrArg
+          (crAdd R (crAdd R (crMul R Y.fst.fst X.fst.fst) (crMul R Y.snd.fst X.fst.snd)))
+          (calc
+            crAdd R (crMul R X.snd.fst Y.fst.snd) (crMul R X.snd.snd Y.snd.snd)
+              = crAdd R (crMul R Y.fst.snd X.snd.fst) (crMul R X.snd.snd Y.snd.snd) :=
+                congrArg (fun (z : crCar R) => crAdd R z (crMul R X.snd.snd Y.snd.snd))
+                  (CommRing1.mulComm R X.snd.fst Y.fst.snd)
+            _ = crAdd R (crMul R Y.fst.snd X.snd.fst) (crMul R Y.snd.snd X.snd.snd) :=
+                congrArg (crAdd R (crMul R Y.fst.snd X.snd.fst))
+                  (CommRing1.mulComm R X.snd.snd Y.snd.snd))
+    _ = crAdd R
+          (crAdd R (crMul R Y.fst.fst X.fst.fst) (crMul R Y.fst.snd X.snd.fst))
+          (crAdd R (crMul R Y.snd.fst X.fst.snd) (crMul R Y.snd.snd X.snd.snd)) :=
+        f4_ring_middle_four (crRing R)
+          (crMul R Y.fst.fst X.fst.fst)
+          (crMul R Y.snd.fst X.fst.snd)
+          (crMul R Y.fst.snd X.snd.fst)
+          (crMul R Y.snd.snd X.snd.snd)
+
+/-- Descended Hattori–Stallings trace `mat2HH0ToBase R : HH_0(M_2(R)) -> R`! -/
+def mat2HH0ToBase (R : SetCommRing1) : HH0Set (Mat2AssocRing1 (scrRing R)) -> scrCar R :=
+  (hh0_universal_equiv (Mat2AssocRing1 (scrRing R)) (scrCar R) (scrSet R)).snd.fst
+    (mat2TraceR (scrRing R),
+      fun (t : HH0Rel (Mat2AssocRing1 (scrRing R))) =>
+        calc
+          mat2TraceR (scrRing R)
+              (mat2AddR (scrRing R) t.fst (mat2MulR (scrRing R) t.snd.fst t.snd.snd))
+            = crAdd (scrRing R) (mat2TraceR (scrRing R) t.fst)
+                (mat2TraceR (scrRing R) (mat2MulR (scrRing R) t.snd.fst t.snd.snd)) :=
+              mat2TraceR_add (scrRing R) t.fst (mat2MulR (scrRing R) t.snd.fst t.snd.snd)
+          _ = crAdd (scrRing R) (mat2TraceR (scrRing R) t.fst)
+                (mat2TraceR (scrRing R) (mat2MulR (scrRing R) t.snd.snd t.snd.fst)) :=
+              congrArg (crAdd (scrRing R) (mat2TraceR (scrRing R) t.fst))
+                (mat2TraceR_cyclic (scrRing R) t.snd.fst t.snd.snd)
+          _ = mat2TraceR (scrRing R)
+                (mat2AddR (scrRing R) t.fst (mat2MulR (scrRing R) t.snd.snd t.snd.fst)) :=
+              Eq.symm (mat2TraceR_add (scrRing R) t.fst (mat2MulR (scrRing R) t.snd.snd t.snd.fst)))
+
+/-- Rank-1 corner inclusion `mat2DiagE11HH0 R : R -> HH_0(M_2(R))` (`r ↦ [r · E_{11}]`)! -/
+def mat2DiagE11HH0 (R : CommRing1) (r : crCar R) : HH0Set (Mat2AssocRing1 R) :=
+  hh0Proj (Mat2AssocRing1 R) (mat2DiagE11R R r)
+
+-- Elementary `HH_0` commutator reductions for arbitrary `M : Mat2Car R`:
+theorem hh0_kill_upper_right (R : CommRing1) (M : Mat2Car R) (b : crCar R) :
+    hh0Proj (Mat2AssocRing1 R) (mat2AddR R M ((crZero R, b), (crZero R, crZero R))) =
+      hh0Proj (Mat2AssocRing1 R) M :=
+  calc
+    hh0Proj (Mat2AssocRing1 R) (mat2AddR R M ((crZero R, b), (crZero R, crZero R)))
+      = hh0Proj (Mat2AssocRing1 R)
+          (mat2AddR R M (mat2MulR R (mat2E11R R) ((crZero R, b), (crZero R, crZero R)))) :=
+        congrArg (fun (Z : Mat2Car R) => hh0Proj (Mat2AssocRing1 R) (mat2AddR R M Z))
+          (Eq.symm
+            (mat2R_eq R
+              (mat2MulR R (mat2E11R R) ((crZero R, b), (crZero R, crZero R)))
+              ((crZero R, b), (crZero R, crZero R))
+              (mat2R_one_zero_entry R (crZero R) (crZero R))
+              (mat2R_one_zero_entry R b (crZero R))
+              (mat2R_zero_zero_entry R)
+              (mat2R_zero_zero_entry R)))
+    _ = hh0Proj (Mat2AssocRing1 R)
+          (mat2AddR R M (mat2MulR R ((crZero R, b), (crZero R, crZero R)) (mat2E11R R))) :=
+        algCoeqSound
+          (HH0Rel (Mat2AssocRing1 R)) (Mat2Car R)
+          (hh0RelLeft (Mat2AssocRing1 R)) (hh0RelRight (Mat2AssocRing1 R))
+          (M, (mat2E11R R, ((crZero R, b), (crZero R, crZero R))))
+    _ = hh0Proj (Mat2AssocRing1 R) (mat2AddR R M (mat2ZeroR R)) :=
+        congrArg (fun (Z : Mat2Car R) => hh0Proj (Mat2AssocRing1 R) (mat2AddR R M Z))
+          (mat2R_eq R
+            (mat2MulR R ((crZero R, b), (crZero R, crZero R)) (mat2E11R R))
+            (mat2ZeroR R)
+            (mat2R_right_one_zero_entry R (crZero R) b)
+            (calc
+              crAdd R (crMul R (crZero R) (crZero R)) (crMul R b (crZero R))
+                = crAdd R (crZero R) (crMul R b (crZero R)) :=
+                  congrArg (fun (u : crCar R) => crAdd R u (crMul R b (crZero R)))
+                    (ring_zeroMul R (crZero R))
+              _ = crMul R b (crZero R) := AssocRing1.zeroAdd (crRing R) (crMul R b (crZero R))
+              _ = crZero R := ring_mulZero (crRing R) b)
+            (mat2R_zero_zero_entry R)
+            (mat2R_zero_zero_entry R))
+    _ = hh0Proj (Mat2AssocRing1 R) M :=
+        congrArg (hh0Proj (Mat2AssocRing1 R))
+          (AssocRing1.addZero (Mat2AssocRing1 R) M)
+
+theorem hh0_kill_lower_left (R : CommRing1) (M : Mat2Car R) (c : crCar R) :
+    hh0Proj (Mat2AssocRing1 R) (mat2AddR R M ((crZero R, crZero R), (c, crZero R))) =
+      hh0Proj (Mat2AssocRing1 R) M :=
+  calc
+    hh0Proj (Mat2AssocRing1 R) (mat2AddR R M ((crZero R, crZero R), (c, crZero R)))
+      = hh0Proj (Mat2AssocRing1 R)
+          (mat2AddR R M (mat2MulR R ((crZero R, crZero R), (c, crZero R)) (mat2E11R R))) :=
+        congrArg (fun (Z : Mat2Car R) => hh0Proj (Mat2AssocRing1 R) (mat2AddR R M Z))
+          (Eq.symm
+            (mat2R_eq R
+              (mat2MulR R ((crZero R, crZero R), (c, crZero R)) (mat2E11R R))
+              ((crZero R, crZero R), (c, crZero R))
+              (mat2R_zero_zero_entry R)
+              (mat2R_zero_zero_entry R)
+              (mat2R_right_one_zero_entry R c (crZero R))
+              (calc
+                crAdd R (crMul R c (crZero R)) (crMul R (crZero R) (crZero R))
+                  = crAdd R (crZero R) (crMul R (crZero R) (crZero R)) :=
+                    congrArg (fun (u : crCar R) => crAdd R u (crMul R (crZero R) (crZero R)))
+                      (ring_mulZero (crRing R) c)
+                _ = crMul R (crZero R) (crZero R) := AssocRing1.zeroAdd (crRing R) (crMul R (crZero R) (crZero R))
+                _ = crZero R := ring_zeroMul R (crZero R))))
+    _ = hh0Proj (Mat2AssocRing1 R)
+          (mat2AddR R M (mat2MulR R (mat2E11R R) ((crZero R, crZero R), (c, crZero R)))) :=
+        algCoeqSound
+          (HH0Rel (Mat2AssocRing1 R)) (Mat2Car R)
+          (hh0RelLeft (Mat2AssocRing1 R)) (hh0RelRight (Mat2AssocRing1 R))
+          (M, (((crZero R, crZero R), (c, crZero R)), mat2E11R R))
+    _ = hh0Proj (Mat2AssocRing1 R) (mat2AddR R M (mat2ZeroR R)) :=
+        congrArg (fun (Z : Mat2Car R) => hh0Proj (Mat2AssocRing1 R) (mat2AddR R M Z))
+          (mat2R_eq R
+            (mat2MulR R (mat2E11R R) ((crZero R, crZero R), (c, crZero R)))
+            (mat2ZeroR R)
+            (mat2R_one_zero_entry R (crZero R) c)
+            (mat2R_one_zero_entry R (crZero R) (crZero R))
+            (calc
+              crAdd R (crMul R (crZero R) (crZero R)) (crMul R (crZero R) c)
+                = crAdd R (crZero R) (crMul R (crZero R) c) :=
+                  congrArg (fun (u : crCar R) => crAdd R u (crMul R (crZero R) c))
+                    (ring_zeroMul R (crZero R))
+              _ = crMul R (crZero R) c := AssocRing1.zeroAdd (crRing R) (crMul R (crZero R) c)
+              _ = crZero R := ring_zeroMul R c)
+            (mat2R_zero_zero_entry R))
+    _ = hh0Proj (Mat2AssocRing1 R) M :=
+        congrArg (hh0Proj (Mat2AssocRing1 R))
+          (AssocRing1.addZero (Mat2AssocRing1 R) M)
+
+theorem hh0_move_lower_right_to_E11 (R : CommRing1) (M : Mat2Car R) (d : crCar R) :
+    hh0Proj (Mat2AssocRing1 R) (mat2AddR R M ((crZero R, crZero R), (crZero R, d))) =
+      hh0Proj (Mat2AssocRing1 R) (mat2AddR R M (mat2DiagE11R R d)) :=
+  calc
+    hh0Proj (Mat2AssocRing1 R) (mat2AddR R M ((crZero R, crZero R), (crZero R, d)))
+      = hh0Proj (Mat2AssocRing1 R)
+          (mat2AddR R M (mat2MulR R ((crZero R, crZero R), (d, crZero R)) (mat2E12R R))) :=
+        congrArg (fun (Z : Mat2Car R) => hh0Proj (Mat2AssocRing1 R) (mat2AddR R M Z))
+          (Eq.symm
+            (mat2R_eq R
+              (mat2MulR R ((crZero R, crZero R), (d, crZero R)) (mat2E12R R))
+              ((crZero R, crZero R), (crZero R, d))
+              (mat2R_zero_zero_entry R)
+              (mat2R_zero_zero_entry R)
+              (calc
+                crAdd R (crMul R d (crZero R)) (crMul R (crZero R) (crZero R))
+                  = crAdd R (crZero R) (crMul R (crZero R) (crZero R)) :=
+                    congrArg (fun (u : crCar R) => crAdd R u (crMul R (crZero R) (crZero R)))
+                      (ring_mulZero (crRing R) d)
+                _ = crMul R (crZero R) (crZero R) := AssocRing1.zeroAdd (crRing R) (crMul R (crZero R) (crZero R))
+                _ = crZero R := ring_zeroMul R (crZero R))
+              (mat2R_right_one_zero_entry R d (crZero R))))
+    _ = hh0Proj (Mat2AssocRing1 R)
+          (mat2AddR R M (mat2MulR R (mat2E12R R) ((crZero R, crZero R), (d, crZero R)))) :=
+        algCoeqSound
+          (HH0Rel (Mat2AssocRing1 R)) (Mat2Car R)
+          (hh0RelLeft (Mat2AssocRing1 R)) (hh0RelRight (Mat2AssocRing1 R))
+          (M, (((crZero R, crZero R), (d, crZero R)), mat2E12R R))
+    _ = hh0Proj (Mat2AssocRing1 R) (mat2AddR R M (mat2DiagE11R R d)) :=
+        congrArg (fun (Z : Mat2Car R) => hh0Proj (Mat2AssocRing1 R) (mat2AddR R M Z))
+          (mat2R_eq R
+            (mat2MulR R (mat2E12R R) ((crZero R, crZero R), (d, crZero R)))
+            (mat2DiagE11R R d)
+            (mat2R_zero_one_entry R (crZero R) d)
+            (mat2R_zero_one_entry R (crZero R) (crZero R))
+            (calc
+              crAdd R (crMul R (crZero R) (crZero R)) (crMul R (crZero R) d)
+                = crAdd R (crZero R) (crMul R (crZero R) d) :=
+                  congrArg (fun (u : crCar R) => crAdd R u (crMul R (crZero R) d))
+                    (ring_zeroMul R (crZero R))
+              _ = crMul R (crZero R) d := AssocRing1.zeroAdd (crRing R) (crMul R (crZero R) d)
+              _ = crZero R := ring_zeroMul R d)
+            (mat2R_zero_zero_entry R))
+
+theorem mat2_hh0Proj_eq_diagE11_trace (R : CommRing1) (X : Mat2Car R) :
+    hh0Proj (Mat2AssocRing1 R) X = mat2DiagE11HH0 R (mat2TraceR R X) :=
+  calc
+    hh0Proj (Mat2AssocRing1 R) X
+      = hh0Proj (Mat2AssocRing1 R)
+          (mat2AddR R
+            (mat2AddR R
+              (mat2AddR R (mat2DiagE11R R X.fst.fst) ((crZero R, crZero R), (crZero R, X.snd.snd)))
+              ((crZero R, X.fst.snd), (crZero R, crZero R)))
+            ((crZero R, crZero R), (X.snd.fst, crZero R))) :=
+        congrArg (hh0Proj (Mat2AssocRing1 R))
+          (mat2R_eq R X
+            (mat2AddR R
+              (mat2AddR R
+                (mat2AddR R (mat2DiagE11R R X.fst.fst) ((crZero R, crZero R), (crZero R, X.snd.snd)))
+                ((crZero R, X.fst.snd), (crZero R, crZero R)))
+              ((crZero R, crZero R), (X.snd.fst, crZero R)))
+            (Eq.symm
+              (calc
+                crAdd R (crAdd R (crAdd R X.fst.fst (crZero R)) (crZero R)) (crZero R)
+                  = crAdd R (crAdd R X.fst.fst (crZero R)) (crZero R) :=
+                    AssocRing1.addZero (crRing R) (crAdd R (crAdd R X.fst.fst (crZero R)) (crZero R))
+                _ = crAdd R X.fst.fst (crZero R) :=
+                    AssocRing1.addZero (crRing R) (crAdd R X.fst.fst (crZero R))
+                _ = X.fst.fst := AssocRing1.addZero (crRing R) X.fst.fst))
+            (Eq.symm
+              (calc
+                crAdd R (crAdd R (crAdd R (crZero R) (crZero R)) X.fst.snd) (crZero R)
+                  = crAdd R (crAdd R (crZero R) (crZero R)) X.fst.snd :=
+                    AssocRing1.addZero (crRing R) (crAdd R (crAdd R (crZero R) (crZero R)) X.fst.snd)
+                _ = crAdd R (crZero R) X.fst.snd :=
+                    congrArg (fun (u : crCar R) => crAdd R u X.fst.snd)
+                      (AssocRing1.zeroAdd (crRing R) (crZero R))
+                _ = X.fst.snd := AssocRing1.zeroAdd (crRing R) X.fst.snd))
+            (Eq.symm
+              (calc
+                crAdd R (crAdd R (crAdd R (crZero R) (crZero R)) (crZero R)) X.snd.fst
+                  = crAdd R (crAdd R (crZero R) (crZero R)) X.snd.fst :=
+                    congrArg (fun (u : crCar R) => crAdd R u X.snd.fst)
+                      (AssocRing1.addZero (crRing R) (crAdd R (crZero R) (crZero R)))
+                _ = crAdd R (crZero R) X.snd.fst :=
+                    congrArg (fun (u : crCar R) => crAdd R u X.snd.fst)
+                      (AssocRing1.zeroAdd (crRing R) (crZero R))
+                _ = X.snd.fst := AssocRing1.zeroAdd (crRing R) X.snd.fst))
+            (Eq.symm
+              (calc
+                crAdd R (crAdd R (crAdd R (crZero R) X.snd.snd) (crZero R)) (crZero R)
+                  = crAdd R (crAdd R (crZero R) X.snd.snd) (crZero R) :=
+                    AssocRing1.addZero (crRing R) (crAdd R (crAdd R (crZero R) X.snd.snd) (crZero R))
+                _ = crAdd R (crZero R) X.snd.snd :=
+                    AssocRing1.addZero (crRing R) (crAdd R (crZero R) X.snd.snd)
+                _ = X.snd.snd := AssocRing1.zeroAdd (crRing R) X.snd.snd)))
+    _ = hh0Proj (Mat2AssocRing1 R)
+          (mat2AddR R
+            (mat2AddR R (mat2DiagE11R R X.fst.fst) ((crZero R, crZero R), (crZero R, X.snd.snd)))
+            ((crZero R, X.fst.snd), (crZero R, crZero R))) :=
+        hh0_kill_lower_left R
+          (mat2AddR R
+            (mat2AddR R (mat2DiagE11R R X.fst.fst) ((crZero R, crZero R), (crZero R, X.snd.snd)))
+            ((crZero R, X.fst.snd), (crZero R, crZero R)))
+          X.snd.fst
+    _ = hh0Proj (Mat2AssocRing1 R)
+          (mat2AddR R (mat2DiagE11R R X.fst.fst) ((crZero R, crZero R), (crZero R, X.snd.snd))) :=
+        hh0_kill_upper_right R
+          (mat2AddR R (mat2DiagE11R R X.fst.fst) ((crZero R, crZero R), (crZero R, X.snd.snd)))
+          X.fst.snd
+    _ = hh0Proj (Mat2AssocRing1 R)
+          (mat2AddR R (mat2DiagE11R R X.fst.fst) (mat2DiagE11R R X.snd.snd)) :=
+        hh0_move_lower_right_to_E11 R (mat2DiagE11R R X.fst.fst) X.snd.snd
+    _ = mat2DiagE11HH0 R (mat2TraceR R X) :=
+        congrArg (hh0Proj (Mat2AssocRing1 R))
+          (mat2R_eq R
+            (mat2AddR R (mat2DiagE11R R X.fst.fst) (mat2DiagE11R R X.snd.snd))
+            (mat2DiagE11R R (mat2TraceR R X))
+            rfl
+            (AssocRing1.zeroAdd (crRing R) (crZero R))
+            (AssocRing1.zeroAdd (crRing R) (crZero R))
+            (AssocRing1.zeroAdd (crRing R) (crZero R)))
+
+theorem mat2HH0_set (R : CommRing1) : IsSetGrpd (HH0Set (Mat2AssocRing1 R)) :=
+  Trunc0.isSet
+    (AlgCoeqGrpd (HH0Rel (Mat2AssocRing1 R)) (Mat2Car R)
+      (hh0RelLeft (Mat2AssocRing1 R)) (hh0RelRight (Mat2AssocRing1 R)))
+
+def mat2HH0RoundtripFn (R : SetCommRing1) (q : HH0Set (Mat2AssocRing1 (scrRing R))) :
+    HH0Set (Mat2AssocRing1 (scrRing R)) :=
+  mat2DiagE11HH0 (scrRing R) (mat2HH0ToBase R q)
+
+theorem mat2HH0ToBase_proj (R : SetCommRing1) (X : Mat2Car (scrRing R)) :
+    mat2HH0ToBase R (hh0Proj (Mat2AssocRing1 (scrRing R)) X) = mat2TraceR (scrRing R) X :=
+  congrArg
+    (fun (fn : Mat2Car (scrRing R) -> scrCar R) => fn X)
+    (congrArg
+      (fun (w : AlgCoeqFork (HH0Rel (Mat2AssocRing1 (scrRing R))) (Mat2Car (scrRing R))
+        (hh0RelLeft (Mat2AssocRing1 (scrRing R))) (hh0RelRight (Mat2AssocRing1 (scrRing R))) (scrCar R)) => w.fst)
+      ((hh0_universal_equiv (Mat2AssocRing1 (scrRing R)) (scrCar R) (scrSet R)).snd.snd.snd
+        (mat2TraceR (scrRing R),
+          fun (t : HH0Rel (Mat2AssocRing1 (scrRing R))) =>
+            calc
+              mat2TraceR (scrRing R)
+                  (mat2AddR (scrRing R) t.fst (mat2MulR (scrRing R) t.snd.fst t.snd.snd))
+                = crAdd (scrRing R) (mat2TraceR (scrRing R) t.fst)
+                    (mat2TraceR (scrRing R) (mat2MulR (scrRing R) t.snd.fst t.snd.snd)) :=
+                  mat2TraceR_add (scrRing R) t.fst (mat2MulR (scrRing R) t.snd.fst t.snd.snd)
+              _ = crAdd (scrRing R) (mat2TraceR (scrRing R) t.fst)
+                    (mat2TraceR (scrRing R) (mat2MulR (scrRing R) t.snd.snd t.snd.fst)) :=
+                  congrArg (crAdd (scrRing R) (mat2TraceR (scrRing R) t.fst))
+                    (mat2TraceR_cyclic (scrRing R) t.snd.fst t.snd.snd)
+              _ = mat2TraceR (scrRing R)
+                    (mat2AddR (scrRing R) t.fst (mat2MulR (scrRing R) t.snd.snd t.snd.fst)) :=
+                  Eq.symm (mat2TraceR_add (scrRing R) t.fst (mat2MulR (scrRing R) t.snd.snd t.snd.fst)))))
+
+theorem mat2HH0Roundtrip_eq_id (R : SetCommRing1) :
+    mat2HH0RoundtripFn R = (fun (q : HH0Set (Mat2AssocRing1 (scrRing R))) => q) :=
+  alg_equiv_to_inj
+    (HH0Set (Mat2AssocRing1 (scrRing R)) -> HH0Set (Mat2AssocRing1 (scrRing R)))
+    (AlgCoeqFork (HH0Rel (Mat2AssocRing1 (scrRing R))) (Mat2Car (scrRing R))
+      (hh0RelLeft (Mat2AssocRing1 (scrRing R))) (hh0RelRight (Mat2AssocRing1 (scrRing R)))
+      (HH0Set (Mat2AssocRing1 (scrRing R))))
+    (hh0_universal_equiv (Mat2AssocRing1 (scrRing R))
+      (HH0Set (Mat2AssocRing1 (scrRing R))) (mat2HH0_set (scrRing R)))
+    (mat2HH0RoundtripFn R)
+    (fun (q : HH0Set (Mat2AssocRing1 (scrRing R))) => q)
+    (alg_sigma_prop_ext
+      (Mat2Car (scrRing R) -> HH0Set (Mat2AssocRing1 (scrRing R)))
+      (fun fn =>
+        forall (t : HH0Rel (Mat2AssocRing1 (scrRing R))),
+          fn (hh0RelLeft (Mat2AssocRing1 (scrRing R)) t) =
+            fn (hh0RelRight (Mat2AssocRing1 (scrRing R)) t))
+      (fun fn =>
+        alg_pi_isProp (HH0Rel (Mat2AssocRing1 (scrRing R)))
+          (fun t =>
+            fn (hh0RelLeft (Mat2AssocRing1 (scrRing R)) t) =
+              fn (hh0RelRight (Mat2AssocRing1 (scrRing R)) t))
+          (fun t =>
+            mat2HH0_set (scrRing R)
+              (fn (hh0RelLeft (Mat2AssocRing1 (scrRing R)) t))
+              (fn (hh0RelRight (Mat2AssocRing1 (scrRing R)) t))))
+      ((hh0_universal_equiv (Mat2AssocRing1 (scrRing R))
+        (HH0Set (Mat2AssocRing1 (scrRing R))) (mat2HH0_set (scrRing R))).fst (mat2HH0RoundtripFn R))
+      ((hh0_universal_equiv (Mat2AssocRing1 (scrRing R))
+        (HH0Set (Mat2AssocRing1 (scrRing R))) (mat2HH0_set (scrRing R))).fst
+          (fun (q : HH0Set (Mat2AssocRing1 (scrRing R))) => q))
+      ((Spectra.__funextEquiv
+        (Mat2Car (scrRing R))
+        (HH0Set (Mat2AssocRing1 (scrRing R)))
+        ((hh0_universal_equiv (Mat2AssocRing1 (scrRing R))
+          (HH0Set (Mat2AssocRing1 (scrRing R))) (mat2HH0_set (scrRing R))).fst (mat2HH0RoundtripFn R)).fst
+        ((hh0_universal_equiv (Mat2AssocRing1 (scrRing R))
+          (HH0Set (Mat2AssocRing1 (scrRing R))) (mat2HH0_set (scrRing R))).fst
+            (fun (q : HH0Set (Mat2AssocRing1 (scrRing R))) => q)).fst).snd.fst
+        (fun (X : Mat2Car (scrRing R)) =>
+          calc
+            mat2DiagE11HH0 (scrRing R) (mat2HH0ToBase R (hh0Proj (Mat2AssocRing1 (scrRing R)) X))
+              = mat2DiagE11HH0 (scrRing R) (mat2TraceR (scrRing R) X) :=
+                congrArg (mat2DiagE11HH0 (scrRing R)) (mat2HH0ToBase_proj R X)
+            _ = hh0Proj (Mat2AssocRing1 (scrRing R)) X :=
+                Eq.symm (mat2_hh0Proj_eq_diagE11_trace (scrRing R) X))))
+
+/-- **`HH_0(M_2(R)) ≃ R` (`mat2_hh0_equiv_base`, `@[ha "5.3.3.1"]`, `@[stacks "09PF"]`, `0` axioms!)**! -/
+@[ha "5.3.3.1", stacks "09PF", vol1 "chapter-15", vol2 "chapter-8"]
+def mat2_hh0_equiv_base (R : SetCommRing1) :
+    HH0Set (Mat2AssocRing1 (scrRing R)) ≃ scrCar R :=
+  (mat2HH0ToBase R,
+    (mat2DiagE11HH0 (scrRing R),
+      (fun (q : HH0Set (Mat2AssocRing1 (scrRing R))) =>
+        congrArg (fun (fn : HH0Set (Mat2AssocRing1 (scrRing R)) -> HH0Set (Mat2AssocRing1 (scrRing R))) => fn q)
+          (mat2HH0Roundtrip_eq_id R),
+       fun (r : scrCar R) =>
+        calc
+          mat2HH0ToBase R (mat2DiagE11HH0 (scrRing R) r)
+            = mat2TraceR (scrRing R) (mat2DiagE11R (scrRing R) r) :=
+              mat2HH0ToBase_proj R (mat2DiagE11R (scrRing R) r)
+          _ = r := AssocRing1.addZero (crRing (scrRing R)) r)))
+
+theorem commRingHH0_set (R : CommRing1) : IsSetGrpd (HH0Set (crRing R)) :=
+  Trunc0.isSet
+    (AlgCoeqGrpd (HH0Rel (crRing R)) (crCar R)
+      (hh0RelLeft (crRing R)) (hh0RelRight (crRing R)))
+
+def commRingHH0ToBase (R : SetCommRing1) : HH0Set (crRing (scrRing R)) -> scrCar R :=
+  (hh0_universal_equiv (crRing (scrRing R)) (scrCar R) (scrSet R)).snd.fst
+    (fun (r : scrCar R) => r,
+      fun (t : HH0Rel (crRing (scrRing R))) =>
+        congrArg (crAdd (scrRing R) t.fst) (CommRing1.mulComm (scrRing R) t.snd.fst t.snd.snd))
+
+theorem commRingHH0ToBase_proj (R : SetCommRing1) (r : scrCar R) :
+    commRingHH0ToBase R (hh0Proj (crRing (scrRing R)) r) = r :=
+  congrArg
+    (fun (fn : scrCar R -> scrCar R) => fn r)
+    (congrArg
+      (fun (w : AlgCoeqFork (HH0Rel (crRing (scrRing R))) (scrCar R)
+        (hh0RelLeft (crRing (scrRing R))) (hh0RelRight (crRing (scrRing R))) (scrCar R)) => w.fst)
+      ((hh0_universal_equiv (crRing (scrRing R)) (scrCar R) (scrSet R)).snd.snd.snd
+        (fun (x : scrCar R) => x,
+          fun (t : HH0Rel (crRing (scrRing R))) =>
+            congrArg (crAdd (scrRing R) t.fst) (CommRing1.mulComm (scrRing R) t.snd.fst t.snd.snd))))
+
+def commRingHH0RoundtripFn (R : SetCommRing1) (q : HH0Set (crRing (scrRing R))) :
+    HH0Set (crRing (scrRing R)) :=
+  hh0Proj (crRing (scrRing R)) (commRingHH0ToBase R q)
+
+theorem commRingHH0Roundtrip_eq_id (R : SetCommRing1) :
+    commRingHH0RoundtripFn R = (fun (q : HH0Set (crRing (scrRing R))) => q) :=
+  alg_equiv_to_inj
+    (HH0Set (crRing (scrRing R)) -> HH0Set (crRing (scrRing R)))
+    (AlgCoeqFork (HH0Rel (crRing (scrRing R))) (scrCar R)
+      (hh0RelLeft (crRing (scrRing R))) (hh0RelRight (crRing (scrRing R)))
+      (HH0Set (crRing (scrRing R))))
+    (hh0_universal_equiv (crRing (scrRing R))
+      (HH0Set (crRing (scrRing R))) (commRingHH0_set (scrRing R)))
+    (commRingHH0RoundtripFn R)
+    (fun (q : HH0Set (crRing (scrRing R))) => q)
+    (alg_sigma_prop_ext
+      (scrCar R -> HH0Set (crRing (scrRing R)))
+      (fun fn =>
+        forall (t : HH0Rel (crRing (scrRing R))),
+          fn (hh0RelLeft (crRing (scrRing R)) t) = fn (hh0RelRight (crRing (scrRing R)) t))
+      (fun fn =>
+        alg_pi_isProp (HH0Rel (crRing (scrRing R)))
+          (fun t =>
+            fn (hh0RelLeft (crRing (scrRing R)) t) = fn (hh0RelRight (crRing (scrRing R)) t))
+          (fun t =>
+            commRingHH0_set (scrRing R)
+              (fn (hh0RelLeft (crRing (scrRing R)) t))
+              (fn (hh0RelRight (crRing (scrRing R)) t))))
+      ((hh0_universal_equiv (crRing (scrRing R))
+        (HH0Set (crRing (scrRing R))) (commRingHH0_set (scrRing R))).fst (commRingHH0RoundtripFn R))
+      ((hh0_universal_equiv (crRing (scrRing R))
+        (HH0Set (crRing (scrRing R))) (commRingHH0_set (scrRing R))).fst
+          (fun (q : HH0Set (crRing (scrRing R))) => q))
+      ((Spectra.__funextEquiv
+        (scrCar R)
+        (HH0Set (crRing (scrRing R)))
+        ((hh0_universal_equiv (crRing (scrRing R))
+          (HH0Set (crRing (scrRing R))) (commRingHH0_set (scrRing R))).fst (commRingHH0RoundtripFn R)).fst
+        ((hh0_universal_equiv (crRing (scrRing R))
+          (HH0Set (crRing (scrRing R))) (commRingHH0_set (scrRing R))).fst
+            (fun (q : HH0Set (crRing (scrRing R))) => q)).fst).snd.fst
+        (fun (r : scrCar R) =>
+          congrArg (hh0Proj (crRing (scrRing R))) (commRingHH0ToBase_proj R r))))
+
+def commRing_hh0_equiv_base (R : SetCommRing1) :
+    HH0Set (crRing (scrRing R)) ≃ scrCar R :=
+  (commRingHH0ToBase R,
+    (hh0Proj (crRing (scrRing R)),
+      (fun (q : HH0Set (crRing (scrRing R))) =>
+        congrArg (fun (fn : HH0Set (crRing (scrRing R)) -> HH0Set (crRing (scrRing R))) => fn q)
+          (commRingHH0Roundtrip_eq_id R),
+       commRingHH0ToBase_proj R)))
+
+/-- **Morita Invariance of `HH_0` (`mat2_hh0_morita_invariance_equiv : HH_0(M_2(R)) ≃ HH_0(R)`, `0` axioms!)**! -/
+@[ha "5.3.3.1", stacks "09PF", vol1 "chapter-15", vol2 "chapter-8"]
+def mat2_hh0_morita_invariance_equiv (R : SetCommRing1) :
+    HH0Set (Mat2AssocRing1 (scrRing R)) ≃ HH0Set (crRing (scrRing R)) :=
+  transEquiv
+    (HH0Set (Mat2AssocRing1 (scrRing R)))
+    (scrCar R)
+    (HH0Set (crRing (scrRing R)))
+    (mat2_hh0_equiv_base R)
+    (symmEquiv (HH0Set (crRing (scrRing R))) (scrCar R) (commRing_hh0_equiv_base R))
+
+-- ============================================================================
+-- 4. Azumaya Matrix Sandwich Separability `M_2(R) ⊗_R M_2(R)^{op} ≃ End_R(M_2(R))`
+--    (`@[sga "4.IV.4"]`, `@[stacks "074E"]`, `@[ha "4.6.2.1"]`)
+-- ============================================================================
+
+/-- Rank-16 enveloping tensor carrier `Mat2TensorOpCar R` representing `M_2(R) ⊗_R M_2(R)^{op}`
+    in its elementary Choi–Brauer matrix-unit basis `((F_{11}, F_{12}), (F_{21}, F_{22}))`! -/
+def Mat2TensorOpCar (R : CommRing1) : Type :=
+  Prod (Prod (Mat2Car R) (Mat2Car R)) (Prod (Mat2Car R) (Mat2Car R))
+
+/-- Pure enveloping sandwich tensor `A ⊗ B^{op}` (`((A E_{11} B, A E_{12} B), (A E_{21} B, A E_{22} B))`). -/
+def azumayaPureSandwich (R : CommRing1) (A B : Mat2Car R) : Mat2TensorOpCar R :=
+  ((mat2MulR R (mat2MulR R A (mat2E11R R)) B, mat2MulR R (mat2MulR R A (mat2E12R R)) B),
+   (mat2MulR R (mat2MulR R A (mat2E21R R)) B, mat2MulR R (mat2MulR R A (mat2E22R R)) B))
+
+def azumayaEvalFn (R : CommRing1) (T : Mat2TensorOpCar R) (X : Mat2Car R) : Mat2Car R :=
+  mat2AddR R
+    (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R X.fst.snd T.fst.snd))
+    (mat2AddR R (mat2SmulR R X.snd.fst T.snd.fst) (mat2SmulR R X.snd.snd T.snd.snd))
+
+def azumayaToEndHom (R : CommRing1) (T : Mat2TensorOpCar R) :
+    RModHom1 R (Mat2RMod1 R) (Mat2RMod1 R) :=
+  (azumayaEvalFn R T,
+    (calc
+      azumayaEvalFn R T (mat2ZeroR R)
+        = mat2AddR R
+            (mat2AddR R (mat2ZeroR R) (mat2SmulR R (crZero R) T.fst.snd))
+            (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)) :=
+          congrArg
+            (fun (Z : Mat2Car R) =>
+              mat2AddR R
+                (mat2AddR R Z (mat2SmulR R (crZero R) T.fst.snd))
+                (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)))
+            (@RMod1.zeroSmul R (Mat2RMod1 R) T.fst.fst)
+      _ = mat2AddR R
+            (mat2AddR R (mat2ZeroR R) (mat2ZeroR R))
+            (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)) :=
+          congrArg
+            (fun (Z : Mat2Car R) =>
+              mat2AddR R
+                (mat2AddR R (mat2ZeroR R) Z)
+                (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)))
+            (@RMod1.zeroSmul R (Mat2RMod1 R) T.fst.snd)
+      _ = mat2AddR R
+            (mat2AddR R (mat2ZeroR R) (mat2ZeroR R))
+            (mat2AddR R (mat2ZeroR R) (mat2SmulR R (crZero R) T.snd.snd)) :=
+          congrArg
+            (fun (Z : Mat2Car R) =>
+              mat2AddR R
+                (mat2AddR R (mat2ZeroR R) (mat2ZeroR R))
+                (mat2AddR R Z (mat2SmulR R (crZero R) T.snd.snd)))
+            (@RMod1.zeroSmul R (Mat2RMod1 R) T.snd.fst)
+      _ = mat2AddR R
+            (mat2AddR R (mat2ZeroR R) (mat2ZeroR R))
+            (mat2AddR R (mat2ZeroR R) (mat2ZeroR R)) :=
+          congrArg
+            (fun (Z : Mat2Car R) =>
+              mat2AddR R
+                (mat2AddR R (mat2ZeroR R) (mat2ZeroR R))
+                (mat2AddR R (mat2ZeroR R) Z))
+            (@RMod1.zeroSmul R (Mat2RMod1 R) T.snd.snd)
+      _ = mat2AddR R (mat2ZeroR R) (mat2AddR R (mat2ZeroR R) (mat2ZeroR R)) :=
+          congrArg (fun (Z : Mat2Car R) => mat2AddR R Z (mat2AddR R (mat2ZeroR R) (mat2ZeroR R)))
+            (AssocRing1.zeroAdd (Mat2AssocRing1 R) (mat2ZeroR R))
+      _ = mat2AddR R (mat2ZeroR R) (mat2ZeroR R) :=
+          AssocRing1.zeroAdd (Mat2AssocRing1 R) (mat2AddR R (mat2ZeroR R) (mat2ZeroR R))
+      _ = mat2ZeroR R :=
+          AssocRing1.zeroAdd (Mat2AssocRing1 R) (mat2ZeroR R),
+     (fun (X Y : Mat2Car R) =>
+        calc
+          azumayaEvalFn R T (mat2AddR R X Y)
+            = mat2AddR R
+                (mat2AddR R
+                  (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R Y.fst.fst T.fst.fst))
+                  (mat2AddR R (mat2SmulR R X.fst.snd T.fst.snd) (mat2SmulR R Y.fst.snd T.fst.snd)))
+                (mat2AddR R
+                  (mat2SmulR R (crAdd R X.snd.fst Y.snd.fst) T.snd.fst)
+                  (mat2SmulR R (crAdd R X.snd.snd Y.snd.snd) T.snd.snd)) :=
+              congrArg
+                (fun (U : Mat2Car R) =>
+                  mat2AddR R U
+                    (mat2AddR R
+                      (mat2SmulR R (crAdd R X.snd.fst Y.snd.fst) T.snd.fst)
+                      (mat2SmulR R (crAdd R X.snd.snd Y.snd.snd) T.snd.snd)))
+                (calc
+                  mat2AddR R
+                      (mat2SmulR R (crAdd R X.fst.fst Y.fst.fst) T.fst.fst)
+                      (mat2SmulR R (crAdd R X.fst.snd Y.fst.snd) T.fst.snd)
+                    = mat2AddR R
+                        (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R Y.fst.fst T.fst.fst))
+                        (mat2SmulR R (crAdd R X.fst.snd Y.fst.snd) T.fst.snd) :=
+                      congrArg (fun (Z : Mat2Car R) => mat2AddR R Z (mat2SmulR R (crAdd R X.fst.snd Y.fst.snd) T.fst.snd))
+                        (@RMod1.addSmul R (Mat2RMod1 R) X.fst.fst Y.fst.fst T.fst.fst)
+                  _ = mat2AddR R
+                        (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R Y.fst.fst T.fst.fst))
+                        (mat2AddR R (mat2SmulR R X.fst.snd T.fst.snd) (mat2SmulR R Y.fst.snd T.fst.snd)) :=
+                      congrArg
+                        (mat2AddR R (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R Y.fst.fst T.fst.fst)))
+                        (@RMod1.addSmul R (Mat2RMod1 R) X.fst.snd Y.fst.snd T.fst.snd))
+          _ = mat2AddR R
+                (mat2AddR R
+                  (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R Y.fst.fst T.fst.fst))
+                  (mat2AddR R (mat2SmulR R X.fst.snd T.fst.snd) (mat2SmulR R Y.fst.snd T.fst.snd)))
+                (mat2AddR R
+                  (mat2AddR R (mat2SmulR R X.snd.fst T.snd.fst) (mat2SmulR R Y.snd.fst T.snd.fst))
+                  (mat2AddR R (mat2SmulR R X.snd.snd T.snd.snd) (mat2SmulR R Y.snd.snd T.snd.snd))) :=
+              congrArg
+                (mat2AddR R
+                  (mat2AddR R
+                    (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R Y.fst.fst T.fst.fst))
+                    (mat2AddR R (mat2SmulR R X.fst.snd T.fst.snd) (mat2SmulR R Y.fst.snd T.fst.snd))))
+                (calc
+                  mat2AddR R
+                      (mat2SmulR R (crAdd R X.snd.fst Y.snd.fst) T.snd.fst)
+                      (mat2SmulR R (crAdd R X.snd.snd Y.snd.snd) T.snd.snd)
+                    = mat2AddR R
+                        (mat2AddR R (mat2SmulR R X.snd.fst T.snd.fst) (mat2SmulR R Y.snd.fst T.snd.fst))
+                        (mat2SmulR R (crAdd R X.snd.snd Y.snd.snd) T.snd.snd) :=
+                      congrArg (fun (Z : Mat2Car R) => mat2AddR R Z (mat2SmulR R (crAdd R X.snd.snd Y.snd.snd) T.snd.snd))
+                        (@RMod1.addSmul R (Mat2RMod1 R) X.snd.fst Y.snd.fst T.snd.fst)
+                  _ = mat2AddR R
+                        (mat2AddR R (mat2SmulR R X.snd.fst T.snd.fst) (mat2SmulR R Y.snd.fst T.snd.fst))
+                        (mat2AddR R (mat2SmulR R X.snd.snd T.snd.snd) (mat2SmulR R Y.snd.snd T.snd.snd)) :=
+                      congrArg
+                        (mat2AddR R (mat2AddR R (mat2SmulR R X.snd.fst T.snd.fst) (mat2SmulR R Y.snd.fst T.snd.fst)))
+                        (@RMod1.addSmul R (Mat2RMod1 R) X.snd.snd Y.snd.snd T.snd.snd))
+          _ = mat2AddR R
+                (mat2AddR R
+                  (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R X.fst.snd T.fst.snd))
+                  (mat2AddR R (mat2SmulR R Y.fst.fst T.fst.fst) (mat2SmulR R Y.fst.snd T.fst.snd)))
+                (mat2AddR R
+                  (mat2AddR R (mat2SmulR R X.snd.fst T.snd.fst) (mat2SmulR R X.snd.snd T.snd.snd))
+                  (mat2AddR R (mat2SmulR R Y.snd.fst T.snd.fst) (mat2SmulR R Y.snd.snd T.snd.snd))) :=
+              calc
+                mat2AddR R
+                    (mat2AddR R
+                      (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R Y.fst.fst T.fst.fst))
+                      (mat2AddR R (mat2SmulR R X.fst.snd T.fst.snd) (mat2SmulR R Y.fst.snd T.fst.snd)))
+                    (mat2AddR R
+                      (mat2AddR R (mat2SmulR R X.snd.fst T.snd.fst) (mat2SmulR R Y.snd.fst T.snd.fst))
+                      (mat2AddR R (mat2SmulR R X.snd.snd T.snd.snd) (mat2SmulR R Y.snd.snd T.snd.snd)))
+                  = mat2AddR R
+                      (mat2AddR R
+                        (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R X.fst.snd T.fst.snd))
+                        (mat2AddR R (mat2SmulR R Y.fst.fst T.fst.fst) (mat2SmulR R Y.fst.snd T.fst.snd)))
+                      (mat2AddR R
+                        (mat2AddR R (mat2SmulR R X.snd.fst T.snd.fst) (mat2SmulR R Y.snd.fst T.snd.fst))
+                        (mat2AddR R (mat2SmulR R X.snd.snd T.snd.snd) (mat2SmulR R Y.snd.snd T.snd.snd))) :=
+                    congrArg
+                      (fun (U : Mat2Car R) =>
+                        mat2AddR R U
+                          (mat2AddR R
+                            (mat2AddR R (mat2SmulR R X.snd.fst T.snd.fst) (mat2SmulR R Y.snd.fst T.snd.fst))
+                            (mat2AddR R (mat2SmulR R X.snd.snd T.snd.snd) (mat2SmulR R Y.snd.snd T.snd.snd))))
+                      (f4_ring_middle_four (Mat2AssocRing1 R)
+                        (mat2SmulR R X.fst.fst T.fst.fst)
+                        (mat2SmulR R Y.fst.fst T.fst.fst)
+                        (mat2SmulR R X.fst.snd T.fst.snd)
+                        (mat2SmulR R Y.fst.snd T.fst.snd))
+                _ = mat2AddR R
+                      (mat2AddR R
+                        (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R X.fst.snd T.fst.snd))
+                        (mat2AddR R (mat2SmulR R Y.fst.fst T.fst.fst) (mat2SmulR R Y.fst.snd T.fst.snd)))
+                      (mat2AddR R
+                        (mat2AddR R (mat2SmulR R X.snd.fst T.snd.fst) (mat2SmulR R X.snd.snd T.snd.snd))
+                        (mat2AddR R (mat2SmulR R Y.snd.fst T.snd.fst) (mat2SmulR R Y.snd.snd T.snd.snd))) :=
+                    congrArg
+                      (mat2AddR R
+                        (mat2AddR R
+                          (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R X.fst.snd T.fst.snd))
+                          (mat2AddR R (mat2SmulR R Y.fst.fst T.fst.fst) (mat2SmulR R Y.fst.snd T.fst.snd))))
+                      (f4_ring_middle_four (Mat2AssocRing1 R)
+                        (mat2SmulR R X.snd.fst T.snd.fst)
+                        (mat2SmulR R Y.snd.fst T.snd.fst)
+                        (mat2SmulR R X.snd.snd T.snd.snd)
+                        (mat2SmulR R Y.snd.snd T.snd.snd))
+          _ = mat2AddR R (azumayaEvalFn R T X) (azumayaEvalFn R T Y) :=
+              f4_ring_middle_four (Mat2AssocRing1 R)
+                (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R X.fst.snd T.fst.snd))
+                (mat2AddR R (mat2SmulR R Y.fst.fst T.fst.fst) (mat2SmulR R Y.fst.snd T.fst.snd))
+                (mat2AddR R (mat2SmulR R X.snd.fst T.snd.fst) (mat2SmulR R X.snd.snd T.snd.snd))
+                (mat2AddR R (mat2SmulR R Y.snd.fst T.snd.fst) (mat2SmulR R Y.snd.snd T.snd.snd)),
+      fun (r : crCar R) (X : Mat2Car R) =>
+        calc
+          azumayaEvalFn R T (mat2SmulR R r X)
+            = mat2AddR R
+                (mat2AddR R
+                  (mat2SmulR R r (mat2SmulR R X.fst.fst T.fst.fst))
+                  (mat2SmulR R r (mat2SmulR R X.fst.snd T.fst.snd)))
+                (mat2AddR R
+                  (mat2SmulR R r (mat2SmulR R X.snd.fst T.snd.fst))
+                  (mat2SmulR R r (mat2SmulR R X.snd.snd T.snd.snd))) :=
+              calc
+                azumayaEvalFn R T (mat2SmulR R r X)
+                  = mat2AddR R
+                      (mat2AddR R
+                        (mat2SmulR R r (mat2SmulR R X.fst.fst T.fst.fst))
+                        (mat2SmulR R r (mat2SmulR R X.fst.snd T.fst.snd)))
+                      (mat2AddR R
+                        (mat2SmulR R (crMul R r X.snd.fst) T.snd.fst)
+                        (mat2SmulR R (crMul R r X.snd.snd) T.snd.snd)) :=
+                    congrArg
+                      (fun (U : Mat2Car R) =>
+                        mat2AddR R U
+                          (mat2AddR R
+                            (mat2SmulR R (crMul R r X.snd.fst) T.snd.fst)
+                            (mat2SmulR R (crMul R r X.snd.snd) T.snd.snd)))
+                      (calc
+                        mat2AddR R
+                            (mat2SmulR R (crMul R r X.fst.fst) T.fst.fst)
+                            (mat2SmulR R (crMul R r X.fst.snd) T.fst.snd)
+                          = mat2AddR R
+                              (mat2SmulR R r (mat2SmulR R X.fst.fst T.fst.fst))
+                              (mat2SmulR R (crMul R r X.fst.snd) T.fst.snd) :=
+                            congrArg (fun (Z : Mat2Car R) => mat2AddR R Z (mat2SmulR R (crMul R r X.fst.snd) T.fst.snd))
+                              (@RMod1.mulSmul R (Mat2RMod1 R) r X.fst.fst T.fst.fst)
+                        _ = mat2AddR R
+                              (mat2SmulR R r (mat2SmulR R X.fst.fst T.fst.fst))
+                              (mat2SmulR R r (mat2SmulR R X.fst.snd T.fst.snd)) :=
+                            congrArg (mat2AddR R (mat2SmulR R r (mat2SmulR R X.fst.fst T.fst.fst)))
+                              (@RMod1.mulSmul R (Mat2RMod1 R) r X.fst.snd T.fst.snd))
+                _ = mat2AddR R
+                      (mat2AddR R
+                        (mat2SmulR R r (mat2SmulR R X.fst.fst T.fst.fst))
+                        (mat2SmulR R r (mat2SmulR R X.fst.snd T.fst.snd)))
+                      (mat2AddR R
+                        (mat2SmulR R r (mat2SmulR R X.snd.fst T.snd.fst))
+                        (mat2SmulR R r (mat2SmulR R X.snd.snd T.snd.snd))) :=
+                    congrArg
+                      (mat2AddR R
+                        (mat2AddR R
+                          (mat2SmulR R r (mat2SmulR R X.fst.fst T.fst.fst))
+                          (mat2SmulR R r (mat2SmulR R X.fst.snd T.fst.snd))))
+                      (calc
+                        mat2AddR R
+                            (mat2SmulR R (crMul R r X.snd.fst) T.snd.fst)
+                            (mat2SmulR R (crMul R r X.snd.snd) T.snd.snd)
+                          = mat2AddR R
+                              (mat2SmulR R r (mat2SmulR R X.snd.fst T.snd.fst))
+                              (mat2SmulR R (crMul R r X.snd.snd) T.snd.snd) :=
+                            congrArg (fun (Z : Mat2Car R) => mat2AddR R Z (mat2SmulR R (crMul R r X.snd.snd) T.snd.snd))
+                              (@RMod1.mulSmul R (Mat2RMod1 R) r X.snd.fst T.snd.fst)
+                        _ = mat2AddR R
+                              (mat2SmulR R r (mat2SmulR R X.snd.fst T.snd.fst))
+                              (mat2SmulR R r (mat2SmulR R X.snd.snd T.snd.snd)) :=
+                            congrArg (mat2AddR R (mat2SmulR R r (mat2SmulR R X.snd.fst T.snd.fst)))
+                              (@RMod1.mulSmul R (Mat2RMod1 R) r X.snd.snd T.snd.snd))
+          _ = mat2AddR R
+                (mat2SmulR R r
+                  (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R X.fst.snd T.fst.snd)))
+                (mat2SmulR R r
+                  (mat2AddR R (mat2SmulR R X.snd.fst T.snd.fst) (mat2SmulR R X.snd.snd T.snd.snd))) :=
+              calc
+                mat2AddR R
+                    (mat2AddR R
+                      (mat2SmulR R r (mat2SmulR R X.fst.fst T.fst.fst))
+                      (mat2SmulR R r (mat2SmulR R X.fst.snd T.fst.snd)))
+                    (mat2AddR R
+                      (mat2SmulR R r (mat2SmulR R X.snd.fst T.snd.fst))
+                      (mat2SmulR R r (mat2SmulR R X.snd.snd T.snd.snd)))
+                  = mat2AddR R
+                      (mat2SmulR R r
+                        (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R X.fst.snd T.fst.snd)))
+                      (mat2AddR R
+                        (mat2SmulR R r (mat2SmulR R X.snd.fst T.snd.fst))
+                        (mat2SmulR R r (mat2SmulR R X.snd.snd T.snd.snd))) :=
+                    congrArg
+                      (fun (U : Mat2Car R) =>
+                        mat2AddR R U
+                          (mat2AddR R
+                            (mat2SmulR R r (mat2SmulR R X.snd.fst T.snd.fst))
+                            (mat2SmulR R r (mat2SmulR R X.snd.snd T.snd.snd))))
+                      (Eq.symm (@RMod1.smulAdd R (Mat2RMod1 R) r
+                        (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R X.fst.snd T.fst.snd)))
+                _ = mat2AddR R
+                      (mat2SmulR R r
+                        (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R X.fst.snd T.fst.snd)))
+                      (mat2SmulR R r
+                        (mat2AddR R (mat2SmulR R X.snd.fst T.snd.fst) (mat2SmulR R X.snd.snd T.snd.snd))) :=
+                    congrArg
+                      (mat2AddR R
+                        (mat2SmulR R r
+                          (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R X.fst.snd T.fst.snd))))
+                      (Eq.symm (@RMod1.smulAdd R (Mat2RMod1 R) r
+                        (mat2SmulR R X.snd.fst T.snd.fst) (mat2SmulR R X.snd.snd T.snd.snd)))
+          _ = mat2SmulR R r (azumayaEvalFn R T X) :=
+              Eq.symm (@RMod1.smulAdd R (Mat2RMod1 R) r
+                (mat2AddR R (mat2SmulR R X.fst.fst T.fst.fst) (mat2SmulR R X.fst.snd T.fst.snd))
+                (mat2AddR R (mat2SmulR R X.snd.fst T.snd.fst) (mat2SmulR R X.snd.snd T.snd.snd))))))
+
+def azumayaFromEndHom
+    (R : CommRing1)
+    (F : RModHom1 R (Mat2RMod1 R) (Mat2RMod1 R)) :
+    Mat2TensorOpCar R :=
+  ((F.fst (mat2E11R R), F.fst (mat2E12R R)),
+   (F.fst (mat2E21R R), F.fst (mat2E22R R)))
+
+theorem mat2_basis_decomp (R : CommRing1) (X : Mat2Car R) :
+    mat2AddR R
+      (mat2AddR R (mat2SmulR R X.fst.fst (mat2E11R R)) (mat2SmulR R X.fst.snd (mat2E12R R)))
+      (mat2AddR R (mat2SmulR R X.snd.fst (mat2E21R R)) (mat2SmulR R X.snd.snd (mat2E22R R))) = X :=
+  mat2R_eq R
+    (mat2AddR R
+      (mat2AddR R (mat2SmulR R X.fst.fst (mat2E11R R)) (mat2SmulR R X.fst.snd (mat2E12R R)))
+      (mat2AddR R (mat2SmulR R X.snd.fst (mat2E21R R)) (mat2SmulR R X.snd.snd (mat2E22R R))))
+    X
+    (calc
+      crAdd R (crAdd R (crMul R X.fst.fst (crOne R)) (crMul R X.fst.snd (crZero R)))
+              (crAdd R (crMul R X.snd.fst (crZero R)) (crMul R X.snd.snd (crZero R)))
+        = crAdd R X.fst.fst (crAdd R (crMul R X.snd.fst (crZero R)) (crMul R X.snd.snd (crZero R))) :=
+          congrArg
+            (fun (u : crCar R) =>
+              crAdd R u (crAdd R (crMul R X.snd.fst (crZero R)) (crMul R X.snd.snd (crZero R))))
+            (mat2R_right_one_zero_entry R X.fst.fst X.fst.snd)
+      _ = crAdd R X.fst.fst (crAdd R (crZero R) (crMul R X.snd.snd (crZero R))) :=
+          congrArg (fun (u : crCar R) => crAdd R X.fst.fst (crAdd R u (crMul R X.snd.snd (crZero R))))
+            (ring_mulZero (crRing R) X.snd.fst)
+      _ = crAdd R X.fst.fst (crMul R X.snd.snd (crZero R)) :=
+          congrArg (crAdd R X.fst.fst) (AssocRing1.zeroAdd (crRing R) (crMul R X.snd.snd (crZero R)))
+      _ = crAdd R X.fst.fst (crZero R) :=
+          congrArg (crAdd R X.fst.fst) (ring_mulZero (crRing R) X.snd.snd)
+      _ = X.fst.fst := AssocRing1.addZero (crRing R) X.fst.fst)
+    (calc
+      crAdd R (crAdd R (crMul R X.fst.fst (crZero R)) (crMul R X.fst.snd (crOne R)))
+              (crAdd R (crMul R X.snd.fst (crZero R)) (crMul R X.snd.snd (crZero R)))
+        = crAdd R X.fst.snd (crAdd R (crMul R X.snd.fst (crZero R)) (crMul R X.snd.snd (crZero R))) :=
+          congrArg
+            (fun (u : crCar R) =>
+              crAdd R u (crAdd R (crMul R X.snd.fst (crZero R)) (crMul R X.snd.snd (crZero R))))
+            (mat2R_right_zero_one_entry R X.fst.fst X.fst.snd)
+      _ = crAdd R X.fst.snd (crAdd R (crZero R) (crMul R X.snd.snd (crZero R))) :=
+          congrArg (fun (u : crCar R) => crAdd R X.fst.snd (crAdd R u (crMul R X.snd.snd (crZero R))))
+            (ring_mulZero (crRing R) X.snd.fst)
+      _ = crAdd R X.fst.snd (crMul R X.snd.snd (crZero R)) :=
+          congrArg (crAdd R X.fst.snd) (AssocRing1.zeroAdd (crRing R) (crMul R X.snd.snd (crZero R)))
+      _ = crAdd R X.fst.snd (crZero R) :=
+          congrArg (crAdd R X.fst.snd) (ring_mulZero (crRing R) X.snd.snd)
+      _ = X.fst.snd := AssocRing1.addZero (crRing R) X.fst.snd)
+    (calc
+      crAdd R (crAdd R (crMul R X.fst.fst (crZero R)) (crMul R X.fst.snd (crZero R)))
+              (crAdd R (crMul R X.snd.fst (crOne R)) (crMul R X.snd.snd (crZero R)))
+        = crAdd R (crAdd R (crZero R) (crMul R X.fst.snd (crZero R)))
+                  (crAdd R (crMul R X.snd.fst (crOne R)) (crMul R X.snd.snd (crZero R))) :=
+          congrArg
+            (fun (u : crCar R) =>
+              crAdd R (crAdd R u (crMul R X.fst.snd (crZero R)))
+                (crAdd R (crMul R X.snd.fst (crOne R)) (crMul R X.snd.snd (crZero R))))
+            (ring_mulZero (crRing R) X.fst.fst)
+      _ = crAdd R (crMul R X.fst.snd (crZero R))
+                  (crAdd R (crMul R X.snd.fst (crOne R)) (crMul R X.snd.snd (crZero R))) :=
+          congrArg
+            (fun (u : crCar R) =>
+              crAdd R u (crAdd R (crMul R X.snd.fst (crOne R)) (crMul R X.snd.snd (crZero R))))
+            (AssocRing1.zeroAdd (crRing R) (crMul R X.fst.snd (crZero R)))
+      _ = crAdd R (crZero R)
+                  (crAdd R (crMul R X.snd.fst (crOne R)) (crMul R X.snd.snd (crZero R))) :=
+          congrArg
+            (fun (u : crCar R) =>
+              crAdd R u (crAdd R (crMul R X.snd.fst (crOne R)) (crMul R X.snd.snd (crZero R))))
+            (ring_mulZero (crRing R) X.fst.snd)
+      _ = crAdd R (crMul R X.snd.fst (crOne R)) (crMul R X.snd.snd (crZero R)) :=
+          AssocRing1.zeroAdd (crRing R) (crAdd R (crMul R X.snd.fst (crOne R)) (crMul R X.snd.snd (crZero R)))
+      _ = X.snd.fst := mat2R_right_one_zero_entry R X.snd.fst X.snd.snd)
+    (calc
+      crAdd R (crAdd R (crMul R X.fst.fst (crZero R)) (crMul R X.fst.snd (crZero R)))
+              (crAdd R (crMul R X.snd.fst (crZero R)) (crMul R X.snd.snd (crOne R)))
+        = crAdd R (crAdd R (crZero R) (crMul R X.fst.snd (crZero R)))
+                  (crAdd R (crMul R X.snd.fst (crZero R)) (crMul R X.snd.snd (crOne R))) :=
+          congrArg
+            (fun (u : crCar R) =>
+              crAdd R (crAdd R u (crMul R X.fst.snd (crZero R)))
+                (crAdd R (crMul R X.snd.fst (crZero R)) (crMul R X.snd.snd (crOne R))))
+            (ring_mulZero (crRing R) X.fst.fst)
+      _ = crAdd R (crMul R X.fst.snd (crZero R))
+                  (crAdd R (crMul R X.snd.fst (crZero R)) (crMul R X.snd.snd (crOne R))) :=
+          congrArg
+            (fun (u : crCar R) =>
+              crAdd R u (crAdd R (crMul R X.snd.fst (crZero R)) (crMul R X.snd.snd (crOne R))))
+            (AssocRing1.zeroAdd (crRing R) (crMul R X.fst.snd (crZero R)))
+      _ = crAdd R (crZero R)
+                  (crAdd R (crMul R X.snd.fst (crZero R)) (crMul R X.snd.snd (crOne R))) :=
+          congrArg
+            (fun (u : crCar R) =>
+              crAdd R u (crAdd R (crMul R X.snd.fst (crZero R)) (crMul R X.snd.snd (crOne R))))
+            (ring_mulZero (crRing R) X.fst.snd)
+      _ = crAdd R (crMul R X.snd.fst (crZero R)) (crMul R X.snd.snd (crOne R)) :=
+          AssocRing1.zeroAdd (crRing R) (crAdd R (crMul R X.snd.fst (crZero R)) (crMul R X.snd.snd (crOne R)))
+      _ = X.snd.snd := mat2R_right_zero_one_entry R X.snd.fst X.snd.snd)
+
+theorem azumayaEval_E11 (R : CommRing1) (T : Mat2TensorOpCar R) :
+    azumayaEvalFn R T (mat2E11R R) = T.fst.fst :=
+  calc
+    mat2AddR R
+        (mat2AddR R (mat2SmulR R (crOne R) T.fst.fst) (mat2SmulR R (crZero R) T.fst.snd))
+        (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd))
+      = mat2AddR R
+          (mat2AddR R T.fst.fst (mat2SmulR R (crZero R) T.fst.snd))
+          (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)) :=
+        congrArg
+          (fun (Z : Mat2Car R) =>
+            mat2AddR R (mat2AddR R Z (mat2SmulR R (crZero R) T.fst.snd))
+              (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)))
+          (@RMod1.oneSmul R (Mat2RMod1 R) T.fst.fst)
+    _ = mat2AddR R
+          (mat2AddR R T.fst.fst (mat2ZeroR R))
+          (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)) :=
+        congrArg
+          (fun (Z : Mat2Car R) =>
+            mat2AddR R (mat2AddR R T.fst.fst Z)
+              (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)))
+          (@RMod1.zeroSmul R (Mat2RMod1 R) T.fst.snd)
+    _ = mat2AddR R T.fst.fst
+          (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)) :=
+        congrArg
+          (fun (Z : Mat2Car R) =>
+            mat2AddR R Z (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)))
+          (AssocRing1.addZero (Mat2AssocRing1 R) T.fst.fst)
+    _ = mat2AddR R T.fst.fst (mat2AddR R (mat2ZeroR R) (mat2SmulR R (crZero R) T.snd.snd)) :=
+        congrArg (fun (Z : Mat2Car R) => mat2AddR R T.fst.fst (mat2AddR R Z (mat2SmulR R (crZero R) T.snd.snd)))
+          (@RMod1.zeroSmul R (Mat2RMod1 R) T.snd.fst)
+    _ = mat2AddR R T.fst.fst (mat2SmulR R (crZero R) T.snd.snd) :=
+        congrArg (mat2AddR R T.fst.fst)
+          (AssocRing1.zeroAdd (Mat2AssocRing1 R) (mat2SmulR R (crZero R) T.snd.snd))
+    _ = mat2AddR R T.fst.fst (mat2ZeroR R) :=
+        congrArg (mat2AddR R T.fst.fst) (@RMod1.zeroSmul R (Mat2RMod1 R) T.snd.snd)
+    _ = T.fst.fst := AssocRing1.addZero (Mat2AssocRing1 R) T.fst.fst
+
+theorem azumayaEval_E12 (R : CommRing1) (T : Mat2TensorOpCar R) :
+    azumayaEvalFn R T (mat2E12R R) = T.fst.snd :=
+  calc
+    mat2AddR R
+        (mat2AddR R (mat2SmulR R (crZero R) T.fst.fst) (mat2SmulR R (crOne R) T.fst.snd))
+        (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd))
+      = mat2AddR R
+          (mat2AddR R (mat2ZeroR R) (mat2SmulR R (crOne R) T.fst.snd))
+          (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)) :=
+        congrArg
+          (fun (Z : Mat2Car R) =>
+            mat2AddR R (mat2AddR R Z (mat2SmulR R (crOne R) T.fst.snd))
+              (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)))
+          (@RMod1.zeroSmul R (Mat2RMod1 R) T.fst.fst)
+    _ = mat2AddR R (mat2SmulR R (crOne R) T.fst.snd)
+          (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)) :=
+        congrArg
+          (fun (Z : Mat2Car R) =>
+            mat2AddR R Z (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)))
+          (AssocRing1.zeroAdd (Mat2AssocRing1 R) (mat2SmulR R (crOne R) T.fst.snd))
+    _ = mat2AddR R T.fst.snd
+          (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)) :=
+        congrArg
+          (fun (Z : Mat2Car R) =>
+            mat2AddR R Z (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)))
+          (@RMod1.oneSmul R (Mat2RMod1 R) T.fst.snd)
+    _ = mat2AddR R T.fst.snd (mat2AddR R (mat2ZeroR R) (mat2SmulR R (crZero R) T.snd.snd)) :=
+        congrArg (fun (Z : Mat2Car R) => mat2AddR R T.fst.snd (mat2AddR R Z (mat2SmulR R (crZero R) T.snd.snd)))
+          (@RMod1.zeroSmul R (Mat2RMod1 R) T.snd.fst)
+    _ = mat2AddR R T.fst.snd (mat2SmulR R (crZero R) T.snd.snd) :=
+        congrArg (mat2AddR R T.fst.snd)
+          (AssocRing1.zeroAdd (Mat2AssocRing1 R) (mat2SmulR R (crZero R) T.snd.snd))
+    _ = mat2AddR R T.fst.snd (mat2ZeroR R) :=
+        congrArg (mat2AddR R T.fst.snd) (@RMod1.zeroSmul R (Mat2RMod1 R) T.snd.snd)
+    _ = T.fst.snd := AssocRing1.addZero (Mat2AssocRing1 R) T.fst.snd
+
+theorem azumayaEval_E21 (R : CommRing1) (T : Mat2TensorOpCar R) :
+    azumayaEvalFn R T (mat2E21R R) = T.snd.fst :=
+  calc
+    mat2AddR R
+        (mat2AddR R (mat2SmulR R (crZero R) T.fst.fst) (mat2SmulR R (crZero R) T.fst.snd))
+        (mat2AddR R (mat2SmulR R (crOne R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd))
+      = mat2AddR R
+          (mat2AddR R (mat2ZeroR R) (mat2SmulR R (crZero R) T.fst.snd))
+          (mat2AddR R (mat2SmulR R (crOne R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)) :=
+        congrArg
+          (fun (Z : Mat2Car R) =>
+            mat2AddR R (mat2AddR R Z (mat2SmulR R (crZero R) T.fst.snd))
+              (mat2AddR R (mat2SmulR R (crOne R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)))
+          (@RMod1.zeroSmul R (Mat2RMod1 R) T.fst.fst)
+    _ = mat2AddR R
+          (mat2SmulR R (crZero R) T.fst.snd)
+          (mat2AddR R (mat2SmulR R (crOne R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)) :=
+        congrArg
+          (fun (Z : Mat2Car R) =>
+            mat2AddR R Z (mat2AddR R (mat2SmulR R (crOne R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)))
+          (AssocRing1.zeroAdd (Mat2AssocRing1 R) (mat2SmulR R (crZero R) T.fst.snd))
+    _ = mat2AddR R (mat2ZeroR R)
+          (mat2AddR R (mat2SmulR R (crOne R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)) :=
+        congrArg
+          (fun (Z : Mat2Car R) =>
+            mat2AddR R Z (mat2AddR R (mat2SmulR R (crOne R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd)))
+          (@RMod1.zeroSmul R (Mat2RMod1 R) T.fst.snd)
+    _ = mat2AddR R (mat2SmulR R (crOne R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd) :=
+        AssocRing1.zeroAdd (Mat2AssocRing1 R)
+          (mat2AddR R (mat2SmulR R (crOne R) T.snd.fst) (mat2SmulR R (crZero R) T.snd.snd))
+    _ = mat2AddR R T.snd.fst (mat2SmulR R (crZero R) T.snd.snd) :=
+        congrArg (fun (Z : Mat2Car R) => mat2AddR R Z (mat2SmulR R (crZero R) T.snd.snd))
+          (@RMod1.oneSmul R (Mat2RMod1 R) T.snd.fst)
+    _ = mat2AddR R T.snd.fst (mat2ZeroR R) :=
+        congrArg (mat2AddR R T.snd.fst) (@RMod1.zeroSmul R (Mat2RMod1 R) T.snd.snd)
+    _ = T.snd.fst := AssocRing1.addZero (Mat2AssocRing1 R) T.snd.fst
+
+theorem azumayaEval_E22 (R : CommRing1) (T : Mat2TensorOpCar R) :
+    azumayaEvalFn R T (mat2E22R R) = T.snd.snd :=
+  calc
+    mat2AddR R
+        (mat2AddR R (mat2SmulR R (crZero R) T.fst.fst) (mat2SmulR R (crZero R) T.fst.snd))
+        (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crOne R) T.snd.snd))
+      = mat2AddR R
+          (mat2AddR R (mat2ZeroR R) (mat2SmulR R (crZero R) T.fst.snd))
+          (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crOne R) T.snd.snd)) :=
+        congrArg
+          (fun (Z : Mat2Car R) =>
+            mat2AddR R (mat2AddR R Z (mat2SmulR R (crZero R) T.fst.snd))
+              (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crOne R) T.snd.snd)))
+          (@RMod1.zeroSmul R (Mat2RMod1 R) T.fst.fst)
+    _ = mat2AddR R
+          (mat2SmulR R (crZero R) T.fst.snd)
+          (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crOne R) T.snd.snd)) :=
+        congrArg
+          (fun (Z : Mat2Car R) =>
+            mat2AddR R Z (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crOne R) T.snd.snd)))
+          (AssocRing1.zeroAdd (Mat2AssocRing1 R) (mat2SmulR R (crZero R) T.fst.snd))
+    _ = mat2AddR R (mat2ZeroR R)
+          (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crOne R) T.snd.snd)) :=
+        congrArg
+          (fun (Z : Mat2Car R) =>
+            mat2AddR R Z (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crOne R) T.snd.snd)))
+          (@RMod1.zeroSmul R (Mat2RMod1 R) T.fst.snd)
+    _ = mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crOne R) T.snd.snd) :=
+        AssocRing1.zeroAdd (Mat2AssocRing1 R)
+          (mat2AddR R (mat2SmulR R (crZero R) T.snd.fst) (mat2SmulR R (crOne R) T.snd.snd))
+    _ = mat2AddR R (mat2ZeroR R) (mat2SmulR R (crOne R) T.snd.snd) :=
+        congrArg (fun (Z : Mat2Car R) => mat2AddR R Z (mat2SmulR R (crOne R) T.snd.snd))
+          (@RMod1.zeroSmul R (Mat2RMod1 R) T.snd.fst)
+    _ = mat2SmulR R (crOne R) T.snd.snd :=
+        AssocRing1.zeroAdd (Mat2AssocRing1 R) (mat2SmulR R (crOne R) T.snd.snd)
+    _ = T.snd.snd := @RMod1.oneSmul R (Mat2RMod1 R) T.snd.snd
+
+/-- **Azumaya Matrix Sandwich Equivalence (`azumaya_mat2_sandwich_equiv`, `@[sga "4.IV.4"]`, `0` axioms!)**:
+    `M_2(R) ⊗_R M_2(R)^{op} ≃ End_R(M_2(R))` (`[M_2(R)] = 1 ∈ Br(R)` over EVERY `SetCommRing1 R`)! -/
+@[sga "4.IV.4", stacks "074E", ha "4.6.2.1", mathlib "Algebra.Azumaya.Basic", vol1 "chapter-15", vol2 "chapter-8", tag "EN_HA_F4_04" "Azumaya Matrix Sandwich Separability M_2(R) ⊗_R M_2(R)^{op} ≃ End_R(M_2(R))"]
+def azumaya_mat2_sandwich_equiv (R : SetCommRing1) :
+    Mat2TensorOpCar (scrRing R) ≃ RModHom1 (scrRing R) (Mat2RMod1 (scrRing R)) (Mat2RMod1 (scrRing R)) :=
+  (azumayaToEndHom (scrRing R),
+    (azumayaFromEndHom (scrRing R),
+      (fun (T : Mat2TensorOpCar (scrRing R)) =>
+        alg_prod_eq
+          (Prod (Mat2Car (scrRing R)) (Mat2Car (scrRing R)))
+          (Prod (Mat2Car (scrRing R)) (Mat2Car (scrRing R)))
+          (azumayaFromEndHom (scrRing R) (azumayaToEndHom (scrRing R) T))
+          T
+          (alg_prod_eq (Mat2Car (scrRing R)) (Mat2Car (scrRing R))
+            (azumayaEvalFn (scrRing R) T (mat2E11R (scrRing R)),
+             azumayaEvalFn (scrRing R) T (mat2E12R (scrRing R)))
+            T.fst
+            (azumayaEval_E11 (scrRing R) T)
+            (azumayaEval_E12 (scrRing R) T))
+          (alg_prod_eq (Mat2Car (scrRing R)) (Mat2Car (scrRing R))
+            (azumayaEvalFn (scrRing R) T (mat2E21R (scrRing R)),
+             azumayaEvalFn (scrRing R) T (mat2E22R (scrRing R)))
+            T.snd
+            (azumayaEval_E21 (scrRing R) T)
+            (azumayaEval_E22 (scrRing R) T)),
+       fun (F : RModHom1 (scrRing R) (Mat2RMod1 (scrRing R)) (Mat2RMod1 (scrRing R))) =>
+        rmodHom1_ext (scrRing R) (Mat2RMod1 (scrRing R)) (Mat2RMod1 (scrRing R)) (mat2R_isSet R)
+          (azumayaToEndHom (scrRing R) (azumayaFromEndHom (scrRing R) F))
+          F
+          (fun (X : Mat2Car (scrRing R)) =>
+            calc
+              mat2AddR (scrRing R)
+                  (mat2AddR (scrRing R)
+                    (mat2SmulR (scrRing R) X.fst.fst (F.fst (mat2E11R (scrRing R))))
+                    (mat2SmulR (scrRing R) X.fst.snd (F.fst (mat2E12R (scrRing R)))))
+                  (mat2AddR (scrRing R)
+                    (mat2SmulR (scrRing R) X.snd.fst (F.fst (mat2E21R (scrRing R))))
+                    (mat2SmulR (scrRing R) X.snd.snd (F.fst (mat2E22R (scrRing R)))))
+                = mat2AddR (scrRing R)
+                    (mat2AddR (scrRing R)
+                      (F.fst (mat2SmulR (scrRing R) X.fst.fst (mat2E11R (scrRing R))))
+                      (F.fst (mat2SmulR (scrRing R) X.fst.snd (mat2E12R (scrRing R)))))
+                    (mat2AddR (scrRing R)
+                      (mat2SmulR (scrRing R) X.snd.fst (F.fst (mat2E21R (scrRing R))))
+                      (mat2SmulR (scrRing R) X.snd.snd (F.fst (mat2E22R (scrRing R))))) :=
+                  congrArg
+                    (fun (U : Mat2Car (scrRing R)) =>
+                      mat2AddR (scrRing R) U
+                        (mat2AddR (scrRing R)
+                          (mat2SmulR (scrRing R) X.snd.fst (F.fst (mat2E21R (scrRing R))))
+                          (mat2SmulR (scrRing R) X.snd.snd (F.fst (mat2E22R (scrRing R))))))
+                    (calc
+                      mat2AddR (scrRing R)
+                          (mat2SmulR (scrRing R) X.fst.fst (F.fst (mat2E11R (scrRing R))))
+                          (mat2SmulR (scrRing R) X.fst.snd (F.fst (mat2E12R (scrRing R))))
+                        = mat2AddR (scrRing R)
+                            (F.fst (mat2SmulR (scrRing R) X.fst.fst (mat2E11R (scrRing R))))
+                            (mat2SmulR (scrRing R) X.fst.snd (F.fst (mat2E12R (scrRing R)))) :=
+                          congrArg
+                            (fun (Z : Mat2Car (scrRing R)) =>
+                              mat2AddR (scrRing R) Z
+                                (mat2SmulR (scrRing R) X.fst.snd (F.fst (mat2E12R (scrRing R)))))
+                            (Eq.symm (F.snd.snd.snd X.fst.fst (mat2E11R (scrRing R))))
+                      _ = mat2AddR (scrRing R)
+                            (F.fst (mat2SmulR (scrRing R) X.fst.fst (mat2E11R (scrRing R))))
+                            (F.fst (mat2SmulR (scrRing R) X.fst.snd (mat2E12R (scrRing R)))) :=
+                          congrArg (mat2AddR (scrRing R) (F.fst (mat2SmulR (scrRing R) X.fst.fst (mat2E11R (scrRing R)))))
+                            (Eq.symm (F.snd.snd.snd X.fst.snd (mat2E12R (scrRing R)))))
+              _ = mat2AddR (scrRing R)
+                    (mat2AddR (scrRing R)
+                      (F.fst (mat2SmulR (scrRing R) X.fst.fst (mat2E11R (scrRing R))))
+                      (F.fst (mat2SmulR (scrRing R) X.fst.snd (mat2E12R (scrRing R)))))
+                    (mat2AddR (scrRing R)
+                      (F.fst (mat2SmulR (scrRing R) X.snd.fst (mat2E21R (scrRing R))))
+                      (F.fst (mat2SmulR (scrRing R) X.snd.snd (mat2E22R (scrRing R))))) :=
+                  congrArg
+                    (mat2AddR (scrRing R)
+                      (mat2AddR (scrRing R)
+                        (F.fst (mat2SmulR (scrRing R) X.fst.fst (mat2E11R (scrRing R))))
+                        (F.fst (mat2SmulR (scrRing R) X.fst.snd (mat2E12R (scrRing R))))))
+                    (calc
+                      mat2AddR (scrRing R)
+                          (mat2SmulR (scrRing R) X.snd.fst (F.fst (mat2E21R (scrRing R))))
+                          (mat2SmulR (scrRing R) X.snd.snd (F.fst (mat2E22R (scrRing R))))
+                        = mat2AddR (scrRing R)
+                            (F.fst (mat2SmulR (scrRing R) X.snd.fst (mat2E21R (scrRing R))))
+                            (mat2SmulR (scrRing R) X.snd.snd (F.fst (mat2E22R (scrRing R)))) :=
+                          congrArg
+                            (fun (Z : Mat2Car (scrRing R)) =>
+                              mat2AddR (scrRing R) Z
+                                (mat2SmulR (scrRing R) X.snd.snd (F.fst (mat2E22R (scrRing R)))))
+                            (Eq.symm (F.snd.snd.snd X.snd.fst (mat2E21R (scrRing R))))
+                      _ = mat2AddR (scrRing R)
+                            (F.fst (mat2SmulR (scrRing R) X.snd.fst (mat2E21R (scrRing R))))
+                            (F.fst (mat2SmulR (scrRing R) X.snd.snd (mat2E22R (scrRing R)))) :=
+                          congrArg (mat2AddR (scrRing R) (F.fst (mat2SmulR (scrRing R) X.snd.fst (mat2E21R (scrRing R)))))
+                            (Eq.symm (F.snd.snd.snd X.snd.snd (mat2E22R (scrRing R)))))
+              _ = mat2AddR (scrRing R)
+                    (F.fst
+                      (mat2AddR (scrRing R)
+                        (mat2SmulR (scrRing R) X.fst.fst (mat2E11R (scrRing R)))
+                        (mat2SmulR (scrRing R) X.fst.snd (mat2E12R (scrRing R)))))
+                    (F.fst
+                      (mat2AddR (scrRing R)
+                        (mat2SmulR (scrRing R) X.snd.fst (mat2E21R (scrRing R)))
+                        (mat2SmulR (scrRing R) X.snd.snd (mat2E22R (scrRing R))))) :=
+                  calc
+                    mat2AddR (scrRing R)
+                        (mat2AddR (scrRing R)
+                          (F.fst (mat2SmulR (scrRing R) X.fst.fst (mat2E11R (scrRing R))))
+                          (F.fst (mat2SmulR (scrRing R) X.fst.snd (mat2E12R (scrRing R)))))
+                        (mat2AddR (scrRing R)
+                          (F.fst (mat2SmulR (scrRing R) X.snd.fst (mat2E21R (scrRing R))))
+                          (F.fst (mat2SmulR (scrRing R) X.snd.snd (mat2E22R (scrRing R)))))
+                      = mat2AddR (scrRing R)
+                          (F.fst
+                            (mat2AddR (scrRing R)
+                              (mat2SmulR (scrRing R) X.fst.fst (mat2E11R (scrRing R)))
+                              (mat2SmulR (scrRing R) X.fst.snd (mat2E12R (scrRing R)))))
+                          (mat2AddR (scrRing R)
+                            (F.fst (mat2SmulR (scrRing R) X.snd.fst (mat2E21R (scrRing R))))
+                            (F.fst (mat2SmulR (scrRing R) X.snd.snd (mat2E22R (scrRing R))))) :=
+                        congrArg
+                          (fun (U : Mat2Car (scrRing R)) =>
+                            mat2AddR (scrRing R) U
+                              (mat2AddR (scrRing R)
+                                (F.fst (mat2SmulR (scrRing R) X.snd.fst (mat2E21R (scrRing R))))
+                                (F.fst (mat2SmulR (scrRing R) X.snd.snd (mat2E22R (scrRing R))))))
+                          (Eq.symm (F.snd.snd.fst
+                            (mat2SmulR (scrRing R) X.fst.fst (mat2E11R (scrRing R)))
+                            (mat2SmulR (scrRing R) X.fst.snd (mat2E12R (scrRing R)))))
+                    _ = mat2AddR (scrRing R)
+                          (F.fst
+                            (mat2AddR (scrRing R)
+                              (mat2SmulR (scrRing R) X.fst.fst (mat2E11R (scrRing R)))
+                              (mat2SmulR (scrRing R) X.fst.snd (mat2E12R (scrRing R)))))
+                          (F.fst
+                            (mat2AddR (scrRing R)
+                              (mat2SmulR (scrRing R) X.snd.fst (mat2E21R (scrRing R)))
+                              (mat2SmulR (scrRing R) X.snd.snd (mat2E22R (scrRing R))))) :=
+                        congrArg
+                          (mat2AddR (scrRing R)
+                            (F.fst
+                              (mat2AddR (scrRing R)
+                                (mat2SmulR (scrRing R) X.fst.fst (mat2E11R (scrRing R)))
+                                (mat2SmulR (scrRing R) X.fst.snd (mat2E12R (scrRing R))))))
+                          (Eq.symm (F.snd.snd.fst
+                            (mat2SmulR (scrRing R) X.snd.fst (mat2E21R (scrRing R)))
+                            (mat2SmulR (scrRing R) X.snd.snd (mat2E22R (scrRing R)))))
+              _ = F.fst
+                    (mat2AddR (scrRing R)
+                      (mat2AddR (scrRing R)
+                        (mat2SmulR (scrRing R) X.fst.fst (mat2E11R (scrRing R)))
+                        (mat2SmulR (scrRing R) X.fst.snd (mat2E12R (scrRing R))))
+                      (mat2AddR (scrRing R)
+                        (mat2SmulR (scrRing R) X.snd.fst (mat2E21R (scrRing R)))
+                        (mat2SmulR (scrRing R) X.snd.snd (mat2E22R (scrRing R))))) :=
+                  Eq.symm (F.snd.snd.fst
+                    (mat2AddR (scrRing R)
+                      (mat2SmulR (scrRing R) X.fst.fst (mat2E11R (scrRing R)))
+                      (mat2SmulR (scrRing R) X.fst.snd (mat2E12R (scrRing R))))
+                    (mat2AddR (scrRing R)
+                      (mat2SmulR (scrRing R) X.snd.fst (mat2E21R (scrRing R)))
+                      (mat2SmulR (scrRing R) X.snd.snd (mat2E22R (scrRing R)))))
+              _ = F.fst X :=
+                  congrArg F.fst (mat2_basis_decomp (scrRing R) X)))))
+
+-- ============================================================================
+-- 5. Mandatory Soundness & Negative Controls (`NC-19b` Part 2):
+--    (a) `f2Prod_not_morita_equiv_f2` via Center Cardinality `4 ≠ 2` (Pigeonhole!)
+--    (b) `[E_{11}, E_{12}] = E_{12} ≠ 0` Vanishing in `HH_0(M_2(R))`!
+-- ============================================================================
+
+def F4F2ProdCommRing1 : CommRing1 :=
+  CommRing1.mk
+    (AssocRing1.mk
+      (Prod Bool Bool)
+      (false, false)
+      (true, true)
+      (fun u v => (m4Xor u.fst v.fst, m4Xor u.snd v.snd))
+      (fun u => u)
+      (fun u v => (Bool.and u.fst v.fst, Bool.and u.snd v.snd))
+      (fun u v w =>
+        alg_prod_eq Bool Bool
+          (m4Xor (m4Xor u.fst v.fst) w.fst, m4Xor (m4Xor u.snd v.snd) w.snd)
+          (m4Xor u.fst (m4Xor v.fst w.fst), m4Xor u.snd (m4Xor v.snd w.snd))
+          (m4Xor_assoc u.fst v.fst w.fst) (m4Xor_assoc u.snd v.snd w.snd))
+      (fun u v =>
+        alg_prod_eq Bool Bool
+          (m4Xor u.fst v.fst, m4Xor u.snd v.snd)
+          (m4Xor v.fst u.fst, m4Xor v.snd u.snd)
+          (m4Xor_comm u.fst v.fst) (m4Xor_comm u.snd v.snd))
+      (fun u => alg_prod_eq Bool Bool u u rfl rfl)
+      (fun u =>
+        alg_prod_eq Bool Bool (m4Xor u.fst false, m4Xor u.snd false) u
+          (m4Xor_false_right u.fst) (m4Xor_false_right u.snd))
+      (fun u =>
+        alg_prod_eq Bool Bool (m4Xor u.fst u.fst, m4Xor u.snd u.snd) (false, false)
+          (m4Xor_self u.fst) (m4Xor_self u.snd))
+      (fun u v w =>
+        alg_prod_eq Bool Bool
+          (Bool.and (Bool.and u.fst v.fst) w.fst, Bool.and (Bool.and u.snd v.snd) w.snd)
+          (Bool.and u.fst (Bool.and v.fst w.fst), Bool.and u.snd (Bool.and v.snd w.snd))
+          (m4And_assoc u.fst v.fst w.fst) (m4And_assoc u.snd v.snd w.snd))
+      (fun u => alg_prod_eq Bool Bool u u rfl rfl)
+      (fun u =>
+        alg_prod_eq Bool Bool (Bool.and u.fst true, Bool.and u.snd true) u
+          (m4And_true_right u.fst) (m4And_true_right u.snd))
+      (fun u v w =>
+        alg_prod_eq Bool Bool
+          (Bool.and u.fst (m4Xor v.fst w.fst), Bool.and u.snd (m4Xor v.snd w.snd))
+          (m4Xor (Bool.and u.fst v.fst) (Bool.and u.fst w.fst),
+           m4Xor (Bool.and u.snd v.snd) (Bool.and u.snd w.snd))
+          (m4And_xor_left u.fst v.fst w.fst) (m4And_xor_left u.snd v.snd w.snd))
+      (fun u v w =>
+        alg_prod_eq Bool Bool
+          (Bool.and (m4Xor u.fst v.fst) w.fst, Bool.and (m4Xor u.snd v.snd) w.snd)
+          (m4Xor (Bool.and u.fst w.fst) (Bool.and v.fst w.fst),
+           m4Xor (Bool.and u.snd w.snd) (Bool.and v.snd w.snd))
+          (m4And_xor_right u.fst v.fst w.fst) (m4And_xor_right u.snd v.snd w.snd)))
+    (fun u v =>
+      alg_prod_eq Bool Bool
+        (Bool.and u.fst v.fst, Bool.and u.snd v.snd)
+        (Bool.and v.fst u.fst, Bool.and v.snd u.snd)
+        (bool_and_comm u.fst v.fst) (bool_and_comm u.snd v.snd))
+
+def F4F2ProdSetRing1 : SetCommRing1 :=
+  (F4F2ProdCommRing1, CategoryTheory.prod_isSet Bool Bool CategoryTheory.bool_eq_isSet CategoryTheory.bool_eq_isSet)
+
+def boolToFinSum2 (b : Bool) : FinSum 2 :=
+  if b then inr (inl ()) else inl ()
+
+def finSum2ToBool (s : FinSum 2) : Bool := by
+  cases s with
+  | inl _ => exact false
+  | inr s1 =>
+    cases s1 with
+    | inl _ => exact true
+    | inr e => exact absurdEmpty Bool e
+
+theorem finSum2ToBool_left (b : Bool) : finSum2ToBool (boolToFinSum2 b) = b := by
+  cases b with
+  | false => rfl
+  | true => rfl
+
+theorem finSum2ToBool_right (s : FinSum 2) : boolToFinSum2 (finSum2ToBool s) = s := by
+  cases s with
+  | inl u =>
+    cases u
+    rfl
+  | inr s1 =>
+    cases s1 with
+    | inl u =>
+      cases u
+      rfl
+    | inr e =>
+      cases e
+
+def boolEquivFinSum2 : Bool ≃ FinSum 2 :=
+  (boolToFinSum2, (finSum2ToBool, (finSum2ToBool_left, finSum2ToBool_right)))
+
+def boolProdToFinSum4 (p : Prod Bool Bool) : FinSum 4 :=
+  if p.fst
+  then (if p.snd then inr (inr (inr (inl ()))) else inr (inr (inl ())))
+  else (if p.snd then inr (inl ()) else inl ())
+
+def finSum4ToBoolProd (s : FinSum 4) : Prod Bool Bool := by
+  cases s with
+  | inl _ => exact (false, false)
+  | inr s1 =>
+    cases s1 with
+    | inl _ => exact (false, true)
+    | inr s2 =>
+      cases s2 with
+      | inl _ => exact (true, false)
+      | inr s3 =>
+        cases s3 with
+        | inl _ => exact (true, true)
+        | inr e => exact absurdEmpty (Prod Bool Bool) e
+
+theorem finSum4ToBoolProd_left_pair (a b : Bool) :
+    finSum4ToBoolProd (boolProdToFinSum4 (a, b)) = (a, b) := by
+  cases a with
+  | false =>
+    cases b with
+    | false => rfl
+    | true => rfl
+  | true =>
+    cases b with
+    | false => rfl
+    | true => rfl
+
+theorem finSum4ToBoolProd_left (p : Prod Bool Bool) :
+    finSum4ToBoolProd (boolProdToFinSum4 p) = p :=
+  finSum4ToBoolProd_left_pair p.fst p.snd
+
+theorem finSum4ToBoolProd_right (s : FinSum 4) :
+    boolProdToFinSum4 (finSum4ToBoolProd s) = s := by
+  cases s with
+  | inl u =>
+    cases u
+    rfl
+  | inr s1 =>
+    cases s1 with
+    | inl u =>
+      cases u
+      rfl
+    | inr s2 =>
+      cases s2 with
+      | inl u =>
+        cases u
+        rfl
+      | inr s3 =>
+        cases s3 with
+        | inl u =>
+          cases u
+          rfl
+        | inr e =>
+          cases e
+
+def boolProdEquivFinSum4 : Prod Bool Bool ≃ FinSum 4 :=
+  (boolProdToFinSum4, (finSum4ToBoolProd, (finSum4ToBoolProd_left, finSum4ToBoolProd_right)))
+
+def natIsZeroBool (n : Nat) : Bool :=
+  Nat.rec (fun _ => Bool) true (fun _ _ => false) n
+
+theorem nat_four_ne_two (h42 : (4 : Nat) = 2) : Empty :=
+  CategoryTheory.bool_false_ne_true
+    (congrArg natIsZeroBool (congrArg Nat.pred (congrArg Nat.pred h42)))
+
+/-- **`NC-19b` (Part 2a — `F_2 × F_2` Is NOT Morita Equivalent to `F_2`, `0` axioms!)**:
+    Any Morita equivalence induces `Z(F_2 × F_2) ≃ Z(F_2)`, which yields `FinSum 4 ≃ FinSum 2`,
+    hence `4 = 2` by Wave 10's Constructive Pigeonhole Principle (`finSum_card_unique`)! -/
+@[ha "4.8.4.1", stacks "074E", symmetry "2.24", vol1 "chapter-15", vol2 "chapter-8", tag "EN_NC19B_NON_MORITA_CENTER" "NC-19b F_2 x F_2 Not Morita Equivalent to F_2 via Center Cardinality 4 != 2"]
+theorem f2Prod_not_morita_equiv_f2
+    (hCenterEqv : RingCenter1 (crRing F4F2ProdCommRing1) ≃ RingCenter1 F2AssocRing) :
+    Empty :=
+  nat_four_ne_two
+    (finSum_card_unique 4 2
+      (transEquiv (FinSum 4) (Prod Bool Bool) (FinSum 2)
+        (symmEquiv (Prod Bool Bool) (FinSum 4) boolProdEquivFinSum4)
+        (transEquiv (Prod Bool Bool) (RingCenter1 (crRing F4F2ProdCommRing1)) (FinSum 2)
+          (symmEquiv (RingCenter1 (crRing F4F2ProdCommRing1)) (Prod Bool Bool)
+            (commRing_center_equiv F4F2ProdSetRing1))
+          (transEquiv (RingCenter1 (crRing F4F2ProdCommRing1)) (RingCenter1 F2AssocRing) (FinSum 2)
+            hCenterEqv
+            (transEquiv (RingCenter1 F2AssocRing) Bool (FinSum 2)
+              (commRing_center_equiv F2SetCommRing1)
+              boolEquivFinSum2)))))
+
+/-- **`NC-19b` (Part 2b — Off-Diagonal Matrix Commutator `[E_{11}, E_{12}] = E_{12} ≠ 0` Vanishes in `HH_0`)**! -/
+@[ha "5.3.3.1", stacks "09PF", vol1 "chapter-15", vol2 "chapter-8", tag "EN_NC19B_COMMUTATOR_HH0_ZERO" "NC-19b Off-Diagonal Commutator [E_11, E_12] = E_12 != 0 Vanishes in HH_0(M_2(R))"]
+theorem mat2_commutator_E11_E12_eq_E12 (R : CommRing1) :
+    mat2AddR R
+      (mat2MulR R (mat2E11R R) (mat2E12R R))
+      (mat2NegR R (mat2MulR R (mat2E12R R) (mat2E11R R))) =
+    mat2E12R R :=
+  calc
+    mat2AddR R
+        (mat2MulR R (mat2E11R R) (mat2E12R R))
+        (mat2NegR R (mat2MulR R (mat2E12R R) (mat2E11R R)))
+      = mat2AddR R (mat2E12R R) (mat2NegR R (mat2MulR R (mat2E12R R) (mat2E11R R))) :=
+        congrArg
+          (fun (Z : Mat2Car R) => mat2AddR R Z (mat2NegR R (mat2MulR R (mat2E12R R) (mat2E11R R))))
+          (mat2R_E11_E12 R)
+    _ = mat2AddR R (mat2E12R R) (mat2NegR R (mat2ZeroR R)) :=
+        congrArg (fun (Z : Mat2Car R) => mat2AddR R (mat2E12R R) (mat2NegR R Z))
+          (mat2R_E12_E11 R)
+    _ = mat2AddR R (mat2E12R R)
+          (mat2AddR R (mat2NegR R (mat2ZeroR R)) (mat2ZeroR R)) :=
+        congrArg (mat2AddR R (mat2E12R R))
+          (Eq.symm (AssocRing1.addZero (Mat2AssocRing1 R) (mat2NegR R (mat2ZeroR R))))
+    _ = mat2AddR R (mat2E12R R) (mat2ZeroR R) :=
+        congrArg (mat2AddR R (mat2E12R R))
+          (AssocRing1.addLeftNeg (Mat2AssocRing1 R) (mat2ZeroR R))
+    _ = mat2E12R R := AssocRing1.addZero (Mat2AssocRing1 R) (mat2E12R R)
+
+theorem mat2_E12_nonzero
+    (R : CommRing1)
+    (hNonTriv : (crZero R = crOne R) -> Empty)
+    (hZero : mat2E12R R = mat2ZeroR R) :
+    Empty :=
+  hNonTriv
+    (Eq.symm
+      (f4_prod_eq_snd (crCar R) (crCar R)
+        (mat2E12R R).fst
+        (mat2ZeroR R).fst
+        (f4_prod_eq_fst
+          (Prod (crCar R) (crCar R))
+          (Prod (crCar R) (crCar R))
+          (mat2E12R R)
+          (mat2ZeroR R)
+          hZero)))
+
+theorem mat2_E12_vanishes_in_hh0 (R : CommRing1) :
+    hh0Proj (Mat2AssocRing1 R) (mat2E12R R) = hh0Proj (Mat2AssocRing1 R) (mat2ZeroR R) :=
+  calc
+    hh0Proj (Mat2AssocRing1 R) (mat2E12R R)
+      = hh0Proj (Mat2AssocRing1 R) (mat2AddR R (mat2ZeroR R) (mat2E12R R)) :=
+        congrArg (hh0Proj (Mat2AssocRing1 R))
+          (Eq.symm (AssocRing1.zeroAdd (Mat2AssocRing1 R) (mat2E12R R)))
+    _ = hh0Proj (Mat2AssocRing1 R) (mat2ZeroR R) :=
+        hh0_kill_upper_right R (mat2ZeroR R) (crOne R)
+
+end HigherAlgebra
+

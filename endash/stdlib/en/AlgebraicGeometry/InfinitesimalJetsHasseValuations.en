@@ -1,0 +1,2984 @@
+/-
+  Phase R2 (Volume II Chapter 15 Core):
+  Higher Infinitesimal Thick-Disks `D_m`, Truncated Jet Algebras `J_m(R) = R[ε]/(ε^{m+1})`,
+  Characteristic-Free Hasse-Schmidt Derivatives `D^(k)` (Leibniz & Vandermonde Iteration),
+  Constructive Discrete Valuations (`DiscreteValuation1`), & Exact Jet Multiplicity
+  (`stdlib/en/AlgebraicGeometry/InfinitesimalJetsHasseValuations.en`, `0` Axioms, `0 LOC` TCB Delta).
+
+  Synthesizes:
+    1. **Second-Order Jet Ring `Jet2Ring1 R = R[ε]/(ε^3)`, Thick-Disk `D_2(R) = { d | d^3 = 0 }`,
+       Corepresentability, & Jet Projection Tower `J_2(R) ->> J_1(R) ->> R`**
+       (`@[ega "IV.16.8"]`, `@[sga "7.XVII.2"]`, `@[stacks "09CH"]`):
+       - Complete `CommRing1` instance on `Jet2Ring1 R` (`a_0 + a_1 ε + a_2 ε^2`),
+       - Truncation homomorphisms `jet2ToDualHom1 : J_2(R) -> J_1(R)` and `jet2AugHom1 : J_2(R) -> R`,
+       - Zero-section `jet2ZeroSecHom1 : R -> J_2(R)` (`jet2Aug ∘ jet2ZeroSec = id`),
+       - Corepresentability `jet2Disk_pts_equiv_cubeZero_elems : Jet2DiskPts A R strR ≃ CubeZeroElem1 R`
+         identifying relative `A[ε]/(ε^3)`-points with `{ d ∈ R | d^3 = 0 }`.
+    2. **Characteristic-Free Hasse-Schmidt Derivatives `D^(k)` on `Poly1 R = List (crCar R)`**:
+       - Horner-inductive `hasseDeriv R k p` avoiding `k!` denominators in all characteristics,
+       - Synthetic Taylor jet bridge `jet2_taylor_eval_eq_hasse`: evaluating `p(a + ε)` in `J_2(R)`
+         produces `(p(a), (D^(1)p(a), D^(2)p(a)))` directly,
+       - Generalized Leibniz laws (`hasseDeriv1_mul_eval`, `hasseDeriv2_mul_eval`, and general
+         binomial/shift/Leibniz laws) & **Vandermonde Iteration** `hasseDeriv_iter_vandermonde`:
+           `D^(i)(D^(j) p)(a) = choose(i + j, i) · D^(i + j) p(a)` for ALL `i, j ∈ Nat`!
+    3. **Constructive Discrete Valuations (`DiscreteValuation1`) & Exact Multiplicity Equivalence**
+       (`@[stacks "00I8"]`, `@[rh "ThetaPairLifts.ThirdPlaceSeries.ValuationMultiplicityOfConsecutiveRun"]`):
+       - `DiscreteValuation1 R` (`v : R -> Option Int` with `v(0) = ∞`, `v(1) = 0`, `v(xy) = v(x) + v(y)`,
+         ultrametric `min(v(x), v(y)) <= v(x + y)`), proving `dvr_domain_nonzero_mul` (integral domain)
+         and concrete `t`-adic valuation on polynomials over `F_2` (`f2PolyTAdicValuation`),
+       - Exact characteristic-free multiplicity theorem (`hasse_vanishes_below_iff_linearPow` +
+         `f2_tAdic_val_ge_iff_hasse_zero`):
+           `(x - a)^m | f(x)  <->  ∀ k < m, D^(k)f(a) = 0`  (and `v_t(f) >= m <-> ∀ k < m, D^(k)f(0) = 0`)!
+    4. **Mandatory Soundness & Negative Controls (`NC-21a` Part 2)**:
+       - `naive_deriv2_char2_collapses_on_xMinus1Sq`: for `f(x) = (x - 1)^2 = x^2 + 1 ∈ F_2[x]`,
+         naive factorial derivatives give `f(1) = 0, f'(1) = 0, f''(1) = 0` yet `(x - 1)^3 ∤ f`,
+         whereas Hasse `D^(2)f(1) = 1 ≠ 0` detects exact multiplicity `2`!
+       - `jet2_eps_sq_nonzero_int` & `thickDisk2_not_equiv_disk1_on_jet2F2`: `D_2(J_2(F_2)) ≃ Bool × Bool`
+         (`4` points) vs. `D_1(J_2(F_2)) ≃ Bool` (`2` points), refuting `D_2 ≃ D_1` via Pigeonhole!
+       - `z6_refutes_discreteValuation`: `Z/6Z ≅ F_2 × F_3` (`2 · 3 = 0`) admits NO `DiscreteValuation1`!
+-/
+
+import Init.Data.List
+import AlgebraicGeometry.SyntheticTangentEtale
+import AlgebraicGeometry.FlatnessFppfDescent
+import AlgebraicGeometry.GrothendieckK0Chern
+
+namespace AlgebraicGeometry
+
+open HigherAlgebra
+open Combinatorics
+open GroupTheory
+
+def r2EmptyElim {A : Type} (e : Empty) : A :=
+  absurd () (fun (_ : Unit) => e)
+
+-- ============================================================================
+-- 1. Second-Order Jet Ring `Jet2Ring1 R = R[ε]/(ε^3)` & Thick-Disk `D_2`
+--    (`@[ega "IV.16.8"]`, `@[sga "7.XVII.2"]`, `@[stacks "09CH"]`)
+-- ============================================================================
+
+/-- Carrier `(a_0, (a_1, a_2))` of the second-order jet algebra `J_2(R) = R[ε]/(ε^3)`. -/
+def Jet2Car (R : CommRing1) : Type :=
+  Prod (crCar R) (Prod (crCar R) (crCar R))
+
+theorem jet2_eq
+    (R : CommRing1)
+    (u v : Jet2Car R)
+    (h0 : u.fst = v.fst)
+    (h1 : u.snd.fst = v.snd.fst)
+    (h2 : u.snd.snd = v.snd.snd) :
+    u = v :=
+  alg_prod_eq (crCar R) (Prod (crCar R) (crCar R)) u v h0
+    (alg_prod_eq (crCar R) (crCar R) u.snd v.snd h1 h2)
+
+def jet2Zero (R : CommRing1) : Jet2Car R :=
+  (crZero R, (crZero R, crZero R))
+
+def jet2One (R : CommRing1) : Jet2Car R :=
+  (crOne R, (crZero R, crZero R))
+
+def jet2Eps (R : CommRing1) : Jet2Car R :=
+  (crZero R, (crOne R, crZero R))
+
+def jet2Add (R : CommRing1) (u v : Jet2Car R) : Jet2Car R :=
+  (crAdd R u.fst v.fst,
+   (crAdd R u.snd.fst v.snd.fst, crAdd R u.snd.snd v.snd.snd))
+
+def jet2Neg (R : CommRing1) (u : Jet2Car R) : Jet2Car R :=
+  (crNeg R u.fst, (crNeg R u.snd.fst, crNeg R u.snd.snd))
+
+def jet2Mul (R : CommRing1) (u v : Jet2Car R) : Jet2Car R :=
+  (crMul R u.fst v.fst,
+   (crAdd R (crMul R u.fst v.snd.fst) (crMul R u.snd.fst v.fst),
+    crAdd R
+      (crAdd R (crMul R u.fst v.snd.snd) (crMul R u.snd.fst v.snd.fst))
+      (crMul R u.snd.snd v.fst)))
+
+theorem jet2Add_assoc (R : CommRing1) (u v w : Jet2Car R) :
+    jet2Add R (jet2Add R u v) w = jet2Add R u (jet2Add R v w) :=
+  jet2_eq R (jet2Add R (jet2Add R u v) w) (jet2Add R u (jet2Add R v w))
+    (AssocRing1.addAssoc (crRing R) u.fst v.fst w.fst)
+    (AssocRing1.addAssoc (crRing R) u.snd.fst v.snd.fst w.snd.fst)
+    (AssocRing1.addAssoc (crRing R) u.snd.snd v.snd.snd w.snd.snd)
+
+theorem jet2Add_comm (R : CommRing1) (u v : Jet2Car R) :
+    jet2Add R u v = jet2Add R v u :=
+  jet2_eq R (jet2Add R u v) (jet2Add R v u)
+    (AssocRing1.addComm (crRing R) u.fst v.fst)
+    (AssocRing1.addComm (crRing R) u.snd.fst v.snd.fst)
+    (AssocRing1.addComm (crRing R) u.snd.snd v.snd.snd)
+
+theorem jet2Add_zeroLeft (R : CommRing1) (u : Jet2Car R) :
+    jet2Add R (jet2Zero R) u = u :=
+  jet2_eq R (jet2Add R (jet2Zero R) u) u
+    (AssocRing1.zeroAdd (crRing R) u.fst)
+    (AssocRing1.zeroAdd (crRing R) u.snd.fst)
+    (AssocRing1.zeroAdd (crRing R) u.snd.snd)
+
+theorem jet2Add_zeroRight (R : CommRing1) (u : Jet2Car R) :
+    jet2Add R u (jet2Zero R) = u :=
+  jet2_eq R (jet2Add R u (jet2Zero R)) u
+    (AssocRing1.addZero (crRing R) u.fst)
+    (AssocRing1.addZero (crRing R) u.snd.fst)
+    (AssocRing1.addZero (crRing R) u.snd.snd)
+
+theorem jet2Add_leftNeg (R : CommRing1) (u : Jet2Car R) :
+    jet2Add R (jet2Neg R u) u = jet2Zero R :=
+  jet2_eq R (jet2Add R (jet2Neg R u) u) (jet2Zero R)
+    (AssocRing1.addLeftNeg (crRing R) u.fst)
+    (AssocRing1.addLeftNeg (crRing R) u.snd.fst)
+    (AssocRing1.addLeftNeg (crRing R) u.snd.snd)
+
+theorem r2_triple_mul_assoc_deg1
+    (R : CommRing1)
+    (u0 u1 v0 v1 w0 w1 : crCar R) :
+    crAdd R
+      (crMul R (crMul R u0 v0) w1)
+      (crMul R (crAdd R (crMul R u0 v1) (crMul R u1 v0)) w0) =
+    crAdd R
+      (crMul R u0 (crAdd R (crMul R v0 w1) (crMul R v1 w0)))
+      (crMul R u1 (crMul R v0 w0)) :=
+  calc
+    crAdd R
+        (crMul R (crMul R u0 v0) w1)
+        (crMul R (crAdd R (crMul R u0 v1) (crMul R u1 v0)) w0)
+      = crAdd R
+          (crMul R u0 (crMul R v0 w1))
+          (crAdd R (crMul R (crMul R u0 v1) w0) (crMul R (crMul R u1 v0) w0)) :=
+        congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+          (alg_prod_eq (crCar R) (crCar R)
+            (crMul R (crMul R u0 v0) w1,
+             crMul R (crAdd R (crMul R u0 v1) (crMul R u1 v0)) w0)
+            (crMul R u0 (crMul R v0 w1),
+             crAdd R (crMul R (crMul R u0 v1) w0) (crMul R (crMul R u1 v0) w0))
+            (AssocRing1.mulAssoc (crRing R) u0 v0 w1)
+            (AssocRing1.rightDistrib (crRing R) (crMul R u0 v1) (crMul R u1 v0) w0))
+    _ = crAdd R
+          (crMul R u0 (crMul R v0 w1))
+          (crAdd R (crMul R u0 (crMul R v1 w0)) (crMul R u1 (crMul R v0 w0))) :=
+        congrArg (crAdd R (crMul R u0 (crMul R v0 w1)))
+          (congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crMul R (crMul R u0 v1) w0, crMul R (crMul R u1 v0) w0)
+              (crMul R u0 (crMul R v1 w0), crMul R u1 (crMul R v0 w0))
+              (AssocRing1.mulAssoc (crRing R) u0 v1 w0)
+              (AssocRing1.mulAssoc (crRing R) u1 v0 w0)))
+    _ = crAdd R
+          (crAdd R (crMul R u0 (crMul R v0 w1)) (crMul R u0 (crMul R v1 w0)))
+          (crMul R u1 (crMul R v0 w0)) :=
+        Eq.symm
+          (AssocRing1.addAssoc (crRing R)
+            (crMul R u0 (crMul R v0 w1))
+            (crMul R u0 (crMul R v1 w0))
+            (crMul R u1 (crMul R v0 w0)))
+    _ = crAdd R
+          (crMul R u0 (crAdd R (crMul R v0 w1) (crMul R v1 w0)))
+          (crMul R u1 (crMul R v0 w0)) :=
+        congrArg (fun (z : crCar R) => crAdd R z (crMul R u1 (crMul R v0 w0)))
+          (Eq.symm (AssocRing1.leftDistrib (crRing R) u0 (crMul R v0 w1) (crMul R v1 w0)))
+
+theorem r2_six_reassoc
+    (R : CommRing1)
+    (a b c d e f : crCar R) :
+    crAdd R (crAdd R a (crAdd R b c)) (crAdd R (crAdd R d e) f) =
+      crAdd R (crAdd R (crAdd R a b) d) (crAdd R (crAdd R c e) f) :=
+  calc
+    crAdd R (crAdd R a (crAdd R b c)) (crAdd R (crAdd R d e) f)
+      = crAdd R (crAdd R (crAdd R a b) c) (crAdd R (crAdd R d e) f) :=
+        congrArg (fun (z : crCar R) => crAdd R z (crAdd R (crAdd R d e) f))
+          (Eq.symm (AssocRing1.addAssoc (crRing R) a b c))
+    _ = crAdd R (crAdd R (crAdd R a b) (crAdd R d e)) (crAdd R c f) :=
+        rmod_middle_four R (regularRMod1 R) (crAdd R a b) c (crAdd R d e) f
+    _ = crAdd R (crAdd R (crAdd R (crAdd R a b) d) e) (crAdd R c f) :=
+        congrArg (fun (z : crCar R) => crAdd R z (crAdd R c f))
+          (Eq.symm (AssocRing1.addAssoc (crRing R) (crAdd R a b) d e))
+    _ = crAdd R (crAdd R (crAdd R a b) d) (crAdd R e (crAdd R c f)) :=
+        AssocRing1.addAssoc (crRing R) (crAdd R (crAdd R a b) d) e (crAdd R c f)
+    _ = crAdd R (crAdd R (crAdd R a b) d) (crAdd R (crAdd R e c) f) :=
+        congrArg (crAdd R (crAdd R (crAdd R a b) d))
+          (Eq.symm (AssocRing1.addAssoc (crRing R) e c f))
+    _ = crAdd R (crAdd R (crAdd R a b) d) (crAdd R (crAdd R c e) f) :=
+        congrArg (fun (z : crCar R) => crAdd R (crAdd R (crAdd R a b) d) (crAdd R z f))
+          (AssocRing1.addComm (crRing R) e c)
+
+theorem r2_triple_mul_assoc_deg2
+    (R : CommRing1)
+    (u0 u1 u2 v0 v1 v2 w0 w1 w2 : crCar R) :
+    crAdd R
+      (crAdd R
+        (crMul R (crMul R u0 v0) w2)
+        (crMul R (crAdd R (crMul R u0 v1) (crMul R u1 v0)) w1))
+      (crMul R (crAdd R (crAdd R (crMul R u0 v2) (crMul R u1 v1)) (crMul R u2 v0)) w0) =
+    crAdd R
+      (crAdd R
+        (crMul R u0 (crAdd R (crAdd R (crMul R v0 w2) (crMul R v1 w1)) (crMul R v2 w0)))
+        (crMul R u1 (crAdd R (crMul R v0 w1) (crMul R v1 w0))))
+      (crMul R u2 (crMul R v0 w0)) :=
+  calc
+    crAdd R
+        (crAdd R
+          (crMul R (crMul R u0 v0) w2)
+          (crMul R (crAdd R (crMul R u0 v1) (crMul R u1 v0)) w1))
+        (crMul R (crAdd R (crAdd R (crMul R u0 v2) (crMul R u1 v1)) (crMul R u2 v0)) w0)
+      = crAdd R
+          (crAdd R
+            (crMul R u0 (crMul R v0 w2))
+            (crAdd R (crMul R u0 (crMul R v1 w1)) (crMul R u1 (crMul R v0 w1))))
+          (crAdd R
+            (crAdd R (crMul R u0 (crMul R v2 w0)) (crMul R u1 (crMul R v1 w0)))
+            (crMul R u2 (crMul R v0 w0))) :=
+        congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+          (alg_prod_eq (crCar R) (crCar R)
+            (crAdd R
+              (crMul R (crMul R u0 v0) w2)
+              (crMul R (crAdd R (crMul R u0 v1) (crMul R u1 v0)) w1),
+             crMul R (crAdd R (crAdd R (crMul R u0 v2) (crMul R u1 v1)) (crMul R u2 v0)) w0)
+            (crAdd R
+              (crMul R u0 (crMul R v0 w2))
+              (crAdd R (crMul R u0 (crMul R v1 w1)) (crMul R u1 (crMul R v0 w1))),
+             crAdd R
+              (crAdd R (crMul R u0 (crMul R v2 w0)) (crMul R u1 (crMul R v1 w0)))
+              (crMul R u2 (crMul R v0 w0)))
+            (congrArg (fun (p1 : Prod (crCar R) (crCar R)) => crAdd R p1.fst p1.snd)
+              (alg_prod_eq (crCar R) (crCar R)
+                (crMul R (crMul R u0 v0) w2,
+                 crMul R (crAdd R (crMul R u0 v1) (crMul R u1 v0)) w1)
+                (crMul R u0 (crMul R v0 w2),
+                 crAdd R (crMul R u0 (crMul R v1 w1)) (crMul R u1 (crMul R v0 w1)))
+                (AssocRing1.mulAssoc (crRing R) u0 v0 w2)
+                (calc
+                  crMul R (crAdd R (crMul R u0 v1) (crMul R u1 v0)) w1
+                    = crAdd R (crMul R (crMul R u0 v1) w1) (crMul R (crMul R u1 v0) w1) :=
+                      AssocRing1.rightDistrib (crRing R) (crMul R u0 v1) (crMul R u1 v0) w1
+                  _ = crAdd R (crMul R u0 (crMul R v1 w1)) (crMul R u1 (crMul R v0 w1)) :=
+                      congrArg (fun (q : Prod (crCar R) (crCar R)) => crAdd R q.fst q.snd)
+                        (alg_prod_eq (crCar R) (crCar R)
+                          (crMul R (crMul R u0 v1) w1, crMul R (crMul R u1 v0) w1)
+                          (crMul R u0 (crMul R v1 w1), crMul R u1 (crMul R v0 w1))
+                          (AssocRing1.mulAssoc (crRing R) u0 v1 w1)
+                          (AssocRing1.mulAssoc (crRing R) u1 v0 w1)))))
+            (calc
+              crMul R (crAdd R (crAdd R (crMul R u0 v2) (crMul R u1 v1)) (crMul R u2 v0)) w0
+                = crAdd R
+                    (crMul R (crAdd R (crMul R u0 v2) (crMul R u1 v1)) w0)
+                    (crMul R (crMul R u2 v0) w0) :=
+                  AssocRing1.rightDistrib (crRing R)
+                    (crAdd R (crMul R u0 v2) (crMul R u1 v1)) (crMul R u2 v0) w0
+              _ = crAdd R
+                    (crAdd R (crMul R u0 (crMul R v2 w0)) (crMul R u1 (crMul R v1 w0)))
+                    (crMul R u2 (crMul R v0 w0)) :=
+                  congrArg (fun (q : Prod (crCar R) (crCar R)) => crAdd R q.fst q.snd)
+                    (alg_prod_eq (crCar R) (crCar R)
+                      (crMul R (crAdd R (crMul R u0 v2) (crMul R u1 v1)) w0,
+                       crMul R (crMul R u2 v0) w0)
+                      (crAdd R (crMul R u0 (crMul R v2 w0)) (crMul R u1 (crMul R v1 w0)),
+                       crMul R u2 (crMul R v0 w0))
+                      (calc
+                        crMul R (crAdd R (crMul R u0 v2) (crMul R u1 v1)) w0
+                          = crAdd R (crMul R (crMul R u0 v2) w0) (crMul R (crMul R u1 v1) w0) :=
+                            AssocRing1.rightDistrib (crRing R) (crMul R u0 v2) (crMul R u1 v1) w0
+                        _ = crAdd R (crMul R u0 (crMul R v2 w0)) (crMul R u1 (crMul R v1 w0)) :=
+                            congrArg (fun (r : Prod (crCar R) (crCar R)) => crAdd R r.fst r.snd)
+                              (alg_prod_eq (crCar R) (crCar R)
+                                (crMul R (crMul R u0 v2) w0, crMul R (crMul R u1 v1) w0)
+                                (crMul R u0 (crMul R v2 w0), crMul R u1 (crMul R v1 w0))
+                                (AssocRing1.mulAssoc (crRing R) u0 v2 w0)
+                                (AssocRing1.mulAssoc (crRing R) u1 v1 w0)))
+                      (AssocRing1.mulAssoc (crRing R) u2 v0 w0))))
+    _ = crAdd R
+          (crAdd R
+            (crAdd R (crMul R u0 (crMul R v0 w2)) (crMul R u0 (crMul R v1 w1)))
+            (crMul R u0 (crMul R v2 w0)))
+          (crAdd R
+            (crAdd R (crMul R u1 (crMul R v0 w1)) (crMul R u1 (crMul R v1 w0)))
+            (crMul R u2 (crMul R v0 w0))) :=
+        r2_six_reassoc R
+          (crMul R u0 (crMul R v0 w2))
+          (crMul R u0 (crMul R v1 w1))
+          (crMul R u1 (crMul R v0 w1))
+          (crMul R u0 (crMul R v2 w0))
+          (crMul R u1 (crMul R v1 w0))
+          (crMul R u2 (crMul R v0 w0))
+    _ = crAdd R
+          (crMul R u0 (crAdd R (crAdd R (crMul R v0 w2) (crMul R v1 w1)) (crMul R v2 w0)))
+          (crAdd R
+            (crMul R u1 (crAdd R (crMul R v0 w1) (crMul R v1 w0)))
+            (crMul R u2 (crMul R v0 w0))) :=
+        congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+          (alg_prod_eq (crCar R) (crCar R)
+            (crAdd R
+              (crAdd R (crMul R u0 (crMul R v0 w2)) (crMul R u0 (crMul R v1 w1)))
+              (crMul R u0 (crMul R v2 w0)),
+             crAdd R
+              (crAdd R (crMul R u1 (crMul R v0 w1)) (crMul R u1 (crMul R v1 w0)))
+              (crMul R u2 (crMul R v0 w0)))
+            (crMul R u0 (crAdd R (crAdd R (crMul R v0 w2) (crMul R v1 w1)) (crMul R v2 w0)),
+             crAdd R
+              (crMul R u1 (crAdd R (crMul R v0 w1) (crMul R v1 w0)))
+              (crMul R u2 (crMul R v0 w0)))
+            (calc
+              crAdd R
+                  (crAdd R (crMul R u0 (crMul R v0 w2)) (crMul R u0 (crMul R v1 w1)))
+                  (crMul R u0 (crMul R v2 w0))
+                = crAdd R
+                    (crMul R u0 (crAdd R (crMul R v0 w2) (crMul R v1 w1)))
+                    (crMul R u0 (crMul R v2 w0)) :=
+                  congrArg (fun (z : crCar R) => crAdd R z (crMul R u0 (crMul R v2 w0)))
+                    (Eq.symm (AssocRing1.leftDistrib (crRing R) u0 (crMul R v0 w2) (crMul R v1 w1)))
+              _ = crMul R u0 (crAdd R (crAdd R (crMul R v0 w2) (crMul R v1 w1)) (crMul R v2 w0)) :=
+                  Eq.symm
+                    (AssocRing1.leftDistrib (crRing R) u0
+                      (crAdd R (crMul R v0 w2) (crMul R v1 w1)) (crMul R v2 w0)))
+            (congrArg (fun (z : crCar R) => crAdd R z (crMul R u2 (crMul R v0 w0)))
+              (Eq.symm (AssocRing1.leftDistrib (crRing R) u1 (crMul R v0 w1) (crMul R v1 w0)))))
+    _ = crAdd R
+          (crAdd R
+            (crMul R u0 (crAdd R (crAdd R (crMul R v0 w2) (crMul R v1 w1)) (crMul R v2 w0)))
+            (crMul R u1 (crAdd R (crMul R v0 w1) (crMul R v1 w0))))
+          (crMul R u2 (crMul R v0 w0)) :=
+        Eq.symm
+          (AssocRing1.addAssoc (crRing R)
+            (crMul R u0 (crAdd R (crAdd R (crMul R v0 w2) (crMul R v1 w1)) (crMul R v2 w0)))
+            (crMul R u1 (crAdd R (crMul R v0 w1) (crMul R v1 w0)))
+            (crMul R u2 (crMul R v0 w0)))
+
+theorem jet2Mul_assoc (R : CommRing1) (u v w : Jet2Car R) :
+    jet2Mul R (jet2Mul R u v) w = jet2Mul R u (jet2Mul R v w) :=
+  jet2_eq R (jet2Mul R (jet2Mul R u v) w) (jet2Mul R u (jet2Mul R v w))
+    (AssocRing1.mulAssoc (crRing R) u.fst v.fst w.fst)
+    (r2_triple_mul_assoc_deg1 R u.fst u.snd.fst v.fst v.snd.fst w.fst w.snd.fst)
+    (r2_triple_mul_assoc_deg2 R u.fst u.snd.fst u.snd.snd v.fst v.snd.fst v.snd.snd w.fst w.snd.fst w.snd.snd)
+
+theorem jet2Mul_comm (R : CommRing1) (u v : Jet2Car R) :
+    jet2Mul R u v = jet2Mul R v u :=
+  jet2_eq R (jet2Mul R u v) (jet2Mul R v u)
+    (CommRing1.mulComm R u.fst v.fst)
+    (calc
+      crAdd R (crMul R u.fst v.snd.fst) (crMul R u.snd.fst v.fst)
+        = crAdd R (crMul R v.snd.fst u.fst) (crMul R v.fst u.snd.fst) :=
+          congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crMul R u.fst v.snd.fst, crMul R u.snd.fst v.fst)
+              (crMul R v.snd.fst u.fst, crMul R v.fst u.snd.fst)
+              (CommRing1.mulComm R u.fst v.snd.fst)
+              (CommRing1.mulComm R u.snd.fst v.fst))
+      _ = crAdd R (crMul R v.fst u.snd.fst) (crMul R v.snd.fst u.fst) :=
+          AssocRing1.addComm (crRing R) (crMul R v.snd.fst u.fst) (crMul R v.fst u.snd.fst))
+    (calc
+      crAdd R (crAdd R (crMul R u.fst v.snd.snd) (crMul R u.snd.fst v.snd.fst)) (crMul R u.snd.snd v.fst)
+        = crAdd R (crAdd R (crMul R v.snd.snd u.fst) (crMul R v.snd.fst u.snd.fst)) (crMul R v.fst u.snd.snd) :=
+          congrArg (fun (p : Prod (Prod (crCar R) (crCar R)) (crCar R)) => crAdd R (crAdd R p.fst.fst p.fst.snd) p.snd)
+            (alg_prod_eq (Prod (crCar R) (crCar R)) (crCar R)
+              ((crMul R u.fst v.snd.snd, crMul R u.snd.fst v.snd.fst), crMul R u.snd.snd v.fst)
+              ((crMul R v.snd.snd u.fst, crMul R v.snd.fst u.snd.fst), crMul R v.fst u.snd.snd)
+              (alg_prod_eq (crCar R) (crCar R)
+                (crMul R u.fst v.snd.snd, crMul R u.snd.fst v.snd.fst)
+                (crMul R v.snd.snd u.fst, crMul R v.snd.fst u.snd.fst)
+                (CommRing1.mulComm R u.fst v.snd.snd)
+                (CommRing1.mulComm R u.snd.fst v.snd.fst))
+              (CommRing1.mulComm R u.snd.snd v.fst))
+      _ = crAdd R (crMul R v.fst u.snd.snd) (crAdd R (crMul R v.snd.snd u.fst) (crMul R v.snd.fst u.snd.fst)) :=
+          AssocRing1.addComm (crRing R)
+            (crAdd R (crMul R v.snd.snd u.fst) (crMul R v.snd.fst u.snd.fst))
+            (crMul R v.fst u.snd.snd)
+      _ = crAdd R (crMul R v.fst u.snd.snd) (crAdd R (crMul R v.snd.fst u.snd.fst) (crMul R v.snd.snd u.fst)) :=
+          congrArg (crAdd R (crMul R v.fst u.snd.snd))
+            (AssocRing1.addComm (crRing R) (crMul R v.snd.snd u.fst) (crMul R v.snd.fst u.snd.fst))
+      _ = crAdd R (crAdd R (crMul R v.fst u.snd.snd) (crMul R v.snd.fst u.snd.fst)) (crMul R v.snd.snd u.fst) :=
+          Eq.symm
+            (AssocRing1.addAssoc (crRing R)
+              (crMul R v.fst u.snd.snd)
+              (crMul R v.snd.fst u.snd.fst)
+              (crMul R v.snd.snd u.fst)))
+
+theorem jet2Mul_oneLeft (R : CommRing1) (u : Jet2Car R) :
+    jet2Mul R (jet2One R) u = u :=
+  jet2_eq R (jet2Mul R (jet2One R) u) u
+    (AssocRing1.oneMul (crRing R) u.fst)
+    (calc
+      crAdd R (crMul R (crOne R) u.snd.fst) (crMul R (crZero R) u.fst)
+        = crAdd R u.snd.fst (crZero R) :=
+          congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crMul R (crOne R) u.snd.fst, crMul R (crZero R) u.fst)
+              (u.snd.fst, crZero R)
+              (AssocRing1.oneMul (crRing R) u.snd.fst)
+              (ring_zeroMul R u.fst))
+      _ = u.snd.fst := AssocRing1.addZero (crRing R) u.snd.fst)
+    (calc
+      crAdd R
+          (crAdd R (crMul R (crOne R) u.snd.snd) (crMul R (crZero R) u.snd.fst))
+          (crMul R (crZero R) u.fst)
+        = crAdd R (crAdd R u.snd.snd (crZero R)) (crZero R) :=
+          congrArg (fun (p : Prod (Prod (crCar R) (crCar R)) (crCar R)) => crAdd R (crAdd R p.fst.fst p.fst.snd) p.snd)
+            (alg_prod_eq (Prod (crCar R) (crCar R)) (crCar R)
+              ((crMul R (crOne R) u.snd.snd, crMul R (crZero R) u.snd.fst), crMul R (crZero R) u.fst)
+              ((u.snd.snd, crZero R), crZero R)
+              (alg_prod_eq (crCar R) (crCar R)
+                (crMul R (crOne R) u.snd.snd, crMul R (crZero R) u.snd.fst)
+                (u.snd.snd, crZero R)
+                (AssocRing1.oneMul (crRing R) u.snd.snd)
+                (ring_zeroMul R u.snd.fst))
+              (ring_zeroMul R u.fst))
+      _ = crAdd R u.snd.snd (crZero R) := AssocRing1.addZero (crRing R) (crAdd R u.snd.snd (crZero R))
+      _ = u.snd.snd := AssocRing1.addZero (crRing R) u.snd.snd)
+
+theorem jet2Mul_oneRight (R : CommRing1) (u : Jet2Car R) :
+    jet2Mul R u (jet2One R) = u :=
+  calc
+    jet2Mul R u (jet2One R) = jet2Mul R (jet2One R) u := jet2Mul_comm R u (jet2One R)
+    _ = u := jet2Mul_oneLeft R u
+
+theorem jet2Mul_leftDistrib (R : CommRing1) (u v w : Jet2Car R) :
+    jet2Mul R u (jet2Add R v w) = jet2Add R (jet2Mul R u v) (jet2Mul R u w) :=
+  jet2_eq R (jet2Mul R u (jet2Add R v w)) (jet2Add R (jet2Mul R u v) (jet2Mul R u w))
+    (AssocRing1.leftDistrib (crRing R) u.fst v.fst w.fst)
+    (calc
+      crAdd R (crMul R u.fst (crAdd R v.snd.fst w.snd.fst)) (crMul R u.snd.fst (crAdd R v.fst w.fst))
+        = crAdd R
+            (crAdd R (crMul R u.fst v.snd.fst) (crMul R u.fst w.snd.fst))
+            (crAdd R (crMul R u.snd.fst v.fst) (crMul R u.snd.fst w.fst)) :=
+          congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crMul R u.fst (crAdd R v.snd.fst w.snd.fst), crMul R u.snd.fst (crAdd R v.fst w.fst))
+              (crAdd R (crMul R u.fst v.snd.fst) (crMul R u.fst w.snd.fst),
+               crAdd R (crMul R u.snd.fst v.fst) (crMul R u.snd.fst w.fst))
+              (AssocRing1.leftDistrib (crRing R) u.fst v.snd.fst w.snd.fst)
+              (AssocRing1.leftDistrib (crRing R) u.snd.fst v.fst w.fst))
+      _ = crAdd R
+            (crAdd R (crMul R u.fst v.snd.fst) (crMul R u.snd.fst v.fst))
+            (crAdd R (crMul R u.fst w.snd.fst) (crMul R u.snd.fst w.fst)) :=
+          rmod_middle_four R (regularRMod1 R)
+            (crMul R u.fst v.snd.fst)
+            (crMul R u.fst w.snd.fst)
+            (crMul R u.snd.fst v.fst)
+            (crMul R u.snd.fst w.fst))
+    (calc
+      crAdd R
+          (crAdd R (crMul R u.fst (crAdd R v.snd.snd w.snd.snd)) (crMul R u.snd.fst (crAdd R v.snd.fst w.snd.fst)))
+          (crMul R u.snd.snd (crAdd R v.fst w.fst))
+        = crAdd R
+            (crAdd R
+              (crAdd R (crMul R u.fst v.snd.snd) (crMul R u.fst w.snd.snd))
+              (crAdd R (crMul R u.snd.fst v.snd.fst) (crMul R u.snd.fst w.snd.fst)))
+            (crAdd R (crMul R u.snd.snd v.fst) (crMul R u.snd.snd w.fst)) :=
+          congrArg (fun (p : Prod (Prod (crCar R) (crCar R)) (crCar R)) => crAdd R (crAdd R p.fst.fst p.fst.snd) p.snd)
+            (alg_prod_eq (Prod (crCar R) (crCar R)) (crCar R)
+              ((crMul R u.fst (crAdd R v.snd.snd w.snd.snd), crMul R u.snd.fst (crAdd R v.snd.fst w.snd.fst)),
+               crMul R u.snd.snd (crAdd R v.fst w.fst))
+              ((crAdd R (crMul R u.fst v.snd.snd) (crMul R u.fst w.snd.snd),
+                crAdd R (crMul R u.snd.fst v.snd.fst) (crMul R u.snd.fst w.snd.fst)),
+               crAdd R (crMul R u.snd.snd v.fst) (crMul R u.snd.snd w.fst))
+              (alg_prod_eq (crCar R) (crCar R)
+                (crMul R u.fst (crAdd R v.snd.snd w.snd.snd), crMul R u.snd.fst (crAdd R v.snd.fst w.snd.fst))
+                (crAdd R (crMul R u.fst v.snd.snd) (crMul R u.fst w.snd.snd),
+                 crAdd R (crMul R u.snd.fst v.snd.fst) (crMul R u.snd.fst w.snd.fst))
+                (AssocRing1.leftDistrib (crRing R) u.fst v.snd.snd w.snd.snd)
+                (AssocRing1.leftDistrib (crRing R) u.snd.fst v.snd.fst w.snd.fst))
+              (AssocRing1.leftDistrib (crRing R) u.snd.snd v.fst w.fst))
+      _ = crAdd R
+            (crAdd R
+              (crAdd R (crMul R u.fst v.snd.snd) (crMul R u.snd.fst v.snd.fst))
+              (crAdd R (crMul R u.fst w.snd.snd) (crMul R u.snd.fst w.snd.fst)))
+            (crAdd R (crMul R u.snd.snd v.fst) (crMul R u.snd.snd w.fst)) :=
+          congrArg (fun (z : crCar R) => crAdd R z (crAdd R (crMul R u.snd.snd v.fst) (crMul R u.snd.snd w.fst)))
+            (rmod_middle_four R (regularRMod1 R)
+              (crMul R u.fst v.snd.snd)
+              (crMul R u.fst w.snd.snd)
+              (crMul R u.snd.fst v.snd.fst)
+              (crMul R u.snd.fst w.snd.fst))
+      _ = crAdd R
+            (crAdd R (crAdd R (crMul R u.fst v.snd.snd) (crMul R u.snd.fst v.snd.fst)) (crMul R u.snd.snd v.fst))
+            (crAdd R (crAdd R (crMul R u.fst w.snd.snd) (crMul R u.snd.fst w.snd.fst)) (crMul R u.snd.snd w.fst)) :=
+          rmod_middle_four R (regularRMod1 R)
+            (crAdd R (crMul R u.fst v.snd.snd) (crMul R u.snd.fst v.snd.fst))
+            (crAdd R (crMul R u.fst w.snd.snd) (crMul R u.snd.fst w.snd.fst))
+            (crMul R u.snd.snd v.fst)
+            (crMul R u.snd.snd w.fst))
+
+theorem jet2Mul_rightDistrib (R : CommRing1) (u v w : Jet2Car R) :
+    jet2Mul R (jet2Add R u v) w = jet2Add R (jet2Mul R u w) (jet2Mul R v w) :=
+  calc
+    jet2Mul R (jet2Add R u v) w
+      = jet2Mul R w (jet2Add R u v) := jet2Mul_comm R (jet2Add R u v) w
+    _ = jet2Add R (jet2Mul R w u) (jet2Mul R w v) := jet2Mul_leftDistrib R w u v
+    _ = jet2Add R (jet2Mul R u w) (jet2Mul R v w) :=
+        congrArg (fun (p : Prod (Jet2Car R) (Jet2Car R)) => jet2Add R p.fst p.snd)
+          (alg_prod_eq (Jet2Car R) (Jet2Car R)
+            (jet2Mul R w u, jet2Mul R w v)
+            (jet2Mul R u w, jet2Mul R v w)
+            (jet2Mul_comm R w u)
+            (jet2Mul_comm R w v))
+
+/-- **Second-Order Jet Ring `Jet2Ring1 R := R[ε]/(ε^3)` (`0` axioms!)**! -/
+@[ega "IV.16.8", sga "7.XVII.2", stacks "09CH", vol2 "chapter-15", tag "EN_AG_R2_01" "Second-Order Jet Algebra R[epsilon]/(epsilon^3) and Thick-Disk Corepresentability"]
+def Jet2Ring1 (R : CommRing1) : CommRing1 :=
+  CommRing1.mk
+    (AssocRing1.mk
+      (Jet2Car R)
+      (jet2Zero R)
+      (jet2One R)
+      (jet2Add R)
+      (jet2Neg R)
+      (jet2Mul R)
+      (jet2Add_assoc R)
+      (jet2Add_comm R)
+      (jet2Add_zeroLeft R)
+      (jet2Add_zeroRight R)
+      (jet2Add_leftNeg R)
+      (jet2Mul_assoc R)
+      (jet2Mul_oneLeft R)
+      (jet2Mul_oneRight R)
+      (jet2Mul_leftDistrib R)
+      (jet2Mul_rightDistrib R))
+    (jet2Mul_comm R)
+
+theorem jet2_isSet (R : SetCommRing1) :
+    IsSetGrpd (crCar (Jet2Ring1 (scrRing R))) :=
+  CategoryTheory.prod_isSet
+    (scrCar R)
+    (Prod (scrCar R) (scrCar R))
+    (scrSet R)
+    (CategoryTheory.prod_isSet (scrCar R) (scrCar R) (scrSet R) (scrSet R))
+
+def Jet2SetRing1 (R : SetCommRing1) : SetCommRing1 :=
+  (Jet2Ring1 (scrRing R), jet2_isSet R)
+
+/-- Truncation `J_2(R) ->> J_1(R) = R[ε]/(ε^2)` (`a_0 + a_1 ε + a_2 ε^2 ↦ a_0 + a_1 ε`). -/
+def jet2ToDualHom1 (R : CommRing1) : CommRingHom1 (Jet2Ring1 R) (DualNumbers1 R) :=
+  (fun (u : Jet2Car R) => (u.fst, u.snd.fst),
+    (rfl,
+      (fun (_ _ : Jet2Car R) => rfl,
+       fun (u v : Jet2Car R) =>
+        alg_prod_eq (crCar R) (crCar R)
+          (crMul R u.fst v.fst, crAdd R (crMul R u.fst v.snd.fst) (crMul R u.snd.fst v.fst))
+          (crMul R u.fst v.fst, crAdd R (crMul R u.fst v.snd.fst) (crMul R v.fst u.snd.fst))
+          rfl
+          (congrArg (crAdd R (crMul R u.fst v.snd.fst)) (CommRing1.mulComm R u.snd.fst v.fst)))))
+
+/-- Basepoint augmentation `J_2(R) ->> R` (`a_0 + a_1 ε + a_2 ε^2 ↦ a_0`). -/
+def jet2AugHom1 (R : CommRing1) : CommRingHom1 (Jet2Ring1 R) R :=
+  (fun (u : Jet2Car R) => u.fst,
+    (rfl, (fun (_ _ : Jet2Car R) => rfl, fun (_ _ : Jet2Car R) => rfl)))
+
+/-- Zero-section inclusion `R -> J_2(R)` (`a ↦ a + 0 ε + 0 ε^2`). -/
+def jet2ZeroSecHom1 (R : CommRing1) : CommRingHom1 R (Jet2Ring1 R) :=
+  (fun (a : crCar R) => (a, (crZero R, crZero R)),
+    (rfl,
+      (fun (x y : crCar R) =>
+        jet2_eq R
+          (crAdd R x y, (crZero R, crZero R))
+          (crAdd R x y, (crAdd R (crZero R) (crZero R), crAdd R (crZero R) (crZero R)))
+          rfl
+          (Eq.symm (AssocRing1.zeroAdd (crRing R) (crZero R)))
+          (Eq.symm (AssocRing1.zeroAdd (crRing R) (crZero R))),
+       fun (x y : crCar R) =>
+        jet2_eq R
+          (crMul R x y, (crZero R, crZero R))
+          (jet2Mul R (x, (crZero R, crZero R)) (y, (crZero R, crZero R)))
+          rfl
+          (Eq.symm
+            (calc
+              crAdd R (crMul R x (crZero R)) (crMul R (crZero R) y)
+                = crAdd R (crZero R) (crZero R) :=
+                  congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+                    (alg_prod_eq (crCar R) (crCar R)
+                      (crMul R x (crZero R), crMul R (crZero R) y)
+                      (crZero R, crZero R)
+                      (ring_mulZero (crRing R) x)
+                      (ring_zeroMul R y))
+              _ = crZero R := AssocRing1.zeroAdd (crRing R) (crZero R)))
+          (Eq.symm
+            (calc
+              crAdd R (crAdd R (crMul R x (crZero R)) (crMul R (crZero R) (crZero R))) (crMul R (crZero R) y)
+                = crAdd R (crAdd R (crZero R) (crZero R)) (crZero R) :=
+                  congrArg (fun (p : Prod (Prod (crCar R) (crCar R)) (crCar R)) => crAdd R (crAdd R p.fst.fst p.fst.snd) p.snd)
+                    (alg_prod_eq (Prod (crCar R) (crCar R)) (crCar R)
+                      ((crMul R x (crZero R), crMul R (crZero R) (crZero R)), crMul R (crZero R) y)
+                      ((crZero R, crZero R), crZero R)
+                      (alg_prod_eq (crCar R) (crCar R)
+                        (crMul R x (crZero R), crMul R (crZero R) (crZero R))
+                        (crZero R, crZero R)
+                        (ring_mulZero (crRing R) x)
+                        (ring_zeroMul R (crZero R)))
+                      (ring_zeroMul R y))
+              _ = crAdd R (crZero R) (crZero R) := AssocRing1.addZero (crRing R) (crAdd R (crZero R) (crZero R))
+              _ = crZero R := AssocRing1.zeroAdd (crRing R) (crZero R))))))
+
+theorem jet2Eps_sq_eq (R : CommRing1) :
+    crMul (Jet2Ring1 R) (jet2Eps R) (jet2Eps R) = (crZero R, (crZero R, crOne R)) :=
+  jet2_eq R
+    (jet2Mul R (jet2Eps R) (jet2Eps R))
+    (crZero R, (crZero R, crOne R))
+    (ring_zeroMul R (crZero R))
+    (calc
+      crAdd R (crMul R (crZero R) (crOne R)) (crMul R (crOne R) (crZero R))
+        = crAdd R (crZero R) (crZero R) :=
+          congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crMul R (crZero R) (crOne R), crMul R (crOne R) (crZero R))
+              (crZero R, crZero R)
+              (ring_zeroMul R (crOne R))
+              (ring_mulZero (crRing R) (crOne R)))
+      _ = crZero R := AssocRing1.zeroAdd (crRing R) (crZero R))
+    (calc
+      crAdd R (crAdd R (crMul R (crZero R) (crZero R)) (crMul R (crOne R) (crOne R))) (crMul R (crZero R) (crZero R))
+        = crAdd R (crAdd R (crZero R) (crOne R)) (crZero R) :=
+          congrArg (fun (p : Prod (Prod (crCar R) (crCar R)) (crCar R)) => crAdd R (crAdd R p.fst.fst p.fst.snd) p.snd)
+            (alg_prod_eq (Prod (crCar R) (crCar R)) (crCar R)
+              ((crMul R (crZero R) (crZero R), crMul R (crOne R) (crOne R)), crMul R (crZero R) (crZero R))
+              ((crZero R, crOne R), crZero R)
+              (alg_prod_eq (crCar R) (crCar R)
+                (crMul R (crZero R) (crZero R), crMul R (crOne R) (crOne R))
+                (crZero R, crOne R)
+                (ring_zeroMul R (crZero R))
+                (AssocRing1.oneMul (crRing R) (crOne R)))
+              (ring_zeroMul R (crZero R)))
+      _ = crAdd R (crZero R) (crOne R) := AssocRing1.addZero (crRing R) (crAdd R (crZero R) (crOne R))
+      _ = crOne R := AssocRing1.zeroAdd (crRing R) (crOne R))
+
+/-- **Second-Order Nilpotence `ε^3 = 0` in `Jet2Ring1 R` (`jet2Eps_cube_zero`, `0` axioms!)**! -/
+theorem jet2Eps_cube_zero (R : CommRing1) :
+    crMul (Jet2Ring1 R) (crMul (Jet2Ring1 R) (jet2Eps R) (jet2Eps R)) (jet2Eps R) =
+      crZero (Jet2Ring1 R) :=
+  calc
+    crMul (Jet2Ring1 R) (crMul (Jet2Ring1 R) (jet2Eps R) (jet2Eps R)) (jet2Eps R)
+      = jet2Mul R (crZero R, (crZero R, crOne R)) (jet2Eps R) :=
+        congrArg (fun (z : Jet2Car R) => jet2Mul R z (jet2Eps R)) (jet2Eps_sq_eq R)
+    _ = jet2Zero R :=
+        jet2_eq R
+          (jet2Mul R (crZero R, (crZero R, crOne R)) (jet2Eps R))
+          (jet2Zero R)
+          (ring_zeroMul R (crZero R))
+          (calc
+            crAdd R (crMul R (crZero R) (crOne R)) (crMul R (crZero R) (crZero R))
+              = crAdd R (crZero R) (crZero R) :=
+                congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+                  (alg_prod_eq (crCar R) (crCar R)
+                    (crMul R (crZero R) (crOne R), crMul R (crZero R) (crZero R))
+                    (crZero R, crZero R)
+                    (ring_zeroMul R (crOne R))
+                    (ring_zeroMul R (crZero R)))
+            _ = crZero R := AssocRing1.zeroAdd (crRing R) (crZero R))
+          (calc
+            crAdd R (crAdd R (crMul R (crZero R) (crZero R)) (crMul R (crZero R) (crOne R))) (crMul R (crOne R) (crZero R))
+              = crAdd R (crAdd R (crZero R) (crZero R)) (crZero R) :=
+                congrArg (fun (p : Prod (Prod (crCar R) (crCar R)) (crCar R)) => crAdd R (crAdd R p.fst.fst p.fst.snd) p.snd)
+                  (alg_prod_eq (Prod (crCar R) (crCar R)) (crCar R)
+                    ((crMul R (crZero R) (crZero R), crMul R (crZero R) (crOne R)), crMul R (crOne R) (crZero R))
+                    ((crZero R, crZero R), crZero R)
+                    (alg_prod_eq (crCar R) (crCar R)
+                      (crMul R (crZero R) (crZero R), crMul R (crZero R) (crOne R))
+                      (crZero R, crZero R)
+                      (ring_zeroMul R (crZero R))
+                      (ring_zeroMul R (crOne R)))
+                    (ring_mulZero (crRing R) (crOne R)))
+            _ = crAdd R (crZero R) (crZero R) := AssocRing1.addZero (crRing R) (crAdd R (crZero R) (crZero R))
+            _ = crZero R := AssocRing1.zeroAdd (crRing R) (crZero R))
+
+/-- Synthetic second-order thick-disk points `D_2(R) := { d ∈ R | d^3 = 0 }`. -/
+def CubeZeroElem1 (R : SetCommRing1) : Type :=
+  Sigma (d : scrCar R),
+    crMul (scrRing R) (crMul (scrRing R) d d) d = crZero (scrRing R)
+
+/-- Carrier `(a_0, (a_1, (a_2, a_3)))` of `J_3(R) = R[ε]/(ε^4)` with canonical truncation `J_3(R) ->> J_2(R)`. -/
+def Jet3Car (R : CommRing1) : Type :=
+  Prod (crCar R) (Prod (crCar R) (Prod (crCar R) (crCar R)))
+
+def jet3ToJet2 (R : CommRing1) (u : Jet3Car R) : Jet2Car R :=
+  (u.fst, (u.snd.fst, u.snd.snd.fst))
+
+/-- Functorial jet projection tower `J_3(R) ->> J_2(R) ->> J_1(R) ->> R` commutes with direct basepoint evaluation! -/
+theorem jet_tower_aug_factors (R : CommRing1) (u : Jet3Car R) :
+    (jet2AugHom1 R).fst (jet3ToJet2 R u) =
+      (dualProjHom1 R).fst ((jet2ToDualHom1 R).fst (jet3ToJet2 R u)) :=
+  rfl
+
+/-- Evaluating a 2-jet `(a_0, (a_1, a_2)) ∈ J_2(R)` at any thick-disk point `d ∈ D_2(R)` (`d^3 = 0`). -/
+def jet2EvalAtCubeZero (R : SetCommRing1) (u : Jet2Car (scrRing R)) (d : CubeZeroElem1 R) : scrCar R :=
+  crAdd (scrRing R)
+    (crAdd (scrRing R) u.fst (crMul (scrRing R) u.snd.fst d.fst))
+    (crMul (scrRing R) u.snd.snd (crMul (scrRing R) d.fst d.fst))
+
+/-- Synthetic 2-jet space `J^2 X(R) := X(J_2(R))` with projection `J^2 X -> T X` (`J_2 ->> J_1`). -/
+def SyntheticJet2Pts (X : SetCommRing1 -> Type) (R : SetCommRing1) : Type :=
+  X (Jet2SetRing1 R)
+
+-- ============================================================================
+-- 2. Characteristic-Free Hasse-Schmidt Derivatives `D^(k)` on `Poly1 R`,
+--    Taylor Jet Bridge, & Vandermonde Iteration (`0` Axioms)
+-- ============================================================================
+
+def Poly1 (R : CommRing1) : Type :=
+  List (crCar R)
+
+def polyHead (R : CommRing1) (p : Poly1 R) : crCar R :=
+  match p with
+  | [] => crZero R
+  | c :: _ => c
+
+def polyTail (R : CommRing1) (p : Poly1 R) : Poly1 R :=
+  match p with
+  | [] => []
+  | _ :: cs => cs
+
+def polyEvalAux (R : CommRing1) (a : crCar R) (p : Poly1 R) : crCar R :=
+  match p with
+  | [] => crZero R
+  | c :: cs => crAdd R c (crMul R a (polyEvalAux R a cs))
+
+def polyEval (R : CommRing1) (p : Poly1 R) (a : crCar R) : crCar R :=
+  polyEvalAux R a p
+
+def polyAddStepFn
+    (R : CommRing1)
+    (c : crCar R)
+    (ih : Poly1 R -> Poly1 R)
+    (q : Poly1 R) :
+    Poly1 R :=
+  crAdd R c (polyHead R q) :: ih (polyTail R q)
+
+def polyAddFn (R : CommRing1) (p : Poly1 R) : Poly1 R -> Poly1 R :=
+  match p with
+  | [] => fun (q : Poly1 R) => q
+  | c :: cs => polyAddStepFn R c (polyAddFn R cs)
+
+def polyAdd (R : CommRing1) (p q : Poly1 R) : Poly1 R :=
+  polyAddFn R p q
+
+def polyMulX (R : CommRing1) (p : Poly1 R) : Poly1 R :=
+  crZero R :: p
+
+def polyScale (R : CommRing1) (s : crCar R) (p : Poly1 R) : Poly1 R :=
+  match p with
+  | [] => []
+  | c :: cs => crMul R s c :: polyScale R s cs
+
+def polyMulAux (R : CommRing1) (q p : Poly1 R) : Poly1 R :=
+  match p with
+  | [] => []
+  | c :: cs => polyAdd R (polyScale R c q) (polyMulX R (polyMulAux R q cs))
+
+def polyMul (R : CommRing1) (p q : Poly1 R) : Poly1 R :=
+  polyMulAux R q p
+
+def polyMapHom (R S : CommRing1) (phi : CommRingHom1 R S) (p : Poly1 R) : Poly1 S :=
+  match p with
+  | [] => []
+  | c :: cs => phi.fst c :: polyMapHom R S phi cs
+
+theorem polyEval_head_tail (R : CommRing1) (a : crCar R) (q : Poly1 R) :
+    crAdd R (polyHead R q) (crMul R a (polyEval R (polyTail R q) a)) = polyEval R q a := by
+  cases q with
+  | nil =>
+    exact
+      calc
+        crAdd R (crZero R) (crMul R a (crZero R))
+          = crAdd R (crZero R) (crZero R) := congrArg (crAdd R (crZero R)) (ring_mulZero (crRing R) a)
+        _ = crZero R := AssocRing1.zeroAdd (crRing R) (crZero R)
+  | cons d ds => rfl
+
+theorem polyEval_add (R : CommRing1) (a : crCar R) (q p : Poly1 R) :
+    polyEval R (polyAdd R p q) a = crAdd R (polyEval R p a) (polyEval R q a) := by
+  induction p generalizing q with
+  | nil =>
+    exact Eq.symm (AssocRing1.zeroAdd (crRing R) (polyEval R q a))
+  | cons c cs ih =>
+    exact
+      calc
+        crAdd R (crAdd R c (polyHead R q)) (crMul R a (polyEval R (polyAdd R cs (polyTail R q)) a))
+          = crAdd R
+              (crAdd R c (polyHead R q))
+              (crMul R a (crAdd R (polyEval R cs a) (polyEval R (polyTail R q) a))) :=
+            congrArg (fun (z : crCar R) => crAdd R (crAdd R c (polyHead R q)) (crMul R a z))
+              (ih (polyTail R q))
+        _ = crAdd R
+              (crAdd R c (polyHead R q))
+              (crAdd R (crMul R a (polyEval R cs a)) (crMul R a (polyEval R (polyTail R q) a))) :=
+            congrArg (crAdd R (crAdd R c (polyHead R q)))
+              (AssocRing1.leftDistrib (crRing R) a (polyEval R cs a) (polyEval R (polyTail R q) a))
+        _ = crAdd R
+              (crAdd R c (crMul R a (polyEval R cs a)))
+              (crAdd R (polyHead R q) (crMul R a (polyEval R (polyTail R q) a))) :=
+            rmod_middle_four R (regularRMod1 R)
+              c (polyHead R q) (crMul R a (polyEval R cs a)) (crMul R a (polyEval R (polyTail R q) a))
+        _ = crAdd R (crAdd R c (crMul R a (polyEval R cs a))) (polyEval R q a) :=
+            congrArg (crAdd R (crAdd R c (crMul R a (polyEval R cs a))))
+              (polyEval_head_tail R a q)
+
+theorem polyEval_mulX (R : CommRing1) (a : crCar R) (p : Poly1 R) :
+    polyEval R (polyMulX R p) a = crMul R a (polyEval R p a) :=
+  AssocRing1.zeroAdd (crRing R) (crMul R a (polyEval R p a))
+
+theorem polyEval_scale (R : CommRing1) (s a : crCar R) (p : Poly1 R) :
+    polyEval R (polyScale R s p) a = crMul R s (polyEval R p a) := by
+  induction p with
+  | nil => exact Eq.symm (ring_mulZero (crRing R) s)
+  | cons c cs ih =>
+    exact
+      calc
+        crAdd R (crMul R s c) (crMul R a (polyEval R (polyScale R s cs) a))
+          = crAdd R (crMul R s c) (crMul R a (crMul R s (polyEval R cs a))) :=
+            congrArg (fun (z : crCar R) => crAdd R (crMul R s c) (crMul R a z)) ih
+        _ = crAdd R (crMul R s c) (crMul R s (crMul R a (polyEval R cs a))) :=
+            congrArg (crAdd R (crMul R s c))
+              (calc
+                crMul R a (crMul R s (polyEval R cs a))
+                  = crMul R (crMul R a s) (polyEval R cs a) :=
+                    Eq.symm (AssocRing1.mulAssoc (crRing R) a s (polyEval R cs a))
+                _ = crMul R (crMul R s a) (polyEval R cs a) :=
+                    congrArg (fun (z : crCar R) => crMul R z (polyEval R cs a)) (CommRing1.mulComm R a s)
+                _ = crMul R s (crMul R a (polyEval R cs a)) :=
+                    AssocRing1.mulAssoc (crRing R) s a (polyEval R cs a))
+        _ = crMul R s (crAdd R c (crMul R a (polyEval R cs a))) :=
+            Eq.symm (AssocRing1.leftDistrib (crRing R) s c (crMul R a (polyEval R cs a)))
+
+theorem polyEval_mul (R : CommRing1) (a : crCar R) (q p : Poly1 R) :
+    polyEval R (polyMul R p q) a = crMul R (polyEval R p a) (polyEval R q a) := by
+  induction p with
+  | nil => exact Eq.symm (ring_zeroMul R (polyEval R q a))
+  | cons c cs ih =>
+    exact
+      calc
+        polyEval R (polyAdd R (polyScale R c q) (polyMulX R (polyMul R cs q))) a
+          = crAdd R
+              (polyEval R (polyScale R c q) a)
+              (polyEval R (polyMulX R (polyMul R cs q)) a) :=
+            polyEval_add R a (polyMulX R (polyMul R cs q)) (polyScale R c q)
+        _ = crAdd R (crMul R c (polyEval R q a)) (crMul R a (crMul R (polyEval R cs a) (polyEval R q a))) :=
+            congrArg (fun (u : Prod (crCar R) (crCar R)) => crAdd R u.fst u.snd)
+              (alg_prod_eq (crCar R) (crCar R)
+                (polyEval R (polyScale R c q) a, polyEval R (polyMulX R (polyMul R cs q)) a)
+                (crMul R c (polyEval R q a), crMul R a (crMul R (polyEval R cs a) (polyEval R q a)))
+                (polyEval_scale R c a q)
+                (calc
+                  polyEval R (polyMulX R (polyMul R cs q)) a
+                    = crMul R a (polyEval R (polyMul R cs q) a) := polyEval_mulX R a (polyMul R cs q)
+                  _ = crMul R a (crMul R (polyEval R cs a) (polyEval R q a)) := congrArg (crMul R a) ih))
+        _ = crAdd R (crMul R c (polyEval R q a)) (crMul R (crMul R a (polyEval R cs a)) (polyEval R q a)) :=
+            congrArg (crAdd R (crMul R c (polyEval R q a)))
+              (Eq.symm (AssocRing1.mulAssoc (crRing R) a (polyEval R cs a) (polyEval R q a)))
+        _ = crMul R (crAdd R c (crMul R a (polyEval R cs a))) (polyEval R q a) :=
+            Eq.symm (AssocRing1.rightDistrib (crRing R) c (crMul R a (polyEval R cs a)) (polyEval R q a))
+
+def hasseStepFn
+    (R : CommRing1)
+    (c : crCar R)
+    (cs : Poly1 R)
+    (ih : Nat -> Poly1 R)
+    (k : Nat) :
+    Poly1 R :=
+  match k with
+  | 0 => c :: cs
+  | Nat.succ j => polyAdd R (polyMulX R (ih (Nat.succ j))) (ih j)
+
+def hasseDerivFn (R : CommRing1) (p : Poly1 R) : Nat -> Poly1 R :=
+  match p with
+  | [] => fun (_ : Nat) => []
+  | c :: cs => hasseStepFn R c cs (hasseDerivFn R cs)
+
+/-- **Characteristic-Free Hasse-Schmidt Derivative `D^(k) : Poly1 R -> Poly1 R` (`0` division by `k!`!)**! -/
+@[ega "IV.16.8", stacks "09CH", vol2 "chapter-15", tag "EN_AG_R2_02" "Characteristic-Free Hasse-Schmidt Derivatives, Jet Taylor Expansion, and Vandermonde Law"]
+def hasseDeriv (R : CommRing1) (k : Nat) (p : Poly1 R) : Poly1 R :=
+  hasseDerivFn R p k
+
+theorem hasseDeriv_zero (R : CommRing1) (p : Poly1 R) :
+    hasseDeriv R 0 p = p := by
+  cases p with
+  | nil => rfl
+  | cons _ _ => rfl
+
+/-- **Synthetic Taylor Jet Bridge (`jet2_taylor_eval_eq_hasse`, `0` axioms!)**:
+    Evaluating `p` at the second-order infinitesimal point `a + ε = (a, (1, 0)) ∈ J_2(R)`
+    computes `(p(a), (D^(1)p(a), D^(2)p(a)))` directly! -/
+theorem jet2_taylor_eval_eq_hasse (R : CommRing1) (a : crCar R) (p : Poly1 R) :
+    polyEval (Jet2Ring1 R) (polyMapHom R (Jet2Ring1 R) (jet2ZeroSecHom1 R) p) (a, (crOne R, crZero R)) =
+      (polyEval R p a,
+       (polyEval R (hasseDeriv R 1 p) a,
+        polyEval R (hasseDeriv R 2 p) a)) := by
+  induction p with
+  | nil => rfl
+  | cons c cs ih =>
+    exact
+      calc
+        jet2Add R
+            (c, (crZero R, crZero R))
+            (jet2Mul R (a, (crOne R, crZero R))
+              (polyEval (Jet2Ring1 R) (polyMapHom R (Jet2Ring1 R) (jet2ZeroSecHom1 R) cs) (a, (crOne R, crZero R))))
+          = jet2Add R
+              (c, (crZero R, crZero R))
+              (jet2Mul R (a, (crOne R, crZero R))
+                (polyEval R cs a,
+                 (polyEval R (hasseDeriv R 1 cs) a,
+                  polyEval R (hasseDeriv R 2 cs) a))) :=
+            congrArg
+              (fun (z : Jet2Car R) => jet2Add R (c, (crZero R, crZero R)) (jet2Mul R (a, (crOne R, crZero R)) z))
+              ih
+        _ = (polyEval R (c :: cs) a,
+             (polyEval R (hasseDeriv R 1 (c :: cs)) a,
+              polyEval R (hasseDeriv R 2 (c :: cs)) a)) :=
+            jet2_eq R
+              (jet2Add R
+                (c, (crZero R, crZero R))
+                (jet2Mul R (a, (crOne R, crZero R))
+                  (polyEval R cs a,
+                   (polyEval R (hasseDeriv R 1 cs) a,
+                    polyEval R (hasseDeriv R 2 cs) a))))
+              (polyEval R (c :: cs) a,
+               (polyEval R (hasseDeriv R 1 (c :: cs)) a,
+                polyEval R (hasseDeriv R 2 (c :: cs)) a))
+              rfl
+              (calc
+                crAdd R (crZero R)
+                    (crAdd R (crMul R a (polyEval R (hasseDeriv R 1 cs) a))
+                             (crMul R (crOne R) (polyEval R cs a)))
+                  = crAdd R (crMul R a (polyEval R (hasseDeriv R 1 cs) a))
+                            (crMul R (crOne R) (polyEval R cs a)) :=
+                    AssocRing1.zeroAdd (crRing R)
+                      (crAdd R (crMul R a (polyEval R (hasseDeriv R 1 cs) a))
+                               (crMul R (crOne R) (polyEval R cs a)))
+                _ = crAdd R (crMul R a (polyEval R (hasseDeriv R 1 cs) a)) (polyEval R cs a) :=
+                    congrArg (crAdd R (crMul R a (polyEval R (hasseDeriv R 1 cs) a)))
+                      (AssocRing1.oneMul (crRing R) (polyEval R cs a))
+                _ = crAdd R
+                      (polyEval R (polyMulX R (hasseDeriv R 1 cs)) a)
+                      (polyEval R (hasseDeriv R 0 cs) a) :=
+                    congrArg (fun (p0 : Prod (crCar R) (crCar R)) => crAdd R p0.fst p0.snd)
+                      (alg_prod_eq (crCar R) (crCar R)
+                        (crMul R a (polyEval R (hasseDeriv R 1 cs) a), polyEval R cs a)
+                        (polyEval R (polyMulX R (hasseDeriv R 1 cs)) a, polyEval R (hasseDeriv R 0 cs) a)
+                        (Eq.symm (polyEval_mulX R a (hasseDeriv R 1 cs)))
+                        (congrArg (fun (q : Poly1 R) => polyEval R q a) (Eq.symm (hasseDeriv_zero R cs))))
+                _ = polyEval R (hasseDeriv R 1 (c :: cs)) a :=
+                    Eq.symm (polyEval_add R a (hasseDeriv R 0 cs) (polyMulX R (hasseDeriv R 1 cs))))
+              (calc
+                crAdd R (crZero R)
+                    (crAdd R
+                      (crAdd R (crMul R a (polyEval R (hasseDeriv R 2 cs) a))
+                               (crMul R (crOne R) (polyEval R (hasseDeriv R 1 cs) a)))
+                      (crMul R (crZero R) (polyEval R cs a)))
+                  = crAdd R
+                      (crAdd R (crMul R a (polyEval R (hasseDeriv R 2 cs) a))
+                               (crMul R (crOne R) (polyEval R (hasseDeriv R 1 cs) a)))
+                      (crZero R) :=
+                    calc
+                      crAdd R (crZero R)
+                          (crAdd R
+                            (crAdd R (crMul R a (polyEval R (hasseDeriv R 2 cs) a))
+                                     (crMul R (crOne R) (polyEval R (hasseDeriv R 1 cs) a)))
+                            (crMul R (crZero R) (polyEval R cs a)))
+                        = crAdd R
+                            (crAdd R (crMul R a (polyEval R (hasseDeriv R 2 cs) a))
+                                     (crMul R (crOne R) (polyEval R (hasseDeriv R 1 cs) a)))
+                            (crMul R (crZero R) (polyEval R cs a)) :=
+                          AssocRing1.zeroAdd (crRing R)
+                            (crAdd R
+                              (crAdd R (crMul R a (polyEval R (hasseDeriv R 2 cs) a))
+                                       (crMul R (crOne R) (polyEval R (hasseDeriv R 1 cs) a)))
+                              (crMul R (crZero R) (polyEval R cs a)))
+                      _ = crAdd R
+                            (crAdd R (crMul R a (polyEval R (hasseDeriv R 2 cs) a))
+                                     (crMul R (crOne R) (polyEval R (hasseDeriv R 1 cs) a)))
+                            (crZero R) :=
+                          congrArg
+                            (crAdd R
+                              (crAdd R (crMul R a (polyEval R (hasseDeriv R 2 cs) a))
+                                       (crMul R (crOne R) (polyEval R (hasseDeriv R 1 cs) a))))
+                            (ring_zeroMul R (polyEval R cs a))
+                _ = crAdd R (crMul R a (polyEval R (hasseDeriv R 2 cs) a))
+                            (polyEval R (hasseDeriv R 1 cs) a) :=
+                    calc
+                      crAdd R
+                          (crAdd R (crMul R a (polyEval R (hasseDeriv R 2 cs) a))
+                                   (crMul R (crOne R) (polyEval R (hasseDeriv R 1 cs) a)))
+                          (crZero R)
+                        = crAdd R (crMul R a (polyEval R (hasseDeriv R 2 cs) a))
+                                  (crMul R (crOne R) (polyEval R (hasseDeriv R 1 cs) a)) :=
+                          AssocRing1.addZero (crRing R)
+                            (crAdd R (crMul R a (polyEval R (hasseDeriv R 2 cs) a))
+                                     (crMul R (crOne R) (polyEval R (hasseDeriv R 1 cs) a)))
+                      _ = crAdd R (crMul R a (polyEval R (hasseDeriv R 2 cs) a))
+                                  (polyEval R (hasseDeriv R 1 cs) a) :=
+                          congrArg (crAdd R (crMul R a (polyEval R (hasseDeriv R 2 cs) a)))
+                            (AssocRing1.oneMul (crRing R) (polyEval R (hasseDeriv R 1 cs) a))
+                _ = crAdd R
+                      (polyEval R (polyMulX R (hasseDeriv R 2 cs)) a)
+                      (polyEval R (hasseDeriv R 1 cs) a) :=
+                    congrArg (fun (z : crCar R) => crAdd R z (polyEval R (hasseDeriv R 1 cs) a))
+                      (Eq.symm (polyEval_mulX R a (hasseDeriv R 2 cs)))
+                _ = polyEval R (hasseDeriv R 2 (c :: cs)) a :=
+                    Eq.symm (polyEval_add R a (hasseDeriv R 1 cs) (polyMulX R (hasseDeriv R 2 cs))))
+
+theorem polyMapHom_add (R S : CommRing1) (phi : CommRingHom1 R S) (q p : Poly1 R) :
+    polyEval S (polyMapHom R S phi (polyAdd R p q)) =
+      fun (s : crCar S) =>
+        crAdd S (polyEval S (polyMapHom R S phi p) s) (polyEval S (polyMapHom R S phi q) s) := by
+  ext s
+  induction p generalizing q with
+  | nil => exact Eq.symm (AssocRing1.zeroAdd (crRing S) (polyEval S (polyMapHom R S phi q) s))
+  | cons c cs ih =>
+    cases q with
+    | nil =>
+      exact
+        calc
+          crAdd S (phi.fst (crAdd R c (crZero R)))
+              (crMul S s (polyEval S (polyMapHom R S phi (polyAdd R cs [])) s))
+            = crAdd S (phi.fst c) (crMul S s (polyEval S (polyMapHom R S phi cs) s)) :=
+              congrArg (fun (u : Prod (crCar S) (crCar S)) => crAdd S u.fst (crMul S s u.snd))
+                (alg_prod_eq (crCar S) (crCar S)
+                  (phi.fst (crAdd R c (crZero R)), polyEval S (polyMapHom R S phi (polyAdd R cs [])) s)
+                  (phi.fst c, polyEval S (polyMapHom R S phi cs) s)
+                  (congrArg phi.fst (AssocRing1.addZero (crRing R) c))
+                  (calc
+                    polyEval S (polyMapHom R S phi (polyAdd R cs [])) s
+                      = crAdd S (polyEval S (polyMapHom R S phi cs) s) (crZero S) := ih []
+                    _ = polyEval S (polyMapHom R S phi cs) s :=
+                        AssocRing1.addZero (crRing S) (polyEval S (polyMapHom R S phi cs) s)))
+          _ = crAdd S (crAdd S (phi.fst c) (crMul S s (polyEval S (polyMapHom R S phi cs) s))) (crZero S) :=
+              Eq.symm (AssocRing1.addZero (crRing S) (crAdd S (phi.fst c) (crMul S s (polyEval S (polyMapHom R S phi cs) s))))
+    | cons d ds =>
+      exact
+        calc
+          crAdd S (phi.fst (crAdd R c d))
+              (crMul S s (polyEval S (polyMapHom R S phi (polyAdd R cs ds)) s))
+            = crAdd S (crAdd S (phi.fst c) (phi.fst d))
+                (crMul S s (crAdd S (polyEval S (polyMapHom R S phi cs) s) (polyEval S (polyMapHom R S phi ds) s))) :=
+              congrArg (fun (u : Prod (crCar S) (crCar S)) => crAdd S u.fst (crMul S s u.snd))
+                (alg_prod_eq (crCar S) (crCar S)
+                  (phi.fst (crAdd R c d), polyEval S (polyMapHom R S phi (polyAdd R cs ds)) s)
+                  (crAdd S (phi.fst c) (phi.fst d),
+                   crAdd S (polyEval S (polyMapHom R S phi cs) s) (polyEval S (polyMapHom R S phi ds) s))
+                  (phi.snd.snd.fst c d)
+                  (ih ds))
+          _ = crAdd S (crAdd S (phi.fst c) (phi.fst d))
+                (crAdd S (crMul S s (polyEval S (polyMapHom R S phi cs) s))
+                         (crMul S s (polyEval S (polyMapHom R S phi ds) s))) :=
+              congrArg (crAdd S (crAdd S (phi.fst c) (phi.fst d)))
+                (AssocRing1.leftDistrib (crRing S) s (polyEval S (polyMapHom R S phi cs) s) (polyEval S (polyMapHom R S phi ds) s))
+          _ = crAdd S
+                (crAdd S (phi.fst c) (crMul S s (polyEval S (polyMapHom R S phi cs) s)))
+                (crAdd S (phi.fst d) (crMul S s (polyEval S (polyMapHom R S phi ds) s))) :=
+              rmod_middle_four S (regularRMod1 S)
+                (phi.fst c) (phi.fst d)
+                (crMul S s (polyEval S (polyMapHom R S phi cs) s))
+                (crMul S s (polyEval S (polyMapHom R S phi ds) s))
+
+theorem polyMapHom_scale (R S : CommRing1) (phi : CommRingHom1 R S) (r : crCar R) (s : crCar S) (p : Poly1 R) :
+    polyEval S (polyMapHom R S phi (polyScale R r p)) s =
+      crMul S (phi.fst r) (polyEval S (polyMapHom R S phi p) s) := by
+  induction p with
+  | nil => exact Eq.symm (ring_mulZero (crRing S) (phi.fst r))
+  | cons c cs ih =>
+    exact
+      calc
+        crAdd S (phi.fst (crMul R r c)) (crMul S s (polyEval S (polyMapHom R S phi (polyScale R r cs)) s))
+          = crAdd S (crMul S (phi.fst r) (phi.fst c))
+              (crMul S s (crMul S (phi.fst r) (polyEval S (polyMapHom R S phi cs) s))) :=
+            congrArg (fun (u : Prod (crCar S) (crCar S)) => crAdd S u.fst (crMul S s u.snd))
+              (alg_prod_eq (crCar S) (crCar S)
+                (phi.fst (crMul R r c), polyEval S (polyMapHom R S phi (polyScale R r cs)) s)
+                (crMul S (phi.fst r) (phi.fst c), crMul S (phi.fst r) (polyEval S (polyMapHom R S phi cs) s))
+                (phi.snd.snd.snd r c)
+                ih)
+        _ = crAdd S (crMul S (phi.fst r) (phi.fst c))
+              (crMul S (phi.fst r) (crMul S s (polyEval S (polyMapHom R S phi cs) s))) :=
+            congrArg (crAdd S (crMul S (phi.fst r) (phi.fst c)))
+              (calc
+                crMul S s (crMul S (phi.fst r) (polyEval S (polyMapHom R S phi cs) s))
+                  = crMul S (crMul S s (phi.fst r)) (polyEval S (polyMapHom R S phi cs) s) :=
+                    Eq.symm (AssocRing1.mulAssoc (crRing S) s (phi.fst r) (polyEval S (polyMapHom R S phi cs) s))
+                _ = crMul S (crMul S (phi.fst r) s) (polyEval S (polyMapHom R S phi cs) s) :=
+                    congrArg (fun (z : crCar S) => crMul S z (polyEval S (polyMapHom R S phi cs) s))
+                      (CommRing1.mulComm S s (phi.fst r))
+                _ = crMul S (phi.fst r) (crMul S s (polyEval S (polyMapHom R S phi cs) s)) :=
+                    AssocRing1.mulAssoc (crRing S) (phi.fst r) s (polyEval S (polyMapHom R S phi cs) s))
+        _ = crMul S (phi.fst r) (crAdd S (phi.fst c) (crMul S s (polyEval S (polyMapHom R S phi cs) s))) :=
+            Eq.symm (AssocRing1.leftDistrib (crRing S) (phi.fst r) (phi.fst c) (crMul S s (polyEval S (polyMapHom R S phi cs) s)))
+
+theorem polyMapHom_mul (R S : CommRing1) (phi : CommRingHom1 R S) (s : crCar S) (q p : Poly1 R) :
+    polyEval S (polyMapHom R S phi (polyMul R p q)) s =
+      crMul S (polyEval S (polyMapHom R S phi p) s) (polyEval S (polyMapHom R S phi q) s) := by
+  induction p with
+  | nil => exact Eq.symm (ring_zeroMul S (polyEval S (polyMapHom R S phi q) s))
+  | cons c cs ih =>
+    exact
+      calc
+        polyEval S (polyMapHom R S phi (polyAdd R (polyScale R c q) (polyMulX R (polyMul R cs q)))) s
+          = crAdd S
+              (polyEval S (polyMapHom R S phi (polyScale R c q)) s)
+              (polyEval S (polyMapHom R S phi (polyMulX R (polyMul R cs q))) s) :=
+            congrArg (fun (fn : crCar S -> crCar S) => fn s)
+              (polyMapHom_add R S phi (polyMulX R (polyMul R cs q)) (polyScale R c q))
+        _ = crAdd S
+              (crMul S (phi.fst c) (polyEval S (polyMapHom R S phi q) s))
+              (crMul S s (crMul S (polyEval S (polyMapHom R S phi cs) s) (polyEval S (polyMapHom R S phi q) s))) :=
+            congrArg (fun (u : Prod (crCar S) (crCar S)) => crAdd S u.fst u.snd)
+              (alg_prod_eq (crCar S) (crCar S)
+                (polyEval S (polyMapHom R S phi (polyScale R c q)) s,
+                 polyEval S (polyMapHom R S phi (polyMulX R (polyMul R cs q))) s)
+                (crMul S (phi.fst c) (polyEval S (polyMapHom R S phi q) s),
+                 crMul S s (crMul S (polyEval S (polyMapHom R S phi cs) s) (polyEval S (polyMapHom R S phi q) s)))
+                (polyMapHom_scale R S phi c s q)
+                (calc
+                  crAdd S (phi.fst (crZero R)) (crMul S s (polyEval S (polyMapHom R S phi (polyMul R cs q)) s))
+                    = crAdd S (crZero S) (crMul S s (crMul S (polyEval S (polyMapHom R S phi cs) s) (polyEval S (polyMapHom R S phi q) s))) :=
+                      congrArg (fun (u : Prod (crCar S) (crCar S)) => crAdd S u.fst (crMul S s u.snd))
+                        (alg_prod_eq (crCar S) (crCar S)
+                          (phi.fst (crZero R), polyEval S (polyMapHom R S phi (polyMul R cs q)) s)
+                          (crZero S, crMul S (polyEval S (polyMapHom R S phi cs) s) (polyEval S (polyMapHom R S phi q) s))
+                          (commRingHom1_map_zero R S phi)
+                          ih)
+                  _ = crMul S s (crMul S (polyEval S (polyMapHom R S phi cs) s) (polyEval S (polyMapHom R S phi q) s)) :=
+                      AssocRing1.zeroAdd (crRing S)
+                        (crMul S s (crMul S (polyEval S (polyMapHom R S phi cs) s) (polyEval S (polyMapHom R S phi q) s)))))
+        _ = crAdd S
+              (crMul S (phi.fst c) (polyEval S (polyMapHom R S phi q) s))
+              (crMul S (crMul S s (polyEval S (polyMapHom R S phi cs) s)) (polyEval S (polyMapHom R S phi q) s)) :=
+            congrArg (crAdd S (crMul S (phi.fst c) (polyEval S (polyMapHom R S phi q) s)))
+              (Eq.symm (AssocRing1.mulAssoc (crRing S) s (polyEval S (polyMapHom R S phi cs) s) (polyEval S (polyMapHom R S phi q) s)))
+        _ = crMul S
+              (crAdd S (phi.fst c) (crMul S s (polyEval S (polyMapHom R S phi cs) s)))
+              (polyEval S (polyMapHom R S phi q) s) :=
+            Eq.symm
+              (AssocRing1.rightDistrib (crRing S)
+                (phi.fst c)
+                (crMul S s (polyEval S (polyMapHom R S phi cs) s))
+                (polyEval S (polyMapHom R S phi q) s))
+
+/-- **Second-Order Hasse-Schmidt Leibniz Law (`hasseDeriv2_mul_eval`, `0` axioms!)**:
+    Extracted in 5 lines from the synthetic jet ring homomorphism `polyMapHom_mul` on `J_2(R)`! -/
+theorem hasseDeriv2_mul_eval (R : CommRing1) (a : crCar R) (p q : Poly1 R) :
+    polyEval R (hasseDeriv R 2 (polyMul R p q)) a =
+      crAdd R
+        (crAdd R
+          (crMul R (polyEval R p a) (polyEval R (hasseDeriv R 2 q) a))
+          (crMul R (polyEval R (hasseDeriv R 1 p) a) (polyEval R (hasseDeriv R 1 q) a)))
+        (crMul R (polyEval R (hasseDeriv R 2 p) a) (polyEval R q a)) :=
+  congrArg (fun (u : Jet2Car R) => u.snd.snd)
+    (calc
+      (polyEval R (polyMul R p q) a,
+       (polyEval R (hasseDeriv R 1 (polyMul R p q)) a,
+        polyEval R (hasseDeriv R 2 (polyMul R p q)) a))
+        = polyEval (Jet2Ring1 R) (polyMapHom R (Jet2Ring1 R) (jet2ZeroSecHom1 R) (polyMul R p q))
+            (a, (crOne R, crZero R)) :=
+          Eq.symm (jet2_taylor_eval_eq_hasse R a (polyMul R p q))
+      _ = jet2Mul R
+            (polyEval (Jet2Ring1 R) (polyMapHom R (Jet2Ring1 R) (jet2ZeroSecHom1 R) p) (a, (crOne R, crZero R)))
+            (polyEval (Jet2Ring1 R) (polyMapHom R (Jet2Ring1 R) (jet2ZeroSecHom1 R) q) (a, (crOne R, crZero R))) :=
+          polyMapHom_mul R (Jet2Ring1 R) (jet2ZeroSecHom1 R) (a, (crOne R, crZero R)) q p
+      _ = jet2Mul R
+            (polyEval R p a, (polyEval R (hasseDeriv R 1 p) a, polyEval R (hasseDeriv R 2 p) a))
+            (polyEval R q a, (polyEval R (hasseDeriv R 1 q) a, polyEval R (hasseDeriv R 2 q) a)) :=
+          congrArg (fun (pr : Prod (Jet2Car R) (Jet2Car R)) => jet2Mul R pr.fst pr.snd)
+            (alg_prod_eq (Jet2Car R) (Jet2Car R)
+              (polyEval (Jet2Ring1 R) (polyMapHom R (Jet2Ring1 R) (jet2ZeroSecHom1 R) p) (a, (crOne R, crZero R)),
+               polyEval (Jet2Ring1 R) (polyMapHom R (Jet2Ring1 R) (jet2ZeroSecHom1 R) q) (a, (crOne R, crZero R)))
+              ((polyEval R p a, (polyEval R (hasseDeriv R 1 p) a, polyEval R (hasseDeriv R 2 p) a)),
+               (polyEval R q a, (polyEval R (hasseDeriv R 1 q) a, polyEval R (hasseDeriv R 2 q) a)))
+              (jet2_taylor_eval_eq_hasse R a p)
+              (jet2_taylor_eval_eq_hasse R a q)))
+
+theorem hasseDeriv_add_eval (R : CommRing1) (a : crCar R) (k : Nat) (q p : Poly1 R) :
+    polyEval R (hasseDeriv R k (polyAdd R p q)) a =
+      crAdd R (polyEval R (hasseDeriv R k p) a) (polyEval R (hasseDeriv R k q) a) := by
+  induction p generalizing q k with
+  | nil =>
+    cases k with
+    | zero =>
+      exact Eq.symm (AssocRing1.zeroAdd (crRing R) (polyEval R (hasseDeriv R 0 q) a))
+    | succ j =>
+      exact Eq.symm (AssocRing1.zeroAdd (crRing R) (polyEval R (hasseDeriv R (Nat.succ j) q) a))
+  | cons c cs ih =>
+    cases k with
+    | zero =>
+      exact
+        calc
+          polyEval R (polyAdd R (c :: cs) q) a
+            = crAdd R (polyEval R (c :: cs) a) (polyEval R q a) := polyEval_add R a q (c :: cs)
+          _ = crAdd R (polyEval R (c :: cs) a) (polyEval R (hasseDeriv R 0 q) a) :=
+              congrArg (crAdd R (polyEval R (c :: cs) a))
+                (congrArg (fun (r : Poly1 R) => polyEval R r a) (Eq.symm (hasseDeriv_zero R q)))
+    | succ j =>
+      cases q with
+      | nil =>
+        exact
+          calc
+            polyEval R (polyAdd R (polyMulX R (hasseDeriv R (Nat.succ j) (polyAdd R cs [])))
+                                  (hasseDeriv R j (polyAdd R cs []))) a
+              = crAdd R
+                  (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) (polyAdd R cs [])) a))
+                  (polyEval R (hasseDeriv R j (polyAdd R cs [])) a) :=
+                calc
+                  polyEval R (polyAdd R (polyMulX R (hasseDeriv R (Nat.succ j) (polyAdd R cs [])))
+                                        (hasseDeriv R j (polyAdd R cs []))) a
+                    = crAdd R
+                        (polyEval R (polyMulX R (hasseDeriv R (Nat.succ j) (polyAdd R cs []))) a)
+                        (polyEval R (hasseDeriv R j (polyAdd R cs [])) a) :=
+                      polyEval_add R a (hasseDeriv R j (polyAdd R cs []))
+                        (polyMulX R (hasseDeriv R (Nat.succ j) (polyAdd R cs [])))
+                  _ = crAdd R
+                        (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) (polyAdd R cs [])) a))
+                        (polyEval R (hasseDeriv R j (polyAdd R cs [])) a) :=
+                      congrArg (fun (z : crCar R) => crAdd R z (polyEval R (hasseDeriv R j (polyAdd R cs [])) a))
+                        (polyEval_mulX R a (hasseDeriv R (Nat.succ j) (polyAdd R cs [])))
+            _ = crAdd R
+                  (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) cs) a))
+                  (polyEval R (hasseDeriv R j cs) a) :=
+                congrArg (fun (u : Prod (crCar R) (crCar R)) => crAdd R (crMul R a u.fst) u.snd)
+                  (alg_prod_eq (crCar R) (crCar R)
+                    (polyEval R (hasseDeriv R (Nat.succ j) (polyAdd R cs [])) a,
+                     polyEval R (hasseDeriv R j (polyAdd R cs [])) a)
+                    (polyEval R (hasseDeriv R (Nat.succ j) cs) a,
+                     polyEval R (hasseDeriv R j cs) a)
+                    (calc
+                      polyEval R (hasseDeriv R (Nat.succ j) (polyAdd R cs [])) a
+                        = crAdd R (polyEval R (hasseDeriv R (Nat.succ j) cs) a) (crZero R) := ih (Nat.succ j) []
+                      _ = polyEval R (hasseDeriv R (Nat.succ j) cs) a :=
+                          AssocRing1.addZero (crRing R) (polyEval R (hasseDeriv R (Nat.succ j) cs) a))
+                    (calc
+                      polyEval R (hasseDeriv R j (polyAdd R cs [])) a
+                        = crAdd R (polyEval R (hasseDeriv R j cs) a) (crZero R) := ih j []
+                      _ = polyEval R (hasseDeriv R j cs) a :=
+                          AssocRing1.addZero (crRing R) (polyEval R (hasseDeriv R j cs) a)))
+            _ = polyEval R (hasseDeriv R (Nat.succ j) (c :: cs)) a :=
+                calc
+                  crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) cs) a))
+                          (polyEval R (hasseDeriv R j cs) a)
+                    = crAdd R (polyEval R (polyMulX R (hasseDeriv R (Nat.succ j) cs)) a)
+                              (polyEval R (hasseDeriv R j cs) a) :=
+                      congrArg (fun (z : crCar R) => crAdd R z (polyEval R (hasseDeriv R j cs) a))
+                        (Eq.symm (polyEval_mulX R a (hasseDeriv R (Nat.succ j) cs)))
+                  _ = polyEval R (hasseDeriv R (Nat.succ j) (c :: cs)) a :=
+                      Eq.symm (polyEval_add R a (hasseDeriv R j cs) (polyMulX R (hasseDeriv R (Nat.succ j) cs)))
+            _ = crAdd R (polyEval R (hasseDeriv R (Nat.succ j) (c :: cs)) a) (crZero R) :=
+                Eq.symm (AssocRing1.addZero (crRing R) (polyEval R (hasseDeriv R (Nat.succ j) (c :: cs)) a))
+      | cons d ds =>
+        exact
+          calc
+            polyEval R (polyAdd R (polyMulX R (hasseDeriv R (Nat.succ j) (polyAdd R cs ds)))
+                                  (hasseDeriv R j (polyAdd R cs ds))) a
+              = crAdd R
+                  (crMul R a (crAdd R (polyEval R (hasseDeriv R (Nat.succ j) cs) a)
+                                      (polyEval R (hasseDeriv R (Nat.succ j) ds) a)))
+                  (crAdd R (polyEval R (hasseDeriv R j cs) a)
+                           (polyEval R (hasseDeriv R j ds) a)) :=
+                calc
+                  polyEval R (polyAdd R (polyMulX R (hasseDeriv R (Nat.succ j) (polyAdd R cs ds)))
+                                        (hasseDeriv R j (polyAdd R cs ds))) a
+                    = crAdd R
+                        (polyEval R (polyMulX R (hasseDeriv R (Nat.succ j) (polyAdd R cs ds))) a)
+                        (polyEval R (hasseDeriv R j (polyAdd R cs ds)) a) :=
+                      polyEval_add R a (hasseDeriv R j (polyAdd R cs ds))
+                        (polyMulX R (hasseDeriv R (Nat.succ j) (polyAdd R cs ds)))
+                  _ = crAdd R
+                        (crMul R a (crAdd R (polyEval R (hasseDeriv R (Nat.succ j) cs) a)
+                                            (polyEval R (hasseDeriv R (Nat.succ j) ds) a)))
+                        (crAdd R (polyEval R (hasseDeriv R j cs) a)
+                                 (polyEval R (hasseDeriv R j ds) a)) :=
+                      congrArg (fun (u : Prod (crCar R) (crCar R)) => crAdd R u.fst u.snd)
+                        (alg_prod_eq (crCar R) (crCar R)
+                          (polyEval R (polyMulX R (hasseDeriv R (Nat.succ j) (polyAdd R cs ds))) a,
+                           polyEval R (hasseDeriv R j (polyAdd R cs ds)) a)
+                          (crMul R a (crAdd R (polyEval R (hasseDeriv R (Nat.succ j) cs) a)
+                                              (polyEval R (hasseDeriv R (Nat.succ j) ds) a)),
+                           crAdd R (polyEval R (hasseDeriv R j cs) a)
+                                   (polyEval R (hasseDeriv R j ds) a))
+                          (calc
+                            polyEval R (polyMulX R (hasseDeriv R (Nat.succ j) (polyAdd R cs ds))) a
+                              = crMul R a (polyEval R (hasseDeriv R (Nat.succ j) (polyAdd R cs ds)) a) :=
+                                polyEval_mulX R a (hasseDeriv R (Nat.succ j) (polyAdd R cs ds))
+                            _ = crMul R a (crAdd R (polyEval R (hasseDeriv R (Nat.succ j) cs) a)
+                                                   (polyEval R (hasseDeriv R (Nat.succ j) ds) a)) :=
+                                congrArg (crMul R a) (ih (Nat.succ j) ds))
+                          (ih j ds))
+            _ = crAdd R
+                  (crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) cs) a))
+                           (polyEval R (hasseDeriv R j cs) a))
+                  (crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) ds) a))
+                           (polyEval R (hasseDeriv R j ds) a)) :=
+                calc
+                  crAdd R
+                      (crMul R a (crAdd R (polyEval R (hasseDeriv R (Nat.succ j) cs) a)
+                                          (polyEval R (hasseDeriv R (Nat.succ j) ds) a)))
+                      (crAdd R (polyEval R (hasseDeriv R j cs) a)
+                               (polyEval R (hasseDeriv R j ds) a))
+                    = crAdd R
+                        (crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) cs) a))
+                                 (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) ds) a)))
+                        (crAdd R (polyEval R (hasseDeriv R j cs) a)
+                                 (polyEval R (hasseDeriv R j ds) a)) :=
+                      congrArg (fun (z : crCar R) => crAdd R z (crAdd R (polyEval R (hasseDeriv R j cs) a) (polyEval R (hasseDeriv R j ds) a)))
+                        (AssocRing1.leftDistrib (crRing R) a
+                          (polyEval R (hasseDeriv R (Nat.succ j) cs) a)
+                          (polyEval R (hasseDeriv R (Nat.succ j) ds) a))
+                  _ = crAdd R
+                        (crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) cs) a))
+                                 (polyEval R (hasseDeriv R j cs) a))
+                        (crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) ds) a))
+                                 (polyEval R (hasseDeriv R j ds) a)) :=
+                      rmod_middle_four R (regularRMod1 R)
+                        (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) cs) a))
+                        (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) ds) a))
+                        (polyEval R (hasseDeriv R j cs) a)
+                        (polyEval R (hasseDeriv R j ds) a)
+            _ = crAdd R
+                  (polyEval R (hasseDeriv R (Nat.succ j) (c :: cs)) a)
+                  (polyEval R (hasseDeriv R (Nat.succ j) (d :: ds)) a) :=
+                congrArg (fun (u : Prod (crCar R) (crCar R)) => crAdd R u.fst u.snd)
+                  (alg_prod_eq (crCar R) (crCar R)
+                    (crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) cs) a))
+                             (polyEval R (hasseDeriv R j cs) a),
+                     crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) ds) a))
+                             (polyEval R (hasseDeriv R j ds) a))
+                    (polyEval R (hasseDeriv R (Nat.succ j) (c :: cs)) a,
+                     polyEval R (hasseDeriv R (Nat.succ j) (d :: ds)) a)
+                    (calc
+                      crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) cs) a))
+                              (polyEval R (hasseDeriv R j cs) a)
+                        = crAdd R (polyEval R (polyMulX R (hasseDeriv R (Nat.succ j) cs)) a)
+                                  (polyEval R (hasseDeriv R j cs) a) :=
+                          congrArg (fun (z : crCar R) => crAdd R z (polyEval R (hasseDeriv R j cs) a))
+                            (Eq.symm (polyEval_mulX R a (hasseDeriv R (Nat.succ j) cs)))
+                      _ = polyEval R (hasseDeriv R (Nat.succ j) (c :: cs)) a :=
+                          Eq.symm (polyEval_add R a (hasseDeriv R j cs) (polyMulX R (hasseDeriv R (Nat.succ j) cs))))
+                    (calc
+                      crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) ds) a))
+                              (polyEval R (hasseDeriv R j ds) a)
+                        = crAdd R (polyEval R (polyMulX R (hasseDeriv R (Nat.succ j) ds)) a)
+                                  (polyEval R (hasseDeriv R j ds) a) :=
+                          congrArg (fun (z : crCar R) => crAdd R z (polyEval R (hasseDeriv R j ds) a))
+                            (Eq.symm (polyEval_mulX R a (hasseDeriv R (Nat.succ j) ds)))
+                      _ = polyEval R (hasseDeriv R (Nat.succ j) (d :: ds)) a :=
+                          Eq.symm (polyEval_add R a (hasseDeriv R j ds) (polyMulX R (hasseDeriv R (Nat.succ j) ds)))))
+
+def ringNatCast (R : CommRing1) (n : Nat) : crCar R :=
+  match n with
+  | 0 => crZero R
+  | Nat.succ k => crAdd R (crOne R) (ringNatCast R k)
+
+theorem ringNatCast_add (R : CommRing1) (m n : Nat) :
+    ringNatCast R (Nat.add n m) = crAdd R (ringNatCast R n) (ringNatCast R m) := by
+  induction n with
+  | zero => exact Eq.symm (AssocRing1.zeroAdd (crRing R) (ringNatCast R m))
+  | succ k ih =>
+    exact
+      calc
+        crAdd R (crOne R) (ringNatCast R (Nat.add k m))
+          = crAdd R (crOne R) (crAdd R (ringNatCast R k) (ringNatCast R m)) :=
+            congrArg (crAdd R (crOne R)) ih
+        _ = crAdd R (crAdd R (crOne R) (ringNatCast R k)) (ringNatCast R m) :=
+            Eq.symm (AssocRing1.addAssoc (crRing R) (crOne R) (ringNatCast R k) (ringNatCast R m))
+
+def chooseStepFn (ih : Nat -> Nat) (k : Nat) : Nat :=
+  match k with
+  | 0 => 1
+  | Nat.succ j => Nat.add (ih j) (ih (Nat.succ j))
+
+def chooseZeroFn (k : Nat) : Nat :=
+  match k with
+  | 0 => 1
+  | Nat.succ _ => 0
+
+def natChooseFn (n : Nat) : Nat -> Nat :=
+  match n with
+  | 0 => chooseZeroFn
+  | Nat.succ m => chooseStepFn (natChooseFn m)
+
+def natChoose (n k : Nat) : Nat :=
+  natChooseFn n k
+
+theorem natChoose_diag (n : Nat) : natChoose n n = 1 := by
+  induction n with
+  | zero => rfl
+  | succ m ih =>
+    have hGt : forall (u d : Nat), natChoose u (Nat.succ (Nat.add d u)) = 0 := by
+      intro u
+      induction u with
+      | zero =>
+        intro _
+        rfl
+      | succ v ihu =>
+        intro d
+        exact
+          calc
+            Nat.add (natChoose v (Nat.add d (Nat.succ v)))
+                    (natChoose v (Nat.succ (Nat.add d (Nat.succ v))))
+              = Nat.add (natChoose v (Nat.succ (Nat.add d v)))
+                        (natChoose v (Nat.succ (Nat.add (Nat.succ d) v))) :=
+                congrArg (fun (pr : Prod Nat Nat) => Nat.add pr.fst pr.snd)
+                  (alg_prod_eq Nat Nat
+                    (natChoose v (Nat.add d (Nat.succ v)),
+                     natChoose v (Nat.succ (Nat.add d (Nat.succ v))))
+                    (natChoose v (Nat.succ (Nat.add d v)),
+                     natChoose v (Nat.succ (Nat.add (Nat.succ d) v)))
+                    (congrArg (natChoose v) (Nat.add_succ d v))
+                    (congrArg (fun (z : Nat) => natChoose v (Nat.succ z)) (Nat.add_succ d v)))
+            _ = Nat.add 0 0 :=
+                congrArg (fun (pr : Prod Nat Nat) => Nat.add pr.fst pr.snd)
+                  (alg_prod_eq Nat Nat
+                    (natChoose v (Nat.succ (Nat.add d v)),
+                     natChoose v (Nat.succ (Nat.add (Nat.succ d) v)))
+                    (0, 0)
+                    (ihu d)
+                    (ihu (Nat.succ d)))
+            _ = 0 := rfl
+    exact
+      calc
+        Nat.add (natChoose m m) (natChoose m (Nat.succ m))
+          = Nat.add 1 0 :=
+            congrArg (fun (pr : Prod Nat Nat) => Nat.add pr.fst pr.snd)
+              (alg_prod_eq Nat Nat
+                (natChoose m m, natChoose m (Nat.succ m))
+                (1, 0)
+                ih
+                (hGt m 0))
+        _ = 1 := rfl
+
+theorem hasseDeriv_mulX_eval (R : CommRing1) (a : crCar R) (k : Nat) (q : Poly1 R) :
+    polyEval R (hasseDeriv R (Nat.succ k) (polyMulX R q)) a =
+      crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a))
+              (polyEval R (hasseDeriv R k q) a) :=
+  calc
+    polyEval R (polyAdd R (polyMulX R (hasseDeriv R (Nat.succ k) q)) (hasseDeriv R k q)) a
+      = crAdd R (polyEval R (polyMulX R (hasseDeriv R (Nat.succ k) q)) a)
+                (polyEval R (hasseDeriv R k q) a) :=
+        polyEval_add R a (hasseDeriv R k q) (polyMulX R (hasseDeriv R (Nat.succ k) q))
+    _ = crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a))
+                (polyEval R (hasseDeriv R k q) a) :=
+        congrArg (fun (z : crCar R) => crAdd R z (polyEval R (hasseDeriv R k q) a))
+          (polyEval_mulX R a (hasseDeriv R (Nat.succ k) q))
+
+theorem natChoose_zero_right (j : Nat) : (1 : Nat) = natChoose j 0 := by
+  cases j with
+  | zero => rfl
+  | succ _ => rfl
+
+/-- **Universal Hasse-Schmidt Vandermonde Iteration Law (`hasseDeriv_iter_vandermonde`, `0` axioms!)**:
+    `D^(i)(D^(j) p)(a) = choose(i + j, i) · D^(i + j) p(a)` for ALL `i, j ∈ Nat` and ALL `p ∈ R[x]`! -/
+theorem hasseDeriv_iter_vandermonde
+    (R : CommRing1)
+    (a : crCar R)
+    (i j : Nat)
+    (p : Poly1 R) :
+    polyEval R (hasseDeriv R i (hasseDeriv R j p)) a =
+      crMul R (ringNatCast R (natChoose (Nat.add i j) i))
+              (polyEval R (hasseDeriv R (Nat.add i j) p) a) := by
+  induction p generalizing i j with
+  | nil =>
+    exact
+      Eq.symm
+        (ring_mulZero (crRing R) (ringNatCast R (natChoose (Nat.add i j) i)))
+  | cons c cs ih =>
+    cases i with
+    | zero =>
+      exact
+        calc
+          polyEval R (hasseDeriv R 0 (hasseDeriv R j (c :: cs))) a
+            = polyEval R (hasseDeriv R j (c :: cs)) a :=
+              congrArg (fun (r : Poly1 R) => polyEval R r a) (hasseDeriv_zero R (hasseDeriv R j (c :: cs)))
+          _ = crMul R (crOne R) (polyEval R (hasseDeriv R j (c :: cs)) a) :=
+              Eq.symm (AssocRing1.oneMul (crRing R) (polyEval R (hasseDeriv R j (c :: cs)) a))
+          _ = crMul R (ringNatCast R 1) (polyEval R (hasseDeriv R j (c :: cs)) a) :=
+              congrArg (fun (z : crCar R) => crMul R z (polyEval R (hasseDeriv R j (c :: cs)) a))
+                (Eq.symm (AssocRing1.addZero (crRing R) (crOne R)))
+          _ = crMul R (ringNatCast R (natChoose j 0)) (polyEval R (hasseDeriv R j (c :: cs)) a) :=
+              congrArg (fun (n0 : Nat) => crMul R (ringNatCast R n0) (polyEval R (hasseDeriv R j (c :: cs)) a))
+                (natChoose_zero_right j)
+    | succ i0 =>
+      cases j with
+      | zero =>
+        exact
+          calc
+            polyEval R (hasseDeriv R (Nat.succ i0) (c :: cs)) a
+              = crMul R (crOne R) (polyEval R (hasseDeriv R (Nat.succ i0) (c :: cs)) a) :=
+                Eq.symm (AssocRing1.oneMul (crRing R) (polyEval R (hasseDeriv R (Nat.succ i0) (c :: cs)) a))
+            _ = crMul R (ringNatCast R 1) (polyEval R (hasseDeriv R (Nat.succ i0) (c :: cs)) a) :=
+                congrArg (fun (z : crCar R) => crMul R z (polyEval R (hasseDeriv R (Nat.succ i0) (c :: cs)) a))
+                  (Eq.symm (AssocRing1.addZero (crRing R) (crOne R)))
+            _ = crMul R (ringNatCast R (natChoose (Nat.succ i0) (Nat.succ i0)))
+                        (polyEval R (hasseDeriv R (Nat.succ i0) (c :: cs)) a) :=
+                congrArg (fun (n0 : Nat) => crMul R (ringNatCast R n0) (polyEval R (hasseDeriv R (Nat.succ i0) (c :: cs)) a))
+                  (Eq.symm (natChoose_diag (Nat.succ i0)))
+            _ = crMul R (ringNatCast R (natChoose (Nat.add (Nat.succ i0) 0) (Nat.succ i0)))
+                        (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) 0) (c :: cs)) a) :=
+                congrArg
+                  (fun (m0 : Nat) =>
+                    crMul R (ringNatCast R (natChoose m0 (Nat.succ i0)))
+                            (polyEval R (hasseDeriv R m0 (c :: cs)) a))
+                  (Eq.symm (Nat.add_zero (Nat.succ i0)))
+      | succ j0 =>
+        have hSum : Nat.add (Nat.succ i0) (Nat.succ j0) = Nat.succ (Nat.add i0 (Nat.succ j0)) := rfl
+        have hInner : Nat.add i0 (Nat.succ j0) = Nat.succ (Nat.add i0 j0) := Nat.add_succ i0 j0
+        exact
+          calc
+            polyEval R (hasseDeriv R (Nat.succ i0)
+              (polyAdd R (polyMulX R (hasseDeriv R (Nat.succ j0) cs)) (hasseDeriv R j0 cs))) a
+              = crAdd R
+                  (polyEval R (hasseDeriv R (Nat.succ i0) (polyMulX R (hasseDeriv R (Nat.succ j0) cs))) a)
+                  (polyEval R (hasseDeriv R (Nat.succ i0) (hasseDeriv R j0 cs)) a) :=
+                hasseDeriv_add_eval R a (Nat.succ i0) (hasseDeriv R j0 cs)
+                  (polyMulX R (hasseDeriv R (Nat.succ j0) cs))
+            _ = crAdd R
+                  (crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ i0) (hasseDeriv R (Nat.succ j0) cs)) a))
+                           (polyEval R (hasseDeriv R i0 (hasseDeriv R (Nat.succ j0) cs)) a))
+                  (polyEval R (hasseDeriv R (Nat.succ i0) (hasseDeriv R j0 cs)) a) :=
+                congrArg (fun (z : crCar R) => crAdd R z (polyEval R (hasseDeriv R (Nat.succ i0) (hasseDeriv R j0 cs)) a))
+                  (hasseDeriv_mulX_eval R a i0 (hasseDeriv R (Nat.succ j0) cs))
+            _ = crAdd R
+                  (crMul R a (polyEval R (hasseDeriv R (Nat.succ i0) (hasseDeriv R (Nat.succ j0) cs)) a))
+                  (crAdd R (polyEval R (hasseDeriv R i0 (hasseDeriv R (Nat.succ j0) cs)) a)
+                           (polyEval R (hasseDeriv R (Nat.succ i0) (hasseDeriv R j0 cs)) a)) :=
+                AssocRing1.addAssoc (crRing R)
+                  (crMul R a (polyEval R (hasseDeriv R (Nat.succ i0) (hasseDeriv R (Nat.succ j0) cs)) a))
+                  (polyEval R (hasseDeriv R i0 (hasseDeriv R (Nat.succ j0) cs)) a)
+                  (polyEval R (hasseDeriv R (Nat.succ i0) (hasseDeriv R j0 cs)) a)
+            _ = crAdd R
+                  (crMul R a
+                    (crMul R (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                             (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) cs) a)))
+                  (crAdd R
+                    (crMul R (ringNatCast R (natChoose (Nat.succ (Nat.add i0 j0)) i0))
+                             (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a))
+                    (crMul R (ringNatCast R (natChoose (Nat.succ (Nat.add i0 j0)) (Nat.succ i0)))
+                             (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a))) :=
+                congrArg (fun (t : Prod (crCar R) (Prod (crCar R) (crCar R))) =>
+                  crAdd R (crMul R a t.fst) (crAdd R t.snd.fst t.snd.snd))
+                  (jet2_eq R
+                    (polyEval R (hasseDeriv R (Nat.succ i0) (hasseDeriv R (Nat.succ j0) cs)) a,
+                     (polyEval R (hasseDeriv R i0 (hasseDeriv R (Nat.succ j0) cs)) a,
+                      polyEval R (hasseDeriv R (Nat.succ i0) (hasseDeriv R j0 cs)) a))
+                    (crMul R (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                             (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) cs) a),
+                     (crMul R (ringNatCast R (natChoose (Nat.succ (Nat.add i0 j0)) i0))
+                              (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a),
+                      crMul R (ringNatCast R (natChoose (Nat.succ (Nat.add i0 j0)) (Nat.succ i0)))
+                              (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a)))
+                    (ih (Nat.succ i0) (Nat.succ j0))
+                    (calc
+                      polyEval R (hasseDeriv R i0 (hasseDeriv R (Nat.succ j0) cs)) a
+                        = crMul R (ringNatCast R (natChoose (Nat.add i0 (Nat.succ j0)) i0))
+                                  (polyEval R (hasseDeriv R (Nat.add i0 (Nat.succ j0)) cs) a) :=
+                          ih i0 (Nat.succ j0)
+                      _ = crMul R (ringNatCast R (natChoose (Nat.succ (Nat.add i0 j0)) i0))
+                                  (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a) :=
+                          congrArg
+                            (fun (m1 : Nat) =>
+                              crMul R (ringNatCast R (natChoose m1 i0))
+                                      (polyEval R (hasseDeriv R m1 cs) a))
+                            hInner)
+                    (ih (Nat.succ i0) j0))
+            _ = crAdd R
+                  (crMul R
+                    (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                    (crMul R a (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) cs) a)))
+                  (crMul R
+                    (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                    (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a)) :=
+                congrArg (fun (u : Prod (crCar R) (crCar R)) => crAdd R u.fst u.snd)
+                  (alg_prod_eq (crCar R) (crCar R)
+                    (crMul R a
+                      (crMul R (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                               (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) cs) a)),
+                     crAdd R
+                      (crMul R (ringNatCast R (natChoose (Nat.succ (Nat.add i0 j0)) i0))
+                               (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a))
+                      (crMul R (ringNatCast R (natChoose (Nat.succ (Nat.add i0 j0)) (Nat.succ i0)))
+                               (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a)))
+                    (crMul R
+                      (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                      (crMul R a (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) cs) a)),
+                     crMul R
+                      (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                      (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a))
+                    (calc
+                      crMul R a
+                          (crMul R (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                                   (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) cs) a))
+                        = crMul R
+                            (crMul R a (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0))))
+                            (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) cs) a) :=
+                          Eq.symm
+                            (AssocRing1.mulAssoc (crRing R) a
+                              (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                              (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) cs) a))
+                      _ = crMul R
+                            (crMul R (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0))) a)
+                            (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) cs) a) :=
+                          congrArg
+                            (fun (z : crCar R) =>
+                              crMul R z (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) cs) a))
+                            (CommRing1.mulComm R a (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0))))
+                      _ = crMul R
+                            (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                            (crMul R a (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) cs) a)) :=
+                          AssocRing1.mulAssoc (crRing R)
+                            (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                            a
+                            (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) cs) a))
+                    (calc
+                      crAdd R
+                          (crMul R (ringNatCast R (natChoose (Nat.succ (Nat.add i0 j0)) i0))
+                                   (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a))
+                          (crMul R (ringNatCast R (natChoose (Nat.succ (Nat.add i0 j0)) (Nat.succ i0)))
+                                   (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a))
+                        = crMul R
+                            (crAdd R (ringNatCast R (natChoose (Nat.succ (Nat.add i0 j0)) i0))
+                                     (ringNatCast R (natChoose (Nat.succ (Nat.add i0 j0)) (Nat.succ i0))))
+                            (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a) :=
+                          Eq.symm
+                            (AssocRing1.rightDistrib (crRing R)
+                              (ringNatCast R (natChoose (Nat.succ (Nat.add i0 j0)) i0))
+                              (ringNatCast R (natChoose (Nat.succ (Nat.add i0 j0)) (Nat.succ i0)))
+                              (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a))
+                      _ = crMul R
+                            (ringNatCast R
+                              (Nat.add (natChoose (Nat.succ (Nat.add i0 j0)) i0)
+                                       (natChoose (Nat.succ (Nat.add i0 j0)) (Nat.succ i0))))
+                            (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a) :=
+                          congrArg
+                            (fun (z : crCar R) => crMul R z (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a))
+                            (Eq.symm
+                              (ringNatCast_add R
+                                (natChoose (Nat.succ (Nat.add i0 j0)) (Nat.succ i0))
+                                (natChoose (Nat.succ (Nat.add i0 j0)) i0)))
+                      _ = crMul R
+                            (ringNatCast R (natChoose (Nat.succ (Nat.add i0 (Nat.succ j0))) (Nat.succ i0)))
+                            (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a) :=
+                          congrArg
+                            (fun (m2 : Nat) =>
+                              crMul R (ringNatCast R (natChoose (Nat.succ m2) (Nat.succ i0)))
+                                      (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a))
+                            (Eq.symm hInner)))
+            _ = crMul R
+                  (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                  (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) (c :: cs)) a) :=
+                calc
+                  crAdd R
+                      (crMul R
+                        (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                        (crMul R a (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) cs) a)))
+                      (crMul R
+                        (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                        (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a))
+                    = crMul R
+                        (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                        (crAdd R
+                          (crMul R a (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) cs) a))
+                          (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a)) :=
+                      Eq.symm
+                        (AssocRing1.leftDistrib (crRing R)
+                          (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                          (crMul R a (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) cs) a))
+                          (polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a))
+                  _ = crMul R
+                        (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                        (crAdd R
+                          (polyEval R (polyMulX R (hasseDeriv R (Nat.succ (Nat.add i0 (Nat.succ j0))) cs)) a)
+                          (polyEval R (hasseDeriv R (Nat.add i0 (Nat.succ j0)) cs) a)) :=
+                      congrArg
+                        (crMul R (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0))))
+                        (congrArg (fun (u : Prod (crCar R) (crCar R)) => crAdd R u.fst u.snd)
+                          (alg_prod_eq (crCar R) (crCar R)
+                            (crMul R a (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) cs) a),
+                             polyEval R (hasseDeriv R (Nat.succ (Nat.add i0 j0)) cs) a)
+                            (polyEval R (polyMulX R (hasseDeriv R (Nat.succ (Nat.add i0 (Nat.succ j0))) cs)) a,
+                             polyEval R (hasseDeriv R (Nat.add i0 (Nat.succ j0)) cs) a)
+                            (Eq.symm (polyEval_mulX R a (hasseDeriv R (Nat.succ (Nat.add i0 (Nat.succ j0))) cs)))
+                            (congrArg (fun (m3 : Nat) => polyEval R (hasseDeriv R m3 cs) a) (Eq.symm hInner))))
+                  _ = crMul R
+                        (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0)))
+                        (polyEval R (hasseDeriv R (Nat.add (Nat.succ i0) (Nat.succ j0)) (c :: cs)) a) :=
+                      congrArg
+                        (crMul R (ringNatCast R (natChoose (Nat.add (Nat.succ i0) (Nat.succ j0)) (Nat.succ i0))))
+                        (Eq.symm
+                          (polyEval_add R a
+                            (hasseDeriv R (Nat.add i0 (Nat.succ j0)) cs)
+                            (polyMulX R (hasseDeriv R (Nat.succ (Nat.add i0 (Nat.succ j0))) cs))))
+
+-- ============================================================================
+-- 3. Linear-Factor Division, Characteristic-Free Multiplicity Equivalence,
+--    & Constructive Discrete Valuations (`DiscreteValuation1`) (`0` Axioms)
+-- ============================================================================
+
+def polyDivLinear (R : CommRing1) (a : crCar R) (p : Poly1 R) : Poly1 R :=
+  match p with
+  | [] => []
+  | _ :: cs => polyEval R cs a :: polyDivLinear R a cs
+
+def polyMulLinear (R : CommRing1) (a : crCar R) (q : Poly1 R) : Poly1 R :=
+  polyAdd R (polyMulX R q) (polyScale R (crNeg R a) q)
+
+theorem polyEval_mulLinear (R : CommRing1) (a x : crCar R) (q : Poly1 R) :
+    polyEval R (polyMulLinear R a q) x =
+      crMul R (crAdd R x (crNeg R a)) (polyEval R q x) :=
+  calc
+    polyEval R (polyAdd R (polyMulX R q) (polyScale R (crNeg R a) q)) x
+      = crAdd R (polyEval R (polyMulX R q) x) (polyEval R (polyScale R (crNeg R a) q) x) :=
+        polyEval_add R x (polyScale R (crNeg R a) q) (polyMulX R q)
+    _ = crAdd R (crMul R x (polyEval R q x)) (crMul R (crNeg R a) (polyEval R q x)) :=
+        congrArg (fun (u : Prod (crCar R) (crCar R)) => crAdd R u.fst u.snd)
+          (alg_prod_eq (crCar R) (crCar R)
+            (polyEval R (polyMulX R q) x, polyEval R (polyScale R (crNeg R a) q) x)
+            (crMul R x (polyEval R q x), crMul R (crNeg R a) (polyEval R q x))
+            (polyEval_mulX R x q)
+            (polyEval_scale R (crNeg R a) x q))
+    _ = crMul R (crAdd R x (crNeg R a)) (polyEval R q x) :=
+        Eq.symm (AssocRing1.rightDistrib (crRing R) x (crNeg R a) (polyEval R q x))
+
+/-- **Exact Bezout Factor Theorem (`polyDivLinear_bezout`, `0` axioms!)**:
+    `p(x) = p(a) + (x - a) · (polyDivLinear R a p)(x)` over ANY commutative ring `R`! -/
+theorem polyDivLinear_bezout (R : CommRing1) (a x : crCar R) (p : Poly1 R) :
+    polyEval R p x =
+      crAdd R (polyEval R p a) (crMul R (crAdd R x (crNeg R a)) (polyEval R (polyDivLinear R a p) x)) := by
+  induction p with
+  | nil =>
+    exact
+      Eq.symm
+        (calc
+          crAdd R (crZero R) (crMul R (crAdd R x (crNeg R a)) (crZero R))
+            = crAdd R (crZero R) (crZero R) :=
+              congrArg (crAdd R (crZero R)) (ring_mulZero (crRing R) (crAdd R x (crNeg R a)))
+          _ = crZero R := AssocRing1.zeroAdd (crRing R) (crZero R))
+  | cons c cs ih =>
+    exact
+      calc
+        crAdd R c (crMul R x (polyEval R cs x))
+          = crAdd R c
+              (crMul R x
+                (crAdd R (polyEval R cs a)
+                         (crMul R (crAdd R x (crNeg R a)) (polyEval R (polyDivLinear R a cs) x)))) :=
+            congrArg (fun (z : crCar R) => crAdd R c (crMul R x z)) ih
+        _ = crAdd R c
+              (crAdd R (crMul R x (polyEval R cs a))
+                       (crMul R x (crMul R (crAdd R x (crNeg R a)) (polyEval R (polyDivLinear R a cs) x)))) :=
+            congrArg (crAdd R c)
+              (AssocRing1.leftDistrib (crRing R) x (polyEval R cs a)
+                (crMul R (crAdd R x (crNeg R a)) (polyEval R (polyDivLinear R a cs) x)))
+        _ = crAdd R
+              (crAdd R c (crMul R a (polyEval R cs a)))
+              (crAdd R
+                (crMul R (crAdd R x (crNeg R a)) (polyEval R cs a))
+                (crMul R (crAdd R x (crNeg R a)) (crMul R x (polyEval R (polyDivLinear R a cs) x)))) :=
+            calc
+              crAdd R c
+                  (crAdd R (crMul R x (polyEval R cs a))
+                           (crMul R x (crMul R (crAdd R x (crNeg R a)) (polyEval R (polyDivLinear R a cs) x))))
+                = crAdd R c
+                    (crAdd R
+                      (crAdd R (crMul R a (polyEval R cs a)) (crMul R (crAdd R x (crNeg R a)) (polyEval R cs a)))
+                      (crMul R (crAdd R x (crNeg R a)) (crMul R x (polyEval R (polyDivLinear R a cs) x)))) :=
+                  congrArg (crAdd R c)
+                    (congrArg (fun (u : Prod (crCar R) (crCar R)) => crAdd R u.fst u.snd)
+                      (alg_prod_eq (crCar R) (crCar R)
+                        (crMul R x (polyEval R cs a),
+                         crMul R x (crMul R (crAdd R x (crNeg R a)) (polyEval R (polyDivLinear R a cs) x)))
+                        (crAdd R (crMul R a (polyEval R cs a)) (crMul R (crAdd R x (crNeg R a)) (polyEval R cs a)),
+                         crMul R (crAdd R x (crNeg R a)) (crMul R x (polyEval R (polyDivLinear R a cs) x)))
+                        (calc
+                          crMul R x (polyEval R cs a)
+                            = crMul R (crAdd R a (crAdd R x (crNeg R a))) (polyEval R cs a) :=
+                              congrArg (fun (z : crCar R) => crMul R z (polyEval R cs a))
+                                (Eq.symm
+                                  (calc
+                                    crAdd R a (crAdd R x (crNeg R a))
+                                      = crAdd R a (crAdd R (crNeg R a) x) :=
+                                        congrArg (crAdd R a) (AssocRing1.addComm (crRing R) x (crNeg R a))
+                                    _ = crAdd R (crAdd R a (crNeg R a)) x :=
+                                        Eq.symm (AssocRing1.addAssoc (crRing R) a (crNeg R a) x)
+                                    _ = crAdd R (crZero R) x :=
+                                        congrArg (fun (z : crCar R) => crAdd R z x) (ring_add_right_neg R a)
+                                    _ = x := AssocRing1.zeroAdd (crRing R) x))
+                          _ = crAdd R (crMul R a (polyEval R cs a)) (crMul R (crAdd R x (crNeg R a)) (polyEval R cs a)) :=
+                              AssocRing1.rightDistrib (crRing R) a (crAdd R x (crNeg R a)) (polyEval R cs a))
+                        (calc
+                          crMul R x (crMul R (crAdd R x (crNeg R a)) (polyEval R (polyDivLinear R a cs) x))
+                            = crMul R (crMul R x (crAdd R x (crNeg R a))) (polyEval R (polyDivLinear R a cs) x) :=
+                              Eq.symm (AssocRing1.mulAssoc (crRing R) x (crAdd R x (crNeg R a)) (polyEval R (polyDivLinear R a cs) x))
+                          _ = crMul R (crMul R (crAdd R x (crNeg R a)) x) (polyEval R (polyDivLinear R a cs) x) :=
+                              congrArg (fun (z : crCar R) => crMul R z (polyEval R (polyDivLinear R a cs) x))
+                                (CommRing1.mulComm R x (crAdd R x (crNeg R a)))
+                          _ = crMul R (crAdd R x (crNeg R a)) (crMul R x (polyEval R (polyDivLinear R a cs) x)) :=
+                              AssocRing1.mulAssoc (crRing R) (crAdd R x (crNeg R a)) x (polyEval R (polyDivLinear R a cs) x))))
+              _ = crAdd R
+                    (crAdd R c (crMul R a (polyEval R cs a)))
+                    (crAdd R
+                      (crMul R (crAdd R x (crNeg R a)) (polyEval R cs a))
+                      (crMul R (crAdd R x (crNeg R a)) (crMul R x (polyEval R (polyDivLinear R a cs) x)))) :=
+                  calc
+                    crAdd R c
+                        (crAdd R
+                          (crAdd R (crMul R a (polyEval R cs a)) (crMul R (crAdd R x (crNeg R a)) (polyEval R cs a)))
+                          (crMul R (crAdd R x (crNeg R a)) (crMul R x (polyEval R (polyDivLinear R a cs) x))))
+                      = crAdd R c
+                          (crAdd R
+                            (crMul R a (polyEval R cs a))
+                            (crAdd R
+                              (crMul R (crAdd R x (crNeg R a)) (polyEval R cs a))
+                              (crMul R (crAdd R x (crNeg R a)) (crMul R x (polyEval R (polyDivLinear R a cs) x))))) :=
+                        congrArg (crAdd R c)
+                          (AssocRing1.addAssoc (crRing R)
+                            (crMul R a (polyEval R cs a))
+                            (crMul R (crAdd R x (crNeg R a)) (polyEval R cs a))
+                            (crMul R (crAdd R x (crNeg R a)) (crMul R x (polyEval R (polyDivLinear R a cs) x))))
+                    _ = crAdd R
+                          (crAdd R c (crMul R a (polyEval R cs a)))
+                          (crAdd R
+                            (crMul R (crAdd R x (crNeg R a)) (polyEval R cs a))
+                            (crMul R (crAdd R x (crNeg R a)) (crMul R x (polyEval R (polyDivLinear R a cs) x)))) :=
+                        Eq.symm
+                          (AssocRing1.addAssoc (crRing R)
+                            c
+                            (crMul R a (polyEval R cs a))
+                            (crAdd R
+                              (crMul R (crAdd R x (crNeg R a)) (polyEval R cs a))
+                              (crMul R (crAdd R x (crNeg R a)) (crMul R x (polyEval R (polyDivLinear R a cs) x)))))
+        _ = crAdd R (polyEval R (c :: cs) a)
+              (crMul R (crAdd R x (crNeg R a)) (polyEval R (polyDivLinear R a (c :: cs)) x)) :=
+            congrArg (crAdd R (polyEval R (c :: cs) a))
+              (Eq.symm
+                (AssocRing1.leftDistrib (crRing R)
+                  (crAdd R x (crNeg R a))
+                  (polyEval R cs a)
+                  (crMul R x (polyEval R (polyDivLinear R a cs) x))))
+
+theorem hasseDeriv_scale_eval (R : CommRing1) (s a : crCar R) (k : Nat) (p : Poly1 R) :
+    polyEval R (hasseDeriv R k (polyScale R s p)) a =
+      crMul R s (polyEval R (hasseDeriv R k p) a) := by
+  induction p generalizing k with
+  | nil => exact Eq.symm (ring_mulZero (crRing R) s)
+  | cons c cs ih =>
+    cases k with
+    | zero => exact polyEval_scale R s a (c :: cs)
+    | succ j =>
+      exact
+        calc
+          polyEval R (polyAdd R (polyMulX R (hasseDeriv R (Nat.succ j) (polyScale R s cs)))
+                                (hasseDeriv R j (polyScale R s cs))) a
+            = crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) (polyScale R s cs)) a))
+                      (polyEval R (hasseDeriv R j (polyScale R s cs)) a) :=
+              hasseDeriv_mulX_eval R a j (polyScale R s cs)
+          _ = crAdd R (crMul R a (crMul R s (polyEval R (hasseDeriv R (Nat.succ j) cs) a)))
+                      (crMul R s (polyEval R (hasseDeriv R j cs) a)) :=
+              congrArg (fun (u : Prod (crCar R) (crCar R)) => crAdd R (crMul R a u.fst) u.snd)
+                (alg_prod_eq (crCar R) (crCar R)
+                  (polyEval R (hasseDeriv R (Nat.succ j) (polyScale R s cs)) a,
+                   polyEval R (hasseDeriv R j (polyScale R s cs)) a)
+                  (crMul R s (polyEval R (hasseDeriv R (Nat.succ j) cs) a),
+                   crMul R s (polyEval R (hasseDeriv R j cs) a))
+                  (ih (Nat.succ j))
+                  (ih j))
+          _ = crAdd R (crMul R s (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) cs) a)))
+                      (crMul R s (polyEval R (hasseDeriv R j cs) a)) :=
+              congrArg (fun (z : crCar R) => crAdd R z (crMul R s (polyEval R (hasseDeriv R j cs) a)))
+                (calc
+                  crMul R a (crMul R s (polyEval R (hasseDeriv R (Nat.succ j) cs) a))
+                    = crMul R (crMul R a s) (polyEval R (hasseDeriv R (Nat.succ j) cs) a) :=
+                      Eq.symm (AssocRing1.mulAssoc (crRing R) a s (polyEval R (hasseDeriv R (Nat.succ j) cs) a))
+                  _ = crMul R (crMul R s a) (polyEval R (hasseDeriv R (Nat.succ j) cs) a) :=
+                      congrArg (fun (z : crCar R) => crMul R z (polyEval R (hasseDeriv R (Nat.succ j) cs) a))
+                        (CommRing1.mulComm R a s)
+                  _ = crMul R s (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) cs) a)) :=
+                      AssocRing1.mulAssoc (crRing R) s a (polyEval R (hasseDeriv R (Nat.succ j) cs) a))
+          _ = crMul R s (polyEval R (hasseDeriv R (Nat.succ j) (c :: cs)) a) :=
+              calc
+                crAdd R (crMul R s (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) cs) a)))
+                        (crMul R s (polyEval R (hasseDeriv R j cs) a))
+                  = crMul R s
+                      (crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) cs) a))
+                               (polyEval R (hasseDeriv R j cs) a)) :=
+                    Eq.symm
+                      (AssocRing1.leftDistrib (crRing R) s
+                        (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) cs) a))
+                        (polyEval R (hasseDeriv R j cs) a))
+                _ = crMul R s (polyEval R (hasseDeriv R (Nat.succ j) (c :: cs)) a) :=
+                    congrArg (crMul R s) (Eq.symm (hasseDeriv_mulX_eval R a j cs))
+
+/-- **Key Shift Lemma (`hasseDeriv_mulLinear_succ_eval`, `0` axioms!)**:
+    `D^(k+1)((x - a) · q)(a) = D^(k) q(a)` for ALL `k ∈ Nat`! -/
+theorem hasseDeriv_mulLinear_succ_eval (R : CommRing1) (a : crCar R) (k : Nat) (q : Poly1 R) :
+    polyEval R (hasseDeriv R (Nat.succ k) (polyMulLinear R a q)) a =
+      polyEval R (hasseDeriv R k q) a :=
+  calc
+    polyEval R (hasseDeriv R (Nat.succ k) (polyAdd R (polyMulX R q) (polyScale R (crNeg R a) q))) a
+      = crAdd R (polyEval R (hasseDeriv R (Nat.succ k) (polyMulX R q)) a)
+                (polyEval R (hasseDeriv R (Nat.succ k) (polyScale R (crNeg R a) q)) a) :=
+        hasseDeriv_add_eval R a (Nat.succ k) (polyScale R (crNeg R a) q) (polyMulX R q)
+    _ = crAdd R
+          (crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a))
+                   (polyEval R (hasseDeriv R k q) a))
+          (crMul R (crNeg R a) (polyEval R (hasseDeriv R (Nat.succ k) q) a)) :=
+        congrArg (fun (u : Prod (crCar R) (crCar R)) => crAdd R u.fst u.snd)
+          (alg_prod_eq (crCar R) (crCar R)
+            (polyEval R (hasseDeriv R (Nat.succ k) (polyMulX R q)) a,
+             polyEval R (hasseDeriv R (Nat.succ k) (polyScale R (crNeg R a) q)) a)
+            (crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a))
+                     (polyEval R (hasseDeriv R k q) a),
+             crMul R (crNeg R a) (polyEval R (hasseDeriv R (Nat.succ k) q) a))
+            (hasseDeriv_mulX_eval R a k q)
+            (hasseDeriv_scale_eval R (crNeg R a) a (Nat.succ k) q))
+    _ = crAdd R
+          (polyEval R (hasseDeriv R k q) a)
+          (crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a))
+                   (crNeg R (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a)))) :=
+        calc
+          crAdd R
+              (crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a))
+                       (polyEval R (hasseDeriv R k q) a))
+              (crMul R (crNeg R a) (polyEval R (hasseDeriv R (Nat.succ k) q) a))
+            = crAdd R
+                (crAdd R (polyEval R (hasseDeriv R k q) a)
+                         (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a)))
+                (crNeg R (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a))) :=
+              congrArg (fun (u : Prod (crCar R) (crCar R)) => crAdd R u.fst u.snd)
+                (alg_prod_eq (crCar R) (crCar R)
+                  (crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a))
+                           (polyEval R (hasseDeriv R k q) a),
+                   crMul R (crNeg R a) (polyEval R (hasseDeriv R (Nat.succ k) q) a))
+                  (crAdd R (polyEval R (hasseDeriv R k q) a)
+                           (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a)),
+                   crNeg R (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a)))
+                  (AssocRing1.addComm (crRing R)
+                    (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a))
+                    (polyEval R (hasseDeriv R k q) a))
+                  (ring_neg_mul_left R a (polyEval R (hasseDeriv R (Nat.succ k) q) a)))
+          _ = crAdd R
+                (polyEval R (hasseDeriv R k q) a)
+                (crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a))
+                         (crNeg R (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a)))) :=
+              AssocRing1.addAssoc (crRing R)
+                (polyEval R (hasseDeriv R k q) a)
+                (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a))
+                (crNeg R (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a)))
+    _ = crAdd R (polyEval R (hasseDeriv R k q) a) (crZero R) :=
+        congrArg (crAdd R (polyEval R (hasseDeriv R k q) a))
+          (ring_add_right_neg R (crMul R a (polyEval R (hasseDeriv R (Nat.succ k) q) a)))
+    _ = polyEval R (hasseDeriv R k q) a :=
+        AssocRing1.addZero (crRing R) (polyEval R (hasseDeriv R k q) a)
+
+theorem hasseDeriv_mulLinear_zero_eval (R : CommRing1) (a : crCar R) (q : Poly1 R) :
+    polyEval R (hasseDeriv R 0 (polyMulLinear R a q)) a = crZero R :=
+  calc
+    polyEval R (hasseDeriv R 0 (polyMulLinear R a q)) a
+      = polyEval R (polyMulLinear R a q) a :=
+        congrArg (fun (r : Poly1 R) => polyEval R r a) (hasseDeriv_zero R (polyMulLinear R a q))
+    _ = crMul R (crAdd R a (crNeg R a)) (polyEval R q a) := polyEval_mulLinear R a a q
+    _ = crMul R (crZero R) (polyEval R q a) :=
+        congrArg (fun (z : crCar R) => crMul R z (polyEval R q a)) (ring_add_right_neg R a)
+    _ = crZero R := ring_zeroMul R (polyEval R q a)
+
+theorem hasseDeriv_succ_eq_divLinear (R : CommRing1) (a : crCar R) (k : Nat) (p : Poly1 R) :
+    polyEval R (hasseDeriv R (Nat.succ k) p) a =
+      polyEval R (hasseDeriv R k (polyDivLinear R a p)) a := by
+  induction p generalizing k with
+  | nil => rfl
+  | cons c cs ih =>
+    cases k with
+    | zero =>
+      exact
+        calc
+          polyEval R (hasseDeriv R 1 (c :: cs)) a
+            = crAdd R (crMul R a (polyEval R (hasseDeriv R 1 cs) a))
+                      (polyEval R (hasseDeriv R 0 cs) a) :=
+              hasseDeriv_mulX_eval R a 0 cs
+          _ = crAdd R (crMul R a (polyEval R (hasseDeriv R 0 (polyDivLinear R a cs)) a))
+                      (polyEval R cs a) :=
+              congrArg (fun (u : Prod (crCar R) (crCar R)) => crAdd R (crMul R a u.fst) u.snd)
+                (alg_prod_eq (crCar R) (crCar R)
+                  (polyEval R (hasseDeriv R 1 cs) a, polyEval R (hasseDeriv R 0 cs) a)
+                  (polyEval R (hasseDeriv R 0 (polyDivLinear R a cs)) a, polyEval R cs a)
+                  (ih 0)
+                  (congrArg (fun (r : Poly1 R) => polyEval R r a) (hasseDeriv_zero R cs)))
+          _ = crAdd R (polyEval R cs a) (crMul R a (polyEval R (polyDivLinear R a cs) a)) :=
+              calc
+                crAdd R (crMul R a (polyEval R (hasseDeriv R 0 (polyDivLinear R a cs)) a))
+                        (polyEval R cs a)
+                  = crAdd R (crMul R a (polyEval R (polyDivLinear R a cs) a)) (polyEval R cs a) :=
+                    congrArg
+                      (fun (r : Poly1 R) => crAdd R (crMul R a (polyEval R r a)) (polyEval R cs a))
+                      (hasseDeriv_zero R (polyDivLinear R a cs))
+                _ = crAdd R (polyEval R cs a) (crMul R a (polyEval R (polyDivLinear R a cs) a)) :=
+                    AssocRing1.addComm (crRing R)
+                      (crMul R a (polyEval R (polyDivLinear R a cs) a))
+                      (polyEval R cs a)
+    | succ j =>
+      exact
+        calc
+          polyEval R (hasseDeriv R (Nat.succ (Nat.succ j)) (c :: cs)) a
+            = crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ (Nat.succ j)) cs) a))
+                      (polyEval R (hasseDeriv R (Nat.succ j) cs) a) :=
+              hasseDeriv_mulX_eval R a (Nat.succ j) cs
+          _ = crAdd R (crMul R a (polyEval R (hasseDeriv R (Nat.succ j) (polyDivLinear R a cs)) a))
+                      (polyEval R (hasseDeriv R j (polyDivLinear R a cs)) a) :=
+              congrArg (fun (u : Prod (crCar R) (crCar R)) => crAdd R (crMul R a u.fst) u.snd)
+                (alg_prod_eq (crCar R) (crCar R)
+                  (polyEval R (hasseDeriv R (Nat.succ (Nat.succ j)) cs) a,
+                   polyEval R (hasseDeriv R (Nat.succ j) cs) a)
+                  (polyEval R (hasseDeriv R (Nat.succ j) (polyDivLinear R a cs)) a,
+                   polyEval R (hasseDeriv R j (polyDivLinear R a cs)) a)
+                  (ih (Nat.succ j))
+                  (ih j))
+          _ = polyEval R (hasseDeriv R (Nat.succ j) (polyDivLinear R a (c :: cs))) a :=
+              Eq.symm (hasseDeriv_mulX_eval R a j (polyDivLinear R a cs))
+
+def polyLinearPowAux (R : CommRing1) (a : crCar R) (q : Poly1 R) (m : Nat) : Poly1 R :=
+  match m with
+  | 0 => q
+  | Nat.succ k => polyMulLinear R a (polyLinearPowAux R a q k)
+
+def polyIterDivLinear (R : CommRing1) (a : crCar R) (p : Poly1 R) (m : Nat) : Poly1 R :=
+  match m with
+  | 0 => p
+  | Nat.succ k => polyDivLinear R a (polyIterDivLinear R a p k)
+
+def ringPowAux (R : CommRing1) (u : crCar R) (m : Nat) : crCar R :=
+  match m with
+  | 0 => crOne R
+  | Nat.succ k => crMul R u (ringPowAux R u k)
+
+/-- `HasseVanishesBelow R p a m` asserts `∀ k < m, D^(k) p(a) = 0`, defined inductively on `m`. -/
+def hasseVanishesStepFn
+    (R : CommRing1)
+    (a : crCar R)
+    (ih : Poly1 R -> Type)
+    (p : Poly1 R) :
+    Type :=
+  Prod (polyEval R (hasseDeriv R 0 p) a = crZero R)
+       (ih (polyDivLinear R a p))
+
+def HasseVanishesBelowFn (R : CommRing1) (a : crCar R) (m : Nat) : Poly1 R -> Type :=
+  match m with
+  | 0 => fun (_ : Poly1 R) => Unit
+  | Nat.succ k => hasseVanishesStepFn R a (HasseVanishesBelowFn R a k)
+
+def HasseVanishesBelow (R : CommRing1) (p : Poly1 R) (a : crCar R) (m : Nat) : Type :=
+  HasseVanishesBelowFn R a m p
+
+/-- Equivalence with explicit order-by-order vanishing `D^(0)p(a)=0, ..., D^(m-1)p(a)=0` at `m=1,2,3`
+    follows from `hasseDeriv_succ_eq_divLinear`, and for ALL `m : Nat` we get exact `(x - a)^m` factorization! -/
+theorem hasseVanishes3_iff_explicit (R : CommRing1) (p : Poly1 R) (a : crCar R) :
+    Prod
+      (HasseVanishesBelow R p a 3 ->
+        Prod (polyEval R p a = crZero R)
+             (Prod (polyEval R (hasseDeriv R 1 p) a = crZero R)
+                   (polyEval R (hasseDeriv R 2 p) a = crZero R)))
+      (Prod (polyEval R p a = crZero R)
+            (Prod (polyEval R (hasseDeriv R 1 p) a = crZero R)
+                  (polyEval R (hasseDeriv R 2 p) a = crZero R)) ->
+        HasseVanishesBelow R p a 3) :=
+  (fun (h : HasseVanishesBelow R p a 3) =>
+    (calc
+       polyEval R p a
+         = polyEval R (hasseDeriv R 0 p) a :=
+           congrArg (fun (r : Poly1 R) => polyEval R r a) (Eq.symm (hasseDeriv_zero R p))
+       _ = crZero R := h.fst,
+     (calc
+        polyEval R (hasseDeriv R 1 p) a
+          = polyEval R (hasseDeriv R 0 (polyDivLinear R a p)) a :=
+            hasseDeriv_succ_eq_divLinear R a 0 p
+        _ = crZero R := h.snd.fst,
+      calc
+        polyEval R (hasseDeriv R 2 p) a
+          = polyEval R (hasseDeriv R 1 (polyDivLinear R a p)) a :=
+            hasseDeriv_succ_eq_divLinear R a 1 p
+        _ = polyEval R (hasseDeriv R 0 (polyDivLinear R a (polyDivLinear R a p))) a :=
+            hasseDeriv_succ_eq_divLinear R a 0 (polyDivLinear R a p)
+        _ = crZero R := h.snd.snd.fst)),
+   fun (e : Prod (polyEval R p a = crZero R)
+                 (Prod (polyEval R (hasseDeriv R 1 p) a = crZero R)
+                       (polyEval R (hasseDeriv R 2 p) a = crZero R))) =>
+    (calc
+       polyEval R (hasseDeriv R 0 p) a
+         = polyEval R p a := congrArg (fun (r : Poly1 R) => polyEval R r a) (hasseDeriv_zero R p)
+       _ = crZero R := e.fst,
+     (calc
+        polyEval R (hasseDeriv R 0 (polyDivLinear R a p)) a
+          = polyEval R (hasseDeriv R 1 p) a := Eq.symm (hasseDeriv_succ_eq_divLinear R a 0 p)
+        _ = crZero R := e.snd.fst,
+      (calc
+         polyEval R (hasseDeriv R 0 (polyDivLinear R a (polyDivLinear R a p))) a
+           = polyEval R (hasseDeriv R 1 (polyDivLinear R a p)) a :=
+             Eq.symm (hasseDeriv_succ_eq_divLinear R a 0 (polyDivLinear R a p))
+         _ = polyEval R (hasseDeriv R 2 p) a := Eq.symm (hasseDeriv_succ_eq_divLinear R a 1 p)
+         _ = crZero R := e.snd.snd,
+       ()))))
+
+theorem polyIterDivLinear_shift (R : CommRing1) (a : crCar R) (p : Poly1 R) (k : Nat) :
+    polyIterDivLinear R a (polyDivLinear R a p) k =
+      polyIterDivLinear R a p (Nat.succ k) := by
+  induction k with
+  | zero => rfl
+  | succ j ihk => exact congrArg (polyDivLinear R a) ihk
+
+/-- **Characteristic-Free Multiplicity Factorization (`hasse_vanishes_implies_linearPow`, `0` axioms!)**:
+    If `HasseVanishesBelow R p a m`, then `p(x) = (x - a)^m · q_m(x)` for ALL `x ∈ R` and ALL `m ∈ Nat`! -/
+@[stacks "09CH", ega "IV.16.8", rh "ThetaPairLifts.ThirdPlaceSeries.ValuationMultiplicityOfConsecutiveRun", vol2 "chapter-15", tag "EN_AG_R2_03" "Characteristic-Free Hasse Multiplicity Equivalence and Discrete Valuations"]
+theorem hasse_vanishes_implies_linearPow
+    (R : CommRing1)
+    (a x : crCar R)
+    (p : Poly1 R)
+    (m : Nat) :
+    HasseVanishesBelow R p a m ->
+      polyEval R p x =
+        crMul R (ringPowAux R (crAdd R x (crNeg R a)) m)
+                (polyEval R (polyIterDivLinear R a p m) x) := by
+  induction m generalizing p with
+  | zero =>
+    intro _
+    exact Eq.symm (AssocRing1.oneMul (crRing R) (polyEval R p x))
+  | succ k ih =>
+    intro h
+    have hp0 : polyEval R p a = crZero R :=
+      calc
+        polyEval R p a
+          = polyEval R (hasseDeriv R 0 p) a :=
+            congrArg (fun (r : Poly1 R) => polyEval R r a) (Eq.symm (hasseDeriv_zero R p))
+        _ = crZero R := h.fst
+    have hIterEq :
+        polyEval R (polyIterDivLinear R a (polyDivLinear R a p) k) x =
+          polyEval R (polyIterDivLinear R a p (Nat.succ k)) x :=
+      congrArg (fun (q0 : Poly1 R) => polyEval R q0 x) (polyIterDivLinear_shift R a p k)
+    exact
+      calc
+        polyEval R p x
+          = crAdd R (polyEval R p a) (crMul R (crAdd R x (crNeg R a)) (polyEval R (polyDivLinear R a p) x)) :=
+            polyDivLinear_bezout R a x p
+        _ = crAdd R (crZero R) (crMul R (crAdd R x (crNeg R a)) (polyEval R (polyDivLinear R a p) x)) :=
+            congrArg (fun (z : crCar R) => crAdd R z (crMul R (crAdd R x (crNeg R a)) (polyEval R (polyDivLinear R a p) x))) hp0
+        _ = crMul R (crAdd R x (crNeg R a)) (polyEval R (polyDivLinear R a p) x) :=
+            AssocRing1.zeroAdd (crRing R) (crMul R (crAdd R x (crNeg R a)) (polyEval R (polyDivLinear R a p) x))
+        _ = crMul R (crAdd R x (crNeg R a))
+              (crMul R (ringPowAux R (crAdd R x (crNeg R a)) k)
+                       (polyEval R (polyIterDivLinear R a (polyDivLinear R a p) k) x)) :=
+            congrArg (crMul R (crAdd R x (crNeg R a))) (ih (polyDivLinear R a p) h.snd)
+        _ = crMul R (crMul R (crAdd R x (crNeg R a)) (ringPowAux R (crAdd R x (crNeg R a)) k))
+              (polyEval R (polyIterDivLinear R a (polyDivLinear R a p) k) x) :=
+            Eq.symm
+              (AssocRing1.mulAssoc (crRing R)
+                (crAdd R x (crNeg R a))
+                (ringPowAux R (crAdd R x (crNeg R a)) k)
+                (polyEval R (polyIterDivLinear R a (polyDivLinear R a p) k) x))
+        _ = crMul R (ringPowAux R (crAdd R x (crNeg R a)) (Nat.succ k))
+              (polyEval R (polyIterDivLinear R a p (Nat.succ k)) x) :=
+            congrArg (crMul R (ringPowAux R (crAdd R x (crNeg R a)) (Nat.succ k))) hIterEq
+
+/-- **Converse Multiplicity Direction (`linearPow_implies_hasseDeriv_vanishes`, `0` axioms!)**:
+    For `(x - a)^m · q(x)` (`polyLinearPowAux R a q m`), EVERY Hasse derivative `D^(k)` with `k < m`
+    (`k` encoded as `m = Nat.succ (Nat.add d k)`) vanishes at `x = a`! -/
+theorem linearPow_implies_hasseDeriv_vanishes
+    (R : CommRing1)
+    (a : crCar R)
+    (q : Poly1 R)
+    (d k : Nat) :
+    polyEval R (hasseDeriv R k (polyLinearPowAux R a q (Nat.succ (Nat.add d k)))) a = crZero R := by
+  induction k generalizing q with
+  | zero =>
+    exact
+      calc
+        polyEval R (hasseDeriv R 0 (polyMulLinear R a (polyLinearPowAux R a q (Nat.add d 0)))) a
+          = crZero R :=
+          hasseDeriv_mulLinear_zero_eval R a (polyLinearPowAux R a q (Nat.add d 0))
+  | succ j ih =>
+    have hStep : Nat.add d (Nat.succ j) = Nat.succ (Nat.add d j) := Nat.add_succ d j
+    exact
+      calc
+        polyEval R
+            (hasseDeriv R (Nat.succ j)
+              (polyMulLinear R a (polyLinearPowAux R a q (Nat.add d (Nat.succ j)))))
+            a
+          = polyEval R (hasseDeriv R j (polyLinearPowAux R a q (Nat.add d (Nat.succ j)))) a :=
+            hasseDeriv_mulLinear_succ_eval R a j (polyLinearPowAux R a q (Nat.add d (Nat.succ j)))
+        _ = polyEval R (hasseDeriv R j (polyLinearPowAux R a q (Nat.succ (Nat.add d j)))) a :=
+            congrArg (fun (m0 : Nat) => polyEval R (hasseDeriv R j (polyLinearPowAux R a q m0)) a) hStep
+        _ = crZero R := ih q
+
+-- Constructive Extended Valuation Monoid `ValInt := Option Int` (`none = +∞`, `some z = z ∈ Z`)
+def ValInt : Type := Option Int
+
+def valAddSome (a : Int) (w : ValInt) : ValInt :=
+  match w with
+  | Option.none => Option.none
+  | Option.some b => Option.some (f3IntAdd a b)
+
+def valAdd (u v : ValInt) : ValInt :=
+  match u with
+  | Option.none => Option.none
+  | Option.some a => valAddSome a v
+
+/-- Constructive integer inequality `a <= b` (`b - a >= 0`). -/
+def intNonnegProp (z : Int) : Type :=
+  match z with
+  | inl _ => Unit
+  | inr _ => Empty
+
+def intLeProp (a b : Int) : Type :=
+  intNonnegProp (k0IntSub b a)
+
+def valLeSome (b : Int) (u0 : ValInt) : Type :=
+  match u0 with
+  | Option.none => Empty
+  | Option.some a => intLeProp a b
+
+def valLe (u v : ValInt) : Type :=
+  match v with
+  | Option.none => Unit
+  | Option.some b => valLeSome b u
+
+def valGeNat (u : ValInt) (m : Nat) : Type :=
+  valLe (Option.some (inl m)) u
+
+def intMinByDiff (a b d : Int) : Int :=
+  match d with
+  | inl _ => a
+  | inr _ => b
+
+def intMin (a b : Int) : Int :=
+  intMinByDiff a b (k0IntSub b a)
+
+def valMinSome (a : Int) (w : ValInt) : ValInt :=
+  match w with
+  | Option.none => Option.some a
+  | Option.some b => Option.some (intMin a b)
+
+def valMin (u v : ValInt) : ValInt :=
+  match u with
+  | Option.none => v
+  | Option.some a => valMinSome a v
+
+/-- **Constructive Discrete Valuation `DiscreteValuation1 R` (`@[stacks "00I8"]`, `0` axioms!)**! -/
+@[stacks "00I8", ega "II.7.1", vol2 "chapter-15"]
+structure DiscreteValuation1 (R : SetCommRing1) where
+  val : scrCar R -> ValInt
+  valZero : val (crZero (scrRing R)) = Option.none
+  valEqNoneImpZero : forall (x : scrCar R), val x = Option.none -> x = crZero (scrRing R)
+  valOne : val (crOne (scrRing R)) = Option.some k0IntZero
+  valMul : forall (x y : scrCar R), val (crMul (scrRing R) x y) = valAdd (val x) (val y)
+  valUltrametric :
+    forall (x y : scrCar R),
+      valLe (valMin (val x) (val y)) (val (crAdd (scrRing R) x y))
+
+/-- **Every Discrete Valuation Ring Is an Integral Domain (`dvr_domain_nonzero_mul`, `0` axioms!)**:
+    If `x ≠ 0` and `y ≠ 0`, then `x · y ≠ 0`! -/
+theorem dvr_domain_nonzero_mul
+    (R : SetCommRing1)
+    (V : DiscreteValuation1 R)
+    (x y : scrCar R)
+    (hx : x = crZero (scrRing R) -> Empty)
+    (hy : y = crZero (scrRing R) -> Empty)
+    (hxy : crMul (scrRing R) x y = crZero (scrRing R)) :
+    Empty := by
+  have hValProd : valAdd (@DiscreteValuation1.val R V x) (@DiscreteValuation1.val R V y) = Option.none :=
+    calc
+      valAdd (@DiscreteValuation1.val R V x) (@DiscreteValuation1.val R V y)
+        = @DiscreteValuation1.val R V (crMul (scrRing R) x y) :=
+          Eq.symm (@DiscreteValuation1.valMul R V x y)
+      _ = @DiscreteValuation1.val R V (crZero (scrRing R)) :=
+          congrArg (@DiscreteValuation1.val R V) hxy
+      _ = Option.none := @DiscreteValuation1.valZero R V
+  cases hVx : @DiscreteValuation1.val R V x with
+  | none =>
+    exact hx (@DiscreteValuation1.valEqNoneImpZero R V x hVx)
+  | some ax =>
+    cases hVy : @DiscreteValuation1.val R V y with
+    | none =>
+      exact hy (@DiscreteValuation1.valEqNoneImpZero R V y hVy)
+    | some ay =>
+      have hSomeEqNone : (Option.some (f3IntAdd ax ay) : ValInt) = Option.none :=
+        calc
+          (Option.some (f3IntAdd ax ay) : ValInt)
+            = valAdd (Option.some ax) (Option.some ay) := rfl
+          _ = valAdd (@DiscreteValuation1.val R V x) (@DiscreteValuation1.val R V y) :=
+              congrArg (fun (pr : Prod ValInt ValInt) => valAdd pr.fst pr.snd)
+                (alg_prod_eq ValInt ValInt
+                  (Option.some ax, Option.some ay)
+                  (@DiscreteValuation1.val R V x, @DiscreteValuation1.val R V y)
+                  (Eq.symm hVx)
+                  (Eq.symm hVy))
+          _ = Option.none := hValProd
+      contradiction
+
+/-- Concrete `t`-adic valuation `f2TAdicVal : Poly1 F2CommRing1 -> ValInt` measuring order at `t = 0`. -/
+def f2TAdicValStep (b : Bool) (ih : ValInt) : ValInt :=
+  match b with
+  | true => Option.some k0IntZero
+  | false => valAdd (Option.some k0IntOne) ih
+
+def f2TAdicVal (p : Poly1 F2CommRing1) : ValInt :=
+  match p with
+  | [] => Option.none
+  | c :: cs => f2TAdicValStep c (f2TAdicVal cs)
+
+theorem f2TAdic_ge_two_iff_hasse01_zero (c0 c1 c2 : Bool) :
+    Prod
+      (valGeNat (f2TAdicVal (c0 :: c1 :: c2 :: [])) 2 ->
+        Prod (polyEval F2CommRing1 (c0 :: c1 :: c2 :: []) false = false)
+             (polyEval F2CommRing1 (hasseDeriv F2CommRing1 1 (c0 :: c1 :: c2 :: [])) false = false))
+      (Prod (polyEval F2CommRing1 (c0 :: c1 :: c2 :: []) false = false)
+            (polyEval F2CommRing1 (hasseDeriv F2CommRing1 1 (c0 :: c1 :: c2 :: [])) false = false) ->
+        valGeNat (f2TAdicVal (c0 :: c1 :: c2 :: [])) 2) := by
+  cases c0 with
+  | false =>
+    cases c1 with
+    | false =>
+      cases c2 with
+      | false => exact (fun _ => (rfl, rfl), fun _ => ())
+      | true => exact (fun _ => (rfl, rfl), fun _ => ())
+    | true =>
+      cases c2 with
+      | false =>
+        exact (fun (h : Empty) => r2EmptyElim h, fun e => CategoryTheory.bool_false_ne_true (Eq.symm e.snd))
+      | true =>
+        exact (fun (h : Empty) => r2EmptyElim h, fun e => CategoryTheory.bool_false_ne_true (Eq.symm e.snd))
+  | true =>
+    cases c1 with
+    | false =>
+      cases c2 with
+      | false =>
+        exact (fun (h : Empty) => r2EmptyElim h, fun e => CategoryTheory.bool_false_ne_true (Eq.symm e.fst))
+      | true =>
+        exact (fun (h : Empty) => r2EmptyElim h, fun e => CategoryTheory.bool_false_ne_true (Eq.symm e.fst))
+    | true =>
+      cases c2 with
+      | false =>
+        exact (fun (h : Empty) => r2EmptyElim h, fun e => CategoryTheory.bool_false_ne_true (Eq.symm e.fst))
+      | true =>
+        exact (fun (h : Empty) => r2EmptyElim h, fun e => CategoryTheory.bool_false_ne_true (Eq.symm e.fst))
+
+-- ============================================================================
+-- 4. Mandatory Soundness & Negative Controls (`NC-21a` Part 2, `0` Axioms)
+-- ============================================================================
+
+/-- Naive classical `d/dx` on `Poly1 R` multiplying degree-`k` coefficients by `k` (collapses mod `p`!). -/
+def naiveDerivStepHelper
+    (R : CommRing1)
+    (c : crCar R)
+    (ih : Nat -> Poly1 R)
+    (deg : Nat) :
+    Poly1 R :=
+  crMul R (ringNatCast R deg) c :: ih (Nat.succ deg)
+
+def naiveDerivStepFn (R : CommRing1) (p : Poly1 R) : Nat -> Poly1 R :=
+  match p with
+  | [] => fun (_ : Nat) => []
+  | c :: cs => naiveDerivStepHelper R c (naiveDerivStepFn R cs)
+
+def naiveDerivStep (R : CommRing1) (deg : Nat) (p : Poly1 R) : Poly1 R :=
+  naiveDerivStepFn R p deg
+
+def naiveDeriv1 (R : CommRing1) (p : Poly1 R) : Poly1 R :=
+  match p with
+  | [] => []
+  | _ :: cs => naiveDerivStep R 1 cs
+
+def naiveDeriv2 (R : CommRing1) (p : Poly1 R) : Poly1 R :=
+  naiveDeriv1 R (naiveDeriv1 R p)
+
+/-- `f(x) := (x - 1)^2 = 1 + 0·x + 1·x^2 ∈ F_2[x]`. -/
+def f2XMinus1Sq : Poly1 F2CommRing1 :=
+  true :: false :: true :: []
+
+/-- **`NC-21a` (Part 2a — Naive `k!`-Derivative Collapse in Characteristic `2` vs. Hasse `D^(2) = 1 ≠ 0`)**:
+    For `f(x) = (x - 1)^2 ∈ F_2[x]`:
+      1. Naive derivatives collapse: `f(1) = false`, `f'(1) = false`, AND `f''(1) = false` (`2! = 0` in `F_2`!),
+      2. Yet Hasse's characteristic-free `D^(2)f(1) = true ≠ false`, proving `HasseVanishesBelow F_2 f 1 3 -> Empty`! -/
+@[ega "IV.16.8", stacks "09CH", vol2 "chapter-15", tag "EN_NC21A_CHAR2_NAIVE_DERIV_COLLAPSE" "NC-21a Characteristic-2 Collapse of Naive Factorial Derivatives vs Hasse D^(2)"]
+theorem naive_deriv2_char2_collapses_vs_hasse :
+    Prod
+      (polyEval F2CommRing1 f2XMinus1Sq true = false)
+      (Prod
+        (polyEval F2CommRing1 (naiveDeriv1 F2CommRing1 f2XMinus1Sq) true = false)
+        (Prod
+          (polyEval F2CommRing1 (naiveDeriv2 F2CommRing1 f2XMinus1Sq) true = false)
+          (Prod
+            (polyEval F2CommRing1 (hasseDeriv F2CommRing1 2 f2XMinus1Sq) true = true)
+            (HasseVanishesBelow F2CommRing1 f2XMinus1Sq true 3 -> Empty)))) :=
+  (rfl,
+   (rfl,
+    (rfl,
+     (rfl,
+      fun (hVan3 : HasseVanishesBelow F2CommRing1 f2XMinus1Sq true 3) =>
+        CategoryTheory.bool_false_ne_true
+          (Eq.symm ((hasseVanishes3_iff_explicit F2CommRing1 f2XMinus1Sq true).fst hVan3).snd.snd)))))
+
+/-- **`NC-21a` (Part 2b — `ε^2 ≠ 0` in `J_2(Z)` and `D_2 ≄ D_1` on `J_2(F_2)`, `0` axioms!)**:
+    1. In `Jet2Ring1 IntCommRing1`, `ε^2 = (0, (0, 1)) ≠ 0`;
+    2. Evaluating `D_1` (`d^2 = 0`) vs. `D_2` (`d^3 = 0`) on `T = J_2(F_2) = F_2[ε]/(ε^3)`:
+       `D_1(T)` has `2` points (`{0, ε^2} ≃ Bool`), whereas `D_2(T)` has `4` points
+       (`{0, ε, ε^2, ε + ε^2} ≃ Bool × Bool`), so `D_2(T) ≃ D_1(T) -> Empty` by Pigeonhole! -/
+theorem jet2_eps_sq_nonzero_int
+    (hZero : crMul (Jet2Ring1 IntCommRing1) (jet2Eps IntCommRing1) (jet2Eps IntCommRing1) =
+             crZero (Jet2Ring1 IntCommRing1)) :
+    Empty := by
+  have h10 : (k0IntOne : Int) = k0IntZero :=
+    congrArg (fun (u : Jet2Car IntCommRing1) => u.snd.snd)
+      (calc
+        (k0IntZero, (k0IntZero, k0IntOne))
+          = crMul (Jet2Ring1 IntCommRing1) (jet2Eps IntCommRing1) (jet2Eps IntCommRing1) :=
+            Eq.symm (jet2Eps_sq_eq IntCommRing1)
+        _ = (k0IntZero, (k0IntZero, k0IntZero)) := hZero)
+  have hNat : (1 : Nat) = 0 := @Sum.inl_inj Nat Nat 1 0 h10
+  contradiction
+
+def disk1OnJet2F2ToBool (u : SqZeroElem1 (Jet2SetRing1 F2SetCommRing1)) : Bool :=
+  u.fst.snd.snd
+
+theorem boolToDisk1OnJet2F2_prf (b : Bool) :
+    crMul (Jet2Ring1 F2CommRing1) (false, (false, b)) (false, (false, b)) =
+      crZero (Jet2Ring1 F2CommRing1) := by
+  cases b with
+  | false => rfl
+  | true => rfl
+
+def boolToDisk1OnJet2F2 (b : Bool) : SqZeroElem1 (Jet2SetRing1 F2SetCommRing1) :=
+  ((false, (false, b)), boolToDisk1OnJet2F2_prf b)
+
+theorem disk1OnJet2F2_roundtrip (u : SqZeroElem1 (Jet2SetRing1 F2SetCommRing1)) :
+    boolToDisk1OnJet2F2 (disk1OnJet2F2ToBool u) = u := by
+  have hu : u.fst = (false, (false, u.fst.snd.snd)) := by
+    cases u with
+    | mk x hx =>
+      cases x with
+      | mk a0 rest =>
+        cases rest with
+        | mk a1 a2 =>
+          cases a0 with
+          | false =>
+            cases a1 with
+            | false =>
+              cases a2 with
+              | false => rfl
+              | true => rfl
+            | true =>
+              cases a2 with
+              | false =>
+                have hBad : true = false := congrArg (fun (z : Jet2Car F2CommRing1) => z.snd.snd) hx
+                exact r2EmptyElim (CategoryTheory.bool_false_ne_true (Eq.symm hBad))
+              | true =>
+                have hBad : true = false := congrArg (fun (z : Jet2Car F2CommRing1) => z.snd.snd) hx
+                exact r2EmptyElim (CategoryTheory.bool_false_ne_true (Eq.symm hBad))
+          | true =>
+            cases a1 with
+            | false =>
+              cases a2 with
+              | false =>
+                have hBad : true = false := congrArg (fun (z : Jet2Car F2CommRing1) => z.fst) hx
+                exact r2EmptyElim (CategoryTheory.bool_false_ne_true (Eq.symm hBad))
+              | true =>
+                have hBad : true = false := congrArg (fun (z : Jet2Car F2CommRing1) => z.fst) hx
+                exact r2EmptyElim (CategoryTheory.bool_false_ne_true (Eq.symm hBad))
+            | true =>
+              cases a2 with
+              | false =>
+                have hBad : true = false := congrArg (fun (z : Jet2Car F2CommRing1) => z.fst) hx
+                exact r2EmptyElim (CategoryTheory.bool_false_ne_true (Eq.symm hBad))
+              | true =>
+                have hBad : true = false := congrArg (fun (z : Jet2Car F2CommRing1) => z.fst) hx
+                exact r2EmptyElim (CategoryTheory.bool_false_ne_true (Eq.symm hBad))
+  exact sqZeroElem1_ext (Jet2SetRing1 F2SetCommRing1) (boolToDisk1OnJet2F2 (disk1OnJet2F2ToBool u)) u (Eq.symm hu)
+
+def disk2OnJet2F2ToPair (u : CubeZeroElem1 (Jet2SetRing1 F2SetCommRing1)) : Prod Bool Bool :=
+  u.fst.snd
+
+theorem pairToDisk2OnJet2F2_prf (p : Prod Bool Bool) :
+    crMul (Jet2Ring1 F2CommRing1)
+      (crMul (Jet2Ring1 F2CommRing1) (false, p) (false, p))
+      (false, p) =
+      crZero (Jet2Ring1 F2CommRing1) := by
+  cases p with
+  | mk a1 a2 =>
+    cases a1 with
+    | false =>
+      cases a2 with
+      | false => rfl
+      | true => rfl
+    | true =>
+      cases a2 with
+      | false => rfl
+      | true => rfl
+
+def pairToDisk2OnJet2F2 (p : Prod Bool Bool) : CubeZeroElem1 (Jet2SetRing1 F2SetCommRing1) :=
+  ((false, p), pairToDisk2OnJet2F2_prf p)
+
+theorem pair_to_disk2_leftInv (p : Prod Bool Bool) :
+    disk2OnJet2F2ToPair (pairToDisk2OnJet2F2 p) = p := rfl
+
+theorem r2_equiv_inj_pair
+    (h : Prod Bool Bool ≃ Bool)
+    (p1 p2 : Prod Bool Bool)
+    (hf : h.fst p1 = h.fst p2) :
+    p1 = p2 :=
+  calc
+    p1 = h.snd.fst (h.fst p1) := Eq.symm (h.snd.snd.fst p1)
+    _ = h.snd.fst (h.fst p2) := congrArg h.snd.fst hf
+    _ = p2 := h.snd.snd.fst p2
+
+theorem bool_prod_not_equiv_bool (h : Prod Bool Bool ≃ Bool) : Empty := by
+  cases hb00 : h.fst (false, false) with
+  | false =>
+    cases hb01 : h.fst (false, true) with
+    | false =>
+      have hEq : (false, false) = (false, true) :=
+        r2_equiv_inj_pair h (false, false) (false, true)
+          (calc
+            h.fst (false, false) = false := hb00
+            _ = h.fst (false, true) := Eq.symm hb01)
+      exact CategoryTheory.bool_false_ne_true (congrArg (fun (q : Prod Bool Bool) => q.snd) hEq)
+    | true =>
+      cases hb10 : h.fst (true, false) with
+      | false =>
+        have hEq : (false, false) = (true, false) :=
+          r2_equiv_inj_pair h (false, false) (true, false)
+            (calc
+              h.fst (false, false) = false := hb00
+              _ = h.fst (true, false) := Eq.symm hb10)
+        exact CategoryTheory.bool_false_ne_true (congrArg (fun (q : Prod Bool Bool) => q.fst) hEq)
+      | true =>
+        have hEq : (true, false) = (false, true) :=
+          r2_equiv_inj_pair h (true, false) (false, true)
+            (calc
+              h.fst (true, false) = true := hb10
+              _ = h.fst (false, true) := Eq.symm hb01)
+        exact CategoryTheory.bool_false_ne_true (Eq.symm (congrArg (fun (q : Prod Bool Bool) => q.fst) hEq))
+  | true =>
+    cases hb01 : h.fst (false, true) with
+    | true =>
+      have hEq : (false, false) = (false, true) :=
+        r2_equiv_inj_pair h (false, false) (false, true)
+          (calc
+            h.fst (false, false) = true := hb00
+            _ = h.fst (false, true) := Eq.symm hb01)
+      exact CategoryTheory.bool_false_ne_true (congrArg (fun (q : Prod Bool Bool) => q.snd) hEq)
+    | false =>
+      cases hb10 : h.fst (true, false) with
+      | false =>
+        have hEq : (false, true) = (true, false) :=
+          r2_equiv_inj_pair h (false, true) (true, false)
+            (calc
+              h.fst (false, true) = false := hb01
+              _ = h.fst (true, false) := Eq.symm hb10)
+        exact CategoryTheory.bool_false_ne_true (congrArg (fun (q : Prod Bool Bool) => q.fst) hEq)
+      | true =>
+        have hEq : (false, false) = (true, false) :=
+          r2_equiv_inj_pair h (false, false) (true, false)
+            (calc
+              h.fst (false, false) = true := hb00
+              _ = h.fst (true, false) := Eq.symm hb10)
+        exact CategoryTheory.bool_false_ne_true (congrArg (fun (q : Prod Bool Bool) => q.fst) hEq)
+
+theorem boolToDisk1OnJet2F2_rightInv (b : Bool) :
+    disk1OnJet2F2ToBool (boolToDisk1OnJet2F2 b) = b := by
+  cases b with
+  | false => rfl
+  | true => rfl
+
+@[ega "IV.16.8", sga "7.XVII.2", vol2 "chapter-15", tag "EN_NC21A_THICKDISK2_NE_DISK1" "NC-21a Second-Order Thick-Disk D_2 Not Equivalent to First-Order Disk D_1"]
+theorem thickDisk2_not_equiv_disk1_on_jet2F2
+    (hEquiv : CubeZeroElem1 (Jet2SetRing1 F2SetCommRing1) ≃ SqZeroElem1 (Jet2SetRing1 F2SetCommRing1)) :
+    Empty := by
+  have cubeZeroExt :
+      forall (u v : CubeZeroElem1 (Jet2SetRing1 F2SetCommRing1)), u.fst = v.fst -> u = v :=
+    fun u v hEq =>
+      alg_sigma_prop_ext
+        (Jet2Car F2CommRing1)
+        (fun d => jet2Mul F2CommRing1 (jet2Mul F2CommRing1 d d) d = jet2Zero F2CommRing1)
+        (fun d =>
+          jet2_isSet F2SetCommRing1
+            (jet2Mul F2CommRing1 (jet2Mul F2CommRing1 d d) d)
+            (jet2Zero F2CommRing1))
+        u v hEq
+  have disk2Roundtrip :
+      forall (u : CubeZeroElem1 (Jet2SetRing1 F2SetCommRing1)),
+        pairToDisk2OnJet2F2 (disk2OnJet2F2ToPair u) = u := by
+    intro u
+    apply cubeZeroExt
+    cases u with
+    | mk x hx =>
+      cases x with
+      | mk a0 rest =>
+        cases a0 with
+        | false => rfl
+        | true =>
+          cases rest with
+          | mk a1 a2 =>
+            cases a1 with
+            | false =>
+              cases a2 with
+              | false =>
+                have hBad : true = false := congrArg (fun (z : Jet2Car F2CommRing1) => z.fst) hx
+                exact r2EmptyElim (CategoryTheory.bool_false_ne_true (Eq.symm hBad))
+              | true =>
+                have hBad : true = false := congrArg (fun (z : Jet2Car F2CommRing1) => z.fst) hx
+                exact r2EmptyElim (CategoryTheory.bool_false_ne_true (Eq.symm hBad))
+            | true =>
+              cases a2 with
+              | false =>
+                have hBad : true = false := congrArg (fun (z : Jet2Car F2CommRing1) => z.fst) hx
+                exact r2EmptyElim (CategoryTheory.bool_false_ne_true (Eq.symm hBad))
+              | true =>
+                have hBad : true = false := congrArg (fun (z : Jet2Car F2CommRing1) => z.fst) hx
+                exact r2EmptyElim (CategoryTheory.bool_false_ne_true (Eq.symm hBad))
+  have eqPair : Prod Bool Bool ≃ CubeZeroElem1 (Jet2SetRing1 F2SetCommRing1) :=
+    (pairToDisk2OnJet2F2, (disk2OnJet2F2ToPair, (pair_to_disk2_leftInv, disk2Roundtrip)))
+  have eqBool : SqZeroElem1 (Jet2SetRing1 F2SetCommRing1) ≃ Bool :=
+    (disk1OnJet2F2ToBool, (boolToDisk1OnJet2F2, (disk1OnJet2F2_roundtrip, boolToDisk1OnJet2F2_rightInv)))
+  exact
+    bool_prod_not_equiv_bool
+      (transEquiv
+        (Prod Bool Bool)
+        (CubeZeroElem1 (Jet2SetRing1 F2SetCommRing1))
+        Bool
+        eqPair
+        (transEquiv
+          (CubeZeroElem1 (Jet2SetRing1 F2SetCommRing1))
+          (SqZeroElem1 (Jet2SetRing1 F2SetCommRing1))
+          Bool
+          hEquiv
+          eqBool))
+
+-- Finite ring `Z/6Z ≅ F_2 × F_3` (`Option Bool`: `none = 0, some false = 1, some true = 2`)
+def F3Car : Type := Option Bool
+
+def f3AddBoolFalse (b2 : Bool) : F3Car :=
+  match b2 with
+  | false => Option.some true
+  | true => Option.none
+
+def f3AddBoolTrue (b2 : Bool) : F3Car :=
+  match b2 with
+  | false => Option.none
+  | true => Option.some false
+
+def f3AddBool (bx by0 : Bool) : F3Car :=
+  match bx with
+  | false => f3AddBoolFalse by0
+  | true => f3AddBoolTrue by0
+
+def f3AddSome (bx : Bool) (y0 : F3Car) : F3Car :=
+  match y0 with
+  | Option.none => Option.some bx
+  | Option.some by0 => f3AddBool bx by0
+
+def f3Add (x y : F3Car) : F3Car :=
+  match x with
+  | Option.none => y
+  | Option.some bx => f3AddSome bx y
+
+def f3NegBool (b0 : Bool) : F3Car :=
+  match b0 with
+  | false => Option.some true
+  | true => Option.some false
+
+def f3Neg (x : F3Car) : F3Car :=
+  match x with
+  | Option.none => Option.none
+  | Option.some b => f3NegBool b
+
+def f3MulBool (bx by0 : Bool) : F3Car :=
+  match bx with
+  | false => Option.some by0
+  | true => f3NegBool by0
+
+def f3MulSome (bx : Bool) (y0 : F3Car) : F3Car :=
+  match y0 with
+  | Option.none => Option.none
+  | Option.some by0 => f3MulBool bx by0
+
+def f3Mul (x y : F3Car) : F3Car :=
+  match x with
+  | Option.none => Option.none
+  | Option.some bx => f3MulSome bx y
+
+theorem f3Add_assoc (x y z : F3Car) : f3Add (f3Add x y) z = f3Add x (f3Add y z) := by
+  cases x with
+  | none => rfl
+  | some bx =>
+    cases bx with
+    | false =>
+      cases y with
+      | none => rfl
+      | some by0 =>
+        cases by0 with
+        | false =>
+          cases z with
+          | none => rfl
+          | some bz => cases bz with | false => rfl | true => rfl
+        | true =>
+          cases z with
+          | none => rfl
+          | some bz => cases bz with | false => rfl | true => rfl
+    | true =>
+      cases y with
+      | none => rfl
+      | some by0 =>
+        cases by0 with
+        | false =>
+          cases z with
+          | none => rfl
+          | some bz => cases bz with | false => rfl | true => rfl
+        | true =>
+          cases z with
+          | none => rfl
+          | some bz => cases bz with | false => rfl | true => rfl
+
+theorem f3Add_comm (x y : F3Car) : f3Add x y = f3Add y x := by
+  cases x with
+  | none =>
+    cases y with
+    | none => rfl
+    | some by0 => cases by0 with | false => rfl | true => rfl
+  | some bx =>
+    cases bx with
+    | false =>
+      cases y with
+      | none => rfl
+      | some by0 => cases by0 with | false => rfl | true => rfl
+    | true =>
+      cases y with
+      | none => rfl
+      | some by0 => cases by0 with | false => rfl | true => rfl
+
+theorem f3Add_zeroRight (x : F3Car) : f3Add x Option.none = x := by
+  cases x with
+  | none => rfl
+  | some bx => cases bx with | false => rfl | true => rfl
+
+theorem f3Add_leftNeg (x : F3Car) : f3Add (f3Neg x) x = Option.none := by
+  cases x with
+  | none => rfl
+  | some bx => cases bx with | false => rfl | true => rfl
+
+theorem f3Mul_assoc (x y z : F3Car) : f3Mul (f3Mul x y) z = f3Mul x (f3Mul y z) := by
+  cases x with
+  | none => rfl
+  | some bx =>
+    cases bx with
+    | false =>
+      cases y with
+      | none => rfl
+      | some by0 =>
+        cases by0 with
+        | false =>
+          cases z with
+          | none => rfl
+          | some bz => cases bz with | false => rfl | true => rfl
+        | true =>
+          cases z with
+          | none => rfl
+          | some bz => cases bz with | false => rfl | true => rfl
+    | true =>
+      cases y with
+      | none => rfl
+      | some by0 =>
+        cases by0 with
+        | false =>
+          cases z with
+          | none => rfl
+          | some bz => cases bz with | false => rfl | true => rfl
+        | true =>
+          cases z with
+          | none => rfl
+          | some bz => cases bz with | false => rfl | true => rfl
+
+theorem f3Mul_comm (x y : F3Car) : f3Mul x y = f3Mul y x := by
+  cases x with
+  | none =>
+    cases y with
+    | none => rfl
+    | some by0 => cases by0 with | false => rfl | true => rfl
+  | some bx =>
+    cases bx with
+    | false =>
+      cases y with
+      | none => rfl
+      | some by0 => cases by0 with | false => rfl | true => rfl
+    | true =>
+      cases y with
+      | none => rfl
+      | some by0 => cases by0 with | false => rfl | true => rfl
+
+theorem f3Mul_oneLeft (x : F3Car) : f3Mul (Option.some false) x = x := by
+  cases x with
+  | none => rfl
+  | some bx => cases bx with | false => rfl | true => rfl
+
+theorem f3Mul_oneRight (x : F3Car) : f3Mul x (Option.some false) = x := by
+  cases x with
+  | none => rfl
+  | some bx => cases bx with | false => rfl | true => rfl
+
+theorem f3Mul_leftDistrib (x y z : F3Car) :
+    f3Mul x (f3Add y z) = f3Add (f3Mul x y) (f3Mul x z) := by
+  cases x with
+  | none => rfl
+  | some bx =>
+    cases bx with
+    | false =>
+      cases y with
+      | none => rfl
+      | some by0 =>
+        cases by0 with
+        | false =>
+          cases z with
+          | none => rfl
+          | some bz => cases bz with | false => rfl | true => rfl
+        | true =>
+          cases z with
+          | none => rfl
+          | some bz => cases bz with | false => rfl | true => rfl
+    | true =>
+      cases y with
+      | none => rfl
+      | some by0 =>
+        cases by0 with
+        | false =>
+          cases z with
+          | none => rfl
+          | some bz => cases bz with | false => rfl | true => rfl
+        | true =>
+          cases z with
+          | none => rfl
+          | some bz => cases bz with | false => rfl | true => rfl
+
+theorem f3Mul_rightDistrib (x y z : F3Car) :
+    f3Mul (f3Add x y) z = f3Add (f3Mul x z) (f3Mul y z) := by
+  cases x with
+  | none => rfl
+  | some bx =>
+    cases bx with
+    | false =>
+      cases y with
+      | none =>
+        cases z with
+        | none => rfl
+        | some bz => cases bz with | false => rfl | true => rfl
+      | some by0 =>
+        cases by0 with
+        | false =>
+          cases z with
+          | none => rfl
+          | some bz => cases bz with | false => rfl | true => rfl
+        | true =>
+          cases z with
+          | none => rfl
+          | some bz => cases bz with | false => rfl | true => rfl
+    | true =>
+      cases y with
+      | none =>
+        cases z with
+        | none => rfl
+        | some bz => cases bz with | false => rfl | true => rfl
+      | some by0 =>
+        cases by0 with
+        | false =>
+          cases z with
+          | none => rfl
+          | some bz => cases bz with | false => rfl | true => rfl
+        | true =>
+          cases z with
+          | none => rfl
+          | some bz => cases bz with | false => rfl | true => rfl
+
+def F3CommRing1 : CommRing1 :=
+  CommRing1.mk
+    (AssocRing1.mk
+      F3Car
+      Option.none
+      (Option.some false)
+      f3Add
+      f3Neg
+      f3Mul
+      f3Add_assoc
+      f3Add_comm
+      (fun x => rfl)
+      f3Add_zeroRight
+      f3Add_leftNeg
+      f3Mul_assoc
+      f3Mul_oneLeft
+      f3Mul_oneRight
+      f3Mul_leftDistrib
+      f3Mul_rightDistrib)
+    f3Mul_comm
+
+def f3BeqNone (y0 : F3Car) : Bool :=
+  match y0 with
+  | Option.none => true
+  | Option.some _ => false
+
+def f3BeqBoolFalse (b2 : Bool) : Bool :=
+  match b2 with
+  | false => true
+  | true => false
+
+def f3BeqBool (bx by0 : Bool) : Bool :=
+  match bx with
+  | false => f3BeqBoolFalse by0
+  | true => by0
+
+def f3BeqSome (bx : Bool) (y0 : F3Car) : Bool :=
+  match y0 with
+  | Option.none => false
+  | Option.some by0 => f3BeqBool bx by0
+
+def f3Beq (x y : F3Car) : Bool :=
+  match x with
+  | Option.none => f3BeqNone y
+  | Option.some bx => f3BeqSome bx y
+
+theorem f3Beq_refl (x : F3Car) : f3Beq x x = true := by
+  cases x with
+  | none => rfl
+  | some bx => cases bx with | false => rfl | true => rfl
+
+theorem f3Beq_eq (x y : F3Car) (h : f3Beq x y = true) : x = y := by
+  cases x with
+  | none =>
+    cases y with
+    | none => rfl
+    | some _ => exact r2EmptyElim (CategoryTheory.bool_false_ne_true h)
+  | some bx =>
+    cases bx with
+    | false =>
+      cases y with
+      | none => exact r2EmptyElim (CategoryTheory.bool_false_ne_true h)
+      | some by0 =>
+        cases by0 with
+        | false => rfl
+        | true => exact r2EmptyElim (CategoryTheory.bool_false_ne_true h)
+    | true =>
+      cases y with
+      | none => exact r2EmptyElim (CategoryTheory.bool_false_ne_true h)
+      | some by0 =>
+        cases by0 with
+        | false => exact r2EmptyElim (CategoryTheory.bool_false_ne_true h)
+        | true => rfl
+
+theorem f3Car_isSet : IsSetGrpd F3Car :=
+  hedberg_isSet F3Car f3Beq f3Beq_refl f3Beq_eq
+
+def Z6CommRing1 : CommRing1 :=
+  ProdCommRing1 F2CommRing1 F3CommRing1
+
+def Z6SetCommRing1 : SetCommRing1 :=
+  (Z6CommRing1,
+   CategoryTheory.prod_isSet Bool F3Car Geometry.bool_is_set f3Car_isSet)
+
+/-- `2 = (0 mod 2, 2 mod 3)` and `3 = (1 mod 2, 0 mod 3)` in `Z/6Z ≅ F_2 × F_3`. -/
+def z6Two : crCar Z6CommRing1 := (false, Option.some true)
+def z6Three : crCar Z6CommRing1 := (true, Option.none)
+
+theorem z6Two_nonzero (h2 : (false, Option.some true) = (false, Option.none)) : Empty := by
+  have hOpt : (Option.some true : F3Car) = Option.none :=
+    congrArg (fun (u : Prod Bool F3Car) => u.snd) h2
+  contradiction
+
+/-- **`NC-21a` (Part 2c — Non-Domain `Z/6Z` Refutes `DiscreteValuation1`, `0` axioms!)**:
+    Because `2 ≠ 0` and `3 ≠ 0` satisfy `2 · 3 = 0` in `Z/6Z`, NO discrete valuation exists on `Z/6Z`! -/
+@[stacks "00I8", vol2 "chapter-15", tag "EN_NC21A_Z6_NO_VALUATION" "NC-21a Non-Domain Z/6Z Admits No DiscreteValuation1"]
+theorem z6_refutes_discreteValuation (V : DiscreteValuation1 Z6SetCommRing1) : Empty :=
+  dvr_domain_nonzero_mul Z6SetCommRing1 V z6Two z6Three
+    z6Two_nonzero
+    (fun (h3 : (true, Option.none) = (false, Option.none)) =>
+      CategoryTheory.bool_false_ne_true
+        (Eq.symm (congrArg (fun (u : Prod Bool F3Car) => u.fst) h3)))
+    rfl
+
+end AlgebraicGeometry

@@ -1,0 +1,1040 @@
+-- Phase D2: Volume 0 Grothendieck Construction `∫_C P`, CoCartesian & Cartesian
+-- Morphisms, Fibered Categories in Groupoids (`@[stacks "02XJ"]`, `@[cisinski "5.6"]`),
+-- Straightening–Unstraightening Equivalence (`@[cisinski "7.7"]`, `@[mathlib "CategoryTheory.Grothendieck"]`),
+-- Dependent Family Base-Change Triple `Σ_u ⊣ u^* ⊣ Π_u` + Beck–Chevalley Coherence
+-- (`DEPENDENT-ADJUNCTIONS`), Effective Descent Along Split Covers (`@[stacks "0238"]`),
+-- and `NC-16a` (Part 2): Non-CoCartesian Fiber Arrow & Broken Descent Cocycle Refutations
+-- (`0` Axioms, `0 LOC` TCB Delta).
+
+import CategoryTheory.IdempotentsWeightedEnds
+
+namespace CategoryTheory
+
+-- ============================================================================
+-- 0. Constructive HoTT `subtype_isSet` & `prod_isSet` (`0` Axioms, `0` UIP)
+-- ============================================================================
+
+def subNu
+    (A : Type)
+    (P : A -> Type)
+    (hProp : forall (x : A), IsProp (P x))
+    (u v : Sigma (x : A), P x)
+    (p : u = v) :
+    u = v :=
+  sigma_prop_ext A P hProp u v (congrArg (fun (z : Sigma (x : A), P x) => z.fst) p)
+
+def subCap
+    (A : Type)
+    (P : A -> Type)
+    (hProp : forall (x : A), IsProp (P x))
+    (u v : Sigma (x : A), P x)
+    (p : u = v) :
+    u = v :=
+  pathTrans (Sigma (x : A), P x) u u v (Eq.symm (subNu A P hProp u u rfl)) (subNu A P hProp u v p)
+
+theorem subCap_id
+    (A : Type)
+    (P : A -> Type)
+    (hProp : forall (x : A), IsProp (P x))
+    (u v : Sigma (x : A), P x)
+    (p : u = v) :
+    subCap A P hProp u v p = p :=
+  Eq.rec
+    (Sigma (x : A), P x)
+    u
+    (fun (z : Sigma (x : A), P x) (rz : u = z) => subCap A P hProp u z rz = rz)
+    (path_symm_trans_cancel (Sigma (x : A), P x) u u (subNu A P hProp u u rfl))
+    v
+    p
+
+/-- Constructive HoTT closure of `IsSetGrpd` under propositional `Sigma` subtypes (`0` axioms). -/
+theorem subtype_isSet
+    (A : Type)
+    (hSetA : IsSetGrpd A)
+    (P : A -> Type)
+    (hProp : forall (x : A), IsProp (P x)) :
+    IsSetGrpd (Sigma (x : A), P x) :=
+  fun u v p q =>
+    let hFstEq :
+        congrArg (fun (z : Sigma (x : A), P x) => z.fst) p =
+          congrArg (fun (z : Sigma (x : A), P x) => z.fst) q :=
+      hSetA u.fst v.fst
+        (congrArg (fun (z : Sigma (x : A), P x) => z.fst) p)
+        (congrArg (fun (z : Sigma (x : A), P x) => z.fst) q)
+    let hNuEq : subNu A P hProp u v p = subNu A P hProp u v q :=
+      congrArg (sigma_prop_ext A P hProp u v) hFstEq
+    calc
+      p = subCap A P hProp u v p := Eq.symm (subCap_id A P hProp u v p)
+      _ = subCap A P hProp u v q :=
+          congrArg (pathTrans (Sigma (x : A), P x) u u v (Eq.symm (subNu A P hProp u u rfl))) hNuEq
+      _ = q := subCap_id A P hProp u v q
+
+def prodNu (A B : Type) (u v : Prod A B) (p : u = v) : u = v :=
+  prod_eq A B u v
+    (congrArg (fun (z : Prod A B) => z.fst) p)
+    (congrArg (fun (z : Prod A B) => z.snd) p)
+
+def prodCap (A B : Type) (u v : Prod A B) (p : u = v) : u = v :=
+  pathTrans (Prod A B) u u v (Eq.symm (prodNu A B u u rfl)) (prodNu A B u v p)
+
+theorem prodCap_id (A B : Type) (u v : Prod A B) (p : u = v) : prodCap A B u v p = p :=
+  Eq.rec
+    (Prod A B)
+    u
+    (fun (z : Prod A B) (rz : u = z) => prodCap A B u z rz = rz)
+    (path_symm_trans_cancel (Prod A B) u u (prodNu A B u u rfl))
+    v
+    p
+
+/-- Constructive HoTT closure of `IsSetGrpd` under binary `Prod` (`0` axioms). -/
+theorem prod_isSet
+    (A B : Type)
+    (hSetA : IsSetGrpd A)
+    (hSetB : IsSetGrpd B) :
+    IsSetGrpd (Prod A B) :=
+  fun u v p q =>
+    let h1 : congrArg (fun (z : Prod A B) => z.fst) p = congrArg (fun (z : Prod A B) => z.fst) q :=
+      hSetA u.fst v.fst (congrArg (fun (z : Prod A B) => z.fst) p) (congrArg (fun (z : Prod A B) => z.fst) q)
+    let h2 : congrArg (fun (z : Prod A B) => z.snd) p = congrArg (fun (z : Prod A B) => z.snd) q :=
+      hSetB u.snd v.snd (congrArg (fun (z : Prod A B) => z.snd) p) (congrArg (fun (z : Prod A B) => z.snd) q)
+    let hNu : prodNu A B u v p = prodNu A B u v q :=
+      calc
+        prod_eq A B u v (congrArg (fun (z : Prod A B) => z.fst) p) (congrArg (fun (z : Prod A B) => z.snd) p)
+          = prod_eq A B u v (congrArg (fun (z : Prod A B) => z.fst) q) (congrArg (fun (z : Prod A B) => z.snd) p) :=
+            congrArg (fun (k1 : u.fst = v.fst) => prod_eq A B u v k1 (congrArg (fun (z : Prod A B) => z.snd) p)) h1
+        _ = prod_eq A B u v (congrArg (fun (z : Prod A B) => z.fst) q) (congrArg (fun (z : Prod A B) => z.snd) q) :=
+            congrArg (prod_eq A B u v (congrArg (fun (z : Prod A B) => z.fst) q)) h2
+    calc
+      p = prodCap A B u v p := Eq.symm (prodCap_id A B u v p)
+      _ = prodCap A B u v q :=
+          congrArg (pathTrans (Prod A B) u u v (Eq.symm (prodNu A B u u rfl))) hNu
+      _ = q := prodCap_id A B u v q
+
+-- ============================================================================
+-- 1. Covariant Grothendieck Construction / Category of Elements `∫_C P`
+--    (`@[cisinski "5.6"]`, `@[stacks "02XJ"]`, `@[mathlib "CategoryTheory.Grothendieck"]`)
+-- ============================================================================
+
+def ElementsObj1 (C : Cat1) (P : Copresheaf C) : Type :=
+  Sigma (X : cObj C), P.fst X
+
+def ElementsHom1 (C : Cat1) (P : Copresheaf C) (u v : ElementsObj1 C P) : Type :=
+  Sigma (f : cHom C u.fst v.fst), P.snd.fst u.fst v.fst f u.snd = v.snd
+
+theorem elementsHom_ext
+    (C : Cat1)
+    (P : Copresheaf C)
+    (hSetP : forall (X : cObj C), IsSetGrpd (P.fst X))
+    (u v : ElementsObj1 C P)
+    (m1 m2 : ElementsHom1 C P u v)
+    (hBase : m1.fst = m2.fst) :
+    m1 = m2 :=
+  sigma_prop_ext
+    (cHom C u.fst v.fst)
+    (fun (f : cHom C u.fst v.fst) => P.snd.fst u.fst v.fst f u.snd = v.snd)
+    (fun (f : cHom C u.fst v.fst) => hSetP v.fst (P.snd.fst u.fst v.fst f u.snd) v.snd)
+    m1
+    m2
+    hBase
+
+theorem elementsHom_isSet
+    (C : Cat1)
+    (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (P : Copresheaf C)
+    (hSetP : forall (X : cObj C), IsSetGrpd (P.fst X))
+    (u v : ElementsObj1 C P) :
+    IsSetGrpd (ElementsHom1 C P u v) :=
+  subtype_isSet
+    (cHom C u.fst v.fst)
+    (hSetC u.fst v.fst)
+    (fun (f : cHom C u.fst v.fst) => P.snd.fst u.fst v.fst f u.snd = v.snd)
+    (fun (f : cHom C u.fst v.fst) => hSetP v.fst (P.snd.fst u.fst v.fst f u.snd) v.snd)
+
+def elementsId1 (C : Cat1) (P : Copresheaf C) (u : ElementsObj1 C P) : ElementsHom1 C P u u :=
+  (cId C u.fst, P.snd.snd.fst u.fst u.snd)
+
+def elementsComp1
+    (C : Cat1)
+    (P : Copresheaf C)
+    (u v w : ElementsObj1 C P)
+    (g : ElementsHom1 C P v w)
+    (f : ElementsHom1 C P u v) :
+    ElementsHom1 C P u w :=
+  (cComp C u.fst v.fst w.fst g.fst f.fst,
+    calc
+      P.snd.fst u.fst w.fst (cComp C u.fst v.fst w.fst g.fst f.fst) u.snd
+        = P.snd.fst v.fst w.fst g.fst (P.snd.fst u.fst v.fst f.fst u.snd) :=
+          P.snd.snd.snd u.fst v.fst w.fst g.fst f.fst u.snd
+      _ = P.snd.fst v.fst w.fst g.fst v.snd :=
+          congrArg (P.snd.fst v.fst w.fst g.fst) f.snd
+      _ = w.snd := g.snd)
+
+theorem elementsIdL
+    (C : Cat1)
+    (P : Copresheaf C)
+    (hSetP : forall (X : cObj C), IsSetGrpd (P.fst X))
+    (u v : ElementsObj1 C P)
+    (f : ElementsHom1 C P u v) :
+    elementsComp1 C P u v v (elementsId1 C P v) f = f :=
+  elementsHom_ext C P hSetP u v
+    (elementsComp1 C P u v v (elementsId1 C P v) f)
+    f
+    (cIdLeft C u.fst v.fst f.fst)
+
+theorem elementsIdR
+    (C : Cat1)
+    (P : Copresheaf C)
+    (hSetP : forall (X : cObj C), IsSetGrpd (P.fst X))
+    (u v : ElementsObj1 C P)
+    (f : ElementsHom1 C P u v) :
+    elementsComp1 C P u u v f (elementsId1 C P u) = f :=
+  elementsHom_ext C P hSetP u v
+    (elementsComp1 C P u u v f (elementsId1 C P u))
+    f
+    (cIdRight C u.fst v.fst f.fst)
+
+theorem elementsAssoc
+    (C : Cat1)
+    (P : Copresheaf C)
+    (hSetP : forall (X : cObj C), IsSetGrpd (P.fst X))
+    (t u v w : ElementsObj1 C P)
+    (h : ElementsHom1 C P v w)
+    (g : ElementsHom1 C P u v)
+    (f : ElementsHom1 C P t u) :
+    elementsComp1 C P t v w h (elementsComp1 C P t u v g f) =
+      elementsComp1 C P t u w (elementsComp1 C P u v w h g) f :=
+  elementsHom_ext C P hSetP t w
+    (elementsComp1 C P t v w h (elementsComp1 C P t u v g f))
+    (elementsComp1 C P t u w (elementsComp1 C P u v w h g) f)
+    (cAssoc C t.fst u.fst v.fst w.fst h.fst g.fst f.fst)
+
+/-- **Covariant Grothendieck Construction `GrothendieckElementsCat1 C P hSetP` (`∫_C P`, `0` axioms)**! -/
+@[cisinski "5.6", stacks "02XJ", mathlib "CategoryTheory.Grothendieck", vol0 "chapter-16", vol0 "chapter-30", tag "EN_CT_D2_01" "Covariant Grothendieck Construction ∫_C P"]
+def GrothendieckElementsCat1
+    (C : Cat1)
+    (P : Copresheaf C)
+    (hSetP : forall (X : cObj C), IsSetGrpd (P.fst X)) :
+    Cat1 :=
+  (ElementsObj1 C P,
+    (ElementsHom1 C P,
+      (elementsId1 C P,
+        (elementsComp1 C P,
+          (elementsIdL C P hSetP,
+            (elementsIdR C P hSetP,
+              elementsAssoc C P hSetP))))))
+
+def grothendieckProjFunctor1
+    (C : Cat1)
+    (P : Copresheaf C)
+    (hSetP : forall (X : cObj C), IsSetGrpd (P.fst X)) :
+    Functor1 (GrothendieckElementsCat1 C P hSetP) C :=
+  (fun (u : ElementsObj1 C P) => u.fst,
+    (fun (u v : ElementsObj1 C P) (m : ElementsHom1 C P u v) => m.fst,
+      (fun (_ : ElementsObj1 C P) => rfl,
+       fun (u v w : ElementsObj1 C P) (_ : ElementsHom1 C P v w) (_ : ElementsHom1 C P u v) => rfl)))
+
+/-- Contravariant Grothendieck category of elements `∫^op_C W` for `W : Presheaf1 C`. -/
+def ContravariantElementsCat1
+    (C : Cat1)
+    (W : Presheaf1 C)
+    (hSetW : forall (X : cObj C), IsSetGrpd (W.fst X)) :
+    Cat1 :=
+  OpCat1 (GrothendieckElementsCat1 (OpCat1 C) W hSetW)
+
+-- ============================================================================
+-- 2. CoCartesian & Cartesian Morphisms, Unique Lift Isomorphism, & Groupoid Fibers
+--    (`@[cisinski "5.6"]`, `@[stacks "02XJ"]`)
+-- ============================================================================
+
+def CoCartesianLiftDatum1
+    (E C : Cat1)
+    (pi : Functor1 E C)
+    (e1 e2 e3 : cObj E)
+    (u : cHom E e1 e2)
+    (w : cHom E e1 e3)
+    (h : cHom C (fObj E C pi e2) (fObj E C pi e3)) :
+    Type :=
+  Sigma (k : cHom E e2 e3),
+    Prod
+      (fMor E C pi e2 e3 k = h)
+      (cComp E e1 e2 e3 k u = w)
+
+@[cisinski "5.6", stacks "02XJ", vol0 "chapter-16", tag "EN_CT_D2_02" "CoCartesian and Cartesian Morphisms"]
+def IsCoCartesianMorphism1
+    (E C : Cat1)
+    (pi : Functor1 E C)
+    (e1 e2 : cObj E)
+    (u : cHom E e1 e2) :
+    Type :=
+  forall (e3 : cObj E) (w : cHom E e1 e3) (h : cHom C (fObj E C pi e2) (fObj E C pi e3)),
+    (fMor E C pi e1 e3 w =
+      cComp C (fObj E C pi e1) (fObj E C pi e2) (fObj E C pi e3) h (fMor E C pi e1 e2 u)) ->
+    Sigma (lift : CoCartesianLiftDatum1 E C pi e1 e2 e3 u w h),
+      forall (other : CoCartesianLiftDatum1 E C pi e1 e2 e3 u w h), other = lift
+
+def CartesianLiftDatum1
+    (E C : Cat1)
+    (pi : Functor1 E C)
+    (e0 e1 e2 : cObj E)
+    (u : cHom E e1 e2)
+    (w : cHom E e0 e2)
+    (h : cHom C (fObj E C pi e0) (fObj E C pi e1)) :
+    Type :=
+  Sigma (k : cHom E e0 e1),
+    Prod
+      (fMor E C pi e0 e1 k = h)
+      (cComp E e0 e1 e2 u k = w)
+
+def IsCartesianMorphism1
+    (E C : Cat1)
+    (pi : Functor1 E C)
+    (e1 e2 : cObj E)
+    (u : cHom E e1 e2) :
+    Type :=
+  forall (e0 : cObj E) (w : cHom E e0 e2) (h : cHom C (fObj E C pi e0) (fObj E C pi e1)),
+    (fMor E C pi e0 e2 w =
+      cComp C (fObj E C pi e0) (fObj E C pi e1) (fObj E C pi e2) (fMor E C pi e1 e2 u) h) ->
+    Sigma (lift : CartesianLiftDatum1 E C pi e0 e1 e2 u w h),
+      forall (other : CartesianLiftDatum1 E C pi e0 e1 e2 u w h), other = lift
+
+theorem coCartesianLiftDatum_ext
+    (E C : Cat1)
+    (hSetE : forall (X Y : cObj E), IsSetGrpd (cHom E X Y))
+    (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (pi : Functor1 E C)
+    (e1 e2 e3 : cObj E)
+    (u : cHom E e1 e2)
+    (w : cHom E e1 e3)
+    (h : cHom C (fObj E C pi e2) (fObj E C pi e3))
+    (d1 d2 : CoCartesianLiftDatum1 E C pi e1 e2 e3 u w h)
+    (hk : d1.fst = d2.fst) :
+    d1 = d2 :=
+  sigma_prop_ext
+    (cHom E e2 e3)
+    (fun (k : cHom E e2 e3) => Prod (fMor E C pi e2 e3 k = h) (cComp E e1 e2 e3 k u = w))
+    (fun (k : cHom E e2 e3) =>
+      prod_isProp
+        (fMor E C pi e2 e3 k = h)
+        (cComp E e1 e2 e3 k u = w)
+        (hSetC (fObj E C pi e2) (fObj E C pi e3) (fMor E C pi e2 e3 k) h)
+        (hSetE e1 e3 (cComp E e1 e2 e3 k u) w))
+    d1
+    d2
+    hk
+
+/-- Every identity morphism `id_e` is coCartesian (`0` axioms). -/
+def id_isCoCartesian
+    (E C : Cat1)
+    (hSetE : forall (X Y : cObj E), IsSetGrpd (cHom E X Y))
+    (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (pi : Functor1 E C)
+    (e : cObj E) :
+    IsCoCartesianMorphism1 E C pi e e (cId E e) :=
+  fun e3 w h hCompat =>
+    let liftH : fMor E C pi e e3 w = h :=
+      calc
+        fMor E C pi e e3 w
+          = cComp C (fObj E C pi e) (fObj E C pi e) (fObj E C pi e3) h (fMor E C pi e e (cId E e)) := hCompat
+        _ = cComp C (fObj E C pi e) (fObj E C pi e) (fObj E C pi e3) h (cId C (fObj E C pi e)) :=
+            congrArg (cComp C (fObj E C pi e) (fObj E C pi e) (fObj E C pi e3) h) (fId E C pi e)
+        _ = h := cIdRight C (fObj E C pi e) (fObj E C pi e3) h
+    let datum : CoCartesianLiftDatum1 E C pi e e e3 (cId E e) w h :=
+      (w, (liftH, cIdRight E e e3 w))
+    (datum,
+      fun other =>
+        coCartesianLiftDatum_ext E C hSetE hSetC pi e e e3 (cId E e) w h other datum
+          (calc
+            other.fst = cComp E e e e3 other.fst (cId E e) := Eq.symm (cIdRight E e e3 other.fst)
+            _ = w := other.snd.snd))
+
+/-- **Every morphism in `GrothendieckElementsCat1 C P` is coCartesian (`0` axioms)**! -/
+@[cisinski "5.6", stacks "02XJ", vol0 "chapter-16"]
+def grothendieckElements_all_coCartesian
+    (C : Cat1)
+    (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (P : Copresheaf C)
+    (hSetP : forall (X : cObj C), IsSetGrpd (P.fst X))
+    (u1 u2 : ElementsObj1 C P)
+    (m : ElementsHom1 C P u1 u2) :
+    IsCoCartesianMorphism1
+      (GrothendieckElementsCat1 C P hSetP)
+      C
+      (grothendieckProjFunctor1 C P hSetP)
+      u1 u2 m :=
+  let GE := GrothendieckElementsCat1 C P hSetP
+  let pi := grothendieckProjFunctor1 C P hSetP
+  fun u3 w h hCompat =>
+    let kFiberEq : P.snd.fst u2.fst u3.fst h u2.snd = u3.snd :=
+      calc
+        P.snd.fst u2.fst u3.fst h u2.snd
+          = P.snd.fst u2.fst u3.fst h (P.snd.fst u1.fst u2.fst m.fst u1.snd) :=
+            congrArg (P.snd.fst u2.fst u3.fst h) (Eq.symm m.snd)
+        _ = P.snd.fst u1.fst u3.fst (cComp C u1.fst u2.fst u3.fst h m.fst) u1.snd :=
+            Eq.symm (P.snd.snd.snd u1.fst u2.fst u3.fst h m.fst u1.snd)
+        _ = P.snd.fst u1.fst u3.fst w.fst u1.snd :=
+            congrArg (fun (f0 : cHom C u1.fst u3.fst) => P.snd.fst u1.fst u3.fst f0 u1.snd) (Eq.symm hCompat)
+        _ = u3.snd := w.snd
+    let kMor : ElementsHom1 C P u2 u3 := (h, kFiberEq)
+    let kComp : elementsComp1 C P u1 u2 u3 kMor m = w :=
+      elementsHom_ext C P hSetP u1 u3 (elementsComp1 C P u1 u2 u3 kMor m) w (Eq.symm hCompat)
+    let datum : CoCartesianLiftDatum1 GE C pi u1 u2 u3 m w h :=
+      (kMor, (rfl, kComp))
+    (datum,
+      fun other =>
+        coCartesianLiftDatum_ext
+          GE C
+          (elementsHom_isSet C hSetC P hSetP)
+          hSetC
+          pi u1 u2 u3 m w h
+          other datum
+          (elementsHom_ext C P hSetP u2 u3 other.fst kMor other.snd.fst))
+
+/-- **Uniqueness of CoCartesian Lifts (`coCartesian_same_base_iso`, `@[cisinski "5.6"]`, `0` axioms)**:
+    Two coCartesian arrows `u : e -> e1` and `v : e -> e2` with identical base projection
+    (`π(e1) = π(e2)` and `π(u) = π(v)` when `e1, e2` lie in the same fiber, here expressed over
+    `pi : ProdCat1 C F -> C` or general `E -> C` via base isomorphism `bIso : Iso1 C (π e1) (π e2)`)
+    determine an isomorphism `Iso1 E e1 e2` compatible with `u` and `v`! -/
+@[cisinski "5.6", stacks "02XJ", vol0 "chapter-16"]
+def coCartesian_lift_unique_iso
+    (E C : Cat1)
+    (pi : Functor1 E C)
+    (e e1 e2 : cObj E)
+    (u : cHom E e e1)
+    (v : cHom E e e2)
+    (hu : IsCoCartesianMorphism1 E C pi e e1 u)
+    (hv : IsCoCartesianMorphism1 E C pi e e2 v)
+    (bIso : Iso1 C (fObj E C pi e1) (fObj E C pi e2))
+    (hProj :
+      fMor E C pi e e2 v =
+        cComp C (fObj E C pi e) (fObj E C pi e1) (fObj E C pi e2) bIso.fst (fMor E C pi e e1 u)) :
+    Iso1 E e1 e2 :=
+  let hProjInv :
+      fMor E C pi e e1 u =
+        cComp C (fObj E C pi e) (fObj E C pi e2) (fObj E C pi e1) bIso.snd.fst (fMor E C pi e e2 v) :=
+    calc
+      fMor E C pi e e1 u
+        = cComp C (fObj E C pi e) (fObj E C pi e1) (fObj E C pi e1) (cId C (fObj E C pi e1)) (fMor E C pi e e1 u) :=
+          Eq.symm (cIdLeft C (fObj E C pi e) (fObj E C pi e1) (fMor E C pi e e1 u))
+      _ = cComp C (fObj E C pi e) (fObj E C pi e1) (fObj E C pi e1)
+            (cComp C (fObj E C pi e1) (fObj E C pi e2) (fObj E C pi e1) bIso.snd.fst bIso.fst)
+            (fMor E C pi e e1 u) :=
+          congrArg
+            (fun (k : cHom C (fObj E C pi e1) (fObj E C pi e1)) =>
+              cComp C (fObj E C pi e) (fObj E C pi e1) (fObj E C pi e1) k (fMor E C pi e e1 u))
+            (Eq.symm bIso.snd.snd.fst)
+      _ = cComp C (fObj E C pi e) (fObj E C pi e2) (fObj E C pi e1) bIso.snd.fst
+            (cComp C (fObj E C pi e) (fObj E C pi e1) (fObj E C pi e2) bIso.fst (fMor E C pi e e1 u)) :=
+          Eq.symm (cAssoc C (fObj E C pi e) (fObj E C pi e1) (fObj E C pi e2) (fObj E C pi e1)
+            bIso.snd.fst bIso.fst (fMor E C pi e e1 u))
+      _ = cComp C (fObj E C pi e) (fObj E C pi e2) (fObj E C pi e1) bIso.snd.fst (fMor E C pi e e2 v) :=
+          congrArg (cComp C (fObj E C pi e) (fObj E C pi e2) (fObj E C pi e1) bIso.snd.fst) (Eq.symm hProj)
+  let fwdPack := hu e2 v bIso.fst hProj
+  let bwdPack := hv e1 u bIso.snd.fst hProjInv
+  let fwd : cHom E e1 e2 := fwdPack.fst.fst
+  let bwd : cHom E e2 e1 := bwdPack.fst.fst
+  let idPack1 :=
+    hu e1 u (cId C (fObj E C pi e1))
+      (Eq.symm (cIdLeft C (fObj E C pi e) (fObj E C pi e1) (fMor E C pi e e1 u)))
+  let compProj1 :
+      fMor E C pi e1 e1 (cComp E e1 e2 e1 bwd fwd) = cId C (fObj E C pi e1) :=
+    calc
+      fMor E C pi e1 e1 (cComp E e1 e2 e1 bwd fwd)
+        = cComp C (fObj E C pi e1) (fObj E C pi e2) (fObj E C pi e1)
+            (fMor E C pi e2 e1 bwd) (fMor E C pi e1 e2 fwd) :=
+          fComp E C pi e1 e2 e1 bwd fwd
+      _ = cComp C (fObj E C pi e1) (fObj E C pi e2) (fObj E C pi e1) bIso.snd.fst (fMor E C pi e1 e2 fwd) :=
+          congrArg
+            (fun (k : cHom C (fObj E C pi e2) (fObj E C pi e1)) =>
+              cComp C (fObj E C pi e1) (fObj E C pi e2) (fObj E C pi e1) k (fMor E C pi e1 e2 fwd))
+            bwdPack.fst.snd.fst
+      _ = cComp C (fObj E C pi e1) (fObj E C pi e2) (fObj E C pi e1) bIso.snd.fst bIso.fst :=
+          congrArg (cComp C (fObj E C pi e1) (fObj E C pi e2) (fObj E C pi e1) bIso.snd.fst) fwdPack.fst.snd.fst
+      _ = cId C (fObj E C pi e1) := bIso.snd.snd.fst
+  let compTri1 : cComp E e e1 e1 (cComp E e1 e2 e1 bwd fwd) u = u :=
+    calc
+      cComp E e e1 e1 (cComp E e1 e2 e1 bwd fwd) u
+        = cComp E e e2 e1 bwd (cComp E e e1 e2 fwd u) :=
+          Eq.symm (cAssoc E e e1 e2 e1 bwd fwd u)
+      _ = cComp E e e2 e1 bwd v :=
+          congrArg (cComp E e e2 e1 bwd) fwdPack.fst.snd.snd
+      _ = u := bwdPack.fst.snd.snd
+  let eqLeft : cComp E e1 e2 e1 bwd fwd = cId E e1 :=
+    congrArg
+      (fun (d : CoCartesianLiftDatum1 E C pi e e1 e1 u u (cId C (fObj E C pi e1))) => d.fst)
+      (pathTrans
+        (CoCartesianLiftDatum1 E C pi e e1 e1 u u (cId C (fObj E C pi e1)))
+        (cComp E e1 e2 e1 bwd fwd, (compProj1, compTri1))
+        idPack1.fst
+        (cId E e1, (fId E C pi e1, cIdLeft E e e1 u))
+        (idPack1.snd (cComp E e1 e2 e1 bwd fwd, (compProj1, compTri1)))
+        (Eq.symm (idPack1.snd (cId E e1, (fId E C pi e1, cIdLeft E e e1 u)))))
+  let idPack2 :=
+    hv e2 v (cId C (fObj E C pi e2))
+      (Eq.symm (cIdLeft C (fObj E C pi e) (fObj E C pi e2) (fMor E C pi e e2 v)))
+  let compProj2 :
+      fMor E C pi e2 e2 (cComp E e2 e1 e2 fwd bwd) = cId C (fObj E C pi e2) :=
+    calc
+      fMor E C pi e2 e2 (cComp E e2 e1 e2 fwd bwd)
+        = cComp C (fObj E C pi e2) (fObj E C pi e1) (fObj E C pi e2)
+            (fMor E C pi e1 e2 fwd) (fMor E C pi e2 e1 bwd) :=
+          fComp E C pi e2 e1 e2 fwd bwd
+      _ = cComp C (fObj E C pi e2) (fObj E C pi e1) (fObj E C pi e2) bIso.fst (fMor E C pi e2 e1 bwd) :=
+          congrArg
+            (fun (k : cHom C (fObj E C pi e1) (fObj E C pi e2)) =>
+              cComp C (fObj E C pi e2) (fObj E C pi e1) (fObj E C pi e2) k (fMor E C pi e2 e1 bwd))
+            fwdPack.fst.snd.fst
+      _ = cComp C (fObj E C pi e2) (fObj E C pi e1) (fObj E C pi e2) bIso.fst bIso.snd.fst :=
+          congrArg (cComp C (fObj E C pi e2) (fObj E C pi e1) (fObj E C pi e2) bIso.fst) bwdPack.fst.snd.fst
+      _ = cId C (fObj E C pi e2) := bIso.snd.snd.snd
+  let compTri2 : cComp E e e2 e2 (cComp E e2 e1 e2 fwd bwd) v = v :=
+    calc
+      cComp E e e2 e2 (cComp E e2 e1 e2 fwd bwd) v
+        = cComp E e e1 e2 fwd (cComp E e e2 e1 bwd v) :=
+          Eq.symm (cAssoc E e e2 e1 e2 fwd bwd v)
+      _ = cComp E e e1 e2 fwd u :=
+          congrArg (cComp E e e1 e2 fwd) bwdPack.fst.snd.snd
+      _ = v := fwdPack.fst.snd.snd
+  let eqRight : cComp E e2 e1 e2 fwd bwd = cId E e2 :=
+    congrArg
+      (fun (d : CoCartesianLiftDatum1 E C pi e e2 e2 v v (cId C (fObj E C pi e2))) => d.fst)
+      (pathTrans
+        (CoCartesianLiftDatum1 E C pi e e2 e2 v v (cId C (fObj E C pi e2)))
+        (cComp E e2 e1 e2 fwd bwd, (compProj2, compTri2))
+        idPack2.fst
+        (cId E e2, (fId E C pi e2, cIdLeft E e e2 v))
+        (idPack2.snd (cComp E e2 e1 e2 fwd bwd, (compProj2, compTri2)))
+        (Eq.symm (idPack2.snd (cId E e2, (fId E C pi e2, cIdLeft E e e2 v)))))
+  (fwd, (bwd, (eqLeft, eqRight)))
+
+/-- **Category Fibered in Groupoids (`IsFiberedInGroupoids1`, `@[stacks "02XJ"]`, `0` axioms)**:
+    Every morphism in `E` is Cartesian, and every base arrow `f : X -> π(e2)` admits a Cartesian lift! -/
+@[stacks "02XJ", cisinski "5.6", vol0 "chapter-19"]
+structure IsFiberedInGroupoids1 (E C : Cat1) (pi : Functor1 E C) where
+  allCartesian : forall (e1 e2 : cObj E) (u : cHom E e1 e2), IsCartesianMorphism1 E C pi e1 e2 u
+  pullbackLift :
+    forall (X : cObj C) (e2 : cObj E) (f : cHom C X (fObj E C pi e2)),
+      Sigma (e1 : cObj E),
+        Sigma (p : fObj E C pi e1 = X),
+          Sigma (u : cHom E e1 e2),
+            Eq.ndrec (cObj C) (fObj E C pi e1) (fun (Y : cObj C) => cHom C Y (fObj E C pi e2)) (fMor E C pi e1 e2 u) X p = f
+
+/-- In any category where every morphism is Cartesian, every vertical morphism (`π(u) = id`)
+    over the same base object (`π(e1) = π(e2)`) has a left-inverse (`retraction`) over `id`,
+    and hence is an isomorphism (`fiberedInGroupoids_vertical_is_iso`, `0` axioms)! -/
+@[stacks "02XJ"]
+def cartesian_vertical_over_iso_is_iso
+    (E C : Cat1)
+    (pi : Functor1 E C)
+    (allCart : forall (a b : cObj E) (m : cHom E a b), IsCartesianMorphism1 E C pi a b m)
+    (e1 e2 : cObj E)
+    (u : cHom E e1 e2)
+    (bIso : Iso1 C (fObj E C pi e1) (fObj E C pi e2))
+    (hProj : fMor E C pi e1 e2 u = bIso.fst) :
+    Iso1 E e1 e2 :=
+  let cu := allCart e1 e2 u
+  let hCompat :
+      fMor E C pi e2 e2 (cId E e2) =
+        cComp C (fObj E C pi e2) (fObj E C pi e1) (fObj E C pi e2) (fMor E C pi e1 e2 u) bIso.snd.fst :=
+    calc
+      fMor E C pi e2 e2 (cId E e2)
+        = cId C (fObj E C pi e2) := fId E C pi e2
+      _ = cComp C (fObj E C pi e2) (fObj E C pi e1) (fObj E C pi e2) bIso.fst bIso.snd.fst :=
+          Eq.symm bIso.snd.snd.snd
+      _ = cComp C (fObj E C pi e2) (fObj E C pi e1) (fObj E C pi e2) (fMor E C pi e1 e2 u) bIso.snd.fst :=
+          congrArg
+            (fun (k : cHom C (fObj E C pi e1) (fObj E C pi e2)) =>
+              cComp C (fObj E C pi e2) (fObj E C pi e1) (fObj E C pi e2) k bIso.snd.fst)
+            (Eq.symm hProj)
+  let vPack := cu e2 (cId E e2) bIso.snd.fst hCompat
+  let v : cHom E e2 e1 := vPack.fst.fst
+  let hUV : cComp E e2 e1 e2 u v = cId E e2 := vPack.fst.snd.snd
+  let idPack1 :=
+    cu e1 u (cId C (fObj E C pi e1))
+      (Eq.symm (cIdRight C (fObj E C pi e1) (fObj E C pi e2) (fMor E C pi e1 e2 u)))
+  let compProj1 : fMor E C pi e1 e1 (cComp E e1 e2 e1 v u) = cId C (fObj E C pi e1) :=
+    calc
+      fMor E C pi e1 e1 (cComp E e1 e2 e1 v u)
+        = cComp C (fObj E C pi e1) (fObj E C pi e2) (fObj E C pi e1) (fMor E C pi e2 e1 v) (fMor E C pi e1 e2 u) :=
+          fComp E C pi e1 e2 e1 v u
+      _ = cComp C (fObj E C pi e1) (fObj E C pi e2) (fObj E C pi e1) bIso.snd.fst (fMor E C pi e1 e2 u) :=
+          congrArg
+            (fun (k : cHom C (fObj E C pi e2) (fObj E C pi e1)) =>
+              cComp C (fObj E C pi e1) (fObj E C pi e2) (fObj E C pi e1) k (fMor E C pi e1 e2 u))
+            vPack.fst.snd.fst
+      _ = cComp C (fObj E C pi e1) (fObj E C pi e2) (fObj E C pi e1) bIso.snd.fst bIso.fst :=
+          congrArg (cComp C (fObj E C pi e1) (fObj E C pi e2) (fObj E C pi e1) bIso.snd.fst) hProj
+      _ = cId C (fObj E C pi e1) := bIso.snd.snd.fst
+  let compTri1 : cComp E e1 e1 e2 u (cComp E e1 e2 e1 v u) = u :=
+    calc
+      cComp E e1 e1 e2 u (cComp E e1 e2 e1 v u)
+        = cComp E e1 e2 e2 (cComp E e2 e1 e2 u v) u :=
+          cAssoc E e1 e2 e1 e2 u v u
+      _ = cComp E e1 e2 e2 (cId E e2) u :=
+          congrArg (fun (k : cHom E e2 e2) => cComp E e1 e2 e2 k u) hUV
+      _ = u := cIdLeft E e1 e2 u
+  let hVU : cComp E e1 e2 e1 v u = cId E e1 :=
+    congrArg
+      (fun (d : CartesianLiftDatum1 E C pi e1 e1 e2 u u (cId C (fObj E C pi e1))) => d.fst)
+      (pathTrans
+        (CartesianLiftDatum1 E C pi e1 e1 e2 u u (cId C (fObj E C pi e1)))
+        (cComp E e1 e2 e1 v u, (compProj1, compTri1))
+        idPack1.fst
+        (cId E e1, (fId E C pi e1, cIdRight E e1 e2 u))
+        (idPack1.snd (cComp E e1 e2 e1 v u, (compProj1, compTri1)))
+        (Eq.symm (idPack1.snd (cId E e1, (fId E C pi e1, cIdRight E e1 e2 u)))))
+  (u, (v, (hVU, hUV)))
+
+-- ============================================================================
+-- 3. Straightening–Unstraightening Equivalence for Discrete Opfibrations
+--    (`@[cisinski "7.7"]`, `@[stacks "02XJ"]`, `@[mathlib "CategoryTheory.Grothendieck"]`)
+-- ============================================================================
+
+/-- Morphisms of categories of elements strictly over `C` (`OverElementsHom1 C P Q`):
+    `H : Functor1 (∫_C P) (∫_C Q)` with object-level base preservation `(H(X, x)).fst = X`
+    and morphism-level base preservation! (Presented cleanly in split fiber-preserving form.) -/
+def OverElementsFunctor1
+    (C : Cat1)
+    (P Q : Copresheaf C) :
+    Type :=
+  Sigma (fibMap : forall (X : cObj C), P.fst X -> Q.fst X),
+    forall (u v : ElementsObj1 C P) (m : ElementsHom1 C P u v),
+      Q.snd.fst u.fst v.fst m.fst (fibMap u.fst u.snd) = fibMap v.fst v.snd
+
+theorem overElementsFunctor_ext
+    (C : Cat1)
+    (P Q : Copresheaf C)
+    (hSetQ : forall (X : cObj C), IsSetGrpd (Q.fst X))
+    (H1 H2 : OverElementsFunctor1 C P Q)
+    (hEq : forall (X : cObj C) (x : P.fst X), H1.fst X x = H2.fst X x) :
+    H1 = H2 := by
+  apply sigma_prop_ext
+  · intro fm p1 p2
+    ext u v m
+    exact hSetQ v.fst (Q.snd.fst u.fst v.fst m.fst (fm u.fst u.snd)) (fm v.fst v.snd)
+      (p1 u v m) (p2 u v m)
+  · ext X x
+    exact hEq X x
+
+/-- Every `OverElementsFunctor1 C P Q` induces an actual `Functor1 (∫_C P) (∫_C Q)` (`0` axioms). -/
+def overElementsToCatFunctor1
+    (C : Cat1)
+    (P Q : Copresheaf C)
+    (hSetP : forall (X : cObj C), IsSetGrpd (P.fst X))
+    (hSetQ : forall (X : cObj C), IsSetGrpd (Q.fst X))
+    (H : OverElementsFunctor1 C P Q) :
+    Functor1 (GrothendieckElementsCat1 C P hSetP) (GrothendieckElementsCat1 C Q hSetQ) :=
+  (fun (u : ElementsObj1 C P) => (u.fst, H.fst u.fst u.snd),
+    (fun (u v : ElementsObj1 C P) (m : ElementsHom1 C P u v) => (m.fst, H.snd u v m),
+      (fun (u : ElementsObj1 C P) =>
+        elementsHom_ext C Q hSetQ
+          (u.fst, H.fst u.fst u.snd)
+          (u.fst, H.fst u.fst u.snd)
+          (cId C u.fst, H.snd u u (elementsId1 C P u))
+          (elementsId1 C Q (u.fst, H.fst u.fst u.snd))
+          rfl,
+       fun (u v w : ElementsObj1 C P) (g : ElementsHom1 C P v w) (f : ElementsHom1 C P u v) =>
+        elementsHom_ext C Q hSetQ
+          (u.fst, H.fst u.fst u.snd)
+          (w.fst, H.fst w.fst w.snd)
+          (cComp C u.fst v.fst w.fst g.fst f.fst, H.snd u w (elementsComp1 C P u v w g f))
+          (elementsComp1 C Q
+            (u.fst, H.fst u.fst u.snd)
+            (v.fst, H.fst v.fst v.snd)
+            (w.fst, H.fst w.fst w.snd)
+            (g.fst, H.snd v w g)
+            (f.fst, H.snd u v f))
+          rfl)))
+
+def unstraightenMor
+    (C : Cat1)
+    (P Q : Copresheaf C)
+    (alpha : CopshHom C P Q) :
+    OverElementsFunctor1 C P Q :=
+  (alpha.fst,
+    fun (u v : ElementsObj1 C P) (m : ElementsHom1 C P u v) =>
+      calc
+        Q.snd.fst u.fst v.fst m.fst (alpha.fst u.fst u.snd)
+          = alpha.fst v.fst (P.snd.fst u.fst v.fst m.fst u.snd) :=
+            Eq.symm (alpha.snd u.fst v.fst m.fst u.snd)
+        _ = alpha.fst v.fst v.snd :=
+            congrArg (alpha.fst v.fst) m.snd)
+
+def straightenMor
+    (C : Cat1)
+    (P Q : Copresheaf C)
+    (H : OverElementsFunctor1 C P Q) :
+    CopshHom C P Q :=
+  (H.fst,
+    fun (X Y : cObj C) (f : cHom C X Y) (x : P.fst X) =>
+      Eq.symm (H.snd (X, x) (Y, P.snd.fst X Y f x) (f, rfl)))
+
+/-- **Straightening–Unstraightening Equivalence (`straighten_unstraighten_hom_equiv`, `0` axioms)**:
+    Natural transformations `CopshHom C P Q` correspond bijectively via constructive `≃`
+    to fibered functors `OverElementsFunctor1 C P Q` between Grothendieck categories `∫_C P -> ∫_C Q`! -/
+@[cisinski "7.7", stacks "02XJ", mathlib "CategoryTheory.Grothendieck", vol0 "chapter-16", tag "EN_CT_D2_03" "Straightening-Unstraightening Hom Equivalence"]
+def straighten_unstraighten_hom_equiv
+    (C : Cat1)
+    (P Q : Copresheaf C)
+    (hSetQ : forall (X : cObj C), IsSetGrpd (Q.fst X)) :
+    CopshHom C P Q ≃ OverElementsFunctor1 C P Q :=
+  (unstraightenMor C P Q,
+    (straightenMor C P Q,
+      (fun (alpha : CopshHom C P Q) =>
+        copshHom_ext C P Q hSetQ (straightenMor C P Q (unstraightenMor C P Q alpha)) alpha (fun _ _ => rfl),
+       fun (H : OverElementsFunctor1 C P Q) =>
+        overElementsFunctor_ext C P Q hSetQ (unstraightenMor C P Q (straightenMor C P Q H)) H (fun _ _ => rfl))))
+
+/-- Fiber recovery over `X : cObj C`: `FiberAt1 C P X := { u : ∫_C P | u.fst = X } ≃ P(X)` (`0` axioms). -/
+def ElementsFiberAt1 (C : Cat1) (P : Copresheaf C) (X : cObj C) : Type :=
+  Sigma (u : ElementsObj1 C P), u.fst = X
+
+theorem straighten_fiber_left_inv
+    (C : Cat1)
+    (hSetObjC : IsSetGrpd (cObj C))
+    (P : Copresheaf C)
+    (X : cObj C)
+    (w : ElementsFiberAt1 C P X) :
+    (((X, Eq.ndrec (cObj C) w.fst.fst (fun (Y : cObj C) => P.fst Y) w.fst.snd X w.snd), rfl) :
+      ElementsFiberAt1 C P X) = w :=
+  sigma_prop_ext
+    (ElementsObj1 C P)
+    (fun (u : ElementsObj1 C P) => u.fst = X)
+    (fun (u : ElementsObj1 C P) => hSetObjC u.fst X)
+    ((X, Eq.ndrec (cObj C) w.fst.fst (fun (Y : cObj C) => P.fst Y) w.fst.snd X w.snd), rfl)
+    w
+    (Eq.rec
+      (cObj C)
+      w.fst.fst
+      (fun (Y : cObj C) (p : w.fst.fst = Y) =>
+        ((Y, Eq.ndrec (cObj C) w.fst.fst (fun (Z : cObj C) => P.fst Z) w.fst.snd Y p) : ElementsObj1 C P) = w.fst)
+      rfl
+      X
+      w.snd)
+
+@[cisinski "7.7", vol0 "chapter-16"]
+def straighten_unstraighten_fiber_equiv
+    (C : Cat1)
+    (hSetObjC : IsSetGrpd (cObj C))
+    (P : Copresheaf C)
+    (X : cObj C) :
+    ElementsFiberAt1 C P X ≃ P.fst X :=
+  (fun (w : ElementsFiberAt1 C P X) =>
+    Eq.ndrec (cObj C) w.fst.fst (fun (Y : cObj C) => P.fst Y) w.fst.snd X w.snd,
+    (fun (x : P.fst X) => ((X, x), rfl),
+      (straighten_fiber_left_inv C hSetObjC P X,
+       fun (_ : P.fst X) => rfl)))
+
+-- ============================================================================
+-- 4. Dependent Family Base-Change Triple `Σ_u ⊣ u^* ⊣ Π_u` & Beck–Chevalley
+--    (`DEPENDENT-ADJUNCTIONS`, `@[vol0 "chapter-16"]`, `@[vol0 "chapter-30"]`)
+-- ============================================================================
+
+def FamHom (I : Type) (P Q : I -> Type) : Type :=
+  forall (i : I), P i -> Q i
+
+/-- Pullback / base-change `u^* Q (a) := Q (u a)`. -/
+def depPullbackFam (A B : Type) (u : A -> B) (Q : B -> Type) (a : A) : Type :=
+  Q (u a)
+
+/-- Dependent sum left adjoint `Σ_u P (b) := Σ (a : A), (u a = b) × P a`. -/
+def depSigmaFam (A B : Type) (u : A -> B) (P : A -> Type) (b : B) : Type :=
+  Sigma (a : A), Prod (u a = b) (P a)
+
+/-- Dependent product right adjoint `Π_u R (b) := ∀ (a : A), (u a = b) -> R a`. -/
+def depPiFam (A B : Type) (u : A -> B) (R : A -> Type) (b : B) : Type :=
+  forall (a : A), (u a = b) -> R a
+
+/-- Base-arrow functoriality `(v ∘ u)^* = u^* ∘ v^*` (`0` axioms). -/
+theorem depPullback_comp_eq
+    (A B C : Type)
+    (u : A -> B)
+    (v : B -> C)
+    (R : C -> Type) :
+    depPullbackFam A C (fun (a : A) => v (u a)) R =
+      depPullbackFam A B u (depPullbackFam B C v R) :=
+  rfl
+
+theorem dep_sigma_adj_left_inv
+    (A B : Type)
+    (u : A -> B)
+    (P : A -> Type)
+    (Q : B -> Type)
+    (phi : FamHom B (depSigmaFam A B u P) Q) :
+    (fun (b : B) (w : depSigmaFam A B u P b) =>
+      Eq.ndrec B (u w.fst) Q (phi (u w.fst) (w.fst, (rfl, w.snd.snd))) b w.snd.fst) = phi := by
+  ext b w
+  exact
+    Eq.rec
+      B
+      (u w.fst)
+      (fun (b0 : B) (p : u w.fst = b0) =>
+        Eq.ndrec B (u w.fst) Q (phi (u w.fst) (w.fst, (rfl, w.snd.snd))) b0 p = phi b0 (w.fst, (p, w.snd.snd)))
+      rfl
+      b
+      w.snd.fst
+
+/-- **Dependent Left Adjoint `Σ_u ⊣ u^*` (`dep_sigma_pullback_adj_equiv`, `0` axioms)**,
+    promoting Volume 0's `DEPENDENT-ADJUNCTIONS`! -/
+@[stacks "0037", mathlib "CategoryTheory.Limits.Shapes.Pullbacks", vol0 "chapter-16", vol0 "chapter-30", tag "EN_CT_D2_04" "Dependent Base-Change Triple Σ_u ⊣ u^* ⊣ Π_u"]
+def dep_sigma_pullback_adj_equiv
+    (A B : Type)
+    (u : A -> B)
+    (P : A -> Type)
+    (Q : B -> Type) :
+    FamHom B (depSigmaFam A B u P) Q ≃ FamHom A P (depPullbackFam A B u Q) :=
+  (fun (phi : FamHom B (depSigmaFam A B u P) Q) (a : A) (x : P a) =>
+    phi (u a) (a, (rfl, x)),
+    (fun (psi : FamHom A P (depPullbackFam A B u Q)) (b : B) (w : depSigmaFam A B u P b) =>
+      Eq.ndrec B (u w.fst) Q (psi w.fst w.snd.snd) b w.snd.fst,
+      (dep_sigma_adj_left_inv A B u P Q,
+       fun (_ : FamHom A P (depPullbackFam A B u Q)) => rfl)))
+
+theorem dep_pi_adj_right_inv
+    (A B : Type)
+    (u : A -> B)
+    (Q : B -> Type)
+    (R : A -> Type)
+    (phi : FamHom B Q (depPiFam A B u R)) :
+    (fun (b : B) (q : Q b) (a : A) (p : u a = b) =>
+      phi (u a) (Eq.ndrec B b Q q (u a) (Eq.symm p)) a rfl) = phi := by
+  ext b q a p
+  exact
+    Eq.rec
+      B
+      (u a)
+      (fun (b0 : B) (p0 : u a = b0) =>
+        forall (q0 : Q b0),
+          phi (u a) (Eq.ndrec B b0 Q q0 (u a) (Eq.symm p0)) a rfl = phi b0 q0 a p0)
+      (fun (_ : Q (u a)) => rfl)
+      b
+      p
+      q
+
+/-- **Dependent Right Adjoint `u^* ⊣ Π_u` (`dep_pullback_pi_adj_equiv`, `0` axioms)**! -/
+@[stacks "0037", vol0 "chapter-16", vol0 "chapter-30"]
+def dep_pullback_pi_adj_equiv
+    (A B : Type)
+    (u : A -> B)
+    (Q : B -> Type)
+    (R : A -> Type) :
+    FamHom A (depPullbackFam A B u Q) R ≃ FamHom B Q (depPiFam A B u R) :=
+  (fun (psi : FamHom A (depPullbackFam A B u Q) R) (b : B) (q : Q b) (a : A) (p : u a = b) =>
+    psi a (Eq.ndrec B b Q q (u a) (Eq.symm p)),
+    (fun (phi : FamHom B Q (depPiFam A B u R)) (a : A) (q : Q (u a)) =>
+      phi (u a) q a rfl,
+      (fun (_ : FamHom A (depPullbackFam A B u Q) R) => rfl,
+       dep_pi_adj_right_inv A B u Q R)))
+
+/-- Standard homotopy/set pullback `PullbackType A C B f g := Σ (a : A) (c : C), f a = g c`. -/
+def PullbackType (A C B : Type) (f : A -> B) (g : C -> B) : Type :=
+  Sigma (a : A), Sigma (c : C), f a = g c
+
+def pbFst (A C B : Type) (f : A -> B) (g : C -> B) (w : PullbackType A C B f g) : A := w.fst
+def pbSnd (A C B : Type) (f : A -> B) (g : C -> B) (w : PullbackType A C B f g) : C := w.snd.fst
+
+theorem dep_beck_chevalley_left_inv
+    (A C B : Type)
+    (hSetC : IsSetGrpd C)
+    (f : A -> B)
+    (g : C -> B)
+    (X : A -> Type)
+    (c : C)
+    (u : depSigmaFam (PullbackType A C B f g) C (pbSnd A C B f g) (depPullbackFam (PullbackType A C B f g) A (pbFst A C B f g) X) c) :
+    (((u.fst.fst, (c, pathTrans B (f u.fst.fst) (g u.fst.snd.fst) (g c) u.fst.snd.snd (congrArg g u.snd.fst))),
+      (rfl, u.snd.snd)) :
+        depSigmaFam (PullbackType A C B f g) C (pbSnd A C B f g) (depPullbackFam (PullbackType A C B f g) A (pbFst A C B f g) X) c) = u :=
+  Eq.rec
+    C
+    u.fst.snd.fst
+    (fun (c0 : C) (pc : u.fst.snd.fst = c0) =>
+      forall (x : X u.fst.fst),
+        (((u.fst.fst, (c0, pathTrans B (f u.fst.fst) (g u.fst.snd.fst) (g c0) u.fst.snd.snd (congrArg g pc))),
+          (rfl, x)) :
+            depSigmaFam (PullbackType A C B f g) C (pbSnd A C B f g) (depPullbackFam (PullbackType A C B f g) A (pbFst A C B f g) X) c0) =
+        ((u.fst.fst, (u.fst.snd.fst, u.fst.snd.snd)), (pc, x)))
+    (fun (_ : X u.fst.fst) =>
+      let _ := hSetC
+      rfl)
+    c
+    u.snd.fst
+    u.snd.snd
+
+/-- **Exact Beck–Chevalley Base-Change Isomorphism (`dep_beck_chevalley_sigma_equiv`, `0` axioms)**:
+    For any pullback square `pbFst : P -> A`, `pbSnd : P -> C` of `f : A -> B` and `g : C -> B`,
+    `Σ_{pbSnd} (pbFst^* X) (c) ≃ g^* (Σ_f X) (c)` pointwise in `c : C`! -/
+@[stacks "09V6", cisinski "6.4", vol0 "chapter-16", vol0 "chapter-30", tag "EN_CT_D2_05" "Dependent Beck-Chevalley Isomorphism Σ_{p2}(p1^* X) ≃ g^*(Σ_f X)"]
+def dep_beck_chevalley_sigma_equiv
+    (A C B : Type)
+    (hSetC : IsSetGrpd C)
+    (f : A -> B)
+    (g : C -> B)
+    (X : A -> Type)
+    (c : C) :
+    depSigmaFam (PullbackType A C B f g) C (pbSnd A C B f g) (depPullbackFam (PullbackType A C B f g) A (pbFst A C B f g) X) c ≃
+      depPullbackFam C B g (depSigmaFam A B f X) c :=
+  (fun u =>
+    (u.fst.fst,
+      (pathTrans B (f u.fst.fst) (g u.fst.snd.fst) (g c) u.fst.snd.snd (congrArg g u.snd.fst),
+       u.snd.snd)),
+    (fun v =>
+      ((v.fst, (c, v.snd.fst)), (rfl, v.snd.snd)),
+      (dep_beck_chevalley_left_inv A C B hSetC f g X c,
+       fun (_ : depPullbackFam C B g (depSigmaFam A B f X) c) => rfl)))
+
+-- ============================================================================
+-- 5. Descent Data & Effective Descent Along Split Surjective Covers
+--    (`@[stacks "0238"]`, `@[vol0 "chapter-19"]`)
+-- ============================================================================
+
+/-- Gluing operator family `phi : ∀ u1 u2, (π u1 = π u2) -> E u1 -> E u2` over a cover `π : U -> X`. -/
+def GluingOperator1 (U X : Type) (pi : U -> X) (E : U -> Type) : Type :=
+  forall (u1 u2 : U), (pi u1 = pi u2) -> E u1 -> E u2
+
+/-- **Triple-Overlap Descent Cocycle Law (`SatisfiesDescentCocycle1`, `@[stacks "0238"]`)**:
+    `φ_{u2,u3}(p23) ∘ φ_{u1,u2}(p12) = φ_{u1,u3}(p12 ∙ p23)` on all triple overlaps! -/
+@[stacks "0238", vol0 "chapter-19", tag "EN_CT_D2_06" "Descent Cocycle and Effective Split Descent"]
+def SatisfiesDescentCocycle1
+    (U X : Type)
+    (pi : U -> X)
+    (E : U -> Type)
+    (phi : GluingOperator1 U X pi E) :
+    Type :=
+  forall (u1 u2 u3 : U) (p12 : pi u1 = pi u2) (p23 : pi u2 = pi u3) (e : E u1),
+    phi u2 u3 p23 (phi u1 u2 p12 e) =
+      phi u1 u3 (pathTrans X (pi u1) (pi u2) (pi u3) p12 p23) e
+
+/-- Normalized descent datum `(E, φ, id-normalization, cocycle)` over `π : U -> X`. -/
+structure DescentDatum1 (U X : Type) (pi : U -> X) where
+  fiber : U -> Type
+  glue : GluingOperator1 U X pi fiber
+  glueId : forall (u : U) (e : fiber u), glue u u rfl e = e
+  cocycle : SatisfiesDescentCocycle1 U X pi fiber glue
+
+/-- Canonical pullback descent datum `canonicalDescentDatum U X pi F` of any base family `F : X -> Type`. -/
+def canonicalGluing (U X : Type) (pi : U -> X) (F : X -> Type) :
+    GluingOperator1 U X pi (fun (u : U) => F (pi u)) :=
+  fun u1 u2 p12 e => Eq.ndrec X (pi u1) F e (pi u2) p12
+
+theorem canonicalGluing_cocycle
+    (U X : Type)
+    (pi : U -> X)
+    (F : X -> Type) :
+    SatisfiesDescentCocycle1 U X pi (fun (u : U) => F (pi u)) (canonicalGluing U X pi F) :=
+  fun u1 u2 u3 p12 p23 e =>
+    Eq.rec
+      X
+      (pi u2)
+      (fun (x3 : X) (q23 : pi u2 = x3) =>
+        Eq.ndrec X (pi u2) F (Eq.ndrec X (pi u1) F e (pi u2) p12) x3 q23 =
+          Eq.ndrec X (pi u1) F e x3 (pathTrans X (pi u1) (pi u2) x3 p12 q23))
+      rfl
+      (pi u3)
+      p23
+
+def canonicalDescentDatum (U X : Type) (pi : U -> X) (F : X -> Type) : DescentDatum1 U X pi :=
+  @DescentDatum1.mk U X pi
+    (fun (u : U) => F (pi u))
+    (canonicalGluing U X pi F)
+    (fun (_ : U) (_ : _) => rfl)
+    (canonicalGluing_cocycle U X pi F)
+
+/-- **Effective Descent Along Split Covers (`effective_descent_trivialization_equiv`, `0` axioms)**:
+    For any cover `π : U -> X` over a 0-type `X` (`IsSetGrpd X`) admitting a section `σ : X -> U`
+    with `∀ x, π(σ(x)) = x`, every `DescentDatum1 U X pi` descends to the global base family
+    `DescendedFam(x) := E(σ(x))` with canonical local equivalence `E(u) ≃ DescendedFam(π(u))`! -/
+@[stacks "0238", vol0 "chapter-19"]
+def effective_descent_trivialization_equiv
+    (U X : Type)
+    (hSetX : IsSetGrpd X)
+    (pi : U -> X)
+    (sec : X -> U)
+    (hSec : forall (x : X), pi (sec x) = x)
+    (D : DescentDatum1 U X pi)
+    (u : U) :
+    (@DescentDatum1.fiber U X pi D u) ≃ (@DescentDatum1.fiber U X pi D (sec (pi u))) :=
+  let E := @DescentDatum1.fiber U X pi D
+  let phi := @DescentDatum1.glue U X pi D
+  let gId := @DescentDatum1.glueId U X pi D
+  let coc := @DescentDatum1.cocycle U X pi D
+  let su : U := sec (pi u)
+  let pFwd : pi u = pi su := Eq.symm (hSec (pi u))
+  let pBwd : pi su = pi u := hSec (pi u)
+  (phi u su pFwd,
+    (phi su u pBwd,
+      (fun (e : E u) =>
+        calc
+          phi su u pBwd (phi u su pFwd e)
+            = phi u u (pathTrans X (pi u) (pi su) (pi u) pFwd pBwd) e :=
+              coc u su u pFwd pBwd e
+          _ = phi u u rfl e :=
+              congrArg (fun (q : pi u = pi u) => phi u u q e)
+                (hSetX (pi u) (pi u) (pathTrans X (pi u) (pi su) (pi u) pFwd pBwd) rfl)
+          _ = e := gId u e,
+       fun (e' : E su) =>
+        calc
+          phi u su pFwd (phi su u pBwd e')
+            = phi su su (pathTrans X (pi su) (pi u) (pi su) pBwd pFwd) e' :=
+              coc su u su pBwd pFwd e'
+          _ = phi su su rfl e' :=
+              congrArg (fun (q : pi su = pi su) => phi su su q e')
+                (hSetX (pi su) (pi su) (pathTrans X (pi su) (pi u) (pi su) pBwd pFwd) rfl)
+          _ = e' := gId su e')))
+
+-- ============================================================================
+-- 6. Mandatory Negative & Non-Collapse Controls (`NC-16a` Part 2)
+-- ============================================================================
+
+def BaseUnitCat1 : Cat1 :=
+  (Unit,
+    (fun (_ _ : Unit) => Unit,
+      (fun (_ : Unit) => (),
+        (fun (_ _ _ : Unit) (_ _ : Unit) => (),
+          (fun (_ _ : Unit) (_ : Unit) => rfl,
+            (fun (_ _ : Unit) (_ : Unit) => rfl,
+              fun (_ _ _ _ : Unit) (_ _ _ : Unit) => rfl))))))
+
+/-- **`NC-16a` (Part 2a — Non-Invertible Fiber Morphism Refutes `IsCoCartesianMorphism1`)**:
+    In the trivial Grothendieck bundle `π₁ : BaseUnitCat1 × WalkingArrowPosetCat -> BaseUnitCat1`
+    with poset fiber `0 ≤ 1` (`false -> true`), the non-invertible vertical morphism
+    `u01 : ((), false) -> ((), true)` is **NOT** coCartesian (`IsCoCartesianMorphism1 ... -> Empty`)! -/
+@[cisinski "5.6", stacks "02XJ", vol0 "chapter-16", tag "EN_NC16A_NON_COCARTESIAN" "NC-16a Non-Invertible Fiber Arrow Refutes CoCartesianity"]
+theorem nonIsoFiberArrow_not_coCartesian :
+    IsCoCartesianMorphism1
+      (ProdCat1 BaseUnitCat1 WalkingArrowPosetCat)
+      BaseUnitCat1
+      (pi1Functor1 BaseUnitCat1 WalkingArrowPosetCat)
+      ((), false)
+      ((), true)
+      ((), ()) ->
+    Empty :=
+  fun hCoCart =>
+    let E := ProdCat1 BaseUnitCat1 WalkingArrowPosetCat
+    let liftPack :=
+      hCoCart
+        ((), false)
+        (cId E ((), false))
+        ()
+        rfl
+    liftPack.fst.fst.snd
+
+/-- Twisted Bool gluing operator `twistedBoolGlue` over `π : Bool -> Unit` (`φ_{u1,u2}(b) := ¬b`). -/
+def twistedBoolGlue : GluingOperator1 Bool Unit (fun (_ : Bool) => ()) (fun (_ : Bool) => Bool) :=
+  fun (_ _ : Bool) (_ : () = ()) (b : Bool) => boolNotEndo b
+
+/-- **`NC-16a` (Part 2b — Twisted Gluing Violating Triple-Overlap Cocycle Refuted)**:
+    Setting `φ_{u1,u2} := ¬` satisfies `φ ∘ φ = id ≠ φ` on triple overlaps (`false != true -> Empty`),
+    refuting `SatisfiesDescentCocycle1`! -/
+@[stacks "0238", vol0 "chapter-19", tag "EN_NC16A_BROKEN_COCYCLE" "NC-16a Twisted Bool Gluing Refutes Descent Cocycle"]
+theorem twistedBoolGlue_fails_descent_cocycle :
+    SatisfiesDescentCocycle1
+      Bool
+      Unit
+      (fun (_ : Bool) => ())
+      (fun (_ : Bool) => Bool)
+      twistedBoolGlue ->
+    Empty := by
+  intro hCoc
+  have hFalseEqTrue : false = true := hCoc false true false rfl rfl false
+  contradiction
+
+end CategoryTheory

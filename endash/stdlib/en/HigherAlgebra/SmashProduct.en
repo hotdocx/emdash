@@ -1,0 +1,100 @@
+-- `HigherAlgebra.SmashProduct` (Phase B5 — `0` Axioms)
+-- Pointed Wedge `X_* ∨ Y_*`, Smash Product `X_* ∧ Y_*`, `Σ_* X_* ≃_* S^1_* ∧ X_*`,
+-- Smash–Mapping Adjunction, & LCF-Certified Multiplicative Graded `Ext` Algebras (`by cas_ext_mul`).
+
+import Cat.SpectralSeq
+
+namespace HigherAlgebra
+
+-- ============================================================================
+-- 1. Pointed Wedge, Smash Product, & Suspension–Smash Bridge (`0` Axioms)
+-- ============================================================================
+
+@[vol1 "chapter-1" "Pointed Wedge Coproduct Universal Property"]
+def wedgeUniversal (Xpt : Smash.PointedGrpd) (Ypt : Smash.PointedGrpd) (Zpt : Smash.PointedGrpd)
+  : Smash.TypeEquiv
+      (Smash.PointedMap (Smash.WedgePointed Xpt Ypt) Zpt)
+      (Prod (Smash.PointedMap Xpt Zpt) (Smash.PointedMap Ypt Zpt))
+  := Smash.wedge_universal_equiv Xpt Ypt Zpt
+
+@[ha "4.8.2.11" "Pointed Smash-Mapping Space Adjunction"]
+@[kerodon "01B2" "Smash Product and Pointed Mapping Space Adjunction"]
+@[vol1 "chapter-1" "Smash-Mapping Adjunction"]
+def smashMapAdjunction (Xpt : Smash.PointedGrpd) (Ypt : Smash.PointedGrpd) (Zpt : Smash.PointedGrpd)
+  : Smash.TypeEquiv
+      (Smash.PointedMap (Smash.SmashPointed Xpt Ypt) Zpt)
+      (Smash.PointedMap Xpt (Smash.PointedMapSpace Ypt Zpt))
+  := Smash.smash_map_adj_equiv Xpt Ypt Zpt
+
+@[vol1 "chapter-1" "Pointed 0-Sphere Smash Unit S^0 ∧ X ≃_* X"]
+def s0SmashUnit (Xpt : Smash.PointedGrpd)
+  : Smash.PointedEquiv (Smash.SmashPointed Smash.S0Pointed Xpt) Xpt
+  := Smash.s0_smash_unit_equiv Xpt
+
+@[vol1 "chapter-1" "Smash Product Symmetry X ∧ Y ≃_* Y ∧ X"]
+def smashSymmetry (Xpt : Smash.PointedGrpd) (Ypt : Smash.PointedGrpd)
+  : Smash.PointedEquiv (Smash.SmashPointed Xpt Ypt) (Smash.SmashPointed Ypt Xpt)
+  := Smash.smash_comm_equiv Xpt Ypt
+
+@[ha "1.4.2.5" "Suspension Equivalence Σ_* X ≃_* S^1 ∧ X"]
+@[vol1 "chapter-1" "Suspension as Smash with Pointed Circle"]
+def suspEquivCircleSmash (Xpt : Smash.PointedGrpd)
+  : Smash.PointedEquiv (Spectra.SuspPointed Xpt) (Smash.SmashPointed Smash.PointedCircle Xpt)
+  := Smash.susp_equiv_circle_smash Xpt
+
+@[vol1 "chapter-1" "NC-14b Unpointed Product vs Smash Basepoint Non-Collapse"]
+theorem s0_prod_not_equiv_s0_smash
+  : Smash.TypeEquiv (Prod Bool Bool) (Smash.Smash Smash.S0Pointed Smash.S0Pointed) -> Empty
+  := Smash.s0_prod_not_equiv_s0_smash
+
+-- ============================================================================
+-- 2. Multiplicative Graded `Ext` Yoneda-Product Algebras via `by cas_ext_mul`
+-- ============================================================================
+
+-- Benchmark 1: Dual numbers `R = F_2[x]/(x^2)` (`modX2 = true`):
+-- Resolution `... --(x)--> R --(x)--> R -> F_2`, generator `v = [[1]] in Ext^1_R(F_2, F_2)`
+-- satisfies `v ⌣ v != 0 in Ext^2_R(F_2, F_2)` (`Ext^*_R(F_2, F_2) ≅ F_2[v]` polynomial!).
+
+def dualD : ExtAlg.Mat := [[ExtAlg.x]]
+def dualGenV : ExtAlg.Mat := [[ExtAlg.one]]
+
+@[ha "1.1.2.15" "Multiplicative Graded Ext Yoneda Product Algebra"]
+@[vol1 "chapter-5" "Polynomial Graded Ext Algebra over Dual Numbers F_2[x]/(x^2)"]
+theorem f2_dual_yoneda_v_sq_nonzero
+  : ExtAlg.YonedaNonzeroCert true 1 1 1 dualD dualD dualGenV dualGenV := by
+  cas_ext_mul
+
+-- Benchmark 2: Bivariate Koszul polynomial algebra `R = F_2[x, y]` (`modX2 = false`):
+-- Koszul resolution `0 -> R --([y; x])--> R^2 --([x, y])--> R -> F_2`,
+-- generators `e_1 = [[1, 0]]` and `e_2 = [[0, 1]]` in `Ext^1_R(F_2, F_2)` satisfy
+-- `e_1 ⌣ e_1 = 0`, `e_2 ⌣ e_2 = 0`, and `e_1 ⌣ e_2 != 0`, `e_2 ⌣ e_1 != 0`
+-- (`Ext^*_R(F_2, F_2) ≅ Λ_{F_2}(e_1, e_2)` exterior!).
+
+def koszulD1 : ExtAlg.Mat := [[ExtAlg.x, ExtAlg.y]]
+def koszulD2 : ExtAlg.Mat := [[ExtAlg.y], [ExtAlg.x]]
+def koszulE1 : ExtAlg.Mat := [[ExtAlg.one, ExtAlg.zero]]
+def koszulE2 : ExtAlg.Mat := [[ExtAlg.zero, ExtAlg.one]]
+
+@[kerodon "017P" "Koszul Exterior Yoneda Ext Algebra"]
+@[vol1 "chapter-5" "Exterior Graded Ext Algebra over Koszul F_2[x, y] (e_1^2 = 0)"]
+theorem koszul_f2xy_yoneda_e1_sq_zero
+  : ExtAlg.YonedaZeroCert false 1 2 1 koszulD1 koszulD2 koszulE1 koszulE1 := by
+  cas_ext_mul
+
+@[vol1 "chapter-5" "Exterior Graded Ext Algebra over Koszul F_2[x, y] (e_2^2 = 0)"]
+theorem koszul_f2xy_yoneda_e2_sq_zero
+  : ExtAlg.YonedaZeroCert false 1 2 1 koszulD1 koszulD2 koszulE2 koszulE2 := by
+  cas_ext_mul
+
+@[ha "1.1.2.15" "Non-Vanishing Koszul Cup Product e_1 ⌣ e_2 != 0"]
+@[kerodon "017P" "Koszul Exterior Generator Cup Product"]
+@[vol1 "chapter-5" "Exterior Graded Ext Algebra over Koszul F_2[x, y] (e_1 ⌣ e_2 != 0)"]
+theorem koszul_f2xy_yoneda_e1_e2_nonzero
+  : ExtAlg.YonedaNonzeroCert false 1 2 1 koszulD1 koszulD2 koszulE2 koszulE1 := by
+  cas_ext_mul
+
+theorem koszul_f2xy_yoneda_e2_e1_nonzero
+  : ExtAlg.YonedaNonzeroCert false 1 2 1 koszulD1 koszulD2 koszulE1 koszulE2 := by
+  cas_ext_mul
+
+end HigherAlgebra

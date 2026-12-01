@@ -1,0 +1,964 @@
+/**
+ * Core syntax (AST) for `endash`: unified intensional MLTT (`Grpd`) +
+ * strict/Gray omega-category type theory (`StrictCat`, `GrayCat`).
+ *
+ * Variable binding uses alpha-unique immutable `VarSym` symbols paired with
+ * human-readable names, eliminating capture and De Bruijn index-shifting bugs
+ * while keeping conversion strictly semantic (via De Bruijn levels in NbE).
+ */
+import { Duality, TransfMode } from './duality';
+export type SigmaPolarity = '+' | '-';
+export interface VarSym {
+    readonly id: number;
+    readonly name: string;
+}
+export declare function freshVar(name: string): VarSym;
+export declare function ensureFreshVarAbove(maxUsedId: number): void;
+/**
+ * Polarized natural-cell syntax for `Γ ; a :^n A ⊢_cell cellBody : F[a] ~>_B G[a]`.
+ *
+ * Separating natural-cell derivations explicitly ensures that every `λ^n`
+ * transformation synthesizes a sound `.atObj` and `.laxity` by induction on its
+ * well-moded cell derivation, rejecting arbitrary unnatural pointwise arrows.
+ */
+export type NaturalCellTerm = {
+    /** Identity arrow `id_{M[a]} : M[a] ~> M[a]` on a functorial expression `M` in `a`. */
+    readonly tag: 'cell-id';
+    readonly cat: CatTerm;
+    readonly obj: Term;
+} | {
+    /** Component `eps[K[a]] : F[K[a]] ~> G[K[a]]` of an existing transformation `eps` along functorial `K[a]`. */
+    readonly tag: 'cell-tapp0';
+    readonly mode: TransfMode;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly srcFun: Term;
+    readonly dstFun: Term;
+    readonly transf: Term;
+    readonly arg: Term;
+} | {
+    /** Constant arrow `f : b0 ~> b1` independent of the natural variable `a`. */
+    readonly tag: 'cell-const';
+    readonly cat: CatTerm;
+    readonly src: Term;
+    readonly dst: Term;
+    readonly arrow: Term;
+} | {
+    /** Vertical composition `second ∘ first : F[a] ~> H[a]` through functorial middle `G[a]`. */
+    readonly tag: 'cell-vcomp';
+    readonly cat: CatTerm;
+    readonly fObj: Term;
+    readonly gObj: Term;
+    readonly hObj: Term;
+    readonly second: NaturalCellTerm;
+    readonly first: NaturalCellTerm;
+} | {
+    /** Fixed postwhiskering `H[inner] : H[F[a]] ~> H[G[a]]` by functor `H : B -> C` independent of `a`. */
+    readonly tag: 'cell-whisker-fun';
+    readonly domCat: CatTerm;
+    readonly codCat: CatTerm;
+    readonly functor: Term;
+    readonly srcObj: Term;
+    readonly dstObj: Term;
+    readonly inner: NaturalCellTerm;
+} | {
+    /** Product pairing `(left, right)` in `ProductCat(A, B)`. */
+    readonly tag: 'cell-pair';
+    readonly fstCat: CatTerm;
+    readonly sndCat: CatTerm;
+    readonly left: NaturalCellTerm;
+    readonly right: NaturalCellTerm;
+} | {
+    /**
+     * Displayed functorial abstraction `λ^f (u : E[a]). body(a, u) : E[a] ~>_{Cat_cart} D[a]`
+     * when the target category is `CatCart(level)` and `mode === 'lax'` (or `'cart'` when strict).
+     */
+    readonly tag: 'cell-funcd-lam';
+    readonly level: number;
+    readonly srcFamObj: CatTerm;
+    readonly dstFamObj: CatTerm;
+    readonly fibreVar: VarSym;
+    readonly body: DisplayedBodyTerm;
+};
+/**
+ * Displayed functor body `a :^n K ; u :^f E[a] ⊢ body : Obj(D[a])` with explicit
+ * structural laxity synthesis over base arrows `p : a0 ->_K a1`.
+ */
+export type DisplayedBodyTerm = {
+    /** Fibre identity `u : E[a]` (requires `D[a] ≡ E[a]`; strict laxity `id`). */
+    readonly tag: 'disp-var';
+} | {
+    /** Constant object `c : C` when `D = Const_K(C)` (strict laxity `id_c`). */
+    readonly tag: 'disp-const';
+    readonly targetCat: CatTerm;
+    readonly value: Term;
+} | {
+    /** Apply an existing displayed functor `FF[a][inner(a, u)]` (`FF : Functord(M, D)`). */
+    readonly tag: 'disp-app-funcd';
+    readonly baseCat: CatTerm;
+    readonly level: number;
+    readonly midFam: Term;
+    readonly dstFam: Term;
+    readonly funcd: Term;
+    readonly inner: DisplayedBodyTerm;
+} | {
+    /** Apply a fixed fibre functor `H[inner]` when `M = Const_K(B)` and `D = Const_K(C)`. */
+    readonly tag: 'disp-app-fixed-fun';
+    readonly srcCat: CatTerm;
+    readonly dstCat: CatTerm;
+    readonly functor: Term;
+    readonly inner: DisplayedBodyTerm;
+};
+/** Category-level syntax (`StrictCat` or `GrayCat`). */
+export type CatTerm = {
+    readonly tag: 'cat-var';
+    readonly sym: VarSym;
+} | {
+    readonly tag: 'cat-cart';
+    readonly level: number;
+} | {
+    readonly tag: 'cat-lax';
+    readonly level: number;
+} | {
+    readonly tag: 'grpd-cat';
+    readonly level: number;
+} | {
+    readonly tag: 'terminal-cat';
+} | {
+    readonly tag: 'product-cat';
+    readonly fst: CatTerm;
+    readonly snd: CatTerm;
+} | {
+    readonly tag: 'join-cat';
+    readonly left: CatTerm;
+    readonly right: CatTerm;
+} | {
+    readonly tag: 'dual-cat';
+    readonly dual: Duality;
+    readonly inner: CatTerm;
+} | {
+    readonly tag: 'hom-cat';
+    readonly ambient: CatTerm;
+    readonly src: Term;
+    readonly dst: Term;
+} | {
+    readonly tag: 'path-cat';
+    readonly grpd: Term;
+} | {
+    readonly tag: 'functor-cat';
+    readonly mode: TransfMode;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+} | {
+    readonly tag: 'sigma-cat';
+    readonly pol: SigmaPolarity;
+    readonly base: CatTerm;
+    readonly fam: Term;
+} | {
+    readonly tag: 'pi-cat';
+    readonly level: number;
+    readonly base: CatTerm;
+    readonly fam: Term;
+} | {
+    readonly tag: 'walking-end-cat';
+} | {
+    readonly tag: 'walking-arrow-cat';
+} | {
+    /** Category extracted by applying a `CatCart`-valued functor `E[x]` at `x : Obj(K)`. */
+    readonly tag: 'fibre-cat';
+    readonly level: number;
+    readonly base: CatTerm;
+    readonly fam: Term;
+    readonly index: Term;
+} | {
+    /** Embed any term of type `StrictCatU(u)` or `GrayCatU(u)` as a `CatTerm`. */
+    readonly tag: 'term-cat';
+    readonly term: Term;
+};
+/** Unified term & `Grpd`-type syntax. */
+export type Term = {
+    readonly tag: 'var';
+    readonly sym: VarSym;
+} | {
+    readonly tag: 'global-ref';
+    readonly name: string;
+} | {
+    readonly tag: 'grpd-u';
+    readonly level: number;
+} | {
+    readonly tag: 'strict-cat-u';
+    readonly level: number;
+} | {
+    readonly tag: 'gray-cat-u';
+    readonly level: number;
+} | {
+    readonly tag: 'cat-as-term';
+    readonly cat: CatTerm;
+} | {
+    readonly tag: 'obj-grpd';
+    readonly cat: CatTerm;
+} | {
+    readonly tag: 'empty-grpd';
+} | {
+    readonly tag: 'empty-elim';
+    readonly motiveVar: VarSym;
+    readonly motive: Term;
+    readonly scrutinee: Term;
+} | {
+    readonly tag: 'unit-grpd';
+} | {
+    readonly tag: 'tt';
+} | {
+    readonly tag: 'bool-grpd';
+} | {
+    readonly tag: 'bool-false';
+} | {
+    readonly tag: 'bool-true';
+} | {
+    readonly tag: 'bool-elim';
+    readonly motiveVar: VarSym;
+    readonly motive: Term;
+    readonly falseCase: Term;
+    readonly trueCase: Term;
+    readonly scrutinee: Term;
+} | {
+    readonly tag: 'nat-grpd';
+} | {
+    readonly tag: 'zero';
+} | {
+    readonly tag: 'succ';
+    readonly pred: Term;
+} | {
+    readonly tag: 'nat-elim';
+    readonly motiveVar: VarSym;
+    readonly motive: Term;
+    readonly zeroCase: Term;
+    readonly succNVar: VarSym;
+    readonly succIHVar: VarSym;
+    readonly succCase: Term;
+    readonly scrutinee: Term;
+} | {
+    readonly tag: 'sum-grpd';
+    readonly left: Term;
+    readonly right: Term;
+} | {
+    readonly tag: 'inl';
+    readonly leftTy: Term;
+    readonly rightTy: Term;
+    readonly val: Term;
+} | {
+    readonly tag: 'inr';
+    readonly leftTy: Term;
+    readonly rightTy: Term;
+    readonly val: Term;
+} | {
+    readonly tag: 'sum-elim';
+    readonly leftTy: Term;
+    readonly rightTy: Term;
+    readonly motiveVar: VarSym;
+    readonly motive: Term;
+    readonly inlVar: VarSym;
+    readonly inlCase: Term;
+    readonly inrVar: VarSym;
+    readonly inrCase: Term;
+    readonly scrutinee: Term;
+} | {
+    readonly tag: 'list-grpd';
+    readonly elemTy: Term;
+} | {
+    readonly tag: 'nil';
+    readonly elemTy: Term;
+} | {
+    readonly tag: 'cons';
+    readonly elemTy: Term;
+    readonly head: Term;
+    readonly tail: Term;
+} | {
+    readonly tag: 'list-elim';
+    readonly elemTy: Term;
+    readonly motiveVar: VarSym;
+    readonly motive: Term;
+    readonly nilCase: Term;
+    readonly headVar: VarSym;
+    readonly tailVar: VarSym;
+    readonly ihVar: VarSym;
+    readonly consCase: Term;
+    readonly scrutinee: Term;
+} | {
+    readonly tag: 'pi-grpd';
+    readonly sym: VarSym;
+    readonly dom: Term;
+    readonly cod: Term;
+} | {
+    readonly tag: 'lam-grpd';
+    readonly sym: VarSym;
+    readonly dom: Term;
+    readonly body: Term;
+} | {
+    readonly tag: 'app-grpd';
+    readonly fn: Term;
+    readonly arg: Term;
+} | {
+    readonly tag: 'sigma-grpd';
+    readonly sym: VarSym;
+    readonly fst: Term;
+    readonly snd: Term;
+} | {
+    readonly tag: 'pair-grpd';
+    readonly sym: VarSym;
+    readonly fstTy: Term;
+    readonly sndTy: Term;
+    readonly fst: Term;
+    readonly snd: Term;
+} | {
+    readonly tag: 'fst-grpd';
+    readonly pair: Term;
+} | {
+    readonly tag: 'snd-grpd';
+    readonly pair: Term;
+} | {
+    readonly tag: 'eq-grpd';
+    readonly ty: Term;
+    readonly lhs: Term;
+    readonly rhs: Term;
+} | {
+    readonly tag: 'refl';
+    readonly ty: Term;
+    readonly val: Term;
+} | {
+    readonly tag: 'eq-sym';
+    readonly ty: Term;
+    readonly lhs: Term;
+    readonly rhs: Term;
+    readonly path: Term;
+} | {
+    readonly tag: 'eq-trans';
+    readonly ty: Term;
+    readonly x: Term;
+    readonly y: Term;
+    readonly z: Term;
+    readonly second: Term;
+    readonly first: Term;
+} | {
+    readonly tag: 'eq-ap';
+    readonly dom: Term;
+    readonly cod: Term;
+    readonly fn: Term;
+    readonly lhs: Term;
+    readonly rhs: Term;
+    readonly path: Term;
+} | {
+    readonly tag: 'eq-j';
+    readonly ty: Term;
+    readonly base: Term;
+    readonly yVar: VarSym;
+    readonly pVar: VarSym;
+    readonly motive: Term;
+    readonly reflCase: Term;
+    readonly target: Term;
+    readonly path: Term;
+} | {
+    readonly tag: 'coe-grpd';
+    readonly level: number;
+    readonly srcTy: Term;
+    readonly dstTy: Term;
+    readonly tyPath: Term;
+    readonly val: Term;
+} | {
+    readonly tag: 'ua-grpd';
+    readonly level: number;
+    readonly lhsTy: Term;
+    readonly rhsTy: Term;
+    readonly toFn: Term;
+    readonly fromFn: Term;
+    readonly retr: Term;
+    readonly sect: Term;
+} | {
+    readonly tag: 'pi-funext';
+    readonly sym: VarSym;
+    readonly dom: Term;
+    readonly cod: Term;
+    readonly lhsFn: Term;
+    readonly rhsFn: Term;
+    readonly homotopy: Term;
+} | {
+    readonly tag: 'pi-happly';
+    readonly sym: VarSym;
+    readonly dom: Term;
+    readonly cod: Term;
+    readonly lhsFn: Term;
+    readonly rhsFn: Term;
+    readonly fnPath: Term;
+    readonly arg: Term;
+} | {
+    readonly tag: 'circle-grpd';
+} | {
+    readonly tag: 'circle-base';
+} | {
+    readonly tag: 'circle-loop';
+} | {
+    readonly tag: 'circle-is-groupoid';
+} | {
+    readonly tag: 'circle-ind';
+    readonly level: number;
+    readonly motiveVar: VarSym;
+    readonly motive: Term;
+    readonly baseCase: Term;
+    readonly loopCase: Term;
+    readonly scrutinee: Term;
+} | {
+    readonly tag: 'circle-ind-loop-beta';
+    readonly level: number;
+    readonly motiveVar: VarSym;
+    readonly motive: Term;
+    readonly baseCase: Term;
+    readonly loopCase: Term;
+} | {
+    readonly tag: 'psh-prod';
+    readonly site: CatTerm;
+    readonly fstPsh: Term;
+    readonly sndPsh: Term;
+} | {
+    readonly tag: 'psh-exp';
+    readonly site: CatTerm;
+    readonly domPsh: Term;
+    readonly codPsh: Term;
+} | {
+    readonly tag: 'sheafify-fun';
+    readonly site: CatTerm;
+    readonly cov: Term;
+    readonly psh: Term;
+} | {
+    readonly tag: 'sheaf-ret';
+    readonly site: CatTerm;
+    readonly cov: Term;
+    readonly psh: Term;
+    readonly obj: Term;
+    readonly val: Term;
+} | {
+    readonly tag: 'sheaf-glue';
+    readonly site: CatTerm;
+    readonly cov: Term;
+    readonly psh: Term;
+    readonly baseObj: Term;
+    readonly targetObj: Term;
+    readonly reindex: Term;
+    readonly sieve: Term;
+    readonly covProof: Term;
+    readonly match: Term;
+} | {
+    readonly tag: 'sheaf-is-set';
+    readonly site: CatTerm;
+    readonly cov: Term;
+    readonly psh: Term;
+    readonly obj: Term;
+} | {
+    readonly tag: 'sheaf-pullback';
+    readonly site: CatTerm;
+    readonly cov: Term;
+    readonly psh: Term;
+    readonly baseObj: Term;
+    readonly targetObj: Term;
+    readonly reindex: Term;
+    readonly sieve: Term;
+    readonly covProof: Term;
+    readonly match: Term;
+} | {
+    readonly tag: 'sheaf-silent';
+    readonly site: CatTerm;
+    readonly cov: Term;
+    readonly psh: Term;
+    readonly obj: Term;
+    readonly sieve: Term;
+    readonly covProof: Term;
+    readonly sec: Term;
+} | {
+    readonly tag: 'sheaf-rec';
+    readonly site: CatTerm;
+    readonly cov: Term;
+    readonly psh: Term;
+    readonly targetPsh: Term;
+    readonly targetIsSet: Term;
+    readonly targetIsSheaf: Term;
+    readonly baseHom: Term;
+} | {
+    readonly tag: 'id-cell';
+    readonly cat: CatTerm;
+    readonly obj: Term;
+} | {
+    readonly tag: 'comp-cell';
+    readonly cat: CatTerm;
+    readonly x: Term;
+    readonly y: Term;
+    readonly z: Term;
+    readonly second: Term;
+    readonly first: Term;
+} | {
+    readonly tag: 'postcomp-fun';
+    readonly cat: CatTerm;
+    readonly w: Term;
+    readonly x: Term;
+    readonly y: Term;
+    readonly arrow: Term;
+} | {
+    readonly tag: 'precomp-fun';
+    readonly cat: CatTerm;
+    readonly x: Term;
+    readonly y: Term;
+    readonly z: Term;
+    readonly arrow: Term;
+} | {
+    /** Simultaneous `Hom(x,y) x Hom(y,z) -> Hom(x,z)`; requires `cat : StrictCat`! */
+    readonly tag: 'comp-prod-fun';
+    readonly cat: CatTerm;
+    readonly x: Term;
+    readonly y: Term;
+    readonly z: Term;
+} | {
+    readonly tag: 'id-fun';
+    readonly cat: CatTerm;
+} | {
+    readonly tag: 'comp-fun';
+    readonly a: CatTerm;
+    readonly b: CatTerm;
+    readonly c: CatTerm;
+    readonly second: Term;
+    readonly first: Term;
+} | {
+    readonly tag: 'const-fun';
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly val: Term;
+} | {
+    readonly tag: 'lam-fun';
+    readonly sym: VarSym;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly body: Term;
+} | {
+    readonly tag: 'fapp0';
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly fun: Term;
+    readonly arg: Term;
+} | {
+    readonly tag: 'fapp1';
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly fun: Term;
+    readonly src: Term;
+    readonly dst: Term;
+} | {
+    readonly tag: 'fun-obj-map';
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly fun: Term;
+} | {
+    readonly tag: 'dual-fun';
+    readonly dual: Duality;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly fun: Term;
+} | {
+    /** Fibrewise `dual` on `fam : K -> CatCart(level)`, yielding `Dual(familyBaseShift(dual), K) -> CatCart(level)`. */
+    readonly tag: 'family-dual-fun';
+    readonly dual: Duality;
+    readonly level: number;
+    readonly base: CatTerm;
+    readonly fam: Term;
+} | {
+    readonly tag: 'op-cat-cart-fun';
+    readonly level: number;
+} | {
+    readonly tag: 'total-op-cat-fun';
+    readonly level: number;
+    readonly cartOnly: boolean;
+} | {
+    readonly tag: 'term-fun';
+    readonly dom: CatTerm;
+} | {
+    readonly tag: 'prod-pair-fun';
+    readonly dom: CatTerm;
+    readonly fstCat: CatTerm;
+    readonly sndCat: CatTerm;
+    readonly fstFun: Term;
+    readonly sndFun: Term;
+} | {
+    readonly tag: 'fst-fun';
+    readonly fstCat: CatTerm;
+    readonly sndCat: CatTerm;
+} | {
+    readonly tag: 'snd-fun';
+    readonly fstCat: CatTerm;
+    readonly sndCat: CatTerm;
+} | {
+    readonly tag: 'curry-cart-fun';
+    readonly a: CatTerm;
+    readonly b: CatTerm;
+    readonly c: CatTerm;
+    readonly fun: Term;
+} | {
+    readonly tag: 'uncurry-cart-fun';
+    readonly a: CatTerm;
+    readonly b: CatTerm;
+    readonly c: CatTerm;
+    readonly fun: Term;
+} | {
+    readonly tag: 'path-map-fun';
+    readonly domGrpd: Term;
+    readonly codGrpd: Term;
+    readonly fn: Term;
+} | {
+    readonly tag: 'core-incl-fun';
+    readonly cat: CatTerm;
+} | {
+    readonly tag: 'id-transf';
+    readonly mode: TransfMode;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly fun: Term;
+} | {
+    readonly tag: 'const-transf';
+    readonly mode: TransfMode;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly srcObj: Term;
+    readonly dstObj: Term;
+    readonly arrow: Term;
+} | {
+    readonly tag: 'forget-strict-transf';
+    readonly targetMode: 'lax' | 'oplax';
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly srcFun: Term;
+    readonly dstFun: Term;
+    readonly strictTransf: Term;
+} | {
+    readonly tag: 'prewhisker-transf';
+    readonly mode: TransfMode;
+    readonly a0: CatTerm;
+    readonly a: CatTerm;
+    readonly b: CatTerm;
+    readonly preFun: Term;
+    readonly srcFun: Term;
+    readonly dstFun: Term;
+    readonly transf: Term;
+} | {
+    readonly tag: 'postwhisker-transf';
+    readonly mode: TransfMode;
+    readonly a: CatTerm;
+    readonly b: CatTerm;
+    readonly c: CatTerm;
+    readonly postFun: Term;
+    readonly srcFun: Term;
+    readonly dstFun: Term;
+    readonly transf: Term;
+} | {
+    readonly tag: 'lam-transf';
+    readonly mode: TransfMode;
+    readonly sym: VarSym;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly srcFun: Term;
+    readonly dstFun: Term;
+    readonly cellBody: NaturalCellTerm;
+} | {
+    readonly tag: 'tapp0';
+    readonly mode: TransfMode;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly srcFun: Term;
+    readonly dstFun: Term;
+    readonly transf: Term;
+    readonly obj: Term;
+} | {
+    readonly tag: 'tapp1';
+    readonly mode: TransfMode;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly srcFun: Term;
+    readonly dstFun: Term;
+    readonly transf: Term;
+    readonly srcObj: Term;
+    readonly dstObj: Term;
+} | {
+    readonly tag: 'tlaxity';
+    readonly mode: 'lax' | 'oplax';
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly srcFun: Term;
+    readonly dstFun: Term;
+    readonly transf: Term;
+    readonly srcObj: Term;
+    readonly dstObj: Term;
+} | {
+    readonly tag: 'strict-nat-eq';
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly srcFun: Term;
+    readonly dstFun: Term;
+    readonly strictTransf: Term;
+    readonly srcObj: Term;
+    readonly dstObj: Term;
+    readonly arrow: Term;
+} | {
+    readonly tag: 'dual-transf';
+    readonly dual: Duality;
+    readonly mode: TransfMode;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly srcFun: Term;
+    readonly dstFun: Term;
+    readonly transf: Term;
+} | {
+    /** Isomorphism `Transf(lax, K, CatCart, Const(1), Const(C)) <-> Functor(K, C)`. */
+    readonly tag: 'const-sec-to-fun';
+    readonly level: number;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly sec: Term;
+} | {
+    readonly tag: 'fun-to-const-sec';
+    readonly level: number;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly fun: Term;
+} | {
+    readonly tag: 'sigma-fst-fun';
+    readonly pol: SigmaPolarity;
+    readonly level: number;
+    readonly base: CatTerm;
+    readonly fam: Term;
+} | {
+    readonly tag: 'sigma-intro-fun';
+    readonly pol: SigmaPolarity;
+    readonly level: number;
+    readonly base: CatTerm;
+    readonly fam: Term;
+    readonly baseObj: Term;
+} | {
+    readonly tag: 'sigma-transport-cell';
+    readonly level: number;
+    readonly base: CatTerm;
+    readonly fam: Term;
+    readonly srcBase: Term;
+    readonly dstBase: Term;
+    readonly baseArrow: Term;
+    readonly fibreObj: Term;
+} | {
+    readonly tag: 'sigma-map-fun';
+    readonly pol: SigmaPolarity;
+    readonly level: number;
+    readonly base: CatTerm;
+    readonly srcFam: Term;
+    readonly dstFam: Term;
+    readonly funcd: Term;
+} | {
+    /** Covariant represented family `Rep(C, x) = Hom_C(x, -) : Functor(C, CatCart(level))`; requires `C : StrictCat`! */
+    readonly tag: 'hom-rep-fun';
+    readonly level: number;
+    readonly cat: CatTerm;
+    readonly srcObj: Term;
+} | {
+    readonly tag: 'walking-base';
+} | {
+    readonly tag: 'walking-loop';
+} | {
+    readonly tag: 'walking-is-one-cat';
+} | {
+    readonly tag: 'walking-ind-funcd';
+    readonly level: number;
+    readonly srcFam: Term;
+    readonly dstFam: Term;
+    readonly baseFun: Term;
+    readonly loopCoherence: Term;
+} | {
+    readonly tag: 'walking-arrow-zero';
+} | {
+    readonly tag: 'walking-arrow-one';
+} | {
+    readonly tag: 'walking-arrow-seg';
+} | {
+    readonly tag: 'walking-arrow-is-one-cat';
+} | {
+    readonly tag: 'walking-arrow-rec';
+    readonly cod: CatTerm;
+    readonly zeroObj: Term;
+    readonly oneObj: Term;
+    readonly segCell: Term;
+} | {
+    readonly tag: 'walking-arrow-ind-transf';
+    readonly mode: 'lax' | 'oplax';
+    readonly cod: CatTerm;
+    readonly srcFun: Term;
+    readonly dstFun: Term;
+    readonly zeroCell: Term;
+    readonly oneCell: Term;
+    readonly segCell: Term;
+} | {
+    readonly tag: 'groupoidify-grpd';
+    readonly cat: CatTerm;
+} | {
+    readonly tag: 'groupoidify-pt';
+    readonly cat: CatTerm;
+    readonly obj: Term;
+} | {
+    readonly tag: 'groupoidify-unit-fun';
+    readonly cat: CatTerm;
+} | {
+    readonly tag: 'groupoidify-is-groupoid';
+    readonly cat: CatTerm;
+} | {
+    readonly tag: 'groupoidify-rec';
+    readonly cat: CatTerm;
+    readonly targetGrpd: Term;
+    readonly fun: Term;
+    readonly scrutinee: Term;
+} | {
+    readonly tag: 'groupoidify-rec-beta';
+    readonly cat: CatTerm;
+    readonly targetGrpd: Term;
+    readonly fun: Term;
+    readonly src: Term;
+    readonly dst: Term;
+    readonly arrow: Term;
+} | {
+    readonly tag: 'groupoidify-homotopy';
+    readonly cat: CatTerm;
+    readonly targetGrpd: Term;
+    readonly targetIs1Grpd: Term;
+    readonly lhsMap: Term;
+    readonly rhsMap: Term;
+    readonly ptEq: Term;
+    readonly edgeNat: Term;
+    readonly scrutinee: Term;
+} | {
+    readonly tag: 'join-inl-fun';
+    readonly left: CatTerm;
+    readonly right: CatTerm;
+} | {
+    readonly tag: 'join-inr-fun';
+    readonly left: CatTerm;
+    readonly right: CatTerm;
+} | {
+    readonly tag: 'join-elim-fun';
+    readonly left: CatTerm;
+    readonly right: CatTerm;
+    readonly cod: CatTerm;
+    readonly leftFun: Term;
+    readonly rightFun: Term;
+    readonly crossTransf: Term;
+} | {
+    readonly tag: 'join-observe-cross';
+    readonly left: CatTerm;
+    readonly right: CatTerm;
+    readonly cod: CatTerm;
+    readonly fun: Term;
+} | {
+    readonly tag: 'join-cone-1cat-transf';
+    readonly left: CatTerm;
+    readonly right: CatTerm;
+    readonly cod: CatTerm;
+    readonly codIsOneCat: Term;
+    readonly leftFun: Term;
+    readonly rightFun: Term;
+    readonly crossCell: Term;
+    readonly leftNat: Term;
+    readonly rightNat: Term;
+} | {
+    readonly tag: 'ua-id-loop';
+    readonly level: number;
+    readonly ty: Term;
+    readonly homotopy: Term;
+} | {
+    readonly tag: 'ua-id-loop-beta';
+    readonly level: number;
+    readonly ty: Term;
+    readonly homotopy: Term;
+    readonly arg: Term;
+} | {
+    readonly tag: 'pushout-grpd';
+    readonly leftTy: Term;
+    readonly rightTy: Term;
+    readonly spanTy: Term;
+    readonly leftMap: Term;
+    readonly rightMap: Term;
+} | {
+    readonly tag: 'pushout-inl';
+    readonly leftTy: Term;
+    readonly rightTy: Term;
+    readonly spanTy: Term;
+    readonly leftMap: Term;
+    readonly rightMap: Term;
+    readonly val: Term;
+} | {
+    readonly tag: 'pushout-inr';
+    readonly leftTy: Term;
+    readonly rightTy: Term;
+    readonly spanTy: Term;
+    readonly leftMap: Term;
+    readonly rightMap: Term;
+    readonly val: Term;
+} | {
+    readonly tag: 'pushout-glue';
+    readonly leftTy: Term;
+    readonly rightTy: Term;
+    readonly spanTy: Term;
+    readonly leftMap: Term;
+    readonly rightMap: Term;
+    readonly point: Term;
+} | {
+    readonly tag: 'pushout-ind';
+    readonly level: number;
+    readonly leftTy: Term;
+    readonly rightTy: Term;
+    readonly spanTy: Term;
+    readonly leftMap: Term;
+    readonly rightMap: Term;
+    readonly motiveVar: VarSym;
+    readonly motive: Term;
+    readonly inlVar: VarSym;
+    readonly inlCase: Term;
+    readonly inrVar: VarSym;
+    readonly inrCase: Term;
+    readonly glueVar: VarSym;
+    readonly glueCase: Term;
+    readonly scrutinee: Term;
+} | {
+    readonly tag: 'pushout-ind-glue-beta';
+    readonly level: number;
+    readonly leftTy: Term;
+    readonly rightTy: Term;
+    readonly spanTy: Term;
+    readonly leftMap: Term;
+    readonly rightMap: Term;
+    readonly motiveVar: VarSym;
+    readonly motive: Term;
+    readonly inlVar: VarSym;
+    readonly inlCase: Term;
+    readonly inrVar: VarSym;
+    readonly inrCase: Term;
+    readonly glueVar: VarSym;
+    readonly glueCase: Term;
+    readonly point: Term;
+} | {
+    readonly tag: 'trunc0-grpd';
+    readonly inner: Term;
+} | {
+    readonly tag: 'trunc0-in';
+    readonly inner: Term;
+    readonly val: Term;
+} | {
+    readonly tag: 'trunc0-is-set';
+    readonly inner: Term;
+} | {
+    readonly tag: 'trunc0-ind';
+    readonly level: number;
+    readonly inner: Term;
+    readonly motiveVar: VarSym;
+    readonly motive: Term;
+    readonly isSetMotive: Term;
+    readonly inVar: VarSym;
+    readonly inCase: Term;
+    readonly scrutinee: Term;
+};

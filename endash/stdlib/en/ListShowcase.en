@@ -1,0 +1,89 @@
+-- Pillar 1 Showcase: Classical Set/Groupoid Type Theory (Lean 4 Subsumption)
+-- Demonstrates Lean 4-compatible surface syntax, recursive pattern matching,
+-- @[simp] automation, structures, nominal typeclasses & instances, induction,
+-- computational reflection (`decide`), and LCF `#print axioms` verification.
+
+import Init.Data.List
+
+namespace Showcase.List
+
+/-- Duplicate every element of a list (`[a, b] ↦ [a, a, b, b]`). -/
+def stutter {α : Type} (xs : List α) : List α :=
+  match xs with
+  | [] => []
+  | x :: rest => x :: x :: stutter rest
+
+@[simp]
+theorem stutter_nil {α : Type} : stutter ([] : List α) = [] := rfl
+
+@[simp]
+theorem stutter_cons {α : Type} (x : α) (xs : List α) :
+    stutter (x :: xs) = x :: x :: stutter xs := rfl
+
+/-- `stutter` is a monoid homomorphism with respect to `++`. -/
+theorem stutter_append {α : Type} (xs ys : List α) :
+    stutter (xs ++ ys) = stutter xs ++ stutter ys := by
+  induction xs with
+  | nil => rfl
+  | cons h t ih => simp [ih]
+
+/-- Length of `stutter xs` equals `xs.length + xs.length`. -/
+theorem stutter_length {α : Type} (xs : List α) :
+    (stutter xs).length = xs.length + xs.length := by
+  induction xs with
+  | nil => rfl
+  | cons h t ih => simp [ih]
+
+/-- `stutter` commutes with `List.reverse`. -/
+theorem stutter_reverse {α : Type} (xs : List α) :
+    stutter xs.reverse = (stutter xs).reverse := by
+  induction xs with
+  | nil => rfl
+  | cons h t ih =>
+    rw [List.reverse_cons]
+    rw [stutter_append]
+    rw [ih]
+    exact Eq.symm (List.reverseAux_eq_append (stutter t) [h, h])
+
+/-- Dependent record packaging a guaranteed non-empty list. -/
+structure NonEmptyList (α : Type) where
+  head : α
+  tail : List α
+
+def NonEmptyList.toList {α : Type} (nel : NonEmptyList α) : List α :=
+  nel.head :: nel.tail
+
+theorem NonEmptyList.toList_ne_nil {α : Type} (nel : NonEmptyList α) :
+    NonEmptyList.toList nel ≠ [] := by
+  intro h
+  contradiction
+
+/-- Nominal typeclass for types equipped with a verified involutive reversal. -/
+class Reversible (C : Type) where
+  rev : C → C
+  rev_involutive : ∀ (x : C), rev (rev x) = x
+
+instance {α : Type} : Reversible (List α) where
+  rev := List.reverse
+  rev_involutive := by
+    intro xs
+    exact List.reverse_reverse xs
+
+theorem reversible_double {C : Type} [Reversible C] (x : C) :
+    Reversible.rev (Reversible.rev x) = x :=
+  Reversible.rev_involutive x
+
+/-- Ground computational reflection via `[DecidableEq (List Nat)]`. -/
+theorem stutter_sample_eq : stutter [1, 2, 3] = [1, 1, 2, 2, 3, 3] := by
+  decide
+
+theorem stutter_sample_ne : stutter [1, 2] ≠ [1, 2, 2] := by
+  decide
+
+#check @stutter_append
+#eval stutter [10, 20, 30]
+#eval Reversible.rev [1, 2, 3, 4]
+#print axioms stutter_append
+#print axioms stutter_reverse
+
+end Showcase.List

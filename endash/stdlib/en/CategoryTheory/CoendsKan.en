@@ -1,0 +1,759 @@
+-- Phase M1 (Part 2): Volume 0 Set Coequalizers & General Coends via `Pushout` + `Trunc0`
+-- (`PROF-GENERAL-COEND`), Pointwise Left & Right Kan Extensions (`Lan_K ⊣ K^* ⊣ Ran_K`,
+-- `WEIGHTED-END-KAN-SEMANTICS`, `@[stacks "05R8"]`), Set Colimits & Cofinality (`@[cisinski "8.1"]`),
+-- and `NC-15a` (Part 1b) Non-Cofinal Diagram Comma Emptiness & Colimit Failure.
+
+import CategoryTheory.YonedaFundamental
+
+namespace CategoryTheory
+
+-- ============================================================================
+-- 1. General Set Coequalizers Constructed from Kernel `Pushout` + `Trunc0` (`0` Axioms!)
+-- ============================================================================
+
+def coeqLhs (A B : Type) (f g : A -> B) (s : Sum A B) : B :=
+  match s with
+  | inl a => f a
+  | inr b => b
+
+def coeqRhs (A B : Type) (f g : A -> B) (s : Sum A B) : B :=
+  match s with
+  | inl a => g a
+  | inr b => b
+
+def CoequalizerGrpd (A B : Type) (f g : A -> B) : Type :=
+  Pushout B B (Sum A B) (coeqLhs A B f g) (coeqRhs A B f g)
+
+def CoequalizerSet (A B : Type) (f g : A -> B) : Type :=
+  Trunc0 (CoequalizerGrpd A B f g)
+
+theorem coequalizerSet_isSet (A B : Type) (f g : A -> B) :
+    IsSetGrpd (CoequalizerSet A B f g) :=
+  Trunc0.isSet (CoequalizerGrpd A B f g)
+
+def coeqProj (A B : Type) (f g : A -> B) (b : B) : CoequalizerSet A B f g :=
+  Trunc0.mk
+    (CoequalizerGrpd A B f g)
+    (Pushout.inl B B (Sum A B) (coeqLhs A B f g) (coeqRhs A B f g) b)
+
+/-- Coequalizer soundness (`coeqProj (f a) = coeqProj (g a)` with `0` axioms). -/
+theorem coeqSound (A B : Type) (f g : A -> B) (a : A) :
+    coeqProj A B f g (f a) = coeqProj A B f g (g a) :=
+  let g1 := Pushout.glue B B (Sum A B) (coeqLhs A B f g) (coeqRhs A B f g) (inl a)
+  let g2 := Eq.symm (Pushout.glue B B (Sum A B) (coeqLhs A B f g) (coeqRhs A B f g) (inr (g a)))
+  congrArg
+    (Trunc0.mk (CoequalizerGrpd A B f g))
+    (calc
+      Pushout.inl B B (Sum A B) (coeqLhs A B f g) (coeqRhs A B f g) (f a)
+        = Pushout.inr B B (Sum A B) (coeqLhs A B f g) (coeqRhs A B f g) (g a) := g1
+      _ = Pushout.inl B B (Sum A B) (coeqLhs A B f g) (coeqRhs A B f g) (g a) := g2)
+
+def CoeqFork (A B : Type) (f g : A -> B) (Z : Type) : Type :=
+  Sigma (q : B -> Z), forall (a : A), q (f a) = q (g a)
+
+theorem coeq_inr_fn_eq
+    (A B Z : Type)
+    (f g : A -> B)
+    (k : CoequalizerSet A B f g -> Z) :
+    (fun b => k (coeqProj A B f g b)) =
+      (fun b =>
+        k (Trunc0.mk (CoequalizerGrpd A B f g)
+            (Pushout.inr B B (Sum A B) (coeqLhs A B f g) (coeqRhs A B f g) b))) := by
+  ext b
+  exact
+    congrArg
+      (fun p => k (Trunc0.mk (CoequalizerGrpd A B f g) p))
+      (Pushout.glue B B (Sum A B) (coeqLhs A B f g) (coeqRhs A B f g) (inr b))
+
+theorem coeq_fork_glue
+    (A B Z : Type)
+    (f g : A -> B)
+    (q : B -> Z)
+    (hq : forall (a : A), q (f a) = q (g a))
+    (s : Sum A B) :
+    q (coeqLhs A B f g s) = q (coeqRhs A B f g s) := by
+  cases s with
+    | inl a => exact hq a
+    | inr _ => rfl
+
+/-- **Universal Property of Set Coequalizers (`coeq_set_universal_equiv`, `0` axioms)**:
+    For any `IsSetGrpd Z`, `(CoequalizerSet A B f g -> Z) ≃ CoeqFork A B f g Z`! -/
+@[stacks "0024", mathlib "CategoryTheory.Limits.Shapes.Equalizers", vol0 "chapter-16", tag "EN_CT_M1_10" "Constructive Set Coequalizer via Pushout + Trunc0"]
+def coeq_set_universal_equiv
+    (A B Z : Type)
+    (hSetZ : IsSetGrpd Z)
+    (f g : A -> B) :
+    (CoequalizerSet A B f g -> Z) ≃ CoeqFork A B f g Z :=
+  let CG := CoequalizerGrpd A B f g
+  let trEqv := Spectra.trunc0_universal_equiv CG Z hSetZ
+  let poEqv := Spectra.pushout_universal_equiv B B (Sum A B) Z (coeqLhs A B f g) (coeqRhs A B f g)
+  let toFork : (CoequalizerSet A B f g -> Z) -> CoeqFork A B f g Z :=
+    fun k =>
+      (fun b => k (coeqProj A B f g b),
+       fun a => congrArg k (coeqSound A B f g a))
+  let fromFork : CoeqFork A B f g Z -> (CoequalizerSet A B f g -> Z) :=
+    fun w =>
+      trEqv.snd.fst (poEqv.snd.fst (w.fst, (w.fst, coeq_fork_glue A B Z f g w.fst w.snd)))
+  (toFork,
+    (fromFork,
+      (fun k =>
+        let q : B -> Z := fun b => k (coeqProj A B f g b)
+        let glueFn := coeq_fork_glue A B Z f g q (fun a => congrArg k (coeqSound A B f g a))
+        let cocone0 :
+            Sigma (hA : B -> Z),
+              Sigma (hB : B -> Z),
+                forall (s : Sum A B), hA (coeqLhs A B f g s) = hB (coeqRhs A B f g s) :=
+          (q, (q, glueFn))
+        let kRound := fromFork (toFork k)
+        equiv_to_inj
+          (CoequalizerSet A B f g -> Z)
+          (CG -> Z)
+          trEqv
+          kRound
+          k
+          (equiv_to_inj
+            (CG -> Z)
+            (Sigma (hA : B -> Z), Sigma (hB : B -> Z), forall (s : Sum A B), hA (coeqLhs A B f g s) = hB (coeqRhs A B f g s))
+            poEqv
+            (trEqv.fst kRound)
+            (trEqv.fst k)
+            (calc
+              poEqv.fst (trEqv.fst kRound)
+                = poEqv.fst (poEqv.snd.fst cocone0) :=
+                  congrArg poEqv.fst (trEqv.snd.snd.snd (poEqv.snd.fst cocone0))
+              _ = cocone0 := poEqv.snd.snd.snd cocone0
+              _ = poEqv.fst (trEqv.fst k) :=
+                  congrArg
+                    (fun (tail : Sigma (hB : B -> Z), forall (s : Sum A B), q (coeqLhs A B f g s) = hB (coeqRhs A B f g s)) =>
+                      ((q, tail) : Sigma (hA : B -> Z), Sigma (hB : B -> Z), forall (s : Sum A B), hA (coeqLhs A B f g s) = hB (coeqRhs A B f g s)))
+                    (sigma_prop_ext
+                      (B -> Z)
+                      (fun hB => forall (s : Sum A B), q (coeqLhs A B f g s) = hB (coeqRhs A B f g s))
+                      (fun hB =>
+                        pi_isProp
+                          (Sum A B)
+                          (fun s => q (coeqLhs A B f g s) = hB (coeqRhs A B f g s))
+                          (fun s => hSetZ (q (coeqLhs A B f g s)) (hB (coeqRhs A B f g s))))
+                      (q, glueFn)
+                      (poEqv.fst (trEqv.fst k)).snd
+                      (coeq_inr_fn_eq A B Z f g k)))),
+       fun w =>
+        sigma_prop_ext
+          (B -> Z)
+          (fun q => forall (a : A), q (f a) = q (g a))
+          (fun q => pi_isProp A (fun a => q (f a) = q (g a)) (fun a => hSetZ (q (f a)) (q (g a))))
+          (toFork (fromFork w))
+          w
+          rfl)))
+
+-- ============================================================================
+-- 2. Ends `∫_c P(c, c)` & General Coends `∫^c P(c, c)` (`PROF-GENERAL-COEND`)
+-- ============================================================================
+
+def Bifunctor1 (C : Cat1) : Type 1 :=
+  Sigma (P : cObj C -> cObj C -> Type),
+    Prod
+      (forall (X' X Y : cObj C), cHom C X' X -> P X Y -> P X' Y)
+      (forall (X Y Y' : cObj C), cHom C Y Y' -> P X Y -> P X Y')
+
+def bfObj (C : Cat1) (B : Bifunctor1 C) : cObj C -> cObj C -> Type := B.fst
+
+def bfLeft (C : Cat1) (B : Bifunctor1 C) :
+    forall (X' X Y : cObj C), cHom C X' X -> bfObj C B X' Y -> Type :=
+  fun _ _ _ _ _ => Unit
+
+def bfActLeft (C : Cat1) (B : Bifunctor1 C) :
+    forall (X' X Y : cObj C), cHom C X' X -> bfObj C B X Y -> bfObj C B X' Y :=
+  B.snd.fst
+
+def bfActRight (C : Cat1) (B : Bifunctor1 C) :
+    forall (X Y Y' : cObj C), cHom C Y Y' -> bfObj C B X Y -> bfObj C B X Y' :=
+  B.snd.snd
+
+/-- End `∫_{c : C} P(c, c)` as dinatural family (`0` axioms). -/
+def EndSet (C : Cat1) (B : Bifunctor1 C) : Type :=
+  Sigma (fam : forall (c : cObj C), bfObj C B c c),
+    forall (c c' : cObj C) (f : cHom C c c'),
+      bfActRight C B c c c' f (fam c) = bfActLeft C B c c' c' f (fam c')
+
+def Wedge1 (C : Cat1) (B : Bifunctor1 C) (Z : Type) : Type :=
+  Sigma (leg : forall (c : cObj C), Z -> bfObj C B c c),
+    forall (c c' : cObj C) (f : cHom C c c') (z : Z),
+      bfActRight C B c c c' f (leg c z) = bfActLeft C B c c' c' f (leg c' z)
+
+theorem end_universal_left_inv
+    (C : Cat1)
+    (B : Bifunctor1 C)
+    (hSetB : forall (X Y : cObj C), IsSetGrpd (bfObj C B X Y))
+    (Z : Type)
+    (k : Z -> EndSet C B) :
+    (fun (z : Z) => ((fun (c : cObj C) => (k z).fst c, fun (c c' : cObj C) (f : cHom C c c') => (k z).snd c c' f) : EndSet C B)) = k := by
+  ext z
+  apply sigma_prop_ext
+  · intro fam p1 p2
+    ext c c' f
+    exact hSetB c c' (bfActRight C B c c c' f (fam c)) (bfActLeft C B c c' c' f (fam c'))
+      (p1 c c' f) (p2 c c' f)
+  · rfl
+
+theorem end_universal_right_inv
+    (C : Cat1)
+    (B : Bifunctor1 C)
+    (hSetB : forall (X Y : cObj C), IsSetGrpd (bfObj C B X Y))
+    (Z : Type)
+    (w : Wedge1 C B Z) :
+    ((fun (c : cObj C) (z : Z) => w.fst c z, fun (c c' : cObj C) (f : cHom C c c') (z : Z) => w.snd c c' f z) : Wedge1 C B Z) = w := by
+  apply sigma_prop_ext
+  · intro leg p1 p2
+    ext c c' f z
+    exact hSetB c c' (bfActRight C B c c c' f (leg c z)) (bfActLeft C B c c' c' f (leg c' z))
+      (p1 c c' f z) (p2 c c' f z)
+  · rfl
+
+/-- **Universal Property of Ends (`end_universal_equiv`, `0` axioms)**:
+    `(Z -> EndSet C B) ≃ Wedge1 C B Z` for any set-valued `B`! -/
+@[kerodon "0215", mathlib "CategoryTheory.Limits.Shapes.End", vol0 "chapter-16"]
+def end_universal_equiv
+    (C : Cat1)
+    (B : Bifunctor1 C)
+    (hSetB : forall (X Y : cObj C), IsSetGrpd (bfObj C B X Y))
+    (Z : Type) :
+    (Z -> EndSet C B) ≃ Wedge1 C B Z :=
+  let toWedge : (Z -> EndSet C B) -> Wedge1 C B Z :=
+    fun k =>
+      (fun c z => (k z).fst c,
+       fun c c' f z => (k z).snd c c' f)
+  let fromWedge : Wedge1 C B Z -> (Z -> EndSet C B) :=
+    fun w z =>
+      (fun c => w.fst c z,
+       fun c c' f => w.snd c c' f z)
+  (toWedge,
+    (fromWedge,
+      (end_universal_left_inv C B hSetB Z,
+       end_universal_right_inv C B hSetB Z)))
+
+/-- Cowedge `Cowedge1 C B Z` out of `B : C^op × C -> Type` into `Z`. -/
+def Cowedge1 (C : Cat1) (B : Bifunctor1 C) (Z : Type) : Type :=
+  Sigma (leg : forall (c : cObj C), bfObj C B c c -> Z),
+    forall (c c' : cObj C) (f : cHom C c c') (u : bfObj C B c' c),
+      leg c' (bfActRight C B c' c c' f u) = leg c (bfActLeft C B c c' c f u)
+
+def CoendRel (C : Cat1) (B : Bifunctor1 C) : Type :=
+  Sigma (c : cObj C), Sigma (c' : cObj C), Sigma (_ : cHom C c c'), bfObj C B c' c
+
+def CoendDiag (C : Cat1) (B : Bifunctor1 C) : Type :=
+  Sigma (c : cObj C), bfObj C B c c
+
+def coendBoundaryLeft (C : Cat1) (B : Bifunctor1 C) (r : CoendRel C B) : CoendDiag C B :=
+  (r.snd.fst, bfActRight C B r.snd.fst r.fst r.snd.fst r.snd.snd.fst r.snd.snd.snd)
+
+def coendBoundaryRight (C : Cat1) (B : Bifunctor1 C) (r : CoendRel C B) : CoendDiag C B :=
+  (r.fst, bfActLeft C B r.fst r.snd.fst r.fst r.snd.snd.fst r.snd.snd.snd)
+
+/-- **General Set Coend `CoendSet C B := ∫^{c : C} B(c, c)` (`PROF-GENERAL-COEND`, `0` axioms!)** -/
+@[kerodon "0215", mathlib "CategoryTheory.Limits.Shapes.End", vol0 "chapter-13", vol0 "chapter-16", tag "EN_CT_M1_11" "General Set Coend via Pushout + Trunc0"]
+def CoendSet (C : Cat1) (B : Bifunctor1 C) : Type :=
+  CoequalizerSet (CoendRel C B) (CoendDiag C B) (coendBoundaryLeft C B) (coendBoundaryRight C B)
+
+def coendInj (C : Cat1) (B : Bifunctor1 C) (c : cObj C) (x : bfObj C B c c) : CoendSet C B :=
+  coeqProj (CoendRel C B) (CoendDiag C B) (coendBoundaryLeft C B) (coendBoundaryRight C B) (c, x)
+
+theorem coendDinatural
+    (C : Cat1)
+    (B : Bifunctor1 C)
+    (c c' : cObj C)
+    (f : cHom C c c')
+    (u : bfObj C B c' c) :
+    coendInj C B c' (bfActRight C B c' c c' f u) = coendInj C B c (bfActLeft C B c c' c f u) :=
+  coeqSound (CoendRel C B) (CoendDiag C B) (coendBoundaryLeft C B) (coendBoundaryRight C B)
+    (c, (c', (f, u)))
+
+theorem forkEquivCowedge_left_inv
+    (C : Cat1)
+    (B : Bifunctor1 C)
+    (Z : Type)
+    (hSetZ : IsSetGrpd Z)
+    (w : CoeqFork (CoendRel C B) (CoendDiag C B) (coendBoundaryLeft C B) (coendBoundaryRight C B) Z) :
+    ((fun (d : CoendDiag C B) => w.fst (d.fst, d.snd),
+      fun (r : CoendRel C B) => w.snd (r.fst, (r.snd.fst, (r.snd.snd.fst, r.snd.snd.snd)))) :
+        CoeqFork (CoendRel C B) (CoendDiag C B) (coendBoundaryLeft C B) (coendBoundaryRight C B) Z) = w := by
+  apply sigma_prop_ext
+  · intro q p1 p2
+    ext r
+    exact hSetZ (q (coendBoundaryLeft C B r)) (q (coendBoundaryRight C B r))
+      (p1 r) (p2 r)
+  · rfl
+
+theorem forkEquivCowedge_right_inv
+    (C : Cat1)
+    (B : Bifunctor1 C)
+    (Z : Type)
+    (hSetZ : IsSetGrpd Z)
+    (cw : Cowedge1 C B Z) :
+    ((fun (c : cObj C) (x : bfObj C B c c) => cw.fst c x,
+      fun (c c' : cObj C) (f : cHom C c c') (u : bfObj C B c' c) => cw.snd c c' f u) :
+        Cowedge1 C B Z) = cw := by
+  apply sigma_prop_ext
+  · intro leg p1 p2
+    ext c c' f u
+    exact hSetZ (leg c' (bfActRight C B c' c c' f u)) (leg c (bfActLeft C B c c' c f u))
+      (p1 c c' f u) (p2 c c' f u)
+  · rfl
+
+def forkEquivCowedge
+    (C : Cat1)
+    (B : Bifunctor1 C)
+    (Z : Type)
+    (hSetZ : IsSetGrpd Z) :
+    CoeqFork (CoendRel C B) (CoendDiag C B) (coendBoundaryLeft C B) (coendBoundaryRight C B) Z ≃
+      Cowedge1 C B Z :=
+  let toCw : CoeqFork (CoendRel C B) (CoendDiag C B) (coendBoundaryLeft C B) (coendBoundaryRight C B) Z -> Cowedge1 C B Z :=
+    fun w =>
+      (fun c x => w.fst (c, x),
+       fun c c' f u => w.snd (c, (c', (f, u))))
+  let fromCw : Cowedge1 C B Z -> CoeqFork (CoendRel C B) (CoendDiag C B) (coendBoundaryLeft C B) (coendBoundaryRight C B) Z :=
+    fun cw =>
+      (fun d => cw.fst d.fst d.snd,
+       fun r => cw.snd r.fst r.snd.fst r.snd.snd.fst r.snd.snd.snd)
+  (toCw,
+    (fromCw,
+      (forkEquivCowedge_left_inv C B Z hSetZ,
+       forkEquivCowedge_right_inv C B Z hSetZ)))
+
+/-- **Universal Property of Coends (`coend_universal_equiv`, `0` axioms, `PROF-GENERAL-COEND`)**:
+    For any set `Z`, `(∫^{c : C} B(c, c) -> Z) ≃ Cowedge1 C B Z`! -/
+@[kerodon "0215", vol0 "chapter-13", vol0 "chapter-16"]
+def coend_universal_equiv
+    (C : Cat1)
+    (B : Bifunctor1 C)
+    (Z : Type)
+    (hSetZ : IsSetGrpd Z) :
+    (CoendSet C B -> Z) ≃ Cowedge1 C B Z :=
+  calc
+    (CoendSet C B -> Z)
+      ≃ CoeqFork (CoendRel C B) (CoendDiag C B) (coendBoundaryLeft C B) (coendBoundaryRight C B) Z :=
+        coeq_set_universal_equiv
+          (CoendRel C B)
+          (CoendDiag C B)
+          Z
+          hSetZ
+          (coendBoundaryLeft C B)
+          (coendBoundaryRight C B)
+    _ ≃ Cowedge1 C B Z := forkEquivCowedge C B Z hSetZ
+
+-- ============================================================================
+-- 3. Pointwise Left & Right Kan Extensions (`WEIGHTED-END-KAN-SEMANTICS`, `@[stacks "05R8"]`)
+-- ============================================================================
+
+def restrictCopsh (C D : Cat1) (K : Functor1 C D) (G : Copresheaf D) : Copresheaf C :=
+  (fun X => G.fst (fObj C D K X),
+    (fun X Y f u => G.snd.fst (fObj C D K X) (fObj C D K Y) (fMor C D K X Y f) u,
+      (fun X u =>
+        calc
+          G.snd.fst (fObj C D K X) (fObj C D K X) (fMor C D K X X (cId C X)) u
+            = G.snd.fst (fObj C D K X) (fObj C D K X) (cId D (fObj C D K X)) u :=
+              congrArg (fun k => G.snd.fst (fObj C D K X) (fObj C D K X) k u) (fId C D K X)
+          _ = u := G.snd.snd.fst (fObj C D K X) u,
+       fun X Y Z g f u =>
+        calc
+          G.snd.fst (fObj C D K X) (fObj C D K Z) (fMor C D K X Z (cComp C X Y Z g f)) u
+            = G.snd.fst (fObj C D K X) (fObj C D K Z)
+                (cComp D (fObj C D K X) (fObj C D K Y) (fObj C D K Z)
+                  (fMor C D K Y Z g) (fMor C D K X Y f)) u :=
+              congrArg (fun k => G.snd.fst (fObj C D K X) (fObj C D K Z) k u)
+                (fComp C D K X Y Z g f)
+          _ = G.snd.fst (fObj C D K Y) (fObj C D K Z) (fMor C D K Y Z g)
+                (G.snd.fst (fObj C D K X) (fObj C D K Y) (fMor C D K X Y f) u) :=
+              G.snd.snd.snd (fObj C D K X) (fObj C D K Y) (fObj C D K Z)
+                (fMor C D K Y Z g) (fMor C D K X Y f) u)))
+
+/-- Bifunctor `(X, Y) ↦ Hom_D(K X, d) × F(Y)` whose coend computes `(Lan_K F)(d)`! -/
+def lanBifunctor (C D : Cat1) (K : Functor1 C D) (F : Copresheaf C) (d : cObj D) : Bifunctor1 C :=
+  (fun X Y => Prod (cHom D (fObj C D K X) d) (F.fst Y),
+    (fun X' X Y f pair =>
+      (cComp D (fObj C D K X') (fObj C D K X) d pair.fst (fMor C D K X' X f), pair.snd),
+     fun X Y Y' f pair =>
+      (pair.fst, F.snd.fst Y Y' f pair.snd)))
+
+/-- **Pointwise Left Kan Extension Object `(LanObj C D K F d) := ∫^{c : C} Hom_D(K c, d) × F(c)`**
+    (`WEIGHTED-END-KAN-SEMANTICS`, `0` axioms!). -/
+@[cisinski "9.5", stacks "05R8", mathlib "CategoryTheory.Functor.KanExtension.Pointwise", vol0 "chapter-16", vol0 "chapter-17", tag "EN_CT_M1_12" "Pointwise Left Kan Extension via Coend"]
+def LanObj (C D : Cat1) (K : Functor1 C D) (F : Copresheaf C) (d : cObj D) : Type :=
+  CoendSet C (lanBifunctor C D K F d)
+
+def lan_pointwise_universal_equiv
+    (C D : Cat1)
+    (K : Functor1 C D)
+    (F : Copresheaf C)
+    (d : cObj D)
+    (Z : Type)
+    (hSetZ : IsSetGrpd Z) :
+    (LanObj C D K F d -> Z) ≃ Cowedge1 C (lanBifunctor C D K F d) Z :=
+  coend_universal_equiv C (lanBifunctor C D K F d) Z hSetZ
+
+/-- Induce a canonical map `LanObj C D K F d -> G.fst d` from any `β : F => K^* G` (`0` axioms)! -/
+def lanExtendAt
+    (C D : Cat1)
+    (K : Functor1 C D)
+    (F : Copresheaf C)
+    (G : Copresheaf D)
+    (hSetG : forall (d : cObj D), IsSetGrpd (G.fst d))
+    (beta : CopshHom C F (restrictCopsh C D K G))
+    (d : cObj D) :
+    LanObj C D K F d -> G.fst d :=
+  let cw : Cowedge1 C (lanBifunctor C D K F d) (G.fst d) :=
+    (fun c pair => G.snd.fst (fObj C D K c) d pair.fst (beta.fst c pair.snd),
+     fun c c' f pair =>
+      calc
+        G.snd.fst (fObj C D K c') d pair.fst (beta.fst c' (F.snd.fst c c' f pair.snd))
+          = G.snd.fst (fObj C D K c') d pair.fst
+              (G.snd.fst (fObj C D K c) (fObj C D K c') (fMor C D K c c' f) (beta.fst c pair.snd)) :=
+            congrArg (G.snd.fst (fObj C D K c') d pair.fst) (beta.snd c c' f pair.snd)
+        _ = G.snd.fst (fObj C D K c) d
+              (cComp D (fObj C D K c) (fObj C D K c') d pair.fst (fMor C D K c c' f))
+              (beta.fst c pair.snd) :=
+            Eq.symm (G.snd.snd.snd (fObj C D K c) (fObj C D K c') d pair.fst (fMor C D K c c' f)
+              (beta.fst c pair.snd)))
+  (lan_pointwise_universal_equiv C D K F d (G.fst d) (hSetG d)).snd.fst cw
+
+/-- **Left Kan Extension Unit Recovery (`lanExtend_unit_beta`, `0` axioms)**:
+    Evaluating `lanExtendAt ... beta (K c)` at `coendInj ... c (id_{K c}, x)` recovers `beta.fst c x`! -/
+theorem lanExtend_unit_beta
+    (C D : Cat1)
+    (K : Functor1 C D)
+    (F : Copresheaf C)
+    (G : Copresheaf D)
+    (hSetG : forall (d : cObj D), IsSetGrpd (G.fst d))
+    (beta : CopshHom C F (restrictCopsh C D K G))
+    (c : cObj C)
+    (x : F.fst c) :
+    lanExtendAt C D K F G hSetG beta (fObj C D K c)
+      (coendInj C (lanBifunctor C D K F (fObj C D K c)) c (cId D (fObj C D K c), x)) =
+    beta.fst c x :=
+  G.snd.snd.fst (fObj C D K c) (beta.fst c x)
+
+/-- Pointwise Right Kan Extension cone `RanCone C D K G F`: dinatural in `C` and natural in `D`. -/
+def RanCone (C D : Cat1) (K : Functor1 C D) (G : Copresheaf D) (F : Copresheaf C) : Type :=
+  Sigma (cone : forall (d : cObj D) (c : cObj C), G.fst d -> cHom D d (fObj C D K c) -> F.fst c),
+    Prod
+      (forall (d : cObj D) (c c' : cObj C) (f : cHom C c c') (y : G.fst d) (u : cHom D d (fObj C D K c)),
+        F.snd.fst c c' f (cone d c y u) =
+          cone d c' y (cComp D d (fObj C D K c) (fObj C D K c') (fMor C D K c c' f) u))
+      (forall (d d' : cObj D) (m : cHom D d d') (c : cObj C) (y : G.fst d) (u : cHom D d' (fObj C D K c)),
+        cone d' c (G.snd.fst d d' m y) u = cone d c y (cComp D d d' (fObj C D K c) u m))
+
+theorem ran_kan_cone_ext
+    (C D : Cat1)
+    (K : Functor1 C D)
+    (G : Copresheaf D)
+    (F : Copresheaf C)
+    (hSetF : forall (c : cObj C), IsSetGrpd (F.fst c))
+    (rc1 rc2 : RanCone C D K G F)
+    (hEq : forall (d : cObj D) (c : cObj C) (y : G.fst d) (u : cHom D d (fObj C D K c)),
+      rc1.fst d c y u = rc2.fst d c y u) :
+    rc1 = rc2 := by
+  apply sigma_prop_ext
+  · intro cone p1 p2
+    apply prod_eq
+    · ext d c c' f y u
+      exact hSetF c'
+        (F.snd.fst c c' f (cone d c y u))
+        (cone d c' y (cComp D d (fObj C D K c) (fObj C D K c') (fMor C D K c c' f) u))
+        (p1.fst d c c' f y u)
+        (p2.fst d c c' f y u)
+    · ext d d' m c y u
+      exact hSetF c
+        (cone d' c (G.snd.fst d d' m y) u)
+        (cone d c y (cComp D d d' (fObj C D K c) u m))
+        (p1.snd d d' m c y u)
+        (p2.snd d d' m c y u)
+  · ext d c y u
+    exact hEq d c y u
+
+/-- **Pointwise Right Kan Extension Adjunction (`ran_kan_adjunction_equiv`, `0` axioms)**:
+    `RanCone C D K G F ≃ CopshHom C (restrictCopsh C D K G) F` (`K^* G => F` <-> `G => Ran_K F`)! -/
+@[stacks "05R8", mathlib "CategoryTheory.Functor.KanExtension.Pointwise", vol0 "chapter-16", tag "EN_CT_M1_13" "Pointwise Right Kan Extension Adjunction"]
+def ran_kan_adjunction_equiv
+    (C D : Cat1)
+    (K : Functor1 C D)
+    (G : Copresheaf D)
+    (F : Copresheaf C)
+    (hSetF : forall (c : cObj C), IsSetGrpd (F.fst c)) :
+    RanCone C D K G F ≃ CopshHom C (restrictCopsh C D K G) F :=
+  let toRestr : RanCone C D K G F -> CopshHom C (restrictCopsh C D K G) F :=
+    fun rc =>
+      (fun c y => rc.fst (fObj C D K c) c y (cId D (fObj C D K c)),
+       fun c c' f y =>
+        let Kc := fObj C D K c
+        let Kc' := fObj C D K c'
+        let Kf := fMor C D K c c' f
+        calc
+          rc.fst Kc' c' (G.snd.fst Kc Kc' Kf y) (cId D Kc')
+            = rc.fst Kc c' y (cComp D Kc Kc' Kc' (cId D Kc') Kf) :=
+              rc.snd.snd Kc Kc' Kf c' y (cId D Kc')
+          _ = rc.fst Kc c' y Kf :=
+              congrArg (rc.fst Kc c' y) (cIdLeft D Kc Kc' Kf)
+          _ = rc.fst Kc c' y (cComp D Kc Kc Kc' Kf (cId D Kc)) :=
+              congrArg (rc.fst Kc c' y) (Eq.symm (cIdRight D Kc Kc' Kf))
+          _ = F.snd.fst c c' f (rc.fst Kc c y (cId D Kc)) :=
+              Eq.symm (rc.snd.fst Kc c c' f y (cId D Kc)))
+  let fromRestr : CopshHom C (restrictCopsh C D K G) F -> RanCone C D K G F :=
+    fun alpha =>
+      (fun d c y u => alpha.fst c (G.snd.fst d (fObj C D K c) u y),
+       (fun d c c' f y u =>
+          calc
+            F.snd.fst c c' f (alpha.fst c (G.snd.fst d (fObj C D K c) u y))
+              = alpha.fst c'
+                  (G.snd.fst (fObj C D K c) (fObj C D K c') (fMor C D K c c' f)
+                    (G.snd.fst d (fObj C D K c) u y)) :=
+                Eq.symm (alpha.snd c c' f (G.snd.fst d (fObj C D K c) u y))
+            _ = alpha.fst c'
+                  (G.snd.fst d (fObj C D K c')
+                    (cComp D d (fObj C D K c) (fObj C D K c') (fMor C D K c c' f) u) y) :=
+                congrArg (alpha.fst c')
+                  (Eq.symm (G.snd.snd.snd d (fObj C D K c) (fObj C D K c') (fMor C D K c c' f) u y)),
+        fun d d' m c y u =>
+          congrArg (alpha.fst c)
+            (Eq.symm (G.snd.snd.snd d d' (fObj C D K c) u m y))))
+  (toRestr,
+    (fromRestr,
+      (fun rc =>
+        ran_kan_cone_ext C D K G F hSetF
+          (fromRestr (toRestr rc))
+          rc
+          (fun d c y u =>
+            calc
+              rc.fst (fObj C D K c) c (G.snd.fst d (fObj C D K c) u y) (cId D (fObj C D K c))
+                = rc.fst d c y (cComp D d (fObj C D K c) (fObj C D K c) (cId D (fObj C D K c)) u) :=
+                  rc.snd.snd d (fObj C D K c) u c y (cId D (fObj C D K c))
+              _ = rc.fst d c y u :=
+                  congrArg (rc.fst d c y) (cIdLeft D d (fObj C D K c) u)),
+       fun alpha =>
+        copshHom_ext C (restrictCopsh C D K G) F hSetF
+          (toRestr (fromRestr alpha))
+          alpha
+          (fun c y =>
+            congrArg (alpha.fst c) (G.snd.snd.fst (fObj C D K c) y)))))
+
+-- ============================================================================
+-- 4. Set Colimits, Cofinality (`@[cisinski "8.1"]`), & `NC-15a` (Part 1b)
+-- ============================================================================
+
+def Cocone1 (C : Cat1) (F : Copresheaf C) (Z : Type) : Type :=
+  Sigma (leg : forall (c : cObj C), F.fst c -> Z),
+    forall (c c' : cObj C) (f : cHom C c c') (x : F.fst c),
+      leg c' (F.snd.fst c c' f x) = leg c x
+
+def colimBifunctor (C : Cat1) (F : Copresheaf C) : Bifunctor1 C :=
+  (fun _ Y => F.fst Y,
+    (fun _ _ _ _ x => x,
+     fun _ Y Y' f x => F.snd.fst Y Y' f x))
+
+/-- General Set Colimit `ColimSet C F` realized as `CoendSet C (colimBifunctor C F)` (`0` axioms). -/
+def ColimSet (C : Cat1) (F : Copresheaf C) : Type :=
+  CoendSet C (colimBifunctor C F)
+
+def colim_universal_equiv
+    (C : Cat1)
+    (F : Copresheaf C)
+    (Z : Type)
+    (hSetZ : IsSetGrpd Z) :
+    (ColimSet C F -> Z) ≃ Cocone1 C F Z :=
+  coend_universal_equiv C (colimBifunctor C F) Z hSetZ
+
+def restrictCocone
+    (I J : Cat1)
+    (u : Functor1 I J)
+    (D : Copresheaf J)
+    (Z : Type)
+    (cc : Cocone1 J D Z) :
+    Cocone1 I (restrictCopsh I J u D) Z :=
+  (fun i x => cc.fst (fObj I J u i) x,
+   fun i i' f x => cc.snd (fObj I J u i) (fObj I J u i') (fMor I J u i i' f) x)
+
+/-- Cofinality criterion (`@[cisinski "8.1"]`): `u : I -> J` is cofinal when restriction of
+    set-valued cocones is an equivalence, preserving all set-valued colimits! -/
+@[cisinski "8.1", kerodon "02N1", mathlib "CategoryTheory.Limits.Final", vol0 "chapter-17", tag "EN_CT_M1_14" "Cofinal Functor Colimit Preservation"]
+def IsCofinal1 (I J : Cat1) (u : Functor1 I J) : Type 2 :=
+  forall (D : Copresheaf J) (Z : Type),
+    IsSetGrpd Z ->
+      Cocone1 J D Z ≃ Cocone1 I (restrictCopsh I J u D) Z
+
+def cofinal_colim_map_equiv
+    (I J : Cat1)
+    (u : Functor1 I J)
+    (hCof : IsCofinal1 I J u)
+    (D : Copresheaf J)
+    (Z : Type)
+    (hSetZ : IsSetGrpd Z) :
+    (ColimSet J D -> Z) ≃ (ColimSet I (restrictCopsh I J u D) -> Z) :=
+  calc
+    (ColimSet J D -> Z) ≃ Cocone1 J D Z := colim_universal_equiv J D Z hSetZ
+    _ ≃ Cocone1 I (restrictCopsh I J u D) Z := hCof D Z hSetZ
+    _ ≃ (ColimSet I (restrictCopsh I J u D) -> Z) :=
+      symmEquiv
+        (ColimSet I (restrictCopsh I J u D) -> Z)
+        (Cocone1 I (restrictCopsh I J u D) Z)
+        (colim_universal_equiv I (restrictCopsh I J u D) Z hSetZ)
+
+/-- Terminal category `UnitCat1` and non-cofinal inclusion `inclFalse : UnitCat1 -> DiscreteBoolCat`. -/
+def UnitCat1 : Cat1 :=
+  (Unit,
+    (fun (_ _ : Unit) => Unit,
+      (fun (_ : Unit) => (),
+        (fun (_ _ _ : Unit) (_ _ : Unit) => (),
+          (fun (_ _ : Unit) (_ : Unit) => rfl,
+            (fun (_ _ : Unit) (_ : Unit) => rfl,
+              fun (_ _ _ _ : Unit) (_ _ _ : Unit) => rfl))))))
+
+def inclFalse : Functor1 UnitCat1 DiscreteBoolCat :=
+  (fun (_ : Unit) => false,
+    (fun (_ _ : Unit) (_ : Unit) => rfl,
+      (fun (_ : Unit) => rfl,
+       fun (_ _ _ : Unit) (_ _ : Unit) => rfl)))
+
+/-- **`NC-15a` (Part 1b.1 — Empty Comma Fiber)**: The comma fiber `(true ↓ inclFalse)` is uninhabited,
+    exhibiting failure of Quillen's Theorem A / Cisinski §8.1 connectedness! -/
+theorem comma_true_over_inclFalse_empty :
+    (Sigma (i : Unit), cHom DiscreteBoolCat true (fObj UnitCat1 DiscreteBoolCat inclFalse i)) -> Empty := by
+  intro w
+  have h : true = false := w.snd
+  contradiction
+
+/-- Constructive 4-vs-2 Bool pigeonhole lemma: `(Prod Bool Bool ≃ Bool) -> Empty` (`0` axioms). -/
+theorem bool_three_pigeonhole
+    (f : Prod Bool Bool -> Bool)
+    (inj : forall u v, f u = f v -> u = v) : Empty := by
+  have p00_ne_01 : ((false, false) : Prod Bool Bool) = (false, true) -> Empty := by
+    intro h
+    have hs : false = true := congrArg (fun (z : Prod Bool Bool) => z.snd) h
+    contradiction
+  have p00_ne_10 : ((false, false) : Prod Bool Bool) = (true, false) -> Empty := by
+    intro h
+    have hf : false = true := congrArg (fun (z : Prod Bool Bool) => z.fst) h
+    contradiction
+  have p01_ne_10 : ((false, true) : Prod Bool Bool) = (true, false) -> Empty := by
+    intro h
+    have hf : false = true := congrArg (fun (z : Prod Bool Bool) => z.fst) h
+    contradiction
+  cases h00 : f (false, false) with
+    | false =>
+      cases h01 : f (false, true) with
+        | false =>
+          exact p00_ne_01 (inj (false, false) (false, true) (pathTrans Bool (f (false, false)) false (f (false, true)) h00 (Eq.symm h01)))
+        | true =>
+          cases h10 : f (true, false) with
+            | false =>
+              exact p00_ne_10 (inj (false, false) (true, false) (pathTrans Bool (f (false, false)) false (f (true, false)) h00 (Eq.symm h10)))
+            | true =>
+              exact p01_ne_10 (inj (false, true) (true, false) (pathTrans Bool (f (false, true)) true (f (true, false)) h01 (Eq.symm h10)))
+    | true =>
+      cases h01 : f (false, true) with
+        | true =>
+          exact p00_ne_01 (inj (false, false) (false, true) (pathTrans Bool (f (false, false)) true (f (false, true)) h00 (Eq.symm h01)))
+        | false =>
+          cases h10 : f (true, false) with
+            | true =>
+              exact p00_ne_10 (inj (false, false) (true, false) (pathTrans Bool (f (false, false)) true (f (true, false)) h00 (Eq.symm h10)))
+            | false =>
+              exact p01_ne_10 (inj (false, true) (true, false) (pathTrans Bool (f (false, true)) false (f (true, false)) h01 (Eq.symm h10)))
+
+theorem prod_bool_not_equiv_bool (e : Prod Bool Bool ≃ Bool) : Empty :=
+  bool_three_pigeonhole e.fst (fun u v h => equiv_to_inj (Prod Bool Bool) Bool e u v h)
+
+def constUnitCopsh (C : Cat1) : Copresheaf C :=
+  (fun _ => Unit,
+    (fun _ _ _ u => u,
+      (fun _ _ => rfl,
+       fun _ _ _ _ _ _ => rfl)))
+
+theorem cocone_ext
+    (C : Cat1)
+    (F : Copresheaf C)
+    (Z : Type)
+    (hSetZ : IsSetGrpd Z)
+    (cc1 cc2 : Cocone1 C F Z)
+    (hEq : forall (c : cObj C) (x : F.fst c), cc1.fst c x = cc2.fst c x) :
+    cc1 = cc2 := by
+  apply sigma_prop_ext
+  · intro leg p1 p2
+    ext c c' f x
+    exact hSetZ (leg c' (F.snd.fst c c' f x)) (leg c x) (p1 c c' f x) (p2 c c' f x)
+  · ext c x
+    exact hEq c x
+
+theorem coconeDiscreteBool_nat
+    (pair : Prod Bool Bool)
+    (b b' : Bool)
+    (p : b = b')
+    (_ : Unit) :
+    (if b' then pair.snd else pair.fst) = (if b then pair.snd else pair.fst) :=
+  Eq.symm (congrArg (fun z => if z then pair.snd else pair.fst) p)
+
+theorem coconeDiscreteBool_left_inv_leg
+    (cc : Cocone1 DiscreteBoolCat (constUnitCopsh DiscreteBoolCat) Bool)
+    (b : Bool)
+    (x : Unit) :
+    (if b then cc.fst true () else cc.fst false ()) = cc.fst b x := by
+  cases b with
+    | false => rfl
+    | true => rfl
+
+theorem coconeUnit_left_inv_leg
+    (cc : Cocone1 UnitCat1 (restrictCopsh UnitCat1 DiscreteBoolCat inclFalse (constUnitCopsh DiscreteBoolCat)) Bool)
+    (i : Unit)
+    (x : Unit) :
+    cc.fst () () = cc.fst i x :=
+  rfl
+
+def coconeDiscreteBoolEquivProd :
+    Cocone1 DiscreteBoolCat (constUnitCopsh DiscreteBoolCat) Bool ≃ Prod Bool Bool :=
+  let toP : Cocone1 DiscreteBoolCat (constUnitCopsh DiscreteBoolCat) Bool -> Prod Bool Bool :=
+    fun cc => (cc.fst false (), cc.fst true ())
+  let fromP : Prod Bool Bool -> Cocone1 DiscreteBoolCat (constUnitCopsh DiscreteBoolCat) Bool :=
+    fun pair =>
+      (fun b _ => if b then pair.snd else pair.fst,
+       coconeDiscreteBool_nat pair)
+  (toP,
+    (fromP,
+      (fun cc =>
+        cocone_ext DiscreteBoolCat (constUnitCopsh DiscreteBoolCat) Bool bool_eq_isSet
+          (fromP (toP cc))
+          cc
+          (coconeDiscreteBool_left_inv_leg cc),
+       fun pair =>
+        prod_eq Bool Bool (toP (fromP pair)) pair rfl rfl)))
+
+def coconeUnitEquivBool :
+    Cocone1 UnitCat1 (restrictCopsh UnitCat1 DiscreteBoolCat inclFalse (constUnitCopsh DiscreteBoolCat)) Bool ≃ Bool :=
+  let Restr := restrictCopsh UnitCat1 DiscreteBoolCat inclFalse (constUnitCopsh DiscreteBoolCat)
+  let toB : Cocone1 UnitCat1 Restr Bool -> Bool :=
+    fun cc => cc.fst () ()
+  let fromB : Bool -> Cocone1 UnitCat1 Restr Bool :=
+    fun b => (fun _ _ => b, fun _ _ _ _ => rfl)
+  (toB,
+    (fromB,
+      (fun cc =>
+        cocone_ext UnitCat1 Restr Bool bool_eq_isSet
+          (fromB (toB cc))
+          cc
+          (coconeUnit_left_inv_leg cc),
+       fun _ => rfl)))
+
+/-- **`NC-15a` (Part 1b.2 — Non-Cofinal Diagram Colimit Failure)**:
+    `inclFalse : UnitCat1 -> DiscreteBoolCat` provably fails `IsCofinal1` because cocones on
+    `DiscreteBoolCat` into `Bool` have 4 elements (`Bool × Bool`) whereas restricted cocones have 2! -/
+@[cisinski "8.1", tag "EN_NC15A_NONCOFINAL" "NC-15a Non-Cofinal Inclusion Fails Colimit Invariance"]
+theorem inclFalse_not_cofinal :
+    IsCofinal1 UnitCat1 DiscreteBoolCat inclFalse -> Empty :=
+  fun hCof =>
+    prod_bool_not_equiv_bool
+      (calc
+        Prod Bool Bool
+          ≃ Cocone1 DiscreteBoolCat (constUnitCopsh DiscreteBoolCat) Bool :=
+            symmEquiv (Cocone1 DiscreteBoolCat (constUnitCopsh DiscreteBoolCat) Bool) (Prod Bool Bool) coconeDiscreteBoolEquivProd
+        _ ≃ Cocone1 UnitCat1 (restrictCopsh UnitCat1 DiscreteBoolCat inclFalse (constUnitCopsh DiscreteBoolCat)) Bool :=
+            hCof (constUnitCopsh DiscreteBoolCat) Bool bool_eq_isSet
+        _ ≃ Bool := coconeUnitEquivBool)
+
+end CategoryTheory

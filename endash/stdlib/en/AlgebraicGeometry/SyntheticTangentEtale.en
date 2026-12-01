@@ -1,0 +1,2728 @@
+/-
+  Phase F2 (Volume II Chapter 6 Core): Synthetic Infinitesimal Disk `D`,
+  Tangent Bundle `T X = X^D`, Lie Algebras of Vector Fields, Reflective /
+  Orthogonal Infinitesimal Étale Modality, & `T(P^1_R) ≃ O(2)`
+  (`stdlib/en/AlgebraicGeometry/SyntheticTangentEtale.en`, `0` Axioms, `0 LOC` TCB Delta).
+
+  Synthesizes (following Cherubini–Coquand–Hutzler–Moeneclaey–Wärn *Differential Geometry
+  of Synthetic Schemes* arXiv:2504.08495, Grothendieck `SGA 1`, `EGA IV_4`, & `Stacks 0B2C`):
+    1. **Dual Numbers `DualNumbers1 R = R[ε]/(ε^2)` & First-Order Infinitesimal Disk `D(R)`**:
+       Corepresentability equivalence `formalDisk_pts_equiv_sqZero_elems` identifying
+       `A`-algebra maps `A[ε]/(ε^2) -> R` with `{ d ∈ R | d^2 = 0 }`, plus general synthetic
+       tangent bundle `SyntheticTangentPts X R := X(R[ε]/(ε^2))`, projection `π_X : TX -> X`,
+       zero section `0_X : X -> TX` (`π_X ∘ 0_X = id_X`), and chain rule `d(g ∘ f) = dg ∘ df`
+       (`@[sga "1.I.4"]`, `@[ega "IV.16.5"]`, `@[stacks "0B2C"]`).
+    2. **Affine Synthetic Tangent Bundle ↔ Derivations & Kähler Vector Bundle**:
+       `affine_tangent_equiv_derivations` (`T(Spec_A B)(R) ≃ Σ x : Spec_A(B)(R), Der_A(B, x_* R)`)
+       and `affine_tangent_equiv_kaehler_hom` (`T(Spec_A B)(R) ≃ V(Ω^1_{B/A})(R)`).
+    3. **Lie Algebra of Synthetic Vector Fields / Derivations (`EndoDerivation1`)**:
+       Commutator `[D_1, D_2](b) = D_1(D_2(b)) - D_2(D_1(b))` (`derivationLieBracket`), proving
+       Leibniz closure via commutativity cancellation of second-order cross terms, self-annihilation
+       `[D, D] = 0`, antisymmetry `[D_1, D_2] = -[D_2, D_1]`, and the **Jacobi Identity**
+       `[D_1, [D_2, D_3]] + [D_2, [D_3, D_1]] + [D_3, [D_1, D_2]] = 0` (`@[ega "IV.16.5"]`,
+       `@[mathlib "RingTheory.Derivation.Lie"]`).
+    4. **Reflective / Orthogonal Infinitesimal Lifting Modalities (`D`-Étale Orthogonality)**:
+       `IsFormallyUnramifiedAt`, `IsFormallySmoothAt`, `IsFormallyEtaleAt`, and global functor
+       modalities `IsDUnramifiedMor`, `IsDSmoothMor`, `IsDEtaleMor`, proving `étale ↔ smooth ∧ unramified`,
+       closure under identity, composition, and fibered-product base change `X ×_Z W -> W`, plus
+       separable `F_2 × F_2` `D`-étaleness (`@[sga "1.I.4"]`, `@[ega "IV.17.1"]`, `@[stacks "00UQ"]`).
+    5. **Synthetic Tangent Bundle of the Projective Line `T(P^1_R) ≃ O_{P^1}(2)`**:
+       Gluing `∂_t = -u^2 ∂_u` (`f_0(t) = -t^2 f_1(t^{-1})`), proving `[T P^1_R] = [O(2)] = [ω_{P^1}]^∨`
+       (`deg = +2`), `tangentP1_equiv_o2`, `Γ(P^1_R, T P^1) ≃ R^3` (`tangentP1_global_sections_equiv_r3`),
+       and the global `sl_2(R)` vector-field bracket `[t ∂_t, ∂_t] = -∂_t`.
+    6. **Mandatory Soundness & Negative Controls (`NC-19a` Part 2)**:
+       - `char2_frobenius_not_dUnramified` & `char2_frobenius_not_dEtale`: characteristic-2 Frobenius
+         `F_2[ε]/(ε^2) -> F_2[ε]/(ε^2)` (`a + bε ↦ a`) admits multiple distinct `D(F_2)`-lifts (`0` vs `ε`),
+         refuting formal unramifiedness and `D`-étaleness;
+       - `f2Dual_euler_dt_bracket_eq_neg_dt` & `f2Dual_vector_fields_nonabelian` +
+         `p1_sl2_euler_dt_bracket_nonzero`: `[t ∂_t, ∂_t] = -∂_t ≠ 0`!
+-/
+
+import AlgebraicGeometry.EulerCanonicalSerre
+import HigherAlgebra.EtaleInvariance
+
+namespace AlgebraicGeometry
+
+open HigherAlgebra
+open Combinatorics
+open GroupTheory
+
+-- ============================================================================
+-- 1. Dual Numbers `R[ε]/(ε^2)`, First-Order Infinitesimal Disk `D(R)`,
+--    & Synthetic Tangent Bundle `TX(R) := X(R[ε]/(ε^2))`
+--    (`@[sga "1.I.4"]`, `@[ega "IV.16.5"]`, `@[stacks "0B2C"]`)
+-- ============================================================================
+
+/-- Ring of dual numbers `R[ε]/(ε^2) := R ⊕ R·ε` via `TrivSqZeroExt1 R (regularRMod1 R)`. -/
+@[sga "1.I.4", ega "IV.16.5", stacks "0B2C", mathlib "Algebra.DualNumber", vol2 "chapter-6", tag "EN_AG_F2_01" "Dual Numbers R[ε]/(ε^2) and First-Order Infinitesimal Disk D(R)"]
+def DualNumbers1 (R : CommRing1) : CommRing1 :=
+  TrivSqZeroExt1 R (regularRMod1 R)
+
+theorem dualNumbers_isSet (R : SetCommRing1) :
+    IsSetGrpd (crCar (DualNumbers1 (scrRing R))) :=
+  CategoryTheory.prod_isSet (scrCar R) (scrCar R) (scrSet R) (scrSet R)
+
+/-- Set-level commutative ring of dual numbers `DualNumbersSet1 R`. -/
+def DualNumbersSet1 (R : SetCommRing1) : SetCommRing1 :=
+  (DualNumbers1 (scrRing R), dualNumbers_isSet R)
+
+/-- Infinitesimal generator `ε := (0, 1) ∈ R[ε]/(ε^2)`. -/
+def dualEps (R : CommRing1) : crCar (DualNumbers1 R) :=
+  (crZero R, crOne R)
+
+/-- Fundamental first-order nilpotence `ε^2 = 0` in `R[ε]/(ε^2)` (`0` axioms). -/
+theorem dualEps_sq_zero (R : CommRing1) :
+    crMul (DualNumbers1 R) (dualEps R) (dualEps R) = crZero (DualNumbers1 R) :=
+  sqZero_ideal_mul_zero R (regularRMod1 R) (crOne R) (crOne R)
+
+/-- Basepoint augmentation `dualProjHom1 R : R[ε]/(ε^2) -> R` (`a + b·ε ↦ a`). -/
+def dualProjHom1 (R : CommRing1) : CommRingHom1 (DualNumbers1 R) R :=
+  (fun (u : Prod (crCar R) (crCar R)) => u.fst,
+    (rfl,
+      (fun (_ _ : Prod (crCar R) (crCar R)) => rfl,
+       fun (_ _ : Prod (crCar R) (crCar R)) => rfl)))
+
+/-- Zero-section ring inclusion `dualZeroSecHom1 R : R -> R[ε]/(ε^2)` (`a ↦ a + 0·ε`). -/
+def dualZeroSecHom1 (R : CommRing1) : CommRingHom1 R (DualNumbers1 R) :=
+  (fun (a : crCar R) => (a, crZero R),
+    (rfl,
+      (fun (x y : crCar R) =>
+        alg_prod_eq (crCar R) (crCar R)
+          (crAdd R x y, crZero R)
+          (crAdd R x y, crAdd R (crZero R) (crZero R))
+          rfl
+          (Eq.symm (AssocRing1.zeroAdd (crRing R) (crZero R))),
+       fun (x y : crCar R) =>
+        alg_prod_eq (crCar R) (crCar R)
+          (crMul R x y, crZero R)
+          (crMul R x y, crAdd R (crMul R x (crZero R)) (crMul R y (crZero R)))
+          rfl
+          (Eq.symm
+            (calc
+              crAdd R (crMul R x (crZero R)) (crMul R y (crZero R))
+                = crAdd R (crZero R) (crMul R y (crZero R)) :=
+                  congrArg (fun z => crAdd R z (crMul R y (crZero R))) (ring_mulZero (crRing R) x)
+              _ = crMul R y (crZero R) := AssocRing1.zeroAdd (crRing R) (crMul R y (crZero R))
+              _ = crZero R := ring_mulZero (crRing R) y)))))
+
+theorem dualProj_comp_zeroSec_eq_id (R : SetCommRing1) :
+    compCommRingHom1 (scrRing R) (DualNumbers1 (scrRing R)) (scrRing R)
+      (dualProjHom1 (scrRing R))
+      (dualZeroSecHom1 (scrRing R)) =
+    idCommRingHom1 (scrRing R) :=
+  commRingHom1_ext (scrRing R) (scrRing R) (scrSet R)
+    (compCommRingHom1 (scrRing R) (DualNumbers1 (scrRing R)) (scrRing R)
+      (dualProjHom1 (scrRing R))
+      (dualZeroSecHom1 (scrRing R)))
+    (idCommRingHom1 (scrRing R))
+    (fun (_ : scrCar R) => rfl)
+
+/-- Canonical basis expansion `(a, b) = (a, 0) + (b, 0) * (0, 1)` in `R[ε]/(ε^2)`. -/
+theorem dualNumbers_basis_decomp (R : CommRing1) (a b : crCar R) :
+    (a, b) =
+      crAdd (DualNumbers1 R)
+        (a, crZero R)
+        (crMul (DualNumbers1 R) (b, crZero R) (dualEps R)) :=
+  alg_prod_eq (crCar R) (crCar R)
+    (a, b)
+    (crAdd R a (crMul R b (crZero R)),
+     crAdd R (crZero R) (crAdd R (crMul R b (crOne R)) (crMul R (crZero R) (crZero R))))
+    (Eq.symm
+      (calc
+        crAdd R a (crMul R b (crZero R))
+          = crAdd R a (crZero R) := congrArg (crAdd R a) (ring_mulZero (crRing R) b)
+        _ = a := AssocRing1.addZero (crRing R) a))
+    (Eq.symm
+      (calc
+        crAdd R (crZero R) (crAdd R (crMul R b (crOne R)) (crMul R (crZero R) (crZero R)))
+          = crAdd R (crMul R b (crOne R)) (crMul R (crZero R) (crZero R)) :=
+            AssocRing1.zeroAdd (crRing R) (crAdd R (crMul R b (crOne R)) (crMul R (crZero R) (crZero R)))
+        _ = crAdd R b (crMul R (crZero R) (crZero R)) :=
+            congrArg (fun z => crAdd R z (crMul R (crZero R) (crZero R))) (AssocRing1.mulOne (crRing R) b)
+        _ = crAdd R b (crZero R) :=
+            congrArg (crAdd R b) (ring_zeroMul R (crZero R))
+        _ = b := AssocRing1.addZero (crRing R) b))
+
+/-- Synthetic first-order infinitesimals `D(R) := { d ∈ R | d^2 = 0 }` (Cherubini et al. §2). -/
+def SqZeroElem1 (R : SetCommRing1) : Type :=
+  Sigma (d : scrCar R), crMul (scrRing R) d d = crZero (scrRing R)
+
+theorem sqZeroElem1_ext
+    (R : SetCommRing1)
+    (u v : SqZeroElem1 R)
+    (hEq : u.fst = v.fst) :
+    u = v :=
+  alg_sigma_prop_ext
+    (scrCar R)
+    (fun d => crMul (scrRing R) d d = crZero (scrRing R))
+    (fun d => scrSet R (crMul (scrRing R) d d) (crZero (scrRing R)))
+    u
+    v
+    hEq
+
+/-- Points of the relative first-order formal disk `Spec_A(A[ε]/(ε^2))(R)`. -/
+def FormalDiskPts
+    (A R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R)) :
+    Type :=
+  Sigma (phi : CommRingHom1 (DualNumbers1 (scrRing A)) (scrRing R)),
+    forall (a : scrCar A), phi.fst (a, crZero (scrRing A)) = strR.fst a
+
+theorem formalDiskPts_ext
+    (A R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R))
+    (p1 p2 : FormalDiskPts A R strR)
+    (hEq : forall (u : crCar (DualNumbers1 (scrRing A))), p1.fst.fst u = p2.fst.fst u) :
+    p1 = p2 :=
+  alg_sigma_prop_ext
+    (CommRingHom1 (DualNumbers1 (scrRing A)) (scrRing R))
+    (fun phi => forall (a : scrCar A), phi.fst (a, crZero (scrRing A)) = strR.fst a)
+    (fun phi =>
+      alg_pi_isProp (scrCar A)
+        (fun a => phi.fst (a, crZero (scrRing A)) = strR.fst a)
+        (fun a => scrSet R (phi.fst (a, crZero (scrRing A))) (strR.fst a)))
+    p1
+    p2
+    (commRingHom1_ext (DualNumbers1 (scrRing A)) (scrRing R) (scrSet R) p1.fst p2.fst hEq)
+
+def formalDiskToSqZero
+    (A R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R))
+    (p : FormalDiskPts A R strR) :
+    SqZeroElem1 R :=
+  (p.fst.fst (dualEps (scrRing A)),
+   calc
+     crMul (scrRing R) (p.fst.fst (dualEps (scrRing A))) (p.fst.fst (dualEps (scrRing A)))
+       = p.fst.fst (crMul (DualNumbers1 (scrRing A)) (dualEps (scrRing A)) (dualEps (scrRing A))) :=
+         Eq.symm (p.fst.snd.snd.snd (dualEps (scrRing A)) (dualEps (scrRing A)))
+     _ = p.fst.fst (crZero (DualNumbers1 (scrRing A))) :=
+         congrArg p.fst.fst (dualEps_sq_zero (scrRing A))
+     _ = crZero (scrRing R) :=
+         commRingHom1_map_zero (DualNumbers1 (scrRing A)) (scrRing R) p.fst)
+
+theorem ring_sqZero_scaled_cross_zero
+    (RR : CommRing1)
+    (s1 s2 d : crCar RR)
+    (hdSq : crMul RR d d = crZero RR) :
+    crMul RR (crMul RR s1 d) (crMul RR s2 d) = crZero RR :=
+  calc
+    crMul RR (crMul RR s1 d) (crMul RR s2 d)
+      = crMul RR s1 (crMul RR d (crMul RR s2 d)) :=
+        AssocRing1.mulAssoc (crRing RR) s1 d (crMul RR s2 d)
+    _ = crMul RR s1 (crMul RR (crMul RR d s2) d) :=
+        congrArg (crMul RR s1) (Eq.symm (AssocRing1.mulAssoc (crRing RR) d s2 d))
+    _ = crMul RR s1 (crMul RR (crMul RR s2 d) d) :=
+        congrArg (fun z => crMul RR s1 (crMul RR z d)) (CommRing1.mulComm RR d s2)
+    _ = crMul RR s1 (crMul RR s2 (crMul RR d d)) :=
+        congrArg (crMul RR s1) (AssocRing1.mulAssoc (crRing RR) s2 d d)
+    _ = crMul RR s1 (crMul RR s2 (crZero RR)) :=
+        congrArg (fun z => crMul RR s1 (crMul RR s2 z)) hdSq
+    _ = crMul RR s1 (crZero RR) :=
+        congrArg (crMul RR s1) (ring_mulZero (crRing RR) s2)
+    _ = crZero RR := ring_mulZero (crRing RR) s1
+
+theorem sqZero_eval_mul_compat
+    (RR : CommRing1)
+    (r1 s1 r2 s2 d : crCar RR)
+    (hdSq : crMul RR d d = crZero RR) :
+    crAdd RR (crMul RR r1 r2) (crMul RR (crAdd RR (crMul RR r1 s2) (crMul RR r2 s1)) d) =
+      crMul RR (crAdd RR r1 (crMul RR s1 d)) (crAdd RR r2 (crMul RR s2 d)) :=
+  Eq.symm
+    (calc
+      crMul RR (crAdd RR r1 (crMul RR s1 d)) (crAdd RR r2 (crMul RR s2 d))
+        = crAdd RR
+            (crMul RR r1 (crAdd RR r2 (crMul RR s2 d)))
+            (crMul RR (crMul RR s1 d) (crAdd RR r2 (crMul RR s2 d))) :=
+          AssocRing1.rightDistrib (crRing RR) r1 (crMul RR s1 d) (crAdd RR r2 (crMul RR s2 d))
+      _ = crAdd RR
+            (crAdd RR (crMul RR r1 r2) (crMul RR r1 (crMul RR s2 d)))
+            (crMul RR (crMul RR s1 d) (crAdd RR r2 (crMul RR s2 d))) :=
+          congrArg
+            (fun z => crAdd RR z (crMul RR (crMul RR s1 d) (crAdd RR r2 (crMul RR s2 d))))
+            (AssocRing1.leftDistrib (crRing RR) r1 r2 (crMul RR s2 d))
+      _ = crAdd RR
+            (crAdd RR (crMul RR r1 r2) (crMul RR r1 (crMul RR s2 d)))
+            (crAdd RR (crMul RR (crMul RR s1 d) r2) (crMul RR (crMul RR s1 d) (crMul RR s2 d))) :=
+          congrArg
+            (crAdd RR (crAdd RR (crMul RR r1 r2) (crMul RR r1 (crMul RR s2 d))))
+            (AssocRing1.leftDistrib (crRing RR) (crMul RR s1 d) r2 (crMul RR s2 d))
+      _ = crAdd RR
+            (crAdd RR (crMul RR r1 r2) (crMul RR r1 (crMul RR s2 d)))
+            (crAdd RR (crMul RR (crMul RR s1 d) r2) (crZero RR)) :=
+          congrArg
+            (fun z =>
+              crAdd RR
+                (crAdd RR (crMul RR r1 r2) (crMul RR r1 (crMul RR s2 d)))
+                (crAdd RR (crMul RR (crMul RR s1 d) r2) z))
+            (ring_sqZero_scaled_cross_zero RR s1 s2 d hdSq)
+      _ = crAdd RR
+            (crAdd RR (crMul RR r1 r2) (crMul RR r1 (crMul RR s2 d)))
+            (crMul RR (crMul RR s1 d) r2) :=
+          congrArg
+            (crAdd RR (crAdd RR (crMul RR r1 r2) (crMul RR r1 (crMul RR s2 d))))
+            (AssocRing1.addZero (crRing RR) (crMul RR (crMul RR s1 d) r2))
+      _ = crAdd RR
+            (crMul RR r1 r2)
+            (crAdd RR (crMul RR r1 (crMul RR s2 d)) (crMul RR (crMul RR s1 d) r2)) :=
+          AssocRing1.addAssoc (crRing RR)
+            (crMul RR r1 r2)
+            (crMul RR r1 (crMul RR s2 d))
+            (crMul RR (crMul RR s1 d) r2)
+      _ = crAdd RR
+            (crMul RR r1 r2)
+            (crAdd RR (crMul RR (crMul RR r1 s2) d) (crMul RR (crMul RR s1 d) r2)) :=
+          congrArg
+            (fun z => crAdd RR (crMul RR r1 r2) (crAdd RR z (crMul RR (crMul RR s1 d) r2)))
+            (Eq.symm (AssocRing1.mulAssoc (crRing RR) r1 s2 d))
+      _ = crAdd RR
+            (crMul RR r1 r2)
+            (crAdd RR (crMul RR (crMul RR r1 s2) d) (crMul RR r2 (crMul RR s1 d))) :=
+          congrArg
+            (fun z => crAdd RR (crMul RR r1 r2) (crAdd RR (crMul RR (crMul RR r1 s2) d) z))
+            (CommRing1.mulComm RR (crMul RR s1 d) r2)
+      _ = crAdd RR
+            (crMul RR r1 r2)
+            (crAdd RR (crMul RR (crMul RR r1 s2) d) (crMul RR (crMul RR r2 s1) d)) :=
+          congrArg
+            (fun z => crAdd RR (crMul RR r1 r2) (crAdd RR (crMul RR (crMul RR r1 s2) d) z))
+            (Eq.symm (AssocRing1.mulAssoc (crRing RR) r2 s1 d))
+      _ = crAdd RR
+            (crMul RR r1 r2)
+            (crMul RR (crAdd RR (crMul RR r1 s2) (crMul RR r2 s1)) d) :=
+          congrArg (crAdd RR (crMul RR r1 r2))
+            (Eq.symm (AssocRing1.rightDistrib (crRing RR) (crMul RR r1 s2) (crMul RR r2 s1) d)))
+
+def sqZeroToFormalDisk
+    (A R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R))
+    (d : SqZeroElem1 R) :
+    FormalDiskPts A R strR :=
+  ((fun (u : Prod (scrCar A) (scrCar A)) =>
+      crAdd (scrRing R) (strR.fst u.fst) (crMul (scrRing R) (strR.fst u.snd) d.fst),
+    (calc
+       crAdd (scrRing R) (strR.fst (crOne (scrRing A))) (crMul (scrRing R) (strR.fst (crZero (scrRing A))) d.fst)
+         = crAdd (scrRing R) (crOne (scrRing R)) (crMul (scrRing R) (strR.fst (crZero (scrRing A))) d.fst) :=
+           congrArg
+             (fun z => crAdd (scrRing R) z (crMul (scrRing R) (strR.fst (crZero (scrRing A))) d.fst))
+             strR.snd.fst
+       _ = crAdd (scrRing R) (crOne (scrRing R)) (crMul (scrRing R) (crZero (scrRing R)) d.fst) :=
+           congrArg
+             (fun z => crAdd (scrRing R) (crOne (scrRing R)) (crMul (scrRing R) z d.fst))
+             (commRingHom1_map_zero (scrRing A) (scrRing R) strR)
+       _ = crAdd (scrRing R) (crOne (scrRing R)) (crZero (scrRing R)) :=
+           congrArg (crAdd (scrRing R) (crOne (scrRing R))) (ring_zeroMul (scrRing R) d.fst)
+       _ = crOne (scrRing R) := AssocRing1.addZero (crRing (scrRing R)) (crOne (scrRing R)),
+     (fun (u v : Prod (scrCar A) (scrCar A)) =>
+        calc
+          crAdd (scrRing R)
+              (strR.fst (crAdd (scrRing A) u.fst v.fst))
+              (crMul (scrRing R) (strR.fst (crAdd (scrRing A) u.snd v.snd)) d.fst)
+            = crAdd (scrRing R)
+                (crAdd (scrRing R) (strR.fst u.fst) (strR.fst v.fst))
+                (crMul (scrRing R) (strR.fst (crAdd (scrRing A) u.snd v.snd)) d.fst) :=
+              congrArg
+                (fun z => crAdd (scrRing R) z (crMul (scrRing R) (strR.fst (crAdd (scrRing A) u.snd v.snd)) d.fst))
+                (strR.snd.snd.fst u.fst v.fst)
+          _ = crAdd (scrRing R)
+                (crAdd (scrRing R) (strR.fst u.fst) (strR.fst v.fst))
+                (crMul (scrRing R) (crAdd (scrRing R) (strR.fst u.snd) (strR.fst v.snd)) d.fst) :=
+              congrArg
+                (fun z => crAdd (scrRing R) (crAdd (scrRing R) (strR.fst u.fst) (strR.fst v.fst)) (crMul (scrRing R) z d.fst))
+                (strR.snd.snd.fst u.snd v.snd)
+          _ = crAdd (scrRing R)
+                (crAdd (scrRing R) (strR.fst u.fst) (strR.fst v.fst))
+                (crAdd (scrRing R) (crMul (scrRing R) (strR.fst u.snd) d.fst) (crMul (scrRing R) (strR.fst v.snd) d.fst)) :=
+              congrArg
+                (crAdd (scrRing R) (crAdd (scrRing R) (strR.fst u.fst) (strR.fst v.fst)))
+                (AssocRing1.rightDistrib (crRing (scrRing R)) (strR.fst u.snd) (strR.fst v.snd) d.fst)
+          _ = crAdd (scrRing R)
+                (crAdd (scrRing R) (strR.fst u.fst) (crMul (scrRing R) (strR.fst u.snd) d.fst))
+                (crAdd (scrRing R) (strR.fst v.fst) (crMul (scrRing R) (strR.fst v.snd) d.fst)) :=
+              rmod_middle_four (scrRing R) (regularRMod1 (scrRing R))
+                (strR.fst u.fst)
+                (strR.fst v.fst)
+                (crMul (scrRing R) (strR.fst u.snd) d.fst)
+                (crMul (scrRing R) (strR.fst v.snd) d.fst),
+      fun (u v : Prod (scrCar A) (scrCar A)) =>
+        calc
+          crAdd (scrRing R)
+              (strR.fst (crMul (scrRing A) u.fst v.fst))
+              (crMul (scrRing R)
+                (strR.fst (crAdd (scrRing A) (crMul (scrRing A) u.fst v.snd) (crMul (scrRing A) v.fst u.snd)))
+                d.fst)
+            = crAdd (scrRing R)
+                (crMul (scrRing R) (strR.fst u.fst) (strR.fst v.fst))
+                (crMul (scrRing R)
+                  (strR.fst (crAdd (scrRing A) (crMul (scrRing A) u.fst v.snd) (crMul (scrRing A) v.fst u.snd)))
+                  d.fst) :=
+              congrArg
+                (fun z =>
+                  crAdd (scrRing R) z
+                    (crMul (scrRing R)
+                      (strR.fst (crAdd (scrRing A) (crMul (scrRing A) u.fst v.snd) (crMul (scrRing A) v.fst u.snd)))
+                      d.fst))
+                (strR.snd.snd.snd u.fst v.fst)
+          _ = crAdd (scrRing R)
+                (crMul (scrRing R) (strR.fst u.fst) (strR.fst v.fst))
+                (crMul (scrRing R)
+                  (crAdd (scrRing R)
+                    (strR.fst (crMul (scrRing A) u.fst v.snd))
+                    (strR.fst (crMul (scrRing A) v.fst u.snd)))
+                  d.fst) :=
+              congrArg
+                (fun z => crAdd (scrRing R) (crMul (scrRing R) (strR.fst u.fst) (strR.fst v.fst)) (crMul (scrRing R) z d.fst))
+                (strR.snd.snd.fst (crMul (scrRing A) u.fst v.snd) (crMul (scrRing A) v.fst u.snd))
+          _ = crAdd (scrRing R)
+                (crMul (scrRing R) (strR.fst u.fst) (strR.fst v.fst))
+                (crMul (scrRing R)
+                  (crAdd (scrRing R)
+                    (crMul (scrRing R) (strR.fst u.fst) (strR.fst v.snd))
+                    (strR.fst (crMul (scrRing A) v.fst u.snd)))
+                  d.fst) :=
+              congrArg
+                (fun z =>
+                  crAdd (scrRing R)
+                    (crMul (scrRing R) (strR.fst u.fst) (strR.fst v.fst))
+                    (crMul (scrRing R) (crAdd (scrRing R) z (strR.fst (crMul (scrRing A) v.fst u.snd))) d.fst))
+                (strR.snd.snd.snd u.fst v.snd)
+          _ = crAdd (scrRing R)
+                (crMul (scrRing R) (strR.fst u.fst) (strR.fst v.fst))
+                (crMul (scrRing R)
+                  (crAdd (scrRing R)
+                    (crMul (scrRing R) (strR.fst u.fst) (strR.fst v.snd))
+                    (crMul (scrRing R) (strR.fst v.fst) (strR.fst u.snd)))
+                  d.fst) :=
+              congrArg
+                (fun z =>
+                  crAdd (scrRing R)
+                    (crMul (scrRing R) (strR.fst u.fst) (strR.fst v.fst))
+                    (crMul (scrRing R)
+                      (crAdd (scrRing R) (crMul (scrRing R) (strR.fst u.fst) (strR.fst v.snd)) z)
+                      d.fst))
+                (strR.snd.snd.snd v.fst u.snd)
+          _ = crMul (scrRing R)
+                (crAdd (scrRing R) (strR.fst u.fst) (crMul (scrRing R) (strR.fst u.snd) d.fst))
+                (crAdd (scrRing R) (strR.fst v.fst) (crMul (scrRing R) (strR.fst v.snd) d.fst)) :=
+              sqZero_eval_mul_compat (scrRing R)
+                (strR.fst u.fst) (strR.fst u.snd)
+                (strR.fst v.fst) (strR.fst v.snd)
+                d.fst d.snd))),
+   fun (a : scrCar A) =>
+     calc
+       crAdd (scrRing R) (strR.fst a) (crMul (scrRing R) (strR.fst (crZero (scrRing A))) d.fst)
+         = crAdd (scrRing R) (strR.fst a) (crMul (scrRing R) (crZero (scrRing R)) d.fst) :=
+           congrArg
+             (fun z => crAdd (scrRing R) (strR.fst a) (crMul (scrRing R) z d.fst))
+             (commRingHom1_map_zero (scrRing A) (scrRing R) strR)
+       _ = crAdd (scrRing R) (strR.fst a) (crZero (scrRing R)) :=
+           congrArg (crAdd (scrRing R) (strR.fst a)) (ring_zeroMul (scrRing R) d.fst)
+       _ = strR.fst a := AssocRing1.addZero (crRing (scrRing R)) (strR.fst a))
+
+/-- **Corepresentability of the First-Order Formal Disk (`formalDisk_pts_equiv_sqZero_elems`, `0` axioms!)**:
+    `Hom_{CAlg_A}(A[ε]/(ε^2), R) ≃ { d ∈ R | d^2 = 0 }`! -/
+@[sga "1.I.4", ega "IV.16.5", stacks "0B2C", mathlib "Algebra.DualNumber", vol2 "chapter-6"]
+def formalDisk_pts_equiv_sqZero_elems
+    (A R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R)) :
+    FormalDiskPts A R strR ≃ SqZeroElem1 R :=
+  (formalDiskToSqZero A R strR,
+    (sqZeroToFormalDisk A R strR,
+      (fun (p : FormalDiskPts A R strR) =>
+        formalDiskPts_ext A R strR
+          (sqZeroToFormalDisk A R strR (formalDiskToSqZero A R strR p))
+          p
+          (fun (u : Prod (scrCar A) (scrCar A)) =>
+            Eq.symm
+              (calc
+                p.fst.fst u
+                  = p.fst.fst
+                      (crAdd (DualNumbers1 (scrRing A))
+                        (u.fst, crZero (scrRing A))
+                        (crMul (DualNumbers1 (scrRing A)) (u.snd, crZero (scrRing A)) (dualEps (scrRing A)))) :=
+                    congrArg p.fst.fst (dualNumbers_basis_decomp (scrRing A) u.fst u.snd)
+                _ = crAdd (scrRing R)
+                      (p.fst.fst (u.fst, crZero (scrRing A)))
+                      (p.fst.fst (crMul (DualNumbers1 (scrRing A)) (u.snd, crZero (scrRing A)) (dualEps (scrRing A)))) :=
+                    p.fst.snd.snd.fst (u.fst, crZero (scrRing A))
+                      (crMul (DualNumbers1 (scrRing A)) (u.snd, crZero (scrRing A)) (dualEps (scrRing A)))
+                _ = crAdd (scrRing R)
+                      (strR.fst u.fst)
+                      (p.fst.fst (crMul (DualNumbers1 (scrRing A)) (u.snd, crZero (scrRing A)) (dualEps (scrRing A)))) :=
+                    congrArg
+                      (fun z =>
+                        crAdd (scrRing R) z
+                          (p.fst.fst (crMul (DualNumbers1 (scrRing A)) (u.snd, crZero (scrRing A)) (dualEps (scrRing A)))))
+                      (p.snd u.fst)
+                _ = crAdd (scrRing R)
+                      (strR.fst u.fst)
+                      (crMul (scrRing R) (p.fst.fst (u.snd, crZero (scrRing A))) (p.fst.fst (dualEps (scrRing A)))) :=
+                    congrArg (crAdd (scrRing R) (strR.fst u.fst))
+                      (p.fst.snd.snd.snd (u.snd, crZero (scrRing A)) (dualEps (scrRing A)))
+                _ = crAdd (scrRing R)
+                      (strR.fst u.fst)
+                      (crMul (scrRing R) (strR.fst u.snd) (p.fst.fst (dualEps (scrRing A)))) :=
+                    congrArg
+                      (fun z => crAdd (scrRing R) (strR.fst u.fst) (crMul (scrRing R) z (p.fst.fst (dualEps (scrRing A)))))
+                      (p.snd u.snd))),
+       fun (d : SqZeroElem1 R) =>
+        sqZeroElem1_ext R
+          (formalDiskToSqZero A R strR (sqZeroToFormalDisk A R strR d))
+          d
+          (calc
+            crAdd (scrRing R) (strR.fst (crZero (scrRing A))) (crMul (scrRing R) (strR.fst (crOne (scrRing A))) d.fst)
+              = crAdd (scrRing R) (crZero (scrRing R)) (crMul (scrRing R) (strR.fst (crOne (scrRing A))) d.fst) :=
+                congrArg
+                  (fun z => crAdd (scrRing R) z (crMul (scrRing R) (strR.fst (crOne (scrRing A))) d.fst))
+                  (commRingHom1_map_zero (scrRing A) (scrRing R) strR)
+            _ = crMul (scrRing R) (strR.fst (crOne (scrRing A))) d.fst :=
+                AssocRing1.zeroAdd (crRing (scrRing R)) (crMul (scrRing R) (strR.fst (crOne (scrRing A))) d.fst)
+            _ = crMul (scrRing R) (crOne (scrRing R)) d.fst :=
+                congrArg (fun z => crMul (scrRing R) z d.fst) strR.snd.fst
+            _ = d.fst := AssocRing1.oneMul (crRing (scrRing R)) d.fst))))
+
+/-- **Synthetic Tangent Bundle `SyntheticTangentPts X R := X(R[ε]/(ε^2))` (`T X = X^D`)**! -/
+@[sga "1.I.4", ega "IV.16.5", stacks "0B2C", vol2 "chapter-6", tag "EN_AG_F2_02" "Synthetic Tangent Bundle TX(R) := X(R[ε]/(ε^2)) and Chain Rule"]
+def SyntheticTangentPts (X : SetCommRing1 -> Type) (R : SetCommRing1) : Type :=
+  X (DualNumbersSet1 R)
+
+/-- Canonical tangent bundle projection `π_X : T X(R) -> X(R)` induced by `ε ↦ 0`. -/
+def tangentProj
+    (X : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (R : SetCommRing1)
+    (v : SyntheticTangentPts X R) :
+    X R :=
+  Xmap (DualNumbersSet1 R) R (dualProjHom1 (scrRing R)) v
+
+/-- Canonical zero section `0_X : X(R) -> T X(R)` induced by `R ↪ R[ε]/(ε^2)`. -/
+def tangentZeroSec
+    (X : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (R : SetCommRing1)
+    (x : X R) :
+    SyntheticTangentPts X R :=
+  Xmap R (DualNumbersSet1 R) (dualZeroSecHom1 (scrRing R)) x
+
+theorem tangentProj_zeroSec
+    (X : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (hId : forall (R : SetCommRing1) (x : X R), Xmap R R (idCommRingHom1 (scrRing R)) x = x)
+    (hComp :
+      forall (R S T : SetCommRing1)
+             (beta : CommRingHom1 (scrRing S) (scrRing T))
+             (alpha : CommRingHom1 (scrRing R) (scrRing S))
+             (x : X R),
+        Xmap R T (compCommRingHom1 (scrRing R) (scrRing S) (scrRing T) beta alpha) x =
+          Xmap S T beta (Xmap R S alpha x))
+    (R : SetCommRing1)
+    (x : X R) :
+    tangentProj X Xmap R (tangentZeroSec X Xmap R x) = x :=
+  calc
+    Xmap (DualNumbersSet1 R) R (dualProjHom1 (scrRing R))
+        (Xmap R (DualNumbersSet1 R) (dualZeroSecHom1 (scrRing R)) x)
+      = Xmap R R
+          (compCommRingHom1 (scrRing R) (DualNumbers1 (scrRing R)) (scrRing R)
+            (dualProjHom1 (scrRing R))
+            (dualZeroSecHom1 (scrRing R)))
+          x :=
+        Eq.symm (hComp R (DualNumbersSet1 R) R (dualProjHom1 (scrRing R)) (dualZeroSecHom1 (scrRing R)) x)
+    _ = Xmap R R (idCommRingHom1 (scrRing R)) x :=
+        congrArg (fun h => Xmap R R h x) (dualProj_comp_zeroSec_eq_id R)
+    _ = x := hId R x
+
+/-- Functorial differential `df : T X(R) -> T Y(R)` of a morphism `f : X -> Y`! -/
+def tangentMap
+    (X Y : SetCommRing1 -> Type)
+    (f : forall (S : SetCommRing1), X S -> Y S)
+    (R : SetCommRing1)
+    (v : SyntheticTangentPts X R) :
+    SyntheticTangentPts Y R :=
+  f (DualNumbersSet1 R) v
+
+theorem tangentMap_id
+    (X : SetCommRing1 -> Type)
+    (R : SetCommRing1)
+    (v : SyntheticTangentPts X R) :
+    tangentMap X X (fun (S : SetCommRing1) (x : X S) => x) R v = v :=
+  rfl
+
+/-- **Synthetic Functorial Chain Rule (`tangentMap_comp`, `d(g ∘ f) = dg ∘ df` by `rfl`!)**! -/
+theorem tangentMap_comp
+    (X Y Z : SetCommRing1 -> Type)
+    (g : forall (S : SetCommRing1), Y S -> Z S)
+    (f : forall (S : SetCommRing1), X S -> Y S)
+    (R : SetCommRing1)
+    (v : SyntheticTangentPts X R) :
+    tangentMap X Z (fun (S : SetCommRing1) (x : X S) => g S (f S x)) R v =
+      tangentMap Y Z g R (tangentMap X Y f R v) :=
+  rfl
+
+-- ============================================================================
+-- 2. Affine Synthetic Tangent Theorem:
+--    `T(Spec_A B)(R) ≃ Σ_{x : Spec_A(B)(R)} Der_A(B, x_* R) ≃ V(Ω^1_{B/A})(R)`
+--    (`@[sga "1.I.4"]`, `@[ega "IV.16.5"]`, `@[stacks "0B2C"]`)
+-- ============================================================================
+
+/-- Relative `A`-scheme points `Spec_A(B)(R) := Hom_{CAlg_A}(B, R)`. -/
+def RelSpecPts
+    (A B : SetCommRing1)
+    (strB : CommRingHom1 (scrRing A) (scrRing B))
+    (R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R)) :
+    Type :=
+  Sigma (phi : CommRingHom1 (scrRing B) (scrRing R)),
+    forall (a : scrCar A), phi.fst (strB.fst a) = strR.fst a
+
+theorem relSpecPts_ext
+    (A B : SetCommRing1)
+    (strB : CommRingHom1 (scrRing A) (scrRing B))
+    (R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R))
+    (x y : RelSpecPts A B strB R strR)
+    (hEq : forall (b : scrCar B), x.fst.fst b = y.fst.fst b) :
+    x = y :=
+  alg_sigma_prop_ext
+    (CommRingHom1 (scrRing B) (scrRing R))
+    (fun phi => forall (a : scrCar A), phi.fst (strB.fst a) = strR.fst a)
+    (fun phi =>
+      alg_pi_isProp (scrCar A)
+        (fun a => phi.fst (strB.fst a) = strR.fst a)
+        (fun a => scrSet R (phi.fst (strB.fst a)) (strR.fst a)))
+    x
+    y
+    (commRingHom1_ext (scrRing B) (scrRing R) (scrSet R) x.fst y.fst hEq)
+
+/-- Synthetic tangent points `T(Spec_A B)(R) := Spec_A(B)(R[ε]/(ε^2))` over `A`. -/
+def RelSpecTangentPts
+    (A B : SetCommRing1)
+    (strB : CommRingHom1 (scrRing A) (scrRing B))
+    (R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R)) :
+    Type :=
+  RelSpecPts A B strB (DualNumbersSet1 R)
+    (compCommRingHom1 (scrRing A) (scrRing R) (DualNumbers1 (scrRing R))
+      (dualZeroSecHom1 (scrRing R))
+      strR)
+
+/-- Pointed derivation bundle `Σ_{x : Spec_A(B)(R)} Der_A(B, x_* R)`. -/
+def PointedDerBundle
+    (A B : SetCommRing1)
+    (strB : CommRingHom1 (scrRing A) (scrRing B))
+    (R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R)) :
+    Type :=
+  Sigma (x : RelSpecPts A B strB R strR),
+    Derivation1 (scrRing A) (scrRing B) strB
+      (restrictRModAlong1 (scrRing B) (scrRing R) x.fst (regularRMod1 (scrRing R)))
+
+def affineTangentToDer
+    (A B : SetCommRing1)
+    (strB : CommRingHom1 (scrRing A) (scrRing B))
+    (R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R))
+    (Phi : RelSpecTangentPts A B strB R strR) :
+    PointedDerBundle A B strB R strR :=
+  (((fun (b : scrCar B) => (Phi.fst.fst b).fst,
+     (congrArg (fun (u : Prod (scrCar R) (scrCar R)) => u.fst) Phi.fst.snd.fst,
+      (fun (b1 b2 : scrCar B) =>
+         congrArg (fun (u : Prod (scrCar R) (scrCar R)) => u.fst) (Phi.fst.snd.snd.fst b1 b2),
+       fun (b1 b2 : scrCar B) =>
+         congrArg (fun (u : Prod (scrCar R) (scrCar R)) => u.fst) (Phi.fst.snd.snd.snd b1 b2)))),
+    fun (a : scrCar A) =>
+      congrArg (fun (u : Prod (scrCar R) (scrCar R)) => u.fst) (Phi.snd a)),
+   (fun (b : scrCar B) => (Phi.fst.fst b).snd,
+    (fun (b1 b2 : scrCar B) =>
+       congrArg (fun (u : Prod (scrCar R) (scrCar R)) => u.snd) (Phi.fst.snd.snd.fst b1 b2),
+     (fun (b1 b2 : scrCar B) =>
+        congrArg (fun (u : Prod (scrCar R) (scrCar R)) => u.snd) (Phi.fst.snd.snd.snd b1 b2),
+      fun (a : scrCar A) =>
+        congrArg (fun (u : Prod (scrCar R) (scrCar R)) => u.snd) (Phi.snd a)))))
+
+def derToAffineTangent
+    (A B : SetCommRing1)
+    (strB : CommRingHom1 (scrRing A) (scrRing B))
+    (R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R))
+    (xd : PointedDerBundle A B strB R strR) :
+    RelSpecTangentPts A B strB R strR :=
+  ((fun (b : scrCar B) => (xd.fst.fst.fst b, xd.snd.fst b),
+    (alg_prod_eq (scrCar R) (scrCar R)
+      (xd.fst.fst.fst (crOne (scrRing B)), xd.snd.fst (crOne (scrRing B)))
+      (crOne (scrRing R), crZero (scrRing R))
+      xd.fst.fst.snd.fst
+      (derivation1_map_one (scrRing A) (scrRing B) strB
+        (restrictRModAlong1 (scrRing B) (scrRing R) xd.fst.fst (regularRMod1 (scrRing R)))
+        xd.snd),
+     (fun (b1 b2 : scrCar B) =>
+        alg_prod_eq (scrCar R) (scrCar R)
+          (xd.fst.fst.fst (crAdd (scrRing B) b1 b2), xd.snd.fst (crAdd (scrRing B) b1 b2))
+          (crAdd (scrRing R) (xd.fst.fst.fst b1) (xd.fst.fst.fst b2),
+           crAdd (scrRing R) (xd.snd.fst b1) (xd.snd.fst b2))
+          (xd.fst.fst.snd.snd.fst b1 b2)
+          (xd.snd.snd.fst b1 b2),
+      fun (b1 b2 : scrCar B) =>
+        alg_prod_eq (scrCar R) (scrCar R)
+          (xd.fst.fst.fst (crMul (scrRing B) b1 b2), xd.snd.fst (crMul (scrRing B) b1 b2))
+          (crMul (scrRing R) (xd.fst.fst.fst b1) (xd.fst.fst.fst b2),
+           crAdd (scrRing R)
+             (crMul (scrRing R) (xd.fst.fst.fst b1) (xd.snd.fst b2))
+             (crMul (scrRing R) (xd.fst.fst.fst b2) (xd.snd.fst b1)))
+          (xd.fst.fst.snd.snd.snd b1 b2)
+          (xd.snd.snd.snd.fst b1 b2)))),
+   fun (a : scrCar A) =>
+     alg_prod_eq (scrCar R) (scrCar R)
+       (xd.fst.fst.fst (strB.fst a), xd.snd.fst (strB.fst a))
+       (strR.fst a, crZero (scrRing R))
+       (xd.fst.snd a)
+       (xd.snd.snd.snd.snd a))
+
+theorem ag_sigma_dpair_ext
+    (A : Type)
+    (B : A -> Type)
+    (u v : Sigma (x : A), B x)
+    (h1 : u.fst = v.fst)
+    (h2 : Eq.ndrec A u.fst B u.snd v.fst h1 = v.snd) :
+    u = v :=
+  calc
+    u = ((v.fst, Eq.ndrec A u.fst B u.snd v.fst h1) : Sigma (x : A), B x) :=
+      Eq.rec
+        A
+        u.fst
+        (fun (y : A) (p : u.fst = y) =>
+          u = ((y, Eq.ndrec A u.fst B u.snd y p) : Sigma (x : A), B x))
+        rfl
+        v.fst
+        h1
+    _ = v :=
+      congrArg (fun (b : B v.fst) => ((v.fst, b) : Sigma (x : A), B x)) h2
+
+theorem pointedDerBundle_round_base_eq
+    (A B : SetCommRing1)
+    (strB : CommRingHom1 (scrRing A) (scrRing B))
+    (R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R))
+    (xd : PointedDerBundle A B strB R strR) :
+    (affineTangentToDer A B strB R strR (derToAffineTangent A B strB R strR xd)).fst = xd.fst :=
+  relSpecPts_ext A B strB R strR
+    (affineTangentToDer A B strB R strR (derToAffineTangent A B strB R strR xd)).fst
+    xd.fst
+    (fun (_ : scrCar B) => rfl)
+
+theorem pointedDerBundle_ndrec_eval_eq
+    (A B : SetCommRing1)
+    (strB : CommRingHom1 (scrRing A) (scrRing B))
+    (R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R))
+    (x0 x1 : RelSpecPts A B strB R strR)
+    (D0 :
+      Derivation1 (scrRing A) (scrRing B) strB
+        (restrictRModAlong1 (scrRing B) (scrRing R) x0.fst (regularRMod1 (scrRing R))))
+    (p : x0 = x1)
+    (b : scrCar B) :
+    (Eq.ndrec
+      (RelSpecPts A B strB R strR)
+      x0
+      (fun (x : RelSpecPts A B strB R strR) =>
+        Derivation1 (scrRing A) (scrRing B) strB
+          (restrictRModAlong1 (scrRing B) (scrRing R) x.fst (regularRMod1 (scrRing R))))
+      D0
+      x1
+      p).fst b = D0.fst b :=
+  Eq.rec
+    (RelSpecPts A B strB R strR)
+    x0
+    (fun (y : RelSpecPts A B strB R strR) (q : x0 = y) =>
+      (Eq.ndrec
+        (RelSpecPts A B strB R strR)
+        x0
+        (fun (x : RelSpecPts A B strB R strR) =>
+          Derivation1 (scrRing A) (scrRing B) strB
+            (restrictRModAlong1 (scrRing B) (scrRing R) x.fst (regularRMod1 (scrRing R))))
+        D0
+        y
+        q).fst b = D0.fst b)
+    rfl
+    x1
+    p
+
+theorem pointedDerBundle_round_right
+    (A B : SetCommRing1)
+    (strB : CommRingHom1 (scrRing A) (scrRing B))
+    (R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R))
+    (xd : PointedDerBundle A B strB R strR) :
+    affineTangentToDer A B strB R strR (derToAffineTangent A B strB R strR xd) = xd :=
+  ag_sigma_dpair_ext
+    (RelSpecPts A B strB R strR)
+    (fun (x : RelSpecPts A B strB R strR) =>
+      Derivation1 (scrRing A) (scrRing B) strB
+        (restrictRModAlong1 (scrRing B) (scrRing R) x.fst (regularRMod1 (scrRing R))))
+    (affineTangentToDer A B strB R strR (derToAffineTangent A B strB R strR xd))
+    xd
+    (pointedDerBundle_round_base_eq A B strB R strR xd)
+    (derivation1_ext
+      (scrRing A)
+      (scrRing B)
+      strB
+      (restrictRModAlong1 (scrRing B) (scrRing R) xd.fst.fst (regularRMod1 (scrRing R)))
+      (scrSet R)
+      (Eq.ndrec
+        (RelSpecPts A B strB R strR)
+        (affineTangentToDer A B strB R strR (derToAffineTangent A B strB R strR xd)).fst
+        (fun (x : RelSpecPts A B strB R strR) =>
+          Derivation1 (scrRing A) (scrRing B) strB
+            (restrictRModAlong1 (scrRing B) (scrRing R) x.fst (regularRMod1 (scrRing R))))
+        (affineTangentToDer A B strB R strR (derToAffineTangent A B strB R strR xd)).snd
+        xd.fst
+        (pointedDerBundle_round_base_eq A B strB R strR xd))
+      xd.snd
+      (fun (b : scrCar B) =>
+        pointedDerBundle_ndrec_eval_eq
+          A
+          B
+          strB
+          R
+          strR
+          (affineTangentToDer A B strB R strR (derToAffineTangent A B strB R strR xd)).fst
+          xd.fst
+          (affineTangentToDer A B strB R strR (derToAffineTangent A B strB R strR xd)).snd
+          (pointedDerBundle_round_base_eq A B strB R strR xd)
+          b))
+
+/-- **Affine Synthetic Tangent ↔ Derivation Equivalence (`affine_tangent_equiv_derivations`, `0` axioms!)**:
+    `T(Spec_A B)(R) := Spec_A(B)(R[ε]/(ε^2)) ≃ Σ_{x : Spec_A(B)(R)} Der_A(B, x_* R)`! -/
+@[sga "1.I.4", ega "IV.16.5", stacks "0B2C", mathlib "RingTheory.Derivation.Basic", vol2 "chapter-6", tag "EN_AG_F2_03" "Affine Synthetic Tangent Bundle T(Spec B) ≃ V(Ω^1_{B/A})"]
+def affine_tangent_equiv_derivations
+    (A B : SetCommRing1)
+    (strB : CommRingHom1 (scrRing A) (scrRing B))
+    (R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R)) :
+    RelSpecTangentPts A B strB R strR ≃ PointedDerBundle A B strB R strR :=
+  (affineTangentToDer A B strB R strR,
+    (derToAffineTangent A B strB R strR,
+      (fun (Phi : RelSpecTangentPts A B strB R strR) =>
+        relSpecPts_ext
+          A
+          B
+          strB
+          (DualNumbersSet1 R)
+          (compCommRingHom1 (scrRing A) (scrRing R) (DualNumbers1 (scrRing R))
+            (dualZeroSecHom1 (scrRing R))
+            strR)
+          (derToAffineTangent A B strB R strR (affineTangentToDer A B strB R strR Phi))
+          Phi
+          (fun (b : scrCar B) =>
+            alg_prod_eq (scrCar R) (scrCar R)
+              ((Phi.fst.fst b).fst, (Phi.fst.fst b).snd)
+              (Phi.fst.fst b)
+              rfl
+              rfl),
+       pointedDerBundle_round_right A B strB R strR)))
+
+/-- Pointed Kähler cotangent-dual bundle `V(Ω^1_{B/A})(R) := Σ_{x : Spec_A(B)(R)} Hom_B(Ω^1_{B/A}, x_* R)`. -/
+def PointedKaehlerHomBundle
+    (A B : SetCommRing1)
+    (strB : CommRingHom1 (scrRing A) (scrRing B))
+    (K : KaehlerDiffUniversal1 (scrRing A) (scrRing B) strB)
+    (R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R)) :
+    Type :=
+  Sigma (x : RelSpecPts A B strB R strR),
+    RModHom1 (scrRing B)
+      (@KaehlerDiffUniversal1.omegaMod (scrRing A) (scrRing B) strB K)
+      (restrictRModAlong1 (scrRing B) (scrRing R) x.fst (regularRMod1 (scrRing R)))
+
+def pointedKaehlerHomEquivDerBundle
+    (A B : SetCommRing1)
+    (strB : CommRingHom1 (scrRing A) (scrRing B))
+    (K : KaehlerDiffUniversal1 (scrRing A) (scrRing B) strB)
+    (R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R)) :
+    PointedKaehlerHomBundle A B strB K R strR ≃ PointedDerBundle A B strB R strR :=
+  (fun xh =>
+     (xh.fst,
+      ((@KaehlerDiffUniversal1.homEquivDer (scrRing A) (scrRing B) strB K)
+        (restrictRModAlong1 (scrRing B) (scrRing R) xh.fst.fst (regularRMod1 (scrRing R)))
+        (scrSet R)).fst xh.snd),
+   (fun xd =>
+      (xd.fst,
+       ((@KaehlerDiffUniversal1.homEquivDer (scrRing A) (scrRing B) strB K)
+         (restrictRModAlong1 (scrRing B) (scrRing R) xd.fst.fst (regularRMod1 (scrRing R)))
+         (scrSet R)).snd.fst xd.snd),
+    (fun xh =>
+       congrArg
+         (fun (h : RModHom1 (scrRing B)
+                (@KaehlerDiffUniversal1.omegaMod (scrRing A) (scrRing B) strB K)
+                (restrictRModAlong1 (scrRing B) (scrRing R) xh.fst.fst (regularRMod1 (scrRing R)))) =>
+           ((xh.fst, h) : PointedKaehlerHomBundle A B strB K R strR))
+         (((@KaehlerDiffUniversal1.homEquivDer (scrRing A) (scrRing B) strB K)
+           (restrictRModAlong1 (scrRing B) (scrRing R) xh.fst.fst (regularRMod1 (scrRing R)))
+           (scrSet R)).snd.snd.fst xh.snd),
+     fun xd =>
+       congrArg
+         (fun (D : Derivation1 (scrRing A) (scrRing B) strB
+                (restrictRModAlong1 (scrRing B) (scrRing R) xd.fst.fst (regularRMod1 (scrRing R)))) =>
+           ((xd.fst, D) : PointedDerBundle A B strB R strR))
+         (((@KaehlerDiffUniversal1.homEquivDer (scrRing A) (scrRing B) strB K)
+           (restrictRModAlong1 (scrRing B) (scrRing R) xd.fst.fst (regularRMod1 (scrRing R)))
+           (scrSet R)).snd.snd.snd xd.snd))))
+
+def composeEquivOpaque
+    (A B C : Type)
+    (e1 : A ≃ B)
+    (e2 : B ≃ C) :
+    A ≃ C :=
+  (fun (a : A) => e2.fst (e1.fst a),
+    (fun (c : C) => e1.snd.fst (e2.snd.fst c),
+      (fun (a : A) =>
+        calc
+          e1.snd.fst (e2.snd.fst (e2.fst (e1.fst a)))
+            = e1.snd.fst (e1.fst a) := congrArg e1.snd.fst (e2.snd.snd.fst (e1.fst a))
+          _ = a := e1.snd.snd.fst a,
+       fun (c : C) =>
+        calc
+          e2.fst (e1.fst (e1.snd.fst (e2.snd.fst c)))
+            = e2.fst (e2.snd.fst c) := congrArg e2.fst (e1.snd.snd.snd (e2.snd.fst c))
+          _ = c := e2.snd.snd.snd c)))
+
+/-- **Affine Synthetic Tangent ↔ Kähler Cotangent Vector Bundle (`affine_tangent_equiv_kaehler_hom`, `0` axioms!)**:
+    `T(Spec_A B)(R) ≃ V(Ω^1_{B/A})(R)`! -/
+@[sga "1.I.4", ega "IV.16.5", stacks "0B2C", mathlib "RingTheory.Kaehler", vol2 "chapter-6"]
+def affine_tangent_equiv_kaehler_hom
+    (A B : SetCommRing1)
+    (strB : CommRingHom1 (scrRing A) (scrRing B))
+    (K : KaehlerDiffUniversal1 (scrRing A) (scrRing B) strB)
+    (R : SetCommRing1)
+    (strR : CommRingHom1 (scrRing A) (scrRing R)) :
+    RelSpecTangentPts A B strB R strR ≃ PointedKaehlerHomBundle A B strB K R strR :=
+  composeEquivOpaque
+    (RelSpecTangentPts A B strB R strR)
+    (PointedDerBundle A B strB R strR)
+    (PointedKaehlerHomBundle A B strB K R strR)
+    (affine_tangent_equiv_derivations A B strB R strR)
+    (CategoryTheory.symmEquiv
+      (PointedKaehlerHomBundle A B strB K R strR)
+      (PointedDerBundle A B strB R strR)
+      (pointedKaehlerHomEquivDerBundle A B strB K R strR))
+
+-- ============================================================================
+-- 3. Lie Algebra of Derivations / Synthetic Vector Fields:
+--    `[D_1, D_2] = D_1 ∘ D_2 - D_2 ∘ D_1`, Antisymmetry, & Jacobi Identity
+--    (`@[ega "IV.16.5"]`, `@[mathlib "RingTheory.Derivation.Lie"]`)
+-- ============================================================================
+
+def ringSub (R : CommRing1) (x y : crCar R) : crCar R :=
+  crAdd R x (crNeg R y)
+
+theorem ringSub_self (R : CommRing1) (x : crCar R) :
+    ringSub R x x = crZero R :=
+  ring_add_right_neg R x
+
+theorem ringSub_zero_zero (R : CommRing1) :
+    ringSub R (crZero R) (crZero R) = crZero R :=
+  ringSub_self R (crZero R)
+
+theorem ringSub_antisymm (R : CommRing1) (x y : crCar R) :
+    ringSub R x y = crNeg R (ringSub R y x) :=
+  calc
+    crAdd R x (crNeg R y)
+      = crAdd R (crNeg R y) x := AssocRing1.addComm (crRing R) x (crNeg R y)
+    _ = crAdd R (crNeg R y) (crNeg R (crNeg R x)) :=
+        congrArg (crAdd R (crNeg R y)) (Eq.symm (ring_neg_involutive R x))
+    _ = crNeg R (crAdd R y (crNeg R x)) :=
+        Eq.symm (ring_neg_add_distrib R y (crNeg R x))
+
+theorem ringSub_add_distrib (R : CommRing1) (x1 y1 x2 y2 : crCar R) :
+    ringSub R (crAdd R x1 x2) (crAdd R y1 y2) =
+      crAdd R (ringSub R x1 y1) (ringSub R x2 y2) :=
+  calc
+    crAdd R (crAdd R x1 x2) (crNeg R (crAdd R y1 y2))
+      = crAdd R (crAdd R x1 x2) (crAdd R (crNeg R y1) (crNeg R y2)) :=
+        congrArg (crAdd R (crAdd R x1 x2)) (ring_neg_add_distrib R y1 y2)
+    _ = crAdd R (crAdd R x1 (crNeg R y1)) (crAdd R x2 (crNeg R y2)) :=
+        rmod_middle_four R (regularRMod1 R) x1 x2 (crNeg R y1) (crNeg R y2)
+
+theorem ringSub_cancel_right_sum (R : CommRing1) (u v k : crCar R) :
+    ringSub R (crAdd R u k) (crAdd R v k) = ringSub R u v :=
+  calc
+    ringSub R (crAdd R u k) (crAdd R v k)
+      = crAdd R (ringSub R u v) (ringSub R k k) :=
+        ringSub_add_distrib R u v k k
+    _ = crAdd R (ringSub R u v) (crZero R) :=
+        congrArg (crAdd R (ringSub R u v)) (ringSub_self R k)
+    _ = ringSub R u v :=
+        AssocRing1.addZero (crRing R) (ringSub R u v)
+
+theorem ring_mul_neg_right (R : CommRing1) (r y : crCar R) :
+    crMul R r (crNeg R y) = crNeg R (crMul R r y) :=
+  calc
+    crMul R r (crNeg R y)
+      = crMul R (crNeg R y) r := CommRing1.mulComm R r (crNeg R y)
+    _ = crNeg R (crMul R y r) := ring_neg_mul_left R y r
+    _ = crNeg R (crMul R r y) := congrArg (crNeg R) (CommRing1.mulComm R y r)
+
+theorem ring_mul_sub_left (R : CommRing1) (r x y : crCar R) :
+    crMul R r (ringSub R x y) = ringSub R (crMul R r x) (crMul R r y) :=
+  calc
+    crMul R r (crAdd R x (crNeg R y))
+      = crAdd R (crMul R r x) (crMul R r (crNeg R y)) :=
+        AssocRing1.leftDistrib (crRing R) r x (crNeg R y)
+    _ = crAdd R (crMul R r x) (crNeg R (crMul R r y)) :=
+        congrArg (crAdd R (crMul R r x)) (ring_mul_neg_right R r y)
+
+theorem ringSub_trans (R : CommRing1) (x y z : crCar R) :
+    crAdd R (ringSub R x y) (ringSub R y z) = ringSub R x z :=
+  calc
+    crAdd R (crAdd R x (crNeg R y)) (crAdd R y (crNeg R z))
+      = crAdd R x (crAdd R (crNeg R y) (crAdd R y (crNeg R z))) :=
+        AssocRing1.addAssoc (crRing R) x (crNeg R y) (crAdd R y (crNeg R z))
+    _ = crAdd R x (crAdd R (crAdd R (crNeg R y) y) (crNeg R z)) :=
+        congrArg (crAdd R x) (Eq.symm (AssocRing1.addAssoc (crRing R) (crNeg R y) y (crNeg R z)))
+    _ = crAdd R x (crAdd R (crZero R) (crNeg R z)) :=
+        congrArg (fun w => crAdd R x (crAdd R w (crNeg R z))) (AssocRing1.addLeftNeg (crRing R) y)
+    _ = crAdd R x (crNeg R z) :=
+        congrArg (crAdd R x) (AssocRing1.zeroAdd (crRing R) (crNeg R z))
+
+theorem ringSub_sub_sub_rearrange (R : CommRing1) (x y u w : crCar R) :
+    ringSub R (ringSub R x y) (ringSub R u w) =
+      crAdd R (ringSub R x u) (ringSub R w y) :=
+  calc
+    crAdd R (crAdd R x (crNeg R y)) (crNeg R (crAdd R u (crNeg R w)))
+      = crAdd R (crAdd R x (crNeg R y)) (crAdd R (crNeg R u) (crNeg R (crNeg R w))) :=
+        congrArg (crAdd R (crAdd R x (crNeg R y))) (ring_neg_add_distrib R u (crNeg R w))
+    _ = crAdd R (crAdd R x (crNeg R y)) (crAdd R (crNeg R u) w) :=
+        congrArg (fun z => crAdd R (crAdd R x (crNeg R y)) (crAdd R (crNeg R u) z))
+          (ring_neg_involutive R w)
+    _ = crAdd R (crAdd R x (crNeg R u)) (crAdd R (crNeg R y) w) :=
+        rmod_middle_four R (regularRMod1 R) x (crNeg R y) (crNeg R u) w
+    _ = crAdd R (crAdd R x (crNeg R u)) (crAdd R w (crNeg R y)) :=
+        congrArg (crAdd R (crAdd R x (crNeg R u))) (AssocRing1.addComm (crRing R) (crNeg R y) w)
+
+theorem ring_jacobi_six_cancel
+    (R : CommRing1)
+    (a123 a132 a231 a213 a312 a321 : crCar R) :
+    crAdd R
+      (crAdd R
+        (ringSub R (ringSub R a123 a132) (ringSub R a231 a321))
+        (ringSub R (ringSub R a231 a213) (ringSub R a312 a132)))
+      (ringSub R (ringSub R a312 a321) (ringSub R a123 a213)) =
+    crZero R :=
+  calc
+    crAdd R
+        (crAdd R
+          (ringSub R (ringSub R a123 a132) (ringSub R a231 a321))
+          (ringSub R (ringSub R a231 a213) (ringSub R a312 a132)))
+        (ringSub R (ringSub R a312 a321) (ringSub R a123 a213))
+      = crAdd R
+          (crAdd R
+            (crAdd R (ringSub R a123 a231) (ringSub R a321 a132))
+            (ringSub R (ringSub R a231 a213) (ringSub R a312 a132)))
+          (ringSub R (ringSub R a312 a321) (ringSub R a123 a213)) :=
+        congrArg
+          (fun z =>
+            crAdd R
+              (crAdd R z (ringSub R (ringSub R a231 a213) (ringSub R a312 a132)))
+              (ringSub R (ringSub R a312 a321) (ringSub R a123 a213)))
+          (ringSub_sub_sub_rearrange R a123 a132 a231 a321)
+    _ = crAdd R
+          (crAdd R
+            (crAdd R (ringSub R a123 a231) (ringSub R a321 a132))
+            (crAdd R (ringSub R a231 a312) (ringSub R a132 a213)))
+          (ringSub R (ringSub R a312 a321) (ringSub R a123 a213)) :=
+        congrArg
+          (fun z =>
+            crAdd R
+              (crAdd R (crAdd R (ringSub R a123 a231) (ringSub R a321 a132)) z)
+              (ringSub R (ringSub R a312 a321) (ringSub R a123 a213)))
+          (ringSub_sub_sub_rearrange R a231 a213 a312 a132)
+    _ = crAdd R
+          (crAdd R
+            (crAdd R (ringSub R a123 a231) (ringSub R a321 a132))
+            (crAdd R (ringSub R a231 a312) (ringSub R a132 a213)))
+          (crAdd R (ringSub R a312 a123) (ringSub R a213 a321)) :=
+        congrArg
+          (crAdd R
+            (crAdd R
+              (crAdd R (ringSub R a123 a231) (ringSub R a321 a132))
+              (crAdd R (ringSub R a231 a312) (ringSub R a132 a213))))
+          (ringSub_sub_sub_rearrange R a312 a321 a123 a213)
+    _ = crAdd R
+          (crAdd R
+            (crAdd R (ringSub R a123 a231) (ringSub R a231 a312))
+            (crAdd R (ringSub R a321 a132) (ringSub R a132 a213)))
+          (crAdd R (ringSub R a312 a123) (ringSub R a213 a321)) :=
+        congrArg
+          (fun z => crAdd R z (crAdd R (ringSub R a312 a123) (ringSub R a213 a321)))
+          (rmod_middle_four R (regularRMod1 R)
+            (ringSub R a123 a231)
+            (ringSub R a321 a132)
+            (ringSub R a231 a312)
+            (ringSub R a132 a213))
+    _ = crAdd R
+          (crAdd R (ringSub R a123 a312) (crAdd R (ringSub R a321 a132) (ringSub R a132 a213)))
+          (crAdd R (ringSub R a312 a123) (ringSub R a213 a321)) :=
+        congrArg
+          (fun z =>
+            crAdd R
+              (crAdd R z (crAdd R (ringSub R a321 a132) (ringSub R a132 a213)))
+              (crAdd R (ringSub R a312 a123) (ringSub R a213 a321)))
+          (ringSub_trans R a123 a231 a312)
+    _ = crAdd R
+          (crAdd R (ringSub R a123 a312) (ringSub R a321 a213))
+          (crAdd R (ringSub R a312 a123) (ringSub R a213 a321)) :=
+        congrArg
+          (fun z =>
+            crAdd R
+              (crAdd R (ringSub R a123 a312) z)
+              (crAdd R (ringSub R a312 a123) (ringSub R a213 a321)))
+          (ringSub_trans R a321 a132 a213)
+    _ = crAdd R
+          (crAdd R (ringSub R a123 a312) (ringSub R a312 a123))
+          (crAdd R (ringSub R a321 a213) (ringSub R a213 a321)) :=
+        rmod_middle_four R (regularRMod1 R)
+          (ringSub R a123 a312)
+          (ringSub R a321 a213)
+          (ringSub R a312 a123)
+          (ringSub R a213 a321)
+    _ = crAdd R
+          (ringSub R a123 a123)
+          (crAdd R (ringSub R a321 a213) (ringSub R a213 a321)) :=
+        congrArg
+          (fun z => crAdd R z (crAdd R (ringSub R a321 a213) (ringSub R a213 a321)))
+          (ringSub_trans R a123 a312 a123)
+    _ = crAdd R (ringSub R a123 a123) (ringSub R a321 a321) :=
+        congrArg (crAdd R (ringSub R a123 a123)) (ringSub_trans R a321 a213 a321)
+    _ = crAdd R (crZero R) (ringSub R a321 a321) :=
+        congrArg (fun z => crAdd R z (ringSub R a321 a321)) (ringSub_self R a123)
+    _ = ringSub R a321 a321 :=
+        AssocRing1.zeroAdd (crRing R) (ringSub R a321 a321)
+    _ = crZero R := ringSub_self R a321
+
+/-- Relative `A`-linear endoderivations / algebraic vector fields `Der_A(B, B)`. -/
+def EndoDerivation1 (A B : CommRing1) (str : CommRingHom1 A B) : Type :=
+  Derivation1 A B str (regularRMod1 B)
+
+theorem derivation_map_zero
+    (A B : CommRing1)
+    (str : CommRingHom1 A B)
+    (D : EndoDerivation1 A B str) :
+    D.fst (crZero B) = crZero B :=
+  ring_cancel_self_eq_zero B (D.fst (crZero B))
+    (calc
+      crAdd B (D.fst (crZero B)) (D.fst (crZero B))
+        = D.fst (crAdd B (crZero B) (crZero B)) := Eq.symm (D.snd.fst (crZero B) (crZero B))
+      _ = D.fst (crZero B) := congrArg D.fst (AssocRing1.zeroAdd (crRing B) (crZero B)))
+
+theorem derivation_map_neg
+    (A B : CommRing1)
+    (str : CommRingHom1 A B)
+    (D : EndoDerivation1 A B str)
+    (x : crCar B) :
+    D.fst (crNeg B x) = crNeg B (D.fst x) :=
+  rmod_eq_neg_of_add_eq_zero B (regularRMod1 B) (D.fst (crNeg B x)) (D.fst x)
+    (calc
+      crAdd B (D.fst (crNeg B x)) (D.fst x)
+        = D.fst (crAdd B (crNeg B x) x) := Eq.symm (D.snd.fst (crNeg B x) x)
+      _ = D.fst (crZero B) := congrArg D.fst (AssocRing1.addLeftNeg (crRing B) x)
+      _ = crZero B := derivation_map_zero A B str D)
+
+theorem derivation_map_sub
+    (A B : CommRing1)
+    (str : CommRingHom1 A B)
+    (D : EndoDerivation1 A B str)
+    (x y : crCar B) :
+    D.fst (ringSub B x y) = ringSub B (D.fst x) (D.fst y) :=
+  calc
+    D.fst (crAdd B x (crNeg B y))
+      = crAdd B (D.fst x) (D.fst (crNeg B y)) := D.snd.fst x (crNeg B y)
+    _ = crAdd B (D.fst x) (crNeg B (D.fst y)) :=
+        congrArg (crAdd B (D.fst x)) (derivation_map_neg A B str D y)
+
+def addEndoDerivation1
+    (A B : CommRing1)
+    (str : CommRingHom1 A B)
+    (D1 D2 : EndoDerivation1 A B str) :
+    EndoDerivation1 A B str :=
+  (fun (b : crCar B) => crAdd B (D1.fst b) (D2.fst b),
+    (fun (x y : crCar B) =>
+      calc
+        crAdd B (D1.fst (crAdd B x y)) (D2.fst (crAdd B x y))
+          = crAdd B (crAdd B (D1.fst x) (D1.fst y)) (D2.fst (crAdd B x y)) :=
+            congrArg (fun z => crAdd B z (D2.fst (crAdd B x y))) (D1.snd.fst x y)
+        _ = crAdd B (crAdd B (D1.fst x) (D1.fst y)) (crAdd B (D2.fst x) (D2.fst y)) :=
+            congrArg (crAdd B (crAdd B (D1.fst x) (D1.fst y))) (D2.snd.fst x y)
+        _ = crAdd B (crAdd B (D1.fst x) (D2.fst x)) (crAdd B (D1.fst y) (D2.fst y)) :=
+            rmod_middle_four B (regularRMod1 B) (D1.fst x) (D1.fst y) (D2.fst x) (D2.fst y),
+     (fun (x y : crCar B) =>
+        calc
+          crAdd B (D1.fst (crMul B x y)) (D2.fst (crMul B x y))
+            = crAdd B
+                (crAdd B (crMul B x (D1.fst y)) (crMul B y (D1.fst x)))
+                (D2.fst (crMul B x y)) :=
+              congrArg (fun z => crAdd B z (D2.fst (crMul B x y))) (D1.snd.snd.fst x y)
+          _ = crAdd B
+                (crAdd B (crMul B x (D1.fst y)) (crMul B y (D1.fst x)))
+                (crAdd B (crMul B x (D2.fst y)) (crMul B y (D2.fst x))) :=
+              congrArg (crAdd B (crAdd B (crMul B x (D1.fst y)) (crMul B y (D1.fst x))))
+                (D2.snd.snd.fst x y)
+          _ = crAdd B
+                (crAdd B (crMul B x (D1.fst y)) (crMul B x (D2.fst y)))
+                (crAdd B (crMul B y (D1.fst x)) (crMul B y (D2.fst x))) :=
+              rmod_middle_four B (regularRMod1 B)
+                (crMul B x (D1.fst y)) (crMul B y (D1.fst x))
+                (crMul B x (D2.fst y)) (crMul B y (D2.fst x))
+          _ = crAdd B
+                (crMul B x (crAdd B (D1.fst y) (D2.fst y)))
+                (crAdd B (crMul B y (D1.fst x)) (crMul B y (D2.fst x))) :=
+              congrArg
+                (fun z => crAdd B z (crAdd B (crMul B y (D1.fst x)) (crMul B y (D2.fst x))))
+                (Eq.symm (AssocRing1.leftDistrib (crRing B) x (D1.fst y) (D2.fst y)))
+          _ = crAdd B
+                (crMul B x (crAdd B (D1.fst y) (D2.fst y)))
+                (crMul B y (crAdd B (D1.fst x) (D2.fst x))) :=
+              congrArg (crAdd B (crMul B x (crAdd B (D1.fst y) (D2.fst y))))
+                (Eq.symm (AssocRing1.leftDistrib (crRing B) y (D1.fst x) (D2.fst x))),
+      fun (a : crCar A) =>
+        calc
+          crAdd B (D1.fst (str.fst a)) (D2.fst (str.fst a))
+            = crAdd B (crZero B) (D2.fst (str.fst a)) :=
+              congrArg (fun z => crAdd B z (D2.fst (str.fst a))) (D1.snd.snd.snd a)
+          _ = D2.fst (str.fst a) := AssocRing1.zeroAdd (crRing B) (D2.fst (str.fst a))
+          _ = crZero B := D2.snd.snd.snd a)))
+
+def negEndoDerivation1
+    (A B : CommRing1)
+    (str : CommRingHom1 A B)
+    (D : EndoDerivation1 A B str) :
+    EndoDerivation1 A B str :=
+  (fun (b : crCar B) => crNeg B (D.fst b),
+    (fun (x y : crCar B) =>
+      calc
+        crNeg B (D.fst (crAdd B x y))
+          = crNeg B (crAdd B (D.fst x) (D.fst y)) := congrArg (crNeg B) (D.snd.fst x y)
+        _ = crAdd B (crNeg B (D.fst x)) (crNeg B (D.fst y)) :=
+            ring_neg_add_distrib B (D.fst x) (D.fst y),
+     (fun (x y : crCar B) =>
+        calc
+          crNeg B (D.fst (crMul B x y))
+            = crNeg B (crAdd B (crMul B x (D.fst y)) (crMul B y (D.fst x))) :=
+              congrArg (crNeg B) (D.snd.snd.fst x y)
+          _ = crAdd B (crNeg B (crMul B x (D.fst y))) (crNeg B (crMul B y (D.fst x))) :=
+              ring_neg_add_distrib B (crMul B x (D.fst y)) (crMul B y (D.fst x))
+          _ = crAdd B (crMul B x (crNeg B (D.fst y))) (crNeg B (crMul B y (D.fst x))) :=
+              congrArg (fun z => crAdd B z (crNeg B (crMul B y (D.fst x))))
+                (Eq.symm (ring_mul_neg_right B x (D.fst y)))
+          _ = crAdd B (crMul B x (crNeg B (D.fst y))) (crMul B y (crNeg B (D.fst x))) :=
+              congrArg (crAdd B (crMul B x (crNeg B (D.fst y))))
+                (Eq.symm (ring_mul_neg_right B y (D.fst x))),
+      fun (a : crCar A) =>
+        calc
+          crNeg B (D.fst (str.fst a))
+            = crNeg B (crZero B) := congrArg (crNeg B) (D.snd.snd.snd a)
+          _ = crZero B := ring_neg_zero B)))
+
+theorem endoDerivation_secondOrder_expand
+    (A B : CommRing1)
+    (str : CommRingHom1 A B)
+    (D1 D2 : EndoDerivation1 A B str)
+    (x y : crCar B) :
+    D1.fst (D2.fst (crMul B x y)) =
+      crAdd B
+        (crAdd B (crMul B x (D1.fst (D2.fst y))) (crMul B y (D1.fst (D2.fst x))))
+        (crAdd B (crMul B (D2.fst y) (D1.fst x)) (crMul B (D2.fst x) (D1.fst y))) :=
+  calc
+    D1.fst (D2.fst (crMul B x y))
+      = D1.fst (crAdd B (crMul B x (D2.fst y)) (crMul B y (D2.fst x))) :=
+        congrArg D1.fst (D2.snd.snd.fst x y)
+    _ = crAdd B (D1.fst (crMul B x (D2.fst y))) (D1.fst (crMul B y (D2.fst x))) :=
+        D1.snd.fst (crMul B x (D2.fst y)) (crMul B y (D2.fst x))
+    _ = crAdd B
+          (crAdd B (crMul B x (D1.fst (D2.fst y))) (crMul B (D2.fst y) (D1.fst x)))
+          (D1.fst (crMul B y (D2.fst x))) :=
+        congrArg (fun z => crAdd B z (D1.fst (crMul B y (D2.fst x))))
+          (D1.snd.snd.fst x (D2.fst y))
+    _ = crAdd B
+          (crAdd B (crMul B x (D1.fst (D2.fst y))) (crMul B (D2.fst y) (D1.fst x)))
+          (crAdd B (crMul B y (D1.fst (D2.fst x))) (crMul B (D2.fst x) (D1.fst y))) :=
+        congrArg
+          (crAdd B (crAdd B (crMul B x (D1.fst (D2.fst y))) (crMul B (D2.fst y) (D1.fst x))))
+          (D1.snd.snd.fst y (D2.fst x))
+    _ = crAdd B
+          (crAdd B (crMul B x (D1.fst (D2.fst y))) (crMul B y (D1.fst (D2.fst x))))
+          (crAdd B (crMul B (D2.fst y) (D1.fst x)) (crMul B (D2.fst x) (D1.fst y))) :=
+        rmod_middle_four B (regularRMod1 B)
+          (crMul B x (D1.fst (D2.fst y)))
+          (crMul B (D2.fst y) (D1.fst x))
+          (crMul B y (D1.fst (D2.fst x)))
+          (crMul B (D2.fst x) (D1.fst y))
+
+theorem endoDerivation_cross_terms_symm
+    (B : CommRing1)
+    (d1x d1y d2x d2y : crCar B) :
+    crAdd B (crMul B d1y d2x) (crMul B d1x d2y) =
+      crAdd B (crMul B d2y d1x) (crMul B d2x d1y) :=
+  calc
+    crAdd B (crMul B d1y d2x) (crMul B d1x d2y)
+      = crAdd B (crMul B d2x d1y) (crMul B d1x d2y) :=
+        congrArg (fun z => crAdd B z (crMul B d1x d2y)) (CommRing1.mulComm B d1y d2x)
+    _ = crAdd B (crMul B d2x d1y) (crMul B d2y d1x) :=
+        congrArg (crAdd B (crMul B d2x d1y)) (CommRing1.mulComm B d1x d2y)
+    _ = crAdd B (crMul B d2y d1x) (crMul B d2x d1y) :=
+        AssocRing1.addComm (crRing B) (crMul B d2x d1y) (crMul B d2y d1x)
+
+/-- **Lie Algebra Bracket of Derivations / Synthetic Vector Fields (`derivationLieBracket`, `0` axioms!)**:
+    `[D_1, D_2](b) := D_1(D_2(b)) - D_2(D_1(b))` is an `A`-linear derivation on `B`! -/
+@[ega "IV.16.5", stacks "00RO", mathlib "RingTheory.Derivation.Lie", vol2 "chapter-6", tag "EN_AG_F2_04" "Lie Algebra Bracket [D_1, D_2] and Jacobi Identity on Synthetic Vector Fields"]
+def derivationLieBracket
+    (A B : CommRing1)
+    (str : CommRingHom1 A B)
+    (D1 D2 : EndoDerivation1 A B str) :
+    EndoDerivation1 A B str :=
+  (fun (b : crCar B) => ringSub B (D1.fst (D2.fst b)) (D2.fst (D1.fst b)),
+    (fun (x y : crCar B) =>
+      calc
+        ringSub B (D1.fst (D2.fst (crAdd B x y))) (D2.fst (D1.fst (crAdd B x y)))
+          = ringSub B
+              (crAdd B (D1.fst (D2.fst x)) (D1.fst (D2.fst y)))
+              (D2.fst (D1.fst (crAdd B x y))) :=
+            congrArg
+              (fun z => ringSub B z (D2.fst (D1.fst (crAdd B x y))))
+              (calc
+                D1.fst (D2.fst (crAdd B x y))
+                  = D1.fst (crAdd B (D2.fst x) (D2.fst y)) := congrArg D1.fst (D2.snd.fst x y)
+                _ = crAdd B (D1.fst (D2.fst x)) (D1.fst (D2.fst y)) := D1.snd.fst (D2.fst x) (D2.fst y))
+        _ = ringSub B
+              (crAdd B (D1.fst (D2.fst x)) (D1.fst (D2.fst y)))
+              (crAdd B (D2.fst (D1.fst x)) (D2.fst (D1.fst y))) :=
+            congrArg
+              (ringSub B (crAdd B (D1.fst (D2.fst x)) (D1.fst (D2.fst y))))
+              (calc
+                D2.fst (D1.fst (crAdd B x y))
+                  = D2.fst (crAdd B (D1.fst x) (D1.fst y)) := congrArg D2.fst (D1.snd.fst x y)
+                _ = crAdd B (D2.fst (D1.fst x)) (D2.fst (D1.fst y)) := D2.snd.fst (D1.fst x) (D1.fst y))
+        _ = crAdd B
+              (ringSub B (D1.fst (D2.fst x)) (D2.fst (D1.fst x)))
+              (ringSub B (D1.fst (D2.fst y)) (D2.fst (D1.fst y))) :=
+            ringSub_add_distrib B
+              (D1.fst (D2.fst x)) (D2.fst (D1.fst x))
+              (D1.fst (D2.fst y)) (D2.fst (D1.fst y)),
+     (fun (x y : crCar B) =>
+        calc
+          ringSub B (D1.fst (D2.fst (crMul B x y))) (D2.fst (D1.fst (crMul B x y)))
+            = ringSub B
+                (crAdd B
+                  (crAdd B (crMul B x (D1.fst (D2.fst y))) (crMul B y (D1.fst (D2.fst x))))
+                  (crAdd B (crMul B (D2.fst y) (D1.fst x)) (crMul B (D2.fst x) (D1.fst y))))
+                (D2.fst (D1.fst (crMul B x y))) :=
+              congrArg
+                (fun z => ringSub B z (D2.fst (D1.fst (crMul B x y))))
+                (endoDerivation_secondOrder_expand A B str D1 D2 x y)
+          _ = ringSub B
+                (crAdd B
+                  (crAdd B (crMul B x (D1.fst (D2.fst y))) (crMul B y (D1.fst (D2.fst x))))
+                  (crAdd B (crMul B (D2.fst y) (D1.fst x)) (crMul B (D2.fst x) (D1.fst y))))
+                (crAdd B
+                  (crAdd B (crMul B x (D2.fst (D1.fst y))) (crMul B y (D2.fst (D1.fst x))))
+                  (crAdd B (crMul B (D1.fst y) (D2.fst x)) (crMul B (D1.fst x) (D2.fst y)))) :=
+              congrArg
+                (ringSub B
+                  (crAdd B
+                    (crAdd B (crMul B x (D1.fst (D2.fst y))) (crMul B y (D1.fst (D2.fst x))))
+                    (crAdd B (crMul B (D2.fst y) (D1.fst x)) (crMul B (D2.fst x) (D1.fst y)))))
+                (endoDerivation_secondOrder_expand A B str D2 D1 x y)
+          _ = ringSub B
+                (crAdd B
+                  (crAdd B (crMul B x (D1.fst (D2.fst y))) (crMul B y (D1.fst (D2.fst x))))
+                  (crAdd B (crMul B (D2.fst y) (D1.fst x)) (crMul B (D2.fst x) (D1.fst y))))
+                (crAdd B
+                  (crAdd B (crMul B x (D2.fst (D1.fst y))) (crMul B y (D2.fst (D1.fst x))))
+                  (crAdd B (crMul B (D2.fst y) (D1.fst x)) (crMul B (D2.fst x) (D1.fst y)))) :=
+              congrArg
+                (fun k =>
+                  ringSub B
+                    (crAdd B
+                      (crAdd B (crMul B x (D1.fst (D2.fst y))) (crMul B y (D1.fst (D2.fst x))))
+                      (crAdd B (crMul B (D2.fst y) (D1.fst x)) (crMul B (D2.fst x) (D1.fst y))))
+                    (crAdd B
+                      (crAdd B (crMul B x (D2.fst (D1.fst y))) (crMul B y (D2.fst (D1.fst x))))
+                      k))
+                (endoDerivation_cross_terms_symm B (D1.fst x) (D1.fst y) (D2.fst x) (D2.fst y))
+          _ = ringSub B
+                (crAdd B (crMul B x (D1.fst (D2.fst y))) (crMul B y (D1.fst (D2.fst x))))
+                (crAdd B (crMul B x (D2.fst (D1.fst y))) (crMul B y (D2.fst (D1.fst x)))) :=
+              ringSub_cancel_right_sum B
+                (crAdd B (crMul B x (D1.fst (D2.fst y))) (crMul B y (D1.fst (D2.fst x))))
+                (crAdd B (crMul B x (D2.fst (D1.fst y))) (crMul B y (D2.fst (D1.fst x))))
+                (crAdd B (crMul B (D2.fst y) (D1.fst x)) (crMul B (D2.fst x) (D1.fst y)))
+          _ = crAdd B
+                (ringSub B (crMul B x (D1.fst (D2.fst y))) (crMul B x (D2.fst (D1.fst y))))
+                (ringSub B (crMul B y (D1.fst (D2.fst x))) (crMul B y (D2.fst (D1.fst x)))) :=
+              ringSub_add_distrib B
+                (crMul B x (D1.fst (D2.fst y))) (crMul B x (D2.fst (D1.fst y)))
+                (crMul B y (D1.fst (D2.fst x))) (crMul B y (D2.fst (D1.fst x)))
+          _ = crAdd B
+                (crMul B x (ringSub B (D1.fst (D2.fst y)) (D2.fst (D1.fst y))))
+                (ringSub B (crMul B y (D1.fst (D2.fst x))) (crMul B y (D2.fst (D1.fst x)))) :=
+              congrArg
+                (fun z => crAdd B z (ringSub B (crMul B y (D1.fst (D2.fst x))) (crMul B y (D2.fst (D1.fst x)))))
+                (Eq.symm (ring_mul_sub_left B x (D1.fst (D2.fst y)) (D2.fst (D1.fst y))))
+          _ = crAdd B
+                (crMul B x (ringSub B (D1.fst (D2.fst y)) (D2.fst (D1.fst y))))
+                (crMul B y (ringSub B (D1.fst (D2.fst x)) (D2.fst (D1.fst x)))) :=
+              congrArg
+                (crAdd B (crMul B x (ringSub B (D1.fst (D2.fst y)) (D2.fst (D1.fst y)))))
+                (Eq.symm (ring_mul_sub_left B y (D1.fst (D2.fst x)) (D2.fst (D1.fst x)))),
+      fun (a : crCar A) =>
+        calc
+          ringSub B (D1.fst (D2.fst (str.fst a))) (D2.fst (D1.fst (str.fst a)))
+            = ringSub B (D1.fst (crZero B)) (D2.fst (D1.fst (str.fst a))) :=
+              congrArg (fun z => ringSub B (D1.fst z) (D2.fst (D1.fst (str.fst a)))) (D2.snd.snd.snd a)
+          _ = ringSub B (crZero B) (D2.fst (D1.fst (str.fst a))) :=
+              congrArg (fun z => ringSub B z (D2.fst (D1.fst (str.fst a)))) (derivation_map_zero A B str D1)
+          _ = ringSub B (crZero B) (D2.fst (crZero B)) :=
+              congrArg (fun z => ringSub B (crZero B) (D2.fst z)) (D1.snd.snd.snd a)
+          _ = ringSub B (crZero B) (crZero B) :=
+              congrArg (ringSub B (crZero B)) (derivation_map_zero A B str D2)
+          _ = crZero B := ringSub_zero_zero B)))
+
+/-- Self-bracket vanishing `[D, D] = 0` (`0` axioms). -/
+theorem derivationLieBracket_self_zero
+    (A B : CommRing1)
+    (hSetB : IsSetGrpd (crCar B))
+    (str : CommRingHom1 A B)
+    (D : EndoDerivation1 A B str) :
+    derivationLieBracket A B str D D = zeroDerivation1 A B str (regularRMod1 B) :=
+  derivation1_ext A B str (regularRMod1 B) hSetB
+    (derivationLieBracket A B str D D)
+    (zeroDerivation1 A B str (regularRMod1 B))
+    (fun (b : crCar B) => ringSub_self B (D.fst (D.fst b)))
+
+/-- Lie antisymmetry `[D_1, D_2] = -[D_2, D_1]` (`0` axioms). -/
+theorem derivationLieBracket_antisymm
+    (A B : CommRing1)
+    (hSetB : IsSetGrpd (crCar B))
+    (str : CommRingHom1 A B)
+    (D1 D2 : EndoDerivation1 A B str) :
+    derivationLieBracket A B str D1 D2 =
+      negEndoDerivation1 A B str (derivationLieBracket A B str D2 D1) :=
+  derivation1_ext A B str (regularRMod1 B) hSetB
+    (derivationLieBracket A B str D1 D2)
+    (negEndoDerivation1 A B str (derivationLieBracket A B str D2 D1))
+    (fun (b : crCar B) => ringSub_antisymm B (D1.fst (D2.fst b)) (D2.fst (D1.fst b)))
+
+theorem derivationLieBracket_nested_eval
+    (A B : CommRing1)
+    (str : CommRingHom1 A B)
+    (D1 D2 D3 : EndoDerivation1 A B str)
+    (b : crCar B) :
+    (derivationLieBracket A B str D1 (derivationLieBracket A B str D2 D3)).fst b =
+      ringSub B
+        (ringSub B (D1.fst (D2.fst (D3.fst b))) (D1.fst (D3.fst (D2.fst b))))
+        (ringSub B (D2.fst (D3.fst (D1.fst b))) (D3.fst (D2.fst (D1.fst b)))) :=
+  congrArg
+    (fun z => ringSub B z (ringSub B (D2.fst (D3.fst (D1.fst b))) (D3.fst (D2.fst (D1.fst b)))))
+    (derivation_map_sub A B str D1 (D2.fst (D3.fst b)) (D3.fst (D2.fst b)))
+
+/-- **Jacobi Identity for Synthetic Vector Fields / Derivations (`derivationLieBracket_jacobi`, `0` axioms!)**:
+    `[D_1, [D_2, D_3]] + [D_2, [D_3, D_1]] + [D_3, [D_1, D_2]] = 0` in `Der_A(B, B)`! -/
+@[ega "IV.16.5", mathlib "RingTheory.Derivation.Lie", vol2 "chapter-6"]
+theorem derivationLieBracket_jacobi
+    (A B : CommRing1)
+    (hSetB : IsSetGrpd (crCar B))
+    (str : CommRingHom1 A B)
+    (D1 D2 D3 : EndoDerivation1 A B str) :
+    addEndoDerivation1 A B str
+      (addEndoDerivation1 A B str
+        (derivationLieBracket A B str D1 (derivationLieBracket A B str D2 D3))
+        (derivationLieBracket A B str D2 (derivationLieBracket A B str D3 D1)))
+      (derivationLieBracket A B str D3 (derivationLieBracket A B str D1 D2)) =
+    zeroDerivation1 A B str (regularRMod1 B) :=
+  derivation1_ext A B str (regularRMod1 B) hSetB
+    (addEndoDerivation1 A B str
+      (addEndoDerivation1 A B str
+        (derivationLieBracket A B str D1 (derivationLieBracket A B str D2 D3))
+        (derivationLieBracket A B str D2 (derivationLieBracket A B str D3 D1)))
+      (derivationLieBracket A B str D3 (derivationLieBracket A B str D1 D2)))
+    (zeroDerivation1 A B str (regularRMod1 B))
+    (fun (b : crCar B) =>
+      calc
+        crAdd B
+            (crAdd B
+              ((derivationLieBracket A B str D1 (derivationLieBracket A B str D2 D3)).fst b)
+              ((derivationLieBracket A B str D2 (derivationLieBracket A B str D3 D1)).fst b))
+            ((derivationLieBracket A B str D3 (derivationLieBracket A B str D1 D2)).fst b)
+          = crAdd B
+              (crAdd B
+                (ringSub B
+                  (ringSub B (D1.fst (D2.fst (D3.fst b))) (D1.fst (D3.fst (D2.fst b))))
+                  (ringSub B (D2.fst (D3.fst (D1.fst b))) (D3.fst (D2.fst (D1.fst b)))))
+                ((derivationLieBracket A B str D2 (derivationLieBracket A B str D3 D1)).fst b))
+              ((derivationLieBracket A B str D3 (derivationLieBracket A B str D1 D2)).fst b) :=
+            congrArg
+              (fun z =>
+                crAdd B
+                  (crAdd B z ((derivationLieBracket A B str D2 (derivationLieBracket A B str D3 D1)).fst b))
+                  ((derivationLieBracket A B str D3 (derivationLieBracket A B str D1 D2)).fst b))
+              (derivationLieBracket_nested_eval A B str D1 D2 D3 b)
+        _ = crAdd B
+              (crAdd B
+                (ringSub B
+                  (ringSub B (D1.fst (D2.fst (D3.fst b))) (D1.fst (D3.fst (D2.fst b))))
+                  (ringSub B (D2.fst (D3.fst (D1.fst b))) (D3.fst (D2.fst (D1.fst b)))))
+                (ringSub B
+                  (ringSub B (D2.fst (D3.fst (D1.fst b))) (D2.fst (D1.fst (D3.fst b))))
+                  (ringSub B (D3.fst (D1.fst (D2.fst b))) (D1.fst (D3.fst (D2.fst b))))))
+              ((derivationLieBracket A B str D3 (derivationLieBracket A B str D1 D2)).fst b) :=
+            congrArg
+              (fun z =>
+                crAdd B
+                  (crAdd B
+                    (ringSub B
+                      (ringSub B (D1.fst (D2.fst (D3.fst b))) (D1.fst (D3.fst (D2.fst b))))
+                      (ringSub B (D2.fst (D3.fst (D1.fst b))) (D3.fst (D2.fst (D1.fst b)))))
+                    z)
+                  ((derivationLieBracket A B str D3 (derivationLieBracket A B str D1 D2)).fst b))
+              (derivationLieBracket_nested_eval A B str D2 D3 D1 b)
+        _ = crAdd B
+              (crAdd B
+                (ringSub B
+                  (ringSub B (D1.fst (D2.fst (D3.fst b))) (D1.fst (D3.fst (D2.fst b))))
+                  (ringSub B (D2.fst (D3.fst (D1.fst b))) (D3.fst (D2.fst (D1.fst b)))))
+                (ringSub B
+                  (ringSub B (D2.fst (D3.fst (D1.fst b))) (D2.fst (D1.fst (D3.fst b))))
+                  (ringSub B (D3.fst (D1.fst (D2.fst b))) (D1.fst (D3.fst (D2.fst b))))))
+              (ringSub B
+                (ringSub B (D3.fst (D1.fst (D2.fst b))) (D3.fst (D2.fst (D1.fst b))))
+                (ringSub B (D1.fst (D2.fst (D3.fst b))) (D2.fst (D1.fst (D3.fst b))))) :=
+            congrArg
+              (crAdd B
+                (crAdd B
+                  (ringSub B
+                    (ringSub B (D1.fst (D2.fst (D3.fst b))) (D1.fst (D3.fst (D2.fst b))))
+                    (ringSub B (D2.fst (D3.fst (D1.fst b))) (D3.fst (D2.fst (D1.fst b)))))
+                  (ringSub B
+                    (ringSub B (D2.fst (D3.fst (D1.fst b))) (D2.fst (D1.fst (D3.fst b))))
+                    (ringSub B (D3.fst (D1.fst (D2.fst b))) (D1.fst (D3.fst (D2.fst b)))))))
+              (derivationLieBracket_nested_eval A B str D3 D1 D2 b)
+        _ = crZero B :=
+            ring_jacobi_six_cancel B
+              (D1.fst (D2.fst (D3.fst b)))
+              (D1.fst (D3.fst (D2.fst b)))
+              (D2.fst (D3.fst (D1.fst b)))
+              (D2.fst (D1.fst (D3.fst b)))
+              (D3.fst (D1.fst (D2.fst b)))
+              (D3.fst (D2.fst (D1.fst b))))
+
+-- ============================================================================
+-- 4. Reflective / Orthogonal Infinitesimal Lifting Modalities (`SGA 1 Exp. I`,
+--    `EGA IV_4 §17.1`, `Stacks 00UQ`, Cherubini et al. §3)
+-- ============================================================================
+
+/-- Infinitesimal lifting square `(x_0 ∈ X(R), y_tilde ∈ Y(Rtilde))` with `Y(p)(y_tilde) = f_R(x_0)`. -/
+def LiftingProblem
+    (X Y : SetCommRing1 -> Type)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (f : forall (S : SetCommRing1), X S -> Y S)
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R)) :
+    Type :=
+  Sigma (xy : Prod (X R) (Y Rtilde)),
+    Ymap Rtilde R p xy.snd = f R xy.fst
+
+/-- Diagonal filler `x_tilde ∈ X(Rtilde)` lifting `x_0` across `p` and `y_tilde` across `f`! -/
+def DiagonalFiller
+    (X Y : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (f : forall (S : SetCommRing1), X S -> Y S)
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R))
+    (prob : LiftingProblem X Y Ymap f Rtilde R p) :
+    Type :=
+  Sigma (xTilde : X Rtilde),
+    Prod
+      (Xmap Rtilde R p xTilde = prob.fst.fst)
+      (f Rtilde xTilde = prob.fst.snd)
+
+/-- Formally unramified at `p : Rtilde -> R`: diagonal fillers are subsingleton (`IsProp`). -/
+@[sga "1.I.4", ega "IV.17.1", stacks "00UQ", mathlib "Algebra.FormallyEtale", vol2 "chapter-6", tag "EN_AG_F2_05" "Orthogonal Infinitesimal Lifting Modalities: Unramified, Smooth, and Etale"]
+def IsFormallyUnramifiedAt
+    (X Y : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (f : forall (S : SetCommRing1), X S -> Y S)
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R)) :
+    Type :=
+  forall (prob : LiftingProblem X Y Ymap f Rtilde R p),
+    IsProp (DiagonalFiller X Y Xmap Ymap f Rtilde R p prob)
+
+/-- Formally smooth at `p : Rtilde -> R`: every lifting problem admits a diagonal filler. -/
+def IsFormallySmoothAt
+    (X Y : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (f : forall (S : SetCommRing1), X S -> Y S)
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R)) :
+    Type :=
+  forall (prob : LiftingProblem X Y Ymap f Rtilde R p),
+    DiagonalFiller X Y Xmap Ymap f Rtilde R p prob
+
+/-- Formally étale (orthogonal `p ⊥ f`) at `p : Rtilde -> R`: contractible (`≃ Unit`) filler space! -/
+def IsFormallyEtaleAt
+    (X Y : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (f : forall (S : SetCommRing1), X S -> Y S)
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R)) :
+    Type :=
+  forall (prob : LiftingProblem X Y Ymap f Rtilde R p),
+    DiagonalFiller X Y Xmap Ymap f Rtilde R p prob ≃ Unit
+
+/-- Global synthetic `D`-unramified / `D`-smooth / `D`-étale morphisms across all `DualNumbersSet1 R -> R`! -/
+def IsFormallyUnramifiedMor
+    (X Y : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (f : forall (S : SetCommRing1), X S -> Y S) :
+    Type 1 :=
+  forall (R : SetCommRing1),
+    IsFormallyUnramifiedAt X Y Xmap Ymap f (DualNumbersSet1 R) R (dualProjHom1 (scrRing R))
+
+def IsFormallySmoothMor
+    (X Y : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (f : forall (S : SetCommRing1), X S -> Y S) :
+    Type 1 :=
+  forall (R : SetCommRing1),
+    IsFormallySmoothAt X Y Xmap Ymap f (DualNumbersSet1 R) R (dualProjHom1 (scrRing R))
+
+def IsFormallyEtaleMor
+    (X Y : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (f : forall (S : SetCommRing1), X S -> Y S) :
+    Type 1 :=
+  forall (R : SetCommRing1),
+    IsFormallyEtaleAt X Y Xmap Ymap f (DualNumbersSet1 R) R (dualProjHom1 (scrRing R))
+
+/-- **Characterization `Formally Étale ↔ Formally Smooth ∧ Formally Unramified` (`0` axioms!)**! -/
+def smoothAndUnramified_to_etaleAt
+    (X Y : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (f : forall (S : SetCommRing1), X S -> Y S)
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R))
+    (hSm : IsFormallySmoothAt X Y Xmap Ymap f Rtilde R p)
+    (hUn : IsFormallyUnramifiedAt X Y Xmap Ymap f Rtilde R p) :
+    IsFormallyEtaleAt X Y Xmap Ymap f Rtilde R p :=
+  fun prob =>
+    (fun _ => (),
+      (fun _ => hSm prob,
+        (fun d => hUn prob (hSm prob) d,
+         fun u => Unit.isProp () u)))
+
+def etaleAt_to_smoothAndUnramified
+    (X Y : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (f : forall (S : SetCommRing1), X S -> Y S)
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R))
+    (hEt : IsFormallyEtaleAt X Y Xmap Ymap f Rtilde R p) :
+    Prod
+      (IsFormallySmoothAt X Y Xmap Ymap f Rtilde R p)
+      (IsFormallyUnramifiedAt X Y Xmap Ymap f Rtilde R p) :=
+  (fun prob => (hEt prob).snd.fst (),
+   fun prob d1 d2 =>
+     alg_equiv_to_inj
+       (DiagonalFiller X Y Xmap Ymap f Rtilde R p prob)
+       Unit
+       (hEt prob)
+       d1
+       d2
+       (Unit.isProp ((hEt prob).fst d1) ((hEt prob).fst d2)))
+
+theorem diagonalFiller_ext
+    (X Y : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (hSetXR : forall (S : SetCommRing1), IsSetGrpd (X S))
+    (hSetYR : forall (S : SetCommRing1), IsSetGrpd (Y S))
+    (f : forall (S : SetCommRing1), X S -> Y S)
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R))
+    (prob : LiftingProblem X Y Ymap f Rtilde R p)
+    (d1 d2 : DiagonalFiller X Y Xmap Ymap f Rtilde R p prob)
+    (hEq : d1.fst = d2.fst) :
+    d1 = d2 :=
+  alg_sigma_prop_ext
+    (X Rtilde)
+    (fun xTilde => Prod (Xmap Rtilde R p xTilde = prob.fst.fst) (f Rtilde xTilde = prob.fst.snd))
+    (fun xTilde =>
+      CategoryTheory.prod_isProp
+        (Xmap Rtilde R p xTilde = prob.fst.fst)
+        (f Rtilde xTilde = prob.fst.snd)
+        (hSetXR R (Xmap Rtilde R p xTilde) prob.fst.fst)
+        (hSetYR Rtilde (f Rtilde xTilde) prob.fst.snd))
+    d1
+    d2
+    hEq
+
+/-- Identity morphism `id_X : X -> X` is formally étale (`0` axioms). -/
+def id_isFormallyEtaleAt
+    (X : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (hSetX : forall (S : SetCommRing1), IsSetGrpd (X S))
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R)) :
+    IsFormallyEtaleAt X X Xmap Xmap (fun (S : SetCommRing1) (x : X S) => x) Rtilde R p :=
+  smoothAndUnramified_to_etaleAt X X Xmap Xmap (fun (S : SetCommRing1) (x : X S) => x) Rtilde R p
+    (fun prob => (prob.fst.snd, (prob.snd, rfl)))
+    (fun prob d1 d2 =>
+      diagonalFiller_ext X X Xmap Xmap hSetX hSetX (fun (S : SetCommRing1) (x : X S) => x) Rtilde R p prob d1 d2
+        (calc
+          d1.fst = prob.fst.snd := d1.snd.snd
+          _ = d2.fst := Eq.symm d2.snd.snd))
+
+/-- **Composition Closure of Formally Smooth, Unramified, & Étale Morphisms (`0` axioms!)**! -/
+def compSmoothStep
+    (X Y Z : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (Zmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Z R -> Z S)
+    (f : forall (S : SetCommRing1), X S -> Y S)
+    (g : forall (S : SetCommRing1), Y S -> Z S)
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R))
+    (probXZ : LiftingProblem X Z Zmap (fun (S : SetCommRing1) (x : X S) => g S (f S x)) Rtilde R p)
+    (liftY : DiagonalFiller Y Z Ymap Zmap g Rtilde R p ((f R probXZ.fst.fst, probXZ.fst.snd), probXZ.snd))
+    (liftX : DiagonalFiller X Y Xmap Ymap f Rtilde R p ((probXZ.fst.fst, liftY.fst), liftY.snd.fst)) :
+    DiagonalFiller X Z Xmap Zmap (fun (S : SetCommRing1) (x : X S) => g S (f S x)) Rtilde R p probXZ :=
+  (liftX.fst,
+    (liftX.snd.fst,
+     calc
+       g Rtilde (f Rtilde liftX.fst)
+         = g Rtilde liftY.fst := congrArg (g Rtilde) liftX.snd.snd
+       _ = probXZ.fst.snd := liftY.snd.snd))
+
+def comp_isFormallySmoothAt
+    (X Y Z : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (Zmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Z R -> Z S)
+    (f : forall (S : SetCommRing1), X S -> Y S)
+    (hfNat :
+      forall (R S : SetCommRing1) (alpha : CommRingHom1 (scrRing R) (scrRing S)) (x : X R),
+        Ymap R S alpha (f R x) = f S (Xmap R S alpha x))
+    (g : forall (S : SetCommRing1), Y S -> Z S)
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R))
+    (hSmF : IsFormallySmoothAt X Y Xmap Ymap f Rtilde R p)
+    (hSmG : IsFormallySmoothAt Y Z Ymap Zmap g Rtilde R p) :
+    IsFormallySmoothAt X Z Xmap Zmap (fun (S : SetCommRing1) (x : X S) => g S (f S x)) Rtilde R p :=
+  fun probXZ =>
+    compSmoothStep X Y Z Xmap Ymap Zmap f g Rtilde R p probXZ
+      (hSmG ((f R probXZ.fst.fst, probXZ.fst.snd), probXZ.snd))
+      (hSmF
+        ((probXZ.fst.fst, (hSmG ((f R probXZ.fst.fst, probXZ.fst.snd), probXZ.snd)).fst),
+         (hSmG ((f R probXZ.fst.fst, probXZ.fst.snd), probXZ.snd)).snd.fst))
+
+def compPushFillerY
+    (X Y Z : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (Zmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Z R -> Z S)
+    (f : forall (S : SetCommRing1), X S -> Y S)
+    (hfNat :
+      forall (R S : SetCommRing1) (alpha : CommRingHom1 (scrRing R) (scrRing S)) (x : X R),
+        Ymap R S alpha (f R x) = f S (Xmap R S alpha x))
+    (g : forall (S : SetCommRing1), Y S -> Z S)
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R))
+    (probXZ : LiftingProblem X Z Zmap (fun (S : SetCommRing1) (x : X S) => g S (f S x)) Rtilde R p)
+    (d : DiagonalFiller X Z Xmap Zmap (fun (S : SetCommRing1) (x : X S) => g S (f S x)) Rtilde R p probXZ) :
+    DiagonalFiller Y Z Ymap Zmap g Rtilde R p ((f R probXZ.fst.fst, probXZ.fst.snd), probXZ.snd) :=
+  (f Rtilde d.fst,
+    (calc
+       Ymap Rtilde R p (f Rtilde d.fst)
+         = f R (Xmap Rtilde R p d.fst) := hfNat Rtilde R p d.fst
+       _ = f R probXZ.fst.fst := congrArg (f R) d.snd.fst,
+     d.snd.snd))
+
+theorem diagonalFiller_eq_to_fst_eq
+    (X Y : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (f : forall (S : SetCommRing1), X S -> Y S)
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R))
+    (prob : LiftingProblem X Y Ymap f Rtilde R p)
+    (d1 d2 : DiagonalFiller X Y Xmap Ymap f Rtilde R p prob)
+    (h : d1 = d2) :
+    d1.fst = d2.fst :=
+  congrArg (fun (u : DiagonalFiller X Y Xmap Ymap f Rtilde R p prob) => u.fst) h
+
+theorem comp_isFormallyUnramifiedAt
+    (X Y Z : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (Zmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Z R -> Z S)
+    (hSetX : forall (S : SetCommRing1), IsSetGrpd (X S))
+    (hSetZ : forall (S : SetCommRing1), IsSetGrpd (Z S))
+    (f : forall (S : SetCommRing1), X S -> Y S)
+    (hfNat :
+      forall (R S : SetCommRing1) (alpha : CommRingHom1 (scrRing R) (scrRing S)) (x : X R),
+        Ymap R S alpha (f R x) = f S (Xmap R S alpha x))
+    (g : forall (S : SetCommRing1), Y S -> Z S)
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R))
+    (hUnF : IsFormallyUnramifiedAt X Y Xmap Ymap f Rtilde R p)
+    (hUnG : IsFormallyUnramifiedAt Y Z Ymap Zmap g Rtilde R p) :
+    IsFormallyUnramifiedAt X Z Xmap Zmap (fun (S : SetCommRing1) (x : X S) => g S (f S x)) Rtilde R p :=
+  fun probXZ d1 d2 =>
+    diagonalFiller_ext X Z Xmap Zmap hSetX hSetZ
+      (fun (S : SetCommRing1) (x : X S) => g S (f S x))
+      Rtilde R p probXZ d1 d2
+      (diagonalFiller_eq_to_fst_eq X Y Xmap Ymap f Rtilde R p
+        ((probXZ.fst.fst, f Rtilde d2.fst),
+         (compPushFillerY X Y Z Xmap Ymap Zmap f hfNat g Rtilde R p probXZ d2).snd.fst)
+        (d1.fst,
+          (d1.snd.fst,
+           diagonalFiller_eq_to_fst_eq Y Z Ymap Zmap g Rtilde R p
+             ((f R probXZ.fst.fst, probXZ.fst.snd), probXZ.snd)
+             (compPushFillerY X Y Z Xmap Ymap Zmap f hfNat g Rtilde R p probXZ d1)
+             (compPushFillerY X Y Z Xmap Ymap Zmap f hfNat g Rtilde R p probXZ d2)
+             (hUnG
+               ((f R probXZ.fst.fst, probXZ.fst.snd), probXZ.snd)
+               (compPushFillerY X Y Z Xmap Ymap Zmap f hfNat g Rtilde R p probXZ d1)
+               (compPushFillerY X Y Z Xmap Ymap Zmap f hfNat g Rtilde R p probXZ d2))))
+        (d2.fst, (d2.snd.fst, rfl))
+        (hUnF
+          ((probXZ.fst.fst, f Rtilde d2.fst),
+           (compPushFillerY X Y Z Xmap Ymap Zmap f hfNat g Rtilde R p probXZ d2).snd.fst)
+          (d1.fst,
+            (d1.snd.fst,
+             diagonalFiller_eq_to_fst_eq Y Z Ymap Zmap g Rtilde R p
+               ((f R probXZ.fst.fst, probXZ.fst.snd), probXZ.snd)
+               (compPushFillerY X Y Z Xmap Ymap Zmap f hfNat g Rtilde R p probXZ d1)
+               (compPushFillerY X Y Z Xmap Ymap Zmap f hfNat g Rtilde R p probXZ d2)
+               (hUnG
+                 ((f R probXZ.fst.fst, probXZ.fst.snd), probXZ.snd)
+                 (compPushFillerY X Y Z Xmap Ymap Zmap f hfNat g Rtilde R p probXZ d1)
+                 (compPushFillerY X Y Z Xmap Ymap Zmap f hfNat g Rtilde R p probXZ d2))))
+          (d2.fst, (d2.snd.fst, rfl))))
+
+def comp_isFormallyEtaleAt
+    (X Y Z : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Ymap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Y R -> Y S)
+    (Zmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Z R -> Z S)
+    (hSetX : forall (S : SetCommRing1), IsSetGrpd (X S))
+    (hSetZ : forall (S : SetCommRing1), IsSetGrpd (Z S))
+    (f : forall (S : SetCommRing1), X S -> Y S)
+    (hfNat :
+      forall (R S : SetCommRing1) (alpha : CommRingHom1 (scrRing R) (scrRing S)) (x : X R),
+        Ymap R S alpha (f R x) = f S (Xmap R S alpha x))
+    (g : forall (S : SetCommRing1), Y S -> Z S)
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R))
+    (hEtF : IsFormallyEtaleAt X Y Xmap Ymap f Rtilde R p)
+    (hEtG : IsFormallyEtaleAt Y Z Ymap Zmap g Rtilde R p) :
+    IsFormallyEtaleAt X Z Xmap Zmap (fun (S : SetCommRing1) (x : X S) => g S (f S x)) Rtilde R p :=
+  smoothAndUnramified_to_etaleAt X Z Xmap Zmap (fun (S : SetCommRing1) (x : X S) => g S (f S x)) Rtilde R p
+    (comp_isFormallySmoothAt X Y Z Xmap Ymap Zmap f hfNat g Rtilde R p
+      (etaleAt_to_smoothAndUnramified X Y Xmap Ymap f Rtilde R p hEtF).fst
+      (etaleAt_to_smoothAndUnramified Y Z Ymap Zmap g Rtilde R p hEtG).fst)
+    (comp_isFormallyUnramifiedAt X Y Z Xmap Ymap Zmap hSetX hSetZ f hfNat g Rtilde R p
+      (etaleAt_to_smoothAndUnramified X Y Xmap Ymap f Rtilde R p hEtF).snd
+      (etaleAt_to_smoothAndUnramified Y Z Ymap Zmap g Rtilde R p hEtG).snd)
+
+/-- Fibered product `PullbackPts X Z W f h S := Σ (x, w), f(x) = h(w)` and base-change closure! -/
+def PullbackPts
+    (X Z W : SetCommRing1 -> Type)
+    (f : forall (S : SetCommRing1), X S -> Z S)
+    (h : forall (S : SetCommRing1), W S -> Z S)
+    (S : SetCommRing1) :
+    Type :=
+  Sigma (xw : Prod (X S) (W S)),
+    f S xw.fst = h S xw.snd
+
+theorem pullbackPts_isSet
+    (X Z W : SetCommRing1 -> Type)
+    (hSetX : forall (S : SetCommRing1), IsSetGrpd (X S))
+    (hSetZ : forall (S : SetCommRing1), IsSetGrpd (Z S))
+    (hSetW : forall (S : SetCommRing1), IsSetGrpd (W S))
+    (f : forall (S : SetCommRing1), X S -> Z S)
+    (h : forall (S : SetCommRing1), W S -> Z S)
+    (S : SetCommRing1) :
+    IsSetGrpd (PullbackPts X Z W f h S) :=
+  CategoryTheory.subtype_isSet
+    (Prod (X S) (W S))
+    (CategoryTheory.prod_isSet (X S) (W S) (hSetX S) (hSetW S))
+    (fun xw => f S xw.fst = h S xw.snd)
+    (fun xw => hSetZ S (f S xw.fst) (h S xw.snd))
+
+def pullbackMap
+    (X Z W : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Zmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Z R -> Z S)
+    (Wmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> W R -> W S)
+    (f : forall (S : SetCommRing1), X S -> Z S)
+    (hfNat :
+      forall (R S : SetCommRing1) (alpha : CommRingHom1 (scrRing R) (scrRing S)) (x : X R),
+        Zmap R S alpha (f R x) = f S (Xmap R S alpha x))
+    (h : forall (S : SetCommRing1), W S -> Z S)
+    (hhNat :
+      forall (R S : SetCommRing1) (alpha : CommRingHom1 (scrRing R) (scrRing S)) (w : W R),
+        Zmap R S alpha (h R w) = h S (Wmap R S alpha w))
+    (R S : SetCommRing1)
+    (alpha : CommRingHom1 (scrRing R) (scrRing S))
+    (pt : PullbackPts X Z W f h R) :
+    PullbackPts X Z W f h S :=
+  ((Xmap R S alpha pt.fst.fst, Wmap R S alpha pt.fst.snd),
+   calc
+     f S (Xmap R S alpha pt.fst.fst)
+       = Zmap R S alpha (f R pt.fst.fst) := Eq.symm (hfNat R S alpha pt.fst.fst)
+     _ = Zmap R S alpha (h R pt.fst.snd) := congrArg (Zmap R S alpha) pt.snd
+     _ = h S (Wmap R S alpha pt.fst.snd) := hhNat R S alpha pt.fst.snd)
+
+def pullbackSndMor
+    (X Z W : SetCommRing1 -> Type)
+    (f : forall (S : SetCommRing1), X S -> Z S)
+    (h : forall (S : SetCommRing1), W S -> Z S)
+    (S : SetCommRing1)
+    (pt : PullbackPts X Z W f h S) :
+    W S :=
+  pt.fst.snd
+
+def pullbackInducedProblemXZ
+    (X Z W : SetCommRing1 -> Type)
+    (Zmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Z R -> Z S)
+    (Wmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> W R -> W S)
+    (f : forall (S : SetCommRing1), X S -> Z S)
+    (h : forall (S : SetCommRing1), W S -> Z S)
+    (hhNat :
+      forall (R S : SetCommRing1) (alpha : CommRingHom1 (scrRing R) (scrRing S)) (w : W R),
+        Zmap R S alpha (h R w) = h S (Wmap R S alpha w))
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R))
+    (prob : LiftingProblem (PullbackPts X Z W f h) W Wmap (pullbackSndMor X Z W f h) Rtilde R p) :
+    LiftingProblem X Z Zmap f Rtilde R p :=
+  ((prob.fst.fst.fst.fst, h Rtilde prob.fst.snd),
+   calc
+     Zmap Rtilde R p (h Rtilde prob.fst.snd)
+       = h R (Wmap Rtilde R p prob.fst.snd) := hhNat Rtilde R p prob.fst.snd
+     _ = h R prob.fst.fst.fst.snd := congrArg (h R) prob.snd
+     _ = f R prob.fst.fst.fst.fst := Eq.symm prob.fst.fst.snd)
+
+def pullbackSmoothBuildFiller
+    (X Z W : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Zmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Z R -> Z S)
+    (Wmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> W R -> W S)
+    (hSetZ : forall (S : SetCommRing1), IsSetGrpd (Z S))
+    (f : forall (S : SetCommRing1), X S -> Z S)
+    (hfNat :
+      forall (R S : SetCommRing1) (alpha : CommRingHom1 (scrRing R) (scrRing S)) (x : X R),
+        Zmap R S alpha (f R x) = f S (Xmap R S alpha x))
+    (h : forall (S : SetCommRing1), W S -> Z S)
+    (hhNat :
+      forall (R S : SetCommRing1) (alpha : CommRingHom1 (scrRing R) (scrRing S)) (w : W R),
+        Zmap R S alpha (h R w) = h S (Wmap R S alpha w))
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R))
+    (prob : LiftingProblem (PullbackPts X Z W f h) W Wmap (pullbackSndMor X Z W f h) Rtilde R p)
+    (liftX :
+      DiagonalFiller X Z Xmap Zmap f Rtilde R p
+        (pullbackInducedProblemXZ X Z W Zmap Wmap f h hhNat Rtilde R p prob)) :
+    DiagonalFiller
+      (PullbackPts X Z W f h)
+      W
+      (pullbackMap X Z W Xmap Zmap Wmap f hfNat h hhNat)
+      Wmap
+      (pullbackSndMor X Z W f h)
+      Rtilde
+      R
+      p
+      prob :=
+  (((liftX.fst, prob.fst.snd), liftX.snd.snd),
+    (alg_sigma_prop_ext
+      (Prod (X R) (W R))
+      (fun xw => f R xw.fst = h R xw.snd)
+      (fun xw => hSetZ R (f R xw.fst) (h R xw.snd))
+      (pullbackMap X Z W Xmap Zmap Wmap f hfNat h hhNat Rtilde R p
+        ((liftX.fst, prob.fst.snd), liftX.snd.snd))
+      prob.fst.fst
+      (alg_prod_eq (X R) (W R)
+        (Xmap Rtilde R p liftX.fst, Wmap Rtilde R p prob.fst.snd)
+        prob.fst.fst.fst
+        liftX.snd.fst
+        prob.snd),
+     rfl))
+
+def pullbackProjectFillerXZ
+    (X Z W : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Zmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Z R -> Z S)
+    (Wmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> W R -> W S)
+    (f : forall (S : SetCommRing1), X S -> Z S)
+    (hfNat :
+      forall (R S : SetCommRing1) (alpha : CommRingHom1 (scrRing R) (scrRing S)) (x : X R),
+        Zmap R S alpha (f R x) = f S (Xmap R S alpha x))
+    (h : forall (S : SetCommRing1), W S -> Z S)
+    (hhNat :
+      forall (R S : SetCommRing1) (alpha : CommRingHom1 (scrRing R) (scrRing S)) (w : W R),
+        Zmap R S alpha (h R w) = h S (Wmap R S alpha w))
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R))
+    (prob : LiftingProblem (PullbackPts X Z W f h) W Wmap (pullbackSndMor X Z W f h) Rtilde R p)
+    (d :
+      DiagonalFiller
+        (PullbackPts X Z W f h)
+        W
+        (pullbackMap X Z W Xmap Zmap Wmap f hfNat h hhNat)
+        Wmap
+        (pullbackSndMor X Z W f h)
+        Rtilde
+        R
+        p
+        prob) :
+    DiagonalFiller X Z Xmap Zmap f Rtilde R p
+      (pullbackInducedProblemXZ X Z W Zmap Wmap f h hhNat Rtilde R p prob) :=
+  (d.fst.fst.fst,
+    (congrArg (fun (u : PullbackPts X Z W f h R) => u.fst.fst) d.snd.fst,
+     calc
+       f Rtilde d.fst.fst.fst
+         = h Rtilde d.fst.fst.snd := d.fst.snd
+       _ = h Rtilde prob.fst.snd := congrArg (h Rtilde) d.snd.snd))
+
+/-- **Base-Change Closure of Formally Étale Morphisms (`pullback_isFormallyEtaleAt`, `0` axioms!)**:
+    If `f : X -> Z` is formally étale at `p`, then `X ×_Z W -> W` is formally étale at `p`! -/
+@[sga "1.I.4", ega "IV.17.3", stacks "00UR", vol2 "chapter-6"]
+def pullback_isFormallyEtaleAt
+    (X Z W : SetCommRing1 -> Type)
+    (Xmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> X R -> X S)
+    (Zmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> Z R -> Z S)
+    (Wmap : forall (R S : SetCommRing1), CommRingHom1 (scrRing R) (scrRing S) -> W R -> W S)
+    (hSetX : forall (S : SetCommRing1), IsSetGrpd (X S))
+    (hSetZ : forall (S : SetCommRing1), IsSetGrpd (Z S))
+    (hSetW : forall (S : SetCommRing1), IsSetGrpd (W S))
+    (f : forall (S : SetCommRing1), X S -> Z S)
+    (hfNat :
+      forall (R S : SetCommRing1) (alpha : CommRingHom1 (scrRing R) (scrRing S)) (x : X R),
+        Zmap R S alpha (f R x) = f S (Xmap R S alpha x))
+    (h : forall (S : SetCommRing1), W S -> Z S)
+    (hhNat :
+      forall (R S : SetCommRing1) (alpha : CommRingHom1 (scrRing R) (scrRing S)) (w : W R),
+        Zmap R S alpha (h R w) = h S (Wmap R S alpha w))
+    (Rtilde R : SetCommRing1)
+    (p : CommRingHom1 (scrRing Rtilde) (scrRing R))
+    (hEtF : IsFormallyEtaleAt X Z Xmap Zmap f Rtilde R p) :
+    IsFormallyEtaleAt
+      (PullbackPts X Z W f h)
+      W
+      (pullbackMap X Z W Xmap Zmap Wmap f hfNat h hhNat)
+      Wmap
+      (pullbackSndMor X Z W f h)
+      Rtilde
+      R
+      p :=
+  smoothAndUnramified_to_etaleAt
+    (PullbackPts X Z W f h)
+    W
+    (pullbackMap X Z W Xmap Zmap Wmap f hfNat h hhNat)
+    Wmap
+    (pullbackSndMor X Z W f h)
+    Rtilde
+    R
+    p
+    (fun prob =>
+      pullbackSmoothBuildFiller X Z W Xmap Zmap Wmap hSetZ f hfNat h hhNat Rtilde R p prob
+        ((etaleAt_to_smoothAndUnramified X Z Xmap Zmap f Rtilde R p hEtF).fst
+          (pullbackInducedProblemXZ X Z W Zmap Wmap f h hhNat Rtilde R p prob)))
+    (fun prob d1 d2 =>
+      diagonalFiller_ext
+        (PullbackPts X Z W f h)
+        W
+        (pullbackMap X Z W Xmap Zmap Wmap f hfNat h hhNat)
+        Wmap
+        (pullbackPts_isSet X Z W hSetX hSetZ hSetW f h)
+        hSetW
+        (pullbackSndMor X Z W f h)
+        Rtilde
+        R
+        p
+        prob
+        d1
+        d2
+        (alg_sigma_prop_ext
+          (Prod (X Rtilde) (W Rtilde))
+          (fun xw => f Rtilde xw.fst = h Rtilde xw.snd)
+          (fun xw => hSetZ Rtilde (f Rtilde xw.fst) (h Rtilde xw.snd))
+          d1.fst
+          d2.fst
+          (alg_prod_eq (X Rtilde) (W Rtilde)
+            d1.fst.fst
+            d2.fst.fst
+            (diagonalFiller_eq_to_fst_eq X Z Xmap Zmap f Rtilde R p
+              (pullbackInducedProblemXZ X Z W Zmap Wmap f h hhNat Rtilde R p prob)
+              (pullbackProjectFillerXZ X Z W Xmap Zmap Wmap f hfNat h hhNat Rtilde R p prob d1)
+              (pullbackProjectFillerXZ X Z W Xmap Zmap Wmap f hfNat h hhNat Rtilde R p prob d2)
+              ((etaleAt_to_smoothAndUnramified X Z Xmap Zmap f Rtilde R p hEtF).snd
+                (pullbackInducedProblemXZ X Z W Zmap Wmap f h hhNat Rtilde R p prob)
+                (pullbackProjectFillerXZ X Z W Xmap Zmap Wmap f hfNat h hhNat Rtilde R p prob d1)
+                (pullbackProjectFillerXZ X Z W Xmap Zmap Wmap f hfNat h hhNat Rtilde R p prob d2)))
+            (calc
+              d1.fst.fst.snd = prob.fst.snd := d1.snd.snd
+              _ = d2.fst.fst.snd := Eq.symm d2.snd.snd))))
+
+/-- Separable `F_2 × F_2` over `F_2` (`F2EtaleSetRing1`) satisfies `IsFormallyEtaleAt` against `D(F_2)`! -/
+def F2EtaleSetRing1 : SetCommRing1 :=
+  (F2EtaleCommRing1,
+   CategoryTheory.prod_isSet Bool Bool CategoryTheory.bool_eq_isSet CategoryTheory.bool_eq_isSet)
+
+def F2DualSetRing1 : SetCommRing1 :=
+  DualNumbersSet1 F2SetCommRing1
+
+def f2EtaleStrMor (S : SetCommRing1) (x : SpecPts F2EtaleSetRing1 S) : SpecPts F2SetCommRing1 S :=
+  compCommRingHom1 F2CommRing1 F2EtaleCommRing1 (scrRing S) x f2DiagStrHom
+
+theorem f2_ringHom_eq_id (phi : CommRingHom1 F2CommRing1 F2CommRing1) (b : Bool) :
+    phi.fst b = b := by
+  cases b with
+  | false => exact commRingHom1_map_zero F2CommRing1 F2CommRing1 phi
+  | true => exact phi.snd.fst
+
+theorem f2Dual_f2AlgHom_snd_false
+    (psi : CommRingHom1 F2CommRing1 F2DualCommRing1)
+    (b : Bool) :
+    psi.fst b = (b, false) := by
+  cases b with
+  | false => exact commRingHom1_map_zero F2CommRing1 F2DualCommRing1 psi
+  | true => exact psi.snd.fst
+
+def f2Etale_dEtale_at_f2 :
+    IsFormallyEtaleAt
+      (SpecPts F2EtaleSetRing1)
+      (SpecPts F2SetCommRing1)
+      (specPtsMap F2EtaleSetRing1)
+      (specPtsMap F2SetCommRing1)
+      f2EtaleStrMor
+      F2DualSetRing1
+      F2SetCommRing1
+      (dualProjHom1 F2CommRing1) :=
+  smoothAndUnramified_to_etaleAt
+    (SpecPts F2EtaleSetRing1)
+    (SpecPts F2SetCommRing1)
+    (specPtsMap F2EtaleSetRing1)
+    (specPtsMap F2SetCommRing1)
+    f2EtaleStrMor
+    F2DualSetRing1
+    F2SetCommRing1
+    (dualProjHom1 F2CommRing1)
+    (fun prob =>
+      (compCommRingHom1 F2EtaleCommRing1 F2CommRing1 F2DualCommRing1
+        (dualZeroSecHom1 F2CommRing1)
+        prob.fst.fst,
+       (commRingHom1_ext F2EtaleCommRing1 F2CommRing1 Geometry.bool_is_set
+          (specPtsMap F2EtaleSetRing1 F2DualSetRing1 F2SetCommRing1 (dualProjHom1 F2CommRing1)
+            (compCommRingHom1 F2EtaleCommRing1 F2CommRing1 F2DualCommRing1
+              (dualZeroSecHom1 F2CommRing1)
+              prob.fst.fst))
+          prob.fst.fst
+          (fun (_ : F2EtaleCar) => rfl),
+        commRingHom1_ext F2CommRing1 F2DualCommRing1 (scrSet F2DualSetRing1)
+          (f2EtaleStrMor F2DualSetRing1
+            (compCommRingHom1 F2EtaleCommRing1 F2CommRing1 F2DualCommRing1
+              (dualZeroSecHom1 F2CommRing1)
+              prob.fst.fst))
+          prob.fst.snd
+          (fun (b : Bool) =>
+            calc
+              (prob.fst.fst.fst (b, b), false)
+                = (b, false) :=
+                  congrArg
+                    (fun z => (z, false))
+                    (f2_ringHom_eq_id (f2EtaleStrMor F2SetCommRing1 prob.fst.fst) b)
+              _ = prob.fst.snd.fst b :=
+                  Eq.symm (f2Dual_f2AlgHom_snd_false prob.fst.snd b)))))
+    (fun prob d1 d2 =>
+      diagonalFiller_ext
+        (SpecPts F2EtaleSetRing1)
+        (SpecPts F2SetCommRing1)
+        (specPtsMap F2EtaleSetRing1)
+        (specPtsMap F2SetCommRing1)
+        (specPts_isSet F2EtaleSetRing1)
+        (specPts_isSet F2SetCommRing1)
+        f2EtaleStrMor
+        F2DualSetRing1
+        F2SetCommRing1
+        (dualProjHom1 F2CommRing1)
+        prob
+        d1
+        d2
+        (commRingHom1_ext F2EtaleCommRing1 F2DualCommRing1 (scrSet F2DualSetRing1)
+          d1.fst
+          d2.fst
+          (fun (x : F2EtaleCar) =>
+            alg_prod_eq Bool Bool
+              (d1.fst.fst x)
+              (d2.fst.fst x)
+              (calc
+                (d1.fst.fst x).fst
+                  = prob.fst.fst.fst x :=
+                    congrArg (fun (h : SpecPts F2EtaleSetRing1 F2SetCommRing1) => h.fst x) d1.snd.fst
+                _ = (d2.fst.fst x).fst :=
+                    Eq.symm (congrArg (fun (h : SpecPts F2EtaleSetRing1 F2SetCommRing1) => h.fst x) d2.snd.fst))
+              (calc
+                (d1.fst.fst x).snd
+                  = false :=
+                    f2Dual_idempotent_t1_zero (d1.fst.fst x)
+                      (calc
+                        crMul F2DualCommRing1 (d1.fst.fst x) (d1.fst.fst x)
+                          = d1.fst.fst (crMul F2EtaleCommRing1 x x) := Eq.symm (d1.fst.snd.snd.snd x x)
+                        _ = d1.fst.fst x :=
+                            congrArg d1.fst.fst
+                              (alg_prod_eq Bool Bool (Bool.and x.fst x.fst, Bool.and x.snd x.snd) x
+                                (bool_and_idem x.fst) (bool_and_idem x.snd)))
+                _ = (d2.fst.fst x).snd :=
+                    Eq.symm
+                      (f2Dual_idempotent_t1_zero (d2.fst.fst x)
+                        (calc
+                          crMul F2DualCommRing1 (d2.fst.fst x) (d2.fst.fst x)
+                            = d2.fst.fst (crMul F2EtaleCommRing1 x x) := Eq.symm (d2.fst.snd.snd.snd x x)
+                          _ = d2.fst.fst x :=
+                              congrArg d2.fst.fst
+                                (alg_prod_eq Bool Bool (Bool.and x.fst x.fst, Bool.and x.snd x.snd) x
+                                  (bool_and_idem x.fst) (bool_and_idem x.snd))))))))
+
+-- ============================================================================
+-- 5. Synthetic Tangent Bundle of the Projective Line:
+--    `T(P^1_R) ≃ O_{P^1}(2)`, `Γ(P^1_R, T P^1) ≃ R^3`, & `sl_2(R)` Bracket
+--    (`@[sga "1.I.4"]`, `@[ega "IV.16.5"]`, `@[stacks "01V4"]`)
+-- ============================================================================
+
+/-- Tangent bundle class `[T_{P^1/R}] := [(-1_R, +2)] ∈ Pic^{glued}(P^1_R)` glued by `∂_t = -u^2 ∂_u`! -/
+@[sga "1.I.4", ega "IV.16.5", stacks "01V4", vol2 "chapter-6", tag "EN_AG_F2_06" "Projective Line Tangent Bundle T(P^1_R) ≃ O(2) and Global sl_2(R) Vector Fields"]
+def picClassTangentP1 (R : SetCommRing1) : PicGluedP1 R :=
+  picGluedProj R (negOneUnit R, Int.ofNat 2)
+
+theorem tangentP1_eq_o2_in_pic (R : SetCommRing1) :
+    picClassTangentP1 R = picClassO R (Int.ofNat 2) :=
+  Eq.symm (picClassO_eq_proj R (negOneUnit R) (Int.ofNat 2))
+
+theorem tangentP1_deg_eq_plus_2 (R : SetCommRing1) :
+    picDeg R (picClassTangentP1 R) = Int.ofNat 2 :=
+  rfl
+
+/-- Duality `[T_{P^1/R}] = [ω_{P^1/R}]^∨` in `Pic^{glued}(P^1_R)` (`deg(-(-2)) = +2`)! -/
+theorem tangentP1_eq_dual_omega1_in_pic (R : SetCommRing1) :
+    picDual R (picClassOmega1 R) = picClassTangentP1 R :=
+  Eq.symm (tangentP1_eq_o2_in_pic R)
+
+/-- Glued global vector fields `Γ(P^1_R, T_{P^1/R})`: pairs `(v_0(t) ∂_t, v_1(u) ∂_u)` satisfying
+    `v_0(t) = -t^2 v_1(t^{-1})` across `U_0 ∩ U_1`! -/
+def TangentP1Sections (R : SetCommRing1) : Type :=
+  Sigma (charts : Prod (ChartPoly R) (ChartPoly R)),
+    forall (z : Int),
+      embedChartPoly R charts.fst z =
+        crNeg (scrRing R) (laurentMulPow R (Int.ofNat 2) (laurentSwapU R (embedChartPoly R charts.snd)) z)
+
+theorem tangentP1Sections_ext
+    (R : SetCommRing1)
+    (v1 v2 : TangentP1Sections R)
+    (h0 : forall (m : Nat), v1.fst.fst m = v2.fst.fst m)
+    (h1 : forall (m : Nat), v1.fst.snd m = v2.fst.snd m) :
+    v1 = v2 := by
+  apply alg_sigma_prop_ext
+  · intro charts p1 p2
+    ext z
+    exact
+      scrSet R
+        (embedChartPoly R charts.fst z)
+        (crNeg (scrRing R) (laurentMulPow R (Int.ofNat 2) (laurentSwapU R (embedChartPoly R charts.snd)) z))
+        (p1 z)
+        (p2 z)
+  · apply alg_prod_eq
+    · ext m
+      exact h0 m
+    · ext m
+      exact h1 m
+
+def tangentP1ToO2 (R : SetCommRing1) (v : TangentP1Sections R) :
+    TwistingP1Sections R (Int.ofNat 2) :=
+  ((v.fst.fst, negChartPoly R v.fst.snd),
+   fun z =>
+     calc
+       embedChartPoly R v.fst.fst z
+         = crNeg (scrRing R)
+             (embedChartPoly R v.fst.snd (Int.neg (intShift z (Int.neg (Int.ofNat 2))))) := v.snd z
+       _ = embedChartPoly R (negChartPoly R v.fst.snd)
+             (Int.neg (intShift z (Int.neg (Int.ofNat 2)))) :=
+           Eq.symm (embedNegChartPoly_eq R v.fst.snd (Int.neg (intShift z (Int.neg (Int.ofNat 2))))))
+
+def o2ToTangentP1 (R : SetCommRing1) (s : TwistingP1Sections R (Int.ofNat 2)) :
+    TangentP1Sections R :=
+  ((s.fst.fst, negChartPoly R s.fst.snd),
+   fun z =>
+     calc
+       embedChartPoly R s.fst.fst z
+         = embedChartPoly R s.fst.snd (Int.neg (intShift z (Int.neg (Int.ofNat 2)))) := s.snd z
+       _ = crNeg (scrRing R)
+             (crNeg (scrRing R) (embedChartPoly R s.fst.snd (Int.neg (intShift z (Int.neg (Int.ofNat 2)))))) :=
+           Eq.symm (ring_neg_involutive (scrRing R) (embedChartPoly R s.fst.snd (Int.neg (intShift z (Int.neg (Int.ofNat 2))))))
+       _ = crNeg (scrRing R)
+             (embedChartPoly R (negChartPoly R s.fst.snd) (Int.neg (intShift z (Int.neg (Int.ofNat 2))))) :=
+           congrArg (crNeg (scrRing R))
+             (Eq.symm (embedNegChartPoly_eq R s.fst.snd (Int.neg (intShift z (Int.neg (Int.ofNat 2)))))))
+
+/-- **Section Equivalence `Γ(P^1_R, T_{P^1/R}) ≃ Γ(P^1_R, O(2))` (`tangentP1_equiv_o2`, `0` axioms!)**! -/
+@[sga "1.I.4", ega "IV.16.5", stacks "01V4", vol2 "chapter-6"]
+def tangentP1_equiv_o2 (R : SetCommRing1) :
+    TangentP1Sections R ≃ TwistingP1Sections R (Int.ofNat 2) :=
+  (tangentP1ToO2 R,
+    (o2ToTangentP1 R,
+      (fun v =>
+        tangentP1Sections_ext R (o2ToTangentP1 R (tangentP1ToO2 R v)) v
+          (fun _ => rfl)
+          (fun m => ring_neg_involutive (scrRing R) (v.fst.snd m)),
+       fun s =>
+        twistingP1Sections_ext R (Int.ofNat 2) (tangentP1ToO2 R (o2ToTangentP1 R s)) s
+          (fun _ => rfl)
+          (fun m => ring_neg_involutive (scrRing R) (s.fst.snd m)))))
+
+/-- **3-Dimensional Global Algebraic Vector Fields `Γ(P^1_R, T_{P^1/R}) ≃ R^3` (`0` axioms!)**:
+    Spanned by `{∂_t, t ∂_t, t^2 ∂_t}` (the `sl_2(R)` automorphism Lie algebra of `P^1_R`)! -/
+@[sga "1.I.4", ega "IV.16.5", stacks "01X0", vol2 "chapter-6"]
+def tangentP1_global_sections_equiv_r3 (R : SetCommRing1) :
+    TangentP1Sections R ≃ FreePowCar (scrRing R) 3 :=
+  calc
+    TangentP1Sections R
+      ≃ TwistingP1Sections R (Int.ofNat 2) := tangentP1_equiv_o2 R
+    _ ≃ FreePowCar (scrRing R) 3 := h0_nonneg_equiv_freePow R 2
+
+/-- Global `sl_2(R)` Lie bracket on `R^3 ≃ Γ(P^1_R, T P^1)` (`a ∂_t + b t ∂_t + c t^2 ∂_t`):
+    `[(a1, b1, c1), (a2, b2, c2)] = (a1 b2 - b1 a2, 2(a1 c2 - c1 a2), b1 c2 - c1 b2)`. -/
+def Sl2Vec3Car (R : CommRing1) : Type :=
+  Prod (crCar R) (Prod (crCar R) (crCar R))
+
+def freePow3EquivSl2Vec3 (R : CommRing1) : FreePowCar R 3 ≃ Sl2Vec3Car R :=
+  (fun v => (v.fst, (v.snd.fst, v.snd.snd.fst)),
+   (fun w => (w.fst, (w.snd.fst, (w.snd.snd, ()))),
+    (fun _ => rfl, fun _ => rfl)))
+
+def p1Sl2LieBracket
+    (R : CommRing1)
+    (v w : Sl2Vec3Car R) :
+    Sl2Vec3Car R :=
+  (ringSub R (crMul R v.fst w.snd.fst) (crMul R w.fst v.snd.fst),
+    (crAdd R
+      (ringSub R (crMul R v.fst w.snd.snd) (crMul R w.fst v.snd.snd))
+      (ringSub R (crMul R v.fst w.snd.snd) (crMul R w.fst v.snd.snd)),
+     ringSub R (crMul R v.snd.fst w.snd.snd) (crMul R w.snd.fst v.snd.snd)))
+
+def p1BasisDt (R : CommRing1) : Sl2Vec3Car R :=
+  (crOne R, (crZero R, crZero R))
+
+def p1BasisEulerTDt (R : CommRing1) : Sl2Vec3Car R :=
+  (crZero R, (crOne R, crZero R))
+
+def p1BasisNegDt (R : CommRing1) : Sl2Vec3Car R :=
+  (crNeg R (crOne R), (crZero R, crZero R))
+
+def p1ZeroVecField (R : CommRing1) : Sl2Vec3Car R :=
+  (crZero R, (crZero R, crZero R))
+
+/-- **`[t ∂_t, ∂_t] = -∂_t` in `Γ(P^1_R, T P^1) ≃ R^3` over EVERY `CommRing1 R` (`0` axioms!)**! -/
+theorem p1_sl2_euler_dt_bracket_eq_neg_dt (R : CommRing1) :
+    p1Sl2LieBracket R (p1BasisEulerTDt R) (p1BasisDt R) = p1BasisNegDt R :=
+  alg_prod_eq (crCar R) (Prod (crCar R) (crCar R))
+    (p1Sl2LieBracket R (p1BasisEulerTDt R) (p1BasisDt R))
+    (p1BasisNegDt R)
+    (calc
+      ringSub R (crMul R (crZero R) (crZero R)) (crMul R (crOne R) (crOne R))
+        = crAdd R (crZero R) (crNeg R (crMul R (crOne R) (crOne R))) :=
+          congrArg (fun z => crAdd R z (crNeg R (crMul R (crOne R) (crOne R))))
+            (ring_zeroMul R (crZero R))
+      _ = crNeg R (crMul R (crOne R) (crOne R)) :=
+          AssocRing1.zeroAdd (crRing R) (crNeg R (crMul R (crOne R) (crOne R)))
+      _ = crNeg R (crOne R) :=
+          congrArg (crNeg R) (AssocRing1.oneMul (crRing R) (crOne R)))
+    (alg_prod_eq (crCar R) (crCar R)
+      (crAdd R
+        (ringSub R (crMul R (crZero R) (crZero R)) (crMul R (crOne R) (crZero R)))
+        (ringSub R (crMul R (crZero R) (crZero R)) (crMul R (crOne R) (crZero R))),
+       ringSub R (crMul R (crOne R) (crZero R)) (crMul R (crZero R) (crZero R)))
+      (crZero R, crZero R)
+      (calc
+        crAdd R
+            (ringSub R (crMul R (crZero R) (crZero R)) (crMul R (crOne R) (crZero R)))
+            (ringSub R (crMul R (crZero R) (crZero R)) (crMul R (crOne R) (crZero R)))
+          = crAdd R
+              (ringSub R (crZero R) (crZero R))
+              (ringSub R (crZero R) (crZero R)) :=
+            calc
+              crAdd R
+                  (ringSub R (crMul R (crZero R) (crZero R)) (crMul R (crOne R) (crZero R)))
+                  (ringSub R (crMul R (crZero R) (crZero R)) (crMul R (crOne R) (crZero R)))
+                = crAdd R
+                    (ringSub R (crZero R) (crMul R (crOne R) (crZero R)))
+                    (ringSub R (crZero R) (crMul R (crOne R) (crZero R))) :=
+                  congrArg
+                    (fun z =>
+                      crAdd R
+                        (ringSub R z (crMul R (crOne R) (crZero R)))
+                        (ringSub R z (crMul R (crOne R) (crZero R))))
+                    (ring_zeroMul R (crZero R))
+              _ = crAdd R
+                    (ringSub R (crZero R) (crZero R))
+                    (ringSub R (crZero R) (crZero R)) :=
+                  congrArg
+                    (fun z => crAdd R (ringSub R (crZero R) z) (ringSub R (crZero R) z))
+                    (ring_mulZero (crRing R) (crOne R))
+        _ = crAdd R (crZero R) (crZero R) :=
+            congrArg (fun z => crAdd R z z) (ringSub_zero_zero R)
+        _ = crZero R := AssocRing1.zeroAdd (crRing R) (crZero R))
+      (calc
+        ringSub R (crMul R (crOne R) (crZero R)) (crMul R (crZero R) (crZero R))
+          = ringSub R (crZero R) (crMul R (crZero R) (crZero R)) :=
+            congrArg (fun z => ringSub R z (crMul R (crZero R) (crZero R)))
+              (ring_mulZero (crRing R) (crOne R))
+        _ = ringSub R (crZero R) (crZero R) :=
+            congrArg (ringSub R (crZero R)) (ring_zeroMul R (crZero R))
+        _ = crZero R := ringSub_zero_zero R))
+
+-- ============================================================================
+-- 6. Mandatory Soundness & Negative Controls (`NC-19a` Part 2):
+--    (a) Characteristic-2 Frobenius Fails `D`-Unramifiedness & `D`-Étaleness!
+--    (b) Non-Zero Lie Bracket `[t ∂_t, ∂_t] = -∂_t ≠ 0` (Both on `EndoDerivation1`
+--        and on `Γ(P^1_R, T P^1)`)!
+-- ============================================================================
+
+/-- Characteristic-2 Frobenius endomorphism `f2DualFrobHom : F_2[ε]/(ε^2) -> F_2[ε]/(ε^2)`
+    sending `a + b·ε ↦ (a + b·ε)^2 = a + 0·ε`! -/
+@[sga "1.I.4", ega "IV.17.1", stacks "00UQ", vol2 "chapter-6", tag "EN_NC19A_FROBENIUS_NOT_ETALE" "NC-19a Characteristic-2 Frobenius Fails Synthetic D-Etale Unique Lifting"]
+def f2DualFrobHom : CommRingHom1 F2DualCommRing1 F2DualCommRing1 :=
+  compCommRingHom1 F2DualCommRing1 F2CommRing1 F2DualCommRing1
+    (dualZeroSecHom1 F2CommRing1)
+    (dualProjHom1 F2CommRing1)
+
+def frobSpecMor (S : SetCommRing1) (x : SpecPts F2DualSetRing1 S) : SpecPts F2DualSetRing1 S :=
+  compCommRingHom1 F2DualCommRing1 F2DualCommRing1 (scrRing S) x f2DualFrobHom
+
+/-- Lifting problem at the origin of `Spec(F_2[ε]/(ε^2))` across `D(F_2)`! -/
+def frobOriginLiftingProblem :
+    LiftingProblem
+      (SpecPts F2DualSetRing1)
+      (SpecPts F2DualSetRing1)
+      (specPtsMap F2DualSetRing1)
+      frobSpecMor
+      F2DualSetRing1
+      F2SetCommRing1
+      (dualProjHom1 F2CommRing1) :=
+  ((dualProjHom1 F2CommRing1, f2DualFrobHom),
+   commRingHom1_ext F2DualCommRing1 F2CommRing1 Geometry.bool_is_set
+     (specPtsMap F2DualSetRing1 F2DualSetRing1 F2SetCommRing1 (dualProjHom1 F2CommRing1) f2DualFrobHom)
+     (frobSpecMor F2SetCommRing1 (dualProjHom1 F2CommRing1))
+     (fun (_ : Prod Bool Bool) => rfl))
+
+/-- Lift #1 (`ε ↦ 0`): trivial zero-section filler of the Frobenius lifting problem! -/
+def frobFillerZero :
+    DiagonalFiller
+      (SpecPts F2DualSetRing1)
+      (SpecPts F2DualSetRing1)
+      (specPtsMap F2DualSetRing1)
+      (specPtsMap F2DualSetRing1)
+      frobSpecMor
+      F2DualSetRing1
+      F2SetCommRing1
+      (dualProjHom1 F2CommRing1)
+      frobOriginLiftingProblem :=
+  (f2DualFrobHom,
+    (commRingHom1_ext F2DualCommRing1 F2CommRing1 Geometry.bool_is_set
+      (specPtsMap F2DualSetRing1 F2DualSetRing1 F2SetCommRing1 (dualProjHom1 F2CommRing1) f2DualFrobHom)
+      (dualProjHom1 F2CommRing1)
+      (fun (_ : Prod Bool Bool) => rfl),
+     commRingHom1_ext F2DualCommRing1 F2DualCommRing1 (scrSet F2DualSetRing1)
+      (frobSpecMor F2DualSetRing1 f2DualFrobHom)
+      f2DualFrobHom
+      (fun (_ : Prod Bool Bool) => rfl)))
+
+/-- Lift #2 (`ε ↦ ε`): non-trivial infinitesimal identity filler of the SAME Frobenius problem! -/
+def frobFillerId :
+    DiagonalFiller
+      (SpecPts F2DualSetRing1)
+      (SpecPts F2DualSetRing1)
+      (specPtsMap F2DualSetRing1)
+      (specPtsMap F2DualSetRing1)
+      frobSpecMor
+      F2DualSetRing1
+      F2SetCommRing1
+      (dualProjHom1 F2CommRing1)
+      frobOriginLiftingProblem :=
+  (idCommRingHom1 F2DualCommRing1,
+    (commRingHom1_ext F2DualCommRing1 F2CommRing1 Geometry.bool_is_set
+      (specPtsMap F2DualSetRing1 F2DualSetRing1 F2SetCommRing1 (dualProjHom1 F2CommRing1)
+        (idCommRingHom1 F2DualCommRing1))
+      (dualProjHom1 F2CommRing1)
+      (fun (_ : Prod Bool Bool) => rfl),
+     commRingHom1_ext F2DualCommRing1 F2DualCommRing1 (scrSet F2DualSetRing1)
+      (frobSpecMor F2DualSetRing1 (idCommRingHom1 F2DualCommRing1))
+      f2DualFrobHom
+      (fun (_ : Prod Bool Bool) => rfl)))
+
+theorem commRingHom1_eq_eval
+    (A B : CommRing1)
+    (f g : CommRingHom1 A B)
+    (a : crCar A)
+    (h : f = g) :
+    f.fst a = g.fst a :=
+  congrArg (fun (phi : CommRingHom1 A B) => phi.fst a) h
+
+theorem prod_eq_snd
+    (A B : Type)
+    (u v : Prod A B)
+    (h : u = v) :
+    u.snd = v.snd :=
+  congrArg (fun (p : Prod A B) => p.snd) h
+
+theorem prod_eq_fst
+    (A B : Type)
+    (u v : Prod A B)
+    (h : u = v) :
+    u.fst = v.fst :=
+  congrArg (fun (p : Prod A B) => p.fst) h
+
+theorem frobFillerZero_ne_frobFillerId :
+    (frobFillerZero = frobFillerId) -> Empty :=
+  fun hEq =>
+    CategoryTheory.bool_false_ne_true
+      (prod_eq_snd Bool Bool
+        (f2DualFrobHom.fst (false, true))
+        ((idCommRingHom1 F2DualCommRing1).fst (false, true))
+        (commRingHom1_eq_eval F2DualCommRing1 F2DualCommRing1
+          f2DualFrobHom
+          (idCommRingHom1 F2DualCommRing1)
+          (false, true)
+          (diagonalFiller_eq_to_fst_eq
+            (SpecPts F2DualSetRing1)
+            (SpecPts F2DualSetRing1)
+            (specPtsMap F2DualSetRing1)
+            (specPtsMap F2DualSetRing1)
+            frobSpecMor
+            F2DualSetRing1
+            F2SetCommRing1
+            (dualProjHom1 F2CommRing1)
+            frobOriginLiftingProblem
+            frobFillerZero
+            frobFillerId
+            hEq)))
+
+/-- **`NC-19a` (Part 2a — Characteristic-2 Frobenius Refutes `IsFormallyUnramifiedAt` & `IsFormallyEtaleAt`!)**! -/
+theorem char2_frobenius_not_dUnramified :
+    IsFormallyUnramifiedAt
+      (SpecPts F2DualSetRing1)
+      (SpecPts F2DualSetRing1)
+      (specPtsMap F2DualSetRing1)
+      (specPtsMap F2DualSetRing1)
+      frobSpecMor
+      F2DualSetRing1
+      F2SetCommRing1
+      (dualProjHom1 F2CommRing1) ->
+    Empty :=
+  fun hUn =>
+    frobFillerZero_ne_frobFillerId (hUn frobOriginLiftingProblem frobFillerZero frobFillerId)
+
+theorem char2_frobenius_not_dEtale :
+    IsFormallyEtaleAt
+      (SpecPts F2DualSetRing1)
+      (SpecPts F2DualSetRing1)
+      (specPtsMap F2DualSetRing1)
+      (specPtsMap F2DualSetRing1)
+      frobSpecMor
+      F2DualSetRing1
+      F2SetCommRing1
+      (dualProjHom1 F2CommRing1) ->
+    Empty :=
+  fun hEt =>
+    char2_frobenius_not_dUnramified
+      (etaleAt_to_smoothAndUnramified
+        (SpecPts F2DualSetRing1)
+        (SpecPts F2DualSetRing1)
+        (specPtsMap F2DualSetRing1)
+        (specPtsMap F2DualSetRing1)
+        frobSpecMor
+        F2DualSetRing1
+        F2SetCommRing1
+        (dualProjHom1 F2CommRing1)
+        hEt).snd
+
+/-- Genuine `F_2`-derivations `∂_t(a, b) = (b, 0)` and `t ∂_t(a, b) = (0, b)` on `F_2[t]/(t^2)`! -/
+@[ega "IV.16.5", mathlib "RingTheory.Derivation.Lie", vol2 "chapter-6", tag "EN_NC19A_NONZERO_LIE_BRACKET" "NC-19a Non-Zero Vector-Field Lie Bracket [t ∂_t, ∂_t] = -∂_t ≠ 0"]
+def f2DualDerivDt : EndoDerivation1 F2CommRing1 F2DualCommRing1 (dualZeroSecHom1 F2CommRing1) :=
+  (fun (u : Prod Bool Bool) => (u.snd, false),
+    (fun (u v : Prod Bool Bool) =>
+      alg_prod_eq Bool Bool
+        (m4Xor u.snd v.snd, false)
+        (m4Xor u.snd v.snd, false)
+        rfl
+        rfl,
+     (fun (u v : Prod Bool Bool) =>
+        alg_prod_eq Bool Bool
+          (m4Xor (Bool.and u.fst v.snd) (Bool.and v.fst u.snd), false)
+          (m4Xor (Bool.and u.fst v.snd) (Bool.and v.fst u.snd),
+           m4Xor
+             (m4Xor (Bool.and u.fst false) (Bool.and v.snd u.snd))
+             (m4Xor (Bool.and v.fst false) (Bool.and u.snd v.snd)))
+          rfl
+          (Eq.symm
+            (calc
+              m4Xor
+                  (m4Xor (Bool.and u.fst false) (Bool.and v.snd u.snd))
+                  (m4Xor (Bool.and v.fst false) (Bool.and u.snd v.snd))
+                = m4Xor
+                    (m4Xor false (Bool.and v.snd u.snd))
+                    (m4Xor (Bool.and v.fst false) (Bool.and u.snd v.snd)) :=
+                  congrArg
+                    (fun z => m4Xor (m4Xor z (Bool.and v.snd u.snd)) (m4Xor (Bool.and v.fst false) (Bool.and u.snd v.snd)))
+                    (m4And_false_right u.fst)
+              _ = m4Xor
+                    (Bool.and v.snd u.snd)
+                    (m4Xor false (Bool.and u.snd v.snd)) :=
+                  congrArg (m4Xor (Bool.and v.snd u.snd))
+                    (congrArg (fun z => m4Xor z (Bool.and u.snd v.snd)) (m4And_false_right v.fst))
+              _ = m4Xor (Bool.and v.snd u.snd) (Bool.and u.snd v.snd) := rfl
+              _ = m4Xor (Bool.and u.snd v.snd) (Bool.and u.snd v.snd) :=
+                  congrArg (fun z => m4Xor z (Bool.and u.snd v.snd)) (bool_and_comm v.snd u.snd)
+              _ = false := m4Xor_self (Bool.and u.snd v.snd))),
+      fun (_ : Bool) => rfl)))
+
+def f2DualEulerTDt : EndoDerivation1 F2CommRing1 F2DualCommRing1 (dualZeroSecHom1 F2CommRing1) :=
+  (fun (u : Prod Bool Bool) => (false, u.snd),
+    (fun (u v : Prod Bool Bool) =>
+      alg_prod_eq Bool Bool
+        (false, m4Xor u.snd v.snd)
+        (false, m4Xor u.snd v.snd)
+        rfl
+        rfl,
+     (fun (u v : Prod Bool Bool) =>
+        alg_prod_eq Bool Bool
+          (false, m4Xor (Bool.and u.fst v.snd) (Bool.and v.fst u.snd))
+          (m4Xor (Bool.and u.fst false) (Bool.and v.fst false),
+           m4Xor
+             (m4Xor (Bool.and u.fst v.snd) false)
+             (m4Xor (Bool.and v.fst u.snd) false))
+          (Eq.symm
+            (calc
+              m4Xor (Bool.and u.fst false) (Bool.and v.fst false)
+                = m4Xor false (Bool.and v.fst false) :=
+                  congrArg (fun z => m4Xor z (Bool.and v.fst false)) (m4And_false_right u.fst)
+              _ = Bool.and v.fst false := rfl
+              _ = false := m4And_false_right v.fst))
+          (Eq.symm
+            (calc
+              m4Xor (m4Xor (Bool.and u.fst v.snd) false) (m4Xor (Bool.and v.fst u.snd) false)
+                = m4Xor (Bool.and u.fst v.snd) (m4Xor (Bool.and v.fst u.snd) false) :=
+                  congrArg (fun z => m4Xor z (m4Xor (Bool.and v.fst u.snd) false))
+                    (m4Xor_false_right (Bool.and u.fst v.snd))
+              _ = m4Xor (Bool.and u.fst v.snd) (Bool.and v.fst u.snd) :=
+                  congrArg (m4Xor (Bool.and u.fst v.snd)) (m4Xor_false_right (Bool.and v.fst u.snd)))),
+      fun (_ : Bool) => rfl)))
+
+/-- **`NC-19a` (Part 2b — `[t ∂_t, ∂_t] = -∂_t ≠ 0` on `EndoDerivation1` & `Γ(P^1_R, T P^1)`!)**! -/
+theorem f2Dual_euler_dt_bracket_eq_neg_dt :
+    derivationLieBracket F2CommRing1 F2DualCommRing1 (dualZeroSecHom1 F2CommRing1)
+      f2DualEulerTDt f2DualDerivDt =
+    negEndoDerivation1 F2CommRing1 F2DualCommRing1 (dualZeroSecHom1 F2CommRing1) f2DualDerivDt :=
+  derivation1_ext F2CommRing1 F2DualCommRing1 (dualZeroSecHom1 F2CommRing1)
+    (regularRMod1 F2DualCommRing1)
+    f2Dual_isSet
+    (derivationLieBracket F2CommRing1 F2DualCommRing1 (dualZeroSecHom1 F2CommRing1)
+      f2DualEulerTDt f2DualDerivDt)
+    (negEndoDerivation1 F2CommRing1 F2DualCommRing1 (dualZeroSecHom1 F2CommRing1) f2DualDerivDt)
+    (fun (_ : Prod Bool Bool) => rfl)
+
+theorem endoDerivation1_eq_eval
+    (A B : CommRing1)
+    (str : CommRingHom1 A B)
+    (D1 D2 : EndoDerivation1 A B str)
+    (b : crCar B)
+    (h : D1 = D2) :
+    D1.fst b = D2.fst b :=
+  congrArg (fun (D : EndoDerivation1 A B str) => D.fst b) h
+
+theorem f2Dual_vector_fields_nonabelian :
+    (derivationLieBracket F2CommRing1 F2DualCommRing1 (dualZeroSecHom1 F2CommRing1)
+      f2DualEulerTDt f2DualDerivDt =
+    zeroDerivation1 F2CommRing1 F2DualCommRing1 (dualZeroSecHom1 F2CommRing1)
+      (regularRMod1 F2DualCommRing1)) ->
+    Empty :=
+  fun hZero =>
+    CategoryTheory.bool_false_ne_true
+      (Eq.symm
+        (prod_eq_fst Bool Bool
+          ((derivationLieBracket F2CommRing1 F2DualCommRing1 (dualZeroSecHom1 F2CommRing1)
+            f2DualEulerTDt f2DualDerivDt).fst (false, true))
+          ((zeroDerivation1 F2CommRing1 F2DualCommRing1 (dualZeroSecHom1 F2CommRing1)
+            (regularRMod1 F2DualCommRing1)).fst (false, true))
+          (endoDerivation1_eq_eval
+            F2CommRing1
+            F2DualCommRing1
+            (dualZeroSecHom1 F2CommRing1)
+            (derivationLieBracket F2CommRing1 F2DualCommRing1 (dualZeroSecHom1 F2CommRing1)
+              f2DualEulerTDt f2DualDerivDt)
+            (zeroDerivation1 F2CommRing1 F2DualCommRing1 (dualZeroSecHom1 F2CommRing1)
+              (regularRMod1 F2DualCommRing1))
+            (false, true)
+            hZero)))
+
+theorem ring_zero_eq_one_of_negOne_eq_zero
+    (R : CommRing1)
+    (hNegOneZero : crNeg R (crOne R) = crZero R) :
+    crZero R = crOne R :=
+  calc
+    crZero R
+      = crNeg R (crZero R) := Eq.symm (ring_neg_zero R)
+    _ = crNeg R (crNeg R (crOne R)) := congrArg (crNeg R) (Eq.symm hNegOneZero)
+    _ = crOne R := ring_neg_involutive R (crOne R)
+
+theorem sl2Vec3_eq_fst
+    (R : CommRing1)
+    (u v : Sl2Vec3Car R)
+    (h : u = v) :
+    u.fst = v.fst :=
+  prod_eq_fst (crCar R) (Prod (crCar R) (crCar R)) u v h
+
+theorem p1_sl2_negOne_eq_zero_of_bracket_zero
+    (R : CommRing1)
+    (hEq : p1Sl2LieBracket R (p1BasisEulerTDt R) (p1BasisDt R) = p1ZeroVecField R) :
+    crNeg R (crOne R) = crZero R :=
+  calc
+    crNeg R (crOne R)
+      = (p1Sl2LieBracket R (p1BasisEulerTDt R) (p1BasisDt R)).fst :=
+        Eq.symm
+          (sl2Vec3_eq_fst R
+            (p1Sl2LieBracket R (p1BasisEulerTDt R) (p1BasisDt R))
+            (p1BasisNegDt R)
+            (p1_sl2_euler_dt_bracket_eq_neg_dt R))
+    _ = crZero R :=
+        sl2Vec3_eq_fst R
+          (p1Sl2LieBracket R (p1BasisEulerTDt R) (p1BasisDt R))
+          (p1ZeroVecField R)
+          hEq
+
+theorem p1_sl2_euler_dt_bracket_nonzero
+    (R : CommRing1)
+    (hNonTriv : (crZero R = crOne R) -> Empty)
+    (hEq : p1Sl2LieBracket R (p1BasisEulerTDt R) (p1BasisDt R) = p1ZeroVecField R) :
+    Empty :=
+  hNonTriv
+    (ring_zero_eq_one_of_negOne_eq_zero R
+      (p1_sl2_negOne_eq_zero_of_bracket_zero R hEq))
+
+end AlgebraicGeometry

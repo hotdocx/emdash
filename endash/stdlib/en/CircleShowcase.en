@@ -1,0 +1,85 @@
+-- Pillar 2 Showcase: Homotopy Type Theory (1-Groupoids, Circle S¹, & Univalence)
+-- Demonstrates HoTT loop-space algebra `(Circle.base = Circle.base) ≃ Int`,
+-- judgmental univalence transport (`coe (ua Int.succEquiv) z ≡ Int.succ z`),
+-- and machine-checked refutation of UIP / Axiom K (`¬ IsSetGrpd Circle`).
+
+import HoTT.Circle
+
+namespace Showcase.Circle
+
+/-- Positive winding +2 loop around `Circle.base`. -/
+def doubleLoop : Circle.base = Circle.base :=
+  Circle.loop ∙ Circle.loop
+
+/-- Negative winding -1 loop (`loop⁻¹`) around `Circle.base`. -/
+def invLoop : Circle.base = Circle.base :=
+  symm Circle.loop
+
+/-- Negative winding -3 loop (`loop⁻¹ ∙ loop⁻¹ ∙ loop⁻¹`). -/
+def tripleInvLoop : Circle.base = Circle.base :=
+  (invLoop ∙ invLoop) ∙ invLoop
+
+/-- Judgmental forward univalence transport: `coe (ua succEquiv ∙ ua succEquiv) 0 ≡ +2` by `rfl`! -/
+theorem ua_transport_plus_two :
+    coe (ua Int.succEquiv ∙ ua Int.succEquiv) Int.zero = Int.ofNat 2 := rfl
+
+/-- Judgmental inverse univalence transport: `coe ((ua succEquiv)⁻³) 0 ≡ -3` (`Int.negSucc 2`) by `rfl`! -/
+theorem ua_transport_minus_three :
+    coe ((symm (ua Int.succEquiv) ∙ symm (ua Int.succEquiv)) ∙ symm (ua Int.succEquiv)) Int.zero
+      = Int.negSucc 2 := rfl
+
+/-- Winding number of `loop ∙ loop` is `+2`. -/
+theorem winding_double_loop :
+    Circle.encodeBase doubleLoop = Int.ofNat 2 :=
+  Circle.encodeBase_loopPowNat 2
+
+/-- Winding number of `(loop⁻¹)³` is `-3` (`Int.negSucc 2`). -/
+theorem winding_triple_inv_loop :
+    Circle.encodeBase tripleInvLoop = Int.negSucc 2 :=
+  Circle.encodeBase_invLoopPowNat 2
+
+/-- Judgmental round-trip cancellation `loop⁻¹ ∙ loop` equals `rfl` on path spines, giving winding `0` by `rfl`?
+    Note: on free `p-circle-loop`, `encodeBase refl = 0` holds by `rfl`, while `loop⁻¹ ∙ loop = refl`
+    is proved via `Circle.loop_isIso`! -/
+theorem winding_refl_zero :
+    Circle.encodeBase (rfl : Circle.base = Circle.base) = Int.ofNat 0 := rfl
+
+/-- Fundamental group equivalence: `(Circle.base = Circle.base) ≃ Int`. -/
+theorem fundamental_group_circle :
+    (Circle.base = Circle.base) ≃ Int :=
+  Circle.loopSpaceEquivInt
+
+/-- Categorical Path-groupoid formulation: `Obj (Hom (Path Circle) base base) ≃ Int`. -/
+theorem hom_path_circle_equiv_int :
+    Obj (Hom (Path Circle) Circle.base Circle.base) ≃ Int :=
+  Circle.homPathEquivInt
+
+/-- Full round-trip laws of `encodeBase` and `decodeBase`. -/
+theorem decode_encode_loop (p : Circle.base = Circle.base) :
+    Circle.decodeBase (Circle.encodeBase p) = p :=
+  Circle.decodeBase_encodeBase p
+
+theorem encode_decode_int (z : Int) :
+    Circle.encodeBase (Circle.decodeBase z) = z :=
+  Circle.encodeBase_decodeBase z
+
+/-- Non-triviality of `Circle.loop` (`loop ≠ refl`) and non-setness (`¬ IsSetGrpd Circle`). -/
+theorem circle_loop_non_trivial : Circle.loop ≠ rfl :=
+  Circle.loop_ne_refl
+
+theorem circle_not_hset : ¬ IsSetGrpd Circle :=
+  Circle.not_isSet
+
+/-- Global Uniqueness of Identity Proofs (UIP / Axiom K) is false in `Grpd 0`! -/
+theorem global_uip_refuted :
+    (∀ (A : Type) (x y : A) (p q : x = y), p = q) → Empty := by
+  intro hUip
+  exact Circle.not_isSet (hUip Circle)
+
+#check @fundamental_group_circle
+#eval coe (ua Int.succEquiv ∙ ua Int.succEquiv) Int.zero
+#eval coe ((symm (ua Int.succEquiv) ∙ symm (ua Int.succEquiv)) ∙ symm (ua Int.succEquiv)) Int.zero
+#print axioms fundamental_group_circle
+#print axioms global_uip_refuted
+
+end Showcase.Circle

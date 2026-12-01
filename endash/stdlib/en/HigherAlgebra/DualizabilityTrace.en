@@ -1,0 +1,1526 @@
+-- Phase D3: Dualizable Objects in Monoidal & Symmetric Monoidal Categories (`HA §4.6.1`,
+-- `@[ha "4.6.1.7"]`, `@[stacks "0FFP"]`), Symmetric Biduality, Categorical Trace `tr(f)` &
+-- General Symmetric Monoidal Trace Cyclicity `tr(g ∘ f) = tr(f ∘ g)`, Dennis / Hattori–Stallings
+-- Trace into `HH_0(A) = A/[A, A]`, Finitely Generated Projective `R`-Modules `↔` Dualizable
+-- `R`-Modules (`HA Prop. 7.2.2.7`, `@[ha "7.2.2.7"]`, `@[stacks "0593"]`), and `NC-16b` (Part 1):
+-- Torsion Module `Z/2Z` Proved Non-Dualizable Over `Z` (`Hom_Z(Z/2Z, Z) = 0`) + Non-Commutator
+-- Matrix Trace Non-Vanishing on `M_2(F_2)` (`0` Axioms, `0 LOC` TCB Delta).
+
+import CategoryTheory.GrothendieckFibrationsDescent
+import HigherAlgebra.AlgebrasModules
+
+namespace HigherAlgebra
+
+-- ============================================================================
+-- 1. Categorical Dualizable Objects, Symmetric Biduality, & Categorical Trace
+--    (`HA §4.6.1`, `@[ha "4.6.1.7"]`, `@[kerodon "01C2"]`, `@[stacks "0FFP"]`)
+-- ============================================================================
+
+/-- **Monoidal Duality Datum (`DualityDatum1 M X`, `HA Def. 4.6.1.1 / Prop. 4.6.1.7`)**:
+    Packages a right/left dual object `dualObj = X^∨`, coevaluation `coev : I -> X ⊗ X^∨`,
+    evaluation `ev : X^∨ ⊗ X -> I`, and both zig-zag snake identities in any `MonoidalCat1 M`! -/
+@[ha "4.6.1.7", kerodon "01C2", stacks "0FFP", mathlib "CategoryTheory.Monoidal.Rigid.Basic", vol1 "chapter-10", tag "EN_HA_D3_01" "Monoidal Dualizable Objects and Snake Laws"]
+structure DualityDatum1 (M : CategoryTheory.MonoidalCat1) (X : CategoryTheory.mcObj M) where
+  dualObj : CategoryTheory.mcObj M
+  coev :
+    CategoryTheory.mcHom M
+      (CategoryTheory.mcUnit M)
+      (CategoryTheory.mcTen M X dualObj)
+  ev :
+    CategoryTheory.mcHom M
+      (CategoryTheory.mcTen M dualObj X)
+      (CategoryTheory.mcUnit M)
+  snakeLeft :
+    CategoryTheory.cComp (CategoryTheory.mcCat M)
+      X
+      (CategoryTheory.mcTen M X (CategoryTheory.mcUnit M))
+      X
+      ((@CategoryTheory.MonoidalCat1.rightUnitor M X).fst)
+      (CategoryTheory.cComp (CategoryTheory.mcCat M)
+        X
+        (CategoryTheory.mcTen M X (CategoryTheory.mcTen M dualObj X))
+        (CategoryTheory.mcTen M X (CategoryTheory.mcUnit M))
+        (CategoryTheory.mcTenMor M X X (CategoryTheory.mcTen M dualObj X) (CategoryTheory.mcUnit M)
+          (CategoryTheory.cId (CategoryTheory.mcCat M) X) ev)
+        (CategoryTheory.cComp (CategoryTheory.mcCat M)
+          X
+          (CategoryTheory.mcTen M (CategoryTheory.mcTen M X dualObj) X)
+          (CategoryTheory.mcTen M X (CategoryTheory.mcTen M dualObj X))
+          ((@CategoryTheory.MonoidalCat1.assocIso M X dualObj X).fst)
+          (CategoryTheory.cComp (CategoryTheory.mcCat M)
+            X
+            (CategoryTheory.mcTen M (CategoryTheory.mcUnit M) X)
+            (CategoryTheory.mcTen M (CategoryTheory.mcTen M X dualObj) X)
+            (CategoryTheory.mcTenMor M (CategoryTheory.mcUnit M) (CategoryTheory.mcTen M X dualObj) X X
+              coev (CategoryTheory.cId (CategoryTheory.mcCat M) X))
+            ((@CategoryTheory.MonoidalCat1.leftUnitor M X).snd.fst)))) =
+    CategoryTheory.cId (CategoryTheory.mcCat M) X
+  snakeRight :
+    CategoryTheory.cComp (CategoryTheory.mcCat M)
+      dualObj
+      (CategoryTheory.mcTen M (CategoryTheory.mcUnit M) dualObj)
+      dualObj
+      ((@CategoryTheory.MonoidalCat1.leftUnitor M dualObj).fst)
+      (CategoryTheory.cComp (CategoryTheory.mcCat M)
+        dualObj
+        (CategoryTheory.mcTen M (CategoryTheory.mcTen M dualObj X) dualObj)
+        (CategoryTheory.mcTen M (CategoryTheory.mcUnit M) dualObj)
+        (CategoryTheory.mcTenMor M (CategoryTheory.mcTen M dualObj X) (CategoryTheory.mcUnit M) dualObj dualObj
+          ev (CategoryTheory.cId (CategoryTheory.mcCat M) dualObj))
+        (CategoryTheory.cComp (CategoryTheory.mcCat M)
+          dualObj
+          (CategoryTheory.mcTen M dualObj (CategoryTheory.mcTen M X dualObj))
+          (CategoryTheory.mcTen M (CategoryTheory.mcTen M dualObj X) dualObj)
+          ((@CategoryTheory.MonoidalCat1.assocIso M dualObj X dualObj).snd.fst)
+          (CategoryTheory.cComp (CategoryTheory.mcCat M)
+            dualObj
+            (CategoryTheory.mcTen M dualObj (CategoryTheory.mcUnit M))
+            (CategoryTheory.mcTen M dualObj (CategoryTheory.mcTen M X dualObj))
+            (CategoryTheory.mcTenMor M dualObj dualObj (CategoryTheory.mcUnit M) (CategoryTheory.mcTen M X dualObj)
+              (CategoryTheory.cId (CategoryTheory.mcCat M) dualObj) coev)
+            ((@CategoryTheory.MonoidalCat1.rightUnitor M dualObj).snd.fst)))) =
+    CategoryTheory.cId (CategoryTheory.mcCat M) dualObj
+
+/-- Concrete `0`-axiom witness: the monoidal unit `true` in `BoolMonoidalCat1` is self-dual! -/
+def boolUnitDualityDatum : DualityDatum1 CategoryTheory.BoolMonoidalCat1 true :=
+  @DualityDatum1.mk CategoryTheory.BoolMonoidalCat1 true
+    true
+    ()
+    ()
+    rfl
+    rfl
+
+/-- Symmetric bidual coevaluation `β_{X, X^∨} ∘ coev_X : I -> X^∨ ⊗ X`. -/
+def symmBidualCoev
+    (M : CategoryTheory.MonoidalCat1)
+    (S : CategoryTheory.SymmetricMonoidalCat1 M)
+    (X : CategoryTheory.mcObj M)
+    (D : DualityDatum1 M X) :
+    CategoryTheory.mcHom M
+      (CategoryTheory.mcUnit M)
+      (CategoryTheory.mcTen M (@DualityDatum1.dualObj M X D) X) :=
+  let XD := @DualityDatum1.dualObj M X D
+  let br := @CategoryTheory.BraidedMonoidalCat1.braiding M (@CategoryTheory.SymmetricMonoidalCat1.braided M S)
+  CategoryTheory.cComp (CategoryTheory.mcCat M)
+    (CategoryTheory.mcUnit M)
+    (CategoryTheory.mcTen M X XD)
+    (CategoryTheory.mcTen M XD X)
+    (br X XD).fst
+    (@DualityDatum1.coev M X D)
+
+/-- Symmetric bidual evaluation `ev_X ∘ β_{X, X^∨} : X ⊗ X^∨ -> I`. -/
+def symmBidualEv
+    (M : CategoryTheory.MonoidalCat1)
+    (S : CategoryTheory.SymmetricMonoidalCat1 M)
+    (X : CategoryTheory.mcObj M)
+    (D : DualityDatum1 M X) :
+    CategoryTheory.mcHom M
+      (CategoryTheory.mcTen M X (@DualityDatum1.dualObj M X D))
+      (CategoryTheory.mcUnit M) :=
+  let XD := @DualityDatum1.dualObj M X D
+  let br := @CategoryTheory.BraidedMonoidalCat1.braiding M (@CategoryTheory.SymmetricMonoidalCat1.braided M S)
+  CategoryTheory.cComp (CategoryTheory.mcCat M)
+    (CategoryTheory.mcTen M X XD)
+    (CategoryTheory.mcTen M XD X)
+    (CategoryTheory.mcUnit M)
+    (@DualityDatum1.ev M X D)
+    (br X XD).fst
+
+/-- **Symmetric Monoidal Categorical Trace (`symMonTrace`, `HA §4.6.1`, `@[stacks "0FFP"]`)**:
+    For `f : X -> X` on a dualizable object `(X, D)` in `(M, S)`,
+    `tr_D(f) := ev ∘ (β_{X, X^∨} ∘ ((f ⊗ id_{X^∨}) ∘ coev)) : I -> I`! -/
+@[ha "4.6.1.7", stacks "0FFP", mathlib "CategoryTheory.Monoidal.Rigid.Basic", vol1 "chapter-10", tag "EN_HA_D3_02" "Symmetric Monoidal Categorical Trace and Cyclicity"]
+def symMonTrace
+    (M : CategoryTheory.MonoidalCat1)
+    (S : CategoryTheory.SymmetricMonoidalCat1 M)
+    (X : CategoryTheory.mcObj M)
+    (D : DualityDatum1 M X)
+    (f : CategoryTheory.mcHom M X X) :
+    CategoryTheory.mcHom M (CategoryTheory.mcUnit M) (CategoryTheory.mcUnit M) :=
+  let C := CategoryTheory.mcCat M
+  let I := CategoryTheory.mcUnit M
+  let XD := @DualityDatum1.dualObj M X D
+  let XXD := CategoryTheory.mcTen M X XD
+  let XDX := CategoryTheory.mcTen M XD X
+  let br := @CategoryTheory.BraidedMonoidalCat1.braiding M (@CategoryTheory.SymmetricMonoidalCat1.braided M S)
+  CategoryTheory.cComp C I XDX I
+    (@DualityDatum1.ev M X D)
+    (CategoryTheory.cComp C I XXD XDX
+      (br X XD).fst
+      (CategoryTheory.cComp C I XXD XXD
+        (CategoryTheory.mcTenMor M X X XD XD f (CategoryTheory.cId C XD))
+        (@DualityDatum1.coev M X D)))
+
+/-- Categorical Euler characteristic / dimension `dim_D(X) := tr_D(id_X) ∈ End_M(I)`. -/
+def symMonDim
+    (M : CategoryTheory.MonoidalCat1)
+    (S : CategoryTheory.SymmetricMonoidalCat1 M)
+    (X : CategoryTheory.mcObj M)
+    (D : DualityDatum1 M X) :
+    CategoryTheory.mcHom M (CategoryTheory.mcUnit M) (CategoryTheory.mcUnit M) :=
+  symMonTrace M S X D (CategoryTheory.cId (CategoryTheory.mcCat M) X)
+
+/-- Dual-mate compatibility datum for `f : X -> Y` and `fDual : Y^∨ -> X^∨`:
+    `(f ⊗ id_{X^∨}) ∘ coev_X = (id_Y ⊗ fDual) ∘ coev_Y` and
+    `ev_X ∘ (fDual ⊗ id_X) = ev_Y ∘ (id_{Y^∨} ⊗ f)`. -/
+structure DualMateCompat1
+    (M : CategoryTheory.MonoidalCat1)
+    (X Y : CategoryTheory.mcObj M)
+    (DX : DualityDatum1 M X)
+    (DY : DualityDatum1 M Y)
+    (f : CategoryTheory.mcHom M X Y) where
+  fDual :
+    CategoryTheory.mcHom M
+      (@DualityDatum1.dualObj M Y DY)
+      (@DualityDatum1.dualObj M X DX)
+  coevDinat :
+    CategoryTheory.cComp (CategoryTheory.mcCat M)
+      (CategoryTheory.mcUnit M)
+      (CategoryTheory.mcTen M X (@DualityDatum1.dualObj M X DX))
+      (CategoryTheory.mcTen M Y (@DualityDatum1.dualObj M X DX))
+      (CategoryTheory.mcTenMor M X Y (@DualityDatum1.dualObj M X DX) (@DualityDatum1.dualObj M X DX)
+        f (CategoryTheory.cId (CategoryTheory.mcCat M) (@DualityDatum1.dualObj M X DX)))
+      (@DualityDatum1.coev M X DX) =
+    CategoryTheory.cComp (CategoryTheory.mcCat M)
+      (CategoryTheory.mcUnit M)
+      (CategoryTheory.mcTen M Y (@DualityDatum1.dualObj M Y DY))
+      (CategoryTheory.mcTen M Y (@DualityDatum1.dualObj M X DX))
+      (CategoryTheory.mcTenMor M Y Y (@DualityDatum1.dualObj M Y DY) (@DualityDatum1.dualObj M X DX)
+        (CategoryTheory.cId (CategoryTheory.mcCat M) Y) fDual)
+      (@DualityDatum1.coev M Y DY)
+  evDinat :
+    CategoryTheory.cComp (CategoryTheory.mcCat M)
+      (CategoryTheory.mcTen M (@DualityDatum1.dualObj M Y DY) X)
+      (CategoryTheory.mcTen M (@DualityDatum1.dualObj M X DX) X)
+      (CategoryTheory.mcUnit M)
+      (@DualityDatum1.ev M X DX)
+      (CategoryTheory.mcTenMor M (@DualityDatum1.dualObj M Y DY) (@DualityDatum1.dualObj M X DX) X X
+        fDual (CategoryTheory.cId (CategoryTheory.mcCat M) X)) =
+    CategoryTheory.cComp (CategoryTheory.mcCat M)
+      (CategoryTheory.mcTen M (@DualityDatum1.dualObj M Y DY) X)
+      (CategoryTheory.mcTen M (@DualityDatum1.dualObj M Y DY) Y)
+      (CategoryTheory.mcUnit M)
+      (@DualityDatum1.ev M Y DY)
+      (CategoryTheory.mcTenMor M (@DualityDatum1.dualObj M Y DY) (@DualityDatum1.dualObj M Y DY) X Y
+        (CategoryTheory.cId (CategoryTheory.mcCat M) (@DualityDatum1.dualObj M Y DY)) f)
+
+/-- Tensor-interchange helper `(g ⊗ id_{B'}) ∘ (id_A ⊗ h) = g ⊗ h` in any `MonoidalCat1 M`. -/
+theorem mcTen_interchange_lr
+    (M : CategoryTheory.MonoidalCat1)
+    (A A' B B' : CategoryTheory.mcObj M)
+    (g : CategoryTheory.mcHom M A A')
+    (h : CategoryTheory.mcHom M B B') :
+    CategoryTheory.cComp (CategoryTheory.mcCat M)
+      (CategoryTheory.mcTen M A B)
+      (CategoryTheory.mcTen M A B')
+      (CategoryTheory.mcTen M A' B')
+      (CategoryTheory.mcTenMor M A A' B' B' g (CategoryTheory.cId (CategoryTheory.mcCat M) B'))
+      (CategoryTheory.mcTenMor M A A B B' (CategoryTheory.cId (CategoryTheory.mcCat M) A) h) =
+    CategoryTheory.mcTenMor M A A' B B' g h :=
+  let C := CategoryTheory.mcCat M
+  calc
+    CategoryTheory.cComp C
+        (CategoryTheory.mcTen M A B)
+        (CategoryTheory.mcTen M A B')
+        (CategoryTheory.mcTen M A' B')
+        (CategoryTheory.mcTenMor M A A' B' B' g (CategoryTheory.cId C B'))
+        (CategoryTheory.mcTenMor M A A B B' (CategoryTheory.cId C A) h)
+      = CategoryTheory.mcTenMor M A A' B B'
+          (CategoryTheory.cComp C A A A' g (CategoryTheory.cId C A))
+          (CategoryTheory.cComp C B B' B' (CategoryTheory.cId C B') h) :=
+        Eq.symm (@CategoryTheory.MonoidalCat1.tensorComp M A A A' B B' B' g (CategoryTheory.cId C A) (CategoryTheory.cId C B') h)
+    _ = CategoryTheory.mcTenMor M A A' B B' g (CategoryTheory.cComp C B B' B' (CategoryTheory.cId C B') h) :=
+        congrArg
+          (fun (u : CategoryTheory.mcHom M A A') =>
+            CategoryTheory.mcTenMor M A A' B B' u (CategoryTheory.cComp C B B' B' (CategoryTheory.cId C B') h))
+          (CategoryTheory.cIdRight C A A' g)
+    _ = CategoryTheory.mcTenMor M A A' B B' g h :=
+        congrArg (CategoryTheory.mcTenMor M A A' B B' g) (CategoryTheory.cIdLeft C B B' h)
+
+/-- **General Categorical Symmetric Monoidal Trace Cyclicity (`symMonTrace_cyclic`, `0` axioms!)**:
+    For any `f : X -> Y` with dual mate `mf : DualMateCompat1 M X Y DX DY f` and any `g : Y -> X`
+    in ANY `SymmetricMonoidalCat1 M`,
+    `symMonTrace M S X DX (g ∘ f) = symMonTrace M S Y DY (f ∘ g)`! -/
+@[ha "4.6.1.7", stacks "0FFP", mathlib "CategoryTheory.Monoidal.Rigid.Basic", vol1 "chapter-10"]
+theorem symMonTrace_cyclic
+    (M : CategoryTheory.MonoidalCat1)
+    (S : CategoryTheory.SymmetricMonoidalCat1 M)
+    (X Y : CategoryTheory.mcObj M)
+    (DX : DualityDatum1 M X)
+    (DY : DualityDatum1 M Y)
+    (f : CategoryTheory.mcHom M X Y)
+    (g : CategoryTheory.mcHom M Y X)
+    (mf : DualMateCompat1 M X Y DX DY f) :
+    symMonTrace M S X DX (CategoryTheory.cComp (CategoryTheory.mcCat M) X Y X g f) =
+      symMonTrace M S Y DY (CategoryTheory.cComp (CategoryTheory.mcCat M) Y X Y f g) :=
+  let C := CategoryTheory.mcCat M
+  let I := CategoryTheory.mcUnit M
+  let XD := @DualityDatum1.dualObj M X DX
+  let YD := @DualityDatum1.dualObj M Y DY
+  let XXD := CategoryTheory.mcTen M X XD
+  let YXD := CategoryTheory.mcTen M Y XD
+  let YYD := CategoryTheory.mcTen M Y YD
+  let XDX := CategoryTheory.mcTen M XD X
+  let YDX := CategoryTheory.mcTen M YD X
+  let YDY := CategoryTheory.mcTen M YD Y
+  let fD := @DualMateCompat1.fDual M X Y DX DY f mf
+  let B := @CategoryTheory.SymmetricMonoidalCat1.braided M S
+  let br := @CategoryTheory.BraidedMonoidalCat1.braiding M B
+  let brNat := @CategoryTheory.BraidedMonoidalCat1.braidingNat M B
+  let symInv := @CategoryTheory.SymmetricMonoidalCat1.symmInvolution M S
+  let gfTenId :
+      CategoryTheory.mcTenMor M X X XD XD (CategoryTheory.cComp C X Y X g f) (CategoryTheory.cId C XD) =
+        CategoryTheory.cComp C XXD YXD XXD
+          (CategoryTheory.mcTenMor M Y X XD XD g (CategoryTheory.cId C XD))
+          (CategoryTheory.mcTenMor M X Y XD XD f (CategoryTheory.cId C XD)) :=
+    calc
+      CategoryTheory.mcTenMor M X X XD XD (CategoryTheory.cComp C X Y X g f) (CategoryTheory.cId C XD)
+        = CategoryTheory.mcTenMor M X X XD XD
+            (CategoryTheory.cComp C X Y X g f)
+            (CategoryTheory.cComp C XD XD XD (CategoryTheory.cId C XD) (CategoryTheory.cId C XD)) :=
+          congrArg
+            (CategoryTheory.mcTenMor M X X XD XD (CategoryTheory.cComp C X Y X g f))
+            (Eq.symm (CategoryTheory.cIdLeft C XD XD (CategoryTheory.cId C XD)))
+      _ = CategoryTheory.cComp C XXD YXD XXD
+            (CategoryTheory.mcTenMor M Y X XD XD g (CategoryTheory.cId C XD))
+            (CategoryTheory.mcTenMor M X Y XD XD f (CategoryTheory.cId C XD)) :=
+          @CategoryTheory.MonoidalCat1.tensorComp M X Y X XD XD XD g f (CategoryTheory.cId C XD) (CategoryTheory.cId C XD)
+  let step1 :
+      CategoryTheory.cComp C I XXD XXD
+        (CategoryTheory.mcTenMor M X X XD XD (CategoryTheory.cComp C X Y X g f) (CategoryTheory.cId C XD))
+        (@DualityDatum1.coev M X DX) =
+      CategoryTheory.cComp C I YYD XXD
+        (CategoryTheory.mcTenMor M Y X YD XD g fD)
+        (@DualityDatum1.coev M Y DY) :=
+    calc
+      CategoryTheory.cComp C I XXD XXD
+          (CategoryTheory.mcTenMor M X X XD XD (CategoryTheory.cComp C X Y X g f) (CategoryTheory.cId C XD))
+          (@DualityDatum1.coev M X DX)
+        = CategoryTheory.cComp C I XXD XXD
+            (CategoryTheory.cComp C XXD YXD XXD
+              (CategoryTheory.mcTenMor M Y X XD XD g (CategoryTheory.cId C XD))
+              (CategoryTheory.mcTenMor M X Y XD XD f (CategoryTheory.cId C XD)))
+            (@DualityDatum1.coev M X DX) :=
+          congrArg (fun (k : CategoryTheory.mcHom M XXD XXD) => CategoryTheory.cComp C I XXD XXD k (@DualityDatum1.coev M X DX)) gfTenId
+      _ = CategoryTheory.cComp C I YXD XXD
+            (CategoryTheory.mcTenMor M Y X XD XD g (CategoryTheory.cId C XD))
+            (CategoryTheory.cComp C I XXD YXD
+              (CategoryTheory.mcTenMor M X Y XD XD f (CategoryTheory.cId C XD))
+              (@DualityDatum1.coev M X DX)) :=
+          Eq.symm (CategoryTheory.cAssoc C I XXD YXD XXD
+            (CategoryTheory.mcTenMor M Y X XD XD g (CategoryTheory.cId C XD))
+            (CategoryTheory.mcTenMor M X Y XD XD f (CategoryTheory.cId C XD))
+            (@DualityDatum1.coev M X DX))
+      _ = CategoryTheory.cComp C I YXD XXD
+            (CategoryTheory.mcTenMor M Y X XD XD g (CategoryTheory.cId C XD))
+            (CategoryTheory.cComp C I YYD YXD
+              (CategoryTheory.mcTenMor M Y Y YD XD (CategoryTheory.cId C Y) fD)
+              (@DualityDatum1.coev M Y DY)) :=
+          congrArg
+            (CategoryTheory.cComp C I YXD XXD (CategoryTheory.mcTenMor M Y X XD XD g (CategoryTheory.cId C XD)))
+            (@DualMateCompat1.coevDinat M X Y DX DY f mf)
+      _ = CategoryTheory.cComp C I YYD XXD
+            (CategoryTheory.cComp C YYD YXD XXD
+              (CategoryTheory.mcTenMor M Y X XD XD g (CategoryTheory.cId C XD))
+              (CategoryTheory.mcTenMor M Y Y YD XD (CategoryTheory.cId C Y) fD))
+            (@DualityDatum1.coev M Y DY) :=
+          CategoryTheory.cAssoc C I YYD YXD XXD
+            (CategoryTheory.mcTenMor M Y X XD XD g (CategoryTheory.cId C XD))
+            (CategoryTheory.mcTenMor M Y Y YD XD (CategoryTheory.cId C Y) fD)
+            (@DualityDatum1.coev M Y DY)
+      _ = CategoryTheory.cComp C I YYD XXD
+            (CategoryTheory.mcTenMor M Y X YD XD g fD)
+            (@DualityDatum1.coev M Y DY) :=
+          congrArg
+            (fun (k : CategoryTheory.mcHom M YYD XXD) => CategoryTheory.cComp C I YYD XXD k (@DualityDatum1.coev M Y DY))
+            (mcTen_interchange_lr M Y X YD XD g fD)
+  let step2 :
+      CategoryTheory.cComp C YYD XXD XDX (br X XD).fst (CategoryTheory.mcTenMor M Y X YD XD g fD) =
+        CategoryTheory.cComp C YYD YDY XDX (CategoryTheory.mcTenMor M YD XD Y X fD g) (br Y YD).fst :=
+    brNat Y X YD XD g fD
+  let step3 :
+      CategoryTheory.cComp C YDY XDX I (@DualityDatum1.ev M X DX) (CategoryTheory.mcTenMor M YD XD Y X fD g) =
+        CategoryTheory.cComp C YDY YDY I
+          (@DualityDatum1.ev M Y DY)
+          (CategoryTheory.mcTenMor M YD YD Y Y (CategoryTheory.cId C YD) (CategoryTheory.cComp C Y X Y f g)) :=
+    calc
+      CategoryTheory.cComp C YDY XDX I (@DualityDatum1.ev M X DX) (CategoryTheory.mcTenMor M YD XD Y X fD g)
+        = CategoryTheory.cComp C YDY XDX I
+            (@DualityDatum1.ev M X DX)
+            (CategoryTheory.cComp C YDY YDX XDX
+              (CategoryTheory.mcTenMor M YD XD X X fD (CategoryTheory.cId C X))
+              (CategoryTheory.mcTenMor M YD YD Y X (CategoryTheory.cId C YD) g)) :=
+          congrArg
+            (CategoryTheory.cComp C YDY XDX I (@DualityDatum1.ev M X DX))
+            (Eq.symm (mcTen_interchange_lr M YD XD Y X fD g))
+      _ = CategoryTheory.cComp C YDY YDX I
+            (CategoryTheory.cComp C YDX XDX I
+              (@DualityDatum1.ev M X DX)
+              (CategoryTheory.mcTenMor M YD XD X X fD (CategoryTheory.cId C X)))
+            (CategoryTheory.mcTenMor M YD YD Y X (CategoryTheory.cId C YD) g) :=
+          CategoryTheory.cAssoc C YDY YDX XDX I
+            (@DualityDatum1.ev M X DX)
+            (CategoryTheory.mcTenMor M YD XD X X fD (CategoryTheory.cId C X))
+            (CategoryTheory.mcTenMor M YD YD Y X (CategoryTheory.cId C YD) g)
+      _ = CategoryTheory.cComp C YDY YDX I
+            (CategoryTheory.cComp C YDX YDY I
+              (@DualityDatum1.ev M Y DY)
+              (CategoryTheory.mcTenMor M YD YD X Y (CategoryTheory.cId C YD) f))
+            (CategoryTheory.mcTenMor M YD YD Y X (CategoryTheory.cId C YD) g) :=
+          congrArg
+            (fun (k : CategoryTheory.mcHom M YDX I) =>
+              CategoryTheory.cComp C YDY YDX I k (CategoryTheory.mcTenMor M YD YD Y X (CategoryTheory.cId C YD) g))
+            (@DualMateCompat1.evDinat M X Y DX DY f mf)
+      _ = CategoryTheory.cComp C YDY YDY I
+            (@DualityDatum1.ev M Y DY)
+            (CategoryTheory.cComp C YDY YDX YDY
+              (CategoryTheory.mcTenMor M YD YD X Y (CategoryTheory.cId C YD) f)
+              (CategoryTheory.mcTenMor M YD YD Y X (CategoryTheory.cId C YD) g)) :=
+          Eq.symm (CategoryTheory.cAssoc C YDY YDX YDY I
+            (@DualityDatum1.ev M Y DY)
+            (CategoryTheory.mcTenMor M YD YD X Y (CategoryTheory.cId C YD) f)
+            (CategoryTheory.mcTenMor M YD YD Y X (CategoryTheory.cId C YD) g))
+      _ = CategoryTheory.cComp C YDY YDY I
+            (@DualityDatum1.ev M Y DY)
+            (CategoryTheory.mcTenMor M YD YD Y Y
+              (CategoryTheory.cComp C YD YD YD (CategoryTheory.cId C YD) (CategoryTheory.cId C YD))
+              (CategoryTheory.cComp C Y X Y f g)) :=
+          congrArg
+            (CategoryTheory.cComp C YDY YDY I (@DualityDatum1.ev M Y DY))
+            (Eq.symm (@CategoryTheory.MonoidalCat1.tensorComp M YD YD YD Y X Y (CategoryTheory.cId C YD) (CategoryTheory.cId C YD) f g))
+      _ = CategoryTheory.cComp C YDY YDY I
+            (@DualityDatum1.ev M Y DY)
+            (CategoryTheory.mcTenMor M YD YD Y Y (CategoryTheory.cId C YD) (CategoryTheory.cComp C Y X Y f g)) :=
+          congrArg
+            (fun (u : CategoryTheory.mcHom M YD YD) =>
+              CategoryTheory.cComp C YDY YDY I (@DualityDatum1.ev M Y DY)
+                (CategoryTheory.mcTenMor M YD YD Y Y u (CategoryTheory.cComp C Y X Y f g)))
+            (CategoryTheory.cIdLeft C YD YD (CategoryTheory.cId C YD))
+  let fgMor : CategoryTheory.mcHom M Y Y := CategoryTheory.cComp C Y X Y f g
+  let step4 :
+      CategoryTheory.cComp C YYD YDY YDY
+        (CategoryTheory.mcTenMor M YD YD Y Y (CategoryTheory.cId C YD) fgMor)
+        (br Y YD).fst =
+      CategoryTheory.cComp C YYD YYD YDY
+        (br Y YD).fst
+        (CategoryTheory.mcTenMor M Y Y YD YD fgMor (CategoryTheory.cId C YD)) :=
+    Eq.symm (brNat Y Y YD YD fgMor (CategoryTheory.cId C YD))
+  let _ := symInv
+  calc
+    symMonTrace M S X DX (CategoryTheory.cComp C X Y X g f)
+      = CategoryTheory.cComp C I XDX I
+          (@DualityDatum1.ev M X DX)
+          (CategoryTheory.cComp C I XXD XDX
+            (br X XD).fst
+            (CategoryTheory.cComp C I YYD XXD
+              (CategoryTheory.mcTenMor M Y X YD XD g fD)
+              (@DualityDatum1.coev M Y DY))) :=
+        congrArg
+          (fun (k : CategoryTheory.mcHom M I XXD) =>
+            CategoryTheory.cComp C I XDX I (@DualityDatum1.ev M X DX) (CategoryTheory.cComp C I XXD XDX (br X XD).fst k))
+          step1
+    _ = CategoryTheory.cComp C I XDX I
+          (@DualityDatum1.ev M X DX)
+          (CategoryTheory.cComp C I YYD XDX
+            (CategoryTheory.cComp C YYD XXD XDX (br X XD).fst (CategoryTheory.mcTenMor M Y X YD XD g fD))
+            (@DualityDatum1.coev M Y DY)) :=
+        congrArg
+          (CategoryTheory.cComp C I XDX I (@DualityDatum1.ev M X DX))
+          (CategoryTheory.cAssoc C I YYD XXD XDX
+            (br X XD).fst
+            (CategoryTheory.mcTenMor M Y X YD XD g fD)
+            (@DualityDatum1.coev M Y DY))
+    _ = CategoryTheory.cComp C I XDX I
+          (@DualityDatum1.ev M X DX)
+          (CategoryTheory.cComp C I YYD XDX
+            (CategoryTheory.cComp C YYD YDY XDX (CategoryTheory.mcTenMor M YD XD Y X fD g) (br Y YD).fst)
+            (@DualityDatum1.coev M Y DY)) :=
+        congrArg
+          (fun (k : CategoryTheory.mcHom M YYD XDX) =>
+            CategoryTheory.cComp C I XDX I (@DualityDatum1.ev M X DX)
+              (CategoryTheory.cComp C I YYD XDX k (@DualityDatum1.coev M Y DY)))
+          step2
+    _ = CategoryTheory.cComp C I YYD I
+          (CategoryTheory.cComp C YYD XDX I
+            (@DualityDatum1.ev M X DX)
+            (CategoryTheory.cComp C YYD YDY XDX (CategoryTheory.mcTenMor M YD XD Y X fD g) (br Y YD).fst))
+          (@DualityDatum1.coev M Y DY) :=
+        CategoryTheory.cAssoc C I YYD XDX I
+          (@DualityDatum1.ev M X DX)
+          (CategoryTheory.cComp C YYD YDY XDX (CategoryTheory.mcTenMor M YD XD Y X fD g) (br Y YD).fst)
+          (@DualityDatum1.coev M Y DY)
+    _ = CategoryTheory.cComp C I YYD I
+          (CategoryTheory.cComp C YYD YDY I
+            (CategoryTheory.cComp C YDY XDX I (@DualityDatum1.ev M X DX) (CategoryTheory.mcTenMor M YD XD Y X fD g))
+            (br Y YD).fst)
+          (@DualityDatum1.coev M Y DY) :=
+        congrArg
+          (fun (k : CategoryTheory.mcHom M YYD I) => CategoryTheory.cComp C I YYD I k (@DualityDatum1.coev M Y DY))
+          (CategoryTheory.cAssoc C YYD YDY XDX I
+            (@DualityDatum1.ev M X DX)
+            (CategoryTheory.mcTenMor M YD XD Y X fD g)
+            (br Y YD).fst)
+    _ = CategoryTheory.cComp C I YYD I
+          (CategoryTheory.cComp C YYD YDY I
+            (CategoryTheory.cComp C YDY YDY I
+              (@DualityDatum1.ev M Y DY)
+              (CategoryTheory.mcTenMor M YD YD Y Y (CategoryTheory.cId C YD) fgMor))
+            (br Y YD).fst)
+          (@DualityDatum1.coev M Y DY) :=
+        congrArg
+          (fun (k : CategoryTheory.mcHom M YDY I) =>
+            CategoryTheory.cComp C I YYD I (CategoryTheory.cComp C YYD YDY I k (br Y YD).fst) (@DualityDatum1.coev M Y DY))
+          step3
+    _ = CategoryTheory.cComp C I YYD I
+          (CategoryTheory.cComp C YYD YDY I
+            (@DualityDatum1.ev M Y DY)
+            (CategoryTheory.cComp C YYD YDY YDY
+              (CategoryTheory.mcTenMor M YD YD Y Y (CategoryTheory.cId C YD) fgMor)
+              (br Y YD).fst))
+          (@DualityDatum1.coev M Y DY) :=
+        congrArg
+          (fun (k : CategoryTheory.mcHom M YYD I) => CategoryTheory.cComp C I YYD I k (@DualityDatum1.coev M Y DY))
+          (Eq.symm (CategoryTheory.cAssoc C YYD YDY YDY I
+            (@DualityDatum1.ev M Y DY)
+            (CategoryTheory.mcTenMor M YD YD Y Y (CategoryTheory.cId C YD) fgMor)
+            (br Y YD).fst))
+    _ = CategoryTheory.cComp C I YYD I
+          (CategoryTheory.cComp C YYD YDY I
+            (@DualityDatum1.ev M Y DY)
+            (CategoryTheory.cComp C YYD YYD YDY
+              (br Y YD).fst
+              (CategoryTheory.mcTenMor M Y Y YD YD fgMor (CategoryTheory.cId C YD))))
+          (@DualityDatum1.coev M Y DY) :=
+        congrArg
+          (fun (k : CategoryTheory.mcHom M YYD YDY) =>
+            CategoryTheory.cComp C I YYD I (CategoryTheory.cComp C YYD YDY I (@DualityDatum1.ev M Y DY) k)
+              (@DualityDatum1.coev M Y DY))
+          step4
+    _ = CategoryTheory.cComp C I YDY I
+          (@DualityDatum1.ev M Y DY)
+          (CategoryTheory.cComp C I YYD YDY
+            (CategoryTheory.cComp C YYD YYD YDY
+              (br Y YD).fst
+              (CategoryTheory.mcTenMor M Y Y YD YD fgMor (CategoryTheory.cId C YD)))
+            (@DualityDatum1.coev M Y DY)) :=
+        Eq.symm (CategoryTheory.cAssoc C I YYD YDY I
+          (@DualityDatum1.ev M Y DY)
+          (CategoryTheory.cComp C YYD YYD YDY
+            (br Y YD).fst
+            (CategoryTheory.mcTenMor M Y Y YD YD fgMor (CategoryTheory.cId C YD)))
+          (@DualityDatum1.coev M Y DY))
+    _ = symMonTrace M S Y DY fgMor :=
+        congrArg
+          (CategoryTheory.cComp C I YDY I (@DualityDatum1.ev M Y DY))
+          (Eq.symm (CategoryTheory.cAssoc C I YYD YYD YDY
+            (br Y YD).fst
+            (CategoryTheory.mcTenMor M Y Y YD YD fgMor (CategoryTheory.cId C YD))
+            (@DualityDatum1.coev M Y DY)))
+
+-- ============================================================================
+-- 2. Associative Rings, `HH_0(A) = A/[A, A]`, & Dennis / Hattori–Stallings Trace
+--    (`@[ha "4.6.1.7"]`, `@[stacks "09PF"]`, `NC-16b` Part 1b)
+-- ============================================================================
+
+structure AssocRing1 where
+  carrier : Type
+  zero : carrier
+  one : carrier
+  add : carrier -> carrier -> carrier
+  neg : carrier -> carrier
+  mul : carrier -> carrier -> carrier
+  addAssoc : forall (a b c : carrier), add (add a b) c = add a (add b c)
+  addComm : forall (a b : carrier), add a b = add b a
+  zeroAdd : forall (a : carrier), add zero a = a
+  addZero : forall (a : carrier), add a zero = a
+  addLeftNeg : forall (a : carrier), add (neg a) a = zero
+  mulAssoc : forall (a b c : carrier), mul (mul a b) c = mul a (mul b c)
+  oneMul : forall (a : carrier), mul one a = a
+  mulOne : forall (a : carrier), mul a one = a
+  leftDistrib : forall (a b c : carrier), mul a (add b c) = add (mul a b) (mul a c)
+  rightDistrib : forall (a b c : carrier), mul (add a b) c = add (mul a c) (mul b c)
+
+def arCar (A : AssocRing1) : Type := AssocRing1.carrier A
+def arZero (A : AssocRing1) : arCar A := AssocRing1.zero A
+def arOne (A : AssocRing1) : arCar A := AssocRing1.one A
+def arAdd (A : AssocRing1) : arCar A -> arCar A -> arCar A := AssocRing1.add A
+def arNeg (A : AssocRing1) : arCar A -> arCar A := AssocRing1.neg A
+def arMul (A : AssocRing1) : arCar A -> arCar A -> arCar A := AssocRing1.mul A
+
+/-- Relation triples `(x, a, b)` identifying `x + a*b ~ x + b*a` in `HH_0(A) = A/[A, A]`. -/
+def HH0Rel (A : AssocRing1) : Type :=
+  Prod (arCar A) (Prod (arCar A) (arCar A))
+
+def hh0RelLeft (A : AssocRing1) (t : HH0Rel A) : arCar A :=
+  arAdd A t.fst (arMul A t.snd.fst t.snd.snd)
+
+def hh0RelRight (A : AssocRing1) (t : HH0Rel A) : arCar A :=
+  arAdd A t.fst (arMul A t.snd.snd t.snd.fst)
+
+/-- **Zeroth Hochschild Homology `HH0Set A := A / [A, A]` (`0` axioms, via `Pushout` + `Trunc0`)**! -/
+@[ha "5.3.3.1", stacks "09PF", vol1 "chapter-10", tag "EN_HA_D3_03" "Dennis Trace and Zeroth Hochschild Homology HH_0(A)"]
+def HH0Set (A : AssocRing1) : Type :=
+  AlgCoeqSet (HH0Rel A) (arCar A) (hh0RelLeft A) (hh0RelRight A)
+
+def hh0Proj (A : AssocRing1) (a : arCar A) : HH0Set A :=
+  algCoeqProj (HH0Rel A) (arCar A) (hh0RelLeft A) (hh0RelRight A) a
+
+/-- Cyclic trace identification `[a * b] = [b * a]` in `HH0Set A` (`0` axioms)! -/
+theorem hh0_cyclic (A : AssocRing1) (a b : arCar A) :
+    hh0Proj A (arMul A a b) = hh0Proj A (arMul A b a) :=
+  calc
+    hh0Proj A (arMul A a b)
+      = hh0Proj A (arAdd A (arZero A) (arMul A a b)) :=
+        congrArg (hh0Proj A) (Eq.symm (AssocRing1.zeroAdd A (arMul A a b)))
+    _ = hh0Proj A (arAdd A (arZero A) (arMul A b a)) :=
+        algCoeqSound (HH0Rel A) (arCar A) (hh0RelLeft A) (hh0RelRight A) (arZero A, (a, b))
+    _ = hh0Proj A (arMul A b a) :=
+        congrArg (hh0Proj A) (AssocRing1.zeroAdd A (arMul A b a))
+
+/-- Universal property of `HH_0(A)`: maps `HH0Set A -> Z` into a 0-type `Z` correspond to
+    additive-commutator-invariant functionals on `A` (`0` axioms). -/
+def hh0_universal_equiv
+    (A : AssocRing1)
+    (Z : Type)
+    (hSetZ : IsSetGrpd Z) :
+    (HH0Set A -> Z) ≃ AlgCoeqFork (HH0Rel A) (arCar A) (hh0RelLeft A) (hh0RelRight A) Z :=
+  algCoeq_universal_equiv (HH0Rel A) (arCar A) Z hSetZ (hh0RelLeft A) (hh0RelRight A)
+
+/-- Concrete `AssocRing1` instance on `F_2` (`Bool`, `m4Xor`, `Bool.and`). -/
+theorem m4Xor_self (x : Bool) : m4Xor x x = false := by
+  cases x with
+  | false => rfl
+  | true => rfl
+
+def F2AssocRing : AssocRing1 :=
+  AssocRing1.mk
+    Bool
+    false
+    true
+    m4Xor
+    (fun (x : Bool) => x)
+    Bool.and
+    m4Xor_assoc
+    m4Xor_comm
+    m4Xor_false_left
+    m4Xor_false_right
+    m4Xor_self
+    m4And_assoc
+    m4And_true_left
+    m4And_true_right
+    m4And_xor_left
+    m4And_xor_right
+
+/-- Matrix addition & zero on `M_2(F_2)`. -/
+def mat2Zero : Mat2F2 := ((false, false), (false, false))
+
+def mat2Add (X Y : Mat2F2) : Mat2F2 :=
+  ((m4Xor X.fst.fst Y.fst.fst, m4Xor X.fst.snd Y.fst.snd),
+   (m4Xor X.snd.fst Y.snd.fst, m4Xor X.snd.snd Y.snd.snd))
+
+def mat2E11 : Mat2F2 := ((true, false), (false, false))
+def mat2E22 : Mat2F2 := ((false, false), (false, true))
+
+/-- Matrix trace `mat2Trace ((a, b), (c, d)) := a ⊕ d : Bool` on `M_2(F_2)`. -/
+def mat2Trace (X : Mat2F2) : Bool :=
+  m4Xor X.fst.fst X.snd.snd
+
+theorem mat2Trace_add (X Y : Mat2F2) :
+    mat2Trace (mat2Add X Y) = m4Xor (mat2Trace X) (mat2Trace Y) :=
+  m4Xor_four_swap X.fst.fst Y.fst.fst X.snd.snd Y.snd.snd
+
+theorem bool_and_comm (x y : Bool) : Bool.and x y = Bool.and y x := by
+  cases x with
+  | false => exact Eq.symm (m4And_false_right y)
+  | true => exact Eq.symm (m4And_true_right y)
+
+/-- **Matrix Trace Cyclicity (`mat2Trace_cyclic`, `0` axioms)**:
+    `mat2Trace (X * Y) = mat2Trace (Y * X)` for all `X, Y : M_2(F_2)`! -/
+theorem mat2Trace_cyclic (X Y : Mat2F2) :
+    mat2Trace (mat2Mul X Y) = mat2Trace (mat2Mul Y X) :=
+  let a := X.fst.fst
+  let b := X.fst.snd
+  let c := X.snd.fst
+  let d := X.snd.snd
+  let p := Y.fst.fst
+  let q := Y.fst.snd
+  let r := Y.snd.fst
+  let s := Y.snd.snd
+  calc
+    m4Xor (m4Xor (Bool.and a p) (Bool.and b r)) (m4Xor (Bool.and c q) (Bool.and d s))
+      = m4Xor (m4Xor (Bool.and p a) (Bool.and r b)) (m4Xor (Bool.and q c) (Bool.and s d)) :=
+        calc
+          m4Xor (m4Xor (Bool.and a p) (Bool.and b r)) (m4Xor (Bool.and c q) (Bool.and d s))
+            = m4Xor (m4Xor (Bool.and p a) (Bool.and r b)) (m4Xor (Bool.and c q) (Bool.and d s)) :=
+              congrArg
+                (fun (u : Bool) => m4Xor u (m4Xor (Bool.and c q) (Bool.and d s)))
+                (calc
+                  m4Xor (Bool.and a p) (Bool.and b r)
+                    = m4Xor (Bool.and p a) (Bool.and b r) :=
+                      congrArg (fun (z : Bool) => m4Xor z (Bool.and b r)) (bool_and_comm a p)
+                  _ = m4Xor (Bool.and p a) (Bool.and r b) :=
+                      congrArg (m4Xor (Bool.and p a)) (bool_and_comm b r))
+          _ = m4Xor (m4Xor (Bool.and p a) (Bool.and r b)) (m4Xor (Bool.and q c) (Bool.and s d)) :=
+              congrArg
+                (m4Xor (m4Xor (Bool.and p a) (Bool.and r b)))
+                (calc
+                  m4Xor (Bool.and c q) (Bool.and d s)
+                    = m4Xor (Bool.and q c) (Bool.and d s) :=
+                      congrArg (fun (z : Bool) => m4Xor z (Bool.and d s)) (bool_and_comm c q)
+                  _ = m4Xor (Bool.and q c) (Bool.and s d) :=
+                      congrArg (m4Xor (Bool.and q c)) (bool_and_comm d s))
+    _ = m4Xor (m4Xor (Bool.and p a) (Bool.and q c)) (m4Xor (Bool.and r b) (Bool.and s d)) :=
+        m4Xor_four_swap (Bool.and p a) (Bool.and r b) (Bool.and q c) (Bool.and s d)
+
+/-- **Dennis / Hattori–Stallings Trace on `M_2(F_2)` (`dennisTraceMat2F2 : Mat2F2 -> HH0Set F2AssocRing`)**! -/
+def dennisTraceMat2F2 (X : Mat2F2) : HH0Set F2AssocRing :=
+  hh0Proj F2AssocRing (mat2Trace X)
+
+theorem dennisTraceMat2F2_cyclic (X Y : Mat2F2) :
+    dennisTraceMat2F2 (mat2Mul X Y) = dennisTraceMat2F2 (mat2Mul Y X) :=
+  congrArg (hh0Proj F2AssocRing) (mat2Trace_cyclic X Y)
+
+/-- Commutator quotient `Mat2HH0Set := Coeq((M, X, Y) ↦ M + X*Y vs M + Y*X)` of `M_2(F_2)`. -/
+def Mat2HH0Rel : Type := Prod Mat2F2 (Prod Mat2F2 Mat2F2)
+def mat2HH0Left (t : Mat2HH0Rel) : Mat2F2 := mat2Add t.fst (mat2Mul t.snd.fst t.snd.snd)
+def mat2HH0Right (t : Mat2HH0Rel) : Mat2F2 := mat2Add t.fst (mat2Mul t.snd.snd t.snd.fst)
+def Mat2HH0Set : Type := AlgCoeqSet Mat2HH0Rel Mat2F2 mat2HH0Left mat2HH0Right
+def mat2HH0Proj (M : Mat2F2) : Mat2HH0Set := algCoeqProj Mat2HH0Rel Mat2F2 mat2HH0Left mat2HH0Right M
+
+/-- Descended Morita trace `mat2HH0ToF2 : HH_0(M_2(F_2)) -> F_2` (`0` axioms)! -/
+def mat2HH0ToF2 : Mat2HH0Set -> Bool :=
+  (algCoeq_universal_equiv Mat2HH0Rel Mat2F2 Bool CategoryTheory.bool_eq_isSet mat2HH0Left mat2HH0Right).snd.fst
+    (mat2Trace,
+      fun (t : Mat2HH0Rel) =>
+        calc
+          mat2Trace (mat2Add t.fst (mat2Mul t.snd.fst t.snd.snd))
+            = m4Xor (mat2Trace t.fst) (mat2Trace (mat2Mul t.snd.fst t.snd.snd)) :=
+              mat2Trace_add t.fst (mat2Mul t.snd.fst t.snd.snd)
+          _ = m4Xor (mat2Trace t.fst) (mat2Trace (mat2Mul t.snd.snd t.snd.fst)) :=
+              congrArg (m4Xor (mat2Trace t.fst)) (mat2Trace_cyclic t.snd.fst t.snd.snd)
+          _ = mat2Trace (mat2Add t.fst (mat2Mul t.snd.snd t.snd.fst)) :=
+              Eq.symm (mat2Trace_add t.fst (mat2Mul t.snd.snd t.snd.fst)))
+
+/-- **`NC-16b` (Part 1b — Non-Commutator Non-Vanishing in `HH_0(M_2(F_2))`)**:
+    While `[E_{12} * E_{21}] = [E_{21} * E_{12}]` in `HH_0(M_2(F_2))` even though `E_{12} * E_{21} ≠ E_{21} * E_{12}`,
+    the rank-1 projector `E_{11}` is **NOT** zero in `HH_0(M_2(F_2))` (`[E_{11}] ≠ [0]`)! -/
+@[ha "4.6.1.7", stacks "09PF", vol1 "chapter-10", tag "EN_NC16B_MAT2_HH0_NONZERO" "NC-16b M_2(F_2) Rank-1 Projector Non-Zero in HH_0"]
+theorem mat2_hh0_E11_ne_zero :
+    (mat2HH0Proj mat2E11 = mat2HH0Proj mat2Zero) -> Empty := by
+  intro hEq
+  have hEval : mat2HH0ToF2 (mat2HH0Proj mat2E11) = mat2HH0ToF2 (mat2HH0Proj mat2Zero) :=
+    congrArg mat2HH0ToF2 hEq
+  contradiction
+
+-- ============================================================================
+-- 3. Finitely Generated Projective `R`-Modules `↔` Dualizable `R`-Modules
+--    (`HA Prop. 7.2.2.7`, `@[ha "7.2.2.7"]`, `@[stacks "0593"]`)
+-- ============================================================================
+
+@[ha "7.2.2.7", stacks "0593", mathlib "LinearAlgebra.Dual", vol1 "chapter-10", tag "EN_HA_D3_04" "Dualizable Modules <-> Finitely Generated Projective Modules"]
+structure CommRing1 where
+  ring : AssocRing1
+  mulComm : forall (a b : arCar ring), arMul ring a b = arMul ring b a
+
+def crRing (R : CommRing1) : AssocRing1 := CommRing1.ring R
+def crCar (R : CommRing1) : Type := arCar (crRing R)
+def crZero (R : CommRing1) : crCar R := arZero (crRing R)
+def crOne (R : CommRing1) : crCar R := arOne (crRing R)
+def crAdd (R : CommRing1) : crCar R -> crCar R -> crCar R := arAdd (crRing R)
+def crNeg (R : CommRing1) : crCar R -> crCar R := arNeg (crRing R)
+def crMul (R : CommRing1) : crCar R -> crCar R -> crCar R := arMul (crRing R)
+
+def F2CommRing1 : CommRing1 :=
+  CommRing1.mk F2AssocRing bool_and_comm
+
+structure RMod1 (R : CommRing1) where
+  carrier : Type
+  zero : carrier
+  add : carrier -> carrier -> carrier
+  neg : carrier -> carrier
+  smul : crCar R -> carrier -> carrier
+  addAssoc : forall (x y z : carrier), add (add x y) z = add x (add y z)
+  addComm : forall (x y : carrier), add x y = add y x
+  zeroAdd : forall (x : carrier), add zero x = x
+  addZero : forall (x : carrier), add x zero = x
+  addLeftNeg : forall (x : carrier), add (neg x) x = zero
+  oneSmul : forall (x : carrier), smul (crOne R) x = x
+  mulSmul : forall (r s : crCar R) (x : carrier), smul (crMul R r s) x = smul r (smul s x)
+  smulZero : forall (r : crCar R), smul r zero = zero
+  zeroSmul : forall (x : carrier), smul (crZero R) x = zero
+  smulAdd : forall (r : crCar R) (x y : carrier), smul r (add x y) = add (smul r x) (smul r y)
+  addSmul : forall (r s : crCar R) (x : carrier), smul (crAdd R r s) x = add (smul r x) (smul s x)
+
+def rmCar1 (R : CommRing1) (M : RMod1 R) : Type := @RMod1.carrier R M
+def rmZero1 (R : CommRing1) (M : RMod1 R) : rmCar1 R M := @RMod1.zero R M
+def rmAdd1 (R : CommRing1) (M : RMod1 R) : rmCar1 R M -> rmCar1 R M -> rmCar1 R M := @RMod1.add R M
+def rmSmul1 (R : CommRing1) (M : RMod1 R) : crCar R -> rmCar1 R M -> rmCar1 R M := @RMod1.smul R M
+
+def RModHom1 (R : CommRing1) (M N : RMod1 R) : Type :=
+  Sigma (fn : rmCar1 R M -> rmCar1 R N),
+    Prod
+      (fn (rmZero1 R M) = rmZero1 R N)
+      (Prod
+        (forall (x y : rmCar1 R M), fn (rmAdd1 R M x y) = rmAdd1 R N (fn x) (fn y))
+        (forall (r : crCar R) (x : rmCar1 R M), fn (rmSmul1 R M r x) = rmSmul1 R N r (fn x)))
+
+def idRModHom1 (R : CommRing1) (M : RMod1 R) : RModHom1 R M M :=
+  (fun (x : rmCar1 R M) => x, (rfl, (fun (_ _ : rmCar1 R M) => rfl, fun (_ : crCar R) (_ : rmCar1 R M) => rfl)))
+
+theorem ring_mulZero (A : AssocRing1) (r : arCar A) : arMul A r (arZero A) = arZero A :=
+  let z := arMul A r (arZero A)
+  let step : arAdd A z z = arAdd A z (arZero A) :=
+    calc
+      arAdd A z z
+        = arMul A r (arAdd A (arZero A) (arZero A)) :=
+          Eq.symm (AssocRing1.leftDistrib A r (arZero A) (arZero A))
+      _ = z := congrArg (arMul A r) (AssocRing1.zeroAdd A (arZero A))
+      _ = arAdd A z (arZero A) := Eq.symm (AssocRing1.addZero A z)
+  calc
+    z = arAdd A (arZero A) z := Eq.symm (AssocRing1.zeroAdd A z)
+    _ = arAdd A (arAdd A (arNeg A z) z) z :=
+        congrArg (fun (u : arCar A) => arAdd A u z) (Eq.symm (AssocRing1.addLeftNeg A z))
+    _ = arAdd A (arNeg A z) (arAdd A z z) :=
+        AssocRing1.addAssoc A (arNeg A z) z z
+    _ = arAdd A (arNeg A z) (arAdd A z (arZero A)) :=
+        congrArg (arAdd A (arNeg A z)) step
+    _ = arAdd A (arAdd A (arNeg A z) z) (arZero A) :=
+        Eq.symm (AssocRing1.addAssoc A (arNeg A z) z (arZero A))
+    _ = arAdd A (arZero A) (arZero A) :=
+        congrArg (fun (u : arCar A) => arAdd A u (arZero A)) (AssocRing1.addLeftNeg A z)
+    _ = arZero A := AssocRing1.zeroAdd A (arZero A)
+
+theorem ring_zeroMul (R : CommRing1) (x : crCar R) : crMul R (crZero R) x = crZero R :=
+  calc
+    crMul R (crZero R) x = crMul R x (crZero R) := CommRing1.mulComm R (crZero R) x
+    _ = crZero R := ring_mulZero (crRing R) x
+
+/-- Rank-1 regular `R`-module `regularRMod1 R` (`R` acting on itself by multiplication). -/
+def regularRMod1 (R : CommRing1) : RMod1 R :=
+  @RMod1.mk R
+    (crCar R)
+    (crZero R)
+    (crAdd R)
+    (crNeg R)
+    (crMul R)
+    (AssocRing1.addAssoc (crRing R))
+    (AssocRing1.addComm (crRing R))
+    (AssocRing1.zeroAdd (crRing R))
+    (AssocRing1.addZero (crRing R))
+    (AssocRing1.addLeftNeg (crRing R))
+    (AssocRing1.oneMul (crRing R))
+    (AssocRing1.mulAssoc (crRing R))
+    (ring_mulZero (crRing R))
+    (ring_zeroMul R)
+    (AssocRing1.leftDistrib (crRing R))
+    (AssocRing1.rightDistrib (crRing R))
+
+/-- Finite free `R`-module `R^n` (`FreePowCar R n`, `FreePowRMod R n`) by recursion on `n : Nat`. -/
+def FreePowCar (R : CommRing1) (n : Nat) : Type :=
+  match n with
+  | 0 => Unit
+  | Nat.succ k => Prod (crCar R) (FreePowCar R k)
+
+def freePowZero (R : CommRing1) (n : Nat) : FreePowCar R n :=
+  Nat.rec
+    (fun (m : Nat) => FreePowCar R m)
+    ()
+    (fun (k : Nat) (ih : FreePowCar R k) => (crZero R, ih))
+    n
+
+def freePowAdd (R : CommRing1) (n : Nat) : FreePowCar R n -> FreePowCar R n -> FreePowCar R n :=
+  Nat.rec
+    (fun (m : Nat) => FreePowCar R m -> FreePowCar R m -> FreePowCar R m)
+    (fun (_ _ : Unit) => ())
+    (fun (k : Nat) (ih : FreePowCar R k -> FreePowCar R k -> FreePowCar R k) (u v : Prod (crCar R) (FreePowCar R k)) =>
+      (crAdd R u.fst v.fst, ih u.snd v.snd))
+    n
+
+def freePowNeg (R : CommRing1) (n : Nat) : FreePowCar R n -> FreePowCar R n :=
+  Nat.rec
+    (fun (m : Nat) => FreePowCar R m -> FreePowCar R m)
+    (fun (_ : Unit) => ())
+    (fun (k : Nat) (ih : FreePowCar R k -> FreePowCar R k) (u : Prod (crCar R) (FreePowCar R k)) =>
+      (crNeg R u.fst, ih u.snd))
+    n
+
+def freePowSmul (R : CommRing1) (n : Nat) (r : crCar R) : FreePowCar R n -> FreePowCar R n :=
+  Nat.rec
+    (fun (m : Nat) => FreePowCar R m -> FreePowCar R m)
+    (fun (_ : Unit) => ())
+    (fun (k : Nat) (ih : FreePowCar R k -> FreePowCar R k) (u : Prod (crCar R) (FreePowCar R k)) =>
+      (crMul R r u.fst, ih u.snd))
+    n
+
+theorem freePow_addAssoc (R : CommRing1) (n : Nat) :
+    forall (x y z : FreePowCar R n),
+      freePowAdd R n (freePowAdd R n x y) z = freePowAdd R n x (freePowAdd R n y z) := by
+  induction n with
+  | zero =>
+    intro _ _ _
+    rfl
+  | succ k ih =>
+    intro x y z
+    exact alg_prod_eq (crCar R) (FreePowCar R k)
+      (freePowAdd R (Nat.succ k) (freePowAdd R (Nat.succ k) x y) z)
+      (freePowAdd R (Nat.succ k) x (freePowAdd R (Nat.succ k) y z))
+      (AssocRing1.addAssoc (crRing R) x.fst y.fst z.fst)
+      (ih x.snd y.snd z.snd)
+
+theorem freePow_addComm (R : CommRing1) (n : Nat) :
+    forall (x y : FreePowCar R n), freePowAdd R n x y = freePowAdd R n y x := by
+  induction n with
+  | zero =>
+    intro _ _
+    rfl
+  | succ k ih =>
+    intro x y
+    exact alg_prod_eq (crCar R) (FreePowCar R k)
+      (freePowAdd R (Nat.succ k) x y)
+      (freePowAdd R (Nat.succ k) y x)
+      (AssocRing1.addComm (crRing R) x.fst y.fst)
+      (ih x.snd y.snd)
+
+theorem freePow_zeroAdd (R : CommRing1) (n : Nat) :
+    forall (x : FreePowCar R n), freePowAdd R n (freePowZero R n) x = x := by
+  induction n with
+  | zero =>
+    intro _
+    rfl
+  | succ k ih =>
+    intro x
+    exact alg_prod_eq (crCar R) (FreePowCar R k)
+      (freePowAdd R (Nat.succ k) (freePowZero R (Nat.succ k)) x)
+      x
+      (AssocRing1.zeroAdd (crRing R) x.fst)
+      (ih x.snd)
+
+theorem freePow_addZero (R : CommRing1) (n : Nat) :
+    forall (x : FreePowCar R n), freePowAdd R n x (freePowZero R n) = x := by
+  induction n with
+  | zero =>
+    intro _
+    rfl
+  | succ k ih =>
+    intro x
+    exact alg_prod_eq (crCar R) (FreePowCar R k)
+      (freePowAdd R (Nat.succ k) x (freePowZero R (Nat.succ k)))
+      x
+      (AssocRing1.addZero (crRing R) x.fst)
+      (ih x.snd)
+
+theorem freePow_addLeftNeg (R : CommRing1) (n : Nat) :
+    forall (x : FreePowCar R n), freePowAdd R n (freePowNeg R n x) x = freePowZero R n := by
+  induction n with
+  | zero =>
+    intro _
+    rfl
+  | succ k ih =>
+    intro x
+    exact alg_prod_eq (crCar R) (FreePowCar R k)
+      (freePowAdd R (Nat.succ k) (freePowNeg R (Nat.succ k) x) x)
+      (freePowZero R (Nat.succ k))
+      (AssocRing1.addLeftNeg (crRing R) x.fst)
+      (ih x.snd)
+
+theorem freePow_oneSmul (R : CommRing1) (n : Nat) :
+    forall (x : FreePowCar R n), freePowSmul R n (crOne R) x = x := by
+  induction n with
+  | zero =>
+    intro _
+    rfl
+  | succ k ih =>
+    intro x
+    exact alg_prod_eq (crCar R) (FreePowCar R k)
+      (freePowSmul R (Nat.succ k) (crOne R) x)
+      x
+      (AssocRing1.oneMul (crRing R) x.fst)
+      (ih x.snd)
+
+theorem freePow_mulSmul (R : CommRing1) (n : Nat) (r s : crCar R) :
+    forall (x : FreePowCar R n),
+      freePowSmul R n (crMul R r s) x = freePowSmul R n r (freePowSmul R n s x) := by
+  induction n with
+  | zero =>
+    intro _
+    rfl
+  | succ k ih =>
+    intro x
+    exact alg_prod_eq (crCar R) (FreePowCar R k)
+      (freePowSmul R (Nat.succ k) (crMul R r s) x)
+      (freePowSmul R (Nat.succ k) r (freePowSmul R (Nat.succ k) s x))
+      (AssocRing1.mulAssoc (crRing R) r s x.fst)
+      (ih x.snd)
+
+theorem freePow_smulZero (R : CommRing1) (n : Nat) (r : crCar R) :
+    freePowSmul R n r (freePowZero R n) = freePowZero R n := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    exact alg_prod_eq (crCar R) (FreePowCar R k)
+      (freePowSmul R (Nat.succ k) r (freePowZero R (Nat.succ k)))
+      (freePowZero R (Nat.succ k))
+      (ring_mulZero (crRing R) r)
+      ih
+
+theorem freePow_zeroSmul (R : CommRing1) (n : Nat) :
+    forall (x : FreePowCar R n), freePowSmul R n (crZero R) x = freePowZero R n := by
+  induction n with
+  | zero =>
+    intro _
+    rfl
+  | succ k ih =>
+    intro x
+    exact alg_prod_eq (crCar R) (FreePowCar R k)
+      (freePowSmul R (Nat.succ k) (crZero R) x)
+      (freePowZero R (Nat.succ k))
+      (ring_zeroMul R x.fst)
+      (ih x.snd)
+
+theorem freePow_smulAdd (R : CommRing1) (n : Nat) (r : crCar R) :
+    forall (x y : FreePowCar R n),
+      freePowSmul R n r (freePowAdd R n x y) =
+        freePowAdd R n (freePowSmul R n r x) (freePowSmul R n r y) := by
+  induction n with
+  | zero =>
+    intro _ _
+    rfl
+  | succ k ih =>
+    intro x y
+    exact alg_prod_eq (crCar R) (FreePowCar R k)
+      (freePowSmul R (Nat.succ k) r (freePowAdd R (Nat.succ k) x y))
+      (freePowAdd R (Nat.succ k) (freePowSmul R (Nat.succ k) r x) (freePowSmul R (Nat.succ k) r y))
+      (AssocRing1.leftDistrib (crRing R) r x.fst y.fst)
+      (ih x.snd y.snd)
+
+theorem freePow_addSmul (R : CommRing1) (n : Nat) (r s : crCar R) :
+    forall (x : FreePowCar R n),
+      freePowSmul R n (crAdd R r s) x =
+        freePowAdd R n (freePowSmul R n r x) (freePowSmul R n s x) := by
+  induction n with
+  | zero =>
+    intro _
+    rfl
+  | succ k ih =>
+    intro x
+    exact alg_prod_eq (crCar R) (FreePowCar R k)
+      (freePowSmul R (Nat.succ k) (crAdd R r s) x)
+      (freePowAdd R (Nat.succ k) (freePowSmul R (Nat.succ k) r x) (freePowSmul R (Nat.succ k) s x))
+      (AssocRing1.rightDistrib (crRing R) r s x.fst)
+      (ih x.snd)
+
+def FreePowRMod (R : CommRing1) (n : Nat) : RMod1 R :=
+  @RMod1.mk R
+    (FreePowCar R n)
+    (freePowZero R n)
+    (freePowAdd R n)
+    (freePowNeg R n)
+    (freePowSmul R n)
+    (freePow_addAssoc R n)
+    (freePow_addComm R n)
+    (freePow_zeroAdd R n)
+    (freePow_addZero R n)
+    (freePow_addLeftNeg R n)
+    (freePow_oneSmul R n)
+    (freePow_mulSmul R n)
+    (freePow_smulZero R n)
+    (freePow_zeroSmul R n)
+    (freePow_smulAdd R n)
+    (freePow_addSmul R n)
+
+/-- Finitely generated projective `R`-module witness (`FGProjectiveDatum1 R M`):
+    an `R`-linear retract `(sec : M -> R^n, ret : R^n -> M, ∀ m, ret(sec(m)) = m)`! -/
+def FGProjectiveDatum1 (R : CommRing1) (M : RMod1 R) : Type :=
+  Sigma (n : Nat),
+    Sigma (sec : RModHom1 R M (FreePowRMod R n)),
+      Sigma (ret : RModHom1 R (FreePowRMod R n) M),
+        forall (m : rmCar1 R M), ret.fst (sec.fst m) = m
+
+/-- Coordinate dual-basis vector of length `n` (`(e_i : M, f_i : Hom_R(M, R))`). -/
+def DualBasisVec (R : CommRing1) (M : RMod1 R) (n : Nat) : Type :=
+  match n with
+  | 0 => Unit
+  | Nat.succ k => Prod (Prod (rmCar1 R M) (RModHom1 R M (regularRMod1 R))) (DualBasisVec R M k)
+
+def evalDualBasisVec (R : CommRing1) (M : RMod1 R) (n : Nat) :
+    DualBasisVec R M n -> rmCar1 R M -> rmCar1 R M :=
+  Nat.rec
+    (fun (q : Nat) => DualBasisVec R M q -> rmCar1 R M -> rmCar1 R M)
+    (fun (_ : Unit) (_ : rmCar1 R M) => rmZero1 R M)
+    (fun (k : Nat) (ih : DualBasisVec R M k -> rmCar1 R M -> rmCar1 R M) (db : Prod (Prod (rmCar1 R M) (RModHom1 R M (regularRMod1 R))) (DualBasisVec R M k)) (m : rmCar1 R M) =>
+      rmAdd1 R M
+        (rmSmul1 R M (db.fst.snd.fst m) db.fst.fst)
+        (ih db.snd m))
+    n
+
+/-- Dualizable `R`-module witness (`DualBasisDatum1 R M`):
+    finite dual basis `(e_i, f_i)_{i=1..n}` satisfying `∑_i f_i(m) · e_i = m` (`snakeLeft`)! -/
+def DualBasisDatum1 (R : CommRing1) (M : RMod1 R) : Type :=
+  Sigma (n : Nat),
+    Sigma (db : DualBasisVec R M n),
+      forall (m : rmCar1 R M), evalDualBasisVec R M n db m = m
+
+def secFromDualBasisVec (R : CommRing1) (M : RMod1 R) (n : Nat) :
+    DualBasisVec R M n -> RModHom1 R M (FreePowRMod R n) :=
+  Nat.rec
+    (fun (q : Nat) => DualBasisVec R M q -> RModHom1 R M (FreePowRMod R q))
+    (fun (_ : Unit) =>
+      (fun (_ : rmCar1 R M) => (),
+        (rfl, (fun (_ _ : rmCar1 R M) => rfl, fun (_ : crCar R) (_ : rmCar1 R M) => rfl))))
+    (fun (k : Nat) (ih : DualBasisVec R M k -> RModHom1 R M (FreePowRMod R k)) (db : Prod (Prod (rmCar1 R M) (RModHom1 R M (regularRMod1 R))) (DualBasisVec R M k)) =>
+      let fHead := db.fst.snd
+      let sTail := ih db.snd
+      (fun (m : rmCar1 R M) => (fHead.fst m, sTail.fst m),
+        (alg_prod_eq (crCar R) (FreePowCar R k)
+          (fHead.fst (rmZero1 R M), sTail.fst (rmZero1 R M))
+          (crZero R, freePowZero R k)
+          fHead.snd.fst
+          sTail.snd.fst,
+         (fun (x y : rmCar1 R M) =>
+            alg_prod_eq (crCar R) (FreePowCar R k)
+              (fHead.fst (rmAdd1 R M x y), sTail.fst (rmAdd1 R M x y))
+              (crAdd R (fHead.fst x) (fHead.fst y), freePowAdd R k (sTail.fst x) (sTail.fst y))
+              (fHead.snd.snd.fst x y)
+              (sTail.snd.snd.fst x y),
+          fun (r : crCar R) (x : rmCar1 R M) =>
+            alg_prod_eq (crCar R) (FreePowCar R k)
+              (fHead.fst (rmSmul1 R M r x), sTail.fst (rmSmul1 R M r x))
+              (crMul R r (fHead.fst x), freePowSmul R k r (sTail.fst x))
+              (fHead.snd.snd.snd r x)
+              (sTail.snd.snd.snd r x)))))
+    n
+
+def retFromDualBasisFn (R : CommRing1) (M : RMod1 R) (n : Nat) :
+    DualBasisVec R M n -> FreePowCar R n -> rmCar1 R M :=
+  Nat.rec
+    (fun (q : Nat) => DualBasisVec R M q -> FreePowCar R q -> rmCar1 R M)
+    (fun (_ : Unit) (_ : Unit) => rmZero1 R M)
+    (fun (k : Nat) (ih : DualBasisVec R M k -> FreePowCar R k -> rmCar1 R M) (db : Prod (Prod (rmCar1 R M) (RModHom1 R M (regularRMod1 R))) (DualBasisVec R M k)) (v : Prod (crCar R) (FreePowCar R k)) =>
+      rmAdd1 R M (rmSmul1 R M v.fst db.fst.fst) (ih db.snd v.snd))
+    n
+
+theorem rmod_middle_four (R : CommRing1) (M : RMod1 R) (a b c d : rmCar1 R M) :
+    rmAdd1 R M (rmAdd1 R M a b) (rmAdd1 R M c d) = rmAdd1 R M (rmAdd1 R M a c) (rmAdd1 R M b d) :=
+  calc
+    rmAdd1 R M (rmAdd1 R M a b) (rmAdd1 R M c d)
+      = rmAdd1 R M a (rmAdd1 R M b (rmAdd1 R M c d)) := @RMod1.addAssoc R M a b (rmAdd1 R M c d)
+    _ = rmAdd1 R M a (rmAdd1 R M (rmAdd1 R M b c) d) :=
+        congrArg (rmAdd1 R M a) (Eq.symm (@RMod1.addAssoc R M b c d))
+    _ = rmAdd1 R M a (rmAdd1 R M (rmAdd1 R M c b) d) :=
+        congrArg (fun (u : rmCar1 R M) => rmAdd1 R M a (rmAdd1 R M u d)) (@RMod1.addComm R M b c)
+    _ = rmAdd1 R M a (rmAdd1 R M c (rmAdd1 R M b d)) :=
+        congrArg (rmAdd1 R M a) (@RMod1.addAssoc R M c b d)
+    _ = rmAdd1 R M (rmAdd1 R M a c) (rmAdd1 R M b d) :=
+        Eq.symm (@RMod1.addAssoc R M a c (rmAdd1 R M b d))
+
+theorem retFromDualBasis_zero (R : CommRing1) (M : RMod1 R) (n : Nat) :
+    forall (db : DualBasisVec R M n),
+      retFromDualBasisFn R M n db (freePowZero R n) = rmZero1 R M := by
+  induction n with
+  | zero =>
+    intro _
+    rfl
+  | succ k ih =>
+    intro db
+    exact
+      calc
+        rmAdd1 R M (rmSmul1 R M (crZero R) db.fst.fst) (retFromDualBasisFn R M k db.snd (freePowZero R k))
+          = rmAdd1 R M (rmZero1 R M) (retFromDualBasisFn R M k db.snd (freePowZero R k)) :=
+            congrArg (fun (u : rmCar1 R M) => rmAdd1 R M u (retFromDualBasisFn R M k db.snd (freePowZero R k)))
+              (@RMod1.zeroSmul R M db.fst.fst)
+        _ = retFromDualBasisFn R M k db.snd (freePowZero R k) :=
+            @RMod1.zeroAdd R M (retFromDualBasisFn R M k db.snd (freePowZero R k))
+        _ = rmZero1 R M := ih db.snd
+
+theorem retFromDualBasis_add (R : CommRing1) (M : RMod1 R) (n : Nat) :
+    forall (db : DualBasisVec R M n) (u v : FreePowCar R n),
+      retFromDualBasisFn R M n db (freePowAdd R n u v) =
+        rmAdd1 R M (retFromDualBasisFn R M n db u) (retFromDualBasisFn R M n db v) := by
+  induction n with
+  | zero =>
+    intro _ _ _
+    exact Eq.symm (@RMod1.zeroAdd R M (rmZero1 R M))
+  | succ k ih =>
+    intro db u v
+    exact
+      calc
+        rmAdd1 R M
+            (rmSmul1 R M (crAdd R u.fst v.fst) db.fst.fst)
+            (retFromDualBasisFn R M k db.snd (freePowAdd R k u.snd v.snd))
+          = rmAdd1 R M
+              (rmAdd1 R M (rmSmul1 R M u.fst db.fst.fst) (rmSmul1 R M v.fst db.fst.fst))
+              (retFromDualBasisFn R M k db.snd (freePowAdd R k u.snd v.snd)) :=
+            congrArg
+              (fun (z : rmCar1 R M) => rmAdd1 R M z (retFromDualBasisFn R M k db.snd (freePowAdd R k u.snd v.snd)))
+              (@RMod1.addSmul R M u.fst v.fst db.fst.fst)
+        _ = rmAdd1 R M
+              (rmAdd1 R M (rmSmul1 R M u.fst db.fst.fst) (rmSmul1 R M v.fst db.fst.fst))
+              (rmAdd1 R M (retFromDualBasisFn R M k db.snd u.snd) (retFromDualBasisFn R M k db.snd v.snd)) :=
+            congrArg
+              (rmAdd1 R M (rmAdd1 R M (rmSmul1 R M u.fst db.fst.fst) (rmSmul1 R M v.fst db.fst.fst)))
+              (ih db.snd u.snd v.snd)
+        _ = rmAdd1 R M
+              (rmAdd1 R M (rmSmul1 R M u.fst db.fst.fst) (retFromDualBasisFn R M k db.snd u.snd))
+              (rmAdd1 R M (rmSmul1 R M v.fst db.fst.fst) (retFromDualBasisFn R M k db.snd v.snd)) :=
+            rmod_middle_four R M
+              (rmSmul1 R M u.fst db.fst.fst)
+              (rmSmul1 R M v.fst db.fst.fst)
+              (retFromDualBasisFn R M k db.snd u.snd)
+              (retFromDualBasisFn R M k db.snd v.snd)
+
+theorem retFromDualBasis_smul (R : CommRing1) (M : RMod1 R) (n : Nat) (r : crCar R) :
+    forall (db : DualBasisVec R M n) (u : FreePowCar R n),
+      retFromDualBasisFn R M n db (freePowSmul R n r u) =
+        rmSmul1 R M r (retFromDualBasisFn R M n db u) := by
+  induction n with
+  | zero =>
+    intro _ _
+    exact Eq.symm (@RMod1.smulZero R M r)
+  | succ k ih =>
+    intro db u
+    exact
+      calc
+        rmAdd1 R M
+            (rmSmul1 R M (crMul R r u.fst) db.fst.fst)
+            (retFromDualBasisFn R M k db.snd (freePowSmul R k r u.snd))
+          = rmAdd1 R M
+              (rmSmul1 R M r (rmSmul1 R M u.fst db.fst.fst))
+              (retFromDualBasisFn R M k db.snd (freePowSmul R k r u.snd)) :=
+            congrArg
+              (fun (z : rmCar1 R M) => rmAdd1 R M z (retFromDualBasisFn R M k db.snd (freePowSmul R k r u.snd)))
+              (@RMod1.mulSmul R M r u.fst db.fst.fst)
+        _ = rmAdd1 R M
+              (rmSmul1 R M r (rmSmul1 R M u.fst db.fst.fst))
+              (rmSmul1 R M r (retFromDualBasisFn R M k db.snd u.snd)) :=
+            congrArg
+              (rmAdd1 R M (rmSmul1 R M r (rmSmul1 R M u.fst db.fst.fst)))
+              (ih db.snd u.snd)
+        _ = rmSmul1 R M r
+              (rmAdd1 R M (rmSmul1 R M u.fst db.fst.fst) (retFromDualBasisFn R M k db.snd u.snd)) :=
+            Eq.symm (@RMod1.smulAdd R M r (rmSmul1 R M u.fst db.fst.fst) (retFromDualBasisFn R M k db.snd u.snd))
+
+def retFromDualBasisVec (R : CommRing1) (M : RMod1 R) (n : Nat) (db : DualBasisVec R M n) :
+    RModHom1 R (FreePowRMod R n) M :=
+  (retFromDualBasisFn R M n db,
+    (retFromDualBasis_zero R M n db,
+      (retFromDualBasis_add R M n db,
+       fun (r : crCar R) (u : FreePowCar R n) => retFromDualBasis_smul R M n r db u)))
+
+theorem ret_sec_from_dualBasis_eq_eval
+    (R : CommRing1)
+    (M : RMod1 R)
+    (n : Nat) :
+    forall (db : DualBasisVec R M n) (m : rmCar1 R M),
+      retFromDualBasisFn R M n db ((secFromDualBasisVec R M n db).fst m) =
+        evalDualBasisVec R M n db m := by
+  induction n with
+  | zero =>
+    intro _ _
+    rfl
+  | succ k ih =>
+    intro db m
+    exact
+      congrArg
+        (rmAdd1 R M (rmSmul1 R M (db.fst.snd.fst m) db.fst.fst))
+        (ih db.snd m)
+
+/-- **Direction 1 (`dualizableRMod_implies_fgProjective`, `HA Prop. 7.2.2.7`, `0` axioms!)**:
+    Every dualizable `R`-module `(n, db, hSnake)` is a retract of the finite free module `R^n`! -/
+@[ha "7.2.2.7", stacks "0593", mathlib "LinearAlgebra.Dual", vol1 "chapter-10"]
+def dualizableRMod_implies_fgProjective
+    (R : CommRing1)
+    (M : RMod1 R)
+    (D : DualBasisDatum1 R M) :
+    FGProjectiveDatum1 R M :=
+  let n := D.fst
+  let db := D.snd.fst
+  let hSnake := D.snd.snd
+  (n,
+    (secFromDualBasisVec R M n db,
+      (retFromDualBasisVec R M n db,
+        fun (m : rmCar1 R M) =>
+          calc
+            retFromDualBasisFn R M n db ((secFromDualBasisVec R M n db).fst m)
+              = evalDualBasisVec R M n db m := ret_sec_from_dualBasis_eq_eval R M n db m
+            _ = m := hSnake m)))
+
+def secHeadHom (R : CommRing1) (M : RMod1 R) (k : Nat) (sec : RModHom1 R M (FreePowRMod R (Nat.succ k))) :
+    RModHom1 R M (regularRMod1 R) :=
+  (fun (m : rmCar1 R M) => (sec.fst m).fst,
+    (congrArg (fun (p : Prod (crCar R) (FreePowCar R k)) => p.fst) sec.snd.fst,
+      (fun (x y : rmCar1 R M) =>
+        congrArg (fun (p : Prod (crCar R) (FreePowCar R k)) => p.fst) (sec.snd.snd.fst x y),
+       fun (r : crCar R) (x : rmCar1 R M) =>
+        congrArg (fun (p : Prod (crCar R) (FreePowCar R k)) => p.fst) (sec.snd.snd.snd r x))))
+
+def secTailHom (R : CommRing1) (M : RMod1 R) (k : Nat) (sec : RModHom1 R M (FreePowRMod R (Nat.succ k))) :
+    RModHom1 R M (FreePowRMod R k) :=
+  (fun (m : rmCar1 R M) => (sec.fst m).snd,
+    (congrArg (fun (p : Prod (crCar R) (FreePowCar R k)) => p.snd) sec.snd.fst,
+      (fun (x y : rmCar1 R M) =>
+        congrArg (fun (p : Prod (crCar R) (FreePowCar R k)) => p.snd) (sec.snd.snd.fst x y),
+       fun (r : crCar R) (x : rmCar1 R M) =>
+        congrArg (fun (p : Prod (crCar R) (FreePowCar R k)) => p.snd) (sec.snd.snd.snd r x))))
+
+def retTailHom (R : CommRing1) (M : RMod1 R) (k : Nat) (ret : RModHom1 R (FreePowRMod R (Nat.succ k)) M) :
+    RModHom1 R (FreePowRMod R k) M :=
+  (fun (v : FreePowCar R k) => ret.fst (crZero R, v),
+    (ret.snd.fst,
+      (fun (u v : FreePowCar R k) =>
+        calc
+          ret.fst (crZero R, freePowAdd R k u v)
+            = ret.fst (crAdd R (crZero R) (crZero R), freePowAdd R k u v) :=
+              congrArg
+                (fun (z : crCar R) => ret.fst (z, freePowAdd R k u v))
+                (Eq.symm (AssocRing1.zeroAdd (crRing R) (crZero R)))
+          _ = rmAdd1 R M (ret.fst (crZero R, u)) (ret.fst (crZero R, v)) :=
+              ret.snd.snd.fst (crZero R, u) (crZero R, v),
+       fun (r : crCar R) (u : FreePowCar R k) =>
+        calc
+          ret.fst (crZero R, freePowSmul R k r u)
+            = ret.fst (crMul R r (crZero R), freePowSmul R k r u) :=
+              congrArg
+                (fun (z : crCar R) => ret.fst (z, freePowSmul R k r u))
+                (Eq.symm (ring_mulZero (crRing R) r))
+          _ = rmSmul1 R M r (ret.fst (crZero R, u)) :=
+              ret.snd.snd.snd r (crZero R, u))))
+
+def buildDualBasisFromPair (R : CommRing1) (M : RMod1 R) (n : Nat) :
+    RModHom1 R M (FreePowRMod R n) -> RModHom1 R (FreePowRMod R n) M -> DualBasisVec R M n :=
+  Nat.rec
+    (fun (q : Nat) => RModHom1 R M (FreePowRMod R q) -> RModHom1 R (FreePowRMod R q) M -> DualBasisVec R M q)
+    (fun (_ : RModHom1 R M (FreePowRMod R 0)) (_ : RModHom1 R (FreePowRMod R 0) M) => ())
+    (fun (k : Nat) (ih : RModHom1 R M (FreePowRMod R k) -> RModHom1 R (FreePowRMod R k) M -> DualBasisVec R M k) (sec : RModHom1 R M (FreePowRMod R (Nat.succ k))) (ret : RModHom1 R (FreePowRMod R (Nat.succ k)) M) =>
+      ((ret.fst (crOne R, freePowZero R k), secHeadHom R M k sec),
+       ih (secTailHom R M k sec) (retTailHom R M k ret)))
+    n
+
+theorem eval_buildDualBasis_eq_ret_sec
+    (R : CommRing1)
+    (M : RMod1 R)
+    (n : Nat) :
+    forall (sec : RModHom1 R M (FreePowRMod R n))
+           (ret : RModHom1 R (FreePowRMod R n) M)
+           (m : rmCar1 R M),
+      evalDualBasisVec R M n (buildDualBasisFromPair R M n sec ret) m =
+        ret.fst (sec.fst m) := by
+  induction n with
+  | zero =>
+    intro sec ret m
+    exact Eq.symm ret.snd.fst
+  | succ k ih =>
+    intro sec ret m
+    have hHead :
+        rmSmul1 R M ((sec.fst m).fst) (ret.fst (crOne R, freePowZero R k)) =
+          ret.fst ((sec.fst m).fst, freePowZero R k) :=
+      calc
+        rmSmul1 R M ((sec.fst m).fst) (ret.fst (crOne R, freePowZero R k))
+          = ret.fst (crMul R ((sec.fst m).fst) (crOne R), freePowSmul R k ((sec.fst m).fst) (freePowZero R k)) :=
+            Eq.symm (ret.snd.snd.snd ((sec.fst m).fst) (crOne R, freePowZero R k))
+        _ = ret.fst ((sec.fst m).fst, freePowSmul R k ((sec.fst m).fst) (freePowZero R k)) :=
+            congrArg
+              (fun (z : crCar R) => ret.fst (z, freePowSmul R k ((sec.fst m).fst) (freePowZero R k)))
+              (AssocRing1.mulOne (crRing R) ((sec.fst m).fst))
+        _ = ret.fst ((sec.fst m).fst, freePowZero R k) :=
+            congrArg
+              (fun (w : FreePowCar R k) => ret.fst ((sec.fst m).fst, w))
+              (freePow_smulZero R k ((sec.fst m).fst))
+    have hTail :
+        evalDualBasisVec R M k
+            (buildDualBasisFromPair R M k (secTailHom R M k sec) (retTailHom R M k ret)) m =
+          ret.fst (crZero R, (sec.fst m).snd) :=
+      ih (secTailHom R M k sec) (retTailHom R M k ret) m
+    have hSplit :
+        freePowAdd R (Nat.succ k) ((sec.fst m).fst, freePowZero R k) (crZero R, (sec.fst m).snd) =
+          sec.fst m :=
+      alg_prod_eq (crCar R) (FreePowCar R k)
+        (crAdd R ((sec.fst m).fst) (crZero R), freePowAdd R k (freePowZero R k) ((sec.fst m).snd))
+        (sec.fst m)
+        (AssocRing1.addZero (crRing R) ((sec.fst m).fst))
+        (freePow_zeroAdd R k ((sec.fst m).snd))
+    exact
+      calc
+        rmAdd1 R M
+            (rmSmul1 R M ((sec.fst m).fst) (ret.fst (crOne R, freePowZero R k)))
+            (evalDualBasisVec R M k
+              (buildDualBasisFromPair R M k (secTailHom R M k sec) (retTailHom R M k ret)) m)
+          = rmAdd1 R M
+              (ret.fst ((sec.fst m).fst, freePowZero R k))
+              (evalDualBasisVec R M k
+                (buildDualBasisFromPair R M k (secTailHom R M k sec) (retTailHom R M k ret)) m) :=
+            congrArg
+              (fun (u : rmCar1 R M) =>
+                rmAdd1 R M u
+                  (evalDualBasisVec R M k
+                    (buildDualBasisFromPair R M k (secTailHom R M k sec) (retTailHom R M k ret)) m))
+              hHead
+        _ = rmAdd1 R M (ret.fst ((sec.fst m).fst, freePowZero R k)) (ret.fst (crZero R, (sec.fst m).snd)) :=
+            congrArg (rmAdd1 R M (ret.fst ((sec.fst m).fst, freePowZero R k))) hTail
+        _ = ret.fst (freePowAdd R (Nat.succ k) ((sec.fst m).fst, freePowZero R k) (crZero R, (sec.fst m).snd)) :=
+            Eq.symm (ret.snd.snd.fst ((sec.fst m).fst, freePowZero R k) (crZero R, (sec.fst m).snd))
+        _ = ret.fst (sec.fst m) :=
+            congrArg ret.fst hSplit
+
+/-- **Direction 2 (`fgProjective_implies_dualizableRMod`, `HA Prop. 7.2.2.7`, `0` axioms!)**:
+    Every finitely generated projective `R`-module `(n, sec, ret, hRet)` is dualizable in `Mod_R`! -/
+@[ha "7.2.2.7", stacks "0593", mathlib "LinearAlgebra.Dual", vol1 "chapter-10"]
+def fgProjective_implies_dualizableRMod
+    (R : CommRing1)
+    (M : RMod1 R)
+    (P : FGProjectiveDatum1 R M) :
+    DualBasisDatum1 R M :=
+  let n := P.fst
+  let sec := P.snd.fst
+  let ret := P.snd.snd.fst
+  let hRet := P.snd.snd.snd
+  (n,
+    (buildDualBasisFromPair R M n sec ret,
+      fun (m : rmCar1 R M) =>
+        calc
+          evalDualBasisVec R M n (buildDualBasisFromPair R M n sec ret) m
+            = ret.fst (sec.fst m) := eval_buildDualBasis_eq_ret_sec R M n sec ret m
+          _ = m := hRet m))
+
+/-- Hattori–Stallings projective module endomorphism trace `∑_{i=1}^n f_i(φ(e_i)) : R`! -/
+def projectiveEndoTraceVec
+    (R : CommRing1)
+    (M : RMod1 R)
+    (n : Nat) :
+    DualBasisVec R M n -> RModHom1 R M M -> crCar R :=
+  Nat.rec
+    (fun (q : Nat) => DualBasisVec R M q -> RModHom1 R M M -> crCar R)
+    (fun (_ : Unit) (_ : RModHom1 R M M) => crZero R)
+    (fun (k : Nat) (ih : DualBasisVec R M k -> RModHom1 R M M -> crCar R) (db : Prod (Prod (rmCar1 R M) (RModHom1 R M (regularRMod1 R))) (DualBasisVec R M k)) (phi : RModHom1 R M M) =>
+      crAdd R (db.fst.snd.fst (phi.fst db.fst.fst)) (ih db.snd phi))
+    n
+
+def regularDualBasis1 (R : CommRing1) : DualBasisDatum1 R (regularRMod1 R) :=
+  (1,
+    (((crOne R, idRModHom1 R (regularRMod1 R)), ()),
+      fun (r : crCar R) =>
+        calc
+          crAdd R (crMul R r (crOne R)) (crZero R)
+            = crMul R r (crOne R) := AssocRing1.addZero (crRing R) (crMul R r (crOne R))
+          _ = r := AssocRing1.mulOne (crRing R) r))
+
+theorem projectiveEndoTrace_regular_id (R : CommRing1) :
+    projectiveEndoTraceVec R (regularRMod1 R) 1
+      ((crOne R, idRModHom1 R (regularRMod1 R)), ())
+      (idRModHom1 R (regularRMod1 R)) =
+    crOne R :=
+  AssocRing1.addZero (crRing R) (crOne R)
+
+-- ============================================================================
+-- 4. Mandatory Negative Control `NC-16b` (Part 1a):
+--    Torsion Module `Z/2Z` Proved Non-Dualizable Over `Z` (`0` Axioms!)
+-- ============================================================================
+
+/-- Additive / `Z`-linear homomorphism `Z/2Z -> Z` (`Bool -> Int` preserving `0` and `+`). -/
+def Z2ToZLinear : Type :=
+  Sigma (f : Bool -> Int),
+    Prod
+      (f false = Int.ofNat 0)
+      (forall (x y : Bool), f (m4Xor x y) = Int.add (f x) (f y))
+
+def intInlNat (z : Int) : Nat :=
+  match z with
+  | inl n => n
+  | inr _ => 0
+
+/-- In `Int = Sum Nat Nat`, `z + z = 0 -> z = 0` (`Z` is torsion-free, `0` axioms)! -/
+theorem int_double_eq_zero (z : Int) (h : Int.add z z = Int.ofNat 0) : z = Int.ofNat 0 := by
+  cases z with
+  | inl m =>
+    cases m with
+    | zero => rfl
+    | succ k =>
+      have hNat : Nat.succ (Nat.add k (Nat.succ k)) = 0 := congrArg intInlNat h
+      contradiction
+  | inr m => contradiction
+
+/-- **`Hom_Z(Z/2Z, Z) = 0` (`z2_to_int_linear_is_zero`, `0` axioms)**:
+    Every `Z`-linear map `φ : Z/2Z -> Z` vanishes identically! -/
+@[ha "7.2.2.7", stacks "0593", vol1 "chapter-10"]
+theorem z2_to_int_linear_is_zero (phi : Z2ToZLinear) (b : Bool) :
+    phi.fst b = Int.ofNat 0 := by
+  cases b with
+  | false => exact phi.snd.fst
+  | true =>
+    have hDouble : Int.add (phi.fst true) (phi.fst true) = Int.ofNat 0 :=
+      calc
+        Int.add (phi.fst true) (phi.fst true)
+          = phi.fst (m4Xor true true) := Eq.symm (phi.snd.snd true true)
+        _ = phi.fst false := rfl
+        _ = Int.ofNat 0 := phi.snd.fst
+    exact int_double_eq_zero (phi.fst true) hDouble
+
+def natParity (n : Nat) : Bool :=
+  match n with
+  | 0 => false
+  | Nat.succ k => CategoryTheory.boolNotEndo (natParity k)
+
+def intMod2 (z : Int) : Bool :=
+  match z with
+  | inl n => natParity n
+  | inr n => CategoryTheory.boolNotEndo (natParity n)
+
+def zSmulZ2 (z : Int) (b : Bool) : Bool :=
+  Bool.and (intMod2 z) b
+
+/-- **Arbitrary-Dual Categorical Duality Witness for `Z/2Z` Over `Z`**:
+    Allows ANY candidate dual carrier `D : Type` (even infinite-rank!), any `coev(1) : List (Bool × D)`,
+    and any `Z`-bilinear evaluation `ev : D -> Z2ToZLinear` (`d ↦ (b ↦ ev(d, b))`),
+    satisfying the left snake identity `∑_{(x_i, d_i) ∈ coev(1)} ev(d_i, m) · x_i = m`! -/
+def evalZ2SnakeList (D : Type) (ev : D -> Z2ToZLinear) (m : Bool) (terms : List (Prod Bool D)) : Bool :=
+  match terms with
+  | [] => false
+  | pair :: rest =>
+      m4Xor
+        (zSmulZ2 ((ev pair.snd).fst m) pair.fst)
+        (evalZ2SnakeList D ev m rest)
+
+theorem evalZ2SnakeList_always_false
+    (D : Type)
+    (ev : D -> Z2ToZLinear)
+    (m : Bool)
+    (terms : List (Prod Bool D)) :
+    evalZ2SnakeList D ev m terms = false := by
+  induction terms with
+  | nil => rfl
+  | cons pair rest ih =>
+    have hZero : (ev pair.snd).fst m = Int.ofNat 0 :=
+      z2_to_int_linear_is_zero (ev pair.snd) m
+    exact
+      calc
+        m4Xor (zSmulZ2 ((ev pair.snd).fst m) pair.fst) (evalZ2SnakeList D ev m rest)
+          = m4Xor (zSmulZ2 (Int.ofNat 0) pair.fst) (evalZ2SnakeList D ev m rest) :=
+            congrArg
+              (fun (z : Int) => m4Xor (zSmulZ2 z pair.fst) (evalZ2SnakeList D ev m rest))
+              hZero
+        _ = evalZ2SnakeList D ev m rest := rfl
+        _ = false := ih
+
+def Z2CategoricalDualityOverZ (D : Type) : Type :=
+  Sigma (coevOne : List (Prod Bool D)),
+    Sigma (ev : D -> Z2ToZLinear),
+      forall (m : Bool), evalZ2SnakeList D ev m coevOne = m
+
+/-- **`NC-16b` (Part 1a — Torsion Module `Z/2Z` Proved Non-Dualizable Over `Z`!)**:
+    For **EVERY** candidate dual carrier `D : Type`, `Z/2Z` admits **NO** monoidal duality
+    datum over `Z` (`Z2CategoricalDualityOverZ D -> Empty`)! -/
+@[ha "4.6.1.7", ha "7.2.2.7", stacks "0FFP", stacks "0593", vol1 "chapter-10", tag "EN_NC16B_Z2_NOT_DUALIZABLE" "NC-16b Z/2Z Torsion Module Refutes Dualizability Over Z"]
+theorem z2_not_dualizable_over_Z
+    (D : Type)
+    (wit : Z2CategoricalDualityOverZ D) :
+    Empty := by
+  have hFalse : evalZ2SnakeList D wit.snd.fst true wit.fst = false :=
+    evalZ2SnakeList_always_false D wit.snd.fst true wit.fst
+  have hTrue : evalZ2SnakeList D wit.snd.fst true wit.fst = true :=
+    wit.snd.snd true
+  have hAbsurd : false = true :=
+    calc
+      false = evalZ2SnakeList D wit.snd.fst true wit.fst := Eq.symm hFalse
+      _ = true := hTrue
+  contradiction
+
+end HigherAlgebra

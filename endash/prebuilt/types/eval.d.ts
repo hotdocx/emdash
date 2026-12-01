@@ -1,0 +1,28 @@
+/**
+ * NbE Evaluator, Structural Functorial Lifting (`liftBodyToFun`), and
+ * Polarized Natural/Displayed Cell Evaluator (`evalNaturalCellTransf`) for `endash`.
+ */
+import { CatTerm, DisplayedBodyTerm, NaturalCellTerm, SigmaPolarity, Term, VarSym } from './ast';
+import { TransfMode } from './duality';
+import { Env, VCat, VFun, VTransf, Value } from './value';
+export declare function extendEnv(env: Env, varId: number, val: Value): Env;
+/**
+ * Collect all `global-ref` names referenced inside a kernel AST DAG in O(unique nodes) time.
+ */
+export declare function collectGlobalRefsInTerm(term: Term, out: Set<string>): void;
+export declare function catMentionsVar(cat: CatTerm, varId: number): boolean;
+export declare function termMentionsVar(term: Term, varId: number): boolean;
+export declare function naturalCellMentionsVar(cell: NaturalCellTerm, varId: number): boolean;
+export declare function displayedBodyMentionsVar(body: DisplayedBodyTerm, varId: number): boolean;
+export declare function evalCat(env: Env, cat: CatTerm): VCat;
+export declare function evalTerm(env: Env, term: Term): Value;
+export declare function prodPairFunVal(dom: VCat, fstCat: VCat, sndCat: VCat, fstFun: VFun, sndFun: VFun): VFun;
+export declare function fstFunVal(fstCat: VCat, sndCat: VCat): VFun;
+export declare function sndFunVal(fstCat: VCat, sndCat: VCat): VFun;
+export declare function curryCartFunVal(a: VCat, b: VCat, c: VCat, fun: VFun): VFun;
+export declare function uncurryCartFunVal(a: VCat, b: VCat, c: VCat, fun: VFun): VFun;
+export declare function sigmaFstFunVal(pol: SigmaPolarity, base: VCat, fam: VFun): VFun;
+export declare function sigmaIntroFunVal(pol: SigmaPolarity, base: VCat, fam: VFun, baseObj: Value): VFun;
+export declare function evalLamFunVal(env: Env, sym: VarSym, dom: VCat, cod: VCat, body: Term): VFun;
+export declare function liftBodyToFun(env: Env, sym: VarSym, domCat: VCat, codCat: VCat, body: Term, x0: Value, x1: Value): VFun;
+export declare function evalLamTransfVal(env: Env, mode: TransfMode, sym: VarSym, dom: VCat, cod: VCat, srcFun: VFun, dstFun: VFun, cellBody: NaturalCellTerm): VTransf;

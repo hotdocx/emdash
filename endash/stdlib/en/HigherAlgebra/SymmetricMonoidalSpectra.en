@@ -1,0 +1,154 @@
+-- Phase M3 (Part 2): Symmetric Monoidal Smash Product & Sphere Unit `S := Σ^∞ S^0_*` on Spectra
+-- (`HA §4.8.2 & Thm. 7.1.1.5`, `@[ha "7.1.1.5"]`, `@[kerodon "01C0"]`, `0` Axioms).
+--
+-- Promotes `7.1.1.5` in `books/catalogs/lurie-ha-map.json` by formalizing:
+--   1. The Sphere Prespectrum `SpherePrespectrum := Σ^∞ S^0_*` (`S_0 ≡ S^0_*`, `S_1 ≃ S^1_*`, `S_2 = S^2_*`);
+--   2. Levelwise & Day-Convolution Graded Smash Pairing on Prespectrum Towers;
+--   3. Sphere Left & Right Smash Unit Equivalences (`S_0 ∧ E_0 ≃_* E_0` & `E_0 ∧ S_0 ≃_* E_0`);
+--   4. Symmetric Smash Equivalence `E_p ∧ F_q ≃_* F_q ∧ E_p`; and
+--   5. Day-Convolution Spectral Bilinear Smash–Mapping Adjunction
+--      `PointedMap(E_p ∧ F_q, G_{p+q}) ≃ PointedMap(E_p, PointedMapSpace(F_q, G_{p+q}))`!
+
+import HigherAlgebra.SmashProduct
+
+namespace HigherAlgebra
+
+-- ============================================================================
+-- 1. The Sphere Prespectrum `S := Σ^∞ S^0_*` (`@[ha "7.1.1.5"]`, `0` Axioms)
+-- ============================================================================
+
+/-- **The Sphere Prespectrum `SpherePrespectrum := Σ^∞ S^0_*`** (`HA §4.8.2 / §7.1.1`, Kerodon `01C0`):
+    Level `0` is judgmentally `S^0_* = (Bool, false)`, level `1` is `Σ_* S^0_* ≃ S^1_*`,
+    and level `n` is the `n`-sphere `S^n_* := Σ^n_* S^0_*`! -/
+@[ha "7.1.1.5", kerodon "01C0", vol0 "chapter-17", vol0 "chapter-30", vol1 "chapter-7", tag "EN_HA_M3_04" "Sphere Prespectrum Unit S := SuspInfty S^0"]
+def SpherePrespectrum : Spectra.Prespectrum :=
+  Spectra.suspInftyPrespectrum Smash.S0Pointed
+
+def prespectrumLevel (E : Spectra.Prespectrum) (n : Nat) : Smash.PointedGrpd :=
+  E.fst n
+
+theorem spherePrespectrum_level0_eq :
+    prespectrumLevel SpherePrespectrum 0 = Smash.S0Pointed :=
+  rfl
+
+/-- Level-1 sphere `(SpherePrespectrum)_1` has underlying space equivalent to `Circle` (`S^1`)! -/
+@[ha "7.1.1.5", vol0 "chapter-26", vol1 "chapter-7"]
+def spherePrespectrum_level1_equiv_circle :
+    Circle ≃ (prespectrumLevel SpherePrespectrum 1).fst :=
+  Spectra.circle_equiv_susp_bool
+
+-- ============================================================================
+-- 2. Symmetric Smash Unit, Symmetry, & Day Bilinear Pairing on `Prespectrum`
+-- ============================================================================
+
+def symmPointedEquiv
+    (Xpt Ypt : Smash.PointedGrpd)
+    (e : Smash.PointedEquiv Xpt Ypt) :
+    Smash.PointedEquiv Ypt Xpt :=
+  let f := e.fst.fst
+  let g := e.fst.snd.fst
+  let l := e.fst.snd.snd.fst
+  let r := e.fst.snd.snd.snd
+  let pf := e.snd
+  ((g, (f, (r, l))),
+    calc
+      g Ypt.snd = g (f Xpt.snd) := congrArg g (Eq.symm pf)
+      _ = Xpt.snd := l Xpt.snd)
+
+def transPointedEquiv
+    (Xpt Ypt Zpt : Smash.PointedGrpd)
+    (e1 : Smash.PointedEquiv Xpt Ypt)
+    (e2 : Smash.PointedEquiv Ypt Zpt) :
+    Smash.PointedEquiv Xpt Zpt :=
+  let eqv13 : Xpt.fst ≃ Zpt.fst :=
+    calc
+      Xpt.fst ≃ Ypt.fst := e1.fst
+      _ ≃ Zpt.fst := e2.fst
+  (eqv13,
+    calc
+      eqv13.fst Xpt.snd
+        = e2.fst.fst (e1.fst.fst Xpt.snd) := rfl
+      _ = e2.fst.fst Ypt.snd := congrArg e2.fst.fst e1.snd
+      _ = Zpt.snd := e2.snd)
+
+/-- **Left Sphere Unit Equivalence (`S_0 ∧ E_n ≃_* E_n`, `@[ha "7.1.1.5"]`, `0` axioms!)** -/
+@[ha "7.1.1.5", kerodon "01C0", vol1 "chapter-7", tag "EN_HA_M3_05" "Sphere Prespectrum Left and Right Smash Unit Equivalences"]
+def sphere_left_smash_unit_equiv
+    (E : Spectra.Prespectrum)
+    (n : Nat) :
+    Smash.PointedEquiv
+      (Smash.SmashPointed (prespectrumLevel SpherePrespectrum 0) (prespectrumLevel E n))
+      (prespectrumLevel E n) :=
+  Smash.s0_smash_unit_equiv (prespectrumLevel E n)
+
+/-- **Right Sphere Unit Equivalence (`E_n ∧ S_0 ≃_* E_n`, `@[ha "7.1.1.5"]`, `0` axioms!)**:
+    Derived by composing smash symmetry `E_n ∧ S_0 ≃_* S_0 ∧ E_n` with `S_0 ∧ E_n ≃_* E_n`! -/
+@[ha "7.1.1.5", kerodon "01C0", vol1 "chapter-7"]
+def sphere_right_smash_unit_equiv
+    (E : Spectra.Prespectrum)
+    (n : Nat) :
+    Smash.PointedEquiv
+      (Smash.SmashPointed (prespectrumLevel E n) (prespectrumLevel SpherePrespectrum 0))
+      (prespectrumLevel E n) :=
+  transPointedEquiv
+    (Smash.SmashPointed (prespectrumLevel E n) (prespectrumLevel SpherePrespectrum 0))
+    (Smash.SmashPointed (prespectrumLevel SpherePrespectrum 0) (prespectrumLevel E n))
+    (prespectrumLevel E n)
+    (Smash.smash_comm_equiv (prespectrumLevel E n) (prespectrumLevel SpherePrespectrum 0))
+    (Smash.s0_smash_unit_equiv (prespectrumLevel E n))
+
+/-- **Graded Day-Smash Symmetry (`E_p ∧ F_q ≃_* F_q ∧ E_p`, `@[ha "7.1.1.5"]`, `0` axioms!)** -/
+@[ha "7.1.1.5", kerodon "01C0", vol1 "chapter-7"]
+def prespectrum_graded_smash_symm
+    (E F : Spectra.Prespectrum)
+    (p q : Nat) :
+    Smash.PointedEquiv
+      (Smash.SmashPointed (prespectrumLevel E p) (prespectrumLevel F q))
+      (Smash.SmashPointed (prespectrumLevel F q) (prespectrumLevel E p)) :=
+  Smash.smash_comm_equiv (prespectrumLevel E p) (prespectrumLevel F q)
+
+/-- Day-convolution graded bilinear spectrum pairing `∀ p q, E_p ∧ F_q ->_* G_{p+q}` (`HA §4.8.2 / §7.1.1`). -/
+def DaySpectrumPairing (E F G : Spectra.Prespectrum) : Type :=
+  forall (p q : Nat),
+    Smash.PointedMap
+      (Smash.SmashPointed (prespectrumLevel E p) (prespectrumLevel F q))
+      (prespectrumLevel G (Nat.add p q))
+
+/-- **Day-Smash Closed Spectral Adjunction at Bidegree `(p, q)` (`@[ha "7.1.1.5"]`, `0` axioms)**:
+    `PointedMap(E_p ∧ F_q, G_{p+q}) ≃ PointedMap(E_p, PointedMapSpace(F_q, G_{p+q}))`! -/
+@[ha "7.1.1.5", ha "4.8.2.11", kerodon "01C0", vol1 "chapter-7", tag "EN_HA_M3_06" "Day-Smash Closed Spectral Adjunction"]
+def day_spectrum_bidegree_adj_equiv
+    (E F G : Spectra.Prespectrum)
+    (p q : Nat) :
+    Smash.TypeEquiv
+      (Smash.PointedMap
+        (Smash.SmashPointed (prespectrumLevel E p) (prespectrumLevel F q))
+        (prespectrumLevel G (Nat.add p q)))
+      (Smash.PointedMap
+        (prespectrumLevel E p)
+        (Smash.PointedMapSpace (prespectrumLevel F q) (prespectrumLevel G (Nat.add p q)))) :=
+  Smash.smash_map_adj_equiv
+    (prespectrumLevel E p)
+    (prespectrumLevel F q)
+    (prespectrumLevel G (Nat.add p q))
+
+def LoopPointedSpace (Gpt : Smash.PointedGrpd) : Smash.PointedGrpd :=
+  (Gpt.snd = Gpt.snd, rfl)
+
+/-- Universal characterization of maps out of the Sphere Spectrum `Σ^∞ S^0_*` into any `Ω`-spectrum `F`:
+    `SpectrumMap(Σ^∞ S^0_*, F) ≃ PointedMap(S^0_*, F_0)` (`HA Cor. 1.4.4.5 / §7.1.1`, `0` axioms)! -/
+@[ha "7.1.1.5", kerodon "01C0", vol1 "chapter-7"]
+def sphere_spectrum_corepresents_zeroth_space (F : JoinSpectra.OmegaSpectrum) :
+    (Sigma (f0 : Smash.PointedMap Smash.S0Pointed (F.fst 0)),
+      Sigma (f1 : Smash.PointedMap (Spectra.SuspPointed Smash.S0Pointed) (F.fst 1)),
+        f1 =
+          (Spectra.susp_loop_adj_equiv Smash.S0Pointed (F.fst 1)).snd.fst
+            ((fun x => (F.snd 0).fst.fst (f0.fst x)),
+              calc
+                (F.snd 0).fst.fst (f0.fst Smash.S0Pointed.snd)
+                  = (F.snd 0).fst.fst (F.fst 0).snd := congrArg (F.snd 0).fst.fst f0.snd
+                _ = (LoopPointedSpace (F.fst 1)).snd := (F.snd 0).snd)) ≃
+      Smash.PointedMap Smash.S0Pointed (F.fst 0) :=
+  Spectra.spectrum_map_susp_infty_equiv_zeroth Smash.S0Pointed F
+
+end HigherAlgebra

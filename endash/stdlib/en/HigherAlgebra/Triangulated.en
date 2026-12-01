@@ -1,0 +1,345 @@
+-- Phase B4 (Part 2): Lurie *Higher Algebra* §1.1.2–1.1.3 — Triangle Rotation & Octahedral
+-- Cofiber Composition (`HA Prop. 1.1.2.10` / Kerodon `017F`) and Verdier Triangulated Structure
+-- on the Homotopy Category `hC` (`TriangulatedCat`, `HA Thm. 1.1.3.6` / Kerodon `017R`).
+
+import HigherAlgebra.ExactFunctors
+
+namespace HigherAlgebra
+
+-- ============================================================================
+-- 1. Triangle Rotation & Octahedral Cofiber Composition on `StableExt.StableCat`
+-- ============================================================================
+
+/-- Canonical zero exact triangle `0 -> 0 -> 0 -> Σ 0` on `StableExt.zeroStableCat` (`0` axioms). -/
+def zeroExactTriangle : StableExt.ExactTriangle StableExt.zeroStableCat :=
+  ((), ((), ((), ((), ((), ((), (rfl, rfl)))))))
+
+/-- Forward and backward rotation of exact triangles in a synthetic stable category
+    (Lurie *Higher Algebra* Prop. 1.1.2.10 / Kerodon `017F`):
+      `(X -f-> Y -g-> Z -h-> ΣX)` rotates forward to `(Y -g-> Z -h-> ΣX --> ΣY)`
+      and backward to `(ΩZ --> X -f-> Y -g-> Z)`. -/
+@[ha "1.1.2.10", kerodon "017F", vol0 "chapter-12", vol1 "chapter-2", tag "EN_HA_B4_03" "Rotation of Exact Triangles"]
+structure TriangleRotationData (C : StableExt.StableCat) where
+  rotateForward : StableExt.ExactTriangle C -> StableExt.ExactTriangle C
+  forwardX : forall (T : StableExt.ExactTriangle C), triX C (rotateForward T) = triY C T
+  forwardY : forall (T : StableExt.ExactTriangle C), triY C (rotateForward T) = triZ C T
+  forwardZ : forall (T : StableExt.ExactTriangle C), triZ C (rotateForward T) = stSusp C (triX C T)
+  rotateBackward : StableExt.ExactTriangle C -> StableExt.ExactTriangle C
+  backwardX : forall (T : StableExt.ExactTriangle C), triX C (rotateBackward T) = stLoop C (triZ C T)
+  backwardY : forall (T : StableExt.ExactTriangle C), triY C (rotateBackward T) = triX C T
+  backwardZ : forall (T : StableExt.ExactTriangle C), triZ C (rotateBackward T) = triY C T
+
+def zeroTriangleRotation : TriangleRotationData StableExt.zeroStableCat :=
+  @TriangleRotationData.mk StableExt.zeroStableCat
+    (fun (T : StableExt.ExactTriangle StableExt.zeroStableCat) => T)
+    (fun _ => rfl)
+    (fun _ => rfl)
+    (fun _ => rfl)
+    (fun (T : StableExt.ExactTriangle StableExt.zeroStableCat) => T)
+    (fun _ => rfl)
+    (fun _ => rfl)
+    (fun _ => rfl)
+
+/-- **Rotated `Ext^0` Exactness (`0` axioms)**: Applying `StableExt.exact_triangle_ext0_comp_zero`
+    to `rotateForward R T` proves that the rotated pair `(triF', triG')` annihilates on `Ext^0_C(W, -)`. -/
+@[ha "1.1.2.10", kerodon "017F", vol1 "chapter-2"]
+theorem rotated_triangle_ext0_comp_zero
+    (C : StableExt.StableCat)
+    (R : TriangleRotationData C)
+    (T : StableExt.ExactTriangle C) :
+    stComp C
+      (triX C (@TriangleRotationData.rotateForward C R T))
+      (triY C (@TriangleRotationData.rotateForward C R T))
+      (triZ C (@TriangleRotationData.rotateForward C R T))
+      (triG C (@TriangleRotationData.rotateForward C R T))
+      (triF C (@TriangleRotationData.rotateForward C R T)) =
+    stZeroMor C
+      (triX C (@TriangleRotationData.rotateForward C R T))
+      (triZ C (@TriangleRotationData.rotateForward C R T)) :=
+  triGFZero C (@TriangleRotationData.rotateForward C R T)
+
+/-- Octahedral cofiber composition data (Lurie *Higher Algebra* Prop. 1.1.2.10 / Verdier TR4):
+    for composable morphisms `X -f-> Y -g-> Z` with cofiber triangles `Cf`, `Cgf`, `Cg`,
+    packages the induced exact triangle `Cf -u-> Cgf -v-> Cg -w-> ΣCf` and commuting squares. -/
+@[ha "1.1.2.10", kerodon "017F", vol1 "chapter-2", tag "EN_HA_B4_04" "Octahedral Cofiber Composition"]
+structure OctahedralCofiberData (C : StableExt.StableCat) where
+  tf : StableExt.ExactTriangle C
+  tgf : StableExt.ExactTriangle C
+  tg : StableExt.ExactTriangle C
+  cofiberTri : StableExt.ExactTriangle C
+  cofiberXEq : triX C cofiberTri = triZ C tf
+  cofiberYEq : triY C cofiberTri = triZ C tgf
+  cofiberZEq : triZ C cofiberTri = triZ C tg
+
+/-- In any `OctahedralCofiberData C`, the induced cofiber comparison maps `v ∘ u` compose to `0` (`0` axioms). -/
+theorem octahedral_induced_comp_zero
+    (C : StableExt.StableCat)
+    (O : OctahedralCofiberData C) :
+    stComp C
+      (triX C (@OctahedralCofiberData.cofiberTri C O))
+      (triY C (@OctahedralCofiberData.cofiberTri C O))
+      (triZ C (@OctahedralCofiberData.cofiberTri C O))
+      (triG C (@OctahedralCofiberData.cofiberTri C O))
+      (triF C (@OctahedralCofiberData.cofiberTri C O)) =
+    stZeroMor C
+      (triX C (@OctahedralCofiberData.cofiberTri C O))
+      (triZ C (@OctahedralCofiberData.cofiberTri C O)) :=
+  triGFZero C (@OctahedralCofiberData.cofiberTri C O)
+
+def zeroOctahedralWitness : OctahedralCofiberData StableExt.zeroStableCat :=
+  @OctahedralCofiberData.mk StableExt.zeroStableCat
+    zeroExactTriangle
+    zeroExactTriangle
+    zeroExactTriangle
+    zeroExactTriangle
+    rfl
+    rfl
+    rfl
+
+-- ============================================================================
+-- 2. Verdier Triangulated Homotopy Category `hC` (Lurie HA Thm. 1.1.3.6)
+-- ============================================================================
+
+/-- Verdier triangulated category structure (`HA Thm. 1.1.3.6` / Kerodon `017R`) built directly
+    over Volume 0's `PreadditiveCat` (`Cat.Homology`), assembling suspension `[1]`, loop `[-1]`,
+    distinguished triangles, TR1 (identity & cofiber completion), TR2 (signed rotation),
+    TR3 (triangle morphism filling), and TR4 (octahedral cofiber composition). -/
+@[ha "1.1.3.6", kerodon "017R", vol0 "chapter-31", vol1 "chapter-2", tag "EN_HA_B4_05" "Verdier Triangulated Homotopy Category hC"]
+structure TriangulatedCat where
+  pre : PreadditiveCat
+  zeroObj : preObj pre
+  idZeroEq : cat1Id (preCat pre) zeroObj = preZeroMor pre zeroObj zeroObj
+  shiftObj : preObj pre -> preObj pre
+  loopObj : preObj pre -> preObj pre
+  shiftMor :
+    forall (X Y : preObj pre), preHom pre X Y -> preHom pre (shiftObj X) (shiftObj Y)
+  shiftId :
+    forall (X : preObj pre),
+      shiftMor X X (cat1Id (preCat pre) X) = cat1Id (preCat pre) (shiftObj X)
+  shiftZero :
+    forall (X Y : preObj pre),
+      shiftMor X Y (preZeroMor pre X Y) = preZeroMor pre (shiftObj X) (shiftObj Y)
+  DistTri :
+    forall (X Y Z : preObj pre),
+      preHom pre X Y -> preHom pre Y Z -> preHom pre Z (shiftObj X) -> Type
+  distCompGF :
+    forall (X Y Z : preObj pre)
+      (f : preHom pre X Y) (g : preHom pre Y Z) (h : preHom pre Z (shiftObj X)),
+      DistTri X Y Z f g h ->
+        cat1Comp (preCat pre) X Y Z g f = preZeroMor pre X Z
+  distCompHG :
+    forall (X Y Z : preObj pre)
+      (f : preHom pre X Y) (g : preHom pre Y Z) (h : preHom pre Z (shiftObj X)),
+      DistTri X Y Z f g h ->
+        cat1Comp (preCat pre) Y Z (shiftObj X) h g = preZeroMor pre Y (shiftObj X)
+  tr1Identity :
+    forall (X : preObj pre),
+      DistTri X X zeroObj
+        (cat1Id (preCat pre) X)
+        (preZeroMor pre X zeroObj)
+        (preZeroMor pre zeroObj (shiftObj X))
+  tr1Cofiber :
+    forall (X Y : preObj pre) (f : preHom pre X Y),
+      Sigma (Z : preObj pre),
+        Sigma (g : preHom pre Y Z),
+          Sigma (h : preHom pre Z (shiftObj X)),
+            DistTri X Y Z f g h
+  tr2Rotate :
+    forall (X Y Z : preObj pre)
+      (f : preHom pre X Y) (g : preHom pre Y Z) (h : preHom pre Z (shiftObj X)),
+      DistTri X Y Z f g h ->
+        DistTri Y Z (shiftObj X) g h (preNegMor pre (shiftObj X) (shiftObj Y) (shiftMor X Y f))
+  tr3Fill :
+    forall (X Y Z X2 Y2 Z2 : preObj pre)
+      (f : preHom pre X Y) (g : preHom pre Y Z) (h : preHom pre Z (shiftObj X))
+      (f2 : preHom pre X2 Y2) (g2 : preHom pre Y2 Z2) (h2 : preHom pre Z2 (shiftObj X2)),
+      DistTri X Y Z f g h ->
+        DistTri X2 Y2 Z2 f2 g2 h2 ->
+          forall (u : preHom pre X X2) (v : preHom pre Y Y2),
+            cat1Comp (preCat pre) X Y Y2 v f = cat1Comp (preCat pre) X X2 Y2 f2 u ->
+              Sigma (w : preHom pre Z Z2),
+                cat1Comp (preCat pre) Y Z Z2 w g = cat1Comp (preCat pre) Y Y2 Z2 g2 v
+  tr4Octahedral :
+    forall (X Y Z Cf Cgf Cg : preObj pre)
+      (f : preHom pre X Y) (g : preHom pre Y Z)
+      (ifMor : preHom pre Y Cf) (df : preHom pre Cf (shiftObj X))
+      (igf : preHom pre Z Cgf) (dgf : preHom pre Cgf (shiftObj X))
+      (ig : preHom pre Z Cg) (dg : preHom pre Cg (shiftObj Y)),
+      DistTri X Y Cf f ifMor df ->
+        DistTri X Z Cgf (cat1Comp (preCat pre) X Y Z g f) igf dgf ->
+          DistTri Y Z Cg g ig dg ->
+            Sigma (u : preHom pre Cf Cgf),
+              Sigma (v : preHom pre Cgf Cg),
+                Sigma (w : preHom pre Cg (shiftObj Cf)),
+                  DistTri Cf Cgf Cg u v w
+
+/-- **Representable Cohomological Annihilation (`0` axioms)**:
+    In ANY `TC : TriangulatedCat`, for any distinguished triangle `(X -f-> Y -g-> Z -h-> X[1])`,
+    test object `W`, and morphism `alpha : W -> X`, `g ∘ (f ∘ alpha) = 0` in `hC`! -/
+@[ha "1.1.3.6", kerodon "017R", vol1 "chapter-2"]
+theorem triangulated_hom_comp_zero
+    (TC : TriangulatedCat)
+    (W X Y Z : preObj (TriangulatedCat.pre TC))
+    (f : preHom (TriangulatedCat.pre TC) X Y)
+    (g : preHom (TriangulatedCat.pre TC) Y Z)
+    (h : preHom (TriangulatedCat.pre TC) Z (TriangulatedCat.shiftObj TC X))
+    (hTri : TriangulatedCat.DistTri TC X Y Z f g h)
+    (alpha : preHom (TriangulatedCat.pre TC) W X) :
+    cat1Comp (preCat (TriangulatedCat.pre TC)) W Y Z g
+      (cat1Comp (preCat (TriangulatedCat.pre TC)) W X Y f alpha) =
+    preZeroMor (TriangulatedCat.pre TC) W Z :=
+  calc
+    cat1Comp (preCat (TriangulatedCat.pre TC)) W Y Z g
+        (cat1Comp (preCat (TriangulatedCat.pre TC)) W X Y f alpha)
+      = cat1Comp (preCat (TriangulatedCat.pre TC)) W X Z
+          (cat1Comp (preCat (TriangulatedCat.pre TC)) X Y Z g f) alpha :=
+        cat1Assoc (preCat (TriangulatedCat.pre TC)) W X Y Z g f alpha
+    _ = cat1Comp (preCat (TriangulatedCat.pre TC)) W X Z
+          (preZeroMor (TriangulatedCat.pre TC) X Z) alpha :=
+        congrArg
+          (fun k => cat1Comp (preCat (TriangulatedCat.pre TC)) W X Z k alpha)
+          (TriangulatedCat.distCompGF TC X Y Z f g h hTri)
+    _ = preZeroMor (TriangulatedCat.pre TC) W Z :=
+        preCompZeroRight (TriangulatedCat.pre TC) W X Z alpha
+
+/-- **Rotated Boundary Annihilation (`0` axioms)**:
+    Applying Verdier TR2 (`tr2Rotate`) to `(X -f-> Y -g-> Z -h-> X[1])` proves `(-f[1]) ∘ h = 0`! -/
+@[ha "1.1.3.6", kerodon "017R", vol1 "chapter-2"]
+theorem triangulated_rotated_boundary_zero
+    (TC : TriangulatedCat)
+    (X Y Z : preObj (TriangulatedCat.pre TC))
+    (f : preHom (TriangulatedCat.pre TC) X Y)
+    (g : preHom (TriangulatedCat.pre TC) Y Z)
+    (h : preHom (TriangulatedCat.pre TC) Z (TriangulatedCat.shiftObj TC X))
+    (hTri : TriangulatedCat.DistTri TC X Y Z f g h) :
+    cat1Comp
+      (preCat (TriangulatedCat.pre TC))
+      Z
+      (TriangulatedCat.shiftObj TC X)
+      (TriangulatedCat.shiftObj TC Y)
+      (preNegMor (TriangulatedCat.pre TC)
+        (TriangulatedCat.shiftObj TC X)
+        (TriangulatedCat.shiftObj TC Y)
+        (TriangulatedCat.shiftMor TC X Y f))
+      h =
+    preZeroMor
+      (TriangulatedCat.pre TC)
+      Z
+      (TriangulatedCat.shiftObj TC Y) :=
+  TriangulatedCat.distCompHG
+    TC
+    Y
+    Z
+    (TriangulatedCat.shiftObj TC X)
+    g
+    h
+    (preNegMor (TriangulatedCat.pre TC)
+      (TriangulatedCat.shiftObj TC X)
+      (TriangulatedCat.shiftObj TC Y)
+      (TriangulatedCat.shiftMor TC X Y f))
+    (TriangulatedCat.tr2Rotate TC X Y Z f g h hTri)
+
+-- ============================================================================
+-- 3. Concrete `0`-Axiom `AbGroup`, `PreadditiveCat`, & `TriangulatedCat` Witnesses
+-- ============================================================================
+
+def zeroCat1 : Cat1 :=
+  (Unit,
+    (fun (_ _ : Unit) => Unit,
+      (fun (_ : Unit) => (),
+        (fun (_ _ _ : Unit) (_ _ : Unit) => (),
+          (fun (_ _ : Unit) (_ : Unit) => rfl,
+            (fun (_ _ : Unit) (_ : Unit) => rfl,
+              fun (_ _ _ _ : Unit) (_ _ _ : Unit) => rfl))))))
+
+def zeroPreadditiveCat : PreadditiveCat :=
+  (zeroCat1,
+    (fun (_ _ : Unit) => (),
+      (fun (_ _ : Unit) (_ _ : Unit) => (),
+        (fun (_ _ : Unit) (_ : Unit) => (),
+          (fun (_ _ : Unit) =>
+            (fun (_ : Unit) => rfl,
+              (fun (_ : Unit) => rfl,
+                (fun (_ _ _ : Unit) => rfl,
+                  (fun (_ _ : Unit) => rfl,
+                    fun (_ : Unit) => rfl)))),
+            (fun (_ _ _ : Unit) (_ _ _ : Unit) => rfl,
+              (fun (_ _ _ : Unit) (_ _ _ : Unit) => rfl,
+                (fun (_ _ _ : Unit) (_ : Unit) => rfl,
+                  fun (_ _ _ : Unit) (_ : Unit) => rfl))))))))
+
+def zeroTriangulatedCat : TriangulatedCat :=
+  TriangulatedCat.mk
+    zeroPreadditiveCat
+    ()
+    rfl
+    (fun (x : Unit) => x)
+    (fun (x : Unit) => x)
+    (fun (_ _ : Unit) (f : Unit) => f)
+    (fun (_ : Unit) => rfl)
+    (fun (_ _ : Unit) => rfl)
+    (fun (_ _ _ : Unit) (_ _ _ : Unit) => Unit)
+    (fun (_ _ _ : Unit) (_ _ _ : Unit) _ => rfl)
+    (fun (_ _ _ : Unit) (_ _ _ : Unit) _ => rfl)
+    (fun (_ : Unit) => ())
+    (fun (_ _ : Unit) (_ : Unit) => ((), ((), ((), ()))))
+    (fun (_ _ _ : Unit) (_ _ _ : Unit) _ => ())
+    (fun (_ _ _ _ _ _ : Unit) (_ _ _ _ _ _ : Unit) _ _ (_ _ : Unit) _ => ((), rfl))
+    (fun (_ _ _ _ _ _ : Unit) (_ _ _ _ _ _ _ _ : Unit) _ _ _ => ((), ((), ((), ()))))
+
+/-- Concrete non-zero Abelian group `Z/2Z` (`Bool` under XOR, `false` = `0`, `true` = `1 ≠ 0`)! -/
+def boolXor (a b : Bool) : Bool :=
+  match a with
+  | false => b
+  | true => Bool.not b
+
+theorem boolXor_false_right (a : Bool) : boolXor a false = a := by
+  cases a with
+    | false => rfl
+    | true => rfl
+
+theorem boolXor_false_left (a : Bool) : boolXor false a = a := rfl
+
+theorem boolXor_assoc (a b c : Bool) :
+    boolXor (boolXor a b) c = boolXor a (boolXor b c) := by
+  cases a with
+    | false => rfl
+    | true =>
+      cases b with
+        | false => rfl
+        | true =>
+          cases c with
+            | false => rfl
+            | true => rfl
+
+theorem boolXor_comm (a b : Bool) : boolXor a b = boolXor b a := by
+  cases a with
+    | false =>
+      cases b with
+        | false => rfl
+        | true => rfl
+    | true =>
+      cases b with
+        | false => rfl
+        | true => rfl
+
+theorem boolXor_self (a : Bool) : boolXor a a = false := by
+  cases a with
+    | false => rfl
+    | true => rfl
+
+def boolXorAbGroup : AbGroup :=
+  (Bool,
+    (false,
+      (boolXor,
+        (fun (x : Bool) => x,
+          (boolXor_false_right,
+            (boolXor_false_left,
+              (boolXor_assoc,
+                (boolXor_comm, boolXor_self))))))))
+
+theorem boolXorAbGroup_nontrivial : (true = abZero boolXorAbGroup) -> Empty := by
+  intro h
+  contradiction
+
+end HigherAlgebra

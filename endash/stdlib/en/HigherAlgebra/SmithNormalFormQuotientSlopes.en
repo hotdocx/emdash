@@ -1,0 +1,1478 @@
+/-
+  Phase N2 (Volume I Chapter 21 Core — Engine 1 of the Five-Engine RH Spine):
+  Constructive Smith Normal Form (`SmithFactorization1`, `by cas_smith`),
+  `2 × 2` Determinant Multiplicativity & DVR Cokernel Valuation-Length Additivity
+  (`smith_det_valuation_eq_coker_length`), and Arakelov Quotient / Sublattice
+  Slope Bounds (`quotient_slope_bounds_from_smith_gains` & `pointwise_ask_le_main_plus_err_of_bost_slope`)
+  (`stdlib/en/HigherAlgebra/SmithNormalFormQuotientSlopes.en`, `0` Axioms, `0 LOC` TCB Delta).
+
+  Synthesizes:
+    1. **`2 × 2` Matrix Determinants & Unimodular Smith Factorizations (`@[rh "Formalism.SmithDeterminants.StatementDVR"]`, `@[stacks "00L0"]`, `@[ha "7.2.1.19"]`)**:
+       - `mat2DetR_mul`: `det(X · Y) = det(X) · det(Y)` over ANY `CommRing1`,
+       - `SmithFactorization1 R A`: unimodular `U, U_inv, V, V_inv ∈ M_2(R)` with `U A V = diag(d_1, d_2)`
+         and `d_2 = q · d_1`, proving `smith_unimodular_image_iff` (`im(A) ≃ im(diag(d_1, d_2))`),
+       - `dvr_unit_val_eq_zero` & **`smith_det_valuation_eq_coker_length`**: over ANY integral DVR
+         `(R, V)`, unimodular factors have valuation `0`, so `v(det A) = v(d_1) + v(d_2)`
+         (plus arbitrary-rank `smith_list_prod_val_eq_coker_length`!).
+    2. **Certified Integer Smith Factorizations & `p`-adic Cokernel Lengths (`by cas_smith`)**:
+       - `smith_2x2_torsion_2_6_at_p2`, `smith_2x2_torsion_2_6_at_p3`,
+         `smith_2x2_diag_4_6_normalizes_to_2_12`, `smith_3x3_torsion_3_15_at_p3`,
+         `smith_3x3_torsion_3_15_at_p5`!
+    3. **Arakelov Quotient Slope Bounds & `PointwiseBoundVariant` (`@[rh "Formalism.SizeWindowBrackets.QuotientSlopeBoundsWith"]`, `@[rh "Formalism.SizeWindowBrackets.SlopesFromSizeAndCount"]`)**:
+       - `quotient_slope_bounds_from_smith_gains`: tightens Wave 14's Bost `SlopeIneq` by finite-place
+         divisor/cokernel-length gains `G`, yielding `μ_min(L) + G <= μ_max(M) + Δ_∞`,
+       - **`pointwise_ask_le_main_plus_err_of_bost_slope`**: cancels finite-place Smith gain `G`
+         against the archimedean target decomposition `ArchRaw <= Main + G + Err_tgt` to derive
+         `ASK(u_0) <= Main(u_0) + Err(u_0)`!
+    4. **Mandatory Soundness & Negative Controls (`NC-22a` Part 2, `0` Axioms)**:
+       - `non_smith_pair_4_6_fails_divisibility`: `4 ∤ 6` refutes `diag(4, 6)` as a Smith normal form
+         (true SNF is `diag(2, 12)`),
+       - `pointwise_ask_bound_fails_without_divisor_gain`: without finite-place Smith divisor gain,
+         a nonzero morphism `φ : L -> M` exists even when `ASK(u_0) > Main(u_0) + Err(u_0)`!
+-/
+
+import Cat.SpectralSeq
+import HigherAlgebra.HarderNarasimhanSlopes
+import AlgebraicGeometry.InfinitesimalJetsHasseValuations
+
+namespace HigherAlgebra
+
+open CategoryTheory
+open AlgebraicGeometry
+
+def n2EmptyElim {A : Type} (e : Empty) : A :=
+  absurd () (fun (_ : Unit) => e)
+
+-- ============================================================================
+-- 1. Commutative Ring Identities, `2 × 2` Matrices `SnfMat2Car`, & `det(X Y) = det(X) det(Y)`
+-- ============================================================================
+
+def SnfMat2Car (R : CommRing1) : Type :=
+  Prod (Prod (crCar R) (crCar R)) (Prod (crCar R) (crCar R))
+
+def snfMat2OneR (R : CommRing1) : SnfMat2Car R :=
+  ((crOne R, crZero R), (crZero R, crOne R))
+
+def snfMat2MulR (R : CommRing1) (X Y : SnfMat2Car R) : SnfMat2Car R :=
+  ((crAdd R (crMul R X.fst.fst Y.fst.fst) (crMul R X.fst.snd Y.snd.fst),
+    crAdd R (crMul R X.fst.fst Y.fst.snd) (crMul R X.fst.snd Y.snd.snd)),
+   (crAdd R (crMul R X.snd.fst Y.fst.fst) (crMul R X.snd.snd Y.snd.fst),
+    crAdd R (crMul R X.snd.fst Y.fst.snd) (crMul R X.snd.snd Y.snd.snd)))
+
+theorem snf_ring_middle_four (R : CommRing1) (a b c d : crCar R) :
+    crAdd R (crAdd R a b) (crAdd R c d) = crAdd R (crAdd R a c) (crAdd R b d) :=
+  rmod_middle_four R (regularRMod1 R) a b c d
+
+theorem snf_mat2_entry_assoc
+    (R : CommRing1)
+    (x0 x1 y00 y01 y10 y11 z0 z1 : crCar R) :
+    crAdd R
+      (crMul R (crAdd R (crMul R x0 y00) (crMul R x1 y10)) z0)
+      (crMul R (crAdd R (crMul R x0 y01) (crMul R x1 y11)) z1) =
+    crAdd R
+      (crMul R x0 (crAdd R (crMul R y00 z0) (crMul R y01 z1)))
+      (crMul R x1 (crAdd R (crMul R y10 z0) (crMul R y11 z1))) :=
+  calc
+    crAdd R
+        (crMul R (crAdd R (crMul R x0 y00) (crMul R x1 y10)) z0)
+        (crMul R (crAdd R (crMul R x0 y01) (crMul R x1 y11)) z1)
+      = crAdd R
+          (crAdd R (crMul R (crMul R x0 y00) z0) (crMul R (crMul R x1 y10) z0))
+          (crAdd R (crMul R (crMul R x0 y01) z1) (crMul R (crMul R x1 y11) z1)) :=
+        congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+          (alg_prod_eq (crCar R) (crCar R)
+            (crMul R (crAdd R (crMul R x0 y00) (crMul R x1 y10)) z0,
+             crMul R (crAdd R (crMul R x0 y01) (crMul R x1 y11)) z1)
+            (crAdd R (crMul R (crMul R x0 y00) z0) (crMul R (crMul R x1 y10) z0),
+             crAdd R (crMul R (crMul R x0 y01) z1) (crMul R (crMul R x1 y11) z1))
+            (AssocRing1.rightDistrib (crRing R) (crMul R x0 y00) (crMul R x1 y10) z0)
+            (AssocRing1.rightDistrib (crRing R) (crMul R x0 y01) (crMul R x1 y11) z1))
+    _ = crAdd R
+          (crAdd R (crMul R (crMul R x0 y00) z0) (crMul R (crMul R x0 y01) z1))
+          (crAdd R (crMul R (crMul R x1 y10) z0) (crMul R (crMul R x1 y11) z1)) :=
+        snf_ring_middle_four R
+          (crMul R (crMul R x0 y00) z0)
+          (crMul R (crMul R x1 y10) z0)
+          (crMul R (crMul R x0 y01) z1)
+          (crMul R (crMul R x1 y11) z1)
+    _ = crAdd R
+          (crAdd R (crMul R x0 (crMul R y00 z0)) (crMul R x0 (crMul R y01 z1)))
+          (crAdd R (crMul R x1 (crMul R y10 z0)) (crMul R x1 (crMul R y11 z1))) :=
+        congrArg (fun (p : Prod (Prod (crCar R) (crCar R)) (Prod (crCar R) (crCar R))) =>
+          crAdd R (crAdd R p.fst.fst p.fst.snd) (crAdd R p.snd.fst p.snd.snd))
+          (alg_prod_eq (Prod (crCar R) (crCar R)) (Prod (crCar R) (crCar R))
+            ((crMul R (crMul R x0 y00) z0, crMul R (crMul R x0 y01) z1),
+             (crMul R (crMul R x1 y10) z0, crMul R (crMul R x1 y11) z1))
+            ((crMul R x0 (crMul R y00 z0), crMul R x0 (crMul R y01 z1)),
+             (crMul R x1 (crMul R y10 z0), crMul R x1 (crMul R y11 z1)))
+            (alg_prod_eq (crCar R) (crCar R)
+              (crMul R (crMul R x0 y00) z0, crMul R (crMul R x0 y01) z1)
+              (crMul R x0 (crMul R y00 z0), crMul R x0 (crMul R y01 z1))
+              (AssocRing1.mulAssoc (crRing R) x0 y00 z0)
+              (AssocRing1.mulAssoc (crRing R) x0 y01 z1))
+            (alg_prod_eq (crCar R) (crCar R)
+              (crMul R (crMul R x1 y10) z0, crMul R (crMul R x1 y11) z1)
+              (crMul R x1 (crMul R y10 z0), crMul R x1 (crMul R y11 z1))
+              (AssocRing1.mulAssoc (crRing R) x1 y10 z0)
+              (AssocRing1.mulAssoc (crRing R) x1 y11 z1)))
+    _ = crAdd R
+          (crMul R x0 (crAdd R (crMul R y00 z0) (crMul R y01 z1)))
+          (crMul R x1 (crAdd R (crMul R y10 z0) (crMul R y11 z1))) :=
+        congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+          (alg_prod_eq (crCar R) (crCar R)
+            (crAdd R (crMul R x0 (crMul R y00 z0)) (crMul R x0 (crMul R y01 z1)),
+             crAdd R (crMul R x1 (crMul R y10 z0)) (crMul R x1 (crMul R y11 z1)))
+            (crMul R x0 (crAdd R (crMul R y00 z0) (crMul R y01 z1)),
+             crMul R x1 (crAdd R (crMul R y10 z0) (crMul R y11 z1)))
+            (Eq.symm (AssocRing1.leftDistrib (crRing R) x0 (crMul R y00 z0) (crMul R y01 z1)))
+            (Eq.symm (AssocRing1.leftDistrib (crRing R) x1 (crMul R y10 z0) (crMul R y11 z1))))
+
+theorem snf_ring_neg_neg (R : CommRing1) (x : crCar R) :
+    crNeg R (crNeg R x) = x :=
+  calc
+    crNeg R (crNeg R x)
+      = crAdd R (crNeg R (crNeg R x)) (crZero R) :=
+        Eq.symm (AssocRing1.addZero (crRing R) (crNeg R (crNeg R x)))
+    _ = crAdd R (crNeg R (crNeg R x)) (crAdd R (crNeg R x) x) :=
+        congrArg (crAdd R (crNeg R (crNeg R x))) (Eq.symm (AssocRing1.addLeftNeg (crRing R) x))
+    _ = crAdd R (crAdd R (crNeg R (crNeg R x)) (crNeg R x)) x :=
+        Eq.symm (AssocRing1.addAssoc (crRing R) (crNeg R (crNeg R x)) (crNeg R x) x)
+    _ = crAdd R (crZero R) x :=
+        congrArg (fun (z : crCar R) => crAdd R z x) (AssocRing1.addLeftNeg (crRing R) (crNeg R x))
+    _ = x := AssocRing1.zeroAdd (crRing R) x
+
+theorem snf_ring_neg_add (R : CommRing1) (a b : crCar R) :
+    crNeg R (crAdd R a b) = crAdd R (crNeg R a) (crNeg R b) := by
+  have hCancel :
+      crAdd R (crAdd R (crNeg R a) (crNeg R b)) (crAdd R a b) = crZero R :=
+    calc
+      crAdd R (crAdd R (crNeg R a) (crNeg R b)) (crAdd R a b)
+        = crAdd R (crAdd R (crNeg R a) a) (crAdd R (crNeg R b) b) :=
+          snf_ring_middle_four R (crNeg R a) (crNeg R b) a b
+      _ = crAdd R (crZero R) (crZero R) :=
+          congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crAdd R (crNeg R a) a, crAdd R (crNeg R b) b)
+              (crZero R, crZero R)
+              (AssocRing1.addLeftNeg (crRing R) a)
+              (AssocRing1.addLeftNeg (crRing R) b))
+      _ = crZero R := AssocRing1.zeroAdd (crRing R) (crZero R)
+  exact
+    calc
+      crNeg R (crAdd R a b)
+        = crAdd R (crZero R) (crNeg R (crAdd R a b)) :=
+          Eq.symm (AssocRing1.zeroAdd (crRing R) (crNeg R (crAdd R a b)))
+      _ = crAdd R (crAdd R (crAdd R (crNeg R a) (crNeg R b)) (crAdd R a b)) (crNeg R (crAdd R a b)) :=
+          congrArg (fun (z : crCar R) => crAdd R z (crNeg R (crAdd R a b))) (Eq.symm hCancel)
+      _ = crAdd R (crAdd R (crNeg R a) (crNeg R b)) (crAdd R (crAdd R a b) (crNeg R (crAdd R a b))) :=
+          AssocRing1.addAssoc (crRing R) (crAdd R (crNeg R a) (crNeg R b)) (crAdd R a b) (crNeg R (crAdd R a b))
+      _ = crAdd R (crAdd R (crNeg R a) (crNeg R b)) (crZero R) :=
+          congrArg (crAdd R (crAdd R (crNeg R a) (crNeg R b))) (ring_add_right_neg R (crAdd R a b))
+      _ = crAdd R (crNeg R a) (crNeg R b) :=
+          AssocRing1.addZero (crRing R) (crAdd R (crNeg R a) (crNeg R b))
+
+theorem snf_ring_mul_neg_right (R : CommRing1) (a b : crCar R) :
+    crMul R a (crNeg R b) = crNeg R (crMul R a b) :=
+  calc
+    crMul R a (crNeg R b)
+      = crMul R (crNeg R b) a := CommRing1.mulComm R a (crNeg R b)
+    _ = crNeg R (crMul R b a) := ring_neg_mul_left R b a
+    _ = crNeg R (crMul R a b) := congrArg (crNeg R) (CommRing1.mulComm R b a)
+
+theorem snf_ring_neg_mul_neg (R : CommRing1) (a b : crCar R) :
+    crMul R (crNeg R a) (crNeg R b) = crMul R a b :=
+  calc
+    crMul R (crNeg R a) (crNeg R b)
+      = crNeg R (crMul R a (crNeg R b)) := ring_neg_mul_left R a (crNeg R b)
+    _ = crNeg R (crNeg R (crMul R a b)) := congrArg (crNeg R) (snf_ring_mul_neg_right R a b)
+    _ = crMul R a b := snf_ring_neg_neg R (crMul R a b)
+
+theorem snf_foil2x2 (R : CommRing1) (u1 u2 v1 v2 : crCar R) :
+    crMul R (crAdd R u1 u2) (crAdd R v1 v2) =
+      crAdd R (crAdd R (crMul R u1 v1) (crMul R u2 v2))
+              (crAdd R (crMul R u1 v2) (crMul R u2 v1)) :=
+  calc
+    crMul R (crAdd R u1 u2) (crAdd R v1 v2)
+      = crAdd R (crMul R u1 (crAdd R v1 v2)) (crMul R u2 (crAdd R v1 v2)) :=
+        AssocRing1.rightDistrib (crRing R) u1 u2 (crAdd R v1 v2)
+    _ = crAdd R (crAdd R (crMul R u1 v1) (crMul R u1 v2))
+                (crAdd R (crMul R u2 v1) (crMul R u2 v2)) :=
+        congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+          (alg_prod_eq (crCar R) (crCar R)
+            (crMul R u1 (crAdd R v1 v2), crMul R u2 (crAdd R v1 v2))
+            (crAdd R (crMul R u1 v1) (crMul R u1 v2), crAdd R (crMul R u2 v1) (crMul R u2 v2))
+            (AssocRing1.leftDistrib (crRing R) u1 v1 v2)
+            (AssocRing1.leftDistrib (crRing R) u2 v1 v2))
+    _ = crAdd R (crAdd R (crMul R u1 v1) (crMul R u1 v2))
+                (crAdd R (crMul R u2 v2) (crMul R u2 v1)) :=
+        congrArg (crAdd R (crAdd R (crMul R u1 v1) (crMul R u1 v2)))
+          (AssocRing1.addComm (crRing R) (crMul R u2 v1) (crMul R u2 v2))
+    _ = crAdd R (crAdd R (crMul R u1 v1) (crMul R u2 v2))
+                (crAdd R (crMul R u1 v2) (crMul R u2 v1)) :=
+        snf_ring_middle_four R
+          (crMul R u1 v1) (crMul R u1 v2) (crMul R u2 v2) (crMul R u2 v1)
+
+theorem snf_mul4_swap23 (R : CommRing1) (a b c d : crCar R) :
+    crMul R (crMul R a b) (crMul R c d) = crMul R (crMul R a c) (crMul R b d) :=
+  calc
+    crMul R (crMul R a b) (crMul R c d)
+      = crMul R (crMul R (crMul R a b) c) d :=
+        Eq.symm (AssocRing1.mulAssoc (crRing R) (crMul R a b) c d)
+    _ = crMul R (crMul R a (crMul R b c)) d :=
+        congrArg (fun (z : crCar R) => crMul R z d) (AssocRing1.mulAssoc (crRing R) a b c)
+    _ = crMul R (crMul R a (crMul R c b)) d :=
+        congrArg (fun (z : crCar R) => crMul R (crMul R a z) d) (CommRing1.mulComm R b c)
+    _ = crMul R (crMul R (crMul R a c) b) d :=
+        congrArg (fun (z : crCar R) => crMul R z d) (Eq.symm (AssocRing1.mulAssoc (crRing R) a c b))
+    _ = crMul R (crMul R a c) (crMul R b d) :=
+        AssocRing1.mulAssoc (crRing R) (crMul R a c) b d
+
+theorem snf_sub_cancel_common_left (R : CommRing1) (k u w : crCar R) :
+    crAdd R (crAdd R k u) (crNeg R (crAdd R k w)) = crAdd R u (crNeg R w) :=
+  calc
+    crAdd R (crAdd R k u) (crNeg R (crAdd R k w))
+      = crAdd R (crAdd R k u) (crAdd R (crNeg R k) (crNeg R w)) :=
+        congrArg (crAdd R (crAdd R k u)) (snf_ring_neg_add R k w)
+    _ = crAdd R (crAdd R k (crNeg R k)) (crAdd R u (crNeg R w)) :=
+        snf_ring_middle_four R k u (crNeg R k) (crNeg R w)
+    _ = crAdd R (crZero R) (crAdd R u (crNeg R w)) :=
+        congrArg (fun (z : crCar R) => crAdd R z (crAdd R u (crNeg R w))) (ring_add_right_neg R k)
+    _ = crAdd R u (crNeg R w) :=
+        AssocRing1.zeroAdd (crRing R) (crAdd R u (crNeg R w))
+
+def mat2DiagR (R : CommRing1) (d1 d2 : crCar R) : SnfMat2Car R :=
+  ((d1, crZero R), (crZero R, d2))
+
+def mat2DetR (R : CommRing1) (M : SnfMat2Car R) : crCar R :=
+  crAdd R (crMul R M.fst.fst M.snd.snd) (crNeg R (crMul R M.fst.snd M.snd.fst))
+
+theorem mat2DetR_diag (R : CommRing1) (d1 d2 : crCar R) :
+    mat2DetR R (mat2DiagR R d1 d2) = crMul R d1 d2 :=
+  calc
+    crAdd R (crMul R d1 d2) (crNeg R (crMul R (crZero R) (crZero R)))
+      = crAdd R (crMul R d1 d2) (crNeg R (crZero R)) :=
+        congrArg (fun (z : crCar R) => crAdd R (crMul R d1 d2) (crNeg R z)) (ring_zeroMul R (crZero R))
+    _ = crAdd R (crMul R d1 d2) (crAdd R (crNeg R (crZero R)) (crZero R)) :=
+        congrArg (crAdd R (crMul R d1 d2)) (Eq.symm (AssocRing1.addZero (crRing R) (crNeg R (crZero R))))
+    _ = crAdd R (crMul R d1 d2) (crZero R) :=
+        congrArg (crAdd R (crMul R d1 d2)) (AssocRing1.addLeftNeg (crRing R) (crZero R))
+    _ = crMul R d1 d2 := AssocRing1.addZero (crRing R) (crMul R d1 d2)
+
+theorem mat2DetR_one (R : CommRing1) :
+    mat2DetR R (snfMat2OneR R) = crOne R :=
+  calc
+    mat2DetR R (snfMat2OneR R)
+      = crMul R (crOne R) (crOne R) := mat2DetR_diag R (crOne R) (crOne R)
+    _ = crOne R := AssocRing1.oneMul (crRing R) (crOne R)
+
+/-- **`2 × 2` Determinant Multiplicativity (`mat2DetR_mul`, `0` axioms!)**:
+    `det(X · Y) = det(X) · det(Y)` over ANY commutative ring `R`! -/
+theorem mat2DetR_mul (R : CommRing1) (X Y : SnfMat2Car R) :
+    mat2DetR R (snfMat2MulR R X Y) = crMul R (mat2DetR R X) (mat2DetR R Y) := by
+  have hP1 :
+      crMul R
+        (crAdd R (crMul R X.fst.fst Y.fst.fst) (crMul R X.fst.snd Y.snd.fst))
+        (crAdd R (crMul R X.snd.fst Y.fst.snd) (crMul R X.snd.snd Y.snd.snd)) =
+      crAdd R
+        (crAdd R
+          (crMul R (crMul R X.fst.fst X.snd.fst) (crMul R Y.fst.fst Y.fst.snd))
+          (crMul R (crMul R X.fst.snd X.snd.snd) (crMul R Y.snd.fst Y.snd.snd)))
+        (crAdd R
+          (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.fst Y.snd.snd))
+          (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.snd Y.snd.fst))) :=
+    calc
+      crMul R
+          (crAdd R (crMul R X.fst.fst Y.fst.fst) (crMul R X.fst.snd Y.snd.fst))
+          (crAdd R (crMul R X.snd.fst Y.fst.snd) (crMul R X.snd.snd Y.snd.snd))
+        = crAdd R
+            (crAdd R
+              (crMul R (crMul R X.fst.fst Y.fst.fst) (crMul R X.snd.fst Y.fst.snd))
+              (crMul R (crMul R X.fst.snd Y.snd.fst) (crMul R X.snd.snd Y.snd.snd)))
+            (crAdd R
+              (crMul R (crMul R X.fst.fst Y.fst.fst) (crMul R X.snd.snd Y.snd.snd))
+              (crMul R (crMul R X.fst.snd Y.snd.fst) (crMul R X.snd.fst Y.fst.snd))) :=
+          snf_foil2x2 R
+            (crMul R X.fst.fst Y.fst.fst) (crMul R X.fst.snd Y.snd.fst)
+            (crMul R X.snd.fst Y.fst.snd) (crMul R X.snd.snd Y.snd.snd)
+      _ = crAdd R
+            (crAdd R
+              (crMul R (crMul R X.fst.fst X.snd.fst) (crMul R Y.fst.fst Y.fst.snd))
+              (crMul R (crMul R X.fst.snd X.snd.snd) (crMul R Y.snd.fst Y.snd.snd)))
+            (crAdd R
+              (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.fst Y.snd.snd))
+              (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.snd Y.snd.fst))) :=
+          congrArg (fun (p : Prod (Prod (crCar R) (crCar R)) (Prod (crCar R) (crCar R))) =>
+            crAdd R (crAdd R p.fst.fst p.fst.snd) (crAdd R p.snd.fst p.snd.snd))
+            (alg_prod_eq (Prod (crCar R) (crCar R)) (Prod (crCar R) (crCar R))
+              ((crMul R (crMul R X.fst.fst Y.fst.fst) (crMul R X.snd.fst Y.fst.snd),
+                crMul R (crMul R X.fst.snd Y.snd.fst) (crMul R X.snd.snd Y.snd.snd)),
+               (crMul R (crMul R X.fst.fst Y.fst.fst) (crMul R X.snd.snd Y.snd.snd),
+                crMul R (crMul R X.fst.snd Y.snd.fst) (crMul R X.snd.fst Y.fst.snd)))
+              ((crMul R (crMul R X.fst.fst X.snd.fst) (crMul R Y.fst.fst Y.fst.snd),
+                crMul R (crMul R X.fst.snd X.snd.snd) (crMul R Y.snd.fst Y.snd.snd)),
+               (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.fst Y.snd.snd),
+                crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.snd Y.snd.fst)))
+              (alg_prod_eq (crCar R) (crCar R)
+                (crMul R (crMul R X.fst.fst Y.fst.fst) (crMul R X.snd.fst Y.fst.snd),
+                 crMul R (crMul R X.fst.snd Y.snd.fst) (crMul R X.snd.snd Y.snd.snd))
+                (crMul R (crMul R X.fst.fst X.snd.fst) (crMul R Y.fst.fst Y.fst.snd),
+                 crMul R (crMul R X.fst.snd X.snd.snd) (crMul R Y.snd.fst Y.snd.snd))
+                (snf_mul4_swap23 R X.fst.fst Y.fst.fst X.snd.fst Y.fst.snd)
+                (snf_mul4_swap23 R X.fst.snd Y.snd.fst X.snd.snd Y.snd.snd))
+              (alg_prod_eq (crCar R) (crCar R)
+                (crMul R (crMul R X.fst.fst Y.fst.fst) (crMul R X.snd.snd Y.snd.snd),
+                 crMul R (crMul R X.fst.snd Y.snd.fst) (crMul R X.snd.fst Y.fst.snd))
+                (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.fst Y.snd.snd),
+                 crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.snd Y.snd.fst))
+                (snf_mul4_swap23 R X.fst.fst Y.fst.fst X.snd.snd Y.snd.snd)
+                (calc
+                  crMul R (crMul R X.fst.snd Y.snd.fst) (crMul R X.snd.fst Y.fst.snd)
+                    = crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.snd.fst Y.fst.snd) :=
+                      snf_mul4_swap23 R X.fst.snd Y.snd.fst X.snd.fst Y.fst.snd
+                  _ = crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.snd Y.snd.fst) :=
+                      congrArg (crMul R (crMul R X.fst.snd X.snd.fst))
+                        (CommRing1.mulComm R Y.snd.fst Y.fst.snd))))
+  have hP2 :
+      crMul R
+        (crAdd R (crMul R X.fst.fst Y.fst.snd) (crMul R X.fst.snd Y.snd.snd))
+        (crAdd R (crMul R X.snd.fst Y.fst.fst) (crMul R X.snd.snd Y.snd.fst)) =
+      crAdd R
+        (crAdd R
+          (crMul R (crMul R X.fst.fst X.snd.fst) (crMul R Y.fst.fst Y.fst.snd))
+          (crMul R (crMul R X.fst.snd X.snd.snd) (crMul R Y.snd.fst Y.snd.snd)))
+        (crAdd R
+          (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.snd Y.snd.fst))
+          (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.fst Y.snd.snd))) :=
+    calc
+      crMul R
+          (crAdd R (crMul R X.fst.fst Y.fst.snd) (crMul R X.fst.snd Y.snd.snd))
+          (crAdd R (crMul R X.snd.fst Y.fst.fst) (crMul R X.snd.snd Y.snd.fst))
+        = crAdd R
+            (crAdd R
+              (crMul R (crMul R X.fst.fst Y.fst.snd) (crMul R X.snd.fst Y.fst.fst))
+              (crMul R (crMul R X.fst.snd Y.snd.snd) (crMul R X.snd.snd Y.snd.fst)))
+            (crAdd R
+              (crMul R (crMul R X.fst.fst Y.fst.snd) (crMul R X.snd.snd Y.snd.fst))
+              (crMul R (crMul R X.fst.snd Y.snd.snd) (crMul R X.snd.fst Y.fst.fst))) :=
+          snf_foil2x2 R
+            (crMul R X.fst.fst Y.fst.snd) (crMul R X.fst.snd Y.snd.snd)
+            (crMul R X.snd.fst Y.fst.fst) (crMul R X.snd.snd Y.snd.fst)
+      _ = crAdd R
+            (crAdd R
+              (crMul R (crMul R X.fst.fst X.snd.fst) (crMul R Y.fst.fst Y.fst.snd))
+              (crMul R (crMul R X.fst.snd X.snd.snd) (crMul R Y.snd.fst Y.snd.snd)))
+            (crAdd R
+              (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.snd Y.snd.fst))
+              (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.fst Y.snd.snd))) :=
+          congrArg (fun (p : Prod (Prod (crCar R) (crCar R)) (Prod (crCar R) (crCar R))) =>
+            crAdd R (crAdd R p.fst.fst p.fst.snd) (crAdd R p.snd.fst p.snd.snd))
+            (alg_prod_eq (Prod (crCar R) (crCar R)) (Prod (crCar R) (crCar R))
+              ((crMul R (crMul R X.fst.fst Y.fst.snd) (crMul R X.snd.fst Y.fst.fst),
+                crMul R (crMul R X.fst.snd Y.snd.snd) (crMul R X.snd.snd Y.snd.fst)),
+               (crMul R (crMul R X.fst.fst Y.fst.snd) (crMul R X.snd.snd Y.snd.fst),
+                crMul R (crMul R X.fst.snd Y.snd.snd) (crMul R X.snd.fst Y.fst.fst)))
+              ((crMul R (crMul R X.fst.fst X.snd.fst) (crMul R Y.fst.fst Y.fst.snd),
+                crMul R (crMul R X.fst.snd X.snd.snd) (crMul R Y.snd.fst Y.snd.snd)),
+               (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.snd Y.snd.fst),
+                crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.fst Y.snd.snd)))
+              (alg_prod_eq (crCar R) (crCar R)
+                (crMul R (crMul R X.fst.fst Y.fst.snd) (crMul R X.snd.fst Y.fst.fst),
+                 crMul R (crMul R X.fst.snd Y.snd.snd) (crMul R X.snd.snd Y.snd.fst))
+                (crMul R (crMul R X.fst.fst X.snd.fst) (crMul R Y.fst.fst Y.fst.snd),
+                 crMul R (crMul R X.fst.snd X.snd.snd) (crMul R Y.snd.fst Y.snd.snd))
+                (calc
+                  crMul R (crMul R X.fst.fst Y.fst.snd) (crMul R X.snd.fst Y.fst.fst)
+                    = crMul R (crMul R X.fst.fst X.snd.fst) (crMul R Y.fst.snd Y.fst.fst) :=
+                      snf_mul4_swap23 R X.fst.fst Y.fst.snd X.snd.fst Y.fst.fst
+                  _ = crMul R (crMul R X.fst.fst X.snd.fst) (crMul R Y.fst.fst Y.fst.snd) :=
+                      congrArg (crMul R (crMul R X.fst.fst X.snd.fst))
+                        (CommRing1.mulComm R Y.fst.snd Y.fst.fst))
+                (calc
+                  crMul R (crMul R X.fst.snd Y.snd.snd) (crMul R X.snd.snd Y.snd.fst)
+                    = crMul R (crMul R X.fst.snd X.snd.snd) (crMul R Y.snd.snd Y.snd.fst) :=
+                      snf_mul4_swap23 R X.fst.snd Y.snd.snd X.snd.snd Y.snd.fst
+                  _ = crMul R (crMul R X.fst.snd X.snd.snd) (crMul R Y.snd.fst Y.snd.snd) :=
+                      congrArg (crMul R (crMul R X.fst.snd X.snd.snd))
+                        (CommRing1.mulComm R Y.snd.snd Y.snd.fst)))
+              (alg_prod_eq (crCar R) (crCar R)
+                (crMul R (crMul R X.fst.fst Y.fst.snd) (crMul R X.snd.snd Y.snd.fst),
+                 crMul R (crMul R X.fst.snd Y.snd.snd) (crMul R X.snd.fst Y.fst.fst))
+                (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.snd Y.snd.fst),
+                 crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.fst Y.snd.snd))
+                (snf_mul4_swap23 R X.fst.fst Y.fst.snd X.snd.snd Y.snd.fst)
+                (calc
+                  crMul R (crMul R X.fst.snd Y.snd.snd) (crMul R X.snd.fst Y.fst.fst)
+                    = crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.snd.snd Y.fst.fst) :=
+                      snf_mul4_swap23 R X.fst.snd Y.snd.snd X.snd.fst Y.fst.fst
+                  _ = crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.fst Y.snd.snd) :=
+                      congrArg (crMul R (crMul R X.fst.snd X.snd.fst))
+                        (CommRing1.mulComm R Y.snd.snd Y.fst.fst))))
+  have hDiffProd :
+      crMul R (mat2DetR R X) (mat2DetR R Y) =
+        crAdd R
+          (crAdd R
+            (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.fst Y.snd.snd))
+            (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.snd Y.snd.fst)))
+          (crNeg R
+            (crAdd R
+              (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.snd Y.snd.fst))
+              (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.fst Y.snd.snd)))) :=
+    calc
+      crMul R (mat2DetR R X) (mat2DetR R Y)
+        = crAdd R
+            (crAdd R
+              (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.fst Y.snd.snd))
+              (crMul R (crNeg R (crMul R X.fst.snd X.snd.fst)) (crNeg R (crMul R Y.fst.snd Y.snd.fst))))
+            (crAdd R
+              (crMul R (crMul R X.fst.fst X.snd.snd) (crNeg R (crMul R Y.fst.snd Y.snd.fst)))
+              (crMul R (crNeg R (crMul R X.fst.snd X.snd.fst)) (crMul R Y.fst.fst Y.snd.snd))) :=
+          snf_foil2x2 R
+            (crMul R X.fst.fst X.snd.snd) (crNeg R (crMul R X.fst.snd X.snd.fst))
+            (crMul R Y.fst.fst Y.snd.snd) (crNeg R (crMul R Y.fst.snd Y.snd.fst))
+      _ = crAdd R
+            (crAdd R
+              (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.fst Y.snd.snd))
+              (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.snd Y.snd.fst)))
+            (crAdd R
+              (crNeg R (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.snd Y.snd.fst)))
+              (crNeg R (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.fst Y.snd.snd)))) :=
+          congrArg (fun (p : Prod (crCar R) (Prod (crCar R) (crCar R))) =>
+            crAdd R
+              (crAdd R (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.fst Y.snd.snd)) p.fst)
+              (crAdd R p.snd.fst p.snd.snd))
+            (alg_prod_eq (crCar R) (Prod (crCar R) (crCar R))
+              (crMul R (crNeg R (crMul R X.fst.snd X.snd.fst)) (crNeg R (crMul R Y.fst.snd Y.snd.fst)),
+               (crMul R (crMul R X.fst.fst X.snd.snd) (crNeg R (crMul R Y.fst.snd Y.snd.fst)),
+                crMul R (crNeg R (crMul R X.fst.snd X.snd.fst)) (crMul R Y.fst.fst Y.snd.snd)))
+              (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.snd Y.snd.fst),
+               (crNeg R (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.snd Y.snd.fst)),
+                crNeg R (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.fst Y.snd.snd))))
+              (snf_ring_neg_mul_neg R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.snd Y.snd.fst))
+              (alg_prod_eq (crCar R) (crCar R)
+                (crMul R (crMul R X.fst.fst X.snd.snd) (crNeg R (crMul R Y.fst.snd Y.snd.fst)),
+                 crMul R (crNeg R (crMul R X.fst.snd X.snd.fst)) (crMul R Y.fst.fst Y.snd.snd))
+                (crNeg R (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.snd Y.snd.fst)),
+                 crNeg R (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.fst Y.snd.snd)))
+                (snf_ring_mul_neg_right R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.snd Y.snd.fst))
+                (ring_neg_mul_left R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.fst Y.snd.snd))))
+      _ = crAdd R
+            (crAdd R
+              (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.fst Y.snd.snd))
+              (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.snd Y.snd.fst)))
+            (crNeg R
+              (crAdd R
+                (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.snd Y.snd.fst))
+                (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.fst Y.snd.snd)))) :=
+          congrArg
+            (crAdd R
+              (crAdd R
+                (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.fst Y.snd.snd))
+                (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.snd Y.snd.fst))))
+            (Eq.symm
+              (snf_ring_neg_add R
+                (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.snd Y.snd.fst))
+                (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.fst Y.snd.snd))))
+  exact
+    calc
+      mat2DetR R (snfMat2MulR R X Y)
+        = crAdd R
+            (crAdd R
+              (crAdd R
+                (crMul R (crMul R X.fst.fst X.snd.fst) (crMul R Y.fst.fst Y.fst.snd))
+                (crMul R (crMul R X.fst.snd X.snd.snd) (crMul R Y.snd.fst Y.snd.snd)))
+              (crAdd R
+                (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.fst Y.snd.snd))
+                (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.snd Y.snd.fst))))
+            (crNeg R
+              (crAdd R
+                (crAdd R
+                  (crMul R (crMul R X.fst.fst X.snd.fst) (crMul R Y.fst.fst Y.fst.snd))
+                  (crMul R (crMul R X.fst.snd X.snd.snd) (crMul R Y.snd.fst Y.snd.snd)))
+                (crAdd R
+                  (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.snd Y.snd.fst))
+                  (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.fst Y.snd.snd))))) :=
+          congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst (crNeg R p.snd))
+            (alg_prod_eq (crCar R) (crCar R)
+              (crMul R
+                (crAdd R (crMul R X.fst.fst Y.fst.fst) (crMul R X.fst.snd Y.snd.fst))
+                (crAdd R (crMul R X.snd.fst Y.fst.snd) (crMul R X.snd.snd Y.snd.snd)),
+               crMul R
+                (crAdd R (crMul R X.fst.fst Y.fst.snd) (crMul R X.fst.snd Y.snd.snd))
+                (crAdd R (crMul R X.snd.fst Y.fst.fst) (crMul R X.snd.snd Y.snd.fst)))
+              (crAdd R
+                (crAdd R
+                  (crMul R (crMul R X.fst.fst X.snd.fst) (crMul R Y.fst.fst Y.fst.snd))
+                  (crMul R (crMul R X.fst.snd X.snd.snd) (crMul R Y.snd.fst Y.snd.snd)))
+                (crAdd R
+                  (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.fst Y.snd.snd))
+                  (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.snd Y.snd.fst))),
+               crAdd R
+                (crAdd R
+                  (crMul R (crMul R X.fst.fst X.snd.fst) (crMul R Y.fst.fst Y.fst.snd))
+                  (crMul R (crMul R X.fst.snd X.snd.snd) (crMul R Y.snd.fst Y.snd.snd)))
+                (crAdd R
+                  (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.snd Y.snd.fst))
+                  (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.fst Y.snd.snd))))
+              hP1
+              hP2)
+      _ = crAdd R
+            (crAdd R
+              (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.fst Y.snd.snd))
+              (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.snd Y.snd.fst)))
+            (crNeg R
+              (crAdd R
+                (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.snd Y.snd.fst))
+                (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.fst Y.snd.snd)))) :=
+          snf_sub_cancel_common_left R
+            (crAdd R
+              (crMul R (crMul R X.fst.fst X.snd.fst) (crMul R Y.fst.fst Y.fst.snd))
+              (crMul R (crMul R X.fst.snd X.snd.snd) (crMul R Y.snd.fst Y.snd.snd)))
+            (crAdd R
+              (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.fst Y.snd.snd))
+              (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.snd Y.snd.fst)))
+            (crAdd R
+              (crMul R (crMul R X.fst.fst X.snd.snd) (crMul R Y.fst.snd Y.snd.fst))
+              (crMul R (crMul R X.fst.snd X.snd.fst) (crMul R Y.fst.fst Y.snd.snd)))
+      _ = crMul R (mat2DetR R X) (mat2DetR R Y) := Eq.symm hDiffProd
+
+-- ============================================================================
+-- 2. Smith Normal Form `SmithFactorization1`, Unimodular Cokernel Equivalence,
+--    & DVR Valuation-Length Additivity (`smith_det_valuation_eq_coker_length`)
+-- ============================================================================
+
+/-- Certified unimodular `2 × 2` Smith Normal Form `U · A · V = diag(d_1, d_2)` (`d_1 | d_2`). -/
+@[rh "Formalism.SmithDeterminants.StatementDVR", stacks "00L0", ha "7.2.1.19", vol1 "chapter-21", tag "EN_HA_N2_01" "Constructive Smith Normal Form and DVR Cokernel Valuation-Length Additivity"]
+structure SmithFactorization1 (R : CommRing1) (A : SnfMat2Car R) where
+  uMat : SnfMat2Car R
+  uInvMat : SnfMat2Car R
+  vMat : SnfMat2Car R
+  vInvMat : SnfMat2Car R
+  d1 : crCar R
+  d2 : crCar R
+  divQuot : crCar R
+  uRightInv : snfMat2MulR R uMat uInvMat = snfMat2OneR R
+  uLeftInv : snfMat2MulR R uInvMat uMat = snfMat2OneR R
+  vRightInv : snfMat2MulR R vMat vInvMat = snfMat2OneR R
+  vLeftInv : snfMat2MulR R vInvMat vMat = snfMat2OneR R
+  diagEq : snfMat2MulR R (snfMat2MulR R uMat A) vMat = mat2DiagR R d1 d2
+  smithDiv : d2 = crMul R divQuot d1
+
+def mat2ApplyVec (R : CommRing1) (M : SnfMat2Car R) (v : Prod (crCar R) (crCar R)) :
+    Prod (crCar R) (crCar R) :=
+  (crAdd R (crMul R M.fst.fst v.fst) (crMul R M.fst.snd v.snd),
+   crAdd R (crMul R M.snd.fst v.fst) (crMul R M.snd.snd v.snd))
+
+theorem mat2ApplyVec_one (R : CommRing1) (v : Prod (crCar R) (crCar R)) :
+    mat2ApplyVec R (snfMat2OneR R) v = v :=
+  alg_prod_eq (crCar R) (crCar R)
+    (mat2ApplyVec R (snfMat2OneR R) v)
+    v
+    (calc
+      crAdd R (crMul R (crOne R) v.fst) (crMul R (crZero R) v.snd)
+        = crAdd R v.fst (crZero R) :=
+          congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crMul R (crOne R) v.fst, crMul R (crZero R) v.snd)
+              (v.fst, crZero R)
+              (AssocRing1.oneMul (crRing R) v.fst)
+              (ring_zeroMul R v.snd))
+      _ = v.fst := AssocRing1.addZero (crRing R) v.fst)
+    (calc
+      crAdd R (crMul R (crZero R) v.fst) (crMul R (crOne R) v.snd)
+        = crAdd R (crZero R) v.snd :=
+          congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crMul R (crZero R) v.fst, crMul R (crOne R) v.snd)
+              (crZero R, v.snd)
+              (ring_zeroMul R v.fst)
+              (AssocRing1.oneMul (crRing R) v.snd))
+      _ = v.snd := AssocRing1.zeroAdd (crRing R) v.snd)
+
+theorem mat2ApplyVec_mul (R : CommRing1) (X Y : SnfMat2Car R) (v : Prod (crCar R) (crCar R)) :
+    mat2ApplyVec R (snfMat2MulR R X Y) v = mat2ApplyVec R X (mat2ApplyVec R Y v) :=
+  alg_prod_eq (crCar R) (crCar R)
+    (mat2ApplyVec R (snfMat2MulR R X Y) v)
+    (mat2ApplyVec R X (mat2ApplyVec R Y v))
+    (snf_mat2_entry_assoc R X.fst.fst X.fst.snd Y.fst.fst Y.fst.snd Y.snd.fst Y.snd.snd v.fst v.snd)
+    (snf_mat2_entry_assoc R X.snd.fst X.snd.snd Y.fst.fst Y.fst.snd Y.snd.fst Y.snd.snd v.fst v.snd)
+
+/-- **Unimodular Image / Cokernel Equivalence (`smith_unimodular_image_iff`, `0` axioms!)**:
+    `y ∈ im(A)` iff `U · y ∈ im(diag(d_1, d_2))`, so `R^2 / im(A) ≃ R/(d_1) × R/(d_2)`! -/
+theorem smith_unimodular_image_iff
+    (R : CommRing1)
+    (A : SnfMat2Car R)
+    (S : SmithFactorization1 R A)
+    (y : Prod (crCar R) (crCar R)) :
+    Prod
+      ((Sigma (x : Prod (crCar R) (crCar R)), mat2ApplyVec R A x = y) ->
+        (Sigma (z : Prod (crCar R) (crCar R)),
+          mat2ApplyVec R (mat2DiagR R (@SmithFactorization1.d1 R A S) (@SmithFactorization1.d2 R A S)) z =
+            mat2ApplyVec R (@SmithFactorization1.uMat R A S) y))
+      ((Sigma (z : Prod (crCar R) (crCar R)),
+          mat2ApplyVec R (mat2DiagR R (@SmithFactorization1.d1 R A S) (@SmithFactorization1.d2 R A S)) z =
+            mat2ApplyVec R (@SmithFactorization1.uMat R A S) y) ->
+        (Sigma (x : Prod (crCar R) (crCar R)), mat2ApplyVec R A x = y)) :=
+  (fun (wx : Sigma (x : Prod (crCar R) (crCar R)), mat2ApplyVec R A x = y) =>
+    (mat2ApplyVec R (@SmithFactorization1.vInvMat R A S) wx.fst,
+     calc
+       mat2ApplyVec R
+           (mat2DiagR R (@SmithFactorization1.d1 R A S) (@SmithFactorization1.d2 R A S))
+           (mat2ApplyVec R (@SmithFactorization1.vInvMat R A S) wx.fst)
+         = mat2ApplyVec R
+             (snfMat2MulR R (snfMat2MulR R (@SmithFactorization1.uMat R A S) A) (@SmithFactorization1.vMat R A S))
+             (mat2ApplyVec R (@SmithFactorization1.vInvMat R A S) wx.fst) :=
+           congrArg
+             (fun (M0 : SnfMat2Car R) =>
+               mat2ApplyVec R M0 (mat2ApplyVec R (@SmithFactorization1.vInvMat R A S) wx.fst))
+             (Eq.symm (@SmithFactorization1.diagEq R A S))
+       _ = mat2ApplyVec R
+             (snfMat2MulR R (@SmithFactorization1.uMat R A S) A)
+             (mat2ApplyVec R (@SmithFactorization1.vMat R A S)
+               (mat2ApplyVec R (@SmithFactorization1.vInvMat R A S) wx.fst)) :=
+           mat2ApplyVec_mul R
+             (snfMat2MulR R (@SmithFactorization1.uMat R A S) A)
+             (@SmithFactorization1.vMat R A S)
+             (mat2ApplyVec R (@SmithFactorization1.vInvMat R A S) wx.fst)
+       _ = mat2ApplyVec R
+             (snfMat2MulR R (@SmithFactorization1.uMat R A S) A)
+             (mat2ApplyVec R
+               (snfMat2MulR R (@SmithFactorization1.vMat R A S) (@SmithFactorization1.vInvMat R A S))
+               wx.fst) :=
+           congrArg (mat2ApplyVec R (snfMat2MulR R (@SmithFactorization1.uMat R A S) A))
+             (Eq.symm
+               (mat2ApplyVec_mul R
+                 (@SmithFactorization1.vMat R A S)
+                 (@SmithFactorization1.vInvMat R A S)
+                 wx.fst))
+       _ = mat2ApplyVec R
+             (snfMat2MulR R (@SmithFactorization1.uMat R A S) A)
+             (mat2ApplyVec R (snfMat2OneR R) wx.fst) :=
+           congrArg
+             (fun (M0 : SnfMat2Car R) =>
+               mat2ApplyVec R (snfMat2MulR R (@SmithFactorization1.uMat R A S) A) (mat2ApplyVec R M0 wx.fst))
+             (@SmithFactorization1.vRightInv R A S)
+       _ = mat2ApplyVec R (snfMat2MulR R (@SmithFactorization1.uMat R A S) A) wx.fst :=
+           congrArg (mat2ApplyVec R (snfMat2MulR R (@SmithFactorization1.uMat R A S) A))
+             (mat2ApplyVec_one R wx.fst)
+       _ = mat2ApplyVec R (@SmithFactorization1.uMat R A S) (mat2ApplyVec R A wx.fst) :=
+           mat2ApplyVec_mul R (@SmithFactorization1.uMat R A S) A wx.fst
+       _ = mat2ApplyVec R (@SmithFactorization1.uMat R A S) y :=
+           congrArg (mat2ApplyVec R (@SmithFactorization1.uMat R A S)) wx.snd),
+   fun (wz : Sigma (z : Prod (crCar R) (crCar R)),
+          mat2ApplyVec R (mat2DiagR R (@SmithFactorization1.d1 R A S) (@SmithFactorization1.d2 R A S)) z =
+            mat2ApplyVec R (@SmithFactorization1.uMat R A S) y) =>
+    (mat2ApplyVec R (@SmithFactorization1.vMat R A S) wz.fst,
+     calc
+       mat2ApplyVec R A (mat2ApplyVec R (@SmithFactorization1.vMat R A S) wz.fst)
+         = mat2ApplyVec R (snfMat2OneR R)
+             (mat2ApplyVec R A (mat2ApplyVec R (@SmithFactorization1.vMat R A S) wz.fst)) :=
+           Eq.symm
+             (mat2ApplyVec_one R
+               (mat2ApplyVec R A (mat2ApplyVec R (@SmithFactorization1.vMat R A S) wz.fst)))
+       _ = mat2ApplyVec R
+             (snfMat2MulR R (@SmithFactorization1.uInvMat R A S) (@SmithFactorization1.uMat R A S))
+             (mat2ApplyVec R A (mat2ApplyVec R (@SmithFactorization1.vMat R A S) wz.fst)) :=
+           congrArg
+             (fun (M0 : SnfMat2Car R) =>
+               mat2ApplyVec R M0
+                 (mat2ApplyVec R A (mat2ApplyVec R (@SmithFactorization1.vMat R A S) wz.fst)))
+             (Eq.symm (@SmithFactorization1.uLeftInv R A S))
+       _ = mat2ApplyVec R (@SmithFactorization1.uInvMat R A S)
+             (mat2ApplyVec R (@SmithFactorization1.uMat R A S)
+               (mat2ApplyVec R A (mat2ApplyVec R (@SmithFactorization1.vMat R A S) wz.fst))) :=
+           mat2ApplyVec_mul R
+             (@SmithFactorization1.uInvMat R A S)
+             (@SmithFactorization1.uMat R A S)
+             (mat2ApplyVec R A (mat2ApplyVec R (@SmithFactorization1.vMat R A S) wz.fst))
+       _ = mat2ApplyVec R (@SmithFactorization1.uInvMat R A S)
+             (mat2ApplyVec R (snfMat2MulR R (@SmithFactorization1.uMat R A S) A)
+               (mat2ApplyVec R (@SmithFactorization1.vMat R A S) wz.fst)) :=
+           congrArg (mat2ApplyVec R (@SmithFactorization1.uInvMat R A S))
+             (Eq.symm
+               (mat2ApplyVec_mul R
+                 (@SmithFactorization1.uMat R A S)
+                 A
+                 (mat2ApplyVec R (@SmithFactorization1.vMat R A S) wz.fst)))
+       _ = mat2ApplyVec R (@SmithFactorization1.uInvMat R A S)
+             (mat2ApplyVec R
+               (snfMat2MulR R (snfMat2MulR R (@SmithFactorization1.uMat R A S) A) (@SmithFactorization1.vMat R A S))
+               wz.fst) :=
+           congrArg (mat2ApplyVec R (@SmithFactorization1.uInvMat R A S))
+             (Eq.symm
+               (mat2ApplyVec_mul R
+                 (snfMat2MulR R (@SmithFactorization1.uMat R A S) A)
+                 (@SmithFactorization1.vMat R A S)
+                 wz.fst))
+       _ = mat2ApplyVec R (@SmithFactorization1.uInvMat R A S)
+             (mat2ApplyVec R
+               (mat2DiagR R (@SmithFactorization1.d1 R A S) (@SmithFactorization1.d2 R A S))
+               wz.fst) :=
+           congrArg
+             (fun (M0 : SnfMat2Car R) =>
+               mat2ApplyVec R (@SmithFactorization1.uInvMat R A S) (mat2ApplyVec R M0 wz.fst))
+             (@SmithFactorization1.diagEq R A S)
+       _ = mat2ApplyVec R (@SmithFactorization1.uInvMat R A S)
+             (mat2ApplyVec R (@SmithFactorization1.uMat R A S) y) :=
+           congrArg (mat2ApplyVec R (@SmithFactorization1.uInvMat R A S)) wz.snd
+       _ = mat2ApplyVec R
+             (snfMat2MulR R (@SmithFactorization1.uInvMat R A S) (@SmithFactorization1.uMat R A S))
+             y :=
+           Eq.symm
+             (mat2ApplyVec_mul R
+               (@SmithFactorization1.uInvMat R A S)
+               (@SmithFactorization1.uMat R A S)
+               y)
+       _ = mat2ApplyVec R (snfMat2OneR R) y :=
+           congrArg (fun (M0 : SnfMat2Car R) => mat2ApplyVec R M0 y)
+             (@SmithFactorization1.uLeftInv R A S)
+       _ = y := mat2ApplyVec_one R y))
+
+/-- Integral DVR witness: every ring element `x ∈ O_v` has valuation `v(x) >= 0` (`valLe (some 0) (val x)`). -/
+def IsDvrIntegral1 (R : SetCommRing1) (V : DiscreteValuation1 R) : Type :=
+  forall (x : scrCar R), valLe (Option.some k0IntZero) (@DiscreteValuation1.val R V x)
+
+def snfValGetIntOrZero (w : ValInt) : Int :=
+  match w with
+  | Option.none => k0IntZero
+  | Option.some z => z
+
+theorem snf_f3IterSucc_inl (nu ni : Nat) :
+    f3IterSucc (inl nu) ni = inl (Nat.add ni nu) := by
+  induction ni with
+  | zero => rfl
+  | succ m ih => exact congrArg Int.succ ih
+
+theorem snf_valAdd_zero_left (w : ValInt) :
+    valAdd (Option.some k0IntZero) w = w := by
+  cases w with
+  | none => rfl
+  | some b => exact congrArg Option.some (f3IntAdd_zero_left b)
+
+theorem snf_valAdd_zero_right (w : ValInt) :
+    valAdd w (Option.some k0IntZero) = w := by
+  cases w with
+  | none => rfl
+  | some a => exact congrArg Option.some (f3IntAdd_zero_right a)
+
+theorem snf_valAdd_assoc (u v w : ValInt) :
+    valAdd (valAdd u v) w = valAdd u (valAdd v w) := by
+  cases u with
+  | none => rfl
+  | some a =>
+    cases v with
+    | none => rfl
+    | some b =>
+      cases w with
+      | none => rfl
+      | some c => exact congrArg Option.some (f3IntAdd_assoc a b c)
+
+theorem snf_nonneg_int_sum_zero_left
+    (au ai : Int)
+    (hNonnegU : valLe (Option.some k0IntZero) (Option.some au))
+    (hNonnegI : valLe (Option.some k0IntZero) (Option.some ai))
+    (hSum : f3IntAdd au ai = k0IntZero) :
+    au = k0IntZero := by
+  cases au with
+  | inr _ => exact n2EmptyElim hNonnegU
+  | inl nu =>
+    cases ai with
+    | inr _ => exact n2EmptyElim hNonnegI
+    | inl ni =>
+      have hNatAdd : inl (Nat.add ni nu) = (inl 0 : Int) :=
+        calc
+          inl (Nat.add ni nu) = f3IterSucc (inl nu) ni := Eq.symm (snf_f3IterSucc_inl nu ni)
+          _ = k0IntZero := hSum
+      have hAddZero : Nat.add ni nu = 0 :=
+        @Sum.inl_inj Nat Nat (Nat.add ni nu) 0 hNatAdd
+      cases ni with
+      | zero =>
+        exact congrArg (fun (n0 : Nat) => (inl n0 : Int)) hAddZero
+      | succ _ =>
+        contradiction
+
+/-- **Units in a DVR Have Valuation Zero (`dvr_unit_val_eq_zero`, `0` axioms!)**:
+    If `u · uInv = 1_R` inside an integral DVR `(R, V)`, then `v(u) = some 0`! -/
+theorem dvr_unit_val_eq_zero
+    (R : SetCommRing1)
+    (V : DiscreteValuation1 R)
+    (hInt : IsDvrIntegral1 R V)
+    (u uInv : scrCar R)
+    (hUnit : crMul (scrRing R) u uInv = crOne (scrRing R)) :
+    @DiscreteValuation1.val R V u = Option.some k0IntZero := by
+  have hValProd : valAdd (@DiscreteValuation1.val R V u) (@DiscreteValuation1.val R V uInv) = Option.some k0IntZero :=
+    calc
+      valAdd (@DiscreteValuation1.val R V u) (@DiscreteValuation1.val R V uInv)
+        = @DiscreteValuation1.val R V (crMul (scrRing R) u uInv) :=
+          Eq.symm (@DiscreteValuation1.valMul R V u uInv)
+      _ = @DiscreteValuation1.val R V (crOne (scrRing R)) :=
+          congrArg (@DiscreteValuation1.val R V) hUnit
+      _ = Option.some k0IntZero := @DiscreteValuation1.valOne R V
+  cases hVu : @DiscreteValuation1.val R V u with
+  | none =>
+    have hBad : (Option.none : ValInt) = Option.some k0IntZero :=
+      calc
+        (Option.none : ValInt)
+          = valAdd Option.none (@DiscreteValuation1.val R V uInv) := rfl
+        _ = valAdd (@DiscreteValuation1.val R V u) (@DiscreteValuation1.val R V uInv) :=
+            congrArg (fun (z : ValInt) => valAdd z (@DiscreteValuation1.val R V uInv)) (Eq.symm hVu)
+        _ = Option.some k0IntZero := hValProd
+    contradiction
+  | some au =>
+    cases hVi : @DiscreteValuation1.val R V uInv with
+    | none =>
+      have hBad : (Option.none : ValInt) = Option.some k0IntZero :=
+        calc
+          (Option.none : ValInt)
+            = valAdd (Option.some au) Option.none := rfl
+          _ = valAdd (@DiscreteValuation1.val R V u) (@DiscreteValuation1.val R V uInv) :=
+              congrArg (fun (p : Prod ValInt ValInt) => valAdd p.fst p.snd)
+                (alg_prod_eq ValInt ValInt
+                  (Option.some au, Option.none)
+                  (@DiscreteValuation1.val R V u, @DiscreteValuation1.val R V uInv)
+                  (Eq.symm hVu)
+                  (Eq.symm hVi))
+          _ = Option.some k0IntZero := hValProd
+      contradiction
+    | some ai =>
+      have hNonnegU : valLe (Option.some k0IntZero) (Option.some au) :=
+        Eq.rec ValInt (@DiscreteValuation1.val R V u)
+          (fun (w : ValInt) (_ : @DiscreteValuation1.val R V u = w) => valLe (Option.some k0IntZero) w)
+          (hInt u)
+          (Option.some au)
+          hVu
+      have hNonnegI : valLe (Option.some k0IntZero) (Option.some ai) :=
+        Eq.rec ValInt (@DiscreteValuation1.val R V uInv)
+          (fun (w : ValInt) (_ : @DiscreteValuation1.val R V uInv = w) => valLe (Option.some k0IntZero) w)
+          (hInt uInv)
+          (Option.some ai)
+          hVi
+      have hSomeEq : (Option.some (f3IntAdd au ai) : ValInt) = Option.some k0IntZero :=
+        calc
+          (Option.some (f3IntAdd au ai) : ValInt)
+            = valAdd (Option.some au) (Option.some ai) := rfl
+          _ = valAdd (@DiscreteValuation1.val R V u) (@DiscreteValuation1.val R V uInv) :=
+              congrArg (fun (p : Prod ValInt ValInt) => valAdd p.fst p.snd)
+                (alg_prod_eq ValInt ValInt
+                  (Option.some au, Option.some ai)
+                  (@DiscreteValuation1.val R V u, @DiscreteValuation1.val R V uInv)
+                  (Eq.symm hVu)
+                  (Eq.symm hVi))
+          _ = Option.some k0IntZero := hValProd
+      have hSumInt : f3IntAdd au ai = k0IntZero :=
+        congrArg snfValGetIntOrZero hSomeEq
+      exact
+        calc
+          @DiscreteValuation1.val R V u
+            = Option.some au := hVu
+          _ = Option.some k0IntZero :=
+              congrArg Option.some
+                (snf_nonneg_int_sum_zero_left au ai hNonnegU hNonnegI hSumInt)
+
+/-- **DVR Smith Determinant = Cokernel Length (`smith_det_valuation_eq_coker_length`,
+    `@[rh "Formalism.SmithDeterminants.StatementDVR"]`, `@[stacks "00L0"]`, `0` axioms!)**:
+    Over ANY integral DVR `(R, V)`, for ANY unimodular Smith factorization `U A V = diag(d_1, d_2)`,
+      `v(det A) = v(d_1) + v(d_2)`! -/
+@[rh "Formalism.SmithDeterminants.StatementDVR", stacks "00L0", ha "7.2.1.19", vol1 "chapter-21", tag "EN_HA_N2_02" "DVR Smith Determinant Valuation Equals Cokernel Invariant-Factor Length Sum"]
+theorem smith_det_valuation_eq_coker_length
+    (R : SetCommRing1)
+    (V : DiscreteValuation1 R)
+    (hInt : IsDvrIntegral1 R V)
+    (A : SnfMat2Car (scrRing R))
+    (S : SmithFactorization1 (scrRing R) A) :
+    @DiscreteValuation1.val R V (mat2DetR (scrRing R) A) =
+      valAdd
+        (@DiscreteValuation1.val R V (@SmithFactorization1.d1 (scrRing R) A S))
+        (@DiscreteValuation1.val R V (@SmithFactorization1.d2 (scrRing R) A S)) := by
+  have hDetUUnit :
+      crMul (scrRing R)
+        (mat2DetR (scrRing R) (@SmithFactorization1.uMat (scrRing R) A S))
+        (mat2DetR (scrRing R) (@SmithFactorization1.uInvMat (scrRing R) A S)) =
+      crOne (scrRing R) :=
+    calc
+      crMul (scrRing R)
+          (mat2DetR (scrRing R) (@SmithFactorization1.uMat (scrRing R) A S))
+          (mat2DetR (scrRing R) (@SmithFactorization1.uInvMat (scrRing R) A S))
+        = mat2DetR (scrRing R)
+            (snfMat2MulR (scrRing R)
+              (@SmithFactorization1.uMat (scrRing R) A S)
+              (@SmithFactorization1.uInvMat (scrRing R) A S)) :=
+          Eq.symm
+            (mat2DetR_mul (scrRing R)
+              (@SmithFactorization1.uMat (scrRing R) A S)
+              (@SmithFactorization1.uInvMat (scrRing R) A S))
+      _ = mat2DetR (scrRing R) (snfMat2OneR (scrRing R)) :=
+          congrArg (mat2DetR (scrRing R)) (@SmithFactorization1.uRightInv (scrRing R) A S)
+      _ = crOne (scrRing R) := mat2DetR_one (scrRing R)
+  have hDetVUnit :
+      crMul (scrRing R)
+        (mat2DetR (scrRing R) (@SmithFactorization1.vMat (scrRing R) A S))
+        (mat2DetR (scrRing R) (@SmithFactorization1.vInvMat (scrRing R) A S)) =
+      crOne (scrRing R) :=
+    calc
+      crMul (scrRing R)
+          (mat2DetR (scrRing R) (@SmithFactorization1.vMat (scrRing R) A S))
+          (mat2DetR (scrRing R) (@SmithFactorization1.vInvMat (scrRing R) A S))
+        = mat2DetR (scrRing R)
+            (snfMat2MulR (scrRing R)
+              (@SmithFactorization1.vMat (scrRing R) A S)
+              (@SmithFactorization1.vInvMat (scrRing R) A S)) :=
+          Eq.symm
+            (mat2DetR_mul (scrRing R)
+              (@SmithFactorization1.vMat (scrRing R) A S)
+              (@SmithFactorization1.vInvMat (scrRing R) A S))
+      _ = mat2DetR (scrRing R) (snfMat2OneR (scrRing R)) :=
+          congrArg (mat2DetR (scrRing R)) (@SmithFactorization1.vRightInv (scrRing R) A S)
+      _ = crOne (scrRing R) := mat2DetR_one (scrRing R)
+  have hValU :
+      @DiscreteValuation1.val R V (mat2DetR (scrRing R) (@SmithFactorization1.uMat (scrRing R) A S)) =
+      Option.some k0IntZero :=
+    dvr_unit_val_eq_zero R V hInt
+      (mat2DetR (scrRing R) (@SmithFactorization1.uMat (scrRing R) A S))
+      (mat2DetR (scrRing R) (@SmithFactorization1.uInvMat (scrRing R) A S))
+      hDetUUnit
+  have hValV :
+      @DiscreteValuation1.val R V (mat2DetR (scrRing R) (@SmithFactorization1.vMat (scrRing R) A S)) =
+      Option.some k0IntZero :=
+    dvr_unit_val_eq_zero R V hInt
+      (mat2DetR (scrRing R) (@SmithFactorization1.vMat (scrRing R) A S))
+      (mat2DetR (scrRing R) (@SmithFactorization1.vInvMat (scrRing R) A S))
+      hDetVUnit
+  have hDetDiag :
+      crMul (scrRing R)
+        (crMul (scrRing R)
+          (mat2DetR (scrRing R) (@SmithFactorization1.uMat (scrRing R) A S))
+          (mat2DetR (scrRing R) A))
+        (mat2DetR (scrRing R) (@SmithFactorization1.vMat (scrRing R) A S)) =
+      crMul (scrRing R)
+        (@SmithFactorization1.d1 (scrRing R) A S)
+        (@SmithFactorization1.d2 (scrRing R) A S) :=
+    calc
+      crMul (scrRing R)
+          (crMul (scrRing R)
+            (mat2DetR (scrRing R) (@SmithFactorization1.uMat (scrRing R) A S))
+            (mat2DetR (scrRing R) A))
+          (mat2DetR (scrRing R) (@SmithFactorization1.vMat (scrRing R) A S))
+        = crMul (scrRing R)
+            (mat2DetR (scrRing R)
+              (snfMat2MulR (scrRing R) (@SmithFactorization1.uMat (scrRing R) A S) A))
+            (mat2DetR (scrRing R) (@SmithFactorization1.vMat (scrRing R) A S)) :=
+          congrArg
+            (fun (z : scrCar R) =>
+              crMul (scrRing R) z (mat2DetR (scrRing R) (@SmithFactorization1.vMat (scrRing R) A S)))
+            (Eq.symm (mat2DetR_mul (scrRing R) (@SmithFactorization1.uMat (scrRing R) A S) A))
+      _ = mat2DetR (scrRing R)
+            (snfMat2MulR (scrRing R)
+              (snfMat2MulR (scrRing R) (@SmithFactorization1.uMat (scrRing R) A S) A)
+              (@SmithFactorization1.vMat (scrRing R) A S)) :=
+          Eq.symm
+            (mat2DetR_mul (scrRing R)
+              (snfMat2MulR (scrRing R) (@SmithFactorization1.uMat (scrRing R) A S) A)
+              (@SmithFactorization1.vMat (scrRing R) A S))
+      _ = mat2DetR (scrRing R)
+            (mat2DiagR (scrRing R)
+              (@SmithFactorization1.d1 (scrRing R) A S)
+              (@SmithFactorization1.d2 (scrRing R) A S)) :=
+          congrArg (mat2DetR (scrRing R)) (@SmithFactorization1.diagEq (scrRing R) A S)
+      _ = crMul (scrRing R)
+            (@SmithFactorization1.d1 (scrRing R) A S)
+            (@SmithFactorization1.d2 (scrRing R) A S) :=
+          mat2DetR_diag (scrRing R)
+            (@SmithFactorization1.d1 (scrRing R) A S)
+            (@SmithFactorization1.d2 (scrRing R) A S)
+  exact
+    calc
+      @DiscreteValuation1.val R V (mat2DetR (scrRing R) A)
+        = valAdd (Option.some k0IntZero) (@DiscreteValuation1.val R V (mat2DetR (scrRing R) A)) :=
+          Eq.symm (snf_valAdd_zero_left (@DiscreteValuation1.val R V (mat2DetR (scrRing R) A)))
+      _ = valAdd
+            (valAdd (Option.some k0IntZero) (@DiscreteValuation1.val R V (mat2DetR (scrRing R) A)))
+            (Option.some k0IntZero) :=
+          Eq.symm
+            (snf_valAdd_zero_right
+              (valAdd (Option.some k0IntZero) (@DiscreteValuation1.val R V (mat2DetR (scrRing R) A))))
+      _ = valAdd
+            (valAdd
+              (@DiscreteValuation1.val R V (mat2DetR (scrRing R) (@SmithFactorization1.uMat (scrRing R) A S)))
+              (@DiscreteValuation1.val R V (mat2DetR (scrRing R) A)))
+            (@DiscreteValuation1.val R V (mat2DetR (scrRing R) (@SmithFactorization1.vMat (scrRing R) A S))) :=
+          congrArg (fun (p : Prod ValInt ValInt) =>
+            valAdd (valAdd p.fst (@DiscreteValuation1.val R V (mat2DetR (scrRing R) A))) p.snd)
+            (alg_prod_eq ValInt ValInt
+              (Option.some k0IntZero, Option.some k0IntZero)
+              (@DiscreteValuation1.val R V (mat2DetR (scrRing R) (@SmithFactorization1.uMat (scrRing R) A S)),
+               @DiscreteValuation1.val R V (mat2DetR (scrRing R) (@SmithFactorization1.vMat (scrRing R) A S)))
+              (Eq.symm hValU)
+              (Eq.symm hValV))
+      _ = valAdd
+            (@DiscreteValuation1.val R V
+              (crMul (scrRing R)
+                (mat2DetR (scrRing R) (@SmithFactorization1.uMat (scrRing R) A S))
+                (mat2DetR (scrRing R) A)))
+            (@DiscreteValuation1.val R V (mat2DetR (scrRing R) (@SmithFactorization1.vMat (scrRing R) A S))) :=
+          congrArg
+            (fun (z : ValInt) =>
+              valAdd z (@DiscreteValuation1.val R V (mat2DetR (scrRing R) (@SmithFactorization1.vMat (scrRing R) A S))))
+            (Eq.symm
+              (@DiscreteValuation1.valMul R V
+                (mat2DetR (scrRing R) (@SmithFactorization1.uMat (scrRing R) A S))
+                (mat2DetR (scrRing R) A)))
+      _ = @DiscreteValuation1.val R V
+            (crMul (scrRing R)
+              (crMul (scrRing R)
+                (mat2DetR (scrRing R) (@SmithFactorization1.uMat (scrRing R) A S))
+                (mat2DetR (scrRing R) A))
+              (mat2DetR (scrRing R) (@SmithFactorization1.vMat (scrRing R) A S))) :=
+          Eq.symm
+            (@DiscreteValuation1.valMul R V
+              (crMul (scrRing R)
+                (mat2DetR (scrRing R) (@SmithFactorization1.uMat (scrRing R) A S))
+                (mat2DetR (scrRing R) A))
+              (mat2DetR (scrRing R) (@SmithFactorization1.vMat (scrRing R) A S)))
+      _ = @DiscreteValuation1.val R V
+            (crMul (scrRing R)
+              (@SmithFactorization1.d1 (scrRing R) A S)
+              (@SmithFactorization1.d2 (scrRing R) A S)) :=
+          congrArg (@DiscreteValuation1.val R V) hDetDiag
+      _ = valAdd
+            (@DiscreteValuation1.val R V (@SmithFactorization1.d1 (scrRing R) A S))
+            (@DiscreteValuation1.val R V (@SmithFactorization1.d2 (scrRing R) A S)) :=
+          @DiscreteValuation1.valMul R V
+            (@SmithFactorization1.d1 (scrRing R) A S)
+            (@SmithFactorization1.d2 (scrRing R) A S)
+
+def ringProdList (R : CommRing1) (ds : List (crCar R)) : crCar R :=
+  match ds with
+  | [] => crOne R
+  | d :: rest => crMul R d (ringProdList R rest)
+
+def cokerValLengthList (R : SetCommRing1) (V : DiscreteValuation1 R) (ds : List (scrCar R)) : ValInt :=
+  match ds with
+  | [] => Option.some k0IntZero
+  | d :: rest => valAdd (@DiscreteValuation1.val R V d) (cokerValLengthList R V rest)
+
+theorem smith_prod_val_eq_coker_length
+    (R : SetCommRing1)
+    (V : DiscreteValuation1 R)
+    (ds : List (scrCar R)) :
+    @DiscreteValuation1.val R V (ringProdList (scrRing R) ds) = cokerValLengthList R V ds := by
+  induction ds with
+  | nil => exact @DiscreteValuation1.valOne R V
+  | cons d rest ih =>
+    exact
+      calc
+        @DiscreteValuation1.val R V (crMul (scrRing R) d (ringProdList (scrRing R) rest))
+          = valAdd (@DiscreteValuation1.val R V d) (@DiscreteValuation1.val R V (ringProdList (scrRing R) rest)) :=
+            @DiscreteValuation1.valMul R V d (ringProdList (scrRing R) rest)
+        _ = valAdd (@DiscreteValuation1.val R V d) (cokerValLengthList R V rest) :=
+            congrArg (valAdd (@DiscreteValuation1.val R V d)) ih
+
+/-- Arbitrary-rank DVR cokernel length additivity (`smith_list_prod_val_eq_coker_length`, `0` axioms!):
+    For any rank-`r` list of invariant factors `[d_1, ..., d_r]` and unit `u ∈ R^×` (`u · uInv = 1`),
+      `v(u · ∏_{i=1}^r d_i) = ∑_{i=1}^r v(d_i)`! -/
+theorem smith_list_prod_val_eq_coker_length
+    (R : SetCommRing1)
+    (V : DiscreteValuation1 R)
+    (hInt : IsDvrIntegral1 R V)
+    (u uInv : scrCar R)
+    (hUnit : crMul (scrRing R) u uInv = crOne (scrRing R))
+    (ds : List (scrCar R)) :
+    @DiscreteValuation1.val R V (crMul (scrRing R) u (ringProdList (scrRing R) ds)) =
+      cokerValLengthList R V ds :=
+  calc
+    @DiscreteValuation1.val R V (crMul (scrRing R) u (ringProdList (scrRing R) ds))
+      = valAdd (@DiscreteValuation1.val R V u) (@DiscreteValuation1.val R V (ringProdList (scrRing R) ds)) :=
+        @DiscreteValuation1.valMul R V u (ringProdList (scrRing R) ds)
+    _ = valAdd (Option.some k0IntZero) (cokerValLengthList R V ds) :=
+        congrArg (fun (p : Prod ValInt ValInt) => valAdd p.fst p.snd)
+          (alg_prod_eq ValInt ValInt
+            (@DiscreteValuation1.val R V u, @DiscreteValuation1.val R V (ringProdList (scrRing R) ds))
+            (Option.some k0IntZero, cokerValLengthList R V ds)
+            (dvr_unit_val_eq_zero R V hInt u uInv hUnit)
+            (smith_prod_val_eq_coker_length R V ds))
+    _ = cokerValLengthList R V ds := snf_valAdd_zero_left (cokerValLengthList R V ds)
+
+-- ============================================================================
+-- 3. Certified Integer Smith Normal Forms & `p`-adic Cokernel Lengths (`by cas_smith`)
+-- ============================================================================
+
+/-- `A = [[4, 6], [2, 6]]`: SNF `diag(2, 6)` (`coker ≅ Z/2Z ⊕ Z/6Z`), `|det A| = 12`,
+    `Z_(2)`-cokernel length `v_2(2) + v_2(6) = 1 + 1 = 2 = v_2(12)`! -/
+@[rh "Formalism.SmithDeterminants.StatementDVR", stacks "00L0", vol1 "chapter-21"]
+theorem smith_2x2_torsion_2_6_at_p2 :
+    SmithAlg.SmithDvrCert 2 2
+      (Int.ofNat 4 :: Int.ofNat 6 :: Int.ofNat 2 :: Int.ofNat 6 :: [])
+      (2 :: 6 :: [])
+      (2 :: 12 :: 2 :: []) := by
+  cas_smith
+
+/-- `A = [[4, 6], [2, 6]]` at `p = 3`: `Z_(3)`-cokernel length `v_3(2) + v_3(6) = 0 + 1 = 1 = v_3(12)`! -/
+theorem smith_2x2_torsion_2_6_at_p3 :
+    SmithAlg.SmithDvrCert 2 3
+      (Int.ofNat 4 :: Int.ofNat 6 :: Int.ofNat 2 :: Int.ofNat 6 :: [])
+      (2 :: 6 :: [])
+      (2 :: 12 :: 1 :: []) := by
+  cas_smith
+
+/-- Diagonal non-Smith `diag(4, 6)` (`4 ∤ 6`) normalizes unimodularly to true SNF `diag(2, 12)`
+    (`Z/4Z ⊕ Z/6Z ≅ Z/2Z ⊕ Z/12Z`, `v_2(2) + v_2(12) = 1 + 2 = 3 = v_2(24)`)! -/
+theorem smith_2x2_diag_4_6_normalizes_to_2_12 :
+    SmithAlg.SmithDvrCert 2 2
+      (Int.ofNat 4 :: Int.ofNat 0 :: Int.ofNat 0 :: Int.ofNat 6 :: [])
+      (2 :: 12 :: [])
+      (2 :: 24 :: 3 :: []) := by
+  cas_smith
+
+/-- `3 × 3` matrix `A = [[1, 2, 3], [0, 3, 6], [3, 6, 24]]`: SNF `diag(1, 3, 15)`
+    (`1 | 3 | 15`, `coker ≅ Z/3Z ⊕ Z/15Z`), `|det A| = 45`, `Z_(3)`-length `0 + 1 + 1 = 2`! -/
+theorem smith_3x3_torsion_3_15_at_p3 :
+    SmithAlg.SmithDvrCert 3 3
+      (Int.ofNat 1 :: Int.ofNat 2 :: Int.ofNat 3 ::
+       Int.ofNat 0 :: Int.ofNat 3 :: Int.ofNat 6 ::
+       Int.ofNat 3 :: Int.ofNat 6 :: Int.ofNat 24 :: [])
+      (1 :: 3 :: 15 :: [])
+      (3 :: 45 :: 2 :: []) := by
+  cas_smith
+
+/-- Same `3 × 3` matrix at `p = 5`: `Z_(5)`-length `v_5(1) + v_5(3) + v_5(15) = 0 + 0 + 1 = 1 = v_5(45)`! -/
+theorem smith_3x3_torsion_3_15_at_p5 :
+    SmithAlg.SmithDvrCert 3 5
+      (Int.ofNat 1 :: Int.ofNat 2 :: Int.ofNat 3 ::
+       Int.ofNat 0 :: Int.ofNat 3 :: Int.ofNat 6 ::
+       Int.ofNat 3 :: Int.ofNat 6 :: Int.ofNat 24 :: [])
+      (1 :: 3 :: 15 :: [])
+      (3 :: 45 :: 1 :: []) := by
+  cas_smith
+
+-- ============================================================================
+-- 4. Arakelov Quotient Slope Bounds (`QuotientSlopeBoundsWith`) &
+--    Pointwise `ASK(u_0) <= Main(u_0) + Err(u_0)` (`SlopesFromSizeAndCount`)
+-- ============================================================================
+
+def sumSmithGains (gs : List Nat) : Nat :=
+  match gs with
+  | [] => 0
+  | g :: rest => Nat.add g (sumSmithGains rest)
+
+theorem sintAdd_comm (a b : SignedInt) :
+    sintAdd a b = sintAdd b a :=
+  alg_prod_eq Nat Nat
+    (Nat.add a.fst b.fst, Nat.add a.snd b.snd)
+    (Nat.add b.fst a.fst, Nat.add b.snd a.snd)
+    (Nat.add_comm a.fst b.fst)
+    (Nat.add_comm a.snd b.snd)
+
+theorem sintAdd_assoc (a b c : SignedInt) :
+    sintAdd (sintAdd a b) c = sintAdd a (sintAdd b c) :=
+  alg_prod_eq Nat Nat
+    (Nat.add (Nat.add a.fst b.fst) c.fst, Nat.add (Nat.add a.snd b.snd) c.snd)
+    (Nat.add a.fst (Nat.add b.fst c.fst), Nat.add a.snd (Nat.add b.snd c.snd))
+    (Nat.add_assoc a.fst b.fst c.fst)
+    (Nat.add_assoc a.snd b.snd c.snd)
+
+theorem sintScaleNat_add_right (r : Nat) (u v : SignedInt) :
+    sintScaleNat r (sintAdd u v) = sintAdd (sintScaleNat r u) (sintScaleNat r v) :=
+  alg_prod_eq Nat Nat
+    (hnNatMulAux (Nat.add u.fst v.fst) r, hnNatMulAux (Nat.add u.snd v.snd) r)
+    (Nat.add (hnNatMulAux u.fst r) (hnNatMulAux v.fst r),
+     Nat.add (hnNatMulAux u.snd r) (hnNatMulAux v.snd r))
+    (hnNatMul_add_left u.fst v.fst r)
+    (hnNatMul_add_left u.snd v.snd r)
+
+theorem sintLe_cancel_add_right (u v w : SignedInt)
+    (h : sintLe (sintAdd u w) (sintAdd v w)) :
+    sintLe u v := by
+  have hL :
+      Nat.add (Nat.add u.fst w.fst) (Nat.add v.snd w.snd) =
+        Nat.add (Nat.add u.fst v.snd) (Nat.add w.fst w.snd) :=
+    hn_nat_middle_four u.fst w.fst v.snd w.snd
+  have hR :
+      Nat.add (Nat.add v.fst w.fst) (Nat.add u.snd w.snd) =
+        Nat.add (Nat.add v.fst u.snd) (Nat.add w.fst w.snd) :=
+    hn_nat_middle_four v.fst w.fst u.snd w.snd
+  exact
+    hn_le_cancel_add_right
+      (Nat.add w.fst w.snd)
+      (Nat.add u.fst v.snd)
+      (Nat.add v.fst u.snd)
+      (Eq.rec Nat
+        (Nat.add (Nat.add v.fst w.fst) (Nat.add u.snd w.snd))
+        (fun (y : Nat) (_ : Nat.add (Nat.add v.fst w.fst) (Nat.add u.snd w.snd) = y) =>
+          Nat.leProp (Nat.add (Nat.add u.fst v.snd) (Nat.add w.fst w.snd)) y)
+        (Eq.rec Nat
+          (Nat.add (Nat.add u.fst w.fst) (Nat.add v.snd w.snd))
+          (fun (x : Nat) (_ : Nat.add (Nat.add u.fst w.fst) (Nat.add v.snd w.snd) = x) =>
+            Nat.leProp x (Nat.add (Nat.add v.fst w.fst) (Nat.add u.snd w.snd)))
+          h
+          (Nat.add (Nat.add u.fst v.snd) (Nat.add w.fst w.snd))
+          hL)
+        (Nat.add (Nat.add v.fst u.snd) (Nat.add w.fst w.snd))
+        hR)
+
+/-- Morphism `φ : L -> M` factoring through a sublattice cut out by finite-place Smith/divisor
+    vanishing of per-rank gain `gain ∈ Nat`:
+      `rk(I) · μ_min(L) <= deg(I)` and `deg(I) + rk(I) · gain <= rk(I) · (μ_max(M) + Δ_∞)`. -/
+@[rh "Formalism.SizeWindowBrackets.QuotientSlopeBoundsWith", vol1 "chapter-21"]
+structure SmithGainSlopeMor1 (muMinL muMaxM deltaInf : SignedInt) (gain : Nat) where
+  isNonzero : Bool
+  rkImageMinus1 : Nat
+  degImage : SignedInt
+  quotSlopeLower :
+    isNonzero = true ->
+      sintLe (sintScaleNat (Nat.succ rkImageMinus1) muMinL) degImage
+  subGainSlopeUpper :
+    isNonzero = true ->
+      sintLe
+        (sintAdd degImage (sintScaleNat (Nat.succ rkImageMinus1) (sintOfNat gain)))
+        (sintScaleNat (Nat.succ rkImageMinus1) (sintAdd muMaxM deltaInf))
+
+/-- Canonical reduction from `SmithGainSlopeMor1` to Wave 14's `BoundedSlopeMor1` shifting
+    `μ_min(L)` upward by the finite-place Smith divisor gain `+gain` (`0` axioms). -/
+def smithGainMorToBounded
+    (muMinL muMaxM deltaInf : SignedInt)
+    (gain : Nat)
+    (phi : SmithGainSlopeMor1 muMinL muMaxM deltaInf gain) :
+    BoundedSlopeMor1 (sintAdd muMinL (sintOfNat gain)) muMaxM deltaInf :=
+  @BoundedSlopeMor1.mk
+    (sintAdd muMinL (sintOfNat gain))
+    muMaxM
+    deltaInf
+    (@SmithGainSlopeMor1.isNonzero muMinL muMaxM deltaInf gain phi)
+    (@SmithGainSlopeMor1.rkImageMinus1 muMinL muMaxM deltaInf gain phi)
+    (sintAdd
+      (@SmithGainSlopeMor1.degImage muMinL muMaxM deltaInf gain phi)
+      (sintScaleNat
+        (Nat.succ (@SmithGainSlopeMor1.rkImageMinus1 muMinL muMaxM deltaInf gain phi))
+        (sintOfNat gain)))
+    (fun (hNz : @SmithGainSlopeMor1.isNonzero muMinL muMaxM deltaInf gain phi = true) =>
+      Eq.rec SignedInt
+        (sintAdd
+          (sintScaleNat (Nat.succ (@SmithGainSlopeMor1.rkImageMinus1 muMinL muMaxM deltaInf gain phi)) muMinL)
+          (sintScaleNat (Nat.succ (@SmithGainSlopeMor1.rkImageMinus1 muMinL muMaxM deltaInf gain phi)) (sintOfNat gain)))
+        (fun (lhs : SignedInt) (_ : sintAdd
+                                      (sintScaleNat (Nat.succ (@SmithGainSlopeMor1.rkImageMinus1 muMinL muMaxM deltaInf gain phi)) muMinL)
+                                      (sintScaleNat (Nat.succ (@SmithGainSlopeMor1.rkImageMinus1 muMinL muMaxM deltaInf gain phi)) (sintOfNat gain)) = lhs) =>
+          sintLe lhs
+            (sintAdd
+              (@SmithGainSlopeMor1.degImage muMinL muMaxM deltaInf gain phi)
+              (sintScaleNat
+                (Nat.succ (@SmithGainSlopeMor1.rkImageMinus1 muMinL muMaxM deltaInf gain phi))
+                (sintOfNat gain))))
+        (sintLe_add_compat
+          (sintScaleNat (Nat.succ (@SmithGainSlopeMor1.rkImageMinus1 muMinL muMaxM deltaInf gain phi)) muMinL)
+          (@SmithGainSlopeMor1.degImage muMinL muMaxM deltaInf gain phi)
+          (sintScaleNat (Nat.succ (@SmithGainSlopeMor1.rkImageMinus1 muMinL muMaxM deltaInf gain phi)) (sintOfNat gain))
+          (sintScaleNat (Nat.succ (@SmithGainSlopeMor1.rkImageMinus1 muMinL muMaxM deltaInf gain phi)) (sintOfNat gain))
+          (@SmithGainSlopeMor1.quotSlopeLower muMinL muMaxM deltaInf gain phi hNz)
+          (sintLe_refl
+            (sintScaleNat (Nat.succ (@SmithGainSlopeMor1.rkImageMinus1 muMinL muMaxM deltaInf gain phi)) (sintOfNat gain))))
+        (sintScaleNat
+          (Nat.succ (@SmithGainSlopeMor1.rkImageMinus1 muMinL muMaxM deltaInf gain phi))
+          (sintAdd muMinL (sintOfNat gain)))
+        (Eq.symm
+          (sintScaleNat_add_right
+            (Nat.succ (@SmithGainSlopeMor1.rkImageMinus1 muMinL muMaxM deltaInf gain phi))
+            muMinL
+            (sintOfNat gain))))
+    (@SmithGainSlopeMor1.subGainSlopeUpper muMinL muMaxM deltaInf gain phi)
+
+/-- **Arakelov Quotient / Sublattice Slope Bound from Finite-Place Smith Gains
+    (`quotient_slope_bounds_from_smith_gains`, `@[rh "Formalism.SizeWindowBrackets.QuotientSlopeBoundsWith"]`, `0` axioms!)**:
+    Any nonzero morphism `φ : L -> M` with finite-place Smith divisor gain `G = sumSmithGains gs`
+    satisfies `μ_min(L) + G <= μ_max(M) + Δ_∞`, and vanishes whenever `μ_min(L) + G > μ_max(M) + Δ_∞`! -/
+@[rh "Formalism.SizeWindowBrackets.QuotientSlopeBoundsWith", stacks "0B4S", vol1 "chapter-21", tag "EN_HA_N2_03" "Arakelov Quotient Slope Bounds from Finite-Place Smith Divisor Gains"]
+theorem quotient_slope_bounds_from_smith_gains
+    (muMinL muMaxM deltaInf : SignedInt)
+    (gs : List Nat)
+    (phi : SmithGainSlopeMor1 muMinL muMaxM deltaInf (sumSmithGains gs))
+    (hNz : @SmithGainSlopeMor1.isNonzero muMinL muMaxM deltaInf (sumSmithGains gs) phi = true) :
+    sintLe (sintAdd muMinL (sintOfNat (sumSmithGains gs))) (sintAdd muMaxM deltaInf) :=
+  bost_slope_inequality
+    (sintAdd muMinL (sintOfNat (sumSmithGains gs)))
+    muMaxM
+    deltaInf
+    (smithGainMorToBounded muMinL muMaxM deltaInf (sumSmithGains gs) phi)
+    hNz
+
+theorem quotient_slope_vanishing_of_smith_gain
+    (muMinL muMaxM deltaInf : SignedInt)
+    (gain : Nat)
+    (hGap : sintLt (sintAdd muMaxM deltaInf) (sintAdd muMinL (sintOfNat gain)))
+    (phi : SmithGainSlopeMor1 muMinL muMaxM deltaInf gain) :
+    @SmithGainSlopeMor1.isNonzero muMinL muMaxM deltaInf gain phi = false :=
+  bost_slope_vanishing
+    (sintAdd muMinL (sintOfNat gain))
+    muMaxM
+    deltaInf
+    hGap
+    (smithGainMorToBounded muMinL muMaxM deltaInf gain phi)
+
+/-- **Pointwise `ASK(u_0) <= Main(u_0) + Err(u_0)` from Bost Slope + Smith Gain Cancellation
+    (`pointwise_ask_le_main_plus_err_of_bost_slope`,
+    `@[rh "Formalism.SizeWindowBrackets.SlopesFromSizeAndCount"]`,
+    `@[rh "Formalism.SizeWindowBrackets.QuotientSlopeBoundsWith"]`, `0` axioms!)**:
+    Given:
+      1. Source lower bound `ASK(u_0) <= μ_min(L) + Err_src(u_0)`,
+      2. Target archimedean bound `μ_max(M) + Δ_∞ <= (Main(u_0) + G) + Err_tgt(u_0)`, and
+      3. Nonzero morphism `φ : L -> M` with finite-place Smith divisor gain `G = sumSmithGains gs`,
+    cancelling `+G` against `quotient_slope_bounds_from_smith_gains` yields
+      `ASK(u_0) <= Main(u_0) + (Err_src(u_0) + Err_tgt(u_0))`! -/
+@[rh "Formalism.SizeWindowBrackets.SlopesFromSizeAndCount", rh "Formalism.SizeWindowBrackets.QuotientSlopeBoundsWith", vol1 "chapter-21", tag "EN_HA_N2_04" "Pointwise ASK <= Main + Err Bound from Bost Slope and Smith Divisor Cancellation"]
+theorem pointwise_ask_le_main_plus_err_of_bost_slope
+    (askVal mainVal errSrc errTgt muMinL muMaxM deltaInf : SignedInt)
+    (gs : List Nat)
+    (phi : SmithGainSlopeMor1 muMinL muMaxM deltaInf (sumSmithGains gs))
+    (hNz : @SmithGainSlopeMor1.isNonzero muMinL muMaxM deltaInf (sumSmithGains gs) phi = true)
+    (hSrc : sintLe askVal (sintAdd muMinL errSrc))
+    (hTgt :
+      sintLe
+        (sintAdd muMaxM deltaInf)
+        (sintAdd (sintAdd mainVal (sintOfNat (sumSmithGains gs))) errTgt)) :
+    sintLe askVal (sintAdd mainVal (sintAdd errSrc errTgt)) := by
+  have hBostGain :
+      sintLe
+        (sintAdd muMinL (sintOfNat (sumSmithGains gs)))
+        (sintAdd (sintAdd mainVal (sintOfNat (sumSmithGains gs))) errTgt) :=
+    sintLe_trans
+      (sintAdd muMinL (sintOfNat (sumSmithGains gs)))
+      (sintAdd muMaxM deltaInf)
+      (sintAdd (sintAdd mainVal (sintOfNat (sumSmithGains gs))) errTgt)
+      (quotient_slope_bounds_from_smith_gains muMinL muMaxM deltaInf gs phi hNz)
+      hTgt
+  have hSwapTgt :
+      sintAdd (sintAdd mainVal (sintOfNat (sumSmithGains gs))) errTgt =
+        sintAdd (sintAdd mainVal errTgt) (sintOfNat (sumSmithGains gs)) :=
+    calc
+      sintAdd (sintAdd mainVal (sintOfNat (sumSmithGains gs))) errTgt
+        = sintAdd mainVal (sintAdd (sintOfNat (sumSmithGains gs)) errTgt) :=
+          sintAdd_assoc mainVal (sintOfNat (sumSmithGains gs)) errTgt
+      _ = sintAdd mainVal (sintAdd errTgt (sintOfNat (sumSmithGains gs))) :=
+          congrArg (sintAdd mainVal) (sintAdd_comm (sintOfNat (sumSmithGains gs)) errTgt)
+      _ = sintAdd (sintAdd mainVal errTgt) (sintOfNat (sumSmithGains gs)) :=
+          Eq.symm (sintAdd_assoc mainVal errTgt (sintOfNat (sumSmithGains gs)))
+  have hShifted :
+      sintLe
+        (sintAdd muMinL (sintOfNat (sumSmithGains gs)))
+        (sintAdd (sintAdd mainVal errTgt) (sintOfNat (sumSmithGains gs))) :=
+    Eq.rec SignedInt
+      (sintAdd (sintAdd mainVal (sintOfNat (sumSmithGains gs))) errTgt)
+      (fun (rhs : SignedInt)
+           (_ : sintAdd (sintAdd mainVal (sintOfNat (sumSmithGains gs))) errTgt = rhs) =>
+        sintLe (sintAdd muMinL (sintOfNat (sumSmithGains gs))) rhs)
+      hBostGain
+      (sintAdd (sintAdd mainVal errTgt) (sintOfNat (sumSmithGains gs)))
+      hSwapTgt
+  have hMuLe : sintLe muMinL (sintAdd mainVal errTgt) :=
+    sintLe_cancel_add_right muMinL (sintAdd mainVal errTgt) (sintOfNat (sumSmithGains gs)) hShifted
+  have hMuPlusErr :
+      sintLe (sintAdd muMinL errSrc) (sintAdd (sintAdd mainVal errTgt) errSrc) :=
+    sintLe_add_compat muMinL (sintAdd mainVal errTgt) errSrc errSrc hMuLe (sintLe_refl errSrc)
+  have hErrRearr :
+      sintAdd (sintAdd mainVal errTgt) errSrc = sintAdd mainVal (sintAdd errSrc errTgt) :=
+    calc
+      sintAdd (sintAdd mainVal errTgt) errSrc
+        = sintAdd mainVal (sintAdd errTgt errSrc) := sintAdd_assoc mainVal errTgt errSrc
+      _ = sintAdd mainVal (sintAdd errSrc errTgt) :=
+          congrArg (sintAdd mainVal) (sintAdd_comm errTgt errSrc)
+  exact
+    sintLe_trans
+      askVal
+      (sintAdd muMinL errSrc)
+      (sintAdd mainVal (sintAdd errSrc errTgt))
+      hSrc
+      (Eq.rec SignedInt
+        (sintAdd (sintAdd mainVal errTgt) errSrc)
+        (fun (rhs : SignedInt) (_ : sintAdd (sintAdd mainVal errTgt) errSrc = rhs) =>
+          sintLe (sintAdd muMinL errSrc) rhs)
+        hMuPlusErr
+        (sintAdd mainVal (sintAdd errSrc errTgt))
+        hErrRearr)
+
+-- ============================================================================
+-- 5. Mandatory Soundness & Negative Controls (`NC-22a` Part 2, `0` Axioms)
+-- ============================================================================
+
+theorem snf_no_quot_four_eq_six (q : Nat) : hnNatMulAux q 4 = 6 -> Empty := by
+  cases q with
+  | zero =>
+    intro hq
+    have h0 : (0 : Nat) = 6 :=
+      calc
+        (0 : Nat) = hnNatMulAux 0 4 := Eq.symm (hnNatMul_zero_left 4)
+        _ = 6 := hq
+    contradiction
+  | succ q1 =>
+    cases q1 with
+    | zero =>
+      intro hq
+      have h4 : (4 : Nat) = 6 :=
+        calc
+          (4 : Nat) = Nat.add 4 0 := rfl
+          _ = Nat.add 4 (hnNatMulAux 0 4) :=
+              congrArg (Nat.add 4) (Eq.symm (hnNatMul_zero_left 4))
+          _ = hnNatMulAux 1 4 := Eq.symm (hnNatMul_succ_left 0 4)
+          _ = 6 := hq
+      have h2 : (2 : Nat) = 4 := Nat.succ_inj (Nat.succ_inj h4)
+      have h0 : (0 : Nat) = 2 := Nat.succ_inj (Nat.succ_inj h2)
+      contradiction
+    | succ q2 =>
+      intro hq
+      have hGe8 :
+          hnNatMulAux (Nat.succ (Nat.succ q2)) 4 =
+            Nat.add 8 (hnNatMulAux q2 4) :=
+        calc
+          hnNatMulAux (Nat.succ (Nat.succ q2)) 4
+            = Nat.add 4 (hnNatMulAux (Nat.succ q2) 4) := hnNatMul_succ_left (Nat.succ q2) 4
+          _ = Nat.add 4 (Nat.add 4 (hnNatMulAux q2 4)) :=
+              congrArg (Nat.add 4) (hnNatMul_succ_left q2 4)
+          _ = Nat.add (Nat.add 4 4) (hnNatMulAux q2 4) :=
+              Eq.symm (Nat.add_assoc 4 4 (hnNatMulAux q2 4))
+      have h8Eq6 : Nat.add 8 (hnNatMulAux q2 4) = 6 :=
+        calc
+          Nat.add 8 (hnNatMulAux q2 4)
+            = hnNatMulAux (Nat.succ (Nat.succ q2)) 4 := Eq.symm hGe8
+          _ = 6 := hq
+      have h2Eq0 : Nat.succ (Nat.succ (hnNatMulAux q2 4)) = 0 :=
+        Nat.succ_inj (Nat.succ_inj (Nat.succ_inj (Nat.succ_inj (Nat.succ_inj (Nat.succ_inj h8Eq6)))))
+      contradiction
+
+/-- **`NC-22a` (Part 2a — Non-Smith Diagonal `diag(4, 6)` Fails Invariant-Factor Divisibility)**:
+    `Z/4Z ⊕ Z/6Z` is NOT in Smith Normal Form because `4 ∤ 6` (`∀ q : Nat, q · 4 ≠ 6`),
+    whereas `smith_2x2_diag_4_6_normalizes_to_2_12` certifies its true SNF `diag(2, 12)` (`2 | 12`)! -/
+@[rh "Formalism.SmithDeterminants.StatementDVR", stacks "00L0", vol1 "chapter-21", tag "EN_NC22A_NON_SMITH_4_6_FAILS" "NC-22a Non-Smith Diagonal Pair (4, 6) Fails Divisibility vs True SNF (2, 12)"]
+theorem non_smith_pair_4_6_fails_divisibility :
+    Prod
+      (hnNatMulAux 6 2 = 12)
+      ((Sigma (q : Nat), hnNatMulAux q 4 = 6) -> Empty) :=
+  (rfl,
+   fun (w : Sigma (q : Nat), hnNatMulAux q 4 = 6) =>
+     snf_no_quot_four_eq_six w.fst w.snd)
+
+def zeroGainCounterexampleMor : SmithGainSlopeMor1 (5, 0) (6, 0) (0, 0) 0 :=
+  @SmithGainSlopeMor1.mk (5, 0) (6, 0) (0, 0) 0
+    true
+    0
+    (5, 0)
+    (fun (_ : true = true) => ())
+    (fun (_ : true = true) => ())
+
+/-- **`NC-22a` (Part 2b — `PointwiseBoundVariant` Fails Without Finite-Place Divisor Gain, `0` Axioms!)**:
+    At `ASK = 5`, `Main = 2`, `Err_src = 0`, `Err_tgt = 1`, `μ_min(L) = 5`, `μ_max(M) = 6`, `Δ_∞ = 0`:
+      1. WITH finite-place Smith divisor gain `G = 4`, EVERY `SmithGainSlopeMor1 (5,0) (6,0) (0,0) 4`
+         vanishes (`isNonzero = false`), because `μ_min(L) + G = 9 > 6 = μ_max(M)`!
+      2. WITHOUT divisor gain (`G = 0`), `zeroGainCounterexampleMor` IS nonzero (`isNonzero = true`),
+         EVEN THOUGH `ASK <= Main + Err` (`5 <= 3`) is FALSE (`-> Empty`)! -/
+@[rh "Formalism.SizeWindowBrackets.QuotientSlopeBoundsWith", vol1 "chapter-21", tag "EN_NC22A_ASK_FAILS_WITHOUT_GAIN" "NC-22a Pointwise ASK Bound Fails Without Finite-Place Smith Divisor Gain"]
+theorem pointwise_ask_bound_fails_without_divisor_gain :
+    Prod
+      (forall (phi : SmithGainSlopeMor1 (5, 0) (6, 0) (0, 0) 4),
+        @SmithGainSlopeMor1.isNonzero (5, 0) (6, 0) (0, 0) 4 phi = false)
+      (Prod
+        (@SmithGainSlopeMor1.isNonzero (5, 0) (6, 0) (0, 0) 0 zeroGainCounterexampleMor = true)
+        (sintLe (5, 0) (sintAdd (2, 0) (sintAdd (0, 0) (1, 0))) -> Empty)) :=
+  (fun (phi : SmithGainSlopeMor1 (5, 0) (6, 0) (0, 0) 4) =>
+     quotient_slope_vanishing_of_smith_gain (5, 0) (6, 0) (0, 0) 4 () phi,
+   (rfl,
+    fun (hBad : sintLe (5, 0) (sintAdd (2, 0) (sintAdd (0, 0) (1, 0)))) =>
+      hBad))
+
+end HigherAlgebra

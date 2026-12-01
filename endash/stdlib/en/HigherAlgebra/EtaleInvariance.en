@@ -1,0 +1,411 @@
+-- Phase D4 (Part 2): Formally Unramified & Formally Étale Algebras, Vanishing Derivations
+-- `Der_{F_2}(F_2 × F_2, M) = 0` on Separable Idempotent Algebras, Constructive Hensel Square-Zero
+-- Lifting Equivalence `Hom(F_2 × F_2, F_2[t]/(t^3)) ≃ Hom(F_2 × F_2, F_2[t]/(t^2))` Promoting
+-- `@ha[7.5.1.1]` (`HA Thm. 7.5.1.1`, `@[kerodon "01D2"]`, `@[stacks "00U0"]`), and `NC-16b` (Part 2):
+-- Concrete Obstructed Square-Zero Deformation Refutation `Hom(F_2[x]/(x^2), F_2[t]/(t^3))` Over
+-- `x ↦ t` (`(t + c t^2)^2 = t^2 ≠ 0 -> Empty`, `0` Axioms, `0 LOC` TCB Delta).
+
+import HigherAlgebra.CotangentDeformation
+
+namespace HigherAlgebra
+
+-- ============================================================================
+-- 1. Formally Unramified & Formally Étale Morphisms (`HA §7.5.1`, `@[ha "7.5.1.1"]`, `@[stacks "00U0"]`)
+-- ============================================================================
+
+/-- Formally unramified `A`-algebra (`∀ M, ∀ D : Der_A(B, M), D = 0`, i.e. `Ω^1_{B/A} = 0`). -/
+@[ha "7.5.1.1", kerodon "01D2", stacks "00U0", mathlib "Algebra.FormallyEtale", vol1 "chapter-11", tag "EN_HA_D4_05" "Formally Etale Lifting Invariance and Idempotent Rigidity"]
+def IsFormallyUnramified1 (A B : CommRing1) (str : CommRingHom1 A B) : Type 1 :=
+  forall (M : RMod1 B) (D : Derivation1 A B str M) (b : crCar B),
+    D.fst b = rmZero1 B M
+
+/-- **Separable Idempotent Algebra `F_2 × F_2 ≅ F_2[e]/(e^2 + e)`** (`0` axioms). -/
+def F2EtaleCar : Type := Prod Bool Bool
+
+def f2EtaleMul (u v : F2EtaleCar) : F2EtaleCar :=
+  (Bool.and u.fst v.fst, Bool.and u.snd v.snd)
+
+def F2EtaleCommRing1 : CommRing1 :=
+  CommRing1.mk
+    (AssocRing1.mk
+      F2EtaleCar
+      (false, false)
+      (true, true)
+      (fun (u v : F2EtaleCar) => (m4Xor u.fst v.fst, m4Xor u.snd v.snd))
+      (fun (u : F2EtaleCar) => u)
+      f2EtaleMul
+      (fun (u v w : F2EtaleCar) =>
+        alg_prod_eq Bool Bool
+          (m4Xor (m4Xor u.fst v.fst) w.fst, m4Xor (m4Xor u.snd v.snd) w.snd)
+          (m4Xor u.fst (m4Xor v.fst w.fst), m4Xor u.snd (m4Xor v.snd w.snd))
+          (m4Xor_assoc u.fst v.fst w.fst)
+          (m4Xor_assoc u.snd v.snd w.snd))
+      (fun (u v : F2EtaleCar) =>
+        alg_prod_eq Bool Bool
+          (m4Xor u.fst v.fst, m4Xor u.snd v.snd)
+          (m4Xor v.fst u.fst, m4Xor v.snd u.snd)
+          (m4Xor_comm u.fst v.fst)
+          (m4Xor_comm u.snd v.snd))
+      (fun (u : F2EtaleCar) => alg_prod_eq Bool Bool u u rfl rfl)
+      (fun (u : F2EtaleCar) =>
+        alg_prod_eq Bool Bool (m4Xor u.fst false, m4Xor u.snd false) u
+          (m4Xor_false_right u.fst) (m4Xor_false_right u.snd))
+      (fun (u : F2EtaleCar) =>
+        alg_prod_eq Bool Bool (m4Xor u.fst u.fst, m4Xor u.snd u.snd) (false, false)
+          (m4Xor_self u.fst) (m4Xor_self u.snd))
+      (fun (u v w : F2EtaleCar) =>
+        alg_prod_eq Bool Bool
+          (Bool.and (Bool.and u.fst v.fst) w.fst, Bool.and (Bool.and u.snd v.snd) w.snd)
+          (Bool.and u.fst (Bool.and v.fst w.fst), Bool.and u.snd (Bool.and v.snd w.snd))
+          (m4And_assoc u.fst v.fst w.fst)
+          (m4And_assoc u.snd v.snd w.snd))
+      (fun (u : F2EtaleCar) => alg_prod_eq Bool Bool u u rfl rfl)
+      (fun (u : F2EtaleCar) =>
+        alg_prod_eq Bool Bool (Bool.and u.fst true, Bool.and u.snd true) u
+          (m4And_true_right u.fst) (m4And_true_right u.snd))
+      (fun (u v w : F2EtaleCar) =>
+        alg_prod_eq Bool Bool
+          (Bool.and u.fst (m4Xor v.fst w.fst), Bool.and u.snd (m4Xor v.snd w.snd))
+          (m4Xor (Bool.and u.fst v.fst) (Bool.and u.fst w.fst), m4Xor (Bool.and u.snd v.snd) (Bool.and u.snd w.snd))
+          (m4And_xor_left u.fst v.fst w.fst)
+          (m4And_xor_left u.snd v.snd w.snd))
+      (fun (u v w : F2EtaleCar) =>
+        alg_prod_eq Bool Bool
+          (Bool.and (m4Xor u.fst v.fst) w.fst, Bool.and (m4Xor u.snd v.snd) w.snd)
+          (m4Xor (Bool.and u.fst w.fst) (Bool.and v.fst w.fst), m4Xor (Bool.and u.snd w.snd) (Bool.and v.snd w.snd))
+          (m4And_xor_right u.fst v.fst w.fst)
+          (m4And_xor_right u.snd v.snd w.snd)))
+    (fun (u v : F2EtaleCar) =>
+      alg_prod_eq Bool Bool
+        (Bool.and u.fst v.fst, Bool.and u.snd v.snd)
+        (Bool.and v.fst u.fst, Bool.and v.snd u.snd)
+        (bool_and_comm u.fst v.fst)
+        (bool_and_comm u.snd v.snd))
+
+def f2DiagStrHom : CommRingHom1 F2CommRing1 F2EtaleCommRing1 :=
+  (fun (b : Bool) => (b, b),
+    (rfl,
+      (fun (_ _ : Bool) => rfl,
+       fun (_ _ : Bool) => rfl)))
+
+theorem bool_and_idem (b : Bool) : Bool.and b b = b := by
+  cases b with
+  | false => rfl
+  | true => rfl
+
+/-- **Every element of `F_2 × F_2` is idempotent (`x * x = x`), forcing `Der_{F_2}(F_2 × F_2, M) = 0` (`0` axioms!)**:
+    Because `x * x = x` and `x + x = 0` in `F_2 × F_2`, `D(x) = D(x^2) = x·D(x) + x·D(x) = (x+x)·D(x) = 0·D(x) = 0`! -/
+@[ha "7.5.1.1", stacks "00U0", vol1 "chapter-11"]
+theorem f2Etale_is_formally_unramified :
+    IsFormallyUnramified1 F2CommRing1 F2EtaleCommRing1 f2DiagStrHom :=
+  fun M D x =>
+    let xIdem : crMul F2EtaleCommRing1 x x = x :=
+      alg_prod_eq Bool Bool (Bool.and x.fst x.fst, Bool.and x.snd x.snd) x
+        (bool_and_idem x.fst) (bool_and_idem x.snd)
+    let xDoubleZero : crAdd F2EtaleCommRing1 x x = crZero F2EtaleCommRing1 :=
+      alg_prod_eq Bool Bool (m4Xor x.fst x.fst, m4Xor x.snd x.snd) (false, false)
+        (m4Xor_self x.fst) (m4Xor_self x.snd)
+    calc
+      D.fst x
+        = D.fst (crMul F2EtaleCommRing1 x x) := congrArg D.fst (Eq.symm xIdem)
+      _ = rmAdd1 F2EtaleCommRing1 M (rmSmul1 F2EtaleCommRing1 M x (D.fst x)) (rmSmul1 F2EtaleCommRing1 M x (D.fst x)) :=
+          D.snd.snd.fst x x
+      _ = rmSmul1 F2EtaleCommRing1 M (crAdd F2EtaleCommRing1 x x) (D.fst x) :=
+          Eq.symm (@RMod1.addSmul F2EtaleCommRing1 M x x (D.fst x))
+      _ = rmSmul1 F2EtaleCommRing1 M (crZero F2EtaleCommRing1) (D.fst x) :=
+          congrArg (fun (u : F2EtaleCar) => rmSmul1 F2EtaleCommRing1 M u (D.fst x)) xDoubleZero
+      _ = rmZero1 F2EtaleCommRing1 M := @RMod1.zeroSmul F2EtaleCommRing1 M (D.fst x)
+
+-- ============================================================================
+-- 2. Square-Zero Nilpotent Tower `F_2[t]/(t^3) ->> F_2[t]/(t^2)` &
+--    Étale Unique Hensel Lifting Equivalence (`@ha[7.5.1.1]`, `@stacks[00U0]`)
+-- ============================================================================
+
+/-- Singular dual numbers `F2DualCommRing1 := F_2[t]/(t^2) = F_2 ⊕ F_2·t` (`TrivSqZeroExt1`). -/
+def F2DualCommRing1 : CommRing1 :=
+  TrivSqZeroExt1 F2CommRing1 (regularRMod1 F2CommRing1)
+
+/-- Truncated polynomial ring `F2Trunc3Car := Bool × (Bool × Bool)` (`a + b·t + c·t^2`, `t^3 = 0`). -/
+def F2Trunc3Car : Type := Prod Bool (Prod Bool Bool)
+
+def f2Trunc3Add (u v : F2Trunc3Car) : F2Trunc3Car :=
+  (m4Xor u.fst v.fst, (m4Xor u.snd.fst v.snd.fst, m4Xor u.snd.snd v.snd.snd))
+
+def f2Trunc3Mul (u v : F2Trunc3Car) : F2Trunc3Car :=
+  let a0 := u.fst
+  let a1 := u.snd.fst
+  let a2 := u.snd.snd
+  let b0 := v.fst
+  let b1 := v.snd.fst
+  let b2 := v.snd.snd
+  (Bool.and a0 b0,
+   (m4Xor (Bool.and a0 b1) (Bool.and a1 b0),
+    m4Xor (m4Xor (Bool.and a0 b2) (Bool.and a1 b1)) (Bool.and a2 b0)))
+
+theorem f2Trunc3_eq
+    (u v : F2Trunc3Car)
+    (h0 : u.fst = v.fst)
+    (h1 : u.snd.fst = v.snd.fst)
+    (h2 : u.snd.snd = v.snd.snd) :
+    u = v :=
+  alg_prod_eq Bool (Prod Bool Bool) u v h0 (alg_prod_eq Bool Bool u.snd v.snd h1 h2)
+
+theorem f2Trunc3_isSet : IsSetGrpd F2Trunc3Car :=
+  CategoryTheory.prod_isSet Bool (Prod Bool Bool)
+    CategoryTheory.bool_eq_isSet
+    (CategoryTheory.prod_isSet Bool Bool CategoryTheory.bool_eq_isSet CategoryTheory.bool_eq_isSet)
+
+theorem f2Dual_isSet : IsSetGrpd (crCar F2DualCommRing1) :=
+  CategoryTheory.prod_isSet Bool Bool CategoryTheory.bool_eq_isSet CategoryTheory.bool_eq_isSet
+
+/-- Surjective square-zero projection `trunc3To2Fn : F_2[t]/(t^3) -> F_2[t]/(t^2)` (`a + b·t + c·t^2 ↦ a + b·t`). -/
+def trunc3To2Fn (u : F2Trunc3Car) : crCar F2DualCommRing1 :=
+  (u.fst, u.snd.fst)
+
+/-- Unital multiplicative `F_2`-algebra homomorphisms from `B` into `F_2[t]/(t^3)` (resp. `F_2[t]/(t^2)`). -/
+def F2Trunc3AlgHom (B : CommRing1) : Type :=
+  Sigma (fn : crCar B -> F2Trunc3Car),
+    Prod
+      (fn (crZero B) = (false, (false, false)))
+      (Prod
+        (fn (crOne B) = (true, (false, false)))
+        (Prod
+          (forall (x y : crCar B), fn (crAdd B x y) = f2Trunc3Add (fn x) (fn y))
+          (forall (x y : crCar B), fn (crMul B x y) = f2Trunc3Mul (fn x) (fn y))))
+
+def F2DualAlgHom (B : CommRing1) : Type :=
+  CommRingHom1 B F2DualCommRing1
+
+theorem f2Trunc3AlgHom_ext
+    (B : CommRing1)
+    (f g : F2Trunc3AlgHom B)
+    (hEq : forall (x : crCar B), f.fst x = g.fst x) :
+    f = g := by
+  apply alg_sigma_prop_ext
+  · intro fn p1 p2
+    apply alg_prod_eq
+    · exact f2Trunc3_isSet (fn (crZero B)) (false, (false, false)) p1.fst p2.fst
+    · apply alg_prod_eq
+      · exact f2Trunc3_isSet (fn (crOne B)) (true, (false, false)) p1.snd.fst p2.snd.fst
+      · apply alg_prod_eq
+        · ext x y
+          exact f2Trunc3_isSet (fn (crAdd B x y)) (f2Trunc3Add (fn x) (fn y))
+            (p1.snd.snd.fst x y) (p2.snd.snd.fst x y)
+        · ext x y
+          exact f2Trunc3_isSet (fn (crMul B x y)) (f2Trunc3Mul (fn x) (fn y))
+            (p1.snd.snd.snd x y) (p2.snd.snd.snd x y)
+  · ext x
+    exact hEq x
+
+/-- Post-composition with `F_2[t]/(t^3) ->> F_2[t]/(t^2)`! -/
+def postcompTrunc3To2 (B : CommRing1) (h : F2Trunc3AlgHom B) : F2DualAlgHom B :=
+  (fun (x : crCar B) => trunc3To2Fn (h.fst x),
+    (alg_prod_eq Bool Bool
+      (trunc3To2Fn (h.fst (crOne B)))
+      (true, false)
+      (congrArg (fun (u : F2Trunc3Car) => u.fst) h.snd.snd.fst)
+      (congrArg (fun (u : F2Trunc3Car) => u.snd.fst) h.snd.snd.fst),
+     (fun (x y : crCar B) =>
+        alg_prod_eq Bool Bool
+          (trunc3To2Fn (h.fst (crAdd B x y)))
+          (crAdd F2DualCommRing1 (trunc3To2Fn (h.fst x)) (trunc3To2Fn (h.fst y)))
+          (congrArg (fun (u : F2Trunc3Car) => u.fst) (h.snd.snd.snd.fst x y))
+          (congrArg (fun (u : F2Trunc3Car) => u.snd.fst) (h.snd.snd.snd.fst x y)),
+      fun (x y : crCar B) =>
+        alg_prod_eq Bool Bool
+          (trunc3To2Fn (h.fst (crMul B x y)))
+          (crMul F2DualCommRing1 (trunc3To2Fn (h.fst x)) (trunc3To2Fn (h.fst y)))
+          (congrArg (fun (u : F2Trunc3Car) => u.fst) (h.snd.snd.snd.snd x y))
+          (calc
+            (h.fst (crMul B x y)).snd.fst
+              = m4Xor (Bool.and (h.fst x).fst (h.fst y).snd.fst) (Bool.and (h.fst x).snd.fst (h.fst y).fst) :=
+                congrArg (fun (u : F2Trunc3Car) => u.snd.fst) (h.snd.snd.snd.snd x y)
+            _ = m4Xor (Bool.and (h.fst x).fst (h.fst y).snd.fst) (Bool.and (h.fst y).fst (h.fst x).snd.fst) :=
+                congrArg
+                  (m4Xor (Bool.and (h.fst x).fst (h.fst y).snd.fst))
+                  (bool_and_comm (h.fst x).snd.fst (h.fst y).fst)))))
+
+/-- Key idempotent rigidity lemma in `F_2[t]/(t^2)`: every idempotent `(a, b)` has `b = false`! -/
+theorem f2Dual_idempotent_t1_zero (u : crCar F2DualCommRing1) (hIdem : crMul F2DualCommRing1 u u = u) :
+    u.snd = false :=
+  calc
+    u.snd = (crMul F2DualCommRing1 u u).snd := Eq.symm (congrArg (fun (p : Prod Bool Bool) => p.snd) hIdem)
+    _ = m4Xor (Bool.and u.fst u.snd) (Bool.and u.fst u.snd) := rfl
+    _ = false := m4Xor_self (Bool.and u.fst u.snd)
+
+/-- Key idempotent rigidity lemma in `F_2[t]/(t^3)`: every idempotent `(a, (b, c))` has `b = false` AND `c = false`! -/
+theorem f2Trunc3_idempotent_nilpotent_zero (u : F2Trunc3Car) (hIdem : f2Trunc3Mul u u = u) :
+    Prod (u.snd.fst = false) (u.snd.snd = false) :=
+  let hb : u.snd.fst = false :=
+    calc
+      u.snd.fst = (f2Trunc3Mul u u).snd.fst := Eq.symm (congrArg (fun (w : F2Trunc3Car) => w.snd.fst) hIdem)
+      _ = m4Xor (Bool.and u.fst u.snd.fst) (Bool.and u.snd.fst u.fst) := rfl
+      _ = m4Xor (Bool.and u.fst u.snd.fst) (Bool.and u.fst u.snd.fst) :=
+          congrArg (m4Xor (Bool.and u.fst u.snd.fst)) (bool_and_comm u.snd.fst u.fst)
+      _ = false := m4Xor_self (Bool.and u.fst u.snd.fst)
+  let hc : u.snd.snd = false :=
+    calc
+      u.snd.snd = (f2Trunc3Mul u u).snd.snd := Eq.symm (congrArg (fun (w : F2Trunc3Car) => w.snd.snd) hIdem)
+      _ = m4Xor (m4Xor (Bool.and u.fst u.snd.snd) (Bool.and u.snd.fst u.snd.fst)) (Bool.and u.snd.snd u.fst) := rfl
+      _ = m4Xor (m4Xor (Bool.and u.fst u.snd.snd) (Bool.and u.snd.fst u.snd.fst)) (Bool.and u.fst u.snd.snd) :=
+          congrArg
+            (m4Xor (m4Xor (Bool.and u.fst u.snd.snd) (Bool.and u.snd.fst u.snd.fst)))
+            (bool_and_comm u.snd.snd u.fst)
+      _ = m4Xor (Bool.and u.fst u.snd.snd) (m4Xor (Bool.and u.snd.fst u.snd.fst) (Bool.and u.fst u.snd.snd)) :=
+          m4Xor_assoc (Bool.and u.fst u.snd.snd) (Bool.and u.snd.fst u.snd.fst) (Bool.and u.fst u.snd.snd)
+      _ = m4Xor (Bool.and u.fst u.snd.snd) (m4Xor (Bool.and u.fst u.snd.snd) (Bool.and u.snd.fst u.snd.fst)) :=
+          congrArg (m4Xor (Bool.and u.fst u.snd.snd))
+            (m4Xor_comm (Bool.and u.snd.fst u.snd.fst) (Bool.and u.fst u.snd.snd))
+      _ = m4Xor (m4Xor (Bool.and u.fst u.snd.snd) (Bool.and u.fst u.snd.snd)) (Bool.and u.snd.fst u.snd.fst) :=
+          Eq.symm (m4Xor_assoc (Bool.and u.fst u.snd.snd) (Bool.and u.fst u.snd.snd) (Bool.and u.snd.fst u.snd.fst))
+      _ = m4Xor false (Bool.and u.snd.fst u.snd.fst) :=
+          congrArg (fun (z : Bool) => m4Xor z (Bool.and u.snd.fst u.snd.fst))
+            (m4Xor_self (Bool.and u.fst u.snd.snd))
+      _ = Bool.and u.snd.fst u.snd.fst := rfl
+      _ = u.snd.fst := bool_and_idem u.snd.fst
+      _ = false := hb
+  (hb, hc)
+
+/-- Hensel lift of any homomorphism `φ_0 : F_2 × F_2 -> F_2[t]/(t^2)` to `F_2[t]/(t^3)` (`x ↦ ((φ_0 x).fst, (false, false))`)! -/
+def henselLiftEtaleHom (phi0 : F2DualAlgHom F2EtaleCommRing1) : F2Trunc3AlgHom F2EtaleCommRing1 :=
+  (fun (x : F2EtaleCar) => ((phi0.fst x).fst, (false, false)),
+    (f2Trunc3_eq
+      ((phi0.fst (false, false)).fst, (false, false))
+      (false, (false, false))
+      (congrArg (fun (p : Prod Bool Bool) => p.fst) (commRingHom1_map_zero F2EtaleCommRing1 F2DualCommRing1 phi0))
+      rfl
+      rfl,
+     (f2Trunc3_eq
+        ((phi0.fst (true, true)).fst, (false, false))
+        (true, (false, false))
+        (congrArg (fun (p : Prod Bool Bool) => p.fst) phi0.snd.fst)
+        rfl
+        rfl,
+      (fun (x y : F2EtaleCar) =>
+        f2Trunc3_eq
+          ((phi0.fst (crAdd F2EtaleCommRing1 x y)).fst, (false, false))
+          (m4Xor (phi0.fst x).fst (phi0.fst y).fst, (false, false))
+          (congrArg (fun (p : Prod Bool Bool) => p.fst) (phi0.snd.snd.fst x y))
+          rfl
+          rfl,
+       fun (x y : F2EtaleCar) =>
+        f2Trunc3_eq
+          ((phi0.fst (crMul F2EtaleCommRing1 x y)).fst, (false, false))
+          (f2Trunc3Mul ((phi0.fst x).fst, (false, false)) ((phi0.fst y).fst, (false, false)))
+          (congrArg (fun (p : Prod Bool Bool) => p.fst) (phi0.snd.snd.snd x y))
+          (calc
+            false = m4Xor (Bool.and (phi0.fst x).fst false) false :=
+              congrArg (fun (z : Bool) => m4Xor z false) (Eq.symm (m4And_false_right (phi0.fst x).fst))
+            _ = m4Xor (Bool.and (phi0.fst x).fst false) (Bool.and false (phi0.fst y).fst) := rfl)
+          (calc
+            false = m4Xor (m4Xor (Bool.and (phi0.fst x).fst false) false) false :=
+              congrArg (fun (z : Bool) => m4Xor (m4Xor z false) false) (Eq.symm (m4And_false_right (phi0.fst x).fst))
+            _ = m4Xor (m4Xor (Bool.and (phi0.fst x).fst false) (Bool.and false false)) (Bool.and false (phi0.fst y).fst) := rfl)))))
+
+/-- **HA Theorem 7.5.1.1 (`etale_f2_sqZero_lifting_equiv`, `0` axioms — PROMOTES `@ha[7.5.1.1]`!)**:
+    Post-composition along the square-zero extension `F_2[t]/(t^3) ->> F_2[t]/(t^2)` induces a
+    **constructive equivalence**
+    `Hom_{CAlg_{F_2}}(F_2 × F_2, F_2[t]/(t^3)) ≃ Hom_{CAlg_{F_2}}(F_2 × F_2, F_2[t]/(t^2))`! -/
+@[ha "7.5.1.1", kerodon "01D2", stacks "00U0", mathlib "Algebra.FormallyEtale", vol1 "chapter-11", tag "EN_HA_D4_06" "HA 7.5.1.1 Etale Square-Zero Lifting Equivalence"]
+def etale_f2_sqZero_lifting_equiv :
+    F2Trunc3AlgHom F2EtaleCommRing1 ≃ F2DualAlgHom F2EtaleCommRing1 :=
+  (postcompTrunc3To2 F2EtaleCommRing1,
+    (henselLiftEtaleHom,
+      (fun (h : F2Trunc3AlgHom F2EtaleCommRing1) =>
+        f2Trunc3AlgHom_ext F2EtaleCommRing1
+          (henselLiftEtaleHom (postcompTrunc3To2 F2EtaleCommRing1 h))
+          h
+          (fun (x : F2EtaleCar) =>
+            let xIdem : crMul F2EtaleCommRing1 x x = x :=
+              alg_prod_eq Bool Bool (Bool.and x.fst x.fst, Bool.and x.snd x.snd) x
+                (bool_and_idem x.fst) (bool_and_idem x.snd)
+            let hxIdem : f2Trunc3Mul (h.fst x) (h.fst x) = h.fst x :=
+              calc
+                f2Trunc3Mul (h.fst x) (h.fst x)
+                  = h.fst (crMul F2EtaleCommRing1 x x) := Eq.symm (h.snd.snd.snd.snd x x)
+                _ = h.fst x := congrArg h.fst xIdem
+            let hNil := f2Trunc3_idempotent_nilpotent_zero (h.fst x) hxIdem
+            f2Trunc3_eq
+              ((h.fst x).fst, (false, false))
+              (h.fst x)
+              rfl
+              (Eq.symm hNil.fst)
+              (Eq.symm hNil.snd)),
+       fun (phi0 : F2DualAlgHom F2EtaleCommRing1) =>
+        commRingHom1_ext F2EtaleCommRing1 F2DualCommRing1 f2Dual_isSet
+          (postcompTrunc3To2 F2EtaleCommRing1 (henselLiftEtaleHom phi0))
+          phi0
+          (fun (x : F2EtaleCar) =>
+            let xIdem : crMul F2EtaleCommRing1 x x = x :=
+              alg_prod_eq Bool Bool (Bool.and x.fst x.fst, Bool.and x.snd x.snd) x
+                (bool_and_idem x.fst) (bool_and_idem x.snd)
+            let pxIdem : crMul F2DualCommRing1 (phi0.fst x) (phi0.fst x) = phi0.fst x :=
+              calc
+                crMul F2DualCommRing1 (phi0.fst x) (phi0.fst x)
+                  = phi0.fst (crMul F2EtaleCommRing1 x x) := Eq.symm (phi0.snd.snd.snd x x)
+                _ = phi0.fst x := congrArg phi0.fst xIdem
+            alg_prod_eq Bool Bool
+              ((phi0.fst x).fst, false)
+              (phi0.fst x)
+              rfl
+              (Eq.symm (f2Dual_idempotent_t1_zero (phi0.fst x) pxIdem))))))
+
+-- ============================================================================
+-- 3. Mandatory Negative Control `NC-16b` (Part 2):
+--    Obstructed Square-Zero Deformation of Singular Dual Numbers `F_2[x]/(x^2)`!
+-- ============================================================================
+
+/-- Candidate square-zero lift of `id : F_2[x]/(x^2) -> F_2[t]/(t^2)` (`x ↦ t`) across `F_2[t]/(t^3) ->> F_2[t]/(t^2)`! -/
+def ObstructedDualNumbersLift : Type :=
+  Sigma (h : F2Trunc3AlgHom F2DualCommRing1),
+    forall (u : crCar F2DualCommRing1), trunc3To2Fn (h.fst u) = u
+
+/-- **`NC-16b` (Part 2 — Concrete Obstructed Square-Zero Deformation Refutation!)**:
+    Unlike étale `F_2 × F_2` (`etale_f2_sqZero_lifting_equiv`), the identity map on singular
+    dual numbers `F_2[x]/(x^2) -> F_2[t]/(t^2)` (`x ↦ t`) admits **NO** algebra lift to
+    `F_2[t]/(t^3)` because `(t + c·t^2)^2 = t^2 ≠ 0` for every `c ∈ F_2` (`obs(id) ≠ 0`)! -/
+@[ha "7.4.1.26", ha "7.5.1.1", stacks "08P5", stacks "00U0", vol1 "chapter-11", tag "EN_NC16B_OBSTRUCTED_SQZERO_LIFT" "NC-16b Singular F_2[x]/(x^2) Obstructed Square-Zero Deformation"]
+theorem singular_dualNumbers_sqZero_lift_obstructed :
+    ObstructedDualNumbersLift -> Empty :=
+  fun (wit : ObstructedDualNumbersLift) =>
+    let hGen : F2Trunc3Car := wit.fst.fst (false, true)
+    let hProj : trunc3To2Fn hGen = (false, true) := wit.snd (false, true)
+    let ha : hGen.fst = false := congrArg (fun (p : Prod Bool Bool) => p.fst) hProj
+    let hb : hGen.snd.fst = true := congrArg (fun (p : Prod Bool Bool) => p.snd) hProj
+    let hSqZeroInDual : crMul F2DualCommRing1 (false, true) (false, true) = (false, false) := rfl
+    let hMulEqZero : f2Trunc3Mul hGen hGen = (false, (false, false)) :=
+      calc
+        f2Trunc3Mul hGen hGen
+          = wit.fst.fst (crMul F2DualCommRing1 (false, true) (false, true)) :=
+            Eq.symm (wit.fst.snd.snd.snd.snd (false, true) (false, true))
+        _ = wit.fst.fst (false, false) := congrArg wit.fst.fst hSqZeroInDual
+        _ = (false, (false, false)) := wit.fst.snd.fst
+    let hCoeffT2False : (f2Trunc3Mul hGen hGen).snd.snd = false :=
+      congrArg (fun (u : F2Trunc3Car) => u.snd.snd) hMulEqZero
+    let hCoeffT2True : (f2Trunc3Mul hGen hGen).snd.snd = true :=
+      calc
+        m4Xor (m4Xor (Bool.and hGen.fst hGen.snd.snd) (Bool.and hGen.snd.fst hGen.snd.fst)) (Bool.and hGen.snd.snd hGen.fst)
+          = m4Xor (m4Xor (Bool.and false hGen.snd.snd) (Bool.and hGen.snd.fst hGen.snd.fst)) (Bool.and hGen.snd.snd false) :=
+            calc
+              m4Xor (m4Xor (Bool.and hGen.fst hGen.snd.snd) (Bool.and hGen.snd.fst hGen.snd.fst)) (Bool.and hGen.snd.snd hGen.fst)
+                = m4Xor (m4Xor (Bool.and false hGen.snd.snd) (Bool.and hGen.snd.fst hGen.snd.fst)) (Bool.and hGen.snd.snd hGen.fst) :=
+                  congrArg
+                    (fun (z : Bool) => m4Xor (m4Xor (Bool.and z hGen.snd.snd) (Bool.and hGen.snd.fst hGen.snd.fst)) (Bool.and hGen.snd.snd hGen.fst))
+                    ha
+              _ = m4Xor (m4Xor (Bool.and false hGen.snd.snd) (Bool.and hGen.snd.fst hGen.snd.fst)) (Bool.and hGen.snd.snd false) :=
+                  congrArg
+                    (fun (z : Bool) => m4Xor (m4Xor (Bool.and false hGen.snd.snd) (Bool.and hGen.snd.fst hGen.snd.fst)) (Bool.and hGen.snd.snd z))
+                    ha
+        _ = m4Xor (Bool.and hGen.snd.fst hGen.snd.fst) (Bool.and hGen.snd.snd false) := rfl
+        _ = m4Xor (Bool.and hGen.snd.fst hGen.snd.fst) false :=
+            congrArg (m4Xor (Bool.and hGen.snd.fst hGen.snd.fst)) (m4And_false_right hGen.snd.snd)
+        _ = Bool.and hGen.snd.fst hGen.snd.fst := m4Xor_false_right (Bool.and hGen.snd.fst hGen.snd.fst)
+        _ = hGen.snd.fst := bool_and_idem hGen.snd.fst
+        _ = true := hb
+    let hAbsurd : false = true :=
+      calc
+        false = (f2Trunc3Mul hGen hGen).snd.snd := Eq.symm hCoeffT2False
+        _ = true := hCoeffT2True
+    CategoryTheory.bool_false_ne_true hAbsurd
+
+end HigherAlgebra

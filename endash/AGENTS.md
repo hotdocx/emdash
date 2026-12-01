@@ -1,0 +1,45 @@
+# `endash` — AI Agent Authoring & Verification Guide (`AGENTS.md`)
+
+This repository provides everything an AI/LLM agent needs to author, inspect, refactor, and machine-verify `.en` formalizations and monograph chapters over `endash` without requiring internal kernel `.ts` source files.
+
+## 1. Repository Layout
+
+- `prebuilt/endash-cli.cjs` — Standalone Node.js CLI (`check`, `goals`, `axioms`, `eval`, `cas`, `tags`, `pkg build`, `book check|build|query`, `compare-challenge`, `stdlib`).
+- `prebuilt/endash-mcp.cjs` — Zero-dependency JSON-RPC 2.0 STDIO Model Context Protocol (MCP) server exposing 8 agentic tools (`endash_check_module`, `endash_goals_at`, `endash_run_tactic_probe`, `endash_cas_certify`, `endash_list_stdlib`, `endash_query_tags`, `endash_verify_challenge`, `endash_query_book`).
+- `prebuilt/types/sdk.d.ts` — Full TypeScript `.d.ts` interface definitions for programmatic AST/elaborator/CAS usage and native library inspection.
+- `stdlib/en/` — **68 plain-source `.en` files** (`58` library modules across `AlgebraicGeometry/`, `CategoryTheory/`, `Combinatorics/`, `GroupTheory/`, `HigherAlgebra/` + `10` `*Showcase.en` files). Read these directly with `rg` / `read_file` for idiomatic `.en` patterns!
+- `stdlib/ts/` — **37 plain-source `.ts` files** implementing all `22` built-in standard library modules (`Init.Prelude`, `Init.Nat`, `Init.Data.List`, `HoTT.Circle`, `HoTT.Groupoidify`, `HoTT.Spectra`, `Cat.*`, `Topos.Sheaf`, `Algebra.*`).
+- `books/` — Source Markdown, `evidence.json`, and 10-namespace catalogs for Volumes `0`, `I`, and `II`, plus rendered PDFs in `books/pdf/`.
+- `LANGUAGE_AND_TOOLING_GUIDE.md` & `SPECIFICATION.md` — Complete `.en` grammar, tactic catalog, attribute syntax, and type-theoretic rules.
+
+## 2. Recommended Agent Loop for Authoring `.en` Proofs
+
+1. **Discover existing theorems & definitions first** (never duplicate what is already proved):
+   ```bash
+   node prebuilt/endash-cli.cjs stdlib
+   node prebuilt/endash-cli.cjs tags <keyword>
+   node prebuilt/endash-cli.cjs book query "<topic>"
+   ```
+   Or grep `stdlib/en/` and `stdlib/ts/` directly.
+2. **Draft `.en` definitions and theorems incrementally** (`--strict-axioms` rejects `sorry` and postulated `axiom`s):
+   ```bash
+   node prebuilt/endash-cli.cjs check path/to/MyModule.en --strict-axioms --json
+   ```
+3. **Inspect live tactic goal states at cursor `line:col`** (1-based):
+   ```bash
+   node prebuilt/endash-cli.cjs goals path/to/MyModule.en 42:5 --json
+   ```
+4. **Control unfolding on deep algebraic definitions**:
+   - Mark complex definitions with `@[simpl_nomatch]` or `@[semireducible]` when `simp` should only reduce constructor applications.
+   - Use `#probe <expr>`, `#probe -[f, g] <expr>`, or `#probe only [f] <expr>` (and tactics `cbn`, `dsimp`, `unfold`) to inspect normal forms without exponential expansion.
+5. **Verify challenge solutions against frozen targets** (enforcing anti-vacuity, zero axioms, and statement equivalence):
+   ```bash
+   node prebuilt/endash-cli.cjs compare-challenge target.en solution.en --json
+   ```
+
+## 3. Core Soundness Rules to Respect in `.en` Code
+
+- **Zero Axioms**: Final theorems must pass `endash axioms <file.en> <thm>` with `[]` (`0` axioms, `0` `sorry`).
+- **Proof/Data Separation (`THEOREM_DATA_PROJECTION`)**: Put data-carrying constructions (`Pkg`, structures whose fields are projected in definitions) in `def`, and propositional/equational claims in `theorem`. Never project runtime data out of a `theorem` inside a `def`.
+- **Non-Vacuity (`DISCARDED_PROOF_ARGUMENT` / `VACUOUS_HYPOTHESIS`)**: Do not quantify over uninhabited `Empty` hypotheses or local structures lacking an inhabitance witness, and do not add unused hypotheses solely to discharge goals trivially.
+- **`StrictCat` vs. `GrayCat` & Variance**: Respect comma `,` (Cartesian) vs. semicolon `;` (ordered/Gray) context rules; `Core_incl(C) : Path(Obj C) -> C` is one-way unless `IsDiscreteCat(C)` is supplied.

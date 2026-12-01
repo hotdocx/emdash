@@ -1,0 +1,72 @@
+-- Chapters 17 & 27 Showcase: Kernel `Groupoidify(C)` Localization HIT (`Groupoidify ⊣ Path`),
+-- `Groupoidify(WalkingEnd) ≃ Circle`, `Groupoidify(WalkingArrow) ≃ Unit`, Computational Directed
+-- Join `A ⋆ B`, Whole Mapping Equivalence, `(A ⋆ B)^op ≃ B^op ⋆ A^op`, `1 ⋆ 1 ≃ WalkingArrow`,
+-- Ordinal Simplices `Δ_cat[n]`, Pointed `Map_*(S^1, G) ≃ Ω_* G` & `OmegaSpectrum`, & `NC-12a`!
+
+import Cat.JoinSpectra
+
+namespace Showcase.GroupoidifyJoin
+
+/-- Chapter 27 Theorem 27.2 (`0` axioms):
+    Groupoidifying the directed 1-object endomorphism monoid `WalkingEnd` (`Hom ≃ Nat`, non-invertible `loop`)
+    freely adjoins inverses and recovers the HoTT `Circle` (`S^1`, `Ω(S^1) ≃ Int`)! -/
+@[book "Ch27.Theorem27_2", tag "EN_GRP01" "Groupoidify(WalkingEnd) ≃ Circle"]
+def walking_end_groupoidification_equiv_circle :
+    Groupoidify.Carrier WalkingEnd ≃ Circle :=
+  Groupoidify.walking_end_equiv_circle
+
+/-- `NC-12a` Guard: `Groupoidify(WalkingEnd)` is a genuine non-trivial 1-groupoid (`¬ IsSet`),
+    even though `Obj(WalkingEnd) = Unit` is contractible! -/
+theorem walking_end_groupoidification_not_set :
+    Groupoidify.IsSet (Groupoidify.Carrier WalkingEnd) → Empty :=
+  Groupoidify.walking_end_not_set
+
+/-- Chapter 27 Theorem 27.3 (`0` axioms):
+    Groupoidifying the directed interval `WalkingArrow` (`0 → 1`) contracts the segment to an
+    invertible path and recovers `Unit`! -/
+def walking_arrow_groupoidification_equiv_unit :
+    Groupoidify.Carrier WalkingArrow ≃ Unit :=
+  Groupoidify.walking_arrow_equiv_unit
+
+/-- `NC-12a` Directed Join Guard (`0` axioms):
+    Even when BOTH factors are groupoids (`Path(Circle)`), the directed join
+    `Path(Circle) ⋆ Path(Circle)` has ZERO backward arrows `inr b → inl a` and its universal
+    left-to-right cross arrow `χ` is strictly non-invertible! -/
+theorem join_circle_groupoids_no_backward_arrows :
+    ∀ (b : Circle) (a : Circle), JoinSpectra.JoinCircleBackwardHom b a → Empty :=
+  JoinSpectra.join_groupoid_no_backward
+
+/-- Cosimplicial Coface Identity on Native Join-Built Simplices `Δ_cat[0] → Δ_cat[1] → Δ_cat[2]`:
+    `δ^1 ∘ δ^0 ≡ δ^0 ∘ δ^0` holds judgmentally by `rfl`! -/
+theorem simplex_face_d1_d0_eq_d0_d0 :
+    JoinSpectra.simplexD1_2_comp_D0_1 = JoinSpectra.simplexD0_2_comp_D0_1 := rfl
+
+#check @Groupoidify.universal_equiv
+#check @Groupoidify.unit_edge_is_iso
+#check @Groupoidify.path_reflection_equiv
+#check @Groupoidify.adjunction_naturality
+#check @Groupoidify.right_triangle
+#check @Groupoidify.left_triangle
+#check @JoinSpectra.left_adjoint_preserves_weighted_colimits
+#check @JoinSpectra.join_universal_equiv
+#check @JoinSpectra.join_op_iso_swap
+#check @JoinSpectra.join_one_one_map_equiv
+#check @JoinSpectra.join_cross_not_iso
+#check @JoinSpectra.cone_coslice_adj_equiv
+#check @JoinSpectra.marked_meridian_fibre_equiv
+#check @JoinSpectra.pointed_circle_map_equiv_loop
+#check @JoinSpectra.OmegaSpectrum
+#check @JoinSpectra.shiftOmegaSpectrum
+#check @JoinSpectra.circleLoopStageEquiv
+
+#print axioms walking_end_groupoidification_equiv_circle
+#print axioms walking_end_groupoidification_not_set
+#print axioms walking_arrow_groupoidification_equiv_unit
+#print axioms join_circle_groupoids_no_backward_arrows
+#print axioms simplex_face_d1_d0_eq_d0_d0
+#print axioms JoinSpectra.left_adjoint_preserves_weighted_colimits
+#print axioms JoinSpectra.join_universal_equiv
+#print axioms JoinSpectra.cone_coslice_adj_equiv
+#print axioms JoinSpectra.pointed_circle_map_equiv_loop
+
+end Showcase.GroupoidifyJoin

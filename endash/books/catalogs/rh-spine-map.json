@@ -1,0 +1,1307 @@
+{
+  "format": "endash-rh-spine-map-v2",
+  "sourceWork": {
+    "author": "Hasse (1936), Weil (1948), Stepanov (1969), Bost (1996), Rallis (1984), Landau (1905), & Alpöge (2026, leanprover-community/riemann-hypothesis)",
+    "title": "Stepanov–Weil–Alpöge Riemann Hypothesis Four-Status Concordance (Universal 0-Axiom Theorems, Certified Finite Instances, Pre-2026 Classical Literature Boundary, & Post-Classical 2026 Bridge Hypotheses)",
+    "edition": "2026-11-v2",
+    "companion": "Volume I Chapters 19–28 & Volume II Chapters 14–26 + Appendix C"
+  },
+  "items": [
+    {
+      "id": "RH-CURVE-01-HASSE-JETS",
+      "engine": "curve-rh-finite-fields",
+      "rhRef": "ThetaPairLifts.ThirdPlaceSeries.ValuationMultiplicityOfConsecutiveRun",
+      "stacksTag": "09CH",
+      "egaRef": "IV.16.8",
+      "title": "Characteristic-Free Hasse–Schmidt Derivatives, Vandermonde Iteration, & Single-Point Jet Multiplicity",
+      "leanRhMechanism": "Divided-power / jet vanishing multiplicity without k! denominators in positive characteristic.",
+      "endashMechanism": "Universal over CommRing1 R: Jet2Ring1, jet2_taylor_eval_eq_hasse, hasseDeriv2_mul_eval, hasseDeriv_iter_vandermonde, & single-point factorization equivalence hasse_vanishes_implies_linearPow.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-15",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.Jet2Ring1"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.hasseDeriv_iter_vandermonde"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.hasse_vanishes_implies_linearPow"
+        }
+      ]
+    },
+    {
+      "id": "RH-CURVE-02A-WEIL-TRACE-CERTIFIED-ELLIPTIC",
+      "engine": "curve-rh-finite-fields",
+      "rhRef": "Formalism.FockGram.StatementFock",
+      "stacksTag": "03W2",
+      "egaRef": "III.2.4",
+      "weilRef": "thm_fk404_deligne_weil_conjecture",
+      "title": "Certified Hasse–Weil Frobenius Trace Bounds (`by cas_lefschetz`) for Specified Elliptic Curves at p = 2, 3, 5, 7",
+      "leanRhMechanism": "Hasse (1936) & Weil (1948) curve Riemann Hypothesis |a_q| <= 2g sqrt(q) (Stacks 03W2).",
+      "endashMechanism": "WeilAlg.WeilTraceCert (`by cas_lefschetz`) certifying base and quadratic-extension point counts, trace a_p = p + 1 - #E(F_p), Newton-Lefschetz identity, and Lagrange four-square witnesses 4p - a_p^2 >= 0.",
+      "status": "proved-0-axioms-certified-instances",
+      "certifiedScope": "Four specified smooth Weierstrass elliptic curves (g = 1) over prime fields F_2, F_3, F_5, and F_7 (certifies concrete curve instances, not arbitrary curves C/F_q).",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-14",
+      "endashOwners": [
+        {
+          "kind": "stdlib",
+          "module": "Cat.SpectralSeq",
+          "symbol": "WeilAlg.WeilTraceCert"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.LefschetzWeilTrace",
+          "symbol": "AlgebraicGeometry.elliptic_f2_supersingular_weil"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.LefschetzWeilTrace",
+          "symbol": "AlgebraicGeometry.elliptic_f5_ordinary_weil"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.LefschetzWeilTrace",
+          "symbol": "AlgebraicGeometry.elliptic_f7_eisenstein_weil"
+        }
+      ]
+    },
+    {
+      "id": "RH-CURVE-02B-STEPANOV-CERTIFIED-ELLIPTIC",
+      "engine": "curve-rh-finite-fields",
+      "rhRef": "Formalism.FockGram.StatementFock",
+      "stacksTag": "03W2",
+      "egaRef": "III.2.4",
+      "weilRef": "thm_fk404_deligne_weil_conjecture",
+      "title": "Certified Stepanov Auxiliary Polynomials & Elliptic Hasse Bounds (`by cas_stepanov`) at p = 3, 5, 7, 11",
+      "leanRhMechanism": "Stepanov (1969) & Bombieri (1973) auxiliary polynomial Hasse-jet vanishing method.",
+      "endashMechanism": "ThetaAlg.StepanovCert (`by cas_stepanov`) certifying nonzero auxiliary polynomial degree and Hasse-jet vanishing at counted x-coordinates together with exact point enumeration and four-square trace slack, plus caller-supplied chain/slack lemmas stepanov_multiplicity_degree_bound & castelnuovo_severi_weil_gram_bound.",
+      "status": "proved-0-axioms-certified-instances",
+      "certifiedScope": "Five specified smooth Weierstrass cubic certificates over prime fields F_3, F_5 (multiplicities 2 and 3), F_7, and F_11; helper lemmas stepanov_multiplicity_degree_bound and castelnuovo_severi_weil_gram_bound take caller-supplied factor chains or determinant slacks.",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-16",
+      "endashOwners": [
+        {
+          "kind": "stdlib",
+          "module": "Cat.SpectralSeq",
+          "symbol": "ThetaAlg.StepanovCert"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.stepanov_f3_gauss_curve_rh"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.stepanov_f5_ordinary_curve_rh"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.stepanov_f5_mult3_curve_rh"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.stepanov_f11_smooth_curve_rh"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.stepanov_multiplicity_degree_bound"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.castelnuovo_severi_weil_gram_bound"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG1-01-HN-SUPERMOD",
+      "engine": "engine-1-smith-dvr-quotient-slopes",
+      "rhRef": "Formalism.HarderNarasimhan.Statement",
+      "stacksTag": "0B4S",
+      "haRef": "1.2.2.5",
+      "title": "Supermodular (rk, deg) Lattices, Exact-Sequence Seesaw, & Harder–Narasimhan Polygon Concavity",
+      "leanRhMechanism": "DegSupermod lattice slopes, destabilizing subobject uniqueness, and Harder-Narasimhan concavity.",
+      "endashMechanism": "Universal denominator-free cross-multiplied integer slopes proving ses_slope_seesaw, DegSupermodLattice1, degSupermod_destabilizing_join, & hnPolygon_two_step_concave.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol1",
+      "sectionAnchor": "chapter-19",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.DegSupermodLattice1"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.degSupermod_destabilizing_join"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.hnPolygon_two_step_concave"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG1-02-BOST-SLOPE-VANISHING",
+      "engine": "engine-1-smith-dvr-quotient-slopes",
+      "rhRef": "Formalism.HarderNarasimhan.SlopeIneq",
+      "stacksTag": "0B4S",
+      "haRef": "1.2.2.6",
+      "title": "Bost's Slope Inequality and Slope Vanishing Theorem μ_min(L) > μ_max(M) + Δ ⇒ φ = 0",
+      "leanRhMechanism": "Bost Arakelov / Harder-Narasimhan slope vanishing inequality for bounded lattice morphisms.",
+      "endashMechanism": "Universal over BoundedSlopeMor1 proving bost_slope_inequality, bost_slope_vanishing, & sharpness bost_slope_bound_sharp_on_p1.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol1",
+      "sectionAnchor": "chapter-19",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.BoundedSlopeMor1"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.bost_slope_inequality"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.bost_slope_vanishing"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG1-03A-SMITH-DVR-QUOTIENT-SLOPES",
+      "engine": "engine-1-smith-dvr-quotient-slopes",
+      "rhRef": "Formalism.SmithDeterminants.StatementDVR",
+      "stacksTag": "00L0",
+      "haRef": "7.2.1.19",
+      "title": "2x2 Smith Factorization DVR Determinant Valuation Formula & Quotient Slope Bounds (`ASK <= Main + Err`)",
+      "leanRhMechanism": "SmithData over DVRs, JumpKernelCokernel length additivity, and QuotientSlopeBoundsWith / PointwiseBoundVariant.",
+      "endashMechanism": "Universal over DiscreteValuation1 R for supplied 2x2 SmithFactorization1 data: smith_det_valuation_eq_coker_length, quotient_slope_bounds_from_smith_gains, & pointwise_ask_le_main_plus_err_of_bost_slope.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol1",
+      "sectionAnchor": "chapter-21",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.SmithFactorization1"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.smith_det_valuation_eq_coker_length"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.quotient_slope_bounds_from_smith_gains"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.pointwise_ask_le_main_plus_err_of_bost_slope"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG1-03B-SMITH-DVR-CERTIFIED-MATRICES",
+      "engine": "engine-1-smith-dvr-quotient-slopes",
+      "rhRef": "Formalism.SmithDeterminants.StatementDVR",
+      "stacksTag": "00L0",
+      "haRef": "7.2.1.19",
+      "title": "LCF-Certified Integer Smith Normal Form & p-Adic Cokernel Lengths (`by cas_smith`)",
+      "leanRhMechanism": "Concrete unimodular diagonalization U A V = diag(d_1, ..., d_r) with d_1 | ... | d_r.",
+      "endashMechanism": "SmithAlg.SmithDvrCert (`by cas_smith`) verifying unimodular inverses U U^-1 = I, V V^-1 = I, invariant-factor divisibility, and p-adic cokernel valuations.",
+      "status": "proved-0-axioms-certified-instances",
+      "certifiedScope": "Specified 2x2 and 3x3 integer matrices (including diag(4, 6) -> diag(2, 12)) with kernel-checked unimodular multipliers and p-adic cokernel lengths.",
+      "targetVolume": "vol1",
+      "sectionAnchor": "chapter-21",
+      "endashOwners": [
+        {
+          "kind": "stdlib",
+          "module": "Cat.SpectralSeq",
+          "symbol": "SmithAlg.SmithDvrCert"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.smith_3x3_torsion_3_15_at_p3"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG2-01-DVR-VALUATIONS",
+      "engine": "engine-2-laplace-resultant-lte-vandermonde-multiplicity",
+      "rhRef": "Formalism.HarderNarasimhan.Statement",
+      "stacksTag": "00I8",
+      "egaRef": "II.7.1",
+      "title": "Constructive Discrete Valuations, Integral-Domain Cancellation, & Ultrametric Strict Minimum",
+      "leanRhMechanism": "Discrete valuation rings T.V with additive valuation v(xy) = v(x) + v(y) and ultrametric inequality.",
+      "endashMechanism": "Universal over DiscreteValuation1 R proving dvr_domain_nonzero_mul, ultrametric strict minimum, & z6_refutes_discreteValuation.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-15",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.DiscreteValuation1"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.InfinitesimalJetsHasseValuations",
+          "symbol": "AlgebraicGeometry.dvr_domain_nonzero_mul"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG2-02-RALLIS-SEESAW-TOWER",
+      "engine": "engine-2-laplace-resultant-lte-vandermonde-multiplicity",
+      "rhRef": "ThetaPairLifts.ThirdPlaceSeries.TopPlug",
+      "weilRef": "FK.I.12",
+      "haRef": "5.2.1.3",
+      "title": "Fock–Gram Positivity, Discrete Poisson Summation, & Inductive m-Step Rallis Seesaw Pullback",
+      "leanRhMechanism": "FockGram positive-semidefiniteness, Weil representation, and m-step seesaw adjoint folding of theta-lift towers.",
+      "endashMechanism": "Universal adjointness induction: fockGram_self_nonneg, poisson_summation_z2_trivialSub, iterated_theta_seesaw_chain_adj, & iterated_seesaw_nonzero_pullback.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol1",
+      "sectionAnchor": "chapter-20",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.fockGram_self_nonneg"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.iterated_theta_seesaw_chain_adj"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.iterated_seesaw_nonzero_pullback"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG2-03A-LAPLACE-RESULTANT-VANDERMONDE",
+      "engine": "engine-2-laplace-resultant-lte-vandermonde-multiplicity",
+      "rhRef": "Formalism.ResultantValuation.WindowValuation",
+      "stacksTag": "00L1",
+      "egaRef": "IV.16.9",
+      "title": "2+2 Block Laplace Determinants, Bézout Resultant Valuation Lemma, Step-Law LTE Induction, & Interlaced Vandermonde Bounds",
+      "leanRhMechanism": "LaplaceRows determinant expansion, Bezout resultant divisibility, LTE iteration, and VandPlace interlaced Vandermonde inequalities.",
+      "endashMechanism": "Universal over CommRing1 / DiscreteValuation1: laplace_expansion_2plus2, resultant_bezout_common_eval_dvd, lte_odd_prime_step (iterating a supplied +1 step law), vandN_rowPar_lower_bound, & lte_fails_at_prime_two.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-17",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.laplace_expansion_2plus2"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.resultant_bezout_common_eval_dvd"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.lte_odd_prime_step"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.vandN_rowPar_lower_bound"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.lte_fails_at_prime_two"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG2-03B-RESULTANT-LTE-CERTIFIED-POLYS",
+      "engine": "engine-2-laplace-resultant-lte-vandermonde-multiplicity",
+      "rhRef": "Formalism.ResultantValuation.WindowValuation",
+      "stacksTag": "00L1",
+      "egaRef": "IV.16.9",
+      "title": "LCF-Certified Sylvester Resultants, Bézout Cofactors, & Concrete Odd-Prime LTE (`by cas_resultant`)",
+      "leanRhMechanism": "Explicit Sylvester resultant determinants and p-adic unit power valuations.",
+      "endashMechanism": "SmithAlg.ResultantLteCert (`by cas_resultant`) certifying Sylvester SNF determinants, degree-bounded Bezout cofactors u*f + v*g = R, and concrete p-adic LTE values.",
+      "status": "proved-0-axioms-certified-instances",
+      "certifiedScope": "Specified integer polynomial pairs and prime-power triples at odd primes p in {3, 5, 7}.",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-17",
+      "endashOwners": [
+        {
+          "kind": "stdlib",
+          "module": "Cat.SpectralSeq",
+          "symbol": "SmithAlg.ResultantLteCert"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.res_quad_lin_p3_cert"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG2-04-CONSECUTIVE-RUN-MULTIPLICITY",
+      "engine": "engine-2-laplace-resultant-lte-vandermonde-multiplicity",
+      "rhRef": "ThetaPairLifts.ThirdPlaceSeries.ValuationMultiplicityOfConsecutiveRun",
+      "stacksTag": "09CH",
+      "title": "Consecutive-Run Arithmetic Multiplicity Arithmetic & Linear Divisor-Gain Summation",
+      "leanRhMechanism": "Valuation comparison and linear run-gain accumulation across consecutive cusp steps.",
+      "endashMechanism": "Universal Nat lemmas valuation_multiplicity_of_consecutive_run (8*v_w + 3*D <= 3*v_theta => v_w + D <= v_theta) & consecutive_run_linear_divisor_gain.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-17",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.valuation_multiplicity_of_consecutive_run"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ResultantsVandermondeMultiplicity",
+          "symbol": "AlgebraicGeometry.consecutive_run_linear_divisor_gain"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG3-01A-GAUSS-F3-AND-GENUS-THETA",
+      "engine": "engine-3-fourier-gauss-genus-theta-growth-windows",
+      "rhRef": "Formalism.ThetaLiftIndependence.Statement",
+      "weilRef": "FK.I.12",
+      "title": "Zero-Sum Gauss Inversion over F_3^× & Isometric-List Weighted Genus Theta Sum Invariance",
+      "leanRhMechanism": "GaussOp G_psi(G_psi^*(v)) = |F_q|*v on zero-sum vectors and LatLiftIndep across isometric genus class-representative lists.",
+      "endashMechanism": "gaussOp_dual_comp_on_zero_sum (on 2-entry F_3^x zero-sum pairs), latLift_indep_of_class_reps (for pairwise-isometric representative lists), & gaussOp_fails_on_invariant_vector.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol1",
+      "sectionAnchor": "chapter-22",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.gaussOp_dual_comp_on_zero_sum"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.latLift_indep_of_class_reps"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.gaussOp_fails_on_invariant_vector"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG3-01B-GAUSS-CYCLOTOMIC-CERTIFICATES",
+      "engine": "engine-3-fourier-gauss-genus-theta-growth-windows",
+      "rhRef": "Formalism.ThetaLiftIndependence.Statement",
+      "weilRef": "FK.I.12",
+      "title": "LCF-Certified Cyclotomic Gauss Operator Inversions (`by cas_gauss`) at p = 3, 5, 7",
+      "leanRhMechanism": "Concrete finite-field cyclotomic Fourier-Gauss operator composition.",
+      "endashMechanism": "SmithAlg.GaussGrowthCert (`by cas_gauss`) certifying cyclotomic Z[zeta_p] Gauss operator inversion on concrete zero-sum vectors.",
+      "status": "proved-0-axioms-certified-instances",
+      "certifiedScope": "Specified cyclotomic finite-field zero-sum vectors and window ratios at p in {3, 5, 7}.",
+      "targetVolume": "vol1",
+      "sectionAnchor": "chapter-22",
+      "endashOwners": [
+        {
+          "kind": "stdlib",
+          "module": "Cat.SpectralSeq",
+          "symbol": "SmithAlg.GaussGrowthCert"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.gauss_f5_psi2_growth_cert"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG3-02-TRANSLATE-MEAN-GROWTH-SIZE-BOUND",
+      "engine": "engine-3-fourier-gauss-genus-theta-growth-windows",
+      "rhRef": "Formalism.SizeWindowBrackets.GrowthBoundGivesRiemannHypothesis",
+      "title": "4-Character Translate Averaging (`ThickPartTranslateMean`) & Positive-Scale `SizeWindow1` Cancellation",
+      "leanRhMechanism": "ThickPartTranslateMean isolating 4*G_sig on Z/2Z x H and positive window-factor cancellation.",
+      "endashMechanism": "Universal over SignedInt / Nat: thick_part_translate_mean_four_char, growth_inequality_form_of_hypotheses, & growth_size_bound_of_size_windows.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol1",
+      "sectionAnchor": "chapter-22",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.thick_part_translate_mean_four_char"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.growth_inequality_form_of_hypotheses"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.growth_size_bound_of_size_windows"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG4-01-DYADIC-PAGES-AND-DESWIN",
+      "engine": "engine-4-dyadic-pages-sha-window-intersection",
+      "rhRef": "CharacterBoxes.ExistsPageN",
+      "title": "Choice-Free Dyadic Page Selection (`exists_dyadic_pageN`), Monotone `Sha` Restriction (`vvle_mono`), & `topDesWin_connected`",
+      "leanRhMechanism": "exists_pageN selecting 2^(e x) in [X, 2X), VVle.mono, and eventual family window intersection.",
+      "endashMechanism": "Universal choice-free MLTT theorems exists_dyadic_pageN, vvle_mono, topDesWin_connected (`0` Classical.choice), & window_intersection_fails_on_disjoint_scales.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-18",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.exists_dyadic_pageN"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.vvle_mono"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.topDesWin_connected"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.window_intersection_fails_on_disjoint_scales"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG5-01-CLAIM-STRIP-REFLECTION",
+      "engine": "engine-5-strip-reflection-and-landau-mellin",
+      "rhRef": "CharacterBoxes.ClaimStrip",
+      "stacksTag": "03W2",
+      "title": "Discrete Strip Reflection (`RightHalfPlaneZeroFree <-> AllStripZerosOnCriticalLine` on `Nat x Nat`)",
+      "leanRhMechanism": "Claim.strip symmetry reduction via s <-> 1 - bar(s).",
+      "endashMechanism": "Universal over caller-supplied predicates P : StripCoord -> Type: critical_strip_reflection_iff + strip_symmetry_alone_allows_offline_pair.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-16",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.critical_strip_reflection_iff"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.strip_symmetry_alone_allows_offline_pair"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG5-02-WAVE14-OUTER-SHELL",
+      "engine": "engine-5-strip-reflection-and-landau-mellin",
+      "rhRef": "CharacterBoxes.MainConclusion",
+      "stacksTag": "03SM",
+      "title": "Outer Iterated-Seesaw + Bost-Slope Contradiction Shell (`IteratedThetaSeesawSlopePackage`)",
+      "leanRhMechanism": "Top-level contradiction when source floor and linear slope decay collide at height m = A + B + 1.",
+      "endashMechanism": "Universal abstract contradiction shell iterated_seesaw_bost_slope_zero_free & modular_rh_from_seesaw_slope_package.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-16",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.iterated_seesaw_bost_slope_zero_free"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.StepanovMultiplicitySeesawRH",
+          "symbol": "AlgebraicGeometry.modular_rh_from_seesaw_slope_package"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG5-03-WAVE15-ABSTRACT-STRIP-IMPLICATION",
+      "engine": "engine-5-strip-reflection-and-landau-mellin",
+      "rhRef": "ThetaPairLifts.ThirdPlaceSeries.TopPlug",
+      "title": "Wave 15 Constructive Implication on `StripCoord := Nat x Nat` Modulo 43-Field Record (+ Diagonal Toy Model)",
+      "leanRhMechanism": "Architectural counterpart to TopPlug -> ZeroFreeAllOfTopG -> Claim.strip.",
+      "endashMechanism": "engines_1_to_3_growth_bound_at_scale & derived_rh_from_classical_literature_and_engines_1_to_4 proving forall (a, b), isZero (a, b) -> a = b from a caller-supplied 43-field record, plus diagonal witness toy_literature_model_inhabited & landau_positivity_fails_for_signed_residues.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol2",
+      "sectionAnchor": "appendix-c",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.engines_1_to_3_growth_bound_at_scale"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.derived_rh_from_classical_literature_and_engines_1_to_4"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.toy_literature_model_inhabited"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+          "symbol": "AlgebraicGeometry.landau_positivity_fails_for_signed_residues"
+        }
+      ]
+    },
+    {
+      "id": "RH-LIT-01-PRE2026-CLASSICAL-PILLARS",
+      "engine": "engine-5-strip-reflection-and-landau-mellin",
+      "rhRef": "ThetaPairLifts.ThirdPlaceSeries.EveryCharacterOfLiteratureOfVWin",
+      "title": "Pre-2026 Classical Automorphic, Arithmetic Hilbert–Samuel, Selmer/`Sha`, & Landau–Mellin Pillars",
+      "leanRhMechanism": "Classical analytic number theory and arithmetic geometry theorems (discharged unconditionally inside upstream Lean Main.lean / MainConclusion.lean using propext, Classical.choice, Quot.sound).",
+      "endashMechanism": "Pre-2026 classical theorem slots inside ClassicalAutomorphicAndAnalyticLiterature (functional-equation symmetry, Siegel-Weil/Rallis top period nonvanishing, and Poitou-Tate/Greenberg-Wiles Sha bounds).",
+      "status": "classical-literature-boundary",
+      "targetVolume": "vol2",
+      "sectionAnchor": "appendix-c",
+      "endashOwners": [],
+      "literatureCitation": "Landau (1905) Mellin-positivity theorem for non-negative Dirichlet series; Riemann (1859) & Hecke (1936) functional equation; Siegel–Weil & Rallis (1984) inner-product non-vanishing; Moriwaki (1995) arithmetic Hilbert–Samuel; Poitou–Tate & Greenberg–Wiles Selmer/Sha duality.",
+      "recordFields": [
+        "functionalEqSymm",
+        "topPeriodNonzero",
+        "globalShaWindow"
+      ],
+      "interfaceRecordOwner": {
+        "kind": "en",
+        "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+        "symbol": "AlgebraicGeometry.ClassicalAutomorphicAndAnalyticLiterature"
+      }
+    },
+    {
+      "id": "RH-BRIDGE-01-POSTCLASSICAL-2026-ARITHMETIC-GLUE",
+      "engine": "engine-5-strip-reflection-and-landau-mellin",
+      "rhRef": "ThetaPairLifts.ThirdPlaceSeries.EveryCharacterOfLiteratureOfVWin",
+      "title": "Post-Classical 2026 Pre-Digested Arithmetic Bridge Fields in Wave 15 `ClassicalAutomorphicAndAnalyticLiterature`",
+      "leanRhMechanism": "Upstream 2026 intermediate constructions (Shimura/CM consecutive-run section valuations, arithmetic Smith sublattice map construction, window-scale calibration, and rpow window bridge).",
+      "endashMechanism": "Explicitly audited post-classical bridge fields in ClassicalAutomorphicAndAnalyticLiterature that bypass direct SNF/resultant/LTE/Cauchy-strip construction in the Wave 15 abstract theorem.",
+      "status": "bridge-hypothesis-boundary",
+      "targetVolume": "vol2",
+      "sectionAnchor": "appendix-c",
+      "endashOwners": [],
+      "bridgeJustification": "In Wave 15, hilbertSamuelRunBound, smithMorAt, seesawAndRunGiveNonzeroSmithMor, windowGrowthCalibration, and landauOffLineRampObstruction supply pre-digested 2026 intermediate bridge implications on Nat/StripCoord rather than pre-2026 classical theorems alone.",
+      "upstreamLeanRef": "ThetaPairLifts.ThirdPlaceSeries.EveryCharacterOfLiteratureOfVWin",
+      "recordFields": [
+        "hilbertSamuelRunBound",
+        "smithMorAt",
+        "seesawAndRunGiveNonzeroSmithMor",
+        "windowGrowthCalibration",
+        "landauOffLineRampObstruction"
+      ],
+      "interfaceRecordOwner": {
+        "kind": "en",
+        "module": "AlgebraicGeometry.AlpogeNovelRHSpine",
+        "symbol": "AlgebraicGeometry.ClassicalAutomorphicAndAnalyticLiterature"
+      }
+    },
+    {
+      "id": "RH-CURVE-03-UNIVERSAL-HASSE-AND-ODD-FQ-STEPANOV",
+      "engine": "curve-rh-finite-fields",
+      "rhRef": "ThetaPairLifts.ThirdPlaceSeries.ValuationMultiplicityOfConsecutiveRun",
+      "stacksTag": "03W2",
+      "egaRef": "IV.16.8",
+      "weilRef": "thm_fk404_deligne_weil_conjecture",
+      "title": "Universal Distinct-Root Hasse Multiplicity Bound & Universal Odd-Fq Weierstrass Stepanov Polynomial + Twist Sum",
+      "leanRhMechanism": "Universal characteristic-free root-multiplicity degree bound m*|S| <= deg(f) and Stepanov auxiliary polynomial vanishing over arbitrary odd finite fields F_q.",
+      "endashMechanism": "Universal over CommRing1/Field1/OddFiniteField1 (`0` axioms): universal_hasse_distinct_roots_multiplicity_bound (eliminating MultiplicityFactorChain), universal_odd_char_weierstrass_stepanov_bound, quadratic_twist_point_sum_over_fq, hasse_distinct_bound_fails_for_nonunit_diff_mod4, & fixed_fp_nonsquare_becomes_square_in_fp2.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-21",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.universal_hasse_distinct_roots_multiplicity_bound"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.universal_odd_char_weierstrass_stepanov_bound"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.quadratic_twist_point_sum_over_fq"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.UniversalHasseStepanov",
+          "symbol": "AlgebraicGeometry.fixed_fp_nonsquare_becomes_square_in_fp2"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG2-05-UNCONDITIONAL-ODD-LTE-AND-VALMULT-SHIFT",
+      "engine": "engine-2-laplace-resultant-lte-vandermonde-multiplicity",
+      "rhRef": "Formalism.ResultantValuation.WindowValuation",
+      "stacksTag": "09CH",
+      "haRef": "5.2.1.5",
+      "title": "Unconditional Odd-Prime Binomial LTE (`lte_unit_int_odd_prime`) & Non-Bypassed `ValMult` -> SNF Slope Shift",
+      "leanRhMechanism": "Binomial Lifting-the-Exponent v_p(u^i - 1) = v_p(u - 1) + v_p(i) for odd primes p >= 3 and consecutive-run section valuation multiplicity driving Arakelov Smith sublattice slope shifts.",
+      "endashMechanism": "Universal over IsOddPrimeNat / ValMultOrder1: p_dvd_choose_prime, lte_unit_int_odd_prime (retiring OddPrimeLteSystem1), valmult_consecutive_run_smith_slope_shift (retiring seesawAndRunGiveNonzeroSmithMor), & lte_prime_two_counterexample_u3.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-20",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.p_dvd_choose_prime"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.lte_unit_int_odd_prime"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.valmult_consecutive_run_smith_slope_shift"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.valmult_naive_3D_without_run_sections_false"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG3-03-GENERAL-GAUSS-AND-RATIONAL-GROWTH",
+      "engine": "engine-3-fourier-gauss-genus-theta-growth-windows",
+      "rhRef": "Formalism.ThetaLiftIndependence.Statement",
+      "weilRef": "FK.I.12",
+      "haRef": "5.2.1.5",
+      "title": "General Finite-Group Gauss Operator Inversion (`q * v`) & Rational `GrowthSizeBound` with Additive Error",
+      "leanRhMechanism": "Gauss operator q-inversion over arbitrary F_q^× and rational multi-scale SizeWindows cancellation preserving O(1/S) additive error.",
+      "endashMechanism": "Universal over arbitrary finite unit lists and ExactRat1: gaussOp_dual_comp_general_finite_group, rational_growth_size_bound_with_additive_err, & gaussOp_general_fails_on_nonzero_sum_f5.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol1",
+      "sectionAnchor": "chapter-24",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.gaussOp_dual_comp_general_finite_group"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.rational_growth_size_bound_with_additive_err"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.gaussOp_general_fails_on_nonzero_sum_f5"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG4-02-COFINAL-VWIN-DYADIC-SUBWINDOWS",
+      "engine": "engine-4-dyadic-pages-sha-window-intersection",
+      "rhRef": "CharacterBoxes.DesWin",
+      "stacksTag": "09CK",
+      "title": "Load-Bearing `VWin` Dyadic Page Sub-Windows (`vwin_dyadic_page_subwindow`) Consuming `exists_dyadic_pageN`",
+      "leanRhMechanism": "Cofinal quadratic sub-windows [Y, Y^2] on which VVle holds simultaneously at the dyadic page selector e(y).",
+      "endashMechanism": "Universal choice-free canonicalDyadicPageFn_valid, vwin_dyadic_page_subwindow, cofinal_window_bound_from_vwin_and_deswin, & vwin_requires_dyadic_page_witness (retiring globalShaWindow).",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-19",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.canonicalDyadicPageFn_valid"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.vwin_dyadic_page_subwindow"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.cofinal_window_bound_from_vwin_and_deswin"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.vwin_requires_dyadic_page_witness"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG5-04-CAUCHY-REALS-ETA-AND-POSITIVE-LANDAU",
+      "engine": "engine-5-strip-reflection-and-landau-mellin",
+      "rhRef": "CharacterBoxes.ZeroFreeAllOfTopG",
+      "haRef": "1.4.4.1",
+      "title": "Bishop Regular `CauchyReal1` Tightness, Rational Abscissa Separator, Dirichlet Eta Strip Zeros, & Positive Landau `zeroFree_of_rpow_window`",
+      "leanRhMechanism": "Real/complex critical-strip analytic continuation, rational separator 1/2 + 2ε < θ < Re(s), von Mangoldt ramp G(y), and Landau's positive Mellin window criterion.",
+      "endashMechanism": "Universal choice-free and LEM-free theorems real_eq_of_not_lt_and_not_gt, extract_rational_abscissa_separator, IsNontrivialZetaZero, eta_real_strip_pos, arithRampRat, zeroFree_of_rpow_window, & single_point_bound_cannot_discharge_window_criterion.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol1",
+      "sectionAnchor": "chapter-23",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.real_eq_of_not_lt_and_not_gt"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.extract_rational_abscissa_separator"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.IsNontrivialZetaZero"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.eta_real_strip_pos"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.arithRampRat"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.PositiveLandauVWin",
+          "symbol": "AlgebraicGeometry.zeroFree_of_rpow_window"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.not_isNontrivialZetaZero_three_quarters"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG5-05-CONSTRUCTIVE-CAUCHY-ZETA-SPINE",
+      "engine": "engine-5-strip-reflection-and-landau-mellin",
+      "rhRef": "CharacterBoxes.MainConclusion",
+      "stacksTag": "0B4T",
+      "title": "Connected Five-Engine Constructive Critical-Strip Zeta Deduction (`conditional_cauchy_strip_zeta_rh_from_literature_and_bridge`) + Positive-Gain Model & 4 Omissions",
+      "leanRhMechanism": "Complete reduction from classical literature and 2026 arithmetic instantiation to Re(s) = 1/2 across all nontrivial zeros in 0 < Re(s) < 1.",
+      "endashMechanism": "conditional_cauchy_strip_zeta_rh_from_literature_and_bridge (26/26 transitive Engine 1-5 global-ref closure), positive_gain_consistency_model_inhabited (D = 1 >= 1, Smith det = 3^1, s_0 = 1/2 + 14i), & 4 per-pillar omission countermodels.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-20",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.pointwise_scale_rpow_bound_from_engines_1_to_3"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.conditional_cauchy_strip_zeta_rh_from_literature_and_bridge"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.positive_gain_consistency_model_inhabited"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.omit_functional_eq_allows_quarter_zero"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.omit_landau_allows_three_quarters_zero"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.omit_siegel_weil_allows_three_quarters_zero"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.omit_vwin_sha_bound_allows_three_quarters_zero"
+        }
+      ]
+    },
+    {
+      "id": "RH-LIT-02-CONSTRUCTIVE-ZETA-PRE2026",
+      "engine": "engine-5-strip-reflection-and-landau-mellin",
+      "rhRef": "ThetaPairLifts.ThirdPlaceSeries.EveryCharacterOfLiteratureOfVWin",
+      "title": "Strictly Pre-2026 Classical Literature Pillars (`Pre2026ClassicalLiteratureAssumptions` on `Complex1`)",
+      "leanRhMechanism": "Functional equation (Riemann 1859, Hecke 1936), Landau (1905) Mellin window peak theorem, Siegel-Weil/Rallis (1984) top period non-vanishing, and Poitou-Tate/Greenberg-Wiles Sha sub-window bounds.",
+      "endashMechanism": "Typed record Pre2026ClassicalLiteratureAssumptions isolating genuinely pre-2026 published theorems on CauchyReal1 / Complex1 with 4 per-pillar omission countermodels.",
+      "status": "classical-literature-boundary",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-20",
+      "endashOwners": [],
+      "literatureCitation": "Riemann (1859) & Hecke (1936) functional equation on 0 < Re(s) < 1; Landau (1905) Mellin-positivity window theorem; Siegel–Weil & Rallis (1984) inner-product period non-vanishing; Poitou–Tate & Greenberg–Wiles Selmer/Sha sub-window duality.",
+      "recordFields": [
+        "functionalEqStripSymm",
+        "landauMellinBridge",
+        "topPeriodNonzero",
+        "poitouTateVWinSupply"
+      ],
+      "interfaceRecordOwner": {
+        "kind": "en",
+        "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+        "symbol": "AlgebraicGeometry.Pre2026ClassicalLiteratureAssumptions"
+      }
+    },
+    {
+      "id": "RH-BRIDGE-02-ALPOGE-2026-INSTANTIATE",
+      "engine": "engine-5-strip-reflection-and-landau-mellin",
+      "rhRef": "ThetaPairLifts.ThirdPlaceSeries.EveryCharacterOfLiteratureOfVWin",
+      "title": "Post-Classical 2026 Geometric & Automorphic Instantiation Record (`Alpoge2026BridgeInstantiateAssumptions`)",
+      "leanRhMechanism": "Upstream 2026 Shimura/CM consecutive-run section construction, DVR Smith sublattice matrix instantiation, F_q^x character envelope bounds, and rational-to-real y^theta calibration.",
+      "endashMechanism": "Typed record Alpoge2026BridgeInstantiateAssumptions supplying raw arithmetic/geometric instantiation maps into non-bypassed Engines 1-4 (zero seesawAndRunGiveNonzeroSmithMor or multiplicitySlopeDecay).",
+      "status": "bridge-hypothesis-boundary",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-20",
+      "endashOwners": [],
+      "bridgeJustification": "Explicitly isolates the post-classical 2026 Shimura/CM section valuation supply, DVR/Smith sublattice datum, F_q^x Gauss translate calibration, and rational-to-real rpow envelope step without bypassing SNF, Bezout resultants, Vandermonde, odd-prime LTE, general Gauss inversion, SizeWindow1, or VWin.",
+      "upstreamLeanRef": "ThetaPairLifts.ThirdPlaceSeries.EveryCharacterOfLiteratureOfVWin",
+      "recordFields": [
+        "valMultAt",
+        "seesawGivesNonzeroSection",
+        "subMatAt",
+        "snfAt",
+        "sublatticeShiftAt",
+        "fourCharGaussAndShiftGiveScaledRatWin",
+        "ratGrowthGiveRealRpowBound"
+      ],
+      "interfaceRecordOwner": {
+        "kind": "en",
+        "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+        "symbol": "AlgebraicGeometry.Alpoge2026BridgeInstantiateAssumptions"
+      }
+    },
+    {
+      "id": "RH-CURVE-04-SHARP-GENUS1-HASSE-PARALLELOGRAM",
+      "engine": "curve-rh-finite-fields",
+      "rhRef": "Formalism.FockGram.StatementFock",
+      "stacksTag": "03W4",
+      "egaRef": "III.2.4",
+      "weilRef": "thm_fk404_deligne_weil_conjecture",
+      "title": "Weierstrass–Kummer Coprimality & Sharp Genus-1 Hasse Curve RH Bound t^2 <= 4q from Nat Parallelogram Degree Law",
+      "leanRhMechanism": "Hasse (1936) & Weil (1949) genus-1 curve Riemann Hypothesis t^2 <= 4q via positive-definite Frobenius degree quadratic form.",
+      "endashMechanism": "Universal over CommRing1 / NonsingularOddFqEllipticKummer1 (`0` axioms): discriminant_bezout_identity, kummer_B2_coprimality_identity, endPairing_zsmul_bilin, deg_linear_comb_frob_eq, sharp_genus1_hasse_trace_sq_le_four_q, & ordinaryF3Sharp_attains_odd_hasse_equality.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-24",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.discriminant_bezout_identity"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.kummer_B2_coprimality_identity"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.sharp_genus1_hasse_trace_sq_le_four_q"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.SharpGenus1HasseCurveRH",
+          "symbol": "AlgebraicGeometry.ordinaryF3Sharp_attains_odd_hasse_equality"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG2-06-SERNAU-ROOTLEMMA-GAUSS-FILTRATION",
+      "engine": "engine-2-laplace-resultant-lte-vandermonde-multiplicity",
+      "rhRef": "UpperBound.ElementaryDivisors.RootLemma",
+      "stacksTag": "09CL",
+      "egaRef": "IV.16.8",
+      "title": "Choice-Free Sernau RootLemma: Local-Ring stepanov_count & Multivariate gaussFiltration Defect Shift",
+      "leanRhMechanism": "Sernau (2026) HeckePower/RootLemma.lean stepanov_count (E * |k_W| <= deg Phi) and mem_gaussFiltration_sub_defect_div_three.",
+      "endashMechanism": "Universal choice-free and LEM-free theorems stepanov_count, stepanov_count_sharp_boundary_z4_to_f2, gaussFiltration, defect_nonpos_of_extreme_term, & mem_gaussFiltration_sub_defect_div_three.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-22",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.stepanov_count"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.gaussFiltration"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.defect_nonpos_of_extreme_term"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.SernauRootLemma",
+          "symbol": "AlgebraicGeometry.mem_gaussFiltration_sub_defect_div_three"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG3-04-CONSTRUCTIVE-HEIGHTS-STAR-INEQUALITY",
+      "engine": "engine-3-fourier-gauss-genus-theta-growth-windows",
+      "rhRef": "Reduction.MainInequality",
+      "haRef": "1.2.2.7",
+      "title": "Exact Rational Product Formula, Norm-Witness HeightLe, TwistedLattice1, & Sernau star_inequality",
+      "leanRhMechanism": "Sernau (2026) Heights.lean, TwistedLattice.lean, and MainInequality.lean (m * totalRemainder <= f * a * logB^5).",
+      "endashMechanism": "Steinitz-free rational norm-witness theorems log_product_formula, HeightLe_nonneg_of_one, covolume_add_index_nonneg, integral_forms_long, & star_inequality.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol1",
+      "sectionAnchor": "chapter-26",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.log_product_formula"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.HeightLe_nonneg_of_one"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.covolume_add_index_nonneg"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.star_inequality"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG5-06-CENTERED-PRIMEREMAINDER-ONESIDED-CRITERION",
+      "engine": "engine-5-strip-reflection-and-landau-mellin",
+      "rhRef": "Reduction.OneSidedBound",
+      "stacksTag": "0B4U",
+      "haRef": "1.4.4.2",
+      "title": "Centered primeRemainderReal, Mertens Upper Bound, 26/y Floor Interpolation, & Dirichlet GRH Spine Deduction",
+      "leanRhMechanism": "Sernau (2026) PrimeError.lean, OneSidedBound.lean, and Criterion.lean feeding Dirichlet GRH non-vanishing.",
+      "endashMechanism": "Universal choice-free theorems sum_vonMangoldt_div_le, dvd_two_mul_succ_and_not_dvd_succ, primeRemainder_sub_primeRemainder_floor_le, eventually_primeRemainder_le_rpow, LFunction_ne_zero_of_primeRemainder_le, & sernau_dirichlet_grh_spine_from_literature_and_star_bridge.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol1",
+      "sectionAnchor": "chapter-25",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.sum_vonMangoldt_div_le"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.dvd_two_mul_succ_and_not_dvd_succ"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.primeRemainder_sub_primeRemainder_floor_le"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.eventually_primeRemainder_le_rpow"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.LFunction_ne_zero_of_primeRemainder_le"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.sernau_dirichlet_grh_spine_from_literature_and_star_bridge"
+        }
+      ]
+    },
+    {
+      "id": "RH-BRIDGE-03-SERNAU-DIRICHLET-GRH-SHIMURA-HECKE",
+      "engine": "engine-5-strip-reflection-and-landau-mellin",
+      "rhRef": "Main.DirichletGRHSpine",
+      "stacksTag": "0B4V",
+      "title": "De-Seamed Explicit 2026 Shimura / CM / Hecke–Poincare Instantiation Record for Dirichlet GRH (`SernauDirichletGRHBridge1`)",
+      "leanRhMechanism": "Unported 2026 Shimura-curve / CM prime-splitting / Hecke-Poincare operator packaging (Theorems A, B, C) feeding PrimeScaleCalibration1, ConstructiveRootLemmaOrbit1, and StarInequalityData1 for Dirichlet GRH.",
+      "endashMechanism": "De-seamed typed record SernauDirichletGRHBridge1 (0 oneSidedDataFromStarAndFiltration, 0 transportPrimeClassBound; inhabited by sernau_bridge_toy_model_inhabited) isolating unported 2026 Shimura/Hecke/scale instantiation glue from proved oneSidedPrimeData_of_star_and_gaussFiltration and generalized eventually_primeRemainder_le_rpow.",
+      "status": "bridge-hypothesis-boundary",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-26",
+      "endashOwners": [],
+      "bridgeJustification": "Explicitly separates unported 2026 Shimura curve, CM prime splitting, and Hecke-Poincare operator instantiation (plus PNT at upper cutoff x_1 and rpow exponent monotonicity) for Dirichlet GRH after retiring both oneSidedDataFromStarAndFiltration (Seam #2) and transportPrimeClassBound (Seam #1) via external 0-axiom theorems.",
+      "upstreamLeanRef": "Main.DirichletGRHSpine",
+      "recordFields": [
+        "orbitMem",
+        "starDataAt",
+        "scaleCalibAt",
+        "mainScaleCalib",
+        "pntUpperCutoffQ0",
+        "pntUpperCutoffOne",
+        "combineScaleCoeffs",
+        "rpowExpMono"
+      ],
+      "interfaceRecordOwner": {
+        "kind": "en",
+        "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+        "symbol": "AlgebraicGeometry.SernauDirichletGRHBridge1"
+      }
+    },
+    {
+      "id": "RH-CURVE-05-DELIGNE-SIGN-ONLY-WEIL-BOUND",
+      "engine": "curve-rh-finite-fields",
+      "rhRef": "Formalism.FockGram.StatementFock",
+      "stacksTag": "03W5",
+      "egaRef": "IV.17.16",
+      "weilRef": "thm_fk404_deligne_weil_conjecture",
+      "title": "Short Sign-Only Proof of Deligne Arbitrary-Dimension Frobenius Eigenvalue Weight Bound & Purity",
+      "leanRhMechanism": "Deligne (1974/1980) Weil I & II Frobenius bound |alpha| <= q^{(w+i)/2} and smooth-proper |alpha| = q^{(w+i)/2} via positive-multiplicity power-sum pole isolation, all-characteristic tridiagonal character unitarity, and Gysin (-1) Tate-twist cancellation.",
+      "endashMechanism": "Universal choice-free theorems endomorphism_power_sum_eigenvalue_bound (without invertibility on K_k), bilinear_character_kernel_unitary, tridiagonal_path_character_sum_sq_bound, gysin_weak_lefschetz_remainder_trace_positivity, & deligne_frobenius_weight_upper_and_pure_bound_from_etale_lefschetz.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-25",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.endomorphism_power_sum_eigenvalue_bound"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.bilinear_character_kernel_unitary"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.tridiagonal_path_character_sum_sq_bound"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.gysin_weak_lefschetz_remainder_trace_positivity"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+          "symbol": "AlgebraicGeometry.deligne_frobenius_weight_upper_and_pure_bound_from_etale_lefschetz"
+        }
+      ]
+    },
+    {
+      "id": "RH-LIT-03-DELIGNE-PRE1993-ETALE-WEAK-LEFSCHETZ",
+      "engine": "curve-rh-finite-fields",
+      "rhRef": "Formalism.FockGram.StatementFock",
+      "stacksTag": "00OY",
+      "weilRef": "thm_fk404_deligne_weil_conjecture",
+      "title": "Strictly Pre-1993 Etale Cohomology & Generic Bilinear Weak-Lefschetz Interface (`Pre1993EtaleAndWeakLefschetzAssumptions`)",
+      "leanRhMechanism": "Noether normalization, Artin affine vanishing, Kunneth formula, Gysin sequence with (-1) Tate twist, Grothendieck-Lefschetz trace formula, Poincare duality, and Deligne-Katz weight-free generic bilinear weak Lefschetz.",
+      "endashMechanism": "Typed record Pre1993EtaleAndWeakLefschetzAssumptions (inhabited by pre1993_conic_gm_literature_witness with 0 discarded proof binders and 0 post-1993 bridge assumptions).",
+      "status": "classical-literature-boundary",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-25",
+      "endashOwners": [],
+      "literatureCitation": "Noether normalization (Stacks Project Tag 00OY); Grothendieck, Artin, & Verdier SGA 4 (1972–1973) XIV 3.1, XVII 5.4.3, & XVIII 3.1; Deligne SGA 4½ (1977) Rapport 3.2 & Th. finitude 1.9; Katz, J. Amer. Math. Soc. 6 (1993), Appendix A.3–A.5.",
+      "recordFields": [
+        "hCohomDegRange",
+        "hKunnethAt",
+        "hBorderGysinAt",
+        "hHigherGysinAt",
+        "hRemDefAt",
+        "hModeIsolationAt",
+        "hCharSumOverNonzeroH",
+        "hT1BoundAt",
+        "hBaseKAt",
+        "hStepKDAt",
+        "hCauchySchwarzAt",
+        "hExcisionOrGysinUpperF",
+        "hDualSheafUpperBound",
+        "hPoincareDualityPairing"
+      ],
+      "interfaceRecordOwner": {
+        "kind": "en",
+        "module": "AlgebraicGeometry.DeligneSignOnlyWeilBound",
+        "symbol": "AlgebraicGeometry.Pre1993EtaleAndWeakLefschetzAssumptions"
+      }
+    },
+    {
+      "id": "RH-ENG2-07-SPHERICAL-BEHREND-AND-COLENGTH-DVD",
+      "engine": "engine-2-laplace-resultant-lte-vandermonde-multiplicity",
+      "rhRef": "New.exists_three_term_free",
+      "stacksTag": "00L0",
+      "haRef": "5.2.1.6",
+      "title": "Spherical Behrend 3-Term-Free Sparsity (`exists_spherical_behrend_three_term_free`) & `ColengthDvd` DVR/SNF Calculus",
+      "leanRhMechanism": "Sernau Existence.lean spherical Behrend 3-AP-free exponent construction and Lattices/Colength.lean submodule colength divisibility bounded via DVR Smith normal form.",
+      "endashMechanism": "Choice-free universal theorems exists_sphere_slice_pigeonhole, exists_spherical_behrend_three_term_free, sparse_bPlaces_of_lte_order, colengthDvd_endomorphism_prod, pivot_matrix_det_eq, & dvr_colength_le_val_of_smith.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol1",
+      "sectionAnchor": "chapter-28",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.exists_sphere_slice_pigeonhole"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.exists_spherical_behrend_three_term_free"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.sparse_bPlaces_of_lte_order"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.colengthDvd_endomorphism_prod"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.pivot_matrix_det_eq"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.dvr_colength_le_val_of_smith"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG3-05-PRIMESUMS-DISPERSION-WOLSEY-LONGFORMS",
+      "engine": "engine-3-fourier-gauss-genus-theta-growth-windows",
+      "rhRef": "Reduction.PrimeSums",
+      "haRef": "1.4.4.3",
+      "title": "`PrimeSums` Double-Sum Seam Closure, Hilbert–Schmidt Dispersion + Wolsey Greedy `enough_forms`, & `LongForms` Closure",
+      "leanRhMechanism": "Sernau PrimeSums.lean bipartite double-sum cancellation, EnoughForms.lean Hilbert-Schmidt dispersion + Wolsey submodular greedy contraction, and LongForms.lean basis-completion height bound.",
+      "endashMechanism": "Choice-free universal theorems totalRemainder_eq_primeRemainder_diff, mainAmount_ge_x4_f_a_nonneg, oneSidedPrimeData_of_star_and_gaussFiltration (closing Seam #2), enough_forms_of_hs_dispersion, mul_completion_cost_le, & long_forms_height_closure.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol1",
+      "sectionAnchor": "chapter-27",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.totalRemainder_eq_primeRemainder_diff"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.mainAmount_ge_x4_f_a_nonneg"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.oneSidedPrimeData_of_star_and_gaussFiltration"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.enough_forms_of_hs_dispersion"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.mul_completion_cost_le"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.long_forms_height_closure"
+        }
+      ]
+    },
+    {
+      "id": "RH-ENG5-07-DESEAMED-SPINE-EULER-AND-INHABITED-BRIDGE",
+      "engine": "engine-5-strip-reflection-and-landau-mellin",
+      "rhRef": "New.zeros_on_line",
+      "stacksTag": "0B4V",
+      "haRef": "1.4.4.3",
+      "title": "Generalized `(d, q0)` Parity (Seam #1 Closure), `0 < Re(s)` Imprimitive Euler Non-Vanishing, & Inhabited Toy Bridge",
+      "leanRhMechanism": "Arbitrary residue-class prime transport, imprimitive Dirichlet Euler-factor non-vanishing right of Re(s) = 0, Chowla-Selberg c_1 sign identity, and non-vacuous SernauDirichletGRHBridge1 inhabitation.",
+      "endashMechanism": "Universal 0-axiom theorems dvd_two_mul_succ_and_not_dvd_succ_of_cong, imprimitive_euler_nonvanishing_right_of_imag_axis, c1_chowla_selberg_sign_relation, & sernau_bridge_toy_model_inhabited.",
+      "status": "proved-0-axioms-universal",
+      "targetVolume": "vol2",
+      "sectionAnchor": "chapter-26",
+      "endashOwners": [
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.dvd_two_mul_succ_and_not_dvd_succ_of_cong"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.imprimitive_euler_nonvanishing_right_of_imag_axis"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.c1_chowla_selberg_sign_relation"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.ConstructiveZetaSpine",
+          "symbol": "AlgebraicGeometry.sernau_bridge_toy_model_inhabited"
+        }
+      ]
+    }
+  ]
+}

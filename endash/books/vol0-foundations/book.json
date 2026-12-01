@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "id": "vol0-functorial-type-theory",
+  "volumeNumber": 0,
+  "title": "Functorial Type Theory",
+  "subtitle": "Univalent Foundations for Mathematics",
+  "displayTitle": "Volume 0 — Functorial Type Theory: Univalent Foundations for Mathematics",
+  "edition": "endash direct-kernel foundations edition (Volume 0)",
+  "editionVersion": "1.3.0-endash",
+  "publicationDate": "2026-11-25",
+  "status": "active",
+  "authors": [
+    "The emdash and endash contributors"
+  ],
+  "license": {
+    "spdx": "CC-BY-SA-3.0",
+    "name": "Creative Commons Attribution-ShareAlike 3.0 Unported",
+    "file": "LICENSE.md",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "provenance": {
+    "credits": "CREDITS.md",
+    "thirdPartySources": "references/third-party-sources.json",
+    "sourceRevisions": {
+      "hott-book": "578b85cc8d586b1677ec4335148adeb443057d24",
+      "emdash-v3-2-book-fork": "82174077"
+    }
+  },
+  "architecture": "expansion.json",
+  "evidence": "evidence.json",
+  "renderer": {
+    "documentSlug": "vol0-foundations",
+    "output": "../../dist/books/vol0-foundations/index.html",
+    "layout": "single-column"
+  },
+  "sources": [
+    {
+      "id": "edition-notice",
+      "kind": "frontmatter",
+      "path": "frontmatter/00-title.md"
+    },
+    {
+      "id": "preface",
+      "kind": "frontmatter",
+      "path": "frontmatter/01-preface.md"
+    },
+    {
+      "id": "how-to-read",
+      "kind": "frontmatter",
+      "path": "frontmatter/02-how-to-read.md"
+    },
+    {
+      "id": "contents",
+      "kind": "frontmatter",
+      "path": "frontmatter/03-contents.md"
+    },
+    {
+      "id": "prologue",
+      "kind": "chapter",
+      "path": "chapters/00-prologue.md"
+    },
+    {
+      "id": "chapter-1",
+      "kind": "chapter",
+      "path": "chapters/01-judgments-and-computation.md"
+    },
+    {
+      "id": "chapter-2",
+      "kind": "chapter",
+      "path": "chapters/02-categories-functors-and-families.md"
+    },
+    {
+      "id": "chapter-3",
+      "kind": "chapter",
+      "path": "chapters/03-logic-propositions-and-sets.md"
+    },
+    {
+      "id": "chapter-4",
+      "kind": "chapter",
+      "path": "chapters/04-equivalence-and-univalence.md"
+    },
+    {
+      "id": "chapter-5",
+      "kind": "chapter",
+      "path": "chapters/05-induction-and-universal-properties.md"
+    },
+    {
+      "id": "chapter-6",
+      "kind": "chapter",
+      "path": "chapters/06-directed-hits.md"
+    },
+    {
+      "id": "chapter-7",
+      "kind": "chapter",
+      "path": "chapters/07-truncation-and-categorical-height.md"
+    },
+    {
+      "id": "chapter-8",
+      "kind": "chapter",
+      "path": "chapters/08-walking-endomorphism.md"
+    },
+    {
+      "id": "chapter-9",
+      "kind": "chapter",
+      "path": "chapters/09-transfors-and-the-calculus-of-cuts.md"
+    },
+    {
+      "id": "chapter-10",
+      "kind": "chapter",
+      "path": "chapters/10-categories-precategories-and-categorical-identity.md"
+    },
+    {
+      "id": "chapter-11",
+      "kind": "chapter",
+      "path": "chapters/11-functors-transfors-and-functor-categories.md"
+    },
+    {
+      "id": "chapter-12",
+      "kind": "chapter",
+      "path": "chapters/12-adjunctions-and-equivalences.md"
+    },
+    {
+      "id": "chapter-13",
+      "kind": "chapter",
+      "path": "chapters/13-yoneda-representability-and-profunctors.md"
+    },
+    {
+      "id": "chapter-14",
+      "kind": "chapter",
+      "path": "chapters/14-strictness-dagger-and-duality.md"
+    },
+    {
+      "id": "chapter-15",
+      "kind": "chapter",
+      "path": "chapters/15-structure-identity-and-saturation.md"
+    },
+    {
+      "id": "chapter-16",
+      "kind": "chapter",
+      "path": "chapters/16-weighted-universal-constructions.md"
+    },
+    {
+      "id": "chapter-17",
+      "kind": "chapter",
+      "path": "chapters/17-weighted-colimits-duality-and-join.md"
+    },
+    {
+      "id": "chapter-18",
+      "kind": "chapter",
+      "path": "chapters/18-presheaves-and-sieves.md"
+    },
+    {
+      "id": "chapter-19",
+      "kind": "chapter",
+      "path": "chapters/19-sites-covers-and-descent.md"
+    },
+    {
+      "id": "chapter-20",
+      "kind": "chapter",
+      "path": "chapters/20-sheafification-by-cover-completion.md"
+    },
+    {
+      "id": "chapter-21",
+      "kind": "chapter",
+      "path": "chapters/21-commutative-algebra-by-universal-property.md"
+    },
+    {
+      "id": "chapter-22",
+      "kind": "chapter",
+      "path": "chapters/22-affine-geometry-and-the-sieve-df.md"
+    },
+    {
+      "id": "chapter-23",
+      "kind": "chapter",
+      "path": "chapters/23-schemes-from-covering-charts.md"
+    },
+    {
+      "id": "chapter-24",
+      "kind": "chapter",
+      "path": "chapters/24-projective-line-and-boundary.md"
+    },
+    {
+      "id": "chapter-25",
+      "kind": "chapter",
+      "path": "chapters/25-paths-and-the-groupoidal-shadow.md"
+    },
+    {
+      "id": "chapter-26",
+      "kind": "chapter",
+      "path": "chapters/26-circle-and-integer-line.md"
+    },
+    {
+      "id": "chapter-27",
+      "kind": "chapter",
+      "path": "chapters/27-free-inversion-and-groupoidification.md"
+    },
+    {
+      "id": "chapter-28",
+      "kind": "chapter",
+      "path": "chapters/28-laxity-interchange-and-gray-direction.md"
+    },
+    {
+      "id": "chapter-29",
+      "kind": "chapter",
+      "path": "chapters/29-simplexes-from-dependent-homs.md"
+    },
+    {
+      "id": "chapter-30",
+      "kind": "chapter",
+      "path": "chapters/30-cartesian-structure-and-dependent-products.md"
+    },
+    {
+      "id": "chapter-31",
+      "kind": "chapter",
+      "path": "chapters/31-additive-abelian-and-homological-computation.md"
+    },
+    {
+      "id": "chapter-32",
+      "kind": "chapter",
+      "path": "chapters/32-lean-subsumption-and-directed-cone-spectra.md"
+    },
+    {
+      "id": "chapter-33",
+      "kind": "chapter",
+      "path": "chapters/33-finite-combinatorics-univalent-symmetry-and-torsors.md"
+    },
+    {
+      "id": "appendix-notation",
+      "kind": "appendix",
+      "path": "appendices/a-notation.md"
+    },
+    {
+      "id": "appendix-evidence",
+      "kind": "appendix",
+      "path": "appendices/b-emdash-evidence.md"
+    },
+    {
+      "id": "appendix-hott",
+      "kind": "appendix",
+      "path": "appendices/c-hott-correspondence.md"
+    },
+    {
+      "id": "appendix-glossary",
+      "kind": "appendix",
+      "path": "appendices/d-glossary-and-index.md"
+    },
+    {
+      "id": "appendix-computation",
+      "kind": "appendix",
+      "path": "appendices/e-computation-and-normalization.md"
+    },
+    {
+      "id": "appendix-status",
+      "kind": "appendix",
+      "path": "appendices/f-status-and-research.md"
+    },
+    {
+      "id": "appendix-formal-presentation",
+      "kind": "appendix",
+      "path": "appendices/g-formal-presentation.md"
+    },
+    {
+      "id": "bibliography",
+      "kind": "backmatter",
+      "path": "references/bibliography.md"
+    },
+    {
+      "id": "book-credits",
+      "kind": "backmatter",
+      "path": "CREDITS.md"
+    },
+    {
+      "id": "book-license",
+      "kind": "backmatter",
+      "path": "LICENSE.md"
+    }
+  ]
+}

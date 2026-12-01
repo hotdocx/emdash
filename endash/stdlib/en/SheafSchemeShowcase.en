@@ -1,0 +1,72 @@
+-- Pillar 5b Showcase: Grothendieck Sites, Yoneda-Reindexed `Sheafify` HIT (`return`/`glue`/`silent`),
+-- Locality Theorem 20.1, Sheaf Reflector `a_J ⊣ ι`, Topos Consistency (`NC-11b`),
+-- Projective Line `P^1_R` (`Γ(P^1_R, O) ≃ R ≄ F_2[t]`), & Certified Twisting-Sheaf Cohomology!
+
+import Algebra.Geometry
+
+namespace Showcase.SheafScheme
+
+/-- Concrete Laurent Polynomial Unit Identity over `F_2`: `t * t⁻¹ ≡ 1` holds judgmentally by `rfl`! -/
+theorem f2_laurent_t_times_t_inv_eq_one :
+    Geometry.f2LaurentMul Geometry.f2LaurentT Geometry.f2LaurentTInv = Geometry.f2LaurentOne := rfl
+
+/-- Projective Line Global Regular Functions (`0` axioms):
+    For any h-set ring `(R, 0_R, isSetR)`, glued regular functions across `U_0 ∪ U_1` (`u = t⁻¹`)
+    satisfy `Γ(P^1_R, O_{P^1}) ≃ R`! -/
+@[book "Ch31.P1GlobalSections", ega "II.2.5", tag "EN_GEO01" "Global Regular Functions on P^1"]
+theorem p1_global_sections_bool_equiv :
+    Geometry.P1GlobalSections Bool false ≃ Bool :=
+  Geometry.p1_global_sections_equiv_base Bool false Geometry.bool_is_set
+
+/-- Projective Line vs. Affine Line Separation (`0` axioms):
+    `Γ(P^1_{F_2}, O_{P^1}) ≃ Γ(A^1_{F_2}, O_{A^1})` is refuted (`→ Empty`)! -/
+theorem p1_separated_from_affine_line_f2 :
+    (Geometry.P1GlobalSections Bool false ≃ F2Poly.Carrier) → Empty :=
+  Geometry.p1_not_affine_line_f2
+
+/-- LCF-Certified Čech Cohomology of `O_{P^1}(-2)` over `F_2` (`5 × 4` matrix of rank `4`,
+    so `dim H^0(P^1, O(-2)) = 0` and `dim H^1(P^1, O(-2)) = 5 - 4 = 1`, spanned by `[t⁻¹]`!): -/
+theorem cech_p1_om2_snf_cert_f2 :
+    F2Field.SnfCert 5 4 Geometry.P1_Om2_d0_F2 Geometry.P1_Om2_D_F2 := by
+  cas_cech_p1
+
+/-- LCF-Certified Čech Cohomology of `O_{P^1}(0)` over `F_2` (`3 × 4` matrix of rank `3`,
+    Serre-dual to `O(-2)`: `dim H^0(P^1, O(0)) = 4 - 3 = 1` and `dim H^1(P^1, O(0)) = 0`!): -/
+theorem cech_p1_o0_snf_cert_f2 :
+    F2Field.SnfCert 3 4 Geometry.P1_O0_d0_F2 Geometry.P1_O0_D_F2 := by
+  cas_cech_p1
+
+/-- LCF-Certified Čech Cohomology of `O_{P^1}(+2)` over `F_2` (`5 × 8` matrix of rank `5`,
+    Riemann–Roch `dim H^0(P^1, O(2)) = 8 - 5 = 3 = 2 + 1`, `dim H^1(P^1, O(2)) = 0`!): -/
+theorem cech_p1_o2_snf_cert_f2 :
+    F2Field.SnfCert 5 8 Geometry.P1_O2_d0_F2 Geometry.P1_O2_D_F2 := by
+  cas_cech_p1
+
+/-- LCF-Certified Čech Cohomology of `O_{P^1}(-2)` over `Q` (`5 × 4` matrix of rank `4`,
+    certifying `H^1(P^1_Q, O(-2)) ≃ Q · [t⁻¹] ≠ 0` inside the trusted kernel with `0` axioms!): -/
+theorem cech_p1_om2_snf_cert_q :
+    RatRing.SnfCert 5 4 Geometry.P1_Om2_d0_Q Geometry.P1_Om2_D_Q := by
+  cas_cech_p1
+
+#check @Sheaf.pullback_sieve_id
+#check @Sheaf.pullback_sieve_comp
+#check @Sheaf.sheafify_locality_pointwise
+#check @Sheaf.sheafify_is_sheaf
+#check @Sheaf.sheafify_universal_equiv
+#check @Sheaf.sheafify_preserves_terminal
+#check @Sheaf.non_degenerate_empty_sheafify_consistent
+#check @Sheaf.degenerate_empty_cover_collapses_to_unit
+#check @Geometry.is_unit_elem_is_prop
+#check @Geometry.zariskiPrincipalSieve
+#check @Geometry.laurent_universal_swap_equiv
+#print axioms f2_laurent_t_times_t_inv_eq_one
+#print axioms p1_global_sections_bool_equiv
+#print axioms p1_separated_from_affine_line_f2
+#print axioms cech_p1_om2_snf_cert_f2
+#print axioms cech_p1_o0_snf_cert_f2
+#print axioms cech_p1_o2_snf_cert_f2
+#print axioms cech_p1_om2_snf_cert_q
+#print axioms Sheaf.sheafify_is_sheaf
+#print axioms Sheaf.sheafify_universal_equiv
+
+end Showcase.SheafScheme

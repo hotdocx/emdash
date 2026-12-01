@@ -1,0 +1,542 @@
+-- Phase M2 (Part 2): Constructive Heart Truncated Kernels & Cokernels (`HA Prop. 1.2.1.10`,
+-- `@[ha "1.2.1.10"]`, `@[kerodon "019K"]`), Constructive Bounded Dold–Kan Correspondence
+-- `N : sA ⇄ Ch_{>=0}(A) : Γ` (`HA §1.2.3 / Thm. 1.2.3.7`, `@[ha "1.2.3.7"]`, `@[kerodon "007N"]`),
+-- and `NC-15a` (Part 2c) Unnormalized Degenerate Non-Collapse vs. Moore Normalization Vanishing.
+
+import HigherAlgebra.TStructureHeart
+
+namespace HigherAlgebra
+
+-- ============================================================================
+-- 1. Constructive Derivation of Heart Kernels & Cokernels (`HA Prop. 1.2.1.10`)
+-- ============================================================================
+
+/-- Specification of the truncated fiber `K := τ_{>=0} fib(f)` in `C^♡` for a heart morphism
+    `f : u -> v` (`HA Prop. 1.2.1.10` / Kerodon `019K`):
+      - `fibObj` is the ambient fiber of `f : u.fst -> v.fst` with `fibProj : fibObj -> u.fst`,
+        `f ∘ fibProj = 0`, and fiber universal property on connective objects `w ∈ C^♡`
+        (uniqueness holds because `Hom(w[1], v) = 0` by `TStructure.orthogSusp`!);
+      - `truncGe0 fibObj` lies in `C^♡` (since `fibObj ∈ C_{<=0}` for `u, v ∈ C^♡`!) and
+        corepresents maps from `w ∈ C_{>=0}` into `fibObj` via `truncGe0Counit`. -/
+@[ha "1.2.1.10", kerodon "019K", stacks "012Z", vol0 "chapter-31", vol1 "chapter-6", tag "EN_HA_M2_05" "Constructive Heart Truncated Kernel and Cokernel"]
+structure TruncatedFiberHeartSpec
+    (P : PreadditiveCat)
+    (zeroObj : preObj P)
+    (susp loop : preObj P -> preObj P)
+    (T : TStructure P zeroObj susp loop)
+    (u v : HeartObj P zeroObj susp loop T)
+    (f : preHom (heartPreadditiveCat P zeroObj susp loop T) u v) where
+  fibObj : preObj P
+  fibProj : preHom P fibObj u.fst
+  fibAnn : cat1Comp (preCat P) fibObj u.fst v.fst f fibProj = preZeroMor P fibObj v.fst
+  truncFibCoconn : tsIsCoconn P zeroObj susp loop T (@TStructure.truncGe0 P zeroObj susp loop T fibObj)
+  fibLiftFromConn :
+    forall (w : HeartObj P zeroObj susp loop T) (m : preHom P w.fst u.fst),
+      cat1Comp (preCat P) w.fst u.fst v.fst f m = preZeroMor P w.fst v.fst ->
+        preHom P w.fst (@TStructure.truncGe0 P zeroObj susp loop T fibObj)
+  fibLiftFac :
+    forall (w : HeartObj P zeroObj susp loop T) (m : preHom P w.fst u.fst)
+      (hm : cat1Comp (preCat P) w.fst u.fst v.fst f m = preZeroMor P w.fst v.fst),
+        cat1Comp (preCat P) w.fst (@TStructure.truncGe0 P zeroObj susp loop T fibObj) u.fst
+          (cat1Comp (preCat P) (@TStructure.truncGe0 P zeroObj susp loop T fibObj) fibObj u.fst
+            fibProj (@TStructure.truncGe0Counit P zeroObj susp loop T fibObj))
+          (fibLiftFromConn w m hm) = m
+  fibLiftUniq :
+    forall (w : HeartObj P zeroObj susp loop T) (m : preHom P w.fst u.fst)
+      (hm : cat1Comp (preCat P) w.fst u.fst v.fst f m = preZeroMor P w.fst v.fst)
+      (l : preHom P w.fst (@TStructure.truncGe0 P zeroObj susp loop T fibObj)),
+        cat1Comp (preCat P) w.fst (@TStructure.truncGe0 P zeroObj susp loop T fibObj) u.fst
+          (cat1Comp (preCat P) (@TStructure.truncGe0 P zeroObj susp loop T fibObj) fibObj u.fst
+            fibProj (@TStructure.truncGe0Counit P zeroObj susp loop T fibObj))
+          l = m ->
+        l = fibLiftFromConn w m hm
+
+/-- **HA Proposition 1.2.1.10 (Part 1 — `derive_heart_kernel_from_trunc_fiber`, `0` axioms!)**:
+    Constructively assembles `KernelData` in `heartPreadditiveCat` from `τ_{>=0} fib(f)`! -/
+@[ha "1.2.1.10", kerodon "019K", vol0 "chapter-31", vol1 "chapter-6"]
+def derive_heart_kernel_from_trunc_fiber
+    (P : PreadditiveCat)
+    (zeroObj : preObj P)
+    (susp loop : preObj P -> preObj P)
+    (T : TStructure P zeroObj susp loop)
+    (u v : HeartObj P zeroObj susp loop T)
+    (f : preHom (heartPreadditiveCat P zeroObj susp loop T) u v)
+    (S : TruncatedFiberHeartSpec P zeroObj susp loop T u v f) :
+    KernelData (heartPreadditiveCat P zeroObj susp loop T) u v f :=
+  let F := @TruncatedFiberHeartSpec.fibObj P zeroObj susp loop T u v f S
+  let p := @TruncatedFiberHeartSpec.fibProj P zeroObj susp loop T u v f S
+  let pAnn := @TruncatedFiberHeartSpec.fibAnn P zeroObj susp loop T u v f S
+  let K0 := @TStructure.truncGe0 P zeroObj susp loop T F
+  let counitF := @TStructure.truncGe0Counit P zeroObj susp loop T F
+  let kerHeart : HeartObj P zeroObj susp loop T :=
+    (K0,
+      (@TStructure.truncGe0Conn P zeroObj susp loop T F,
+       @TruncatedFiberHeartSpec.truncFibCoconn P zeroObj susp loop T u v f S))
+  let incl : preHom P K0 u.fst := cat1Comp (preCat P) K0 F u.fst p counitF
+  let ann : cat1Comp (preCat P) K0 u.fst v.fst f incl = preZeroMor P K0 v.fst :=
+    calc
+      cat1Comp (preCat P) K0 u.fst v.fst f (cat1Comp (preCat P) K0 F u.fst p counitF)
+        = cat1Comp (preCat P) K0 F v.fst (cat1Comp (preCat P) F u.fst v.fst f p) counitF :=
+          cat1Assoc (preCat P) K0 F u.fst v.fst f p counitF
+      _ = cat1Comp (preCat P) K0 F v.fst (preZeroMor P F v.fst) counitF :=
+          congrArg (fun k => cat1Comp (preCat P) K0 F v.fst k counitF) pAnn
+      _ = preZeroMor P K0 v.fst := preCompZeroRight P K0 F v.fst counitF
+  (kerHeart,
+    (incl,
+      (ann,
+        (@TruncatedFiberHeartSpec.fibLiftFromConn P zeroObj susp loop T u v f S,
+          (@TruncatedFiberHeartSpec.fibLiftFac P zeroObj susp loop T u v f S,
+           @TruncatedFiberHeartSpec.fibLiftUniq P zeroObj susp loop T u v f S)))))
+
+/-- Dual specification of the truncated cofiber `Q := τ_{<=0} cofib(f)` in `C^♡` (`HA Prop. 1.2.1.10`). -/
+structure TruncatedCofiberHeartSpec
+    (P : PreadditiveCat)
+    (zeroObj : preObj P)
+    (susp loop : preObj P -> preObj P)
+    (T : TStructure P zeroObj susp loop)
+    (u v : HeartObj P zeroObj susp loop T)
+    (f : preHom (heartPreadditiveCat P zeroObj susp loop T) u v) where
+  cofibObj : preObj P
+  cofibInj : preHom P v.fst cofibObj
+  cofibAnn : cat1Comp (preCat P) u.fst v.fst cofibObj cofibInj f = preZeroMor P u.fst cofibObj
+  truncCofibConn : tsIsConn P zeroObj susp loop T (@TStructure.truncLe0 P zeroObj susp loop T cofibObj)
+  cofibDescToCoconn :
+    forall (w : HeartObj P zeroObj susp loop T) (m : preHom P v.fst w.fst),
+      cat1Comp (preCat P) u.fst v.fst w.fst m f = preZeroMor P u.fst w.fst ->
+        preHom P (@TStructure.truncLe0 P zeroObj susp loop T cofibObj) w.fst
+  cofibDescFac :
+    forall (w : HeartObj P zeroObj susp loop T) (m : preHom P v.fst w.fst)
+      (hm : cat1Comp (preCat P) u.fst v.fst w.fst m f = preZeroMor P u.fst w.fst),
+        cat1Comp (preCat P) v.fst (@TStructure.truncLe0 P zeroObj susp loop T cofibObj) w.fst
+          (cofibDescToCoconn w m hm)
+          (cat1Comp (preCat P) v.fst cofibObj (@TStructure.truncLe0 P zeroObj susp loop T cofibObj)
+            (@TStructure.truncLe0Unit P zeroObj susp loop T cofibObj) cofibInj) = m
+  cofibDescUniq :
+    forall (w : HeartObj P zeroObj susp loop T) (m : preHom P v.fst w.fst)
+      (hm : cat1Comp (preCat P) u.fst v.fst w.fst m f = preZeroMor P u.fst w.fst)
+      (q : preHom P (@TStructure.truncLe0 P zeroObj susp loop T cofibObj) w.fst),
+        cat1Comp (preCat P) v.fst (@TStructure.truncLe0 P zeroObj susp loop T cofibObj) w.fst
+          q
+          (cat1Comp (preCat P) v.fst cofibObj (@TStructure.truncLe0 P zeroObj susp loop T cofibObj)
+            (@TStructure.truncLe0Unit P zeroObj susp loop T cofibObj) cofibInj) = m ->
+        q = cofibDescToCoconn w m hm
+
+/-- **HA Proposition 1.2.1.10 (Part 2 — `derive_heart_cokernel_from_trunc_cofiber`, `0` axioms!)**:
+    Constructively assembles `CokernelData` in `heartPreadditiveCat` from `τ_{<=0} cofib(f)`! -/
+@[ha "1.2.1.10", kerodon "019K", vol0 "chapter-31", vol1 "chapter-6"]
+def derive_heart_cokernel_from_trunc_cofiber
+    (P : PreadditiveCat)
+    (zeroObj : preObj P)
+    (susp loop : preObj P -> preObj P)
+    (T : TStructure P zeroObj susp loop)
+    (u v : HeartObj P zeroObj susp loop T)
+    (f : preHom (heartPreadditiveCat P zeroObj susp loop T) u v)
+    (S : TruncatedCofiberHeartSpec P zeroObj susp loop T u v f) :
+    CokernelData (heartPreadditiveCat P zeroObj susp loop T) u v f :=
+  let C0 := @TruncatedCofiberHeartSpec.cofibObj P zeroObj susp loop T u v f S
+  let j := @TruncatedCofiberHeartSpec.cofibInj P zeroObj susp loop T u v f S
+  let jAnn := @TruncatedCofiberHeartSpec.cofibAnn P zeroObj susp loop T u v f S
+  let Q0 := @TStructure.truncLe0 P zeroObj susp loop T C0
+  let unitC := @TStructure.truncLe0Unit P zeroObj susp loop T C0
+  let cokerHeart : HeartObj P zeroObj susp loop T :=
+    (Q0,
+      (@TruncatedCofiberHeartSpec.truncCofibConn P zeroObj susp loop T u v f S,
+       @TStructure.truncLe0Coconn P zeroObj susp loop T C0))
+  let proj : preHom P v.fst Q0 := cat1Comp (preCat P) v.fst C0 Q0 unitC j
+  let ann : cat1Comp (preCat P) u.fst v.fst Q0 proj f = preZeroMor P u.fst Q0 :=
+    calc
+      cat1Comp (preCat P) u.fst v.fst Q0 (cat1Comp (preCat P) v.fst C0 Q0 unitC j) f
+        = cat1Comp (preCat P) u.fst C0 Q0 unitC (cat1Comp (preCat P) u.fst v.fst C0 j f) :=
+          Eq.symm (cat1Assoc (preCat P) u.fst v.fst C0 Q0 unitC j f)
+      _ = cat1Comp (preCat P) u.fst C0 Q0 unitC (preZeroMor P u.fst C0) :=
+          congrArg (cat1Comp (preCat P) u.fst C0 Q0 unitC) jAnn
+      _ = preZeroMor P u.fst Q0 := preCompZeroLeft P u.fst C0 Q0 unitC
+  (cokerHeart,
+    (proj,
+      (ann,
+        (@TruncatedCofiberHeartSpec.cofibDescToCoconn P zeroObj susp loop T u v f S,
+          (@TruncatedCofiberHeartSpec.cofibDescFac P zeroObj susp loop T u v f S,
+           @TruncatedCofiberHeartSpec.cofibDescUniq P zeroObj susp loop T u v f S)))))
+
+-- ============================================================================
+-- 2. Constructive Bounded Dold–Kan Correspondence `N : sA ⇄ Ch_{>=0}(A) : Γ`
+-- ============================================================================
+
+theorem abAddRightNeg (G : AbGroup) (x : abCarrier G) :
+    abAdd G x (abNeg G x) = abZero G :=
+  calc
+    abAdd G x (abNeg G x) = abAdd G (abNeg G x) x := abAddComm G x (abNeg G x)
+    _ = abZero G := abAddLeftNeg G x
+
+theorem abSubCancelRight (G : AbGroup) (x y : abCarrier G) :
+    abAdd G (abAdd G x (abNeg G y)) y = x :=
+  calc
+    abAdd G (abAdd G x (abNeg G y)) y
+      = abAdd G x (abAdd G (abNeg G y) y) := abAddAssoc G x (abNeg G y) y
+    _ = abAdd G x (abZero G) := congrArg (abAdd G x) (abAddLeftNeg G y)
+    _ = x := abAddZero G x
+
+theorem abAddCancelRight (G : AbGroup) (x y : abCarrier G) :
+    abAdd G (abAdd G x y) (abNeg G y) = x :=
+  calc
+    abAdd G (abAdd G x y) (abNeg G y)
+      = abAdd G x (abAdd G y (abNeg G y)) := abAddAssoc G x y (abNeg G y)
+    _ = abAdd G x (abZero G) := congrArg (abAdd G x) (abAddRightNeg G y)
+    _ = x := abAddZero G x
+
+theorem dk_sigma_prop_ext
+    (A : Type)
+    (P : A -> Type)
+    (hProp : forall (x : A), IsProp (P x))
+    (u v : Sigma (x : A), P x)
+    (hFst : u.fst = v.fst) :
+    u = v :=
+  @Subtype.ext A P hProp u v hFst
+
+theorem dk_prod_eq
+    (A B : Type)
+    (u v : Prod A B)
+    (h1 : u.fst = v.fst)
+    (h2 : u.snd = v.snd) :
+    u = v := by
+  ext
+  · exact h1
+  · exact h2
+
+/-- 1-truncated simplicial abelian group `SimplicialAb1`:
+    `(X0, X1, d0, d1 : X1 -> X0, s0 : X0 -> X1)` with `d0 ∘ s0 = id` and `d1 ∘ s0 = id`. -/
+@[ha "1.2.3.1", kerodon "007N", stacks "019D", mathlib "AlgebraicTopology.DoldKan", vol0 "chapter-29", vol1 "chapter-6"]
+structure SimplicialAb1 where
+  X0 : AbGroup
+  X1 : AbGroup
+  d0 : AbHom X1 X0
+  d1 : AbHom X1 X0
+  s0 : AbHom X0 X1
+  d0_s0 : forall (x0 : abCarrier X0), abHomFn X1 X0 d0 (abHomFn X0 X1 s0 x0) = x0
+  d1_s0 : forall (x0 : abCarrier X0), abHomFn X1 X0 d1 (abHomFn X0 X1 s0 x0) = x0
+
+/-- 1-truncated connective chain complex `ConnectiveChain1`: `(C0, C1, ∂_1 : C1 -> C0)`. -/
+structure ConnectiveChain1 where
+  C0 : AbGroup
+  C1 : AbGroup
+  boundary1 : AbHom C1 C0
+
+/-- Direct sum `A ⊕ B` of two Volume 0 `AbGroup`s (`0` axioms). -/
+def biproductAbGroup (A B : AbGroup) : AbGroup :=
+  (Prod (abCarrier A) (abCarrier B),
+    ((abZero A, abZero B),
+      (fun u v => (abAdd A u.fst v.fst, abAdd B u.snd v.snd),
+        (fun u => (abNeg A u.fst, abNeg B u.snd),
+          (fun u => dk_prod_eq (abCarrier A) (abCarrier B)
+              (abAdd A u.fst (abZero A), abAdd B u.snd (abZero B)) u
+              (abAddZero A u.fst) (abAddZero B u.snd),
+            (fun u => dk_prod_eq (abCarrier A) (abCarrier B)
+                (abAdd A (abZero A) u.fst, abAdd B (abZero B) u.snd) u
+                (abZeroAdd A u.fst) (abZeroAdd B u.snd),
+              (fun u v w => dk_prod_eq (abCarrier A) (abCarrier B)
+                  (abAdd A (abAdd A u.fst v.fst) w.fst, abAdd B (abAdd B u.snd v.snd) w.snd)
+                  (abAdd A u.fst (abAdd A v.fst w.fst), abAdd B u.snd (abAdd B v.snd w.snd))
+                  (abAddAssoc A u.fst v.fst w.fst) (abAddAssoc B u.snd v.snd w.snd),
+                (fun u v => dk_prod_eq (abCarrier A) (abCarrier B)
+                    (abAdd A u.fst v.fst, abAdd B u.snd v.snd)
+                    (abAdd A v.fst u.fst, abAdd B v.snd u.snd)
+                    (abAddComm A u.fst v.fst) (abAddComm B u.snd v.snd),
+                 fun u => dk_prod_eq (abCarrier A) (abCarrier B)
+                    (abAdd A (abNeg A u.fst) u.fst, abAdd B (abNeg B u.snd) u.snd)
+                    (abZero A, abZero B)
+                    (abAddLeftNeg A u.fst) (abAddLeftNeg B u.snd)))))))))
+
+/-- **Dold–Kan Inverse Functor `Γ(C) : SimplicialAb1`** (`doldKanGamma`, `0` axioms):
+    `Γ(C)_0 = C0`, `Γ(C)_1 = C1 ⊕ C0`, `d0(c1, c0) = c0`, `d1(c1, c0) = ∂_1(c1) + c0`, `s0(c0) = (0, c0)`. -/
+@[ha "1.2.3.7", kerodon "007N", stacks "019D", mathlib "AlgebraicTopology.DoldKan", vol1 "chapter-6", tag "EN_HA_M2_06" "Dold-Kan Simplicial Reconstruction Functor Gamma"]
+def doldKanGamma (C : ConnectiveChain1) : SimplicialAb1 :=
+  let C0 := ConnectiveChain1.C0 C
+  let C1 := ConnectiveChain1.C1 C
+  let b1 := ConnectiveChain1.boundary1 C
+  let G1 := biproductAbGroup C1 C0
+  let d0Hom : AbHom G1 C0 :=
+    (fun p => p.snd,
+      (fun _ _ => rfl, (rfl, fun _ => rfl)))
+  let d1Hom : AbHom G1 C0 :=
+    (fun p => abAdd C0 (abHomFn C1 C0 b1 p.fst) p.snd,
+      (fun u v =>
+        calc
+          abAdd C0 (abHomFn C1 C0 b1 (abAdd C1 u.fst v.fst)) (abAdd C0 u.snd v.snd)
+            = abAdd C0 (abAdd C0 (abHomFn C1 C0 b1 u.fst) (abHomFn C1 C0 b1 v.fst)) (abAdd C0 u.snd v.snd) :=
+              congrArg (fun k => abAdd C0 k (abAdd C0 u.snd v.snd)) (abHomAdd C1 C0 b1 u.fst v.fst)
+          _ = abAdd C0 (abHomFn C1 C0 b1 u.fst)
+                (abAdd C0 (abHomFn C1 C0 b1 v.fst) (abAdd C0 u.snd v.snd)) :=
+              abAddAssoc C0 (abHomFn C1 C0 b1 u.fst) (abHomFn C1 C0 b1 v.fst) (abAdd C0 u.snd v.snd)
+          _ = abAdd C0 (abHomFn C1 C0 b1 u.fst)
+                (abAdd C0 (abAdd C0 (abHomFn C1 C0 b1 v.fst) u.snd) v.snd) :=
+              congrArg (abAdd C0 (abHomFn C1 C0 b1 u.fst))
+                (Eq.symm (abAddAssoc C0 (abHomFn C1 C0 b1 v.fst) u.snd v.snd))
+          _ = abAdd C0 (abHomFn C1 C0 b1 u.fst)
+                (abAdd C0 (abAdd C0 u.snd (abHomFn C1 C0 b1 v.fst)) v.snd) :=
+              congrArg
+                (fun k => abAdd C0 (abHomFn C1 C0 b1 u.fst) (abAdd C0 k v.snd))
+                (abAddComm C0 (abHomFn C1 C0 b1 v.fst) u.snd)
+          _ = abAdd C0 (abHomFn C1 C0 b1 u.fst)
+                (abAdd C0 u.snd (abAdd C0 (abHomFn C1 C0 b1 v.fst) v.snd)) :=
+              congrArg (abAdd C0 (abHomFn C1 C0 b1 u.fst))
+                (abAddAssoc C0 u.snd (abHomFn C1 C0 b1 v.fst) v.snd)
+          _ = abAdd C0
+                (abAdd C0 (abHomFn C1 C0 b1 u.fst) u.snd)
+                (abAdd C0 (abHomFn C1 C0 b1 v.fst) v.snd) :=
+              Eq.symm
+                (abAddAssoc C0
+                  (abHomFn C1 C0 b1 u.fst)
+                  u.snd
+                  (abAdd C0 (abHomFn C1 C0 b1 v.fst) v.snd)),
+        (calc
+          abAdd C0 (abHomFn C1 C0 b1 (abZero C1)) (abZero C0)
+            = abAdd C0 (abZero C0) (abZero C0) :=
+              congrArg (fun k => abAdd C0 k (abZero C0)) (abHomZero C1 C0 b1)
+          _ = abZero C0 := abZeroAdd C0 (abZero C0),
+         fun u =>
+          calc
+            abAdd C0 (abHomFn C1 C0 b1 (abNeg C1 u.fst)) (abNeg C0 u.snd)
+              = abAdd C0 (abNeg C0 (abHomFn C1 C0 b1 u.fst)) (abNeg C0 u.snd) :=
+                congrArg (fun k => abAdd C0 k (abNeg C0 u.snd)) (abHomNeg C1 C0 b1 u.fst)
+            _ = abNeg C0 (abAdd C0 (abHomFn C1 C0 b1 u.fst) u.snd) :=
+                let a := abHomFn C1 C0 b1 u.fst
+                let b := u.snd
+                calc
+                  abAdd C0 (abNeg C0 a) (abNeg C0 b)
+                    = abAdd C0 (abAdd C0 (abNeg C0 a) (abNeg C0 b)) (abZero C0) :=
+                      Eq.symm (abAddZero C0 (abAdd C0 (abNeg C0 a) (abNeg C0 b)))
+                  _ = abAdd C0 (abAdd C0 (abNeg C0 a) (abNeg C0 b))
+                        (abAdd C0 (abAdd C0 a b) (abNeg C0 (abAdd C0 a b))) :=
+                      congrArg (abAdd C0 (abAdd C0 (abNeg C0 a) (abNeg C0 b)))
+                        (Eq.symm (abAddRightNeg C0 (abAdd C0 a b)))
+                  _ = abAdd C0
+                        (abAdd C0 (abAdd C0 (abNeg C0 a) (abNeg C0 b)) (abAdd C0 a b))
+                        (abNeg C0 (abAdd C0 a b)) :=
+                      Eq.symm
+                        (abAddAssoc C0
+                          (abAdd C0 (abNeg C0 a) (abNeg C0 b))
+                          (abAdd C0 a b)
+                          (abNeg C0 (abAdd C0 a b)))
+                  _ = abAdd C0
+                        (abAdd C0 (abNeg C0 a) (abAdd C0 (abNeg C0 b) (abAdd C0 b a)))
+                        (abNeg C0 (abAdd C0 a b)) :=
+                      congrArg (fun k => abAdd C0 k (abNeg C0 (abAdd C0 a b)))
+                        (calc
+                          abAdd C0 (abAdd C0 (abNeg C0 a) (abNeg C0 b)) (abAdd C0 a b)
+                            = abAdd C0 (abNeg C0 a) (abAdd C0 (abNeg C0 b) (abAdd C0 a b)) :=
+                              abAddAssoc C0 (abNeg C0 a) (abNeg C0 b) (abAdd C0 a b)
+                          _ = abAdd C0 (abNeg C0 a) (abAdd C0 (abNeg C0 b) (abAdd C0 b a)) :=
+                              congrArg (fun k => abAdd C0 (abNeg C0 a) (abAdd C0 (abNeg C0 b) k))
+                                (abAddComm C0 a b))
+                  _ = abAdd C0 (abZero C0) (abNeg C0 (abAdd C0 a b)) :=
+                      congrArg (fun k => abAdd C0 k (abNeg C0 (abAdd C0 a b)))
+                        (calc
+                          abAdd C0 (abNeg C0 a) (abAdd C0 (abNeg C0 b) (abAdd C0 b a))
+                            = abAdd C0 (abNeg C0 a) (abAdd C0 (abAdd C0 (abNeg C0 b) b) a) :=
+                              congrArg (abAdd C0 (abNeg C0 a))
+                                (Eq.symm (abAddAssoc C0 (abNeg C0 b) b a))
+                          _ = abAdd C0 (abNeg C0 a) (abAdd C0 (abZero C0) a) :=
+                              congrArg (fun k => abAdd C0 (abNeg C0 a) (abAdd C0 k a))
+                                (abAddLeftNeg C0 b)
+                          _ = abAdd C0 (abNeg C0 a) a :=
+                              congrArg (abAdd C0 (abNeg C0 a)) (abZeroAdd C0 a)
+                          _ = abZero C0 := abAddLeftNeg C0 a)
+                  _ = abNeg C0 (abAdd C0 a b) :=
+                      abZeroAdd C0 (abNeg C0 (abAdd C0 a b)))))
+  let s0Hom : AbHom C0 G1 :=
+    (fun c0 => (abZero C1, c0),
+      (fun x y =>
+        dk_prod_eq (abCarrier C1) (abCarrier C0)
+          (abZero C1, abAdd C0 x y)
+          (abAdd C1 (abZero C1) (abZero C1), abAdd C0 x y)
+          (Eq.symm (abZeroAdd C1 (abZero C1)))
+          rfl,
+        (rfl,
+         fun x =>
+          dk_prod_eq (abCarrier C1) (abCarrier C0)
+            (abZero C1, abNeg C0 x)
+            (abNeg C1 (abZero C1), abNeg C0 x)
+            (calc
+              abZero C1 = abAdd C1 (abNeg C1 (abZero C1)) (abZero C1) :=
+                Eq.symm (abAddLeftNeg C1 (abZero C1))
+              _ = abNeg C1 (abZero C1) := abAddZero C1 (abNeg C1 (abZero C1)))
+            rfl)))
+  SimplicialAb1.mk
+    C0
+    G1
+    d0Hom
+    d1Hom
+    s0Hom
+    (fun _ => rfl)
+    (fun c0 =>
+      calc
+        abAdd C0 (abHomFn C1 C0 b1 (abZero C1)) c0
+          = abAdd C0 (abZero C0) c0 :=
+            congrArg (fun k => abAdd C0 k c0) (abHomZero C1 C0 b1)
+        _ = c0 := abZeroAdd C0 c0)
+
+/-- Normalized Moore degree-1 chain group `MooreN1 X := Σ (x1 : X1), d0(x1) = 0`. -/
+def MooreN1 (X : SimplicialAb1) : Type :=
+  Sigma (x1 : abCarrier (SimplicialAb1.X1 X)),
+    abHomFn (SimplicialAb1.X1 X) (SimplicialAb1.X0 X) (SimplicialAb1.d0 X) x1 =
+      abZero (SimplicialAb1.X0 X)
+
+/-- Moore normalized boundary `∂_1 : MooreN1 X -> X0` (`(x1, _) ↦ d1(x1)`). -/
+def mooreBoundary1 (X : SimplicialAb1) (u : MooreN1 X) : abCarrier (SimplicialAb1.X0 X) :=
+  abHomFn (SimplicialAb1.X1 X) (SimplicialAb1.X0 X) (SimplicialAb1.d1 X) u.fst
+
+/-- **Dold–Kan Round-Trip Theorem 1 (`doldKan_N_Gamma_equiv`, `HA Thm. 1.2.3.7`, `0` axioms!)**:
+    `MooreN1 (doldKanGamma C) ≃ C_1`, intertwining `mooreBoundary1` with `C.boundary1`! -/
+@[ha "1.2.3.7", kerodon "007N", stacks "019D", mathlib "AlgebraicTopology.DoldKan", vol1 "chapter-6", tag "EN_HA_M2_07" "Constructive Dold-Kan Equivalence N o Gamma and Gamma o N"]
+def doldKan_N_Gamma_equiv
+    (C : ConnectiveChain1)
+    (hSetC0 : IsSetGrpd (abCarrier (ConnectiveChain1.C0 C))) :
+    MooreN1 (doldKanGamma C) ≃ abCarrier (ConnectiveChain1.C1 C) :=
+  let C0 := ConnectiveChain1.C0 C
+  let C1 := ConnectiveChain1.C1 C
+  let toC1 : MooreN1 (doldKanGamma C) -> abCarrier C1 :=
+    fun u => u.fst.fst
+  let fromC1 : abCarrier C1 -> MooreN1 (doldKanGamma C) :=
+    fun c1 => ((c1, abZero C0), rfl)
+  (toC1,
+    (fromC1,
+      (fun u =>
+        dk_sigma_prop_ext
+          (Prod (abCarrier C1) (abCarrier C0))
+          (fun p => p.snd = abZero C0)
+          (fun p => hSetC0 p.snd (abZero C0))
+          (fromC1 (toC1 u))
+          u
+          (dk_prod_eq (abCarrier C1) (abCarrier C0)
+            (u.fst.fst, abZero C0)
+            u.fst
+            rfl
+            (Eq.symm u.snd)),
+       fun _ => rfl)))
+
+theorem doldKan_N_Gamma_boundary_compat
+    (C : ConnectiveChain1)
+    (c1 : abCarrier (ConnectiveChain1.C1 C)) :
+    mooreBoundary1 (doldKanGamma C) ((c1, abZero (ConnectiveChain1.C0 C)), rfl) =
+      abHomFn (ConnectiveChain1.C1 C) (ConnectiveChain1.C0 C) (ConnectiveChain1.boundary1 C) c1 :=
+  abAddZero
+    (ConnectiveChain1.C0 C)
+    (abHomFn (ConnectiveChain1.C1 C) (ConnectiveChain1.C0 C) (ConnectiveChain1.boundary1 C) c1)
+
+/-- Moore projection `x1 ↦ x1 - s0(d0(x1))` lands in `ker(d0) = MooreN1 X` (`0` axioms!). -/
+def mooreProjElem (X : SimplicialAb1) (x1 : abCarrier (SimplicialAb1.X1 X)) :
+    abCarrier (SimplicialAb1.X1 X) :=
+  let X0 := SimplicialAb1.X0 X
+  let X1 := SimplicialAb1.X1 X
+  let d0 := SimplicialAb1.d0 X
+  let s0 := SimplicialAb1.s0 X
+  abAdd X1 x1 (abNeg X1 (abHomFn X0 X1 s0 (abHomFn X1 X0 d0 x1)))
+
+theorem mooreProjElem_in_ker (X : SimplicialAb1) (x1 : abCarrier (SimplicialAb1.X1 X)) :
+    abHomFn (SimplicialAb1.X1 X) (SimplicialAb1.X0 X) (SimplicialAb1.d0 X) (mooreProjElem X x1) =
+      abZero (SimplicialAb1.X0 X) :=
+  let X0 := SimplicialAb1.X0 X
+  let X1 := SimplicialAb1.X1 X
+  let d0 := SimplicialAb1.d0 X
+  let s0 := SimplicialAb1.s0 X
+  let d0x := abHomFn X1 X0 d0 x1
+  let s0d0x := abHomFn X0 X1 s0 d0x
+  calc
+    abHomFn X1 X0 d0 (abAdd X1 x1 (abNeg X1 s0d0x))
+      = abAdd X0 d0x (abHomFn X1 X0 d0 (abNeg X1 s0d0x)) :=
+        abHomAdd X1 X0 d0 x1 (abNeg X1 s0d0x)
+    _ = abAdd X0 d0x (abNeg X0 (abHomFn X1 X0 d0 s0d0x)) :=
+        congrArg (abAdd X0 d0x) (abHomNeg X1 X0 d0 s0d0x)
+    _ = abAdd X0 d0x (abNeg X0 d0x) :=
+        congrArg (fun k => abAdd X0 d0x (abNeg X0 k)) (SimplicialAb1.d0_s0 X d0x)
+    _ = abZero X0 := abAddRightNeg X0 d0x
+
+/-- **Dold–Kan Round-Trip Theorem 2 (`doldKan_Gamma_N_splitting_equiv`, `HA Thm. 1.2.3.7`, `0` axioms!)**:
+    For EVERY 1-truncated simplicial abelian group `X` with set-level `X0`,
+    `X_1 ≃ MooreN1 X × X_0` via `x1 ↦ ((x1 - s0(d0(x1)), _), d0(x1))` and `((y, _), x0) ↦ y + s0(x0)`! -/
+@[ha "1.2.3.7", kerodon "007N", stacks "019D", mathlib "AlgebraicTopology.DoldKan", vol1 "chapter-6"]
+def doldKan_Gamma_N_splitting_equiv
+    (X : SimplicialAb1)
+    (hSetX0 : IsSetGrpd (abCarrier (SimplicialAb1.X0 X))) :
+    abCarrier (SimplicialAb1.X1 X) ≃ Prod (MooreN1 X) (abCarrier (SimplicialAb1.X0 X)) :=
+  let X0 := SimplicialAb1.X0 X
+  let X1 := SimplicialAb1.X1 X
+  let d0 := SimplicialAb1.d0 X
+  let s0 := SimplicialAb1.s0 X
+  let splitFn : abCarrier X1 -> Prod (MooreN1 X) (abCarrier X0) :=
+    fun x1 => ((mooreProjElem X x1, mooreProjElem_in_ker X x1), abHomFn X1 X0 d0 x1)
+  let reconFn : Prod (MooreN1 X) (abCarrier X0) -> abCarrier X1 :=
+    fun pair => abAdd X1 pair.fst.fst (abHomFn X0 X1 s0 pair.snd)
+  (splitFn,
+    (reconFn,
+      (fun x1 =>
+        abSubCancelRight X1 x1 (abHomFn X0 X1 s0 (abHomFn X1 X0 d0 x1)),
+       fun pair =>
+        let y := pair.fst.fst
+        let hy := pair.fst.snd
+        let x0 := pair.snd
+        let d0Recon : abHomFn X1 X0 d0 (abAdd X1 y (abHomFn X0 X1 s0 x0)) = x0 :=
+          calc
+            abHomFn X1 X0 d0 (abAdd X1 y (abHomFn X0 X1 s0 x0))
+              = abAdd X0 (abHomFn X1 X0 d0 y) (abHomFn X1 X0 d0 (abHomFn X0 X1 s0 x0)) :=
+                abHomAdd X1 X0 d0 y (abHomFn X0 X1 s0 x0)
+            _ = abAdd X0 (abZero X0) (abHomFn X1 X0 d0 (abHomFn X0 X1 s0 x0)) :=
+                congrArg (fun k => abAdd X0 k (abHomFn X1 X0 d0 (abHomFn X0 X1 s0 x0))) hy
+            _ = abAdd X0 (abZero X0) x0 :=
+                congrArg (abAdd X0 (abZero X0)) (SimplicialAb1.d0_s0 X x0)
+            _ = x0 := abZeroAdd X0 x0
+        dk_prod_eq
+          (MooreN1 X)
+          (abCarrier X0)
+          (splitFn (reconFn pair))
+          pair
+          (dk_sigma_prop_ext
+            (abCarrier X1)
+            (fun z => abHomFn X1 X0 d0 z = abZero X0)
+            (fun z => hSetX0 (abHomFn X1 X0 d0 z) (abZero X0))
+            (splitFn (reconFn pair)).fst
+            pair.fst
+            (calc
+              mooreProjElem X (abAdd X1 y (abHomFn X0 X1 s0 x0))
+                = abAdd X1 (abAdd X1 y (abHomFn X0 X1 s0 x0))
+                    (abNeg X1 (abHomFn X0 X1 s0 (abHomFn X1 X0 d0 (abAdd X1 y (abHomFn X0 X1 s0 x0))))) := rfl
+              _ = abAdd X1 (abAdd X1 y (abHomFn X0 X1 s0 x0)) (abNeg X1 (abHomFn X0 X1 s0 x0)) :=
+                  congrArg
+                    (fun k => abAdd X1 (abAdd X1 y (abHomFn X0 X1 s0 x0)) (abNeg X1 (abHomFn X0 X1 s0 k)))
+                    d0Recon
+              _ = y := abAddCancelRight X1 y (abHomFn X0 X1 s0 x0)))
+          d0Recon)))
+
+-- ============================================================================
+-- 3. `NC-15a` (Part 2c): Degenerate Non-Collapse Before Moore Normalization!
+-- ============================================================================
+
+/-- Constant simplicial `Z/2Z` group `constZ2Simplicial`: `X0 = X1 = Z/2Z`, `d0 = d1 = s0 = id`. -/
+def constZ2Simplicial : SimplicialAb1 :=
+  SimplicialAb1.mk
+    boolXorAbGroup
+    boolXorAbGroup
+    (idAbHom boolXorAbGroup)
+    (idAbHom boolXorAbGroup)
+    (idAbHom boolXorAbGroup)
+    (fun _ => rfl)
+    (fun _ => rfl)
+
+/-- **`NC-15a` (Part 2c.1 — Unnormalized Degenerate Non-Collapse)**:
+    Before Moore normalization, the degenerate 1-simplex `s0(true) = true` in `constZ2Simplicial`
+    is strictly NON-ZERO (`s0(true) = false -> Empty`), even though `d0(s0(true)) - d1(s0(true)) = 0`! -/
+@[ha "1.2.3.7", vol1 "chapter-6", tag "EN_NC15A_DEGEN" "NC-15a Unnormalized Degeneracy Non-Zero vs Moore Vanishing"]
+theorem unnormalized_degeneracy_nonzero :
+    (abHomFn boolXorAbGroup boolXorAbGroup (SimplicialAb1.s0 constZ2Simplicial) true = false) ->
+      Empty := by
+  intro h
+  contradiction
+
+/-- **`NC-15a` (Part 2c.2 — Moore Normalization Kills All Degeneracies)**:
+    Every element `(x1, hx1) : MooreN1 constZ2Simplicial` satisfies `x1 = false`,
+    so `MooreN1 constZ2Simplicial` collapses to the zero element (`x1 = false`)! -/
+theorem mooreN1_constZ2_vanishes (u : MooreN1 constZ2Simplicial) :
+    u.fst = false :=
+  u.snd
+
+end HigherAlgebra

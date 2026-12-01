@@ -1,0 +1,983 @@
+/-
+  Phase W5 (Part 1 — Volume II Chapter 13 Core):
+  2-Typical Joyal `δ`-Rings (`φ(x) = x^2 + 2 δ(x)`), Initial `Z` `δ`-Ring Instance,
+  Length-2 Witt Vectors `W_2(R)` (Ghost Homomorphism, Teichmüller `[r]`, Verschiebung `V`,
+  Frobenius `F`, & Characteristic Lifting `W_2(F_2) ≅ Z/4Z`), and Étale Artin–Schreier
+  (`x^2 - x`) / Kummer (`u ↦ u^n`) Torsor Kernels
+  (`stdlib/en/AlgebraicGeometry/WittDeltaEtale.en`, `0` Axioms, `0 LOC` TCB Delta).
+-/
+
+import AlgebraicGeometry.LambdaRingsGRR
+
+namespace AlgebraicGeometry
+
+open HigherAlgebra
+
+-- ============================================================================
+-- 1. 2-Typical Joyal `δ`-Rings & Associated Frobenius Lift `φ(x) = x^2 + 2 δ(x)`
+--    (`@[stacks "01Z0"]`, Bhatt–Scholze *Prisms* §2, `0` Axioms)
+-- ============================================================================
+
+/-- 2-typical Joyal `δ`-ring structure (`δ(x + y) = δ(x) + δ(y) - x y`, `0` division by `2`!). -/
+@[stacks "01Z0", vol2 "chapter-13", tag "EN_AG_W5_01" "Joyal 2-Typical Delta-Rings and Canonical Integer Delta Structure"]
+structure DeltaRing2Typical1 (R : CommRing1) where
+  delta : crCar R -> crCar R
+  deltaZero : delta (crZero R) = crZero R
+  deltaOne : delta (crOne R) = crZero R
+  deltaAdd :
+    forall (x y : crCar R),
+      delta (crAdd R x y) =
+        crAdd R (crAdd R (delta x) (delta y)) (crNeg R (crMul R x y))
+
+def ringDouble (R : CommRing1) (x : crCar R) : crCar R :=
+  crAdd R x x
+
+/-- Frobenius lift `φ(x) := x^2 + 2 δ(x)` associated to a 2-typical `δ`-ring `(R, δ)`. -/
+def deltaFrob (R : CommRing1) (D : DeltaRing2Typical1 R) (x : crCar R) : crCar R :=
+  crAdd R (crMul R x x) (ringDouble R (@DeltaRing2Typical1.delta R D x))
+
+theorem deltaFrob_zero (R : CommRing1) (D : DeltaRing2Typical1 R) :
+    deltaFrob R D (crZero R) = crZero R :=
+  calc
+    crAdd R (crMul R (crZero R) (crZero R)) (ringDouble R (@DeltaRing2Typical1.delta R D (crZero R)))
+      = crAdd R (crZero R) (ringDouble R (crZero R)) :=
+        congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst (ringDouble R p.snd))
+          (alg_prod_eq (crCar R) (crCar R)
+            (crMul R (crZero R) (crZero R), @DeltaRing2Typical1.delta R D (crZero R))
+            (crZero R, crZero R)
+            (ring_zeroMul R (crZero R))
+            (@DeltaRing2Typical1.deltaZero R D))
+    _ = crAdd R (crZero R) (crZero R) :=
+        congrArg (crAdd R (crZero R)) (AssocRing1.zeroAdd (crRing R) (crZero R))
+    _ = crZero R := AssocRing1.zeroAdd (crRing R) (crZero R)
+
+theorem deltaFrob_one (R : CommRing1) (D : DeltaRing2Typical1 R) :
+    deltaFrob R D (crOne R) = crOne R :=
+  calc
+    crAdd R (crMul R (crOne R) (crOne R)) (ringDouble R (@DeltaRing2Typical1.delta R D (crOne R)))
+      = crAdd R (crOne R) (ringDouble R (crZero R)) :=
+        congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst (ringDouble R p.snd))
+          (alg_prod_eq (crCar R) (crCar R)
+            (crMul R (crOne R) (crOne R), @DeltaRing2Typical1.delta R D (crOne R))
+            (crOne R, crZero R)
+            (AssocRing1.oneMul (crRing R) (crOne R))
+            (@DeltaRing2Typical1.deltaOne R D))
+    _ = crAdd R (crOne R) (crZero R) :=
+        congrArg (crAdd R (crOne R)) (AssocRing1.zeroAdd (crRing R) (crZero R))
+    _ = crOne R := AssocRing1.addZero (crRing R) (crOne R)
+
+theorem w5_ring_sq_expand (R : CommRing1) (x y : crCar R) :
+    crMul R (crAdd R x y) (crAdd R x y) =
+      crAdd R (crAdd R (crMul R x x) (crMul R y y)) (ringDouble R (crMul R x y)) :=
+  calc
+    crMul R (crAdd R x y) (crAdd R x y)
+      = crAdd R (crMul R x (crAdd R x y)) (crMul R y (crAdd R x y)) :=
+        AssocRing1.rightDistrib (crRing R) x y (crAdd R x y)
+    _ = crAdd R
+          (crAdd R (crMul R x x) (crMul R x y))
+          (crAdd R (crMul R y x) (crMul R y y)) :=
+        congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+          (alg_prod_eq (crCar R) (crCar R)
+            (crMul R x (crAdd R x y), crMul R y (crAdd R x y))
+            (crAdd R (crMul R x x) (crMul R x y), crAdd R (crMul R y x) (crMul R y y))
+            (AssocRing1.leftDistrib (crRing R) x x y)
+            (AssocRing1.leftDistrib (crRing R) y x y))
+    _ = crAdd R
+          (crAdd R (crMul R x x) (crMul R x y))
+          (crAdd R (crMul R x y) (crMul R y y)) :=
+        congrArg (fun (u : crCar R) => crAdd R (crAdd R (crMul R x x) (crMul R x y)) (crAdd R u (crMul R y y)))
+          (CommRing1.mulComm R y x)
+    _ = crAdd R
+          (crAdd R (crMul R x x) (crMul R x y))
+          (crAdd R (crMul R y y) (crMul R x y)) :=
+        congrArg (crAdd R (crAdd R (crMul R x x) (crMul R x y)))
+          (AssocRing1.addComm (crRing R) (crMul R x y) (crMul R y y))
+    _ = crAdd R (crAdd R (crMul R x x) (crMul R y y)) (ringDouble R (crMul R x y)) :=
+        rmod_middle_four R (regularRMod1 R)
+          (crMul R x x) (crMul R x y) (crMul R y y) (crMul R x y)
+
+theorem w5_ring_double_add (R : CommRing1) (a b : crCar R) :
+    ringDouble R (crAdd R a b) = crAdd R (ringDouble R a) (ringDouble R b) :=
+  rmod_middle_four R (regularRMod1 R) a b a b
+
+theorem w5_ring_double_neg (R : CommRing1) (a : crCar R) :
+    ringDouble R (crNeg R a) = crNeg R (ringDouble R a) :=
+  Eq.symm (ring_neg_add_distrib R a a)
+
+/-- **`φ(x + y) = φ(x) + φ(y)` Over ANY `CommRing1 R` (`deltaFrob_add`, `0` axioms!)**! -/
+theorem deltaFrob_add (R : CommRing1) (D : DeltaRing2Typical1 R) (x y : crCar R) :
+    deltaFrob R D (crAdd R x y) = crAdd R (deltaFrob R D x) (deltaFrob R D y) :=
+  calc
+    crAdd R (crMul R (crAdd R x y) (crAdd R x y))
+        (ringDouble R (@DeltaRing2Typical1.delta R D (crAdd R x y)))
+      = crAdd R
+          (crAdd R (crAdd R (crMul R x x) (crMul R y y)) (ringDouble R (crMul R x y)))
+          (crAdd R
+            (crAdd R (ringDouble R (@DeltaRing2Typical1.delta R D x))
+                     (ringDouble R (@DeltaRing2Typical1.delta R D y)))
+            (crNeg R (ringDouble R (crMul R x y)))) :=
+        congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+          (alg_prod_eq (crCar R) (crCar R)
+            (crMul R (crAdd R x y) (crAdd R x y),
+             ringDouble R (@DeltaRing2Typical1.delta R D (crAdd R x y)))
+            (crAdd R (crAdd R (crMul R x x) (crMul R y y)) (ringDouble R (crMul R x y)),
+             crAdd R
+               (crAdd R (ringDouble R (@DeltaRing2Typical1.delta R D x))
+                        (ringDouble R (@DeltaRing2Typical1.delta R D y)))
+               (crNeg R (ringDouble R (crMul R x y))))
+            (w5_ring_sq_expand R x y)
+            (calc
+              ringDouble R (@DeltaRing2Typical1.delta R D (crAdd R x y))
+                = ringDouble R
+                    (crAdd R (crAdd R (@DeltaRing2Typical1.delta R D x) (@DeltaRing2Typical1.delta R D y))
+                             (crNeg R (crMul R x y))) :=
+                  congrArg (ringDouble R) (@DeltaRing2Typical1.deltaAdd R D x y)
+              _ = crAdd R
+                    (ringDouble R (crAdd R (@DeltaRing2Typical1.delta R D x) (@DeltaRing2Typical1.delta R D y)))
+                    (ringDouble R (crNeg R (crMul R x y))) :=
+                  w5_ring_double_add R
+                    (crAdd R (@DeltaRing2Typical1.delta R D x) (@DeltaRing2Typical1.delta R D y))
+                    (crNeg R (crMul R x y))
+              _ = crAdd R
+                    (crAdd R (ringDouble R (@DeltaRing2Typical1.delta R D x))
+                             (ringDouble R (@DeltaRing2Typical1.delta R D y)))
+                    (crNeg R (ringDouble R (crMul R x y))) :=
+                  congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+                    (alg_prod_eq (crCar R) (crCar R)
+                      (ringDouble R (crAdd R (@DeltaRing2Typical1.delta R D x) (@DeltaRing2Typical1.delta R D y)),
+                       ringDouble R (crNeg R (crMul R x y)))
+                      (crAdd R (ringDouble R (@DeltaRing2Typical1.delta R D x))
+                               (ringDouble R (@DeltaRing2Typical1.delta R D y)),
+                       crNeg R (ringDouble R (crMul R x y)))
+                      (w5_ring_double_add R (@DeltaRing2Typical1.delta R D x) (@DeltaRing2Typical1.delta R D y))
+                      (w5_ring_double_neg R (crMul R x y)))))
+    _ = crAdd R
+          (crAdd R
+            (crAdd R (crMul R x x) (crMul R y y))
+            (crAdd R (ringDouble R (@DeltaRing2Typical1.delta R D x))
+                     (ringDouble R (@DeltaRing2Typical1.delta R D y))))
+          (crAdd R (ringDouble R (crMul R x y)) (crNeg R (ringDouble R (crMul R x y)))) :=
+        rmod_middle_four R (regularRMod1 R)
+          (crAdd R (crMul R x x) (crMul R y y))
+          (ringDouble R (crMul R x y))
+          (crAdd R (ringDouble R (@DeltaRing2Typical1.delta R D x))
+                   (ringDouble R (@DeltaRing2Typical1.delta R D y)))
+          (crNeg R (ringDouble R (crMul R x y)))
+    _ = crAdd R
+          (crAdd R (crMul R x x) (crMul R y y))
+          (crAdd R (ringDouble R (@DeltaRing2Typical1.delta R D x))
+                   (ringDouble R (@DeltaRing2Typical1.delta R D y))) :=
+        calc
+          crAdd R
+              (crAdd R
+                (crAdd R (crMul R x x) (crMul R y y))
+                (crAdd R (ringDouble R (@DeltaRing2Typical1.delta R D x))
+                         (ringDouble R (@DeltaRing2Typical1.delta R D y))))
+              (crAdd R (ringDouble R (crMul R x y)) (crNeg R (ringDouble R (crMul R x y))))
+            = crAdd R
+                (crAdd R
+                  (crAdd R (crMul R x x) (crMul R y y))
+                  (crAdd R (ringDouble R (@DeltaRing2Typical1.delta R D x))
+                           (ringDouble R (@DeltaRing2Typical1.delta R D y))))
+                (crZero R) :=
+              congrArg
+                (crAdd R
+                  (crAdd R
+                    (crAdd R (crMul R x x) (crMul R y y))
+                    (crAdd R (ringDouble R (@DeltaRing2Typical1.delta R D x))
+                             (ringDouble R (@DeltaRing2Typical1.delta R D y)))))
+                (ring_add_right_neg R (ringDouble R (crMul R x y)))
+          _ = crAdd R
+                (crAdd R (crMul R x x) (crMul R y y))
+                (crAdd R (ringDouble R (@DeltaRing2Typical1.delta R D x))
+                         (ringDouble R (@DeltaRing2Typical1.delta R D y))) :=
+              AssocRing1.addZero (crRing R)
+                (crAdd R
+                  (crAdd R (crMul R x x) (crMul R y y))
+                  (crAdd R (ringDouble R (@DeltaRing2Typical1.delta R D x))
+                           (ringDouble R (@DeltaRing2Typical1.delta R D y))))
+    _ = crAdd R (deltaFrob R D x) (deltaFrob R D y) :=
+        rmod_middle_four R (regularRMod1 R)
+          (crMul R x x)
+          (crMul R y y)
+          (ringDouble R (@DeltaRing2Typical1.delta R D x))
+          (ringDouble R (@DeltaRing2Typical1.delta R D y))
+
+/-- **Initial `δ`-Ring Instance on `Z` (`intDeltaRing2Typical`, `δ_Z(z) = -binom(z, 2)`, `0` axioms!)**! -/
+def intDelta2 (z : Int) : Int :=
+  Int.neg (intBinom2 z)
+
+theorem intDelta2_add (x y : Int) :
+    intDelta2 (f3IntAdd x y) =
+      f3IntAdd (f3IntAdd (intDelta2 x) (intDelta2 y)) (Int.neg (f3IntMul x y)) :=
+  calc
+    Int.neg (intBinom2 (f3IntAdd x y))
+      = Int.neg (f3IntAdd (f3IntAdd (intBinom2 x) (f3IntMul x y)) (intBinom2 y)) :=
+        congrArg Int.neg (intBinom2_add x y)
+    _ = f3IntAdd (Int.neg (f3IntAdd (intBinom2 x) (f3IntMul x y))) (intDelta2 y) :=
+        f3IntNeg_add (f3IntAdd (intBinom2 x) (f3IntMul x y)) (intBinom2 y)
+    _ = f3IntAdd (f3IntAdd (intDelta2 x) (Int.neg (f3IntMul x y))) (intDelta2 y) :=
+        congrArg (fun (u : Int) => f3IntAdd u (intDelta2 y))
+          (f3IntNeg_add (intBinom2 x) (f3IntMul x y))
+    _ = f3IntAdd (intDelta2 x) (f3IntAdd (Int.neg (f3IntMul x y)) (intDelta2 y)) :=
+        f3IntAdd_assoc (intDelta2 x) (Int.neg (f3IntMul x y)) (intDelta2 y)
+    _ = f3IntAdd (intDelta2 x) (f3IntAdd (intDelta2 y) (Int.neg (f3IntMul x y))) :=
+        congrArg (f3IntAdd (intDelta2 x))
+          (f3IntAdd_comm (Int.neg (f3IntMul x y)) (intDelta2 y))
+    _ = f3IntAdd (f3IntAdd (intDelta2 x) (intDelta2 y)) (Int.neg (f3IntMul x y)) :=
+        Eq.symm (f3IntAdd_assoc (intDelta2 x) (intDelta2 y) (Int.neg (f3IntMul x y)))
+
+def intDeltaRing2Typical : DeltaRing2Typical1 IntCommRing1 :=
+  @DeltaRing2Typical1.mk IntCommRing1
+    intDelta2
+    rfl
+    rfl
+    intDelta2_add
+
+/-- **The Unique Frobenius Lift on `Z` Is the Identity (`intDelta2_frob_eq_id`, `0` axioms!)**:
+    `z^2 + 2 δ_Z(z) = z^2 - z(z - 1) = z` for ALL `z ∈ Z`! -/
+theorem intDelta2_frob_eq_id (z : Int) :
+    deltaFrob IntCommRing1 intDeltaRing2Typical z = z :=
+  calc
+    f3IntAdd (f3IntMul z z) (f3IntAdd (Int.neg (intBinom2 z)) (Int.neg (intBinom2 z)))
+      = f3IntAdd (f3IntMul z z) (Int.neg (f3IntAdd (intBinom2 z) (intBinom2 z))) :=
+        congrArg (f3IntAdd (f3IntMul z z)) (Eq.symm (f3IntNeg_add (intBinom2 z) (intBinom2 z)))
+    _ = z := congrArg (fun (p : Prod Int Int) => p.fst) (Eq.symm (chow_adams2_eq_newton (z, k0IntZero)))
+
+-- ============================================================================
+-- 2. Length-2 Witt Vectors `W_2(R)`, Ghost Homomorphisms, Teichmüller,
+--    Verschiebung, & Characteristic Lifting `W_2(F_2) ≅ Z/4Z` (`0` Axioms)
+-- ============================================================================
+
+def Witt2Carrier (R : CommRing1) : Type :=
+  Prod (crCar R) (crCar R)
+
+def witt2Zero (R : CommRing1) : Witt2Carrier R := (crZero R, crZero R)
+def witt2One (R : CommRing1) : Witt2Carrier R := (crOne R, crZero R)
+
+def witt2Add (R : CommRing1) (a b : Witt2Carrier R) : Witt2Carrier R :=
+  (crAdd R a.fst b.fst,
+   crAdd R (crAdd R a.snd b.snd) (crNeg R (crMul R a.fst b.fst)))
+
+def witt2Neg (R : CommRing1) (a : Witt2Carrier R) : Witt2Carrier R :=
+  (crNeg R a.fst,
+   crAdd R (crNeg R a.snd) (crNeg R (crMul R a.fst a.fst)))
+
+def witt2Mul (R : CommRing1) (a b : Witt2Carrier R) : Witt2Carrier R :=
+  (crMul R a.fst b.fst,
+   crAdd R
+     (crAdd R
+       (crMul R (crMul R a.fst a.fst) b.snd)
+       (crMul R (crMul R b.fst b.fst) a.snd))
+     (ringDouble R (crMul R a.snd b.snd)))
+
+def witt2Teich (R : CommRing1) (r : crCar R) : Witt2Carrier R :=
+  (r, crZero R)
+
+def witt2Verschiebung (R : CommRing1) (r : crCar R) : Witt2Carrier R :=
+  (crZero R, r)
+
+def witt2Ghost (R : CommRing1) (a : Witt2Carrier R) : Prod (crCar R) (crCar R) :=
+  (a.fst, crAdd R (crMul R a.fst a.fst) (ringDouble R a.snd))
+
+@[sga "4.5.Cycle.2", stacks "01Z0", vol2 "chapter-13", tag "EN_AG_W5_02" "Length-2 Witt Vectors Ghost Homomorphism and Teichmuller/Verschiebung Identities"]
+theorem witt2_ghost_add (R : CommRing1) (a b : Witt2Carrier R) :
+    witt2Ghost R (witt2Add R a b) =
+      (crAdd R (witt2Ghost R a).fst (witt2Ghost R b).fst,
+       crAdd R (witt2Ghost R a).snd (witt2Ghost R b).snd) :=
+  alg_prod_eq (crCar R) (crCar R)
+    (witt2Ghost R (witt2Add R a b))
+    (crAdd R a.fst b.fst,
+     crAdd R (crAdd R (crMul R a.fst a.fst) (ringDouble R a.snd))
+             (crAdd R (crMul R b.fst b.fst) (ringDouble R b.snd)))
+    rfl
+    (calc
+      crAdd R (crMul R (crAdd R a.fst b.fst) (crAdd R a.fst b.fst))
+          (ringDouble R (crAdd R (crAdd R a.snd b.snd) (crNeg R (crMul R a.fst b.fst))))
+        = crAdd R
+            (crAdd R (crAdd R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                     (ringDouble R (crMul R a.fst b.fst)))
+            (crAdd R
+              (crAdd R (ringDouble R a.snd) (ringDouble R b.snd))
+              (crNeg R (ringDouble R (crMul R a.fst b.fst)))) :=
+          congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crMul R (crAdd R a.fst b.fst) (crAdd R a.fst b.fst),
+               ringDouble R (crAdd R (crAdd R a.snd b.snd) (crNeg R (crMul R a.fst b.fst))))
+              (crAdd R (crAdd R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                       (ringDouble R (crMul R a.fst b.fst)),
+               crAdd R (crAdd R (ringDouble R a.snd) (ringDouble R b.snd))
+                       (crNeg R (ringDouble R (crMul R a.fst b.fst))))
+              (w5_ring_sq_expand R a.fst b.fst)
+              (calc
+                ringDouble R (crAdd R (crAdd R a.snd b.snd) (crNeg R (crMul R a.fst b.fst)))
+                  = crAdd R (ringDouble R (crAdd R a.snd b.snd))
+                            (ringDouble R (crNeg R (crMul R a.fst b.fst))) :=
+                    w5_ring_double_add R (crAdd R a.snd b.snd) (crNeg R (crMul R a.fst b.fst))
+                _ = crAdd R (crAdd R (ringDouble R a.snd) (ringDouble R b.snd))
+                            (crNeg R (ringDouble R (crMul R a.fst b.fst))) :=
+                    congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+                      (alg_prod_eq (crCar R) (crCar R)
+                        (ringDouble R (crAdd R a.snd b.snd), ringDouble R (crNeg R (crMul R a.fst b.fst)))
+                        (crAdd R (ringDouble R a.snd) (ringDouble R b.snd),
+                         crNeg R (ringDouble R (crMul R a.fst b.fst)))
+                        (w5_ring_double_add R a.snd b.snd)
+                        (w5_ring_double_neg R (crMul R a.fst b.fst)))))
+      _ = crAdd R
+            (crAdd R (crAdd R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                     (crAdd R (ringDouble R a.snd) (ringDouble R b.snd)))
+            (crAdd R (ringDouble R (crMul R a.fst b.fst))
+                     (crNeg R (ringDouble R (crMul R a.fst b.fst)))) :=
+          rmod_middle_four R (regularRMod1 R)
+            (crAdd R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+            (ringDouble R (crMul R a.fst b.fst))
+            (crAdd R (ringDouble R a.snd) (ringDouble R b.snd))
+            (crNeg R (ringDouble R (crMul R a.fst b.fst)))
+      _ = crAdd R (crAdd R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                  (crAdd R (ringDouble R a.snd) (ringDouble R b.snd)) :=
+          calc
+            crAdd R
+                (crAdd R (crAdd R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                         (crAdd R (ringDouble R a.snd) (ringDouble R b.snd)))
+                (crAdd R (ringDouble R (crMul R a.fst b.fst))
+                         (crNeg R (ringDouble R (crMul R a.fst b.fst))))
+              = crAdd R
+                  (crAdd R (crAdd R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                           (crAdd R (ringDouble R a.snd) (ringDouble R b.snd)))
+                  (crZero R) :=
+                congrArg
+                  (crAdd R (crAdd R (crAdd R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                                    (crAdd R (ringDouble R a.snd) (ringDouble R b.snd))))
+                  (ring_add_right_neg R (ringDouble R (crMul R a.fst b.fst)))
+            _ = crAdd R (crAdd R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                        (crAdd R (ringDouble R a.snd) (ringDouble R b.snd)) :=
+                AssocRing1.addZero (crRing R)
+                  (crAdd R (crAdd R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                           (crAdd R (ringDouble R a.snd) (ringDouble R b.snd)))
+      _ = crAdd R (crAdd R (crMul R a.fst a.fst) (ringDouble R a.snd))
+                  (crAdd R (crMul R b.fst b.fst) (ringDouble R b.snd)) :=
+          rmod_middle_four R (regularRMod1 R)
+            (crMul R a.fst a.fst) (crMul R b.fst b.fst)
+            (ringDouble R a.snd) (ringDouble R b.snd))
+
+theorem w5_mul_sq (R : CommRing1) (x y : crCar R) :
+    crMul R (crMul R x y) (crMul R x y) = crMul R (crMul R x x) (crMul R y y) :=
+  calc
+    crMul R (crMul R x y) (crMul R x y)
+      = crMul R x (crMul R y (crMul R x y)) := AssocRing1.mulAssoc (crRing R) x y (crMul R x y)
+    _ = crMul R x (crMul R (crMul R y x) y) :=
+        congrArg (crMul R x) (Eq.symm (AssocRing1.mulAssoc (crRing R) y x y))
+    _ = crMul R x (crMul R (crMul R x y) y) :=
+        congrArg (fun (u : crCar R) => crMul R x (crMul R u y)) (CommRing1.mulComm R y x)
+    _ = crMul R x (crMul R x (crMul R y y)) :=
+        congrArg (crMul R x) (AssocRing1.mulAssoc (crRing R) x y y)
+    _ = crMul R (crMul R x x) (crMul R y y) :=
+        Eq.symm (AssocRing1.mulAssoc (crRing R) x x (crMul R y y))
+
+theorem w5_mul_double_right (R : CommRing1) (x y : crCar R) :
+    crMul R x (ringDouble R y) = ringDouble R (crMul R x y) :=
+  AssocRing1.leftDistrib (crRing R) x y y
+
+theorem w5_mul_double_left (R : CommRing1) (x y : crCar R) :
+    crMul R (ringDouble R x) y = ringDouble R (crMul R x y) :=
+  AssocRing1.rightDistrib (crRing R) x x y
+
+/-- **Ghost Multiplication Homomorphism (`witt2_ghost_mul`, `@[stacks "01Z0"]`, `0` axioms!)**:
+    `w(a *_W b) = w(a) · w(b)` componentwise in `R × R` for EVERY `CommRing1 R`! -/
+theorem witt2_ghost_mul (R : CommRing1) (a b : Witt2Carrier R) :
+    witt2Ghost R (witt2Mul R a b) =
+      (crMul R (witt2Ghost R a).fst (witt2Ghost R b).fst,
+       crMul R (witt2Ghost R a).snd (witt2Ghost R b).snd) :=
+  alg_prod_eq (crCar R) (crCar R)
+    (witt2Ghost R (witt2Mul R a b))
+    (crMul R a.fst b.fst,
+     crMul R (crAdd R (crMul R a.fst a.fst) (ringDouble R a.snd))
+             (crAdd R (crMul R b.fst b.fst) (ringDouble R b.snd)))
+    rfl
+    (calc
+      crAdd R (crMul R (crMul R a.fst b.fst) (crMul R a.fst b.fst))
+          (ringDouble R
+            (crAdd R
+              (crAdd R (crMul R (crMul R a.fst a.fst) b.snd)
+                       (crMul R (crMul R b.fst b.fst) a.snd))
+              (ringDouble R (crMul R a.snd b.snd))))
+        = crAdd R
+            (crMul R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+            (crAdd R
+              (crAdd R (ringDouble R (crMul R (crMul R a.fst a.fst) b.snd))
+                       (ringDouble R (crMul R (crMul R b.fst b.fst) a.snd)))
+              (ringDouble R (ringDouble R (crMul R a.snd b.snd)))) :=
+          congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crMul R (crMul R a.fst b.fst) (crMul R a.fst b.fst),
+               ringDouble R
+                 (crAdd R
+                   (crAdd R (crMul R (crMul R a.fst a.fst) b.snd)
+                            (crMul R (crMul R b.fst b.fst) a.snd))
+                   (ringDouble R (crMul R a.snd b.snd))))
+              (crMul R (crMul R a.fst a.fst) (crMul R b.fst b.fst),
+               crAdd R
+                 (crAdd R (ringDouble R (crMul R (crMul R a.fst a.fst) b.snd))
+                          (ringDouble R (crMul R (crMul R b.fst b.fst) a.snd)))
+                 (ringDouble R (ringDouble R (crMul R a.snd b.snd))))
+              (w5_mul_sq R a.fst b.fst)
+              (calc
+                ringDouble R
+                    (crAdd R
+                      (crAdd R (crMul R (crMul R a.fst a.fst) b.snd)
+                               (crMul R (crMul R b.fst b.fst) a.snd))
+                      (ringDouble R (crMul R a.snd b.snd)))
+                  = crAdd R
+                      (ringDouble R
+                        (crAdd R (crMul R (crMul R a.fst a.fst) b.snd)
+                                 (crMul R (crMul R b.fst b.fst) a.snd)))
+                      (ringDouble R (ringDouble R (crMul R a.snd b.snd))) :=
+                    w5_ring_double_add R
+                      (crAdd R (crMul R (crMul R a.fst a.fst) b.snd)
+                               (crMul R (crMul R b.fst b.fst) a.snd))
+                      (ringDouble R (crMul R a.snd b.snd))
+                _ = crAdd R
+                      (crAdd R (ringDouble R (crMul R (crMul R a.fst a.fst) b.snd))
+                               (ringDouble R (crMul R (crMul R b.fst b.fst) a.snd)))
+                      (ringDouble R (ringDouble R (crMul R a.snd b.snd))) :=
+                    congrArg
+                      (fun (u : crCar R) => crAdd R u (ringDouble R (ringDouble R (crMul R a.snd b.snd))))
+                      (w5_ring_double_add R
+                        (crMul R (crMul R a.fst a.fst) b.snd)
+                        (crMul R (crMul R b.fst b.fst) a.snd))))
+      _ = crAdd R
+            (crAdd R (crMul R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                     (ringDouble R (crMul R (crMul R a.fst a.fst) b.snd)))
+            (crAdd R (ringDouble R (crMul R (crMul R b.fst b.fst) a.snd))
+                     (ringDouble R (ringDouble R (crMul R a.snd b.snd)))) :=
+          calc
+            crAdd R
+                (crMul R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                (crAdd R
+                  (crAdd R (ringDouble R (crMul R (crMul R a.fst a.fst) b.snd))
+                           (ringDouble R (crMul R (crMul R b.fst b.fst) a.snd)))
+                  (ringDouble R (ringDouble R (crMul R a.snd b.snd))))
+              = crAdd R
+                  (crMul R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                  (crAdd R
+                    (ringDouble R (crMul R (crMul R a.fst a.fst) b.snd))
+                    (crAdd R (ringDouble R (crMul R (crMul R b.fst b.fst) a.snd))
+                             (ringDouble R (ringDouble R (crMul R a.snd b.snd))))) :=
+                congrArg (crAdd R (crMul R (crMul R a.fst a.fst) (crMul R b.fst b.fst)))
+                  (AssocRing1.addAssoc (crRing R)
+                    (ringDouble R (crMul R (crMul R a.fst a.fst) b.snd))
+                    (ringDouble R (crMul R (crMul R b.fst b.fst) a.snd))
+                    (ringDouble R (ringDouble R (crMul R a.snd b.snd))))
+            _ = crAdd R
+                  (crAdd R (crMul R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                           (ringDouble R (crMul R (crMul R a.fst a.fst) b.snd)))
+                  (crAdd R (ringDouble R (crMul R (crMul R b.fst b.fst) a.snd))
+                           (ringDouble R (ringDouble R (crMul R a.snd b.snd)))) :=
+                Eq.symm
+                  (AssocRing1.addAssoc (crRing R)
+                    (crMul R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                    (ringDouble R (crMul R (crMul R a.fst a.fst) b.snd))
+                    (crAdd R (ringDouble R (crMul R (crMul R b.fst b.fst) a.snd))
+                             (ringDouble R (ringDouble R (crMul R a.snd b.snd)))))
+      _ = crAdd R
+            (crMul R (crMul R a.fst a.fst) (crAdd R (crMul R b.fst b.fst) (ringDouble R b.snd)))
+            (crMul R (ringDouble R a.snd) (crAdd R (crMul R b.fst b.fst) (ringDouble R b.snd))) :=
+          congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crAdd R (crMul R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                       (ringDouble R (crMul R (crMul R a.fst a.fst) b.snd)),
+               crAdd R (ringDouble R (crMul R (crMul R b.fst b.fst) a.snd))
+                       (ringDouble R (ringDouble R (crMul R a.snd b.snd))))
+              (crMul R (crMul R a.fst a.fst) (crAdd R (crMul R b.fst b.fst) (ringDouble R b.snd)),
+               crMul R (ringDouble R a.snd) (crAdd R (crMul R b.fst b.fst) (ringDouble R b.snd)))
+              (Eq.symm
+                (calc
+                  crMul R (crMul R a.fst a.fst) (crAdd R (crMul R b.fst b.fst) (ringDouble R b.snd))
+                    = crAdd R
+                        (crMul R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                        (crMul R (crMul R a.fst a.fst) (ringDouble R b.snd)) :=
+                      AssocRing1.leftDistrib (crRing R) (crMul R a.fst a.fst) (crMul R b.fst b.fst) (ringDouble R b.snd)
+                  _ = crAdd R
+                        (crMul R (crMul R a.fst a.fst) (crMul R b.fst b.fst))
+                        (ringDouble R (crMul R (crMul R a.fst a.fst) b.snd)) :=
+                      congrArg (crAdd R (crMul R (crMul R a.fst a.fst) (crMul R b.fst b.fst)))
+                        (w5_mul_double_right R (crMul R a.fst a.fst) b.snd)))
+              (Eq.symm
+                (calc
+                  crMul R (ringDouble R a.snd) (crAdd R (crMul R b.fst b.fst) (ringDouble R b.snd))
+                    = crAdd R
+                        (crMul R (ringDouble R a.snd) (crMul R b.fst b.fst))
+                        (crMul R (ringDouble R a.snd) (ringDouble R b.snd)) :=
+                      AssocRing1.leftDistrib (crRing R) (ringDouble R a.snd) (crMul R b.fst b.fst) (ringDouble R b.snd)
+                  _ = crAdd R
+                        (ringDouble R (crMul R (crMul R b.fst b.fst) a.snd))
+                        (ringDouble R (ringDouble R (crMul R a.snd b.snd))) :=
+                      congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+                        (alg_prod_eq (crCar R) (crCar R)
+                          (crMul R (ringDouble R a.snd) (crMul R b.fst b.fst),
+                           crMul R (ringDouble R a.snd) (ringDouble R b.snd))
+                          (ringDouble R (crMul R (crMul R b.fst b.fst) a.snd),
+                           ringDouble R (ringDouble R (crMul R a.snd b.snd)))
+                          (calc
+                            crMul R (ringDouble R a.snd) (crMul R b.fst b.fst)
+                              = ringDouble R (crMul R a.snd (crMul R b.fst b.fst)) :=
+                                w5_mul_double_left R a.snd (crMul R b.fst b.fst)
+                            _ = ringDouble R (crMul R (crMul R b.fst b.fst) a.snd) :=
+                                congrArg (ringDouble R) (CommRing1.mulComm R a.snd (crMul R b.fst b.fst)))
+                          (calc
+                            crMul R (ringDouble R a.snd) (ringDouble R b.snd)
+                              = ringDouble R (crMul R a.snd (ringDouble R b.snd)) :=
+                                w5_mul_double_left R a.snd (ringDouble R b.snd)
+                            _ = ringDouble R (ringDouble R (crMul R a.snd b.snd)) :=
+                                congrArg (ringDouble R) (w5_mul_double_right R a.snd b.snd))))))
+      _ = crMul R (crAdd R (crMul R a.fst a.fst) (ringDouble R a.snd))
+                  (crAdd R (crMul R b.fst b.fst) (ringDouble R b.snd)) :=
+          Eq.symm
+            (AssocRing1.rightDistrib (crRing R)
+              (crMul R a.fst a.fst)
+              (ringDouble R a.snd)
+              (crAdd R (crMul R b.fst b.fst) (ringDouble R b.snd))))
+
+theorem witt2Teich_mul (R : CommRing1) (r s : crCar R) :
+    witt2Mul R (witt2Teich R r) (witt2Teich R s) = witt2Teich R (crMul R r s) :=
+  alg_prod_eq (crCar R) (crCar R)
+    (witt2Mul R (witt2Teich R r) (witt2Teich R s))
+    (crMul R r s, crZero R)
+    rfl
+    (calc
+      crAdd R
+          (crAdd R (crMul R (crMul R r r) (crZero R)) (crMul R (crMul R s s) (crZero R)))
+          (ringDouble R (crMul R (crZero R) (crZero R)))
+        = crAdd R (crAdd R (crZero R) (crZero R)) (ringDouble R (crZero R)) :=
+          congrArg
+            (fun (p : Prod (Prod (crCar R) (crCar R)) (crCar R)) =>
+              crAdd R (crAdd R p.fst.fst p.fst.snd) (ringDouble R p.snd))
+            (alg_prod_eq (Prod (crCar R) (crCar R)) (crCar R)
+              ((crMul R (crMul R r r) (crZero R), crMul R (crMul R s s) (crZero R)),
+               crMul R (crZero R) (crZero R))
+              ((crZero R, crZero R), crZero R)
+              (alg_prod_eq (crCar R) (crCar R)
+                (crMul R (crMul R r r) (crZero R), crMul R (crMul R s s) (crZero R))
+                (crZero R, crZero R)
+                (ring_mulZero (crRing R) (crMul R r r))
+                (ring_mulZero (crRing R) (crMul R s s)))
+              (ring_zeroMul R (crZero R)))
+      _ = crAdd R (crZero R) (crZero R) :=
+          congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crAdd R (crZero R) (crZero R), ringDouble R (crZero R))
+              (crZero R, crZero R)
+              (AssocRing1.zeroAdd (crRing R) (crZero R))
+              (AssocRing1.zeroAdd (crRing R) (crZero R)))
+      _ = crZero R := AssocRing1.zeroAdd (crRing R) (crZero R))
+
+theorem witt2Verschiebung_add (R : CommRing1) (r s : crCar R) :
+    witt2Add R (witt2Verschiebung R r) (witt2Verschiebung R s) =
+      witt2Verschiebung R (crAdd R r s) :=
+  alg_prod_eq (crCar R) (crCar R)
+    (crAdd R (crZero R) (crZero R),
+     crAdd R (crAdd R r s) (crNeg R (crMul R (crZero R) (crZero R))))
+    (crZero R, crAdd R r s)
+    (AssocRing1.zeroAdd (crRing R) (crZero R))
+    (calc
+      crAdd R (crAdd R r s) (crNeg R (crMul R (crZero R) (crZero R)))
+        = crAdd R (crAdd R r s) (crNeg R (crZero R)) :=
+          congrArg (fun (u : crCar R) => crAdd R (crAdd R r s) (crNeg R u))
+            (ring_zeroMul R (crZero R))
+      _ = crAdd R (crAdd R r s) (crZero R) :=
+          congrArg (crAdd R (crAdd R r s)) (ring_neg_zero R)
+      _ = crAdd R r s := AssocRing1.addZero (crRing R) (crAdd R r s))
+
+-- ============================================================================
+-- 3. Characteristic Lifting `W_2(F_2) ≅ Z/4Z` (`Witt2F2CommRing1`, `0` Axioms)
+-- ============================================================================
+
+def Witt2F2 : Type := Prod Bool Bool
+
+def witt2F2Add (a b : Witt2F2) : Witt2F2 :=
+  (m4Xor a.fst b.fst,
+   m4Xor (m4Xor a.snd b.snd) (Bool.and a.fst b.fst))
+
+def witt2F2Neg (a : Witt2F2) : Witt2F2 :=
+  (a.fst,
+   m4Xor a.snd (Bool.and a.fst a.fst))
+
+def witt2F2Mul (a b : Witt2F2) : Witt2F2 :=
+  (Bool.and a.fst b.fst,
+   m4Xor (Bool.and a.fst b.snd) (Bool.and b.fst a.snd))
+
+theorem w5_forall_bool (P : Bool -> Type) (hf : P false) (ht : P true) (b : Bool) : P b := by
+  cases b with
+  | false => exact hf
+  | true => exact ht
+
+theorem w5_forall_witt2
+    (P : Witt2F2 -> Type)
+    (h00 : P (false, false))
+    (h01 : P (false, true))
+    (h10 : P (true, false))
+    (h11 : P (true, true))
+    (u : Witt2F2) :
+    P u :=
+  w5_forall_bool
+    (fun (b0 : Bool) => forall (b1 : Bool), P (b0, b1))
+    (w5_forall_bool (fun (b1 : Bool) => P (false, b1)) h00 h01)
+    (w5_forall_bool (fun (b1 : Bool) => P (true, b1)) h10 h11)
+    u.fst
+    u.snd
+
+def w5BoolEq (x y : Bool) : Bool :=
+  Bool.not (m4Xor x y)
+
+theorem w5_bool_eq_of_boolEq (x y : Bool) :
+    w5BoolEq x y = true -> x = y := by
+  cases x with
+  | false =>
+    cases y with
+    | false => exact fun _ => rfl
+    | true =>
+      intro h
+      contradiction
+  | true =>
+    cases y with
+    | false =>
+      intro h
+      contradiction
+    | true => exact fun _ => rfl
+
+def w5Witt2EqBool (u v : Witt2F2) : Bool :=
+  Bool.and (w5BoolEq u.fst v.fst) (w5BoolEq u.snd v.snd)
+
+theorem w5_and_fst_true (a b : Bool) : Bool.and a b = true -> a = true := by
+  cases a with
+  | false => exact fun h => h
+  | true => exact fun _ => rfl
+
+theorem w5_and_snd_true (a b : Bool) : Bool.and a b = true -> b = true := by
+  cases a with
+  | false =>
+    intro h
+    contradiction
+  | true => exact fun h => h
+
+theorem w5_witt2_eq_of_eqBool (u v : Witt2F2) (h : w5Witt2EqBool u v = true) : u = v :=
+  alg_prod_eq Bool Bool u v
+    (w5_bool_eq_of_boolEq u.fst v.fst (w5_and_fst_true (w5BoolEq u.fst v.fst) (w5BoolEq u.snd v.snd) h))
+    (w5_bool_eq_of_boolEq u.snd v.snd (w5_and_snd_true (w5BoolEq u.fst v.fst) (w5BoolEq u.snd v.snd) h))
+
+def w5ForallWitt2Bool (pred : Witt2F2 -> Bool) : Bool :=
+  Bool.and
+    (Bool.and (pred (false, false)) (pred (false, true)))
+    (Bool.and (pred (true, false)) (pred (true, true)))
+
+theorem w5_forall_witt2_decide (pred : Witt2F2 -> Bool) (hAll : w5ForallWitt2Bool pred = true) (u : Witt2F2) :
+    pred u = true :=
+  w5_forall_witt2
+    (fun v => pred v = true)
+    (w5_and_fst_true (pred (false, false)) (pred (false, true))
+      (w5_and_fst_true (Bool.and (pred (false, false)) (pred (false, true)))
+                       (Bool.and (pred (true, false)) (pred (true, true))) hAll))
+    (w5_and_snd_true (pred (false, false)) (pred (false, true))
+      (w5_and_fst_true (Bool.and (pred (false, false)) (pred (false, true)))
+                       (Bool.and (pred (true, false)) (pred (true, true))) hAll))
+    (w5_and_fst_true (pred (true, false)) (pred (true, true))
+      (w5_and_snd_true (Bool.and (pred (false, false)) (pred (false, true)))
+                       (Bool.and (pred (true, false)) (pred (true, true))) hAll))
+    (w5_and_snd_true (pred (true, false)) (pred (true, true))
+      (w5_and_snd_true (Bool.and (pred (false, false)) (pred (false, true)))
+                       (Bool.and (pred (true, false)) (pred (true, true))) hAll))
+    u
+
+def w5ForallWitt2Bool2 (pred : Witt2F2 -> Witt2F2 -> Bool) : Bool :=
+  w5ForallWitt2Bool (fun u => w5ForallWitt2Bool (fun v => pred u v))
+
+theorem w5_forall_witt2_decide2
+    (pred : Witt2F2 -> Witt2F2 -> Bool)
+    (hAll : w5ForallWitt2Bool2 pred = true)
+    (u v : Witt2F2) :
+    pred u v = true :=
+  w5_forall_witt2_decide
+    (fun w => pred u w)
+    (w5_forall_witt2_decide (fun x => w5ForallWitt2Bool (fun w => pred x w)) hAll u)
+    v
+
+def w5ForallWitt2Bool3 (pred : Witt2F2 -> Witt2F2 -> Witt2F2 -> Bool) : Bool :=
+  w5ForallWitt2Bool (fun u => w5ForallWitt2Bool2 (fun v w => pred u v w))
+
+theorem w5_forall_witt2_decide3
+    (pred : Witt2F2 -> Witt2F2 -> Witt2F2 -> Bool)
+    (hAll : w5ForallWitt2Bool3 pred = true)
+    (u v w : Witt2F2) :
+    pred u v w = true :=
+  w5_forall_witt2_decide2
+    (fun y z => pred u y z)
+    (w5_forall_witt2_decide (fun x => w5ForallWitt2Bool2 (fun y z => pred x y z)) hAll u)
+    v w
+
+theorem witt2F2_addAssoc (a b c : Witt2F2) :
+    witt2F2Add (witt2F2Add a b) c = witt2F2Add a (witt2F2Add b c) :=
+  w5_witt2_eq_of_eqBool
+    (witt2F2Add (witt2F2Add a b) c)
+    (witt2F2Add a (witt2F2Add b c))
+    (w5_forall_witt2_decide3
+      (fun u v w => w5Witt2EqBool (witt2F2Add (witt2F2Add u v) w) (witt2F2Add u (witt2F2Add v w)))
+      rfl a b c)
+
+theorem witt2F2_addComm (a b : Witt2F2) :
+    witt2F2Add a b = witt2F2Add b a :=
+  w5_witt2_eq_of_eqBool
+    (witt2F2Add a b)
+    (witt2F2Add b a)
+    (w5_forall_witt2_decide2
+      (fun u v => w5Witt2EqBool (witt2F2Add u v) (witt2F2Add v u))
+      rfl a b)
+
+theorem witt2F2_zeroAdd (a : Witt2F2) :
+    witt2F2Add (false, false) a = a :=
+  w5_forall_witt2 (fun u => witt2F2Add (false, false) u = u) rfl rfl rfl rfl a
+
+theorem witt2F2_addZero (a : Witt2F2) :
+    witt2F2Add a (false, false) = a :=
+  w5_forall_witt2 (fun u => witt2F2Add u (false, false) = u) rfl rfl rfl rfl a
+
+theorem witt2F2_addLeftNeg (a : Witt2F2) :
+    witt2F2Add (witt2F2Neg a) a = (false, false) :=
+  w5_forall_witt2 (fun u => witt2F2Add (witt2F2Neg u) u = (false, false)) rfl rfl rfl rfl a
+
+theorem witt2F2_mulAssoc (a b c : Witt2F2) :
+    witt2F2Mul (witt2F2Mul a b) c = witt2F2Mul a (witt2F2Mul b c) :=
+  w5_witt2_eq_of_eqBool
+    (witt2F2Mul (witt2F2Mul a b) c)
+    (witt2F2Mul a (witt2F2Mul b c))
+    (w5_forall_witt2_decide3
+      (fun u v w => w5Witt2EqBool (witt2F2Mul (witt2F2Mul u v) w) (witt2F2Mul u (witt2F2Mul v w)))
+      rfl a b c)
+
+theorem witt2F2_oneMul (a : Witt2F2) :
+    witt2F2Mul (true, false) a = a :=
+  w5_forall_witt2 (fun u => witt2F2Mul (true, false) u = u) rfl rfl rfl rfl a
+
+theorem witt2F2_mulOne (a : Witt2F2) :
+    witt2F2Mul a (true, false) = a :=
+  w5_forall_witt2 (fun u => witt2F2Mul u (true, false) = u) rfl rfl rfl rfl a
+
+theorem witt2F2_leftDistrib (a b c : Witt2F2) :
+    witt2F2Mul a (witt2F2Add b c) = witt2F2Add (witt2F2Mul a b) (witt2F2Mul a c) :=
+  w5_witt2_eq_of_eqBool
+    (witt2F2Mul a (witt2F2Add b c))
+    (witt2F2Add (witt2F2Mul a b) (witt2F2Mul a c))
+    (w5_forall_witt2_decide3
+      (fun u v w => w5Witt2EqBool (witt2F2Mul u (witt2F2Add v w)) (witt2F2Add (witt2F2Mul u v) (witt2F2Mul u w)))
+      rfl a b c)
+
+theorem witt2F2_rightDistrib (a b c : Witt2F2) :
+    witt2F2Mul (witt2F2Add a b) c = witt2F2Add (witt2F2Mul a c) (witt2F2Mul b c) :=
+  w5_witt2_eq_of_eqBool
+    (witt2F2Mul (witt2F2Add a b) c)
+    (witt2F2Add (witt2F2Mul a c) (witt2F2Mul b c))
+    (w5_forall_witt2_decide3
+      (fun u v w => w5Witt2EqBool (witt2F2Mul (witt2F2Add u v) w) (witt2F2Add (witt2F2Mul u w) (witt2F2Mul v w)))
+      rfl a b c)
+
+theorem witt2F2_mulComm (a b : Witt2F2) :
+    witt2F2Mul a b = witt2F2Mul b a :=
+  w5_witt2_eq_of_eqBool
+    (witt2F2Mul a b)
+    (witt2F2Mul b a)
+    (w5_forall_witt2_decide2
+      (fun u v => w5Witt2EqBool (witt2F2Mul u v) (witt2F2Mul v u))
+      rfl a b)
+
+/-- **Commutative Ring `W_2(F_2) ≅ Z/4Z` (`Witt2F2CommRing1`, `0` axioms!)**! -/
+@[sga "4.5.Cycle.2", stacks "01Z0", vol2 "chapter-13", tag "EN_AG_W5_03" "Characteristic Lifting Isomorphism W_2(F_2) ~= Z/4Z"]
+def Witt2F2CommRing1 : CommRing1 :=
+  CommRing1.mk
+    (AssocRing1.mk
+      Witt2F2
+      (false, false)
+      (true, false)
+      witt2F2Add
+      witt2F2Neg
+      witt2F2Mul
+      witt2F2_addAssoc
+      witt2F2_addComm
+      witt2F2_zeroAdd
+      witt2F2_addZero
+      witt2F2_addLeftNeg
+      witt2F2_mulAssoc
+      witt2F2_oneMul
+      witt2F2_mulOne
+      witt2F2_leftDistrib
+      witt2F2_rightDistrib)
+    witt2F2_mulComm
+
+/-- Characteristic-2 Witt Frobenius `F(a_0, a_1) = (a_0^2, a_1^2)` on `W_2(F_2)`. -/
+def witt2F2Frob (a : Witt2F2) : Witt2F2 :=
+  (Bool.and a.fst a.fst, Bool.and a.snd a.snd)
+
+/-- **`F(V(r)) = 2 *_W [r]` (`witt2F2_FV_eq_two_teich`, `0` axioms!)**! -/
+theorem witt2F2_FV_eq_two_teich (r : Bool) :
+    witt2F2Frob (witt2Verschiebung F2CommRing1 r) =
+      witt2F2Mul (witt2F2Add (true, false) (true, false)) (witt2Teich F2CommRing1 r) :=
+  w5_forall_bool
+    (fun b =>
+      witt2F2Frob (witt2Verschiebung F2CommRing1 b) =
+        witt2F2Mul (witt2F2Add (true, false) (true, false)) (witt2Teich F2CommRing1 b))
+    rfl
+    rfl
+    r
+
+/-- Canonical `Z/4Z` reduction `natMod4ToWitt2 : Nat -> W_2(F_2)` (`n ↦ n · 1_{W_2(F_2)}`),
+    mapping `0 ↦ (0,0)`, `1 ↦ (1,0)`, `2 ↦ (0,1)`, `3 ↦ (1,1)`, `4 ↦ (0,0)`! -/
+def natMod4ToWitt2 (n : Nat) : Witt2F2 :=
+  match n with
+  | 0 => (false, false)
+  | Nat.succ k => witt2F2Add (true, false) (natMod4ToWitt2 k)
+
+theorem witt2F2_two_eq_V_one :
+    natMod4ToWitt2 2 = (false, true) := rfl
+
+theorem witt2F2_four_eq_zero :
+    natMod4ToWitt2 4 = (false, false) := rfl
+
+-- ============================================================================
+-- 4. Étale Artin–Schreier (`x^2 - x` on `F_4`) & Kummer (`u ↦ u^n`) Torsors
+--    (`@[sga "4.5.Arcata.2"]`, `@[weil "lem_fk101_etale_iff_fibres_finite_separable"]`)
+-- ============================================================================
+
+/-- Quadratic extension `F_4 := F_2[α]/(α^2 + α + 1)` (`(c_0, c_1) ↔ c_0 + c_1 α`). -/
+def F4Carrier : Type := Prod Bool Bool
+
+def f4Add (x y : F4Carrier) : F4Carrier :=
+  (m4Xor x.fst y.fst, m4Xor x.snd y.snd)
+
+/-- Since `α^2 = α + 1` in `F_4`, `(x_0 + x_1 α)^2 = x_0^2 + x_1^2(1 + α) = (x_0 ⊕ x_1) + x_1 α`! -/
+def f4FrobSq (x : F4Carrier) : F4Carrier :=
+  (m4Xor x.fst x.snd, x.snd)
+
+/-- **Artin–Schreier Operator `℘(x) := x^2 - x = x^2 + x` on `F_4` (`@[stacks "03PK"]`)**! -/
+@[sga "4.5.Arcata.2", weil "lem_fk101_etale_iff_fibres_finite_separable", stacks "03PK", vol2 "chapter-13", tag "EN_AG_W5_04" "Etale Artin-Schreier and Kummer Torsor Kernels"]
+def artinSchreierF4 (x : F4Carrier) : F4Carrier :=
+  f4Add (f4FrobSq x) x
+
+theorem artinSchreierF4_linear (x y : F4Carrier) :
+    artinSchreierF4 (f4Add x y) = f4Add (artinSchreierF4 x) (artinSchreierF4 y) :=
+  w5_witt2_eq_of_eqBool
+    (artinSchreierF4 (f4Add x y))
+    (f4Add (artinSchreierF4 x) (artinSchreierF4 y))
+    (w5_forall_witt2_decide2
+      (fun u v => w5Witt2EqBool (artinSchreierF4 (f4Add u v)) (f4Add (artinSchreierF4 u) (artinSchreierF4 v)))
+      rfl x y)
+
+/-- **Exact Artin–Schreier Kernel Equivalence `Ker(℘ : F_4 -> F_4) ≃ F_2` (`0` axioms!)**:
+    `℘(c_0, c_1) = ((c_0 ⊕ c_1) ⊕ c_0, c_1 ⊕ c_1) = (c_1, 0)`, so `℘(x) = (0, 0) ↔ c_1 = false`! -/
+theorem artinSchreierF4_formula (x : F4Carrier) :
+    artinSchreierF4 x = (x.snd, false) :=
+  w5_forall_witt2 (fun u => artinSchreierF4 u = (u.snd, false)) rfl rfl rfl rfl x
+
+theorem f4_isSet : IsSetGrpd F4Carrier :=
+  CategoryTheory.prod_isSet Bool Bool CategoryTheory.bool_eq_isSet CategoryTheory.bool_eq_isSet
+
+def artinSchreier_ker_equiv_f2 :
+    (Sigma (x : F4Carrier), artinSchreierF4 x = (false, false)) ≃ Bool :=
+  (fun w => w.fst.fst,
+    (fun b => ((b, false), w5_forall_bool (fun c => artinSchreierF4 (c, false) = (false, false)) rfl rfl b),
+      (fun w =>
+        alg_sigma_prop_ext
+          F4Carrier
+          (fun x => artinSchreierF4 x = (false, false))
+          (fun x => f4_isSet (artinSchreierF4 x) (false, false))
+          ((w.fst.fst, false),
+           w5_forall_bool (fun c => artinSchreierF4 (c, false) = (false, false)) rfl rfl w.fst.fst)
+          w
+          (alg_prod_eq Bool Bool
+            (w.fst.fst, false)
+            w.fst
+            rfl
+            (Eq.symm
+              (congrArg (fun (p : F4Carrier) => p.fst)
+                (calc
+                  (w.fst.snd, false)
+                    = artinSchreierF4 w.fst := Eq.symm (artinSchreierF4_formula w.fst)
+                  _ = (false, false) := w.snd)))),
+       fun (_ : Bool) => rfl)))
+
+/-- **Kummer `n`-th Power Map `kummerPow R n : R -> R` (`(u · v)^n = u^n · v^n`, `0` axioms!)**! -/
+def kummerPowAux (R : CommRing1) (u : crCar R) (n : Nat) : crCar R :=
+  match n with
+  | 0 => crOne R
+  | Nat.succ k => crMul R u (kummerPowAux R u k)
+
+def kummerPow (R : CommRing1) (n : Nat) (u : crCar R) : crCar R :=
+  kummerPowAux R u n
+
+theorem kummerPow_mul (R : CommRing1) (n : Nat) (u v : crCar R) :
+    kummerPow R n (crMul R u v) = crMul R (kummerPow R n u) (kummerPow R n v) := by
+  induction n with
+  | zero =>
+    exact Eq.symm (AssocRing1.oneMul (crRing R) (crOne R))
+  | succ k ih =>
+    exact
+      calc
+        crMul R (crMul R u v) (kummerPow R k (crMul R u v))
+          = crMul R (crMul R u v) (crMul R (kummerPow R k u) (kummerPow R k v)) :=
+            congrArg (crMul R (crMul R u v)) ih
+        _ = crMul R u (crMul R v (crMul R (kummerPow R k u) (kummerPow R k v))) :=
+            AssocRing1.mulAssoc (crRing R) u v (crMul R (kummerPow R k u) (kummerPow R k v))
+        _ = crMul R u (crMul R (crMul R v (kummerPow R k u)) (kummerPow R k v)) :=
+            congrArg (crMul R u) (Eq.symm (AssocRing1.mulAssoc (crRing R) v (kummerPow R k u) (kummerPow R k v)))
+        _ = crMul R u (crMul R (crMul R (kummerPow R k u) v) (kummerPow R k v)) :=
+            congrArg (fun (z : crCar R) => crMul R u (crMul R z (kummerPow R k v)))
+              (CommRing1.mulComm R v (kummerPow R k u))
+        _ = crMul R u (crMul R (kummerPow R k u) (crMul R v (kummerPow R k v))) :=
+            congrArg (crMul R u) (AssocRing1.mulAssoc (crRing R) (kummerPow R k u) v (kummerPow R k v))
+        _ = crMul R (crMul R u (kummerPow R k u)) (crMul R v (kummerPow R k v)) :=
+            Eq.symm (AssocRing1.mulAssoc (crRing R) u (kummerPow R k u) (crMul R v (kummerPow R k v)))
+
+-- ============================================================================
+-- 5. Mandatory Soundness & Negative Controls (`NC-20b` Part 3a & 3b, `0` Axioms)
+-- ============================================================================
+
+/-- **`NC-20b` (Part 3a — Non-Splitting of `W_2(F_2) ≇ F_2 × F_2` as a Ring)**:
+    In the product ring `F_2 × F_2`, every element `u` has characteristic `2` (`u + u = 0`).
+    In `W_2(F_2) ≅ Z/4Z`, `1_{W_2} +_W 1_{W_2} = (0, 1) ≠ (0, 0)`, so NO unital additive
+    bijection / ring isomorphism `φ : W_2(F_2) -> F_2 × F_2` can exist! -/
+theorem f2Prod_double_eq_zero (u : Prod Bool Bool) :
+    f4Add u u = (false, false) :=
+  w5_forall_witt2 (fun v => f4Add v v = (false, false)) rfl rfl rfl rfl u
+
+@[sga "4.5.Cycle.2", stacks "01Z0", vol2 "chapter-13", tag "EN_NC20B_WITT2_NOT_SPLIT_PROD" "NC-20b Non-Splitting of W_2(F_2) != F_2 x F_2 Characteristic Lifting"]
+theorem witt2F2_not_ringIso_f2_prod
+    (e : Witt2F2 ≃ F4Carrier)
+    (hZero : e.fst (false, false) = (false, false))
+    (hAdd : forall (a b : Witt2F2), e.fst (witt2F2Add a b) = f4Add (e.fst a) (e.fst b)) :
+    Empty :=
+  CategoryTheory.bool_false_ne_true
+    (Eq.symm
+      (congrArg (fun (p : Witt2F2) => p.snd)
+        (alg_equiv_to_inj
+          Witt2F2
+          F4Carrier
+          e
+          (false, true)
+          (false, false)
+          (calc
+            e.fst (false, true)
+              = e.fst (witt2F2Add (true, false) (true, false)) := rfl
+            _ = f4Add (e.fst (true, false)) (e.fst (true, false)) :=
+                hAdd (true, false) (true, false)
+            _ = (false, false) := f2Prod_double_eq_zero (e.fst (true, false))
+            _ = e.fst (false, false) := Eq.symm hZero))))
+
+/-- **`NC-20b` (Part 3b — Teichmüller Lift Is NOT Additive: `[1] +_W [1] ≠ [1 +_{F_2} 1]`)**:
+    `[1] +_W [1] = (1, 0) +_W (1, 0) = (0, 1)`, whereas `[1 +_{F_2} 1] = [0] = (0, 0)`! -/
+@[stacks "01Z0", vol2 "chapter-13", tag "EN_NC20B_TEICHMULLER_NONADDITIVE" "NC-20b Teichmuller Lift Non-Additivity [1] +_W [1] != [1 + 1]"]
+theorem witt2F2_teich_not_additive
+    (hAdd :
+      witt2F2Add (witt2Teich F2CommRing1 true) (witt2Teich F2CommRing1 true) =
+        witt2Teich F2CommRing1 (crAdd F2CommRing1 true true)) :
+    Empty :=
+  CategoryTheory.bool_false_ne_true
+    (Eq.symm (congrArg (fun (p : Witt2F2) => p.snd) hAdd))
+
+end AlgebraicGeometry

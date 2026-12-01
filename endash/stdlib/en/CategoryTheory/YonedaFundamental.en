@@ -1,0 +1,1169 @@
+-- Phase M1 (Part 1): Volume 0 Synthetic Category Theory Completion (`0` Axioms, `0` TCB Delta)
+--   1. Opposite Category `OpCat1` & Twisted Arrow Category `TwistedArrowCat1` (`@[cisinski "9.2"]`)
+--   2. Functors `Functor1`, Natural Transformations `NatTrans1`, & Pointwise Natural Isomorphism
+--      Characterization (`UCAT-FUNCTOR-CATEGORY`, `@[stacks "001D"]`, `@[mathlib "CategoryTheory.NatIso"]`)
+--   3. Full Set-Valued Yoneda Lemma (`yoneda_lemma_equiv`) & Fully Faithful Yoneda Embedding
+--      (`yoneda_embedding_fully_faithful`, `UCAT-YONEDA` & `YONEDA-FULLY-FAITHFUL`, `@[cisinski "9.3"]`)
+--   4. Univalence (`idToIso1`, `IsUnivalent1`, `UCAT-IDENTITY-ISOMORPHISM` & `UCAT-CATEGORY-IDENTITY`)
+--   5. Adjoint Representability & Uniqueness of Adjoints (`UCAT-ADJOINT-REPRESENTABILITY` &
+--      `UCAT-ADJOINT-UNIQUENESS`, `@[stacks "0037"]`)
+--   6. The Fundamental Theorem of Category Theory (`UCAT-EQUIVALENCE-CRITERIA`, `@[cisinski "6.3"]`)
+--   7. `NC-15a` (Part 1a): Non-Full Faithful + Split Essentially Surjective Functor Refutation!
+
+import Init.Prelude
+import Init.Nat
+import Cat.Homology
+import HoTT.Spectra
+
+namespace CategoryTheory
+
+-- ============================================================================
+-- 1. Propositional Truncation & Equivalence Helpers (`0` Axioms)
+-- ============================================================================
+
+theorem pi_isProp
+    (A : Type)
+    (B : A -> Type)
+    (hB : forall (a : A), IsProp (B a)) :
+    IsProp (forall (a : A), B a) := by
+  intro f g
+  ext a
+  exact hB a (f a) (g a)
+
+theorem prod_isProp
+    (A B : Type)
+    (hA : IsProp A)
+    (hB : IsProp B) :
+    IsProp (Prod A B) := by
+  intro u v
+  ext
+  · exact hA u.fst v.fst
+  · exact hB u.snd v.snd
+
+theorem sigma_prop_ext
+    (A : Type)
+    (P : A -> Type)
+    (hProp : forall (x : A), IsProp (P x))
+    (u v : Sigma (x : A), P x)
+    (hFst : u.fst = v.fst) :
+    u = v :=
+  @Subtype.ext A P hProp u v hFst
+
+theorem prod_eq
+    (A B : Type)
+    (u v : Prod A B)
+    (h1 : u.fst = v.fst)
+    (h2 : u.snd = v.snd) :
+    u = v := by
+  ext
+  · exact h1
+  · exact h2
+
+theorem equiv_to_inj
+    (A B : Type)
+    (e : A ≃ B)
+    (x1 x2 : A)
+    (h : e.fst x1 = e.fst x2) :
+    x1 = x2 :=
+  calc
+    x1 = e.snd.fst (e.fst x1) := Eq.symm (e.snd.snd.fst x1)
+    _ = e.snd.fst (e.fst x2) := congrArg e.snd.fst h
+    _ = x2 := e.snd.snd.fst x2
+
+def symmEquiv (A B : Type) (e : A ≃ B) : B ≃ A :=
+  (e.snd.fst, (e.fst, (e.snd.snd.snd, e.snd.snd.fst)))
+
+def pathTrans (A : Type) (x y z : A) (p : x = y) (q : y = z) : x = z :=
+  calc
+    x = y := p
+    _ = z := q
+
+-- ============================================================================
+-- 2. `Cat1`, `Iso1`, Opposite `OpCat1`, & Twisted Arrow `TwistedArrowCat1`
+-- ============================================================================
+
+def cObj (C : Cat1) : Type := C.fst
+
+def cHom (C : Cat1) : cObj C -> cObj C -> Type := C.snd.fst
+
+def cId (C : Cat1) : forall (X : cObj C), cHom C X X := C.snd.snd.fst
+
+def cComp (C : Cat1) :
+    forall (X Y Z : cObj C), cHom C Y Z -> cHom C X Y -> cHom C X Z :=
+  C.snd.snd.snd.fst
+
+def cIdLeft (C : Cat1) :
+    forall (X Y : cObj C) (f : cHom C X Y), cComp C X Y Y (cId C Y) f = f :=
+  C.snd.snd.snd.snd.fst
+
+def cIdRight (C : Cat1) :
+    forall (X Y : cObj C) (f : cHom C X Y), cComp C X X Y f (cId C X) = f :=
+  C.snd.snd.snd.snd.snd.fst
+
+def cAssoc (C : Cat1) :
+    forall (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X),
+      cComp C W Y Z h (cComp C W X Y g f) = cComp C W X Z (cComp C X Y Z h g) f :=
+  C.snd.snd.snd.snd.snd.snd
+
+def Iso1 (C : Cat1) (X Y : cObj C) : Type :=
+  Sigma (toMor : cHom C X Y),
+    Sigma (invMor : cHom C Y X),
+      Prod
+        (cComp C X Y X invMor toMor = cId C X)
+        (cComp C Y X Y toMor invMor = cId C Y)
+
+def idIso1 (C : Cat1) (X : cObj C) : Iso1 C X X :=
+  (cId C X, (cId C X, (cIdLeft C X X (cId C X), cIdLeft C X X (cId C X))))
+
+def symmIso1 (C : Cat1) (X Y : cObj C) (e : Iso1 C X Y) : Iso1 C Y X :=
+  (e.snd.fst, (e.fst, (e.snd.snd.snd, e.snd.snd.fst)))
+
+def transIso1 (C : Cat1) (X Y Z : cObj C) (e1 : Iso1 C X Y) (e2 : Iso1 C Y Z) : Iso1 C X Z :=
+  (cComp C X Y Z e2.fst e1.fst,
+    (cComp C Z Y X e1.snd.fst e2.snd.fst,
+      (calc
+        cComp C X Z X (cComp C Z Y X e1.snd.fst e2.snd.fst) (cComp C X Y Z e2.fst e1.fst)
+          = cComp C X Y X e1.snd.fst (cComp C X Z Y e2.snd.fst (cComp C X Y Z e2.fst e1.fst)) :=
+            Eq.symm (cAssoc C X Z Y X e1.snd.fst e2.snd.fst (cComp C X Y Z e2.fst e1.fst))
+        _ = cComp C X Y X e1.snd.fst (cComp C X Y Y (cComp C Y Z Y e2.snd.fst e2.fst) e1.fst) :=
+            congrArg (cComp C X Y X e1.snd.fst) (cAssoc C X Y Z Y e2.snd.fst e2.fst e1.fst)
+        _ = cComp C X Y X e1.snd.fst (cComp C X Y Y (cId C Y) e1.fst) :=
+            congrArg (fun k => cComp C X Y X e1.snd.fst (cComp C X Y Y k e1.fst)) e2.snd.snd.fst
+        _ = cComp C X Y X e1.snd.fst e1.fst :=
+            congrArg (cComp C X Y X e1.snd.fst) (cIdLeft C X Y e1.fst)
+        _ = cId C X := e1.snd.snd.fst,
+       calc
+        cComp C Z X Z (cComp C X Y Z e2.fst e1.fst) (cComp C Z Y X e1.snd.fst e2.snd.fst)
+          = cComp C Z Y Z e2.fst (cComp C Z X Y e1.fst (cComp C Z Y X e1.snd.fst e2.snd.fst)) :=
+            Eq.symm (cAssoc C Z X Y Z e2.fst e1.fst (cComp C Z Y X e1.snd.fst e2.snd.fst))
+        _ = cComp C Z Y Z e2.fst (cComp C Z Y Y (cComp C Y X Y e1.fst e1.snd.fst) e2.snd.fst) :=
+            congrArg (cComp C Z Y Z e2.fst) (cAssoc C Z Y X Y e1.fst e1.snd.fst e2.snd.fst)
+        _ = cComp C Z Y Z e2.fst (cComp C Z Y Y (cId C Y) e2.snd.fst) :=
+            congrArg (fun k => cComp C Z Y Z e2.fst (cComp C Z Y Y k e2.snd.fst)) e1.snd.snd.snd
+        _ = cComp C Z Y Z e2.fst e2.snd.fst :=
+            congrArg (cComp C Z Y Z e2.fst) (cIdLeft C Z Y e2.snd.fst)
+        _ = cId C Z := e2.snd.snd.snd)))
+
+/-- Opposite category `OpCat1 C` (`0` axioms). -/
+@[cisinski "9.1", mathlib "CategoryTheory.Opposites", vol0 "chapter-14"]
+def OpCat1 (C : Cat1) : Cat1 :=
+  (cObj C,
+    (fun (X Y : cObj C) => cHom C Y X,
+      (fun (X : cObj C) => cId C X,
+        (fun (X Y Z : cObj C) (g : cHom C Z Y) (f : cHom C Y X) =>
+          cComp C Z Y X f g,
+          (fun (X Y : cObj C) (f : cHom C Y X) => cIdRight C Y X f,
+            (fun (X Y : cObj C) (f : cHom C Y X) => cIdLeft C Y X f,
+              fun (W X Y Z : cObj C) (h : cHom C Z Y) (g : cHom C Y X) (f : cHom C X W) =>
+                Eq.symm (cAssoc C Z Y X W f g h)))))))
+
+/-- Objects `(src, dst, f : src -> dst)` of the Twisted Arrow Category `Tw(C)` (Cisinski §9.2). -/
+def TwObj (C : Cat1) : Type :=
+  Sigma (src : cObj C), Sigma (dst : cObj C), cHom C src dst
+
+/-- Morphisms `((p : x' -> x, q : y -> y'), q ∘ (f ∘ p) = f')` in `Tw(C)`. -/
+def TwHom (C : Cat1) (u v : TwObj C) : Type :=
+  Sigma (pq : Prod (cHom C v.fst u.fst) (cHom C u.snd.fst v.snd.fst)),
+    cComp C v.fst u.snd.fst v.snd.fst pq.snd
+      (cComp C v.fst u.fst u.snd.fst u.snd.snd pq.fst) = v.snd.snd
+
+theorem twHom_ext
+    (C : Cat1)
+    (hSetHom : forall (X Y : cObj C), IsSetGrpd (cHom C X Y))
+    (u v : TwObj C)
+    (m1 m2 : TwHom C u v)
+    (hp : m1.fst.fst = m2.fst.fst)
+    (hq : m1.fst.snd = m2.fst.snd) :
+    m1 = m2 :=
+  sigma_prop_ext
+    (Prod (cHom C v.fst u.fst) (cHom C u.snd.fst v.snd.fst))
+    (fun pq =>
+      cComp C v.fst u.snd.fst v.snd.fst pq.snd
+        (cComp C v.fst u.fst u.snd.fst u.snd.snd pq.fst) = v.snd.snd)
+    (fun pq =>
+      hSetHom v.fst v.snd.fst
+        (cComp C v.fst u.snd.fst v.snd.fst pq.snd
+          (cComp C v.fst u.fst u.snd.fst u.snd.snd pq.fst))
+        v.snd.snd)
+    m1
+    m2
+    (prod_eq (cHom C v.fst u.fst) (cHom C u.snd.fst v.snd.fst) m1.fst m2.fst hp hq)
+
+def twId (C : Cat1) (u : TwObj C) : TwHom C u u :=
+  ((cId C u.fst, cId C u.snd.fst),
+    calc
+      cComp C u.fst u.snd.fst u.snd.fst (cId C u.snd.fst)
+          (cComp C u.fst u.fst u.snd.fst u.snd.snd (cId C u.fst))
+        = cComp C u.fst u.fst u.snd.fst u.snd.snd (cId C u.fst) :=
+          cIdLeft C u.fst u.snd.fst (cComp C u.fst u.fst u.snd.fst u.snd.snd (cId C u.fst))
+      _ = u.snd.snd := cIdRight C u.fst u.snd.fst u.snd.snd)
+
+def twComp (C : Cat1) (u v w : TwObj C) (beta : TwHom C v w) (alpha : TwHom C u v) : TwHom C u w :=
+  ((cComp C w.fst v.fst u.fst alpha.fst.fst beta.fst.fst,
+    cComp C u.snd.fst v.snd.fst w.snd.fst beta.fst.snd alpha.fst.snd),
+    calc
+      cComp C w.fst u.snd.fst w.snd.fst
+          (cComp C u.snd.fst v.snd.fst w.snd.fst beta.fst.snd alpha.fst.snd)
+          (cComp C w.fst u.fst u.snd.fst u.snd.snd
+            (cComp C w.fst v.fst u.fst alpha.fst.fst beta.fst.fst))
+        = cComp C w.fst u.snd.fst w.snd.fst
+            (cComp C u.snd.fst v.snd.fst w.snd.fst beta.fst.snd alpha.fst.snd)
+            (cComp C w.fst v.fst u.snd.fst
+              (cComp C v.fst u.fst u.snd.fst u.snd.snd alpha.fst.fst)
+              beta.fst.fst) :=
+          congrArg
+            (cComp C w.fst u.snd.fst w.snd.fst
+              (cComp C u.snd.fst v.snd.fst w.snd.fst beta.fst.snd alpha.fst.snd))
+            (cAssoc C w.fst v.fst u.fst u.snd.fst u.snd.snd alpha.fst.fst beta.fst.fst)
+      _ = cComp C w.fst v.snd.fst w.snd.fst beta.fst.snd
+            (cComp C w.fst u.snd.fst v.snd.fst alpha.fst.snd
+              (cComp C w.fst v.fst u.snd.fst
+                (cComp C v.fst u.fst u.snd.fst u.snd.snd alpha.fst.fst)
+                beta.fst.fst)) :=
+          Eq.symm
+            (cAssoc C w.fst u.snd.fst v.snd.fst w.snd.fst beta.fst.snd alpha.fst.snd
+              (cComp C w.fst v.fst u.snd.fst
+                (cComp C v.fst u.fst u.snd.fst u.snd.snd alpha.fst.fst)
+                beta.fst.fst))
+      _ = cComp C w.fst v.snd.fst w.snd.fst beta.fst.snd
+            (cComp C w.fst v.fst v.snd.fst
+              (cComp C v.fst u.snd.fst v.snd.fst alpha.fst.snd
+                (cComp C v.fst u.fst u.snd.fst u.snd.snd alpha.fst.fst))
+              beta.fst.fst) :=
+          congrArg
+            (cComp C w.fst v.snd.fst w.snd.fst beta.fst.snd)
+            (cAssoc C w.fst v.fst u.snd.fst v.snd.fst alpha.fst.snd
+              (cComp C v.fst u.fst u.snd.fst u.snd.snd alpha.fst.fst)
+              beta.fst.fst)
+      _ = cComp C w.fst v.snd.fst w.snd.fst beta.fst.snd
+            (cComp C w.fst v.fst v.snd.fst v.snd.snd beta.fst.fst) :=
+          congrArg
+            (fun k => cComp C w.fst v.snd.fst w.snd.fst beta.fst.snd (cComp C w.fst v.fst v.snd.fst k beta.fst.fst))
+            alpha.snd
+      _ = w.snd.snd := beta.snd)
+
+/-- **Twisted Arrow Category `TwistedArrowCat1 C` (`0` axioms, Cisinski §9.2)**:
+    Packages objects `(x, y, f : x -> y)` and twisted factorizations `(p : x' -> x, q : y -> y')`
+    into a genuine `Cat1`! -/
+@[cisinski "9.2", kerodon "020Y", mathlib "CategoryTheory.TwistedArrow", vol0 "chapter-13", tag "EN_CT_M1_01" "Twisted Arrow Category Tw(C)"]
+def TwistedArrowCat1
+    (C : Cat1)
+    (hSetHom : forall (X Y : cObj C), IsSetGrpd (cHom C X Y)) : Cat1 :=
+  (TwObj C,
+    (TwHom C,
+      (twId C,
+        (twComp C,
+          (fun (u v : TwObj C) (f : TwHom C u v) =>
+            twHom_ext C hSetHom u v (twComp C u v v (twId C v) f) f
+              (cIdRight C v.fst u.fst f.fst.fst)
+              (cIdLeft C u.snd.fst v.snd.fst f.fst.snd),
+            (fun (u v : TwObj C) (f : TwHom C u v) =>
+              twHom_ext C hSetHom u v (twComp C u u v f (twId C u)) f
+                (cIdLeft C v.fst u.fst f.fst.fst)
+                (cIdRight C u.snd.fst v.snd.fst f.fst.snd),
+              fun (t u v w : TwObj C) (h : TwHom C v w) (g : TwHom C u v) (f : TwHom C t u) =>
+                twHom_ext C hSetHom t w
+                  (twComp C t v w h (twComp C t u v g f))
+                  (twComp C t u w (twComp C u v w h g) f)
+                  (Eq.symm (cAssoc C w.fst v.fst u.fst t.fst f.fst.fst g.fst.fst h.fst.fst))
+                  (cAssoc C t.snd.fst u.snd.fst v.snd.fst w.snd.fst h.fst.snd g.fst.snd f.fst.snd)))))))
+
+-- ============================================================================
+-- 3. `Functor1`, `NatTrans1`, & Pointwise Natural Isomorphism (`UCAT-FUNCTOR-CATEGORY`)
+-- ============================================================================
+
+def Functor1 (C D : Cat1) : Type :=
+  Sigma (onObj : cObj C -> cObj D),
+    Sigma (onMor : forall (X Y : cObj C), cHom C X Y -> cHom D (onObj X) (onObj Y)),
+      Prod
+        (forall (X : cObj C), onMor X X (cId C X) = cId D (onObj X))
+        (forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y),
+          onMor X Z (cComp C X Y Z g f) =
+            cComp D (onObj X) (onObj Y) (onObj Z) (onMor Y Z g) (onMor X Y f))
+
+def fObj (C D : Cat1) (F : Functor1 C D) : cObj C -> cObj D := F.fst
+
+def fMor (C D : Cat1) (F : Functor1 C D) :
+    forall (X Y : cObj C), cHom C X Y -> cHom D (fObj C D F X) (fObj C D F Y) :=
+  F.snd.fst
+
+def fId (C D : Cat1) (F : Functor1 C D) :
+    forall (X : cObj C), fMor C D F X X (cId C X) = cId D (fObj C D F X) :=
+  F.snd.snd.fst
+
+def fComp (C D : Cat1) (F : Functor1 C D) :
+    forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y),
+      fMor C D F X Z (cComp C X Y Z g f) =
+        cComp D (fObj C D F X) (fObj C D F Y) (fObj C D F Z)
+          (fMor C D F Y Z g) (fMor C D F X Y f) :=
+  F.snd.snd.snd
+
+def idFunctor1 (C : Cat1) : Functor1 C C :=
+  (fun X => X, (fun X Y f => f, (fun _ => rfl, fun _ _ _ _ _ => rfl)))
+
+def compFunctor1 (C D E : Cat1) (G : Functor1 D E) (F : Functor1 C D) : Functor1 C E :=
+  (fun X => fObj D E G (fObj C D F X),
+    (fun X Y f => fMor D E G (fObj C D F X) (fObj C D F Y) (fMor C D F X Y f),
+      (fun X =>
+        calc
+          fMor D E G (fObj C D F X) (fObj C D F X) (fMor C D F X X (cId C X))
+            = fMor D E G (fObj C D F X) (fObj C D F X) (cId D (fObj C D F X)) :=
+              congrArg (fMor D E G (fObj C D F X) (fObj C D F X)) (fId C D F X)
+          _ = cId E (fObj D E G (fObj C D F X)) := fId D E G (fObj C D F X),
+       fun X Y Z g f =>
+        calc
+          fMor D E G (fObj C D F X) (fObj C D F Z) (fMor C D F X Z (cComp C X Y Z g f))
+            = fMor D E G (fObj C D F X) (fObj C D F Z)
+                (cComp D (fObj C D F X) (fObj C D F Y) (fObj C D F Z)
+                  (fMor C D F Y Z g) (fMor C D F X Y f)) :=
+              congrArg (fMor D E G (fObj C D F X) (fObj C D F Z)) (fComp C D F X Y Z g f)
+          _ = cComp E
+                (fObj D E G (fObj C D F X))
+                (fObj D E G (fObj C D F Y))
+                (fObj D E G (fObj C D F Z))
+                (fMor D E G (fObj C D F Y) (fObj C D F Z) (fMor C D F Y Z g))
+                (fMor D E G (fObj C D F X) (fObj C D F Y) (fMor C D F X Y f)) :=
+              fComp D E G (fObj C D F X) (fObj C D F Y) (fObj C D F Z)
+                (fMor C D F Y Z g) (fMor C D F X Y f))))
+
+/-- Natural transformation `NatTrans1 C D F G` (`app_Y ∘ F(f) = G(f) ∘ app_X`). -/
+def NatTrans1 (C D : Cat1) (F G : Functor1 C D) : Type :=
+  Sigma (app : forall (X : cObj C), cHom D (fObj C D F X) (fObj C D G X)),
+    forall (X Y : cObj C) (f : cHom C X Y),
+      cComp D (fObj C D F X) (fObj C D F Y) (fObj C D G Y) (app Y) (fMor C D F X Y f) =
+        cComp D (fObj C D F X) (fObj C D G X) (fObj C D G Y) (fMor C D G X Y f) (app X)
+
+theorem natTrans1_ext
+    (C D : Cat1)
+    (hSetD : forall (U V : cObj D), IsSetGrpd (cHom D U V))
+    (F G : Functor1 C D)
+    (alpha beta : NatTrans1 C D F G)
+    (hApp : forall (X : cObj C), alpha.fst X = beta.fst X) :
+    alpha = beta := by
+  apply sigma_prop_ext
+  · intro app p1 p2
+    ext X Y f
+    exact hSetD (fObj C D F X) (fObj C D G Y)
+      (cComp D (fObj C D F X) (fObj C D F Y) (fObj C D G Y) (app Y) (fMor C D F X Y f))
+      (cComp D (fObj C D F X) (fObj C D G X) (fObj C D G Y) (fMor C D G X Y f) (app X))
+      (p1 X Y f) (p2 X Y f)
+  · ext X
+    exact hApp X
+
+def idNatTrans1 (C D : Cat1) (F : Functor1 C D) : NatTrans1 C D F F :=
+  (fun X => cId D (fObj C D F X),
+    fun X Y f =>
+      calc
+        cComp D (fObj C D F X) (fObj C D F Y) (fObj C D F Y) (cId D (fObj C D F Y)) (fMor C D F X Y f)
+          = fMor C D F X Y f := cIdLeft D (fObj C D F X) (fObj C D F Y) (fMor C D F X Y f)
+        _ = cComp D (fObj C D F X) (fObj C D F X) (fObj C D F Y) (fMor C D F X Y f) (cId D (fObj C D F X)) :=
+          Eq.symm (cIdRight D (fObj C D F X) (fObj C D F Y) (fMor C D F X Y f)))
+
+def vcompNatTrans1
+    (C D : Cat1)
+    (F G H : Functor1 C D)
+    (beta : NatTrans1 C D G H)
+    (alpha : NatTrans1 C D F G) : NatTrans1 C D F H :=
+  (fun X => cComp D (fObj C D F X) (fObj C D G X) (fObj C D H X) (beta.fst X) (alpha.fst X),
+    fun X Y f =>
+      calc
+        cComp D (fObj C D F X) (fObj C D F Y) (fObj C D H Y)
+            (cComp D (fObj C D F Y) (fObj C D G Y) (fObj C D H Y) (beta.fst Y) (alpha.fst Y))
+            (fMor C D F X Y f)
+          = cComp D (fObj C D F X) (fObj C D G Y) (fObj C D H Y) (beta.fst Y)
+              (cComp D (fObj C D F X) (fObj C D F Y) (fObj C D G Y) (alpha.fst Y) (fMor C D F X Y f)) :=
+            Eq.symm (cAssoc D (fObj C D F X) (fObj C D F Y) (fObj C D G Y) (fObj C D H Y)
+              (beta.fst Y) (alpha.fst Y) (fMor C D F X Y f))
+        _ = cComp D (fObj C D F X) (fObj C D G Y) (fObj C D H Y) (beta.fst Y)
+              (cComp D (fObj C D F X) (fObj C D G X) (fObj C D G Y) (fMor C D G X Y f) (alpha.fst X)) :=
+            congrArg (cComp D (fObj C D F X) (fObj C D G Y) (fObj C D H Y) (beta.fst Y))
+              (alpha.snd X Y f)
+        _ = cComp D (fObj C D F X) (fObj C D G X) (fObj C D H Y)
+              (cComp D (fObj C D G X) (fObj C D G Y) (fObj C D H Y) (beta.fst Y) (fMor C D G X Y f))
+              (alpha.fst X) :=
+            cAssoc D (fObj C D F X) (fObj C D G X) (fObj C D G Y) (fObj C D H Y)
+              (beta.fst Y) (fMor C D G X Y f) (alpha.fst X)
+        _ = cComp D (fObj C D F X) (fObj C D G X) (fObj C D H Y)
+              (cComp D (fObj C D G X) (fObj C D H X) (fObj C D H Y) (fMor C D H X Y f) (beta.fst X))
+              (alpha.fst X) :=
+            congrArg
+              (fun k => cComp D (fObj C D F X) (fObj C D G X) (fObj C D H Y) k (alpha.fst X))
+              (beta.snd X Y f)
+        _ = cComp D (fObj C D F X) (fObj C D H X) (fObj C D H Y)
+              (fMor C D H X Y f)
+              (cComp D (fObj C D F X) (fObj C D G X) (fObj C D H X) (beta.fst X) (alpha.fst X)) :=
+            Eq.symm (cAssoc D (fObj C D F X) (fObj C D G X) (fObj C D H X) (fObj C D H Y)
+              (fMor C D H X Y f) (beta.fst X) (alpha.fst X)))
+
+/-- Functor category `FunctorCat1 C D hSetD` (`UCAT-FUNCTOR-CATEGORY`, `0` axioms). -/
+@[stacks "001D", mathlib "CategoryTheory.Functor.Category", vol0 "chapter-11", tag "EN_CT_M1_02" "Functor Category [C, D]"]
+def FunctorCat1
+    (C D : Cat1)
+    (hSetD : forall (U V : cObj D), IsSetGrpd (cHom D U V)) : Cat1 :=
+  (Functor1 C D,
+    (NatTrans1 C D,
+      (idNatTrans1 C D,
+        (vcompNatTrans1 C D,
+          (fun F G alpha =>
+            natTrans1_ext C D hSetD F G
+              (vcompNatTrans1 C D F G G (idNatTrans1 C D G) alpha)
+              alpha
+              (fun X => cIdLeft D (fObj C D F X) (fObj C D G X) (alpha.fst X)),
+            (fun F G alpha =>
+              natTrans1_ext C D hSetD F G
+                (vcompNatTrans1 C D F F G alpha (idNatTrans1 C D F))
+                alpha
+                (fun X => cIdRight D (fObj C D F X) (fObj C D G X) (alpha.fst X)),
+              fun E F G H gamma beta alpha =>
+                natTrans1_ext C D hSetD E H
+                  (vcompNatTrans1 C D E G H gamma (vcompNatTrans1 C D E F G beta alpha))
+                  (vcompNatTrans1 C D E F H (vcompNatTrans1 C D F G H gamma beta) alpha)
+                  (fun X => cAssoc D (fObj C D E X) (fObj C D F X) (fObj C D G X) (fObj C D H X)
+                    (gamma.fst X) (beta.fst X) (alpha.fst X))))))))
+
+/-- **Pointwise Natural Isomorphism Theorem (`UCAT-FUNCTOR-CATEGORY`, `0` axioms)**:
+    1. Every isomorphism in `[C, D]` yields componentwise isomorphisms `Iso1 D (F X) (G X)`;
+    2. Conversely, if `alpha : NatTrans1 C D F G` has componentwise inverses `invX : Iso1 D (F X) (G X)`,
+       those inverses automatically assemble into a natural inverse in `[C, D]`! -/
+@[stacks "001D", mathlib "CategoryTheory.NatIso", vol0 "chapter-11"]
+def pointwise_iso_of_natTrans_iso
+    (C D : Cat1)
+    (hSetD : forall (U V : cObj D), IsSetGrpd (cHom D U V))
+    (F G : Functor1 C D)
+    (e : Iso1 (FunctorCat1 C D hSetD) F G)
+    (X : cObj C) : Iso1 D (fObj C D F X) (fObj C D G X) :=
+  (e.fst.fst X,
+    (e.snd.fst.fst X,
+      (congrArg (fun (t : NatTrans1 C D F F) => t.fst X) e.snd.snd.fst,
+       congrArg (fun (t : NatTrans1 C D G G) => t.fst X) e.snd.snd.snd)))
+
+@[stacks "001D", mathlib "CategoryTheory.NatIso", vol0 "chapter-11", tag "EN_CT_M1_03" "Pointwise Natural Isomorphism Characterization"]
+def natTrans_iso_of_pointwise_iso
+    (C D : Cat1)
+    (hSetD : forall (U V : cObj D), IsSetGrpd (cHom D U V))
+    (F G : Functor1 C D)
+    (alpha : NatTrans1 C D F G)
+    (invFam : forall (X : cObj C),
+      Sigma (invX : cHom D (fObj C D G X) (fObj C D F X)),
+        Prod
+          (cComp D (fObj C D F X) (fObj C D G X) (fObj C D F X) invX (alpha.fst X) = cId D (fObj C D F X))
+          (cComp D (fObj C D G X) (fObj C D F X) (fObj C D G X) (alpha.fst X) invX = cId D (fObj C D G X))) :
+    Iso1 (FunctorCat1 C D hSetD) F G :=
+  let beta : NatTrans1 C D G F :=
+    (fun X => (invFam X).fst,
+      fun X Y f =>
+        let FX := fObj C D F X
+        let FY := fObj C D F Y
+        let GX := fObj C D G X
+        let GY := fObj C D G Y
+        let aX := alpha.fst X
+        let aY := alpha.fst Y
+        let bX := (invFam X).fst
+        let bY := (invFam Y).fst
+        let Ff := fMor C D F X Y f
+        let Gf := fMor C D G X Y f
+        calc
+          cComp D GX GY FY bY Gf
+            = cComp D GX GX FY (cComp D GX GY FY bY Gf) (cId D GX) :=
+              Eq.symm (cIdRight D GX FY (cComp D GX GY FY bY Gf))
+          _ = cComp D GX GX FY (cComp D GX GY FY bY Gf) (cComp D GX FX GX aX bX) :=
+              congrArg (cComp D GX GX FY (cComp D GX GY FY bY Gf)) (Eq.symm (invFam X).snd.snd)
+          _ = cComp D GX FX FY (cComp D FX GX FY (cComp D GX GY FY bY Gf) aX) bX :=
+              cAssoc D GX FX GX FY (cComp D GX GY FY bY Gf) aX bX
+          _ = cComp D GX FX FY (cComp D FX GY FY bY (cComp D FX GX GY Gf aX)) bX :=
+              congrArg
+                (fun k => cComp D GX FX FY k bX)
+                (Eq.symm (cAssoc D FX GX GY FY bY Gf aX))
+          _ = cComp D GX FX FY (cComp D FX GY FY bY (cComp D FX FY GY aY Ff)) bX :=
+              congrArg
+                (fun k => cComp D GX FX FY (cComp D FX GY FY bY k) bX)
+                (Eq.symm (alpha.snd X Y f))
+          _ = cComp D GX FX FY (cComp D FX FY FY (cComp D FY GY FY bY aY) Ff) bX :=
+              congrArg
+                (fun k => cComp D GX FX FY k bX)
+                (cAssoc D FX FY GY FY bY aY Ff)
+          _ = cComp D GX FX FY (cComp D FX FY FY (cId D FY) Ff) bX :=
+              congrArg
+                (fun k => cComp D GX FX FY (cComp D FX FY FY k Ff) bX)
+                (invFam Y).snd.fst
+          _ = cComp D GX FX FY Ff bX :=
+              congrArg (fun k => cComp D GX FX FY k bX) (cIdLeft D FX FY Ff))
+  (alpha,
+    (beta,
+      (natTrans1_ext C D hSetD F F
+        (vcompNatTrans1 C D F G F beta alpha)
+        (idNatTrans1 C D F)
+        (fun X => (invFam X).snd.fst),
+       natTrans1_ext C D hSetD G G
+        (vcompNatTrans1 C D G F G alpha beta)
+        (idNatTrans1 C D G)
+        (fun X => (invFam X).snd.snd))))
+
+-- ============================================================================
+-- 4. Full Set-Valued Yoneda Lemma & Fully Faithful Yoneda Embedding (`UCAT-YONEDA`)
+-- ============================================================================
+
+/-- Covariant set/type-valued copresheaf `C -> Type` (`0` axioms). -/
+def Copresheaf (C : Cat1) : Type 1 :=
+  Sigma (P : cObj C -> Type),
+    Sigma (map : forall (X Y : cObj C), cHom C X Y -> P X -> P Y),
+      Prod
+        (forall (X : cObj C) (u : P X), map X X (cId C X) u = u)
+        (forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y) (u : P X),
+          map X Z (cComp C X Y Z g f) u = map Y Z g (map X Y f u))
+
+def CopshHom (C : Cat1) (P Q : Copresheaf C) : Type :=
+  Sigma (app : forall (X : cObj C), P.fst X -> Q.fst X),
+    forall (X Y : cObj C) (f : cHom C X Y) (u : P.fst X),
+      app Y (P.snd.fst X Y f u) = Q.snd.fst X Y f (app X u)
+
+theorem copshHom_ext
+    (C : Cat1)
+    (P Q : Copresheaf C)
+    (hSetQ : forall (X : cObj C), IsSetGrpd (Q.fst X))
+    (alpha beta : CopshHom C P Q)
+    (hApp : forall (X : cObj C) (u : P.fst X), alpha.fst X u = beta.fst X u) :
+    alpha = beta := by
+  apply sigma_prop_ext
+  · intro app p1 p2
+    ext X Y f u
+    exact hSetQ Y (app Y (P.snd.fst X Y f u)) (Q.snd.fst X Y f (app X u))
+      (p1 X Y f u) (p2 X Y f u)
+  · ext X u
+    exact hApp X u
+
+/-- Representable covariant functor `HomOut C A := Hom_C(A, -)` (`0` axioms). -/
+def HomOut (C : Cat1) (A : cObj C) : Copresheaf C :=
+  (fun X => cHom C A X,
+    (fun X Y f h => cComp C A X Y f h,
+      (fun X h => cIdLeft C A X h,
+       fun X Y Z g f h => Eq.symm (cAssoc C A X Y Z g f h))))
+
+/-- **The Yoneda Lemma (`yoneda_lemma_equiv`, `0` axioms, `UCAT-YONEDA`)**:
+    For any category `C`, object `A`, and set-valued copresheaf `F : C -> Set`,
+    natural transformations `Hom_C(A, -) => F` are canonically equivalent to `F(A)`! -/
+@[cisinski "9.3", kerodon "001P", stacks "001P", mathlib "CategoryTheory.Yoneda", vol0 "chapter-13", tag "EN_CT_M1_04" "Constructive Yoneda Lemma Equivalence"]
+def yoneda_lemma_equiv
+    (C : Cat1)
+    (A : cObj C)
+    (F : Copresheaf C)
+    (hSetF : forall (X : cObj C), IsSetGrpd (F.fst X)) :
+    CopshHom C (HomOut C A) F ≃ F.fst A :=
+  let toElem : CopshHom C (HomOut C A) F -> F.fst A :=
+    fun alpha => alpha.fst A (cId C A)
+  let fromElem : F.fst A -> CopshHom C (HomOut C A) F :=
+    fun u =>
+      (fun X h => F.snd.fst A X h u,
+        fun X Y f h => F.snd.snd.snd A X Y f h u)
+  (toElem,
+    (fromElem,
+      (fun alpha =>
+        copshHom_ext C (HomOut C A) F hSetF
+          (fromElem (toElem alpha))
+          alpha
+          (fun X h =>
+            calc
+              F.snd.fst A X h (alpha.fst A (cId C A))
+                = alpha.fst X (cComp C A A X h (cId C A)) :=
+                  Eq.symm (alpha.snd A X h (cId C A))
+              _ = alpha.fst X h :=
+                  congrArg (alpha.fst X) (cIdRight C A X h)),
+       fun u => F.snd.snd.fst A u)))
+
+/-- Contravariant representable presheaf `YonedaPresheaf C A := Hom_C(-, A)` on `OpCat1 C`. -/
+def YonedaPresheaf (C : Cat1) (A : cObj C) : Copresheaf (OpCat1 C) :=
+  HomOut (OpCat1 C) A
+
+/-- **Fully Faithful Yoneda Embedding (`YONEDA-FULLY-FAITHFUL`, `0` axioms)**:
+    For any locally small Hom-set category `C`, `Nat(Hom(-, A), Hom(-, B)) ≃ Hom_C(A, B)`! -/
+@[cisinski "9.3", kerodon "001P", stacks "001P", mathlib "CategoryTheory.Yoneda", vol0 "chapter-13", tag "EN_CT_M1_05" "Fully Faithful Yoneda Embedding"]
+def yoneda_embedding_fully_faithful
+    (C : Cat1)
+    (hSetHom : forall (X Y : cObj C), IsSetGrpd (cHom C X Y))
+    (A B : cObj C) :
+    CopshHom (OpCat1 C) (YonedaPresheaf C A) (YonedaPresheaf C B) ≃ cHom C A B :=
+  yoneda_lemma_equiv
+    (OpCat1 C)
+    A
+    (YonedaPresheaf C B)
+    (fun X => hSetHom X B)
+
+-- ============================================================================
+-- 5. Univalence (`idToIso1`), Adjoint Representability, & Uniqueness of Adjoints
+-- ============================================================================
+
+/-- Canonical path-to-isomorphism map `idToIso1` (`UCAT-IDENTITY-ISOMORPHISM`, `0` axioms). -/
+@[cisinski "7.3", vol0 "chapter-10", tag "EN_CT_M1_06" "Identity-to-Isomorphism Univalence Map"]
+def idToIso1 (C : Cat1) (X Y : cObj C) (p : X = Y) : Iso1 C X Y :=
+  Eq.ndrec (cObj C) X (Iso1 C X) (idIso1 C X) Y p
+
+/-- Univalence predicate `IsUnivalent1 C` (`(X = Y) ≃ Iso1 C X Y` via `idToIso1`). -/
+def IsUnivalent1 (C : Cat1) : Type :=
+  forall (X Y : cObj C),
+    Sigma (isoToEq : Iso1 C X Y -> X = Y),
+      Prod
+        (forall (p : X = Y), isoToEq (idToIso1 C X Y p) = p)
+        (forall (e : Iso1 C X Y), idToIso1 C X Y (isoToEq e) = e)
+
+/-- Equivalence of univalent categories transports object identity (`UCAT-CATEGORY-IDENTITY`). -/
+@[vol0 "chapter-12"]
+def univalent_obj_eq_equiv_iso
+    (C : Cat1)
+    (hUniv : IsUnivalent1 C)
+    (X Y : cObj C) :
+    (X = Y) ≃ Iso1 C X Y :=
+  (idToIso1 C X Y,
+    ((hUniv X Y).fst,
+      ((hUniv X Y).snd.fst, (hUniv X Y).snd.snd)))
+
+/-- Right adjoint `R` to `L : Functor1 C D` presented by natural Hom-equivalences
+    `Hom_D(L X, Y) ≃ Hom_C(X, R Y)` (`UCAT-ADJOINT-REPRESENTABILITY`, `0` axioms). -/
+@[stacks "0037", mathlib "CategoryTheory.Adjunction.Basic", vol0 "chapter-12", tag "EN_CT_M1_07" "Hom-Representable Right Adjoint"]
+def RightAdjoint1 (C D : Cat1) (L : Functor1 C D) : Type :=
+  Sigma (R : Functor1 D C),
+    Sigma (homEquiv : forall (X : cObj C) (Y : cObj D), cHom D (fObj C D L X) Y ≃ cHom C X (fObj D C R Y)),
+      Prod
+        (forall (X' X : cObj C) (Y : cObj D) (h : cHom C X' X) (u : cHom D (fObj C D L X) Y),
+          (homEquiv X' Y).fst (cComp D (fObj C D L X') (fObj C D L X) Y u (fMor C D L X' X h)) =
+            cComp C X' X (fObj D C R Y) ((homEquiv X Y).fst u) h)
+        (forall (X' X : cObj C) (Y : cObj D) (h : cHom C X' X) (v : cHom C X (fObj D C R Y)),
+          (homEquiv X' Y).snd.fst (cComp C X' X (fObj D C R Y) v h) =
+            cComp D (fObj C D L X') (fObj C D L X) Y ((homEquiv X Y).snd.fst v) (fMor C D L X' X h))
+
+def adjUnit1 (C D : Cat1) (L : Functor1 C D) (A : RightAdjoint1 C D L) (X : cObj C) :
+    cHom C X (fObj D C A.fst (fObj C D L X)) :=
+  (A.snd.fst X (fObj C D L X)).fst (cId D (fObj C D L X))
+
+def adjCounit1 (C D : Cat1) (L : Functor1 C D) (A : RightAdjoint1 C D L) (Y : cObj D) :
+    cHom D (fObj C D L (fObj D C A.fst Y)) Y :=
+  (A.snd.fst (fObj D C A.fst Y) Y).snd.fst (cId C (fObj D C A.fst Y))
+
+/-- **Uniqueness of Right Adjoints (`UCAT-ADJOINT-UNIQUENESS`, `0` axioms)**:
+    Any two right adjoints `A1, A2 : RightAdjoint1 C D L` to the same left adjoint `L`
+    are canonically objectwise isomorphic (`Iso1 C (R1 Y) (R2 Y)`), and equal in univalent `C`! -/
+@[stacks "0037", mathlib "CategoryTheory.Adjunction.Unique", vol0 "chapter-12", tag "EN_CT_M1_08" "Canonical Uniqueness of Right Adjoints"]
+def right_adjoint_unique_iso
+    (C D : Cat1)
+    (L : Functor1 C D)
+    (A1 A2 : RightAdjoint1 C D L)
+    (Y : cObj D) :
+    Iso1 C (fObj D C A1.fst Y) (fObj D C A2.fst Y) :=
+  let R1Y := fObj D C A1.fst Y
+  let R2Y := fObj D C A2.fst Y
+  let eps1 := adjCounit1 C D L A1 Y
+  let eps2 := adjCounit1 C D L A2 Y
+  let toMor : cHom C R1Y R2Y := (A2.snd.fst R1Y Y).fst eps1
+  let invMor : cHom C R2Y R1Y := (A1.snd.fst R2Y Y).fst eps2
+  (toMor,
+    (invMor,
+      (equiv_to_inj
+        (cHom C R1Y R1Y)
+        (cHom D (fObj C D L R1Y) Y)
+        (symmEquiv (cHom D (fObj C D L R1Y) Y) (cHom C R1Y R1Y) (A1.snd.fst R1Y Y))
+        (cComp C R1Y R2Y R1Y invMor toMor)
+        (cId C R1Y)
+        (calc
+          (A1.snd.fst R1Y Y).snd.fst (cComp C R1Y R2Y R1Y invMor toMor)
+            = cComp D (fObj C D L R1Y) (fObj C D L R2Y) Y
+                ((A1.snd.fst R2Y Y).snd.fst invMor)
+                (fMor C D L R1Y R2Y toMor) :=
+              A1.snd.snd.snd R1Y R2Y Y toMor invMor
+          _ = cComp D (fObj C D L R1Y) (fObj C D L R2Y) Y eps2 (fMor C D L R1Y R2Y toMor) :=
+              congrArg
+                (fun k => cComp D (fObj C D L R1Y) (fObj C D L R2Y) Y k (fMor C D L R1Y R2Y toMor))
+                ((A1.snd.fst R2Y Y).snd.snd.fst eps2)
+          _ = (A2.snd.fst R1Y Y).snd.fst (cComp C R1Y R2Y R2Y (cId C R2Y) toMor) :=
+              Eq.symm (A2.snd.snd.snd R1Y R2Y Y toMor (cId C R2Y))
+          _ = (A2.snd.fst R1Y Y).snd.fst toMor :=
+              congrArg (A2.snd.fst R1Y Y).snd.fst (cIdLeft C R1Y R2Y toMor)
+          _ = eps1 := (A2.snd.fst R1Y Y).snd.snd.fst eps1),
+       equiv_to_inj
+        (cHom C R2Y R2Y)
+        (cHom D (fObj C D L R2Y) Y)
+        (symmEquiv (cHom D (fObj C D L R2Y) Y) (cHom C R2Y R2Y) (A2.snd.fst R2Y Y))
+        (cComp C R2Y R1Y R2Y toMor invMor)
+        (cId C R2Y)
+        (calc
+          (A2.snd.fst R2Y Y).snd.fst (cComp C R2Y R1Y R2Y toMor invMor)
+            = cComp D (fObj C D L R2Y) (fObj C D L R1Y) Y
+                ((A2.snd.fst R1Y Y).snd.fst toMor)
+                (fMor C D L R2Y R1Y invMor) :=
+              A2.snd.snd.snd R2Y R1Y Y invMor toMor
+          _ = cComp D (fObj C D L R2Y) (fObj C D L R1Y) Y eps1 (fMor C D L R2Y R1Y invMor) :=
+              congrArg
+                (fun k => cComp D (fObj C D L R2Y) (fObj C D L R1Y) Y k (fMor C D L R2Y R1Y invMor))
+                ((A2.snd.fst R1Y Y).snd.snd.fst eps1)
+          _ = (A1.snd.fst R2Y Y).snd.fst (cComp C R2Y R1Y R1Y (cId C R1Y) invMor) :=
+              Eq.symm (A1.snd.snd.snd R2Y R1Y Y invMor (cId C R1Y))
+          _ = (A1.snd.fst R2Y Y).snd.fst invMor :=
+              congrArg (A1.snd.fst R2Y Y).snd.fst (cIdLeft C R2Y R1Y invMor)
+          _ = eps2 := (A1.snd.fst R2Y Y).snd.snd.fst eps2))))
+
+theorem right_adjoint_unique_eq_of_univalent
+    (C D : Cat1)
+    (hUnivC : IsUnivalent1 C)
+    (L : Functor1 C D)
+    (A1 A2 : RightAdjoint1 C D L)
+    (Y : cObj D) :
+    fObj D C A1.fst Y = fObj D C A2.fst Y :=
+  (hUnivC (fObj D C A1.fst Y) (fObj D C A2.fst Y)).fst
+    (right_adjoint_unique_iso C D L A1 A2 Y)
+
+-- ============================================================================
+-- 6. The Fundamental Theorem of Category Theory (`UCAT-EQUIVALENCE-CRITERIA`, Cisinski §6.3)
+-- ============================================================================
+
+def IsFullyFaithful1 (C D : Cat1) (F : Functor1 C D) : Type :=
+  forall (X Y : cObj C),
+    Sigma (invMor : cHom D (fObj C D F X) (fObj C D F Y) -> cHom C X Y),
+      Prod
+        (forall (f : cHom C X Y), invMor (fMor C D F X Y f) = f)
+        (forall (g : cHom D (fObj C D F X) (fObj C D F Y)), fMor C D F X Y (invMor g) = g)
+
+def SplitEssSurj1 (C D : Cat1) (F : Functor1 C D) : Type :=
+  forall (Y : cObj D), Sigma (X : cObj C), Iso1 D (fObj C D F X) Y
+
+/-- Categorical equivalence data `CatEquiv1 C D F` (`G : D -> C`, `η_X : X ≅ G(F X)`, `ε_Y : F(G Y) ≅ Y`
+    with naturality of `η` and `ε`). -/
+def CatEquiv1 (C D : Cat1) (F : Functor1 C D) : Type :=
+  Sigma (G : Functor1 D C),
+    Sigma (eta : forall (X : cObj C), Iso1 C X (fObj D C G (fObj C D F X))),
+      Sigma (eps : forall (Y : cObj D), Iso1 D (fObj C D F (fObj D C G Y)) Y),
+        Prod
+          (forall (X Y : cObj C) (f : cHom C X Y),
+            cComp C X (fObj D C G (fObj C D F X)) (fObj D C G (fObj C D F Y))
+              (fMor D C G (fObj C D F X) (fObj C D F Y) (fMor C D F X Y f))
+              (eta X).fst =
+            cComp C X Y (fObj D C G (fObj C D F Y)) (eta Y).fst f)
+          (forall (U V : cObj D) (g : cHom D U V),
+            cComp D (fObj C D F (fObj D C G U)) U V g (eps U).fst =
+            cComp D (fObj C D F (fObj D C G U)) (fObj C D F (fObj D C G V)) V
+              (eps V).fst
+              (fMor C D F (fObj D C G U) (fObj D C G V) (fMor D C G U V g)))
+
+/-- **Fundamental Theorem (Direction 1 — `ff_and_splitEssSurj_to_catEquiv`, `0` axioms)**:
+    Every fully faithful and split essentially surjective functor `F : C -> D` extends
+    constructively to a categorical equivalence `CatEquiv1 C D F`! -/
+@[cisinski "6.3", stacks "001J", mathlib "CategoryTheory.Equivalence", vol0 "chapter-12", tag "EN_CT_M1_09" "Fundamental Theorem of Category Theory"]
+def ff_and_splitEssSurj_to_catEquiv
+    (C D : Cat1)
+    (F : Functor1 C D)
+    (hFF : IsFullyFaithful1 C D F)
+    (hEss : SplitEssSurj1 C D F) :
+    CatEquiv1 C D F :=
+  let G0 : cObj D -> cObj C := fun Y => (hEss Y).fst
+  let eps : forall (Y : cObj D), Iso1 D (fObj C D F (G0 Y)) Y := fun Y => (hEss Y).snd
+  let gMapD : forall (U V : cObj D), cHom D U V -> cHom D (fObj C D F (G0 U)) (fObj C D F (G0 V)) :=
+    fun U V g =>
+      cComp D (fObj C D F (G0 U)) V (fObj C D F (G0 V))
+        (eps V).snd.fst
+        (cComp D (fObj C D F (G0 U)) U V g (eps U).fst)
+  let G1 : forall (U V : cObj D), cHom D U V -> cHom C (G0 U) (G0 V) :=
+    fun U V g => (hFF (G0 U) (G0 V)).fst (gMapD U V g)
+  let G : Functor1 D C :=
+    (G0,
+      (G1,
+        (fun U =>
+          calc
+            (hFF (G0 U) (G0 U)).fst (gMapD U U (cId D U))
+              = (hFF (G0 U) (G0 U)).fst
+                  (cComp D (fObj C D F (G0 U)) U (fObj C D F (G0 U))
+                    (eps U).snd.fst (eps U).fst) :=
+                congrArg
+                  (fun k =>
+                    (hFF (G0 U) (G0 U)).fst
+                      (cComp D (fObj C D F (G0 U)) U (fObj C D F (G0 U)) (eps U).snd.fst k))
+                  (cIdLeft D (fObj C D F (G0 U)) U (eps U).fst)
+            _ = (hFF (G0 U) (G0 U)).fst (cId D (fObj C D F (G0 U))) :=
+                congrArg (hFF (G0 U) (G0 U)).fst (eps U).snd.snd.fst
+            _ = (hFF (G0 U) (G0 U)).fst (fMor C D F (G0 U) (G0 U) (cId C (G0 U))) :=
+                congrArg (hFF (G0 U) (G0 U)).fst (Eq.symm (fId C D F (G0 U)))
+            _ = cId C (G0 U) :=
+                (hFF (G0 U) (G0 U)).snd.fst (cId C (G0 U)),
+         fun U V W h g =>
+          let FGU := fObj C D F (G0 U)
+          let FGV := fObj C D F (G0 V)
+          let FGW := fObj C D F (G0 W)
+          calc
+            G1 U W (cComp D U V W h g)
+              = (hFF (G0 U) (G0 W)).fst
+                  (cComp D FGU FGV FGW (gMapD V W h) (gMapD U V g)) :=
+                congrArg (hFF (G0 U) (G0 W)).fst
+                  (calc
+                    cComp D FGU W FGW (eps W).snd.fst (cComp D FGU U W (cComp D U V W h g) (eps U).fst)
+                      = cComp D FGU W FGW (eps W).snd.fst
+                          (cComp D FGU V W h (cComp D FGU U V g (eps U).fst)) :=
+                        congrArg (cComp D FGU W FGW (eps W).snd.fst)
+                          (Eq.symm (cAssoc D FGU U V W h g (eps U).fst))
+                    _ = cComp D FGU W FGW (eps W).snd.fst
+                          (cComp D FGU V W (cComp D V V W h (cId D V)) (cComp D FGU U V g (eps U).fst)) :=
+                        congrArg
+                          (fun k => cComp D FGU W FGW (eps W).snd.fst (cComp D FGU V W k (cComp D FGU U V g (eps U).fst)))
+                          (Eq.symm (cIdRight D V W h))
+                    _ = cComp D FGU W FGW (eps W).snd.fst
+                          (cComp D FGU V W
+                            (cComp D V V W h (cComp D V FGV V (eps V).fst (eps V).snd.fst))
+                            (cComp D FGU U V g (eps U).fst)) :=
+                        congrArg
+                          (fun k =>
+                            cComp D FGU W FGW (eps W).snd.fst
+                              (cComp D FGU V W (cComp D V V W h k) (cComp D FGU U V g (eps U).fst)))
+                          (Eq.symm (eps V).snd.snd.snd)
+                    _ = cComp D FGU W FGW (eps W).snd.fst
+                          (cComp D FGU V W
+                            (cComp D V FGV W (cComp D FGV V W h (eps V).fst) (eps V).snd.fst)
+                            (cComp D FGU U V g (eps U).fst)) :=
+                        congrArg
+                          (fun k => cComp D FGU W FGW (eps W).snd.fst (cComp D FGU V W k (cComp D FGU U V g (eps U).fst)))
+                          (cAssoc D V FGV V W h (eps V).fst (eps V).snd.fst)
+                    _ = cComp D FGU W FGW (eps W).snd.fst
+                          (cComp D FGU FGV W (cComp D FGV V W h (eps V).fst) (gMapD U V g)) :=
+                        congrArg (cComp D FGU W FGW (eps W).snd.fst)
+                          (Eq.symm (cAssoc D FGU V FGV W (cComp D FGV V W h (eps V).fst) (eps V).snd.fst (cComp D FGU U V g (eps U).fst)))
+                    _ = cComp D FGU FGV FGW (gMapD V W h) (gMapD U V g) :=
+                        cAssoc D FGU FGV W FGW (eps W).snd.fst (cComp D FGV V W h (eps V).fst) (gMapD U V g))
+            _ = (hFF (G0 U) (G0 W)).fst
+                  (cComp D FGU FGV FGW
+                    (fMor C D F (G0 V) (G0 W) (G1 V W h))
+                    (fMor C D F (G0 U) (G0 V) (G1 U V g))) :=
+                congrArg (hFF (G0 U) (G0 W)).fst
+                  (calc
+                    cComp D FGU FGV FGW (gMapD V W h) (gMapD U V g)
+                      = cComp D FGU FGV FGW
+                          (fMor C D F (G0 V) (G0 W) (G1 V W h))
+                          (gMapD U V g) :=
+                        congrArg
+                          (fun k => cComp D FGU FGV FGW k (gMapD U V g))
+                          (Eq.symm ((hFF (G0 V) (G0 W)).snd.snd (gMapD V W h)))
+                    _ = cComp D FGU FGV FGW
+                          (fMor C D F (G0 V) (G0 W) (G1 V W h))
+                          (fMor C D F (G0 U) (G0 V) (G1 U V g)) :=
+                        congrArg
+                          (cComp D FGU FGV FGW (fMor C D F (G0 V) (G0 W) (G1 V W h)))
+                          (Eq.symm ((hFF (G0 U) (G0 V)).snd.snd (gMapD U V g))))
+            _ = (hFF (G0 U) (G0 W)).fst
+                  (fMor C D F (G0 U) (G0 W) (cComp C (G0 U) (G0 V) (G0 W) (G1 V W h) (G1 U V g))) :=
+                congrArg (hFF (G0 U) (G0 W)).fst
+                  (Eq.symm (fComp C D F (G0 U) (G0 V) (G0 W) (G1 V W h) (G1 U V g)))
+            _ = cComp C (G0 U) (G0 V) (G0 W) (G1 V W h) (G1 U V g) :=
+                (hFF (G0 U) (G0 W)).snd.fst (cComp C (G0 U) (G0 V) (G0 W) (G1 V W h) (G1 U V g)))))
+  let eta : forall (X : cObj C), Iso1 C X (G0 (fObj C D F X)) :=
+    fun X =>
+      let FX := fObj C D F X
+      let GFX := G0 FX
+      let FGFX := fObj C D F GFX
+      let toM := (hFF X GFX).fst (eps FX).snd.fst
+      let invM := (hFF GFX X).fst (eps FX).fst
+      (toM,
+        (invM,
+          (calc
+            cComp C X GFX X invM toM
+              = (hFF X X).fst (fMor C D F X X (cComp C X GFX X invM toM)) :=
+                Eq.symm ((hFF X X).snd.fst (cComp C X GFX X invM toM))
+            _ = (hFF X X).fst (cComp D FX FGFX FX (fMor C D F GFX X invM) (fMor C D F X GFX toM)) :=
+                congrArg (hFF X X).fst (fComp C D F X GFX X invM toM)
+            _ = (hFF X X).fst (cComp D FX FGFX FX (eps FX).fst (fMor C D F X GFX toM)) :=
+                congrArg
+                  (fun k => (hFF X X).fst (cComp D FX FGFX FX k (fMor C D F X GFX toM)))
+                  ((hFF GFX X).snd.snd (eps FX).fst)
+            _ = (hFF X X).fst (cComp D FX FGFX FX (eps FX).fst (eps FX).snd.fst) :=
+                congrArg
+                  (fun k => (hFF X X).fst (cComp D FX FGFX FX (eps FX).fst k))
+                  ((hFF X GFX).snd.snd (eps FX).snd.fst)
+            _ = (hFF X X).fst (cId D FX) :=
+                congrArg (hFF X X).fst (eps FX).snd.snd.snd
+            _ = (hFF X X).fst (fMor C D F X X (cId C X)) :=
+                congrArg (hFF X X).fst (Eq.symm (fId C D F X))
+            _ = cId C X := (hFF X X).snd.fst (cId C X),
+           calc
+            cComp C GFX X GFX toM invM
+              = (hFF GFX GFX).fst (fMor C D F GFX GFX (cComp C GFX X GFX toM invM)) :=
+                Eq.symm ((hFF GFX GFX).snd.fst (cComp C GFX X GFX toM invM))
+            _ = (hFF GFX GFX).fst (cComp D FGFX FX FGFX (fMor C D F X GFX toM) (fMor C D F GFX X invM)) :=
+                congrArg (hFF GFX GFX).fst (fComp C D F GFX X GFX toM invM)
+            _ = (hFF GFX GFX).fst (cComp D FGFX FX FGFX (eps FX).snd.fst (fMor C D F GFX X invM)) :=
+                congrArg
+                  (fun k => (hFF GFX GFX).fst (cComp D FGFX FX FGFX k (fMor C D F GFX X invM)))
+                  ((hFF X GFX).snd.snd (eps FX).snd.fst)
+            _ = (hFF GFX GFX).fst (cComp D FGFX FX FGFX (eps FX).snd.fst (eps FX).fst) :=
+                congrArg
+                  (fun k => (hFF GFX GFX).fst (cComp D FGFX FX FGFX (eps FX).snd.fst k))
+                  ((hFF GFX X).snd.snd (eps FX).fst)
+            _ = (hFF GFX GFX).fst (cId D FGFX) :=
+                congrArg (hFF GFX GFX).fst (eps FX).snd.snd.fst
+            _ = (hFF GFX GFX).fst (fMor C D F GFX GFX (cId C GFX)) :=
+                congrArg (hFF GFX GFX).fst (Eq.symm (fId C D F GFX))
+            _ = cId C GFX := (hFF GFX GFX).snd.fst (cId C GFX))))
+  (G,
+    (eta,
+      (eps,
+        (fun X Y f =>
+          let FX := fObj C D F X
+          let FY := fObj C D F Y
+          let GFX := G0 FX
+          let GFY := G0 FY
+          let FGFX := fObj C D F GFX
+          let FGFY := fObj C D F GFY
+          let Ff := fMor C D F X Y f
+          calc
+            cComp C X GFX GFY (G1 FX FY Ff) (eta X).fst
+              = (hFF X GFY).fst (fMor C D F X GFY (cComp C X GFX GFY (G1 FX FY Ff) (eta X).fst)) :=
+                Eq.symm ((hFF X GFY).snd.fst (cComp C X GFX GFY (G1 FX FY Ff) (eta X).fst))
+            _ = (hFF X GFY).fst (cComp D FX FGFX FGFY (fMor C D F GFX GFY (G1 FX FY Ff)) (fMor C D F X GFX (eta X).fst)) :=
+                congrArg (hFF X GFY).fst (fComp C D F X GFX GFY (G1 FX FY Ff) (eta X).fst)
+            _ = (hFF X GFY).fst (cComp D FX FGFX FGFY (gMapD FX FY Ff) (fMor C D F X GFX (eta X).fst)) :=
+                congrArg
+                  (fun k => (hFF X GFY).fst (cComp D FX FGFX FGFY k (fMor C D F X GFX (eta X).fst)))
+                  ((hFF GFX GFY).snd.snd (gMapD FX FY Ff))
+            _ = (hFF X GFY).fst (cComp D FX FGFX FGFY (gMapD FX FY Ff) (eps FX).snd.fst) :=
+                congrArg
+                  (fun k => (hFF X GFY).fst (cComp D FX FGFX FGFY (gMapD FX FY Ff) k))
+                  ((hFF X GFX).snd.snd (eps FX).snd.fst)
+            _ = (hFF X GFY).fst (cComp D FX FY FGFY (eps FY).snd.fst Ff) :=
+                congrArg (hFF X GFY).fst
+                  (calc
+                    cComp D FX FGFX FGFY
+                        (cComp D FGFX FY FGFY (eps FY).snd.fst (cComp D FGFX FX FY Ff (eps FX).fst))
+                        (eps FX).snd.fst
+                      = cComp D FX FY FGFY (eps FY).snd.fst
+                          (cComp D FX FGFX FY (cComp D FGFX FX FY Ff (eps FX).fst) (eps FX).snd.fst) :=
+                        Eq.symm (cAssoc D FX FGFX FY FGFY (eps FY).snd.fst (cComp D FGFX FX FY Ff (eps FX).fst) (eps FX).snd.fst)
+                    _ = cComp D FX FY FGFY (eps FY).snd.fst
+                          (cComp D FX FX FY Ff (cComp D FX FGFX FX (eps FX).fst (eps FX).snd.fst)) :=
+                        congrArg (cComp D FX FY FGFY (eps FY).snd.fst)
+                          (Eq.symm (cAssoc D FX FGFX FX FY Ff (eps FX).fst (eps FX).snd.fst))
+                    _ = cComp D FX FY FGFY (eps FY).snd.fst (cComp D FX FX FY Ff (cId D FX)) :=
+                        congrArg (fun k => cComp D FX FY FGFY (eps FY).snd.fst (cComp D FX FX FY Ff k))
+                          (eps FX).snd.snd.snd
+                    _ = cComp D FX FY FGFY (eps FY).snd.fst Ff :=
+                        congrArg (cComp D FX FY FGFY (eps FY).snd.fst) (cIdRight D FX FY Ff))
+            _ = (hFF X GFY).fst (cComp D FX FY FGFY (fMor C D F Y GFY (eta Y).fst) Ff) :=
+                congrArg
+                  (fun k => (hFF X GFY).fst (cComp D FX FY FGFY k Ff))
+                  (Eq.symm ((hFF Y GFY).snd.snd (eps FY).snd.fst))
+            _ = (hFF X GFY).fst (fMor C D F X GFY (cComp C X Y GFY (eta Y).fst f)) :=
+                congrArg (hFF X GFY).fst (Eq.symm (fComp C D F X Y GFY (eta Y).fst f))
+            _ = cComp C X Y GFY (eta Y).fst f :=
+                (hFF X GFY).snd.fst (cComp C X Y GFY (eta Y).fst f),
+         fun U V g =>
+          let FGU := fObj C D F (G0 U)
+          let FGV := fObj C D F (G0 V)
+          calc
+            cComp D FGU U V g (eps U).fst
+              = cComp D FGU V V (cId D V) (cComp D FGU U V g (eps U).fst) :=
+                Eq.symm (cIdLeft D FGU V (cComp D FGU U V g (eps U).fst))
+            _ = cComp D FGU V V (cComp D V FGV V (eps V).fst (eps V).snd.fst) (cComp D FGU U V g (eps U).fst) :=
+                congrArg (fun k => cComp D FGU V V k (cComp D FGU U V g (eps U).fst))
+                  (Eq.symm (eps V).snd.snd.snd)
+            _ = cComp D FGU FGV V (eps V).fst (gMapD U V g) :=
+                Eq.symm (cAssoc D FGU V FGV V (eps V).fst (eps V).snd.fst (cComp D FGU U V g (eps U).fst))
+            _ = cComp D FGU FGV V (eps V).fst (fMor C D F (G0 U) (G0 V) (G1 U V g)) :=
+                congrArg (cComp D FGU FGV V (eps V).fst)
+                  (Eq.symm ((hFF (G0 U) (G0 V)).snd.snd (gMapD U V g)))))))
+
+/-- **Fundamental Theorem (Direction 2 — `catEquiv_implies_splitEssSurj_and_faithful`, `0` axioms)**:
+    Every `CatEquiv1 C D F` is split essentially surjective (`Y ↦ (G Y, ε_Y)`) and faithful! -/
+def catEquiv_to_splitEssSurj
+    (C D : Cat1)
+    (F : Functor1 C D)
+    (eqv : CatEquiv1 C D F) : SplitEssSurj1 C D F :=
+  fun Y => (fObj D C eqv.fst Y, eqv.snd.snd.fst Y)
+
+theorem catEquiv_is_faithful
+    (C D : Cat1)
+    (F : Functor1 C D)
+    (eqv : CatEquiv1 C D F)
+    (X Y : cObj C)
+    (f1 f2 : cHom C X Y)
+    (hEq : fMor C D F X Y f1 = fMor C D F X Y f2) :
+    f1 = f2 :=
+  let G := eqv.fst
+  let eta := eqv.snd.fst
+  let natEta := eqv.snd.snd.snd.fst
+  let GFX := fObj D C G (fObj C D F X)
+  let GFY := fObj D C G (fObj C D F Y)
+  calc
+    f1 = cComp C X Y Y (cId C Y) f1 := Eq.symm (cIdLeft C X Y f1)
+    _ = cComp C X Y Y (cComp C Y GFY Y (eta Y).snd.fst (eta Y).fst) f1 :=
+        congrArg (fun k => cComp C X Y Y k f1) (Eq.symm (eta Y).snd.snd.fst)
+    _ = cComp C X GFY Y (eta Y).snd.fst (cComp C X Y GFY (eta Y).fst f1) :=
+        Eq.symm (cAssoc C X Y GFY Y (eta Y).snd.fst (eta Y).fst f1)
+    _ = cComp C X GFY Y (eta Y).snd.fst
+          (cComp C X GFX GFY (fMor D C G (fObj C D F X) (fObj C D F Y) (fMor C D F X Y f1)) (eta X).fst) :=
+        congrArg (cComp C X GFY Y (eta Y).snd.fst) (Eq.symm (natEta X Y f1))
+    _ = cComp C X GFY Y (eta Y).snd.fst
+          (cComp C X GFX GFY (fMor D C G (fObj C D F X) (fObj C D F Y) (fMor C D F X Y f2)) (eta X).fst) :=
+        congrArg
+          (fun k =>
+            cComp C X GFY Y (eta Y).snd.fst
+              (cComp C X GFX GFY (fMor D C G (fObj C D F X) (fObj C D F Y) k) (eta X).fst))
+          hEq
+    _ = cComp C X GFY Y (eta Y).snd.fst (cComp C X Y GFY (eta Y).fst f2) :=
+        congrArg (cComp C X GFY Y (eta Y).snd.fst) (natEta X Y f2)
+    _ = cComp C X Y Y (cComp C Y GFY Y (eta Y).snd.fst (eta Y).fst) f2 :=
+        cAssoc C X Y GFY Y (eta Y).snd.fst (eta Y).fst f2
+    _ = cComp C X Y Y (cId C Y) f2 :=
+        congrArg (fun k => cComp C X Y Y k f2) (eta Y).snd.snd.fst
+    _ = f2 := cIdLeft C X Y f2
+
+-- ============================================================================
+-- 7. `NC-15a` (Part 1a): Non-Full Faithful + Essentially Surjective Functor Refuted!
+-- ============================================================================
+
+def BoolCode (x y : Bool) : Type :=
+  if x then (if y then Unit else Empty) else (if y then Empty else Unit)
+
+theorem boolReflCode (x : Bool) : BoolCode x x := by
+  cases x with
+    | false => exact ()
+    | true => exact ()
+
+def boolEncode (x y : Bool) (p : x = y) : BoolCode x y :=
+  Eq.ndrec Bool x (BoolCode x) (boolReflCode x) y p
+
+theorem boolDecode (x y : Bool) (c : BoolCode x y) : x = y := by
+  cases x with
+    | false =>
+      cases y with
+        | false => rfl
+        | true => cases c
+    | true =>
+      cases y with
+        | false => cases c
+        | true => rfl
+
+theorem boolCode_isProp (x y : Bool) (u v : BoolCode x y) : u = v := by
+  cases x with
+    | false =>
+      cases y with
+        | false => rfl
+        | true => cases u
+    | true =>
+      cases y with
+        | false => cases u
+        | true => rfl
+
+theorem path_symm_trans_cancel (A : Type) (x y : A) (u : x = y) :
+    pathTrans A y x y (Eq.symm u) u = rfl :=
+  Eq.rec A x (fun z u0 => pathTrans A z x z (Eq.symm u0) u0 = rfl) rfl y u
+
+def boolNu (x y : Bool) (p : x = y) : x = y :=
+  boolDecode x y (boolEncode x y p)
+
+def boolCap (x y : Bool) (p : x = y) : x = y :=
+  pathTrans Bool x x y (Eq.symm (boolNu x x rfl)) (boolNu x y p)
+
+theorem boolCap_id (x y : Bool) (p : x = y) : boolCap x y p = p :=
+  Eq.rec Bool x (fun z rz => boolCap x z rz = rz) (path_symm_trans_cancel Bool x x (boolNu x x rfl)) y p
+
+theorem boolNu_const (x y : Bool) (p q : x = y) : boolNu x y p = boolNu x y q :=
+  congrArg (boolDecode x y) (boolCode_isProp x y (boolEncode x y p) (boolEncode x y q))
+
+/-- Constructive HoTT Hedberg Theorem for `Bool` (`0` axioms, zero UIP/Axiom K!). -/
+theorem bool_eq_isSet (x y : Bool) (p q : x = y) : p = q :=
+  calc
+    p = boolCap x y p := Eq.symm (boolCap_id x y p)
+    _ = boolCap x y q :=
+        congrArg (pathTrans Bool x x y (Eq.symm (boolNu x x rfl))) (boolNu_const x y p q)
+    _ = q := boolCap_id x y q
+
+def DiscreteBoolCat : Cat1 :=
+  (Bool,
+    (fun (x y : Bool) => x = y,
+      (fun (_ : Bool) => rfl,
+        (fun (x y z : Bool) (g : y = z) (f : x = y) => pathTrans Bool x y z f g,
+          (fun (x y : Bool) (f : x = y) => bool_eq_isSet x y (pathTrans Bool x y y f rfl) f,
+            (fun (x y : Bool) (f : x = y) => bool_eq_isSet x y (pathTrans Bool x x y rfl f) f,
+              fun (w x y z : Bool) (h : y = z) (g : x = y) (f : w = x) =>
+                bool_eq_isSet w z
+                  (pathTrans Bool w y z (pathTrans Bool w x y f g) h)
+                  (pathTrans Bool w x z f (pathTrans Bool x y z g h))))))))
+
+def posetArrowHom (x y : Bool) : Type :=
+  if x then (if y then Unit else Empty) else Unit
+
+theorem posetArrowId (x : Bool) : posetArrowHom x x := by
+  cases x with
+    | false => exact ()
+    | true => exact ()
+
+theorem posetArrowComp (x y z : Bool) (g : posetArrowHom y z) (f : posetArrowHom x y) : posetArrowHom x z := by
+  cases x with
+    | false => exact ()
+    | true =>
+      cases y with
+        | false => cases f
+        | true =>
+          cases z with
+            | false => cases g
+            | true => exact ()
+
+theorem posetArrowHom_isProp (x y : Bool) (u v : posetArrowHom x y) : u = v := by
+  cases x with
+    | false => rfl
+    | true =>
+      cases y with
+        | false => cases u
+        | true => rfl
+
+def WalkingArrowPosetCat : Cat1 :=
+  (Bool,
+    (posetArrowHom,
+      (posetArrowId,
+        (posetArrowComp,
+          (fun x y f => posetArrowHom_isProp x y (posetArrowComp x y y (posetArrowId y) f) f,
+            (fun x y f => posetArrowHom_isProp x y (posetArrowComp x x y f (posetArrowId x)) f,
+              fun w x y z h g f =>
+                posetArrowHom_isProp w z
+                  (posetArrowComp w y z h (posetArrowComp w x y g f))
+                  (posetArrowComp w x z (posetArrowComp x y z h g) f)))))))
+
+def inclBoolToPosetMor (x y : Bool) (p : x = y) : posetArrowHom x y :=
+  Eq.ndrec Bool x (posetArrowHom x) (posetArrowId x) y p
+
+def inclBoolToPoset : Functor1 DiscreteBoolCat WalkingArrowPosetCat :=
+  (fun (x : Bool) => x,
+    (inclBoolToPosetMor,
+      (fun x => posetArrowHom_isProp x x (inclBoolToPosetMor x x rfl) (posetArrowId x),
+       fun x y z g f =>
+        posetArrowHom_isProp x z
+          (inclBoolToPosetMor x z (pathTrans Bool x y z f g))
+          (posetArrowComp x y z (inclBoolToPosetMor y z g) (inclBoolToPosetMor x y f)))))
+
+/-- `inclBoolToPoset` is split essentially surjective (`Y ↦ (Y, idIso1)`) and faithful! -/
+def inclBoolToPoset_splitEssSurj : SplitEssSurj1 DiscreteBoolCat WalkingArrowPosetCat inclBoolToPoset :=
+  fun y => (y, idIso1 WalkingArrowPosetCat y)
+
+theorem inclBoolToPoset_faithful
+    (x y : Bool)
+    (p q : x = y)
+    (_ : inclBoolToPosetMor x y p = inclBoolToPosetMor x y q) :
+    p = q :=
+  bool_eq_isSet x y p q
+
+/-- **`NC-15a` (Part 1a.1)**: `inclBoolToPoset` is NOT full (`false -> true` has `()` in `Poset`, `Empty` in `DiscreteBool`)! -/
+@[cisinski "6.3", vol0 "chapter-12", tag "EN_NC15A_NONFULL" "NC-15a Faithful + Split Ess. Surj. Non-Full Functor Refuted"]
+theorem inclBoolToPoset_not_full :
+    IsFullyFaithful1 DiscreteBoolCat WalkingArrowPosetCat inclBoolToPoset -> Empty := by
+  intro hFF
+  have hFalseEqTrue : false = true := (hFF false true).fst ()
+  contradiction
+
+/-- **`NC-15a` (Part 1a.2)**: Despite being faithful AND split essentially surjective (bijective on objects!),
+    `inclBoolToPoset` cannot underlie any `CatEquiv1` (`false -> true` arrow has no backward image in `true = false`)! -/
+theorem inclBoolToPoset_not_catEquiv :
+    CatEquiv1 DiscreteBoolCat WalkingArrowPosetCat inclBoolToPoset -> Empty := by
+  intro eqv
+  have hMor : cHom DiscreteBoolCat (fObj WalkingArrowPosetCat DiscreteBoolCat eqv.fst false)
+      (fObj WalkingArrowPosetCat DiscreteBoolCat eqv.fst true) :=
+    fMor WalkingArrowPosetCat DiscreteBoolCat eqv.fst false true ()
+  have hFalse : false = fObj WalkingArrowPosetCat DiscreteBoolCat eqv.fst false := (eqv.snd.fst false).fst
+  have hTrue : fObj WalkingArrowPosetCat DiscreteBoolCat eqv.fst true = true := (eqv.snd.fst true).snd.fst
+  have hAbsurd : false = true :=
+    calc
+      false = fObj WalkingArrowPosetCat DiscreteBoolCat eqv.fst false := hFalse
+      _ = fObj WalkingArrowPosetCat DiscreteBoolCat eqv.fst true := hMor
+      _ = true := hTrue
+  contradiction
+
+end CategoryTheory

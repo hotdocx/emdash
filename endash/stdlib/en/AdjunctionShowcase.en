@@ -1,0 +1,63 @@
+-- Pillar 3b Showcase: Directed `WalkingArrow`, Eckmann–Hilton vs. Gray Square
+-- Interchanger, Došen-Style Adjunctions (`by dosen_cut`), Monads, Δ ⊣ ×, & LCCC Σ_u ⊣ u* ⊣ Π_u
+
+import Cat.Adjunction
+
+namespace Showcase.Adjunction
+
+/-- Directed interval arrow `seg : 0 → 1` in `WalkingArrow` has NO inverse (`NC-10a`)! -/
+theorem walking_arrow_seg_non_invertible :
+    ¬ IsIso WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg :=
+  WalkingArrow.seg_not_isIso
+
+/-- Backward Hom space `Hom(WalkingArrow, 1, 0)` is equivalent to `Empty`! -/
+theorem walking_arrow_backward_hom_empty :
+    Obj (Hom WalkingArrow WalkingArrow.one WalkingArrow.zero) ≃ Empty :=
+  WalkingArrow.hom10_equiv_empty
+
+/-- Došen Mate Roundtrip (`Φ⁻¹(Φ(k)) = k`) discharged automatically by `dosen_cut`! -/
+theorem dosen_mate_left_right
+    (A : StrictCat 0) (B : StrictCat 0)
+    (F : Functor A B) (G : Functor B A)
+    (adj : Adjunction A B F G)
+    (a : Obj A) (b : Obj B)
+    (k : Obj (Hom B (F.map0 a) b)) :
+    Adjunction.mateLeft adj (Adjunction.mateRight adj k) = k := by
+  dosen_cut
+
+/-- Došen Off-Diagonal Left Cut (`Φ⁻¹(Φ(f) ∘ g) = f ∘ F[g]`) discharged by `dosen_cut`! -/
+theorem dosen_left_off_diagonal_cut
+    (A : StrictCat 0) (B : StrictCat 0)
+    (F : Functor A B) (G : Functor B A)
+    (adj : Adjunction A B F G)
+    (a0 : Obj A) (a : Obj A) (b : Obj B)
+    (g : Obj (Hom A a0 a))
+    (f : Obj (Hom B (F.map0 a) b)) :
+    Adjunction.mateLeft adj (Adjunction.mateRight adj f ∘ g) = (f ∘ F.map1 g) := by
+  dosen_cut
+
+/-- Došen Off-Diagonal Right Cut (`Φ(g ∘ Φ⁻¹(f)) = G[g] ∘ f`) discharged by `dosen_cut`! -/
+theorem dosen_right_off_diagonal_cut
+    (A : StrictCat 0) (B : StrictCat 0)
+    (F : Functor A B) (G : Functor B A)
+    (adj : Adjunction A B F G)
+    (a : Obj A) (b : Obj B) (b1 : Obj B)
+    (f : Obj (Hom A a (G.map0 b)))
+    (g : Obj (Hom B b b1)) :
+    Adjunction.mateRight adj (g ∘ Adjunction.mateLeft adj f) = (G.map1 g ∘ f) := by
+  dosen_cut
+
+#check @EckmannHilton.omega2_comm
+#check @EckmannHilton.strictCat_middle_four
+#check @GrayInterchanger.whiskering_ne
+#check @Monad.assoc
+#check @CartesianAdj.binary_product_hom_equiv
+#check @LCCC.sigma_pullback_equiv
+#check @LCCC.pullback_pi_equiv
+#check @LCCC.frobenius_equiv
+#print axioms walking_arrow_seg_non_invertible
+#print axioms dosen_mate_left_right
+#print axioms dosen_left_off_diagonal_cut
+#print axioms dosen_right_off_diagonal_cut
+
+end Showcase.Adjunction

@@ -1,0 +1,1788 @@
+/-
+  Phase A4 (Volume II Chapter 3 Core): Glued Kähler Differentials `Ω^1_{P^1/R}`,
+  Canonical Bundle `ω_{P^1/R} ≃ O(-2)`, the Euler Short Exact Sequence,
+  Genus-0 Riemann–Roch, & Non-Degenerate Algebraic Serre Duality
+  (`stdlib/en/AlgebraicGeometry/EulerCanonicalSerre.en`, `0` Axioms, `0 LOC` TCB Delta).
+
+  Synthesizes:
+    1. Leibniz Unit-Inversion Differential Law `du = -u^2 · dt` (`derivation_unit_inv_law`
+       on Wave 9's `Derivation1`), Glued Kähler 1-Forms `Ω^1_{P^1/R}` (`Omega1P1Sections`),
+       and Canonical Bundle Identification `ω_{P^1/R} := Ω^1_{P^1/R} ≃ O_{P^1}(-2)` both
+       in `Pic^{glued}(P^1_R)` (`canonical_bundle_eq_o_minus_2_in_pic`, `deg(ω_{P^1}) = -2`)
+       and on sections (`omega1_sections_equiv_o_minus_2`) (`@[ega "IV.16.4"]`, `@[stacks "01V4"]`).
+    2. **The Euler Short Exact Sequence** `0 -> Ω^1_{P^1/R} --ι--> O(-1) ⊕ O(-1) --ε--> O_{P^1} -> 0`:
+       chartwise split-injectivity of `ι`, composition annihilation `ε ∘ ι = 0`, constructive
+       middle exactness `Ker(ε_0) ≃ Ω^1(U_0)` & `Ker(ε_1) ≃ Ω^1(U_1)`, chartwise surjectivity
+       of `ε`, Laurent overlap gluing compatibility (`eulerGlobalIncl`, `eulerGlobalEval`), and
+       exterior determinant `[O(-1)] ⊗ [O(-1)] = [ω_{P^1/R}]` (`@[ega "IV.16.4"]`, `@[stacks "01V4"]`).
+    3. **Complete Čech Cohomology of `O_{P^1}(n)` (`∀ n ∈ Z`), Genus-0 Riemann–Roch, Residue
+       Trace, & Non-Degenerate Algebraic Serre Duality**:
+       - General non-negative global sections `H^0(P^1_R, O(d)) ≃ R^{d+1}` (`h0_nonneg_equiv_freePow`);
+       - Genuine 2-chart Čech quotient `H^1(P^1_R, O(n)) := R[t, t^{-1}] / im(δ_n)` (`CechH1P1 R n`);
+       - Vanishing `H^1(P^1_R, O(d)) ≃ Unit` (`d ≥ 0`, certifying arithmetic genus `g(P^1) = h^1(O) = 0`)
+         and `H^1(P^1_R, O(-1)) ≃ Unit`;
+       - Principal-part equivalence `H^1(P^1_R, O(-d - 2)) ≃ R^{d+1}` (`cechH1_neg_ge2_equiv_freePow`)
+         and **Residue Trace Isomorphism** `res : H^1(P^1_R, O(-2)) ≃ R` (`h1_o_minus_2_equiv_base`);
+       - **Genus-0 Riemann–Roch Theorem** (`riemann_roch_p1`): `χ(P^1, O(n)) = n + 1` for ALL `n ∈ Z`;
+       - **Non-Degenerate Algebraic Serre Duality** (`serre_duality_all_int_equiv_dual`):
+         `H^1(P^1_R, O(-n - 2)) ≃ Hom_R(H^0(P^1_R, O(n)), R)` for ALL `n ∈ Z` (`@[ega "III.2.1"]`, `@[stacks "0B59"]`).
+    4. Mandatory Soundness & Negative Controls (`NC-18b` Part 2):
+       - `euler_sequence_not_globally_split` & `euler_sequence_not_globally_split_f2`:
+         although `ε` splits locally on `U_0` and `U_1`, the Euler exact sequence has **NO** global
+         section `σ : Γ(P^1_R, O) -> Γ(P^1_R, O(-1)^{⊕ 2})` with `ε ∘ σ = id` over any non-trivial ring!
+       - `omega1_global_sections_contractible` & `omega1_no_nonzero_global_section`:
+         `Γ(P^1_R, ω_{P^1/R}) ≃ Unit` (no non-zero global regular 1-forms on `P^1_R`).
+-/
+
+import AlgebraicGeometry.LineBundlesPicard
+
+namespace AlgebraicGeometry
+
+open HigherAlgebra
+open Combinatorics
+open GroupTheory
+
+-- ============================================================================
+-- 1. Ring & Module Negation Helpers, Leibniz Unit-Inversion Law `du = -u^2 dt`,
+--    & Canonical Bundle `ω_{P^1/R} := Ω^1_{P^1/R} ≃ O(-2)` (`@[ega "IV.16.4"]`, `@[stacks "01V4"]`)
+-- ============================================================================
+
+theorem rmod_eq_neg_of_add_eq_zero
+    (B : CommRing1)
+    (M : RMod1 B)
+    (x y : rmCar1 B M)
+    (h : rmAdd1 B M x y = rmZero1 B M) :
+    x = @RMod1.neg B M y :=
+  calc
+    x = rmAdd1 B M x (rmZero1 B M) := Eq.symm (@RMod1.addZero B M x)
+    _ = rmAdd1 B M x (rmAdd1 B M y (@RMod1.neg B M y)) :=
+        congrArg (rmAdd1 B M x)
+          (Eq.symm
+            (calc
+              rmAdd1 B M y (@RMod1.neg B M y)
+                = rmAdd1 B M (@RMod1.neg B M y) y := @RMod1.addComm B M y (@RMod1.neg B M y)
+              _ = rmZero1 B M := @RMod1.addLeftNeg B M y))
+    _ = rmAdd1 B M (rmAdd1 B M x y) (@RMod1.neg B M y) :=
+        Eq.symm (@RMod1.addAssoc B M x y (@RMod1.neg B M y))
+    _ = rmAdd1 B M (rmZero1 B M) (@RMod1.neg B M y) :=
+        congrArg (fun z => rmAdd1 B M z (@RMod1.neg B M y)) h
+    _ = @RMod1.neg B M y := @RMod1.zeroAdd B M (@RMod1.neg B M y)
+
+theorem ring_add_right_neg (R : CommRing1) (x : crCar R) :
+    crAdd R x (crNeg R x) = crZero R :=
+  calc
+    crAdd R x (crNeg R x) = crAdd R (crNeg R x) x := AssocRing1.addComm (crRing R) x (crNeg R x)
+    _ = crZero R := AssocRing1.addLeftNeg (crRing R) x
+
+theorem ring_neg_zero (R : CommRing1) : crNeg R (crZero R) = crZero R :=
+  Eq.symm
+    (rmod_eq_neg_of_add_eq_zero R (regularRMod1 R) (crZero R) (crZero R)
+      (AssocRing1.zeroAdd (crRing R) (crZero R)))
+
+theorem ring_neg_involutive (R : CommRing1) (x : crCar R) :
+    crNeg R (crNeg R x) = x :=
+  Eq.symm
+    (rmod_eq_neg_of_add_eq_zero R (regularRMod1 R) x (crNeg R x) (ring_add_right_neg R x))
+
+theorem ring_neg_add_distrib (R : CommRing1) (a b : crCar R) :
+    crNeg R (crAdd R a b) = crAdd R (crNeg R a) (crNeg R b) :=
+  Eq.symm
+    (rmod_eq_neg_of_add_eq_zero R (regularRMod1 R)
+      (crAdd R (crNeg R a) (crNeg R b))
+      (crAdd R a b)
+      (calc
+        crAdd R (crAdd R (crNeg R a) (crNeg R b)) (crAdd R a b)
+          = crAdd R (crAdd R (crNeg R a) a) (crAdd R (crNeg R b) b) :=
+            rmod_middle_four R (regularRMod1 R) (crNeg R a) (crNeg R b) a b
+        _ = crAdd R (crZero R) (crAdd R (crNeg R b) b) :=
+            congrArg (fun z => crAdd R z (crAdd R (crNeg R b) b)) (AssocRing1.addLeftNeg (crRing R) a)
+        _ = crAdd R (crNeg R b) b := AssocRing1.zeroAdd (crRing R) (crAdd R (crNeg R b) b)
+        _ = crZero R := AssocRing1.addLeftNeg (crRing R) b))
+
+theorem ring_neg_mul_left (R : CommRing1) (a b : crCar R) :
+    crMul R (crNeg R a) b = crNeg R (crMul R a b) :=
+  rmod_eq_neg_of_add_eq_zero R (regularRMod1 R)
+    (crMul R (crNeg R a) b)
+    (crMul R a b)
+    (calc
+      crAdd R (crMul R (crNeg R a) b) (crMul R a b)
+        = crMul R (crAdd R (crNeg R a) a) b :=
+          Eq.symm (AssocRing1.rightDistrib (crRing R) (crNeg R a) a b)
+      _ = crMul R (crZero R) b :=
+          congrArg (fun z => crMul R z b) (AssocRing1.addLeftNeg (crRing R) a)
+      _ = crZero R := ring_zeroMul R b)
+
+theorem ring_negOne_sq_eq_one (R : CommRing1) :
+    crMul R (crNeg R (crOne R)) (crNeg R (crOne R)) = crOne R :=
+  calc
+    crMul R (crNeg R (crOne R)) (crNeg R (crOne R))
+      = crNeg R (crMul R (crOne R) (crNeg R (crOne R))) :=
+        ring_neg_mul_left R (crOne R) (crNeg R (crOne R))
+    _ = crNeg R (crNeg R (crOne R)) :=
+        congrArg (crNeg R) (AssocRing1.oneMul (crRing R) (crNeg R (crOne R)))
+    _ = crOne R := ring_neg_involutive R (crOne R)
+
+/-- Canonical multiplicative unit `-1_R ∈ G_m(R) = R^×` (`(-1)^2 = 1`). -/
+def negOneUnit (R : SetCommRing1) : UnitsCarrier R :=
+  (crNeg (scrRing R) (crOne (scrRing R)),
+    (crNeg (scrRing R) (crOne (scrRing R)),
+     ring_negOne_sq_eq_one (scrRing R)))
+
+/-- **Leibniz Unit-Inversion Differential Law (`derivation_unit_inv_law`, `@[ega "IV.16.4"]`, `0` axioms!)**:
+    For ANY relative derivation `D ∈ Der_A(B, M)` (from Wave 9's `HigherAlgebra.CotangentDeformation`)
+    and ANY multiplicative inverse pair `t * u = 1_B` (modeling `u = t^{-1}` on `U_0 ∩ U_1`),
+    `D(u) = -(u^2) · D(t)` (`du = -t^{-2} dt`)! -/
+@[ega "IV.16.4", stacks "00RO", stacks "01V4", vol1 "chapter-11", vol2 "chapter-3", tag "EN_AG_A4_01" "Leibniz Unit-Inversion Differential Law du = -t^{-2} dt"]
+theorem derivation_unit_inv_law
+    (A B : CommRing1)
+    (str : CommRingHom1 A B)
+    (M : RMod1 B)
+    (D : Derivation1 A B str M)
+    (t u : crCar B)
+    (htu : crMul B t u = crOne B) :
+    D.fst u = @RMod1.neg B M (rmSmul1 B M (crMul B u u) (D.fst t)) :=
+  let hSumZero : rmAdd1 B M (rmSmul1 B M t (D.fst u)) (rmSmul1 B M u (D.fst t)) = rmZero1 B M :=
+    calc
+      rmAdd1 B M (rmSmul1 B M t (D.fst u)) (rmSmul1 B M u (D.fst t))
+        = D.fst (crMul B t u) := Eq.symm (D.snd.snd.fst t u)
+      _ = D.fst (crOne B) := congrArg D.fst htu
+      _ = rmZero1 B M := derivation1_map_one A B str M D
+  let hut : crMul B u t = crOne B :=
+    calc
+      crMul B u t = crMul B t u := CommRing1.mulComm B u t
+      _ = crOne B := htu
+  let hScaled : rmAdd1 B M (D.fst u) (rmSmul1 B M (crMul B u u) (D.fst t)) = rmZero1 B M :=
+    calc
+      rmAdd1 B M (D.fst u) (rmSmul1 B M (crMul B u u) (D.fst t))
+        = rmAdd1 B M (rmSmul1 B M (crOne B) (D.fst u)) (rmSmul1 B M (crMul B u u) (D.fst t)) :=
+          congrArg (fun z => rmAdd1 B M z (rmSmul1 B M (crMul B u u) (D.fst t)))
+            (Eq.symm (@RMod1.oneSmul B M (D.fst u)))
+      _ = rmAdd1 B M (rmSmul1 B M (crMul B u t) (D.fst u)) (rmSmul1 B M (crMul B u u) (D.fst t)) :=
+          congrArg (fun r => rmAdd1 B M (rmSmul1 B M r (D.fst u)) (rmSmul1 B M (crMul B u u) (D.fst t)))
+            (Eq.symm hut)
+      _ = rmAdd1 B M (rmSmul1 B M u (rmSmul1 B M t (D.fst u))) (rmSmul1 B M (crMul B u u) (D.fst t)) :=
+          congrArg (fun z => rmAdd1 B M z (rmSmul1 B M (crMul B u u) (D.fst t)))
+            (@RMod1.mulSmul B M u t (D.fst u))
+      _ = rmAdd1 B M (rmSmul1 B M u (rmSmul1 B M t (D.fst u))) (rmSmul1 B M u (rmSmul1 B M u (D.fst t))) :=
+          congrArg (rmAdd1 B M (rmSmul1 B M u (rmSmul1 B M t (D.fst u))))
+            (@RMod1.mulSmul B M u u (D.fst t))
+      _ = rmSmul1 B M u (rmAdd1 B M (rmSmul1 B M t (D.fst u)) (rmSmul1 B M u (D.fst t))) :=
+          Eq.symm (@RMod1.smulAdd B M u (rmSmul1 B M t (D.fst u)) (rmSmul1 B M u (D.fst t)))
+      _ = rmSmul1 B M u (rmZero1 B M) :=
+          congrArg (rmSmul1 B M u) hSumZero
+      _ = rmZero1 B M := @RMod1.smulZero B M u
+  rmod_eq_neg_of_add_eq_zero B M (D.fst u) (rmSmul1 B M (crMul B u u) (D.fst t)) hScaled
+
+/-- Canonical bundle class `[ω_{P^1/R}] := [(-1_R, -2)] ∈ Pic^{glued}(P^1_R)` glued by `du = -t^{-2} dt`! -/
+@[ega "IV.16.4", stacks "01V4", mathlib "AlgebraicGeometry.ProjectiveSpectrum.StructureSheaf", vol2 "chapter-3", tag "EN_AG_A4_02" "Canonical Bundle Isomorphism ω_{P^1/R} := Ω^1_{P^1/R} ≃ O(-2)"]
+def picClassOmega1 (R : SetCommRing1) : PicGluedP1 R :=
+  picGluedProj R (negOneUnit R, Int.negSucc 1)
+
+theorem canonical_bundle_eq_o_minus_2_in_pic (R : SetCommRing1) :
+    picClassOmega1 R = picClassO R (Int.negSucc 1) :=
+  Eq.symm (picClassO_eq_proj R (negOneUnit R) (Int.negSucc 1))
+
+theorem canonical_bundle_deg_eq_minus_2 (R : SetCommRing1) :
+    picDeg R (picClassOmega1 R) = Int.negSucc 1 :=
+  rfl
+
+/-- Glued global sections of `Ω^1_{P^1/R}`: pairs `(f_0(t) dt, f_1(u) du)` satisfying
+    `f_0(t) = -t^{-2} f_1(t^{-1})` across `U_0 ∩ U_1`! -/
+def Omega1P1Sections (R : SetCommRing1) : Type :=
+  Sigma (charts : Prod (ChartPoly R) (ChartPoly R)),
+    forall (z : Int),
+      embedChartPoly R charts.fst z =
+        crNeg (scrRing R) (laurentMulPow R (Int.negSucc 1) (laurentSwapU R (embedChartPoly R charts.snd)) z)
+
+theorem omega1P1Sections_ext
+    (R : SetCommRing1)
+    (w1 w2 : Omega1P1Sections R)
+    (h0 : forall (m : Nat), w1.fst.fst m = w2.fst.fst m)
+    (h1 : forall (m : Nat), w1.fst.snd m = w2.fst.snd m) :
+    w1 = w2 := by
+  apply alg_sigma_prop_ext
+  · intro charts p1 p2
+    ext z
+    exact
+      scrSet R
+        (embedChartPoly R charts.fst z)
+        (crNeg (scrRing R) (laurentMulPow R (Int.negSucc 1) (laurentSwapU R (embedChartPoly R charts.snd)) z))
+        (p1 z)
+        (p2 z)
+  · apply alg_prod_eq
+    · ext m
+      exact h0 m
+    · ext m
+      exact h1 m
+
+def negChartPoly (R : SetCommRing1) (p : ChartPoly R) (m : Nat) : scrCar R :=
+  crNeg (scrRing R) (p m)
+
+theorem embedNegChartPoly_eq (R : SetCommRing1) (p : ChartPoly R) (z : Int) :
+    embedChartPoly R (negChartPoly R p) z = crNeg (scrRing R) (embedChartPoly R p z) := by
+  cases z with
+  | inl _ => rfl
+  | inr _ => exact Eq.symm (ring_neg_zero (scrRing R))
+
+/-- **Section Equivalence `Γ(P^1_R, Ω^1_{P^1/R}) ≃ Γ(P^1_R, O(-2))` (`omega1_sections_equiv_o_minus_2`, `0` axioms!)**:
+    Sending `(f_0, f_1) ↦ (f_0, -f_1)` identifies glued Kähler 1-forms with `O(-2)` sections! -/
+@[ega "IV.16.4", stacks "01V4", vol2 "chapter-3"]
+def omega1_sections_equiv_o_minus_2 (R : SetCommRing1) :
+    Omega1P1Sections R ≃ TwistingP1Sections R (Int.negSucc 1) :=
+  let RR := scrRing R
+  let toOM2 : Omega1P1Sections R -> TwistingP1Sections R (Int.negSucc 1) :=
+    fun w =>
+      ((w.fst.fst, negChartPoly R w.fst.snd),
+       fun z =>
+        let idx := Int.neg (intShift z (Int.neg (Int.negSucc 1)))
+        calc
+          embedChartPoly R w.fst.fst z
+            = crNeg RR (embedChartPoly R w.fst.snd idx) := w.snd z
+          _ = embedChartPoly R (negChartPoly R w.fst.snd) idx :=
+              Eq.symm (embedNegChartPoly_eq R w.fst.snd idx))
+  let fromOM2 : TwistingP1Sections R (Int.negSucc 1) -> Omega1P1Sections R :=
+    fun s =>
+      ((s.fst.fst, negChartPoly R s.fst.snd),
+       fun z =>
+        let idx := Int.neg (intShift z (Int.neg (Int.negSucc 1)))
+        calc
+          embedChartPoly R s.fst.fst z
+            = embedChartPoly R s.fst.snd idx := s.snd z
+          _ = crNeg RR (crNeg RR (embedChartPoly R s.fst.snd idx)) :=
+              Eq.symm (ring_neg_involutive RR (embedChartPoly R s.fst.snd idx))
+          _ = crNeg RR (embedChartPoly R (negChartPoly R s.fst.snd) idx) :=
+              congrArg (crNeg RR) (Eq.symm (embedNegChartPoly_eq R s.fst.snd idx)))
+  (toOM2,
+    (fromOM2,
+      (fun w =>
+        omega1P1Sections_ext R (fromOM2 (toOM2 w)) w
+          (fun _ => rfl)
+          (fun m => ring_neg_involutive RR (w.fst.snd m)),
+       fun s =>
+        twistingP1Sections_ext R (Int.negSucc 1) (toOM2 (fromOM2 s)) s
+          (fun _ => rfl)
+          (fun m => ring_neg_involutive RR (s.fst.snd m)))))
+
+-- ============================================================================
+-- 2. The Euler Short Exact Sequence `0 -> Ω^1_{P^1/R} --ι--> O(-1)^{⊕ 2} --ε--> O_{P^1} -> 0`
+--    & Exterior Determinant `[O(-1)] ⊗ [O(-1)] = [ω_{P^1/R}]` (`@[ega "IV.16.4"]`, `@[stacks "01V4"]`)
+-- ============================================================================
+
+def addChartPoly (R : SetCommRing1) (p q : ChartPoly R) (m : Nat) : scrCar R :=
+  crAdd (scrRing R) (p m) (q m)
+
+def mulByTChartPoly (R : SetCommRing1) (p : ChartPoly R) (m : Nat) : scrCar R :=
+  match m with
+  | 0 => crZero (scrRing R)
+  | Nat.succ k => p k
+
+theorem embedAddChartPoly_eq (R : SetCommRing1) (p q : ChartPoly R) (z : Int) :
+    embedChartPoly R (addChartPoly R p q) z =
+      crAdd (scrRing R) (embedChartPoly R p z) (embedChartPoly R q z) := by
+  cases z with
+  | inl _ => rfl
+  | inr _ => exact Eq.symm (AssocRing1.zeroAdd (crRing (scrRing R)) (crZero (scrRing R)))
+
+theorem embedMulByTChartPoly_eq (R : SetCommRing1) (p : ChartPoly R) (z : Int) :
+    embedChartPoly R (mulByTChartPoly R p) z =
+      laurentMulPow R (Int.ofNat 1) (embedChartPoly R p) z := by
+  cases z with
+  | inl m =>
+    cases m with
+    | zero => rfl
+    | succ _ => rfl
+  | inr _ => rfl
+
+/-- Chart-0 Euler maps on `U_0 = Spec R[t]`:
+    `ι_0(f_0 dt) = (-t · f_0, f_0)` and `ε_0(a_0, b_0) = a_0 + t · b_0`. -/
+@[ega "IV.16.4", stacks "01V4", vol2 "chapter-3", tag "EN_AG_A4_03" "Euler Short Exact Sequence 0 -> Ω^1_{P^1/R} -> O(-1)^{⊕ 2} -> O_{P^1} -> 0"]
+def eulerInclChart0 (R : SetCommRing1) (f0 : ChartPoly R) : Prod (ChartPoly R) (ChartPoly R) :=
+  (negChartPoly R (mulByTChartPoly R f0), f0)
+
+def eulerEvalChart0 (R : SetCommRing1) (ab : Prod (ChartPoly R) (ChartPoly R)) : ChartPoly R :=
+  addChartPoly R ab.fst (mulByTChartPoly R ab.snd)
+
+/-- Chart-1 Euler maps on `U_1 = Spec R[u]` (`u = t^{-1}`):
+    `ι_1(f_1 du) = (f_1, -u · f_1)` and `ε_1(a_1, b_1) = u · a_1 + b_1`. -/
+def eulerInclChart1 (R : SetCommRing1) (f1 : ChartPoly R) : Prod (ChartPoly R) (ChartPoly R) :=
+  (f1, negChartPoly R (mulByTChartPoly R f1))
+
+def eulerEvalChart1 (R : SetCommRing1) (ab : Prod (ChartPoly R) (ChartPoly R)) : ChartPoly R :=
+  addChartPoly R (mulByTChartPoly R ab.fst) ab.snd
+
+/-- **Euler Composition Vanishing (`ε_0 ∘ ι_0 = 0` & `ε_1 ∘ ι_1 = 0`, `0` axioms!)**! -/
+theorem euler_comp_zero_chart0 (R : SetCommRing1) (f0 : ChartPoly R) (m : Nat) :
+    eulerEvalChart0 R (eulerInclChart0 R f0) m = crZero (scrRing R) :=
+  AssocRing1.addLeftNeg (crRing (scrRing R)) (mulByTChartPoly R f0 m)
+
+theorem euler_comp_zero_chart1 (R : SetCommRing1) (f1 : ChartPoly R) (m : Nat) :
+    eulerEvalChart1 R (eulerInclChart1 R f1) m = crZero (scrRing R) :=
+  ring_add_right_neg (scrRing R) (mulByTChartPoly R f1 m)
+
+/-- **Euler Left Retraction / Split Injectivity on Each Affine Chart (`0` axioms!)**! -/
+theorem euler_incl_chart0_retract (R : SetCommRing1) (f0 : ChartPoly R) :
+    (eulerInclChart0 R f0).snd = f0 :=
+  rfl
+
+theorem euler_incl_chart1_retract (R : SetCommRing1) (f1 : ChartPoly R) :
+    (eulerInclChart1 R f1).fst = f1 :=
+  rfl
+
+/-- **Euler Exactness at the Middle: `Ker(ε_0) ≃ Ω^1(U_0)` & `Ker(ε_1) ≃ Ω^1(U_1)` (`0` axioms!)**! -/
+def EulerKerChart0 (R : SetCommRing1) : Type :=
+  Sigma (ab : Prod (ChartPoly R) (ChartPoly R)),
+    forall (m : Nat), eulerEvalChart0 R ab m = crZero (scrRing R)
+
+def EulerKerChart1 (R : SetCommRing1) : Type :=
+  Sigma (ab : Prod (ChartPoly R) (ChartPoly R)),
+    forall (m : Nat), eulerEvalChart1 R ab m = crZero (scrRing R)
+
+theorem eulerKerChart0_ext
+    (R : SetCommRing1)
+    (k1 k2 : EulerKerChart0 R)
+    (h0 : forall (m : Nat), k1.fst.fst m = k2.fst.fst m)
+    (h1 : forall (m : Nat), k1.fst.snd m = k2.fst.snd m) :
+    k1 = k2 := by
+  apply alg_sigma_prop_ext
+  · intro ab p1 p2
+    ext m
+    exact scrSet R (eulerEvalChart0 R ab m) (crZero (scrRing R)) (p1 m) (p2 m)
+  · apply alg_prod_eq
+    · ext m
+      exact h0 m
+    · ext m
+      exact h1 m
+
+theorem eulerKerChart1_ext
+    (R : SetCommRing1)
+    (k1 k2 : EulerKerChart1 R)
+    (h0 : forall (m : Nat), k1.fst.fst m = k2.fst.fst m)
+    (h1 : forall (m : Nat), k1.fst.snd m = k2.fst.snd m) :
+    k1 = k2 := by
+  apply alg_sigma_prop_ext
+  · intro ab p1 p2
+    ext m
+    exact scrSet R (eulerEvalChart1 R ab m) (crZero (scrRing R)) (p1 m) (p2 m)
+  · apply alg_prod_eq
+    · ext m
+      exact h0 m
+    · ext m
+      exact h1 m
+
+@[ega "IV.16.4", stacks "01V4", vol2 "chapter-3"]
+def euler_exact_ker_equiv_chart0 (R : SetCommRing1) :
+    EulerKerChart0 R ≃ ChartPoly R :=
+  let RR := scrRing R
+  let toOmega : EulerKerChart0 R -> ChartPoly R := fun k => k.fst.snd
+  let fromOmega : ChartPoly R -> EulerKerChart0 R :=
+    fun f0 => (eulerInclChart0 R f0, euler_comp_zero_chart0 R f0)
+  (toOmega,
+    (fromOmega,
+      (fun k =>
+        eulerKerChart0_ext R (fromOmega (toOmega k)) k
+          (fun m =>
+            Eq.symm
+              (rmod_eq_neg_of_add_eq_zero RR (regularRMod1 RR)
+                (k.fst.fst m)
+                (mulByTChartPoly R k.fst.snd m)
+                (k.snd m)))
+          (fun _ => rfl),
+       fun _ => rfl)))
+
+def euler_exact_ker_equiv_chart1 (R : SetCommRing1) :
+    EulerKerChart1 R ≃ ChartPoly R :=
+  let RR := scrRing R
+  let toOmega : EulerKerChart1 R -> ChartPoly R := fun k => k.fst.fst
+  let fromOmega : ChartPoly R -> EulerKerChart1 R :=
+    fun f1 => (eulerInclChart1 R f1, euler_comp_zero_chart1 R f1)
+  (toOmega,
+    (fromOmega,
+      (fun k =>
+        eulerKerChart1_ext R (fromOmega (toOmega k)) k
+          (fun _ => rfl)
+          (fun m =>
+            Eq.symm
+              (rmod_eq_neg_of_add_eq_zero RR (regularRMod1 RR)
+                (k.fst.snd m)
+                (mulByTChartPoly R k.fst.fst m)
+                (calc
+                  crAdd RR (k.fst.snd m) (mulByTChartPoly R k.fst.fst m)
+                    = crAdd RR (mulByTChartPoly R k.fst.fst m) (k.fst.snd m) :=
+                      AssocRing1.addComm (crRing RR) (k.fst.snd m) (mulByTChartPoly R k.fst.fst m)
+                  _ = crZero RR := k.snd m))),
+       fun _ => rfl)))
+
+/-- **Local Chart Splitting / Surjectivity of `ε_0` and `ε_1` (`0` axioms!)**:
+    Locally on `U_0`, `σ_0(g_0) = (g_0, 0)` splits `ε_0`; locally on `U_1`, `σ_1(g_1) = (0, g_1)` splits `ε_1`! -/
+theorem euler_eval_chart0_local_section (R : SetCommRing1) (g0 : ChartPoly R) (m : Nat) :
+    eulerEvalChart0 R (g0, fun _ => crZero (scrRing R)) m = g0 m := by
+  cases m with
+  | zero => exact AssocRing1.addZero (crRing (scrRing R)) (g0 0)
+  | succ k => exact AssocRing1.addZero (crRing (scrRing R)) (g0 (Nat.succ k))
+
+theorem euler_eval_chart1_local_section (R : SetCommRing1) (g1 : ChartPoly R) (m : Nat) :
+    eulerEvalChart1 R (fun _ => crZero (scrRing R), g1) m = g1 m := by
+  cases m with
+  | zero => exact AssocRing1.zeroAdd (crRing (scrRing R)) (g1 0)
+  | succ k => exact AssocRing1.zeroAdd (crRing (scrRing R)) (g1 (Nat.succ k))
+
+/-- **Global Overlap Compatibility of `ι` and `ε` Across `U_0 ∩ U_1` (`0` axioms!)**! -/
+def EulerDirectSumOM1 (R : SetCommRing1) : Type :=
+  Prod (TwistingP1Sections R (Int.negSucc 0)) (TwistingP1Sections R (Int.negSucc 0))
+
+theorem euler_incl_glues_comp1 (R : SetCommRing1) (w : Omega1P1Sections R) (z : Int) :
+    embedChartPoly R (eulerInclChart0 R w.fst.fst).fst z =
+      laurentMulPow R (Int.negSucc 0) (laurentSwapU R (embedChartPoly R (eulerInclChart1 R w.fst.snd).fst)) z :=
+  let RR := scrRing R
+  let f0 := w.fst.fst
+  let f1 := w.fst.snd
+  let hIdx : Int.neg (intShift (Int.pred z) (Int.ofNat 2)) = Int.neg (Int.succ z) :=
+    congrArg Int.neg
+      (calc
+        Int.succ (Int.succ (Int.pred z))
+          = Int.succ z := congrArg Int.succ (Int.succ_pred z))
+  calc
+    embedChartPoly R (negChartPoly R (mulByTChartPoly R f0)) z
+      = crNeg RR (embedChartPoly R (mulByTChartPoly R f0) z) :=
+        embedNegChartPoly_eq R (mulByTChartPoly R f0) z
+    _ = crNeg RR (embedChartPoly R f0 (Int.pred z)) :=
+        congrArg (crNeg RR) (embedMulByTChartPoly_eq R f0 z)
+    _ = crNeg RR (crNeg RR (embedChartPoly R f1 (Int.neg (intShift (Int.pred z) (Int.ofNat 2))))) :=
+        congrArg (crNeg RR) (w.snd (Int.pred z))
+    _ = embedChartPoly R f1 (Int.neg (intShift (Int.pred z) (Int.ofNat 2))) :=
+        ring_neg_involutive RR (embedChartPoly R f1 (Int.neg (intShift (Int.pred z) (Int.ofNat 2))))
+    _ = embedChartPoly R f1 (Int.neg (Int.succ z)) :=
+        congrArg (embedChartPoly R f1) hIdx
+
+theorem euler_incl_glues_comp2 (R : SetCommRing1) (w : Omega1P1Sections R) (z : Int) :
+    embedChartPoly R (eulerInclChart0 R w.fst.fst).snd z =
+      laurentMulPow R (Int.negSucc 0) (laurentSwapU R (embedChartPoly R (eulerInclChart1 R w.fst.snd).snd)) z :=
+  let RR := scrRing R
+  let f0 := w.fst.fst
+  let f1 := w.fst.snd
+  let uArg := Int.neg (Int.succ z)
+  let hIdx : Int.pred uArg = Int.neg (Int.succ (Int.succ z)) :=
+    Eq.symm (intNeg_succ (Int.succ z))
+  calc
+    embedChartPoly R f0 z
+      = crNeg RR (embedChartPoly R f1 (Int.neg (Int.succ (Int.succ z)))) := w.snd z
+    _ = crNeg RR (embedChartPoly R f1 (Int.pred uArg)) :=
+        congrArg (fun q => crNeg RR (embedChartPoly R f1 q)) (Eq.symm hIdx)
+    _ = crNeg RR (embedChartPoly R (mulByTChartPoly R f1) uArg) :=
+        congrArg (crNeg RR) (Eq.symm (embedMulByTChartPoly_eq R f1 uArg))
+    _ = embedChartPoly R (negChartPoly R (mulByTChartPoly R f1)) uArg :=
+        Eq.symm (embedNegChartPoly_eq R (mulByTChartPoly R f1) uArg)
+
+def eulerGlobalIncl (R : SetCommRing1) (w : Omega1P1Sections R) : EulerDirectSumOM1 R :=
+  ((((eulerInclChart0 R w.fst.fst).fst, (eulerInclChart1 R w.fst.snd).fst),
+    euler_incl_glues_comp1 R w),
+   (((eulerInclChart0 R w.fst.fst).snd, (eulerInclChart1 R w.fst.snd).snd),
+    euler_incl_glues_comp2 R w))
+
+theorem euler_eval_glues_on_overlap
+    (R : SetCommRing1)
+    (sA sB : TwistingP1Sections R (Int.negSucc 0))
+    (z : Int) :
+    embedChartPoly R (eulerEvalChart0 R (sA.fst.fst, sB.fst.fst)) z =
+      laurentMulPow R (Int.ofNat 0) (laurentSwapU R (embedChartPoly R (eulerEvalChart1 R (sA.fst.snd, sB.fst.snd)))) z :=
+  let RR := scrRing R
+  let a0 := sA.fst.fst
+  let a1 := sA.fst.snd
+  let b0 := sB.fst.fst
+  let b1 := sB.fst.snd
+  let hTermA : embedChartPoly R a0 z = embedChartPoly R (mulByTChartPoly R a1) (Int.neg z) :=
+    calc
+      embedChartPoly R a0 z
+        = embedChartPoly R a1 (Int.neg (Int.succ z)) := sA.snd z
+      _ = embedChartPoly R a1 (Int.pred (Int.neg z)) :=
+          congrArg (embedChartPoly R a1) (intNeg_succ z)
+      _ = embedChartPoly R (mulByTChartPoly R a1) (Int.neg z) :=
+          Eq.symm (embedMulByTChartPoly_eq R a1 (Int.neg z))
+  let hTermB : embedChartPoly R (mulByTChartPoly R b0) z = embedChartPoly R b1 (Int.neg z) :=
+    calc
+      embedChartPoly R (mulByTChartPoly R b0) z
+        = embedChartPoly R b0 (Int.pred z) := embedMulByTChartPoly_eq R b0 z
+      _ = embedChartPoly R b1 (Int.neg (Int.succ (Int.pred z))) := sB.snd (Int.pred z)
+      _ = embedChartPoly R b1 (Int.neg z) :=
+          congrArg (fun q => embedChartPoly R b1 (Int.neg q)) (Int.succ_pred z)
+  calc
+    embedChartPoly R (addChartPoly R a0 (mulByTChartPoly R b0)) z
+      = crAdd RR (embedChartPoly R a0 z) (embedChartPoly R (mulByTChartPoly R b0) z) :=
+        embedAddChartPoly_eq R a0 (mulByTChartPoly R b0) z
+    _ = crAdd RR (embedChartPoly R (mulByTChartPoly R a1) (Int.neg z)) (embedChartPoly R (mulByTChartPoly R b0) z) :=
+        congrArg (fun x => crAdd RR x (embedChartPoly R (mulByTChartPoly R b0) z)) hTermA
+    _ = crAdd RR (embedChartPoly R (mulByTChartPoly R a1) (Int.neg z)) (embedChartPoly R b1 (Int.neg z)) :=
+        congrArg (crAdd RR (embedChartPoly R (mulByTChartPoly R a1) (Int.neg z))) hTermB
+    _ = embedChartPoly R (addChartPoly R (mulByTChartPoly R a1) b1) (Int.neg z) :=
+        Eq.symm (embedAddChartPoly_eq R (mulByTChartPoly R a1) b1 (Int.neg z))
+
+def eulerGlobalEval (R : SetCommRing1) (ab : EulerDirectSumOM1 R) :
+    TwistingP1Sections R (Int.ofNat 0) :=
+  ((eulerEvalChart0 R (ab.fst.fst.fst, ab.snd.fst.fst),
+    eulerEvalChart1 R (ab.fst.fst.snd, ab.snd.fst.snd)),
+   euler_eval_glues_on_overlap R ab.fst ab.snd)
+
+/-- **Exterior Determinant `[Λ^2(O(-1) ⊕ O(-1))] = [O(-1)] ⊗ [O(-1)] = [ω_{P^1/R}]` (`0` axioms!)**! -/
+@[ega "IV.16.4", stacks "01V4", vol2 "chapter-3", tag "EN_AG_A4_04" "Exterior Determinant Isomorphism Λ^2(O(-1)^{⊕ 2}) ≃ Ω^1_{P^1/R}"]
+def det2x2 (R : CommRing1) (v w : Prod (crCar R) (crCar R)) : crCar R :=
+  crAdd R (crMul R v.fst w.snd) (crNeg R (crMul R v.snd w.fst))
+
+theorem det2x2_alternating_self_zero (R : CommRing1) (v : Prod (crCar R) (crCar R)) :
+    det2x2 R v v = crZero R :=
+  calc
+    crAdd R (crMul R v.fst v.snd) (crNeg R (crMul R v.snd v.fst))
+      = crAdd R (crMul R v.fst v.snd) (crNeg R (crMul R v.fst v.snd)) :=
+        congrArg (fun z => crAdd R (crMul R v.fst v.snd) (crNeg R z)) (CommRing1.mulComm R v.snd v.fst)
+    _ = crZero R := ring_add_right_neg R (crMul R v.fst v.snd)
+
+theorem euler_det_eq_canonical_in_pic (R : SetCommRing1) :
+    picTensor R (picClassO R (Int.negSucc 0)) (picClassO R (Int.negSucc 0)) = picClassOmega1 R :=
+  Eq.symm (canonical_bundle_eq_o_minus_2_in_pic R)
+
+-- ============================================================================
+-- 3. Complete Čech Cohomology `H^0(P^1_R, O(n))` & `H^1(P^1_R, O(n))` (`∀ n ∈ Z`),
+--    Residue Trace `H^1(O(-2)) ≃ R`, & Genus-0 Riemann–Roch `χ(O(n)) = n + 1`
+--    (`@[ega "III.2.1"]`, `@[stacks "0B59"]`)
+-- ============================================================================
+
+/-- Right inverse to `chartPolyToFreePow` on degree-bounded polynomials (`0` axioms). -/
+theorem chartPolyToFreePow_right_inv
+    (R : SetCommRing1)
+    (n : Nat) :
+    forall (p : ChartPoly R),
+      (forall (k : Nat), p (Nat.add n k) = crZero (scrRing R)) ->
+      forall (m : Nat),
+        freePowToChartPoly R n (chartPolyToFreePow R n p) m = p m := by
+  induction n with
+  | zero =>
+    intro p hVan m
+    exact Eq.symm (hVan m)
+  | succ q ih =>
+    intro p hVan m
+    cases m with
+    | zero => rfl
+    | succ j =>
+      exact
+        ih (fun u => p (Nat.succ u))
+          (fun k =>
+            calc
+              p (Nat.succ (Nat.add q k))
+                = p (Nat.add (Nat.succ q) k) := congrArg p (Eq.symm (Nat.succ_add q k))
+              _ = crZero (scrRing R) := hVan k)
+          j
+
+/-- Reversed bounded chart polynomial `p_1(j) := p_0(d - j)` (`0` when `j > d`). -/
+def reverseBoundedChartPoly (R : SetCommRing1) (d : Nat) (p0 : ChartPoly R) (j : Nat) : scrCar R :=
+  embedChartPoly R p0 (intShift (Int.ofNat d) (Int.neg (Int.ofNat j)))
+
+theorem embedReverseBounded_eq
+    (R : SetCommRing1)
+    (d : Nat)
+    (p0 : ChartPoly R)
+    (hVan : forall (k : Nat), p0 (Nat.add (Nat.succ d) k) = crZero (scrRing R))
+    (w : Int) :
+    embedChartPoly R (reverseBoundedChartPoly R d p0) w =
+      embedChartPoly R p0 (intShift (Int.ofNat d) (Int.neg w)) := by
+  cases w with
+  | inl _ => rfl
+  | inr k =>
+    have hShift : intShift (Int.ofNat d) (Int.neg (Int.negSucc k)) = Int.ofNat (Nat.add (Nat.succ d) k) :=
+      calc
+        intShift (Int.ofNat d) (Int.ofNat (Nat.succ k))
+          = Int.ofNat (Nat.add d (Nat.succ k)) := iterSuccInt_inl d (Nat.succ k)
+        _ = Int.ofNat (Nat.succ (Nat.add d k)) := congrArg Int.ofNat (Nat.add_succ d k)
+        _ = Int.ofNat (Nat.add (Nat.succ d) k) := congrArg Int.ofNat (Eq.symm (Nat.succ_add d k))
+    exact
+      calc
+        crZero (scrRing R)
+          = p0 (Nat.add (Nat.succ d) k) := Eq.symm (hVan k)
+        _ = embedChartPoly R p0 (Int.ofNat (Nat.add (Nat.succ d) k)) := rfl
+        _ = embedChartPoly R p0 (intShift (Int.ofNat d) (Int.neg (Int.negSucc k))) :=
+            congrArg (embedChartPoly R p0) (Eq.symm hShift)
+
+theorem int_shift_cancel_d (d : Nat) (z : Int) :
+    intShift (Int.ofNat d) (Int.neg (Int.neg (intShift z (Int.neg (Int.ofNat d))))) = z :=
+  calc
+    intShift (Int.ofNat d) (Int.neg (Int.neg (intShift z (Int.neg (Int.ofNat d)))))
+      = intShift (Int.ofNat d) (intShift z (Int.neg (Int.ofNat d))) :=
+        congrArg (intShift (Int.ofNat d)) (intNeg_involutive (intShift z (Int.neg (Int.ofNat d))))
+    _ = intShift (intShift z (Int.neg (Int.ofNat d))) (Int.ofNat d) :=
+        intShift_comm (Int.ofNat d) (intShift z (Int.neg (Int.ofNat d)))
+    _ = intShift z (intShift (Int.neg (Int.ofNat d)) (Int.ofNat d)) :=
+        intShift_assoc z (Int.neg (Int.ofNat d)) (Int.ofNat d)
+    _ = intShift z (Int.ofNat 0) :=
+        congrArg (intShift z) (intShift_neg_left (Int.ofNat d))
+    _ = z := rfl
+
+theorem intShift_inl_succ_inr_succ (m q : Nat) :
+    intShift (Int.ofNat (Nat.succ m)) (Int.negSucc (Nat.succ q)) =
+      intShift (Int.ofNat m) (Int.negSucc q) :=
+  calc
+    intShift (Int.ofNat (Nat.succ m)) (Int.negSucc (Nat.succ q))
+      = Int.succ (intShift (Int.ofNat m) (Int.negSucc (Nat.succ q))) :=
+        intShift_succ_left (Int.ofNat m) (Int.negSucc (Nat.succ q))
+    _ = iterPredInt (Int.ofNat m) q :=
+        Int.succ_pred (iterPredInt (Int.ofNat m) q)
+
+theorem intShift_above_d_minus_inr (q k : Nat) :
+    intShift (Int.ofNat (Nat.add (Nat.succ (Nat.succ q)) k)) (Int.negSucc q) =
+      Int.ofNat (Nat.succ k) := by
+  induction q with
+  | zero => rfl
+  | succ r ih =>
+    have hStep :
+        intShift (Int.ofNat (Nat.add (Nat.succ (Nat.succ (Nat.succ r))) k)) (Int.negSucc (Nat.succ r)) =
+          intShift (Int.ofNat (Nat.add (Nat.succ (Nat.succ r)) k)) (Int.negSucc r) :=
+      calc
+        intShift (Int.ofNat (Nat.add (Nat.succ (Nat.succ (Nat.succ r))) k)) (Int.negSucc (Nat.succ r))
+          = intShift (Int.ofNat (Nat.succ (Nat.add (Nat.succ (Nat.succ r)) k))) (Int.negSucc (Nat.succ r)) :=
+            congrArg (fun u => intShift (Int.ofNat u) (Int.negSucc (Nat.succ r)))
+              (Nat.succ_add (Nat.succ (Nat.succ r)) k)
+        _ = intShift (Int.ofNat (Nat.add (Nat.succ (Nat.succ r)) k)) (Int.negSucc r) :=
+            intShift_inl_succ_inr_succ (Nat.add (Nat.succ (Nat.succ r)) k) r
+    exact
+      calc
+        intShift (Int.ofNat (Nat.add (Nat.succ (Nat.succ (Nat.succ r))) k)) (Int.negSucc (Nat.succ r))
+          = intShift (Int.ofNat (Nat.add (Nat.succ (Nat.succ r)) k)) (Int.negSucc r) := hStep
+        _ = Int.ofNat (Nat.succ k) := ih
+
+theorem intShift_above_d_minus_d (d k : Nat) :
+    intShift (Int.ofNat (Nat.add (Nat.succ d) k)) (Int.neg (Int.ofNat d)) =
+      Int.ofNat (Nat.succ k) := by
+  cases d with
+  | zero => rfl
+  | succ q => exact intShift_above_d_minus_inr q k
+
+theorem twisting_nonneg_vanishes_above_d
+    (R : SetCommRing1)
+    (d : Nat)
+    (s : TwistingP1Sections R (Int.ofNat d))
+    (k : Nat) :
+    s.fst.fst (Nat.add (Nat.succ d) k) = crZero (scrRing R) :=
+  let m := Nat.add (Nat.succ d) k
+  calc
+    s.fst.fst m
+      = embedChartPoly R s.fst.snd (Int.neg (intShift (Int.ofNat m) (Int.neg (Int.ofNat d)))) :=
+        s.snd (Int.ofNat m)
+    _ = embedChartPoly R s.fst.snd (Int.neg (Int.ofNat (Nat.succ k))) :=
+        congrArg (fun q => embedChartPoly R s.fst.snd (Int.neg q)) (intShift_above_d_minus_d d k)
+    _ = crZero (scrRing R) := rfl
+
+theorem int_neg_d_minus_j_minus_d (d j : Nat) :
+    Int.neg (intShift (intShift (Int.ofNat d) (Int.neg (Int.ofNat j))) (Int.neg (Int.ofNat d))) =
+      Int.ofNat j :=
+  let hCancel :
+      intShift (intShift (Int.ofNat d) (Int.neg (Int.ofNat j))) (Int.neg (Int.ofNat d)) =
+        Int.neg (Int.ofNat j) :=
+    calc
+      intShift (intShift (Int.ofNat d) (Int.neg (Int.ofNat j))) (Int.neg (Int.ofNat d))
+        = intShift (intShift (Int.neg (Int.ofNat j)) (Int.ofNat d)) (Int.neg (Int.ofNat d)) :=
+          congrArg (fun q => intShift q (Int.neg (Int.ofNat d)))
+            (intShift_comm (Int.ofNat d) (Int.neg (Int.ofNat j)))
+      _ = intShift (Int.neg (Int.ofNat j)) (intShift (Int.ofNat d) (Int.neg (Int.ofNat d))) :=
+          intShift_assoc (Int.neg (Int.ofNat j)) (Int.ofNat d) (Int.neg (Int.ofNat d))
+      _ = intShift (Int.neg (Int.ofNat j)) (Int.ofNat 0) :=
+          congrArg (intShift (Int.neg (Int.ofNat j))) (intShift_neg_right (Int.ofNat d))
+      _ = Int.neg (Int.ofNat j) := rfl
+  calc
+    Int.neg (intShift (intShift (Int.ofNat d) (Int.neg (Int.ofNat j))) (Int.neg (Int.ofNat d)))
+      = Int.neg (Int.neg (Int.ofNat j)) := congrArg Int.neg hCancel
+    _ = Int.ofNat j := intNeg_involutive (Int.ofNat j)
+
+/-- **General Non-Negative Global Sections `H^0(P^1_R, O(d)) ≃ R^{d+1}` (`h0_nonneg_equiv_freePow`, `0` axioms!)**! -/
+@[ega "III.2.1", stacks "01X0", vol2 "chapter-3", tag "EN_AG_A4_05" "General Non-Negative Twisting Cohomology H^0(P^1_R, O(d)) ≃ R^{d+1}"]
+def h0_nonneg_equiv_freePow (R : SetCommRing1) (d : Nat) :
+    TwistingP1Sections R (Int.ofNat d) ≃ FreePowCar (scrRing R) (Nat.succ d) :=
+  let r := Nat.succ d
+  let toVec : TwistingP1Sections R (Int.ofNat d) -> FreePowCar (scrRing R) r :=
+    fun s => chartPolyToFreePow R r s.fst.fst
+  let fromVec : FreePowCar (scrRing R) r -> TwistingP1Sections R (Int.ofNat d) :=
+    fun v =>
+      let p0 := freePowToChartPoly R r v
+      let p1 := reverseBoundedChartPoly R d p0
+      ((p0, p1),
+       fun z =>
+        let w := Int.neg (intShift z (Int.neg (Int.ofNat d)))
+        Eq.symm
+          (calc
+            embedChartPoly R p1 w
+              = embedChartPoly R p0 (intShift (Int.ofNat d) (Int.neg w)) :=
+                embedReverseBounded_eq R d p0 (freePowToChartPoly_vanishes_above R r v) w
+            _ = embedChartPoly R p0 z :=
+                congrArg (embedChartPoly R p0) (int_shift_cancel_d d z)))
+  (toVec,
+    (fromVec,
+      (fun s =>
+        let hChart0 : forall (m : Nat), freePowToChartPoly R r (toVec s) m = s.fst.fst m :=
+          chartPolyToFreePow_right_inv R r s.fst.fst (twisting_nonneg_vanishes_above_d R d s)
+        let hChart0Eq : freePowToChartPoly R r (toVec s) = s.fst.fst :=
+          (Spectra.__funextEquiv Nat (scrCar R) (freePowToChartPoly R r (toVec s)) s.fst.fst).snd.fst hChart0
+        twistingP1Sections_ext R (Int.ofNat d)
+          (fromVec (toVec s))
+          s
+          hChart0
+          (fun j =>
+            let zj := intShift (Int.ofNat d) (Int.neg (Int.ofNat j))
+            calc
+              reverseBoundedChartPoly R d (freePowToChartPoly R r (toVec s)) j
+                = reverseBoundedChartPoly R d s.fst.fst j :=
+                  congrArg (fun p => reverseBoundedChartPoly R d p j) hChart0Eq
+              _ = embedChartPoly R s.fst.snd (Int.neg (intShift zj (Int.neg (Int.ofNat d)))) :=
+                  s.snd zj
+              _ = embedChartPoly R s.fst.snd (Int.ofNat j) :=
+                  congrArg (embedChartPoly R s.fst.snd) (int_neg_d_minus_j_minus_d d j)
+              _ = s.fst.snd j := rfl),
+       fun v => chartPolyToFreePow_left_inv R r v)))
+
+/-- **2-Chart Čech Differential & Cohomology `H^1(P^1_R, O(n)) := R[t, t^{-1}] / im(δ_n)` (`CechH1P1 R n`)**! -/
+def cechDiffP1
+    (R : SetCommRing1)
+    (n : Int)
+    (c : Prod (ChartPoly R) (ChartPoly R))
+    (z : Int) :
+    scrCar R :=
+  crAdd (scrRing R)
+    (embedChartPoly R c.fst z)
+    (crNeg (scrRing R) (laurentMulPow R n (laurentSwapU R (embedChartPoly R c.snd)) z))
+
+def CechH1Rel (R : SetCommRing1) : Type :=
+  Prod (Prod (ChartPoly R) (ChartPoly R)) (Int -> scrCar R)
+
+def cechH1Lhs (R : SetCommRing1) (n : Int) (p : CechH1Rel R) : Int -> scrCar R :=
+  fun z => crAdd (scrRing R) (p.snd z) (cechDiffP1 R n p.fst z)
+
+def cechH1Rhs (R : SetCommRing1) (p : CechH1Rel R) : Int -> scrCar R :=
+  p.snd
+
+def CechH1P1 (R : SetCommRing1) (n : Int) : Type :=
+  AlgCoeqSet (CechH1Rel R) (Int -> scrCar R) (cechH1Lhs R n) (cechH1Rhs R)
+
+def cechH1Proj (R : SetCommRing1) (n : Int) (L : Int -> scrCar R) : CechH1P1 R n :=
+  algCoeqProj (CechH1Rel R) (Int -> scrCar R) (cechH1Lhs R n) (cechH1Rhs R) L
+
+def zeroLaurent (R : SetCommRing1) : Int -> scrCar R :=
+  fun _ => crZero (scrRing R)
+
+theorem cechH1_surj_implies_eq_zeroClass
+    (R : SetCommRing1)
+    (n : Int)
+    (L : Int -> scrCar R)
+    (c : Prod (ChartPoly R) (ChartPoly R))
+    (hc : forall (z : Int), cechDiffP1 R n c z = L z) :
+    cechH1Proj R n L = cechH1Proj R n (zeroLaurent R) :=
+  let hLhsEq : cechH1Lhs R n (c, zeroLaurent R) = L :=
+    (Spectra.__funextEquiv Int (scrCar R) (cechH1Lhs R n (c, zeroLaurent R)) L).snd.fst
+      (fun z =>
+        calc
+          crAdd (scrRing R) (crZero (scrRing R)) (cechDiffP1 R n c z)
+            = cechDiffP1 R n c z := AssocRing1.zeroAdd (crRing (scrRing R)) (cechDiffP1 R n c z)
+          _ = L z := hc z)
+  calc
+    cechH1Proj R n L
+      = cechH1Proj R n (cechH1Lhs R n (c, zeroLaurent R)) :=
+        congrArg (cechH1Proj R n) (Eq.symm hLhsEq)
+    _ = cechH1Proj R n (zeroLaurent R) :=
+        algCoeqSound (CechH1Rel R) (Int -> scrCar R) (cechH1Lhs R n) (cechH1Rhs R) (c, zeroLaurent R)
+
+def cechH1_contractible_of_surj
+    (R : SetCommRing1)
+    (n : Int)
+    (secC0 : (Int -> scrCar R) -> Prod (ChartPoly R) (ChartPoly R))
+    (hSurj : forall (L : Int -> scrCar R) (z : Int), cechDiffP1 R n (secC0 L) z = L z) :
+    CechH1P1 R n ≃ Unit :=
+  let hSetH1 : IsSetGrpd (CechH1P1 R n) :=
+    Trunc0.isSet (AlgCoeqGrpd (CechH1Rel R) (Int -> scrCar R) (cechH1Lhs R n) (cechH1Rhs R))
+  let univH1 :=
+    algCoeq_universal_equiv (CechH1Rel R) (Int -> scrCar R) (CechH1P1 R n) hSetH1 (cechH1Lhs R n) (cechH1Rhs R)
+  let zClass := cechH1Proj R n (zeroLaurent R)
+  let constZ : CechH1P1 R n -> CechH1P1 R n := fun _ => zClass
+  let idFn : CechH1P1 R n -> CechH1P1 R n := fun q => q
+  let hConstEqId : constZ = idFn :=
+    alg_equiv_to_inj
+      (CechH1P1 R n -> CechH1P1 R n)
+      (AlgCoeqFork (CechH1Rel R) (Int -> scrCar R) (cechH1Lhs R n) (cechH1Rhs R) (CechH1P1 R n))
+      univH1
+      constZ
+      idFn
+      (alg_sigma_prop_ext
+        ((Int -> scrCar R) -> CechH1P1 R n)
+        (fun fn => forall (p : CechH1Rel R), fn (cechH1Lhs R n p) = fn (cechH1Rhs R p))
+        (fun fn =>
+          alg_pi_isProp (CechH1Rel R)
+            (fun p => fn (cechH1Lhs R n p) = fn (cechH1Rhs R p))
+            (fun p => hSetH1 (fn (cechH1Lhs R n p)) (fn (cechH1Rhs R p))))
+        (univH1.fst constZ)
+        (univH1.fst idFn)
+        ((Spectra.__funextEquiv (Int -> scrCar R) (CechH1P1 R n) (univH1.fst constZ).fst (univH1.fst idFn).fst).snd.fst
+          (fun L => Eq.symm (cechH1_surj_implies_eq_zeroClass R n L (secC0 L) (hSurj L)))))
+  (fun _ => (),
+    (fun _ => zClass,
+      (fun q => congrArg (fun (fn : CechH1P1 R n -> CechH1P1 R n) => fn q) hConstEqId,
+       fun u => Unit.isProp () u)))
+
+/-- Surjectivity of `δ_d` and vanishing `H^1(P^1_R, O(d)) ≃ Unit` for ALL `d ≥ 0` (`g(P^1) = 0`!)! -/
+def negInrAtSucc (R : SetCommRing1) (L : Int -> scrCar R) (m : Nat) : scrCar R :=
+  match m with
+  | 0 => crZero (scrRing R)
+  | Nat.succ k => crNeg (scrRing R) (L (Int.negSucc k))
+
+def shiftedNegLaurent (R : SetCommRing1) (d : Nat) (L : Int -> scrCar R) : ChartPoly R :=
+  Nat.rec (fun _ => ChartPoly R) (negInrAtSucc R L) (fun _ ih => mulByTChartPoly R ih) d
+
+theorem shiftedNegLaurent_eval (R : SetCommRing1) (d k : Nat) (L : Int -> scrCar R) :
+    shiftedNegLaurent R d L (Nat.add d (Nat.succ k)) = crNeg (scrRing R) (L (Int.negSucc k)) := by
+  induction d with
+  | zero => rfl
+  | succ _ ih => exact ih
+
+def nonnegCoboundarySec (R : SetCommRing1) (d : Nat) (L : Int -> scrCar R) :
+    Prod (ChartPoly R) (ChartPoly R) :=
+  let RR := scrRing R
+  let p1 := shiftedNegLaurent R d L
+  let p0 : ChartPoly R :=
+    fun m => crAdd RR (L (Int.ofNat m)) (laurentMulPow R (Int.ofNat d) (laurentSwapU R (embedChartPoly R p1)) (Int.ofNat m))
+  (p0, p1)
+
+theorem nonnegCoboundarySec_surj (R : SetCommRing1) (d : Nat) (L : Int -> scrCar R) (z : Int) :
+    cechDiffP1 R (Int.ofNat d) (nonnegCoboundarySec R d L) z = L z := by
+  cases z with
+  | inl m =>
+    exact
+      calc
+        crAdd (scrRing R)
+            (crAdd (scrRing R) (L (Int.ofNat m))
+              (laurentMulPow R (Int.ofNat d) (laurentSwapU R (embedChartPoly R (shiftedNegLaurent R d L))) (Int.ofNat m)))
+            (crNeg (scrRing R)
+              (laurentMulPow R (Int.ofNat d) (laurentSwapU R (embedChartPoly R (shiftedNegLaurent R d L))) (Int.ofNat m)))
+          = crAdd (scrRing R) (L (Int.ofNat m))
+              (crAdd (scrRing R)
+                (laurentMulPow R (Int.ofNat d) (laurentSwapU R (embedChartPoly R (shiftedNegLaurent R d L))) (Int.ofNat m))
+                (crNeg (scrRing R)
+                  (laurentMulPow R (Int.ofNat d) (laurentSwapU R (embedChartPoly R (shiftedNegLaurent R d L))) (Int.ofNat m)))) :=
+            AssocRing1.addAssoc (crRing (scrRing R))
+              (L (Int.ofNat m))
+              (laurentMulPow R (Int.ofNat d) (laurentSwapU R (embedChartPoly R (shiftedNegLaurent R d L))) (Int.ofNat m))
+              (crNeg (scrRing R)
+                (laurentMulPow R (Int.ofNat d) (laurentSwapU R (embedChartPoly R (shiftedNegLaurent R d L))) (Int.ofNat m)))
+        _ = crAdd (scrRing R) (L (Int.ofNat m)) (crZero (scrRing R)) :=
+            congrArg (crAdd (scrRing R) (L (Int.ofNat m)))
+              (ring_add_right_neg (scrRing R)
+                (laurentMulPow R (Int.ofNat d) (laurentSwapU R (embedChartPoly R (shiftedNegLaurent R d L))) (Int.ofNat m)))
+        _ = L (Int.ofNat m) := AssocRing1.addZero (crRing (scrRing R)) (L (Int.ofNat m))
+  | inr k =>
+    have hIdx :
+        Int.neg (intShift (Int.negSucc k) (Int.neg (Int.ofNat d))) = Int.ofNat (Nat.add d (Nat.succ k)) :=
+      calc
+        Int.neg (intShift (Int.negSucc k) (Int.neg (Int.ofNat d)))
+          = intShift (Int.neg (Int.negSucc k)) (Int.neg (Int.neg (Int.ofNat d))) :=
+            intNeg_shift_distrib (Int.negSucc k) (Int.neg (Int.ofNat d))
+        _ = intShift (Int.ofNat (Nat.succ k)) (Int.ofNat d) :=
+            congrArg (intShift (Int.ofNat (Nat.succ k))) (intNeg_involutive (Int.ofNat d))
+        _ = Int.ofNat (Nat.add (Nat.succ k) d) := iterSuccInt_inl (Nat.succ k) d
+        _ = Int.ofNat (Nat.add d (Nat.succ k)) := congrArg Int.ofNat (Nat.add_comm (Nat.succ k) d)
+    exact
+      calc
+        crAdd (scrRing R) (crZero (scrRing R))
+            (crNeg (scrRing R)
+              (embedChartPoly R (shiftedNegLaurent R d L) (Int.neg (intShift (Int.negSucc k) (Int.neg (Int.ofNat d))))))
+          = crNeg (scrRing R)
+              (embedChartPoly R (shiftedNegLaurent R d L) (Int.neg (intShift (Int.negSucc k) (Int.neg (Int.ofNat d))))) :=
+            AssocRing1.zeroAdd (crRing (scrRing R))
+              (crNeg (scrRing R)
+                (embedChartPoly R (shiftedNegLaurent R d L) (Int.neg (intShift (Int.negSucc k) (Int.neg (Int.ofNat d))))))
+        _ = crNeg (scrRing R) (shiftedNegLaurent R d L (Nat.add d (Nat.succ k))) :=
+            congrArg (fun q => crNeg (scrRing R) (embedChartPoly R (shiftedNegLaurent R d L) q)) hIdx
+        _ = crNeg (scrRing R) (crNeg (scrRing R) (L (Int.negSucc k))) :=
+            congrArg (crNeg (scrRing R)) (shiftedNegLaurent_eval R d k L)
+        _ = L (Int.negSucc k) := ring_neg_involutive (scrRing R) (L (Int.negSucc k))
+
+def cechH1_nonneg_contractible (R : SetCommRing1) (d : Nat) :
+    CechH1P1 R (Int.ofNat d) ≃ Unit :=
+  cechH1_contractible_of_surj R (Int.ofNat d) (nonnegCoboundarySec R d) (nonnegCoboundarySec_surj R d)
+
+/-- **Arithmetic Genus `g(P^1_R) := rk H^1(P^1_R, O_{P^1}) = 0` (`cechH1_o0_contractible`, `0` axioms!)**! -/
+def cechH1_o0_contractible (R : SetCommRing1) :
+    CechH1P1 R (Int.ofNat 0) ≃ Unit :=
+  cechH1_nonneg_contractible R 0
+
+/-- Surjectivity of `δ_{-1}` and vanishing `H^1(P^1_R, O(-1)) ≃ Unit` (`0` axioms!)! -/
+theorem negOne_inr_index (k : Nat) :
+    Int.neg (intShift (Int.negSucc k) (Int.neg (Int.negSucc 0))) = Int.ofNat k := by
+  cases k with
+  | zero => rfl
+  | succ _ => rfl
+
+def negOneCoboundarySec (R : SetCommRing1) (L : Int -> scrCar R) :
+    Prod (ChartPoly R) (ChartPoly R) :=
+  (fun m => L (Int.ofNat m), fun k => crNeg (scrRing R) (L (Int.negSucc k)))
+
+theorem negOneCoboundarySec_surj (R : SetCommRing1) (L : Int -> scrCar R) (z : Int) :
+    cechDiffP1 R (Int.negSucc 0) (negOneCoboundarySec R L) z = L z := by
+  cases z with
+  | inl m =>
+    exact
+      calc
+        crAdd (scrRing R) (L (Int.ofNat m)) (crNeg (scrRing R) (crZero (scrRing R)))
+          = crAdd (scrRing R) (L (Int.ofNat m)) (crZero (scrRing R)) :=
+            congrArg (crAdd (scrRing R) (L (Int.ofNat m))) (ring_neg_zero (scrRing R))
+        _ = L (Int.ofNat m) := AssocRing1.addZero (crRing (scrRing R)) (L (Int.ofNat m))
+  | inr k =>
+    exact
+      calc
+        crAdd (scrRing R) (crZero (scrRing R))
+            (crNeg (scrRing R)
+              (embedChartPoly R (fun u => crNeg (scrRing R) (L (Int.negSucc u)))
+                (Int.neg (intShift (Int.negSucc k) (Int.neg (Int.negSucc 0))))))
+          = crNeg (scrRing R)
+              (embedChartPoly R (fun u => crNeg (scrRing R) (L (Int.negSucc u)))
+                (Int.neg (intShift (Int.negSucc k) (Int.neg (Int.negSucc 0))))) :=
+            AssocRing1.zeroAdd (crRing (scrRing R))
+              (crNeg (scrRing R)
+                (embedChartPoly R (fun u => crNeg (scrRing R) (L (Int.negSucc u)))
+                  (Int.neg (intShift (Int.negSucc k) (Int.neg (Int.negSucc 0))))))
+        _ = crNeg (scrRing R) (crNeg (scrRing R) (L (Int.negSucc k))) :=
+            congrArg
+              (fun q => crNeg (scrRing R) (embedChartPoly R (fun u => crNeg (scrRing R) (L (Int.negSucc u))) q))
+              (negOne_inr_index k)
+        _ = L (Int.negSucc k) := ring_neg_involutive (scrRing R) (L (Int.negSucc k))
+
+def cechH1_o_minus_1_contractible (R : SetCommRing1) :
+    CechH1P1 R (Int.negSucc 0) ≃ Unit :=
+  cechH1_contractible_of_surj R (Int.negSucc 0) (negOneCoboundarySec R) (negOneCoboundarySec_surj R)
+
+/-- **Principal-Part Equivalence `H^1(P^1_R, O(-d - 2)) ≃ R^{d+1}` & Residue Trace `H^1(O(-2)) ≃ R`**! -/
+def extractPrincipalParts (R : SetCommRing1) (d : Nat) (L : Int -> scrCar R) :
+    FreePowCar (scrRing R) (Nat.succ d) :=
+  chartPolyToFreePow R (Nat.succ d) (fun k => L (Int.negSucc k))
+
+def embedPrincipalParts
+    (R : SetCommRing1)
+    (d : Nat)
+    (v : FreePowCar (scrRing R) (Nat.succ d))
+    (z : Int) :
+    scrCar R :=
+  match z with
+  | inl _ => crZero (scrRing R)
+  | inr k => freePowToChartPoly R (Nat.succ d) v k
+
+theorem negGe2_inr_zero_idx (d : Nat) :
+    Int.neg (intShift (Int.negSucc 0) (Int.neg (Int.negSucc (Nat.succ d)))) = Int.negSucc d :=
+  calc
+    Int.neg (intShift (Int.negSucc 0) (Int.ofNat (Nat.succ (Nat.succ d))))
+      = intShift (Int.ofNat 1) (Int.negSucc (Nat.succ d)) :=
+        intNeg_shift_distrib (Int.negSucc 0) (Int.ofNat (Nat.succ (Nat.succ d)))
+    _ = intShift (Int.ofNat 0) (Int.negSucc d) :=
+        intShift_inl_succ_inr_succ 0 d
+    _ = Int.negSucc d := iterPredInt_zero_eq_inr d
+
+theorem negGe2_inr_step_idx (d k : Nat) :
+    Int.neg (intShift (Int.negSucc (Nat.succ k)) (Int.neg (Int.negSucc (Nat.succ (Nat.succ d))))) =
+      Int.neg (intShift (Int.negSucc k) (Int.neg (Int.negSucc (Nat.succ d)))) :=
+  calc
+    Int.neg (intShift (Int.negSucc (Nat.succ k)) (Int.ofNat (Nat.succ (Nat.succ (Nat.succ d)))))
+      = intShift (Int.ofNat (Nat.succ (Nat.succ k))) (Int.negSucc (Nat.succ (Nat.succ d))) :=
+        intNeg_shift_distrib (Int.negSucc (Nat.succ k)) (Int.ofNat (Nat.succ (Nat.succ (Nat.succ d))))
+    _ = intShift (Int.ofNat (Nat.succ k)) (Int.negSucc (Nat.succ d)) :=
+        intShift_inl_succ_inr_succ (Nat.succ k) (Nat.succ d)
+    _ = Int.neg (intShift (Int.negSucc k) (Int.ofNat (Nat.succ (Nat.succ d)))) :=
+        Eq.symm (intNeg_shift_distrib (Int.negSucc k) (Int.ofNat (Nat.succ (Nat.succ d))))
+
+theorem cechDiff_negGe2_inr_zero
+    (R : SetCommRing1)
+    (d : Nat)
+    (c : Prod (ChartPoly R) (ChartPoly R)) :
+    cechDiffP1 R (Int.negSucc (Nat.succ d)) c (Int.negSucc 0) = crZero (scrRing R) :=
+  calc
+    crAdd (scrRing R) (crZero (scrRing R))
+        (crNeg (scrRing R)
+          (embedChartPoly R c.snd (Int.neg (intShift (Int.negSucc 0) (Int.neg (Int.negSucc (Nat.succ d)))))))
+      = crNeg (scrRing R)
+          (embedChartPoly R c.snd (Int.neg (intShift (Int.negSucc 0) (Int.neg (Int.negSucc (Nat.succ d)))))) :=
+        AssocRing1.zeroAdd (crRing (scrRing R))
+          (crNeg (scrRing R)
+            (embedChartPoly R c.snd (Int.neg (intShift (Int.negSucc 0) (Int.neg (Int.negSucc (Nat.succ d)))))))
+    _ = crNeg (scrRing R) (embedChartPoly R c.snd (Int.negSucc d)) :=
+        congrArg (fun q => crNeg (scrRing R) (embedChartPoly R c.snd q)) (negGe2_inr_zero_idx d)
+    _ = crZero (scrRing R) := ring_neg_zero (scrRing R)
+
+def shiftLaurentInr (R : SetCommRing1) (L : Int -> scrCar R) (z : Int) : scrCar R :=
+  match z with
+  | inl m => L (Int.ofNat m)
+  | inr k => L (Int.negSucc (Nat.succ k))
+
+theorem extractPrincipalParts_coboundary_inv
+    (R : SetCommRing1)
+    (d : Nat) :
+    forall (c : Prod (ChartPoly R) (ChartPoly R)) (L : Int -> scrCar R),
+      extractPrincipalParts R d (cechH1Lhs R (Int.negSucc (Nat.succ d)) (c, L)) =
+        extractPrincipalParts R d L := by
+  induction d with
+  | zero =>
+    intro c L
+    exact
+      alg_prod_eq (scrCar R) Unit
+        (crAdd (scrRing R) (L (Int.negSucc 0)) (cechDiffP1 R (Int.negSucc 1) c (Int.negSucc 0)), ())
+        (L (Int.negSucc 0), ())
+        (calc
+          crAdd (scrRing R) (L (Int.negSucc 0)) (cechDiffP1 R (Int.negSucc 1) c (Int.negSucc 0))
+            = crAdd (scrRing R) (L (Int.negSucc 0)) (crZero (scrRing R)) :=
+              congrArg (crAdd (scrRing R) (L (Int.negSucc 0))) (cechDiff_negGe2_inr_zero R 0 c)
+          _ = L (Int.negSucc 0) := AssocRing1.addZero (crRing (scrRing R)) (L (Int.negSucc 0)))
+        rfl
+  | succ q ih =>
+    intro c L
+    have hHead :
+        crAdd (scrRing R) (L (Int.negSucc 0))
+            (cechDiffP1 R (Int.negSucc (Nat.succ (Nat.succ q))) c (Int.negSucc 0)) =
+          L (Int.negSucc 0) :=
+      calc
+        crAdd (scrRing R) (L (Int.negSucc 0))
+            (cechDiffP1 R (Int.negSucc (Nat.succ (Nat.succ q))) c (Int.negSucc 0))
+          = crAdd (scrRing R) (L (Int.negSucc 0)) (crZero (scrRing R)) :=
+            congrArg (crAdd (scrRing R) (L (Int.negSucc 0))) (cechDiff_negGe2_inr_zero R (Nat.succ q) c)
+        _ = L (Int.negSucc 0) := AssocRing1.addZero (crRing (scrRing R)) (L (Int.negSucc 0))
+    have hTailFn :
+        (fun k => cechH1Lhs R (Int.negSucc (Nat.succ (Nat.succ q))) (c, L) (Int.negSucc (Nat.succ k))) =
+          (fun k => cechH1Lhs R (Int.negSucc (Nat.succ q)) (c, shiftLaurentInr R L) (Int.negSucc k)) := by
+      ext k
+      exact
+        congrArg
+          (fun idx =>
+            crAdd (scrRing R) (L (Int.negSucc (Nat.succ k)))
+              (crAdd (scrRing R) (crZero (scrRing R)) (crNeg (scrRing R) (embedChartPoly R c.snd idx))))
+          (negGe2_inr_step_idx q k)
+    exact
+      alg_prod_eq (scrCar R) (FreePowCar (scrRing R) (Nat.succ q))
+        (extractPrincipalParts R (Nat.succ q) (cechH1Lhs R (Int.negSucc (Nat.succ (Nat.succ q))) (c, L)))
+        (extractPrincipalParts R (Nat.succ q) L)
+        hHead
+        (calc
+          chartPolyToFreePow R (Nat.succ q)
+              (fun k => cechH1Lhs R (Int.negSucc (Nat.succ (Nat.succ q))) (c, L) (Int.negSucc (Nat.succ k)))
+            = chartPolyToFreePow R (Nat.succ q)
+                (fun k => cechH1Lhs R (Int.negSucc (Nat.succ q)) (c, shiftLaurentInr R L) (Int.negSucc k)) :=
+              congrArg (chartPolyToFreePow R (Nat.succ q)) hTailFn
+          _ = extractPrincipalParts R q (shiftLaurentInr R L) := ih c (shiftLaurentInr R L))
+
+def cechH1ToFreePow (R : SetCommRing1) (d : Nat) :
+    CechH1P1 R (Int.negSucc (Nat.succ d)) -> FreePowCar (scrRing R) (Nat.succ d) :=
+  (algCoeq_universal_equiv
+    (CechH1Rel R)
+    (Int -> scrCar R)
+    (FreePowCar (scrRing R) (Nat.succ d))
+    (freePowCar_isSet R (Nat.succ d))
+    (cechH1Lhs R (Int.negSucc (Nat.succ d)))
+    (cechH1Rhs R)).snd.fst
+    (extractPrincipalParts R d,
+     fun p => extractPrincipalParts_coboundary_inv R d p.fst p.snd)
+
+def negGe2TailPoly (R : SetCommRing1) (d : Nat) (L : Int -> scrCar R) (j : Nat) : scrCar R :=
+  crNeg (scrRing R) (L (Int.negSucc (Nat.add (Nat.succ d) j)))
+
+theorem negTwo_succ_idx (j : Nat) :
+    Int.neg (intShift (Int.negSucc (Nat.succ j)) (Int.neg (Int.negSucc 1))) = Int.ofNat j := by
+  cases j with
+  | zero => rfl
+  | succ _ => rfl
+
+theorem negGe2_prin_plus_coboundary_inr
+    (R : SetCommRing1)
+    (d : Nat) :
+    forall (L : Int -> scrCar R) (k : Nat),
+      crAdd (scrRing R)
+          (freePowToChartPoly R (Nat.succ d) (extractPrincipalParts R d L) k)
+          (cechDiffP1 R (Int.negSucc (Nat.succ d)) (fun m => L (Int.ofNat m), negGe2TailPoly R d L) (Int.negSucc k)) =
+        L (Int.negSucc k) := by
+  induction d with
+  | zero =>
+    intro L k
+    cases k with
+    | zero =>
+      exact
+        calc
+          crAdd (scrRing R) (L (Int.negSucc 0))
+              (cechDiffP1 R (Int.negSucc 1) (fun m => L (Int.ofNat m), negGe2TailPoly R 0 L) (Int.negSucc 0))
+            = crAdd (scrRing R) (L (Int.negSucc 0)) (crZero (scrRing R)) :=
+              congrArg (crAdd (scrRing R) (L (Int.negSucc 0)))
+                (cechDiff_negGe2_inr_zero R 0 (fun m => L (Int.ofNat m), negGe2TailPoly R 0 L))
+          _ = L (Int.negSucc 0) := AssocRing1.addZero (crRing (scrRing R)) (L (Int.negSucc 0))
+    | succ j =>
+      exact
+        calc
+          crAdd (scrRing R) (crZero (scrRing R))
+              (crAdd (scrRing R) (crZero (scrRing R))
+                (crNeg (scrRing R)
+                  (embedChartPoly R (negGe2TailPoly R 0 L)
+                    (Int.neg (intShift (Int.negSucc (Nat.succ j)) (Int.neg (Int.negSucc 1)))))))
+            = crAdd (scrRing R) (crZero (scrRing R))
+                (crNeg (scrRing R)
+                  (embedChartPoly R (negGe2TailPoly R 0 L)
+                    (Int.neg (intShift (Int.negSucc (Nat.succ j)) (Int.neg (Int.negSucc 1)))))) :=
+              AssocRing1.zeroAdd (crRing (scrRing R))
+                (crAdd (scrRing R) (crZero (scrRing R))
+                  (crNeg (scrRing R)
+                    (embedChartPoly R (negGe2TailPoly R 0 L)
+                      (Int.neg (intShift (Int.negSucc (Nat.succ j)) (Int.neg (Int.negSucc 1)))))))
+          _ = crNeg (scrRing R)
+                (embedChartPoly R (negGe2TailPoly R 0 L)
+                  (Int.neg (intShift (Int.negSucc (Nat.succ j)) (Int.neg (Int.negSucc 1))))) :=
+              AssocRing1.zeroAdd (crRing (scrRing R))
+                (crNeg (scrRing R)
+                  (embedChartPoly R (negGe2TailPoly R 0 L)
+                    (Int.neg (intShift (Int.negSucc (Nat.succ j)) (Int.neg (Int.negSucc 1))))))
+          _ = crNeg (scrRing R) (negGe2TailPoly R 0 L j) :=
+              congrArg (fun q => crNeg (scrRing R) (embedChartPoly R (negGe2TailPoly R 0 L) q))
+                (negTwo_succ_idx j)
+          _ = crNeg (scrRing R) (crNeg (scrRing R) (L (Int.negSucc (Nat.succ j)))) := rfl
+          _ = L (Int.negSucc (Nat.succ j)) := ring_neg_involutive (scrRing R) (L (Int.negSucc (Nat.succ j)))
+  | succ q ih =>
+    intro L k
+    cases k with
+    | zero =>
+      exact
+        calc
+          crAdd (scrRing R) (L (Int.negSucc 0))
+              (cechDiffP1 R (Int.negSucc (Nat.succ (Nat.succ q)))
+                (fun m => L (Int.ofNat m), negGe2TailPoly R (Nat.succ q) L) (Int.negSucc 0))
+            = crAdd (scrRing R) (L (Int.negSucc 0)) (crZero (scrRing R)) :=
+              congrArg (crAdd (scrRing R) (L (Int.negSucc 0)))
+                (cechDiff_negGe2_inr_zero R (Nat.succ q)
+                  (fun m => L (Int.ofNat m), negGe2TailPoly R (Nat.succ q) L))
+          _ = L (Int.negSucc 0) := AssocRing1.addZero (crRing (scrRing R)) (L (Int.negSucc 0))
+    | succ k' =>
+      have hTailEq : negGe2TailPoly R (Nat.succ q) L = negGe2TailPoly R q (shiftLaurentInr R L) := by
+        ext j
+        exact
+          congrArg (fun u => crNeg (scrRing R) (L (Int.negSucc u)))
+            (Nat.succ_add (Nat.succ q) j)
+      exact
+        calc
+          crAdd (scrRing R)
+              (freePowToChartPoly R (Nat.succ q) (extractPrincipalParts R q (shiftLaurentInr R L)) k')
+              (cechDiffP1 R (Int.negSucc (Nat.succ (Nat.succ q)))
+                (fun m => L (Int.ofNat m), negGe2TailPoly R (Nat.succ q) L) (Int.negSucc (Nat.succ k')))
+            = crAdd (scrRing R)
+                (freePowToChartPoly R (Nat.succ q) (extractPrincipalParts R q (shiftLaurentInr R L)) k')
+                (crAdd (scrRing R) (crZero (scrRing R))
+                  (crNeg (scrRing R)
+                    (embedChartPoly R (negGe2TailPoly R (Nat.succ q) L)
+                      (Int.neg (intShift (Int.negSucc k') (Int.neg (Int.negSucc (Nat.succ q)))))))) :=
+              congrArg
+                (fun idx =>
+                  crAdd (scrRing R)
+                    (freePowToChartPoly R (Nat.succ q) (extractPrincipalParts R q (shiftLaurentInr R L)) k')
+                    (crAdd (scrRing R) (crZero (scrRing R))
+                      (crNeg (scrRing R) (embedChartPoly R (negGe2TailPoly R (Nat.succ q) L) idx))))
+                (negGe2_inr_step_idx q k')
+          _ = crAdd (scrRing R)
+                (freePowToChartPoly R (Nat.succ q) (extractPrincipalParts R q (shiftLaurentInr R L)) k')
+                (cechDiffP1 R (Int.negSucc (Nat.succ q))
+                  (fun m => L (Int.ofNat m), negGe2TailPoly R q (shiftLaurentInr R L)) (Int.negSucc k')) :=
+              congrArg
+                (fun tl =>
+                  crAdd (scrRing R)
+                    (freePowToChartPoly R (Nat.succ q) (extractPrincipalParts R q (shiftLaurentInr R L)) k')
+                    (crAdd (scrRing R) (crZero (scrRing R))
+                      (crNeg (scrRing R)
+                        (embedChartPoly R tl
+                          (Int.neg (intShift (Int.negSucc k') (Int.neg (Int.negSucc (Nat.succ q)))))))))
+                hTailEq
+          _ = L (Int.negSucc (Nat.succ k')) := ih (shiftLaurentInr R L) k'
+
+theorem negGe2_inl_idx (d m : Nat) :
+    Int.neg (intShift (Int.ofNat m) (Int.neg (Int.negSucc (Nat.succ d)))) =
+      Int.negSucc (Nat.add m (Nat.succ d)) :=
+  calc
+    Int.neg (intShift (Int.ofNat m) (Int.ofNat (Nat.succ (Nat.succ d))))
+      = Int.neg (Int.ofNat (Nat.add m (Nat.succ (Nat.succ d)))) :=
+        congrArg Int.neg (iterSuccInt_inl m (Nat.succ (Nat.succ d)))
+    _ = Int.neg (Int.ofNat (Nat.succ (Nat.add m (Nat.succ d)))) :=
+        congrArg (fun u => Int.neg (Int.ofNat u)) (Nat.add_succ m (Nat.succ d))
+    _ = Int.negSucc (Nat.add m (Nat.succ d)) := rfl
+
+theorem negGe2_prin_plus_coboundary_eq
+    (R : SetCommRing1)
+    (d : Nat)
+    (L : Int -> scrCar R)
+    (z : Int) :
+    cechH1Lhs R (Int.negSucc (Nat.succ d))
+        ((fun m => L (Int.ofNat m), negGe2TailPoly R d L),
+         embedPrincipalParts R d (extractPrincipalParts R d L))
+        z =
+      L z := by
+  cases z with
+  | inl m =>
+    have hRhsZero :
+        embedChartPoly R (negGe2TailPoly R d L)
+            (Int.neg (intShift (Int.ofNat m) (Int.neg (Int.negSucc (Nat.succ d))))) =
+          crZero (scrRing R) :=
+      calc
+        embedChartPoly R (negGe2TailPoly R d L)
+            (Int.neg (intShift (Int.ofNat m) (Int.neg (Int.negSucc (Nat.succ d)))))
+          = embedChartPoly R (negGe2TailPoly R d L) (Int.negSucc (Nat.add m (Nat.succ d))) :=
+            congrArg (embedChartPoly R (negGe2TailPoly R d L)) (negGe2_inl_idx d m)
+        _ = crZero (scrRing R) := rfl
+    exact
+      calc
+        crAdd (scrRing R) (crZero (scrRing R))
+            (crAdd (scrRing R) (L (Int.ofNat m))
+              (crNeg (scrRing R)
+                (embedChartPoly R (negGe2TailPoly R d L)
+                  (Int.neg (intShift (Int.ofNat m) (Int.neg (Int.negSucc (Nat.succ d))))))))
+          = crAdd (scrRing R) (L (Int.ofNat m))
+              (crNeg (scrRing R)
+                (embedChartPoly R (negGe2TailPoly R d L)
+                  (Int.neg (intShift (Int.ofNat m) (Int.neg (Int.negSucc (Nat.succ d))))))) :=
+            AssocRing1.zeroAdd (crRing (scrRing R))
+              (crAdd (scrRing R) (L (Int.ofNat m))
+                (crNeg (scrRing R)
+                  (embedChartPoly R (negGe2TailPoly R d L)
+                    (Int.neg (intShift (Int.ofNat m) (Int.neg (Int.negSucc (Nat.succ d))))))))
+        _ = crAdd (scrRing R) (L (Int.ofNat m)) (crNeg (scrRing R) (crZero (scrRing R))) :=
+            congrArg (fun u => crAdd (scrRing R) (L (Int.ofNat m)) (crNeg (scrRing R) u)) hRhsZero
+        _ = crAdd (scrRing R) (L (Int.ofNat m)) (crZero (scrRing R)) :=
+            congrArg (crAdd (scrRing R) (L (Int.ofNat m))) (ring_neg_zero (scrRing R))
+        _ = L (Int.ofNat m) := AssocRing1.addZero (crRing (scrRing R)) (L (Int.ofNat m))
+  | inr k =>
+    exact negGe2_prin_plus_coboundary_inr R d L k
+
+theorem cechH1_negGe2_round_fork_fn_eq (R : SetCommRing1) (d : Nat) :
+    (fun (L : Int -> scrCar R) =>
+      cechH1Proj R (Int.negSucc (Nat.succ d))
+        (embedPrincipalParts R d (cechH1ToFreePow R d (cechH1Proj R (Int.negSucc (Nat.succ d)) L)))) =
+      (fun (L : Int -> scrCar R) => cechH1Proj R (Int.negSucc (Nat.succ d)) L) := by
+  ext L
+  have hFunEq :
+      cechH1Lhs R (Int.negSucc (Nat.succ d))
+          ((fun m => L (Int.ofNat m), negGe2TailPoly R d L),
+           embedPrincipalParts R d (extractPrincipalParts R d L)) =
+        L := by
+    ext z
+    exact negGe2_prin_plus_coboundary_eq R d L z
+  exact
+    calc
+      cechH1Proj R (Int.negSucc (Nat.succ d))
+          (embedPrincipalParts R d (extractPrincipalParts R d L))
+        = cechH1Proj R (Int.negSucc (Nat.succ d))
+            (cechH1Lhs R (Int.negSucc (Nat.succ d))
+              ((fun m => L (Int.ofNat m), negGe2TailPoly R d L),
+               embedPrincipalParts R d (extractPrincipalParts R d L))) :=
+          Eq.symm
+            (algCoeqSound
+              (CechH1Rel R)
+              (Int -> scrCar R)
+              (cechH1Lhs R (Int.negSucc (Nat.succ d)))
+              (cechH1Rhs R)
+              ((fun m => L (Int.ofNat m), negGe2TailPoly R d L),
+               embedPrincipalParts R d (extractPrincipalParts R d L)))
+      _ = cechH1Proj R (Int.negSucc (Nat.succ d)) L :=
+          congrArg (cechH1Proj R (Int.negSucc (Nat.succ d))) hFunEq
+
+/-- **Čech Cohomology Principal-Part Equivalence `H^1(P^1_R, O(-d - 2)) ≃ R^{d+1}` (`0` axioms!)**! -/
+@[ega "III.2.1", stacks "01X0", vol2 "chapter-3", tag "EN_AG_A4_06" "Čech Cohomology Principal-Part Equivalence H^1(P^1_R, O(-d-2)) ≃ R^{d+1}"]
+def cechH1_neg_ge2_equiv_freePow (R : SetCommRing1) (d : Nat) :
+    CechH1P1 R (Int.negSucc (Nat.succ d)) ≃ FreePowCar (scrRing R) (Nat.succ d) :=
+  let n := Int.negSucc (Nat.succ d)
+  let hSetH1 : IsSetGrpd (CechH1P1 R n) :=
+    Trunc0.isSet (AlgCoeqGrpd (CechH1Rel R) (Int -> scrCar R) (cechH1Lhs R n) (cechH1Rhs R))
+  let univH1 :=
+    algCoeq_universal_equiv (CechH1Rel R) (Int -> scrCar R) (CechH1P1 R n) hSetH1 (cechH1Lhs R n) (cechH1Rhs R)
+  let toVec := cechH1ToFreePow R d
+  let fromVec : FreePowCar (scrRing R) (Nat.succ d) -> CechH1P1 R n :=
+    fun v => cechH1Proj R n (embedPrincipalParts R d v)
+  let roundFn : CechH1P1 R n -> CechH1P1 R n := fun q => fromVec (toVec q)
+  let idFn : CechH1P1 R n -> CechH1P1 R n := fun q => q
+  let hRoundEqId : roundFn = idFn :=
+    alg_equiv_to_inj
+      (CechH1P1 R n -> CechH1P1 R n)
+      (AlgCoeqFork (CechH1Rel R) (Int -> scrCar R) (cechH1Lhs R n) (cechH1Rhs R) (CechH1P1 R n))
+      univH1
+      roundFn
+      idFn
+      (alg_sigma_prop_ext
+        ((Int -> scrCar R) -> CechH1P1 R n)
+        (fun fn => forall (p : CechH1Rel R), fn (cechH1Lhs R n p) = fn (cechH1Rhs R p))
+        (fun fn =>
+          alg_pi_isProp (CechH1Rel R)
+            (fun p => fn (cechH1Lhs R n p) = fn (cechH1Rhs R p))
+            (fun p => hSetH1 (fn (cechH1Lhs R n p)) (fn (cechH1Rhs R p))))
+        (univH1.fst roundFn)
+        (univH1.fst idFn)
+        (cechH1_negGe2_round_fork_fn_eq R d))
+  (toVec,
+    (fromVec,
+      (fun q => congrArg (fun (fn : CechH1P1 R n -> CechH1P1 R n) => fn q) hRoundEqId,
+       fun v => chartPolyToFreePow_left_inv R (Nat.succ d) v)))
+
+/-- **Residue Trace Isomorphism `res : H^1(P^1_R, O(-2)) ≃ R` (`h1_o_minus_2_equiv_base`, `0` axioms!)**:
+    Extracts the `t^{-1}` Laurent residue `L(inr 0)` and vanishes identically on coboundaries! -/
+@[ega "III.2.1", stacks "0B59", vol2 "chapter-3", tag "EN_AG_A4_07" "Residue Trace Isomorphism res : H^1(P^1_R, O(-2)) ≃ R"]
+def cechResidueMap (R : SetCommRing1) (eta : CechH1P1 R (Int.negSucc 1)) : scrCar R :=
+  (cechH1ToFreePow R 0 eta).fst
+
+theorem residue_vanishes_on_coboundaries
+    (R : SetCommRing1)
+    (c : Prod (ChartPoly R) (ChartPoly R)) :
+    cechDiffP1 R (Int.negSucc 1) c (Int.negSucc 0) = crZero (scrRing R) :=
+  cechDiff_negGe2_inr_zero R 0 c
+
+def freePow1EquivBase (R : SetCommRing1) : FreePowCar (scrRing R) 1 ≃ scrCar R :=
+  (fun v => v.fst,
+    (fun r => (r, ()),
+      (fun v => alg_prod_eq (scrCar R) Unit (v.fst, ()) v rfl (Unit.isProp () v.snd),
+       fun _ => rfl)))
+
+def h1_o_minus_2_equiv_base (R : SetCommRing1) :
+    CechH1P1 R (Int.negSucc 1) ≃ scrCar R :=
+  transEquiv
+    (CechH1P1 R (Int.negSucc 1))
+    (FreePowCar (scrRing R) 1)
+    (scrCar R)
+    (cechH1_neg_ge2_equiv_freePow R 0)
+    (freePow1EquivBase R)
+
+/-- **Complete Rank Functions, Unified Cohomology Equivalences (`∀ n ∈ Z`), & Genus-0 Riemann–Roch**! -/
+def h0RankP1 (n : Int) : Nat :=
+  match n with
+  | inl d => Nat.succ d
+  | inr _ => 0
+
+def h1RankP1Neg (k : Nat) : Nat :=
+  match k with
+  | 0 => 0
+  | Nat.succ d => Nat.succ d
+
+def h1RankP1 (n : Int) : Nat :=
+  match n with
+  | inl _ => 0
+  | inr k => h1RankP1Neg k
+
+def h0_p1_all_int_equiv (R : SetCommRing1) (n : Int) :
+    TwistingP1Sections R n ≃ FreePowCar (scrRing R) (h0RankP1 n) := by
+  cases n with
+  | inl d => exact h0_nonneg_equiv_freePow R d
+  | inr k => exact twisting_neg_global_sections_contractible R k
+
+def h1_p1_neg_equiv (R : SetCommRing1) (k : Nat) :
+    CechH1P1 R (Int.negSucc k) ≃ FreePowCar (scrRing R) (h1RankP1Neg k) :=
+  Nat.rec
+    (fun m => CechH1P1 R (Int.negSucc m) ≃ FreePowCar (scrRing R) (h1RankP1Neg m))
+    (cechH1_o_minus_1_contractible R)
+    (fun d _ => cechH1_neg_ge2_equiv_freePow R d)
+    k
+
+def h1_p1_all_int_equiv (R : SetCommRing1) (n : Int) :
+    CechH1P1 R n ≃ FreePowCar (scrRing R) (h1RankP1 n) := by
+  cases n with
+  | inl d => exact cechH1_nonneg_contractible R d
+  | inr k => exact h1_p1_neg_equiv R k
+
+def eulerCharP1 (n : Int) : Int :=
+  intShift (Int.ofNat (h0RankP1 n)) (Int.neg (Int.ofNat (h1RankP1 n)))
+
+theorem genus_p1_eq_zero : h1RankP1 (Int.ofNat 0) = 0 :=
+  rfl
+
+/-- **Genus-0 Riemann–Roch Theorem on `P^1` (`riemann_roch_p1`, `@[ega "III.2.1"]`, `@[stacks "0B59"]`, `0` axioms!)**:
+    For EVERY `n ∈ Z`, `χ(P^1_R, O(n)) := rk H^0(O(n)) - rk H^1(O(n)) = deg(O(n)) + 1 - g(P^1) = n + 1`! -/
+@[ega "III.2.1", stacks "0B59", mathlib "AlgebraicGeometry.ProjectiveSpectrum.StructureSheaf", vol2 "chapter-3", tag "EN_AG_A4_08" "Genus-0 Riemann–Roch Theorem χ(P^1, O(n)) = n + 1 for All n in Z"]
+theorem riemann_roch_p1 (n : Int) :
+    eulerCharP1 n = intShift n (Int.ofNat 1) := by
+  cases n with
+  | inl _ => rfl
+  | inr k =>
+    cases k with
+    | zero => rfl
+    | succ d => exact intShift_zero_left (Int.negSucc d)
+
+-- ============================================================================
+-- 4. Non-Degenerate Algebraic Serre Duality `H^1(P^1_R, O(-n - 2)) ≃ Hom_R(H^0(P^1_R, O(n)), R)`
+--    (`@[ega "III.2.1"]`, `@[stacks "0B59"]`)
+-- ============================================================================
+
+def serreDualTwist (n : Int) : Int :=
+  intShift (Int.neg n) (Int.negSucc 1)
+
+theorem serreDualTwist_involutive (n : Int) :
+    serreDualTwist (serreDualTwist n) = n := by
+  cases n with
+  | inl d =>
+    cases d with
+    | zero => rfl
+    | succ _ => rfl
+  | inr k =>
+    cases k with
+    | zero => rfl
+    | succ d =>
+      cases d with
+      | zero => rfl
+      | succ _ => rfl
+
+def serre_duality_rank_symmetry (n : Int) :
+    h1RankP1 (serreDualTwist n) = h0RankP1 n := by
+  cases n with
+  | inl d =>
+    cases d with
+    | zero => rfl
+    | succ _ => rfl
+  | inr k =>
+    cases k with
+    | zero => rfl
+    | succ _ => rfl
+
+/-- Standard unimodular dot product on `R^r` & self-duality `R^r ≃ Hom_R(R^r, R)` (`0` axioms)! -/
+def freePowDot (R : CommRing1) (r : Nat) : FreePowCar R r -> FreePowCar R r -> crCar R :=
+  Nat.rec
+    (fun m => FreePowCar R m -> FreePowCar R m -> crCar R)
+    (fun _ _ => crZero R)
+    (fun _ ih w x => crAdd R (crMul R x.fst w.fst) (ih w.snd x.snd))
+    r
+
+theorem freePowDot_zero (R : CommRing1) (r : Nat) :
+    forall (w : FreePowCar R r), freePowDot R r w (freePowZero R r) = crZero R := by
+  induction r with
+  | zero =>
+    intro _
+    rfl
+  | succ k ih =>
+    intro w
+    exact
+      calc
+        crAdd R (crMul R (crZero R) w.fst) (freePowDot R k w.snd (freePowZero R k))
+          = crAdd R (crZero R) (freePowDot R k w.snd (freePowZero R k)) :=
+            congrArg (fun z => crAdd R z (freePowDot R k w.snd (freePowZero R k))) (ring_zeroMul R w.fst)
+        _ = freePowDot R k w.snd (freePowZero R k) :=
+            AssocRing1.zeroAdd (crRing R) (freePowDot R k w.snd (freePowZero R k))
+        _ = crZero R := ih w.snd
+
+theorem freePowDot_add (R : CommRing1) (r : Nat) :
+    forall (w x y : FreePowCar R r),
+      freePowDot R r w (freePowAdd R r x y) =
+        crAdd R (freePowDot R r w x) (freePowDot R r w y) := by
+  induction r with
+  | zero =>
+    intro _ _ _
+    exact Eq.symm (AssocRing1.zeroAdd (crRing R) (crZero R))
+  | succ k ih =>
+    intro w x y
+    exact
+      calc
+        crAdd R (crMul R (crAdd R x.fst y.fst) w.fst) (freePowDot R k w.snd (freePowAdd R k x.snd y.snd))
+          = crAdd R (crAdd R (crMul R x.fst w.fst) (crMul R y.fst w.fst))
+              (freePowDot R k w.snd (freePowAdd R k x.snd y.snd)) :=
+            congrArg (fun z => crAdd R z (freePowDot R k w.snd (freePowAdd R k x.snd y.snd)))
+              (AssocRing1.rightDistrib (crRing R) x.fst y.fst w.fst)
+        _ = crAdd R (crAdd R (crMul R x.fst w.fst) (crMul R y.fst w.fst))
+              (crAdd R (freePowDot R k w.snd x.snd) (freePowDot R k w.snd y.snd)) :=
+            congrArg (crAdd R (crAdd R (crMul R x.fst w.fst) (crMul R y.fst w.fst)))
+              (ih w.snd x.snd y.snd)
+        _ = crAdd R
+              (crAdd R (crMul R x.fst w.fst) (freePowDot R k w.snd x.snd))
+              (crAdd R (crMul R y.fst w.fst) (freePowDot R k w.snd y.snd)) :=
+            rmod_middle_four R (regularRMod1 R)
+              (crMul R x.fst w.fst)
+              (crMul R y.fst w.fst)
+              (freePowDot R k w.snd x.snd)
+              (freePowDot R k w.snd y.snd)
+
+theorem freePowDot_smul (R : CommRing1) (r : Nat) (c : crCar R) :
+    forall (w x : FreePowCar R r),
+      freePowDot R r w (freePowSmul R r c x) = crMul R c (freePowDot R r w x) := by
+  induction r with
+  | zero =>
+    intro _ _
+    exact Eq.symm (ring_mulZero (crRing R) c)
+  | succ k ih =>
+    intro w x
+    exact
+      calc
+        crAdd R (crMul R (crMul R c x.fst) w.fst) (freePowDot R k w.snd (freePowSmul R k c x.snd))
+          = crAdd R (crMul R c (crMul R x.fst w.fst)) (freePowDot R k w.snd (freePowSmul R k c x.snd)) :=
+            congrArg (fun z => crAdd R z (freePowDot R k w.snd (freePowSmul R k c x.snd)))
+              (AssocRing1.mulAssoc (crRing R) c x.fst w.fst)
+        _ = crAdd R (crMul R c (crMul R x.fst w.fst)) (crMul R c (freePowDot R k w.snd x.snd)) :=
+            congrArg (crAdd R (crMul R c (crMul R x.fst w.fst))) (ih w.snd x.snd)
+        _ = crMul R c (crAdd R (crMul R x.fst w.fst) (freePowDot R k w.snd x.snd)) :=
+            Eq.symm (AssocRing1.leftDistrib (crRing R) c (crMul R x.fst w.fst) (freePowDot R k w.snd x.snd))
+
+def dotToDualHom (R : CommRing1) (r : Nat) (w : FreePowCar R r) :
+    RModHom1 R (FreePowRMod R r) (regularRMod1 R) :=
+  (freePowDot R r w,
+    (freePowDot_zero R r w,
+      (freePowDot_add R r w,
+       fun c x => freePowDot_smul R r c w x)))
+
+def restrictDualHomTail
+    (R : CommRing1)
+    (k : Nat)
+    (phi : RModHom1 R (FreePowRMod R (Nat.succ k)) (regularRMod1 R)) :
+    RModHom1 R (FreePowRMod R k) (regularRMod1 R) :=
+  (fun xs => phi.fst (crZero R, xs),
+    (phi.snd.fst,
+      (fun x y =>
+        calc
+          phi.fst (crZero R, freePowAdd R k x y)
+            = phi.fst (crAdd R (crZero R) (crZero R), freePowAdd R k x y) :=
+              congrArg (fun z => phi.fst (z, freePowAdd R k x y))
+                (Eq.symm (AssocRing1.zeroAdd (crRing R) (crZero R)))
+          _ = crAdd R (phi.fst (crZero R, x)) (phi.fst (crZero R, y)) :=
+              phi.snd.snd.fst (crZero R, x) (crZero R, y),
+       fun c x =>
+        calc
+          phi.fst (crZero R, freePowSmul R k c x)
+            = phi.fst (crMul R c (crZero R), freePowSmul R k c x) :=
+              congrArg (fun z => phi.fst (z, freePowSmul R k c x))
+                (Eq.symm (ring_mulZero (crRing R) c))
+          _ = crMul R c (phi.fst (crZero R, x)) :=
+              phi.snd.snd.snd c (crZero R, x))))
+
+def dualHomToFreePow (R : CommRing1) (r : Nat) :
+    RModHom1 R (FreePowRMod R r) (regularRMod1 R) -> FreePowCar R r :=
+  Nat.rec
+    (fun m => RModHom1 R (FreePowRMod R m) (regularRMod1 R) -> FreePowCar R m)
+    (fun _ => ())
+    (fun k ih phi =>
+      (phi.fst (crOne R, freePowZero R k), ih (restrictDualHomTail R k phi)))
+    r
+
+theorem dualHomToFreePow_dot_left_inv (R : SetCommRing1) (r : Nat) :
+    forall (w : FreePowCar (scrRing R) r),
+      dualHomToFreePow (scrRing R) r (dotToDualHom (scrRing R) r w) = w := by
+  induction r with
+  | zero =>
+    intro w
+    exact Unit.isProp () w
+  | succ k ih =>
+    intro w
+    have hHead :
+        crAdd (scrRing R)
+            (crMul (scrRing R) (crOne (scrRing R)) w.fst)
+            (freePowDot (scrRing R) k w.snd (freePowZero (scrRing R) k)) =
+          w.fst :=
+      calc
+        crAdd (scrRing R)
+            (crMul (scrRing R) (crOne (scrRing R)) w.fst)
+            (freePowDot (scrRing R) k w.snd (freePowZero (scrRing R) k))
+          = crAdd (scrRing R) w.fst (freePowDot (scrRing R) k w.snd (freePowZero (scrRing R) k)) :=
+            congrArg (fun z => crAdd (scrRing R) z (freePowDot (scrRing R) k w.snd (freePowZero (scrRing R) k)))
+              (AssocRing1.oneMul (crRing (scrRing R)) w.fst)
+        _ = crAdd (scrRing R) w.fst (crZero (scrRing R)) :=
+            congrArg (crAdd (scrRing R) w.fst) (freePowDot_zero (scrRing R) k w.snd)
+        _ = w.fst := AssocRing1.addZero (crRing (scrRing R)) w.fst
+    have hTailHomEq :
+        restrictDualHomTail (scrRing R) k (dotToDualHom (scrRing R) (Nat.succ k) w) =
+          dotToDualHom (scrRing R) k w.snd :=
+      rmodHom1_ext (scrRing R) (FreePowRMod (scrRing R) k) (regularRMod1 (scrRing R)) (scrSet R)
+        (restrictDualHomTail (scrRing R) k (dotToDualHom (scrRing R) (Nat.succ k) w))
+        (dotToDualHom (scrRing R) k w.snd)
+        (fun xs =>
+          calc
+            crAdd (scrRing R) (crMul (scrRing R) (crZero (scrRing R)) w.fst) (freePowDot (scrRing R) k w.snd xs)
+              = crAdd (scrRing R) (crZero (scrRing R)) (freePowDot (scrRing R) k w.snd xs) :=
+                congrArg (fun z => crAdd (scrRing R) z (freePowDot (scrRing R) k w.snd xs))
+                  (ring_zeroMul (scrRing R) w.fst)
+            _ = freePowDot (scrRing R) k w.snd xs :=
+                AssocRing1.zeroAdd (crRing (scrRing R)) (freePowDot (scrRing R) k w.snd xs))
+    exact
+      alg_prod_eq (scrCar R) (FreePowCar (scrRing R) k)
+        (dualHomToFreePow (scrRing R) (Nat.succ k) (dotToDualHom (scrRing R) (Nat.succ k) w))
+        w
+        hHead
+        (calc
+          dualHomToFreePow (scrRing R) k
+              (restrictDualHomTail (scrRing R) k (dotToDualHom (scrRing R) (Nat.succ k) w))
+            = dualHomToFreePow (scrRing R) k (dotToDualHom (scrRing R) k w.snd) :=
+              congrArg (dualHomToFreePow (scrRing R) k) hTailHomEq
+          _ = w.snd := ih w.snd)
+
+theorem dot_dualHomToFreePow_right_inv (R : SetCommRing1) (r : Nat) :
+    forall (phi : RModHom1 (scrRing R) (FreePowRMod (scrRing R) r) (regularRMod1 (scrRing R)))
+           (x : FreePowCar (scrRing R) r),
+      freePowDot (scrRing R) r (dualHomToFreePow (scrRing R) r phi) x = phi.fst x := by
+  induction r with
+  | zero =>
+    intro phi x
+    exact
+      calc
+        crZero (scrRing R) = phi.fst () := Eq.symm phi.snd.fst
+        _ = phi.fst x := congrArg phi.fst (Unit.isProp () x)
+  | succ k ih =>
+    intro phi x
+    have hDecomp :
+        freePowAdd (scrRing R) (Nat.succ k)
+            (freePowSmul (scrRing R) (Nat.succ k) x.fst (crOne (scrRing R), freePowZero (scrRing R) k))
+            (crZero (scrRing R), x.snd) =
+          x :=
+      alg_prod_eq (scrCar R) (FreePowCar (scrRing R) k)
+        (crAdd (scrRing R) (crMul (scrRing R) x.fst (crOne (scrRing R))) (crZero (scrRing R)),
+         freePowAdd (scrRing R) k (freePowSmul (scrRing R) k x.fst (freePowZero (scrRing R) k)) x.snd)
+        x
+        (calc
+          crAdd (scrRing R) (crMul (scrRing R) x.fst (crOne (scrRing R))) (crZero (scrRing R))
+            = crMul (scrRing R) x.fst (crOne (scrRing R)) :=
+              AssocRing1.addZero (crRing (scrRing R)) (crMul (scrRing R) x.fst (crOne (scrRing R)))
+          _ = x.fst := AssocRing1.mulOne (crRing (scrRing R)) x.fst)
+        (calc
+          freePowAdd (scrRing R) k (freePowSmul (scrRing R) k x.fst (freePowZero (scrRing R) k)) x.snd
+            = freePowAdd (scrRing R) k (freePowZero (scrRing R) k) x.snd :=
+              congrArg (fun z => freePowAdd (scrRing R) k z x.snd)
+                (@RMod1.smulZero (scrRing R) (FreePowRMod (scrRing R) k) x.fst)
+          _ = x.snd := @RMod1.zeroAdd (scrRing R) (FreePowRMod (scrRing R) k) x.snd)
+    exact
+      calc
+        crAdd (scrRing R)
+            (crMul (scrRing R) x.fst (phi.fst (crOne (scrRing R), freePowZero (scrRing R) k)))
+            (freePowDot (scrRing R) k (dualHomToFreePow (scrRing R) k (restrictDualHomTail (scrRing R) k phi)) x.snd)
+          = crAdd (scrRing R)
+              (crMul (scrRing R) x.fst (phi.fst (crOne (scrRing R), freePowZero (scrRing R) k)))
+              (phi.fst (crZero (scrRing R), x.snd)) :=
+            congrArg
+              (crAdd (scrRing R) (crMul (scrRing R) x.fst (phi.fst (crOne (scrRing R), freePowZero (scrRing R) k))))
+              (ih (restrictDualHomTail (scrRing R) k phi) x.snd)
+        _ = crAdd (scrRing R)
+              (phi.fst (freePowSmul (scrRing R) (Nat.succ k) x.fst (crOne (scrRing R), freePowZero (scrRing R) k)))
+              (phi.fst (crZero (scrRing R), x.snd)) :=
+            congrArg (fun z => crAdd (scrRing R) z (phi.fst (crZero (scrRing R), x.snd)))
+              (Eq.symm (phi.snd.snd.snd x.fst (crOne (scrRing R), freePowZero (scrRing R) k)))
+        _ = phi.fst
+              (freePowAdd (scrRing R) (Nat.succ k)
+                (freePowSmul (scrRing R) (Nat.succ k) x.fst (crOne (scrRing R), freePowZero (scrRing R) k))
+                (crZero (scrRing R), x.snd)) :=
+            Eq.symm
+              (phi.snd.snd.fst
+                (freePowSmul (scrRing R) (Nat.succ k) x.fst (crOne (scrRing R), freePowZero (scrRing R) k))
+                (crZero (scrRing R), x.snd))
+        _ = phi.fst x := congrArg phi.fst hDecomp
+
+def freePow_self_dual_equiv (R : SetCommRing1) (r : Nat) :
+    FreePowCar (scrRing R) r ≃ RModHom1 (scrRing R) (FreePowRMod (scrRing R) r) (regularRMod1 (scrRing R)) :=
+  (dotToDualHom (scrRing R) r,
+    (dualHomToFreePow (scrRing R) r,
+      (dualHomToFreePow_dot_left_inv R r,
+       fun phi =>
+        rmodHom1_ext (scrRing R) (FreePowRMod (scrRing R) r) (regularRMod1 (scrRing R)) (scrSet R)
+          (dotToDualHom (scrRing R) r (dualHomToFreePow (scrRing R) r phi))
+          phi
+          (dot_dualHomToFreePow_right_inv R r phi))))
+
+/-- **Non-Degenerate Algebraic Serre Duality Pairing & Module Dual Equivalence (`0` axioms!)**:
+    For EVERY `n ∈ Z` and ANY set-level commutative ring `R`, the cup-residue pairing
+    `H^0(P^1_R, O(n)) × H^1(P^1_R, O(-n - 2)) -> R` induces a constructive equivalence
+    `H^1(P^1_R, O(-n - 2)) ≃ Hom_R(R^{h^0(O(n))}, R)` (`serre_duality_all_int_equiv_dual`)! -/
+@[ega "III.2.1", stacks "0B59", vol2 "chapter-3", tag "EN_AG_A4_09" "Non-Degenerate Algebraic Serre Duality H^1(P^1_R, O(-n-2)) ≃ Hom_R(H^0(P^1_R, O(n)), R)"]
+def serrePairingP1
+    (R : SetCommRing1)
+    (n : Int)
+    (s : TwistingP1Sections R n)
+    (eta : CechH1P1 R (serreDualTwist n)) :
+    scrCar R :=
+  let vH0 : FreePowCar (scrRing R) (h0RankP1 n) := (h0_p1_all_int_equiv R n).fst s
+  let vH1Raw : FreePowCar (scrRing R) (h1RankP1 (serreDualTwist n)) :=
+    (h1_p1_all_int_equiv R (serreDualTwist n)).fst eta
+  let vH1 : FreePowCar (scrRing R) (h0RankP1 n) :=
+    Eq.ndrec
+      Nat
+      (h1RankP1 (serreDualTwist n))
+      (fun m => FreePowCar (scrRing R) m)
+      vH1Raw
+      (h0RankP1 n)
+      (serre_duality_rank_symmetry n)
+  freePowDot (scrRing R) (h0RankP1 n) vH1 vH0
+
+def serre_duality_nonneg_equiv_dual (R : SetCommRing1) (d : Nat) :
+    CechH1P1 R (Int.negSucc (Nat.succ d)) ≃
+      RModHom1 (scrRing R) (FreePowRMod (scrRing R) (Nat.succ d)) (regularRMod1 (scrRing R)) :=
+  transEquiv
+    (CechH1P1 R (Int.negSucc (Nat.succ d)))
+    (FreePowCar (scrRing R) (Nat.succ d))
+    (RModHom1 (scrRing R) (FreePowRMod (scrRing R) (Nat.succ d)) (regularRMod1 (scrRing R)))
+    (cechH1_neg_ge2_equiv_freePow R d)
+    (freePow_self_dual_equiv R (Nat.succ d))
+
+def serre_duality_all_int_equiv_dual (R : SetCommRing1) (n : Int) :
+    CechH1P1 R (serreDualTwist n) ≃
+      RModHom1 (scrRing R) (FreePowRMod (scrRing R) (h0RankP1 n)) (regularRMod1 (scrRing R)) :=
+  let eq1 : CechH1P1 R (serreDualTwist n) ≃ FreePowCar (scrRing R) (h1RankP1 (serreDualTwist n)) :=
+    h1_p1_all_int_equiv R (serreDualTwist n)
+  let eqRank : FreePowCar (scrRing R) (h1RankP1 (serreDualTwist n)) ≃ FreePowCar (scrRing R) (h0RankP1 n) :=
+    Eq.ndrec
+      Nat
+      (h1RankP1 (serreDualTwist n))
+      (fun m => FreePowCar (scrRing R) (h1RankP1 (serreDualTwist n)) ≃ FreePowCar (scrRing R) m)
+      (reflEquiv (FreePowCar (scrRing R) (h1RankP1 (serreDualTwist n))))
+      (h0RankP1 n)
+      (serre_duality_rank_symmetry n)
+  transEquiv
+    (CechH1P1 R (serreDualTwist n))
+    (FreePowCar (scrRing R) (h0RankP1 n))
+    (RModHom1 (scrRing R) (FreePowRMod (scrRing R) (h0RankP1 n)) (regularRMod1 (scrRing R)))
+    (transEquiv
+      (CechH1P1 R (serreDualTwist n))
+      (FreePowCar (scrRing R) (h1RankP1 (serreDualTwist n)))
+      (FreePowCar (scrRing R) (h0RankP1 n))
+      eq1
+      eqRank)
+    (freePow_self_dual_equiv R (h0RankP1 n))
+
+-- ============================================================================
+-- 5. Mandatory Soundness & Negative Controls (`NC-18b` Part 2)
+-- ============================================================================
+
+/-- **`NC-18b` (Part 2a — Global Non-Splitting of the Euler Exact Sequence on `P^1_R`!)**:
+    Although `ε_0` and `ε_1` split locally on `U_0` and `U_1` (`euler_eval_chart0_local_section`),
+    over ANY non-trivial ring `R` (`0_R ≠ 1_R`), there is **NO** global map
+    `σ : Γ(P^1_R, O_{P^1}) -> Γ(P^1_R, O(-1) ⊕ O(-1))` satisfying `∀ s, ε(σ(s)) = s`! -/
+@[ega "IV.16.4", stacks "01V4", vol2 "chapter-3", tag "EN_NC18B_EULER_NOT_SPLIT" "NC-18b Euler Short Exact Sequence Does Not Split Globally on P^1"]
+theorem euler_sequence_not_globally_split
+    (R : SetCommRing1)
+    (hNonTriv : IsNonTrivialRing (scrRing R))
+    (sigma : TwistingP1Sections R (Int.ofNat 0) -> EulerDirectSumOM1 R)
+    (hSplit : forall (s : TwistingP1Sections R (Int.ofNat 0)), eulerGlobalEval R (sigma s) = s) :
+    Empty :=
+  let RR := scrRing R
+  let sOne : TwistingP1Sections R (Int.ofNat 0) :=
+    (o0_global_sections_equiv R).snd.fst (crOne RR)
+  let sA : TwistingP1Sections R (Int.negSucc 0) := (sigma sOne).fst
+  let hA0Zero : sA.fst.fst 0 = crZero RR :=
+    twisting_neg_chart0_zero R 0 0 sA
+  let hEval0Zero : (eulerGlobalEval R (sigma sOne)).fst.fst 0 = crZero RR :=
+    calc
+      crAdd RR (sA.fst.fst 0) (crZero RR)
+        = sA.fst.fst 0 := AssocRing1.addZero (crRing RR) (sA.fst.fst 0)
+      _ = crZero RR := hA0Zero
+  let hEval0One : (eulerGlobalEval R (sigma sOne)).fst.fst 0 = crOne RR :=
+    congrArg (fun (s : TwistingP1Sections R (Int.ofNat 0)) => s.fst.fst 0) (hSplit sOne)
+  hNonTriv
+    (calc
+      crZero RR
+        = (eulerGlobalEval R (sigma sOne)).fst.fst 0 := Eq.symm hEval0Zero
+      _ = crOne RR := hEval0One)
+
+theorem euler_sequence_not_globally_split_f2
+    (sigma : TwistingP1Sections F2SetCommRing1 (Int.ofNat 0) -> EulerDirectSumOM1 F2SetCommRing1)
+    (hSplit : forall (s : TwistingP1Sections F2SetCommRing1 (Int.ofNat 0)),
+      eulerGlobalEval F2SetCommRing1 (sigma s) = s) :
+    Empty :=
+  euler_sequence_not_globally_split F2SetCommRing1 f2_isNonTrivial sigma hSplit
+
+/-- **`NC-18b` (Part 2b — Vanishing Global Canonical 1-Forms `Γ(P^1_R, ω_{P^1/R}) ≃ Unit`)**:
+    Every global regular Kähler differential `ω ∈ Γ(P^1_R, Ω^1_{P^1/R})` vanishes identically! -/
+@[ega "IV.16.4", stacks "01V4", vol2 "chapter-3", tag "EN_NC18B_OMEGA1_GLOBAL_ZERO" "NC-18b Canonical Bundle ω_{P^1/R} Has Zero Non-Trivial Global Sections"]
+def omega1_global_sections_contractible (R : SetCommRing1) :
+    Omega1P1Sections R ≃ Unit :=
+  transEquiv
+    (Omega1P1Sections R)
+    (TwistingP1Sections R (Int.negSucc 1))
+    Unit
+    (omega1_sections_equiv_o_minus_2 R)
+    (twisting_neg_global_sections_contractible R 1)
+
+theorem omega1_no_nonzero_global_section
+    (R : SetCommRing1)
+    (w : Omega1P1Sections R)
+    (m : Nat)
+    (hNe : (w.fst.fst m = crZero (scrRing R)) -> Empty) :
+    Empty :=
+  hNe (twisting_neg_chart0_zero R 1 m ((omega1_sections_equiv_o_minus_2 R).fst w))
+
+end AlgebraicGeometry

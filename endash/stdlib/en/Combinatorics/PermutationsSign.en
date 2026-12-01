@@ -1,0 +1,2325 @@
+-- Phase Y2: Permutations, Disjoint-Support Commutativity, Cycles, Intrinsic Homomorphic Sign `sgn`,
+-- & Alternating Groups (`Combinatorics.PermutationsSign`, `0` Axioms, `0` TCB Delta)
+--   1. Constructive Hedberg `IsSetGrpd` for `FinSum n` / `Fin n`, `equiv_ext_ptwise`, `Perm A := A ≃ A`,
+--      `perm_ext`, `perm_isSet`, and full group laws (`@[symmetry "3.7"]`, `@[mathlib "GroupTheory.Perm.Basic"]`)
+--   2. Finite Support, Moved-Point Counts, and **Disjoint-Support Commutativity**
+--      (`DisjointSupport n s t -> permMul s t = permMul t s`)
+--   3. General Transpositions `swapFinSumPerm n i j`, Cycles `cycleFinSumPerm k`, Transposition Generation,
+--      **Permutation Reindexing Invariance `finFold_perm_invariant`**, and Factorial Cardinality
+--      `Perm (FinSum n) ≃ FinSum (factorial n)` (`|Perm(Fin n)| = n!`)
+--   4. Intrinsic Inversion-Parity Sign `sgnPerm : Perm (FinSum n) -> Bool`, Homomorphism Law
+--      `sgnPerm (permMul s t) = boolXor (sgnPerm s) (sgnPerm t)`, `sgnPerm (swapFinSumPerm n i j) = true`
+--      (`i ≠ j`), and Alternating Subgroup `AltPerm n` with **`AltPerm n × Bool ≃ Perm (FinSum n)`**
+--      (`|A_n| * 2 = n!` for `n >= 2`, `@[symmetry "4.5"]`, `@[mathlib "GroupTheory.Perm.Sign"]`)
+--   5. **`NC-17a` (Part 3)**: Concrete non-commutativity of `S_3` (`sym3_not_abelian`) and odd-transposition
+--      refutation (`adjSwap_not_in_altPerm` & `sgnPerm_id_ne_true`).
+
+import Combinatorics.FiniteSetsCard
+import CategoryTheory.GrothendieckFibrationsDescent
+
+namespace Combinatorics
+
+-- ============================================================================
+-- 1. Constructive HoTT Hedberg `IsSetGrpd`, `equiv_ext_ptwise`, & `Perm A` Group Laws
+-- ============================================================================
+
+theorem beq_of_eq
+    (A : Type)
+    (beq : A -> A -> Bool)
+    (hRefl : forall (x : A), beq x x = true)
+    (x y : A)
+    (p : x = y) :
+    beq x y = true :=
+  calc
+    beq x y = beq x x := congrArg (beq x) (Eq.symm p)
+    _ = true := hRefl x
+
+def hedbergNu
+    (A : Type)
+    (beq : A -> A -> Bool)
+    (hRefl : forall (x : A), beq x x = true)
+    (hEq : forall (x y : A), beq x y = true -> x = y)
+    (x y : A)
+    (p : x = y) :
+    x = y :=
+  hEq x y (beq_of_eq A beq hRefl x y p)
+
+def hedbergCap
+    (A : Type)
+    (beq : A -> A -> Bool)
+    (hRefl : forall (x : A), beq x x = true)
+    (hEq : forall (x y : A), beq x y = true -> x = y)
+    (x y : A)
+    (p : x = y) :
+    x = y :=
+  CategoryTheory.pathTrans A x x y
+    (Eq.symm (hedbergNu A beq hRefl hEq x x rfl))
+    (hedbergNu A beq hRefl hEq x y p)
+
+theorem path_left_inv_cancel (A : Type) (x : A) (r : x = x) :
+    CategoryTheory.pathTrans A x x x (Eq.symm r) r = rfl :=
+  Eq.rec
+    A
+    x
+    (fun (z : A) (q : x = z) => CategoryTheory.pathTrans A z x z (Eq.symm q) q = rfl)
+    rfl
+    x
+    r
+
+theorem hedbergCap_id
+    (A : Type)
+    (beq : A -> A -> Bool)
+    (hRefl : forall (x : A), beq x x = true)
+    (hEq : forall (x y : A), beq x y = true -> x = y)
+    (x y : A)
+    (p : x = y) :
+    hedbergCap A beq hRefl hEq x y p = p :=
+  Eq.rec
+    A
+    x
+    (fun (z : A) (rz : x = z) => hedbergCap A beq hRefl hEq x z rz = rz)
+    (path_left_inv_cancel A x (hedbergNu A beq hRefl hEq x x rfl))
+    y
+    p
+
+/-- **Constructive HoTT Hedberg Theorem** (`0` axioms, `0` UIP):
+    Any type with a boolean equality reflector is a 0-truncated set (`IsSetGrpd`)! -/
+@[symmetry "2.21", mathlib "Logic.Hedberg", vol0 "chapter-33", tag "EN_COMB_Y2_01" "Constructive Hedberg Theorem for Decidable Equality"]
+theorem hedberg_isSet
+    (A : Type)
+    (beq : A -> A -> Bool)
+    (hRefl : forall (x : A), beq x x = true)
+    (hEq : forall (x y : A), beq x y = true -> x = y) :
+    IsSetGrpd A :=
+  fun x y p q =>
+    let hBoolEq : beq_of_eq A beq hRefl x y p = beq_of_eq A beq hRefl x y q :=
+      bool_eq_isProp (beq x y) true
+        (beq_of_eq A beq hRefl x y p)
+        (beq_of_eq A beq hRefl x y q)
+    let hNuEq : hedbergNu A beq hRefl hEq x y p = hedbergNu A beq hRefl hEq x y q :=
+      congrArg (hEq x y) hBoolEq
+    calc
+      p = hedbergCap A beq hRefl hEq x y p := Eq.symm (hedbergCap_id A beq hRefl hEq x y p)
+      _ = hedbergCap A beq hRefl hEq x y q :=
+            congrArg
+              (CategoryTheory.pathTrans A x x y (Eq.symm (hedbergNu A beq hRefl hEq x x rfl)))
+              hNuEq
+      _ = q := hedbergCap_id A beq hRefl hEq x y q
+
+theorem finSum_isSet (n : Nat) : IsSetGrpd (FinSum n) :=
+  hedberg_isSet (FinSum n) (finSumBeq n) (finSumBeq_refl n) (finSumBeq_eq n)
+
+def natBeq (m n : Nat) : Bool := by
+  induction m generalizing n with
+  | zero =>
+    cases n with
+    | zero => exact true
+    | succ _ => exact false
+  | succ m0 ih =>
+    cases n with
+    | zero => exact false
+    | succ n0 => exact ih n0
+
+theorem natBeq_refl (n : Nat) : natBeq n n = true := by
+  induction n with
+  | zero => rfl
+  | succ k ih => exact ih
+
+theorem natBeq_eq (m n : Nat) (h : natBeq m n = true) : m = n := by
+  induction m generalizing n with
+  | zero =>
+    cases n with
+    | zero => rfl
+    | succ _ => contradiction
+  | succ m0 ih =>
+    cases n with
+    | zero => contradiction
+    | succ n0 => exact congrArg Nat.succ (ih n0 h)
+
+theorem nat_isSet : IsSetGrpd Nat :=
+  hedberg_isSet Nat natBeq natBeq_refl natBeq_eq
+
+theorem ltProp_isProp (m n : Nat) : IsProp (Nat.ltProp m n) := by
+  induction n generalizing m with
+  | zero =>
+    intro p _
+    cases p
+  | succ k ih =>
+    cases m with
+    | zero =>
+      intro p q
+      cases p
+      cases q
+      rfl
+    | succ m0 =>
+      exact ih m0
+
+theorem fin_isSet (n : Nat) : IsSetGrpd (Fin n) :=
+  CategoryTheory.subtype_isSet Nat nat_isSet (fun m => Nat.ltProp m n) (fun m => ltProp_isProp m n)
+
+theorem arrow_isSet
+    (A B : Type)
+    (hSetB : IsSetGrpd B) :
+    IsSetGrpd (A -> B) :=
+  fun f g p q =>
+    let e := Spectra.__funextEquiv A B f g
+    CategoryTheory.equiv_to_inj
+      (f = g)
+      (forall (a : A), f a = g a)
+      e
+      p
+      q
+      (CategoryTheory.pi_isProp A (fun a => f a = g a) (fun a => hSetB (f a) (g a)) (e.fst p) (e.fst q))
+
+def EquivRoundTrip (A B : Type) (f : A -> B) (inv : B -> A) : Type :=
+  Prod (forall (a : A), inv (f a) = a) (forall (b : B), f (inv b) = b)
+
+def EquivWitness (A B : Type) (f : A -> B) : Type :=
+  Sigma (inv : B -> A), EquivRoundTrip A B f inv
+
+theorem equivRoundTrip_isProp
+    (A B : Type)
+    (hSetA : IsSetGrpd A)
+    (hSetB : IsSetGrpd B)
+    (f : A -> B)
+    (inv : B -> A) :
+    IsProp (EquivRoundTrip A B f inv) :=
+  CategoryTheory.prod_isProp
+    (forall (a : A), inv (f a) = a)
+    (forall (b : B), f (inv b) = b)
+    (CategoryTheory.pi_isProp A (fun a => inv (f a) = a) (fun a => hSetA (inv (f a)) a))
+    (CategoryTheory.pi_isProp B (fun b => f (inv b) = b) (fun b => hSetB (f (inv b)) b))
+
+theorem equivWitness_inv_unique
+    (A B : Type)
+    (f : A -> B)
+    (w1 w2 : EquivWitness A B f) :
+    w1.fst = w2.fst := by
+  ext b
+  calc
+    w1.fst b = w1.fst (f (w2.fst b)) := congrArg w1.fst (Eq.symm (w2.snd.snd b))
+    _ = w2.fst b := w1.snd.fst (w2.fst b)
+
+theorem equivWitness_isProp
+    (A B : Type)
+    (hSetA : IsSetGrpd A)
+    (hSetB : IsSetGrpd B)
+    (f : A -> B) :
+    IsProp (EquivWitness A B f) :=
+  fun w1 w2 =>
+    CategoryTheory.sigma_prop_ext
+      (B -> A)
+      (fun inv => EquivRoundTrip A B f inv)
+      (fun inv => equivRoundTrip_isProp A B hSetA hSetB f inv)
+      w1
+      w2
+      (equivWitness_inv_unique A B f w1 w2)
+
+theorem equiv_ext_ptwise
+    (A B : Type)
+    (hSetA : IsSetGrpd A)
+    (hSetB : IsSetGrpd B)
+    (e1 e2 : A ≃ B)
+    (hPt : forall (a : A), e1.fst a = e2.fst a) :
+    e1 = e2 := by
+  have hFn : e1.fst = e2.fst := by
+    ext a
+    exact hPt a
+  exact
+    CategoryTheory.sigma_prop_ext
+      (A -> B)
+      (fun f => EquivWitness A B f)
+      (fun f => equivWitness_isProp A B hSetA hSetB f)
+      e1
+      e2
+      hFn
+
+theorem equiv_isSet
+    (A B : Type)
+    (hSetA : IsSetGrpd A)
+    (hSetB : IsSetGrpd B) :
+    IsSetGrpd (A ≃ B) :=
+  CategoryTheory.subtype_isSet
+    (A -> B)
+    (arrow_isSet A B hSetB)
+    (fun f => EquivWitness A B f)
+    (fun f => equivWitness_isProp A B hSetA hSetB f)
+
+/-- **Permutation Type `Perm A := A ≃ A`** (`@[symmetry "3.7"]`, `@[mathlib "GroupTheory.Perm.Basic"]`). -/
+@[symmetry "3.7", mathlib "GroupTheory.Perm.Basic", vol0 "chapter-33", tag "EN_COMB_Y2_02" "Symmetric Permutation Group Perm A"]
+def Perm (A : Type) : Type :=
+  A ≃ A
+
+def permId (A : Type) : Perm A :=
+  reflEquiv A
+
+/-- Group multiplication `(permMul A s t).fst x = s.fst (t.fst x)` (`s ∘ t`). -/
+def permMul (A : Type) (s t : Perm A) : Perm A :=
+  transEquiv A A A t s
+
+def permInv (A : Type) (s : Perm A) : Perm A :=
+  symmEquiv A A s
+
+theorem perm_ext
+    (A : Type)
+    (hSetA : IsSetGrpd A)
+    (s t : Perm A)
+    (hPt : forall (x : A), s.fst x = t.fst x) :
+    s = t :=
+  equiv_ext_ptwise A A hSetA hSetA s t hPt
+
+theorem perm_isSet (A : Type) (hSetA : IsSetGrpd A) : IsSetGrpd (Perm A) :=
+  equiv_isSet A A hSetA hSetA
+
+theorem perm_mul_assoc
+    (A : Type)
+    (hSetA : IsSetGrpd A)
+    (r s t : Perm A) :
+    permMul A (permMul A r s) t = permMul A r (permMul A s t) :=
+  perm_ext A hSetA (permMul A (permMul A r s) t) (permMul A r (permMul A s t)) (fun _ => rfl)
+
+theorem perm_one_mul
+    (A : Type)
+    (hSetA : IsSetGrpd A)
+    (s : Perm A) :
+    permMul A (permId A) s = s :=
+  perm_ext A hSetA (permMul A (permId A) s) s (fun _ => rfl)
+
+theorem perm_mul_one
+    (A : Type)
+    (hSetA : IsSetGrpd A)
+    (s : Perm A) :
+    permMul A s (permId A) = s :=
+  perm_ext A hSetA (permMul A s (permId A)) s (fun _ => rfl)
+
+theorem perm_inv_mul
+    (A : Type)
+    (hSetA : IsSetGrpd A)
+    (s : Perm A) :
+    permMul A (permInv A s) s = permId A :=
+  perm_ext A hSetA (permMul A (permInv A s) s) (permId A) (fun x => s.snd.snd.fst x)
+
+theorem perm_mul_inv
+    (A : Type)
+    (hSetA : IsSetGrpd A)
+    (s : Perm A) :
+    permMul A s (permInv A s) = permId A :=
+  perm_ext A hSetA (permMul A s (permInv A s)) (permId A) (fun x => s.snd.snd.snd x)
+
+-- ============================================================================
+-- 2. Finite Support, Moved Points, & Disjoint-Support Commutativity (`0` Axioms)
+-- ============================================================================
+
+def boolAnd (a b : Bool) : Bool :=
+  if a then b else false
+
+def isMoved (n : Nat) (s : Perm (FinSum n)) (x : FinSum n) : Bool :=
+  Bool.not (finSumBeq n (s.fst x) x)
+
+def movedCount (n : Nat) (s : Perm (FinSum n)) : Nat :=
+  countPred n (isMoved n s)
+
+def DisjointSupport (n : Nat) (s t : Perm (FinSum n)) : Type :=
+  forall (x : FinSum n), boolAnd (isMoved n s x) (isMoved n t x) = false
+
+theorem boolNot_eq_false_imp_true (b : Bool) (h : Bool.not b = false) : b = true := by
+  cases b with
+  | false => contradiction
+  | true => rfl
+
+theorem fixed_of_isMoved_false
+    (n : Nat)
+    (s : Perm (FinSum n))
+    (x : FinSum n)
+    (h : isMoved n s x = false) :
+    s.fst x = x :=
+  finSumBeq_eq n (s.fst x) x (boolNot_eq_false_imp_true (finSumBeq n (s.fst x) x) h)
+
+theorem isMoved_false_of_fixed
+    (n : Nat)
+    (s : Perm (FinSum n))
+    (x : FinSum n)
+    (h : s.fst x = x) :
+    isMoved n s x = false :=
+  calc
+    Bool.not (finSumBeq n (s.fst x) x)
+      = Bool.not (finSumBeq n x x) := congrArg (fun z => Bool.not (finSumBeq n z x)) h
+    _ = Bool.not true := congrArg Bool.not (finSumBeq_refl n x)
+    _ = false := rfl
+
+theorem isMoved_image_of_moved
+    (n : Nat)
+    (s : Perm (FinSum n))
+    (x : FinSum n)
+    (hMoved : isMoved n s x = true) :
+    isMoved n s (s.fst x) = true := by
+  have hChk :
+      forall (b : Bool),
+        isMoved n s (s.fst x) = b -> b = true := by
+    intro b hb
+    cases b with
+    | false =>
+      have hFixImg : s.fst (s.fst x) = s.fst x := fixed_of_isMoved_false n s (s.fst x) hb
+      have hFixX : s.fst x = x :=
+        CategoryTheory.equiv_to_inj (FinSum n) (FinSum n) s (s.fst x) x hFixImg
+      have hMovedFalse : isMoved n s x = false := isMoved_false_of_fixed n s x hFixX
+      have hAbs : false = true :=
+        calc
+          false = isMoved n s x := Eq.symm hMovedFalse
+          _ = true := hMoved
+      contradiction
+    | true => rfl
+  exact hChk (isMoved n s (s.fst x)) rfl
+
+theorem disjointSupport_case_helper
+    (n : Nat)
+    (s t : Perm (FinSum n))
+    (hDisj : DisjointSupport n s t)
+    (x : FinSum n)
+    (bs bt : Bool)
+    (hbs : isMoved n s x = bs)
+    (hbt : isMoved n t x = bt) :
+    s.fst (t.fst x) = t.fst (s.fst x) := by
+  cases bs with
+  | false =>
+    have hsFix : s.fst x = x := fixed_of_isMoved_false n s x hbs
+    cases bt with
+    | false =>
+      have htFix : t.fst x = x := fixed_of_isMoved_false n t x hbt
+      calc
+        s.fst (t.fst x) = s.fst x := congrArg s.fst htFix
+        _ = x := hsFix
+        _ = t.fst x := Eq.symm htFix
+        _ = t.fst (s.fst x) := congrArg t.fst (Eq.symm hsFix)
+    | true =>
+      have htImgMoved : isMoved n t (t.fst x) = true := isMoved_image_of_moved n t x hbt
+      have hsImgFalse : isMoved n s (t.fst x) = false := by
+        have hAnd : boolAnd (isMoved n s (t.fst x)) (isMoved n t (t.fst x)) = false := hDisj (t.fst x)
+        have hChkS : forall (c : Bool), isMoved n s (t.fst x) = c -> c = false := by
+          intro c hc
+          cases c with
+          | false => rfl
+          | true =>
+            have hAbs : true = false :=
+              calc
+                true = boolAnd true true := rfl
+                _ = boolAnd true (isMoved n t (t.fst x)) := congrArg (boolAnd true) (Eq.symm htImgMoved)
+                _ = boolAnd (isMoved n s (t.fst x)) (isMoved n t (t.fst x)) :=
+                      congrArg (fun u => boolAnd u (isMoved n t (t.fst x))) (Eq.symm hc)
+                _ = false := hAnd
+            contradiction
+        exact hChkS (isMoved n s (t.fst x)) rfl
+      have hsAtTx : s.fst (t.fst x) = t.fst x := fixed_of_isMoved_false n s (t.fst x) hsImgFalse
+      calc
+        s.fst (t.fst x) = t.fst x := hsAtTx
+        _ = t.fst (s.fst x) := congrArg t.fst (Eq.symm hsFix)
+  | true =>
+    cases bt with
+    | false =>
+      have htFix : t.fst x = x := fixed_of_isMoved_false n t x hbt
+      have hsImgMoved : isMoved n s (s.fst x) = true := isMoved_image_of_moved n s x hbs
+      have htImgFalse : isMoved n t (s.fst x) = false :=
+        calc
+          isMoved n t (s.fst x)
+            = boolAnd true (isMoved n t (s.fst x)) := rfl
+          _ = boolAnd (isMoved n s (s.fst x)) (isMoved n t (s.fst x)) :=
+                congrArg (fun u => boolAnd u (isMoved n t (s.fst x))) (Eq.symm hsImgMoved)
+          _ = false := hDisj (s.fst x)
+      have htAtSx : t.fst (s.fst x) = s.fst x := fixed_of_isMoved_false n t (s.fst x) htImgFalse
+      calc
+        s.fst (t.fst x) = s.fst x := congrArg s.fst htFix
+        _ = t.fst (s.fst x) := Eq.symm htAtSx
+    | true =>
+      have hAbs : true = false :=
+        calc
+          true = boolAnd true true := rfl
+          _ = boolAnd true (isMoved n t x) := congrArg (boolAnd true) (Eq.symm hbt)
+          _ = boolAnd (isMoved n s x) (isMoved n t x) :=
+                congrArg (fun u => boolAnd u (isMoved n t x)) (Eq.symm hbs)
+          _ = false := hDisj x
+      contradiction
+
+/-- **Disjoint-Support Commutativity** (`0` axioms, `@[symmetry "3.7"]`, `@[mathlib "GroupTheory.Perm.Support"]`):
+    Permutations with disjoint moved-point supports commute! -/
+@[symmetry "3.7", mathlib "GroupTheory.Perm.Support", vol0 "chapter-33", tag "EN_COMB_Y2_03" "Disjoint-Support Permutations Commute"]
+theorem disjointSupport_comm
+    (n : Nat)
+    (s t : Perm (FinSum n))
+    (hDisj : DisjointSupport n s t) :
+    permMul (FinSum n) s t = permMul (FinSum n) t s :=
+  perm_ext
+    (FinSum n)
+    (finSum_isSet n)
+    (permMul (FinSum n) s t)
+    (permMul (FinSum n) t s)
+    (fun x => disjointSupport_case_helper n s t hDisj x (isMoved n s x) (isMoved n t x) rfl rfl)
+
+-- ============================================================================
+-- 3. Transpositions, Cycles, `finFold_perm_invariant`, & `Perm(FinSum n) ≃ FinSum(n!)`
+-- ============================================================================
+
+def swapTopWithPerm (k : Nat) (b0 : FinSum k) : Perm (FinSum (Nat.succ k)) :=
+  (swapTopWith k b0, (swapTopWith k b0, (swapTopWith_invol k b0, swapTopWith_invol k b0)))
+
+def mapInrPerm (k : Nat) (t : Perm (FinSum k)) : Perm (FinSum (Nat.succ k)) :=
+  sumCongrEquiv Unit Unit (FinSum k) (FinSum k) (reflEquiv Unit) t
+
+/-- Adjacent transposition `τ_{0,1}` on `FinSum (k + 2)` swapping `0 = inl ()` and `1 = inr (inl ())`. -/
+def adjSwapFn (k : Nat) (z : FinSum (Nat.succ (Nat.succ k))) : FinSum (Nat.succ (Nat.succ k)) :=
+  swapTopWith (Nat.succ k) (inl ()) z
+
+def adjSwapPerm (k : Nat) : Perm (FinSum (Nat.succ (Nat.succ k))) :=
+  swapTopWithPerm (Nat.succ k) (inl ())
+
+theorem adjSwap_invol (k : Nat) (z : FinSum (Nat.succ (Nat.succ k))) :
+    adjSwapFn k (adjSwapFn k z) = z :=
+  swapTopWith_invol (Nat.succ k) (inl ()) z
+
+theorem adjSwapPerm_sq_id (k : Nat) :
+    permMul (FinSum (Nat.succ (Nat.succ k))) (adjSwapPerm k) (adjSwapPerm k) =
+    permId (FinSum (Nat.succ (Nat.succ k))) :=
+  perm_ext
+    (FinSum (Nat.succ (Nat.succ k)))
+    (finSum_isSet (Nat.succ (Nat.succ k)))
+    (permMul (FinSum (Nat.succ (Nat.succ k))) (adjSwapPerm k) (adjSwapPerm k))
+    (permId (FinSum (Nat.succ (Nat.succ k))))
+    (adjSwap_invol k)
+
+theorem finSumBeq_symm (n : Nat) (x y : FinSum n) :
+    finSumBeq n x y = finSumBeq n y x := by
+  induction n with
+  | zero => cases x
+  | succ k ih =>
+    cases x with
+    | inl _ =>
+      cases y with
+      | inl _ => rfl
+      | inr _ => rfl
+    | inr x' =>
+      cases y with
+      | inl _ => rfl
+      | inr y' => exact ih x' y'
+
+def swapFinSumFn (n : Nat) (i j x : FinSum n) : FinSum n :=
+  if finSumBeq n x i then j else if finSumBeq n x j then i else x
+
+theorem swapFinSumFn_left (n : Nat) (i j : FinSum n) :
+    swapFinSumFn n i j i = j := by
+  have hRefl : finSumBeq n i i = true := finSumBeq_refl n i
+  have hIf : forall (b : Bool), b = true -> (if b then j else if finSumBeq n i j then i else i) = j := by
+    intro b hb
+    cases b with
+    | false => contradiction
+    | true => rfl
+  exact hIf (finSumBeq n i i) hRefl
+
+theorem swapFinSumFn_right_helper
+    (n : Nat)
+    (i j : FinSum n)
+    (b : Bool)
+    (hb : finSumBeq n j i = b) :
+    (if b then j else if finSumBeq n j j then i else j) = i := by
+  cases b with
+  | false =>
+    have hJJ : finSumBeq n j j = true := finSumBeq_refl n j
+    have hIf2 : forall (c : Bool), c = true -> (if c then i else j) = i := by
+      intro c hc
+      cases c with
+      | false => contradiction
+      | true => rfl
+    exact hIf2 (finSumBeq n j j) hJJ
+  | true =>
+    exact finSumBeq_eq n j i hb
+
+theorem swapFinSumFn_right (n : Nat) (i j : FinSum n) :
+    swapFinSumFn n i j j = i :=
+  swapFinSumFn_right_helper n i j (finSumBeq n j i) rfl
+
+theorem swapFinSumFn_fixed_helper
+    (n : Nat)
+    (i j x : FinSum n)
+    (bi bj : Bool)
+    (hbi : bi = false)
+    (hbj : bj = false) :
+    (if bi then j else if bj then i else x) = x := by
+  cases bi with
+  | false =>
+    cases bj with
+    | false => rfl
+    | true => contradiction
+  | true => contradiction
+
+theorem swapFinSumFn_invol_helper
+    (n : Nat)
+    (i j x : FinSum n)
+    (bi bj : Bool)
+    (hbi : finSumBeq n x i = bi)
+    (hbj : finSumBeq n x j = bj) :
+    swapFinSumFn n i j (if bi then j else if bj then i else x) = x := by
+  cases bi with
+  | false =>
+    cases bj with
+    | false =>
+      exact swapFinSumFn_fixed_helper n i j x (finSumBeq n x i) (finSumBeq n x j) hbi hbj
+    | true =>
+      calc
+        swapFinSumFn n i j i = j := swapFinSumFn_left n i j
+        _ = x := Eq.symm (finSumBeq_eq n x j hbj)
+  | true =>
+    calc
+      swapFinSumFn n i j j = i := swapFinSumFn_right n i j
+      _ = x := Eq.symm (finSumBeq_eq n x i hbi)
+
+theorem swapFinSumFn_invol (n : Nat) (i j x : FinSum n) :
+    swapFinSumFn n i j (swapFinSumFn n i j x) = x :=
+  swapFinSumFn_invol_helper n i j x (finSumBeq n x i) (finSumBeq n x j) rfl rfl
+
+theorem swapFinSumFn_comm_helper
+    (n : Nat)
+    (i j x : FinSum n)
+    (bi bj : Bool)
+    (hbi : finSumBeq n x i = bi)
+    (hbj : finSumBeq n x j = bj) :
+    (if bi then j else if bj then i else x) =
+    (if bj then i else if bi then j else x) := by
+  cases bi with
+  | false =>
+    cases bj with
+    | false => rfl
+    | true => rfl
+  | true =>
+    cases bj with
+    | false => rfl
+    | true =>
+      calc
+        j = x := Eq.symm (finSumBeq_eq n x j hbj)
+        _ = i := finSumBeq_eq n x i hbi
+
+theorem swapFinSumFn_comm (n : Nat) (i j x : FinSum n) :
+    swapFinSumFn n i j x = swapFinSumFn n j i x :=
+  swapFinSumFn_comm_helper n i j x (finSumBeq n x i) (finSumBeq n x j) rfl rfl
+
+/-- General transposition `τ_{i,j} : Perm (FinSum n)` (`τ_{i,j}^2 = id`). -/
+@[symmetry "3.7", mathlib "Equiv.swap", vol0 "chapter-33", tag "EN_COMB_Y2_04" "General Transposition swapFinSumPerm"]
+def swapFinSumPerm (n : Nat) (i j : FinSum n) : Perm (FinSum n) :=
+  (swapFinSumFn n i j,
+    (swapFinSumFn n i j,
+      (swapFinSumFn_invol n i j, swapFinSumFn_invol n i j)))
+
+def swapFinPerm (n : Nat) (i j : Fin n) : Perm (Fin n) :=
+  transEquiv (Fin n) (FinSum n) (Fin n)
+    (finEquivFinSum n)
+    (transEquiv (FinSum n) (FinSum n) (Fin n)
+      (swapFinSumPerm n (finToFinSum n i) (finToFinSum n j))
+      (symmEquiv (Fin n) (FinSum n) (finEquivFinSum n)))
+
+/-- Standard `(k + 1)`-cycle `(0 1 2 ... k)` on `FinSum (k + 1)` built from adjacent transpositions. -/
+def cycleFinSumPerm (k : Nat) : Perm (FinSum (Nat.succ k)) := by
+  induction k with
+  | zero => exact permId (FinSum 1)
+  | succ k0 ih =>
+    exact
+      permMul
+        (FinSum (Nat.succ (Nat.succ k0)))
+        (adjSwapPerm k0)
+        (mapInrPerm (Nat.succ k0) ih)
+
+def unInrOrDefault (k : Nat) (x : FinSum k) (y : FinSum (Nat.succ k)) : FinSum k :=
+  match y with
+  | inl _ => x
+  | inr w => w
+
+def peelInrFn (k : Nat) (g : FinSum (Nat.succ k) -> FinSum (Nat.succ k)) (x : FinSum k) : FinSum k :=
+  unInrOrDefault k x (g (inr x))
+
+theorem inr_peelInrFn_aux
+    (k : Nat)
+    (x : FinSum k)
+    (y : FinSum (Nat.succ k))
+    (hNotTop : forall (u : Unit), y = inl u -> Empty) :
+    (inr (unInrOrDefault k x y) : FinSum (Nat.succ k)) = y := by
+  cases y with
+  | inl u => exact absurdEmpty _ (hNotTop u rfl)
+  | inr _ => rfl
+
+theorem inr_peelInrFn
+    (k : Nat)
+    (g : FinSum (Nat.succ k) -> FinSum (Nat.succ k))
+    (hg0 : g (inl ()) = inl ())
+    (hInj : IsInjective1 (FinSum (Nat.succ k)) (FinSum (Nat.succ k)) g)
+    (x : FinSum k) :
+    (inr (peelInrFn k g x) : FinSum (Nat.succ k)) = g (inr x) :=
+  inr_peelInrFn_aux k x (g (inr x)) (inr_not_top_of_fixes_top k k g hg0 hInj x)
+
+theorem restrictFixesTop_round_left
+    (k : Nat)
+    (s : Perm (FinSum (Nat.succ k)))
+    (hsTop : s.fst (inl ()) = inl ())
+    (hsInvTop : s.snd.fst (inl ()) = inl ())
+    (x : FinSum k) :
+    peelInrFn k s.snd.fst (peelInrFn k s.fst x) = x :=
+  let hInjS := CategoryTheory.equiv_to_inj (FinSum (Nat.succ k)) (FinSum (Nat.succ k)) s
+  let hInjInv := CategoryTheory.equiv_to_inj (FinSum (Nat.succ k)) (FinSum (Nat.succ k)) (permInv (FinSum (Nat.succ k)) s)
+  let y := peelInrFn k s.fst x
+  let z := peelInrFn k s.snd.fst y
+  let hInr1 : (inr y : FinSum (Nat.succ k)) = s.fst (inr x) :=
+    inr_peelInrFn k s.fst hsTop hInjS x
+  let hInr2 : (inr z : FinSum (Nat.succ k)) = s.snd.fst (inr y) :=
+    inr_peelInrFn k s.snd.fst hsInvTop hInjInv y
+  let hSum : (inr z : FinSum (Nat.succ k)) = inr x :=
+    calc
+      (inr z : FinSum (Nat.succ k)) = s.snd.fst (inr y) := hInr2
+      _ = s.snd.fst (s.fst (inr x)) := congrArg s.snd.fst hInr1
+      _ = inr x := s.snd.snd.fst (inr x)
+  @Sum.inr_inj Unit (FinSum k) z x hSum
+
+def restrictFixesTopPerm
+    (k : Nat)
+    (s : Perm (FinSum (Nat.succ k)))
+    (hsTop : s.fst (inl ()) = inl ())
+    (hsInvTop : s.snd.fst (inl ()) = inl ()) :
+    Perm (FinSum k) :=
+  (peelInrFn k s.fst,
+    (peelInrFn k s.snd.fst,
+      (restrictFixesTop_round_left k s hsTop hsInvTop,
+       restrictFixesTop_round_left k (permInv (FinSum (Nat.succ k)) s) hsInvTop hsTop)))
+
+theorem mapInrPerm_restrictFixesTop
+    (k : Nat)
+    (s : Perm (FinSum (Nat.succ k)))
+    (hsTop : s.fst (inl ()) = inl ())
+    (hsInvTop : s.snd.fst (inl ()) = inl ())
+    (z : FinSum (Nat.succ k)) :
+    (mapInrPerm k (restrictFixesTopPerm k s hsTop hsInvTop)).fst z = s.fst z := by
+  cases z with
+  | inl u =>
+    cases u
+    exact Eq.symm hsTop
+  | inr x =>
+    exact
+      inr_peelInrFn k s.fst hsTop
+        (CategoryTheory.equiv_to_inj (FinSum (Nat.succ k)) (FinSum (Nat.succ k)) s) x
+
+theorem finFold_perm_fixes_top
+    (M : Type)
+    (cm : CommMonoid1 M)
+    (k : Nat)
+    (ih : forall (s' : Perm (FinSum k)) (g' : FinSum k -> M),
+            finFold M cm k (fun x => g' (s'.fst x)) = finFold M cm k g')
+    (s : Perm (FinSum (Nat.succ k)))
+    (hsTop : s.fst (inl ()) = inl ())
+    (hsInvTop : s.snd.fst (inl ()) = inl ())
+    (g : FinSum (Nat.succ k) -> M) :
+    finFold M cm (Nat.succ k) (fun x => g (s.fst x)) = finFold M cm (Nat.succ k) g :=
+  let s' := restrictFixesTopPerm k s hsTop hsInvTop
+  let hHead : g (s.fst (inl ())) = g (inl ()) := congrArg g hsTop
+  let hTailCongr :
+      finFold M cm k (fun x => g (s.fst (inr x))) =
+      finFold M cm k (fun x => g (inr (s'.fst x))) :=
+    finFold_congr M cm k
+      (fun x => g (s.fst (inr x)))
+      (fun x => g (inr (s'.fst x)))
+      (fun x => congrArg g (Eq.symm (mapInrPerm_restrictFixesTop k s hsTop hsInvTop (inr x))))
+  let hTail :
+      finFold M cm k (fun x => g (inr (s'.fst x))) =
+      finFold M cm k (fun x => g (inr x)) :=
+    ih s' (fun x => g (inr x))
+  calc
+    @CommMonoid1.opM M cm (g (s.fst (inl ()))) (finFold M cm k (fun x => g (s.fst (inr x))))
+      = @CommMonoid1.opM M cm (g (inl ())) (finFold M cm k (fun x => g (s.fst (inr x)))) :=
+          congrArg (fun z => @CommMonoid1.opM M cm z (finFold M cm k (fun x => g (s.fst (inr x))))) hHead
+    _ = @CommMonoid1.opM M cm (g (inl ())) (finFold M cm k (fun x => g (inr (s'.fst x)))) :=
+          congrArg (@CommMonoid1.opM M cm (g (inl ()))) hTailCongr
+    _ = @CommMonoid1.opM M cm (g (inl ())) (finFold M cm k (fun x => g (inr x))) :=
+          congrArg (@CommMonoid1.opM M cm (g (inl ()))) hTail
+
+theorem finFold_perm_succ_inr
+    (M : Type)
+    (cm : CommMonoid1 M)
+    (k : Nat)
+    (ih : forall (s' : Perm (FinSum k)) (g' : FinSum k -> M),
+            finFold M cm k (fun x => g' (s'.fst x)) = finFold M cm k g')
+    (s : Perm (FinSum (Nat.succ k)))
+    (g : FinSum (Nat.succ k) -> M)
+    (b0 : FinSum k)
+    (hx0 : s.snd.fst (inl ()) = inr b0) :
+    finFold M cm (Nat.succ k) (fun x => g (s.fst x)) = finFold M cm (Nat.succ k) g :=
+  let s1 : Perm (FinSum (Nat.succ k)) := permMul (FinSum (Nat.succ k)) s (swapTopWithPerm k b0)
+  let hs1Top : s1.fst (inl ()) = inl () :=
+    calc
+      s.fst (inr b0) = s.fst (s.snd.fst (inl ())) := congrArg s.fst (Eq.symm hx0)
+      _ = inl () := s.snd.snd.snd (inl ())
+  let hs1InvTop : s1.snd.fst (inl ()) = inl () :=
+    calc
+      swapTopWith k b0 (s.snd.fst (inl ())) = swapTopWith k b0 (inr b0) := congrArg (swapTopWith k b0) hx0
+      _ = inl () := swapTopWith_inr_self k b0
+  let hCongr :
+      finFold M cm (Nat.succ k) (fun x => g (s.fst x)) =
+      finFold M cm (Nat.succ k) (fun x => g (s1.fst (swapTopWith k b0 x))) :=
+    finFold_congr M cm (Nat.succ k)
+      (fun x => g (s.fst x))
+      (fun x => g (s1.fst (swapTopWith k b0 x)))
+      (fun x => congrArg (fun z => g (s.fst z)) (Eq.symm (swapTopWith_invol k b0 x)))
+  calc
+    finFold M cm (Nat.succ k) (fun x => g (s.fst x))
+      = finFold M cm (Nat.succ k) (fun x => g (s1.fst (swapTopWith k b0 x))) := hCongr
+    _ = finFold M cm (Nat.succ k) (fun z => g (s1.fst z)) :=
+          finFold_swapTopWith M cm k b0 (fun z => g (s1.fst z))
+    _ = finFold M cm (Nat.succ k) g :=
+          finFold_perm_fixes_top M cm k ih s1 hs1Top hs1InvTop g
+
+theorem finFold_perm_succ_helper
+    (M : Type)
+    (cm : CommMonoid1 M)
+    (k : Nat)
+    (ih : forall (s' : Perm (FinSum k)) (g' : FinSum k -> M),
+            finFold M cm k (fun x => g' (s'.fst x)) = finFold M cm k g')
+    (s : Perm (FinSum (Nat.succ k)))
+    (g : FinSum (Nat.succ k) -> M)
+    (x0 : FinSum (Nat.succ k))
+    (hx0 : s.snd.fst (inl ()) = x0) :
+    finFold M cm (Nat.succ k) (fun x => g (s.fst x)) = finFold M cm (Nat.succ k) g := by
+  cases x0 with
+  | inl u =>
+    cases u
+    have hsTop : s.fst (inl ()) = inl () :=
+      calc
+        s.fst (inl ()) = s.fst (s.snd.fst (inl ())) := congrArg s.fst (Eq.symm hx0)
+        _ = inl () := s.snd.snd.snd (inl ())
+    exact finFold_perm_fixes_top M cm k ih s hsTop hx0 g
+  | inr b0 =>
+    exact finFold_perm_succ_inr M cm k ih s g b0 hx0
+
+/-- **Permutation Reindexing Invariance (`∑_x g(σ x) = ∑_x g(x)`)** (`0` axioms). -/
+@[symmetry "3.7", mathlib "Algebra.BigOperators.Group.Finset.Basic", vol0 "chapter-33", tag "EN_COMB_Y2_05" "BigOperator Reindexing Invariance Under Permutations"]
+theorem finFold_perm_invariant
+    (M : Type)
+    (cm : CommMonoid1 M)
+    (n : Nat) :
+    forall (s : Perm (FinSum n)) (g : FinSum n -> M),
+      finFold M cm n (fun x => g (s.fst x)) = finFold M cm n g := by
+  induction n with
+  | zero =>
+    intro _ _
+    rfl
+  | succ k ih =>
+    intro s g
+    exact finFold_perm_succ_helper M cm k ih s g (s.snd.fst (inl ())) rfl
+
+/-- Transposition word product `τ_{i_1, j_1} ∘ ... ∘ τ_{i_r, j_r}`. -/
+def transpositionWordProd (n : Nat) (swaps : List (Prod (FinSum n) (FinSum n))) : Perm (FinSum n) :=
+  match swaps with
+  | [] => permId (FinSum n)
+  | p :: rest => permMul (FinSum n) (swapFinSumPerm n p.fst p.snd) (transpositionWordProd n rest)
+
+def liftSwapListInr (k : Nat) (swaps : List (Prod (FinSum k) (FinSum k))) :
+    List (Prod (FinSum (Nat.succ k)) (FinSum (Nat.succ k))) :=
+  match swaps with
+  | [] => []
+  | p :: rest => (inr p.fst, inr p.snd) :: liftSwapListInr k rest
+
+theorem swapFinSum_inr_eq_mapInr
+    (k : Nat)
+    (i j : FinSum k)
+    (z : FinSum (Nat.succ k)) :
+    swapFinSumFn (Nat.succ k) (inr i) (inr j) z =
+    (mapInrPerm k (swapFinSumPerm k i j)).fst z := by
+  cases z with
+  | inl u =>
+    cases u
+    rfl
+  | inr x =>
+    have hHelper :
+        forall (bi bj : Bool),
+          (if bi then (inr j : FinSum (Nat.succ k)) else if bj then inr i else inr x) =
+          inr (if bi then j else if bj then i else x) := by
+      intro bi bj
+      cases bi with
+      | false =>
+        cases bj with
+        | false => rfl
+        | true => rfl
+      | true => rfl
+    exact hHelper (finSumBeq k x i) (finSumBeq k x j)
+
+theorem swapFinSum_top_inr_eq_swapTopWith
+    (k : Nat)
+    (b0 : FinSum k)
+    (z : FinSum (Nat.succ k)) :
+    swapFinSumFn (Nat.succ k) (inl ()) (inr b0) z = swapTopWith k b0 z := by
+  cases z with
+  | inl u =>
+    cases u
+    rfl
+  | inr y => rfl
+
+theorem mapInrPerm_id_ptwise (k : Nat) (z : FinSum (Nat.succ k)) :
+    (permId (FinSum (Nat.succ k))).fst z = (mapInrPerm k (permId (FinSum k))).fst z := by
+  cases z with
+  | inl u =>
+    cases u
+    rfl
+  | inr _ => rfl
+
+theorem mapInrPerm_comp_ptwise
+    (k : Nat)
+    (a b : Perm (FinSum k))
+    (z : FinSum (Nat.succ k)) :
+    (mapInrPerm k a).fst ((mapInrPerm k b).fst z) =
+    (mapInrPerm k (permMul (FinSum k) a b)).fst z := by
+  cases z with
+  | inl _ => rfl
+  | inr _ => rfl
+
+theorem transpositionWordProd_liftInr_step_ptwise
+    (k : Nat)
+    (p : Prod (FinSum k) (FinSum k))
+    (rest : List (Prod (FinSum k) (FinSum k)))
+    (ih : transpositionWordProd (Nat.succ k) (liftSwapListInr k rest) =
+          mapInrPerm k (transpositionWordProd k rest))
+    (z : FinSum (Nat.succ k)) :
+    swapFinSumFn (Nat.succ k) (inr p.fst) (inr p.snd)
+      ((transpositionWordProd (Nat.succ k) (liftSwapListInr k rest)).fst z) =
+    (mapInrPerm k (permMul (FinSum k) (swapFinSumPerm k p.fst p.snd) (transpositionWordProd k rest))).fst z :=
+  calc
+    swapFinSumFn (Nat.succ k) (inr p.fst) (inr p.snd)
+        ((transpositionWordProd (Nat.succ k) (liftSwapListInr k rest)).fst z)
+      = swapFinSumFn (Nat.succ k) (inr p.fst) (inr p.snd)
+          ((mapInrPerm k (transpositionWordProd k rest)).fst z) :=
+        congrArg
+          (swapFinSumFn (Nat.succ k) (inr p.fst) (inr p.snd))
+          (congrArg (fun (q : Perm (FinSum (Nat.succ k))) => q.fst z) ih)
+    _ = (mapInrPerm k (swapFinSumPerm k p.fst p.snd)).fst
+          ((mapInrPerm k (transpositionWordProd k rest)).fst z) :=
+        swapFinSum_inr_eq_mapInr k p.fst p.snd ((mapInrPerm k (transpositionWordProd k rest)).fst z)
+    _ = (mapInrPerm k (permMul (FinSum k) (swapFinSumPerm k p.fst p.snd) (transpositionWordProd k rest))).fst z :=
+        mapInrPerm_comp_ptwise k (swapFinSumPerm k p.fst p.snd) (transpositionWordProd k rest) z
+
+theorem transpositionWordProd_liftInr
+    (k : Nat)
+    (swaps : List (Prod (FinSum k) (FinSum k))) :
+    transpositionWordProd (Nat.succ k) (liftSwapListInr k swaps) =
+    mapInrPerm k (transpositionWordProd k swaps) := by
+  induction swaps with
+  | nil =>
+    exact
+      perm_ext (FinSum (Nat.succ k)) (finSum_isSet (Nat.succ k))
+        (permId (FinSum (Nat.succ k)))
+        (mapInrPerm k (permId (FinSum k)))
+        (mapInrPerm_id_ptwise k)
+  | cons p rest ih =>
+    exact
+      perm_ext (FinSum (Nat.succ k)) (finSum_isSet (Nat.succ k))
+        (permMul (FinSum (Nat.succ k))
+          (swapFinSumPerm (Nat.succ k) (inr p.fst) (inr p.snd))
+          (transpositionWordProd (Nat.succ k) (liftSwapListInr k rest)))
+        (mapInrPerm k (permMul (FinSum k) (swapFinSumPerm k p.fst p.snd) (transpositionWordProd k rest)))
+        (transpositionWordProd_liftInr_step_ptwise k p rest ih)
+
+def topSwapOrId (k : Nat) (y0 : FinSum (Nat.succ k)) : Perm (FinSum (Nat.succ k)) :=
+  match y0 with
+  | inl _ => permId (FinSum (Nat.succ k))
+  | inr b0 => swapTopWithPerm k b0
+
+theorem topSwapOrId_invol
+    (k : Nat)
+    (y0 z : FinSum (Nat.succ k)) :
+    (topSwapOrId k y0).fst ((topSwapOrId k y0).fst z) = z := by
+  cases y0 with
+  | inl _ => rfl
+  | inr b0 => exact swapTopWith_invol k b0 z
+
+theorem topSwapOrId_inv_eq
+    (k : Nat)
+    (y0 z : FinSum (Nat.succ k)) :
+    (topSwapOrId k y0).snd.fst z = (topSwapOrId k y0).fst z := by
+  cases y0 with
+  | inl _ => rfl
+  | inr _ => rfl
+
+theorem topSwapOrId_at_inl
+    (k : Nat)
+    (y0 : FinSum (Nat.succ k)) :
+    (topSwapOrId k y0).fst (inl ()) = y0 := by
+  cases y0 with
+  | inl u =>
+    cases u
+    rfl
+  | inr _ => rfl
+
+theorem topSwapOrId_at_self
+    (k : Nat)
+    (y0 : FinSum (Nat.succ k)) :
+    (topSwapOrId k y0).fst y0 = inl () := by
+  cases y0 with
+  | inl u =>
+    cases u
+    rfl
+  | inr b0 => exact swapTopWith_inr_self k b0
+
+theorem permSucc_sFix_invTop (k : Nat) (s : Perm (FinSum (Nat.succ k))) :
+    (permMul (FinSum (Nat.succ k)) (topSwapOrId k (s.fst (inl ()))) s).snd.fst (inl ()) = inl () :=
+  let y0 := s.fst (inl ())
+  calc
+    s.snd.fst ((topSwapOrId k y0).snd.fst (inl ()))
+      = s.snd.fst ((topSwapOrId k y0).fst (inl ())) :=
+          congrArg s.snd.fst (topSwapOrId_inv_eq k y0 (inl ()))
+    _ = s.snd.fst y0 := congrArg s.snd.fst (topSwapOrId_at_inl k y0)
+    _ = inl () := s.snd.snd.fst (inl ())
+
+def permSuccPeelPerm (k : Nat) (s : Perm (FinSum (Nat.succ k))) : Perm (FinSum k) :=
+  restrictFixesTopPerm
+    k
+    (permMul (FinSum (Nat.succ k)) (topSwapOrId k (s.fst (inl ()))) s)
+    (topSwapOrId_at_self k (s.fst (inl ())))
+    (permSucc_sFix_invTop k s)
+
+def permSuccBuild (k : Nat) (p : Prod (FinSum (Nat.succ k)) (Perm (FinSum k))) : Perm (FinSum (Nat.succ k)) :=
+  permMul (FinSum (Nat.succ k)) (topSwapOrId k p.fst) (mapInrPerm k p.snd)
+
+theorem permSucc_left (k : Nat) (s : Perm (FinSum (Nat.succ k))) :
+    permSuccBuild k (s.fst (inl ()), permSuccPeelPerm k s) = s :=
+  let y0 := s.fst (inl ())
+  let sFix := permMul (FinSum (Nat.succ k)) (topSwapOrId k y0) s
+  perm_ext (FinSum (Nat.succ k)) (finSum_isSet (Nat.succ k))
+    (permSuccBuild k (y0, permSuccPeelPerm k s))
+    s
+    (fun z =>
+      calc
+        (topSwapOrId k y0).fst
+            ((mapInrPerm k
+              (restrictFixesTopPerm k sFix (topSwapOrId_at_self k y0) (permSucc_sFix_invTop k s))).fst z)
+          = (topSwapOrId k y0).fst (sFix.fst z) :=
+              congrArg (topSwapOrId k y0).fst
+                (mapInrPerm_restrictFixesTop k sFix (topSwapOrId_at_self k y0) (permSucc_sFix_invTop k s) z)
+        _ = s.fst z := topSwapOrId_invol k y0 (s.fst z))
+
+theorem permSucc_right_fst (k : Nat) (p : Prod (FinSum (Nat.succ k)) (Perm (FinSum k))) :
+    (permSuccBuild k p).fst (inl ()) = p.fst :=
+  topSwapOrId_at_inl k p.fst
+
+theorem permSucc_right_snd_ptwise
+    (k : Nat)
+    (p : Prod (FinSum (Nat.succ k)) (Perm (FinSum k)))
+    (x : FinSum k) :
+    (permSuccPeelPerm k (permSuccBuild k p)).fst x = p.snd.fst x :=
+  let s := permSuccBuild k p
+  let sFix := permMul (FinSum (Nat.succ k)) (topSwapOrId k (s.fst (inl ()))) s
+  let hInr1 : (inr ((permSuccPeelPerm k s).fst x) : FinSum (Nat.succ k)) = sFix.fst (inr x) :=
+    mapInrPerm_restrictFixesTop k sFix (topSwapOrId_at_self k (s.fst (inl ()))) (permSucc_sFix_invTop k s) (inr x)
+  let hY0 : s.fst (inl ()) = p.fst := permSucc_right_fst k p
+  let hSFix : sFix.fst (inr x) = inr (p.snd.fst x) :=
+    calc
+      (topSwapOrId k (s.fst (inl ()))).fst ((topSwapOrId k p.fst).fst (inr (p.snd.fst x)))
+        = (topSwapOrId k p.fst).fst ((topSwapOrId k p.fst).fst (inr (p.snd.fst x))) :=
+            congrArg (fun w => (topSwapOrId k w).fst ((topSwapOrId k p.fst).fst (inr (p.snd.fst x)))) hY0
+      _ = inr (p.snd.fst x) := topSwapOrId_invol k p.fst (inr (p.snd.fst x))
+  @Sum.inr_inj Unit (FinSum k) ((permSuccPeelPerm k s).fst x) (p.snd.fst x)
+    (CategoryTheory.pathTrans (FinSum (Nat.succ k)) (inr ((permSuccPeelPerm k s).fst x)) (sFix.fst (inr x)) (inr (p.snd.fst x)) hInr1 hSFix)
+
+theorem permSucc_right (k : Nat) (p : Prod (FinSum (Nat.succ k)) (Perm (FinSum k))) :
+    ((permSuccBuild k p).fst (inl ()), permSuccPeelPerm k (permSuccBuild k p)) = p :=
+  CategoryTheory.prod_eq
+    (FinSum (Nat.succ k))
+    (Perm (FinSum k))
+    ((permSuccBuild k p).fst (inl ()), permSuccPeelPerm k (permSuccBuild k p))
+    p
+    (permSucc_right_fst k p)
+    (perm_ext (FinSum k) (finSum_isSet k)
+      (permSuccPeelPerm k (permSuccBuild k p))
+      p.snd
+      (permSucc_right_snd_ptwise k p))
+
+theorem permSuccDecompEquiv (k : Nat) :
+    Perm (FinSum (Nat.succ k)) ≃ Prod (FinSum (Nat.succ k)) (Perm (FinSum k)) :=
+  (fun s => (s.fst (inl ()), permSuccPeelPerm k s),
+    (permSuccBuild k, (permSucc_left k, permSucc_right k)))
+
+def permEmptyFromFinSum1 (s : FinSum 1) : Perm Empty :=
+  match s with
+  | inl _ => permId Empty
+  | inr e => absurdEmpty (Perm Empty) e
+
+theorem permEmpty_left (p : Perm Empty) : permEmptyFromFinSum1 (inl ()) = p :=
+  perm_ext Empty (finSum_isSet 0) (permId Empty) p (fun e => absurdEmpty (e = p.fst e) e)
+
+def permEmptyEquivFinSum1 : Perm Empty ≃ FinSum 1 :=
+  (fun _ => inl (), (permEmptyFromFinSum1, (permEmpty_left, boolEqTrue_right)))
+
+/-- **Factorial Cardinality of Symmetric Groups (`Perm (FinSum n) ≃ FinSum (n!)`)** (`0` axioms). -/
+@[symmetry "3.7", mathlib "Data.Fintype.Perm", vol0 "chapter-33", tag "EN_COMB_Y2_06" "Factorial Cardinality of Perm(Fin n)"]
+def permFinSumCardEquiv (n : Nat) : Perm (FinSum n) ≃ FinSum (factorial n) := by
+  induction n with
+  | zero => exact permEmptyEquivFinSum1
+  | succ k ih =>
+    exact
+      transEquiv
+        (Perm (FinSum (Nat.succ k)))
+        (Prod (FinSum (Nat.succ k)) (Perm (FinSum k)))
+        (FinSum (Nat.mul (Nat.succ k) (factorial k)))
+        (permSuccDecompEquiv k)
+        (transEquiv
+          (Prod (FinSum (Nat.succ k)) (Perm (FinSum k)))
+          (Prod (FinSum (Nat.succ k)) (FinSum (factorial k)))
+          (FinSum (Nat.mul (Nat.succ k) (factorial k)))
+          (prodCongrEquiv
+            (FinSum (Nat.succ k)) (FinSum (Nat.succ k))
+            (Perm (FinSum k)) (FinSum (factorial k))
+            (reflEquiv (FinSum (Nat.succ k)))
+            ih)
+          (finSumMulEquiv (Nat.succ k) (factorial k)))
+
+def permFinToPermFinSum (n : Nat) (p : Perm (Fin n)) : Perm (FinSum n) :=
+  transEquiv (FinSum n) (Fin n) (FinSum n)
+    (symmEquiv (Fin n) (FinSum n) (finEquivFinSum n))
+    (transEquiv (Fin n) (Fin n) (FinSum n) p (finEquivFinSum n))
+
+def permFinFromPermFinSum (n : Nat) (q : Perm (FinSum n)) : Perm (Fin n) :=
+  transEquiv (Fin n) (FinSum n) (Fin n)
+    (finEquivFinSum n)
+    (transEquiv (FinSum n) (FinSum n) (Fin n) q (symmEquiv (Fin n) (FinSum n) (finEquivFinSum n)))
+
+theorem permFinEquiv_left (n : Nat) (p : Perm (Fin n)) :
+    permFinFromPermFinSum n (permFinToPermFinSum n p) = p :=
+  perm_ext (Fin n) (fin_isSet n)
+    (permFinFromPermFinSum n (permFinToPermFinSum n p))
+    p
+    (fun i =>
+      calc
+        finFromFinSum n (finToFinSum n (p.fst (finFromFinSum n (finToFinSum n i))))
+          = p.fst (finFromFinSum n (finToFinSum n i)) :=
+              finFromTo n (p.fst (finFromFinSum n (finToFinSum n i)))
+        _ = p.fst i := congrArg p.fst (finFromTo n i))
+
+theorem permFinEquiv_right (n : Nat) (q : Perm (FinSum n)) :
+    permFinToPermFinSum n (permFinFromPermFinSum n q) = q :=
+  perm_ext (FinSum n) (finSum_isSet n)
+    (permFinToPermFinSum n (permFinFromPermFinSum n q))
+    q
+    (fun s =>
+      calc
+        finToFinSum n (finFromFinSum n (q.fst (finToFinSum n (finFromFinSum n s))))
+          = q.fst (finToFinSum n (finFromFinSum n s)) :=
+              finToFrom n (q.fst (finToFinSum n (finFromFinSum n s)))
+        _ = q.fst s := congrArg q.fst (finToFrom n s))
+
+theorem permFinEquivPermFinSum (n : Nat) : Perm (Fin n) ≃ Perm (FinSum n) :=
+  (permFinToPermFinSum n, (permFinFromPermFinSum n, (permFinEquiv_left n, permFinEquiv_right n)))
+
+theorem permFinEquivFin (n : Nat) : Perm (Fin n) ≃ Fin (factorial n) :=
+  transEquiv (Perm (Fin n)) (FinSum (factorial n)) (Fin (factorial n))
+    (transEquiv (Perm (Fin n)) (Perm (FinSum n)) (FinSum (factorial n))
+      (permFinEquivPermFinSum n)
+      (permFinSumCardEquiv n))
+    (symmEquiv (Fin (factorial n)) (FinSum (factorial n)) (finEquivFinSum (factorial n)))
+
+def fintypePermFin (n : Nat) : Fintype1 (Perm (Fin n)) :=
+  (factorial n, permFinEquivFin n)
+
+theorem perm_transposition_decomp_aux
+    (k : Nat)
+    (s : Perm (FinSum (Nat.succ k)))
+    (t : Perm (FinSum k))
+    (lifted : List (Prod (FinSum (Nat.succ k)) (FinSum (Nat.succ k))))
+    (hLifted : transpositionWordProd (Nat.succ k) lifted = mapInrPerm k t)
+    (hDecomp : permMul (FinSum (Nat.succ k)) (topSwapOrId k (s.fst (inl ()))) (mapInrPerm k t) = s)
+    (y0 : FinSum (Nat.succ k)) :
+    s.fst (inl ()) = y0 ->
+    Sigma (swaps : List (Prod (FinSum (Nat.succ k)) (FinSum (Nat.succ k)))),
+      transpositionWordProd (Nat.succ k) swaps = s := by
+  cases y0 with
+  | inl u =>
+    cases u
+    intro hy0
+    have hTopId : topSwapOrId k (s.fst (inl ())) = permId (FinSum (Nat.succ k)) :=
+      congrArg (topSwapOrId k) hy0
+    have hProd : transpositionWordProd (Nat.succ k) lifted = s :=
+      calc
+        transpositionWordProd (Nat.succ k) lifted
+          = mapInrPerm k t := hLifted
+        _ = permMul (FinSum (Nat.succ k)) (permId (FinSum (Nat.succ k))) (mapInrPerm k t) :=
+              Eq.symm (perm_one_mul (FinSum (Nat.succ k)) (finSum_isSet (Nat.succ k)) (mapInrPerm k t))
+        _ = permMul (FinSum (Nat.succ k)) (topSwapOrId k (s.fst (inl ()))) (mapInrPerm k t) :=
+              congrArg (fun q => permMul (FinSum (Nat.succ k)) q (mapInrPerm k t)) (Eq.symm hTopId)
+        _ = s := hDecomp
+    exact (lifted, hProd)
+  | inr b0 =>
+    intro hy0
+    have hTopSwap : topSwapOrId k (s.fst (inl ())) = swapFinSumPerm (Nat.succ k) (inl ()) (inr b0) :=
+      calc
+        topSwapOrId k (s.fst (inl ()))
+          = swapTopWithPerm k b0 := congrArg (topSwapOrId k) hy0
+        _ = swapFinSumPerm (Nat.succ k) (inl ()) (inr b0) :=
+              perm_ext (FinSum (Nat.succ k)) (finSum_isSet (Nat.succ k))
+                (swapTopWithPerm k b0)
+                (swapFinSumPerm (Nat.succ k) (inl ()) (inr b0))
+                (fun z => Eq.symm (swapFinSum_top_inr_eq_swapTopWith k b0 z))
+    have hProd : transpositionWordProd (Nat.succ k) ((inl (), inr b0) :: lifted) = s :=
+      calc
+        permMul (FinSum (Nat.succ k))
+            (swapFinSumPerm (Nat.succ k) (inl ()) (inr b0))
+            (transpositionWordProd (Nat.succ k) lifted)
+          = permMul (FinSum (Nat.succ k))
+              (swapFinSumPerm (Nat.succ k) (inl ()) (inr b0))
+              (mapInrPerm k t) :=
+              congrArg (permMul (FinSum (Nat.succ k)) (swapFinSumPerm (Nat.succ k) (inl ()) (inr b0))) hLifted
+        _ = permMul (FinSum (Nat.succ k)) (topSwapOrId k (s.fst (inl ()))) (mapInrPerm k t) :=
+              congrArg (fun q => permMul (FinSum (Nat.succ k)) q (mapInrPerm k t)) (Eq.symm hTopSwap)
+        _ = s := hDecomp
+    exact ((inl (), inr b0) :: lifted, hProd)
+
+/-- **Constructive Transposition Generation**: Every permutation on `FinSum n` factors as a product of transpositions! -/
+@[symmetry "3.7", mathlib "GroupTheory.Perm.Cycle.Type", vol0 "chapter-33", tag "EN_COMB_Y2_07" "Transposition Generation of Symmetric Groups"]
+theorem perm_transposition_decomp (n : Nat) :
+    forall (s : Perm (FinSum n)),
+      Sigma (swaps : List (Prod (FinSum n) (FinSum n))), transpositionWordProd n swaps = s := by
+  induction n with
+  | zero =>
+    intro s
+    exact ([], perm_ext Empty (finSum_isSet 0) (permId Empty) s (fun e => absurdEmpty (e = s.fst e) e))
+  | succ k ih =>
+    intro s
+    exact
+      perm_transposition_decomp_aux k s
+        (permSuccPeelPerm k s)
+        (liftSwapListInr k (ih (permSuccPeelPerm k s)).fst)
+        (calc
+          transpositionWordProd (Nat.succ k) (liftSwapListInr k (ih (permSuccPeelPerm k s)).fst)
+            = mapInrPerm k (transpositionWordProd k (ih (permSuccPeelPerm k s)).fst) :=
+                transpositionWordProd_liftInr k (ih (permSuccPeelPerm k s)).fst
+          _ = mapInrPerm k (permSuccPeelPerm k s) :=
+                congrArg (mapInrPerm k) (ih (permSuccPeelPerm k s)).snd)
+        (permSucc_left k s)
+        (s.fst (inl ()))
+        rfl
+
+-- ============================================================================
+-- 4. Intrinsic Inversion-Parity Sign `sgnPerm`, Homomorphism Law, & Alternating Group `AltPerm`
+-- ============================================================================
+
+def boolXor (a b : Bool) : Bool :=
+  if a then Bool.not b else b
+
+theorem boolXor_assoc (a b c : Bool) :
+    boolXor (boolXor a b) c = boolXor a (boolXor b c) := by
+  cases a with
+  | false => rfl
+  | true =>
+    cases b with
+    | false => rfl
+    | true =>
+      cases c with
+      | false => rfl
+      | true => rfl
+
+theorem boolXor_false_left (a : Bool) : boolXor false a = a := rfl
+
+theorem boolXor_false_right (a : Bool) : boolXor a false = a := by
+  cases a with
+  | false => rfl
+  | true => rfl
+
+theorem boolXor_comm (a b : Bool) : boolXor a b = boolXor b a := by
+  cases a with
+  | false => exact Eq.symm (boolXor_false_right b)
+  | true =>
+    cases b with
+    | false => rfl
+    | true => rfl
+
+theorem boolXor_self (a : Bool) : boolXor a a = false := by
+  cases a with
+  | false => rfl
+  | true => rfl
+
+theorem boolNot_not (a : Bool) : Bool.not (Bool.not a) = a := by
+  cases a with
+  | false => rfl
+  | true => rfl
+
+theorem boolXor_not_left (a b : Bool) : boolXor (Bool.not a) b = Bool.not (boolXor a b) := by
+  cases a with
+  | false => rfl
+  | true =>
+    cases b with
+    | false => rfl
+    | true => rfl
+
+theorem boolXor_not_right (a b : Bool) : boolXor a (Bool.not b) = Bool.not (boolXor a b) := by
+  cases a with
+  | false => rfl
+  | true =>
+    cases b with
+    | false => rfl
+    | true => rfl
+
+def boolXorCommMonoid : CommMonoid1 Bool :=
+  @CommMonoid1.mk Bool false boolXor boolXor_assoc boolXor_false_left boolXor_false_right boolXor_comm
+
+def xorFold (n : Nat) (p : FinSum n -> Bool) : Bool :=
+  finFold Bool boolXorCommMonoid n p
+
+def finSumLt (n : Nat) : FinSum n -> FinSum n -> Bool := by
+  induction n with
+  | zero =>
+    intro x _
+    exact absurdEmpty Bool x
+  | succ k ih =>
+    intro x y
+    cases x with
+    | inl _ =>
+      cases y with
+      | inl _ => exact false
+      | inr _ => exact true
+    | inr x' =>
+      cases y with
+      | inl _ => exact false
+      | inr y' => exact ih x' y'
+
+theorem finSumLt_asymm_of_ne
+    (n : Nat)
+    (x y : FinSum n)
+    (hNe : x = y -> Empty) :
+    finSumLt n x y = Bool.not (finSumLt n y x) := by
+  induction n with
+  | zero => cases x
+  | succ k ih =>
+    cases x with
+    | inl ux =>
+      cases y with
+      | inl uy =>
+        cases ux
+        cases uy
+        exact absurdEmpty _ (hNe rfl)
+      | inr _ => rfl
+    | inr x' =>
+      cases y with
+      | inl _ => rfl
+      | inr y' =>
+        exact
+          ih x' y' (fun hEq => hNe (congrArg (fun z => (inr z : FinSum (Nat.succ k))) hEq))
+
+/-- Inversion-count parity `invParity n m f : Bool` of `f : FinSum n -> FinSum m`. -/
+def invParity (n m : Nat) : (FinSum n -> FinSum m) -> Bool := by
+  induction n with
+  | zero =>
+    intro _
+    exact false
+  | succ k ih =>
+    intro f
+    exact
+      boolXor
+        (xorFold k (fun y => finSumLt m (f (inr y)) (f (inl ()))))
+        (ih (fun y => f (inr y)))
+
+theorem invParity_congr
+    (n m : Nat)
+    (f g : FinSum n -> FinSum m)
+    (hfg : forall (x : FinSum n), f x = g x) :
+    invParity n m f = invParity n m g := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    have hHead :
+        xorFold k (fun y => finSumLt m (f (inr y)) (f (inl ()))) =
+        xorFold k (fun y => finSumLt m (g (inr y)) (g (inl ()))) :=
+      finFold_congr Bool boolXorCommMonoid k
+        (fun y => finSumLt m (f (inr y)) (f (inl ())))
+        (fun y => finSumLt m (g (inr y)) (g (inl ())))
+        (fun y =>
+          calc
+            finSumLt m (f (inr y)) (f (inl ()))
+              = finSumLt m (g (inr y)) (f (inl ())) :=
+                  congrArg (fun u => finSumLt m u (f (inl ()))) (hfg (inr y))
+            _ = finSumLt m (g (inr y)) (g (inl ())) :=
+                  congrArg (finSumLt m (g (inr y))) (hfg (inl ())))
+    calc
+      boolXor (xorFold k (fun y => finSumLt m (f (inr y)) (f (inl ())))) (invParity k m (fun y => f (inr y)))
+        = boolXor (xorFold k (fun y => finSumLt m (g (inr y)) (g (inl ())))) (invParity k m (fun y => f (inr y))) :=
+            congrArg (fun u => boolXor u (invParity k m (fun y => f (inr y)))) hHead
+      _ = boolXor (xorFold k (fun y => finSumLt m (g (inr y)) (g (inl ())))) (invParity k m (fun y => g (inr y))) :=
+            congrArg (boolXor (xorFold k (fun y => finSumLt m (g (inr y)) (g (inl ())))))
+              (ih (fun y => f (inr y)) (fun y => g (inr y)) (fun y => hfg (inr y)))
+
+theorem invParity_post_inr
+    (n k : Nat)
+    (f : FinSum n -> FinSum k) :
+    invParity n (Nat.succ k) (fun x => inr (f x)) = invParity n k f := by
+  induction n with
+  | zero => rfl
+  | succ j ih =>
+    exact
+      congrArg
+        (boolXor (xorFold j (fun y => finSumLt k (f (inr y)) (f (inl ())))))
+        (ih (fun y => f (inr y)))
+
+theorem invParity_id (n : Nat) : invParity n n (fun x => x) = false := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    have hZero : xorFold k (fun (_ : FinSum k) => false) = false :=
+      finFold_zero_const Bool boolXorCommMonoid k
+    calc
+      boolXor (xorFold k (fun (_ : FinSum k) => false)) (invParity k (Nat.succ k) (fun y => inr y))
+        = boolXor false (invParity k (Nat.succ k) (fun y => inr y)) :=
+            congrArg (fun u => boolXor u (invParity k (Nat.succ k) (fun y => inr y))) hZero
+      _ = invParity k (Nat.succ k) (fun y => inr y) := rfl
+      _ = invParity k k (fun y => y) := invParity_post_inr k k (fun y => y)
+      _ = false := ih
+
+theorem adjSwap_inr_inr_fixed (k0 : Nat) (x : FinSum k0) :
+    adjSwapFn k0 (inr (inr x)) = inr (inr x) := rfl
+
+theorem invParity_adjSwap_algebra (ltBA xA xB tailP : Bool) :
+    boolXor (boolXor (Bool.not ltBA) xB) (boolXor xA tailP) =
+    Bool.not (boolXor (boolXor ltBA xA) (boolXor xB tailP)) := by
+  cases ltBA with
+  | false =>
+    cases xA with
+    | false =>
+      cases xB with
+      | false =>
+        cases tailP with
+        | false => rfl
+        | true => rfl
+      | true =>
+        cases tailP with
+        | false => rfl
+        | true => rfl
+    | true =>
+      cases xB with
+      | false =>
+        cases tailP with
+        | false => rfl
+        | true => rfl
+      | true =>
+        cases tailP with
+        | false => rfl
+        | true => rfl
+  | true =>
+    cases xA with
+    | false =>
+      cases xB with
+      | false =>
+        cases tailP with
+        | false => rfl
+        | true => rfl
+      | true =>
+        cases tailP with
+        | false => rfl
+        | true => rfl
+    | true =>
+      cases xB with
+      | false =>
+        cases tailP with
+        | false => rfl
+        | true => rfl
+      | true =>
+        cases tailP with
+        | false => rfl
+        | true => rfl
+
+theorem invParity_precomp_adjSwap
+    (k0 m : Nat)
+    (f : FinSum (Nat.succ (Nat.succ k0)) -> FinSum m)
+    (hInj : IsInjective1 (FinSum (Nat.succ (Nat.succ k0))) (FinSum m) f) :
+    invParity (Nat.succ (Nat.succ k0)) m (fun z => f (adjSwapFn k0 z)) =
+    Bool.not (invParity (Nat.succ (Nat.succ k0)) m f) := by
+  have hNe : f (inl ()) = f (inr (inl ())) -> Empty :=
+    fun hEq =>
+      @Sum.inl_ne_inr Unit (FinSum (Nat.succ k0)) () (inl ())
+        (hInj (inl ()) (inr (inl ())) hEq)
+  have hFlip :
+      finSumLt m (f (inl ())) (f (inr (inl ()))) =
+      Bool.not (finSumLt m (f (inr (inl ()))) (f (inl ()))) :=
+    finSumLt_asymm_of_ne m (f (inl ())) (f (inr (inl ()))) hNe
+  calc
+    boolXor
+      (boolXor
+        (finSumLt m (f (inl ())) (f (inr (inl ()))))
+        (xorFold k0 (fun x => finSumLt m (f (inr (inr x))) (f (inr (inl ()))))))
+      (boolXor
+        (xorFold k0 (fun x => finSumLt m (f (inr (inr x))) (f (inl ()))))
+        (invParity k0 m (fun x => f (inr (inr x)))))
+      = boolXor
+          (boolXor
+            (Bool.not (finSumLt m (f (inr (inl ()))) (f (inl ()))))
+            (xorFold k0 (fun x => finSumLt m (f (inr (inr x))) (f (inr (inl ()))))))
+          (boolXor
+            (xorFold k0 (fun x => finSumLt m (f (inr (inr x))) (f (inl ()))))
+            (invParity k0 m (fun x => f (inr (inr x))))) :=
+        congrArg
+          (fun u =>
+            boolXor
+              (boolXor u (xorFold k0 (fun x => finSumLt m (f (inr (inr x))) (f (inr (inl ()))))))
+              (boolXor
+                (xorFold k0 (fun x => finSumLt m (f (inr (inr x))) (f (inl ()))))
+                (invParity k0 m (fun x => f (inr (inr x))))))
+          hFlip
+    _ = Bool.not
+          (boolXor
+            (boolXor
+              (finSumLt m (f (inr (inl ()))) (f (inl ())))
+              (xorFold k0 (fun x => finSumLt m (f (inr (inr x))) (f (inl ())))))
+            (boolXor
+              (xorFold k0 (fun x => finSumLt m (f (inr (inr x))) (f (inr (inl ())))))
+              (invParity k0 m (fun x => f (inr (inr x)))))) :=
+        invParity_adjSwap_algebra
+          (finSumLt m (f (inr (inl ()))) (f (inl ())))
+          (xorFold k0 (fun x => finSumLt m (f (inr (inr x))) (f (inl ()))))
+          (xorFold k0 (fun x => finSumLt m (f (inr (inr x))) (f (inr (inl ())))))
+          (invParity k0 m (fun x => f (inr (inr x))))
+
+theorem swapTopWith_inr_conj_helper
+    (k0 : Nat)
+    (b1 x : FinSum k0)
+    (c : Bool) :
+    adjSwapFn k0 (inr (if c then (inl () : FinSum (Nat.succ k0)) else inr x)) =
+    (if c then (inl () : FinSum (Nat.succ (Nat.succ k0))) else inr (inr x)) := by
+  cases c with
+  | false => rfl
+  | true => rfl
+
+theorem swapTopWith_inr_conj
+    (k0 : Nat)
+    (b1 : FinSum k0)
+    (z : FinSum (Nat.succ (Nat.succ k0))) :
+    swapTopWith (Nat.succ k0) (inr b1) z =
+    adjSwapFn k0 ((mapInrPerm (Nat.succ k0) (swapTopWithPerm k0 b1)).fst (adjSwapFn k0 z)) := by
+  cases z with
+  | inl u =>
+    cases u
+    rfl
+  | inr w =>
+    cases w with
+    | inl u =>
+      cases u
+      rfl
+    | inr x =>
+      exact Eq.symm (swapTopWith_inr_conj_helper k0 b1 x (finSumBeq k0 x b1))
+
+theorem invParity_precomp_swapTopWith_inr
+    (k0 : Nat)
+    (ih : forall (m : Nat) (b0 : FinSum k0) (f : FinSum (Nat.succ k0) -> FinSum m),
+            IsInjective1 (FinSum (Nat.succ k0)) (FinSum m) f ->
+            invParity (Nat.succ k0) m (fun z => f (swapTopWith k0 b0 z)) =
+            Bool.not (invParity (Nat.succ k0) m f))
+    (m : Nat)
+    (b1 : FinSum k0)
+    (f : FinSum (Nat.succ (Nat.succ k0)) -> FinSum m)
+    (hInj : IsInjective1 (FinSum (Nat.succ (Nat.succ k0))) (FinSum m) f) :
+    invParity (Nat.succ (Nat.succ k0)) m
+      (fun z => f (swapTopWith (Nat.succ k0) (inr b1) z)) =
+    Bool.not (invParity (Nat.succ (Nat.succ k0)) m f) :=
+  let n2 := Nat.succ (Nat.succ k0)
+  let n1 := Nat.succ k0
+  let f1 : FinSum n2 -> FinSum m := fun z => f (adjSwapFn k0 z)
+  let hf1Inj : IsInjective1 (FinSum n2) (FinSum m) f1 :=
+    fun z1 z2 hEq =>
+      swapTopWith_inj n1 (inl ()) z1 z2 (hInj (adjSwapFn k0 z1) (adjSwapFn k0 z2) hEq)
+  let midPerm := mapInrPerm n1 (swapTopWithPerm k0 b1)
+  let f2 : FinSum n2 -> FinSum m := fun z => f1 (midPerm.fst z)
+  let hf2Inj : IsInjective1 (FinSum n2) (FinSum m) f2 :=
+    fun z1 z2 hEq =>
+      CategoryTheory.equiv_to_inj (FinSum n2) (FinSum n2) midPerm z1 z2 (hf1Inj (midPerm.fst z1) (midPerm.fst z2) hEq)
+  let hStep1 : invParity n2 m f1 = Bool.not (invParity n2 m f) :=
+    invParity_precomp_adjSwap k0 m f hInj
+  let hHead2 :
+      xorFold n1 (fun y => finSumLt m (f1 (inr (swapTopWith k0 b1 y))) (f1 (inl ()))) =
+      xorFold n1 (fun y => finSumLt m (f1 (inr y)) (f1 (inl ()))) :=
+    finFold_swapTopWith Bool boolXorCommMonoid k0 b1
+      (fun y => finSumLt m (f1 (inr y)) (f1 (inl ())))
+  let hf1InrInj : IsInjective1 (FinSum n1) (FinSum m) (fun y => f1 (inr y)) :=
+    fun y1 y2 hEq => @Sum.inr_inj Unit (FinSum n1) y1 y2 (hf1Inj (inr y1) (inr y2) hEq)
+  let hTail2 :
+      invParity n1 m (fun y => f1 (inr (swapTopWith k0 b1 y))) =
+      Bool.not (invParity n1 m (fun y => f1 (inr y))) :=
+    ih m b1 (fun y => f1 (inr y)) hf1InrInj
+  let hStep2 : invParity n2 m f2 = Bool.not (invParity n2 m f1) :=
+    calc
+      boolXor
+        (xorFold n1 (fun y => finSumLt m (f1 (inr (swapTopWith k0 b1 y))) (f1 (inl ()))))
+        (invParity n1 m (fun y => f1 (inr (swapTopWith k0 b1 y))))
+        = boolXor
+            (xorFold n1 (fun y => finSumLt m (f1 (inr y)) (f1 (inl ()))))
+            (invParity n1 m (fun y => f1 (inr (swapTopWith k0 b1 y)))) :=
+            congrArg (fun u => boolXor u (invParity n1 m (fun y => f1 (inr (swapTopWith k0 b1 y))))) hHead2
+      _ = boolXor
+            (xorFold n1 (fun y => finSumLt m (f1 (inr y)) (f1 (inl ()))))
+            (Bool.not (invParity n1 m (fun y => f1 (inr y)))) :=
+            congrArg (boolXor (xorFold n1 (fun y => finSumLt m (f1 (inr y)) (f1 (inl ()))))) hTail2
+      _ = Bool.not (invParity n2 m f1) :=
+            boolXor_not_right
+              (xorFold n1 (fun y => finSumLt m (f1 (inr y)) (f1 (inl ()))))
+              (invParity n1 m (fun y => f1 (inr y)))
+  let hStep3 : invParity n2 m (fun z => f2 (adjSwapFn k0 z)) = Bool.not (invParity n2 m f2) :=
+    invParity_precomp_adjSwap k0 m f2 hf2Inj
+  let hCongr :
+      invParity n2 m (fun z => f (swapTopWith n1 (inr b1) z)) =
+      invParity n2 m (fun z => f2 (adjSwapFn k0 z)) :=
+    invParity_congr n2 m
+      (fun z => f (swapTopWith n1 (inr b1) z))
+      (fun z => f2 (adjSwapFn k0 z))
+      (fun z => congrArg f (swapTopWith_inr_conj k0 b1 z))
+  calc
+    invParity n2 m (fun z => f (swapTopWith n1 (inr b1) z))
+      = invParity n2 m (fun z => f2 (adjSwapFn k0 z)) := hCongr
+    _ = Bool.not (invParity n2 m f2) := hStep3
+    _ = Bool.not (Bool.not (invParity n2 m f1)) := congrArg Bool.not hStep2
+    _ = invParity n2 m f1 := boolNot_not (invParity n2 m f1)
+    _ = Bool.not (invParity n2 m f) := hStep1
+
+theorem invParity_precomp_swapTopWith
+    (k : Nat) :
+    forall (m : Nat) (b0 : FinSum k) (f : FinSum (Nat.succ k) -> FinSum m),
+      IsInjective1 (FinSum (Nat.succ k)) (FinSum m) f ->
+      invParity (Nat.succ k) m (fun z => f (swapTopWith k b0 z)) =
+      Bool.not (invParity (Nat.succ k) m f) := by
+  induction k with
+  | zero =>
+    intro _ b0 _ _
+    cases b0
+  | succ k0 ih =>
+    intro m b0 f hInj
+    cases b0 with
+    | inl u =>
+      cases u
+      exact invParity_precomp_adjSwap k0 m f hInj
+    | inr b1 =>
+      exact invParity_precomp_swapTopWith_inr k0 ih m b1 f hInj
+
+theorem invParity_mapInrPerm
+    (k : Nat)
+    (t : Perm (FinSum k)) :
+    invParity (Nat.succ k) (Nat.succ k) (mapInrPerm k t).fst =
+    invParity k k t.fst := by
+  have hZero : xorFold k (fun (_ : FinSum k) => false) = false :=
+    finFold_zero_const Bool boolXorCommMonoid k
+  calc
+    boolXor
+      (xorFold k (fun (_ : FinSum k) => false))
+      (invParity k (Nat.succ k) (fun y => inr (t.fst y)))
+      = boolXor false (invParity k (Nat.succ k) (fun y => inr (t.fst y))) :=
+          congrArg (fun u => boolXor u (invParity k (Nat.succ k) (fun y => inr (t.fst y)))) hZero
+    _ = invParity k (Nat.succ k) (fun y => inr (t.fst y)) := rfl
+    _ = invParity k k t.fst := invParity_post_inr k k t.fst
+
+theorem invParity_comp_fixes_top
+    (k : Nat)
+    (ih : forall (m : Nat) (t' : Perm (FinSum k)) (f' : FinSum k -> FinSum m),
+            IsInjective1 (FinSum k) (FinSum m) f' ->
+            invParity k m (fun x => f' (t'.fst x)) =
+            boolXor (invParity k m f') (invParity k k t'.fst))
+    (m : Nat)
+    (t : Perm (FinSum (Nat.succ k)))
+    (htTop : t.fst (inl ()) = inl ())
+    (htInvTop : t.snd.fst (inl ()) = inl ())
+    (f : FinSum (Nat.succ k) -> FinSum m)
+    (hInj : IsInjective1 (FinSum (Nat.succ k)) (FinSum m) f) :
+    invParity (Nat.succ k) m (fun x => f (t.fst x)) =
+    boolXor (invParity (Nat.succ k) m f) (invParity (Nat.succ k) (Nat.succ k) t.fst) :=
+  let t' := restrictFixesTopPerm k t htTop htInvTop
+  let hTMap : forall (z : FinSum (Nat.succ k)), (mapInrPerm k t').fst z = t.fst z :=
+    mapInrPerm_restrictFixesTop k t htTop htInvTop
+  let hLhsCongr :
+      invParity (Nat.succ k) m (fun x => f (t.fst x)) =
+      invParity (Nat.succ k) m (fun x => f ((mapInrPerm k t').fst x)) :=
+    invParity_congr (Nat.succ k) m
+      (fun x => f (t.fst x))
+      (fun x => f ((mapInrPerm k t').fst x))
+      (fun x => congrArg f (Eq.symm (hTMap x)))
+  let hHeadPerm :
+      xorFold k (fun y => finSumLt m (f (inr (t'.fst y))) (f (inl ()))) =
+      xorFold k (fun y => finSumLt m (f (inr y)) (f (inl ()))) :=
+    finFold_perm_invariant Bool boolXorCommMonoid k t'
+      (fun y => finSumLt m (f (inr y)) (f (inl ())))
+  let hfInrInj : IsInjective1 (FinSum k) (FinSum m) (fun y => f (inr y)) :=
+    fun y1 y2 hEq => @Sum.inr_inj Unit (FinSum k) y1 y2 (hInj (inr y1) (inr y2) hEq)
+  let hTailIH :
+      invParity k m (fun y => f (inr (t'.fst y))) =
+      boolXor (invParity k m (fun y => f (inr y))) (invParity k k t'.fst) :=
+    ih m t' (fun y => f (inr y)) hfInrInj
+  let hTSgn :
+      invParity (Nat.succ k) (Nat.succ k) t.fst = invParity k k t'.fst :=
+    calc
+      invParity (Nat.succ k) (Nat.succ k) t.fst
+        = invParity (Nat.succ k) (Nat.succ k) (mapInrPerm k t').fst :=
+            invParity_congr (Nat.succ k) (Nat.succ k) t.fst (mapInrPerm k t').fst
+              (fun z => Eq.symm (hTMap z))
+      _ = invParity k k t'.fst := invParity_mapInrPerm k t'
+  calc
+    invParity (Nat.succ k) m (fun x => f (t.fst x))
+      = boolXor
+          (xorFold k (fun y => finSumLt m (f (inr (t'.fst y))) (f (inl ()))))
+          (invParity k m (fun y => f (inr (t'.fst y)))) := hLhsCongr
+    _ = boolXor
+          (xorFold k (fun y => finSumLt m (f (inr y)) (f (inl ()))))
+          (invParity k m (fun y => f (inr (t'.fst y)))) :=
+          congrArg (fun u => boolXor u (invParity k m (fun y => f (inr (t'.fst y))))) hHeadPerm
+    _ = boolXor
+          (xorFold k (fun y => finSumLt m (f (inr y)) (f (inl ()))))
+          (boolXor (invParity k m (fun y => f (inr y))) (invParity k k t'.fst)) :=
+          congrArg (boolXor (xorFold k (fun y => finSumLt m (f (inr y)) (f (inl ()))))) hTailIH
+    _ = boolXor
+          (boolXor
+            (xorFold k (fun y => finSumLt m (f (inr y)) (f (inl ()))))
+            (invParity k m (fun y => f (inr y))))
+          (invParity k k t'.fst) :=
+          Eq.symm
+            (boolXor_assoc
+              (xorFold k (fun y => finSumLt m (f (inr y)) (f (inl ()))))
+              (invParity k m (fun y => f (inr y)))
+              (invParity k k t'.fst))
+    _ = boolXor (invParity (Nat.succ k) m f) (invParity (Nat.succ k) (Nat.succ k) t.fst) :=
+          congrArg (boolXor (invParity (Nat.succ k) m f)) (Eq.symm hTSgn)
+
+theorem invParity_comp_succ_inr
+    (k : Nat)
+    (ih : forall (m : Nat) (t' : Perm (FinSum k)) (f' : FinSum k -> FinSum m),
+            IsInjective1 (FinSum k) (FinSum m) f' ->
+            invParity k m (fun x => f' (t'.fst x)) =
+            boolXor (invParity k m f') (invParity k k t'.fst))
+    (m : Nat)
+    (t : Perm (FinSum (Nat.succ k)))
+    (f : FinSum (Nat.succ k) -> FinSum m)
+    (hInj : IsInjective1 (FinSum (Nat.succ k)) (FinSum m) f)
+    (b0 : FinSum k)
+    (hx0 : t.snd.fst (inl ()) = inr b0) :
+    invParity (Nat.succ k) m (fun x => f (t.fst x)) =
+    boolXor (invParity (Nat.succ k) m f) (invParity (Nat.succ k) (Nat.succ k) t.fst) :=
+  let t1 : Perm (FinSum (Nat.succ k)) := permMul (FinSum (Nat.succ k)) t (swapTopWithPerm k b0)
+  let ht1Top : t1.fst (inl ()) = inl () :=
+    calc
+      t.fst (inr b0) = t.fst (t.snd.fst (inl ())) := congrArg t.fst (Eq.symm hx0)
+      _ = inl () := t.snd.snd.snd (inl ())
+  let ht1InvTop : t1.snd.fst (inl ()) = inl () :=
+    calc
+      swapTopWith k b0 (t.snd.fst (inl ())) = swapTopWith k b0 (inr b0) := congrArg (swapTopWith k b0) hx0
+      _ = inl () := swapTopWith_inr_self k b0
+  let hFT1Inj : IsInjective1 (FinSum (Nat.succ k)) (FinSum m) (fun z => f (t1.fst z)) :=
+    fun z1 z2 hEq =>
+      CategoryTheory.equiv_to_inj (FinSum (Nat.succ k)) (FinSum (Nat.succ k)) t1 z1 z2
+        (hInj (t1.fst z1) (t1.fst z2) hEq)
+  let hT1Inj : IsInjective1 (FinSum (Nat.succ k)) (FinSum (Nat.succ k)) t1.fst :=
+    CategoryTheory.equiv_to_inj (FinSum (Nat.succ k)) (FinSum (Nat.succ k)) t1
+  let hLhsSwap :
+      invParity (Nat.succ k) m (fun x => f (t.fst x)) =
+      Bool.not (invParity (Nat.succ k) m (fun z => f (t1.fst z))) :=
+    calc
+      invParity (Nat.succ k) m (fun x => f (t.fst x))
+        = invParity (Nat.succ k) m (fun x => f (t1.fst (swapTopWith k b0 x))) :=
+            invParity_congr (Nat.succ k) m
+              (fun x => f (t.fst x))
+              (fun x => f (t1.fst (swapTopWith k b0 x)))
+              (fun x => congrArg (fun z => f (t.fst z)) (Eq.symm (swapTopWith_invol k b0 x)))
+      _ = Bool.not (invParity (Nat.succ k) m (fun z => f (t1.fst z))) :=
+            invParity_precomp_swapTopWith k m b0 (fun z => f (t1.fst z)) hFT1Inj
+  let hTSwap :
+      invParity (Nat.succ k) (Nat.succ k) t.fst =
+      Bool.not (invParity (Nat.succ k) (Nat.succ k) t1.fst) :=
+    calc
+      invParity (Nat.succ k) (Nat.succ k) t.fst
+        = invParity (Nat.succ k) (Nat.succ k) (fun x => t1.fst (swapTopWith k b0 x)) :=
+            invParity_congr (Nat.succ k) (Nat.succ k) t.fst
+              (fun x => t1.fst (swapTopWith k b0 x))
+              (fun x => congrArg t.fst (Eq.symm (swapTopWith_invol k b0 x)))
+      _ = Bool.not (invParity (Nat.succ k) (Nat.succ k) t1.fst) :=
+            invParity_precomp_swapTopWith k (Nat.succ k) b0 t1.fst hT1Inj
+  let hT1Comp :
+      invParity (Nat.succ k) m (fun z => f (t1.fst z)) =
+      boolXor (invParity (Nat.succ k) m f) (invParity (Nat.succ k) (Nat.succ k) t1.fst) :=
+    invParity_comp_fixes_top k ih m t1 ht1Top ht1InvTop f hInj
+  calc
+    invParity (Nat.succ k) m (fun x => f (t.fst x))
+      = Bool.not (invParity (Nat.succ k) m (fun z => f (t1.fst z))) := hLhsSwap
+    _ = Bool.not (boolXor (invParity (Nat.succ k) m f) (invParity (Nat.succ k) (Nat.succ k) t1.fst)) :=
+          congrArg Bool.not hT1Comp
+    _ = boolXor (invParity (Nat.succ k) m f) (Bool.not (invParity (Nat.succ k) (Nat.succ k) t1.fst)) :=
+          Eq.symm (boolXor_not_right (invParity (Nat.succ k) m f) (invParity (Nat.succ k) (Nat.succ k) t1.fst))
+    _ = boolXor (invParity (Nat.succ k) m f) (invParity (Nat.succ k) (Nat.succ k) t.fst) :=
+          congrArg (boolXor (invParity (Nat.succ k) m f)) (Eq.symm hTSwap)
+
+theorem invParity_comp_succ_helper
+    (k : Nat)
+    (ih : forall (m : Nat) (t' : Perm (FinSum k)) (f' : FinSum k -> FinSum m),
+            IsInjective1 (FinSum k) (FinSum m) f' ->
+            invParity k m (fun x => f' (t'.fst x)) =
+            boolXor (invParity k m f') (invParity k k t'.fst))
+    (m : Nat)
+    (t : Perm (FinSum (Nat.succ k)))
+    (f : FinSum (Nat.succ k) -> FinSum m)
+    (hInj : IsInjective1 (FinSum (Nat.succ k)) (FinSum m) f)
+    (x0 : FinSum (Nat.succ k))
+    (hx0 : t.snd.fst (inl ()) = x0) :
+    invParity (Nat.succ k) m (fun x => f (t.fst x)) =
+    boolXor (invParity (Nat.succ k) m f) (invParity (Nat.succ k) (Nat.succ k) t.fst) := by
+  cases x0 with
+  | inl u =>
+    cases u
+    have htTop : t.fst (inl ()) = inl () :=
+      calc
+        t.fst (inl ()) = t.fst (t.snd.fst (inl ())) := congrArg t.fst (Eq.symm hx0)
+        _ = inl () := t.snd.snd.snd (inl ())
+    exact invParity_comp_fixes_top k ih m t htTop hx0 f hInj
+  | inr b0 =>
+    exact invParity_comp_succ_inr k ih m t f hInj b0 hx0
+
+theorem invParity_comp (n : Nat) :
+    forall (m : Nat) (t : Perm (FinSum n)) (f : FinSum n -> FinSum m),
+      IsInjective1 (FinSum n) (FinSum m) f ->
+      invParity n m (fun x => f (t.fst x)) =
+      boolXor (invParity n m f) (invParity n n t.fst) := by
+  induction n with
+  | zero =>
+    intro _ _ _ _
+    rfl
+  | succ k ih =>
+    intro m t f hInj
+    exact invParity_comp_succ_helper k ih m t f hInj (t.snd.fst (inl ())) rfl
+
+/-- **Intrinsic Sign Homomorphism `sgnPerm : Perm (FinSum n) -> Bool`**
+    (`false = +1` even, `true = -1` odd; `@[symmetry "4.5"]`, `@[mathlib "GroupTheory.Perm.Sign"]`). -/
+@[symmetry "4.5", mathlib "GroupTheory.Perm.Sign", vol0 "chapter-33", tag "EN_COMB_Y2_08" "Intrinsic Homomorphic Sign sgnPerm"]
+def sgnPerm (n : Nat) (s : Perm (FinSum n)) : Bool :=
+  invParity n n s.fst
+
+theorem sgnPerm_id (n : Nat) : sgnPerm n (permId (FinSum n)) = false :=
+  invParity_id n
+
+/-- **Sign Homomorphism Theorem (`sgn(σ ∘ τ) = xor(sgn σ, sgn τ)`)** (`0` axioms). -/
+@[symmetry "4.5", mathlib "GroupTheory.Perm.Sign", vol0 "chapter-33", tag "EN_COMB_Y2_09" "Sign Homomorphism sgn(s * t) = xor (sgn s) (sgn t)"]
+theorem sgnPerm_mul
+    (n : Nat)
+    (s t : Perm (FinSum n)) :
+    sgnPerm n (permMul (FinSum n) s t) = boolXor (sgnPerm n s) (sgnPerm n t) :=
+  invParity_comp n n t s.fst (CategoryTheory.equiv_to_inj (FinSum n) (FinSum n) s)
+
+theorem sgnPerm_inv (n : Nat) (s : Perm (FinSum n)) :
+    sgnPerm n (permInv (FinSum n) s) = sgnPerm n s := by
+  have hMul : boolXor (sgnPerm n s) (sgnPerm n (permInv (FinSum n) s)) = false :=
+    calc
+      boolXor (sgnPerm n s) (sgnPerm n (permInv (FinSum n) s))
+        = sgnPerm n (permMul (FinSum n) s (permInv (FinSum n) s)) :=
+            Eq.symm (sgnPerm_mul n s (permInv (FinSum n) s))
+      _ = sgnPerm n (permId (FinSum n)) :=
+            congrArg (sgnPerm n) (perm_mul_inv (FinSum n) (finSum_isSet n) s)
+      _ = false := sgnPerm_id n
+  have hSolve : forall (a b : Bool), boolXor a b = false -> b = a := by
+    intro a b hab
+    cases a with
+    | false =>
+      cases b with
+      | false => rfl
+      | true => contradiction
+    | true =>
+      cases b with
+      | false => contradiction
+      | true => rfl
+  exact hSolve (sgnPerm n s) (sgnPerm n (permInv (FinSum n) s)) hMul
+
+theorem sgnPerm_swapTopWith (k : Nat) (b0 : FinSum k) :
+    sgnPerm (Nat.succ k) (swapTopWithPerm k b0) = true :=
+  calc
+    invParity (Nat.succ k) (Nat.succ k) (fun z => swapTopWith k b0 z)
+      = Bool.not (invParity (Nat.succ k) (Nat.succ k) (fun z => z)) :=
+          invParity_precomp_swapTopWith k (Nat.succ k) b0 (fun z => z)
+            (fun z1 z2 h => h)
+    _ = Bool.not false := congrArg Bool.not (invParity_id (Nat.succ k))
+    _ = true := rfl
+
+theorem sgnPerm_adjSwap (k : Nat) :
+    sgnPerm (Nat.succ (Nat.succ k)) (adjSwapPerm k) = true :=
+  sgnPerm_swapTopWith (Nat.succ k) (inl ())
+
+/-- **Every Transposition `τ_{i,j}` (`i ≠ j`) is Odd (`sgn = true`)** (`0` axioms). -/
+@[symmetry "4.5", mathlib "Equiv.Perm.sign_swap", vol0 "chapter-33", tag "EN_COMB_Y2_10" "Odd Sign of General Transpositions"]
+theorem sgnPerm_swapFinSum_of_ne
+    (n : Nat) :
+    forall (i j : FinSum n),
+      (i = j -> Empty) ->
+      sgnPerm n (swapFinSumPerm n i j) = true := by
+  induction n with
+  | zero =>
+    intro i _ _
+    cases i
+  | succ k ih =>
+    intro i j hNe
+    cases i with
+    | inl ui =>
+      cases ui
+      cases j with
+      | inl uj =>
+        cases uj
+        exact absurdEmpty _ (hNe rfl)
+      | inr b0 =>
+        calc
+          sgnPerm (Nat.succ k) (swapFinSumPerm (Nat.succ k) (inl ()) (inr b0))
+            = sgnPerm (Nat.succ k) (swapTopWithPerm k b0) :=
+                invParity_congr (Nat.succ k) (Nat.succ k)
+                  (swapFinSumFn (Nat.succ k) (inl ()) (inr b0))
+                  (swapTopWith k b0)
+                  (swapFinSum_top_inr_eq_swapTopWith k b0)
+          _ = true := sgnPerm_swapTopWith k b0
+    | inr i' =>
+      cases j with
+      | inl uj =>
+        cases uj
+        calc
+          sgnPerm (Nat.succ k) (swapFinSumPerm (Nat.succ k) (inr i') (inl ()))
+            = sgnPerm (Nat.succ k) (swapFinSumPerm (Nat.succ k) (inl ()) (inr i')) :=
+                invParity_congr (Nat.succ k) (Nat.succ k)
+                  (swapFinSumFn (Nat.succ k) (inr i') (inl ()))
+                  (swapFinSumFn (Nat.succ k) (inl ()) (inr i'))
+                  (swapFinSumFn_comm (Nat.succ k) (inr i') (inl ()))
+          _ = sgnPerm (Nat.succ k) (swapTopWithPerm k i') :=
+                invParity_congr (Nat.succ k) (Nat.succ k)
+                  (swapFinSumFn (Nat.succ k) (inl ()) (inr i'))
+                  (swapTopWith k i')
+                  (swapFinSum_top_inr_eq_swapTopWith k i')
+          _ = true := sgnPerm_swapTopWith k i'
+      | inr j' =>
+        calc
+          sgnPerm (Nat.succ k) (swapFinSumPerm (Nat.succ k) (inr i') (inr j'))
+            = invParity (Nat.succ k) (Nat.succ k) (mapInrPerm k (swapFinSumPerm k i' j')).fst :=
+                invParity_congr (Nat.succ k) (Nat.succ k)
+                  (swapFinSumFn (Nat.succ k) (inr i') (inr j'))
+                  (mapInrPerm k (swapFinSumPerm k i' j')).fst
+                  (swapFinSum_inr_eq_mapInr k i' j')
+          _ = sgnPerm k (swapFinSumPerm k i' j') :=
+                invParity_mapInrPerm k (swapFinSumPerm k i' j')
+          _ = true :=
+                ih i' j' (fun hEq => hNe (congrArg (fun z => (inr z : FinSum (Nat.succ k))) hEq))
+
+def sgnPermFin (n : Nat) (s : Perm (Fin n)) : Bool :=
+  sgnPerm n (permFinToPermFinSum n s)
+
+/-- **Alternating Group `AltPerm n := {σ : Perm (FinSum n) | sgnPerm n σ = false}`** (`A_n = ker(sgn)`). -/
+@[symmetry "4.5", mathlib "GroupTheory.SpecificGroups.Alternating", vol0 "chapter-33", tag "EN_COMB_Y2_11" "Alternating Subgroup AltPerm n = ker(sgn)"]
+def AltPerm (n : Nat) : Type :=
+  Subtype (fun (s : Perm (FinSum n)) => sgnPerm n s = false)
+
+def altPermId (n : Nat) : AltPerm n :=
+  (permId (FinSum n), sgnPerm_id n)
+
+def altPermMul (n : Nat) (u v : AltPerm n) : AltPerm n :=
+  (permMul (FinSum n) u.fst v.fst,
+    calc
+      sgnPerm n (permMul (FinSum n) u.fst v.fst)
+        = boolXor (sgnPerm n u.fst) (sgnPerm n v.fst) := sgnPerm_mul n u.fst v.fst
+      _ = boolXor false (sgnPerm n v.fst) :=
+            congrArg (fun z => boolXor z (sgnPerm n v.fst)) u.snd
+      _ = sgnPerm n v.fst := rfl
+      _ = false := v.snd)
+
+def altPermInv (n : Nat) (u : AltPerm n) : AltPerm n :=
+  (permInv (FinSum n) u.fst,
+    calc
+      sgnPerm n (permInv (FinSum n) u.fst) = sgnPerm n u.fst := sgnPerm_inv n u.fst
+      _ = false := u.snd)
+
+theorem altPerm_ext (n : Nat) (u v : AltPerm n) (h : u.fst = v.fst) : u = v :=
+  @Subtype.ext
+    (Perm (FinSum n))
+    (fun s => sgnPerm n s = false)
+    (fun s => bool_eq_isProp (sgnPerm n s) false)
+    u v h
+
+def altPermTimesBoolTo (k : Nat) (p : Prod (AltPerm (Nat.succ (Nat.succ k))) Bool) :
+    Perm (FinSum (Nat.succ (Nat.succ k))) :=
+  if p.snd then
+    permMul (FinSum (Nat.succ (Nat.succ k))) (adjSwapPerm k) p.fst.fst
+  else
+    p.fst.fst
+
+def altPermTimesBoolFromAux
+    (k : Nat)
+    (s : Perm (FinSum (Nat.succ (Nat.succ k))))
+    (b : Bool) :
+    sgnPerm (Nat.succ (Nat.succ k)) s = b ->
+    Prod (AltPerm (Nat.succ (Nat.succ k))) Bool := by
+  cases b with
+  | false =>
+    intro hb
+    exact ((s, hb), false)
+  | true =>
+    intro hb
+    have hEven :
+        sgnPerm (Nat.succ (Nat.succ k))
+          (permMul (FinSum (Nat.succ (Nat.succ k))) (adjSwapPerm k) s) = false :=
+      calc
+        sgnPerm (Nat.succ (Nat.succ k))
+            (permMul (FinSum (Nat.succ (Nat.succ k))) (adjSwapPerm k) s)
+          = boolXor
+              (sgnPerm (Nat.succ (Nat.succ k)) (adjSwapPerm k))
+              (sgnPerm (Nat.succ (Nat.succ k)) s) :=
+              sgnPerm_mul (Nat.succ (Nat.succ k)) (adjSwapPerm k) s
+        _ = boolXor true (sgnPerm (Nat.succ (Nat.succ k)) s) :=
+              congrArg (fun z => boolXor z (sgnPerm (Nat.succ (Nat.succ k)) s)) (sgnPerm_adjSwap k)
+        _ = boolXor true true := congrArg (boolXor true) hb
+        _ = false := rfl
+    exact (((permMul (FinSum (Nat.succ (Nat.succ k))) (adjSwapPerm k) s, hEven) : AltPerm (Nat.succ (Nat.succ k))), true)
+
+def altPermTimesBoolFrom
+    (k : Nat)
+    (s : Perm (FinSum (Nat.succ (Nat.succ k)))) :
+    Prod (AltPerm (Nat.succ (Nat.succ k))) Bool :=
+  altPermTimesBoolFromAux k s (sgnPerm (Nat.succ (Nat.succ k)) s) rfl
+
+theorem altPermTimesBool_left_helper
+    (k : Nat)
+    (u : AltPerm (Nat.succ (Nat.succ k)))
+    (b c : Bool)
+    (hc : sgnPerm (Nat.succ (Nat.succ k)) (altPermTimesBoolTo k (u, b)) = c) :
+    altPermTimesBoolFromAux k (altPermTimesBoolTo k (u, b)) c hc = (u, b) := by
+  cases b with
+  | false =>
+    cases c with
+    | false =>
+      exact
+        CategoryTheory.prod_eq
+          (AltPerm (Nat.succ (Nat.succ k)))
+          Bool
+          ((u.fst, hc), false)
+          (u, false)
+          (altPerm_ext (Nat.succ (Nat.succ k)) (u.fst, hc) u rfl)
+          rfl
+    | true =>
+      have hAbs : false = true :=
+        calc
+          false = sgnPerm (Nat.succ (Nat.succ k)) u.fst := Eq.symm u.snd
+          _ = true := hc
+      contradiction
+  | true =>
+    have hSgnOdd :
+        sgnPerm (Nat.succ (Nat.succ k))
+          (permMul (FinSum (Nat.succ (Nat.succ k))) (adjSwapPerm k) u.fst) = true :=
+      calc
+        sgnPerm (Nat.succ (Nat.succ k))
+            (permMul (FinSum (Nat.succ (Nat.succ k))) (adjSwapPerm k) u.fst)
+          = boolXor
+              (sgnPerm (Nat.succ (Nat.succ k)) (adjSwapPerm k))
+              (sgnPerm (Nat.succ (Nat.succ k)) u.fst) :=
+              sgnPerm_mul (Nat.succ (Nat.succ k)) (adjSwapPerm k) u.fst
+        _ = boolXor true (sgnPerm (Nat.succ (Nat.succ k)) u.fst) :=
+              congrArg (fun z => boolXor z (sgnPerm (Nat.succ (Nat.succ k)) u.fst)) (sgnPerm_adjSwap k)
+        _ = boolXor true false := congrArg (boolXor true) u.snd
+        _ = true := rfl
+    cases c with
+    | false =>
+      have hAbs : true = false :=
+        calc
+          true = sgnPerm (Nat.succ (Nat.succ k)) (permMul (FinSum (Nat.succ (Nat.succ k))) (adjSwapPerm k) u.fst) :=
+                Eq.symm hSgnOdd
+          _ = false := hc
+      contradiction
+    | true =>
+      have hInvol :
+          permMul (FinSum (Nat.succ (Nat.succ k)))
+            (adjSwapPerm k)
+            (permMul (FinSum (Nat.succ (Nat.succ k))) (adjSwapPerm k) u.fst) = u.fst :=
+        perm_ext
+          (FinSum (Nat.succ (Nat.succ k)))
+          (finSum_isSet (Nat.succ (Nat.succ k)))
+          (permMul (FinSum (Nat.succ (Nat.succ k)))
+            (adjSwapPerm k)
+            (permMul (FinSum (Nat.succ (Nat.succ k))) (adjSwapPerm k) u.fst))
+          u.fst
+          (fun z => adjSwap_invol k (u.fst.fst z))
+      exact
+        CategoryTheory.prod_eq
+          (AltPerm (Nat.succ (Nat.succ k)))
+          Bool
+          ((altPermTimesBoolFromAux k (altPermTimesBoolTo k (u, true)) true hc).fst, true)
+          (u, true)
+          (altPerm_ext (Nat.succ (Nat.succ k))
+            (altPermTimesBoolFromAux k (altPermTimesBoolTo k (u, true)) true hc).fst
+            u
+            hInvol)
+          rfl
+
+theorem altPermTimesBool_left
+    (k : Nat)
+    (p : Prod (AltPerm (Nat.succ (Nat.succ k))) Bool) :
+    altPermTimesBoolFrom k (altPermTimesBoolTo k p) = p :=
+  altPermTimesBool_left_helper k p.fst p.snd (sgnPerm (Nat.succ (Nat.succ k)) (altPermTimesBoolTo k p)) rfl
+
+theorem altPermTimesBool_right_helper
+    (k : Nat)
+    (s : Perm (FinSum (Nat.succ (Nat.succ k))))
+    (b : Bool)
+    (hb : sgnPerm (Nat.succ (Nat.succ k)) s = b) :
+    altPermTimesBoolTo k (altPermTimesBoolFromAux k s b hb) = s := by
+  cases b with
+  | false => rfl
+  | true =>
+    exact
+      perm_ext
+        (FinSum (Nat.succ (Nat.succ k)))
+        (finSum_isSet (Nat.succ (Nat.succ k)))
+        (permMul (FinSum (Nat.succ (Nat.succ k)))
+          (adjSwapPerm k)
+          (permMul (FinSum (Nat.succ (Nat.succ k))) (adjSwapPerm k) s))
+        s
+        (fun z => adjSwap_invol k (s.fst z))
+
+theorem altPermTimesBool_right
+    (k : Nat)
+    (s : Perm (FinSum (Nat.succ (Nat.succ k)))) :
+    altPermTimesBoolTo k (altPermTimesBoolFrom k s) = s :=
+  altPermTimesBool_right_helper k s (sgnPerm (Nat.succ (Nat.succ k)) s) rfl
+
+/-- **Index-2 Coset Equivalence `A_n × Bool ≃ Perm (FinSum n)`** (`n >= 2`, `0` axioms). -/
+@[symmetry "4.5", mathlib "AlternatingGroup.card", vol0 "chapter-33", tag "EN_COMB_Y2_12" "Index-2 Bijection AltPerm n x Bool ≃ Perm(FinSum n)"]
+theorem altPermTimesBoolEquiv (k : Nat) :
+    Prod (AltPerm (Nat.succ (Nat.succ k))) Bool ≃ Perm (FinSum (Nat.succ (Nat.succ k))) :=
+  (altPermTimesBoolTo k,
+    (altPermTimesBoolFrom k,
+      (altPermTimesBool_left k, altPermTimesBool_right k)))
+
+def isEvenIdx (n : Nat) (idx : FinSum (factorial n)) : Bool :=
+  Bool.not (sgnPerm n ((permFinSumCardEquiv n).snd.fst idx))
+
+def altPermCard (n : Nat) : Nat :=
+  countPred (factorial n) (isEvenIdx n)
+
+theorem boolNot_true_of_eq_false (b : Bool) (h : b = false) : Bool.not b = true := by
+  cases b with
+  | false => rfl
+  | true => contradiction
+
+theorem eq_false_of_boolNot_true (b : Bool) (h : Bool.not b = true) : b = false := by
+  cases b with
+  | false => rfl
+  | true => contradiction
+
+theorem altPermToIdx_even (n : Nat) (u : AltPerm n) :
+    isEvenIdx n ((permFinSumCardEquiv n).fst u.fst) = true :=
+  let ePerm := permFinSumCardEquiv n
+  boolNot_true_of_eq_false
+    (sgnPerm n (ePerm.snd.fst (ePerm.fst u.fst)))
+    (calc
+      sgnPerm n (ePerm.snd.fst (ePerm.fst u.fst))
+        = sgnPerm n u.fst := congrArg (sgnPerm n) (ePerm.snd.snd.fst u.fst)
+      _ = false := u.snd)
+
+theorem altPermFromIdx_even (n : Nat) (v : Subtype (fun (idx : FinSum (factorial n)) => isEvenIdx n idx = true)) :
+    sgnPerm n ((permFinSumCardEquiv n).snd.fst v.fst) = false :=
+  eq_false_of_boolNot_true (sgnPerm n ((permFinSumCardEquiv n).snd.fst v.fst)) v.snd
+
+def altPermToEvenIdx (n : Nat) (u : AltPerm n) :
+    Subtype (fun (idx : FinSum (factorial n)) => isEvenIdx n idx = true) :=
+  ((permFinSumCardEquiv n).fst u.fst, altPermToIdx_even n u)
+
+def altPermFromEvenIdx (n : Nat) (v : Subtype (fun (idx : FinSum (factorial n)) => isEvenIdx n idx = true)) :
+    AltPerm n :=
+  ((permFinSumCardEquiv n).snd.fst v.fst, altPermFromIdx_even n v)
+
+theorem altPermEvenIdx_left (n : Nat) (u : AltPerm n) :
+    altPermFromEvenIdx n (altPermToEvenIdx n u) = u :=
+  altPerm_ext n (altPermFromEvenIdx n (altPermToEvenIdx n u)) u
+    ((permFinSumCardEquiv n).snd.snd.fst u.fst)
+
+theorem altPermEvenIdx_right (n : Nat) (v : Subtype (fun (idx : FinSum (factorial n)) => isEvenIdx n idx = true)) :
+    altPermToEvenIdx n (altPermFromEvenIdx n v) = v :=
+  @Subtype.ext
+    (FinSum (factorial n))
+    (fun idx => isEvenIdx n idx = true)
+    (fun idx => bool_eq_isProp (isEvenIdx n idx) true)
+    (altPermToEvenIdx n (altPermFromEvenIdx n v))
+    v
+    ((permFinSumCardEquiv n).snd.snd.snd v.fst)
+
+theorem altPermEquivFinSum (n : Nat) : AltPerm n ≃ FinSum (altPermCard n) :=
+  transEquiv
+    (AltPerm n)
+    (Subtype (fun (idx : FinSum (factorial n)) => isEvenIdx n idx = true))
+    (FinSum (altPermCard n))
+    (altPermToEvenIdx n, (altPermFromEvenIdx n, (altPermEvenIdx_left n, altPermEvenIdx_right n)))
+    (filterSubtypeEquivFinSum (factorial n) (isEvenIdx n))
+
+/-- **`|A_n| * 2 = n!` for all `n >= 2`** (`0` axioms). -/
+@[symmetry "4.5", mathlib "AlternatingGroup.card", vol0 "chapter-33", tag "EN_COMB_Y2_13" "Alternating Group Half-Factorial Order |A_n| * 2 = n!"]
+theorem altPerm_card_twice (k : Nat) :
+    Nat.mul (altPermCard (Nat.succ (Nat.succ k))) 2 = factorial (Nat.succ (Nat.succ k)) :=
+  let n := Nat.succ (Nat.succ k)
+  let m := altPermCard n
+  let e1 : FinSum (Nat.mul m 2) ≃ Prod (FinSum m) (FinSum 2) :=
+    symmEquiv (Prod (FinSum m) (FinSum 2)) (FinSum (Nat.mul m 2)) (finSumMulEquiv m 2)
+  let e2 : Prod (FinSum m) (FinSum 2) ≃ Prod (AltPerm n) Bool :=
+    prodCongrEquiv
+      (FinSum m) (AltPerm n)
+      (FinSum 2) Bool
+      (symmEquiv (AltPerm n) (FinSum m) (altPermEquivFinSum n))
+      (symmEquiv Bool (FinSum 2) boolEquivFinSum2)
+  let e3 : Prod (AltPerm n) Bool ≃ FinSum (factorial n) :=
+    transEquiv (Prod (AltPerm n) Bool) (Perm (FinSum n)) (FinSum (factorial n))
+      (altPermTimesBoolEquiv k)
+      (permFinSumCardEquiv n)
+  finSum_card_unique
+    (Nat.mul m 2)
+    (factorial n)
+    (transEquiv
+      (FinSum (Nat.mul m 2))
+      (Prod (FinSum m) (FinSum 2))
+      (FinSum (factorial n))
+      e1
+      (transEquiv (Prod (FinSum m) (FinSum 2)) (Prod (AltPerm n) Bool) (FinSum (factorial n)) e2 e3))
+
+def halfEvenFactorial (k : Nat) : Nat :=
+  match k with
+  | 0 => 1
+  | Nat.succ k0 => Nat.mul (Nat.succ (Nat.succ (Nat.succ k0))) (halfEvenFactorial k0)
+
+theorem nat_mul_two_right (a : Nat) : Nat.mul a 2 = Nat.add a a := by
+  induction a with
+  | zero => rfl
+  | succ a0 ih =>
+    calc
+      Nat.add 2 (Nat.mul a0 2)
+        = Nat.add 2 (Nat.add a0 a0) := congrArg (Nat.add 2) ih
+      _ = Nat.succ (Nat.succ (Nat.add a0 a0)) := rfl
+      _ = Nat.succ (Nat.add a0 (Nat.succ a0)) := congrArg Nat.succ (Eq.symm (Nat.add_succ a0 a0))
+
+theorem nat_add_mul_two (u v : Nat) :
+    Nat.mul (Nat.add u v) 2 = Nat.add (Nat.mul u 2) (Nat.mul v 2) := by
+  induction u with
+  | zero => rfl
+  | succ u0 ih =>
+    calc
+      Nat.add 2 (Nat.mul (Nat.add u0 v) 2)
+        = Nat.add 2 (Nat.add (Nat.mul u0 2) (Nat.mul v 2)) := congrArg (Nat.add 2) ih
+      _ = Nat.add (Nat.add 2 (Nat.mul u0 2)) (Nat.mul v 2) :=
+            Eq.symm (Nat.add_assoc 2 (Nat.mul u0 2) (Nat.mul v 2))
+
+theorem nat_mul_assoc_two (c m : Nat) :
+    Nat.mul (Nat.mul c m) 2 = Nat.mul c (Nat.mul m 2) := by
+  induction c with
+  | zero => rfl
+  | succ c0 ih =>
+    calc
+      Nat.mul (Nat.add m (Nat.mul c0 m)) 2
+        = Nat.add (Nat.mul m 2) (Nat.mul (Nat.mul c0 m) 2) := nat_add_mul_two m (Nat.mul c0 m)
+      _ = Nat.add (Nat.mul m 2) (Nat.mul c0 (Nat.mul m 2)) := congrArg (Nat.add (Nat.mul m 2)) ih
+
+theorem halfEvenFactorial_mul_two (k : Nat) :
+    Nat.mul (halfEvenFactorial k) 2 = factorial (Nat.succ (Nat.succ k)) := by
+  induction k with
+  | zero => rfl
+  | succ k0 ih =>
+    calc
+      Nat.mul (Nat.mul (Nat.succ (Nat.succ (Nat.succ k0))) (halfEvenFactorial k0)) 2
+        = Nat.mul (Nat.succ (Nat.succ (Nat.succ k0))) (Nat.mul (halfEvenFactorial k0) 2) :=
+            nat_mul_assoc_two (Nat.succ (Nat.succ (Nat.succ k0))) (halfEvenFactorial k0)
+      _ = Nat.mul (Nat.succ (Nat.succ (Nat.succ k0))) (factorial (Nat.succ (Nat.succ k0))) :=
+            congrArg (Nat.mul (Nat.succ (Nat.succ (Nat.succ k0)))) ih
+
+def natPred (n : Nat) : Nat :=
+  match n with
+  | 0 => 0
+  | Nat.succ k => k
+
+theorem nat_add_self_inj (a b : Nat) (h : Nat.add a a = Nat.add b b) : a = b := by
+  induction a generalizing b with
+  | zero =>
+    cases b with
+    | zero => rfl
+    | succ _ => contradiction
+  | succ a0 ih =>
+    cases b with
+    | zero => contradiction
+    | succ b0 =>
+      have hStep : Nat.succ (Nat.succ (Nat.add a0 a0)) = Nat.succ (Nat.succ (Nat.add b0 b0)) :=
+        calc
+          Nat.succ (Nat.succ (Nat.add a0 a0))
+            = Nat.succ (Nat.add a0 (Nat.succ a0)) := congrArg Nat.succ (Eq.symm (Nat.add_succ a0 a0))
+          _ = Nat.succ (Nat.add b0 (Nat.succ b0)) := h
+          _ = Nat.succ (Nat.succ (Nat.add b0 b0)) := congrArg Nat.succ (Nat.add_succ b0 b0)
+      exact congrArg Nat.succ (ih b0 (congrArg natPred (congrArg natPred hStep)))
+
+theorem nat_mul2_inj (a b : Nat) (h : Nat.mul a 2 = Nat.mul b 2) : a = b :=
+  nat_add_self_inj a b
+    (calc
+      Nat.add a a = Nat.mul a 2 := Eq.symm (nat_mul_two_right a)
+      _ = Nat.mul b 2 := h
+      _ = Nat.add b b := nat_mul_two_right b)
+
+theorem altPerm_card_eq_halfEvenFactorial (k : Nat) :
+    altPermCard (Nat.succ (Nat.succ k)) = halfEvenFactorial k :=
+  nat_mul2_inj
+    (altPermCard (Nat.succ (Nat.succ k)))
+    (halfEvenFactorial k)
+    (calc
+      Nat.mul (altPermCard (Nat.succ (Nat.succ k))) 2
+        = factorial (Nat.succ (Nat.succ k)) := altPerm_card_twice k
+      _ = Nat.mul (halfEvenFactorial k) 2 := Eq.symm (halfEvenFactorial_mul_two k))
+
+theorem altPermEquivFinHalf (k : Nat) :
+    AltPerm (Nat.succ (Nat.succ k)) ≃ Fin (halfEvenFactorial k) :=
+  let n := Nat.succ (Nat.succ k)
+  let eSum : AltPerm n ≃ FinSum (halfEvenFactorial k) :=
+    Eq.rec
+      Nat
+      (altPermCard n)
+      (fun (m : Nat) (_ : altPermCard n = m) => AltPerm n ≃ FinSum m)
+      (altPermEquivFinSum n)
+      (halfEvenFactorial k)
+      (altPerm_card_eq_halfEvenFactorial k)
+  transEquiv
+    (AltPerm n)
+    (FinSum (halfEvenFactorial k))
+    (Fin (halfEvenFactorial k))
+    eSum
+    (symmEquiv (Fin (halfEvenFactorial k)) (FinSum (halfEvenFactorial k)) (finEquivFinSum (halfEvenFactorial k)))
+
+/-- Constructive `Fintype1` enumeration of the alternating group `AltPerm (k + 2)` (`|A_5| = 60`!). -/
+def fintypeAltPerm (k : Nat) : Fintype1 (AltPerm (Nat.succ (Nat.succ k))) :=
+  (halfEvenFactorial k, altPermEquivFinHalf k)
+
+-- ============================================================================
+-- 5. `NC-17a` (Part 3): `S_3` Non-Commutativity & Odd-Transposition Refutations
+-- ============================================================================
+
+def sym3Swap01 : Perm (FinSum 3) :=
+  adjSwapPerm 1
+
+def sym3Swap12 : Perm (FinSum 3) :=
+  mapInrPerm 2 (adjSwapPerm 0)
+
+/-- **`NC-17a` (Part 3a): Non-Commutativity of `S_3`** (`τ_{0,1} ∘ τ_{1,2} ≠ τ_{1,2} ∘ τ_{0,1}`). -/
+@[symmetry "3.7", mathlib "GroupTheory.Perm.Basic", vol0 "chapter-33", tag "EN_NC17A_SYM3_NONABELIAN" "NC-17a Symmetric Group S_3 Non-Commutativity"]
+theorem sym3_not_abelian :
+    permMul (FinSum 3) sym3Swap01 sym3Swap12 = permMul (FinSum 3) sym3Swap12 sym3Swap01 -> Empty := by
+  intro hEq
+  have hAt0 :
+      (permMul (FinSum 3) sym3Swap01 sym3Swap12).fst (inl ()) =
+      (permMul (FinSum 3) sym3Swap12 sym3Swap01).fst (inl ()) :=
+    congrArg (fun (p : Perm (FinSum 3)) => p.fst (inl ())) hEq
+  have hInr :
+      (inr (inl ()) : FinSum 3) = inr (inr (inl ())) := hAt0
+  have hSub :
+      (inl () : FinSum 2) = inr (inl ()) :=
+    @Sum.inr_inj Unit (FinSum 2) (inl ()) (inr (inl ())) hInr
+  exact @Sum.inl_ne_inr Unit (FinSum 1) () (inl ()) hSub
+
+/-- **`NC-17a` (Part 3b.1): Odd Transposition Refutation (`τ_{0,1} ∉ A_n` for all `n >= 2`)**. -/
+@[symmetry "4.5", mathlib "GroupTheory.SpecificGroups.Alternating", vol0 "chapter-33", tag "EN_NC17A_ODDSWAP_NOT_ALT" "NC-17a Odd Transposition Refuted From Alternating Group"]
+theorem adjSwap_not_in_altPerm (k : Nat) :
+    sgnPerm (Nat.succ (Nat.succ k)) (adjSwapPerm k) = false -> Empty := by
+  intro hFalse
+  have hAbs : true = false :=
+    calc
+      true = sgnPerm (Nat.succ (Nat.succ k)) (adjSwapPerm k) := Eq.symm (sgnPerm_adjSwap k)
+      _ = false := hFalse
+  exact Bool.false_ne_true (Eq.symm hAbs)
+
+/-- **`NC-17a` (Part 3b.2): Identity Permutation Cannot Have Odd Sign (`sgn(id) ≠ true`)**. -/
+theorem sgnPerm_id_ne_true (n : Nat) :
+    sgnPerm n (permId (FinSum n)) = true -> Empty := by
+  intro hTrue
+  have hAbs : false = true :=
+    calc
+      false = sgnPerm n (permId (FinSum n)) := Eq.symm (sgnPerm_id n)
+      _ = true := hTrue
+  exact Bool.false_ne_true hAbs
+
+end Combinatorics

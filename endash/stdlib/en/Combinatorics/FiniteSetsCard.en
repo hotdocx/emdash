@@ -1,0 +1,1468 @@
+-- Phase Y1: Constructive Finite Combinatorics (`Combinatorics.FiniteSetsCard`, `0` Axioms, `0` TCB Delta)
+--   1. Inductive standard finite sets `FinSum n` (`FinSum 0 = Empty`, `FinSum (n + 1) = Sum Unit (FinSum n)`)
+--      and canonical equivalence `finEquivFinSum : Fin n ≃ FinSum n` (`@[symmetry "2.24"]`, `@[mathlib "Data.Fintype.Basic"]`)
+--   2. Constructive `Fintype1 A := Sigma (n : Nat), A ≃ Fin n`, injection peeling `peelInjSucc`,
+--      **Constructive Pigeonhole Principle** (`fin_pigeonhole`, `NC-17a` Part 2), Finite Cantor-Bernstein,
+--      and **Cardinality Uniqueness** (`fin_card_unique`, `fintype_card_unique`) (`@[mathlib "Data.Fintype.Card"]`)
+--   3. Finite Cardinality Combinators: `Empty` (`0`), `Unit` (`1`), `Bool` (`2`), `Sum` (`m + n`),
+--      `Prod` (`m * n`), `Arrow` (`n ^ m`), `Sigma` (`∑_i k_i`), and Decidable Predicate Partition
+--      (`countPred n p + countPred n (¬p) = n` & `Subtype (p = true) ≃ FinSum (countPred n p)`)
+--   4. Factorials `factorial n`, Pascal Binomial Coefficients `choose n k`, and Binomial Row Sum
+--      `∑_{k=0}^n C(n, k) = 2^n` (`binomial_sum_eq_pow2`)
+--   5. Commutative-Monoid Big Operators (`CommMonoid1`, `finFold`, `finSumNat`), Additivity,
+--      **Fubini Double-Sum Swap Invariance**, and Bijection Reindexing Invariance.
+
+import Init.Data.List
+import CategoryTheory.YonedaFundamental
+
+namespace Combinatorics
+
+-- ============================================================================
+-- 1. Equivalence Combinators & Standard Recursive Finite Sets `FinSum n`
+-- ============================================================================
+
+def absurdEmpty (A : Type) (e : Empty) : A := by
+  cases e
+
+def reflEquiv (A : Type) : A ≃ A :=
+  (fun x => x, (fun x => x, (fun _ => rfl, fun _ => rfl)))
+
+def symmEquiv (A B : Type) (e : A ≃ B) : B ≃ A :=
+  CategoryTheory.symmEquiv A B e
+
+theorem transEquiv_left (A B C : Type) (e1 : A ≃ B) (e2 : B ≃ C) (a : A) :
+    e1.snd.fst (e2.snd.fst (e2.fst (e1.fst a))) = a :=
+  calc
+    e1.snd.fst (e2.snd.fst (e2.fst (e1.fst a)))
+      = e1.snd.fst (e1.fst a) := congrArg e1.snd.fst (e2.snd.snd.fst (e1.fst a))
+    _ = a := e1.snd.snd.fst a
+
+theorem transEquiv_right (A B C : Type) (e1 : A ≃ B) (e2 : B ≃ C) (c : C) :
+    e2.fst (e1.fst (e1.snd.fst (e2.snd.fst c))) = c :=
+  calc
+    e2.fst (e1.fst (e1.snd.fst (e2.snd.fst c)))
+      = e2.fst (e2.snd.fst c) := congrArg e2.fst (e1.snd.snd.snd (e2.snd.fst c))
+    _ = c := e2.snd.snd.snd c
+
+def transEquiv (A B C : Type) (e1 : A ≃ B) (e2 : B ≃ C) : A ≃ C :=
+  (fun a => e2.fst (e1.fst a),
+    (fun c => e1.snd.fst (e2.snd.fst c),
+      (transEquiv_left A B C e1 e2, transEquiv_right A B C e1 e2)))
+
+def IsInjective1 (A B : Type) (f : A -> B) : Type :=
+  forall (x1 x2 : A), f x1 = f x2 -> x1 = x2
+
+/-- Standard inductive finite type (`0 ↦ Empty`, `n + 1 ↦ 1 + FinSum n`), matching *Symmetry* §2.24! -/
+@[symmetry "2.24", mathlib "Data.Fin.Basic", vol0 "chapter-33", tag "EN_COMB_Y1_01" "Standard Inductive Finite Set FinSum"]
+def FinSum (n : Nat) : Type :=
+  match n with
+  | 0 => Empty
+  | Nat.succ k => Sum Unit (FinSum k)
+
+def finToFinSumAux (n idx : Nat) : Nat.ltProp idx n -> FinSum n := by
+  induction n generalizing idx with
+  | zero =>
+    intro h
+    exact absurdEmpty Empty h
+  | succ k ih =>
+    cases idx with
+    | zero =>
+      intro _
+      exact inl ()
+    | succ j =>
+      intro h
+      exact inr (ih j h)
+
+def finToFinSum (n : Nat) (i : Fin n) : FinSum n :=
+  finToFinSumAux n i.fst i.snd
+
+def finFromFinSum (n : Nat) : FinSum n -> Fin n := by
+  induction n with
+  | zero =>
+    intro e
+    exact absurdEmpty (Fin 0) e
+  | succ k ih =>
+    intro s
+    cases s with
+    | inl _ => exact (0, ())
+    | inr x => exact ((Nat.succ (ih x).fst, (ih x).snd) : Fin (Nat.succ k))
+
+theorem finFromToAux (n idx : Nat) (h : Nat.ltProp idx n) :
+    (finFromFinSum n (finToFinSumAux n idx h)).fst = idx := by
+  induction n generalizing idx with
+  | zero => cases h
+  | succ k ih =>
+    cases idx with
+    | zero => rfl
+    | succ j => exact congrArg Nat.succ (ih j h)
+
+theorem finFromTo (n : Nat) (i : Fin n) :
+    finFromFinSum n (finToFinSum n i) = i :=
+  @Fin.ext n (finFromFinSum n (finToFinSum n i)) i (finFromToAux n i.fst i.snd)
+
+theorem finToFrom (n : Nat) (s : FinSum n) :
+    finToFinSum n (finFromFinSum n s) = s := by
+  induction n with
+  | zero => cases s
+  | succ k ih =>
+    cases s with
+    | inl u =>
+      cases u
+      rfl
+    | inr x =>
+      exact congrArg (fun z => (inr z : FinSum (Nat.succ k))) (ih x)
+
+/-- Canonical equivalence `Fin n ≃ FinSum n` (`0` axioms). -/
+@[symmetry "2.24", mathlib "Data.Fin.Basic", vol0 "chapter-33", tag "EN_COMB_Y1_02" "Equivalence Between Subtype Fin n and Inductive FinSum n"]
+def finEquivFinSum (n : Nat) : Fin n ≃ FinSum n :=
+  (finToFinSum n, (finFromFinSum n, (finFromTo n, finToFrom n)))
+
+/-- Constructive finite enumeration `Fintype1 A := Σ n : Nat, A ≃ Fin n`. -/
+@[symmetry "2.24", mathlib "Data.Fintype.Basic", vol0 "chapter-33", tag "EN_COMB_Y1_03" "Constructive Finite Enumeration Fintype1"]
+def Fintype1 (A : Type) : Type :=
+  Sigma (n : Nat), A ≃ Fin n
+
+def fintypeCard (A : Type) (h : Fintype1 A) : Nat :=
+  h.fst
+
+-- ============================================================================
+-- 2. Boolean Equality on `FinSum n`, Point-Swap Involution, Pigeonhole Principle,
+--    Finite Cantor–Bernstein, & Cardinality Uniqueness (`NC-17a` Part 2)
+-- ============================================================================
+
+def finSumBeq (n : Nat) : FinSum n -> FinSum n -> Bool := by
+  induction n with
+  | zero =>
+    intro x _
+    exact absurdEmpty Bool x
+  | succ k ih =>
+    intro x y
+    cases x with
+    | inl _ =>
+      cases y with
+      | inl _ => exact true
+      | inr _ => exact false
+    | inr x' =>
+      cases y with
+      | inl _ => exact false
+      | inr y' => exact ih x' y'
+
+theorem finSumBeq_refl (n : Nat) (x : FinSum n) :
+    finSumBeq n x x = true := by
+  induction n with
+  | zero => cases x
+  | succ k ih =>
+    cases x with
+    | inl _ => rfl
+    | inr x' => exact ih x'
+
+theorem finSumBeq_eq (n : Nat) (x y : FinSum n) (h : finSumBeq n x y = true) :
+    x = y := by
+  induction n with
+  | zero => cases x
+  | succ k ih =>
+    cases x with
+    | inl ux =>
+      cases y with
+      | inl uy =>
+        cases ux
+        cases uy
+        rfl
+      | inr _ => contradiction
+    | inr x' =>
+      cases y with
+      | inl _ => contradiction
+      | inr y' =>
+        exact congrArg (fun z => (inr z : FinSum (Nat.succ k))) (ih x' y' h)
+
+/-- Self-inverse transposition on `FinSum (k + 1)` swapping `inl ()` with `inr b0`. -/
+def swapTopWith (k : Nat) (b0 : FinSum k) (z : FinSum (Nat.succ k)) : FinSum (Nat.succ k) :=
+  match z with
+  | inl _ => inr b0
+  | inr y => if finSumBeq k y b0 then inl () else inr y
+
+theorem if_true_inl (k : Nat) (b : Bool) (y : FinSum k) (hb : b = true) :
+    (if b then (inl () : FinSum (Nat.succ k)) else inr y) = inl () := by
+  cases b with
+  | false => contradiction
+  | true => rfl
+
+theorem if_false_inr (k : Nat) (b : Bool) (y : FinSum k) (hb : b = false) :
+    (if b then (inl () : FinSum (Nat.succ k)) else inr y) = inr y := by
+  cases b with
+  | false => rfl
+  | true => contradiction
+
+theorem swapTopWith_inr_self (k : Nat) (b0 : FinSum k) :
+    swapTopWith k b0 (inr b0) = inl () :=
+  if_true_inl k (finSumBeq k b0 b0) b0 (finSumBeq_refl k b0)
+
+theorem swapTopWith_if_helper
+    (k : Nat)
+    (b0 y : FinSum k)
+    (b : Bool)
+    (hb : finSumBeq k y b0 = b) :
+    swapTopWith k b0 (if b then (inl () : FinSum (Nat.succ k)) else inr y) = inr y := by
+  cases b with
+  | false =>
+    exact if_false_inr k (finSumBeq k y b0) y hb
+  | true =>
+    exact congrArg (fun z => (inr z : FinSum (Nat.succ k))) (Eq.symm (finSumBeq_eq k y b0 hb))
+
+theorem swapTopWith_invol (k : Nat) (b0 : FinSum k) (z : FinSum (Nat.succ k)) :
+    swapTopWith k b0 (swapTopWith k b0 z) = z := by
+  cases z with
+  | inl u =>
+    cases u
+    exact swapTopWith_inr_self k b0
+  | inr y =>
+    exact swapTopWith_if_helper k b0 y (finSumBeq k y b0) rfl
+
+theorem swapTopWith_inj
+    (k : Nat)
+    (b0 : FinSum k)
+    (z1 z2 : FinSum (Nat.succ k))
+    (h : swapTopWith k b0 z1 = swapTopWith k b0 z2) :
+    z1 = z2 :=
+  calc
+    z1 = swapTopWith k b0 (swapTopWith k b0 z1) := Eq.symm (swapTopWith_invol k b0 z1)
+    _ = swapTopWith k b0 (swapTopWith k b0 z2) := congrArg (swapTopWith k b0) h
+    _ = z2 := swapTopWith_invol k b0 z2
+
+def unInrNotTop
+    (k : Nat)
+    (y : FinSum (Nat.succ k)) :
+    (forall (u : Unit), y = inl u -> Empty) -> FinSum k := by
+  cases y with
+  | inl u =>
+    intro h
+    exact absurdEmpty (FinSum k) (h u rfl)
+  | inr w =>
+    intro _
+    exact w
+
+theorem inr_unInrNotTop
+    (k : Nat)
+    (y : FinSum (Nat.succ k))
+    (hNotTop : forall (u : Unit), y = inl u -> Empty) :
+    (inr (unInrNotTop k y hNotTop) : FinSum (Nat.succ k)) = y := by
+  cases y with
+  | inl u => exact absurdEmpty _ (hNotTop u rfl)
+  | inr _ => rfl
+
+theorem inr_not_top_of_fixes_top
+    (m k : Nat)
+    (g : FinSum (Nat.succ m) -> FinSum (Nat.succ k))
+    (hg0 : g (inl ()) = inl ())
+    (hInj : IsInjective1 (FinSum (Nat.succ m)) (FinSum (Nat.succ k)) g)
+    (x : FinSum m)
+    (u : Unit)
+    (hy : g (inr x) = inl u) :
+    Empty := by
+  cases u
+  have hEq : g (inr x) = g (inl ()) :=
+    calc
+      g (inr x) = inl () := hy
+      _ = g (inl ()) := Eq.symm hg0
+  have hIn : (inr x : FinSum (Nat.succ m)) = inl () := hInj (inr x) (inl ()) hEq
+  exact @Sum.inr_ne_inl Unit (FinSum m) x () hIn
+
+def restrictFixesTop
+    (m k : Nat)
+    (g : FinSum (Nat.succ m) -> FinSum (Nat.succ k))
+    (hg0 : g (inl ()) = inl ())
+    (hInj : IsInjective1 (FinSum (Nat.succ m)) (FinSum (Nat.succ k)) g)
+    (x : FinSum m) :
+    FinSum k :=
+  unInrNotTop k (g (inr x)) (inr_not_top_of_fixes_top m k g hg0 hInj x)
+
+theorem restrictFixesTop_inj
+    (m k : Nat)
+    (g : FinSum (Nat.succ m) -> FinSum (Nat.succ k))
+    (hg0 : g (inl ()) = inl ())
+    (hInj : IsInjective1 (FinSum (Nat.succ m)) (FinSum (Nat.succ k)) g) :
+    IsInjective1 (FinSum m) (FinSum k) (restrictFixesTop m k g hg0 hInj) := by
+  intro x1 x2 hEq
+  have hInr1 : (inr (restrictFixesTop m k g hg0 hInj x1) : FinSum (Nat.succ k)) = g (inr x1) :=
+    inr_unInrNotTop k (g (inr x1)) (inr_not_top_of_fixes_top m k g hg0 hInj x1)
+  have hInr2 : (inr (restrictFixesTop m k g hg0 hInj x2) : FinSum (Nat.succ k)) = g (inr x2) :=
+    inr_unInrNotTop k (g (inr x2)) (inr_not_top_of_fixes_top m k g hg0 hInj x2)
+  have hGx : g (inr x1) = g (inr x2) :=
+    calc
+      g (inr x1) = inr (restrictFixesTop m k g hg0 hInj x1) := Eq.symm hInr1
+      _ = inr (restrictFixesTop m k g hg0 hInj x2) :=
+          congrArg (fun z => (inr z : FinSum (Nat.succ k))) hEq
+      _ = g (inr x2) := hInr2
+  have hSum : (inr x1 : FinSum (Nat.succ m)) = inr x2 := hInj (inr x1) (inr x2) hGx
+  exact @Sum.inr_inj Unit (FinSum m) x1 x2 hSum
+
+theorem unit_eq_tt (u : Unit) : u = () := by
+  cases u
+  rfl
+
+def peelInjSuccAux
+    (m k : Nat)
+    (f : FinSum (Nat.succ m) -> FinSum (Nat.succ k))
+    (hInj : IsInjective1 (FinSum (Nat.succ m)) (FinSum (Nat.succ k)) f)
+    (y0 : FinSum (Nat.succ k)) :
+    f (inl ()) = y0 ->
+    Sigma (f' : FinSum m -> FinSum k), IsInjective1 (FinSum m) (FinSum k) f' := by
+  cases y0 with
+  | inl u =>
+    cases u
+    intro hu
+    exact (restrictFixesTop m k f hu hInj, restrictFixesTop_inj m k f hu hInj)
+  | inr b0 =>
+    intro hb0
+    have hg0 : swapTopWith k b0 (f (inl ())) = inl () :=
+      calc
+        swapTopWith k b0 (f (inl ())) = swapTopWith k b0 (inr b0) := congrArg (swapTopWith k b0) hb0
+        _ = inl () := swapTopWith_inr_self k b0
+    have gInj : IsInjective1 (FinSum (Nat.succ m)) (FinSum (Nat.succ k)) (fun z => swapTopWith k b0 (f z)) :=
+      fun z1 z2 hgz => hInj z1 z2 (swapTopWith_inj k b0 (f z1) (f z2) hgz)
+    exact
+      (restrictFixesTop m k (fun z => swapTopWith k b0 (f z)) hg0 gInj,
+       restrictFixesTop_inj m k (fun z => swapTopWith k b0 (f z)) hg0 gInj)
+
+/-- Constructively peels `1 + -` from any injection `FinSum (m + 1) -> FinSum (k + 1)`. -/
+def peelInjSucc
+    (m k : Nat)
+    (f : FinSum (Nat.succ m) -> FinSum (Nat.succ k))
+    (hInj : IsInjective1 (FinSum (Nat.succ m)) (FinSum (Nat.succ k)) f) :
+    Sigma (f' : FinSum m -> FinSum k), IsInjective1 (FinSum m) (FinSum k) f' :=
+  peelInjSuccAux m k f hInj (f (inl ())) rfl
+
+/-- **`NC-17a` (Part 2a): Constructive Pigeonhole Principle on `FinSum`** (`0` axioms):
+    No map `FinSum (n + 1) -> FinSum n` can be injective! -/
+@[symmetry "2.24", mathlib "Data.Fintype.Card", vol0 "chapter-33", tag "EN_NC17A_PIGEONHOLE_FINSUM" "Constructive Pigeonhole Principle on FinSum"]
+theorem finSum_pigeonhole
+    (n : Nat)
+    (f : FinSum (Nat.succ n) -> FinSum n)
+    (hInj : IsInjective1 (FinSum (Nat.succ n)) (FinSum n) f) :
+    Empty := by
+  induction n with
+  | zero => exact f (inl ())
+  | succ k ih =>
+    exact ih (peelInjSucc (Nat.succ k) k f hInj).fst (peelInjSucc (Nat.succ k) k f hInj).snd
+
+/-- **`NC-17a` (Part 2b): Constructive Pigeonhole Principle on `Fin`** (`0` axioms):
+    No map `Fin (n + 1) -> Fin n` can be injective! -/
+@[symmetry "2.24", mathlib "Data.Fintype.Card", vol0 "chapter-33", tag "EN_NC17A_PIGEONHOLE_FIN" "Constructive Pigeonhole Principle on Fin"]
+theorem fin_pigeonhole
+    (n : Nat)
+    (f : Fin (Nat.succ n) -> Fin n)
+    (hInj : IsInjective1 (Fin (Nat.succ n)) (Fin n) f) :
+    Empty :=
+  let g : FinSum (Nat.succ n) -> FinSum n :=
+    fun s => finToFinSum n (f (finFromFinSum (Nat.succ n) s))
+  let gInj : IsInjective1 (FinSum (Nat.succ n)) (FinSum n) g :=
+    fun s1 s2 hgs =>
+      let h1 : f (finFromFinSum (Nat.succ n) s1) = f (finFromFinSum (Nat.succ n) s2) :=
+        CategoryTheory.equiv_to_inj (Fin n) (FinSum n) (finEquivFinSum n)
+          (f (finFromFinSum (Nat.succ n) s1))
+          (f (finFromFinSum (Nat.succ n) s2))
+          hgs
+      let h2 : finFromFinSum (Nat.succ n) s1 = finFromFinSum (Nat.succ n) s2 :=
+        hInj (finFromFinSum (Nat.succ n) s1) (finFromFinSum (Nat.succ n) s2) h1
+      calc
+        s1 = finToFinSum (Nat.succ n) (finFromFinSum (Nat.succ n) s1) :=
+            Eq.symm (finToFrom (Nat.succ n) s1)
+        _ = finToFinSum (Nat.succ n) (finFromFinSum (Nat.succ n) s2) :=
+            congrArg (finToFinSum (Nat.succ n)) h2
+        _ = s2 := finToFrom (Nat.succ n) s2
+  finSum_pigeonhole n g gInj
+
+/-- Concrete non-vacuous Pigeonhole refutation: no map `Fin 4 -> Fin 3` is injective! -/
+theorem no_inj_fin4_to_fin3
+    (f : Fin 4 -> Fin 3)
+    (hInj : IsInjective1 (Fin 4) (Fin 3) f) :
+    Empty :=
+  fin_pigeonhole 3 f hInj
+
+/-- **Finite Cantor–Bernstein Theorem** (`0` axioms): mutual injections force equal cardinalities! -/
+@[symmetry "2.24", mathlib "Data.Fintype.Card", vol0 "chapter-33", tag "EN_COMB_Y1_04" "Finite Cantor-Bernstein and Cardinality Uniqueness"]
+theorem finSum_cantor_bernstein
+    (m n : Nat)
+    (f : FinSum m -> FinSum n)
+    (g : FinSum n -> FinSum m)
+    (hf : IsInjective1 (FinSum m) (FinSum n) f)
+    (hg : IsInjective1 (FinSum n) (FinSum m) g) :
+    m = n := by
+  induction m generalizing n with
+  | zero =>
+    cases n with
+    | zero => rfl
+    | succ k => exact absurdEmpty _ (g (inl ()))
+  | succ j ih =>
+    cases n with
+    | zero => exact absurdEmpty _ (f (inl ()))
+    | succ k =>
+      exact
+        congrArg Nat.succ
+          (ih k
+            (peelInjSucc j k f hf).fst
+            (peelInjSucc k j g hg).fst
+            (peelInjSucc j k f hf).snd
+            (peelInjSucc k j g hg).snd)
+
+theorem finSum_card_unique (m n : Nat) (e : FinSum m ≃ FinSum n) : m = n :=
+  finSum_cantor_bernstein m n e.fst e.snd.fst
+    (CategoryTheory.equiv_to_inj (FinSum m) (FinSum n) e)
+    (CategoryTheory.equiv_to_inj (FinSum n) (FinSum m) (symmEquiv (FinSum m) (FinSum n) e))
+
+/-- **Uniqueness of Finite Cardinality (`Fin m ≃ Fin n -> m = n`)** (`0` axioms). -/
+@[symmetry "2.24", mathlib "Data.Fin.Basic", vol0 "chapter-33", tag "EN_COMB_Y1_05" "Uniqueness of Fin Cardinality"]
+theorem fin_card_unique (m n : Nat) (e : Fin m ≃ Fin n) : m = n :=
+  finSum_card_unique m n
+    (transEquiv (FinSum m) (Fin m) (FinSum n)
+      (symmEquiv (Fin m) (FinSum m) (finEquivFinSum m))
+      (transEquiv (Fin m) (Fin n) (FinSum n) e (finEquivFinSum n)))
+
+theorem fintype_card_unique (A : Type) (h1 h2 : Fintype1 A) : h1.fst = h2.fst :=
+  fin_card_unique h1.fst h2.fst
+    (transEquiv (Fin h1.fst) A (Fin h2.fst)
+      (symmEquiv A (Fin h1.fst) h1.snd)
+      h2.snd)
+
+-- ============================================================================
+-- 3. Finite Cardinality Combinators (`Empty`, `Unit`, `Bool`, `+`, `×`, `->`, `Σ`, `Subtype`)
+-- ============================================================================
+
+def fintypeEmpty : Fintype1 Empty :=
+  (0, symmEquiv (Fin 0) Empty (finEquivFinSum 0))
+
+def finSum1ToUnit (s : FinSum 1) : Unit :=
+  match s with
+  | inl _ => ()
+  | inr e => absurdEmpty Unit e
+
+theorem unitFinSum1_left (u : Unit) : finSum1ToUnit (inl ()) = u := by
+  cases u
+  rfl
+
+theorem unitFinSum1_right (s : FinSum 1) : (inl (finSum1ToUnit s) : FinSum 1) = s := by
+  cases s with
+  | inl u =>
+    cases u
+    rfl
+  | inr e => cases e
+
+def unitEquivFinSum1 : Unit ≃ FinSum 1 :=
+  (fun _ => inl (), (finSum1ToUnit, (unitFinSum1_left, unitFinSum1_right)))
+
+def fintypeUnit : Fintype1 Unit :=
+  (1, transEquiv Unit (FinSum 1) (Fin 1) unitEquivFinSum1 (symmEquiv (Fin 1) (FinSum 1) (finEquivFinSum 1)))
+
+def boolToFinSum2 (b : Bool) : FinSum 2 :=
+  if b then inr (inl ()) else inl ()
+
+def finSum2ToBool (s : FinSum 2) : Bool := by
+  cases s with
+  | inl _ => exact false
+  | inr s1 =>
+    cases s1 with
+    | inl _ => exact true
+    | inr e => exact absurdEmpty Bool e
+
+theorem boolFinSum2_left (b : Bool) : finSum2ToBool (boolToFinSum2 b) = b := by
+  cases b with
+  | false => rfl
+  | true => rfl
+
+theorem boolFinSum2_right (s : FinSum 2) : boolToFinSum2 (finSum2ToBool s) = s := by
+  cases s with
+  | inl u =>
+    cases u
+    rfl
+  | inr s1 =>
+    cases s1 with
+    | inl u =>
+      cases u
+      rfl
+    | inr e => cases e
+
+def boolEquivFinSum2 : Bool ≃ FinSum 2 :=
+  (boolToFinSum2, (finSum2ToBool, (boolFinSum2_left, boolFinSum2_right)))
+
+def fintypeBool : Fintype1 Bool :=
+  (2, transEquiv Bool (FinSum 2) (Fin 2) boolEquivFinSum2 (symmEquiv (Fin 2) (FinSum 2) (finEquivFinSum 2)))
+
+def fintypeFin (n : Nat) : Fintype1 (Fin n) :=
+  (n, reflEquiv (Fin n))
+
+def sumMap1 (A1 A2 B1 B2 : Type) (f : A1 -> A2) (g : B1 -> B2) (s : Sum A1 B1) : Sum A2 B2 :=
+  match s with
+  | inl a => inl (f a)
+  | inr b => inr (g b)
+
+theorem sumCongr_left (A1 A2 B1 B2 : Type) (eA : A1 ≃ A2) (eB : B1 ≃ B2) (s : Sum A1 B1) :
+    sumMap1 A2 A1 B2 B1 eA.snd.fst eB.snd.fst (sumMap1 A1 A2 B1 B2 eA.fst eB.fst s) = s := by
+  cases s with
+  | inl a => exact congrArg (fun z => (inl z : Sum A1 B1)) (eA.snd.snd.fst a)
+  | inr b => exact congrArg (fun z => (inr z : Sum A1 B1)) (eB.snd.snd.fst b)
+
+theorem sumCongr_right (A1 A2 B1 B2 : Type) (eA : A1 ≃ A2) (eB : B1 ≃ B2) (s : Sum A2 B2) :
+    sumMap1 A1 A2 B1 B2 eA.fst eB.fst (sumMap1 A2 A1 B2 B1 eA.snd.fst eB.snd.fst s) = s := by
+  cases s with
+  | inl a2 => exact congrArg (fun z => (inl z : Sum A2 B2)) (eA.snd.snd.snd a2)
+  | inr b2 => exact congrArg (fun z => (inr z : Sum A2 B2)) (eB.snd.snd.snd b2)
+
+def sumCongrEquiv (A1 A2 B1 B2 : Type) (eA : A1 ≃ A2) (eB : B1 ≃ B2) : Sum A1 B1 ≃ Sum A2 B2 :=
+  (sumMap1 A1 A2 B1 B2 eA.fst eB.fst,
+    (sumMap1 A2 A1 B2 B1 eA.snd.fst eB.snd.fst,
+      (sumCongr_left A1 A2 B1 B2 eA eB, sumCongr_right A1 A2 B1 B2 eA eB)))
+
+theorem prodCongr_left (A1 A2 B1 B2 : Type) (eA : A1 ≃ A2) (eB : B1 ≃ B2) (p : Prod A1 B1) :
+    (eA.snd.fst (eA.fst p.fst), eB.snd.fst (eB.fst p.snd)) = p :=
+  CategoryTheory.prod_eq A1 B1
+    (eA.snd.fst (eA.fst p.fst), eB.snd.fst (eB.fst p.snd))
+    p
+    (eA.snd.snd.fst p.fst)
+    (eB.snd.snd.fst p.snd)
+
+theorem prodCongr_right (A1 A2 B1 B2 : Type) (eA : A1 ≃ A2) (eB : B1 ≃ B2) (q : Prod A2 B2) :
+    (eA.fst (eA.snd.fst q.fst), eB.fst (eB.snd.fst q.snd)) = q :=
+  CategoryTheory.prod_eq A2 B2
+    (eA.fst (eA.snd.fst q.fst), eB.fst (eB.snd.fst q.snd))
+    q
+    (eA.snd.snd.snd q.fst)
+    (eB.snd.snd.snd q.snd)
+
+def prodCongrEquiv (A1 A2 B1 B2 : Type) (eA : A1 ≃ A2) (eB : B1 ≃ B2) : Prod A1 B1 ≃ Prod A2 B2 :=
+  (fun p => (eA.fst p.fst, eB.fst p.snd),
+    (fun q => (eA.snd.fst q.fst, eB.snd.fst q.snd),
+      (prodCongr_left A1 A2 B1 B2 eA eB, prodCongr_right A1 A2 B1 B2 eA eB)))
+
+def sumEmptyLeftTo (B : Type) (s : Sum Empty B) : B :=
+  match s with
+  | inl e => absurdEmpty B e
+  | inr b => b
+
+theorem sumEmptyLeft_left (B : Type) (s : Sum Empty B) :
+    (inr (sumEmptyLeftTo B s) : Sum Empty B) = s := by
+  cases s with
+  | inl e => cases e
+  | inr _ => rfl
+
+def sumEmptyLeftEquiv (B : Type) : Sum Empty B ≃ B :=
+  (sumEmptyLeftTo B, (fun b => inr b, (sumEmptyLeft_left B, fun _ => rfl)))
+
+def sumAssocTo (A B C : Type) (s : Sum (Sum A B) C) : Sum A (Sum B C) := by
+  cases s with
+  | inl ab =>
+    cases ab with
+    | inl a => exact inl a
+    | inr b => exact inr (inl b)
+  | inr c => exact inr (inr c)
+
+def sumAssocFrom (A B C : Type) (t : Sum A (Sum B C)) : Sum (Sum A B) C := by
+  cases t with
+  | inl a => exact inl (inl a)
+  | inr bc =>
+    cases bc with
+    | inl b => exact inl (inr b)
+    | inr c => exact inr c
+
+theorem sumAssoc_left (A B C : Type) (s : Sum (Sum A B) C) :
+    sumAssocFrom A B C (sumAssocTo A B C s) = s := by
+  cases s with
+  | inl ab =>
+    cases ab with
+    | inl _ => rfl
+    | inr _ => rfl
+  | inr _ => rfl
+
+theorem sumAssoc_right (A B C : Type) (t : Sum A (Sum B C)) :
+    sumAssocTo A B C (sumAssocFrom A B C t) = t := by
+  cases t with
+  | inl _ => rfl
+  | inr bc =>
+    cases bc with
+    | inl _ => rfl
+    | inr _ => rfl
+
+def sumAssocEquiv (A B C : Type) : Sum (Sum A B) C ≃ Sum A (Sum B C) :=
+  (sumAssocTo A B C, (sumAssocFrom A B C, (sumAssoc_left A B C, sumAssoc_right A B C)))
+
+/-- **Additive Cardinality (`Sum (FinSum m) (FinSum n) ≃ FinSum (m + n)`)** (`0` axioms). -/
+@[symmetry "2.24", mathlib "Data.Fintype.Sum", vol0 "chapter-33", tag "EN_COMB_Y1_06" "Finite Disjoint Union Cardinality m + n"]
+def finSumAddEquiv (m n : Nat) : Sum (FinSum m) (FinSum n) ≃ FinSum (Nat.add m n) := by
+  induction m with
+  | zero => exact sumEmptyLeftEquiv (FinSum n)
+  | succ k ih =>
+    exact
+      transEquiv
+        (Sum (Sum Unit (FinSum k)) (FinSum n))
+        (Sum Unit (Sum (FinSum k) (FinSum n)))
+        (Sum Unit (FinSum (Nat.add k n)))
+        (sumAssocEquiv Unit (FinSum k) (FinSum n))
+        (sumCongrEquiv Unit Unit (Sum (FinSum k) (FinSum n)) (FinSum (Nat.add k n))
+          (reflEquiv Unit)
+          ih)
+
+def prodEmptyLeftEquiv (B : Type) : Prod Empty B ≃ Empty :=
+  (fun p => p.fst,
+    (fun e => absurdEmpty (Prod Empty B) e,
+      (fun p => absurdEmpty (absurdEmpty (Prod Empty B) p.fst = p) p.fst,
+       fun e => absurdEmpty ((absurdEmpty (Prod Empty B) e).fst = e) e)))
+
+def sumProdRightTo (A1 A2 B : Type) (p : Prod (Sum A1 A2) B) : Sum (Prod A1 B) (Prod A2 B) := by
+  cases p with
+  | pair s b =>
+    cases s with
+    | inl a1 => exact inl (a1, b)
+    | inr a2 => exact inr (a2, b)
+
+def sumProdRightFrom (A1 A2 B : Type) (s : Sum (Prod A1 B) (Prod A2 B)) : Prod (Sum A1 A2) B :=
+  match s with
+  | inl p1 => (inl p1.fst, p1.snd)
+  | inr p2 => (inr p2.fst, p2.snd)
+
+theorem sumProdRight_left (A1 A2 B : Type) (p : Prod (Sum A1 A2) B) :
+    sumProdRightFrom A1 A2 B (sumProdRightTo A1 A2 B p) = p := by
+  cases p with
+  | pair s _ =>
+    cases s with
+    | inl _ => rfl
+    | inr _ => rfl
+
+theorem sumProdRight_right (A1 A2 B : Type) (s : Sum (Prod A1 B) (Prod A2 B)) :
+    sumProdRightTo A1 A2 B (sumProdRightFrom A1 A2 B s) = s := by
+  cases s with
+  | inl p1 =>
+    cases p1 with
+    | pair _ _ => rfl
+  | inr p2 =>
+    cases p2 with
+    | pair _ _ => rfl
+
+def sumProdRightDistribEquiv (A1 A2 B : Type) : Prod (Sum A1 A2) B ≃ Sum (Prod A1 B) (Prod A2 B) :=
+  (sumProdRightTo A1 A2 B,
+    (sumProdRightFrom A1 A2 B, (sumProdRight_left A1 A2 B, sumProdRight_right A1 A2 B)))
+
+theorem prodUnitLeft_left (B : Type) (p : Prod Unit B) : ((), p.snd) = p := by
+  cases p with
+  | pair u _ =>
+    cases u
+    rfl
+
+def prodUnitLeftEquiv (B : Type) : Prod Unit B ≃ B :=
+  (fun p => p.snd, (fun b => ((), b), (prodUnitLeft_left B, fun _ => rfl)))
+
+/-- **Multiplicative Cardinality (`Prod (FinSum m) (FinSum n) ≃ FinSum (m * n)`)** (`0` axioms). -/
+@[symmetry "2.24", mathlib "Data.Fintype.Prod", vol0 "chapter-33", tag "EN_COMB_Y1_07" "Finite Product Cardinality m * n"]
+def finSumMulEquiv (m n : Nat) : Prod (FinSum m) (FinSum n) ≃ FinSum (Nat.mul m n) := by
+  induction m with
+  | zero => exact prodEmptyLeftEquiv (FinSum n)
+  | succ k ih =>
+    exact
+      transEquiv
+        (Prod (Sum Unit (FinSum k)) (FinSum n))
+        (Sum (Prod Unit (FinSum n)) (Prod (FinSum k) (FinSum n)))
+        (FinSum (Nat.mul (Nat.succ k) n))
+        (sumProdRightDistribEquiv Unit (FinSum k) (FinSum n))
+        (transEquiv
+          (Sum (Prod Unit (FinSum n)) (Prod (FinSum k) (FinSum n)))
+          (Sum (FinSum n) (FinSum (Nat.mul k n)))
+          (FinSum (Nat.mul (Nat.succ k) n))
+          (sumCongrEquiv
+            (Prod Unit (FinSum n)) (FinSum n)
+            (Prod (FinSum k) (FinSum n)) (FinSum (Nat.mul k n))
+            (prodUnitLeftEquiv (FinSum n))
+            ih)
+          (finSumAddEquiv n (Nat.mul k n)))
+
+def natPow (b e : Nat) : Nat :=
+  match e with
+  | 0 => 1
+  | Nat.succ k => Nat.mul b (natPow b k)
+
+theorem emptyFun_left (Y : Type) (f : Empty -> Y) : (fun (e : Empty) => absurdEmpty Y e) = f := by
+  ext e
+  cases e
+
+def emptyFunEquivUnit (Y : Type) : (Empty -> Y) ≃ Unit :=
+  (fun _ => (),
+    (fun _ e => absurdEmpty Y e,
+      (emptyFun_left Y, fun u => Eq.symm (unit_eq_tt u))))
+
+def sumUnitFunFrom (X Y : Type) (p : Prod Y (X -> Y)) (s : Sum Unit X) : Y :=
+  match s with
+  | inl _ => p.fst
+  | inr x => p.snd x
+
+theorem sumUnitFun_left (X Y : Type) (f : Sum Unit X -> Y) :
+    sumUnitFunFrom X Y (f (inl ()), fun x => f (inr x)) = f := by
+  ext s
+  cases s with
+  | inl u =>
+    cases u
+    rfl
+  | inr _ => rfl
+
+theorem sumUnitFun_right (X Y : Type) (p : Prod Y (X -> Y)) :
+    (sumUnitFunFrom X Y p (inl ()), fun x => sumUnitFunFrom X Y p (inr x)) = p := by
+  cases p with
+  | pair _ _ => rfl
+
+def sumUnitFunEquivProd (X Y : Type) : (Sum Unit X -> Y) ≃ Prod Y (X -> Y) :=
+  (fun f => (f (inl ()), fun x => f (inr x)),
+    (sumUnitFunFrom X Y, (sumUnitFun_left X Y, sumUnitFun_right X Y)))
+
+/-- **Exponential Cardinality (`(FinSum m -> FinSum n) ≃ FinSum (n ^ m)`)** (`0` axioms). -/
+@[symmetry "2.24", mathlib "Data.Fintype.Pi", vol0 "chapter-33", tag "EN_COMB_Y1_08" "Finite Function Space Cardinality n ^ m"]
+def finSumFunEquiv (m n : Nat) : (FinSum m -> FinSum n) ≃ FinSum (natPow n m) := by
+  induction m with
+  | zero =>
+    exact
+      transEquiv (Empty -> FinSum n) Unit (FinSum 1)
+        (emptyFunEquivUnit (FinSum n))
+        unitEquivFinSum1
+  | succ k ih =>
+    exact
+      transEquiv
+        (Sum Unit (FinSum k) -> FinSum n)
+        (Prod (FinSum n) (FinSum k -> FinSum n))
+        (FinSum (Nat.mul n (natPow n k)))
+        (sumUnitFunEquivProd (FinSum k) (FinSum n))
+        (transEquiv
+          (Prod (FinSum n) (FinSum k -> FinSum n))
+          (Prod (FinSum n) (FinSum (natPow n k)))
+          (FinSum (Nat.mul n (natPow n k)))
+          (prodCongrEquiv
+            (FinSum n) (FinSum n)
+            (FinSum k -> FinSum n) (FinSum (natPow n k))
+            (reflEquiv (FinSum n))
+            ih)
+          (finSumMulEquiv n (natPow n k)))
+
+/-- Finite sum of `Nat`-valued weights over `FinSum n`. -/
+def finSumNat (n : Nat) : (FinSum n -> Nat) -> Nat := by
+  induction n with
+  | zero =>
+    intro _
+    exact 0
+  | succ k ih =>
+    intro w
+    exact Nat.add (w (inl ())) (ih (fun x => w (inr x)))
+
+def sigmaEmptyEquiv (F : Empty -> Type) : (Sigma (e : Empty), F e) ≃ Empty :=
+  (fun s => s.fst,
+    (fun e => absurdEmpty (Sigma (x : Empty), F x) e,
+      (fun s => absurdEmpty (absurdEmpty (Sigma (x : Empty), F x) s.fst = s) s.fst,
+       fun e => absurdEmpty ((absurdEmpty (Sigma (x : Empty), F x) e).fst = e) e)))
+
+def sigmaSumUnitHelper (A : Type) (F : Sum Unit A -> Type) (s : Sum Unit A) :
+    F s -> Sum (F (inl ())) (Sigma (a : A), F (inr a)) := by
+  cases s with
+  | inl u =>
+    cases u
+    intro y
+    left
+    exact y
+  | inr a0 =>
+    intro y
+    right
+    exact (a0, y)
+
+def sigmaSumUnitTo (A : Type) (F : Sum Unit A -> Type) (p : Sigma (s : Sum Unit A), F s) :
+    Sum (F (inl ())) (Sigma (a : A), F (inr a)) :=
+  sigmaSumUnitHelper A F p.fst p.snd
+
+def sigmaSumUnitFrom (A : Type) (F : Sum Unit A -> Type)
+    (q : Sum (F (inl ())) (Sigma (a : A), F (inr a))) : Sigma (s : Sum Unit A), F s := by
+  cases q with
+  | inl y0 => exact (inl (), y0)
+  | inr pa => exact (inr pa.fst, pa.snd)
+
+theorem sigmaSumUnit_leftAux (A : Type) (F : Sum Unit A -> Type) (s : Sum Unit A) :
+    forall (y : F s), sigmaSumUnitFrom A F (sigmaSumUnitHelper A F s y) = (s, y) := by
+  cases s with
+  | inl u =>
+    cases u
+    intro y
+    rfl
+  | inr _ =>
+    intro y
+    rfl
+
+theorem sigmaSumUnit_left (A : Type) (F : Sum Unit A -> Type) (p : Sigma (s : Sum Unit A), F s) :
+    sigmaSumUnitFrom A F (sigmaSumUnitTo A F p) = p :=
+  sigmaSumUnit_leftAux A F p.fst p.snd
+
+theorem sigmaSumUnit_right (A : Type) (F : Sum Unit A -> Type)
+    (q : Sum (F (inl ())) (Sigma (a : A), F (inr a))) :
+    sigmaSumUnitTo A F (sigmaSumUnitFrom A F q) = q := by
+  cases q with
+  | inl _ => rfl
+  | inr pa =>
+    cases pa with
+    | pair _ _ => rfl
+
+def sigmaSumUnitEquiv (A : Type) (F : Sum Unit A -> Type) :
+    (Sigma (s : Sum Unit A), F s) ≃ Sum (F (inl ())) (Sigma (a : A), F (inr a)) :=
+  (sigmaSumUnitTo A F,
+    (sigmaSumUnitFrom A F, (sigmaSumUnit_left A F, sigmaSumUnit_right A F)))
+
+/-- **Dependent Sigma Cardinality (`(Σ i : FinSum n, FinSum (w i)) ≃ FinSum (∑_i w i)`)** (`0` axioms). -/
+@[symmetry "2.24", mathlib "Data.Fintype.Sigma", vol0 "chapter-33", tag "EN_COMB_Y1_09" "Dependent Sigma Finite Cardinality Formula"]
+def finSumSigmaEquiv (n : Nat) :
+    forall (w : FinSum n -> Nat),
+      (Sigma (i : FinSum n), FinSum (w i)) ≃ FinSum (finSumNat n w) := by
+  induction n with
+  | zero =>
+    intro w
+    exact sigmaEmptyEquiv (fun i => FinSum (w i))
+  | succ k ih =>
+    intro w
+    exact
+      transEquiv
+        (Sigma (i : Sum Unit (FinSum k)), FinSum (w i))
+        (Sum (FinSum (w (inl ()))) (Sigma (j : FinSum k), FinSum (w (inr j))))
+        (FinSum (Nat.add (w (inl ())) (finSumNat k (fun j => w (inr j)))))
+        (sigmaSumUnitEquiv (FinSum k) (fun i => FinSum (w i)))
+        (transEquiv
+          (Sum (FinSum (w (inl ()))) (Sigma (j : FinSum k), FinSum (w (inr j))))
+          (Sum (FinSum (w (inl ()))) (FinSum (finSumNat k (fun j => w (inr j)))))
+          (FinSum (Nat.add (w (inl ())) (finSumNat k (fun j => w (inr j)))))
+          (sumCongrEquiv
+            (FinSum (w (inl ()))) (FinSum (w (inl ())))
+            (Sigma (j : FinSum k), FinSum (w (inr j))) (FinSum (finSumNat k (fun j => w (inr j))))
+            (reflEquiv (FinSum (w (inl ()))))
+            (ih (fun j => w (inr j))))
+          (finSumAddEquiv (w (inl ())) (finSumNat k (fun j => w (inr j)))))
+
+/-- Lift binary cardinalities directly to `Fintype1` (`Sum`, `Prod`, `Arrow`). -/
+def fintypeSum (A B : Type) (hA : Fintype1 A) (hB : Fintype1 B) : Fintype1 (Sum A B) :=
+  (Nat.add hA.fst hB.fst,
+    transEquiv (Sum A B) (Sum (FinSum hA.fst) (FinSum hB.fst)) (Fin (Nat.add hA.fst hB.fst))
+      (sumCongrEquiv A (FinSum hA.fst) B (FinSum hB.fst)
+        (transEquiv A (Fin hA.fst) (FinSum hA.fst) hA.snd (finEquivFinSum hA.fst))
+        (transEquiv B (Fin hB.fst) (FinSum hB.fst) hB.snd (finEquivFinSum hB.fst)))
+      (transEquiv (Sum (FinSum hA.fst) (FinSum hB.fst)) (FinSum (Nat.add hA.fst hB.fst)) (Fin (Nat.add hA.fst hB.fst))
+        (finSumAddEquiv hA.fst hB.fst)
+        (symmEquiv (Fin (Nat.add hA.fst hB.fst)) (FinSum (Nat.add hA.fst hB.fst))
+          (finEquivFinSum (Nat.add hA.fst hB.fst)))))
+
+def fintypeProd (A B : Type) (hA : Fintype1 A) (hB : Fintype1 B) : Fintype1 (Prod A B) :=
+  (Nat.mul hA.fst hB.fst,
+    transEquiv (Prod A B) (Prod (FinSum hA.fst) (FinSum hB.fst)) (Fin (Nat.mul hA.fst hB.fst))
+      (prodCongrEquiv A (FinSum hA.fst) B (FinSum hB.fst)
+        (transEquiv A (Fin hA.fst) (FinSum hA.fst) hA.snd (finEquivFinSum hA.fst))
+        (transEquiv B (Fin hB.fst) (FinSum hB.fst) hB.snd (finEquivFinSum hB.fst)))
+      (transEquiv (Prod (FinSum hA.fst) (FinSum hB.fst)) (FinSum (Nat.mul hA.fst hB.fst)) (Fin (Nat.mul hA.fst hB.fst))
+        (finSumMulEquiv hA.fst hB.fst)
+        (symmEquiv (Fin (Nat.mul hA.fst hB.fst)) (FinSum (Nat.mul hA.fst hB.fst))
+          (finEquivFinSum (Nat.mul hA.fst hB.fst)))))
+
+theorem arrowCongr_left (A1 A2 B1 B2 : Type) (eA : A1 ≃ A2) (eB : B1 ≃ B2) (f : A1 -> B1) :
+    (fun (a1 : A1) => eB.snd.fst (eB.fst (f (eA.snd.fst (eA.fst a1))))) = f := by
+  ext a1
+  calc
+    eB.snd.fst (eB.fst (f (eA.snd.fst (eA.fst a1))))
+      = f (eA.snd.fst (eA.fst a1)) := eB.snd.snd.fst (f (eA.snd.fst (eA.fst a1)))
+    _ = f a1 := congrArg f (eA.snd.snd.fst a1)
+
+theorem arrowCongr_right (A1 A2 B1 B2 : Type) (eA : A1 ≃ A2) (eB : B1 ≃ B2) (g : A2 -> B2) :
+    (fun (a2 : A2) => eB.fst (eB.snd.fst (g (eA.fst (eA.snd.fst a2))))) = g := by
+  ext a2
+  calc
+    eB.fst (eB.snd.fst (g (eA.fst (eA.snd.fst a2))))
+      = g (eA.fst (eA.snd.fst a2)) := eB.snd.snd.snd (g (eA.fst (eA.snd.fst a2)))
+    _ = g a2 := congrArg g (eA.snd.snd.snd a2)
+
+def arrowCongrEquiv (A1 A2 B1 B2 : Type) (eA : A1 ≃ A2) (eB : B1 ≃ B2) : (A1 -> B1) ≃ (A2 -> B2) :=
+  (fun f a2 => eB.fst (f (eA.snd.fst a2)),
+    (fun g a1 => eB.snd.fst (g (eA.fst a1)),
+      (arrowCongr_left A1 A2 B1 B2 eA eB, arrowCongr_right A1 A2 B1 B2 eA eB)))
+
+def fintypeArrow (A B : Type) (hA : Fintype1 A) (hB : Fintype1 B) : Fintype1 (A -> B) :=
+  (natPow hB.fst hA.fst,
+    transEquiv (A -> B) (FinSum hA.fst -> FinSum hB.fst) (Fin (natPow hB.fst hA.fst))
+      (arrowCongrEquiv A (FinSum hA.fst) B (FinSum hB.fst)
+        (transEquiv A (Fin hA.fst) (FinSum hA.fst) hA.snd (finEquivFinSum hA.fst))
+        (transEquiv B (Fin hB.fst) (FinSum hB.fst) hB.snd (finEquivFinSum hB.fst)))
+      (transEquiv (FinSum hA.fst -> FinSum hB.fst) (FinSum (natPow hB.fst hA.fst)) (Fin (natPow hB.fst hA.fst))
+        (finSumFunEquiv hA.fst hB.fst)
+        (symmEquiv (Fin (natPow hB.fst hA.fst)) (FinSum (natPow hB.fst hA.fst))
+          (finEquivFinSum (natPow hB.fst hA.fst)))))
+
+/-- Count elements of `FinSum n` satisfying a boolean predicate `p`. -/
+def countPred (n : Nat) (p : FinSum n -> Bool) : Nat :=
+  finSumNat n (fun x => if p x then 1 else 0)
+
+theorem countPred_step_helper
+    (k : Nat)
+    (b0 : Bool)
+    (c1 c2 : Nat)
+    (hRec : Nat.add c1 c2 = k) :
+    Nat.add
+      (Nat.add (if b0 then 1 else 0) c1)
+      (Nat.add (if Bool.not b0 then 1 else 0) c2) =
+    Nat.succ k := by
+  cases b0 with
+  | false =>
+    calc
+      Nat.add c1 (Nat.succ c2) = Nat.succ (Nat.add c1 c2) := Nat.add_succ c1 c2
+      _ = Nat.succ k := congrArg Nat.succ hRec
+  | true =>
+    exact congrArg Nat.succ hRec
+
+theorem countPred_complement_sum (n : Nat) (p : FinSum n -> Bool) :
+    Nat.add (countPred n p) (countPred n (fun x => Bool.not (p x))) = n := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    exact
+      countPred_step_helper k (p (inl ()))
+        (countPred k (fun x => p (inr x)))
+        (countPred k (fun x => Bool.not (p (inr x))))
+        (ih (fun x => p (inr x)))
+
+theorem bool_eq_isProp (a b : Bool) : IsProp (a = b) :=
+  CategoryTheory.bool_eq_isSet a b
+
+def boolPartitionAux (A : Type) (p : A -> Bool) (a : A) (b : Bool) :
+    p a = b -> Sum (Subtype (fun (x : A) => p x = true)) (Subtype (fun (x : A) => p x = false)) := by
+  cases b with
+  | false =>
+    intro h
+    right
+    exact (a, h)
+  | true =>
+    intro h
+    left
+    exact (a, h)
+
+def boolPartitionTo (A : Type) (p : A -> Bool) (a : A) :
+    Sum (Subtype (fun (x : A) => p x = true)) (Subtype (fun (x : A) => p x = false)) :=
+  boolPartitionAux A p a (p a) rfl
+
+def boolPartitionFrom (A : Type) (p : A -> Bool)
+    (s : Sum (Subtype (fun (x : A) => p x = true)) (Subtype (fun (x : A) => p x = false))) : A :=
+  match s with
+  | inl u => u.fst
+  | inr v => v.fst
+
+theorem boolPartitionAux_fst (A : Type) (p : A -> Bool) (a : A) (b : Bool) (hb : p a = b) :
+    boolPartitionFrom A p (boolPartitionAux A p a b hb) = a := by
+  cases b with
+  | false => rfl
+  | true => rfl
+
+theorem boolPartition_left (A : Type) (p : A -> Bool) (a : A) :
+    boolPartitionFrom A p (boolPartitionTo A p a) = a :=
+  boolPartitionAux_fst A p a (p a) rfl
+
+theorem boolPartitionAux_true
+    (A : Type)
+    (p : A -> Bool)
+    (a : A)
+    (b : Bool)
+    (hb : p a = b)
+    (ha : p a = true) :
+    boolPartitionAux A p a b hb =
+      @Sum.inl
+        (Subtype (fun (x : A) => p x = true))
+        (Subtype (fun (x : A) => p x = false))
+        ((a, ha) : Subtype (fun (x : A) => p x = true)) := by
+  cases b with
+  | false =>
+    have hAbs : false = true :=
+      calc
+        false = p a := Eq.symm hb
+        _ = true := ha
+    contradiction
+  | true =>
+    exact
+      congrArg
+        (@Sum.inl (Subtype (fun (x : A) => p x = true)) (Subtype (fun (x : A) => p x = false)))
+        (@Subtype.ext A (fun x => p x = true) (fun x => bool_eq_isProp (p x) true)
+          ((a, hb) : Subtype (fun (x : A) => p x = true))
+          ((a, ha) : Subtype (fun (x : A) => p x = true))
+          rfl)
+
+theorem boolPartitionAux_false
+    (A : Type)
+    (p : A -> Bool)
+    (a : A)
+    (b : Bool)
+    (hb : p a = b)
+    (ha : p a = false) :
+    boolPartitionAux A p a b hb =
+      @Sum.inr
+        (Subtype (fun (x : A) => p x = true))
+        (Subtype (fun (x : A) => p x = false))
+        ((a, ha) : Subtype (fun (x : A) => p x = false)) := by
+  cases b with
+  | false =>
+    exact
+      congrArg
+        (@Sum.inr (Subtype (fun (x : A) => p x = true)) (Subtype (fun (x : A) => p x = false)))
+        (@Subtype.ext A (fun x => p x = false) (fun x => bool_eq_isProp (p x) false)
+          ((a, hb) : Subtype (fun (x : A) => p x = false))
+          ((a, ha) : Subtype (fun (x : A) => p x = false))
+          rfl)
+  | true =>
+    have hAbs : true = false :=
+      calc
+        true = p a := Eq.symm hb
+        _ = false := ha
+    contradiction
+
+theorem boolPartition_right
+    (A : Type)
+    (p : A -> Bool)
+    (s : Sum (Subtype (fun (x : A) => p x = true)) (Subtype (fun (x : A) => p x = false))) :
+    boolPartitionTo A p (boolPartitionFrom A p s) = s := by
+  cases s with
+  | inl u =>
+    cases u with
+    | pair a ha =>
+      exact boolPartitionAux_true A p a (p a) rfl ha
+  | inr v =>
+    cases v with
+    | pair a ha =>
+      exact boolPartitionAux_false A p a (p a) rfl ha
+
+/-- **Decidable Predicate Partition Equivalence**: `A ≃ {x | p x = true} + {x | p x = false}`. -/
+@[symmetry "2.24", mathlib "Data.Fintype.Subtype", vol0 "chapter-33", tag "EN_COMB_Y1_10" "Decidable Predicate Partition and Subtype Cardinality"]
+def boolPartitionEquiv (A : Type) (p : A -> Bool) :
+    A ≃ Sum (Subtype (fun (x : A) => p x = true)) (Subtype (fun (x : A) => p x = false)) :=
+  (boolPartitionTo A p, (boolPartitionFrom A p, (boolPartition_left A p, boolPartition_right A p)))
+
+def finSum1ToTrueEq (s : FinSum 1) : true = true :=
+  match s with
+  | inl _ => rfl
+  | inr e => absurdEmpty (true = true) e
+
+theorem boolEqTrue_right (s : FinSum 1) : (inl () : FinSum 1) = s := by
+  cases s with
+  | inl u =>
+    cases u
+    rfl
+  | inr e => cases e
+
+def boolEqTrueFiberEquiv (b : Bool) : (b = true) ≃ FinSum (if b then 1 else 0) := by
+  cases b with
+  | false =>
+    exact
+      (fun h => Bool.false_ne_true h,
+        (fun e => absurdEmpty (false = true) e,
+          (fun h => absurdEmpty (absurdEmpty (false = true) (Bool.false_ne_true h) = h) (Bool.false_ne_true h),
+           fun e => absurdEmpty (Bool.false_ne_true (absurdEmpty (false = true) e) = e) e)))
+  | true =>
+    exact
+      (fun _ => inl (),
+        (finSum1ToTrueEq,
+          (fun h => bool_eq_isProp true true (finSum1ToTrueEq (inl ())) h,
+           boolEqTrue_right)))
+
+theorem sigmaFiberCongr_left
+    (A : Type)
+    (P Q : A -> Type)
+    (eF : forall (a : A), P a ≃ Q a)
+    (s : Sigma (a : A), P a) :
+    ((s.fst, (eF s.fst).snd.fst ((eF s.fst).fst s.snd)) : Sigma (a : A), P a) = s := by
+  cases s with
+  | pair a pa =>
+    exact congrArg (fun z => ((a, z) : Sigma (x : A), P x)) ((eF a).snd.snd.fst pa)
+
+theorem sigmaFiberCongr_right
+    (A : Type)
+    (P Q : A -> Type)
+    (eF : forall (a : A), P a ≃ Q a)
+    (t : Sigma (a : A), Q a) :
+    ((t.fst, (eF t.fst).fst ((eF t.fst).snd.fst t.snd)) : Sigma (a : A), Q a) = t := by
+  cases t with
+  | pair a qa =>
+    exact congrArg (fun z => ((a, z) : Sigma (x : A), Q x)) ((eF a).snd.snd.snd qa)
+
+def sigmaFiberCongrEquiv
+    (A : Type)
+    (P Q : A -> Type)
+    (eF : forall (a : A), P a ≃ Q a) :
+    (Sigma (a : A), P a) ≃ (Sigma (a : A), Q a) :=
+  (fun s => (s.fst, (eF s.fst).fst s.snd),
+    (fun t => (t.fst, (eF t.fst).snd.fst t.snd),
+      (sigmaFiberCongr_left A P Q eF, sigmaFiberCongr_right A P Q eF)))
+
+/-- Exact enumeration of a decidable subtype `{x : FinSum n | p x = true} ≃ FinSum (countPred n p)`. -/
+def filterSubtypeEquivFinSum (n : Nat) (p : FinSum n -> Bool) :
+    Subtype (fun (x : FinSum n) => p x = true) ≃ FinSum (countPred n p) :=
+  transEquiv
+    (Sigma (x : FinSum n), p x = true)
+    (Sigma (x : FinSum n), FinSum (if p x then 1 else 0))
+    (FinSum (countPred n p))
+    (sigmaFiberCongrEquiv (FinSum n) (fun x => p x = true) (fun x => FinSum (if p x then 1 else 0))
+      (fun x => boolEqTrueFiberEquiv (p x)))
+    (finSumSigmaEquiv n (fun x => if p x then 1 else 0))
+
+-- ============================================================================
+-- 4. Factorials `n!`, Pascal Binomial Coefficients `C(n, k)`, & `∑_{k=0}^n C(n, k) = 2^n`
+-- ============================================================================
+
+@[symmetry "3.7", mathlib "Data.Nat.Factorial.Basic", vol0 "chapter-33", tag "EN_COMB_Y1_11" "Factorial Function n!"]
+def factorial (n : Nat) : Nat :=
+  match n with
+  | 0 => 1
+  | Nat.succ k => Nat.mul (Nat.succ k) (factorial k)
+
+theorem factorial_zero : factorial 0 = 1 := rfl
+theorem factorial_five : factorial 5 = 120 := rfl
+
+@[symmetry "2.24", mathlib "Data.Nat.Choose.Basic", vol0 "chapter-33", tag "EN_COMB_Y1_12" "Pascal Binomial Coefficients C(n, k)"]
+def choose (n k : Nat) : Nat := by
+  induction n generalizing k with
+  | zero =>
+    cases k with
+    | zero => exact 1
+    | succ _ => exact 0
+  | succ n0 ih =>
+    cases k with
+    | zero => exact 1
+    | succ k0 => exact Nat.add (ih k0) (ih (Nat.succ k0))
+
+theorem choose_zero_right (n : Nat) : choose n 0 = 1 := by
+  cases n with
+  | zero => rfl
+  | succ _ => rfl
+
+theorem pascal_identity (n k : Nat) :
+    choose (Nat.succ n) (Nat.succ k) = Nat.add (choose n k) (choose n (Nat.succ k)) :=
+  rfl
+
+theorem choose_gt_zero (n k : Nat) (hLt : Nat.ltProp n k) : choose n k = 0 := by
+  induction n generalizing k with
+  | zero =>
+    cases k with
+    | zero => cases hLt
+    | succ _ => rfl
+  | succ n0 ih =>
+    cases k with
+    | zero => cases hLt
+    | succ k0 =>
+      have h1 : choose n0 k0 = 0 := ih k0 hLt
+      have h2 : choose n0 (Nat.succ k0) = 0 :=
+        ih (Nat.succ k0) (@Nat.le_step (Nat.succ n0) k0 hLt)
+      calc
+        Nat.add (choose n0 k0) (choose n0 (Nat.succ k0))
+          = Nat.add 0 (choose n0 (Nat.succ k0)) :=
+              congrArg (fun z => Nat.add z (choose n0 (Nat.succ k0))) h1
+        _ = choose n0 (Nat.succ k0) := rfl
+        _ = 0 := h2
+
+theorem choose_succ_self_zero (n : Nat) : choose n (Nat.succ n) = 0 :=
+  choose_gt_zero n (Nat.succ n) (Nat.le_refl (Nat.succ n))
+
+theorem choose_self (n : Nat) : choose n n = 1 := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    calc
+      Nat.add (choose k k) (choose k (Nat.succ k))
+        = Nat.add 1 (choose k (Nat.succ k)) :=
+            congrArg (fun z => Nat.add z (choose k (Nat.succ k))) ih
+      _ = Nat.add 1 0 := congrArg (Nat.add 1) (choose_succ_self_zero k)
+      _ = 1 := rfl
+
+def sumUpTo (m : Nat) : (Nat -> Nat) -> Nat := by
+  induction m with
+  | zero =>
+    intro f
+    exact f 0
+  | succ m0 ih =>
+    intro f
+    exact Nat.add (f 0) (ih (fun k => f (Nat.succ k)))
+
+theorem nat_interchange (a b c d : Nat) :
+    Nat.add (Nat.add a b) (Nat.add c d) = Nat.add (Nat.add a c) (Nat.add b d) :=
+  calc
+    Nat.add (Nat.add a b) (Nat.add c d)
+      = Nat.add a (Nat.add b (Nat.add c d)) := Nat.add_assoc a b (Nat.add c d)
+    _ = Nat.add a (Nat.add (Nat.add b c) d) := congrArg (Nat.add a) (Eq.symm (Nat.add_assoc b c d))
+    _ = Nat.add a (Nat.add (Nat.add c b) d) :=
+          congrArg (fun z => Nat.add a (Nat.add z d)) (Nat.add_comm b c)
+    _ = Nat.add a (Nat.add c (Nat.add b d)) := congrArg (Nat.add a) (Nat.add_assoc c b d)
+    _ = Nat.add (Nat.add a c) (Nat.add b d) := Eq.symm (Nat.add_assoc a c (Nat.add b d))
+
+theorem nat_swap_first_two (x y z : Nat) :
+    Nat.add x (Nat.add y z) = Nat.add y (Nat.add x z) :=
+  calc
+    Nat.add x (Nat.add y z) = Nat.add (Nat.add x y) z := Eq.symm (Nat.add_assoc x y z)
+    _ = Nat.add (Nat.add y x) z := congrArg (fun w => Nat.add w z) (Nat.add_comm x y)
+    _ = Nat.add y (Nat.add x z) := Nat.add_assoc y x z
+
+theorem sumUpTo_add (m : Nat) (f g : Nat -> Nat) :
+    sumUpTo m (fun k => Nat.add (f k) (g k)) = Nat.add (sumUpTo m f) (sumUpTo m g) := by
+  induction m generalizing f g with
+  | zero => rfl
+  | succ m0 ih =>
+    calc
+      Nat.add (Nat.add (f 0) (g 0)) (sumUpTo m0 (fun k => Nat.add (f (Nat.succ k)) (g (Nat.succ k))))
+        = Nat.add (Nat.add (f 0) (g 0)) (Nat.add (sumUpTo m0 (fun k => f (Nat.succ k))) (sumUpTo m0 (fun k => g (Nat.succ k)))) :=
+            congrArg (Nat.add (Nat.add (f 0) (g 0))) (ih (fun k => f (Nat.succ k)) (fun k => g (Nat.succ k)))
+      _ = Nat.add (Nat.add (f 0) (sumUpTo m0 (fun k => f (Nat.succ k)))) (Nat.add (g 0) (sumUpTo m0 (fun k => g (Nat.succ k)))) :=
+            nat_interchange (f 0) (g 0) (sumUpTo m0 (fun k => f (Nat.succ k))) (sumUpTo m0 (fun k => g (Nat.succ k)))
+
+theorem sumUpTo_shift_zero (m : Nat) (g : Nat -> Nat) (hLast : g (Nat.succ m) = 0) :
+    Nat.add (g 0) (sumUpTo m (fun k => g (Nat.succ k))) = sumUpTo m g := by
+  induction m generalizing g with
+  | zero =>
+    calc
+      Nat.add (g 0) (g 1) = Nat.add (g 0) 0 := congrArg (Nat.add (g 0)) hLast
+      _ = g 0 := Nat.add_zero (g 0)
+  | succ m0 ih =>
+    exact congrArg (Nat.add (g 0)) (ih (fun k => g (Nat.succ k)) hLast)
+
+def binomialRowSum (n : Nat) : Nat :=
+  sumUpTo n (choose n)
+
+theorem mul_two_eq_add_self (x : Nat) : Nat.mul 2 x = Nat.add x x :=
+  congrArg (Nat.add x) (Nat.add_zero x)
+
+/-- **Binomial Theorem at `(1 + 1)^n` (`∑_{k=0}^n C(n, k) = 2^n`)** (`0` axioms). -/
+@[symmetry "2.24", mathlib "Data.Nat.Choose.Sum", vol0 "chapter-33", tag "EN_COMB_Y1_13" "Binomial Row Sum Identity sum C(n,k) = 2^n"]
+theorem binomial_sum_eq_pow2 (n : Nat) : binomialRowSum n = natPow 2 n := by
+  induction n with
+  | zero => rfl
+  | succ m ih =>
+    have hSplit :
+        sumUpTo m (fun k => Nat.add (choose m k) (choose m (Nat.succ k))) =
+          Nat.add (sumUpTo m (choose m)) (sumUpTo m (fun k => choose m (Nat.succ k))) :=
+      sumUpTo_add m (choose m) (fun k => choose m (Nat.succ k))
+    have hShift :
+        Nat.add 1 (sumUpTo m (fun k => choose m (Nat.succ k))) = sumUpTo m (choose m) :=
+      calc
+        Nat.add 1 (sumUpTo m (fun k => choose m (Nat.succ k)))
+          = Nat.add (choose m 0) (sumUpTo m (fun k => choose m (Nat.succ k))) :=
+              congrArg (fun z => Nat.add z (sumUpTo m (fun k => choose m (Nat.succ k))))
+                (Eq.symm (choose_zero_right m))
+        _ = sumUpTo m (choose m) :=
+              sumUpTo_shift_zero m (choose m) (choose_succ_self_zero m)
+    calc
+      Nat.add 1 (sumUpTo m (fun k => Nat.add (choose m k) (choose m (Nat.succ k))))
+        = Nat.add 1 (Nat.add (sumUpTo m (choose m)) (sumUpTo m (fun k => choose m (Nat.succ k)))) :=
+            congrArg (Nat.add 1) hSplit
+      _ = Nat.add (sumUpTo m (choose m)) (Nat.add 1 (sumUpTo m (fun k => choose m (Nat.succ k)))) :=
+            nat_swap_first_two 1 (sumUpTo m (choose m)) (sumUpTo m (fun k => choose m (Nat.succ k)))
+      _ = Nat.add (sumUpTo m (choose m)) (sumUpTo m (choose m)) :=
+            congrArg (Nat.add (sumUpTo m (choose m))) hShift
+      _ = Nat.add (natPow 2 m) (sumUpTo m (choose m)) :=
+            congrArg (fun z => Nat.add z (sumUpTo m (choose m))) ih
+      _ = Nat.add (natPow 2 m) (natPow 2 m) :=
+            congrArg (Nat.add (natPow 2 m)) ih
+      _ = Nat.mul 2 (natPow 2 m) := Eq.symm (mul_two_eq_add_self (natPow 2 m))
+
+-- ============================================================================
+-- 5. Commutative-Monoid Big Operators (`CommMonoid1`, `finFold`), Additivity,
+--    Fubini Double-Sum Swap, & Bijection Reindexing Invariance (`0` Axioms)
+-- ============================================================================
+
+@[mathlib "Algebra.BigOperators.Group.Finset.Basic", vol0 "chapter-33", tag "EN_COMB_Y1_14" "Commutative Monoid BigOperator Fold and Fubini Swap"]
+structure CommMonoid1 (M : Type) where
+  zeroM : M
+  opM : M -> M -> M
+  opAssoc : forall (a b c : M), opM (opM a b) c = opM a (opM b c)
+  zeroLeft : forall (a : M), opM zeroM a = a
+  zeroRight : forall (a : M), opM a zeroM = a
+  opComm : forall (a b : M), opM a b = opM b a
+
+def natAddCommMonoid : CommMonoid1 Nat :=
+  @CommMonoid1.mk Nat 0 Nat.add Nat.add_assoc Nat.zero_add Nat.add_zero Nat.add_comm
+
+def finFold (M : Type) (cm : CommMonoid1 M) (n : Nat) : (FinSum n -> M) -> M := by
+  induction n with
+  | zero =>
+    intro _
+    exact @CommMonoid1.zeroM M cm
+  | succ k ih =>
+    intro f
+    exact @CommMonoid1.opM M cm (f (inl ())) (ih (fun x => f (inr x)))
+
+theorem finFold_congr
+    (M : Type)
+    (cm : CommMonoid1 M)
+    (n : Nat)
+    (f g : FinSum n -> M)
+    (hfg : forall (i : FinSum n), f i = g i) :
+    finFold M cm n f = finFold M cm n g := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    calc
+      @CommMonoid1.opM M cm (f (inl ())) (finFold M cm k (fun x => f (inr x)))
+        = @CommMonoid1.opM M cm (g (inl ())) (finFold M cm k (fun x => f (inr x))) :=
+            congrArg (fun z => @CommMonoid1.opM M cm z (finFold M cm k (fun x => f (inr x)))) (hfg (inl ()))
+      _ = @CommMonoid1.opM M cm (g (inl ())) (finFold M cm k (fun x => g (inr x))) :=
+            congrArg (@CommMonoid1.opM M cm (g (inl ()))) (ih (fun x => f (inr x)) (fun x => g (inr x)) (fun x => hfg (inr x)))
+
+theorem finFold_zero_const (M : Type) (cm : CommMonoid1 M) (n : Nat) :
+    finFold M cm n (fun _ => @CommMonoid1.zeroM M cm) = @CommMonoid1.zeroM M cm := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    calc
+      @CommMonoid1.opM M cm (@CommMonoid1.zeroM M cm) (finFold M cm k (fun _ => @CommMonoid1.zeroM M cm))
+        = finFold M cm k (fun _ => @CommMonoid1.zeroM M cm) :=
+            @CommMonoid1.zeroLeft M cm (finFold M cm k (fun _ => @CommMonoid1.zeroM M cm))
+      _ = @CommMonoid1.zeroM M cm := ih
+
+theorem cm_interchange (M : Type) (cm : CommMonoid1 M) (a b c d : M) :
+    @CommMonoid1.opM M cm (@CommMonoid1.opM M cm a b) (@CommMonoid1.opM M cm c d) =
+    @CommMonoid1.opM M cm (@CommMonoid1.opM M cm a c) (@CommMonoid1.opM M cm b d) :=
+  calc
+    @CommMonoid1.opM M cm (@CommMonoid1.opM M cm a b) (@CommMonoid1.opM M cm c d)
+      = @CommMonoid1.opM M cm a (@CommMonoid1.opM M cm b (@CommMonoid1.opM M cm c d)) :=
+          @CommMonoid1.opAssoc M cm a b (@CommMonoid1.opM M cm c d)
+    _ = @CommMonoid1.opM M cm a (@CommMonoid1.opM M cm (@CommMonoid1.opM M cm b c) d) :=
+          congrArg (@CommMonoid1.opM M cm a) (Eq.symm (@CommMonoid1.opAssoc M cm b c d))
+    _ = @CommMonoid1.opM M cm a (@CommMonoid1.opM M cm (@CommMonoid1.opM M cm c b) d) :=
+          congrArg (fun z => @CommMonoid1.opM M cm a (@CommMonoid1.opM M cm z d))
+            (@CommMonoid1.opComm M cm b c)
+    _ = @CommMonoid1.opM M cm a (@CommMonoid1.opM M cm c (@CommMonoid1.opM M cm b d)) :=
+          congrArg (@CommMonoid1.opM M cm a) (@CommMonoid1.opAssoc M cm c b d)
+    _ = @CommMonoid1.opM M cm (@CommMonoid1.opM M cm a c) (@CommMonoid1.opM M cm b d) :=
+          Eq.symm (@CommMonoid1.opAssoc M cm a c (@CommMonoid1.opM M cm b d))
+
+theorem finFold_op (M : Type) (cm : CommMonoid1 M) (n : Nat) (f g : FinSum n -> M) :
+    finFold M cm n (fun i => @CommMonoid1.opM M cm (f i) (g i)) =
+    @CommMonoid1.opM M cm (finFold M cm n f) (finFold M cm n g) := by
+  induction n with
+  | zero =>
+    exact Eq.symm (@CommMonoid1.zeroLeft M cm (@CommMonoid1.zeroM M cm))
+  | succ k ih =>
+    calc
+      @CommMonoid1.opM M cm
+        (@CommMonoid1.opM M cm (f (inl ())) (g (inl ())))
+        (finFold M cm k (fun x => @CommMonoid1.opM M cm (f (inr x)) (g (inr x))))
+        = @CommMonoid1.opM M cm
+            (@CommMonoid1.opM M cm (f (inl ())) (g (inl ())))
+            (@CommMonoid1.opM M cm (finFold M cm k (fun x => f (inr x))) (finFold M cm k (fun x => g (inr x)))) :=
+            congrArg (@CommMonoid1.opM M cm (@CommMonoid1.opM M cm (f (inl ())) (g (inl ()))))
+              (ih (fun x => f (inr x)) (fun x => g (inr x)))
+      _ = @CommMonoid1.opM M cm
+            (@CommMonoid1.opM M cm (f (inl ())) (finFold M cm k (fun x => f (inr x))))
+            (@CommMonoid1.opM M cm (g (inl ())) (finFold M cm k (fun x => g (inr x)))) :=
+            cm_interchange M cm (f (inl ())) (g (inl ()))
+              (finFold M cm k (fun x => f (inr x)))
+              (finFold M cm k (fun x => g (inr x)))
+
+/-- **Fubini Double-Sum Swap Theorem** (`0` axioms):
+    `∑_{i < m} ∑_{j < n} h(i, j) = ∑_{j < n} ∑_{i < m} h(i, j)` in any `CommMonoid1`! -/
+@[mathlib "Algebra.BigOperators.Group.Finset.Basic", vol0 "chapter-33", tag "EN_COMB_Y1_15" "Fubini Finite Double-Sum Swap Invariance"]
+theorem finFold_swap
+    (M : Type)
+    (cm : CommMonoid1 M)
+    (m n : Nat)
+    (h : FinSum m -> FinSum n -> M) :
+    finFold M cm m (fun i => finFold M cm n (fun j => h i j)) =
+    finFold M cm n (fun j => finFold M cm m (fun i => h i j)) := by
+  induction m with
+  | zero =>
+    exact Eq.symm (finFold_zero_const M cm n)
+  | succ k ih =>
+    calc
+      @CommMonoid1.opM M cm
+        (finFold M cm n (fun j => h (inl ()) j))
+        (finFold M cm k (fun i => finFold M cm n (fun j => h (inr i) j)))
+        = @CommMonoid1.opM M cm
+            (finFold M cm n (fun j => h (inl ()) j))
+            (finFold M cm n (fun j => finFold M cm k (fun i => h (inr i) j))) :=
+            congrArg (@CommMonoid1.opM M cm (finFold M cm n (fun j => h (inl ()) j)))
+              (ih (fun i j => h (inr i) j))
+      _ = finFold M cm n (fun j => @CommMonoid1.opM M cm (h (inl ()) j) (finFold M cm k (fun i => h (inr i) j))) :=
+            Eq.symm
+              (finFold_op M cm n
+                (fun j => h (inl ()) j)
+                (fun j => finFold M cm k (fun i => h (inr i) j)))
+
+def swapSkipSecondFn (M : Type) (k0 : Nat) (f : FinSum (Nat.succ (Nat.succ k0)) -> M)
+    (w : FinSum (Nat.succ k0)) : M :=
+  match w with
+  | inl _ => f (inl ())
+  | inr x => f (inr (inr x))
+
+theorem swapSkipSecond_if_eq
+    (M : Type)
+    (k0 : Nat)
+    (f : FinSum (Nat.succ (Nat.succ k0)) -> M)
+    (c : Bool)
+    (x : FinSum k0) :
+    f (if c then inl () else inr (inr x)) =
+    swapSkipSecondFn M k0 f (if c then inl () else inr x) := by
+  cases c with
+  | false => rfl
+  | true => rfl
+
+theorem cm_swap_first_two (M : Type) (cm : CommMonoid1 M) (x y z : M) :
+    @CommMonoid1.opM M cm x (@CommMonoid1.opM M cm y z) =
+    @CommMonoid1.opM M cm y (@CommMonoid1.opM M cm x z) :=
+  calc
+    @CommMonoid1.opM M cm x (@CommMonoid1.opM M cm y z)
+      = @CommMonoid1.opM M cm (@CommMonoid1.opM M cm x y) z :=
+          Eq.symm (@CommMonoid1.opAssoc M cm x y z)
+    _ = @CommMonoid1.opM M cm (@CommMonoid1.opM M cm y x) z :=
+          congrArg (fun w => @CommMonoid1.opM M cm w z) (@CommMonoid1.opComm M cm x y)
+    _ = @CommMonoid1.opM M cm y (@CommMonoid1.opM M cm x z) :=
+          @CommMonoid1.opAssoc M cm y x z
+
+theorem finFold_swapTopWith
+    (M : Type)
+    (cm : CommMonoid1 M)
+    (k : Nat)
+    (b0 : FinSum k)
+    (f : FinSum (Nat.succ k) -> M) :
+    finFold M cm (Nat.succ k) (fun z => f (swapTopWith k b0 z)) =
+    finFold M cm (Nat.succ k) f := by
+  induction k with
+  | zero => cases b0
+  | succ k0 ih =>
+    cases b0 with
+    | inl u =>
+      cases u
+      exact
+        cm_swap_first_two M cm
+          (f (inr (inl ())))
+          (f (inl ()))
+          (finFold M cm k0 (fun x => f (inr (inr x))))
+    | inr b1 =>
+      have hTail :
+          finFold M cm k0 (fun x => f (if finSumBeq k0 x b1 then inl () else inr (inr x))) =
+          finFold M cm k0 (fun x => swapSkipSecondFn M k0 f (if finSumBeq k0 x b1 then inl () else inr x)) :=
+        finFold_congr M cm k0
+          (fun x => f (if finSumBeq k0 x b1 then inl () else inr (inr x)))
+          (fun x => swapSkipSecondFn M k0 f (if finSumBeq k0 x b1 then inl () else inr x))
+          (fun x => swapSkipSecond_if_eq M k0 f (finSumBeq k0 x b1) x)
+      have hSub :
+          @CommMonoid1.opM M cm (f (inr (inr b1)))
+            (finFold M cm k0 (fun x => swapSkipSecondFn M k0 f (if finSumBeq k0 x b1 then inl () else inr x))) =
+          @CommMonoid1.opM M cm (f (inl ()))
+            (finFold M cm k0 (fun x => f (inr (inr x)))) :=
+        ih b1 (swapSkipSecondFn M k0 f)
+      calc
+        @CommMonoid1.opM M cm (f (inr (inr b1)))
+          (@CommMonoid1.opM M cm (f (inr (inl ())))
+            (finFold M cm k0 (fun x => f (if finSumBeq k0 x b1 then inl () else inr (inr x)))))
+          = @CommMonoid1.opM M cm (f (inr (inr b1)))
+              (@CommMonoid1.opM M cm (f (inr (inl ())))
+                (finFold M cm k0 (fun x => swapSkipSecondFn M k0 f (if finSumBeq k0 x b1 then inl () else inr x)))) :=
+              congrArg (fun z => @CommMonoid1.opM M cm (f (inr (inr b1))) (@CommMonoid1.opM M cm (f (inr (inl ()))) z)) hTail
+        _ = @CommMonoid1.opM M cm (f (inr (inl ())))
+              (@CommMonoid1.opM M cm (f (inr (inr b1)))
+                (finFold M cm k0 (fun x => swapSkipSecondFn M k0 f (if finSumBeq k0 x b1 then inl () else inr x)))) :=
+              cm_swap_first_two M cm
+                (f (inr (inr b1)))
+                (f (inr (inl ())))
+                (finFold M cm k0 (fun x => swapSkipSecondFn M k0 f (if finSumBeq k0 x b1 then inl () else inr x)))
+        _ = @CommMonoid1.opM M cm (f (inr (inl ())))
+              (@CommMonoid1.opM M cm (f (inl ())) (finFold M cm k0 (fun x => f (inr (inr x))))) :=
+              congrArg (@CommMonoid1.opM M cm (f (inr (inl ())))) hSub
+        _ = @CommMonoid1.opM M cm (f (inl ()))
+              (@CommMonoid1.opM M cm (f (inr (inl ()))) (finFold M cm k0 (fun x => f (inr (inr x))))) :=
+              cm_swap_first_two M cm
+                (f (inr (inl ())))
+                (f (inl ()))
+                (finFold M cm k0 (fun x => f (inr (inr x))))
+
+end Combinatorics

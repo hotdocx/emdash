@@ -4,6 +4,7 @@
 [*Functorial Type Theory: Univalent Foundations for Mathematics*](./docs/emdash-book.pdf)
 · [Zenodo record and DOI](https://doi.org/10.5281/zenodo.21544186)
 · [Live integrated reviewer](https://hotdocx.github.io/emdash/)
+· [**endash** standalone prover & 3-volume monograph (`v0.1.1`)](./endash/README.md)
 
 emdash is a research programme and executable formalization for functorial
 type theory: categorical action is part of the computational language rather
@@ -432,8 +433,31 @@ from the
 [`v3.2 elaborator handoff`](./docs/TYPESCRIPT_ELABORATOR_V3_2_HANDOFF.md),
 which routes to the living plans and detailed validation history.
 
+## Standalone Direct Prover And Three-Volume Monograph (endash)
+
+The [`endash/`](./endash/README.md) subproject distributes a standalone,
+zero-dependency direct Glued-NbE kernel for Functorial Type Theory (`v0.1.1`)
+alongside **7,721** zero-axiom declarations across **68** plain-source `.en`
+modules ([`endash/stdlib/en/`](./endash/stdlib/en)) and **39** plain-source
+TypeScript native standard-library modules
+([`endash/stdlib/ts/`](./endash/stdlib/ts)), prebuilt CLI and MCP JSON-RPC 2.0
+binaries, a hermetic browser prover, and a checked three-volume monograph
+series:
+
+- [Overview article PDF](./endash/books/pdf/endash-overview-article.pdf) and
+  [source](./endash/OVERVIEW_ARTICLE.md)
+- [Volume 0 — Foundations (`1.3.0-endash`, PDF)](./endash/books/pdf/endash-vol0-foundations.pdf)
+- [Volume I — Higher Algebra & Spectral Homotopy (`1.1.0-endash`, PDF)](./endash/books/pdf/endash-vol1-higher-algebra.pdf)
+- [Volume II — Synthetic & Certified Algebraic Geometry (`0.8.0-endash`, PDF)](./endash/books/pdf/endash-vol2-algebraic-geometry.pdf)
+- [Language & tooling guide](./endash/LANGUAGE_AND_TOOLING_GUIDE.md) ·
+  [Type-theory specification (`1.0.0`)](./endash/SPECIFICATION.md)
+- Standalone repository: [hotdocx/endash](https://github.com/hotdocx/endash) ·
+  npm packages: `@hotdocx/endash-kernel` and `@hotdocx/endash-stdlib`
+
 ## Related Projects
 
+- [endash](https://github.com/hotdocx/endash) — standalone direct Glued-NbE
+  Functorial Type Theory prover, standard libraries, and three-volume monograph.
 - [Arrowgram](https://github.com/hotdocx/arrowgram/) — diagrams and structured
   technical documents.
 - [Hotdocx](https://hotdocx.github.io/) — browser publishing and research

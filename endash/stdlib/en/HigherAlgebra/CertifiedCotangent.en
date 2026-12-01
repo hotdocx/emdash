@@ -1,0 +1,120 @@
+-- `HigherAlgebra.CertifiedCotangent` (Phase D5 — `0` Axioms, `0 LOC` TCB Delta)
+-- LCF-Certified Symbolic Polynomial Jacobian, Kähler Differentials `Ω^1_{B/R}`,
+-- Naive Cotangent Complex `H_0(L_{B/R}), H_1(L_{B/R})`, Leibniz Derivations `Der_R(B, M)`,
+-- and HKR Comparison Separating Étale, Smooth Laurent, & Singular Algebras via `by cas_cotangent`
+-- (`HA §§7.3–7.5`, `@[ha "7.3.3.5"]`, `@[ha "7.3.4.14"]`, `@[ha "7.4.1.26"]`, `@[ha "7.5.1.1"]`,
+-- `@[stacks "00RO"]`, `@[stacks "08P5"]`, `@[stacks "00U0"]`).
+
+import HigherAlgebra.BarHochschild
+
+namespace HigherAlgebra
+
+-- ============================================================================
+-- 1. Presentation Data over `F_2` and `Z` (`0` Axioms)
+-- ============================================================================
+
+def f2Gen01 : F2Field.Mat := [[false, true]]
+def f2Empty2x0 : F2Field.Mat := [[], []]
+def f2DxMat : F2Field.Mat := [[false, true], [false, false]]
+
+def zNegOne : IntRing.Carrier := Sum.inr 0
+def zEtaleMulE : IntRing.Mat := [[zZero, zZero], [zOne, zOne]]
+def zEtaleAlg : List IntRing.Mat := [zId2, zEtaleMulE]
+def zGen01 : IntRing.Mat := [[zZero, zOne]]
+def zZero0x2 : IntRing.Mat := []
+def zZero0x0 : IntRing.Mat := []
+def zEmpty1x0 : IntRing.Mat := [[]]
+
+def zRank1Alg : List IntRing.Mat := [[[zOne]]]
+def zLaurentPt11 : IntRing.Mat := [[zOne], [zOne]]
+def zLaurentDiag2x1 : IntRing.Mat := [[zOne], [zZero]]
+
+def expEtaleIdem : List (List (List Nat)) := [[[2], [1]]]
+def expDualSq : List (List (List Nat)) := [[[2]]]
+def expLaurentHyp : List (List (List Nat)) := [[[1, 1], [0, 0]]]
+
+-- ============================================================================
+-- 2. Étale Separable Idempotent Algebra `R[e]/(e^2 - e) ≅ R × R`:
+--    `H_0(L) = Ω^1 = 0` AND `H_1(L) = 0` over `F_2` and `Z`!
+-- ============================================================================
+
+@[ha "7.5.1.1", stacks "00U0", stacks "08P5", vol1 "chapter-12", tag "EN_HA_D5_01" "Certified Etale Cotangent Vanishing H_0(L) = H_1(L) = 0"]
+theorem f2_etale_cotangent_h0_vanishes :
+    F2Field.CotangentCert 2 f2EtaleAlg 1 1 f2Gen01 expEtaleIdem [[true, true]] 0 2 f2Zero0x2 f2Id2 := by
+  cas_cotangent
+
+@[ha "7.5.1.1", stacks "08P5", vol1 "chapter-12"]
+theorem f2_etale_cotangent_h1_vanishes :
+    F2Field.CotangentCert 2 f2EtaleAlg 1 1 f2Gen01 expEtaleIdem [[true, true]] 1 0 f2Id2 f2Zero0x0 := by
+  cas_cotangent
+
+@[ha "7.5.1.1", stacks "00U0", vol1 "chapter-12"]
+theorem z_etale_cotangent_h0_vanishes :
+    IntRing.CotangentCert 2 zEtaleAlg 1 1 zGen01 expEtaleIdem [[zOne, zNegOne]] 0 2 zZero0x2 zId2 := by
+  cas_cotangent
+
+@[ha "7.5.1.1", stacks "08P5", vol1 "chapter-12"]
+theorem z_etale_cotangent_h1_vanishes :
+    IntRing.CotangentCert 2 zEtaleAlg 1 1 zGen01 expEtaleIdem [[zOne, zNegOne]] 1 0 zId2 zZero0x0 := by
+  cas_cotangent
+
+-- ============================================================================
+-- 3. Smooth Laurent Hyperbola `Z[x, y]/(x * y - 1)` at `(x, y) = (1, 1)`:
+--    `p^* Ω^1 ≅ Z^1` (Projective Rank 1) AND `H_1(p^* L) = 0` (Unobstructed)!
+-- ============================================================================
+
+@[ha "7.3.3.5", stacks "00S2", stacks "08P5", vol1 "chapter-12", tag "EN_HA_D5_02" "Certified Smooth Laurent Cotangent Rank 1 and H_1 = 0"]
+theorem z_smooth_laurent_h0_rank1 :
+    IntRing.CotangentCert 1 zRank1Alg 2 1 zLaurentPt11 expLaurentHyp [[zOne, zNegOne]] 0 2 zZero0x2 zLaurentDiag2x1 := by
+  cas_cotangent
+
+@[ha "7.3.3.5", stacks "08P5", vol1 "chapter-12"]
+theorem z_smooth_laurent_h1_vanishes :
+    IntRing.CotangentCert 1 zRank1Alg 2 1 zLaurentPt11 expLaurentHyp [[zOne, zNegOne]] 1 0 zLaurentDiag2x1 zZero0x0 := by
+  cas_cotangent
+
+-- ============================================================================
+-- 4. Singular Dual Numbers `R[x]/(x^2)`: Non-Vanishing `H_1(L) ≠ 0`, Certified
+--    Leibniz `∂/∂x`, & Arithmetic 2-Torsion `Ω^1_{Z[x]/(x^2)/Z} ≅ Z ⊕ Z/2Z`!
+-- ============================================================================
+
+@[ha "7.3.4.14", stacks "00RO", vol1 "chapter-12", tag "EN_HA_D5_03" "Certified Leibniz Derivation ∂/∂x on F_2[x]/(x^2)"]
+theorem f2_dual_dx_is_leibniz_derivation :
+    F2Field.DerivationCert 2 f2DualAlg 2 f2DualAlg f2DxMat := by
+  cas_cotangent
+
+@[ha "7.4.1.26", stacks "08P5", vol1 "chapter-12"]
+theorem f2_dual_cotangent_h0_rank2 :
+    F2Field.CotangentCert 2 f2DualAlg 1 1 f2Gen01 expDualSq [[true]] 0 2 f2Zero0x2 f2Zero2 := by
+  cas_cotangent
+
+@[ha "7.4.1.26", stacks "08P5", vol1 "chapter-12"]
+theorem f2_dual_cotangent_h1_nonzero :
+    F2Field.CotangentCert 2 f2DualAlg 1 1 f2Gen01 expDualSq [[true]] 1 2 f2Zero2 f2Empty2x0 := by
+  cas_cotangent
+
+/-- **Certified Integral Kähler Differential 2-Torsion (`z_dual_omega1_two_torsion`, `0` axioms!)**:
+    `H_0(L_{Z[x]/(x^2)/Z}) = Ω^1_{Z[x]/(x^2)/Z} ≅ Z ⊕ Z/2Z` (`dHDiag = [[2, 0], [0, 0]]`)! -/
+@[ha "7.3.4.14", stacks "00RO", vol1 "chapter-12", tag "EN_HA_D5_04" "Certified 2-Torsion in Ω^1_{Z[x]/(x^2)/Z} Matching HKR HH_1"]
+theorem z_dual_omega1_two_torsion :
+    IntRing.CotangentCert 2 zDualAlg 1 1 zGen01 expDualSq [[zOne]] 0 2 zZero0x2 zTwoDiag2 := by
+  cas_cotangent
+
+/-- **Certified Non-Vanishing `H_1(L_{Z[x]/(x^2)/Z}) ≅ Z^1 ≠ 0` (`z_dual_cotangent_h1_nonzero`, `0` axioms!)**:
+    Detects the non-smooth singular conormal syzygy `[x · x^2] ∈ ker(I/I^2 -> B dx)`! -/
+@[ha "7.4.1.26", stacks "08P5", vol1 "chapter-12"]
+theorem z_dual_cotangent_h1_nonzero :
+    IntRing.CotangentCert 2 zDualAlg 1 1 zGen01 expDualSq [[zOne]] 1 1 zTwoDiag2 zEmpty1x0 := by
+  cas_cotangent
+
+/-- **Arithmetic HKR Comparison Witness (`z_dual_hkr_hh1_omega1_torsion_match`, `0` axioms!)**:
+    Simultaneously certifies `HH_1(Z[x]/(x^2)) ≅ Z ⊕ Z/2Z` (Wave 8 `cas_hochschild`) and
+    `Ω^1_{Z[x]/(x^2)/Z} ≅ Z ⊕ Z/2Z` (Wave 9 `cas_cotangent`) with identical 2-torsion invariant factor! -/
+@[ha "5.3.3.1", ha "7.3.4.14", stacks "09PF", stacks "00RO", vol1 "chapter-12"]
+def z_dual_hkr_hh1_omega1_torsion_match :
+    Prod
+      (IntRing.HochschildCert 2 zDualAlg 1 2 zZero2 zTwoDiag2)
+      (IntRing.CotangentCert 2 zDualAlg 1 1 zGen01 expDualSq [[zOne]] 0 2 zZero0x2 zTwoDiag2) :=
+  (z_dual_hh1_two_torsion, z_dual_omega1_two_torsion)
+
+end HigherAlgebra

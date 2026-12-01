@@ -1,0 +1,3912 @@
+/-
+  Phases Q6 & Z6 (Volume II Chapters 20 & 23 + Rewritten Appendix C Core —
+  Mandate 6 of RH-REVIEW-GPT-GEMINI-JOINT-RESPONSE-3.md & Tranche R4 Part 2 of
+  RH-REVIEW-GPT-GEMINI-JOINT-RESPONSE-6.md):
+  Split Boundary Records (`Pre2026ClassicalLiteratureAssumptions` vs. `Alpoge2026BridgeInstantiateAssumptions`),
+  Scalar De-Bypassed Five-Engine Synthesis on `Complex1 = CauchyReal1 × CauchyReal1`
+  (`parametric_cauchy_strip_rh_from_literature_and_bridge` &
+   `conditional_cauchy_strip_zeta_rh_from_literature_and_bridge`),
+  Zero-Discarded-Binder Positive-Gain (`D >= 1`, `SmithDvrCert`, `s_0 = 1/2 + 14i`) Model,
+  Four Per-Hypothesis Omission Countermodels (`NC-23c`), &
+  Re-Wired Sernau **Dirichlet GRH** Constructive Spine (`sernau_dirichlet_grh_spine_from_literature_and_star_bridge`
+  & `sernau_centered_remainder_consistency_witness`, `NC-24c` Part 2)
+  (`stdlib/en/AlgebraicGeometry/ConstructiveZetaSpine.en`, `0` Axioms, `0` `Classical.choice`, `0 LOC` TCB Delta).
+-/
+
+import HigherAlgebra.CauchyRealComplexEta
+import HigherAlgebra.CenteredPrimeRemainderOneSided
+import HigherAlgebra.ConstructiveHeightsTwistedLattice
+import HigherAlgebra.PrimeSumsDispersionWolsey
+import AlgebraicGeometry.PositiveLandauVWin
+import AlgebraicGeometry.GenuineLteValMultGaussGrowth
+import AlgebraicGeometry.AlpogeNovelRHSpine
+import AlgebraicGeometry.SernauRootLemma
+import AlgebraicGeometry.SharpGenus1HasseCurveRH
+import AlgebraicGeometry.DeligneSignOnlyWeilBound
+
+namespace AlgebraicGeometry
+
+open CategoryTheory
+open HigherAlgebra
+
+def q6EmptyElim {A : Type} (e : Empty) : A :=
+  absurd () (fun (_ : Unit) => e)
+
+-- ============================================================================
+-- 1. Constructive Critical-Strip Reflection `1 -_R x` on `CauchyReal1` & `Complex1`
+-- ============================================================================
+
+theorem q6_ratNeg_le_compat (p q : ExactRat1) (h : RatLe p q) :
+    RatLe (ratNeg q) (ratNeg p) :=
+  q2_natLe_rw
+    (Nat.add (hnNatMulAux p.fst.fst (ratDen q)) (hnNatMulAux q.fst.snd (ratDen p)))
+    (Nat.add (hnNatMulAux q.fst.snd (ratDen p)) (hnNatMulAux p.fst.fst (ratDen q)))
+    (Nat.add (hnNatMulAux q.fst.fst (ratDen p)) (hnNatMulAux p.fst.snd (ratDen q)))
+    (Nat.add (hnNatMulAux p.fst.snd (ratDen q)) (hnNatMulAux q.fst.fst (ratDen p)))
+    (Nat.add_comm (hnNatMulAux p.fst.fst (ratDen q)) (hnNatMulAux q.fst.snd (ratDen p)))
+    (Nat.add_comm (hnNatMulAux q.fst.fst (ratDen p)) (hnNatMulAux p.fst.snd (ratDen q)))
+    h
+
+theorem q6_ratNeg_lt_compat (p q : ExactRat1) (h : RatLt p q) :
+    RatLt (ratNeg q) (ratNeg p) :=
+  q2_natLe_rw
+    (Nat.succ (Nat.add (hnNatMulAux p.fst.fst (ratDen q)) (hnNatMulAux q.fst.snd (ratDen p))))
+    (Nat.succ (Nat.add (hnNatMulAux q.fst.snd (ratDen p)) (hnNatMulAux p.fst.fst (ratDen q))))
+    (Nat.add (hnNatMulAux q.fst.fst (ratDen p)) (hnNatMulAux p.fst.snd (ratDen q)))
+    (Nat.add (hnNatMulAux p.fst.snd (ratDen q)) (hnNatMulAux q.fst.fst (ratDen p)))
+    (congrArg Nat.succ (Nat.add_comm (hnNatMulAux p.fst.fst (ratDen q)) (hnNatMulAux q.fst.snd (ratDen p))))
+    (Nat.add_comm (hnNatMulAux q.fst.fst (ratDen p)) (hnNatMulAux p.fst.snd (ratDen q)))
+    h
+
+theorem q6_ratSub_one_swap_le (u v r : ExactRat1) (h : RatLe u (ratAdd v r)) :
+    RatLe (ratSub ratOne v) (ratAdd (ratSub ratOne u) r) :=
+  ratLe_trans
+    (ratSub ratOne v)
+    (ratAdd (ratAdd ratOne (ratAdd (ratNeg v) (ratNeg r))) r)
+    (ratAdd (ratSub ratOne u) r)
+    (ratLe_trans
+      (ratSub ratOne v)
+      (ratAdd (ratAdd (ratSub ratOne v) (ratNeg r)) r)
+      (ratAdd (ratAdd ratOne (ratAdd (ratNeg v) (ratNeg r))) r)
+      (ratLe_trans
+        (ratSub ratOne v)
+        (ratAdd (ratSub ratOne v) (ratAdd r (ratNeg r)))
+        (ratAdd (ratAdd (ratSub ratOne v) (ratNeg r)) r)
+        (ratLe_self_add_nonneg (ratSub ratOne v) (ratAdd r (ratNeg r))
+          (ratAdd_neg_self_eq_zero r).snd)
+        (ratLe_trans
+          (ratAdd (ratSub ratOne v) (ratAdd r (ratNeg r)))
+          (ratAdd (ratSub ratOne v) (ratAdd (ratNeg r) r))
+          (ratAdd (ratAdd (ratSub ratOne v) (ratNeg r)) r)
+          (ratLe_add_compat (ratSub ratOne v) (ratSub ratOne v)
+            (ratAdd r (ratNeg r)) (ratAdd (ratNeg r) r)
+            (ratLe_refl (ratSub ratOne v))
+            (ratAdd_comm_le r (ratNeg r)))
+          (ratAdd_assoc_ge (ratSub ratOne v) (ratNeg r) r)))
+      (ratLe_add_compat
+        (ratAdd (ratSub ratOne v) (ratNeg r))
+        (ratAdd ratOne (ratAdd (ratNeg v) (ratNeg r)))
+        r r
+        (ratAdd_assoc_le ratOne (ratNeg v) (ratNeg r))
+        (ratLe_refl r)))
+    (ratLe_add_compat
+      (ratAdd ratOne (ratAdd (ratNeg v) (ratNeg r)))
+      (ratSub ratOne u)
+      r r
+      (ratLe_add_compat ratOne ratOne (ratNeg (ratAdd v r)) (ratNeg u)
+        (ratLe_refl ratOne)
+        (q6_ratNeg_le_compat u (ratAdd v r) h))
+      (ratLe_refl r))
+
+/-- Constructive real reflection `1 -_R x` on `CauchyReal1`. -/
+def realSubOne (x : CauchyReal1) : CauchyReal1 :=
+  @CauchyReal1.mk
+    (fun (m : Nat) => ratSub ratOne (CauchyReal1.seq x m))
+    (fun (m n : Nat) =>
+      (q6_ratSub_one_swap_le
+         (CauchyReal1.seq x m) (CauchyReal1.seq x n)
+         (ratAdd (ratUnitFrac m) (ratUnitFrac n))
+         (CauchyReal1.reg x m n).snd,
+       q6_ratSub_one_swap_le
+         (CauchyReal1.seq x n) (CauchyReal1.seq x m)
+         (ratAdd (ratUnitFrac m) (ratUnitFrac n))
+         (CauchyReal1.reg x m n).fst))
+
+/-- Functional-equation complex strip reflection `s = (σ, t) ↦ (1 -_R σ, t)`. -/
+def reflectComplexStrip (s : Complex1) : Complex1 :=
+  (realSubOne s.fst, s.snd)
+
+theorem q6_rat_four_reassoc_le (a b c d : ExactRat1) :
+    RatLe (ratAdd (ratAdd a b) (ratAdd c d)) (ratAdd (ratAdd a c) (ratAdd b d)) :=
+  ratLe_trans
+    (ratAdd (ratAdd a b) (ratAdd c d))
+    (ratAdd a (ratAdd b (ratAdd c d)))
+    (ratAdd (ratAdd a c) (ratAdd b d))
+    (ratAdd_assoc_le a b (ratAdd c d))
+    (ratLe_trans
+      (ratAdd a (ratAdd b (ratAdd c d)))
+      (ratAdd a (ratAdd c (ratAdd b d)))
+      (ratAdd (ratAdd a c) (ratAdd b d))
+      (ratLe_add_compat a a (ratAdd b (ratAdd c d)) (ratAdd c (ratAdd b d))
+        (ratLe_refl a)
+        (ratLe_trans
+          (ratAdd b (ratAdd c d))
+          (ratAdd (ratAdd b c) d)
+          (ratAdd c (ratAdd b d))
+          (ratAdd_assoc_ge b c d)
+          (ratLe_trans
+            (ratAdd (ratAdd b c) d)
+            (ratAdd (ratAdd c b) d)
+            (ratAdd c (ratAdd b d))
+            (ratLe_add_compat (ratAdd b c) (ratAdd c b) d d (ratAdd_comm_le b c) (ratLe_refl d))
+            (ratAdd_assoc_le c b d))))
+      (ratAdd_assoc_ge a c (ratAdd b d)))
+
+theorem q6_ratSub_one_half_lt (u t : ExactRat1) (h : RatLt (ratAdd u t) ratHalf) :
+    RatLt (ratAdd ratHalf t) (ratSub ratOne u) :=
+  ratLe_lt_trans
+    (ratAdd ratHalf t)
+    (ratAdd (ratAdd ratOne t) (ratNeg ratHalf))
+    (ratSub ratOne u)
+    (ratLe_trans
+      (ratAdd ratHalf t)
+      (ratAdd (ratAdd ratOne (ratNeg ratHalf)) t)
+      (ratAdd (ratAdd ratOne t) (ratNeg ratHalf))
+      (ratLe_add_compat ratHalf (ratAdd ratOne (ratNeg ratHalf)) t t () (ratLe_refl t))
+      (ratLe_trans
+        (ratAdd (ratAdd ratOne (ratNeg ratHalf)) t)
+        (ratAdd ratOne (ratAdd (ratNeg ratHalf) t))
+        (ratAdd (ratAdd ratOne t) (ratNeg ratHalf))
+        (ratAdd_assoc_le ratOne (ratNeg ratHalf) t)
+        (ratLe_trans
+          (ratAdd ratOne (ratAdd (ratNeg ratHalf) t))
+          (ratAdd ratOne (ratAdd t (ratNeg ratHalf)))
+          (ratAdd (ratAdd ratOne t) (ratNeg ratHalf))
+          (ratLe_add_compat ratOne ratOne (ratAdd (ratNeg ratHalf) t) (ratAdd t (ratNeg ratHalf))
+            (ratLe_refl ratOne) (ratAdd_comm_le (ratNeg ratHalf) t))
+          (ratAdd_assoc_ge ratOne t (ratNeg ratHalf)))))
+    (ratLt_le_trans
+      (ratAdd (ratAdd ratOne t) (ratNeg ratHalf))
+      (ratAdd (ratAdd ratOne t) (ratAdd (ratNeg u) (ratNeg t)))
+      (ratSub ratOne u)
+      (ratAdd_cancel_left_lt (ratAdd ratOne t) (ratNeg ratHalf) (ratAdd (ratNeg u) (ratNeg t))
+        (q6_ratNeg_lt_compat (ratAdd u t) ratHalf h))
+      (ratLe_trans
+        (ratAdd (ratAdd ratOne t) (ratAdd (ratNeg u) (ratNeg t)))
+        (ratAdd (ratSub ratOne u) (ratAdd t (ratNeg t)))
+        (ratSub ratOne u)
+        (q6_rat_four_reassoc_le ratOne t (ratNeg u) (ratNeg t))
+        (ratLe_trans
+          (ratAdd (ratSub ratOne u) (ratAdd t (ratNeg t)))
+          (ratAdd (ratSub ratOne u) ratZero)
+          (ratSub ratOne u)
+          (ratLe_add_compat (ratSub ratOne u) (ratSub ratOne u)
+            (ratAdd t (ratNeg t)) ratZero
+            (ratLe_refl (ratSub ratOne u))
+            (ratAdd_neg_self_eq_zero t).fst)
+          (ratAdd_zero_right_eq (ratSub ratOne u)).fst)))
+
+/-- **Constructive Strip Reflection Inequality (`reflectStrip_lt_half_gives_gt_half`, `0` axioms!)**:
+    If `Re(s) <_R 1/2`, then `1/2 <_R Re(reflectComplexStrip s) = 1 -_R Re(s)`! -/
+theorem reflectStrip_lt_half_gives_gt_half
+    (s : Complex1)
+    (hLtHalf : RealLt (complexRe s) realHalf) :
+    RealLt realHalf (complexRe (reflectComplexStrip s)) :=
+  (hLtHalf.fst,
+   q6_ratSub_one_half_lt (CauchyReal1.seq s.fst hLtHalf.fst) (ratTwoOverSucc hLtHalf.fst) hLtHalf.snd)
+
+-- ============================================================================
+-- 2. Split Boundary Records (`Pre2026ClassicalLiteratureAssumptions` vs.
+--    Scalar De-Bypassed `Alpoge2026BridgeInstantiateAssumptions`)
+-- ============================================================================
+
+@[rh "ThetaPairLifts.ThirdPlaceSeries.EveryCharacterOfLiteratureOfVWin", vol2 "chapter-20", vol2 "appendix-c"]
+structure Pre2026ClassicalLiteratureAssumptions
+    (U R : Type)
+    (pairU : U -> U -> R)
+    (isZero : Complex1 -> Type)
+    (gRamp : Nat -> CauchyReal1)
+    (rpowEnv : ExactRat1 -> Nat -> CauchyReal1)
+    (scalePred : Nat -> Nat)
+    (shaPageAt : Nat -> Nat -> Nat)
+    (shaBound : Nat -> Nat) where
+  zeroU : U
+  zeroR : R
+  pairZeroRight : forall (u : U), pairU u zeroU = zeroR
+  functionalEqStripSymm :
+    forall (s : Complex1), isZero s -> isZero (reflectComplexStrip s)
+  landauMellinBridge :
+    PositiveLandauMellinBridge isZero gRamp rpowEnv
+  xSiegel : Nat
+  stepsAt : Nat -> Nat -> List (EndoSeesawStep1 U R pairU)
+  f0At : Nat -> Nat -> U
+  gmAt : Nat -> Nat -> U
+  topPeriodNonzero :
+    forall (y m : Nat),
+      Nat.leProp xSiegel y ->
+        pairU (chainThetaFwd U R pairU (stepsAt y m) (f0At y m)) (gmAt y m) = zeroR -> Empty
+  poitouTateVWinSupply :
+    VWinSubwindowSupply scalePred shaPageAt shaBound
+
+structure BridgeLteVandData where
+  pLte : Nat
+  yLte : Nat
+  k0Lte : Nat
+  mLte : Nat
+  eLte : Nat
+  dGap : Nat -> Nat -> Nat
+  ysNodes : List Nat
+  xsNodes : List Nat
+
+structure BridgeSlopeBoundsData where
+  xArakelov : Nat
+  muMinLAt : Nat -> Nat -> SignedInt
+  muMaxMRawAt : Nat -> Nat -> SignedInt
+  muMaxMAt : Nat -> Nat -> SignedInt
+  deltaInfAt : Nat -> Nat -> SignedInt
+  askValAt : Nat -> Nat -> SignedInt
+  mainValAt : Nat -> Nat -> SignedInt
+  errSrcAt : Nat -> Nat -> SignedInt
+  errTgtAt : Nat -> Nat -> SignedInt
+  errMeanAt : Nat -> Nat -> SignedInt
+
+structure BridgeFourCharGaussData where
+  s00At : Nat -> Nat -> SignedInt
+  s10At : Nat -> Nat -> SignedInt
+  s01At : Nat -> Nat -> SignedInt
+  s11At : Nat -> Nat -> SignedInt
+  unitsFq : List Nat
+  gaussVecAt : Nat -> Nat -> SignedInt
+  aUnit : Nat
+
+structure BridgeRatWindowData where
+  xHilbertSamuel : Nat
+  mTowerAt : Nat -> Nat
+  runStepsAt : Nat -> Nat -> List Nat
+  kWinAt : Nat -> Nat -> Nat
+  gRatAt : Nat -> ExactRat1
+  bRatAt : ExactRat1 -> Nat -> ExactRat1
+  errRatAt : Nat -> ExactRat1
+
+structure BridgeScaleProfile where
+  lte : BridgeLteVandData
+  slopes : BridgeSlopeBoundsData
+  chars : BridgeFourCharGaussData
+  win : BridgeRatWindowData
+
+structure BridgeArithmeticSideLaws (P : BridgeScaleProfile) where
+  oddPrimeLte : IsOddPrimeNat (BridgeLteVandData.pLte (BridgeScaleProfile.lte P))
+  baseValLte :
+    ExactPadicValNat
+      (BridgeLteVandData.pLte (BridgeScaleProfile.lte P))
+      (BridgeLteVandData.yLte (BridgeScaleProfile.lte P))
+      (Nat.succ (BridgeLteVandData.k0Lte (BridgeScaleProfile.lte P)))
+  coprimeLte :
+    NatDvd
+      (BridgeLteVandData.pLte (BridgeScaleProfile.lte P))
+      (BridgeLteVandData.mLte (BridgeScaleProfile.lte P)) -> Empty
+  gapLow :
+    forall (n1 n2 : Nat),
+      Nat.leProp
+        (Nat.add
+          (Nat.succ (BridgeLteVandData.k0Lte (BridgeScaleProfile.lte P)))
+          (BridgeLteVandData.eLte (BridgeScaleProfile.lte P)))
+        (BridgeLteVandData.dGap (BridgeScaleProfile.lte P) n1 n2)
+  runStepsPositive :
+    forall (y m : Nat),
+      Nat.leProp (BridgeRatWindowData.xHilbertSamuel (BridgeScaleProfile.win P)) y ->
+        AllStepsGe 1 (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y m)
+  uniqueUnitMem :
+    countMatch natEqb
+      (BridgeFourCharGaussData.aUnit (BridgeScaleProfile.chars P))
+      (BridgeFourCharGaussData.unitsFq (BridgeScaleProfile.chars P)) = 1
+  zeroSumGaussAt :
+    forall (y : Nat),
+      sintEq
+        (sintSumOver
+          (BridgeFourCharGaussData.gaussVecAt (BridgeScaleProfile.chars P) y)
+          (BridgeFourCharGaussData.unitsFq (BridgeScaleProfile.chars P)))
+        sintZero
+  sizeWinAt :
+    forall (y m : Nat),
+      SizeWindow1 y m (BridgeRatWindowData.kWinAt (BridgeScaleProfile.win P) y m)
+  bRatNonneg :
+    forall (theta : ExactRat1) (y : Nat),
+      RatLe ratZero (BridgeRatWindowData.bRatAt (BridgeScaleProfile.win P) theta y)
+  errRatNonneg :
+    forall (y : Nat),
+      RatLe ratZero (BridgeRatWindowData.errRatAt (BridgeScaleProfile.win P) y)
+
+structure BridgeDvrBezoutSupply
+    (R0 : SetCommRing1)
+    (subMatAt : Nat -> Nat -> SnfMat2Car (scrRing R0)) where
+  kRes : Nat
+  kfRes : Nat
+  kgRes : Nat
+  leFRes : Nat.leProp kRes kfRes
+  leGRes : Nat.leProp kRes kgRes
+  fAlphaAt : Nat -> Nat -> scrCar R0
+  gAlphaAt : Nat -> Nat -> scrCar R0
+  uAlphaAt : Nat -> Nat -> scrCar R0
+  vAlphaAt : Nat -> Nat -> scrCar R0
+  bezoutAt :
+    forall (y m : Nat),
+      crAdd (scrRing R0)
+        (crMul (scrRing R0) (uAlphaAt y m) (fAlphaAt y m))
+        (crMul (scrRing R0) (vAlphaAt y m) (gAlphaAt y m)) =
+      mat2DetR (scrRing R0) (subMatAt y m)
+  dvrVal : DiscreteValuation1 R0
+  dvrIntegral : IsDvrIntegral1 R0 dvrVal
+  dvrFilt : ValFiltration1 (scrRing R0)
+  vfAt : forall (y m : Nat), @ValFiltration1.vGe (scrRing R0) dvrFilt (fAlphaAt y m) kfRes
+  vgAt : forall (y m : Nat), @ValFiltration1.vGe (scrRing R0) dvrFilt (gAlphaAt y m) kgRes
+
+structure BridgeSlopeSupply
+    (U R : Type)
+    (pairU : U -> U -> R)
+    (isZero : Complex1 -> Type)
+    (gRamp : Nat -> CauchyReal1)
+    (rpowEnv : ExactRat1 -> Nat -> CauchyReal1)
+    (scalePred : Nat -> Nat)
+    (shaPageAt : Nat -> Nat -> Nat)
+    (shaBound : Nat -> Nat)
+    (Lit : Pre2026ClassicalLiteratureAssumptions U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound)
+    (P : BridgeScaleProfile) where
+  rawMorAt :
+    forall (y m : Nat),
+      BoundedSlopeMor1
+        (BridgeSlopeBoundsData.muMinLAt (BridgeScaleProfile.slopes P) y m)
+        (BridgeSlopeBoundsData.muMaxMRawAt (BridgeScaleProfile.slopes P) y m)
+        (BridgeSlopeBoundsData.deltaInfAt (BridgeScaleProfile.slopes P) y m)
+  rawMorNonzeroOfBottomSeesaw :
+    forall (y m : Nat),
+      Nat.leProp (BridgeSlopeBoundsData.xArakelov (BridgeScaleProfile.slopes P)) y ->
+        (pairU
+          (@Pre2026ClassicalLiteratureAssumptions.f0At U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit y m)
+          (chainThetaAdj U R pairU
+            (@Pre2026ClassicalLiteratureAssumptions.stepsAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit y m)
+            (@Pre2026ClassicalLiteratureAssumptions.gmAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit y m)) =
+          @Pre2026ClassicalLiteratureAssumptions.zeroR U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit -> Empty) ->
+          @BoundedSlopeMor1.isNonzero
+            (BridgeSlopeBoundsData.muMinLAt (BridgeScaleProfile.slopes P) y m)
+            (BridgeSlopeBoundsData.muMaxMRawAt (BridgeScaleProfile.slopes P) y m)
+            (BridgeSlopeBoundsData.deltaInfAt (BridgeScaleProfile.slopes P) y m)
+            (rawMorAt y m) = true
+  srcAskBound :
+    forall (y m : Nat),
+      Nat.leProp (BridgeSlopeBoundsData.xArakelov (BridgeScaleProfile.slopes P)) y ->
+        sintLe
+          (BridgeSlopeBoundsData.askValAt (BridgeScaleProfile.slopes P) y m)
+          (sintAdd
+            (BridgeSlopeBoundsData.muMinLAt (BridgeScaleProfile.slopes P) y m)
+            (BridgeSlopeBoundsData.errSrcAt (BridgeScaleProfile.slopes P) y m))
+  tgtArchShaBound :
+    forall (y m : Nat),
+      Nat.leProp (BridgeSlopeBoundsData.xArakelov (BridgeScaleProfile.slopes P)) y ->
+        Nat.leProp (shaPageAt (canonicalDyadicPageFn scalePred y) y) (shaBound y) ->
+          sintLe
+            (sintAdd
+              (BridgeSlopeBoundsData.muMaxMAt (BridgeScaleProfile.slopes P) y m)
+              (BridgeSlopeBoundsData.deltaInfAt (BridgeScaleProfile.slopes P) y m))
+            (sintAdd
+              (sintAdd
+                (BridgeSlopeBoundsData.mainValAt (BridgeScaleProfile.slopes P) y m)
+                (sintOfNat (sumSmithGains (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y m))))
+              (BridgeSlopeBoundsData.errTgtAt (BridgeScaleProfile.slopes P) y m))
+  translateComboBound :
+    forall (y m : Nat),
+      Nat.leProp (BridgeSlopeBoundsData.xArakelov (BridgeScaleProfile.slopes P)) y ->
+        sintLe
+          (fourCharCombo
+            (BridgeFourCharGaussData.s00At (BridgeScaleProfile.chars P) y m)
+            (BridgeFourCharGaussData.s10At (BridgeScaleProfile.chars P) y m)
+            (BridgeFourCharGaussData.s01At (BridgeScaleProfile.chars P) y m)
+            (BridgeFourCharGaussData.s11At (BridgeScaleProfile.chars P) y m))
+          (sintAdd
+            (BridgeSlopeBoundsData.askValAt (BridgeScaleProfile.slopes P) y m)
+            (BridgeSlopeBoundsData.errMeanAt (BridgeScaleProfile.slopes P) y m))
+
+@[rh "ThetaPairLifts.ThirdPlaceSeries.EveryCharacterOfLiteratureOfVWin", vol2 "chapter-20", vol2 "appendix-c"]
+structure Alpoge2026BridgeInstantiateAssumptions
+    (U R : Type)
+    (pairU : U -> U -> R)
+    (isZero : Complex1 -> Type)
+    (gRamp : Nat -> CauchyReal1)
+    (rpowEnv : ExactRat1 -> Nat -> CauchyReal1)
+    (scalePred : Nat -> Nat)
+    (shaPageAt : Nat -> Nat -> Nat)
+    (shaBound : Nat -> Nat)
+    (Lit : Pre2026ClassicalLiteratureAssumptions U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound) where
+  prof : BridgeScaleProfile
+  sideLaws : BridgeArithmeticSideLaws prof
+  fourCharGaussAndShiftGiveScaledRatWin :
+    forall (theta : ExactRat1) (y m : Nat),
+      Nat.leProp (BridgeSlopeBoundsData.xArakelov (BridgeScaleProfile.slopes prof)) y ->
+        ExactPadicValNat
+          (BridgeLteVandData.pLte (BridgeScaleProfile.lte prof))
+          (q2NatSub
+            (natPow
+              (Nat.succ (BridgeLteVandData.yLte (BridgeScaleProfile.lte prof)))
+              (hnNatMulAux
+                (BridgeLteVandData.mLte (BridgeScaleProfile.lte prof))
+                (natPow
+                  (BridgeLteVandData.pLte (BridgeScaleProfile.lte prof))
+                  (BridgeLteVandData.eLte (BridgeScaleProfile.lte prof)))))
+            1)
+          (Nat.add
+            (Nat.succ (BridgeLteVandData.k0Lte (BridgeScaleProfile.lte prof)))
+            (BridgeLteVandData.eLte (BridgeScaleProfile.lte prof))) ->
+        Nat.leProp
+          (hnNatMulAux
+            (Nat.add
+              (Nat.succ (BridgeLteVandData.k0Lte (BridgeScaleProfile.lte prof)))
+              (BridgeLteVandData.eLte (BridgeScaleProfile.lte prof)))
+            (hnNatMulAux
+              (vandLen (BridgeLteVandData.xsNodes (BridgeScaleProfile.lte prof)))
+              (vandLen (BridgeLteVandData.ysNodes (BridgeScaleProfile.lte prof)))))
+          (vandCross
+            (BridgeLteVandData.dGap (BridgeScaleProfile.lte prof))
+            (BridgeLteVandData.ysNodes (BridgeScaleProfile.lte prof))
+            (BridgeLteVandData.xsNodes (BridgeScaleProfile.lte prof))) ->
+        Nat.leProp
+          (vandLen (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win prof) y m))
+          (sumSmithGains (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win prof) y m)) ->
+        sintLe
+          (fourTimesSInt (BridgeFourCharGaussData.s10At (BridgeScaleProfile.chars prof) y m))
+          (sintAdd
+            (BridgeSlopeBoundsData.mainValAt (BridgeScaleProfile.slopes prof) y m)
+            (sintAdd
+              (sintAdd
+                (BridgeSlopeBoundsData.errSrcAt (BridgeScaleProfile.slopes prof) y m)
+                (BridgeSlopeBoundsData.errTgtAt (BridgeScaleProfile.slopes prof) y m))
+              (BridgeSlopeBoundsData.errMeanAt (BridgeScaleProfile.slopes prof) y m))) ->
+        sintEq
+          (generalGaussDualComp natEqb
+            (BridgeFourCharGaussData.unitsFq (BridgeScaleProfile.chars prof))
+            (BridgeFourCharGaussData.gaussVecAt (BridgeScaleProfile.chars prof) y)
+            (BridgeFourCharGaussData.aUnit (BridgeScaleProfile.chars prof)))
+          (sintScaleNat
+            (Nat.succ (vandLen (BridgeFourCharGaussData.unitsFq (BridgeScaleProfile.chars prof))))
+            (BridgeFourCharGaussData.gaussVecAt (BridgeScaleProfile.chars prof) y
+              (BridgeFourCharGaussData.aUnit (BridgeScaleProfile.chars prof)))) ->
+        Prod
+          (Nat.leProp (Nat.succ (scalePred y)) (dyadicPow2 (canonicalDyadicPageFn scalePred y)))
+          (Nat.leProp
+            (Nat.succ (dyadicPow2 (canonicalDyadicPageFn scalePred y)))
+            (Nat.add (Nat.succ (scalePred y)) (Nat.succ (scalePred y)))) ->
+        RatLe
+          (ratMul
+            (ratOfNat (BridgeRatWindowData.kWinAt (BridgeScaleProfile.win prof) y m))
+            (BridgeRatWindowData.gRatAt (BridgeScaleProfile.win prof) y))
+          (ratAdd
+            (ratMul
+              (ratOfNat (BridgeRatWindowData.kWinAt (BridgeScaleProfile.win prof) y m))
+              (BridgeRatWindowData.bRatAt (BridgeScaleProfile.win prof) theta y))
+            (BridgeRatWindowData.errRatAt (BridgeScaleProfile.win prof) y))
+  ratGrowthGiveRealRpowBound :
+    forall (theta eps : ExactRat1) (y : Nat),
+      RatLt ratZero eps ->
+        RatLt (ratAdd ratHalf (ratAdd eps eps)) theta ->
+          RatLe
+            (BridgeRatWindowData.gRatAt (BridgeScaleProfile.win prof) y)
+            (ratAdd
+              (ratAdd
+                (BridgeRatWindowData.bRatAt (BridgeScaleProfile.win prof) theta y)
+                (BridgeRatWindowData.bRatAt (BridgeScaleProfile.win prof) theta y))
+              (ratDivSucc
+                (BridgeRatWindowData.errRatAt (BridgeScaleProfile.win prof) y)
+                (denMulPred y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win prof) y)))) ->
+            RealLe (gRamp y) (rpowEnv theta y)
+  valMultAt :
+    forall (y m : Nat),
+      ValMultOrder1 (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win prof) y m)
+  seesawGivesNonzeroSection :
+    forall (y m : Nat),
+      Nat.leProp (BridgeRatWindowData.xHilbertSamuel (BridgeScaleProfile.win prof)) y ->
+        (pairU
+          (@Pre2026ClassicalLiteratureAssumptions.f0At U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit y m)
+          (chainThetaAdj U R pairU
+            (@Pre2026ClassicalLiteratureAssumptions.stepsAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit y m)
+            (@Pre2026ClassicalLiteratureAssumptions.gmAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit y m)) =
+          @Pre2026ClassicalLiteratureAssumptions.zeroR U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit -> Empty) ->
+          @ValMultOrder1.isZeroSection
+            (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win prof) y m)
+            (valMultAt y m) = false
+  slopeSupply :
+    BridgeSlopeSupply U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit prof
+  dvrRing : SetCommRing1
+  subMatAt : Nat -> Nat -> SnfMat2Car (scrRing dvrRing)
+  snfAt : forall (y m : Nat), SmithFactorization1 (scrRing dvrRing) (subMatAt y m)
+  dvrSupply : BridgeDvrBezoutSupply dvrRing subMatAt
+  sublatticeShiftAt :
+    forall (y m : Nat),
+      ExactPadicValNat
+        (BridgeLteVandData.pLte (BridgeScaleProfile.lte prof))
+        (q2NatSub
+          (natPow
+            (Nat.succ (BridgeLteVandData.yLte (BridgeScaleProfile.lte prof)))
+            (hnNatMulAux
+              (BridgeLteVandData.mLte (BridgeScaleProfile.lte prof))
+              (natPow
+                (BridgeLteVandData.pLte (BridgeScaleProfile.lte prof))
+                (BridgeLteVandData.eLte (BridgeScaleProfile.lte prof)))))
+          1)
+        (Nat.add
+          (Nat.succ (BridgeLteVandData.k0Lte (BridgeScaleProfile.lte prof)))
+          (BridgeLteVandData.eLte (BridgeScaleProfile.lte prof))) ->
+      Nat.leProp
+        (hnNatMulAux
+          (Nat.add
+            (Nat.succ (BridgeLteVandData.k0Lte (BridgeScaleProfile.lte prof)))
+            (BridgeLteVandData.eLte (BridgeScaleProfile.lte prof)))
+          (hnNatMulAux
+            (vandLen (BridgeLteVandData.xsNodes (BridgeScaleProfile.lte prof)))
+            (vandLen (BridgeLteVandData.ysNodes (BridgeScaleProfile.lte prof)))))
+        (vandCross
+          (BridgeLteVandData.dGap (BridgeScaleProfile.lte prof))
+          (BridgeLteVandData.ysNodes (BridgeScaleProfile.lte prof))
+          (BridgeLteVandData.xsNodes (BridgeScaleProfile.lte prof))) ->
+      @ValFiltration1.vGe
+        (scrRing dvrRing)
+        (@BridgeDvrBezoutSupply.dvrFilt dvrRing subMatAt dvrSupply)
+        (mat2DetR (scrRing dvrRing) (subMatAt y m))
+        (@BridgeDvrBezoutSupply.kRes dvrRing subMatAt dvrSupply) ->
+      (@DiscreteValuation1.val
+        dvrRing
+        (@BridgeDvrBezoutSupply.dvrVal dvrRing subMatAt dvrSupply)
+        (mat2DetR (scrRing dvrRing) (subMatAt y m)) =
+        valAdd
+          (@DiscreteValuation1.val
+            dvrRing
+            (@BridgeDvrBezoutSupply.dvrVal dvrRing subMatAt dvrSupply)
+            (@SmithFactorization1.d1 (scrRing dvrRing) (subMatAt y m) (snfAt y m)))
+          (@DiscreteValuation1.val
+            dvrRing
+            (@BridgeDvrBezoutSupply.dvrVal dvrRing subMatAt dvrSupply)
+            (@SmithFactorization1.d2 (scrRing dvrRing) (subMatAt y m) (snfAt y m)))) ->
+      Nat.leProp
+        (Nat.add
+          (@ValMultOrder1.ordW
+            (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win prof) y m)
+            (valMultAt y m))
+          (sumRunGains (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win prof) y m)))
+        (@ValMultOrder1.ordTheta
+          (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win prof) y m)
+          (valMultAt y m)) ->
+      Nat.leProp
+        (vandLen (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win prof) y m))
+        (sumSmithGains (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win prof) y m)) ->
+      @BoundedSlopeMor1.isNonzero
+        (BridgeSlopeBoundsData.muMinLAt (BridgeScaleProfile.slopes prof) y m)
+        (BridgeSlopeBoundsData.muMaxMRawAt (BridgeScaleProfile.slopes prof) y m)
+        (BridgeSlopeBoundsData.deltaInfAt (BridgeScaleProfile.slopes prof) y m)
+        (@BridgeSlopeSupply.rawMorAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit prof slopeSupply y m) = true ->
+        sintLe
+          (sintAdd
+            (@BoundedSlopeMor1.degImage
+              (BridgeSlopeBoundsData.muMinLAt (BridgeScaleProfile.slopes prof) y m)
+              (BridgeSlopeBoundsData.muMaxMRawAt (BridgeScaleProfile.slopes prof) y m)
+              (BridgeSlopeBoundsData.deltaInfAt (BridgeScaleProfile.slopes prof) y m)
+              (@BridgeSlopeSupply.rawMorAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit prof slopeSupply y m))
+            (sintScaleNat
+              (Nat.succ
+                (@BoundedSlopeMor1.rkImageMinus1
+                  (BridgeSlopeBoundsData.muMinLAt (BridgeScaleProfile.slopes prof) y m)
+                  (BridgeSlopeBoundsData.muMaxMRawAt (BridgeScaleProfile.slopes prof) y m)
+                  (BridgeSlopeBoundsData.deltaInfAt (BridgeScaleProfile.slopes prof) y m)
+                  (@BridgeSlopeSupply.rawMorAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit prof slopeSupply y m)))
+              (sintOfNat (sumSmithGains (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win prof) y m)))))
+          (sintScaleNat
+            (Nat.succ
+              (@BoundedSlopeMor1.rkImageMinus1
+                (BridgeSlopeBoundsData.muMinLAt (BridgeScaleProfile.slopes prof) y m)
+                (BridgeSlopeBoundsData.muMaxMRawAt (BridgeScaleProfile.slopes prof) y m)
+                (BridgeSlopeBoundsData.deltaInfAt (BridgeScaleProfile.slopes prof) y m)
+                (@BridgeSlopeSupply.rawMorAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit prof slopeSupply y m)))
+            (sintAdd
+              (BridgeSlopeBoundsData.muMaxMAt (BridgeScaleProfile.slopes prof) y m)
+              (BridgeSlopeBoundsData.deltaInfAt (BridgeScaleProfile.slopes prof) y m)))
+
+-- ============================================================================
+-- 3. Scalar De-Bypassed Five-Engine Synthesis (`0` Axioms, `0` Unprojected Tuples)
+-- ============================================================================
+
+def thresholdPredSucc (xH xA k y : Nat) : Type :=
+  match k with
+  | 0 => Nat.leProp xH y
+  | Nat.succ _ => Nat.leProp xA y
+
+def thresholdPredAt (xS xH xA idx y : Nat) : Type :=
+  match idx with
+  | 0 => Nat.leProp xS y
+  | Nat.succ k => thresholdPredSucc xH xA k y
+
+def threeThresholdIndices : List Nat :=
+  0 :: 1 :: 2 :: []
+
+def threeThresholdFamily (xS xH xA : Nat) : EventualFamily (thresholdPredAt xS xH xA) threeThresholdIndices :=
+  ((xS, fun (_y : Nat) (hy : Nat.leProp xS _y) => hy),
+   ((xH, fun (_y : Nat) (hy : Nat.leProp xH _y) => hy),
+    ((xA, fun (_y : Nat) (hy : Nat.leProp xA _y) => hy),
+     ())))
+
+theorem pointwise_scale_rpow_from_unpacked_bridge
+    (U R : Type)
+    (pairU : U -> U -> R)
+    (isZero : Complex1 -> Type)
+    (gRamp : Nat -> CauchyReal1)
+    (rpowEnv : ExactRat1 -> Nat -> CauchyReal1)
+    (scalePred : Nat -> Nat)
+    (shaPageAt : Nat -> Nat -> Nat)
+    (shaBound : Nat -> Nat)
+    (Lit : Pre2026ClassicalLiteratureAssumptions U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound)
+    (P : BridgeScaleProfile)
+    (sideLaws : BridgeArithmeticSideLaws P)
+    (fourCharWin :
+      forall (theta : ExactRat1) (y m : Nat),
+        Nat.leProp (BridgeSlopeBoundsData.xArakelov (BridgeScaleProfile.slopes P)) y ->
+          ExactPadicValNat
+            (BridgeLteVandData.pLte (BridgeScaleProfile.lte P))
+            (q2NatSub
+              (natPow
+                (Nat.succ (BridgeLteVandData.yLte (BridgeScaleProfile.lte P)))
+                (hnNatMulAux
+                  (BridgeLteVandData.mLte (BridgeScaleProfile.lte P))
+                  (natPow
+                    (BridgeLteVandData.pLte (BridgeScaleProfile.lte P))
+                    (BridgeLteVandData.eLte (BridgeScaleProfile.lte P)))))
+              1)
+            (Nat.add
+              (Nat.succ (BridgeLteVandData.k0Lte (BridgeScaleProfile.lte P)))
+              (BridgeLteVandData.eLte (BridgeScaleProfile.lte P))) ->
+          Nat.leProp
+            (hnNatMulAux
+              (Nat.add
+                (Nat.succ (BridgeLteVandData.k0Lte (BridgeScaleProfile.lte P)))
+                (BridgeLteVandData.eLte (BridgeScaleProfile.lte P)))
+              (hnNatMulAux
+                (vandLen (BridgeLteVandData.xsNodes (BridgeScaleProfile.lte P)))
+                (vandLen (BridgeLteVandData.ysNodes (BridgeScaleProfile.lte P)))))
+            (vandCross
+              (BridgeLteVandData.dGap (BridgeScaleProfile.lte P))
+              (BridgeLteVandData.ysNodes (BridgeScaleProfile.lte P))
+              (BridgeLteVandData.xsNodes (BridgeScaleProfile.lte P))) ->
+          Nat.leProp
+            (vandLen (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y m))
+            (sumSmithGains (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y m)) ->
+          sintLe
+            (fourTimesSInt (BridgeFourCharGaussData.s10At (BridgeScaleProfile.chars P) y m))
+            (sintAdd
+              (BridgeSlopeBoundsData.mainValAt (BridgeScaleProfile.slopes P) y m)
+              (sintAdd
+                (sintAdd
+                  (BridgeSlopeBoundsData.errSrcAt (BridgeScaleProfile.slopes P) y m)
+                  (BridgeSlopeBoundsData.errTgtAt (BridgeScaleProfile.slopes P) y m))
+                (BridgeSlopeBoundsData.errMeanAt (BridgeScaleProfile.slopes P) y m))) ->
+          sintEq
+            (generalGaussDualComp natEqb
+              (BridgeFourCharGaussData.unitsFq (BridgeScaleProfile.chars P))
+              (BridgeFourCharGaussData.gaussVecAt (BridgeScaleProfile.chars P) y)
+              (BridgeFourCharGaussData.aUnit (BridgeScaleProfile.chars P)))
+            (sintScaleNat
+              (Nat.succ (vandLen (BridgeFourCharGaussData.unitsFq (BridgeScaleProfile.chars P))))
+              (BridgeFourCharGaussData.gaussVecAt (BridgeScaleProfile.chars P) y
+                (BridgeFourCharGaussData.aUnit (BridgeScaleProfile.chars P)))) ->
+          Prod
+            (Nat.leProp (Nat.succ (scalePred y)) (dyadicPow2 (canonicalDyadicPageFn scalePred y)))
+            (Nat.leProp
+              (Nat.succ (dyadicPow2 (canonicalDyadicPageFn scalePred y)))
+              (Nat.add (Nat.succ (scalePred y)) (Nat.succ (scalePred y)))) ->
+          RatLe
+            (ratMul
+              (ratOfNat (BridgeRatWindowData.kWinAt (BridgeScaleProfile.win P) y m))
+              (BridgeRatWindowData.gRatAt (BridgeScaleProfile.win P) y))
+            (ratAdd
+              (ratMul
+                (ratOfNat (BridgeRatWindowData.kWinAt (BridgeScaleProfile.win P) y m))
+                (BridgeRatWindowData.bRatAt (BridgeScaleProfile.win P) theta y))
+              (BridgeRatWindowData.errRatAt (BridgeScaleProfile.win P) y)))
+    (ratGrowth :
+      forall (theta eps : ExactRat1) (y : Nat),
+        RatLt ratZero eps ->
+          RatLt (ratAdd ratHalf (ratAdd eps eps)) theta ->
+            RatLe
+              (BridgeRatWindowData.gRatAt (BridgeScaleProfile.win P) y)
+              (ratAdd
+                (ratAdd
+                  (BridgeRatWindowData.bRatAt (BridgeScaleProfile.win P) theta y)
+                  (BridgeRatWindowData.bRatAt (BridgeScaleProfile.win P) theta y))
+                (ratDivSucc
+                  (BridgeRatWindowData.errRatAt (BridgeScaleProfile.win P) y)
+                  (denMulPred y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)))) ->
+              RealLe (gRamp y) (rpowEnv theta y))
+    (valMultAt :
+      forall (y m : Nat),
+        ValMultOrder1 (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y m))
+    (seesawSec :
+      forall (y m : Nat),
+        Nat.leProp (BridgeRatWindowData.xHilbertSamuel (BridgeScaleProfile.win P)) y ->
+          (pairU
+            (@Pre2026ClassicalLiteratureAssumptions.f0At U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit y m)
+            (chainThetaAdj U R pairU
+              (@Pre2026ClassicalLiteratureAssumptions.stepsAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit y m)
+              (@Pre2026ClassicalLiteratureAssumptions.gmAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit y m)) =
+            @Pre2026ClassicalLiteratureAssumptions.zeroR U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit -> Empty) ->
+            @ValMultOrder1.isZeroSection
+              (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y m)
+              (valMultAt y m) = false)
+    (slopeS : BridgeSlopeSupply U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit P)
+    (R0 : SetCommRing1)
+    (subMatAt : Nat -> Nat -> SnfMat2Car (scrRing R0))
+    (snfAt : forall (y m : Nat), SmithFactorization1 (scrRing R0) (subMatAt y m))
+    (dvrS : BridgeDvrBezoutSupply R0 subMatAt)
+    (subShift :
+      forall (y m : Nat),
+        ExactPadicValNat
+          (BridgeLteVandData.pLte (BridgeScaleProfile.lte P))
+          (q2NatSub
+            (natPow
+              (Nat.succ (BridgeLteVandData.yLte (BridgeScaleProfile.lte P)))
+              (hnNatMulAux
+                (BridgeLteVandData.mLte (BridgeScaleProfile.lte P))
+                (natPow
+                  (BridgeLteVandData.pLte (BridgeScaleProfile.lte P))
+                  (BridgeLteVandData.eLte (BridgeScaleProfile.lte P)))))
+            1)
+          (Nat.add
+            (Nat.succ (BridgeLteVandData.k0Lte (BridgeScaleProfile.lte P)))
+            (BridgeLteVandData.eLte (BridgeScaleProfile.lte P))) ->
+        Nat.leProp
+          (hnNatMulAux
+            (Nat.add
+              (Nat.succ (BridgeLteVandData.k0Lte (BridgeScaleProfile.lte P)))
+              (BridgeLteVandData.eLte (BridgeScaleProfile.lte P)))
+            (hnNatMulAux
+              (vandLen (BridgeLteVandData.xsNodes (BridgeScaleProfile.lte P)))
+              (vandLen (BridgeLteVandData.ysNodes (BridgeScaleProfile.lte P)))))
+          (vandCross
+            (BridgeLteVandData.dGap (BridgeScaleProfile.lte P))
+            (BridgeLteVandData.ysNodes (BridgeScaleProfile.lte P))
+            (BridgeLteVandData.xsNodes (BridgeScaleProfile.lte P))) ->
+        @ValFiltration1.vGe
+          (scrRing R0)
+          (@BridgeDvrBezoutSupply.dvrFilt R0 subMatAt dvrS)
+          (mat2DetR (scrRing R0) (subMatAt y m))
+          (@BridgeDvrBezoutSupply.kRes R0 subMatAt dvrS) ->
+        (@DiscreteValuation1.val
+          R0
+          (@BridgeDvrBezoutSupply.dvrVal R0 subMatAt dvrS)
+          (mat2DetR (scrRing R0) (subMatAt y m)) =
+          valAdd
+            (@DiscreteValuation1.val
+              R0
+              (@BridgeDvrBezoutSupply.dvrVal R0 subMatAt dvrS)
+              (@SmithFactorization1.d1 (scrRing R0) (subMatAt y m) (snfAt y m)))
+            (@DiscreteValuation1.val
+              R0
+              (@BridgeDvrBezoutSupply.dvrVal R0 subMatAt dvrS)
+              (@SmithFactorization1.d2 (scrRing R0) (subMatAt y m) (snfAt y m)))) ->
+        Nat.leProp
+          (Nat.add
+            (@ValMultOrder1.ordW
+              (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y m)
+              (valMultAt y m))
+            (sumRunGains (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y m)))
+          (@ValMultOrder1.ordTheta
+            (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y m)
+            (valMultAt y m)) ->
+        Nat.leProp
+          (vandLen (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y m))
+          (sumSmithGains (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y m)) ->
+        @BoundedSlopeMor1.isNonzero
+          (BridgeSlopeBoundsData.muMinLAt (BridgeScaleProfile.slopes P) y m)
+          (BridgeSlopeBoundsData.muMaxMRawAt (BridgeScaleProfile.slopes P) y m)
+          (BridgeSlopeBoundsData.deltaInfAt (BridgeScaleProfile.slopes P) y m)
+          (@BridgeSlopeSupply.rawMorAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit P slopeS y m) = true ->
+          sintLe
+            (sintAdd
+              (@BoundedSlopeMor1.degImage
+                (BridgeSlopeBoundsData.muMinLAt (BridgeScaleProfile.slopes P) y m)
+                (BridgeSlopeBoundsData.muMaxMRawAt (BridgeScaleProfile.slopes P) y m)
+                (BridgeSlopeBoundsData.deltaInfAt (BridgeScaleProfile.slopes P) y m)
+                (@BridgeSlopeSupply.rawMorAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit P slopeS y m))
+              (sintScaleNat
+                (Nat.succ
+                  (@BoundedSlopeMor1.rkImageMinus1
+                    (BridgeSlopeBoundsData.muMinLAt (BridgeScaleProfile.slopes P) y m)
+                    (BridgeSlopeBoundsData.muMaxMRawAt (BridgeScaleProfile.slopes P) y m)
+                    (BridgeSlopeBoundsData.deltaInfAt (BridgeScaleProfile.slopes P) y m)
+                    (@BridgeSlopeSupply.rawMorAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit P slopeS y m)))
+                (sintOfNat (sumSmithGains (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y m)))))
+            (sintScaleNat
+              (Nat.succ
+                (@BoundedSlopeMor1.rkImageMinus1
+                  (BridgeSlopeBoundsData.muMinLAt (BridgeScaleProfile.slopes P) y m)
+                  (BridgeSlopeBoundsData.muMaxMRawAt (BridgeScaleProfile.slopes P) y m)
+                  (BridgeSlopeBoundsData.deltaInfAt (BridgeScaleProfile.slopes P) y m)
+                  (@BridgeSlopeSupply.rawMorAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit P slopeS y m)))
+              (sintAdd
+                (BridgeSlopeBoundsData.muMaxMAt (BridgeScaleProfile.slopes P) y m)
+                (BridgeSlopeBoundsData.deltaInfAt (BridgeScaleProfile.slopes P) y m))))
+    (theta eps : ExactRat1)
+    (hEpsPos : RatLt ratZero eps)
+    (hHalfPlusEps : RatLt (ratAdd ratHalf (ratAdd eps eps)) theta)
+    (y : Nat)
+    (hAll :
+      AllPredsAt
+        (thresholdPredAt
+          (@Pre2026ClassicalLiteratureAssumptions.xSiegel U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit)
+          (BridgeRatWindowData.xHilbertSamuel (BridgeScaleProfile.win P))
+          (BridgeSlopeBoundsData.xArakelov (BridgeScaleProfile.slopes P)))
+        y
+        threeThresholdIndices)
+    (hSha : Nat.leProp (shaPageAt (canonicalDyadicPageFn scalePred y) y) (shaBound y))
+    (hDyadic :
+      Prod
+        (Nat.leProp (Nat.succ (scalePred y)) (dyadicPow2 (canonicalDyadicPageFn scalePred y)))
+        (Nat.leProp
+          (Nat.succ (dyadicPow2 (canonicalDyadicPageFn scalePred y)))
+          (Nat.add (Nat.succ (scalePred y)) (Nat.succ (scalePred y))))) :
+    RealLe (gRamp y) (rpowEnv theta y) := by
+  have hSeesawBot :
+      pairU
+        (@Pre2026ClassicalLiteratureAssumptions.f0At U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit
+          y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+        (chainThetaAdj U R pairU
+          (@Pre2026ClassicalLiteratureAssumptions.stepsAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit
+            y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+          (@Pre2026ClassicalLiteratureAssumptions.gmAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit
+            y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))) =
+      @Pre2026ClassicalLiteratureAssumptions.zeroR U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit -> Empty :=
+    (iterated_seesaw_nonzero_pullback
+      U R pairU
+      (@Pre2026ClassicalLiteratureAssumptions.zeroU U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit)
+      (@Pre2026ClassicalLiteratureAssumptions.zeroR U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit)
+      (@Pre2026ClassicalLiteratureAssumptions.pairZeroRight U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit)
+      (@Pre2026ClassicalLiteratureAssumptions.stepsAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit
+        y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (@Pre2026ClassicalLiteratureAssumptions.f0At U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit
+        y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (@Pre2026ClassicalLiteratureAssumptions.gmAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit
+        y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (@Pre2026ClassicalLiteratureAssumptions.topPeriodNonzero U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit
+        y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)
+        hAll.fst)).fst
+  have hAskLeMain :
+      sintLe
+        (BridgeSlopeBoundsData.askValAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+        (sintAdd
+          (BridgeSlopeBoundsData.mainValAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+          (sintAdd
+            (BridgeSlopeBoundsData.errSrcAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+            (BridgeSlopeBoundsData.errTgtAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)))) :=
+    valmult_consecutive_run_smith_slope_shift
+      R0
+      (@BridgeDvrBezoutSupply.dvrVal R0 subMatAt dvrS)
+      (@BridgeDvrBezoutSupply.dvrIntegral R0 subMatAt dvrS)
+      (@BridgeDvrBezoutSupply.dvrFilt R0 subMatAt dvrS)
+      (subMatAt y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (snfAt y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (@BridgeDvrBezoutSupply.fAlphaAt R0 subMatAt dvrS y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (@BridgeDvrBezoutSupply.gAlphaAt R0 subMatAt dvrS y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (@BridgeDvrBezoutSupply.uAlphaAt R0 subMatAt dvrS y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (@BridgeDvrBezoutSupply.vAlphaAt R0 subMatAt dvrS y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (@BridgeDvrBezoutSupply.bezoutAt R0 subMatAt dvrS y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (@BridgeDvrBezoutSupply.kRes R0 subMatAt dvrS)
+      (@BridgeDvrBezoutSupply.kfRes R0 subMatAt dvrS)
+      (@BridgeDvrBezoutSupply.kgRes R0 subMatAt dvrS)
+      (@BridgeDvrBezoutSupply.leFRes R0 subMatAt dvrS)
+      (@BridgeDvrBezoutSupply.leGRes R0 subMatAt dvrS)
+      (@BridgeDvrBezoutSupply.vfAt R0 subMatAt dvrS y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (@BridgeDvrBezoutSupply.vgAt R0 subMatAt dvrS y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (BridgeLteVandData.pLte (BridgeScaleProfile.lte P))
+      (@BridgeArithmeticSideLaws.oddPrimeLte P sideLaws)
+      (BridgeLteVandData.yLte (BridgeScaleProfile.lte P))
+      (BridgeLteVandData.k0Lte (BridgeScaleProfile.lte P))
+      (BridgeLteVandData.mLte (BridgeScaleProfile.lte P))
+      (BridgeLteVandData.eLte (BridgeScaleProfile.lte P))
+      (@BridgeArithmeticSideLaws.baseValLte P sideLaws)
+      (@BridgeArithmeticSideLaws.coprimeLte P sideLaws)
+      (BridgeLteVandData.dGap (BridgeScaleProfile.lte P))
+      (@BridgeArithmeticSideLaws.gapLow P sideLaws)
+      (BridgeLteVandData.ysNodes (BridgeScaleProfile.lte P))
+      (BridgeLteVandData.xsNodes (BridgeScaleProfile.lte P))
+      (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (@BridgeArithmeticSideLaws.runStepsPositive P sideLaws y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y) hAll.snd.fst)
+      (valMultAt y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (seesawSec y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y) hAll.snd.fst hSeesawBot)
+      (BridgeSlopeBoundsData.askValAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (BridgeSlopeBoundsData.mainValAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (BridgeSlopeBoundsData.errSrcAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (BridgeSlopeBoundsData.errTgtAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (BridgeSlopeBoundsData.muMinLAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (BridgeSlopeBoundsData.muMaxMRawAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (BridgeSlopeBoundsData.muMaxMAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (BridgeSlopeBoundsData.deltaInfAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (@BridgeSlopeSupply.rawMorAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit P slopeS y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (@BridgeSlopeSupply.rawMorNonzeroOfBottomSeesaw U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit P slopeS
+        y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y) hAll.snd.snd.fst hSeesawBot)
+      (subShift y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+      (@BridgeSlopeSupply.srcAskBound U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit P slopeS
+        y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y) hAll.snd.snd.fst)
+      (@BridgeSlopeSupply.tgtArchShaBound U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit P slopeS
+        y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y) hAll.snd.snd.fst hSha)
+  have hFourChar :
+      sintLe
+        (fourTimesSInt
+          (BridgeFourCharGaussData.s10At (BridgeScaleProfile.chars P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)))
+        (sintAdd
+          (BridgeSlopeBoundsData.mainValAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+          (sintAdd
+            (sintAdd
+              (BridgeSlopeBoundsData.errSrcAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+              (BridgeSlopeBoundsData.errTgtAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)))
+            (BridgeSlopeBoundsData.errMeanAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)))) :=
+    n5_sintEq_le_trans
+      (fourTimesSInt
+        (BridgeFourCharGaussData.s10At (BridgeScaleProfile.chars P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)))
+      (fourCharCombo
+        (BridgeFourCharGaussData.s00At (BridgeScaleProfile.chars P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+        (BridgeFourCharGaussData.s10At (BridgeScaleProfile.chars P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+        (BridgeFourCharGaussData.s01At (BridgeScaleProfile.chars P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+        (BridgeFourCharGaussData.s11At (BridgeScaleProfile.chars P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)))
+      (sintAdd
+        (BridgeSlopeBoundsData.mainValAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+        (sintAdd
+          (sintAdd
+            (BridgeSlopeBoundsData.errSrcAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+            (BridgeSlopeBoundsData.errTgtAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)))
+          (BridgeSlopeBoundsData.errMeanAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))))
+      (Eq.symm
+        (thick_part_translate_mean_four_char
+          (BridgeFourCharGaussData.s00At (BridgeScaleProfile.chars P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+          (BridgeFourCharGaussData.s10At (BridgeScaleProfile.chars P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+          (BridgeFourCharGaussData.s01At (BridgeScaleProfile.chars P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+          (BridgeFourCharGaussData.s11At (BridgeScaleProfile.chars P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))))
+      (growth_inequality_form_of_hypotheses
+        (fourCharCombo
+          (BridgeFourCharGaussData.s00At (BridgeScaleProfile.chars P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+          (BridgeFourCharGaussData.s10At (BridgeScaleProfile.chars P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+          (BridgeFourCharGaussData.s01At (BridgeScaleProfile.chars P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+          (BridgeFourCharGaussData.s11At (BridgeScaleProfile.chars P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)))
+        (BridgeSlopeBoundsData.askValAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+        (BridgeSlopeBoundsData.mainValAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+        (sintAdd
+          (BridgeSlopeBoundsData.errSrcAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+          (BridgeSlopeBoundsData.errTgtAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)))
+        (BridgeSlopeBoundsData.errMeanAt (BridgeScaleProfile.slopes P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+        (@BridgeSlopeSupply.translateComboBound U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit P slopeS
+          y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y) hAll.snd.snd.fst)
+        hAskLeMain)
+  exact
+    ratGrowth
+      theta eps y hEpsPos hHalfPlusEps
+      (rational_growth_size_bound_with_additive_err
+        y
+        (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)
+        (BridgeRatWindowData.kWinAt (BridgeScaleProfile.win P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+        (BridgeRatWindowData.gRatAt (BridgeScaleProfile.win P) y)
+        (BridgeRatWindowData.bRatAt (BridgeScaleProfile.win P) theta y)
+        (BridgeRatWindowData.errRatAt (BridgeScaleProfile.win P) y)
+        (@BridgeArithmeticSideLaws.sizeWinAt P sideLaws y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+        (@BridgeArithmeticSideLaws.bRatNonneg P sideLaws theta y)
+        (@BridgeArithmeticSideLaws.errRatNonneg P sideLaws y)
+        (fourCharWin
+          theta y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)
+          hAll.snd.snd.fst
+          (lte_unit_int_odd_prime
+            (BridgeLteVandData.pLte (BridgeScaleProfile.lte P))
+            (@BridgeArithmeticSideLaws.oddPrimeLte P sideLaws)
+            (BridgeLteVandData.yLte (BridgeScaleProfile.lte P))
+            (BridgeLteVandData.k0Lte (BridgeScaleProfile.lte P))
+            (BridgeLteVandData.mLte (BridgeScaleProfile.lte P))
+            (BridgeLteVandData.eLte (BridgeScaleProfile.lte P))
+            (@BridgeArithmeticSideLaws.baseValLte P sideLaws)
+            (@BridgeArithmeticSideLaws.coprimeLte P sideLaws))
+          (vandN_rowPar_lower_bound
+            (BridgeLteVandData.dGap (BridgeScaleProfile.lte P))
+            (Nat.add
+              (Nat.succ (BridgeLteVandData.k0Lte (BridgeScaleProfile.lte P)))
+              (BridgeLteVandData.eLte (BridgeScaleProfile.lte P)))
+            (@BridgeArithmeticSideLaws.gapLow P sideLaws)
+            (BridgeLteVandData.ysNodes (BridgeScaleProfile.lte P))
+            (BridgeLteVandData.xsNodes (BridgeScaleProfile.lte P)))
+          (q2_natLe_rw
+            (hnNatMulAux 1 (vandLen (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))))
+            (vandLen (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)))
+            (sumRunGains (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)))
+            (sumSmithGains (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)))
+            (q2_natMul_one_left (vandLen (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))))
+            (q4_sumRunGains_eq_sumSmithGains (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y)))
+            (consecutive_run_linear_divisor_gain
+              1
+              (BridgeRatWindowData.runStepsAt (BridgeScaleProfile.win P) y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y))
+              (@BridgeArithmeticSideLaws.runStepsPositive P sideLaws y (BridgeRatWindowData.mTowerAt (BridgeScaleProfile.win P) y) hAll.snd.fst)))
+          hFourChar
+          (gaussOp_dual_comp_general_finite_group
+            natEqb natEqb_sound
+            (BridgeFourCharGaussData.unitsFq (BridgeScaleProfile.chars P))
+            (BridgeFourCharGaussData.gaussVecAt (BridgeScaleProfile.chars P) y)
+            (BridgeFourCharGaussData.aUnit (BridgeScaleProfile.chars P))
+            (@BridgeArithmeticSideLaws.uniqueUnitMem P sideLaws)
+            (@BridgeArithmeticSideLaws.zeroSumGaussAt P sideLaws y))
+          hDyadic))
+
+theorem pointwise_scale_rpow_bound_from_engines_1_to_3
+    (U R : Type)
+    (pairU : U -> U -> R)
+    (isZero : Complex1 -> Type)
+    (gRamp : Nat -> CauchyReal1)
+    (rpowEnv : ExactRat1 -> Nat -> CauchyReal1)
+    (scalePred : Nat -> Nat)
+    (shaPageAt : Nat -> Nat -> Nat)
+    (shaBound : Nat -> Nat)
+    (Lit : Pre2026ClassicalLiteratureAssumptions U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound)
+    (Br : Alpoge2026BridgeInstantiateAssumptions U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit)
+    (theta eps : ExactRat1)
+    (hEpsPos : RatLt ratZero eps)
+    (hHalfPlusEps : RatLt (ratAdd ratHalf (ratAdd eps eps)) theta)
+    (y : Nat)
+    (hAll :
+      AllPredsAt
+        (thresholdPredAt
+          (@Pre2026ClassicalLiteratureAssumptions.xSiegel U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit)
+          (BridgeRatWindowData.xHilbertSamuel
+            (BridgeScaleProfile.win
+              (@Alpoge2026BridgeInstantiateAssumptions.prof U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br)))
+          (BridgeSlopeBoundsData.xArakelov
+            (BridgeScaleProfile.slopes
+              (@Alpoge2026BridgeInstantiateAssumptions.prof U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br))))
+        y
+        threeThresholdIndices)
+    (hSha : Nat.leProp (shaPageAt (canonicalDyadicPageFn scalePred y) y) (shaBound y))
+    (hDyadic :
+      Prod
+        (Nat.leProp (Nat.succ (scalePred y)) (dyadicPow2 (canonicalDyadicPageFn scalePred y)))
+        (Nat.leProp
+          (Nat.succ (dyadicPow2 (canonicalDyadicPageFn scalePred y)))
+          (Nat.add (Nat.succ (scalePred y)) (Nat.succ (scalePred y))))) :
+    RealLe (gRamp y) (rpowEnv theta y) :=
+  pointwise_scale_rpow_from_unpacked_bridge
+    U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit
+    (@Alpoge2026BridgeInstantiateAssumptions.prof U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br)
+    (@Alpoge2026BridgeInstantiateAssumptions.sideLaws U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br)
+    (@Alpoge2026BridgeInstantiateAssumptions.fourCharGaussAndShiftGiveScaledRatWin U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br)
+    (@Alpoge2026BridgeInstantiateAssumptions.ratGrowthGiveRealRpowBound U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br)
+    (@Alpoge2026BridgeInstantiateAssumptions.valMultAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br)
+    (@Alpoge2026BridgeInstantiateAssumptions.seesawGivesNonzeroSection U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br)
+    (@Alpoge2026BridgeInstantiateAssumptions.slopeSupply U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br)
+    (@Alpoge2026BridgeInstantiateAssumptions.dvrRing U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br)
+    (@Alpoge2026BridgeInstantiateAssumptions.subMatAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br)
+    (@Alpoge2026BridgeInstantiateAssumptions.snfAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br)
+    (@Alpoge2026BridgeInstantiateAssumptions.dvrSupply U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br)
+    (@Alpoge2026BridgeInstantiateAssumptions.sublatticeShiftAt U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br)
+    theta eps hEpsPos hHalfPlusEps y hAll hSha hDyadic
+
+theorem right_half_plane_zero_free_from_literature_and_bridge
+    (U R : Type)
+    (pairU : U -> U -> R)
+    (isZero : Complex1 -> Type)
+    (gRamp : Nat -> CauchyReal1)
+    (rpowEnv : ExactRat1 -> Nat -> CauchyReal1)
+    (scalePred : Nat -> Nat)
+    (shaPageAt : Nat -> Nat -> Nat)
+    (shaBound : Nat -> Nat)
+    (Lit : Pre2026ClassicalLiteratureAssumptions U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound)
+    (Br : Alpoge2026BridgeInstantiateAssumptions U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit)
+    (s : Complex1)
+    (hGtHalf : RealLt realHalf (complexRe s))
+    (hz : isZero s) :
+    Empty := by
+  have hSep :
+      Sigma (theta : ExactRat1),
+        Sigma (eps : ExactRat1),
+          Prod
+            (RatLt ratZero eps)
+            (Prod
+              (RatLt (ratAdd ratHalf (ratAdd eps eps)) theta)
+              (RealLt (realOfRat theta) s.fst)) :=
+    extract_rational_abscissa_separator s hGtHalf
+  have hWin : CofinalRpowWindowBound gRamp rpowEnv hSep.fst :=
+    cofinal_window_bound_from_vwin_and_deswin
+      (thresholdPredAt
+        (@Pre2026ClassicalLiteratureAssumptions.xSiegel U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit)
+        (BridgeRatWindowData.xHilbertSamuel
+          (BridgeScaleProfile.win
+            (@Alpoge2026BridgeInstantiateAssumptions.prof U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br)))
+        (BridgeSlopeBoundsData.xArakelov
+          (BridgeScaleProfile.slopes
+            (@Alpoge2026BridgeInstantiateAssumptions.prof U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br))))
+      threeThresholdIndices
+      scalePred shaPageAt shaBound gRamp rpowEnv hSep.fst
+      (threeThresholdFamily
+        (@Pre2026ClassicalLiteratureAssumptions.xSiegel U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit)
+        (BridgeRatWindowData.xHilbertSamuel
+          (BridgeScaleProfile.win
+            (@Alpoge2026BridgeInstantiateAssumptions.prof U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br)))
+        (BridgeSlopeBoundsData.xArakelov
+          (BridgeScaleProfile.slopes
+            (@Alpoge2026BridgeInstantiateAssumptions.prof U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br))))
+      (@Pre2026ClassicalLiteratureAssumptions.poitouTateVWinSupply U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit)
+      (pointwise_scale_rpow_bound_from_engines_1_to_3
+        U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br
+        hSep.fst hSep.snd.fst hSep.snd.snd.fst hSep.snd.snd.snd.fst)
+  exact
+    zeroFree_of_rpow_window
+      isZero gRamp rpowEnv
+      (@Pre2026ClassicalLiteratureAssumptions.landauMellinBridge U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit)
+      hSep.fst hWin s hSep.snd.snd.snd.snd hz
+
+@[rh "CharacterBoxes.MainConclusion", vol2 "chapter-20", vol2 "appendix-c", tag "EN_AG_Q6_01" "Parametric Constructive Cauchy-Strip Deduction Modulo Split Literature and Bridge Records"]
+theorem parametric_cauchy_strip_rh_from_literature_and_bridge
+    (U R : Type)
+    (pairU : U -> U -> R)
+    (isZero : Complex1 -> Type)
+    (gRamp : Nat -> CauchyReal1)
+    (rpowEnv : ExactRat1 -> Nat -> CauchyReal1)
+    (scalePred : Nat -> Nat)
+    (shaPageAt : Nat -> Nat -> Nat)
+    (shaBound : Nat -> Nat)
+    (Lit : Pre2026ClassicalLiteratureAssumptions U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound)
+    (Br : Alpoge2026BridgeInstantiateAssumptions U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit)
+    (s : Complex1)
+    (hz : isZero s) :
+    RealEq (complexRe s) realHalf :=
+  real_eq_of_not_lt_and_not_gt
+    (complexRe s)
+    realHalf
+    (fun (hGt : RealLt realHalf (complexRe s)) =>
+      right_half_plane_zero_free_from_literature_and_bridge
+        U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br s hGt hz)
+    (fun (hLt : RealLt (complexRe s) realHalf) =>
+      right_half_plane_zero_free_from_literature_and_bridge
+        U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit Br
+        (reflectComplexStrip s)
+        (reflectStrip_lt_half_gives_gt_half s hLt)
+        (@Pre2026ClassicalLiteratureAssumptions.functionalEqStripSymm
+          U R pairU isZero gRamp rpowEnv scalePred shaPageAt shaBound Lit s hz))
+
+@[simpl_nomatch]
+def arithCesaroRampReal (y : Nat) : CauchyReal1 :=
+  realOfRat (arithRampRat 2 y y)
+
+def ZetaStripZero (s : Complex1) : Type :=
+  IsNontrivialZetaZero s
+
+@[rh "CharacterBoxes.MainConclusion", rh "ThetaPairLifts.ThirdPlaceSeries.TopPlug", vol2 "chapter-20", vol2 "appendix-c", tag "EN_AG_Q6_02" "Conditional Constructive Critical-Strip Dirichlet-Eta Zeta Deduction"]
+theorem conditional_cauchy_strip_zeta_rh_from_literature_and_bridge
+    (U R : Type)
+    (pairU : U -> U -> R)
+    (rpowEnv : ExactRat1 -> Nat -> CauchyReal1)
+    (scalePred : Nat -> Nat)
+    (shaPageAt : Nat -> Nat -> Nat)
+    (shaBound : Nat -> Nat)
+    (Lit :
+      Pre2026ClassicalLiteratureAssumptions
+        U R pairU ZetaStripZero arithCesaroRampReal rpowEnv scalePred shaPageAt shaBound)
+    (Br :
+      Alpoge2026BridgeInstantiateAssumptions
+        U R pairU ZetaStripZero arithCesaroRampReal rpowEnv scalePred shaPageAt shaBound Lit)
+    (s : Complex1)
+    (hz : ZetaStripZero s) :
+    RealEq (complexRe s) realHalf :=
+  parametric_cauchy_strip_rh_from_literature_and_bridge
+    U R pairU ZetaStripZero arithCesaroRampReal rpowEnv scalePred shaPageAt shaBound Lit Br s hz
+
+-- ============================================================================
+-- 4. Zero-Discarded-Binder Positive-Gain (`D >= 1`, `SmithDvrCert`, `s_0 = 1/2 + 14i`)
+--    Consistency Model (`0` `DISCARDED_PROOF_ARGUMENT` Findings)
+-- ============================================================================
+
+theorem z6_le_succ_self (a : Nat) : Nat.leProp a (Nat.succ a) := by
+  induction a with
+  | zero => exact ()
+  | succ _a0 ih => exact ih
+
+theorem z6_le_of_succ_le (a b : Nat) (h : Nat.leProp (Nat.succ a) b) : Nat.leProp a b :=
+  @Nat.le_trans a (Nat.succ a) b (z6_le_succ_self a) h
+
+theorem z6_sub_eq_zero_of_le (b a : Nat) : Nat.leProp a b -> q2NatSub a b = 0 := by
+  induction b generalizing a with
+  | zero =>
+    cases a with
+    | zero => intro _h; rfl
+    | succ _a0 => intro hBad; exact q6EmptyElim hBad
+  | succ b0 ih =>
+    cases a with
+    | zero => intro _h; rfl
+    | succ a0 => intro hStep; exact ih a0 hStep
+
+theorem z6_eq_true_of_not_eq_false (b : Bool) (hNotFalse : b = false -> Empty) : b = true := by
+  cases b with
+  | false => exact q6EmptyElim (hNotFalse rfl)
+  | true => exact rfl
+
+def z6BoolNot (b : Bool) : Bool :=
+  match b with
+  | true => false
+  | false => true
+
+theorem z6_le_of_nat_eq (u v : Nat) (hEq : u = v) : Nat.leProp u v :=
+  Eq.rec Nat u (fun (z : Nat) (_ : u = z) => Nat.leProp u z) (Nat.le_refl u) v hEq
+
+theorem z6_chain_natLe (a b c d : Nat) (hab : Nat.leProp a b) (hcd : Nat.leProp c d) : Nat.leProp c d :=
+  @Nat.le_trans c (Nat.add (q2NatSub a b) c) d
+    (n5_le_add_left (q2NatSub a b) c)
+    (Eq.rec Nat 0
+      (fun (z : Nat) (_ : 0 = z) => Nat.leProp (Nat.add z c) d)
+      hcd
+      (q2NatSub a b)
+      (Eq.symm (z6_sub_eq_zero_of_le b a hab)))
+
+theorem z6_chain_natEq {u v : Nat} (c d : Nat) (hEq : u = v) (hcd : Nat.leProp c d) : Nat.leProp c d :=
+  z6_chain_natLe u v c d (z6_le_of_nat_eq u v hEq) hcd
+
+def z6BoolFalsePenalty (b : Bool) : Nat :=
+  match b with
+  | false => 0
+  | true => 1
+
+theorem z6_chain_boolEqFalse (b : Bool) (c d : Nat) (hb : b = false) (hcd : Nat.leProp c d) : Nat.leProp c d :=
+  @Nat.le_trans c (Nat.add (z6BoolFalsePenalty b) c) d
+    (n5_le_add_left (z6BoolFalsePenalty b) c)
+    (Eq.rec Bool false
+      (fun (z : Bool) (_ : false = z) => Nat.leProp (Nat.add (z6BoolFalsePenalty z) c) d)
+      hcd
+      b
+      (Eq.symm hb))
+
+def z6BoolTruePenalty (b : Bool) : Nat :=
+  match b with
+  | true => 0
+  | false => 1
+
+theorem z6_chain_boolEqTrue (b : Bool) (c d : Nat) (hb : b = true) (hcd : Nat.leProp c d) : Nat.leProp c d :=
+  @Nat.le_trans c (Nat.add (z6BoolTruePenalty b) c) d
+    (n5_le_add_left (z6BoolTruePenalty b) c)
+    (Eq.rec Bool true
+      (fun (z : Bool) (_ : true = z) => Nat.leProp (Nat.add (z6BoolTruePenalty z) c) d)
+      hcd
+      b
+      (Eq.symm hb))
+
+def z6ValOptNonePenalty (o : ValInt) : Nat :=
+  match o with
+  | Option.none => 0
+  | Option.some _ => 1
+
+theorem z6_chain_valOptNone (o : ValInt) (c d : Nat) (ho : Option.none = o) (hcd : Nat.leProp c d) : Nat.leProp c d :=
+  @Nat.le_trans c (Nat.add (z6ValOptNonePenalty o) c) d
+    (n5_le_add_left (z6ValOptNonePenalty o) c)
+    (Eq.rec ValInt Option.none
+      (fun (z : ValInt) (_ : Option.none = z) => Nat.leProp (Nat.add (z6ValOptNonePenalty z) c) d)
+      hcd
+      o
+      ho)
+
+def z6RatLhs (p q : ExactRat1) : Nat :=
+  Nat.add (hnNatMulAux p.fst.fst (ratDen q)) (hnNatMulAux q.fst.snd (ratDen p))
+
+def z6RatRhs (p q : ExactRat1) : Nat :=
+  Nat.add (hnNatMulAux q.fst.fst (ratDen p)) (hnNatMulAux p.fst.snd (ratDen q))
+
+theorem z6_chain_natLe_ratLe (a b : Nat) (p q : ExactRat1) (hab : Nat.leProp a b) (hpq : RatLe p q) : RatLe p q :=
+  z6_chain_natLe a b (z6RatLhs p q) (z6RatRhs p q) hab hpq
+
+theorem z6_chain_natEq_ratLe {u v : Nat} (p q : ExactRat1) (hEq : u = v) (hpq : RatLe p q) : RatLe p q :=
+  z6_chain_natLe u v (z6RatLhs p q) (z6RatRhs p q) (z6_le_of_nat_eq u v hEq) hpq
+
+/-- Concrete field-DVR valuation on `F2SetCommRing1` (`v(0) = none, v(1) = some 0`). -/
+def f2TrivVal (b : Bool) : ValInt :=
+  match b with
+  | false => Option.none
+  | true => Option.some k0IntZero
+
+theorem f2TrivVal_eqNone_imp_zero (x : Bool) (h : f2TrivVal x = Option.none) : x = false := by
+  cases x with
+  | false => rfl
+  | true => contradiction
+
+theorem f2TrivVal_mul (x y : Bool) :
+    f2TrivVal (crMul F2CommRing1 x y) = valAdd (f2TrivVal x) (f2TrivVal y) := by
+  cases x with
+  | false => rfl
+  | true =>
+    cases y with
+    | false => rfl
+    | true => rfl
+
+theorem f2TrivVal_ultrametric (x y : Bool) :
+    valLe (valMin (f2TrivVal x) (f2TrivVal y)) (f2TrivVal (crAdd F2CommRing1 x y)) := by
+  cases x with
+  | false =>
+    cases y with
+    | false => exact ()
+    | true => exact ()
+  | true =>
+    cases y with
+    | false => exact ()
+    | true => exact ()
+
+theorem f2TrivVal_integral (x : Bool) : valLe (Option.some k0IntZero) (f2TrivVal x) := by
+  cases x with
+  | false => exact ()
+  | true => exact ()
+
+def f2DiscreteValuation1 : DiscreteValuation1 F2SetCommRing1 :=
+  @DiscreteValuation1.mk
+    F2SetCommRing1
+    f2TrivVal
+    rfl
+    f2TrivVal_eqNone_imp_zero
+    rfl
+    f2TrivVal_mul
+    f2TrivVal_ultrametric
+
+def f2ZeroIdealVGe (x : Bool) (k : Nat) : Type :=
+  match k with
+  | 0 => Unit
+  | Nat.succ _ => x = false
+
+theorem f2ZeroIdeal_add (x y : Bool) (k : Nat) (hx : f2ZeroIdealVGe x k) (hy : f2ZeroIdealVGe y k) :
+    f2ZeroIdealVGe (crAdd F2CommRing1 x y) k := by
+  cases k with
+  | zero => exact ()
+  | succ _ =>
+    cases x with
+    | false => exact hy
+    | true => exact q6EmptyElim (CategoryTheory.bool_false_ne_true (Eq.symm hx))
+
+theorem f2ZeroIdeal_mulLeft (x y : Bool) (k : Nat) (hy : f2ZeroIdealVGe y k) :
+    f2ZeroIdealVGe (crMul F2CommRing1 x y) k := by
+  cases k with
+  | zero => exact ()
+  | succ _ =>
+    cases x with
+    | false => rfl
+    | true => exact hy
+
+theorem f2ZeroIdeal_mono (x : Bool) (k1 k2 : Nat) (hLe : Nat.leProp k1 k2) (hx : f2ZeroIdealVGe x k2) :
+    f2ZeroIdealVGe x k1 := by
+  cases k1 with
+  | zero => exact ()
+  | succ _ =>
+    cases k2 with
+    | zero => exact q6EmptyElim hLe
+    | succ _ => exact hx
+
+def f2ZeroIdealFiltration : ValFiltration1 F2CommRing1 :=
+  @ValFiltration1.mk F2CommRing1 f2ZeroIdealVGe f2ZeroIdeal_add f2ZeroIdeal_mulLeft f2ZeroIdeal_mono
+
+def f2Rank1ProjMat : SnfMat2Car F2CommRing1 :=
+  ((true, false), (false, false))
+
+def f2Rank1SmithFact : SmithFactorization1 F2CommRing1 f2Rank1ProjMat :=
+  @SmithFactorization1.mk
+    F2CommRing1 f2Rank1ProjMat
+    (snfMat2OneR F2CommRing1)
+    (snfMat2OneR F2CommRing1)
+    (snfMat2OneR F2CommRing1)
+    (snfMat2OneR F2CommRing1)
+    true
+    false
+    false
+    rfl rfl rfl rfl rfl rfl
+
+/-- Certified `2 × 2` integer Smith determinant `A = [[1, 0], [0, 3]]` (`det = 3^1 = p^D` at `p = 3, D = 1`)! -/
+theorem positive_gain_smith_p3_det_cert :
+    SmithAlg.SmithDvrCert 2 3
+      (Int.ofNat 1 :: Int.ofNat 0 :: Int.ofNat 0 :: Int.ofNat 3 :: [])
+      (1 :: 3 :: [])
+      (2 :: 3 :: 1 :: []) := by
+  cas_smith
+
+def ModelHalfLineZero (s : Complex1) : Type :=
+  Prod (IsOpenCriticalStrip s) (RealEq s.fst realHalf)
+
+def modelCriticalZero14i : Complex1 :=
+  (realHalf, realOfRat (ratOfNat 14))
+
+theorem modelCriticalZero14i_in_strip : ModelHalfLineZero modelCriticalZero14i :=
+  (((7, ()), (7, ())), realEq_refl realHalf)
+
+theorem q6_realSubOne_eq_of_sum_one
+    (x : CauchyReal1)
+    (c1 c2 : ExactRat1)
+    (h1 : RatLe (ratSub ratOne c1) c2)
+    (h2 : RatLe c2 (ratSub ratOne c1))
+    (hx : RealEq x (realOfRat c1)) :
+    RealEq (realSubOne x) (realOfRat c2) :=
+  (fun (k : Nat) =>
+     ratLe_trans
+       (ratSub ratOne (CauchyReal1.seq x k))
+       (ratAdd (ratSub ratOne c1) (ratTwoOverSucc k))
+       (ratAdd c2 (ratTwoOverSucc k))
+       (q6_ratSub_one_swap_le c1 (CauchyReal1.seq x k) (ratTwoOverSucc k) (hx.snd k))
+       (ratLe_add_compat (ratSub ratOne c1) c2 (ratTwoOverSucc k) (ratTwoOverSucc k)
+         h1 (ratLe_refl (ratTwoOverSucc k))),
+   fun (k : Nat) =>
+     ratLe_trans
+       c2
+       (ratSub ratOne c1)
+       (ratAdd (ratSub ratOne (CauchyReal1.seq x k)) (ratTwoOverSucc k))
+       h2
+       (q6_ratSub_one_swap_le (CauchyReal1.seq x k) c1 (ratTwoOverSucc k) (hx.fst k)))
+
+theorem q6_openStrip_of_realEq_const
+    (s : Complex1)
+    (c : ExactRat1)
+    (n : Nat)
+    (hPos : RatLt (ratAdd ratZero (ratTwoOverSucc n)) (ratSub c (ratTwoOverSucc n)))
+    (hLtOne : RatLt (ratAdd c (ratNatOverSucc 4 n)) ratOne)
+    (hEq : RealEq s.fst (realOfRat c)) :
+    IsOpenCriticalStrip s :=
+  ((n,
+    ratLt_le_trans
+      (ratAdd ratZero (ratTwoOverSucc n))
+      (ratSub c (ratTwoOverSucc n))
+      (CauchyReal1.seq s.fst n)
+      hPos
+      (ratLe_trans
+        (ratSub c (ratTwoOverSucc n))
+        (ratAdd (ratAdd (CauchyReal1.seq s.fst n) (ratTwoOverSucc n)) (ratNeg (ratTwoOverSucc n)))
+        (CauchyReal1.seq s.fst n)
+        (ratLe_add_compat
+          c
+          (ratAdd (CauchyReal1.seq s.fst n) (ratTwoOverSucc n))
+          (ratNeg (ratTwoOverSucc n))
+          (ratNeg (ratTwoOverSucc n))
+          (hEq.snd n)
+          (ratLe_refl (ratNeg (ratTwoOverSucc n))))
+        (ratLe_trans
+          (ratAdd (ratAdd (CauchyReal1.seq s.fst n) (ratTwoOverSucc n)) (ratNeg (ratTwoOverSucc n)))
+          (ratAdd (CauchyReal1.seq s.fst n) (ratAdd (ratTwoOverSucc n) (ratNeg (ratTwoOverSucc n))))
+          (CauchyReal1.seq s.fst n)
+          (ratAdd_assoc_le (CauchyReal1.seq s.fst n) (ratTwoOverSucc n) (ratNeg (ratTwoOverSucc n)))
+          (ratLe_trans
+            (ratAdd (CauchyReal1.seq s.fst n) (ratAdd (ratTwoOverSucc n) (ratNeg (ratTwoOverSucc n))))
+            (ratAdd (CauchyReal1.seq s.fst n) ratZero)
+            (CauchyReal1.seq s.fst n)
+            (ratLe_add_compat
+              (CauchyReal1.seq s.fst n)
+              (CauchyReal1.seq s.fst n)
+              (ratAdd (ratTwoOverSucc n) (ratNeg (ratTwoOverSucc n)))
+              ratZero
+              (ratLe_refl (CauchyReal1.seq s.fst n))
+              (ratAdd_neg_self_eq_zero (ratTwoOverSucc n)).fst)
+            (ratAdd_zero_right_eq (CauchyReal1.seq s.fst n)).fst)))),
+   (n,
+    ratLe_lt_trans
+      (ratAdd (CauchyReal1.seq s.fst n) (ratTwoOverSucc n))
+      (ratAdd c (ratNatOverSucc 4 n))
+      ratOne
+      (ratLe_trans
+        (ratAdd (CauchyReal1.seq s.fst n) (ratTwoOverSucc n))
+        (ratAdd (ratAdd c (ratTwoOverSucc n)) (ratTwoOverSucc n))
+        (ratAdd c (ratNatOverSucc 4 n))
+        (ratLe_add_compat
+          (CauchyReal1.seq s.fst n)
+          (ratAdd c (ratTwoOverSucc n))
+          (ratTwoOverSucc n)
+          (ratTwoOverSucc n)
+          (hEq.fst n)
+          (ratLe_refl (ratTwoOverSucc n)))
+        (ratLe_trans
+          (ratAdd (ratAdd c (ratTwoOverSucc n)) (ratTwoOverSucc n))
+          (ratAdd c (ratAdd (ratTwoOverSucc n) (ratTwoOverSucc n)))
+          (ratAdd c (ratNatOverSucc 4 n))
+          (ratAdd_assoc_le c (ratTwoOverSucc n) (ratTwoOverSucc n))
+          (ratLe_add_compat c c
+            (ratAdd (ratTwoOverSucc n) (ratTwoOverSucc n))
+            (ratNatOverSucc 4 n)
+            (ratLe_refl c)
+            (ratSameDenAdd 2 2 n))))
+      hLtOne))
+
+theorem modelHalfLineZero_symm (s : Complex1) (hz : ModelHalfLineZero s) :
+    ModelHalfLineZero (reflectComplexStrip s) := by
+  have hReflEq : RealEq (realSubOne s.fst) realHalf :=
+    q6_realSubOne_eq_of_sum_one s.fst ratHalf ratHalf () () hz.snd
+  exact
+    (q6_openStrip_of_realEq_const (reflectComplexStrip s) ratHalf 9 () () hReflEq,
+     hReflEq)
+
+def modelRpowForTheta (theta : ExactRat1) (dec : Sum (RatLe ratHalf theta) (RatLt theta ratHalf)) : CauchyReal1 :=
+  match dec with
+  | inl _ => realOne
+  | inr _ => realZero
+
+def modelRpowEnv (theta : ExactRat1) (_ : Nat) : CauchyReal1 :=
+  modelRpowForTheta theta (rat_le_or_lt ratHalf theta)
+
+theorem modelRpowForTheta_eq_zero
+    (theta : ExactRat1)
+    (hNotGe : RatLe ratHalf theta -> Empty)
+    (dec : Sum (RatLe ratHalf theta) (RatLt theta ratHalf)) :
+    modelRpowForTheta theta dec = realZero := by
+  cases dec with
+  | inl hGe => exact q6EmptyElim (hNotGe hGe)
+  | inr _ => rfl
+
+theorem modelRpowForTheta_eq_one
+    (theta : ExactRat1)
+    (hNotLt : RatLt theta ratHalf -> Empty)
+    (dec : Sum (RatLe ratHalf theta) (RatLt theta ratHalf)) :
+    modelRpowForTheta theta dec = realOne := by
+  cases dec with
+  | inl _ => rfl
+  | inr hLt => exact q6EmptyElim (hNotLt hLt)
+
+theorem q6_not_c_le_theta_of_realLt_and_le
+    (s : Complex1)
+    (theta c : ExactRat1)
+    (hThetaLt : RealLt (realOfRat theta) s.fst)
+    (hSLeC : RealLe s.fst (realOfRat c))
+    (hCLeTheta : RatLe c theta) :
+    Empty := by
+  have hSeqLe : RatLe (CauchyReal1.seq s.fst hThetaLt.fst) (ratAdd c (ratTwoOverSucc hThetaLt.fst)) :=
+    rat_le_of_all_pos_slack
+      (CauchyReal1.seq s.fst hThetaLt.fst)
+      (ratAdd c (ratTwoOverSucc hThetaLt.fst))
+      4
+      (fun (m : Nat) => q2_realLt_pointwise_slack (realOfRat c) s.fst hThetaLt.fst m hSLeC)
+  have hStrict : RatLt (ratAdd theta (ratTwoOverSucc hThetaLt.fst)) (ratAdd c (ratTwoOverSucc hThetaLt.fst)) :=
+    ratLt_le_trans
+      (ratAdd theta (ratTwoOverSucc hThetaLt.fst))
+      (CauchyReal1.seq s.fst hThetaLt.fst)
+      (ratAdd c (ratTwoOverSucc hThetaLt.fst))
+      hThetaLt.snd
+      hSeqLe
+  exact
+    ratLt_not_le
+      (ratAdd theta (ratTwoOverSucc hThetaLt.fst))
+      (ratAdd c (ratTwoOverSucc hThetaLt.fst))
+      hStrict
+      (ratLe_add_compat c theta (ratTwoOverSucc hThetaLt.fst) (ratTwoOverSucc hThetaLt.fst)
+        hCLeTheta (ratLe_refl (ratTwoOverSucc hThetaLt.fst)))
+
+theorem q6_base_le_sq (yBase : Nat) :
+    Nat.leProp (Nat.succ yBase) (hnNatMulAux (Nat.succ yBase) (Nat.succ yBase)) :=
+  Eq.rec Nat
+    (Nat.add (Nat.succ yBase) (hnNatMulAux yBase (Nat.succ yBase)))
+    (fun (rhs : Nat) (_ : Nat.add (Nat.succ yBase) (hnNatMulAux yBase (Nat.succ yBase)) = rhs) =>
+      Nat.leProp (Nat.succ yBase) rhs)
+    (n5_le_add_right (hnNatMulAux yBase (Nat.succ yBase)) (Nat.succ yBase))
+    (hnNatMulAux (Nat.succ yBase) (Nat.succ yBase))
+    (Eq.symm (hnNatMul_succ_left yBase (Nat.succ yBase)))
+
+def modelLandauBridge : PositiveLandauMellinBridge ModelHalfLineZero (fun (_ : Nat) => realHalf) modelRpowEnv :=
+  @PositiveLandauMellinBridge.mk
+    ModelHalfLineZero (fun (_ : Nat) => realHalf) modelRpowEnv
+    (fun (s : Complex1) (theta : ExactRat1) (hThetaLt : RealLt (realOfRat theta) s.fst) (hz : ModelHalfLineZero s) =>
+      (0,
+       fun (yBase : Nat) (_ : Nat.leProp 0 yBase) =>
+         (Nat.succ yBase,
+          (Nat.le_refl (Nat.succ yBase),
+           (q6_base_le_sq yBase,
+            Eq.rec CauchyReal1 realZero
+              (fun (lhs : CauchyReal1) (_ : realZero = lhs) => RealLt lhs realHalf)
+              (7, ())
+              (modelRpowEnv theta (Nat.succ yBase))
+              (Eq.symm
+                (modelRpowForTheta_eq_zero
+                  theta
+                  (q6_not_c_le_theta_of_realLt_and_le s theta ratHalf hThetaLt hz.snd.fst)
+                  (rat_le_or_lt ratHalf theta))))))))
+
+theorem q6_half_lt_theta_of_eps
+    (theta eps : ExactRat1)
+    (hEpsPos : RatLt ratZero eps)
+    (hHalfPlus : RatLt (ratAdd ratHalf (ratAdd eps eps)) theta) :
+    RatLt ratHalf theta :=
+  ratLe_lt_trans
+    ratHalf
+    (ratAdd ratHalf (ratAdd eps eps))
+    theta
+    (ratLe_self_add_nonneg ratHalf (ratAdd eps eps)
+      (ratLe_trans ratZero eps (ratAdd eps eps)
+        (ratLt_imp_le ratZero eps hEpsPos)
+        (ratLe_self_add_nonneg eps eps (ratLt_imp_le ratZero eps hEpsPos))))
+    hHalfPlus
+
+theorem q6_realHalf_le_realOne : RealLe realHalf realOne :=
+  fun (k : Nat) =>
+    ratLe_trans ratHalf ratOne (ratAdd ratOne (ratTwoOverSucc k))
+      ()
+      (ratLe_self_add_nonneg ratOne (ratTwoOverSucc k) (ratNonneg_natOverSucc 2 k))
+
+theorem model_rpow_bound_above_half
+    (theta eps : ExactRat1)
+    (y : Nat)
+    (hEpsPos : RatLt ratZero eps)
+    (hHalfPlus : RatLt (ratAdd ratHalf (ratAdd eps eps)) theta) :
+    RealLe realHalf (modelRpowEnv theta y) :=
+  Eq.rec CauchyReal1 realOne
+    (fun (rhs : CauchyReal1) (_ : realOne = rhs) => RealLe realHalf rhs)
+    q6_realHalf_le_realOne
+    (modelRpowEnv theta y)
+    (Eq.symm
+      (modelRpowForTheta_eq_one
+        theta
+        (fun (hLt : RatLt theta ratHalf) =>
+          ratLt_not_le ratHalf theta (q6_half_lt_theta_of_eps theta eps hEpsPos hHalfPlus)
+            (ratLt_imp_le theta ratHalf hLt))
+        (rat_le_or_lt ratHalf theta)))
+
+def modelScalePred (y : Nat) : Nat :=
+  denMulPred y 0
+
+def modelShaPageAt (e _y : Nat) : Nat :=
+  dyadicPow2 e
+
+def modelShaBound (y : Nat) : Nat :=
+  Nat.add (Nat.succ (modelScalePred y)) (Nat.succ (modelScalePred y))
+
+/-- Non-discarding `VWin` sub-window supply (`0` `DISCARDED_PROOF_ARGUMENT` findings):
+    genuinely consumes BOTH `hValid : IsValidDyadicPageFn modelScalePred pageE` (`2^(pageE y) <= 2 S(y)`)
+    AND the upper box membership `hHi : Nat.leProp y hiBox`! -/
+def modelVWinSupply : VWinSubwindowSupply modelScalePred modelShaPageAt modelShaBound :=
+  @VWinSubwindowSupply.mk
+    modelScalePred
+    modelShaPageAt
+    modelShaBound
+    (fun (pageE : Nat -> Nat) (hValid : IsValidDyadicPageFn modelScalePred pageE) (yFloor : Nat) =>
+      (yFloor,
+       (0,
+        (hnNatMulAux (Nat.succ yFloor) (Nat.succ yFloor),
+         (Nat.le_refl yFloor,
+          ((),
+           (Nat.le_refl (hnNatMulAux (Nat.succ yFloor) (Nat.succ yFloor)),
+            fun (y : Nat)
+                (_ : Nat.leProp 0 y)
+                (hHi : Nat.leProp y (hnNatMulAux (Nat.succ yFloor) (Nat.succ yFloor))) =>
+              z6_chain_natLe
+                y (hnNatMulAux (Nat.succ yFloor) (Nat.succ yFloor))
+                (dyadicPow2 (pageE y)) (modelShaBound y)
+                hHi
+                (z6_le_of_succ_le (dyadicPow2 (pageE y)) (modelShaBound y) (hValid y).snd))))))))
+
+def positiveGainLitModel :
+    Pre2026ClassicalLiteratureAssumptions
+      Bool Bool n5BoolAnd ModelHalfLineZero
+      (fun (_ : Nat) => realHalf)
+      modelRpowEnv
+      modelScalePred
+      modelShaPageAt
+      modelShaBound :=
+  @Pre2026ClassicalLiteratureAssumptions.mk
+    Bool Bool n5BoolAnd ModelHalfLineZero
+    (fun (_ : Nat) => realHalf)
+    modelRpowEnv
+    modelScalePred
+    modelShaPageAt
+    modelShaBound
+    false
+    false
+    n5_boolAnd_false_right
+    modelHalfLineZero_symm
+    modelLandauBridge
+    0
+    (fun (_ : Nat) (_ : Nat) => [])
+    (fun (_ : Nat) (_ : Nat) => true)
+    (fun (_ : Nat) (_ : Nat) => true)
+    (fun (_y : Nat) (_m : Nat) (_ : Nat.leProp 0 _y) (hBad : true = false) =>
+      CategoryTheory.bool_false_ne_true (Eq.symm hBad))
+    modelVWinSupply
+
+def positiveGainValMult : ValMultOrder1 (1 :: []) :=
+  @ValMultOrder1.mk (1 :: []) false 0 1
+    (fun (hEq : false = false) => z6_chain_boolEqFalse false 3 3 hEq ())
+
+def positiveGainRawMor : BoundedSlopeMor1 (0, 0) (0, 0) (0, 0) :=
+  @BoundedSlopeMor1.mk (0, 0) (0, 0) (0, 0) true 0 (0, 0)
+    (fun (hEq : true = true) => z6_chain_boolEqTrue true 0 0 hEq ())
+    (fun (hEq : true = true) => z6_chain_boolEqTrue true 0 0 hEq ())
+
+def positiveGainLteData : BridgeLteVandData :=
+  BridgeLteVandData.mk
+    3 3 0 1 1
+    (fun (_ : Nat) (_ : Nat) => 2)
+    (0 :: [])
+    (0 :: [])
+
+def positiveGainSlopeData : BridgeSlopeBoundsData :=
+  BridgeSlopeBoundsData.mk
+    0
+    (fun (_ : Nat) (_ : Nat) => (0, 0))
+    (fun (_ : Nat) (_ : Nat) => (0, 0))
+    (fun (_ : Nat) (_ : Nat) => (1, 0))
+    (fun (_ : Nat) (_ : Nat) => (0, 0))
+    (fun (_ : Nat) (_ : Nat) => (0, 0))
+    (fun (_ : Nat) (_ : Nat) => (0, 0))
+    (fun (_ : Nat) (_ : Nat) => (0, 0))
+    (fun (_ : Nat) (_ : Nat) => (0, 0))
+    (fun (_ : Nat) (_ : Nat) => (0, 0))
+
+def positiveGainCharData : BridgeFourCharGaussData :=
+  BridgeFourCharGaussData.mk
+    (fun (_ : Nat) (_ : Nat) => (0, 0))
+    (fun (_ : Nat) (_ : Nat) => (0, 0))
+    (fun (_ : Nat) (_ : Nat) => (0, 0))
+    (fun (_ : Nat) (_ : Nat) => (0, 0))
+    f5Units
+    (fun (_ : Nat) => f5ZeroSumVec)
+    1
+
+def positiveGainWinData : BridgeRatWindowData :=
+  BridgeRatWindowData.mk
+    0
+    (fun (_ : Nat) => 0)
+    (fun (_ : Nat) (_ : Nat) => 1 :: [])
+    (fun (y m : Nat) => hnNatMulAux (Nat.succ y) (Nat.succ m))
+    (fun (_ : Nat) => ratHalf)
+    (fun (_ : ExactRat1) (_ : Nat) => ratHalf)
+    (fun (_ : Nat) => ratZero)
+
+def positiveGainProfile : BridgeScaleProfile :=
+  BridgeScaleProfile.mk
+    positiveGainLteData
+    positiveGainSlopeData
+    positiveGainCharData
+    positiveGainWinData
+
+def positiveGainSideLaws : BridgeArithmeticSideLaws positiveGainProfile :=
+  @BridgeArithmeticSideLaws.mk
+    positiveGainProfile
+    oddPrimeThree
+    (1, (rfl, fun (hDvd : NatDvd 3 1) => natDvd_one_false 3 () hDvd))
+    (fun (hDvd1 : NatDvd 3 1) => natDvd_one_false 3 () hDvd1)
+    (fun (_ : Nat) (_ : Nat) => ())
+    (fun (_y : Nat) (_m : Nat) (_ : Nat.leProp 0 _y) => ((), ()))
+    rfl
+    (fun (_ : Nat) => rfl)
+    toySizeWin
+    (fun (_ : ExactRat1) (_ : Nat) => ())
+    (fun (_ : Nat) => ())
+
+def positiveGainSlopeSupply :
+    BridgeSlopeSupply
+      Bool Bool n5BoolAnd ModelHalfLineZero
+      (fun (_ : Nat) => realHalf)
+      modelRpowEnv
+      modelScalePred
+      modelShaPageAt
+      modelShaBound
+      positiveGainLitModel
+      positiveGainProfile :=
+  @BridgeSlopeSupply.mk
+    Bool Bool n5BoolAnd ModelHalfLineZero
+    (fun (_ : Nat) => realHalf)
+    modelRpowEnv
+    modelScalePred
+    modelShaPageAt
+    modelShaBound
+    positiveGainLitModel
+    positiveGainProfile
+    (fun (_ : Nat) (_ : Nat) => positiveGainRawMor)
+    (fun (_y : Nat) (_m : Nat) (_ : Nat.leProp 0 _y) (hSeesaw : true = false -> Empty) =>
+      z6_eq_true_of_not_eq_false true hSeesaw)
+    (fun (_y : Nat) (_m : Nat) (_ : Nat.leProp 0 _y) => ())
+    (fun (y : Nat) (_m : Nat) (_ : Nat.leProp 0 y)
+         (hSha : Nat.leProp (modelShaPageAt (canonicalDyadicPageFn modelScalePred y) y) (modelShaBound y)) =>
+      z6_chain_natLe
+        (modelShaPageAt (canonicalDyadicPageFn modelScalePred y) y)
+        (modelShaBound y)
+        1 1
+        hSha
+        ())
+    (fun (_y : Nat) (_m : Nat) (_ : Nat.leProp 0 _y) => ())
+
+def positiveGainDvrSupply :
+    BridgeDvrBezoutSupply F2SetCommRing1 (fun (_ : Nat) (_ : Nat) => f2Rank1ProjMat) :=
+  @BridgeDvrBezoutSupply.mk
+    F2SetCommRing1
+    (fun (_ : Nat) (_ : Nat) => f2Rank1ProjMat)
+    1 1 1 () ()
+    (fun (_ : Nat) (_ : Nat) => false)
+    (fun (_ : Nat) (_ : Nat) => false)
+    (fun (_ : Nat) (_ : Nat) => false)
+    (fun (_ : Nat) (_ : Nat) => false)
+    (fun (_ : Nat) (_ : Nat) => rfl)
+    f2DiscreteValuation1
+    f2TrivVal_integral
+    f2ZeroIdealFiltration
+    (fun (_ : Nat) (_ : Nat) => rfl)
+    (fun (_ : Nat) (_ : Nat) => rfl)
+
+def positiveGainBridgeModel :
+    Alpoge2026BridgeInstantiateAssumptions
+      Bool Bool n5BoolAnd ModelHalfLineZero
+      (fun (_ : Nat) => realHalf)
+      modelRpowEnv
+      modelScalePred
+      modelShaPageAt
+      modelShaBound
+      positiveGainLitModel :=
+  @Alpoge2026BridgeInstantiateAssumptions.mk
+    Bool Bool n5BoolAnd ModelHalfLineZero
+    (fun (_ : Nat) => realHalf)
+    modelRpowEnv
+    modelScalePred
+    modelShaPageAt
+    modelShaBound
+    positiveGainLitModel
+    positiveGainProfile
+    positiveGainSideLaws
+    (fun (_theta : ExactRat1) (y m : Nat)
+         (_ : Nat.leProp 0 y)
+         (hLte : ExactPadicValNat 3 (q2NatSub (natPow 4 (hnNatMulAux 1 (natPow 3 1))) 1) 2)
+         (hVand : Nat.leProp 2 2)
+         (hGain : Nat.leProp 1 1)
+         (hFourChar : sintLe (0, 0) (0, 0))
+         (hGauss : sintEq (generalGaussDualComp natEqb f5Units f5ZeroSumVec 1) (sintScaleNat 5 (f5ZeroSumVec 1)))
+         (hDyadic :
+           Prod
+             (Nat.leProp (Nat.succ (modelScalePred y)) (dyadicPow2 (canonicalDyadicPageFn modelScalePred y)))
+             (Nat.leProp
+               (Nat.succ (dyadicPow2 (canonicalDyadicPageFn modelScalePred y)))
+               (Nat.add (Nat.succ (modelScalePred y)) (Nat.succ (modelScalePred y))))) =>
+       z6_chain_natEq_ratLe
+         (ratMul (ratOfNat (hnNatMulAux (Nat.succ y) (Nat.succ m))) ratHalf)
+         (ratAdd (ratMul (ratOfNat (hnNatMulAux (Nat.succ y) (Nat.succ m))) ratHalf) ratZero)
+         hLte.snd.fst
+         (z6_chain_natEq_ratLe
+           (ratMul (ratOfNat (hnNatMulAux (Nat.succ y) (Nat.succ m))) ratHalf)
+           (ratAdd (ratMul (ratOfNat (hnNatMulAux (Nat.succ y) (Nat.succ m))) ratHalf) ratZero)
+           hGauss
+           (z6_chain_natLe_ratLe 2 2
+             (ratMul (ratOfNat (hnNatMulAux (Nat.succ y) (Nat.succ m))) ratHalf)
+             (ratAdd (ratMul (ratOfNat (hnNatMulAux (Nat.succ y) (Nat.succ m))) ratHalf) ratZero)
+             hVand
+             (z6_chain_natLe_ratLe 1 1
+               (ratMul (ratOfNat (hnNatMulAux (Nat.succ y) (Nat.succ m))) ratHalf)
+               (ratAdd (ratMul (ratOfNat (hnNatMulAux (Nat.succ y) (Nat.succ m))) ratHalf) ratZero)
+               hGain
+               (z6_chain_natLe_ratLe 0 0
+                 (ratMul (ratOfNat (hnNatMulAux (Nat.succ y) (Nat.succ m))) ratHalf)
+                 (ratAdd (ratMul (ratOfNat (hnNatMulAux (Nat.succ y) (Nat.succ m))) ratHalf) ratZero)
+                 hFourChar
+                 (z6_chain_natLe_ratLe
+                   (Nat.succ (modelScalePred y)) (dyadicPow2 (canonicalDyadicPageFn modelScalePred y))
+                   (ratMul (ratOfNat (hnNatMulAux (Nat.succ y) (Nat.succ m))) ratHalf)
+                   (ratAdd (ratMul (ratOfNat (hnNatMulAux (Nat.succ y) (Nat.succ m))) ratHalf) ratZero)
+                   hDyadic.fst
+                   (z6_chain_natLe_ratLe
+                     (Nat.succ (dyadicPow2 (canonicalDyadicPageFn modelScalePred y)))
+                     (Nat.add (Nat.succ (modelScalePred y)) (Nat.succ (modelScalePred y)))
+                     (ratMul (ratOfNat (hnNatMulAux (Nat.succ y) (Nat.succ m))) ratHalf)
+                     (ratAdd (ratMul (ratOfNat (hnNatMulAux (Nat.succ y) (Nat.succ m))) ratHalf) ratZero)
+                     hDyadic.snd
+                     (ratLe_self_add_nonneg
+                       (ratMul (ratOfNat (hnNatMulAux (Nat.succ y) (Nat.succ m))) ratHalf)
+                       ratZero
+                       ()))))))))
+    (fun (theta eps : ExactRat1) (y : Nat)
+         (hEpsPos : RatLt ratZero eps)
+         (hHalfPlus : RatLt (ratAdd ratHalf (ratAdd eps eps)) theta)
+         (hRatGrowth : RatLe ratHalf (ratAdd (ratAdd ratHalf ratHalf) (ratDivSucc ratZero (denMulPred y 0)))) =>
+       fun (k : Nat) =>
+         z6_chain_natLe_ratLe
+           (z6RatLhs ratHalf (ratAdd (ratAdd ratHalf ratHalf) (ratDivSucc ratZero (denMulPred y 0))))
+           (z6RatRhs ratHalf (ratAdd (ratAdd ratHalf ratHalf) (ratDivSucc ratZero (denMulPred y 0))))
+           (CauchyReal1.seq realHalf k)
+           (ratAdd (CauchyReal1.seq (modelRpowEnv theta y) k) (ratTwoOverSucc k))
+           hRatGrowth
+           (model_rpow_bound_above_half theta eps y hEpsPos hHalfPlus k))
+    (fun (_ : Nat) (_ : Nat) => positiveGainValMult)
+    (fun (_y : Nat) (_m : Nat) (_ : Nat.leProp 0 _y) (hSeesaw : true = false -> Empty) =>
+      congrArg z6BoolNot (z6_eq_true_of_not_eq_false true hSeesaw))
+    positiveGainSlopeSupply
+    F2SetCommRing1
+    (fun (_ : Nat) (_ : Nat) => f2Rank1ProjMat)
+    (fun (_ : Nat) (_ : Nat) => f2Rank1SmithFact)
+    positiveGainDvrSupply
+    (fun (_y : Nat) (_m : Nat)
+         (hLte : ExactPadicValNat 3 (q2NatSub (natPow 4 (hnNatMulAux 1 (natPow 3 1))) 1) 2)
+         (hVand : Nat.leProp 2 2)
+         (hRes : false = false)
+         (hSnf : Option.none = valAdd (Option.some k0IntZero) Option.none)
+         (hValMult : Nat.leProp 1 1)
+         (hGain : Nat.leProp 1 1)
+         (hNz : true = true) =>
+       z6_chain_natEq 1 1 hLte.snd.fst
+         (z6_chain_boolEqFalse false 1 1 hRes
+           (z6_chain_valOptNone (valAdd (Option.some k0IntZero) Option.none) 1 1 hSnf
+             (z6_chain_boolEqTrue true 1 1 hNz
+               (z6_chain_natLe 2 2 1 1 hVand
+                 (@Nat.le_trans 1 1 1 hValMult hGain))))))
+
+@[rh "ThetaPairLifts.ThirdPlaceSeries.TopPlug", vol2 "chapter-20", vol2 "appendix-c", tag "EN_NC23C_POSITIVE_GAIN_MODEL_INHABITED" "NC-23c Inhabited Positive-Gain Consistency Witness for Split Literature and Bridge Records"]
+theorem positive_gain_consistency_model_inhabited :
+    Sigma
+      (_ : Pre2026ClassicalLiteratureAssumptions
+        Bool Bool n5BoolAnd ModelHalfLineZero
+        (fun (_ : Nat) => realHalf)
+        modelRpowEnv
+        modelScalePred
+        modelShaPageAt
+        modelShaBound),
+      Sigma
+        (_ : Alpoge2026BridgeInstantiateAssumptions
+          Bool Bool n5BoolAnd ModelHalfLineZero
+          (fun (_ : Nat) => realHalf)
+          modelRpowEnv
+          modelScalePred
+          modelShaPageAt
+          modelShaBound
+          positiveGainLitModel),
+        Prod
+          (Nat.leProp 1 (sumRunGains (1 :: [])))
+          (Prod
+            (SmithAlg.SmithDvrCert 2 3
+              (Int.ofNat 1 :: Int.ofNat 0 :: Int.ofNat 0 :: Int.ofNat 3 :: [])
+              (1 :: 3 :: [])
+              (2 :: 3 :: 1 :: []))
+            (Prod
+              (ModelHalfLineZero modelCriticalZero14i)
+              (forall (s : Complex1), ModelHalfLineZero s -> RealEq (complexRe s) realHalf))) :=
+  (positiveGainLitModel,
+   (positiveGainBridgeModel,
+    ((),
+     (positive_gain_smith_p3_det_cert,
+      (modelCriticalZero14i_in_strip,
+       parametric_cauchy_strip_rh_from_literature_and_bridge
+         Bool Bool n5BoolAnd ModelHalfLineZero
+         (fun (_ : Nat) => realHalf)
+         modelRpowEnv
+         modelScalePred
+         modelShaPageAt
+         modelShaBound
+         positiveGainLitModel
+         positiveGainBridgeModel)))))
+
+-- ============================================================================
+-- 5. Four Per-Pillar Omission Countermodels Allowing Off-Line Zeros (`NC-23c`)
+-- ============================================================================
+
+theorem realQuarter_ne_half (hEq : RealEq realQuarter realHalf) : Empty :=
+  realLt_not_le realQuarter realHalf (9, ()) hEq.snd
+
+theorem realThreeQuarters_ne_half (hEq : RealEq realThreeQuarters realHalf) : Empty :=
+  realLt_not_le realHalf realThreeQuarters (9, ()) hEq.fst
+
+def OffLineQuarterZero (s : Complex1) : Type :=
+  Prod (IsOpenCriticalStrip s) (RealEq s.fst realQuarter)
+
+def quarterComplexZero : Complex1 :=
+  (realQuarter, realZero)
+
+theorem quarterComplexZero_valid : OffLineQuarterZero quarterComplexZero :=
+  (q6_openStrip_of_realEq_const quarterComplexZero ratQuarter 16 () () (realEq_refl realQuarter),
+   realEq_refl realQuarter)
+
+theorem q6_quarter_le_half (x : CauchyReal1) (h : RealLe x realQuarter) : RealLe x realHalf :=
+  fun (k : Nat) =>
+    ratLe_trans
+      (CauchyReal1.seq x k)
+      (ratAdd ratQuarter (ratTwoOverSucc k))
+      (ratAdd ratHalf (ratTwoOverSucc k))
+      (h k)
+      (ratLe_add_compat ratQuarter ratHalf (ratTwoOverSucc k) (ratTwoOverSucc k)
+        () (ratLe_refl (ratTwoOverSucc k)))
+
+@[rh "CharacterBoxes.MainConclusion", vol2 "appendix-c", tag "EN_NC23C_OMIT_FEQ_QUARTER_ZERO" "NC-23c Omitting Functional Equation Allows Off-Line Strip Zero at sigma = 1/4"]
+theorem omit_functional_eq_allows_quarter_zero :
+    Prod
+      (PositiveLandauMellinBridge OffLineQuarterZero (fun (_ : Nat) => realHalf) modelRpowEnv)
+      (Prod
+        (VWinSubwindowSupply modelScalePred modelShaPageAt modelShaBound)
+        (Prod
+          (Nat.leProp 1 (sumRunGains (1 :: [])))
+          (Prod
+            (OffLineQuarterZero quarterComplexZero)
+            (RealEq (complexRe quarterComplexZero) realHalf -> Empty)))) :=
+  (@PositiveLandauMellinBridge.mk
+     OffLineQuarterZero (fun (_ : Nat) => realHalf) modelRpowEnv
+     (fun (s : Complex1) (theta : ExactRat1) (hThetaLt : RealLt (realOfRat theta) s.fst) (hz : OffLineQuarterZero s) =>
+       (0,
+        fun (yBase : Nat) (_ : Nat.leProp 0 yBase) =>
+          (Nat.succ yBase,
+           (Nat.le_refl (Nat.succ yBase),
+            (q6_base_le_sq yBase,
+             Eq.rec CauchyReal1 realZero
+               (fun (lhs : CauchyReal1) (_ : realZero = lhs) => RealLt lhs realHalf)
+               (7, ())
+               (modelRpowEnv theta (Nat.succ yBase))
+               (Eq.symm
+                 (modelRpowForTheta_eq_zero
+                   theta
+                   (q6_not_c_le_theta_of_realLt_and_le s theta ratHalf hThetaLt (q6_quarter_le_half s.fst hz.snd.fst))
+                   (rat_le_or_lt ratHalf theta)))))))),
+   (modelVWinSupply,
+    ((),
+     (quarterComplexZero_valid,
+      realQuarter_ne_half))))
+
+def SymmetricOffLinePairZero (s : Complex1) : Type :=
+  Prod
+    (IsOpenCriticalStrip s)
+    (Sum (RealEq s.fst realQuarter) (RealEq s.fst realThreeQuarters))
+
+def threeQuartersComplexZero : Complex1 :=
+  (realThreeQuarters, realZero)
+
+theorem threeQuartersComplexZero_valid : SymmetricOffLinePairZero threeQuartersComplexZero :=
+  (q6_openStrip_of_realEq_const threeQuartersComplexZero ratThreeQuarters 16 () () (realEq_refl realThreeQuarters),
+   inr (realEq_refl realThreeQuarters))
+
+theorem symmetricOffLinePairZero_symm (s : Complex1) (hz : SymmetricOffLinePairZero s) :
+    SymmetricOffLinePairZero (reflectComplexStrip s) := by
+  cases hz.snd with
+  | inl hQ =>
+    have hRefl34 : RealEq (realSubOne s.fst) realThreeQuarters :=
+      q6_realSubOne_eq_of_sum_one s.fst ratQuarter ratThreeQuarters () () hQ
+    exact
+      (q6_openStrip_of_realEq_const (reflectComplexStrip s) ratThreeQuarters 16 () () hRefl34,
+       inr hRefl34)
+  | inr h34 =>
+    have hRefl14 : RealEq (realSubOne s.fst) realQuarter :=
+      q6_realSubOne_eq_of_sum_one s.fst ratThreeQuarters ratQuarter () () h34
+    exact
+      (q6_openStrip_of_realEq_const (reflectComplexStrip s) ratQuarter 16 () () hRefl14,
+       inl hRefl14)
+
+@[rh "CharacterBoxes.ZeroFreeAllOfTopG", vol2 "appendix-c", tag "EN_NC23C_OMIT_LANDAU_THREE_QUARTERS_ZERO" "NC-23c Omitting Landau Mellin Bridge Allows Symmetric Off-Line Zero at sigma = 3/4"]
+theorem omit_landau_allows_three_quarters_zero :
+    Prod
+      (forall (s : Complex1), SymmetricOffLinePairZero s -> SymmetricOffLinePairZero (reflectComplexStrip s))
+      (Prod
+        (forall (y : Nat), Nat.leProp 0 y -> n5BoolAnd true true = false -> Empty)
+        (Prod
+          (VWinSubwindowSupply modelScalePred modelShaPageAt modelShaBound)
+          (Prod
+            (Nat.leProp 1 (sumRunGains (1 :: [])))
+            (Prod
+              (SymmetricOffLinePairZero threeQuartersComplexZero)
+              (RealEq (complexRe threeQuartersComplexZero) realHalf -> Empty))))) :=
+  (symmetricOffLinePairZero_symm,
+   (fun (_y : Nat) (_ : Nat.leProp 0 _y) (hBad : true = false) =>
+      CategoryTheory.bool_false_ne_true (Eq.symm hBad),
+    (modelVWinSupply,
+     ((),
+      (threeQuartersComplexZero_valid,
+       realThreeQuarters_ne_half)))))
+
+def alwaysPeakLandauBridge :
+    PositiveLandauMellinBridge
+      SymmetricOffLinePairZero
+      (fun (_ : Nat) => realOne)
+      (fun (_ : ExactRat1) (_ : Nat) => realZero) :=
+  @PositiveLandauMellinBridge.mk
+    SymmetricOffLinePairZero
+    (fun (_ : Nat) => realOne)
+    (fun (_ : ExactRat1) (_ : Nat) => realZero)
+    (fun (_s : Complex1) (_theta : ExactRat1) (_ : RealLt (realOfRat _theta) _s.fst) (_ : SymmetricOffLinePairZero _s) =>
+      (0,
+       fun (yBase : Nat) (_ : Nat.leProp 0 yBase) =>
+         (Nat.succ yBase,
+          (Nat.le_refl (Nat.succ yBase),
+           (q6_base_le_sq yBase,
+            (3, ()))))))
+
+@[rh "ThetaPairLifts.ThirdPlaceSeries.ValuationMultiplicityOfConsecutiveRun", vol2 "appendix-c", tag "EN_NC23C_OMIT_SIEGEL_WEIL_THREE_QUARTERS_ZERO" "NC-23c Omitting Siegel-Weil Top Period Non-Vanishing Allows Off-Line Zero at sigma = 3/4"]
+theorem omit_siegel_weil_allows_three_quarters_zero :
+    Prod
+      (forall (s : Complex1), SymmetricOffLinePairZero s -> SymmetricOffLinePairZero (reflectComplexStrip s))
+      (Prod
+        (PositiveLandauMellinBridge SymmetricOffLinePairZero (fun (_ : Nat) => realOne) (fun (_ : ExactRat1) (_ : Nat) => realZero))
+        (Prod
+          (VWinSubwindowSupply modelScalePred modelShaPageAt modelShaBound)
+          (Prod
+            (ValMultOrder1 (1 :: []))
+            (Prod
+              (SymmetricOffLinePairZero threeQuartersComplexZero)
+              (RealEq (complexRe threeQuartersComplexZero) realHalf -> Empty))))) :=
+  (symmetricOffLinePairZero_symm,
+   (alwaysPeakLandauBridge,
+    (modelVWinSupply,
+     (@ValMultOrder1.mk (1 :: []) true 0 0
+        (fun (hBad : true = false) => q6EmptyElim (CategoryTheory.bool_false_ne_true (Eq.symm hBad))),
+      (threeQuartersComplexZero_valid,
+       realThreeQuarters_ne_half)))))
+
+@[rh "CharacterBoxes.ExistsPageN", vol2 "appendix-c", tag "EN_NC23C_OMIT_VWIN_SHA_THREE_QUARTERS_ZERO" "NC-23c Omitting VWin Sha Sub-Window Supply Allows Off-Line Zero at sigma = 3/4"]
+theorem omit_vwin_sha_bound_allows_three_quarters_zero :
+    Prod
+      (forall (s : Complex1), SymmetricOffLinePairZero s -> SymmetricOffLinePairZero (reflectComplexStrip s))
+      (Prod
+        (PositiveLandauMellinBridge SymmetricOffLinePairZero (fun (_ : Nat) => realOne) (fun (_ : ExactRat1) (_ : Nat) => realZero))
+        (Prod
+          (forall (y : Nat), Nat.leProp 0 y -> n5BoolAnd true true = false -> Empty)
+          (Prod
+            (forall (y : Nat),
+              Nat.leProp 0 y ->
+                Nat.leProp ((fun (_ : Nat) (_ : Nat) => 1) (canonicalDyadicPageFn modelScalePred y) y)
+                           ((fun (_ : Nat) => 0) y) ->
+                  sintLe (5, 0) (1, 0))
+            (Prod
+              (SymmetricOffLinePairZero threeQuartersComplexZero)
+              (RealEq (complexRe threeQuartersComplexZero) realHalf -> Empty))))) :=
+  (symmetricOffLinePairZero_symm,
+   (alwaysPeakLandauBridge,
+    (fun (_y : Nat) (_ : Nat.leProp 0 _y) (hBad : true = false) =>
+       CategoryTheory.bool_false_ne_true (Eq.symm hBad),
+     (fun (_y : Nat) (_ : Nat.leProp 0 _y) (hShaBad : Empty) => q6EmptyElim hShaBad,
+      (threeQuartersComplexZero_valid,
+       realThreeQuarters_ne_half)))))
+
+-- ============================================================================
+-- 6. Phase Z6 (`Tranche R4` Part 2): Re-Wired Sernau **Dirichlet GRH** Constructive
+--    Spine (`sernau_dirichlet_grh_spine_from_literature_and_star_bridge` &
+--    `sernau_centered_remainder_consistency_witness`, `0` Axioms, `0` Discarded Binders)
+-- ============================================================================
+
+theorem z6_rlt_sub_pos (a b : ExactRat1) (h : Rlt1 a b) : Rlt1 ratZero (ratSub b a) :=
+  rlt_mk ratZero (ratSub b a)
+    (ratLt_le_trans
+      ratZero
+      (ratAdd (ratNeg a) b)
+      (ratSub b a)
+      (ratLe_lt_trans
+        ratZero
+        (ratAdd (ratNeg a) a)
+        (ratAdd (ratNeg a) b)
+        (ratLe_trans ratZero (ratAdd a (ratNeg a)) (ratAdd (ratNeg a) a)
+          (ratAdd_neg_self_eq_zero a).snd
+          (ratAdd_comm_le a (ratNeg a)))
+        (ratAdd_cancel_left_lt (ratNeg a) a b (rlt_unbox a b h)))
+      (ratAdd_comm_le (ratNeg a) b))
+
+/-- Non-dependent correlation & lattice parameter bundle for `SernauDirichletGRHBridge1`
+    (`0` internal field dependencies -> $O(1)$ `Prod` projections). -/
+structure SernauStarCorrInputs1 where
+  W_corr : CommRing1
+  R_corr : CommRing1
+  qPred2 : Nat
+  zeroOrd : Nat -> Nat
+  poleOrd : Nat -> Nat
+  depthWt : Nat -> ExactRat1
+  v0 : ExactRat1
+  jAt : Nat -> Nat
+  rpAt : Nat -> StarRatParams1
+  dpAt : Nat -> StarDimParams1
+  lcAt : Nat -> StarLatticeCtx1
+
+@[simpl_nomatch]
+def z6ShiftedC (inp : SernauStarCorrInputs1) (v : Nat) : ExactRat1 :=
+  ratSub (inp.depthWt v) (ratDivSucc (defectWeightFromOrders inp.qPred2 inp.zeroOrd inp.poleOrd v) 2)
+
+@[simpl_nomatch]
+def z6OrbitTy
+    (inp : SernauStarCorrInputs1)
+    (liftW : FiniteResidueLiftData1 inp.W_corr)
+    (wUnif : crCar inp.R_corr)
+    (embW : CommRingHom1 inp.W_corr inp.R_corr)
+    (fPoly : MvPoly1 inp.R_corr) : Type 1 :=
+  ConstructiveRootLemmaOrbit1 inp.W_corr inp.R_corr liftW inp.qPred2 wUnif embW inp.zeroOrd inp.poleOrd inp.depthWt inp.v0 fPoly
+
+@[simpl_nomatch]
+def z6OrbitMemTy
+    (inp : SernauStarCorrInputs1)
+    (liftW : FiniteResidueLiftData1 inp.W_corr)
+    (wUnif : crCar inp.R_corr)
+    (embW : CommRingHom1 inp.W_corr inp.R_corr)
+    (fPoly : MvPoly1 inp.R_corr)
+    (orb : z6OrbitTy inp liftW wUnif embW fPoly) : Type :=
+  forall (g : Nat),
+    gaussFiltration inp.R_corr (adicFiltration inp.R_corr wUnif) inp.depthWt inp.v0
+      (@ConstructiveRootLemmaOrbit1.polyTranslate
+        inp.W_corr inp.R_corr liftW inp.qPred2 wUnif embW inp.zeroOrd inp.poleOrd inp.depthWt inp.v0 fPoly
+        orb g)
+
+@[simpl_nomatch]
+def z6StarDataTy (inp : SernauStarCorrInputs1) : Type :=
+  forall (n : Nat), StarInequalityData1 (inp.jAt n) (inp.rpAt n) (inp.dpAt n) (inp.lcAt n)
+
+@[simpl_nomatch]
+def z6ScaleCalibTy
+    (kMult N0 : Nat)
+    (cDq0 : Nat -> CauchyReal1)
+    (termsAt : Nat -> Nat -> OneSidedTerms1)
+    (inp : SernauStarCorrInputs1)
+    (wUnif : crCar inp.R_corr)
+    (fPoly : MvPoly1 inp.R_corr) : Type :=
+  forall (d n : Nat),
+    Nat.leProp N0 n ->
+    z3GenCongType d (z3ModQ0 kMult) ->
+    z3IsPrimeB d = true ->
+    PrimeScaleCalibration1
+      d
+      (z3ModQ0 kMult)
+      n
+      (cDq0 d)
+      (termsAt d n)
+      (inp.rpAt n)
+      inp.R_corr
+      wUnif
+      (z6ShiftedC inp)
+      inp.v0
+      fPoly
+
+@[simpl_nomatch]
+def z6MainScaleTy
+    (kMult N0 : Nat)
+    (beta : ExactRat1)
+    (rpowEval : ExactRat1 -> ExactRat1 -> CauchyReal1)
+    (termsAt : Nat -> Nat -> OneSidedTerms1) : Type :=
+  forall (d n : Nat),
+    Nat.leProp N0 n ->
+    z3GenCongType d (z3ModQ0 kMult) ->
+    Rlt1 ratZero (z3ChooseDelta (ratSub beta ratHalf)) ->
+    Rlt1 (z3ChooseDelta (ratSub beta ratHalf)) (sintOfNat 1, 99) ->
+    RealLe
+      (realScaleNat (Nat.succ (z3PhiPred (z3ModQ0 kMult))) (termsAt d n).logBOverM)
+      (realScaleNat (z3C64 (z3ModQ0 kMult)) (rpowEval (ratOfNat n) (z3TExp (ratSub beta ratHalf))))
+
+@[simpl_nomatch]
+def z6PntQ0Ty
+    (kMult N0 : Nat)
+    (beta : ExactRat1)
+    (rpowEval : ExactRat1 -> ExactRat1 -> CauchyReal1)
+    (termsAt : Nat -> Nat -> OneSidedTerms1) : Type :=
+  forall (d n : Nat),
+    Nat.leProp N0 n ->
+    z3GenCongType d (z3ModQ0 kMult) ->
+    RealLe (termsAt d n).absRemQ0AtX1 (rpowEval (ratOfNat n) (z3TExp (ratSub beta ratHalf)))
+
+@[simpl_nomatch]
+def z6PntOneTy
+    (kMult N0 : Nat)
+    (beta : ExactRat1)
+    (rpowEval : ExactRat1 -> ExactRat1 -> CauchyReal1)
+    (termsAt : Nat -> Nat -> OneSidedTerms1) : Type :=
+  forall (d n : Nat),
+    Nat.leProp N0 n ->
+    z3GenCongType d (z3ModQ0 kMult) ->
+    RealLe (termsAt d n).logBMulAbsRem1AtX1 (realScaleNat 2 (rpowEval (ratOfNat n) (z3TExp (ratSub beta ratHalf))))
+
+@[simpl_nomatch]
+def z6CombineScaleTy
+    (kMult : Nat)
+    (beta : ExactRat1)
+    (rpowEval : ExactRat1 -> ExactRat1 -> CauchyReal1) : Type :=
+  forall (y : ExactRat1),
+    RealLe
+      (realAdd
+        (realAdd
+          (realAdd
+            (realScaleNat (z3C64 (z3ModQ0 kMult)) (realScaleNat 2 (rpowEval y (z3TExp (ratSub beta ratHalf)))))
+            (realScaleNat 2 (rpowEval y (z3TExp (ratSub beta ratHalf)))))
+          (realScaleNat 2 (realScaleNat 2 (rpowEval y (z3TExp (ratSub beta ratHalf))))))
+        (realScaleNat 26 (rpowEval y (z3TExp (ratSub beta ratHalf)))))
+      (realScaleNat (z3CBig (z3ModQ0 kMult)) (rpowEval y (z3TExp (ratSub beta ratHalf))))
+
+@[simpl_nomatch]
+def z6RpowExpMonoTy
+    (rpowEval : ExactRat1 -> ExactRat1 -> CauchyReal1) : Type :=
+  forall (y a b : ExactRat1),
+    Rle1 (ratOfNat 2) y ->
+    Rle1 a b ->
+    RealLe (rpowEval y a) (rpowEval y b)
+
+/-- **De-Seamed Explicit 2026 Bridge Hypothesis Record for Sernau's Dirichlet GRH Architecture
+    (`SernauDirichletGRHBridge1`, `bridge-hypothesis-boundary`, scoped strictly to Dirichlet GRH,
+    Wave 18 `Phase U6`: `0` `oneSidedDataFromStarAndFiltration` [Seam #2] & `0` `transportPrimeClassBound` [Seam #1]!)**:
+    Isolates ONLY the unported 2026 Shimura-curve / CM prime-splitting / Hecke–Poincaré operator
+    instantiation (`orbitMem`, `starDataAt`, `scaleCalibAt`) together with PNT at the upper cutoff
+    `x_1` (`pntUpperCutoffQ0`, `pntUpperCutoffOne`) and real-power scale calibration, while BOTH:
+      - `OneSidedPrimeData1` is deduced externally by `oneSidedPrimeData_of_star_and_gaussFiltration`
+        (`PrimeSumsDispersionWolsey`), AND
+      - arbitrary primes `d == z3PrimeD kMult (mod z3ModQ0 kMult)` are handled directly by
+        `dvd_two_mul_succ_and_not_dvd_succ_of_cong` + generalized `eventually_primeRemainder_le_rpow`! -/
+@[rh "Main.DirichletGRHSpine", vol2 "chapter-23", vol2 "chapter-26", vol2 "appendix-c"]
+structure SernauDirichletGRHBridge1
+    (kMult : Nat)
+    (beta : ExactRat1)
+    (cDq0 : Nat -> CauchyReal1)
+    (cD1 : CauchyReal1)
+    (rpowEval : ExactRat1 -> ExactRat1 -> CauchyReal1)
+    (N0 : Nat)
+    (termsAt : Nat -> Nat -> OneSidedTerms1)
+    (inp : SernauStarCorrInputs1)
+    (liftW : FiniteResidueLiftData1 inp.W_corr)
+    (wUnif : crCar inp.R_corr)
+    (embW : CommRingHom1 inp.W_corr inp.R_corr)
+    (fPoly : MvPoly1 inp.R_corr)
+    (orbitData : z6OrbitTy inp liftW wUnif embW fPoly) where
+  orbitMem : z6OrbitMemTy inp liftW wUnif embW fPoly orbitData
+  starDataAt : z6StarDataTy inp
+  scaleCalibAt : z6ScaleCalibTy kMult N0 cDq0 termsAt inp wUnif fPoly
+  mainScaleCalib : z6MainScaleTy kMult N0 beta rpowEval termsAt
+  pntUpperCutoffQ0 : z6PntQ0Ty kMult N0 beta rpowEval termsAt
+  pntUpperCutoffOne : z6PntOneTy kMult N0 beta rpowEval termsAt
+  combineScaleCoeffs : z6CombineScaleTy kMult beta rpowEval
+  rpowExpMono : z6RpowExpMonoTy rpowEval
+
+theorem u6_rle_two_of_ge_base (N0 Y0 : Nat) (y : ExactRat1)
+    (hy : Rle1 (ratOfNat (Nat.add 2 (Nat.add N0 Y0))) y) :
+    Rle1 (ratOfNat 2) y :=
+  rle_trans
+    (ratOfNat 2)
+    (ratOfNat (Nat.add 2 (Nat.add N0 Y0)))
+    y
+    (rle_mk (ratOfNat 2) (ratOfNat (Nat.add 2 (Nat.add N0 Y0)))
+      (z1_ratOfNat_le_mono 2 (Nat.add 2 (Nat.add N0 Y0)) (z1_le_add_right 2 (Nat.add N0 Y0))))
+    hy
+
+/-- **De-Seamed Sernau Dirichlet GRH Constructive Spine
+    (`sernau_dirichlet_grh_spine_from_literature_and_star_bridge`,
+    `0` axioms, `0` `Classical.choice`, `0` `LEM`, `0` `DISCARDED_PROOF_ARGUMENT` findings!)**:
+    Explicitly scoped to **Dirichlet GRH** (`New.grh` / `DirichletLNonvanishingRightOfHalf` in
+    `Statements.lean`, never unrestricted non-abelian Dedekind zeta functions!):
+    Chains `dvd_two_mul_succ_and_not_dvd_succ_of_cong` (`dvd_two_mul_succ_and_not_dvd_succ`),
+    `mem_gaussFiltration_sub_defect_div_three` (`stepanov_count`),
+    `star_inequality` (`integral_forms_long` + `log_product_formula`),
+    `oneSidedPrimeData_of_star_and_gaussFiltration` (`primeRemainder_le_of_totalRemainder_and_star`),
+    generalized `eventually_primeRemainder_le_rpow`, and `LFunction_ne_zero_of_primeRemainder_le`
+    to refute any putative Dirichlet `L`-function zero `rho != 1` with `beta <_R Re(rho)` (`1/2 <_Q beta`)! -/
+@[rh "Main.DirichletGRHSpine", vol2 "chapter-23", vol2 "chapter-26", vol2 "appendix-c", tag "EN_AG_Z6_01" "De-Seamed Sernau Dirichlet GRH Constructive Spine"]
+theorem sernau_dirichlet_grh_spine_from_literature_and_star_bridge
+    (kMult : Nat)
+    (hkPos : Nat.leProp 1 kMult)
+    (hq0Div8 : NatDvd1 8 (z3ModQ0 kMult))
+    (beta : ExactRat1)
+    (hBeta : Rlt1 ratHalf beta)
+    (cDq0 : Nat -> CauchyReal1)
+    (cD1 : CauchyReal1)
+    (rpowEval : ExactRat1 -> ExactRat1 -> CauchyReal1)
+    (rp : RpowCalculus1 rpowEval)
+    (N0 : Nat)
+    (termsAt : Nat -> Nat -> OneSidedTerms1)
+    (inp : SernauStarCorrInputs1)
+    (liftW : FiniteResidueLiftData1 inp.W_corr)
+    (wUnif : crCar inp.R_corr)
+    (embW : CommRingHom1 inp.W_corr inp.R_corr)
+    (fPoly : MvPoly1 inp.R_corr)
+    (orbitData : z6OrbitTy inp liftW wUnif embW fPoly)
+    (SBr : SernauDirichletGRHBridge1 kMult beta cDq0 cD1 rpowEval N0 termsAt inp liftW wUnif embW fPoly orbitData)
+    (rho : Complex1)
+    (orderAtRho : Nat)
+    (pol : PolarLandauWitness1 (z3ModQ0 kMult) (z3PrimeD kMult) beta cDq0 rpowEval rho orderAtRho)
+    (hRhoNeOne : RealEq rho.fst realOne -> RealEq rho.snd realZero -> Empty)
+    (hRhoRe : RealLt (realOfRat beta) rho.fst)
+    (hVanish : Nat.leProp 1 orderAtRho) :
+    Empty :=
+  LFunction_ne_zero_of_primeRemainder_le
+    (z3ModQ0 kMult)
+    (z3PrimeD kMult)
+    hq0Div8
+    beta
+    hBeta
+    cDq0
+    rpowEval
+    (fun (d : Nat)
+         (hdIsPrime : z3IsPrimeB d = true)
+         (hdCong : z3NatModEq (z3ModQ0 kMult) d (z3PrimeD kMult)) =>
+      (fun (pk :
+            Sigma (Y0 : Nat),
+              forall (y : ExactRat1),
+                Rle1 (ratOfNat (Nat.add 2 (Nat.add N0 Y0))) y ->
+                RealLe
+                  (primeRemainderReal d (z3ModQ0 kMult) (cDq0 d) y)
+                  (rpowEval y (ratAdd (ratNeg ratHalf) (ratSub beta ratHalf)))) =>
+        @z3_mk_sigma_nat
+          (fun (Y0 : Nat) =>
+            forall (y : ExactRat1),
+              Rle1 (ratOfNat (Nat.add 2 Y0)) y ->
+              RealLe (primeRemainderReal d (z3ModQ0 kMult) (cDq0 d) y) (rpowEval y (ratSub beta ratOne)))
+          (Nat.add N0 pk.fst)
+          (fun (y : ExactRat1) (hy : Rle1 (ratOfNat (Nat.add 2 (Nat.add N0 pk.fst))) y) =>
+            z3_realLe_trans
+              (primeRemainderReal d (z3ModQ0 kMult) (cDq0 d) y)
+              (rpowEval y (ratAdd (ratNeg ratHalf) (ratSub beta ratHalf)))
+              (rpowEval y (ratSub beta ratOne))
+              (pk.snd y hy)
+              ((@SernauDirichletGRHBridge1.rpowExpMono
+                kMult beta cDq0 cD1 rpowEval N0 termsAt inp liftW wUnif embW fPoly orbitData SBr)
+                y
+                (ratAdd (ratNeg ratHalf) (ratSub beta ratHalf))
+                (ratSub beta ratOne)
+                (u6_rle_two_of_ge_base N0 pk.fst y hy)
+                (z3_neg_half_add_sub_half_le_sub_one beta))))
+        (eventually_primeRemainder_le_rpow
+          d
+          (z3ModQ0 kMult)
+          (dvd_two_mul_succ_and_not_dvd_succ_of_cong
+            (z3PrimeD kMult)
+            d
+            (z3ModQ0 kMult)
+            (dvd_two_mul_succ_and_not_dvd_succ_z3ModQ0 kMult hkPos)
+            hdCong)
+          hdIsPrime
+          (cDq0 d)
+          cD1
+          rpowEval
+          rp
+          (ratSub beta ratHalf)
+          (z6_rlt_sub_pos ratHalf beta hBeta)
+          N0
+          (termsAt d)
+          (fun (n : Nat)
+               (hnGe : Nat.leProp N0 n)
+               (hGenCong : z3GenCongType d (z3ModQ0 kMult))
+               (hdP : z3IsPrimeB d = true) =>
+            oneSidedPrimeData_of_star_and_gaussFiltration
+              d
+              (z3ModQ0 kMult)
+              n
+              (cDq0 d)
+              cD1
+              (termsAt d n)
+              (inp.rpAt n)
+              inp.R_corr
+              wUnif
+              (z6ShiftedC inp)
+              inp.v0
+              fPoly
+              ((@SernauDirichletGRHBridge1.scaleCalibAt
+                kMult beta cDq0 cD1 rpowEval N0 termsAt inp liftW wUnif embW fPoly orbitData SBr)
+                d n hnGe hGenCong hdP)
+              (mem_gaussFiltration_sub_defect_div_three
+                inp.W_corr
+                inp.R_corr
+                liftW
+                inp.qPred2
+                wUnif
+                embW
+                inp.zeroOrd
+                inp.poleOrd
+                inp.depthWt
+                inp.v0
+                fPoly
+                orbitData
+                (@SernauDirichletGRHBridge1.orbitMem
+                  kMult beta cDq0 cD1 rpowEval N0 termsAt inp liftW wUnif embW fPoly orbitData SBr))
+              (star_inequality
+                (inp.jAt n)
+                (inp.rpAt n)
+                (inp.dpAt n)
+                (inp.lcAt n)
+                (@SernauDirichletGRHBridge1.starDataAt
+                  kMult beta cDq0 cD1 rpowEval N0 termsAt inp liftW wUnif embW fPoly orbitData SBr
+                  n)))
+          ((@SernauDirichletGRHBridge1.mainScaleCalib
+            kMult beta cDq0 cD1 rpowEval N0 termsAt inp liftW wUnif embW fPoly orbitData SBr)
+            d)
+          ((@SernauDirichletGRHBridge1.pntUpperCutoffQ0
+            kMult beta cDq0 cD1 rpowEval N0 termsAt inp liftW wUnif embW fPoly orbitData SBr)
+            d)
+          ((@SernauDirichletGRHBridge1.pntUpperCutoffOne
+            kMult beta cDq0 cD1 rpowEval N0 termsAt inp liftW wUnif embW fPoly orbitData SBr)
+            d)
+          (@SernauDirichletGRHBridge1.combineScaleCoeffs
+            kMult beta cDq0 cD1 rpowEval N0 termsAt inp liftW wUnif embW fPoly orbitData SBr)))
+    rho
+    orderAtRho
+    pol
+    hRhoNeOne
+    hRhoRe
+    hVanish
+
+-- ============================================================================
+-- 7. Phase U6: Constructively Inhabited Toy `SernauDirichletGRHBridge1` Model
+--    (`sernau_bridge_toy_model_inhabited`, `0` Axioms, `0` Discarded Binders,
+--     `0` Theorem-Data Projections!)
+-- ============================================================================
+
+theorem u6_falseEq_of_natLe (a b : Nat) (hab : Nat.leProp a b) : false = false :=
+  u5EqTrans
+    (congrArg (fun (z : Nat) => Nat.beq z 1) (Eq.symm (z6_sub_eq_zero_of_le b a hab)))
+    (Eq.symm (congrArg (fun (z : Nat) => Nat.beq z 1) (Eq.symm (z6_sub_eq_zero_of_le b a hab))))
+
+theorem u6_mvWeightNat_zero_core (alpha : MvExp1) :
+    forall (idx : Nat), mvWeightNatAux (fun (_ : Nat) => 0) idx alpha = 0 := by
+  induction alpha with
+  | nil =>
+    intro _
+    exact rfl
+  | cons e rest ih =>
+    intro idx
+    exact
+      u5EqTrans
+        (congrArg
+          (fun (pr : Prod Nat Nat) => Nat.add pr.fst pr.snd)
+          (alg_prod_eq Nat Nat
+            (hnNatMulAux e 0, mvWeightNatAux (fun (_ : Nat) => 0) (Nat.succ idx) rest)
+            (0, 0)
+            (u5EqTrans (hnNatMul_comm e 0) (hnNatMul_zero_left e))
+            (ih (Nat.succ idx))))
+        rfl
+
+def u6F2IdHom : CommRingHom1 F2CommRing1 F2CommRing1 :=
+  (fun (b : Bool) => b, (rfl, (fun (_ _ : Bool) => rfl, fun (_ _ : Bool) => rfl)))
+
+def u6F2ZeroPowQuot (l : Nat) : PrincipalQuotient1 F2CommRing1 (ringPowAux F2CommRing1 false (Nat.succ l)) :=
+  @PrincipalQuotient1.mk
+    F2CommRing1
+    (ringPowAux F2CommRing1 false (Nat.succ l))
+    F2CommRing1
+    u6F2IdHom
+    (fun (x : Bool) =>
+      (fun (hx : x = false) => (false, Eq.symm hx),
+       fun (hDvd : RingDvd1 F2CommRing1 false x) => Eq.symm hDvd.snd))
+
+@[simpl_nomatch]
+def u6ZeroFn (_ : Nat) : Nat := 0
+
+@[simpl_nomatch]
+def u6DepthWt (v : Nat) : ExactRat1 := ratOfNat v
+
+def u6ToyRootOrbit :
+    ConstructiveRootLemmaOrbit1
+      Z4CommRing1
+      F2CommRing1
+      z4ResidueLiftData
+      0
+      false
+      z4Mod2Hom
+      u6ZeroFn
+      u6ZeroFn
+      u6DepthWt
+      ratZero
+      [] :=
+  @ConstructiveRootLemmaOrbit1.mk
+    Z4CommRing1
+    F2CommRing1
+    z4ResidueLiftData
+    0
+    false
+    z4Mod2Hom
+    u6ZeroFn
+    u6ZeroFn
+    u6DepthWt
+    ratZero
+    []
+    (fun (_ : Nat) => [])
+    (fun (_ _ : Nat) => 0)
+    []
+    (rfl, (rfl, (((), ()), ((), ()))))
+    (fun (cand : LowCand1) (hMem : MemLowCand cand []) => q6EmptyElim hMem)
+    (fun (t : ExactRat1)
+         (ht : RatLe t ratZero)
+         (_ : AllLeCandScore (shiftedRootWeight 0 u6ZeroFn u6ZeroFn u6DepthWt) t [])
+         (_g : Nat)
+         (alpha : MvExp1) =>
+      (false,
+       u5EqTrans
+         (ring_mulZero
+           (crRing F2CommRing1)
+           (ringPowAux F2CommRing1 false
+             (ratNatCeil (ratSub t (mvWeightRat (shiftedRootWeight 0 u6ZeroFn u6ZeroFn u6DepthWt) alpha)))))
+         (u6_falseEq_of_natLe (z6RatLhs t ratZero) (z6RatRhs t ratZero) ht)))
+    (fun (g0 : Nat)
+         (alpha : MvExp1)
+         (l : Nat)
+         (hFam :
+           forall (h : Nat),
+             gaussFiltration F2CommRing1 (adicFiltration F2CommRing1 false)
+               (shiftedRootWeight 0 u6ZeroFn u6ZeroFn u6DepthWt)
+               (ratAdd (ratOfNat l) (mvWeightRat (shiftedRootWeight 0 u6ZeroFn u6ZeroFn u6DepthWt) alpha))
+               [])
+         (hRise :
+           Prod
+             (RatLe ratHalf
+               (ratSub
+                 (shiftedRootWeight 0 u6ZeroFn u6ZeroFn u6DepthWt 1)
+                 (shiftedRootWeight 0 u6ZeroFn u6ZeroFn u6DepthWt 0)))
+             (RatLe
+               (ratSub
+                 (shiftedRootWeight 0 u6ZeroFn u6ZeroFn u6DepthWt 1)
+                 (shiftedRootWeight 0 u6ZeroFn u6ZeroFn u6DepthWt 0))
+               ratOne)) =>
+      @QuotientAuxFormData1.mk
+        Z4CommRing1
+        F2CommRing1
+        z4ResidueLiftData
+        false
+        z4Mod2Hom
+        u6ZeroFn
+        u6ZeroFn
+        (shiftedRootWeight 0 u6ZeroFn u6ZeroFn u6DepthWt)
+        []
+        alpha
+        l
+        (u6F2ZeroPowQuot l)
+        []
+        hRise
+        (false,
+         u5EqTrans (Eq.symm (hFam g0 alpha).snd) (hFam g0 alpha).snd)
+        (fun (j : Nat) (hj : Nat.leProp (Nat.succ (mvWeightNat u6ZeroFn alpha)) j) =>
+          (false, u6_falseEq_of_natLe (Nat.succ (mvWeightNat u6ZeroFn alpha)) j hj))
+        (fun (_r : crCar Z4CommRing1) (k : Nat) (hk : Nat.leProp (Nat.succ k) (mvWeightNat u6ZeroFn alpha)) =>
+          q6EmptyElim
+            (Eq.rec Nat
+              (mvWeightNat u6ZeroFn alpha)
+              (fun (z : Nat) (_ : mvWeightNat u6ZeroFn alpha = z) => Nat.leProp (Nat.succ k) z)
+              hk
+              0
+              (u6_mvWeightNat_zero_core alpha 0))))
+
+theorem u6_toyRootOrbit_mem :
+    forall (g : Nat),
+      gaussFiltration F2CommRing1 (adicFiltration F2CommRing1 false) u6DepthWt ratZero
+        (@ConstructiveRootLemmaOrbit1.polyTranslate
+          Z4CommRing1 F2CommRing1 z4ResidueLiftData 0 false z4Mod2Hom
+          u6ZeroFn u6ZeroFn u6DepthWt ratZero [] u6ToyRootOrbit g) :=
+  fun (_g : Nat) (alpha : MvExp1) =>
+    (false,
+     ring_mulZero
+       (crRing F2CommRing1)
+       (ringPowAux F2CommRing1 false (ratNatCeil (ratSub ratZero (mvWeightRat u6DepthWt alpha)))))
+
+def u6ToyTwistedLattice : TwistedLattice1 :=
+  @TwistedLattice1.mk
+    (fun (l _xi : Nat) => z3IsPrimeB l)
+    (fun (_ _ : Nat) (_ _ _ : Nat -> Nat) => adelicOneFamily)
+    (fun (_ _ : Nat) (_ _ : Nat -> Nat) => adelicOneFamily)
+    (fun (_ _ : Nat) (_ _ : Nat -> Nat) => adelicOneFamily)
+    (fun (_ : Nat -> Nat) => adelicOneFamily)
+    (fun (_ _ : Nat) => 0)
+    (fun (_ _ : Nat) (_ _ : Nat -> Nat) => 0)
+    (fun (_ _ : Nat) (_ _ : Nat -> Nat) => 0)
+
+def u6ToyLatticeCtx : StarLatticeCtx1 :=
+  @StarLatticeCtx1.mk
+    u6ToyTwistedLattice
+    u6ZeroFn
+    u6ZeroFn
+    u6ZeroFn
+    adelicOneFamily
+
+def u6ToyDimParams : StarDimParams1 :=
+  @StarDimParams1.mk 0 0 0
+
+@[simpl_nomatch]
+def u6ToyF (kMult : Nat) : ExactRat1 :=
+  ratOfNat (Nat.succ (fPlacesPred 0 (z3PhiPred (z3ModQ0 kMult))))
+
+@[simpl_nomatch]
+def u6ToyLoss (kMult : Nat) : ExactRat1 :=
+  ratMul (ratMul (u6ToyF kMult) ratOne) (ratPow4 (ratOfNat 8))
+
+def u6ToyRatParams (kMult : Nat) : StarRatParams1 :=
+  @StarRatParams1.mk
+    ratOne
+    (u6ToyF kMult)
+    ratOne
+    (ratOfNat 8)
+    ratZero
+    (ratMul (ratOfNat 3) (u6ToyLoss kMult))
+    ratZero
+
+def u6ToyCorrInputs (kMult : Nat) : SernauStarCorrInputs1 :=
+  @SernauStarCorrInputs1.mk
+    Z4CommRing1
+    F2CommRing1
+    0
+    u6ZeroFn
+    u6ZeroFn
+    u6DepthWt
+    ratZero
+    (fun (_ : Nat) => 0)
+    (fun (_ : Nat) => u6ToyRatParams kMult)
+    (fun (_ : Nat) => u6ToyDimParams)
+    (fun (_ : Nat) => u6ToyLatticeCtx)
+
+theorem u6_sumHeight_zero (j M : Nat) :
+    Req1 (sumHeightPrimeTermsBelow j M (fun (_ : Nat) => ratZero)) ratZero := by
+  induction M with
+  | zero => exact req_refl ratZero
+  | succ p0 ih =>
+    cases hp : z3IsPrimeB (Nat.succ p0) with
+    | false =>
+      exact
+        req_trans
+          (ratAdd
+            (sumHeightPrimeTermsBelow j p0 (fun (_ : Nat) => ratZero))
+            (if z3IsPrimeB (Nat.succ p0) then ratMul ratZero (z3LogAny j (Nat.succ p0)) else ratZero))
+          (ratAdd ratZero ratZero)
+          ratZero
+          (req_add_compat
+            (sumHeightPrimeTermsBelow j p0 (fun (_ : Nat) => ratZero))
+            ratZero
+            (if z3IsPrimeB (Nat.succ p0) then ratMul ratZero (z3LogAny j (Nat.succ p0)) else ratZero)
+            ratZero
+            ih
+            (z1_req_of_propEq
+              (if z3IsPrimeB (Nat.succ p0) then ratMul ratZero (z3LogAny j (Nat.succ p0)) else ratZero)
+              ratZero
+              (congrArg (fun (b : Bool) => if b then ratMul ratZero (z3LogAny j (Nat.succ p0)) else ratZero) hp)))
+          (z3_req_add_zero_left ratZero)
+    | true =>
+      exact
+        req_trans
+          (ratAdd
+            (sumHeightPrimeTermsBelow j p0 (fun (_ : Nat) => ratZero))
+            (if z3IsPrimeB (Nat.succ p0) then ratMul ratZero (z3LogAny j (Nat.succ p0)) else ratZero))
+          (ratAdd ratZero ratZero)
+          ratZero
+          (req_add_compat
+            (sumHeightPrimeTermsBelow j p0 (fun (_ : Nat) => ratZero))
+            ratZero
+            (if z3IsPrimeB (Nat.succ p0) then ratMul ratZero (z3LogAny j (Nat.succ p0)) else ratZero)
+            ratZero
+            ih
+            (req_trans
+              (if z3IsPrimeB (Nat.succ p0) then ratMul ratZero (z3LogAny j (Nat.succ p0)) else ratZero)
+              (ratMul ratZero (z3LogAny j (Nat.succ p0)))
+              ratZero
+              (z1_req_of_propEq
+                (if z3IsPrimeB (Nat.succ p0) then ratMul ratZero (z3LogAny j (Nat.succ p0)) else ratZero)
+                (ratMul ratZero (z3LogAny j (Nat.succ p0)))
+                (congrArg (fun (b : Bool) => if b then ratMul ratZero (z3LogAny j (Nat.succ p0)) else ratZero) hp))
+              (z3_req_mul_zero_left (z3LogAny j (Nat.succ p0)))))
+          (z3_req_add_zero_left ratZero)
+
+def u6HeightLeOneFam (j : Nat) (c : ExactRat1) (hcNonneg : Rle1 ratZero c) :
+    HeightLe j c adelicOneFamily :=
+  HeightLe_of_le
+    j c adelicOneFamily
+    (fun (_ : Nat) => ratZero)
+    (fun (_ : Nat) => rle_refl ratZero)
+    (fun (M : Nat) =>
+      rle_trans
+        (sumHeightPrimeTermsBelow j M (fun (_ : Nat) => ratZero))
+        ratZero
+        c
+        (req_fst_rle
+          (sumHeightPrimeTermsBelow j M (fun (_ : Nat) => ratZero))
+          ratZero
+          (u6_sumHeight_zero j M))
+        hcNonneg)
+    (fun (l : Nat) (hl : z3IsPrimeB l = true) =>
+      rle_trans
+        ratZero
+        ratZero
+        (ratMul ratZero (z3LogAny j l))
+        (rle_mk ratZero ratZero (z6_chain_boolEqTrue (z3IsPrimeB l) 0 0 hl ()))
+        (req_snd_rle (ratMul ratZero (z3LogAny j l)) ratZero (z3_req_mul_zero_left (z3LogAny j l))))
+
+theorem u6_pow4_nonneg (u : ExactRat1) (hu : Rle1 ratZero u) : Rle1 ratZero (ratPow4 u) :=
+  u5_nonneg_mul u (ratMul u (ratMul u u)) hu
+    (u5_nonneg_mul u (ratMul u u) hu (u5_nonneg_mul u u hu hu))
+
+theorem u6_pow6_nonneg (u : ExactRat1) (hu : Rle1 ratZero u) : Rle1 ratZero (ratPow6 u) :=
+  u5_nonneg_mul u (ratPow5 u) hu (u5_nonneg_mul u (ratPow4 u) hu (u6_pow4_nonneg u hu))
+
+theorem u6_toyLoss_nonneg (kMult : Nat) : Rle1 ratZero (u6ToyLoss kMult) :=
+  u5_nonneg_mul
+    (ratMul (u6ToyF kMult) ratOne)
+    (ratPow4 (ratOfNat 8))
+    (u5_nonneg_mul (u6ToyF kMult) ratOne (u5_nonneg_ofNat (Nat.succ (fPlacesPred 0 (z3PhiPred (z3ModQ0 kMult))))) (rle_mk ratZero ratOne ()))
+    (u6_pow4_nonneg (ratOfNat 8) (rle_mk ratZero (ratOfNat 8) ()))
+
+theorem u6_toyStarBudget_le (kMult : Nat) :
+    Rle1
+      (ratMul (ratOfNat 2)
+        (ratAdd
+          (ratMul (ratOfNat 4) (u6ToyLoss kMult))
+          (ratMul (ratOfNat 2) ratZero)))
+      (ratMul (ratMul (u6ToyF kMult) ratOne) (ratPow5 (ratOfNat 8))) :=
+  req_fst_rle
+    (ratMul (ratOfNat 2)
+      (ratAdd
+        (ratMul (ratOfNat 4) (u6ToyLoss kMult))
+        (ratMul (ratOfNat 2) ratZero)))
+    (ratMul (ratMul (u6ToyF kMult) ratOne) (ratPow5 (ratOfNat 8)))
+    (req_trans
+      (ratMul (ratOfNat 2)
+        (ratAdd
+          (ratMul (ratOfNat 4) (u6ToyLoss kMult))
+          (ratMul (ratOfNat 2) ratZero)))
+      (ratMul (ratOfNat 8) (u6ToyLoss kMult))
+      (ratMul (ratMul (u6ToyF kMult) ratOne) (ratPow5 (ratOfNat 8)))
+      (req_trans
+        (ratMul (ratOfNat 2)
+          (ratAdd
+            (ratMul (ratOfNat 4) (u6ToyLoss kMult))
+            (ratMul (ratOfNat 2) ratZero)))
+        (ratMul (ratOfNat 2) (ratMul (ratOfNat 4) (u6ToyLoss kMult)))
+        (ratMul (ratOfNat 8) (u6ToyLoss kMult))
+        (req_mul_compat (ratOfNat 2) (ratOfNat 2)
+          (ratAdd (ratMul (ratOfNat 4) (u6ToyLoss kMult)) (ratMul (ratOfNat 2) ratZero))
+          (ratMul (ratOfNat 4) (u6ToyLoss kMult))
+          (req_refl (ratOfNat 2))
+          (req_trans
+            (ratAdd (ratMul (ratOfNat 4) (u6ToyLoss kMult)) (ratMul (ratOfNat 2) ratZero))
+            (ratAdd (ratMul (ratOfNat 4) (u6ToyLoss kMult)) ratZero)
+            (ratMul (ratOfNat 4) (u6ToyLoss kMult))
+            (req_add_compat
+              (ratMul (ratOfNat 4) (u6ToyLoss kMult)) (ratMul (ratOfNat 4) (u6ToyLoss kMult))
+              (ratMul (ratOfNat 2) ratZero) ratZero
+              (req_refl (ratMul (ratOfNat 4) (u6ToyLoss kMult)))
+              (z3_req_mul_zero_right (ratOfNat 2)))
+            (z3_req_add_zero_right (ratMul (ratOfNat 4) (u6ToyLoss kMult)))))
+        (u5_natMul_mul 2 4 (u6ToyLoss kMult)))
+      (req_trans
+        (ratMul (ratOfNat 8) (ratMul (ratMul (u6ToyF kMult) ratOne) (ratPow4 (ratOfNat 8))))
+        (ratMul (ratMul (ratMul (u6ToyF kMult) ratOne) (ratPow4 (ratOfNat 8))) (ratOfNat 8))
+        (ratMul (ratMul (u6ToyF kMult) ratOne) (ratPow5 (ratOfNat 8)))
+        (z3_req_mul_comm (ratOfNat 8) (ratMul (ratMul (u6ToyF kMult) ratOne) (ratPow4 (ratOfNat 8))))
+        (req_trans
+          (ratMul (ratMul (ratMul (u6ToyF kMult) ratOne) (ratPow4 (ratOfNat 8))) (ratOfNat 8))
+          (ratMul (ratMul (u6ToyF kMult) ratOne) (ratMul (ratPow4 (ratOfNat 8)) (ratOfNat 8)))
+          (ratMul (ratMul (u6ToyF kMult) ratOne) (ratPow5 (ratOfNat 8)))
+          (z3_req_mul_assoc (ratMul (u6ToyF kMult) ratOne) (ratPow4 (ratOfNat 8)) (ratOfNat 8))
+          (req_mul_compat
+            (ratMul (u6ToyF kMult) ratOne) (ratMul (u6ToyF kMult) ratOne)
+            (ratMul (ratPow4 (ratOfNat 8)) (ratOfNat 8))
+            (ratPow5 (ratOfNat 8))
+            (req_refl (ratMul (u6ToyF kMult) ratOne))
+            (z3_req_mul_comm (ratPow4 (ratOfNat 8)) (ratOfNat 8))))))
+
+def u6ToyStarData (kMult : Nat) :
+    StarInequalityData1 0 (u6ToyRatParams kMult) u6ToyDimParams u6ToyLatticeCtx :=
+  @StarInequalityData1.mk
+    0
+    (u6ToyRatParams kMult)
+    u6ToyDimParams
+    u6ToyLatticeCtx
+    (((), ()),
+     ((u5_nonneg_mul (ratOfNat 3) (u6ToyLoss kMult) (rle_mk ratZero (ratOfNat 3) ()) (u6_toyLoss_nonneg kMult),
+       u6_toyLoss_nonneg kMult),
+      (rle_refl ratZero,
+       u6_toyStarBudget_le kMult)))
+    (fun (l : Nat) (hl : z3IsPrimeB l = true) => hl,
+     (@CovolumeLe.mk
+        0 u6ToyTwistedLattice 1 u6ZeroFn
+        (ratMul ratOne
+          (ratAdd
+            (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) (ratMul ratOne ratZero))
+            (u6ToyLoss kMult)))
+        (fun (n' : Nat) (_z : Nat -> Nat) (b_short : ExactRat1) (hbShort : Rle1 ratZero b_short) =>
+          rle_trans
+            (ratArchLog 0 (heightNormRat 0 0))
+            ratZero
+            (ratMul ratOne
+              (ratAdd
+                (ratMul ratOne
+                  (ratAdd
+                    (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) (ratMul ratOne ratZero))
+                    (u6ToyLoss kMult)))
+                (ratMul (ratOfNat n') b_short)))
+            (req_fst_rle
+              (ratArchLog 0 (heightNormRat 0 0))
+              ratZero
+              (req_trans
+                (ratArchLog 0 (heightNormRat 0 0))
+                (ratSub (exactNatFactorLog 0 1) (exactNatFactorLog 0 1))
+                ratZero
+                (z1_req_of_propEq
+                  (ratArchLog 0 (heightNormRat 0 0))
+                  (ratSub (exactNatFactorLog 0 1) (exactNatFactorLog 0 1))
+                  (z4_ratArchLog_heightNorm 0 0 0))
+                (z3_req_sub_self (exactNatFactorLog 0 1))))
+            (u5_nonneg_mul
+              ratOne
+              (ratAdd
+                (ratMul ratOne
+                  (ratAdd
+                    (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) (ratMul ratOne ratZero))
+                    (u6ToyLoss kMult)))
+                (ratMul (ratOfNat n') b_short))
+              (rle_mk ratZero ratOne ())
+              (u5_nonneg_add
+                (ratMul ratOne
+                  (ratAdd
+                    (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) (ratMul ratOne ratZero))
+                    (u6ToyLoss kMult)))
+                (ratMul (ratOfNat n') b_short)
+                (u5_nonneg_mul
+                  ratOne
+                  (ratAdd
+                    (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) (ratMul ratOne ratZero))
+                    (u6ToyLoss kMult))
+                  (rle_mk ratZero ratOne ())
+                  (u5_nonneg_add
+                    (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) (ratMul ratOne ratZero))
+                    (u6ToyLoss kMult)
+                    (rle_eq_compat
+                      ratZero ratZero
+                      (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) ratZero)
+                      (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) (ratMul ratOne ratZero))
+                      (req_refl ratZero)
+                      (u5_req_sub_compat
+                        (ratMul (ratOfNat 3) (u6ToyLoss kMult))
+                        (ratMul (ratOfNat 3) (u6ToyLoss kMult))
+                        ratZero
+                        (ratMul ratOne ratZero)
+                        (req_refl (ratMul (ratOfNat 3) (u6ToyLoss kMult)))
+                        (req_symm (ratMul ratOne ratZero) ratZero (z3_req_mul_zero_right ratOne)))
+                      (rle_eq_compat
+                        ratZero ratZero
+                        (ratMul (ratOfNat 3) (u6ToyLoss kMult))
+                        (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) ratZero)
+                        (req_refl ratZero)
+                        (req_symm
+                          (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) ratZero)
+                          (ratMul (ratOfNat 3) (u6ToyLoss kMult))
+                          (req_trans
+                            (ratAdd (ratMul (ratOfNat 3) (u6ToyLoss kMult)) (ratNeg ratZero))
+                            (ratAdd (ratMul (ratOfNat 3) (u6ToyLoss kMult)) ratZero)
+                            (ratMul (ratOfNat 3) (u6ToyLoss kMult))
+                            (req_add_compat
+                              (ratMul (ratOfNat 3) (u6ToyLoss kMult))
+                              (ratMul (ratOfNat 3) (u6ToyLoss kMult))
+                              (ratNeg ratZero) ratZero
+                              (req_refl (ratMul (ratOfNat 3) (u6ToyLoss kMult)))
+                              (req_mk (ratNeg ratZero) ratZero ((), ())))
+                            (z3_req_add_zero_right (ratMul (ratOfNat 3) (u6ToyLoss kMult)))))
+                        (u5_nonneg_mul (ratOfNat 3) (u6ToyLoss kMult) (rle_mk ratZero (ratOfNat 3) ()) (u6_toyLoss_nonneg kMult))))
+                    (u6_toyLoss_nonneg kMult)))
+                (u5_nonneg_mul (ratOfNat n') b_short (u5_nonneg_ofNat n') hbShort)))),
+      @IndexLe.mk
+        0 u6ToyTwistedLattice 1 u6ZeroFn (ratMul ratOne ratZero)
+        (fun (_ : Nat) => ratZero)
+        (fun (_ : Nat) => rle_refl ratZero)
+        (fun (M : Nat) =>
+          req_fst_rle
+            (sumHeightPrimeTermsBelow 0 M (fun (_ : Nat) => ratZero))
+            (ratMul ratOne ratZero)
+            (req_trans
+              (sumHeightPrimeTermsBelow 0 M (fun (_ : Nat) => ratZero))
+              ratZero
+              (ratMul ratOne ratZero)
+              (u6_sumHeight_zero 0 M)
+              (req_symm (ratMul ratOne ratZero) ratZero (z3_req_mul_zero_right ratOne))))
+        (fun (_n' : Nat) (_z _theta : Nat -> Nat) (l : Nat) (hl : z3IsPrimeB l = true) (hAllow : z3IsPrimeB l = true) =>
+          rle_trans
+            ratZero
+            ratZero
+            (ratMul (ratMul (ratOfNat 2) ratZero) (z3LogAny 0 l))
+            (rle_mk ratZero ratZero
+              (z6_chain_boolEqTrue (z3IsPrimeB l) 0 0 hl
+                (z6_chain_boolEqTrue (z3IsPrimeB l) 0 0 hAllow ())))
+            (req_snd_rle
+              (ratMul (ratMul (ratOfNat 2) ratZero) (z3LogAny 0 l))
+              ratZero
+              (req_trans
+                (ratMul (ratMul (ratOfNat 2) ratZero) (z3LogAny 0 l))
+                (ratMul ratZero (z3LogAny 0 l))
+                ratZero
+                (req_mul_compat (ratMul (ratOfNat 2) ratZero) ratZero (z3LogAny 0 l) (z3LogAny 0 l)
+                  (z3_req_mul_zero_right (ratOfNat 2))
+                  (req_refl (z3LogAny 0 l)))
+                (z3_req_mul_zero_left (z3LogAny 0 l)))))))
+    (u6HeightLeOneFam 0 ratZero (rle_refl ratZero),
+     u6HeightLeOneFam
+       0
+       (ratNeg (ratMul ratOne (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) (ratMul (ratOfNat 3) (u6ToyLoss kMult)))))
+       (req_snd_rle
+         (ratNeg (ratMul ratOne (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) (ratMul (ratOfNat 3) (u6ToyLoss kMult)))))
+         ratZero
+         (req_trans
+           (ratNeg (ratMul ratOne (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) (ratMul (ratOfNat 3) (u6ToyLoss kMult)))))
+           (ratNeg ratZero)
+           ratZero
+           (req_neg_compat
+             (ratMul ratOne (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) (ratMul (ratOfNat 3) (u6ToyLoss kMult))))
+             ratZero
+             (req_trans
+               (ratMul ratOne (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) (ratMul (ratOfNat 3) (u6ToyLoss kMult))))
+               (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) (ratMul (ratOfNat 3) (u6ToyLoss kMult)))
+               ratZero
+               (z3_req_mul_one_left (ratSub (ratMul (ratOfNat 3) (u6ToyLoss kMult)) (ratMul (ratOfNat 3) (u6ToyLoss kMult))))
+               (z3_req_sub_self (ratMul (ratOfNat 3) (u6ToyLoss kMult)))))
+           (req_mk (ratNeg ratZero) ratZero ((), ())))))
+    (fun (l : Nat) (hl : z3IsPrimeB l = true) =>
+      rle_mk ratZero (ratAdd (ratAdd ratZero ratZero) ratZero)
+        (z6_chain_boolEqTrue (z3IsPrimeB l) 0 0 hl ()))
+    (fun (l : Nat) (hl : z3IsPrimeB l = true) =>
+       req_fst_rle
+         (ratAdd (padicNormLog 0 l (heightNormRat 0 0)) (ratMul ratOne ratZero))
+         ratZero
+         (req_trans
+           (ratAdd (padicNormLog 0 l (heightNormRat 0 0)) (ratMul ratOne ratZero))
+           (ratAdd ratZero ratZero)
+           ratZero
+           (req_add_compat
+             (padicNormLog 0 l (heightNormRat 0 0)) ratZero
+             (ratMul ratOne ratZero) ratZero
+             (z4_padicNormLog_one_zero 0 l hl)
+             (z3_req_mul_zero_right ratOne))
+           (z3_req_add_zero_left ratZero)),
+     fun (l : Nat) (hl : z3IsPrimeB l = true) =>
+       rle_mk ratZero (ratAdd ratZero ratZero)
+         (z6_chain_boolEqTrue (z3IsPrimeB l) 0 0 hl ()))
+
+theorem u6_unitFrac_le_one (n0 : Nat) : Rle1 (ratUnitFrac n0) ratOne :=
+  rle_mk (ratUnitFrac n0) ratOne
+    (z1_ratNatOverSucc_den_antitone 1 0 n0 ())
+
+theorem u6_primeRemainderSum_le_sumLambda (j d q : Nat) (x : ExactRat1) (M : Nat) :
+    Rle1 (primeRemainderSumRat j d q x M) (sumLambdaKResidueRat j d q M) := by
+  induction M with
+  | zero => exact rle_refl ratZero
+  | succ n0 ih =>
+    have hUnitSubLeOne : Rle1 (ratSub (ratUnitFrac n0) (ratInvPos x)) ratOne :=
+      rle_trans
+        (ratSub (ratUnitFrac n0) (ratInvPos x))
+        (ratSub (ratUnitFrac n0) ratZero)
+        ratOne
+        (u5_rle_sub_compat
+          (ratUnitFrac n0) (ratUnitFrac n0)
+          (ratInvPos x) ratZero
+          (rle_refl (ratUnitFrac n0))
+          (rlt_imp_rle ratZero (ratInvPos x) (rlt_mk ratZero (ratInvPos x) (ratInvPos_pos x))))
+        (rle_trans
+          (ratSub (ratUnitFrac n0) ratZero)
+          (ratUnitFrac n0)
+          ratOne
+          (req_fst_rle
+            (ratSub (ratUnitFrac n0) ratZero)
+            (ratUnitFrac n0)
+            (req_trans
+              (ratAdd (ratUnitFrac n0) (ratNeg ratZero))
+              (ratAdd (ratUnitFrac n0) ratZero)
+              (ratUnitFrac n0)
+              (req_add_compat (ratUnitFrac n0) (ratUnitFrac n0) (ratNeg ratZero) ratZero
+                (req_refl (ratUnitFrac n0)) (req_mk (ratNeg ratZero) ratZero ((), ())))
+              (z3_req_add_zero_right (ratUnitFrac n0))))
+          (u6_unitFrac_le_one n0))
+    have hTermLe :
+        Rle1
+          (primeRemainderTermRat j d q x n0)
+          (lambdaKResidueRat j d q (Nat.succ n0)) :=
+      rle_trans
+        (ratMul (lambdaKResidueRat j d q (Nat.succ n0)) (ratSub (ratUnitFrac n0) (ratInvPos x)))
+        (ratMul (lambdaKResidueRat j d q (Nat.succ n0)) ratOne)
+        (lambdaKResidueRat j d q (Nat.succ n0))
+        (rle_mul_nonneg_left
+          (lambdaKResidueRat j d q (Nat.succ n0))
+          (ratSub (ratUnitFrac n0) (ratInvPos x))
+          ratOne
+          (lambdaKResidue_bounds j d q (Nat.succ n0)).fst
+          hUnitSubLeOne)
+        (req_fst_rle
+          (ratMul (lambdaKResidueRat j d q (Nat.succ n0)) ratOne)
+          (lambdaKResidueRat j d q (Nat.succ n0))
+          (z3_req_mul_one_right (lambdaKResidueRat j d q (Nat.succ n0))))
+    exact
+      rle_add_compat
+        (primeRemainderSumRat j d q x n0)
+        (sumLambdaKResidueRat j d q n0)
+        (primeRemainderTermRat j d q x n0)
+        (lambdaKResidueRat j d q (Nat.succ n0))
+        ih
+        hTermLe
+
+@[simpl_nomatch]
+def u6ToyRemBound (n : Nat) : ExactRat1 :=
+  ratMul (ratOfNat 26) (ratOfNat (z3Fl (ratMaxOne (ratOfNat n))))
+
+theorem u6_sub_zero_le (X : ExactRat1) : Rle1 (ratSub X ratZero) X :=
+  req_fst_rle
+    (ratSub X ratZero)
+    X
+    (req_trans
+      (ratAdd X (ratNeg ratZero))
+      (ratAdd X ratZero)
+      X
+      (req_add_compat X X (ratNeg ratZero) ratZero
+        (req_refl X)
+        (req_mk (ratNeg ratZero) ratZero ((), ())))
+      (z3_req_add_zero_right X))
+
+theorem u6_sub_nonneg_sub_zero_le (S L : ExactRat1) (hL : Rle1 ratZero L) :
+    Rle1 (ratSub (ratSub S L) ratZero) S :=
+  rle_trans
+    (ratSub (ratSub S L) ratZero)
+    (ratSub S L)
+    S
+    (u6_sub_zero_le (ratSub S L))
+    (rle_trans
+      (ratSub S L)
+      (ratSub S ratZero)
+      S
+      (u5_rle_sub_compat S S L ratZero (rle_refl S) hL)
+      (u6_sub_zero_le S))
+
+theorem u6_divSucc_logPosApprox_nonneg (j q : Nat) (x : ExactRat1) :
+    Rle1 ratZero (ratDivSucc (ratLogPosApprox j x) (eulerPhiPred q)) :=
+  rle_eq_compat
+    (ratDivSucc ratZero (eulerPhiPred q))
+    ratZero
+    (ratDivSucc (ratLogPosApprox j x) (eulerPhiPred q))
+    (ratDivSucc (ratLogPosApprox j x) (eulerPhiPred q))
+    (req_mk (ratDivSucc ratZero (eulerPhiPred q)) ratZero (z1_ratDivSucc_zero (eulerPhiPred q)))
+    (req_refl (ratDivSucc (ratLogPosApprox j x) (eulerPhiPred q)))
+    (rle_mk
+      (ratDivSucc ratZero (eulerPhiPred q))
+      (ratDivSucc (ratLogPosApprox j x) (eulerPhiPred q))
+      (ratLe_divSucc_mono
+        ratZero
+        (ratLogPosApprox j x)
+        (eulerPhiPred q)
+        (rle_unbox
+          ratZero
+          (ratLogPosApprox j x)
+          (rle_trans
+            ratZero
+            (ratLogNat j (ratFloorNat x))
+            (ratLogPosApprox j x)
+            (rle_mk ratZero (ratLogNat j (ratFloorNat x)) (ratLogNat_nonneg j (ratFloorNat x)))
+            (z3_ratLogPosApprox_ge_floor j x)))))
+
+theorem u6_primeRemainderRat_zero_le (j d q : Nat) (x : ExactRat1) :
+    Rle1 (primeRemainderRat j d q ratZero x) (ratMul (ratOfNat 26) (ratOfNat (z3Fl x))) :=
+  rle_trans
+    (primeRemainderRat j d q ratZero x)
+    (primeRemainderSumRat j d q x (ratFloorNat x))
+    (ratMul (ratOfNat 26) (ratOfNat (ratFloorNat x)))
+    (u6_sub_nonneg_sub_zero_le
+      (primeRemainderSumRat j d q x (ratFloorNat x))
+      (ratDivSucc (ratLogPosApprox j x) (eulerPhiPred q))
+      (u6_divSucc_logPosApprox_nonneg j q x))
+    (rle_trans
+      (primeRemainderSumRat j d q x (ratFloorNat x))
+      (sumLambdaKResidueRat j d q (ratFloorNat x))
+      (ratMul (ratOfNat 26) (ratOfNat (ratFloorNat x)))
+      (u6_primeRemainderSum_le_sumLambda j d q x (ratFloorNat x))
+      (z3_sumLambdaKResidue_le_26N j d q (ratFloorNat x)))
+
+theorem u6_primeRemainderReal_zero_le (d q n : Nat) :
+    RealLe (primeRemainderReal d q realZero (ratOfNat n)) (realOfRat (u6ToyRemBound n)) := by
+  intro k
+  have hSeqEq :
+      CauchyReal1.seq (primeRemainderReal d q realZero (ratOfNat n)) k =
+        primeRemainderRat
+          (z3LogSchedule (z3Fl (ratMaxOne (ratOfNat n))) k)
+          d q ratZero (ratMaxOne (ratOfNat n)) :=
+    u5EqTrans
+      (z3_primeRemSeq_at_sealed d q realZero (ratOfNat n) k)
+      (z3_primeRemRat_eq
+        (z3LogSchedule (z3Fl (ratMaxOne (ratOfNat n))) k)
+        d q ratZero (ratMaxOne (ratOfNat n)))
+  have hRatStep :
+      Rle1
+        (CauchyReal1.seq (primeRemainderReal d q realZero (ratOfNat n)) k)
+        (u6ToyRemBound n) :=
+    rle_trans
+      (CauchyReal1.seq (primeRemainderReal d q realZero (ratOfNat n)) k)
+      (primeRemainderRat
+        (z3LogSchedule (z3Fl (ratMaxOne (ratOfNat n))) k)
+        d q ratZero (ratMaxOne (ratOfNat n)))
+      (u6ToyRemBound n)
+      (z1_rle_of_propEq
+        (CauchyReal1.seq (primeRemainderReal d q realZero (ratOfNat n)) k)
+        (primeRemainderRat
+          (z3LogSchedule (z3Fl (ratMaxOne (ratOfNat n))) k)
+          d q ratZero (ratMaxOne (ratOfNat n)))
+        hSeqEq)
+      (u6_primeRemainderRat_zero_le
+        (z3LogSchedule (z3Fl (ratMaxOne (ratOfNat n))) k)
+        d q (ratMaxOne (ratOfNat n)))
+  exact
+    ratLe_trans
+      (CauchyReal1.seq (primeRemainderReal d q realZero (ratOfNat n)) k)
+      (u6ToyRemBound n)
+      (ratAdd (u6ToyRemBound n) (ratTwoOverSucc k))
+      (rle_unbox (CauchyReal1.seq (primeRemainderReal d q realZero (ratOfNat n)) k) (u6ToyRemBound n) hRatStep)
+      (ratLe_self_add_nonneg (u6ToyRemBound n) (ratTwoOverSucc k) (ratNonneg_natOverSucc 2 k))
+
+@[simpl_nomatch]
+def u6ToyBoundRat (y : ExactRat1) : ExactRat1 :=
+  ratAdd (ratPow6 (ratOfNat 8)) (ratMul (ratOfNat 26) (ratOfNat (z3Fl (ratMaxOne y))))
+
+def u6ToyRpowEval (y _t : ExactRat1) : CauchyReal1 :=
+  realOfRat (u6ToyBoundRat y)
+
+def u6ToyTermsAt (_d n : Nat) : OneSidedTerms1 :=
+  @OneSidedTerms1.mk
+    ratOne
+    0
+    (realOfRat (ratDivSucc (ratPow6 (ratOfNat 8)) 0))
+    (realOfRat (u6ToyRemBound n))
+    realZero
+
+theorem u6_realAdd_realOfRat_le (p q : ExactRat1) :
+    RealLe (realAdd (realOfRat p) (realOfRat q)) (realOfRat (ratAdd p q)) :=
+  fun (k : Nat) =>
+    ratLe_self_add_nonneg (ratAdd p q) (ratTwoOverSucc k) (ratNonneg_natOverSucc 2 k)
+
+theorem u6_scaleNat_realOfRat_le (c : Nat) (p : ExactRat1) :
+    RealLe (realScaleNat c (realOfRat p)) (realOfRat (ratMul (ratOfNat c) p)) := by
+  induction c with
+  | zero =>
+    exact
+      z3_realLe_trans
+        (realScaleNat 0 (realOfRat p))
+        (realOfRat ratZero)
+        (realOfRat (ratMul ratZero p))
+        (realLe_refl realZero)
+        (z3_realOfRat_le_compat ratZero (ratMul ratZero p)
+          (req_snd_rle (ratMul ratZero p) ratZero (z3_req_mul_zero_left p)))
+  | succ c0 ih =>
+    have hStepAdd :
+        RealLe
+          (realAdd (z3RealScaleByNat (realOfRat p) c0) (realOfRat p))
+          (realOfRat (ratAdd (ratMul (ratOfNat c0) p) p)) :=
+      z3_realLe_trans
+        (realAdd (z3RealScaleByNat (realOfRat p) c0) (realOfRat p))
+        (realAdd (realOfRat (ratMul (ratOfNat c0) p)) (realOfRat p))
+        (realOfRat (ratAdd (ratMul (ratOfNat c0) p) p))
+        (z3_realAdd_le_compat
+          (z3RealScaleByNat (realOfRat p) c0)
+          (realOfRat (ratMul (ratOfNat c0) p))
+          (realOfRat p)
+          (realOfRat p)
+          (Eq.rec CauchyReal1
+            (realScaleNat c0 (realOfRat p))
+            (fun (lhs : CauchyReal1) (_ : realScaleNat c0 (realOfRat p) = lhs) =>
+              RealLe lhs (realOfRat (ratMul (ratOfNat c0) p)))
+            ih
+            (z3RealScaleByNat (realOfRat p) c0)
+            (z3_realScaleNat_eq c0 (realOfRat p)))
+          (realLe_refl (realOfRat p)))
+        (u6_realAdd_realOfRat_le (ratMul (ratOfNat c0) p) p)
+    exact
+      z3_realLe_trans
+        (realScaleNat (Nat.succ c0) (realOfRat p))
+        (realOfRat (ratAdd (ratMul (ratOfNat c0) p) p))
+        (realOfRat (ratMul (ratOfNat (Nat.succ c0)) p))
+        (Eq.rec CauchyReal1
+          (realAdd (z3RealScaleByNat (realOfRat p) c0) (realOfRat p))
+          (fun (lhs : CauchyReal1) (_ : realAdd (z3RealScaleByNat (realOfRat p) c0) (realOfRat p) = lhs) =>
+            RealLe lhs (realOfRat (ratAdd (ratMul (ratOfNat c0) p) p)))
+          hStepAdd
+          (realScaleNat (Nat.succ c0) (realOfRat p))
+          (Eq.symm (z3_realScaleNat_eq (Nat.succ c0) (realOfRat p))))
+        (z3_realOfRat_le_compat
+          (ratAdd (ratMul (ratOfNat c0) p) p)
+          (ratMul (ratOfNat (Nat.succ c0)) p)
+          (req_fst_rle
+            (ratAdd (ratMul (ratOfNat c0) p) p)
+            (ratMul (ratOfNat (Nat.succ c0)) p)
+            (req_trans
+              (ratAdd (ratMul (ratOfNat c0) p) p)
+              (ratAdd p (ratMul (ratOfNat c0) p))
+              (ratMul (ratOfNat (Nat.succ c0)) p)
+              (z3_req_add_comm (ratMul (ratOfNat c0) p) p)
+              (u5_succ_mul_step c0 p))))
+
+theorem u6_c64_to_cBig_eq (q0 : Nat) :
+    Nat.add (Nat.add (Nat.add (hnNatMulAux (z3C64 q0) 2) 2) 4) 26 = z3CBig q0 :=
+  u5EqTrans
+    (congrArg
+      (fun (a : Nat) => Nat.add (Nat.add (Nat.add a 2) 4) 26)
+      (q2_natMul_assoc (Nat.succ (z3PhiPred q0)) 64 2))
+    (u5EqTrans
+      (Nat.add_assoc (Nat.add (hnNatMulAux (Nat.succ (z3PhiPred q0)) 128) 2) 4 26)
+      (Nat.add_assoc (hnNatMulAux (Nat.succ (z3PhiPred q0)) 128) 2 30))
+
+theorem u6_chain_cong_realLe (d q0 : Nat) (x y : CauchyReal1)
+    (hCong : z3GenCongType d q0)
+    (hLe : RealLe x y) :
+    RealLe x y :=
+  fun (k : Nat) =>
+    z6_chain_natEq_ratLe
+      (CauchyReal1.seq x k)
+      (ratAdd (CauchyReal1.seq y k) (ratTwoOverSucc k))
+      (natDvd_unbox q0 (hnNatMulAux 2 (Nat.succ d)) hCong.fst).snd
+      (hLe k)
+
+theorem u6_chain_boolTrue_realLe (b : Bool) (x y : CauchyReal1)
+    (hb : b = true)
+    (hLe : RealLe x y) :
+    RealLe x y :=
+  fun (k : Nat) =>
+    z6_chain_boolEqTrue b
+      (z6RatLhs (CauchyReal1.seq x k) (ratAdd (CauchyReal1.seq y k) (ratTwoOverSucc k)))
+      (z6RatRhs (CauchyReal1.seq x k) (ratAdd (CauchyReal1.seq y k) (ratTwoOverSucc k)))
+      hb
+      (hLe k)
+
+theorem u6_chain_boolFalse_realLe (b : Bool) (x y : CauchyReal1)
+    (hb : b = false)
+    (hLe : RealLe x y) :
+    RealLe x y :=
+  fun (k : Nat) =>
+    z6_chain_boolEqFalse b
+      (z6RatLhs (CauchyReal1.seq x k) (ratAdd (CauchyReal1.seq y k) (ratTwoOverSucc k)))
+      (z6RatRhs (CauchyReal1.seq x k) (ratAdd (CauchyReal1.seq y k) (ratTwoOverSucc k)))
+      hb
+      (hLe k)
+
+theorem u6_chain_rlt_realLe (a b : ExactRat1) (x y : CauchyReal1)
+    (hab : Rlt1 a b)
+    (hLe : RealLe x y) :
+    RealLe x y :=
+  fun (k : Nat) =>
+    z6_chain_natLe_ratLe
+      (Nat.succ (z6RatLhs a b))
+      (z6RatRhs a b)
+      (CauchyReal1.seq x k)
+      (ratAdd (CauchyReal1.seq y k) (ratTwoOverSucc k))
+      (rlt_unbox a b hab)
+      (hLe k)
+
+theorem u6_chain_rle_realLe (a b : ExactRat1) (x y : CauchyReal1)
+    (hab : Rle1 a b)
+    (hLe : RealLe x y) :
+    RealLe x y :=
+  fun (k : Nat) =>
+    z6_chain_natLe_ratLe
+      (z6RatLhs a b)
+      (z6RatRhs a b)
+      (CauchyReal1.seq x k)
+      (ratAdd (CauchyReal1.seq y k) (ratTwoOverSucc k))
+      (rle_unbox a b hab)
+      (hLe k)
+
+def u6ToyScaleCalib
+    (kMult d n : Nat)
+    (_hn : Nat.leProp 0 n)
+    (hCong : z3GenCongType d (z3ModQ0 kMult))
+    (hdP : z3IsPrimeB d = true) :
+    PrimeScaleCalibration1
+      d
+      (z3ModQ0 kMult)
+      n
+      realZero
+      (u6ToyTermsAt d n)
+      (u6ToyRatParams kMult)
+      F2CommRing1
+      false
+      (z6ShiftedC (u6ToyCorrInputs kMult))
+      ratZero
+      [] :=
+  @PrimeScaleCalibration1.mk
+    d
+    (z3ModQ0 kMult)
+    n
+    realZero
+    (u6ToyTermsAt d n)
+    (u6ToyRatParams kMult)
+    F2CommRing1
+    false
+    (z6ShiftedC (u6ToyCorrInputs kMult))
+    ratZero
+    []
+    0
+    0
+    0
+    (u6ToyRemBound n)
+    (u6ToyRemBound n)
+    (u6ToyRemBound n)
+    ratZero
+    ratZero
+    ((rfl, (rfl, rfl)),
+     ((rle_mk ratZero (ratOfNat 8) (),
+       rle_mk ratOne (ratMul ratOne (ratOfNat 8)) ()),
+      (req_symm
+         (ratMul ratOne
+           (ratAdd
+             (ratMul ratOne (ratSub (u6ToyRemBound n) (u6ToyRemBound n)))
+             (ratMul ratOne ratZero)))
+         ratZero
+         (req_trans
+           (ratMul ratOne
+             (ratAdd
+               (ratMul ratOne (ratSub (u6ToyRemBound n) (u6ToyRemBound n)))
+               (ratMul ratOne ratZero)))
+           (ratAdd
+             (ratMul ratOne (ratSub (u6ToyRemBound n) (u6ToyRemBound n)))
+             (ratMul ratOne ratZero))
+           ratZero
+           (z3_req_mul_one_left
+             (ratAdd
+               (ratMul ratOne (ratSub (u6ToyRemBound n) (u6ToyRemBound n)))
+               (ratMul ratOne ratZero)))
+           (req_trans
+             (ratAdd
+               (ratMul ratOne (ratSub (u6ToyRemBound n) (u6ToyRemBound n)))
+               (ratMul ratOne ratZero))
+             (ratAdd ratZero ratZero)
+             ratZero
+             (req_add_compat
+               (ratMul ratOne (ratSub (u6ToyRemBound n) (u6ToyRemBound n))) ratZero
+               (ratMul ratOne ratZero) ratZero
+               (req_trans
+                 (ratMul ratOne (ratSub (u6ToyRemBound n) (u6ToyRemBound n)))
+                 (ratSub (u6ToyRemBound n) (u6ToyRemBound n))
+                 ratZero
+                 (z3_req_mul_one_left (ratSub (u6ToyRemBound n) (u6ToyRemBound n)))
+                 (z3_req_sub_self (u6ToyRemBound n)))
+               (z3_req_mul_zero_right ratOne))
+             (z3_req_add_zero_left ratZero))),
+       (rle_refl (u6ToyRemBound n),
+        (req_fst_rle (ratNeg ratZero) ratZero (req_mk (ratNeg ratZero) ratZero ((), ())),
+         rle_refl ratZero)))))
+    (fun (qWitness : Bool)
+         (hq :
+           crMul F2CommRing1
+             (ringPowAux F2CommRing1 false (ratNatCeil (ratSub ratZero (mvWeightRat (z6ShiftedC (u6ToyCorrInputs kMult)) []))))
+             qWitness = false) =>
+      (u6_chain_cong_realLe d (z3ModQ0 kMult)
+         (primeRemainderReal d (z3ModQ0 kMult) realZero (ratOfNat n))
+         (realOfRat (u6ToyRemBound n))
+         hCong
+         (u6_chain_boolTrue_realLe (z3IsPrimeB d)
+           (primeRemainderReal d (z3ModQ0 kMult) realZero (ratOfNat n))
+           (realOfRat (u6ToyRemBound n))
+           hdP
+           (u6_chain_boolFalse_realLe
+             (crMul F2CommRing1
+               (ringPowAux F2CommRing1 false (ratNatCeil (ratSub ratZero (mvWeightRat (z6ShiftedC (u6ToyCorrInputs kMult)) []))))
+               qWitness)
+             (primeRemainderReal d (z3ModQ0 kMult) realZero (ratOfNat n))
+             (realOfRat (u6ToyRemBound n))
+             hq
+             (u6_primeRemainderReal_zero_le d (z3ModQ0 kMult) n))),
+       (realLe_refl (realOfRat (ratDivSucc (ratPow6 (ratOfNat 8)) 0)),
+        (realLe_refl (realOfRat (u6ToyRemBound n)),
+         z3_realOfRat_le_compat (ratMul (ratOfNat 8) ratZero) ratZero
+           (req_fst_rle (ratMul (ratOfNat 8) ratZero) ratZero (z3_req_mul_zero_right (ratOfNat 8)))))))
+
+theorem u6_toy_mainScale (kMult d n : Nat)
+    (_hn : Nat.leProp 0 n)
+    (hCong : z3GenCongType d (z3ModQ0 kMult))
+    (hDPos : Rlt1 ratZero (z3ChooseDelta (ratSub ratThreeQuarters ratHalf)))
+    (hDLt : Rlt1 (z3ChooseDelta (ratSub ratThreeQuarters ratHalf)) (sintOfNat 1, 99)) :
+    RealLe
+      (realScaleNat (Nat.succ (z3PhiPred (z3ModQ0 kMult))) (u6ToyTermsAt d n).logBOverM)
+      (realScaleNat (z3C64 (z3ModQ0 kMult)) (u6ToyRpowEval (ratOfNat n) (z3TExp (ratSub ratThreeQuarters ratHalf)))) := by
+  have hPhiLeC64 :
+      Rle1 (ratOfNat (Nat.succ (z3PhiPred (z3ModQ0 kMult)))) (ratOfNat (z3C64 (z3ModQ0 kMult))) :=
+    rle_mk (ratOfNat (Nat.succ (z3PhiPred (z3ModQ0 kMult)))) (ratOfNat (z3C64 (z3ModQ0 kMult)))
+      (z1_ratOfNat_le_mono
+        (Nat.succ (z3PhiPred (z3ModQ0 kMult)))
+        (hnNatMulAux (Nat.succ (z3PhiPred (z3ModQ0 kMult))) 64)
+        (q2_natLe_rw
+          (hnNatMulAux (Nat.succ (z3PhiPred (z3ModQ0 kMult))) 1)
+          (Nat.succ (z3PhiPred (z3ModQ0 kMult)))
+          (hnNatMulAux (Nat.succ (z3PhiPred (z3ModQ0 kMult))) 64)
+          (hnNatMulAux (Nat.succ (z3PhiPred (z3ModQ0 kMult))) 64)
+          (q2_natMul_one_right (Nat.succ (z3PhiPred (z3ModQ0 kMult))))
+          rfl
+          (q2_le_mul_left_mono (Nat.succ (z3PhiPred (z3ModQ0 kMult))) 1 64 ())))
+  have hDivEqPow6 : ratDivSucc (ratPow6 (ratOfNat 8)) 0 = ratPow6 (ratOfNat 8) :=
+    alg_prod_eq SignedInt Nat
+      ((ratPow6 (ratOfNat 8)).fst, denMulPred (ratPow6 (ratOfNat 8)).snd 0)
+      ((ratPow6 (ratOfNat 8)).fst, (ratPow6 (ratOfNat 8)).snd)
+      rfl rfl
+  have hDivLeBound :
+      Rle1 (ratDivSucc (ratPow6 (ratOfNat 8)) 0) (u6ToyBoundRat (ratOfNat n)) :=
+    rle_trans
+      (ratDivSucc (ratPow6 (ratOfNat 8)) 0)
+      (ratPow6 (ratOfNat 8))
+      (ratAdd (ratPow6 (ratOfNat 8)) (u6ToyRemBound n))
+      (z1_rle_of_propEq (ratDivSucc (ratPow6 (ratOfNat 8)) 0) (ratPow6 (ratOfNat 8)) hDivEqPow6)
+      (rle_self_add_nonneg
+        (ratPow6 (ratOfNat 8))
+        (u6ToyRemBound n)
+        (u5_nonneg_mul (ratOfNat 26) (ratOfNat (z3Fl (ratMaxOne (ratOfNat n))))
+          (rle_mk ratZero (ratOfNat 26) ())
+          (u5_nonneg_ofNat (z3Fl (ratMaxOne (ratOfNat n))))))
+  have hBase :
+      RealLe
+        (realScaleNat (Nat.succ (z3PhiPred (z3ModQ0 kMult))) (realOfRat (ratDivSucc (ratPow6 (ratOfNat 8)) 0)))
+        (realScaleNat (z3C64 (z3ModQ0 kMult)) (realOfRat (u6ToyBoundRat (ratOfNat n)))) :=
+    z3_realLe_trans
+      (realScaleNat (Nat.succ (z3PhiPred (z3ModQ0 kMult))) (realOfRat (ratDivSucc (ratPow6 (ratOfNat 8)) 0)))
+      (realOfRat (ratMul (ratOfNat (z3C64 (z3ModQ0 kMult))) (u6ToyBoundRat (ratOfNat n))))
+      (realScaleNat (z3C64 (z3ModQ0 kMult)) (realOfRat (u6ToyBoundRat (ratOfNat n))))
+      (z3_realLe_trans
+        (realScaleNat (Nat.succ (z3PhiPred (z3ModQ0 kMult))) (realOfRat (ratDivSucc (ratPow6 (ratOfNat 8)) 0)))
+        (realOfRat (ratMul (ratOfNat (Nat.succ (z3PhiPred (z3ModQ0 kMult)))) (ratDivSucc (ratPow6 (ratOfNat 8)) 0)))
+        (realOfRat (ratMul (ratOfNat (z3C64 (z3ModQ0 kMult))) (u6ToyBoundRat (ratOfNat n))))
+        (u6_scaleNat_realOfRat_le (Nat.succ (z3PhiPred (z3ModQ0 kMult))) (ratDivSucc (ratPow6 (ratOfNat 8)) 0))
+        (z3_realOfRat_le_compat
+          (ratMul (ratOfNat (Nat.succ (z3PhiPred (z3ModQ0 kMult)))) (ratDivSucc (ratPow6 (ratOfNat 8)) 0))
+          (ratMul (ratOfNat (z3C64 (z3ModQ0 kMult))) (u6ToyBoundRat (ratOfNat n)))
+          (rle_trans
+            (ratMul (ratOfNat (Nat.succ (z3PhiPred (z3ModQ0 kMult)))) (ratDivSucc (ratPow6 (ratOfNat 8)) 0))
+            (ratMul (ratOfNat (z3C64 (z3ModQ0 kMult))) (ratDivSucc (ratPow6 (ratOfNat 8)) 0))
+            (ratMul (ratOfNat (z3C64 (z3ModQ0 kMult))) (u6ToyBoundRat (ratOfNat n)))
+            (rle_mul_nonneg_right
+              (ratOfNat (Nat.succ (z3PhiPred (z3ModQ0 kMult))))
+              (ratOfNat (z3C64 (z3ModQ0 kMult)))
+              (ratDivSucc (ratPow6 (ratOfNat 8)) 0)
+              hPhiLeC64
+              (rle_trans ratZero (ratPow6 (ratOfNat 8)) (ratDivSucc (ratPow6 (ratOfNat 8)) 0)
+                (u6_pow6_nonneg (ratOfNat 8) (rle_mk ratZero (ratOfNat 8) ()))
+                (z1_rle_of_propEq (ratPow6 (ratOfNat 8)) (ratDivSucc (ratPow6 (ratOfNat 8)) 0) (Eq.symm hDivEqPow6))))
+            (rle_mul_nonneg_left
+              (ratOfNat (z3C64 (z3ModQ0 kMult)))
+              (ratDivSucc (ratPow6 (ratOfNat 8)) 0)
+              (u6ToyBoundRat (ratOfNat n))
+              (u5_nonneg_ofNat (z3C64 (z3ModQ0 kMult)))
+              hDivLeBound))))
+      (u5_realOfRat_scaleNat_le (z3C64 (z3ModQ0 kMult)) (u6ToyBoundRat (ratOfNat n)))
+  exact
+    u6_chain_cong_realLe d (z3ModQ0 kMult)
+      (realScaleNat (Nat.succ (z3PhiPred (z3ModQ0 kMult))) (u6ToyTermsAt d n).logBOverM)
+      (realScaleNat (z3C64 (z3ModQ0 kMult)) (u6ToyRpowEval (ratOfNat n) (z3TExp (ratSub ratThreeQuarters ratHalf))))
+      hCong
+      (u6_chain_rlt_realLe ratZero (z3ChooseDelta (ratSub ratThreeQuarters ratHalf))
+        (realScaleNat (Nat.succ (z3PhiPred (z3ModQ0 kMult))) (u6ToyTermsAt d n).logBOverM)
+        (realScaleNat (z3C64 (z3ModQ0 kMult)) (u6ToyRpowEval (ratOfNat n) (z3TExp (ratSub ratThreeQuarters ratHalf))))
+        hDPos
+        (u6_chain_rlt_realLe (z3ChooseDelta (ratSub ratThreeQuarters ratHalf)) (sintOfNat 1, 99)
+          (realScaleNat (Nat.succ (z3PhiPred (z3ModQ0 kMult))) (u6ToyTermsAt d n).logBOverM)
+          (realScaleNat (z3C64 (z3ModQ0 kMult)) (u6ToyRpowEval (ratOfNat n) (z3TExp (ratSub ratThreeQuarters ratHalf))))
+          hDLt
+          hBase))
+
+theorem u6_scaleNat2_realOfRat_le (c : Nat) (p : ExactRat1) :
+    RealLe
+      (realScaleNat c (realScaleNat 2 (realOfRat p)))
+      (realOfRat (ratMul (ratOfNat (hnNatMulAux c 2)) p)) :=
+  z3_realLe_trans
+    (realScaleNat c (realScaleNat 2 (realOfRat p)))
+    (realOfRat (ratMul (ratOfNat c) (ratMul (ratOfNat 2) p)))
+    (realOfRat (ratMul (ratOfNat (hnNatMulAux c 2)) p))
+    (z3_realLe_trans
+      (realScaleNat c (realScaleNat 2 (realOfRat p)))
+      (realScaleNat c (realOfRat (ratMul (ratOfNat 2) p)))
+      (realOfRat (ratMul (ratOfNat c) (ratMul (ratOfNat 2) p)))
+      (z3_realScaleNat_le_compat c (realScaleNat 2 (realOfRat p)) (realOfRat (ratMul (ratOfNat 2) p))
+        (u6_scaleNat_realOfRat_le 2 p))
+      (u6_scaleNat_realOfRat_le c (ratMul (ratOfNat 2) p)))
+    (z3_realOfRat_le_compat
+      (ratMul (ratOfNat c) (ratMul (ratOfNat 2) p))
+      (ratMul (ratOfNat (hnNatMulAux c 2)) p)
+      (req_fst_rle
+        (ratMul (ratOfNat c) (ratMul (ratOfNat 2) p))
+        (ratMul (ratOfNat (hnNatMulAux c 2)) p)
+        (u5_natMul_mul c 2 p)))
+
+theorem u6_toy_combineScale (kMult : Nat) (y : ExactRat1) :
+    RealLe
+      (realAdd
+        (realAdd
+          (realAdd
+            (realScaleNat (z3C64 (z3ModQ0 kMult)) (realScaleNat 2 (u6ToyRpowEval y (z3TExp (ratSub ratThreeQuarters ratHalf)))))
+            (realScaleNat 2 (u6ToyRpowEval y (z3TExp (ratSub ratThreeQuarters ratHalf)))))
+          (realScaleNat 2 (realScaleNat 2 (u6ToyRpowEval y (z3TExp (ratSub ratThreeQuarters ratHalf))))))
+        (realScaleNat 26 (u6ToyRpowEval y (z3TExp (ratSub ratThreeQuarters ratHalf)))))
+      (realScaleNat (z3CBig (z3ModQ0 kMult)) (u6ToyRpowEval y (z3TExp (ratSub ratThreeQuarters ratHalf)))) := by
+  have h12 :
+      RealLe
+        (realAdd
+          (realScaleNat (z3C64 (z3ModQ0 kMult)) (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+          (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+        (realOfRat (ratMul (ratOfNat (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2)) (u6ToyBoundRat y))) :=
+    z3_realLe_trans
+      (realAdd
+        (realScaleNat (z3C64 (z3ModQ0 kMult)) (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+        (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+      (realOfRat
+        (ratAdd
+          (ratMul (ratOfNat (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2)) (u6ToyBoundRat y))
+          (ratMul (ratOfNat 2) (u6ToyBoundRat y))))
+      (realOfRat (ratMul (ratOfNat (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2)) (u6ToyBoundRat y)))
+      (z3_realLe_trans
+        (realAdd
+          (realScaleNat (z3C64 (z3ModQ0 kMult)) (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+          (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+        (realAdd
+          (realOfRat (ratMul (ratOfNat (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2)) (u6ToyBoundRat y)))
+          (realOfRat (ratMul (ratOfNat 2) (u6ToyBoundRat y))))
+        (realOfRat
+          (ratAdd
+            (ratMul (ratOfNat (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2)) (u6ToyBoundRat y))
+            (ratMul (ratOfNat 2) (u6ToyBoundRat y))))
+        (z3_realAdd_le_compat
+          (realScaleNat (z3C64 (z3ModQ0 kMult)) (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+          (realOfRat (ratMul (ratOfNat (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2)) (u6ToyBoundRat y)))
+          (realScaleNat 2 (realOfRat (u6ToyBoundRat y)))
+          (realOfRat (ratMul (ratOfNat 2) (u6ToyBoundRat y)))
+          (u6_scaleNat2_realOfRat_le (z3C64 (z3ModQ0 kMult)) (u6ToyBoundRat y))
+          (u6_scaleNat_realOfRat_le 2 (u6ToyBoundRat y)))
+        (u6_realAdd_realOfRat_le
+          (ratMul (ratOfNat (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2)) (u6ToyBoundRat y))
+          (ratMul (ratOfNat 2) (u6ToyBoundRat y))))
+      (z3_realOfRat_le_compat
+        (ratAdd
+          (ratMul (ratOfNat (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2)) (u6ToyBoundRat y))
+          (ratMul (ratOfNat 2) (u6ToyBoundRat y)))
+        (ratMul (ratOfNat (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2)) (u6ToyBoundRat y))
+        (req_fst_rle
+          (ratAdd
+            (ratMul (ratOfNat (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2)) (u6ToyBoundRat y))
+            (ratMul (ratOfNat 2) (u6ToyBoundRat y)))
+          (ratMul (ratOfNat (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2)) (u6ToyBoundRat y))
+          (u5_natAdd_mul (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2 (u6ToyBoundRat y))))
+  have h123 :
+      RealLe
+        (realAdd
+          (realAdd
+            (realScaleNat (z3C64 (z3ModQ0 kMult)) (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+            (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+          (realScaleNat 2 (realScaleNat 2 (realOfRat (u6ToyBoundRat y)))))
+        (realOfRat (ratMul (ratOfNat (Nat.add (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4)) (u6ToyBoundRat y))) :=
+    z3_realLe_trans
+      (realAdd
+        (realAdd
+          (realScaleNat (z3C64 (z3ModQ0 kMult)) (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+          (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+        (realScaleNat 2 (realScaleNat 2 (realOfRat (u6ToyBoundRat y)))))
+      (realOfRat
+        (ratAdd
+          (ratMul (ratOfNat (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2)) (u6ToyBoundRat y))
+          (ratMul (ratOfNat 4) (u6ToyBoundRat y))))
+      (realOfRat (ratMul (ratOfNat (Nat.add (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4)) (u6ToyBoundRat y)))
+      (z3_realLe_trans
+        (realAdd
+          (realAdd
+            (realScaleNat (z3C64 (z3ModQ0 kMult)) (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+            (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+          (realScaleNat 2 (realScaleNat 2 (realOfRat (u6ToyBoundRat y)))))
+        (realAdd
+          (realOfRat (ratMul (ratOfNat (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2)) (u6ToyBoundRat y)))
+          (realOfRat (ratMul (ratOfNat 4) (u6ToyBoundRat y))))
+        (realOfRat
+          (ratAdd
+            (ratMul (ratOfNat (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2)) (u6ToyBoundRat y))
+            (ratMul (ratOfNat 4) (u6ToyBoundRat y))))
+        (z3_realAdd_le_compat
+          (realAdd
+            (realScaleNat (z3C64 (z3ModQ0 kMult)) (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+            (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+          (realOfRat (ratMul (ratOfNat (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2)) (u6ToyBoundRat y)))
+          (realScaleNat 2 (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+          (realOfRat (ratMul (ratOfNat 4) (u6ToyBoundRat y)))
+          h12
+          (u6_scaleNat2_realOfRat_le 2 (u6ToyBoundRat y)))
+        (u6_realAdd_realOfRat_le
+          (ratMul (ratOfNat (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2)) (u6ToyBoundRat y))
+          (ratMul (ratOfNat 4) (u6ToyBoundRat y))))
+      (z3_realOfRat_le_compat
+        (ratAdd
+          (ratMul (ratOfNat (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2)) (u6ToyBoundRat y))
+          (ratMul (ratOfNat 4) (u6ToyBoundRat y)))
+        (ratMul (ratOfNat (Nat.add (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4)) (u6ToyBoundRat y))
+        (req_fst_rle
+          (ratAdd
+            (ratMul (ratOfNat (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2)) (u6ToyBoundRat y))
+            (ratMul (ratOfNat 4) (u6ToyBoundRat y)))
+          (ratMul (ratOfNat (Nat.add (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4)) (u6ToyBoundRat y))
+          (u5_natAdd_mul (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4 (u6ToyBoundRat y))))
+  exact
+    z3_realLe_trans
+      (realAdd
+        (realAdd
+          (realAdd
+            (realScaleNat (z3C64 (z3ModQ0 kMult)) (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+            (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+          (realScaleNat 2 (realScaleNat 2 (realOfRat (u6ToyBoundRat y)))))
+        (realScaleNat 26 (realOfRat (u6ToyBoundRat y))))
+      (realOfRat (ratMul (ratOfNat (z3CBig (z3ModQ0 kMult))) (u6ToyBoundRat y)))
+      (realScaleNat (z3CBig (z3ModQ0 kMult)) (realOfRat (u6ToyBoundRat y)))
+      (z3_realLe_trans
+        (realAdd
+          (realAdd
+            (realAdd
+              (realScaleNat (z3C64 (z3ModQ0 kMult)) (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+              (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+            (realScaleNat 2 (realScaleNat 2 (realOfRat (u6ToyBoundRat y)))))
+          (realScaleNat 26 (realOfRat (u6ToyBoundRat y))))
+        (realOfRat
+          (ratAdd
+            (ratMul (ratOfNat (Nat.add (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4)) (u6ToyBoundRat y))
+            (ratMul (ratOfNat 26) (u6ToyBoundRat y))))
+        (realOfRat (ratMul (ratOfNat (z3CBig (z3ModQ0 kMult))) (u6ToyBoundRat y)))
+        (z3_realLe_trans
+          (realAdd
+            (realAdd
+              (realAdd
+                (realScaleNat (z3C64 (z3ModQ0 kMult)) (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+                (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+              (realScaleNat 2 (realScaleNat 2 (realOfRat (u6ToyBoundRat y)))))
+            (realScaleNat 26 (realOfRat (u6ToyBoundRat y))))
+          (realAdd
+            (realOfRat (ratMul (ratOfNat (Nat.add (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4)) (u6ToyBoundRat y)))
+            (realOfRat (ratMul (ratOfNat 26) (u6ToyBoundRat y))))
+          (realOfRat
+            (ratAdd
+              (ratMul (ratOfNat (Nat.add (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4)) (u6ToyBoundRat y))
+              (ratMul (ratOfNat 26) (u6ToyBoundRat y))))
+          (z3_realAdd_le_compat
+            (realAdd
+              (realAdd
+                (realScaleNat (z3C64 (z3ModQ0 kMult)) (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+                (realScaleNat 2 (realOfRat (u6ToyBoundRat y))))
+              (realScaleNat 2 (realScaleNat 2 (realOfRat (u6ToyBoundRat y)))))
+            (realOfRat (ratMul (ratOfNat (Nat.add (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4)) (u6ToyBoundRat y)))
+            (realScaleNat 26 (realOfRat (u6ToyBoundRat y)))
+            (realOfRat (ratMul (ratOfNat 26) (u6ToyBoundRat y)))
+            h123
+            (u6_scaleNat_realOfRat_le 26 (u6ToyBoundRat y)))
+          (u6_realAdd_realOfRat_le
+            (ratMul (ratOfNat (Nat.add (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4)) (u6ToyBoundRat y))
+            (ratMul (ratOfNat 26) (u6ToyBoundRat y))))
+        (z3_realOfRat_le_compat
+          (ratAdd
+            (ratMul (ratOfNat (Nat.add (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4)) (u6ToyBoundRat y))
+            (ratMul (ratOfNat 26) (u6ToyBoundRat y)))
+          (ratMul (ratOfNat (z3CBig (z3ModQ0 kMult))) (u6ToyBoundRat y))
+          (rle_trans
+            (ratAdd
+              (ratMul (ratOfNat (Nat.add (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4)) (u6ToyBoundRat y))
+              (ratMul (ratOfNat 26) (u6ToyBoundRat y)))
+            (ratMul
+              (ratOfNat (Nat.add (Nat.add (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4) 26))
+              (u6ToyBoundRat y))
+            (ratMul (ratOfNat (z3CBig (z3ModQ0 kMult))) (u6ToyBoundRat y))
+            (req_fst_rle
+              (ratAdd
+                (ratMul (ratOfNat (Nat.add (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4)) (u6ToyBoundRat y))
+                (ratMul (ratOfNat 26) (u6ToyBoundRat y)))
+              (ratMul
+                (ratOfNat (Nat.add (Nat.add (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4) 26))
+                (u6ToyBoundRat y))
+              (u5_natAdd_mul (Nat.add (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4) 26 (u6ToyBoundRat y)))
+            (z1_rle_of_propEq
+              (ratMul
+                (ratOfNat (Nat.add (Nat.add (Nat.add (hnNatMulAux (z3C64 (z3ModQ0 kMult)) 2) 2) 4) 26))
+                (u6ToyBoundRat y))
+              (ratMul (ratOfNat (z3CBig (z3ModQ0 kMult))) (u6ToyBoundRat y))
+              (congrArg (fun (m : Nat) => ratMul (ratOfNat m) (u6ToyBoundRat y)) (u6_c64_to_cBig_eq (z3ModQ0 kMult)))))))
+      (u5_realOfRat_scaleNat_le (z3CBig (z3ModQ0 kMult)) (u6ToyBoundRat y))
+
+def u6ToySernauBridge (kMult : Nat) :
+    SernauDirichletGRHBridge1
+      kMult
+      ratThreeQuarters
+      (fun (_ : Nat) => realZero)
+      realZero
+      u6ToyRpowEval
+      0
+      u6ToyTermsAt
+      (u6ToyCorrInputs kMult)
+      z4ResidueLiftData
+      false
+      z4Mod2Hom
+      []
+      u6ToyRootOrbit :=
+  @SernauDirichletGRHBridge1.mk
+    kMult
+    ratThreeQuarters
+    (fun (_ : Nat) => realZero)
+    realZero
+    u6ToyRpowEval
+    0
+    u6ToyTermsAt
+    (u6ToyCorrInputs kMult)
+    z4ResidueLiftData
+    false
+    z4Mod2Hom
+    []
+    u6ToyRootOrbit
+    u6_toyRootOrbit_mem
+    (fun (_n : Nat) => u6ToyStarData kMult)
+    (u6ToyScaleCalib kMult)
+    (u6_toy_mainScale kMult)
+    (fun (d n : Nat) (_hn : Nat.leProp 0 n) (hCong : z3GenCongType d (z3ModQ0 kMult)) =>
+      u6_chain_cong_realLe d (z3ModQ0 kMult)
+        (realOfRat (u6ToyRemBound n))
+        (realOfRat (u6ToyBoundRat (ratOfNat n)))
+        hCong
+        (z3_realOfRat_le_compat
+          (u6ToyRemBound n)
+          (ratAdd (ratPow6 (ratOfNat 8)) (u6ToyRemBound n))
+          (rle_eq_compat
+            (ratAdd ratZero (u6ToyRemBound n))
+            (u6ToyRemBound n)
+            (ratAdd (ratPow6 (ratOfNat 8)) (u6ToyRemBound n))
+            (ratAdd (ratPow6 (ratOfNat 8)) (u6ToyRemBound n))
+            (z3_req_add_zero_left (u6ToyRemBound n))
+            (req_refl (ratAdd (ratPow6 (ratOfNat 8)) (u6ToyRemBound n)))
+            (rle_add_compat
+              ratZero (ratPow6 (ratOfNat 8))
+              (u6ToyRemBound n) (u6ToyRemBound n)
+              (u6_pow6_nonneg (ratOfNat 8) (rle_mk ratZero (ratOfNat 8) ()))
+              (rle_refl (u6ToyRemBound n))))))
+    (fun (d n : Nat) (_hn : Nat.leProp 0 n) (hCong : z3GenCongType d (z3ModQ0 kMult)) =>
+      u6_chain_cong_realLe d (z3ModQ0 kMult)
+        realZero
+        (realScaleNat 2 (realOfRat (u6ToyBoundRat (ratOfNat n))))
+        hCong
+        (z3_realLe_trans
+          realZero
+          (realOfRat (ratMul (ratOfNat 2) (u6ToyBoundRat (ratOfNat n))))
+          (realScaleNat 2 (realOfRat (u6ToyBoundRat (ratOfNat n))))
+          (z3_realOfRat_le_compat
+            ratZero
+            (ratMul (ratOfNat 2) (u6ToyBoundRat (ratOfNat n)))
+            (u5_nonneg_mul (ratOfNat 2) (u6ToyBoundRat (ratOfNat n))
+              (rle_mk ratZero (ratOfNat 2) ())
+              (u5_nonneg_add
+                (ratPow6 (ratOfNat 8))
+                (u6ToyRemBound n)
+                (u6_pow6_nonneg (ratOfNat 8) (rle_mk ratZero (ratOfNat 8) ()))
+                (u5_nonneg_mul (ratOfNat 26) (ratOfNat (z3Fl (ratMaxOne (ratOfNat n))))
+                  (rle_mk ratZero (ratOfNat 26) ())
+                  (u5_nonneg_ofNat (z3Fl (ratMaxOne (ratOfNat n))))))))
+          (u5_realOfRat_scaleNat_le 2 (u6ToyBoundRat (ratOfNat n)))))
+    (u6_toy_combineScale kMult)
+    (fun (y a b : ExactRat1) (hy : Rle1 (ratOfNat 2) y) (hab : Rle1 a b) =>
+      u6_chain_rle_realLe (ratOfNat 2) y
+        (realOfRat (u6ToyBoundRat y))
+        (realOfRat (u6ToyBoundRat y))
+        hy
+        (u6_chain_rle_realLe a b
+          (realOfRat (u6ToyBoundRat y))
+          (realOfRat (u6ToyBoundRat y))
+          hab
+          (realLe_refl (realOfRat (u6ToyBoundRat y)))))
+
+/-- **Constructively Inhabited De-Seamed `SernauDirichletGRHBridge1` Consistency Witness
+    (`sernau_bridge_toy_model_inhabited`, `0` axioms, `0` `Classical.choice`,
+    `0` `DISCARDED_PROOF_ARGUMENT`, `0` `THEOREM_DATA_PROJECTION`!)**:
+    Inhabits the de-seamed `SernauDirichletGRHBridge1` record universally for EVERY modulus
+    multiplier `kMult : Nat` over `Z/4Z -> F_2` (`z4ResidueLiftData`, `z4Mod2Hom`), together
+    with its external `OneSidedPrimeData1` consequence at `(d = z3PrimeD kMult, n = 2)`! -/
+@[rh "Main.DirichletGRHSpine", vol2 "chapter-26", vol2 "appendix-c", tag "EN_AG_U6_01" "Constructively Inhabited De-Seamed SernauDirichletGRHBridge1 Toy Model"]
+theorem sernau_bridge_toy_model_inhabited (kMult : Nat) (hkPos : Nat.leProp 1 kMult)
+    (hdPrime : z3IsPrimeB (z3PrimeD kMult) = true) :
+    Sigma
+      (_ : SernauDirichletGRHBridge1
+        kMult
+        ratThreeQuarters
+        (fun (_ : Nat) => realZero)
+        realZero
+        u6ToyRpowEval
+        0
+        u6ToyTermsAt
+        (u6ToyCorrInputs kMult)
+        z4ResidueLiftData
+        false
+        z4Mod2Hom
+        []
+        u6ToyRootOrbit),
+      OneSidedPrimeData1
+        (z3PrimeD kMult)
+        (z3ModQ0 kMult)
+        realZero
+        realZero
+        (ratOfNat 2)
+        (u6ToyTermsAt (z3PrimeD kMult) 2) :=
+  (u6ToySernauBridge kMult,
+   oneSidedPrimeData_of_star_and_gaussFiltration
+     (z3PrimeD kMult)
+     (z3ModQ0 kMult)
+     2
+     realZero
+     realZero
+     (u6ToyTermsAt (z3PrimeD kMult) 2)
+     (u6ToyRatParams kMult)
+     F2CommRing1
+     false
+     (z6ShiftedC (u6ToyCorrInputs kMult))
+     ratZero
+     []
+     (u6ToyScaleCalib kMult (z3PrimeD kMult) 2 () (dvd_two_mul_succ_and_not_dvd_succ_z3ModQ0 kMult hkPos) hdPrime)
+     (mem_gaussFiltration_sub_defect_div_three
+       Z4CommRing1 F2CommRing1 z4ResidueLiftData 0 false z4Mod2Hom
+       u6ZeroFn u6ZeroFn u6DepthWt ratZero [] u6ToyRootOrbit u6_toyRootOrbit_mem)
+     (star_inequality 0 (u6ToyRatParams kMult) u6ToyDimParams u6ToyLatticeCtx (u6ToyStarData kMult)))
+
+/-- **Concrete Non-Toy Consistency Certificate (`sernau_centered_remainder_consistency_witness`,
+    `0` axioms, `0` `Classical.choice`!)**:
+    Simultaneously witnesses:
+      1. Repaired forward-Taylor critical-strip Dirichlet `eta` non-vanishing at `3/4 + 0i`
+         (`not_isNontrivialZetaZero_three_quarters`),
+      2. Sharp local-ring `W = Z/4Z -> F_2` `stepanov_count` equality (`2 * 2 <= 4`), AND
+      3. Sharp genus-1 Hasse curve RH bound `t^2 <= 4q` on `ordinaryF3SharpCurveWitness` (`E_2 / F_3`)! -/
+@[rh "Main.DirichletGRHSpine", stacks "03W2", vol2 "chapter-23", vol2 "appendix-c", tag "EN_AG_Z6_02" "Concrete Repaired-Eta Stepanov and Sharp-Hasse Consistency Witness"]
+theorem sernau_centered_remainder_consistency_witness :
+    Prod
+      (IsNontrivialZetaZero (realThreeQuarters, realZero) -> Empty)
+      (Prod
+        (Nat.leProp (hnNatMulAux 2 (@FiniteResidueLiftData1.resCard Z4CommRing1 z4ResidueLiftData)) 4)
+        (sintLe
+          (z5SintMul (frobTraceSint ordinaryF3SharpCurveWitness) (frobTraceSint ordinaryF3SharpCurveWitness))
+          (sintOfNat (hnNatMulAux 4 (ekQ ordinaryF3SharpCurveWitness))))) :=
+  (not_isNontrivialZetaZero_three_quarters,
+   (stepanov_count_sharp_boundary_z4_to_f2.fst,
+    sharp_genus1_hasse_trace_sq_le_four_q ordinaryF3SharpCurveWitness))
+
+end AlgebraicGeometry

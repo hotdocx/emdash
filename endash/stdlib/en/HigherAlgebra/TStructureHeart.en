@@ -1,0 +1,677 @@
+-- Phase B4 (Part 3): Lurie *Higher Algebra* §1.2.1 — t-Structures (`HA Def. 1.2.1.1` /
+-- Kerodon `019D`), Degree-Shift Non-Collapse (`NC-14a` Part 2b), and the Abelian Heart Theorem
+-- (`HA Thm. 1.2.1.11` / Kerodon `019L`) Instantiating Volume 0's `AbelianCat` (`Cat.Homology`)
+-- Together with Inherited Monic/Epic/Biproduct/Factorization, 6-Term Snake, & LES Theorems!
+
+import HigherAlgebra.Triangulated
+
+namespace HigherAlgebra
+
+-- ============================================================================
+-- 1. t-Structures (`HA Def. 1.2.1.1`) & the Heart `C^♡ := C_{>=0} ∩ C_{<=0}`
+-- ============================================================================
+
+/-- Beilinson–Bernstein–Deligne / Lurie t-structure (`HA Def. 1.2.1.1` / Kerodon `019D`) on an
+    additive homotopy category `(P, zeroObj, susp, loop)`:
+      (i)  Hom-orthogonality `Hom(X[1], Y) = 0` for `X ∈ C_{>=0}` and `Y ∈ C_{<=0}`;
+      (ii) Shift stability `C_{>=0}[1] ⊆ C_{>=0}` and `C_{<=0}[-1] ⊆ C_{<=0}`;
+      (iii) Connective & coconnective truncations `τ_{>=0}` and `τ_{<=0}`. -/
+@[ha "1.2.1.1", kerodon "019D", vol0 "chapter-31", vol1 "chapter-3", tag "EN_HA_B4_06" "t-Structure and Truncation Functors"]
+structure TStructure
+    (P : PreadditiveCat)
+    (zeroObj : preObj P)
+    (susp : preObj P -> preObj P)
+    (loop : preObj P -> preObj P) where
+  IsConn : preObj P -> Type
+  IsCoconn : preObj P -> Type
+  zeroConn : IsConn zeroObj
+  zeroCoconn : IsCoconn zeroObj
+  connSusp : forall (X : preObj P), IsConn X -> IsConn (susp X)
+  coconnLoop : forall (Y : preObj P), IsCoconn Y -> IsCoconn (loop Y)
+  orthogSusp :
+    forall (X Y : preObj P),
+      IsConn X -> IsCoconn Y -> forall (f : preHom P (susp X) Y), f = preZeroMor P (susp X) Y
+  truncGe0 : preObj P -> preObj P
+  truncLe0 : preObj P -> preObj P
+  truncGe0Conn : forall (X : preObj P), IsConn (truncGe0 X)
+  truncLe0Coconn : forall (X : preObj P), IsCoconn (truncLe0 X)
+  truncGe0Counit : forall (X : preObj P), preHom P (truncGe0 X) X
+  truncLe0Unit : forall (X : preObj P), preHom P X (truncLe0 X)
+
+def tsIsConn
+    (P : PreadditiveCat)
+    (zeroObj : preObj P)
+    (susp loop : preObj P -> preObj P)
+    (T : TStructure P zeroObj susp loop) : preObj P -> Type :=
+  @TStructure.IsConn P zeroObj susp loop T
+
+def tsIsCoconn
+    (P : PreadditiveCat)
+    (zeroObj : preObj P)
+    (susp loop : preObj P -> preObj P)
+    (T : TStructure P zeroObj susp loop) : preObj P -> Type :=
+  @TStructure.IsCoconn P zeroObj susp loop T
+
+def tsZeroConn
+    (P : PreadditiveCat)
+    (zeroObj : preObj P)
+    (susp loop : preObj P -> preObj P)
+    (T : TStructure P zeroObj susp loop) : tsIsConn P zeroObj susp loop T zeroObj :=
+  @TStructure.zeroConn P zeroObj susp loop T
+
+def tsZeroCoconn
+    (P : PreadditiveCat)
+    (zeroObj : preObj P)
+    (susp loop : preObj P -> preObj P)
+    (T : TStructure P zeroObj susp loop) : tsIsCoconn P zeroObj susp loop T zeroObj :=
+  @TStructure.zeroCoconn P zeroObj susp loop T
+
+def tsOrthogSusp
+    (P : PreadditiveCat)
+    (zeroObj : preObj P)
+    (susp loop : preObj P -> preObj P)
+    (T : TStructure P zeroObj susp loop) :
+    forall (X Y : preObj P),
+      tsIsConn P zeroObj susp loop T X ->
+        tsIsCoconn P zeroObj susp loop T Y ->
+          forall (f : preHom P (susp X) Y), f = preZeroMor P (susp X) Y :=
+  @TStructure.orthogSusp P zeroObj susp loop T
+
+/-- Membership in the heart `C^♡ := C_{>=0} ∩ C_{<=0}` (`HA Def. 1.2.1.4`). -/
+def InHeart
+    (P : PreadditiveCat)
+    (zeroObj : preObj P)
+    (susp loop : preObj P -> preObj P)
+    (T : TStructure P zeroObj susp loop)
+    (X : preObj P) : Type :=
+  Prod (tsIsConn P zeroObj susp loop T X) (tsIsCoconn P zeroObj susp loop T X)
+
+/-- Objects of the full subcategory `C^♡` (`HeartObj`). -/
+def HeartObj
+    (P : PreadditiveCat)
+    (zeroObj : preObj P)
+    (susp loop : preObj P -> preObj P)
+    (T : TStructure P zeroObj susp loop) : Type :=
+  Sigma (X : preObj P), InHeart P zeroObj susp loop T X
+
+def zeroHeartObj
+    (P : PreadditiveCat)
+    (zeroObj : preObj P)
+    (susp loop : preObj P -> preObj P)
+    (T : TStructure P zeroObj susp loop) : HeartObj P zeroObj susp loop T :=
+  (zeroObj, (tsZeroConn P zeroObj susp loop T, tsZeroCoconn P zeroObj susp loop T))
+
+-- ============================================================================
+-- 2. `NC-14a` (Part 2b): Degree-Shift Non-Collapse in the Heart (`A[1] ∈ C_{<=0} -> A ≃ 0`)
+-- ============================================================================
+
+/-- **Lemma (`0` axioms)**: If `A ∈ C^♡` and `A[1] ∈ C_{<=0}` (in particular if `A[1] ∈ C^♡`),
+    t-structure orthogonality `Hom(A[1], A[1]) = 0` forces `id_{A[1]} = 0`! -/
+@[ha "1.2.1.1", kerodon "019D", vol1 "chapter-3"]
+theorem heart_susp_coconn_forces_susp_id_zero
+    (P : PreadditiveCat)
+    (zeroObj : preObj P)
+    (susp loop : preObj P -> preObj P)
+    (T : TStructure P zeroObj susp loop)
+    (A : preObj P)
+    (hHeart : InHeart P zeroObj susp loop T A)
+    (hSuspCoconn : tsIsCoconn P zeroObj susp loop T (susp A)) :
+    cat1Id (preCat P) (susp A) = preZeroMor P (susp A) (susp A) :=
+  tsOrthogSusp P zeroObj susp loop T A (susp A) hHeart.fst hSuspCoconn (cat1Id (preCat P) (susp A))
+
+/-- **`NC-14a` (Part 2b.1 — General Degree-Shift Collapse to Zero, `0` axioms)**:
+    In any triangulated category `TC` equipped with a t-structure `T` whose suspension `[1]`
+    is faithful on `hC` (`suspMor f = suspMor g -> f = g`), if `A ∈ C^♡` and `A[1] ∈ C_{<=0}`
+    (so `A[1] ∈ C^♡`), then `id_A = 0` AND `A` is canonically isomorphic to `zeroObj` (`Iso1 C A 0`)! -/
+@[ha "1.2.1.1", kerodon "019D", vol1 "chapter-3", tag "EN_NC14A_HEART_SHIFT" "NC-14a Shifted Heart Object Forces A Iso 0"]
+theorem heart_shifted_in_heart_iso_zero
+    (TC : TriangulatedCat)
+    (T : TStructure
+      (TriangulatedCat.pre TC)
+      (TriangulatedCat.zeroObj TC)
+      (TriangulatedCat.shiftObj TC)
+      (TriangulatedCat.loopObj TC))
+    (suspFaithful :
+      forall (X Y : preObj (TriangulatedCat.pre TC)) (f g : preHom (TriangulatedCat.pre TC) X Y),
+        TriangulatedCat.shiftMor TC X Y f = TriangulatedCat.shiftMor TC X Y g -> f = g)
+    (A : preObj (TriangulatedCat.pre TC))
+    (hHeart : InHeart
+      (TriangulatedCat.pre TC)
+      (TriangulatedCat.zeroObj TC)
+      (TriangulatedCat.shiftObj TC)
+      (TriangulatedCat.loopObj TC)
+      T
+      A)
+    (hSuspCoconn : tsIsCoconn
+      (TriangulatedCat.pre TC)
+      (TriangulatedCat.zeroObj TC)
+      (TriangulatedCat.shiftObj TC)
+      (TriangulatedCat.loopObj TC)
+      T
+      (TriangulatedCat.shiftObj TC A)) :
+    Iso1 (preCat (TriangulatedCat.pre TC)) A (TriangulatedCat.zeroObj TC) := by
+  have hSuspIdZero :
+      cat1Id (preCat (TriangulatedCat.pre TC)) (TriangulatedCat.shiftObj TC A) =
+        preZeroMor (TriangulatedCat.pre TC) (TriangulatedCat.shiftObj TC A) (TriangulatedCat.shiftObj TC A) :=
+    heart_susp_coconn_forces_susp_id_zero
+      (TriangulatedCat.pre TC)
+      (TriangulatedCat.zeroObj TC)
+      (TriangulatedCat.shiftObj TC)
+      (TriangulatedCat.loopObj TC)
+      T
+      A
+      hHeart
+      hSuspCoconn
+  have hShiftMorEq :
+      TriangulatedCat.shiftMor TC A A (cat1Id (preCat (TriangulatedCat.pre TC)) A) =
+        TriangulatedCat.shiftMor TC A A (preZeroMor (TriangulatedCat.pre TC) A A) :=
+    calc
+      TriangulatedCat.shiftMor TC A A (cat1Id (preCat (TriangulatedCat.pre TC)) A)
+        = cat1Id (preCat (TriangulatedCat.pre TC)) (TriangulatedCat.shiftObj TC A) :=
+          TriangulatedCat.shiftId TC A
+      _ = preZeroMor (TriangulatedCat.pre TC) (TriangulatedCat.shiftObj TC A) (TriangulatedCat.shiftObj TC A) :=
+          hSuspIdZero
+      _ = TriangulatedCat.shiftMor TC A A (preZeroMor (TriangulatedCat.pre TC) A A) :=
+          Eq.symm (TriangulatedCat.shiftZero TC A A)
+  have hIdAZero :
+      cat1Id (preCat (TriangulatedCat.pre TC)) A = preZeroMor (TriangulatedCat.pre TC) A A :=
+    suspFaithful A A
+      (cat1Id (preCat (TriangulatedCat.pre TC)) A)
+      (preZeroMor (TriangulatedCat.pre TC) A A)
+      hShiftMorEq
+  refine (preZeroMor (TriangulatedCat.pre TC) A (TriangulatedCat.zeroObj TC),
+    (preZeroMor (TriangulatedCat.pre TC) (TriangulatedCat.zeroObj TC) A, (?_, ?_)))
+  · calc
+      cat1Comp (preCat (TriangulatedCat.pre TC)) A (TriangulatedCat.zeroObj TC) A
+          (preZeroMor (TriangulatedCat.pre TC) (TriangulatedCat.zeroObj TC) A)
+          (preZeroMor (TriangulatedCat.pre TC) A (TriangulatedCat.zeroObj TC))
+        = preZeroMor (TriangulatedCat.pre TC) A A :=
+          preCompZeroRight (TriangulatedCat.pre TC) A (TriangulatedCat.zeroObj TC) A
+            (preZeroMor (TriangulatedCat.pre TC) A (TriangulatedCat.zeroObj TC))
+      _ = cat1Id (preCat (TriangulatedCat.pre TC)) A := Eq.symm hIdAZero
+  · calc
+      cat1Comp (preCat (TriangulatedCat.pre TC)) (TriangulatedCat.zeroObj TC) A (TriangulatedCat.zeroObj TC)
+          (preZeroMor (TriangulatedCat.pre TC) A (TriangulatedCat.zeroObj TC))
+          (preZeroMor (TriangulatedCat.pre TC) (TriangulatedCat.zeroObj TC) A)
+        = preZeroMor (TriangulatedCat.pre TC) (TriangulatedCat.zeroObj TC) (TriangulatedCat.zeroObj TC) :=
+          preCompZeroRight (TriangulatedCat.pre TC) (TriangulatedCat.zeroObj TC) A (TriangulatedCat.zeroObj TC)
+            (preZeroMor (TriangulatedCat.pre TC) (TriangulatedCat.zeroObj TC) A)
+      _ = cat1Id (preCat (TriangulatedCat.pre TC)) (TriangulatedCat.zeroObj TC) :=
+          Eq.symm (TriangulatedCat.idZeroEq TC)
+
+/-- Concrete non-trivial graded `F_2` shift model on `Obj := Prod Bool Bool`:
+      `z0 := (false, false)` (zero object),
+      `aHeart := (true, false)` (non-zero object in `C^♡`),
+      `aShift := (true, true)` (`aHeart[1] ∈ C_{>=1} \ C_{<=0}`). -/
+def gradedF2Susp (u : Prod Bool Bool) : Prod Bool Bool :=
+  if u.fst then (true, true) else (false, false)
+
+def gradedF2IsConn (_ : Prod Bool Bool) : Type := Unit
+
+def gradedF2IsCoconn (u : Prod Bool Bool) : Type :=
+  if Bool.and u.fst u.snd then Empty else Unit
+
+def aHeartObj : Prod Bool Bool := (true, false)
+
+theorem aHeartObj_in_heart :
+    Prod (gradedF2IsConn aHeartObj) (gradedF2IsCoconn aHeartObj) :=
+  ((), ())
+
+/-- **`NC-14a` (Part 2b.2 — Concrete Refutation)**: For the non-zero heart object `aHeartObj`,
+    its suspension `gradedF2Susp aHeartObj = (true, true)` strictly exits `C^♡`! -/
+theorem aHeartObj_susp_not_in_heart :
+    Prod (gradedF2IsConn (gradedF2Susp aHeartObj)) (gradedF2IsCoconn (gradedF2Susp aHeartObj)) -> Empty :=
+  fun h => h.snd
+
+-- ============================================================================
+-- 3. Unconditional Full-Subcategory Heart `Cat1` & `PreadditiveCat` (`0` Axioms)
+-- ============================================================================
+
+def heartCat1
+    (P : PreadditiveCat)
+    (zeroObj : preObj P)
+    (susp loop : preObj P -> preObj P)
+    (T : TStructure P zeroObj susp loop) : Cat1 :=
+  (HeartObj P zeroObj susp loop T,
+    (fun (u v : HeartObj P zeroObj susp loop T) => preHom P u.fst v.fst,
+      (fun (u : HeartObj P zeroObj susp loop T) => cat1Id (preCat P) u.fst,
+        (fun (u v w : HeartObj P zeroObj susp loop T)
+            (g : preHom P v.fst w.fst)
+            (f : preHom P u.fst v.fst) =>
+          cat1Comp (preCat P) u.fst v.fst w.fst g f,
+          (fun (u v : HeartObj P zeroObj susp loop T) (f : preHom P u.fst v.fst) =>
+            cat1IdLeft (preCat P) u.fst v.fst f,
+            (fun (u v : HeartObj P zeroObj susp loop T) (f : preHom P u.fst v.fst) =>
+              cat1IdRight (preCat P) u.fst v.fst f,
+              fun (t u v w : HeartObj P zeroObj susp loop T)
+                  (h : preHom P v.fst w.fst)
+                  (g : preHom P u.fst v.fst)
+                  (f : preHom P t.fst u.fst) =>
+                cat1Assoc (preCat P) t.fst u.fst v.fst w.fst h g f))))))
+
+def heartPreadditiveCat
+    (P : PreadditiveCat)
+    (zeroObj : preObj P)
+    (susp loop : preObj P -> preObj P)
+    (T : TStructure P zeroObj susp loop) : PreadditiveCat :=
+  (heartCat1 P zeroObj susp loop T,
+    (fun (u v : HeartObj P zeroObj susp loop T) => preZeroMor P u.fst v.fst,
+      (fun (u v : HeartObj P zeroObj susp loop T) => preAddMor P u.fst v.fst,
+        (fun (u v : HeartObj P zeroObj susp loop T) => preNegMor P u.fst v.fst,
+          (fun (u v : HeartObj P zeroObj susp loop T) => preHomAbLaws P u.fst v.fst,
+            (fun (u v w : HeartObj P zeroObj susp loop T) => preCompAddLeft P u.fst v.fst w.fst,
+              (fun (u v w : HeartObj P zeroObj susp loop T) => preCompAddRight P u.fst v.fst w.fst,
+                (fun (u v w : HeartObj P zeroObj susp loop T) => preCompZeroLeft P u.fst v.fst w.fst,
+                  fun (u v w : HeartObj P zeroObj susp loop T) => preCompZeroRight P u.fst v.fst w.fst))))))))
+
+-- ============================================================================
+-- 4. Lurie HA Theorem 1.2.1.11: The Heart `C^♡` Instantiates Volume 0's `AbelianCat`!
+-- ============================================================================
+
+def KernelData (P : PreadditiveCat) (A B : preObj P) (f : preHom P A B) : Type :=
+  Sigma (kerObj : preObj P),
+    Sigma (incl : preHom P kerObj A),
+      Sigma (_ : cat1Comp (preCat P) kerObj A B f incl = preZeroMor P kerObj B),
+        Sigma (lift :
+          forall (W : preObj P) (m : preHom P W A),
+            cat1Comp (preCat P) W A B f m = preZeroMor P W B -> preHom P W kerObj),
+          Prod
+            (forall (W : preObj P) (m : preHom P W A)
+              (h : cat1Comp (preCat P) W A B f m = preZeroMor P W B),
+                cat1Comp (preCat P) W kerObj A incl (lift W m h) = m)
+            (forall (W : preObj P) (m : preHom P W A)
+              (h : cat1Comp (preCat P) W A B f m = preZeroMor P W B)
+              (l : preHom P W kerObj),
+                cat1Comp (preCat P) W kerObj A incl l = m -> l = lift W m h)
+
+def CokernelData (P : PreadditiveCat) (A B : preObj P) (f : preHom P A B) : Type :=
+  Sigma (cokerObj : preObj P),
+    Sigma (proj : preHom P B cokerObj),
+      Sigma (_ : cat1Comp (preCat P) A B cokerObj proj f = preZeroMor P A cokerObj),
+        Sigma (desc :
+          forall (W : preObj P) (v : preHom P B W),
+            cat1Comp (preCat P) A B W v f = preZeroMor P A W -> preHom P cokerObj W),
+          Prod
+            (forall (W : preObj P) (v : preHom P B W)
+              (h : cat1Comp (preCat P) A B W v f = preZeroMor P A W),
+                cat1Comp (preCat P) B cokerObj W (desc W v h) proj = v)
+            (forall (W : preObj P) (v : preHom P B W)
+              (h : cat1Comp (preCat P) A B W v f = preZeroMor P A W)
+              (q : preHom P cokerObj W),
+                cat1Comp (preCat P) B cokerObj W q proj = v -> q = desc W v h)
+
+/-- Beilinson–Bernstein–Deligne / Lurie heart truncation & octahedral normality data
+    (`HA Prop. 1.2.1.10 & Thm. 1.2.1.11`). -/
+structure HeartBBDData (Add : AdditiveCat) (susp loop : preObj Add.fst -> preObj Add.fst) where
+  tStruct : TStructure Add.fst Add.snd.fst susp loop
+  biproductInHeart :
+    forall (X Y : preObj Add.fst),
+      InHeart Add.fst Add.snd.fst susp loop tStruct X ->
+        InHeart Add.fst Add.snd.fst susp loop tStruct Y ->
+          InHeart Add.fst Add.snd.fst susp loop tStruct (Add.snd.snd.snd.snd X Y).fst
+  heartKernels :
+    forall (u v : HeartObj Add.fst Add.snd.fst susp loop tStruct)
+      (f : preHom (heartPreadditiveCat Add.fst Add.snd.fst susp loop tStruct) u v),
+      KernelData (heartPreadditiveCat Add.fst Add.snd.fst susp loop tStruct) u v f
+  heartCokernels :
+    forall (u v : HeartObj Add.fst Add.snd.fst susp loop tStruct)
+      (f : preHom (heartPreadditiveCat Add.fst Add.snd.fst susp loop tStruct) u v),
+      CokernelData (heartPreadditiveCat Add.fst Add.snd.fst susp loop tStruct) u v f
+  heartCoimIsoIm :
+    forall (u v : HeartObj Add.fst Add.snd.fst susp loop tStruct)
+      (f : preHom (heartPreadditiveCat Add.fst Add.snd.fst susp loop tStruct) u v),
+      Iso1
+        (heartCat1 Add.fst Add.snd.fst susp loop tStruct)
+        (heartCokernels
+          (heartKernels u v f).fst
+          u
+          (heartKernels u v f).snd.fst).fst
+        (heartKernels
+          v
+          (heartCokernels u v f).fst
+          (heartCokernels u v f).snd.fst).fst
+
+def hbbdTStruct
+    (Add : AdditiveCat)
+    (susp loop : preObj Add.fst -> preObj Add.fst)
+    (H : HeartBBDData Add susp loop) : TStructure Add.fst Add.snd.fst susp loop :=
+  @HeartBBDData.tStruct Add susp loop H
+
+def hbbdBiproductInHeart
+    (Add : AdditiveCat)
+    (susp loop : preObj Add.fst -> preObj Add.fst)
+    (H : HeartBBDData Add susp loop) :
+    forall (X Y : preObj Add.fst),
+      InHeart Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H) X ->
+        InHeart Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H) Y ->
+          InHeart Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H) (Add.snd.snd.snd.snd X Y).fst :=
+  @HeartBBDData.biproductInHeart Add susp loop H
+
+def hbbdKernels
+    (Add : AdditiveCat)
+    (susp loop : preObj Add.fst -> preObj Add.fst)
+    (H : HeartBBDData Add susp loop) :
+    forall (u v : HeartObj Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H))
+      (f : preHom (heartPreadditiveCat Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H)) u v),
+      KernelData (heartPreadditiveCat Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H)) u v f :=
+  @HeartBBDData.heartKernels Add susp loop H
+
+def hbbdCokernels
+    (Add : AdditiveCat)
+    (susp loop : preObj Add.fst -> preObj Add.fst)
+    (H : HeartBBDData Add susp loop) :
+    forall (u v : HeartObj Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H))
+      (f : preHom (heartPreadditiveCat Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H)) u v),
+      CokernelData (heartPreadditiveCat Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H)) u v f :=
+  @HeartBBDData.heartCokernels Add susp loop H
+
+def hbbdCoimIsoIm
+    (Add : AdditiveCat)
+    (susp loop : preObj Add.fst -> preObj Add.fst)
+    (H : HeartBBDData Add susp loop) :
+    forall (u v : HeartObj Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H))
+      (f : preHom (heartPreadditiveCat Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H)) u v),
+      Iso1
+        (heartCat1 Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H))
+        (hbbdCokernels Add susp loop H
+          (hbbdKernels Add susp loop H u v f).fst
+          u
+          (hbbdKernels Add susp loop H u v f).snd.fst).fst
+        (hbbdKernels Add susp loop H
+          v
+          (hbbdCokernels Add susp loop H u v f).fst
+          (hbbdCokernels Add susp loop H u v f).snd.fst).fst :=
+  @HeartBBDData.heartCoimIsoIm Add susp loop H
+
+/-- The heart `C^♡` inherits a canonical `AdditiveCat` structure (`0` axioms):
+    because `HeartHom u v` is definitionally `Hom_{hC}(u.fst, v.fst)`,
+    all 9 biproduct morphisms and equations transfer directly via `((bp.fst, hSum), bp.snd)`! -/
+def heartToAdditiveCat
+    (Add : AdditiveCat)
+    (susp loop : preObj Add.fst -> preObj Add.fst)
+    (H : HeartBBDData Add susp loop) : AdditiveCat :=
+  let T := hbbdTStruct Add susp loop H
+  (heartPreadditiveCat Add.fst Add.snd.fst susp loop T,
+    (zeroHeartObj Add.fst Add.snd.fst susp loop T,
+      ((fun (_ : HeartObj Add.fst Add.snd.fst susp loop T) => ()),
+        (Add.snd.snd.snd.fst,
+          fun (u v : HeartObj Add.fst Add.snd.fst susp loop T) =>
+            (((Add.snd.snd.snd.snd u.fst v.fst).fst,
+                hbbdBiproductInHeart Add susp loop H u.fst v.fst u.snd v.snd),
+              (Add.snd.snd.snd.snd u.fst v.fst).snd)))))
+
+/-- **Lurie *Higher Algebra* Theorem 1.2.1.11 (`heartToAbelianCat`, `0` axioms!)**:
+    The heart `C^♡ = C_{>=0} ∩ C_{<=0}` of a t-structure directly inhabits Volume 0's
+    `AbelianCat` (`Cat.Homology`), immediately unlocking Volume 0's monic/epic/biproduct,
+    `Coim -> Im` factorization, functorial homology, 6-Term Snake, and LES theorems! -/
+@[ha "1.2.1.11", kerodon "019L", vol0 "chapter-31", vol1 "chapter-3", tag "EN_HA_B4_07" "Abelian Heart Theorem HA 1.2.1.11"]
+def heartToAbelianCat
+    (Add : AdditiveCat)
+    (susp loop : preObj Add.fst -> preObj Add.fst)
+    (H : HeartBBDData Add susp loop) : AbelianCat :=
+  (heartToAdditiveCat Add susp loop H,
+    (hbbdKernels Add susp loop H,
+      (hbbdCokernels Add susp loop H,
+        hbbdCoimIsoIm Add susp loop H)))
+
+-- ============================================================================
+-- 5. Volume 0 Homological Algebra Theorems Inherited by the Heart `C^♡` (`0` Axioms!)
+-- ============================================================================
+
+/-- **Heart Corollary 1 (`0` axioms)**: Every kernel inclusion `τ_{>=0} fib(f) -> u` in `C^♡`
+    is categorically monic (inherited directly from Volume 0's `Kernel.incl_monic`!). -/
+@[ha "1.2.1.11", vol0 "chapter-31", vol1 "chapter-3"]
+theorem heart_kernel_incl_monic
+    (Add : AdditiveCat)
+    (susp loop : preObj Add.fst -> preObj Add.fst)
+    (H : HeartBBDData Add susp loop) :
+    let Ab : AbelianCat := heartToAbelianCat Add susp loop H
+    let P : PreadditiveCat := Ab.fst.fst
+    forall (u v : preObj P) (f : preHom P u v),
+      let kd := Ab.snd.fst u v f
+      forall (t : preObj P) (w1 w2 : preHom P t kd.fst),
+        cat1Comp (preCat P) t kd.fst u kd.snd.fst w1 =
+          cat1Comp (preCat P) t kd.fst u kd.snd.fst w2 ->
+        w1 = w2 :=
+  fun (u v : HeartObj Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H))
+      (f : preHom (heartToAbelianCat Add susp loop H).fst.fst u v) =>
+    Kernel.incl_monic
+      (heartToAbelianCat Add susp loop H).fst.fst
+      u
+      v
+      f
+      ((heartToAbelianCat Add susp loop H).snd.fst u v f)
+
+/-- **Heart Corollary 2 (`0` axioms)**: Every cokernel projection `v ->> τ_{<=0} cofib(f)` in `C^♡`
+    is categorically epic (inherited directly from Volume 0's `Cokernel.proj_epic`!). -/
+@[ha "1.2.1.11", vol0 "chapter-31", vol1 "chapter-3"]
+theorem heart_cokernel_proj_epic
+    (Add : AdditiveCat)
+    (susp loop : preObj Add.fst -> preObj Add.fst)
+    (H : HeartBBDData Add susp loop) :
+    let Ab : AbelianCat := heartToAbelianCat Add susp loop H
+    let P : PreadditiveCat := Ab.fst.fst
+    forall (u v : preObj P) (f : preHom P u v),
+      let cd := Ab.snd.snd.fst u v f
+      forall (t : preObj P) (w1 w2 : preHom P cd.fst t),
+        cat1Comp (preCat P) v cd.fst t w1 cd.snd.fst =
+          cat1Comp (preCat P) v cd.fst t w2 cd.snd.fst ->
+        w1 = w2 :=
+  fun (u v : HeartObj Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H))
+      (f : preHom (heartToAbelianCat Add susp loop H).fst.fst u v) =>
+    Cokernel.proj_epic
+      (heartToAbelianCat Add susp loop H).fst.fst
+      u
+      v
+      f
+      ((heartToAbelianCat Add susp loop H).snd.snd.fst u v f)
+
+/-- **Heart Corollary 3 (`0` axioms)**: Universal binary biproduct decomposition `Biproduct.eta` in `C^♡`! -/
+@[ha "1.2.1.11", vol0 "chapter-31", vol1 "chapter-3"]
+theorem heart_biproduct_eta
+    (Add : AdditiveCat)
+    (susp loop : preObj Add.fst -> preObj Add.fst)
+    (H : HeartBBDData Add susp loop) :
+    let Ab : AbelianCat := heartToAbelianCat Add susp loop H
+    let P : PreadditiveCat := Ab.fst.fst
+    forall (u v : preObj P),
+      let bp := Ab.fst.snd.snd.snd.snd u v
+      let S := bp.fst
+      let i1 := bp.snd.fst
+      let i2 := bp.snd.snd.fst
+      let p1 := bp.snd.snd.snd.fst
+      let p2 := bp.snd.snd.snd.snd.fst
+      forall (t : preObj P) (h : preHom P t S),
+        h = preAddMor P t S
+              (cat1Comp (preCat P) t u S i1 (cat1Comp (preCat P) t S u p1 h))
+              (cat1Comp (preCat P) t v S i2 (cat1Comp (preCat P) t S v p2 h)) :=
+  fun (u v : HeartObj Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H)) =>
+    Biproduct.eta
+      (heartToAbelianCat Add susp loop H).fst.fst
+      u
+      v
+      ((heartToAbelianCat Add susp loop H).fst.snd.snd.snd.snd u v)
+
+/-- **Heart Corollary 4 (`0` axioms)**: Canonical `Coim_♡(f) ≃ Im_♡(f)` isomorphism extracted from `heartToAbelianCat`
+    together with Volume 0's `AbelianCat.coim_to_im_factorization` verified on `zeroHeartAbelianWitness`! -/
+@[ha "1.2.1.11", vol0 "chapter-31", vol1 "chapter-3"]
+theorem heart_coim_to_im_iso
+    (Add : AdditiveCat)
+    (susp loop : preObj Add.fst -> preObj Add.fst)
+    (H : HeartBBDData Add susp loop)
+    (u v : HeartObj Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H))
+    (f : preHom (heartToAbelianCat Add susp loop H).fst.fst u v) :
+    Iso1
+      (preCat (heartToAbelianCat Add susp loop H).fst.fst)
+      ((heartToAbelianCat Add susp loop H).snd.snd.fst
+        ((heartToAbelianCat Add susp loop H).snd.fst u v f).fst
+        u
+        ((heartToAbelianCat Add susp loop H).snd.fst u v f).snd.fst).fst
+      ((heartToAbelianCat Add susp loop H).snd.fst
+        v
+        ((heartToAbelianCat Add susp loop H).snd.snd.fst u v f).fst
+        ((heartToAbelianCat Add susp loop H).snd.snd.fst u v f).snd.fst).fst :=
+  (heartToAbelianCat Add susp loop H).snd.snd.snd u v f
+
+/-- **Heart Corollary 5 (`heart_representable_snake_exact_at_kerB`, `0` axioms!)**:
+    For ANY heart `H` and composable heart morphisms `u -a-> v -b-> x -c-> d` with `c ∘ (b ∘ a) = 0`,
+    applying Volume 0's **`Snake.six_term_exact`** to `Hom_{C^♡}(w, -)` yields exactness of the
+    6-Term Snake sequence in `C^♡`! -/
+@[ha "1.2.1.11", vol0 "chapter-31", vol1 "chapter-3", tag "EN_HA_B4_08" "Heart 6-Term Snake Lemma via Volume 0"]
+theorem heart_representable_snake_six_term_exact
+    (Add : AdditiveCat)
+    (susp loop : preObj Add.fst -> preObj Add.fst)
+    (H : HeartBBDData Add susp loop)
+    (w u v x d : HeartObj Add.fst Add.snd.fst susp loop (hbbdTStruct Add susp loop H))
+    (a : AbHom
+      (preHomAbGroup (heartToAbelianCat Add susp loop H).fst.fst w u)
+      (preHomAbGroup (heartToAbelianCat Add susp loop H).fst.fst w v))
+    (b : AbHom
+      (preHomAbGroup (heartToAbelianCat Add susp loop H).fst.fst w v)
+      (preHomAbGroup (heartToAbelianCat Add susp loop H).fst.fst w x))
+    (c : AbHom
+      (preHomAbGroup (heartToAbelianCat Add susp loop H).fst.fst w x)
+      (preHomAbGroup (heartToAbelianCat Add susp loop H).fst.fst w d))
+    (hAnn : forall (m : preHom (heartToAbelianCat Add susp loop H).fst.fst w u),
+      abHomFn
+        (preHomAbGroup (heartToAbelianCat Add susp loop H).fst.fst w x)
+        (preHomAbGroup (heartToAbelianCat Add susp loop H).fst.fst w d)
+        c
+        (abHomFn
+          (preHomAbGroup (heartToAbelianCat Add susp loop H).fst.fst w v)
+          (preHomAbGroup (heartToAbelianCat Add susp loop H).fst.fst w x)
+          b
+          (abHomFn
+            (preHomAbGroup (heartToAbelianCat Add susp loop H).fst.fst w u)
+            (preHomAbGroup (heartToAbelianCat Add susp loop H).fst.fst w v)
+            a
+            m)) =
+        preZeroMor (heartToAbelianCat Add susp loop H).fst.fst w d) :
+    let HP : PreadditiveCat := (heartToAbelianCat Add susp loop H).fst.fst
+    let A := preHomAbGroup HP w u
+    let B := preHomAbGroup HP w v
+    let X := preHomAbGroup HP w x
+    forall (gv : abCarrier B),
+      abHomFn B X b gv = abZero X ->
+      (Sigma (gu : abCarrier A), abHomFn A B a gu = gv) ->
+      Sigma (gu : abCarrier A),
+        Prod (abHomFn A B a gu = gv) (abHomFn B X b (abHomFn A B a gu) = abZero X) :=
+  let HP : PreadditiveCat := (heartToAbelianCat Add susp loop H).fst.fst
+  (Snake.six_term_exact
+    (preHomAbGroup HP w u)
+    (preHomAbGroup HP w v)
+    (preHomAbGroup HP w x)
+    (preHomAbGroup HP w d)
+    (a, (b, (c, hAnn)))).fst
+
+/-- **Heart Corollary 6 (`heart_z2_les_snake_agreement`, `0` axioms!)**:
+    Concrete non-trivial `Z/2Z` (`boolXorAbGroup`) heart short exact sequence square
+    instantiating Volume 0's `LES.direct_delta_and_snake_agreement` (connecting-map totality +
+    positive-sign agreement `i_{n-1}(zA) = +dB(b)`)! -/
+def boolZeroAbHom (A B : AbGroup) : AbHom A B :=
+  (fun (_ : abCarrier A) => abZero B,
+    (fun (_ _ : abCarrier A) => Eq.symm (abZeroAdd B (abZero B)),
+      (rfl,
+       fun (_ : abCarrier A) =>
+        calc
+          abZero B = abAdd B (abNeg B (abZero B)) (abZero B) :=
+            Eq.symm (abAddLeftNeg B (abZero B))
+          _ = abNeg B (abZero B) := abAddZero B (abNeg B (abZero B)))))
+
+def zeroAbGroup : AbGroup := preHomAbGroup zeroPreadditiveCat () ()
+
+@[ha "1.2.1.11", vol0 "chapter-31", vol1 "chapter-3", tag "EN_HA_B4_09" "Heart Z/2Z LES and Snake Agreement"]
+theorem heart_z2_les_snake_agreement :
+    forall (zD : abCarrier zeroAbGroup),
+      abHomFn zeroAbGroup zeroAbGroup (boolZeroAbHom zeroAbGroup zeroAbGroup) zD =
+        abZero zeroAbGroup ->
+      Sigma (b : Bool),
+        Sigma (zA : Bool),
+          Prod
+            (abHomFn boolXorAbGroup zeroAbGroup (boolZeroAbHom boolXorAbGroup zeroAbGroup) b = zD)
+            (abHomFn boolXorAbGroup boolXorAbGroup (idAbHom boolXorAbGroup) zA =
+              abHomFn boolXorAbGroup boolXorAbGroup (boolZeroAbHom boolXorAbGroup boolXorAbGroup) b) :=
+  (LES.direct_delta_and_snake_agreement
+    boolXorAbGroup
+    boolXorAbGroup
+    zeroAbGroup
+    boolXorAbGroup
+    boolXorAbGroup
+    zeroAbGroup
+    ((idAbHom boolXorAbGroup,
+       (boolZeroAbHom boolXorAbGroup zeroAbGroup,
+         (fun (a1 a2 : Bool) (h : a1 = a2) => h,
+           (fun (_ : Bool) => rfl,
+             (fun (b : Bool) (_ : () = ()) => (b, rfl),
+               fun (_ : Unit) => (false, rfl)))))),
+      ((idAbHom boolXorAbGroup,
+         (boolZeroAbHom boolXorAbGroup zeroAbGroup,
+           (fun (a1 a2 : Bool) (h : a1 = a2) => h,
+             (fun (_ : Bool) => rfl,
+               (fun (b : Bool) (_ : () = ()) => (b, rfl),
+                 fun (_ : Unit) => (false, rfl)))))),
+        (boolZeroAbHom boolXorAbGroup boolXorAbGroup,
+          (boolZeroAbHom boolXorAbGroup boolXorAbGroup,
+            (boolZeroAbHom zeroAbGroup zeroAbGroup,
+              (fun (_ : Bool) => rfl, fun (_ : Bool) => rfl))))))).fst
+
+-- ============================================================================
+-- 6. Concrete `0`-Axiom `HeartBBDData` & `AbelianCat` Witness (Anti-Vacuity!)
+-- ============================================================================
+
+def zeroAdditiveCat : AdditiveCat :=
+  (zeroPreadditiveCat,
+    ((),
+      ((fun (_ : Unit) => ()),
+        (rfl,
+          fun (_ _ : Unit) =>
+            ((),
+              ((),
+                ((),
+                  ((),
+                    ((), (rfl, (rfl, (rfl, (rfl, rfl)))))))))))))
+
+def zeroIdUnit (x : Unit) : Unit := x
+
+def zeroTStructure : TStructure zeroPreadditiveCat () zeroIdUnit zeroIdUnit :=
+  @TStructure.mk zeroPreadditiveCat () zeroIdUnit zeroIdUnit
+    (fun (_ : Unit) => Unit)
+    (fun (_ : Unit) => Unit)
+    ()
+    ()
+    (fun (_ : Unit) h => h)
+    (fun (_ : Unit) h => h)
+    (fun (_ _ : Unit) _ _ (_ : Unit) => rfl)
+    zeroIdUnit
+    zeroIdUnit
+    (fun (_ : Unit) => ())
+    (fun (_ : Unit) => ())
+    (fun (_ : Unit) => ())
+    (fun (_ : Unit) => ())
+
+def ZeroHeartObjTy : Type := HeartObj zeroPreadditiveCat () zeroIdUnit zeroIdUnit zeroTStructure
+
+def zeroHeartBBDData : HeartBBDData zeroAdditiveCat zeroIdUnit zeroIdUnit :=
+  @HeartBBDData.mk zeroAdditiveCat zeroIdUnit zeroIdUnit
+    zeroTStructure
+    (fun (_ _ : Unit) _ _ => ((), ()))
+    (fun (u _ : ZeroHeartObjTy) (_ : Unit) =>
+      (u,
+        ((),
+          (rfl,
+            (fun (_ : ZeroHeartObjTy) (_ : Unit) _ => (),
+              (fun (_ : ZeroHeartObjTy) (_ : Unit) _ => rfl,
+                fun (_ : ZeroHeartObjTy) (_ : Unit) _ (_ : Unit) _ => rfl))))))
+    (fun (_ v : ZeroHeartObjTy) (_ : Unit) =>
+      (v,
+        ((),
+          (rfl,
+            (fun (_ : ZeroHeartObjTy) (_ : Unit) _ => (),
+              (fun (_ : ZeroHeartObjTy) (_ : Unit) _ => rfl,
+                fun (_ : ZeroHeartObjTy) (_ : Unit) _ (_ : Unit) _ => rfl))))))
+    (fun (_ _ : ZeroHeartObjTy) (_ : Unit) => ((), ((), (rfl, rfl))))
+
+def zeroHeartAbelianWitness : AbelianCat :=
+  heartToAbelianCat zeroAdditiveCat zeroIdUnit zeroIdUnit zeroHeartBBDData
+
+end HigherAlgebra

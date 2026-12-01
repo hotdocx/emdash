@@ -1,0 +1,121 @@
+-- Phase Y5: `AxiomMath/CFSG`-Inspired LCF Computational Group Theory (`GroupTheory.CertifiedCGT`)
+-- Certifies Schreier–Sims Base & Strong Generating Sets (`PermGroup.SchreierCert`),
+-- Subgroup Membership / Non-Membership (`PermGroup.MemberCert`), Derived Commutator
+-- Subgroups (`PermGroup.DerivedOrderCert`), and Todd–Coxeter Coset Tables (`CosetEnum.CosetCert`)
+-- exclusively inside the trusted `endash` kernel via `by cas_group` (`0` axioms, `0` `native_decide`,
+-- `0 LOC` TCB delta, `NC-17b` Part 3).
+
+import Cat.SpectralSeq
+
+namespace GroupTheory.CGT
+
+-- ============================================================================
+-- 1. Schreier–Sims Permutation Group Order Certifications (`PermGroup.SchreierCert`)
+-- ============================================================================
+
+/-- Symmetric group `S_3 = ⟨(0 1), (0 1 2)⟩ ≤ Σ_3` has exact order `6`. -/
+@[symmetry "3.7", mathlib "GroupTheory.SpecificGroups.Alternating", vol1 "chapter-14", tag "EN_CGT_Y5_01" "Certified Schreier-Sims Order |S_3| = 6"]
+theorem s3_order_6 :
+    PermGroup.SchreierCert 3 [[1, 0, 2], [1, 2, 0]] 6 := by
+  cas_group
+
+/-- Dihedral square symmetry group `D_8 = ⟨(0 1 2 3), (1 3)⟩ ≤ Σ_4` has exact order `8`. -/
+@[symmetry "6.2", mathlib "GroupTheory.SpecificGroups.Dihedral", vol1 "chapter-14", tag "EN_CGT_Y5_02" "Certified Schreier-Sims Order |D_8| = 8"]
+theorem d8_order_8 :
+    PermGroup.SchreierCert 4 [[1, 2, 3, 0], [0, 3, 2, 1]] 8 := by
+  cas_group
+
+/-- Tetrahedral rotation group `A_4 = ⟨(0 1 2), (1 2 3)⟩ ≤ Σ_4` has exact order `12`. -/
+@[symmetry "6.5", mathlib "GroupTheory.SpecificGroups.Alternating", vol1 "chapter-14", tag "EN_CGT_Y5_03" "Certified Schreier-Sims Order |A_4| = 12"]
+theorem a4_order_12 :
+    PermGroup.SchreierCert 4 [[1, 2, 0, 3], [0, 2, 3, 1]] 12 := by
+  cas_group
+
+/-- Symmetric group / octahedral rotation group `S_4 = ⟨(0 1), (0 1 2 3)⟩ ≤ Σ_4` has exact order `24`. -/
+@[symmetry "6.5", vol1 "chapter-14", tag "EN_CGT_Y5_04" "Certified Schreier-Sims Order |S_4| = 24"]
+theorem s4_order_24 :
+    PermGroup.SchreierCert 4 [[1, 0, 2, 3], [1, 2, 3, 0]] 24 := by
+  cas_group
+
+/-- **Grayson's Icosahedral Rotation Group `A_5 = ⟨(0 1 2 3 4), (0 1)(2 3)⟩ ≤ Σ_5` Has Exact Order `60`**! -/
+@[symmetry "6.6", mathlib "GroupTheory.SpecificGroups.Alternating", vol1 "chapter-14", tag "EN_CGT_Y5_05" "Certified Schreier-Sims Icosahedral Order |A_5| = 60"]
+theorem a5_icosahedral_order_60 :
+    PermGroup.SchreierCert 5 [[1, 2, 3, 4, 0], [1, 0, 3, 2, 4]] 60 := by
+  cas_group
+
+-- ============================================================================
+-- 2. Constructive Membership & Non-Sifting Non-Membership (`PermGroup.MemberCert`)
+-- ============================================================================
+
+/-- Even 3-cycle `(0 1 2) ∈ A_5` certified via constructive generator-word factorization. -/
+@[symmetry "6.6", vol1 "chapter-14", tag "EN_CGT_Y5_06" "Certified Membership (0 1 2) in A_5"]
+theorem a5_contains_3cycle_012 :
+    PermGroup.MemberCert 5 [[1, 2, 3, 4, 0], [1, 0, 3, 2, 4]] [1, 2, 0, 3, 4] true := by
+  cas_group
+
+/-- **Odd Transposition `(0 1) ∉ A_5` Certified via Complete BSGS Sifting Failure**! -/
+@[symmetry "6.6", vol1 "chapter-14", tag "EN_CGT_Y5_07" "Certified Non-Membership (0 1) not in A_5"]
+theorem a5_excludes_odd_swap01 :
+    PermGroup.MemberCert 5 [[1, 2, 3, 4, 0], [1, 0, 3, 2, 4]] [1, 0, 2, 3, 4] false := by
+  cas_group
+
+-- ============================================================================
+-- 3. Derived Commutator Subgroups & Commutator Perfection `[A_5, A_5] = A_5`
+-- ============================================================================
+
+/-- Tetrahedral commutator subgroup `[A_4, A_4] = V_4` has exact order `4` (`A_4` is solvable). -/
+@[symmetry "6.5", mathlib "GroupTheory.Solvable", vol1 "chapter-14", tag "EN_CGT_Y5_08" "Certified Derived Subgroup Order |[A_4, A_4]| = 4"]
+theorem a4_derived_v4_order_4 :
+    PermGroup.DerivedOrderCert 4 [[1, 2, 0, 3], [0, 2, 3, 1]] 4 := by
+  cas_group
+
+/-- **Commutator Perfection of `A_5`: `|[A_5, A_5]| = 60` (`[A_5, A_5] = A_5` — Non-Solvability!)**! -/
+@[symmetry "6.6", mathlib "GroupTheory.SpecificGroups.Alternating", vol1 "chapter-14", tag "EN_CGT_Y5_09" "Certified Commutator Perfection |[A_5, A_5]| = 60"]
+theorem a5_perfect_derived_order_60 :
+    PermGroup.DerivedOrderCert 5 [[1, 2, 3, 4, 0], [1, 0, 3, 2, 4]] 60 := by
+  cas_group
+
+-- ============================================================================
+-- 4. Kernel-Verified Todd–Coxeter Coset Enumeration (`CosetEnum.CosetCert`)
+--    Signed literal encoding: `2*j` = `g_j`, `2*j + 1` = `g_j⁻¹`
+--    (`r = 0, r⁻¹ = 1, s = 2, s⁻¹ = 3`).
+-- ============================================================================
+
+/-- Coxeter presentation `⟨r, s | r^2, s^3, (rs)^2⟩ ≅ S_3` has exact order `6`. -/
+@[symmetry "5.5", vol1 "chapter-14", tag "EN_CGT_Y5_10" "Certified Todd-Coxeter Presentation Order |S_3| = 6"]
+theorem s3_coxeter_cosets_6 :
+    CosetEnum.CosetCert 2 [[0, 0], [2, 2, 2], [0, 2, 0, 2]] ([] : List (List Nat)) 6 := by
+  cas_group
+
+/-- Dihedral presentation `⟨r, s | r^4, s^2, (rs)^2⟩ ≅ D_8` has exact order `8`. -/
+@[symmetry "6.2", vol1 "chapter-14", tag "EN_CGT_Y5_11" "Certified Todd-Coxeter Presentation Order |D_8| = 8"]
+theorem d8_coxeter_cosets_8 :
+    CosetEnum.CosetCert 2 [[0, 0, 0, 0], [2, 2], [0, 2, 0, 2]] ([] : List (List Nat)) 8 := by
+  cas_group
+
+/-- Quaternion presentation `Q_8 = ⟨i, j | i^4, i^2 j⁻², i j i j⁻¹⟩` has exact order `8`. -/
+@[symmetry "5.5", mathlib "GroupTheory.SpecificGroups.Quaternion", vol1 "chapter-14", tag "EN_CGT_Y5_12" "Certified Todd-Coxeter Quaternion Order |Q_8| = 8"]
+theorem q8_quaternion_cosets_8 :
+    CosetEnum.CosetCert 2 [[0, 0, 0, 0], [0, 0, 3, 3], [0, 2, 0, 3]] ([] : List (List Nat)) 8 := by
+  cas_group
+
+/-- **Icosahedral Presentation `⟨r, s | r^2, s^3, (rs)^5⟩ ≅ A_5` Has Exact Order `60`**! -/
+@[symmetry "6.6", vol1 "chapter-14", tag "EN_CGT_Y5_13" "Certified Todd-Coxeter Icosahedral Presentation |A_5| = 60"]
+theorem a5_icosahedral_cosets_60 :
+    CosetEnum.CosetCert 2
+      [[0, 0], [2, 2, 2], [0, 2, 0, 2, 0, 2, 0, 2, 0, 2]]
+      ([] : List (List Nat))
+      60 := by
+  cas_group
+
+/-- Index-5 tetrahedral vertex stabilizer `[A_5 : A_4] = 5` in `⟨r, s | r^2, s^3, (rs)^5⟩`
+    over `H = ⟨r, s^2 r s r s⟩ ≅ A_4`! -/
+@[symmetry "6.6", vol1 "chapter-14", tag "EN_CGT_Y5_14" "Certified Todd-Coxeter Subgroup Index [A_5 : A_4] = 5"]
+theorem a5_over_a4_index_5 :
+    CosetEnum.CosetCert 2
+      [[0, 0], [2, 2, 2], [0, 2, 0, 2, 0, 2, 0, 2, 0, 2]]
+      [[0], [2, 2, 0, 2, 0, 2]]
+      5 := by
+  cas_group
+
+end GroupTheory.CGT

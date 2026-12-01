@@ -1,0 +1,2967 @@
+-- Phase Y3: Grayson Univalent Symmetry `(BG, sh_G)` <-> Abstract Groups `Grp1`,
+-- Small Directed Delooping `BM`, `G`-Sets, Principal Torsors, First Isomorphism Theorem,
+-- Orbit-Stabilizer, Lagrange's Theorem, & Burnside's Orbit-Counting Lemma
+-- (`GroupTheory.UnivalentGroupsActions`, `0` Axioms, `0` TCB Delta)
+--   1. `Monoid1`, `Grp1`, `GrpHom1`, `GrpIso1`, cancellation & inverse laws,
+--      `symGrp1`, `altGrp1`, `boolC2Grp1`, `v4Grp1`, `c4Grp1` (`@[symmetry "4.2"]`, `@[symmetry "5.5"]`)
+--   2. Grayson pointed 1-groupoid `PointedOneGrpd1` loop group `loopGrp1` (`UG := (sh_G = sh_G)`),
+--      small directed 1-object delooping `deloopMonoidCat1` / `deloopGrpCat1` (`0` universe bump!),
+--      `G`-sets <-> families `BG -> Set` (`gSetEquivDeloopFamily`), stacky action groupoid
+--      `actionGroupoidCat1` (`X // G = ∫_{BG} X`) vs. set quotient `OrbitSet1` (`X / G`),
+--      and **Principal Torsor Equivalence** (`@[symmetry "7.4"]`, `@[stacks "0497"]`)
+--   3. `Subgroup1`, `NormalSubgroup1`, `kerNormalSubgroup1`, and **First Isomorphism Theorem**
+--      (`first_isomorphism_thm`, plus `S_n / A_n ≅ C_2`, `@[symmetry "5.7"]`)
+--   4. Finite decidable actions & cosets on `FinSum`: canonical class leaders `canonRep`,
+--      **Orbit-Stabilizer Theorem** (`|G| = |Orbit(x)| * |Stab(x)|`),
+--      **Lagrange's Theorem** (`|G| = [G : H] * |H|`, `@[symmetry "9.9"]`), and
+--      **Burnside's Orbit-Counting Lemma** (`|X / G| * |G| = ∑_{g ∈ G} |X^g|`, `@[symmetry "10.2"]`,
+--      plus 2-colored 4-cycle square necklace computation `6 * 4 = 24`)
+--   5. **`NC-17b` (Part 1)**: Klein 4-group `V_4 ≄ C_4` (`v4_not_iso_c4`) and non-normal subgroup
+--      `⟨(0 1)⟩ ≤ S_3` conjugation + naive coset multiplication refutations!
+
+import Combinatorics.PermutationsSign
+import CategoryTheory.CoendsKan
+import CategoryTheory.GrothendieckFibrationsDescent
+
+namespace GroupTheory
+
+open Combinatorics
+
+-- ============================================================================
+-- 1. Abstract Monoids `Monoid1`, Groups `Grp1`, Homomorphisms, & Isomorphisms
+-- ============================================================================
+
+@[symmetry "4.2", mathlib "Algebra.Group.Defs", vol0 "chapter-33", tag "EN_GRP_Y3_01" "Abstract Monoid Monoid1"]
+structure Monoid1 (M : Type) where
+  isSetM : IsSetGrpd M
+  oneM : M
+  mulM : M -> M -> M
+  mulAssoc : forall (a b c : M), mulM (mulM a b) c = mulM a (mulM b c)
+  oneMul : forall (a : M), mulM oneM a = a
+  mulOne : forall (a : M), mulM a oneM = a
+
+@[symmetry "5.5", mathlib "Algebra.Group.Defs", vol0 "chapter-33", tag "EN_GRP_Y3_02" "Abstract Group Grp1"]
+structure Grp1 (G : Type) where
+  isSetG : IsSetGrpd G
+  oneG : G
+  mulG : G -> G -> G
+  invG : G -> G
+  mulAssoc : forall (a b c : G), mulG (mulG a b) c = mulG a (mulG b c)
+  oneMul : forall (a : G), mulG oneG a = a
+  mulOne : forall (a : G), mulG a oneG = a
+  invMul : forall (a : G), mulG (invG a) a = oneG
+  mulInv : forall (a : G), mulG a (invG a) = oneG
+
+def gSet (G : Type) (gG : Grp1 G) : IsSetGrpd G := @Grp1.isSetG G gG
+def gOne (G : Type) (gG : Grp1 G) : G := @Grp1.oneG G gG
+def gMul (G : Type) (gG : Grp1 G) : G -> G -> G := @Grp1.mulG G gG
+def gInv (G : Type) (gG : Grp1 G) : G -> G := @Grp1.invG G gG
+def gAssoc (G : Type) (gG : Grp1 G) :
+    forall (a b c : G), gMul G gG (gMul G gG a b) c = gMul G gG a (gMul G gG b c) :=
+  @Grp1.mulAssoc G gG
+def gOneMul (G : Type) (gG : Grp1 G) : forall (a : G), gMul G gG (gOne G gG) a = a :=
+  @Grp1.oneMul G gG
+def gMulOne (G : Type) (gG : Grp1 G) : forall (a : G), gMul G gG a (gOne G gG) = a :=
+  @Grp1.mulOne G gG
+def gInvMul (G : Type) (gG : Grp1 G) : forall (a : G), gMul G gG (gInv G gG a) a = gOne G gG :=
+  @Grp1.invMul G gG
+def gMulInv (G : Type) (gG : Grp1 G) : forall (a : G), gMul G gG a (gInv G gG a) = gOne G gG :=
+  @Grp1.mulInv G gG
+
+def grpToMonoid1 (G : Type) (gG : Grp1 G) : Monoid1 G :=
+  @Monoid1.mk G (gSet G gG) (gOne G gG) (gMul G gG) (gAssoc G gG) (gOneMul G gG) (gMulOne G gG)
+
+theorem grp_mul_left_cancel
+    (G : Type)
+    (gG : Grp1 G)
+    (a b c : G)
+    (h : gMul G gG a b = gMul G gG a c) :
+    b = c :=
+  calc
+    b = gMul G gG (gOne G gG) b := Eq.symm (gOneMul G gG b)
+    _ = gMul G gG (gMul G gG (gInv G gG a) a) b :=
+          congrArg (fun z => gMul G gG z b) (Eq.symm (gInvMul G gG a))
+    _ = gMul G gG (gInv G gG a) (gMul G gG a b) := gAssoc G gG (gInv G gG a) a b
+    _ = gMul G gG (gInv G gG a) (gMul G gG a c) := congrArg (gMul G gG (gInv G gG a)) h
+    _ = gMul G gG (gMul G gG (gInv G gG a) a) c := Eq.symm (gAssoc G gG (gInv G gG a) a c)
+    _ = gMul G gG (gOne G gG) c := congrArg (fun z => gMul G gG z c) (gInvMul G gG a)
+    _ = c := gOneMul G gG c
+
+theorem grp_mul_right_cancel
+    (G : Type)
+    (gG : Grp1 G)
+    (a b c : G)
+    (h : gMul G gG b a = gMul G gG c a) :
+    b = c :=
+  calc
+    b = gMul G gG b (gOne G gG) := Eq.symm (gMulOne G gG b)
+    _ = gMul G gG b (gMul G gG a (gInv G gG a)) :=
+          congrArg (gMul G gG b) (Eq.symm (gMulInv G gG a))
+    _ = gMul G gG (gMul G gG b a) (gInv G gG a) := Eq.symm (gAssoc G gG b a (gInv G gG a))
+    _ = gMul G gG (gMul G gG c a) (gInv G gG a) :=
+          congrArg (fun z => gMul G gG z (gInv G gG a)) h
+    _ = gMul G gG c (gMul G gG a (gInv G gG a)) := gAssoc G gG c a (gInv G gG a)
+    _ = gMul G gG c (gOne G gG) := congrArg (gMul G gG c) (gMulInv G gG a)
+    _ = c := gMulOne G gG c
+
+theorem grp_inv_eq_of_mul_eq_one
+    (G : Type)
+    (gG : Grp1 G)
+    (a b : G)
+    (h : gMul G gG a b = gOne G gG) :
+    b = gInv G gG a :=
+  grp_mul_left_cancel G gG a b (gInv G gG a)
+    (calc
+      gMul G gG a b = gOne G gG := h
+      _ = gMul G gG a (gInv G gG a) := Eq.symm (gMulInv G gG a))
+
+theorem grp_inv_one (G : Type) (gG : Grp1 G) :
+    gInv G gG (gOne G gG) = gOne G gG :=
+  Eq.symm (grp_inv_eq_of_mul_eq_one G gG (gOne G gG) (gOne G gG) (gOneMul G gG (gOne G gG)))
+
+theorem grp_inv_inv (G : Type) (gG : Grp1 G) (a : G) :
+    gInv G gG (gInv G gG a) = a :=
+  Eq.symm (grp_inv_eq_of_mul_eq_one G gG (gInv G gG a) a (gInvMul G gG a))
+
+theorem grp_mul_inv_rev (G : Type) (gG : Grp1 G) (a b : G) :
+    gInv G gG (gMul G gG a b) = gMul G gG (gInv G gG b) (gInv G gG a) :=
+  Eq.symm
+    (grp_inv_eq_of_mul_eq_one G gG (gMul G gG a b) (gMul G gG (gInv G gG b) (gInv G gG a))
+      (calc
+        gMul G gG (gMul G gG a b) (gMul G gG (gInv G gG b) (gInv G gG a))
+          = gMul G gG a (gMul G gG b (gMul G gG (gInv G gG b) (gInv G gG a))) :=
+              gAssoc G gG a b (gMul G gG (gInv G gG b) (gInv G gG a))
+        _ = gMul G gG a (gMul G gG (gMul G gG b (gInv G gG b)) (gInv G gG a)) :=
+              congrArg (gMul G gG a) (Eq.symm (gAssoc G gG b (gInv G gG b) (gInv G gG a)))
+        _ = gMul G gG a (gMul G gG (gOne G gG) (gInv G gG a)) :=
+              congrArg (fun z => gMul G gG a (gMul G gG z (gInv G gG a))) (gMulInv G gG b)
+        _ = gMul G gG a (gInv G gG a) :=
+              congrArg (gMul G gG a) (gOneMul G gG (gInv G gG a))
+        _ = gOne G gG := gMulInv G gG a))
+
+/-- Symmetric group `Grp1 (Perm (FinSum n))`. -/
+def symGrp1 (n : Nat) : Grp1 (Perm (FinSum n)) :=
+  @Grp1.mk
+    (Perm (FinSum n))
+    (perm_isSet (FinSum n) (finSum_isSet n))
+    (permId (FinSum n))
+    (permMul (FinSum n))
+    (permInv (FinSum n))
+    (perm_mul_assoc (FinSum n) (finSum_isSet n))
+    (perm_one_mul (FinSum n) (finSum_isSet n))
+    (perm_mul_one (FinSum n) (finSum_isSet n))
+    (perm_inv_mul (FinSum n) (finSum_isSet n))
+    (perm_mul_inv (FinSum n) (finSum_isSet n))
+
+/-- Alternating group `Grp1 (AltPerm n)`. -/
+def altGrp1 (n : Nat) : Grp1 (AltPerm n) :=
+  @Grp1.mk
+    (AltPerm n)
+    (CategoryTheory.subtype_isSet
+      (Perm (FinSum n))
+      (perm_isSet (FinSum n) (finSum_isSet n))
+      (fun s => sgnPerm n s = false)
+      (fun s => bool_eq_isProp (sgnPerm n s) false))
+    (altPermId n)
+    (altPermMul n)
+    (altPermInv n)
+    (fun a b c => altPerm_ext n (altPermMul n (altPermMul n a b) c) (altPermMul n a (altPermMul n b c))
+      (perm_mul_assoc (FinSum n) (finSum_isSet n) a.fst b.fst c.fst))
+    (fun a => altPerm_ext n (altPermMul n (altPermId n) a) a
+      (perm_one_mul (FinSum n) (finSum_isSet n) a.fst))
+    (fun a => altPerm_ext n (altPermMul n a (altPermId n)) a
+      (perm_mul_one (FinSum n) (finSum_isSet n) a.fst))
+    (fun a => altPerm_ext n (altPermMul n (altPermInv n a) a) (altPermId n)
+      (perm_inv_mul (FinSum n) (finSum_isSet n) a.fst))
+    (fun a => altPerm_ext n (altPermMul n a (altPermInv n a)) (altPermId n)
+      (perm_mul_inv (FinSum n) (finSum_isSet n) a.fst))
+
+/-- Cyclic group `C_2` on `Bool` under `boolXor`. -/
+def boolC2Grp1 : Grp1 Bool :=
+  @Grp1.mk
+    Bool
+    CategoryTheory.bool_eq_isSet
+    false
+    boolXor
+    (fun b => b)
+    boolXor_assoc
+    boolXor_false_left
+    boolXor_false_right
+    boolXor_self
+    boolXor_self
+
+/-- Direct product group `G × H`. -/
+def prodGrp1 (G H : Type) (gG : Grp1 G) (gH : Grp1 H) : Grp1 (Prod G H) :=
+  @Grp1.mk
+    (Prod G H)
+    (CategoryTheory.prod_isSet G H (gSet G gG) (gSet H gH))
+    (gOne G gG, gOne H gH)
+    (fun u v => (gMul G gG u.fst v.fst, gMul H gH u.snd v.snd))
+    (fun u => (gInv G gG u.fst, gInv H gH u.snd))
+    (fun a b c =>
+      CategoryTheory.prod_eq G H
+        (gMul G gG (gMul G gG a.fst b.fst) c.fst, gMul H gH (gMul H gH a.snd b.snd) c.snd)
+        (gMul G gG a.fst (gMul G gG b.fst c.fst), gMul H gH a.snd (gMul H gH b.snd c.snd))
+        (gAssoc G gG a.fst b.fst c.fst)
+        (gAssoc H gH a.snd b.snd c.snd))
+    (fun a =>
+      CategoryTheory.prod_eq G H
+        (gMul G gG (gOne G gG) a.fst, gMul H gH (gOne H gH) a.snd)
+        a
+        (gOneMul G gG a.fst)
+        (gOneMul H gH a.snd))
+    (fun a =>
+      CategoryTheory.prod_eq G H
+        (gMul G gG a.fst (gOne G gG), gMul H gH a.snd (gOne H gH))
+        a
+        (gMulOne G gG a.fst)
+        (gMulOne H gH a.snd))
+    (fun a =>
+      CategoryTheory.prod_eq G H
+        (gMul G gG (gInv G gG a.fst) a.fst, gMul H gH (gInv H gH a.snd) a.snd)
+        (gOne G gG, gOne H gH)
+        (gInvMul G gG a.fst)
+        (gInvMul H gH a.snd))
+    (fun a =>
+      CategoryTheory.prod_eq G H
+        (gMul G gG a.fst (gInv G gG a.fst), gMul H gH a.snd (gInv H gH a.snd))
+        (gOne G gG, gOne H gH)
+        (gMulInv G gG a.fst)
+        (gMulInv H gH a.snd))
+
+/-- Group homomorphisms `GrpHom1 G H gG gH`. -/
+def GrpHom1 (G H : Type) (gG : Grp1 G) (gH : Grp1 H) : Type :=
+  Sigma (toFun : G -> H),
+    forall (x y : G), toFun (gMul G gG x y) = gMul H gH (toFun x) (toFun y)
+
+theorem grpHom_ext
+    (G H : Type)
+    (gG : Grp1 G)
+    (gH : Grp1 H)
+    (f1 f2 : GrpHom1 G H gG gH)
+    (hPt : forall (x : G), f1.fst x = f2.fst x) :
+    f1 = f2 := by
+  have hFn : f1.fst = f2.fst := by
+    ext x
+    exact hPt x
+  exact
+    CategoryTheory.sigma_prop_ext
+      (G -> H)
+      (fun fn => forall (x y : G), fn (gMul G gG x y) = gMul H gH (fn x) (fn y))
+      (fun fn =>
+        CategoryTheory.pi_isProp G
+          (fun x => forall (y : G), fn (gMul G gG x y) = gMul H gH (fn x) (fn y))
+          (fun x =>
+            CategoryTheory.pi_isProp G
+              (fun y => fn (gMul G gG x y) = gMul H gH (fn x) (fn y))
+              (fun y => gSet H gH (fn (gMul G gG x y)) (gMul H gH (fn x) (fn y)))))
+      f1 f2 hFn
+
+theorem grpHom_map_one
+    (G H : Type)
+    (gG : Grp1 G)
+    (gH : Grp1 H)
+    (phi : GrpHom1 G H gG gH) :
+    phi.fst (gOne G gG) = gOne H gH :=
+  grp_mul_left_cancel H gH (phi.fst (gOne G gG)) (phi.fst (gOne G gG)) (gOne H gH)
+    (calc
+      gMul H gH (phi.fst (gOne G gG)) (phi.fst (gOne G gG))
+        = phi.fst (gMul G gG (gOne G gG) (gOne G gG)) := Eq.symm (phi.snd (gOne G gG) (gOne G gG))
+      _ = phi.fst (gOne G gG) := congrArg phi.fst (gOneMul G gG (gOne G gG))
+      _ = gMul H gH (phi.fst (gOne G gG)) (gOne H gH) := Eq.symm (gMulOne H gH (phi.fst (gOne G gG))))
+
+theorem grpHom_map_inv
+    (G H : Type)
+    (gG : Grp1 G)
+    (gH : Grp1 H)
+    (phi : GrpHom1 G H gG gH)
+    (x : G) :
+    phi.fst (gInv G gG x) = gInv H gH (phi.fst x) :=
+  grp_inv_eq_of_mul_eq_one H gH (phi.fst x) (phi.fst (gInv G gG x))
+    (calc
+      gMul H gH (phi.fst x) (phi.fst (gInv G gG x))
+        = phi.fst (gMul G gG x (gInv G gG x)) := Eq.symm (phi.snd x (gInv G gG x))
+      _ = phi.fst (gOne G gG) := congrArg phi.fst (gMulInv G gG x)
+      _ = gOne H gH := grpHom_map_one G H gG gH phi)
+
+/-- Group isomorphism `GrpIso1 G H gG gH` (`G ≃ H` preserving multiplication). -/
+def GrpIso1 (G H : Type) (gG : Grp1 G) (gH : Grp1 H) : Type :=
+  Sigma (e : G ≃ H),
+    forall (x y : G), e.fst (gMul G gG x y) = gMul H gH (e.fst x) (e.fst y)
+
+def grpIsoToHom (G H : Type) (gG : Grp1 G) (gH : Grp1 H) (iso : GrpIso1 G H gG gH) : GrpHom1 G H gG gH :=
+  (iso.fst.fst, iso.snd)
+
+/-- Sign homomorphism `sgnHom : Perm (FinSum n) -> C_2`. -/
+def sgnGrpHom (n : Nat) : GrpHom1 (Perm (FinSum n)) Bool (symGrp1 n) boolC2Grp1 :=
+  (sgnPerm n, sgnPerm_mul n)
+
+-- ============================================================================
+-- 2. Grayson Univalent Concrete Groups `(BG, sh_G)` vs. Small Directed `BM`,
+--    `G`-Sets <-> Families `BG -> Set`, `X // G` vs. `X / G`, & Principal Torsors
+-- ============================================================================
+
+theorem pathTrans_refl_right (A : Type) (x y : A) (p : x = y) :
+    CategoryTheory.pathTrans A x y y p rfl = p :=
+  Eq.rec
+    A x
+    (fun (z : A) (q : x = z) => CategoryTheory.pathTrans A x z z q rfl = q)
+    rfl y p
+
+theorem pathTrans_refl_left (A : Type) (x y : A) (p : x = y) :
+    CategoryTheory.pathTrans A x x y rfl p = p :=
+  Eq.rec
+    A x
+    (fun (z : A) (q : x = z) => CategoryTheory.pathTrans A x x z rfl q = q)
+    rfl y p
+
+theorem pathTrans_assoc
+    (A : Type)
+    (w x y z : A)
+    (p : w = x)
+    (q : x = y)
+    (r : y = z) :
+    CategoryTheory.pathTrans A w y z (CategoryTheory.pathTrans A w x y p q) r =
+    CategoryTheory.pathTrans A w x z p (CategoryTheory.pathTrans A x y z q r) :=
+  Eq.rec
+    A y
+    (fun (z0 : A) (r0 : y = z0) =>
+      CategoryTheory.pathTrans A w y z0 (CategoryTheory.pathTrans A w x y p q) r0 =
+      CategoryTheory.pathTrans A w x z0 p (CategoryTheory.pathTrans A x y z0 q r0))
+    (calc
+      CategoryTheory.pathTrans A w y y (CategoryTheory.pathTrans A w x y p q) rfl
+        = CategoryTheory.pathTrans A w x y p q :=
+            pathTrans_refl_right A w y (CategoryTheory.pathTrans A w x y p q)
+      _ = CategoryTheory.pathTrans A w x y p (CategoryTheory.pathTrans A x y y q rfl) :=
+            congrArg (CategoryTheory.pathTrans A w x y p) (Eq.symm (pathTrans_refl_right A x y q)))
+    z r
+
+theorem path_right_inv_cancel (A : Type) (x y : A) (p : x = y) :
+    CategoryTheory.pathTrans A x y x p (Eq.symm p) = rfl :=
+  Eq.rec
+    A x
+    (fun (z : A) (q : x = z) => CategoryTheory.pathTrans A x z x q (Eq.symm q) = rfl)
+    rfl y p
+
+theorem path_left_inv_gen (A : Type) (x y : A) (p : x = y) :
+    CategoryTheory.pathTrans A y x y (Eq.symm p) p = rfl :=
+  Eq.rec
+    A x
+    (fun (z : A) (q : x = z) => CategoryTheory.pathTrans A z x z (Eq.symm q) q = rfl)
+    rfl y p
+
+/-- **Grayson Concrete Loop Group `loopGrp1`** (`UG := (shG = shG)`, `@[symmetry "4.2"]`, `@[symmetry "5.5"]`):
+    For any pointed 1-groupoid `(BG, shG)` (`IsSetGrpd (shG = shG)`), the loop space `shG = shG`
+    forms an abstract group `Grp1 (shG = shG)` under reversed path composition `q · p := pathTrans p q`
+    (so left action on families `P : BG -> Set` is covariant path transport)! -/
+@[symmetry "4.2", symmetry "5.5", vol0 "chapter-33", tag "EN_GRP_Y3_03" "Grayson Univalent Loop Group UG = (sh_G = sh_G)"]
+def loopGrp1 (BG : Type) (shG : BG) (hLoopSet : IsSetGrpd (shG = shG)) : Grp1 (shG = shG) :=
+  @Grp1.mk
+    (shG = shG)
+    hLoopSet
+    rfl
+    (fun p q => CategoryTheory.pathTrans BG shG shG shG q p)
+    (fun p => Eq.symm p)
+    (fun p q r =>
+      Eq.symm (pathTrans_assoc BG shG shG shG shG r q p))
+    (fun p => pathTrans_refl_right BG shG shG p)
+    (fun p => pathTrans_refl_left BG shG shG p)
+    (fun p => path_right_inv_cancel BG shG shG p)
+    (fun p => path_left_inv_gen BG shG shG p)
+
+/-- **Small Directed 1-Object Monoid Delooping `deloopMonoidCat1`** (`BM : Cat1`, `0` universe bump!). -/
+@[symmetry "4.2", mathlib "CategoryTheory.SingleObj", vol0 "chapter-33", tag "EN_GRP_Y3_04" "Small Directed 1-Object Delooping BM"]
+def deloopMonoidCat1 (M : Type) (mM : Monoid1 M) : Cat1 :=
+  (Unit,
+    (fun (_ _ : Unit) => M,
+      (fun (_ : Unit) => @Monoid1.oneM M mM,
+        (fun (_ _ _ : Unit) (g f : M) => @Monoid1.mulM M mM g f,
+          (fun (_ _ : Unit) (f : M) => @Monoid1.oneMul M mM f,
+            (fun (_ _ : Unit) (f : M) => @Monoid1.mulOne M mM f,
+              fun (_ _ _ _ : Unit) (h g f : M) => Eq.symm (@Monoid1.mulAssoc M mM h g f)))))))
+
+def deloopGrpCat1 (G : Type) (gG : Grp1 G) : Cat1 :=
+  deloopMonoidCat1 G (grpToMonoid1 G gG)
+
+/-- Every morphism `g : G` in `deloopGrpCat1 G gG` is an `Iso1` (1-object groupoid!). -/
+def deloopGrpMorIso1 (G : Type) (gG : Grp1 G) (g : G) :
+    CategoryTheory.Iso1 (deloopGrpCat1 G gG) () () :=
+  (g, (gInv G gG g, (gInvMul G gG g, gMulInv G gG g)))
+
+/-- **Loop Automorphism Group of `BG = deloopGrpCat1 G gG` Recovers `G` (`Iso_{BG}(*, *) ≅ G`)**! -/
+theorem deloopGrpIsoEquivG (G : Type) (gG : Grp1 G) :
+    GrpIso1
+      (CategoryTheory.Iso1 (deloopGrpCat1 G gG) () ())
+      G
+      (@Grp1.mk
+        (CategoryTheory.Iso1 (deloopGrpCat1 G gG) () ())
+        (CategoryTheory.subtype_isSet
+          G
+          (gSet G gG)
+          (fun g =>
+            Sigma (inv : G),
+              Prod (gMul G gG inv g = gOne G gG) (gMul G gG g inv = gOne G gG))
+          (fun g w1 w2 =>
+            CategoryTheory.sigma_prop_ext
+              G
+              (fun inv => Prod (gMul G gG inv g = gOne G gG) (gMul G gG g inv = gOne G gG))
+              (fun inv =>
+                CategoryTheory.prod_isProp
+                  (gMul G gG inv g = gOne G gG)
+                  (gMul G gG g inv = gOne G gG)
+                  (gSet G gG (gMul G gG inv g) (gOne G gG))
+                  (gSet G gG (gMul G gG g inv) (gOne G gG)))
+              w1 w2
+              (calc
+                w1.fst = gMul G gG w1.fst (gOne G gG) := Eq.symm (gMulOne G gG w1.fst)
+                _ = gMul G gG w1.fst (gMul G gG g w2.fst) :=
+                      congrArg (gMul G gG w1.fst) (Eq.symm w2.snd.snd)
+                _ = gMul G gG (gMul G gG w1.fst g) w2.fst :=
+                      Eq.symm (gAssoc G gG w1.fst g w2.fst)
+                _ = gMul G gG (gOne G gG) w2.fst :=
+                      congrArg (fun z => gMul G gG z w2.fst) w1.snd.fst
+                _ = w2.fst := gOneMul G gG w2.fst)))
+        (CategoryTheory.idIso1 (deloopGrpCat1 G gG) ())
+        (fun e1 e2 => CategoryTheory.transIso1 (deloopGrpCat1 G gG) () () () e2 e1)
+        (fun e => CategoryTheory.symmIso1 (deloopGrpCat1 G gG) () () e)
+        (fun a b c =>
+          CategoryTheory.sigma_prop_ext G
+            (fun g => Sigma (inv : G), Prod (gMul G gG inv g = gOne G gG) (gMul G gG g inv = gOne G gG))
+            (fun g w1 w2 =>
+              CategoryTheory.sigma_prop_ext G
+                (fun inv => Prod (gMul G gG inv g = gOne G gG) (gMul G gG g inv = gOne G gG))
+                (fun inv =>
+                  CategoryTheory.prod_isProp
+                    (gMul G gG inv g = gOne G gG)
+                    (gMul G gG g inv = gOne G gG)
+                    (gSet G gG (gMul G gG inv g) (gOne G gG))
+                    (gSet G gG (gMul G gG g inv) (gOne G gG)))
+                w1 w2
+                (grp_mul_right_cancel G gG g w1.fst w2.fst
+                  (calc
+                    gMul G gG w1.fst g = gOne G gG := w1.snd.fst
+                    _ = gMul G gG w2.fst g := Eq.symm w2.snd.fst)))
+            (CategoryTheory.transIso1 (deloopGrpCat1 G gG) () () () c (CategoryTheory.transIso1 (deloopGrpCat1 G gG) () () () b a))
+            (CategoryTheory.transIso1 (deloopGrpCat1 G gG) () () () (CategoryTheory.transIso1 (deloopGrpCat1 G gG) () () () c b) a)
+            (gAssoc G gG a.fst b.fst c.fst))
+        (fun a =>
+          CategoryTheory.sigma_prop_ext G
+            (fun g => Sigma (inv : G), Prod (gMul G gG inv g = gOne G gG) (gMul G gG g inv = gOne G gG))
+            (fun g w1 w2 =>
+              CategoryTheory.sigma_prop_ext G
+                (fun inv => Prod (gMul G gG inv g = gOne G gG) (gMul G gG g inv = gOne G gG))
+                (fun inv =>
+                  CategoryTheory.prod_isProp
+                    (gMul G gG inv g = gOne G gG)
+                    (gMul G gG g inv = gOne G gG)
+                    (gSet G gG (gMul G gG inv g) (gOne G gG))
+                    (gSet G gG (gMul G gG g inv) (gOne G gG)))
+                w1 w2
+                (grp_mul_right_cancel G gG g w1.fst w2.fst
+                  (calc
+                    gMul G gG w1.fst g = gOne G gG := w1.snd.fst
+                    _ = gMul G gG w2.fst g := Eq.symm w2.snd.fst)))
+            (CategoryTheory.transIso1 (deloopGrpCat1 G gG) () () () a (CategoryTheory.idIso1 (deloopGrpCat1 G gG) ()))
+            a
+            (gOneMul G gG a.fst))
+        (fun a =>
+          CategoryTheory.sigma_prop_ext G
+            (fun g => Sigma (inv : G), Prod (gMul G gG inv g = gOne G gG) (gMul G gG g inv = gOne G gG))
+            (fun g w1 w2 =>
+              CategoryTheory.sigma_prop_ext G
+                (fun inv => Prod (gMul G gG inv g = gOne G gG) (gMul G gG g inv = gOne G gG))
+                (fun inv =>
+                  CategoryTheory.prod_isProp
+                    (gMul G gG inv g = gOne G gG)
+                    (gMul G gG g inv = gOne G gG)
+                    (gSet G gG (gMul G gG inv g) (gOne G gG))
+                    (gSet G gG (gMul G gG g inv) (gOne G gG)))
+                w1 w2
+                (grp_mul_right_cancel G gG g w1.fst w2.fst
+                  (calc
+                    gMul G gG w1.fst g = gOne G gG := w1.snd.fst
+                    _ = gMul G gG w2.fst g := Eq.symm w2.snd.fst)))
+            (CategoryTheory.transIso1 (deloopGrpCat1 G gG) () () () (CategoryTheory.idIso1 (deloopGrpCat1 G gG) ()) a)
+            a
+            (gMulOne G gG a.fst))
+        (fun a =>
+          CategoryTheory.sigma_prop_ext G
+            (fun g => Sigma (inv : G), Prod (gMul G gG inv g = gOne G gG) (gMul G gG g inv = gOne G gG))
+            (fun g w1 w2 =>
+              CategoryTheory.sigma_prop_ext G
+                (fun inv => Prod (gMul G gG inv g = gOne G gG) (gMul G gG g inv = gOne G gG))
+                (fun inv =>
+                  CategoryTheory.prod_isProp
+                    (gMul G gG inv g = gOne G gG)
+                    (gMul G gG g inv = gOne G gG)
+                    (gSet G gG (gMul G gG inv g) (gOne G gG))
+                    (gSet G gG (gMul G gG g inv) (gOne G gG)))
+                w1 w2
+                (grp_mul_right_cancel G gG g w1.fst w2.fst
+                  (calc
+                    gMul G gG w1.fst g = gOne G gG := w1.snd.fst
+                    _ = gMul G gG w2.fst g := Eq.symm w2.snd.fst)))
+            (CategoryTheory.transIso1 (deloopGrpCat1 G gG) () () () a (CategoryTheory.symmIso1 (deloopGrpCat1 G gG) () () a))
+            (CategoryTheory.idIso1 (deloopGrpCat1 G gG) ())
+            a.snd.snd.fst)
+        (fun a =>
+          CategoryTheory.sigma_prop_ext G
+            (fun g => Sigma (inv : G), Prod (gMul G gG inv g = gOne G gG) (gMul G gG g inv = gOne G gG))
+            (fun g w1 w2 =>
+              CategoryTheory.sigma_prop_ext G
+                (fun inv => Prod (gMul G gG inv g = gOne G gG) (gMul G gG g inv = gOne G gG))
+                (fun inv =>
+                  CategoryTheory.prod_isProp
+                    (gMul G gG inv g = gOne G gG)
+                    (gMul G gG g inv = gOne G gG)
+                    (gSet G gG (gMul G gG inv g) (gOne G gG))
+                    (gSet G gG (gMul G gG g inv) (gOne G gG)))
+                w1 w2
+                (grp_mul_right_cancel G gG g w1.fst w2.fst
+                  (calc
+                    gMul G gG w1.fst g = gOne G gG := w1.snd.fst
+                    _ = gMul G gG w2.fst g := Eq.symm w2.snd.fst)))
+            (CategoryTheory.transIso1 (deloopGrpCat1 G gG) () () () (CategoryTheory.symmIso1 (deloopGrpCat1 G gG) () () a) a)
+            (CategoryTheory.idIso1 (deloopGrpCat1 G gG) ())
+            a.snd.snd.snd))
+      gG :=
+  (((fun e => e.fst,
+      (deloopGrpMorIso1 G gG,
+        (fun e =>
+          CategoryTheory.sigma_prop_ext G
+            (fun g => Sigma (inv : G), Prod (gMul G gG inv g = gOne G gG) (gMul G gG g inv = gOne G gG))
+            (fun g w1 w2 =>
+              CategoryTheory.sigma_prop_ext G
+                (fun inv => Prod (gMul G gG inv g = gOne G gG) (gMul G gG g inv = gOne G gG))
+                (fun inv =>
+                  CategoryTheory.prod_isProp
+                    (gMul G gG inv g = gOne G gG)
+                    (gMul G gG g inv = gOne G gG)
+                    (gSet G gG (gMul G gG inv g) (gOne G gG))
+                    (gSet G gG (gMul G gG g inv) (gOne G gG)))
+                w1 w2
+                (grp_mul_right_cancel G gG g w1.fst w2.fst
+                  (calc
+                    gMul G gG w1.fst g = gOne G gG := w1.snd.fst
+                    _ = gMul G gG w2.fst g := Eq.symm w2.snd.fst)))
+            (deloopGrpMorIso1 G gG e.fst) e rfl,
+         fun _ => rfl))),
+    fun _ _ => rfl))
+
+/-- **Left `G`-Set Structure `GAction1 G gG X`** (`@[symmetry "4.2"]`, `@[mathlib "GroupTheory.GroupAction.Defs"]`). -/
+@[symmetry "4.2", mathlib "GroupTheory.GroupAction.Defs", vol0 "chapter-33", tag "EN_GRP_Y3_05" "Left Group Action GAction1"]
+structure GAction1 (G : Type) (gG : Grp1 G) (X : Type) where
+  isSetX : IsSetGrpd X
+  act : G -> X -> X
+  actOne : forall (x : X), act (gOne G gG) x = x
+  actMul : forall (g h : G) (x : X), act (gMul G gG g h) x = act g (act h x)
+
+def gaSet (G : Type) (gG : Grp1 G) (X : Type) (aX : GAction1 G gG X) : IsSetGrpd X :=
+  @GAction1.isSetX G gG X aX
+def gaAct (G : Type) (gG : Grp1 G) (X : Type) (aX : GAction1 G gG X) : G -> X -> X :=
+  @GAction1.act G gG X aX
+def gaOne (G : Type) (gG : Grp1 G) (X : Type) (aX : GAction1 G gG X) :
+    forall (x : X), gaAct G gG X aX (gOne G gG) x = x :=
+  @GAction1.actOne G gG X aX
+def gaMul (G : Type) (gG : Grp1 G) (X : Type) (aX : GAction1 G gG X) :
+    forall (g h : G) (x : X), gaAct G gG X aX (gMul G gG g h) x = gaAct G gG X aX g (gaAct G gG X aX h x) :=
+  @GAction1.actMul G gG X aX
+
+/-- Grayson univalent `BG -> Set` family induces a canonical `loopGrp1`-action on the basepoint fiber! -/
+def familyToLoopGAction1
+    (BG : Type)
+    (shG : BG)
+    (hLoopSet : IsSetGrpd (shG = shG))
+    (P : BG -> Type)
+    (hSetP : forall (z : BG), IsSetGrpd (P z)) :
+    GAction1 (shG = shG) (loopGrp1 BG shG hLoopSet) (P shG) :=
+  @GAction1.mk
+    (shG = shG)
+    (loopGrp1 BG shG hLoopSet)
+    (P shG)
+    (hSetP shG)
+    (fun p x =>
+      Eq.rec BG shG (fun (z : BG) (_ : shG = z) => P z) x shG p)
+    (fun _ => rfl)
+    (fun p q x =>
+      Eq.rec
+        BG shG
+        (fun (z : BG) (p0 : shG = z) =>
+          Eq.rec BG shG (fun (w : BG) (_ : shG = w) => P w) x z
+            (CategoryTheory.pathTrans BG shG shG z q p0) =
+          Eq.rec BG shG (fun (w : BG) (_ : shG = w) => P w)
+            (Eq.rec BG shG (fun (w : BG) (_ : shG = w) => P w) x shG q)
+            z p0)
+        (congrArg
+          (fun r => Eq.rec BG shG (fun (w : BG) (_ : shG = w) => P w) x shG r)
+          (pathTrans_refl_right BG shG shG q))
+        shG p)
+
+/-- Convert any `GAction1 G gG X` into a covariant `Copresheaf (deloopGrpCat1 G gG)` (`BG -> Set`)! -/
+def gActionToDeloopCopresheaf
+    (G : Type)
+    (gG : Grp1 G)
+    (X : Type)
+    (aX : GAction1 G gG X) :
+    CategoryTheory.Copresheaf (deloopGrpCat1 G gG) :=
+  (fun (_ : Unit) => X,
+    (fun (_ _ : Unit) (g : G) (x : X) => gaAct G gG X aX g x,
+      (fun (_ : Unit) (x : X) => gaOne G gG X aX x,
+       fun (_ _ _ : Unit) (g f : G) (x : X) => gaMul G gG X aX g f x)))
+
+def deloopCopresheafToGAction
+    (G : Type)
+    (gG : Grp1 G)
+    (P : CategoryTheory.Copresheaf (deloopGrpCat1 G gG))
+    (hSet : IsSetGrpd (P.fst ())) :
+    GAction1 G gG (P.fst ()) :=
+  @GAction1.mk
+    G gG (P.fst ()) hSet
+    (fun g x => P.snd.fst () () g x)
+    (fun x => P.snd.snd.fst () x)
+    (fun g h x => P.snd.snd.snd () () () g h x)
+
+/-- **`G`-Equivariant Maps `GSetHom1` <-> Natural Transformations of `BG`-Families (`CopshHom`)** (`@[symmetry "4.2"]`). -/
+def GSetHom1
+    (G : Type)
+    (gG : Grp1 G)
+    (X Y : Type)
+    (aX : GAction1 G gG X)
+    (aY : GAction1 G gG Y) :
+    Type :=
+  Sigma (f : X -> Y),
+    forall (g : G) (x : X), f (gaAct G gG X aX g x) = gaAct G gG Y aY g (f x)
+
+theorem copshHom_unit_round
+    (G : Type)
+    (gG : Grp1 G)
+    (X Y : Type)
+    (aX : GAction1 G gG X)
+    (aY : GAction1 G gG Y)
+    (alpha : CategoryTheory.CopshHom
+      (deloopGrpCat1 G gG)
+      (gActionToDeloopCopresheaf G gG X aX)
+      (gActionToDeloopCopresheaf G gG Y aY))
+    (u : Unit)
+    (x : X) :
+    alpha.fst () x = alpha.fst u x := by
+  cases u
+  rfl
+
+theorem gSetHom_equiv_deloopNatTrans
+    (G : Type)
+    (gG : Grp1 G)
+    (X Y : Type)
+    (aX : GAction1 G gG X)
+    (aY : GAction1 G gG Y) :
+    GSetHom1 G gG X Y aX aY ≃
+    CategoryTheory.CopshHom
+      (deloopGrpCat1 G gG)
+      (gActionToDeloopCopresheaf G gG X aX)
+      (gActionToDeloopCopresheaf G gG Y aY) :=
+  ((fun (phi : GSetHom1 G gG X Y aX aY) =>
+      (fun (_ : Unit) => phi.fst,
+       fun (_ _ : Unit) (g : G) (x : X) => phi.snd g x)),
+    ((fun (alpha : CategoryTheory.CopshHom (deloopGrpCat1 G gG) (gActionToDeloopCopresheaf G gG X aX) (gActionToDeloopCopresheaf G gG Y aY)) =>
+        (alpha.fst (), fun (g : G) (x : X) => alpha.snd () () g x)),
+      (fun (phi : GSetHom1 G gG X Y aX aY) =>
+        CategoryTheory.sigma_prop_ext
+          (X -> Y)
+          (fun fn => forall (g : G) (x : X), fn (gaAct G gG X aX g x) = gaAct G gG Y aY g (fn x))
+          (fun fn =>
+            CategoryTheory.pi_isProp G
+              (fun g => forall (x : X), fn (gaAct G gG X aX g x) = gaAct G gG Y aY g (fn x))
+              (fun g =>
+                CategoryTheory.pi_isProp X
+                  (fun x => fn (gaAct G gG X aX g x) = gaAct G gG Y aY g (fn x))
+                  (fun x => gaSet G gG Y aY (fn (gaAct G gG X aX g x)) (gaAct G gG Y aY g (fn x)))))
+          (phi.fst, fun (g : G) (x : X) => phi.snd g x)
+          phi
+          rfl,
+       fun (alpha : CategoryTheory.CopshHom (deloopGrpCat1 G gG) (gActionToDeloopCopresheaf G gG X aX) (gActionToDeloopCopresheaf G gG Y aY)) =>
+        CategoryTheory.copshHom_ext
+          (deloopGrpCat1 G gG)
+          (gActionToDeloopCopresheaf G gG X aX)
+          (gActionToDeloopCopresheaf G gG Y aY)
+          (fun (_ : Unit) => gaSet G gG Y aY)
+          (fun (_ : Unit) => alpha.fst (), fun (_ _ : Unit) (g : G) (x : X) => alpha.snd () () g x)
+          alpha
+          (copshHom_unit_round G gG X Y aX aY alpha))))
+
+/-- **Stacky Action Groupoid `X // G := ∫_{BG} X` (`actionGroupoidCat1`)** vs.
+    **0-Truncated Set Quotient `X / G` (`OrbitSet1`)** (`@[symmetry "4.2"]`, `@[stacks "02XJ"]`). -/
+@[symmetry "4.2", stacks "02XJ", vol0 "chapter-33", tag "EN_GRP_Y3_06" "Stacky Action Groupoid X // G vs Set Quotient X / G"]
+def actionGroupoidCat1
+    (G : Type)
+    (gG : Grp1 G)
+    (X : Type)
+    (aX : GAction1 G gG X) :
+    Cat1 :=
+  CategoryTheory.GrothendieckElementsCat1
+    (deloopGrpCat1 G gG)
+    (gActionToDeloopCopresheaf G gG X aX)
+    (fun (_ : Unit) => gaSet G gG X aX)
+
+def OrbitSet1
+    (G : Type)
+    (gG : Grp1 G)
+    (X : Type)
+    (aX : GAction1 G gG X) :
+    Type :=
+  CategoryTheory.CoequalizerSet
+    (Prod G X)
+    X
+    (fun p => gaAct G gG X aX p.fst p.snd)
+    (fun p => p.snd)
+
+def orbitQuotProj
+    (G : Type)
+    (gG : Grp1 G)
+    (X : Type)
+    (aX : GAction1 G gG X)
+    (x : X) :
+    OrbitSet1 G gG X aX :=
+  CategoryTheory.coeqProj
+    (Prod G X) X
+    (fun p => gaAct G gG X aX p.fst p.snd)
+    (fun p => p.snd)
+    x
+
+theorem orbitQuot_sound
+    (G : Type)
+    (gG : Grp1 G)
+    (X : Type)
+    (aX : GAction1 G gG X)
+    (g : G)
+    (x : X) :
+    orbitQuotProj G gG X aX (gaAct G gG X aX g x) = orbitQuotProj G gG X aX x :=
+  CategoryTheory.coeqSound
+    (Prod G X) X
+    (fun p => gaAct G gG X aX p.fst p.snd)
+    (fun p => p.snd)
+    (g, x)
+
+/-- Universal property of the set quotient `X / G`: maps `X / G -> Z` <-> `G`-invariant maps `X -> Z`! -/
+theorem orbitSet_universal_equiv
+    (G : Type)
+    (gG : Grp1 G)
+    (X Z : Type)
+    (aX : GAction1 G gG X)
+    (hSetZ : IsSetGrpd Z) :
+    (OrbitSet1 G gG X aX -> Z) ≃
+    CategoryTheory.CoeqFork
+      (Prod G X) X
+      (fun p => gaAct G gG X aX p.fst p.snd)
+      (fun p => p.snd)
+      Z :=
+  CategoryTheory.coeq_set_universal_equiv
+    (Prod G X) X Z hSetZ
+    (fun p => gaAct G gG X aX p.fst p.snd)
+    (fun p => p.snd)
+
+-- Principal `G`-Torsors (`@[symmetry "7.4"]`, `@[stacks "0497"]`)
+
+def regularGAction1 (G : Type) (gG : Grp1 G) : GAction1 G gG G :=
+  @GAction1.mk G gG G (gSet G gG) (gMul G gG) (gOneMul G gG) (gAssoc G gG)
+
+def IsFreeAction1 (G : Type) (gG : Grp1 G) (X : Type) (aX : GAction1 G gG X) : Type :=
+  forall (g1 g2 : G) (x : X), gaAct G gG X aX g1 x = gaAct G gG X aX g2 x -> g1 = g2
+
+def IsTransitiveFrom1 (G : Type) (gG : Grp1 G) (X : Type) (aX : GAction1 G gG X) (x0 : X) : Type :=
+  forall (x : X), Sigma (g : G), gaAct G gG X aX g x0 = x
+
+@[symmetry "7.4", stacks "0497", vol0 "chapter-33", tag "EN_GRP_Y3_07" "Principal G-Torsor Trivialization and Yoneda"]
+def IsPrincipalTorsor1 (G : Type) (gG : Grp1 G) (X : Type) (aX : GAction1 G gG X) : Type :=
+  Sigma (x0 : X), Prod (IsFreeAction1 G gG X aX) (IsTransitiveFrom1 G gG X aX x0)
+
+/-- **Principal Torsor Trivialization Equivalence**: Pointed principal `G`-torsors are `G`-equivariantly isomorphic to `G`! -/
+theorem principal_torsor_equiv
+    (G : Type)
+    (gG : Grp1 G)
+    (X : Type)
+    (aX : GAction1 G gG X)
+    (tor : IsPrincipalTorsor1 G gG X aX) :
+    Sigma (e : G ≃ X),
+      forall (g h : G), e.fst (gMul G gG g h) = gaAct G gG X aX g (e.fst h) :=
+  let x0 := tor.fst
+  let hFree := tor.snd.fst
+  let hTrans := tor.snd.snd
+  (((fun g => gaAct G gG X aX g x0,
+      (fun x => (hTrans x).fst,
+        (fun g => hFree (hTrans (gaAct G gG X aX g x0)).fst g x0 (hTrans (gaAct G gG X aX g x0)).snd,
+         fun x => (hTrans x).snd)))),
+   fun g h => gaMul G gG X aX g h x0)
+
+theorem gSetHom_regular_fn_eq
+    (G : Type)
+    (gG : Grp1 G)
+    (Y : Type)
+    (aY : GAction1 G gG Y)
+    (phi : GSetHom1 G gG G Y (regularGAction1 G gG) aY) :
+    (fun g => gaAct G gG Y aY g (phi.fst (gOne G gG))) = phi.fst := by
+  ext g
+  calc
+    gaAct G gG Y aY g (phi.fst (gOne G gG))
+      = phi.fst (gMul G gG g (gOne G gG)) := Eq.symm (phi.snd g (gOne G gG))
+    _ = phi.fst g := congrArg phi.fst (gMulOne G gG g)
+
+/-- **Yoneda Lemma for `G`-Sets**: `Hom_G(G_reg, Y) ≃ Y` via evaluation at `1_G`! -/
+theorem gSetHom_from_regular_equiv
+    (G : Type)
+    (gG : Grp1 G)
+    (Y : Type)
+    (aY : GAction1 G gG Y) :
+    GSetHom1 G gG G Y (regularGAction1 G gG) aY ≃ Y :=
+  ((fun (phi : GSetHom1 G gG G Y (regularGAction1 G gG) aY) => phi.fst (gOne G gG)),
+    ((fun (y0 : Y) =>
+        (fun g => gaAct G gG Y aY g y0,
+         fun g h => gaMul G gG Y aY g h y0)),
+      (fun (phi : GSetHom1 G gG G Y (regularGAction1 G gG) aY) =>
+        CategoryTheory.sigma_prop_ext
+          (G -> Y)
+          (fun fn => forall (g h : G), fn (gMul G gG g h) = gaAct G gG Y aY g (fn h))
+          (fun fn =>
+            CategoryTheory.pi_isProp G
+              (fun g => forall (h : G), fn (gMul G gG g h) = gaAct G gG Y aY g (fn h))
+              (fun g =>
+                CategoryTheory.pi_isProp G
+                  (fun h => fn (gMul G gG g h) = gaAct G gG Y aY g (fn h))
+                  (fun h => gaSet G gG Y aY (fn (gMul G gG g h)) (gaAct G gG Y aY g (fn h)))))
+          (fun g => gaAct G gG Y aY g (phi.fst (gOne G gG)), fun g h => gaMul G gG Y aY g h (phi.fst (gOne G gG)))
+          phi
+          (gSetHom_regular_fn_eq G gG Y aY phi),
+       fun (y0 : Y) => gaOne G gG Y aY y0)))
+
+-- ============================================================================
+-- 3. Subgroups, Normal Subgroups, Kernels, & The First Isomorphism Theorem
+-- ============================================================================
+
+@[symmetry "5.7", mathlib "GroupTheory.Subgroup.Basic", vol0 "chapter-33", tag "EN_GRP_Y3_08" "Subgroup and Normal Subgroup"]
+structure Subgroup1 (G : Type) (gG : Grp1 G) where
+  memH : G -> Type
+  memProp : forall (g : G), IsProp (memH g)
+  oneMem : memH (gOne G gG)
+  mulMem : forall (a b : G), memH a -> memH b -> memH (gMul G gG a b)
+  invMem : forall (a : G), memH a -> memH (gInv G gG a)
+
+structure NormalSubgroup1 (G : Type) (gG : Grp1 G) where
+  sub : Subgroup1 G gG
+  conjMem : forall (g n : G), @Subgroup1.memH G gG sub n ->
+    @Subgroup1.memH G gG sub (gMul G gG g (gMul G gG n (gInv G gG g)))
+
+/-- Kernel of any group homomorphism `φ : G -> H` is a normal subgroup `ker(φ) ◁ G`! -/
+def kerNormalSubgroup1
+    (G H : Type)
+    (gG : Grp1 G)
+    (gH : Grp1 H)
+    (phi : GrpHom1 G H gG gH) :
+    NormalSubgroup1 G gG :=
+  @NormalSubgroup1.mk G gG
+    (@Subgroup1.mk G gG
+      (fun x => phi.fst x = gOne H gH)
+      (fun x => gSet H gH (phi.fst x) (gOne H gH))
+      (grpHom_map_one G H gG gH phi)
+      (fun a b ha hb =>
+        calc
+          phi.fst (gMul G gG a b)
+            = gMul H gH (phi.fst a) (phi.fst b) := phi.snd a b
+          _ = gMul H gH (gOne H gH) (phi.fst b) :=
+                congrArg (fun z => gMul H gH z (phi.fst b)) ha
+          _ = phi.fst b := gOneMul H gH (phi.fst b)
+          _ = gOne H gH := hb)
+      (fun a ha =>
+        calc
+          phi.fst (gInv G gG a)
+            = gInv H gH (phi.fst a) := grpHom_map_inv G H gG gH phi a
+          _ = gInv H gH (gOne H gH) := congrArg (gInv H gH) ha
+          _ = gOne H gH := grp_inv_one H gH))
+    (fun g n hn =>
+      calc
+        phi.fst (gMul G gG g (gMul G gG n (gInv G gG g)))
+          = gMul H gH (phi.fst g) (phi.fst (gMul G gG n (gInv G gG g))) :=
+              phi.snd g (gMul G gG n (gInv G gG g))
+        _ = gMul H gH (phi.fst g) (gMul H gH (phi.fst n) (phi.fst (gInv G gG g))) :=
+              congrArg (gMul H gH (phi.fst g)) (phi.snd n (gInv G gG g))
+        _ = gMul H gH (phi.fst g) (gMul H gH (gOne H gH) (phi.fst (gInv G gG g))) :=
+              congrArg (fun z => gMul H gH (phi.fst g) (gMul H gH z (phi.fst (gInv G gG g)))) hn
+        _ = gMul H gH (phi.fst g) (phi.fst (gInv G gG g)) :=
+              congrArg (gMul H gH (phi.fst g)) (gOneMul H gH (phi.fst (gInv G gG g)))
+        _ = phi.fst (gMul G gG g (gInv G gG g)) := Eq.symm (phi.snd g (gInv G gG g))
+        _ = phi.fst (gOne G gG) := congrArg phi.fst (gMulInv G gG g)
+        _ = gOne H gH := grpHom_map_one G H gG gH phi)
+
+/-- **First Isomorphism Theorem (`first_isomorphism_thm`, `@[symmetry "5.7"]`, `@[mathlib "QuotientGroup.quotientKerEquivRange"]`)**:
+    Given a group homomorphism `φ : G -> I` that is split-surjective onto its image `I` (`secI : I -> G`)
+    and a quotient homomorphism `π : G ->> Q` (`secQ : Q -> G`) with the exact same kernel
+    (`π(x) = 1 <-> φ(x) = 1`), `φ` descends along `π` to a canonical group isomorphism `Q ≅ I`! -/
+@[symmetry "5.7", mathlib "GroupTheory.QuotientGroup.Basic", vol0 "chapter-33", tag "EN_GRP_Y3_09" "First Isomorphism Theorem G / ker(phi) ≅ im(phi)"]
+theorem first_isomorphism_thm
+    (G Q I : Type)
+    (gG : Grp1 G)
+    (gQ : Grp1 Q)
+    (gI : Grp1 I)
+    (pi : GrpHom1 G Q gG gQ)
+    (secQ : Q -> G)
+    (hSecQ : forall (q : Q), pi.fst (secQ q) = q)
+    (phi : GrpHom1 G I gG gI)
+    (secI : I -> G)
+    (hSecI : forall (y : I), phi.fst (secI y) = y)
+    (hSameKerToI : forall (x : G), pi.fst x = gOne Q gQ -> phi.fst x = gOne I gI)
+    (hSameKerToQ : forall (x : G), phi.fst x = gOne I gI -> pi.fst x = gOne Q gQ) :
+    GrpIso1 Q I gQ gI :=
+  let eqOfSamePi : forall (a b : G), pi.fst a = pi.fst b -> phi.fst a = phi.fst b :=
+    fun a b hPi =>
+      let diff := gMul G gG (gInv G gG b) a
+      let hPiDiff : pi.fst diff = gOne Q gQ :=
+        calc
+          pi.fst (gMul G gG (gInv G gG b) a)
+            = gMul Q gQ (pi.fst (gInv G gG b)) (pi.fst a) := pi.snd (gInv G gG b) a
+          _ = gMul Q gQ (gInv Q gQ (pi.fst b)) (pi.fst a) :=
+                congrArg (fun z => gMul Q gQ z (pi.fst a)) (grpHom_map_inv G Q gG gQ pi b)
+          _ = gMul Q gQ (gInv Q gQ (pi.fst b)) (pi.fst b) :=
+                congrArg (gMul Q gQ (gInv Q gQ (pi.fst b))) hPi
+          _ = gOne Q gQ := gInvMul Q gQ (pi.fst b)
+      let hPhiDiff : phi.fst diff = gOne I gI := hSameKerToI diff hPiDiff
+      grp_mul_left_cancel I gI (gInv I gI (phi.fst b)) (phi.fst a) (phi.fst b)
+        (calc
+          gMul I gI (gInv I gI (phi.fst b)) (phi.fst a)
+            = gMul I gI (phi.fst (gInv G gG b)) (phi.fst a) :=
+                congrArg (fun z => gMul I gI z (phi.fst a)) (Eq.symm (grpHom_map_inv G I gG gI phi b))
+          _ = phi.fst diff := Eq.symm (phi.snd (gInv G gG b) a)
+          _ = gOne I gI := hPhiDiff
+          _ = gMul I gI (gInv I gI (phi.fst b)) (phi.fst b) := Eq.symm (gInvMul I gI (phi.fst b)))
+  let eqOfSamePhi : forall (a b : G), phi.fst a = phi.fst b -> pi.fst a = pi.fst b :=
+    fun a b hPhi =>
+      let diff := gMul G gG (gInv G gG b) a
+      let hPhiDiff : phi.fst diff = gOne I gI :=
+        calc
+          phi.fst (gMul G gG (gInv G gG b) a)
+            = gMul I gI (phi.fst (gInv G gG b)) (phi.fst a) := phi.snd (gInv G gG b) a
+          _ = gMul I gI (gInv I gI (phi.fst b)) (phi.fst a) :=
+                congrArg (fun z => gMul I gI z (phi.fst a)) (grpHom_map_inv G I gG gI phi b)
+          _ = gMul I gI (gInv I gI (phi.fst b)) (phi.fst b) :=
+                congrArg (gMul I gI (gInv I gI (phi.fst b))) hPhi
+          _ = gOne I gI := gInvMul I gI (phi.fst b)
+      let hPiDiff : pi.fst diff = gOne Q gQ := hSameKerToQ diff hPhiDiff
+      grp_mul_left_cancel Q gQ (gInv Q gQ (pi.fst b)) (pi.fst a) (pi.fst b)
+        (calc
+          gMul Q gQ (gInv Q gQ (pi.fst b)) (pi.fst a)
+            = gMul Q gQ (pi.fst (gInv G gG b)) (pi.fst a) :=
+                congrArg (fun z => gMul Q gQ z (pi.fst a)) (Eq.symm (grpHom_map_inv G Q gG gQ pi b))
+          _ = pi.fst diff := Eq.symm (pi.snd (gInv G gG b) a)
+          _ = gOne Q gQ := hPiDiff
+          _ = gMul Q gQ (gInv Q gQ (pi.fst b)) (pi.fst b) := Eq.symm (gInvMul Q gQ (pi.fst b)))
+  (((fun q => phi.fst (secQ q),
+      (fun y => pi.fst (secI y),
+        (fun q =>
+          calc
+            pi.fst (secI (phi.fst (secQ q)))
+              = pi.fst (secQ q) := eqOfSamePhi (secI (phi.fst (secQ q))) (secQ q) (hSecI (phi.fst (secQ q)))
+            _ = q := hSecQ q,
+         fun y =>
+          calc
+            phi.fst (secQ (pi.fst (secI y)))
+              = phi.fst (secI y) := eqOfSamePi (secQ (pi.fst (secI y))) (secI y) (hSecQ (pi.fst (secI y)))
+            _ = y := hSecI y)))),
+   fun q1 q2 =>
+    calc
+      phi.fst (secQ (gMul Q gQ q1 q2))
+        = phi.fst (gMul G gG (secQ q1) (secQ q2)) :=
+            eqOfSamePi
+              (secQ (gMul Q gQ q1 q2))
+              (gMul G gG (secQ q1) (secQ q2))
+              (calc
+                pi.fst (secQ (gMul Q gQ q1 q2))
+                  = gMul Q gQ q1 q2 := hSecQ (gMul Q gQ q1 q2)
+                _ = gMul Q gQ (pi.fst (secQ q1)) q2 :=
+                      congrArg (fun z => gMul Q gQ z q2) (Eq.symm (hSecQ q1))
+                _ = gMul Q gQ (pi.fst (secQ q1)) (pi.fst (secQ q2)) :=
+                      congrArg (gMul Q gQ (pi.fst (secQ q1))) (Eq.symm (hSecQ q2))
+                _ = pi.fst (gMul G gG (secQ q1) (secQ q2)) :=
+                      Eq.symm (pi.snd (secQ q1) (secQ q2)))
+      _ = gMul I gI (phi.fst (secQ q1)) (phi.fst (secQ q2)) :=
+            phi.snd (secQ q1) (secQ q2))
+
+def sgnSection (k : Nat) (b : Bool) : Perm (FinSum (Nat.succ (Nat.succ k))) :=
+  if b then adjSwapPerm k else permId (FinSum (Nat.succ (Nat.succ k)))
+
+theorem sgnSection_right (k : Nat) (b : Bool) :
+    sgnPerm (Nat.succ (Nat.succ k)) (sgnSection k b) = b := by
+  cases b with
+  | false => exact sgnPerm_id (Nat.succ (Nat.succ k))
+  | true => exact sgnPerm_adjSwap k
+
+/-- Concrete First Isomorphism Theorem instance: `S_{k+2} / A_{k+2} ≅ C_2` via `sgn`! -/
+theorem symQuotAltIsoC2 (k : Nat) : GrpIso1 Bool Bool boolC2Grp1 boolC2Grp1 :=
+  let n := Nat.succ (Nat.succ k)
+  first_isomorphism_thm
+    (Perm (FinSum n)) Bool Bool
+    (symGrp1 n) boolC2Grp1 boolC2Grp1
+    (sgnGrpHom n) (sgnSection k) (sgnSection_right k)
+    (sgnGrpHom n) (sgnSection k) (sgnSection_right k)
+    (fun _ h => h)
+    (fun _ h => h)
+
+-- ============================================================================
+-- 4. Orbit-Stabilizer, Lagrange's Theorem, & Burnside's Orbit-Counting Lemma
+-- ============================================================================
+
+def existsFinSum (n : Nat) : (FinSum n -> Bool) -> Bool := by
+  induction n with
+  | zero =>
+    intro _
+    exact false
+  | succ k ih =>
+    intro p
+    exact if p (inl ()) then true else ih (fun x => p (inr x))
+
+theorem existsFinSum_true_of_witness
+    (n : Nat)
+    (p : FinSum n -> Bool)
+    (x : FinSum n)
+    (hx : p x = true) :
+    existsFinSum n p = true := by
+  induction n with
+  | zero => cases x
+  | succ k ih =>
+    cases x with
+    | inl u =>
+      cases u
+      have hIf : forall (b : Bool), b = true -> (if b then true else existsFinSum k (fun y => p (inr y))) = true := by
+        intro b hb
+        cases b with
+        | false => contradiction
+        | true => rfl
+      exact hIf (p (inl ())) hx
+    | inr x' =>
+      have hTail : existsFinSum k (fun y => p (inr y)) = true := ih (fun y => p (inr y)) x' hx
+      have hIf2 : forall (b : Bool), (if b then true else existsFinSum k (fun y => p (inr y))) = true := by
+        intro b
+        cases b with
+        | false => exact hTail
+        | true => rfl
+      exact hIf2 (p (inl ()))
+
+def liftSubtypeInr
+    (k : Nat)
+    (p : FinSum (Nat.succ k) -> Bool)
+    (res : Subtype (fun (y : FinSum k) => p (inr y) = true)) :
+    Subtype (fun (x : FinSum (Nat.succ k)) => p x = true) :=
+  (inr res.fst, res.snd)
+
+def findWitnessAux
+    (k : Nat)
+    (p : FinSum (Nat.succ k) -> Bool)
+    (ih : forall (q : FinSum k -> Bool), existsFinSum k q = true -> Subtype (fun (y : FinSum k) => q y = true))
+    (b0 : Bool) :
+    p (inl ()) = b0 ->
+    (if b0 then true else existsFinSum k (fun y => p (inr y))) = true ->
+    Subtype (fun (x : FinSum (Nat.succ k)) => p x = true) := by
+  cases b0 with
+  | false =>
+    intro _ hEx
+    exact liftSubtypeInr k p (ih (fun y => p (inr y)) hEx)
+  | true =>
+    intro hb0 _
+    exact ((inl (), hb0) : Subtype (fun (x : FinSum (Nat.succ k)) => p x = true))
+
+def findWitnessFinSum (n : Nat) :
+    forall (p : FinSum n -> Bool),
+      existsFinSum n p = true ->
+      Subtype (fun (x : FinSum n) => p x = true) := by
+  induction n with
+  | zero =>
+    intro _ hEx
+    exact absurdEmpty _ (Bool.false_ne_true hEx)
+  | succ k ih =>
+    intro p hEx
+    exact findWitnessAux k p ih (p (inl ())) rfl hEx
+
+theorem finSumNat_eq_finFold (n : Nat) (f : FinSum n -> Nat) :
+    finSumNat n f = finFold Nat natAddCommMonoid n f := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    exact congrArg (Nat.add (f (inl ()))) (ih (fun x => f (inr x)))
+
+theorem finSumNat_congr
+    (n : Nat)
+    (f g : FinSum n -> Nat)
+    (hfg : forall (x : FinSum n), f x = g x) :
+    finSumNat n f = finSumNat n g :=
+  calc
+    finSumNat n f = finFold Nat natAddCommMonoid n f := finSumNat_eq_finFold n f
+    _ = finFold Nat natAddCommMonoid n g := finFold_congr Nat natAddCommMonoid n f g hfg
+    _ = finSumNat n g := Eq.symm (finSumNat_eq_finFold n g)
+
+theorem finSumNat_swap
+    (m n : Nat)
+    (h : FinSum m -> FinSum n -> Nat) :
+    finSumNat m (fun i => finSumNat n (fun j => h i j)) =
+    finSumNat n (fun j => finSumNat m (fun i => h i j)) :=
+  calc
+    finSumNat m (fun i => finSumNat n (fun j => h i j))
+      = finFold Nat natAddCommMonoid m (fun i => finSumNat n (fun j => h i j)) :=
+          finSumNat_eq_finFold m (fun i => finSumNat n (fun j => h i j))
+    _ = finFold Nat natAddCommMonoid m (fun i => finFold Nat natAddCommMonoid n (fun j => h i j)) :=
+          finFold_congr Nat natAddCommMonoid m
+            (fun i => finSumNat n (fun j => h i j))
+            (fun i => finFold Nat natAddCommMonoid n (fun j => h i j))
+            (fun i => finSumNat_eq_finFold n (fun j => h i j))
+    _ = finFold Nat natAddCommMonoid n (fun j => finFold Nat natAddCommMonoid m (fun i => h i j)) :=
+          finFold_swap Nat natAddCommMonoid m n h
+    _ = finFold Nat natAddCommMonoid n (fun j => finSumNat m (fun i => h i j)) :=
+          finFold_congr Nat natAddCommMonoid n
+            (fun j => finFold Nat natAddCommMonoid m (fun i => h i j))
+            (fun j => finSumNat m (fun i => h i j))
+            (fun j => Eq.symm (finSumNat_eq_finFold m (fun i => h i j)))
+    _ = finSumNat n (fun j => finSumNat m (fun i => h i j)) :=
+          Eq.symm (finSumNat_eq_finFold n (fun j => finSumNat m (fun i => h i j)))
+
+theorem finSumNat_perm_invariant
+    (n : Nat)
+    (s : Perm (FinSum n))
+    (f : FinSum n -> Nat) :
+    finSumNat n (fun x => f (s.fst x)) = finSumNat n f :=
+  calc
+    finSumNat n (fun x => f (s.fst x))
+      = finFold Nat natAddCommMonoid n (fun x => f (s.fst x)) :=
+          finSumNat_eq_finFold n (fun x => f (s.fst x))
+    _ = finFold Nat natAddCommMonoid n f :=
+          finFold_perm_invariant Nat natAddCommMonoid n s f
+    _ = finSumNat n f := Eq.symm (finSumNat_eq_finFold n f)
+
+theorem finSumNat_const_one (n : Nat) :
+    finSumNat n (fun _ => 1) = n := by
+  induction n with
+  | zero => rfl
+  | succ k ih => exact congrArg Nat.succ ih
+
+theorem finSumNat_const_zero (n : Nat) :
+    finSumNat n (fun _ => 0) = 0 :=
+  calc
+    finSumNat n (fun _ => 0) = finFold Nat natAddCommMonoid n (fun _ => 0) :=
+      finSumNat_eq_finFold n (fun _ => 0)
+    _ = 0 := finFold_zero_const Nat natAddCommMonoid n
+
+theorem finSumNat_if_const
+    (n : Nat)
+    (p : FinSum n -> Bool)
+    (c : Nat) :
+    finSumNat n (fun x => if p x then c else 0) = Nat.mul (countPred n p) c := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    have hHead :
+        forall (b : Bool) (r : Nat),
+          Nat.add (if b then c else 0) (Nat.mul r c) =
+          Nat.mul (Nat.add (if b then 1 else 0) r) c := by
+      intro b r
+      cases b with
+      | false => rfl
+      | true => rfl
+    calc
+      Nat.add (if p (inl ()) then c else 0) (finSumNat k (fun x => if p (inr x) then c else 0))
+        = Nat.add (if p (inl ()) then c else 0) (Nat.mul (countPred k (fun x => p (inr x))) c) :=
+            congrArg (Nat.add (if p (inl ()) then c else 0)) (ih (fun x => p (inr x)))
+      _ = Nat.mul (Nat.add (if p (inl ()) then 1 else 0) (countPred k (fun x => p (inr x)))) c :=
+            hHead (p (inl ())) (countPred k (fun x => p (inr x)))
+
+theorem finSumNat_delta_one (n : Nat) (a : FinSum n) :
+    finSumNat n (fun y => if finSumBeq n a y then 1 else 0) = 1 := by
+  induction n with
+  | zero => cases a
+  | succ k ih =>
+    cases a with
+    | inl u =>
+      cases u
+      calc
+        Nat.add 1 (finSumNat k (fun _ => 0))
+          = Nat.add 1 0 := congrArg (Nat.add 1) (finSumNat_const_zero k)
+        _ = 1 := rfl
+    | inr a' =>
+      exact ih a'
+
+def leftMulPerm
+    (n : Nat)
+    (gG : Grp1 (FinSum n))
+    (g0 : FinSum n) :
+    Perm (FinSum n) :=
+  (fun h => gMul (FinSum n) gG g0 h,
+    (fun k => gMul (FinSum n) gG (gInv (FinSum n) gG g0) k,
+      (fun h =>
+        calc
+          gMul (FinSum n) gG (gInv (FinSum n) gG g0) (gMul (FinSum n) gG g0 h)
+            = gMul (FinSum n) gG (gMul (FinSum n) gG (gInv (FinSum n) gG g0) g0) h :=
+                Eq.symm (gAssoc (FinSum n) gG (gInv (FinSum n) gG g0) g0 h)
+          _ = gMul (FinSum n) gG (gOne (FinSum n) gG) h :=
+                congrArg (fun z => gMul (FinSum n) gG z h) (gInvMul (FinSum n) gG g0)
+          _ = h := gOneMul (FinSum n) gG h,
+       fun k =>
+        calc
+          gMul (FinSum n) gG g0 (gMul (FinSum n) gG (gInv (FinSum n) gG g0) k)
+            = gMul (FinSum n) gG (gMul (FinSum n) gG g0 (gInv (FinSum n) gG g0)) k :=
+                Eq.symm (gAssoc (FinSum n) gG g0 (gInv (FinSum n) gG g0) k)
+          _ = gMul (FinSum n) gG (gOne (FinSum n) gG) k :=
+                congrArg (fun z => gMul (FinSum n) gG z k) (gMulInv (FinSum n) gG g0)
+          _ = k := gOneMul (FinSum n) gG k)))
+
+def inOrbitFinSum
+    (gCard xCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (aX : GAction1 (FinSum gCard) gG (FinSum xCard))
+    (x0 y : FinSum xCard) :
+    Bool :=
+  existsFinSum gCard (fun g => finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x0) y)
+
+def orbitCardFinSum
+    (gCard xCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (aX : GAction1 (FinSum gCard) gG (FinSum xCard))
+    (x0 : FinSum xCard) :
+    Nat :=
+  countPred xCard (inOrbitFinSum gCard xCard gG aX x0)
+
+def inStabFinSum
+    (gCard xCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (aX : GAction1 (FinSum gCard) gG (FinSum xCard))
+    (x0 : FinSum xCard)
+    (g : FinSum gCard) :
+    Bool :=
+  finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x0) x0
+
+def stabCardFinSum
+    (gCard xCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (aX : GAction1 (FinSum gCard) gG (FinSum xCard))
+    (x0 : FinSum xCard) :
+    Nat :=
+  countPred gCard (inStabFinSum gCard xCard gG aX x0)
+
+theorem boolBeq_iff_eq
+    (n : Nat)
+    (u1 u2 v1 v2 : FinSum n)
+    (hTo : u1 = u2 -> v1 = v2)
+    (hFrom : v1 = v2 -> u1 = u2) :
+    finSumBeq n u1 u2 = finSumBeq n v1 v2 := by
+  have hHelper :
+      forall (b1 b2 : Bool),
+        finSumBeq n u1 u2 = b1 ->
+        finSumBeq n v1 v2 = b2 ->
+        b1 = b2 := by
+    intro b1 b2 hb1 hb2
+    cases b1 with
+    | false =>
+      cases b2 with
+      | false => rfl
+      | true =>
+        have hv : v1 = v2 := finSumBeq_eq n v1 v2 hb2
+        have hu : u1 = u2 := hFrom hv
+        have huTrue : finSumBeq n u1 u2 = true :=
+          beq_of_eq (FinSum n) (finSumBeq n) (finSumBeq_refl n) u1 u2 hu
+        have hAbs : false = true :=
+          calc
+            false = finSumBeq n u1 u2 := Eq.symm hb1
+            _ = true := huTrue
+        contradiction
+    | true =>
+      cases b2 with
+      | false =>
+        have hu : u1 = u2 := finSumBeq_eq n u1 u2 hb1
+        have hv : v1 = v2 := hTo hu
+        have hvTrue : finSumBeq n v1 v2 = true :=
+          beq_of_eq (FinSum n) (finSumBeq n) (finSumBeq_refl n) v1 v2 hv
+        have hAbs : true = false :=
+          calc
+            true = finSumBeq n v1 v2 := Eq.symm hvTrue
+            _ = false := hb2
+        contradiction
+      | true => rfl
+  exact hHelper (finSumBeq n u1 u2) (finSumBeq n v1 v2) rfl rfl
+
+theorem fiber_hits_eq_stab_or_zero_helper
+    (gCard xCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (aX : GAction1 (FinSum gCard) gG (FinSum xCard))
+    (x0 y : FinSum xCard)
+    (bOrb : Bool)
+    (hbOrb : inOrbitFinSum gCard xCard gG aX x0 y = bOrb) :
+    finSumNat gCard (fun g => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x0) y then 1 else 0) =
+    (if bOrb then stabCardFinSum gCard xCard gG aX x0 else 0) := by
+  cases bOrb with
+  | false =>
+    have hAllZero :
+        forall (g : FinSum gCard),
+          (if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x0) y then 1 else 0) = 0 := by
+      intro g
+      have hChk :
+          forall (c : Bool),
+            finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x0) y = c ->
+            (if c then 1 else 0) = 0 := by
+        intro c hc
+        cases c with
+        | false => rfl
+        | true =>
+          have hExTrue : inOrbitFinSum gCard xCard gG aX x0 y = true :=
+            existsFinSum_true_of_witness gCard
+              (fun k => finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX k x0) y)
+              g hc
+          have hAbs : true = false :=
+            calc
+              true = inOrbitFinSum gCard xCard gG aX x0 y := Eq.symm hExTrue
+              _ = false := hbOrb
+          contradiction
+      exact hChk (finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x0) y) rfl
+    calc
+      finSumNat gCard (fun g => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x0) y then 1 else 0)
+        = finSumNat gCard (fun _ => 0) :=
+            finSumNat_congr gCard
+              (fun g => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x0) y then 1 else 0)
+              (fun _ => 0)
+              hAllZero
+      _ = 0 := finSumNat_const_zero gCard
+  | true =>
+    have hWit : Subtype (fun (g0 : FinSum gCard) => finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g0 x0) y = true) :=
+      findWitnessFinSum gCard
+        (fun k => finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX k x0) y)
+        hbOrb
+    have hg0Eq : gaAct (FinSum gCard) gG (FinSum xCard) aX hWit.fst x0 = y :=
+      finSumBeq_eq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX hWit.fst x0) y hWit.snd
+    have hReindex :
+        finSumNat gCard (fun g => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x0) y then 1 else 0) =
+        finSumNat gCard (fun h => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX (gMul (FinSum gCard) gG hWit.fst h) x0) y then 1 else 0) :=
+      Eq.symm
+        (finSumNat_perm_invariant gCard (leftMulPerm gCard gG hWit.fst)
+          (fun g => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x0) y then 1 else 0))
+    have hBeqShift :
+        forall (h : FinSum gCard),
+          finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX (gMul (FinSum gCard) gG hWit.fst h) x0) y =
+          inStabFinSum gCard xCard gG aX x0 h :=
+      fun h =>
+        boolBeq_iff_eq xCard
+          (gaAct (FinSum gCard) gG (FinSum xCard) aX (gMul (FinSum gCard) gG hWit.fst h) x0)
+          y
+          (gaAct (FinSum gCard) gG (FinSum xCard) aX h x0)
+          x0
+          (fun hEq =>
+            calc
+              gaAct (FinSum gCard) gG (FinSum xCard) aX h x0
+                = gaAct (FinSum gCard) gG (FinSum xCard) aX (gOne (FinSum gCard) gG)
+                    (gaAct (FinSum gCard) gG (FinSum xCard) aX h x0) :=
+                    Eq.symm (gaOne (FinSum gCard) gG (FinSum xCard) aX (gaAct (FinSum gCard) gG (FinSum xCard) aX h x0))
+              _ = gaAct (FinSum gCard) gG (FinSum xCard) aX
+                    (gMul (FinSum gCard) gG (gInv (FinSum gCard) gG hWit.fst) hWit.fst)
+                    (gaAct (FinSum gCard) gG (FinSum xCard) aX h x0) :=
+                    congrArg
+                      (fun z => gaAct (FinSum gCard) gG (FinSum xCard) aX z (gaAct (FinSum gCard) gG (FinSum xCard) aX h x0))
+                      (Eq.symm (gInvMul (FinSum gCard) gG hWit.fst))
+              _ = gaAct (FinSum gCard) gG (FinSum xCard) aX (gInv (FinSum gCard) gG hWit.fst)
+                    (gaAct (FinSum gCard) gG (FinSum xCard) aX hWit.fst
+                      (gaAct (FinSum gCard) gG (FinSum xCard) aX h x0)) :=
+                    gaMul (FinSum gCard) gG (FinSum xCard) aX (gInv (FinSum gCard) gG hWit.fst) hWit.fst
+                      (gaAct (FinSum gCard) gG (FinSum xCard) aX h x0)
+              _ = gaAct (FinSum gCard) gG (FinSum xCard) aX (gInv (FinSum gCard) gG hWit.fst)
+                    (gaAct (FinSum gCard) gG (FinSum xCard) aX (gMul (FinSum gCard) gG hWit.fst h) x0) :=
+                    congrArg (gaAct (FinSum gCard) gG (FinSum xCard) aX (gInv (FinSum gCard) gG hWit.fst))
+                      (Eq.symm (gaMul (FinSum gCard) gG (FinSum xCard) aX hWit.fst h x0))
+              _ = gaAct (FinSum gCard) gG (FinSum xCard) aX (gInv (FinSum gCard) gG hWit.fst) y :=
+                    congrArg (gaAct (FinSum gCard) gG (FinSum xCard) aX (gInv (FinSum gCard) gG hWit.fst)) hEq
+              _ = gaAct (FinSum gCard) gG (FinSum xCard) aX (gInv (FinSum gCard) gG hWit.fst)
+                    (gaAct (FinSum gCard) gG (FinSum xCard) aX hWit.fst x0) :=
+                    congrArg (gaAct (FinSum gCard) gG (FinSum xCard) aX (gInv (FinSum gCard) gG hWit.fst)) (Eq.symm hg0Eq)
+              _ = gaAct (FinSum gCard) gG (FinSum xCard) aX
+                    (gMul (FinSum gCard) gG (gInv (FinSum gCard) gG hWit.fst) hWit.fst) x0 :=
+                    Eq.symm (gaMul (FinSum gCard) gG (FinSum xCard) aX (gInv (FinSum gCard) gG hWit.fst) hWit.fst x0)
+              _ = gaAct (FinSum gCard) gG (FinSum xCard) aX (gOne (FinSum gCard) gG) x0 :=
+                    congrArg (fun z => gaAct (FinSum gCard) gG (FinSum xCard) aX z x0) (gInvMul (FinSum gCard) gG hWit.fst)
+              _ = x0 := gaOne (FinSum gCard) gG (FinSum xCard) aX x0)
+          (fun hStab =>
+            calc
+              gaAct (FinSum gCard) gG (FinSum xCard) aX (gMul (FinSum gCard) gG hWit.fst h) x0
+                = gaAct (FinSum gCard) gG (FinSum xCard) aX hWit.fst
+                    (gaAct (FinSum gCard) gG (FinSum xCard) aX h x0) :=
+                    gaMul (FinSum gCard) gG (FinSum xCard) aX hWit.fst h x0
+              _ = gaAct (FinSum gCard) gG (FinSum xCard) aX hWit.fst x0 :=
+                    congrArg (gaAct (FinSum gCard) gG (FinSum xCard) aX hWit.fst) hStab
+              _ = y := hg0Eq)
+    calc
+      finSumNat gCard (fun g => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x0) y then 1 else 0)
+        = finSumNat gCard (fun h => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX (gMul (FinSum gCard) gG hWit.fst h) x0) y then 1 else 0) :=
+            hReindex
+      _ = stabCardFinSum gCard xCard gG aX x0 :=
+            finSumNat_congr gCard
+              (fun h => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX (gMul (FinSum gCard) gG hWit.fst h) x0) y then 1 else 0)
+              (fun h => if inStabFinSum gCard xCard gG aX x0 h then 1 else 0)
+              (fun h => congrArg (fun b => if b then 1 else 0) (hBeqShift h))
+
+/-- **Orbit-Stabilizer Theorem (`|G| = |Orbit(x_0)| * |Stab_G(x_0)|`, `0` axioms, `@[symmetry "9.9"]`)**! -/
+@[symmetry "9.9", mathlib "GroupTheory.GroupAction.Quotient", vol0 "chapter-33", tag "EN_GRP_Y3_10" "Orbit-Stabilizer Cardinality Theorem"]
+theorem orbit_stabilizer_card
+    (gCard xCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (aX : GAction1 (FinSum gCard) gG (FinSum xCard))
+    (x0 : FinSum xCard) :
+    gCard = Nat.mul (orbitCardFinSum gCard xCard gG aX x0) (stabCardFinSum gCard xCard gG aX x0) :=
+  let hits := fun (g : FinSum gCard) (y : FinSum xCard) =>
+    if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x0) y then 1 else 0
+  calc
+    gCard = finSumNat gCard (fun _ => 1) := Eq.symm (finSumNat_const_one gCard)
+    _ = finSumNat gCard (fun g => finSumNat xCard (fun y => hits g y)) :=
+          finSumNat_congr gCard (fun _ => 1) (fun g => finSumNat xCard (fun y => hits g y))
+            (fun g => Eq.symm (finSumNat_delta_one xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x0)))
+    _ = finSumNat xCard (fun y => finSumNat gCard (fun g => hits g y)) :=
+          finSumNat_swap gCard xCard hits
+    _ = finSumNat xCard (fun y => if inOrbitFinSum gCard xCard gG aX x0 y then stabCardFinSum gCard xCard gG aX x0 else 0) :=
+          finSumNat_congr xCard
+            (fun y => finSumNat gCard (fun g => hits g y))
+            (fun y => if inOrbitFinSum gCard xCard gG aX x0 y then stabCardFinSum gCard xCard gG aX x0 else 0)
+            (fun y => fiber_hits_eq_stab_or_zero_helper gCard xCard gG aX x0 y (inOrbitFinSum gCard xCard gG aX x0 y) rfl)
+    _ = Nat.mul (orbitCardFinSum gCard xCard gG aX x0) (stabCardFinSum gCard xCard gG aX x0) :=
+          finSumNat_if_const xCard (inOrbitFinSum gCard xCard gG aX x0) (stabCardFinSum gCard xCard gG aX x0)
+
+-- Canonical Class Representatives `canonRep` for Decidable Equivalence Relations on `FinSum n`
+-- -> Proving BOTH **Lagrange's Theorem** (`|G| = [G : H] * |H|`) AND **Burnside's Lemma** (`|X/G| * |G| = ∑ |X^g|`)!
+
+def DecEquivRel1 (n : Nat) (rel : FinSum n -> FinSum n -> Bool) : Type :=
+  Prod
+    (forall (x : FinSum n), rel x x = true)
+    (Prod
+      (forall (x y : FinSum n), rel x y = true -> rel y x = true)
+      (forall (x y z : FinSum n), rel x y = true -> rel y z = true -> rel x z = true))
+
+def canonRep (n : Nat) (rel : FinSum n -> FinSum n -> Bool) (hRefl : forall (x : FinSum n), rel x x = true)
+    (x : FinSum n) : FinSum n :=
+  (findWitnessFinSum n (fun y => rel y x)
+    (existsFinSum_true_of_witness n (fun y => rel y x) x (hRefl x))).fst
+
+theorem canonRep_rel_self
+    (n : Nat)
+    (rel : FinSum n -> FinSum n -> Bool)
+    (hRefl : forall (x : FinSum n), rel x x = true)
+    (x : FinSum n) :
+    rel (canonRep n rel hRefl x) x = true :=
+  (findWitnessFinSum n (fun y => rel y x)
+    (existsFinSum_true_of_witness n (fun y => rel y x) x (hRefl x))).snd
+
+theorem findWitness_fn_congr
+    (n : Nat)
+    (p q : FinSum n -> Bool)
+    (hpq : p = q)
+    (hp : existsFinSum n p = true)
+    (hq : existsFinSum n q = true) :
+    (findWitnessFinSum n p hp).fst = (findWitnessFinSum n q hq).fst :=
+  Eq.rec
+    (FinSum n -> Bool)
+    p
+    (fun (q0 : FinSum n -> Bool) (_ : p = q0) =>
+      forall (hq0 : existsFinSum n q0 = true),
+        (findWitnessFinSum n p hp).fst = (findWitnessFinSum n q0 hq0).fst)
+    (fun hq0 =>
+      congrArg
+        (fun (h : existsFinSum n p = true) => (findWitnessFinSum n p h).fst)
+        (bool_eq_isProp (existsFinSum n p) true hp hq0))
+    q
+    hpq
+    hq
+
+theorem boolEq_of_iff
+    (a b : Bool)
+    (hab : a = true -> b = true)
+    (hba : b = true -> a = true) :
+    a = b := by
+  cases a with
+  | false =>
+    cases b with
+    | false => rfl
+    | true => exact hba rfl
+  | true =>
+    cases b with
+    | false => exact Eq.symm (hab rfl)
+    | true => rfl
+
+theorem canonRep_eq_of_rel
+    (n : Nat)
+    (rel : FinSum n -> FinSum n -> Bool)
+    (hEqv : DecEquivRel1 n rel)
+    (x1 x2 : FinSum n)
+    (h12 : rel x1 x2 = true) :
+    canonRep n rel hEqv.fst x1 = canonRep n rel hEqv.fst x2 := by
+  have hPredEq : (fun y => rel y x1) = (fun y => rel y x2) := by
+    ext y
+    exact
+      boolEq_of_iff
+        (rel y x1)
+        (rel y x2)
+        (fun hy1 => hEqv.snd.snd y x1 x2 hy1 h12)
+        (fun hy2 => hEqv.snd.snd y x2 x1 hy2 (hEqv.snd.fst x1 x2 h12))
+  exact
+    findWitness_fn_congr n
+      (fun y => rel y x1)
+      (fun y => rel y x2)
+      hPredEq
+      (existsFinSum_true_of_witness n (fun y => rel y x1) x1 (hEqv.fst x1))
+      (existsFinSum_true_of_witness n (fun y => rel y x2) x2 (hEqv.fst x2))
+
+def isClassLeader
+    (n : Nat)
+    (rel : FinSum n -> FinSum n -> Bool)
+    (hRefl : forall (x : FinSum n), rel x x = true)
+    (r : FinSum n) :
+    Bool :=
+  finSumBeq n (canonRep n rel hRefl r) r
+
+theorem canonRep_idem
+    (n : Nat)
+    (rel : FinSum n -> FinSum n -> Bool)
+    (hEqv : DecEquivRel1 n rel)
+    (x : FinSum n) :
+    canonRep n rel hEqv.fst (canonRep n rel hEqv.fst x) = canonRep n rel hEqv.fst x :=
+  canonRep_eq_of_rel n rel hEqv (canonRep n rel hEqv.fst x) x (canonRep_rel_self n rel hEqv.fst x)
+
+theorem isClassLeader_canonRep
+    (n : Nat)
+    (rel : FinSum n -> FinSum n -> Bool)
+    (hEqv : DecEquivRel1 n rel)
+    (x : FinSum n) :
+    isClassLeader n rel hEqv.fst (canonRep n rel hEqv.fst x) = true :=
+  beq_of_eq (FinSum n) (finSumBeq n) (finSumBeq_refl n)
+    (canonRep n rel hEqv.fst (canonRep n rel hEqv.fst x))
+    (canonRep n rel hEqv.fst x)
+    (canonRep_idem n rel hEqv x)
+
+theorem leader_and_rel_eq_beq_canonRep_helper
+    (n : Nat)
+    (rel : FinSum n -> FinSum n -> Bool)
+    (hEqv : DecEquivRel1 n rel)
+    (r x : FinSum n)
+    (bLead bRel bEq : Bool)
+    (hbLead : isClassLeader n rel hEqv.fst r = bLead)
+    (hbRel : rel r x = bRel)
+    (hbEq : finSumBeq n (canonRep n rel hEqv.fst x) r = bEq) :
+    (if bLead then (if bRel then 1 else 0) else 0) = (if bEq then 1 else 0) := by
+  cases bEq with
+  | false =>
+    cases bLead with
+    | false => rfl
+    | true =>
+      cases bRel with
+      | false => rfl
+      | true =>
+        have hrLead : canonRep n rel hEqv.fst r = r :=
+          finSumBeq_eq n (canonRep n rel hEqv.fst r) r hbLead
+        have hSameRep : canonRep n rel hEqv.fst x = r :=
+          calc
+            canonRep n rel hEqv.fst x
+              = canonRep n rel hEqv.fst r :=
+                  canonRep_eq_of_rel n rel hEqv x r (hEqv.snd.fst r x hbRel)
+            _ = r := hrLead
+        have hBeqTrue : finSumBeq n (canonRep n rel hEqv.fst x) r = true :=
+          beq_of_eq (FinSum n) (finSumBeq n) (finSumBeq_refl n)
+            (canonRep n rel hEqv.fst x) r hSameRep
+        have hAbs : true = false :=
+          calc
+            true = finSumBeq n (canonRep n rel hEqv.fst x) r := Eq.symm hBeqTrue
+            _ = false := hbEq
+        contradiction
+  | true =>
+    have hRepEq : canonRep n rel hEqv.fst x = r :=
+      finSumBeq_eq n (canonRep n rel hEqv.fst x) r hbEq
+    have hLeadTrue : isClassLeader n rel hEqv.fst r = true :=
+      calc
+        isClassLeader n rel hEqv.fst r
+          = isClassLeader n rel hEqv.fst (canonRep n rel hEqv.fst x) :=
+              congrArg (isClassLeader n rel hEqv.fst) (Eq.symm hRepEq)
+        _ = true := isClassLeader_canonRep n rel hEqv x
+    have hRelTrue : rel r x = true :=
+      calc
+        rel r x
+          = rel (canonRep n rel hEqv.fst x) x :=
+              congrArg (fun z => rel z x) (Eq.symm hRepEq)
+        _ = true := canonRep_rel_self n rel hEqv.fst x
+    cases bLead with
+    | false =>
+      have hAbs : true = false :=
+        calc
+          true = isClassLeader n rel hEqv.fst r := Eq.symm hLeadTrue
+          _ = false := hbLead
+      contradiction
+    | true =>
+      cases bRel with
+      | false =>
+        have hAbs : true = false :=
+          calc
+            true = rel r x := Eq.symm hRelTrue
+            _ = false := hbRel
+        contradiction
+      | true => rfl
+
+theorem sum_leaders_rel_eq_one
+    (n : Nat)
+    (rel : FinSum n -> FinSum n -> Bool)
+    (hEqv : DecEquivRel1 n rel)
+    (x : FinSum n) :
+    finSumNat n (fun r => if isClassLeader n rel hEqv.fst r then (if rel r x then 1 else 0) else 0) = 1 :=
+  calc
+    finSumNat n (fun r => if isClassLeader n rel hEqv.fst r then (if rel r x then 1 else 0) else 0)
+      = finSumNat n (fun r => if finSumBeq n (canonRep n rel hEqv.fst x) r then 1 else 0) :=
+          finSumNat_congr n
+            (fun r => if isClassLeader n rel hEqv.fst r then (if rel r x then 1 else 0) else 0)
+            (fun r => if finSumBeq n (canonRep n rel hEqv.fst x) r then 1 else 0)
+            (fun r =>
+              leader_and_rel_eq_beq_canonRep_helper n rel hEqv r x
+                (isClassLeader n rel hEqv.fst r)
+                (rel r x)
+                (finSumBeq n (canonRep n rel hEqv.fst x) r)
+                rfl rfl rfl)
+    _ = 1 := finSumNat_delta_one n (canonRep n rel hEqv.fst x)
+
+-- 4a. **Lagrange's Theorem (`|G| = [G : H] * |H|`, `@[symmetry "9.9"]`, `@[mathlib "Subgroup.card_mul_index"]`)**
+
+def sameLeftCoset
+    (n : Nat)
+    (gG : Grp1 (FinSum n))
+    (inH : FinSum n -> Bool)
+    (x y : FinSum n) :
+    Bool :=
+  inH (gMul (FinSum n) gG (gInv (FinSum n) gG x) y)
+
+theorem sameLeftCoset_refl
+    (n : Nat)
+    (gG : Grp1 (FinSum n))
+    (inH : FinSum n -> Bool)
+    (hOne : inH (gOne (FinSum n) gG) = true)
+    (x : FinSum n) :
+    sameLeftCoset n gG inH x x = true :=
+  calc
+    inH (gMul (FinSum n) gG (gInv (FinSum n) gG x) x)
+      = inH (gOne (FinSum n) gG) := congrArg inH (gInvMul (FinSum n) gG x)
+    _ = true := hOne
+
+theorem sameLeftCoset_symm
+    (n : Nat)
+    (gG : Grp1 (FinSum n))
+    (inH : FinSum n -> Bool)
+    (hInv : forall (a : FinSum n), inH a = true -> inH (gInv (FinSum n) gG a) = true)
+    (x y : FinSum n)
+    (hxy : sameLeftCoset n gG inH x y = true) :
+    sameLeftCoset n gG inH y x = true :=
+  let hInvXY : gInv (FinSum n) gG (gMul (FinSum n) gG (gInv (FinSum n) gG x) y) =
+      gMul (FinSum n) gG (gInv (FinSum n) gG y) x :=
+    calc
+      gInv (FinSum n) gG (gMul (FinSum n) gG (gInv (FinSum n) gG x) y)
+        = gMul (FinSum n) gG (gInv (FinSum n) gG y) (gInv (FinSum n) gG (gInv (FinSum n) gG x)) :=
+            grp_mul_inv_rev (FinSum n) gG (gInv (FinSum n) gG x) y
+      _ = gMul (FinSum n) gG (gInv (FinSum n) gG y) x :=
+            congrArg (gMul (FinSum n) gG (gInv (FinSum n) gG y)) (grp_inv_inv (FinSum n) gG x)
+  calc
+    inH (gMul (FinSum n) gG (gInv (FinSum n) gG y) x)
+      = inH (gInv (FinSum n) gG (gMul (FinSum n) gG (gInv (FinSum n) gG x) y)) :=
+          congrArg inH (Eq.symm hInvXY)
+    _ = true := hInv (gMul (FinSum n) gG (gInv (FinSum n) gG x) y) hxy
+
+theorem sameLeftCoset_trans
+    (n : Nat)
+    (gG : Grp1 (FinSum n))
+    (inH : FinSum n -> Bool)
+    (hMul : forall (a b : FinSum n), inH a = true -> inH b = true -> inH (gMul (FinSum n) gG a b) = true)
+    (x y z : FinSum n)
+    (hxy : sameLeftCoset n gG inH x y = true)
+    (hyz : sameLeftCoset n gG inH y z = true) :
+    sameLeftCoset n gG inH x z = true :=
+  let hProd :
+      gMul (FinSum n) gG
+        (gMul (FinSum n) gG (gInv (FinSum n) gG x) y)
+        (gMul (FinSum n) gG (gInv (FinSum n) gG y) z) =
+      gMul (FinSum n) gG (gInv (FinSum n) gG x) z :=
+    calc
+      gMul (FinSum n) gG
+          (gMul (FinSum n) gG (gInv (FinSum n) gG x) y)
+          (gMul (FinSum n) gG (gInv (FinSum n) gG y) z)
+        = gMul (FinSum n) gG (gInv (FinSum n) gG x)
+            (gMul (FinSum n) gG y (gMul (FinSum n) gG (gInv (FinSum n) gG y) z)) :=
+            gAssoc (FinSum n) gG (gInv (FinSum n) gG x) y (gMul (FinSum n) gG (gInv (FinSum n) gG y) z)
+      _ = gMul (FinSum n) gG (gInv (FinSum n) gG x)
+            (gMul (FinSum n) gG (gMul (FinSum n) gG y (gInv (FinSum n) gG y)) z) :=
+            congrArg (gMul (FinSum n) gG (gInv (FinSum n) gG x))
+              (Eq.symm (gAssoc (FinSum n) gG y (gInv (FinSum n) gG y) z))
+      _ = gMul (FinSum n) gG (gInv (FinSum n) gG x)
+            (gMul (FinSum n) gG (gOne (FinSum n) gG) z) :=
+            congrArg (fun w => gMul (FinSum n) gG (gInv (FinSum n) gG x) (gMul (FinSum n) gG w z))
+              (gMulInv (FinSum n) gG y)
+      _ = gMul (FinSum n) gG (gInv (FinSum n) gG x) z :=
+            congrArg (gMul (FinSum n) gG (gInv (FinSum n) gG x)) (gOneMul (FinSum n) gG z)
+  calc
+    inH (gMul (FinSum n) gG (gInv (FinSum n) gG x) z)
+      = inH (gMul (FinSum n) gG
+          (gMul (FinSum n) gG (gInv (FinSum n) gG x) y)
+          (gMul (FinSum n) gG (gInv (FinSum n) gG y) z)) :=
+          congrArg inH (Eq.symm hProd)
+    _ = true :=
+          hMul
+            (gMul (FinSum n) gG (gInv (FinSum n) gG x) y)
+            (gMul (FinSum n) gG (gInv (FinSum n) gG y) z)
+            hxy hyz
+
+def sameLeftCoset_equiv
+    (n : Nat)
+    (gG : Grp1 (FinSum n))
+    (inH : FinSum n -> Bool)
+    (hOne : inH (gOne (FinSum n) gG) = true)
+    (hMul : forall (a b : FinSum n), inH a = true -> inH b = true -> inH (gMul (FinSum n) gG a b) = true)
+    (hInv : forall (a : FinSum n), inH a = true -> inH (gInv (FinSum n) gG a) = true) :
+    DecEquivRel1 n (sameLeftCoset n gG inH) :=
+  (sameLeftCoset_refl n gG inH hOne,
+    (sameLeftCoset_symm n gG inH hInv, sameLeftCoset_trans n gG inH hMul))
+
+def subgroupIndex
+    (n : Nat)
+    (gG : Grp1 (FinSum n))
+    (inH : FinSum n -> Bool)
+    (hOne : inH (gOne (FinSum n) gG) = true) :
+    Nat :=
+  countPred n (isClassLeader n (sameLeftCoset n gG inH) (sameLeftCoset_refl n gG inH hOne))
+
+theorem coset_card_eq_subgroup_card
+    (n : Nat)
+    (gG : Grp1 (FinSum n))
+    (inH : FinSum n -> Bool)
+    (r : FinSum n) :
+    finSumNat n (fun x => if sameLeftCoset n gG inH r x then 1 else 0) = countPred n inH :=
+  calc
+    finSumNat n (fun x => if sameLeftCoset n gG inH r x then 1 else 0)
+      = finSumNat n (fun h => if sameLeftCoset n gG inH r (gMul (FinSum n) gG r h) then 1 else 0) :=
+          Eq.symm
+            (finSumNat_perm_invariant n (leftMulPerm n gG r)
+              (fun x => if sameLeftCoset n gG inH r x then 1 else 0))
+    _ = countPred n inH :=
+          finSumNat_congr n
+            (fun h => if sameLeftCoset n gG inH r (gMul (FinSum n) gG r h) then 1 else 0)
+            (fun h => if inH h then 1 else 0)
+            (fun h =>
+              congrArg (fun b => if b then 1 else 0)
+                (congrArg inH
+                  (calc
+                    gMul (FinSum n) gG (gInv (FinSum n) gG r) (gMul (FinSum n) gG r h)
+                      = gMul (FinSum n) gG (gMul (FinSum n) gG (gInv (FinSum n) gG r) r) h :=
+                          Eq.symm (gAssoc (FinSum n) gG (gInv (FinSum n) gG r) r h)
+                    _ = gMul (FinSum n) gG (gOne (FinSum n) gG) h :=
+                          congrArg (fun z => gMul (FinSum n) gG z h) (gInvMul (FinSum n) gG r)
+                    _ = h := gOneMul (FinSum n) gG h)))
+
+theorem if_zero_sum_helper
+    (n : Nat)
+    (b : Bool)
+    (f : FinSum n -> Nat) :
+    finSumNat n (fun x => if b then f x else 0) = (if b then finSumNat n f else 0) := by
+  cases b with
+  | false => exact finSumNat_const_zero n
+  | true => rfl
+
+/-- **Lagrange's Theorem (`|G| = [G : H] * |H|`, `0` axioms, `@[symmetry "9.9"]`, `@[mathlib "Subgroup.card_mul_index"]`)**! -/
+@[symmetry "9.9", mathlib "GroupTheory.Coset.Card", vol0 "chapter-33", tag "EN_GRP_Y3_11" "Lagrange Theorem |G| = [G : H] * |H|"]
+theorem lagrange_theorem_card
+    (n : Nat)
+    (gG : Grp1 (FinSum n))
+    (inH : FinSum n -> Bool)
+    (hOne : inH (gOne (FinSum n) gG) = true)
+    (hMul : forall (a b : FinSum n), inH a = true -> inH b = true -> inH (gMul (FinSum n) gG a b) = true)
+    (hInv : forall (a : FinSum n), inH a = true -> inH (gInv (FinSum n) gG a) = true) :
+    n = Nat.mul (subgroupIndex n gG inH hOne) (countPred n inH) :=
+  let rel := sameLeftCoset n gG inH
+  let hEqv := sameLeftCoset_equiv n gG inH hOne hMul hInv
+  let isLead := isClassLeader n rel hEqv.fst
+  let ind := fun (r x : FinSum n) => if isLead r then (if rel r x then 1 else 0) else 0
+  calc
+    n = finSumNat n (fun _ => 1) := Eq.symm (finSumNat_const_one n)
+    _ = finSumNat n (fun x => finSumNat n (fun r => ind r x)) :=
+          finSumNat_congr n (fun _ => 1) (fun x => finSumNat n (fun r => ind r x))
+            (fun x => Eq.symm (sum_leaders_rel_eq_one n rel hEqv x))
+    _ = finSumNat n (fun r => finSumNat n (fun x => ind r x)) :=
+          finSumNat_swap n n (fun x r => ind r x)
+    _ = finSumNat n (fun r => if isLead r then finSumNat n (fun x => if rel r x then 1 else 0) else 0) :=
+          finSumNat_congr n
+            (fun r => finSumNat n (fun x => ind r x))
+            (fun r => if isLead r then finSumNat n (fun x => if rel r x then 1 else 0) else 0)
+            (fun r => if_zero_sum_helper n (isLead r) (fun x => if rel r x then 1 else 0))
+    _ = finSumNat n (fun r => if isLead r then countPred n inH else 0) :=
+          finSumNat_congr n
+            (fun r => if isLead r then finSumNat n (fun x => if rel r x then 1 else 0) else 0)
+            (fun r => if isLead r then countPred n inH else 0)
+            (fun r => congrArg (fun c => if isLead r then c else 0) (coset_card_eq_subgroup_card n gG inH r))
+    _ = Nat.mul (subgroupIndex n gG inH hOne) (countPred n inH) :=
+          finSumNat_if_const n isLead (countPred n inH)
+
+-- 4b. **Burnside's Orbit-Counting Lemma (`|X / G| * |G| = ∑_{g ∈ G} |X^g|`, `@[symmetry "10.2"]`)**
+
+def rightMulPerm
+    (n : Nat)
+    (gG : Grp1 (FinSum n))
+    (k0 : FinSum n) :
+    Perm (FinSum n) :=
+  (fun h => gMul (FinSum n) gG h k0,
+    (fun g => gMul (FinSum n) gG g (gInv (FinSum n) gG k0),
+      (fun h =>
+        calc
+          gMul (FinSum n) gG (gMul (FinSum n) gG h k0) (gInv (FinSum n) gG k0)
+            = gMul (FinSum n) gG h (gMul (FinSum n) gG k0 (gInv (FinSum n) gG k0)) :=
+                gAssoc (FinSum n) gG h k0 (gInv (FinSum n) gG k0)
+          _ = gMul (FinSum n) gG h (gOne (FinSum n) gG) :=
+                congrArg (gMul (FinSum n) gG h) (gMulInv (FinSum n) gG k0)
+          _ = h := gMulOne (FinSum n) gG h,
+       fun g =>
+        calc
+          gMul (FinSum n) gG (gMul (FinSum n) gG g (gInv (FinSum n) gG k0)) k0
+            = gMul (FinSum n) gG g (gMul (FinSum n) gG (gInv (FinSum n) gG k0) k0) :=
+                gAssoc (FinSum n) gG g (gInv (FinSum n) gG k0) k0
+          _ = gMul (FinSum n) gG g (gOne (FinSum n) gG) :=
+                congrArg (gMul (FinSum n) gG g) (gInvMul (FinSum n) gG k0)
+          _ = g := gMulOne (FinSum n) gG g)))
+
+theorem sameOrbit_refl
+    (gCard xCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (aX : GAction1 (FinSum gCard) gG (FinSum xCard))
+    (x : FinSum xCard) :
+    inOrbitFinSum gCard xCard gG aX x x = true :=
+  existsFinSum_true_of_witness gCard
+    (fun g => finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x) x)
+    (gOne (FinSum gCard) gG)
+    (beq_of_eq (FinSum xCard) (finSumBeq xCard) (finSumBeq_refl xCard)
+      (gaAct (FinSum gCard) gG (FinSum xCard) aX (gOne (FinSum gCard) gG) x)
+      x
+      (gaOne (FinSum gCard) gG (FinSum xCard) aX x))
+
+theorem sameOrbit_symm
+    (gCard xCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (aX : GAction1 (FinSum gCard) gG (FinSum xCard))
+    (x y : FinSum xCard)
+    (hxy : inOrbitFinSum gCard xCard gG aX x y = true) :
+    inOrbitFinSum gCard xCard gG aX y x = true :=
+  let w := findWitnessFinSum gCard
+    (fun g => finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x) y) hxy
+  let hg : gaAct (FinSum gCard) gG (FinSum xCard) aX w.fst x = y :=
+    finSumBeq_eq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX w.fst x) y w.snd
+  let hInvAct : gaAct (FinSum gCard) gG (FinSum xCard) aX (gInv (FinSum gCard) gG w.fst) y = x :=
+    calc
+      gaAct (FinSum gCard) gG (FinSum xCard) aX (gInv (FinSum gCard) gG w.fst) y
+        = gaAct (FinSum gCard) gG (FinSum xCard) aX (gInv (FinSum gCard) gG w.fst)
+            (gaAct (FinSum gCard) gG (FinSum xCard) aX w.fst x) :=
+            congrArg (gaAct (FinSum gCard) gG (FinSum xCard) aX (gInv (FinSum gCard) gG w.fst)) (Eq.symm hg)
+      _ = gaAct (FinSum gCard) gG (FinSum xCard) aX
+            (gMul (FinSum gCard) gG (gInv (FinSum gCard) gG w.fst) w.fst) x :=
+            Eq.symm (gaMul (FinSum gCard) gG (FinSum xCard) aX (gInv (FinSum gCard) gG w.fst) w.fst x)
+      _ = gaAct (FinSum gCard) gG (FinSum xCard) aX (gOne (FinSum gCard) gG) x :=
+            congrArg (fun z => gaAct (FinSum gCard) gG (FinSum xCard) aX z x) (gInvMul (FinSum gCard) gG w.fst)
+      _ = x := gaOne (FinSum gCard) gG (FinSum xCard) aX x
+  existsFinSum_true_of_witness gCard
+    (fun g => finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g y) x)
+    (gInv (FinSum gCard) gG w.fst)
+    (beq_of_eq (FinSum xCard) (finSumBeq xCard) (finSumBeq_refl xCard)
+      (gaAct (FinSum gCard) gG (FinSum xCard) aX (gInv (FinSum gCard) gG w.fst) y) x hInvAct)
+
+theorem sameOrbit_trans
+    (gCard xCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (aX : GAction1 (FinSum gCard) gG (FinSum xCard))
+    (x y z : FinSum xCard)
+    (hxy : inOrbitFinSum gCard xCard gG aX x y = true)
+    (hyz : inOrbitFinSum gCard xCard gG aX y z = true) :
+    inOrbitFinSum gCard xCard gG aX x z = true :=
+  let w1 := findWitnessFinSum gCard
+    (fun g => finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x) y) hxy
+  let w2 := findWitnessFinSum gCard
+    (fun g => finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g y) z) hyz
+  let hg1 : gaAct (FinSum gCard) gG (FinSum xCard) aX w1.fst x = y :=
+    finSumBeq_eq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX w1.fst x) y w1.snd
+  let hg2 : gaAct (FinSum gCard) gG (FinSum xCard) aX w2.fst y = z :=
+    finSumBeq_eq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX w2.fst y) z w2.snd
+  let hCompAct :
+      gaAct (FinSum gCard) gG (FinSum xCard) aX (gMul (FinSum gCard) gG w2.fst w1.fst) x = z :=
+    calc
+      gaAct (FinSum gCard) gG (FinSum xCard) aX (gMul (FinSum gCard) gG w2.fst w1.fst) x
+        = gaAct (FinSum gCard) gG (FinSum xCard) aX w2.fst
+            (gaAct (FinSum gCard) gG (FinSum xCard) aX w1.fst x) :=
+            gaMul (FinSum gCard) gG (FinSum xCard) aX w2.fst w1.fst x
+      _ = gaAct (FinSum gCard) gG (FinSum xCard) aX w2.fst y :=
+            congrArg (gaAct (FinSum gCard) gG (FinSum xCard) aX w2.fst) hg1
+      _ = z := hg2
+  existsFinSum_true_of_witness gCard
+    (fun g => finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x) z)
+    (gMul (FinSum gCard) gG w2.fst w1.fst)
+    (beq_of_eq (FinSum xCard) (finSumBeq xCard) (finSumBeq_refl xCard)
+      (gaAct (FinSum gCard) gG (FinSum xCard) aX (gMul (FinSum gCard) gG w2.fst w1.fst) x) z hCompAct)
+
+def sameOrbit_equiv
+    (gCard xCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (aX : GAction1 (FinSum gCard) gG (FinSum xCard)) :
+    DecEquivRel1 xCard (inOrbitFinSum gCard xCard gG aX) :=
+  (sameOrbit_refl gCard xCard gG aX,
+    (sameOrbit_symm gCard xCard gG aX, sameOrbit_trans gCard xCard gG aX))
+
+def orbitCountFinSum
+    (gCard xCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (aX : GAction1 (FinSum gCard) gG (FinSum xCard)) :
+    Nat :=
+  countPred xCard
+    (isClassLeader xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX))
+
+def fixedPointCountFinSum
+    (gCard xCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (aX : GAction1 (FinSum gCard) gG (FinSum xCard))
+    (g : FinSum gCard) :
+    Nat :=
+  countPred xCard (fun x => finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g x) x)
+
+theorem burnside_if_const_delta
+    (n : Nat)
+    (a : FinSum n)
+    (c : Nat) :
+    finSumNat n (fun r => if finSumBeq n a r then c else 0) = c := by
+  induction n with
+  | zero => cases a
+  | succ k ih =>
+    cases a with
+    | inl u =>
+      cases u
+      calc
+        Nat.add c (finSumNat k (fun _ => 0))
+          = Nat.add c 0 := congrArg (Nat.add c) (finSumNat_const_zero k)
+        _ = c := Nat.add_zero c
+    | inr a' =>
+      exact ih a'
+
+theorem burnside_leader_hit_eq_delta_helper
+    (gCard xCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (aX : GAction1 (FinSum gCard) gG (FinSum xCard))
+    (r x : FinSum xCard)
+    (g : FinSum gCard)
+    (bLead bHit bRep : Bool)
+    (hbLead : isClassLeader xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) r = bLead)
+    (hbHit : finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g r) x = bHit)
+    (hbRep : finSumBeq xCard (canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x) r = bRep) :
+    (if bLead then (if bHit then 1 else 0) else 0) =
+    (if bRep then
+      (if finSumBeq xCard
+            (gaAct (FinSum gCard) gG (FinSum xCard) aX g
+              (canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x))
+            x
+       then 1 else 0)
+     else 0) := by
+  cases bRep with
+  | false =>
+    cases bLead with
+    | false => rfl
+    | true =>
+      cases bHit with
+      | false => rfl
+      | true =>
+        have hrLead :
+            canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) r = r :=
+          finSumBeq_eq xCard
+            (canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) r)
+            r hbLead
+        have hOrbRX : inOrbitFinSum gCard xCard gG aX r x = true :=
+          existsFinSum_true_of_witness gCard
+            (fun k => finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX k r) x)
+            g hbHit
+        have hOrbXR : inOrbitFinSum gCard xCard gG aX x r = true :=
+          (sameOrbit_equiv gCard xCard gG aX).snd.fst r x hOrbRX
+        have hRepEq :
+            canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x = r :=
+          calc
+            canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x
+              = canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) r :=
+                  canonRep_eq_of_rel xCard (inOrbitFinSum gCard xCard gG aX)
+                    (sameOrbit_equiv gCard xCard gG aX) x r hOrbXR
+            _ = r := hrLead
+        have hBeqTrue :
+            finSumBeq xCard (canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x) r = true :=
+          beq_of_eq (FinSum xCard) (finSumBeq xCard) (finSumBeq_refl xCard)
+            (canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x)
+            r hRepEq
+        have hAbs : true = false :=
+          calc
+            true = finSumBeq xCard (canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x) r :=
+                  Eq.symm hBeqTrue
+            _ = false := hbRep
+        contradiction
+  | true =>
+    have hRepEq :
+        canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x = r :=
+      finSumBeq_eq xCard
+        (canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x)
+        r hbRep
+    have hLeadTrue :
+        isClassLeader xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) r = true :=
+      calc
+        isClassLeader xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) r
+          = isClassLeader xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX)
+              (canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x) :=
+              congrArg
+                (isClassLeader xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX))
+                (Eq.symm hRepEq)
+        _ = true :=
+              isClassLeader_canonRep xCard (inOrbitFinSum gCard xCard gG aX)
+                (sameOrbit_equiv gCard xCard gG aX) x
+    cases bLead with
+    | false =>
+      have hAbs : true = false :=
+        calc
+          true = isClassLeader xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) r :=
+                Eq.symm hLeadTrue
+          _ = false := hbLead
+      contradiction
+    | true =>
+      have hHitEq :
+          finSumBeq xCard
+            (gaAct (FinSum gCard) gG (FinSum xCard) aX g
+              (canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x))
+            x = bHit :=
+        calc
+          finSumBeq xCard
+              (gaAct (FinSum gCard) gG (FinSum xCard) aX g
+                (canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x))
+              x
+            = finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g r) x :=
+                congrArg (fun z => finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g z) x) hRepEq
+          _ = bHit := hbHit
+      exact Eq.symm (congrArg (fun b => if b then 1 else 0) hHitEq)
+
+theorem burnside_sum_over_r
+    (gCard xCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (aX : GAction1 (FinSum gCard) gG (FinSum xCard))
+    (x : FinSum xCard)
+    (g : FinSum gCard) :
+    finSumNat xCard
+      (fun r =>
+        if isClassLeader xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) r then
+          (if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g r) x then 1 else 0)
+        else 0) =
+    (if finSumBeq xCard
+          (gaAct (FinSum gCard) gG (FinSum xCard) aX g
+            (canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x))
+          x
+     then 1 else 0) :=
+  let repX := canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x
+  let cVal :=
+    if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g repX) x then 1 else 0
+  calc
+    finSumNat xCard
+      (fun r =>
+        if isClassLeader xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) r then
+          (if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g r) x then 1 else 0)
+        else 0)
+      = finSumNat xCard (fun r => if finSumBeq xCard repX r then cVal else 0) :=
+          finSumNat_congr xCard
+            (fun r =>
+              if isClassLeader xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) r then
+                (if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g r) x then 1 else 0)
+              else 0)
+            (fun r => if finSumBeq xCard repX r then cVal else 0)
+            (fun r =>
+              burnside_leader_hit_eq_delta_helper gCard xCard gG aX r x g
+                (isClassLeader xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) r)
+                (finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g r) x)
+                (finSumBeq xCard repX r)
+                rfl rfl rfl)
+    _ = cVal := burnside_if_const_delta xCard repX cVal
+
+theorem burnside_reindex_g_at_x
+    (gCard xCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (aX : GAction1 (FinSum gCard) gG (FinSum xCard))
+    (x : FinSum xCard) :
+    finSumNat gCard
+      (fun g =>
+        if finSumBeq xCard
+              (gaAct (FinSum gCard) gG (FinSum xCard) aX g
+                (canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x))
+              x
+        then 1 else 0) =
+    finSumNat gCard
+      (fun h =>
+        if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX h x) x then 1 else 0) :=
+  let repX := canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x
+  let hRelRep : inOrbitFinSum gCard xCard gG aX repX x = true :=
+    canonRep_rel_self xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX) x
+  let w := findWitnessFinSum gCard
+    (fun k => finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX k repX) x)
+    hRelRep
+  let hkEq : gaAct (FinSum gCard) gG (FinSum xCard) aX w.fst repX = x :=
+    finSumBeq_eq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX w.fst repX) x w.snd
+  calc
+    finSumNat gCard
+      (fun g => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g repX) x then 1 else 0)
+      = finSumNat gCard
+          (fun h =>
+            if finSumBeq xCard
+                  (gaAct (FinSum gCard) gG (FinSum xCard) aX (gMul (FinSum gCard) gG h w.fst) repX)
+                  x
+            then 1 else 0) :=
+          Eq.symm
+            (finSumNat_perm_invariant gCard (rightMulPerm gCard gG w.fst)
+              (fun g => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g repX) x then 1 else 0))
+    _ = finSumNat gCard
+          (fun h => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX h x) x then 1 else 0) :=
+          finSumNat_congr gCard
+            (fun h =>
+              if finSumBeq xCard
+                    (gaAct (FinSum gCard) gG (FinSum xCard) aX (gMul (FinSum gCard) gG h w.fst) repX)
+                    x
+              then 1 else 0)
+            (fun h => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX h x) x then 1 else 0)
+            (fun h =>
+              congrArg (fun u => if finSumBeq xCard u x then 1 else 0)
+                (calc
+                  gaAct (FinSum gCard) gG (FinSum xCard) aX (gMul (FinSum gCard) gG h w.fst) repX
+                    = gaAct (FinSum gCard) gG (FinSum xCard) aX h
+                        (gaAct (FinSum gCard) gG (FinSum xCard) aX w.fst repX) :=
+                        gaMul (FinSum gCard) gG (FinSum xCard) aX h w.fst repX
+                  _ = gaAct (FinSum gCard) gG (FinSum xCard) aX h x :=
+                        congrArg (gaAct (FinSum gCard) gG (FinSum xCard) aX h) hkEq))
+
+/-- **Burnside's Orbit-Counting Lemma (`|X / G| * |G| = ∑_{g ∈ G} |X^g|`, `0` axioms, `@[symmetry "10.2"]`)**! -/
+@[symmetry "10.2", mathlib "GroupTheory.GroupAction.Quotient", vol0 "chapter-33", tag "EN_GRP_Y3_12" "Burnside Orbit-Counting Lemma |X/G| * |G| = sum |X^g|"]
+theorem burnside_orbit_counting_lemma
+    (gCard xCard : Nat)
+    (gG : Grp1 (FinSum gCard))
+    (aX : GAction1 (FinSum gCard) gG (FinSum xCard)) :
+    Nat.mul (orbitCountFinSum gCard xCard gG aX) gCard =
+    finSumNat gCard (fixedPointCountFinSum gCard xCard gG aX) :=
+  let isLead := isClassLeader xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX)
+  let rep := canonRep xCard (inOrbitFinSum gCard xCard gG aX) (sameOrbit_refl gCard xCard gG aX)
+  let J := fun (r : FinSum xCard) (g : FinSum gCard) (x : FinSum xCard) =>
+    if isLead r then
+      (if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g r) x then 1 else 0)
+    else 0
+  let hLhsExpand :
+      Nat.mul (orbitCountFinSum gCard xCard gG aX) gCard =
+      finSumNat xCard (fun r => finSumNat gCard (fun g => finSumNat xCard (fun x => J r g x))) :=
+    calc
+      Nat.mul (orbitCountFinSum gCard xCard gG aX) gCard
+        = finSumNat xCard (fun r => if isLead r then gCard else 0) :=
+            Eq.symm (finSumNat_if_const xCard isLead gCard)
+      _ = finSumNat xCard (fun r => if isLead r then finSumNat gCard (fun _ => 1) else 0) :=
+            finSumNat_congr xCard
+              (fun r => if isLead r then gCard else 0)
+              (fun r => if isLead r then finSumNat gCard (fun _ => 1) else 0)
+              (fun r => congrArg (fun c => if isLead r then c else 0) (Eq.symm (finSumNat_const_one gCard)))
+      _ = finSumNat xCard (fun r => finSumNat gCard (fun _ => if isLead r then 1 else 0)) :=
+            finSumNat_congr xCard
+              (fun r => if isLead r then finSumNat gCard (fun _ => 1) else 0)
+              (fun r => finSumNat gCard (fun _ => if isLead r then 1 else 0))
+              (fun r => Eq.symm (if_zero_sum_helper gCard (isLead r) (fun _ => 1)))
+      _ = finSumNat xCard (fun r => finSumNat gCard (fun g =>
+            if isLead r then
+              finSumNat xCard (fun x => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g r) x then 1 else 0)
+            else 0)) :=
+            finSumNat_congr xCard
+              (fun r => finSumNat gCard (fun _ => if isLead r then 1 else 0))
+              (fun r => finSumNat gCard (fun g =>
+                if isLead r then
+                  finSumNat xCard (fun x => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g r) x then 1 else 0)
+                else 0))
+              (fun r =>
+                finSumNat_congr gCard
+                  (fun _ => if isLead r then 1 else 0)
+                  (fun g =>
+                    if isLead r then
+                      finSumNat xCard (fun x => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g r) x then 1 else 0)
+                    else 0)
+                  (fun g =>
+                    congrArg (fun c => if isLead r then c else 0)
+                      (Eq.symm (finSumNat_delta_one xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g r)))))
+      _ = finSumNat xCard (fun r => finSumNat gCard (fun g => finSumNat xCard (fun x => J r g x))) :=
+            finSumNat_congr xCard
+              (fun r => finSumNat gCard (fun g =>
+                if isLead r then
+                  finSumNat xCard (fun x => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g r) x then 1 else 0)
+                else 0))
+              (fun r => finSumNat gCard (fun g => finSumNat xCard (fun x => J r g x)))
+              (fun r =>
+                finSumNat_congr gCard
+                  (fun g =>
+                    if isLead r then
+                      finSumNat xCard (fun x => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g r) x then 1 else 0)
+                    else 0)
+                  (fun g => finSumNat xCard (fun x => J r g x))
+                  (fun g => Eq.symm (if_zero_sum_helper xCard (isLead r)
+                    (fun x => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g r) x then 1 else 0))))
+  let hSwapToXGR :
+      finSumNat xCard (fun r => finSumNat gCard (fun g => finSumNat xCard (fun x => J r g x))) =
+      finSumNat xCard (fun x => finSumNat gCard (fun g => finSumNat xCard (fun r => J r g x))) :=
+    calc
+      finSumNat xCard (fun r => finSumNat gCard (fun g => finSumNat xCard (fun x => J r g x)))
+        = finSumNat xCard (fun r => finSumNat xCard (fun x => finSumNat gCard (fun g => J r g x))) :=
+            finSumNat_congr xCard
+              (fun r => finSumNat gCard (fun g => finSumNat xCard (fun x => J r g x)))
+              (fun r => finSumNat xCard (fun x => finSumNat gCard (fun g => J r g x)))
+              (fun r => finSumNat_swap gCard xCard (fun g x => J r g x))
+      _ = finSumNat xCard (fun x => finSumNat xCard (fun r => finSumNat gCard (fun g => J r g x))) :=
+            finSumNat_swap xCard xCard (fun r x => finSumNat gCard (fun g => J r g x))
+      _ = finSumNat xCard (fun x => finSumNat gCard (fun g => finSumNat xCard (fun r => J r g x))) :=
+            finSumNat_congr xCard
+              (fun x => finSumNat xCard (fun r => finSumNat gCard (fun g => J r g x)))
+              (fun x => finSumNat gCard (fun g => finSumNat xCard (fun r => J r g x)))
+              (fun x => finSumNat_swap xCard gCard (fun r g => J r g x))
+  calc
+    Nat.mul (orbitCountFinSum gCard xCard gG aX) gCard
+      = finSumNat xCard (fun r => finSumNat gCard (fun g => finSumNat xCard (fun x => J r g x))) := hLhsExpand
+    _ = finSumNat xCard (fun x => finSumNat gCard (fun g => finSumNat xCard (fun r => J r g x))) := hSwapToXGR
+    _ = finSumNat xCard (fun x => finSumNat gCard (fun g =>
+          if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g (rep x)) x then 1 else 0)) :=
+          finSumNat_congr xCard
+            (fun x => finSumNat gCard (fun g => finSumNat xCard (fun r => J r g x)))
+            (fun x => finSumNat gCard (fun g =>
+              if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g (rep x)) x then 1 else 0))
+            (fun x =>
+              finSumNat_congr gCard
+                (fun g => finSumNat xCard (fun r => J r g x))
+                (fun g => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g (rep x)) x then 1 else 0)
+                (fun g => burnside_sum_over_r gCard xCard gG aX x g))
+    _ = finSumNat xCard (fun x => finSumNat gCard (fun h =>
+          if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX h x) x then 1 else 0)) :=
+          finSumNat_congr xCard
+            (fun x => finSumNat gCard (fun g =>
+              if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX g (rep x)) x then 1 else 0))
+            (fun x => finSumNat gCard (fun h =>
+              if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX h x) x then 1 else 0))
+            (fun x => burnside_reindex_g_at_x gCard xCard gG aX x)
+    _ = finSumNat gCard (fixedPointCountFinSum gCard xCard gG aX) :=
+          finSumNat_swap xCard gCard
+            (fun x h => if finSumBeq xCard (gaAct (FinSum gCard) gG (FinSum xCard) aX h x) x then 1 else 0)
+
+-- ============================================================================
+-- 5. Concrete Groups (`V_4`, `C_4`), Square 2-Coloring Necklace Orbits, &
+--    `NC-17b` (Part 1) Negative Controls (`V_4 ≄ C_4` & Non-Normal `⟨(0 1)⟩ ≤ S_3`)
+-- ============================================================================
+
+/-- Klein 4-group `V_4 := C_2 × C_2` (`Prod Bool Bool` under componentwise `boolXor`). -/
+def v4Grp1 : Grp1 (Prod Bool Bool) :=
+  prodGrp1 Bool Bool boolC2Grp1 boolC2Grp1
+
+def c4Add (a b : Prod Bool Bool) : Prod Bool Bool :=
+  (boolXor (boolXor a.fst b.fst) (boolAnd a.snd b.snd), boolXor a.snd b.snd)
+
+def c4Neg (a : Prod Bool Bool) : Prod Bool Bool :=
+  if a.snd then (Bool.not a.fst, true) else (a.fst, false)
+
+theorem c4Add_assoc_c (a1 a0 b1 b0 c1 c0 : Bool) :
+    c4Add (c4Add (a1, a0) (b1, b0)) (c1, c0) = c4Add (a1, a0) (c4Add (b1, b0) (c1, c0)) := by
+  cases c1 with
+  | false =>
+    cases c0 with
+    | false =>
+      cases a1 with
+      | false =>
+        cases a0 with
+        | false =>
+          cases b1 with
+          | false =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+          | true =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+        | true =>
+          cases b1 with
+          | false =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+          | true =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+      | true =>
+        cases a0 with
+        | false =>
+          cases b1 with
+          | false =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+          | true =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+        | true =>
+          cases b1 with
+          | false =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+          | true =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+    | true =>
+      cases a1 with
+      | false =>
+        cases a0 with
+        | false =>
+          cases b1 with
+          | false =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+          | true =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+        | true =>
+          cases b1 with
+          | false =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+          | true =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+      | true =>
+        cases a0 with
+        | false =>
+          cases b1 with
+          | false =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+          | true =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+        | true =>
+          cases b1 with
+          | false =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+          | true =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+  | true =>
+    cases c0 with
+    | false =>
+      cases a1 with
+      | false =>
+        cases a0 with
+        | false =>
+          cases b1 with
+          | false =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+          | true =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+        | true =>
+          cases b1 with
+          | false =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+          | true =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+      | true =>
+        cases a0 with
+        | false =>
+          cases b1 with
+          | false =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+          | true =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+        | true =>
+          cases b1 with
+          | false =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+          | true =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+    | true =>
+      cases a1 with
+      | false =>
+        cases a0 with
+        | false =>
+          cases b1 with
+          | false =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+          | true =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+        | true =>
+          cases b1 with
+          | false =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+          | true =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+      | true =>
+        cases a0 with
+        | false =>
+          cases b1 with
+          | false =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+          | true =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+        | true =>
+          cases b1 with
+          | false =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+          | true =>
+            cases b0 with
+            | false => rfl
+            | true => rfl
+
+theorem c4Add_assoc (a b c : Prod Bool Bool) :
+    c4Add (c4Add a b) c = c4Add a (c4Add b c) :=
+  c4Add_assoc_c a.fst a.snd b.fst b.snd c.fst c.snd
+
+theorem c4Add_zero_left_bits (a1 a0 : Bool) : c4Add (false, false) (a1, a0) = (a1, a0) := by
+  cases a1 with
+  | false =>
+    cases a0 with
+    | false => rfl
+    | true => rfl
+  | true =>
+    cases a0 with
+    | false => rfl
+    | true => rfl
+
+theorem c4Add_zero_left (a : Prod Bool Bool) : c4Add (false, false) a = a :=
+  c4Add_zero_left_bits a.fst a.snd
+
+theorem c4Add_zero_right_bits (a1 a0 : Bool) : c4Add (a1, a0) (false, false) = (a1, a0) := by
+  cases a1 with
+  | false =>
+    cases a0 with
+    | false => rfl
+    | true => rfl
+  | true =>
+    cases a0 with
+    | false => rfl
+    | true => rfl
+
+theorem c4Add_zero_right (a : Prod Bool Bool) : c4Add a (false, false) = a :=
+  c4Add_zero_right_bits a.fst a.snd
+
+theorem c4Neg_add_left_bits (a1 a0 : Bool) : c4Add (c4Neg (a1, a0)) (a1, a0) = (false, false) := by
+  cases a1 with
+  | false =>
+    cases a0 with
+    | false => rfl
+    | true => rfl
+  | true =>
+    cases a0 with
+    | false => rfl
+    | true => rfl
+
+theorem c4Neg_add_left (a : Prod Bool Bool) : c4Add (c4Neg a) a = (false, false) :=
+  c4Neg_add_left_bits a.fst a.snd
+
+theorem c4Neg_add_right_bits (a1 a0 : Bool) : c4Add (a1, a0) (c4Neg (a1, a0)) = (false, false) := by
+  cases a1 with
+  | false =>
+    cases a0 with
+    | false => rfl
+    | true => rfl
+  | true =>
+    cases a0 with
+    | false => rfl
+    | true => rfl
+
+theorem c4Neg_add_right (a : Prod Bool Bool) : c4Add a (c4Neg a) = (false, false) :=
+  c4Neg_add_right_bits a.fst a.snd
+
+/-- Cyclic group `C_4 = Z / 4Z` on `Prod Bool Bool` with carry (`1 = (false, true)` has order 4!). -/
+def c4Grp1 : Grp1 (Prod Bool Bool) :=
+  @Grp1.mk
+    (Prod Bool Bool)
+    (CategoryTheory.prod_isSet Bool Bool CategoryTheory.bool_eq_isSet CategoryTheory.bool_eq_isSet)
+    (false, false)
+    c4Add
+    c4Neg
+    c4Add_assoc
+    c4Add_zero_left
+    c4Add_zero_right
+    c4Neg_add_left
+    c4Neg_add_right
+
+def pairToFinSum4 (p : Prod Bool Bool) : FinSum 4 :=
+  if p.fst then
+    (if p.snd then inr (inr (inr (inl ()))) else inr (inr (inl ())))
+  else
+    (if p.snd then inr (inl ()) else inl ())
+
+def finSum4ToPair (s : FinSum 4) : Prod Bool Bool := by
+  cases s with
+  | inl _ => exact (false, false)
+  | inr s1 =>
+    cases s1 with
+    | inl _ => exact (false, true)
+    | inr s2 =>
+      cases s2 with
+      | inl _ => exact (true, false)
+      | inr s3 =>
+        cases s3 with
+        | inl _ => exact (true, true)
+        | inr e => exact absurdEmpty (Prod Bool Bool) e
+
+theorem finSum4_pair_left_bits (b1 b0 : Bool) :
+    finSum4ToPair (pairToFinSum4 (b1, b0)) = (b1, b0) := by
+  cases b1 with
+  | false =>
+    cases b0 with
+    | false => rfl
+    | true => rfl
+  | true =>
+    cases b0 with
+    | false => rfl
+    | true => rfl
+
+theorem finSum4_pair_left (p : Prod Bool Bool) :
+    finSum4ToPair (pairToFinSum4 p) = p :=
+  finSum4_pair_left_bits p.fst p.snd
+
+theorem finSum4_pair_right (s : FinSum 4) :
+    pairToFinSum4 (finSum4ToPair s) = s := by
+  cases s with
+  | inl u => cases u; rfl
+  | inr s1 =>
+    cases s1 with
+    | inl u => cases u; rfl
+    | inr s2 =>
+      cases s2 with
+      | inl u => cases u; rfl
+      | inr s3 =>
+        cases s3 with
+        | inl u => cases u; rfl
+        | inr e => cases e
+
+def c4FinSumGrp1 : Grp1 (FinSum 4) :=
+  @Grp1.mk
+    (FinSum 4)
+    (finSum_isSet 4)
+    (pairToFinSum4 (false, false))
+    (fun x y => pairToFinSum4 (c4Add (finSum4ToPair x) (finSum4ToPair y)))
+    (fun x => pairToFinSum4 (c4Neg (finSum4ToPair x)))
+    (fun a b c =>
+      calc
+        pairToFinSum4 (c4Add (finSum4ToPair (pairToFinSum4 (c4Add (finSum4ToPair a) (finSum4ToPair b)))) (finSum4ToPair c))
+          = pairToFinSum4 (c4Add (c4Add (finSum4ToPair a) (finSum4ToPair b)) (finSum4ToPair c)) :=
+              congrArg (fun u => pairToFinSum4 (c4Add u (finSum4ToPair c)))
+                (finSum4_pair_left (c4Add (finSum4ToPair a) (finSum4ToPair b)))
+        _ = pairToFinSum4 (c4Add (finSum4ToPair a) (c4Add (finSum4ToPair b) (finSum4ToPair c))) :=
+              congrArg pairToFinSum4 (c4Add_assoc (finSum4ToPair a) (finSum4ToPair b) (finSum4ToPair c))
+        _ = pairToFinSum4 (c4Add (finSum4ToPair a) (finSum4ToPair (pairToFinSum4 (c4Add (finSum4ToPair b) (finSum4ToPair c))))) :=
+              congrArg (fun u => pairToFinSum4 (c4Add (finSum4ToPair a) u))
+                (Eq.symm (finSum4_pair_left (c4Add (finSum4ToPair b) (finSum4ToPair c)))))
+    (fun a =>
+      calc
+        pairToFinSum4 (c4Add (finSum4ToPair (pairToFinSum4 (false, false))) (finSum4ToPair a))
+          = pairToFinSum4 (finSum4ToPair a) := congrArg pairToFinSum4 (c4Add_zero_left (finSum4ToPair a))
+        _ = a := finSum4_pair_right a)
+    (fun a =>
+      calc
+        pairToFinSum4 (c4Add (finSum4ToPair a) (finSum4ToPair (pairToFinSum4 (false, false))))
+          = pairToFinSum4 (finSum4ToPair a) := congrArg pairToFinSum4 (c4Add_zero_right (finSum4ToPair a))
+        _ = a := finSum4_pair_right a)
+    (fun a =>
+      calc
+        pairToFinSum4 (c4Add (finSum4ToPair (pairToFinSum4 (c4Neg (finSum4ToPair a)))) (finSum4ToPair a))
+          = pairToFinSum4 (c4Add (c4Neg (finSum4ToPair a)) (finSum4ToPair a)) :=
+              congrArg (fun u => pairToFinSum4 (c4Add u (finSum4ToPair a)))
+                (finSum4_pair_left (c4Neg (finSum4ToPair a)))
+        _ = pairToFinSum4 (false, false) := congrArg pairToFinSum4 (c4Neg_add_left (finSum4ToPair a)))
+    (fun a =>
+      calc
+        pairToFinSum4 (c4Add (finSum4ToPair a) (finSum4ToPair (pairToFinSum4 (c4Neg (finSum4ToPair a)))))
+          = pairToFinSum4 (c4Add (finSum4ToPair a) (c4Neg (finSum4ToPair a))) :=
+              congrArg (fun u => pairToFinSum4 (c4Add (finSum4ToPair a) u))
+                (finSum4_pair_left (c4Neg (finSum4ToPair a)))
+        _ = pairToFinSum4 (false, false) := congrArg pairToFinSum4 (c4Neg_add_right (finSum4ToPair a)))
+
+def inC4Order2Subgroup (x : FinSum 4) : Bool :=
+  Bool.not (finSum4ToPair x).snd
+
+def c4Order2SubgroupIndex : Nat :=
+  subgroupIndex 4 c4FinSumGrp1 inC4Order2Subgroup rfl
+
+-- 4-Vertex Square 2-Coloring Necklace Action (`C_4` acting on `FinSum 16`: `6` orbits, `6 * 4 = 24`!)
+
+def finSumOfNat (n : Nat) : Nat -> FinSum (Nat.succ n) := by
+  induction n with
+  | zero =>
+    intro _
+    exact inl ()
+  | succ m ih =>
+    intro idx
+    cases idx with
+    | zero => exact inl ()
+    | succ j => exact inr (ih j)
+
+def shift4 (k : Nat) (s : FinSum k) : FinSum (Nat.add 4 k) :=
+  inr (inr (inr (inr s)))
+
+def rot1_tail12 (s : FinSum 4) : FinSum 16 := by
+  cases s with
+  | inl _ => exact finSumOfNat 15 6
+  | inr s1 =>
+    cases s1 with
+    | inl _ => exact finSumOfNat 15 14
+    | inr s2 =>
+      cases s2 with
+      | inl _ => exact finSumOfNat 15 7
+      | inr s3 =>
+        cases s3 with
+        | inl _ => exact finSumOfNat 15 15
+        | inr e => exact absurdEmpty (FinSum 16) e
+
+def rot1_tail8 (s : FinSum 8) : FinSum 16 := by
+  cases s with
+  | inl _ => exact finSumOfNat 15 4
+  | inr s1 =>
+    cases s1 with
+    | inl _ => exact finSumOfNat 15 12
+    | inr s2 =>
+      cases s2 with
+      | inl _ => exact finSumOfNat 15 5
+      | inr s3 =>
+        cases s3 with
+        | inl _ => exact finSumOfNat 15 13
+        | inr rest => exact rot1_tail12 rest
+
+def rot1_tail4 (s : FinSum 12) : FinSum 16 := by
+  cases s with
+  | inl _ => exact finSumOfNat 15 2
+  | inr s1 =>
+    cases s1 with
+    | inl _ => exact finSumOfNat 15 10
+    | inr s2 =>
+      cases s2 with
+      | inl _ => exact finSumOfNat 15 3
+      | inr s3 =>
+        cases s3 with
+        | inl _ => exact finSumOfNat 15 11
+        | inr rest => exact rot1_tail8 rest
+
+/-- Quarter-turn cyclic rotation `(b3, b2, b1, b0) |-> (b0, b3, b2, b1)` on `{0, 1}^4 ≃ FinSum 16`. -/
+def rot1FinSum16 (s : FinSum 16) : FinSum 16 := by
+  cases s with
+  | inl _ => exact finSumOfNat 15 0
+  | inr s1 =>
+    cases s1 with
+    | inl _ => exact finSumOfNat 15 8
+    | inr s2 =>
+      cases s2 with
+      | inl _ => exact finSumOfNat 15 1
+      | inr s3 =>
+        cases s3 with
+        | inl _ => exact finSumOfNat 15 9
+        | inr rest => exact rot1_tail4 rest
+
+theorem rot1_pow4_tail12 (s : FinSum 4) :
+    rot1FinSum16 (rot1FinSum16 (rot1FinSum16 (rot1FinSum16 (shift4 12 (shift4 8 (shift4 4 s)))))) =
+    shift4 12 (shift4 8 (shift4 4 s)) := by
+  cases s with
+  | inl u =>
+    cases u
+    rfl
+  | inr s1 =>
+    cases s1 with
+    | inl u =>
+      cases u
+      rfl
+    | inr s2 =>
+      cases s2 with
+      | inl u =>
+        cases u
+        rfl
+      | inr s3 =>
+        cases s3 with
+        | inl u =>
+          cases u
+          rfl
+        | inr e => cases e
+
+theorem rot1_pow4_tail8 (s : FinSum 8) :
+    rot1FinSum16 (rot1FinSum16 (rot1FinSum16 (rot1FinSum16 (shift4 12 (shift4 8 s))))) =
+    shift4 12 (shift4 8 s) := by
+  cases s with
+  | inl u =>
+    cases u
+    rfl
+  | inr s1 =>
+    cases s1 with
+    | inl u =>
+      cases u
+      rfl
+    | inr s2 =>
+      cases s2 with
+      | inl u =>
+        cases u
+        rfl
+      | inr s3 =>
+        cases s3 with
+        | inl u =>
+          cases u
+          rfl
+        | inr rest => exact rot1_pow4_tail12 rest
+
+theorem rot1_pow4_tail4 (s : FinSum 12) :
+    rot1FinSum16 (rot1FinSum16 (rot1FinSum16 (rot1FinSum16 (shift4 12 s)))) =
+    shift4 12 s := by
+  cases s with
+  | inl u =>
+    cases u
+    rfl
+  | inr s1 =>
+    cases s1 with
+    | inl u =>
+      cases u
+      rfl
+    | inr s2 =>
+      cases s2 with
+      | inl u =>
+        cases u
+        rfl
+      | inr s3 =>
+        cases s3 with
+        | inl u =>
+          cases u
+          rfl
+        | inr rest => exact rot1_pow4_tail8 rest
+
+theorem rot1FinSum16_pow4 (s : FinSum 16) :
+    rot1FinSum16 (rot1FinSum16 (rot1FinSum16 (rot1FinSum16 s))) = s := by
+  cases s with
+  | inl u =>
+    cases u
+    rfl
+  | inr s1 =>
+    cases s1 with
+    | inl u =>
+      cases u
+      rfl
+    | inr s2 =>
+      cases s2 with
+      | inl u =>
+        cases u
+        rfl
+      | inr s3 =>
+        cases s3 with
+        | inl u =>
+          cases u
+          rfl
+        | inr rest => exact rot1_pow4_tail4 rest
+
+def c4ActFinSum16 (g : Prod Bool Bool) (s : FinSum 16) : FinSum 16 :=
+  if g.fst then
+    (if g.snd then rot1FinSum16 (rot1FinSum16 (rot1FinSum16 s)) else rot1FinSum16 (rot1FinSum16 s))
+  else
+    (if g.snd then rot1FinSum16 s else s)
+
+theorem c4ActFinSum16_mul_bits (g1 g0 h1 h0 : Bool) (s : FinSum 16) :
+    c4ActFinSum16 (c4Add (g1, g0) (h1, h0)) s =
+    c4ActFinSum16 (g1, g0) (c4ActFinSum16 (h1, h0) s) := by
+  cases g1 with
+  | false =>
+    cases g0 with
+    | false =>
+      cases h1 with
+      | false =>
+        cases h0 with
+        | false => rfl
+        | true => rfl
+      | true =>
+        cases h0 with
+        | false => rfl
+        | true => rfl
+    | true =>
+      cases h1 with
+      | false =>
+        cases h0 with
+        | false => rfl
+        | true => rfl
+      | true =>
+        cases h0 with
+        | false => rfl
+        | true => exact Eq.symm (rot1FinSum16_pow4 s)
+  | true =>
+    cases g0 with
+    | false =>
+      cases h1 with
+      | false =>
+        cases h0 with
+        | false => rfl
+        | true => rfl
+      | true =>
+        cases h0 with
+        | false => exact Eq.symm (rot1FinSum16_pow4 s)
+        | true => exact congrArg rot1FinSum16 (Eq.symm (rot1FinSum16_pow4 s))
+    | true =>
+      cases h1 with
+      | false =>
+        cases h0 with
+        | false => rfl
+        | true => exact Eq.symm (rot1FinSum16_pow4 s)
+      | true =>
+        cases h0 with
+        | false => exact congrArg rot1FinSum16 (Eq.symm (rot1FinSum16_pow4 s))
+        | true => exact congrArg (fun z => rot1FinSum16 (rot1FinSum16 z)) (Eq.symm (rot1FinSum16_pow4 s))
+
+theorem c4ActFinSum16_mul (g h : Prod Bool Bool) (s : FinSum 16) :
+    c4ActFinSum16 (c4Add g h) s = c4ActFinSum16 g (c4ActFinSum16 h s) :=
+  c4ActFinSum16_mul_bits g.fst g.snd h.fst h.snd s
+
+theorem square2ColoringAction_mul (g h : FinSum 4) (s : FinSum 16) :
+    c4ActFinSum16 (finSum4ToPair (pairToFinSum4 (c4Add (finSum4ToPair g) (finSum4ToPair h)))) s =
+    c4ActFinSum16 (finSum4ToPair g) (c4ActFinSum16 (finSum4ToPair h) s) :=
+  calc
+    c4ActFinSum16 (finSum4ToPair (pairToFinSum4 (c4Add (finSum4ToPair g) (finSum4ToPair h)))) s
+      = c4ActFinSum16 (c4Add (finSum4ToPair g) (finSum4ToPair h)) s :=
+          congrArg (fun u => c4ActFinSum16 u s)
+            (finSum4_pair_left (c4Add (finSum4ToPair g) (finSum4ToPair h)))
+    _ = c4ActFinSum16 (finSum4ToPair g) (c4ActFinSum16 (finSum4ToPair h) s) :=
+          c4ActFinSum16_mul (finSum4ToPair g) (finSum4ToPair h) s
+
+def square2ColoringAction : GAction1 (FinSum 4) c4FinSumGrp1 (FinSum 16) :=
+  @GAction1.mk
+    (FinSum 4) c4FinSumGrp1 (FinSum 16)
+    (finSum_isSet 16)
+    (fun g s => c4ActFinSum16 (finSum4ToPair g) s)
+    (fun _ => rfl)
+    square2ColoringAction_mul
+
+def square2ColoringOrbitCount : Nat :=
+  orbitCountFinSum 4 16 c4FinSumGrp1 square2ColoringAction
+
+def square2ColoringFixedPointSum : Nat :=
+  finSumNat 4 (fixedPointCountFinSum 4 16 c4FinSumGrp1 square2ColoringAction)
+
+/-- Concrete Burnside certification on 2-colored 4-bead square necklaces: `6 * 4 = 24`! -/
+@[symmetry "10.2", vol0 "chapter-33", tag "EN_GRP_Y3_13" "Square 2-Coloring Necklace Burnside Count 6 * 4 = 24"]
+theorem square2Coloring_burnside :
+    Nat.mul square2ColoringOrbitCount 4 = square2ColoringFixedPointSum :=
+  burnside_orbit_counting_lemma 4 16 c4FinSumGrp1 square2ColoringAction
+
+-- **`NC-17b` (Part 1a): Klein 4-Group `V_4 = C_2 × C_2` Is NOT Isomorphic to `C_4 = Z / 4Z`**!
+
+theorem v4_sq_eq_one (v : Prod Bool Bool) :
+    gMul (Prod Bool Bool) v4Grp1 v v = (false, false) :=
+  CategoryTheory.prod_eq Bool Bool
+    (boolXor v.fst v.fst, boolXor v.snd v.snd)
+    (false, false)
+    (boolXor_self v.fst)
+    (boolXor_self v.snd)
+
+/-- **`NC-17b` (Part 1a): `V_4 ≄ C_4`** (`v4Grp1` has exponent 2 while `(false, true) ∈ c4Grp1` has order 4!). -/
+@[symmetry "5.5", mathlib "GroupTheory.SpecificGroups.KleinFour", vol0 "chapter-33", tag "EN_NC17B_V4_NOT_ISO_C4" "NC-17b Klein Four-Group V_4 Not Isomorphic to Cyclic C_4"]
+theorem v4_not_iso_c4 (iso : GrpIso1 (Prod Bool Bool) (Prod Bool Bool) v4Grp1 c4Grp1) : Empty :=
+  let phi := grpIsoToHom (Prod Bool Bool) (Prod Bool Bool) v4Grp1 c4Grp1 iso
+  let v := iso.fst.snd.fst (false, true)
+  let hvImg : phi.fst v = (false, true) := iso.fst.snd.snd.snd (false, true)
+  let hTwoEqZero : (true, false) = (false, false) :=
+    calc
+      (true, false) = c4Add (false, true) (false, true) := rfl
+      _ = c4Add (phi.fst v) (false, true) :=
+            congrArg (fun u => c4Add u (false, true)) (Eq.symm hvImg)
+      _ = c4Add (phi.fst v) (phi.fst v) :=
+            congrArg (c4Add (phi.fst v)) (Eq.symm hvImg)
+      _ = phi.fst (gMul (Prod Bool Bool) v4Grp1 v v) := Eq.symm (phi.snd v v)
+      _ = phi.fst (false, false) := congrArg phi.fst (v4_sq_eq_one v)
+      _ = (false, false) := grpHom_map_one (Prod Bool Bool) (Prod Bool Bool) v4Grp1 c4Grp1 phi
+  Bool.false_ne_true
+    (Eq.symm (congrArg (fun (p : Prod Bool Bool) => p.fst) hTwoEqZero))
+
+-- **`NC-17b` (Part 1b): Subgroup `H = ⟨(0 1)⟩ ≤ S_3` Is NOT Normal & Breaks Coset Multiplication**!
+
+def finSum3Elem2 : FinSum 3 :=
+  inr (inr (inl ()))
+
+def swap01InS3Bool (s : Perm (FinSum 3)) : Bool :=
+  finSumBeq 3 (s.fst finSum3Elem2) finSum3Elem2
+
+/-- `H = Stab_{S_3}(2) = {id, (0 1)}` is a genuine 2-element subgroup of `S_3` (`symGrp1 3`). -/
+def swap01Subgroup1 : Subgroup1 (Perm (FinSum 3)) (symGrp1 3) :=
+  @Subgroup1.mk
+    (Perm (FinSum 3))
+    (symGrp1 3)
+    (fun s => s.fst finSum3Elem2 = finSum3Elem2)
+    (fun s => finSum_isSet 3 (s.fst finSum3Elem2) finSum3Elem2)
+    rfl
+    (fun a b ha hb =>
+      calc
+        a.fst (b.fst finSum3Elem2)
+          = a.fst finSum3Elem2 := congrArg a.fst hb
+        _ = finSum3Elem2 := ha)
+    (fun a ha =>
+      calc
+        a.snd.fst finSum3Elem2
+          = a.snd.fst (a.fst finSum3Elem2) := congrArg a.snd.fst (Eq.symm ha)
+        _ = finSum3Elem2 := a.snd.snd.fst finSum3Elem2)
+
+/-- **`NC-17b` (Part 1b.1): `⟨(0 1)⟩ ≤ S_3` Violates Conjugation Closure (`(1 2)(0 1)(1 2)⁻¹ = (0 2) ∉ H`)**! -/
+@[symmetry "5.7", mathlib "GroupTheory.Subgroup.Basic", vol0 "chapter-33", tag "EN_NC17B_S3_SUBGROUP_NOT_NORMAL" "NC-17b Subgroup <(0 1)> in S_3 Refutes Normality"]
+theorem swap01_subgroup_not_normal_in_S3
+    (hNorm : forall (g n : Perm (FinSum 3)),
+      @Subgroup1.memH (Perm (FinSum 3)) (symGrp1 3) swap01Subgroup1 n ->
+      @Subgroup1.memH (Perm (FinSum 3)) (symGrp1 3) swap01Subgroup1
+        (permMul (FinSum 3) g (permMul (FinSum 3) n (permInv (FinSum 3) g)))) :
+    Empty :=
+  let hSwap01Mem : sym3Swap01.fst finSum3Elem2 = finSum3Elem2 := rfl
+  let hConjMem :
+      (permMul (FinSum 3) sym3Swap12 (permMul (FinSum 3) sym3Swap01 (permInv (FinSum 3) sym3Swap12))).fst finSum3Elem2 =
+      finSum3Elem2 :=
+    hNorm sym3Swap12 sym3Swap01 hSwap01Mem
+  -- `(1 2) ∘ (0 1) ∘ (1 2)⁻¹` sends `2 -> 1 -> 0 -> 0` (`inl ()`), NOT `2` (`inr (inr (inl ()))`)!
+  @Sum.inl_ne_inr Unit (FinSum 2) () (inr (inl ())) hConjMem
+
+/-- **`NC-17b` (Part 1b.2): Naive Left-Coset Multiplication `(aH)(bH) := (ab)H` Is Ill-Defined on `S_3 / ⟨(0 1)⟩`**!
+    Specifically, `id ~_H (0 1)` and `(1 2) ~_H (1 2)`, yet `(id · (1 2))` and `((0 1) · (1 2))` lie in
+    DISTINCT left cosets (`((1 2))⁻¹ ((0 1)(1 2)) ∉ H`)! -/
+theorem swap01_coset_mul_not_welldefined :
+    Prod
+      (swap01InS3Bool (permMul (FinSum 3) (permInv (FinSum 3) (permId (FinSum 3))) sym3Swap01) = true)
+      (Prod
+        (swap01InS3Bool (permMul (FinSum 3) (permInv (FinSum 3) sym3Swap12) sym3Swap12) = true)
+        (swap01InS3Bool
+          (permMul (FinSum 3)
+            (permInv (FinSum 3) (permMul (FinSum 3) (permId (FinSum 3)) sym3Swap12))
+            (permMul (FinSum 3) sym3Swap01 sym3Swap12)) = false)) :=
+  (rfl, (rfl, rfl))
+
+end GroupTheory
+

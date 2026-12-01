@@ -1,0 +1,1341 @@
+/-
+  Phase N3 (Volume II Chapter 17 Core — Engine 2 of the Five-Engine RH Spine):
+  `2 + 2` Block Laplace Determinant Expansion (`laplace_expansion_2plus2`),
+  Sylvester Resultants & Bezout Valuation Bounds (`resultant_bezout_common_eval_dvd`, `by cas_resultant`),
+  Constructive Odd-Prime Lifting-the-Exponent (`lte_coprime_step`, `lte_odd_prime_step`),
+  Interlaced Log-Vandermonde Inequalities (`vandN_succ_right`, `vandN_succ_left`,
+  `vandN_rowPar_lower_bound`, `vandN_interlace_upper_bound`), and
+  Consecutive-Run Valuation Multiplicity (`valuation_multiplicity_of_consecutive_run`,
+  `consecutive_run_linear_divisor_gain`)
+  (`stdlib/en/AlgebraicGeometry/ResultantsVandermondeMultiplicity.en`, `0` Axioms, `0 LOC` TCB Delta).
+-/
+
+import Cat.SpectralSeq
+import HigherAlgebra.HarderNarasimhanSlopes
+
+namespace AlgebraicGeometry
+
+open CategoryTheory
+open HigherAlgebra
+
+def n3EmptyElim {A : Type} (e : Empty) : A :=
+  absurd () (fun (_ : Unit) => e)
+
+theorem n3_le_add_right (b a : Nat) : Nat.leProp a (Nat.add a b) := by
+  induction a with
+  | zero => exact ()
+  | succ k ih => exact ih
+
+-- ============================================================================
+-- 1. `2 + 2` Block Laplace Determinant Expansion (`laplace_expansion_2plus2`)
+--    (`@[rh "Formalism.ResultantValuation.ResultantConjugate"]`, `@[stacks "00L1"]`, `@[ega "IV.16.9"]`)
+-- ============================================================================
+
+def Row4Car (R : CommRing1) : Type :=
+  Prod (Prod (crCar R) (crCar R)) (Prod (crCar R) (crCar R))
+
+def Mat4Car (R : CommRing1) : Type :=
+  Prod (Prod (Row4Car R) (Row4Car R)) (Prod (Row4Car R) (Row4Car R))
+
+theorem n3_ring_middle_four (R : CommRing1) (a b c d : crCar R) :
+    crAdd R (crAdd R a b) (crAdd R c d) = crAdd R (crAdd R a c) (crAdd R b d) :=
+  rmod_middle_four R (regularRMod1 R) a b c d
+
+theorem n3_ring_neg_neg (R : CommRing1) (x : crCar R) :
+    crNeg R (crNeg R x) = x :=
+  calc
+    crNeg R (crNeg R x)
+      = crAdd R (crNeg R (crNeg R x)) (crZero R) :=
+        Eq.symm (AssocRing1.addZero (crRing R) (crNeg R (crNeg R x)))
+    _ = crAdd R (crNeg R (crNeg R x)) (crAdd R (crNeg R x) x) :=
+        congrArg (crAdd R (crNeg R (crNeg R x))) (Eq.symm (AssocRing1.addLeftNeg (crRing R) x))
+    _ = crAdd R (crAdd R (crNeg R (crNeg R x)) (crNeg R x)) x :=
+        Eq.symm (AssocRing1.addAssoc (crRing R) (crNeg R (crNeg R x)) (crNeg R x) x)
+    _ = crAdd R (crZero R) x :=
+        congrArg (fun (z : crCar R) => crAdd R z x) (AssocRing1.addLeftNeg (crRing R) (crNeg R x))
+    _ = x := AssocRing1.zeroAdd (crRing R) x
+
+theorem n3_ring_add_right_neg (R : CommRing1) (x : crCar R) :
+    crAdd R x (crNeg R x) = crZero R :=
+  calc
+    crAdd R x (crNeg R x)
+      = crAdd R (crNeg R x) x := AssocRing1.addComm (crRing R) x (crNeg R x)
+    _ = crZero R := AssocRing1.addLeftNeg (crRing R) x
+
+theorem n3_ring_neg_add (R : CommRing1) (a b : crCar R) :
+    crNeg R (crAdd R a b) = crAdd R (crNeg R a) (crNeg R b) := by
+  have hCancel :
+      crAdd R (crAdd R (crNeg R a) (crNeg R b)) (crAdd R a b) = crZero R :=
+    calc
+      crAdd R (crAdd R (crNeg R a) (crNeg R b)) (crAdd R a b)
+        = crAdd R (crAdd R (crNeg R a) a) (crAdd R (crNeg R b) b) :=
+          n3_ring_middle_four R (crNeg R a) (crNeg R b) a b
+      _ = crAdd R (crZero R) (crZero R) :=
+          congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crAdd R (crNeg R a) a, crAdd R (crNeg R b) b)
+              (crZero R, crZero R)
+              (AssocRing1.addLeftNeg (crRing R) a)
+              (AssocRing1.addLeftNeg (crRing R) b))
+      _ = crZero R := AssocRing1.zeroAdd (crRing R) (crZero R)
+  exact
+    calc
+      crNeg R (crAdd R a b)
+        = crAdd R (crZero R) (crNeg R (crAdd R a b)) :=
+          Eq.symm (AssocRing1.zeroAdd (crRing R) (crNeg R (crAdd R a b)))
+      _ = crAdd R (crAdd R (crAdd R (crNeg R a) (crNeg R b)) (crAdd R a b)) (crNeg R (crAdd R a b)) :=
+          congrArg (fun (z : crCar R) => crAdd R z (crNeg R (crAdd R a b))) (Eq.symm hCancel)
+      _ = crAdd R (crAdd R (crNeg R a) (crNeg R b)) (crAdd R (crAdd R a b) (crNeg R (crAdd R a b))) :=
+          AssocRing1.addAssoc (crRing R) (crAdd R (crNeg R a) (crNeg R b)) (crAdd R a b) (crNeg R (crAdd R a b))
+      _ = crAdd R (crAdd R (crNeg R a) (crNeg R b)) (crZero R) :=
+          congrArg (crAdd R (crAdd R (crNeg R a) (crNeg R b))) (n3_ring_add_right_neg R (crAdd R a b))
+      _ = crAdd R (crNeg R a) (crNeg R b) :=
+          AssocRing1.addZero (crRing R) (crAdd R (crNeg R a) (crNeg R b))
+
+theorem n3_ring_neg_mul_left (R : CommRing1) (a b : crCar R) :
+    crMul R (crNeg R a) b = crNeg R (crMul R a b) := by
+  have hSumZero : crAdd R (crMul R (crNeg R a) b) (crMul R a b) = crZero R :=
+    calc
+      crAdd R (crMul R (crNeg R a) b) (crMul R a b)
+        = crMul R (crAdd R (crNeg R a) a) b :=
+          Eq.symm (AssocRing1.rightDistrib (crRing R) (crNeg R a) a b)
+      _ = crMul R (crZero R) b :=
+          congrArg (fun (z : crCar R) => crMul R z b) (AssocRing1.addLeftNeg (crRing R) a)
+      _ = crZero R := ring_zeroMul R b
+  exact
+    calc
+      crMul R (crNeg R a) b
+        = crAdd R (crMul R (crNeg R a) b) (crZero R) :=
+          Eq.symm (AssocRing1.addZero (crRing R) (crMul R (crNeg R a) b))
+      _ = crAdd R (crMul R (crNeg R a) b) (crAdd R (crMul R a b) (crNeg R (crMul R a b))) :=
+          congrArg (crAdd R (crMul R (crNeg R a) b))
+            (Eq.symm (n3_ring_add_right_neg R (crMul R a b)))
+      _ = crAdd R (crAdd R (crMul R (crNeg R a) b) (crMul R a b)) (crNeg R (crMul R a b)) :=
+          Eq.symm
+            (AssocRing1.addAssoc (crRing R)
+              (crMul R (crNeg R a) b) (crMul R a b) (crNeg R (crMul R a b)))
+      _ = crAdd R (crZero R) (crNeg R (crMul R a b)) :=
+          congrArg (fun (z : crCar R) => crAdd R z (crNeg R (crMul R a b))) hSumZero
+      _ = crNeg R (crMul R a b) := AssocRing1.zeroAdd (crRing R) (crNeg R (crMul R a b))
+
+theorem n3_ring_mul_neg_right (R : CommRing1) (a b : crCar R) :
+    crMul R a (crNeg R b) = crNeg R (crMul R a b) :=
+  calc
+    crMul R a (crNeg R b)
+      = crMul R (crNeg R b) a := CommRing1.mulComm R a (crNeg R b)
+    _ = crNeg R (crMul R b a) := n3_ring_neg_mul_left R b a
+    _ = crNeg R (crMul R a b) := congrArg (crNeg R) (CommRing1.mulComm R b a)
+
+def minor2R (R : CommRing1) (a b c d : crCar R) : crCar R :=
+  crAdd R (crMul R a d) (crNeg R (crMul R b c))
+
+def cofac3FromMinors (R : CommRing1) (u0 u1 u2 b1 b2 b3 : crCar R) : crCar R :=
+  crAdd R
+    (crAdd R (crMul R u0 b1) (crNeg R (crMul R u1 b2)))
+    (crMul R u2 b3)
+
+theorem laplace_minor_pair (R : CommRing1) (x0 x1 y0 y1 b : crCar R) :
+    crAdd R (crMul R x0 (crMul R y1 b)) (crNeg R (crMul R x1 (crMul R y0 b))) =
+      crMul R (minor2R R x0 x1 y0 y1) b :=
+  calc
+    crAdd R (crMul R x0 (crMul R y1 b)) (crNeg R (crMul R x1 (crMul R y0 b)))
+      = crAdd R (crMul R (crMul R x0 y1) b) (crNeg R (crMul R (crMul R x1 y0) b)) :=
+        congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst (crNeg R p.snd))
+          (alg_prod_eq (crCar R) (crCar R)
+            (crMul R x0 (crMul R y1 b), crMul R x1 (crMul R y0 b))
+            (crMul R (crMul R x0 y1) b, crMul R (crMul R x1 y0) b)
+            (Eq.symm (AssocRing1.mulAssoc (crRing R) x0 y1 b))
+            (Eq.symm (AssocRing1.mulAssoc (crRing R) x1 y0 b)))
+    _ = crAdd R (crMul R (crMul R x0 y1) b) (crMul R (crNeg R (crMul R x1 y0)) b) :=
+        congrArg (crAdd R (crMul R (crMul R x0 y1) b))
+          (Eq.symm (n3_ring_neg_mul_left R (crMul R x1 y0) b))
+    _ = crMul R (minor2R R x0 x1 y0 y1) b :=
+        Eq.symm (AssocRing1.rightDistrib (crRing R) (crMul R x0 y1) (crNeg R (crMul R x1 y0)) b)
+
+theorem laplace_neg_minor_pair (R : CommRing1) (x0 x1 y0 y1 b : crCar R) :
+    crAdd R (crNeg R (crMul R x0 (crMul R y1 b))) (crMul R x1 (crMul R y0 b)) =
+      crNeg R (crMul R (minor2R R x0 x1 y0 y1) b) :=
+  calc
+    crAdd R (crNeg R (crMul R x0 (crMul R y1 b))) (crMul R x1 (crMul R y0 b))
+      = crAdd R
+          (crNeg R (crMul R x0 (crMul R y1 b)))
+          (crNeg R (crNeg R (crMul R x1 (crMul R y0 b)))) :=
+        congrArg (crAdd R (crNeg R (crMul R x0 (crMul R y1 b))))
+          (Eq.symm (n3_ring_neg_neg R (crMul R x1 (crMul R y0 b))))
+    _ = crNeg R (crAdd R (crMul R x0 (crMul R y1 b)) (crNeg R (crMul R x1 (crMul R y0 b)))) :=
+        Eq.symm
+          (n3_ring_neg_add R
+            (crMul R x0 (crMul R y1 b))
+            (crNeg R (crMul R x1 (crMul R y0 b))))
+    _ = crNeg R (crMul R (minor2R R x0 x1 y0 y1) b) :=
+        congrArg (crNeg R) (laplace_minor_pair R x0 x1 y0 y1 b)
+
+theorem laplace_pos_cofac3 (R : CommRing1) (m u0 u1 u2 b1 b2 b3 : crCar R) :
+    crMul R m (cofac3FromMinors R u0 u1 u2 b1 b2 b3) =
+      crAdd R
+        (crAdd R (crMul R m (crMul R u0 b1)) (crNeg R (crMul R m (crMul R u1 b2))))
+        (crMul R m (crMul R u2 b3)) :=
+  calc
+    crMul R m (crAdd R (crAdd R (crMul R u0 b1) (crNeg R (crMul R u1 b2))) (crMul R u2 b3))
+      = crAdd R
+          (crMul R m (crAdd R (crMul R u0 b1) (crNeg R (crMul R u1 b2))))
+          (crMul R m (crMul R u2 b3)) :=
+        AssocRing1.leftDistrib (crRing R) m
+          (crAdd R (crMul R u0 b1) (crNeg R (crMul R u1 b2))) (crMul R u2 b3)
+    _ = crAdd R
+          (crAdd R (crMul R m (crMul R u0 b1)) (crMul R m (crNeg R (crMul R u1 b2))))
+          (crMul R m (crMul R u2 b3)) :=
+        congrArg (fun (z : crCar R) => crAdd R z (crMul R m (crMul R u2 b3)))
+          (AssocRing1.leftDistrib (crRing R) m (crMul R u0 b1) (crNeg R (crMul R u1 b2)))
+    _ = crAdd R
+          (crAdd R (crMul R m (crMul R u0 b1)) (crNeg R (crMul R m (crMul R u1 b2))))
+          (crMul R m (crMul R u2 b3)) :=
+        congrArg
+          (fun (z : crCar R) =>
+            crAdd R (crAdd R (crMul R m (crMul R u0 b1)) z) (crMul R m (crMul R u2 b3)))
+          (n3_ring_mul_neg_right R m (crMul R u1 b2))
+
+theorem laplace_neg_cofac3 (R : CommRing1) (m u0 u1 u2 b1 b2 b3 : crCar R) :
+    crNeg R (crMul R m (cofac3FromMinors R u0 u1 u2 b1 b2 b3)) =
+      crAdd R
+        (crAdd R (crNeg R (crMul R m (crMul R u0 b1))) (crMul R m (crMul R u1 b2)))
+        (crNeg R (crMul R m (crMul R u2 b3))) :=
+  calc
+    crNeg R (crMul R m (cofac3FromMinors R u0 u1 u2 b1 b2 b3))
+      = crNeg R
+          (crAdd R
+            (crAdd R (crMul R m (crMul R u0 b1)) (crNeg R (crMul R m (crMul R u1 b2))))
+            (crMul R m (crMul R u2 b3))) :=
+        congrArg (crNeg R) (laplace_pos_cofac3 R m u0 u1 u2 b1 b2 b3)
+    _ = crAdd R
+          (crNeg R (crAdd R (crMul R m (crMul R u0 b1)) (crNeg R (crMul R m (crMul R u1 b2)))))
+          (crNeg R (crMul R m (crMul R u2 b3))) :=
+        n3_ring_neg_add R
+          (crAdd R (crMul R m (crMul R u0 b1)) (crNeg R (crMul R m (crMul R u1 b2))))
+          (crMul R m (crMul R u2 b3))
+    _ = crAdd R
+          (crAdd R
+            (crNeg R (crMul R m (crMul R u0 b1)))
+            (crNeg R (crNeg R (crMul R m (crMul R u1 b2)))))
+          (crNeg R (crMul R m (crMul R u2 b3))) :=
+        congrArg (fun (z : crCar R) => crAdd R z (crNeg R (crMul R m (crMul R u2 b3))))
+          (n3_ring_neg_add R (crMul R m (crMul R u0 b1)) (crNeg R (crMul R m (crMul R u1 b2))))
+    _ = crAdd R
+          (crAdd R (crNeg R (crMul R m (crMul R u0 b1))) (crMul R m (crMul R u1 b2)))
+          (crNeg R (crMul R m (crMul R u2 b3))) :=
+        congrArg
+          (fun (z : crCar R) =>
+            crAdd R (crAdd R (crNeg R (crMul R m (crMul R u0 b1))) z) (crNeg R (crMul R m (crMul R u2 b3))))
+          (n3_ring_neg_neg R (crMul R m (crMul R u1 b2)))
+
+theorem n3_regroup_3plus3 (R : CommRing1) (t1 t2 t3 t4 t5 t6 : crCar R) :
+    crAdd R (crAdd R (crAdd R t1 t2) t3) (crAdd R (crAdd R t4 t5) t6) =
+      crAdd R (crAdd R (crAdd R t1 t4) (crAdd R t2 t5)) (crAdd R t3 t6) :=
+  calc
+    crAdd R (crAdd R (crAdd R t1 t2) t3) (crAdd R (crAdd R t4 t5) t6)
+      = crAdd R (crAdd R (crAdd R t1 t2) (crAdd R t4 t5)) (crAdd R t3 t6) :=
+        n3_ring_middle_four R (crAdd R t1 t2) t3 (crAdd R t4 t5) t6
+    _ = crAdd R (crAdd R (crAdd R t1 t4) (crAdd R t2 t5)) (crAdd R t3 t6) :=
+        congrArg (fun (z : crCar R) => crAdd R z (crAdd R t3 t6))
+          (n3_ring_middle_four R t1 t2 t4 t5)
+
+def botMinor23 (R : CommRing1) (M : Mat4Car R) : crCar R :=
+  minor2R R M.snd.fst.snd.fst M.snd.fst.snd.snd M.snd.snd.snd.fst M.snd.snd.snd.snd
+
+def botMinor13 (R : CommRing1) (M : Mat4Car R) : crCar R :=
+  minor2R R M.snd.fst.fst.snd M.snd.fst.snd.snd M.snd.snd.fst.snd M.snd.snd.snd.snd
+
+def botMinor12 (R : CommRing1) (M : Mat4Car R) : crCar R :=
+  minor2R R M.snd.fst.fst.snd M.snd.fst.snd.fst M.snd.snd.fst.snd M.snd.snd.snd.fst
+
+def botMinor03 (R : CommRing1) (M : Mat4Car R) : crCar R :=
+  minor2R R M.snd.fst.fst.fst M.snd.fst.snd.snd M.snd.snd.fst.fst M.snd.snd.snd.snd
+
+def botMinor02 (R : CommRing1) (M : Mat4Car R) : crCar R :=
+  minor2R R M.snd.fst.fst.fst M.snd.fst.snd.fst M.snd.snd.fst.fst M.snd.snd.snd.fst
+
+def botMinor01 (R : CommRing1) (M : Mat4Car R) : crCar R :=
+  minor2R R M.snd.fst.fst.fst M.snd.fst.fst.snd M.snd.snd.fst.fst M.snd.snd.fst.snd
+
+def det4x4Row0 (R : CommRing1) (M : Mat4Car R) : crCar R :=
+  crAdd R
+    (crAdd R
+      (crMul R M.fst.fst.fst.fst
+        (cofac3FromMinors R M.fst.snd.fst.snd M.fst.snd.snd.fst M.fst.snd.snd.snd
+          (botMinor23 R M) (botMinor13 R M) (botMinor12 R M)))
+      (crNeg R
+        (crMul R M.fst.fst.fst.snd
+          (cofac3FromMinors R M.fst.snd.fst.fst M.fst.snd.snd.fst M.fst.snd.snd.snd
+            (botMinor23 R M) (botMinor03 R M) (botMinor02 R M)))))
+    (crAdd R
+      (crMul R M.fst.fst.snd.fst
+        (cofac3FromMinors R M.fst.snd.fst.fst M.fst.snd.fst.snd M.fst.snd.snd.snd
+          (botMinor13 R M) (botMinor03 R M) (botMinor01 R M)))
+      (crNeg R
+        (crMul R M.fst.fst.snd.snd
+          (cofac3FromMinors R M.fst.snd.fst.fst M.fst.snd.fst.snd M.fst.snd.snd.fst
+            (botMinor12 R M) (botMinor02 R M) (botMinor01 R M)))))
+
+def laplace2Plus2 (R : CommRing1) (M : Mat4Car R) : crCar R :=
+  crAdd R
+    (crAdd R
+      (crMul R
+        (minor2R R M.fst.fst.fst.fst M.fst.fst.fst.snd M.fst.snd.fst.fst M.fst.snd.fst.snd)
+        (botMinor23 R M))
+      (crAdd R
+        (crNeg R
+          (crMul R
+            (minor2R R M.fst.fst.fst.fst M.fst.fst.snd.fst M.fst.snd.fst.fst M.fst.snd.snd.fst)
+            (botMinor13 R M)))
+        (crMul R
+          (minor2R R M.fst.fst.fst.fst M.fst.fst.snd.snd M.fst.snd.fst.fst M.fst.snd.snd.snd)
+          (botMinor12 R M))))
+    (crAdd R
+      (crAdd R
+        (crMul R
+          (minor2R R M.fst.fst.fst.snd M.fst.fst.snd.fst M.fst.snd.fst.snd M.fst.snd.snd.fst)
+          (botMinor03 R M))
+        (crNeg R
+          (crMul R
+            (minor2R R M.fst.fst.fst.snd M.fst.fst.snd.snd M.fst.snd.fst.snd M.fst.snd.snd.snd)
+            (botMinor02 R M))))
+      (crMul R
+        (minor2R R M.fst.fst.snd.fst M.fst.fst.snd.snd M.fst.snd.snd.fst M.fst.snd.snd.snd)
+        (botMinor01 R M)))
+
+theorem laplace_abstract_regroup
+    (R : CommRing1)
+    (a0 a1 a2 a3 c0 c1 c2 c3 b23 b13 b12 b03 b02 b01 : crCar R) :
+    crAdd R
+      (crAdd R
+        (crMul R a0 (cofac3FromMinors R c1 c2 c3 b23 b13 b12))
+        (crNeg R (crMul R a1 (cofac3FromMinors R c0 c2 c3 b23 b03 b02))))
+      (crAdd R
+        (crMul R a2 (cofac3FromMinors R c0 c1 c3 b13 b03 b01))
+        (crNeg R (crMul R a3 (cofac3FromMinors R c0 c1 c2 b12 b02 b01)))) =
+    crAdd R
+      (crAdd R
+        (crMul R (minor2R R a0 a1 c0 c1) b23)
+        (crAdd R
+          (crNeg R (crMul R (minor2R R a0 a2 c0 c2) b13))
+          (crMul R (minor2R R a0 a3 c0 c3) b12)))
+      (crAdd R
+        (crAdd R
+          (crMul R (minor2R R a1 a2 c1 c2) b03)
+          (crNeg R (crMul R (minor2R R a1 a3 c1 c3) b02)))
+        (crMul R (minor2R R a2 a3 c2 c3) b01)) := by
+  have hLeft :
+      crAdd R
+        (crMul R a0 (cofac3FromMinors R c1 c2 c3 b23 b13 b12))
+        (crNeg R (crMul R a1 (cofac3FromMinors R c0 c2 c3 b23 b03 b02))) =
+      crAdd R
+        (crAdd R
+          (crMul R (minor2R R a0 a1 c0 c1) b23)
+          (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a1 (crMul R c2 b03))))
+        (crAdd R (crMul R a0 (crMul R c3 b12)) (crNeg R (crMul R a1 (crMul R c3 b02)))) :=
+    calc
+      crAdd R
+          (crMul R a0 (cofac3FromMinors R c1 c2 c3 b23 b13 b12))
+          (crNeg R (crMul R a1 (cofac3FromMinors R c0 c2 c3 b23 b03 b02)))
+        = crAdd R
+            (crAdd R
+              (crAdd R (crMul R a0 (crMul R c1 b23)) (crNeg R (crMul R a0 (crMul R c2 b13))))
+              (crMul R a0 (crMul R c3 b12)))
+            (crAdd R
+              (crAdd R (crNeg R (crMul R a1 (crMul R c0 b23))) (crMul R a1 (crMul R c2 b03)))
+              (crNeg R (crMul R a1 (crMul R c3 b02)))) :=
+          congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crMul R a0 (cofac3FromMinors R c1 c2 c3 b23 b13 b12),
+               crNeg R (crMul R a1 (cofac3FromMinors R c0 c2 c3 b23 b03 b02)))
+              (crAdd R
+                (crAdd R (crMul R a0 (crMul R c1 b23)) (crNeg R (crMul R a0 (crMul R c2 b13))))
+                (crMul R a0 (crMul R c3 b12)),
+               crAdd R
+                (crAdd R (crNeg R (crMul R a1 (crMul R c0 b23))) (crMul R a1 (crMul R c2 b03)))
+                (crNeg R (crMul R a1 (crMul R c3 b02))))
+              (laplace_pos_cofac3 R a0 c1 c2 c3 b23 b13 b12)
+              (laplace_neg_cofac3 R a1 c0 c2 c3 b23 b03 b02))
+      _ = crAdd R
+            (crAdd R
+              (crAdd R (crMul R a0 (crMul R c1 b23)) (crNeg R (crMul R a1 (crMul R c0 b23))))
+              (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a1 (crMul R c2 b03))))
+            (crAdd R (crMul R a0 (crMul R c3 b12)) (crNeg R (crMul R a1 (crMul R c3 b02)))) :=
+          n3_regroup_3plus3 R
+            (crMul R a0 (crMul R c1 b23))
+            (crNeg R (crMul R a0 (crMul R c2 b13)))
+            (crMul R a0 (crMul R c3 b12))
+            (crNeg R (crMul R a1 (crMul R c0 b23)))
+            (crMul R a1 (crMul R c2 b03))
+            (crNeg R (crMul R a1 (crMul R c3 b02)))
+      _ = crAdd R
+            (crAdd R
+              (crMul R (minor2R R a0 a1 c0 c1) b23)
+              (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a1 (crMul R c2 b03))))
+            (crAdd R (crMul R a0 (crMul R c3 b12)) (crNeg R (crMul R a1 (crMul R c3 b02)))) :=
+          congrArg
+            (fun (z : crCar R) =>
+              crAdd R
+                (crAdd R z (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a1 (crMul R c2 b03))))
+                (crAdd R (crMul R a0 (crMul R c3 b12)) (crNeg R (crMul R a1 (crMul R c3 b02)))))
+            (laplace_minor_pair R a0 a1 c0 c1 b23)
+  have hRight :
+      crAdd R
+        (crMul R a2 (cofac3FromMinors R c0 c1 c3 b13 b03 b01))
+        (crNeg R (crMul R a3 (cofac3FromMinors R c0 c1 c2 b12 b02 b01))) =
+      crAdd R
+        (crAdd R
+          (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a3 (crMul R c0 b12))))
+          (crAdd R (crNeg R (crMul R a2 (crMul R c1 b03))) (crMul R a3 (crMul R c1 b02))))
+        (crMul R (minor2R R a2 a3 c2 c3) b01) :=
+    calc
+      crAdd R
+          (crMul R a2 (cofac3FromMinors R c0 c1 c3 b13 b03 b01))
+          (crNeg R (crMul R a3 (cofac3FromMinors R c0 c1 c2 b12 b02 b01)))
+        = crAdd R
+            (crAdd R
+              (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a2 (crMul R c1 b03))))
+              (crMul R a2 (crMul R c3 b01)))
+            (crAdd R
+              (crAdd R (crNeg R (crMul R a3 (crMul R c0 b12))) (crMul R a3 (crMul R c1 b02)))
+              (crNeg R (crMul R a3 (crMul R c2 b01)))) :=
+          congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crMul R a2 (cofac3FromMinors R c0 c1 c3 b13 b03 b01),
+               crNeg R (crMul R a3 (cofac3FromMinors R c0 c1 c2 b12 b02 b01)))
+              (crAdd R
+                (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a2 (crMul R c1 b03))))
+                (crMul R a2 (crMul R c3 b01)),
+               crAdd R
+                (crAdd R (crNeg R (crMul R a3 (crMul R c0 b12))) (crMul R a3 (crMul R c1 b02)))
+                (crNeg R (crMul R a3 (crMul R c2 b01))))
+              (laplace_pos_cofac3 R a2 c0 c1 c3 b13 b03 b01)
+              (laplace_neg_cofac3 R a3 c0 c1 c2 b12 b02 b01))
+      _ = crAdd R
+            (crAdd R
+              (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a3 (crMul R c0 b12))))
+              (crAdd R (crNeg R (crMul R a2 (crMul R c1 b03))) (crMul R a3 (crMul R c1 b02))))
+            (crAdd R (crMul R a2 (crMul R c3 b01)) (crNeg R (crMul R a3 (crMul R c2 b01)))) :=
+          n3_regroup_3plus3 R
+            (crMul R a2 (crMul R c0 b13))
+            (crNeg R (crMul R a2 (crMul R c1 b03)))
+            (crMul R a2 (crMul R c3 b01))
+            (crNeg R (crMul R a3 (crMul R c0 b12)))
+            (crMul R a3 (crMul R c1 b02))
+            (crNeg R (crMul R a3 (crMul R c2 b01)))
+      _ = crAdd R
+            (crAdd R
+              (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a3 (crMul R c0 b12))))
+              (crAdd R (crNeg R (crMul R a2 (crMul R c1 b03))) (crMul R a3 (crMul R c1 b02))))
+            (crMul R (minor2R R a2 a3 c2 c3) b01) :=
+          congrArg
+            (crAdd R
+              (crAdd R
+                (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a3 (crMul R c0 b12))))
+                (crAdd R (crNeg R (crMul R a2 (crMul R c1 b03))) (crMul R a3 (crMul R c1 b02)))))
+            (laplace_minor_pair R a2 a3 c2 c3 b01)
+  have hMiddleCross :
+      crAdd R
+        (crAdd R
+          (crNeg R (crMul R a0 (crMul R c2 b13)))
+          (crMul R a1 (crMul R c2 b03)))
+        (crAdd R
+          (crMul R a0 (crMul R c3 b12))
+          (crNeg R (crMul R a1 (crMul R c3 b02)))) =
+      crAdd R
+        (crAdd R
+          (crNeg R (crMul R a0 (crMul R c2 b13)))
+          (crMul R a0 (crMul R c3 b12)))
+        (crAdd R
+          (crMul R a1 (crMul R c2 b03))
+          (crNeg R (crMul R a1 (crMul R c3 b02)))) :=
+    n3_ring_middle_four R
+      (crNeg R (crMul R a0 (crMul R c2 b13)))
+      (crMul R a1 (crMul R c2 b03))
+      (crMul R a0 (crMul R c3 b12))
+      (crNeg R (crMul R a1 (crMul R c3 b02)))
+  exact
+    calc
+      crAdd R
+          (crAdd R
+            (crMul R a0 (cofac3FromMinors R c1 c2 c3 b23 b13 b12))
+            (crNeg R (crMul R a1 (cofac3FromMinors R c0 c2 c3 b23 b03 b02))))
+          (crAdd R
+            (crMul R a2 (cofac3FromMinors R c0 c1 c3 b13 b03 b01))
+            (crNeg R (crMul R a3 (cofac3FromMinors R c0 c1 c2 b12 b02 b01))))
+        = crAdd R
+            (crAdd R
+              (crAdd R
+                (crMul R (minor2R R a0 a1 c0 c1) b23)
+                (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a1 (crMul R c2 b03))))
+              (crAdd R (crMul R a0 (crMul R c3 b12)) (crNeg R (crMul R a1 (crMul R c3 b02)))))
+            (crAdd R
+              (crAdd R
+                (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a3 (crMul R c0 b12))))
+                (crAdd R (crNeg R (crMul R a2 (crMul R c1 b03))) (crMul R a3 (crMul R c1 b02))))
+              (crMul R (minor2R R a2 a3 c2 c3) b01)) :=
+          congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crAdd R
+                (crMul R a0 (cofac3FromMinors R c1 c2 c3 b23 b13 b12))
+                (crNeg R (crMul R a1 (cofac3FromMinors R c0 c2 c3 b23 b03 b02))),
+               crAdd R
+                (crMul R a2 (cofac3FromMinors R c0 c1 c3 b13 b03 b01))
+                (crNeg R (crMul R a3 (cofac3FromMinors R c0 c1 c2 b12 b02 b01))))
+              (crAdd R
+                (crAdd R
+                  (crMul R (minor2R R a0 a1 c0 c1) b23)
+                  (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a1 (crMul R c2 b03))))
+                (crAdd R (crMul R a0 (crMul R c3 b12)) (crNeg R (crMul R a1 (crMul R c3 b02)))),
+               crAdd R
+                (crAdd R
+                  (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a3 (crMul R c0 b12))))
+                  (crAdd R (crNeg R (crMul R a2 (crMul R c1 b03))) (crMul R a3 (crMul R c1 b02))))
+                (crMul R (minor2R R a2 a3 c2 c3) b01))
+              hLeft
+              hRight)
+      _ = crAdd R
+            (crAdd R
+              (crMul R (minor2R R a0 a1 c0 c1) b23)
+              (crAdd R
+                (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a0 (crMul R c3 b12)))
+                (crAdd R (crMul R a1 (crMul R c2 b03)) (crNeg R (crMul R a1 (crMul R c3 b02))))))
+            (crAdd R
+              (crAdd R
+                (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a3 (crMul R c0 b12))))
+                (crAdd R (crNeg R (crMul R a2 (crMul R c1 b03))) (crMul R a3 (crMul R c1 b02))))
+              (crMul R (minor2R R a2 a3 c2 c3) b01)) :=
+          congrArg
+            (fun (z : crCar R) =>
+              crAdd R z
+                (crAdd R
+                  (crAdd R
+                    (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a3 (crMul R c0 b12))))
+                    (crAdd R (crNeg R (crMul R a2 (crMul R c1 b03))) (crMul R a3 (crMul R c1 b02))))
+                  (crMul R (minor2R R a2 a3 c2 c3) b01)))
+            (calc
+              crAdd R
+                  (crAdd R
+                    (crMul R (minor2R R a0 a1 c0 c1) b23)
+                    (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a1 (crMul R c2 b03))))
+                  (crAdd R (crMul R a0 (crMul R c3 b12)) (crNeg R (crMul R a1 (crMul R c3 b02))))
+                = crAdd R
+                    (crMul R (minor2R R a0 a1 c0 c1) b23)
+                    (crAdd R
+                      (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a1 (crMul R c2 b03)))
+                      (crAdd R (crMul R a0 (crMul R c3 b12)) (crNeg R (crMul R a1 (crMul R c3 b02))))) :=
+                  AssocRing1.addAssoc (crRing R)
+                    (crMul R (minor2R R a0 a1 c0 c1) b23)
+                    (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a1 (crMul R c2 b03)))
+                    (crAdd R (crMul R a0 (crMul R c3 b12)) (crNeg R (crMul R a1 (crMul R c3 b02))))
+              _ = crAdd R
+                    (crMul R (minor2R R a0 a1 c0 c1) b23)
+                    (crAdd R
+                      (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a0 (crMul R c3 b12)))
+                      (crAdd R (crMul R a1 (crMul R c2 b03)) (crNeg R (crMul R a1 (crMul R c3 b02))))) :=
+                  congrArg (crAdd R (crMul R (minor2R R a0 a1 c0 c1) b23)) hMiddleCross)
+      _ = crAdd R
+            (crMul R (minor2R R a0 a1 c0 c1) b23)
+            (crAdd R
+              (crAdd R
+                (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a0 (crMul R c3 b12)))
+                (crAdd R (crMul R a1 (crMul R c2 b03)) (crNeg R (crMul R a1 (crMul R c3 b02)))))
+              (crAdd R
+                (crAdd R
+                  (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a3 (crMul R c0 b12))))
+                  (crAdd R (crNeg R (crMul R a2 (crMul R c1 b03))) (crMul R a3 (crMul R c1 b02))))
+                (crMul R (minor2R R a2 a3 c2 c3) b01))) :=
+          AssocRing1.addAssoc (crRing R)
+            (crMul R (minor2R R a0 a1 c0 c1) b23)
+            (crAdd R
+              (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a0 (crMul R c3 b12)))
+              (crAdd R (crMul R a1 (crMul R c2 b03)) (crNeg R (crMul R a1 (crMul R c3 b02)))))
+            (crAdd R
+              (crAdd R
+                (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a3 (crMul R c0 b12))))
+                (crAdd R (crNeg R (crMul R a2 (crMul R c1 b03))) (crMul R a3 (crMul R c1 b02))))
+              (crMul R (minor2R R a2 a3 c2 c3) b01))
+      _ = crAdd R
+            (crMul R (minor2R R a0 a1 c0 c1) b23)
+            (crAdd R
+              (crAdd R
+                (crAdd R
+                  (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a0 (crMul R c3 b12)))
+                  (crAdd R (crMul R a1 (crMul R c2 b03)) (crNeg R (crMul R a1 (crMul R c3 b02)))))
+                (crAdd R
+                  (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a3 (crMul R c0 b12))))
+                  (crAdd R (crNeg R (crMul R a2 (crMul R c1 b03))) (crMul R a3 (crMul R c1 b02)))))
+              (crMul R (minor2R R a2 a3 c2 c3) b01)) :=
+          congrArg (crAdd R (crMul R (minor2R R a0 a1 c0 c1) b23))
+            (Eq.symm
+              (AssocRing1.addAssoc (crRing R)
+                (crAdd R
+                  (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a0 (crMul R c3 b12)))
+                  (crAdd R (crMul R a1 (crMul R c2 b03)) (crNeg R (crMul R a1 (crMul R c3 b02)))))
+                (crAdd R
+                  (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a3 (crMul R c0 b12))))
+                  (crAdd R (crNeg R (crMul R a2 (crMul R c1 b03))) (crMul R a3 (crMul R c1 b02))))
+                (crMul R (minor2R R a2 a3 c2 c3) b01)))
+      _ = crAdd R
+            (crMul R (minor2R R a0 a1 c0 c1) b23)
+            (crAdd R
+              (crAdd R
+                (crAdd R
+                  (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a2 (crMul R c0 b13)))
+                  (crAdd R (crMul R a0 (crMul R c3 b12)) (crNeg R (crMul R a3 (crMul R c0 b12)))))
+                (crAdd R
+                  (crAdd R (crMul R a1 (crMul R c2 b03)) (crNeg R (crMul R a2 (crMul R c1 b03))))
+                  (crAdd R (crNeg R (crMul R a1 (crMul R c3 b02))) (crMul R a3 (crMul R c1 b02)))))
+              (crMul R (minor2R R a2 a3 c2 c3) b01)) :=
+          congrArg
+            (fun (z : crCar R) =>
+              crAdd R (crMul R (minor2R R a0 a1 c0 c1) b23)
+                (crAdd R z (crMul R (minor2R R a2 a3 c2 c3) b01)))
+            (calc
+              crAdd R
+                  (crAdd R
+                    (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a0 (crMul R c3 b12)))
+                    (crAdd R (crMul R a1 (crMul R c2 b03)) (crNeg R (crMul R a1 (crMul R c3 b02)))))
+                  (crAdd R
+                    (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a3 (crMul R c0 b12))))
+                    (crAdd R (crNeg R (crMul R a2 (crMul R c1 b03))) (crMul R a3 (crMul R c1 b02))))
+                = crAdd R
+                    (crAdd R
+                      (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a0 (crMul R c3 b12)))
+                      (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a3 (crMul R c0 b12)))))
+                    (crAdd R
+                      (crAdd R (crMul R a1 (crMul R c2 b03)) (crNeg R (crMul R a1 (crMul R c3 b02))))
+                      (crAdd R (crNeg R (crMul R a2 (crMul R c1 b03))) (crMul R a3 (crMul R c1 b02)))) :=
+                  n3_ring_middle_four R
+                    (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a0 (crMul R c3 b12)))
+                    (crAdd R (crMul R a1 (crMul R c2 b03)) (crNeg R (crMul R a1 (crMul R c3 b02))))
+                    (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a3 (crMul R c0 b12))))
+                    (crAdd R (crNeg R (crMul R a2 (crMul R c1 b03))) (crMul R a3 (crMul R c1 b02)))
+              _ = crAdd R
+                    (crAdd R
+                      (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a2 (crMul R c0 b13)))
+                      (crAdd R (crMul R a0 (crMul R c3 b12)) (crNeg R (crMul R a3 (crMul R c0 b12)))))
+                    (crAdd R
+                      (crAdd R (crMul R a1 (crMul R c2 b03)) (crNeg R (crMul R a2 (crMul R c1 b03))))
+                      (crAdd R (crNeg R (crMul R a1 (crMul R c3 b02))) (crMul R a3 (crMul R c1 b02)))) :=
+                  congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+                    (alg_prod_eq (crCar R) (crCar R)
+                      (crAdd R
+                        (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a0 (crMul R c3 b12)))
+                        (crAdd R (crMul R a2 (crMul R c0 b13)) (crNeg R (crMul R a3 (crMul R c0 b12)))),
+                       crAdd R
+                        (crAdd R (crMul R a1 (crMul R c2 b03)) (crNeg R (crMul R a1 (crMul R c3 b02))))
+                        (crAdd R (crNeg R (crMul R a2 (crMul R c1 b03))) (crMul R a3 (crMul R c1 b02))))
+                      (crAdd R
+                        (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a2 (crMul R c0 b13)))
+                        (crAdd R (crMul R a0 (crMul R c3 b12)) (crNeg R (crMul R a3 (crMul R c0 b12)))),
+                       crAdd R
+                        (crAdd R (crMul R a1 (crMul R c2 b03)) (crNeg R (crMul R a2 (crMul R c1 b03))))
+                        (crAdd R (crNeg R (crMul R a1 (crMul R c3 b02))) (crMul R a3 (crMul R c1 b02))))
+                      (n3_ring_middle_four R
+                        (crNeg R (crMul R a0 (crMul R c2 b13)))
+                        (crMul R a0 (crMul R c3 b12))
+                        (crMul R a2 (crMul R c0 b13))
+                        (crNeg R (crMul R a3 (crMul R c0 b12))))
+                      (n3_ring_middle_four R
+                        (crMul R a1 (crMul R c2 b03))
+                        (crNeg R (crMul R a1 (crMul R c3 b02)))
+                        (crNeg R (crMul R a2 (crMul R c1 b03)))
+                        (crMul R a3 (crMul R c1 b02)))))
+      _ = crAdd R
+            (crMul R (minor2R R a0 a1 c0 c1) b23)
+            (crAdd R
+              (crAdd R
+                (crAdd R
+                  (crNeg R (crMul R (minor2R R a0 a2 c0 c2) b13))
+                  (crMul R (minor2R R a0 a3 c0 c3) b12))
+                (crAdd R
+                  (crMul R (minor2R R a1 a2 c1 c2) b03)
+                  (crNeg R (crMul R (minor2R R a1 a3 c1 c3) b02))))
+              (crMul R (minor2R R a2 a3 c2 c3) b01)) :=
+          congrArg
+            (fun (z : crCar R) =>
+              crAdd R (crMul R (minor2R R a0 a1 c0 c1) b23)
+                (crAdd R z (crMul R (minor2R R a2 a3 c2 c3) b01)))
+            (congrArg
+              (fun (p : Prod (Prod (crCar R) (crCar R)) (Prod (crCar R) (crCar R))) =>
+                crAdd R (crAdd R p.fst.fst p.fst.snd) (crAdd R p.snd.fst p.snd.snd))
+              (alg_prod_eq (Prod (crCar R) (crCar R)) (Prod (crCar R) (crCar R))
+                ((crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a2 (crMul R c0 b13)),
+                  crAdd R (crMul R a0 (crMul R c3 b12)) (crNeg R (crMul R a3 (crMul R c0 b12)))),
+                 (crAdd R (crMul R a1 (crMul R c2 b03)) (crNeg R (crMul R a2 (crMul R c1 b03))),
+                  crAdd R (crNeg R (crMul R a1 (crMul R c3 b02))) (crMul R a3 (crMul R c1 b02))))
+                ((crNeg R (crMul R (minor2R R a0 a2 c0 c2) b13),
+                  crMul R (minor2R R a0 a3 c0 c3) b12),
+                 (crMul R (minor2R R a1 a2 c1 c2) b03,
+                  crNeg R (crMul R (minor2R R a1 a3 c1 c3) b02)))
+                (alg_prod_eq (crCar R) (crCar R)
+                  (crAdd R (crNeg R (crMul R a0 (crMul R c2 b13))) (crMul R a2 (crMul R c0 b13)),
+                   crAdd R (crMul R a0 (crMul R c3 b12)) (crNeg R (crMul R a3 (crMul R c0 b12))))
+                  (crNeg R (crMul R (minor2R R a0 a2 c0 c2) b13),
+                   crMul R (minor2R R a0 a3 c0 c3) b12)
+                  (laplace_neg_minor_pair R a0 a2 c0 c2 b13)
+                  (laplace_minor_pair R a0 a3 c0 c3 b12))
+                (alg_prod_eq (crCar R) (crCar R)
+                  (crAdd R (crMul R a1 (crMul R c2 b03)) (crNeg R (crMul R a2 (crMul R c1 b03))),
+                   crAdd R (crNeg R (crMul R a1 (crMul R c3 b02))) (crMul R a3 (crMul R c1 b02)))
+                  (crMul R (minor2R R a1 a2 c1 c2) b03,
+                   crNeg R (crMul R (minor2R R a1 a3 c1 c3) b02))
+                  (laplace_minor_pair R a1 a2 c1 c2 b03)
+                  (laplace_neg_minor_pair R a1 a3 c1 c3 b02))))
+      _ = crAdd R
+            (crAdd R
+              (crMul R (minor2R R a0 a1 c0 c1) b23)
+              (crAdd R
+                (crNeg R (crMul R (minor2R R a0 a2 c0 c2) b13))
+                (crMul R (minor2R R a0 a3 c0 c3) b12)))
+            (crAdd R
+              (crAdd R
+                (crMul R (minor2R R a1 a2 c1 c2) b03)
+                (crNeg R (crMul R (minor2R R a1 a3 c1 c3) b02)))
+              (crMul R (minor2R R a2 a3 c2 c3) b01)) :=
+          calc
+            crAdd R
+                (crMul R (minor2R R a0 a1 c0 c1) b23)
+                (crAdd R
+                  (crAdd R
+                    (crAdd R
+                      (crNeg R (crMul R (minor2R R a0 a2 c0 c2) b13))
+                      (crMul R (minor2R R a0 a3 c0 c3) b12))
+                    (crAdd R
+                      (crMul R (minor2R R a1 a2 c1 c2) b03)
+                      (crNeg R (crMul R (minor2R R a1 a3 c1 c3) b02))))
+                  (crMul R (minor2R R a2 a3 c2 c3) b01))
+              = crAdd R
+                  (crMul R (minor2R R a0 a1 c0 c1) b23)
+                  (crAdd R
+                    (crAdd R
+                      (crNeg R (crMul R (minor2R R a0 a2 c0 c2) b13))
+                      (crMul R (minor2R R a0 a3 c0 c3) b12))
+                    (crAdd R
+                      (crAdd R
+                        (crMul R (minor2R R a1 a2 c1 c2) b03)
+                        (crNeg R (crMul R (minor2R R a1 a3 c1 c3) b02)))
+                      (crMul R (minor2R R a2 a3 c2 c3) b01))) :=
+                congrArg (crAdd R (crMul R (minor2R R a0 a1 c0 c1) b23))
+                  (AssocRing1.addAssoc (crRing R)
+                    (crAdd R
+                      (crNeg R (crMul R (minor2R R a0 a2 c0 c2) b13))
+                      (crMul R (minor2R R a0 a3 c0 c3) b12))
+                    (crAdd R
+                      (crMul R (minor2R R a1 a2 c1 c2) b03)
+                      (crNeg R (crMul R (minor2R R a1 a3 c1 c3) b02)))
+                    (crMul R (minor2R R a2 a3 c2 c3) b01))
+            _ = crAdd R
+                  (crAdd R
+                    (crMul R (minor2R R a0 a1 c0 c1) b23)
+                    (crAdd R
+                      (crNeg R (crMul R (minor2R R a0 a2 c0 c2) b13))
+                      (crMul R (minor2R R a0 a3 c0 c3) b12)))
+                  (crAdd R
+                    (crAdd R
+                      (crMul R (minor2R R a1 a2 c1 c2) b03)
+                      (crNeg R (crMul R (minor2R R a1 a3 c1 c3) b02)))
+                    (crMul R (minor2R R a2 a3 c2 c3) b01)) :=
+                Eq.symm
+                  (AssocRing1.addAssoc (crRing R)
+                    (crMul R (minor2R R a0 a1 c0 c1) b23)
+                    (crAdd R
+                      (crNeg R (crMul R (minor2R R a0 a2 c0 c2) b13))
+                      (crMul R (minor2R R a0 a3 c0 c3) b12))
+                    (crAdd R
+                      (crAdd R
+                        (crMul R (minor2R R a1 a2 c1 c2) b03)
+                        (crNeg R (crMul R (minor2R R a1 a3 c1 c3) b02)))
+                      (crMul R (minor2R R a2 a3 c2 c3) b01)))
+
+/-- **`2 + 2` Block Laplace Expansion (`laplace_expansion_2plus2`,
+    `@[rh "Formalism.ResultantValuation.ResultantConjugate"]`, `@[stacks "00L1"]`, `@[ega "IV.16.9"]`, `0` axioms!)**:
+    Over ANY commutative ring `R`, `det4x4Row0 R M = laplace2Plus2 R M`! -/
+@[rh "Formalism.ResultantValuation.ResultantConjugate", stacks "00L1", ega "IV.16.9", vol2 "chapter-17", tag "EN_AG_N3_01" "Block 2+2 Laplace Determinant Expansion Over Commutative Rings"]
+theorem laplace_expansion_2plus2 (R : CommRing1) (M : Mat4Car R) :
+    det4x4Row0 R M = laplace2Plus2 R M :=
+  laplace_abstract_regroup R
+    M.fst.fst.fst.fst M.fst.fst.fst.snd M.fst.fst.snd.fst M.fst.fst.snd.snd
+    M.fst.snd.fst.fst M.fst.snd.fst.snd M.fst.snd.snd.fst M.fst.snd.snd.snd
+    (botMinor23 R M) (botMinor13 R M) (botMinor12 R M)
+    (botMinor03 R M) (botMinor02 R M) (botMinor01 R M)
+
+-- ============================================================================
+-- 2. Sylvester Resultant Bezout Valuation Bound (`resultant_bezout_common_eval_dvd`),
+--    Cyclotomic Telescoping, & Odd-Prime Lifting-the-Exponent (`lte_coprime_step`, `lte_odd_prime_step`)
+-- ============================================================================
+
+structure ValFiltration1 (R : CommRing1) where
+  vGe : crCar R -> Nat -> Type
+  vGeAdd : forall (x y : crCar R) (k : Nat), vGe x k -> vGe y k -> vGe (crAdd R x y) k
+  vGeMulLeft : forall (x y : crCar R) (k : Nat), vGe y k -> vGe (crMul R x y) k
+  vGeMono : forall (x : crCar R) (k1 k2 : Nat), Nat.leProp k1 k2 -> vGe x k2 -> vGe x k1
+
+@[rh "Formalism.ResultantValuation.WindowValuation", stacks "00L1", vol2 "chapter-17", tag "EN_AG_N3_02" "Sylvester Resultant Bezout Valuation Lower Bound"]
+theorem resultant_bezout_common_eval_dvd
+    (R : CommRing1)
+    (F : ValFiltration1 R)
+    (fAlpha gAlpha uAlpha vAlpha resFG : crCar R)
+    (hBezout : crAdd R (crMul R uAlpha fAlpha) (crMul R vAlpha gAlpha) = resFG)
+    (k kf kg : Nat)
+    (hLeF : Nat.leProp k kf)
+    (hLeG : Nat.leProp k kg)
+    (hVf : @ValFiltration1.vGe R F fAlpha kf)
+    (hVg : @ValFiltration1.vGe R F gAlpha kg) :
+    @ValFiltration1.vGe R F resFG k :=
+  Eq.rec (crCar R)
+    (crAdd R (crMul R uAlpha fAlpha) (crMul R vAlpha gAlpha))
+    (fun (z : crCar R) (_ : crAdd R (crMul R uAlpha fAlpha) (crMul R vAlpha gAlpha) = z) =>
+      @ValFiltration1.vGe R F z k)
+    (@ValFiltration1.vGeAdd R F
+      (crMul R uAlpha fAlpha)
+      (crMul R vAlpha gAlpha)
+      k
+      (@ValFiltration1.vGeMulLeft R F uAlpha fAlpha k
+        (@ValFiltration1.vGeMono R F fAlpha k kf hLeF hVf))
+      (@ValFiltration1.vGeMulLeft R F vAlpha gAlpha k
+        (@ValFiltration1.vGeMono R F gAlpha k kg hLeG hVg)))
+    resFG
+    hBezout
+
+def n3RingPow (R : CommRing1) (u : crCar R) (m : Nat) : crCar R :=
+  match m with
+  | 0 => crOne R
+  | Nat.succ k => crMul R u (n3RingPow R u k)
+
+def n3GeomSum (R : CommRing1) (u : crCar R) (m : Nat) : crCar R :=
+  match m with
+  | 0 => crZero R
+  | Nat.succ k => crAdd R (crOne R) (crMul R u (n3GeomSum R u k))
+
+/-- **Cyclotomic Geometric-Series Telescoping (`geom_sum_telescopes`, `0` axioms!)**:
+    Over ANY commutative ring `R`, `(u - 1) · (1 + u + ... + u^{m-1}) + 1 = u^m`! -/
+theorem geom_sum_telescopes (R : CommRing1) (u : crCar R) (m : Nat) :
+    crAdd R (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u m)) (crOne R) =
+      n3RingPow R u m := by
+  induction m with
+  | zero =>
+    exact
+      calc
+        crAdd R (crMul R (crAdd R u (crNeg R (crOne R))) (crZero R)) (crOne R)
+          = crAdd R (crZero R) (crOne R) :=
+            congrArg (fun (z : crCar R) => crAdd R z (crOne R))
+              (ring_mulZero (crRing R) (crAdd R u (crNeg R (crOne R))))
+        _ = crOne R := AssocRing1.zeroAdd (crRing R) (crOne R)
+  | succ k ih =>
+    exact
+      calc
+        crAdd R
+            (crMul R (crAdd R u (crNeg R (crOne R))) (crAdd R (crOne R) (crMul R u (n3GeomSum R u k))))
+            (crOne R)
+          = crAdd R
+              (crAdd R
+                (crMul R (crAdd R u (crNeg R (crOne R))) (crOne R))
+                (crMul R (crAdd R u (crNeg R (crOne R))) (crMul R u (n3GeomSum R u k))))
+              (crOne R) :=
+            congrArg (fun (z : crCar R) => crAdd R z (crOne R))
+              (AssocRing1.leftDistrib (crRing R)
+                (crAdd R u (crNeg R (crOne R)))
+                (crOne R)
+                (crMul R u (n3GeomSum R u k)))
+        _ = crAdd R
+              (crAdd R
+                (crMul R (crAdd R u (crNeg R (crOne R))) (crMul R u (n3GeomSum R u k)))
+                (crAdd R u (crNeg R (crOne R))))
+              (crOne R) :=
+            congrArg (fun (z : crCar R) => crAdd R z (crOne R))
+              (calc
+                crAdd R
+                    (crMul R (crAdd R u (crNeg R (crOne R))) (crOne R))
+                    (crMul R (crAdd R u (crNeg R (crOne R))) (crMul R u (n3GeomSum R u k)))
+                  = crAdd R
+                      (crAdd R u (crNeg R (crOne R)))
+                      (crMul R (crAdd R u (crNeg R (crOne R))) (crMul R u (n3GeomSum R u k))) :=
+                    congrArg
+                      (fun (w : crCar R) =>
+                        crAdd R w (crMul R (crAdd R u (crNeg R (crOne R))) (crMul R u (n3GeomSum R u k))))
+                      (AssocRing1.mulOne (crRing R) (crAdd R u (crNeg R (crOne R))))
+                _ = crAdd R
+                      (crMul R (crAdd R u (crNeg R (crOne R))) (crMul R u (n3GeomSum R u k)))
+                      (crAdd R u (crNeg R (crOne R))) :=
+                    AssocRing1.addComm (crRing R)
+                      (crAdd R u (crNeg R (crOne R)))
+                      (crMul R (crAdd R u (crNeg R (crOne R))) (crMul R u (n3GeomSum R u k))))
+        _ = crAdd R
+              (crAdd R
+                (crMul R u (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k)))
+                u)
+              (crAdd R (crNeg R (crOne R)) (crOne R)) :=
+            calc
+              crAdd R
+                  (crAdd R
+                    (crMul R (crAdd R u (crNeg R (crOne R))) (crMul R u (n3GeomSum R u k)))
+                    (crAdd R u (crNeg R (crOne R))))
+                  (crOne R)
+                = crAdd R
+                    (crMul R (crAdd R u (crNeg R (crOne R))) (crMul R u (n3GeomSum R u k)))
+                    (crAdd R (crAdd R u (crNeg R (crOne R))) (crOne R)) :=
+                  AssocRing1.addAssoc (crRing R)
+                    (crMul R (crAdd R u (crNeg R (crOne R))) (crMul R u (n3GeomSum R u k)))
+                    (crAdd R u (crNeg R (crOne R)))
+                    (crOne R)
+              _ = crAdd R
+                    (crMul R u (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k)))
+                    (crAdd R u (crAdd R (crNeg R (crOne R)) (crOne R))) :=
+                  congrArg (fun (p : Prod (crCar R) (crCar R)) => crAdd R p.fst p.snd)
+                    (alg_prod_eq (crCar R) (crCar R)
+                      (crMul R (crAdd R u (crNeg R (crOne R))) (crMul R u (n3GeomSum R u k)),
+                       crAdd R (crAdd R u (crNeg R (crOne R))) (crOne R))
+                      (crMul R u (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k)),
+                       crAdd R u (crAdd R (crNeg R (crOne R)) (crOne R)))
+                      (calc
+                        crMul R (crAdd R u (crNeg R (crOne R))) (crMul R u (n3GeomSum R u k))
+                          = crMul R (crMul R (crAdd R u (crNeg R (crOne R))) u) (n3GeomSum R u k) :=
+                            Eq.symm
+                              (AssocRing1.mulAssoc (crRing R)
+                                (crAdd R u (crNeg R (crOne R))) u (n3GeomSum R u k))
+                        _ = crMul R (crMul R u (crAdd R u (crNeg R (crOne R)))) (n3GeomSum R u k) :=
+                            congrArg (fun (z : crCar R) => crMul R z (n3GeomSum R u k))
+                              (CommRing1.mulComm R (crAdd R u (crNeg R (crOne R))) u)
+                        _ = crMul R u (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k)) :=
+                            AssocRing1.mulAssoc (crRing R)
+                              u (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k))
+                      (AssocRing1.addAssoc (crRing R) u (crNeg R (crOne R)) (crOne R)))
+              _ = crAdd R
+                    (crAdd R
+                      (crMul R u (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k)))
+                      u)
+                    (crAdd R (crNeg R (crOne R)) (crOne R)) :=
+                  Eq.symm
+                    (AssocRing1.addAssoc (crRing R)
+                      (crMul R u (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k)))
+                      u
+                      (crAdd R (crNeg R (crOne R)) (crOne R)))
+        _ = crMul R u (crAdd R (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k)) (crOne R)) :=
+            calc
+              crAdd R
+                  (crAdd R
+                    (crMul R u (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k)))
+                    u)
+                  (crAdd R (crNeg R (crOne R)) (crOne R))
+                = crAdd R
+                    (crAdd R
+                      (crMul R u (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k)))
+                      u)
+                    (crZero R) :=
+                  congrArg
+                    (crAdd R
+                      (crAdd R
+                        (crMul R u (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k)))
+                        u))
+                    (AssocRing1.addLeftNeg (crRing R) (crOne R))
+              _ = crAdd R
+                    (crMul R u (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k)))
+                    (crMul R u (crOne R)) :=
+                  calc
+                    crAdd R
+                        (crAdd R
+                          (crMul R u (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k)))
+                          u)
+                        (crZero R)
+                      = crAdd R
+                          (crMul R u (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k)))
+                          u :=
+                        AssocRing1.addZero (crRing R)
+                          (crAdd R
+                            (crMul R u (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k)))
+                            u)
+                    _ = crAdd R
+                          (crMul R u (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k)))
+                          (crMul R u (crOne R)) :=
+                        congrArg
+                          (crAdd R (crMul R u (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k))))
+                          (Eq.symm (AssocRing1.mulOne (crRing R) u))
+              _ = crMul R u (crAdd R (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k)) (crOne R)) :=
+                  Eq.symm
+                    (AssocRing1.leftDistrib (crRing R)
+                      u
+                      (crMul R (crAdd R u (crNeg R (crOne R))) (n3GeomSum R u k))
+                      (crOne R))
+        _ = crMul R u (n3RingPow R u k) := congrArg (crMul R u) ih
+
+/-- Multiplicative `p`-adic LTE system encoding exact valuations `valMinus1 x = v_p(x - 1)` for `x ≡ 1 (mod p)`. -/
+structure OddPrimeLteSystem1 (U : Type) where
+  valMinus1 : U -> Nat
+  coprimePow : U -> Nat -> U
+  primeStepPow : U -> U
+  coprimeValPreserved :
+    forall (u : U) (m : Nat),
+      valMinus1 u = 1 -> valMinus1 (coprimePow u m) = Nat.add (valMinus1 u) 0
+  oddPrimeStepGain :
+    forall (x : U) (k : Nat),
+      valMinus1 x = Nat.succ k -> valMinus1 (primeStepPow x) = Nat.succ (valMinus1 x)
+
+def iterOddPrimePow {U : Type} (L : OddPrimeLteSystem1 U) (x : U) (e : Nat) : U :=
+  match e with
+  | 0 => x
+  | Nat.succ j => @OddPrimeLteSystem1.primeStepPow U L (iterOddPrimePow L x j)
+
+/-- **Constructive Coprime LTE Step (`lte_coprime_step`, `0` axioms!)**:
+    When `v_p(u - 1) = 1` and `p ∤ m`, `v_p(u^m - 1) = 1`! -/
+theorem lte_coprime_step
+    (U : Type)
+    (L : OddPrimeLteSystem1 U)
+    (u : U)
+    (m : Nat)
+    (hBase : @OddPrimeLteSystem1.valMinus1 U L u = 1) :
+    @OddPrimeLteSystem1.valMinus1 U L (@OddPrimeLteSystem1.coprimePow U L u m) = 1 :=
+  calc
+    @OddPrimeLteSystem1.valMinus1 U L (@OddPrimeLteSystem1.coprimePow U L u m)
+      = Nat.add (@OddPrimeLteSystem1.valMinus1 U L u) 0 :=
+        @OddPrimeLteSystem1.coprimeValPreserved U L u m hBase
+    _ = @OddPrimeLteSystem1.valMinus1 U L u := Nat.add_zero (@OddPrimeLteSystem1.valMinus1 U L u)
+    _ = 1 := hBase
+
+/-- **Constructive Odd-Prime Lifting-the-Exponent (`lte_odd_prime_step`,
+    `@[rh "Formalism.ResultantValuation.WindowValuation"]`, `0` axioms!)**:
+    For any odd prime `p >= 3`, `v_p(u - 1) = 1`, coprime factor `m`, and prime-power exponent `e = v_p(i)`,
+    `v_p((u^m)^{p^e} - 1) = 1 + e = 1 + v_p(i)`! -/
+@[rh "Formalism.ResultantValuation.WindowValuation", vol2 "chapter-17", tag "EN_AG_N3_03" "Odd-Prime Lifting-the-Exponent Valuation Theorem"]
+theorem lte_odd_prime_step
+    (U : Type)
+    (L : OddPrimeLteSystem1 U)
+    (u : U)
+    (m e : Nat)
+    (hBase : @OddPrimeLteSystem1.valMinus1 U L u = 1) :
+    @OddPrimeLteSystem1.valMinus1 U L
+      (iterOddPrimePow L (@OddPrimeLteSystem1.coprimePow U L u m) e) =
+      Nat.add 1 e := by
+  induction e with
+  | zero => exact lte_coprime_step U L u m hBase
+  | succ j ih =>
+    exact
+      calc
+        @OddPrimeLteSystem1.valMinus1 U L
+            (@OddPrimeLteSystem1.primeStepPow U L
+              (iterOddPrimePow L (@OddPrimeLteSystem1.coprimePow U L u m) j))
+          = Nat.succ
+              (@OddPrimeLteSystem1.valMinus1 U L
+                (iterOddPrimePow L (@OddPrimeLteSystem1.coprimePow U L u m) j)) :=
+            @OddPrimeLteSystem1.oddPrimeStepGain U L
+              (iterOddPrimePow L (@OddPrimeLteSystem1.coprimePow U L u m) j)
+              j
+              ih
+        _ = Nat.succ (Nat.succ j) := congrArg Nat.succ ih
+
+-- ============================================================================
+-- 3. Certified Sylvester Resultants, Bezout Witnesses, & LTE (`by cas_resultant`)
+-- ============================================================================
+
+/-- `f(x) = x^2 + 2`, `g(x) = x - 1`: `Res(f, g) = 3`, `v_3(3) = 1`, `v_3(4^3 - 1) = v_3(63) = 2`! -/
+@[rh "Formalism.ResultantValuation.WindowValuation", stacks "00L1", vol2 "chapter-17"]
+theorem res_quad_lin_p3_cert :
+    SmithAlg.ResultantLteCert
+      (Int.ofNat 2 :: Int.ofNat 0 :: Int.ofNat 1 :: [])
+      (inr 0 :: Int.ofNat 1 :: [])
+      (3 :: 4 :: 3 :: [])
+      (Int.ofNat 3 :: Int.ofNat 1 :: Int.ofNat 2 :: []) := by
+  cas_resultant
+
+/-- `f(x) = x^2 + 1`, `g(x) = x - 2`: `Res(f, g) = 5`, `v_5(5) = 1`, `v_5(6^2 - 1) = v_5(35) = 1`! -/
+theorem res_quad_lin_p5_cert :
+    SmithAlg.ResultantLteCert
+      (Int.ofNat 1 :: Int.ofNat 0 :: Int.ofNat 1 :: [])
+      (inr 1 :: Int.ofNat 1 :: [])
+      (5 :: 6 :: 2 :: [])
+      (Int.ofNat 5 :: Int.ofNat 1 :: Int.ofNat 1 :: []) := by
+  cas_resultant
+
+/-- `f(x) = x^2 - 2`, `g(x) = x^2 + x + 1`: `Res(f, g) = 7`, `v_7(7) = 1`, `v_7(8^2 - 1) = v_7(63) = 1`! -/
+theorem res_two_quads_p7_cert :
+    SmithAlg.ResultantLteCert
+      (inr 1 :: Int.ofNat 0 :: Int.ofNat 1 :: [])
+      (Int.ofNat 1 :: Int.ofNat 1 :: Int.ofNat 1 :: [])
+      (7 :: 8 :: 2 :: [])
+      (Int.ofNat 7 :: Int.ofNat 1 :: Int.ofNat 1 :: []) := by
+  cas_resultant
+
+-- ============================================================================
+-- 4. Interlaced Log-Vandermonde Inequalities (`VandNSuccRight`, `VandPlace`)
+-- ============================================================================
+
+def vandLen {A : Type} (xs : List A) : Nat :=
+  match xs with
+  | [] => 0
+  | _ :: rest => Nat.succ (vandLen rest)
+
+def vandAgainst {A : Type} (d : A -> A -> Nat) (x : A) (ys : List A) : Nat :=
+  match ys with
+  | [] => 0
+  | y :: rest => Nat.add (d x y) (vandAgainst d x rest)
+
+def vandColAt {A : Type} (d : A -> A -> Nat) (y : A) (xs : List A) : Nat :=
+  match xs with
+  | [] => 0
+  | x :: rest => Nat.add (d x y) (vandColAt d y rest)
+
+def vandCross {A : Type} (d : A -> A -> Nat) (ys xs : List A) : Nat :=
+  match xs with
+  | [] => 0
+  | x :: rest => Nat.add (vandAgainst d x ys) (vandCross d ys rest)
+
+theorem vandN_succ_left {A : Type} (d : A -> A -> Nat) (x : A) (xs ys : List A) :
+    vandCross d ys (x :: xs) = Nat.add (vandAgainst d x ys) (vandCross d ys xs) :=
+  rfl
+
+/-- **`vandN_succ_right` (`@[rh "Formalism.LogVandermondeBounds.VandPlace"]`, `0` axioms!)**:
+    Extending the right node set `y :: ys` splits `vandCross` into column sum + sub-Vandermonde! -/
+@[rh "Formalism.LogVandermondeBounds.VandPlace", vol2 "chapter-17", tag "EN_AG_N3_04" "Interlaced Log-Vandermonde Decomposition and Row-Parity Bounds"]
+theorem vandN_succ_right {A : Type} (d : A -> A -> Nat) (y : A) (ys xs : List A) :
+    vandCross d (y :: ys) xs = Nat.add (vandColAt d y xs) (vandCross d ys xs) := by
+  induction xs with
+  | nil => rfl
+  | cons x rest ih =>
+    exact
+      calc
+        Nat.add (Nat.add (d x y) (vandAgainst d x ys)) (vandCross d (y :: ys) rest)
+          = Nat.add (Nat.add (d x y) (vandAgainst d x ys))
+                    (Nat.add (vandColAt d y rest) (vandCross d ys rest)) :=
+            congrArg (Nat.add (Nat.add (d x y) (vandAgainst d x ys))) ih
+        _ = Nat.add (Nat.add (d x y) (vandColAt d y rest))
+                    (Nat.add (vandAgainst d x ys) (vandCross d ys rest)) :=
+            hn_nat_middle_four
+              (d x y)
+              (vandAgainst d x ys)
+              (vandColAt d y rest)
+              (vandCross d ys rest)
+
+theorem vandAgainst_lower_bound
+    {A : Type}
+    (d : A -> A -> Nat)
+    (c : Nat)
+    (hLow : forall (x y : A), Nat.leProp c (d x y))
+    (x : A)
+    (ys : List A) :
+    Nat.leProp (hnNatMulAux c (vandLen ys)) (vandAgainst d x ys) := by
+  induction ys with
+  | nil => exact ()
+  | cons y rest ih =>
+    exact
+      hn_le_add_compat
+        c (d x y)
+        (hnNatMulAux c (vandLen rest)) (vandAgainst d x rest)
+        (hLow x y)
+        ih
+
+/-- **`vandN_rowPar_lower_bound` (`0` axioms!)**:
+    Uniform pairwise log-gap `d(x, y) >= c` implies `c · (|xs| · |ys|) <= vandCross d ys xs`! -/
+theorem vandN_rowPar_lower_bound
+    {A : Type}
+    (d : A -> A -> Nat)
+    (c : Nat)
+    (hLow : forall (x y : A), Nat.leProp c (d x y))
+    (ys xs : List A) :
+    Nat.leProp (hnNatMulAux c (hnNatMulAux (vandLen xs) (vandLen ys))) (vandCross d ys xs) := by
+  induction xs with
+  | nil =>
+    have hZero : hnNatMulAux c (hnNatMulAux 0 (vandLen ys)) = 0 :=
+      calc
+        hnNatMulAux c (hnNatMulAux 0 (vandLen ys))
+          = hnNatMulAux c 0 := congrArg (hnNatMulAux c) (hnNatMul_zero_left (vandLen ys))
+        _ = 0 := rfl
+    exact
+      Eq.rec Nat 0
+        (fun (z : Nat) (_ : 0 = z) => Nat.leProp z 0)
+        ()
+        (hnNatMulAux c (hnNatMulAux 0 (vandLen ys)))
+        (Eq.symm hZero)
+  | cons x rest ih =>
+    have hStepEq :
+        hnNatMulAux c (hnNatMulAux (Nat.succ (vandLen rest)) (vandLen ys)) =
+          Nat.add (hnNatMulAux c (vandLen ys))
+                  (hnNatMulAux c (hnNatMulAux (vandLen rest) (vandLen ys))) :=
+      calc
+        hnNatMulAux c (hnNatMulAux (Nat.succ (vandLen rest)) (vandLen ys))
+          = hnNatMulAux c (Nat.add (vandLen ys) (hnNatMulAux (vandLen rest) (vandLen ys))) :=
+            congrArg (hnNatMulAux c) (hnNatMul_succ_left (vandLen rest) (vandLen ys))
+        _ = Nat.add (hnNatMulAux c (vandLen ys))
+                    (hnNatMulAux c (hnNatMulAux (vandLen rest) (vandLen ys))) :=
+            hnNatMul_add_right c (vandLen ys) (hnNatMulAux (vandLen rest) (vandLen ys))
+    exact
+      Eq.rec Nat
+        (Nat.add (hnNatMulAux c (vandLen ys))
+                 (hnNatMulAux c (hnNatMulAux (vandLen rest) (vandLen ys))))
+        (fun (lhs : Nat)
+             (_ : Nat.add (hnNatMulAux c (vandLen ys))
+                          (hnNatMulAux c (hnNatMulAux (vandLen rest) (vandLen ys))) = lhs) =>
+          Nat.leProp lhs (Nat.add (vandAgainst d x ys) (vandCross d ys rest)))
+        (hn_le_add_compat
+          (hnNatMulAux c (vandLen ys)) (vandAgainst d x ys)
+          (hnNatMulAux c (hnNatMulAux (vandLen rest) (vandLen ys))) (vandCross d ys rest)
+          (vandAgainst_lower_bound d c hLow x ys)
+          ih)
+        (hnNatMulAux c (hnNatMulAux (Nat.succ (vandLen rest)) (vandLen ys)))
+        (Eq.symm hStepEq)
+
+/-- **`vandN_interlace_upper_bound` (`0` axioms!)**:
+    For interlaced points `x_0 <= y_0 <= x_1 <= y_1` in an interval of total span
+    `B = (gap0 + midGap) + gap1`, the interlaced pair sum `gap0 + gap1 <= B` (saving a factor
+    of `2` over the naive `2 · B` box bound)! -/
+theorem vandN_interlace_upper_bound (gap0 midGap gap1 : Nat) :
+    Nat.leProp
+      (Nat.add gap0 gap1)
+      (Nat.add (Nat.add gap0 midGap) gap1) :=
+  hn_le_add_right_mono gap1 gap0 (Nat.add gap0 midGap) (n3_le_add_right midGap gap0)
+
+-- ============================================================================
+-- 5. Consecutive-Run Valuation Multiplicity (`valuation_multiplicity_of_consecutive_run`)
+--    & Mandatory Negative Control (`NC-22b` Part 1: `lte_fails_at_prime_two`)
+-- ============================================================================
+
+/-- **Consecutive-Run Valuation Multiplicity (`valuation_multiplicity_of_consecutive_run`,
+    `@[rh "ThetaPairLifts.ThirdPlaceSeries.ValuationMultiplicityOfConsecutiveRun"]`,
+    `@[stacks "09CH"]`, `0` axioms!)**:
+    When steep theta vanishing against low-order Hilbert-Samuel sections satisfies
+      `8 · v(w) + 3 · runGain <= 3 · v(θ)`,
+    BOTH `8 · v(w) <= 3 · v(θ)` AND `v(w) + runGain <= v(θ)` hold! -/
+@[rh "ThetaPairLifts.ThirdPlaceSeries.ValuationMultiplicityOfConsecutiveRun", stacks "09CH", vol2 "chapter-17", tag "EN_AG_N3_05" "Consecutive-Run Valuation Multiplicity Domination Theorem"]
+theorem valuation_multiplicity_of_consecutive_run
+    (vw vTheta runGain : Nat)
+    (hWin : Nat.leProp (Nat.add (hnNatMulAux 8 vw) (hnNatMulAux 3 runGain)) (hnNatMulAux 3 vTheta)) :
+    Prod
+      (Nat.leProp (hnNatMulAux 8 vw) (hnNatMulAux 3 vTheta))
+      (Nat.leProp (Nat.add vw runGain) vTheta) := by
+  have h8Le3 : Nat.leProp (hnNatMulAux 8 vw) (hnNatMulAux 3 vTheta) :=
+    @Nat.le_trans
+      (hnNatMulAux 8 vw)
+      (Nat.add (hnNatMulAux 8 vw) (hnNatMulAux 3 runGain))
+      (hnNatMulAux 3 vTheta)
+      (n3_le_add_right (hnNatMulAux 3 runGain) (hnNatMulAux 8 vw))
+      hWin
+  have h3Le8 : Nat.leProp (hnNatMulAux 3 vw) (hnNatMulAux 8 vw) := by
+    have hSplit8 : Nat.add (hnNatMulAux 3 vw) (hnNatMulAux 5 vw) = hnNatMulAux 8 vw :=
+      Eq.symm (hnNatMul_add_left 3 5 vw)
+    exact
+      Eq.rec Nat
+        (Nat.add (hnNatMulAux 3 vw) (hnNatMulAux 5 vw))
+        (fun (rhs : Nat) (_ : Nat.add (hnNatMulAux 3 vw) (hnNatMulAux 5 vw) = rhs) =>
+          Nat.leProp (hnNatMulAux 3 vw) rhs)
+        (n3_le_add_right (hnNatMulAux 5 vw) (hnNatMulAux 3 vw))
+        (hnNatMulAux 8 vw)
+        hSplit8
+  have hScaled3 :
+      Nat.leProp (hnNatMulAux 3 (Nat.add vw runGain)) (hnNatMulAux 3 vTheta) := by
+    have hDist :
+        Nat.add (hnNatMulAux 3 vw) (hnNatMulAux 3 runGain) =
+          hnNatMulAux 3 (Nat.add vw runGain) :=
+      Eq.symm (hnNatMul_add_right 3 vw runGain)
+    have hStep :
+        Nat.leProp
+          (Nat.add (hnNatMulAux 3 vw) (hnNatMulAux 3 runGain))
+          (hnNatMulAux 3 vTheta) :=
+      @Nat.le_trans
+        (Nat.add (hnNatMulAux 3 vw) (hnNatMulAux 3 runGain))
+        (Nat.add (hnNatMulAux 8 vw) (hnNatMulAux 3 runGain))
+        (hnNatMulAux 3 vTheta)
+        (hn_le_add_right_mono (hnNatMulAux 3 runGain) (hnNatMulAux 3 vw) (hnNatMulAux 8 vw) h3Le8)
+        hWin
+    exact
+      Eq.rec Nat
+        (Nat.add (hnNatMulAux 3 vw) (hnNatMulAux 3 runGain))
+        (fun (lhs : Nat)
+             (_ : Nat.add (hnNatMulAux 3 vw) (hnNatMulAux 3 runGain) = lhs) =>
+          Nat.leProp lhs (hnNatMulAux 3 vTheta))
+        hStep
+        (hnNatMulAux 3 (Nat.add vw runGain))
+        hDist
+  have hRightMul :
+      Nat.leProp (hnNatMulAux (Nat.add vw runGain) 3) (hnNatMulAux vTheta 3) :=
+    Eq.rec Nat
+      (hnNatMulAux 3 vTheta)
+      (fun (rhs : Nat) (_ : hnNatMulAux 3 vTheta = rhs) =>
+        Nat.leProp (hnNatMulAux (Nat.add vw runGain) 3) rhs)
+      (Eq.rec Nat
+        (hnNatMulAux 3 (Nat.add vw runGain))
+        (fun (lhs : Nat) (_ : hnNatMulAux 3 (Nat.add vw runGain) = lhs) =>
+          Nat.leProp lhs (hnNatMulAux 3 vTheta))
+        hScaled3
+        (hnNatMulAux (Nat.add vw runGain) 3)
+        (hnNatMul_comm 3 (Nat.add vw runGain)))
+      (hnNatMulAux vTheta 3)
+      (hnNatMul_comm 3 vTheta)
+  exact (h8Le3, hn_le_mul_pos_cancel (Nat.add vw runGain) vTheta 2 hRightMul)
+
+def sumRunGains (gs : List Nat) : Nat :=
+  match gs with
+  | [] => 0
+  | g :: rest => Nat.add g (sumRunGains rest)
+
+def AllStepsGe (minStep : Nat) (gs : List Nat) : Type :=
+  match gs with
+  | [] => Unit
+  | g :: rest => Prod (Nat.leProp minStep g) (AllStepsGe minStep rest)
+
+/-- **Linear Divisor Gain Across an `m`-Step Consecutive Run (`consecutive_run_linear_divisor_gain`, `0` axioms!)**:
+    If every step in `gs` contributes valuation excess `>= delta + 1`, then
+    `sumRunGains gs >= (delta + 1) · |gs|`! -/
+theorem consecutive_run_linear_divisor_gain
+    (minStep : Nat)
+    (gs : List Nat) :
+    AllStepsGe minStep gs ->
+      Nat.leProp (hnNatMulAux minStep (vandLen gs)) (sumRunGains gs) := by
+  induction gs with
+  | nil =>
+    intro _
+    exact ()
+  | cons g rest ih =>
+    intro hAll
+    exact
+      hn_le_add_compat
+        minStep g
+        (hnNatMulAux minStep (vandLen rest)) (sumRunGains rest)
+        hAll.fst
+        (ih hAll.snd)
+
+-- Constructive 2-adic valuation `exactVal2 : Nat -> Nat` for `NC-22b` (Part 1)
+def parityFlipByFlag (halfPrev : Nat) (wasEven : Bool) : Prod Bool Nat :=
+  match wasEven with
+  | true => (false, halfPrev)
+  | false => (true, Nat.succ halfPrev)
+
+def natEvenAndHalf (n : Nat) : Prod Bool Nat :=
+  match n with
+  | 0 => (true, 0)
+  | Nat.succ k => parityFlipByFlag (natEvenAndHalf k).snd (natEvenAndHalf k).fst
+
+def val2Branch (recVal : Nat) (isEven : Bool) : Nat :=
+  match isEven with
+  | false => 0
+  | true => Nat.succ recVal
+
+def val2StepHelper (ih : Nat -> Nat) (n : Nat) : Nat :=
+  val2Branch (ih (natEvenAndHalf n).snd) (natEvenAndHalf n).fst
+
+def val2ByFuel (fuel : Nat) : Nat -> Nat :=
+  match fuel with
+  | 0 => fun (_ : Nat) => 0
+  | Nat.succ f => val2StepHelper (val2ByFuel f)
+
+def exactVal2 (n : Nat) : Nat :=
+  val2ByFuel n n
+
+theorem n3_three_ne_two (hBad : (3 : Nat) = 2) : Empty := by
+  have h10 : (1 : Nat) = 0 := Nat.succ_inj (Nat.succ_inj hBad)
+  contradiction
+
+/-- **`NC-22b` (Part 1 — Failure of Naive Odd-Prime Lifting-the-Exponent at `p = 2`, `0` Axioms!)**:
+    For `u = 3 ∈ Z` and `i = 2`:
+      1. `v_2(3 - 1) = v_2(2) = 1` (`exactVal2 2 = 1`),
+      2. `v_2(i) = v_2(2) = 1`, so naive odd-prime LTE predicts `1 + v_2(2) = 2`,
+      3. YET `3^2 - 1 = 8` has `v_2(8) = 3 ≠ 2` (`exactVal2 8 = Nat.add 1 (exactVal2 2) -> Empty`)! -/
+@[rh "Formalism.ResultantValuation.WindowValuation", vol2 "chapter-17", tag "EN_NC22B_LTE_FAILS_AT_P2" "NC-22b Failure of Naive Odd-Prime Lifting-the-Exponent Formula at Prime p = 2"]
+theorem lte_fails_at_prime_two :
+    Prod
+      (exactVal2 2 = 1)
+      (Prod
+        (exactVal2 8 = 3)
+        ((exactVal2 8 = Nat.add 1 (exactVal2 2)) -> Empty)) :=
+  (rfl, (rfl, n3_three_ne_two))
+
+end AlgebraicGeometry

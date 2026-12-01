@@ -1,0 +1,825 @@
+-- Phase D4 (Part 1): Derivations `Der_A(B, M)`, Trivial Square-Zero Extensions `B ⊕ M`,
+-- Section Corepresentability `Der_A(B, M) ≃ Hom_{CAlg_{A//B}}(B, B ⊕ M) ≃ Hom_B(Ω^1_{B/A}, M)`
+-- (`HA Prop. 7.3.4.14`, `@[ha "7.3.4.14"]`, `@[stacks "00RO"]`), Dual Cotangent Transitivity &
+-- Conormal Exactness (`HA §7.3.3`, `@[ha "7.3.3.5"]`, `@[stacks "00S2"]`), and General Square-Zero
+-- Deformation `Der_A(B, I)`-Torsor Structure (`HA Thm. 7.4.1.26`, `@[ha "7.4.1.26"]`, `@[stacks "08P5"]`)
+-- (`0` Axioms, `0 LOC` TCB Delta).
+
+import HigherAlgebra.DualizabilityTrace
+
+namespace HigherAlgebra
+
+-- ============================================================================
+-- 1. Commutative Ring Homomorphisms & Relative `A`-Derivations `Der_A(B, M)`
+--    (`HA §7.3.1 / §7.3.4`, `@[ha "7.3.4.14"]`, `@[stacks "00RO"]`)
+-- ============================================================================
+
+def CommRingHom1 (A B : CommRing1) : Type :=
+  Sigma (fn : crCar A -> crCar B),
+    Prod
+      (fn (crOne A) = crOne B)
+      (Prod
+        (forall (x y : crCar A), fn (crAdd A x y) = crAdd B (fn x) (fn y))
+        (forall (x y : crCar A), fn (crMul A x y) = crMul B (fn x) (fn y)))
+
+theorem commRingHom1_ext
+    (A B : CommRing1)
+    (hSetB : IsSetGrpd (crCar B))
+    (f g : CommRingHom1 A B)
+    (hEq : forall (x : crCar A), f.fst x = g.fst x) :
+    f = g := by
+  apply alg_sigma_prop_ext
+  · intro fn p1 p2
+    apply alg_prod_eq
+    · exact hSetB (fn (crOne A)) (crOne B) p1.fst p2.fst
+    · apply alg_prod_eq
+      · ext x y
+        exact hSetB (fn (crAdd A x y)) (crAdd B (fn x) (fn y)) (p1.snd.fst x y) (p2.snd.fst x y)
+      · ext x y
+        exact hSetB (fn (crMul A x y)) (crMul B (fn x) (fn y)) (p1.snd.snd x y) (p2.snd.snd x y)
+  · ext x
+    exact hEq x
+
+def idCommRingHom1 (A : CommRing1) : CommRingHom1 A A :=
+  (fun (x : crCar A) => x,
+    (rfl, (fun (_ _ : crCar A) => rfl, fun (_ _ : crCar A) => rfl)))
+
+def compCommRingHom1 (A B C : CommRing1) (g : CommRingHom1 B C) (f : CommRingHom1 A B) :
+    CommRingHom1 A C :=
+  (fun (a : crCar A) => g.fst (f.fst a),
+    (calc
+      g.fst (f.fst (crOne A)) = g.fst (crOne B) := congrArg g.fst f.snd.fst
+      _ = crOne C := g.snd.fst,
+     (fun (x y : crCar A) =>
+        calc
+          g.fst (f.fst (crAdd A x y))
+            = g.fst (crAdd B (f.fst x) (f.fst y)) := congrArg g.fst (f.snd.snd.fst x y)
+          _ = crAdd C (g.fst (f.fst x)) (g.fst (f.fst y)) := g.snd.snd.fst (f.fst x) (f.fst y),
+      fun (x y : crCar A) =>
+        calc
+          g.fst (f.fst (crMul A x y))
+            = g.fst (crMul B (f.fst x) (f.fst y)) := congrArg g.fst (f.snd.snd.snd x y)
+          _ = crMul C (g.fst (f.fst x)) (g.fst (f.fst y)) := g.snd.snd.snd (f.fst x) (f.fst y))))
+
+theorem ring_cancel_self_eq_zero (R : CommRing1) (z : crCar R) (h : crAdd R z z = z) :
+    z = crZero R :=
+  calc
+    z = crAdd R (crZero R) z := Eq.symm (AssocRing1.zeroAdd (crRing R) z)
+    _ = crAdd R (crAdd R (crNeg R z) z) z :=
+        congrArg (fun (u : crCar R) => crAdd R u z) (Eq.symm (AssocRing1.addLeftNeg (crRing R) z))
+    _ = crAdd R (crNeg R z) (crAdd R z z) :=
+        AssocRing1.addAssoc (crRing R) (crNeg R z) z z
+    _ = crAdd R (crNeg R z) z :=
+        congrArg (crAdd R (crNeg R z)) h
+    _ = crZero R := AssocRing1.addLeftNeg (crRing R) z
+
+theorem commRingHom1_map_zero (A B : CommRing1) (f : CommRingHom1 A B) :
+    f.fst (crZero A) = crZero B :=
+  ring_cancel_self_eq_zero B (f.fst (crZero A))
+    (calc
+      crAdd B (f.fst (crZero A)) (f.fst (crZero A))
+        = f.fst (crAdd A (crZero A) (crZero A)) := Eq.symm (f.snd.snd.fst (crZero A) (crZero A))
+      _ = f.fst (crZero A) := congrArg f.fst (AssocRing1.zeroAdd (crRing A) (crZero A)))
+
+/-- **`A`-Linear Derivation `Derivation1 A B str M` (`@[ha "7.3.4.14"]`, `@[stacks "00RO"]`)**:
+    Additive map `d : B -> M` satisfying the Leibniz rule `d(b1 * b2) = b1 · d(b2) + b2 · d(b1)`
+    and vanishing on the base `A` (`∀ a, d(str(a)) = 0`). -/
+@[ha "7.3.4.14", kerodon "01CK", stacks "00RO", mathlib "RingTheory.Derivation.Basic", vol1 "chapter-11", tag "EN_HA_D4_01" "Derivations and Trivial Square-Zero Extensions"]
+def Derivation1 (A B : CommRing1) (str : CommRingHom1 A B) (M : RMod1 B) : Type :=
+  Sigma (d : crCar B -> rmCar1 B M),
+    Prod
+      (forall (b1 b2 : crCar B), d (crAdd B b1 b2) = rmAdd1 B M (d b1) (d b2))
+      (Prod
+        (forall (b1 b2 : crCar B),
+          d (crMul B b1 b2) = rmAdd1 B M (rmSmul1 B M b1 (d b2)) (rmSmul1 B M b2 (d b1)))
+        (forall (a : crCar A), d (str.fst a) = rmZero1 B M))
+
+theorem derivation1_ext
+    (A B : CommRing1)
+    (str : CommRingHom1 A B)
+    (M : RMod1 B)
+    (hSetM : IsSetGrpd (rmCar1 B M))
+    (D1 D2 : Derivation1 A B str M)
+    (hEq : forall (b : crCar B), D1.fst b = D2.fst b) :
+    D1 = D2 := by
+  apply alg_sigma_prop_ext
+  · intro d p1 p2
+    apply alg_prod_eq
+    · ext b1 b2
+      exact hSetM (d (crAdd B b1 b2)) (rmAdd1 B M (d b1) (d b2)) (p1.fst b1 b2) (p2.fst b1 b2)
+    · apply alg_prod_eq
+      · ext b1 b2
+        exact hSetM
+          (d (crMul B b1 b2))
+          (rmAdd1 B M (rmSmul1 B M b1 (d b2)) (rmSmul1 B M b2 (d b1)))
+          (p1.snd.fst b1 b2)
+          (p2.snd.fst b1 b2)
+      · ext a
+        exact hSetM (d (str.fst a)) (rmZero1 B M) (p1.snd.snd a) (p2.snd.snd a)
+  · ext b
+    exact hEq b
+
+theorem derivation1_map_one
+    (A B : CommRing1)
+    (str : CommRingHom1 A B)
+    (M : RMod1 B)
+    (D : Derivation1 A B str M) :
+    D.fst (crOne B) = rmZero1 B M :=
+  calc
+    D.fst (crOne B)
+      = D.fst (str.fst (crOne A)) := congrArg D.fst (Eq.symm str.snd.fst)
+    _ = rmZero1 B M := D.snd.snd.snd (crOne A)
+
+def zeroDerivation1 (A B : CommRing1) (str : CommRingHom1 A B) (M : RMod1 B) :
+    Derivation1 A B str M :=
+  (fun (_ : crCar B) => rmZero1 B M,
+    (fun (_ _ : crCar B) => Eq.symm (@RMod1.zeroAdd B M (rmZero1 B M)),
+      (fun (b1 b2 : crCar B) =>
+        calc
+          rmZero1 B M
+            = rmAdd1 B M (rmZero1 B M) (rmZero1 B M) :=
+              Eq.symm (@RMod1.zeroAdd B M (rmZero1 B M))
+          _ = rmAdd1 B M (rmSmul1 B M b1 (rmZero1 B M)) (rmZero1 B M) :=
+              congrArg (fun (u : rmCar1 B M) => rmAdd1 B M u (rmZero1 B M)) (Eq.symm (@RMod1.smulZero B M b1))
+          _ = rmAdd1 B M (rmSmul1 B M b1 (rmZero1 B M)) (rmSmul1 B M b2 (rmZero1 B M)) :=
+              congrArg (rmAdd1 B M (rmSmul1 B M b1 (rmZero1 B M))) (Eq.symm (@RMod1.smulZero B M b2)),
+       fun (_ : crCar A) => rfl)))
+
+-- ============================================================================
+-- 2. Trivial Square-Zero Extension `B ⊕ M` & Corepresentability Equivalence
+--    (`HA Prop. 7.3.4.14`, `@[ha "7.3.4.14"]`, `@[stacks "00RO"]`)
+-- ============================================================================
+
+def sqZeroCar (B : CommRing1) (M : RMod1 B) : Type :=
+  Prod (crCar B) (rmCar1 B M)
+
+def sqZeroAdd (B : CommRing1) (M : RMod1 B) (u v : sqZeroCar B M) : sqZeroCar B M :=
+  (crAdd B u.fst v.fst, rmAdd1 B M u.snd v.snd)
+
+def sqZeroNeg (B : CommRing1) (M : RMod1 B) (u : sqZeroCar B M) : sqZeroCar B M :=
+  (crNeg B u.fst, @RMod1.neg B M u.snd)
+
+/-- Infinitesimal square-zero multiplication `(b1, m1) * (b2, m2) := (b1 * b2, b1 · m2 + b2 · m1)`! -/
+def sqZeroMul (B : CommRing1) (M : RMod1 B) (u v : sqZeroCar B M) : sqZeroCar B M :=
+  (crMul B u.fst v.fst,
+   rmAdd1 B M (rmSmul1 B M u.fst v.snd) (rmSmul1 B M v.fst u.snd))
+
+theorem sqZeroMul_assoc (B : CommRing1) (M : RMod1 B) (u v w : sqZeroCar B M) :
+    sqZeroMul B M (sqZeroMul B M u v) w = sqZeroMul B M u (sqZeroMul B M v w) :=
+  let b1 := u.fst
+  let m1 := u.snd
+  let b2 := v.fst
+  let m2 := v.snd
+  let b3 := w.fst
+  let m3 := w.snd
+  let termA := rmSmul1 B M (crMul B b1 b2) m3
+  let termB := rmSmul1 B M b3 (rmSmul1 B M b1 m2)
+  let termC := rmSmul1 B M b3 (rmSmul1 B M b2 m1)
+  let termA' := rmSmul1 B M b1 (rmSmul1 B M b2 m3)
+  let termB' := rmSmul1 B M b1 (rmSmul1 B M b3 m2)
+  let termC' := rmSmul1 B M (crMul B b2 b3) m1
+  let eqA : termA = termA' := @RMod1.mulSmul B M b1 b2 m3
+  let eqB : termB = termB' :=
+    calc
+      rmSmul1 B M b3 (rmSmul1 B M b1 m2)
+        = rmSmul1 B M (crMul B b3 b1) m2 := Eq.symm (@RMod1.mulSmul B M b3 b1 m2)
+      _ = rmSmul1 B M (crMul B b1 b3) m2 :=
+          congrArg (fun (r : crCar B) => rmSmul1 B M r m2) (CommRing1.mulComm B b3 b1)
+      _ = rmSmul1 B M b1 (rmSmul1 B M b3 m2) := @RMod1.mulSmul B M b1 b3 m2
+  let eqC : termC = termC' :=
+    calc
+      rmSmul1 B M b3 (rmSmul1 B M b2 m1)
+        = rmSmul1 B M (crMul B b3 b2) m1 := Eq.symm (@RMod1.mulSmul B M b3 b2 m1)
+      _ = rmSmul1 B M (crMul B b2 b3) m1 :=
+          congrArg (fun (r : crCar B) => rmSmul1 B M r m1) (CommRing1.mulComm B b3 b2)
+  alg_prod_eq (crCar B) (rmCar1 B M)
+    (sqZeroMul B M (sqZeroMul B M u v) w)
+    (sqZeroMul B M u (sqZeroMul B M v w))
+    (AssocRing1.mulAssoc (crRing B) b1 b2 b3)
+    (calc
+      rmAdd1 B M termA (rmSmul1 B M b3 (rmAdd1 B M (rmSmul1 B M b1 m2) (rmSmul1 B M b2 m1)))
+        = rmAdd1 B M termA (rmAdd1 B M termB termC) :=
+          congrArg (rmAdd1 B M termA) (@RMod1.smulAdd B M b3 (rmSmul1 B M b1 m2) (rmSmul1 B M b2 m1))
+      _ = rmAdd1 B M termA' (rmAdd1 B M termB termC) :=
+          congrArg (fun (z : rmCar1 B M) => rmAdd1 B M z (rmAdd1 B M termB termC)) eqA
+      _ = rmAdd1 B M termA' (rmAdd1 B M termB' termC) :=
+          congrArg (fun (z : rmCar1 B M) => rmAdd1 B M termA' (rmAdd1 B M z termC)) eqB
+      _ = rmAdd1 B M termA' (rmAdd1 B M termB' termC') :=
+          congrArg (fun (z : rmCar1 B M) => rmAdd1 B M termA' (rmAdd1 B M termB' z)) eqC
+      _ = rmAdd1 B M (rmAdd1 B M termA' termB') termC' :=
+          Eq.symm (@RMod1.addAssoc B M termA' termB' termC')
+      _ = rmAdd1 B M (rmSmul1 B M b1 (rmAdd1 B M (rmSmul1 B M b2 m3) (rmSmul1 B M b3 m2))) termC' :=
+          congrArg
+            (fun (z : rmCar1 B M) => rmAdd1 B M z termC')
+            (Eq.symm (@RMod1.smulAdd B M b1 (rmSmul1 B M b2 m3) (rmSmul1 B M b3 m2))))
+
+theorem sqZeroMul_comm (B : CommRing1) (M : RMod1 B) (u v : sqZeroCar B M) :
+    sqZeroMul B M u v = sqZeroMul B M v u :=
+  alg_prod_eq (crCar B) (rmCar1 B M)
+    (sqZeroMul B M u v)
+    (sqZeroMul B M v u)
+    (CommRing1.mulComm B u.fst v.fst)
+    (@RMod1.addComm B M (rmSmul1 B M u.fst v.snd) (rmSmul1 B M v.fst u.snd))
+
+theorem sqZeroMul_oneLeft (B : CommRing1) (M : RMod1 B) (u : sqZeroCar B M) :
+    sqZeroMul B M (crOne B, rmZero1 B M) u = u :=
+  alg_prod_eq (crCar B) (rmCar1 B M)
+    (sqZeroMul B M (crOne B, rmZero1 B M) u)
+    u
+    (AssocRing1.oneMul (crRing B) u.fst)
+    (calc
+      rmAdd1 B M (rmSmul1 B M (crOne B) u.snd) (rmSmul1 B M u.fst (rmZero1 B M))
+        = rmAdd1 B M u.snd (rmSmul1 B M u.fst (rmZero1 B M)) :=
+          congrArg (fun (z : rmCar1 B M) => rmAdd1 B M z (rmSmul1 B M u.fst (rmZero1 B M)))
+            (@RMod1.oneSmul B M u.snd)
+      _ = rmAdd1 B M u.snd (rmZero1 B M) :=
+          congrArg (rmAdd1 B M u.snd) (@RMod1.smulZero B M u.fst)
+      _ = u.snd := @RMod1.addZero B M u.snd)
+
+theorem sqZeroMul_leftDistrib (B : CommRing1) (M : RMod1 B) (u v w : sqZeroCar B M) :
+    sqZeroMul B M u (sqZeroAdd B M v w) =
+      sqZeroAdd B M (sqZeroMul B M u v) (sqZeroMul B M u w) :=
+  alg_prod_eq (crCar B) (rmCar1 B M)
+    (sqZeroMul B M u (sqZeroAdd B M v w))
+    (sqZeroAdd B M (sqZeroMul B M u v) (sqZeroMul B M u w))
+    (AssocRing1.leftDistrib (crRing B) u.fst v.fst w.fst)
+    (calc
+      rmAdd1 B M (rmSmul1 B M u.fst (rmAdd1 B M v.snd w.snd)) (rmSmul1 B M (crAdd B v.fst w.fst) u.snd)
+        = rmAdd1 B M
+            (rmAdd1 B M (rmSmul1 B M u.fst v.snd) (rmSmul1 B M u.fst w.snd))
+            (rmSmul1 B M (crAdd B v.fst w.fst) u.snd) :=
+          congrArg
+            (fun (z : rmCar1 B M) => rmAdd1 B M z (rmSmul1 B M (crAdd B v.fst w.fst) u.snd))
+            (@RMod1.smulAdd B M u.fst v.snd w.snd)
+      _ = rmAdd1 B M
+            (rmAdd1 B M (rmSmul1 B M u.fst v.snd) (rmSmul1 B M u.fst w.snd))
+            (rmAdd1 B M (rmSmul1 B M v.fst u.snd) (rmSmul1 B M w.fst u.snd)) :=
+          congrArg
+            (rmAdd1 B M (rmAdd1 B M (rmSmul1 B M u.fst v.snd) (rmSmul1 B M u.fst w.snd)))
+            (@RMod1.addSmul B M v.fst w.fst u.snd)
+      _ = rmAdd1 B M
+            (rmAdd1 B M (rmSmul1 B M u.fst v.snd) (rmSmul1 B M v.fst u.snd))
+            (rmAdd1 B M (rmSmul1 B M u.fst w.snd) (rmSmul1 B M w.fst u.snd)) :=
+          rmod_middle_four B M
+            (rmSmul1 B M u.fst v.snd)
+            (rmSmul1 B M u.fst w.snd)
+            (rmSmul1 B M v.fst u.snd)
+            (rmSmul1 B M w.fst u.snd))
+
+/-- **Trivial Square-Zero Commutative Ring `TrivSqZeroExt1 B M` (`B ⊕ M`, `0` axioms!)** -/
+@[ha "7.3.4.14", kerodon "01CK", stacks "00RO", mathlib "Algebra.DualNumber", vol1 "chapter-11"]
+def TrivSqZeroExt1 (B : CommRing1) (M : RMod1 B) : CommRing1 :=
+  CommRing1.mk
+    (AssocRing1.mk
+      (sqZeroCar B M)
+      (crZero B, rmZero1 B M)
+      (crOne B, rmZero1 B M)
+      (sqZeroAdd B M)
+      (sqZeroNeg B M)
+      (sqZeroMul B M)
+      (fun (u v w : sqZeroCar B M) =>
+        alg_prod_eq (crCar B) (rmCar1 B M)
+          (sqZeroAdd B M (sqZeroAdd B M u v) w)
+          (sqZeroAdd B M u (sqZeroAdd B M v w))
+          (AssocRing1.addAssoc (crRing B) u.fst v.fst w.fst)
+          (@RMod1.addAssoc B M u.snd v.snd w.snd))
+      (fun (u v : sqZeroCar B M) =>
+        alg_prod_eq (crCar B) (rmCar1 B M)
+          (sqZeroAdd B M u v)
+          (sqZeroAdd B M v u)
+          (AssocRing1.addComm (crRing B) u.fst v.fst)
+          (@RMod1.addComm B M u.snd v.snd))
+      (fun (u : sqZeroCar B M) =>
+        alg_prod_eq (crCar B) (rmCar1 B M)
+          (sqZeroAdd B M (crZero B, rmZero1 B M) u)
+          u
+          (AssocRing1.zeroAdd (crRing B) u.fst)
+          (@RMod1.zeroAdd B M u.snd))
+      (fun (u : sqZeroCar B M) =>
+        alg_prod_eq (crCar B) (rmCar1 B M)
+          (sqZeroAdd B M u (crZero B, rmZero1 B M))
+          u
+          (AssocRing1.addZero (crRing B) u.fst)
+          (@RMod1.addZero B M u.snd))
+      (fun (u : sqZeroCar B M) =>
+        alg_prod_eq (crCar B) (rmCar1 B M)
+          (sqZeroAdd B M (sqZeroNeg B M u) u)
+          (crZero B, rmZero1 B M)
+          (AssocRing1.addLeftNeg (crRing B) u.fst)
+          (@RMod1.addLeftNeg B M u.snd))
+      (sqZeroMul_assoc B M)
+      (sqZeroMul_oneLeft B M)
+      (fun (u : sqZeroCar B M) =>
+        calc
+          sqZeroMul B M u (crOne B, rmZero1 B M)
+            = sqZeroMul B M (crOne B, rmZero1 B M) u := sqZeroMul_comm B M u (crOne B, rmZero1 B M)
+          _ = u := sqZeroMul_oneLeft B M u)
+      (sqZeroMul_leftDistrib B M)
+      (fun (u v w : sqZeroCar B M) =>
+        calc
+          sqZeroMul B M (sqZeroAdd B M u v) w
+            = sqZeroMul B M w (sqZeroAdd B M u v) := sqZeroMul_comm B M (sqZeroAdd B M u v) w
+          _ = sqZeroAdd B M (sqZeroMul B M w u) (sqZeroMul B M w v) := sqZeroMul_leftDistrib B M w u v
+          _ = sqZeroAdd B M (sqZeroMul B M u w) (sqZeroMul B M w v) :=
+              congrArg (fun (z : sqZeroCar B M) => sqZeroAdd B M z (sqZeroMul B M w v)) (sqZeroMul_comm B M w u)
+          _ = sqZeroAdd B M (sqZeroMul B M u w) (sqZeroMul B M v w) :=
+              congrArg (sqZeroAdd B M (sqZeroMul B M u w)) (sqZeroMul_comm B M w v)))
+    (sqZeroMul_comm B M)
+
+/-- Square-zero ideal vanishing `(0, m1) * (0, m2) = (0, 0)` in `B ⊕ M` (`0` axioms). -/
+theorem sqZero_ideal_mul_zero (B : CommRing1) (M : RMod1 B) (m1 m2 : rmCar1 B M) :
+    sqZeroMul B M (crZero B, m1) (crZero B, m2) = (crZero B, rmZero1 B M) :=
+  alg_prod_eq (crCar B) (rmCar1 B M)
+    (sqZeroMul B M (crZero B, m1) (crZero B, m2))
+    (crZero B, rmZero1 B M)
+    (ring_mulZero (crRing B) (crZero B))
+    (calc
+      rmAdd1 B M (rmSmul1 B M (crZero B) m2) (rmSmul1 B M (crZero B) m1)
+        = rmAdd1 B M (rmZero1 B M) (rmSmul1 B M (crZero B) m1) :=
+          congrArg (fun (z : rmCar1 B M) => rmAdd1 B M z (rmSmul1 B M (crZero B) m1))
+            (@RMod1.zeroSmul B M m2)
+      _ = rmSmul1 B M (crZero B) m1 := @RMod1.zeroAdd B M (rmSmul1 B M (crZero B) m1)
+      _ = rmZero1 B M := @RMod1.zeroSmul B M m1)
+
+/-- Augmented `A`-algebra sections `B -> B ⊕ M` (`Hom_{CAlg_{A//B}}(B, B ⊕ M)`). -/
+def AugSqZeroSection1 (A B : CommRing1) (str : CommRingHom1 A B) (M : RMod1 B) : Type :=
+  Sigma (sec : CommRingHom1 B (TrivSqZeroExt1 B M)),
+    Prod
+      (forall (b : crCar B), (sec.fst b).fst = b)
+      (forall (a : crCar A), (sec.fst (str.fst a)).snd = rmZero1 B M)
+
+theorem augSqZeroSection1_ext
+    (A B : CommRing1)
+    (hSetB : IsSetGrpd (crCar B))
+    (str : CommRingHom1 A B)
+    (M : RMod1 B)
+    (hSetM : IsSetGrpd (rmCar1 B M))
+    (s1 s2 : AugSqZeroSection1 A B str M)
+    (hSnd : forall (b : crCar B), (s1.fst.fst b).snd = (s2.fst.fst b).snd) :
+    s1 = s2 := by
+  apply alg_sigma_prop_ext
+  · intro sec p1 p2
+    apply alg_prod_eq
+    · ext b
+      exact hSetB (sec.fst b).fst b (p1.fst b) (p2.fst b)
+    · ext a
+      exact hSetM (sec.fst (str.fst a)).snd (rmZero1 B M) (p1.snd a) (p2.snd a)
+  · exact
+      commRingHom1_ext B (TrivSqZeroExt1 B M)
+        (CategoryTheory.prod_isSet (crCar B) (rmCar1 B M) hSetB hSetM)
+        s1.fst s2.fst
+        (fun (b : crCar B) =>
+          alg_prod_eq (crCar B) (rmCar1 B M)
+            (s1.fst.fst b) (s2.fst.fst b)
+            (calc
+              (s1.fst.fst b).fst = b := s1.snd.fst b
+              _ = (s2.fst.fst b).fst := Eq.symm (s2.snd.fst b))
+            (hSnd b))
+
+def derivationToSqZeroSection
+    (A B : CommRing1)
+    (str : CommRingHom1 A B)
+    (M : RMod1 B)
+    (D : Derivation1 A B str M) :
+    AugSqZeroSection1 A B str M :=
+  ((fun (b : crCar B) => (b, D.fst b),
+    (alg_prod_eq (crCar B) (rmCar1 B M)
+      (crOne B, D.fst (crOne B))
+      (crOne B, rmZero1 B M)
+      rfl
+      (derivation1_map_one A B str M D),
+     (fun (b1 b2 : crCar B) =>
+        alg_prod_eq (crCar B) (rmCar1 B M)
+          (crAdd B b1 b2, D.fst (crAdd B b1 b2))
+          (crAdd B b1 b2, rmAdd1 B M (D.fst b1) (D.fst b2))
+          rfl
+          (D.snd.fst b1 b2),
+      fun (b1 b2 : crCar B) =>
+        alg_prod_eq (crCar B) (rmCar1 B M)
+          (crMul B b1 b2, D.fst (crMul B b1 b2))
+          (crMul B b1 b2, rmAdd1 B M (rmSmul1 B M b1 (D.fst b2)) (rmSmul1 B M b2 (D.fst b1)))
+          rfl
+          (D.snd.snd.fst b1 b2)))),
+   (fun (_ : crCar B) => rfl,
+    D.snd.snd.snd))
+
+def sqZeroSectionToDerivation
+    (A B : CommRing1)
+    (str : CommRingHom1 A B)
+    (M : RMod1 B)
+    (s : AugSqZeroSection1 A B str M) :
+    Derivation1 A B str M :=
+  (fun (b : crCar B) => (s.fst.fst b).snd,
+    (fun (b1 b2 : crCar B) =>
+      congrArg (fun (p : sqZeroCar B M) => p.snd) (s.fst.snd.snd.fst b1 b2),
+     (fun (b1 b2 : crCar B) =>
+        calc
+          (s.fst.fst (crMul B b1 b2)).snd
+            = rmAdd1 B M
+                (rmSmul1 B M (s.fst.fst b1).fst (s.fst.fst b2).snd)
+                (rmSmul1 B M (s.fst.fst b2).fst (s.fst.fst b1).snd) :=
+              congrArg (fun (p : sqZeroCar B M) => p.snd) (s.fst.snd.snd.snd b1 b2)
+          _ = rmAdd1 B M
+                (rmSmul1 B M b1 (s.fst.fst b2).snd)
+                (rmSmul1 B M (s.fst.fst b2).fst (s.fst.fst b1).snd) :=
+              congrArg
+                (fun (r1 : crCar B) =>
+                  rmAdd1 B M (rmSmul1 B M r1 (s.fst.fst b2).snd)
+                    (rmSmul1 B M (s.fst.fst b2).fst (s.fst.fst b1).snd))
+                (s.snd.fst b1)
+          _ = rmAdd1 B M
+                (rmSmul1 B M b1 (s.fst.fst b2).snd)
+                (rmSmul1 B M b2 (s.fst.fst b1).snd) :=
+              congrArg
+                (fun (r2 : crCar B) =>
+                  rmAdd1 B M (rmSmul1 B M b1 (s.fst.fst b2).snd)
+                    (rmSmul1 B M r2 (s.fst.fst b1).snd))
+                (s.snd.fst b2),
+      s.snd.snd)))
+
+/-- **HA Proposition 7.3.4.14 (`derivation_equiv_sqZero_section`, `0` axioms!)**:
+    `Der_A(B, M) ≃ Hom_{CAlg_{A//B}}(B, B ⊕ M)`! -/
+@[ha "7.3.4.14", kerodon "01CK", stacks "00RO", mathlib "RingTheory.Derivation.Basic", vol1 "chapter-11", tag "EN_HA_D4_02" "Der_A(B, M) ≃ Hom_{CAlg_{A//B}}(B, B ⊕ M)"]
+def derivation_equiv_sqZero_section
+    (A B : CommRing1)
+    (hSetB : IsSetGrpd (crCar B))
+    (str : CommRingHom1 A B)
+    (M : RMod1 B)
+    (hSetM : IsSetGrpd (rmCar1 B M)) :
+    Derivation1 A B str M ≃ AugSqZeroSection1 A B str M :=
+  (derivationToSqZeroSection A B str M,
+    (sqZeroSectionToDerivation A B str M,
+      (fun (D : Derivation1 A B str M) =>
+        derivation1_ext A B str M hSetM
+          (sqZeroSectionToDerivation A B str M (derivationToSqZeroSection A B str M D))
+          D
+          (fun (_ : crCar B) => rfl),
+       fun (s : AugSqZeroSection1 A B str M) =>
+        augSqZeroSection1_ext A B hSetB str M hSetM
+          (derivationToSqZeroSection A B str M (sqZeroSectionToDerivation A B str M s))
+          s
+          (fun (_ : crCar B) => rfl))))
+
+/-- Universal Kähler differential module datum `(Ω^1_{B/A}, d_{B/A}, Hom_B(Ω^1_{B/A}, M) ≃ Der_A(B, M))`. -/
+@[ha "7.3.4.14", stacks "00RO", mathlib "RingTheory.Kaehler", vol1 "chapter-11"]
+structure KaehlerDiffUniversal1 (A B : CommRing1) (str : CommRingHom1 A B) where
+  omegaMod : RMod1 B
+  univDer : Derivation1 A B str omegaMod
+  homEquivDer :
+    forall (M : RMod1 B),
+      IsSetGrpd (rmCar1 B M) ->
+      RModHom1 B omegaMod M ≃ Derivation1 A B str M
+
+/-- Combined 3-way corepresentability `Hom_B(Ω^1_{B/A}, M) ≃ Hom_{CAlg_{A//B}}(B, B ⊕ M)` (`0` axioms)! -/
+def kaehler_hom_equiv_sqZero_section
+    (A B : CommRing1)
+    (hSetB : IsSetGrpd (crCar B))
+    (str : CommRingHom1 A B)
+    (K : KaehlerDiffUniversal1 A B str)
+    (M : RMod1 B)
+    (hSetM : IsSetGrpd (rmCar1 B M)) :
+    RModHom1 B (@KaehlerDiffUniversal1.omegaMod A B str K) M ≃ AugSqZeroSection1 A B str M :=
+  calc
+    RModHom1 B (@KaehlerDiffUniversal1.omegaMod A B str K) M
+      ≃ Derivation1 A B str M := (@KaehlerDiffUniversal1.homEquivDer A B str K) M hSetM
+    _ ≃ AugSqZeroSection1 A B str M := derivation_equiv_sqZero_section A B hSetB str M hSetM
+
+-- ============================================================================
+-- 3. Dual Cotangent Transitivity & Conormal Exactness (`HA §7.3.3`, `@[ha "7.3.3.5"]`, `@[stacks "00S2"]`)
+-- ============================================================================
+
+def restrictRModAlong1 (B C : CommRing1) (beta : CommRingHom1 B C) (M : RMod1 C) : RMod1 B :=
+  @RMod1.mk B
+    (rmCar1 C M)
+    (rmZero1 C M)
+    (rmAdd1 C M)
+    (@RMod1.neg C M)
+    (fun (b : crCar B) (m : rmCar1 C M) => rmSmul1 C M (beta.fst b) m)
+    (@RMod1.addAssoc C M)
+    (@RMod1.addComm C M)
+    (@RMod1.zeroAdd C M)
+    (@RMod1.addZero C M)
+    (@RMod1.addLeftNeg C M)
+    (fun (m : rmCar1 C M) =>
+      calc
+        rmSmul1 C M (beta.fst (crOne B)) m
+          = rmSmul1 C M (crOne C) m := congrArg (fun (z : crCar C) => rmSmul1 C M z m) beta.snd.fst
+        _ = m := @RMod1.oneSmul C M m)
+    (fun (r s : crCar B) (m : rmCar1 C M) =>
+      calc
+        rmSmul1 C M (beta.fst (crMul B r s)) m
+          = rmSmul1 C M (crMul C (beta.fst r) (beta.fst s)) m :=
+            congrArg (fun (z : crCar C) => rmSmul1 C M z m) (beta.snd.snd.snd r s)
+        _ = rmSmul1 C M (beta.fst r) (rmSmul1 C M (beta.fst s) m) :=
+            @RMod1.mulSmul C M (beta.fst r) (beta.fst s) m)
+    (fun (r : crCar B) => @RMod1.smulZero C M (beta.fst r))
+    (fun (m : rmCar1 C M) =>
+      calc
+        rmSmul1 C M (beta.fst (crZero B)) m
+          = rmSmul1 C M (crZero C) m :=
+            congrArg (fun (z : crCar C) => rmSmul1 C M z m) (commRingHom1_map_zero B C beta)
+        _ = rmZero1 C M := @RMod1.zeroSmul C M m)
+    (fun (r : crCar B) (x y : rmCar1 C M) => @RMod1.smulAdd C M (beta.fst r) x y)
+    (fun (r s : crCar B) (m : rmCar1 C M) =>
+      calc
+        rmSmul1 C M (beta.fst (crAdd B r s)) m
+          = rmSmul1 C M (crAdd C (beta.fst r) (beta.fst s)) m :=
+            congrArg (fun (z : crCar C) => rmSmul1 C M z m) (beta.snd.snd.fst r s)
+        _ = rmAdd1 C M (rmSmul1 C M (beta.fst r) m) (rmSmul1 C M (beta.fst s) m) :=
+            @RMod1.addSmul C M (beta.fst r) (beta.fst s) m)
+
+/-- Pullback map `Der_A(C, M) -> Der_A(B, Res^C_B M)` along `A --α--> B --β--> C`. -/
+def pullbackDerivationAlong
+    (A B C : CommRing1)
+    (alpha : CommRingHom1 A B)
+    (beta : CommRingHom1 B C)
+    (M : RMod1 C)
+    (D : Derivation1 A C (compCommRingHom1 A B C beta alpha) M) :
+    Derivation1 A B alpha (restrictRModAlong1 B C beta M) :=
+  (fun (b : crCar B) => D.fst (beta.fst b),
+    (fun (b1 b2 : crCar B) =>
+      calc
+        D.fst (beta.fst (crAdd B b1 b2))
+          = D.fst (crAdd C (beta.fst b1) (beta.fst b2)) := congrArg D.fst (beta.snd.snd.fst b1 b2)
+        _ = rmAdd1 C M (D.fst (beta.fst b1)) (D.fst (beta.fst b2)) :=
+            D.snd.fst (beta.fst b1) (beta.fst b2),
+     (fun (b1 b2 : crCar B) =>
+        calc
+          D.fst (beta.fst (crMul B b1 b2))
+            = D.fst (crMul C (beta.fst b1) (beta.fst b2)) := congrArg D.fst (beta.snd.snd.snd b1 b2)
+          _ = rmAdd1 C M
+                (rmSmul1 C M (beta.fst b1) (D.fst (beta.fst b2)))
+                (rmSmul1 C M (beta.fst b2) (D.fst (beta.fst b1))) :=
+              D.snd.snd.fst (beta.fst b1) (beta.fst b2),
+      D.snd.snd.snd)))
+
+/-- Kernel `{ D : Der_A(C, M) | ∀ b : B, D(β(b)) = 0 }` of the transitivity pullback! -/
+def TransitivityKernelDer1
+    (A B C : CommRing1)
+    (alpha : CommRingHom1 A B)
+    (beta : CommRingHom1 B C)
+    (M : RMod1 C) :
+    Type :=
+  Sigma (D : Derivation1 A C (compCommRingHom1 A B C beta alpha) M),
+    forall (b : crCar B), D.fst (beta.fst b) = rmZero1 C M
+
+/-- **Cotangent Transitivity Exactness (`transitivity_derivation_kernel_equiv`, `HA Thm. 7.3.3.5`, `0` axioms!)**:
+    For any tower `A --α--> B --β--> C` and `C`-module `M`,
+    `Der_B(C, M) ≃ Ker(Der_A(C, M) -> Der_A(B, Res^C_B M))`, dualizing `C ⊗_B L_{B/A} -> L_{C/A} -> L_{C/B}`! -/
+@[ha "7.3.3.5", kerodon "01CM", stacks "00S2", mathlib "RingTheory.Kaehler", vol1 "chapter-11", tag "EN_HA_D4_03" "Cotangent Transitivity and Conormal Exactness"]
+def transitivity_derivation_kernel_equiv
+    (A B C : CommRing1)
+    (alpha : CommRingHom1 A B)
+    (beta : CommRingHom1 B C)
+    (M : RMod1 C)
+    (hSetM : IsSetGrpd (rmCar1 C M)) :
+    Derivation1 B C beta M ≃ TransitivityKernelDer1 A B C alpha beta M :=
+  let compAB := compCommRingHom1 A B C beta alpha
+  let toKer : Derivation1 B C beta M -> TransitivityKernelDer1 A B C alpha beta M :=
+    fun D =>
+      ((D.fst,
+        (D.snd.fst,
+         (D.snd.snd.fst,
+          fun (a : crCar A) => D.snd.snd.snd (alpha.fst a)))),
+       D.snd.snd.snd)
+  let fromKer : TransitivityKernelDer1 A B C alpha beta M -> Derivation1 B C beta M :=
+    fun K =>
+      (K.fst.fst,
+       (K.fst.snd.fst,
+        (K.fst.snd.snd.fst,
+         K.snd)))
+  (toKer,
+    (fromKer,
+      (fun (D : Derivation1 B C beta M) =>
+        derivation1_ext B C beta M hSetM (fromKer (toKer D)) D (fun (_ : crCar C) => rfl),
+       fun (K : TransitivityKernelDer1 A B C alpha beta M) =>
+        alg_sigma_prop_ext
+          (Derivation1 A C compAB M)
+          (fun (D0 : Derivation1 A C compAB M) => forall (b : crCar B), D0.fst (beta.fst b) = rmZero1 C M)
+          (fun (D0 : Derivation1 A C compAB M) =>
+            alg_pi_isProp (crCar B)
+              (fun (b : crCar B) => D0.fst (beta.fst b) = rmZero1 C M)
+              (fun (b : crCar B) => hSetM (D0.fst (beta.fst b)) (rmZero1 C M)))
+          (toKer (fromKer K))
+          K
+          (derivation1_ext A C compAB M hSetM (toKer (fromKer K)).fst K.fst (fun (_ : crCar C) => rfl)))))
+
+/-- **Conormal `I^2` Vanishing (`conormal_derivation_vanishes_on_I_sq`, `@[stacks "00S2"]`, `0` axioms!)**:
+    For any presentation `q : P -> B` over `A` and any `A`-derivation `D : Der_A(P, Res^B_P M)`,
+    if `q(i1) = 0` and `q(i2) = 0` (`i1, i2 ∈ I`), then `D(i1 * i2) = 0`, descending `D|_I` to `I / I^2 -> M`! -/
+@[ha "7.3.3.5", stacks "00S2", vol1 "chapter-11"]
+theorem conormal_derivation_vanishes_on_I_sq
+    (A P B : CommRing1)
+    (strP : CommRingHom1 A P)
+    (q : CommRingHom1 P B)
+    (M : RMod1 B)
+    (D : Derivation1 A P strP (restrictRModAlong1 P B q M))
+    (i1 i2 : crCar P)
+    (hi1 : q.fst i1 = crZero B)
+    (hi2 : q.fst i2 = crZero B) :
+    D.fst (crMul P i1 i2) = rmZero1 B M :=
+  calc
+    D.fst (crMul P i1 i2)
+      = rmAdd1 B M (rmSmul1 B M (q.fst i1) (D.fst i2)) (rmSmul1 B M (q.fst i2) (D.fst i1)) :=
+        D.snd.snd.fst i1 i2
+    _ = rmAdd1 B M (rmSmul1 B M (crZero B) (D.fst i2)) (rmSmul1 B M (q.fst i2) (D.fst i1)) :=
+        congrArg
+          (fun (z : crCar B) => rmAdd1 B M (rmSmul1 B M z (D.fst i2)) (rmSmul1 B M (q.fst i2) (D.fst i1)))
+          hi1
+    _ = rmAdd1 B M (rmZero1 B M) (rmSmul1 B M (q.fst i2) (D.fst i1)) :=
+        congrArg
+          (fun (u : rmCar1 B M) => rmAdd1 B M u (rmSmul1 B M (q.fst i2) (D.fst i1)))
+          (@RMod1.zeroSmul B M (D.fst i2))
+    _ = rmSmul1 B M (q.fst i2) (D.fst i1) :=
+        @RMod1.zeroAdd B M (rmSmul1 B M (q.fst i2) (D.fst i1))
+    _ = rmSmul1 B M (crZero B) (D.fst i1) :=
+        congrArg (fun (z : crCar B) => rmSmul1 B M z (D.fst i1)) hi2
+    _ = rmZero1 B M := @RMod1.zeroSmul B M (D.fst i1)
+
+-- ============================================================================
+-- 4. General Square-Zero Extensions & `Der_A(B, I)`-Torsor Deformation Action
+--    (`HA Thm. 7.4.1.26`, `@[ha "7.4.1.26"]`, `@[stacks "08P5"]`)
+-- ============================================================================
+
+/-- General square-zero extension `0 -> I --j--> Rtilde --p--> R -> 0` (`I^2 = 0`). -/
+@[ha "7.4.1.26", kerodon "01CP", stacks "08P5", vol1 "chapter-11", tag "EN_HA_D4_04" "Square-Zero Extensions and Der_A(B, I)-Torsor"]
+structure SqZeroExt1 (Rtilde R : CommRing1) (I : RMod1 R) where
+  proj : CommRingHom1 Rtilde R
+  incl : rmCar1 R I -> crCar Rtilde
+  inclZero : incl (rmZero1 R I) = crZero Rtilde
+  inclAdd : forall (m1 m2 : rmCar1 R I), incl (rmAdd1 R I m1 m2) = crAdd Rtilde (incl m1) (incl m2)
+  projIncl : forall (m : rmCar1 R I), proj.fst (incl m) = crZero R
+  inclMulZero : forall (m1 m2 : rmCar1 R I), crMul Rtilde (incl m1) (incl m2) = crZero Rtilde
+  smulCompat :
+    forall (rt : crCar Rtilde) (m : rmCar1 R I),
+      crMul Rtilde rt (incl m) = incl (rmSmul1 R I (proj.fst rt) m)
+
+/-- `A`-algebra lifts `B -> Rtilde` of `phi0 : B -> R` across `ext : SqZeroExt1 Rtilde R I`! -/
+def SqZeroAlgLift1
+    (A B Rtilde R : CommRing1)
+    (strB : CommRingHom1 A B)
+    (strRtilde : CommRingHom1 A Rtilde)
+    (I : RMod1 R)
+    (ext : SqZeroExt1 Rtilde R I)
+    (phi0 : CommRingHom1 B R) :
+    Type :=
+  Sigma (lift : CommRingHom1 B Rtilde),
+    Prod
+      (forall (b : crCar B), (@SqZeroExt1.proj Rtilde R I ext).fst (lift.fst b) = phi0.fst b)
+      (forall (a : crCar A), lift.fst (strB.fst a) = strRtilde.fst a)
+
+/-- **Deformation Torsor Action (`sqZeroLift_act_by_derivation`, `HA Thm. 7.4.1.26`, `0` axioms!)**:
+    Given ANY lift `L : B -> Rtilde` of `phi0 : B -> R` and ANY `A`-derivation
+    `D : Der_A(B, Res^R_B I)`, `(L + j ∘ D)(b) := L(b) + j(D(b))` is a valid `A`-algebra lift! -/
+@[ha "7.4.1.26", stacks "08P5", vol1 "chapter-11"]
+def sqZeroLift_act_by_derivation
+    (A B Rtilde R : CommRing1)
+    (strB : CommRingHom1 A B)
+    (strRtilde : CommRingHom1 A Rtilde)
+    (I : RMod1 R)
+    (ext : SqZeroExt1 Rtilde R I)
+    (phi0 : CommRingHom1 B R)
+    (L : SqZeroAlgLift1 A B Rtilde R strB strRtilde I ext phi0)
+    (D : Derivation1 A B strB (restrictRModAlong1 B R phi0 I)) :
+    SqZeroAlgLift1 A B Rtilde R strB strRtilde I ext phi0 :=
+  let p := @SqZeroExt1.proj Rtilde R I ext
+  let j := @SqZeroExt1.incl Rtilde R I ext
+  let fn : crCar B -> crCar Rtilde := fun (b : crCar B) => crAdd Rtilde (L.fst.fst b) (j (D.fst b))
+  let mapOne : fn (crOne B) = crOne Rtilde :=
+    calc
+      crAdd Rtilde (L.fst.fst (crOne B)) (j (D.fst (crOne B)))
+        = crAdd Rtilde (crOne Rtilde) (j (D.fst (crOne B))) :=
+          congrArg (fun (u : crCar Rtilde) => crAdd Rtilde u (j (D.fst (crOne B)))) L.fst.snd.fst
+      _ = crAdd Rtilde (crOne Rtilde) (j (rmZero1 R I)) :=
+          congrArg (fun (m : rmCar1 R I) => crAdd Rtilde (crOne Rtilde) (j m))
+            (derivation1_map_one A B strB (restrictRModAlong1 B R phi0 I) D)
+      _ = crAdd Rtilde (crOne Rtilde) (crZero Rtilde) :=
+          congrArg (crAdd Rtilde (crOne Rtilde)) (@SqZeroExt1.inclZero Rtilde R I ext)
+      _ = crOne Rtilde := AssocRing1.addZero (crRing Rtilde) (crOne Rtilde)
+  let mapAdd : forall (b1 b2 : crCar B), fn (crAdd B b1 b2) = crAdd Rtilde (fn b1) (fn b2) :=
+    fun (b1 b2 : crCar B) =>
+      calc
+        crAdd Rtilde (L.fst.fst (crAdd B b1 b2)) (j (D.fst (crAdd B b1 b2)))
+          = crAdd Rtilde (crAdd Rtilde (L.fst.fst b1) (L.fst.fst b2)) (j (D.fst (crAdd B b1 b2))) :=
+            congrArg (fun (u : crCar Rtilde) => crAdd Rtilde u (j (D.fst (crAdd B b1 b2))))
+              (L.fst.snd.snd.fst b1 b2)
+        _ = crAdd Rtilde
+              (crAdd Rtilde (L.fst.fst b1) (L.fst.fst b2))
+              (crAdd Rtilde (j (D.fst b1)) (j (D.fst b2))) :=
+            congrArg (crAdd Rtilde (crAdd Rtilde (L.fst.fst b1) (L.fst.fst b2)))
+              (calc
+                j (D.fst (crAdd B b1 b2))
+                  = j (rmAdd1 R I (D.fst b1) (D.fst b2)) := congrArg j (D.snd.fst b1 b2)
+                _ = crAdd Rtilde (j (D.fst b1)) (j (D.fst b2)) :=
+                    (@SqZeroExt1.inclAdd Rtilde R I ext) (D.fst b1) (D.fst b2))
+        _ = crAdd Rtilde (fn b1) (fn b2) :=
+            rmod_middle_four Rtilde (regularRMod1 Rtilde)
+              (L.fst.fst b1) (L.fst.fst b2) (j (D.fst b1)) (j (D.fst b2))
+  let mapMul : forall (b1 b2 : crCar B), fn (crMul B b1 b2) = crMul Rtilde (fn b1) (fn b2) :=
+    fun (b1 b2 : crCar B) =>
+      let Lb1 := L.fst.fst b1
+      let Lb2 := L.fst.fst b2
+      let jD1 := j (D.fst b1)
+      let jD2 := j (D.fst b2)
+      let cross1 : crMul Rtilde Lb1 jD2 = j (rmSmul1 R I (phi0.fst b1) (D.fst b2)) :=
+        calc
+          crMul Rtilde Lb1 jD2
+            = j (rmSmul1 R I (p.fst Lb1) (D.fst b2)) := (@SqZeroExt1.smulCompat Rtilde R I ext) Lb1 (D.fst b2)
+          _ = j (rmSmul1 R I (phi0.fst b1) (D.fst b2)) :=
+              congrArg (fun (r : crCar R) => j (rmSmul1 R I r (D.fst b2))) (L.snd.fst b1)
+      let cross2 : crMul Rtilde jD1 Lb2 = j (rmSmul1 R I (phi0.fst b2) (D.fst b1)) :=
+        calc
+          crMul Rtilde jD1 Lb2
+            = crMul Rtilde Lb2 jD1 := CommRing1.mulComm Rtilde jD1 Lb2
+          _ = j (rmSmul1 R I (p.fst Lb2) (D.fst b1)) := (@SqZeroExt1.smulCompat Rtilde R I ext) Lb2 (D.fst b1)
+          _ = j (rmSmul1 R I (phi0.fst b2) (D.fst b1)) :=
+              congrArg (fun (r : crCar R) => j (rmSmul1 R I r (D.fst b1))) (L.snd.fst b2)
+      let rhsExpand :
+          crMul Rtilde (crAdd Rtilde Lb1 jD1) (crAdd Rtilde Lb2 jD2) =
+            crAdd Rtilde (crMul Rtilde Lb1 Lb2) (crAdd Rtilde (crMul Rtilde Lb1 jD2) (crMul Rtilde jD1 Lb2)) :=
+        calc
+          crMul Rtilde (crAdd Rtilde Lb1 jD1) (crAdd Rtilde Lb2 jD2)
+            = crAdd Rtilde
+                (crMul Rtilde Lb1 (crAdd Rtilde Lb2 jD2))
+                (crMul Rtilde jD1 (crAdd Rtilde Lb2 jD2)) :=
+              AssocRing1.rightDistrib (crRing Rtilde) Lb1 jD1 (crAdd Rtilde Lb2 jD2)
+          _ = crAdd Rtilde
+                (crAdd Rtilde (crMul Rtilde Lb1 Lb2) (crMul Rtilde Lb1 jD2))
+                (crMul Rtilde jD1 (crAdd Rtilde Lb2 jD2)) :=
+              congrArg
+                (fun (u : crCar Rtilde) => crAdd Rtilde u (crMul Rtilde jD1 (crAdd Rtilde Lb2 jD2)))
+                (AssocRing1.leftDistrib (crRing Rtilde) Lb1 Lb2 jD2)
+          _ = crAdd Rtilde
+                (crAdd Rtilde (crMul Rtilde Lb1 Lb2) (crMul Rtilde Lb1 jD2))
+                (crAdd Rtilde (crMul Rtilde jD1 Lb2) (crMul Rtilde jD1 jD2)) :=
+              congrArg
+                (crAdd Rtilde (crAdd Rtilde (crMul Rtilde Lb1 Lb2) (crMul Rtilde Lb1 jD2)))
+                (AssocRing1.leftDistrib (crRing Rtilde) jD1 Lb2 jD2)
+          _ = crAdd Rtilde
+                (crAdd Rtilde (crMul Rtilde Lb1 Lb2) (crMul Rtilde Lb1 jD2))
+                (crAdd Rtilde (crMul Rtilde jD1 Lb2) (crZero Rtilde)) :=
+              congrArg
+                (fun (z : crCar Rtilde) =>
+                  crAdd Rtilde (crAdd Rtilde (crMul Rtilde Lb1 Lb2) (crMul Rtilde Lb1 jD2))
+                    (crAdd Rtilde (crMul Rtilde jD1 Lb2) z))
+                ((@SqZeroExt1.inclMulZero Rtilde R I ext) (D.fst b1) (D.fst b2))
+          _ = crAdd Rtilde
+                (crAdd Rtilde (crMul Rtilde Lb1 Lb2) (crMul Rtilde Lb1 jD2))
+                (crMul Rtilde jD1 Lb2) :=
+              congrArg
+                (crAdd Rtilde (crAdd Rtilde (crMul Rtilde Lb1 Lb2) (crMul Rtilde Lb1 jD2)))
+                (AssocRing1.addZero (crRing Rtilde) (crMul Rtilde jD1 Lb2))
+          _ = crAdd Rtilde (crMul Rtilde Lb1 Lb2) (crAdd Rtilde (crMul Rtilde Lb1 jD2) (crMul Rtilde jD1 Lb2)) :=
+              AssocRing1.addAssoc (crRing Rtilde) (crMul Rtilde Lb1 Lb2) (crMul Rtilde Lb1 jD2) (crMul Rtilde jD1 Lb2)
+      calc
+        crAdd Rtilde (L.fst.fst (crMul B b1 b2)) (j (D.fst (crMul B b1 b2)))
+          = crAdd Rtilde (crMul Rtilde Lb1 Lb2) (j (D.fst (crMul B b1 b2))) :=
+            congrArg (fun (u : crCar Rtilde) => crAdd Rtilde u (j (D.fst (crMul B b1 b2))))
+              (L.fst.snd.snd.snd b1 b2)
+        _ = crAdd Rtilde (crMul Rtilde Lb1 Lb2)
+              (j (rmAdd1 R I (rmSmul1 R I (phi0.fst b1) (D.fst b2)) (rmSmul1 R I (phi0.fst b2) (D.fst b1)))) :=
+            congrArg (fun (m : rmCar1 R I) => crAdd Rtilde (crMul Rtilde Lb1 Lb2) (j m))
+              (D.snd.snd.fst b1 b2)
+        _ = crAdd Rtilde (crMul Rtilde Lb1 Lb2)
+              (crAdd Rtilde (j (rmSmul1 R I (phi0.fst b1) (D.fst b2))) (j (rmSmul1 R I (phi0.fst b2) (D.fst b1)))) :=
+            congrArg (crAdd Rtilde (crMul Rtilde Lb1 Lb2))
+              ((@SqZeroExt1.inclAdd Rtilde R I ext)
+                (rmSmul1 R I (phi0.fst b1) (D.fst b2))
+                (rmSmul1 R I (phi0.fst b2) (D.fst b1)))
+        _ = crAdd Rtilde (crMul Rtilde Lb1 Lb2)
+              (crAdd Rtilde (crMul Rtilde Lb1 jD2) (j (rmSmul1 R I (phi0.fst b2) (D.fst b1)))) :=
+            congrArg
+              (fun (u : crCar Rtilde) =>
+                crAdd Rtilde (crMul Rtilde Lb1 Lb2)
+                  (crAdd Rtilde u (j (rmSmul1 R I (phi0.fst b2) (D.fst b1)))))
+              (Eq.symm cross1)
+        _ = crAdd Rtilde (crMul Rtilde Lb1 Lb2)
+              (crAdd Rtilde (crMul Rtilde Lb1 jD2) (crMul Rtilde jD1 Lb2)) :=
+            congrArg
+              (fun (v : crCar Rtilde) =>
+                crAdd Rtilde (crMul Rtilde Lb1 Lb2) (crAdd Rtilde (crMul Rtilde Lb1 jD2) v))
+              (Eq.symm cross2)
+        _ = crMul Rtilde (fn b1) (fn b2) := Eq.symm rhsExpand
+  ((fn, (mapOne, (mapAdd, mapMul))),
+    (fun (b : crCar B) =>
+      calc
+        p.fst (crAdd Rtilde (L.fst.fst b) (j (D.fst b)))
+          = crAdd R (p.fst (L.fst.fst b)) (p.fst (j (D.fst b))) :=
+            p.snd.snd.fst (L.fst.fst b) (j (D.fst b))
+        _ = crAdd R (phi0.fst b) (p.fst (j (D.fst b))) :=
+            congrArg (fun (r : crCar R) => crAdd R r (p.fst (j (D.fst b)))) (L.snd.fst b)
+        _ = crAdd R (phi0.fst b) (crZero R) :=
+            congrArg (crAdd R (phi0.fst b)) ((@SqZeroExt1.projIncl Rtilde R I ext) (D.fst b))
+        _ = phi0.fst b := AssocRing1.addZero (crRing R) (phi0.fst b),
+     fun (a : crCar A) =>
+      calc
+        crAdd Rtilde (L.fst.fst (strB.fst a)) (j (D.fst (strB.fst a)))
+          = crAdd Rtilde (strRtilde.fst a) (j (D.fst (strB.fst a))) :=
+            congrArg (fun (u : crCar Rtilde) => crAdd Rtilde u (j (D.fst (strB.fst a)))) (L.snd.snd a)
+        _ = crAdd Rtilde (strRtilde.fst a) (j (rmZero1 R I)) :=
+            congrArg (fun (m : rmCar1 R I) => crAdd Rtilde (strRtilde.fst a) (j m)) (D.snd.snd.snd a)
+        _ = crAdd Rtilde (strRtilde.fst a) (crZero Rtilde) :=
+            congrArg (crAdd Rtilde (strRtilde.fst a)) (@SqZeroExt1.inclZero Rtilde R I ext)
+        _ = strRtilde.fst a := AssocRing1.addZero (crRing Rtilde) (strRtilde.fst a)))
+
+end HigherAlgebra

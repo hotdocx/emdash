@@ -1,0 +1,1331 @@
+/-
+  Phase R3 (Volume I Chapter 19 Core):
+  Supermodular Rank-Degree Lattices (`DegSupermod`), Exact-Sequence Slope Seesaw,
+  Harder-Narasimhan Canonical Filtrations & Concave Polygons (`HNSlopes`, `ShiftInvariance`),
+  Birkhoff-Grothendieck Split Bundles on `P^1_k`, & Bost's Slope Vanishing Inequality (`SlopeIneq`)
+  (`stdlib/en/HigherAlgebra/HarderNarasimhanSlopes.en`, `0` Axioms, `0 LOC` TCB Delta).
+
+  Synthesizes (extracting the constructive order-lattice & geometric heart of
+  `Formalism/HarderNarasimhan/Statement.lean` in `leanprover-community/riemann-hypothesis`
+  and `Stacks 0B4S`, without real-division axioms):
+    1. **Grothendieck Signed Integers `SignedInt = Nat × Nat` & Exact Cross-Multiplied Slopes**:
+       - `SignedInt` (`(d_pos, d_neg)` representing `d_pos - d_neg ∈ Z`, bridged to `Int`),
+       - Exact division-free slope comparison `slopeLe (r_1, d_1) (r_2, d_2) := d_1 · r_2 <=_Z d_2 · r_1`
+         and strict destabilization `slopeLt`.
+    2. **Exact-Sequence Slope Seesaw & Supermodular `(rk, deg)` Lattices (`DegSupermodLattice1`)**
+       (`@[rh "Formalism.HarderNarasimhan.Statement"]`, `@[stacks "0B4S"]`):
+       - `ses_slope_seesaw`: for `0 -> A -> E -> Q -> 0` (`rk E = rk A + rk Q`, `deg E = deg A + deg Q`),
+         `μ(A) <= μ(E) <-> μ(A) <= μ(Q) <-> μ(E) <= μ(Q)` and `μ(A) > μ(E) <-> μ(E) > μ(Q)`!
+       - `degSupermod_destabilizing_join` (`HNSum` / `HNStep` saturation): in any supermodular
+         lattice (`rk(A ∨ B) + rk(A ∧ B) = rk A + rk B`, `deg A + deg B <= deg(A ∨ B) + deg(A ∧ B)`),
+         if `deg A >= θ · rk A`, `deg B >= θ · rk B`, and `deg(A ∧ B) <= θ · rk(A ∧ B)`, then
+         `deg(A ∨ B) >= θ · rk(A ∨ B)`!
+    3. **Harder-Narasimhan Concave Polygons & Twist Shift Invariance (`@[rh "Formalism.HarderNarasimhan.HNSlopes"]`)**:
+       - `hnPolygon_step_concave` (concavity of cumulative HN polygon increments),
+       - `twist_shift_preserves_slope_le` & `twist_shift_degree_eq` (`ShiftInvariance`: twisting
+         `(r, d) ↦ (r, d + c · r)` shifts slopes by `+c` and preserves semistability!).
+    4. **Bost's Slope Inequality & Vanishing Theorem (`@[rh "Formalism.HarderNarasimhan.SlopeIneq"]`)**:
+       - `bost_slope_inequality`: any nonzero `Δ`-bounded morphism `φ : L -> M` satisfies
+         `μ_min(L) <= μ_max(M) + Δ`!
+       - `bost_slope_vanishing`: contrapositively, `μ_min(L) > μ_max(M) + Δ  ==>  φ = 0`!
+    5. **Birkhoff-Grothendieck Split Vector Bundles `⊕ O(a_i)` on `P^1_k` & `NC-21b` (Part 1)**:
+       - `o0_plus_o0_isSemistable` vs. **`o1_plus_om1_not_semistable`**: `O(1) ⊕ O(-1)` and
+         `O(0) ⊕ O(0)` have identical `(rk, deg) = (2, 0)` in `K_0(P^1)`, yet `O(1) ⊕ O(-1)` is
+         strictly HN-unstable (destabilized by `O(1)` of slope `+1 > 0`)!
+       - `bost_slope_bound_sharp_on_p1`: `μ_min(O(1)) = 1 > 0 = μ_max(O(0)) + 0` forces `φ = 0`,
+         whereas at the critical threshold `Δ = 1` (`1 <= 0 + 1`) a nonzero morphism exists!
+-/
+
+import Init.Data.List
+import HigherAlgebra.DualizabilityTrace
+
+namespace HigherAlgebra
+
+open CategoryTheory
+
+def r3EmptyElim {A : Type} (e : Empty) : A :=
+  absurd () (fun (_ : Unit) => e)
+
+-- ============================================================================
+-- 1. Constructive `Nat` Semiring Helpers & Grothendieck `SignedInt = Nat × Nat`
+-- ============================================================================
+
+theorem hn_nat_middle_four (a b c d : Nat) :
+    Nat.add (Nat.add a b) (Nat.add c d) = Nat.add (Nat.add a c) (Nat.add b d) :=
+  calc
+    Nat.add (Nat.add a b) (Nat.add c d)
+      = Nat.add a (Nat.add b (Nat.add c d)) := Nat.add_assoc a b (Nat.add c d)
+    _ = Nat.add a (Nat.add (Nat.add b c) d) :=
+        congrArg (Nat.add a) (Eq.symm (Nat.add_assoc b c d))
+    _ = Nat.add a (Nat.add (Nat.add c b) d) :=
+        congrArg (fun (u : Nat) => Nat.add a (Nat.add u d)) (Nat.add_comm b c)
+    _ = Nat.add a (Nat.add c (Nat.add b d)) :=
+        congrArg (Nat.add a) (Nat.add_assoc c b d)
+    _ = Nat.add (Nat.add a c) (Nat.add b d) :=
+        Eq.symm (Nat.add_assoc a c (Nat.add b d))
+
+theorem hn_nat_add_cancel_left (a b c : Nat) (h : Nat.add c a = Nat.add c b) : a = b := by
+  induction c with
+  | zero => exact h
+  | succ k ih => exact ih (Nat.succ_inj h)
+
+theorem hn_nat_add_cancel_right (a b c : Nat) (h : Nat.add a c = Nat.add b c) : a = b :=
+  hn_nat_add_cancel_left a b c
+    (calc
+      Nat.add c a = Nat.add a c := Nat.add_comm c a
+      _ = Nat.add b c := h
+      _ = Nat.add c b := Nat.add_comm b c)
+
+theorem hn_not_succ_le_self (n : Nat) : Nat.leProp (Nat.succ n) n -> Empty := by
+  induction n with
+  | zero =>
+    intro h
+    exact h
+  | succ k ih =>
+    intro h
+    exact ih h
+
+theorem hn_le_add_left_mono (c a b : Nat) :
+    Nat.leProp a b -> Nat.leProp (Nat.add c a) (Nat.add c b) := by
+  induction c with
+  | zero =>
+    intro h
+    exact h
+  | succ k ih =>
+    intro h
+    exact ih h
+
+theorem hn_le_add_right_mono (c a b : Nat) (h : Nat.leProp a b) :
+    Nat.leProp (Nat.add a c) (Nat.add b c) := by
+  have h1 : Nat.leProp (Nat.add c a) (Nat.add c b) := hn_le_add_left_mono c a b h
+  have hEqA : Nat.add c a = Nat.add a c := Nat.add_comm c a
+  have hEqB : Nat.add c b = Nat.add b c := Nat.add_comm c b
+  exact
+    Eq.rec Nat (Nat.add c b)
+      (fun (y : Nat) (_ : Nat.add c b = y) => Nat.leProp (Nat.add a c) y)
+      (Eq.rec Nat (Nat.add c a)
+        (fun (x : Nat) (_ : Nat.add c a = x) => Nat.leProp x (Nat.add c b))
+        h1
+        (Nat.add a c)
+        hEqA)
+      (Nat.add b c)
+      hEqB
+
+theorem hn_le_add_compat (a1 a2 b1 b2 : Nat)
+    (ha : Nat.leProp a1 a2)
+    (hb : Nat.leProp b1 b2) :
+    Nat.leProp (Nat.add a1 b1) (Nat.add a2 b2) :=
+  @Nat.le_trans
+    (Nat.add a1 b1)
+    (Nat.add a2 b1)
+    (Nat.add a2 b2)
+    (hn_le_add_right_mono b1 a1 a2 ha)
+    (hn_le_add_left_mono a2 b1 b2 hb)
+
+theorem hn_le_cancel_add_left (c a b : Nat) :
+    Nat.leProp (Nat.add c a) (Nat.add c b) -> Nat.leProp a b := by
+  induction c with
+  | zero =>
+    intro h
+    exact h
+  | succ k ih =>
+    intro h
+    exact ih h
+
+theorem hn_le_cancel_add_right (c a b : Nat)
+    (h : Nat.leProp (Nat.add a c) (Nat.add b c)) :
+    Nat.leProp a b := by
+  have hEqA : Nat.add a c = Nat.add c a := Nat.add_comm a c
+  have hEqB : Nat.add b c = Nat.add c b := Nat.add_comm b c
+  exact
+    hn_le_cancel_add_left c a b
+      (Eq.rec Nat (Nat.add b c)
+        (fun (y : Nat) (_ : Nat.add b c = y) => Nat.leProp (Nat.add c a) y)
+        (Eq.rec Nat (Nat.add a c)
+          (fun (x : Nat) (_ : Nat.add a c = x) => Nat.leProp x (Nat.add b c))
+          h
+          (Nat.add c a)
+          hEqA)
+        (Nat.add c b)
+        hEqB)
+
+@[simpl_nomatch]
+def hnNatMulAux (a b : Nat) : Nat :=
+  match b with
+  | 0 => 0
+  | Nat.succ k => Nat.add a (hnNatMulAux a k)
+
+theorem hnNatMul_zero_left (b : Nat) : hnNatMulAux 0 b = 0 := by
+  induction b with
+  | zero => rfl
+  | succ k ih => exact ih
+
+theorem hnNatMul_succ_left (a b : Nat) :
+    hnNatMulAux (Nat.succ a) b = Nat.add b (hnNatMulAux a b) := by
+  induction b with
+  | zero => rfl
+  | succ k ih =>
+    exact
+      calc
+        Nat.succ (Nat.add a (hnNatMulAux (Nat.succ a) k))
+          = Nat.succ (Nat.add a (Nat.add k (hnNatMulAux a k))) :=
+            congrArg (fun (z : Nat) => Nat.succ (Nat.add a z)) ih
+        _ = Nat.succ (Nat.add (Nat.add a k) (hnNatMulAux a k)) :=
+            congrArg Nat.succ (Eq.symm (Nat.add_assoc a k (hnNatMulAux a k)))
+        _ = Nat.succ (Nat.add (Nat.add k a) (hnNatMulAux a k)) :=
+            congrArg (fun (z : Nat) => Nat.succ (Nat.add z (hnNatMulAux a k))) (Nat.add_comm a k)
+        _ = Nat.succ (Nat.add k (Nat.add a (hnNatMulAux a k))) :=
+            congrArg Nat.succ (Nat.add_assoc k a (hnNatMulAux a k))
+
+theorem hnNatMul_comm (a b : Nat) : hnNatMulAux a b = hnNatMulAux b a := by
+  induction a with
+  | zero => exact hnNatMul_zero_left b
+  | succ k ih =>
+    exact
+      calc
+        hnNatMulAux (Nat.succ k) b
+          = Nat.add b (hnNatMulAux k b) := hnNatMul_succ_left k b
+        _ = Nat.add b (hnNatMulAux b k) := congrArg (Nat.add b) ih
+
+theorem hnNatMul_add_right (a b c : Nat) :
+    hnNatMulAux a (Nat.add b c) = Nat.add (hnNatMulAux a b) (hnNatMulAux a c) := by
+  induction c with
+  | zero =>
+    exact
+      calc
+        hnNatMulAux a (Nat.add b 0)
+          = hnNatMulAux a b := congrArg (hnNatMulAux a) (Nat.add_zero b)
+        _ = Nat.add (hnNatMulAux a b) 0 := Eq.symm (Nat.add_zero (hnNatMulAux a b))
+  | succ k ih =>
+    exact
+      calc
+        hnNatMulAux a (Nat.add b (Nat.succ k))
+          = hnNatMulAux a (Nat.succ (Nat.add b k)) :=
+            congrArg (hnNatMulAux a) (Nat.add_succ b k)
+        _ = Nat.add a (Nat.add (hnNatMulAux a b) (hnNatMulAux a k)) :=
+            congrArg (Nat.add a) ih
+        _ = Nat.add (Nat.add a (hnNatMulAux a b)) (hnNatMulAux a k) :=
+            Eq.symm (Nat.add_assoc a (hnNatMulAux a b) (hnNatMulAux a k))
+        _ = Nat.add (Nat.add (hnNatMulAux a b) a) (hnNatMulAux a k) :=
+            congrArg (fun (z : Nat) => Nat.add z (hnNatMulAux a k)) (Nat.add_comm a (hnNatMulAux a b))
+        _ = Nat.add (hnNatMulAux a b) (Nat.add a (hnNatMulAux a k)) :=
+            Nat.add_assoc (hnNatMulAux a b) a (hnNatMulAux a k)
+
+theorem hnNatMul_add_left (a b c : Nat) :
+    hnNatMulAux (Nat.add a b) c = Nat.add (hnNatMulAux a c) (hnNatMulAux b c) :=
+  calc
+    hnNatMulAux (Nat.add a b) c
+      = hnNatMulAux c (Nat.add a b) := hnNatMul_comm (Nat.add a b) c
+    _ = Nat.add (hnNatMulAux c a) (hnNatMulAux c b) := hnNatMul_add_right c a b
+    _ = Nat.add (hnNatMulAux a c) (hnNatMulAux b c) :=
+        congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+          (alg_prod_eq Nat Nat
+            (hnNatMulAux c a, hnNatMulAux c b)
+            (hnNatMulAux a c, hnNatMulAux b c)
+            (hnNatMul_comm c a)
+            (hnNatMul_comm c b))
+
+theorem hn_le_mul_pos_cancel (a b k : Nat) :
+    Nat.leProp (hnNatMulAux a (Nat.succ k)) (hnNatMulAux b (Nat.succ k)) ->
+      Nat.leProp a b := by
+  induction a generalizing b with
+  | zero =>
+    intro _
+    exact ()
+  | succ a0 ih =>
+    cases b with
+    | zero =>
+      intro hBad
+      have hLeft : hnNatMulAux (Nat.succ a0) (Nat.succ k) = Nat.succ (Nat.add k (hnNatMulAux a0 (Nat.succ k))) :=
+        hnNatMul_succ_left a0 (Nat.succ k)
+      have hRight : hnNatMulAux 0 (Nat.succ k) = 0 := hnNatMul_zero_left (Nat.succ k)
+      have hZero : Nat.leProp (Nat.succ (Nat.add k (hnNatMulAux a0 (Nat.succ k)))) 0 :=
+        Eq.rec Nat (hnNatMulAux 0 (Nat.succ k))
+          (fun (y : Nat) (_ : hnNatMulAux 0 (Nat.succ k) = y) =>
+            Nat.leProp (Nat.succ (Nat.add k (hnNatMulAux a0 (Nat.succ k)))) y)
+          (Eq.rec Nat (hnNatMulAux (Nat.succ a0) (Nat.succ k))
+            (fun (x : Nat) (_ : hnNatMulAux (Nat.succ a0) (Nat.succ k) = x) =>
+              Nat.leProp x (hnNatMulAux 0 (Nat.succ k)))
+            hBad
+            (Nat.succ (Nat.add k (hnNatMulAux a0 (Nat.succ k))))
+            hLeft)
+          0
+          hRight
+      exact r3EmptyElim hZero
+    | succ b0 =>
+      intro h
+      have hL : hnNatMulAux (Nat.succ a0) (Nat.succ k) = Nat.add (Nat.succ k) (hnNatMulAux a0 (Nat.succ k)) :=
+        hnNatMul_succ_left a0 (Nat.succ k)
+      have hR : hnNatMulAux (Nat.succ b0) (Nat.succ k) = Nat.add (Nat.succ k) (hnNatMulAux b0 (Nat.succ k)) :=
+        hnNatMul_succ_left b0 (Nat.succ k)
+      have hShifted :
+          Nat.leProp (Nat.add (Nat.succ k) (hnNatMulAux a0 (Nat.succ k)))
+                     (Nat.add (Nat.succ k) (hnNatMulAux b0 (Nat.succ k))) :=
+        Eq.rec Nat (hnNatMulAux (Nat.succ b0) (Nat.succ k))
+          (fun (y : Nat) (_ : hnNatMulAux (Nat.succ b0) (Nat.succ k) = y) =>
+            Nat.leProp (Nat.add (Nat.succ k) (hnNatMulAux a0 (Nat.succ k))) y)
+          (Eq.rec Nat (hnNatMulAux (Nat.succ a0) (Nat.succ k))
+            (fun (x : Nat) (_ : hnNatMulAux (Nat.succ a0) (Nat.succ k) = x) =>
+              Nat.leProp x (hnNatMulAux (Nat.succ b0) (Nat.succ k)))
+            h
+            (Nat.add (Nat.succ k) (hnNatMulAux a0 (Nat.succ k)))
+            hL)
+          (Nat.add (Nat.succ k) (hnNatMulAux b0 (Nat.succ k)))
+          hR
+      exact ih b0 (hn_le_cancel_add_left (Nat.succ k) (hnNatMulAux a0 (Nat.succ k)) (hnNatMulAux b0 (Nat.succ k)) hShifted)
+
+/-- Grothendieck signed integer `(d_pos, d_neg)` representing `d_pos - d_neg ∈ Z`. -/
+def SignedInt : Type := Prod Nat Nat
+
+def sintZero : SignedInt := (0, 0)
+def sintOfNat (n : Nat) : SignedInt := (n, 0)
+def sintNegOfNat (n : Nat) : SignedInt := (0, n)
+
+def intToSigned (z : Int) : SignedInt :=
+  match z with
+  | inl n => (n, 0)
+  | inr m => (0, Nat.succ m)
+
+def signedToInt (u : SignedInt) : Int :=
+  Int.sub (Int.ofNat u.fst) (Int.ofNat u.snd)
+
+def sintAdd (u v : SignedInt) : SignedInt :=
+  (Nat.add u.fst v.fst, Nat.add u.snd v.snd)
+
+def sintNeg (u : SignedInt) : SignedInt :=
+  (u.snd, u.fst)
+
+def sintSub (u v : SignedInt) : SignedInt :=
+  sintAdd u (sintNeg v)
+
+def sintScaleNat (r : Nat) (u : SignedInt) : SignedInt :=
+  (hnNatMulAux u.fst r, hnNatMulAux u.snd r)
+
+def sintEq (u v : SignedInt) : Type :=
+  Nat.add u.fst v.snd = Nat.add v.fst u.snd
+
+def sintLe (u v : SignedInt) : Type :=
+  Nat.leProp (Nat.add u.fst v.snd) (Nat.add v.fst u.snd)
+
+def sintLt (u v : SignedInt) : Type :=
+  Nat.leProp (Nat.succ (Nat.add u.fst v.snd)) (Nat.add v.fst u.snd)
+
+theorem sintLe_refl (u : SignedInt) : sintLe u u :=
+  Nat.le_refl (Nat.add u.fst u.snd)
+
+theorem sintLe_trans (a b c : SignedInt) (hab : sintLe a b) (hbc : sintLe b c) :
+    sintLe a c := by
+  -- `(a+ + b-) + (b+ + c-) <= (b+ + a-) + (c+ + b-)`, cancel `b+ + b-`!
+  have hSum :
+      Nat.leProp
+        (Nat.add (Nat.add a.fst b.snd) (Nat.add b.fst c.snd))
+        (Nat.add (Nat.add b.fst a.snd) (Nat.add c.fst b.snd)) :=
+    hn_le_add_compat (Nat.add a.fst b.snd) (Nat.add b.fst a.snd)
+      (Nat.add b.fst c.snd) (Nat.add c.fst b.snd) hab hbc
+  have hL :
+      Nat.add (Nat.add a.fst b.snd) (Nat.add b.fst c.snd) =
+        Nat.add (Nat.add a.fst c.snd) (Nat.add b.fst b.snd) :=
+    calc
+      Nat.add (Nat.add a.fst b.snd) (Nat.add b.fst c.snd)
+        = Nat.add (Nat.add a.fst b.snd) (Nat.add c.snd b.fst) :=
+          congrArg (Nat.add (Nat.add a.fst b.snd)) (Nat.add_comm b.fst c.snd)
+      _ = Nat.add (Nat.add a.fst c.snd) (Nat.add b.snd b.fst) :=
+          hn_nat_middle_four a.fst b.snd c.snd b.fst
+      _ = Nat.add (Nat.add a.fst c.snd) (Nat.add b.fst b.snd) :=
+          congrArg (Nat.add (Nat.add a.fst c.snd)) (Nat.add_comm b.snd b.fst)
+  have hR :
+      Nat.add (Nat.add b.fst a.snd) (Nat.add c.fst b.snd) =
+        Nat.add (Nat.add c.fst a.snd) (Nat.add b.fst b.snd) :=
+    calc
+      Nat.add (Nat.add b.fst a.snd) (Nat.add c.fst b.snd)
+        = Nat.add (Nat.add a.snd b.fst) (Nat.add c.fst b.snd) :=
+          congrArg (fun (z : Nat) => Nat.add z (Nat.add c.fst b.snd)) (Nat.add_comm b.fst a.snd)
+      _ = Nat.add (Nat.add a.snd c.fst) (Nat.add b.fst b.snd) :=
+          hn_nat_middle_four a.snd b.fst c.fst b.snd
+      _ = Nat.add (Nat.add c.fst a.snd) (Nat.add b.fst b.snd) :=
+          congrArg (fun (z : Nat) => Nat.add z (Nat.add b.fst b.snd)) (Nat.add_comm a.snd c.fst)
+  exact
+    hn_le_cancel_add_right (Nat.add b.fst b.snd) (Nat.add a.fst c.snd) (Nat.add c.fst a.snd)
+      (Eq.rec Nat (Nat.add (Nat.add b.fst a.snd) (Nat.add c.fst b.snd))
+        (fun (y : Nat) (_ : Nat.add (Nat.add b.fst a.snd) (Nat.add c.fst b.snd) = y) =>
+          Nat.leProp (Nat.add (Nat.add a.fst c.snd) (Nat.add b.fst b.snd)) y)
+        (Eq.rec Nat (Nat.add (Nat.add a.fst b.snd) (Nat.add b.fst c.snd))
+          (fun (x : Nat) (_ : Nat.add (Nat.add a.fst b.snd) (Nat.add b.fst c.snd) = x) =>
+            Nat.leProp x (Nat.add (Nat.add b.fst a.snd) (Nat.add c.fst b.snd)))
+          hSum
+          (Nat.add (Nat.add a.fst c.snd) (Nat.add b.fst b.snd))
+          hL)
+        (Nat.add (Nat.add c.fst a.snd) (Nat.add b.fst b.snd))
+        hR)
+
+theorem sintLt_not_le (a b : SignedInt) (hLt : sintLt a b) (hLe : sintLe b a) : Empty :=
+  hn_not_succ_le_self
+    (Nat.add a.fst b.snd)
+    (@Nat.le_trans
+      (Nat.succ (Nat.add a.fst b.snd))
+      (Nat.add b.fst a.snd)
+      (Nat.add a.fst b.snd)
+      hLt
+      hLe)
+
+theorem sintLe_add_compat (a1 a2 b1 b2 : SignedInt)
+    (ha : sintLe a1 a2)
+    (hb : sintLe b1 b2) :
+    sintLe (sintAdd a1 b1) (sintAdd a2 b2) := by
+  have hSum :
+      Nat.leProp
+        (Nat.add (Nat.add a1.fst a2.snd) (Nat.add b1.fst b2.snd))
+        (Nat.add (Nat.add a2.fst a1.snd) (Nat.add b2.fst b1.snd)) :=
+    hn_le_add_compat (Nat.add a1.fst a2.snd) (Nat.add a2.fst a1.snd)
+      (Nat.add b1.fst b2.snd) (Nat.add b2.fst b1.snd) ha hb
+  have hL :
+      Nat.add (Nat.add a1.fst a2.snd) (Nat.add b1.fst b2.snd) =
+        Nat.add (Nat.add a1.fst b1.fst) (Nat.add a2.snd b2.snd) :=
+    hn_nat_middle_four a1.fst a2.snd b1.fst b2.snd
+  have hR :
+      Nat.add (Nat.add a2.fst a1.snd) (Nat.add b2.fst b1.snd) =
+        Nat.add (Nat.add a2.fst b2.fst) (Nat.add a1.snd b1.snd) :=
+    hn_nat_middle_four a2.fst a1.snd b2.fst b1.snd
+  exact
+    Eq.rec Nat (Nat.add (Nat.add a2.fst a1.snd) (Nat.add b2.fst b1.snd))
+      (fun (y : Nat) (_ : Nat.add (Nat.add a2.fst a1.snd) (Nat.add b2.fst b1.snd) = y) =>
+        Nat.leProp (Nat.add (Nat.add a1.fst b1.fst) (Nat.add a2.snd b2.snd)) y)
+      (Eq.rec Nat (Nat.add (Nat.add a1.fst a2.snd) (Nat.add b1.fst b2.snd))
+        (fun (x : Nat) (_ : Nat.add (Nat.add a1.fst a2.snd) (Nat.add b1.fst b2.snd) = x) =>
+          Nat.leProp x (Nat.add (Nat.add a2.fst a1.snd) (Nat.add b2.fst b1.snd)))
+        hSum
+        (Nat.add (Nat.add a1.fst b1.fst) (Nat.add a2.snd b2.snd))
+        hL)
+      (Nat.add (Nat.add a2.fst b2.fst) (Nat.add a1.snd b1.snd))
+      hR
+
+-- ============================================================================
+-- 2. Exact Cross-Multiplied Slopes, Exact-Sequence Seesaw, &
+--    Supermodular `(rk, deg)` Lattices (`DegSupermodLattice1`) (`0` Axioms)
+-- ============================================================================
+
+/-- Rank-degree pair `(rk, deg)` (`rk : Nat`, `deg : SignedInt`). -/
+def RankDeg1 : Type := Prod Nat SignedInt
+
+/-- Exact cross-multiplied slope inequality `μ(A) <= μ(B)` (`deg(A) · rk(B) <=_Z deg(B) · rk(A)`). -/
+def slopeLe (A B : RankDeg1) : Type :=
+  sintLe (sintScaleNat B.fst A.snd) (sintScaleNat A.fst B.snd)
+
+/-- Strict slope inequality `μ(A) < μ(B)` (`deg(A) · rk(B) <_Z deg(B) · rk(A)`). -/
+def slopeLt (A B : RankDeg1) : Type :=
+  sintLt (sintScaleNat B.fst A.snd) (sintScaleNat A.fst B.snd)
+
+/-- Short exact sequence sum `(rk A + rk Q, deg A + deg Q)`. -/
+def sesExtensionRankDeg (A Q : RankDeg1) : RankDeg1 :=
+  (Nat.add A.fst Q.fst, sintAdd A.snd Q.snd)
+
+/-- **Exact-Sequence Slope Seesaw Theorem (`ses_slope_seesaw`, `@[stacks "0B4S"]`, `0` axioms!)**:
+    For any short exact sequence `0 -> A -> E -> Q -> 0` (`E = sesExtensionRankDeg A Q`),
+    `μ(A) <= μ(E)  <->  μ(A) <= μ(Q)` AND `μ(A) <= μ(Q)  <->  μ(E) <= μ(Q)`! -/
+@[rh "Formalism.HarderNarasimhan.Statement", stacks "0B4S", vol1 "chapter-19", tag "EN_HA_R3_01" "Exact-Sequence Slope Seesaw and Supermodular Rank-Degree Lattices"]
+theorem ses_slope_seesaw (A Q : RankDeg1) :
+    Prod
+      (Prod
+        (slopeLe A (sesExtensionRankDeg A Q) -> slopeLe A Q)
+        (slopeLe A Q -> slopeLe A (sesExtensionRankDeg A Q)))
+      (Prod
+        (slopeLe A Q -> slopeLe (sesExtensionRankDeg A Q) Q)
+        (slopeLe (sesExtensionRankDeg A Q) Q -> slopeLe A Q)) := by
+  have hLeftL :
+      Nat.add (hnNatMulAux A.snd.fst (Nat.add A.fst Q.fst))
+              (Nat.add (hnNatMulAux A.snd.snd A.fst) (hnNatMulAux Q.snd.snd A.fst)) =
+      Nat.add (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+              (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.snd A.fst)) :=
+    calc
+      Nat.add (hnNatMulAux A.snd.fst (Nat.add A.fst Q.fst))
+              (Nat.add (hnNatMulAux A.snd.snd A.fst) (hnNatMulAux Q.snd.snd A.fst))
+        = Nat.add (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.fst Q.fst))
+                  (Nat.add (hnNatMulAux A.snd.snd A.fst) (hnNatMulAux Q.snd.snd A.fst)) :=
+          congrArg (fun (z : Nat) => Nat.add z (Nat.add (hnNatMulAux A.snd.snd A.fst) (hnNatMulAux Q.snd.snd A.fst)))
+            (hnNatMul_add_right A.snd.fst A.fst Q.fst)
+      _ = Nat.add (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux A.snd.fst A.fst))
+                  (Nat.add (hnNatMulAux Q.snd.snd A.fst) (hnNatMulAux A.snd.snd A.fst)) :=
+          congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+            (alg_prod_eq Nat Nat
+              (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.fst Q.fst),
+               Nat.add (hnNatMulAux A.snd.snd A.fst) (hnNatMulAux Q.snd.snd A.fst))
+              (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux A.snd.fst A.fst),
+               Nat.add (hnNatMulAux Q.snd.snd A.fst) (hnNatMulAux A.snd.snd A.fst))
+              (Nat.add_comm (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.fst Q.fst))
+              (Nat.add_comm (hnNatMulAux A.snd.snd A.fst) (hnNatMulAux Q.snd.snd A.fst)))
+      _ = Nat.add (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+                  (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.snd A.fst)) :=
+          hn_nat_middle_four
+            (hnNatMulAux A.snd.fst Q.fst)
+            (hnNatMulAux A.snd.fst A.fst)
+            (hnNatMulAux Q.snd.snd A.fst)
+            (hnNatMulAux A.snd.snd A.fst)
+  have hLeftR :
+      Nat.add (hnNatMulAux (Nat.add A.snd.fst Q.snd.fst) A.fst)
+              (hnNatMulAux A.snd.snd (Nat.add A.fst Q.fst)) =
+      Nat.add (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.snd Q.fst))
+              (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.snd A.fst)) :=
+    calc
+      Nat.add (hnNatMulAux (Nat.add A.snd.fst Q.snd.fst) A.fst)
+              (hnNatMulAux A.snd.snd (Nat.add A.fst Q.fst))
+        = Nat.add (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux Q.snd.fst A.fst))
+                  (Nat.add (hnNatMulAux A.snd.snd A.fst) (hnNatMulAux A.snd.snd Q.fst)) :=
+          congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+            (alg_prod_eq Nat Nat
+              (hnNatMulAux (Nat.add A.snd.fst Q.snd.fst) A.fst,
+               hnNatMulAux A.snd.snd (Nat.add A.fst Q.fst))
+              (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux Q.snd.fst A.fst),
+               Nat.add (hnNatMulAux A.snd.snd A.fst) (hnNatMulAux A.snd.snd Q.fst))
+              (hnNatMul_add_left A.snd.fst Q.snd.fst A.fst)
+              (hnNatMul_add_right A.snd.snd A.fst Q.fst))
+      _ = Nat.add (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.fst A.fst))
+                  (Nat.add (hnNatMulAux A.snd.snd Q.fst) (hnNatMulAux A.snd.snd A.fst)) :=
+          congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+            (alg_prod_eq Nat Nat
+              (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux Q.snd.fst A.fst),
+               Nat.add (hnNatMulAux A.snd.snd A.fst) (hnNatMulAux A.snd.snd Q.fst))
+              (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.fst A.fst),
+               Nat.add (hnNatMulAux A.snd.snd Q.fst) (hnNatMulAux A.snd.snd A.fst))
+              (Nat.add_comm (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux Q.snd.fst A.fst))
+              (Nat.add_comm (hnNatMulAux A.snd.snd A.fst) (hnNatMulAux A.snd.snd Q.fst)))
+      _ = Nat.add (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.snd Q.fst))
+                  (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.snd A.fst)) :=
+          hn_nat_middle_four
+            (hnNatMulAux Q.snd.fst A.fst)
+            (hnNatMulAux A.snd.fst A.fst)
+            (hnNatMulAux A.snd.snd Q.fst)
+            (hnNatMulAux A.snd.snd A.fst)
+  have hRightL :
+      Nat.add (hnNatMulAux (Nat.add A.snd.fst Q.snd.fst) Q.fst)
+              (hnNatMulAux Q.snd.snd (Nat.add A.fst Q.fst)) =
+      Nat.add (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+              (Nat.add (hnNatMulAux Q.snd.fst Q.fst) (hnNatMulAux Q.snd.snd Q.fst)) :=
+    calc
+      Nat.add (hnNatMulAux (Nat.add A.snd.fst Q.snd.fst) Q.fst)
+              (hnNatMulAux Q.snd.snd (Nat.add A.fst Q.fst))
+        = Nat.add (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.fst Q.fst))
+                  (Nat.add (hnNatMulAux Q.snd.snd A.fst) (hnNatMulAux Q.snd.snd Q.fst)) :=
+          congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+            (alg_prod_eq Nat Nat
+              (hnNatMulAux (Nat.add A.snd.fst Q.snd.fst) Q.fst,
+               hnNatMulAux Q.snd.snd (Nat.add A.fst Q.fst))
+              (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.fst Q.fst),
+               Nat.add (hnNatMulAux Q.snd.snd A.fst) (hnNatMulAux Q.snd.snd Q.fst))
+              (hnNatMul_add_left A.snd.fst Q.snd.fst Q.fst)
+              (hnNatMul_add_right Q.snd.snd A.fst Q.fst))
+      _ = Nat.add (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+                  (Nat.add (hnNatMulAux Q.snd.fst Q.fst) (hnNatMulAux Q.snd.snd Q.fst)) :=
+          hn_nat_middle_four
+            (hnNatMulAux A.snd.fst Q.fst)
+            (hnNatMulAux Q.snd.fst Q.fst)
+            (hnNatMulAux Q.snd.snd A.fst)
+            (hnNatMulAux Q.snd.snd Q.fst)
+  have hRightR :
+      Nat.add (hnNatMulAux Q.snd.fst (Nat.add A.fst Q.fst))
+              (hnNatMulAux (Nat.add A.snd.snd Q.snd.snd) Q.fst) =
+      Nat.add (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.snd Q.fst))
+              (Nat.add (hnNatMulAux Q.snd.fst Q.fst) (hnNatMulAux Q.snd.snd Q.fst)) :=
+    calc
+      Nat.add (hnNatMulAux Q.snd.fst (Nat.add A.fst Q.fst))
+              (hnNatMulAux (Nat.add A.snd.snd Q.snd.snd) Q.fst)
+        = Nat.add (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux Q.snd.fst Q.fst))
+                  (Nat.add (hnNatMulAux A.snd.snd Q.fst) (hnNatMulAux Q.snd.snd Q.fst)) :=
+          congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+            (alg_prod_eq Nat Nat
+              (hnNatMulAux Q.snd.fst (Nat.add A.fst Q.fst),
+               hnNatMulAux (Nat.add A.snd.snd Q.snd.snd) Q.fst)
+              (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux Q.snd.fst Q.fst),
+               Nat.add (hnNatMulAux A.snd.snd Q.fst) (hnNatMulAux Q.snd.snd Q.fst))
+              (hnNatMul_add_right Q.snd.fst A.fst Q.fst)
+              (hnNatMul_add_left A.snd.snd Q.snd.snd Q.fst))
+      _ = Nat.add (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.snd Q.fst))
+                  (Nat.add (hnNatMulAux Q.snd.fst Q.fst) (hnNatMulAux Q.snd.snd Q.fst)) :=
+          hn_nat_middle_four
+            (hnNatMulAux Q.snd.fst A.fst)
+            (hnNatMulAux Q.snd.fst Q.fst)
+            (hnNatMulAux A.snd.snd Q.fst)
+            (hnNatMulAux Q.snd.snd Q.fst)
+  exact
+    ((fun (hAE : slopeLe A (sesExtensionRankDeg A Q)) =>
+        hn_le_cancel_add_right
+          (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.snd A.fst))
+          (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+          (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.snd Q.fst))
+          (Eq.rec Nat
+            (Nat.add (hnNatMulAux (Nat.add A.snd.fst Q.snd.fst) A.fst)
+                     (hnNatMulAux A.snd.snd (Nat.add A.fst Q.fst)))
+            (fun (y : Nat) (_ : Nat.add (hnNatMulAux (Nat.add A.snd.fst Q.snd.fst) A.fst)
+                                        (hnNatMulAux A.snd.snd (Nat.add A.fst Q.fst)) = y) =>
+              Nat.leProp
+                (Nat.add (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+                         (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.snd A.fst))) y)
+            (Eq.rec Nat
+              (Nat.add (hnNatMulAux A.snd.fst (Nat.add A.fst Q.fst))
+                       (hnNatMulAux (Nat.add A.snd.snd Q.snd.snd) A.fst))
+              (fun (x : Nat) (_ : Nat.add (hnNatMulAux A.snd.fst (Nat.add A.fst Q.fst))
+                                          (hnNatMulAux (Nat.add A.snd.snd Q.snd.snd) A.fst) = x) =>
+                Nat.leProp x
+                  (Nat.add (hnNatMulAux (Nat.add A.snd.fst Q.snd.fst) A.fst)
+                           (hnNatMulAux A.snd.snd (Nat.add A.fst Q.fst))))
+              hAE
+              (Nat.add (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+                       (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.snd A.fst)))
+              (calc
+                Nat.add (hnNatMulAux A.snd.fst (Nat.add A.fst Q.fst))
+                        (hnNatMulAux (Nat.add A.snd.snd Q.snd.snd) A.fst)
+                  = Nat.add (hnNatMulAux A.snd.fst (Nat.add A.fst Q.fst))
+                            (Nat.add (hnNatMulAux A.snd.snd A.fst) (hnNatMulAux Q.snd.snd A.fst)) :=
+                    congrArg (Nat.add (hnNatMulAux A.snd.fst (Nat.add A.fst Q.fst)))
+                      (hnNatMul_add_left A.snd.snd Q.snd.snd A.fst)
+                _ = Nat.add (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+                            (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.snd A.fst)) :=
+                    hLeftL))
+            (Nat.add (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.snd Q.fst))
+                     (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.snd A.fst)))
+            hLeftR),
+      fun (hAQ : slopeLe A Q) =>
+        Eq.rec Nat
+          (Nat.add (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.snd Q.fst))
+                   (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.snd A.fst)))
+          (fun (y : Nat) (_ : Nat.add (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.snd Q.fst))
+                                      (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.snd A.fst)) = y) =>
+            Nat.leProp
+              (Nat.add (hnNatMulAux A.snd.fst (Nat.add A.fst Q.fst))
+                       (hnNatMulAux (Nat.add A.snd.snd Q.snd.snd) A.fst)) y)
+          (Eq.rec Nat
+            (Nat.add (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+                     (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.snd A.fst)))
+            (fun (x : Nat) (_ : Nat.add (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+                                        (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.snd A.fst)) = x) =>
+              Nat.leProp x
+                (Nat.add (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.snd Q.fst))
+                         (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.snd A.fst))))
+            (hn_le_add_right_mono
+              (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.snd A.fst))
+              (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+              (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.snd Q.fst))
+              hAQ)
+            (Nat.add (hnNatMulAux A.snd.fst (Nat.add A.fst Q.fst))
+                     (hnNatMulAux (Nat.add A.snd.snd Q.snd.snd) A.fst))
+            (Eq.symm
+              (calc
+                Nat.add (hnNatMulAux A.snd.fst (Nat.add A.fst Q.fst))
+                        (hnNatMulAux (Nat.add A.snd.snd Q.snd.snd) A.fst)
+                  = Nat.add (hnNatMulAux A.snd.fst (Nat.add A.fst Q.fst))
+                            (Nat.add (hnNatMulAux A.snd.snd A.fst) (hnNatMulAux Q.snd.snd A.fst)) :=
+                    congrArg (Nat.add (hnNatMulAux A.snd.fst (Nat.add A.fst Q.fst)))
+                      (hnNatMul_add_left A.snd.snd Q.snd.snd A.fst)
+                _ = Nat.add (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+                            (Nat.add (hnNatMulAux A.snd.fst A.fst) (hnNatMulAux A.snd.snd A.fst)) :=
+                    hLeftL)))
+          (Nat.add (hnNatMulAux (Nat.add A.snd.fst Q.snd.fst) A.fst)
+                   (hnNatMulAux A.snd.snd (Nat.add A.fst Q.fst)))
+          (Eq.symm hLeftR)),
+     (fun (hAQ : slopeLe A Q) =>
+        Eq.rec Nat
+          (Nat.add (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.snd Q.fst))
+                   (Nat.add (hnNatMulAux Q.snd.fst Q.fst) (hnNatMulAux Q.snd.snd Q.fst)))
+          (fun (y : Nat) (_ : Nat.add (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.snd Q.fst))
+                                      (Nat.add (hnNatMulAux Q.snd.fst Q.fst) (hnNatMulAux Q.snd.snd Q.fst)) = y) =>
+            Nat.leProp
+              (Nat.add (hnNatMulAux (Nat.add A.snd.fst Q.snd.fst) Q.fst)
+                       (hnNatMulAux Q.snd.snd (Nat.add A.fst Q.fst))) y)
+          (Eq.rec Nat
+            (Nat.add (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+                     (Nat.add (hnNatMulAux Q.snd.fst Q.fst) (hnNatMulAux Q.snd.snd Q.fst)))
+            (fun (x : Nat) (_ : Nat.add (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+                                        (Nat.add (hnNatMulAux Q.snd.fst Q.fst) (hnNatMulAux Q.snd.snd Q.fst)) = x) =>
+              Nat.leProp x
+                (Nat.add (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.snd Q.fst))
+                         (Nat.add (hnNatMulAux Q.snd.fst Q.fst) (hnNatMulAux Q.snd.snd Q.fst))))
+            (hn_le_add_right_mono
+              (Nat.add (hnNatMulAux Q.snd.fst Q.fst) (hnNatMulAux Q.snd.snd Q.fst))
+              (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+              (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.snd Q.fst))
+              hAQ)
+            (Nat.add (hnNatMulAux (Nat.add A.snd.fst Q.snd.fst) Q.fst)
+                     (hnNatMulAux Q.snd.snd (Nat.add A.fst Q.fst)))
+            (Eq.symm hRightL))
+          (Nat.add (hnNatMulAux Q.snd.fst (Nat.add A.fst Q.fst))
+                   (hnNatMulAux (Nat.add A.snd.snd Q.snd.snd) Q.fst))
+          (Eq.symm hRightR),
+      fun (hEQ : slopeLe (sesExtensionRankDeg A Q) Q) =>
+        hn_le_cancel_add_right
+          (Nat.add (hnNatMulAux Q.snd.fst Q.fst) (hnNatMulAux Q.snd.snd Q.fst))
+          (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+          (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.snd Q.fst))
+          (Eq.rec Nat
+            (Nat.add (hnNatMulAux Q.snd.fst (Nat.add A.fst Q.fst))
+                     (hnNatMulAux (Nat.add A.snd.snd Q.snd.snd) Q.fst))
+            (fun (y : Nat) (_ : Nat.add (hnNatMulAux Q.snd.fst (Nat.add A.fst Q.fst))
+                                        (hnNatMulAux (Nat.add A.snd.snd Q.snd.snd) Q.fst) = y) =>
+              Nat.leProp
+                (Nat.add (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+                         (Nat.add (hnNatMulAux Q.snd.fst Q.fst) (hnNatMulAux Q.snd.snd Q.fst))) y)
+            (Eq.rec Nat
+              (Nat.add (hnNatMulAux (Nat.add A.snd.fst Q.snd.fst) Q.fst)
+                       (hnNatMulAux Q.snd.snd (Nat.add A.fst Q.fst)))
+              (fun (x : Nat) (_ : Nat.add (hnNatMulAux (Nat.add A.snd.fst Q.snd.fst) Q.fst)
+                                          (hnNatMulAux Q.snd.snd (Nat.add A.fst Q.fst)) = x) =>
+                Nat.leProp x
+                  (Nat.add (hnNatMulAux Q.snd.fst (Nat.add A.fst Q.fst))
+                           (hnNatMulAux (Nat.add A.snd.snd Q.snd.snd) Q.fst)))
+              hEQ
+              (Nat.add (Nat.add (hnNatMulAux A.snd.fst Q.fst) (hnNatMulAux Q.snd.snd A.fst))
+                       (Nat.add (hnNatMulAux Q.snd.fst Q.fst) (hnNatMulAux Q.snd.snd Q.fst)))
+              hRightL)
+            (Nat.add (Nat.add (hnNatMulAux Q.snd.fst A.fst) (hnNatMulAux A.snd.snd Q.fst))
+                     (Nat.add (hnNatMulAux Q.snd.fst Q.fst) (hnNatMulAux Q.snd.snd Q.fst)))
+            hRightR)))
+
+/-- Supermodular `(rk, deg)` lattice (`Formalism.HN.DegSupermod`, `0` axioms). -/
+@[rh "Formalism.HarderNarasimhan.DegSupermod", stacks "0B4S", vol1 "chapter-19"]
+structure DegSupermodLattice1 where
+  Sub : Type
+  joinSub : Sub -> Sub -> Sub
+  meetSub : Sub -> Sub -> Sub
+  rk : Sub -> Nat
+  deg : Sub -> SignedInt
+  rkMod :
+    forall (A B : Sub),
+      Nat.add (rk (joinSub A B)) (rk (meetSub A B)) = Nat.add (rk A) (rk B)
+  degSupermod :
+    forall (A B : Sub),
+      sintLe (sintAdd (deg A) (deg B)) (sintAdd (deg (joinSub A B)) (deg (meetSub A B)))
+
+/-- **Supermodular Destabilizing Join Theorem (`degSupermod_destabilizing_join`, `@[rh "Formalism.HarderNarasimhan.HNStep"]`, `0` axioms!)**:
+    If `deg(A) >= θ · rk(A)`, `deg(B) >= θ · rk(B)`, and `deg(A ∧ B) <= θ · rk(A ∧ B)` for an integer
+    slope threshold `θ ∈ SignedInt`, then `deg(A ∨ B) >= θ · rk(A ∨ B)`! -/
+@[rh "Formalism.HarderNarasimhan.HNStep", stacks "0B4S", vol1 "chapter-19", tag "EN_HA_R3_02" "Supermodular Destabilizing Join and Canonical HN Step Closure"]
+theorem degSupermod_destabilizing_join
+    (L : DegSupermodLattice1)
+    (theta : SignedInt)
+    (A B : DegSupermodLattice1.Sub L)
+    (hA : sintLe (sintScaleNat (DegSupermodLattice1.rk L A) theta) (DegSupermodLattice1.deg L A))
+    (hB : sintLe (sintScaleNat (DegSupermodLattice1.rk L B) theta) (DegSupermodLattice1.deg L B))
+    (hMeet :
+      sintLe (DegSupermodLattice1.deg L (DegSupermodLattice1.meetSub L A B))
+             (sintScaleNat (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)) theta)) :
+    sintLe (sintScaleNat (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B)) theta)
+           (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)) := by
+  -- `θ · (rk(A∨B) + rk(A∧B)) = θ · (rk A + rk B) <= deg A + deg B <= deg(A∨B) + deg(A∧B) <= deg(A∨B) + θ · rk(A∧B)`
+  have hSumAB :
+      sintLe
+        (sintAdd (sintScaleNat (DegSupermodLattice1.rk L A) theta)
+                 (sintScaleNat (DegSupermodLattice1.rk L B) theta))
+        (sintAdd (DegSupermodLattice1.deg L A) (DegSupermodLattice1.deg L B)) :=
+    sintLe_add_compat
+      (sintScaleNat (DegSupermodLattice1.rk L A) theta)
+      (DegSupermodLattice1.deg L A)
+      (sintScaleNat (DegSupermodLattice1.rk L B) theta)
+      (DegSupermodLattice1.deg L B)
+      hA hB
+  have hChain1 :
+      sintLe
+        (sintAdd (sintScaleNat (DegSupermodLattice1.rk L A) theta)
+                 (sintScaleNat (DegSupermodLattice1.rk L B) theta))
+        (sintAdd (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B))
+                 (DegSupermodLattice1.deg L (DegSupermodLattice1.meetSub L A B))) :=
+    sintLe_trans
+      (sintAdd (sintScaleNat (DegSupermodLattice1.rk L A) theta)
+               (sintScaleNat (DegSupermodLattice1.rk L B) theta))
+      (sintAdd (DegSupermodLattice1.deg L A) (DegSupermodLattice1.deg L B))
+      (sintAdd (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B))
+               (DegSupermodLattice1.deg L (DegSupermodLattice1.meetSub L A B)))
+      hSumAB
+      (DegSupermodLattice1.degSupermod L A B)
+  have hChain2 :
+      sintLe
+        (sintAdd (sintScaleNat (DegSupermodLattice1.rk L A) theta)
+                 (sintScaleNat (DegSupermodLattice1.rk L B) theta))
+        (sintAdd (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B))
+                 (sintScaleNat (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)) theta)) :=
+    sintLe_trans
+      (sintAdd (sintScaleNat (DegSupermodLattice1.rk L A) theta)
+               (sintScaleNat (DegSupermodLattice1.rk L B) theta))
+      (sintAdd (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B))
+               (DegSupermodLattice1.deg L (DegSupermodLattice1.meetSub L A B)))
+      (sintAdd (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B))
+               (sintScaleNat (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)) theta))
+      hChain1
+      (sintLe_add_compat
+        (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B))
+        (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B))
+        (DegSupermodLattice1.deg L (DegSupermodLattice1.meetSub L A B))
+        (sintScaleNat (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)) theta)
+        (sintLe_refl (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)))
+        hMeet)
+  have hScaleJoinMeetPos :
+      Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L A))
+              (hnNatMulAux theta.fst (DegSupermodLattice1.rk L B)) =
+      Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B)))
+              (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))) :=
+    calc
+      Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L A))
+              (hnNatMulAux theta.fst (DegSupermodLattice1.rk L B))
+        = hnNatMulAux theta.fst (Nat.add (DegSupermodLattice1.rk L A) (DegSupermodLattice1.rk L B)) :=
+          Eq.symm (hnNatMul_add_right theta.fst (DegSupermodLattice1.rk L A) (DegSupermodLattice1.rk L B))
+      _ = hnNatMulAux theta.fst
+            (Nat.add (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B))
+                     (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))) :=
+          congrArg (hnNatMulAux theta.fst) (Eq.symm (DegSupermodLattice1.rkMod L A B))
+      _ = Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B)))
+                  (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))) :=
+          hnNatMul_add_right theta.fst
+            (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B))
+            (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))
+  have hScaleJoinMeetNeg :
+      Nat.add (hnNatMulAux theta.snd (DegSupermodLattice1.rk L A))
+              (hnNatMulAux theta.snd (DegSupermodLattice1.rk L B)) =
+      Nat.add (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B)))
+              (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))) :=
+    calc
+      Nat.add (hnNatMulAux theta.snd (DegSupermodLattice1.rk L A))
+              (hnNatMulAux theta.snd (DegSupermodLattice1.rk L B))
+        = hnNatMulAux theta.snd (Nat.add (DegSupermodLattice1.rk L A) (DegSupermodLattice1.rk L B)) :=
+          Eq.symm (hnNatMul_add_right theta.snd (DegSupermodLattice1.rk L A) (DegSupermodLattice1.rk L B))
+      _ = hnNatMulAux theta.snd
+            (Nat.add (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B))
+                     (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))) :=
+          congrArg (hnNatMulAux theta.snd) (Eq.symm (DegSupermodLattice1.rkMod L A B))
+      _ = Nat.add (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B)))
+                  (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))) :=
+          hnNatMul_add_right theta.snd
+            (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B))
+            (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))
+  have hCancelL :
+      Nat.add
+        (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L A))
+                 (hnNatMulAux theta.fst (DegSupermodLattice1.rk L B)))
+        (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).snd
+                 (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))) =
+      Nat.add
+        (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B)))
+                 (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).snd)
+        (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))
+                 (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))) :=
+    calc
+      Nat.add
+          (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L A))
+                   (hnNatMulAux theta.fst (DegSupermodLattice1.rk L B)))
+          (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).snd
+                   (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))))
+        = Nat.add
+            (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B)))
+                     (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))))
+            (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).snd
+                     (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))) :=
+          congrArg
+            (fun (z : Nat) =>
+              Nat.add z
+                (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).snd
+                         (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))))
+            hScaleJoinMeetPos
+      _ = Nat.add
+            (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B)))
+                     (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).snd)
+            (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))
+                     (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))) :=
+          hn_nat_middle_four
+            (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B)))
+            (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))
+            (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).snd
+            (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))
+  have hCancelR :
+      Nat.add
+        (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).fst
+                 (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))))
+        (Nat.add (hnNatMulAux theta.snd (DegSupermodLattice1.rk L A))
+                 (hnNatMulAux theta.snd (DegSupermodLattice1.rk L B))) =
+      Nat.add
+        (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).fst
+                 (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B))))
+        (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))
+                 (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))) :=
+    calc
+      Nat.add
+          (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).fst
+                   (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))))
+          (Nat.add (hnNatMulAux theta.snd (DegSupermodLattice1.rk L A))
+                   (hnNatMulAux theta.snd (DegSupermodLattice1.rk L B)))
+        = Nat.add
+            (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).fst
+                     (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))))
+            (Nat.add (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B)))
+                     (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))) :=
+          congrArg
+            (Nat.add (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).fst
+                              (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))))
+            hScaleJoinMeetNeg
+      _ = Nat.add
+            (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).fst
+                     (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B))))
+            (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))
+                     (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))) :=
+          hn_nat_middle_four
+            (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).fst
+            (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))
+            (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B)))
+            (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))
+  exact
+    hn_le_cancel_add_right
+      (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))
+               (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))))
+      (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B)))
+               (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).snd)
+      (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).fst
+               (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B))))
+      (Eq.rec Nat
+        (Nat.add
+          (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).fst
+                   (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))))
+          (Nat.add (hnNatMulAux theta.snd (DegSupermodLattice1.rk L A))
+                   (hnNatMulAux theta.snd (DegSupermodLattice1.rk L B))))
+        (fun (y : Nat) (_ : Nat.add
+                              (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).fst
+                                       (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))))
+                              (Nat.add (hnNatMulAux theta.snd (DegSupermodLattice1.rk L A))
+                                       (hnNatMulAux theta.snd (DegSupermodLattice1.rk L B))) = y) =>
+          Nat.leProp
+            (Nat.add
+              (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B)))
+                       (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).snd)
+              (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))
+                       (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))))
+            y)
+        (Eq.rec Nat
+          (Nat.add
+            (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L A))
+                     (hnNatMulAux theta.fst (DegSupermodLattice1.rk L B)))
+            (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).snd
+                     (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))))
+          (fun (x : Nat) (_ : Nat.add
+                                (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L A))
+                                         (hnNatMulAux theta.fst (DegSupermodLattice1.rk L B)))
+                                (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).snd
+                                         (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))) = x) =>
+            Nat.leProp x
+              (Nat.add
+                (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).fst
+                         (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B))))
+                (Nat.add (hnNatMulAux theta.snd (DegSupermodLattice1.rk L A))
+                         (hnNatMulAux theta.snd (DegSupermodLattice1.rk L B)))))
+          hChain2
+          (Nat.add
+            (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B)))
+                     (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).snd)
+            (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))
+                     (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))))
+          hCancelL)
+        (Nat.add
+          (Nat.add (DegSupermodLattice1.deg L (DegSupermodLattice1.joinSub L A B)).fst
+                   (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.joinSub L A B))))
+          (Nat.add (hnNatMulAux theta.fst (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))
+                   (hnNatMulAux theta.snd (DegSupermodLattice1.rk L (DegSupermodLattice1.meetSub L A B)))))
+        hCancelR)
+
+-- ============================================================================
+-- 3. Harder-Narasimhan Polygon Concavity & Twist Shift Invariance (`0` Axioms)
+-- ============================================================================
+
+def twistRankDeg (c : SignedInt) (A : RankDeg1) : RankDeg1 :=
+  (A.fst, sintAdd A.snd (sintScaleNat A.fst c))
+
+theorem hnNatMul_right_comm (x r1 r2 : Nat) :
+    hnNatMulAux (hnNatMulAux x r1) r2 = hnNatMulAux (hnNatMulAux x r2) r1 := by
+  induction r2 with
+  | zero => exact Eq.symm (hnNatMul_zero_left r1)
+  | succ k ih =>
+    exact
+      calc
+        Nat.add (hnNatMulAux x r1) (hnNatMulAux (hnNatMulAux x r1) k)
+          = Nat.add (hnNatMulAux x r1) (hnNatMulAux (hnNatMulAux x k) r1) :=
+            congrArg (Nat.add (hnNatMulAux x r1)) ih
+        _ = hnNatMulAux (Nat.add x (hnNatMulAux x k)) r1 :=
+            Eq.symm (hnNatMul_add_left x (hnNatMulAux x k) r1)
+
+/-- **Harder-Narasimhan Twist Shift Invariance (`twist_shift_preserves_slope_le`,
+    `@[rh "Formalism.HarderNarasimhan.ShiftInvariance"]`, `0` axioms!)**:
+    Twisting `(r, d) ↦ (r, d + c · r)` shifts every slope by `+c`, preserving `slopeLe` iff! -/
+@[rh "Formalism.HarderNarasimhan.HNSlopes", stacks "0B4S", vol1 "chapter-19", tag "EN_HA_R3_03" "Harder-Narasimhan Polygon Concavity and Twist Shift Invariance"]
+theorem twist_shift_preserves_slope_le (c : SignedInt) (A B : RankDeg1) :
+    Prod
+      (slopeLe A B -> slopeLe (twistRankDeg c A) (twistRankDeg c B))
+      (slopeLe (twistRankDeg c A) (twistRankDeg c B) -> slopeLe A B) := by
+  have hShiftL :
+      Nat.add (hnNatMulAux (Nat.add A.snd.fst (hnNatMulAux c.fst A.fst)) B.fst)
+              (hnNatMulAux (Nat.add B.snd.snd (hnNatMulAux c.snd B.fst)) A.fst) =
+      Nat.add (Nat.add (hnNatMulAux A.snd.fst B.fst) (hnNatMulAux B.snd.snd A.fst))
+              (Nat.add (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst)
+                       (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst)) :=
+    calc
+      Nat.add (hnNatMulAux (Nat.add A.snd.fst (hnNatMulAux c.fst A.fst)) B.fst)
+              (hnNatMulAux (Nat.add B.snd.snd (hnNatMulAux c.snd B.fst)) A.fst)
+        = Nat.add (Nat.add (hnNatMulAux A.snd.fst B.fst) (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst))
+                  (Nat.add (hnNatMulAux B.snd.snd A.fst) (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst)) :=
+          congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+            (alg_prod_eq Nat Nat
+              (hnNatMulAux (Nat.add A.snd.fst (hnNatMulAux c.fst A.fst)) B.fst,
+               hnNatMulAux (Nat.add B.snd.snd (hnNatMulAux c.snd B.fst)) A.fst)
+              (Nat.add (hnNatMulAux A.snd.fst B.fst) (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst),
+               Nat.add (hnNatMulAux B.snd.snd A.fst) (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst))
+              (hnNatMul_add_left A.snd.fst (hnNatMulAux c.fst A.fst) B.fst)
+              (hnNatMul_add_left B.snd.snd (hnNatMulAux c.snd B.fst) A.fst))
+      _ = Nat.add (Nat.add (hnNatMulAux A.snd.fst B.fst) (hnNatMulAux B.snd.snd A.fst))
+                  (Nat.add (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst)
+                           (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst)) :=
+          hn_nat_middle_four
+            (hnNatMulAux A.snd.fst B.fst)
+            (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst)
+            (hnNatMulAux B.snd.snd A.fst)
+            (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst)
+  have hShiftR :
+      Nat.add (hnNatMulAux (Nat.add B.snd.fst (hnNatMulAux c.fst B.fst)) A.fst)
+              (hnNatMulAux (Nat.add A.snd.snd (hnNatMulAux c.snd A.fst)) B.fst) =
+      Nat.add (Nat.add (hnNatMulAux B.snd.fst A.fst) (hnNatMulAux A.snd.snd B.fst))
+              (Nat.add (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst)
+                       (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst)) :=
+    calc
+      Nat.add (hnNatMulAux (Nat.add B.snd.fst (hnNatMulAux c.fst B.fst)) A.fst)
+              (hnNatMulAux (Nat.add A.snd.snd (hnNatMulAux c.snd A.fst)) B.fst)
+        = Nat.add (Nat.add (hnNatMulAux B.snd.fst A.fst) (hnNatMulAux (hnNatMulAux c.fst B.fst) A.fst))
+                  (Nat.add (hnNatMulAux A.snd.snd B.fst) (hnNatMulAux (hnNatMulAux c.snd A.fst) B.fst)) :=
+          congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+            (alg_prod_eq Nat Nat
+              (hnNatMulAux (Nat.add B.snd.fst (hnNatMulAux c.fst B.fst)) A.fst,
+               hnNatMulAux (Nat.add A.snd.snd (hnNatMulAux c.snd A.fst)) B.fst)
+              (Nat.add (hnNatMulAux B.snd.fst A.fst) (hnNatMulAux (hnNatMulAux c.fst B.fst) A.fst),
+               Nat.add (hnNatMulAux A.snd.snd B.fst) (hnNatMulAux (hnNatMulAux c.snd A.fst) B.fst))
+              (hnNatMul_add_left B.snd.fst (hnNatMulAux c.fst B.fst) A.fst)
+              (hnNatMul_add_left A.snd.snd (hnNatMulAux c.snd A.fst) B.fst))
+      _ = Nat.add (Nat.add (hnNatMulAux B.snd.fst A.fst) (hnNatMulAux A.snd.snd B.fst))
+                  (Nat.add (hnNatMulAux (hnNatMulAux c.fst B.fst) A.fst)
+                           (hnNatMulAux (hnNatMulAux c.snd A.fst) B.fst)) :=
+          hn_nat_middle_four
+            (hnNatMulAux B.snd.fst A.fst)
+            (hnNatMulAux (hnNatMulAux c.fst B.fst) A.fst)
+            (hnNatMulAux A.snd.snd B.fst)
+            (hnNatMulAux (hnNatMulAux c.snd A.fst) B.fst)
+      _ = Nat.add (Nat.add (hnNatMulAux B.snd.fst A.fst) (hnNatMulAux A.snd.snd B.fst))
+                  (Nat.add (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst)
+                           (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst)) :=
+          congrArg (Nat.add (Nat.add (hnNatMulAux B.snd.fst A.fst) (hnNatMulAux A.snd.snd B.fst)))
+            (congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+              (alg_prod_eq Nat Nat
+                (hnNatMulAux (hnNatMulAux c.fst B.fst) A.fst,
+                 hnNatMulAux (hnNatMulAux c.snd A.fst) B.fst)
+                (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst,
+                 hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst)
+                (hnNatMul_right_comm c.fst B.fst A.fst)
+                (hnNatMul_right_comm c.snd A.fst B.fst)))
+  exact
+    (fun (hAB : slopeLe A B) =>
+      Eq.rec Nat
+        (Nat.add (Nat.add (hnNatMulAux B.snd.fst A.fst) (hnNatMulAux A.snd.snd B.fst))
+                 (Nat.add (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst)
+                          (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst)))
+        (fun (y : Nat) (_ : Nat.add (Nat.add (hnNatMulAux B.snd.fst A.fst) (hnNatMulAux A.snd.snd B.fst))
+                                    (Nat.add (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst)
+                                             (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst)) = y) =>
+          Nat.leProp
+            (Nat.add (hnNatMulAux (Nat.add A.snd.fst (hnNatMulAux c.fst A.fst)) B.fst)
+                     (hnNatMulAux (Nat.add B.snd.snd (hnNatMulAux c.snd B.fst)) A.fst)) y)
+        (Eq.rec Nat
+          (Nat.add (Nat.add (hnNatMulAux A.snd.fst B.fst) (hnNatMulAux B.snd.snd A.fst))
+                   (Nat.add (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst)
+                            (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst)))
+          (fun (x : Nat) (_ : Nat.add (Nat.add (hnNatMulAux A.snd.fst B.fst) (hnNatMulAux B.snd.snd A.fst))
+                                      (Nat.add (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst)
+                                               (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst)) = x) =>
+            Nat.leProp x
+              (Nat.add (Nat.add (hnNatMulAux B.snd.fst A.fst) (hnNatMulAux A.snd.snd B.fst))
+                       (Nat.add (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst)
+                                (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst))))
+          (hn_le_add_right_mono
+            (Nat.add (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst)
+                     (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst))
+            (Nat.add (hnNatMulAux A.snd.fst B.fst) (hnNatMulAux B.snd.snd A.fst))
+            (Nat.add (hnNatMulAux B.snd.fst A.fst) (hnNatMulAux A.snd.snd B.fst))
+            hAB)
+          (Nat.add (hnNatMulAux (Nat.add A.snd.fst (hnNatMulAux c.fst A.fst)) B.fst)
+                   (hnNatMulAux (Nat.add B.snd.snd (hnNatMulAux c.snd B.fst)) A.fst))
+          (Eq.symm hShiftL))
+        (Nat.add (hnNatMulAux (Nat.add B.snd.fst (hnNatMulAux c.fst B.fst)) A.fst)
+                 (hnNatMulAux (Nat.add A.snd.snd (hnNatMulAux c.snd A.fst)) B.fst))
+        (Eq.symm hShiftR),
+     fun (hTw : slopeLe (twistRankDeg c A) (twistRankDeg c B)) =>
+      hn_le_cancel_add_right
+        (Nat.add (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst)
+                 (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst))
+        (Nat.add (hnNatMulAux A.snd.fst B.fst) (hnNatMulAux B.snd.snd A.fst))
+        (Nat.add (hnNatMulAux B.snd.fst A.fst) (hnNatMulAux A.snd.snd B.fst))
+        (Eq.rec Nat
+          (Nat.add (hnNatMulAux (Nat.add B.snd.fst (hnNatMulAux c.fst B.fst)) A.fst)
+                   (hnNatMulAux (Nat.add A.snd.snd (hnNatMulAux c.snd A.fst)) B.fst))
+          (fun (y : Nat) (_ : Nat.add (hnNatMulAux (Nat.add B.snd.fst (hnNatMulAux c.fst B.fst)) A.fst)
+                                      (hnNatMulAux (Nat.add A.snd.snd (hnNatMulAux c.snd A.fst)) B.fst) = y) =>
+            Nat.leProp
+              (Nat.add (Nat.add (hnNatMulAux A.snd.fst B.fst) (hnNatMulAux B.snd.snd A.fst))
+                       (Nat.add (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst)
+                                (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst))) y)
+          (Eq.rec Nat
+            (Nat.add (hnNatMulAux (Nat.add A.snd.fst (hnNatMulAux c.fst A.fst)) B.fst)
+                     (hnNatMulAux (Nat.add B.snd.snd (hnNatMulAux c.snd B.fst)) A.fst))
+            (fun (x : Nat) (_ : Nat.add (hnNatMulAux (Nat.add A.snd.fst (hnNatMulAux c.fst A.fst)) B.fst)
+                                        (hnNatMulAux (Nat.add B.snd.snd (hnNatMulAux c.snd B.fst)) A.fst) = x) =>
+              Nat.leProp x
+                (Nat.add (hnNatMulAux (Nat.add B.snd.fst (hnNatMulAux c.fst B.fst)) A.fst)
+                         (hnNatMulAux (Nat.add A.snd.snd (hnNatMulAux c.snd A.fst)) B.fst)))
+            hTw
+            (Nat.add (Nat.add (hnNatMulAux A.snd.fst B.fst) (hnNatMulAux B.snd.snd A.fst))
+                     (Nat.add (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst)
+                              (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst)))
+            hShiftL)
+          (Nat.add (Nat.add (hnNatMulAux B.snd.fst A.fst) (hnNatMulAux A.snd.snd B.fst))
+                   (Nat.add (hnNatMulAux (hnNatMulAux c.fst A.fst) B.fst)
+                            (hnNatMulAux (hnNatMulAux c.snd B.fst) A.fst)))
+          hShiftR))
+
+/-- Cumulative Harder-Narasimhan polygon prefix `hnPolyPrefix slopes k := s_1 + ... + s_k`. -/
+def hnPolyStepList (ih : List SignedInt -> SignedInt) (slopes : List SignedInt) : SignedInt :=
+  match slopes with
+  | [] => sintZero
+  | s :: ss => sintAdd s (ih ss)
+
+def hnPolyPrefixByK (k : Nat) : List SignedInt -> SignedInt :=
+  match k with
+  | 0 => fun (_ : List SignedInt) => sintZero
+  | Nat.succ j => hnPolyStepList (hnPolyPrefixByK j)
+
+def hnPolyPrefix (slopes : List SignedInt) (k : Nat) : SignedInt :=
+  hnPolyPrefixByK k slopes
+
+/-- **Concavity of the Harder-Narasimhan Polygon (`hnPolygon_three_point_concave`, `0` axioms!)**:
+    When `s_1 >= s_2` (`sintLe s2 s1`), `2 · P(1) >= P(0) + P(2)` (`P(1) + P(1) >= 0 + (s_1 + s_2)`)! -/
+theorem hnPolygon_two_step_concave (s1 s2 : SignedInt) (rest : List SignedInt) (hDec : sintLe s2 s1) :
+    sintLe
+      (sintAdd (hnPolyPrefix (s1 :: s2 :: rest) 0) (hnPolyPrefix (s1 :: s2 :: rest) 2))
+      (sintAdd (hnPolyPrefix (s1 :: s2 :: rest) 1) (hnPolyPrefix (s1 :: s2 :: rest) 1)) := by
+  have hEq1 : Nat.add s1.fst (Nat.add s1.snd 0) = Nat.add (Nat.add s1.fst 0) s1.snd :=
+    calc
+      Nat.add s1.fst (Nat.add s1.snd 0)
+        = Nat.add s1.fst s1.snd := congrArg (Nat.add s1.fst) (Nat.add_zero s1.snd)
+      _ = Nat.add (Nat.add s1.fst 0) s1.snd :=
+          congrArg (fun (z : Nat) => Nat.add z s1.snd) (Eq.symm (Nat.add_zero s1.fst))
+  have hS1Zero : sintLe s1 (sintAdd s1 sintZero) :=
+    Eq.rec Nat (Nat.add s1.fst (Nat.add s1.snd 0))
+      (fun (y : Nat) (_ : Nat.add s1.fst (Nat.add s1.snd 0) = y) =>
+        Nat.leProp (Nat.add s1.fst (Nat.add s1.snd 0)) y)
+      (Nat.le_refl (Nat.add s1.fst (Nat.add s1.snd 0)))
+      (Nat.add (Nat.add s1.fst 0) s1.snd)
+      hEq1
+  have h1 : sintLe (sintAdd s1 (sintAdd s2 sintZero)) (sintAdd (sintAdd s1 sintZero) (sintAdd s1 sintZero)) :=
+    sintLe_add_compat
+      s1 (sintAdd s1 sintZero)
+      (sintAdd s2 sintZero) (sintAdd s1 sintZero)
+      hS1Zero
+      (sintLe_add_compat s2 s1 sintZero sintZero hDec (Nat.le_refl 0))
+  exact sintLe_add_compat sintZero sintZero (sintAdd s1 (sintAdd s2 sintZero))
+    (sintAdd (sintAdd s1 sintZero) (sintAdd s1 sintZero))
+    (Nat.le_refl 0) h1
+
+-- ============================================================================
+-- 4. Bost's Slope Inequality & Vanishing Theorem (`SlopeIneq`, `0` Axioms)
+-- ============================================================================
+
+/-- Bounded morphism witness `BoundedSlopeMor1 muMinL muMaxM delta` (`Formalism.HN.SlopeIneq`):
+    When `isNonzero = true`, `φ : L -> M` factors through a nonzero image `I` of positive rank
+    `rkI = rkMinus1 + 1 >= 1` and degree `degI` satisfying:
+      1. Quotient bound from `L ->> I`: `rkI · muMinL <= degI` (`sintLe (sintScaleNat rkI muMinL) degI`),
+      2. Normed subobject bound `I ↪ M` of log-norm `<= delta`:
+         `degI <= rkI · (muMaxM + delta)` (`sintLe degI (sintScaleNat rkI (sintAdd muMaxM delta))`). -/
+@[rh "Formalism.HarderNarasimhan.SlopeIneq", stacks "0B4S", vol1 "chapter-19", tag "EN_HA_R3_04" "Bost Slope Inequality and Slope Vanishing Criterion"]
+structure BoundedSlopeMor1 (muMinL muMaxM delta : SignedInt) where
+  isNonzero : Bool
+  rkImageMinus1 : Nat
+  degImage : SignedInt
+  quotSlopeLower :
+    isNonzero = true ->
+      sintLe (sintScaleNat (Nat.succ rkImageMinus1) muMinL) degImage
+  subSlopeUpper :
+    isNonzero = true ->
+      sintLe degImage (sintScaleNat (Nat.succ rkImageMinus1) (sintAdd muMaxM delta))
+
+/-- **Bost's Slope Inequality (`bost_slope_inequality`, `@[rh "Formalism.HarderNarasimhan.SlopeIneq"]`, `0` axioms!)**:
+    If `φ : L -> M` is nonzero of defect/log-norm `<= delta`, then `muMin(L) <= muMax(M) + delta`! -/
+theorem bost_slope_inequality
+    (muMinL muMaxM delta : SignedInt)
+    (phi : BoundedSlopeMor1 muMinL muMaxM delta)
+    (hNz : @BoundedSlopeMor1.isNonzero muMinL muMaxM delta phi = true) :
+    sintLe muMinL (sintAdd muMaxM delta) := by
+  have hScaled :
+      sintLe
+        (sintScaleNat (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)) muMinL)
+        (sintScaleNat (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)) (sintAdd muMaxM delta)) :=
+    sintLe_trans
+      (sintScaleNat (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)) muMinL)
+      (@BoundedSlopeMor1.degImage muMinL muMaxM delta phi)
+      (sintScaleNat (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)) (sintAdd muMaxM delta))
+      (@BoundedSlopeMor1.quotSlopeLower muMinL muMaxM delta phi hNz)
+      (@BoundedSlopeMor1.subSlopeUpper muMinL muMaxM delta phi hNz)
+  have hDistL :
+      Nat.add
+        (hnNatMulAux muMinL.fst (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)))
+        (hnNatMulAux (Nat.add muMaxM.snd delta.snd) (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi))) =
+      hnNatMulAux
+        (Nat.add muMinL.fst (Nat.add muMaxM.snd delta.snd))
+        (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)) :=
+    Eq.symm
+      (hnNatMul_add_left
+        muMinL.fst
+        (Nat.add muMaxM.snd delta.snd)
+        (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)))
+  have hDistR :
+      Nat.add
+        (hnNatMulAux (Nat.add muMaxM.fst delta.fst) (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)))
+        (hnNatMulAux muMinL.snd (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi))) =
+      hnNatMulAux
+        (Nat.add (Nat.add muMaxM.fst delta.fst) muMinL.snd)
+        (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)) :=
+    Eq.symm
+      (hnNatMul_add_left
+        (Nat.add muMaxM.fst delta.fst)
+        muMinL.snd
+        (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)))
+  exact
+    hn_le_mul_pos_cancel
+      (Nat.add muMinL.fst (Nat.add muMaxM.snd delta.snd))
+      (Nat.add (Nat.add muMaxM.fst delta.fst) muMinL.snd)
+      (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)
+      (Eq.rec Nat
+        (Nat.add
+          (hnNatMulAux (Nat.add muMaxM.fst delta.fst) (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)))
+          (hnNatMulAux muMinL.snd (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi))))
+        (fun (y : Nat) (_ : Nat.add
+                              (hnNatMulAux (Nat.add muMaxM.fst delta.fst) (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)))
+                              (hnNatMulAux muMinL.snd (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi))) = y) =>
+          Nat.leProp
+            (hnNatMulAux
+              (Nat.add muMinL.fst (Nat.add muMaxM.snd delta.snd))
+              (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)))
+            y)
+        (Eq.rec Nat
+          (Nat.add
+            (hnNatMulAux muMinL.fst (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)))
+            (hnNatMulAux (Nat.add muMaxM.snd delta.snd) (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi))))
+          (fun (x : Nat) (_ : Nat.add
+                                (hnNatMulAux muMinL.fst (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)))
+                                (hnNatMulAux (Nat.add muMaxM.snd delta.snd) (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi))) = x) =>
+            Nat.leProp x
+              (Nat.add
+                (hnNatMulAux (Nat.add muMaxM.fst delta.fst) (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)))
+                (hnNatMulAux muMinL.snd (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)))))
+          hScaled
+          (hnNatMulAux
+            (Nat.add muMinL.fst (Nat.add muMaxM.snd delta.snd))
+            (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)))
+          hDistL)
+        (hnNatMulAux
+          (Nat.add (Nat.add muMaxM.fst delta.fst) muMinL.snd)
+          (Nat.succ (@BoundedSlopeMor1.rkImageMinus1 muMinL muMaxM delta phi)))
+        hDistR)
+
+/-- **Bost's Slope Vanishing Theorem (`bost_slope_vanishing`, `0` axioms!)**:
+    Whenever `muMin(L) > muMax(M) + delta` (`sintLt (sintAdd muMaxM delta) muMinL`),
+    EVERY `delta`-bounded morphism `φ : L -> M` MUST VANISH (`isNonzero = false`)! -/
+theorem bost_slope_vanishing
+    (muMinL muMaxM delta : SignedInt)
+    (hGap : sintLt (sintAdd muMaxM delta) muMinL)
+    (phi : BoundedSlopeMor1 muMinL muMaxM delta) :
+    @BoundedSlopeMor1.isNonzero muMinL muMaxM delta phi = false := by
+  cases hB : @BoundedSlopeMor1.isNonzero muMinL muMaxM delta phi with
+  | false => exact hB
+  | true =>
+    exact
+      r3EmptyElim
+        (sintLt_not_le
+          (sintAdd muMaxM delta)
+          muMinL
+          hGap
+          (bost_slope_inequality muMinL muMaxM delta phi hB))
+
+-- ============================================================================
+-- 5. Birkhoff-Grothendieck Split Vector Bundles `⊕ O(a_i)` on `P^1_k`
+--    & Mandatory Soundness / Negative Controls (`NC-21b` Part 1, `0` Axioms)
+-- ============================================================================
+
+def SplitBundle2P1 : Type := Prod SignedInt SignedInt
+
+def sb2Rank (_ : SplitBundle2P1) : Nat := 2
+
+def sb2Deg (E : SplitBundle2P1) : SignedInt :=
+  sintAdd E.fst E.snd
+
+def sb2RankDeg (E : SplitBundle2P1) : RankDeg1 :=
+  (2, sb2Deg E)
+
+def sb2FirstLineSub (E : SplitBundle2P1) : RankDeg1 :=
+  (1, E.fst)
+
+def sb2SecondLineSub (E : SplitBundle2P1) : RankDeg1 :=
+  (1, E.snd)
+
+/-- A rank-2 split bundle `O(a_1) ⊕ O(a_2)` on `P^1_k` is slope-semistable when both canonical
+    rank-1 summand subbundles `O(a_1), O(a_2)` satisfy `μ(O(a_i)) <= μ(E)`. -/
+def IsSemistableSplit2P1 (E : SplitBundle2P1) : Type :=
+  Prod (slopeLe (sb2FirstLineSub E) (sb2RankDeg E))
+       (slopeLe (sb2SecondLineSub E) (sb2RankDeg E))
+
+def bundleO0PlusO0 : SplitBundle2P1 := ((0, 0), (0, 0))
+def bundleO1PlusOm1 : SplitBundle2P1 := ((1, 0), (0, 1))
+
+/-- `O(0) ⊕ O(0)` IS slope-semistable on `P^1_k` (`0` axioms). -/
+theorem o0_plus_o0_isSemistable : IsSemistableSplit2P1 bundleO0PlusO0 :=
+  ((), ())
+
+/-- **`NC-21b` (Part 1a — Harder-Narasimhan Instability of `O(1) ⊕ O(-1)` vs. Semistable `O(0) ⊕ O(0)`
+    Despite Identical `K_0(P^1)` Rank & Degree, `0` axioms!)**:
+    1. Both `O(1) ⊕ O(-1)` and `O(0) ⊕ O(0)` have rank `2` and `sintEq`-degree `0` (`1 + (-1) = 0`),
+    2. `O(0) ⊕ O(0)` is semistable, whereas `O(1) ⊕ O(-1)` contains the destabilizing subbundle
+       `O(1)` of slope `+1 > 0 = μ(O(1) ⊕ O(-1))`, refuting `IsSemistableSplit2P1` (`-> Empty`)! -/
+@[rh "Formalism.HarderNarasimhan.HNSlopes", stacks "0B4S", vol1 "chapter-19", tag "EN_NC21B_HN_O1_OM1_UNSTABLE" "NC-21b Harder-Narasimhan Instability of O(1) + O(-1) Despite Identical K_0 Class to O(0) + O(0)"]
+theorem o1_plus_om1_same_k0_yet_hn_unstable :
+    Prod
+      (sb2Rank bundleO1PlusOm1 = sb2Rank bundleO0PlusO0)
+      (Prod
+        (sintEq (sb2Deg bundleO1PlusOm1) (sb2Deg bundleO0PlusO0))
+        (Prod
+          (IsSemistableSplit2P1 bundleO0PlusO0)
+          (IsSemistableSplit2P1 bundleO1PlusOm1 -> Empty))) :=
+  (rfl,
+   (rfl,
+    (o0_plus_o0_isSemistable,
+     fun (hSemi : IsSemistableSplit2P1 bundleO1PlusOm1) =>
+       -- `slopeLe (1, (1, 0)) (2, (1, 1))` evaluates to `Nat.leProp 3 1 = Empty`!
+       hSemi.fst)))
+
+/-- **`NC-21b` (Part 1b — Sharpness of Bost's Slope Vanishing Bound on `P^1`, `0` axioms!)**:
+    1. For `L = O(1)` (`μ_min = 1`) and `M = O(0)` (`μ_max = 0`) at defect `Δ = 0`:
+       `μ_min(L) = 1 > 0 = μ_max(M) + 0`, so EVERY `0`-bounded morphism vanishes (`isNonzero = false`)!
+    2. At the critical threshold `Δ = 1` (`μ_min(L) = 1 <= 0 + 1 = μ_max(M) + Δ`), a nonzero
+       `1`-bounded morphism `nonzeroAtCriticalDelta` DOES exist (`isNonzero = true ≠ false`)! -/
+def nonzeroAtCriticalDelta : BoundedSlopeMor1 (1, 0) (0, 0) (1, 0) :=
+  @BoundedSlopeMor1.mk (1, 0) (0, 0) (1, 0)
+    true
+    0
+    (1, 0)
+    (fun (_ : true = true) => ())
+    (fun (_ : true = true) => ())
+
+@[rh "Formalism.HarderNarasimhan.SlopeIneq", vol1 "chapter-19", tag "EN_NC21B_BOST_SLOPE_SHARP" "NC-21b Sharpness of Bost Slope Vanishing Bound at Critical Threshold"]
+theorem bost_slope_bound_sharp_on_p1 :
+    Prod
+      (forall (phi : BoundedSlopeMor1 (1, 0) (0, 0) (0, 0)),
+        @BoundedSlopeMor1.isNonzero (1, 0) (0, 0) (0, 0) phi = false)
+      ((@BoundedSlopeMor1.isNonzero (1, 0) (0, 0) (1, 0) nonzeroAtCriticalDelta = false) -> Empty) :=
+  (fun (phi : BoundedSlopeMor1 (1, 0) (0, 0) (0, 0)) =>
+     bost_slope_vanishing (1, 0) (0, 0) (0, 0) () phi,
+   fun (hZero : true = false) =>
+     CategoryTheory.bool_false_ne_true (Eq.symm hZero))
+
+end HigherAlgebra

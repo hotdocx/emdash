@@ -1,0 +1,720 @@
+-- Phase M2 (Part 1): Gabriel–Zisman Calculus of Left Fractions `W^{-1}C` (`@[stacks "04VB"]`,
+-- `@[cisinski "10.3"]`), Constructive Roof Composition (`@[stacks "04VC"]`), Universal Localization &
+-- Reflective Bousfield Localization (`@[cisinski "7.5"]`, `@[stacks "05R8"]`), Chain-Complex
+-- Quasi-Isomorphism 2-Out-Of-3 (`HA §1.3.4`, `@[ha "1.3.4.1"]`, `@[kerodon "01AC"]`), and
+-- `NC-15a` (Part 2a & 2b): Non-Ore Span Failure & Non-Quasi-Isomorphism `0 : Z/2Z[0] -> 0` Refutation.
+
+import Init.Prelude
+import Init.Nat
+import Cat.Homology
+
+namespace CategoryTheory
+
+-- ============================================================================
+-- 1. Lightweight `Cat1` & `Functor1` Projections (`0` Axioms)
+-- ============================================================================
+
+def locObj (C : Cat1) : Type := C.fst
+
+def locHom (C : Cat1) : locObj C -> locObj C -> Type := C.snd.fst
+
+def locId (C : Cat1) : forall (X : locObj C), locHom C X X := C.snd.snd.fst
+
+def locComp (C : Cat1) :
+    forall (X Y Z : locObj C), locHom C Y Z -> locHom C X Y -> locHom C X Z :=
+  C.snd.snd.snd.fst
+
+def locIdLeft (C : Cat1) :
+    forall (X Y : locObj C) (f : locHom C X Y), locComp C X Y Y (locId C Y) f = f :=
+  C.snd.snd.snd.snd.fst
+
+def locIdRight (C : Cat1) :
+    forall (X Y : locObj C) (f : locHom C X Y), locComp C X X Y f (locId C X) = f :=
+  C.snd.snd.snd.snd.snd.fst
+
+def locAssoc (C : Cat1) :
+    forall (W X Y Z : locObj C) (h : locHom C Y Z) (g : locHom C X Y) (f : locHom C W X),
+      locComp C W Y Z h (locComp C W X Y g f) = locComp C W X Z (locComp C X Y Z h g) f :=
+  C.snd.snd.snd.snd.snd.snd
+
+def LocIso1 (C : Cat1) (X Y : locObj C) : Type :=
+  Sigma (toMor : locHom C X Y),
+    Sigma (invMor : locHom C Y X),
+      Prod
+        (locComp C X Y X invMor toMor = locId C X)
+        (locComp C Y X Y toMor invMor = locId C Y)
+
+def locFunctor1 (C D : Cat1) : Type :=
+  Sigma (onObj : locObj C -> locObj D),
+    Sigma (onMor : forall (X Y : locObj C), locHom C X Y -> locHom D (onObj X) (onObj Y)),
+      Prod
+        (forall (X : locObj C), onMor X X (locId C X) = locId D (onObj X))
+        (forall (X Y Z : locObj C) (g : locHom C Y Z) (f : locHom C X Y),
+          onMor X Z (locComp C X Y Z g f) =
+            locComp D (onObj X) (onObj Y) (onObj Z) (onMor Y Z g) (onMor X Y f))
+
+def lfObj (C D : Cat1) (F : locFunctor1 C D) : locObj C -> locObj D := F.fst
+
+def lfMor (C D : Cat1) (F : locFunctor1 C D) :
+    forall (X Y : locObj C), locHom C X Y -> locHom D (lfObj C D F X) (lfObj C D F Y) :=
+  F.snd.fst
+
+def lfId (C D : Cat1) (F : locFunctor1 C D) :
+    forall (X : locObj C), lfMor C D F X X (locId C X) = locId D (lfObj C D F X) :=
+  F.snd.snd.fst
+
+def lfComp (C D : Cat1) (F : locFunctor1 C D) :
+    forall (X Y Z : locObj C) (g : locHom C Y Z) (f : locHom C X Y),
+      lfMor C D F X Z (locComp C X Y Z g f) =
+        locComp D (lfObj C D F X) (lfObj C D F Y) (lfObj C D F Z)
+          (lfMor C D F Y Z g) (lfMor C D F X Y f) :=
+  F.snd.snd.snd
+
+def compLocFunctor1 (C D E : Cat1) (G : locFunctor1 D E) (F : locFunctor1 C D) : locFunctor1 C E :=
+  (fun X => lfObj D E G (lfObj C D F X),
+    (fun X Y f => lfMor D E G (lfObj C D F X) (lfObj C D F Y) (lfMor C D F X Y f),
+      (fun X =>
+        calc
+          lfMor D E G (lfObj C D F X) (lfObj C D F X) (lfMor C D F X X (locId C X))
+            = lfMor D E G (lfObj C D F X) (lfObj C D F X) (locId D (lfObj C D F X)) :=
+              congrArg (lfMor D E G (lfObj C D F X) (lfObj C D F X)) (lfId C D F X)
+          _ = locId E (lfObj D E G (lfObj C D F X)) := lfId D E G (lfObj C D F X),
+       fun X Y Z g f =>
+        calc
+          lfMor D E G (lfObj C D F X) (lfObj C D F Z) (lfMor C D F X Z (locComp C X Y Z g f))
+            = lfMor D E G (lfObj C D F X) (lfObj C D F Z)
+                (locComp D (lfObj C D F X) (lfObj C D F Y) (lfObj C D F Z)
+                  (lfMor C D F Y Z g) (lfMor C D F X Y f)) :=
+              congrArg (lfMor D E G (lfObj C D F X) (lfObj C D F Z)) (lfComp C D F X Y Z g f)
+          _ = locComp E
+                (lfObj D E G (lfObj C D F X))
+                (lfObj D E G (lfObj C D F Y))
+                (lfObj D E G (lfObj C D F Z))
+                (lfMor D E G (lfObj C D F Y) (lfObj C D F Z) (lfMor C D F Y Z g))
+                (lfMor D E G (lfObj C D F X) (lfObj C D F Y) (lfMor C D F X Y f)) :=
+              lfComp D E G (lfObj C D F X) (lfObj C D F Y) (lfObj C D F Z)
+                (lfMor C D F Y Z g) (lfMor C D F X Y f))))
+
+-- ============================================================================
+-- 2. Gabriel–Zisman Left Multiplicative Systems & Roof Composition (`W^{-1}C`)
+-- ============================================================================
+
+/-- Left Ore condition on a morphism class `inW` (`@[stacks "04VB"]`, Cisinski §10.3):
+    every span `Y <-s- X -f-> Z` with `s ∈ W` completes to a commuting square
+    `g ∘ s = t ∘ f` with `t ∈ W`. -/
+def SatisfiesLeftOre
+    (C : Cat1)
+    (inW : forall (X Y : locObj C), locHom C X Y -> Type) : Type :=
+  forall (X Y Z : locObj C) (s : locHom C X Y) (f : locHom C X Z),
+    inW X Y s ->
+      Sigma (W0 : locObj C),
+        Sigma (g : locHom C Y W0),
+          Sigma (t : locHom C Z W0),
+            Prod (inW Z W0 t) (locComp C X Y W0 g s = locComp C X Z W0 t f)
+
+/-- Gabriel–Zisman Left Multiplicative System (`LMS1–LMS4`, `@[stacks "04VB"]`, `@[cisinski "10.3"]`). -/
+@[stacks "04VB", cisinski "10.3", mathlib "CategoryTheory.Localization.CalculusOfFractions", vol0 "chapter-18", vol1 "chapter-6", tag "EN_CT_M2_01" "Gabriel-Zisman Left Multiplicative System"]
+structure LeftMultiplicativeSystem1 (C : Cat1) where
+  inW : forall (X Y : locObj C), locHom C X Y -> Type
+  idInW : forall (X : locObj C), inW X X (locId C X)
+  compInW :
+    forall (X Y Z : locObj C) (g : locHom C Y Z) (f : locHom C X Y),
+      inW Y Z g -> inW X Y f -> inW X Z (locComp C X Y Z g f)
+  leftOre : SatisfiesLeftOre C inW
+  leftCancel :
+    forall (W0 X Y : locObj C) (u : locHom C W0 X) (f g : locHom C X Y),
+      inW W0 X u ->
+      locComp C W0 X Y f u = locComp C W0 X Y g u ->
+        Sigma (Z : locObj C),
+          Sigma (t : locHom C Y Z),
+            Prod (inW Y Z t) (locComp C X Y Z t f = locComp C X Y Z t g)
+
+def lmsInW (C : Cat1) (S : LeftMultiplicativeSystem1 C) :
+    forall (X Y : locObj C), locHom C X Y -> Type :=
+  @LeftMultiplicativeSystem1.inW C S
+
+def lmsIdInW (C : Cat1) (S : LeftMultiplicativeSystem1 C) :
+    forall (X : locObj C), lmsInW C S X X (locId C X) :=
+  @LeftMultiplicativeSystem1.idInW C S
+
+def lmsCompInW (C : Cat1) (S : LeftMultiplicativeSystem1 C) :
+    forall (X Y Z : locObj C) (g : locHom C Y Z) (f : locHom C X Y),
+      lmsInW C S Y Z g -> lmsInW C S X Y f -> lmsInW C S X Z (locComp C X Y Z g f) :=
+  @LeftMultiplicativeSystem1.compInW C S
+
+def lmsLeftOre (C : Cat1) (S : LeftMultiplicativeSystem1 C) :
+    SatisfiesLeftOre C (lmsInW C S) :=
+  @LeftMultiplicativeSystem1.leftOre C S
+
+/-- Canonical `0`-axiom witness: all categorical isomorphisms `LocIso1` form a
+    Gabriel–Zisman left multiplicative system on ANY `Cat1`! -/
+def isoInW (C : Cat1) (X Y : locObj C) (s : locHom C X Y) : Type :=
+  Sigma (invS : locHom C Y X),
+    Prod
+      (locComp C X Y X invS s = locId C X)
+      (locComp C Y X Y s invS = locId C Y)
+
+def isoMultiplicativeSystem (C : Cat1) : LeftMultiplicativeSystem1 C :=
+  @LeftMultiplicativeSystem1.mk C
+    (isoInW C)
+    (fun X => (locId C X, (locIdLeft C X X (locId C X), locIdLeft C X X (locId C X))))
+    (fun X Y Z g f hg hf =>
+      (locComp C Z Y X hf.fst hg.fst,
+        (calc
+          locComp C X Z X (locComp C Z Y X hf.fst hg.fst) (locComp C X Y Z g f)
+            = locComp C X Y X hf.fst (locComp C X Z Y hg.fst (locComp C X Y Z g f)) :=
+              Eq.symm (locAssoc C X Z Y X hf.fst hg.fst (locComp C X Y Z g f))
+          _ = locComp C X Y X hf.fst (locComp C X Y Y (locComp C Y Z Y hg.fst g) f) :=
+              congrArg (locComp C X Y X hf.fst) (locAssoc C X Y Z Y hg.fst g f)
+          _ = locComp C X Y X hf.fst (locComp C X Y Y (locId C Y) f) :=
+              congrArg (fun k => locComp C X Y X hf.fst (locComp C X Y Y k f)) hg.snd.fst
+          _ = locComp C X Y X hf.fst f :=
+              congrArg (locComp C X Y X hf.fst) (locIdLeft C X Y f)
+          _ = locId C X := hf.snd.fst,
+         calc
+          locComp C Z X Z (locComp C X Y Z g f) (locComp C Z Y X hf.fst hg.fst)
+            = locComp C Z Y Z g (locComp C Z X Y f (locComp C Z Y X hf.fst hg.fst)) :=
+              Eq.symm (locAssoc C Z X Y Z g f (locComp C Z Y X hf.fst hg.fst))
+          _ = locComp C Z Y Z g (locComp C Z Y Y (locComp C Y X Y f hf.fst) hg.fst) :=
+              congrArg (locComp C Z Y Z g) (locAssoc C Z Y X Y f hf.fst hg.fst)
+          _ = locComp C Z Y Z g (locComp C Z Y Y (locId C Y) hg.fst) :=
+              congrArg (fun k => locComp C Z Y Z g (locComp C Z Y Y k hg.fst)) hf.snd.snd
+          _ = locComp C Z Y Z g hg.fst :=
+              congrArg (locComp C Z Y Z g) (locIdLeft C Z Y hg.fst)
+          _ = locId C Z := hg.snd.snd)))
+    (fun X Y Z s f hs =>
+      (Z,
+        (locComp C Y X Z f hs.fst,
+          (locId C Z,
+            ((locId C Z, (locIdLeft C Z Z (locId C Z), locIdLeft C Z Z (locId C Z))),
+              calc
+                locComp C X Y Z (locComp C Y X Z f hs.fst) s
+                  = locComp C X X Z f (locComp C X Y X hs.fst s) :=
+                    Eq.symm (locAssoc C X Y X Z f hs.fst s)
+                _ = locComp C X X Z f (locId C X) :=
+                    congrArg (locComp C X X Z f) hs.snd.fst
+                _ = f := locIdRight C X Z f
+                _ = locComp C X Z Z (locId C Z) f :=
+                    Eq.symm (locIdLeft C X Z f))))))
+    (fun W0 X Y u f g hu hEq =>
+      (Y,
+        (locId C Y,
+          ((locId C Y, (locIdLeft C Y Y (locId C Y), locIdLeft C Y Y (locId C Y))),
+            calc
+              locComp C X Y Y (locId C Y) f
+                = f := locIdLeft C X Y f
+              _ = locComp C X X Y f (locId C X) := Eq.symm (locIdRight C X Y f)
+              _ = locComp C X X Y f (locComp C X W0 X u hu.fst) :=
+                  congrArg (locComp C X X Y f) (Eq.symm hu.snd.snd)
+              _ = locComp C X W0 Y (locComp C W0 X Y f u) hu.fst :=
+                  locAssoc C X W0 X Y f u hu.fst
+              _ = locComp C X W0 Y (locComp C W0 X Y g u) hu.fst :=
+                  congrArg (fun k => locComp C X W0 Y k hu.fst) hEq
+              _ = locComp C X X Y g (locComp C X W0 X u hu.fst) :=
+                  Eq.symm (locAssoc C X W0 X Y g u hu.fst)
+              _ = locComp C X X Y g (locId C X) :=
+                  congrArg (locComp C X X Y g) hu.snd.snd
+              _ = g := locIdRight C X Y g
+              _ = locComp C X Y Y (locId C Y) g := Eq.symm (locIdLeft C X Y g)))))
+
+/-- Left fraction / roof `X -num-> apex <-den- Y` with `den ∈ W` (`s^{-1} ∘ f` in `W^{-1}C`). -/
+def LeftRoof1 (C : Cat1) (S : LeftMultiplicativeSystem1 C) (X Y : locObj C) : Type :=
+  Sigma (apex : locObj C),
+    Sigma (num : locHom C X apex),
+      Sigma (den : locHom C Y apex),
+        lmsInW C S Y apex den
+
+def idLeftRoof (C : Cat1) (S : LeftMultiplicativeSystem1 C) (X : locObj C) :
+    LeftRoof1 C S X X :=
+  (X, (locId C X, (locId C X, lmsIdInW C S X)))
+
+/-- **Constructive Gabriel–Zisman Roof Composition (`composeLeftRoof`, `0` axioms, `@[stacks "04VC"]`)**:
+    Composes `r1 : X -> Y` (`X -f-> U <-s- Y`, `s ∈ W`) and `r2 : Y -> Z` (`Y -g-> V <-t- Z`, `t ∈ W`)
+    by applying Left Ore `(LMS3)` to the middle span `U <-s- Y -g-> V`! -/
+@[stacks "04VC", cisinski "10.3", mathlib "CategoryTheory.Localization.CalculusOfFractions", vol1 "chapter-6", tag "EN_CT_M2_02" "Constructive Gabriel-Zisman Roof Composition"]
+def composeLeftRoof
+    (C : Cat1)
+    (S : LeftMultiplicativeSystem1 C)
+    (X Y Z : locObj C)
+    (r2 : LeftRoof1 C S Y Z)
+    (r1 : LeftRoof1 C S X Y) :
+    LeftRoof1 C S X Z :=
+  let U := r1.fst
+  let f := r1.snd.fst
+  let s := r1.snd.snd.fst
+  let hs := r1.snd.snd.snd
+  let V := r2.fst
+  let g := r2.snd.fst
+  let t := r2.snd.snd.fst
+  let ht := r2.snd.snd.snd
+  let ore := lmsLeftOre C S Y U V s g hs
+  let W0 := ore.fst
+  let g' := ore.snd.fst
+  let s' := ore.snd.snd.fst
+  let hs' := ore.snd.snd.snd.fst
+  (W0,
+    (locComp C X U W0 g' f,
+      (locComp C Z V W0 s' t,
+        lmsCompInW C S Z V W0 s' t hs' ht)))
+
+/-- Middle Ore square witness `g' ∘ s = s' ∘ g` extracted from `composeLeftRoof` (`0` axioms). -/
+theorem composeLeftRoof_ore_commutes
+    (C : Cat1)
+    (S : LeftMultiplicativeSystem1 C)
+    (X Y Z : locObj C)
+    (r2 : LeftRoof1 C S Y Z)
+    (r1 : LeftRoof1 C S X Y) :
+    let ore := lmsLeftOre C S Y r1.fst r2.fst r1.snd.snd.fst r2.snd.fst r1.snd.snd.snd
+    locComp C Y r1.fst ore.fst ore.snd.fst r1.snd.snd.fst =
+      locComp C Y r2.fst ore.fst ore.snd.snd.fst r2.snd.fst :=
+  (lmsLeftOre C S Y r1.fst r2.fst r1.snd.snd.fst r2.snd.fst r1.snd.snd.snd).snd.snd.snd.snd
+
+-- ============================================================================
+-- 3. Universal Localization & Reflective Bousfield Localization (`@[cisinski "7.5"]`)
+-- ============================================================================
+
+/-- `InvertsMorphisms C D inW F`: functor `F : C -> D` sends every `s ∈ W` to an isomorphism in `D`. -/
+def InvertsMorphisms
+    (C D : Cat1)
+    (inW : forall (X Y : locObj C), locHom C X Y -> Type)
+    (F : locFunctor1 C D) : Type :=
+  forall (X Y : locObj C) (s : locHom C X Y),
+    inW X Y s ->
+      Sigma (invFs : locHom D (lfObj C D F Y) (lfObj C D F X)),
+        Prod
+          (locComp D (lfObj C D F X) (lfObj C D F Y) (lfObj C D F X) invFs (lfMor C D F X Y s) =
+            locId D (lfObj C D F X))
+          (locComp D (lfObj C D F Y) (lfObj C D F X) (lfObj C D F Y) (lfMor C D F X Y s) invFs =
+            locId D (lfObj C D F Y))
+
+/-- **Universal Stability of Inverted Morphisms (`invertsMorphisms_comp`, `0` axioms)**:
+    If `Q : C -> L` inverts `W`, then `H ∘ Q : C -> D` inverts `W` for EVERY functor `H : L -> D`! -/
+@[stacks "04VB", cisinski "7.1", vol0 "chapter-18", vol1 "chapter-6", tag "EN_CT_M2_03" "Universal Property Stability of Categorical Localization"]
+def invertsMorphisms_comp
+    (C L D : Cat1)
+    (inW : forall (X Y : locObj C), locHom C X Y -> Type)
+    (Q : locFunctor1 C L)
+    (hInvQ : InvertsMorphisms C L inW Q)
+    (H : locFunctor1 L D) :
+    InvertsMorphisms C D inW (compLocFunctor1 C L D H Q) :=
+  fun X Y s hs =>
+    let qIso := hInvQ X Y s hs
+    let QX := lfObj C L Q X
+    let QY := lfObj C L Q Y
+    let HQX := lfObj L D H QX
+    let HQY := lfObj L D H QY
+    (lfMor L D H QY QX qIso.fst,
+      (calc
+        locComp D HQX HQY HQX (lfMor L D H QY QX qIso.fst) (lfMor L D H QX QY (lfMor C L Q X Y s))
+          = lfMor L D H QX QX (locComp L QX QY QX qIso.fst (lfMor C L Q X Y s)) :=
+            Eq.symm (lfComp L D H QX QY QX qIso.fst (lfMor C L Q X Y s))
+        _ = lfMor L D H QX QX (locId L QX) :=
+            congrArg (lfMor L D H QX QX) qIso.snd.fst
+        _ = locId D HQX := lfId L D H QX,
+       calc
+        locComp D HQY HQX HQY (lfMor L D H QX QY (lfMor C L Q X Y s)) (lfMor L D H QY QX qIso.fst)
+          = lfMor L D H QY QY (locComp L QY QX QY (lfMor C L Q X Y s) qIso.fst) :=
+            Eq.symm (lfComp L D H QY QX QY (lfMor C L Q X Y s) qIso.fst)
+        _ = lfMor L D H QY QY (locId L QY) :=
+            congrArg (lfMor L D H QY QY) qIso.snd.snd
+        _ = locId D HQY := lfId L D H QY))
+
+/-- Reflective Bousfield localization package (`L : C -> D ⊣ ι : D -> C` with fully faithful `ι`,
+    `@[cisinski "7.5"]`, `@[stacks "05R8"]`). -/
+@[cisinski "7.5", stacks "05R8", mathlib "CategoryTheory.Localization.Bousfield", vol0 "chapter-20", vol1 "chapter-6", tag "EN_CT_M2_04" "Reflective Bousfield Localization"]
+structure ReflectiveBousfieldData (C D : Cat1) where
+  L : locFunctor1 C D
+  incl : locFunctor1 D C
+  adjEquiv :
+    forall (X : locObj C) (Y : locObj D),
+      locHom D (lfObj C D L X) Y ≃ locHom C X (lfObj D C incl Y)
+  adjNatLeft :
+    forall (X' X : locObj C) (Y : locObj D) (s : locHom C X' X) (u : locHom D (lfObj C D L X) Y),
+      (adjEquiv X' Y).fst (locComp D (lfObj C D L X') (lfObj C D L X) Y u (lfMor C D L X' X s)) =
+        locComp C X' X (lfObj D C incl Y) ((adjEquiv X Y).fst u) s
+  counitIso : forall (Y : locObj D), LocIso1 D (lfObj C D L (lfObj D C incl Y)) Y
+
+def symmEquivLoc (A B : Type) (e : A ≃ B) : B ≃ A :=
+  (e.snd.fst, (e.fst, (e.snd.snd.snd, e.snd.snd.fst)))
+
+/-- Precomposition equivalence `Hom_D(U', Y) ≃ Hom_D(U, Y)` induced by any isomorphism `e : U ≅ U'`! -/
+def precompIsoEquiv
+    (D : Cat1)
+    (U U' Y : locObj D)
+    (e : LocIso1 D U U') :
+    locHom D U' Y ≃ locHom D U Y :=
+  (fun u => locComp D U U' Y u e.fst,
+    (fun v => locComp D U' U Y v e.snd.fst,
+      (fun u =>
+        calc
+          locComp D U' U Y (locComp D U U' Y u e.fst) e.snd.fst
+            = locComp D U' U' Y u (locComp D U' U U' e.fst e.snd.fst) :=
+              Eq.symm (locAssoc D U' U U' Y u e.fst e.snd.fst)
+          _ = locComp D U' U' Y u (locId D U') :=
+              congrArg (locComp D U' U' Y u) e.snd.snd.snd
+          _ = u := locIdRight D U' Y u,
+       fun v =>
+        calc
+          locComp D U U' Y (locComp D U' U Y v e.snd.fst) e.fst
+            = locComp D U U Y v (locComp D U U' U e.snd.fst e.fst) :=
+              Eq.symm (locAssoc D U U' U Y v e.snd.fst e.fst)
+          _ = locComp D U U Y v (locId D U) :=
+              congrArg (locComp D U U Y v) e.snd.snd.fst
+          _ = v := locIdRight D U Y v)))
+
+/-- **Bousfield `W_L`-Locality Theorem (`reflective_local_hom_equiv`, `0` axioms, Cisinski §7.5)**:
+    For any reflective localization `R : ReflectiveBousfieldData C D`, every `Y : D` is `W_L`-local:
+    if `L(s) : L(X) -> L(X')` is an isomorphism in `D`, then `Hom_C(X', ι Y) ≃ Hom_C(X, ι Y)`! -/
+@[cisinski "7.5", stacks "05R8", vol0 "chapter-20", vol1 "chapter-6"]
+def reflective_local_hom_equiv
+    (C D : Cat1)
+    (R : ReflectiveBousfieldData C D)
+    (X X' : locObj C)
+    (s : locHom C X X')
+    (invLs : locHom D (lfObj C D (@ReflectiveBousfieldData.L C D R) X') (lfObj C D (@ReflectiveBousfieldData.L C D R) X))
+    (hLeft :
+      locComp D
+        (lfObj C D (@ReflectiveBousfieldData.L C D R) X)
+        (lfObj C D (@ReflectiveBousfieldData.L C D R) X')
+        (lfObj C D (@ReflectiveBousfieldData.L C D R) X)
+        invLs
+        (lfMor C D (@ReflectiveBousfieldData.L C D R) X X' s) =
+      locId D (lfObj C D (@ReflectiveBousfieldData.L C D R) X))
+    (hRight :
+      locComp D
+        (lfObj C D (@ReflectiveBousfieldData.L C D R) X')
+        (lfObj C D (@ReflectiveBousfieldData.L C D R) X)
+        (lfObj C D (@ReflectiveBousfieldData.L C D R) X')
+        (lfMor C D (@ReflectiveBousfieldData.L C D R) X X' s)
+        invLs =
+      locId D (lfObj C D (@ReflectiveBousfieldData.L C D R) X'))
+    (Y : locObj D) :
+    locHom C X' (lfObj D C (@ReflectiveBousfieldData.incl C D R) Y) ≃
+      locHom C X (lfObj D C (@ReflectiveBousfieldData.incl C D R) Y) :=
+  let L0 := @ReflectiveBousfieldData.L C D R
+  let i0 := @ReflectiveBousfieldData.incl C D R
+  let eqv := @ReflectiveBousfieldData.adjEquiv C D R
+  let eLs : LocIso1 D (lfObj C D L0 X) (lfObj C D L0 X') :=
+    (lfMor C D L0 X X' s, (invLs, (hLeft, hRight)))
+  calc
+    locHom C X' (lfObj D C i0 Y)
+      ≃ locHom D (lfObj C D L0 X') Y :=
+        symmEquivLoc (locHom D (lfObj C D L0 X') Y) (locHom C X' (lfObj D C i0 Y)) (eqv X' Y)
+    _ ≃ locHom D (lfObj C D L0 X) Y :=
+        precompIsoEquiv D (lfObj C D L0 X) (lfObj C D L0 X') Y eLs
+    _ ≃ locHom C X (lfObj D C i0 Y) := eqv X Y
+
+-- ============================================================================
+-- 4. Functorial Weak Equivalences, Chain Quasi-Isos, & 2-Out-Of-3 (`HA §1.3.4`)
+-- ============================================================================
+
+/-- `IsFunctorWeakEquiv C D H X Y f`: `f : X -> Y` becomes an isomorphism under `H : C -> D`
+    (for `H = H_•`, this is **quasi-isomorphism** in `Ch(A)`, `HA Def. 1.3.4.1` / Kerodon `01AC`). -/
+def IsFunctorWeakEquiv
+    (C D : Cat1)
+    (H : locFunctor1 C D)
+    (X Y : locObj C)
+    (f : locHom C X Y) : Type :=
+  isoInW D (lfObj C D H X) (lfObj C D H Y) (lfMor C D H X Y f)
+
+theorem weakEquiv_id
+    (C D : Cat1)
+    (H : locFunctor1 C D)
+    (X : locObj C) :
+    IsFunctorWeakEquiv C D H X X (locId C X) :=
+  (locId D (lfObj C D H X),
+    (calc
+      locComp D (lfObj C D H X) (lfObj C D H X) (lfObj C D H X)
+          (locId D (lfObj C D H X)) (lfMor C D H X X (locId C X))
+        = lfMor C D H X X (locId C X) :=
+          locIdLeft D (lfObj C D H X) (lfObj C D H X) (lfMor C D H X X (locId C X))
+      _ = locId D (lfObj C D H X) := lfId C D H X,
+     calc
+      locComp D (lfObj C D H X) (lfObj C D H X) (lfObj C D H X)
+          (lfMor C D H X X (locId C X)) (locId D (lfObj C D H X))
+        = lfMor C D H X X (locId C X) :=
+          locIdRight D (lfObj C D H X) (lfObj C D H X) (lfMor C D H X X (locId C X))
+      _ = locId D (lfObj C D H X) := lfId C D H X))
+
+theorem weakEquiv_comp
+    (C D : Cat1)
+    (H : locFunctor1 C D)
+    (X Y Z : locObj C)
+    (g : locHom C Y Z)
+    (f : locHom C X Y)
+    (hg : IsFunctorWeakEquiv C D H Y Z g)
+    (hf : IsFunctorWeakEquiv C D H X Y f) :
+    IsFunctorWeakEquiv C D H X Z (locComp C X Y Z g f) :=
+  let HX := lfObj C D H X
+  let HY := lfObj C D H Y
+  let HZ := lfObj C D H Z
+  let compIso :=
+    lmsCompInW D (isoMultiplicativeSystem D) HX HY HZ
+      (lfMor C D H Y Z g) (lfMor C D H X Y f) hg hf
+  (compIso.fst,
+    (calc
+      locComp D HX HZ HX compIso.fst (lfMor C D H X Z (locComp C X Y Z g f))
+        = locComp D HX HZ HX compIso.fst
+            (locComp D HX HY HZ (lfMor C D H Y Z g) (lfMor C D H X Y f)) :=
+          congrArg (locComp D HX HZ HX compIso.fst) (lfComp C D H X Y Z g f)
+      _ = locId D HX := compIso.snd.fst,
+     calc
+      locComp D HZ HX HZ (lfMor C D H X Z (locComp C X Y Z g f)) compIso.fst
+        = locComp D HZ HX HZ
+            (locComp D HX HY HZ (lfMor C D H Y Z g) (lfMor C D H X Y f))
+            compIso.fst :=
+          congrArg (fun k => locComp D HZ HX HZ k compIso.fst) (lfComp C D H X Y Z g f)
+      _ = locId D HZ := compIso.snd.snd))
+
+/-- **2-Out-Of-3 for Quasi-Isomorphisms (Right Cancellation — `HA §1.3.4.1`, `0` axioms)**:
+    If `g ∘ f` and `f` are `H`-quasi-isomorphisms, then `g` is an `H`-quasi-isomorphism! -/
+@[ha "1.3.4.1", kerodon "01AC", stacks "05RU", vol0 "chapter-31", vol1 "chapter-6", tag "EN_CT_M2_05" "Quasi-Isomorphism Two-Out-Of-Three"]
+def quasiIso_two_out_of_three_right
+    (C D : Cat1)
+    (H : locFunctor1 C D)
+    (X Y Z : locObj C)
+    (g : locHom C Y Z)
+    (f : locHom C X Y)
+    (hgf : IsFunctorWeakEquiv C D H X Z (locComp C X Y Z g f))
+    (hf : IsFunctorWeakEquiv C D H X Y f) :
+    IsFunctorWeakEquiv C D H Y Z g :=
+  let HX := lfObj C D H X
+  let HY := lfObj C D H Y
+  let HZ := lfObj C D H Z
+  let Hf := lfMor C D H X Y f
+  let Hg := lfMor C D H Y Z g
+  let Hgf := lfMor C D H X Z (locComp C X Y Z g f)
+  let invG : locHom D HZ HY := locComp D HZ HX HY Hf hgf.fst
+  (invG,
+    (calc
+      locComp D HY HZ HY invG Hg
+        = locComp D HY HZ HY invG (locComp D HY HY HZ Hg (locId D HY)) :=
+          congrArg (locComp D HY HZ HY invG) (Eq.symm (locIdRight D HY HZ Hg))
+      _ = locComp D HY HZ HY invG (locComp D HY HY HZ Hg (locComp D HY HX HY Hf hf.fst)) :=
+          congrArg (fun k => locComp D HY HZ HY invG (locComp D HY HY HZ Hg k)) (Eq.symm hf.snd.snd)
+      _ = locComp D HY HZ HY invG (locComp D HY HX HZ (locComp D HX HY HZ Hg Hf) hf.fst) :=
+          congrArg (locComp D HY HZ HY invG) (locAssoc D HY HX HY HZ Hg Hf hf.fst)
+      _ = locComp D HY HZ HY invG (locComp D HY HX HZ Hgf hf.fst) :=
+          congrArg
+            (fun k => locComp D HY HZ HY invG (locComp D HY HX HZ k hf.fst))
+            (Eq.symm (lfComp C D H X Y Z g f))
+      _ = locComp D HY HX HY (locComp D HX HZ HY invG Hgf) hf.fst :=
+          locAssoc D HY HX HZ HY invG Hgf hf.fst
+      _ = locComp D HY HX HY (locComp D HX HX HY Hf (locComp D HX HZ HX hgf.fst Hgf)) hf.fst :=
+          congrArg
+            (fun k => locComp D HY HX HY k hf.fst)
+            (Eq.symm (locAssoc D HX HZ HX HY Hf hgf.fst Hgf))
+      _ = locComp D HY HX HY (locComp D HX HX HY Hf (locId D HX)) hf.fst :=
+          congrArg
+            (fun k => locComp D HY HX HY (locComp D HX HX HY Hf k) hf.fst)
+            hgf.snd.fst
+      _ = locComp D HY HX HY Hf hf.fst :=
+          congrArg (fun k => locComp D HY HX HY k hf.fst) (locIdRight D HX HY Hf)
+      _ = locId D HY := hf.snd.snd,
+     calc
+      locComp D HZ HY HZ Hg invG
+        = locComp D HZ HX HZ (locComp D HX HY HZ Hg Hf) hgf.fst :=
+          locAssoc D HZ HX HY HZ Hg Hf hgf.fst
+      _ = locComp D HZ HX HZ Hgf hgf.fst :=
+          congrArg (fun k => locComp D HZ HX HZ k hgf.fst) (Eq.symm (lfComp C D H X Y Z g f))
+      _ = locId D HZ := hgf.snd.snd))
+
+/-- **2-Out-Of-3 for Quasi-Isomorphisms (Left Cancellation — `HA §1.3.4.1`, `0` axioms)**:
+    If `g ∘ f` and `g` are `H`-quasi-isomorphisms, then `f` is an `H`-quasi-isomorphism! -/
+@[ha "1.3.4.1", kerodon "01AC", stacks "05RU", vol1 "chapter-6"]
+def quasiIso_two_out_of_three_left
+    (C D : Cat1)
+    (H : locFunctor1 C D)
+    (X Y Z : locObj C)
+    (g : locHom C Y Z)
+    (f : locHom C X Y)
+    (hgf : IsFunctorWeakEquiv C D H X Z (locComp C X Y Z g f))
+    (hg : IsFunctorWeakEquiv C D H Y Z g) :
+    IsFunctorWeakEquiv C D H X Y f :=
+  let HX := lfObj C D H X
+  let HY := lfObj C D H Y
+  let HZ := lfObj C D H Z
+  let Hf := lfMor C D H X Y f
+  let Hg := lfMor C D H Y Z g
+  let Hgf := lfMor C D H X Z (locComp C X Y Z g f)
+  let invF : locHom D HY HX := locComp D HY HZ HX hgf.fst Hg
+  (invF,
+    (calc
+      locComp D HX HY HX invF Hf
+        = locComp D HX HZ HX hgf.fst (locComp D HX HY HZ Hg Hf) :=
+          Eq.symm (locAssoc D HX HY HZ HX hgf.fst Hg Hf)
+      _ = locComp D HX HZ HX hgf.fst Hgf :=
+          congrArg (locComp D HX HZ HX hgf.fst) (Eq.symm (lfComp C D H X Y Z g f))
+      _ = locId D HX := hgf.snd.fst,
+     calc
+      locComp D HY HX HY Hf invF
+        = locComp D HY HY HY (locId D HY) (locComp D HY HX HY Hf invF) :=
+          Eq.symm (locIdLeft D HY HY (locComp D HY HX HY Hf invF))
+      _ = locComp D HY HY HY (locComp D HY HZ HY hg.fst Hg) (locComp D HY HX HY Hf invF) :=
+          congrArg
+            (fun k => locComp D HY HY HY k (locComp D HY HX HY Hf invF))
+            (Eq.symm hg.snd.fst)
+      _ = locComp D HY HZ HY hg.fst (locComp D HY HY HZ Hg (locComp D HY HX HY Hf invF)) :=
+          Eq.symm (locAssoc D HY HY HZ HY hg.fst Hg (locComp D HY HX HY Hf invF))
+      _ = locComp D HY HZ HY hg.fst (locComp D HY HX HZ (locComp D HX HY HZ Hg Hf) invF) :=
+          congrArg (locComp D HY HZ HY hg.fst) (locAssoc D HY HX HY HZ Hg Hf invF)
+      _ = locComp D HY HZ HY hg.fst (locComp D HY HX HZ Hgf invF) :=
+          congrArg
+            (fun k => locComp D HY HZ HY hg.fst (locComp D HY HX HZ k invF))
+            (Eq.symm (lfComp C D H X Y Z g f))
+      _ = locComp D HY HZ HY hg.fst (locComp D HY HZ HZ (locComp D HZ HX HZ Hgf hgf.fst) Hg) :=
+          congrArg (locComp D HY HZ HY hg.fst) (locAssoc D HY HZ HX HZ Hgf hgf.fst Hg)
+      _ = locComp D HY HZ HY hg.fst (locComp D HY HZ HZ (locId D HZ) Hg) :=
+          congrArg
+            (fun k => locComp D HY HZ HY hg.fst (locComp D HY HZ HZ k Hg))
+            hgf.snd.snd
+      _ = locComp D HY HZ HY hg.fst Hg :=
+          congrArg (locComp D HY HZ HY hg.fst) (locIdLeft D HY HZ Hg)
+      _ = locId D HY := hg.snd.fst))
+
+-- ============================================================================
+-- 5. `NC-15a` (Part 2a & 2b): Non-Ore Span Failure & Non-Quasi-Iso `Z/2Z[0] -> 0`
+-- ============================================================================
+
+def SpanObj : Type := Sum Unit Bool
+
+def spanO0 : SpanObj := inl ()
+def spanO1 : SpanObj := inr false
+def spanO2 : SpanObj := inr true
+
+def spanIsO0 (u : SpanObj) : Bool :=
+  match u with
+  | inl _ => true
+  | inr _ => false
+
+def spanIsO1 (u : SpanObj) : Bool :=
+  match u with
+  | inl _ => false
+  | inr b => if b then false else true
+
+def spanHom (u v : SpanObj) : Type :=
+  if spanIsO0 u then Unit
+  else if spanIsO1 u then (if spanIsO1 v then Unit else Empty)
+  else (if Bool.or (spanIsO0 v) (spanIsO1 v) then Empty else Unit)
+
+theorem spanId (u : SpanObj) : spanHom u u := by
+  cases u with
+    | inl _ => exact ()
+    | inr b =>
+      cases b with
+        | false => exact ()
+        | true => exact ()
+
+theorem spanComp (u v w : SpanObj) (g : spanHom v w) (f : spanHom u v) : spanHom u w := by
+  cases u with
+    | inl _ => exact ()
+    | inr bu =>
+      cases bu with
+        | false =>
+          cases v with
+            | inl _ => cases f
+            | inr bv =>
+              cases bv with
+                | false => exact g
+                | true => cases f
+        | true =>
+          cases v with
+            | inl _ => cases f
+            | inr bv =>
+              cases bv with
+                | false => cases f
+                | true => exact g
+
+theorem spanHom_isProp (u v : SpanObj) (p q : spanHom u v) : p = q := by
+  cases u with
+    | inl _ => rfl
+    | inr bu =>
+      cases bu with
+        | false =>
+          cases v with
+            | inl _ => cases p
+            | inr bv =>
+              cases bv with
+                | false => rfl
+                | true => cases p
+        | true =>
+          cases v with
+            | inl _ => cases p
+            | inr bv =>
+              cases bv with
+                | false => cases p
+                | true => rfl
+
+def SpanCat : Cat1 :=
+  (SpanObj,
+    (spanHom,
+      (spanId,
+        (spanComp,
+          (fun u v f => spanHom_isProp u v (spanComp u v v (spanId v) f) f,
+            (fun u v f => spanHom_isProp u v (spanComp u u v f (spanId u)) f,
+              fun t u v w h g f =>
+                spanHom_isProp t w
+                  (spanComp t v w h (spanComp t u v g f))
+                  (spanComp t u w (spanComp u v w h g) f)))))))
+
+/-- Mark `s : o0 -> o1` (and identities) in `spanInW`. -/
+def spanInW (u v : SpanObj) (_ : spanHom u v) : Type :=
+  if spanIsO1 v then Unit else Empty
+
+/-- **`NC-15a` (Part 2a — Non-Ore Span Failure)**:
+    `spanInW` fails `SatisfiesLeftOre` on `o1 <-s- o0 -f-> o2` because no common sink
+    `o1 -> W0 <- o2` exists in `SpanCat`, blocking naive roof composition! -/
+@[stacks "04VB", cisinski "10.3", vol1 "chapter-6", tag "EN_NC15A_NONORE" "NC-15a Non-Ore Span Fails Roof Composition"]
+theorem nonOreSpan_fails_leftOre :
+    SatisfiesLeftOre SpanCat spanInW -> Empty := by
+  intro hOre
+  have sq : Sigma (W0 : SpanObj), Sigma (g : spanHom spanO1 W0), Sigma (t : spanHom spanO2 W0),
+      Prod (spanInW spanO2 W0 t) (locComp SpanCat spanO0 spanO1 W0 g () = locComp SpanCat spanO0 spanO2 W0 t ()) :=
+    hOre spanO0 spanO1 spanO2 () () ()
+  obtain ⟨W0, g, t, _⟩ := sq
+  cases W0 with
+    | inl _ => cases g
+    | inr b =>
+      cases b with
+        | false => cases t
+        | true => cases g
+
+/-- Concrete two-object homology model (`false` := `Z/2Z[0]` with `H_0 = Bool`, `true` := `0` with `H_0 = Unit`). -/
+def z2ZeroCarrier (b : Bool) : Type :=
+  if b then Unit else Bool
+
+def Z2ZeroHomologyCat : Cat1 :=
+  (Bool,
+    (fun (a b : Bool) => z2ZeroCarrier a -> z2ZeroCarrier b,
+      (fun (a : Bool) (x : z2ZeroCarrier a) => x,
+        (fun (a b c : Bool) (g : z2ZeroCarrier b -> z2ZeroCarrier c) (f : z2ZeroCarrier a -> z2ZeroCarrier b) (x : z2ZeroCarrier a) =>
+          g (f x),
+          (fun _ _ _ => rfl,
+            (fun _ _ _ => rfl,
+              fun _ _ _ _ _ _ _ => rfl))))))
+
+def idZ2ZeroHomologyFunctor : locFunctor1 Z2ZeroHomologyCat Z2ZeroHomologyCat :=
+  (fun a => a, (fun _ _ f => f, (fun _ => rfl, fun _ _ _ _ _ => rfl)))
+
+def z2ToZeroChainMap : locHom Z2ZeroHomologyCat false true :=
+  fun (_ : Bool) => ()
+
+/-- **`NC-15a` (Part 2b — Non-Quasi-Isomorphism Refutation)**:
+    The zero chain morphism `0 : Z/2Z[0] -> 0` is provably NOT a quasi-isomorphism (`-> Empty`),
+    since `H_0(Z/2Z[0]) = Bool` has distinct classes `false != true` collapsed to `()` in `H_0(0) = Unit`! -/
+@[ha "1.3.4.1", kerodon "01AC", vol1 "chapter-6", tag "EN_NC15A_NONQISO" "NC-15a Zero Map Z/2Z[0] to 0 Not Quasi-Iso"]
+theorem zeroMap_Z2_not_quasiIso :
+    IsFunctorWeakEquiv Z2ZeroHomologyCat Z2ZeroHomologyCat idZ2ZeroHomologyFunctor false true z2ToZeroChainMap ->
+      Empty := by
+  intro hQiso
+  have hFalse : hQiso.fst () = false :=
+    congrArg (fun (k : Bool -> Bool) => k false) hQiso.snd.fst
+  have hTrue : hQiso.fst () = true :=
+    congrArg (fun (k : Bool -> Bool) => k true) hQiso.snd.fst
+  have hAbsurd : false = true :=
+    calc
+      false = hQiso.fst () := Eq.symm hFalse
+      _ = true := hTrue
+  contradiction
+
+end CategoryTheory

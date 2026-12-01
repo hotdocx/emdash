@@ -1,0 +1,872 @@
+-- Phase D1: Volume 0 Karoubi Idempotent Completion (`Idem(C)`, `@[cisinski "13.4"]`,
+-- `@[stacks "09SF"]`), Raw Product-Projection Functor Cut (`CUT-PRODUCT-PROJECTION`),
+-- Semantic End & Coend Identifications for Weighted Limits & Colimits
+-- (`WEIGHTED-LIMIT-SPECIALIZATIONS` & `WEIGHTED-COLIMIT-SPECIALIZATIONS`), Co-Yoneda
+-- Representable Weight Reduction, and `NC-16a` (Part 1b) Non-Idempotent & Unsplit
+-- Idempotent Refutations (`0` Axioms, `0 LOC` TCB Delta).
+
+import CategoryTheory.MonoidalDay
+
+namespace CategoryTheory
+
+-- ============================================================================
+-- 1. Product Categories & Raw Projection-Composite Cut (`CUT-PRODUCT-PROJECTION`)
+-- ============================================================================
+
+def ProdObj1 (A B : Cat1) : Type :=
+  Prod (cObj A) (cObj B)
+
+def ProdHom1 (A B : Cat1) (X Y : ProdObj1 A B) : Type :=
+  Prod (cHom A X.fst Y.fst) (cHom B X.snd Y.snd)
+
+def pi1Functor1 (A B : Cat1) : Functor1 (ProdCat1 A B) A :=
+  (fun (X : ProdObj1 A B) => X.fst,
+    (fun (X Y : ProdObj1 A B) (f : ProdHom1 A B X Y) => f.fst,
+      (fun (_ : ProdObj1 A B) => rfl,
+       fun (X Y Z : ProdObj1 A B) (_ : ProdHom1 A B Y Z) (_ : ProdHom1 A B X Y) => rfl)))
+
+def pi2Functor1 (A B : Cat1) : Functor1 (ProdCat1 A B) B :=
+  (fun (X : ProdObj1 A B) => X.snd,
+    (fun (X Y : ProdObj1 A B) (f : ProdHom1 A B X Y) => f.snd,
+      (fun (_ : ProdObj1 A B) => rfl,
+       fun (X Y Z : ProdObj1 A B) (_ : ProdHom1 A B Y Z) (_ : ProdHom1 A B X Y) => rfl)))
+
+theorem prodMapCompLaw
+    (A0 A1 B0 B1 : Cat1)
+    (H : Functor1 A0 A1)
+    (K : Functor1 B0 B1)
+    (X Y Z : ProdObj1 A0 B0)
+    (g : ProdHom1 A0 B0 Y Z)
+    (f : ProdHom1 A0 B0 X Y) :
+    (fMor A0 A1 H X.fst Z.fst (cComp A0 X.fst Y.fst Z.fst g.fst f.fst),
+     fMor B0 B1 K X.snd Z.snd (cComp B0 X.snd Y.snd Z.snd g.snd f.snd)) =
+    (cComp A1 (fObj A0 A1 H X.fst) (fObj A0 A1 H Y.fst) (fObj A0 A1 H Z.fst)
+      (fMor A0 A1 H Y.fst Z.fst g.fst) (fMor A0 A1 H X.fst Y.fst f.fst),
+     cComp B1 (fObj B0 B1 K X.snd) (fObj B0 B1 K Y.snd) (fObj B0 B1 K Z.snd)
+      (fMor B0 B1 K Y.snd Z.snd g.snd) (fMor B0 B1 K X.snd Y.snd f.snd)) :=
+  prod_eq
+    (cHom A1 (fObj A0 A1 H X.fst) (fObj A0 A1 H Z.fst))
+    (cHom B1 (fObj B0 B1 K X.snd) (fObj B0 B1 K Z.snd))
+    (fMor A0 A1 H X.fst Z.fst (cComp A0 X.fst Y.fst Z.fst g.fst f.fst),
+     fMor B0 B1 K X.snd Z.snd (cComp B0 X.snd Y.snd Z.snd g.snd f.snd))
+    (cComp A1 (fObj A0 A1 H X.fst) (fObj A0 A1 H Y.fst) (fObj A0 A1 H Z.fst)
+      (fMor A0 A1 H Y.fst Z.fst g.fst) (fMor A0 A1 H X.fst Y.fst f.fst),
+     cComp B1 (fObj B0 B1 K X.snd) (fObj B0 B1 K Y.snd) (fObj B0 B1 K Z.snd)
+      (fMor B0 B1 K Y.snd Z.snd g.snd) (fMor B0 B1 K X.snd Y.snd f.snd))
+    (fComp A0 A1 H X.fst Y.fst Z.fst g.fst f.fst)
+    (fComp B0 B1 K X.snd Y.snd Z.snd g.snd f.snd)
+
+def prodMapFunctor1
+    (A0 A1 B0 B1 : Cat1)
+    (H : Functor1 A0 A1)
+    (K : Functor1 B0 B1) :
+    Functor1 (ProdCat1 A0 B0) (ProdCat1 A1 B1) :=
+  (fun (X : ProdObj1 A0 B0) => (fObj A0 A1 H X.fst, fObj B0 B1 K X.snd),
+    (fun (X Y : ProdObj1 A0 B0) (f : ProdHom1 A0 B0 X Y) =>
+      (fMor A0 A1 H X.fst Y.fst f.fst,
+       fMor B0 B1 K X.snd Y.snd f.snd),
+      (fun (X : ProdObj1 A0 B0) =>
+        prod_eq
+          (cHom A1 (fObj A0 A1 H X.fst) (fObj A0 A1 H X.fst))
+          (cHom B1 (fObj B0 B1 K X.snd) (fObj B0 B1 K X.snd))
+          (fMor A0 A1 H X.fst X.fst (cId A0 X.fst),
+           fMor B0 B1 K X.snd X.snd (cId B0 X.snd))
+          (cId A1 (fObj A0 A1 H X.fst), cId B1 (fObj B0 B1 K X.snd))
+          (fId A0 A1 H X.fst)
+          (fId B0 B1 K X.snd),
+       prodMapCompLaw A0 A1 B0 B1 H K)))
+
+theorem functor1_same_obj_ext
+    (C D : Cat1)
+    (hSetD : forall (X Y : cObj D), IsSetGrpd (cHom D X Y))
+    (onObj : cObj C -> cObj D)
+    (rest1 rest2 :
+      Sigma (onMor : forall (X Y : cObj C), cHom C X Y -> cHom D (onObj X) (onObj Y)),
+        Prod
+          (forall (X : cObj C), onMor X X (cId C X) = cId D (onObj X))
+          (forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y),
+            onMor X Z (cComp C X Y Z g f) =
+              cComp D (onObj X) (onObj Y) (onObj Z) (onMor Y Z g) (onMor X Y f)))
+    (hMor : rest1.fst = rest2.fst) :
+    ((onObj, rest1) : Functor1 C D) = (onObj, rest2) := by
+  apply congrArg (fun tail => ((onObj, tail) : Functor1 C D))
+  apply sigma_prop_ext
+  · intro m p1 p2
+    apply prod_eq
+    · ext X
+      exact hSetD (onObj X) (onObj X) (m X X (cId C X)) (cId D (onObj X)) (p1.fst X) (p2.fst X)
+    · ext X Y Z g f
+      exact hSetD (onObj X) (onObj Z)
+        (m X Z (cComp C X Y Z g f))
+        (cComp D (onObj X) (onObj Y) (onObj Z) (m Y Z g) (m X Y f))
+        (p1.snd X Y Z g f)
+        (p2.snd X Y Z g f)
+  · exact hMor
+
+/-- **Literal Raw Projection-Composite Cut Equality (`cut_product_projection_fst_eq`, `0` axioms)**:
+    For `H : A0 -> A1`, `K : B0 -> B1`, and `G : A1 -> C`, `(G ∘ π₁) ∘ (H × K) = (G ∘ H) ∘ π₁'`,
+    promoting Volume 0's `CUT-PRODUCT-PROJECTION` to `0`-axiom `checked`! -/
+@[stacks "001B", mathlib "CategoryTheory.Products.Basic", vol0 "chapter-9", vol0 "chapter-30", tag "EN_CT_D1_01" "Product-Projection Composite Cut Equality"]
+theorem cut_product_projection_fst_eq
+    (A0 A1 B0 B1 C : Cat1)
+    (hSetC : forall (X Y : cObj C), IsSetGrpd (cHom C X Y))
+    (H : Functor1 A0 A1)
+    (K : Functor1 B0 B1)
+    (G : Functor1 A1 C) :
+    compFunctor1
+      (ProdCat1 A0 B0)
+      (ProdCat1 A1 B1)
+      C
+      (compFunctor1 (ProdCat1 A1 B1) A1 C G (pi1Functor1 A1 B1))
+      (prodMapFunctor1 A0 A1 B0 B1 H K) =
+    compFunctor1
+      (ProdCat1 A0 B0)
+      A0
+      C
+      (compFunctor1 A0 A1 C G H)
+      (pi1Functor1 A0 B0) :=
+  let lhs := compFunctor1 (ProdCat1 A0 B0) (ProdCat1 A1 B1) C
+    (compFunctor1 (ProdCat1 A1 B1) A1 C G (pi1Functor1 A1 B1))
+    (prodMapFunctor1 A0 A1 B0 B1 H K)
+  let rhs := compFunctor1 (ProdCat1 A0 B0) A0 C (compFunctor1 A0 A1 C G H) (pi1Functor1 A0 B0)
+  functor1_same_obj_ext
+    (ProdCat1 A0 B0)
+    C
+    hSetC
+    lhs.fst
+    lhs.snd
+    rhs.snd
+    rfl
+
+-- ============================================================================
+-- 2. Idempotents, Retracts, & Karoubi Envelope `KaroubiCat1` (`@[cisinski "13.4"]`, `@[stacks "09SF"]`)
+-- ============================================================================
+
+def IsIdempotent1 (C : Cat1) (X : cObj C) (e : cHom C X X) : Type :=
+  cComp C X X X e e = e
+
+def Retract1 (C : Cat1) (A X : cObj C) : Type :=
+  Sigma (sec : cHom C A X),
+    Sigma (ret : cHom C X A),
+      cComp C A X A ret sec = cId C A
+
+/-- Every retract `(s : A -> X, r : X -> A, r ∘ s = id_A)` induces an idempotent `s ∘ r` on `X`. -/
+theorem retract_induces_idempotent
+    (C : Cat1)
+    (A X : cObj C)
+    (R : Retract1 C A X) :
+    IsIdempotent1 C X (cComp C X A X R.fst R.snd.fst) :=
+  let s := R.fst
+  let r := R.snd.fst
+  calc
+    cComp C X X X (cComp C X A X s r) (cComp C X A X s r)
+      = cComp C X A X s (cComp C X X A r (cComp C X A X s r)) :=
+        Eq.symm (cAssoc C X X A X s r (cComp C X A X s r))
+    _ = cComp C X A X s (cComp C X A A (cComp C A X A r s) r) :=
+        congrArg (cComp C X A X s) (cAssoc C X A X A r s r)
+    _ = cComp C X A X s (cComp C X A A (cId C A) r) :=
+        congrArg (fun k => cComp C X A X s (cComp C X A A k r)) R.snd.snd
+    _ = cComp C X A X s r :=
+        congrArg (cComp C X A X s) (cIdLeft C X A r)
+
+def Splitting1 (C : Cat1) (X : cObj C) (e : cHom C X X) : Type :=
+  Sigma (A : cObj C),
+    Sigma (R : Retract1 C A X),
+      cComp C X A X R.fst R.snd.fst = e
+
+/-- Functors preserve idempotents (`functor_preserves_idempotent`, `0` axioms). -/
+theorem functor_preserves_idempotent
+    (C D : Cat1)
+    (F : Functor1 C D)
+    (X : cObj C)
+    (e : cHom C X X)
+    (he : IsIdempotent1 C X e) :
+    IsIdempotent1 D (fObj C D F X) (fMor C D F X X e) :=
+  calc
+    cComp D (fObj C D F X) (fObj C D F X) (fObj C D F X) (fMor C D F X X e) (fMor C D F X X e)
+      = fMor C D F X X (cComp C X X X e e) := Eq.symm (fComp C D F X X X e e)
+    _ = fMor C D F X X e := congrArg (fMor C D F X X) he
+
+/-- Functors preserve retracts (`functor_preserves_retract`, `0` axioms). -/
+def functor_preserves_retract
+    (C D : Cat1)
+    (F : Functor1 C D)
+    (A X : cObj C)
+    (R : Retract1 C A X) :
+    Retract1 D (fObj C D F A) (fObj C D F X) :=
+  (fMor C D F A X R.fst,
+    (fMor C D F X A R.snd.fst,
+      calc
+        cComp D (fObj C D F A) (fObj C D F X) (fObj C D F A)
+            (fMor C D F X A R.snd.fst) (fMor C D F A X R.fst)
+          = fMor C D F A A (cComp C A X A R.snd.fst R.fst) :=
+            Eq.symm (fComp C D F A X A R.snd.fst R.fst)
+        _ = fMor C D F A A (cId C A) := congrArg (fMor C D F A A) R.snd.snd
+        _ = cId D (fObj C D F A) := fId C D F A))
+
+/-- **Uniqueness of Idempotent Splittings (`splitting_unique_iso`, `0` axioms)**:
+    Any two splittings `(A, s, r)` and `(A', s', r')` of `e : X -> X` are canonically isomorphic! -/
+@[cisinski "13.4", stacks "09SF", mathlib "CategoryTheory.Idempotents.Karoubi", vol0 "chapter-14"]
+def splitting_unique_iso
+    (C : Cat1)
+    (X : cObj C)
+    (e : cHom C X X)
+    (sp1 sp2 : Splitting1 C X e) :
+    Iso1 C sp1.fst sp2.fst :=
+  let A := sp1.fst
+  let s := sp1.snd.fst.fst
+  let r := sp1.snd.fst.snd.fst
+  let hRS := sp1.snd.fst.snd.snd
+  let hSR := sp1.snd.snd
+  let A' := sp2.fst
+  let s' := sp2.snd.fst.fst
+  let r' := sp2.snd.fst.snd.fst
+  let hRS' := sp2.snd.fst.snd.snd
+  let hSR' := sp2.snd.snd
+  let toMor : cHom C A A' := cComp C A X A' r' s
+  let invMor : cHom C A' A := cComp C A' X A r s'
+  (toMor,
+    (invMor,
+      (calc
+        cComp C A A' A invMor toMor
+          = cComp C A X A r (cComp C A A' X s' (cComp C A X A' r' s)) :=
+            Eq.symm (cAssoc C A A' X A r s' (cComp C A X A' r' s))
+        _ = cComp C A X A r (cComp C A X X (cComp C X A' X s' r') s) :=
+            congrArg (cComp C A X A r) (cAssoc C A X A' X s' r' s)
+        _ = cComp C A X A r (cComp C A X X e s) :=
+            congrArg (fun k => cComp C A X A r (cComp C A X X k s)) hSR'
+        _ = cComp C A X A r (cComp C A X X (cComp C X A X s r) s) :=
+            congrArg (fun k => cComp C A X A r (cComp C A X X k s)) (Eq.symm hSR)
+        _ = cComp C A X A r (cComp C A A X s (cComp C A X A r s)) :=
+            congrArg (cComp C A X A r) (Eq.symm (cAssoc C A X A X s r s))
+        _ = cComp C A X A r (cComp C A A X s (cId C A)) :=
+            congrArg (fun k => cComp C A X A r (cComp C A A X s k)) hRS
+        _ = cComp C A X A r s :=
+            congrArg (cComp C A X A r) (cIdRight C A X s)
+        _ = cId C A := hRS,
+       calc
+        cComp C A' A A' toMor invMor
+          = cComp C A' X A' r' (cComp C A' A X s (cComp C A' X A r s')) :=
+            Eq.symm (cAssoc C A' A X A' r' s (cComp C A' X A r s'))
+        _ = cComp C A' X A' r' (cComp C A' X X (cComp C X A X s r) s') :=
+            congrArg (cComp C A' X A' r') (cAssoc C A' X A X s r s')
+        _ = cComp C A' X A' r' (cComp C A' X X e s') :=
+            congrArg (fun k => cComp C A' X A' r' (cComp C A' X X k s')) hSR
+        _ = cComp C A' X A' r' (cComp C A' X X (cComp C X A' X s' r') s') :=
+            congrArg (fun k => cComp C A' X A' r' (cComp C A' X X k s')) (Eq.symm hSR')
+        _ = cComp C A' X A' r' (cComp C A' A' X s' (cComp C A' X A' r' s')) :=
+            congrArg (cComp C A' X A' r') (Eq.symm (cAssoc C A' X A' X s' r' s'))
+        _ = cComp C A' X A' r' (cComp C A' A' X s' (cId C A')) :=
+            congrArg (fun k => cComp C A' X A' r' (cComp C A' A' X s' k)) hRS'
+        _ = cComp C A' X A' r' s' :=
+            congrArg (cComp C A' X A' r') (cIdRight C A' X s')
+        _ = cId C A' := hRS')))
+
+def KaroubiObj1 (C : Cat1) : Type :=
+  Sigma (X : cObj C), Sigma (e : cHom C X X), IsIdempotent1 C X e
+
+def KaroubiHom1 (C : Cat1) (P Q : KaroubiObj1 C) : Type :=
+  Sigma (f : cHom C P.fst Q.fst),
+    Prod
+      (cComp C P.fst Q.fst Q.fst Q.snd.fst f = f)
+      (cComp C P.fst P.fst Q.fst f P.snd.fst = f)
+
+theorem karoubiHom_ext
+    (C : Cat1)
+    (hSet : forall (X Y : cObj C), IsSetGrpd (cHom C X Y))
+    (P Q : KaroubiObj1 C)
+    (u v : KaroubiHom1 C P Q)
+    (hFst : u.fst = v.fst) :
+    u = v := by
+  apply sigma_prop_ext
+  · intro f p1 p2
+    apply prod_eq
+    · exact hSet P.fst Q.fst (cComp C P.fst Q.fst Q.fst Q.snd.fst f) f p1.fst p2.fst
+    · exact hSet P.fst Q.fst (cComp C P.fst P.fst Q.fst f P.snd.fst) f p1.snd p2.snd
+  · exact hFst
+
+def karoubiId1 (C : Cat1) (P : KaroubiObj1 C) : KaroubiHom1 C P P :=
+  (P.snd.fst, (P.snd.snd, P.snd.snd))
+
+def karoubiComp1
+    (C : Cat1)
+    (P Q R : KaroubiObj1 C)
+    (g : KaroubiHom1 C Q R)
+    (f : KaroubiHom1 C P Q) :
+    KaroubiHom1 C P R :=
+  (cComp C P.fst Q.fst R.fst g.fst f.fst,
+    (calc
+      cComp C P.fst R.fst R.fst R.snd.fst (cComp C P.fst Q.fst R.fst g.fst f.fst)
+        = cComp C P.fst Q.fst R.fst (cComp C Q.fst R.fst R.fst R.snd.fst g.fst) f.fst :=
+          cAssoc C P.fst Q.fst R.fst R.fst R.snd.fst g.fst f.fst
+      _ = cComp C P.fst Q.fst R.fst g.fst f.fst :=
+          congrArg (fun k => cComp C P.fst Q.fst R.fst k f.fst) g.snd.fst,
+     calc
+      cComp C P.fst P.fst R.fst (cComp C P.fst Q.fst R.fst g.fst f.fst) P.snd.fst
+        = cComp C P.fst Q.fst R.fst g.fst (cComp C P.fst P.fst Q.fst f.fst P.snd.fst) :=
+          Eq.symm (cAssoc C P.fst P.fst Q.fst R.fst g.fst f.fst P.snd.fst)
+      _ = cComp C P.fst Q.fst R.fst g.fst f.fst :=
+          congrArg (cComp C P.fst Q.fst R.fst g.fst) f.snd.snd))
+
+theorem karoubiAssoc
+    (C : Cat1)
+    (hSet : forall (X Y : cObj C), IsSetGrpd (cHom C X Y))
+    (W X Y Z : KaroubiObj1 C)
+    (h : KaroubiHom1 C Y Z)
+    (g : KaroubiHom1 C X Y)
+    (f : KaroubiHom1 C W X) :
+    karoubiComp1 C W Y Z h (karoubiComp1 C W X Y g f) =
+      karoubiComp1 C W X Z (karoubiComp1 C X Y Z h g) f :=
+  karoubiHom_ext C hSet W Z
+    (karoubiComp1 C W Y Z h (karoubiComp1 C W X Y g f))
+    (karoubiComp1 C W X Z (karoubiComp1 C X Y Z h g) f)
+    (cAssoc C W.fst X.fst Y.fst Z.fst h.fst g.fst f.fst)
+
+/-- **Karoubi Envelope / Idempotent Completion `KaroubiCat1 C` (`0` axioms)**:
+    Objects are `(X, e, e ∘ e = e)` and the categorical identity on `(X, e)` is `e` itself! -/
+@[cisinski "13.4", stacks "09SF", mathlib "CategoryTheory.Idempotents.Karoubi", vol0 "chapter-14", tag "EN_CT_D1_02" "Karoubi Idempotent Completion Category"]
+def KaroubiCat1
+    (C : Cat1)
+    (hSet : forall (X Y : cObj C), IsSetGrpd (cHom C X Y)) :
+    Cat1 :=
+  (KaroubiObj1 C,
+    (KaroubiHom1 C,
+      (karoubiId1 C,
+        (karoubiComp1 C,
+          (fun (P Q : KaroubiObj1 C) (f : KaroubiHom1 C P Q) =>
+            karoubiHom_ext C hSet P Q
+              (karoubiComp1 C P Q Q (karoubiId1 C Q) f)
+              f
+              f.snd.fst,
+            (fun (P Q : KaroubiObj1 C) (f : KaroubiHom1 C P Q) =>
+              karoubiHom_ext C hSet P Q
+                (karoubiComp1 C P P Q f (karoubiId1 C P))
+                f
+                f.snd.snd,
+             karoubiAssoc C hSet))))))
+
+def karoubiInclObj (C : Cat1) (X : cObj C) : KaroubiObj1 C :=
+  (X, (cId C X, cIdLeft C X X (cId C X)))
+
+def karoubiInclFunctor1
+    (C : Cat1)
+    (hSet : forall (X Y : cObj C), IsSetGrpd (cHom C X Y)) :
+    Functor1 C (KaroubiCat1 C hSet) :=
+  (karoubiInclObj C,
+    (fun (X Y : cObj C) (f : cHom C X Y) => (f, (cIdLeft C X Y f, cIdRight C X Y f)),
+      (fun (X : cObj C) =>
+        karoubiHom_ext C hSet (karoubiInclObj C X) (karoubiInclObj C X)
+          (cId C X, (cIdLeft C X X (cId C X), cIdRight C X X (cId C X)))
+          (karoubiId1 C (karoubiInclObj C X))
+          rfl,
+       fun (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y) =>
+        karoubiHom_ext C hSet (karoubiInclObj C X) (karoubiInclObj C Z)
+          (cComp C X Y Z g f,
+            (cIdLeft C X Z (cComp C X Y Z g f), cIdRight C X Z (cComp C X Y Z g f)))
+          (karoubiComp1 C (karoubiInclObj C X) (karoubiInclObj C Y) (karoubiInclObj C Z)
+            (g, (cIdLeft C Y Z g, cIdRight C Y Z g))
+            (f, (cIdLeft C X Y f, cIdRight C X Y f)))
+          rfl)))
+
+/-- **Karoubi Inclusion Is Fully Faithful (`karoubi_incl_fully_faithful`, `0` axioms)**:
+    `Hom_C(X, Y) ≃ Hom_{Karoubi(C)}((X, id_X), (Y, id_Y))`! -/
+@[cisinski "13.4", stacks "09SF", mathlib "CategoryTheory.Idempotents.Karoubi", vol0 "chapter-14"]
+def karoubi_incl_fully_faithful
+    (C : Cat1)
+    (hSet : forall (X Y : cObj C), IsSetGrpd (cHom C X Y))
+    (X Y : cObj C) :
+    cHom C X Y ≃ KaroubiHom1 C (karoubiInclObj C X) (karoubiInclObj C Y) :=
+  let toKar : cHom C X Y -> KaroubiHom1 C (karoubiInclObj C X) (karoubiInclObj C Y) :=
+    fun f => (f, (cIdLeft C X Y f, cIdRight C X Y f))
+  let fromKar : KaroubiHom1 C (karoubiInclObj C X) (karoubiInclObj C Y) -> cHom C X Y :=
+    fun kf => kf.fst
+  (toKar,
+    (fromKar,
+      (fun _ => rfl,
+       fun kf =>
+        karoubiHom_ext C hSet (karoubiInclObj C X) (karoubiInclObj C Y)
+          (toKar (fromKar kf)) kf rfl)))
+
+/-- **Canonical Splitting in `KaroubiCat1` (`karoubi_canonical_splitting`, `0` axioms)**:
+    Every idempotent `(X, e, he)` of `C` splits in `KaroubiCat1 C` as a retract of `(X, id_X)`! -/
+@[cisinski "13.4", stacks "09SF", mathlib "CategoryTheory.Idempotents.Karoubi", vol0 "chapter-14", tag "EN_CT_D1_03" "Canonical Splitting of Idempotents in Karoubi(C)"]
+def karoubi_canonical_splitting
+    (C : Cat1)
+    (hSet : forall (X Y : cObj C), IsSetGrpd (cHom C X Y))
+    (X : cObj C)
+    (e : cHom C X X)
+    (he : IsIdempotent1 C X e) :
+    Splitting1
+      (KaroubiCat1 C hSet)
+      (karoubiInclObj C X)
+      (e, (cIdLeft C X X e, cIdRight C X X e)) :=
+  let K := KaroubiCat1 C hSet
+  let P : KaroubiObj1 C := (X, (e, he))
+  let IX : KaroubiObj1 C := karoubiInclObj C X
+  let secMor : KaroubiHom1 C P IX := (e, (cIdLeft C X X e, he))
+  let retMor : KaroubiHom1 C IX P := (e, (he, cIdRight C X X e))
+  (P,
+    ((secMor,
+      (retMor,
+        karoubiHom_ext C hSet P P
+          (cComp K P IX P retMor secMor)
+          (cId K P)
+          he)),
+     karoubiHom_ext C hSet IX IX
+      (cComp K IX P IX secMor retMor)
+      (e, (cIdLeft C X X e, cIdRight C X X e))
+      he))
+
+/-- **Idempotent Completeness of `KaroubiCat1` (`karoubi_idempotent_splits`, `0` axioms)**:
+    Every idempotent `u : (X, e) -> (X, e)` in `KaroubiCat1 C` is already an idempotent on `X` in `C`
+    and splits inside `KaroubiCat1 C`! -/
+@[cisinski "13.4", stacks "09SF", vol0 "chapter-14"]
+def karoubi_idempotent_splits
+    (C : Cat1)
+    (hSet : forall (X Y : cObj C), IsSetGrpd (cHom C X Y))
+    (P : KaroubiObj1 C)
+    (u : KaroubiHom1 C P P)
+    (hu : IsIdempotent1 (KaroubiCat1 C hSet) P u) :
+    Splitting1 (KaroubiCat1 C hSet) P u :=
+  let K := KaroubiCat1 C hSet
+  let huC : IsIdempotent1 C P.fst u.fst := congrArg (fun (m : KaroubiHom1 C P P) => m.fst) hu
+  let Q : KaroubiObj1 C := (P.fst, (u.fst, huC))
+  let secMor : KaroubiHom1 C Q P := (u.fst, (u.snd.fst, huC))
+  let retMor : KaroubiHom1 C P Q := (u.fst, (huC, u.snd.snd))
+  (Q,
+    ((secMor,
+      (retMor,
+        karoubiHom_ext C hSet Q Q
+          (cComp K Q P Q retMor secMor)
+          (cId K Q)
+          huC)),
+     karoubiHom_ext C hSet P P
+      (cComp K P Q P secMor retMor)
+      u
+      huC))
+
+-- ============================================================================
+-- 3. Semantic End & Coend Identifications for Weighted Limits & Colimits
+--    (`WEIGHTED-LIMIT-SPECIALIZATIONS` & `WEIGHTED-COLIMIT-SPECIALIZATIONS`)
+-- ============================================================================
+
+/-- Bifunctor `(X, Y) ↦ (W(X) -> F(Y))` whose end computes the `W`-weighted limit `lim^W F`! -/
+def weightedLimitBifunctor
+    (C : Cat1)
+    (W F : Copresheaf C) :
+    Bifunctor1 C :=
+  (fun (X Y : cObj C) => W.fst X -> F.fst Y,
+    (fun (X' X Y : cObj C) (f : cHom C X' X) (h : W.fst X -> F.fst Y) (w' : W.fst X') => h (W.snd.fst X' X f w'),
+     fun (X Y Y' : cObj C) (f : cHom C Y Y') (h : W.fst X -> F.fst Y) (w : W.fst X) => F.snd.fst Y Y' f (h w)))
+
+/-- **Set-Valued Weighted Limit as an End (`WeightedLimitSet C W F := ∫_c (W c -> F c)`, `0` axioms)** -/
+@[kerodon "0215", mathlib "CategoryTheory.Limits.Shapes.End", vol0 "chapter-16", tag "EN_CT_D1_04" "Weighted Limit Realized as an End"]
+def WeightedLimitSet (C : Cat1) (W F : Copresheaf C) : Type :=
+  EndSet C (weightedLimitBifunctor C W F)
+
+theorem weighted_limit_fromNat_dinat
+    (C : Cat1)
+    (W F : Copresheaf C)
+    (alpha : CopshHom C W F)
+    (c c' : cObj C)
+    (f : cHom C c c') :
+    (fun (w : W.fst c) => F.snd.fst c c' f (alpha.fst c w)) =
+      (fun (w : W.fst c) => alpha.fst c' (W.snd.fst c c' f w)) := by
+  ext w
+  exact Eq.symm (alpha.snd c c' f w)
+
+theorem weighted_limit_left_inv
+    (C : Cat1)
+    (W F : Copresheaf C)
+    (hSetF : forall (c : cObj C), IsSetGrpd (F.fst c))
+    (lim : WeightedLimitSet C W F) :
+    ((lim.fst,
+      fun (c c' : cObj C) (f : cHom C c c') =>
+        weighted_limit_fromNat_dinat C W F
+          (lim.fst, fun (c0 c1 : cObj C) (f0 : cHom C c0 c1) (w : W.fst c0) => Eq.symm (congrArg (fun (k : W.fst c0 -> F.fst c1) => k w) (lim.snd c0 c1 f0)))
+          c c' f) : WeightedLimitSet C W F) = lim := by
+  apply sigma_prop_ext
+  · intro fam p1 p2
+    ext c c' f
+    exact
+      let e := Spectra.__funextEquiv (W.fst c) (F.fst c')
+        (fun w => F.snd.fst c c' f (fam c w))
+        (fun w => fam c' (W.snd.fst c c' f w))
+      equiv_to_inj
+        ((fun w => F.snd.fst c c' f (fam c w)) = (fun w => fam c' (W.snd.fst c c' f w)))
+        (forall (w : W.fst c), F.snd.fst c c' f (fam c w) = fam c' (W.snd.fst c c' f w))
+        e
+        (p1 c c' f)
+        (p2 c c' f)
+        (pi_isProp (W.fst c)
+          (fun w => F.snd.fst c c' f (fam c w) = fam c' (W.snd.fst c c' f w))
+          (fun w => hSetF c' (F.snd.fst c c' f (fam c w)) (fam c' (W.snd.fst c c' f w)))
+          (e.fst (p1 c c' f))
+          (e.fst (p2 c c' f)))
+  · rfl
+
+/-- **Semantic End Identification for Weighted Limits (`weighted_limit_as_end_equiv`, `0` axioms)**:
+    `∫_{c : C} (W(c) -> F(c)) ≃ Nat(W, F)`, promoting `WEIGHTED-LIMIT-SPECIALIZATIONS`! -/
+@[kerodon "0215", mathlib "CategoryTheory.Limits.Shapes.End", vol0 "chapter-16"]
+def weighted_limit_as_end_equiv
+    (C : Cat1)
+    (W F : Copresheaf C)
+    (hSetF : forall (c : cObj C), IsSetGrpd (F.fst c)) :
+    WeightedLimitSet C W F ≃ CopshHom C W F :=
+  let toNat : WeightedLimitSet C W F -> CopshHom C W F :=
+    fun lim =>
+      (lim.fst,
+       fun (c c' : cObj C) (f : cHom C c c') (w : W.fst c) => Eq.symm (congrArg (fun (k : W.fst c -> F.fst c') => k w) (lim.snd c c' f)))
+  let fromNat : CopshHom C W F -> WeightedLimitSet C W F :=
+    fun alpha =>
+      (alpha.fst,
+       weighted_limit_fromNat_dinat C W F alpha)
+  (toNat,
+    (fromNat,
+      (weighted_limit_left_inv C W F hSetF,
+       fun alpha =>
+        copshHom_ext C W F hSetF (toNat (fromNat alpha)) alpha (fun _ _ => rfl))))
+
+def terminalCopsh (C : Cat1) : Copresheaf C :=
+  (fun _ => Unit,
+    (fun _ _ _ _ => (),
+      (fun _ _ => rfl,
+       fun _ _ _ _ _ _ => rfl)))
+
+def ConicalLimitSet (C : Cat1) (F : Copresheaf C) : Type :=
+  Sigma (pt : forall (c : cObj C), F.fst c),
+    forall (c c' : cObj C) (f : cHom C c c'),
+      F.snd.fst c c' f (pt c) = pt c'
+
+theorem terminal_weight_fromCon_dinat
+    (C : Cat1)
+    (F : Copresheaf C)
+    (cl : ConicalLimitSet C F)
+    (c c' : cObj C)
+    (f : cHom C c c') :
+    (fun (_ : Unit) => F.snd.fst c c' f (cl.fst c)) =
+      (fun (_ : Unit) => cl.fst c') := by
+  ext _
+  exact cl.snd c c' f
+
+theorem terminal_weight_limit_left_inv
+    (C : Cat1)
+    (F : Copresheaf C)
+    (hSetF : forall (c : cObj C), IsSetGrpd (F.fst c))
+    (w : WeightedLimitSet C (terminalCopsh C) F) :
+    ((fun (c : cObj C) (_ : Unit) => w.fst c (),
+      terminal_weight_fromCon_dinat C F
+        (fun (c : cObj C) => w.fst c (), fun (c0 c1 : cObj C) (f0 : cHom C c0 c1) => congrArg (fun (k : Unit -> F.fst c1) => k ()) (w.snd c0 c1 f0))) :
+        WeightedLimitSet C (terminalCopsh C) F) = w := by
+  apply sigma_prop_ext
+  · intro fam p1 p2
+    ext c c' f
+    exact
+      let e := Spectra.__funextEquiv Unit (F.fst c')
+        (fun u => F.snd.fst c c' f (fam c u))
+        (fun _ => fam c' ())
+      equiv_to_inj
+        ((fun u => F.snd.fst c c' f (fam c u)) = (fun _ => fam c' ()))
+        (forall (u : Unit), F.snd.fst c c' f (fam c u) = fam c' ())
+        e
+        (p1 c c' f)
+        (p2 c c' f)
+        (pi_isProp Unit
+          (fun u => F.snd.fst c c' f (fam c u) = fam c' ())
+          (fun u => hSetF c' (F.snd.fst c c' f (fam c u)) (fam c' ()))
+          (e.fst (p1 c c' f))
+          (e.fst (p2 c c' f)))
+  · ext c _
+    rfl
+
+theorem terminal_weight_limit_right_inv
+    (C : Cat1)
+    (F : Copresheaf C)
+    (hSetF : forall (c : cObj C), IsSetGrpd (F.fst c))
+    (cl : ConicalLimitSet C F) :
+    ((fun (c : cObj C) => cl.fst c,
+      fun (c c' : cObj C) (f : cHom C c c') =>
+        congrArg (fun (k : Unit -> F.fst c') => k ()) (terminal_weight_fromCon_dinat C F cl c c' f)) :
+        ConicalLimitSet C F) = cl := by
+  apply sigma_prop_ext
+  · intro pt p1 p2
+    ext c c' f
+    exact hSetF c' (F.snd.fst c c' f (pt c)) (pt c') (p1 c c' f) (p2 c c' f)
+  · rfl
+
+/-- **Conical Limit Specialization at Terminal Weight (`terminal_weight_limit_equiv_conical`, `0` axioms)**:
+    `∫_{c : C} (1 -> F(c)) ≃ lim_{c : C} F(c)`! -/
+@[vol0 "chapter-16"]
+def terminal_weight_limit_equiv_conical
+    (C : Cat1)
+    (F : Copresheaf C)
+    (hSetF : forall (c : cObj C), IsSetGrpd (F.fst c)) :
+    WeightedLimitSet C (terminalCopsh C) F ≃ ConicalLimitSet C F :=
+  let toCon : WeightedLimitSet C (terminalCopsh C) F -> ConicalLimitSet C F :=
+    fun w =>
+      (fun (c : cObj C) => w.fst c (),
+       fun (c c' : cObj C) (f : cHom C c c') => congrArg (fun (k : Unit -> F.fst c') => k ()) (w.snd c c' f))
+  let fromCon : ConicalLimitSet C F -> WeightedLimitSet C (terminalCopsh C) F :=
+    fun cl =>
+      (fun c _ => cl.fst c,
+       terminal_weight_fromCon_dinat C F cl)
+  (toCon,
+    (fromCon,
+      (terminal_weight_limit_left_inv C F hSetF,
+       terminal_weight_limit_right_inv C F hSetF)))
+
+/-- Contravariant Set-weight `Presheaf1 C := Copresheaf (OpCat1 C)` and weighted colimit coend! -/
+def Presheaf1 (C : Cat1) : Type 1 :=
+  Copresheaf (OpCat1 C)
+
+def weightedColimitBifunctor
+    (C : Cat1)
+    (W : Presheaf1 C)
+    (F : Copresheaf C) :
+    Bifunctor1 C :=
+  (fun (X Y : cObj C) => Prod (W.fst X) (F.fst Y),
+    (fun (X' X Y : cObj C) (f : cHom C X' X) (pair : Prod (W.fst X) (F.fst Y)) => (W.snd.fst X X' f pair.fst, pair.snd),
+     fun (X Y Y' : cObj C) (f : cHom C Y Y') (pair : Prod (W.fst X) (F.fst Y)) => (pair.fst, F.snd.fst Y Y' f pair.snd)))
+
+/-- **Set-Valued Weighted Colimit as a Coend (`WeightedColimitSet C W F := ∫^c W(c) × F(c)`, `0` axioms)**,
+    promoting `WEIGHTED-COLIMIT-SPECIALIZATIONS`! -/
+@[kerodon "0215", mathlib "CategoryTheory.Limits.Shapes.End", vol0 "chapter-17", tag "EN_CT_D1_05" "Weighted Colimit Realized as a Coend"]
+def WeightedColimitSet (C : Cat1) (W : Presheaf1 C) (F : Copresheaf C) : Type :=
+  CoendSet C (weightedColimitBifunctor C W F)
+
+def terminalPsh1 (C : Cat1) : Presheaf1 C :=
+  terminalCopsh (OpCat1 C)
+
+theorem terminal_weight_cw_left_inv
+    (C : Cat1)
+    (F : Copresheaf C)
+    (Z : Type)
+    (hSetZ : IsSetGrpd Z)
+    (cw : Cowedge1 C (weightedColimitBifunctor C (terminalPsh1 C) F) Z) :
+    ((fun (c : cObj C) (pair : Prod Unit (F.fst c)) => cw.fst c ((), pair.snd),
+      fun (c c' : cObj C) (f : cHom C c c') (pair : Prod Unit (F.fst c)) =>
+        cw.snd c c' f ((), pair.snd)) :
+        Cowedge1 C (weightedColimitBifunctor C (terminalPsh1 C) F) Z) = cw := by
+  apply sigma_prop_ext
+  · intro leg p1 p2
+    ext c c' f pair
+    exact hSetZ (leg c' ((), F.snd.fst c c' f pair.snd)) (leg c ((), pair.snd))
+      (p1 c c' f pair) (p2 c c' f pair)
+  · ext c pair
+    rfl
+
+theorem terminal_weight_cw_right_inv
+    (C : Cat1)
+    (F : Copresheaf C)
+    (Z : Type)
+    (hSetZ : IsSetGrpd Z)
+    (cc : Cocone1 C F Z) :
+    ((fun (c : cObj C) (x : F.fst c) => cc.fst c x,
+      fun (c c' : cObj C) (f : cHom C c c') (x : F.fst c) => cc.snd c c' f x) :
+        Cocone1 C F Z) = cc := by
+  apply sigma_prop_ext
+  · intro leg p1 p2
+    ext c c' f x
+    exact hSetZ (leg c' (F.snd.fst c c' f x)) (leg c x) (p1 c c' f x) (p2 c c' f x)
+  · rfl
+
+/-- **Conical Colimit Specialization at Terminal Weight (`terminal_weight_colimit_equiv_cocone`, `0` axioms)**:
+    `(∫^{c : C} 1 × F(c) -> Z) ≃ Cocone1 C F Z`! -/
+@[vol0 "chapter-17"]
+def terminal_weight_colimit_equiv_cocone
+    (C : Cat1)
+    (F : Copresheaf C)
+    (Z : Type)
+    (hSetZ : IsSetGrpd Z) :
+    (WeightedColimitSet C (terminalPsh1 C) F -> Z) ≃ Cocone1 C F Z :=
+  let B := weightedColimitBifunctor C (terminalPsh1 C) F
+  let cwEqv : Cowedge1 C B Z ≃ Cocone1 C F Z :=
+    (fun cw =>
+      (fun c x => cw.fst c ((), x),
+       fun c c' f x => cw.snd c c' f ((), x)),
+      (fun cc =>
+        (fun (c : cObj C) (pair : Prod Unit (F.fst c)) => cc.fst c pair.snd,
+         fun (c c' : cObj C) (f : cHom C c c') (pair : Prod Unit (F.fst c)) => cc.snd c c' f pair.snd),
+        (terminal_weight_cw_left_inv C F Z hSetZ,
+         terminal_weight_cw_right_inv C F Z hSetZ)))
+  calc
+    (WeightedColimitSet C (terminalPsh1 C) F -> Z) ≃ Cowedge1 C B Z :=
+      coend_universal_equiv C B Z hSetZ
+    _ ≃ Cocone1 C F Z := cwEqv
+
+/-- Representable presheaf `yoPsh1 C X0 : c ↦ Hom_C(c, X0)` (`companion` weight). -/
+def yoPsh1 (C : Cat1) (X0 : cObj C) : Presheaf1 C :=
+  (fun (c : cObj C) => cHom C c X0,
+    (fun (c c' : cObj C) (f : cHom C c' c) (u : cHom C c X0) => cComp C c' c X0 u f,
+      (fun (c : cObj C) (u : cHom C c X0) => cIdRight C c X0 u,
+       fun (c1 c2 c3 : cObj C) (g : cHom C c3 c2) (f : cHom C c2 c1) (u : cHom C c1 X0) =>
+         cAssoc C c3 c2 c1 X0 u f g)))
+
+theorem coYoneda_cw_left_inv
+    (C : Cat1)
+    (X0 : cObj C)
+    (F : Copresheaf C)
+    (Z : Type)
+    (hSetZ : IsSetGrpd Z)
+    (cw : Cowedge1 C (weightedColimitBifunctor C (yoPsh1 C X0) F) Z) :
+    ((fun (c : cObj C) (pair : Prod (cHom C c X0) (F.fst c)) =>
+        cw.fst X0 (cId C X0, F.snd.fst c X0 pair.fst pair.snd),
+      fun (c c' : cObj C) (f : cHom C c c') (pair : Prod (cHom C c' X0) (F.fst c)) =>
+        congrArg (fun (x0 : F.fst X0) => cw.fst X0 (cId C X0, x0))
+          (Eq.symm (F.snd.snd.snd c c' X0 pair.fst f pair.snd))) :
+        Cowedge1 C (weightedColimitBifunctor C (yoPsh1 C X0) F) Z) = cw := by
+  apply sigma_prop_ext
+  · intro leg p1 p2
+    ext c c' f pair
+    exact hSetZ
+      (leg c' (bfActRight C (weightedColimitBifunctor C (yoPsh1 C X0) F) c' c c' f pair))
+      (leg c (bfActLeft C (weightedColimitBifunctor C (yoPsh1 C X0) F) c c' c f pair))
+      (p1 c c' f pair) (p2 c c' f pair)
+  · ext c pair
+    calc
+      cw.fst X0 (cId C X0, F.snd.fst c X0 pair.fst pair.snd)
+        = cw.fst c (cComp C c X0 X0 (cId C X0) pair.fst, pair.snd) :=
+          cw.snd c X0 pair.fst (cId C X0, pair.snd)
+      _ = cw.fst c (pair.fst, pair.snd) :=
+          congrArg (fun (u : cHom C c X0) => cw.fst c (u, pair.snd)) (cIdLeft C c X0 pair.fst)
+      _ = cw.fst c pair := rfl
+
+theorem coYoneda_cw_right_inv
+    (C : Cat1)
+    (X0 : cObj C)
+    (F : Copresheaf C)
+    (Z : Type)
+    (k : F.fst X0 -> Z) :
+    (fun (x0 : F.fst X0) => k (F.snd.fst X0 X0 (cId C X0) x0)) = k := by
+  ext x0
+  exact congrArg k (F.snd.snd.fst X0 x0)
+
+/-- **Co-Yoneda / Ninja Yoneda Reduction (`coYoneda_representable_colimit_equiv`, `0` axioms)**:
+    `(∫^{c : C} Hom_C(c, X0) × F(c) -> Z) ≃ (F(X0) -> Z)`! -/
+@[cisinski "9.5", stacks "001P", mathlib "CategoryTheory.Yoneda", vol0 "chapter-13", vol0 "chapter-17", tag "EN_CT_D1_06" "Co-Yoneda Representable Weighted Colimit Reduction"]
+def coYoneda_representable_colimit_equiv
+    (C : Cat1)
+    (X0 : cObj C)
+    (F : Copresheaf C)
+    (Z : Type)
+    (hSetZ : IsSetGrpd Z) :
+    (WeightedColimitSet C (yoPsh1 C X0) F -> Z) ≃ (F.fst X0 -> Z) :=
+  let B := weightedColimitBifunctor C (yoPsh1 C X0) F
+  let cwToFn : Cowedge1 C B Z -> (F.fst X0 -> Z) :=
+    fun cw x0 => cw.fst X0 (cId C X0, x0)
+  let fnToCw : (F.fst X0 -> Z) -> Cowedge1 C B Z :=
+    fun k =>
+      (fun (c : cObj C) (pair : Prod (cHom C c X0) (F.fst c)) => k (F.snd.fst c X0 pair.fst pair.snd),
+       fun (c c' : cObj C) (f : cHom C c c') (pair : Prod (cHom C c' X0) (F.fst c)) =>
+        congrArg k
+          (Eq.symm (F.snd.snd.snd c c' X0 pair.fst f pair.snd)))
+  let cwEqv : Cowedge1 C B Z ≃ (F.fst X0 -> Z) :=
+    (cwToFn,
+      (fnToCw,
+        (coYoneda_cw_left_inv C X0 F Z hSetZ,
+         coYoneda_cw_right_inv C X0 F Z)))
+  calc
+    (WeightedColimitSet C (yoPsh1 C X0) F -> Z) ≃ Cowedge1 C B Z :=
+      coend_universal_equiv C B Z hSetZ
+    _ ≃ (F.fst X0 -> Z) := cwEqv
+
+-- ============================================================================
+-- 4. Mandatory Negative & Non-Collapse Controls (`NC-16a` Part 1b)
+-- ============================================================================
+
+/-- One-object endomorphism monoid category `EndoBoolCat1` (`Obj = Unit`, `Hom = Bool -> Bool`). -/
+def EndoBoolCat1 : Cat1 :=
+  (Unit,
+    (fun (_ _ : Unit) => Bool -> Bool,
+      (fun (_ : Unit) => fun (b : Bool) => b,
+        (fun (_ _ _ : Unit) (g f : Bool -> Bool) => fun (b : Bool) => g (f b),
+          (fun (_ _ : Unit) (_ : Bool -> Bool) => rfl,
+            (fun (_ _ : Unit) (_ : Bool -> Bool) => rfl,
+              fun (_ _ _ _ : Unit) (_ _ _ : Bool -> Bool) => rfl))))))
+
+def boolNotEndo (b : Bool) : Bool :=
+  match b with
+  | false => true
+  | true => false
+
+def constTrueEndo (_ : Bool) : Bool := true
+
+theorem endoBoolCat_hom_isSet (_ _ : Unit) : IsSetGrpd (Bool -> Bool) :=
+  fun f g p q =>
+    let e := Spectra.__funextEquiv Bool Bool f g
+    equiv_to_inj
+      (f = g)
+      (forall (b : Bool), f b = g b)
+      e
+      p
+      q
+      (pi_isProp Bool (fun b => f b = g b) (fun b => bool_eq_isSet (f b) (g b)) (e.fst p) (e.fst q))
+
+/-- **`NC-16a` (Part 1b.1 — Non-Idempotent Involution Refutation)**:
+    Bool negation `boolNotEndo : Bool -> Bool` satisfies `¬ ∘ ¬ = id`, NOT `¬ ∘ ¬ = ¬`! -/
+@[stacks "09SF", vol0 "chapter-14", tag "EN_NC16A_NON_IDEMPOTENT" "NC-16a Bool Negation Refutes Idempotence"]
+theorem endoBool_boolNot_not_idempotent :
+    IsIdempotent1 EndoBoolCat1 () boolNotEndo -> Empty := by
+  intro hIdem
+  have hAtFalse : true = false :=
+    calc
+      true = boolNotEndo false := rfl
+      _ = (fun (b : Bool) => boolNotEndo (boolNotEndo b)) false :=
+        Eq.symm (congrArg (fun (k : Bool -> Bool) => k false) hIdem)
+      _ = false := rfl
+  contradiction
+
+/-- `constTrueEndo` IS a genuine idempotent in `EndoBoolCat1` (`constTrue ∘ constTrue = constTrue`). -/
+theorem endoBool_constTrue_is_idempotent :
+    IsIdempotent1 EndoBoolCat1 () constTrueEndo :=
+  rfl
+
+theorem bool_false_ne_true : (false = true) -> Empty := by
+  intro h
+  contradiction
+
+/-- **`NC-16a` (Part 1b.2 — Unsplit Idempotent Before Karoubi Completion)**:
+    In the 1-object category `EndoBoolCat1` (`Obj = {Bool}`), the rank-1 projector `constTrueEndo`
+    admits **NO splitting** (`Splitting1 EndoBoolCat1 () constTrueEndo -> Empty`), whereas in
+    `KaroubiCat1 EndoBoolCat1` it splits canonically (`karoubi_endoBool_constTrue_splits`)! -/
+@[cisinski "13.4", stacks "09SF", vol0 "chapter-14", tag "EN_NC16A_UNSPLIT_IDEM" "NC-16a Unsplit Idempotent in EndoBoolCat1 vs Karoubi Splitting"]
+theorem endoBool_constTrue_no_splitting :
+    Splitting1 EndoBoolCat1 () constTrueEndo -> Empty :=
+  fun sp =>
+    let s : Bool -> Bool := sp.snd.fst.fst
+    let r : Bool -> Bool := sp.snd.fst.snd.fst
+    let hRS : (fun (b : Bool) => r (s b)) = (fun (b : Bool) => b) := sp.snd.fst.snd.snd
+    let hSR : (fun (b : Bool) => s (r b)) = constTrueEndo := sp.snd.snd
+    let hsFalse : s false = true :=
+      calc
+        s false = s (r (s false)) :=
+          congrArg s (Eq.symm (congrArg (fun (k : Bool -> Bool) => k false) hRS))
+        _ = constTrueEndo (s false) :=
+          congrArg (fun (k : Bool -> Bool) => k (s false)) hSR
+        _ = true := rfl
+    let hsTrue : s true = true :=
+      calc
+        s true = s (r (s true)) :=
+          congrArg s (Eq.symm (congrArg (fun (k : Bool -> Bool) => k true) hRS))
+        _ = constTrueEndo (s true) :=
+          congrArg (fun (k : Bool -> Bool) => k (s true)) hSR
+        _ = true := rfl
+    let hFalseEqTrue : false = true :=
+      calc
+        false = r (s false) :=
+          Eq.symm (congrArg (fun (k : Bool -> Bool) => k false) hRS)
+        _ = r true := congrArg r hsFalse
+        _ = r (s true) := congrArg r (Eq.symm hsTrue)
+        _ = true := congrArg (fun (k : Bool -> Bool) => k true) hRS
+    bool_false_ne_true hFalseEqTrue
+
+/-- In contrast, `constTrueEndo` DOES split in `KaroubiCat1 EndoBoolCat1` (`0` axioms)! -/
+def karoubi_endoBool_constTrue_splits :
+    Splitting1
+      (KaroubiCat1 EndoBoolCat1 endoBoolCat_hom_isSet)
+      (karoubiInclObj EndoBoolCat1 ())
+      (constTrueEndo, (rfl, rfl)) :=
+  karoubi_canonical_splitting EndoBoolCat1 endoBoolCat_hom_isSet () constTrueEndo rfl
+
+end CategoryTheory
+

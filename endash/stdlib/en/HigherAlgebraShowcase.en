@@ -1,0 +1,76 @@
+-- Flagship Showcase 10: Core Higher Algebra Feasibility Trilogy (`HoTT.Spectra`, `Cat.StableExt`,
+-- & `Cat.SpectralSeq`) — Generalized Cohomology `E^n(T)`, Synthetic Stable `Ext^n_C(X, Y)` &
+-- `AbGroup` Enrichment, Massey Exact Couples, and LCF-Certified `Ext` & UCSS/AHSS Spectral Sequences!
+
+import Cat.SpectralSeq
+
+namespace Showcase.HigherAlgebra
+
+/-- 1. LCF-Certified Bockstein `Ext^1_Z(Z/2Z, Z) ≅ Z/2Z` (`dIn = [[2]]`, `dOut = []`, `D_H = [[2]]`)
+    synthesized and kernel-verified with `0` axioms via `by cas_ext`! -/
+@[book "Ch30.BocksteinExt", ha "1.1.2.14", tag "EN_HA01" "Certified Bockstein Ext^1_Z(Z/2Z, Z)"]
+theorem ext1_z2_z_cert :
+    IntRing.CohomologyCert 0 1 1 1
+      []
+      [[IntRing.two]]
+      []
+      [[IntRing.two]] := by
+  cas_ext
+
+/-- 2. LCF-Certified Koszul `Ext^1_{F_2[x]}(F_2, F_2) ≅ F_2` (`d^* = [[0]] : F_2 -> F_2`, `D_H = [[false]]` rank 0 => Betti 1)! -/
+@[ha "1.2.1", tag "EN_HA02" "Certified Koszul Ext^1 over F_2[x]"]
+theorem ext1_koszul_f2x_cert :
+    F2Field.CohomologyCert 0 1 1 1
+      []
+      [[F2Field.zero]]
+      []
+      [[F2Field.zero]] := by
+  cas_ext
+
+/-- 3. LCF-Certified UCSS / AHSS `E_2^{2,0}(RP^2; Z) ≅ Z/2Z` Torsion Shift (`d_1 = [[2]] : Z -> Z`)
+    synthesized and verified inside the trusted `endash` kernel via `by cas_spectral_seq` (`0` axioms)! -/
+@[ha "7.2.1", tag "EN_HA03" "Certified AHSS E_2^{2,0}(RP^2; Z) Torsion"]
+theorem ahss_rp2_h2_torsion_cert :
+    IntRing.CohomologyCert 0 1 1 1
+      []
+      [[IntRing.two]]
+      []
+      [[IntRing.two]] := by
+  cas_spectral_seq
+
+/-- 4. LCF-Certified AHSS `H^1(RP^2; Z) = 0` (`dIn = [[0]]`, `dOut = [[2]]` injective => `zCols = 0`!) -/
+theorem ahss_rp2_h1_vanishes_cert :
+    IntRing.CohomologyCert 1 1 1 0
+      [[IntRing.two]]
+      [[IntRing.zero]]
+      [[IntRing.two]]
+      [] := by
+  cas_spectral_seq
+
+/-- 5. LCF-Certified AHSS `H^1(T^2; Z) ≅ Z^2` (`dIn = [[0], [0]]`, `dOut = [[0, 0]]`, `zCols = 2`, `D_H = 0_{2×1}` Betti 2!) -/
+theorem ahss_torus_h1_rank2_cert :
+    IntRing.CohomologyCert 1 2 1 2
+      [[IntRing.zero, IntRing.zero]]
+      [[IntRing.zero], [IntRing.zero]]
+      [[IntRing.zero, IntRing.zero]]
+      [[IntRing.zero], [IntRing.zero]] := by
+  cas_spectral_seq
+
+#check @Spectra.cohomology_equiv_pi_neg_map_spectrum
+#check @Spectra.h1_circle_equiv_int
+#check @Spectra.susp_circle_not_isGroupoid
+#check @StableExt.ext_equiv_pi_neg_map_spectrum
+#check @StableExt.homAbGroup
+#check @StableExt.pointed_grpd_not_stable
+#check @SpectralSeq.exact_couple_diff_sq_zero
+#check @SpectralSeq.koszul_f2xy_ext2_cert
+#check @SpectralSeq.ahss_ku_rp2_torsion_cert
+#print axioms ext1_z2_z_cert
+#print axioms ext1_koszul_f2x_cert
+#print axioms ahss_rp2_h2_torsion_cert
+#print axioms ahss_rp2_h1_vanishes_cert
+#print axioms ahss_torus_h1_rank2_cert
+#tags "EN_HA01"
+#tags StableExt
+
+end Showcase.HigherAlgebra

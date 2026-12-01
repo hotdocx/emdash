@@ -1,0 +1,3 @@
+# Preserve exact .en byte SHA-256 pins and generated HTML/snapshot artifacts under git diff --check
+stdlib/en/**/*.en -whitespace
+prebuilt/** -whitespace

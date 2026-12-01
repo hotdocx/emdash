@@ -1,0 +1,3134 @@
+/-
+  Phase Z2 (Tranche R2 of RH-REVIEW-GPT-GEMINI-JOINT-RESPONSE-6.md — Volume II Chapter 22 Core):
+  Choice-Free Constructive Port of Sernau's 2026 `RootLemma.lean` (`lsernau/grh-lean` at `72fead10`):
+    1. Finite-Residue Local-Ring `stepanov_count` (`RootLemma.lean:61-80`):
+       - `commRingHom1_maps_unit` & `commRingHom1_maps_pairwiseUnitDiff`,
+       - `FiniteResidueLiftData1` & `localRing_pairwiseUnitDiff_of_distinct_residues`
+         (eliminating classical `surjInv residue_surjective`),
+       - `TaylorPowDividesAt` & `stepanov_count` (`E * |k_W| <= deg Phi`),
+       - Sharp `NC-24a` (Part 2) boundary `W = Z/4Z, R = F_2, iota = mod 2, Phi = X^2(X-1)^2, E = 2 => 4 <= 4`
+         plus pointwise-only `Phi = X(X-1)` and non-residue-distinct `[0, 2]` failure certificates.
+    2. Choice-Free `ExactRat1` Ceiling `ratNatCeil` (`⌈t⌉_+`), `IsRatFiltration1`, `adicFiltration`,
+       Finite-Support Multivariate Polynomials `MvPoly1`, & Polynomial `gaussFiltration` (`RootLemma.lean:84-140`):
+       - Exact Galois connection `ratNatCeil_le_iff` (`ratNatCeil t <= k <-> t <=_Q k`),
+       - `adicFiltration_isRatFiltration` & `mem_adicFiltration_of_nonpos`,
+       - Coefficient-level polynomial `gaussFiltration` (explicitly distinct from Endash's finite-group
+         Fourier–Gauss operator `gaussOp`), proving `monomial_mem_gaussFiltration` & `const_mem_gaussFiltration`.
+    3. Quotient Auxiliary Form `Phi in (R / (w^(l+1)))[X]`, `weight_zeroOrder_mul_card_le` (`:880`),
+       `defect_nonpos_of_extreme_term` (`:942`), `weight_sub_defectWeight_div_three` (`:978`),
+       Choice-Free `minCandidateOnLow`, & `mem_gaussFiltration_sub_defect_div_three` (`:991`):
+       - Eliminates `Set.exists_min_image` and Excluded Middle via decidable `rat_le_or_lt` minimization
+         and `DecidableAdicPowDvd1` over finite candidate lists,
+       - Proves `NC-24a` (Part 2) failure `defect_nonpos_fails_outside_half_one_window` when variable
+         weight increments leave `[1/2, 1]`.
+  (`stdlib/en/AlgebraicGeometry/SernauRootLemma.en`, `0` Axioms, `0` `Classical.choice`, `0` `LEM`, `0 LOC` TCB Delta).
+-/
+
+import HigherAlgebra.CauchyRealComplexEta
+import AlgebraicGeometry.GenuineLteValMultGaussGrowth
+import AlgebraicGeometry.UniversalHasseStepanov
+
+namespace AlgebraicGeometry
+
+open CategoryTheory
+open HigherAlgebra
+
+def srEmptyElim {A : Type} (e : Empty) : A :=
+  absurd () (fun (_ : Unit) => e)
+
+def sr_prod_mk (A B : Type) (a : A) (b : B) : Prod A B :=
+  (a, b)
+
+def sr_sigma_mk {A : Type} (B : A -> Type) (fst : A) (snd : B fst) : Sigma (a : A), B a :=
+  (fst, snd)
+
+-- ============================================================================
+-- 1. Choice-Free Finite-Residue Local-Ring `stepanov_count` (`RootLemma.lean:61-80`)
+--    & `NC-24a` (Part 2) Sharp Boundary / Failure Controls
+-- ============================================================================
+
+theorem commRingHom1_map_neg
+    (W R : CommRing1)
+    (iota : CommRingHom1 W R)
+    (x : crCar W) :
+    iota.fst (crNeg W x) = crNeg R (iota.fst x) := by
+  have hSumZero : crAdd R (iota.fst (crNeg W x)) (iota.fst x) = crZero R :=
+    calc
+      crAdd R (iota.fst (crNeg W x)) (iota.fst x)
+        = iota.fst (crAdd W (crNeg W x) x) := Eq.symm (iota.snd.snd.fst (crNeg W x) x)
+      _ = iota.fst (crZero W) := congrArg iota.fst (AssocRing1.addLeftNeg (crRing W) x)
+      _ = crZero R := commRingHom1_map_zero W R iota
+  exact
+    calc
+      iota.fst (crNeg W x)
+        = crAdd R (iota.fst (crNeg W x)) (crZero R) :=
+          Eq.symm (AssocRing1.addZero (crRing R) (iota.fst (crNeg W x)))
+      _ = crAdd R (iota.fst (crNeg W x)) (crAdd R (iota.fst x) (crNeg R (iota.fst x))) :=
+          congrArg (crAdd R (iota.fst (crNeg W x)))
+            (Eq.symm (n3_ring_add_right_neg R (iota.fst x)))
+      _ = crAdd R (crAdd R (iota.fst (crNeg W x)) (iota.fst x)) (crNeg R (iota.fst x)) :=
+          Eq.symm (AssocRing1.addAssoc (crRing R) (iota.fst (crNeg W x)) (iota.fst x) (crNeg R (iota.fst x)))
+      _ = crAdd R (crZero R) (crNeg R (iota.fst x)) :=
+          congrArg (fun (z : crCar R) => crAdd R z (crNeg R (iota.fst x))) hSumZero
+      _ = crNeg R (iota.fst x) :=
+          AssocRing1.zeroAdd (crRing R) (crNeg R (iota.fst x))
+
+theorem commRingHom1_map_sub
+    (W R : CommRing1)
+    (iota : CommRingHom1 W R)
+    (x y : crCar W) :
+    iota.fst (crAdd W x (crNeg W y)) = crAdd R (iota.fst x) (crNeg R (iota.fst y)) :=
+  calc
+    iota.fst (crAdd W x (crNeg W y))
+      = crAdd R (iota.fst x) (iota.fst (crNeg W y)) := iota.snd.snd.fst x (crNeg W y)
+    _ = crAdd R (iota.fst x) (crNeg R (iota.fst y)) :=
+        congrArg (crAdd R (iota.fst x)) (commRingHom1_map_neg W R iota y)
+
+/-- Ring homomorphisms preserve multiplicative units (`IsUnit.map` in `RootLemma.lean:73`). -/
+theorem commRingHom1_maps_unit
+    (W R : CommRing1)
+    (iota : CommRingHom1 W R)
+    (u : crCar W)
+    (hu : IsUnitElem1 W u) :
+    IsUnitElem1 R (iota.fst u) :=
+  sr_sigma_mk
+    (fun (inv : crCar R) => crMul R inv (iota.fst u) = crOne R)
+    (iota.fst hu.fst)
+    (calc
+      crMul R (iota.fst hu.fst) (iota.fst u)
+        = iota.fst (crMul W hu.fst u) := Eq.symm (iota.snd.snd.snd hu.fst u)
+      _ = iota.fst (crOne W) := congrArg iota.fst hu.snd
+      _ = crOne R := iota.snd.fst)
+
+def mapRingHomList (W R : CommRing1) (iota : CommRingHom1 W R) (xs : List (crCar W)) :
+    List (crCar R) :=
+  match xs with
+  | [] => []
+  | x :: rest => iota.fst x :: mapRingHomList W R iota rest
+
+theorem locusCount_mapRingHomList
+    (W R : CommRing1)
+    (iota : CommRingHom1 W R)
+    (xs : List (crCar W)) :
+    locusCount (crCar R) (mapRingHomList W R iota xs) = locusCount (crCar W) xs := by
+  induction xs with
+  | nil => rfl
+  | cons _ rest ih => exact congrArg Nat.succ ih
+
+theorem commRingHom1_maps_allUnitDiffFrom
+    (W R : CommRing1)
+    (iota : CommRingHom1 W R)
+    (a : crCar W)
+    (bs : List (crCar W)) :
+    AllUnitDiffFrom W a bs ->
+      AllUnitDiffFrom R (iota.fst a) (mapRingHomList W R iota bs) := by
+  induction bs with
+  | nil =>
+    intro _
+    exact ()
+  | cons b rest ih =>
+    intro hAll
+    have hSubUnit : IsUnitElem1 R (crAdd R (iota.fst b) (crNeg R (iota.fst a))) :=
+      Eq.rec (crCar R)
+        (iota.fst (crAdd W b (crNeg W a)))
+        (fun (z : crCar R) (_ : iota.fst (crAdd W b (crNeg W a)) = z) => IsUnitElem1 R z)
+        (commRingHom1_maps_unit W R iota (crAdd W b (crNeg W a)) hAll.fst)
+        (crAdd R (iota.fst b) (crNeg R (iota.fst a)))
+        (commRingHom1_map_sub W R iota b a)
+    exact
+      sr_prod_mk
+        (IsUnitElem1 R (crAdd R (iota.fst b) (crNeg R (iota.fst a))))
+        (AllUnitDiffFrom R (iota.fst a) (mapRingHomList W R iota rest))
+        hSubUnit
+        (ih hAll.snd)
+
+/-- Ring homomorphisms transport pairwise unit-difference root lists (`RootLemma.lean:71-73`). -/
+theorem commRingHom1_maps_pairwiseUnitDiff
+    (W R : CommRing1)
+    (iota : CommRingHom1 W R)
+    (reps : List (crCar W)) :
+    PairwiseUnitDiff W reps ->
+      PairwiseUnitDiff R (mapRingHomList W R iota reps) := by
+  induction reps with
+  | nil =>
+    intro _
+    exact ()
+  | cons a rest ih =>
+    intro hPair
+    exact
+      sr_prod_mk
+        (AllUnitDiffFrom R (iota.fst a) (mapRingHomList W R iota rest))
+        (PairwiseUnitDiff R (mapRingHomList W R iota rest))
+        (commRingHom1_maps_allUnitDiffFrom W R iota a rest hPair.fst)
+        (ih hPair.snd)
+
+/-- Constructive finite residue-field lift data for a local ring `W` (`0` `Classical.choice`):
+    replaces non-constructive `surjInv residue_surjective` (`RootLemma.lean:70`) with an explicit
+    representative list `reps : List (crCar W)` of cardinality `resCard` whose pairwise differences
+    lie in `W^×`! -/
+structure FiniteResidueLiftData1 (W : CommRing1) where
+  resCard : Nat
+  reps : List (crCar W)
+  repsCardEq : locusCount (crCar W) reps = resCard
+  repsPairwiseUnitDiff : PairwiseUnitDiff W reps
+
+theorem localRing_allUnitDiffFrom_of_distinct_residues
+    (W K : CommRing1)
+    (resProj : CommRingHom1 W K)
+    (hLocalUnit : forall (u : crCar W), (resProj.fst u = crZero K -> Empty) -> IsUnitElem1 W u)
+    (a : crCar W)
+    (bs : List (crCar W)) :
+    AllNeFrom (resProj.fst a) (mapRingHomList W K resProj bs) ->
+      AllUnitDiffFrom W a bs := by
+  induction bs with
+  | nil =>
+    intro _
+    exact ()
+  | cons b rest ih =>
+    intro hNe
+    have hDiffUnit : IsUnitElem1 W (crAdd W b (crNeg W a)) :=
+      hLocalUnit (crAdd W b (crNeg W a))
+        (fun (hKer : resProj.fst (crAdd W b (crNeg W a)) = crZero K) =>
+          hNe.fst
+            (field_sub_eq_zero_imp_eq K (resProj.fst a) (resProj.fst b)
+              (calc
+                crAdd K (resProj.fst b) (crNeg K (resProj.fst a))
+                  = resProj.fst (crAdd W b (crNeg W a)) :=
+                    Eq.symm (commRingHom1_map_sub W K resProj b a)
+                _ = crZero K := hKer)))
+    exact
+      sr_prod_mk
+        (IsUnitElem1 W (crAdd W b (crNeg W a)))
+        (AllUnitDiffFrom W a rest)
+        hDiffUnit
+        (ih hNe.snd)
+
+/-- **Constructive Local-Ring Residue Lift Criterion (`localRing_pairwiseUnitDiff_of_distinct_residues`,
+    `RootLemma.lean:71-73`, `0` axioms, `0` `Classical.choice`!)**:
+    If `resProj : W -> K` satisfies the local-ring maximal-ideal law `resProj(u) ≠ 0 => u ∈ W^×`,
+    any representative list `reps` with pairwise distinct images in `K` automatically has
+    `PairwiseUnitDiff W reps`! -/
+theorem localRing_pairwiseUnitDiff_of_distinct_residues
+    (W K : CommRing1)
+    (resProj : CommRingHom1 W K)
+    (hLocalUnit : forall (u : crCar W), (resProj.fst u = crZero K -> Empty) -> IsUnitElem1 W u)
+    (reps : List (crCar W)) :
+    PairwiseDistinct (mapRingHomList W K resProj reps) ->
+      PairwiseUnitDiff W reps := by
+  induction reps with
+  | nil =>
+    intro _
+    exact ()
+  | cons a rest ih =>
+    intro hDist
+    exact
+      sr_prod_mk
+        (AllUnitDiffFrom W a rest)
+        (PairwiseUnitDiff W rest)
+        (localRing_allUnitDiffFrom_of_distinct_residues W K resProj hLocalUnit a rest hDist.fst)
+        (ih hDist.snd)
+
+/-- Characteristic-free Taylor power divisibility `X^E ∣ Φ(X + a)` (`RootLemma.lean:62`):
+    all Hasse-Schmidt Taylor coefficients `(D^(k) Φ)(a)` for `0 <= k < E` vanish in `R`. -/
+def TaylorPowDividesAt (R : CommRing1) (Phi : Poly1 R) (a : crCar R) (E : Nat) : Type :=
+  HasseDerivZeroBelow R Phi a E
+
+theorem hasseVanishesOnAll_of_taylorPowDivides_on_W
+    (W R : CommRing1)
+    (iota : CommRingHom1 W R)
+    (Phi : Poly1 R)
+    (E : Nat)
+    (hZero : forall (w : crCar W), TaylorPowDividesAt R Phi (iota.fst w) E)
+    (reps : List (crCar W)) :
+    HasseVanishesOnAll R Phi E (mapRingHomList W R iota reps) := by
+  induction reps with
+  | nil => exact ()
+  | cons w rest ih =>
+    exact
+      sr_prod_mk
+        (HasseVanishesBelow R Phi (iota.fst w) E)
+        (HasseVanishesOnAll R Phi E (mapRingHomList W R iota rest))
+        (derivZeroBelow_imp_hasseVanishesBelow R (iota.fst w) Phi E (hZero w))
+        ih
+
+/-- **Choice-Free Local-Ring `stepanov_count` (`RootLemma.lean:61-80`, `0` axioms, `0` `Classical.choice`!)**:
+    Let `W` carry finite residue-field lift data `liftW` of cardinality `q = resCard`, `ι : W -> R`
+    be a commutative ring homomorphism, and `Φ ∈ R[X]` be a nonzero polynomial of degree `<= degPhi`.
+    If `X^E ∣ Φ(X + ι(w))` (`TaylorPowDividesAt R Phi (iota.fst w) E`) for all `w ∈ W`, then:
+      `E * |k_W| <= degPhi`! -/
+@[rh "UpperBound.ElementaryDivisors.RootLemma", stacks "09CH", vol2 "chapter-22", tag "EN_AG_Z2_01" "Choice-Free Local-Ring Stepanov Multiplicity Count"]
+theorem stepanov_count
+    (W R : CommRing1)
+    (liftW : FiniteResidueLiftData1 W)
+    (iota : CommRingHom1 W R)
+    (Phi : Poly1 R)
+    (degPhi E : Nat)
+    (hDeg : PolyHasDegAtMost R Phi degPhi)
+    (hNz : PolyIsNonzero R Phi)
+    (hZero : forall (w : crCar W), TaylorPowDividesAt R Phi (iota.fst w) E) :
+    Nat.leProp (hnNatMulAux E (@FiniteResidueLiftData1.resCard W liftW)) degPhi := by
+  have hCountEq :
+      hnNatMulAux E (locusCount (crCar R) (mapRingHomList W R iota (@FiniteResidueLiftData1.reps W liftW))) =
+      hnNatMulAux E (@FiniteResidueLiftData1.resCard W liftW) :=
+    congrArg (hnNatMulAux E)
+      (calc
+        locusCount (crCar R) (mapRingHomList W R iota (@FiniteResidueLiftData1.reps W liftW))
+          = locusCount (crCar W) (@FiniteResidueLiftData1.reps W liftW) :=
+            locusCount_mapRingHomList W R iota (@FiniteResidueLiftData1.reps W liftW)
+        _ = @FiniteResidueLiftData1.resCard W liftW :=
+            @FiniteResidueLiftData1.repsCardEq W liftW)
+  exact
+    q5_natLe_rw
+      (hnNatMulAux E (locusCount (crCar R) (mapRingHomList W R iota (@FiniteResidueLiftData1.reps W liftW))))
+      (hnNatMulAux E (@FiniteResidueLiftData1.resCard W liftW))
+      degPhi
+      degPhi
+      hCountEq
+      rfl
+      (universal_hasse_distinct_roots_multiplicity_bound
+        R Phi degPhi E
+        (mapRingHomList W R iota (@FiniteResidueLiftData1.reps W liftW))
+        hDeg
+        hNz
+        (commRingHom1_maps_pairwiseUnitDiff W R iota
+          (@FiniteResidueLiftData1.reps W liftW)
+          (@FiniteResidueLiftData1.repsPairwiseUnitDiff W liftW))
+        (hasseVanishesOnAll_of_taylorPowDivides_on_W
+          W R iota Phi E hZero (@FiniteResidueLiftData1.reps W liftW)))
+
+-- Concrete `W = Z/4Z -> R = F_2` Local-Ring Residue Homomorphism & Sharp Boundary (`NC-24a` Part 2)
+
+theorem z4Mod2_add (u v : Z4Car) :
+    (z4Add u v).fst = crAdd F2CommRing1 u.fst v.fst :=
+  z4_pair_cases
+    (fun (x : Z4Car) => (z4Add x v).fst = crAdd F2CommRing1 x.fst v.fst)
+    (z4_pair_cases (fun (y : Z4Car) => (z4Add (false, false) y).fst = crAdd F2CommRing1 false y.fst) rfl rfl rfl rfl v)
+    (z4_pair_cases (fun (y : Z4Car) => (z4Add (false, true) y).fst = crAdd F2CommRing1 false y.fst) rfl rfl rfl rfl v)
+    (z4_pair_cases (fun (y : Z4Car) => (z4Add (true, false) y).fst = crAdd F2CommRing1 true y.fst) rfl rfl rfl rfl v)
+    (z4_pair_cases (fun (y : Z4Car) => (z4Add (true, true) y).fst = crAdd F2CommRing1 true y.fst) rfl rfl rfl rfl v)
+    u
+
+theorem z4Mod2_mul (u v : Z4Car) :
+    (z4Mul u v).fst = crMul F2CommRing1 u.fst v.fst :=
+  z4_pair_cases
+    (fun (x : Z4Car) => (z4Mul x v).fst = crMul F2CommRing1 x.fst v.fst)
+    (z4_pair_cases (fun (y : Z4Car) => (z4Mul (false, false) y).fst = crMul F2CommRing1 false y.fst) rfl rfl rfl rfl v)
+    (z4_pair_cases (fun (y : Z4Car) => (z4Mul (false, true) y).fst = crMul F2CommRing1 false y.fst) rfl rfl rfl rfl v)
+    (z4_pair_cases (fun (y : Z4Car) => (z4Mul (true, false) y).fst = crMul F2CommRing1 true y.fst) rfl rfl rfl rfl v)
+    (z4_pair_cases (fun (y : Z4Car) => (z4Mul (true, true) y).fst = crMul F2CommRing1 true y.fst) rfl rfl rfl rfl v)
+    u
+
+/-- Reduction modulo `2` (`Z/4Z ->> F_2`) as a verified `CommRingHom1`. -/
+def z4Mod2Hom : CommRingHom1 Z4CommRing1 F2CommRing1 :=
+  sr_sigma_mk
+    (fun (fn : Z4Car -> Bool) =>
+      Prod (fn (true, false) = true)
+        (Prod
+          (forall (x y : Z4Car), fn (z4Add x y) = crAdd F2CommRing1 (fn x) (fn y))
+          (forall (x y : Z4Car), fn (z4Mul x y) = crMul F2CommRing1 (fn x) (fn y))))
+    (fun (u : Z4Car) => u.fst)
+    (sr_prod_mk
+      (true = true)
+      (Prod
+        (forall (x y : Z4Car), (z4Add x y).fst = crAdd F2CommRing1 x.fst y.fst)
+        (forall (x y : Z4Car), (z4Mul x y).fst = crMul F2CommRing1 x.fst y.fst))
+      rfl
+      (sr_prod_mk
+        (forall (x y : Z4Car), (z4Add x y).fst = crAdd F2CommRing1 x.fst y.fst)
+        (forall (x y : Z4Car), (z4Mul x y).fst = crMul F2CommRing1 x.fst y.fst)
+        z4Mod2_add
+        z4Mod2_mul))
+
+def z4LocalUnitOfOdd
+    (u : Z4Car)
+    (hOdd : z4Mod2Hom.fst u = false -> Empty) :
+    IsUnitElem1 Z4CommRing1 u := by
+  cases u with
+  | mk u0 u1 =>
+    cases u0 with
+    | false => exact srEmptyElim (hOdd rfl)
+    | true =>
+      cases u1 with
+      | false =>
+        exact sr_sigma_mk (fun (inv : Z4Car) => z4Mul inv (true, false) = (true, false)) (true, false) rfl
+      | true =>
+        exact sr_sigma_mk (fun (inv : Z4Car) => z4Mul inv (true, true) = (true, false)) (true, true) rfl
+
+def z4ResidueReps : List Z4Car :=
+  (false, false) :: (true, false) :: []
+
+def z4ResidueLiftData : FiniteResidueLiftData1 Z4CommRing1 :=
+  @FiniteResidueLiftData1.mk Z4CommRing1
+    2
+    z4ResidueReps
+    rfl
+    (localRing_pairwiseUnitDiff_of_distinct_residues
+      Z4CommRing1
+      F2CommRing1
+      z4Mod2Hom
+      z4LocalUnitOfOdd
+      z4ResidueReps
+      ((fun (h : true = false) => CategoryTheory.bool_false_ne_true (Eq.symm h), ()), ((), ())))
+
+/-- `Φ(X) = X^2 (X - 1)^2 = X^2 + X^4 ∈ F_2[X]` of degree `4`. -/
+def f2XSqXMinus1Sq : Poly1 F2CommRing1 :=
+  false :: false :: true :: false :: true :: []
+
+theorem f2XSqXMinus1Sq_nonzero : PolyIsNonzero F2CommRing1 f2XSqXMinus1Sq :=
+  polyIsNonzero_of_coeff_ne_zero F2CommRing1 f2XSqXMinus1Sq 4
+    (fun (h : true = false) => CategoryTheory.bool_false_ne_true (Eq.symm h))
+
+theorem f2XSqXMinus1Sq_taylor2_bool (b : Bool) :
+    TaylorPowDividesAt F2CommRing1 f2XSqXMinus1Sq b 2 := by
+  cases b with
+  | false =>
+    intro k hk
+    cases k with
+    | zero => rfl
+    | succ k0 =>
+      cases k0 with
+      | zero => rfl
+      | succ k1 => exact srEmptyElim hk
+  | true =>
+    intro k hk
+    cases k with
+    | zero => rfl
+    | succ k0 =>
+      cases k0 with
+      | zero => rfl
+      | succ k1 => exact srEmptyElim hk
+
+/-- **`NC-24a` (Part 2a — Sharp Boundary Certificate for `stepanov_count` on `Z/4Z ->> F_2`)**:
+    For `W = Z/4Z` (`|k_W| = 2`), `R = F_2`, `ι = mod 2`, `Φ = X^2(X - 1)^2` (`deg = 4`), `E = 2`:
+      1. `stepanov_count` derives `2 * 2 = 4 <= 4`;
+      2. The bound `4` is sharp (`4 <= 3 -> Empty`)! -/
+@[rh "UpperBound.ElementaryDivisors.RootLemma", vol2 "chapter-22", tag "EN_NC24A_STEPANOV_SHARP_Z4_F2" "NC-24a Sharp Local-Ring Stepanov Count Boundary Z/4Z -> F_2"]
+theorem stepanov_count_sharp_boundary_z4_to_f2 :
+    Prod
+      (Nat.leProp (hnNatMulAux 2 (@FiniteResidueLiftData1.resCard Z4CommRing1 z4ResidueLiftData)) 4)
+      (Nat.leProp (hnNatMulAux 2 (@FiniteResidueLiftData1.resCard Z4CommRing1 z4ResidueLiftData)) 3 -> Empty) :=
+  sr_prod_mk
+    (Nat.leProp 4 4)
+    (Nat.leProp 4 3 -> Empty)
+    (stepanov_count
+      Z4CommRing1
+      F2CommRing1
+      z4ResidueLiftData
+      z4Mod2Hom
+      f2XSqXMinus1Sq
+      4
+      2
+      ()
+      f2XSqXMinus1Sq_nonzero
+      (fun (w : Z4Car) => f2XSqXMinus1Sq_taylor2_bool (z4Mod2Hom.fst w)))
+    (fun (hBad : Empty) => hBad)
+
+/-- `Φ_bad(X) = X(X - 1) = X + X^2 ∈ F_2[X]` of degree `2`. -/
+def f2XXMinus1 : Poly1 F2CommRing1 :=
+  false :: true :: true :: []
+
+theorem f2XXMinus1_pointwise_zero (b : Bool) : polyEval F2CommRing1 f2XXMinus1 b = false := by
+  cases b with
+  | false => rfl
+  | true => rfl
+
+/-- **`NC-24a` (Part 2b — Pointwise Vanishing Without Order-`2` Taylor Divisibility Fails)**:
+    `Φ_bad = X(X - 1) ∈ F_2[X]` vanishes at `ι(w)` for ALL `w ∈ Z/4Z` (`E = 1`), yet fails
+    `TaylorPowDividesAt ... 2` at `w = 0` (`(D^(1) Φ_bad)(0) = 1 ≠ 0`), blocking `2 * 2 = 4 <= 2`! -/
+theorem stepanov_count_fails_on_pointwise_only_f2_x_xMinus1 :
+    Prod
+      (forall (w : Z4Car), polyEval F2CommRing1 f2XXMinus1 (z4Mod2Hom.fst w) = false)
+      (Prod
+        (TaylorPowDividesAt F2CommRing1 f2XXMinus1 (z4Mod2Hom.fst (false, false)) 2 -> Empty)
+        (Nat.leProp (hnNatMulAux 2 (@FiniteResidueLiftData1.resCard Z4CommRing1 z4ResidueLiftData)) 2 -> Empty)) :=
+  sr_prod_mk
+    (forall (w : Z4Car), polyEval F2CommRing1 f2XXMinus1 (z4Mod2Hom.fst w) = false)
+    (Prod
+      (TaylorPowDividesAt F2CommRing1 f2XXMinus1 (z4Mod2Hom.fst (false, false)) 2 -> Empty)
+      (Nat.leProp 4 2 -> Empty))
+    (fun (w : Z4Car) => f2XXMinus1_pointwise_zero (z4Mod2Hom.fst w))
+    (sr_prod_mk
+      (TaylorPowDividesAt F2CommRing1 f2XXMinus1 false 2 -> Empty)
+      (Nat.leProp 4 2 -> Empty)
+      (fun (hTay2 : TaylorPowDividesAt F2CommRing1 f2XXMinus1 false 2) =>
+        CategoryTheory.bool_false_ne_true (Eq.symm (hTay2 1 ())))
+      (fun (hBad : Empty) => hBad))
+
+/-- **`NC-24a` (Part 2c — Non-Residue-Distinct Lifts `[0, 2]` in `Z/4Z` Fail Unit-Difference Condition)**:
+    `0` and `2` in `Z/4Z` collide modulo `2` (`z4Mod2Hom 0 = z4Mod2Hom 2 = 0`), fail `PairwiseUnitDiff`,
+    and allow `X^2 ∈ (Z/4Z)[X]` (`deg = 2`) to vanish to order `E = 2` on `[0, 2]` (`2 * 2 = 4 > 2`)! -/
+theorem stepanov_count_fails_for_nonresidue_lifts_z4 :
+    Prod
+      (z4Mod2Hom.fst (false, false) = z4Mod2Hom.fst (false, true))
+      (Prod
+        (PairwiseUnitDiff Z4CommRing1 z4ZeroTwoRoots -> Empty)
+        (Prod
+          (HasseVanishesOnAll Z4CommRing1 z4XSqPoly 2 z4ZeroTwoRoots)
+          (Nat.leProp (hnNatMulAux 2 (locusCount Z4Car z4ZeroTwoRoots)) 2 -> Empty))) :=
+  sr_prod_mk
+    (z4Mod2Hom.fst (false, false) = z4Mod2Hom.fst (false, true))
+    (Prod
+      (PairwiseUnitDiff Z4CommRing1 z4ZeroTwoRoots -> Empty)
+      (Prod
+        (HasseVanishesOnAll Z4CommRing1 z4XSqPoly 2 z4ZeroTwoRoots)
+        (Nat.leProp 4 2 -> Empty)))
+    rfl
+    (sr_prod_mk
+      (PairwiseUnitDiff Z4CommRing1 z4ZeroTwoRoots -> Empty)
+      (Prod
+        (HasseVanishesOnAll Z4CommRing1 z4XSqPoly 2 z4ZeroTwoRoots)
+        (Nat.leProp 4 2 -> Empty))
+      (fun (hPair : PairwiseUnitDiff Z4CommRing1 z4ZeroTwoRoots) => z4_two_not_unit hPair.fst.fst)
+      (sr_prod_mk
+        (HasseVanishesOnAll Z4CommRing1 z4XSqPoly 2 z4ZeroTwoRoots)
+        (Nat.leProp 4 2 -> Empty)
+        hasse_distinct_bound_fails_for_nonunit_diff_mod4.snd.snd.snd.snd.fst
+        (fun (hBad : Empty) => hBad)))
+
+-- ============================================================================
+-- 2. Choice-Free `ExactRat1` Ceiling `ratNatCeil` (`⌈t⌉_+`), `IsRatFiltration1`,
+--    `adicFiltration`, `MvPoly1`, & Polynomial `gaussFiltration` (`RootLemma.lean:84-140`)
+-- ============================================================================
+
+def srNatEqbZero (b : Nat) : Bool :=
+  match b with
+  | 0 => true
+  | Nat.succ _ => false
+
+def srNatEqbSucc (ih : Nat -> Bool) (b : Nat) : Bool :=
+  match b with
+  | 0 => false
+  | Nat.succ b0 => ih b0
+
+def srNatEqbFn (a : Nat) : Nat -> Bool :=
+  match a with
+  | 0 => srNatEqbZero
+  | Nat.succ a0 => srNatEqbSucc (srNatEqbFn a0)
+
+def srNatEqb (a b : Nat) : Bool :=
+  srNatEqbFn a b
+
+theorem srNatEqb_true_eq (a b : Nat) : srNatEqb a b = true -> a = b := by
+  induction a generalizing b with
+  | zero =>
+    cases b with
+    | zero =>
+      intro _
+      rfl
+    | succ _ =>
+      intro h
+      exact srEmptyElim (CategoryTheory.bool_false_ne_true h)
+  | succ a0 ih =>
+    cases b with
+    | zero =>
+      intro h
+      exact srEmptyElim (CategoryTheory.bool_false_ne_true h)
+    | succ b0 =>
+      intro h
+      exact congrArg Nat.succ (ih b0 h)
+
+theorem srNatEqb_false_succ_le (r d0 : Nat) :
+    Nat.leProp r d0 -> srNatEqb r d0 = false -> Nat.leProp (Nat.succ r) d0 := by
+  induction r generalizing d0 with
+  | zero =>
+    cases d0 with
+    | zero =>
+      intro _ hF
+      exact srEmptyElim (CategoryTheory.bool_false_ne_true (Eq.symm hF))
+    | succ _ =>
+      intro _ _
+      exact ()
+  | succ r0 ih =>
+    cases d0 with
+    | zero =>
+      intro hLe _
+      exact srEmptyElim hLe
+    | succ d1 =>
+      intro hLe hF
+      exact ih d1 hLe hF
+
+def divModBranch (q r : Nat) (hit : Bool) : Prod Nat Nat :=
+  match hit with
+  | true => (Nat.succ q, 0)
+  | false => (q, Nat.succ r)
+
+def divModSuccStep (d0 : Nat) (qr : Prod Nat Nat) : Prod Nat Nat :=
+  divModBranch qr.fst qr.snd (srNatEqb qr.snd d0)
+
+def divModSucc (d0 n : Nat) : Prod Nat Nat :=
+  match n with
+  | 0 => (0, 0)
+  | Nat.succ n0 => divModSuccStep d0 (divModSucc d0 n0)
+
+def ceilFromDivMod (qr : Prod Nat Nat) : Nat :=
+  match qr.snd with
+  | 0 => qr.fst
+  | Nat.succ _ => Nat.succ qr.fst
+
+def natCeilDivSucc (n d0 : Nat) : Nat :=
+  ceilFromDivMod (divModSucc d0 n)
+
+/-- Constructive exact rational ceiling `⌈t⌉_+ : Nat` (`RootLemma.lean:100`):
+    returns `0` when `t <=_Q 0` and the least `k : Nat` with `t <=_Q ratOfNat k`. -/
+def ratNatCeil (t : ExactRat1) : Nat :=
+  natCeilDivSucc (q2NatSub t.fst.fst t.fst.snd) t.snd
+
+theorem divModBranch_spec
+    (d0 q r n0 : Nat)
+    (hDiv : Nat.add (hnNatMulAux (Nat.succ d0) q) r = n0)
+    (hRem : Nat.leProp r d0)
+    (hit : Bool)
+    (hHit : srNatEqb r d0 = hit) :
+    Prod
+      (Nat.add (hnNatMulAux (Nat.succ d0) (divModBranch q r hit).fst) (divModBranch q r hit).snd = Nat.succ n0)
+      (Nat.leProp (divModBranch q r hit).snd d0) := by
+  cases hit with
+  | true =>
+    have hrEq : r = d0 := srNatEqb_true_eq r d0 hHit
+    exact
+      sr_prod_mk
+        (Nat.add (hnNatMulAux (Nat.succ d0) (Nat.succ q)) 0 = Nat.succ n0)
+        (Nat.leProp 0 d0)
+        (calc
+          Nat.add (Nat.add (Nat.succ d0) (hnNatMulAux (Nat.succ d0) q)) 0
+            = Nat.add (Nat.succ d0) (hnNatMulAux (Nat.succ d0) q) :=
+              Nat.add_zero (Nat.add (Nat.succ d0) (hnNatMulAux (Nat.succ d0) q))
+          _ = Nat.add (hnNatMulAux (Nat.succ d0) q) (Nat.succ d0) :=
+              Nat.add_comm (Nat.succ d0) (hnNatMulAux (Nat.succ d0) q)
+          _ = Nat.succ (Nat.add (hnNatMulAux (Nat.succ d0) q) d0) :=
+              Nat.add_succ (hnNatMulAux (Nat.succ d0) q) d0
+          _ = Nat.succ (Nat.add (hnNatMulAux (Nat.succ d0) q) r) :=
+              congrArg (fun (z : Nat) => Nat.succ (Nat.add (hnNatMulAux (Nat.succ d0) q) z)) (Eq.symm hrEq)
+          _ = Nat.succ n0 := congrArg Nat.succ hDiv)
+        ()
+  | false =>
+    exact
+      sr_prod_mk
+        (Nat.add (hnNatMulAux (Nat.succ d0) q) (Nat.succ r) = Nat.succ n0)
+        (Nat.leProp (Nat.succ r) d0)
+        (calc
+          Nat.add (hnNatMulAux (Nat.succ d0) q) (Nat.succ r)
+            = Nat.succ (Nat.add (hnNatMulAux (Nat.succ d0) q) r) :=
+              Nat.add_succ (hnNatMulAux (Nat.succ d0) q) r
+          _ = Nat.succ n0 := congrArg Nat.succ hDiv)
+        (srNatEqb_false_succ_le r d0 hRem hHit)
+
+theorem divModSucc_spec (d0 n : Nat) :
+    Prod
+      (Nat.add (hnNatMulAux (Nat.succ d0) (divModSucc d0 n).fst) (divModSucc d0 n).snd = n)
+      (Nat.leProp (divModSucc d0 n).snd d0) := by
+  induction n with
+  | zero =>
+    exact sr_prod_mk (Nat.add 0 0 = 0) (Nat.leProp 0 d0) rfl ()
+  | succ n0 ih =>
+    exact
+      divModBranch_spec d0 (divModSucc d0 n0).fst (divModSucc d0 n0).snd n0
+        ih.fst ih.snd (srNatEqb (divModSucc d0 n0).snd d0) rfl
+
+theorem natCeilDivSucc_le_iff_core
+    (d0 k q r n : Nat)
+    (hDiv : Nat.add (hnNatMulAux (Nat.succ d0) q) r = n)
+    (hRem : Nat.leProp r d0) :
+    Prod
+      (Nat.leProp (ceilFromDivMod (q, r)) k -> Nat.leProp n (hnNatMulAux (Nat.succ d0) k))
+      (Nat.leProp n (hnNatMulAux (Nat.succ d0) k) -> Nat.leProp (ceilFromDivMod (q, r)) k) := by
+  cases r with
+  | zero =>
+    have hnEq : hnNatMulAux (Nat.succ d0) q = n :=
+      calc
+        hnNatMulAux (Nat.succ d0) q
+          = Nat.add (hnNatMulAux (Nat.succ d0) q) 0 := Eq.symm (Nat.add_zero (hnNatMulAux (Nat.succ d0) q))
+        _ = n := hDiv
+    exact
+      sr_prod_mk
+        (Nat.leProp q k -> Nat.leProp n (hnNatMulAux (Nat.succ d0) k))
+        (Nat.leProp n (hnNatMulAux (Nat.succ d0) k) -> Nat.leProp q k)
+        (fun (hqk : Nat.leProp q k) =>
+          q2_natLe_rw
+            (hnNatMulAux (Nat.succ d0) q) n
+            (hnNatMulAux (Nat.succ d0) k) (hnNatMulAux (Nat.succ d0) k)
+            hnEq rfl
+            (q2_le_mul_left_mono (Nat.succ d0) q k hqk))
+        (fun (hnLe : Nat.leProp n (hnNatMulAux (Nat.succ d0) k)) =>
+          hn_le_mul_pos_cancel q k d0
+            (q2_natLe_rw
+              (hnNatMulAux (Nat.succ d0) q) (hnNatMulAux q (Nat.succ d0))
+              (hnNatMulAux (Nat.succ d0) k) (hnNatMulAux k (Nat.succ d0))
+              (hnNatMul_comm (Nat.succ d0) q)
+              (hnNatMul_comm (Nat.succ d0) k)
+              (q2_natLe_rw
+                n (hnNatMulAux (Nat.succ d0) q)
+                (hnNatMulAux (Nat.succ d0) k) (hnNatMulAux (Nat.succ d0) k)
+                (Eq.symm hnEq) rfl hnLe)))
+  | succ r0 =>
+    have hrLeSucc : Nat.leProp (Nat.succ r0) (Nat.succ d0) :=
+      @Nat.le_trans (Nat.succ r0) d0 (Nat.succ d0) hRem (q5_le_succ d0)
+    have hFwd : Nat.leProp (Nat.succ q) k -> Nat.leProp n (hnNatMulAux (Nat.succ d0) k) :=
+      fun hSqk =>
+        @Nat.le_trans n (hnNatMulAux (Nat.succ d0) (Nat.succ q)) (hnNatMulAux (Nat.succ d0) k)
+          (q2_natLe_rw
+            (Nat.add (hnNatMulAux (Nat.succ d0) q) (Nat.succ r0)) n
+            (Nat.add (Nat.succ d0) (hnNatMulAux (Nat.succ d0) q)) (hnNatMulAux (Nat.succ d0) (Nat.succ q))
+            hDiv
+            rfl
+            (q2_natLe_rw
+              (Nat.add (hnNatMulAux (Nat.succ d0) q) (Nat.succ r0))
+              (Nat.add (hnNatMulAux (Nat.succ d0) q) (Nat.succ r0))
+              (Nat.add (hnNatMulAux (Nat.succ d0) q) (Nat.succ d0))
+              (Nat.add (Nat.succ d0) (hnNatMulAux (Nat.succ d0) q))
+              rfl
+              (Nat.add_comm (hnNatMulAux (Nat.succ d0) q) (Nat.succ d0))
+              (hn_le_add_compat
+                (hnNatMulAux (Nat.succ d0) q) (hnNatMulAux (Nat.succ d0) q)
+                (Nat.succ r0) (Nat.succ d0)
+                (Nat.le_refl (hnNatMulAux (Nat.succ d0) q))
+                hrLeSucc)))
+          (q2_le_mul_left_mono (Nat.succ d0) (Nat.succ q) k hSqk)
+    have hBwd : Nat.leProp n (hnNatMulAux (Nat.succ d0) k) -> Nat.leProp (Nat.succ q) k := by
+      intro hnLe
+      cases q2_nat_le_or_lt (Nat.succ q) k with
+      | inl hOk => exact hOk
+      | inr hGt =>
+        have hKq : Nat.leProp k q := hGt
+        have hSuccLeSelf : Nat.leProp (Nat.succ (hnNatMulAux (Nat.succ d0) k)) (hnNatMulAux (Nat.succ d0) k) :=
+          @Nat.le_trans
+            (Nat.succ (hnNatMulAux (Nat.succ d0) k))
+            (Nat.succ (hnNatMulAux (Nat.succ d0) q))
+            (hnNatMulAux (Nat.succ d0) k)
+            (q2_le_mul_left_mono (Nat.succ d0) k q hKq)
+            (@Nat.le_trans
+              (Nat.succ (hnNatMulAux (Nat.succ d0) q))
+              n
+              (hnNatMulAux (Nat.succ d0) k)
+              (q2_natLe_rw
+                (Nat.succ (hnNatMulAux (Nat.succ d0) q))
+                (Nat.succ (hnNatMulAux (Nat.succ d0) q))
+                (Nat.add (hnNatMulAux (Nat.succ d0) q) (Nat.succ r0))
+                n
+                rfl
+                hDiv
+                (q2_natLe_rw
+                  (Nat.succ (hnNatMulAux (Nat.succ d0) q))
+                  (Nat.succ (hnNatMulAux (Nat.succ d0) q))
+                  (Nat.succ (Nat.add (hnNatMulAux (Nat.succ d0) q) r0))
+                  (Nat.add (hnNatMulAux (Nat.succ d0) q) (Nat.succ r0))
+                  rfl
+                  (Eq.symm (Nat.add_succ (hnNatMulAux (Nat.succ d0) q) r0))
+                  (n3_le_add_right r0 (hnNatMulAux (Nat.succ d0) q))))
+              hnLe)
+        exact srEmptyElim (hn_not_succ_le_self (hnNatMulAux (Nat.succ d0) k) hSuccLeSelf)
+    exact sr_prod_mk
+      (Nat.leProp (Nat.succ q) k -> Nat.leProp n (hnNatMulAux (Nat.succ d0) k))
+      (Nat.leProp n (hnNatMulAux (Nat.succ d0) k) -> Nat.leProp (Nat.succ q) k)
+      hFwd hBwd
+
+theorem sr_sub_le_iff (p m B : Nat) :
+    Prod
+      (Nat.leProp (q2NatSub p m) B -> Nat.leProp p (Nat.add B m))
+      (Nat.leProp p (Nat.add B m) -> Nat.leProp (q2NatSub p m) B) := by
+  induction m generalizing p with
+  | zero =>
+    exact
+      sr_prod_mk
+        (Nat.leProp p B -> Nat.leProp p (Nat.add B 0))
+        (Nat.leProp p (Nat.add B 0) -> Nat.leProp p B)
+        (fun h => q2_natLe_rw p p B (Nat.add B 0) rfl (Eq.symm (Nat.add_zero B)) h)
+        (fun h => q2_natLe_rw p p (Nat.add B 0) B rfl (Nat.add_zero B) h)
+  | succ m0 ih =>
+    cases p with
+    | zero =>
+      exact
+        sr_prod_mk
+          (Nat.leProp 0 B -> Nat.leProp 0 (Nat.add B (Nat.succ m0)))
+          (Nat.leProp 0 (Nat.add B (Nat.succ m0)) -> Nat.leProp 0 B)
+          (fun _ => ())
+          (fun _ => ())
+    | succ p0 =>
+      exact
+        sr_prod_mk
+          (Nat.leProp (q2NatSub p0 m0) B -> Nat.leProp (Nat.succ p0) (Nat.add B (Nat.succ m0)))
+          (Nat.leProp (Nat.succ p0) (Nat.add B (Nat.succ m0)) -> Nat.leProp (q2NatSub p0 m0) B)
+          (fun h =>
+            q2_natLe_rw
+              (Nat.succ p0) (Nat.succ p0)
+              (Nat.succ (Nat.add B m0)) (Nat.add B (Nat.succ m0))
+              rfl
+              (Eq.symm (Nat.add_succ B m0))
+              ((ih p0).fst h))
+          (fun h =>
+            (ih p0).snd
+              (q2_natLe_rw
+                (Nat.succ p0) (Nat.succ p0)
+                (Nat.add B (Nat.succ m0)) (Nat.succ (Nat.add B m0))
+                rfl
+                (Nat.add_succ B m0)
+                h))
+
+/-- **Exact Galois Connection of `ratNatCeil` (`ratNatCeil_le_iff`, `0` axioms!)**:
+    `Nat.leProp (ratNatCeil t) k  <->  RatLe t (ratOfNat k)` for ALL `t : ExactRat1` and `k : Nat`! -/
+theorem ratNatCeil_le_iff (t : ExactRat1) (k : Nat) :
+    Prod
+      (Nat.leProp (ratNatCeil t) k -> RatLe t (ratOfNat k))
+      (RatLe t (ratOfNat k) -> Nat.leProp (ratNatCeil t) k) := by
+  have hCore :
+      Prod
+        (Nat.leProp (ratNatCeil t) k -> Nat.leProp (q2NatSub t.fst.fst t.fst.snd) (hnNatMulAux (Nat.succ t.snd) k))
+        (Nat.leProp (q2NatSub t.fst.fst t.fst.snd) (hnNatMulAux (Nat.succ t.snd) k) -> Nat.leProp (ratNatCeil t) k) :=
+    natCeilDivSucc_le_iff_core
+      t.snd k
+      (divModSucc t.snd (q2NatSub t.fst.fst t.fst.snd)).fst
+      (divModSucc t.snd (q2NatSub t.fst.fst t.fst.snd)).snd
+      (q2NatSub t.fst.fst t.fst.snd)
+      (divModSucc_spec t.snd (q2NatSub t.fst.fst t.fst.snd)).fst
+      (divModSucc_spec t.snd (q2NatSub t.fst.fst t.fst.snd)).snd
+  have hSub :
+      Prod
+        (Nat.leProp (q2NatSub t.fst.fst t.fst.snd) (hnNatMulAux (Nat.succ t.snd) k) ->
+          Nat.leProp t.fst.fst (Nat.add (hnNatMulAux (Nat.succ t.snd) k) t.fst.snd))
+        (Nat.leProp t.fst.fst (Nat.add (hnNatMulAux (Nat.succ t.snd) k) t.fst.snd) ->
+          Nat.leProp (q2NatSub t.fst.fst t.fst.snd) (hnNatMulAux (Nat.succ t.snd) k)) :=
+    sr_sub_le_iff t.fst.fst t.fst.snd (hnNatMulAux (Nat.succ t.snd) k)
+  have hLhsEq : Nat.add (hnNatMulAux t.fst.fst 1) (hnNatMulAux 0 (Nat.succ t.snd)) = t.fst.fst :=
+    calc
+      Nat.add (hnNatMulAux t.fst.fst 1) (hnNatMulAux 0 (Nat.succ t.snd))
+        = Nat.add t.fst.fst 0 :=
+          congrArg (fun (pr : Prod Nat Nat) => Nat.add pr.fst pr.snd)
+            (alg_prod_eq Nat Nat
+              (hnNatMulAux t.fst.fst 1, hnNatMulAux 0 (Nat.succ t.snd))
+              (t.fst.fst, 0)
+              (q2_natMul_one_right t.fst.fst)
+              (hnNatMul_zero_left (Nat.succ t.snd)))
+      _ = t.fst.fst := Nat.add_zero t.fst.fst
+  have hRhsEq :
+      Nat.add (hnNatMulAux k (Nat.succ t.snd)) (hnNatMulAux t.fst.snd 1) =
+      Nat.add (hnNatMulAux (Nat.succ t.snd) k) t.fst.snd :=
+    congrArg (fun (pr : Prod Nat Nat) => Nat.add pr.fst pr.snd)
+      (alg_prod_eq Nat Nat
+        (hnNatMulAux k (Nat.succ t.snd), hnNatMulAux t.fst.snd 1)
+        (hnNatMulAux (Nat.succ t.snd) k, t.fst.snd)
+        (hnNatMul_comm k (Nat.succ t.snd))
+        (q2_natMul_one_right t.fst.snd))
+  exact
+    sr_prod_mk
+      (Nat.leProp (ratNatCeil t) k -> RatLe t (ratOfNat k))
+      (RatLe t (ratOfNat k) -> Nat.leProp (ratNatCeil t) k)
+      (fun hCk =>
+        q2_natLe_rw
+          t.fst.fst
+          (Nat.add (hnNatMulAux t.fst.fst 1) (hnNatMulAux 0 (Nat.succ t.snd)))
+          (Nat.add (hnNatMulAux (Nat.succ t.snd) k) t.fst.snd)
+          (Nat.add (hnNatMulAux k (Nat.succ t.snd)) (hnNatMulAux t.fst.snd 1))
+          (Eq.symm hLhsEq)
+          (Eq.symm hRhsEq)
+          (hSub.fst (hCore.fst hCk)))
+      (fun hRat =>
+        hCore.snd
+          (hSub.snd
+            (q2_natLe_rw
+              (Nat.add (hnNatMulAux t.fst.fst 1) (hnNatMulAux 0 (Nat.succ t.snd)))
+              t.fst.fst
+              (Nat.add (hnNatMulAux k (Nat.succ t.snd)) (hnNatMulAux t.fst.snd 1))
+              (Nat.add (hnNatMulAux (Nat.succ t.snd) k) t.fst.snd)
+              hLhsEq
+              hRhsEq
+              hRat)))
+
+theorem ratLe_ratNatCeil (t : ExactRat1) : RatLe t (ratOfNat (ratNatCeil t)) :=
+  (ratNatCeil_le_iff t (ratNatCeil t)).fst (Nat.le_refl (ratNatCeil t))
+
+theorem ratNatCeil_mono (s t : ExactRat1) (hst : RatLe s t) :
+    Nat.leProp (ratNatCeil s) (ratNatCeil t) :=
+  (ratNatCeil_le_iff s (ratNatCeil t)).snd
+    (ratLe_trans s t (ratOfNat (ratNatCeil t)) hst (ratLe_ratNatCeil t))
+
+theorem ratNatCeil_add_le (s t : ExactRat1) :
+    Nat.leProp (ratNatCeil (ratAdd s t)) (Nat.add (ratNatCeil s) (ratNatCeil t)) :=
+  (ratNatCeil_le_iff (ratAdd s t) (Nat.add (ratNatCeil s) (ratNatCeil t))).snd
+    (ratLe_trans
+      (ratAdd s t)
+      (ratAdd (ratOfNat (ratNatCeil s)) (ratOfNat (ratNatCeil t)))
+      (ratOfNat (Nat.add (ratNatCeil s) (ratNatCeil t)))
+      (ratLe_add_compat s (ratOfNat (ratNatCeil s)) t (ratOfNat (ratNatCeil t))
+        (ratLe_ratNatCeil s) (ratLe_ratNatCeil t))
+      (z1_ratOfNat_add_eq (ratNatCeil s) (ratNatCeil t)).fst)
+
+theorem sr_le_zero_eq (n : Nat) : Nat.leProp n 0 -> n = 0 := by
+  cases n with
+  | zero =>
+    intro _
+    rfl
+  | succ _ =>
+    intro hk
+    exact srEmptyElim hk
+
+theorem ratNatCeil_eq_zero_of_nonpos (t : ExactRat1) (h : RatLe t ratZero) :
+    ratNatCeil t = 0 :=
+  sr_le_zero_eq (ratNatCeil t) ((ratNatCeil_le_iff t 0).snd h)
+
+theorem lt_of_succ_le_ratNatCeil (l : Nat) (u : ExactRat1)
+    (h : Nat.leProp (Nat.succ l) (ratNatCeil u)) :
+    RatLt (ratOfNat l) u := by
+  cases rat_le_or_lt u (ratOfNat l) with
+  | inr hLt => exact hLt
+  | inl hLe =>
+    have hCeilLe : Nat.leProp (ratNatCeil u) l := (ratNatCeil_le_iff u l).snd hLe
+    exact srEmptyElim (hn_not_succ_le_self l (@Nat.le_trans (Nat.succ l) (ratNatCeil u) l h hCeilLe))
+
+theorem succ_le_ratNatCeil_of_lt (l : Nat) (u : ExactRat1)
+    (h : RatLt (ratOfNat l) u) :
+    Nat.leProp (Nat.succ l) (ratNatCeil u) := by
+  cases q2_nat_le_or_lt (ratNatCeil u) l with
+  | inr hGt => exact hGt
+  | inl hLe =>
+    exact srEmptyElim (ratLt_not_le (ratOfNat l) u h ((ratNatCeil_le_iff u l).fst hLe))
+
+-- Ring Divisibility `RingDvd1` & `adicFiltration` (`RootLemma.lean:99-114`)
+
+def RingDvd1 (R : CommRing1) (d x : crCar R) : Type :=
+  Sigma (q : crCar R), crMul R d q = x
+
+theorem ringDvd1_zero (R : CommRing1) (d : crCar R) : RingDvd1 R d (crZero R) :=
+  sr_sigma_mk (fun (q : crCar R) => crMul R d q = crZero R) (crZero R) (ring_mulZero (crRing R) d)
+
+theorem ringDvd1_one_left (R : CommRing1) (x : crCar R) : RingDvd1 R (crOne R) x :=
+  sr_sigma_mk (fun (q : crCar R) => crMul R (crOne R) q = x) x (AssocRing1.oneMul (crRing R) x)
+
+theorem ringDvd1_add (R : CommRing1) (d x y : crCar R)
+    (hx : RingDvd1 R d x) (hy : RingDvd1 R d y) :
+    RingDvd1 R d (crAdd R x y) :=
+  sr_sigma_mk
+    (fun (q : crCar R) => crMul R d q = crAdd R x y)
+    (crAdd R hx.fst hy.fst)
+    (calc
+      crMul R d (crAdd R hx.fst hy.fst)
+        = crAdd R (crMul R d hx.fst) (crMul R d hy.fst) :=
+          AssocRing1.leftDistrib (crRing R) d hx.fst hy.fst
+      _ = crAdd R x y :=
+          congrArg (fun (pr : Prod (crCar R) (crCar R)) => crAdd R pr.fst pr.snd)
+            (alg_prod_eq (crCar R) (crCar R) (crMul R d hx.fst, crMul R d hy.fst) (x, y) hx.snd hy.snd))
+
+theorem ringDvd1_neg (R : CommRing1) (d x : crCar R) (hx : RingDvd1 R d x) :
+    RingDvd1 R d (crNeg R x) :=
+  sr_sigma_mk
+    (fun (q : crCar R) => crMul R d q = crNeg R x)
+    (crNeg R hx.fst)
+    (calc
+      crMul R d (crNeg R hx.fst)
+        = crNeg R (crMul R d hx.fst) := n3_ring_mul_neg_right R d hx.fst
+      _ = crNeg R x := congrArg (crNeg R) hx.snd)
+
+theorem sr_ringPowAux_add (R : CommRing1) (w : crCar R) (a b : Nat) :
+    ringPowAux R w (Nat.add a b) = crMul R (ringPowAux R w a) (ringPowAux R w b) := by
+  induction a with
+  | zero =>
+    exact Eq.symm (AssocRing1.oneMul (crRing R) (ringPowAux R w b))
+  | succ a0 ih =>
+    exact
+      calc
+        crMul R w (ringPowAux R w (Nat.add a0 b))
+          = crMul R w (crMul R (ringPowAux R w a0) (ringPowAux R w b)) :=
+            congrArg (crMul R w) ih
+        _ = crMul R (crMul R w (ringPowAux R w a0)) (ringPowAux R w b) :=
+            Eq.symm (AssocRing1.mulAssoc (crRing R) w (ringPowAux R w a0) (ringPowAux R w b))
+
+theorem ringDvd1_pow_mono
+    (R : CommRing1)
+    (w x : crCar R)
+    (a b : Nat)
+    (hab : Nat.leProp a b)
+    (hb : RingDvd1 R (ringPowAux R w b) x) :
+    RingDvd1 R (ringPowAux R w a) x :=
+  sr_sigma_mk
+    (fun (q : crCar R) => crMul R (ringPowAux R w a) q = x)
+    (crMul R (ringPowAux R w (q2NatSub b a)) hb.fst)
+    (calc
+      crMul R (ringPowAux R w a) (crMul R (ringPowAux R w (q2NatSub b a)) hb.fst)
+        = crMul R (crMul R (ringPowAux R w a) (ringPowAux R w (q2NatSub b a))) hb.fst :=
+          Eq.symm (AssocRing1.mulAssoc (crRing R) (ringPowAux R w a) (ringPowAux R w (q2NatSub b a)) hb.fst)
+      _ = crMul R (ringPowAux R w (Nat.add a (q2NatSub b a))) hb.fst :=
+          congrArg (fun (z : crCar R) => crMul R z hb.fst) (Eq.symm (sr_ringPowAux_add R w a (q2NatSub b a)))
+      _ = crMul R (ringPowAux R w b) hb.fst :=
+          congrArg (fun (m : Nat) => crMul R (ringPowAux R w m) hb.fst)
+            (calc
+              Nat.add a (q2NatSub b a) = Nat.add (q2NatSub b a) a := Nat.add_comm a (q2NatSub b a)
+              _ = b := q4_sub_add_cancel a b hab)
+      _ = x := hb.snd)
+
+theorem ringDvd1_pow_mul
+    (R : CommRing1)
+    (w x y : crCar R)
+    (a b : Nat)
+    (hx : RingDvd1 R (ringPowAux R w a) x)
+    (hy : RingDvd1 R (ringPowAux R w b) y) :
+    RingDvd1 R (ringPowAux R w (Nat.add a b)) (crMul R x y) :=
+  sr_sigma_mk
+    (fun (q : crCar R) => crMul R (ringPowAux R w (Nat.add a b)) q = crMul R x y)
+    (crMul R hx.fst hy.fst)
+    (calc
+      crMul R (ringPowAux R w (Nat.add a b)) (crMul R hx.fst hy.fst)
+        = crMul R (crMul R (ringPowAux R w a) (ringPowAux R w b)) (crMul R hx.fst hy.fst) :=
+          congrArg (fun (z : crCar R) => crMul R z (crMul R hx.fst hy.fst)) (sr_ringPowAux_add R w a b)
+      _ = crMul R (ringPowAux R w a) (crMul R (ringPowAux R w b) (crMul R hx.fst hy.fst)) :=
+          AssocRing1.mulAssoc (crRing R) (ringPowAux R w a) (ringPowAux R w b) (crMul R hx.fst hy.fst)
+      _ = crMul R (ringPowAux R w a) (crMul R hx.fst (crMul R (ringPowAux R w b) hy.fst)) :=
+          congrArg (crMul R (ringPowAux R w a))
+            (calc
+              crMul R (ringPowAux R w b) (crMul R hx.fst hy.fst)
+                = crMul R (crMul R (ringPowAux R w b) hx.fst) hy.fst :=
+                  Eq.symm (AssocRing1.mulAssoc (crRing R) (ringPowAux R w b) hx.fst hy.fst)
+              _ = crMul R (crMul R hx.fst (ringPowAux R w b)) hy.fst :=
+                  congrArg (fun (z : crCar R) => crMul R z hy.fst) (CommRing1.mulComm R (ringPowAux R w b) hx.fst)
+              _ = crMul R hx.fst (crMul R (ringPowAux R w b) hy.fst) :=
+                  AssocRing1.mulAssoc (crRing R) hx.fst (ringPowAux R w b) hy.fst)
+      _ = crMul R (crMul R (ringPowAux R w a) hx.fst) (crMul R (ringPowAux R w b) hy.fst) :=
+          Eq.symm (AssocRing1.mulAssoc (crRing R) (ringPowAux R w a) hx.fst (crMul R (ringPowAux R w b) hy.fst))
+      _ = crMul R x y :=
+          congrArg (fun (pr : Prod (crCar R) (crCar R)) => crMul R pr.fst pr.snd)
+            (alg_prod_eq (crCar R) (crCar R)
+              (crMul R (ringPowAux R w a) hx.fst, crMul R (ringPowAux R w b) hy.fst)
+              (x, y)
+              hx.snd hy.snd))
+
+/-- Decreasing multiplicative `ExactRat1`-graded additive-subgroup filtration of `R` (`RootLemma.lean:86`). -/
+structure IsRatFiltration1 (R : CommRing1) (F : ExactRat1 -> crCar R -> Type) where
+  zeroMem : forall (t : ExactRat1), F t (crZero R)
+  addMem : forall (t : ExactRat1) (x y : crCar R), F t x -> F t y -> F t (crAdd R x y)
+  negMem : forall (t : ExactRat1) (x : crCar R), F t x -> F t (crNeg R x)
+  oneMemZero : F ratZero (crOne R)
+  mulMem :
+    forall (s t : ExactRat1) (x y : crCar R),
+      F s x -> F t y -> F (ratAdd s t) (crMul R x y)
+  antitone : forall (s t : ExactRat1) (x : crCar R), RatLe s t -> F t x -> F s x
+
+/-- `w`-adic filtration `{ x ∈ R | w^(⌈t⌉_+) ∣ x }` (`RootLemma.lean:99`). -/
+def adicFiltration (R : CommRing1) (w : crCar R) (t : ExactRat1) (x : crCar R) : Type :=
+  RingDvd1 R (ringPowAux R w (ratNatCeil t)) x
+
+theorem adicFiltration_isRatFiltration (R : CommRing1) (w : crCar R) :
+    IsRatFiltration1 R (adicFiltration R w) :=
+  @IsRatFiltration1.mk R (adicFiltration R w)
+    (fun (t : ExactRat1) => ringDvd1_zero R (ringPowAux R w (ratNatCeil t)))
+    (fun (t : ExactRat1) (x y : crCar R) => ringDvd1_add R (ringPowAux R w (ratNatCeil t)) x y)
+    (fun (t : ExactRat1) (x : crCar R) => ringDvd1_neg R (ringPowAux R w (ratNatCeil t)) x)
+    (ringDvd1_one_left R (crOne R))
+    (fun (s t : ExactRat1) (x y : crCar R) (hx : adicFiltration R w s x) (hy : adicFiltration R w t y) =>
+      ringDvd1_pow_mono R w (crMul R x y)
+        (ratNatCeil (ratAdd s t))
+        (Nat.add (ratNatCeil s) (ratNatCeil t))
+        (ratNatCeil_add_le s t)
+        (ringDvd1_pow_mul R w x y (ratNatCeil s) (ratNatCeil t) hx hy))
+    (fun (s t : ExactRat1) (x : crCar R) (hst : RatLe s t) (hx : adicFiltration R w t x) =>
+      ringDvd1_pow_mono R w x (ratNatCeil s) (ratNatCeil t) (ratNatCeil_mono s t hst) hx)
+
+theorem mem_adicFiltration_of_nonpos
+    (R : CommRing1)
+    (w x : crCar R)
+    (t : ExactRat1)
+    (hNonpos : RatLe t ratZero) :
+    adicFiltration R w t x :=
+  Eq.rec Nat 0
+    (fun (m : Nat) (_ : 0 = m) => RingDvd1 R (ringPowAux R w m) x)
+    (ringDvd1_one_left R x)
+    (ratNatCeil t)
+    (Eq.symm (ratNatCeil_eq_zero_of_nonpos t hNonpos))
+
+-- Finite-Support Multivariate Polynomials `MvPoly1` & Polynomial `gaussFiltration` (`RootLemma.lean:117-140`)
+-- Note: Polynomial `gaussFiltration` weights polynomial coefficients by `F (t - c · α)` and is
+-- mathematically distinct from Endash's finite-group Fourier–Gauss operator `gaussOp`!
+
+def MvExp1 : Type := List Nat
+
+def mvExpAllZero (alpha : MvExp1) : Bool :=
+  match alpha with
+  | [] => true
+  | e :: rest => boolAnd (srNatEqb e 0) (mvExpAllZero rest)
+
+def mvExpEqbNil (beta : MvExp1) : Bool :=
+  mvExpAllZero beta
+
+def mvExpEqbCons (e : Nat) (ih : MvExp1 -> Bool) (beta : MvExp1) : Bool :=
+  match beta with
+  | [] => boolAnd (srNatEqb e 0) (ih [])
+  | b :: bs => boolAnd (srNatEqb e b) (ih bs)
+
+def mvExpEqbFn (alpha : MvExp1) : MvExp1 -> Bool :=
+  match alpha with
+  | [] => mvExpEqbNil
+  | e :: rest => mvExpEqbCons e (mvExpEqbFn rest)
+
+/-- Trailing-zero-invariant decidable equality on multi-indices `MvExp1`. -/
+def mvExpEqb (alpha beta : MvExp1) : Bool :=
+  mvExpEqbFn alpha beta
+
+theorem mvExpAllZero_refl_false_iff (alpha : MvExp1) : mvExpEqb alpha alpha = true := by
+  induction alpha with
+  | nil => rfl
+  | cons e rest ih =>
+    have hSelf : srNatEqb e e = true := by
+      induction e with
+      | zero => rfl
+      | succ e0 ihE => exact ihE
+    exact
+      calc
+        boolAnd (srNatEqb e e) (mvExpEqb rest rest)
+          = boolAnd true (mvExpEqb rest rest) :=
+            congrArg (fun (b : Bool) => boolAnd b (mvExpEqb rest rest)) hSelf
+        _ = mvExpEqb rest rest := rfl
+        _ = true := ih
+
+def mvWeightNatZero (_ : Nat) : Nat := 0
+
+def mvWeightNatStep (w : Nat -> Nat) (e : Nat) (recFn : Nat -> Nat) (idx : Nat) : Nat :=
+  Nat.add (hnNatMulAux e (w idx)) (recFn (Nat.succ idx))
+
+def mvWeightNatByList (w : Nat -> Nat) (alpha : MvExp1) : Nat -> Nat :=
+  match alpha with
+  | [] => mvWeightNatZero
+  | e :: rest => mvWeightNatStep w e (mvWeightNatByList w rest)
+
+def mvWeightNatAux (w : Nat -> Nat) (idx : Nat) (alpha : MvExp1) : Nat :=
+  mvWeightNatByList w alpha idx
+
+def mvWeightNat (w : Nat -> Nat) (alpha : MvExp1) : Nat :=
+  mvWeightNatAux w 0 alpha
+
+def mvWeightRatZero (_ : Nat) : ExactRat1 := ratZero
+
+def mvWeightRatStep (c : Nat -> ExactRat1) (e : Nat) (recFn : Nat -> ExactRat1) (idx : Nat) : ExactRat1 :=
+  ratAdd (ratMul (c idx) (ratOfNat e)) (recFn (Nat.succ idx))
+
+def mvWeightRatByList (c : Nat -> ExactRat1) (alpha : MvExp1) : Nat -> ExactRat1 :=
+  match alpha with
+  | [] => mvWeightRatZero
+  | e :: rest => mvWeightRatStep c e (mvWeightRatByList c rest)
+
+def mvWeightRatAux (c : Nat -> ExactRat1) (idx : Nat) (alpha : MvExp1) : ExactRat1 :=
+  mvWeightRatByList c alpha idx
+
+def mvWeightRat (c : Nat -> ExactRat1) (alpha : MvExp1) : ExactRat1 :=
+  mvWeightRatAux c 0 alpha
+
+/-- Finite-support multivariate polynomial `∑ (α_i, c_i) c_i X^{α_i}` over `R`. -/
+def MvPoly1 (R : CommRing1) : Type :=
+  List (Prod MvExp1 (crCar R))
+
+def mvCoeffTerm (R : CommRing1) (c : crCar R) (acc : crCar R) (hit : Bool) : crCar R :=
+  match hit with
+  | true => crAdd R c acc
+  | false => acc
+
+def mvCoeffPair (R : CommRing1) (term : Prod MvExp1 (crCar R)) (restVal : crCar R) (alpha : MvExp1) : crCar R :=
+  mvCoeffTerm R term.snd restVal (mvExpEqb term.fst alpha)
+
+def mvCoeffList (R : CommRing1) (alpha : MvExp1) (f : List (Prod MvExp1 (crCar R))) : crCar R :=
+  match f with
+  | [] => crZero R
+  | term :: rest => mvCoeffPair R term (mvCoeffList R alpha rest) alpha
+
+def mvCoeff (R : CommRing1) (f : MvPoly1 R) (alpha : MvExp1) : crCar R :=
+  mvCoeffList R alpha f
+
+def mvMonomial (R : CommRing1) (alpha : MvExp1) (x : crCar R) : MvPoly1 R :=
+  (alpha, x) :: []
+
+def mvConst (R : CommRing1) (x : crCar R) : MvPoly1 R :=
+  ([] , x) :: []
+
+theorem sr_mvExpAllZero_weight_eq (c : Nat -> ExactRat1) (v : MvExp1) :
+    forall (idx : Nat),
+      mvExpAllZero v = true ->
+      RatEq (mvWeightRatAux c idx v) ratZero := by
+  induction v with
+  | nil =>
+    intro idx _
+    exact ratEq_refl ratZero
+  | cons b bs ihV =>
+    intro idx hZ
+    have hb0 : b = 0 := by
+      cases hbs : srNatEqb b 0 with
+      | false =>
+        exact
+          srEmptyElim
+            (CategoryTheory.bool_false_ne_true
+              (calc
+                false = boolAnd false (mvExpAllZero bs) := rfl
+                _ = boolAnd (srNatEqb b 0) (mvExpAllZero bs) :=
+                    congrArg (fun (q : Bool) => boolAnd q (mvExpAllZero bs)) (Eq.symm hbs)
+                _ = true := hZ))
+      | true => exact srNatEqb_true_eq b 0 hbs
+    have hbs : mvExpAllZero bs = true := by
+      cases hbs0 : srNatEqb b 0 with
+      | false =>
+        exact
+          srEmptyElim
+            (CategoryTheory.bool_false_ne_true
+              (calc
+                false = boolAnd false (mvExpAllZero bs) := rfl
+                _ = boolAnd (srNatEqb b 0) (mvExpAllZero bs) :=
+                    congrArg (fun (q : Bool) => boolAnd q (mvExpAllZero bs)) (Eq.symm hbs0)
+                _ = true := hZ))
+      | true =>
+        exact
+          calc
+            mvExpAllZero bs = boolAnd true (mvExpAllZero bs) := rfl
+            _ = boolAnd (srNatEqb b 0) (mvExpAllZero bs) :=
+                congrArg (fun (q : Bool) => boolAnd q (mvExpAllZero bs)) (Eq.symm hbs0)
+            _ = true := hZ
+    have hHead0 : RatEq (ratMul (c idx) (ratOfNat b)) ratZero :=
+      Eq.rec Nat 0
+        (fun (m : Nat) (_ : 0 = m) => RatEq (ratMul (c idx) (ratOfNat m)) ratZero)
+        (ratMul_zero_right_eq (c idx))
+        b
+        (Eq.symm hb0)
+    exact
+      ratEq_trans
+        (ratAdd (ratMul (c idx) (ratOfNat b)) (mvWeightRatAux c (Nat.succ idx) bs))
+        (ratAdd ratZero ratZero)
+        ratZero
+        (ratAdd_eq_compat (ratMul (c idx) (ratOfNat b)) ratZero (mvWeightRatAux c (Nat.succ idx) bs) ratZero hHead0 (ihV (Nat.succ idx) hbs))
+        (ratAdd_zero_left_eq ratZero)
+
+theorem sr_mvExpEqb_weight_eq (c : Nat -> ExactRat1) (u : MvExp1) :
+    forall (idx : Nat) (v : MvExp1),
+      mvExpEqb u v = true ->
+      RatEq (mvWeightRatAux c idx u) (mvWeightRatAux c idx v) := by
+  induction u with
+  | nil =>
+    intro idx v hEqb
+    exact ratEq_symm (mvWeightRatAux c idx v) ratZero (sr_mvExpAllZero_weight_eq c v idx hEqb)
+  | cons e rest ihU =>
+    intro idx v
+    cases v with
+    | nil =>
+      intro hEqb
+      have he0 : srNatEqb e 0 = true := by
+        cases hE : srNatEqb e 0 with
+        | true => exact hE
+        | false =>
+          exact
+            srEmptyElim
+              (CategoryTheory.bool_false_ne_true
+                (calc
+                  false = boolAnd false (mvExpEqb rest []) := rfl
+                  _ = boolAnd (srNatEqb e 0) (mvExpEqb rest []) :=
+                      congrArg (fun (q : Bool) => boolAnd q (mvExpEqb rest [])) (Eq.symm hE)
+                  _ = true := hEqb))
+      have hRest : mvExpEqb rest [] = true :=
+        calc
+          mvExpEqb rest [] = boolAnd true (mvExpEqb rest []) := rfl
+          _ = boolAnd (srNatEqb e 0) (mvExpEqb rest []) :=
+              congrArg (fun (q : Bool) => boolAnd q (mvExpEqb rest [])) (Eq.symm he0)
+          _ = true := hEqb
+      have hHead0 : RatEq (ratMul (c idx) (ratOfNat e)) ratZero :=
+        Eq.rec Nat 0
+          (fun (m : Nat) (_ : 0 = m) => RatEq (ratMul (c idx) (ratOfNat m)) ratZero)
+          (ratMul_zero_right_eq (c idx))
+          e
+          (Eq.symm (srNatEqb_true_eq e 0 he0))
+      exact
+        ratEq_trans
+          (ratAdd (ratMul (c idx) (ratOfNat e)) (mvWeightRatAux c (Nat.succ idx) rest))
+          (ratAdd ratZero ratZero)
+          ratZero
+          (ratAdd_eq_compat (ratMul (c idx) (ratOfNat e)) ratZero (mvWeightRatAux c (Nat.succ idx) rest) ratZero hHead0 (ihU (Nat.succ idx) [] hRest))
+          (ratAdd_zero_left_eq ratZero)
+    | cons b bs =>
+      intro hEqb
+      have heb : srNatEqb e b = true := by
+        cases hE : srNatEqb e b with
+        | true => exact hE
+        | false =>
+          exact
+            srEmptyElim
+              (CategoryTheory.bool_false_ne_true
+                (calc
+                  false = boolAnd false (mvExpEqb rest bs) := rfl
+                  _ = boolAnd (srNatEqb e b) (mvExpEqb rest bs) :=
+                      congrArg (fun (q : Bool) => boolAnd q (mvExpEqb rest bs)) (Eq.symm hE)
+                  _ = true := hEqb))
+      have hRest : mvExpEqb rest bs = true :=
+        calc
+          mvExpEqb rest bs = boolAnd true (mvExpEqb rest bs) := rfl
+          _ = boolAnd (srNatEqb e b) (mvExpEqb rest bs) :=
+              congrArg (fun (q : Bool) => boolAnd q (mvExpEqb rest bs)) (Eq.symm heb)
+          _ = true := hEqb
+      have hHeadEq : RatEq (ratMul (c idx) (ratOfNat e)) (ratMul (c idx) (ratOfNat b)) :=
+        Eq.rec Nat e
+          (fun (m : Nat) (_ : e = m) => RatEq (ratMul (c idx) (ratOfNat e)) (ratMul (c idx) (ratOfNat m)))
+          (ratEq_refl (ratMul (c idx) (ratOfNat e)))
+          b
+          (srNatEqb_true_eq e b heb)
+      exact
+        ratAdd_eq_compat
+          (ratMul (c idx) (ratOfNat e)) (ratMul (c idx) (ratOfNat b))
+          (mvWeightRatAux c (Nat.succ idx) rest) (mvWeightRatAux c (Nat.succ idx) bs)
+          hHeadEq
+          (ihU (Nat.succ idx) bs hRest)
+
+/-- **Polynomial `gaussFiltration` (`RootLemma.lean:117-123`)**:
+    `f ∈ gaussFiltration F c t` iff for every multi-index `α`, `coeff(f, α) ∈ F (t - c · α)`. -/
+@[rh "UpperBound.ElementaryDivisors.RootLemma", vol2 "chapter-22", tag "EN_AG_Z2_02" "Choice-Free ExactRat1 Polynomial Gauss Filtration"]
+def gaussFiltration
+    (R : CommRing1)
+    (F : ExactRat1 -> crCar R -> Type)
+    (c : Nat -> ExactRat1)
+    (t : ExactRat1)
+    (f : MvPoly1 R) : Type :=
+  forall (alpha : MvExp1), F (ratSub t (mvWeightRat c alpha)) (mvCoeff R f alpha)
+
+theorem monomial_mem_gaussFiltration
+    (R : CommRing1)
+    (F : ExactRat1 -> crCar R -> Type)
+    (hFilt : IsRatFiltration1 R F)
+    (c : Nat -> ExactRat1)
+    (t : ExactRat1)
+    (alpha : MvExp1)
+    (x : crCar R)
+    (hx : F (ratSub t (mvWeightRat c alpha)) x) :
+    gaussFiltration R F c t (mvMonomial R alpha x) := by
+  intro beta
+  have hCheck :
+      forall (hit : Bool),
+        (hit = true -> F (ratSub t (mvWeightRat c beta)) x) ->
+        F (ratSub t (mvWeightRat c beta)) (mvCoeffTerm R x (crZero R) hit) := by
+    intro hit hIfTrue
+    cases hit with
+    | false => exact @IsRatFiltration1.zeroMem R F hFilt (ratSub t (mvWeightRat c beta))
+    | true =>
+      exact
+        Eq.rec (crCar R) x
+          (fun (z : crCar R) (_ : x = z) => F (ratSub t (mvWeightRat c beta)) z)
+          (hIfTrue rfl)
+          (crAdd R x (crZero R))
+          (Eq.symm (AssocRing1.addZero (crRing R) x))
+  exact
+    hCheck (mvExpEqb alpha beta)
+      (fun (hHit : mvExpEqb alpha beta = true) =>
+        @IsRatFiltration1.antitone R F hFilt
+          (ratSub t (mvWeightRat c beta))
+          (ratSub t (mvWeightRat c alpha))
+          x
+          (ratSub_eq_compat t t (mvWeightRat c beta) (mvWeightRat c alpha) (ratEq_refl t)
+            (ratEq_symm (mvWeightRat c alpha) (mvWeightRat c beta) (sr_mvExpEqb_weight_eq c alpha 0 beta hHit))).fst
+          hx)
+
+theorem const_mem_gaussFiltration
+    (R : CommRing1)
+    (F : ExactRat1 -> crCar R -> Type)
+    (hFilt : IsRatFiltration1 R F)
+    (c : Nat -> ExactRat1)
+    (t : ExactRat1)
+    (x : crCar R)
+    (hx : F t x) :
+    gaussFiltration R F c t (mvConst R x) :=
+  monomial_mem_gaussFiltration R F hFilt c t [] x
+    (@IsRatFiltration1.antitone R F hFilt
+      (ratSub t ratZero) t x
+      (ratAdd_zero_right_eq t).fst
+      hx)
+
+-- ============================================================================
+-- 3. Quotient Auxiliary Form `Φ ∈ (R/(w^{l+1}))[X]`, `weight_zeroOrder_mul_card_le`,
+--    `defect_nonpos_of_extreme_term`, Choice-Free `minCandidateOnLow`, &
+--    `mem_gaussFiltration_sub_defect_div_three` (`RootLemma.lean:880-1050`)
+-- ============================================================================
+
+/-- Principal ideal quotient presentation `mkHom : R ->> R / (gen)` (`ker(mkHom) = gen · R`). -/
+structure PrincipalQuotient1 (R : CommRing1) (gen : crCar R) where
+  quotRing : CommRing1
+  mkHom : CommRingHom1 R quotRing
+  kerIffDvd :
+    forall (x : crCar R),
+      Prod
+        (mkHom.fst x = crZero quotRing -> RingDvd1 R gen x)
+        (RingDvd1 R gen x -> mkHom.fst x = crZero quotRing)
+
+def srPolyCoeffZero (R : CommRing1) (_ : Nat) : crCar R :=
+  crZero R
+
+def srPolyCoeffStep (R : CommRing1) (c : crCar R) (recFn : Nat -> crCar R) (j : Nat) : crCar R :=
+  match j with
+  | 0 => c
+  | Nat.succ j0 => recFn j0
+
+def srPolyCoeffByPoly (R : CommRing1) (p : List (crCar R)) : Nat -> crCar R :=
+  match p with
+  | [] => srPolyCoeffZero R
+  | c :: cs => srPolyCoeffStep R c (srPolyCoeffByPoly R cs)
+
+def srPolyCoeffAt (R : CommRing1) (p : Poly1 R) (j : Nat) : crCar R :=
+  srPolyCoeffByPoly R p j
+
+theorem polyAllZero_imp_coeffAt_zero_core
+    (R : CommRing1)
+    (p : Poly1 R) :
+    forall (j : Nat), PolyAllZero R p -> srPolyCoeffAt R p j = crZero R := by
+  induction p with
+  | nil =>
+    intro _ _
+    rfl
+  | cons c cs ih =>
+    intro j hAll
+    cases j with
+    | zero => exact hAll.fst
+    | succ j0 => exact ih j0 hAll.snd
+
+theorem polyAllZero_imp_coeffAt_zero
+    (R : CommRing1)
+    (p : Poly1 R)
+    (j : Nat) :
+    PolyAllZero R p -> srPolyCoeffAt R p j = crZero R :=
+  polyAllZero_imp_coeffAt_zero_core R p j
+
+theorem srPolyCoeffAt_polyMapHom_core
+    (R Q : CommRing1)
+    (phi : CommRingHom1 R Q)
+    (p : Poly1 R) :
+    forall (j : Nat), srPolyCoeffAt Q (polyMapHom R Q phi p) j = phi.fst (srPolyCoeffAt R p j) := by
+  induction p with
+  | nil =>
+    intro _
+    exact Eq.symm (commRingHom1_map_zero R Q phi)
+  | cons c cs ih =>
+    intro j
+    cases j with
+    | zero => rfl
+    | succ j0 => exact ih j0
+
+theorem srPolyCoeffAt_polyMapHom
+    (R Q : CommRing1)
+    (phi : CommRingHom1 R Q)
+    (p : Poly1 R)
+    (j : Nat) :
+    srPolyCoeffAt Q (polyMapHom R Q phi p) j = phi.fst (srPolyCoeffAt R p j) :=
+  srPolyCoeffAt_polyMapHom_core R Q phi p j
+
+theorem polyCoeffBound_polyMapHom_of_dvd_above_core
+    (R : CommRing1)
+    (gen : crCar R)
+    (Q : PrincipalQuotient1 R gen)
+    (len : Nat) :
+    forall (p : Poly1 R),
+      (forall (j : Nat), Nat.leProp len j -> RingDvd1 R gen (srPolyCoeffAt R p j)) ->
+      PolyCoeffBound (@PrincipalQuotient1.quotRing R gen Q) len
+        (polyMapHom R (@PrincipalQuotient1.quotRing R gen Q) (@PrincipalQuotient1.mkHom R gen Q) p) := by
+  induction len with
+  | zero =>
+    intro p
+    induction p with
+    | nil =>
+      intro _
+      exact ()
+    | cons c cs ihP =>
+      intro hAbove
+      exact
+        sr_prod_mk
+          ((@PrincipalQuotient1.mkHom R gen Q).fst c = crZero (@PrincipalQuotient1.quotRing R gen Q))
+          (PolyAllZero (@PrincipalQuotient1.quotRing R gen Q)
+            (polyMapHom R (@PrincipalQuotient1.quotRing R gen Q) (@PrincipalQuotient1.mkHom R gen Q) cs))
+          (((@PrincipalQuotient1.kerIffDvd R gen Q) c).snd (hAbove 0 ()))
+          (ihP (fun (j : Nat) (_ : Nat.leProp 0 j) => hAbove (Nat.succ j) ()))
+  | succ l0 ih =>
+    intro p
+    cases p with
+    | nil =>
+      intro _
+      exact ()
+    | cons _ cs =>
+      intro hAbove
+      exact ih cs (fun (j : Nat) (hj : Nat.leProp l0 j) => hAbove (Nat.succ j) hj)
+
+theorem polyCoeffBound_polyMapHom_of_dvd_above
+    (R : CommRing1)
+    (gen : crCar R)
+    (Q : PrincipalQuotient1 R gen)
+    (p : Poly1 R)
+    (len : Nat) :
+    (forall (j : Nat), Nat.leProp len j -> RingDvd1 R gen (srPolyCoeffAt R p j)) ->
+      PolyCoeffBound (@PrincipalQuotient1.quotRing R gen Q) len
+        (polyMapHom R (@PrincipalQuotient1.quotRing R gen Q) (@PrincipalQuotient1.mkHom R gen Q) p) :=
+  polyCoeffBound_polyMapHom_of_dvd_above_core R gen Q len p
+
+/-- Constructive packaging of Sernau's auxiliary merged polynomial `mergedP ∈ R[X]` at `(f, α, l)`
+    (`RootLemma.lean:884-919`), inducing `Φ = polyMapHom mergedP ∈ (R/(w^(l+1)))[X]`. -/
+structure QuotientAuxFormData1
+    (W R : CommRing1)
+    (liftW : FiniteResidueLiftData1 W)
+    (w : crCar R)
+    (emb : CommRingHom1 W R)
+    (zeroOrder poleOrder : Nat -> Nat)
+    (c : Nat -> ExactRat1)
+    (f : MvPoly1 R)
+    (alpha : MvExp1)
+    (l : Nat) where
+  quot : PrincipalQuotient1 R (ringPowAux R w (Nat.succ l))
+  mergedPoly : Poly1 R
+  weightRiseInHalfOne :
+    Prod (RatLe ratHalf (ratSub (c 1) (c 0))) (RatLe (ratSub (c 1) (c 0)) ratOne)
+  topCoeffCongruent :
+    RingDvd1 R
+      (ringPowAux R w (Nat.succ l))
+      (crAdd R (srPolyCoeffAt R mergedPoly (mvWeightNat poleOrder alpha))
+               (crNeg R (mvCoeff R f alpha)))
+  abovePoleDvd :
+    forall (j : Nat),
+      Nat.leProp (Nat.succ (mvWeightNat poleOrder alpha)) j ->
+      RingDvd1 R (ringPowAux R w (Nat.succ l)) (srPolyCoeffAt R mergedPoly j)
+  taylorShiftsZeroModPow :
+    forall (r : crCar W) (k : Nat),
+      Nat.leProp (Nat.succ k) (mvWeightNat zeroOrder alpha) ->
+      polyEval (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) quot)
+        (hasseDeriv (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) quot) k
+          (polyMapHom R (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) quot) (@PrincipalQuotient1.mkHom R (ringPowAux R w (Nat.succ l)) quot) mergedPoly))
+        ((compCommRingHom1 W R (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) quot) (@PrincipalQuotient1.mkHom R (ringPowAux R w (Nat.succ l)) quot) emb).fst r) =
+      crZero (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) quot)
+
+/-- **Weighted Zero/Pole Multiplicity Inequality (`weight_zeroOrder_mul_card_le`,
+    `RootLemma.lean:880-924`, `0` axioms, `0` `Classical.choice`!)**:
+    Constructs `Φ ∈ (R/(w^(l+1)))[X]`, proves `Φ ≠ 0` from `¬ w^(l+1) ∣ f.coeff α` and top-coefficient
+    congruence, bounds `deg Φ <= weight poleOrder α`, and applies `stepanov_count` to prove:
+      `weight zeroOrder α * |k_W| <= weight poleOrder α`! -/
+@[rh "UpperBound.ElementaryDivisors.RootLemma", vol2 "chapter-22", tag "EN_AG_Z2_03" "Weighted Zero-Order Times Residue-Card Bound via Quotient Auxiliary Form"]
+theorem weight_zeroOrder_mul_card_le
+    (W R : CommRing1)
+    (liftW : FiniteResidueLiftData1 W)
+    (w : crCar R)
+    (emb : CommRingHom1 W R)
+    (zeroOrder poleOrder : Nat -> Nat)
+    (c : Nat -> ExactRat1)
+    (f : MvPoly1 R)
+    (alpha : MvExp1)
+    (l : Nat)
+    (aux : QuotientAuxFormData1 W R liftW w emb zeroOrder poleOrder c f alpha l)
+    (hNotDvd : RingDvd1 R (ringPowAux R w (Nat.succ l)) (mvCoeff R f alpha) -> Empty) :
+    Nat.leProp
+      (hnNatMulAux (mvWeightNat zeroOrder alpha) (@FiniteResidueLiftData1.resCard W liftW))
+      (mvWeightNat poleOrder alpha) := by
+  have hPhiNz :
+      PolyIsNonzero
+        (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+        (polyMapHom R
+          (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+          (@PrincipalQuotient1.mkHom R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+          (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux)) := by
+    intro hAllZero
+    have hTopZeroQ :
+        (@PrincipalQuotient1.mkHom R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux)).fst
+          (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha)) =
+        crZero (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux)) :=
+      calc
+        (@PrincipalQuotient1.mkHom R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux)).fst
+            (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+          = srPolyCoeffAt
+              (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+              (polyMapHom R
+                (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+                (@PrincipalQuotient1.mkHom R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+                (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+              (mvWeightNat poleOrder alpha) :=
+            Eq.symm
+              (srPolyCoeffAt_polyMapHom R
+                (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+                (@PrincipalQuotient1.mkHom R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+                (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux)
+                (mvWeightNat poleOrder alpha))
+        _ = crZero (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux)) :=
+            polyAllZero_imp_coeffAt_zero
+              (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+              (polyMapHom R
+                (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+                (@PrincipalQuotient1.mkHom R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+                (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+              (mvWeightNat poleOrder alpha)
+              hAllZero
+    have hTopDvd :
+        RingDvd1 R (ringPowAux R w (Nat.succ l))
+          (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha)) :=
+      ((@PrincipalQuotient1.kerIffDvd R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+        (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))).fst
+        hTopZeroQ
+    have hCoeffEq :
+        crAdd R
+          (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+          (crNeg R
+            (crAdd R
+              (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+              (crNeg R (mvCoeff R f alpha)))) =
+        mvCoeff R f alpha :=
+      calc
+        crAdd R
+            (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+            (crNeg R
+              (crAdd R
+                (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+                (crNeg R (mvCoeff R f alpha))))
+          = crAdd R
+              (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+              (crAdd R
+                (crNeg R (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha)))
+                (crNeg R (crNeg R (mvCoeff R f alpha)))) :=
+            congrArg
+              (crAdd R (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha)))
+              (n3_ring_neg_add R
+                (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+                (crNeg R (mvCoeff R f alpha)))
+        _ = crAdd R
+              (crAdd R
+                (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+                (crNeg R (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))))
+              (crNeg R (crNeg R (mvCoeff R f alpha))) :=
+            Eq.symm
+              (AssocRing1.addAssoc (crRing R)
+                (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+                (crNeg R (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha)))
+                (crNeg R (crNeg R (mvCoeff R f alpha))))
+        _ = crAdd R (crZero R) (mvCoeff R f alpha) :=
+            congrArg (fun (pr : Prod (crCar R) (crCar R)) => crAdd R pr.fst pr.snd)
+              (alg_prod_eq (crCar R) (crCar R)
+                (crAdd R
+                  (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+                  (crNeg R (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))),
+                 crNeg R (crNeg R (mvCoeff R f alpha)))
+                (crZero R, mvCoeff R f alpha)
+                (n3_ring_add_right_neg R
+                  (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha)))
+                (n3_ring_neg_neg R (mvCoeff R f alpha)))
+        _ = mvCoeff R f alpha := AssocRing1.zeroAdd (crRing R) (mvCoeff R f alpha)
+    exact
+      hNotDvd
+        (Eq.rec (crCar R)
+          (crAdd R
+            (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+            (crNeg R
+              (crAdd R
+                (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+                (crNeg R (mvCoeff R f alpha)))))
+          (fun (z : crCar R) (_ : crAdd R
+            (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+            (crNeg R
+              (crAdd R
+                (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+                (crNeg R (mvCoeff R f alpha)))) = z) => RingDvd1 R (ringPowAux R w (Nat.succ l)) z)
+          (ringDvd1_add R (ringPowAux R w (Nat.succ l))
+            (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+            (crNeg R
+              (crAdd R
+                (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+                (crNeg R (mvCoeff R f alpha))))
+            hTopDvd
+            (ringDvd1_neg R (ringPowAux R w (Nat.succ l))
+              (crAdd R
+                (srPolyCoeffAt R (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux) (mvWeightNat poleOrder alpha))
+                (crNeg R (mvCoeff R f alpha)))
+              (@QuotientAuxFormData1.topCoeffCongruent W R liftW w emb zeroOrder poleOrder c f alpha l aux)))
+          (mvCoeff R f alpha)
+          hCoeffEq)
+  have hPhiDeg :
+      PolyHasDegAtMost
+        (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+        (polyMapHom R
+          (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+          (@PrincipalQuotient1.mkHom R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+          (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+        (mvWeightNat poleOrder alpha) :=
+    polyCoeffBound_polyMapHom_of_dvd_above
+      R (ringPowAux R w (Nat.succ l))
+      (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux)
+      (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux)
+      (Nat.succ (mvWeightNat poleOrder alpha))
+      (@QuotientAuxFormData1.abovePoleDvd W R liftW w emb zeroOrder poleOrder c f alpha l aux)
+  exact
+    stepanov_count
+      W
+      (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+      liftW
+      (compCommRingHom1 W R
+        (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+        (@PrincipalQuotient1.mkHom R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+        emb)
+      (polyMapHom R
+        (@PrincipalQuotient1.quotRing R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+        (@PrincipalQuotient1.mkHom R (ringPowAux R w (Nat.succ l)) (@QuotientAuxFormData1.quot W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+        (@QuotientAuxFormData1.mergedPoly W R liftW w emb zeroOrder poleOrder c f alpha l aux))
+      (mvWeightNat poleOrder alpha)
+      (mvWeightNat zeroOrder alpha)
+      hPhiDeg
+      hPhiNz
+      (@QuotientAuxFormData1.taylorShiftsZeroModPow W R liftW w emb zeroOrder poleOrder c f alpha l aux)
+
+/-- Defect weight `(zeroOrder(v) - poleOrder(v) / q) / (q - 1) = (q * zeroOrder(v) - poleOrder(v)) / (q * (q - 1))`
+    for `q = qPred2 + 2 >= 2` (`RootLemma.lean:954-956`). -/
+def defectWeightFromOrders (qPred2 : Nat) (zeroOrder poleOrder : Nat -> Nat) (v : Nat) : ExactRat1 :=
+  ratDivSucc
+    (ratDivSucc
+      (ratSub
+        (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v)))
+        (ratOfNat (poleOrder v)))
+      (Nat.succ qPred2))
+    qPred2
+
+theorem sr_ratDivSucc_add_eq (a b : ExactRat1) (d : Nat) :
+    RatEq (ratAdd (ratDivSucc a d) (ratDivSucc b d)) (ratDivSucc (ratAdd a b) d) :=
+  ratEq_cancel_pos_mul d
+    (ratAdd (ratDivSucc a d) (ratDivSucc b d))
+    (ratDivSucc (ratAdd a b) d)
+    (ratEq_trans
+      (ratMul (ratOfNat (Nat.succ d)) (ratAdd (ratDivSucc a d) (ratDivSucc b d)))
+      (ratAdd a b)
+      (ratMul (ratOfNat (Nat.succ d)) (ratDivSucc (ratAdd a b) d))
+      (ratEq_trans
+        (ratMul (ratOfNat (Nat.succ d)) (ratAdd (ratDivSucc a d) (ratDivSucc b d)))
+        (ratAdd (ratMul (ratOfNat (Nat.succ d)) (ratDivSucc a d))
+                (ratMul (ratOfNat (Nat.succ d)) (ratDivSucc b d)))
+        (ratAdd a b)
+        (ratMul_add_right_eq (ratOfNat (Nat.succ d)) (ratDivSucc a d) (ratDivSucc b d))
+        (ratAdd_eq_compat
+          (ratMul (ratOfNat (Nat.succ d)) (ratDivSucc a d)) a
+          (ratMul (ratOfNat (Nat.succ d)) (ratDivSucc b d)) b
+          (ratScaleSucc_divSucc_eq d a)
+          (ratScaleSucc_divSucc_eq d b)))
+      (ratEq_symm
+        (ratMul (ratOfNat (Nat.succ d)) (ratDivSucc (ratAdd a b) d))
+        (ratAdd a b)
+        (ratScaleSucc_divSucc_eq d (ratAdd a b))))
+
+theorem sr_ratDivSucc_mul_left_eq (a : ExactRat1) (d : Nat) (e : ExactRat1) :
+    RatEq (ratMul (ratDivSucc a d) e) (ratDivSucc (ratMul a e) d) :=
+  ratEq_cancel_pos_mul d
+    (ratMul (ratDivSucc a d) e)
+    (ratDivSucc (ratMul a e) d)
+    (ratEq_trans
+      (ratMul (ratOfNat (Nat.succ d)) (ratMul (ratDivSucc a d) e))
+      (ratMul a e)
+      (ratMul (ratOfNat (Nat.succ d)) (ratDivSucc (ratMul a e) d))
+      (ratEq_trans
+        (ratMul (ratOfNat (Nat.succ d)) (ratMul (ratDivSucc a d) e))
+        (ratMul (ratMul (ratOfNat (Nat.succ d)) (ratDivSucc a d)) e)
+        (ratMul a e)
+        (ratEq_symm
+          (ratMul (ratMul (ratOfNat (Nat.succ d)) (ratDivSucc a d)) e)
+          (ratMul (ratOfNat (Nat.succ d)) (ratMul (ratDivSucc a d) e))
+          (ratMul_assoc_eq (ratOfNat (Nat.succ d)) (ratDivSucc a d) e))
+        (ratMul_eq_compat
+          (ratMul (ratOfNat (Nat.succ d)) (ratDivSucc a d)) a
+          e e
+          (ratScaleSucc_divSucc_eq d a)
+          (ratEq_refl e)))
+      (ratEq_symm
+        (ratMul (ratOfNat (Nat.succ d)) (ratDivSucc (ratMul a e) d))
+        (ratMul a e)
+        (ratScaleSucc_divSucc_eq d (ratMul a e))))
+
+theorem sr_ratOfNat_mul_eq (a b : Nat) :
+    RatEq (ratMul (ratOfNat a) (ratOfNat b)) (ratOfNat (hnNatMulAux a b)) :=
+  ratEq_of_num_den_eq
+    (ratMul (ratOfNat a) (ratOfNat b))
+    (ratOfNat (hnNatMulAux a b))
+    (alg_prod_eq Nat Nat
+      (Nat.add (hnNatMulAux a b) (hnNatMulAux 0 0),
+       Nat.add (hnNatMulAux a 0) (hnNatMulAux 0 b))
+      (hnNatMulAux a b, 0)
+      (Nat.add_zero (hnNatMulAux a b))
+      (calc
+        Nat.add (hnNatMulAux a 0) (hnNatMulAux 0 b)
+          = Nat.add (hnNatMulAux a 0) 0 :=
+            congrArg (Nat.add (hnNatMulAux a 0)) (hnNatMul_zero_left b)
+        _ = hnNatMulAux a 0 := Nat.add_zero (hnNatMulAux a 0)
+        _ = hnNatMulAux 0 a := hnNatMul_comm a 0
+        _ = 0 := hnNatMul_zero_left a))
+    rfl
+
+theorem sr_mvWeightRat_ofNat_core (u : Nat -> Nat) (alpha : MvExp1) :
+    forall (idx : Nat),
+      RatEq
+        (mvWeightRatAux (fun (v : Nat) => ratOfNat (u v)) idx alpha)
+        (ratOfNat (mvWeightNatAux u idx alpha)) := by
+  induction alpha with
+  | nil =>
+    intro _
+    exact ratEq_refl ratZero
+  | cons e rest ih =>
+    intro idx
+    have hHead : RatEq (ratMul (ratOfNat (u idx)) (ratOfNat e)) (ratOfNat (hnNatMulAux e (u idx))) :=
+      ratEq_trans
+        (ratMul (ratOfNat (u idx)) (ratOfNat e))
+        (ratOfNat (hnNatMulAux (u idx) e))
+        (ratOfNat (hnNatMulAux e (u idx)))
+        (sr_ratOfNat_mul_eq (u idx) e)
+        (Eq.rec Nat (hnNatMulAux (u idx) e)
+          (fun (m : Nat) (_ : hnNatMulAux (u idx) e = m) =>
+            RatEq (ratOfNat (hnNatMulAux (u idx) e)) (ratOfNat m))
+          (ratEq_refl (ratOfNat (hnNatMulAux (u idx) e)))
+          (hnNatMulAux e (u idx))
+          (hnNatMul_comm (u idx) e))
+    exact
+      ratEq_trans
+        (ratAdd (ratMul (ratOfNat (u idx)) (ratOfNat e))
+                (mvWeightRatAux (fun (v : Nat) => ratOfNat (u v)) (Nat.succ idx) rest))
+        (ratAdd (ratOfNat (hnNatMulAux e (u idx))) (ratOfNat (mvWeightNatAux u (Nat.succ idx) rest)))
+        (ratOfNat (Nat.add (hnNatMulAux e (u idx)) (mvWeightNatAux u (Nat.succ idx) rest)))
+        (ratAdd_eq_compat
+          (ratMul (ratOfNat (u idx)) (ratOfNat e)) (ratOfNat (hnNatMulAux e (u idx)))
+          (mvWeightRatAux (fun (v : Nat) => ratOfNat (u v)) (Nat.succ idx) rest)
+          (ratOfNat (mvWeightNatAux u (Nat.succ idx) rest))
+          hHead
+          (ih (Nat.succ idx)))
+        (z1_ratOfNat_add_eq (hnNatMulAux e (u idx)) (mvWeightNatAux u (Nat.succ idx) rest))
+
+theorem sr_mvWeightRat_ofNat_eq (u : Nat -> Nat) (idx : Nat) (alpha : MvExp1) :
+    RatEq
+      (mvWeightRatAux (fun (v : Nat) => ratOfNat (u v)) idx alpha)
+      (ratOfNat (mvWeightNatAux u idx alpha)) :=
+  sr_mvWeightRat_ofNat_core u alpha idx
+
+theorem sr_mvWeightRat_divSucc_core (c : Nat -> ExactRat1) (d : Nat) (alpha : MvExp1) :
+    forall (idx : Nat),
+      RatEq
+        (mvWeightRatAux (fun (v : Nat) => ratDivSucc (c v) d) idx alpha)
+        (ratDivSucc (mvWeightRatAux c idx alpha) d) := by
+  induction alpha with
+  | nil =>
+    intro _
+    exact ratEq_symm (ratDivSucc ratZero d) ratZero (z1_ratDivSucc_zero d)
+  | cons e rest ih =>
+    intro idx
+    exact
+      ratEq_trans
+        (ratAdd (ratMul (ratDivSucc (c idx) d) (ratOfNat e))
+                (mvWeightRatAux (fun (v : Nat) => ratDivSucc (c v) d) (Nat.succ idx) rest))
+        (ratAdd (ratDivSucc (ratMul (c idx) (ratOfNat e)) d)
+                (ratDivSucc (mvWeightRatAux c (Nat.succ idx) rest) d))
+        (ratDivSucc (ratAdd (ratMul (c idx) (ratOfNat e)) (mvWeightRatAux c (Nat.succ idx) rest)) d)
+        (ratAdd_eq_compat
+          (ratMul (ratDivSucc (c idx) d) (ratOfNat e))
+          (ratDivSucc (ratMul (c idx) (ratOfNat e)) d)
+          (mvWeightRatAux (fun (v : Nat) => ratDivSucc (c v) d) (Nat.succ idx) rest)
+          (ratDivSucc (mvWeightRatAux c (Nat.succ idx) rest) d)
+          (sr_ratDivSucc_mul_left_eq (c idx) d (ratOfNat e))
+          (ih (Nat.succ idx)))
+        (sr_ratDivSucc_add_eq (ratMul (c idx) (ratOfNat e)) (mvWeightRatAux c (Nat.succ idx) rest) d)
+
+theorem sr_mvWeightRat_divSucc_eq (c : Nat -> ExactRat1) (d idx : Nat) (alpha : MvExp1) :
+    RatEq
+      (mvWeightRatAux (fun (v : Nat) => ratDivSucc (c v) d) idx alpha)
+      (ratDivSucc (mvWeightRatAux c idx alpha) d) :=
+  sr_mvWeightRat_divSucc_core c d alpha idx
+
+theorem sr_mvWeightRat_sub_core (c1 c2 : Nat -> ExactRat1) (alpha : MvExp1) :
+    forall (idx : Nat),
+      RatEq
+        (mvWeightRatAux (fun (v : Nat) => ratSub (c1 v) (c2 v)) idx alpha)
+        (ratSub (mvWeightRatAux c1 idx alpha) (mvWeightRatAux c2 idx alpha)) := by
+  induction alpha with
+  | nil =>
+    intro _
+    exact ratEq_symm (ratSub ratZero ratZero) ratZero (ratSub_self_eq_zero ratZero)
+  | cons e rest ih =>
+    intro idx
+    have hHeadSub :
+        RatEq
+          (ratMul (ratSub (c1 idx) (c2 idx)) (ratOfNat e))
+          (ratSub (ratMul (c1 idx) (ratOfNat e)) (ratMul (c2 idx) (ratOfNat e))) :=
+      ratEq_trans
+        (ratMul (ratAdd (c1 idx) (ratNeg (c2 idx))) (ratOfNat e))
+        (ratAdd (ratMul (c1 idx) (ratOfNat e)) (ratMul (ratNeg (c2 idx)) (ratOfNat e)))
+        (ratSub (ratMul (c1 idx) (ratOfNat e)) (ratMul (c2 idx) (ratOfNat e)))
+        (ratMul_add_left_eq (c1 idx) (ratNeg (c2 idx)) (ratOfNat e))
+        (ratAdd_eq_compat
+          (ratMul (c1 idx) (ratOfNat e)) (ratMul (c1 idx) (ratOfNat e))
+          (ratMul (ratNeg (c2 idx)) (ratOfNat e)) (ratNeg (ratMul (c2 idx) (ratOfNat e)))
+          (ratEq_refl (ratMul (c1 idx) (ratOfNat e)))
+          (ratMul_neg_left_eq (c2 idx) (ratOfNat e)))
+    exact
+      ratEq_trans
+        (ratAdd (ratMul (ratSub (c1 idx) (c2 idx)) (ratOfNat e))
+                (mvWeightRatAux (fun (v : Nat) => ratSub (c1 v) (c2 v)) (Nat.succ idx) rest))
+        (ratAdd (ratSub (ratMul (c1 idx) (ratOfNat e)) (ratMul (c2 idx) (ratOfNat e)))
+                (ratSub (mvWeightRatAux c1 (Nat.succ idx) rest) (mvWeightRatAux c2 (Nat.succ idx) rest)))
+        (ratSub
+          (ratAdd (ratMul (c1 idx) (ratOfNat e)) (mvWeightRatAux c1 (Nat.succ idx) rest))
+          (ratAdd (ratMul (c2 idx) (ratOfNat e)) (mvWeightRatAux c2 (Nat.succ idx) rest)))
+        (ratAdd_eq_compat
+          (ratMul (ratSub (c1 idx) (c2 idx)) (ratOfNat e))
+          (ratSub (ratMul (c1 idx) (ratOfNat e)) (ratMul (c2 idx) (ratOfNat e)))
+          (mvWeightRatAux (fun (v : Nat) => ratSub (c1 v) (c2 v)) (Nat.succ idx) rest)
+          (ratSub (mvWeightRatAux c1 (Nat.succ idx) rest) (mvWeightRatAux c2 (Nat.succ idx) rest))
+          hHeadSub
+          (ih (Nat.succ idx)))
+        (ratEq_symm
+          (ratSub
+            (ratAdd (ratMul (c1 idx) (ratOfNat e)) (mvWeightRatAux c1 (Nat.succ idx) rest))
+            (ratAdd (ratMul (c2 idx) (ratOfNat e)) (mvWeightRatAux c2 (Nat.succ idx) rest)))
+          (ratAdd (ratSub (ratMul (c1 idx) (ratOfNat e)) (ratMul (c2 idx) (ratOfNat e)))
+                  (ratSub (mvWeightRatAux c1 (Nat.succ idx) rest) (mvWeightRatAux c2 (Nat.succ idx) rest)))
+          (z1_complexSub_add_distrib
+            (ratMul (c1 idx) (ratOfNat e), ratZero)
+            (ratMul (c2 idx) (ratOfNat e), ratZero)
+            (mvWeightRatAux c1 (Nat.succ idx) rest, ratZero)
+            (mvWeightRatAux c2 (Nat.succ idx) rest, ratZero)).fst)
+
+theorem sr_mvWeightRat_sub_eq (c1 c2 : Nat -> ExactRat1) (idx : Nat) (alpha : MvExp1) :
+    RatEq
+      (mvWeightRatAux (fun (v : Nat) => ratSub (c1 v) (c2 v)) idx alpha)
+      (ratSub (mvWeightRatAux c1 idx alpha) (mvWeightRatAux c2 idx alpha)) :=
+  sr_mvWeightRat_sub_core c1 c2 alpha idx
+
+/-- **Linearity of `depth - defect / 3` (`weight_sub_defectWeight_div_three`,
+    `RootLemma.lean:978-982`, `0` axioms!)**. -/
+theorem weight_sub_defectWeight_div_three
+    (depth defect : Nat -> ExactRat1)
+    (alpha : MvExp1) :
+    RatEq
+      (mvWeightRat (fun (v : Nat) => ratSub (depth v) (ratDivSucc (defect v) 2)) alpha)
+      (ratSub (mvWeightRat depth alpha) (ratDivSucc (mvWeightRat defect alpha) 2)) :=
+  ratEq_trans
+    (mvWeightRat (fun (v : Nat) => ratSub (depth v) (ratDivSucc (defect v) 2)) alpha)
+    (ratSub (mvWeightRat depth alpha) (mvWeightRat (fun (v : Nat) => ratDivSucc (defect v) 2) alpha))
+    (ratSub (mvWeightRat depth alpha) (ratDivSucc (mvWeightRat defect alpha) 2))
+    (sr_mvWeightRat_sub_eq depth (fun (v : Nat) => ratDivSucc (defect v) 2) 0 alpha)
+    (ratSub_eq_compat
+      (mvWeightRat depth alpha) (mvWeightRat depth alpha)
+      (mvWeightRat (fun (v : Nat) => ratDivSucc (defect v) 2) alpha)
+      (ratDivSucc (mvWeightRat defect alpha) 2)
+      (ratEq_refl (mvWeightRat depth alpha))
+      (sr_mvWeightRat_divSucc_eq defect 2 0 alpha))
+
+theorem sr_mvWeightNat_scale_core (k : Nat) (u : Nat -> Nat) (alpha : MvExp1) :
+    forall (idx : Nat),
+      mvWeightNatAux (fun (v : Nat) => hnNatMulAux k (u v)) idx alpha =
+        hnNatMulAux k (mvWeightNatAux u idx alpha) := by
+  induction alpha with
+  | nil =>
+    intro _
+    rfl
+  | cons e rest ih =>
+    intro idx
+    exact
+      calc
+        Nat.add (hnNatMulAux e (hnNatMulAux k (u idx)))
+                (mvWeightNatAux (fun (v : Nat) => hnNatMulAux k (u v)) (Nat.succ idx) rest)
+          = Nat.add (hnNatMulAux k (hnNatMulAux e (u idx)))
+                    (hnNatMulAux k (mvWeightNatAux u (Nat.succ idx) rest)) :=
+            congrArg (fun (pr : Prod Nat Nat) => Nat.add pr.fst pr.snd)
+              (alg_prod_eq Nat Nat
+                (hnNatMulAux e (hnNatMulAux k (u idx)),
+                 mvWeightNatAux (fun (v : Nat) => hnNatMulAux k (u v)) (Nat.succ idx) rest)
+                (hnNatMulAux k (hnNatMulAux e (u idx)),
+                 hnNatMulAux k (mvWeightNatAux u (Nat.succ idx) rest))
+                (q4_natMul_swap_left e k (u idx))
+                (ih (Nat.succ idx)))
+        _ = hnNatMulAux k (Nat.add (hnNatMulAux e (u idx)) (mvWeightNatAux u (Nat.succ idx) rest)) :=
+            Eq.symm (hnNatMul_add_right k (hnNatMulAux e (u idx)) (mvWeightNatAux u (Nat.succ idx) rest))
+
+theorem mvWeightNat_scale_eq (k : Nat) (u : Nat -> Nat) (idx : Nat) (alpha : MvExp1) :
+    mvWeightNatAux (fun (v : Nat) => hnNatMulAux k (u v)) idx alpha =
+      hnNatMulAux k (mvWeightNatAux u idx alpha) :=
+  sr_mvWeightNat_scale_core k u alpha idx
+
+/-- **Extreme-Term Nonpositive Defect Theorem (`defect_nonpos_of_extreme_term`,
+    `RootLemma.lean:942-959`, `0` axioms, `0` `Classical.choice`!)**:
+    Under variable weight rise in `[1/2, 1]`, any extreme term `(f, α, l)` with `¬ w^(l+1) ∣ f.coeff α`
+    satisfies `weight defect α <=_Q 0`! -/
+@[rh "UpperBound.ElementaryDivisors.RootLemma", vol2 "chapter-22", tag "EN_AG_Z2_04" "Extreme-Term Nonpositive Pieri Defect Inequality"]
+theorem defect_nonpos_of_extreme_term
+    (W R : CommRing1)
+    (liftW : FiniteResidueLiftData1 W)
+    (qPred2 : Nat)
+    (hqCard : @FiniteResidueLiftData1.resCard W liftW = Nat.succ (Nat.succ qPred2))
+    (w : crCar R)
+    (emb : CommRingHom1 W R)
+    (zeroOrder poleOrder : Nat -> Nat)
+    (c : Nat -> ExactRat1)
+    (f : MvPoly1 R)
+    (alpha : MvExp1)
+    (l : Nat)
+    (aux : QuotientAuxFormData1 W R liftW w emb zeroOrder poleOrder c f alpha l)
+    (hNotDvd : RingDvd1 R (ringPowAux R w (Nat.succ l)) (mvCoeff R f alpha) -> Empty) :
+    RatLe (mvWeightRat (defectWeightFromOrders qPred2 zeroOrder poleOrder) alpha) ratZero := by
+  have hCount :
+      Nat.leProp
+        (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha))
+        (mvWeightNat poleOrder alpha) :=
+    q5_natLe_rw
+      (hnNatMulAux (mvWeightNat zeroOrder alpha) (@FiniteResidueLiftData1.resCard W liftW))
+      (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha))
+      (mvWeightNat poleOrder alpha)
+      (mvWeightNat poleOrder alpha)
+      (calc
+        hnNatMulAux (mvWeightNat zeroOrder alpha) (@FiniteResidueLiftData1.resCard W liftW)
+          = hnNatMulAux (mvWeightNat zeroOrder alpha) (Nat.succ (Nat.succ qPred2)) :=
+            congrArg (hnNatMulAux (mvWeightNat zeroOrder alpha)) hqCard
+        _ = hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha) :=
+            hnNatMul_comm (mvWeightNat zeroOrder alpha) (Nat.succ (Nat.succ qPred2)))
+      rfl
+      (weight_zeroOrder_mul_card_le W R liftW w emb zeroOrder poleOrder c f alpha l aux hNotDvd)
+  have hNumLeZero :
+      RatLe
+        (ratSub
+          (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+          (ratOfNat (mvWeightNat poleOrder alpha)))
+        ratZero :=
+    ratLe_trans
+      (ratAdd
+        (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+        (ratNeg (ratOfNat (mvWeightNat poleOrder alpha))))
+      (ratSub (ratOfNat (mvWeightNat poleOrder alpha)) (ratOfNat (mvWeightNat poleOrder alpha)))
+      ratZero
+      (ratLe_add_compat
+        (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+        (ratOfNat (mvWeightNat poleOrder alpha))
+        (ratNeg (ratOfNat (mvWeightNat poleOrder alpha)))
+        (ratNeg (ratOfNat (mvWeightNat poleOrder alpha)))
+        (z1_ratOfNat_le_mono
+          (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha))
+          (mvWeightNat poleOrder alpha)
+          hCount)
+        (ratLe_refl (ratNeg (ratOfNat (mvWeightNat poleOrder alpha)))))
+      (ratSub_self_eq_zero (ratOfNat (mvWeightNat poleOrder alpha))).fst
+  have hDiv2LeZero :
+      RatLe
+        (ratDivSucc
+          (ratDivSucc
+            (ratSub
+              (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+              (ratOfNat (mvWeightNat poleOrder alpha)))
+            (Nat.succ qPred2))
+          qPred2)
+        ratZero :=
+    ratLe_trans
+      (ratDivSucc
+        (ratDivSucc
+          (ratSub
+            (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+            (ratOfNat (mvWeightNat poleOrder alpha)))
+          (Nat.succ qPred2))
+        qPred2)
+      (ratDivSucc ratZero qPred2)
+      ratZero
+      (ratLe_divSucc_mono
+        (ratDivSucc
+          (ratSub
+            (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+            (ratOfNat (mvWeightNat poleOrder alpha)))
+          (Nat.succ qPred2))
+        ratZero
+        qPred2
+        (ratLe_trans
+          (ratDivSucc
+            (ratSub
+              (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+              (ratOfNat (mvWeightNat poleOrder alpha)))
+            (Nat.succ qPred2))
+          (ratDivSucc ratZero (Nat.succ qPred2))
+          ratZero
+          (ratLe_divSucc_mono
+            (ratSub
+              (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+              (ratOfNat (mvWeightNat poleOrder alpha)))
+            ratZero
+            (Nat.succ qPred2)
+            hNumLeZero)
+          (z1_ratDivSucc_zero (Nat.succ qPred2)).fst))
+      (z1_ratDivSucc_zero qPred2).fst
+  have hWeightEq :
+      RatEq
+        (mvWeightRat (defectWeightFromOrders qPred2 zeroOrder poleOrder) alpha)
+        (ratDivSucc
+          (ratDivSucc
+            (ratSub
+              (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+              (ratOfNat (mvWeightNat poleOrder alpha)))
+            (Nat.succ qPred2))
+          qPred2) :=
+    ratEq_trans
+      (mvWeightRat (defectWeightFromOrders qPred2 zeroOrder poleOrder) alpha)
+      (ratDivSucc
+        (mvWeightRat
+          (fun (v : Nat) =>
+            ratDivSucc
+              (ratSub
+                (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v)))
+                (ratOfNat (poleOrder v)))
+              (Nat.succ qPred2))
+          alpha)
+        qPred2)
+      (ratDivSucc
+        (ratDivSucc
+          (ratSub
+            (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+            (ratOfNat (mvWeightNat poleOrder alpha)))
+          (Nat.succ qPred2))
+        qPred2)
+      (sr_mvWeightRat_divSucc_eq
+        (fun (v : Nat) =>
+          ratDivSucc
+            (ratSub
+              (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v)))
+              (ratOfNat (poleOrder v)))
+            (Nat.succ qPred2))
+        qPred2 0 alpha)
+      (ratDivSucc_eq_compat
+        (mvWeightRat
+          (fun (v : Nat) =>
+            ratDivSucc
+              (ratSub
+                (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v)))
+                (ratOfNat (poleOrder v)))
+              (Nat.succ qPred2))
+          alpha)
+        (ratDivSucc
+          (ratSub
+            (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+            (ratOfNat (mvWeightNat poleOrder alpha)))
+          (Nat.succ qPred2))
+        qPred2
+        (ratEq_trans
+          (mvWeightRat
+            (fun (v : Nat) =>
+              ratDivSucc
+                (ratSub
+                  (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v)))
+                  (ratOfNat (poleOrder v)))
+                (Nat.succ qPred2))
+            alpha)
+          (ratDivSucc
+            (mvWeightRat
+              (fun (v : Nat) =>
+                ratSub
+                  (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v)))
+                  (ratOfNat (poleOrder v)))
+              alpha)
+            (Nat.succ qPred2))
+          (ratDivSucc
+            (ratSub
+              (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+              (ratOfNat (mvWeightNat poleOrder alpha)))
+            (Nat.succ qPred2))
+          (sr_mvWeightRat_divSucc_eq
+            (fun (v : Nat) =>
+              ratSub
+                (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v)))
+                (ratOfNat (poleOrder v)))
+            (Nat.succ qPred2) 0 alpha)
+          (ratDivSucc_eq_compat
+            (mvWeightRat
+              (fun (v : Nat) =>
+                ratSub
+                  (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v)))
+                  (ratOfNat (poleOrder v)))
+              alpha)
+            (ratSub
+              (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+              (ratOfNat (mvWeightNat poleOrder alpha)))
+            (Nat.succ qPred2)
+            (ratEq_trans
+              (mvWeightRat
+                (fun (v : Nat) =>
+                  ratSub
+                    (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v)))
+                    (ratOfNat (poleOrder v)))
+                alpha)
+              (ratSub
+                (mvWeightRat (fun (v : Nat) => ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v))) alpha)
+                (mvWeightRat (fun (v : Nat) => ratOfNat (poleOrder v)) alpha))
+              (ratSub
+                (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+                (ratOfNat (mvWeightNat poleOrder alpha)))
+              (sr_mvWeightRat_sub_eq
+                (fun (v : Nat) => ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v)))
+                (fun (v : Nat) => ratOfNat (poleOrder v))
+                0 alpha)
+              (ratSub_eq_compat
+                (mvWeightRat (fun (v : Nat) => ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v))) alpha)
+                (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+                (mvWeightRat (fun (v : Nat) => ratOfNat (poleOrder v)) alpha)
+                (ratOfNat (mvWeightNat poleOrder alpha))
+                (ratEq_trans
+                  (mvWeightRat (fun (v : Nat) => ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v))) alpha)
+                  (ratOfNat (mvWeightNat (fun (v : Nat) => hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v)) alpha))
+                  (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+                  (sr_mvWeightRat_ofNat_eq (fun (v : Nat) => hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v)) 0 alpha)
+                  (Eq.rec Nat
+                    (mvWeightNat (fun (v : Nat) => hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v)) alpha)
+                    (fun (m : Nat) (_ : mvWeightNat (fun (v : Nat) => hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v)) alpha = m) =>
+                      RatEq
+                        (ratOfNat (mvWeightNat (fun (v : Nat) => hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v)) alpha))
+                        (ratOfNat m))
+                    (ratEq_refl (ratOfNat (mvWeightNat (fun (v : Nat) => hnNatMulAux (Nat.succ (Nat.succ qPred2)) (zeroOrder v)) alpha)))
+                    (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha))
+                    (mvWeightNat_scale_eq (Nat.succ (Nat.succ qPred2)) zeroOrder 0 alpha)))
+                (sr_mvWeightRat_ofNat_eq poleOrder 0 alpha))))))
+  exact
+    ratLe_trans
+      (mvWeightRat (defectWeightFromOrders qPred2 zeroOrder poleOrder) alpha)
+      (ratDivSucc
+        (ratDivSucc
+          (ratSub
+            (ratOfNat (hnNatMulAux (Nat.succ (Nat.succ qPred2)) (mvWeightNat zeroOrder alpha)))
+            (ratOfNat (mvWeightNat poleOrder alpha)))
+          (Nat.succ qPred2))
+        qPred2)
+      ratZero
+      hWeightEq.fst
+      hDiv2LeZero
+
+-- Choice-Free `minCandidateOnLow` & `mem_gaussFiltration_sub_defect_div_three` (`RootLemma.lean:991-1050`)
+
+/-- Candidate entry `(gIdx, (alpha, l))` in the finite violating support `low` (`RootLemma.lean:1016`). -/
+def LowCand1 : Type := Prod Nat (Prod MvExp1 Nat)
+
+def lowCandScore (omega : Nat -> ExactRat1) (cand : LowCand1) : ExactRat1 :=
+  ratAdd (ratOfNat cand.snd.snd) (mvWeightRat omega cand.snd.fst)
+
+def AllLeCandScore (omega : Nat -> ExactRat1) (t : ExactRat1) (xs : List LowCand1) : Type :=
+  match xs with
+  | [] => Unit
+  | c :: rest => Prod (RatLe t (lowCandScore omega c)) (AllLeCandScore omega t rest)
+
+def MemLowCand (x : LowCand1) (xs : List LowCand1) : Type :=
+  match xs with
+  | [] => Empty
+  | c :: rest => Sum (x = c) (MemLowCand x rest)
+
+theorem allLeCandScore_mono
+    (omega : Nat -> ExactRat1)
+    (t1 t2 : ExactRat1)
+    (h12 : RatLe t1 t2)
+    (xs : List LowCand1) :
+    AllLeCandScore omega t2 xs -> AllLeCandScore omega t1 xs := by
+  induction xs with
+  | nil =>
+    intro _
+    exact ()
+  | cons c rest ih =>
+    intro hAll
+    exact
+      sr_prod_mk
+        (RatLe t1 (lowCandScore omega c))
+        (AllLeCandScore omega t1 rest)
+        (ratLe_trans t1 t2 (lowCandScore omega c) h12 hAll.fst)
+        (ih hAll.snd)
+
+/-- **Choice-Free Minimum Extractor on Finite Violating Support (`minCandidateOnLow`,
+    `0` `Classical.choice`, `0` `LEM`!)**:
+    Replaces non-constructive `Set.exists_min_image` (`RootLemma.lean:1042`) with structural recursion
+    using decidable `rat_le_or_lt`, returning an explicit candidate in `head :: tail` minimizing
+    `l + weight ω α`! -/
+theorem minCandidateOnLow
+    (omega : Nat -> ExactRat1)
+    (head : LowCand1)
+    (tail : List LowCand1) :
+    Sigma (best : LowCand1),
+      Prod
+        (MemLowCand best (head :: tail))
+        (AllLeCandScore omega (lowCandScore omega best) (head :: tail)) := by
+  induction tail generalizing head with
+  | nil =>
+    exact
+      sr_sigma_mk
+        (fun (best : LowCand1) =>
+          Prod
+            (MemLowCand best (head :: []))
+            (AllLeCandScore omega (lowCandScore omega best) (head :: [])))
+        head
+        (sr_prod_mk
+          (MemLowCand head (head :: []))
+          (AllLeCandScore omega (lowCandScore omega head) (head :: []))
+          (inl rfl)
+          (sr_prod_mk (RatLe (lowCandScore omega head) (lowCandScore omega head)) Unit
+            (ratLe_refl (lowCandScore omega head)) ()))
+  | cons next rest ih =>
+    cases rat_le_or_lt (lowCandScore omega head) (lowCandScore omega next) with
+    | inl hHeadLeNext =>
+      have hSub :
+          Sigma (best : LowCand1),
+            Prod
+              (MemLowCand best (head :: rest))
+              (AllLeCandScore omega (lowCandScore omega best) (head :: rest)) :=
+        ih head
+      have hBestLeHead : RatLe (lowCandScore omega hSub.fst) (lowCandScore omega head) :=
+        hSub.snd.snd.fst
+      have hBestMem : MemLowCand hSub.fst (head :: next :: rest) := by
+        cases hSub.snd.fst with
+        | inl hEqHead => exact inl hEqHead
+        | inr hInRest => exact inr (inr hInRest)
+      exact
+        sr_sigma_mk
+          (fun (best : LowCand1) =>
+            Prod
+              (MemLowCand best (head :: next :: rest))
+              (AllLeCandScore omega (lowCandScore omega best) (head :: next :: rest)))
+          hSub.fst
+          (sr_prod_mk
+            (MemLowCand hSub.fst (head :: next :: rest))
+            (AllLeCandScore omega (lowCandScore omega hSub.fst) (head :: next :: rest))
+            hBestMem
+            (sr_prod_mk
+              (RatLe (lowCandScore omega hSub.fst) (lowCandScore omega head))
+              (Prod
+                (RatLe (lowCandScore omega hSub.fst) (lowCandScore omega next))
+                (AllLeCandScore omega (lowCandScore omega hSub.fst) rest))
+              hBestLeHead
+              (sr_prod_mk
+                (RatLe (lowCandScore omega hSub.fst) (lowCandScore omega next))
+                (AllLeCandScore omega (lowCandScore omega hSub.fst) rest)
+                (ratLe_trans (lowCandScore omega hSub.fst) (lowCandScore omega head) (lowCandScore omega next) hBestLeHead hHeadLeNext)
+                hSub.snd.snd.snd)))
+    | inr hNextLtHead =>
+      have hSub :
+          Sigma (best : LowCand1),
+            Prod
+              (MemLowCand best (next :: rest))
+              (AllLeCandScore omega (lowCandScore omega best) (next :: rest)) :=
+        ih next
+      have hBestLeNext : RatLe (lowCandScore omega hSub.fst) (lowCandScore omega next) :=
+        hSub.snd.snd.fst
+      exact
+        sr_sigma_mk
+          (fun (best : LowCand1) =>
+            Prod
+              (MemLowCand best (head :: next :: rest))
+              (AllLeCandScore omega (lowCandScore omega best) (head :: next :: rest)))
+          hSub.fst
+          (sr_prod_mk
+            (MemLowCand hSub.fst (head :: next :: rest))
+            (AllLeCandScore omega (lowCandScore omega hSub.fst) (head :: next :: rest))
+            (inr hSub.snd.fst)
+            (sr_prod_mk
+              (RatLe (lowCandScore omega hSub.fst) (lowCandScore omega head))
+              (AllLeCandScore omega (lowCandScore omega hSub.fst) (next :: rest))
+              (ratLe_trans (lowCandScore omega hSub.fst) (lowCandScore omega next) (lowCandScore omega head)
+                hBestLeNext (ratLt_imp_le (lowCandScore omega next) (lowCandScore omega head) hNextLtHead))
+              hSub.snd.snd))
+
+theorem omega_rise_in_half_one_of_depth_and_defect
+    (depth defect : Nat -> ExactRat1)
+    (hDepthStep : RatEq (ratSub (depth 1) (depth 0)) ratOne)
+    (hDefectRise :
+      Prod
+        (RatLe ratZero (ratSub (defect 1) (defect 0)))
+        (RatLe (ratSub (defect 1) (defect 0)) (sintOfNat 3, 1))) :
+    Prod
+      (RatLe ratHalf
+        (ratSub
+          (ratSub (depth 1) (ratDivSucc (defect 1) 2))
+          (ratSub (depth 0) (ratDivSucc (defect 0) 2))))
+      (RatLe
+        (ratSub
+          (ratSub (depth 1) (ratDivSucc (defect 1) 2))
+          (ratSub (depth 0) (ratDivSucc (defect 0) 2)))
+        ratOne) := by
+  have hDivDiffEq :
+      RatEq
+        (ratSub (ratDivSucc (defect 1) 2) (ratDivSucc (defect 0) 2))
+        (ratDivSucc (ratSub (defect 1) (defect 0)) 2) :=
+    ratEq_trans
+      (ratAdd (ratDivSucc (defect 1) 2) (ratNeg (ratDivSucc (defect 0) 2)))
+      (ratAdd (ratDivSucc (defect 1) 2) (ratDivSucc (ratNeg (defect 0)) 2))
+      (ratDivSucc (ratSub (defect 1) (defect 0)) 2)
+      (ratAdd_eq_compat
+        (ratDivSucc (defect 1) 2) (ratDivSucc (defect 1) 2)
+        (ratNeg (ratDivSucc (defect 0) 2)) (ratDivSucc (ratNeg (defect 0)) 2)
+        (ratEq_refl (ratDivSucc (defect 1) 2))
+        (ratEq_refl (ratNeg (ratDivSucc (defect 0) 2))))
+      (sr_ratDivSucc_add_eq (defect 1) (ratNeg (defect 0)) 2)
+  have hOmegaDiffEq :
+      RatEq
+        (ratSub
+          (ratSub (depth 1) (ratDivSucc (defect 1) 2))
+          (ratSub (depth 0) (ratDivSucc (defect 0) 2)))
+        (ratSub ratOne (ratDivSucc (ratSub (defect 1) (defect 0)) 2)) :=
+    ratEq_trans
+      (ratSub
+        (ratSub (depth 1) (ratDivSucc (defect 1) 2))
+        (ratSub (depth 0) (ratDivSucc (defect 0) 2)))
+      (ratSub
+        (ratSub (depth 1) (depth 0))
+        (ratSub (ratDivSucc (defect 1) 2) (ratDivSucc (defect 0) 2)))
+      (ratSub ratOne (ratDivSucc (ratSub (defect 1) (defect 0)) 2))
+      (z1_complexSub_sub_distrib
+        (depth 1, ratZero) (depth 0, ratZero)
+        (ratDivSucc (defect 1) 2, ratZero) (ratDivSucc (defect 0) 2, ratZero)).fst
+      (ratSub_eq_compat
+        (ratSub (depth 1) (depth 0)) ratOne
+        (ratSub (ratDivSucc (defect 1) 2) (ratDivSucc (defect 0) 2))
+        (ratDivSucc (ratSub (defect 1) (defect 0)) 2)
+        hDepthStep
+        hDivDiffEq)
+  have hDivNonneg : RatLe ratZero (ratDivSucc (ratSub (defect 1) (defect 0)) 2) :=
+    ratLe_trans
+      ratZero
+      (ratDivSucc ratZero 2)
+      (ratDivSucc (ratSub (defect 1) (defect 0)) 2)
+      (z1_ratDivSucc_zero 2).snd
+      (ratLe_divSucc_mono ratZero (ratSub (defect 1) (defect 0)) 2 hDefectRise.fst)
+  have hDivLeHalf : RatLe (ratDivSucc (ratSub (defect 1) (defect 0)) 2) ratHalf :=
+    ratLe_trans
+      (ratDivSucc (ratSub (defect 1) (defect 0)) 2)
+      (ratDivSucc (sintOfNat 3, 1) 2)
+      ratHalf
+      (ratLe_divSucc_mono (ratSub (defect 1) (defect 0)) (sintOfNat 3, 1) 2 hDefectRise.snd)
+      ()
+  exact
+    sr_prod_mk
+      (RatLe ratHalf
+        (ratSub
+          (ratSub (depth 1) (ratDivSucc (defect 1) 2))
+          (ratSub (depth 0) (ratDivSucc (defect 0) 2))))
+      (RatLe
+        (ratSub
+          (ratSub (depth 1) (ratDivSucc (defect 1) 2))
+          (ratSub (depth 0) (ratDivSucc (defect 0) 2)))
+        ratOne)
+      (ratLe_trans
+        ratHalf
+        (ratSub ratOne (ratDivSucc (ratSub (defect 1) (defect 0)) 2))
+        (ratSub
+          (ratSub (depth 1) (ratDivSucc (defect 1) 2))
+          (ratSub (depth 0) (ratDivSucc (defect 0) 2)))
+        (ratLe_trans
+          ratHalf
+          (ratSub ratOne ratHalf)
+          (ratSub ratOne (ratDivSucc (ratSub (defect 1) (defect 0)) 2))
+          ()
+          (ratLe_add_compat
+            ratOne ratOne
+            (ratNeg ratHalf) (ratNeg (ratDivSucc (ratSub (defect 1) (defect 0)) 2))
+            (ratLe_refl ratOne)
+            (ratNeg_le_swap (ratDivSucc (ratSub (defect 1) (defect 0)) 2) ratHalf hDivLeHalf)))
+        hOmegaDiffEq.snd)
+      (ratLe_trans
+        (ratSub
+          (ratSub (depth 1) (ratDivSucc (defect 1) 2))
+          (ratSub (depth 0) (ratDivSucc (defect 0) 2)))
+        (ratSub ratOne (ratDivSucc (ratSub (defect 1) (defect 0)) 2))
+        ratOne
+        hOmegaDiffEq.fst
+        (ratLe_trans
+          (ratAdd ratOne (ratNeg (ratDivSucc (ratSub (defect 1) (defect 0)) 2)))
+          (ratAdd ratOne ratZero)
+          ratOne
+          (ratLe_add_compat
+            ratOne ratOne
+            (ratNeg (ratDivSucc (ratSub (defect 1) (defect 0)) 2)) ratZero
+            (ratLe_refl ratOne)
+            (ratNeg_le_swap ratZero (ratDivSucc (ratSub (defect 1) (defect 0)) 2) hDivNonneg))
+          (ratAdd_zero_right_eq ratOne).fst))
+
+theorem sr_sigma_rat_mk (P : ExactRat1 -> Type) (a : ExactRat1) (b : P a) : Sigma (x : ExactRat1), P x := (a, b)
+theorem sr_rat_refl (x : ExactRat1) : x = x := rfl
+
+theorem sr_rat_eq_symm (a b : ExactRat1) (h : a = b) : b = a :=
+  Eq.rec ExactRat1 a (fun (z : ExactRat1) (_ : a = z) => z = a) (sr_rat_refl a) b h
+
+theorem sr_rat_eq_trans (a b c : ExactRat1) (h1 : a = b) (h2 : b = c) : a = c :=
+  Eq.rec ExactRat1 b (fun (z : ExactRat1) (_ : b = z) => a = z) h1 c h2
+
+theorem sr_rat_congr (f : ExactRat1 -> ExactRat1) (a b : ExactRat1) (h : a = b) : f a = f b :=
+  Eq.rec ExactRat1 a (fun (z : ExactRat1) (_ : a = z) => f a = f z) (sr_rat_refl (f a)) b h
+
+@[simpl_nomatch]
+def shiftedRootWeight
+    (qPred2 : Nat) (zeroOrder poleOrder : Nat -> Nat) (depth : Nat -> ExactRat1) (v : Nat) : ExactRat1 :=
+  ratSub (depth v) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder v) 2)
+
+theorem shiftedRootWeight_eq
+    (qPred2 : Nat) (zeroOrder poleOrder : Nat -> Nat) (depth : Nat -> ExactRat1) (v : Nat) :
+    shiftedRootWeight qPred2 zeroOrder poleOrder depth v =
+    ratSub (depth v) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder v) 2) :=
+  sr_rat_refl (ratSub (depth v) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder v) 2))
+
+theorem sr_mvWeightRat_congr_core
+    (c1 c2 : Nat -> ExactRat1)
+    (hc : forall (v : Nat), c1 v = c2 v)
+    (alpha : MvExp1) :
+    forall (idx : Nat), mvWeightRatAux c1 idx alpha = mvWeightRatAux c2 idx alpha := by
+  induction alpha with
+  | nil =>
+    intro _
+    exact sr_rat_refl ratZero
+  | cons e rest ih =>
+    intro idx
+    exact
+      sr_rat_eq_trans
+        (ratAdd (ratMul (c1 idx) (ratOfNat e)) (mvWeightRatAux c1 (Nat.succ idx) rest))
+        (ratAdd (ratMul (c2 idx) (ratOfNat e)) (mvWeightRatAux c1 (Nat.succ idx) rest))
+        (ratAdd (ratMul (c2 idx) (ratOfNat e)) (mvWeightRatAux c2 (Nat.succ idx) rest))
+        (sr_rat_congr
+          (fun (x : ExactRat1) => ratAdd (ratMul x (ratOfNat e)) (mvWeightRatAux c1 (Nat.succ idx) rest))
+          (c1 idx) (c2 idx) (hc idx))
+        (sr_rat_congr
+          (fun (y : ExactRat1) => ratAdd (ratMul (c2 idx) (ratOfNat e)) y)
+          (mvWeightRatAux c1 (Nat.succ idx) rest)
+          (mvWeightRatAux c2 (Nat.succ idx) rest)
+          (ih (Nat.succ idx)))
+
+theorem sr_mvWeightRat_congr
+    (c1 c2 : Nat -> ExactRat1)
+    (hc : forall (v : Nat), c1 v = c2 v)
+    (alpha : MvExp1) :
+    mvWeightRat c1 alpha = mvWeightRat c2 alpha :=
+  sr_mvWeightRat_congr_core c1 c2 hc alpha 0
+
+theorem gaussFiltration_weight_congr
+    (R : CommRing1)
+    (F : ExactRat1 -> crCar R -> Type)
+    (c1 c2 : Nat -> ExactRat1)
+    (hc : forall (v : Nat), c1 v = c2 v)
+    (t : ExactRat1)
+    (f : MvPoly1 R)
+    (hf : gaussFiltration R F c1 t f) :
+    gaussFiltration R F c2 t f :=
+  fun (alpha : MvExp1) =>
+    Eq.rec ExactRat1
+      (mvWeightRat c1 alpha)
+      (fun (w : ExactRat1) (_ : mvWeightRat c1 alpha = w) => F (ratSub t w) (mvCoeff R f alpha))
+      (hf alpha)
+      (mvWeightRat c2 alpha)
+      (sr_mvWeightRat_congr c1 c2 hc alpha)
+
+/-- Constructive `SL_2(W)` Frobenius-cycle orbit datum for `mem_gaussFiltration_sub_defect_div_three`
+    (`RootLemma.lean:991-1050`, `0` `Classical.choice`, `0` `LEM`!). -/
+structure ConstructiveRootLemmaOrbit1
+    (W R : CommRing1)
+    (liftW : FiniteResidueLiftData1 W)
+    (qPred2 : Nat)
+    (w : crCar R)
+    (emb : CommRingHom1 W R)
+    (zeroOrder poleOrder : Nat -> Nat)
+    (depth : Nat -> ExactRat1)
+    (v0 : ExactRat1)
+    (f : MvPoly1 R) where
+  polyTranslate : Nat -> MvPoly1 R
+  mulIdx : Nat -> Nat -> Nat
+  lowList : List LowCand1
+  sideConds :
+    Prod
+      (@FiniteResidueLiftData1.resCard W liftW = Nat.succ (Nat.succ qPred2))
+      (Prod
+        (polyTranslate 0 = f)
+        (Prod
+          (RatEq (ratSub (depth 1) (depth 0)) ratOne)
+          (Prod
+            (RatLe ratZero
+              (ratSub
+                (defectWeightFromOrders qPred2 zeroOrder poleOrder 1)
+                (defectWeightFromOrders qPred2 zeroOrder poleOrder 0)))
+            (RatLe
+              (ratSub
+                (defectWeightFromOrders qPred2 zeroOrder poleOrder 1)
+                (defectWeightFromOrders qPred2 zeroOrder poleOrder 0))
+              (sintOfNat 3, 1)))))
+  lowListSound :
+    forall (cand : LowCand1),
+      MemLowCand cand lowList ->
+      Prod
+        (RatLt
+          (lowCandScore (shiftedRootWeight qPred2 zeroOrder poleOrder depth) cand)
+          v0)
+        (RingDvd1 R (ringPowAux R w (Nat.succ cand.snd.snd))
+          (mvCoeff R (polyTranslate cand.fst) cand.snd.fst) -> Empty)
+  memOfLowBound :
+    forall (t : ExactRat1),
+      RatLe t v0 ->
+      AllLeCandScore (shiftedRootWeight qPred2 zeroOrder poleOrder depth) t lowList ->
+      forall (g : Nat),
+        gaussFiltration R (adicFiltration R w)
+          (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+          t (polyTranslate g)
+  quotAuxAtMin :
+    forall (g0 : Nat) (alpha : MvExp1) (l : Nat),
+      (forall (h : Nat),
+        gaussFiltration R (adicFiltration R w)
+          (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+          (ratAdd (ratOfNat l)
+            (mvWeightRat (shiftedRootWeight qPred2 zeroOrder poleOrder depth) alpha))
+          (polyTranslate (mulIdx h g0))) ->
+      Prod (RatLe ratHalf
+             (ratSub
+               (shiftedRootWeight qPred2 zeroOrder poleOrder depth 1)
+               (shiftedRootWeight qPred2 zeroOrder poleOrder depth 0)))
+           (RatLe
+             (ratSub
+               (shiftedRootWeight qPred2 zeroOrder poleOrder depth 1)
+               (shiftedRootWeight qPred2 zeroOrder poleOrder depth 0))
+             ratOne) ->
+      QuotientAuxFormData1 W R liftW w emb zeroOrder poleOrder
+        (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+        (polyTranslate g0) alpha l
+
+theorem sr_divSucc2_nonpos (u : ExactRat1) (hu : RatLe u ratZero) :
+    RatLe (ratDivSucc u 2) ratZero :=
+  ratLe_trans
+    (ratDivSucc u 2)
+    (ratDivSucc ratZero 2)
+    ratZero
+    (ratLe_divSucc_mono u ratZero 2 hu)
+    (z1_ratDivSucc_zero 2).fst
+
+theorem sr_sub_le_shiftedWeight
+    (qPred2 : Nat)
+    (zeroOrder poleOrder : Nat -> Nat)
+    (depth : Nat -> ExactRat1)
+    (alpha : MvExp1) :
+    RatLe
+      (ratSub
+        (mvWeightRat depth alpha)
+        (ratDivSucc (mvWeightRat (defectWeightFromOrders qPred2 zeroOrder poleOrder) alpha) 2))
+      (mvWeightRat (shiftedRootWeight qPred2 zeroOrder poleOrder depth) alpha) :=
+  Eq.rec ExactRat1
+    (mvWeightRat
+      (fun (v : Nat) => ratSub (depth v) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder v) 2))
+      alpha)
+    (fun (rhs : ExactRat1)
+         (_ : mvWeightRat
+                (fun (v : Nat) => ratSub (depth v) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder v) 2))
+                alpha = rhs) =>
+      RatLe
+        (ratSub
+          (mvWeightRat depth alpha)
+          (ratDivSucc (mvWeightRat (defectWeightFromOrders qPred2 zeroOrder poleOrder) alpha) 2))
+        rhs)
+    (weight_sub_defectWeight_div_three
+      depth (defectWeightFromOrders qPred2 zeroOrder poleOrder) alpha).snd
+    (mvWeightRat (shiftedRootWeight qPred2 zeroOrder poleOrder depth) alpha)
+    (sr_rat_eq_symm
+      (mvWeightRat (shiftedRootWeight qPred2 zeroOrder poleOrder depth) alpha)
+      (mvWeightRat
+        (fun (v : Nat) => ratSub (depth v) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder v) 2))
+        alpha)
+      (sr_mvWeightRat_congr
+        (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+        (fun (v : Nat) => ratSub (depth v) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder v) 2))
+        (shiftedRootWeight_eq qPred2 zeroOrder poleOrder depth)
+        alpha))
+
+theorem sr_depth_le_omega_of_div_nonpos
+    (d df om : ExactRat1)
+    (hDiv : RatLe df ratZero)
+    (hSub : RatLe (ratSub d df) om) :
+    RatLe d om :=
+  ratLe_trans
+    d
+    (ratSub d df)
+    om
+    (ratLe_self_add_nonneg
+      d
+      (ratNeg df)
+      (ratLe_eq_compat
+        (ratNeg ratZero) ratZero
+        (ratNeg df) (ratNeg df)
+        (ratEq_refl ratZero)
+        (ratEq_refl (ratNeg df))
+        (ratNeg_le_swap df ratZero hDiv)))
+    hSub
+
+theorem sr_lt_sub_of_le_and_add_lt
+    (lNat d om v0 : ExactRat1)
+    (hdLeOm : RatLe d om)
+    (hLt : RatLt (ratAdd lNat om) v0) :
+    RatLt lNat (ratSub v0 d) :=
+  z1_ratAdd_cancel_right_lt
+    lNat
+    (ratSub v0 d)
+    d
+    (ratLt_le_trans
+      (ratAdd lNat d)
+      v0
+      (ratAdd (ratSub v0 d) d)
+      (ratLe_lt_trans
+        (ratAdd lNat d)
+        (ratAdd lNat om)
+        v0
+        (ratLe_add_compat lNat lNat d om (ratLe_refl lNat) hdLeOm)
+        hLt)
+      (ratEq_trans
+        v0
+        (ratAdd (ratAdd d v0) (ratNeg d))
+        (ratAdd (ratSub v0 d) d)
+        (ratEq_symm
+          (ratAdd (ratAdd d v0) (ratNeg d))
+          v0
+          (z1_ratAdd_unadd_left_eq d v0))
+        (ratEq_trans
+          (ratAdd (ratAdd d v0) (ratNeg d))
+          (ratAdd d (ratSub v0 d))
+          (ratAdd (ratSub v0 d) d)
+          (ratAdd_assoc_eq d v0 (ratNeg d))
+          (ratAdd_comm_eq d (ratSub v0 d)))).fst)
+
+theorem sr_contradict_dvd_from_lt_sub
+    (R : CommRing1)
+    (w coeff : crCar R)
+    (l : Nat)
+    (v0 d : ExactRat1)
+    (hNotDvd : RingDvd1 R (ringPowAux R w (Nat.succ l)) coeff -> Empty)
+    (hMem : adicFiltration R w (ratSub v0 d) coeff)
+    (hLt : RatLt (ratOfNat l) (ratSub v0 d)) :
+    Empty :=
+  hNotDvd
+    (ringDvd1_pow_mono R w coeff
+      (Nat.succ l)
+      (ratNatCeil (ratSub v0 d))
+      (succ_le_ratNatCeil_of_lt l (ratSub v0 d) hLt)
+      hMem)
+
+theorem sr_contradict_best_cand
+    (W R : CommRing1)
+    (liftW : FiniteResidueLiftData1 W)
+    (qPred2 : Nat)
+    (w : crCar R)
+    (emb : CommRingHom1 W R)
+    (zeroOrder poleOrder : Nat -> Nat)
+    (depth : Nat -> ExactRat1)
+    (v0 : ExactRat1)
+    (f : MvPoly1 R)
+    (hqCard : @FiniteResidueLiftData1.resCard W liftW = Nat.succ (Nat.succ qPred2))
+    (polyTranslate : Nat -> MvPoly1 R)
+    (mulIdx : Nat -> Nat -> Nat)
+    (lowList : List LowCand1)
+    (lowListSound :
+      forall (cand : LowCand1),
+        MemLowCand cand lowList ->
+        Prod
+          (RatLt
+            (lowCandScore (shiftedRootWeight qPred2 zeroOrder poleOrder depth) cand)
+            v0)
+          (RingDvd1 R (ringPowAux R w (Nat.succ cand.snd.snd))
+            (mvCoeff R (polyTranslate cand.fst) cand.snd.fst) -> Empty))
+    (memOfLowBound :
+      forall (t : ExactRat1),
+        RatLe t v0 ->
+        AllLeCandScore (shiftedRootWeight qPred2 zeroOrder poleOrder depth) t lowList ->
+        forall (g : Nat),
+          gaussFiltration R (adicFiltration R w)
+            (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+            t (polyTranslate g))
+    (quotAuxAtMin :
+      forall (g0 : Nat) (alpha : MvExp1) (l : Nat),
+        (forall (h : Nat),
+          gaussFiltration R (adicFiltration R w)
+            (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+            (ratAdd (ratOfNat l)
+              (mvWeightRat (shiftedRootWeight qPred2 zeroOrder poleOrder depth) alpha))
+            (polyTranslate (mulIdx h g0))) ->
+        Prod (RatLe ratHalf
+               (ratSub
+                 (shiftedRootWeight qPred2 zeroOrder poleOrder depth 1)
+                 (shiftedRootWeight qPred2 zeroOrder poleOrder depth 0)))
+             (RatLe
+               (ratSub
+                 (shiftedRootWeight qPred2 zeroOrder poleOrder depth 1)
+                 (shiftedRootWeight qPred2 zeroOrder poleOrder depth 0))
+               ratOne) ->
+        QuotientAuxFormData1 W R liftW w emb zeroOrder poleOrder
+          (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+          (polyTranslate g0) alpha l)
+    (hf :
+      forall (g : Nat),
+        gaussFiltration R (adicFiltration R w) depth v0 (polyTranslate g))
+    (hOmegaStep :
+      Prod
+        (RatLe ratHalf
+          (ratSub
+            (shiftedRootWeight qPred2 zeroOrder poleOrder depth 1)
+            (shiftedRootWeight qPred2 zeroOrder poleOrder depth 0)))
+        (RatLe
+          (ratSub
+            (shiftedRootWeight qPred2 zeroOrder poleOrder depth 1)
+            (shiftedRootWeight qPred2 zeroOrder poleOrder depth 0))
+          ratOne))
+    (head : LowCand1)
+    (tail : List LowCand1)
+    (hLsEq : head :: tail = lowList)
+    (best : LowCand1)
+    (hBestMemCons : MemLowCand best (head :: tail))
+    (hBestAllCons :
+      AllLeCandScore
+        (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+        (lowCandScore (shiftedRootWeight qPred2 zeroOrder poleOrder depth) best)
+        (head :: tail)) :
+    gaussFiltration R (adicFiltration R w)
+      (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+      v0 f := by
+  have hBestInLow : MemLowCand best lowList :=
+    Eq.rec (List LowCand1) (head :: tail)
+      (fun (xs : List LowCand1) (_ : head :: tail = xs) => MemLowCand best xs)
+      hBestMemCons
+      lowList
+      hLsEq
+  have hBestAllLow :
+      AllLeCandScore
+        (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+        (lowCandScore (shiftedRootWeight qPred2 zeroOrder poleOrder depth) best)
+        lowList :=
+    Eq.rec (List LowCand1) (head :: tail)
+      (fun (xs : List LowCand1) (_ : head :: tail = xs) =>
+        AllLeCandScore
+          (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+          (lowCandScore (shiftedRootWeight qPred2 zeroOrder poleOrder depth) best)
+          xs)
+      hBestAllCons
+      lowList
+      hLsEq
+  have hSoundBest :
+      Prod
+        (RatLt
+          (lowCandScore (shiftedRootWeight qPred2 zeroOrder poleOrder depth) best)
+          v0)
+        (RingDvd1 R (ringPowAux R w (Nat.succ best.snd.snd))
+          (mvCoeff R (polyTranslate best.fst) best.snd.fst) -> Empty) :=
+    lowListSound best hBestInLow
+  have hLeastTranslates :
+      forall (h : Nat),
+        gaussFiltration R (adicFiltration R w)
+          (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+          (lowCandScore (shiftedRootWeight qPred2 zeroOrder poleOrder depth) best)
+          (polyTranslate (mulIdx h best.fst)) :=
+    fun h =>
+      memOfLowBound
+        (lowCandScore (shiftedRootWeight qPred2 zeroOrder poleOrder depth) best)
+        (ratLt_imp_le
+          (lowCandScore (shiftedRootWeight qPred2 zeroOrder poleOrder depth) best)
+          v0
+          hSoundBest.fst)
+        hBestAllLow
+        (mulIdx h best.fst)
+  have hDefNonpos :
+      RatLe
+        (mvWeightRat (defectWeightFromOrders qPred2 zeroOrder poleOrder) best.snd.fst)
+        ratZero :=
+    defect_nonpos_of_extreme_term
+      W R liftW qPred2
+      hqCard
+      w emb zeroOrder poleOrder
+      (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+      (polyTranslate best.fst)
+      best.snd.fst
+      best.snd.snd
+      (quotAuxAtMin
+        best.fst best.snd.fst best.snd.snd
+        hLeastTranslates hOmegaStep)
+      hSoundBest.snd
+  have hDepthLeOmega :
+      RatLe
+        (mvWeightRat depth best.snd.fst)
+        (mvWeightRat (shiftedRootWeight qPred2 zeroOrder poleOrder depth) best.snd.fst) :=
+    sr_depth_le_omega_of_div_nonpos
+      (mvWeightRat depth best.snd.fst)
+      (ratDivSucc (mvWeightRat (defectWeightFromOrders qPred2 zeroOrder poleOrder) best.snd.fst) 2)
+      (mvWeightRat (shiftedRootWeight qPred2 zeroOrder poleOrder depth) best.snd.fst)
+      (sr_divSucc2_nonpos
+        (mvWeightRat (defectWeightFromOrders qPred2 zeroOrder poleOrder) best.snd.fst)
+        hDefNonpos)
+      (sr_sub_le_shiftedWeight qPred2 zeroOrder poleOrder depth best.snd.fst)
+  have hLLtSub :
+      RatLt
+        (ratOfNat best.snd.snd)
+        (ratSub v0 (mvWeightRat depth best.snd.fst)) :=
+    sr_lt_sub_of_le_and_add_lt
+      (ratOfNat best.snd.snd)
+      (mvWeightRat depth best.snd.fst)
+      (mvWeightRat (shiftedRootWeight qPred2 zeroOrder poleOrder depth) best.snd.fst)
+      v0
+      hDepthLeOmega
+      hSoundBest.fst
+  exact
+    srEmptyElim
+      (sr_contradict_dvd_from_lt_sub
+        R w
+        (mvCoeff R (polyTranslate best.fst) best.snd.fst)
+        best.snd.snd
+        v0
+        (mvWeightRat depth best.snd.fst)
+        hSoundBest.snd
+        (hf best.fst best.snd.fst)
+        hLLtSub)
+
+theorem sr_mem_gaussFiltration_from_orbit_fields
+    (W R : CommRing1)
+    (liftW : FiniteResidueLiftData1 W)
+    (qPred2 : Nat)
+    (w : crCar R)
+    (emb : CommRingHom1 W R)
+    (zeroOrder poleOrder : Nat -> Nat)
+    (depth : Nat -> ExactRat1)
+    (v0 : ExactRat1)
+    (f : MvPoly1 R)
+    (hqCard : @FiniteResidueLiftData1.resCard W liftW = Nat.succ (Nat.succ qPred2))
+    (polyTranslate : Nat -> MvPoly1 R)
+    (idTranslateEq : polyTranslate 0 = f)
+    (mulIdx : Nat -> Nat -> Nat)
+    (depthStepEqOne : RatEq (ratSub (depth 1) (depth 0)) ratOne)
+    (defectRiseInIcc :
+      Prod
+        (RatLe ratZero
+          (ratSub
+            (defectWeightFromOrders qPred2 zeroOrder poleOrder 1)
+            (defectWeightFromOrders qPred2 zeroOrder poleOrder 0)))
+        (RatLe
+          (ratSub
+            (defectWeightFromOrders qPred2 zeroOrder poleOrder 1)
+            (defectWeightFromOrders qPred2 zeroOrder poleOrder 0))
+          (sintOfNat 3, 1)))
+    (lowList : List LowCand1)
+    (lowListSound :
+      forall (cand : LowCand1),
+        MemLowCand cand lowList ->
+        Prod
+          (RatLt
+            (lowCandScore (shiftedRootWeight qPred2 zeroOrder poleOrder depth) cand)
+            v0)
+          (RingDvd1 R (ringPowAux R w (Nat.succ cand.snd.snd))
+            (mvCoeff R (polyTranslate cand.fst) cand.snd.fst) -> Empty))
+    (memOfLowBound :
+      forall (t : ExactRat1),
+        RatLe t v0 ->
+        AllLeCandScore (shiftedRootWeight qPred2 zeroOrder poleOrder depth) t lowList ->
+        forall (g : Nat),
+          gaussFiltration R (adicFiltration R w)
+            (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+            t (polyTranslate g))
+    (quotAuxAtMin :
+      forall (g0 : Nat) (alpha : MvExp1) (l : Nat),
+        (forall (h : Nat),
+          gaussFiltration R (adicFiltration R w)
+            (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+            (ratAdd (ratOfNat l)
+              (mvWeightRat (shiftedRootWeight qPred2 zeroOrder poleOrder depth) alpha))
+            (polyTranslate (mulIdx h g0))) ->
+        Prod (RatLe ratHalf
+               (ratSub
+                 (shiftedRootWeight qPred2 zeroOrder poleOrder depth 1)
+                 (shiftedRootWeight qPred2 zeroOrder poleOrder depth 0)))
+             (RatLe
+               (ratSub
+                 (shiftedRootWeight qPred2 zeroOrder poleOrder depth 1)
+                 (shiftedRootWeight qPred2 zeroOrder poleOrder depth 0))
+               ratOne) ->
+        QuotientAuxFormData1 W R liftW w emb zeroOrder poleOrder
+          (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+          (polyTranslate g0) alpha l)
+    (hf :
+      forall (g : Nat),
+        gaussFiltration R (adicFiltration R w) depth v0 (polyTranslate g)) :
+    gaussFiltration R (adicFiltration R w)
+      (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+      v0 f := by
+  have hOmegaStepRaw :
+      Prod
+        (RatLe ratHalf
+          (ratSub
+            (ratSub (depth 1) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder 1) 2))
+            (ratSub (depth 0) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder 0) 2))))
+        (RatLe
+          (ratSub
+            (ratSub (depth 1) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder 1) 2))
+            (ratSub (depth 0) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder 0) 2)))
+          ratOne) :=
+    omega_rise_in_half_one_of_depth_and_defect
+      depth
+      (defectWeightFromOrders qPred2 zeroOrder poleOrder)
+      depthStepEqOne
+      defectRiseInIcc
+  have hOmegaStep1 :
+      Prod
+        (RatLe ratHalf
+          (ratSub
+            (shiftedRootWeight qPred2 zeroOrder poleOrder depth 1)
+            (ratSub (depth 0) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder 0) 2))))
+        (RatLe
+          (ratSub
+            (shiftedRootWeight qPred2 zeroOrder poleOrder depth 1)
+            (ratSub (depth 0) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder 0) 2)))
+          ratOne) :=
+    Eq.rec ExactRat1
+      (ratSub (depth 1) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder 1) 2))
+      (fun (x1 : ExactRat1) (_ : ratSub (depth 1) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder 1) 2) = x1) =>
+        Prod
+          (RatLe ratHalf
+            (ratSub x1 (ratSub (depth 0) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder 0) 2))))
+          (RatLe
+            (ratSub x1 (ratSub (depth 0) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder 0) 2)))
+            ratOne))
+      hOmegaStepRaw
+      (shiftedRootWeight qPred2 zeroOrder poleOrder depth 1)
+      (sr_rat_eq_symm
+        (shiftedRootWeight qPred2 zeroOrder poleOrder depth 1)
+        (ratSub (depth 1) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder 1) 2))
+        (shiftedRootWeight_eq qPred2 zeroOrder poleOrder depth 1))
+  have hOmegaStep :
+      Prod
+        (RatLe ratHalf
+          (ratSub
+            (shiftedRootWeight qPred2 zeroOrder poleOrder depth 1)
+            (shiftedRootWeight qPred2 zeroOrder poleOrder depth 0)))
+        (RatLe
+          (ratSub
+            (shiftedRootWeight qPred2 zeroOrder poleOrder depth 1)
+            (shiftedRootWeight qPred2 zeroOrder poleOrder depth 0))
+          ratOne) :=
+    Eq.rec ExactRat1
+      (ratSub (depth 0) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder 0) 2))
+      (fun (x0 : ExactRat1) (_ : ratSub (depth 0) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder 0) 2) = x0) =>
+        Prod
+          (RatLe ratHalf (ratSub (shiftedRootWeight qPred2 zeroOrder poleOrder depth 1) x0))
+          (RatLe (ratSub (shiftedRootWeight qPred2 zeroOrder poleOrder depth 1) x0) ratOne))
+      hOmegaStep1
+      (shiftedRootWeight qPred2 zeroOrder poleOrder depth 0)
+      (sr_rat_eq_symm
+        (shiftedRootWeight qPred2 zeroOrder poleOrder depth 0)
+        (ratSub (depth 0) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder 0) 2))
+        (shiftedRootWeight_eq qPred2 zeroOrder poleOrder depth 0))
+  have hCheckLow :
+      forall (ls : List LowCand1),
+        ls = lowList ->
+        gaussFiltration R (adicFiltration R w)
+          (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+          v0 f := by
+    intro ls hLsEq
+    cases ls with
+    | nil =>
+      have hAllEmpty :
+          AllLeCandScore
+            (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+            v0 lowList :=
+        Eq.rec (List LowCand1) []
+          (fun (xs : List LowCand1) (_ : [] = xs) =>
+            AllLeCandScore (shiftedRootWeight qPred2 zeroOrder poleOrder depth) v0 xs)
+          ()
+          lowList
+          hLsEq
+      exact
+        Eq.rec (MvPoly1 R)
+          (polyTranslate 0)
+          (fun (poly : MvPoly1 R) (_ : polyTranslate 0 = poly) =>
+            gaussFiltration R (adicFiltration R w)
+              (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+              v0 poly)
+          (memOfLowBound v0 (ratLe_refl v0) hAllEmpty 0)
+          f
+          idTranslateEq
+    | cons head tail =>
+      exact
+        sr_contradict_best_cand
+          W R liftW qPred2 w emb zeroOrder poleOrder depth v0 f
+          hqCard polyTranslate mulIdx lowList lowListSound memOfLowBound quotAuxAtMin
+          hf hOmegaStep head tail hLsEq
+          (minCandidateOnLow (shiftedRootWeight qPred2 zeroOrder poleOrder depth) head tail).fst
+          (minCandidateOnLow (shiftedRootWeight qPred2 zeroOrder poleOrder depth) head tail).snd.fst
+          (minCandidateOnLow (shiftedRootWeight qPred2 zeroOrder poleOrder depth) head tail).snd.snd
+  exact hCheckLow lowList rfl
+
+/-- **Choice-Free Filtration Improvement by `-defect / 3`
+    (`mem_gaussFiltration_sub_defect_div_three`, `RootLemma.lean:991-1050`,
+    `0` axioms, `0` `Classical.choice`, `0` `LEM`!)**:
+    If every `SL_2(W)` translate `polyTranslate g` lies in `gaussFiltration (adicFiltration w) depth v0`
+    and `depth` rises by `1`, then `f` lies in
+      `gaussFiltration (adicFiltration w) (fun v => depth v - defect v / 3) v0`! -/
+@[rh "UpperBound.ElementaryDivisors.RootLemma", vol2 "chapter-22", tag "EN_AG_Z2_05" "Choice-Free Gauss-Filtration Pieri Defect Improvement"]
+theorem mem_gaussFiltration_sub_defect_div_three
+    (W R : CommRing1)
+    (liftW : FiniteResidueLiftData1 W)
+    (qPred2 : Nat)
+    (w : crCar R)
+    (emb : CommRingHom1 W R)
+    (zeroOrder poleOrder : Nat -> Nat)
+    (depth : Nat -> ExactRat1)
+    (v0 : ExactRat1)
+    (f : MvPoly1 R)
+    (orb : ConstructiveRootLemmaOrbit1 W R liftW qPred2 w emb zeroOrder poleOrder depth v0 f)
+    (hf :
+      forall (g : Nat),
+        gaussFiltration R (adicFiltration R w) depth v0
+          (@ConstructiveRootLemmaOrbit1.polyTranslate W R liftW qPred2 w emb zeroOrder poleOrder depth v0 f orb g)) :
+    gaussFiltration R (adicFiltration R w)
+      (fun (v : Nat) => ratSub (depth v) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder v) 2))
+      v0 f :=
+  gaussFiltration_weight_congr
+    R (adicFiltration R w)
+    (shiftedRootWeight qPred2 zeroOrder poleOrder depth)
+    (fun (v : Nat) => ratSub (depth v) (ratDivSucc (defectWeightFromOrders qPred2 zeroOrder poleOrder v) 2))
+    (shiftedRootWeight_eq qPred2 zeroOrder poleOrder depth)
+    v0 f
+    (sr_mem_gaussFiltration_from_orbit_fields
+      W R liftW qPred2 w emb zeroOrder poleOrder depth v0 f
+      orb.snd.snd.snd.fst.fst
+      orb.fst
+      orb.snd.snd.snd.fst.snd.fst
+      orb.snd.fst
+      orb.snd.snd.snd.fst.snd.snd.fst
+      orb.snd.snd.snd.fst.snd.snd.snd
+      orb.snd.snd.fst
+      orb.snd.snd.snd.snd.fst
+      orb.snd.snd.snd.snd.snd.fst
+      orb.snd.snd.snd.snd.snd.snd
+      hf)
+
+-- ============================================================================
+-- 4. `NC-24a` (Part 2d): Failure of Extreme-Term Nonpositive Defect Outside `[1/2, 1]`
+-- ============================================================================
+
+def collapsedZeroWeights (_ : Nat) : ExactRat1 := ratZero
+def unitZeroOrder (v : Nat) : Nat :=
+  match v with
+  | 0 => 0
+  | Nat.succ _ => 2
+def zeroPoleOrder (_ : Nat) : Nat := 0
+
+/-- **`NC-24a` (Part 2d — Nonpositive Defect Fails When Weight Rise Leaves `[1/2, 1]`)**:
+    When variable weights collapse to `c = 0` (`c(Y) - c(X) = 0 < 1/2`, outside `[1/2, 1]`),
+    every `SL_2(F_2)` translate of `Y` (`poly_0 = Y = [0, 1]`, `poly_1 = X + Y`) lies in
+    `gaussFiltration (adicFiltration 0) c 0` with `0^(0+1) ∤ coeff(Y, [0, 1]) = 1`,
+    YET the defect of `α = [0, 1]` at `q = 2` is `(2 * 1 - 0) / (2 * 1) = 2 >_Q 0`! -/
+@[rh "UpperBound.ElementaryDivisors.RootLemma", vol2 "chapter-22", tag "EN_NC24A_DEFECT_WINDOW_FAILURE" "NC-24a Defect Nonpositivity Failure Outside [1/2, 1] Weight Window"]
+theorem defect_nonpos_fails_outside_half_one_window :
+    Prod
+      (RatLe ratHalf (ratSub (collapsedZeroWeights 1) (collapsedZeroWeights 0)) -> Empty)
+      (Prod
+        (gaussFiltration F2CommRing1 (adicFiltration F2CommRing1 false) collapsedZeroWeights ratZero
+          (mvMonomial F2CommRing1 (0 :: 1 :: []) true))
+        (Prod
+          (RingDvd1 F2CommRing1 (ringPowAux F2CommRing1 false 1)
+            (mvCoeff F2CommRing1 (mvMonomial F2CommRing1 (0 :: 1 :: []) true) (0 :: 1 :: [])) -> Empty)
+          (RatLt ratZero
+            (mvWeightRat (defectWeightFromOrders 0 unitZeroOrder zeroPoleOrder) (0 :: 1 :: []))))) :=
+  sr_prod_mk
+    (RatLe ratHalf (ratSub ratZero ratZero) -> Empty)
+    (Prod
+      (gaussFiltration F2CommRing1 (adicFiltration F2CommRing1 false) collapsedZeroWeights ratZero
+        (mvMonomial F2CommRing1 (0 :: 1 :: []) true))
+      (Prod
+        (RingDvd1 F2CommRing1 (ringPowAux F2CommRing1 false 1)
+          (mvCoeff F2CommRing1 (mvMonomial F2CommRing1 (0 :: 1 :: []) true) (0 :: 1 :: [])) -> Empty)
+        (RatLt ratZero
+          (mvWeightRat (defectWeightFromOrders 0 unitZeroOrder zeroPoleOrder) (0 :: 1 :: [])))))
+    (fun (hBad : Empty) => hBad)
+    (sr_prod_mk
+      (gaussFiltration F2CommRing1 (adicFiltration F2CommRing1 false) collapsedZeroWeights ratZero
+        (mvMonomial F2CommRing1 (0 :: 1 :: []) true))
+      (Prod
+        (RingDvd1 F2CommRing1 (ringPowAux F2CommRing1 false 1)
+          (mvCoeff F2CommRing1 (mvMonomial F2CommRing1 (0 :: 1 :: []) true) (0 :: 1 :: [])) -> Empty)
+        (RatLt ratZero
+          (mvWeightRat (defectWeightFromOrders 0 unitZeroOrder zeroPoleOrder) (0 :: 1 :: []))))
+      (monomial_mem_gaussFiltration
+        F2CommRing1
+        (adicFiltration F2CommRing1 false)
+        (adicFiltration_isRatFiltration F2CommRing1 false)
+        collapsedZeroWeights
+        ratZero
+        (0 :: 1 :: [])
+        true
+        (mem_adicFiltration_of_nonpos F2CommRing1 false true
+          (ratSub ratZero (mvWeightRat collapsedZeroWeights (0 :: 1 :: [])))
+          ()))
+      (sr_prod_mk
+        (RingDvd1 F2CommRing1 false true -> Empty)
+        (RatLt ratZero
+          (mvWeightRat (defectWeightFromOrders 0 unitZeroOrder zeroPoleOrder) (0 :: 1 :: [])))
+        (fun (hDvd : RingDvd1 F2CommRing1 false true) =>
+          CategoryTheory.bool_false_ne_true hDvd.snd)
+        ()))
+
+end AlgebraicGeometry

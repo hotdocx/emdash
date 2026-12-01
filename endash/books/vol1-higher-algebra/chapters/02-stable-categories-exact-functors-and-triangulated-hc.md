@@ -1,0 +1,164 @@
+<a id="chapter-2"></a>
+
+# Chapter 2. Stable Categories, Exact Functors, and the Triangulated Homotopy Category $h\mathcal{C}$
+
+In Chapter 1 of *Higher Algebra* ([Lurie 2017](#ref-lurie-ha), §§1.1.1–1.1.4), a
+pointed $\infty$-category $\mathcal{C}$ with finite limits and colimits is
+**stable** when suspension $\Sigma : \mathcal{C} \to \mathcal{C}$ and loop
+$\Omega : \mathcal{C} \to \mathcal{C}$ are mutually inverse equivalences—or
+equivalently, when squares are pullbacks if and only if they are pushouts. Even
+though $\mathcal{C}$ itself is homotopy-coherent rather than additive in the
+strict 1-categorical sense, passing to its homotopy category $h\mathcal{C}$
+produces an honest **Verdier triangulated category** ([Verdier 1996](#ref-verdier)),
+and finite-limit-preserving functors become **exact functors**.
+
+This chapter presents the `0`-axiom `endash` formalization of §§1.1.1–1.1.4
+across `Cat.StableExt`, `HigherAlgebra.ExactFunctors`, and
+`HigherAlgebra.Triangulated`, grounded on Volume 0's categorical and additive
+foundations (@vol0[chapter-2], @vol0[chapter-8], @vol0[chapter-10],
+@vol0[chapter-11], @vol0[chapter-12], @vol0[chapter-26], @vol0[chapter-30],
+@vol0[chapter-31]).
+
+> **Alignment Box 2.1 — Stable $\infty$-Categories, Exact Functors, & Triangulated $h\mathcal{C}$ (@ha[1.1.1.9] / @kerodon[006P], @ha[1.1.3.6] / @kerodon[017R], @ha[1.1.4.1] / @kerodon[0180]).**
+>
+> - **Classical Simplicial Approach (*Higher Algebra* §§1.1.1–1.1.4):** Stability
+>   is formulated on quasicategories via 2-by-2 pushout/pullback pasting
+>   rectangles of simplicial horns; the abelian group law on $\pi_0\mathrm{Map}_{\mathcal{C}}(X, Y)$
+>   and the octahedral axiom (TR4) on $h\mathcal{C}$ are extracted by choosing
+>   horn fillers.
+> - **Synthetic `endash` Formulation (`Cat.StableExt`, `HigherAlgebra.ExactFunctors`, `HigherAlgebra.Triangulated`, `0` axioms):**
+>   `StableExt.StableCat` packages a pointed mapping carrier with zero object,
+>   mutual inverse $(\Sigma, \Omega)$ shift equivalences, and fiber/cofiber
+>   `ExactTriangle`s. Eckmann–Hilton commutativity on $\Omega^2$ (@vol0[chapter-8])
+>   transports along univalence of $\mathrm{Map}_{\mathcal{C}}(X, Y) \simeq \Omega^2\,\mathrm{Map}_{\mathcal{C}}(X, \Sigma^2 Y)$
+>   to equip $\mathrm{Ext}^n_{\mathcal{C}}(X, Y)$ directly with Volume 0's
+>   `AbGroup` structure (@vol0[chapter-31]). `TriangulatedCat` then refines
+>   Volume 0's `PreadditiveCat` with TR1–TR4.
+> - **Anti-Collapse Soundness Guards (`NC-13b` Part 1 & `NC-14a` Part 2a):**
+>   1. `StableExt.pointed_grpd_not_stable` proves that unstable `PointedGrpd`
+>      fails stability ($\Sigma\emptyset \simeq S^0 \not\simeq \mathbf{1}$ and
+>      $\Omega\Sigma S^0 \simeq \Omega S^1 \simeq \mathbb{Z} \not\simeq \mathrm{Bool}$);
+>   2. `HigherAlgebra.constTrue_fails_triangle_preservation` proves that a
+>      non-zero-preserving pointed endofunctor fails exact-triangle preservation
+>      into `Empty`.
+
+## 2.1 Synthetic Stable Categories and Non-Stability of $\mathsf{PointedGrpd}$
+
+A synthetic stable category $\mathcal{C} : \mathsf{StableExt.StableCat}$
+(@ha[1.1.1.9], @kerodon[006P]) provides:
+
+1. objects $\mathrm{Obj}(\mathcal{C})$ and mapping groupoids
+   $\mathrm{Map}_{\mathcal{C}}(X, Y) : \mathsf{Grpd}(0)$ with composition and
+   zero object $0$;
+2. suspension $X \mapsto X[1]$ and loop $X \mapsto X[-1]$ equivalences extending
+   to integer shifts $Y[z]$ for all $z : \mathbb{Z}$; and
+3. **exact triangles** (@ha[1.1.2.8], @kerodon[017D])
+   $$
+   X \xrightarrow{\ f\ } Y \xrightarrow{\ g\ } Z \xrightarrow{\ h\ } X[1]
+   $$
+   whose adjacent morphisms compose to $0$ (`triGFZero`, `triHGZero`) and induce
+   exactness on $\mathrm{Ext}^0_{\mathcal{C}}(W, -)$ (`StableExt.exact_triangle_ext0_comp_zero`).
+
+In sharp contrast to stable categories, the unstable category $\mathsf{PointedGrpd}$
+of Chapter 1 is **not** stable: the pushout of $\mathbf{1} \leftarrow \emptyset \to \mathbf{1}$
+is $\Sigma\emptyset \simeq \mathrm{Bool}$, whereas its pullback is $\mathbf{1}$,
+and $\Omega\Sigma(\mathrm{Bool}) \simeq \Omega S^1 \simeq \mathbb{Z}$ is infinite
+rather than 2-element (`StableExt.pointed_grpd_not_stable`).
+<!-- evidence:VOL1-CH2-STABLE-CAT-NONSTABLE-GRPD -->
+
+## 2.2 Additive Homotopy Enrichment and Graded $\mathrm{Ext}^n_{\mathcal{C}}(X, Y)$
+
+For any $X, Y \in \mathcal{C}$ and $n : \mathbb{Z}$, we define the graded
+extension group (@ha[1.1.2.14], @kerodon[017G]) by
+
+$$
+\mathrm{Ext}^n_{\mathcal{C}}(X, Y) := \pi_0\,\mathrm{Map}_{\mathcal{C}}(X, Y[n]).
+$$
+
+Because $\mathrm{Map}_{\mathcal{C}}(X, Y[n]) \simeq \Omega^2\,\mathrm{Map}_{\mathcal{C}}(X, Y[n+2])$,
+double-loop Eckmann–Hilton commutativity endows $\mathrm{Ext}^n_{\mathcal{C}}(X, Y)$
+with a canonical `0`-axiom `AbGroup` structure (`StableExt.homAbGroup` and
+`StableExt.extAbGroup`) and identifies $\mathrm{Ext}^n_{\mathcal{C}}(X, Y)$ with
+$\pi_{-n}\,\mathrm{map}_{\mathcal{C}}(X, Y)$ of the mapping $\Omega$-spectrum
+(`StableExt.ext_equiv_pi_neg_map_spectrum`).
+<!-- evidence:VOL1-CH2-ABGROUP-EXT-ENRICHMENT -->
+
+## 2.3 Exact Functors (`HigherAlgebra.ExactFunctors`)
+
+In `stdlib/en/HigherAlgebra/ExactFunctors.en`, an **exact functor**
+$F : \mathsf{ExactFunctor}(\mathcal{C}, \mathcal{D})$ (@ha[1.1.4.1],
+@kerodon[0180]) preserves identities, composition, zero objects
+$F(0_{\mathcal{C}}) = 0_{\mathcal{D}}$, zero morphisms, suspension
+$F(X[1]) = (FX)[1]$, and exact triangles, and induces graded maps on
+$\mathrm{Ext}^z_{\mathcal{C}}(X, Y)$. Using `.en` `calc` chains, we prove:
+
+- `HigherAlgebra.idExactFunctor` and `HigherAlgebra.compExactFunctor` (`0`-axiom
+  identity and associative composition of exact functors); and
+- `HigherAlgebra.exactFunctor_preserves_ext_add` and
+  `HigherAlgebra.exactFunctor_preserves_ext_zero`, proving that induced maps on
+  preadditive homotopy categories preserve `AbGroup` addition and zero morphisms.
+<!-- evidence:VOL1-CH2-EXACT-FUNCTORS -->
+
+To verify that `ExactFunctor` is non-vacuous and genuinely rejects non-additive
+maps (`NC-14a` Part 2a), `ExactFunctors.en` constructs a concrete $\mathbb{Z}/2\mathbb{Z}$-pointed
+category on $\mathrm{Bool}$ (`0 := false`, `1 := true`) and proves that the
+constant endofunctor `constTrueEndofunctor` fails both zero-object preservation
+(`constTrue_not_zero_preserving`) and exact-triangle annihilation
+(`constTrue_fails_triangle_preservation : IsExactBoolEndofunctor constTrueEndofunctor -> Empty`).
+<!-- evidence:VOL1-CH2-NC14A-NONEXACT-REFUTATION -->
+
+## 2.4 Triangle Rotation, Octahedral Composition, and Verdier Triangulated $h\mathcal{C}$
+
+In `stdlib/en/HigherAlgebra/Triangulated.en`, we formalize both **triangle
+rotation** and **octahedral cofiber composition** (@ha[1.1.2.10], @kerodon[017F])
+and assemble the **Verdier triangulated homotopy category** `TriangulatedCat`
+(@ha[1.1.3.6], @kerodon[017R]) directly over Volume 0's `PreadditiveCat`
+(@vol0[chapter-31]):
+
+| Verdier Axiom | `TriangulatedCat` Field | Mathematical Content |
+| --- | --- | --- |
+| Shift $[1], [-1]$ | `shiftObj`, `loopObj`, `shiftMor` | Additive suspension and loop endofunctors preserving `id` and `0` |
+| **TR1** | `tr1Identity`, `tr1Cofiber` | Identity triangles $X \xrightarrow{\mathrm{id}} X \to 0 \to X[1]$ and cofiber completion of every $f : X \to Y$ |
+| **TR2** | `tr2Rotate` | Signed forward rotation $(X \xrightarrow{f} Y \xrightarrow{g} Z \xrightarrow{h} X[1]) \mapsto (Y \xrightarrow{g} Z \xrightarrow{h} X[1] \xrightarrow{-f[1]} Y[1])$ |
+| **TR3** | `tr3Fill` | Commuting square $(u, v)$ between distinguished triangles extends to $w : Z \to Z'$ |
+| **TR4** | `tr4Octahedral` | Composable $X \xrightarrow{f} Y \xrightarrow{g} Z$ induce a distinguished cofiber triangle $C_f \to C_{g \circ f} \to C_g \to C_f[1]$ |
+
+From these axioms alone, `triangulated_hom_comp_zero` proves representable
+cohomological annihilation $g \circ (f \circ \alpha) = 0$ for every test morphism
+$\alpha : W \to X$, and `triangulated_rotated_boundary_zero` applies **TR2** to
+prove $(-f[1]) \circ h = 0$ with `0` axioms.
+<!-- evidence:VOL1-CH2-ROTATION-AND-TRIANGULATED-HC -->
+
+## 2.5 Verified Literate `.en` Session
+
+```en
+import HigherAlgebra.Triangulated
+
+def ch2ComposedIdExact (C : StableExt.StableCat) : HigherAlgebra.ExactFunctor C C :=
+  HigherAlgebra.compExactFunctor C C C
+    (HigherAlgebra.idExactFunctor C)
+    (HigherAlgebra.idExactFunctor C)
+
+#check @StableExt.homAbGroup
+#check @HigherAlgebra.exactFunctor_preserves_ext_add
+#check @HigherAlgebra.triangulated_hom_comp_zero
+#check @HigherAlgebra.triangulated_rotated_boundary_zero
+```
+
+```en
+theorem ch2ConstTrueFailsExactness :
+    HigherAlgebra.IsExactBoolEndofunctor HigherAlgebra.constTrueEndofunctor -> Empty :=
+  HigherAlgebra.constTrue_fails_triangle_preservation
+
+#print axioms ch2ComposedIdExact
+#print axioms ch2ConstTrueFailsExactness
+```
+
+Attempting to certify `constTrueEndofunctor` as exact fails closed in the
+kernel:
+
+```en invalid
+-- NC-14a Part 2a: constTrueEndofunctor maps false |-> true != false!
+def badConstTrueExact : HigherAlgebra.IsExactBoolEndofunctor HigherAlgebra.constTrueEndofunctor :=
+  (rfl, fun _ _ _ _ _ h => h)
+```

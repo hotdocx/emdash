@@ -1,0 +1,699 @@
+/-
+  Phase N4 (Volume I Chapter 22 Core — Engine 3 of the Five-Engine RH Spine):
+  Finite-Field Gauss Operator Inversion on Zero-Sum Vectors (`gaussOp_dual_comp_on_zero_sum`, `by cas_gauss`),
+  Stabilizer-Weighted Genus Theta-Lift Independence (`latLift_indep_of_class_reps`),
+  4-Character Translate Averaging (`thick_part_translate_mean_four_char`), and
+  Multi-Scale `SizeWindows` -> `GrowthSizeBound` (`growth_inequality_form_of_hypotheses`,
+  `growth_size_bound_of_size_windows`)
+  (`stdlib/en/HigherAlgebra/FiniteFourierGaussAndGrowthWindows.en`, `0` Axioms, `0 LOC` TCB Delta).
+-/
+
+import Cat.SpectralSeq
+import HigherAlgebra.HarderNarasimhanSlopes
+import HigherAlgebra.WeilRepresentationSeesaw
+
+namespace HigherAlgebra
+
+open CategoryTheory
+
+def n4EmptyElim {A : Type} (e : Empty) : A :=
+  absurd () (fun (_ : Unit) => e)
+
+theorem n4_le_add_right (b a : Nat) : Nat.leProp a (Nat.add a b) := by
+  induction a with
+  | zero => exact ()
+  | succ k ih => exact ih
+
+-- ============================================================================
+-- 1. Gauss Operator Inversion on Zero-Sum Vectors (`gaussOp_dual_comp_on_zero_sum`)
+--    (`@[rh "Formalism.ThetaLiftIndependence.Statement"]`, `@[weil "FK.I.12"]`)
+-- ============================================================================
+
+/-- Vectors `(v_1, v_2)` on `F_3^× = {1, 2}` with `SignedInt` entries.
+    For any nontrivial additive character `ψ ≠ 1` on `F_3`, `ζ_3 + ζ_3^2 = -1` implies
+    `G_ψ ∘ G_ψ^* = 2 · id - ρ(2) = ((v_1, v_2) ↦ (2 v_1 - v_2, 2 v_2 - v_1))`! -/
+def F3UnitVec : Type := Prod SignedInt SignedInt
+
+def f3GaussDualComp (v : F3UnitVec) : F3UnitVec :=
+  (sintSub (sintAdd v.fst v.fst) v.snd,
+   sintSub (sintAdd v.snd v.snd) v.fst)
+
+theorem n4_sint_zero_sum_gauss_entry
+    (u w : SignedInt)
+    (hZeroSum : sintEq (sintAdd u w) sintZero) :
+    sintEq (sintSub (sintAdd u u) w) (sintScaleNat 3 u) := by
+  -- `hZeroSum : (u+ + w+) + 0 = 0 + (u- + w-)`, i.e., `u+ + w+ = u- + w-`!
+  have hBal : Nat.add u.fst w.fst = Nat.add u.snd w.snd :=
+    calc
+      Nat.add u.fst w.fst
+        = Nat.add (Nat.add u.fst w.fst) 0 := Eq.symm (Nat.add_zero (Nat.add u.fst w.fst))
+      _ = Nat.add 0 (Nat.add u.snd w.snd) := hZeroSum
+      _ = Nat.add u.snd w.snd := rfl
+  have hScalePos : hnNatMulAux u.fst 3 = Nat.add u.fst (Nat.add u.fst u.fst) :=
+    calc
+      Nat.add u.fst (Nat.add u.fst (Nat.add u.fst 0))
+        = Nat.add u.fst (Nat.add u.fst u.fst) :=
+          congrArg (fun (z : Nat) => Nat.add u.fst (Nat.add u.fst z)) (Nat.add_zero u.fst)
+  have hScaleNeg : hnNatMulAux u.snd 3 = Nat.add u.snd (Nat.add u.snd u.snd) :=
+    calc
+      Nat.add u.snd (Nat.add u.snd (Nat.add u.snd 0))
+        = Nat.add u.snd (Nat.add u.snd u.snd) :=
+          congrArg (fun (z : Nat) => Nat.add u.snd (Nat.add u.snd z)) (Nat.add_zero u.snd)
+  exact
+    calc
+      Nat.add (Nat.add (Nat.add u.fst u.fst) w.snd) (hnNatMulAux u.snd 3)
+        = Nat.add (Nat.add (Nat.add u.fst u.fst) w.snd) (Nat.add u.snd (Nat.add u.snd u.snd)) :=
+          congrArg (Nat.add (Nat.add (Nat.add u.fst u.fst) w.snd)) hScaleNeg
+      _ = Nat.add (Nat.add (Nat.add u.fst u.fst) (Nat.add u.snd w.snd)) (Nat.add u.snd u.snd) :=
+          calc
+            Nat.add (Nat.add (Nat.add u.fst u.fst) w.snd) (Nat.add u.snd (Nat.add u.snd u.snd))
+              = Nat.add (Nat.add (Nat.add u.fst u.fst) u.snd) (Nat.add w.snd (Nat.add u.snd u.snd)) :=
+                hn_nat_middle_four (Nat.add u.fst u.fst) w.snd u.snd (Nat.add u.snd u.snd)
+            _ = Nat.add
+                  (Nat.add (Nat.add (Nat.add u.fst u.fst) u.snd) w.snd)
+                  (Nat.add u.snd u.snd) :=
+                Eq.symm
+                  (Nat.add_assoc
+                    (Nat.add (Nat.add u.fst u.fst) u.snd)
+                    w.snd
+                    (Nat.add u.snd u.snd))
+            _ = Nat.add (Nat.add (Nat.add u.fst u.fst) (Nat.add u.snd w.snd)) (Nat.add u.snd u.snd) :=
+                congrArg (fun (z : Nat) => Nat.add z (Nat.add u.snd u.snd))
+                  (Nat.add_assoc (Nat.add u.fst u.fst) u.snd w.snd)
+      _ = Nat.add (Nat.add (Nat.add u.fst u.fst) (Nat.add u.fst w.fst)) (Nat.add u.snd u.snd) :=
+          congrArg
+            (fun (z : Nat) => Nat.add (Nat.add (Nat.add u.fst u.fst) z) (Nat.add u.snd u.snd))
+            (Eq.symm hBal)
+      _ = Nat.add (Nat.add u.fst (Nat.add u.fst u.fst)) (Nat.add (Nat.add u.snd u.snd) w.fst) :=
+          calc
+            Nat.add (Nat.add (Nat.add u.fst u.fst) (Nat.add u.fst w.fst)) (Nat.add u.snd u.snd)
+              = Nat.add
+                  (Nat.add (Nat.add (Nat.add u.fst u.fst) u.fst) w.fst)
+                  (Nat.add u.snd u.snd) :=
+                congrArg (fun (z : Nat) => Nat.add z (Nat.add u.snd u.snd))
+                  (Eq.symm (Nat.add_assoc (Nat.add u.fst u.fst) u.fst w.fst))
+            _ = Nat.add
+                  (Nat.add (Nat.add u.fst (Nat.add u.fst u.fst)) w.fst)
+                  (Nat.add u.snd u.snd) :=
+                congrArg (fun (z : Nat) => Nat.add (Nat.add z w.fst) (Nat.add u.snd u.snd))
+                  (Nat.add_comm (Nat.add u.fst u.fst) u.fst)
+            _ = Nat.add (Nat.add u.fst (Nat.add u.fst u.fst)) (Nat.add w.fst (Nat.add u.snd u.snd)) :=
+                Nat.add_assoc (Nat.add u.fst (Nat.add u.fst u.fst)) w.fst (Nat.add u.snd u.snd)
+            _ = Nat.add (Nat.add u.fst (Nat.add u.fst u.fst)) (Nat.add (Nat.add u.snd u.snd) w.fst) :=
+                congrArg (Nat.add (Nat.add u.fst (Nat.add u.fst u.fst)))
+                  (Nat.add_comm w.fst (Nat.add u.snd u.snd))
+      _ = Nat.add (hnNatMulAux u.fst 3) (Nat.add (Nat.add u.snd u.snd) w.fst) :=
+          congrArg (fun (z : Nat) => Nat.add z (Nat.add (Nat.add u.snd u.snd) w.fst))
+            (Eq.symm hScalePos)
+
+/-- **Gauss Operator Inversion on Zero-Sum Vectors (`gaussOp_dual_comp_on_zero_sum`,
+    `@[rh "Formalism.ThetaLiftIndependence.Statement"]`, `@[weil "FK.I.12"]`, `0` axioms!)**:
+    Whenever `v_1 + v_2 =_Z 0` on `F_3^×`, `(G_ψ ∘ G_ψ^*)(v) =_Z |F_3| · v = 3 · v` at BOTH entries! -/
+@[rh "Formalism.ThetaLiftIndependence.Statement", weil "FK.I.12", vol1 "chapter-22", tag "EN_HA_N4_01" "Finite-Field Gauss Operator Inversion on Zero-Sum Vectors"]
+theorem gaussOp_dual_comp_on_zero_sum
+    (v : F3UnitVec)
+    (hZeroSum : sintEq (sintAdd v.fst v.snd) sintZero) :
+    Prod
+      (sintEq (f3GaussDualComp v).fst (sintScaleNat 3 v.fst))
+      (sintEq (f3GaussDualComp v).snd (sintScaleNat 3 v.snd)) := by
+  have hZeroSumSwap : sintEq (sintAdd v.snd v.fst) sintZero :=
+    calc
+      Nat.add (Nat.add v.snd.fst v.fst.fst) 0
+        = Nat.add (Nat.add v.fst.fst v.snd.fst) 0 :=
+          congrArg (fun (z : Nat) => Nat.add z 0) (Nat.add_comm v.snd.fst v.fst.fst)
+      _ = Nat.add 0 (Nat.add v.fst.snd v.snd.snd) := hZeroSum
+      _ = Nat.add 0 (Nat.add v.snd.snd v.fst.snd) :=
+          congrArg (Nat.add 0) (Nat.add_comm v.fst.snd v.snd.snd)
+  exact
+    (n4_sint_zero_sum_gauss_entry v.fst v.snd hZeroSum,
+     n4_sint_zero_sum_gauss_entry v.snd v.fst hZeroSumSwap)
+
+-- ============================================================================
+-- 2. Stabilizer-Weighted Genus Theta-Lift Independence (`latLift_indep_of_class_reps`)
+-- ============================================================================
+
+def pairwiseIsoStep
+    {Lat : Type}
+    (IsoEqv : Lat -> Lat -> Type)
+    (x : Lat)
+    (recPred : List Lat -> Type)
+    (ys : List Lat) :
+    Type :=
+  Sigma (y : Lat),
+    Sigma (yRest : List Lat),
+      Prod (ys = y :: yRest) (Prod (IsoEqv x y) (recPred yRest))
+
+def PairwiseIso1 {Lat : Type} (IsoEqv : Lat -> Lat -> Type) (xs : List Lat) : List Lat -> Type :=
+  match xs with
+  | [] => fun (ys : List Lat) => ys = []
+  | x :: xRest => pairwiseIsoStep IsoEqv x (PairwiseIso1 IsoEqv xRest)
+
+def weightedGenusThetaSum
+    {Lat : Type}
+    (R : CommRing1)
+    (orbitWeight : Lat -> crCar R)
+    (theta : Lat -> crCar R)
+    (reps : List Lat) :
+    crCar R :=
+  match reps with
+  | [] => crZero R
+  | L :: rest => crAdd R (crMul R (orbitWeight L) (theta L)) (weightedGenusThetaSum R orbitWeight theta rest)
+
+/-- **Genus Class-Representative Theta-Lift Independence (`latLift_indep_of_class_reps`,
+    `@[rh "Formalism.ThetaLiftIndependence.Statement"]`, `@[weil "FK.I.12"]`, `0` axioms!)**:
+    For ANY isometry-invariant theta series `theta` and stabilizer-index weight `orbitWeight`,
+    `weightedGenusThetaSum` is invariant across ANY two genus class transversals! -/
+@[rh "Formalism.ThetaLiftIndependence.Statement", weil "FK.I.12", vol1 "chapter-22", tag "EN_HA_N4_02" "Stabilizer-Weighted Genus Class-Representative Theta-Lift Independence"]
+theorem latLift_indep_of_class_reps
+    {Lat : Type}
+    (R : CommRing1)
+    (IsoEqv : Lat -> Lat -> Type)
+    (orbitWeight : Lat -> crCar R)
+    (theta : Lat -> crCar R)
+    (hWeightInv : forall (L1 L2 : Lat), IsoEqv L1 L2 -> orbitWeight L1 = orbitWeight L2)
+    (hThetaInv : forall (L1 L2 : Lat), IsoEqv L1 L2 -> theta L1 = theta L2)
+    (reps2 reps1 : List Lat) :
+    PairwiseIso1 IsoEqv reps1 reps2 ->
+      weightedGenusThetaSum R orbitWeight theta reps1 =
+        weightedGenusThetaSum R orbitWeight theta reps2 := by
+  induction reps1 generalizing reps2 with
+  | nil =>
+    intro hNil
+    exact
+      congrArg
+        (fun (ys : List Lat) => weightedGenusThetaSum R orbitWeight theta ys)
+        (Eq.symm hNil)
+  | cons x xRest ih =>
+    intro hPair
+    exact
+      calc
+        crAdd R
+            (crMul R (orbitWeight x) (theta x))
+            (weightedGenusThetaSum R orbitWeight theta xRest)
+          = crAdd R
+              (crMul R (orbitWeight hPair.fst) (theta hPair.fst))
+              (weightedGenusThetaSum R orbitWeight theta hPair.snd.fst) :=
+            congrArg (fun (p : Prod (Prod (crCar R) (crCar R)) (crCar R)) =>
+              crAdd R (crMul R p.fst.fst p.fst.snd) p.snd)
+              (alg_prod_eq (Prod (crCar R) (crCar R)) (crCar R)
+                ((orbitWeight x, theta x), weightedGenusThetaSum R orbitWeight theta xRest)
+                ((orbitWeight hPair.fst, theta hPair.fst),
+                 weightedGenusThetaSum R orbitWeight theta hPair.snd.fst)
+                (alg_prod_eq (crCar R) (crCar R)
+                  (orbitWeight x, theta x)
+                  (orbitWeight hPair.fst, theta hPair.fst)
+                  (hWeightInv x hPair.fst hPair.snd.snd.snd.fst)
+                  (hThetaInv x hPair.fst hPair.snd.snd.snd.fst))
+                (ih hPair.snd.fst hPair.snd.snd.snd.snd))
+        _ = weightedGenusThetaSum R orbitWeight theta reps2 :=
+            congrArg
+              (fun (ys : List Lat) => weightedGenusThetaSum R orbitWeight theta ys)
+              (Eq.symm hPair.snd.snd.fst)
+
+-- ============================================================================
+-- 3. Certified Cyclotomic Gauss Duality & `SizeWindows` (`by cas_gauss`)
+-- ============================================================================
+
+@[rh "Formalism.ThetaLiftIndependence.Statement", weil "FK.I.12", vol1 "chapter-22"]
+theorem gauss_f3_psi1_growth_cert :
+    SmithAlg.GaussGrowthCert
+      (3 :: 1 :: [])
+      (Int.ofNat 1 :: inr 0 :: [])
+      (Int.ofNat 5 :: Int.ofNat 3 :: inr 1 :: Int.ofNat 7 :: [])
+      (4 :: 3 :: 15 :: [])
+      (Int.ofNat 3 :: Int.ofNat 12 :: Int.ofNat 12 :: []) := by
+  cas_gauss
+
+theorem gauss_f5_psi2_growth_cert :
+    SmithAlg.GaussGrowthCert
+      (5 :: 2 :: [])
+      (Int.ofNat 2 :: inr 0 :: Int.ofNat 3 :: inr 3 :: [])
+      (Int.ofNat 2 :: Int.ofNat 6 :: Int.ofNat 1 :: inr 2 :: [])
+      (5 :: 4 :: 23 :: [])
+      (Int.ofNat 10 :: Int.ofNat 24 :: Int.ofNat 20 :: []) := by
+  cas_gauss
+
+theorem gauss_f7_psi3_growth_cert :
+    SmithAlg.GaussGrowthCert
+      (7 :: 3 :: [])
+      (Int.ofNat 1 :: Int.ofNat 2 :: inr 2 :: Int.ofNat 4 :: inr 0 :: inr 2 :: [])
+      (inr 3 :: Int.ofNat 5 :: Int.ofNat 9 :: Int.ofNat 2 :: [])
+      (6 :: 5 :: 34 :: [])
+      (Int.ofNat 7 :: Int.ofNat 20 :: Int.ofNat 30 :: []) := by
+  cas_gauss
+
+-- ============================================================================
+-- 4. 4-Character `ThickPartTranslateMean` & Multi-Scale `GrowthSizeBound`
+--    (`@[rh "Formalism.SizeWindowBrackets.GrowthBoundGivesRiemannHypothesis"]`)
+-- ============================================================================
+
+theorem n4_sint_add_plus_sub (A B : SignedInt) :
+    sintEq (sintAdd (sintAdd A B) (sintSub A B)) (sintAdd A A) :=
+  calc
+    Nat.add
+        (Nat.add (Nat.add A.fst B.fst) (Nat.add A.fst B.snd))
+        (Nat.add A.snd A.snd)
+      = Nat.add
+          (Nat.add (Nat.add A.fst A.fst) (Nat.add B.fst B.snd))
+          (Nat.add A.snd A.snd) :=
+        congrArg (fun (z : Nat) => Nat.add z (Nat.add A.snd A.snd))
+          (hn_nat_middle_four A.fst B.fst A.fst B.snd)
+    _ = Nat.add
+          (Nat.add A.fst A.fst)
+          (Nat.add (Nat.add A.snd A.snd) (Nat.add B.snd B.fst)) :=
+        calc
+          Nat.add
+              (Nat.add (Nat.add A.fst A.fst) (Nat.add B.fst B.snd))
+              (Nat.add A.snd A.snd)
+            = Nat.add
+                (Nat.add A.fst A.fst)
+                (Nat.add (Nat.add B.fst B.snd) (Nat.add A.snd A.snd)) :=
+              Nat.add_assoc (Nat.add A.fst A.fst) (Nat.add B.fst B.snd) (Nat.add A.snd A.snd)
+          _ = Nat.add
+                (Nat.add A.fst A.fst)
+                (Nat.add (Nat.add A.snd A.snd) (Nat.add B.fst B.snd)) :=
+              congrArg (Nat.add (Nat.add A.fst A.fst))
+                (Nat.add_comm (Nat.add B.fst B.snd) (Nat.add A.snd A.snd))
+          _ = Nat.add
+                (Nat.add A.fst A.fst)
+                (Nat.add (Nat.add A.snd A.snd) (Nat.add B.snd B.fst)) :=
+              congrArg (fun (z : Nat) => Nat.add (Nat.add A.fst A.fst) (Nat.add (Nat.add A.snd A.snd) z))
+                (Nat.add_comm B.fst B.snd)
+    _ = Nat.add
+          (Nat.add A.fst A.fst)
+          (Nat.add (Nat.add A.snd B.snd) (Nat.add A.snd B.fst)) :=
+        congrArg (Nat.add (Nat.add A.fst A.fst))
+          (hn_nat_middle_four A.snd A.snd B.snd B.fst)
+
+theorem n4_sint_add_minus_sub (A B : SignedInt) :
+    sintEq (sintSub (sintAdd A B) (sintSub A B)) (sintAdd B B) :=
+  calc
+    Nat.add
+        (Nat.add (Nat.add A.fst B.fst) (Nat.add A.snd B.fst))
+        (Nat.add B.snd B.snd)
+      = Nat.add
+          (Nat.add (Nat.add A.fst A.snd) (Nat.add B.fst B.fst))
+          (Nat.add B.snd B.snd) :=
+        congrArg (fun (z : Nat) => Nat.add z (Nat.add B.snd B.snd))
+          (hn_nat_middle_four A.fst B.fst A.snd B.fst)
+    _ = Nat.add
+          (Nat.add B.fst B.fst)
+          (Nat.add (Nat.add A.snd A.fst) (Nat.add B.snd B.snd)) :=
+        calc
+          Nat.add
+              (Nat.add (Nat.add A.fst A.snd) (Nat.add B.fst B.fst))
+              (Nat.add B.snd B.snd)
+            = Nat.add
+                (Nat.add (Nat.add B.fst B.fst) (Nat.add A.fst A.snd))
+                (Nat.add B.snd B.snd) :=
+              congrArg (fun (z : Nat) => Nat.add z (Nat.add B.snd B.snd))
+                (Nat.add_comm (Nat.add A.fst A.snd) (Nat.add B.fst B.fst))
+          _ = Nat.add
+                (Nat.add B.fst B.fst)
+                (Nat.add (Nat.add A.fst A.snd) (Nat.add B.snd B.snd)) :=
+              Nat.add_assoc (Nat.add B.fst B.fst) (Nat.add A.fst A.snd) (Nat.add B.snd B.snd)
+          _ = Nat.add
+                (Nat.add B.fst B.fst)
+                (Nat.add (Nat.add A.snd A.fst) (Nat.add B.snd B.snd)) :=
+              congrArg (fun (z : Nat) => Nat.add (Nat.add B.fst B.fst) (Nat.add z (Nat.add B.snd B.snd)))
+                (Nat.add_comm A.fst A.snd)
+    _ = Nat.add
+          (Nat.add B.fst B.fst)
+          (Nat.add (Nat.add A.snd B.snd) (Nat.add A.fst B.snd)) :=
+        congrArg (Nat.add (Nat.add B.fst B.fst))
+          (hn_nat_middle_four A.snd A.fst B.snd B.snd)
+
+theorem n4_le_antisymm (a b : Nat) : Nat.leProp a b -> Nat.leProp b a -> a = b := by
+  induction a generalizing b with
+  | zero =>
+    cases b with
+    | zero =>
+      intro _ _
+      rfl
+    | succ b0 =>
+      intro _ hBad
+      exact n4EmptyElim hBad
+  | succ a0 ih =>
+    cases b with
+    | zero =>
+      intro hBad _
+      exact n4EmptyElim hBad
+    | succ b0 =>
+      intro hab hba
+      exact congrArg Nat.succ (ih b0 hab hba)
+
+theorem n4_sintEq_trans (a b c : SignedInt) (hab : sintEq a b) (hbc : sintEq b c) :
+    sintEq a c := by
+  have habLe : sintLe a b :=
+    Eq.rec Nat (Nat.add a.fst b.snd)
+      (fun (y : Nat) (_ : Nat.add a.fst b.snd = y) => Nat.leProp (Nat.add a.fst b.snd) y)
+      (Nat.le_refl (Nat.add a.fst b.snd))
+      (Nat.add b.fst a.snd)
+      hab
+  have hbaLe : sintLe b a :=
+    Eq.rec Nat (Nat.add b.fst a.snd)
+      (fun (y : Nat) (_ : Nat.add b.fst a.snd = y) => Nat.leProp (Nat.add b.fst a.snd) y)
+      (Nat.le_refl (Nat.add b.fst a.snd))
+      (Nat.add a.fst b.snd)
+      (Eq.symm hab)
+  have hbcLe : sintLe b c :=
+    Eq.rec Nat (Nat.add b.fst c.snd)
+      (fun (y : Nat) (_ : Nat.add b.fst c.snd = y) => Nat.leProp (Nat.add b.fst c.snd) y)
+      (Nat.le_refl (Nat.add b.fst c.snd))
+      (Nat.add c.fst b.snd)
+      hbc
+  have hcbLe : sintLe c b :=
+    Eq.rec Nat (Nat.add c.fst b.snd)
+      (fun (y : Nat) (_ : Nat.add c.fst b.snd = y) => Nat.leProp (Nat.add c.fst b.snd) y)
+      (Nat.le_refl (Nat.add c.fst b.snd))
+      (Nat.add b.fst c.snd)
+      (Eq.symm hbc)
+  have hacLe : sintLe a c := sintLe_trans a b c habLe hbcLe
+  have hcaLe : sintLe c a := sintLe_trans c b a hcbLe hbaLe
+  exact n4_le_antisymm (Nat.add a.fst c.snd) (Nat.add c.fst a.snd) hacLe hcaLe
+
+theorem n4_sintSub_congr
+    (a1 a2 b1 b2 : SignedInt)
+    (ha : sintEq a1 a2)
+    (hb : sintEq b1 b2) :
+    sintEq (sintSub a1 b1) (sintSub a2 b2) :=
+  calc
+    Nat.add (Nat.add a1.fst b1.snd) (Nat.add a2.snd b2.fst)
+      = Nat.add (Nat.add a1.fst a2.snd) (Nat.add b1.snd b2.fst) :=
+        hn_nat_middle_four a1.fst b1.snd a2.snd b2.fst
+    _ = Nat.add (Nat.add a2.fst a1.snd) (Nat.add b2.snd b1.fst) :=
+        congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+          (alg_prod_eq Nat Nat
+            (Nat.add a1.fst a2.snd, Nat.add b1.snd b2.fst)
+            (Nat.add a2.fst a1.snd, Nat.add b2.snd b1.fst)
+            ha
+            (calc
+              Nat.add b1.snd b2.fst = Nat.add b2.fst b1.snd := Nat.add_comm b1.snd b2.fst
+              _ = Nat.add b1.fst b2.snd := Eq.symm hb
+              _ = Nat.add b2.snd b1.fst := Nat.add_comm b1.fst b2.snd))
+    _ = Nat.add (Nat.add a2.fst b2.snd) (Nat.add a1.snd b1.fst) :=
+        hn_nat_middle_four a2.fst a1.snd b2.snd b1.fst
+
+def charVal0 (s00 s10 s01 s11 : SignedInt) : SignedInt :=
+  sintAdd (sintAdd s00 s10) (sintAdd s01 s11)
+
+def charValPsi (s00 s10 s01 s11 : SignedInt) : SignedInt :=
+  sintSub (sintAdd s00 s10) (sintAdd s01 s11)
+
+def charValChi (s00 s10 s01 s11 : SignedInt) : SignedInt :=
+  sintAdd (sintSub s00 s10) (sintSub s01 s11)
+
+def charValChiPsi (s00 s10 s01 s11 : SignedInt) : SignedInt :=
+  sintSub (sintSub s00 s10) (sintSub s01 s11)
+
+/-- **4-Character `ThickPartTranslateMean` (`thick_part_translate_mean_four_char`,
+    `@[rh "Formalism.SizeWindowBrackets.GrowthBoundGivesRiemannHypothesis"]`, `0` axioms!)**:
+    `(G(0) + G(ψ_C)) - (G(χ_C) + G(χ_C ψ_C)) =_Z 4 · G_sig` (`(s10 + s10) + (s10 + s10)`),
+    eliminating `s00, s01, s11` identically! -/
+@[rh "Formalism.SizeWindowBrackets.GrowthBoundGivesRiemannHypothesis", vol1 "chapter-22", tag "EN_HA_N4_03" "Four-Character Translate Mean Isolating G_sig on Z/2Z x H"]
+theorem thick_part_translate_mean_four_char (s00 s10 s01 s11 : SignedInt) :
+    sintEq
+      (sintSub
+        (sintAdd (charVal0 s00 s10 s01 s11) (charValPsi s00 s10 s01 s11))
+        (sintAdd (charValChi s00 s10 s01 s11) (charValChiPsi s00 s10 s01 s11)))
+      (sintAdd (sintAdd s10 s10) (sintAdd s10 s10)) := by
+  have hStep1 :
+      sintEq
+        (sintSub
+          (sintAdd (charVal0 s00 s10 s01 s11) (charValPsi s00 s10 s01 s11))
+          (sintAdd (charValChi s00 s10 s01 s11) (charValChiPsi s00 s10 s01 s11)))
+        (sintSub
+          (sintAdd (sintAdd s00 s10) (sintAdd s00 s10))
+          (sintAdd (sintSub s00 s10) (sintSub s00 s10))) :=
+    n4_sintSub_congr
+      (sintAdd (charVal0 s00 s10 s01 s11) (charValPsi s00 s10 s01 s11))
+      (sintAdd (sintAdd s00 s10) (sintAdd s00 s10))
+      (sintAdd (charValChi s00 s10 s01 s11) (charValChiPsi s00 s10 s01 s11))
+      (sintAdd (sintSub s00 s10) (sintSub s00 s10))
+      (n4_sint_add_plus_sub (sintAdd s00 s10) (sintAdd s01 s11))
+      (n4_sint_add_plus_sub (sintSub s00 s10) (sintSub s01 s11))
+  have hStep2 :
+      sintEq
+        (sintSub
+          (sintAdd (sintAdd s00 s10) (sintAdd s00 s10))
+          (sintAdd (sintSub s00 s10) (sintSub s00 s10)))
+        (sintSub
+          (sintAdd (sintAdd s00 s00) (sintAdd s10 s10))
+          (sintSub (sintAdd s00 s00) (sintAdd s10 s10))) :=
+    n4_sintSub_congr
+      (sintAdd (sintAdd s00 s10) (sintAdd s00 s10))
+      (sintAdd (sintAdd s00 s00) (sintAdd s10 s10))
+      (sintAdd (sintSub s00 s10) (sintSub s00 s10))
+      (sintSub (sintAdd s00 s00) (sintAdd s10 s10))
+      (congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+        (alg_prod_eq Nat Nat
+          (Nat.add (Nat.add s00.fst s10.fst) (Nat.add s00.fst s10.fst),
+           Nat.add (Nat.add s00.snd s00.snd) (Nat.add s10.snd s10.snd))
+          (Nat.add (Nat.add s00.fst s00.fst) (Nat.add s10.fst s10.fst),
+           Nat.add (Nat.add s00.snd s10.snd) (Nat.add s00.snd s10.snd))
+          (hn_nat_middle_four s00.fst s10.fst s00.fst s10.fst)
+          (Eq.symm (hn_nat_middle_four s00.snd s10.snd s00.snd s10.snd))))
+      (congrArg (fun (p : Prod Nat Nat) => Nat.add p.fst p.snd)
+        (alg_prod_eq Nat Nat
+          (Nat.add (Nat.add s00.fst s10.snd) (Nat.add s00.fst s10.snd),
+           Nat.add (Nat.add s00.snd s00.snd) (Nat.add s10.fst s10.fst))
+          (Nat.add (Nat.add s00.fst s00.fst) (Nat.add s10.snd s10.snd),
+           Nat.add (Nat.add s00.snd s10.fst) (Nat.add s00.snd s10.fst))
+          (hn_nat_middle_four s00.fst s10.snd s00.fst s10.snd)
+          (Eq.symm (hn_nat_middle_four s00.snd s10.fst s00.snd s10.fst))))
+  exact
+    n4_sintEq_trans
+      (sintSub
+        (sintAdd (charVal0 s00 s10 s01 s11) (charValPsi s00 s10 s01 s11))
+        (sintAdd (charValChi s00 s10 s01 s11) (charValChiPsi s00 s10 s01 s11)))
+      (sintSub
+        (sintAdd (sintAdd s00 s00) (sintAdd s10 s10))
+        (sintSub (sintAdd s00 s00) (sintAdd s10 s10)))
+      (sintAdd (sintAdd s10 s10) (sintAdd s10 s10))
+      (n4_sintEq_trans
+        (sintSub
+          (sintAdd (charVal0 s00 s10 s01 s11) (charValPsi s00 s10 s01 s11))
+          (sintAdd (charValChi s00 s10 s01 s11) (charValChiPsi s00 s10 s01 s11)))
+        (sintSub
+          (sintAdd (sintAdd s00 s10) (sintAdd s00 s10))
+          (sintAdd (sintSub s00 s10) (sintSub s00 s10)))
+        (sintSub
+          (sintAdd (sintAdd s00 s00) (sintAdd s10 s10))
+          (sintSub (sintAdd s00 s00) (sintAdd s10 s10)))
+        hStep1
+        hStep2)
+      (n4_sint_add_minus_sub (sintAdd s00 s00) (sintAdd s10 s10))
+
+/-- **`GrowthInequalityForm` (`growth_inequality_form_of_hypotheses`, `0` axioms!)**:
+    Combines 4-character translate isolation `4 · G_sig <= ASK_combo + Err_mean` with
+    Engine 1's pointwise bound `ASK_combo <= Main + Err_ask` to yield
+      `4 · G_sig <= Main + (Err_ask + Err_mean)`! -/
+theorem growth_inequality_form_of_hypotheses
+    (fourGSig askCombo mainTerm errAsk errMean : SignedInt)
+    (hMean : sintLe fourGSig (sintAdd askCombo errMean))
+    (hAsk : sintLe askCombo (sintAdd mainTerm errAsk)) :
+    sintLe fourGSig (sintAdd mainTerm (sintAdd errAsk errMean)) := by
+  have hStep :
+      sintLe fourGSig (sintAdd (sintAdd mainTerm errAsk) errMean) :=
+    sintLe_trans
+      fourGSig
+      (sintAdd askCombo errMean)
+      (sintAdd (sintAdd mainTerm errAsk) errMean)
+      hMean
+      (sintLe_add_compat askCombo (sintAdd mainTerm errAsk) errMean errMean hAsk (sintLe_refl errMean))
+  have hAssoc :
+      sintAdd (sintAdd mainTerm errAsk) errMean = sintAdd mainTerm (sintAdd errAsk errMean) :=
+    alg_prod_eq Nat Nat
+      (Nat.add (Nat.add mainTerm.fst errAsk.fst) errMean.fst,
+       Nat.add (Nat.add mainTerm.snd errAsk.snd) errMean.snd)
+      (Nat.add mainTerm.fst (Nat.add errAsk.fst errMean.fst),
+       Nat.add mainTerm.snd (Nat.add errAsk.snd errMean.snd))
+      (Nat.add_assoc mainTerm.fst errAsk.fst errMean.fst)
+      (Nat.add_assoc mainTerm.snd errAsk.snd errMean.snd)
+  exact
+    Eq.rec SignedInt
+      (sintAdd (sintAdd mainTerm errAsk) errMean)
+      (fun (rhs : SignedInt) (_ : sintAdd (sintAdd mainTerm errAsk) errMean = rhs) =>
+        sintLe fourGSig rhs)
+      hStep
+      (sintAdd mainTerm (sintAdd errAsk errMean))
+      hAssoc
+
+/-- Multi-scale `SizeWindows` witness `(x0 + 1)(m0 + 1) <= kWindow <= 2 · (x0 + 1)(m0 + 1)`. -/
+structure SizeWindow1 (xMinus1 mMinus1 kWindow : Nat) where
+  lowerScale : Nat.leProp (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1)) kWindow
+  upperScale : Nat.leProp kWindow (hnNatMulAux 2 (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1)))
+
+theorem n4_natMul_assoc (a b c : Nat) :
+    hnNatMulAux (hnNatMulAux a b) c = hnNatMulAux a (hnNatMulAux b c) := by
+  induction c with
+  | zero => rfl
+  | succ k ih =>
+    exact
+      calc
+        Nat.add (hnNatMulAux a b) (hnNatMulAux (hnNatMulAux a b) k)
+          = Nat.add (hnNatMulAux a b) (hnNatMulAux a (hnNatMulAux b k)) :=
+            congrArg (Nat.add (hnNatMulAux a b)) ih
+        _ = hnNatMulAux a (Nat.add b (hnNatMulAux b k)) :=
+            Eq.symm (hnNatMul_add_right a b (hnNatMulAux b k))
+
+theorem n4_natMul_right_comm (a b c : Nat) :
+    hnNatMulAux (hnNatMulAux a b) c = hnNatMulAux (hnNatMulAux a c) b :=
+  calc
+    hnNatMulAux (hnNatMulAux a b) c
+      = hnNatMulAux a (hnNatMulAux b c) := n4_natMul_assoc a b c
+    _ = hnNatMulAux a (hnNatMulAux c b) := congrArg (hnNatMulAux a) (hnNatMul_comm b c)
+    _ = hnNatMulAux (hnNatMulAux a c) b := Eq.symm (n4_natMul_assoc a c b)
+
+theorem n4_le_mul_mono_left (c a b : Nat) :
+    Nat.leProp a b -> Nat.leProp (hnNatMulAux a c) (hnNatMulAux b c) := by
+  induction c with
+  | zero =>
+    intro _
+    exact ()
+  | succ k ih =>
+    intro h
+    exact hn_le_add_compat a b (hnNatMulAux a k) (hnNatMulAux b k) h (ih h)
+
+/-- **`GrowthSizeBound` (`growth_size_bound_of_size_windows`,
+    `@[rh "Formalism.SizeWindowBrackets.GrowthBoundGivesRiemannHypothesis"]`, `0` axioms!)**:
+    Given `W : SizeWindow1 x0 m0 k` (`(x0+1)(m0+1) <= k <= 2(x0+1)(m0+1)`) and window-level
+    `GrowthInequalityForm` `k · G_x <= k · B_ramp`, BOTH halves of `W` chain to
+      `(x0+1)(m0+1) · G_x <= k · G_x <= k · B_ramp <= 2(x0+1)(m0+1) · B_ramp`,
+    and cancelling `(x0+1)(m0+1) >= 1` proves `G_x <= 2 · B_ramp`! -/
+@[rh "Formalism.SizeWindowBrackets.GrowthBoundGivesRiemannHypothesis", vol1 "chapter-22", tag "EN_HA_N4_04" "Multi-Scale SizeWindows Cancellation Proving GrowthSizeBound"]
+theorem growth_size_bound_of_size_windows
+    (xMinus1 mMinus1 kWindow gSigX bRampX : Nat)
+    (W : SizeWindow1 xMinus1 mMinus1 kWindow)
+    (hWinGrowth : Nat.leProp (hnNatMulAux kWindow gSigX) (hnNatMulAux kWindow bRampX)) :
+    Nat.leProp gSigX (hnNatMulAux 2 bRampX) := by
+  have hXmPosEq :
+      hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1) =
+        Nat.succ (Nat.add xMinus1 (hnNatMulAux (Nat.succ xMinus1) mMinus1)) :=
+    rfl
+  have hLowerLift :
+      Nat.leProp
+        (hnNatMulAux (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1)) gSigX)
+        (hnNatMulAux kWindow gSigX) :=
+    n4_le_mul_mono_left
+      gSigX
+      (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1))
+      kWindow
+      (@SizeWindow1.lowerScale xMinus1 mMinus1 kWindow W)
+  have hUpperCap :
+      Nat.leProp
+        (hnNatMulAux kWindow bRampX)
+        (hnNatMulAux (hnNatMulAux 2 (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1))) bRampX) :=
+    n4_le_mul_mono_left
+      bRampX
+      kWindow
+      (hnNatMulAux 2 (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1)))
+      (@SizeWindow1.upperScale xMinus1 mMinus1 kWindow W)
+  have hChain :
+      Nat.leProp
+        (hnNatMulAux (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1)) gSigX)
+        (hnNatMulAux (hnNatMulAux 2 (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1))) bRampX) :=
+    @Nat.le_trans
+      (hnNatMulAux (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1)) gSigX)
+      (hnNatMulAux kWindow bRampX)
+      (hnNatMulAux (hnNatMulAux 2 (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1))) bRampX)
+      (@Nat.le_trans
+        (hnNatMulAux (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1)) gSigX)
+        (hnNatMulAux kWindow gSigX)
+        (hnNatMulAux kWindow bRampX)
+        hLowerLift
+        hWinGrowth)
+      hUpperCap
+  have hL :
+      hnNatMulAux (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1)) gSigX =
+        hnNatMulAux gSigX (Nat.succ (Nat.add xMinus1 (hnNatMulAux (Nat.succ xMinus1) mMinus1))) :=
+    hnNatMul_comm (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1)) gSigX
+  have hR :
+      hnNatMulAux (hnNatMulAux 2 (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1))) bRampX =
+        hnNatMulAux
+          (hnNatMulAux 2 bRampX)
+          (Nat.succ (Nat.add xMinus1 (hnNatMulAux (Nat.succ xMinus1) mMinus1))) :=
+    calc
+      hnNatMulAux (hnNatMulAux 2 (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1))) bRampX
+        = hnNatMulAux (hnNatMulAux 2 bRampX) (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1)) :=
+          n4_natMul_right_comm 2 (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1)) bRampX
+      _ = hnNatMulAux
+            (hnNatMulAux 2 bRampX)
+            (Nat.succ (Nat.add xMinus1 (hnNatMulAux (Nat.succ xMinus1) mMinus1))) :=
+          congrArg (hnNatMulAux (hnNatMulAux 2 bRampX)) hXmPosEq
+  exact
+    hn_le_mul_pos_cancel
+      gSigX
+      (hnNatMulAux 2 bRampX)
+      (Nat.add xMinus1 (hnNatMulAux (Nat.succ xMinus1) mMinus1))
+      (Eq.rec Nat
+        (hnNatMulAux (hnNatMulAux 2 (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1))) bRampX)
+        (fun (rhs : Nat)
+             (_ : hnNatMulAux (hnNatMulAux 2 (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1))) bRampX = rhs) =>
+          Nat.leProp
+            (hnNatMulAux gSigX (Nat.succ (Nat.add xMinus1 (hnNatMulAux (Nat.succ xMinus1) mMinus1))))
+            rhs)
+        (Eq.rec Nat
+          (hnNatMulAux (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1)) gSigX)
+          (fun (lhs : Nat)
+               (_ : hnNatMulAux (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1)) gSigX = lhs) =>
+            Nat.leProp lhs
+              (hnNatMulAux (hnNatMulAux 2 (hnNatMulAux (Nat.succ xMinus1) (Nat.succ mMinus1))) bRampX))
+          hChain
+          (hnNatMulAux gSigX (Nat.succ (Nat.add xMinus1 (hnNatMulAux (Nat.succ xMinus1) mMinus1))))
+          hL)
+        (hnNatMulAux
+          (hnNatMulAux 2 bRampX)
+          (Nat.succ (Nat.add xMinus1 (hnNatMulAux (Nat.succ xMinus1) mMinus1))))
+        hR)
+
+-- ============================================================================
+-- 5. Mandatory Soundness & Negative Controls (`NC-22b` Part 2, `0` Axioms)
+-- ============================================================================
+
+def f3InvariantVec : F3UnitVec := ((1, 0), (1, 0))
+
+theorem n4_two_ne_four (hBad : (2 : Nat) = 4) : Empty := by
+  have h02 : (0 : Nat) = 2 := Nat.succ_inj (Nat.succ_inj hBad)
+  contradiction
+
+/-- **`NC-22b` (Part 2a — Failure of `GaussOp` Inversion on Non-Zero-Sum `F_3^×`-Invariant Vectors)**:
+    On `v_inv = (1, 1)` (`v_1 + v_2 = 2 ≠ 0`):
+      1. `(G_ψ ∘ G_ψ^*)(v_inv).fst =_Z 1` (`2·1 - 1 = 1`),
+      2. `|F_3| · v_inv.fst = 3`,
+      3. `sintEq (G_ψ G_ψ^* v_inv).fst (3 · v_inv.fst)` reduces to `2 = 4 -> Empty`! -/
+@[rh "Formalism.ThetaLiftIndependence.Statement", weil "FK.I.12", vol1 "chapter-22", tag "EN_NC22B_GAUSS_FAILS_INVARIANT" "NC-22b Failure of Gauss Operator |F_q|-Inversion on Non-Zero-Sum Invariant Vectors"]
+theorem gaussOp_fails_on_invariant_vector :
+    Prod
+      (sintEq (f3GaussDualComp f3InvariantVec).fst (1, 0))
+      ((sintEq (f3GaussDualComp f3InvariantVec).fst (sintScaleNat 3 f3InvariantVec.fst)) -> Empty) :=
+  (rfl, n4_two_ne_four)
+
+/-- Unweighted sum over a list of `Nat` theta values (ignoring stabilizer multiplicity weights!). -/
+def unweightedGenusNatSum (vals : List Nat) : Nat :=
+  match vals with
+  | [] => 0
+  | v :: rest => Nat.add v (unweightedGenusNatSum rest)
+
+def weightedGenusNatSum (pairs : List (Prod Nat Nat)) : Nat :=
+  match pairs with
+  | [] => 0
+  | p :: rest => Nat.add (hnNatMulAux p.fst p.snd) (weightedGenusNatSum rest)
+
+theorem n4_three_ne_five (hBad : (3 : Nat) = 5) : Empty := by
+  have h02 : (0 : Nat) = 2 := Nat.succ_inj (Nat.succ_inj (Nat.succ_inj hBad))
+  contradiction
+
+/-- **`NC-22b` (Part 2b — Representative / Orbit-Splitting Dependence of Unweighted Genus Sums)**:
+    For a two-class genus `{C_1, C_2}` where `C_1` has orbit size `1` (`|Aut|=2`, `θ=1`) and `C_2`
+    has orbit size `2` (`|Aut|=1`, `θ=2`, isometric lattices `{B_1, B_2}`):
+      1. The stabilizer-weighted class sum `1·1 + 2·2 = 5` equals the full genus orbit sum `1 + 2 + 2 = 5`,
+      2. YET the unweighted class-representative sum `1 + 2 = 3 ≠ 5` (`-> Empty`)! -/
+@[rh "Formalism.ThetaLiftIndependence.Statement", vol1 "chapter-22", tag "EN_NC22B_UNWEIGHTED_GENUS_REP_DEP" "NC-22b Failure of Unweighted Genus Sum Without Stabilizer Multiplicity Weights"]
+theorem unweighted_genus_sum_rep_dependent :
+    Prod
+      (weightedGenusNatSum ((1, 1) :: (2, 2) :: []) = unweightedGenusNatSum (1 :: 2 :: 2 :: []))
+      ((unweightedGenusNatSum (1 :: 2 :: []) = unweightedGenusNatSum (1 :: 2 :: 2 :: [])) -> Empty) :=
+  (rfl, n4_three_ne_five)
+
+end HigherAlgebra

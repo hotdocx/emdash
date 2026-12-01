@@ -1,0 +1,1339 @@
+/-
+  Phase A3 (Volume II Chapter 2 Core): Locally Free Sheaves, Principal Torsors,
+  Effective Cartier Divisors, Twisting Sheaves `O(n)`, & `Pic(P^1_k) ≃ Z`
+  (`stdlib/en/AlgebraicGeometry/LineBundlesPicard.en`, `0` Axioms, `0 LOC` TCB Delta).
+
+  Synthesizes:
+    1. Multiplicative Unit Group `G_m(R) = R^×` (`unitsGrp1`), Module Automorphism Group
+       `GL_R(M)` (`rmodAutGrp1`, specializing at `M = R^r` to `GL_r(R)`), Locally Free <->
+       Dualizable <-> F.G. Projective `R`-Modules (`affineVB_to_fgProjective`,
+       `fgProjective_to_affineVB`), and Principal `GL_r(R)` Frame Torsor Structure
+       (`glrFrame_isPrincipalTorsor`) (`@[ega "II.2.5"]`, `@[stacks "0B8N"]`, `@[symmetry "7.4"]`).
+    2. Regular Non-Zerodivisors (`IsRegularElem`), Effective Cartier Divisors `↔ (L, s)`
+       modulo `G_m`-scaling (`EffectiveCartierPair`, `CartierEquiv`), and Monoidal Divisor
+       Addition `(s_1) + (s_2) = (s_1 · s_2)` (`@[ega "IV.21.1"]`, `@[stacks "01WR"]`).
+    3. Abelian Group `(Z, +, 0, -)` (`intShift`, `intAddGrp1`), Serre Twisting Sheaves
+       `O_{P^1}(n)` on `P^1_R = U_0 ∪ U_1`, and Tensor / Dual Laws:
+       `O(0) = O_{P^1}`, `O(n) ⊗ O(m) ≃ O(n + m)`, and `O(n)^∨ ≃ O(-n)`
+       (`@[ega "II.2.5.7"]`, `@[stacks "01X0"]`, `@[mathlib "AlgebraicGeometry.ProjectiveSpectrum.StructureSheaf"]`).
+    4. Global Sections `Γ(P^1_R, O(0)) ≃ R`, `Γ(P^1_R, O(1)) ≃ R × R`, general bounded-degree
+       `BoundedDegPoly R d ≃ R^{d+1}`, and Constructive Quotient Picard Group Isomorphism
+       `pic_glued_p1_iso_int : Pic^{glued}(P^1_R) ≅ (Z, +)` (`@[ega "II.2.5"]`, `@[stacks "01X0"]`).
+    5. Mandatory Soundness & Negative Controls (`NC-18b` Part 1):
+       - `twisting_neg_global_sections_contractible` & `o_minus_1_no_nonzero_global_section`:
+         `Γ(P^1_R, O(-1 - k)) ≃ Unit` (no non-zero global sections for any `n < 0`);
+       - `o1_ne_o0_in_pic` & `o1_global_sections_not_equiv_o0_f2`: `O(1) ≄ O_{P^1}` both in
+         `Pic^{glued}(P^1_R)` and on `F_2`-global sections (`|F_2^2| = 4 ≠ 2 = |F_2|` via Pigeonhole!);
+       - `zero_fails_effective_cartier_regular`: `s = 0` fails `IsRegularElem` on non-trivial rings!
+-/
+
+import Cat.UnivalentSIP
+import AlgebraicGeometry.QCohDescent
+import GroupTheory.UnivalentGroupsActions
+
+namespace AlgebraicGeometry
+
+open HigherAlgebra
+open Combinatorics
+open GroupTheory
+
+-- ============================================================================
+-- 1. Multiplicative Unit Group `G_m(R) = R^×`, `GL(M)` Automorphism Group,
+--    Vector Bundles <-> Dualizable Modules, & Principal Frame Torsors
+--    (`@[ega "II.2.5"]`, `@[stacks "0B8N"]`, `@[symmetry "7.4"]`)
+-- ============================================================================
+
+/-- Multiplicative unit group carrier `G_m(R) = R^× := Σ u : R, CrIsUnit R u`. -/
+@[ega "I.1.2", stacks "007B", symmetry "7.4", vol2 "chapter-2", tag "EN_AG_A3_01" "Multiplicative Group G_m(R) = R^× and GL(M) Frame Torsors"]
+def UnitsCarrier (R : SetCommRing1) : Type :=
+  Sigma (u : scrCar R), CrIsUnit (scrRing R) u
+
+theorem unitsCarrier_ext
+    (R : SetCommRing1)
+    (u v : UnitsCarrier R)
+    (hEq : u.fst = v.fst) :
+    u = v :=
+  alg_sigma_prop_ext
+    (scrCar R)
+    (fun (x : scrCar R) => CrIsUnit (scrRing R) x)
+    (fun (x : scrCar R) => crIsUnit_isProp R x)
+    u
+    v
+    hEq
+
+theorem unitsCarrier_isSet (R : SetCommRing1) : IsSetGrpd (UnitsCarrier R) :=
+  CategoryTheory.subtype_isSet
+    (scrCar R)
+    (scrSet R)
+    (fun (x : scrCar R) => CrIsUnit (scrRing R) x)
+    (fun (x : scrCar R) => crIsUnit_isProp R x)
+
+def unitOne (R : SetCommRing1) : UnitsCarrier R :=
+  (crOne (scrRing R), (crOne (scrRing R), AssocRing1.oneMul (crRing (scrRing R)) (crOne (scrRing R))))
+
+def unitMul (R : SetCommRing1) (u v : UnitsCarrier R) : UnitsCarrier R :=
+  (crMul (scrRing R) u.fst v.fst,
+   (crIsUnit_mul_equiv R u.fst v.fst).snd.fst (u.snd, v.snd))
+
+def unitInv (R : SetCommRing1) (u : UnitsCarrier R) : UnitsCarrier R :=
+  crUnitInv R u
+
+/-- **`G_m(R) = R^×` Group Structure (`unitsGrp1 R : Grp1 (UnitsCarrier R)`, `0` axioms!)**! -/
+def unitsGrp1 (R : SetCommRing1) : Grp1 (UnitsCarrier R) :=
+  let RR := scrRing R
+  let rng := crRing RR
+  @Grp1.mk
+    (UnitsCarrier R)
+    (unitsCarrier_isSet R)
+    (unitOne R)
+    (unitMul R)
+    (unitInv R)
+    (fun a b c =>
+      unitsCarrier_ext R
+        (unitMul R (unitMul R a b) c)
+        (unitMul R a (unitMul R b c))
+        (AssocRing1.mulAssoc rng a.fst b.fst c.fst))
+    (fun a =>
+      unitsCarrier_ext R (unitMul R (unitOne R) a) a (AssocRing1.oneMul rng a.fst))
+    (fun a =>
+      unitsCarrier_ext R (unitMul R a (unitOne R)) a (AssocRing1.mulOne rng a.fst))
+    (fun a =>
+      unitsCarrier_ext R
+        (unitMul R (unitInv R a) a)
+        (unitOne R)
+        (calc
+          crMul RR a.snd.fst a.fst
+            = crMul RR a.fst a.snd.fst := CommRing1.mulComm RR a.snd.fst a.fst
+          _ = crOne RR := a.snd.snd))
+    (fun a =>
+      unitsCarrier_ext R (unitMul R a (unitInv R a)) (unitOne R) a.snd.snd)
+
+/-- General `R`-module automorphism group `GL_R(M)` (`RModAut1 R M`). -/
+def RModAut1 (R : CommRing1) (M : RMod1 R) : Type :=
+  Sigma (f : RModHom1 R M M),
+    Sigma (g : RModHom1 R M M),
+      Prod
+        (forall (m : rmCar1 R M), g.fst (f.fst m) = m)
+        (forall (m : rmCar1 R M), f.fst (g.fst m) = m)
+
+theorem rmodAut1_inv_unique
+    (R : CommRing1)
+    (M : RMod1 R)
+    (hSetM : IsSetGrpd (rmCar1 R M))
+    (f : RModHom1 R M M)
+    (w1 w2 :
+      Sigma (g : RModHom1 R M M),
+        Prod
+          (forall (m : rmCar1 R M), g.fst (f.fst m) = m)
+          (forall (m : rmCar1 R M), f.fst (g.fst m) = m)) :
+    w1 = w2 :=
+  alg_sigma_prop_ext
+    (RModHom1 R M M)
+    (fun g =>
+      Prod
+        (forall (m : rmCar1 R M), g.fst (f.fst m) = m)
+        (forall (m : rmCar1 R M), f.fst (g.fst m) = m))
+    (fun g =>
+      CategoryTheory.prod_isProp
+        (forall (m : rmCar1 R M), g.fst (f.fst m) = m)
+        (forall (m : rmCar1 R M), f.fst (g.fst m) = m)
+        (alg_pi_isProp (rmCar1 R M) (fun m => g.fst (f.fst m) = m) (fun m => hSetM (g.fst (f.fst m)) m))
+        (alg_pi_isProp (rmCar1 R M) (fun m => f.fst (g.fst m) = m) (fun m => hSetM (f.fst (g.fst m)) m)))
+    w1
+    w2
+    (rmodHom1_ext R M M hSetM w1.fst w2.fst
+      (fun m =>
+        calc
+          w1.fst.fst m
+            = w1.fst.fst (f.fst (w2.fst.fst m)) :=
+              congrArg w1.fst.fst (Eq.symm (w2.snd.snd m))
+          _ = w2.fst.fst m := w1.snd.fst (w2.fst.fst m)))
+
+theorem rmodAut1_ext
+    (R : CommRing1)
+    (M : RMod1 R)
+    (hSetM : IsSetGrpd (rmCar1 R M))
+    (a b : RModAut1 R M)
+    (hEq : forall (m : rmCar1 R M), a.fst.fst m = b.fst.fst m) :
+    a = b :=
+  alg_sigma_prop_ext
+    (RModHom1 R M M)
+    (fun f =>
+      Sigma (g : RModHom1 R M M),
+        Prod
+          (forall (m : rmCar1 R M), g.fst (f.fst m) = m)
+          (forall (m : rmCar1 R M), f.fst (g.fst m) = m))
+    (rmodAut1_inv_unique R M hSetM)
+    a
+    b
+    (rmodHom1_ext R M M hSetM a.fst b.fst hEq)
+
+theorem rmodHom1_isSet
+    (R : CommRing1)
+    (M N : RMod1 R)
+    (hSetN : IsSetGrpd (rmCar1 R N)) :
+    IsSetGrpd (RModHom1 R M N) :=
+  CategoryTheory.subtype_isSet
+    (rmCar1 R M -> rmCar1 R N)
+    (ag_arrow_isSet (rmCar1 R M) (rmCar1 R N) hSetN)
+    (fun fn =>
+      Prod
+        (fn (rmZero1 R M) = rmZero1 R N)
+        (Prod
+          (forall (x y : rmCar1 R M), fn (rmAdd1 R M x y) = rmAdd1 R N (fn x) (fn y))
+          (forall (r : crCar R) (x : rmCar1 R M), fn (rmSmul1 R M r x) = rmSmul1 R N r (fn x))))
+    (fun fn =>
+      CategoryTheory.prod_isProp
+        (fn (rmZero1 R M) = rmZero1 R N)
+        (Prod
+          (forall (x y : rmCar1 R M), fn (rmAdd1 R M x y) = rmAdd1 R N (fn x) (fn y))
+          (forall (r : crCar R) (x : rmCar1 R M), fn (rmSmul1 R M r x) = rmSmul1 R N r (fn x)))
+        (hSetN (fn (rmZero1 R M)) (rmZero1 R N))
+        (CategoryTheory.prod_isProp
+          (forall (x y : rmCar1 R M), fn (rmAdd1 R M x y) = rmAdd1 R N (fn x) (fn y))
+          (forall (r : crCar R) (x : rmCar1 R M), fn (rmSmul1 R M r x) = rmSmul1 R N r (fn x))
+          (alg_pi_isProp (rmCar1 R M)
+            (fun x => forall (y : rmCar1 R M), fn (rmAdd1 R M x y) = rmAdd1 R N (fn x) (fn y))
+            (fun x =>
+              alg_pi_isProp (rmCar1 R M)
+                (fun y => fn (rmAdd1 R M x y) = rmAdd1 R N (fn x) (fn y))
+                (fun y => hSetN (fn (rmAdd1 R M x y)) (rmAdd1 R N (fn x) (fn y)))))
+          (alg_pi_isProp (crCar R)
+            (fun r => forall (x : rmCar1 R M), fn (rmSmul1 R M r x) = rmSmul1 R N r (fn x))
+            (fun r =>
+              alg_pi_isProp (rmCar1 R M)
+                (fun x => fn (rmSmul1 R M r x) = rmSmul1 R N r (fn x))
+                (fun x => hSetN (fn (rmSmul1 R M r x)) (rmSmul1 R N r (fn x)))))))
+
+def rmodAutId (R : CommRing1) (M : RMod1 R) : RModAut1 R M :=
+  (idRModHom1 R M, (idRModHom1 R M, (fun _ => rfl, fun _ => rfl)))
+
+def rmodAutComp (R : CommRing1) (M : RMod1 R) (a b : RModAut1 R M) : RModAut1 R M :=
+  (compRModHom1 R M M M a.fst b.fst,
+    (compRModHom1 R M M M b.snd.fst a.snd.fst,
+      (fun m =>
+        calc
+          b.snd.fst.fst (a.snd.fst.fst (a.fst.fst (b.fst.fst m)))
+            = b.snd.fst.fst (b.fst.fst m) :=
+              congrArg b.snd.fst.fst (a.snd.snd.fst (b.fst.fst m))
+          _ = m := b.snd.snd.fst m,
+       fun m =>
+        calc
+          a.fst.fst (b.fst.fst (b.snd.fst.fst (a.snd.fst.fst m)))
+            = a.fst.fst (a.snd.fst.fst m) :=
+              congrArg a.fst.fst (b.snd.snd.snd (a.snd.fst.fst m))
+          _ = m := a.snd.snd.snd m)))
+
+def rmodAutInv (R : CommRing1) (M : RMod1 R) (a : RModAut1 R M) : RModAut1 R M :=
+  (a.snd.fst, (a.fst, (a.snd.snd.snd, a.snd.snd.fst)))
+
+/-- **`GL_R(M)` Automorphism Group (`rmodAutGrp1`, specializing at `M = FreePowRMod R r` to `GL_r(R)`)**! -/
+@[ega "I.9.4", stacks "0B8N", symmetry "7.4", vol2 "chapter-2", tag "EN_AG_A3_02" "Module Automorphism Group GL_R(M) and Principal Frame Torsors"]
+def rmodAutGrp1
+    (R : CommRing1)
+    (M : RMod1 R)
+    (hSetM : IsSetGrpd (rmCar1 R M)) :
+    Grp1 (RModAut1 R M) :=
+  let hSetAut : IsSetGrpd (RModAut1 R M) :=
+    CategoryTheory.subtype_isSet
+      (RModHom1 R M M)
+      (rmodHom1_isSet R M M hSetM)
+      (fun f =>
+        Sigma (g : RModHom1 R M M),
+          Prod
+            (forall (m : rmCar1 R M), g.fst (f.fst m) = m)
+            (forall (m : rmCar1 R M), f.fst (g.fst m) = m))
+      (rmodAut1_inv_unique R M hSetM)
+  @Grp1.mk
+    (RModAut1 R M)
+    hSetAut
+    (rmodAutId R M)
+    (rmodAutComp R M)
+    (rmodAutInv R M)
+    (fun a b c =>
+      rmodAut1_ext R M hSetM (rmodAutComp R M (rmodAutComp R M a b) c) (rmodAutComp R M a (rmodAutComp R M b c))
+        (fun _ => rfl))
+    (fun a => rmodAut1_ext R M hSetM (rmodAutComp R M (rmodAutId R M) a) a (fun _ => rfl))
+    (fun a => rmodAut1_ext R M hSetM (rmodAutComp R M a (rmodAutId R M)) a (fun _ => rfl))
+    (fun a => rmodAut1_ext R M hSetM (rmodAutComp R M (rmodAutInv R M a) a) (rmodAutId R M) a.snd.snd.fst)
+    (fun a => rmodAut1_ext R M hSetM (rmodAutComp R M a (rmodAutInv R M a)) (rmodAutId R M) a.snd.snd.snd)
+
+/-- **Affine Vector Bundle <-> Dualizable <-> F.G. Projective Package (`0` axioms!)**! -/
+@[ha "7.2.2.7", ega "0.5.4", stacks "0593", stacks "0B8N", vol1 "chapter-10", vol2 "chapter-2", tag "EN_AG_A3_03" "Affine Vector Bundles <-> Dualizable <-> Finitely Generated Projective Modules"]
+def affineVB_to_fgProjective (R : CommRing1) (M : RMod1 R) (D : DualBasisDatum1 R M) :
+    FGProjectiveDatum1 R M :=
+  dualizableRMod_implies_fgProjective R M D
+
+def fgProjective_to_affineVB (R : CommRing1) (M : RMod1 R) (P : FGProjectiveDatum1 R M) :
+    DualBasisDatum1 R M :=
+  fgProjective_implies_dualizableRMod R M P
+
+theorem freePowCar_isSet (R : SetCommRing1) (r : Nat) : IsSetGrpd (FreePowCar (scrRing R) r) := by
+  induction r with
+  | zero =>
+    exact SIP.unit_is_set
+  | succ k ih =>
+    exact CategoryTheory.prod_isSet (scrCar R) (FreePowCar (scrRing R) k) (scrSet R) ih
+
+def GLrGrp1 (R : SetCommRing1) (r : Nat) : Grp1 (RModAut1 (scrRing R) (FreePowRMod (scrRing R) r)) :=
+  rmodAutGrp1 (scrRing R) (FreePowRMod (scrRing R) r) (freePowCar_isSet R r)
+
+/-- **Principal `GL_r(R)` Frame Torsor (`glrFrame_isPrincipalTorsor`, `@[symmetry "7.4"]`, `0` axioms!)**! -/
+theorem glrFrame_isPrincipalTorsor (R : SetCommRing1) (r : Nat) :
+    IsPrincipalTorsor1
+      (RModAut1 (scrRing R) (FreePowRMod (scrRing R) r))
+      (GLrGrp1 R r)
+      (RModAut1 (scrRing R) (FreePowRMod (scrRing R) r))
+      (regularGAction1 (RModAut1 (scrRing R) (FreePowRMod (scrRing R) r)) (GLrGrp1 R r)) :=
+  let G := RModAut1 (scrRing R) (FreePowRMod (scrRing R) r)
+  let gG := GLrGrp1 R r
+  (rmodAutId (scrRing R) (FreePowRMod (scrRing R) r),
+    (fun g1 g2 x hEq => grp_mul_right_cancel G gG x g1 g2 hEq,
+     fun x => (x, gMulOne G gG x)))
+
+-- ============================================================================
+-- 2. Regular Elements, Effective Cartier Divisors `↔ (L, s)`, & Divisor Addition
+--    (`@[ega "IV.21.1"]`, `@[stacks "01WR"]`)
+-- ============================================================================
+
+/-- Non-zerodivisor / regular element predicate: `s * x = 0 -> x = 0`. -/
+@[ega "IV.21.1", stacks "01WR", mathlib "AlgebraicGeometry.CartierDivisor", vol2 "chapter-2", tag "EN_AG_A3_04" "Effective Cartier Divisors and Monoidal Divisor Addition"]
+def IsRegularElem (R : CommRing1) (s : crCar R) : Type :=
+  forall (x : crCar R), crMul R s x = crZero R -> x = crZero R
+
+theorem one_isRegularElem (R : CommRing1) : IsRegularElem R (crOne R) :=
+  fun x h =>
+    calc
+      x = crMul R (crOne R) x := Eq.symm (AssocRing1.oneMul (crRing R) x)
+      _ = crZero R := h
+
+theorem unit_isRegularElem (R : CommRing1) (s : crCar R) (u : CrIsUnit R s) :
+    IsRegularElem R s :=
+  fun x h =>
+    calc
+      x = crMul R (crOne R) x := Eq.symm (AssocRing1.oneMul (crRing R) x)
+      _ = crMul R (crMul R s u.fst) x :=
+          congrArg (fun z => crMul R z x) (Eq.symm u.snd)
+      _ = crMul R (crMul R u.fst s) x :=
+          congrArg (fun z => crMul R z x) (CommRing1.mulComm R s u.fst)
+      _ = crMul R u.fst (crMul R s x) :=
+          AssocRing1.mulAssoc (crRing R) u.fst s x
+      _ = crMul R u.fst (crZero R) :=
+          congrArg (crMul R u.fst) h
+      _ = crZero R := ring_mulZero (crRing R) u.fst
+
+theorem mul_isRegularElem
+    (R : CommRing1)
+    (s1 s2 : crCar R)
+    (h1 : IsRegularElem R s1)
+    (h2 : IsRegularElem R s2) :
+    IsRegularElem R (crMul R s1 s2) :=
+  fun x h =>
+    h2 x
+      (h1 (crMul R s2 x)
+        (calc
+          crMul R s1 (crMul R s2 x)
+            = crMul R (crMul R s1 s2) x := Eq.symm (AssocRing1.mulAssoc (crRing R) s1 s2 x)
+          _ = crZero R := h))
+
+def EffectiveCartierPair (R : SetCommRing1) : Type :=
+  Sigma (s : scrCar R), IsRegularElem (scrRing R) s
+
+def zeroEffectiveCartier (R : SetCommRing1) : EffectiveCartierPair R :=
+  (crOne (scrRing R), one_isRegularElem (scrRing R))
+
+def addEffectiveCartier
+    (R : SetCommRing1)
+    (d1 d2 : EffectiveCartierPair R) :
+    EffectiveCartierPair R :=
+  (crMul (scrRing R) d1.fst d2.fst,
+   mul_isRegularElem (scrRing R) d1.fst d2.fst d1.snd d2.snd)
+
+def CartierEquiv (R : SetCommRing1) (d1 d2 : EffectiveCartierPair R) : Type :=
+  Sigma (u : UnitsCarrier R), crMul (scrRing R) u.fst d1.fst = d2.fst
+
+def cartierEquiv_refl (R : SetCommRing1) (d : EffectiveCartierPair R) : CartierEquiv R d d :=
+  (unitOne R, AssocRing1.oneMul (crRing (scrRing R)) d.fst)
+
+def cartierEquiv_symm
+    (R : SetCommRing1)
+    (d1 d2 : EffectiveCartierPair R)
+    (e : CartierEquiv R d1 d2) :
+    CartierEquiv R d2 d1 :=
+  let RR := scrRing R
+  let rng := crRing RR
+  (unitInv R e.fst,
+    calc
+      crMul RR e.fst.snd.fst d2.fst
+        = crMul RR e.fst.snd.fst (crMul RR e.fst.fst d1.fst) :=
+          congrArg (crMul RR e.fst.snd.fst) (Eq.symm e.snd)
+      _ = crMul RR (crMul RR e.fst.snd.fst e.fst.fst) d1.fst :=
+          Eq.symm (AssocRing1.mulAssoc rng e.fst.snd.fst e.fst.fst d1.fst)
+      _ = crMul RR (crMul RR e.fst.fst e.fst.snd.fst) d1.fst :=
+          congrArg (fun z => crMul RR z d1.fst) (CommRing1.mulComm RR e.fst.snd.fst e.fst.fst)
+      _ = crMul RR (crOne RR) d1.fst :=
+          congrArg (fun z => crMul RR z d1.fst) e.fst.snd.snd
+      _ = d1.fst := AssocRing1.oneMul rng d1.fst)
+
+def cartierEquiv_trans
+    (R : SetCommRing1)
+    (d1 d2 d3 : EffectiveCartierPair R)
+    (e12 : CartierEquiv R d1 d2)
+    (e23 : CartierEquiv R d2 d3) :
+    CartierEquiv R d1 d3 :=
+  let RR := scrRing R
+  let rng := crRing RR
+  (unitMul R e23.fst e12.fst,
+    calc
+      crMul RR (crMul RR e23.fst.fst e12.fst.fst) d1.fst
+        = crMul RR e23.fst.fst (crMul RR e12.fst.fst d1.fst) :=
+          AssocRing1.mulAssoc rng e23.fst.fst e12.fst.fst d1.fst
+      _ = crMul RR e23.fst.fst d2.fst :=
+          congrArg (crMul RR e23.fst.fst) e12.snd
+      _ = d3.fst := e23.snd)
+
+def addEffectiveCartier_congr
+    (R : SetCommRing1)
+    (a1 a2 b1 b2 : EffectiveCartierPair R)
+    (ea : CartierEquiv R a1 a2)
+    (eb : CartierEquiv R b1 b2) :
+    CartierEquiv R (addEffectiveCartier R a1 b1) (addEffectiveCartier R a2 b2) :=
+  let RR := scrRing R
+  let rng := crRing RR
+  let ua := ea.fst.fst
+  let ub := eb.fst.fst
+  (unitMul R ea.fst eb.fst,
+    calc
+      crMul RR (crMul RR ua ub) (crMul RR a1.fst b1.fst)
+        = crMul RR ua (crMul RR ub (crMul RR a1.fst b1.fst)) :=
+          AssocRing1.mulAssoc rng ua ub (crMul RR a1.fst b1.fst)
+      _ = crMul RR ua (crMul RR (crMul RR ub a1.fst) b1.fst) :=
+          congrArg (crMul RR ua) (Eq.symm (AssocRing1.mulAssoc rng ub a1.fst b1.fst))
+      _ = crMul RR ua (crMul RR (crMul RR a1.fst ub) b1.fst) :=
+          congrArg (fun z => crMul RR ua (crMul RR z b1.fst)) (CommRing1.mulComm RR ub a1.fst)
+      _ = crMul RR ua (crMul RR a1.fst (crMul RR ub b1.fst)) :=
+          congrArg (crMul RR ua) (AssocRing1.mulAssoc rng a1.fst ub b1.fst)
+      _ = crMul RR (crMul RR ua a1.fst) (crMul RR ub b1.fst) :=
+          Eq.symm (AssocRing1.mulAssoc rng ua a1.fst (crMul RR ub b1.fst))
+      _ = crMul RR a2.fst (crMul RR ub b1.fst) :=
+          congrArg (fun z => crMul RR z (crMul RR ub b1.fst)) ea.snd
+      _ = crMul RR a2.fst b2.fst :=
+          congrArg (crMul RR a2.fst) eb.snd)
+
+-- ============================================================================
+-- 3. Abelian Group `(Z, +, 0, -)` & Serre Twisting Sheaves `O_{P^1}(n)`
+--    (`@[ega "II.2.5.7"]`, `@[stacks "01X0"]`)
+-- ============================================================================
+
+def iterSuccInt (a : Int) (n : Nat) : Int :=
+  Nat.rec (fun _ => Int) a (fun _ ih => Int.succ ih) n
+
+def iterPredInt (a : Int) (k : Nat) : Int :=
+  Nat.rec (fun _ => Int) (Int.pred a) (fun _ ih => Int.pred ih) k
+
+/-- Step-recursive integer addition `intShift a b : Int` over `Int.succ` and `Int.pred`. -/
+def intShift (a b : Int) : Int :=
+  match b with
+  | inl n => iterSuccInt a n
+  | inr k => iterPredInt a k
+
+theorem iterSuccInt_succ_left (a : Int) (n : Nat) :
+    iterSuccInt (Int.succ a) n = Int.succ (iterSuccInt a n) := by
+  induction n with
+  | zero => rfl
+  | succ m ih => exact congrArg Int.succ ih
+
+theorem iterSuccInt_pred_left (a : Int) (n : Nat) :
+    iterSuccInt (Int.pred a) n = Int.pred (iterSuccInt a n) := by
+  induction n with
+  | zero => rfl
+  | succ m ih =>
+    exact
+      calc
+        Int.succ (iterSuccInt (Int.pred a) m)
+          = Int.succ (Int.pred (iterSuccInt a m)) := congrArg Int.succ ih
+        _ = iterSuccInt a m := Int.succ_pred (iterSuccInt a m)
+        _ = Int.pred (Int.succ (iterSuccInt a m)) := Eq.symm (Int.pred_succ (iterSuccInt a m))
+
+theorem iterPredInt_pred_left (a : Int) (k : Nat) :
+    iterPredInt (Int.pred a) k = Int.pred (iterPredInt a k) := by
+  induction k with
+  | zero => rfl
+  | succ m ih => exact congrArg Int.pred ih
+
+theorem iterPredInt_succ_left (a : Int) (k : Nat) :
+    iterPredInt (Int.succ a) k = Int.succ (iterPredInt a k) := by
+  induction k with
+  | zero =>
+    exact
+      calc
+        Int.pred (Int.succ a) = a := Int.pred_succ a
+        _ = Int.succ (Int.pred a) := Eq.symm (Int.succ_pred a)
+  | succ m ih =>
+    exact
+      calc
+        Int.pred (iterPredInt (Int.succ a) m)
+          = Int.pred (Int.succ (iterPredInt a m)) := congrArg Int.pred ih
+        _ = iterPredInt a m := Int.pred_succ (iterPredInt a m)
+        _ = Int.succ (Int.pred (iterPredInt a m)) := Eq.symm (Int.succ_pred (iterPredInt a m))
+
+theorem intShift_succ_left (a b : Int) :
+    intShift (Int.succ a) b = Int.succ (intShift a b) := by
+  cases b with
+  | inl n => exact iterSuccInt_succ_left a n
+  | inr k => exact iterPredInt_succ_left a k
+
+theorem intShift_pred_left (a b : Int) :
+    intShift (Int.pred a) b = Int.pred (intShift a b) := by
+  cases b with
+  | inl n => exact iterSuccInt_pred_left a n
+  | inr k => exact iterPredInt_pred_left a k
+
+theorem intShift_succ_right (a b : Int) :
+    intShift a (Int.succ b) = Int.succ (intShift a b) := by
+  cases b with
+  | inl n => rfl
+  | inr m =>
+    cases m with
+    | zero => exact Eq.symm (Int.succ_pred a)
+    | succ k => exact Eq.symm (Int.succ_pred (iterPredInt a k))
+
+theorem intShift_pred_right (a b : Int) :
+    intShift a (Int.pred b) = Int.pred (intShift a b) := by
+  cases b with
+  | inl n =>
+    cases n with
+    | zero => rfl
+    | succ k => exact Eq.symm (Int.pred_succ (iterSuccInt a k))
+  | inr m => rfl
+
+theorem intShift_zero_right (a : Int) : intShift a (Int.ofNat 0) = a := rfl
+
+theorem iterSuccInt_zero_eq_inl (n : Nat) : iterSuccInt (Int.ofNat 0) n = inl n := by
+  induction n with
+  | zero => rfl
+  | succ m ih => exact congrArg Int.succ ih
+
+theorem iterPredInt_zero_eq_inr (k : Nat) : iterPredInt (Int.ofNat 0) k = inr k := by
+  induction k with
+  | zero => rfl
+  | succ m ih => exact congrArg Int.pred ih
+
+theorem intShift_zero_left (b : Int) : intShift (Int.ofNat 0) b = b := by
+  cases b with
+  | inl n => exact iterSuccInt_zero_eq_inl n
+  | inr k => exact iterPredInt_zero_eq_inr k
+
+theorem intShift_assoc (a b c : Int) :
+    intShift (intShift a b) c = intShift a (intShift b c) := by
+  cases c with
+  | inl n =>
+    induction n with
+    | zero => rfl
+    | succ m ih =>
+      exact
+        calc
+          Int.succ (iterSuccInt (intShift a b) m)
+            = Int.succ (intShift a (iterSuccInt b m)) := congrArg Int.succ ih
+          _ = intShift a (Int.succ (iterSuccInt b m)) :=
+              Eq.symm (intShift_succ_right a (iterSuccInt b m))
+  | inr k =>
+    induction k with
+    | zero => exact Eq.symm (intShift_pred_right a b)
+    | succ m ih =>
+      exact
+        calc
+          Int.pred (iterPredInt (intShift a b) m)
+            = Int.pred (intShift a (iterPredInt b m)) := congrArg Int.pred ih
+          _ = intShift a (Int.pred (iterPredInt b m)) :=
+              Eq.symm (intShift_pred_right a (iterPredInt b m))
+
+theorem intShift_comm (a b : Int) : intShift a b = intShift b a := by
+  cases b with
+  | inl n =>
+    induction n with
+    | zero => exact Eq.symm (intShift_zero_left a)
+    | succ m ih =>
+      exact
+        calc
+          Int.succ (iterSuccInt a m)
+            = Int.succ (intShift (inl m) a) := congrArg Int.succ ih
+          _ = intShift (Int.succ (inl m)) a := Eq.symm (intShift_succ_left (inl m) a)
+  | inr k =>
+    induction k with
+    | zero =>
+      exact
+        calc
+          Int.pred a = Int.pred (intShift (Int.ofNat 0) a) :=
+            congrArg Int.pred (Eq.symm (intShift_zero_left a))
+          _ = intShift (inr 0) a := Eq.symm (intShift_pred_left (Int.ofNat 0) a)
+    | succ m ih =>
+      exact
+        calc
+          Int.pred (iterPredInt a m)
+            = Int.pred (intShift (inr m) a) := congrArg Int.pred ih
+          _ = intShift (inr (Nat.succ m)) a := Eq.symm (intShift_pred_left (inr m) a)
+
+theorem intNeg_succ (z : Int) : Int.neg (Int.succ z) = Int.pred (Int.neg z) := by
+  cases z with
+  | inl n =>
+    cases n with
+    | zero => rfl
+    | succ m => rfl
+  | inr k =>
+    cases k with
+    | zero => rfl
+    | succ m => rfl
+
+theorem intNeg_pred (z : Int) : Int.neg (Int.pred z) = Int.succ (Int.neg z) := by
+  cases z with
+  | inl n =>
+    cases n with
+    | zero => rfl
+    | succ m => rfl
+  | inr k => rfl
+
+theorem intShift_neg_left (a : Int) : intShift (Int.neg a) a = Int.ofNat 0 := by
+  cases a with
+  | inl n =>
+    induction n with
+    | zero => rfl
+    | succ m ih =>
+      exact
+        calc
+          Int.succ (iterSuccInt (Int.negSucc m) m)
+            = Int.succ (iterSuccInt (Int.pred (Int.neg (Int.ofNat m))) m) :=
+              congrArg (fun u => Int.succ (iterSuccInt u m)) (intNeg_succ (Int.ofNat m))
+          _ = Int.succ (Int.pred (iterSuccInt (Int.neg (Int.ofNat m)) m)) :=
+              congrArg Int.succ (iterSuccInt_pred_left (Int.neg (Int.ofNat m)) m)
+          _ = iterSuccInt (Int.neg (Int.ofNat m)) m := Int.succ_pred (iterSuccInt (Int.neg (Int.ofNat m)) m)
+          _ = Int.ofNat 0 := ih
+  | inr k =>
+    induction k with
+    | zero => rfl
+    | succ m ih =>
+      exact
+        calc
+          Int.pred (iterPredInt (Int.ofNat (Nat.succ (Nat.succ m))) m)
+            = Int.pred (Int.succ (iterPredInt (Int.ofNat (Nat.succ m)) m)) :=
+              congrArg Int.pred (iterPredInt_succ_left (Int.ofNat (Nat.succ m)) m)
+          _ = iterPredInt (Int.ofNat (Nat.succ m)) m :=
+              Int.pred_succ (iterPredInt (Int.ofNat (Nat.succ m)) m)
+          _ = Int.ofNat 0 := ih
+
+theorem intShift_neg_right (a : Int) : intShift a (Int.neg a) = Int.ofNat 0 :=
+  calc
+    intShift a (Int.neg a) = intShift (Int.neg a) a := intShift_comm a (Int.neg a)
+    _ = Int.ofNat 0 := intShift_neg_left a
+
+theorem intNeg_shift_distrib (a b : Int) :
+    Int.neg (intShift a b) = intShift (Int.neg a) (Int.neg b) := by
+  cases b with
+  | inl n =>
+    induction n with
+    | zero => rfl
+    | succ m ih =>
+      exact
+        calc
+          Int.neg (Int.succ (iterSuccInt a m))
+            = Int.pred (Int.neg (iterSuccInt a m)) := intNeg_succ (iterSuccInt a m)
+          _ = Int.pred (intShift (Int.neg a) (Int.neg (inl m))) := congrArg Int.pred ih
+          _ = intShift (Int.neg a) (Int.pred (Int.neg (inl m))) :=
+              Eq.symm (intShift_pred_right (Int.neg a) (Int.neg (inl m)))
+          _ = intShift (Int.neg a) (Int.neg (inl (Nat.succ m))) :=
+              congrArg (intShift (Int.neg a)) (Eq.symm (intNeg_succ (inl m)))
+  | inr k =>
+    induction k with
+    | zero =>
+      exact
+        calc
+          Int.neg (Int.pred a) = Int.succ (Int.neg a) := intNeg_pred a
+          _ = intShift (Int.neg a) (inl 1) := rfl
+    | succ m ih =>
+      exact
+        calc
+          Int.neg (Int.pred (iterPredInt a m))
+            = Int.succ (Int.neg (iterPredInt a m)) := intNeg_pred (iterPredInt a m)
+          _ = Int.succ (iterSuccInt (Int.neg a) (Nat.succ m)) := congrArg Int.succ ih
+          _ = iterSuccInt (Int.neg a) (Nat.succ (Nat.succ m)) := rfl
+
+theorem intNeg_involutive (z : Int) : Int.neg (Int.neg z) = z := by
+  cases z with
+  | inl n =>
+    cases n with
+    | zero => rfl
+    | succ _ => rfl
+  | inr _ => rfl
+
+/-- **Additive Group `(Z, +, 0, -)` (`intAddGrp1 : Grp1 Int`, `0` axioms!)**! -/
+@[ega "II.2.5", stacks "01X0", vol2 "chapter-2", tag "EN_AG_A3_05" "Integer Additive Group and Twisting Sheaf Tensor/Dual Laws"]
+def intAddGrp1 : Grp1 Int :=
+  @Grp1.mk
+    Int
+    Int.isSet
+    (Int.ofNat 0)
+    intShift
+    Int.neg
+    intShift_assoc
+    intShift_zero_left
+    intShift_zero_right
+    intShift_neg_left
+    intShift_neg_right
+
+/-- Multiplication by `t^n` on formal Laurent series `Int -> R`: `(t^n · L)(z) := L(z - n)`! -/
+def laurentMulPow (R : SetCommRing1) (n : Int) (L : Int -> scrCar R) : Int -> scrCar R :=
+  fun (z : Int) => L (intShift z (Int.neg n))
+
+/-- **`O(0) = O_{P^1}` (`twist_zero_id`, `0` axioms!)**! -/
+theorem twist_zero_id (R : SetCommRing1) (L : Int -> scrCar R) :
+    laurentMulPow R (Int.ofNat 0) L = L := by
+  ext z
+  rfl
+
+/-- **`O(n) ⊗ O(m) ≃ O(n + m)` (`twist_tensor_add`, `@[ega "II.2.5.7"]`, `0` axioms!)**:
+    Composing the `O(n)` and `O(m)` transition multipliers equals the `O(n + m)` multiplier! -/
+@[ega "II.2.5.7", stacks "01X0", vol2 "chapter-2"]
+theorem twist_tensor_add
+    (R : SetCommRing1)
+    (n m : Int)
+    (L : Int -> scrCar R) :
+    laurentMulPow R n (laurentMulPow R m L) = laurentMulPow R (intShift n m) L := by
+  ext z
+  exact
+    congrArg L
+      (calc
+        intShift (intShift z (Int.neg n)) (Int.neg m)
+          = intShift z (intShift (Int.neg n) (Int.neg m)) :=
+            intShift_assoc z (Int.neg n) (Int.neg m)
+        _ = intShift z (Int.neg (intShift n m)) :=
+            congrArg (intShift z) (Eq.symm (intNeg_shift_distrib n m)))
+
+/-- **`O(n)^∨ ≃ O(-n)` (`twist_dual_cancel` & `laurentMulPowEquiv`, `@[ega "II.2.5.7"]`, `0` axioms!)**! -/
+@[ega "II.2.5.7", stacks "01X0", vol2 "chapter-2"]
+theorem twist_dual_left_inv
+    (R : SetCommRing1)
+    (n : Int)
+    (L : Int -> scrCar R) :
+    laurentMulPow R (Int.neg n) (laurentMulPow R n L) = L :=
+  calc
+    laurentMulPow R (Int.neg n) (laurentMulPow R n L)
+      = laurentMulPow R (intShift (Int.neg n) n) L := twist_tensor_add R (Int.neg n) n L
+    _ = laurentMulPow R (Int.ofNat 0) L :=
+        congrArg (fun k => laurentMulPow R k L) (intShift_neg_left n)
+    _ = L := twist_zero_id R L
+
+theorem twist_dual_right_inv
+    (R : SetCommRing1)
+    (n : Int)
+    (L : Int -> scrCar R) :
+    laurentMulPow R n (laurentMulPow R (Int.neg n) L) = L :=
+  calc
+    laurentMulPow R n (laurentMulPow R (Int.neg n) L)
+      = laurentMulPow R (intShift n (Int.neg n)) L := twist_tensor_add R n (Int.neg n) L
+    _ = laurentMulPow R (Int.ofNat 0) L :=
+        congrArg (fun k => laurentMulPow R k L) (intShift_neg_right n)
+    _ = L := twist_zero_id R L
+
+def laurentMulPowEquiv (R : SetCommRing1) (n : Int) :
+    (Int -> scrCar R) ≃ (Int -> scrCar R) :=
+  (laurentMulPow R n,
+    (laurentMulPow R (Int.neg n),
+      (twist_dual_left_inv R n, twist_dual_right_inv R n)))
+
+-- ============================================================================
+-- 4. Twisting Sheaf Global Sections `Γ(P^1_R, O(n))` & Constructive Quotient
+--    Picard Isomorphism `Pic^{glued}(P^1_R) ≅ (Z, +)` (`@[ega "II.2.5"]`, `@[stacks "01X0"]`)
+-- ============================================================================
+
+def ChartPoly (R : SetCommRing1) : Type := Nat -> scrCar R
+
+def embedChartPoly (R : SetCommRing1) (p : ChartPoly R) (z : Int) : scrCar R :=
+  match z with
+  | inl m => p m
+  | inr _ => crZero (scrRing R)
+
+def laurentSwapU (R : SetCommRing1) (L : Int -> scrCar R) : Int -> scrCar R :=
+  fun z => L (Int.neg z)
+
+/-- **Global Sections `Γ(P^1_R, O(n))` (`TwistingP1Sections R n`)**:
+    Chart regular series `(p_0 ∈ R[t], p_1 ∈ R[u])` satisfying `p_0(t) = t^n · p_1(t^{-1})` on `U_0 ∩ U_1`! -/
+@[ega "II.2.5", stacks "01X0", mathlib "AlgebraicGeometry.ProjectiveSpectrum.StructureSheaf", vol2 "chapter-2", tag "EN_AG_A3_06" "Twisting Sheaves O_{P^1}(n) Global Sections and Quotient Picard Group Pic(P^1) ≅ Z"]
+def TwistingP1Sections (R : SetCommRing1) (n : Int) : Type :=
+  Sigma (charts : Prod (ChartPoly R) (ChartPoly R)),
+    forall (z : Int),
+      embedChartPoly R charts.fst z =
+        laurentMulPow R n (laurentSwapU R (embedChartPoly R charts.snd)) z
+
+theorem twistingP1Sections_ext
+    (R : SetCommRing1)
+    (n : Int)
+    (s1 s2 : TwistingP1Sections R n)
+    (h0 : forall (m : Nat), s1.fst.fst m = s2.fst.fst m)
+    (h1 : forall (m : Nat), s1.fst.snd m = s2.fst.snd m) :
+    s1 = s2 := by
+  apply alg_sigma_prop_ext
+  · intro charts p1 p2
+    ext z
+    exact
+      scrSet R
+        (embedChartPoly R charts.fst z)
+        (laurentMulPow R n (laurentSwapU R (embedChartPoly R charts.snd)) z)
+        (p1 z)
+        (p2 z)
+  · apply alg_prod_eq
+    · ext m
+      exact h0 m
+    · ext m
+      exact h1 m
+
+/-- **`Γ(P^1_R, O(0)) ≃ R` (`o0_global_sections_equiv`, `0` axioms!)**! -/
+def constChartPoly (R : SetCommRing1) (a : scrCar R) (m : Nat) : scrCar R :=
+  match m with
+  | 0 => a
+  | Nat.succ _ => crZero (scrRing R)
+
+theorem o0_fromR_glues (R : SetCommRing1) (a : scrCar R) (z : Int) :
+    embedChartPoly R (constChartPoly R a) z =
+      laurentMulPow R (Int.ofNat 0) (laurentSwapU R (embedChartPoly R (constChartPoly R a))) z := by
+  cases z with
+  | inl m =>
+    cases m with
+    | zero => rfl
+    | succ _ => rfl
+  | inr _ => rfl
+
+theorem o0_round_chart0
+    (R : SetCommRing1)
+    (s : TwistingP1Sections R (Int.ofNat 0))
+    (m : Nat) :
+    constChartPoly R (s.fst.fst 0) m = s.fst.fst m := by
+  cases m with
+  | zero => rfl
+  | succ k => exact Eq.symm (s.snd (Int.ofNat (Nat.succ k)))
+
+theorem o0_round_chart1
+    (R : SetCommRing1)
+    (s : TwistingP1Sections R (Int.ofNat 0))
+    (m : Nat) :
+    constChartPoly R (s.fst.fst 0) m = s.fst.snd m := by
+  cases m with
+  | zero => exact s.snd (Int.ofNat 0)
+  | succ k => exact s.snd (Int.negSucc k)
+
+def o0_global_sections_equiv (R : SetCommRing1) :
+    TwistingP1Sections R (Int.ofNat 0) ≃ scrCar R :=
+  let toR : TwistingP1Sections R (Int.ofNat 0) -> scrCar R :=
+    fun s => s.fst.fst 0
+  let fromR : scrCar R -> TwistingP1Sections R (Int.ofNat 0) :=
+    fun a => ((constChartPoly R a, constChartPoly R a), o0_fromR_glues R a)
+  (toR,
+    (fromR,
+      (fun s =>
+        twistingP1Sections_ext R (Int.ofNat 0)
+          (fromR (toR s))
+          s
+          (o0_round_chart0 R s)
+          (o0_round_chart1 R s),
+       fun _ => rfl)))
+
+/-- Linear chart polynomial `a + b · t` (`linearChartPoly R a b`). -/
+def linearChartPolyTail (R : SetCommRing1) (b : scrCar R) (k : Nat) : scrCar R :=
+  match k with
+  | 0 => b
+  | Nat.succ _ => crZero (scrRing R)
+
+def linearChartPoly (R : SetCommRing1) (a b : scrCar R) (m : Nat) : scrCar R :=
+  match m with
+  | 0 => a
+  | Nat.succ k => linearChartPolyTail R b k
+
+theorem o1_fromPair_glues (R : SetCommRing1) (a b : scrCar R) (z : Int) :
+    embedChartPoly R (linearChartPoly R a b) z =
+      laurentMulPow R (Int.ofNat 1) (laurentSwapU R (embedChartPoly R (linearChartPoly R b a))) z := by
+  cases z with
+  | inl m =>
+    cases m with
+    | zero => rfl
+    | succ k =>
+      cases k with
+      | zero => rfl
+      | succ _ => rfl
+  | inr _ => rfl
+
+theorem o1_round_chart0
+    (R : SetCommRing1)
+    (s : TwistingP1Sections R (Int.ofNat 1))
+    (m : Nat) :
+    linearChartPoly R (s.fst.fst 0) (s.fst.fst 1) m = s.fst.fst m := by
+  cases m with
+  | zero => rfl
+  | succ k =>
+    cases k with
+    | zero => rfl
+    | succ j => exact Eq.symm (s.snd (Int.ofNat (Nat.succ (Nat.succ j))))
+
+theorem o1_round_chart1
+    (R : SetCommRing1)
+    (s : TwistingP1Sections R (Int.ofNat 1))
+    (m : Nat) :
+    linearChartPoly R (s.fst.fst 1) (s.fst.fst 0) m = s.fst.snd m := by
+  cases m with
+  | zero => exact s.snd (Int.ofNat 1)
+  | succ k =>
+    cases k with
+    | zero => exact s.snd (Int.ofNat 0)
+    | succ j => exact s.snd (Int.negSucc j)
+
+/-- **`Γ(P^1_R, O(1)) ≃ R × R` (`o1_global_sections_equiv`, `@[ega "II.2.5"]`, `0` axioms!)**:
+    Global sections of `O(1)` correspond bijectively to homogeneous linear forms `a x_0 + b x_1`,
+    gluing `a + b t` on `U_0` to `b + a u` on `U_1` (`t^1 · (b + a t^{-1}) = a + b t`)! -/
+@[ega "II.2.5", stacks "01X0", vol2 "chapter-2"]
+def o1_global_sections_equiv (R : SetCommRing1) :
+    TwistingP1Sections R (Int.ofNat 1) ≃ Prod (scrCar R) (scrCar R) :=
+  let toPair : TwistingP1Sections R (Int.ofNat 1) -> Prod (scrCar R) (scrCar R) :=
+    fun s => (s.fst.fst 0, s.fst.fst 1)
+  let fromPair : Prod (scrCar R) (scrCar R) -> TwistingP1Sections R (Int.ofNat 1) :=
+    fun ab =>
+      ((linearChartPoly R ab.fst ab.snd, linearChartPoly R ab.snd ab.fst),
+       o1_fromPair_glues R ab.fst ab.snd)
+  (toPair,
+    (fromPair,
+      (fun s =>
+        twistingP1Sections_ext R (Int.ofNat 1)
+          (fromPair (toPair s))
+          s
+          (o1_round_chart0 R s)
+          (o1_round_chart1 R s),
+       fun ab => alg_prod_eq (scrCar R) (scrCar R) (toPair (fromPair ab)) ab rfl rfl)))
+
+/-- Bounded-degree chart polynomials `{ p : R[t] | ∀ k, coeff(d + 1 + k) = 0 } ≃ R^{d+1}` (`0` axioms)! -/
+def BoundedDegPoly (R : SetCommRing1) (d : Nat) : Type :=
+  Sigma (p : ChartPoly R), forall (k : Nat), p (Nat.add (Nat.succ d) k) = crZero (scrRing R)
+
+def chartPolyCons (R : SetCommRing1) (head : scrCar R) (tail : ChartPoly R) (m : Nat) : scrCar R :=
+  match m with
+  | 0 => head
+  | Nat.succ j => tail j
+
+def freePowToChartPoly (R : SetCommRing1) (n : Nat) : FreePowCar (scrRing R) n -> ChartPoly R :=
+  Nat.rec
+    (fun q => FreePowCar (scrRing R) q -> ChartPoly R)
+    (fun (_ : Unit) (_ : Nat) => crZero (scrRing R))
+    (fun k ih (v : Prod (scrCar R) (FreePowCar (scrRing R) k)) =>
+      chartPolyCons R v.fst (ih v.snd))
+    n
+
+theorem freePowToChartPoly_vanishes_above
+    (R : SetCommRing1)
+    (n : Nat) :
+    forall (v : FreePowCar (scrRing R) n) (k : Nat),
+      freePowToChartPoly R n v (Nat.add n k) = crZero (scrRing R) := by
+  induction n with
+  | zero =>
+    intro _ _
+    rfl
+  | succ q ih =>
+    intro v k
+    have hStep : Nat.add (Nat.succ q) k = Nat.succ (Nat.add q k) := Nat.succ_add q k
+    exact
+      calc
+        freePowToChartPoly R (Nat.succ q) v (Nat.add (Nat.succ q) k)
+          = freePowToChartPoly R (Nat.succ q) v (Nat.succ (Nat.add q k)) :=
+            congrArg (freePowToChartPoly R (Nat.succ q) v) hStep
+        _ = freePowToChartPoly R q v.snd (Nat.add q k) := rfl
+        _ = crZero (scrRing R) := ih v.snd k
+
+def chartPolyToFreePow (R : SetCommRing1) (n : Nat) : ChartPoly R -> FreePowCar (scrRing R) n :=
+  Nat.rec
+    (fun q => ChartPoly R -> FreePowCar (scrRing R) q)
+    (fun _ => ())
+    (fun k ih p => (p 0, ih (fun m => p (Nat.succ m))))
+    n
+
+theorem chartPolyToFreePow_left_inv
+    (R : SetCommRing1)
+    (n : Nat) :
+    forall (v : FreePowCar (scrRing R) n),
+      chartPolyToFreePow R n (freePowToChartPoly R n v) = v := by
+  induction n with
+  | zero =>
+    intro _
+    rfl
+  | succ q ih =>
+    intro v
+    exact
+      alg_prod_eq (scrCar R) (FreePowCar (scrRing R) q)
+        (v.fst, chartPolyToFreePow R q (freePowToChartPoly R q v.snd))
+        v
+        rfl
+        (ih v.snd)
+
+/-- **Laurent Monomial Units `R^× × t^Z` & Quotient Picard Group `Pic^{glued}(P^1_R) ≅ (Z, +)`**! -/
+def LaurentMonomialUnit (R : SetCommRing1) : Type :=
+  Prod (UnitsCarrier R) Int
+
+def chartGaugeAct (R : SetCommRing1) (c : UnitsCarrier R) (x : LaurentMonomialUnit R) :
+    LaurentMonomialUnit R :=
+  (unitMul R c x.fst, x.snd)
+
+def chartGaugeAction1 (R : SetCommRing1) :
+    GAction1 (UnitsCarrier R) (unitsGrp1 R) (LaurentMonomialUnit R) :=
+  @GAction1.mk
+    (UnitsCarrier R)
+    (unitsGrp1 R)
+    (LaurentMonomialUnit R)
+    (CategoryTheory.prod_isSet (UnitsCarrier R) Int (unitsCarrier_isSet R) Int.isSet)
+    (chartGaugeAct R)
+    (fun x =>
+      alg_prod_eq (UnitsCarrier R) Int
+        (unitMul R (unitOne R) x.fst, x.snd)
+        x
+        (gOneMul (UnitsCarrier R) (unitsGrp1 R) x.fst)
+        rfl)
+    (fun c1 c2 x =>
+      alg_prod_eq (UnitsCarrier R) Int
+        (unitMul R (unitMul R c1 c2) x.fst, x.snd)
+        (unitMul R c1 (unitMul R c2 x.fst), x.snd)
+        (gAssoc (UnitsCarrier R) (unitsGrp1 R) c1 c2 x.fst)
+        rfl)
+
+/-- **Quotient Picard Carrier `PicGluedP1 R := (R^× × t^Z) / R^×`** via `AlgCoeqSet` (`Pushout` + `Trunc0`)! -/
+def PicGaugeRel (R : SetCommRing1) : Type :=
+  Prod (UnitsCarrier R) (LaurentMonomialUnit R)
+
+def picGaugeLhs (R : SetCommRing1) (p : PicGaugeRel R) : LaurentMonomialUnit R :=
+  chartGaugeAct R p.fst p.snd
+
+def picGaugeRhs (R : SetCommRing1) (p : PicGaugeRel R) : LaurentMonomialUnit R :=
+  p.snd
+
+def PicGluedP1 (R : SetCommRing1) : Type :=
+  AlgCoeqSet (PicGaugeRel R) (LaurentMonomialUnit R) (picGaugeLhs R) (picGaugeRhs R)
+
+def picGluedProj (R : SetCommRing1) (x : LaurentMonomialUnit R) : PicGluedP1 R :=
+  algCoeqProj (PicGaugeRel R) (LaurentMonomialUnit R) (picGaugeLhs R) (picGaugeRhs R) x
+
+/-- Canonical line bundle class `[O(n)] := [(1_R, n)] ∈ PicGluedP1 R`. -/
+def picClassO (R : SetCommRing1) (n : Int) : PicGluedP1 R :=
+  picGluedProj R (unitOne R, n)
+
+/-- Degree map `picDeg : PicGluedP1 R -> Int` descended universally across `R^×`-gauge equivalence! -/
+def picDeg (R : SetCommRing1) : PicGluedP1 R -> Int :=
+  (algCoeq_universal_equiv
+    (PicGaugeRel R)
+    (LaurentMonomialUnit R)
+    Int
+    Int.isSet
+    (picGaugeLhs R)
+    (picGaugeRhs R)).snd.fst
+    (fun (x : LaurentMonomialUnit R) => x.snd,
+     fun (_ : PicGaugeRel R) => rfl)
+
+theorem picDeg_proj (R : SetCommRing1) (u : UnitsCarrier R) (n : Int) :
+    picDeg R (picGluedProj R (u, n)) = n :=
+  rfl
+
+theorem picClassO_eq_proj (R : SetCommRing1) (u : UnitsCarrier R) (n : Int) :
+    picClassO R n = picGluedProj R (u, n) :=
+  calc
+    picGluedProj R (unitOne R, n)
+      = picGluedProj R (unitMul R u (unitOne R), n) :=
+        Eq.symm
+          (algCoeqSound
+            (PicGaugeRel R)
+            (LaurentMonomialUnit R)
+            (picGaugeLhs R)
+            (picGaugeRhs R)
+            (u, (unitOne R, n)))
+    _ = picGluedProj R (u, n) :=
+        congrArg
+          (fun v => picGluedProj R (v, n))
+          (gMulOne (UnitsCarrier R) (unitsGrp1 R) u)
+
+theorem picRound_fork_fn_eq (R : SetCommRing1) :
+    (fun (x : LaurentMonomialUnit R) => picClassO R (picDeg R (picGluedProj R x))) =
+      (fun (x : LaurentMonomialUnit R) => picGluedProj R x) := by
+  ext x
+  exact picClassO_eq_proj R x.fst x.snd
+
+/-- **Equivalence `Pic^{glued}(P^1_R) ≃ Z` (`picGluedP1_equiv_int`, `@[ega "II.2.5"]`, `@[stacks "01X0"]`, `0` axioms!)**! -/
+def picGluedP1_equiv_int (R : SetCommRing1) : PicGluedP1 R ≃ Int :=
+  let hSetPic : IsSetGrpd (PicGluedP1 R) :=
+    Trunc0.isSet
+      (AlgCoeqGrpd (PicGaugeRel R) (LaurentMonomialUnit R) (picGaugeLhs R) (picGaugeRhs R))
+  let univPic :=
+    algCoeq_universal_equiv
+      (PicGaugeRel R)
+      (LaurentMonomialUnit R)
+      (PicGluedP1 R)
+      hSetPic
+      (picGaugeLhs R)
+      (picGaugeRhs R)
+  let roundFn : PicGluedP1 R -> PicGluedP1 R := fun q => picClassO R (picDeg R q)
+  let idFn : PicGluedP1 R -> PicGluedP1 R := fun q => q
+  let hRoundEqId : roundFn = idFn :=
+    alg_equiv_to_inj
+      (PicGluedP1 R -> PicGluedP1 R)
+      (AlgCoeqFork (PicGaugeRel R) (LaurentMonomialUnit R) (picGaugeLhs R) (picGaugeRhs R) (PicGluedP1 R))
+      univPic
+      roundFn
+      idFn
+      (alg_sigma_prop_ext
+        (LaurentMonomialUnit R -> PicGluedP1 R)
+        (fun fn => forall (p : PicGaugeRel R), fn (picGaugeLhs R p) = fn (picGaugeRhs R p))
+        (fun fn =>
+          alg_pi_isProp (PicGaugeRel R)
+            (fun p => fn (picGaugeLhs R p) = fn (picGaugeRhs R p))
+            (fun p => hSetPic (fn (picGaugeLhs R p)) (fn (picGaugeRhs R p))))
+        (univPic.fst roundFn)
+        (univPic.fst idFn)
+        (picRound_fork_fn_eq R))
+  (picDeg R,
+    (picClassO R,
+      (fun q => congrArg (fun (fn : PicGluedP1 R -> PicGluedP1 R) => fn q) hRoundEqId,
+       fun _ => rfl)))
+
+/-- Tensor product of glued line bundle classes `[L_1] ⊗ [L_2] := [O(deg L_1 + deg L_2)]`,
+    agreeing on arbitrary cocycles `[u_1 t^{n_1}] ⊗ [u_2 t^{n_2}] = [(u_1 u_2) t^{n_1 + n_2}]`! -/
+def picTensor (R : SetCommRing1) (q1 q2 : PicGluedP1 R) : PicGluedP1 R :=
+  picClassO R (intShift (picDeg R q1) (picDeg R q2))
+
+theorem picTensor_on_cocycles
+    (R : SetCommRing1)
+    (u1 u2 : UnitsCarrier R)
+    (n1 n2 : Int) :
+    picTensor R (picGluedProj R (u1, n1)) (picGluedProj R (u2, n2)) =
+      picGluedProj R (unitMul R u1 u2, intShift n1 n2) :=
+  picClassO_eq_proj R (unitMul R u1 u2) (intShift n1 n2)
+
+def picDual (R : SetCommRing1) (q : PicGluedP1 R) : PicGluedP1 R :=
+  picClassO R (Int.neg (picDeg R q))
+
+def picGluedP1Grp (R : SetCommRing1) : Grp1 (PicGluedP1 R) :=
+  let eqv := picGluedP1_equiv_int R
+  @Grp1.mk
+    (PicGluedP1 R)
+    (Trunc0.isSet
+      (AlgCoeqGrpd (PicGaugeRel R) (LaurentMonomialUnit R) (picGaugeLhs R) (picGaugeRhs R)))
+    (picClassO R (Int.ofNat 0))
+    (picTensor R)
+    (picDual R)
+    (fun a b c =>
+      congrArg (picClassO R) (intShift_assoc (picDeg R a) (picDeg R b) (picDeg R c)))
+    (fun a =>
+      calc
+        picClassO R (intShift (Int.ofNat 0) (picDeg R a))
+          = picClassO R (picDeg R a) :=
+            congrArg (picClassO R) (intShift_zero_left (picDeg R a))
+        _ = a := eqv.snd.snd.fst a)
+    (fun a => eqv.snd.snd.fst a)
+    (fun a =>
+      congrArg (picClassO R) (intShift_neg_left (picDeg R a)))
+    (fun a =>
+      congrArg (picClassO R) (intShift_neg_right (picDeg R a)))
+
+/-- **Constructive Group Isomorphism `Pic^{glued}(P^1_R) ≅ (Z, +)` (`pic_glued_p1_iso_int`, `0` axioms!)**! -/
+@[ega "II.2.5", stacks "01X0", mathlib "AlgebraicGeometry.ProjectiveSpectrum.StructureSheaf", vol2 "chapter-2", tag "EN_AG_A3_07" "Constructive Picard Group Isomorphism Pic(P^1) ≅ Z"]
+def pic_glued_p1_iso_int (R : SetCommRing1) :
+    GrpIso1 (PicGluedP1 R) Int (picGluedP1Grp R) intAddGrp1 :=
+  (picGluedP1_equiv_int R, fun (_ _ : PicGluedP1 R) => rfl)
+
+-- ============================================================================
+-- 5. Mandatory Soundness & Negative Controls (`NC-18b` Part 1)
+-- ============================================================================
+
+theorem iterSuccInt_inl (m q : Nat) :
+    iterSuccInt (inl m) q = inl (Nat.add m q) := by
+  induction q with
+  | zero =>
+    exact congrArg (fun u => (inl u : Int)) (Eq.symm (Nat.add_zero m))
+  | succ r ih =>
+    exact
+      calc
+        Int.succ (iterSuccInt (inl m) r)
+          = Int.succ (inl (Nat.add m r)) := congrArg Int.succ ih
+        _ = inl (Nat.succ (Nat.add m r)) := rfl
+        _ = inl (Nat.add m (Nat.succ r)) :=
+            congrArg (fun u => (inl u : Int)) (Eq.symm (Nat.add_succ m r))
+
+theorem iterPredInt_inr_witness (j k : Nat) :
+    Sigma (r : Nat), iterPredInt (inr j) k = inr r := by
+  induction k with
+  | zero => exact (Nat.succ j, rfl)
+  | succ q ih => exact (Nat.succ ih.fst, congrArg Int.pred ih.snd)
+
+theorem neg_inl_shift_inr_is_inr (m k : Nat) :
+    Sigma (r : Nat), intShift (Int.neg (inl m)) (inr k) = inr r := by
+  cases m with
+  | zero => exact (k, iterPredInt_zero_eq_inr k)
+  | succ j => exact iterPredInt_inr_witness j k
+
+/-- **`NC-18b` (Part 1a — `Γ(P^1_R, O(-1 - k)) = {0}`: All Negative-Twist Global Sections Vanish!)**:
+    For every `k : Nat`, every global section of `O(-1 - k)` vanishes identically on both charts! -/
+@[ega "II.2.5", stacks "01X0", vol2 "chapter-2", tag "EN_NC18B_NEG_TWIST_VANISHES" "NC-18b Negative Twisting Sheaves O(-1-k) Have Zero Non-Trivial Global Sections"]
+theorem twisting_neg_chart0_zero
+    (R : SetCommRing1)
+    (k m : Nat)
+    (s : TwistingP1Sections R (Int.negSucc k)) :
+    s.fst.fst m = crZero (scrRing R) :=
+  let hShift : intShift (inl m) (Int.neg (Int.negSucc k)) = inl (Nat.add m (Nat.succ k)) :=
+    iterSuccInt_inl m (Nat.succ k)
+  let hNeg : Int.neg (intShift (inl m) (Int.neg (Int.negSucc k))) = inr (Nat.add m k) :=
+    calc
+      Int.neg (intShift (inl m) (Int.neg (Int.negSucc k)))
+        = Int.neg (inl (Nat.add m (Nat.succ k))) := congrArg Int.neg hShift
+      _ = Int.neg (inl (Nat.succ (Nat.add m k))) :=
+          congrArg (fun u => Int.neg (inl u)) (Nat.add_succ m k)
+      _ = inr (Nat.add m k) := rfl
+  calc
+    s.fst.fst m
+      = embedChartPoly R s.fst.snd (Int.neg (intShift (inl m) (Int.neg (Int.negSucc k)))) :=
+        s.snd (inl m)
+    _ = embedChartPoly R s.fst.snd (inr (Nat.add m k)) :=
+        congrArg (embedChartPoly R s.fst.snd) hNeg
+    _ = crZero (scrRing R) := rfl
+
+theorem twisting_neg_chart1_zero
+    (R : SetCommRing1)
+    (k m : Nat)
+    (s : TwistingP1Sections R (Int.negSucc k)) :
+    s.fst.snd m = crZero (scrRing R) :=
+  let z := intShift (Int.neg (inl m)) (inr k)
+  let wit := neg_inl_shift_inr_is_inr m k
+  let hLhsZero : embedChartPoly R s.fst.fst z = crZero (scrRing R) :=
+    calc
+      embedChartPoly R s.fst.fst z
+        = embedChartPoly R s.fst.fst (inr wit.fst) :=
+          congrArg (embedChartPoly R s.fst.fst) wit.snd
+      _ = crZero (scrRing R) := rfl
+  let hIdx : Int.neg (intShift z (Int.neg (Int.negSucc k))) = inl m :=
+    calc
+      Int.neg (intShift (intShift (Int.neg (inl m)) (inr k)) (inl (Nat.succ k)))
+        = Int.neg (intShift (Int.neg (inl m)) (intShift (inr k) (inl (Nat.succ k)))) :=
+          congrArg Int.neg (intShift_assoc (Int.neg (inl m)) (inr k) (inl (Nat.succ k)))
+      _ = Int.neg (intShift (Int.neg (inl m)) (Int.ofNat 0)) :=
+          congrArg
+            (fun u => Int.neg (intShift (Int.neg (inl m)) u))
+            (intShift_neg_left (inl (Nat.succ k)))
+      _ = Int.neg (Int.neg (inl m)) := rfl
+      _ = inl m := intNeg_involutive (inl m)
+  Eq.symm
+    (calc
+      crZero (scrRing R)
+        = embedChartPoly R s.fst.fst z := Eq.symm hLhsZero
+      _ = embedChartPoly R s.fst.snd (Int.neg (intShift z (Int.neg (Int.negSucc k)))) :=
+          s.snd z
+      _ = embedChartPoly R s.fst.snd (inl m) :=
+          congrArg (embedChartPoly R s.fst.snd) hIdx
+      _ = s.fst.snd m := rfl)
+
+theorem embedZeroChartPoly_eq_zero (R : SetCommRing1) (w : Int) :
+    embedChartPoly R (fun _ => crZero (scrRing R)) w = crZero (scrRing R) := by
+  cases w with
+  | inl _ => rfl
+  | inr _ => rfl
+
+def zeroTwistingNegSection (R : SetCommRing1) (k : Nat) :
+    TwistingP1Sections R (Int.negSucc k) :=
+  let zPoly : ChartPoly R := fun _ => crZero (scrRing R)
+  ((zPoly, zPoly),
+   fun z =>
+    calc
+      embedChartPoly R zPoly z
+        = crZero (scrRing R) := embedZeroChartPoly_eq_zero R z
+      _ = embedChartPoly R zPoly (Int.neg (intShift z (Int.neg (Int.negSucc k)))) :=
+          Eq.symm (embedZeroChartPoly_eq_zero R (Int.neg (intShift z (Int.neg (Int.negSucc k))))))
+
+def twisting_neg_global_sections_contractible (R : SetCommRing1) (k : Nat) :
+    TwistingP1Sections R (Int.negSucc k) ≃ Unit :=
+  (fun _ => (),
+    (fun _ => zeroTwistingNegSection R k,
+      (fun s =>
+        twistingP1Sections_ext R (Int.negSucc k)
+          (zeroTwistingNegSection R k)
+          s
+          (fun m => Eq.symm (twisting_neg_chart0_zero R k m s))
+          (fun m => Eq.symm (twisting_neg_chart1_zero R k m s)),
+       fun _ => rfl)))
+
+theorem o_minus_1_no_nonzero_global_section
+    (R : SetCommRing1)
+    (s : TwistingP1Sections R (Int.negSucc 0))
+    (m : Nat)
+    (hNe : (s.fst.fst m = crZero (scrRing R)) -> Empty) :
+    Empty :=
+  hNe (twisting_neg_chart0_zero R 0 m s)
+
+/-- **`NC-18b` (Part 1b.1 — `[O(1)] ≠ [O(0)]` in `Pic^{glued}(P^1_R)`!)** -/
+def isIntZeroBool (z : Int) : Bool :=
+  match z with
+  | inl n => Nat.rec (fun _ => Bool) true (fun _ _ => false) n
+  | inr _ => false
+
+@[ega "II.2.5", stacks "01X0", vol2 "chapter-2", tag "EN_NC18B_O1_NOT_TRIVIAL_PIC" "NC-18b Serre Twisting Bundle O(1) Is Non-Trivial in Pic(P^1) and on Global Sections"]
+theorem o1_ne_o0_in_pic
+    (R : SetCommRing1)
+    (hEq : picClassO R (Int.ofNat 1) = picClassO R (Int.ofNat 0)) :
+    Empty := by
+  have hBit : false = true := congrArg (fun q => isIntZeroBool (picDeg R q)) hEq
+  contradiction
+
+def isNatLe2Bool (n : Nat) : Bool :=
+  Nat.rec
+    (fun _ => Bool)
+    true
+    (fun k _ =>
+      Nat.rec
+        (fun _ => Bool)
+        true
+        (fun j _ => Nat.rec (fun _ => Bool) true (fun _ _ => false) j)
+        k)
+    n
+
+theorem nat_four_ne_two (h : 4 = 2) : Empty := by
+  have hBit : false = true := congrArg isNatLe2Bool h
+  contradiction
+
+/-- **`NC-18b` (Part 1b.2 — `Γ(P^1_{F_2}, O(1)) ≄ Γ(P^1_{F_2}, O(0))` via Wave 10 Pigeonhole!)**:
+    `|Γ(P^1_{F_2}, O(1))| = |Bool × Bool| = 4` whereas `|Γ(P^1_{F_2}, O(0))| = |Bool| = 2`,
+    so any equivalence `Γ(O(1)) ≃ Γ(O(0))` would yield `Fin 4 ≃ Fin 2`, refuted by `fin_card_unique`! -/
+theorem o1_global_sections_not_equiv_o0_f2
+    (e : TwistingP1Sections F2SetCommRing1 (Int.ofNat 1) ≃
+         TwistingP1Sections F2SetCommRing1 (Int.ofNat 0)) :
+    Empty :=
+  let ftO0 : Fintype1 Bool := fintypeBool
+  let ftO1 : Fintype1 (Prod Bool Bool) := fintypeProd Bool Bool fintypeBool fintypeBool
+  let eqO1ToBool : Prod Bool Bool ≃ Bool :=
+    transEquiv
+      (Prod Bool Bool)
+      (TwistingP1Sections F2SetCommRing1 (Int.ofNat 1))
+      Bool
+      (symmEquiv (TwistingP1Sections F2SetCommRing1 (Int.ofNat 1)) (Prod Bool Bool)
+        (o1_global_sections_equiv F2SetCommRing1))
+      (transEquiv
+        (TwistingP1Sections F2SetCommRing1 (Int.ofNat 1))
+        (TwistingP1Sections F2SetCommRing1 (Int.ofNat 0))
+        Bool
+        e
+        (o0_global_sections_equiv F2SetCommRing1))
+  let eqFin4ToFin2 : Fin 4 ≃ Fin 2 :=
+    transEquiv
+      (Fin 4)
+      (Prod Bool Bool)
+      (Fin 2)
+      (symmEquiv (Prod Bool Bool) (Fin 4) ftO1.snd)
+      (transEquiv (Prod Bool Bool) Bool (Fin 2) eqO1ToBool ftO0.snd)
+  nat_four_ne_two (fin_card_unique 4 2 eqFin4ToFin2)
+
+/-- **`NC-18b` (Part 1c — Zero Section `s = 0` Fails `IsRegularElem` for Effective Cartier Divisors!)**:
+    On any non-trivial ring `R` (`0 ≠ 1`), `0_R · 1_R = 0_R` yet `1_R ≠ 0_R`, refuting `IsRegularElem R 0`! -/
+@[ega "IV.21.1", stacks "01WR", vol2 "chapter-2", tag "EN_NC18B_ZERO_NOT_REGULAR" "NC-18b Zero Element Refutes Effective Cartier Divisor Regularity"]
+theorem zero_fails_effective_cartier_regular
+    (R : CommRing1)
+    (hNonTriv : IsNonTrivialRing R)
+    (hReg : IsRegularElem R (crZero R)) :
+    Empty :=
+  hNonTriv (Eq.symm (hReg (crOne R) (ring_zeroMul R (crOne R))))
+
+end AlgebraicGeometry
+

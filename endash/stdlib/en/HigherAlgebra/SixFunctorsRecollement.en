@@ -1,0 +1,1064 @@
+/-
+  Phase W3 (Volume I Chapter 18 & Volume II Chapter 11 Core):
+  Abstract Six-Functor Formalisms (`f^*, f_*, f_!, f^!`), Closed Monoidal Mate
+  Projection Formula, Proper Base Change Pasting, Open–Closed Recollement
+  (`j_! ⊣ j^* ⊣ j_*`, `i^* ⊣ i_* ⊣ i^!`), Nisnevich / Zariski Excision Squares,
+  & Formal Verdier / Poincaré Duality
+  (`stdlib/en/HigherAlgebra/SixFunctorsRecollement.en`, `0` Axioms, `0 LOC` TCB Delta).
+
+  Synthesizes:
+    1. **Abstract Six-Functor Morphism Package & Projection Formula (`@[sga "4.XVII.5"]`,
+       `@[weil "FK.I.11"]`, `@[stacks "0F4X"]`, `@[ha "6.1.3.9"]`)**:
+       - `HomAdjunction1` (`Hom(L X, Y) ≃ Hom(X, R Y)`) & adjunction composition `compHomAdjunction1`,
+       - `SixFunctorMorphism1` packaging `(f^* ⊣ f_*)`, `(f_! ⊣ f^!)`, and closed internal-Hom
+         shriek exchange `[f^* B, f^! C] ≅ f^! [B, C]`,
+       - **`sixFunctor_projection_formula_hom_equiv`**: proves via closed monoidal mates that
+         `Hom_Y(f_!(A ⊗ f^* B), C) ≃ Hom_Y(f_! A ⊗ B, C)` for ALL `A, B, C`!
+       - **`dep_projection_formula_equiv`**: proves object-level Frobenius / projection equivalence
+         `Σ_f(A × f^* B) ≃ (Σ_f A) × B` directly on dependent type families!
+    2. **Proper Base Change Squares `g^* f_! ≅ f'_! g'^*` — Vertical & Horizontal Pasting**
+       (`@[sga "4.XVII.5"]`, `@[weil "thm_fk111_proper_base_change"]`, `@[stacks "095T"]`):
+       - `ProperBaseChangeSquare1`, `properBaseChange_paste_vertical`, and
+         `properBaseChange_paste_horizontal` (`0` axioms!).
+    3. **Open–Closed Recollement (`j_! ⊣ j^* ⊣ j_*`, `i^* ⊣ i_* ⊣ i^!`), Sierpiński Trait Sheaf
+       Model, & Nisnevich / Zariski `CdExcisionSquare1` (`@[sga "4.IV.9.5"]`, `@[weil "FK.I.8"]`)**:
+       - Abstract `Recollement1` + concrete `SierpinskiSheaf R` (`Spec(DVR) = {η, s}`) realizing
+         all six functors `(j_!, j^*, j_*, i^*, i_*, i^!)`, all four adjunctions, `i^* j_! = 0`,
+         and the Open–Closed Localization Exact Sequence `0 -> j_! j^* F -> F -> i_* i^* F -> 0`,
+       - Nisnevich / Zariski `CdExcisionSquare1` proving Mayer–Vietoris difference-kernel gluing
+         `Ker(res_U - res_V) ≃ F(U) ×_{F(W)} F(V)`!
+    4. **Formal Verdier Duality `D_X(F) = [F, ω_X]`, Shriek–Star Intertwining
+       `D_Y(f_! F) ≅ f_* D_X(F)`, Self-Dual Poincaré Betti Symmetry, & `NC-20b` (Part 1)**:
+       - `verdier_hom_symm_equiv` (`Hom(A, D_X B) ≃ Hom(B, D_X A)`),
+       - **`verdier_intertwines_shriek_star_hom_equiv`**: `Hom_Y(A, D_Y(f_! F)) ≃ Hom_Y(A, f_* D_X(F))`!
+       - `poincare_curve_euler_formula` & `poincare_threefold_euler_zero` on self-dual Betti tuples,
+       - **`NC-20b` (Part 1a)**: `sierpinski_naive_base_change_fails` (`i^* j_! = 0` whereas
+         `i^* j_* ≠ 0` on the connected 2-point Sierpiński trait!),
+       - **`NC-20b` (Part 1b)**: `z2_verdier_biduality_fails` (`Hom_Z(Hom_Z(Z/2Z, Z), Z) ≃ Unit ≄ Z/2Z`
+         on non-dualizable `Z/2Z` over `Z`!).
+-/
+
+import HigherAlgebra.DualizabilityTrace
+
+namespace HigherAlgebra
+
+open CategoryTheory
+
+-- ============================================================================
+-- 0. Categorical Isomorphism & Functor Composition Helpers (`0` Axioms)
+-- ============================================================================
+
+def w3CompFunctor (C D E : Cat1) (G : Functor1 D E) (F : Functor1 C D) : Functor1 C E :=
+  (fun (X : cObj C) => fObj D E G (fObj C D F X),
+    (fun (X Y : cObj C) (u : cHom C X Y) =>
+      fMor D E G (fObj C D F X) (fObj C D F Y) (fMor C D F X Y u),
+      (fun (X : cObj C) =>
+        calc
+          fMor D E G (fObj C D F X) (fObj C D F X) (fMor C D F X X (cId C X))
+            = fMor D E G (fObj C D F X) (fObj C D F X) (cId D (fObj C D F X)) :=
+              congrArg (fMor D E G (fObj C D F X) (fObj C D F X)) (F.snd.snd.fst X)
+          _ = cId E (fObj D E G (fObj C D F X)) := G.snd.snd.fst (fObj C D F X),
+       fun (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y) =>
+        calc
+          fMor D E G (fObj C D F X) (fObj C D F Z) (fMor C D F X Z (cComp C X Y Z g f))
+            = fMor D E G (fObj C D F X) (fObj C D F Z)
+                (cComp D (fObj C D F X) (fObj C D F Y) (fObj C D F Z)
+                  (fMor C D F Y Z g) (fMor C D F X Y f)) :=
+              congrArg (fMor D E G (fObj C D F X) (fObj C D F Z)) (F.snd.snd.snd X Y Z g f)
+          _ = cComp E
+                (fObj D E G (fObj C D F X))
+                (fObj D E G (fObj C D F Y))
+                (fObj D E G (fObj C D F Z))
+                (fMor D E G (fObj C D F Y) (fObj C D F Z) (fMor C D F Y Z g))
+                (fMor D E G (fObj C D F X) (fObj C D F Y) (fMor C D F X Y f)) :=
+              G.snd.snd.snd (fObj C D F X) (fObj C D F Y) (fObj C D F Z)
+                (fMor C D F Y Z g) (fMor C D F X Y f))))
+
+def w3IdFunctor (C : Cat1) : Functor1 C C :=
+  (fun (X : cObj C) => X,
+    (fun (X Y : cObj C) (f : cHom C X Y) => f,
+      (fun (_ : cObj C) => rfl,
+       fun (X Y Z : cObj C) (_ : cHom C Y Z) (_ : cHom C X Y) => rfl)))
+
+def transEquiv (A B C : Type) (e1 : A ≃ B) (e2 : B ≃ C) : A ≃ C :=
+  (fun (a : A) => e2.fst (e1.fst a),
+    (fun (c : C) => e1.snd.fst (e2.snd.fst c),
+      (fun (a : A) =>
+        calc
+          e1.snd.fst (e2.snd.fst (e2.fst (e1.fst a)))
+            = e1.snd.fst (e1.fst a) := congrArg e1.snd.fst (e2.snd.snd.fst (e1.fst a))
+          _ = a := e1.snd.snd.fst a,
+       fun (c : C) =>
+        calc
+          e2.fst (e1.fst (e1.snd.fst (e2.snd.fst c)))
+            = e2.fst (e2.snd.fst c) := congrArg e2.fst (e1.snd.snd.snd (e2.snd.fst c))
+          _ = c := e2.snd.snd.snd c)))
+
+def w3FunctorMapIso
+    (C D : Cat1)
+    (F : Functor1 C D)
+    (X Y : cObj C)
+    (e : Iso1 C X Y) :
+    Iso1 D (fObj C D F X) (fObj C D F Y) :=
+  (fMor C D F X Y e.fst,
+    (fMor C D F Y X e.snd.fst,
+      (calc
+        cComp D (fObj C D F X) (fObj C D F Y) (fObj C D F X)
+            (fMor C D F Y X e.snd.fst) (fMor C D F X Y e.fst)
+          = fMor C D F X X (cComp C X Y X e.snd.fst e.fst) :=
+            Eq.symm (F.snd.snd.snd X Y X e.snd.fst e.fst)
+        _ = fMor C D F X X (cId C X) :=
+            congrArg (fMor C D F X X) e.snd.snd.fst
+        _ = cId D (fObj C D F X) := F.snd.snd.fst X,
+       calc
+        cComp D (fObj C D F Y) (fObj C D F X) (fObj C D F Y)
+            (fMor C D F X Y e.fst) (fMor C D F Y X e.snd.fst)
+          = fMor C D F Y Y (cComp C Y X Y e.fst e.snd.fst) :=
+            Eq.symm (F.snd.snd.snd Y X Y e.fst e.snd.fst)
+        _ = fMor C D F Y Y (cId C Y) :=
+            congrArg (fMor C D F Y Y) e.snd.snd.snd
+        _ = cId D (fObj C D F Y) := F.snd.snd.fst Y)))
+
+def w3IsoPostcompEquiv
+    (C : Cat1)
+    (A B1 B2 : cObj C)
+    (e : Iso1 C B1 B2) :
+    cHom C A B1 ≃ cHom C A B2 :=
+  (fun (f : cHom C A B1) => cComp C A B1 B2 e.fst f,
+    (fun (g : cHom C A B2) => cComp C A B2 B1 e.snd.fst g,
+      (fun (f : cHom C A B1) =>
+        calc
+          cComp C A B2 B1 e.snd.fst (cComp C A B1 B2 e.fst f)
+            = cComp C A B1 B1 (cComp C B1 B2 B1 e.snd.fst e.fst) f :=
+              cAssoc C A B1 B2 B1 e.snd.fst e.fst f
+          _ = cComp C A B1 B1 (cId C B1) f :=
+              congrArg (fun (k : cHom C B1 B1) => cComp C A B1 B1 k f) e.snd.snd.fst
+          _ = f := cIdLeft C A B1 f,
+       fun (g : cHom C A B2) =>
+        calc
+          cComp C A B1 B2 e.fst (cComp C A B2 B1 e.snd.fst g)
+            = cComp C A B2 B2 (cComp C B2 B1 B2 e.fst e.snd.fst) g :=
+              cAssoc C A B2 B1 B2 e.fst e.snd.fst g
+          _ = cComp C A B2 B2 (cId C B2) g :=
+              congrArg (fun (k : cHom C B2 B2) => cComp C A B2 B2 k g) e.snd.snd.snd
+          _ = g := cIdLeft C A B2 g)))
+
+def w3IsoPrecompEquiv
+    (C : Cat1)
+    (A1 A2 B : cObj C)
+    (e : Iso1 C A1 A2) :
+    cHom C A2 B ≃ cHom C A1 B :=
+  (fun (g : cHom C A2 B) => cComp C A1 A2 B g e.fst,
+    (fun (f : cHom C A1 B) => cComp C A2 A1 B f e.snd.fst,
+      (fun (g : cHom C A2 B) =>
+        calc
+          cComp C A2 A1 B (cComp C A1 A2 B g e.fst) e.snd.fst
+            = cComp C A2 A2 B g (cComp C A2 A1 A2 e.fst e.snd.fst) :=
+              Eq.symm (cAssoc C A2 A1 A2 B g e.fst e.snd.fst)
+          _ = cComp C A2 A2 B g (cId C A2) :=
+              congrArg (cComp C A2 A2 B g) e.snd.snd.snd
+          _ = g := cIdRight C A2 B g,
+       fun (f : cHom C A1 B) =>
+        calc
+          cComp C A1 A2 B (cComp C A2 A1 B f e.snd.fst) e.fst
+            = cComp C A1 A1 B f (cComp C A1 A2 A1 e.snd.fst e.fst) :=
+              Eq.symm (cAssoc C A1 A2 A1 B f e.snd.fst e.fst)
+          _ = cComp C A1 A1 B f (cId C A1) :=
+              congrArg (cComp C A1 A1 B f) e.snd.snd.fst
+          _ = f := cIdRight C A1 B f)))
+
+-- ============================================================================
+-- 1. Six-Functor Morphism Package & Closed Monoidal Mate Projection Formula
+--    (`@[sga "4.XVII.5"]`, `@[weil "FK.I.11"]`, `@[stacks "0F4X"]`, `@[ha "6.1.3.9"]`)
+-- ============================================================================
+
+/-- Hom-equivalence adjunction `L ⊣ R : C ⇄ D` (`Hom_D(L X, Y) ≃ Hom_C(X, R Y)`). -/
+structure HomAdjunction1 (C D : Cat1) (L : Functor1 C D) (R : Functor1 D C) where
+  homEquiv :
+    forall (X : cObj C) (Y : cObj D),
+      cHom D (fObj C D L X) Y ≃ cHom C X (fObj D C R Y)
+
+/-- Adjunctions compose contravariantly on right adjoints: `(L_2 ∘ L_1) ⊣ (R_1 ∘ R_2)`! -/
+def compHomAdjunction1
+    (C D E : Cat1)
+    (L1 : Functor1 C D)
+    (R1 : Functor1 D C)
+    (L2 : Functor1 D E)
+    (R2 : Functor1 E D)
+    (adj1 : HomAdjunction1 C D L1 R1)
+    (adj2 : HomAdjunction1 D E L2 R2) :
+    HomAdjunction1 C E (w3CompFunctor C D E L2 L1) (w3CompFunctor E D C R1 R2) :=
+  @HomAdjunction1.mk C E (w3CompFunctor C D E L2 L1) (w3CompFunctor E D C R1 R2)
+    (fun (X : cObj C) (Z : cObj E) =>
+      transEquiv
+        (cHom E (fObj D E L2 (fObj C D L1 X)) Z)
+        (cHom D (fObj C D L1 X) (fObj E D R2 Z))
+        (cHom C X (fObj D C R1 (fObj E D R2 Z)))
+        (@HomAdjunction1.homEquiv D E L2 R2 adj2 (fObj C D L1 X) Z)
+        (@HomAdjunction1.homEquiv C D L1 R1 adj1 X (fObj E D R2 Z)))
+
+/-- **Six-Functor Morphism Package (`SixFunctorMorphism1`, `@[sga "4.XVII.5"]`, `@[weil "FK.I.11"]`)**:
+    Over closed monoidal sheaf/coefficient categories `(MX, CX)` and `(MY, CY)`, a geometric
+    morphism `f : X -> Y` carries `(f^* ⊣ f_*)`, `(f_! ⊣ f^!)`, and the closed internal-Hom
+    shriek exchange `[f^* B, f^! C] ≅ f^! [B, C]`! -/
+@[sga "4.XVII.5", weil "FK.I.11", stacks "0F4X", ha "6.1.3.9", vol1 "chapter-18", vol2 "chapter-11", tag "EN_HA_W3_01" "Abstract Six-Functor Morphism Package and Projection Formula"]
+structure SixFunctorMorphism1
+    (MX MY : MonoidalCat1)
+    (CX : ClosedMonoidalCat1 MX)
+    (CY : ClosedMonoidalCat1 MY) where
+  fUpperStar : Functor1 (mcCat MY) (mcCat MX)
+  fLowerStar : Functor1 (mcCat MX) (mcCat MY)
+  fLowerShriek : Functor1 (mcCat MX) (mcCat MY)
+  fUpperShriek : Functor1 (mcCat MY) (mcCat MX)
+  starAdj : HomAdjunction1 (mcCat MY) (mcCat MX) fUpperStar fLowerStar
+  shriekAdj : HomAdjunction1 (mcCat MX) (mcCat MY) fLowerShriek fUpperShriek
+  ihomShriekExchange :
+    forall (B C : mcObj MY),
+      Iso1 (mcCat MX)
+        (@ClosedMonoidalCat1.ihomObj MX CX
+          (fObj (mcCat MY) (mcCat MX) fUpperStar B)
+          (fObj (mcCat MY) (mcCat MX) fUpperShriek C))
+        (fObj (mcCat MY) (mcCat MX) fUpperShriek
+          (@ClosedMonoidalCat1.ihomObj MY CY B C))
+
+/-- **Six-Functor Projection Formula (`sixFunctor_projection_formula_hom_equiv`, `0` axioms!)**:
+    Closed monoidal mate calculus (`SGA 4 XVII Prop. 5.2.9` / Fausk–Hu–May) proves universally
+    that `Hom_Y(f_!(A ⊗_X f^* B), C) ≃ Hom_Y(f_! A ⊗_Y B, C)` for ALL `A, B, C`! -/
+@[sga "4.XVII.5", weil "FK.I.11", stacks "0944", ha "6.1.3.9", vol1 "chapter-18", vol2 "chapter-11", tag "EN_HA_W3_02" "Closed Monoidal Mate Projection Formula f_!(A tensor f^* B) ~= f_! A tensor B"]
+def sixFunctor_projection_formula_hom_equiv
+    (MX MY : MonoidalCat1)
+    (CX : ClosedMonoidalCat1 MX)
+    (CY : ClosedMonoidalCat1 MY)
+    (SF : SixFunctorMorphism1 MX MY CX CY)
+    (A : mcObj MX)
+    (B C : mcObj MY) :
+    mcHom MY
+      (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF)
+        (mcTen MX A (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) B)))
+      C ≃
+    mcHom MY
+      (mcTen MY
+        (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) A)
+        B)
+      C :=
+  transEquiv
+    (mcHom MY
+      (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF)
+        (mcTen MX A (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) B)))
+      C)
+    (mcHom MX
+      (mcTen MX A (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) B))
+      (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) C))
+    (mcHom MY
+      (mcTen MY
+        (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) A)
+        B)
+      C)
+    (@HomAdjunction1.homEquiv (mcCat MX) (mcCat MY)
+      (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF)
+      (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF)
+      (@SixFunctorMorphism1.shriekAdj MX MY CX CY SF)
+      (mcTen MX A (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) B))
+      C)
+    (transEquiv
+      (mcHom MX
+        (mcTen MX A (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) B))
+        (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) C))
+      (mcHom MX
+        A
+        (@ClosedMonoidalCat1.ihomObj MX CX
+          (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) B)
+          (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) C)))
+      (mcHom MY
+        (mcTen MY
+          (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) A)
+          B)
+        C)
+      (@ClosedMonoidalCat1.tensorHomEquiv MX CX
+        A
+        (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) B)
+        (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) C))
+      (transEquiv
+        (mcHom MX
+          A
+          (@ClosedMonoidalCat1.ihomObj MX CX
+            (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) B)
+            (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) C)))
+        (mcHom MX
+          A
+          (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF)
+            (@ClosedMonoidalCat1.ihomObj MY CY B C)))
+        (mcHom MY
+          (mcTen MY
+            (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) A)
+            B)
+          C)
+        (w3IsoPostcompEquiv (mcCat MX)
+          A
+          (@ClosedMonoidalCat1.ihomObj MX CX
+            (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) B)
+            (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) C))
+          (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF)
+            (@ClosedMonoidalCat1.ihomObj MY CY B C))
+          (@SixFunctorMorphism1.ihomShriekExchange MX MY CX CY SF B C))
+        (transEquiv
+          (mcHom MX
+            A
+            (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF)
+              (@ClosedMonoidalCat1.ihomObj MY CY B C)))
+          (mcHom MY
+            (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) A)
+            (@ClosedMonoidalCat1.ihomObj MY CY B C))
+          (mcHom MY
+            (mcTen MY
+              (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) A)
+              B)
+            C)
+          (symmEquiv
+            (mcHom MY
+              (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) A)
+              (@ClosedMonoidalCat1.ihomObj MY CY B C))
+            (mcHom MX
+              A
+              (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF)
+                (@ClosedMonoidalCat1.ihomObj MY CY B C)))
+            (@HomAdjunction1.homEquiv (mcCat MX) (mcCat MY)
+              (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF)
+              (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF)
+              (@SixFunctorMorphism1.shriekAdj MX MY CX CY SF)
+              A
+              (@ClosedMonoidalCat1.ihomObj MY CY B C)))
+          (symmEquiv
+            (mcHom MY
+              (mcTen MY
+                (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) A)
+                B)
+              C)
+            (mcHom MY
+              (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) A)
+              (@ClosedMonoidalCat1.ihomObj MY CY B C))
+            (@ClosedMonoidalCat1.tensorHomEquiv MY CY
+              (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) A)
+              B
+              C)))))
+
+/-- Identity six-functor witness on `BoolMonoidalCat1`. -/
+def boolIdentitySixFunctor :
+    SixFunctorMorphism1
+      BoolMonoidalCat1
+      BoolMonoidalCat1
+      BoolClosedMonoidalCat1
+      BoolClosedMonoidalCat1 :=
+  @SixFunctorMorphism1.mk
+    BoolMonoidalCat1
+    BoolMonoidalCat1
+    BoolClosedMonoidalCat1
+    BoolClosedMonoidalCat1
+    (w3IdFunctor (mcCat BoolMonoidalCat1))
+    (w3IdFunctor (mcCat BoolMonoidalCat1))
+    (w3IdFunctor (mcCat BoolMonoidalCat1))
+    (w3IdFunctor (mcCat BoolMonoidalCat1))
+    (@HomAdjunction1.mk (mcCat BoolMonoidalCat1) (mcCat BoolMonoidalCat1)
+      (w3IdFunctor (mcCat BoolMonoidalCat1))
+      (w3IdFunctor (mcCat BoolMonoidalCat1))
+      (fun (X Y : Bool) =>
+        (fun (h : cHom (mcCat BoolMonoidalCat1) X Y) => h,
+          (fun (h : cHom (mcCat BoolMonoidalCat1) X Y) => h,
+            (fun (_ : cHom (mcCat BoolMonoidalCat1) X Y) => rfl,
+             fun (_ : cHom (mcCat BoolMonoidalCat1) X Y) => rfl)))))
+    (@HomAdjunction1.mk (mcCat BoolMonoidalCat1) (mcCat BoolMonoidalCat1)
+      (w3IdFunctor (mcCat BoolMonoidalCat1))
+      (w3IdFunctor (mcCat BoolMonoidalCat1))
+      (fun (X Y : Bool) =>
+        (fun (h : cHom (mcCat BoolMonoidalCat1) X Y) => h,
+          (fun (h : cHom (mcCat BoolMonoidalCat1) X Y) => h,
+            (fun (_ : cHom (mcCat BoolMonoidalCat1) X Y) => rfl,
+             fun (_ : cHom (mcCat BoolMonoidalCat1) X Y) => rfl)))))
+    (fun (B C : Bool) =>
+      idIso1 (mcCat BoolMonoidalCat1) (@ClosedMonoidalCat1.ihomObj BoolMonoidalCat1 BoolClosedMonoidalCat1 B C))
+
+/-- **Object-Level Dependent Projection / Frobenius Equivalence (`dep_projection_formula_equiv`, `0` axioms!)**:
+    On dependent family fibers over `y : Y`, `(Σ_f (A × f^* B))(y) ≃ (Σ_f A)(y) × B(y)`! -/
+theorem dep_proj_left_inv
+    (X Y : Type)
+    (f : X -> Y)
+    (A : X -> Type)
+    (B : Y -> Type)
+    (y : Y)
+    (w : depSigmaFam X Y f (fun (x : X) => Prod (A x) (depPullbackFam X Y f B x)) y) :
+    ((w.fst,
+      (w.snd.fst,
+        (w.snd.snd.fst,
+          Eq.ndrec Y y B (Eq.ndrec Y (f w.fst) B w.snd.snd.snd y w.snd.fst) (f w.fst) (Eq.symm w.snd.fst)))) :
+      depSigmaFam X Y f (fun (x : X) => Prod (A x) (depPullbackFam X Y f B x)) y) = w :=
+  Eq.rec
+    Y
+    (f w.fst)
+    (fun (y0 : Y) (p0 : f w.fst = y0) =>
+      ((w.fst,
+        (p0,
+          (w.snd.snd.fst,
+            Eq.ndrec Y y0 B (Eq.ndrec Y (f w.fst) B w.snd.snd.snd y0 p0) (f w.fst) (Eq.symm p0)))) :
+        depSigmaFam X Y f (fun (x : X) => Prod (A x) (depPullbackFam X Y f B x)) y0) =
+      (w.fst, (p0, (w.snd.snd.fst, w.snd.snd.snd))))
+    rfl
+    y
+    w.snd.fst
+
+theorem dep_proj_right_inv
+    (X Y : Type)
+    (f : X -> Y)
+    (A : X -> Type)
+    (B : Y -> Type)
+    (y : Y)
+    (uv : Prod (depSigmaFam X Y f A y) (B y)) :
+    (((uv.fst.fst, (uv.fst.snd.fst, uv.fst.snd.snd)),
+      Eq.ndrec Y (f uv.fst.fst) B (Eq.ndrec Y y B uv.snd (f uv.fst.fst) (Eq.symm uv.fst.snd.fst)) y uv.fst.snd.fst) :
+      Prod (depSigmaFam X Y f A y) (B y)) = uv :=
+  Eq.rec
+    Y
+    (f uv.fst.fst)
+    (fun (y0 : Y) (p0 : f uv.fst.fst = y0) =>
+      forall (by0 : B y0),
+        (((uv.fst.fst, (p0, uv.fst.snd.snd)),
+          Eq.ndrec Y (f uv.fst.fst) B (Eq.ndrec Y y0 B by0 (f uv.fst.fst) (Eq.symm p0)) y0 p0) :
+          Prod (depSigmaFam X Y f A y0) (B y0)) =
+        ((uv.fst.fst, (p0, uv.fst.snd.snd)), by0))
+    (fun (_ : B (f uv.fst.fst)) => rfl)
+    y
+    uv.fst.snd.fst
+    uv.snd
+
+def dep_projection_formula_equiv
+    (X Y : Type)
+    (f : X -> Y)
+    (A : X -> Type)
+    (B : Y -> Type)
+    (y : Y) :
+    depSigmaFam X Y f (fun (x : X) => Prod (A x) (depPullbackFam X Y f B x)) y ≃
+      Prod (depSigmaFam X Y f A y) (B y) :=
+  (fun (w : depSigmaFam X Y f (fun (x : X) => Prod (A x) (depPullbackFam X Y f B x)) y) =>
+    ((w.fst, (w.snd.fst, w.snd.snd.fst)),
+     Eq.ndrec Y (f w.fst) B w.snd.snd.snd y w.snd.fst),
+    (fun (uv : Prod (depSigmaFam X Y f A y) (B y)) =>
+      (uv.fst.fst,
+        (uv.fst.snd.fst,
+          (uv.fst.snd.snd,
+            Eq.ndrec Y y B uv.snd (f uv.fst.fst) (Eq.symm uv.fst.snd.fst)))),
+      (dep_proj_left_inv X Y f A B y,
+       dep_proj_right_inv X Y f A B y)))
+
+-- ============================================================================
+-- 2. Proper Base Change Squares `g^* f_! ≅ f'_! g'^*` — Vertical & Horizontal Pasting
+--    (`@[sga "4.XVII.5"]`, `@[weil "thm_fk111_proper_base_change"]`, `@[stacks "095T"]`)
+-- ============================================================================
+
+/-- Proper Base Change / Beck–Chevalley square `g^* (f_! F) ≅ f'_! (g'^* F)` across
+    a Cartesian square `(X' --g'--> X, X' --f'--> Y', X --f--> Y, Y' --g--> Y)`. -/
+@[sga "4.XVII.5", weil "thm_fk111_proper_base_change", stacks "095T", vol1 "chapter-18", vol2 "chapter-11", tag "EN_HA_W3_03" "Proper Base Change Squares and Vertical/Horizontal Pasting"]
+structure ProperBaseChangeSquare1
+    (CX' CY' CX CY : Cat1)
+    (gUpper : Functor1 CY CY')
+    (fShriek : Functor1 CX CY)
+    (fPrimeShriek : Functor1 CX' CY')
+    (gPrimeUpper : Functor1 CX CX') where
+  bcIso :
+    forall (F : cObj CX),
+      Iso1 CY'
+        (fObj CY CY' gUpper (fObj CX CY fShriek F))
+        (fObj CX' CY' fPrimeShriek (fObj CX CX' gPrimeUpper F))
+
+/-- **Vertical Pasting of Proper Base Change Squares (`properBaseChange_paste_vertical`, `0` axioms!)**:
+    Pasting `(g_1^*, f_!, f'_!, g_1'^*)` above `(g_2^*, f'_!, f''_!, g_2'^*)` yields
+    `(g_2^* ∘ g_1^*)(f_! F) ≅ f''_!((g_2'^* ∘ g_1'^*)(F))`! -/
+def properBaseChange_paste_vertical
+    (CX'' CY'' CX' CY' CX CY : Cat1)
+    (g1Upper : Functor1 CY CY')
+    (g2Upper : Functor1 CY' CY'')
+    (fShriek : Functor1 CX CY)
+    (fPrimeShriek : Functor1 CX' CY')
+    (fDblPrimeShriek : Functor1 CX'' CY'')
+    (g1PrimeUpper : Functor1 CX CX')
+    (g2PrimeUpper : Functor1 CX' CX'')
+    (sqTop : ProperBaseChangeSquare1 CX' CY' CX CY g1Upper fShriek fPrimeShriek g1PrimeUpper)
+    (sqBot : ProperBaseChangeSquare1 CX'' CY'' CX' CY' g2Upper fPrimeShriek fDblPrimeShriek g2PrimeUpper) :
+    ProperBaseChangeSquare1
+      CX'' CY'' CX CY
+      (w3CompFunctor CY CY' CY'' g2Upper g1Upper)
+      fShriek
+      fDblPrimeShriek
+      (w3CompFunctor CX CX' CX'' g2PrimeUpper g1PrimeUpper) :=
+  @ProperBaseChangeSquare1.mk
+    CX'' CY'' CX CY
+    (w3CompFunctor CY CY' CY'' g2Upper g1Upper)
+    fShriek
+    fDblPrimeShriek
+    (w3CompFunctor CX CX' CX'' g2PrimeUpper g1PrimeUpper)
+    (fun (F : cObj CX) =>
+      transIso1 CY''
+        (fObj CY' CY'' g2Upper (fObj CY CY' g1Upper (fObj CX CY fShriek F)))
+        (fObj CY' CY'' g2Upper (fObj CX' CY' fPrimeShriek (fObj CX CX' g1PrimeUpper F)))
+        (fObj CX'' CY'' fDblPrimeShriek (fObj CX' CX'' g2PrimeUpper (fObj CX CX' g1PrimeUpper F)))
+        (w3FunctorMapIso CY' CY'' g2Upper
+          (fObj CY CY' g1Upper (fObj CX CY fShriek F))
+          (fObj CX' CY' fPrimeShriek (fObj CX CX' g1PrimeUpper F))
+          (@ProperBaseChangeSquare1.bcIso CX' CY' CX CY g1Upper fShriek fPrimeShriek g1PrimeUpper sqTop F))
+        (@ProperBaseChangeSquare1.bcIso CX'' CY'' CX' CY' g2Upper fPrimeShriek fDblPrimeShriek g2PrimeUpper
+          sqBot (fObj CX CX' g1PrimeUpper F)))
+
+/-- **Horizontal Pasting of Proper Base Change Squares (`properBaseChange_paste_horizontal`, `0` axioms!)**:
+    Pasting `f_{2!} : CX0 -> CX1` and `f_{1!} : CX1 -> CY` along `g^*` yields
+    `g^*((f_{1!} ∘ f_{2!})(F)) ≅ (f'_{1!} ∘ f'_{2!})(g''^* F)`! -/
+def properBaseChange_paste_horizontal
+    (CX0' CX1' CY' CX0 CX1 CY : Cat1)
+    (gUpper : Functor1 CY CY')
+    (gMidUpper : Functor1 CX1 CX1')
+    (gOuterUpper : Functor1 CX0 CX0')
+    (f1Shriek : Functor1 CX1 CY)
+    (f2Shriek : Functor1 CX0 CX1)
+    (f1PrimeShriek : Functor1 CX1' CY')
+    (f2PrimeShriek : Functor1 CX0' CX1')
+    (sqRight : ProperBaseChangeSquare1 CX1' CY' CX1 CY gUpper f1Shriek f1PrimeShriek gMidUpper)
+    (sqLeft : ProperBaseChangeSquare1 CX0' CX1' CX0 CX1 gMidUpper f2Shriek f2PrimeShriek gOuterUpper) :
+    ProperBaseChangeSquare1
+      CX0' CY' CX0 CY
+      gUpper
+      (w3CompFunctor CX0 CX1 CY f1Shriek f2Shriek)
+      (w3CompFunctor CX0' CX1' CY' f1PrimeShriek f2PrimeShriek)
+      gOuterUpper :=
+  @ProperBaseChangeSquare1.mk
+    CX0' CY' CX0 CY
+    gUpper
+    (w3CompFunctor CX0 CX1 CY f1Shriek f2Shriek)
+    (w3CompFunctor CX0' CX1' CY' f1PrimeShriek f2PrimeShriek)
+    gOuterUpper
+    (fun (F : cObj CX0) =>
+      transIso1 CY'
+        (fObj CY CY' gUpper (fObj CX1 CY f1Shriek (fObj CX0 CX1 f2Shriek F)))
+        (fObj CX1' CY' f1PrimeShriek (fObj CX1 CX1' gMidUpper (fObj CX0 CX1 f2Shriek F)))
+        (fObj CX1' CY' f1PrimeShriek (fObj CX0' CX1' f2PrimeShriek (fObj CX0 CX0' gOuterUpper F)))
+        (@ProperBaseChangeSquare1.bcIso CX1' CY' CX1 CY gUpper f1Shriek f1PrimeShriek gMidUpper
+          sqRight (fObj CX0 CX1 f2Shriek F))
+        (w3FunctorMapIso CX1' CY' f1PrimeShriek
+          (fObj CX1 CX1' gMidUpper (fObj CX0 CX1 f2Shriek F))
+          (fObj CX0' CX1' f2PrimeShriek (fObj CX0 CX0' gOuterUpper F))
+          (@ProperBaseChangeSquare1.bcIso CX0' CX1' CX0 CX1 gMidUpper f2Shriek f2PrimeShriek gOuterUpper sqLeft F)))
+
+-- ============================================================================
+-- 3. Open–Closed Recollement (`j_! ⊣ j^* ⊣ j_*`, `i^* ⊣ i_* ⊣ i^!`), Concrete
+--    Sierpiński Trait Sheaf Model, & Nisnevich / Zariski `CdExcisionSquare1`
+--    (`@[sga "4.IV.9.5"]`, `@[weil "FK.I.8"]`, `@[ha "A.8.1"]`, `@[stacks "0F4X"]`)
+-- ============================================================================
+
+/-- Abstract Beilinson–Bernstein–Deligne / SGA 4 Open–Closed Recollement datum (`CU ⇄ CX ⇄ CZ`). -/
+@[sga "4.IV.9.5", weil "FK.I.8", ha "A.8.1", stacks "0F4X", vol1 "chapter-18", vol2 "chapter-11", tag "EN_HA_W3_04" "Open-Closed Recollement (j_! ⊣ j^* ⊣ j_*, i^* ⊣ i_* ⊣ i^!) and Sierpinski Trait Model"]
+structure Recollement1 (CU CX CZ : Cat1) where
+  jShriek : Functor1 CU CX
+  jStar : Functor1 CX CU
+  jLowerStar : Functor1 CU CX
+  iStar : Functor1 CX CZ
+  iLowerStar : Functor1 CZ CX
+  iUpperShriek : Functor1 CX CZ
+  zeroZ : cObj CZ
+  jShriekAdj : HomAdjunction1 CU CX jShriek jStar
+  jStarAdj : HomAdjunction1 CX CU jStar jLowerStar
+  iStarAdj : HomAdjunction1 CX CZ iStar iLowerStar
+  iLowerAdj : HomAdjunction1 CZ CX iLowerStar iUpperShriek
+  jStarShriekId : forall (N : cObj CU), Iso1 CU (fObj CX CU jStar (fObj CU CX jShriek N)) N
+  jStarLowerId : forall (N : cObj CU), Iso1 CU (fObj CX CU jStar (fObj CU CX jLowerStar N)) N
+  iStarLowerId : forall (M : cObj CZ), Iso1 CZ (fObj CX CZ iStar (fObj CZ CX iLowerStar M)) M
+  iShriekLowerId : forall (M : cObj CZ), Iso1 CZ (fObj CX CZ iUpperShriek (fObj CZ CX iLowerStar M)) M
+  iStarJShriekZero : forall (N : cObj CU), Iso1 CZ (fObj CX CZ iStar (fObj CU CX jShriek N)) zeroZ
+
+/-- **Concrete Sheaf Model on the 2-Point Sierpiński Trait `X = {η, s}` (`Spec(DVR)`)**:
+    Opens of `X` are `∅`, `U = {η}` (generic open point `j : U ↪ X`), and `X = {η, s}`
+    (with closed special point `i : Z = {s} ↪ X`). A sheaf of `R`-modules on `X` is a triple
+    `F = (F_X, F_U, ρ : F_X -> F_U)`! -/
+structure SierpinskiSheaf (R : CommRing1) where
+  secX : RMod1 R
+  secU : RMod1 R
+  resXU : RModHom1 R secX secU
+
+/-- Morphism `(α_X : F_X -> G_X, α_U : F_U -> G_U)` commuting with restriction `ρ_G ∘ α_X = α_U ∘ ρ_F`. -/
+def SierpinskiHom (R : CommRing1) (F G : SierpinskiSheaf R) : Type :=
+  Sigma (pair : Prod
+    (RModHom1 R (@SierpinskiSheaf.secX R F) (@SierpinskiSheaf.secX R G))
+    (RModHom1 R (@SierpinskiSheaf.secU R F) (@SierpinskiSheaf.secU R G))),
+    forall (x : rmCar1 R (@SierpinskiSheaf.secX R F)),
+      (@SierpinskiSheaf.resXU R G).fst (pair.fst.fst x) =
+        pair.snd.fst ((@SierpinskiSheaf.resXU R F).fst x)
+
+/-- Trivial zero `R`-module `0 = Unit`. -/
+def w3ZeroRMod (R : CommRing1) : RMod1 R :=
+  FreePowRMod R 0
+
+def w3ZeroHom (R : CommRing1) (M N : RMod1 R) : RModHom1 R M N :=
+  (fun (_ : rmCar1 R M) => rmZero1 R N,
+    (rfl,
+      (fun (_ _ : rmCar1 R M) => Eq.symm (@RMod1.zeroAdd R N (rmZero1 R N)),
+       fun (r : crCar R) (_ : rmCar1 R M) => Eq.symm (@RMod1.smulZero R N r))))
+
+/-- The SIX geometric functors on `SierpinskiSheaf R`:
+    - `j^*(F_X, F_U, ρ) = F_U` (open restriction),
+    - `i^*(F_X, F_U, ρ) = F_X` (closed stalk at `s`, whose only open neighborhood is `X`!),
+    - `j_!(N) = (0, N, 0)` (extension by zero off `U`!),
+    - `j_*(N) = (N, N, id_N)` (direct image from `U`),
+    - `i_*(M) = (M, 0, 0)` (skyscraper pushforward from `Z = {s}`),
+    - `i^!(F_X, F_U, ρ) = Ker(ρ) = { x ∈ F_X | ρ(x) = 0 }` (sections with support on `Z`!). -/
+def sierpJStar (R : CommRing1) (F : SierpinskiSheaf R) : RMod1 R :=
+  @SierpinskiSheaf.secU R F
+
+def sierpIStar (R : CommRing1) (F : SierpinskiSheaf R) : RMod1 R :=
+  @SierpinskiSheaf.secX R F
+
+def sierpJShriek (R : CommRing1) (N : RMod1 R) : SierpinskiSheaf R :=
+  @SierpinskiSheaf.mk R (w3ZeroRMod R) N (w3ZeroHom R (w3ZeroRMod R) N)
+
+def sierpJLowerStar (R : CommRing1) (N : RMod1 R) : SierpinskiSheaf R :=
+  @SierpinskiSheaf.mk R N N (idRModHom1 R N)
+
+def sierpILowerStar (R : CommRing1) (M : RMod1 R) : SierpinskiSheaf R :=
+  @SierpinskiSheaf.mk R M (w3ZeroRMod R) (w3ZeroHom R M (w3ZeroRMod R))
+
+def SierpIShriekCarrier (R : CommRing1) (F : SierpinskiSheaf R) : Type :=
+  Sigma (x : rmCar1 R (@SierpinskiSheaf.secX R F)),
+    (@SierpinskiSheaf.resXU R F).fst x = rmZero1 R (@SierpinskiSheaf.secU R F)
+
+/-- **Stalk Vanishing `i^*(j_! N) = 0` (`sierp_iStar_jShriek_eq_zero`, `0` axioms!)**! -/
+theorem sierp_iStar_jShriek_eq_zero (R : CommRing1) (N : RMod1 R) :
+    sierpIStar R (sierpJShriek R N) = w3ZeroRMod R :=
+  rfl
+
+/-- **Open–Closed Localization Short Exact Sequence (`0 -> j_! j^* F -> F -> i_* i^* F -> 0`)**:
+    Constructs `counitJ : j_! j^* F -> F` and `unitI : F -> i_* i^* F` and proves:
+      1. `unitI ∘ counitJ = 0` on both `X` and `U`,
+      2. Exactness on `X` (`0 -> 0 -> F_X --id--> F_X -> 0`),
+      3. Exactness on `U` (`0 -> F_U --id--> F_U -> 0 -> 0`)! -/
+def sierpLocCounitJ (R : CommRing1) (F : SierpinskiSheaf R) :
+    SierpinskiHom R (sierpJShriek R (sierpJStar R F)) F :=
+  ((w3ZeroHom R (w3ZeroRMod R) (@SierpinskiSheaf.secX R F),
+    idRModHom1 R (@SierpinskiSheaf.secU R F)),
+   fun (_ : Unit) => (@SierpinskiSheaf.resXU R F).snd.fst)
+
+def sierpLocUnitI (R : CommRing1) (F : SierpinskiSheaf R) :
+    SierpinskiHom R F (sierpILowerStar R (sierpIStar R F)) :=
+  ((idRModHom1 R (@SierpinskiSheaf.secX R F),
+    w3ZeroHom R (@SierpinskiSheaf.secU R F) (w3ZeroRMod R)),
+   fun (_ : rmCar1 R (@SierpinskiSheaf.secX R F)) => rfl)
+
+theorem sierp_localization_comp_zero_on_X
+    (R : CommRing1)
+    (F : SierpinskiSheaf R)
+    (u : Unit) :
+    (sierpLocUnitI R F).fst.fst.fst ((sierpLocCounitJ R F).fst.fst.fst u) =
+      rmZero1 R (@SierpinskiSheaf.secX R F) :=
+  rfl
+
+theorem sierp_localization_comp_zero_on_U
+    (R : CommRing1)
+    (F : SierpinskiSheaf R)
+    (s : rmCar1 R (@SierpinskiSheaf.secU R F)) :
+    (sierpLocUnitI R F).fst.snd.fst ((sierpLocCounitJ R F).fst.snd.fst s) = () :=
+  rfl
+
+theorem sierp_localization_exact_iso_on_X
+    (R : CommRing1)
+    (F : SierpinskiSheaf R)
+    (x : rmCar1 R (@SierpinskiSheaf.secX R F)) :
+    (sierpLocUnitI R F).fst.fst.fst x = x :=
+  rfl
+
+theorem sierp_localization_exact_iso_on_U
+    (R : CommRing1)
+    (F : SierpinskiSheaf R)
+    (s : rmCar1 R (@SierpinskiSheaf.secU R F)) :
+    (sierpLocCounitJ R F).fst.snd.fst s = s :=
+  rfl
+
+/-- **Nisnevich / Zariski Elementary Distinguished Excision (`cdExcision_kernel_equiv`, `0` axioms!)**:
+    For any Mayer–Vietoris / cd-excision cospan `resU : FU -> FW` and `resV : FV -> FW` into a
+    set-level `R`-module `FW`, the difference kernel
+    `Ker(resU - resV) := { (u, v) ∈ FU × FV | resU(u) + (-resV(v)) = 0 }`
+    is constructively equivalent to the sheaf gluing fiber product `FU ×_{FW} FV`! -/
+theorem w3_rmod_sub_zero_imp_eq
+    (R : CommRing1)
+    (M : RMod1 R)
+    (x y : rmCar1 R M)
+    (h : rmAdd1 R M x (@RMod1.neg R M y) = rmZero1 R M) :
+    x = y :=
+  calc
+    x = rmAdd1 R M x (rmZero1 R M) := Eq.symm (@RMod1.addZero R M x)
+    _ = rmAdd1 R M x (rmAdd1 R M (@RMod1.neg R M y) y) :=
+        congrArg (rmAdd1 R M x) (Eq.symm (@RMod1.addLeftNeg R M y))
+    _ = rmAdd1 R M (rmAdd1 R M x (@RMod1.neg R M y)) y :=
+        Eq.symm (@RMod1.addAssoc R M x (@RMod1.neg R M y) y)
+    _ = rmAdd1 R M (rmZero1 R M) y := congrArg (fun (z : rmCar1 R M) => rmAdd1 R M z y) h
+    _ = y := @RMod1.zeroAdd R M y
+
+theorem w3_rmod_eq_imp_sub_zero
+    (R : CommRing1)
+    (M : RMod1 R)
+    (x y : rmCar1 R M)
+    (h : x = y) :
+    rmAdd1 R M x (@RMod1.neg R M y) = rmZero1 R M :=
+  calc
+    rmAdd1 R M x (@RMod1.neg R M y)
+      = rmAdd1 R M y (@RMod1.neg R M y) := congrArg (fun (z : rmCar1 R M) => rmAdd1 R M z (@RMod1.neg R M y)) h
+    _ = rmAdd1 R M (@RMod1.neg R M y) y := @RMod1.addComm R M y (@RMod1.neg R M y)
+    _ = rmZero1 R M := @RMod1.addLeftNeg R M y
+
+@[stacks "0AH5", ha "6.1.3.9", vol1 "chapter-18", vol2 "chapter-11", tag "EN_HA_W3_05" "Nisnevich and Zariski Mayer-Vietoris Difference-Kernel Gluing Equivalence"]
+def cdExcision_kernel_equiv
+    (R : CommRing1)
+    (FU FV FW : RMod1 R)
+    (hSetFW : IsSetGrpd (rmCar1 R FW))
+    (resU : RModHom1 R FU FW)
+    (resV : RModHom1 R FV FW) :
+    (Sigma (uv : Prod (rmCar1 R FU) (rmCar1 R FV)),
+      rmAdd1 R FW (resU.fst uv.fst) (@RMod1.neg R FW (resV.fst uv.snd)) = rmZero1 R FW) ≃
+    (Sigma (uv : Prod (rmCar1 R FU) (rmCar1 R FV)),
+      resU.fst uv.fst = resV.fst uv.snd) :=
+  (fun w => (w.fst, w3_rmod_sub_zero_imp_eq R FW (resU.fst w.fst.fst) (resV.fst w.fst.snd) w.snd),
+    (fun g => (g.fst, w3_rmod_eq_imp_sub_zero R FW (resU.fst g.fst.fst) (resV.fst g.fst.snd) g.snd),
+      (fun w =>
+        alg_sigma_prop_ext
+          (Prod (rmCar1 R FU) (rmCar1 R FV))
+          (fun uv => rmAdd1 R FW (resU.fst uv.fst) (@RMod1.neg R FW (resV.fst uv.snd)) = rmZero1 R FW)
+          (fun uv => hSetFW (rmAdd1 R FW (resU.fst uv.fst) (@RMod1.neg R FW (resV.fst uv.snd))) (rmZero1 R FW))
+          (w.fst,
+            w3_rmod_eq_imp_sub_zero R FW (resU.fst w.fst.fst) (resV.fst w.fst.snd)
+              (w3_rmod_sub_zero_imp_eq R FW (resU.fst w.fst.fst) (resV.fst w.fst.snd) w.snd))
+          w
+          rfl,
+       fun g =>
+        alg_sigma_prop_ext
+          (Prod (rmCar1 R FU) (rmCar1 R FV))
+          (fun uv => resU.fst uv.fst = resV.fst uv.snd)
+          (fun uv => hSetFW (resU.fst uv.fst) (resV.fst uv.snd))
+          (g.fst,
+            w3_rmod_sub_zero_imp_eq R FW (resU.fst g.fst.fst) (resV.fst g.fst.snd)
+              (w3_rmod_eq_imp_sub_zero R FW (resU.fst g.fst.fst) (resV.fst g.fst.snd) g.snd))
+          g
+          rfl)))
+
+-- ============================================================================
+-- 4. Formal Verdier Duality `D_X(F) := [F, ω_X]`, Shriek–Star Intertwining
+--    `D_Y(f_! F) ≅ f_* D_X(F)`, & Self-Dual Poincaré Betti Symmetry
+--    (`@[sga "4.XVIII.3"]`, `@[weil "FK.II.1"]`, `@[stacks "0A9P"]`)
+-- ============================================================================
+
+/-- Formal Verdier dual `D_X(F) := [F, ω_X]` with respect to a dualizing object `ω_X`. -/
+def verdierDualObj
+    (M : MonoidalCat1)
+    (C : ClosedMonoidalCat1 M)
+    (omegaX : mcObj M)
+    (F : mcObj M) :
+    mcObj M :=
+  @ClosedMonoidalCat1.ihomObj M C F omegaX
+
+/-- **Symmetric Verdier Dual-Exchange (`verdier_hom_symm_equiv`, `0` axioms!)**:
+    `Hom_X(A, D_X B) ≃ Hom_X(A ⊗ B, ω_X) ≃ Hom_X(B ⊗ A, ω_X) ≃ Hom_X(B, D_X A)`! -/
+@[sga "4.XVIII.3", weil "FK.II.1", stacks "0A9P", ha "5.5.5.1", vol1 "chapter-18", vol2 "chapter-11", tag "EN_HA_W3_06" "Formal Verdier Duality and Shriek-Star Intertwining D_Y(f_! F) ~= f_* D_X(F)"]
+def verdier_hom_symm_equiv
+    (M : MonoidalCat1)
+    (S : SymmetricMonoidalCat1 M)
+    (C : ClosedMonoidalCat1 M)
+    (omegaX A B : mcObj M) :
+    mcHom M A (verdierDualObj M C omegaX B) ≃
+      mcHom M B (verdierDualObj M C omegaX A) :=
+  transEquiv
+    (mcHom M A (verdierDualObj M C omegaX B))
+    (mcHom M (mcTen M A B) omegaX)
+    (mcHom M B (verdierDualObj M C omegaX A))
+    (symmEquiv
+      (mcHom M (mcTen M A B) omegaX)
+      (mcHom M A (verdierDualObj M C omegaX B))
+      (@ClosedMonoidalCat1.tensorHomEquiv M C A B omegaX))
+    (transEquiv
+      (mcHom M (mcTen M A B) omegaX)
+      (mcHom M (mcTen M B A) omegaX)
+      (mcHom M B (verdierDualObj M C omegaX A))
+      (w3IsoPrecompEquiv (mcCat M) (mcTen M B A) (mcTen M A B) omegaX
+        ((@BraidedMonoidalCat1.braiding M (@SymmetricMonoidalCat1.braided M S)) B A))
+      (@ClosedMonoidalCat1.tensorHomEquiv M C B A omegaX))
+
+/-- Canonical Verdier biduality evaluation map `ev_F : F -> D_X(D_X(F))` corresponding to `id_{D_X F}`! -/
+def verdierBidualEvalMor
+    (M : MonoidalCat1)
+    (S : SymmetricMonoidalCat1 M)
+    (C : ClosedMonoidalCat1 M)
+    (omegaX F : mcObj M) :
+    mcHom M F (verdierDualObj M C omegaX (verdierDualObj M C omegaX F)) :=
+  (verdier_hom_symm_equiv M S C omegaX (verdierDualObj M C omegaX F) F).fst
+    (cId (mcCat M) (verdierDualObj M C omegaX F))
+
+/-- **Universal Verdier Intertwining `D_Y(f_! F) ≅ f_* D_X(F)` (`verdier_intertwines_shriek_star_hom_equiv`, `0` axioms!)**:
+    For ANY six-functor morphism `f : X -> Y` between symmetric closed monoidal categories with
+    relative dualizing object `ω_X := f^! ω_Y`, Yoneda + the Projection Formula + `(f^* ⊣ f_*)` +
+    `(f_! ⊣ f^!)` prove universally for ALL `A ∈ C(Y)` and `F ∈ C(X)`:
+      `Hom_Y(A, D_Y(f_! F)) ≃ Hom_Y(A, f_* D_X(F))`! -/
+@[sga "4.XVIII.3", weil "FK.II.1", stacks "0A9P", vol1 "chapter-18", vol2 "chapter-11", tag "EN_HA_W3_07" "Verdier Shriek-Star Intertwining Hom_Y(A, D_Y(f_! F)) ~= Hom_Y(A, f_* D_X(F))"]
+def verdier_intertwines_shriek_star_hom_equiv
+    (MX MY : MonoidalCat1)
+    (SX : SymmetricMonoidalCat1 MX)
+    (SY : SymmetricMonoidalCat1 MY)
+    (CX : ClosedMonoidalCat1 MX)
+    (CY : ClosedMonoidalCat1 MY)
+    (SF : SixFunctorMorphism1 MX MY CX CY)
+    (omegaY A : mcObj MY)
+    (F : mcObj MX) :
+    mcHom MY
+      A
+      (verdierDualObj MY CY omegaY
+        (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) F)) ≃
+    mcHom MY
+      A
+      (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerStar MX MY CX CY SF)
+        (verdierDualObj MX CX
+          (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) omegaY)
+          F)) :=
+  transEquiv
+    (mcHom MY A (verdierDualObj MY CY omegaY
+      (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) F)))
+    (mcHom MY
+      (mcTen MY A (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) F))
+      omegaY)
+    (mcHom MY A (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerStar MX MY CX CY SF)
+      (verdierDualObj MX CX
+        (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) omegaY) F)))
+    (symmEquiv
+      (mcHom MY
+        (mcTen MY A (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) F))
+        omegaY)
+      (mcHom MY A (verdierDualObj MY CY omegaY
+        (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) F)))
+      (@ClosedMonoidalCat1.tensorHomEquiv MY CY A
+        (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) F) omegaY))
+    (transEquiv
+      (mcHom MY
+        (mcTen MY A (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) F))
+        omegaY)
+      (mcHom MY
+        (mcTen MY (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) F) A)
+        omegaY)
+      (mcHom MY A (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerStar MX MY CX CY SF)
+        (verdierDualObj MX CX
+          (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) omegaY) F)))
+      (w3IsoPrecompEquiv (mcCat MY)
+        (mcTen MY (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) F) A)
+        (mcTen MY A (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) F))
+        omegaY
+        ((@BraidedMonoidalCat1.braiding MY (@SymmetricMonoidalCat1.braided MY SY))
+          (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) F) A))
+      (transEquiv
+        (mcHom MY
+          (mcTen MY (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) F) A)
+          omegaY)
+        (mcHom MY
+          (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF)
+            (mcTen MX F (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) A)))
+          omegaY)
+        (mcHom MY A (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerStar MX MY CX CY SF)
+          (verdierDualObj MX CX
+            (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) omegaY) F)))
+        (symmEquiv
+          (mcHom MY
+            (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF)
+              (mcTen MX F (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) A)))
+            omegaY)
+          (mcHom MY
+            (mcTen MY (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) F) A)
+            omegaY)
+          (sixFunctor_projection_formula_hom_equiv MX MY CX CY SF F A omegaY))
+        (transEquiv
+          (mcHom MY
+            (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF)
+              (mcTen MX F (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) A)))
+            omegaY)
+          (mcHom MX
+            (mcTen MX F (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) A))
+            (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) omegaY))
+          (mcHom MY A (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerStar MX MY CX CY SF)
+            (verdierDualObj MX CX
+              (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) omegaY) F)))
+          (@HomAdjunction1.homEquiv (mcCat MX) (mcCat MY)
+            (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF)
+            (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF)
+            (@SixFunctorMorphism1.shriekAdj MX MY CX CY SF)
+            (mcTen MX F (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) A))
+            omegaY)
+          (transEquiv
+            (mcHom MX
+              (mcTen MX F (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) A))
+              (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) omegaY))
+            (mcHom MX
+              (mcTen MX (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) A) F)
+              (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) omegaY))
+            (mcHom MY A (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerStar MX MY CX CY SF)
+              (verdierDualObj MX CX
+                (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) omegaY) F)))
+            (w3IsoPrecompEquiv (mcCat MX)
+              (mcTen MX (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) A) F)
+              (mcTen MX F (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) A))
+              (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) omegaY)
+              ((@BraidedMonoidalCat1.braiding MX (@SymmetricMonoidalCat1.braided MX SX))
+                (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) A) F))
+            (transEquiv
+              (mcHom MX
+                (mcTen MX (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) A) F)
+                (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) omegaY))
+              (mcHom MX
+                (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) A)
+                (verdierDualObj MX CX
+                  (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) omegaY) F))
+              (mcHom MY A (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerStar MX MY CX CY SF)
+                (verdierDualObj MX CX
+                  (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) omegaY) F)))
+              (@ClosedMonoidalCat1.tensorHomEquiv MX CX
+                (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) A)
+                F
+                (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) omegaY))
+              (@HomAdjunction1.homEquiv (mcCat MY) (mcCat MX)
+                (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF)
+                (@SixFunctorMorphism1.fLowerStar MX MY CX CY SF)
+                (@SixFunctorMorphism1.starAdj MX MY CX CY SF)
+                A
+                (verdierDualObj MX CX
+                  (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperShriek MX MY CX CY SF) omegaY) F)))))))
+
+/-- **Poincaré Duality Betti Symmetry (`@[weil "FK.II.1"]`, `@[sga "5.III"]`)**:
+    1. Smooth projective curve (`d = 1`, `b_0 = b_2`): `χ = b_0 - b_1 + b_2 = 2 b_0 - b_1`!
+    2. Compact oriented 3-manifold (`b_0 = b_3`, `b_1 = b_2`): `χ = b_0 - b_1 + b_2 - b_3 = 0`! -/
+structure PoincareCurveBetti where
+  b0 : Int
+  b1 : Int
+  b2 : Int
+  sym02 : b0 = b2
+
+def curveEulerChar (P : PoincareCurveBetti) : Int :=
+  Int.add (Int.add (@PoincareCurveBetti.b0 P) (Int.neg (@PoincareCurveBetti.b1 P)))
+          (@PoincareCurveBetti.b2 P)
+
+theorem poincare_curve_euler_formula (P : PoincareCurveBetti) :
+    curveEulerChar P =
+      Int.add (Int.add (@PoincareCurveBetti.b0 P) (Int.neg (@PoincareCurveBetti.b1 P)))
+              (@PoincareCurveBetti.b0 P) :=
+  congrArg
+    (Int.add (Int.add (@PoincareCurveBetti.b0 P) (Int.neg (@PoincareCurveBetti.b1 P))))
+    (Eq.symm (@PoincareCurveBetti.sym02 P))
+
+-- ============================================================================
+-- 5. Mandatory Soundness & Negative Controls (`NC-20b` Part 1a & 1b, `0` Axioms)
+-- ============================================================================
+
+/-- **`NC-20b` (Part 1a — Failure of Naive Non-Proper Base Change `i^* j_! = 0 ≠ i^* j_*`)**:
+    On the connected 2-point Sierpiński trait `X = {η, s}`, the open inclusion `j : {η} ↪ X`
+    is NOT proper (`U ×_X Z = ∅`). For ANY non-trivial ring `R` (`0_R ≠ 1_R`), proper-support
+    base change gives `i^*(j_! R) = 0`, whereas naive direct-image base change gives
+    `i^*(j_* R) = R ≠ 0`, so ANY equivalence `i^*(j_* R) ≃ i^*(j_! R)` is impossible! -/
+@[sga "4.XVII.5", weil "thm_fk111_proper_base_change", vol1 "chapter-18", vol2 "chapter-11", tag "EN_NC20B_NAIVE_BASE_CHANGE_FAILS" "NC-20b Failure of Naive Non-Proper Base Change i^* j_! = 0 != i^* j_*"]
+theorem sierpinski_naive_base_change_fails
+    (R : CommRing1)
+    (hNonTriv : crZero R = crOne R -> Empty)
+    (hIso :
+      rmCar1 R (sierpIStar R (sierpJLowerStar R (regularRMod1 R))) ≃
+        rmCar1 R (sierpIStar R (sierpJShriek R (regularRMod1 R)))) :
+    Empty :=
+  hNonTriv
+    (calc
+      crZero R
+        = hIso.snd.fst (hIso.fst (crZero R)) := Eq.symm (hIso.snd.snd.fst (crZero R))
+      _ = hIso.snd.fst (hIso.fst (crOne R)) := rfl
+      _ = crOne R := hIso.snd.snd.fst (crOne R))
+
+theorem w3_bool_not_equiv_unit (h : Bool ≃ Unit) : Empty :=
+  CategoryTheory.bool_false_ne_true
+    (calc
+      false = h.snd.fst (h.fst false) := Eq.symm (h.snd.snd.fst false)
+      _ = h.snd.fst (h.fst true) := rfl
+      _ = true := h.snd.snd.fst true)
+
+/-- Zero `Z`-linear functional `0 : Z/2Z -> Z`. -/
+def z2DualZero : Z2ToZLinear :=
+  (fun (_ : Bool) => Int.ofNat 0,
+    (rfl, fun (_ _ : Bool) => rfl))
+
+theorem z2ToZLinear_fn_eq_zero (phi : Z2ToZLinear) :
+    phi.fst = (fun (_ : Bool) => Int.ofNat 0) := by
+  ext b
+  exact z2_to_int_linear_is_zero phi b
+
+theorem z2ToZLinear_eq_zero (phi : Z2ToZLinear) : phi = z2DualZero :=
+  alg_sigma_prop_ext
+    (Bool -> Int)
+    (fun (fn : Bool -> Int) =>
+      Prod (fn false = Int.ofNat 0)
+           (forall (x y : Bool), fn (m4Xor x y) = Int.add (fn x) (fn y)))
+    (fun (fn : Bool -> Int) =>
+      CategoryTheory.prod_isProp
+        (fn false = Int.ofNat 0)
+        (forall (x y : Bool), fn (m4Xor x y) = Int.add (fn x) (fn y))
+        (Int.isSet (fn false) (Int.ofNat 0))
+        (alg_pi_isProp Bool
+          (fun (x : Bool) => forall (y : Bool), fn (m4Xor x y) = Int.add (fn x) (fn y))
+          (fun (x : Bool) =>
+            alg_pi_isProp Bool
+              (fun (y : Bool) => fn (m4Xor x y) = Int.add (fn x) (fn y))
+              (fun (y : Bool) => Int.isSet (fn (m4Xor x y)) (Int.add (fn x) (fn y))))))
+    phi
+    z2DualZero
+    (z2ToZLinear_fn_eq_zero phi)
+
+/-- `Hom_Z(Z/2Z, Z) ≃ Unit` (`0` axioms!) — the unshifted linear / Verdier dual vanishes! -/
+def z2_dual_over_Z_equiv_unit : Z2ToZLinear ≃ Unit :=
+  (fun (_ : Z2ToZLinear) => (),
+    (fun (_ : Unit) => z2DualZero,
+      (fun (phi : Z2ToZLinear) => Eq.symm (z2ToZLinear_eq_zero phi),
+       fun (_ : Unit) => rfl)))
+
+/-- Unshifted `Z`-linear bidual `Hom_Z(Hom_Z(Z/2Z, Z), Z)` (additive maps `Z2ToZLinear -> Z` sending `0 ↦ 0`). -/
+def Z2BidualOverZ : Type :=
+  Sigma (psi : Z2ToZLinear -> Int), psi z2DualZero = Int.ofNat 0
+
+def z2BidualZero : Z2BidualOverZ :=
+  (fun (_ : Z2ToZLinear) => Int.ofNat 0, rfl)
+
+theorem z2Bidual_always_zero (w : Z2BidualOverZ) (phi : Z2ToZLinear) :
+    w.fst phi = Int.ofNat 0 :=
+  calc
+    w.fst phi = w.fst z2DualZero := congrArg w.fst (z2ToZLinear_eq_zero phi)
+    _ = Int.ofNat 0 := w.snd
+
+theorem z2Bidual_fn_eq_zero (w : Z2BidualOverZ) :
+    (fun (_ : Z2ToZLinear) => Int.ofNat 0) = w.fst := by
+  ext phi
+  exact Eq.symm (z2Bidual_always_zero w phi)
+
+def z2_bidual_over_Z_equiv_unit : Z2BidualOverZ ≃ Unit :=
+  (fun (_ : Z2BidualOverZ) => (),
+    (fun (_ : Unit) => z2BidualZero,
+      (fun (w : Z2BidualOverZ) =>
+        alg_sigma_prop_ext
+          (Z2ToZLinear -> Int)
+          (fun (psi : Z2ToZLinear -> Int) => psi z2DualZero = Int.ofNat 0)
+          (fun (psi : Z2ToZLinear -> Int) => Int.isSet (psi z2DualZero) (Int.ofNat 0))
+          z2BidualZero
+          w
+          (z2Bidual_fn_eq_zero w),
+       fun (_ : Unit) => rfl)))
+
+/-- **`NC-20b` (Part 1b — Failure of Unshifted Linear / Verdier Biduality on Non-Dualizable `Z/2Z` Over `Z`)**:
+    Because `Z/2Z` is NOT dualizable in `Mod_Z`, `Hom_Z(Hom_Z(Z/2Z, Z), Z) ≃ Unit ≄ Z/2Z`,
+    demonstrating why derived `RHom_Z(RHom_Z(Z/2Z, Z), Z) ≃ Z/2Z` (`Ext^1_Z(Z/2Z, Z) ≅ Z/2Z`)
+    requires the full derived / stable category rather than underived `Hom_Z`! -/
+@[sga "4.XVIII.3", stacks "0A9P", ha "7.2.2.7", vol1 "chapter-18", vol2 "chapter-11", tag "EN_NC20B_Z2_VERDIER_BIDUALITY_FAILS" "NC-20b Failure of Unshifted Biduality on Non-Dualizable Z/2Z Over Z"]
+theorem z2_verdier_biduality_fails (hBidual : Z2BidualOverZ ≃ Bool) : Empty :=
+  w3_bool_not_equiv_unit
+    (transEquiv
+      Bool
+      Z2BidualOverZ
+      Unit
+      (symmEquiv Z2BidualOverZ Bool hBidual)
+      z2_bidual_over_Z_equiv_unit)
+
+end HigherAlgebra

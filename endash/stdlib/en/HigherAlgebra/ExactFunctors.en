@@ -1,0 +1,541 @@
+-- Phase B4 (Part 1): Lurie *Higher Algebra* §1.1.4 — Exact Functors Between Synthetic
+-- Stable Categories (`ExactFunctor`, HA Prop. 1.1.4.1 / Kerodon `0180`), Additive Homotopy
+-- `AbHom` Preservation, and `NC-14a` (Part 2a) Non-Exact Functor Refutation.
+
+import Init.Prelude
+import Init.Nat
+import Cat.Homology
+import Cat.StableExt
+
+namespace HigherAlgebra
+
+-- ============================================================================
+-- 1. Projections on `StableExt.StableCat` & `StableExt.ExactTriangle`
+-- ============================================================================
+
+def stObj (C : StableExt.StableCat) : Type := C.fst
+
+def stMap (C : StableExt.StableCat) : stObj C -> stObj C -> Type := C.snd.fst
+
+def stId (C : StableExt.StableCat) : forall (X : stObj C), stMap C X X :=
+  C.snd.snd.fst
+
+def stComp (C : StableExt.StableCat) :
+    forall (X Y Z : stObj C), stMap C Y Z -> stMap C X Y -> stMap C X Z :=
+  C.snd.snd.snd.fst
+
+def stZeroObj (C : StableExt.StableCat) : stObj C :=
+  C.snd.snd.snd.snd.fst
+
+def stZeroMor (C : StableExt.StableCat) :
+    forall (X Y : stObj C), stMap C X Y :=
+  C.snd.snd.snd.snd.snd.fst
+
+def stSusp (C : StableExt.StableCat) : stObj C -> stObj C :=
+  C.snd.snd.snd.snd.snd.snd.fst
+
+def stSuspMap (C : StableExt.StableCat) :
+    forall (X Y : stObj C), stMap C X Y -> stMap C (stSusp C X) (stSusp C Y) :=
+  C.snd.snd.snd.snd.snd.snd.snd.fst
+
+def stLoop (C : StableExt.StableCat) : stObj C -> stObj C :=
+  C.snd.snd.snd.snd.snd.snd.snd.snd.fst
+
+def triX (C : StableExt.StableCat) (T : StableExt.ExactTriangle C) : stObj C := T.fst
+
+def triY (C : StableExt.StableCat) (T : StableExt.ExactTriangle C) : stObj C := T.snd.fst
+
+def triZ (C : StableExt.StableCat) (T : StableExt.ExactTriangle C) : stObj C := T.snd.snd.fst
+
+def triF (C : StableExt.StableCat) (T : StableExt.ExactTriangle C) :
+    stMap C (triX C T) (triY C T) :=
+  T.snd.snd.snd.fst
+
+def triG (C : StableExt.StableCat) (T : StableExt.ExactTriangle C) :
+    stMap C (triY C T) (triZ C T) :=
+  T.snd.snd.snd.snd.fst
+
+def triH (C : StableExt.StableCat) (T : StableExt.ExactTriangle C) :
+    stMap C (triZ C T) (stSusp C (triX C T)) :=
+  T.snd.snd.snd.snd.snd.fst
+
+def triGFZero (C : StableExt.StableCat) (T : StableExt.ExactTriangle C) :
+    stComp C (triX C T) (triY C T) (triZ C T) (triG C T) (triF C T) =
+      stZeroMor C (triX C T) (triZ C T) :=
+  T.snd.snd.snd.snd.snd.snd.fst
+
+def triHGZero (C : StableExt.StableCat) (T : StableExt.ExactTriangle C) :
+    stComp C (triY C T) (triZ C T) (stSusp C (triX C T)) (triH C T) (triG C T) =
+      stZeroMor C (triY C T) (stSusp C (triX C T)) :=
+  T.snd.snd.snd.snd.snd.snd.snd
+
+-- ============================================================================
+-- 2. Projections on Volume 0 `AbGroup`, `AbHom`, `Cat1`, & `PreadditiveCat`
+-- ============================================================================
+
+def abCarrier (G : AbGroup) : Type := G.fst
+
+def abZero (G : AbGroup) : abCarrier G := G.snd.fst
+
+def abAdd (G : AbGroup) : abCarrier G -> abCarrier G -> abCarrier G := G.snd.snd.fst
+
+def abNeg (G : AbGroup) : abCarrier G -> abCarrier G := G.snd.snd.snd.fst
+
+def abAddZero (G : AbGroup) : forall (x : abCarrier G), abAdd G x (abZero G) = x :=
+  G.snd.snd.snd.snd.fst
+
+def abZeroAdd (G : AbGroup) : forall (x : abCarrier G), abAdd G (abZero G) x = x :=
+  G.snd.snd.snd.snd.snd.fst
+
+def abAddAssoc (G : AbGroup) :
+    forall (x y z : abCarrier G), abAdd G (abAdd G x y) z = abAdd G x (abAdd G y z) :=
+  G.snd.snd.snd.snd.snd.snd.fst
+
+def abAddComm (G : AbGroup) :
+    forall (x y : abCarrier G), abAdd G x y = abAdd G y x :=
+  G.snd.snd.snd.snd.snd.snd.snd.fst
+
+def abAddLeftNeg (G : AbGroup) :
+    forall (x : abCarrier G), abAdd G (abNeg G x) x = abZero G :=
+  G.snd.snd.snd.snd.snd.snd.snd.snd
+
+/-- Abelian group homomorphism matching `abHomG(A, B)` in Volume 0 (`Cat.Homology`). -/
+def AbHom (A B : AbGroup) : Type :=
+  Sigma (homFn : abCarrier A -> abCarrier B),
+    Prod
+      (forall (x y : abCarrier A), homFn (abAdd A x y) = abAdd B (homFn x) (homFn y))
+      (Prod
+        (homFn (abZero A) = abZero B)
+        (forall (x : abCarrier A), homFn (abNeg A x) = abNeg B (homFn x)))
+
+def abHomFn (A B : AbGroup) (phi : AbHom A B) : abCarrier A -> abCarrier B := phi.fst
+
+def abHomAdd (A B : AbGroup) (phi : AbHom A B) :
+    forall (x y : abCarrier A),
+      abHomFn A B phi (abAdd A x y) = abAdd B (abHomFn A B phi x) (abHomFn A B phi y) :=
+  phi.snd.fst
+
+def abHomZero (A B : AbGroup) (phi : AbHom A B) : abHomFn A B phi (abZero A) = abZero B :=
+  phi.snd.snd.fst
+
+def abHomNeg (A B : AbGroup) (phi : AbHom A B) :
+    forall (x : abCarrier A), abHomFn A B phi (abNeg A x) = abNeg B (abHomFn A B phi x) :=
+  phi.snd.snd.snd
+
+def idAbHom (G : AbGroup) : AbHom G G :=
+  (fun (x : abCarrier G) => x,
+    (fun (x y : abCarrier G) => rfl,
+      (rfl, fun (x : abCarrier G) => rfl)))
+
+def compAbHom (A B E : AbGroup) (psi : AbHom B E) (phi : AbHom A B) : AbHom A E :=
+  (fun (x : abCarrier A) => abHomFn B E psi (abHomFn A B phi x),
+    (fun (x y : abCarrier A) =>
+      calc
+        abHomFn B E psi (abHomFn A B phi (abAdd A x y))
+          = abHomFn B E psi (abAdd B (abHomFn A B phi x) (abHomFn A B phi y)) :=
+            congrArg (abHomFn B E psi) (abHomAdd A B phi x y)
+        _ = abAdd E (abHomFn B E psi (abHomFn A B phi x)) (abHomFn B E psi (abHomFn A B phi y)) :=
+            abHomAdd B E psi (abHomFn A B phi x) (abHomFn A B phi y),
+      (calc
+        abHomFn B E psi (abHomFn A B phi (abZero A))
+          = abHomFn B E psi (abZero B) := congrArg (abHomFn B E psi) (abHomZero A B phi)
+        _ = abZero E := abHomZero B E psi,
+       fun (x : abCarrier A) =>
+        calc
+          abHomFn B E psi (abHomFn A B phi (abNeg A x))
+            = abHomFn B E psi (abNeg B (abHomFn A B phi x)) :=
+              congrArg (abHomFn B E psi) (abHomNeg A B phi x)
+          _ = abNeg E (abHomFn B E psi (abHomFn A B phi x)) :=
+              abHomNeg B E psi (abHomFn A B phi x))))
+
+def cat1Obj (C : Cat1) : Type := C.fst
+def cat1Hom (C : Cat1) : cat1Obj C -> cat1Obj C -> Type := C.snd.fst
+def cat1Id (C : Cat1) : forall (x : cat1Obj C), cat1Hom C x x := C.snd.snd.fst
+def cat1Comp (C : Cat1) :
+    forall (x y z : cat1Obj C), cat1Hom C y z -> cat1Hom C x y -> cat1Hom C x z :=
+  C.snd.snd.snd.fst
+def cat1IdLeft (C : Cat1) :
+    forall (x y : cat1Obj C) (f : cat1Hom C x y), cat1Comp C x y y (cat1Id C y) f = f :=
+  C.snd.snd.snd.snd.fst
+def cat1IdRight (C : Cat1) :
+    forall (x y : cat1Obj C) (f : cat1Hom C x y), cat1Comp C x x y f (cat1Id C x) = f :=
+  C.snd.snd.snd.snd.snd.fst
+def cat1Assoc (C : Cat1) :
+    forall (w x y z : cat1Obj C) (h : cat1Hom C y z) (g : cat1Hom C x y) (f : cat1Hom C w x),
+      cat1Comp C w y z h (cat1Comp C w x y g f) = cat1Comp C w x z (cat1Comp C x y z h g) f :=
+  C.snd.snd.snd.snd.snd.snd
+
+/-- Isomorphism `Iso1 C A B` matching `iso1G(C, A, B)` in Volume 0 (`Cat.Homology`). -/
+def Iso1 (C : Cat1) (A B : cat1Obj C) : Type :=
+  Sigma (toMor : cat1Hom C A B),
+    Sigma (invMor : cat1Hom C B A),
+      Prod
+        (cat1Comp C A B A invMor toMor = cat1Id C A)
+        (cat1Comp C B A B toMor invMor = cat1Id C B)
+
+def AbGroupLaws
+    (Carrier : Type)
+    (zeroEl : Carrier)
+    (add : Carrier -> Carrier -> Carrier)
+    (neg : Carrier -> Carrier) : Type :=
+  Prod
+    (forall (x : Carrier), add x zeroEl = x)
+    (Prod
+      (forall (x : Carrier), add zeroEl x = x)
+      (Prod
+        (forall (x y z : Carrier), add (add x y) z = add x (add y z))
+        (Prod
+          (forall (x y : Carrier), add x y = add y x)
+          (forall (x : Carrier), add (neg x) x = zeroEl))))
+
+def preCat (P : PreadditiveCat) : Cat1 := P.fst
+def preObj (P : PreadditiveCat) : Type := cat1Obj (preCat P)
+def preHom (P : PreadditiveCat) : preObj P -> preObj P -> Type := cat1Hom (preCat P)
+def preZeroMor (P : PreadditiveCat) : forall (X Y : preObj P), preHom P X Y := P.snd.fst
+def preAddMor (P : PreadditiveCat) :
+    forall (X Y : preObj P), preHom P X Y -> preHom P X Y -> preHom P X Y :=
+  P.snd.snd.fst
+def preNegMor (P : PreadditiveCat) :
+    forall (X Y : preObj P), preHom P X Y -> preHom P X Y :=
+  P.snd.snd.snd.fst
+def preHomAbLaws (P : PreadditiveCat) :
+    forall (X Y : preObj P),
+      AbGroupLaws (preHom P X Y) (preZeroMor P X Y) (preAddMor P X Y) (preNegMor P X Y) :=
+  P.snd.snd.snd.snd.fst
+def preCompAddLeft (P : PreadditiveCat) :
+    forall (X Y Z : preObj P) (f : preHom P Y Z) (g1 g2 : preHom P X Y),
+      cat1Comp (preCat P) X Y Z f (preAddMor P X Y g1 g2) =
+        preAddMor P X Z (cat1Comp (preCat P) X Y Z f g1) (cat1Comp (preCat P) X Y Z f g2) :=
+  P.snd.snd.snd.snd.snd.fst
+def preCompAddRight (P : PreadditiveCat) :
+    forall (X Y Z : preObj P) (f1 f2 : preHom P Y Z) (g : preHom P X Y),
+      cat1Comp (preCat P) X Y Z (preAddMor P Y Z f1 f2) g =
+        preAddMor P X Z (cat1Comp (preCat P) X Y Z f1 g) (cat1Comp (preCat P) X Y Z f2 g) :=
+  P.snd.snd.snd.snd.snd.snd.fst
+def preCompZeroLeft (P : PreadditiveCat) :
+    forall (X Y Z : preObj P) (f : preHom P Y Z),
+      cat1Comp (preCat P) X Y Z f (preZeroMor P X Y) = preZeroMor P X Z :=
+  P.snd.snd.snd.snd.snd.snd.snd.fst
+def preCompZeroRight (P : PreadditiveCat) :
+    forall (X Y Z : preObj P) (g : preHom P X Y),
+      cat1Comp (preCat P) X Y Z (preZeroMor P Y Z) g = preZeroMor P X Z :=
+  P.snd.snd.snd.snd.snd.snd.snd.snd
+
+def preHomAbGroup (P : PreadditiveCat) (X Y : preObj P) : AbGroup :=
+  (preHom P X Y,
+    (preZeroMor P X Y,
+      (preAddMor P X Y,
+        (preNegMor P X Y, preHomAbLaws P X Y))))
+
+-- ============================================================================
+-- 3. Exact Functors Between Synthetic Stable Categories (Lurie HA Prop. 1.1.4.1)
+-- ============================================================================
+
+/-- An exact functor `F : ExactFunctor C D` between synthetic stable `(∞,1)`-categories
+    (Lurie *Higher Algebra* Prop. 1.1.4.1 / Kerodon `0180`): preserves identities,
+    composition, zero objects, zero morphisms, suspension, exact triangles, and induces
+    graded maps on `StableExt.Ext` compatible with additive homotopy `AbHom` enrichment. -/
+@[ha "1.1.4.1", kerodon "0180", vol0 "chapter-11", vol1 "chapter-2", tag "EN_HA_B4_01" "Exact Functor Between Stable Categories"]
+structure ExactFunctor (C D : StableExt.StableCat) where
+  onObj : stObj C -> stObj D
+  onMap : forall (X Y : stObj C), stMap C X Y -> stMap D (onObj X) (onObj Y)
+  presId : forall (X : stObj C), onMap X X (stId C X) = stId D (onObj X)
+  presComp :
+    forall (X Y Z : stObj C) (g : stMap C Y Z) (f : stMap C X Y),
+      onMap X Z (stComp C X Y Z g f) =
+        stComp D (onObj X) (onObj Y) (onObj Z) (onMap Y Z g) (onMap X Y f)
+  presZeroObj : onObj (stZeroObj C) = stZeroObj D
+  presZeroMor :
+    forall (X Y : stObj C), onMap X Y (stZeroMor C X Y) = stZeroMor D (onObj X) (onObj Y)
+  commSusp : forall (X : stObj C), onObj (stSusp C X) = stSusp D (onObj X)
+  presTriangle : StableExt.ExactTriangle C -> StableExt.ExactTriangle D
+  presTriangleX :
+    forall (T : StableExt.ExactTriangle C), triX D (presTriangle T) = onObj (triX C T)
+  presTriangleY :
+    forall (T : StableExt.ExactTriangle C), triY D (presTriangle T) = onObj (triY C T)
+  presTriangleZ :
+    forall (T : StableExt.ExactTriangle C), triZ D (presTriangle T) = onObj (triZ C T)
+  onExt :
+    forall (z : Int) (X Y : stObj C),
+      StableExt.Ext C z X Y -> StableExt.Ext D z (onObj X) (onObj Y)
+
+/-- Additive functor between preadditive homotopy categories `hC -> hD` inducing `AbHom`
+    on every Hom-group (`HA Prop. 1.1.4.1`). -/
+structure AdditiveHomotopyFunctor (P Q : PreadditiveCat) where
+  onObj : preObj P -> preObj Q
+  homAbHom :
+    forall (X Y : preObj P),
+      AbHom (preHomAbGroup P X Y) (preHomAbGroup Q (onObj X) (onObj Y))
+
+/-- Identity exact functor `idExactFunctor C : ExactFunctor C C` (`0` axioms). -/
+@[ha "1.1.4.1", kerodon "0180", vol1 "chapter-2"]
+def idExactFunctor (C : StableExt.StableCat) : ExactFunctor C C :=
+  @ExactFunctor.mk C C
+    (fun (X : stObj C) => X)
+    (fun (X Y : stObj C) (f : stMap C X Y) => f)
+    (fun (X : stObj C) => rfl)
+    (fun (X Y Z : stObj C) (g : stMap C Y Z) (f : stMap C X Y) => rfl)
+    rfl
+    (fun (X Y : stObj C) => rfl)
+    (fun (X : stObj C) => rfl)
+    (fun (T : StableExt.ExactTriangle C) => T)
+    (fun (T : StableExt.ExactTriangle C) => rfl)
+    (fun (T : StableExt.ExactTriangle C) => rfl)
+    (fun (T : StableExt.ExactTriangle C) => rfl)
+    (fun (z : Int) (X Y : stObj C) (u : StableExt.Ext C z X Y) => u)
+
+def efOnObj (C D : StableExt.StableCat) (F : ExactFunctor C D) : stObj C -> stObj D :=
+  @ExactFunctor.onObj C D F
+
+def efOnMap (C D : StableExt.StableCat) (F : ExactFunctor C D) :
+    forall (X Y : stObj C), stMap C X Y -> stMap D (efOnObj C D F X) (efOnObj C D F Y) :=
+  @ExactFunctor.onMap C D F
+
+def efPresId (C D : StableExt.StableCat) (F : ExactFunctor C D) :
+    forall (X : stObj C), efOnMap C D F X X (stId C X) = stId D (efOnObj C D F X) :=
+  @ExactFunctor.presId C D F
+
+def efPresComp (C D : StableExt.StableCat) (F : ExactFunctor C D) :
+    forall (X Y Z : stObj C) (g : stMap C Y Z) (f : stMap C X Y),
+      efOnMap C D F X Z (stComp C X Y Z g f) =
+        stComp D (efOnObj C D F X) (efOnObj C D F Y) (efOnObj C D F Z)
+          (efOnMap C D F Y Z g) (efOnMap C D F X Y f) :=
+  @ExactFunctor.presComp C D F
+
+def efPresZeroObj (C D : StableExt.StableCat) (F : ExactFunctor C D) :
+    efOnObj C D F (stZeroObj C) = stZeroObj D :=
+  @ExactFunctor.presZeroObj C D F
+
+def efPresZeroMor (C D : StableExt.StableCat) (F : ExactFunctor C D) :
+    forall (X Y : stObj C),
+      efOnMap C D F X Y (stZeroMor C X Y) = stZeroMor D (efOnObj C D F X) (efOnObj C D F Y) :=
+  @ExactFunctor.presZeroMor C D F
+
+def efCommSusp (C D : StableExt.StableCat) (F : ExactFunctor C D) :
+    forall (X : stObj C), efOnObj C D F (stSusp C X) = stSusp D (efOnObj C D F X) :=
+  @ExactFunctor.commSusp C D F
+
+def efPresTriangle (C D : StableExt.StableCat) (F : ExactFunctor C D) :
+    StableExt.ExactTriangle C -> StableExt.ExactTriangle D :=
+  @ExactFunctor.presTriangle C D F
+
+def efPresTriangleX (C D : StableExt.StableCat) (F : ExactFunctor C D) :
+    forall (T : StableExt.ExactTriangle C),
+      triX D (efPresTriangle C D F T) = efOnObj C D F (triX C T) :=
+  @ExactFunctor.presTriangleX C D F
+
+def efPresTriangleY (C D : StableExt.StableCat) (F : ExactFunctor C D) :
+    forall (T : StableExt.ExactTriangle C),
+      triY D (efPresTriangle C D F T) = efOnObj C D F (triY C T) :=
+  @ExactFunctor.presTriangleY C D F
+
+def efPresTriangleZ (C D : StableExt.StableCat) (F : ExactFunctor C D) :
+    forall (T : StableExt.ExactTriangle C),
+      triZ D (efPresTriangle C D F T) = efOnObj C D F (triZ C T) :=
+  @ExactFunctor.presTriangleZ C D F
+
+def efOnExt (C D : StableExt.StableCat) (F : ExactFunctor C D) :
+    forall (z : Int) (X Y : stObj C),
+      StableExt.Ext C z X Y -> StableExt.Ext D z (efOnObj C D F X) (efOnObj C D F Y) :=
+  @ExactFunctor.onExt C D F
+
+/-- Exact functors compose (`G ∘ F : ExactFunctor C E`), preserving zero objects,
+    suspension, exact triangles, and `Ext^z` maps (`0` axioms). -/
+@[ha "1.1.4.1", kerodon "0180", vol1 "chapter-2", tag "EN_HA_B4_02" "Composition of Exact Functors"]
+def compExactFunctor
+    (C D E : StableExt.StableCat)
+    (G : ExactFunctor D E)
+    (F : ExactFunctor C D) : ExactFunctor C E :=
+  @ExactFunctor.mk C E
+    (fun (X : stObj C) => efOnObj D E G (efOnObj C D F X))
+    (fun (X Y : stObj C) (f : stMap C X Y) =>
+      efOnMap D E G (efOnObj C D F X) (efOnObj C D F Y) (efOnMap C D F X Y f))
+    (fun (X : stObj C) =>
+      calc
+        efOnMap D E G (efOnObj C D F X) (efOnObj C D F X) (efOnMap C D F X X (stId C X))
+          = efOnMap D E G (efOnObj C D F X) (efOnObj C D F X) (stId D (efOnObj C D F X)) :=
+            congrArg (efOnMap D E G (efOnObj C D F X) (efOnObj C D F X)) (efPresId C D F X)
+        _ = stId E (efOnObj D E G (efOnObj C D F X)) :=
+            efPresId D E G (efOnObj C D F X))
+    (fun (X Y Z : stObj C) (g : stMap C Y Z) (f : stMap C X Y) =>
+      calc
+        efOnMap D E G (efOnObj C D F X) (efOnObj C D F Z)
+            (efOnMap C D F X Z (stComp C X Y Z g f))
+          = efOnMap D E G (efOnObj C D F X) (efOnObj C D F Z)
+              (stComp D (efOnObj C D F X) (efOnObj C D F Y) (efOnObj C D F Z)
+                (efOnMap C D F Y Z g) (efOnMap C D F X Y f)) :=
+            congrArg
+              (efOnMap D E G (efOnObj C D F X) (efOnObj C D F Z))
+              (efPresComp C D F X Y Z g f)
+        _ = stComp E
+              (efOnObj D E G (efOnObj C D F X))
+              (efOnObj D E G (efOnObj C D F Y))
+              (efOnObj D E G (efOnObj C D F Z))
+              (efOnMap D E G (efOnObj C D F Y) (efOnObj C D F Z) (efOnMap C D F Y Z g))
+              (efOnMap D E G (efOnObj C D F X) (efOnObj C D F Y) (efOnMap C D F X Y f)) :=
+            efPresComp D E G
+              (efOnObj C D F X)
+              (efOnObj C D F Y)
+              (efOnObj C D F Z)
+              (efOnMap C D F Y Z g)
+              (efOnMap C D F X Y f))
+    (calc
+      efOnObj D E G (efOnObj C D F (stZeroObj C))
+        = efOnObj D E G (stZeroObj D) := congrArg (efOnObj D E G) (efPresZeroObj C D F)
+      _ = stZeroObj E := efPresZeroObj D E G)
+    (fun (X Y : stObj C) =>
+      calc
+        efOnMap D E G (efOnObj C D F X) (efOnObj C D F Y) (efOnMap C D F X Y (stZeroMor C X Y))
+          = efOnMap D E G (efOnObj C D F X) (efOnObj C D F Y)
+              (stZeroMor D (efOnObj C D F X) (efOnObj C D F Y)) :=
+            congrArg
+              (efOnMap D E G (efOnObj C D F X) (efOnObj C D F Y))
+              (efPresZeroMor C D F X Y)
+        _ = stZeroMor E (efOnObj D E G (efOnObj C D F X)) (efOnObj D E G (efOnObj C D F Y)) :=
+            efPresZeroMor D E G (efOnObj C D F X) (efOnObj C D F Y))
+    (fun (X : stObj C) =>
+      calc
+        efOnObj D E G (efOnObj C D F (stSusp C X))
+          = efOnObj D E G (stSusp D (efOnObj C D F X)) :=
+            congrArg (efOnObj D E G) (efCommSusp C D F X)
+        _ = stSusp E (efOnObj D E G (efOnObj C D F X)) :=
+            efCommSusp D E G (efOnObj C D F X))
+    (fun (T : StableExt.ExactTriangle C) => efPresTriangle D E G (efPresTriangle C D F T))
+    (fun (T : StableExt.ExactTriangle C) =>
+      calc
+        triX E (efPresTriangle D E G (efPresTriangle C D F T))
+          = efOnObj D E G (triX D (efPresTriangle C D F T)) :=
+            efPresTriangleX D E G (efPresTriangle C D F T)
+        _ = efOnObj D E G (efOnObj C D F (triX C T)) :=
+            congrArg (efOnObj D E G) (efPresTriangleX C D F T))
+    (fun (T : StableExt.ExactTriangle C) =>
+      calc
+        triY E (efPresTriangle D E G (efPresTriangle C D F T))
+          = efOnObj D E G (triY D (efPresTriangle C D F T)) :=
+            efPresTriangleY D E G (efPresTriangle C D F T)
+        _ = efOnObj D E G (efOnObj C D F (triY C T)) :=
+            congrArg (efOnObj D E G) (efPresTriangleY C D F T))
+    (fun (T : StableExt.ExactTriangle C) =>
+      calc
+        triZ E (efPresTriangle D E G (efPresTriangle C D F T))
+          = efOnObj D E G (triZ D (efPresTriangle C D F T)) :=
+            efPresTriangleZ D E G (efPresTriangle C D F T)
+        _ = efOnObj D E G (efOnObj C D F (triZ C T)) :=
+            congrArg (efOnObj D E G) (efPresTriangleZ C D F T))
+    (fun (z : Int) (X Y : stObj C) (u : StableExt.Ext C z X Y) =>
+      efOnExt D E G z (efOnObj C D F X) (efOnObj C D F Y) (efOnExt C D F z X Y u))
+
+/-- **HA Prop. 1.1.4.1 (Additivity on Homotopy Groups)**: Every `AdditiveHomotopyFunctor P Q`
+    between preadditive homotopy categories preserves addition and zero morphisms (`0` axioms). -/
+@[ha "1.1.4.1", kerodon "0180", vol1 "chapter-2"]
+theorem exactFunctor_preserves_ext_add
+    (P Q : PreadditiveCat)
+    (F : AdditiveHomotopyFunctor P Q)
+    (X Y : preObj P)
+    (u v : preHom P X Y) :
+    abHomFn
+      (preHomAbGroup P X Y)
+      (preHomAbGroup Q (@AdditiveHomotopyFunctor.onObj P Q F X) (@AdditiveHomotopyFunctor.onObj P Q F Y))
+      (@AdditiveHomotopyFunctor.homAbHom P Q F X Y)
+      (preAddMor P X Y u v) =
+    preAddMor
+      Q
+      (@AdditiveHomotopyFunctor.onObj P Q F X)
+      (@AdditiveHomotopyFunctor.onObj P Q F Y)
+      (abHomFn
+        (preHomAbGroup P X Y)
+        (preHomAbGroup Q (@AdditiveHomotopyFunctor.onObj P Q F X) (@AdditiveHomotopyFunctor.onObj P Q F Y))
+        (@AdditiveHomotopyFunctor.homAbHom P Q F X Y) u)
+      (abHomFn
+        (preHomAbGroup P X Y)
+        (preHomAbGroup Q (@AdditiveHomotopyFunctor.onObj P Q F X) (@AdditiveHomotopyFunctor.onObj P Q F Y))
+        (@AdditiveHomotopyFunctor.homAbHom P Q F X Y) v) :=
+  abHomAdd
+    (preHomAbGroup P X Y)
+    (preHomAbGroup Q (@AdditiveHomotopyFunctor.onObj P Q F X) (@AdditiveHomotopyFunctor.onObj P Q F Y))
+    (@AdditiveHomotopyFunctor.homAbHom P Q F X Y)
+    u
+    v
+
+theorem exactFunctor_preserves_ext_zero
+    (P Q : PreadditiveCat)
+    (F : AdditiveHomotopyFunctor P Q)
+    (X Y : preObj P) :
+    abHomFn
+      (preHomAbGroup P X Y)
+      (preHomAbGroup Q (@AdditiveHomotopyFunctor.onObj P Q F X) (@AdditiveHomotopyFunctor.onObj P Q F Y))
+      (@AdditiveHomotopyFunctor.homAbHom P Q F X Y)
+      (preZeroMor P X Y) =
+    preZeroMor
+      Q
+      (@AdditiveHomotopyFunctor.onObj P Q F X)
+      (@AdditiveHomotopyFunctor.onObj P Q F Y) :=
+  abHomZero
+    (preHomAbGroup P X Y)
+    (preHomAbGroup Q (@AdditiveHomotopyFunctor.onObj P Q F X) (@AdditiveHomotopyFunctor.onObj P Q F Y))
+    (@AdditiveHomotopyFunctor.homAbHom P Q F X Y)
+
+/-- Concrete `0`-axiom exact-functor witness on `StableExt.zeroStableCat` (anti-vacuity!). -/
+def zeroExactFunctorWitness : ExactFunctor StableExt.zeroStableCat StableExt.zeroStableCat :=
+  idExactFunctor StableExt.zeroStableCat
+
+-- ============================================================================
+-- 4. `NC-14a` (Part 2a): Non-Exact Functor Refutation on Concrete `Z/2Z` Pointed Category
+-- ============================================================================
+
+def boolPointedHom (_ _ : Bool) : Type := Bool
+
+def boolPointedId (x : Bool) : Bool := x
+
+def boolPointedZeroMor (_ _ : Bool) : Bool := false
+
+def boolPointedComp (x y z : Bool) (g f : Bool) : Bool :=
+  Bool.and (Bool.and x (Bool.and y z)) (Bool.and g f)
+
+structure BoolPointedEndofunctor where
+  onObj : Bool -> Bool
+  onMor : forall (x y : Bool), boolPointedHom x y -> boolPointedHom (onObj x) (onObj y)
+
+def IsExactBoolEndofunctor (F : BoolPointedEndofunctor) : Type :=
+  Prod
+    (BoolPointedEndofunctor.onObj F false = false)
+    (forall (x y z : Bool) (g : boolPointedHom y z) (f : boolPointedHom x y),
+      boolPointedComp x y z g f = boolPointedZeroMor x z ->
+        boolPointedComp
+          (BoolPointedEndofunctor.onObj F x)
+          (BoolPointedEndofunctor.onObj F y)
+          (BoolPointedEndofunctor.onObj F z)
+          (BoolPointedEndofunctor.onMor F y z g)
+          (BoolPointedEndofunctor.onMor F x y f) =
+        boolPointedZeroMor
+          (BoolPointedEndofunctor.onObj F x)
+          (BoolPointedEndofunctor.onObj F z))
+
+def idBoolPointedEndofunctor : BoolPointedEndofunctor :=
+  BoolPointedEndofunctor.mk
+    (fun (x : Bool) => x)
+    (fun (x y : Bool) (f : boolPointedHom x y) => f)
+
+theorem idBoolPointedEndofunctor_is_exact : IsExactBoolEndofunctor idBoolPointedEndofunctor :=
+  (rfl, fun (x y z : Bool) (g : boolPointedHom y z) (f : boolPointedHom x y) h => h)
+
+def constTrueEndofunctor : BoolPointedEndofunctor :=
+  BoolPointedEndofunctor.mk
+    (fun (_ : Bool) => true)
+    (fun (_ _ : Bool) _ => true)
+
+/-- **`NC-14a` (Part 2a.1)**: `constTrueEndofunctor` fails zero-object preservation (`true = false -> Empty`). -/
+theorem constTrue_not_zero_preserving :
+    (BoolPointedEndofunctor.onObj constTrueEndofunctor false = false) -> Empty := by
+  intro h
+  contradiction
+
+/-- **`NC-14a` (Part 2a.2)**: `constTrueEndofunctor` ALSO fails exact-triangle annihilation! -/
+@[ha "1.1.4.1", vol1 "chapter-2", tag "EN_NC14A_NONEXACT" "NC-14a Non-Exact Functor Fails Triangle Preservation"]
+theorem constTrue_fails_triangle_preservation :
+    IsExactBoolEndofunctor constTrueEndofunctor -> Empty := by
+  intro hex
+  have htri : true = false := hex.snd false false false false false rfl
+  contradiction
+
+end HigherAlgebra

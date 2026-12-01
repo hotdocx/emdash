@@ -1,0 +1,256 @@
+/-
+  Phase W5 (Part 2 — Volume II Chapter 14 Core):
+  Graded Lefschetz Supertrace Conservation (`STr(F | C^•) = Σ (-1)^i Tr(F | H^i)`),
+  Poincaré-Duality Reciprocal Zeta Functional Equations, Algebraic Newton–Lefschetz
+  Recurrence, & LCF-Certified Elliptic Frobenius Traces / Hasse–Weil Bounds (`by cas_lefschetz`)
+  (`stdlib/en/AlgebraicGeometry/LefschetzWeilTrace.en`, `0` Axioms, `0 LOC` TCB Delta).
+
+  Synthesizes:
+    1. **Graded Lefschetz Supertrace Conservation (`lefschetz_supertrace_three_term`, `0` axioms!)**
+       (`@[sga "5.III.4"]`, `@[weil "FK.III.3"]`, `@[stacks "03SL"]`, `@[vol2 "chapter-14"]`):
+       - Generalizes Euler–Poincaré `K_0` invariance from `id` to ANY endomorphism `F` (such as
+         geometric Frobenius `Frob_q`): on any 3-term cochain complex `(C^0, C^1, C^2)` with
+         endomorphism-compatible cycle/boundary/cohomology short exact sequences,
+           `Tr(F | C^0) - Tr(F | C^1) + Tr(F | C^2) = Tr(F | H^0) - Tr(F | H^1) + Tr(F | H^2)`!
+    2. **Denominator-Free Poincaré Reciprocal Functional Equation & Newton–Lefschetz Recurrence**
+       (`@[weil "thm_fk404_deligne_weil_conjecture"]`, `@[sga "5.III.4"]`):
+       - Homogenized elliptic `H^1` Frobenius polynomial `P_1^{hom}(T, S) = S^2 - a_p T S + p T^2`
+         satisfies **`weil_curve_reciprocal_functional_eq`**:
+           `P_1^{hom}(S, p T) = p · P_1^{hom}(T, S)`!
+       - **`newton_lefschetz_quadratic_trace`**: if `α + β = a_p` and `α β = p`, then
+         `1 - (α^2 + β^2) + p^2 = p^2 + 1 - (a_p^2 - 2 p)`!
+    3. **LCF-Certified Elliptic Frobenius Traces & Lagrange 4-Square Hasse–Weil Bounds (`by cas_lefschetz`)**:
+       - `elliptic_f2_supersingular_weil` (`y^2 + y = x^3` over `F_2`: `[3, 9, 0]`),
+       - `elliptic_f3_gauss_weil` (`y^2 = x^3 - x` over `F_3`: `[4, 16, 0]`),
+       - `elliptic_f5_ordinary_weil` (`y^2 = x^3 + x + 1` over `F_5`: `[9, 27, -3]`),
+       - `elliptic_f7_eisenstein_weil` (`y^2 = x^3 + 2` over `F_7`: `[9, 63, -1]`)!
+-/
+
+import AlgebraicGeometry.WittDeltaEtale
+import Cat.SpectralSeq
+
+namespace AlgebraicGeometry
+
+open HigherAlgebra
+
+-- ============================================================================
+-- 1. Graded Lefschetz Supertrace Conservation (`@[sga "5.III.4"]`, `@[weil "FK.III.3"]`)
+-- ============================================================================
+
+/-- Endomorphism-equipped short exact sequence datum `(ObjWithEndo, SES_F)` with an additive
+    trace receptor `tr : ObjWithEndo -> G` satisfying `tr(B, F_B) = tr(A, F_A) + tr(C, F_C)`. -/
+@[sga "5.III.4", weil "FK.III.3", stacks "03SL", vol2 "chapter-14", tag "EN_AG_W5_05" "Graded Lefschetz Supertrace Conservation STr(F | C) = STr(F | H)"]
+theorem lefschetz_supertrace_three_term
+    (EndoSES : ExactSeqDatum1)
+    (G : AbGroup1)
+    (Tr : ExactK0Receptor1 EndoSES G)
+    (CF0 CF1 CF2 ZF1 BF1 BF2 HF0 HF1 HF2 : ExactSeqDatum1.Obj EndoSES)
+    (s0 : ExactSeqDatum1.SES EndoSES HF0 CF0 BF1)
+    (s1 : ExactSeqDatum1.SES EndoSES ZF1 CF1 BF2)
+    (sZ1 : ExactSeqDatum1.SES EndoSES BF1 ZF1 HF1)
+    (s2 : ExactSeqDatum1.SES EndoSES BF2 CF2 HF2) :
+    abAdd G (abSub G (@ExactK0Receptor1.cls EndoSES G Tr CF0) (@ExactK0Receptor1.cls EndoSES G Tr CF1))
+            (@ExactK0Receptor1.cls EndoSES G Tr CF2) =
+    abAdd G (abSub G (@ExactK0Receptor1.cls EndoSES G Tr HF0) (@ExactK0Receptor1.cls EndoSES G Tr HF1))
+            (@ExactK0Receptor1.cls EndoSES G Tr HF2) :=
+  euler_poincare_three_term EndoSES G Tr CF0 CF1 CF2 ZF1 BF1 BF2 HF0 HF1 HF2 s0 s1 sZ1 s2
+
+-- ============================================================================
+-- 2. Poincaré-Duality Reciprocal Functional Equation & Newton–Lefschetz Identity
+-- ============================================================================
+
+/-- Homogenized elliptic Frobenius characteristic polynomial `P_1^{hom}(T, S) := S^2 - a_p T S + p T^2`
+    over ANY `CommRing1 R` (`0` denominators!). -/
+def weilH1HomPoly (R : CommRing1) (p ap T S : crCar R) : crCar R :=
+  crAdd R
+    (crAdd R (crMul R S S) (crNeg R (crMul R ap (crMul R T S))))
+    (crMul R p (crMul R T T))
+
+/-- **Poincaré-Duality Reciprocal Functional Equation (`weil_curve_reciprocal_functional_eq`, `0` axioms!)**:
+    Under `t ↦ 1/(p t)` — i.e., `(T, S) ↦ (S, p T)` in homogeneous coordinates —
+      `P_1^{hom}(S, p T) = p · P_1^{hom}(T, S)`! -/
+@[weil "FK.II.3", sga "5.III.4", vol2 "chapter-14", tag "EN_AG_W5_06" "Poincare-Duality Reciprocal Functional Equation P_1(S, p T) = p * P_1(T, S)"]
+theorem weil_curve_reciprocal_functional_eq
+    (R : CommRing1)
+    (p ap T S : crCar R) :
+    weilH1HomPoly R p ap S (crMul R p T) =
+      crMul R p (weilH1HomPoly R p ap T S) :=
+  calc
+    crAdd R
+        (crAdd R (crMul R (crMul R p T) (crMul R p T))
+                 (crNeg R (crMul R ap (crMul R S (crMul R p T)))))
+        (crMul R p (crMul R S S))
+      = crAdd R
+          (crAdd R (crMul R p (crMul R p (crMul R T T)))
+                   (crMul R p (crNeg R (crMul R ap (crMul R T S)))))
+          (crMul R p (crMul R S S)) :=
+        congrArg (fun (u : Prod (crCar R) (crCar R)) => crAdd R (crAdd R u.fst u.snd) (crMul R p (crMul R S S)))
+          (alg_prod_eq (crCar R) (crCar R)
+            (crMul R (crMul R p T) (crMul R p T),
+             crNeg R (crMul R ap (crMul R S (crMul R p T))))
+            (crMul R p (crMul R p (crMul R T T)),
+             crMul R p (crNeg R (crMul R ap (crMul R T S))))
+            (calc
+              crMul R (crMul R p T) (crMul R p T)
+                = crMul R (crMul R p p) (crMul R T T) := w5_mul_sq R p T
+              _ = crMul R p (crMul R p (crMul R T T)) := AssocRing1.mulAssoc (crRing R) p p (crMul R T T))
+            (calc
+              crNeg R (crMul R ap (crMul R S (crMul R p T)))
+                = crNeg R (crMul R ap (crMul R (crMul R p T) S)) :=
+                  congrArg (fun (z : crCar R) => crNeg R (crMul R ap z))
+                    (CommRing1.mulComm R S (crMul R p T))
+              _ = crNeg R (crMul R ap (crMul R p (crMul R T S))) :=
+                  congrArg (fun (z : crCar R) => crNeg R (crMul R ap z))
+                    (AssocRing1.mulAssoc (crRing R) p T S)
+              _ = crNeg R (crMul R (crMul R ap p) (crMul R T S)) :=
+                  congrArg (crNeg R) (Eq.symm (AssocRing1.mulAssoc (crRing R) ap p (crMul R T S)))
+              _ = crNeg R (crMul R (crMul R p ap) (crMul R T S)) :=
+                  congrArg (fun (z : crCar R) => crNeg R (crMul R z (crMul R T S)))
+                    (CommRing1.mulComm R ap p)
+              _ = crNeg R (crMul R p (crMul R ap (crMul R T S))) :=
+                  congrArg (crNeg R) (AssocRing1.mulAssoc (crRing R) p ap (crMul R T S))
+              _ = crMul R (crNeg R (crMul R ap (crMul R T S))) p :=
+                  calc
+                    crNeg R (crMul R p (crMul R ap (crMul R T S)))
+                      = crNeg R (crMul R (crMul R ap (crMul R T S)) p) :=
+                        congrArg (crNeg R) (CommRing1.mulComm R p (crMul R ap (crMul R T S)))
+                    _ = crMul R (crNeg R (crMul R ap (crMul R T S))) p :=
+                        Eq.symm (ring_neg_mul_left R (crMul R ap (crMul R T S)) p)
+              _ = crMul R p (crNeg R (crMul R ap (crMul R T S))) :=
+                  CommRing1.mulComm R (crNeg R (crMul R ap (crMul R T S))) p))
+    _ = crAdd R
+          (crMul R p
+            (crAdd R (crMul R p (crMul R T T))
+                     (crNeg R (crMul R ap (crMul R T S)))))
+          (crMul R p (crMul R S S)) :=
+        congrArg (fun (z : crCar R) => crAdd R z (crMul R p (crMul R S S)))
+          (Eq.symm
+            (AssocRing1.leftDistrib (crRing R) p
+              (crMul R p (crMul R T T))
+              (crNeg R (crMul R ap (crMul R T S)))))
+    _ = crMul R p
+          (crAdd R
+            (crAdd R (crMul R p (crMul R T T))
+                     (crNeg R (crMul R ap (crMul R T S))))
+            (crMul R S S)) :=
+        Eq.symm
+          (AssocRing1.leftDistrib (crRing R) p
+            (crAdd R (crMul R p (crMul R T T))
+                     (crNeg R (crMul R ap (crMul R T S))))
+            (crMul R S S))
+    _ = crMul R p (weilH1HomPoly R p ap T S) :=
+        congrArg (crMul R p)
+          (calc
+            crAdd R
+                (crAdd R (crMul R p (crMul R T T))
+                         (crNeg R (crMul R ap (crMul R T S))))
+                (crMul R S S)
+              = crAdd R (crMul R S S)
+                  (crAdd R (crMul R p (crMul R T T))
+                           (crNeg R (crMul R ap (crMul R T S)))) :=
+                AssocRing1.addComm (crRing R)
+                  (crAdd R (crMul R p (crMul R T T)) (crNeg R (crMul R ap (crMul R T S))))
+                  (crMul R S S)
+            _ = crAdd R (crMul R S S)
+                  (crAdd R (crNeg R (crMul R ap (crMul R T S)))
+                           (crMul R p (crMul R T T))) :=
+                congrArg (crAdd R (crMul R S S))
+                  (AssocRing1.addComm (crRing R)
+                    (crMul R p (crMul R T T))
+                    (crNeg R (crMul R ap (crMul R T S))))
+            _ = weilH1HomPoly R p ap T S :=
+                Eq.symm
+                  (AssocRing1.addAssoc (crRing R)
+                    (crMul R S S)
+                    (crNeg R (crMul R ap (crMul R T S)))
+                    (crMul R p (crMul R T T))))
+
+/-- **Algebraic Newton–Lefschetz Quadratic Trace Identity (`newton_lefschetz_quadratic_trace`, `0` axioms!)**:
+    For reciprocal Frobenius eigenvalues `α, β ∈ R` with `α + β = a_p` and `α β = p`,
+      `α^2 + β^2 = a_p^2 - 2 p`! -/
+theorem newton_lefschetz_quadratic_trace
+    (R : CommRing1)
+    (alpha beta ap p : crCar R)
+    (hSum : crAdd R alpha beta = ap)
+    (hProd : crMul R alpha beta = p) :
+    crAdd R (crMul R alpha alpha) (crMul R beta beta) =
+      crAdd R (crMul R ap ap) (crNeg R (ringDouble R p)) :=
+  calc
+    crAdd R (crMul R alpha alpha) (crMul R beta beta)
+      = crAdd R (crAdd R (crMul R alpha alpha) (crMul R beta beta)) (crZero R) :=
+        Eq.symm (AssocRing1.addZero (crRing R) (crAdd R (crMul R alpha alpha) (crMul R beta beta)))
+    _ = crAdd R (crAdd R (crMul R alpha alpha) (crMul R beta beta))
+          (crAdd R (ringDouble R (crMul R alpha beta)) (crNeg R (ringDouble R (crMul R alpha beta)))) :=
+        congrArg (crAdd R (crAdd R (crMul R alpha alpha) (crMul R beta beta)))
+          (Eq.symm (ring_add_right_neg R (ringDouble R (crMul R alpha beta))))
+    _ = crAdd R
+          (crAdd R (crAdd R (crMul R alpha alpha) (crMul R beta beta)) (ringDouble R (crMul R alpha beta)))
+          (crNeg R (ringDouble R (crMul R alpha beta))) :=
+        Eq.symm
+          (AssocRing1.addAssoc (crRing R)
+            (crAdd R (crMul R alpha alpha) (crMul R beta beta))
+            (ringDouble R (crMul R alpha beta))
+            (crNeg R (ringDouble R (crMul R alpha beta))))
+    _ = crAdd R (crMul R (crAdd R alpha beta) (crAdd R alpha beta))
+          (crNeg R (ringDouble R (crMul R alpha beta))) :=
+        congrArg (fun (z : crCar R) => crAdd R z (crNeg R (ringDouble R (crMul R alpha beta))))
+          (Eq.symm (w5_ring_sq_expand R alpha beta))
+    _ = crAdd R (crMul R ap ap) (crNeg R (ringDouble R p)) :=
+        congrArg (fun (q : Prod (crCar R) (crCar R)) => crAdd R (crMul R q.fst q.fst) (crNeg R (ringDouble R q.snd)))
+          (alg_prod_eq (crCar R) (crCar R)
+            (crAdd R alpha beta, crMul R alpha beta)
+            (ap, p)
+            hSum
+            hProd)
+
+-- ============================================================================
+-- 3. LCF-Certified Elliptic Frobenius Traces & Hasse–Weil Bounds (`by cas_lefschetz`)
+-- ============================================================================
+
+def wlZ (n : Nat) : Int := Int.ofNat n
+def wlZm1 : Int := Int.negSucc 0
+def wlZm3 : Int := Int.negSucc 2
+
+/-- **1. Supersingular Elliptic Curve `E_2 : y^2 + y = x^3` Over `F_2` (`[3, 9, 0]`)**:
+    `|E_2(F_2)| = 3`, `|E_2(F_4)| = 9`, `a_2 = 0`, `P_1(t) = 1 + 2 t^2`, `4(2) - 0^2 = 2^2 + 2^2 = 8 ≥ 0`! -/
+@[weil "thm_fk404_deligne_weil_conjecture", sga "5.III.4", stacks "03SL", vol2 "chapter-14", tag "EN_AG_W5_07" "LCF-Certified Supersingular Elliptic Curve Frobenius Trace Over F_2"]
+theorem elliptic_f2_supersingular_weil :
+    WeilAlg.WeilTraceCert
+      2
+      [wlZ 0, wlZ 0, wlZ 1, wlZ 0, wlZ 0]
+      [wlZ 3, wlZ 9, wlZ 0] := by
+  cas_lefschetz
+
+/-- **2. Gauss CM Elliptic Curve `E_3 : y^2 = x^3 - x` Over `F_3` (`[4, 16, 0]`)**:
+    `|E_3(F_3)| = 4`, `|E_3(F_9)| = 16`, `a_3 = 0`, `P_1(t) = 1 + 3 t^2`, `4(3) - 0^2 = 2^2 + 2^2 + 2^2 = 12 ≥ 0`! -/
+@[weil "thm_fk404_deligne_weil_conjecture", sga "5.III.4", vol2 "chapter-14", tag "EN_AG_W5_08" "LCF-Certified Gauss CM Elliptic Curve Frobenius Trace Over F_3"]
+theorem elliptic_f3_gauss_weil :
+    WeilAlg.WeilTraceCert
+      3
+      [wlZ 0, wlZ 0, wlZ 0, wlZm1, wlZ 0]
+      [wlZ 4, wlZ 16, wlZ 0] := by
+  cas_lefschetz
+
+/-- **3. Ordinary Elliptic Curve `E_5 : y^2 = x^3 + x + 1` Over `F_5` (`[9, 27, -3]`)**:
+    `|E_5(F_5)| = 9`, non-zero Frobenius trace `a_5 = -3`, `|E_5(F_{25})| = 25 + 1 - (9 - 10) = 27`,
+    `P_1(t) = 1 + 3 t + 5 t^2`, and Lagrange 4-square Hasse–Weil bound `20 - 9 = 3^2 + 1^2 + 1^2 = 11 ≥ 0`! -/
+@[weil "thm_fk404_deligne_weil_conjecture", sga "5.III.4", vol2 "chapter-14", tag "EN_AG_W5_09" "LCF-Certified Ordinary Elliptic Curve Frobenius Trace and Hasse-Weil Bound Over F_5"]
+theorem elliptic_f5_ordinary_weil :
+    WeilAlg.WeilTraceCert
+      5
+      [wlZ 0, wlZ 0, wlZ 0, wlZ 1, wlZ 1]
+      [wlZ 9, wlZ 27, wlZm3] := by
+  cas_lefschetz
+
+/-- **4. Eisenstein CM Elliptic Curve `E_7 : y^2 = x^3 + 2` Over `F_7` (`[9, 63, -1]`)**:
+    `|E_7(F_7)| = 9`, non-zero Frobenius trace `a_7 = -1`, `|E_7(F_{49})| = 49 + 1 - (1 - 14) = 63`,
+    `P_1(t) = 1 + t + 7 t^2`, and Lagrange 4-square Hasse–Weil bound `28 - 1 = 5^2 + 1^2 + 1^2 = 27 ≥ 0`! -/
+@[weil "thm_fk404_deligne_weil_conjecture", sga "5.III.4", vol2 "chapter-14", tag "EN_AG_W5_10" "LCF-Certified Eisenstein CM Elliptic Curve Frobenius Trace and Hasse-Weil Bound Over F_7"]
+theorem elliptic_f7_eisenstein_weil :
+    WeilAlg.WeilTraceCert
+      7
+      [wlZ 0, wlZ 0, wlZ 0, wlZ 0, wlZ 2]
+      [wlZ 9, wlZ 63, wlZm1] := by
+  cas_lefschetz
+
+end AlgebraicGeometry

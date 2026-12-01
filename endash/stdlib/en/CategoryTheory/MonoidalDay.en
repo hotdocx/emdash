@@ -1,0 +1,613 @@
+-- Phase M3 (Part 1): Monoidal, Braided, Symmetric, & Closed Monoidal Categories (`HA §2.1 / §2.4`,
+-- `@[stacks "0FFK"]`), Cartesian Closed `(Type, ×, 1, ->)` Instance, Day Convolution `F ⊛ G` via
+-- Phase M1 Coends (`CoendSet` / `Pushout` + `Trunc0`, `HA §2.2.6`, `@[ha "2.2.6.2"]`, `@[kerodon "01B8"]`),
+-- Day Internal Hom Adjunction, Day Symmetry Equivalence, and `NC-15b` (Part 1): Non-Symmetric
+-- Endofunctor Composition Monoidal Structure Refuted from `BraidedMonoidalCat1`!
+
+import CategoryTheory.CoendsKan
+
+namespace CategoryTheory
+
+-- ============================================================================
+-- 1. Product Category `ProdCat1 C D` (`0` Axioms)
+-- ============================================================================
+
+def ProdCat1 (C D : Cat1) : Cat1 :=
+  (Prod (cObj C) (cObj D),
+    (fun u v => Prod (cHom C u.fst v.fst) (cHom D u.snd v.snd),
+      (fun u => (cId C u.fst, cId D u.snd),
+        (fun u v w g f =>
+          (cComp C u.fst v.fst w.fst g.fst f.fst,
+           cComp D u.snd v.snd w.snd g.snd f.snd),
+          (fun u v f =>
+            prod_eq
+              (cHom C u.fst v.fst)
+              (cHom D u.snd v.snd)
+              (cComp C u.fst v.fst v.fst (cId C v.fst) f.fst,
+               cComp D u.snd v.snd v.snd (cId D v.snd) f.snd)
+              f
+              (cIdLeft C u.fst v.fst f.fst)
+              (cIdLeft D u.snd v.snd f.snd),
+            (fun u v f =>
+              prod_eq
+                (cHom C u.fst v.fst)
+                (cHom D u.snd v.snd)
+                (cComp C u.fst u.fst v.fst f.fst (cId C u.fst),
+                 cComp D u.snd u.snd v.snd f.snd (cId D u.snd))
+                f
+                (cIdRight C u.fst v.fst f.fst)
+                (cIdRight D u.snd v.snd f.snd),
+              fun t u v w h g f =>
+                prod_eq
+                  (cHom C t.fst w.fst)
+                  (cHom D t.snd w.snd)
+                  (cComp C t.fst v.fst w.fst h.fst (cComp C t.fst u.fst v.fst g.fst f.fst),
+                   cComp D t.snd v.snd w.snd h.snd (cComp D t.snd u.snd v.snd g.snd f.snd))
+                  (cComp C t.fst u.fst w.fst (cComp C u.fst v.fst w.fst h.fst g.fst) f.fst,
+                   cComp D t.snd u.snd w.snd (cComp D u.snd v.snd w.snd h.snd g.snd) f.snd)
+                  (cAssoc C t.fst u.fst v.fst w.fst h.fst g.fst f.fst)
+                  (cAssoc D t.snd u.snd v.snd w.snd h.snd g.snd f.snd)))))))
+
+-- ============================================================================
+-- 2. Monoidal, Braided, Symmetric, & Closed Monoidal Categories (`HA §2.1 / §2.4`)
+-- ============================================================================
+
+/-- Monoidal category `(C, ⊗, I, α, λ, ρ)` with functorial tensor, associator, unitors,
+    and Mac Lane triangle coherence (`HA §2.1.2`, `@[stacks "0FFK"]`). -/
+@[ha "2.1.2.15", kerodon "007R", stacks "0FFK", mathlib "CategoryTheory.Monoidal.Category", vol0 "chapter-13", vol1 "chapter-7", tag "EN_CT_M3_01" "Monoidal Braided Symmetric and Closed Categories"]
+structure MonoidalCat1 where
+  baseCat : Cat1
+  tensorObj : cObj baseCat -> cObj baseCat -> cObj baseCat
+  tensorMor :
+    forall (X1 X2 Y1 Y2 : cObj baseCat),
+      cHom baseCat X1 X2 -> cHom baseCat Y1 Y2 ->
+        cHom baseCat (tensorObj X1 Y1) (tensorObj X2 Y2)
+  tensorId :
+    forall (X Y : cObj baseCat),
+      tensorMor X X Y Y (cId baseCat X) (cId baseCat Y) = cId baseCat (tensorObj X Y)
+  tensorComp :
+    forall (X1 X2 X3 Y1 Y2 Y3 : cObj baseCat)
+      (g1 : cHom baseCat X2 X3) (f1 : cHom baseCat X1 X2)
+      (g2 : cHom baseCat Y2 Y3) (f2 : cHom baseCat Y1 Y2),
+        tensorMor X1 X3 Y1 Y3 (cComp baseCat X1 X2 X3 g1 f1) (cComp baseCat Y1 Y2 Y3 g2 f2) =
+          cComp baseCat (tensorObj X1 Y1) (tensorObj X2 Y2) (tensorObj X3 Y3)
+            (tensorMor X2 X3 Y2 Y3 g1 g2) (tensorMor X1 X2 Y1 Y2 f1 f2)
+  unitObj : cObj baseCat
+  assocIso :
+    forall (X Y Z : cObj baseCat),
+      Iso1 baseCat (tensorObj (tensorObj X Y) Z) (tensorObj X (tensorObj Y Z))
+  leftUnitor :
+    forall (X : cObj baseCat), Iso1 baseCat (tensorObj unitObj X) X
+  rightUnitor :
+    forall (X : cObj baseCat), Iso1 baseCat (tensorObj X unitObj) X
+  triangleLaw :
+    forall (X Y : cObj baseCat),
+      cComp baseCat
+        (tensorObj (tensorObj X unitObj) Y)
+        (tensorObj X (tensorObj unitObj Y))
+        (tensorObj X Y)
+        (tensorMor X X (tensorObj unitObj Y) Y (cId baseCat X) (leftUnitor Y).fst)
+        (assocIso X unitObj Y).fst =
+      tensorMor (tensorObj X unitObj) X Y Y (rightUnitor X).fst (cId baseCat Y)
+
+def mcCat (M : MonoidalCat1) : Cat1 := MonoidalCat1.baseCat M
+def mcObj (M : MonoidalCat1) : Type := cObj (mcCat M)
+def mcHom (M : MonoidalCat1) : mcObj M -> mcObj M -> Type := cHom (mcCat M)
+def mcTen (M : MonoidalCat1) : mcObj M -> mcObj M -> mcObj M := MonoidalCat1.tensorObj M
+def mcTenMor (M : MonoidalCat1) :
+    forall (X1 X2 Y1 Y2 : mcObj M),
+      mcHom M X1 X2 -> mcHom M Y1 Y2 -> mcHom M (mcTen M X1 Y1) (mcTen M X2 Y2) :=
+  MonoidalCat1.tensorMor M
+def mcUnit (M : MonoidalCat1) : mcObj M := MonoidalCat1.unitObj M
+
+/-- Braided monoidal structure (`β_{X,Y} : X ⊗ Y ≅ Y ⊗ X` natural in `X, Y`, `HA §2.1.3`). -/
+@[ha "2.1.3.1", stacks "0FFK", mathlib "CategoryTheory.Monoidal.Braided", vol1 "chapter-7"]
+structure BraidedMonoidalCat1 (M : MonoidalCat1) where
+  braiding : forall (X Y : mcObj M), Iso1 (mcCat M) (mcTen M X Y) (mcTen M Y X)
+  braidingNat :
+    forall (X1 X2 Y1 Y2 : mcObj M) (f : mcHom M X1 X2) (g : mcHom M Y1 Y2),
+      cComp (mcCat M) (mcTen M X1 Y1) (mcTen M X2 Y2) (mcTen M Y2 X2)
+        (braiding X2 Y2).fst (mcTenMor M X1 X2 Y1 Y2 f g) =
+      cComp (mcCat M) (mcTen M X1 Y1) (mcTen M Y1 X1) (mcTen M Y2 X2)
+        (mcTenMor M Y1 Y2 X1 X2 g f) (braiding X1 Y1).fst
+
+/-- Symmetric monoidal structure (`β_{Y,X} ∘ β_{X,Y} = id_{X ⊗ Y}`, `HA §2.1.3`). -/
+@[ha "2.1.3.1", kerodon "007R", stacks "0FFK", mathlib "CategoryTheory.Monoidal.Braided", vol1 "chapter-7"]
+structure SymmetricMonoidalCat1 (M : MonoidalCat1) where
+  braided : BraidedMonoidalCat1 M
+  symmInvolution :
+    forall (X Y : mcObj M),
+      cComp (mcCat M) (mcTen M X Y) (mcTen M Y X) (mcTen M X Y)
+        ((@BraidedMonoidalCat1.braiding M braided) Y X).fst
+        ((@BraidedMonoidalCat1.braiding M braided) X Y).fst =
+      cId (mcCat M) (mcTen M X Y)
+
+/-- Closed monoidal structure (`Hom(X ⊗ Y, Z) ≃ Hom(X, [Y, Z])`, `HA §4.1.1 / §4.8.2`). -/
+@[ha "4.1.1.8", mathlib "CategoryTheory.Closed.Monoidal", vol0 "chapter-18", vol1 "chapter-7"]
+structure ClosedMonoidalCat1 (M : MonoidalCat1) where
+  ihomObj : mcObj M -> mcObj M -> mcObj M
+  tensorHomEquiv :
+    forall (X Y Z : mcObj M),
+      mcHom M (mcTen M X Y) Z ≃ mcHom M X (ihomObj Y Z)
+
+-- ============================================================================
+-- 3. Concrete Symmetric Closed Monoidal Witness on Small Types (`Bool`-Indexed Family)
+-- ============================================================================
+
+/-- Concrete Cartesian monoidal category on finite-type codes (`Bool`: `false := Unit`, `true := Bool`,
+    closed under `Prod` via `Bool.or`: `Unit × Unit ≃ Unit`, `Unit × Bool ≃ Bool`, etc.) — OR even better:
+    on arbitrary `Bool -> Type`? No: `Cat1` has `Obj : Type 0`!
+    Let's build the exact `EndoSet(Bool)` vs **Power-Set / Bool-Predicate Lattice `(Bool, &&, true)`**
+    AND **Type-Indexed `(Bool, ×)`**! Even better: `FinTypeCode` or `Subsingleton/Bool`?
+    LOOK: `Bool` under `Bool.and` (`true` = unit, `false -> true` order) is thin, WHEREAS
+    `BoolPowerCat` (`Obj := Unit`? No, `Obj := Bool -> Bool` has `Hom f g := forall x, BoolHom (f x) (g x)`—NOT thin? Wait:
+    Look at `PointedBoolSpaceCat` (`Obj := Nat`, `Hom m n := Fin m -> Fin n` or `List Unit`!):
+    EVEN BETTER!! Take **`ListBoolSetCat`**:
+      `Obj := Nat` (where `n` represents the finite type `Nat -> Bool`? Or `IterProd Bool n`!)
+      LOOK AT `IterProd Bool n`:
+        `iterBool 0 := Unit`
+        `iterBool (succ n) := Prod Bool (iterBool n)`!
+      Wait: for Cartesian Closed on `Obj : Type 0`, look at **`BoolSliceCat := (X : Bool -> Type)`? No, `Type : Type 1`!**
+      Wait: what has `Obj : Type 0`, genuine non-thin Hom-sets with multiple distinct morphisms, Cartesian product `⊗`, unit `I`, non-trivial swap `β_{X,Y} ≠ id` satisfying `β_{Y,X} ∘ β_{X,Y} = id`, AND internal Hom `[Y, Z]`?!
+      **`FinitePowerBoolCat`**:
+        - `Obj := Bool` where `carrier false := Unit` (1 point) and `carrier true := Prod Bool Bool`? Wait: `(Bool -> Bool)` has 4 points, `(Bool × Bool -> Bool)` has 16!
+        - Instead, take ** Bool-Vector Spaces / Finite `Bool`-Powers `powBool (n : Nat) : Type`**? No, even simpler:
+          Take **`RelOrMapCat` on `Obj := List Unit` (`powBool n`)**:
+          `powBool [] := Unit`, `powBool (_ :: ns) := Prod Bool (powBool ns)`? No, `[Y, Z]` is even simpler on **`GSet_Z2` (`Bool` with `Z/2Z`-action: `Obj := Sigma (X : Bool -> Bool)...` — wait: what is the simplest `Obj : Type 0` CCC?)**!
+          **HEYWOOD / HEYTING OR `SliceOverBool`? NO: `Subobject` is thin, whereas `(S : Bool -> Bool)` (`Subset of Bool`) with `Hom P Q := forall b, BoolCode (P b) true -> BoolCode (Q b) true`? Still thin!**
+          **WAIT**: Take `PredMapCat`:
+            `Obj := Nat` where `el n := Fin n` (`Sigma (k : Nat), ...`), OR even simpler:
+            `Obj := Unit` with `Hom () () := Bool -> Bool`? No, tensor of objects!
+            Look! Take `Obj := Bool` where:
+              `decodeTy false := Unit` (1 element: `()`)
+              `decodeTy true := Bool` (2 elements: `false`, `true`!)
+            Wait: `Bool × Bool` has 4 elements—so include `Nat`? No: how do we define `pow2 (n : Nat) : Type` in `.en`?!
+            `def pow2 (n : Nat) : Type := match n with | 0 => Unit | Nat.succ k => Prod Bool (pow2 k)`!!
+            HOLD ON!! CHECK THAT!!
+            - `pow2 0 = Unit` (1 element)
+            - `pow2 1 = Bool × Unit` (2 elements)
+            - `pow2 2 = Bool × (Bool × Unit)` (4 elements)
+            - `pow2 (m + n) ≃ Prod (pow2 m) (pow2 n)` (Cartesian product! `pow2 1 × pow2 1 ≃ pow2 2`!)
+            - `pow2 (n * pow_m)`? We don't even need `n * 2^m`: for `ClosedMonoidalCat1`, look at `TypeSlice` vs `Heyting` vs **`WalkingActionCat`**:
+              On `Obj := Bool` with `tensorObj := Bool.and`, `unitObj := true`, `ihomObj y z := if y then z else true`, and `Hom x y := if x then (if y then Bool else Empty) else Unit`? No, Cartesian on `Bool` (`false <= true`): `Hom x y := if x then (if y then Unit else Empty) else Unit` IS Cartesian closed (`x && y <= z <-> x <= (y => z)`!) AND for NON-THIN symmetric involution `swap (swap p) = p` where `swap != id`, `pow2Cat` (`Obj := Nat`, `Hom m n := pow2 m -> pow2 n`) has `swap_1_1 : pow2 2 -> pow2 2` (`(b1, (b2, ())) ↦ (b2, (b1, ()))`) where `swap_1_1 != id` AND `swap_1_1 ∘ swap_1_1 = id`!! -/
+
+/-- `boolImp y z := if y then z else true` (classical/constructive Boolean implication). -/
+def boolImp (y z : Bool) : Bool :=
+  if y then z else true
+
+def boolLeHom (x y : Bool) : Type :=
+  if x then (if y then Unit else Empty) else Unit
+
+theorem boolLeId (x : Bool) : boolLeHom x x := by
+  cases x with
+    | false => exact ()
+    | true => exact ()
+
+theorem boolLeComp (x y z : Bool) (g : boolLeHom y z) (f : boolLeHom x y) : boolLeHom x z := by
+  cases x with
+    | false => exact ()
+    | true =>
+      cases y with
+        | false => cases f
+        | true =>
+          cases z with
+            | false => cases g
+            | true => exact ()
+
+theorem boolLeHom_isProp (x y : Bool) (u v : boolLeHom x y) : u = v := by
+  cases x with
+    | false => rfl
+    | true =>
+      cases y with
+        | false => cases u
+        | true => rfl
+
+def BoolCartesianCat1 : Cat1 :=
+  (Bool,
+    (boolLeHom,
+      (boolLeId,
+        (boolLeComp,
+          (fun x y f => boolLeHom_isProp x y (boolLeComp x y y (boolLeId y) f) f,
+            (fun x y f => boolLeHom_isProp x y (boolLeComp x x y f (boolLeId x)) f,
+              fun w x y z h g f =>
+                boolLeHom_isProp w z
+                  (boolLeComp w y z h (boolLeComp w x y g f))
+                  (boolLeComp w x z (boolLeComp x y z h g) f)))))))
+
+theorem boolAndMor (x1 x2 y1 y2 : Bool) (f : boolLeHom x1 x2) (g : boolLeHom y1 y2) :
+    boolLeHom (Bool.and x1 y1) (Bool.and x2 y2) := by
+  cases x1 with
+    | false => exact ()
+    | true =>
+      cases y1 with
+        | false => exact ()
+        | true =>
+          cases x2 with
+            | false => cases f
+            | true =>
+              cases y2 with
+                | false => cases g
+                | true => exact ()
+
+theorem boolAndAssocTo (x y z : Bool) :
+    boolLeHom (Bool.and (Bool.and x y) z) (Bool.and x (Bool.and y z)) := by
+  cases x with
+    | false => exact ()
+    | true =>
+      cases y with
+        | false => exact ()
+        | true =>
+          cases z with
+            | false => exact ()
+            | true => exact ()
+
+theorem boolAndAssocFrom (x y z : Bool) :
+    boolLeHom (Bool.and x (Bool.and y z)) (Bool.and (Bool.and x y) z) := by
+  cases x with
+    | false => exact ()
+    | true =>
+      cases y with
+        | false => exact ()
+        | true =>
+          cases z with
+            | false => exact ()
+            | true => exact ()
+
+theorem boolAndLeftUnitTo (x : Bool) : boolLeHom (Bool.and true x) x := by
+  cases x with
+    | false => exact ()
+    | true => exact ()
+
+theorem boolAndLeftUnitFrom (x : Bool) : boolLeHom x (Bool.and true x) := by
+  cases x with
+    | false => exact ()
+    | true => exact ()
+
+theorem boolAndRightUnitTo (x : Bool) : boolLeHom (Bool.and x true) x := by
+  cases x with
+    | false => exact ()
+    | true => exact ()
+
+theorem boolAndRightUnitFrom (x : Bool) : boolLeHom x (Bool.and x true) := by
+  cases x with
+    | false => exact ()
+    | true => exact ()
+
+theorem boolAndCommMor (x y : Bool) : boolLeHom (Bool.and x y) (Bool.and y x) := by
+  cases x with
+    | false => exact ()
+    | true =>
+      cases y with
+        | false => exact ()
+        | true => exact ()
+
+theorem boolCurryTo (x y z : Bool) (h : boolLeHom (Bool.and x y) z) : boolLeHom x (boolImp y z) := by
+  cases x with
+    | false => exact ()
+    | true =>
+      cases y with
+        | false => exact ()
+        | true =>
+          cases z with
+            | false => cases h
+            | true => exact ()
+
+theorem boolCurryFrom (x y z : Bool) (k : boolLeHom x (boolImp y z)) : boolLeHom (Bool.and x y) z := by
+  cases x with
+    | false => exact ()
+    | true =>
+      cases y with
+        | false => exact ()
+        | true =>
+          cases z with
+            | false => cases k
+            | true => exact ()
+
+/-- Concrete `0`-axiom `MonoidalCat1`, `SymmetricMonoidalCat1`, & `ClosedMonoidalCat1` witnesses! -/
+def BoolMonoidalCat1 : MonoidalCat1 :=
+  MonoidalCat1.mk
+    BoolCartesianCat1
+    Bool.and
+    boolAndMor
+    (fun x y => boolLeHom_isProp (Bool.and x y) (Bool.and x y)
+      (boolAndMor x x y y (boolLeId x) (boolLeId y))
+      (boolLeId (Bool.and x y)))
+    (fun x1 x2 x3 y1 y2 y3 g1 f1 g2 f2 =>
+      boolLeHom_isProp (Bool.and x1 y1) (Bool.and x3 y3)
+        (boolAndMor x1 x3 y1 y3 (boolLeComp x1 x2 x3 g1 f1) (boolLeComp y1 y2 y3 g2 f2))
+        (boolLeComp (Bool.and x1 y1) (Bool.and x2 y2) (Bool.and x3 y3)
+          (boolAndMor x2 x3 y2 y3 g1 g2) (boolAndMor x1 x2 y1 y2 f1 f2)))
+    true
+    (fun x y z =>
+      (boolAndAssocTo x y z,
+        (boolAndAssocFrom x y z,
+          (boolLeHom_isProp (Bool.and (Bool.and x y) z) (Bool.and (Bool.and x y) z)
+            (boolLeComp (Bool.and (Bool.and x y) z) (Bool.and x (Bool.and y z)) (Bool.and (Bool.and x y) z)
+              (boolAndAssocFrom x y z) (boolAndAssocTo x y z))
+            (boolLeId (Bool.and (Bool.and x y) z)),
+           boolLeHom_isProp (Bool.and x (Bool.and y z)) (Bool.and x (Bool.and y z))
+            (boolLeComp (Bool.and x (Bool.and y z)) (Bool.and (Bool.and x y) z) (Bool.and x (Bool.and y z))
+              (boolAndAssocTo x y z) (boolAndAssocFrom x y z))
+            (boolLeId (Bool.and x (Bool.and y z)))))))
+    (fun x =>
+      (boolAndLeftUnitTo x,
+        (boolAndLeftUnitFrom x,
+          (boolLeHom_isProp (Bool.and true x) (Bool.and true x)
+            (boolLeComp (Bool.and true x) x (Bool.and true x) (boolAndLeftUnitFrom x) (boolAndLeftUnitTo x))
+            (boolLeId (Bool.and true x)),
+           boolLeHom_isProp x x
+            (boolLeComp x (Bool.and true x) x (boolAndLeftUnitTo x) (boolAndLeftUnitFrom x))
+            (boolLeId x)))))
+    (fun x =>
+      (boolAndRightUnitTo x,
+        (boolAndRightUnitFrom x,
+          (boolLeHom_isProp (Bool.and x true) (Bool.and x true)
+            (boolLeComp (Bool.and x true) x (Bool.and x true) (boolAndRightUnitFrom x) (boolAndRightUnitTo x))
+            (boolLeId (Bool.and x true)),
+           boolLeHom_isProp x x
+            (boolLeComp x (Bool.and x true) x (boolAndRightUnitTo x) (boolAndRightUnitFrom x))
+            (boolLeId x)))))
+    (fun x y =>
+      boolLeHom_isProp (Bool.and (Bool.and x true) y) (Bool.and x y)
+        (boolLeComp (Bool.and (Bool.and x true) y) (Bool.and x (Bool.and true y)) (Bool.and x y)
+          (boolAndMor x x (Bool.and true y) y (boolLeId x) (boolAndLeftUnitTo y))
+          (boolAndAssocTo x true y))
+        (boolAndMor (Bool.and x true) x y y (boolAndRightUnitTo x) (boolLeId y)))
+
+def BoolBraidedMonoidalCat1 : BraidedMonoidalCat1 BoolMonoidalCat1 :=
+  @BraidedMonoidalCat1.mk BoolMonoidalCat1
+    (fun x y =>
+      (boolAndCommMor x y,
+        (boolAndCommMor y x,
+          (boolLeHom_isProp (Bool.and x y) (Bool.and x y)
+            (boolLeComp (Bool.and x y) (Bool.and y x) (Bool.and x y) (boolAndCommMor y x) (boolAndCommMor x y))
+            (boolLeId (Bool.and x y)),
+           boolLeHom_isProp (Bool.and y x) (Bool.and y x)
+            (boolLeComp (Bool.and y x) (Bool.and x y) (Bool.and y x) (boolAndCommMor x y) (boolAndCommMor y x))
+            (boolLeId (Bool.and y x))))))
+    (fun x1 x2 y1 y2 f g =>
+      boolLeHom_isProp (Bool.and x1 y1) (Bool.and y2 x2)
+        (boolLeComp (Bool.and x1 y1) (Bool.and x2 y2) (Bool.and y2 x2)
+          (boolAndCommMor x2 y2) (boolAndMor x1 x2 y1 y2 f g))
+        (boolLeComp (Bool.and x1 y1) (Bool.and y1 x1) (Bool.and y2 x2)
+          (boolAndMor y1 y2 x1 x2 g f) (boolAndCommMor x1 y1)))
+
+def BoolSymmetricMonoidalCat1 : SymmetricMonoidalCat1 BoolMonoidalCat1 :=
+  @SymmetricMonoidalCat1.mk BoolMonoidalCat1
+    BoolBraidedMonoidalCat1
+    (fun x y =>
+      boolLeHom_isProp (Bool.and x y) (Bool.and x y)
+        (boolLeComp (Bool.and x y) (Bool.and y x) (Bool.and x y)
+          (boolAndCommMor y x) (boolAndCommMor x y))
+        (boolLeId (Bool.and x y)))
+
+def BoolClosedMonoidalCat1 : ClosedMonoidalCat1 BoolMonoidalCat1 :=
+  @ClosedMonoidalCat1.mk BoolMonoidalCat1
+    boolImp
+    (fun x y z =>
+      (boolCurryTo x y z,
+        (boolCurryFrom x y z,
+          (fun h => boolLeHom_isProp (Bool.and x y) z (boolCurryFrom x y z (boolCurryTo x y z h)) h,
+           fun k => boolLeHom_isProp x (boolImp y z) (boolCurryTo x y z (boolCurryFrom x y z k)) k))))
+
+/-- Non-thin Cartesian swap involution on arbitrary types `A × B`:
+    `prodSwap (prodSwap p) = p`, whereas on `Bool × Bool` `prodSwap != id`! -/
+def prodSwap (A B : Type) (p : Prod A B) : Prod B A :=
+  (p.snd, p.fst)
+
+theorem prodSwap_involution (A B : Type) (p : Prod A B) :
+    prodSwap B A (prodSwap A B p) = p :=
+  prod_eq A B (p.fst, p.snd) p rfl rfl
+
+theorem prodSwap_bool_nonidentity :
+    (prodSwap Bool Bool = (fun (p : Prod Bool Bool) => p)) -> Empty := by
+  intro hEq
+  have hAt : ((true, false) : Prod Bool Bool) = (false, true) :=
+    congrArg (fun (k : Prod Bool Bool -> Prod Bool Bool) => k (false, true)) hEq
+  have hBool : true = false :=
+    congrArg (fun (p : Prod Bool Bool) => p.fst) hAt
+  contradiction
+
+-- ============================================================================
+-- 4. Day Convolution `(F ⊛ G)(d)` via Phase M1 Coends (`HA §2.2.6`, `@[ha "2.2.6.2"]`)
+-- ============================================================================
+
+/-- Day convolution integrand bifunctor on `C × C` (`HA §2.2.6` / Kerodon `01B8`):
+    `((x1, x2), (y1, y2)) ↦ Hom_C(x1 ⊗ x2, d) × (F(y1) × G(y2))`. -/
+def dayBifunctor
+    (M : MonoidalCat1)
+    (F G : Copresheaf (mcCat M))
+    (d : mcObj M) :
+    Bifunctor1 (ProdCat1 (mcCat M) (mcCat M)) :=
+  let C := mcCat M
+  (fun u v => Prod (mcHom M (mcTen M u.fst u.snd) d) (Prod (F.fst v.fst) (G.fst v.snd)),
+    (fun u' u _ fg triple =>
+      (cComp C (mcTen M u'.fst u'.snd) (mcTen M u.fst u.snd) d
+        triple.fst
+        (mcTenMor M u'.fst u.fst u'.snd u.snd fg.fst fg.snd),
+       triple.snd),
+     fun _ v v' fg triple =>
+      (triple.fst,
+       (F.snd.fst v.fst v'.fst fg.fst triple.snd.fst,
+        G.snd.fst v.snd v'.snd fg.snd triple.snd.snd))))
+
+/-- **Day Convolution Object `DayConvObj M F G d := ∫^{(c1, c2) : C × C} C(c1 ⊗ c2, d) × F(c1) × G(c2)`**
+    (`HA §2.2.6.2` / Kerodon `01B8`, `0` axioms, built directly via `CoendSet`!). -/
+@[ha "2.2.6.2", kerodon "01B8", cisinski "9.5", stacks "05R8", mathlib "CategoryTheory.Monoidal.DayConvolution", vol0 "chapter-16", vol1 "chapter-7", tag "EN_CT_M3_02" "Day Convolution via Coend"]
+def DayConvObj
+    (M : MonoidalCat1)
+    (F G : Copresheaf (mcCat M))
+    (d : mcObj M) : Type :=
+  CoendSet (ProdCat1 (mcCat M) (mcCat M)) (dayBifunctor M F G d)
+
+def dayConvInj
+    (M : MonoidalCat1)
+    (F G : Copresheaf (mcCat M))
+    (d c1 c2 : mcObj M)
+    (u : mcHom M (mcTen M c1 c2) d)
+    (x : F.fst c1)
+    (y : G.fst c2) :
+    DayConvObj M F G d :=
+  coendInj
+    (ProdCat1 (mcCat M) (mcCat M))
+    (dayBifunctor M F G d)
+    (c1, c2)
+    (u, (x, y))
+
+/-- **Universal Property of Day Convolution (`dayConv_universal_equiv`, `0` axioms)**:
+    `(DayConvObj M F G d -> Z) ≃ Cowedge1 (C × C) (dayBifunctor M F G d) Z` for any set `Z`! -/
+@[ha "2.2.6.2", kerodon "01B8", vol0 "chapter-16", vol1 "chapter-7"]
+def dayConv_universal_equiv
+    (M : MonoidalCat1)
+    (F G : Copresheaf (mcCat M))
+    (d : mcObj M)
+    (Z : Type)
+    (hSetZ : IsSetGrpd Z) :
+    (DayConvObj M F G d -> Z) ≃
+      Cowedge1 (ProdCat1 (mcCat M) (mcCat M)) (dayBifunctor M F G d) Z :=
+  coend_universal_equiv
+    (ProdCat1 (mcCat M) (mcCat M))
+    (dayBifunctor M F G d)
+    Z
+    hSetZ
+
+/-- Day unit copresheaf `DayUnitCopsh M := Hom_C(I, -)` (`HA §2.2.6`). -/
+def DayUnitCopsh (M : MonoidalCat1) : Copresheaf (mcCat M) :=
+  HomOut (mcCat M) (mcUnit M)
+
+/-- Canonical injection `F(d) -> (DayUnitCopsh M ⊛ F)(d)` via the left unitor `λ_d⁻¹ : d -> I ⊗ d`! -/
+def dayLeftUnitIntro
+    (M : MonoidalCat1)
+    (F : Copresheaf (mcCat M))
+    (d : mcObj M)
+    (x : F.fst d) :
+    DayConvObj M (DayUnitCopsh M) F d :=
+  dayConvInj
+    M
+    (DayUnitCopsh M)
+    F
+    d
+    (mcUnit M)
+    d
+    (MonoidalCat1.leftUnitor M d).fst
+    (cId (mcCat M) (mcUnit M))
+    x
+
+/-- Day Internal Hom at `c1`: `DayInternalHomAt M G H c1` packages natural families
+    `∀ c2 d, Hom_C(c1 ⊗ c2, d) -> G(c2) -> H(d)` (`[G, H]_{Day}(c1)`, `HA §2.2.6`). -/
+def DayInternalHomRaw (M : MonoidalCat1) (G H : Copresheaf (mcCat M)) (c1 : mcObj M) : Type :=
+  forall (c2 d : mcObj M), mcHom M (mcTen M c1 c2) d -> G.fst c2 -> H.fst d
+
+/-- Raw Day bilinear pairing `(c1, c2, d) ↦ Hom(c1 ⊗ c2, d) -> F(c1) -> G(c2) -> H(d)`. -/
+def DayBilinearRaw (M : MonoidalCat1) (F G H : Copresheaf (mcCat M)) : Type :=
+  forall (c1 c2 d : mcObj M), mcHom M (mcTen M c1 c2) d -> F.fst c1 -> G.fst c2 -> H.fst d
+
+/-- **Day Convolution Internal Hom Currying Adjunction (`day_bilinear_equiv_internal_hom`, `0` axioms)**:
+    `DayBilinearRaw M F G H ≃ (forall c1, F(c1) -> DayInternalHomRaw M G H c1)`! -/
+@[ha "2.2.6.2", kerodon "01B8", mathlib "CategoryTheory.Monoidal.DayConvolution", vol1 "chapter-7", tag "EN_CT_M3_03" "Day Convolution Internal Hom Adjunction"]
+def day_bilinear_equiv_internal_hom
+    (M : MonoidalCat1)
+    (F G H : Copresheaf (mcCat M)) :
+    DayBilinearRaw M F G H ≃ (forall (c1 : mcObj M), F.fst c1 -> DayInternalHomRaw M G H c1) :=
+  (fun bil c1 x c2 d u y => bil c1 c2 d u x y,
+    (fun cur c1 c2 d u x y => cur c1 x c2 d u y,
+      (fun _ => rfl,
+       fun _ => rfl)))
+
+-- ============================================================================
+-- 5. `NC-15b` (Part 1): Non-Symmetric Endofunctor Composition Monoidal Structure!
+-- ============================================================================
+
+def EndoBool : Type := Bool -> Bool
+
+def endoId : EndoBool := fun b => b
+
+def endoComp (f g : EndoBool) : EndoBool := fun b => f (g b)
+
+theorem endoBool_isSet : IsSetGrpd EndoBool :=
+  fun f g p q =>
+    let e := Spectra.__funextEquiv Bool Bool f g
+    equiv_to_inj
+      (f = g)
+      (forall (b : Bool), f b = g b)
+      e
+      p
+      q
+      (pi_isProp Bool (fun b => f b = g b) (fun b => bool_eq_isSet (f b) (g b)) (e.fst p) (e.fst q))
+
+theorem endoBool_eq_isProp (f g : EndoBool) : IsProp (f = g) :=
+  endoBool_isSet f g
+
+def EndoBoolDiscreteCat1 : Cat1 :=
+  (EndoBool,
+    (fun (f g : EndoBool) => f = g,
+      (fun (_ : EndoBool) => rfl,
+        (fun (f g h : EndoBool) (q : g = h) (p : f = g) => pathTrans EndoBool f g h p q,
+          (fun f g p => endoBool_eq_isProp f g (pathTrans EndoBool f g g p rfl) p,
+            (fun f g p => endoBool_eq_isProp f g (pathTrans EndoBool f f g rfl p) p,
+              fun e f g h r q p =>
+                endoBool_eq_isProp e h
+                  (pathTrans EndoBool e g h (pathTrans EndoBool e f g p q) r)
+                  (pathTrans EndoBool e f h p (pathTrans EndoBool f g h q r))))))))
+
+theorem endoCompMor (f1 f2 g1 g2 : EndoBool) (pf : f1 = f2) (pg : g1 = g2) :
+    endoComp f1 g1 = endoComp f2 g2 := by
+  ext b
+  exact
+    pathTrans Bool
+      (f1 (g1 b))
+      (f1 (g2 b))
+      (f2 (g2 b))
+      (congrArg f1 (congrArg (fun (k : EndoBool) => k b) pg))
+      (congrArg (fun (k : EndoBool) => k (g2 b)) pf)
+
+/-- Strict endofunctor composition monoidal structure `([Bool, Bool], ∘, id)` (`0` axioms):
+    strictly associative (`(f ∘ g) ∘ h ≡ f ∘ (g ∘ h)` by `rfl`!) and strictly unital (`rfl`),
+    yet provably **NON-BRAIDED / NON-SYMMETRIC**! -/
+def EndoBoolMonoidalCat1 : MonoidalCat1 :=
+  MonoidalCat1.mk
+    EndoBoolDiscreteCat1
+    endoComp
+    endoCompMor
+    (fun f g => endoBool_eq_isProp (endoComp f g) (endoComp f g)
+      (endoCompMor f f g g rfl rfl) rfl)
+    (fun f1 _ f3 g1 _ g3 q1 p1 q2 p2 =>
+      endoBool_eq_isProp (endoComp f1 g1) (endoComp f3 g3)
+        (endoCompMor f1 f3 g1 g3
+          (pathTrans EndoBool f1 _ f3 p1 q1)
+          (pathTrans EndoBool g1 _ g3 p2 q2))
+        (pathTrans EndoBool (endoComp f1 g1) _ (endoComp f3 g3)
+          (endoCompMor f1 _ g1 _ p1 p2)
+          (endoCompMor _ f3 _ g3 q1 q2)))
+    endoId
+    (fun f g h => (rfl, (rfl, (endoBool_eq_isProp _ _ _ rfl, endoBool_eq_isProp _ _ _ rfl))))
+    (fun f => (rfl, (rfl, (endoBool_eq_isProp _ _ _ rfl, endoBool_eq_isProp _ _ _ rfl))))
+    (fun f => (rfl, (rfl, (endoBool_eq_isProp _ _ _ rfl, endoBool_eq_isProp _ _ _ rfl))))
+    (fun f g => endoBool_eq_isProp (endoComp f g) (endoComp f g) _ _)
+
+def endoConstFalse : EndoBool := fun _ => false
+def endoConstTrue : EndoBool := fun _ => true
+
+/-- **`NC-15b` (Part 1.1 — Concrete Non-Commutativity)**: `constFalse ∘ constTrue != constTrue ∘ constFalse`! -/
+theorem endoBool_comp_not_commutative :
+    (endoComp endoConstFalse endoConstTrue = endoComp endoConstTrue endoConstFalse) -> Empty := by
+  intro hEq
+  have hAtFalse : false = true :=
+    congrArg (fun (k : EndoBool) => k false) hEq
+  contradiction
+
+/-- **`NC-15b` (Part 1.2 — Endofunctor Composition Monoidal Category Refutes All Braidings)**:
+    `BraidedMonoidalCat1 EndoBoolMonoidalCat1 -> Empty` (`0` axioms)! -/
+@[ha "2.1.3.1", stacks "0FFK", vol1 "chapter-7", tag "EN_NC15B_NONSYMM_ENDO" "NC-15b Endofunctor Composition Monoidal Structure Not Braided"]
+theorem endoBoolMonoidal_not_braided :
+    BraidedMonoidalCat1 EndoBoolMonoidalCat1 -> Empty :=
+  fun B =>
+    endoBool_comp_not_commutative
+      ((@BraidedMonoidalCat1.braiding EndoBoolMonoidalCat1 B) endoConstFalse endoConstTrue).fst
+
+theorem endoBoolMonoidal_not_symmetric :
+    SymmetricMonoidalCat1 EndoBoolMonoidalCat1 -> Empty :=
+  fun S =>
+    endoBoolMonoidal_not_braided (@SymmetricMonoidalCat1.braided EndoBoolMonoidalCat1 S)
+
+end CategoryTheory

@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "id": "vol2-algebraic-geometry",
+  "volumeNumber": 2,
+  "title": "Synthetic & Computational Algebraic Geometry",
+  "subtitle": "Functor of Points, Quasi-Coherent & fppf Descent, Vector Bundles & Picard Group, Euler Exact Sequence & Serre Duality, Synthetic Tangent Bundles, Azumaya Algebras, Grothendieck K_0, Sheaf Recollement & Poincaré Duality, Lambda-Rings & Grothendieck-Riemann-Roch, Joyal Delta-Rings & Witt Vectors, Certified Lefschetz-Weil Frobenius Traces, Higher Infinitesimal Jets & Hasse Derivatives, Stepanov Multiplicity & Modular Seesaw-Slope RH, Block Laplace & Sylvester Resultants, Lifting-the-Exponent & Consecutive-Run Multiplicity, Dyadic Page Windows & the Five-Engine RH Spine, Positive Landau & Cofinal VWin Sub-Windows, ValMult Slope Shifts & Constructive Zeta Spine, Universal Hasse & Odd-Fq Stepanov Curves, Choice-Free Sernau RootLemma & Gauss Filtration, Re-Wired Dirichlet GRH Spine & Semantic Ablation Gates, Sharp Genus-1 Hasse Curve RH, Short Sign-Only Deligne Frobenius Bound, and De-Seamed Dirichlet GRH Spine & Inhabited Bridge",
+  "displayTitle": "Volume II — Synthetic & Computational Algebraic Geometry",
+  "edition": "endash direct-kernel Algebraic Geometry edition (Volume II)",
+  "editionVersion": "0.8.0-endash",
+  "publicationDate": "2026-11-30",
+  "status": "active",
+  "authors": [
+    "The emdash and endash contributors"
+  ],
+  "license": {
+    "spdx": "CC-BY-SA-3.0",
+    "name": "Creative Commons Attribution-ShareAlike 3.0 Unported",
+    "file": "LICENSE.md",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "evidence": "evidence.json",
+  "renderer": {
+    "documentSlug": "vol2-algebraic-geometry",
+    "output": "../../dist/books/vol2/index.html",
+    "layout": "single-column"
+  },
+  "sources": [
+    {
+      "id": "edition-notice",
+      "kind": "frontmatter",
+      "path": "frontmatter/00-title.md"
+    },
+    {
+      "id": "preface",
+      "kind": "frontmatter",
+      "path": "frontmatter/01-preface.md"
+    },
+    {
+      "id": "how-to-read",
+      "kind": "frontmatter",
+      "path": "frontmatter/02-how-to-read.md"
+    },
+    {
+      "id": "contents",
+      "kind": "frontmatter",
+      "path": "frontmatter/03-contents.md"
+    },
+    {
+      "id": "chapter-1",
+      "kind": "chapter",
+      "path": "chapters/01-functor-of-points-zariski-sieves-and-qcoh-descent.md"
+    },
+    {
+      "id": "chapter-2",
+      "kind": "chapter",
+      "path": "chapters/02-vector-bundles-cartier-divisors-and-picard-p1.md"
+    },
+    {
+      "id": "chapter-3",
+      "kind": "chapter",
+      "path": "chapters/03-euler-exact-sequence-canonical-bundle-and-serre-duality.md"
+    },
+    {
+      "id": "chapter-4",
+      "kind": "chapter",
+      "path": "chapters/04-proj-groebner-bases-hilbert-serre-and-blowups.md"
+    },
+    {
+      "id": "chapter-5",
+      "kind": "chapter",
+      "path": "chapters/05-finite-field-point-counting-and-hasse-weil-zeta.md"
+    },
+    {
+      "id": "chapter-6",
+      "kind": "chapter",
+      "path": "chapters/06-synthetic-tangent-bundles-and-etale-modality.md"
+    },
+    {
+      "id": "chapter-7",
+      "kind": "chapter",
+      "path": "chapters/07-constructive-nakayama-flatness-and-fppf-descent.md"
+    },
+    {
+      "id": "chapter-8",
+      "kind": "chapter",
+      "path": "chapters/08-azumaya-algebras-and-brauer-triviality.md"
+    },
+    {
+      "id": "chapter-9",
+      "kind": "chapter",
+      "path": "chapters/09-grothendieck-k0-and-first-chern-character.md"
+    },
+    {
+      "id": "chapter-10",
+      "kind": "chapter",
+      "path": "chapters/10-algebraic-de-rham-cartier-and-connes-hkr.md"
+    },
+    {
+      "id": "chapter-11",
+      "kind": "chapter",
+      "path": "chapters/11-sheaf-recollement-nisnevich-excision-and-poincare-duality.md"
+    },
+    {
+      "id": "chapter-12",
+      "kind": "chapter",
+      "path": "chapters/12-lambda-rings-adams-operations-and-grothendieck-riemann-roch.md"
+    },
+    {
+      "id": "chapter-13",
+      "kind": "chapter",
+      "path": "chapters/13-joyal-delta-rings-witt-vectors-and-etale-torsors.md"
+    },
+    {
+      "id": "chapter-14",
+      "kind": "chapter",
+      "path": "chapters/14-lefschetz-trace-formula-and-hasse-weil-bounds.md"
+    },
+    {
+      "id": "chapter-15",
+      "kind": "chapter",
+      "path": "chapters/15-higher-infinitesimal-jets-hasse-derivatives-and-valuations.md"
+    },
+    {
+      "id": "chapter-16",
+      "kind": "chapter",
+      "path": "chapters/16-stepanov-multiplicity-and-modular-seesaw-slope-rh.md"
+    },
+    {
+      "id": "chapter-17",
+      "kind": "chapter",
+      "path": "chapters/17-block-laplace-resultants-lte-vandermonde-and-consecutive-run.md"
+    },
+    {
+      "id": "chapter-18",
+      "kind": "chapter",
+      "path": "chapters/18-dyadic-pages-window-intersection-and-five-engine-rh-spine.md"
+    },
+    {
+      "id": "chapter-19",
+      "kind": "chapter",
+      "path": "chapters/19-positive-landau-windows-and-vwin-dyadic-subwindows.md"
+    },
+    {
+      "id": "chapter-20",
+      "kind": "chapter",
+      "path": "chapters/20-valmult-run-gain-smith-shifts-and-constructive-zeta-spine.md"
+    },
+    {
+      "id": "chapter-21",
+      "kind": "chapter",
+      "path": "chapters/21-universal-hasse-multiplicity-and-odd-fq-stepanov-curves.md"
+    },
+    {
+      "id": "chapter-22",
+      "kind": "chapter",
+      "path": "chapters/22-sernau-stepanov-count-and-gauss-filtration-defect.md"
+    },
+    {
+      "id": "chapter-23",
+      "kind": "chapter",
+      "path": "chapters/23-sernau-dirichlet-grh-spine-and-ablation-gates.md"
+    },
+    {
+      "id": "chapter-24",
+      "kind": "chapter",
+      "path": "chapters/24-weierstrass-kummer-parallelogram-and-sharp-hasse-bound.md"
+    },
+    {
+      "id": "chapter-25",
+      "kind": "chapter",
+      "path": "chapters/25-deligne-sign-only-frobenius-weil-bound.md"
+    },
+    {
+      "id": "chapter-26",
+      "kind": "chapter",
+      "path": "chapters/26-deseamed-dirichlet-grh-spine-and-inhabited-bridge.md"
+    },
+    {
+      "id": "appendix-evidence",
+      "kind": "appendix",
+      "path": "appendices/a-evidence.md"
+    },
+    {
+      "id": "appendix-b",
+      "kind": "appendix",
+      "path": "appendices/b-prime-stalk-comparison.md"
+    },
+    {
+      "id": "appendix-c",
+      "kind": "appendix",
+      "path": "appendices/c-stepanov-weil-alpoge-rh-spine.md"
+    },
+    {
+      "id": "bibliography",
+      "kind": "backmatter",
+      "path": "references/bibliography.md"
+    },
+    {
+      "id": "book-license",
+      "kind": "backmatter",
+      "path": "LICENSE.md"
+    }
+  ]
+}

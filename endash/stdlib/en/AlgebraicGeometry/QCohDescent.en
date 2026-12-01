@@ -1,0 +1,1167 @@
+/-
+  Phase A2 (Volume II Chapter 1 Core): Functor-of-Points vs. Zariski-Sieve Schemes,
+  `QCoh(Spec A) ≃ Mod_A`, Base Change `f^* ⊣ f_*`, & Affine Chart Descent
+  (`stdlib/en/AlgebraicGeometry/QCohDescent.en`, `0` Axioms, `0 LOC` TCB Delta).
+
+  Synthesizes:
+    1. Affine Schemes as Covariant Functors-of-Points `Spec(A)(R) = Hom_{CAlg}(A, R)` &
+       Full Universe-1 Yoneda Anti-Equivalence `Hom_{Sch}(Spec B, Spec A) ≃ Hom_{CAlg}(A, B)`
+       (`@[ega "I.1.7.3"]`, `@[stacks "01I7"]`, `@[mathlib "AlgebraicGeometry.Scheme"]`).
+    2. Standard Principal Zariski Opens `D(f)(R) = { φ : A -> R | φ(f) ∈ R^× }` bridged
+       judgmentally (`rfl`) to `Geometry.IsUnitElem` & `Geometry.zariskiPrincipalSieve`
+       (`D_U(f) : Sheaf.Sieve`), proving propositional subfunctor monomorphism (`D_f : Spec A -> Ω_Prop`),
+       `D(1) ≃ Spec A`, `D(f * g) ≃ D(f) ×_{Spec A} D(g)`, and representability by universal
+       ring localizations `Spec(A_f) ≃ D(f)` (`@[ega "I.1.2.6"]`, `@[stacks "01HR"]`, `@[stacks "00CM"]`).
+    3. Affine Quasi-Coherent Sheaves `QCoh(Spec A) ≃ Mod_A` (both Hom equivalence & global
+       sections `Γ(Spec A, M~) ≃ M`) and Scheme Morphism Base-Change Adjunction `f^* ⊣ f_*`
+       (`Hom_{O_{Spec B}}(f^* M, N) ≃ Hom_{O_{Spec A}}(M, f_* N)`) plus pushforward
+       functoriality `(f ∘ g)_* = f_* ∘ g_*` (`@[ega "I.1.4.1"]`, `@[ega "0.4.3"]`, `@[stacks "01I9"]`).
+    4. Chart-Glued Projective Line `P^1(R)`, Glued `QCoh(P^1_R)` Over Affine Overlaps,
+       Global Sections `R`-Module `Γ(P^1_R, M)`, and `Γ(P^1_R, O_{P^1}) ≃ R` (`@[ega "II.2.5"]`,
+       `@[stacks "01X0"]`, `@[stacks "0238"]`).
+    5. Mandatory Soundness & Negative Controls (`NC-18a` Part 2):
+       - `zariskiOpen_zero_empty` & `zariskiOpen_zero_equiv_empty`: `D(0)(R) ≃ Empty` on any
+         non-trivial ring (`0 ≠ 1`, instantiated on `F_2` via `f2_isNonTrivial`);
+       - `f2_zero_not_unit`: `0 ∉ F_2^×`, refuting localization factoring of `0` into `F_2`;
+       - `twistedSwapQCoh_fails_three_chart_cocycle`: `GL_2(F_2)` coordinate-swap automorphism
+         `(a, b) ↦ (b, a)` is a genuine `F_2`-linear module isomorphism yet violates triple-overlap
+         `QCoh` cocycle coherence `θ_{12} ∘ θ_{01} = θ_{02}`!
+-/
+
+import Algebra.Geometry
+import HigherAlgebra.CotangentDeformation
+
+namespace AlgebraicGeometry
+
+open HigherAlgebra
+
+-- ============================================================================
+-- 0. Function-Set Helper (`0` Axioms)
+-- ============================================================================
+
+theorem ag_arrow_isSet
+    (A B : Type)
+    (hSetB : IsSetGrpd B) :
+    IsSetGrpd (A -> B) :=
+  fun f g p q =>
+    let e := Spectra.__funextEquiv A B f g
+    alg_equiv_to_inj
+      (f = g)
+      (forall (a : A), f a = g a)
+      e
+      p
+      q
+      (alg_pi_isProp A (fun (a : A) => f a = g a) (fun (a : A) => hSetB (f a) (g a)) (e.fst p) (e.fst q))
+
+-- ============================================================================
+-- 1. Set-Level Commutative Rings `SetCommRing1`, Affine Functor-of-Points
+--    `Spec(A)(R) = Hom_{CAlg}(A, R)`, & Yoneda Representability (`@[ega "I.1.7.3"]`)
+-- ============================================================================
+
+/-- Set-level commutative ring `(R : CommRing1, hSet : IsSetGrpd |R|)`. -/
+@[ega "I.1.1", stacks "01I7", mathlib "AlgebraicGeometry.Scheme", vol2 "chapter-1", tag "EN_AG_A2_01" "Set-Level Commutative Rings and Affine Functor-of-Points Spec(A)(R)"]
+def SetCommRing1 : Type 1 :=
+  Sigma (R : CommRing1), IsSetGrpd (crCar R)
+
+def scrRing (A : SetCommRing1) : CommRing1 := A.fst
+def scrCar (A : SetCommRing1) : Type := crCar A.fst
+def scrSet (A : SetCommRing1) : IsSetGrpd (scrCar A) := A.snd
+
+def F2SetCommRing1 : SetCommRing1 :=
+  (F2CommRing1, Geometry.bool_is_set)
+
+/-- **Affine Scheme Functor-of-Points (`SpecPts A R := Hom_{CAlg}(A, R)`)**:
+    An `R`-valued point of `Spec(A)` is a commutative ring homomorphism `A -> R`. -/
+@[ega "I.1.7.3", stacks "01I7", mathlib "AlgebraicGeometry.Spec", vol2 "chapter-1"]
+def SpecPts (A R : SetCommRing1) : Type :=
+  CommRingHom1 (scrRing A) (scrRing R)
+
+/-- Covariant functoriality `Spec(A)(α) : Spec(A)(R) -> Spec(A)(S)` along `α : R -> S`. -/
+def specPtsMap
+    (A R S : SetCommRing1)
+    (alpha : CommRingHom1 (scrRing R) (scrRing S))
+    (x : SpecPts A R) :
+    SpecPts A S :=
+  compCommRingHom1 (scrRing A) (scrRing R) (scrRing S) alpha x
+
+theorem specPtsMap_id (A R : SetCommRing1) (x : SpecPts A R) :
+    specPtsMap A R R (idCommRingHom1 (scrRing R)) x = x :=
+  commRingHom1_ext (scrRing A) (scrRing R) (scrSet R)
+    (specPtsMap A R R (idCommRingHom1 (scrRing R)) x)
+    x
+    (fun (_ : scrCar A) => rfl)
+
+theorem specPtsMap_comp
+    (A R S T : SetCommRing1)
+    (beta : CommRingHom1 (scrRing S) (scrRing T))
+    (alpha : CommRingHom1 (scrRing R) (scrRing S))
+    (x : SpecPts A R) :
+    specPtsMap A R T (compCommRingHom1 (scrRing R) (scrRing S) (scrRing T) beta alpha) x =
+      specPtsMap A S T beta (specPtsMap A R S alpha x) :=
+  commRingHom1_ext (scrRing A) (scrRing T) (scrSet T)
+    (specPtsMap A R T (compCommRingHom1 (scrRing R) (scrRing S) (scrRing T) beta alpha) x)
+    (specPtsMap A S T beta (specPtsMap A R S alpha x))
+    (fun (_ : scrCar A) => rfl)
+
+theorem specPts_isSet (A R : SetCommRing1) : IsSetGrpd (SpecPts A R) :=
+  CategoryTheory.subtype_isSet
+    (scrCar A -> scrCar R)
+    (ag_arrow_isSet (scrCar A) (scrCar R) (scrSet R))
+    (fun (fn : scrCar A -> scrCar R) =>
+      Prod
+        (fn (crOne (scrRing A)) = crOne (scrRing R))
+        (Prod
+          (forall (x y : scrCar A), fn (crAdd (scrRing A) x y) = crAdd (scrRing R) (fn x) (fn y))
+          (forall (x y : scrCar A), fn (crMul (scrRing A) x y) = crMul (scrRing R) (fn x) (fn y))))
+    (fun (fn : scrCar A -> scrCar R) =>
+      CategoryTheory.prod_isProp
+        (fn (crOne (scrRing A)) = crOne (scrRing R))
+        (Prod
+          (forall (x y : scrCar A), fn (crAdd (scrRing A) x y) = crAdd (scrRing R) (fn x) (fn y))
+          (forall (x y : scrCar A), fn (crMul (scrRing A) x y) = crMul (scrRing R) (fn x) (fn y)))
+        (scrSet R (fn (crOne (scrRing A))) (crOne (scrRing R)))
+        (CategoryTheory.prod_isProp
+          (forall (x y : scrCar A), fn (crAdd (scrRing A) x y) = crAdd (scrRing R) (fn x) (fn y))
+          (forall (x y : scrCar A), fn (crMul (scrRing A) x y) = crMul (scrRing R) (fn x) (fn y))
+          (alg_pi_isProp (scrCar A)
+            (fun (x : scrCar A) => forall (y : scrCar A), fn (crAdd (scrRing A) x y) = crAdd (scrRing R) (fn x) (fn y))
+            (fun (x : scrCar A) =>
+              alg_pi_isProp (scrCar A)
+                (fun (y : scrCar A) => fn (crAdd (scrRing A) x y) = crAdd (scrRing R) (fn x) (fn y))
+                (fun (y : scrCar A) => scrSet R (fn (crAdd (scrRing A) x y)) (crAdd (scrRing R) (fn x) (fn y)))))
+          (alg_pi_isProp (scrCar A)
+            (fun (x : scrCar A) => forall (y : scrCar A), fn (crMul (scrRing A) x y) = crMul (scrRing R) (fn x) (fn y))
+            (fun (x : scrCar A) =>
+              alg_pi_isProp (scrCar A)
+                (fun (y : scrCar A) => fn (crMul (scrRing A) x y) = crMul (scrRing R) (fn x) (fn y))
+                (fun (y : scrCar A) => scrSet R (fn (crMul (scrRing A) x y)) (crMul (scrRing R) (fn x) (fn y)))))))
+
+/-- Morphism of affine functors-of-points `Hom_{Fun(U-CAlg, Set)}(Spec B, Spec A)`
+    over any small Grothendieck test-ring family `ringAt : U -> SetCommRing1`
+    (Demazure–Gabriel *Groupes Algébriques* I.1, avoiding large-category size bumps!). -/
+def SpecFunctorHom
+    (U : Type)
+    (ringAt : U -> SetCommRing1)
+    (B A : SetCommRing1) :
+    Type :=
+  Sigma (eta : forall (u : U), SpecPts B (ringAt u) -> SpecPts A (ringAt u)),
+    forall (u v : U)
+           (alpha : CommRingHom1 (scrRing (ringAt u)) (scrRing (ringAt v)))
+           (x : SpecPts B (ringAt u)),
+      eta v (specPtsMap B (ringAt u) (ringAt v) alpha x) =
+        specPtsMap A (ringAt u) (ringAt v) alpha (eta u x)
+
+theorem specFunctorHom_ext
+    (U : Type)
+    (ringAt : U -> SetCommRing1)
+    (B A : SetCommRing1)
+    (f g : SpecFunctorHom U ringAt B A)
+    (hEq : forall (u : U) (x : SpecPts B (ringAt u)), f.fst u x = g.fst u x) :
+    f = g := by
+  apply alg_sigma_prop_ext
+  · intro eta p1 p2
+    ext u v alpha x
+    exact
+      specPts_isSet A (ringAt v)
+        (eta v (specPtsMap B (ringAt u) (ringAt v) alpha x))
+        (specPtsMap A (ringAt u) (ringAt v) alpha (eta u x))
+        (p1 u v alpha x)
+        (p2 u v alpha x)
+  · ext u x
+    exact hEq u x
+
+/-- Contravariant scheme morphism `Spec(φ) : Spec B -> Spec A` induced by `φ : A -> B`. -/
+def specMorOfRingHom
+    (U : Type)
+    (ringAt : U -> SetCommRing1)
+    (A B : SetCommRing1)
+    (phi : CommRingHom1 (scrRing A) (scrRing B)) :
+    SpecFunctorHom U ringAt B A :=
+  (fun (u : U) (x : SpecPts B (ringAt u)) =>
+    compCommRingHom1 (scrRing A) (scrRing B) (scrRing (ringAt u)) x phi,
+   fun (u v : U)
+       (alpha : CommRingHom1 (scrRing (ringAt u)) (scrRing (ringAt v)))
+       (x : SpecPts B (ringAt u)) =>
+    commRingHom1_ext (scrRing A) (scrRing (ringAt v)) (scrSet (ringAt v))
+      (compCommRingHom1 (scrRing A) (scrRing B) (scrRing (ringAt v))
+        (specPtsMap B (ringAt u) (ringAt v) alpha x) phi)
+      (specPtsMap A (ringAt u) (ringAt v) alpha
+        (compCommRingHom1 (scrRing A) (scrRing B) (scrRing (ringAt u)) x phi))
+      (fun (_ : scrCar A) => rfl))
+
+/-- **Affine Scheme Yoneda Anti-Equivalence (`affine_spec_yoneda_equiv`, `@[ega "I.1.7.3"]`, `0` axioms!)**:
+    Over any small test-ring family `ringAt : U -> SetCommRing1` and indices `uA, uB : U`
+    (`A = ringAt uA`, `B = ringAt uB`),
+    `Hom_{Sch}(Spec B, Spec A) ≃ Hom_{CAlg}(A, B)` via `η ↦ η_{uB}(id_B)` and `φ ↦ Spec(φ)`! -/
+@[ega "I.1.7.3", stacks "01I7", mathlib "AlgebraicGeometry.Spec", vol0 "chapter-18", vol2 "chapter-1", tag "EN_AG_A2_02" "Affine Scheme Yoneda Anti-Equivalence Hom(Spec B, Spec A) ≃ Hom(A, B)"]
+def affine_spec_yoneda_equiv
+    (U : Type)
+    (ringAt : U -> SetCommRing1)
+    (uA uB : U) :
+    SpecFunctorHom U ringAt (ringAt uB) (ringAt uA) ≃
+      CommRingHom1 (scrRing (ringAt uA)) (scrRing (ringAt uB)) :=
+  let A := ringAt uA
+  let B := ringAt uB
+  let toHom : SpecFunctorHom U ringAt B A -> CommRingHom1 (scrRing A) (scrRing B) :=
+    fun eta => eta.fst uB (idCommRingHom1 (scrRing B))
+  let fromHom : CommRingHom1 (scrRing A) (scrRing B) -> SpecFunctorHom U ringAt B A :=
+    specMorOfRingHom U ringAt A B
+  (toHom,
+    (fromHom,
+      (fun (eta : SpecFunctorHom U ringAt B A) =>
+        specFunctorHom_ext U ringAt B A
+          (fromHom (toHom eta))
+          eta
+          (fun (u : U) (x : SpecPts B (ringAt u)) =>
+            calc
+              compCommRingHom1 (scrRing A) (scrRing B) (scrRing (ringAt u)) x
+                  (eta.fst uB (idCommRingHom1 (scrRing B)))
+                = specPtsMap A B (ringAt u) x (eta.fst uB (idCommRingHom1 (scrRing B))) := rfl
+              _ = eta.fst u (specPtsMap B B (ringAt u) x (idCommRingHom1 (scrRing B))) :=
+                  Eq.symm (eta.snd uB u x (idCommRingHom1 (scrRing B)))
+              _ = eta.fst u x :=
+                  congrArg (eta.fst u)
+                    (commRingHom1_ext (scrRing B) (scrRing (ringAt u)) (scrSet (ringAt u))
+                      (specPtsMap B B (ringAt u) x (idCommRingHom1 (scrRing B)))
+                      x
+                      (fun (_ : scrCar B) => rfl))),
+       fun (phi : CommRingHom1 (scrRing A) (scrRing B)) =>
+        commRingHom1_ext (scrRing A) (scrRing B) (scrSet B)
+          (toHom (fromHom phi))
+          phi
+          (fun (_ : scrCar A) => rfl))))
+
+-- ============================================================================
+-- 2. Standard Zariski Opens `D(f)` <-> `Geometry.zariskiPrincipalSieve` Bridge
+--    (`@[ega "I.1.2.6"]`, `@[stacks "01HR"]`, `@[stacks "00CM"]`)
+-- ============================================================================
+
+/-- Canonical adapter from `SetCommRing1` into `Algebra.Geometry`'s `Geometry.CommRing1`. -/
+def setCommRingToGeo (A : SetCommRing1) : Geometry.CommRing1 :=
+  let R := scrRing A
+  let rng := crRing R
+  (scrCar A,
+    ((crZero R, (crOne R, (crAdd R, (crMul R, crNeg R)))),
+      (scrSet A,
+        (AssocRing1.mulAssoc rng,
+          (CommRing1.mulComm R,
+            (AssocRing1.oneMul rng,
+              (AssocRing1.addAssoc rng,
+                (AssocRing1.zeroAdd rng,
+                  (AssocRing1.addLeftNeg rng,
+                    AssocRing1.leftDistrib rng)))))))))
+
+def commRingHomToGeo
+    (A B : SetCommRing1)
+    (f : CommRingHom1 (scrRing A) (scrRing B)) :
+    Geometry.RingHom1 (setCommRingToGeo A) (setCommRingToGeo B) :=
+  (f.fst, (f.snd.fst, (f.snd.snd.snd, f.snd.snd.fst)))
+
+/-- Multiplicative unit predicate `CrIsUnit R r := Σ g, r * g = 1_R`
+    (definitionally equal to `Geometry.IsUnitElem (setCommRingToGeo A) r`!). -/
+def CrIsUnit (R : CommRing1) (r : crCar R) : Type :=
+  Sigma (inv : crCar R), crMul R r inv = crOne R
+
+theorem crIsUnit_defeq_geo (A : SetCommRing1) (f : scrCar A) :
+    CrIsUnit (scrRing A) f = Geometry.IsUnitElem (setCommRingToGeo A) f :=
+  rfl
+
+theorem crIsUnit_isProp (A : SetCommRing1) (f : scrCar A) :
+    IsProp (CrIsUnit (scrRing A) f) :=
+  Geometry.is_unit_elem_is_prop (setCommRingToGeo A) f
+
+theorem commRingHom_preserves_crUnit
+    (A B : SetCommRing1)
+    (hom : CommRingHom1 (scrRing A) (scrRing B))
+    (f : scrCar A)
+    (u : CrIsUnit (scrRing A) f) :
+    CrIsUnit (scrRing B) (hom.fst f) :=
+  Geometry.ring_hom_preserves_unit
+    (setCommRingToGeo A)
+    (setCommRingToGeo B)
+    (commRingHomToGeo A B hom)
+    f
+    u
+
+/-- **Principal Zariski Open Subfunctor (`ZariskiOpenPts A R f := { φ : A -> R | φ(f) ∈ R^× }`)**! -/
+@[ega "I.1.2.6", stacks "01HR", mathlib "AlgebraicGeometry.PrimeSpectrum.Basic", vol0 "chapter-31", vol2 "chapter-1", tag "EN_AG_A2_03" "Standard Zariski Open Subfunctor D(f) and Principal Sieve Classifier Bridge"]
+def ZariskiOpenPts (A R : SetCommRing1) (f : scrCar A) : Type :=
+  Sigma (x : SpecPts A R), CrIsUnit (scrRing R) (x.fst f)
+
+def zariskiOpenMap
+    (A R S : SetCommRing1)
+    (f : scrCar A)
+    (alpha : CommRingHom1 (scrRing R) (scrRing S))
+    (pt : ZariskiOpenPts A R f) :
+    ZariskiOpenPts A S f :=
+  (specPtsMap A R S alpha pt.fst,
+   commRingHom_preserves_crUnit R S alpha (pt.fst.fst f) pt.snd)
+
+/-- **Zariski Open Monomorphism / Propositional Classifier (`zariskiOpen_ext`, `0` axioms!)**:
+    Two `R`-points of `D(f)` are equal iff their underlying `Spec(A)(R)` points are equal,
+    realizing `D(f) ↪ Spec(A)` as a propositional sieve classifier `Spec(A) -> Ω_Prop`! -/
+theorem zariskiOpen_ext
+    (A R : SetCommRing1)
+    (f : scrCar A)
+    (p1 p2 : ZariskiOpenPts A R f)
+    (hBase : p1.fst = p2.fst) :
+    p1 = p2 :=
+  alg_sigma_prop_ext
+    (SpecPts A R)
+    (fun (x : SpecPts A R) => CrIsUnit (scrRing R) (x.fst f))
+    (fun (x : SpecPts A R) => crIsUnit_isProp R (x.fst f))
+    p1
+    p2
+    hBase
+
+/-- **`D(1_A) ≃ Spec(A)` (`zariskiOpen_one_equiv_spec`, `0` axioms!)**! -/
+@[ega "I.1.2.6", stacks "01HR", vol2 "chapter-1"]
+def zariskiOpen_one_equiv_spec (A R : SetCommRing1) :
+    ZariskiOpenPts A R (crOne (scrRing A)) ≃ SpecPts A R :=
+  let oneUnit : forall (x : SpecPts A R), CrIsUnit (scrRing R) (x.fst (crOne (scrRing A))) :=
+    fun x =>
+      (crOne (scrRing R),
+        calc
+          crMul (scrRing R) (x.fst (crOne (scrRing A))) (crOne (scrRing R))
+            = x.fst (crOne (scrRing A)) :=
+              AssocRing1.mulOne (crRing (scrRing R)) (x.fst (crOne (scrRing A)))
+          _ = crOne (scrRing R) := x.snd.fst)
+  (fun pt => pt.fst,
+    (fun x => (x, oneUnit x),
+      (fun pt => zariskiOpen_ext A R (crOne (scrRing A)) (pt.fst, oneUnit pt.fst) pt rfl,
+       fun (_ : SpecPts A R) => rfl)))
+
+def crIsUnit_mul_equiv (R : SetCommRing1) (r s : scrCar R) :
+    CrIsUnit (scrRing R) (crMul (scrRing R) r s) ≃
+      Prod (CrIsUnit (scrRing R) r) (CrIsUnit (scrRing R) s) :=
+  let RR := scrRing R
+  let rng := crRing RR
+  let fwd : CrIsUnit RR (crMul RR r s) -> Prod (CrIsUnit RR r) (CrIsUnit RR s) :=
+    fun u =>
+      ((crMul RR s u.fst,
+        calc
+          crMul RR r (crMul RR s u.fst)
+            = crMul RR (crMul RR r s) u.fst := Eq.symm (AssocRing1.mulAssoc rng r s u.fst)
+          _ = crOne RR := u.snd),
+       (crMul RR r u.fst,
+        calc
+          crMul RR s (crMul RR r u.fst)
+            = crMul RR (crMul RR s r) u.fst := Eq.symm (AssocRing1.mulAssoc rng s r u.fst)
+          _ = crMul RR (crMul RR r s) u.fst :=
+              congrArg (fun (z : scrCar R) => crMul RR z u.fst) (CommRing1.mulComm RR s r)
+          _ = crOne RR := u.snd))
+  let bwd : Prod (CrIsUnit RR r) (CrIsUnit RR s) -> CrIsUnit RR (crMul RR r s) :=
+    fun pq =>
+      (crMul RR pq.snd.fst pq.fst.fst,
+        calc
+          crMul RR (crMul RR r s) (crMul RR pq.snd.fst pq.fst.fst)
+            = crMul RR r (crMul RR s (crMul RR pq.snd.fst pq.fst.fst)) :=
+              AssocRing1.mulAssoc rng r s (crMul RR pq.snd.fst pq.fst.fst)
+          _ = crMul RR r (crMul RR (crMul RR s pq.snd.fst) pq.fst.fst) :=
+              congrArg (crMul RR r) (Eq.symm (AssocRing1.mulAssoc rng s pq.snd.fst pq.fst.fst))
+          _ = crMul RR r (crMul RR (crOne RR) pq.fst.fst) :=
+              congrArg (fun (z : scrCar R) => crMul RR r (crMul RR z pq.fst.fst)) pq.snd.snd
+          _ = crMul RR r pq.fst.fst :=
+              congrArg (crMul RR r) (AssocRing1.oneMul rng pq.fst.fst)
+          _ = crOne RR := pq.fst.snd)
+  (fwd,
+    (bwd,
+      (fun u => crIsUnit_isProp R (crMul RR r s) (bwd (fwd u)) u,
+       fun pq =>
+        CategoryTheory.prod_isProp
+          (CrIsUnit RR r)
+          (CrIsUnit RR s)
+          (crIsUnit_isProp R r)
+          (crIsUnit_isProp R s)
+          (fwd (bwd pq))
+          pq)))
+
+/-- **`D(f * g)(R) ≃ { x : Spec(A)(R) | x(f) ∈ R^× × x(g) ∈ R^× }` (`zariskiOpen_mul_inter_equiv`, `0` axioms!)**! -/
+@[ega "I.1.2.6", stacks "01HR", vol2 "chapter-1"]
+def zariskiOpen_mul_inter_equiv (A R : SetCommRing1) (f g : scrCar A) :
+    ZariskiOpenPts A R (crMul (scrRing A) f g) ≃
+      Sigma (x : SpecPts A R),
+        Prod (CrIsUnit (scrRing R) (x.fst f)) (CrIsUnit (scrRing R) (x.fst g)) :=
+  let RR := scrRing R
+  let toInter :
+      ZariskiOpenPts A R (crMul (scrRing A) f g) ->
+        Sigma (x : SpecPts A R), Prod (CrIsUnit RR (x.fst f)) (CrIsUnit RR (x.fst g)) :=
+    fun pt =>
+      let uProd : CrIsUnit RR (crMul RR (pt.fst.fst f) (pt.fst.fst g)) :=
+        Eq.ndrec
+          (scrCar R)
+          (pt.fst.fst (crMul (scrRing A) f g))
+          (fun (z : scrCar R) => CrIsUnit RR z)
+          pt.snd
+          (crMul RR (pt.fst.fst f) (pt.fst.fst g))
+          (pt.fst.snd.snd.snd f g)
+      (pt.fst, (crIsUnit_mul_equiv R (pt.fst.fst f) (pt.fst.fst g)).fst uProd)
+  let fromInter :
+      (Sigma (x : SpecPts A R), Prod (CrIsUnit RR (x.fst f)) (CrIsUnit RR (x.fst g))) ->
+        ZariskiOpenPts A R (crMul (scrRing A) f g) :=
+    fun w =>
+      let uProd : CrIsUnit RR (crMul RR (w.fst.fst f) (w.fst.fst g)) :=
+        (crIsUnit_mul_equiv R (w.fst.fst f) (w.fst.fst g)).snd.fst w.snd
+      (w.fst,
+        Eq.ndrec
+          (scrCar R)
+          (crMul RR (w.fst.fst f) (w.fst.fst g))
+          (fun (z : scrCar R) => CrIsUnit RR z)
+          uProd
+          (w.fst.fst (crMul (scrRing A) f g))
+          (Eq.symm (w.fst.snd.snd.snd f g)))
+  (toInter,
+    (fromInter,
+      (fun pt => zariskiOpen_ext A R (crMul (scrRing A) f g) (fromInter (toInter pt)) pt rfl,
+       fun w =>
+        alg_sigma_prop_ext
+          (SpecPts A R)
+          (fun (x : SpecPts A R) => Prod (CrIsUnit RR (x.fst f)) (CrIsUnit RR (x.fst g)))
+          (fun (x : SpecPts A R) =>
+            CategoryTheory.prod_isProp
+              (CrIsUnit RR (x.fst f))
+              (CrIsUnit RR (x.fst g))
+              (crIsUnit_isProp R (x.fst f))
+              (crIsUnit_isProp R (x.fst g)))
+          (toInter (fromInter w))
+          w
+          rfl)))
+
+/-- **Bridge to `Geometry.zariskiPrincipalSieve` (`affinePrincipalZariskiSieve`, `0` axioms!)**! -/
+@[ega "I.1.2", stacks "01HR", vol0 "chapter-31", vol2 "chapter-1"]
+def affinePrincipalZariskiSieve (A : SetCommRing1) (f : scrCar A) :
+    Sheaf.Sieve (Path Unit) () :=
+  Geometry.zariskiPrincipalSieve
+    (Path Unit)
+    (fun (_ : Unit) => setCommRingToGeo A,
+      (fun (_ _ : Unit) (_ : Obj (Hom (Path Unit) () ())) =>
+        commRingHomToGeo A A (idCommRingHom1 (scrRing A)),
+       fun (_ _ _ : Unit) (_ _ : Obj (Hom (Path Unit) () ())) (_ : scrCar A) => rfl))
+    ()
+    f
+
+theorem affinePrincipalZariskiSieve_eval_defeq (A : SetCommRing1) (f : scrCar A) :
+    (affinePrincipalZariskiSieve A f).fst () rfl = CrIsUnit (scrRing A) f :=
+  rfl
+
+/-- **Universal Localization Datum at Test Ring `R` (`UniversalLocalization1 A f Af locHom R`, `@[stacks "00CM"]`)**! -/
+structure UniversalLocalization1
+    (A : SetCommRing1)
+    (f : scrCar A)
+    (Af : SetCommRing1)
+    (locHom : CommRingHom1 (scrRing A) (scrRing Af))
+    (R : SetCommRing1) where
+  unitWitness : CrIsUnit (scrRing Af) (locHom.fst f)
+  liftHom : ZariskiOpenPts A R f -> SpecPts Af R
+  liftComp :
+    forall (pt : ZariskiOpenPts A R f),
+      compCommRingHom1 (scrRing A) (scrRing Af) (scrRing R) (liftHom pt) locHom = pt.fst
+  liftUnique :
+    forall (psi : SpecPts Af R),
+      liftHom
+        (compCommRingHom1 (scrRing A) (scrRing Af) (scrRing R) psi locHom,
+         commRingHom_preserves_crUnit Af R psi (locHom.fst f) unitWitness) = psi
+
+/-- **`Spec(A_f)(R) ≃ D(f)(R)` (`zariskiOpen_representable_by_localization`, `@[ega "I.1.2.6"]`, `0` axioms!)**! -/
+@[ega "I.1.2.6", stacks "00CM", stacks "01HR", vol2 "chapter-1", tag "EN_AG_A2_04" "Principal Zariski Open Representability Spec(A_f)(R) ≃ D(f)(R)"]
+def zariskiOpen_representable_by_localization
+    (A : SetCommRing1)
+    (f : scrCar A)
+    (Af : SetCommRing1)
+    (locHom : CommRingHom1 (scrRing A) (scrRing Af))
+    (R : SetCommRing1)
+    (loc : UniversalLocalization1 A f Af locHom R) :
+    SpecPts Af R ≃ ZariskiOpenPts A R f :=
+  let uAf := @UniversalLocalization1.unitWitness A f Af locHom R loc
+  let liftFn := @UniversalLocalization1.liftHom A f Af locHom R loc
+  let toOpen : SpecPts Af R -> ZariskiOpenPts A R f :=
+    fun psi =>
+      (compCommRingHom1 (scrRing A) (scrRing Af) (scrRing R) psi locHom,
+       commRingHom_preserves_crUnit Af R psi (locHom.fst f) uAf)
+  (toOpen,
+    (liftFn,
+      (@UniversalLocalization1.liftUnique A f Af locHom R loc,
+       fun (pt : ZariskiOpenPts A R f) =>
+        zariskiOpen_ext A R f
+          (toOpen (liftFn pt))
+          pt
+          (@UniversalLocalization1.liftComp A f Af locHom R loc pt))))
+
+-- ============================================================================
+-- 3. `QCoh(Spec A) ≃ Mod_A` & Scheme Morphism Base Change `f^* ⊣ f_*`
+--    (`@[ega "I.1.4.1"]`, `@[ega "0.4.3"]`, `@[stacks "01I9"]`, `@[stacks "00CV"]`)
+-- ============================================================================
+
+theorem rmodHom1_ext
+    (R : CommRing1)
+    (M N : RMod1 R)
+    (hSetN : IsSetGrpd (rmCar1 R N))
+    (f g : RModHom1 R M N)
+    (hEq : forall (m : rmCar1 R M), f.fst m = g.fst m) :
+    f = g := by
+  apply alg_sigma_prop_ext
+  · intro fn p1 p2
+    apply alg_prod_eq
+    · exact hSetN (fn (rmZero1 R M)) (rmZero1 R N) p1.fst p2.fst
+    · apply alg_prod_eq
+      · ext x y
+        exact hSetN (fn (rmAdd1 R M x y)) (rmAdd1 R N (fn x) (fn y)) (p1.snd.fst x y) (p2.snd.fst x y)
+      · ext r x
+        exact hSetN (fn (rmSmul1 R M r x)) (rmSmul1 R N r (fn x)) (p1.snd.snd r x) (p2.snd.snd r x)
+  · ext m
+    exact hEq m
+
+def compRModHom1
+    (R : CommRing1)
+    (L M N : RMod1 R)
+    (g : RModHom1 R M N)
+    (f : RModHom1 R L M) :
+    RModHom1 R L N :=
+  (fun (x : rmCar1 R L) => g.fst (f.fst x),
+    (calc
+      g.fst (f.fst (rmZero1 R L)) = g.fst (rmZero1 R M) := congrArg g.fst f.snd.fst
+      _ = rmZero1 R N := g.snd.fst,
+     (fun (x y : rmCar1 R L) =>
+        calc
+          g.fst (f.fst (rmAdd1 R L x y))
+            = g.fst (rmAdd1 R M (f.fst x) (f.fst y)) := congrArg g.fst (f.snd.snd.fst x y)
+          _ = rmAdd1 R N (g.fst (f.fst x)) (g.fst (f.fst y)) := g.snd.snd.fst (f.fst x) (f.fst y),
+      fun (r : crCar R) (x : rmCar1 R L) =>
+        calc
+          g.fst (f.fst (rmSmul1 R L r x))
+            = g.fst (rmSmul1 R M r (f.fst x)) := congrArg g.fst (f.snd.snd.snd r x)
+          _ = rmSmul1 R N r (g.fst (f.fst x)) := g.snd.snd.snd r (f.fst x))))
+
+/-- Pushforward `f_* N := restrictRModAlong1 A B φ N` along `f = Spec(φ) : Spec B -> Spec A`. -/
+def qcohPushforwardMod
+    (A B : CommRing1)
+    (phi : CommRingHom1 A B)
+    (N : RMod1 B) :
+    RMod1 A :=
+  restrictRModAlong1 A B phi N
+
+/-- Contravariant/covariant pushforward functoriality `(f ∘ g)_* P = f_* (g_* P)`! -/
+theorem qcohPushforward_comp_car_defeq
+    (A B C : CommRing1)
+    (phi : CommRingHom1 A B)
+    (psi : CommRingHom1 B C)
+    (P : RMod1 C) :
+    rmCar1 A (qcohPushforwardMod A C (compCommRingHom1 A B C psi phi) P) =
+      rmCar1 A (qcohPushforwardMod A B phi (qcohPushforwardMod B C psi P)) :=
+  rfl
+
+/-- `O_{Spec B}`-linear morphisms out of the pullback `f^* M = B ⊗_A M` into `N : RMod1 B`:
+    `B`-linear, `A`-balanced biadditive maps `Φ : B -> M -> N`! -/
+def PullbackQCohHom
+    (A B : CommRing1)
+    (phi : CommRingHom1 A B)
+    (M : RMod1 A)
+    (N : RMod1 B) :
+    Type :=
+  Sigma (act : crCar B -> rmCar1 A M -> rmCar1 B N),
+    Prod
+      (forall (b : crCar B) (x y : rmCar1 A M),
+        act b (rmAdd1 A M x y) = rmAdd1 B N (act b x) (act b y))
+      (Prod
+        (forall (b1 b2 : crCar B) (m : rmCar1 A M),
+          act (crMul B b1 b2) m = rmSmul1 B N b1 (act b2 m))
+        (forall (b : crCar B) (a : crCar A) (m : rmCar1 A M),
+          act (crMul B b (phi.fst a)) m = act b (rmSmul1 A M a m)))
+
+theorem pullbackQCohHom_zero
+    (A B : CommRing1)
+    (phi : CommRingHom1 A B)
+    (M : RMod1 A)
+    (N : RMod1 B)
+    (Phi : PullbackQCohHom A B phi M N) :
+    Phi.fst (crOne B) (rmZero1 A M) = rmZero1 B N :=
+  let z := Phi.fst (crOne B) (rmZero1 A M)
+  let hDouble : rmAdd1 B N z z = z :=
+    calc
+      rmAdd1 B N z z
+        = Phi.fst (crOne B) (rmAdd1 A M (rmZero1 A M) (rmZero1 A M)) :=
+          Eq.symm (Phi.snd.fst (crOne B) (rmZero1 A M) (rmZero1 A M))
+      _ = z := congrArg (Phi.fst (crOne B)) (@RMod1.zeroAdd A M (rmZero1 A M))
+  calc
+    z = rmAdd1 B N (rmZero1 B N) z := Eq.symm (@RMod1.zeroAdd B N z)
+    _ = rmAdd1 B N (rmAdd1 B N (@RMod1.neg B N z) z) z :=
+        congrArg (fun (u : rmCar1 B N) => rmAdd1 B N u z) (Eq.symm (@RMod1.addLeftNeg B N z))
+    _ = rmAdd1 B N (@RMod1.neg B N z) (rmAdd1 B N z z) :=
+        @RMod1.addAssoc B N (@RMod1.neg B N z) z z
+    _ = rmAdd1 B N (@RMod1.neg B N z) z :=
+        congrArg (rmAdd1 B N (@RMod1.neg B N z)) hDouble
+    _ = rmZero1 B N := @RMod1.addLeftNeg B N z
+
+theorem pullbackQCohHom_ext
+    (A B : CommRing1)
+    (phi : CommRingHom1 A B)
+    (M : RMod1 A)
+    (N : RMod1 B)
+    (hSetN : IsSetGrpd (rmCar1 B N))
+    (u v : PullbackQCohHom A B phi M N)
+    (hEq : forall (b : crCar B) (m : rmCar1 A M), u.fst b m = v.fst b m) :
+    u = v := by
+  apply alg_sigma_prop_ext
+  · intro act p1 p2
+    apply alg_prod_eq
+    · ext b x y
+      exact hSetN (act b (rmAdd1 A M x y)) (rmAdd1 B N (act b x) (act b y)) (p1.fst b x y) (p2.fst b x y)
+    · apply alg_prod_eq
+      · ext b1 b2 m
+        exact hSetN (act (crMul B b1 b2) m) (rmSmul1 B N b1 (act b2 m)) (p1.snd.fst b1 b2 m) (p2.snd.fst b1 b2 m)
+      · ext b a m
+        exact hSetN (act (crMul B b (phi.fst a)) m) (act b (rmSmul1 A M a m)) (p1.snd.snd b a m) (p2.snd.snd b a m)
+  · ext b m
+    exact hEq b m
+
+/-- **Scheme Base-Change Adjunction `f^* ⊣ f_*` (`qcoh_pullback_pushforward_adj_equiv`, `@[ega "0.4.3"]`, `0` axioms!)**:
+    For any `f = Spec(φ) : Spec B -> Spec A`, `M : Mod_A`, and `N : Mod_B`,
+    `Hom_{O_{Spec B}}(f^* M, N) ≃ Hom_{O_{Spec A}}(M, f_* N)`! -/
+@[ega "0.4.3", ega "I.1.4", stacks "01I9", stacks "00CV", mathlib "AlgebraicGeometry.Modules.Sheaf", vol1 "chapter-8", vol2 "chapter-1", tag "EN_AG_A2_05" "Scheme Morphism Base-Change Adjunction f^* ⊣ f_*"]
+def qcoh_pullback_pushforward_adj_equiv
+    (A B : CommRing1)
+    (phi : CommRingHom1 A B)
+    (M : RMod1 A)
+    (N : RMod1 B)
+    (hSetN : IsSetGrpd (rmCar1 B N)) :
+    PullbackQCohHom A B phi M N ≃ RModHom1 A M (qcohPushforwardMod A B phi N) :=
+  let fStarN := qcohPushforwardMod A B phi N
+  let toPush : PullbackQCohHom A B phi M N -> RModHom1 A M fStarN :=
+    fun Phi =>
+      (fun (m : rmCar1 A M) => Phi.fst (crOne B) m,
+        (pullbackQCohHom_zero A B phi M N Phi,
+         (Phi.snd.fst (crOne B),
+          fun (a : crCar A) (m : rmCar1 A M) =>
+            calc
+              Phi.fst (crOne B) (rmSmul1 A M a m)
+                = Phi.fst (crMul B (crOne B) (phi.fst a)) m :=
+                  Eq.symm (Phi.snd.snd.snd (crOne B) a m)
+              _ = Phi.fst (crMul B (phi.fst a) (crOne B)) m :=
+                  congrArg (fun (z : crCar B) => Phi.fst z m)
+                    (CommRing1.mulComm B (crOne B) (phi.fst a))
+              _ = rmSmul1 B N (phi.fst a) (Phi.fst (crOne B) m) :=
+                  Phi.snd.snd.fst (phi.fst a) (crOne B) m)))
+  let fromPush : RModHom1 A M fStarN -> PullbackQCohHom A B phi M N :=
+    fun h =>
+      (fun (b : crCar B) (m : rmCar1 A M) => rmSmul1 B N b (h.fst m),
+        (fun (b : crCar B) (x y : rmCar1 A M) =>
+          calc
+            rmSmul1 B N b (h.fst (rmAdd1 A M x y))
+              = rmSmul1 B N b (rmAdd1 B N (h.fst x) (h.fst y)) :=
+                congrArg (rmSmul1 B N b) (h.snd.snd.fst x y)
+            _ = rmAdd1 B N (rmSmul1 B N b (h.fst x)) (rmSmul1 B N b (h.fst y)) :=
+                @RMod1.smulAdd B N b (h.fst x) (h.fst y),
+         (fun (b1 b2 : crCar B) (m : rmCar1 A M) =>
+            @RMod1.mulSmul B N b1 b2 (h.fst m),
+          fun (b : crCar B) (a : crCar A) (m : rmCar1 A M) =>
+            calc
+              rmSmul1 B N (crMul B b (phi.fst a)) (h.fst m)
+                = rmSmul1 B N b (rmSmul1 B N (phi.fst a) (h.fst m)) :=
+                  @RMod1.mulSmul B N b (phi.fst a) (h.fst m)
+              _ = rmSmul1 B N b (h.fst (rmSmul1 A M a m)) :=
+                  congrArg (rmSmul1 B N b) (Eq.symm (h.snd.snd.snd a m)))))
+  (toPush,
+    (fromPush,
+      (fun (Phi : PullbackQCohHom A B phi M N) =>
+        pullbackQCohHom_ext A B phi M N hSetN
+          (fromPush (toPush Phi))
+          Phi
+          (fun (b : crCar B) (m : rmCar1 A M) =>
+            calc
+              rmSmul1 B N b (Phi.fst (crOne B) m)
+                = Phi.fst (crMul B b (crOne B)) m :=
+                  Eq.symm (Phi.snd.snd.fst b (crOne B) m)
+              _ = Phi.fst b m :=
+                  congrArg (fun (z : crCar B) => Phi.fst z m)
+                    (AssocRing1.mulOne (crRing B) b)),
+       fun (h : RModHom1 A M fStarN) =>
+        rmodHom1_ext A M fStarN hSetN
+          (toPush (fromPush h))
+          h
+          (fun (m : rmCar1 A M) => @RMod1.oneSmul B N (h.fst m)))))
+
+/-- **Affine Quasi-Coherent Equivalence (`qcoh_spec_hom_equiv_rmod_hom`, `@[ega "I.1.4.1"]`, `0` axioms!)**:
+    Specializing `f = id_{Spec A}` identifies `Hom_{QCoh(Spec A)}(M~, N~) ≃ Hom_A(M, N)`! -/
+@[ega "I.1.4.1", stacks "01I9", vol2 "chapter-1", tag "EN_AG_A2_06" "Affine Quasi-Coherent Equivalence QCoh(Spec A) ≃ Mod_A"]
+def AffineQCohHom (A : CommRing1) (M N : RMod1 A) : Type :=
+  PullbackQCohHom A A (idCommRingHom1 A) M N
+
+def qcoh_spec_hom_equiv_rmod_hom
+    (A : CommRing1)
+    (M N : RMod1 A)
+    (hSetN : IsSetGrpd (rmCar1 A N)) :
+    AffineQCohHom A M N ≃ RModHom1 A M N :=
+  let baseEqv := qcoh_pullback_pushforward_adj_equiv A A (idCommRingHom1 A) M N hSetN
+  let idPush := qcohPushforwardMod A A (idCommRingHom1 A) N
+  (fun (Phi : AffineQCohHom A M N) =>
+    let h := baseEqv.fst Phi
+    (h.fst, h.snd),
+    (fun (f : RModHom1 A M N) =>
+      baseEqv.snd.fst (f.fst, f.snd),
+      (fun (Phi : AffineQCohHom A M N) =>
+        pullbackQCohHom_ext A A (idCommRingHom1 A) M N hSetN
+          (baseEqv.snd.fst ((baseEqv.fst Phi).fst, (baseEqv.fst Phi).snd))
+          Phi
+          (fun (a : crCar A) (m : rmCar1 A M) =>
+            congrArg (fun (Psi : AffineQCohHom A M N) => Psi.fst a m) (baseEqv.snd.snd.fst Phi)),
+       fun (f : RModHom1 A M N) =>
+        rmodHom1_ext A M N hSetN
+          ((baseEqv.fst (baseEqv.snd.fst (f.fst, f.snd))).fst,
+           (baseEqv.fst (baseEqv.snd.fst (f.fst, f.snd))).snd)
+          f
+          (fun (m : rmCar1 A M) =>
+            congrArg (fun (g : RModHom1 A M idPush) => g.fst m) (baseEqv.snd.snd.snd (f.fst, f.snd))))))
+
+/-- Global sections `Γ(Spec A, M~) := Hom_A(A, M) ≃ M` (`qcoh_spec_global_sections_equiv`, `0` axioms!)! -/
+@[ega "I.1.4.1", stacks "01I9", vol2 "chapter-1"]
+def qcoh_spec_global_sections_equiv
+    (A : CommRing1)
+    (M : RMod1 A)
+    (hSetM : IsSetGrpd (rmCar1 A M)) :
+    RModHom1 A (regularRMod1 A) M ≃ rmCar1 A M :=
+  let fromElem : rmCar1 A M -> RModHom1 A (regularRMod1 A) M :=
+    fun m =>
+      (fun (a : crCar A) => rmSmul1 A M a m,
+        (@RMod1.zeroSmul A M m,
+         (fun (a b : crCar A) => @RMod1.addSmul A M a b m,
+          fun (r a : crCar A) => @RMod1.mulSmul A M r a m)))
+  (fun (f : RModHom1 A (regularRMod1 A) M) => f.fst (crOne A),
+    (fromElem,
+      (fun (f : RModHom1 A (regularRMod1 A) M) =>
+        rmodHom1_ext A (regularRMod1 A) M hSetM
+          (fromElem (f.fst (crOne A)))
+          f
+          (fun (a : crCar A) =>
+            calc
+              rmSmul1 A M a (f.fst (crOne A))
+                = f.fst (crMul A a (crOne A)) := Eq.symm (f.snd.snd.snd a (crOne A))
+              _ = f.fst a := congrArg f.fst (AssocRing1.mulOne (crRing A) a)),
+       fun (m : rmCar1 A M) => @RMod1.oneSmul A M m)))
+
+-- ============================================================================
+-- 4. Chart-Glued Projective Line `P^1(R)` & Glued `QCoh(P^1_R)` Over Overlaps
+--    (`@[ega "II.2.5"]`, `@[stacks "01X0"]`, `@[stacks "0238"]`)
+-- ============================================================================
+
+/-- Unit inversion involution `u ↦ u^{-1}` on `R^×` (`crUnitInv`). -/
+def crUnitInv (R : SetCommRing1) (u : Sigma (r : scrCar R), CrIsUnit (scrRing R) r) :
+    Sigma (r : scrCar R), CrIsUnit (scrRing R) r :=
+  (u.snd.fst,
+    (u.fst,
+      calc
+        crMul (scrRing R) u.snd.fst u.fst
+          = crMul (scrRing R) u.fst u.snd.fst := CommRing1.mulComm (scrRing R) u.snd.fst u.fst
+        _ = crOne (scrRing R) := u.snd.snd))
+
+/-- 2-Chart Gluing Pushout `U_0 ⊔_{U_{01}} U_1` (`R ⊔_{R^×} R`, gluing `u ∈ U_0` to `u^{-1} ∈ U_1`)! -/
+@[ega "I.2.3", stacks "01JA", vol2 "chapter-1", tag "EN_AG_A2_07" "Two-Chart Projective Line Gluing U_0 ⊔_{U_01} U_1 and Glued QCoh"]
+def P1TwoChartGlueSet (R : SetCommRing1) : Type :=
+  let U01 := Sigma (r : scrCar R), CrIsUnit (scrRing R) r
+  Trunc0
+    (Pushout
+      (scrCar R)
+      (scrCar R)
+      U01
+      (fun (u : U01) => u.fst)
+      (fun (u : U01) => u.snd.fst))
+
+def p1Chart0Inl (R : SetCommRing1) (t : scrCar R) : P1TwoChartGlueSet R :=
+  let U01 := Sigma (r : scrCar R), CrIsUnit (scrRing R) r
+  Trunc0.mk
+    (Pushout (scrCar R) (scrCar R) U01 (fun (u : U01) => u.fst) (fun (u : U01) => u.snd.fst))
+    (Pushout.inl (scrCar R) (scrCar R) U01 (fun (u : U01) => u.fst) (fun (u : U01) => u.snd.fst) t)
+
+def p1Chart1Inr (R : SetCommRing1) (s : scrCar R) : P1TwoChartGlueSet R :=
+  let U01 := Sigma (r : scrCar R), CrIsUnit (scrRing R) r
+  Trunc0.mk
+    (Pushout (scrCar R) (scrCar R) U01 (fun (u : U01) => u.fst) (fun (u : U01) => u.snd.fst))
+    (Pushout.inr (scrCar R) (scrCar R) U01 (fun (u : U01) => u.fst) (fun (u : U01) => u.snd.fst) s)
+
+theorem p1TwoChart_overlap_glue
+    (R : SetCommRing1)
+    (u : Sigma (r : scrCar R), CrIsUnit (scrRing R) r) :
+    p1Chart0Inl R u.fst = p1Chart1Inr R u.snd.fst :=
+  let U01 := Sigma (r : scrCar R), CrIsUnit (scrRing R) r
+  congrArg
+    (Trunc0.mk (Pushout (scrCar R) (scrCar R) U01 (fun (w : U01) => w.fst) (fun (w : U01) => w.snd.fst)))
+    (Pushout.glue (scrCar R) (scrCar R) U01 (fun (w : U01) => w.fst) (fun (w : U01) => w.snd.fst) u)
+
+/-- **Two-Chart Glued `QCoh` Datum (`TwoChartQCohDatum R`)**:
+    Two `R`-modules `(M_0, M_1)` restricted to an overlap `R`-module `M_01` via `res_0 : M_0 -> M_01`
+    and `res_1 : M_1 -> M_01`, glued by an `R`-module automorphism `θ : M_01 ≃ M_01`! -/
+structure TwoChartQCohDatum (R : CommRing1) where
+  mod0 : RMod1 R
+  mod1 : RMod1 R
+  mod01 : RMod1 R
+  res0 : RModHom1 R mod0 mod01
+  res1 : RModHom1 R mod1 mod01
+  theta : RModHom1 R mod01 mod01
+  thetaInv : RModHom1 R mod01 mod01
+  thetaLeftInv : forall (x : rmCar1 R mod01), thetaInv.fst (theta.fst x) = x
+  thetaRightInv : forall (y : rmCar1 R mod01), theta.fst (thetaInv.fst y) = y
+
+/-- Global sections `Γ(X, M) := { (s_0, s_1) ∈ M_0 × M_1 | θ(res_0(s_0)) = res_1(s_1) }`! -/
+def GluedQCohSections (R : CommRing1) (F : TwoChartQCohDatum R) : Type :=
+  let M0 := @TwoChartQCohDatum.mod0 R F
+  let M1 := @TwoChartQCohDatum.mod1 R F
+  let r0 := @TwoChartQCohDatum.res0 R F
+  let r1 := @TwoChartQCohDatum.res1 R F
+  let th := @TwoChartQCohDatum.theta R F
+  Sigma (pair : Prod (rmCar1 R M0) (rmCar1 R M1)),
+    th.fst (r0.fst pair.fst) = r1.fst pair.snd
+
+/-- Equalizer global sections carry a canonical `0`-axiom `RMod1 R` structure (`gluedQCohGlobalRMod`)! -/
+def gluedQCohGlobalRMod
+    (R : CommRing1)
+    (F : TwoChartQCohDatum R)
+    (hSet01 : IsSetGrpd (rmCar1 R (@TwoChartQCohDatum.mod01 R F))) :
+    RMod1 R :=
+  let M0 := @TwoChartQCohDatum.mod0 R F
+  let M1 := @TwoChartQCohDatum.mod1 R F
+  let M01 := @TwoChartQCohDatum.mod01 R F
+  let r0 := @TwoChartQCohDatum.res0 R F
+  let r1 := @TwoChartQCohDatum.res1 R F
+  let th := @TwoChartQCohDatum.theta R F
+  let PairTy := Prod (rmCar1 R M0) (rmCar1 R M1)
+  let EqLaw : PairTy -> Type := fun p => th.fst (r0.fst p.fst) = r1.fst p.snd
+  let secExt :
+      forall (u v : GluedQCohSections R F), u.fst = v.fst -> u = v :=
+    fun u v hFst =>
+      alg_sigma_prop_ext PairTy EqLaw
+        (fun p => hSet01 (th.fst (r0.fst p.fst)) (r1.fst p.snd))
+        u v hFst
+  let zSec : GluedQCohSections R F :=
+    ((rmZero1 R M0, rmZero1 R M1),
+      calc
+        th.fst (r0.fst (rmZero1 R M0))
+          = th.fst (rmZero1 R M01) := congrArg th.fst r0.snd.fst
+        _ = rmZero1 R M01 := th.snd.fst
+        _ = r1.fst (rmZero1 R M1) := Eq.symm r1.snd.fst)
+  let addSec : GluedQCohSections R F -> GluedQCohSections R F -> GluedQCohSections R F :=
+    fun u v =>
+      ((rmAdd1 R M0 u.fst.fst v.fst.fst, rmAdd1 R M1 u.fst.snd v.fst.snd),
+        calc
+          th.fst (r0.fst (rmAdd1 R M0 u.fst.fst v.fst.fst))
+            = th.fst (rmAdd1 R M01 (r0.fst u.fst.fst) (r0.fst v.fst.fst)) :=
+              congrArg th.fst (r0.snd.snd.fst u.fst.fst v.fst.fst)
+          _ = rmAdd1 R M01 (th.fst (r0.fst u.fst.fst)) (th.fst (r0.fst v.fst.fst)) :=
+              th.snd.snd.fst (r0.fst u.fst.fst) (r0.fst v.fst.fst)
+          _ = rmAdd1 R M01 (r1.fst u.fst.snd) (th.fst (r0.fst v.fst.fst)) :=
+              congrArg (fun z => rmAdd1 R M01 z (th.fst (r0.fst v.fst.fst))) u.snd
+          _ = rmAdd1 R M01 (r1.fst u.fst.snd) (r1.fst v.fst.snd) :=
+              congrArg (rmAdd1 R M01 (r1.fst u.fst.snd)) v.snd
+          _ = r1.fst (rmAdd1 R M1 u.fst.snd v.fst.snd) :=
+              Eq.symm (r1.snd.snd.fst u.fst.snd v.fst.snd))
+  let smulSec : crCar R -> GluedQCohSections R F -> GluedQCohSections R F :=
+    fun c u =>
+      ((rmSmul1 R M0 c u.fst.fst, rmSmul1 R M1 c u.fst.snd),
+        calc
+          th.fst (r0.fst (rmSmul1 R M0 c u.fst.fst))
+            = th.fst (rmSmul1 R M01 c (r0.fst u.fst.fst)) :=
+              congrArg th.fst (r0.snd.snd.snd c u.fst.fst)
+          _ = rmSmul1 R M01 c (th.fst (r0.fst u.fst.fst)) :=
+              th.snd.snd.snd c (r0.fst u.fst.fst)
+          _ = rmSmul1 R M01 c (r1.fst u.fst.snd) :=
+              congrArg (rmSmul1 R M01 c) u.snd
+          _ = r1.fst (rmSmul1 R M1 c u.fst.snd) :=
+              Eq.symm (r1.snd.snd.snd c u.fst.snd))
+  let negSec : GluedQCohSections R F -> GluedQCohSections R F :=
+    fun u =>
+      let neg1 := crNeg R (crOne R)
+      let sm := smulSec neg1 u
+      ((@RMod1.neg R M0 u.fst.fst, @RMod1.neg R M1 u.fst.snd),
+        let eqNeg0 : @RMod1.neg R M0 u.fst.fst = rmSmul1 R M0 neg1 u.fst.fst :=
+          let s := rmAdd1 R M0 (rmSmul1 R M0 neg1 u.fst.fst) u.fst.fst
+          let hs : s = rmZero1 R M0 :=
+            calc
+              rmAdd1 R M0 (rmSmul1 R M0 neg1 u.fst.fst) u.fst.fst
+                = rmAdd1 R M0 (rmSmul1 R M0 neg1 u.fst.fst) (rmSmul1 R M0 (crOne R) u.fst.fst) :=
+                  congrArg (rmAdd1 R M0 (rmSmul1 R M0 neg1 u.fst.fst)) (Eq.symm (@RMod1.oneSmul R M0 u.fst.fst))
+              _ = rmSmul1 R M0 (crAdd R neg1 (crOne R)) u.fst.fst :=
+                  Eq.symm (@RMod1.addSmul R M0 neg1 (crOne R) u.fst.fst)
+              _ = rmSmul1 R M0 (crZero R) u.fst.fst :=
+                  congrArg (fun r => rmSmul1 R M0 r u.fst.fst) (AssocRing1.addLeftNeg (crRing R) (crOne R))
+              _ = rmZero1 R M0 := @RMod1.zeroSmul R M0 u.fst.fst
+          calc
+            @RMod1.neg R M0 u.fst.fst
+              = rmAdd1 R M0 (@RMod1.neg R M0 u.fst.fst) (rmZero1 R M0) :=
+                Eq.symm (@RMod1.addZero R M0 (@RMod1.neg R M0 u.fst.fst))
+            _ = rmAdd1 R M0 (@RMod1.neg R M0 u.fst.fst)
+                  (rmAdd1 R M0 u.fst.fst (rmSmul1 R M0 neg1 u.fst.fst)) :=
+                congrArg (rmAdd1 R M0 (@RMod1.neg R M0 u.fst.fst))
+                  (Eq.symm
+                    (calc
+                      rmAdd1 R M0 u.fst.fst (rmSmul1 R M0 neg1 u.fst.fst)
+                        = s := @RMod1.addComm R M0 u.fst.fst (rmSmul1 R M0 neg1 u.fst.fst)
+                      _ = rmZero1 R M0 := hs))
+            _ = rmAdd1 R M0 (rmAdd1 R M0 (@RMod1.neg R M0 u.fst.fst) u.fst.fst) (rmSmul1 R M0 neg1 u.fst.fst) :=
+                Eq.symm (@RMod1.addAssoc R M0 (@RMod1.neg R M0 u.fst.fst) u.fst.fst (rmSmul1 R M0 neg1 u.fst.fst))
+            _ = rmAdd1 R M0 (rmZero1 R M0) (rmSmul1 R M0 neg1 u.fst.fst) :=
+                congrArg (fun z => rmAdd1 R M0 z (rmSmul1 R M0 neg1 u.fst.fst))
+                  (@RMod1.addLeftNeg R M0 u.fst.fst)
+            _ = rmSmul1 R M0 neg1 u.fst.fst :=
+                @RMod1.zeroAdd R M0 (rmSmul1 R M0 neg1 u.fst.fst)
+        let eqNeg1 : @RMod1.neg R M1 u.fst.snd = rmSmul1 R M1 neg1 u.fst.snd :=
+          let s := rmAdd1 R M1 (rmSmul1 R M1 neg1 u.fst.snd) u.fst.snd
+          let hs : s = rmZero1 R M1 :=
+            calc
+              rmAdd1 R M1 (rmSmul1 R M1 neg1 u.fst.snd) u.fst.snd
+                = rmAdd1 R M1 (rmSmul1 R M1 neg1 u.fst.snd) (rmSmul1 R M1 (crOne R) u.fst.snd) :=
+                  congrArg (rmAdd1 R M1 (rmSmul1 R M1 neg1 u.fst.snd)) (Eq.symm (@RMod1.oneSmul R M1 u.fst.snd))
+              _ = rmSmul1 R M1 (crAdd R neg1 (crOne R)) u.fst.snd :=
+                  Eq.symm (@RMod1.addSmul R M1 neg1 (crOne R) u.fst.snd)
+              _ = rmSmul1 R M1 (crZero R) u.fst.snd :=
+                  congrArg (fun r => rmSmul1 R M1 r u.fst.snd) (AssocRing1.addLeftNeg (crRing R) (crOne R))
+              _ = rmZero1 R M1 := @RMod1.zeroSmul R M1 u.fst.snd
+          calc
+            @RMod1.neg R M1 u.fst.snd
+              = rmAdd1 R M1 (@RMod1.neg R M1 u.fst.snd) (rmZero1 R M1) :=
+                Eq.symm (@RMod1.addZero R M1 (@RMod1.neg R M1 u.fst.snd))
+            _ = rmAdd1 R M1 (@RMod1.neg R M1 u.fst.snd)
+                  (rmAdd1 R M1 u.fst.snd (rmSmul1 R M1 neg1 u.fst.snd)) :=
+                congrArg (rmAdd1 R M1 (@RMod1.neg R M1 u.fst.snd))
+                  (Eq.symm
+                    (calc
+                      rmAdd1 R M1 u.fst.snd (rmSmul1 R M1 neg1 u.fst.snd)
+                        = s := @RMod1.addComm R M1 u.fst.snd (rmSmul1 R M1 neg1 u.fst.snd)
+                      _ = rmZero1 R M1 := hs))
+            _ = rmAdd1 R M1 (rmAdd1 R M1 (@RMod1.neg R M1 u.fst.snd) u.fst.snd) (rmSmul1 R M1 neg1 u.fst.snd) :=
+                Eq.symm (@RMod1.addAssoc R M1 (@RMod1.neg R M1 u.fst.snd) u.fst.snd (rmSmul1 R M1 neg1 u.fst.snd))
+            _ = rmAdd1 R M1 (rmZero1 R M1) (rmSmul1 R M1 neg1 u.fst.snd) :=
+                congrArg (fun z => rmAdd1 R M1 z (rmSmul1 R M1 neg1 u.fst.snd))
+                  (@RMod1.addLeftNeg R M1 u.fst.snd)
+            _ = rmSmul1 R M1 neg1 u.fst.snd :=
+                @RMod1.zeroAdd R M1 (rmSmul1 R M1 neg1 u.fst.snd)
+        calc
+          th.fst (r0.fst (@RMod1.neg R M0 u.fst.fst))
+            = th.fst (r0.fst (rmSmul1 R M0 neg1 u.fst.fst)) :=
+              congrArg (fun z => th.fst (r0.fst z)) eqNeg0
+          _ = r1.fst (rmSmul1 R M1 neg1 u.fst.snd) := sm.snd
+          _ = r1.fst (@RMod1.neg R M1 u.fst.snd) :=
+              congrArg r1.fst (Eq.symm eqNeg1))
+  @RMod1.mk R
+    (GluedQCohSections R F)
+    zSec
+    addSec
+    negSec
+    smulSec
+    (fun x y z =>
+      secExt (addSec (addSec x y) z) (addSec x (addSec y z))
+        (alg_prod_eq (rmCar1 R M0) (rmCar1 R M1)
+          (addSec (addSec x y) z).fst (addSec x (addSec y z)).fst
+          (@RMod1.addAssoc R M0 x.fst.fst y.fst.fst z.fst.fst)
+          (@RMod1.addAssoc R M1 x.fst.snd y.fst.snd z.fst.snd)))
+    (fun x y =>
+      secExt (addSec x y) (addSec y x)
+        (alg_prod_eq (rmCar1 R M0) (rmCar1 R M1)
+          (addSec x y).fst (addSec y x).fst
+          (@RMod1.addComm R M0 x.fst.fst y.fst.fst)
+          (@RMod1.addComm R M1 x.fst.snd y.fst.snd)))
+    (fun x =>
+      secExt (addSec zSec x) x
+        (alg_prod_eq (rmCar1 R M0) (rmCar1 R M1)
+          (addSec zSec x).fst x.fst
+          (@RMod1.zeroAdd R M0 x.fst.fst)
+          (@RMod1.zeroAdd R M1 x.fst.snd)))
+    (fun x =>
+      secExt (addSec x zSec) x
+        (alg_prod_eq (rmCar1 R M0) (rmCar1 R M1)
+          (addSec x zSec).fst x.fst
+          (@RMod1.addZero R M0 x.fst.fst)
+          (@RMod1.addZero R M1 x.fst.snd)))
+    (fun x =>
+      secExt (addSec (negSec x) x) zSec
+        (alg_prod_eq (rmCar1 R M0) (rmCar1 R M1)
+          (addSec (negSec x) x).fst zSec.fst
+          (@RMod1.addLeftNeg R M0 x.fst.fst)
+          (@RMod1.addLeftNeg R M1 x.fst.snd)))
+    (fun x =>
+      secExt (smulSec (crOne R) x) x
+        (alg_prod_eq (rmCar1 R M0) (rmCar1 R M1)
+          (smulSec (crOne R) x).fst x.fst
+          (@RMod1.oneSmul R M0 x.fst.fst)
+          (@RMod1.oneSmul R M1 x.fst.snd)))
+    (fun r s x =>
+      secExt (smulSec (crMul R r s) x) (smulSec r (smulSec s x))
+        (alg_prod_eq (rmCar1 R M0) (rmCar1 R M1)
+          (smulSec (crMul R r s) x).fst (smulSec r (smulSec s x)).fst
+          (@RMod1.mulSmul R M0 r s x.fst.fst)
+          (@RMod1.mulSmul R M1 r s x.fst.snd)))
+    (fun r =>
+      secExt (smulSec r zSec) zSec
+        (alg_prod_eq (rmCar1 R M0) (rmCar1 R M1)
+          (smulSec r zSec).fst zSec.fst
+          (@RMod1.smulZero R M0 r)
+          (@RMod1.smulZero R M1 r)))
+    (fun x =>
+      secExt (smulSec (crZero R) x) zSec
+        (alg_prod_eq (rmCar1 R M0) (rmCar1 R M1)
+          (smulSec (crZero R) x).fst zSec.fst
+          (@RMod1.zeroSmul R M0 x.fst.fst)
+          (@RMod1.zeroSmul R M1 x.fst.snd)))
+    (fun r x y =>
+      secExt (smulSec r (addSec x y)) (addSec (smulSec r x) (smulSec r y))
+        (alg_prod_eq (rmCar1 R M0) (rmCar1 R M1)
+          (smulSec r (addSec x y)).fst (addSec (smulSec r x) (smulSec r y)).fst
+          (@RMod1.smulAdd R M0 r x.fst.fst y.fst.fst)
+          (@RMod1.smulAdd R M1 r x.fst.snd y.fst.snd)))
+    (fun r s x =>
+      secExt (smulSec (crAdd R r s) x) (addSec (smulSec r x) (smulSec s x))
+        (alg_prod_eq (rmCar1 R M0) (rmCar1 R M1)
+          (smulSec (crAdd R r s) x).fst (addSec (smulSec r x) (smulSec s x)).fst
+          (@RMod1.addSmul R M0 r s x.fst.fst)
+          (@RMod1.addSmul R M1 r s x.fst.snd)))
+
+/-- **Structure Sheaf Global Sections on `P^1_R`: `Γ(P^1_R, O_{P^1_R}) ≃ R` (`structureSheaf_p1_global_equiv`, `0` axioms!)**! -/
+@[ega "II.2.5", stacks "01X0", vol0 "chapter-31", vol2 "chapter-1", tag "EN_AG_A2_08" "Projective Line Structure Sheaf Global Sections Γ(P^1_R, O) ≃ R"]
+def structureSheaf_p1_global_equiv (R : SetCommRing1) :
+    Geometry.P1GlobalSections (scrCar R) (crZero (scrRing R)) ≃ scrCar R :=
+  Geometry.p1_global_sections_equiv_base (scrCar R) (crZero (scrRing R)) (scrSet R)
+
+/-- Trivial constant glued bundle `(M, M, M, id, id, id)` on a 2-chart cover recovers `M` (`trivialGluedQCoh_sections_equiv`)! -/
+def trivialTwoChartQCoh (R : CommRing1) (M : RMod1 R) : TwoChartQCohDatum R :=
+  @TwoChartQCohDatum.mk R
+    M M M
+    (idRModHom1 R M)
+    (idRModHom1 R M)
+    (idRModHom1 R M)
+    (idRModHom1 R M)
+    (fun (_ : rmCar1 R M) => rfl)
+    (fun (_ : rmCar1 R M) => rfl)
+
+def trivialGluedQCoh_sections_equiv
+    (R : CommRing1)
+    (M : RMod1 R)
+    (hSetM : IsSetGrpd (rmCar1 R M)) :
+    GluedQCohSections R (trivialTwoChartQCoh R M) ≃ rmCar1 R M :=
+  (fun s => s.fst.fst,
+    (fun m => ((m, m), rfl),
+      (fun s =>
+        alg_sigma_prop_ext
+          (Prod (rmCar1 R M) (rmCar1 R M))
+          (fun p => p.fst = p.snd)
+          (fun p => hSetM p.fst p.snd)
+          ((s.fst.fst, s.fst.fst), rfl)
+          s
+          (alg_prod_eq (rmCar1 R M) (rmCar1 R M) (s.fst.fst, s.fst.fst) s.fst rfl s.snd),
+       fun (_ : rmCar1 R M) => rfl)))
+
+/-- **Three-Chart `QCoh` Overlap Cocycle Condition (`SatisfiesQCohThreeChartCocycle`, `@[stacks "0238"]`)**:
+    On triple overlaps `U_0 ∩ U_1 ∩ U_2`, `θ_{12} ∘ θ_{01} = θ_{02}`! -/
+def SatisfiesQCohThreeChartCocycle
+    (R : CommRing1)
+    (M012 : RMod1 R)
+    (theta01 theta12 theta02 : RModHom1 R M012 M012) :
+    Type :=
+  forall (m : rmCar1 R M012), theta12.fst (theta01.fst m) = theta02.fst m
+
+theorem canonicalIdQCoh_satisfies_three_chart_cocycle (R : CommRing1) (M012 : RMod1 R) :
+    SatisfiesQCohThreeChartCocycle R M012
+      (idRModHom1 R M012)
+      (idRModHom1 R M012)
+      (idRModHom1 R M012) :=
+  fun (_ : rmCar1 R M012) => rfl
+
+-- ============================================================================
+-- 5. Mandatory Soundness & Negative Controls (`NC-18a` Part 2)
+-- ============================================================================
+
+/-- Non-trivial ring predicate `0_R ≠ 1_R` (`IsNonTrivialRing R`). -/
+def IsNonTrivialRing (R : CommRing1) : Type :=
+  (crZero R = crOne R) -> Empty
+
+theorem f2_isNonTrivial : IsNonTrivialRing F2CommRing1 := by
+  intro hEq
+  contradiction
+
+/-- **`NC-18a` (Part 2a — `0` Is Never a Unit in Any Non-Trivial Ring: `CrIsUnit R 0 -> Empty`)**! -/
+@[ega "I.1.2", stacks "01HR", vol2 "chapter-1", tag "EN_NC18A_ZERO_NOT_UNIT" "NC-18a Zero Element Refutes Multiplicative Invertibility in Non-Trivial Rings"]
+theorem zero_not_crUnit
+    (R : CommRing1)
+    (hNonTriv : IsNonTrivialRing R)
+    (u : CrIsUnit R (crZero R)) :
+    Empty :=
+  hNonTriv
+    (calc
+      crZero R
+        = crMul R (crZero R) u.fst := Eq.symm (ring_zeroMul R u.fst)
+      _ = crOne R := u.snd)
+
+theorem f2_zero_not_unit (u : CrIsUnit F2CommRing1 false) : Empty :=
+  zero_not_crUnit F2CommRing1 f2_isNonTrivial u
+
+/-- **`NC-18a` (Part 2b — Vanishing Zariski Open `D(0_A)(R) ≃ Empty` on Any Non-Trivial Ring `R`!)**:
+    Unlike `D(1_A)(R) ≃ Spec(A)(R)`, `D(0_A)(R)` has **NO** points valued in any non-trivial ring! -/
+@[ega "I.1.2.6", stacks "01HR", vol2 "chapter-1", tag "EN_NC18A_ZARISKI_ZERO_EMPTY" "NC-18a Principal Open D(0)(R) ≃ Empty on Non-Trivial Rings"]
+theorem zariskiOpen_zero_empty
+    (A R : SetCommRing1)
+    (hNonTrivR : IsNonTrivialRing (scrRing R))
+    (pt : ZariskiOpenPts A R (crZero (scrRing A))) :
+    Empty :=
+  let uZero : CrIsUnit (scrRing R) (crZero (scrRing R)) :=
+    Eq.ndrec
+      (scrCar R)
+      (pt.fst.fst (crZero (scrRing A)))
+      (fun (z : scrCar R) => CrIsUnit (scrRing R) z)
+      pt.snd
+      (crZero (scrRing R))
+      (commRingHom1_map_zero (scrRing A) (scrRing R) pt.fst)
+  zero_not_crUnit (scrRing R) hNonTrivR uZero
+
+def agEmptyElim (A : Type) (e : Empty) : A := by
+  cases e
+
+def zariskiOpen_zero_equiv_empty
+    (A R : SetCommRing1)
+    (hNonTrivR : IsNonTrivialRing (scrRing R)) :
+    ZariskiOpenPts A R (crZero (scrRing A)) ≃ Empty :=
+  (zariskiOpen_zero_empty A R hNonTrivR,
+    (agEmptyElim (ZariskiOpenPts A R (crZero (scrRing A))),
+      (fun (pt : ZariskiOpenPts A R (crZero (scrRing A))) =>
+        agEmptyElim
+          (agEmptyElim (ZariskiOpenPts A R (crZero (scrRing A))) (zariskiOpen_zero_empty A R hNonTrivR pt) = pt)
+          (zariskiOpen_zero_empty A R hNonTrivR pt),
+       fun (e : Empty) =>
+        agEmptyElim
+          (zariskiOpen_zero_empty A R hNonTrivR
+            (agEmptyElim (ZariskiOpenPts A R (crZero (scrRing A))) e) = e)
+          e)))
+
+/-- `GL_2(F_2)` coordinate swap `(a, (b, ())) ↦ (b, (a, ()))` on `F_2^2 = FreePowRMod F2CommRing1 2`:
+    A genuine `F_2`-linear module isomorphism! -/
+def f2Rank2SwapHom :
+    RModHom1 F2CommRing1 (FreePowRMod F2CommRing1 2) (FreePowRMod F2CommRing1 2) :=
+  (fun (v : FreePowCar F2CommRing1 2) => (v.snd.fst, (v.fst, ())),
+    (rfl,
+      (fun (_ _ : FreePowCar F2CommRing1 2) => rfl,
+       fun (_ : Bool) (_ : FreePowCar F2CommRing1 2) => rfl)))
+
+theorem f2Rank2Swap_involutive (v : FreePowCar F2CommRing1 2) :
+    f2Rank2SwapHom.fst (f2Rank2SwapHom.fst v) = v :=
+  alg_prod_eq Bool (Prod Bool Unit)
+    (f2Rank2SwapHom.fst (f2Rank2SwapHom.fst v))
+    v
+    rfl
+    (alg_prod_eq Bool Unit (v.snd.fst, ()) v.snd rfl rfl)
+
+/-- **`NC-18a` (Part 2c — Genuine `GL_2(F_2)` Module Automorphism Failing Triple-Overlap `QCoh` Cocycle!)**:
+    Assigning `θ_{01} = θ_{12} = θ_{02} := f2Rank2SwapHom` uses invertible `F_2`-linear transitions
+    on every pairwise overlap, yet `θ_{12}(θ_{01}(1, 0)) = (1, 0) ≠ (0, 1) = θ_{02}(1, 0)`, refuting
+    `SatisfiesQCohThreeChartCocycle` into `Empty`! -/
+@[ega "I.2.3", stacks "0238", vol2 "chapter-1", tag "EN_NC18A_BROKEN_QCOH_COCYCLE" "NC-18a GL_2(F_2) Swap Automorphisms Fail Triple-Overlap QCoh Cocycle"]
+theorem twistedSwapQCoh_fails_three_chart_cocycle :
+    SatisfiesQCohThreeChartCocycle
+      F2CommRing1
+      (FreePowRMod F2CommRing1 2)
+      f2Rank2SwapHom
+      f2Rank2SwapHom
+      f2Rank2SwapHom ->
+    Empty := by
+  intro hCoc
+  have hVec : ((true, (false, ())) : FreePowCar F2CommRing1 2) = (false, (true, ())) :=
+    hCoc (true, (false, ()))
+  have hBit : true = false :=
+    congrArg (fun (v : FreePowCar F2CommRing1 2) => v.fst) hVec
+  contradiction
+
+end AlgebraicGeometry

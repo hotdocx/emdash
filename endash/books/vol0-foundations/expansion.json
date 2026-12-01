@@ -1,0 +1,681 @@
+{
+  "version": 1,
+  "planId": "TS-EMDASH-BOUNDED-LONG-EXACT-HOMOLOGY-AND-BOOK",
+  "retainedChapterRange": [1, 8],
+  "retainedChapterCentralTheorems": [
+    {
+      "id": "chapter-1",
+      "number": 1,
+      "claim": "equality induction and its computation rule",
+      "status": "checked",
+      "evidence": "TT-EQUALITY-INDUCTION"
+    },
+    {
+      "id": "chapter-2",
+      "number": 2,
+      "claim": "iterated hom categories and their retained higher action",
+      "status": "checked",
+      "evidence": "CAT-ITERATED-HOMS"
+    },
+    {
+      "id": "chapter-3",
+      "number": 3,
+      "claim": "natural numbers are set-valued",
+      "status": "checked",
+      "evidence": "LOGIC-NAT-SETHOOD"
+    },
+    {
+      "id": "chapter-4",
+      "number": 4,
+      "claim": "the selected groupoid universe carries a univalence interface",
+      "status": "checked",
+      "evidence": "UNIV-GROUPOID"
+    },
+    {
+      "id": "chapter-5",
+      "number": 5,
+      "claim": "fixed- and varying-source arrow induction",
+      "status": "checked",
+      "evidence": "IND-ARROW"
+    },
+    {
+      "id": "chapter-6",
+      "number": 6,
+      "claim": "the selected WalkingEnd contextual eliminator",
+      "status": "checked",
+      "evidence": "WE-CONTEXTUAL-ELIMINATOR"
+    },
+    {
+      "id": "chapter-7",
+      "number": 7,
+      "claim": "the walking endomorphism is one-dimensional",
+      "status": "checked",
+      "evidence": "WE-ONE-DIMENSIONAL"
+    },
+    {
+      "id": "chapter-8",
+      "number": 8,
+      "claim": "the based endomorphism carrier of WalkingEnd is equivalent to natural numbers",
+      "status": "checked",
+      "evidence": "WE-HOM-NAT-CARRIER"
+    }
+  ],
+  "migration": [
+    {
+      "from": "book/chapters/09-transfors-strictness-and-laxity.md",
+      "to": "book/chapters/09-transfors-and-the-calculus-of-cuts.md",
+      "oldAnchor": "chapter-9",
+      "newAnchor": "chapter-9",
+      "disposition": "renamed around the cut-elimination owner before the C2 rewrite"
+    },
+    {
+      "from": "book/chapters/10-representability-and-profunctors.md",
+      "to": "book/chapters/13-yoneda-representability-and-profunctors.md",
+      "oldAnchor": "chapter-10",
+      "newAnchor": "chapter-13",
+      "disposition": "moved intact into the Yoneda spiral; conceptual links migrate from chapter 10 to chapter 13"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "chapter-9",
+      "number": 9,
+      "path": "book/chapters/09-transfors-and-the-calculus-of-cuts.md",
+      "title": "Transfors And The Calculus Of Cuts",
+      "conceptualOwner": "single-arrow, family, structural, and universal cut elimination",
+      "spiralFrom": ["chapter-2", "chapter-8"],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "TRANSF-STRICT-NATURALITY"
+      },
+      "secondaryEvidence": [
+        "TRIANGULAR-BINARY-PRODUCTS",
+        "CAT-PRODUCT-CALCULUS",
+        "ADJ-TRIANGLE-CUTS"
+      ],
+      "boundary": "selected triangular products now compute in an arbitrary supplied BinaryProducts(C,P) structure while generic product-category action remains separate; terminal, pullback, and dependent-product continuations are developed in Chapter 30, without a free syntax or global commuting theorem"
+    },
+    {
+      "id": "chapter-10",
+      "number": 10,
+      "path": "book/chapters/10-categories-precategories-and-categorical-identity.md",
+      "title": "Categories, Precategories, And Categorical Identity",
+      "conceptualOwner": "translation between native iterated categories and univalent 1-categories",
+      "spiralFrom": ["chapter-2", "chapter-4", "chapter-7"],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "EQUIV-ORDINARY-ISO-LIFT"
+      },
+      "boundary": "a general native object-equality/ordinary-isomorphism equivalence needs a category-univalence owner coherent with next-hom action"
+    },
+    {
+      "id": "chapter-11",
+      "number": 11,
+      "path": "book/chapters/11-functors-transfors-and-functor-categories.md",
+      "title": "Functors, Transfors, And Functor Categories",
+      "conceptualOwner": "functor-category packaging and higher transfor iteration",
+      "spiralFrom": ["chapter-2", "chapter-9"],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "TRANSF-STRICT-NATURALITY"
+      },
+      "boundary": "native functor-category univalence needs category univalence plus coherent off-diagonal and higher transfor action"
+    },
+    {
+      "id": "chapter-12",
+      "number": 12,
+      "path": "book/chapters/12-adjunctions-and-equivalences.md",
+      "title": "Adjunctions And Equivalences",
+      "conceptualOwner": "unit/counit triangle cuts and the separation of equivalence notions",
+      "spiralFrom": ["chapter-4", "chapter-9", "chapter-11"],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "ADJ-TRIANGLE-CUTS"
+      },
+      "secondaryEvidence": [
+        "ADJ-HOM-PROF-COMPARISON",
+        "MONAD-TRIANGULAR-COMPUTATION"
+      ],
+      "boundary": "the fully-faithful and essentially-surjective characterization needs native packages and coherent higher action"
+    },
+    {
+      "id": "chapter-13",
+      "number": 13,
+      "path": "book/chapters/13-yoneda-representability-and-profunctors.md",
+      "title": "Yoneda, Representability, And Profunctors",
+      "conceptualOwner": "representability and the shaped co-Yoneda cut",
+      "spiralFrom": ["chapter-5", "chapter-10", "chapter-12"],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "PROF-COYONEDA"
+      },
+      "boundary": "full Cat-valued Yoneda, semantic coends, and a profunctor bicategory require additional owners and coherence"
+    },
+    {
+      "id": "chapter-14",
+      "number": 14,
+      "path": "book/chapters/14-strictness-dagger-and-duality.md",
+      "title": "Strictness, Dagger Structure, And Duality",
+      "conceptualOwner": "qualified strictness vocabulary and opposite duality",
+      "spiralFrom": ["chapter-7", "chapter-9", "chapter-12"],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "OP-DUALITY"
+      },
+      "boundary": "dagger and unitary structure need a selected involutive contravariant functor and coherent higher action"
+    },
+    {
+      "id": "chapter-15",
+      "number": 15,
+      "path": "book/chapters/15-structure-identity-and-saturation.md",
+      "title": "Structure Identity And Saturation",
+      "conceptualOwner": "structure identity and Rezk-style saturation",
+      "spiralFrom": ["chapter-8", "chapter-10", "chapter-13"],
+      "centralTheorem": {
+        "status": "research-boundary",
+        "evidence": "NATIVE-REZK-COMPLETION",
+        "missingInfrastructure": "a generic structure-over-carrier identity theorem and a native Rezk completion with its higher universal property"
+      },
+      "boundary": "finite evidence-property and truncation theorems are footholds, not a general SIP or Rezk completion"
+    },
+    {
+      "id": "chapter-16",
+      "number": 16,
+      "path": "book/chapters/16-weighted-universal-constructions.md",
+      "title": "Weighted Universal Constructions",
+      "conceptualOwner": "weighted limits as representability and right-adjoint preservation",
+      "spiralFrom": ["chapter-12", "chapter-13"],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "WEIGHTED-LIMIT-PRESERVATION"
+      },
+      "secondaryEvidence": [
+        "PROF-CLOSED-CALCULUS",
+        "WEIGHTED-LIMIT-REPRESENTABILITY",
+        "TRIANGULAR-BINARY-PRODUCTS",
+        "PULLBACK-SLICE-BASE-CHANGE"
+      ],
+      "boundary": "terminal and conjoint weights are active interface specializations; direct selected products, terminality, pullbacks, and slice dependent products now have separate computational owners, while automatic weighted comparison, standard end formulas, pointwise Kan semantics, Beck-Chevalley, and Frobenius remain later layers"
+    },
+    {
+      "id": "chapter-17",
+      "number": 17,
+      "path": "book/chapters/17-weighted-colimits-duality-and-join.md",
+      "title": "Weighted Colimits, Duality, And Join",
+      "conceptualOwner": "opposite-dual colimit preservation and the directed join recursor",
+      "spiralFrom": ["chapter-6", "chapter-14", "chapter-16"],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "WEIGHTED-COLIMIT-PRESERVATION"
+      },
+      "secondaryEvidence": ["OP-DUALITY", "JOIN-RECURSOR"],
+      "boundary": "terminal and companion weights are active interface specializations; join-as-collage semantics, hom decomposition, opposite comparison, and dependent elimination remain research infrastructure"
+    },
+    {
+      "id": "chapter-18",
+      "number": 18,
+      "path": "book/chapters/18-presheaves-and-sieves.md",
+      "title": "Presheaves And Sieves",
+      "conceptualOwner": "presheaf probes and sieve-valued local questions",
+      "spiralFrom": ["chapter-2", "chapter-13"],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "ORDINARY-SIEVE-PULLBACK"
+      },
+      "secondaryEvidence": [
+        "PSH-YONEDA-HIGHER-SIEVE",
+        "COMM-RING-INVERTIBILITY-SIEVE"
+      ],
+      "boundary": "the active pullback and invertibility sieves do not imply a global ordinary-sieve classifier, representability by one open, a topology, descent, sheafification, or a comparison with Zeuner's qcqs schemes"
+    },
+    {
+      "id": "chapter-19",
+      "number": 19,
+      "path": "book/chapters/19-sites-covers-and-descent.md",
+      "title": "Sites, Covers, And Descent",
+      "conceptualOwner": "Grothendieck coverage and matching-family descent",
+      "spiralFrom": ["chapter-13", "chapter-18"],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "GENERATED-GROTH-TOPOLOGY"
+      },
+      "secondaryEvidence": [
+        "GROTH-TOPOLOGY-SIEVE-LAWS",
+        "SIEVE-MATCHING-LOCALITY"
+      ],
+      "boundary": "topology-locality is an equivalence property of an existing presheaf; the site and generated-topology layers do not themselves construct a sheafification reflector, derivation syntax, coverhood decision procedure, or general subcanonicity theorem"
+    },
+    {
+      "id": "chapter-20",
+      "number": 20,
+      "path": "book/chapters/20-sheafification-by-cover-completion.md",
+      "title": "Sheafification By Cover Completion",
+      "conceptualOwner": "free coherent cover completion and the Cat-valued sheaf reflector",
+      "spiralFrom": ["chapter-6", "chapter-12", "chapter-19"],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "CAT-VALUED-SHEAFIFICATION-REFLECTOR"
+      },
+      "secondaryEvidence": [
+        "DIRECT-COVER-COMPLETION-HIT",
+        "DIRECT-COVER-COMPLETION-LOCALITY",
+        "DIRECT-COVER-COMPLETION-UNIVERSALITY"
+      ],
+      "boundary": "the constructed reflector is fixed-site and Cat-valued; no arbitrary coefficient category, commutative-ring lift, left exactness, site base-change comparison, classical plus-construction comparison, coverhood decision procedure, or global normalization theorem is claimed"
+    },
+    {
+      "id": "chapter-21",
+      "number": 21,
+      "path": "book/chapters/21-commutative-algebra-by-universal-property.md",
+      "title": "Commutative Algebra By Universal Property",
+      "conceptualOwner": "representation-free polynomial extension, one-element localization, and finite cover certificates",
+      "spiralFrom": [
+        "chapter-3",
+        "chapter-12",
+        "chapter-18"
+      ],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "COMM-RING-ITERATED-LOCALIZATION-EQUIV"
+      },
+      "secondaryEvidence": [
+        "COMM-RING-STRUCTURED-CATEGORY",
+        "FINITE-UNIMODULAR-COVER-DATA",
+        "COMM-RING-POLYNOMIAL-UNIVERSALITY",
+        "COMM-RING-LOCALIZATION-UNIVERSALITY",
+        "COMM-RING-LOCALIZATION-MODELS"
+      ],
+      "boundary": "the active algebra gives universal-property interfaces and selected empty-variable, unit, zero, idempotent, and split-idempotent models; it does not construct polynomial algebras or localizations for arbitrary inputs, choose fraction or monomial syntax, prove a categorical product universal property, identify arbitrary ring packages, or yet construct affine geometry"
+    },
+    {
+      "id": "chapter-22",
+      "number": 22,
+      "path": "book/chapters/22-affine-geometry-and-the-sieve-df.md",
+      "title": "Affine Geometry And The Sieve $D(f)$",
+      "conceptualOwner": "functor-of-points affine geometry with invertibility sieves, localization charts, and the generated big Zariski site",
+      "spiralFrom": [
+        "chapter-13",
+        "chapter-18",
+        "chapter-21"
+      ],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "AFFINE-BASIC-OPEN-POINT-REPRESENTATION"
+      },
+      "secondaryEvidence": [
+        "AFFINE-BASIC-OPEN-INTERSECTION",
+        "AFFINE-BIG-SLICE-COORDINATES",
+        "AFFINE-BIG-ZARISKI-TOPOLOGY",
+        "AFFINE-STRUCTURE-SHEAF-PRESENTATION",
+        "AFFINE-THIN-SCHEME-PRESENTATION"
+      ],
+      "boundary": "basic-open representation and intersection are checked pointwise rather than as whole natural equivalences; the big affine slice and least generated topology are constructed, while commutative-ring sheafification, coordinate locality, and the thin affine-scheme presentation remain assumption-explicit, with no small-site, stalk, qcqs-comparison, or representation-independent scheme theorem"
+    },
+    {
+      "id": "chapter-23",
+      "number": 23,
+      "path": "book/chapters/23-schemes-from-covering-charts.md",
+      "title": "Schemes From Covering Charts",
+      "conceptualOwner": "global-first site-relative schemes with constructively generated affine covers and inherited actual overlaps",
+      "spiralFrom": [
+        "chapter-18",
+        "chapter-19",
+        "chapter-22"
+      ],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "BINARY-SITE-RELATIVE-SCHEME"
+      },
+      "secondaryEvidence": [
+        "GLOBAL-RINGED-COVER-BINARY-GENERATION",
+        "TOPOLOGY-LOCAL-RING-CERTIFICATE",
+        "WHOLE-SLICE-AFFINE-REALIZATION",
+        "ACTUAL-BINARY-CHART-OVERLAP"
+      ],
+      "boundary": "the global object, reflective slice sites, topology-local certificate, affine presentations, basis comparisons, and selected slice product are assumption-explicit; the package is binary and site-relative, with no atlas-first gluing, arbitrary pullback construction, compact-open or classical comparison, scheme-morphism category, or representation-independent scheme theorem"
+    },
+    {
+      "id": "chapter-24",
+      "number": 24,
+      "path": "book/chapters/24-projective-line-and-boundary.md",
+      "title": "The Projective Line And The Boundary Of Construction",
+      "conceptualOwner": "universal-property Laurent coordinates on an actual inherited overlap and the assumption-explicit supplied projective-line boundary",
+      "spiralFrom": [
+        "chapter-21",
+        "chapter-22",
+        "chapter-23"
+      ],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "SUPPLIED-P1"
+      },
+      "secondaryEvidence": [
+        "LAURENT-TRANSITIONS-BY-UNIVERSALITY",
+        "LAURENT-COMMON-OVERLAP",
+        "ACTUAL-SCHEME-LAURENT-OVERLAP",
+        "ACTUAL-BINARY-CHART-OVERLAP"
+      ],
+      "boundary": "the global site-relative scheme, selected actual intersection, common base, polynomial and localization presentations, and whole transition-identity paths are supplied at their stated boundaries; Laurent transition maps are constructed by universal properties, but no atlas-first gluing, closed projective object, projectivity or non-affineness proof, graded ring, homogeneous localization, degree-zero construction, Proj, or general projective space is constructed"
+    },
+    {
+      "id": "chapter-25",
+      "number": 25,
+      "path": "book/chapters/25-paths-and-the-groupoidal-shadow.md",
+      "title": "Paths And The Groupoidal Shadow",
+      "conceptualOwner": "intrinsic Path realization, structured transport, and invertible realization of directed compositor evidence",
+      "spiralFrom": [
+        "chapter-2",
+        "chapter-5",
+        "chapter-7",
+        "chapter-9"
+      ],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "GROUPOIDAL-PRODUCT-TRANSPORT"
+      },
+      "secondaryEvidence": [
+        "CAT-PATH-CATEGORY",
+        "GROUPOIDAL-PRODUCT-CLOSURE",
+        "PATH-PSEUDO-LAXITY"
+      ],
+      "boundary": "the selected product and path-compositor consumers exhibit computational groupoidal closure and pseudo realization; they do not establish closure for every categorical former, a second equality eliminator, a complete weak omega-groupoid semantics, or a global normalization theorem"
+    },
+    {
+      "id": "chapter-26",
+      "number": 26,
+      "path": "book/chapters/26-circle-and-integer-line.md",
+      "title": "The Circle And The Integer Line",
+      "conceptualOwner": "computational Circle induction and the universal-cover encode-decode equivalence with successor-localized integers",
+      "spiralFrom": [
+        "chapter-4",
+        "chapter-6",
+        "chapter-7",
+        "chapter-8",
+        "chapter-25"
+      ],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "CIRCLE-LOOP-INTEGER"
+      },
+      "secondaryEvidence": [
+        "UNIV-GROUPOID",
+        "INTEGER-LOCALIZATION-LINE",
+        "CIRCLE-HIT-COMPUTATION",
+        "CIRCLE-MONODROMY",
+        "CIRCLE-CONNECTED-TRUNCATION",
+        "TRUNC-REFLECTOR"
+      ],
+      "boundary": "the Circle has judgmental point and dependent loop computation, an explicit Integer loop-space equivalence, monodromy, and selected connectedness/truncation consequences; ordinary ap on the loop remains propositional and no generic HIT declaration compiler or global computational HoTT metatheory is claimed"
+    },
+    {
+      "id": "chapter-27",
+      "number": 27,
+      "path": "book/chapters/27-free-inversion-and-groupoidification.md",
+      "title": "Free Inversion And Groupoidification",
+      "conceptualOwner": "whole mapping properties for concrete and category-indexed free realization of directed cells as paths",
+      "spiralFrom": [
+        "chapter-8",
+        "chapter-12",
+        "chapter-17",
+        "chapter-25",
+        "chapter-26"
+      ],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "GENERIC-GROUPOIDIFICATION-MAPPING"
+      },
+      "secondaryEvidence": [
+        "CAT-PATH-CATEGORY",
+        "WE-GROUP-COMPLETION",
+        "WALKING-INTERVAL-GROUPOIDIFICATION",
+        "GROUPOIDIFICATION-INTERVAL-RECOVERY"
+      ],
+      "boundary": "category-indexed formation, the whole unit and recursor, target-side extension/restriction, arbitrary-target mapping equivalence, compositor, and WalkingArrow-Interval recovery are active; source action, Groupoidify_func, its adjunction with Path_cat_func, and post-generic simplex regressions remain deferred"
+    },
+    {
+      "id": "chapter-28",
+      "number": 28,
+      "path": "book/chapters/28-laxity-interchange-and-gray-direction.md",
+      "title": "Laxity, Interchange, And The Gray Direction",
+      "conceptualOwner": "whole internal laxity, selected closure profiles, the walking-square interchanger and the biclosed core used by native nerves",
+      "spiralFrom": [
+        "chapter-9",
+        "chapter-11",
+        "chapter-14",
+        "chapter-17",
+        "chapter-25"
+      ],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "GRAY-WALKING-INTERCHANGER"
+      },
+      "secondaryEvidence": [
+        "FUNCTORD-DISPLAYED-LAXITY",
+        "FUNCTORD-WHOLE-LAXITY",
+        "GRAY-COMPUTATIONAL-PROFILE",
+        "GRAY-RIGHT-CLOSURE",
+        "NATIVE-NERVE-FACE-COMPARISON"
+      ],
+      "boundary": "The right-closure walking square is checked. The native nerve continuation additionally uses a declared biclosed oplax mapping interface and derives whole face-indexed cube comparisons on Cartesian coefficients. Full Crans-Gray monoidal/model comparison, symmetry, degeneracies and complete raw moving-cell normalization remain unclaimed."
+    },
+    {
+      "id": "chapter-29",
+      "number": 29,
+      "path": "book/chapters/29-simplexes-from-dependent-homs.md",
+      "title": "Simplexes From Dependent Homs",
+      "conceptualOwner": "computational face codes, canonical ordinal simplexes and whole native/geometric face-indexed nerve comparisons with explicit core assumptions",
+      "spiralFrom": [
+        "chapter-5",
+        "chapter-9",
+        "chapter-13",
+        "chapter-17",
+        "chapter-25",
+        "chapter-28"
+      ],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "ORDINAL-DEPENDENT-SIMPLEX-RECURSION"
+      },
+      "secondaryEvidence": [
+        "SEMISIMPLICIAL-FACE-SUBSTRATE",
+        "DEPENDENT-SIMPLEX-INTERNAL-ACTION",
+        "ORDINAL-DEPENDENT-FOUR-SIMPLEX",
+        "NATIVE-NERVE-FACE-COMPARISON"
+      ],
+      "boundary": "Canonical ordinal sources remain distinct from the new whole native simplex and selected oplax join-shape mapping categories. Whole semicubical and augmented semisimplicial comparisons, inverses and face/coefficient compatibility are checked relative to explicit structural interfaces. Degeneracies, full raw moving-cell normalization, ordinary-ordinal Functor_cat(Delta[n],C) equivalence and general Kan, Segal, Rezk, complicial or oriental structure remain unclaimed."
+    },
+    {
+      "id": "chapter-30",
+      "number": 30,
+      "path": "book/chapters/30-cartesian-structure-and-dependent-products.md",
+      "title": "Cartesian Structure And Dependent Products",
+      "conceptualOwner": "computational finite cartesian structure, chosen slice base change, and the three-adjoint dependent chain",
+      "spiralFrom": [
+        "chapter-9",
+        "chapter-12",
+        "chapter-13",
+        "chapter-16",
+        "chapter-17"
+      ],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "SLICE-DEPENDENT-PRODUCTS"
+      },
+      "secondaryEvidence": [
+        "TRIANGULAR-BINARY-PRODUCTS",
+        "TERMINAL-OBJECT-COMPUTATION",
+        "PULLBACK-SLICE-BASE-CHANGE",
+        "ADJ-TRIANGLE-CUTS",
+        "ADJ-HOM-PROF-COMPARISON"
+      ],
+      "boundary": "selected products, terminality, pullbacks, and slice dependent products have whole computational owners and Došen-style cuts; weighted comparison remains supplied, while general opposite-derived pushouts, Beck-Chevalley, Frobenius, derived slice exponentials, and the convention-sensitive final LCCC package remain later layers; Chapter 31 constructs additive fibre products and pushouts by difference kernels/cokernels"
+    },
+    {
+      "id": "chapter-31",
+      "number": 31,
+      "path": "book/chapters/31-additive-abelian-and-homological-computation.md",
+      "title": "Additive, Abelian, And Homological Computation",
+      "conceptualOwner": "native whole universal K/Q/H/connecting operations, canonical exactness, general snake/LES comparison and explicit proof-CAS certificates",
+      "spiralFrom": [
+        "chapter-5",
+        "chapter-9",
+        "chapter-21",
+        "chapter-30"
+      ],
+      "centralTheorem": {
+        "status": "checked",
+        "evidence": "NATIVE-HOMOLOGY-WINDOW-EXACTNESS"
+      },
+      "secondaryEvidence": [
+        "ADDITIVE-HOM-BIPRODUCTS",
+        "NATIVE-KERNEL-COKERNEL-UNIVERSALITY",
+        "ORDINARY-DIAGRAM-UNIVERSALITY",
+        "NATIVE-COIMAGE-IMAGE-NORMALITY",
+        "NATIVE-WHOLE-HOMOLOGY",
+        "NATIVE-CANONICAL-EXACTNESS",
+        "NATIVE-HOMOLOGY-CONNECTING",
+        "NATIVE-SNAKE-CONNECTING",
+        "NATIVE-SNAKE-SIX-TERM",
+        "NATIVE-SNAKE-LES-COMPARISON",
+        "HOMOLOGY-BOUNDED-ITERATOR",
+        "NATIVE-FREYD-MODEL",
+        "NATIVE-CAS-DISPLAYED-EXACTNESS"
+      ],
+      "boundary": "native whole window and general snake proofs, their comparison and complete displayed CAS certificates are checked under explicit ordinary/model profiles; large six-term package normalization and the older symbolic endpoint attachment are deferred; closed model synthesis and general homology normalization are not claimed"
+    }
+  ],
+  "appendix": {
+    "id": "appendix-formal-presentation",
+    "letter": "G",
+    "path": "book/appendices/g-formal-presentation.md",
+    "title": "Formal Presentation Of Functorial Type Theory",
+    "sections": [
+      "Judgments, Contexts, And Classifiers",
+      "The Mathematical Categorical Presentation",
+      "The Checked Lambdapi Presentation",
+      "Formation, Introduction, Elimination, And Computation",
+      "Elaboration And Canonical Surface Syntax",
+      "Directed Higher-Inductive Signatures",
+      "Basic Metatheory And Its Boundary"
+    ],
+    "primaryEvidence": "FORMAL-KERNEL-PRESENTATION",
+    "secondaryEvidence": [
+      "FORMAL-ELABORATION-BOUNDARY",
+      "FORMAL-METATHEORY-BOUNDARY"
+    ],
+    "boundary": "the active categorical kernel and representative rule families are checked; the renewed TypeScript product covers a bounded direct and text surface through explicit Core, bounded adjunction and dependent-structure declaration conveniences, and a client-side reviewer, while a complete canonical-surface compiler, arbitrary displayed coherence, a general record or inductive facility, whole-library transfer, and global confluence, normalization, canonicity, decidability, consistency, or semantic-soundness metatheorems are not claimed"
+  },
+  "categoryTranslation": [
+    {
+      "term": "native Cat",
+      "meaning": "objects with iterated category-valued homs",
+      "status": "checked",
+      "boundary": "not definitionally a HoTT precategory"
+    },
+    {
+      "term": "equality-local category",
+      "meaning": "Path(A), whose arrows are identity evidence",
+      "status": "checked",
+      "boundary": "a groupoidal specialization rather than all directed homs"
+    },
+    {
+      "term": "finite NCat or OneCat evidence",
+      "meaning": "recursive hom-height evidence on a native category",
+      "status": "checked",
+      "boundary": "height evidence does not itself prove object identity agrees with isomorphism"
+    },
+    {
+      "term": "HoTT precategory",
+      "meaning": "an object type with set-valued homs and ordinary category laws",
+      "status": "mathematical-development",
+      "boundary": "used as a 1-categorical specialization"
+    },
+    {
+      "term": "HoTT category",
+      "meaning": "a precategory whose identity-to-isomorphism map is an equivalence",
+      "status": "mathematical-development",
+      "boundary": "no general native comparison is currently checked"
+    },
+    {
+      "term": "HoTT strict category",
+      "meaning": "a HoTT precategory whose object type is a set, without an assumed identity-to-isomorphism equivalence",
+      "status": "mathematical-development",
+      "boundary": "unrelated to strict transfors or runtime reduction"
+    }
+  ],
+  "terminology": [
+    {
+      "term": "strict category",
+      "meaning": "HoTT object-set strictness",
+      "notEquivalentTo": ["strict transfor", "runtime computation"]
+    },
+    {
+      "term": "strict transfor",
+      "meaning": "selected two-sided naturality cuts compute",
+      "notEquivalentTo": ["strict category", "all coherence is judgmental"]
+    },
+    {
+      "term": "lax",
+      "meaning": "a directed comparison cell is retained instead of forced to equality",
+      "notEquivalentTo": ["incorrect", "invertible"]
+    },
+    {
+      "term": "equivalence",
+      "meaning": "always qualified by carrier, categorical, or native omega level",
+      "notEquivalentTo": ["ordinary isomorphism without hypotheses"]
+    },
+    {
+      "term": "isomorphism",
+      "meaning": "selected forward and inverse arrows with equality-valued inverse laws",
+      "notEquivalentTo": ["object identity", "native omega-equivalence by definition"]
+    },
+    {
+      "term": "univalence",
+      "meaning": "a qualified identity-to-equivalence interface",
+      "notEquivalentTo": ["one universal directed axiom"]
+    },
+    {
+      "term": "saturation",
+      "meaning": "the property or completion making the selected identity-to-equivalence comparison invertible",
+      "notEquivalentTo": ["finite truncation evidence"]
+    },
+    {
+      "term": "dagger",
+      "meaning": "a chosen contravariant involution on one category with unitary structure",
+      "notEquivalentTo": ["taking an arbitrary opposite category"]
+    },
+    {
+      "term": "opposite",
+      "meaning": "the active arrow-reversing Op construction",
+      "notEquivalentTo": ["a chosen dagger"]
+    },
+    {
+      "term": "duality",
+      "meaning": "a proof method or structured comparison with an opposite construction",
+      "notEquivalentTo": ["silent variance reversal"]
+    }
+  ],
+  "formalLayers": [
+    "computational categorical kernel",
+    "canonical mathematical surface",
+    "bounded TypeScript elaborator and explicit Core",
+    "external semantic models"
+  ],
+  "requiredProvenanceAdaptations": [
+    "HOTT-CAT-9-1",
+    "HOTT-CAT-9-2",
+    "HOTT-CAT-9-3",
+    "HOTT-CAT-9-4",
+    "HOTT-CAT-9-5",
+    "HOTT-CAT-9-6",
+    "HOTT-CAT-9-7",
+    "HOTT-CAT-9-8",
+    "HOTT-CAT-9-9",
+    "HOTT-CH26-CIRCLE-HIT",
+    "HOTT-CH26-CIRCLE-ENCODE-DECODE",
+    "HOTT-FORMAL-A-1",
+    "HOTT-FORMAL-A-2",
+    "HOTT-FORMAL-A-3",
+    "HOTT-FORMAL-A-4"
+  ]
+}

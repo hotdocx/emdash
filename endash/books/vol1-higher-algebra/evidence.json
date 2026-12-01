@@ -1,0 +1,2886 @@
+{
+  "version": 1,
+  "kernel": "endash-direct-nbe-v1",
+  "volumeId": "vol1-synthetic-higher-algebra",
+  "zeroAxiomsRequired": true,
+  "statuses": [
+    "checked",
+    "formal-consequence",
+    "mathematical-development",
+    "research-boundary"
+  ],
+  "claims": {
+    "VOL1-CH1-PUSHOUT-SUSP-LOOP": {
+      "status": "checked",
+      "statement": "HoTT Pushout(f, g) and Trunc0(X) higher inductive types provide judgmental point computation, Circle ≃ Susp(Bool), the disjoint-basepoint adjunction T_+ ⊣ Forget_*, and the reduced suspension–loop adjunction Σ_* ⊣ Ω_*.",
+      "owners": [
+        {
+          "module": "HoTT.Spectra",
+          "symbol": "Spectra.pushout_universal_equiv"
+        },
+        {
+          "module": "HoTT.Spectra",
+          "symbol": "Spectra.circle_equiv_susp_bool"
+        },
+        {
+          "module": "HoTT.Spectra",
+          "symbol": "Spectra.susp_loop_adj_equiv"
+        },
+        {
+          "module": "HoTT.Spectra",
+          "symbol": "Spectra.disjoint_basepoint_adj_equiv"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_s1_pushout_spectra_cohomology.test.ts",
+          "symbol": "Spectra.susp_loop_adj_equiv"
+        }
+      ]
+    },
+    "VOL1-CH1-WEDGE-SMASH-ADJ": {
+      "status": "checked",
+      "statement": "The pointed wedge X_* ∨ Y_* satisfies the pointed coproduct universal property and symmetry, and the pointed smash product X_* ∧ Y_* := Cofiber(X_* ∨ Y_* -> X × Y) has left unit S^0_* ∧ X_* ≃_* X_*, symmetry X_* ∧ Y_* ≃_* Y_* ∧ X_*, and the internal pointed mapping space adjunction Map_*(X_* ∧ Y_*, Z_*) ≃ Map_*(X_*, Map_*(Y_*, Z_*)) (HA Prop. 4.8.2.11).",
+      "owners": [
+        {
+          "module": "HoTT.Spectra",
+          "symbol": "Smash.wedge_universal_equiv"
+        },
+        {
+          "module": "HoTT.Spectra",
+          "symbol": "Smash.s0_smash_unit_equiv"
+        },
+        {
+          "module": "HoTT.Spectra",
+          "symbol": "Smash.smash_comm_equiv"
+        },
+        {
+          "module": "HoTT.Spectra",
+          "symbol": "Smash.smash_map_adj_equiv"
+        },
+        {
+          "module": "HigherAlgebra.SmashProduct",
+          "symbol": "HigherAlgebra.smashMapAdjunction"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_b5_smash_product_and_ext_algebra.test.ts",
+          "symbol": "Smash.smash_map_adj_equiv"
+        }
+      ]
+    },
+    "VOL1-CH1-SUSP-CIRCLE-SMASH": {
+      "status": "checked",
+      "statement": "Reduced suspension is pointedly equivalent to smashing with the pointed circle: Σ_* X_* ≃_* S^1_* ∧ X_* for every pointed groupoid X_*, proved with 0 axioms via Pointed Yoneda and naturality of the smash–mapping adjunction.",
+      "owners": [
+        {
+          "module": "HoTT.Spectra",
+          "symbol": "Smash.s1_smash_map_equiv_susp_map"
+        },
+        {
+          "module": "HoTT.Spectra",
+          "symbol": "Smash.susp_equiv_circle_smash"
+        },
+        {
+          "module": "HigherAlgebra.SmashProduct",
+          "symbol": "HigherAlgebra.suspEquivCircleSmash"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_b5_smash_product_and_ext_algebra.test.ts",
+          "symbol": "Smash.susp_equiv_circle_smash"
+        }
+      ]
+    },
+    "VOL1-CH1-NC14B-BASEPOINT-NONCOLLAPSE": {
+      "status": "checked",
+      "statement": "Unpointed Cartesian product and pointed smash product do not collapse on the 0-sphere: TypeEquiv (Prod Bool Bool) (Smash S^0_* S^0_*) -> Empty (NC-14b Part 1).",
+      "owners": [
+        {
+          "module": "HoTT.Spectra",
+          "symbol": "Smash.s0_prod_not_equiv_s0_smash"
+        },
+        {
+          "module": "HigherAlgebra.SmashProduct",
+          "symbol": "HigherAlgebra.s0_prod_not_equiv_s0_smash"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_b5_smash_product_and_ext_algebra.test.ts",
+          "symbol": "Smash.s0_prod_not_equiv_s0_smash"
+        }
+      ]
+    },
+    "VOL1-CH1-OMEGA-SPECTRA-COHOMOLOGY": {
+      "status": "checked",
+      "statement": "For any Ω-spectrum E in Sp and unpointed space T, generalized cohomology satisfies E^n(T) ≃ [Σ^∞ T_+, Σ^n E]_Sp ≃ π_{-n} map_Sp(Σ^∞ T_+, E) (HA §1.4.2), recovering H^0(1; Z) ≃ Z, H^0(S^0; Z) ≃ Z × Z, H^1(S^1; Z) ≃ Z, and non-1-truncatedness ¬IsSetGrpd(Susp Bool).",
+      "owners": [
+        {
+          "module": "HoTT.Spectra",
+          "symbol": "Spectra.cohomology_equiv_pi_neg_map_spectrum"
+        },
+        {
+          "module": "HoTT.Spectra",
+          "symbol": "Spectra.h0_s0_equiv_int_prod"
+        },
+        {
+          "module": "HoTT.Spectra",
+          "symbol": "Spectra.h1_circle_equiv_int"
+        },
+        {
+          "module": "HoTT.Spectra",
+          "symbol": "Spectra.susp_bool_not_isSet"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_s1_pushout_spectra_cohomology.test.ts",
+          "symbol": "Spectra.cohomology_equiv_pi_neg_map_spectrum"
+        }
+      ]
+    },
+    "VOL1-CH2-STABLE-CAT-NONSTABLE-GRPD": {
+      "status": "checked",
+      "statement": "Synthetic stable categories (HA Def. 1.1.1.9) provide zero objects, mutual inverse suspension/loop shifts, and exact triangles annihilating on Ext^0_C(-, W) (HA §1.1.2.8), whereas the ambient category PointedGrpd of pointed spaces is provably not stable (NC-13b Part 1).",
+      "owners": [
+        {
+          "module": "Cat.StableExt",
+          "symbol": "StableExt.StableCat"
+        },
+        {
+          "module": "Cat.StableExt",
+          "symbol": "StableExt.ExactTriangle"
+        },
+        {
+          "module": "Cat.StableExt",
+          "symbol": "StableExt.exact_triangle_ext0_comp_zero"
+        },
+        {
+          "module": "Cat.StableExt",
+          "symbol": "StableExt.pointed_grpd_not_stable"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_s2_stable_categories_and_ext.test.ts",
+          "symbol": "StableExt.pointed_grpd_not_stable"
+        }
+      ]
+    },
+    "VOL1-CH2-ABGROUP-EXT-ENRICHMENT": {
+      "status": "checked",
+      "statement": "Every synthetic stable category C carries canonical Eckmann–Hilton AbGroup enrichment on Hom_{hC}(X, Y) and graded Ext^n_C(X, Y) := π_0 Map_C(X, Y[n]) ≃ π_{-n} map_C(X, Y) (HA Thm. 1.1.2.14).",
+      "owners": [
+        {
+          "module": "Cat.StableExt",
+          "symbol": "StableExt.homAbGroup"
+        },
+        {
+          "module": "Cat.StableExt",
+          "symbol": "StableExt.extAbGroup"
+        },
+        {
+          "module": "Cat.StableExt",
+          "symbol": "StableExt.ext_equiv_pi_neg_map_spectrum"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_s2_stable_categories_and_ext.test.ts",
+          "symbol": "StableExt.homAbGroup"
+        }
+      ]
+    },
+    "VOL1-CH2-EXACT-FUNCTORS": {
+      "status": "checked",
+      "statement": "Exact functors between synthetic stable categories compose cleanly, preserve zero objects, suspensions, and exact triangles, and induce AbHom group homomorphisms on homotopy groups (HA Prop. 1.1.4.1).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.ExactFunctors",
+          "symbol": "HigherAlgebra.ExactFunctor"
+        },
+        {
+          "module": "HigherAlgebra.ExactFunctors",
+          "symbol": "HigherAlgebra.idExactFunctor"
+        },
+        {
+          "module": "HigherAlgebra.ExactFunctors",
+          "symbol": "HigherAlgebra.compExactFunctor"
+        },
+        {
+          "module": "HigherAlgebra.ExactFunctors",
+          "symbol": "HigherAlgebra.exactFunctor_preserves_ext_add"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_b4_ha_triangulated_and_tstructure_heart.test.ts",
+          "symbol": "HigherAlgebra.ExactFunctor"
+        }
+      ]
+    },
+    "VOL1-CH2-NC14A-NONEXACT-REFUTATION": {
+      "status": "checked",
+      "statement": "Non-zero-preserving pointed endofunctors such as constTrueEndofunctor provably fail both zero-object preservation and exact-triangle annihilation into Empty (NC-14a Part 2a).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.ExactFunctors",
+          "symbol": "HigherAlgebra.constTrue_not_zero_preserving"
+        },
+        {
+          "module": "HigherAlgebra.ExactFunctors",
+          "symbol": "HigherAlgebra.constTrue_fails_triangle_preservation"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_b4_ha_triangulated_and_tstructure_heart.test.ts",
+          "symbol": "HigherAlgebra.constTrue_fails_triangle_preservation"
+        }
+      ]
+    },
+    "VOL1-CH2-ROTATION-AND-TRIANGULATED-HC": {
+      "status": "checked",
+      "statement": "Triangle rotation and octahedral cofiber composition (HA Prop. 1.1.2.10) assemble with Volume 0's PreadditiveCat into a Verdier TriangulatedCat structure on hC satisfying representable Hom annihilation and rotated boundary annihilation (-f[1]) ∘ h = 0 (HA Thm. 1.1.3.6).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.Triangulated",
+          "symbol": "HigherAlgebra.TriangleRotationData"
+        },
+        {
+          "module": "HigherAlgebra.Triangulated",
+          "symbol": "HigherAlgebra.OctahedralCofiberData"
+        },
+        {
+          "module": "HigherAlgebra.Triangulated",
+          "symbol": "HigherAlgebra.TriangulatedCat"
+        },
+        {
+          "module": "HigherAlgebra.Triangulated",
+          "symbol": "HigherAlgebra.triangulated_hom_comp_zero"
+        },
+        {
+          "module": "HigherAlgebra.Triangulated",
+          "symbol": "HigherAlgebra.triangulated_rotated_boundary_zero"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_b4_ha_triangulated_and_tstructure_heart.test.ts",
+          "symbol": "HigherAlgebra.TriangulatedCat"
+        }
+      ]
+    },
+    "VOL1-CH3-TSTRUCTURE-ORTHOGONALITY": {
+      "status": "checked",
+      "statement": "A t-structure on an additive homotopy category (HA Def. 1.2.1.1) provides connective/coconnective subcategories (C_{>=0}, C_{<=0}), shift stability, Hom-orthogonality Hom(X[1], Y) = 0, truncations (τ_{>=0}, τ_{<=0}), and full-subcategory PreadditiveCat structure on the heart C^♡ := C_{>=0} ∩ C_{<=0}.",
+      "owners": [
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.TStructure"
+        },
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.HeartObj"
+        },
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.heartPreadditiveCat"
+        },
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.heart_susp_coconn_forces_susp_id_zero"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_b4_ha_triangulated_and_tstructure_heart.test.ts",
+          "symbol": "HigherAlgebra.TStructure"
+        }
+      ]
+    },
+    "VOL1-CH3-NC14A-HEART-DEGREE-SHIFT": {
+      "status": "checked",
+      "statement": "For any heart object A ∈ C^♡ under faithful suspension, if A[1] ∈ C_{<=0} (so A[1] ∈ C^♡) then id_A = 0 and Iso1 C A 0; concretely, suspending a non-zero F_2 heart object strictly exits C^♡ (NC-14a Part 2b).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.heart_shifted_in_heart_iso_zero"
+        },
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.aHeartObj_in_heart"
+        },
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.aHeartObj_susp_not_in_heart"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_b4_ha_triangulated_and_tstructure_heart.test.ts",
+          "symbol": "HigherAlgebra.heart_shifted_in_heart_iso_zero"
+        }
+      ]
+    },
+    "VOL1-CH3-ABELIAN-HEART-THM": {
+      "status": "checked",
+      "statement": "Lurie Higher Algebra Theorem 1.2.1.11 (Beilinson–Bernstein–Deligne): the heart C^♡ of a t-structure directly inhabits Volume 0's AbelianCat (Cat.Homology) with truncated kernels, truncated cokernels, binary biproducts, and canonical Coim_♡(f) ≃ Im_♡(f) isomorphism.",
+      "owners": [
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.HeartBBDData"
+        },
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.heartToAdditiveCat"
+        },
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.heartToAbelianCat"
+        },
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.heart_coim_to_im_iso"
+        },
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.zeroHeartAbelianWitness"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_b4_ha_triangulated_and_tstructure_heart.test.ts",
+          "symbol": "HigherAlgebra.heartToAbelianCat"
+        }
+      ]
+    },
+    "VOL1-CH3-HEART-INHERITED-SNAKE-LES": {
+      "status": "checked",
+      "statement": "Because heartToAbelianCat returns Volume 0's exact AbelianCat type, every t-structure heart C^♡ automatically inherits Kernel.incl_monic, Cokernel.proj_epic, Biproduct.eta, the 6-Term Snake Lemma (Snake.six_term_exact), and Long Exact Sequence connecting-map agreement (LES.direct_delta_and_snake_agreement) with 0 axioms.",
+      "owners": [
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.heart_kernel_incl_monic"
+        },
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.heart_cokernel_proj_epic"
+        },
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.heart_biproduct_eta"
+        },
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.heart_representable_snake_six_term_exact"
+        },
+        {
+          "module": "HigherAlgebra.TStructureHeart",
+          "symbol": "HigherAlgebra.heart_z2_les_snake_agreement"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_b4_ha_triangulated_and_tstructure_heart.test.ts",
+          "symbol": "HigherAlgebra.heart_representable_snake_six_term_exact"
+        }
+      ]
+    },
+    "VOL1-CH4-MASSEY-EXACT-COUPLE": {
+      "status": "checked",
+      "statement": "In any Volume 0 AbelianCat, a Massey exact couple (A, E, i, j, k) with j ∘ i = 0, k ∘ j = 0, i ∘ k = 0 induces page differential d = j ∘ k satisfying d ∘ d = 0 and a derived page window E_{r+1} = ker(d_r)/im(d_r) (HA §1.2.2).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SpectralSeq.ExactCouple"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SpectralSeq.exact_couple_diff_sq_zero"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SpectralSeq.derivedCouplePageWindow"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SpectralSeq.FilteredComplex2"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_s3_resolutions_and_spectral_sequences.test.ts",
+          "symbol": "SpectralSeq.exact_couple_diff_sq_zero"
+        }
+      ]
+    },
+    "VOL1-CH4-CERTIFIED-UCSS-RP2": {
+      "status": "checked",
+      "statement": "LCF-certified Universal Coefficient Spectral Sequence (by cas_spectral_seq) over Z proves H^1(RP^2; Z) = 0 and recovers the Bockstein torsion shift Ext^1_Z(H_1(RP^2), Z) ≅ Z/2Z = H^2(RP^2; Z).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SpectralSeq.ucss_rp2_h1_zero_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SpectralSeq.ucss_rp2_h2_torsion_cert"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_s3_resolutions_and_spectral_sequences.test.ts",
+          "symbol": "SpectralSeq.ucss_rp2_h2_torsion_cert"
+        }
+      ]
+    },
+    "VOL1-CH4-CERTIFIED-AHSS-TORUS-CP2-KU": {
+      "status": "checked",
+      "statement": "LCF-certified Atiyah–Hirzebruch Spectral Sequence (by cas_spectral_seq) computes and kernel-verifies E_r pages on S^1, T^2 (Betti 2), RP^2 (Z/2Z torsion), CP^2, and 2-periodic complex K-theory KU*(RP^2).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SpectralSeq.ahss_s1_h1_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SpectralSeq.ahss_torus_h1_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SpectralSeq.ahss_rp2_e2_torsion_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SpectralSeq.ahss_cp2_h2_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SpectralSeq.ahss_ku_rp2_torsion_cert"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_s3_resolutions_and_spectral_sequences.test.ts",
+          "symbol": "SpectralSeq.ahss_ku_rp2_torsion_cert"
+        }
+      ]
+    },
+    "VOL1-CH5-CONSTRUCTIVE-MODULE-EXT": {
+      "status": "checked",
+      "statement": "Constructive cochain-homotopy module Ext^n_R(M, N) recovers vanishing negative Ext on discrete modules, nonsplit Bockstein Ext^1_Z(Z/2Z, Z/2Z) ≃ Bool and Ext^1_Z(Z/2Z, Z) ≃ Bool, and Koszul Ext^1_{k[x]}(k, k) ≃ k over F_2 and Q (HA §1.3.2).",
+      "owners": [
+        {
+          "module": "Cat.StableExt",
+          "symbol": "StableExt.ext_neg1_discrete_vanishes"
+        },
+        {
+          "module": "Cat.StableExt",
+          "symbol": "StableExt.ext1_Z_Z2_Z2_bockstein_nonsplit"
+        },
+        {
+          "module": "Cat.StableExt",
+          "symbol": "StableExt.ext1_Z_Z2_Z_equiv_bool"
+        },
+        {
+          "module": "Cat.StableExt",
+          "symbol": "StableExt.koszul_F2x_gen_not_coboundary"
+        },
+        {
+          "module": "Cat.StableExt",
+          "symbol": "StableExt.koszul_Qx_ext1_equiv_rat"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_s2_stable_categories_and_ext.test.ts",
+          "symbol": "StableExt.ext1_Z_Z2_Z2_bockstein_nonsplit"
+        }
+      ]
+    },
+    "VOL1-CH5-CERTIFIED-EXT-TOR-CAS": {
+      "status": "checked",
+      "statement": "Typed BigInt CAS projective resolutions and 2-variable Schreyer-syzygy Koszul complexes (by cas_ext) kernel-certify Ext^1_Z(Z/4, Z/6) ≅ Z/2, Tor_1^Z(Z/4, Z/6) ≅ Z/2, and bivariate Koszul Ext^1, Ext^2_{F_2[x,y]}(F_2, F_2).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SpectralSeq.ext1_z4_z6_gcd2_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SpectralSeq.tor1_z4_z6_gcd2_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SpectralSeq.koszul_f2xy_ext1_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SpectralSeq.koszul_f2xy_ext2_cert"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_s3_resolutions_and_spectral_sequences.test.ts",
+          "symbol": "SpectralSeq.koszul_f2xy_ext2_cert"
+        }
+      ]
+    },
+    "VOL1-CH5-YONEDA-DUAL-NUMBERS-POLY": {
+      "status": "checked",
+      "statement": "Over the dual numbers R = F_2[x]/(x^2), chain-map cocycle lifting across the periodic projective resolution certifies v ⌣ v != 0 in Ext^2_R(F_2, F_2) via by cas_ext_mul, proving polynomial non-nilpotence of Ext^*_R(F_2, F_2) ≅ F_2[v] (HA §1.1.2.15).",
+      "owners": [
+        {
+          "module": "Cat.StableExt",
+          "symbol": "StableExt.yonedaCup"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "ExtAlg.f2_dual_v_sq_nonzero_cert"
+        },
+        {
+          "module": "HigherAlgebra.SmashProduct",
+          "symbol": "HigherAlgebra.f2_dual_yoneda_v_sq_nonzero"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_b5_smash_product_and_ext_algebra.test.ts",
+          "symbol": "HigherAlgebra.f2_dual_yoneda_v_sq_nonzero"
+        }
+      ]
+    },
+    "VOL1-CH5-YONEDA-KOSZUL-EXTERIOR": {
+      "status": "checked",
+      "statement": "Over the bivariate Koszul polynomial algebra R = F_2[x, y], chain-map cocycle lifting certifies e_1 ⌣ e_1 = 0, e_2 ⌣ e_2 = 0, e_1 ⌣ e_2 != 0, and e_2 ⌣ e_1 != 0 via by cas_ext_mul, establishing the exterior algebra structure Ext^*_R(F_2, F_2) ≅ Λ_{F_2}(e_1, e_2) and rejecting forged lifts (NC-14b Part 2).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "ExtAlg.koszul_f2xy_e1_sq_zero_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "ExtAlg.koszul_f2xy_e1_e2_nonzero_cert"
+        },
+        {
+          "module": "HigherAlgebra.SmashProduct",
+          "symbol": "HigherAlgebra.koszul_f2xy_yoneda_e1_sq_zero"
+        },
+        {
+          "module": "HigherAlgebra.SmashProduct",
+          "symbol": "HigherAlgebra.koszul_f2xy_yoneda_e2_sq_zero"
+        },
+        {
+          "module": "HigherAlgebra.SmashProduct",
+          "symbol": "HigherAlgebra.koszul_f2xy_yoneda_e1_e2_nonzero"
+        },
+        {
+          "module": "HigherAlgebra.SmashProduct",
+          "symbol": "HigherAlgebra.koszul_f2xy_yoneda_e2_e1_nonzero"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_b5_smash_product_and_ext_algebra.test.ts",
+          "symbol": "HigherAlgebra.koszul_f2xy_yoneda_e1_e2_nonzero"
+        }
+      ]
+    },
+    "VOL1-CH5-E-INFTY-RING-SPECTRA-HORIZON": {
+      "status": "checked",
+      "statement": "The sphere prespectrum S := Σ^∞ S^0_*, left/right smash unit equivalences, graded smash symmetry, and bidegree Day smash–mapping adjunction on spectra (@ha[7.1.1.5] / @kerodon[01C0]) are proved with 0 axioms in HigherAlgebra.SymmetricMonoidalSpectra.",
+      "owners": [
+        {
+          "module": "HigherAlgebra.SymmetricMonoidalSpectra",
+          "symbol": "HigherAlgebra.SpherePrespectrum"
+        },
+        {
+          "module": "HigherAlgebra.SymmetricMonoidalSpectra",
+          "symbol": "HigherAlgebra.sphere_left_smash_unit_equiv"
+        },
+        {
+          "module": "HigherAlgebra.SymmetricMonoidalSpectra",
+          "symbol": "HigherAlgebra.day_spectrum_bidegree_adj_equiv"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_m3_symmetric_monoidal_day_and_spectra.test.ts",
+          "symbol": "HigherAlgebra.SpherePrespectrum"
+        }
+      ]
+    },
+    "VOL1-CH6-GABRIEL-ZISMAN-ROOFS": {
+      "status": "checked",
+      "statement": "Gabriel–Zisman left multiplicative systems (LeftMultiplicativeSystem1), constructive left roof composition via Ore squares (composeLeftRoof_ore_commutes), reflective Bousfield localization W_L-locality (reflective_local_hom_equiv), and the NC-15a Part 2a non-Ore SpanCat refutation (nonOreSpan_fails_leftOre) are proved with 0 axioms.",
+      "owners": [
+        {
+          "module": "CategoryTheory.Localization",
+          "symbol": "CategoryTheory.LeftMultiplicativeSystem1"
+        },
+        {
+          "module": "CategoryTheory.Localization",
+          "symbol": "CategoryTheory.composeLeftRoof"
+        },
+        {
+          "module": "CategoryTheory.Localization",
+          "symbol": "CategoryTheory.composeLeftRoof_ore_commutes"
+        },
+        {
+          "module": "CategoryTheory.Localization",
+          "symbol": "CategoryTheory.reflective_local_hom_equiv"
+        },
+        {
+          "module": "CategoryTheory.Localization",
+          "symbol": "CategoryTheory.nonOreSpan_fails_leftOre"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_m2_localization_dold_kan_and_heart_kernels.test.ts",
+          "symbol": "CategoryTheory.composeLeftRoof_ore_commutes"
+        }
+      ]
+    },
+    "VOL1-CH6-QUASI-ISO-TWO-OF-THREE": {
+      "status": "checked",
+      "statement": "Functorial weak equivalences / chain-complex quasi-isomorphisms satisfy identity, composition, and full left/right 2-out-of-3 closure (HA §1.3.4.1), while 0 : Z/2Z[0] -> 0 provably fails quasi-isomorphism (NC-15a Part 2b).",
+      "owners": [
+        {
+          "module": "CategoryTheory.Localization",
+          "symbol": "CategoryTheory.IsFunctorWeakEquiv"
+        },
+        {
+          "module": "CategoryTheory.Localization",
+          "symbol": "CategoryTheory.quasiIso_two_out_of_three_right"
+        },
+        {
+          "module": "CategoryTheory.Localization",
+          "symbol": "CategoryTheory.quasiIso_two_out_of_three_left"
+        },
+        {
+          "module": "CategoryTheory.Localization",
+          "symbol": "CategoryTheory.zeroMap_Z2_not_quasiIso"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_m2_localization_dold_kan_and_heart_kernels.test.ts",
+          "symbol": "CategoryTheory.quasiIso_two_out_of_three_right"
+        }
+      ]
+    },
+    "VOL1-CH6-HEART-TRUNCATED-KERNELS": {
+      "status": "checked",
+      "statement": "Constructive heart kernels ker_♡(f) := τ_{>=0} fib(f) and cokernels coker_♡(f) := τ_{<=0} cofib(f) satisfy Volume 0's exact Abelian.KernelData and Abelian.CokernelData universal properties directly from fiber/cofiber lifting and t-structure orthogonality (HA Prop. 1.2.1.10).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.DoldKanDerived",
+          "symbol": "HigherAlgebra.TruncatedFiberHeartSpec"
+        },
+        {
+          "module": "HigherAlgebra.DoldKanDerived",
+          "symbol": "HigherAlgebra.derive_heart_kernel_from_trunc_fiber"
+        },
+        {
+          "module": "HigherAlgebra.DoldKanDerived",
+          "symbol": "HigherAlgebra.TruncatedCofiberHeartSpec"
+        },
+        {
+          "module": "HigherAlgebra.DoldKanDerived",
+          "symbol": "HigherAlgebra.derive_heart_cokernel_from_trunc_cofiber"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_m2_localization_dold_kan_and_heart_kernels.test.ts",
+          "symbol": "HigherAlgebra.derive_heart_kernel_from_trunc_fiber"
+        }
+      ]
+    },
+    "VOL1-CH6-DOLD-KAN-CORRESPONDENCE": {
+      "status": "checked",
+      "statement": "The bounded constructive Dold–Kan correspondence between SimplicialAb1 and ConnectiveChain1 establishes N(Γ(C)) ≃ C, boundary compatibility, and the degeneracy splitting A_1 ≃ N_1(A) ⊕ A_0 (HA Thm. 1.2.3.7), paired with NC-15a Part 2c unnormalized degeneracy non-vanishing.",
+      "owners": [
+        {
+          "module": "HigherAlgebra.DoldKanDerived",
+          "symbol": "HigherAlgebra.doldKanGamma"
+        },
+        {
+          "module": "HigherAlgebra.DoldKanDerived",
+          "symbol": "HigherAlgebra.MooreN1"
+        },
+        {
+          "module": "HigherAlgebra.DoldKanDerived",
+          "symbol": "HigherAlgebra.doldKan_N_Gamma_equiv"
+        },
+        {
+          "module": "HigherAlgebra.DoldKanDerived",
+          "symbol": "HigherAlgebra.doldKan_N_Gamma_boundary_compat"
+        },
+        {
+          "module": "HigherAlgebra.DoldKanDerived",
+          "symbol": "HigherAlgebra.doldKan_Gamma_N_splitting_equiv"
+        },
+        {
+          "module": "HigherAlgebra.DoldKanDerived",
+          "symbol": "HigherAlgebra.unnormalized_degeneracy_nonzero"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_m2_localization_dold_kan_and_heart_kernels.test.ts",
+          "symbol": "HigherAlgebra.doldKan_N_Gamma_equiv"
+        }
+      ]
+    },
+    "VOL1-CH7-SYMMETRIC-CLOSED-MONOIDAL": {
+      "status": "checked",
+      "statement": "MonoidalCat1, BraidedMonoidalCat1, SymmetricMonoidalCat1, and ClosedMonoidalCat1 are formalized with concrete Bool instances and non-trivial swap involution (HA §2.1.3), while strict endofunctor composition ([Bool, Bool], ∘, id) provably refutes braiding and symmetry (NC-15b Part 1).",
+      "owners": [
+        {
+          "module": "CategoryTheory.MonoidalDay",
+          "symbol": "CategoryTheory.MonoidalCat1"
+        },
+        {
+          "module": "CategoryTheory.MonoidalDay",
+          "symbol": "CategoryTheory.SymmetricMonoidalCat1"
+        },
+        {
+          "module": "CategoryTheory.MonoidalDay",
+          "symbol": "CategoryTheory.ClosedMonoidalCat1"
+        },
+        {
+          "module": "CategoryTheory.MonoidalDay",
+          "symbol": "CategoryTheory.BoolClosedMonoidalCat1"
+        },
+        {
+          "module": "CategoryTheory.MonoidalDay",
+          "symbol": "CategoryTheory.endoBoolMonoidal_not_braided"
+        },
+        {
+          "module": "CategoryTheory.MonoidalDay",
+          "symbol": "CategoryTheory.endoBoolMonoidal_not_symmetric"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_m3_symmetric_monoidal_day_and_spectra.test.ts",
+          "symbol": "CategoryTheory.endoBoolMonoidal_not_braided"
+        }
+      ]
+    },
+    "VOL1-CH7-DAY-CONVOLUTION-INTERNAL-HOM": {
+      "status": "checked",
+      "statement": "Day convolution (F ⊛ G)(d) is constructed synthetically via Volume 0 CoendSet with 0-axiom universal bilinear property dayConv_universal_equiv, unit intro dayLeftUnitIntro, and Day internal Hom adjunction day_bilinear_equiv_internal_hom (HA §2.2.6.2).",
+      "owners": [
+        {
+          "module": "CategoryTheory.MonoidalDay",
+          "symbol": "CategoryTheory.DayConvObj"
+        },
+        {
+          "module": "CategoryTheory.MonoidalDay",
+          "symbol": "CategoryTheory.dayConv_universal_equiv"
+        },
+        {
+          "module": "CategoryTheory.MonoidalDay",
+          "symbol": "CategoryTheory.DayUnitCopsh"
+        },
+        {
+          "module": "CategoryTheory.MonoidalDay",
+          "symbol": "CategoryTheory.dayLeftUnitIntro"
+        },
+        {
+          "module": "CategoryTheory.MonoidalDay",
+          "symbol": "CategoryTheory.day_bilinear_equiv_internal_hom"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_m3_symmetric_monoidal_day_and_spectra.test.ts",
+          "symbol": "CategoryTheory.dayConv_universal_equiv"
+        }
+      ]
+    },
+    "VOL1-CH7-SPHERE-SPECTRUM-DAY-SMASH": {
+      "status": "checked",
+      "statement": "The sphere prespectrum SpherePrespectrum := Σ^∞ S^0_* satisfies S_0 ≡ S^0_*, S_1 ≃ Circle, left/right smash unit equivalences, graded smash symmetry, bidegree Day smash–mapping adjunction, and 0th-space corepresentability (@ha[7.1.1.5] / @kerodon[01C0]).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.SymmetricMonoidalSpectra",
+          "symbol": "HigherAlgebra.SpherePrespectrum"
+        },
+        {
+          "module": "HigherAlgebra.SymmetricMonoidalSpectra",
+          "symbol": "HigherAlgebra.spherePrespectrum_level1_equiv_circle"
+        },
+        {
+          "module": "HigherAlgebra.SymmetricMonoidalSpectra",
+          "symbol": "HigherAlgebra.sphere_left_smash_unit_equiv"
+        },
+        {
+          "module": "HigherAlgebra.SymmetricMonoidalSpectra",
+          "symbol": "HigherAlgebra.sphere_right_smash_unit_equiv"
+        },
+        {
+          "module": "HigherAlgebra.SymmetricMonoidalSpectra",
+          "symbol": "HigherAlgebra.prespectrum_graded_smash_symm"
+        },
+        {
+          "module": "HigherAlgebra.SymmetricMonoidalSpectra",
+          "symbol": "HigherAlgebra.day_spectrum_bidegree_adj_equiv"
+        },
+        {
+          "module": "HigherAlgebra.SymmetricMonoidalSpectra",
+          "symbol": "HigherAlgebra.sphere_spectrum_corepresents_zeroth_space"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_m3_symmetric_monoidal_day_and_spectra.test.ts",
+          "symbol": "HigherAlgebra.day_spectrum_bidegree_adj_equiv"
+        }
+      ]
+    },
+    "VOL1-CH8-ASSOC-COMM-ALG-COPRODUCT": {
+      "status": "checked",
+      "statement": "Associative algebras AssocAlg and commutative algebras CommAlg satisfy middle-four interchange and the universal tensor coproduct equivalence CommAlgHom(A ⊗ B, C) ≃ CommAlgHom(A, C) × CommAlgHom(B, C) (HA Prop. 3.2.4.7), while M_2(F_2) inhabits AssocAlg and refutes CommAlg (NC-15b Part 2a).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.AlgebrasModules",
+          "symbol": "HigherAlgebra.AssocAlg"
+        },
+        {
+          "module": "HigherAlgebra.AlgebrasModules",
+          "symbol": "HigherAlgebra.CommAlg"
+        },
+        {
+          "module": "HigherAlgebra.AlgebrasModules",
+          "symbol": "HigherAlgebra.tensorCommAlg"
+        },
+        {
+          "module": "HigherAlgebra.AlgebrasModules",
+          "symbol": "HigherAlgebra.commAlg_tensor_coproduct_universal_equiv"
+        },
+        {
+          "module": "HigherAlgebra.AlgebrasModules",
+          "symbol": "HigherAlgebra.Mat2F2AssocAlg"
+        },
+        {
+          "module": "HigherAlgebra.AlgebrasModules",
+          "symbol": "HigherAlgebra.mat2F2_not_commutative"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_m4_algebras_modules_and_barr_beck.test.ts",
+          "symbol": "HigherAlgebra.commAlg_tensor_coproduct_universal_equiv"
+        }
+      ]
+    },
+    "VOL1-CH8-MODULES-RELATIVE-TENSOR-SCALARS": {
+      "status": "checked",
+      "statement": "Left, right, and bimodules (LMod, RMod, BMod), the free–forgetful adjunction (free_lmod_adjunction_equiv), the synthetic relative tensor product M ⊗_A N via Pushout + Trunc0 (relTensor_universal_equiv), and the scalar extension–restriction adjunction S ⊗_R - ⊣ Res^S_R (scalar_ext_res_adjunction_equiv) are proved with 0 axioms (HA §§4.2–4.5).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.AlgebrasModules",
+          "symbol": "HigherAlgebra.LMod"
+        },
+        {
+          "module": "HigherAlgebra.AlgebrasModules",
+          "symbol": "HigherAlgebra.free_lmod_adjunction_equiv"
+        },
+        {
+          "module": "HigherAlgebra.AlgebrasModules",
+          "symbol": "HigherAlgebra.RelTensorSet"
+        },
+        {
+          "module": "HigherAlgebra.AlgebrasModules",
+          "symbol": "HigherAlgebra.relTensor_universal_equiv"
+        },
+        {
+          "module": "HigherAlgebra.AlgebrasModules",
+          "symbol": "HigherAlgebra.scalar_ext_res_adjunction_equiv"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_m4_algebras_modules_and_barr_beck.test.ts",
+          "symbol": "HigherAlgebra.relTensor_universal_equiv"
+        }
+      ]
+    },
+    "VOL1-CH8-BARR-BECK-AND-BECK-CHEVALLEY": {
+      "status": "checked",
+      "statement": "Eilenberg–Moore algebras EilenbergMooreCat1, absolute split coequalizer universality (SplitCoequalizer1), canonical U-split algebra presentations (emAlg_canonical_split_coequalizer), conservative Barr–Beck counit reflection (barr_beck_reflect_counit_iso), the Beck–Chevalley mate transformation (beck_chevalley_mate), and NC-15b Part 2b non-conservative refutation (constUnitPoset_not_conservative) are proved with 0 axioms (HA §4.7).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.BarrBeck",
+          "symbol": "HigherAlgebra.EilenbergMooreCat1"
+        },
+        {
+          "module": "HigherAlgebra.BarrBeck",
+          "symbol": "HigherAlgebra.SplitCoequalizer1"
+        },
+        {
+          "module": "HigherAlgebra.BarrBeck",
+          "symbol": "HigherAlgebra.emAlg_canonical_split_coequalizer"
+        },
+        {
+          "module": "HigherAlgebra.BarrBeck",
+          "symbol": "HigherAlgebra.barr_beck_reflect_counit_iso"
+        },
+        {
+          "module": "HigherAlgebra.BarrBeck",
+          "symbol": "HigherAlgebra.beck_chevalley_mate"
+        },
+        {
+          "module": "HigherAlgebra.BarrBeck",
+          "symbol": "HigherAlgebra.constUnitPoset_not_conservative"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_m4_algebras_modules_and_barr_beck.test.ts",
+          "symbol": "HigherAlgebra.barr_beck_reflect_counit_iso"
+        }
+      ]
+    },
+    "VOL1-CH9-TWO-SIDED-BAR-TOR": {
+      "status": "checked",
+      "statement": "Normalized two-sided Bar complexes B_*(M, A, N) and LCF-certified by cas_bar_tor theorems verify orthogonal/separable vanishing over F_2 × F_2, infinite derived Bar homology over F_2[x]/(x^2), and integral group homology Tor_1^{Z[C_2]}(Z, Z) ≅ H_1(BC_2; Z) ≅ Z/2Z with 0 axioms (HA §4.4.2 & §5.2.2).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "BarHH.z_c2_bar_tor1_torsion_cert"
+        },
+        {
+          "module": "HigherAlgebra.BarHochschild",
+          "symbol": "HigherAlgebra.f2_etale_bar_tor0_orthog_vanishes"
+        },
+        {
+          "module": "HigherAlgebra.BarHochschild",
+          "symbol": "HigherAlgebra.f2_etale_bar_tor1_vanishes"
+        },
+        {
+          "module": "HigherAlgebra.BarHochschild",
+          "symbol": "HigherAlgebra.f2_dual_bar_tor1_rank1"
+        },
+        {
+          "module": "HigherAlgebra.BarHochschild",
+          "symbol": "HigherAlgebra.z_c2_bar_tor1_group_homology_z2"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_m5_bar_resolution_and_hochschild_cas.test.ts",
+          "symbol": "HigherAlgebra.z_c2_bar_tor1_group_homology_z2"
+        }
+      ]
+    },
+    "VOL1-CH9-HOCHSCHILD-ETALE-VS-SINGULAR": {
+      "status": "checked",
+      "statement": "Normalized cyclic Hochschild complexes and LCF-certified by cas_hochschild theorems separate étale HKR vanishing HH_1(R × R) = HH_2(R × R) = 0 from periodic dual numbers HH_k(F_2[x]/(x^2)) ≅ F_2^2, HH_k(Q[x]/(x^2)) ≅ Q, and integral 2-torsion HH_1(Z[x]/(x^2)) ≅ Z ⊕ Z/2Z, while rejecting non-associative multiplication tables in checkTerm (NC-15b Part 3, HA §5.3.3.1).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "BarHH.f2_etale_hh1_zero_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "BarHH.q_dual_hh1_rank1_cert"
+        },
+        {
+          "module": "HigherAlgebra.BarHochschild",
+          "symbol": "HigherAlgebra.f2_etale_hh0_rank2"
+        },
+        {
+          "module": "HigherAlgebra.BarHochschild",
+          "symbol": "HigherAlgebra.f2_etale_hh1_vanishes"
+        },
+        {
+          "module": "HigherAlgebra.BarHochschild",
+          "symbol": "HigherAlgebra.f2_etale_hh2_vanishes"
+        },
+        {
+          "module": "HigherAlgebra.BarHochschild",
+          "symbol": "HigherAlgebra.f2_dual_hh1_periodic"
+        },
+        {
+          "module": "HigherAlgebra.BarHochschild",
+          "symbol": "HigherAlgebra.z_dual_hh1_two_torsion"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_m5_bar_resolution_and_hochschild_cas.test.ts",
+          "symbol": "HigherAlgebra.f2_etale_hh1_vanishes"
+        }
+      ]
+    },
+    "VOL1-CH9-THH-ETALE-HORIZON": {
+      "status": "checked",
+      "statement": "Étale algebra square-zero lifting invariance and cotangent vanishing (@ha[7.5.1.1] / @kerodon[01D2] / @stacks[00U0]) are proved with 0 axioms via idempotent derivation vanishing (f2Etale_is_formally_unramified), constructive Hensel square-zero lifting (etale_f2_sqZero_lifting_equiv), and LCF-certified H_0(L) = H_1(L) = 0 on R[e]/(e^2 - e) over F_2, Z, and Q (Chapters 11–12).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.EtaleInvariance",
+          "symbol": "HigherAlgebra.f2Etale_is_formally_unramified"
+        },
+        {
+          "module": "HigherAlgebra.EtaleInvariance",
+          "symbol": "HigherAlgebra.etale_f2_sqZero_lifting_equiv"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "Cotangent.f2_etale_h0_zero_cert"
+        },
+        {
+          "module": "HigherAlgebra.CertifiedCotangent",
+          "symbol": "HigherAlgebra.z_etale_cotangent_h0_vanishes"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_d4_cotangent_square_zero_and_etale.test.ts",
+          "symbol": "HigherAlgebra.etale_f2_sqZero_lifting_equiv"
+        }
+      ]
+    },
+    "VOL1-CH10-DUALIZABLE-SNAKE-BIDUAL": {
+      "status": "checked",
+      "statement": "Monoidal dualizability data DualityDatum1 (coev : I -> X ⊗ X^∨, ev : X^∨ ⊗ X -> I, and both zig-zag snake identities) and braided symmetric biduality pairings (symmBidualCoev, symmBidualEv) are formalized with 0 axioms in HigherAlgebra.DualizabilityTrace (HA §4.6.1.7).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.DualityDatum1"
+        },
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.boolUnitDualityDatum"
+        },
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.symmBidualCoev"
+        },
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.symmBidualEv"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_d3_dualizability_traces_and_projectives.test.ts",
+          "symbol": "HigherAlgebra.DualityDatum1"
+        }
+      ]
+    },
+    "VOL1-CH10-SYMM-TRACE-AND-DENNIS-HH0": {
+      "status": "checked",
+      "statement": "Symmetric monoidal categorical trace symMonTrace(f) ∈ End(I), Euler dimension symMonDim(X), general categorical trace cyclicity symMonTrace_cyclic : tr(g ∘ f) = tr(f ∘ g), Pushout+Trunc0 zeroth Hochschild homology HH0Set(A) = A/[A, A], Dennis trace dennisTraceMat2F2_cyclic, and non-commutator non-vanishing [E_{11}] != [0] in HH_0(M_2(F_2)) are proved with 0 axioms.",
+      "owners": [
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.symMonTrace"
+        },
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.symMonDim"
+        },
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.symMonTrace_cyclic"
+        },
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.HH0Set"
+        },
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.hh0_cyclic"
+        },
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.dennisTraceMat2F2_cyclic"
+        },
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.mat2_hh0_E11_ne_zero"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_d3_dualizability_traces_and_projectives.test.ts",
+          "symbol": "HigherAlgebra.symMonTrace_cyclic"
+        }
+      ]
+    },
+    "VOL1-CH10-PROJECTIVE-DUALIZABLE-AND-NC16B1": {
+      "status": "checked",
+      "statement": "Finitely generated projective R-modules (retracts of R^n) coincide with dualizable R-modules carrying finite dual bases (dualizableRMod_implies_fgProjective, fgProjective_implies_dualizableRMod, HA Prop. 7.2.2.7), whereas the torsion Z-module Z/2Z satisfies Hom_Z(Z/2Z, Z) = 0 and provably refutes monoidal dualizability over Z for every candidate dual carrier (z2_not_dualizable_over_Z, NC-16b Part 1).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.FreePowRMod"
+        },
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.dualizableRMod_implies_fgProjective"
+        },
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.fgProjective_implies_dualizableRMod"
+        },
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.projectiveEndoTrace_regular_id"
+        },
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.z2_to_int_linear_is_zero"
+        },
+        {
+          "module": "HigherAlgebra.DualizabilityTrace",
+          "symbol": "HigherAlgebra.z2_not_dualizable_over_Z"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_d3_dualizability_traces_and_projectives.test.ts",
+          "symbol": "HigherAlgebra.z2_not_dualizable_over_Z"
+        }
+      ]
+    },
+    "VOL1-CH11-DERIVATIONS-SQZERO-KAEHLER": {
+      "status": "checked",
+      "statement": "Relative A-derivations Der_A(B, M), trivial square-zero extensions TrivSqZeroExt1(B, M) = B ⊕ M with ideal square vanishing, and the section/Kähler corepresentability equivalences Der_A(B, M) ≃ Hom_{CAlg_{A//B}}(B, B ⊕ M) ≃ Hom_B(Ω^1_{B/A}, M) (HA Prop. 7.3.4.14 / Stacks 00RO) are proved with 0 axioms.",
+      "owners": [
+        {
+          "module": "HigherAlgebra.CotangentDeformation",
+          "symbol": "HigherAlgebra.Derivation1"
+        },
+        {
+          "module": "HigherAlgebra.CotangentDeformation",
+          "symbol": "HigherAlgebra.TrivSqZeroExt1"
+        },
+        {
+          "module": "HigherAlgebra.CotangentDeformation",
+          "symbol": "HigherAlgebra.sqZero_ideal_mul_zero"
+        },
+        {
+          "module": "HigherAlgebra.CotangentDeformation",
+          "symbol": "HigherAlgebra.derivation_equiv_sqZero_section"
+        },
+        {
+          "module": "HigherAlgebra.CotangentDeformation",
+          "symbol": "HigherAlgebra.KaehlerDiffUniversal1"
+        },
+        {
+          "module": "HigherAlgebra.CotangentDeformation",
+          "symbol": "HigherAlgebra.kaehler_hom_equiv_sqZero_section"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_d4_cotangent_square_zero_and_etale.test.ts",
+          "symbol": "HigherAlgebra.derivation_equiv_sqZero_section"
+        }
+      ]
+    },
+    "VOL1-CH11-TRANSITIVITY-CONORMAL-TORSOR": {
+      "status": "checked",
+      "statement": "Dual cotangent transitivity exactness 0 -> Der_B(C, M) -> Der_A(C, M) -> Der_A(B, f_* M) (transitivity_derivation_kernel_equiv), conormal I^2-annihilation (conormal_derivation_vanishes_on_I_sq, HA Thm. 7.3.3.5), and the square-zero deformation Der_A(B, I)-torsor action on algebra lifts (sqZeroLift_act_by_derivation, HA Thm. 7.4.1.26) are proved with 0 axioms.",
+      "owners": [
+        {
+          "module": "HigherAlgebra.CotangentDeformation",
+          "symbol": "HigherAlgebra.transitivity_derivation_kernel_equiv"
+        },
+        {
+          "module": "HigherAlgebra.CotangentDeformation",
+          "symbol": "HigherAlgebra.conormal_derivation_vanishes_on_I_sq"
+        },
+        {
+          "module": "HigherAlgebra.CotangentDeformation",
+          "symbol": "HigherAlgebra.SqZeroExt1"
+        },
+        {
+          "module": "HigherAlgebra.CotangentDeformation",
+          "symbol": "HigherAlgebra.sqZeroLift_act_by_derivation"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_d4_cotangent_square_zero_and_etale.test.ts",
+          "symbol": "HigherAlgebra.sqZeroLift_act_by_derivation"
+        }
+      ]
+    },
+    "VOL1-CH11-ETALE-LIFTING-AND-NC16B2": {
+      "status": "checked",
+      "statement": "Separable étale F_2 × F_2 has identically zero derivations (f2Etale_is_formally_unramified) and unique constructive Hensel square-zero lifting Hom(F_2 × F_2, F_2[t]/(t^3)) ≃ Hom(F_2 × F_2, F_2[t]/(t^2)) (etale_f2_sqZero_lifting_equiv, HA Thm. 7.5.1.1), whereas the singular identity map F_2[x]/(x^2) -> F_2[t]/(t^2) (x ↦ t) provably admits no lift to F_2[t]/(t^3) (singular_dualNumbers_sqZero_lift_obstructed, NC-16b Part 2).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.EtaleInvariance",
+          "symbol": "HigherAlgebra.IsFormallyUnramified1"
+        },
+        {
+          "module": "HigherAlgebra.EtaleInvariance",
+          "symbol": "HigherAlgebra.F2EtaleCommRing1"
+        },
+        {
+          "module": "HigherAlgebra.EtaleInvariance",
+          "symbol": "HigherAlgebra.f2Etale_is_formally_unramified"
+        },
+        {
+          "module": "HigherAlgebra.EtaleInvariance",
+          "symbol": "HigherAlgebra.etale_f2_sqZero_lifting_equiv"
+        },
+        {
+          "module": "HigherAlgebra.EtaleInvariance",
+          "symbol": "HigherAlgebra.singular_dualNumbers_sqZero_lift_obstructed"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_d4_cotangent_square_zero_and_etale.test.ts",
+          "symbol": "HigherAlgebra.singular_dualNumbers_sqZero_lift_obstructed"
+        }
+      ]
+    },
+    "VOL1-CH12-CERTIFIED-ETALE-AND-SMOOTH-JACOBIAN": {
+      "status": "checked",
+      "statement": "Symbolic multivariate polynomial Jacobians and trusted-kernel CotangentCert (`by cas_cotangent`) certify vanishing naive cotangent homology H_0(L) = H_1(L) = 0 on étale R[e]/(e^2 - e) over F_2, Z, and Q, and rank-1 Kähler differentials with unobstructed H_1(L) = 0 on smooth Laurent R[x,y]/(xy - 1) at (1, 1).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "Cotangent.f2_etale_h0_zero_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "Cotangent.q_smooth_laurent_h0_rank1_cert"
+        },
+        {
+          "module": "HigherAlgebra.CertifiedCotangent",
+          "symbol": "HigherAlgebra.f2_etale_cotangent_h0_vanishes"
+        },
+        {
+          "module": "HigherAlgebra.CertifiedCotangent",
+          "symbol": "HigherAlgebra.z_etale_cotangent_h0_vanishes"
+        },
+        {
+          "module": "HigherAlgebra.CertifiedCotangent",
+          "symbol": "HigherAlgebra.z_etale_cotangent_h1_vanishes"
+        },
+        {
+          "module": "HigherAlgebra.CertifiedCotangent",
+          "symbol": "HigherAlgebra.z_smooth_laurent_h0_rank1"
+        },
+        {
+          "module": "HigherAlgebra.CertifiedCotangent",
+          "symbol": "HigherAlgebra.z_smooth_laurent_h1_vanishes"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_d5_certified_cotangent_and_hkr_cas.test.ts",
+          "symbol": "HigherAlgebra.z_etale_cotangent_h0_vanishes"
+        }
+      ]
+    },
+    "VOL1-CH12-CERTIFIED-DUAL-HKR-TORSION": {
+      "status": "checked",
+      "statement": "On singular dual numbers R[x]/(x^2), `by cas_cotangent` certifies Leibniz ∂/∂x, non-vanishing singular conormal syzygy H_1(L_{Z[x]/(x^2)/Z}) ≅ Z != 0, and integral 2-torsion Ω^1_{Z[x]/(x^2)/Z} ≅ Z ⊕ Z/2Z matching Wave 8's HH_1(Z[x]/(x^2)) ≅ Z ⊕ Z/2Z (z_dual_hkr_hh1_omega1_torsion_match).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "Cotangent.z_dual_omega1_two_torsion_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "Cotangent.z_dual_h1_rank1_nonzero_cert"
+        },
+        {
+          "module": "HigherAlgebra.CertifiedCotangent",
+          "symbol": "HigherAlgebra.f2_dual_dx_is_leibniz_derivation"
+        },
+        {
+          "module": "HigherAlgebra.CertifiedCotangent",
+          "symbol": "HigherAlgebra.f2_dual_cotangent_h0_rank2"
+        },
+        {
+          "module": "HigherAlgebra.CertifiedCotangent",
+          "symbol": "HigherAlgebra.f2_dual_cotangent_h1_nonzero"
+        },
+        {
+          "module": "HigherAlgebra.CertifiedCotangent",
+          "symbol": "HigherAlgebra.z_dual_omega1_two_torsion"
+        },
+        {
+          "module": "HigherAlgebra.CertifiedCotangent",
+          "symbol": "HigherAlgebra.z_dual_cotangent_h1_nonzero"
+        },
+        {
+          "module": "HigherAlgebra.CertifiedCotangent",
+          "symbol": "HigherAlgebra.z_dual_hkr_hh1_omega1_torsion_match"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_d5_certified_cotangent_and_hkr_cas.test.ts",
+          "symbol": "HigherAlgebra.z_dual_hkr_hh1_omega1_torsion_match"
+        }
+      ]
+    },
+    "VOL1-CH12-NC16B3-COTANGENT-ANTIFORGERY": {
+      "status": "checked",
+      "statement": "Trusted kernel checkTerm (DerivationCert & CotangentCert) and `by cas_cotangent` deterministically reject forged non-Leibniz operators (D(1) != 0 and D(x^2) != 2x D(x)), non-annihilated relation polynomials, forged H_1(L) = 0 smoothness claims on Z[x]/(x^2), and forged torsion-free SNF diagonals (NC-16b Part 3).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "Cotangent.f2_dual_dx_derivation_cert"
+        },
+        {
+          "module": "HigherAlgebra.CertifiedCotangent",
+          "symbol": "HigherAlgebra.f2_dual_dx_is_leibniz_derivation"
+        },
+        {
+          "module": "HigherAlgebra.CertifiedCotangent",
+          "symbol": "HigherAlgebra.z_dual_cotangent_h1_nonzero"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_d5_certified_cotangent_and_hkr_cas.test.ts",
+          "symbol": "Cotangent.f2_dual_dx_derivation_cert"
+        }
+      ]
+    },
+    "VOL1-CH13-INFGRP-SEGAL-ORBITS-FIXED": {
+      "status": "checked",
+      "statement": "Synthetic ∞-groups InfinityGrp1 (recovering Grp1 on 0-truncated loop spaces), the Segal pointed-finite-set core equivalence PointedFinSetCore n ≃ Perm(FinSum n) (HA §2.4.2.1 / Symmetry §4.7), and the equivariant orbit/fixed-point adjunctions colim_{BG} ⊣ triv_G ⊣ lim_{BG} (orbits_left_adjoint_triv, fixed_right_adjoint_triv) are proved with 0 axioms.",
+      "owners": [
+        {
+          "module": "HigherAlgebra.EquivariantCohomology",
+          "symbol": "HigherAlgebra.InfinityGrp1"
+        },
+        {
+          "module": "HigherAlgebra.EquivariantCohomology",
+          "symbol": "HigherAlgebra.infGrpToGrp1"
+        },
+        {
+          "module": "HigherAlgebra.EquivariantCohomology",
+          "symbol": "HigherAlgebra.pointedFinSetCore_equiv_perm"
+        },
+        {
+          "module": "HigherAlgebra.EquivariantCohomology",
+          "symbol": "HigherAlgebra.orbits_left_adjoint_triv"
+        },
+        {
+          "module": "HigherAlgebra.EquivariantCohomology",
+          "symbol": "HigherAlgebra.fixed_right_adjoint_triv"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_y4_equivariant_orbits_semidirect_and_h1.test.ts",
+          "symbol": "HigherAlgebra.pointedFinSetCore_equiv_perm"
+        }
+      ]
+    },
+    "VOL1-CH13-NORM-MASCHKE-AND-TATE-NC17B2": {
+      "status": "checked",
+      "statement": "The equivariant norm map normHomotopyOrbitsToFixed : M_{hG} -> M^G splits M^G ↪ M whenever |G| is invertible on M (norm_retraction_when_card_invertible), whereas on F_2 with trivial C_2 action Nm_{C_2} vanishes identically and fails surjectivity/invertibility (normMap_f2_c2_vanishes, normMap_f2_c2_not_surjective, normMap_f2_c2_not_equiv, witnessing non-vanishing Tate cohomology H^0_Tate(C_2; F_2) != 0, NC-17b Part 2).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.EquivariantCohomology",
+          "symbol": "HigherAlgebra.normHomotopyOrbitsToFixed"
+        },
+        {
+          "module": "HigherAlgebra.EquivariantCohomology",
+          "symbol": "HigherAlgebra.norm_retraction_when_card_invertible"
+        },
+        {
+          "module": "HigherAlgebra.EquivariantCohomology",
+          "symbol": "HigherAlgebra.normMap_f2_c2_vanishes"
+        },
+        {
+          "module": "HigherAlgebra.EquivariantCohomology",
+          "symbol": "HigherAlgebra.normMap_f2_c2_not_surjective"
+        },
+        {
+          "module": "HigherAlgebra.EquivariantCohomology",
+          "symbol": "HigherAlgebra.normMap_f2_c2_not_equiv"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_y4_equivariant_orbits_semidirect_and_h1.test.ts",
+          "symbol": "HigherAlgebra.normMap_f2_c2_not_equiv"
+        }
+      ]
+    },
+    "VOL1-CH13-SEMIDIRECT-Z1-AND-H1": {
+      "status": "checked",
+      "statement": "Semidirect products semidirectGrp1(M ⋊_φ G), crossed homomorphisms CocycleZ1, principal coboundaries coboundary_is_cocycle (B^1 ⊆ Z^1), the splitting section equivalence Z^1(G, M) ≃ Sec(M ⋊_φ G ->> G) (z1_equiv_semidirect_sections, Symmetry §8.2 / Stacks 01Z2), and non-trivial H^1(C_2; F_2) ≅ F_2 != 0 (idCocycleC2F2_not_coboundary, h1_c2_f2_classification_equiv) are proved with 0 axioms.",
+      "owners": [
+        {
+          "module": "HigherAlgebra.EquivariantCohomology",
+          "symbol": "HigherAlgebra.semidirectGrp1"
+        },
+        {
+          "module": "HigherAlgebra.EquivariantCohomology",
+          "symbol": "HigherAlgebra.coboundary_is_cocycle"
+        },
+        {
+          "module": "HigherAlgebra.EquivariantCohomology",
+          "symbol": "HigherAlgebra.z1_equiv_semidirect_sections"
+        },
+        {
+          "module": "HigherAlgebra.EquivariantCohomology",
+          "symbol": "HigherAlgebra.idCocycleC2F2_not_coboundary"
+        },
+        {
+          "module": "HigherAlgebra.EquivariantCohomology",
+          "symbol": "HigherAlgebra.h1_c2_f2_classification_equiv"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_y4_equivariant_orbits_semidirect_and_h1.test.ts",
+          "symbol": "HigherAlgebra.z1_equiv_semidirect_sections"
+        }
+      ]
+    },
+    "VOL1-CH14-SCHREIER-SIMS-ICOSAHEDRAL-A5": {
+      "status": "checked",
+      "statement": "Packed LCF Schreier–Sims verification PermGroup.SchreierCert and PermGroup.MemberCert (`by cas_group`) certify exact permutation group orders across S_3 (6), D_8 (8), A_4 (12), S_4 (24), and Grayson's icosahedral simple group A_5 ≤ Σ_5 of order 60, together with constructive membership (0 1 2) ∈ A_5 and BSGS non-sifting non-membership (0 1) ∉ A_5 (Symmetry §6.6).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "PermGroup.SchreierCert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "PermGroup.a5_icosahedral_order_60_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "PermGroup.a5_odd_swap01_nonmember_cert"
+        },
+        {
+          "module": "GroupTheory.CertifiedCGT",
+          "symbol": "GroupTheory.CGT.s3_order_6"
+        },
+        {
+          "module": "GroupTheory.CertifiedCGT",
+          "symbol": "GroupTheory.CGT.s4_order_24"
+        },
+        {
+          "module": "GroupTheory.CertifiedCGT",
+          "symbol": "GroupTheory.CGT.a5_icosahedral_order_60"
+        },
+        {
+          "module": "GroupTheory.CertifiedCGT",
+          "symbol": "GroupTheory.CGT.a5_excludes_odd_swap01"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_y5_schreier_sims_and_todd_coxeter_cgt.test.ts",
+          "symbol": "PermGroup.a5_icosahedral_order_60_cert"
+        }
+      ]
+    },
+    "VOL1-CH14-DERIVED-PERFECTION-AND-TODD-COXETER": {
+      "status": "checked",
+      "statement": "PermGroup.DerivedOrderCert and O(n) inverse-checked CosetEnum.CosetCert (`by cas_group`) separate solvable tetrahedral |[A_4, A_4]| = 4 from perfect icosahedral |[A_5, A_5]| = 60 ([A_5, A_5] = A_5) and certify finitely presented coset tables for S_3 (6), D_8 (8), quaternion Q_8 (8), ⟨r, s | r^2, s^3, (rs)^5⟩ ≅ A_5 (60), and tetrahedral vertex-stabilizer index [A_5 : A_4] = 5.",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "PermGroup.DerivedOrderCert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "PermGroup.a5_perfect_commutator_order_60_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "CosetEnum.CosetCert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "CosetEnum.a5_icosahedral_pres_order_60_cert"
+        },
+        {
+          "module": "GroupTheory.CertifiedCGT",
+          "symbol": "GroupTheory.CGT.a4_derived_v4_order_4"
+        },
+        {
+          "module": "GroupTheory.CertifiedCGT",
+          "symbol": "GroupTheory.CGT.a5_perfect_derived_order_60"
+        },
+        {
+          "module": "GroupTheory.CertifiedCGT",
+          "symbol": "GroupTheory.CGT.q8_quaternion_cosets_8"
+        },
+        {
+          "module": "GroupTheory.CertifiedCGT",
+          "symbol": "GroupTheory.CGT.a5_icosahedral_cosets_60"
+        },
+        {
+          "module": "GroupTheory.CertifiedCGT",
+          "symbol": "GroupTheory.CGT.a5_over_a4_index_5"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_y5_schreier_sims_and_todd_coxeter_cgt.test.ts",
+          "symbol": "PermGroup.a5_perfect_commutator_order_60_cert"
+        }
+      ]
+    },
+    "VOL1-CH14-NC17B3-CGT-ANTIFORGERY": {
+      "status": "checked",
+      "statement": "Trusted kernel checkTerm (`PermGroup.{SchreierCert,MemberCert,DerivedOrderCert}` & `CosetEnum.CosetCert`) and `by cas_group` deterministically reject non-bijective generators, incomplete Schreier orbit trees understating |A_5|, forged odd-swap membership (0 1) ∈ A_5, forged commutator orders, and relator-violating Todd–Coxeter coset tables (NC-17b Part 3).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "PermGroup.a5_icosahedral_order_60_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "PermGroup.a5_odd_swap01_nonmember_cert"
+        },
+        {
+          "module": "GroupTheory.CertifiedCGT",
+          "symbol": "GroupTheory.CGT.a5_contains_3cycle_012"
+        },
+        {
+          "module": "GroupTheory.CertifiedCGT",
+          "symbol": "GroupTheory.CGT.a5_excludes_odd_swap01"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_y5_schreier_sims_and_todd_coxeter_cgt.test.ts",
+          "symbol": "PermGroup.a5_odd_swap01_nonmember_cert"
+        }
+      ]
+    },
+    "VOL1-CH15-MORITA-EQUIV-PROGENERATORS": {
+      "status": "checked",
+      "statement": "For any SetCommRing1 R, the column/row progenerator bimodules over Mat2AssocRing1(R) establish constructive mutual-inverse Morita equivalences morita_unit_equiv, morita_counit_equiv, and morita_hom_equiv between Mod_R and Mod_{M_2(R)} (HA §4.8.4.1, SGA 4 IV.4, Stacks 074D).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.Mat2AssocRing1"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.moritaToMat2Mod"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.morita_unit_equiv"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.morita_counit_equiv"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.morita_hom_equiv"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f4_morita_progenerators_and_azumaya.test.ts",
+          "symbol": "HigherAlgebra.morita_unit_equiv"
+        }
+      ]
+    },
+    "VOL1-CH15-CENTER-HH0-AND-AZUMAYA": {
+      "status": "checked",
+      "statement": "Scalar matrix inclusion identifies Z(M_2(R)) ≃ R (mat2_center_equiv_base), cyclic matrix trace establishes HH_0 Morita invariance HH_0(M_2(R)) ≃ HH_0(R) (mat2_hh0_morita_invariance_equiv), and Choi-Brauer matrix-unit evaluation proves Azumaya separability M_2(R) ⊗_R M_2(R)^{op} ≃ End_R(M_2(R)) (azumaya_mat2_sandwich_equiv, Stacks 074E).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.mat2_center_equiv_base"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.mat2TraceR_cyclic"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.mat2_hh0_morita_invariance_equiv"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.azumaya_mat2_sandwich_equiv"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f4_morita_progenerators_and_azumaya.test.ts",
+          "symbol": "HigherAlgebra.azumaya_mat2_sandwich_equiv"
+        }
+      ]
+    },
+    "VOL1-CH15-NC19B2-NONMORITA-AND-COMMUTATOR": {
+      "status": "checked",
+      "statement": "F_2 × F_2 and F_2 fail Morita equivalence by constructive Pigeonhole center cardinality separation 4 ≠ 2 (f2Prod_not_morita_equiv_f2), and the non-zero elementary matrix E_{12} = [E_{11}, E_{12}] vanishes in HH_0(M_2(R)) (NC-19b Part 2).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.f2Prod_not_morita_equiv_f2"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.mat2_commutator_E11_E12_eq_E12"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.mat2_E12_nonzero"
+        },
+        {
+          "module": "HigherAlgebra.MoritaAzumaya",
+          "symbol": "HigherAlgebra.mat2_E12_vanishes_in_hh0"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f4_morita_progenerators_and_azumaya.test.ts",
+          "symbol": "HigherAlgebra.f2Prod_not_morita_equiv_f2"
+        }
+      ]
+    },
+    "VOL1-CH16-EXACT-K0-AND-EULER-POINCARE": {
+      "status": "checked",
+      "statement": "Every ExactK0Receptor1 annihilates the zero object ([0] = 0, exactK0_zero) and satisfies bounded 3-term Euler–Poincaré invariance [C^0] - [C^1] + [C^2] = [H^0] - [H^1] + [H^2] (euler_poincare_three_term, SGA 6 IV.2, Stacks 0B0F).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.ExactK0Receptor1"
+        },
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.exactK0_zero"
+        },
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.euler_poincare_three_term"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
+          "symbol": "AlgebraicGeometry.euler_poincare_three_term"
+        }
+      ]
+    },
+    "VOL1-CH16-STABLE-TRIANGULATED-K0": {
+      "status": "checked",
+      "statement": "In any Verdier TriangulatedCat or synthetic StableCat, every K_0-receptor satisfies [0] = 0 (triangulatedK0_zero), shift negation [X[1]] = -[X] (triangulatedK0_shift_neg, stableK0_susp_neg), and 2-periodicity [(X[1])[1]] = [X] (triangulatedK0_double_shift, HA §1.2.2.4).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.TriangulatedK0Receptor"
+        },
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.triangulatedK0_zero"
+        },
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.triangulatedK0_shift_neg"
+        },
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.triangulatedK0_double_shift"
+        },
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.stableK0_susp_neg"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
+          "symbol": "AlgebraicGeometry.triangulatedK0_shift_neg"
+        }
+      ]
+    },
+    "VOL1-CH16-GEOMETRIC-K0-P1-BRIDGE": {
+      "status": "checked",
+      "statement": "Quotienting twisting sheaves by Euler exact sequences establishes (rk, c_1) : K_0^{glued}(P^1_R) ≃ Z ⊕ Z (k0_p1_rank_c1_equiv) with unipotent square ([O(1)] - [O(0)])^2 = 0 (k0_p1_tau_sq_zero) yet non-zero [O(1)] - [O(0)] ≠ 0 (k0_p1_tau_nonzero, NC-19b Part 3).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.K0GluedP1"
+        },
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.k0_p1_rank_c1_equiv"
+        },
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.k0_p1_tau_sq_zero"
+        },
+        {
+          "module": "AlgebraicGeometry.GrothendieckK0Chern",
+          "symbol": "AlgebraicGeometry.k0_p1_tau_nonzero"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
+          "symbol": "AlgebraicGeometry.k0_p1_rank_c1_equiv"
+        }
+      ]
+    },
+    "VOL1-CH17-FREE-LOOP-SPACE-AND-INERTIA": {
+      "status": "checked",
+      "statement": "The synthetic free loop space FreeLoopSpace X := (Circle -> X) satisfies basepoint/constant retraction, product compatibility L(X × Y) ≃ LX × LY, universal inertia decomposition LX ≃ Σ (x : X), (x = x) (HA §5.5.3.8, Symmetry §6.6), and set-level loop collapse isSet_freeLoop_equiv_base.",
+      "owners": [
+        {
+          "module": "HigherAlgebra.LoopSpaceCyclicHomology",
+          "symbol": "HigherAlgebra.FreeLoopSpace"
+        },
+        {
+          "module": "HigherAlgebra.LoopSpaceCyclicHomology",
+          "symbol": "HigherAlgebra.freeLoop_prod_equiv"
+        },
+        {
+          "module": "HigherAlgebra.LoopSpaceCyclicHomology",
+          "symbol": "HigherAlgebra.freeLoopSpace_equiv_sigma_loops"
+        },
+        {
+          "module": "HigherAlgebra.LoopSpaceCyclicHomology",
+          "symbol": "HigherAlgebra.isSet_freeLoop_equiv_base"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w2_loop_space_mixed_complex_and_cyclic_homology.test.ts",
+          "symbol": "HigherAlgebra.freeLoopSpace_equiv_sigma_loops"
+        }
+      ]
+    },
+    "VOL1-CH17-NC20A-CIRCLE-LOOP-NONTRIVIALITY": {
+      "status": "checked",
+      "statement": "On Circle itself, the base loop fiber (Circle.base = Circle.base) and PointedFreeLoop Circle Circle.base refute contractibility into Unit, and FreeLoopSpace Circle refutes IsSetGrpd (NC-20a Part 2a).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.LoopSpaceCyclicHomology",
+          "symbol": "HigherAlgebra.circle_loop_fiber_not_unit"
+        },
+        {
+          "module": "HigherAlgebra.LoopSpaceCyclicHomology",
+          "symbol": "HigherAlgebra.pointedFreeLoop_circle_not_unit"
+        },
+        {
+          "module": "HigherAlgebra.LoopSpaceCyclicHomology",
+          "symbol": "HigherAlgebra.freeLoop_circle_not_set"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w2_loop_space_mixed_complex_and_cyclic_homology.test.ts",
+          "symbol": "HigherAlgebra.circle_loop_fiber_not_unit"
+        }
+      ]
+    },
+    "VOL1-CH17-PERIODIC-MIXED-COMPLEX-AND-GOODWILLIE": {
+      "status": "checked",
+      "statement": "2-periodic folded Kassel–Loday mixed complexes satisfy D_{cyc}^2 = 0 with Hodge-filtered F^1 HC^- embedding, and CyclicAlg.CyclicCert (`by cas_cyclic`) kernel-certifies Goodwillie nilpotent invariance HP_*(Q[x]/(x^2)) = [1, 0] = HP_*(Q) alongside characteristic-2 survival HP_*(F_2[x]/(x^2)) = [2, 1] and Laurent G_{m,Q} residue [1, 1] (NC-20a Part 2b-c).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "CyclicAlg.CyclicCert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "CyclicAlg.dual_numbers_q_goodwillie_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "CyclicAlg.char2_dual_numbers_survival_cert"
+        },
+        {
+          "module": "HigherAlgebra.LoopSpaceCyclicHomology",
+          "symbol": "HigherAlgebra.PeriodicMixedComplex1"
+        },
+        {
+          "module": "HigherAlgebra.LoopSpaceCyclicHomology",
+          "symbol": "HigherAlgebra.folded_even_after_odd_zero"
+        },
+        {
+          "module": "HigherAlgebra.LoopSpaceCyclicHomology",
+          "symbol": "HigherAlgebra.folded_odd_after_even_zero"
+        },
+        {
+          "module": "HigherAlgebra.LoopSpaceCyclicHomology",
+          "symbol": "HigherAlgebra.hodgeF1_lies_in_periodic_odd_kernel"
+        },
+        {
+          "module": "HigherAlgebra.LoopSpaceCyclicHomology",
+          "symbol": "HigherAlgebra.dual_numbers_q_goodwillie_invariance"
+        },
+        {
+          "module": "HigherAlgebra.LoopSpaceCyclicHomology",
+          "symbol": "HigherAlgebra.char2_dual_numbers_periodic_survival"
+        },
+        {
+          "module": "HigherAlgebra.LoopSpaceCyclicHomology",
+          "symbol": "HigherAlgebra.punctured_gm_laurent_periodic_cyclic"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w2_loop_space_mixed_complex_and_cyclic_homology.test.ts",
+          "symbol": "HigherAlgebra.dual_numbers_q_goodwillie_invariance"
+        }
+      ]
+    },
+    "VOL1-CH18-SIX-FUNCTORS-PROJECTION-AND-PBC": {
+      "status": "checked",
+      "statement": "Closed monoidal SixFunctorMorphism1 implies the universal Projection Formula Hom_Y(f_!(A ⊗ f^* B), C) ≃ Hom_Y(f_! A ⊗ B, C) (SGA 4 XVII.5, Weil FK.I.11, HA §6.1.3.9) and fiberwise dependent Frobenius equivalence, while ProperBaseChangeSquare1 is closed under vertical and horizontal pasting (Weil thm_fk111_proper_base_change, Stacks 095T).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.SixFunctorMorphism1"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.sixFunctor_projection_formula_hom_equiv"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.dep_projection_formula_equiv"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.ProperBaseChangeSquare1"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.properBaseChange_paste_vertical"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.properBaseChange_paste_horizontal"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w3_six_functors_recollement_and_verdier_duality.test.ts",
+          "symbol": "HigherAlgebra.sixFunctor_projection_formula_hom_equiv"
+        }
+      ]
+    },
+    "VOL1-CH18-RECOLLEMENT-AND-VERDIER-DUALITY": {
+      "status": "checked",
+      "statement": "Open–closed Recollement1 (j_! ⊣ j^* ⊣ j_*, i^* ⊣ i_* ⊣ i^!, HA §A.8.1, SGA 4 IV.9.5), Mayer–Vietoris excision kernel equivalence cdExcision_kernel_equiv, symmetric Verdier dual exchange, and universal shriek–star intertwining Hom_Y(A, D_Y(f_! F)) ≃ Hom_Y(A, f_* D_X(F)) (SGA 4 XVIII.3, Weil FK.II.1) are proved with 0 axioms.",
+      "owners": [
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.Recollement1"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.sierp_iStar_jShriek_eq_zero"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.cdExcision_kernel_equiv"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.verdierDualObj"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.verdier_hom_symm_equiv"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.verdier_intertwines_shriek_star_hom_equiv"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w3_six_functors_recollement_and_verdier_duality.test.ts",
+          "symbol": "HigherAlgebra.verdier_intertwines_shriek_star_hom_equiv"
+        }
+      ]
+    },
+    "VOL1-CH18-NC20B1-NAIVE-BC-AND-Z2-BIDUALITY": {
+      "status": "checked",
+      "statement": "On the 2-point Sierpiński trait, i^*(j_* R) = R ≄ 0 = i^*(j_! R) refutes naive non-proper base change, and Hom_Z(Hom_Z(Z/2Z, Z), Z) ≃ Unit ≄ Z/2Z refutes unshifted linear biduality on non-dualizable Z/2Z over Z (NC-20b Part 1).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.sierpinski_naive_base_change_fails"
+        },
+        {
+          "module": "HigherAlgebra.SixFunctorsRecollement",
+          "symbol": "HigherAlgebra.z2_verdier_biduality_fails"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_w3_six_functors_recollement_and_verdier_duality.test.ts",
+          "symbol": "HigherAlgebra.z2_verdier_biduality_fails"
+        }
+      ]
+    },
+    "VOL1-CH19-SUPERMODULAR-LATTICE-AND-SLOPE-SEESAW": {
+      "status": "checked",
+      "statement": "Denominator-free cross-multiplied integer slopes satisfy the exact-sequence slope seesaw (ses_slope_seesaw), destabilizing join closure on supermodular (rk, deg) lattices (DegSupermodLattice1, degSupermod_destabilizing_join, RH Formalism.HarderNarasimhan.Statement, Stacks 0B4S), twist shift invariance (twist_shift_preserves_slope_le), and two-step concavity of the Harder–Narasimhan polygon (hnPolygon_two_step_concave).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.ses_slope_seesaw"
+        },
+        {
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.DegSupermodLattice1"
+        },
+        {
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.degSupermod_destabilizing_join"
+        },
+        {
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.twist_shift_preserves_slope_le"
+        },
+        {
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.hnPolygon_two_step_concave"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_r3_harder_narasimhan_and_bost_slope_vanishing.test.ts",
+          "symbol": "HigherAlgebra.degSupermod_destabilizing_join"
+        }
+      ]
+    },
+    "VOL1-CH19-BOST-SLOPE-INEQUALITY-AND-VANISHING": {
+      "status": "checked",
+      "statement": "For any delta-bounded slope morphism BoundedSlopeMor1 muMinL muMaxM delta, nonvanishing forces muMin(L) <= muMax(M) + delta (bost_slope_inequality), and strict slope gap muMin(L) > muMax(M) + delta forces isNonzero = false identically (bost_slope_vanishing, RH Formalism.HarderNarasimhan.SlopeIneq).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.BoundedSlopeMor1"
+        },
+        {
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.bost_slope_inequality"
+        },
+        {
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.bost_slope_vanishing"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_r3_harder_narasimhan_and_bost_slope_vanishing.test.ts",
+          "symbol": "HigherAlgebra.bost_slope_vanishing"
+        }
+      ]
+    },
+    "VOL1-CH19-NC21B1-P1-INSTABILITY-AND-SHARPNESS": {
+      "status": "checked",
+      "statement": "On P^1, O(1) ⊕ O(-1) and O(0) ⊕ O(0) share rank 2 and degree 0 (identical K_0(P^1) class), yet O(0) ⊕ O(0) is semistable while O(1) ⊕ O(-1) refutes slope semistability via O(1) (o1_plus_om1_same_k0_yet_hn_unstable), and Bost's bound between muMin = 1 and muMax = 0 is sharp at the critical threshold delta = 1 (bost_slope_bound_sharp_on_p1, NC-21b Part 1).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.o0_plus_o0_isSemistable"
+        },
+        {
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.o1_plus_om1_same_k0_yet_hn_unstable"
+        },
+        {
+          "module": "HigherAlgebra.HarderNarasimhanSlopes",
+          "symbol": "HigherAlgebra.bost_slope_bound_sharp_on_p1"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_r3_harder_narasimhan_and_bost_slope_vanishing.test.ts",
+          "symbol": "HigherAlgebra.o1_plus_om1_same_k0_yet_hn_unstable"
+        }
+      ]
+    },
+    "VOL1-CH20-FOCK-GRAM-AND-CAUCHY-SCHWARZ": {
+      "status": "checked",
+      "statement": "Weighted Fock–Gram inner products fockGramList satisfy universal self-positivity 0 <= <f, f>_w (fockGram_self_nonneg, RH Formalism.FockGram.StatementFock) and division-free Lagrange Cauchy–Schwarz (f1 g1 + f2 g2)^2 <= (f1^2 + f2^2)(g1^2 + g2^2) (fockGram2_unit_cauchy_schwarz).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.fockGram_self_nonneg"
+        },
+        {
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.fockGram2_unit_cauchy_schwarz"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_r4_fock_gram_poisson_weil_and_rallis_seesaw.test.ts",
+          "symbol": "HigherAlgebra.fockGram_self_nonneg"
+        }
+      ]
+    },
+    "VOL1-CH20-HEISENBERG-WEIL-POISSON-AND-RALLIS-SEESAW": {
+      "status": "checked",
+      "statement": "Finite Heisenberg–Weil operators satisfy Weyl phase commutation M_1 T_1 = -T_1 M_1, Fourier intertwining S T_1 = M_1 S, discrete Poisson summation (poisson_summation_z2_trivialSub), and double-Fourier inversion (Weil FK.I.12, HA §5.2.1.3), while SeesawDualPair1 folds across m-step towers of arbitrary length by structural induction (iterated_theta_seesaw_chain_adj, iterated_seesaw_nonzero_pullback, RH ThetaPairLifts.ThirdPlaceSeries.TopPlug).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.heisenberg_weyl_commutation_z2"
+        },
+        {
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.weilFourier_intertwines_trans_mod"
+        },
+        {
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.poisson_summation_z2_trivialSub"
+        },
+        {
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.weilFourier_sq_eq_double"
+        },
+        {
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.composeSeesawDualPair"
+        },
+        {
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.nat2_rallis_seesaw_adj"
+        },
+        {
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.iterated_theta_seesaw_chain_adj"
+        },
+        {
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.iterated_seesaw_nonzero_pullback"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_r4_fock_gram_poisson_weil_and_rallis_seesaw.test.ts",
+          "symbol": "HigherAlgebra.iterated_theta_seesaw_chain_adj"
+        }
+      ]
+    },
+    "VOL1-CH20-CERTIFIED-THETA-AND-NC21B2": {
+      "status": "checked",
+      "statement": "ThetaAlg.ThetaSeesawCert (`by cas_theta`) kernel-certifies cyclotomic Z[ζ_n] Poisson summation, quadratic Gauss norms |G(χ_p)|^2 = p, Lagrange 4-square PSD Fock–Gram witnesses, and Rallis seesaw pairings across (p=3, Z/4Z), (p=5, Z/6Z), and (p=7, Z/7Z), while heisenberg_noncommutative refutes M_1 T_1 = T_1 M_1 and checkTerm rejects non-PSD Gram matrices, forged Gauss norms, broken dual subgroups, and non-adjoint seesaw kernels (NC-21b Part 2).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "ThetaAlg.ThetaSeesawCert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "ThetaAlg.theta_f5_z6_seesaw_cert"
+        },
+        {
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.theta_f3_z4_poisson_gauss_seesaw"
+        },
+        {
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.theta_f5_z6_poisson_gauss_seesaw"
+        },
+        {
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.theta_f7_z7_poisson_gauss_seesaw"
+        },
+        {
+          "module": "HigherAlgebra.WeilRepresentationSeesaw",
+          "symbol": "HigherAlgebra.heisenberg_noncommutative"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_r4_fock_gram_poisson_weil_and_rallis_seesaw.test.ts",
+          "symbol": "HigherAlgebra.theta_f5_z6_poisson_gauss_seesaw"
+        }
+      ]
+    },
+    "VOL1-CH21-SMITH-INVARIANT-FACTORS-AND-DVR-LENGTH": {
+      "status": "checked",
+      "statement": "Constructive Smith Normal Form factorizations U A V = diag(d_1,...,d_r) (SmithFactorization1) preserve image lattices unimodularly (smith_unimodular_image_iff), annihilate unit valuations on any DiscreteValuation1 (dvr_unit_val_eq_zero), and establish exact DVR cokernel valuation-length additivity v(det A) = Σ_i v(d_i) (smith_det_valuation_eq_coker_length, smith_list_prod_val_eq_coker_length, RH Formalism.SmithDeterminants.StatementDVR, Stacks 00L0, HA §7.2.1.19).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.SmithFactorization1"
+        },
+        {
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.smith_unimodular_image_iff"
+        },
+        {
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.dvr_unit_val_eq_zero"
+        },
+        {
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.smith_det_valuation_eq_coker_length"
+        },
+        {
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.smith_list_prod_val_eq_coker_length"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_n2_smith_normal_form_dvr_cokernels_and_quotient_slopes.test.ts",
+          "symbol": "HigherAlgebra.smith_det_valuation_eq_coker_length"
+        }
+      ]
+    },
+    "VOL1-CH21-QUOTIENT-SLOPES-AND-POINTWISE-ASK": {
+      "status": "checked",
+      "statement": "Morphisms φ : L -> M factoring through finite-place Smith divisor gains G = sumSmithGains gs (SmithGainSlopeMor1) satisfy μ_min(L) + G <= μ_max(M) + Δ_∞ (quotient_slope_bounds_from_smith_gains, RH Formalism.SizeWindowBrackets.QuotientSlopeBoundsWith), and cancelling +G against source and target Arakelov envelopes proves pointwise_ask_le_main_plus_err_of_bost_slope (ASK(u_0) <= Main(u_0) + Err(u_0), RH Formalism.SizeWindowBrackets.SlopesFromSizeAndCount).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.SmithGainSlopeMor1"
+        },
+        {
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.quotient_slope_bounds_from_smith_gains"
+        },
+        {
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.pointwise_ask_le_main_plus_err_of_bost_slope"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_n2_smith_normal_form_dvr_cokernels_and_quotient_slopes.test.ts",
+          "symbol": "HigherAlgebra.pointwise_ask_le_main_plus_err_of_bost_slope"
+        }
+      ]
+    },
+    "VOL1-CH21-CERTIFIED-SMITH-AND-NC22A": {
+      "status": "checked",
+      "statement": "SmithAlg.SmithDvrCert (`by cas_smith`) kernel-certifies 2x2 and 3x3 integer Smith factorizations with explicit unimodular inverses U U^-1 = I, V V^-1 = I and p-adic DVR cokernel lengths (including diag(4,6) -> diag(2,12) and diag(1,3,15)), while non_smith_pair_4_6_fails_divisibility proves 4 ∤ 6, pointwise_ask_bound_fails_without_divisor_gain proves necessity of G > 0, and checkTerm rejects non-unimodular U, non-dividing diagonals, off-diagonal entries, and forged p-adic lengths (NC-22a Part 2).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SmithAlg.SmithDvrCert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SmithAlg.smith_2x2_diag_4_6_to_2_12_cert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SmithAlg.smith_3x3_torsion_3_15_cert"
+        },
+        {
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.smith_2x2_torsion_2_6_at_p2"
+        },
+        {
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.smith_3x3_torsion_3_15_at_p3"
+        },
+        {
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.non_smith_pair_4_6_fails_divisibility"
+        },
+        {
+          "module": "HigherAlgebra.SmithNormalFormQuotientSlopes",
+          "symbol": "HigherAlgebra.pointwise_ask_bound_fails_without_divisor_gain"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_n2_smith_normal_form_dvr_cokernels_and_quotient_slopes.test.ts",
+          "symbol": "HigherAlgebra.non_smith_pair_4_6_fails_divisibility"
+        }
+      ]
+    },
+    "VOL1-CH22-GAUSS-DUALITY-AND-GENUS-THETA": {
+      "status": "checked",
+      "statement": "On zero-sum vectors over F_3^× (v_1 + v_2 =_Z 0), the finite-field Gauss operator composition satisfies (G_ψ ∘ G_ψ^*)(v) =_Z 3 · v (gaussOp_dual_comp_on_zero_sum, RH Formalism.ThetaLiftIndependence.Statement, Weil FK.I.12), and stabilizer-weighted genus theta series weightedGenusThetaSum are invariant across any two pairwise-isometric class transversals (latLift_indep_of_class_reps).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.gaussOp_dual_comp_on_zero_sum"
+        },
+        {
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.latLift_indep_of_class_reps"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_n4_gauss_duality_genus_theta_and_growth_windows.test.ts",
+          "symbol": "HigherAlgebra.gaussOp_dual_comp_on_zero_sum"
+        }
+      ]
+    },
+    "VOL1-CH22-TRANSLATE-MEAN-AND-GROWTH-SIZE-BOUND": {
+      "status": "checked",
+      "statement": "Four-character translate averaging (G(0) + G(ψ_C)) - (G(χ_C) + G(χ_C ψ_C)) =_Z 4 · G_sig eliminates nuisance components identically on Z/2Z × H (thick_part_translate_mean_four_char), chains with pointwise ASK bounds into GrowthInequalityForm (growth_inequality_form_of_hypotheses), and cancels multi-scale SizeWindow1 brackets (x_0+1)(m_0+1) <= k <= 2(x_0+1)(m_0+1) to establish G_x <= 2 · B_ramp (growth_size_bound_of_size_windows, RH Formalism.SizeWindowBrackets.GrowthBoundGivesRiemannHypothesis).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.thick_part_translate_mean_four_char"
+        },
+        {
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.growth_inequality_form_of_hypotheses"
+        },
+        {
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.SizeWindow1"
+        },
+        {
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.growth_size_bound_of_size_windows"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_n4_gauss_duality_genus_theta_and_growth_windows.test.ts",
+          "symbol": "HigherAlgebra.growth_size_bound_of_size_windows"
+        }
+      ]
+    },
+    "VOL1-CH22-CERTIFIED-GAUSS-AND-NC22B2": {
+      "status": "checked",
+      "statement": "SmithAlg.GaussGrowthCert (`by cas_gauss`) kernel-certifies cyclotomic Z[X]/(Φ_p(X)) Gauss operator inversion on F_3^×, F_5^×, and F_7^× together with 4-character translate isolation and SizeWindows ratios, while gaussOp_fails_on_invariant_vector refutes |F_3|-inversion on non-zero-sum (1, 1), unweighted_genus_sum_rep_dependent proves failure without stabilizer multiplicity weights, and checkTerm rejects non-zero-sum vectors, trivial characters ψ = 1, and broken window ratios (NC-22b Part 2).",
+      "owners": [
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SmithAlg.GaussGrowthCert"
+        },
+        {
+          "module": "Cat.SpectralSeq",
+          "symbol": "SmithAlg.gauss_f5_psi2_cert"
+        },
+        {
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.gauss_f3_psi1_growth_cert"
+        },
+        {
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.gauss_f5_psi2_growth_cert"
+        },
+        {
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.gauss_f7_psi3_growth_cert"
+        },
+        {
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.gaussOp_fails_on_invariant_vector"
+        },
+        {
+          "module": "HigherAlgebra.FiniteFourierGaussAndGrowthWindows",
+          "symbol": "HigherAlgebra.unweighted_genus_sum_rep_dependent"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_n4_gauss_duality_genus_theta_and_growth_windows.test.ts",
+          "symbol": "HigherAlgebra.gaussOp_fails_on_invariant_vector"
+        }
+      ]
+    },
+    "VOL1-CH23-EXACT-RATIONALS-AND-CAUCHY-TIGHTNESS": {
+      "status": "checked",
+      "statement": "Exact rationals ExactRat1 with structurally positive denominators support Archimedean slack elimination rat_le_of_all_pos_slack, while Bishop regular Cauchy reals CauchyReal1 satisfy constructive strict-vs-weak asymmetry realLt_not_le and choice-free, LEM-free tightness real_eq_of_not_lt_and_not_gt ((y <_R x -> Empty) -> (x <_R y -> Empty) -> RealEq x y, RH CharacterBoxes.ClaimStrip).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.ExactRat1"
+        },
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.rat_le_of_all_pos_slack"
+        },
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.CauchyReal1"
+        },
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.realLt_not_le"
+        },
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.real_eq_of_not_lt_and_not_gt"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_q2_cauchy_reals_complex_eta_and_von_mangoldt_ramp.test.ts",
+          "symbol": "HigherAlgebra.real_eq_of_not_lt_and_not_gt"
+        }
+      ]
+    },
+    "VOL1-CH23-RATIONAL-SEPARATOR-ETA-AND-RAMP": {
+      "status": "checked",
+      "statement": "On Complex1 := CauchyReal1 × CauchyReal1, extract_rational_abscissa_separator constructs (θ, ε) ∈ Q^2 with 0 <_Q ε and 1/2 + 2ε <_Q θ <_R Re(s) whenever 1/2 <_R Re(s), IsNontrivialZetaZero defines critical-strip zeros via paired alternating Dirichlet eta approximants etaRatPairedSum with real-axis positivity eta_real_strip_pos, and trial-division primePowerBase defines the arithmetic von Mangoldt Cesàro ramp arithRampRat.",
+      "owners": [
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.extract_rational_abscissa_separator"
+        },
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.IsOpenCriticalStrip"
+        },
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.EtaSeriesVanishesAt"
+        },
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.IsNontrivialZetaZero"
+        },
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.eta_real_strip_pos"
+        },
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.primePowerBase"
+        },
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.vonMangoldtRat"
+        },
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.arithRampRat"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_q2_cauchy_reals_complex_eta_and_von_mangoldt_ramp.test.ts",
+          "symbol": "HigherAlgebra.extract_rational_abscissa_separator"
+        }
+      ]
+    },
+    "VOL1-CH23-NC23A2-ONESIDED-EULER-AND-PRIMEPOWER": {
+      "status": "checked",
+      "statement": "quarter_not_gt_half_and_not_eq_half proves ¬(1/2 <_R 1/4) does not imply 1/4 =_R 1/2, euler_factor_vanishes_at_one_vs_strip and euler_factor_strictly_negative_at_half_all_j separate the pole-cancelling Euler factor 1 - 2^(1-s) = 0 at s = 1 from strict negativity <= -1/3 < 0 (converging to 1 - sqrt(2) < 0, hence strip non-vanishing) at s = 1/2, not_isNontrivialZetaZero_three_quarters refutes 3/4 + 0i as a strip zero, and primePowerBase_support_certificate verifies exact prime-power classification on 2..12 (NC-23a Part 2 & NC-24a Part 1).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.quarter_not_gt_half_and_not_eq_half"
+        },
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.euler_factor_vanishes_at_one_vs_strip"
+        },
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.euler_factor_strictly_negative_at_half_all_j"
+        },
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.not_isNontrivialZetaZero_three_quarters"
+        },
+        {
+          "module": "HigherAlgebra.CauchyRealComplexEta",
+          "symbol": "HigherAlgebra.primePowerBase_support_certificate"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_q2_cauchy_reals_complex_eta_and_von_mangoldt_ramp.test.ts",
+          "symbol": "HigherAlgebra.quarter_not_gt_half_and_not_eq_half"
+        }
+      ]
+    },
+    "VOL1-CH24-UNCONDITIONAL-ODD-PRIME-LTE": {
+      "status": "checked",
+      "statement": "Binomial absorption k · binom(p, k) = p · binom(p-1, k-1) and prime divisibility splitting establish p | binom(p, k) for all 1 <= k < p (p_dvd_choose_prime), coprime-exponent preservation (lte_coprime_exp_odd), prime-power step gain v_p((1+y)^p - 1) = v_p(y) + 1 for odd primes p >= 3 (lte_prime_pow_step_odd), and unconditional odd-prime Lifting-the-Exponent v_p(u^{m p^e} - 1) = v_p(u - 1) + e (lte_unit_int_odd_prime, RH Formalism.ResultantValuation.WindowValuation).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.IsPrimeNat"
+        },
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.IsOddPrimeNat"
+        },
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.oddPrimeThree"
+        },
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.p_dvd_choose_prime"
+        },
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.lte_coprime_exp_odd"
+        },
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.lte_prime_pow_step_odd"
+        },
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.lte_unit_int_odd_prime"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_q4_genuine_lte_valmult_smith_gauss_and_rational_growth.test.ts",
+          "symbol": "AlgebraicGeometry.lte_unit_int_odd_prime"
+        }
+      ]
+    },
+    "VOL1-CH24-GENERAL-GAUSS-AND-RATIONAL-GROWTH": {
+      "status": "checked",
+      "statement": "Over arbitrary finite unit groups units : List U (q := |units| + 1), gaussOp_dual_comp_general_finite_group proves (G_ψ ∘ G_ψ^*)(v)(a) =_Z q · v(a) for every zero-sum vector v (RH Formalism.ThetaLiftIndependence.Statement, Weil FK.I.12), and rational_growth_size_bound_with_additive_err cancels SizeWindow1 brackets on ExactRat1 with additive error errRat / ((x_0+1)(m_0+1)) (RH Formalism.SizeWindowBrackets.GrowthBoundGivesRiemannHypothesis).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.generalGaussDualComp"
+        },
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.gaussOp_dual_comp_general_finite_group"
+        },
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.rational_growth_size_bound_with_additive_err"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_q4_genuine_lte_valmult_smith_gauss_and_rational_growth.test.ts",
+          "symbol": "AlgebraicGeometry.gaussOp_dual_comp_general_finite_group"
+        }
+      ]
+    },
+    "VOL1-CH24-NC23B1-PRIME-TWO-LTE-AND-F5-GAUSS": {
+      "status": "checked",
+      "statement": "lte_prime_two_counterexample_u3 proves on concrete intValP that p = 2 violates odd-prime LTE on u = 3 (v_2(3^2 - 1) = 3 ≠ 1 + 1) while p = 3 succeeds on u = 4, and gaussOp_general_fails_on_nonzero_sum_f5 proves non-zero-sum (1,1,1,1) over F_5^× fails 5-inversion whereas zero-sum f5ZeroSumVec succeeds (NC-23b Part 1).",
+      "owners": [
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.lte_prime_two_counterexample_u3"
+        },
+        {
+          "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
+          "symbol": "AlgebraicGeometry.gaussOp_general_fails_on_nonzero_sum_f5"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_q4_genuine_lte_valmult_smith_gauss_and_rational_growth.test.ts",
+          "symbol": "AlgebraicGeometry.lte_prime_two_counterexample_u3"
+        }
+      ]
+    },
+    "VOL1-CH25-CENTERED-PRIMEREMAINDER-AND-MERTENS": {
+      "status": "checked",
+      "statement": "chiKRat, one_sub_chiK_bounds, lambdaKResidueRat, primeRemainderRat, primeRemainderReal, and primeRemainder_eq_sum_posPart formalize Sernau centered prime remainders R_{d,q}(x) with refining rational logarithms coupled to Cauchy modulus m, while sum_vonMangoldt_div_le proves Mertens upper bound sum_{n <= N} Lambda_j(n)/n <=_Q 2 ratLogNat j N for all j, N : Nat (RH Reduction.Zeros.PrimeError).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.chiKRat"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.one_sub_chiK_bounds"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.lambdaKResidueRat"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.primeRemainderRat"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.primeRemainderReal"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.primeRemainder_eq_sum_posPart"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.sum_vonMangoldt_div_le"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_z3_centered_prime_remainder_mertens_and_onesided_bound.test.ts",
+          "symbol": "HigherAlgebra.sum_vonMangoldt_div_le"
+        }
+      ]
+    },
+    "VOL1-CH25-MOD18480-INTERPOLATION-AND-ONESIDED-BOUND": {
+      "status": "checked",
+      "statement": "dvd_two_mul_succ_and_not_dvd_succ proves symbolic 18480 = 2 * 9240 half-period parity, primeRemainder_sub_primeRemainder_floor_le proves R_{d,q}(y) - R_{d,q}(floor y) <=_Q 26/y via dyadic Chebyshev bounds, and Data_primeRemainder_le -> eventually_primeRemainder_natCast_le -> eventually_primeRemainder_le_rpow feed LFunction_ne_zero_of_primeRemainder_le (RH Reduction.OneSidedBound, Criterion).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.dvd_two_mul_succ_and_not_dvd_succ"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.primeRemainder_sub_primeRemainder_floor_le"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.natFloor_rpow_le_two_mul_rpow"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.Data_primeRemainder_le"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.eventually_primeRemainder_natCast_le"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.eventually_primeRemainder_le_rpow"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.LFunction_ne_zero_of_primeRemainder_le"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_z3_centered_prime_remainder_mertens_and_onesided_bound.test.ts",
+          "symbol": "HigherAlgebra.eventually_primeRemainder_le_rpow"
+        }
+      ]
+    },
+    "VOL1-CH25-NC24B1-UNCENTERED-CESARO-AND-ODD-MODULUS": {
+      "status": "checked",
+      "statement": "uncentered_cesaro_ramp_linear_lower_bound and uncentered_cesaro_fails_sublinear_rpow prove uncentered Cesaro prime-power sums grow as Omega(y) and violate <= 2 * y^(1/2) at y = 49, while dvd_two_mul_succ_fails_for_odd_q0 refutes half-period parity for odd q_0 = 3 (NC-24b Part 1).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.uncenteredCesaroRampRat"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.uncentered_cesaro_ramp_linear_lower_bound"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.uncentered_cesaro_fails_sublinear_rpow"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.dvd_two_mul_succ_fails_for_odd_q0"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_z3_centered_prime_remainder_mertens_and_onesided_bound.test.ts",
+          "symbol": "HigherAlgebra.uncentered_cesaro_fails_sublinear_rpow"
+        }
+      ]
+    },
+    "VOL1-CH26-LOG-PRODUCT-FORMULA-AND-NORM-HEIGHTS": {
+      "status": "checked",
+      "statement": "exactNatFactorLog_mul and log_product_formula prove ratArchLog j q + sumPadicNormLogBelow j M q =_Q 0 over Q^x without Steinitz field isomorphisms, powering choice-free norm-witness HeightLe, HeightLe_mul, HeightLe_pow, HeightLe_nonneg_of_one, and HeightLe_neg_le_of_norm_map_le (RH Reduction.Lattices.Heights).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.log_product_formula"
+        },
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.HeightLe"
+        },
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.HeightLe_mul"
+        },
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.HeightLe_pow"
+        },
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.HeightLe_nonneg_of_one"
+        },
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.HeightLe_neg_le_of_norm_map_le"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_z4_constructive_heights_twisted_lattice_and_star_inequality.test.ts",
+          "symbol": "HigherAlgebra.log_product_formula"
+        }
+      ]
+    },
+    "VOL1-CH26-TWISTED-LATTICE-AND-STAR-INEQUALITY": {
+      "status": "checked",
+      "statement": "TwistedLattice1, CovolumeLe, IndexLe, heightLe_pow_mul_det_gram, covolume_add_index_nonneg, and integral_forms_long combine on a shared rank-window family y : Fin n -> targetForms (d_t <= 2n, n <= d_t) to prove Sernau star_inequality D.m * D.totalRemainder <=_Q D.f * D.a * D.logB^5 (RH Reduction.Lattices.TwistedLattice, Reduction.MainInequality).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.TwistedLattice1"
+        },
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.CovolumeLe"
+        },
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.IndexLe"
+        },
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.covolume_add_index_nonneg"
+        },
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.integral_forms_long"
+        },
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.StarInequalityData1"
+        },
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.star_inequality"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_z4_constructive_heights_twisted_lattice_and_star_inequality.test.ts",
+          "symbol": "HigherAlgebra.star_inequality"
+        }
+      ]
+    },
+    "VOL1-CH26-NC24B2-OMITTED-PRIME-AND-RANK-SHARE-ZERO": {
+      "status": "checked",
+      "statement": "omitted_prime_two_breaks_product_formula proves omitting p = 2 on q = 1/2 breaks log_product_formula, and rank_share_zero_breaks_star_division proves dropping d_t <= 2n (n = 0) breaks star_inequality cancellation (NC-24b Part 2).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.sumOddPadicNormLogBelow"
+        },
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.omitted_prime_two_breaks_product_formula"
+        },
+        {
+          "module": "HigherAlgebra.ConstructiveHeightsTwistedLattice",
+          "symbol": "HigherAlgebra.rank_share_zero_breaks_star_division"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_z4_constructive_heights_twisted_lattice_and_star_inequality.test.ts",
+          "symbol": "HigherAlgebra.omitted_prime_two_breaks_product_formula"
+        }
+      ]
+    },
+    "VOL1-CH27-GEN-CONG-EULER-AND-PRIMESUMS-SEAM-CLOSURE": {
+      "status": "checked",
+      "statement": "dvd_two_mul_succ_and_not_dvd_succ_of_cong and generalized eventually_primeRemainder_le_rpow close Seam #1 across arbitrary (d, q0) satisfying q0 | 2(d+1) and q0 !| (d+1), imprimitive_euler_nonvanishing_right_of_imag_axis and c1_chowla_selberg_sign_relation verify 0 < Re(s) nonvanishing and -1 - c_1 =_Q gamma - Re(L'/L(1, chi_K)), and totalRemainder_eq_primeRemainder_diff, mainAmount_ge_x4_f_a_nonneg, and oneSidedPrimeData_of_star_and_gaussFiltration close Seam #2 (RH Reduction.PrimeSums, Reduction.OneSidedBound).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.dvd_two_mul_succ_and_not_dvd_succ_of_cong"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.eventually_primeRemainder_le_rpow"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.imprimitive_euler_nonvanishing_right_of_imag_axis"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.c1_chowla_selberg_sign_relation"
+        },
+        {
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.totalRemainder_eq_primeRemainder_diff"
+        },
+        {
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.mainAmount_ge_x4_f_a_nonneg"
+        },
+        {
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.oneSidedPrimeData_of_star_and_gaussFiltration"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_u5_primesums_seam_closure_dispersion_and_wolsey.test.ts",
+          "symbol": "HigherAlgebra.oneSidedPrimeData_of_star_and_gaussFiltration"
+        }
+      ]
+    },
+    "VOL1-CH27-HS-DISPERSION-WOLSEY-AND-LONGFORMS": {
+      "status": "checked",
+      "statement": "hs_dispersion_step, spread_greedy_step_codim_le, wolsey_greedy_iterated_codim_le, and enough_forms_of_hs_dispersion prove Hilbert-Schmidt dispersion and finite submodular Wolsey greedy (1 - gamma)^l codimension contraction, while mul_completion_cost_le and long_forms_height_closure prove Theorem C basis-completion height bounds (RH Determinant.Twist.EnoughForms, Determinant.Twist.LongForms).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.hs_dispersion_step"
+        },
+        {
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.wolsey_greedy_iterated_codim_le"
+        },
+        {
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.enough_forms_of_hs_dispersion"
+        },
+        {
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.mul_completion_cost_le"
+        },
+        {
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.long_forms_height_closure"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_u5_primesums_seam_closure_dispersion_and_wolsey.test.ts",
+          "symbol": "HigherAlgebra.enough_forms_of_hs_dispersion"
+        }
+      ]
+    },
+    "VOL1-CH27-NC25C1-IMAG-AXIS-EULER-AND-NONSUBMODULAR-GREEDY": {
+      "status": "checked",
+      "statement": "imag_axis_imprimitive_euler_vanishes proves imprimitive Euler factors vanish at Re(s) = 0 with s != 0 when p^{-s} = 1, and greedy_contraction_fails_without_submodularity refutes (1 - gamma)^l greedy contraction on a non-submodular synergistic rank function (NC-25c Part 1).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.imag_axis_imprimitive_euler_vanishes"
+        },
+        {
+          "module": "HigherAlgebra.PrimeSumsDispersionWolsey",
+          "symbol": "HigherAlgebra.greedy_contraction_fails_without_submodularity"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_u5_primesums_seam_closure_dispersion_and_wolsey.test.ts",
+          "symbol": "HigherAlgebra.imag_axis_imprimitive_euler_vanishes"
+        }
+      ]
+    },
+    "VOL1-CH28-SPHERICAL-BEHREND-AND-LTE-SPARSE-BPLACES": {
+      "status": "checked",
+      "statement": "behrend_convexity_coord_identity, eq_of_add_mul_eq_of_sum_sq_eq, exists_sphere_slice_pigeonhole, exists_spherical_behrend_three_term_free, and sparse_bPlaces_of_lte_order construct Behrend 3-term-progression-free spherical slices and carry-free base-(L*H) exponent families wired to odd-prime LTE (RH New.exists_three_term_free).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.behrend_convexity_coord_identity"
+        },
+        {
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.eq_of_add_mul_eq_of_sum_sq_eq"
+        },
+        {
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.exists_sphere_slice_pigeonhole"
+        },
+        {
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.exists_spherical_behrend_three_term_free"
+        },
+        {
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.sparse_bPlaces_of_lte_order"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_u4_spherical_behrend_sparsity_and_colength_dvd.test.ts",
+          "symbol": "HigherAlgebra.exists_spherical_behrend_three_term_free"
+        }
+      ]
+    },
+    "VOL1-CH28-COLENGTH-DVD-SNF-AND-GLUED-NBE-PROBE": {
+      "status": "checked",
+      "statement": "ColengthDvd, colengthDvd_trans, colengthDvd_endomorphism_prod, pivot_matrix_det_eq, and dvr_colength_le_val_of_smith establish choice-free DVR submodule colength divisibility bounded via smith_det_valuation_eq_coker_length, while Glued-NbE @[simpl_nomatch], #probe, and un-locked y49 enforce OCaml proof/data separation (NC-25a, RH New.ColengthDvd.relLength_le).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.ColengthDvd"
+        },
+        {
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.colengthDvd_trans"
+        },
+        {
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.colengthDvd_endomorphism_prod"
+        },
+        {
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.pivot_matrix_det_eq"
+        },
+        {
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.dvr_colength_le_val_of_smith"
+        },
+        {
+          "module": "HigherAlgebra.CenteredPrimeRemainderOneSided",
+          "symbol": "HigherAlgebra.y49"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_u2_simpl_nomatch_probe_extraction_lint_and_unlocking.test.ts",
+          "symbol": "auditTheoremDataProjections"
+        }
+      ]
+    },
+    "VOL1-CH28-NC25B2-FLAT-CUBE-AND-CARRY-OVERFLOW": {
+      "status": "checked",
+      "statement": "flat_cube_admits_three_term_progression proves un-sliced cubes {0,1,2}^{n+1} contain nontrivial 3-term arithmetic progressions, and carry_overflow_breaks_base_encoding proves base B <= L*(H-1) suffers inter-digit carry overflow admitting false progressions on the sphere (NC-25b Part 2).",
+      "owners": [
+        {
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.flat_cube_admits_three_term_progression"
+        },
+        {
+          "module": "HigherAlgebra.BehrendSparsityAndColengthDvd",
+          "symbol": "HigherAlgebra.carry_overflow_breaks_base_encoding"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_u4_spherical_behrend_sparsity_and_colength_dvd.test.ts",
+          "symbol": "HigherAlgebra.carry_overflow_breaks_base_encoding"
+        }
+      ]
+    }
+  }
+}

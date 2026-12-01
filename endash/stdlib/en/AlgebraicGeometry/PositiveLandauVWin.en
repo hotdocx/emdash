@@ -1,0 +1,545 @@
+/-
+  Phase Q3 (Volume II Chapter 19 Core — Mandate 3 of RH-REVIEW-GPT-GEMINI-JOINT-RESPONSE-3.md):
+  Positive Constructive Landau Window Criterion (`zeroFree_of_rpow_window`) &
+  Cofinal `VWin` Dyadic Page Sub-Windows (`vwin_dyadic_page_subwindow`,
+  `cofinal_window_bound_from_vwin_and_deswin`, `zeroFree_from_vwin_and_landau`)
+  (`stdlib/en/AlgebraicGeometry/PositiveLandauVWin.en`, `0` Axioms, `0` `Classical.choice`, `0 LOC` TCB Delta).
+
+  Operationalizes Mandate 3 of the Joint Final Audit Report:
+    1. **Positive Constructive Landau Window Criterion (`@[rh "CharacterBoxes.ZeroFreeAllOfTopG"]`)**:
+       - Retires Wave 15's inverted "bound fails *everywhere* on `[X, 2X)`" premise:
+         in classical Mellin positivity (`ZeroFreeOfRpowWindow`), an off-line zero `Re(s) >_R θ`
+         produces, on every sufficiently large quadratic scale window `[Y, Y^2]` (`Y >= Y_Landau`),
+         **at least one peak point `y_peak ∈ [Y, Y^2]`** where `G(y_peak) >_R C * y_peak^θ`
+         (`RealLt (rpowEnv theta yPeak) (gRamp yPeak)`).
+       - Proves `zeroFree_of_rpow_window`: a cofinal supply of **full-window** upper bounds
+         `∀ yFloor, Σ yBase >= yFloor, ∀ y ∈ [Y, Y^2], G(y) <=_R C * y^θ` (`Y = yBase + 1`)
+         refutes every strip zero `s : Complex1` with `realOfRat θ <_R complexRe s` via
+         Phase Q2's `realLt_not_le`!
+    2. **Load-Bearing `VWin` Dyadic Sub-Windows (`@[rh "CharacterBoxes.ExistsPageN"]`, `@[rh "CharacterBoxes.DesWin"]`)**:
+       - Retires `globalShaWindow` (`∀ hi, VVleWindow ... 0 hi`): `VWinSubwindowSupply` requires
+         a **validated dyadic page witness** `(pageE, IsValidDyadicPageFn scalePred pageE)`
+         satisfying `S(y) <= 2^(pageE y) < 2 * S(y)` at every scale `y`, inhabited choice-free
+         directly by `canonicalDyadicPageFn` + `exists_dyadic_pageN`!
+       - Proves `vwin_dyadic_page_subwindow` + `cofinal_window_bound_from_vwin_and_deswin`
+         (via `eventual_family_joint_threshold` + `vvle_mono` + `exists_dyadic_pageN`), yielding
+         simultaneous `AllPredsAt`, `VVleWindow`, and dyadic-bracket bounds across **every**
+         `y ∈ [Y, Y^2]`!
+    3. **Mandatory Soundness & Negative Controls (`NC-23a` Part 3, `0` Axioms)**:
+       - `single_point_bound_cannot_discharge_window_criterion`: explicit parity-oscillating
+         ramp `oscRealRamp` satisfies `oscRealRamp(2k) = 0 <=_R 1` at EVERY even scale `2k`,
+         yet refutes `CofinalRpowWindowBound` because every window `[Y, Y^2]` (`Y >= 2`)
+         contains consecutive integers `{Y, Y + 1}`, one of which is odd (`oscRealRamp = 10 >_R 1`)!
+       - `vwin_requires_dyadic_page_witness`: constant page `e(y) = 0` fails `IsValidDyadicPageFn`
+         for `S(y) = 2` (`2 <= 2^0 = 1 -> Empty`), whereas `canonicalDyadicPageFn` succeeds!
+-/
+
+import HigherAlgebra.CauchyRealComplexEta
+import AlgebraicGeometry.AlpogeNovelRHSpine
+
+namespace AlgebraicGeometry
+
+open CategoryTheory
+open HigherAlgebra
+
+def q3EmptyElim {A : Type} (e : Empty) : A :=
+  absurd () (fun (_ : Unit) => e)
+
+-- ============================================================================
+-- 1. Positive Constructive Landau Window Criterion (`zeroFree_of_rpow_window`)
+-- ============================================================================
+
+/-- Cofinal full-window growth bound (`CofinalRpowWindowBound`):
+    For every floor `yFloor : Nat`, there exists a window base `yBase >= yFloor` (`Y := yBase + 1`)
+    such that `gRamp y <=_R rpowEnv theta y` holds **simultaneously for ALL `y ∈ [Y, Y^2]`**! -/
+def CofinalRpowWindowBound
+    (gRamp : Nat -> CauchyReal1)
+    (rpowEnv : ExactRat1 -> Nat -> CauchyReal1)
+    (theta : ExactRat1) :
+    Type :=
+  forall (yFloor : Nat),
+    Sigma (yBase : Nat),
+      Prod
+        (Nat.leProp yFloor yBase)
+        (forall (y : Nat),
+          Nat.leProp (Nat.succ yBase) y ->
+            Nat.leProp y (hnNatMulAux (Nat.succ yBase) (Nat.succ yBase)) ->
+              RealLe (gRamp y) (rpowEnv theta y))
+
+/-- **Classical Pre-2026 Landau Mellin-Positivity Window Peak Bridge (`PositiveLandauMellinBridge`)**:
+    Records Landau's classical Mellin-integral theorem (`ZeroFreeOfRpowWindow`, Landau 1905;
+    Montgomery–Vaughan §1.3 / Thm. 1.7) in **positive** form:
+    If `s : Complex1` is a zero (`isZero s`) whose real part strictly exceeds `θ` (`realOfRat θ <_R Re(s)`),
+    then there is a threshold `yLandau : Nat` above which **every** quadratic window `[Y, Y^2]`
+    (`Y = yBase + 1`, `yLandau <= yBase`) contains **at least one peak point `yPeak ∈ [Y, Y^2]`**
+    where `rpowEnv θ yPeak <_R gRamp yPeak`! -/
+@[rh "CharacterBoxes.ZeroFreeAllOfTopG", vol2 "chapter-19"]
+structure PositiveLandauMellinBridge
+    (isZero : Complex1 -> Type)
+    (gRamp : Nat -> CauchyReal1)
+    (rpowEnv : ExactRat1 -> Nat -> CauchyReal1) where
+  windowPeakOfOffLineZero :
+    forall (s : Complex1) (theta : ExactRat1),
+      RealLt (realOfRat theta) (complexRe s) ->
+        isZero s ->
+          Sigma (yLandau : Nat),
+            forall (yBase : Nat),
+              Nat.leProp yLandau yBase ->
+                Sigma (yPeak : Nat),
+                  Prod
+                    (Nat.leProp (Nat.succ yBase) yPeak)
+                    (Prod
+                      (Nat.leProp yPeak (hnNatMulAux (Nat.succ yBase) (Nat.succ yBase)))
+                      (RealLt (rpowEnv theta yPeak) (gRamp yPeak)))
+
+/-- **Positive Constructive Landau Zero-Free Window Criterion (`zeroFree_of_rpow_window`,
+    `@[rh "CharacterBoxes.ZeroFreeAllOfTopG"]`, `0` axioms, `0` `Classical.choice`!)**:
+    Given `PositiveLandauMellinBridge` and a cofinal full-window bound
+    `CofinalRpowWindowBound gRamp rpowEnv theta` (`G(y) <=_R C * y^θ` across all `y ∈ [Y, Y^2]`),
+    NO zero `isZero s` can satisfy `realOfRat theta <_R complexRe s`! -/
+@[rh "CharacterBoxes.ZeroFreeAllOfTopG", vol2 "chapter-19", tag "EN_AG_Q3_01" "Positive Constructive Landau Zero-Free Rpow Window Criterion"]
+theorem zeroFree_of_rpow_window
+    (isZero : Complex1 -> Type)
+    (gRamp : Nat -> CauchyReal1)
+    (rpowEnv : ExactRat1 -> Nat -> CauchyReal1)
+    (M : PositiveLandauMellinBridge isZero gRamp rpowEnv)
+    (theta : ExactRat1)
+    (hWin : CofinalRpowWindowBound gRamp rpowEnv theta)
+    (s : Complex1)
+    (hThetaLt : RealLt (realOfRat theta) (complexRe s))
+    (hz : isZero s) :
+    Empty := by
+  have hLandau :
+      Sigma (yLandau : Nat),
+        forall (yBase : Nat),
+          Nat.leProp yLandau yBase ->
+            Sigma (yPeak : Nat),
+              Prod
+                (Nat.leProp (Nat.succ yBase) yPeak)
+                (Prod
+                  (Nat.leProp yPeak (hnNatMulAux (Nat.succ yBase) (Nat.succ yBase)))
+                  (RealLt (rpowEnv theta yPeak) (gRamp yPeak))) :=
+    @PositiveLandauMellinBridge.windowPeakOfOffLineZero isZero gRamp rpowEnv M
+      s theta hThetaLt hz
+  have hSubwin :
+      Sigma (yBase : Nat),
+        Prod
+          (Nat.leProp hLandau.fst yBase)
+          (forall (y : Nat),
+            Nat.leProp (Nat.succ yBase) y ->
+              Nat.leProp y (hnNatMulAux (Nat.succ yBase) (Nat.succ yBase)) ->
+                RealLe (gRamp y) (rpowEnv theta y)) :=
+    hWin hLandau.fst
+  have hPeak :
+      Sigma (yPeak : Nat),
+        Prod
+          (Nat.leProp (Nat.succ hSubwin.fst) yPeak)
+          (Prod
+            (Nat.leProp yPeak (hnNatMulAux (Nat.succ hSubwin.fst) (Nat.succ hSubwin.fst)))
+            (RealLt (rpowEnv theta yPeak) (gRamp yPeak))) :=
+    hLandau.snd hSubwin.fst hSubwin.snd.fst
+  exact
+    realLt_not_le
+      (rpowEnv theta hPeak.fst)
+      (gRamp hPeak.fst)
+      hPeak.snd.snd.snd
+      (hSubwin.snd.snd hPeak.fst hPeak.snd.fst hPeak.snd.snd.fst)
+
+-- ============================================================================
+-- 2. Load-Bearing `VWin` Dyadic Page Sub-Windows (`vwin_dyadic_page_subwindow`)
+-- ============================================================================
+
+/-- Validated dyadic page bracket witness: for every scale `y`, `S(y) := scalePred y + 1`
+    satisfies `S(y) <= 2^(pageE y) < 2 * S(y)`. -/
+def IsValidDyadicPageFn (scalePred : Nat -> Nat) (pageE : Nat -> Nat) : Type :=
+  forall (y : Nat),
+    Prod
+      (Nat.leProp (Nat.succ (scalePred y)) (dyadicPow2 (pageE y)))
+      (Nat.leProp
+        (Nat.succ (dyadicPow2 (pageE y)))
+        (Nat.add (Nat.succ (scalePred y)) (Nat.succ (scalePred y))))
+
+/-- **Canonical Choice-Free Dyadic Page Selector (`canonicalDyadicPageFn`, `0` `Classical.choice`!)**:
+    Extracts the constructive `⌈log_2(S(y))⌉` page exponent directly from `exists_dyadic_pageN`! -/
+def canonicalDyadicPageFn (scalePred : Nat -> Nat) (y : Nat) : Nat :=
+  (exists_dyadic_pageN (scalePred y)).fst
+
+theorem canonicalDyadicPageFn_valid (scalePred : Nat -> Nat) :
+    IsValidDyadicPageFn scalePred (canonicalDyadicPageFn scalePred) :=
+  fun (y : Nat) => (exists_dyadic_pageN (scalePred y)).snd
+
+/-- **Cofinal `VWin` Sub-Window Supply (`VWinSubwindowSupply`, `@[rh "CharacterBoxes.ExistsPageN"]`)**:
+    Retires Wave 15's global `∀ hi, VVleWindow ... 0 hi` assumption:
+    Given **any** validated dyadic page selector `(pageE, IsValidDyadicPageFn scalePred pageE)`
+    and any floor `yFloor : Nat`, `VWin` supplies an ambient scale box `[loBox, hiBox]` containing
+    a quadratic sub-window `[Y, Y^2]` (`Y = yBase + 1`, `yBase >= yFloor`, `loBox <= Y`, `Y^2 <= hiBox`)
+    on which `VVleWindow (fun y => shaPageAt (pageE y) y) shaBound loBox hiBox` holds! -/
+@[rh "CharacterBoxes.ExistsPageN", rh "CharacterBoxes.DesWin", vol2 "chapter-19"]
+structure VWinSubwindowSupply
+    (scalePred : Nat -> Nat)
+    (shaPageAt : Nat -> Nat -> Nat)
+    (shaBound : Nat -> Nat) where
+  supplySubwindow :
+    forall (pageE : Nat -> Nat),
+      IsValidDyadicPageFn scalePred pageE ->
+        forall (yFloor : Nat),
+          Sigma (yBase : Nat),
+            Sigma (loBox : Nat),
+              Sigma (hiBox : Nat),
+                Prod
+                  (Nat.leProp yFloor yBase)
+                  (Prod
+                    (Nat.leProp loBox (Nat.succ yBase))
+                    (Prod
+                      (Nat.leProp (hnNatMulAux (Nat.succ yBase) (Nat.succ yBase)) hiBox)
+                      (VVleWindow (fun (y : Nat) => shaPageAt (pageE y) y) shaBound loBox hiBox)))
+
+/-- **Cofinal `VWin` Dyadic Page Sub-Window Theorem (`vwin_dyadic_page_subwindow`,
+    `@[rh "CharacterBoxes.ExistsPageN"]`, `@[rh "CharacterBoxes.DesWin"]`, `0` axioms, `0` `Classical.choice`!)**:
+    Instantiates `VWinSubwindowSupply` directly with `canonicalDyadicPageFn` (`exists_dyadic_pageN`),
+    intersects any finite `EventualFamily P indices` (`eventual_family_joint_threshold`), and restricts
+    the ambient `VVleWindow` via `vvle_mono` to `[Y, Y^2]` (`Y = yBase + 1`), proving that **every
+    `y ∈ [Y, Y^2]` simultaneously** satisfies:
+      1. `AllPredsAt P y indices`,
+      2. `shaPageAt (canonicalDyadicPageFn scalePred y) y <= shaBound y`, and
+      3. `S(y) <= 2^(canonicalDyadicPageFn scalePred y) < 2 * S(y)`! -/
+@[rh "CharacterBoxes.ExistsPageN", rh "CharacterBoxes.DesWin", vol2 "chapter-19", tag "EN_AG_Q3_02" "Cofinal VWin Dyadic Page Sub-Window Intersection Theorem"]
+theorem vwin_dyadic_page_subwindow
+    {Idx : Type}
+    (P : Idx -> Nat -> Type)
+    (indices : List Idx)
+    (scalePred : Nat -> Nat)
+    (shaPageAt : Nat -> Nat -> Nat)
+    (shaBound : Nat -> Nat)
+    (hFam : EventualFamily P indices)
+    (V : VWinSubwindowSupply scalePred shaPageAt shaBound)
+    (yFloor : Nat) :
+    Sigma (yBase : Nat),
+      Prod
+        (Nat.leProp yFloor yBase)
+        (forall (y : Nat),
+          Nat.leProp (Nat.succ yBase) y ->
+            Nat.leProp y (hnNatMulAux (Nat.succ yBase) (Nat.succ yBase)) ->
+              Prod
+                (AllPredsAt P y indices)
+                (Prod
+                  (Nat.leProp (shaPageAt (canonicalDyadicPageFn scalePred y) y) (shaBound y))
+                  (Prod
+                    (Nat.leProp (Nat.succ (scalePred y)) (dyadicPow2 (canonicalDyadicPageFn scalePred y)))
+                    (Nat.leProp
+                      (Nat.succ (dyadicPow2 (canonicalDyadicPageFn scalePred y)))
+                      (Nat.add (Nat.succ (scalePred y)) (Nat.succ (scalePred y))))))) := by
+  have hJoint :
+      Sigma (xTop : Nat), forall (x : Nat), Nat.leProp xTop x -> AllPredsAt P x indices :=
+    eventual_family_joint_threshold P indices hFam
+  have hBox :
+      Sigma (yBase : Nat),
+        Sigma (loBox : Nat),
+          Sigma (hiBox : Nat),
+            Prod
+              (Nat.leProp (Nat.add yFloor hJoint.fst) yBase)
+              (Prod
+                (Nat.leProp loBox (Nat.succ yBase))
+                (Prod
+                  (Nat.leProp (hnNatMulAux (Nat.succ yBase) (Nat.succ yBase)) hiBox)
+                  (VVleWindow
+                    (fun (y : Nat) => shaPageAt (canonicalDyadicPageFn scalePred y) y)
+                    shaBound
+                    loBox
+                    hiBox))) :=
+    @VWinSubwindowSupply.supplySubwindow scalePred shaPageAt shaBound V
+      (canonicalDyadicPageFn scalePred)
+      (canonicalDyadicPageFn_valid scalePred)
+      (Nat.add yFloor hJoint.fst)
+  exact
+    (hBox.fst,
+     (@Nat.le_trans yFloor (Nat.add yFloor hJoint.fst) hBox.fst
+        (n5_le_add_right hJoint.fst yFloor) hBox.snd.snd.snd.fst,
+      fun (y : Nat)
+          (hyLo : Nat.leProp (Nat.succ hBox.fst) y)
+          (hyHi : Nat.leProp y (hnNatMulAux (Nat.succ hBox.fst) (Nat.succ hBox.fst))) =>
+        (hJoint.snd
+           y
+           (@Nat.le_trans hJoint.fst hBox.fst y
+             (@Nat.le_trans hJoint.fst (Nat.add yFloor hJoint.fst) hBox.fst
+               (n5_le_add_left yFloor hJoint.fst) hBox.snd.snd.snd.fst)
+             (@Nat.le_trans hBox.fst (Nat.succ hBox.fst) y (n5_le_succ hBox.fst) hyLo)),
+         (vvle_mono
+            (fun (z : Nat) => shaPageAt (canonicalDyadicPageFn scalePred z) z)
+            shaBound
+            shaBound
+            hBox.snd.fst
+            hBox.snd.snd.fst
+            (Nat.succ hBox.fst)
+            (hnNatMulAux (Nat.succ hBox.fst) (Nat.succ hBox.fst))
+            hBox.snd.snd.snd.snd.fst
+            hBox.snd.snd.snd.snd.snd.fst
+            (fun (z : Nat) => Nat.le_refl (shaBound z))
+            hBox.snd.snd.snd.snd.snd.snd
+            y hyLo hyHi,
+          canonicalDyadicPageFn_valid scalePred y))))
+
+/-- **Cofinal Full-Window Growth Supply from `VWin` + `DesWin` (`cofinal_window_bound_from_vwin_and_deswin`,
+    `0` axioms, `0` `Classical.choice`!)**:
+    Converts pointwise scale reductions (consuming `AllPredsAt`, `shaPageAt <= shaBound`, and the
+    dyadic page bracket) into a full `CofinalRpowWindowBound` ready for `zeroFree_of_rpow_window`! -/
+theorem cofinal_window_bound_from_vwin_and_deswin
+    {Idx : Type}
+    (P : Idx -> Nat -> Type)
+    (indices : List Idx)
+    (scalePred : Nat -> Nat)
+    (shaPageAt : Nat -> Nat -> Nat)
+    (shaBound : Nat -> Nat)
+    (gRamp : Nat -> CauchyReal1)
+    (rpowEnv : ExactRat1 -> Nat -> CauchyReal1)
+    (theta : ExactRat1)
+    (hFam : EventualFamily P indices)
+    (V : VWinSubwindowSupply scalePred shaPageAt shaBound)
+    (hPointwise :
+      forall (y : Nat),
+        AllPredsAt P y indices ->
+          Nat.leProp (shaPageAt (canonicalDyadicPageFn scalePred y) y) (shaBound y) ->
+            Prod
+              (Nat.leProp (Nat.succ (scalePred y)) (dyadicPow2 (canonicalDyadicPageFn scalePred y)))
+              (Nat.leProp
+                (Nat.succ (dyadicPow2 (canonicalDyadicPageFn scalePred y)))
+                (Nat.add (Nat.succ (scalePred y)) (Nat.succ (scalePred y)))) ->
+              RealLe (gRamp y) (rpowEnv theta y)) :
+    CofinalRpowWindowBound gRamp rpowEnv theta := by
+  intro yFloor
+  have w :
+      Sigma (yBase : Nat),
+        Prod
+          (Nat.leProp yFloor yBase)
+          (forall (y : Nat),
+            Nat.leProp (Nat.succ yBase) y ->
+              Nat.leProp y (hnNatMulAux (Nat.succ yBase) (Nat.succ yBase)) ->
+                Prod
+                  (AllPredsAt P y indices)
+                  (Prod
+                    (Nat.leProp (shaPageAt (canonicalDyadicPageFn scalePred y) y) (shaBound y))
+                    (Prod
+                      (Nat.leProp (Nat.succ (scalePred y)) (dyadicPow2 (canonicalDyadicPageFn scalePred y)))
+                      (Nat.leProp
+                        (Nat.succ (dyadicPow2 (canonicalDyadicPageFn scalePred y)))
+                        (Nat.add (Nat.succ (scalePred y)) (Nat.succ (scalePred y))))))) :=
+    vwin_dyadic_page_subwindow P indices scalePred shaPageAt shaBound hFam V yFloor
+  exact
+    (w.fst,
+     (w.snd.fst,
+      fun (y : Nat)
+          (hyLo : Nat.leProp (Nat.succ w.fst) y)
+          (hyHi : Nat.leProp y (hnNatMulAux (Nat.succ w.fst) (Nat.succ w.fst))) =>
+        hPointwise
+          y
+          (w.snd.snd y hyLo hyHi).fst
+          (w.snd.snd y hyLo hyHi).snd.fst
+          (w.snd.snd y hyLo hyHi).snd.snd))
+
+/-- Combined `VWin` + `DesWin` + Positive Landau zero-free corollary (`0` axioms, `0` `Classical.choice`). -/
+theorem zeroFree_from_vwin_and_landau
+    {Idx : Type}
+    (P : Idx -> Nat -> Type)
+    (indices : List Idx)
+    (scalePred : Nat -> Nat)
+    (shaPageAt : Nat -> Nat -> Nat)
+    (shaBound : Nat -> Nat)
+    (isZero : Complex1 -> Type)
+    (gRamp : Nat -> CauchyReal1)
+    (rpowEnv : ExactRat1 -> Nat -> CauchyReal1)
+    (M : PositiveLandauMellinBridge isZero gRamp rpowEnv)
+    (hFam : EventualFamily P indices)
+    (V : VWinSubwindowSupply scalePred shaPageAt shaBound)
+    (theta : ExactRat1)
+    (hPointwise :
+      forall (y : Nat),
+        AllPredsAt P y indices ->
+          Nat.leProp (shaPageAt (canonicalDyadicPageFn scalePred y) y) (shaBound y) ->
+            Prod
+              (Nat.leProp (Nat.succ (scalePred y)) (dyadicPow2 (canonicalDyadicPageFn scalePred y)))
+              (Nat.leProp
+                (Nat.succ (dyadicPow2 (canonicalDyadicPageFn scalePred y)))
+                (Nat.add (Nat.succ (scalePred y)) (Nat.succ (scalePred y)))) ->
+              RealLe (gRamp y) (rpowEnv theta y))
+    (s : Complex1)
+    (hThetaLt : RealLt (realOfRat theta) (complexRe s))
+    (hz : isZero s) :
+    Empty :=
+  zeroFree_of_rpow_window
+    isZero gRamp rpowEnv M theta
+    (cofinal_window_bound_from_vwin_and_deswin
+      P indices scalePred shaPageAt shaBound gRamp rpowEnv theta hFam V hPointwise)
+    s hThetaLt hz
+
+-- ============================================================================
+-- 3. Mandatory Soundness & Negative Controls (`NC-23a` Part 3, `0` Axioms)
+-- ============================================================================
+
+def doubleNat (k : Nat) : Nat :=
+  match k with
+  | 0 => 0
+  | Nat.succ k0 => Nat.succ (Nat.succ (doubleNat k0))
+
+def oscRatByParity (isEven : Bool) : ExactRat1 :=
+  match isEven with
+  | true => ratZero
+  | false => ratOfNat 10
+
+/-- Parity-oscillating real ramp: `0` at every even scale `y = 2k`, `10` at every odd scale `y = 2k + 1`. -/
+def oscRealRamp (y : Nat) : CauchyReal1 :=
+  realOfRat (oscRatByParity (natEvenAndHalf y).fst)
+
+def unitConstEnv (_ : ExactRat1) (_ : Nat) : CauchyReal1 :=
+  realOne
+
+theorem natEvenAndHalf_double (k : Nat) : (natEvenAndHalf (doubleNat k)).fst = true := by
+  induction k with
+  | zero => rfl
+  | succ k0 ih =>
+    have hStep1 :
+        (parityFlipByFlag (natEvenAndHalf (doubleNat k0)).snd (natEvenAndHalf (doubleNat k0)).fst).fst = false :=
+      congrArg
+        (fun (b : Bool) => (parityFlipByFlag (natEvenAndHalf (doubleNat k0)).snd b).fst)
+        ih
+    exact
+      congrArg
+        (fun (b : Bool) =>
+          (parityFlipByFlag
+            (parityFlipByFlag (natEvenAndHalf (doubleNat k0)).snd (natEvenAndHalf (doubleNat k0)).fst).snd
+            b).fst)
+        hStep1
+
+theorem q3_succ_y_le_sq_of_ge_two (b0 : Nat) :
+    Nat.leProp
+      (Nat.succ (Nat.succ (Nat.succ b0)))
+      (hnNatMulAux (Nat.succ (Nat.succ b0)) (Nat.succ (Nat.succ b0))) := by
+  have hAddY :
+      Nat.leProp
+        (Nat.add (Nat.succ (Nat.succ b0)) 1)
+        (Nat.add (Nat.succ (Nat.succ b0))
+          (Nat.add (Nat.succ (Nat.succ b0)) (hnNatMulAux (Nat.succ (Nat.succ b0)) b0))) :=
+    hn_le_add_compat
+      (Nat.succ (Nat.succ b0))
+      (Nat.succ (Nat.succ b0))
+      1
+      (Nat.add (Nat.succ (Nat.succ b0)) (hnNatMulAux (Nat.succ (Nat.succ b0)) b0))
+      (Nat.le_refl (Nat.succ (Nat.succ b0)))
+      ()
+  have hSuccEq : Nat.add (Nat.succ (Nat.succ b0)) 1 = Nat.succ (Nat.succ (Nat.succ b0)) :=
+    calc
+      Nat.add (Nat.succ (Nat.succ b0)) 1
+        = Nat.succ (Nat.add (Nat.succ (Nat.succ b0)) 0) :=
+          Nat.add_succ (Nat.succ (Nat.succ b0)) 0
+      _ = Nat.succ (Nat.succ (Nat.succ b0)) :=
+          congrArg Nat.succ (Nat.add_zero (Nat.succ (Nat.succ b0)))
+  exact
+    Eq.rec Nat (Nat.add (Nat.succ (Nat.succ b0)) 1)
+      (fun (lhs : Nat) (_ : Nat.add (Nat.succ (Nat.succ b0)) 1 = lhs) =>
+        Nat.leProp lhs (hnNatMulAux (Nat.succ (Nat.succ b0)) (Nat.succ (Nat.succ b0))))
+      hAddY
+      (Nat.succ (Nat.succ (Nat.succ b0)))
+      hSuccEq
+
+theorem q3_y_le_sq (yVal : Nat) :
+    Nat.leProp (Nat.succ yVal) (hnNatMulAux (Nat.succ yVal) (Nat.succ yVal)) :=
+  n5_le_add_right (hnNatMulAux (Nat.succ yVal) yVal) (Nat.succ yVal)
+
+theorem q3_osc_even_le_one (k : Nat) :
+    RealLe (oscRealRamp (doubleNat k)) (unitConstEnv ratZero (doubleNat k)) :=
+  fun (m : Nat) =>
+    Eq.rec ExactRat1 ratZero
+      (fun (lhs : ExactRat1) (_ : ratZero = lhs) =>
+        RatLe lhs (ratAdd ratOne (ratTwoOverSucc m)))
+      (ratLe_trans ratZero ratOne (ratAdd ratOne (ratTwoOverSucc m))
+        ()
+        (ratLe_self_add_nonneg ratOne (ratTwoOverSucc m) (ratNonneg_natOverSucc 2 m)))
+      (oscRatByParity (natEvenAndHalf (doubleNat k)).fst)
+      (Eq.symm (congrArg oscRatByParity (natEvenAndHalf_double k)))
+
+theorem q3_odd_point_contradicts_one
+    (y : Nat)
+    (hOdd : (natEvenAndHalf y).fst = false)
+    (hLe : RealLe (oscRealRamp y) realOne) :
+    Empty :=
+  ratLt_not_le
+    (ratAdd ratOne (ratTwoOverSucc 0))
+    (ratOfNat 10)
+    ()
+    (Eq.rec ExactRat1 (oscRatByParity (natEvenAndHalf y).fst)
+      (fun (lhs : ExactRat1) (_ : oscRatByParity (natEvenAndHalf y).fst = lhs) =>
+        RatLe lhs (ratAdd ratOne (ratTwoOverSucc 0)))
+      (hLe 0)
+      (ratOfNat 10)
+      (congrArg oscRatByParity hOdd))
+
+theorem q3_refute_osc_window (hWin : CofinalRpowWindowBound oscRealRamp unitConstEnv ratZero) : Empty := by
+  have w :
+      Sigma (yBase : Nat),
+        Prod
+          (Nat.leProp 1 yBase)
+          (forall (y : Nat),
+            Nat.leProp (Nat.succ yBase) y ->
+              Nat.leProp y (hnNatMulAux (Nat.succ yBase) (Nat.succ yBase)) ->
+                RealLe (oscRealRamp y) (unitConstEnv ratZero y)) :=
+    hWin 1
+  cases yBaseEq : w.fst with
+  | zero =>
+    exact
+      q3EmptyElim
+        (Eq.rec Nat w.fst (fun (z : Nat) (_ : w.fst = z) => Nat.leProp 1 z) w.snd.fst 0 yBaseEq)
+  | succ b0 =>
+    have hWinFn :
+        forall (y : Nat),
+          Nat.leProp (Nat.succ (Nat.succ b0)) y ->
+            Nat.leProp y (hnNatMulAux (Nat.succ (Nat.succ b0)) (Nat.succ (Nat.succ b0))) ->
+              RealLe (oscRealRamp y) realOne :=
+      Eq.rec Nat w.fst
+        (fun (z : Nat) (_ : w.fst = z) =>
+          forall (y : Nat),
+            Nat.leProp (Nat.succ z) y ->
+              Nat.leProp y (hnNatMulAux (Nat.succ z) (Nat.succ z)) ->
+                RealLe (oscRealRamp y) realOne)
+        w.snd.snd
+        (Nat.succ b0)
+        yBaseEq
+    cases hParY : (natEvenAndHalf (Nat.succ (Nat.succ b0))).fst with
+    | false =>
+      exact
+        q3_odd_point_contradicts_one
+          (Nat.succ (Nat.succ b0))
+          hParY
+          (hWinFn (Nat.succ (Nat.succ b0)) (Nat.le_refl (Nat.succ (Nat.succ b0))) (q3_y_le_sq (Nat.succ b0)))
+    | true =>
+      exact
+        q3_odd_point_contradicts_one
+          (Nat.succ (Nat.succ (Nat.succ b0)))
+          (congrArg (fun (b : Bool) => (parityFlipByFlag (natEvenAndHalf (Nat.succ (Nat.succ b0))).snd b).fst) hParY)
+          (hWinFn (Nat.succ (Nat.succ (Nat.succ b0)))
+            (n5_le_succ (Nat.succ (Nat.succ b0)))
+            (q3_succ_y_le_sq_of_ge_two b0))
+
+/-- **`NC-23a` (Part 3a — Single-Point Bounds Cannot Discharge the Window Criterion, `0` axioms!)**:
+    1. At EVERY even scale `x = 2k` (`doubleNat k`), `oscRealRamp (2k) <=_R 1` (`unitConstEnv`);
+    2. YET `CofinalRpowWindowBound oscRealRamp unitConstEnv ratZero -> Empty`, because every window
+       `[Y, Y^2]` above `yFloor = 1` (`Y = yBase + 1 >= 2`) contains BOTH `Y` and `Y + 1`, one of
+       which is odd (`oscRealRamp = 10 >_R 1`)! -/
+@[rh "CharacterBoxes.ZeroFreeAllOfTopG", vol2 "chapter-19", tag "EN_NC23A_SINGLE_POINT_FAILS_WINDOW" "NC-23a Single-Point Ramp Bounds Cannot Discharge Cofinal Window Criterion"]
+theorem single_point_bound_cannot_discharge_window_criterion :
+    Prod
+      (forall (k : Nat), RealLe (oscRealRamp (doubleNat k)) (unitConstEnv ratZero (doubleNat k)))
+      (CofinalRpowWindowBound oscRealRamp unitConstEnv ratZero -> Empty) :=
+  (q3_osc_even_le_one, q3_refute_osc_window)
+
+/-- **`NC-23a` (Part 3b — `VWin` Rejects Unvalidated Constant Page Selectors, `0` axioms!)**:
+    For scale `S(y) = 2` (`scalePred y = 1`), the constant page selector `e(y) = 0` (`2^0 = 1 < 2`)
+    refutes `IsValidDyadicPageFn`, whereas `canonicalDyadicPageFn` (`exists_dyadic_pageN`) succeeds! -/
+@[rh "CharacterBoxes.ExistsPageN", vol2 "chapter-19", tag "EN_NC23A_VWIN_NEEDS_DYADIC_PAGE" "NC-23a VWin Rejects Invalid Constant Page Function vs Constructive exists_dyadic_pageN"]
+theorem vwin_requires_dyadic_page_witness :
+    Prod
+      (IsValidDyadicPageFn (fun (_ : Nat) => 1) (canonicalDyadicPageFn (fun (_ : Nat) => 1)))
+      (IsValidDyadicPageFn (fun (_ : Nat) => 1) (fun (_ : Nat) => 0) -> Empty) :=
+  (canonicalDyadicPageFn_valid (fun (_ : Nat) => 1),
+   fun (hBad : IsValidDyadicPageFn (fun (_ : Nat) => 1) (fun (_ : Nat) => 0)) =>
+     (hBad 0).fst)
+
+end AlgebraicGeometry

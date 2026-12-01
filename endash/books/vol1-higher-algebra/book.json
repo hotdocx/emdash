@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "id": "vol1-synthetic-higher-algebra",
+  "volumeNumber": 1,
+  "title": "Synthetic & Computational Higher Algebra",
+  "subtitle": "Spectra, Stable Categories, Day Convolution, Algebras, Dualizability, Cotangent Complex, Deformation Theory, Equivariant Homotopy, Certified Group Theory, Morita & Azumaya Algebras, Grothendieck K_0, Free Loop Spaces & Cyclic Homology, Six-Functor Formalisms & Verdier Duality, Harder-Narasimhan Filtrations & Bost Slope Vanishing, Fock-Gram, Weil Representation, & Rallis Seesaw Duality, Smith Normal Form & Arakelov Quotient Slopes, Finite Fourier-Gauss Duality & Multi-Scale Growth Windows, Exact Rationals, Cauchy Reals, & Paired Dirichlet Eta, Unconditional Odd-Prime LTE & General Finite-Group Gauss Inversion, Centered Prime Remainders, Mertens, & OneSidedBound, Exact Product Formula, Norm Heights, Twisted Lattices, & Sernau star_inequality, PrimeSums Seam Closure, Dispersion, Wolsey Greedy, & LongForms, and Spherical Behrend Sparsity, ColengthDvd, & Glued-NbE Controlled Unfolding",
+  "displayTitle": "Volume I — Synthetic & Computational Higher Algebra",
+  "edition": "endash direct-kernel Higher Algebra edition (Volume I)",
+  "editionVersion": "1.1.0-endash",
+  "publicationDate": "2026-11-30",
+  "status": "active",
+  "authors": [
+    "The emdash and endash contributors"
+  ],
+  "license": {
+    "spdx": "CC-BY-SA-3.0",
+    "name": "Creative Commons Attribution-ShareAlike 3.0 Unported",
+    "file": "LICENSE.md",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "evidence": "evidence.json",
+  "renderer": {
+    "documentSlug": "vol1-higher-algebra",
+    "output": "../../dist/books/vol1/index.html",
+    "layout": "single-column"
+  },
+  "sources": [
+    {
+      "id": "edition-notice",
+      "kind": "frontmatter",
+      "path": "frontmatter/00-title.md"
+    },
+    {
+      "id": "preface",
+      "kind": "frontmatter",
+      "path": "frontmatter/01-preface.md"
+    },
+    {
+      "id": "how-to-read",
+      "kind": "frontmatter",
+      "path": "frontmatter/02-how-to-read.md"
+    },
+    {
+      "id": "contents",
+      "kind": "frontmatter",
+      "path": "frontmatter/03-contents.md"
+    },
+    {
+      "id": "chapter-1",
+      "kind": "chapter",
+      "path": "chapters/01-pointed-spaces-smash-and-spectra.md"
+    },
+    {
+      "id": "chapter-2",
+      "kind": "chapter",
+      "path": "chapters/02-stable-categories-exact-functors-and-triangulated-hc.md"
+    },
+    {
+      "id": "chapter-3",
+      "kind": "chapter",
+      "path": "chapters/03-t-structures-and-the-abelian-heart.md"
+    },
+    {
+      "id": "chapter-4",
+      "kind": "chapter",
+      "path": "chapters/04-exact-couples-and-certified-spectral-sequences.md"
+    },
+    {
+      "id": "chapter-5",
+      "kind": "chapter",
+      "path": "chapters/05-resolutions-and-multiplicative-ext-algebras.md"
+    },
+    {
+      "id": "chapter-6",
+      "kind": "chapter",
+      "path": "chapters/06-localization-heart-kernels-and-dold-kan.md"
+    },
+    {
+      "id": "chapter-7",
+      "kind": "chapter",
+      "path": "chapters/07-symmetric-monoidal-day-convolution-and-spectra.md"
+    },
+    {
+      "id": "chapter-8",
+      "kind": "chapter",
+      "path": "chapters/08-algebras-modules-relative-tensor-and-barr-beck.md"
+    },
+    {
+      "id": "chapter-9",
+      "kind": "chapter",
+      "path": "chapters/09-bar-constructions-derived-tensor-and-hochschild-homology.md"
+    },
+    {
+      "id": "chapter-10",
+      "kind": "chapter",
+      "path": "chapters/10-dualizability-traces-and-projective-modules.md"
+    },
+    {
+      "id": "chapter-11",
+      "kind": "chapter",
+      "path": "chapters/11-derivations-square-zero-extensions-and-cotangent-complex.md"
+    },
+    {
+      "id": "chapter-12",
+      "kind": "chapter",
+      "path": "chapters/12-certified-jacobian-cotangent-and-hkr-bridge.md"
+    },
+    {
+      "id": "chapter-13",
+      "kind": "chapter",
+      "path": "chapters/13-equivariant-homotopy-semidirect-products-and-group-cohomology.md"
+    },
+    {
+      "id": "chapter-14",
+      "kind": "chapter",
+      "path": "chapters/14-certified-schreier-sims-and-todd-coxeter-cgt.md"
+    },
+    {
+      "id": "chapter-15",
+      "kind": "chapter",
+      "path": "chapters/15-morita-equivalence-and-azumaya-algebras.md"
+    },
+    {
+      "id": "chapter-16",
+      "kind": "chapter",
+      "path": "chapters/16-grothendieck-k0-of-stable-and-exact-categories.md"
+    },
+    {
+      "id": "chapter-17",
+      "kind": "chapter",
+      "path": "chapters/17-loop-spaces-mixed-complexes-and-cyclic-homology.md"
+    },
+    {
+      "id": "chapter-18",
+      "kind": "chapter",
+      "path": "chapters/18-six-functors-recollement-and-verdier-duality.md"
+    },
+    {
+      "id": "chapter-19",
+      "kind": "chapter",
+      "path": "chapters/19-harder-narasimhan-filtrations-and-bost-slope-vanishing.md"
+    },
+    {
+      "id": "chapter-20",
+      "kind": "chapter",
+      "path": "chapters/20-fock-gram-weil-representation-and-rallis-seesaw.md"
+    },
+    {
+      "id": "chapter-21",
+      "kind": "chapter",
+      "path": "chapters/21-smith-normal-form-dvr-cokernels-and-quotient-slopes.md"
+    },
+    {
+      "id": "chapter-22",
+      "kind": "chapter",
+      "path": "chapters/22-finite-fourier-gauss-duality-genus-theta-and-growth-windows.md"
+    },
+    {
+      "id": "chapter-23",
+      "kind": "chapter",
+      "path": "chapters/23-exact-rationals-cauchy-reals-dirichlet-eta-and-ramp.md"
+    },
+    {
+      "id": "chapter-24",
+      "kind": "chapter",
+      "path": "chapters/24-odd-prime-lte-general-gauss-and-rational-growth-windows.md"
+    },
+    {
+      "id": "chapter-25",
+      "kind": "chapter",
+      "path": "chapters/25-centered-prime-remainder-mertens-and-onesided-bound.md"
+    },
+    {
+      "id": "chapter-26",
+      "kind": "chapter",
+      "path": "chapters/26-product-formula-norm-heights-twisted-lattice-and-star-inequality.md"
+    },
+    {
+      "id": "chapter-27",
+      "kind": "chapter",
+      "path": "chapters/27-primesums-seam-closure-dispersion-wolsey-and-longforms.md"
+    },
+    {
+      "id": "chapter-28",
+      "kind": "chapter",
+      "path": "chapters/28-spherical-behrend-sparsity-colength-dvd-and-simpl-nomatch.md"
+    },
+    {
+      "id": "appendix-evidence",
+      "kind": "appendix",
+      "path": "appendices/a-evidence.md"
+    },
+    {
+      "id": "bibliography",
+      "kind": "backmatter",
+      "path": "references/bibliography.md"
+    },
+    {
+      "id": "book-license",
+      "kind": "backmatter",
+      "path": "LICENSE.md"
+    }
+  ]
+}

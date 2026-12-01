@@ -1,0 +1,834 @@
+/-
+  Phase A5 (Volume II Chapters 4–5 Core): Graded `Proj S_•`, LCF Gröbner Hilbert–Serre
+  Polynomials (`by cas_hilbert`), Blowup Rees Ideals, `Weil`-Inspired Finite-Field
+  Projective Point Counting, & Hasse–Weil Zeta Rationality / Functional Equation
+  (`stdlib/en/AlgebraicGeometry/ProjHilbertZeta.en`, `0` Axioms, `0 LOC` TCB Delta).
+
+  Synthesizes:
+    1. **Chapter 4 — LCF-Certified Homogeneous Gröbner Bases & Hilbert–Serre Polynomials (`by cas_hilbert`)**:
+       - `proj_plane_p2_hilbert_cert`: `P^2 = Proj k[x_0, x_1, x_2]` (`HF = [1, 3, 6, 10, 15]`,
+         `HP(d) = 1·C(d,0) + 2·C(d,1) + 1·C(d,2)`, `dim = 2`, `deg = 1`, `p_a = 0`);
+       - `smooth_conic_p2_hilbert_cert`: `V(x_0 x_2 - x_1^2) ⊂ P^2` (`HF = [1, 3, 5, 7, 9]`,
+         `HP(d) = 2d + 1`, `dim = 1`, `deg = 2`, `p_a = 0`);
+       - `elliptic_cubic_p2_hilbert_cert`: smooth plane elliptic curve `V(x_0^2 x_2 - x_1^3 - x_1 x_2^2) ⊂ P^2`
+         (`HF = [1, 3, 6, 9, 12]`, `HP(d) = 3d`, `dim = 1`, `deg = 3`, **`p_a = 1`**);
+       - `twisted_cubic_p3_hilbert_cert`: Veronese twisted cubic `V(x_0 x_2 - x_1^2, x_1 x_3 - x_2^2, x_0 x_3 - x_1 x_2) ⊂ P^3`
+         (`HF = [1, 4, 7, 10, 13]`, `HP(d) = 3d + 1`, `dim = 1`, `deg = 3`, **`p_a = 0`**,
+         canonically separating genus-0 space cubics from genus-1 plane cubics!);
+       - `bezout_conic_line_hilbert_cert`: Bézout intersection `V(x_0 x_2 - x_1^2, x_1 - x_2) ⊂ P^2`
+         (`HF = [1, 2, 2, 2, 2]`, `HP(d) = 2`, `dim = 0`, **`deg = 2 = 2 · 1`**);
+       - `blowup_a2_origin_rees_hilbert_cert`: Rees blowup graph `Bl_{(0,0)} A^2` ideal `⟨x_0 u_1 - x_1 u_0⟩`
+         (`HF = [1, 4, 9, 16, 25]`, `HP(d) = (d + 1)^2`, `dim = 2`, `deg = 2`, `p_a = 0`)
+         (`@[ega "II.2.5"]`, `@[stacks "00JV"]`, `@[stacks "01OF"]`).
+    2. **Chapter 5 — `Weil`-Inspired Constructive Finite-Field Projective Point Counting**:
+       - Affine & Bruhat/hyperplane projective cell decomposition `P^{n+1}(k) ≃ A^{n+1}(k) ⊔ P^n(k)`;
+       - Constructive `Fintype1` enumeration proving `|A^n(F_q)| = q^n` and `|P^n(F_q)| = ∑_{i=0}^n q^i`
+         plus geometric-series identity `q · |P^n(F_q)| + 1 = |P^n(F_q)| + q^{n+1}` (`(q - 1)|P^n(F_q)| = q^{n+1} - 1`);
+       - Concrete certified counts: `|P^1(F_2)| = 3`, **7-point Fano plane `|P^2(F_2)| = 7`** (`fanoPlane_equiv_fin7`),
+         `|P^3(F_2)| = 15`, `|P^1(F_3)| = 4`, `|P^2(F_3)| = 13`, and Veronese smooth conic bijection
+         `SmoothConicPts R ≃ P^1(R)` certifying **`|C(F_q)| = q + 1`** (`@[ega "II.2.4"]`, `@[stacks "01WR"]`, `@[symmetry "2.24"]`).
+    3. **Hasse–Weil Zeta Series Rationality & Riemann–Roch Functional Equation (`@[ega "II.2.4"]`, `@[stacks "020M"]`)**:
+       - Formal power-series rationality `(1 - t)(1 - q t) · Z_{P^1/F_q}(t) = 1` proved at every degree `t^m`
+         over any commutative ring `R` (`zeta_p1_rational_series_deg0`, `deg1`, `deg_succ2`);
+       - Denominator reflection `(q t - 1)(t - 1) = (1 - t)(1 - q t)` and **exact Riemann–Roch functional
+         equation** `Z_{P^1}(1 / (q t)) = q · t^2 · Z_{P^1}(t)` (`zeta_p1_functional_equation_cleared` &
+         `zeta_p1_functional_equation_units`, matching `g(P^1) = 0 -> q^{1 - g} t^{2 - 2g} = q t^2`!);
+       - **`NC-18b` (Part 3d)**: `zeta_p1_wrong_linear_exponent_refuted` refutes forged exponent `q · t^1`!
+-/
+
+import Cat.SpectralSeq
+import AlgebraicGeometry.LineBundlesPicard
+
+namespace AlgebraicGeometry
+
+open HigherAlgebra
+open Combinatorics
+open GroupTheory
+
+-- ============================================================================
+-- 1. LCF-Certified Homogeneous Gröbner Bases & Hilbert–Serre Polynomials (`by cas_hilbert`)
+--    (`@[ega "II.2.5"]`, `@[stacks "00JV"]`, `@[stacks "01OF"]`)
+-- ============================================================================
+
+/-- **Projective Plane `P^2 = Proj k[x_0, x_1, x_2]` (`dim = 2, deg = 1, p_a = 0`)**:
+    `HF(0..4) = [1, 3, 6, 10, 15]`, `HP(d) = 1·C(d,0) + 2·C(d,1) + 1·C(d,2) = C(d+2, 2)`! -/
+@[ega "II.2.5", stacks "00JV", mathlib "AlgebraicGeometry.ProjectiveSpectrum.Basic", vol2 "chapter-4", tag "EN_AG_A5_01" "LCF-Certified Hilbert–Serre Polynomial of Projective Plane P^2"]
+theorem proj_plane_p2_hilbert_cert :
+    GradedAlg.HilbertCert
+      3
+      []
+      [1, 3, 6, 10, 15]
+      [Int.ofNat 1, Int.ofNat 2, Int.ofNat 1]
+      2
+      1
+      (Int.ofNat 0) := by
+  cas_hilbert
+
+/-- **Smooth Plane Conic `C = V(x_0 x_2 - x_1^2) ⊂ P^2` (`dim = 1, deg = 2, p_a = 0`)**:
+    `HF(0..4) = [1, 3, 5, 7, 9]`, `HP(d) = 2d + 1`! -/
+@[ega "II.2.5", stacks "00JV", vol2 "chapter-4", tag "EN_AG_A5_02" "LCF-Certified Hilbert–Serre Polynomial HP(d) = 2d + 1 of Smooth Plane Conic"]
+theorem smooth_conic_p2_hilbert_cert :
+    GradedAlg.HilbertCert
+      3
+      [[(Int.ofNat 1, [1, 0, 1]), (Int.negSucc 0, [0, 2, 0])]]
+      [1, 3, 5, 7, 9]
+      [Int.ofNat 1, Int.ofNat 2]
+      1
+      2
+      (Int.ofNat 0) := by
+  cas_hilbert
+
+/-- **Smooth Elliptic Plane Cubic `E = V(x_0^2 x_2 - x_1^3 - x_1 x_2^2) ⊂ P^2` (`dim = 1, deg = 3, p_a = 1`)**:
+    `HF(0..4) = [1, 3, 6, 9, 12]` (note `HF(0) = 1 ≠ 0 = HP(0)`!) and `HP(d) = 3d` (`p_a(E) = 1 - HP(0) = 1`)! -/
+@[ega "II.2.5", stacks "00JV", stacks "0B59", vol2 "chapter-4", tag "EN_AG_A5_03" "LCF-Certified Hilbert–Serre Polynomial HP(d) = 3d and Genus p_a = 1 of Elliptic Cubic"]
+theorem elliptic_cubic_p2_hilbert_cert :
+    GradedAlg.HilbertCert
+      3
+      [[(Int.ofNat 1, [2, 0, 1]), (Int.negSucc 0, [0, 3, 0]), (Int.negSucc 0, [0, 1, 2])]]
+      [1, 3, 6, 9, 12]
+      [Int.ofNat 0, Int.ofNat 3]
+      1
+      3
+      (Int.ofNat 1) := by
+  cas_hilbert
+
+/-- **Twisted Cubic Curve `T = V(x_0 x_2 - x_1^2, x_1 x_3 - x_2^2, x_0 x_3 - x_1 x_2) ⊂ P^3` (`dim = 1, deg = 3, p_a = 0`)**:
+    3-generator non-complete-intersection Gröbner certification (`HF(0..4) = [1, 4, 7, 10, 13]`, `HP(d) = 3d + 1`),
+    canonically separating the rational `p_a = 0` space cubic from the `p_a = 1` plane elliptic cubic! -/
+@[ega "II.2.5", stacks "00JV", vol2 "chapter-4", tag "EN_AG_A5_04" "LCF-Certified Gröbner & Hilbert–Serre Polynomial HP(d) = 3d + 1 (deg = 3, p_a = 0) of Twisted Cubic in P^3"]
+theorem twisted_cubic_p3_hilbert_cert :
+    GradedAlg.HilbertCert
+      4
+      [
+        [(Int.ofNat 1, [1, 0, 1, 0]), (Int.negSucc 0, [0, 2, 0, 0])],
+        [(Int.ofNat 1, [0, 1, 0, 1]), (Int.negSucc 0, [0, 0, 2, 0])],
+        [(Int.ofNat 1, [1, 0, 0, 1]), (Int.negSucc 0, [0, 1, 1, 0])]
+      ]
+      [1, 4, 7, 10, 13]
+      [Int.ofNat 1, Int.ofNat 3]
+      1
+      3
+      (Int.ofNat 0) := by
+  cas_hilbert
+
+/-- **Bézout Conic `∩` Line `Z = V(x_0 x_2 - x_1^2, x_1 - x_2) ⊂ P^2` (`dim = 0, deg = 2 = 2 · 1`)**:
+    `HF(0..4) = [1, 2, 2, 2, 2]`, `HP(d) = 2`! -/
+@[ega "II.2.5", stacks "00JV", vol2 "chapter-4", tag "EN_AG_A5_05" "LCF-Certified Bézout Intersection Degree deg(C ∩ L) = 2 in P^2"]
+theorem bezout_conic_line_hilbert_cert :
+    GradedAlg.HilbertCert
+      3
+      [
+        [(Int.ofNat 1, [1, 0, 1]), (Int.negSucc 0, [0, 2, 0])],
+        [(Int.ofNat 1, [0, 1, 0]), (Int.negSucc 0, [0, 0, 1])]
+      ]
+      [1, 2, 2, 2, 2]
+      [Int.ofNat 2]
+      0
+      2
+      (Int.ofNat 1) := by
+  cas_hilbert
+
+/-- **Blowup of `A^2` at `(0, 0)` Rees Ideal `⟨x_0 u_1 - x_1 u_0⟩` (`dim = 2, deg = 2, p_a = 0`)**:
+    `HF(0..4) = [1, 4, 9, 16, 25]`, `HP(d) = 1·C(d,0) + 3·C(d,1) + 2·C(d,2) = (d + 1)^2`! -/
+@[ega "II.8.1", stacks "01OF", mathlib "AlgebraicGeometry.Blowup", vol2 "chapter-4", tag "EN_AG_A5_06" "LCF-Certified Rees Blowup Graph Bl_{(0,0)} A^2 Hilbert–Serre Polynomial (d + 1)^2"]
+theorem blowup_a2_origin_rees_hilbert_cert :
+    GradedAlg.HilbertCert
+      4
+      [[(Int.ofNat 1, [1, 0, 0, 1]), (Int.negSucc 0, [0, 1, 1, 0])]]
+      [1, 4, 9, 16, 25]
+      [Int.ofNat 1, Int.ofNat 3, Int.ofNat 2]
+      2
+      2
+      (Int.ofNat 0) := by
+  cas_hilbert
+
+-- ============================================================================
+-- 2. `Weil`-Inspired Constructive Finite-Field Projective Cell Decomposition &
+--    Point Counting `|P^n(F_q)| = ∑_{i=0}^n q^i` (`@[ega "II.2.4"]`, `@[stacks "01WR"]`, `@[symmetry "2.24"]`)
+-- ============================================================================
+
+/-- Affine `n`-space points `A^n(k)` (`AffineSpacePts k n`). -/
+@[ega "II.2.4", stacks "01WR", symmetry "2.24", vol0 "chapter-33", vol2 "chapter-5", tag "EN_AG_A5_07" "Constructive Finite-Field Projective Cell Decomposition and Point Counting |P^n(F_q)|"]
+def AffineSpacePts (k : Type) (n : Nat) : Type :=
+  match n with
+  | 0 => Unit
+  | Nat.succ m => Prod k (AffineSpacePts k m)
+
+/-- Projective `n`-space points `P^n(k)` decomposed into affine Bruhat/hyperplane cells
+    `P^0(k) = 1`, `P^{n+1}(k) = A^{n+1}(k) ⊔ P^n(k)` (`[x_0 : ... : x_n : 1] ⊔ [x_0 : ... : x_n : 0]`)! -/
+def ProjSpacePts (k : Type) (n : Nat) : Type :=
+  match n with
+  | 0 => Unit
+  | Nat.succ m => Sum (AffineSpacePts k (Nat.succ m)) (ProjSpacePts k m)
+
+def projSpace_cell_decomp_equiv (k : Type) (n : Nat) :
+    ProjSpacePts k (Nat.succ n) ≃ Sum (AffineSpacePts k (Nat.succ n)) (ProjSpacePts k n) :=
+  reflEquiv (Sum (AffineSpacePts k (Nat.succ n)) (ProjSpacePts k n))
+
+/-- Exact projective cardinality sum `∑_{i=0}^n q^i = q^n + ... + q + 1`. -/
+def projCardSum (q n : Nat) : Nat :=
+  match n with
+  | 0 => 1
+  | Nat.succ m => Nat.add (natPow q (Nat.succ m)) (projCardSum q m)
+
+def affineSpaceEquivFin (k : Type) (fk : Fintype1 k) (n : Nat) :
+    AffineSpacePts k n ≃ Fin (natPow fk.fst n) :=
+  Nat.rec
+    (fun m => AffineSpacePts k m ≃ Fin (natPow fk.fst m))
+    fintypeUnit.snd
+    (fun m ih =>
+      (fintypeProd k (AffineSpacePts k m) fk (natPow fk.fst m, ih)).snd)
+    n
+
+def affineSpaceFintype (k : Type) (fk : Fintype1 k) (n : Nat) : Fintype1 (AffineSpacePts k n) :=
+  (natPow fk.fst n, affineSpaceEquivFin k fk n)
+
+theorem affineSpaceFintype_card (k : Type) (fk : Fintype1 k) (n : Nat) :
+    (affineSpaceFintype k fk n).fst = natPow fk.fst n :=
+  rfl
+
+def projSpaceEquivFin (k : Type) (fk : Fintype1 k) (n : Nat) :
+    ProjSpacePts k n ≃ Fin (projCardSum fk.fst n) :=
+  Nat.rec
+    (fun m => ProjSpacePts k m ≃ Fin (projCardSum fk.fst m))
+    fintypeUnit.snd
+    (fun m ih =>
+      (fintypeSum
+        (AffineSpacePts k (Nat.succ m))
+        (ProjSpacePts k m)
+        (affineSpaceFintype k fk (Nat.succ m))
+        (projCardSum fk.fst m, ih)).snd)
+    n
+
+def projSpaceFintype (k : Type) (fk : Fintype1 k) (n : Nat) : Fintype1 (ProjSpacePts k n) :=
+  (projCardSum fk.fst n, projSpaceEquivFin k fk n)
+
+/-- **Exact Finite-Field Projective Point Count (`projSpaceFintype_card`, `0` axioms!)**:
+    For ANY finite field carrier `k` with `|k| = q`, `|P^n(k)| = ∑_{i=0}^n q^i`! -/
+@[ega "II.2.4", stacks "01WR", symmetry "2.24", vol2 "chapter-5"]
+theorem projSpaceFintype_card (k : Type) (fk : Fintype1 k) (n : Nat) :
+    (projSpaceFintype k fk n).fst = projCardSum fk.fst n :=
+  rfl
+
+/-- Concrete judgmentally-verified (`rfl`) projective point counts over `F_2` and `F_3`! -/
+theorem card_p1_f2 : projCardSum 2 1 = 3 := rfl
+
+/-- **The 7-Point Fano Plane `|P^2(F_2)| = 4 + 2 + 1 = 7` (`card_fano_plane_p2_f2` & `fanoPlane_equiv_fin7`, `0` axioms!)**! -/
+@[symmetry "2.24", stacks "01WR", vol0 "chapter-33", vol2 "chapter-5", tag "EN_AG_A5_08" "Constructive 7-Point Fano Plane P^2(F_2) ≃ Fin 7"]
+theorem card_fano_plane_p2_f2 : projCardSum 2 2 = 7 := rfl
+
+def fanoPlane_equiv_fin7 : ProjSpacePts Bool 2 ≃ Fin 7 :=
+  (projSpaceFintype Bool fintypeBool 2).snd
+
+theorem card_p3_f2 : projCardSum 2 3 = 15 := rfl
+
+def proj3_f2_equiv_fin15 : ProjSpacePts Bool 3 ≃ Fin 15 :=
+  (projSpaceFintype Bool fintypeBool 3).snd
+
+theorem card_p1_f3 : projCardSum 3 1 = 4 := rfl
+
+def proj1_f3_equiv_fin4 : ProjSpacePts (Fin 3) 1 ≃ Fin 4 :=
+  (projSpaceFintype (Fin 3) (fintypeFin 3) 1).snd
+
+theorem card_p2_f3 : projCardSum 3 2 = 13 := rfl
+
+/-- **Geometric-Series & Horner Equivalence `(q - 1) · |P^n(F_q)| = q^{n+1} - 1` (`0` axioms!)**! -/
+theorem nat_add_middle_four (a b c d : Nat) :
+    Nat.add (Nat.add a b) (Nat.add c d) = Nat.add (Nat.add a c) (Nat.add b d) :=
+  calc
+    Nat.add (Nat.add a b) (Nat.add c d)
+      = Nat.add a (Nat.add b (Nat.add c d)) := Nat.add_assoc a b (Nat.add c d)
+    _ = Nat.add a (Nat.add (Nat.add b c) d) :=
+        congrArg (Nat.add a) (Eq.symm (Nat.add_assoc b c d))
+    _ = Nat.add a (Nat.add (Nat.add c b) d) :=
+        congrArg (fun u => Nat.add a (Nat.add u d)) (Nat.add_comm b c)
+    _ = Nat.add a (Nat.add c (Nat.add b d)) :=
+        congrArg (Nat.add a) (Nat.add_assoc c b d)
+    _ = Nat.add (Nat.add a c) (Nat.add b d) :=
+        Eq.symm (Nat.add_assoc a c (Nat.add b d))
+
+theorem nat_mul_one (q : Nat) : Nat.mul q 1 = q := by
+  induction q with
+  | zero => rfl
+  | succ k ih => exact congrArg Nat.succ ih
+
+theorem nat_mul_add (q a b : Nat) :
+    Nat.mul q (Nat.add a b) = Nat.add (Nat.mul q a) (Nat.mul q b) := by
+  induction q with
+  | zero => rfl
+  | succ k ih =>
+    exact
+      calc
+        Nat.add (Nat.add a b) (Nat.mul k (Nat.add a b))
+          = Nat.add (Nat.add a b) (Nat.add (Nat.mul k a) (Nat.mul k b)) :=
+            congrArg (Nat.add (Nat.add a b)) ih
+        _ = Nat.add (Nat.add a (Nat.mul k a)) (Nat.add b (Nat.mul k b)) :=
+            nat_add_middle_four a b (Nat.mul k a) (Nat.mul k b)
+
+theorem projCard_geom_series (q n : Nat) :
+    Nat.add (Nat.mul q (projCardSum q n)) 1 =
+      Nat.add (projCardSum q n) (natPow q (Nat.succ n)) := by
+  induction n with
+  | zero =>
+    exact
+      calc
+        Nat.add (Nat.mul q 1) 1
+          = Nat.add 1 (Nat.mul q 1) := Nat.add_comm (Nat.mul q 1) 1
+        _ = Nat.add 1 (natPow q 1) := rfl
+  | succ m ih =>
+    exact
+      calc
+        Nat.add (Nat.mul q (Nat.add (natPow q (Nat.succ m)) (projCardSum q m))) 1
+          = Nat.add (Nat.add (Nat.mul q (natPow q (Nat.succ m))) (Nat.mul q (projCardSum q m))) 1 :=
+            congrArg (fun u => Nat.add u 1) (nat_mul_add q (natPow q (Nat.succ m)) (projCardSum q m))
+        _ = Nat.add (Nat.mul q (natPow q (Nat.succ m))) (Nat.add (Nat.mul q (projCardSum q m)) 1) :=
+            Nat.add_assoc (Nat.mul q (natPow q (Nat.succ m))) (Nat.mul q (projCardSum q m)) 1
+        _ = Nat.add (Nat.mul q (natPow q (Nat.succ m))) (Nat.add (projCardSum q m) (natPow q (Nat.succ m))) :=
+            congrArg (Nat.add (Nat.mul q (natPow q (Nat.succ m)))) ih
+        _ = Nat.add (Nat.mul q (natPow q (Nat.succ m))) (Nat.add (natPow q (Nat.succ m)) (projCardSum q m)) :=
+            congrArg (Nat.add (Nat.mul q (natPow q (Nat.succ m))))
+              (Nat.add_comm (projCardSum q m) (natPow q (Nat.succ m)))
+        _ = Nat.add (Nat.add (natPow q (Nat.succ m)) (projCardSum q m)) (Nat.mul q (natPow q (Nat.succ m))) :=
+            Nat.add_comm (Nat.mul q (natPow q (Nat.succ m))) (Nat.add (natPow q (Nat.succ m)) (projCardSum q m))
+
+/-- **Veronese Smooth Conic Rational Parametrization `C(k) ≃ P^1(k)` (`|C(F_q)| = q + 1`, `0` axioms!)**:
+    On the affine chart `{x_2 = 1}`, `V(x_0 x_2 - x_1^2)` is `{ (x_0, x_1) ∈ R^2 | x_0 = x_1^2 } ≃ R`,
+    and adding the unique point `[1 : 0 : 0]` at `{x_2 = 0}` yields `SmoothConicPts R ≃ P^1(R)`! -/
+@[ega "II.2.4", stacks "01WR", vol2 "chapter-5", tag "EN_AG_A5_09" "Smooth Plane Conic Rational Parametrization Bijection |C(F_q)| = q + 1"]
+def ConicAffineChart (R : SetCommRing1) : Type :=
+  Sigma (xy : Prod (scrCar R) (scrCar R)),
+    xy.fst = crMul (scrRing R) xy.snd xy.snd
+
+def conicAffineChart_to (R : SetCommRing1) (pt : ConicAffineChart R) : scrCar R :=
+  pt.fst.snd
+
+def conicAffineChart_from (R : SetCommRing1) (t : scrCar R) : ConicAffineChart R :=
+  ((crMul (scrRing R) t t, t), rfl)
+
+theorem conicAffineChart_left_inv (R : SetCommRing1) (pt : ConicAffineChart R) :
+    conicAffineChart_from R (conicAffineChart_to R pt) = pt :=
+  alg_sigma_prop_ext
+    (Prod (scrCar R) (scrCar R))
+    (fun xy => xy.fst = crMul (scrRing R) xy.snd xy.snd)
+    (fun xy => scrSet R xy.fst (crMul (scrRing R) xy.snd xy.snd))
+    (conicAffineChart_from R (conicAffineChart_to R pt))
+    pt
+    (alg_prod_eq (scrCar R) (scrCar R)
+      (crMul (scrRing R) pt.fst.snd pt.fst.snd, pt.fst.snd)
+      pt.fst
+      (Eq.symm pt.snd)
+      rfl)
+
+def conicAffineChart_equiv_base (R : SetCommRing1) :
+    ConicAffineChart R ≃ scrCar R :=
+  (conicAffineChart_to R,
+    (conicAffineChart_from R,
+      (conicAffineChart_left_inv R,
+       fun _ => rfl)))
+
+theorem hz_prodUnitRight_left (A : Type) (p : Prod A Unit) : (p.fst, ()) = p := by
+  cases p with
+  | pair _ u =>
+    cases u
+    rfl
+
+def hz_prodUnitRightEquiv (A : Type) : Prod A Unit ≃ A :=
+  (fun p => p.fst, (fun a => (a, ()), (hz_prodUnitRight_left A, fun _ => rfl)))
+
+def SmoothConicPts (R : SetCommRing1) : Type :=
+  Sum (ConicAffineChart R) Unit
+
+def smoothConic_equiv_p1 (R : SetCommRing1) :
+    SmoothConicPts R ≃ ProjSpacePts (scrCar R) 1 :=
+  sumCongrEquiv
+    (ConicAffineChart R)
+    (Prod (scrCar R) Unit)
+    Unit
+    Unit
+    (transEquiv
+      (ConicAffineChart R)
+      (scrCar R)
+      (Prod (scrCar R) Unit)
+      (conicAffineChart_equiv_base R)
+      (symmEquiv (Prod (scrCar R) Unit) (scrCar R) (hz_prodUnitRightEquiv (scrCar R))))
+    (reflEquiv Unit)
+
+theorem projSpaceFintype_card_p1
+    (R : SetCommRing1)
+    (fk : Fintype1 (scrCar R)) :
+    (projSpaceFintype (scrCar R) fk 1).fst = Nat.add fk.fst 1 :=
+  calc
+    (projSpaceFintype (scrCar R) fk 1).fst
+      = Nat.add (Nat.mul fk.fst 1) 1 := projSpaceFintype_card (scrCar R) fk 1
+    _ = Nat.add fk.fst 1 := congrArg (fun u => Nat.add u 1) (nat_mul_one fk.fst)
+
+theorem smoothConic_fintype_card_eq_q_plus_1
+    (R : SetCommRing1)
+    (fk : Fintype1 (scrCar R)) :
+    Sigma (ftC : Fintype1 (SmoothConicPts R)),
+      ftC.fst = Nat.add fk.fst 1 :=
+  (((projSpaceFintype (scrCar R) fk 1).fst,
+    transEquiv
+      (SmoothConicPts R)
+      (ProjSpacePts (scrCar R) 1)
+      (Fin (projSpaceFintype (scrCar R) fk 1).fst)
+      (smoothConic_equiv_p1 R)
+      (projSpaceFintype (scrCar R) fk 1).snd),
+   projSpaceFintype_card_p1 R fk)
+
+-- ============================================================================
+-- 3. Hasse–Weil Zeta Series Rationality `(1 - t)(1 - q t) Z_{P^1}(t) = 1` &
+--    Riemann–Roch Functional Equation `Z_{P^1}(1 / (q t)) = q t^2 Z_{P^1}(t)`
+--    (`@[ega "II.2.4"]`, `@[stacks "020M"]`)
+-- ============================================================================
+
+theorem hz_rmod_eq_neg_of_add_eq_zero
+    (B : CommRing1)
+    (M : RMod1 B)
+    (x y : rmCar1 B M)
+    (h : rmAdd1 B M x y = rmZero1 B M) :
+    x = @RMod1.neg B M y :=
+  calc
+    x = rmAdd1 B M x (rmZero1 B M) := Eq.symm (@RMod1.addZero B M x)
+    _ = rmAdd1 B M x (rmAdd1 B M y (@RMod1.neg B M y)) :=
+        congrArg (rmAdd1 B M x)
+          (Eq.symm
+            (calc
+              rmAdd1 B M y (@RMod1.neg B M y)
+                = rmAdd1 B M (@RMod1.neg B M y) y := @RMod1.addComm B M y (@RMod1.neg B M y)
+              _ = rmZero1 B M := @RMod1.addLeftNeg B M y))
+    _ = rmAdd1 B M (rmAdd1 B M x y) (@RMod1.neg B M y) :=
+        Eq.symm (@RMod1.addAssoc B M x y (@RMod1.neg B M y))
+    _ = rmAdd1 B M (rmZero1 B M) (@RMod1.neg B M y) :=
+        congrArg (fun z => rmAdd1 B M z (@RMod1.neg B M y)) h
+    _ = @RMod1.neg B M y := @RMod1.zeroAdd B M (@RMod1.neg B M y)
+
+theorem hz_ring_add_right_neg (R : CommRing1) (x : crCar R) :
+    crAdd R x (crNeg R x) = crZero R :=
+  calc
+    crAdd R x (crNeg R x) = crAdd R (crNeg R x) x := AssocRing1.addComm (crRing R) x (crNeg R x)
+    _ = crZero R := AssocRing1.addLeftNeg (crRing R) x
+
+theorem hz_ring_neg_involutive (R : CommRing1) (x : crCar R) :
+    crNeg R (crNeg R x) = x :=
+  Eq.symm
+    (hz_rmod_eq_neg_of_add_eq_zero R (regularRMod1 R) x (crNeg R x) (hz_ring_add_right_neg R x))
+
+theorem hz_ring_neg_add_distrib (R : CommRing1) (a b : crCar R) :
+    crNeg R (crAdd R a b) = crAdd R (crNeg R a) (crNeg R b) :=
+  Eq.symm
+    (hz_rmod_eq_neg_of_add_eq_zero R (regularRMod1 R)
+      (crAdd R (crNeg R a) (crNeg R b))
+      (crAdd R a b)
+      (calc
+        crAdd R (crAdd R (crNeg R a) (crNeg R b)) (crAdd R a b)
+          = crAdd R (crAdd R (crNeg R a) a) (crAdd R (crNeg R b) b) :=
+            rmod_middle_four R (regularRMod1 R) (crNeg R a) (crNeg R b) a b
+        _ = crAdd R (crZero R) (crAdd R (crNeg R b) b) :=
+            congrArg (fun z => crAdd R z (crAdd R (crNeg R b) b)) (AssocRing1.addLeftNeg (crRing R) a)
+        _ = crAdd R (crNeg R b) b := AssocRing1.zeroAdd (crRing R) (crAdd R (crNeg R b) b)
+        _ = crZero R := AssocRing1.addLeftNeg (crRing R) b))
+
+theorem hz_ring_neg_mul_left (R : CommRing1) (a b : crCar R) :
+    crMul R (crNeg R a) b = crNeg R (crMul R a b) :=
+  hz_rmod_eq_neg_of_add_eq_zero R (regularRMod1 R)
+    (crMul R (crNeg R a) b)
+    (crMul R a b)
+    (calc
+      crAdd R (crMul R (crNeg R a) b) (crMul R a b)
+        = crMul R (crAdd R (crNeg R a) a) b :=
+          Eq.symm (AssocRing1.rightDistrib (crRing R) (crNeg R a) a b)
+      _ = crMul R (crZero R) b :=
+          congrArg (fun z => crMul R z b) (AssocRing1.addLeftNeg (crRing R) a)
+      _ = crZero R := ring_zeroMul R b)
+
+/-- Formal power-series coefficients `z_m(q)` of `Z_{P^1/F_q}(t) = ∑_{m ≥ 0} |Sym^m P^1(F_q)| t^m`:
+    `z_0 = 1_R`, `z_{m+1} = q · z_m + 1_R` (matching `|P^m(F_q)| = ∑_{j=0}^m q^j`!). -/
+@[ega "II.2.4", stacks "020M", vol2 "chapter-5", tag "EN_AG_A5_10" "Hasse–Weil Zeta Power-Series Rationality (1 - t)(1 - q t) Z_{P^1}(t) = 1"]
+def zetaSeriesCoeffP1 (R : CommRing1) (q : crCar R) (m : Nat) : crCar R :=
+  Nat.rec
+    (fun _ => crCar R)
+    (crOne R)
+    (fun _ zm => crAdd R (crMul R q zm) (crOne R))
+    m
+
+/-- Degree-0 rationality: `[(1 - t)(1 - q t) Z(t)]_0 = z_0 = 1_R`! -/
+theorem zeta_p1_rational_series_deg0 (R : CommRing1) (q : crCar R) :
+    zetaSeriesCoeffP1 R q 0 = crOne R :=
+  rfl
+
+/-- Degree-1 rationality: `[(1 - t)(1 - q t) Z(t)]_1 = z_1 - (q + 1) z_0 = 0_R`! -/
+theorem zeta_p1_rational_series_deg1 (R : CommRing1) (q : crCar R) :
+    crAdd R
+      (zetaSeriesCoeffP1 R q 1)
+      (crNeg R (crMul R (crAdd R q (crOne R)) (zetaSeriesCoeffP1 R q 0))) =
+    crZero R :=
+  calc
+    crAdd R
+      (crAdd R (crMul R q (crOne R)) (crOne R))
+      (crNeg R (crMul R (crAdd R q (crOne R)) (crOne R)))
+      = crAdd R
+          (crAdd R q (crOne R))
+          (crNeg R (crMul R (crAdd R q (crOne R)) (crOne R))) :=
+        congrArg
+          (fun u => crAdd R (crAdd R u (crOne R)) (crNeg R (crMul R (crAdd R q (crOne R)) (crOne R))))
+          (AssocRing1.mulOne (crRing R) q)
+    _ = crAdd R (crAdd R q (crOne R)) (crNeg R (crAdd R q (crOne R))) :=
+        congrArg
+          (fun u => crAdd R (crAdd R q (crOne R)) (crNeg R u))
+          (AssocRing1.mulOne (crRing R) (crAdd R q (crOne R)))
+    _ = crZero R := hz_ring_add_right_neg R (crAdd R q (crOne R))
+
+theorem zeta_recurrence_expand_mid (R : CommRing1) (q x : crCar R) :
+    crMul R (crAdd R q (crOne R)) x = crAdd R (crMul R q x) x :=
+  calc
+    crMul R (crAdd R q (crOne R)) x
+      = crAdd R (crMul R q x) (crMul R (crOne R) x) :=
+        AssocRing1.rightDistrib (crRing R) q (crOne R) x
+    _ = crAdd R (crMul R q x) x :=
+        congrArg (crAdd R (crMul R q x)) (AssocRing1.oneMul (crRing R) x)
+
+theorem zeta_recurrence_cancel_first (R : CommRing1) (q x : crCar R) :
+    crAdd R (crAdd R (crMul R q x) (crOne R)) (crNeg R (crAdd R (crMul R q x) x)) =
+      crAdd R (crOne R) (crNeg R x) :=
+  calc
+    crAdd R (crAdd R (crMul R q x) (crOne R)) (crNeg R (crAdd R (crMul R q x) x))
+      = crAdd R
+          (crAdd R (crMul R q x) (crOne R))
+          (crAdd R (crNeg R (crMul R q x)) (crNeg R x)) :=
+        congrArg
+          (crAdd R (crAdd R (crMul R q x) (crOne R)))
+          (hz_ring_neg_add_distrib R (crMul R q x) x)
+    _ = crAdd R
+          (crAdd R (crMul R q x) (crNeg R (crMul R q x)))
+          (crAdd R (crOne R) (crNeg R x)) :=
+        rmod_middle_four R (regularRMod1 R)
+          (crMul R q x) (crOne R) (crNeg R (crMul R q x)) (crNeg R x)
+    _ = crAdd R (crZero R) (crAdd R (crOne R) (crNeg R x)) :=
+        congrArg (fun u => crAdd R u (crAdd R (crOne R) (crNeg R x)))
+          (hz_ring_add_right_neg R (crMul R q x))
+    _ = crAdd R (crOne R) (crNeg R x) :=
+        AssocRing1.zeroAdd (crRing R) (crAdd R (crOne R) (crNeg R x))
+
+theorem zeta_recurrence_cancel_second (R : CommRing1) (q y : crCar R) :
+    crAdd R (crOne R) (crNeg R (crAdd R (crMul R q y) (crOne R))) =
+      crNeg R (crMul R q y) :=
+  calc
+    crAdd R (crOne R) (crNeg R (crAdd R (crMul R q y) (crOne R)))
+      = crAdd R (crOne R) (crAdd R (crNeg R (crMul R q y)) (crNeg R (crOne R))) :=
+        congrArg (crAdd R (crOne R)) (hz_ring_neg_add_distrib R (crMul R q y) (crOne R))
+    _ = crAdd R (crOne R) (crAdd R (crNeg R (crOne R)) (crNeg R (crMul R q y))) :=
+        congrArg (crAdd R (crOne R))
+          (AssocRing1.addComm (crRing R) (crNeg R (crMul R q y)) (crNeg R (crOne R)))
+    _ = crAdd R (crAdd R (crOne R) (crNeg R (crOne R))) (crNeg R (crMul R q y)) :=
+        Eq.symm (AssocRing1.addAssoc (crRing R) (crOne R) (crNeg R (crOne R)) (crNeg R (crMul R q y)))
+    _ = crAdd R (crZero R) (crNeg R (crMul R q y)) :=
+        congrArg (fun u => crAdd R u (crNeg R (crMul R q y))) (hz_ring_add_right_neg R (crOne R))
+    _ = crNeg R (crMul R q y) :=
+        AssocRing1.zeroAdd (crRing R) (crNeg R (crMul R q y))
+
+/-- Higher-degree rationality (`∀ m ≥ 0`):
+    `[(1 - t)(1 - q t) Z(t)]_{m+2} = z_{m+2} - (q + 1) z_{m+1} + q z_m = 0_R`! -/
+theorem zeta_p1_rational_series_deg_succ2 (R : CommRing1) (q : crCar R) (m : Nat) :
+    crAdd R
+      (crAdd R
+        (zetaSeriesCoeffP1 R q (Nat.succ (Nat.succ m)))
+        (crNeg R (crMul R (crAdd R q (crOne R)) (zetaSeriesCoeffP1 R q (Nat.succ m)))))
+      (crMul R q (zetaSeriesCoeffP1 R q m)) =
+    crZero R :=
+  calc
+    crAdd R
+      (crAdd R
+        (zetaSeriesCoeffP1 R q (Nat.succ (Nat.succ m)))
+        (crNeg R (crMul R (crAdd R q (crOne R)) (zetaSeriesCoeffP1 R q (Nat.succ m)))))
+      (crMul R q (zetaSeriesCoeffP1 R q m))
+      = crAdd R
+          (crAdd R
+            (zetaSeriesCoeffP1 R q (Nat.succ (Nat.succ m)))
+            (crNeg R (crAdd R (crMul R q (zetaSeriesCoeffP1 R q (Nat.succ m))) (zetaSeriesCoeffP1 R q (Nat.succ m)))))
+          (crMul R q (zetaSeriesCoeffP1 R q m)) :=
+        congrArg
+          (fun u =>
+            crAdd R
+              (crAdd R (zetaSeriesCoeffP1 R q (Nat.succ (Nat.succ m))) (crNeg R u))
+              (crMul R q (zetaSeriesCoeffP1 R q m)))
+          (zeta_recurrence_expand_mid R q (zetaSeriesCoeffP1 R q (Nat.succ m)))
+    _ = crAdd R
+          (crAdd R (crOne R) (crNeg R (zetaSeriesCoeffP1 R q (Nat.succ m))))
+          (crMul R q (zetaSeriesCoeffP1 R q m)) :=
+        congrArg (fun u => crAdd R u (crMul R q (zetaSeriesCoeffP1 R q m)))
+          (zeta_recurrence_cancel_first R q (zetaSeriesCoeffP1 R q (Nat.succ m)))
+    _ = crAdd R
+          (crNeg R (crMul R q (zetaSeriesCoeffP1 R q m)))
+          (crMul R q (zetaSeriesCoeffP1 R q m)) :=
+        congrArg (fun u => crAdd R u (crMul R q (zetaSeriesCoeffP1 R q m)))
+          (zeta_recurrence_cancel_second R q (zetaSeriesCoeffP1 R q m))
+    _ = crZero R := AssocRing1.addLeftNeg (crRing R) (crMul R q (zetaSeriesCoeffP1 R q m))
+
+/-- **Riemann–Roch Zeta Functional Equation `Z_{P^1}(1 / (q t)) = q t^2 Z_{P^1}(t)` (`0` axioms!)**:
+    Let `zetaDenomP1 R q t := (1 - t)(1 - q t)` so `Z_{P^1}(t) = 1 / zetaDenomP1 R q t`.
+    Under `t ↦ (q t)^{-1}`, `q t^2 · zetaDenomP1(q, (q t)^{-1}) = (q t - 1)(t - 1) = (1 - t)(1 - q t)`,
+    hence inverting yields `Z_{P^1}((q t)^{-1}) = q^{1 - g} t^{2 - 2g} Z_{P^1}(t) = q t^2 Z_{P^1}(t)`! -/
+@[ega "II.2.4", stacks "020M", stacks "0B59", vol2 "chapter-5", tag "EN_AG_A5_11" "Hasse–Weil Zeta Functional Equation Z_{P^1}(1/(qt)) = q t^2 Z_{P^1}(t)"]
+def crSub1 (R : CommRing1) (a b : crCar R) : crCar R :=
+  crAdd R a (crNeg R b)
+
+def zetaDenomP1 (R : CommRing1) (q t : crCar R) : crCar R :=
+  crMul R (crSub1 R (crOne R) t) (crSub1 R (crOne R) (crMul R q t))
+
+theorem ring_sub_swap_neg (R : CommRing1) (a b : crCar R) :
+    crSub1 R a b = crNeg R (crSub1 R b a) :=
+  calc
+    crAdd R a (crNeg R b)
+      = crAdd R (crNeg R (crNeg R a)) (crNeg R b) :=
+        congrArg (fun u => crAdd R u (crNeg R b)) (Eq.symm (hz_ring_neg_involutive R a))
+    _ = crAdd R (crNeg R b) (crNeg R (crNeg R a)) :=
+        AssocRing1.addComm (crRing R) (crNeg R (crNeg R a)) (crNeg R b)
+    _ = crNeg R (crAdd R b (crNeg R a)) :=
+        Eq.symm (hz_ring_neg_add_distrib R b (crNeg R a))
+
+theorem ring_neg_mul_neg (R : CommRing1) (x y : crCar R) :
+    crMul R (crNeg R x) (crNeg R y) = crMul R x y :=
+  calc
+    crMul R (crNeg R x) (crNeg R y)
+      = crNeg R (crMul R x (crNeg R y)) := hz_ring_neg_mul_left R x (crNeg R y)
+    _ = crNeg R (crMul R (crNeg R y) x) :=
+        congrArg (crNeg R) (CommRing1.mulComm R x (crNeg R y))
+    _ = crNeg R (crNeg R (crMul R y x)) :=
+        congrArg (crNeg R) (hz_ring_neg_mul_left R y x)
+    _ = crMul R y x := hz_ring_neg_involutive R (crMul R y x)
+    _ = crMul R x y := CommRing1.mulComm R y x
+
+/-- Denominator sign-reflection identity `(t - 1)(q t - 1) = (1 - t)(1 - q t)` (`0` axioms)! -/
+theorem zeta_p1_denom_sign_reflection (R : CommRing1) (q t : crCar R) :
+    crMul R (crSub1 R t (crOne R)) (crSub1 R (crMul R q t) (crOne R)) =
+      zetaDenomP1 R q t :=
+  calc
+    crMul R (crSub1 R t (crOne R)) (crSub1 R (crMul R q t) (crOne R))
+      = crMul R (crNeg R (crSub1 R (crOne R) t)) (crSub1 R (crMul R q t) (crOne R)) :=
+        congrArg (fun u => crMul R u (crSub1 R (crMul R q t) (crOne R)))
+          (ring_sub_swap_neg R t (crOne R))
+    _ = crMul R (crNeg R (crSub1 R (crOne R) t)) (crNeg R (crSub1 R (crOne R) (crMul R q t))) :=
+        congrArg (crMul R (crNeg R (crSub1 R (crOne R) t)))
+          (ring_sub_swap_neg R (crMul R q t) (crOne R))
+    _ = zetaDenomP1 R q t :=
+        ring_neg_mul_neg R (crSub1 R (crOne R) t) (crSub1 R (crOne R) (crMul R q t))
+
+theorem ring_mul_middle_four (R : CommRing1) (a b c d : crCar R) :
+    crMul R (crMul R a b) (crMul R c d) = crMul R (crMul R a c) (crMul R b d) :=
+  calc
+    crMul R (crMul R a b) (crMul R c d)
+      = crMul R a (crMul R b (crMul R c d)) := AssocRing1.mulAssoc (crRing R) a b (crMul R c d)
+    _ = crMul R a (crMul R (crMul R b c) d) :=
+        congrArg (crMul R a) (Eq.symm (AssocRing1.mulAssoc (crRing R) b c d))
+    _ = crMul R a (crMul R (crMul R c b) d) :=
+        congrArg (fun u => crMul R a (crMul R u d)) (CommRing1.mulComm R b c)
+    _ = crMul R a (crMul R c (crMul R b d)) :=
+        congrArg (crMul R a) (AssocRing1.mulAssoc (crRing R) c b d)
+    _ = crMul R (crMul R a c) (crMul R b d) :=
+        Eq.symm (AssocRing1.mulAssoc (crRing R) a c (crMul R b d))
+
+theorem ring_unit_mul_one_minus_inv
+    (R : CommRing1)
+    (u v : crCar R)
+    (hUV : crMul R u v = crOne R) :
+    crMul R u (crSub1 R (crOne R) v) = crSub1 R u (crOne R) :=
+  calc
+    crMul R u (crAdd R (crOne R) (crNeg R v))
+      = crAdd R (crMul R u (crOne R)) (crMul R u (crNeg R v)) :=
+        AssocRing1.leftDistrib (crRing R) u (crOne R) (crNeg R v)
+    _ = crAdd R u (crMul R u (crNeg R v)) :=
+        congrArg (fun w => crAdd R w (crMul R u (crNeg R v))) (AssocRing1.mulOne (crRing R) u)
+    _ = crAdd R u (crMul R (crNeg R v) u) :=
+        congrArg (crAdd R u) (CommRing1.mulComm R u (crNeg R v))
+    _ = crAdd R u (crNeg R (crMul R v u)) :=
+        congrArg (crAdd R u) (hz_ring_neg_mul_left R v u)
+    _ = crAdd R u (crNeg R (crMul R u v)) :=
+        congrArg (fun w => crAdd R u (crNeg R w)) (CommRing1.mulComm R v u)
+    _ = crSub1 R u (crOne R) :=
+        congrArg (fun w => crAdd R u (crNeg R w)) hUV
+
+theorem ring_t_mul_q_invQT_eq_one
+    (R : CommRing1)
+    (q t invQT : crCar R)
+    (hInvQT : crMul R (crMul R q t) invQT = crOne R) :
+    crMul R t (crMul R q invQT) = crOne R :=
+  calc
+    crMul R t (crMul R q invQT)
+      = crMul R (crMul R t q) invQT := Eq.symm (AssocRing1.mulAssoc (crRing R) t q invQT)
+    _ = crMul R (crMul R q t) invQT :=
+        congrArg (fun w => crMul R w invQT) (CommRing1.mulComm R t q)
+    _ = crOne R := hInvQT
+
+/-- Exact Cleared-Denominator Functional Equation over ANY Commutative Ring `R` (`0` axioms!):
+    Whenever `invQT` is a multiplicative inverse of `q * t` (`(q * t) * invQT = 1_R`),
+    `(q * t^2) * zetaDenomP1 R q invQT = zetaDenomP1 R q t`! -/
+theorem zeta_p1_functional_equation_cleared
+    (R : CommRing1)
+    (q t invQT : crCar R)
+    (hInvQT : crMul R (crMul R q t) invQT = crOne R) :
+    crMul R (crMul R q (crMul R t t)) (zetaDenomP1 R q invQT) =
+      zetaDenomP1 R q t :=
+  calc
+    crMul R (crMul R q (crMul R t t)) (zetaDenomP1 R q invQT)
+      = crMul R (crMul R (crMul R q t) t) (zetaDenomP1 R q invQT) :=
+        congrArg
+          (fun w => crMul R w (zetaDenomP1 R q invQT))
+          (Eq.symm (AssocRing1.mulAssoc (crRing R) q t t))
+    _ = crMul R
+          (crMul R (crMul R q t) (crSub1 R (crOne R) invQT))
+          (crMul R t (crSub1 R (crOne R) (crMul R q invQT))) :=
+        ring_mul_middle_four R
+          (crMul R q t)
+          t
+          (crSub1 R (crOne R) invQT)
+          (crSub1 R (crOne R) (crMul R q invQT))
+    _ = crMul R
+          (crSub1 R (crMul R q t) (crOne R))
+          (crMul R t (crSub1 R (crOne R) (crMul R q invQT))) :=
+        congrArg
+          (fun w => crMul R w (crMul R t (crSub1 R (crOne R) (crMul R q invQT))))
+          (ring_unit_mul_one_minus_inv R (crMul R q t) invQT hInvQT)
+    _ = crMul R
+          (crSub1 R (crMul R q t) (crOne R))
+          (crSub1 R t (crOne R)) :=
+        congrArg
+          (crMul R (crSub1 R (crMul R q t) (crOne R)))
+          (ring_unit_mul_one_minus_inv R t (crMul R q invQT)
+            (ring_t_mul_q_invQT_eq_one R q t invQT hInvQT))
+    _ = crMul R (crSub1 R t (crOne R)) (crSub1 R (crMul R q t) (crOne R)) :=
+        CommRing1.mulComm R (crSub1 R (crMul R q t) (crOne R)) (crSub1 R t (crOne R))
+    _ = zetaDenomP1 R q t := zeta_p1_denom_sign_reflection R q t
+
+theorem ring_inv_from_scaled_eq
+    (R : CommRing1)
+    (pref denInv denT invDenInv invDenT : crCar R)
+    (hInv1 : crMul R denInv invDenInv = crOne R)
+    (hInv2 : crMul R denT invDenT = crOne R)
+    (hCleared : crMul R pref denInv = denT) :
+    invDenInv = crMul R pref invDenT :=
+  calc
+    invDenInv
+      = crMul R invDenInv (crOne R) := Eq.symm (AssocRing1.mulOne (crRing R) invDenInv)
+    _ = crMul R invDenInv (crMul R denT invDenT) :=
+        congrArg (crMul R invDenInv) (Eq.symm hInv2)
+    _ = crMul R invDenInv (crMul R (crMul R pref denInv) invDenT) :=
+        congrArg (fun u => crMul R invDenInv (crMul R u invDenT)) (Eq.symm hCleared)
+    _ = crMul R (crMul R invDenInv (crMul R pref denInv)) invDenT :=
+        Eq.symm (AssocRing1.mulAssoc (crRing R) invDenInv (crMul R pref denInv) invDenT)
+    _ = crMul R (crMul R invDenInv (crMul R denInv pref)) invDenT :=
+        congrArg (fun u => crMul R (crMul R invDenInv u) invDenT)
+          (CommRing1.mulComm R pref denInv)
+    _ = crMul R (crMul R (crMul R invDenInv denInv) pref) invDenT :=
+        congrArg (fun u => crMul R u invDenT)
+          (Eq.symm (AssocRing1.mulAssoc (crRing R) invDenInv denInv pref))
+    _ = crMul R (crMul R (crMul R denInv invDenInv) pref) invDenT :=
+        congrArg (fun u => crMul R (crMul R u pref) invDenT)
+          (CommRing1.mulComm R invDenInv denInv)
+    _ = crMul R (crMul R (crOne R) pref) invDenT :=
+        congrArg (fun u => crMul R (crMul R u pref) invDenT) hInv1
+    _ = crMul R pref invDenT :=
+        congrArg (fun u => crMul R u invDenT) (AssocRing1.oneMul (crRing R) pref)
+
+/-- Exact Unit-Localized Functional Equation `Z_{P^1}((q t)^{-1}) = (q t^2) · Z_{P^1}(t)` (`0` axioms)! -/
+theorem zeta_p1_functional_equation_units
+    (R : CommRing1)
+    (q t : crCar R)
+    (uQT : CrIsUnit R (crMul R q t))
+    (uDenInv : CrIsUnit R (zetaDenomP1 R q uQT.fst))
+    (uDenT : CrIsUnit R (zetaDenomP1 R q t)) :
+    uDenInv.fst = crMul R (crMul R q (crMul R t t)) uDenT.fst :=
+  ring_inv_from_scaled_eq R
+    (crMul R q (crMul R t t))
+    (zetaDenomP1 R q uQT.fst)
+    (zetaDenomP1 R q t)
+    uDenInv.fst
+    uDenT.fst
+    uDenInv.snd
+    uDenT.snd
+    (zeta_p1_functional_equation_cleared R q t uQT.fst uQT.snd)
+
+-- ============================================================================
+-- 4. Mandatory Soundness & Negative Controls (`NC-18b` Part 3d)
+-- ============================================================================
+
+theorem ring_sub_eq_zero_imp_eq
+    (R : CommRing1)
+    (a b : crCar R)
+    (hSub : crSub1 R a b = crZero R) :
+    a = b :=
+  calc
+    a = crAdd R a (crZero R) := Eq.symm (AssocRing1.addZero (crRing R) a)
+    _ = crAdd R a (crAdd R (crNeg R b) b) :=
+        congrArg (crAdd R a) (Eq.symm (AssocRing1.addLeftNeg (crRing R) b))
+    _ = crAdd R (crAdd R a (crNeg R b)) b :=
+        Eq.symm (AssocRing1.addAssoc (crRing R) a (crNeg R b) b)
+    _ = crAdd R (crZero R) b :=
+        congrArg (fun u => crAdd R u b) hSub
+    _ = b := AssocRing1.zeroAdd (crRing R) b
+
+theorem ring_mul_t_eq_self_imp_sub_zero
+    (R : CommRing1)
+    (d t : crCar R)
+    (hFix : crMul R t d = d) :
+    crMul R d (crSub1 R t (crOne R)) = crZero R :=
+  calc
+    crMul R d (crAdd R t (crNeg R (crOne R)))
+      = crAdd R (crMul R d t) (crMul R d (crNeg R (crOne R))) :=
+        AssocRing1.leftDistrib (crRing R) d t (crNeg R (crOne R))
+    _ = crAdd R (crMul R t d) (crMul R d (crNeg R (crOne R))) :=
+        congrArg (fun u => crAdd R u (crMul R d (crNeg R (crOne R))))
+          (CommRing1.mulComm R d t)
+    _ = crAdd R d (crMul R d (crNeg R (crOne R))) :=
+        congrArg (fun u => crAdd R u (crMul R d (crNeg R (crOne R)))) hFix
+    _ = crAdd R d (crMul R (crNeg R (crOne R)) d) :=
+        congrArg (crAdd R d) (CommRing1.mulComm R d (crNeg R (crOne R)))
+    _ = crAdd R d (crNeg R (crMul R (crOne R) d)) :=
+        congrArg (crAdd R d) (hz_ring_neg_mul_left R (crOne R) d)
+    _ = crAdd R d (crNeg R d) :=
+        congrArg (fun u => crAdd R d (crNeg R u)) (AssocRing1.oneMul (crRing R) d)
+    _ = crZero R := hz_ring_add_right_neg R d
+
+theorem zeta_bad_linear_forces_t_mul_den_eq_den
+    (R : CommRing1)
+    (q t invQT : crCar R)
+    (hInvQT : crMul R (crMul R q t) invQT = crOne R)
+    (hBadLinear : crMul R (crMul R q t) (zetaDenomP1 R q invQT) = zetaDenomP1 R q t) :
+    crMul R t (zetaDenomP1 R q t) = zetaDenomP1 R q t :=
+  calc
+    crMul R t (zetaDenomP1 R q t)
+      = crMul R t (crMul R (crMul R q t) (zetaDenomP1 R q invQT)) :=
+        congrArg (crMul R t) (Eq.symm hBadLinear)
+    _ = crMul R (crMul R t (crMul R q t)) (zetaDenomP1 R q invQT) :=
+        Eq.symm (AssocRing1.mulAssoc (crRing R) t (crMul R q t) (zetaDenomP1 R q invQT))
+    _ = crMul R (crMul R (crMul R q t) t) (zetaDenomP1 R q invQT) :=
+        congrArg (fun u => crMul R u (zetaDenomP1 R q invQT))
+          (CommRing1.mulComm R t (crMul R q t))
+    _ = crMul R (crMul R q (crMul R t t)) (zetaDenomP1 R q invQT) :=
+        congrArg (fun u => crMul R u (zetaDenomP1 R q invQT))
+          (AssocRing1.mulAssoc (crRing R) q t t)
+    _ = zetaDenomP1 R q t :=
+        zeta_p1_functional_equation_cleared R q t invQT hInvQT
+
+/-- **`NC-18b` (Part 3d — Broken Zeta Functional-Equation Exponent Refutation!)**:
+    Replacing the genus-0 Riemann–Roch prefactor `q^{1 - g} t^{2 - 2g} = q · t^2` by `q · t^1`
+    fails whenever `(q * t)` is a unit, `zetaDenomP1 R q t` is regular, and `t ≠ 1_R`! -/
+@[ega "II.2.4", stacks "020M", vol2 "chapter-5", tag "EN_NC18B_BROKEN_ZETA_EXP" "NC-18b Forged Linear Exponent q·t^1 Refutes Hasse–Weil Zeta Functional Equation"]
+theorem zeta_p1_wrong_linear_exponent_refuted
+    (R : CommRing1)
+    (q t invQT : crCar R)
+    (hInvQT : crMul R (crMul R q t) invQT = crOne R)
+    (hRegDen : IsRegularElem R (zetaDenomP1 R q t))
+    (hTNeOne : (t = crOne R) -> Empty)
+    (hBadLinear : crMul R (crMul R q t) (zetaDenomP1 R q invQT) = zetaDenomP1 R q t) :
+    Empty :=
+  hTNeOne
+    (ring_sub_eq_zero_imp_eq R t (crOne R)
+      (hRegDen
+        (crSub1 R t (crOne R))
+        (ring_mul_t_eq_self_imp_sub_zero R
+          (zetaDenomP1 R q t)
+          t
+          (zeta_bad_linear_forces_t_mul_den_eq_den R q t invQT hInvQT hBadLinear))))
+
+end AlgebraicGeometry

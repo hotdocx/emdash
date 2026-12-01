@@ -1,0 +1,143 @@
+-- `HigherAlgebra.BarHochschild` (Phase M5 — `0` Axioms)
+-- Normalized Two-Sided Bar Resolution `B_*(M, A, N)`, Derived Relative Tensor `Tor^A_*`,
+-- and Cyclic Hochschild Homology `HH_*(A)` via LCF-Certified `by cas_bar_tor` & `by cas_hochschild`
+-- (`HA §4.4.2, §5.2.2, & §5.3.3`, `@[kerodon "01BA"]`, `@[stacks "09PF"]`).
+
+import Cat.SpectralSeq
+
+namespace HigherAlgebra
+
+-- ============================================================================
+-- 1. Finite-Rank Unital Associative Algebra & Module Tables over `F_2` and `Z`
+-- ============================================================================
+
+-- Étale separable product algebra `F_2 × F_2 ≅ F_2[e]/(e^2 - e)` (`1 = (1,1)`, `e = (1,0)`):
+def f2Id2 : F2Field.Mat := [[true, false], [false, true]]
+def f2Zero2 : F2Field.Mat := [[false, false], [false, false]]
+def f2Zero0x2 : F2Field.Mat := []
+def f2Zero0x0 : F2Field.Mat := []
+
+def f2EtaleMulE : F2Field.Mat := [[false, false], [true, true]]
+def f2EtaleAlg : List F2Field.Mat := [f2Id2, f2EtaleMulE]
+
+-- Singular dual numbers algebra `F_2[x]/(x^2)` (`x^2 = 0`):
+def f2DualMulX : F2Field.Mat := [[false, false], [true, false]]
+def f2DualAlg : List F2Field.Mat := [f2Id2, f2DualMulX]
+
+-- Rank-1 modules over `F_2 × F_2` and `F_2[x]/(x^2)`:
+def f2Id1 : F2Field.Mat := [[true]]
+def f2Zero1 : F2Field.Mat := [[false]]
+def f2Zero0x1 : F2Field.Mat := []
+
+def f2Proj1Mod : List F2Field.Mat := [f2Id1, f2Id1]
+def f2AugMod : List F2Field.Mat := [f2Id1, f2Zero1]
+
+-- Integral dual numbers `Z[x]/(x^2)` and group ring `Z[C_2] = Z[g]/(g^2 - 1)`:
+def zZero : IntRing.Carrier := IntRing.zero
+def zOne : IntRing.Carrier := IntRing.one
+def zTwo : IntRing.Carrier := Sum.inl 2
+
+def zId2 : IntRing.Mat := [[zOne, zZero], [zZero, zOne]]
+def zZero2 : IntRing.Mat := [[zZero, zZero], [zZero, zZero]]
+def zTwoDiag2 : IntRing.Mat := [[zTwo, zZero], [zZero, zZero]]
+
+def zDualMulX : IntRing.Mat := [[zZero, zZero], [zOne, zZero]]
+def zDualAlg : List IntRing.Mat := [zId2, zDualMulX]
+
+def zC2MulG : IntRing.Mat := [[zZero, zOne], [zOne, zZero]]
+def zC2Alg : List IntRing.Mat := [zId2, zC2MulG]
+def zTrivMod : List IntRing.Mat := [[[zOne]], [[zOne]]]
+def zZero1 : IntRing.Mat := [[zZero]]
+def zTwo1 : IntRing.Mat := [[zTwo]]
+
+-- ============================================================================
+-- 2. Certified Hochschild Homology `HH_n(A)`: Étale Vanishing vs. Singular Periodicity
+-- ============================================================================
+
+-- Smooth/étale HKR separation: `HH_0(F_2 × F_2) ≅ F_2^2`, `HH_1(F_2 × F_2) = 0`, `HH_2(F_2 × F_2) = 0`!
+@[ha "5.3.3.1" "Hochschild Homology of Associative Algebras"]
+@[stacks "09PF" "Hochschild Homology and Étale Vanishing"]
+@[vol1 "chapter-9" "Center / Zeroth Hochschild Homology HH_0(F_2 × F_2) ≅ F_2^2"]
+theorem f2_etale_hh0_rank2
+  : F2Field.HochschildCert 2 f2EtaleAlg 0 2 f2Zero0x2 f2Zero2 := by
+  cas_hochschild
+
+@[ha "5.3.3.1" "Étale Vanishing HH_1(F_2 × F_2) = 0"]
+@[stacks "09PF" "Smooth and Étale Hochschild Vanishing"]
+@[mathlib "RingTheory.HochschildHomology.Basic" "Hochschild Homology"]
+@[vol1 "chapter-9" "Étale Vanishing HH_1(F_2 × F_2) = 0"]
+theorem f2_etale_hh1_vanishes
+  : F2Field.HochschildCert 2 f2EtaleAlg 1 2 f2Zero2 f2Id2 := by
+  cas_hochschild
+
+@[ha "5.3.3.1" "Higher Étale Vanishing HH_2(F_2 × F_2) = 0"]
+@[stacks "09PF" "Higher Hochschild Vanishing for Étale Algebras"]
+@[vol1 "chapter-9" "Étale Vanishing HH_2(F_2 × F_2) = 0"]
+theorem f2_etale_hh2_vanishes
+  : F2Field.HochschildCert 2 f2EtaleAlg 2 0 f2Id2 f2Zero0x0 := by
+  cas_hochschild
+
+-- Singular dual numbers `F_2[x]/(x^2)`: infinite periodic non-vanishing `HH_k ≅ F_2^2` (`k = 0, 1, 2, 3`)!
+@[vol1 "chapter-9" "Periodic Singular Hochschild Homology HH_1(F_2[x]/(x^2))"]
+theorem f2_dual_hh1_periodic
+  : F2Field.HochschildCert 2 f2DualAlg 1 2 f2Zero2 f2Zero2 := by
+  cas_hochschild
+
+@[vol1 "chapter-9" "Periodic Singular Hochschild Homology HH_2(F_2[x]/(x^2))"]
+theorem f2_dual_hh2_periodic
+  : F2Field.HochschildCert 2 f2DualAlg 2 2 f2Zero2 f2Zero2 := by
+  cas_hochschild
+
+@[vol1 "chapter-9" "Periodic Singular Hochschild Homology HH_3(F_2[x]/(x^2))"]
+theorem f2_dual_hh3_periodic
+  : F2Field.HochschildCert 2 f2DualAlg 3 2 f2Zero2 f2Zero2 := by
+  cas_hochschild
+
+-- Integral singular dual numbers `Z[x]/(x^2)`: `HH_1(Z[x]/(x^2)) ≅ Z ⊕ Z/2Z` (2-torsion invariant factor `2`!)
+@[ha "5.3.3.1" "Integral Hochschild Homology 2-Torsion on Z[x]/(x^2)"]
+@[vol1 "chapter-9" "Certified Integral 2-Torsion in HH_1(Z[x]/(x^2)) ≅ Z ⊕ Z/2Z"]
+theorem z_dual_hh1_two_torsion
+  : IntRing.HochschildCert 2 zDualAlg 1 2 zZero2 zTwoDiag2 := by
+  cas_hochschild
+
+-- ============================================================================
+-- 3. Certified Two-Sided Bar Resolution & Derived Relative Tensor `Tor^A_n(M, N)`
+-- ============================================================================
+
+-- Orthogonal idempotents on étale `F_2 × F_2`: `Tor_0^{F_2 × F_2}(F_2^{(1)}, F_2^{(2)}) = 0`
+-- and projective vanishing `Tor_1^{F_2 × F_2}(F_2^{(1)}, F_2^{(1)}) = 0`!
+@[ha "4.4.2.8" "Two-Sided Bar Resolution and Derived Relative Tensor Product"]
+@[kerodon "01BA" "Two-Sided Bar Construction"]
+@[vol1 "chapter-9" "Orthogonal Idempotent Factor Vanishing Tor_0^{F_2 × F_2}(F_2^{(1)}, F_2^{(2)}) = 0"]
+theorem f2_etale_bar_tor0_orthog_vanishes
+  : F2Field.BarTorCert 2 f2EtaleAlg 1 f2Proj1Mod 1 f2AugMod 0 1 f2Zero0x1 f2Id1 := by
+  cas_bar_tor
+
+@[ha "4.4.2.8" "Separable Projective Vanishing Tor_1^{F_2 × F_2} = 0"]
+@[vol1 "chapter-9" "Étale Separable Vanishing Tor_1^{F_2 × F_2}(F_2^{(1)}, F_2^{(1)}) = 0"]
+theorem f2_etale_bar_tor1_vanishes
+  : F2Field.BarTorCert 2 f2EtaleAlg 1 f2Proj1Mod 1 f2Proj1Mod 1 1 f2Zero1 f2Id1 := by
+  cas_bar_tor
+
+-- Infinite derived Bar resolution over `F_2[x]/(x^2)`: `Tor_n^{F_2[x]/(x^2)}(F_2, F_2) ≅ F_2` (`n = 1, 2`)!
+@[ha "5.2.2.1" "Bar Resolution of Augmented Algebras"]
+@[kerodon "01BA" "Derived Relative Tensor Product via Bar Complex"]
+@[vol1 "chapter-9" "Non-Vanishing Bar Tor_1^{F_2[x]/(x^2)}(F_2, F_2) ≅ F_2"]
+theorem f2_dual_bar_tor1_rank1
+  : F2Field.BarTorCert 2 f2DualAlg 1 f2AugMod 1 f2AugMod 1 1 f2Zero1 f2Zero1 := by
+  cas_bar_tor
+
+@[vol1 "chapter-9" "Non-Vanishing Bar Tor_2^{F_2[x]/(x^2)}(F_2, F_2) ≅ F_2"]
+theorem f2_dual_bar_tor2_rank1
+  : F2Field.BarTorCert 2 f2DualAlg 1 f2AugMod 1 f2AugMod 2 1 f2Zero1 f2Zero1 := by
+  cas_bar_tor
+
+-- Group homology via two-sided Bar resolution over `Z[C_2]`: `Tor_1^{Z[C_2]}(Z, Z) ≅ H_1(BC_2; Z) ≅ Z/2Z`!
+@[ha "4.4.2.8" "Group Homology H_*(BG; Z) as Two-Sided Bar Tor_*^{Z[G]}(Z, Z)"]
+@[mathlib "Algebra.Homology.GroupHomology" "Group Homology via Bar Resolution"]
+@[vol1 "chapter-9" "Certified Group Homology Tor_1^{Z[C_2]}(Z, Z) ≅ Z/2Z"]
+theorem z_c2_bar_tor1_group_homology_z2
+  : IntRing.BarTorCert 2 zC2Alg 1 zTrivMod 1 zTrivMod 1 1 zZero1 zTwo1 := by
+  cas_bar_tor
+
+end HigherAlgebra
