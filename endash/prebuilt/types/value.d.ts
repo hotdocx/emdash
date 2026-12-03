@@ -100,15 +100,18 @@ export type VGrpdCore = {
     readonly src: VFun;
     readonly dst: VFun;
 } | {
-    /** Modification type `Hom(TransfCat(mode, A, B, F, G), eps, eta)`. */
+    /** Higher k-transfor / k-modification type (`dim >= 2`) inside `FunctorCat(mode, dom, cod)`. */
     readonly tag: 'v-modif-type';
+    readonly dim: number;
     readonly mode: TransfMode;
     readonly dom: VCat;
     readonly cod: VCat;
     readonly srcFun: VFun;
     readonly dstFun: VFun;
-    readonly lhsTransf: VTransf;
-    readonly rhsTransf: VTransf;
+    readonly parent: VTransfCatCore | VModifCatCore;
+    readonly fibCat: (x: Value) => VCat;
+    readonly lhs: VTransf | VModif;
+    readonly rhs: VTransf | VModif;
 } | {
     readonly tag: 'v-walking-end-obj';
 } | {
@@ -164,6 +167,34 @@ export type VBaseCellCatCore = {
     readonly src: Value;
     readonly dst: Value;
 };
+export interface VTransfCatCore {
+    readonly tag: 'c-transf';
+    readonly mode: TransfMode;
+    readonly dom: VCat;
+    readonly cod: VCat;
+    readonly src: VFun;
+    readonly dst: VFun;
+}
+export interface VModifCatCore {
+    readonly tag: 'c-modif';
+    /** Higher cell dimension k >= 2 inside FunctorCat(mode, dom, cod) (k=2 modification, k=3 perturbation, ...). */
+    readonly dim: number;
+    readonly mode: TransfMode;
+    readonly dom: VCat;
+    readonly cod: VCat;
+    readonly srcFun: VFun;
+    readonly dstFun: VFun;
+    readonly parent: VTransfCatCore | VModifCatCore;
+    /**
+     * Object-indexed (k-1)-hom category `fibCat(x)` in `cod`:
+     *   - dim = 2: `Hom_cod(srcFun[x], dstFun[x])`
+     *   - dim = k+1: `Hom_{parent.fibCat(x)}(parent.lhs[x], parent.rhs[x])`
+     * An inhabitant `m` of `Obj(c-modif)` has `m.atObj(x) : Obj(Hom_{fibCat(x)}(lhs[x], rhs[x]))`.
+     */
+    readonly fibCat: (x: Value) => VCat;
+    readonly lhs: VTransf | VModif;
+    readonly rhs: VTransf | VModif;
+}
 export type VCatCore = {
     readonly tag: 'c-cat-cart';
     readonly level: number;
@@ -191,23 +222,7 @@ export type VCatCore = {
     readonly mode: TransfMode;
     readonly dom: VCat;
     readonly cod: VCat;
-} | {
-    readonly tag: 'c-transf';
-    readonly mode: TransfMode;
-    readonly dom: VCat;
-    readonly cod: VCat;
-    readonly src: VFun;
-    readonly dst: VFun;
-} | {
-    readonly tag: 'c-modif';
-    readonly mode: TransfMode;
-    readonly dom: VCat;
-    readonly cod: VCat;
-    readonly srcFun: VFun;
-    readonly dstFun: VFun;
-    readonly lhsTransf: VTransf;
-    readonly rhsTransf: VTransf;
-} | {
+} | VTransfCatCore | VModifCatCore | {
     readonly tag: 'c-sigma';
     readonly pol: SigmaPolarity;
     readonly base: VCat;
@@ -268,14 +283,24 @@ export interface VTransf {
 }
 export interface VModif {
     readonly tag: 'v-modif';
+    readonly dim: number;
     readonly mode: TransfMode;
     readonly dom: VCat;
     readonly cod: VCat;
     readonly srcFun: VFun;
     readonly dstFun: VFun;
-    readonly lhsTransf: VTransf;
-    readonly rhsTransf: VTransf;
+    readonly parent: VTransfCatCore | VModifCatCore;
+    readonly fibCat: (x: Value) => VCat;
+    readonly lhs: VTransf | VModif;
+    readonly rhs: VTransf | VModif;
     readonly atObj: (x: Value) => Value;
+    /**
+     * Option-β coinductive cylinder filler (active when `mode !== 'cart'`, strict identity when `mode === 'cart'`):
+     * Returns a `dim`-cell (`mode: 'lax'`) inside `Functor_lax(Hom_dom(x, y), Hom_cod(srcFun[x], dstFun[y]))`
+     * filling the `(dim + 1)`-cylinder in `Hom_cod(srcFun[x], dstFun[y])`.
+     */
+    readonly laxity: (x: Value, y: Value) => VModif;
+    readonly neutralHead?: VNeutral;
 }
 /** Diagrammatic path atom `lhs =_ty rhs` inside `VPathSpine`. */
 export type VPathAtom = {

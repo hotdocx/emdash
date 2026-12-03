@@ -1,0 +1,53 @@
+{
+  "id": "L2-vol1-ch27-wolsey-nc25c",
+  "level": "L2",
+  "title": "Lab Audit: Euler Boundary & Non-Submodular Wolsey Refutation (NC-25c)",
+  "summary": "Live kernel verification of imprimitive Euler nonvanishing paired with deterministic rejection on the imaginary axis Re(s) = 0.",
+  "volumeSlug": "vol1",
+  "sectionAnchor": "chapter-27",
+  "evidenceIds": [
+    "VOL1-CH27-GEN-CONG-EULER-AND-PRIMESUMS-SEAM-CLOSURE",
+    "VOL1-CH27-NC25C1-IMAG-AXIS-EULER-AND-NONSUBMODULAR-GREEDY"
+  ],
+  "epistemicStatus": "checked",
+  "audienceTags": ["formal-audit"],
+  "requires": ["concept:primesums-wolsey"],
+  "introduces": ["concept:primesums-nc25c-audit"],
+  "bridgeIn": {
+    "id": "vol1-ch27-l2-bridge",
+    "kind": "title",
+    "heading": "Audit Target: Sharpness at |z| = 1 & Submodularity",
+    "bullets": [
+      "We verify that the Euler factor proof consumes $|z|^2 < 1$ genuinely and fails right on the boundary $z = 1$."
+    ],
+    "narration": "In this formal audit unit, we test that our Euler factor theorem genuinely uses its strict interior hypothesis and fails at the imaginary-axis boundary z equals one."
+  },
+  "slides": [
+    {
+      "id": "vol1-ch27-l2-1",
+      "kind": "code-comparison",
+      "kicker": "Volume I · NC-25c Kernel Soundness Control",
+      "heading": "Interior Nonvanishing vs. Imaginary-Axis Vanishing",
+      "epistemicBadge": "checked",
+      "bullets": [
+        "Positive block verifies `imprimitive_euler_nonvanishing_right_of_imag_axis` and `c1_chowla_selberg_sign_relation` with `0` axioms.",
+        "Negative control (`NC-25c`): setting $z = 1$ (`complexRatOne`, corresponding to $p^{-s} = 1$ on $\\operatorname{Re}(s) = 0$) gives $|1 - 1|^2 = 0$, so `0 < |1 - 1|^2` is rejected."
+      ],
+      "codeBlocks": [
+        {
+          "mode": "isolated",
+          "label": "Verified 0-Axiom Euler Nonvanishing (|z|^2 < 1)",
+          "code": "import HigherAlgebra.PrimeSumsDispersionWolsey\n\nopen HigherAlgebra\n\ntheorem live_imprimitive_euler_nonvanishing\n    (z : ComplexRat1)\n    (hLt : Rlt1 (complexRatNormSq z) ratOne) :\n    ComplexRatEq (imprimitiveEulerFactor z) complexRatZero -> Empty :=\n  (imprimitive_euler_nonvanishing_right_of_imag_axis z hLt).snd"
+        },
+        {
+          "mode": "invalid",
+          "label": "NC-25c Boundary Guard: z = 1 on Re(s) = 0 Rejected",
+          "code": "import HigherAlgebra.CenteredPrimeRemainderOneSided\n\nopen HigherAlgebra\n\ntheorem invalid_imag_axis_euler_nonzero :\n    RatLt ratZero (complexRatNormSq (imprimitiveEulerFactor complexRatOne)) :=\n  ()"
+        }
+      ],
+      "narration": "Notice how the positive theorem requires norm-squared z strictly below one to refute vanishing of the Euler factor. When we test the boundary z equals one in the red negative-control block below, one minus one has zero norm, and the endash kernel rejects the false positivity claim immediately.",
+      "bookProse": "Evidence `VOL1-CH27-NC25C1-IMAG-AXIS-EULER-AND-NONSUBMODULAR-GREEDY` pairs both boundary ablations (`z = 1` and non-submodular `synergisticCodim`) with the positive theorems.",
+      "crossRefs": ["endash:HigherAlgebra.PrimeSumsDispersionWolsey"]
+    }
+  ]
+}

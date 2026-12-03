@@ -4,7 +4,7 @@
  */
 import { SigmaPolarity } from './ast';
 import { Duality, TransfMode } from './duality';
-import { VBaseCellCatCore, VCat, VCatCore, VCellAtom, VCellSpine, VFun, VGluedHead, VGrpd, VGrpdWhnf, VModif, VNeutral, VPathAtom, VPathSpine, VTransf, Value } from './value';
+import { VBaseCellCatCore, VCat, VCatCore, VCellAtom, VCellSpine, VFun, VGluedHead, VGrpd, VGrpdWhnf, VModif, VModifCatCore, VNeutral, VPathAtom, VPathSpine, VTransf, VTransfCatCore, Value } from './value';
 export declare function mkCat(core: VCatCore, dual?: Duality): VCat;
 export declare function dualizeCat(sigma: Duality, cat: VCat): VCat;
 export declare function grpdLevel(rawG: VGrpd): number;
@@ -107,6 +107,8 @@ export declare function precompFunVal(cat: VCat, x: Value, y: Value, z: Value, f
  * for `cat : StrictCat` ONLY (`NC-1`: never constructed for `CatLax`!).
  */
 export declare function compProdFunVal(cat: VCat, x: Value, y: Value, z: Value): VFun;
+export declare function evalModifCatAtObjKernelFunVal(modifCat: VCat, objA: Value): VFun;
+export declare function evalFunCatAtObjKernelFunVal(mode: TransfMode, domA: VCat, codB: VCat, objA: Value): VFun;
 export declare function pathMapFunVal(domGrpd: VGrpd, codGrpd: VGrpd, fn: (v: Value) => Value): VFun;
 export declare function coreInclAtomsVal(cat: VCat, src: Value, dst: Value, atoms: readonly VPathAtom[]): Value;
 export declare function coreInclFunVal(cat: VCat): VFun;
@@ -135,6 +137,12 @@ export declare function postwhiskerTransfVal(mode: TransfMode, a: VCat, b: VCat,
  */
 export declare function tapp1FunVal(mode: TransfMode, dom: VCat, cod: VCat, src: VFun, dst: VFun, transf: VTransf, x: Value, y: Value): VFun;
 export declare function dualTransfVal(sigma: Duality, mode: TransfMode, dom: VCat, cod: VCat, src: VFun, dst: VFun, transf: VTransf): VTransf;
+export declare function mkStrictModifVal(core: VModifCatCore, atObj: (x: Value) => Value, neutralHead?: VNeutral): VModif;
+export declare function mkPointwiseStrictModifFunVal(inCat: VCat, outModifCat: VCat, fibFunAt: (u: Value) => VFun): VFun;
+export declare function neutralModifFromHead(modifNe: VNeutral, core: VModifCatCore): VModif;
+export declare function idModifVal(parentCore: VTransfCatCore | VModifCatCore, target: VTransf | VModif): VModif;
+export declare function vcompModifVal(parentCore: VTransfCatCore | VModifCatCore, lhs: VTransf | VModif, mid: VTransf | VModif, rhs: VTransf | VModif, second: VModif, first: VModif): VModif;
+export declare function dualModifVal(sigma: Duality, outCore: VModifCatCore, m: VModif): VModif;
 /**
  * Isomorphism `Transf(lax, K, CatCart(u), Const(1), Const(C)) <-> Functor(K, C)`
  * at all omega-dimensions (using the Leibniz derivation law!).
@@ -149,6 +157,7 @@ export declare function totalOpCatFunVal(level: number, cartOnly: boolean): VFun
  * (`C : StrictCat` required by Godement interchange!).
  */
 export declare function homRepFunVal(level: number, cat: VCat, srcObj: Value): VFun;
+export declare function homContraRepFunVal(level: number, cat: VCat, dstObj: Value): VFun;
 /**
  * 2-Periodic `Sigma_map(pol, K, E, D, FF) : Functor(Sigma(pol, K, E), Sigma(pol, K, D))`
  * ping-ponging `(+, lax) <-> (-, oplax)` to all omega-dimensions with zero `TotalOp` wrappers!
@@ -191,6 +200,7 @@ export declare function tryConvGluedHeads(h1: VGluedHead, h2: VGluedHead, lvl: n
 export declare function convGrpd(rawG1: VGrpd, rawG2: VGrpd, lvl: number): boolean;
 export declare function convCat(c1: VCat, c2: VCat, lvl: number): boolean;
 export declare function convFun(dom: VCat, cod: VCat, f1: VFun, f2: VFun, lvl: number): boolean;
+export declare function convModif(core: VModifCatCore, m1: VModif, m2: VModif, lvl: number): boolean;
 export declare function convTransf(mode: TransfMode, dom: VCat, cod: VCat, src: VFun, dst: VFun, e1: VTransf, e2: VTransf, lvl: number): boolean;
 export declare function convVal(rawTy: VGrpd, v1: Value, v2: Value, lvl: number): boolean;
 export declare function convNeutral(n1: VNeutral, n2: VNeutral, lvl: number): boolean;

@@ -1,6 +1,7 @@
 # `endash` — Direct Functorial Type Theory Prover, Standard Library, & Three-Volume Monograph Series
 
-**Read the Monographs, Research Paper, & Overview (PDF):**
+**Read the Monographs, Formal Type Theory, Research Paper, & Overview:**
+- [**Formal Type Theory Presentation** — *Formal Presentation of Functorial Type Theory in `endash`* (Gentzen rules, bunched contexts, coinductive ω-transfors, & worked derivations)](./FORMAL_TYPE_THEORY.md)
 - [**Research Paper** — *Functorial Type Theory Without the Profunctor Ladder: Direct Glued Normalization-by-Evaluation, Certified Algebra, and Machine-Checked Geometry in `endash`*](./books/pdf/endash-research-paper.pdf) ([Markdown](./RESEARCH_PAPER.md))
 - [**Executive Overview Outline** — *`endash`: A Direct Glued-NbE Kernel for Functorial Type Theory, Certified Higher Algebra, and Arithmetic Geometry*](./books/pdf/endash-overview-article.pdf) ([Markdown](./OVERVIEW_ARTICLE.md))
 - [**Volume 0** — *Functorial Type Theory: Univalent Foundations for Mathematics* (`1.3.0-endash`, Ch. 1–33)](./books/pdf/endash-vol0-foundations.pdf)
@@ -15,19 +16,19 @@
 
 ## Overview
 
-`endash` is a standalone proof assistant, Lean 4-compatible `.en` surface language, and LCF-certified computer-algebra system for **Functorial Type Theory** — uniting classical inductive mathematics, Homotopy Type Theory ($\infty$-groupoids, univalence, higher inductive types), directed $(\infty,1)$- and Gray-categorical mathematics, Grothendieck topoi, synthetic *Higher Algebra*, and arithmetic algebraic geometry with **zero postulated axioms** across **`7,721` machine-checked declarations**.
+`endash` is a standalone proof assistant, Lean 4-compatible `.en` surface language, and LCF-certified computer-algebra system for **Functorial Type Theory** — uniting classical inductive mathematics, Homotopy Type Theory (∞-groupoids, univalence, higher inductive types), directed (∞, 1)- and Gray-categorical mathematics, Grothendieck topoi, synthetic *Higher Algebra*, and arithmetic algebraic geometry with **zero postulated axioms** across **`7,721` machine-checked declarations**.
 
 ### Key Highlights
 
 1. **Six-Safeguard Direct Glued-NbE Architecture**:
-   - `StrictCat(u)` vs. `GrayCat(u)` universe stratification (`CatLax : GrayCat`, preventing middle-four interchange collapse);
-   - Canonical eventually-constant bitstream dualities $\mathcal{D} \cong \mathbb{Z}_2^\omega$ (`{ diff: bigint, tail: boolean }`, closed under `homShift` and `familyBaseShift`);
+   - `StrictCat(u)` vs. `GrayCat(u)` universe stratification (`Cat_lax : GrayCat`, preventing middle-four interchange collapse);
+   - Canonical eventually-constant bitstream dualities `𝒟 ≅ ℤ₂^* × ℤ₂` (`{ diff: bigint, tail: boolean }`, closed under `homShift` and `familyBaseShift`);
    - Bunched modal contexts (`,` Cartesian product bunches vs. `;` ordered Gray/dependent telescopes);
-   - Generic functorial neutral variables $\mathbf{x} :^f A$ for $O(1)$-step $\omega$-categorical functor conversion;
-   - Substitution-stable Kosta Došen composition spines, `Q`-free coinductive transformations, and 2-periodic polarized $\Sigma^\pm(K, E)$;
+   - Generic functorial neutral variables `𝐱 :^fun A` for `O(1)`-step ω-categorical functor conversion with untruncated recursive `.atHom` towers;
+   - Substitution-stable Kosta Došen composition spines, `Q`-free coinductive ω-transfors (`k ≥ 1`), and 2-periodic polarized `Σ±(K, E)`;
    - Topological-height **Glued NbE (`v-glued` / `v-glued-grpd`)** + `BigInt` `v-nat-lit` numerals + `@[simpl_nomatch]` / `#probe` controlled unfolding.
 2. **Full Plain-Source Mathematical Libraries (`0` Postulated Axioms)**:
-   - [`stdlib/en/`](./stdlib/en/) — **58 `.en` library modules** across `CategoryTheory/`, `Combinatorics/`, `GroupTheory/`, `HigherAlgebra/`, and `AlgebraicGeometry/`, plus **10 flagship `*Showcase.en` files** (`6,125` verified `0`-axiom declarations, including the Abelian Heart Theorem `HA 1.2.1.11`, Grothendieck Fibrations & Straightening, Barr–Beck, Six Functors & Verdier Duality, $\mathrm{Pic}(\mathbb{P}^1) \cong \mathbb{Z}$, Grothendieck–Riemann–Roch, sharp genus-1 Hasse curve RH $t^2 \le 4q$, the `2611.00789v1` short sign-only Deligne Frobenius Weil bound modulo pre-1993 geometry, choice-free spherical Behrend 3-AP-free sets, Hilbert–Schmidt dispersion + Wolsey greedy, and the 4-status de-seamed Dirichlet GRH spine);
+   - [`stdlib/en/`](./stdlib/en/) — **58 `.en` library modules** across `CategoryTheory/`, `Combinatorics/`, `GroupTheory/`, `HigherAlgebra/`, and `AlgebraicGeometry/`, plus **10 flagship `*Showcase.en` files** (`6,125` verified `0`-axiom declarations, including the Abelian Heart Theorem `HA 1.2.1.11`, Grothendieck Fibrations & Straightening, Barr–Beck, Six Functors & Verdier Duality, `Pic(ℙ¹) ≅ ℤ`, Grothendieck–Riemann–Roch, sharp genus-1 Hasse curve RH `t² ≤ 4q`, the `2611.00789v1` short sign-only Deligne Frobenius Weil bound modulo pre-1993 geometry, choice-free spherical Behrend 3-AP-free sets, Hilbert–Schmidt dispersion + Wolsey greedy, and the 4-status de-seamed Dirichlet GRH spine);
    - [`stdlib/ts/`](./stdlib/ts/) — **37 plain `.ts` files** implementing all **22 built-in native standard-library modules** (`1,596` verified `0`-axiom declarations, typed against `./prebuilt/types/sdk.d.ts`).
 3. **14 LCF-Certified `BigInt` CAS Tactics**:
    - `cas_matrix_eq`, `cas_snf`, `cas_homology`, `cas_cech_p1`, `cas_ext`, `cas_ext_mul`, `cas_spectral_seq`, `cas_bar_tor`, `cas_hochschild`, `cas_cotangent`, `cas_group`, `cas_hilbert`, `cas_derham`, `cas_cyclic`, `cas_lefschetz`, `cas_theta`, `cas_stepanov`, `cas_smith`, `cas_resultant`, and `cas_gauss` — every witness reified to explicit Core terms and verified with `0` axioms.
@@ -36,10 +37,11 @@
 
 ## Documentation & Agent Onboarding Map
 
+- [**FORMAL_TYPE_THEORY.md**](./FORMAL_TYPE_THEORY.md) — **Self-contained formal type-theory presentation** (for category theorists & type theorists): Gentzen inference rules, bunched modal contexts, all 7 judgment forms, derivation-indexed `lift_x(e)`, coinductive ω-transfors (`k ≥ 1`), `Q`-free 2-periodic `Σ±`, HIT rules, metatheoretic boundaries, and worked derivations.
 - [**LANGUAGE_AND_TOOLING_GUIDE.md**](./LANGUAGE_AND_TOOLING_GUIDE.md) — **Start here to write `.en` proofs or integrate `endash`**: `.en` syntax, declarations, attributes, tactics, CLI (`endash`), MCP Server (`endash-mcp`), and JS/TS SDK (`@hotdocx/endash-kernel` & `@hotdocx/endash-stdlib`).
-- [**SPECIFICATION.md**](./SPECIFICATION.md) — Formal mathematical & algorithmic specification of universes, bitstream duality, bunched modal contexts, Došen spines, HITs, univalence, Glued NbE, and LCF CAS verification.
+- [**SPECIFICATION.md**](./SPECIFICATION.md) — Concise formal & algorithmic summary of universes, bitstream duality, bunched modal contexts, coinductive ω-transfors, Došen spines, HITs, univalence, Glued NbE, and LCF CAS verification.
 - [**AGENTS.md**](./AGENTS.md) — Dedicated quick-reference SOP for AI/LLM coding & theorem-proving agents (Claude Code, Codex, Antigravity, Cursor).
-- [**RESEARCH_PAPER.md**](./RESEARCH_PAPER.md) — Self-contained research paper presenting the direct Glued-NbE calculus, `Q`-free $\Sigma^\pm$, worked categorical/topos derivations, LCF CAS synthesis, and three-volume results ([PDF](./books/pdf/endash-research-paper.pdf)).
+- [**RESEARCH_PAPER.md**](./RESEARCH_PAPER.md) — Self-contained research paper presenting the direct Glued-NbE calculus, `Q`-free `Σ±`, worked categorical/topos derivations, LCF CAS synthesis, and three-volume results ([PDF](./books/pdf/endash-research-paper.pdf)).
 - [**OVERVIEW_ARTICLE.md**](./OVERVIEW_ARTICLE.md) — Concise executive overview outline with independently verifiable public SHA-256 artifact & library pins ([PDF](./books/pdf/endash-overview-article.pdf)).
 - [**books/series.json**](./books/series.json) — Three-volume monograph sources, `evidence.json` registers, and 10-source literature concordances (`lurie-ha-map.json`, `stacks-ega-map.json`, `rh-spine-map.json`).
 - [**formalization.yaml**](./formalization.yaml) — Architectural blueprint & module taxonomy.
@@ -49,7 +51,7 @@
 ## Quickstart
 
 ### 1. Offline Browser Playground & Monograph Reader (Zero Install)
-- Open [`playground/index.html`](./playground/index.html) directly in any modern browser to edit `.en` files, inspect live `line:col` tactic goal states, certify $\mathbb{P}^1$ Čech cohomology in-browser, and browse the **Proof-Graph & Tag Atlas**.
+- Open [`playground/index.html`](./playground/index.html) directly in any modern browser to edit `.en` files, inspect live `line:col` tactic goal states, certify `ℙ¹` Čech cohomology in-browser, and browse the **Proof-Graph & Tag Atlas**.
 - Open [`prebuilt/books/index.html`](./prebuilt/books/index.html) for the interactive Three-Volume Monograph & 3-Artefact Blueprint Portal.
 
 ### 2. Standalone CLI & MCP Server (from this repository, Node `>= 22.13`)

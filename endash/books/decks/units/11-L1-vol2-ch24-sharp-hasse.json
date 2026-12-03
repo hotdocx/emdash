@@ -1,0 +1,78 @@
+{
+  "id": "L1-vol2-ch24-sharp-hasse",
+  "level": "L1",
+  "title": "Volume II Chapter 24: Kummer Biquadratics & Sharp Genus-1 Hasse Bound (t² ≤ 4q)",
+  "summary": "Deriving Z-bilinearity and deg([a]·1 - [b]·π) = a² - abt + b²q ≥ 0 purely from the Nat parallelogram law to prove t² ≤ 4q universally.",
+  "volumeSlug": "vol2",
+  "sectionAnchor": "chapter-24",
+  "evidenceIds": [
+    "VOL2-CH24-WEIERSTRASS-BEZOUT-AND-KUMMER-BIQUADRATICS",
+    "VOL2-CH24-PARALLELOGRAM-BILINEARITY-AND-SHARP-HASSE-BOUND"
+  ],
+  "rhSpineIds": [
+    "RH-CURVE-04-SHARP-GENUS1-HASSE-PARALLELOGRAM"
+  ],
+  "epistemicStatus": "proved-0-axioms-universal",
+  "audienceTags": ["broad", "specialist", "formal-audit"],
+  "requires": ["concept:frob-trace", "concept:certified-curve-instances"],
+  "introduces": ["concept:sharp-genus1-hasse"],
+  "bridgeIn": {
+    "id": "vol2-ch24-bridge",
+    "kind": "title",
+    "heading": "From Finite Primes to Universal Odd-Fq Elliptic Curves",
+    "bullets": [
+      "Given Frobenius $\\pi$ with $\\deg(1) = 1$, $\\deg(\\pi) = q$, and $\\deg(1 - \\pi) = \\#E(\\mathbb{F}_q)$, how do we prove $t^2 \\le 4q$ for **all** $q$ without choice or complex embeddings?"
+    ],
+    "narration": "Moving from individual primes to arbitrary odd prime powers q, Chapter twenty-four proves Hasse's sharp bound t squared at most four q constructively from pure polynomial algebra and the natural-number parallelogram law."
+  },
+  "slides": [
+    {
+      "id": "vol2-ch24-1",
+      "kind": "derivation",
+      "kicker": "Volume II · §24.1 (`CommRing1` Universal Algebra)",
+      "heading": "Weierstrass Discriminant Bézout & Kummer Coprimality",
+      "epistemicBadge": "proved-0-axioms-universal",
+      "bullets": [
+        "Over **any** commutative ring `R : CommRing1` and cubic $f(x) = x^3 + Ax + B$, explicit polynomial Bézout coefficients combine $f(x)$ and $f'(x)$ into $\\Delta_{\\mathrm{core}} = 4A^3 + 27B^2$.",
+        "Whenever $4A^3 + 27B^2 \\in R^\\times$, simultaneous vanishing $f(r) = f'(r) = 0$ yields `Empty` (`nonsingular_no_double_root`).",
+        "Homogeneous Kummer biquadratics $B_0, B_1, B_2$ satisfy $B_2(r,1;r,1) + 8r f(r) = (f'(r))^2$, proving duplication coprimality."
+      ],
+      "formulas": [
+        {
+          "label": "Universal Discriminant Bézout Identity (`discriminant_bezout_identity`)",
+          "latex": "-(18Ax - 27B)\\,f(x) + (6Ax^2 - 9Bx + 4A^2)\\,f'(x) = 4A^3 + 27B^2"
+        }
+      ],
+      "narration": "First, over an arbitrary CommRing1, direct ring arithmetic establishes the Weierstrass discriminant Bézout identity and the Kummer diagonal duplication identity. Whenever four A cubed plus twenty-seven B squared is a unit in the ring, the cubic has no double roots and duplication on the Kummer line is strictly coprime.",
+      "bookProse": "Evidence `VOL2-CH24-WEIERSTRASS-BEZOUT-AND-KUMMER-BIQUADRATICS` proves `discriminant_bezout_identity` and `kummer_duplication_coprime` universally over `CommRing1`.",
+      "crossRefs": [
+        "endash:AlgebraicGeometry.SharpGenus1HasseCurveRH",
+        "endash:AlgebraicGeometry.discriminant_bezout_identity"
+      ]
+    },
+    {
+      "id": "vol2-ch24-2",
+      "kind": "theorem",
+      "kicker": "Volume II · §24.2 (`@stacks[03W2]`)",
+      "heading": "Nat Parallelogram Law ⟹ Z-Bilinearity ⟹ Sharp t² ≤ 4q",
+      "epistemicBadge": "proved-0-axioms-universal",
+      "bullets": [
+        "`NonsingularOddFqEllipticKummer1` assumes **only** $\\deg : \\mathrm{EndCar} \\to \\mathbb{N}$ with $\\deg(u+v) + \\deg(u-v) = 2\\deg(u) + 2\\deg(v)$ (never pre-assuming the quadratic form!).",
+        "Jordan–von Neumann $\\mathbb{Z}$-induction derives bilinearity of $\\langle u, v\\rangle := \\deg(u+v) - \\deg(u) - \\deg(v)$ and $\\deg([a]\\cdot 1 - [b]\\cdot \\pi) = a^2 - abt + b^2 q \\ge 0$.",
+        "Substituting $(a, b) = (t, 2)$ gives $0 \\le t^2 - 2t^2 + 4q = 4q - t^2$, proving **$t^2 \\le 4q$** (and $t^2 + 3 \\le 4q$ for odd $t$, attained sharply at $q = 3, t = -3$)."
+      ],
+      "formulas": [
+        {
+          "label": "Evaluation at (a, b) = (t, 2) (`sharp_genus1_hasse_trace_sq_le_four_q`)",
+          "latex": "0 \\le \\deg([t]\\cdot 1 - [2]\\cdot \\pi) =_{\\mathbb{Z}} t^2 - 2t^2 + 4q = 4q - t^2 \\implies t^2 \\le 4q"
+        }
+      ],
+      "narration": "Second, starting solely from the natural-number parallelogram law on endomorphism degrees—without assuming bilinearity or quadratic forms in advance—three-variable parallelogram induction proves full integer bilinearity of the pairing. Evaluating the nonnegative degree of t times identity minus two times Frobenius yields four q minus t squared, establishing the sharp genus-one Hasse bound with zero axioms and zero choice.",
+      "bookProse": "Moreover, for odd trace $t$, congruence modulo $4$ sharpens the bound to $t^2 + 3 \\le 4q$ (`odd_trace_hasse_sharpening`), attained with equality $(-3)^2 + 3 = 12 = 4 \\cdot 3$ on `ordinaryF3SharpCurveWitness`.",
+      "crossRefs": [
+        "endash:AlgebraicGeometry.sharp_genus1_hasse_trace_sq_le_four_q",
+        "endash:AlgebraicGeometry.odd_trace_hasse_sharpening"
+      ]
+    }
+  ]
+}

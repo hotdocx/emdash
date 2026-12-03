@@ -1,0 +1,64 @@
+{
+  "id": "L0-vol2-rh-four-status-spine",
+  "level": "L0",
+  "title": "Volume II & the Four-Status RH Concordance",
+  "summary": "How Endash separates universal zero-axiom theorems, certified finite instances, classical literature pillars, and explicit post-classical bridge hypotheses.",
+  "volumeSlug": "vol2",
+  "sectionAnchor": "chapter-18",
+  "evidenceIds": [
+    "VOL2-CH24-PARALLELOGRAM-BILINEARITY-AND-SHARP-HASSE-BOUND",
+    "VOL2-CH26-DESEAMED-BRIDGE-AND-EXTERNAL-ONESIDED"
+  ],
+  "rhSpineIds": [
+    "RH-CURVE-04-SHARP-GENUS1-HASSE-PARALLELOGRAM",
+    "RH-CURVE-02A-WEIL-TRACE-CERTIFIED-ELLIPTIC",
+    "RH-LIT-02-CONSTRUCTIVE-ZETA-PRE2026",
+    "RH-BRIDGE-03-SERNAU-DIRICHLET-GRH-SHIMURA-HECKE"
+  ],
+  "epistemicStatus": "bridge-hypothesis-boundary",
+  "audienceTags": ["broad", "specialist", "formal-audit"],
+  "requires": ["concept:endash-kernel"],
+  "introduces": ["concept:rh-four-status-spine", "concept:frob-trace"],
+  "slides": [
+    {
+      "id": "vol2-l0-1",
+      "kind": "epistemic-map",
+      "kicker": "Volume II · Epistemic Honesty Contract (`39` Spine Items)",
+      "heading": "Four Explicit Statuses: Never Overclaiming Conditional Proofs",
+      "epistemicBadge": "bridge-hypothesis-boundary",
+      "bullets": [
+        "**Universal `0`-Axiom (`28` items)**: Proved for all structures satisfying explicit algebraic laws—including Sharp Genus-1 Hasse $t^2 \\le 4q$ and Sign-Only Deligne.",
+        "**Certified Finite Instances (`5` items)**: CAS-reified certificates (`by cas_lefschetz`, `by cas_stepanov`) on specified primes $p \\in \\{2,3,5,7,11\\}$.",
+        "**Classical Literature Boundary (`3` items)** & **Post-Classical Bridge (`3` items)**: Packaged as explicit typed record parameters—never hidden as kernel axioms, and never advertised as unconditional classical RH."
+      ],
+      "narration": "A theorem with zero kernel axioms can still take substantial mathematical hypotheses as explicit record parameters. That is why Volume Two and our thirty-nine-item RH concordance enforce a strict four-status classification: twenty-eight universal zero-axiom theorems, five certified finite-field or matrix families, three classical literature boundaries, and three explicit bridge hypothesis records.",
+      "bookProse": "In `deck_compiler`, citing a `bridge-hypothesis-boundary` item caps the unit's `epistemicStatus` at `bridge-hypothesis-boundary`, mechanically preventing any slide decklet from presenting conditional deductions as unconditional classical RH.",
+      "crossRefs": ["endash:AlgebraicGeometry.ConstructiveZetaSpine"]
+    },
+    {
+      "id": "vol2-l0-2",
+      "kind": "diagram",
+      "kicker": "Volume II · Chapters 1–26 (`151` Pages, `55/55` Stacks/EGA Map)",
+      "heading": "From Zariski Descent & Serre Duality to Curve RH & Zeta Spines",
+      "diagram": {
+        "version": 1,
+        "nodes": [
+          { "name": "qcoh", "label": "$\\mathsf{QCoh\\;\\&\\;Serre\\;Duality}$", "left": 60, "top": 70 },
+          { "name": "jets", "label": "$\\mathsf{Hasse\\;Jets\\;\\&\\;Kummer}$", "left": 330, "top": 20 },
+          { "name": "hasse", "label": "$t^2 \\le 4q\\;(\\text{Universal})$", "left": 620, "top": 20 },
+          { "name": "bridge", "label": "$\\mathsf{Typed\\;Literature/Bridge\\;Records}$", "left": 330, "top": 150 },
+          { "name": "spine", "label": "$\\mathsf{Conditional\\;Strip\\;Deduction}$", "left": 620, "top": 150 }
+        ],
+        "arrows": [
+          { "from": "qcoh", "to": "jets", "label": "$\\text{Ch. 1–15}$" },
+          { "from": "jets", "to": "hasse", "label": "$\\text{Ch. 24}$" },
+          { "from": "hasse", "to": "spine", "label": "$\\text{slope input}$" },
+          { "from": "bridge", "to": "spine", "label": "$\\text{explicit params}$", "style": { "body": { "name": "dashed" } } }
+        ]
+      },
+      "narration": "Volume Two progresses from functor-of-points schemes, quasi-coherent descent, Serre duality, and Grothendieck-Riemann-Roch to characteristic-free Hasse-Schmidt jets, universal genus-one Hasse bounds, Deligne's sign-only amplification trick, and the de-seamed Dirichlet GRH bridge interface.",
+      "bookProse": "Every arrow in the spine distinguishes unconditional algebraic/combinatorial theorems (solid arrows) from typed literature and bridge records (dashed arrows).",
+      "crossRefs": ["endash:AlgebraicGeometry.SharpGenus1HasseCurveRH"]
+    }
+  ]
+}

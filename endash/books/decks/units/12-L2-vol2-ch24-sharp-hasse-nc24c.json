@@ -1,0 +1,62 @@
+{
+  "id": "L2-vol2-ch24-sharp-hasse-nc24c",
+  "level": "L2",
+  "title": "Lab Audit: Sharp Hasse `.en` Proof, F_3 Attainment, & Non-Parallelogram Refutation (NC-24c)",
+  "summary": "Kernel-checked `.en` proofs of t² ≤ 4q, exact odd-trace attainment at q = 3, and deterministic rejection when the parallelogram law is dropped.",
+  "volumeSlug": "vol2",
+  "sectionAnchor": "chapter-24",
+  "evidenceIds": [
+    "VOL2-CH24-PARALLELOGRAM-BILINEARITY-AND-SHARP-HASSE-BOUND",
+    "VOL2-CH24-NC24C1-SINGULAR-CUBICS-AND-NONPARALLELOGRAM",
+    "VOL2-CH26-INHABITED-TOY-BRIDGE-MODEL"
+  ],
+  "rhSpineIds": [
+    "RH-CURVE-04-SHARP-GENUS1-HASSE-PARALLELOGRAM",
+    "RH-ENG5-07-DESEAMED-SPINE-EULER-AND-INHABITED-BRIDGE"
+  ],
+  "epistemicStatus": "proved-0-axioms-universal",
+  "audienceTags": ["formal-audit"],
+  "requires": ["concept:sharp-genus1-hasse"],
+  "introduces": ["concept:sharp-hasse-nc24c-audit"],
+  "bridgeIn": {
+    "id": "vol2-ch24-l2-bridge",
+    "kind": "title",
+    "heading": "Audit Target: Non-Vacuity & Parallelogram Necessity",
+    "bullets": [
+      "A formal proof is trustworthy only when its structure is inhabited (`ordinaryF3SharpCurveWitness`) and dropping its key hypothesis (`NC-24c`) breaks the conclusion."
+    ],
+    "narration": "To audit a formal theorem rigorously, we verify two things in the kernel: first, an explicit curve witness inhabits the structure and hits equality; second, dropping the parallelogram hypothesis breaks the bound."
+  },
+  "slides": [
+    {
+      "id": "vol2-ch24-l2-1",
+      "kind": "code-comparison",
+      "kicker": "Volume II · §24.3 Kernel Soundness Audit (`NC-24c`)",
+      "heading": "Live Sharp Hasse Theorem vs. Non-Parallelogram Violation",
+      "epistemicBadge": "proved-0-axioms-universal",
+      "bullets": [
+        "Positive `.en` block verifies `sharp_genus1_hasse_trace_sq_le_four_q` universally and checks sharp attainment $(-3)^2 + 3 = 12 = 4 \\cdot 3$ on `ordinaryF3SharpCurveWitness`.",
+        "Negative control (`NC-24c`): pseudo-degrees $\\deg(1)=1, \\deg(\\pi)=3, \\deg(1\\pm\\pi)=9$ violate parallelogram ($18 \\neq 8$) and give $t = -5$, where $25 \\le 12$ is rejected by `endash`."
+      ],
+      "codeBlocks": [
+        {
+          "mode": "isolated",
+          "label": "Verified 0-Axiom Sharp Hasse & F_3 Equality Witness",
+          "code": "import AlgebraicGeometry.SharpGenus1HasseCurveRH\n\nopen HigherAlgebra\nopen AlgebraicGeometry\n\ntheorem live_sharp_genus1_hasse_bound (E : NonsingularOddFqEllipticKummer1) :\n    sintLe (z5SintMul (frobTraceSint E) (frobTraceSint E))\n           (sintOfNat (hnNatMulAux 4 (ekQ E))) :=\n  sharp_genus1_hasse_trace_sq_le_four_q E\n\ntheorem live_f3_sharp_odd_attainment :\n    sintEq\n      (sintAdd (z5SintMul (frobTraceSint ordinaryF3SharpCurveWitness) (frobTraceSint ordinaryF3SharpCurveWitness)) (sintOfNat 3))\n      (sintOfNat (hnNatMulAux 4 3)) :=\n  ordinaryF3Sharp_attains_odd_hasse_equality.snd"
+        },
+        {
+          "mode": "invalid",
+          "label": "NC-24c Guard: Dropping Parallelogram Gives t = -5 (25 <= 12 Rejected)",
+          "code": "import AlgebraicGeometry.SharpGenus1HasseCurveRH\n\nopen HigherAlgebra\nopen AlgebraicGeometry\n\ntheorem invalid_nonparallelogram_hasse_at_q3 :\n    sintLe (z5SintMul nonParallelogramTrace nonParallelogramTrace)\n           (sintOfNat (hnNatMulAux 4 3)) :=\n  ()"
+        }
+      ],
+      "narration": "In the verified green block, sharp_genus1_hasse_trace_sq_le_four_q proves t squared at most four q with zero axioms, and ordinaryF3SharpCurveWitness attains exact odd-trace equality twelve equals twelve at q equals three. In the red NC-twenty-four-c block below, dropping the parallelogram law produces trace minus five at q equals three, and the kernel rejects twenty-five at most twelve.",
+      "bookProse": "Chapter 26 additionally verifies `sernau_bridge_toy_model_inhabited` (`VOL2-CH26-INHABITED-TOY-BRIDGE-MODEL`), proving non-vacuity of the de-seamed `SernauDirichletGRHBridge1` record with zero discarded proof binders.",
+      "crossRefs": [
+        "endash:AlgebraicGeometry.sharp_genus1_hasse_trace_sq_le_four_q",
+        "endash:AlgebraicGeometry.ordinaryF3Sharp_attains_odd_hasse_equality",
+        "endash:AlgebraicGeometry.sernau_bridge_toy_model_inhabited"
+      ]
+    }
+  ]
+}

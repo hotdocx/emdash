@@ -1,0 +1,54 @@
+{
+  "id": "L1-vol0-ch27-groupoidify-circle",
+  "level": "L1",
+  "title": "Chapter 27: Free Inversion & Groupoidify(WalkingEnd) ≃ Circle",
+  "summary": "How the categorical HIT Groupoidify(C) freely adjoins inverses while preserving composition, turning WalkingEnd (Nat) into the Circle (Int).",
+  "volumeSlug": "vol0",
+  "sectionAnchor": "chapter-27",
+  "evidenceIds": [
+    "GENERIC-GROUPOIDIFICATION-MAPPING"
+  ],
+  "epistemicStatus": "checked",
+  "audienceTags": ["broad", "specialist", "formal-audit"],
+  "requires": ["concept:walking-end-encode-decode"],
+  "introduces": ["concept:groupoidification"],
+  "bridgeIn": {
+    "id": "vol0-ch27-bridge",
+    "kind": "title",
+    "heading": "From Directed Monoids to Groupoids",
+    "bullets": [
+      "`WalkingEnd` counts forward powers $\\mathbb{N}$; adjoining formal inverses should recover the homotopy circle $S^1$ with loop group $\\mathbb{Z}$."
+    ],
+    "narration": "Starting from a directed category such as WalkingEnd where arrows only move forward, we now ask how to freely invert every arrow without forgetting composition."
+  },
+  "slides": [
+    {
+      "id": "ch27-1",
+      "kind": "diagram",
+      "kicker": "Volume 0 · §27.5 Theorem 27.1",
+      "heading": "Generic Universal Property of Groupoidify(C)",
+      "epistemicBadge": "checked",
+      "bullets": [
+        "For any category $C$ and groupoidal target $G$, precomposition with the whole unit functor $\\eta_C : C \\to \\operatorname{Path}(\\mathsf{Groupoidify}(C))$ is an equivalence.",
+        "Unlike a graph-level free groupoid, $\\eta_C$ is a **whole functor**, so existing composites in $C$ become path composites automatically.",
+        "Instantiating $C = \\mathsf{WalkingEnd}$ yields $\\mathsf{Groupoidify}(\\mathsf{WalkingEnd}) \\simeq S^1$ (`Groupoidify.walking_end_equiv_circle`)."
+      ],
+      "diagram": {
+        "version": 1,
+        "nodes": [
+          { "name": "c", "label": "$C$", "left": 80, "top": 60 },
+          { "name": "pgc", "label": "$\\operatorname{Path}(\\mathsf{Groupoidify}(C))$", "left": 430, "top": 60 },
+          { "name": "pg", "label": "$\\operatorname{Path}(G)$", "left": 430, "top": 190 }
+        ],
+        "arrows": [
+          { "from": "c", "to": "pgc", "label": "$\\eta_C$" },
+          { "from": "c", "to": "pg", "label": "$F$", "label_alignment": "left" },
+          { "from": "pgc", "to": "pg", "label": "$\\operatorname{Path}(E_{C,G}(F))$", "style": { "body": { "name": "dashed" } } }
+        ]
+      },
+      "narration": "Theorem twenty-seven-point-one establishes generic free inversion. Because the unit of Groupoidify is a whole functor into a path category rather than a bare graph map, composition in C is preserved automatically. Specializing C to WalkingEnd proves with zero axioms that Groupoidify of WalkingEnd is equivalent to the homotopy circle.",
+      "bookProse": "Evidence `GENERIC-GROUPOIDIFICATION-MAPPING` (`HoTT.Groupoidify`) proves `Groupoidify.universal_equiv` and `Groupoidify.walking_end_equiv_circle` with `0` axioms.",
+      "crossRefs": ["endash:HoTT.Circle"]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "L1-vol1-ch27-primesums-wolsey",
+  "level": "L1",
+  "title": "Volume I Chapter 27: Congruence Euler Factors, Dispersion, & Wolsey Contraction",
+  "summary": "Nonvanishing of imprimitive Euler factors right of the imaginary axis, Hilbert–Schmidt dispersion, and submodular greedy codimension decay.",
+  "volumeSlug": "vol1",
+  "sectionAnchor": "chapter-27",
+  "evidenceIds": [
+    "VOL1-CH27-GEN-CONG-EULER-AND-PRIMESUMS-SEAM-CLOSURE",
+    "VOL1-CH27-HS-DISPERSION-WOLSEY-AND-LONGFORMS"
+  ],
+  "rhSpineIds": [
+    "RH-ENG3-05-PRIMESUMS-DISPERSION-WOLSEY-LONGFORMS"
+  ],
+  "epistemicStatus": "proved-0-axioms-universal",
+  "audienceTags": ["specialist", "formal-audit"],
+  "requires": ["concept:vol1-higher-algebra"],
+  "introduces": ["concept:primesums-wolsey"],
+  "bridgeIn": {
+    "id": "vol1-ch27-bridge",
+    "kind": "title",
+    "heading": "Context: Exact Rational Arithmetic & Analytic Windows",
+    "bullets": [
+      "Volume I represents complex rationals and submodular set functions constructively over `ExactRat1` with zero floating-point rounding."
+    ],
+    "narration": "Before examining Euler factors and greedy rank reduction, recall that Volume One carries out all complex-rational inequalities over exact rationals without floating-point approximation."
+  },
+  "slides": [
+    {
+      "id": "vol1-ch27-1",
+      "kind": "theorem",
+      "kicker": "Volume I · Chapter 27",
+      "heading": "Imprimitive Euler Nonvanishing & Submodular Greedy Decay",
+      "epistemicBadge": "proved-0-axioms-universal",
+      "bullets": [
+        "**Right of $\\operatorname{Re}(s) = 0$**: Whenever $|z|^2 < 1$ (`Rlt1 (complexRatNormSq z) ratOne`), the Euler factor $1 - z$ cannot vanish (`imprimitive_euler_nonvanishing_right_of_imag_axis`).",
+        "**Chowla–Selberg Sign Identity**: Proves $-1 - c_1 =_{\\mathbb{Q}} \\gamma - \\operatorname{Re}(L'/L(1, \\chi_K))$ over `ExactRat1`.",
+        "**Submodular Wolsey Contraction**: Greedy basis selection contracts residual codimension geometrically at rate $(1 - 1/k)^t$ when submodularity holds."
+      ],
+      "formulas": [
+        {
+          "label": "Euler Factor Nonvanishing & Wolsey Contraction",
+          "latex": "|z|^2 < 1 \\implies 1 - z \\neq 0, \\qquad \\mathrm{codim}(S_t) \\le \\left(1 - \\tfrac{1}{k}\\right)^t \\mathrm{codim}(\\varnothing)"
+        }
+      ],
+      "narration": "Chapter twenty-seven closes three arithmetic seams with zero axioms: first, imprimitive Euler factors one minus z are strictly nonzero whenever norm-squared z is below one; second, the Chowla-Selberg constant sign relation holds identically over exact rationals; and third, submodular greedy selection contracts residual codimension geometrically.",
+      "bookProse": "See Volume I Chapter 27 (`#chapter-27`) and RH Spine item `RH-ENG3-05-PRIMESUMS-DISPERSION-WOLSEY-LONGFORMS`.",
+      "crossRefs": [
+        "endash:HigherAlgebra.PrimeSumsDispersionWolsey",
+        "endash:HigherAlgebra.imprimitive_euler_nonvanishing_right_of_imag_axis"
+      ]
+    }
+  ]
+}

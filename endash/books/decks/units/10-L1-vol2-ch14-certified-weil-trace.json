@@ -1,0 +1,54 @@
+{
+  "id": "L1-vol2-ch14-certified-weil-trace",
+  "level": "L1",
+  "title": "Volume II Chapter 14: Certified Frobenius Traces Over Small Prime Fields",
+  "summary": "How `WeilTraceCert` (`by cas_lefschetz`) certifies exact point counts, Newton–Lefschetz identities, and Lagrange four-square witnesses at p = 2, 3, 5, 7.",
+  "volumeSlug": "vol2",
+  "sectionAnchor": "chapter-14",
+  "evidenceIds": [
+    "VOL2-CH1-SPEC-YONEDA-ZARISKI"
+  ],
+  "rhSpineIds": [
+    "RH-CURVE-02A-WEIL-TRACE-CERTIFIED-ELLIPTIC",
+    "RH-CURVE-02B-STEPANOV-CERTIFIED-ELLIPTIC"
+  ],
+  "epistemicStatus": "proved-0-axioms-certified-instances",
+  "audienceTags": ["broad", "specialist", "formal-audit"],
+  "requires": ["concept:frob-trace"],
+  "introduces": ["concept:certified-curve-instances"],
+  "bridgeIn": {
+    "id": "vol2-ch14-bridge",
+    "kind": "title",
+    "heading": "Context: Frobenius Trace on a Smooth Elliptic Curve",
+    "bullets": [
+      "For an elliptic curve $E / \\mathbb{F}_p$, the Frobenius trace is $a_p := p + 1 - \\#E(\\mathbb{F}_p)$, and Hasse's bound asserts $a_p^2 \\le 4p$."
+    ],
+    "narration": "Recall that for a smooth elliptic curve over the prime field F-p, the Frobenius trace a-p measures how far the point count deviates from p plus one."
+  },
+  "slides": [
+    {
+      "id": "vol2-ch14-1",
+      "kind": "theorem",
+      "kicker": "Volume II · Chapters 14 & 16 (`proved-0-axioms-certified-instances`)",
+      "heading": "CAS-Reified Point Counts & Stepanov Auxiliary Polynomials",
+      "epistemicBadge": "proved-0-axioms-certified-instances",
+      "bullets": [
+        "`WeilTraceCert` (`by cas_lefschetz`) checks base and $\\mathbb{F}_{p^2}$ counts, trace $a_p = p + 1 - \\#E(\\mathbb{F}_p)$, and four-square slack $4p - a_p^2 = s_1^2 + s_2^2 + s_3^2 + s_4^2 \\ge 0$.",
+        "Over $\\mathbb{F}_5$, $y^2 = x^3 + x + 1$ has $9$ points ($8$ affine + $\\infty$), giving $a_5 = 5 + 1 - 9 = -3$ and $a_5^2 = 9 \\le 20$.",
+        "**Scope badge**: Marked `certified-instances` because finite enumeration proves concrete primes $p \\in \\{2,3,5,7,11\\}$, whereas arbitrary $q$ requires Chapter 24."
+      ],
+      "formulas": [
+        {
+          "label": "Ordinary F_5 Curve Certificate (`elliptic_f5_ordinary_weil`)",
+          "latex": "\\#E(\\mathbb{F}_5) = 9 \\implies a_5 = 6 - 9 = -3 \\implies 4(5) - (-3)^2 = 11 = 3^2 + 1^2 + 1^2 + 0^2 \\ge 0"
+        }
+      ],
+      "narration": "Before proving the general theorem for arbitrary finite fields, Chapters fourteen and sixteen build concrete, independently replayable controls. Using certified Lefschetz and Stepanov tactics, endash verifies exact point counts, auxiliary polynomial jet vanishing, and Lagrange four-square slack witnesses at primes two, three, five, seven, and eleven—explicitly badged as certified instances rather than universal theorems.",
+      "bookProse": "On One Big Math (`https://hotdocx.github.io/lab/applications`), readers can run this exact $\\mathbb{F}_5$ enumeration interactively and compare it against Chapter 24's universal proof.",
+      "crossRefs": [
+        "endash:AlgebraicGeometry.LefschetzWeilTrace",
+        "endash:AlgebraicGeometry.elliptic_f5_ordinary_weil"
+      ]
+    }
+  ]
+}

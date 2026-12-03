@@ -2,120 +2,118 @@
 
 # Appendix G. Formal Presentation Of Functorial Type Theory In `endash`
 
-This appendix presents the formal architecture of functorial type theory as
+This appendix summarizes the formal architecture of functorial type theory as
 implemented in **`endash`**, following the structural discipline of Appendix A
 of the [HoTT Book](#ref-hott-book): contexts and judgments first, then core
 categorical/homotopical rule families, `.en` elaboration and LCF-certified
 computer algebra, directed/groupoidal HIT signatures, and explicit metatheoretic
-boundaries.
+boundaries. For the complete standalone Gentzen rule tables, derivation-indexed
+lifting clauses, and worked micro-derivations, see the companion specification
+`FORMAL_TYPE_THEORY.md`.
 
-In `endash`, category theory is not simulated inside a set-theoretic encoding
-nor delegated to external rewrite-rule files. Instead, a **small, zero-dependency
-TypeScript trusted computing base (~2,690 LOC across 8 files:
-`src/{duality,ast,value,context,kernel_ops,stdlib_types,eval,check}.ts`)**
-implements a direct **`Q`-free normalization-by-evaluation (NbE) kernel**:
+In `endash`, category theory is neither simulated inside a set-theoretic record
+encoding nor delegated to unverified rewrite-rule files. Instead, a **compact,
+zero-dependency TypeScript trusted computing base (`18,705 LOC` across 8 kernel
+modules)** implements a direct **`Q`-free Glued Normalization-by-Evaluation
+(NbE) kernel**:
 
-| Layer | Responsibility in `endash` | Trusted Computing Base (TCB)? |
+| Layer | Responsibility in `endash` | Trusted Computing Base? |
 | --- | --- | --- |
-| `.en` surface syntax & literate books | human-readable `.en` modules, `calc`/`obtain`/`ext` tactics, `@[ha]`/`@[vol0]`/`@[vol1]` tags, & Markdown monographs | Untrusted (desugars to Core) |
-| Bidirectional elaborator & typeclasses | implicit Holes `_`, metavariable unification, `universe u v`, nominal `structure`/`class`/`instance`, & `.ensnap` caching | Untrusted (`declareDef` re-checks all Core) |
-| `BigInt` CAS & spectral-sequence solvers | SNF ($PAQ=D$), Gröbner bases, syzygies, projective resolutions, Massey pages, & `Ext` algebra lifts (`src/cas/*`) | Untrusted (LCF witness reification) |
-| Explicit `endash` Core (`src/ast.ts`) | fully explicit bunched-context terms with bitstream dualities `{ diff, tail }` and `Q`-free categorical primitives | Kernel input boundary |
-| Direct `Q`-free NbE Kernel (`src/eval.ts`, `src/check.ts`) | bidirectional Core type checking, NbE evaluation/readback/conversion, variance checking, & `printAxioms` auditing | **Yes (~2,690 LOC TCB)** |
+| `.en` surface syntax & literate books | human-readable `.en` modules, `calc`/`obtain`/`ext` tactics, literature tags, & Markdown monographs | Untrusted (desugars to Core) |
+| Bidirectional elaborator & typeclasses | implicit holes `_`, metavariable unification, `universe u v`, nominal `structure`/`class`/`instance`, & `.ensnap` caching | Untrusted (`declareDef` re-checks Core) |
+| `BigInt` CAS & spectral-sequence solvers | SNF (`P A Q = D`), Gröbner bases, syzygies, projective resolutions, Massey pages, & `Ext` algebra lifts | Untrusted (LCF witness reification) |
+| Explicit `endash` Core (`163` AST tags) | explicit bunched-context derivations with bitstream dualities `{ diff, tail }` and `Q`-free categorical primitives | Kernel input boundary |
+| Direct `Q`-free Glued-NbE Kernel | bidirectional Core checking (`7` judgments), Glued-NbE conversion, variance locking, & `printAxioms` auditing | **Yes (`18,705 LOC` TCB)** |
 
 ```text
 .en modules / literate ```en book blocks / TypeScript stdlib builders
   -> parser + desugarer + bidirectional elaborator + tactics + LCF CAS reifiers
-  -> explicit endash Core terms (with optional SHA-256 .ensnap caching)
-  -> ~2,690 LOC trusted Q-free NbE kernel (declareDef / declareTheorem / printAxioms === [])
+  -> explicit endash Core terms (with zero-trust SHA-256 .ensnap caching)
+  -> 18,705 LOC trusted Q-free Glued-NbE kernel (declareDef / declareTheorem / printAxioms === [])
 ```
 
-Every declaration in `endash`'s standard library and `.en` packages passes
-through `declareDef` or `declareTheorem` in the trusted kernel with
-`printAxioms === []` (`0` axioms).
+Every declaration across `endash`'s `22` built-in standard-library modules
+(`1,596` declarations) and `68` `.en` library and showcase modules (`6,125`
+declarations; **`7,721` total**) passes through `declareDef` or `declareTheorem`
+in the trusted kernel with `printAxioms === []` (`0` axioms).
 
 <a id="appendix-formal-presentation-g1"></a>
 
 ## G.1 Judgments, Bunched Contexts, And Universes
 
-Let $\Gamma$ be a **bunched modal context** (`src/context.ts`) built from the
-empty context, Cartesian sibling extension ($\Gamma, x : A$), and directed
-functorial/displayed step extension ($\Gamma ; x :^{\mu} A$). The four kernel
-judgments are
+Let `Γ = Σ₀ ; Σ₁ ; … ; Σ_{s-1}` be a **bunched modal context** built from the
+empty context `·`, Cartesian sibling extension (`Γ , x :^obj A` or
+`Γ , x :^(fun, σ) C`), and ordered directed/natural stage extension
+(`Γ ; x :^(fun, σ) C` or `Γ ; a :^nat C`). The kernel verifies seven mutually
+recursive typing/checking judgments (`Γ ⊢ C cat_s @ u`, `Γ ⊢ A grpd @ u`,
+`Γ ⊢ t ⇒ A`, `Γ ⊢ t ⇐ A`, `Γ ⊢_fun e : C`, `Γ ; a :^nat A ⊢_cell^m c : F[a] →_B G[a]`,
+and `Γ ; a :^nat K ; u :^fun E[a] ⊢_disp b : D[a]`) together with algorithmic
+definitional equality `Γ ⊢ t ≡ u : A`.
 
-$$
-\Gamma\;\mathsf{ctx},
-\qquad
-\Gamma\vdash T\;\mathsf{type},
-\qquad
-\Gamma\vdash t:T,
-\qquad
-\Gamma\vdash t\equiv u:T.
-$$
+Universes are stratified by cumulative levels `u ∈ ℕ` (`0 ≤ u < u + 1`):
 
-Universes are stratified by cumulative levels $u \in \mathbb{N}$ (with surface
-level expressions `u`, `u + 1`, `max u v`):
+- `Grpd(u)` classifies ∞-groupoids (`n`-types and homotopy types);
+- `StrictCat(u)` classifies strict ω-categories admitting simultaneous Cartesian
+  product composition `Hom(x, y) × Hom(y, z) → Hom(x, z)`;
+- `GrayCat(u)` (`StrictCat(u) ≤ GrayCat(u)`) classifies sesqui-/Gray-ω-categories
+  retaining non-identity whiskering interchangers;
+- `Cat_cart(u) : StrictCat(u + 1)` classifies strict ω-categories with strict
+  natural ω-transfors, serving as the codomain of admitted directed families
+  `Catd_u(K) := Functor(K, Cat_cart(u))`; and
+- `Cat_lax(u) : GrayCat(u + 1)` classifies strict ω-categories with lax
+  ω-transfors without middle-four interchange collapse.
 
-- $\mathsf{Grpd}(u)$ classifies groupoids ($n$-types and homotopy types);
-- $\mathsf{StrictCat}(u)$ classifies categories with strict public functors and
-  lax transformations;
-- $\mathsf{GrayCat}(u)$ classifies Gray categories retaining non-identity
-  whiskering interchangers; and
-- $\mathsf{Cat}_{\mathrm{cart}}(u)$ classifies categories with strict Cartesian
-  transformations, serving as the target of admitted directed families
-  $E : K \to \mathsf{Cat}_{\mathrm{cart}}(u)$.
-
-Via $\mathsf{Path} : \mathsf{Grpd}(u) \to \mathsf{StrictCat}(u)$, every groupoid
-embeds natively with $\operatorname{Obj}(\mathsf{Path}(A)) \equiv A$ and
-$\operatorname{Hom}_{\mathsf{Path}(A)}(x, y) \equiv \mathsf{Path}(x =_A y)$,
-eliminating any external `τ` decoding operator.
+Via the adjoint triple `Groupoidify ⊣ Path ⊣ Obj`, every groupoid `A : Grpd(u)`
+embeds natively as `Path(A) : StrictCat(u)` with `Obj(Path(A)) ≡ A` and
+`Hom_{Path(A)}(x, y) ≡ Path(x =_A y)`, eliminating any external `τ` decoding
+operator.
 
 <!-- evidence:FORMAL-KERNEL-PRESENTATION -->
 
 > **Formal status — checked.** Evidence `FORMAL-KERNEL-PRESENTATION` covers the
 > active universe hierarchy, bunched contexts, bitstream dualities, and
 > categorical classifiers verified across `phase1_core_and_soundness.test.ts`
-> through `phase_b1_en_ergonomics_and_ensnap_packages.test.ts`.
+> through `phase_v1_omega_higher_transfors.test.ts`.
 
 <a id="appendix-formal-presentation-g2"></a>
 
-## G.2 The Direct Categorical Signature And Bitstream Dualities
+## G.2 Bitstream Dualities, Coinductive ω-Transfors, And 2-Periodic `Σ±`
 
-For $C : \mathsf{StrictCat}(u)$ and $x, y : \operatorname{Obj}(C)$, the kernel
-forms $\operatorname{Hom}_C(x, y) : \mathsf{StrictCat}(u)$, identities
-$\mathrm{id}_x : x \to_C x$, and diagrammatic composition $g \circ f : x \to_C z$.
+For `C : GrayCat(u)` and `x, y : Obj(C)`, the kernel forms `Hom_C(x, y)`,
+identities `id_C(x) : x →_C x`, and diagrammatic composition `g ∘ f : x →_C z`.
+Every ω-dimensional opposite in `𝒟 ≅ ℤ₂^* × ℤ₂` is represented canonically by
+`σ = { diff : bigint, tail : boolean }` with `O(1)` composition, Hom left-shift
+`homShift(σ)(d) = σ(d + 1)`, and fibrewise base right-shift
+`familyBaseShift(σ)(1) = 0`, `familyBaseShift(σ)(d + 1) = σ(d)` satisfying
+`homShift(familyBaseShift(σ)) ≡ σ`:
 
-Every dimensional opposite is represented uniformly by a periodic bitstream
-$d = \{ \mathsf{diff} : \mathsf{bigint}, \mathsf{tail} : 0 \mid 1 \}$
-(`src/duality.ts`):
+```text
+Dual(σ, Dual(τ, C))  ≡  Dual(composeDuality(σ, τ), C)
+Hom_{Dual(σ, C)}(x, y)  ≡  Dual(homShift(σ),  σ(1) = 1 ? Hom_C(y, x) : Hom_C(x, y)).
+```
 
-$$
-d(d'(C)) \equiv \mathsf{composeDuality}(d, d')(C),
-\qquad
-\operatorname{Hom}_{d(C)}(x, y) \equiv
-\begin{cases}
-\mathsf{shiftDuality}(d)\bigl(\operatorname{Hom}_C(y, x)\bigr) & \text{if } \mathsf{bit}_0(d) = 1,\\
-\mathsf{shiftDuality}(d)\bigl(\operatorname{Hom}_C(x, y)\bigr) & \text{if } \mathsf{bit}_0(d) = 0.
-\end{cases}
-$$
+Strict ω-functors `F : Functor(A, B)` evaluate on objects (`fapp0`) and possess
+an untruncated recursive tower of hom-functors (`fapp1`) across all dimensions
+`k ≥ 1`. Positive-dimensional cells of `Functor_m(A, B)` (`m ∈ {cart, lax, oplax}`)
+form an untruncated **coinductive ω-transfor tower (`k ≥ 1`)**:
+- `1`-transfors `ε : F ⇒_m G` carry point components `ε_x` (`tapp0`), Došen
+  off-diagonal arrow actions `ε[f] := ε_y ∘ F[f]` (`tapp1`), and (for
+  `m ∈ {lax, oplax}`) recursive laxity squares `ε_lax(x, y)` (`tlaxity`);
+- higher `k`-transfors `θ : μ ⇛_m ν` (`k ≥ 2`) carry directed `Hom^k_B`
+  components `θ_x` together with coinductive `(k+1)`-cylinder fillers
+  `θ_lax(x, y)` in `Functor_lax(Hom_A(x, y), Hom_B(F[x], G[y]))`.
 
-Functors $F : A \to B$ evaluate via `fapp0` (objects) and `fapp1` (hom-functors
-and arrows), with strict identity and composition normalized on functor spines.
-Coinductive transformations $\eta : \mathsf{Transf}^{\pm}(F, G)$ project to
-point components $\eta_x$ (`tapp0`) and Došen off-diagonal arrow actions
-$\eta[f] : F[x] \to_B G[y]$ (`tapp1`).
+Admitted families `E : Functor(K, Cat_cart(u))` and contravariant families
+`H : Functor(Dual(T, B), Cat_cart(u))` support fibre projection `E[k]`,
+base-arrow reindexing `E[p] : E[k] → E[l]`, coherent sections `Π_K E`
+(satisfying `Π_K Const_K(C) ≅ Functor_lax(K, C)` at all ω-dimensions), and
+direct `Q`-free **2-periodic Grothendieck totals `Σ^+(K, E)` and `Σ^-(B, H)`**:
 
-Admitted families $E : K \to \mathsf{Cat}_{\mathrm{cart}}(u)$ support fibre
-projection $E[k]$, covariant base-arrow reindexing $E[p] : E[k] \to E[l]$,
-2-periodic totals $\Sigma^{\pm}_K E$, coherent sections $\Pi_K E$, and direct
-`Q`-free dependent homs `homd` and `homdc`:
-
-$$
-\operatorname{Hom}^d_E(u, v)[f] \equiv \operatorname{Hom}_{E[y]}(E[f](u), v),
-\qquad
-\operatorname{Hom}_{\Sigma^+_K E}((x, u), (y, v))
-\equiv O\!\left(\sum^-_{f : O(\operatorname{Hom}_K(x,y))} O_{\mathrm{fib}}(\operatorname{Hom}^d_E(u, v))[f]\right).
-$$
+```text
+Homd^+_E(u, v)[f]                ≡  Hom_{E[y]}(E[f](u), v)
+Hom_{Σ^+(K, E)}((x, u), (y, v))  ≡  Σ^-(Hom_K(x, y), Homd^+_E(u, v))
+Hom_{Σ^-(B, H)}((x, u), (y, v))  ≡  Dual(T, Σ^+(Dual(C₂, Hom_B(y, x)), Homd^-_H(u, v))).
+```
 
 <!-- evidence:CAT-ITERATED-HOMS -->
 <!-- evidence:CAT-FUNCTOR-CALCULUS -->
@@ -132,24 +130,11 @@ $$
 ## G.3 Kernel Architecture, Snapshot Verification, And Soundness Controls
 
 Rather than trusting unverified text files or serialized caches, `endash`
-enforces a strict kernel-verification boundary (`src/check.ts`,
-`src/cache/core_snapshot.ts`, `src/module/package_builder.ts`):
+enforces a strict kernel-verification boundary:
 
-1. **Zero-Axiom Discipline (`printAxioms === []`):** `GlobalEnv` tracks transitively
-   every axiom used by any constant. All `999+` built-in standard-library
-   declarations and all `.en` showcase/Higher-Algebra modules are audited with
-   `requireAxiomFree: true`.
-2. **Re-Verified Snapshots (`.ensnap.json` & `stdlib-core-snapshot.json`):**
-   Incremental SHA-256 `.ensnap` package caches skip *elaboration* of unchanged
-   upstream `.en` modules, while **re-checking every loaded Core term through
-   `declareDef` / `declareTheorem`** and rejecting tampered proof terms or
-   smuggled `sorry` axioms (`NC-14a`).
-3. **Permanent Soundness Controls (`NC-1` through `NC-14c`):** Dedicated
-   negative test suites ensure the kernel deterministically rejects variance
-   violations, illegal exchange across `;`, collapse of `WalkingEnd.loop` or
-   `WalkingArrow.seg` into isomorphisms, collapse of `GrayCat` into `StrictCat`,
-   Axiom K / UIP on `Circle`, `Pushout` / `Trunc0` basepoint collapse, forged
-   CAS matrices, and broken book evidence!
+1. **Zero-Axiom Discipline (`printAxioms === []`):** `GlobalEnv` tracks transitively every axiom used by any constant, auditing all `1,596` native stdlib declarations and all `6,125` `.en` library and showcase declarations (`7,721` total) with `requireAxiomFree: true` plus proof/data extraction separation (`THEOREM_DATA_PROJECTION` and `DISCARDED_PROOF_ARGUMENT`).
+2. **Re-Verified Snapshots (`.ensnap.json` & `stdlib-core-snapshot.json`):** Incremental SHA-256 `.ensnap` package caches skip *elaboration* of unchanged upstream `.en` modules while **re-checking every loaded Core term through `declareDef` / `declareTheorem`** and rejecting tampered proof terms or smuggled `sorry` axioms (`NC-14a`).
+3. **Permanent Soundness Controls (`NC-1` through `NC-26b`):** `114` automated regression suites verify that the kernel deterministically rejects variance clashes, illegal exchange across `;`, collapse of `WalkingEnd.loop` or `WalkingArrow.seg` into isomorphisms, collapse of `GrayCat` into `StrictCat`, Axiom K / UIP on `Circle`, higher-cell truncation of `Functor_m(A, B)` (`NC-26a`), forged CAS matrices, and broken book or export boundaries (`NC-26b`).
 
 <!-- evidence:FORMAL-KERNEL-PRESENTATION -->
 
@@ -165,12 +150,12 @@ Every mathematical construction in `endash` answers six questions:
 
 ### Equality, Sigma/Pi, And Slice Base Change
 
-`Eq(A, x, y)` eliminates via `J` with $\mathsf{J}(A, x, P, d, x, \mathsf{refl}_x) \equiv d$,
+`Eq(A, x, y)` eliminates via `J` with `J(A, x, P, d, x, refl_x) ≡ d`,
 supporting `eqAp`, `eqApd`, `coe`, `funext`, and groupoid univalence `ua`
 (`TT-EQUALITY-INDUCTION`, `TT-SIGMA-PI-PATHS`). At the categorical level,
 2-periodic `Sigma(±)`, `Pi`, binary products, terminal contraction, slice base
-change $\Sigma_u \dashv u^* \dashv \Pi_u$, and Frobenius reciprocity
-(`LCCC.frobenius_equiv`) retain full functorial action (`CAT-SIGMA-PI`,
+change `Σ_u ⊣ u^* ⊣ Π_u`, and Frobenius reciprocity (`LCCC.frobenius_equiv`)
+retain full ω-functorial action (`CAT-SIGMA-PI`,
 `MONAD-TRIANGULAR-COMPUTATION`, `TRIANGULAR-BINARY-PRODUCTS`,
 `TERMINAL-OBJECT-COMPUTATION`, `PULLBACK-SLICE-BASE-CHANGE`,
 `SLICE-DEPENDENT-PRODUCTS`, `ADJ-TRIANGLE-CUTS`,
@@ -189,26 +174,14 @@ change $\Sigma_u \dashv u^* \dashv \Pi_u$, and Frobenius reciprocity
 
 > **Formal status — checked.** The ten cited evidence entries verify equality
 > induction, groupoidal and categorical Sigma/Pi, adjunction/monad triangle
-> cuts, weighted-limit preservation, and slice $\Sigma_u \dashv u^* \dashv \Pi_u$.
+> cuts, weighted-limit preservation, and slice `Σ_u ⊣ u^* ⊣ Π_u`.
 
 ### Directed And Groupoidal HITs, Gray Laxity, And Homology
 
-- **`WalkingEnd` (`Cat.WalkingEnd`, `Cat.ListBridge`):** Base $*$, directed loop
-  $\ell : * \to *$, contextual eliminator, $\operatorname{Hom}_W(*, *) \simeq \mathbb{N} \simeq \mathsf{List}(\mathsf{Unit})$,
-  and $\neg\,\mathsf{IsIso}(\ell)$ (`WE-SIGNATURE`, `WE-CONTEXTUAL-ELIMINATOR`,
-  `DHIT-DERIVED-ELIMINATORS`).
-- **Groupoidal HITs & Free Inversion (`HoTT.Circle`, `HoTT.Groupoidify`,
-  `HoTT.Spectra`):** `Circle` ($\pi_1(S^1) \simeq \mathbb{Z}$), `Pushout(f, g)`,
-  `Trunc0(X)`, `Groupoidify(WalkingEnd) ≃ Circle`, `Groupoidify(WalkingArrow) ≃ Unit`,
-  covariant `Groupoidify.map`, and `Groupoidify ⊣ Path` (`CIRCLE-HIT-COMPUTATION`,
-  `WALKING-INTERVAL-GROUPOIDIFICATION`, `GENERIC-GROUPOIDIFICATION-MAPPING`).
-- **Gray Laxity (`Cat.WalkingArrow`):** Non-identity walking-square whiskering
-  interchanger in `GrayCat` (`FUNCTORD-WHOLE-LAXITY`, `GRAY-COMPUTATIONAL-PROFILE`,
-  `GRAY-RIGHT-CLOSURE`).
-- **`AbelianCat` Homology & Certified CAS (`Cat.Homology`, `Algebra.CAS`):**
-  Kernel/cokernel adjunctions, 6-Term Snake Lemma, direct LES, and LCF-certified
-  `BigInt` SNF/Gröbner/syzygy witnesses (`NATIVE-KERNEL-COKERNEL-UNIVERSALITY`,
-  `NATIVE-WHOLE-HOMOLOGY`, `NATIVE-CAS-DISPLAYED-EXACTNESS`).
+- **`WalkingEnd` (`Cat.WalkingEnd`, `Cat.ListBridge`):** Base `⋆`, directed loop `ℓ : ⋆ → ⋆`, contextual eliminator, `Hom_W(⋆, ⋆) ≃ ℕ ≃ List(Unit)`, and `¬IsIso(ℓ)` (`WE-SIGNATURE`, `WE-CONTEXTUAL-ELIMINATOR`, `DHIT-DERIVED-ELIMINATORS`).
+- **Groupoidal HITs & Free Inversion (`HoTT.Circle`, `HoTT.Groupoidify`, `HoTT.Spectra`):** `Circle` (`π₁(𝕊¹) ≃ ℤ`), `Pushout(f, g)`, `Trunc0(X)`, `Groupoidify(WalkingEnd) ≃ Circle`, `Groupoidify(WalkingArrow) ≃ Unit`, covariant `Groupoidify.map`, and `Groupoidify ⊣ Path` (`CIRCLE-HIT-COMPUTATION`, `WALKING-INTERVAL-GROUPOIDIFICATION`, `GENERIC-GROUPOIDIFICATION-MAPPING`).
+- **Gray Laxity (`Cat.WalkingArrow`):** Non-identity walking-square whiskering interchanger in `GrayCat` (`FUNCTORD-WHOLE-LAXITY`, `GRAY-COMPUTATIONAL-PROFILE`, `GRAY-RIGHT-CLOSURE`).
+- **`AbelianCat` Homology & Certified CAS (`Cat.Homology`, `Algebra.CAS`):** Kernel/cokernel adjunctions, 6-Term Snake Lemma, direct LES, and LCF-certified `BigInt` SNF/Gröbner/syzygy witnesses (`NATIVE-KERNEL-COKERNEL-UNIVERSALITY`, `NATIVE-WHOLE-HOMOLOGY`, `NATIVE-CAS-DISPLAYED-EXACTNESS`).
 
 <!-- evidence:WE-SIGNATURE -->
 <!-- evidence:WE-CONTEXTUAL-ELIMINATOR -->
@@ -230,25 +203,12 @@ change $\Sigma_u \dashv u^* \dashv \Pi_u$, and Frobenius reciprocity
 
 ## G.5 `.en` Elaboration, Tactics, Incremental Packages, And Browser Prover
 
-The `.en` surface language (`src/parser/*`, `src/module/*`, `src/elab/*`)
-compiles Lean-4-inspired mathematical modules directly to explicit `endash`
-Core:
+The `.en` surface compiler translates Lean-4-inspired mathematical modules
+directly to explicit `endash` Core:
 
-- **Declarations & Polymorphism:** `import`, `namespace`, `universe u v`,
-  `inductive`, `structure`, `class`, `instance`, `def`, `theorem`, custom
-  `infixl`/`infixr`/`prefix`/`notation`, and cross-reference attributes
-  `@[ha "..."]`, `@[kerodon "..."]`, `@[stacks "..."]`, `@[vol0 "..."]`,
-  `@[vol1 "..."]`.
-- **Proof Ergonomics & Tactics:** Term-mode and tactic-mode `calc` chains over
-  `=` and `≃`, nested tuple destructuring `let ⟨a, b, c⟩ := ...` and
-  `obtain ⟨w, hw⟩ := h`, `ext`/`funext`, `congr`, focused `·` subgoal blocks,
-  `rw`, `simp`, `decide`, and LCF CAS tactics (`cas_snf`, `cas_cech`,
-  `cas_ext`, `cas_ext_mul`, `cas_spectral_seq`).
-- **Incremental `.ensnap` Builder & `< 190 KiB` Browser Engine:** `endash pkg build`
-  caches verified module deltas keyed by SHA-256 content + dependency hashes,
-  while `dist/endash-browser.js` (`~141.6 KiB` gzipped, `0` Node built-ins)
-  separates the prover engine cleanly from `dist/endash-stdlib-pack.js` so the
-  zero-CDN browser playground remains instantaneous as **Volume I** scales.
+- **Declarations & Polymorphism:** `import`, `namespace`, `universe u v`, `inductive`, `structure`, `class`, `instance`, `def`, `theorem`, custom `infixl`/`infixr`/`prefix`/`notation`, `@[simpl_nomatch]`/`@[irreducible]` unfolding controls, and cross-reference attributes `@[ha "..."]`, `@[kerodon "..."]`, `@[stacks "..."]`, `@[vol0 "..."]`.
+- **Proof Ergonomics & Tactics:** Term-mode and tactic-mode `calc` chains over `=` and `≃`, nested tuple destructuring `let ⟨a, b, c⟩ := ...` and `obtain ⟨w, hw⟩ := h`, `ext`/`funext`, `congr`, focused `·` subgoal blocks, `rw`, `simp`, `cbn`, `dsimp`, `unfold`, `decide`, and LCF CAS tactics (`cas_snf`, `cas_cech`, `cas_ext`, `cas_ext_mul`, `cas_spectral_seq`, `cas_smith`, `cas_gauss`).
+- **Incremental `.ensnap` Builder & `< 190 KiB` Browser Engine:** `endash pkg build` caches verified module deltas keyed by SHA-256 content and dependency hashes, while the zero-Node-builtin browser prover (`187.1 KiB` gzipped, `< 190 KiB` cap) separates the kernel/elaborator engine cleanly from the compressed stdlib pack so the offline playground remains instantaneous.
 
 <!-- evidence:FORMAL-ELABORATION-BOUNDARY -->
 
@@ -256,9 +216,9 @@ Core:
 > surface boundary.** Evidence `FORMAL-ELABORATION-BOUNDARY`. The `.en` parser,
 > desugarer, bidirectional elaborator, tactic engine, incremental `.ensnap`
 > package builder, CLI/MCP goal server, and `< 190 KiB` gz zero-CDN browser
-> prover are active and verified. Arbitrary LaTeX prose notation outside `.en`
-> and automatic coherence synthesis from unstructured functions remain
-> intentionally outside the parser.
+> prover are active and verified. Arbitrary prose notation outside `.en` and
+> automatic coherence synthesis from unstructured functions remain intentionally
+> outside the parser.
 
 <a id="appendix-formal-presentation-g6"></a>
 
@@ -289,12 +249,12 @@ metatheorems for the entire calculus:
 
 | Metatheoretic property | Current status in `endash` |
 | --- | --- |
-| Core typing & `0`-axiom verification of active library | Checked by `src/check.ts` (`printAxioms === []`) across `1,000+` declarations |
-| Soundness controls against known collapse modes (`NC-1`..`NC-14c`) | Checked by 40+ automated regression suites |
+| Core typing & `0`-axiom verification of active library | Checked (`printAxioms === []`) across `7,721` declarations (`18,705 LOC` TCB) |
+| Soundness controls against known collapse modes (`NC-1`..`NC-26b`) | Checked by `114` automated regression suites |
 | Concrete `Nat` / `List Unit` monoid model of `WalkingEnd` | Checked (`WE-BNAT-MODEL`, `LEAN-LIST-SUBSUMPTION-BRIDGE`) |
 | Global termination / strong normalization of NbE on all well-typed inputs | Open research metatheorem (`research-boundary`) |
 | Global canonicity & decidability of conversion | Open research metatheorem (`research-boundary`) |
-| Semantic soundness in a complete weak $(\infty, \omega)$-category model | Open research metatheorem (`research-boundary`) |
+| Semantic soundness in a complete weak `(∞, ω)`-category model | Open research metatheorem (`research-boundary`) |
 
 <!-- evidence:WE-BNAT-MODEL -->
 <!-- evidence:FORMAL-METATHEORY-BOUNDARY -->

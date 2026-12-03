@@ -1,0 +1,54 @@
+{
+  "id": "L2-vol0-ch08-walking-end-code",
+  "level": "L2",
+  "title": "Lab Audit: Live WalkingEnd Verification & Non-Collapse Control",
+  "summary": "Kernel-checked judgmental Došen spine encoding on WalkingEnd alongside a deterministic refutation of wrong loop counts.",
+  "volumeSlug": "vol0",
+  "sectionAnchor": "chapter-8-1-1",
+  "evidenceIds": [
+    "WE-HOM-NAT-CARRIER",
+    "WE-LOOP-NOT-IDENTITY"
+  ],
+  "epistemicStatus": "checked",
+  "audienceTags": ["formal-audit"],
+  "requires": ["concept:walking-end-encode-decode"],
+  "introduces": ["concept:walking-end-code-audit"],
+  "bridgeIn": {
+    "id": "vol0-ch08-l2-bridge",
+    "kind": "title",
+    "heading": "Audit Target: WalkingEnd Došen Spine Normalization",
+    "bullets": [
+      "We verify live `.en` code for `WalkingEnd.encode` and confirm the kernel rejects collapsed loop counts."
+    ],
+    "narration": "In this formal audit unit, we run the live endash kernel on WalkingEnd loop composition and verify that any collapse of distinct loop powers is rejected."
+  },
+  "slides": [
+    {
+      "id": "ch08-l2-1",
+      "kind": "code-comparison",
+      "kicker": "Volume 0 · Kernel Audit (`0` Axioms + Negative Control)",
+      "heading": "Live `.en` Verification vs. Loop-Collapse Refutation",
+      "epistemicBadge": "checked",
+      "bullets": [
+        "Positive block elaborates with `0` axioms: `WalkingEnd.encode (WalkingEnd.loop ∘ WalkingEnd.loop) = 2` holds judgmentally by `rfl`.",
+        "Group completion `WalkingEnd.toCircleHom` maps `WalkingEnd.loop` judgmentally to `Circle.loop`.",
+        "Negative control (`invalid`): claiming `loop ∘ loop` encodes to `1` fails normalization in the kernel."
+      ],
+      "codeBlocks": [
+        {
+          "mode": "isolated",
+          "label": "Verified 0-Axiom WalkingEnd & Circle Bridge",
+          "code": "import HoTT.Circle\n\ndef doubleLoop : Hom WalkingEnd WalkingEnd.base WalkingEnd.base :=\n  WalkingEnd.loop ∘ WalkingEnd.loop\n\ntheorem double_loop_encodes_to_two :\n    WalkingEnd.encode doubleLoop = 2 := rfl\n\ntheorem walking_hom_carrier_equiv_nat :\n    Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base) ≃ Nat :=\n  WalkingEnd.homEquivNat"
+        },
+        {
+          "mode": "invalid",
+          "label": "Negative Control: Collapsed Loop Count Rejected",
+          "code": "import HoTT.Circle\n\ntheorem invalid_collapsed_double_loop :\n    WalkingEnd.encode (WalkingEnd.loop ∘ WalkingEnd.loop) = 1 := rfl"
+        }
+      ],
+      "narration": "Here on screen are both sides of our verification contract. In the top green block, composing WalkingEnd dot loop with itself normalizes judgmentally to two by reflexivity, and homEquivNat witnesses the carrier equivalence with zero axioms. In the red soundness control below, equating that double loop's encoding to one is deterministically rejected by the kernel.",
+      "bookProse": "Every `L2` audit slide pairs a `0`-axiom witness with an explicit `invalid` control so viewers can verify that `WalkingEnd` does not trivially collapse.",
+      "crossRefs": ["endash:WalkingEnd.encode", "endash:WalkingEnd.toCircleHom"]
+    }
+  ]
+}

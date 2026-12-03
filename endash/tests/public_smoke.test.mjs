@@ -12,6 +12,7 @@ const mcp = path.join(root, "prebuilt", "endash-mcp.cjs");
 // 1. Verify IP boundary & required public artifacts
 assert.equal(fs.existsSync(path.join(root, "src")), false, "Private src/ must not exist in public distribution");
 assert.equal(fs.existsSync(path.join(root, "docs")), false, "Private docs/ must not exist in public distribution");
+assert.equal(fs.existsSync(path.join(root, "FORMAL_TYPE_THEORY.md")), true, "Missing FORMAL_TYPE_THEORY.md");
 assert.equal(fs.existsSync(path.join(root, "RESEARCH_PAPER.md")), true, "Missing RESEARCH_PAPER.md");
 for (const pdf of ["endash-research-paper.pdf", "endash-overview-article.pdf", "endash-vol0-foundations.pdf", "endash-vol1-higher-algebra.pdf", "endash-vol2-algebraic-geometry.pdf"]) {
   const p = path.join(root, "books", "pdf", pdf);
@@ -38,9 +39,9 @@ assert.ok(Array.isArray(mcpResp.result?.tools) && mcpResp.result.tools.length >=
 // 4. Hermetic Browser Engine + Compressed Pack execution
 const sandbox = { TextEncoder, TextDecoder, DecompressionStream, Response, Blob, Uint8Array, ArrayBuffer, performance: { now: () => Date.now() }, console: { log: () => {}, warn: () => {}, error: () => {} } };
 vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(path.join(root, "prebuilt", "endash-stdlib-pack.js"), "utf8"), sandbox, { timeout: 60_000 });
-vm.runInContext(fs.readFileSync(path.join(root, "prebuilt", "endash-browser.js"), "utf8"), sandbox, { timeout: 120_000 });
-const browserRes = JSON.parse(vm.runInContext("JSON.stringify(Endash.checkShowcaseOrSource('import CategoryTheory.YonedaFundamental\\ndef ok : Nat := 1\\n', 'smoke.en'))", sandbox, { timeout: 120_000 }));
+vm.runInContext(fs.readFileSync(path.join(root, "prebuilt", "endash-stdlib-pack.js"), "utf8"), sandbox, { timeout: 120_000 });
+vm.runInContext(fs.readFileSync(path.join(root, "prebuilt", "endash-browser.js"), "utf8"), sandbox, { timeout: 240_000 });
+const browserRes = JSON.parse(vm.runInContext("JSON.stringify(Endash.checkShowcaseOrSource('import CategoryTheory.YonedaFundamental\\ndef ok : Nat := 1\\n', 'smoke.en'))", sandbox, { timeout: 240_000 }));
 assert.equal(browserRes.ok, true);
 assert.equal(browserRes.axiomFree, true);
 

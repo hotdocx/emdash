@@ -1,0 +1,79 @@
+{
+  "id": "L1-vol0-ch08-walking-end",
+  "level": "L1",
+  "title": "Chapter 8: Encode–Decode on the Walking Endomorphism",
+  "summary": "Why endpoint generalization to H_x = Hom_W(*, x) and a displayed Cat-valued Code family are needed to prove Hom_W(*, *) ≃ Nat.",
+  "volumeSlug": "vol0",
+  "sectionAnchor": "chapter-8",
+  "evidenceIds": [
+    "WE-HOM-NAT-CARRIER",
+    "WE-POWER",
+    "WE-ENCODE",
+    "WE-ENCODE-PREFIX"
+  ],
+  "epistemicStatus": "checked",
+  "audienceTags": ["specialist", "formal-audit"],
+  "requires": ["concept:directed-hom"],
+  "introduces": ["concept:walking-end-encode-decode"],
+  "bridgeIn": {
+    "id": "vol0-ch08-bridge",
+    "kind": "title",
+    "heading": "Recap: The Opaque Directed HIT WalkingEnd",
+    "bullets": [
+      "`WalkingEnd` has base object `*`, generating arrow `loop : * -> *`, and discrete 1-dimensional hom-categories $H_x := \\operatorname{Hom}_W(*, x)$."
+    ],
+    "narration": "Recall that WalkingEnd is an opaque directed higher inductive category with one base object, one generating endomorphism loop, and discrete hom-categories from the base."
+  },
+  "slides": [
+    {
+      "id": "ch08-1",
+      "kind": "derivation",
+      "kicker": "Volume 0 · §8.1",
+      "heading": "Endpoint Generalization & the Directed Code Family",
+      "epistemicBadge": "checked",
+      "bullets": [
+        "We cannot pattern-match an arbitrary opaque arrow $p : * \\to *$ as a concrete word.",
+        "Fixing both endpoints at $*$ hides the varying target on which `WalkingEnd.rec` acts.",
+        "Generalizing to $H_x := \\operatorname{Hom}_W(*, x)$, we construct $\\mathsf{Code} : W \\to \\mathsf{Cat}_{\\mathrm{cart}}$ with $\\mathsf{Code}[*] = \\mathsf{Path}(\\mathbb{N})$ and $\\mathsf{Code}[\\ell] = \\mathsf{succ}$."
+      ],
+      "formulas": [
+        {
+          "label": "Action-at-Zero Encoder & Prefix Computation",
+          "latex": "\\mathsf{encode}_x(p) := \\mathsf{Code}[p](0), \\qquad \\mathsf{encode}_*(\\ell \\circ p) = \\mathsf{succ}(\\mathsf{encode}_*(p))"
+        }
+      ],
+      "narration": "To prove every based endomorphism of WalkingEnd is a natural power of the generator, we cannot inspect an opaque morphism as a list of symbols. Just like path induction in HoTT, induction only unlocks after generalizing the free endpoint x and letting each directed arrow act on zero via a functorial Code family valued in Cartesian categories.",
+      "bookProse": "In Volume 0 §8.1 (`#chapter-8-1-1`), `walking_encode` evaluates `Code[p](0)` for arbitrary $p : * \\to x$, deriving the successor equation from functorial composition and generator beta-reduction.",
+      "crossRefs": ["endash:WalkingEnd.encode", "endash:WalkingEnd.homEquivNat"]
+    },
+    {
+      "id": "ch08-2",
+      "kind": "diagram",
+      "kicker": "Volume 0 · §8.1–8.3",
+      "heading": "Normalization Cell Before Hom-Discreteness",
+      "epistemicBadge": "checked",
+      "bullets": [
+        "A spiral family constructs a **directed 2-cell** comparing $\\ell^{\\mathsf{encode}_*(p)}$ with $p$ before invoking 1-dimensionality.",
+        "Only at the final step does hom-discreteness turn that directed 2-cell into carrier equality $\\ell^{\\mathsf{encode}_*(p)} = p$.",
+        "Scope honesty: carrier equivalence $\\operatorname{Obj}(H_*) \\simeq \\mathbb{N}$ is `checked`, while full monoid initiality is stated separately."
+      ],
+      "diagram": {
+        "version": 1,
+        "nodes": [
+          { "name": "hom", "label": "$\\operatorname{Obj}(H_x)$", "left": 80, "top": 70 },
+          { "name": "code", "label": "$\\operatorname{Obj}(\\mathsf{Code}[x])$", "left": 420, "top": 70 },
+          { "name": "nat", "label": "$\\mathbb{N}$", "left": 250, "top": 180 }
+        ],
+        "arrows": [
+          { "from": "hom", "to": "code", "label": "$\\mathsf{encode}_x$", "shift": -10 },
+          { "from": "code", "to": "hom", "label": "$\\mathsf{decode}_x$", "shift": -10 },
+          { "from": "code", "to": "nat", "label": "$x = *$" },
+          { "from": "nat", "to": "hom", "label": "$n \\mapsto \\ell^n$" }
+        ]
+      },
+      "narration": "Crucially, we construct the directed normalization cell first through a displayed spiral over WalkingEnd, and invoke hom-discreteness only at the very end to extract carrier equality. That discipline keeps directed transport cleanly separated from groupoidal path inversion.",
+      "bookProse": "Evidence `WE-HOM-NAT-CARRIER` (`walking_hom_nat_type_equiv`) records the carrier equivalence together with exact boundary notes distinguishing carrier bijection from full monoid initiality.",
+      "crossRefs": ["endash:WalkingEnd.homEquivNat"]
+    }
+  ]
+}

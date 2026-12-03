@@ -13,7 +13,7 @@
       "sectionCount": 48,
       "totalClaims": 203,
       "checkedClaims": 194,
-      "literateBlocksChecked": 0,
+      "literateBlocksChecked": 9,
       "sections": [
         {
           "id": "edition-notice",
@@ -1398,7 +1398,7 @@
             "appendix-formal-presentation-g7",
             "appendix-g-formal-presentation-of-functorial-type-theory-in",
             "g1-judgments-bunched-contexts-and-universes",
-            "g2-the-direct-categorical-signature-and-bitstream-dualities",
+            "g2-bitstream-dualities-coinductive--transfors-and-2-periodic",
             "g3-kernel-architecture-snapshot-verification-and-soundness-controls",
             "g4-formation-introduction-elimination-computation-and-action",
             "equality-sigmapi-and-slice-base-change",
@@ -1531,7 +1531,7 @@
       "sectionCount": 35,
       "totalClaims": 92,
       "checkedClaims": 92,
-      "literateBlocksChecked": 0,
+      "literateBlocksChecked": 65,
       "sections": [
         {
           "id": "edition-notice",
@@ -2249,7 +2249,7 @@
       "sectionCount": 35,
       "totalClaims": 90,
       "checkedClaims": 90,
-      "literateBlocksChecked": 0,
+      "literateBlocksChecked": 54,
       "sections": [
         {
           "id": "edition-notice",

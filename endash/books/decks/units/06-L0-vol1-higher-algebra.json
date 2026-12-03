@@ -1,0 +1,33 @@
+{
+  "id": "L0-vol1-higher-algebra",
+  "level": "L0",
+  "title": "Volume I Overview: Synthetic & Computational Higher Algebra",
+  "summary": "From pointed smash products, stable categories, and spectral sequences to Cauchy reals, Dirichlet eta, and arithmetic growth windows.",
+  "volumeSlug": "vol1",
+  "sectionAnchor": "preface",
+  "evidenceIds": [
+    "VOL1-CH1-OMEGA-SPECTRA-COHOMOLOGY",
+    "VOL1-CH2-EXACT-FUNCTORS",
+    "VOL1-CH28-SPHERICAL-BEHREND-AND-LTE-SPARSE-BPLACES"
+  ],
+  "epistemicStatus": "checked",
+  "audienceTags": ["broad", "specialist", "formal-audit"],
+  "requires": ["concept:endash-kernel"],
+  "introduces": ["concept:vol1-higher-algebra"],
+  "slides": [
+    {
+      "id": "vol1-l0-1",
+      "kind": "epistemic-map",
+      "kicker": "Volume I · 28 Chapters (`155` Pages, `49/49` HA Map)",
+      "heading": "Unifying Lurie's Higher Algebra with Certified Arithmetic Engines",
+      "bullets": [
+        "**Chapters 1–12**: Smash products, $\\Omega$-spectra, stable categories, $t$-structures, certified spectral sequences, Barr–Beck monadicity, and cotangent/HKR bridges.",
+        "**Chapters 13–20**: Equivariant cohomology, Schreier–Sims & Todd–Coxeter CGT certificates, Morita theory, $K_0$, cyclic homology, six functors, Harder–Narasimhan slopes, and Rallis seesaw.",
+        "**Chapters 21–28**: Smith normal form, Gauss sums, Cauchy reals & Dirichlet $\\eta$, centered prime remainders, norm heights, Wolsey submodularity, and spherical Behrend bounds."
+      ],
+      "narration": "Volume One develops synthetic and computational higher algebra across twenty-eight chapters. The first half formalizes stable categories, t-structures, spectral sequences, and the cotangent complex, achieving complete forty-nine out of forty-nine coverage of our Higher Algebra concordance. The second half builds the exact rational, Cauchy-real, Fourier-Gauss, and combinatorial engines required by number theory.",
+      "bookProse": "Volume I (`1.1.0-endash`) links abstract categorical stability directly to executable `BigInt` CAS proof-reification tactics (`by cas_snf`, `by cas_gauss`, `by cas_cgt`).",
+      "crossRefs": ["endash:Cat.SpectralSeq"]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "endash",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "Standalone direct Functorial Type Theory prover, plain-source .en & .ts libraries, certified CAS, CLI, MCP server, Playground, and Three-Volume Monograph Series",
   "license": "ISC",
