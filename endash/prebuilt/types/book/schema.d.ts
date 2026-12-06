@@ -20,6 +20,7 @@ export interface BookSeriesManifest {
     readonly catalogPath: string;
     readonly agCatalogPath?: string;
     readonly rhCatalogPath?: string;
+    readonly hctCatalogPath?: string;
     readonly volumes: readonly VolumeSeriesEntry[];
 }
 export interface BookSourceEntry {
@@ -175,6 +176,30 @@ export interface RhSpineCatalog {
     };
     readonly items: readonly RhSpineItem[];
 }
+export type HigherComputabilityItemStatus = 'proved-0-axioms' | 'planned-vol3';
+export interface HigherComputabilityItem {
+    readonly id: string;
+    readonly hctRef: string;
+    readonly effRef?: string;
+    readonly title: string;
+    readonly classicalMechanism: string;
+    readonly syntheticEndashMechanism: string;
+    readonly status: HigherComputabilityItemStatus;
+    readonly vol0Prereqs: readonly string[];
+    readonly vol3Section?: string;
+    readonly endashOwners: readonly LurieHaOwnerRef[];
+    readonly constructiveBoundaryNote?: string;
+}
+export interface HigherComputabilityCatalog {
+    readonly format: 'endash-higher-computability-map-v1';
+    readonly sourceWork: {
+        readonly author: string;
+        readonly title: string;
+        readonly edition: string;
+        readonly companion?: string;
+    };
+    readonly items: readonly HigherComputabilityItem[];
+}
 export type LiterateBlockMode = 'check' | 'isolated' | 'invalid';
 export interface LiterateEnBlock {
     readonly volumeSlug: string;
@@ -195,7 +220,7 @@ export interface LiterateBlockResult {
     readonly errorMessage?: string;
     readonly elapsedMs: number;
 }
-export type BookViolationCode = 'INVALID_SERIES_MANIFEST' | 'CYCLE_IN_VOLUME_DAG' | 'UPWARD_VOLUME_DEPENDENCY' | 'MISSING_REQUIRED_VOLUME' | 'MISSING_SOURCE_FILE' | 'MISSING_TOP_ANCHOR' | 'UNBALANCED_MATH_DELIMITER' | 'MALFORMED_MARKDOWN_TABLE' | 'BROKEN_INTERNAL_ANCHOR' | 'BROKEN_EVIDENCE_CLAIM' | 'ORPHAN_EVIDENCE_CLAIM' | 'MISSING_EVIDENCE_OWNER' | 'AXIOM_TAINTED_WITNESS' | 'MISSING_EVIDENCE_REVIEWER' | 'LITERATE_EN_BLOCK_FAILED' | 'LITERATE_EN_AXIOM_TAINTED' | 'LITERATE_EXPECTED_FAILURE_PASSED' | 'UPWARD_VOLUME_CITATION' | 'BROKEN_VOLUME_XREF' | 'BROKEN_HA_XREF' | 'BROKEN_KERODON_XREF' | 'BROKEN_STACKS_XREF' | 'BROKEN_CISINSKI_XREF' | 'BROKEN_MATHLIB_XREF' | 'BROKEN_SYMMETRY_XREF' | 'BROKEN_EGA_XREF' | 'BROKEN_SGA_XREF' | 'BROKEN_WEIL_XREF' | 'BROKEN_RH_XREF' | 'UNVERIFIED_HA_MAP_OWNER' | 'BROKEN_HA_MAP_SECTION' | 'UNVERIFIED_AG_MAP_OWNER' | 'BROKEN_AG_MAP_SECTION' | 'BROKEN_RH_SPINE_MAP' | 'AMBIGUOUS_RH_SPINE_STATUS' | 'MISSING_CERTIFIED_INSTANCE_SCOPE' | 'UNVERIFIED_RH_SPINE_OWNER' | 'UNDOCUMENTED_LITERATURE_BOUNDARY' | 'UNDOCUMENTED_BRIDGE_BOUNDARY' | 'ARTICLE_SHA256_DRIFT' | 'UNVERIFIED_INLINE_ENDASH_SYMBOL' | 'EPISTEMIC_CITATION_VIOLATION' | 'EXTERNAL_CDN_ASSET_FORBIDDEN';
+export type BookViolationCode = 'INVALID_SERIES_MANIFEST' | 'CYCLE_IN_VOLUME_DAG' | 'UPWARD_VOLUME_DEPENDENCY' | 'MISSING_REQUIRED_VOLUME' | 'MISSING_SOURCE_FILE' | 'MISSING_TOP_ANCHOR' | 'UNBALANCED_MATH_DELIMITER' | 'MALFORMED_MARKDOWN_TABLE' | 'BROKEN_INTERNAL_ANCHOR' | 'BROKEN_EVIDENCE_CLAIM' | 'ORPHAN_EVIDENCE_CLAIM' | 'MISSING_EVIDENCE_OWNER' | 'AXIOM_TAINTED_WITNESS' | 'MISSING_EVIDENCE_REVIEWER' | 'LITERATE_EN_BLOCK_FAILED' | 'LITERATE_EN_AXIOM_TAINTED' | 'LITERATE_EXPECTED_FAILURE_PASSED' | 'UPWARD_VOLUME_CITATION' | 'BROKEN_VOLUME_XREF' | 'BROKEN_HA_XREF' | 'BROKEN_KERODON_XREF' | 'BROKEN_STACKS_XREF' | 'BROKEN_CISINSKI_XREF' | 'BROKEN_MATHLIB_XREF' | 'BROKEN_SYMMETRY_XREF' | 'BROKEN_EGA_XREF' | 'BROKEN_SGA_XREF' | 'BROKEN_WEIL_XREF' | 'BROKEN_RH_XREF' | 'BROKEN_HCT_XREF' | 'BROKEN_EFF_XREF' | 'UNVERIFIED_HA_MAP_OWNER' | 'BROKEN_HA_MAP_SECTION' | 'UNVERIFIED_AG_MAP_OWNER' | 'BROKEN_AG_MAP_SECTION' | 'BROKEN_RH_SPINE_MAP' | 'BROKEN_HCT_CATALOG' | 'UNVERIFIED_HCT_OWNER' | 'AMBIGUOUS_RH_SPINE_STATUS' | 'MISSING_CERTIFIED_INSTANCE_SCOPE' | 'UNVERIFIED_RH_SPINE_OWNER' | 'UNDOCUMENTED_LITERATURE_BOUNDARY' | 'UNDOCUMENTED_BRIDGE_BOUNDARY' | 'ARTICLE_SHA256_DRIFT' | 'UNVERIFIED_INLINE_ENDASH_SYMBOL' | 'EPISTEMIC_CITATION_VIOLATION' | 'EXTERNAL_CDN_ASSET_FORBIDDEN';
 export interface BookViolation {
     readonly code: BookViolationCode;
     readonly volumeSlug?: string;
@@ -253,6 +278,11 @@ export interface BookCheckReport {
         readonly bridgeHypothesisBoundaryItems: number;
         readonly plannedItems: number;
     };
+    readonly hctCatalogStats?: {
+        readonly totalItems: number;
+        readonly provedZeroAxiomItems: number;
+        readonly plannedItems: number;
+    };
     readonly literateResults: readonly LiterateBlockResult[];
     readonly violations: readonly BookViolation[];
     readonly elapsedMs: number;
@@ -263,7 +293,7 @@ export interface BookBuildResult {
     readonly writtenFiles: readonly string[];
 }
 export interface BookQueryMatch {
-    readonly kind: 'section' | 'evidence' | 'ha-catalog' | 'ag-catalog' | 'rh-catalog' | 'literate-en';
+    readonly kind: 'section' | 'evidence' | 'ha-catalog' | 'ag-catalog' | 'rh-catalog' | 'hct-catalog' | 'literate-en';
     readonly volumeSlug?: string;
     readonly id: string;
     readonly title: string;

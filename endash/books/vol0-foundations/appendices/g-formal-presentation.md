@@ -13,7 +13,7 @@ lifting clauses, and worked micro-derivations, see the companion specification
 
 In `endash`, category theory is neither simulated inside a set-theoretic record
 encoding nor delegated to unverified rewrite-rule files. Instead, a **compact,
-zero-dependency TypeScript trusted computing base (`18,705 LOC` across 8 kernel
+zero-dependency TypeScript trusted computing base (`19,346 LOC` across 8 kernel
 modules)** implements a direct **`Q`-free Glued Normalization-by-Evaluation
 (NbE) kernel**:
 
@@ -22,14 +22,14 @@ modules)** implements a direct **`Q`-free Glued Normalization-by-Evaluation
 | `.en` surface syntax & literate books | human-readable `.en` modules, `calc`/`obtain`/`ext` tactics, literature tags, & Markdown monographs | Untrusted (desugars to Core) |
 | Bidirectional elaborator & typeclasses | implicit holes `_`, metavariable unification, `universe u v`, nominal `structure`/`class`/`instance`, & `.ensnap` caching | Untrusted (`declareDef` re-checks Core) |
 | `BigInt` CAS & spectral-sequence solvers | SNF (`P A Q = D`), Gröbner bases, syzygies, projective resolutions, Massey pages, & `Ext` algebra lifts | Untrusted (LCF witness reification) |
-| Explicit `endash` Core (`163` AST tags) | explicit bunched-context derivations with bitstream dualities `{ diff, tail }` and `Q`-free categorical primitives | Kernel input boundary |
-| Direct `Q`-free Glued-NbE Kernel | bidirectional Core checking (`7` judgments), Glued-NbE conversion, variance locking, & `printAxioms` auditing | **Yes (`18,705 LOC` TCB)** |
+| Explicit `endash` Core (`170` AST tags) | explicit bunched-context derivations with bitstream dualities `{ diff, tail }`, `Nat`-indexed `Trunc`, `WType`, and `Q`-free categorical primitives | Kernel input boundary |
+| Direct `Q`-free Glued-NbE Kernel | bidirectional Core checking (`7` judgments), Glued-NbE conversion, variance locking, & `printAxioms` auditing | **Yes (`19,346 LOC` TCB)** |
 
 ```text
 .en modules / literate ```en book blocks / TypeScript stdlib builders
   -> parser + desugarer + bidirectional elaborator + tactics + LCF CAS reifiers
   -> explicit endash Core terms (with zero-trust SHA-256 .ensnap caching)
-  -> 18,705 LOC trusted Q-free Glued-NbE kernel (declareDef / declareTheorem / printAxioms === [])
+  -> 19,346 LOC trusted Q-free Glued-NbE kernel (declareDef / declareTheorem / printAxioms === [])
 ```
 
 Every declaration across `endash`'s `22` built-in standard-library modules
@@ -179,7 +179,7 @@ retain full ω-functorial action (`CAT-SIGMA-PI`,
 ### Directed And Groupoidal HITs, Gray Laxity, And Homology
 
 - **`WalkingEnd` (`Cat.WalkingEnd`, `Cat.ListBridge`):** Base `⋆`, directed loop `ℓ : ⋆ → ⋆`, contextual eliminator, `Hom_W(⋆, ⋆) ≃ ℕ ≃ List(Unit)`, and `¬IsIso(ℓ)` (`WE-SIGNATURE`, `WE-CONTEXTUAL-ELIMINATOR`, `DHIT-DERIVED-ELIMINATORS`).
-- **Groupoidal HITs & Free Inversion (`HoTT.Circle`, `HoTT.Groupoidify`, `HoTT.Spectra`):** `Circle` (`π₁(𝕊¹) ≃ ℤ`), `Pushout(f, g)`, `Trunc0(X)`, `Groupoidify(WalkingEnd) ≃ Circle`, `Groupoidify(WalkingArrow) ≃ Unit`, covariant `Groupoidify.map`, and `Groupoidify ⊣ Path` (`CIRCLE-HIT-COMPUTATION`, `WALKING-INTERVAL-GROUPOIDIFICATION`, `GENERIC-GROUPOIDIFICATION-MAPPING`).
+- **Groupoidal HITs, Truncation Ladder, Well-Founded Trees, & Free Inversion (`Init.Prelude`, `HoTT.Circle`, `HoTT.Groupoidify`, `HoTT.Spectra`):** `Circle` (`π₁(𝕊¹) ≃ ℤ`), `Pushout(f, g)`, `Trunc0(X)`, `Nat`-indexed `(d − 1)`-truncation `Trunc(d, X)` (`PropTrunc = Trunc(0, X)`, `SetQuot`, `K(ℤ, 2)`), polynomial well-founded trees `WType(A, B)`, `Groupoidify(WalkingEnd) ≃ Circle`, `Groupoidify(WalkingArrow) ≃ Unit`, covariant `Groupoidify.map`, and `Groupoidify ⊣ Path` (`CIRCLE-HIT-COMPUTATION`, `WALKING-INTERVAL-GROUPOIDIFICATION`, `GENERIC-GROUPOIDIFICATION-MAPPING`, `TT-WTYPE-TREES`, `TT-NAT-TRUNC-LADDER`).
 - **Gray Laxity (`Cat.WalkingArrow`):** Non-identity walking-square whiskering interchanger in `GrayCat` (`FUNCTORD-WHOLE-LAXITY`, `GRAY-COMPUTATIONAL-PROFILE`, `GRAY-RIGHT-CLOSURE`).
 - **`AbelianCat` Homology & Certified CAS (`Cat.Homology`, `Algebra.CAS`):** Kernel/cokernel adjunctions, 6-Term Snake Lemma, direct LES, and LCF-certified `BigInt` SNF/Gröbner/syzygy witnesses (`NATIVE-KERNEL-COKERNEL-UNIVERSALITY`, `NATIVE-WHOLE-HOMOLOGY`, `NATIVE-CAS-DISPLAYED-EXACTNESS`).
 
@@ -189,6 +189,8 @@ retain full ω-functorial action (`CAT-SIGMA-PI`,
 <!-- evidence:CIRCLE-HIT-COMPUTATION -->
 <!-- evidence:WALKING-INTERVAL-GROUPOIDIFICATION -->
 <!-- evidence:GENERIC-GROUPOIDIFICATION-MAPPING -->
+<!-- evidence:TT-WTYPE-TREES -->
+<!-- evidence:TT-NAT-TRUNC-LADDER -->
 <!-- evidence:FUNCTORD-WHOLE-LAXITY -->
 <!-- evidence:GRAY-COMPUTATIONAL-PROFILE -->
 <!-- evidence:GRAY-RIGHT-CLOSURE -->
@@ -208,14 +210,14 @@ directly to explicit `endash` Core:
 
 - **Declarations & Polymorphism:** `import`, `namespace`, `universe u v`, `inductive`, `structure`, `class`, `instance`, `def`, `theorem`, custom `infixl`/`infixr`/`prefix`/`notation`, `@[simpl_nomatch]`/`@[irreducible]` unfolding controls, and cross-reference attributes `@[ha "..."]`, `@[kerodon "..."]`, `@[stacks "..."]`, `@[vol0 "..."]`.
 - **Proof Ergonomics & Tactics:** Term-mode and tactic-mode `calc` chains over `=` and `≃`, nested tuple destructuring `let ⟨a, b, c⟩ := ...` and `obtain ⟨w, hw⟩ := h`, `ext`/`funext`, `congr`, focused `·` subgoal blocks, `rw`, `simp`, `cbn`, `dsimp`, `unfold`, `decide`, and LCF CAS tactics (`cas_snf`, `cas_cech`, `cas_ext`, `cas_ext_mul`, `cas_spectral_seq`, `cas_smith`, `cas_gauss`).
-- **Incremental `.ensnap` Builder & `< 190 KiB` Browser Engine:** `endash pkg build` caches verified module deltas keyed by SHA-256 content and dependency hashes, while the zero-Node-builtin browser prover (`187.1 KiB` gzipped, `< 190 KiB` cap) separates the kernel/elaborator engine cleanly from the compressed stdlib pack so the offline playground remains instantaneous.
+- **Incremental `.ensnap` Builder & `< 215 KiB` Browser Engine:** `endash pkg build` caches verified module deltas keyed by SHA-256 content and dependency hashes, while the zero-Node-builtin browser prover (`< 215 KiB` gzipped cap) separates the kernel/elaborator engine cleanly from the compressed stdlib pack so the offline playground remains instantaneous.
 
 <!-- evidence:FORMAL-ELABORATION-BOUNDARY -->
 
 > **Formal status — checked (`.en` compiler & browser prover) with explicit
 > surface boundary.** Evidence `FORMAL-ELABORATION-BOUNDARY`. The `.en` parser,
 > desugarer, bidirectional elaborator, tactic engine, incremental `.ensnap`
-> package builder, CLI/MCP goal server, and `< 190 KiB` gz zero-CDN browser
+> package builder, CLI/MCP goal server, and `< 215 KiB` gz zero-CDN browser
 > prover are active and verified. Arbitrary prose notation outside `.en` and
 > automatic coherence synthesis from unstructured functions remain intentionally
 > outside the parser.
@@ -225,7 +227,7 @@ directly to explicit `endash` Core:
 ## G.6 Directed Higher-Inductive Signatures
 
 While `endash` provides native kernel/stdlib support for `WalkingEnd`,
-`WalkingArrow`, `JoinCat`, `Circle`, `Pushout`, `Trunc0`, `Groupoidify`, and
+`WalkingArrow`, `JoinCat`, `Circle`, `Pushout`, `Trunc0`, `Trunc`, `WType`, `Groupoidify`, and
 `Sheafify` (as well as arbitrary positive `Grpd`-valued `inductive` ADTs in
 `.en`), it does **not** yet expose a user-extensible general schema for
 arbitrary higher-dimensional directed cell complexes with automatic positivity
@@ -249,7 +251,7 @@ metatheorems for the entire calculus:
 
 | Metatheoretic property | Current status in `endash` |
 | --- | --- |
-| Core typing & `0`-axiom verification of active library | Checked (`printAxioms === []`) across `7,721` declarations (`18,705 LOC` TCB) |
+| Core typing & `0`-axiom verification of active library | Checked (`printAxioms === []`) across the entire verified library (`19,346 LOC` TCB) |
 | Soundness controls against known collapse modes (`NC-1`..`NC-26b`) | Checked by `114` automated regression suites |
 | Concrete `Nat` / `List Unit` monoid model of `WalkingEnd` | Checked (`WE-BNAT-MODEL`, `LEAN-LIST-SUBSUMPTION-BRIDGE`) |
 | Global termination / strong normalization of NbE on all well-typed inputs | Open research metatheorem (`research-boundary`) |

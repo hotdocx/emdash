@@ -1,0 +1,870 @@
+{
+  "version": 2,
+  "kernel": "endash-direct-nbe-v2.1",
+  "volumeId": "vol3-higher-computability",
+  "zeroAxiomsRequired": true,
+  "statuses": [
+    "checked",
+    "formal-consequence",
+    "mathematical-development",
+    "research-boundary"
+  ],
+  "claims": {
+    "HCT-SERIES-FOUNDATION": {
+      "status": "checked",
+      "statement": "Kernel v2.1.0 provides Nat-indexed HoTT (d - 1)-truncation (PropTrunc = Trunc 0, SetQuot) and Martin-Löf well-founded trees (WType) with 0 axioms, together with LCF-certified cas_pca, cas_trace, and cas_realizer proof synthesis.",
+      "owners": [
+        {
+          "module": "Init.Prelude",
+          "symbol": "PropTrunc.empty_elim"
+        },
+        {
+          "module": "Init.Prelude",
+          "symbol": "WType.rec"
+        },
+        {
+          "module": "Init.Prelude",
+          "symbol": "SetQuot.sound"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k2_vol3_pipeline_and_lcf_computability_cas.test.ts",
+          "symbol": "PropTrunc.empty_elim"
+        }
+      ]
+    },
+    "VOL3-CH1-KRAUS-ESCARDO-FIRST-HIT": {
+      "status": "checked",
+      "statement": "The Kraus–Escardó bounded first-hit selector muUpTo is constant across arbitrary firing witnesses of a semidecidable schedule P : Nat -> Bool, proving CanonicalHit P is an hProp and establishing CanonicalHit P ≃ Halts P with 0 axioms.",
+      "owners": [
+        {
+          "module": "Computability.Dominance",
+          "symbol": "Computability.muUpTo_const_on_hits"
+        },
+        {
+          "module": "Computability.Dominance",
+          "symbol": "Computability.extractCanonicalHit"
+        },
+        {
+          "module": "Computability.Dominance",
+          "symbol": "Computability.canonicalHit_equiv_halts"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
+          "symbol": "Computability.canonicalHit_equiv_halts"
+        }
+      ]
+    },
+    "VOL3-CH1-ROSOLINI-PARTIALITY-MONAD": {
+      "status": "checked",
+      "statement": "Homotopical dominances and the Rosolini partiality monad Part A := Sigma (P : SemidecProp), (Halts P -> A) support total return, divergence refutation (halts_never_elim), functorial mapping, and sequential Kleisli Part.bind over untruncated ∞-groupoids.",
+      "owners": [
+        {
+          "module": "Computability.Dominance",
+          "symbol": "Computability.Part.bind"
+        },
+        {
+          "module": "Computability.Dominance",
+          "symbol": "Computability.halts_never_elim"
+        },
+        {
+          "module": "Computability.Dominance",
+          "symbol": "Computability.PropositionalDominance"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
+          "symbol": "Computability.Part.bind"
+        }
+      ]
+    },
+    "VOL3-CH2-MEALY-STREAM-FUNCTORIALITY": {
+      "status": "checked",
+      "statement": "Oriented Mealy transducers compose sequentially and in parallel with exact functoriality, left/right identity laws, and 3-stage output-stream associativity over finite input streams.",
+      "owners": [
+        {
+          "module": "Computability.MealyTransducers",
+          "symbol": "Computability.seqComp_runStream_out"
+        },
+        {
+          "module": "Computability.MealyTransducers",
+          "symbol": "Computability.seqComp_id_left_out"
+        },
+        {
+          "module": "Computability.MealyTransducers",
+          "symbol": "Computability.seqComp_assoc_out"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
+          "symbol": "Computability.seqComp_assoc_out"
+        }
+      ]
+    },
+    "VOL3-CH2-WALKING-END-AND-CAS-PARITY": {
+      "status": "checked",
+      "statement": "Autonomous Mealy execution is governed by the irreversible directed clock WalkingEnd (IsIso loop -> Empty), stateless graph carriers recover FunctorLax families via fun^f, and running-parity stream traces are certified by cas_trace.",
+      "owners": [
+        {
+          "module": "Computability.MealyTransducers",
+          "symbol": "Computability.mealy_clock_irreversible"
+        },
+        {
+          "module": "Computability.MealyTransducers",
+          "symbol": "Computability.statelessClockLaxFamily"
+        },
+        {
+          "module": "Computability.MealyTransducers",
+          "symbol": "Computability.parityStream_cert"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
+          "symbol": "Computability.mealy_clock_irreversible"
+        }
+      ]
+    },
+    "VOL3-CH3-POLYCTRL-MOORE-COUPLING": {
+      "status": "checked",
+      "statement": "WType-encoded polynomial controllers PolyCtrl couple compositionally to stateful Moore memories via WType.rec with judgmental return and command-issue computation laws.",
+      "owners": [
+        {
+          "module": "Computability.ReadControlTape",
+          "symbol": "Computability.coupleCtrlMem"
+        },
+        {
+          "module": "Computability.ReadControlTape",
+          "symbol": "Computability.coupleCtrlMem_issue"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
+          "symbol": "Computability.coupleCtrlMem"
+        }
+      ]
+    },
+    "VOL3-CH3-ZIPPER-TAPE-AND-WINDING": {
+      "status": "checked",
+      "statement": "Bilateral zipper tapes satisfy judgmental shift roundtrips and bounded head-locality frame laws, signed displacements roundtrip through Circle loop winding, and 1-tape unary increment is certified via cas_trace.",
+      "owners": [
+        {
+          "module": "Computability.ReadControlTape",
+          "symbol": "Computability.moveLeft_moveRight_cons"
+        },
+        {
+          "module": "Computability.ReadControlTape",
+          "symbol": "Computability.tapeDisplacement_loop_roundtrip"
+        },
+        {
+          "module": "Computability.ReadControlTape",
+          "symbol": "Computability.unaryIncTape_cert"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
+          "symbol": "Computability.unaryIncTape_cert"
+        }
+      ]
+    },
+    "VOL3-CH4-GUARDED-LATER-FIXPOINT": {
+      "status": "checked",
+      "statement": "Stage-indexed temporal families carry the guarded shift modality Later with contractive fixed-point combinator guardedFix unfolding judgmentally at zero and successor clock ticks.",
+      "owners": [
+        {
+          "module": "Computability.FiniteReturnTrace",
+          "symbol": "Computability.Later"
+        },
+        {
+          "module": "Computability.FiniteReturnTrace",
+          "symbol": "Computability.guardedFix"
+        },
+        {
+          "module": "Computability.FiniteReturnTrace",
+          "symbol": "Computability.guardedFix_succ"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
+          "symbol": "Computability.guardedFix"
+        }
+      ]
+    },
+    "VOL3-CH4-FINITE-RETURN-TRACE": {
+      "status": "checked",
+      "statement": "Fuel-indexed first-return evaluation is monotone in fuel, determines unique halting values in untruncated ∞-groupoids, lifts into Part B, separates immediate exit from perpetual continuation (NC-28a), and supports JSV traceFeedback certified by cas_trace.",
+      "owners": [
+        {
+          "module": "Computability.FiniteReturnTrace",
+          "symbol": "Computability.stepUntilReturn_unique"
+        },
+        {
+          "module": "Computability.FiniteReturnTrace",
+          "symbol": "Computability.perpetualLoop_never_returns"
+        },
+        {
+          "module": "Computability.FiniteReturnTrace",
+          "symbol": "Computability.feedbackLoop_cert"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
+          "symbol": "Computability.perpetualLoop_never_returns"
+        }
+      ]
+    },
+    "VOL3-CH5-WTYPE-MODULUS-CONTINUITY": {
+      "status": "checked",
+      "statement": "Space-branching WType dialogue trees SearchTree evaluate lazily over ∞-groupoid oracles and satisfy the Brouwer–Escardó modulus-of-continuity agreement theorem on finite queried prefixes.",
+      "owners": [
+        {
+          "module": "Computability.CoherentSearch",
+          "symbol": "Computability.evalSearchTree"
+        },
+        {
+          "module": "Computability.CoherentSearch",
+          "symbol": "Computability.evalSearchTree_agree_on_queried"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
+          "symbol": "Computability.evalSearchTree_agree_on_queried"
+        }
+      ]
+    },
+    "VOL3-CH5-CIRCLE-C4-KZ2-OBSTRUCTIONS": {
+      "status": "checked",
+      "statement": "Coherent search exhibits genuine higher-groupoid obstructions: Circle is 0-connected at Trunc 1 yet refutes any global basepoint section (-> Empty), C4 -> C2 parity refutes homomorphic sections (-> Empty), and K(Z, 2) = Trunc 3 (Susp Circle) witnesses simply-connected 2-truncated search targets.",
+      "owners": [
+        {
+          "module": "Computability.CoherentSearch",
+          "symbol": "Computability.circle_trunc1_connected"
+        },
+        {
+          "module": "Computability.CoherentSearch",
+          "symbol": "Computability.circle_coherent_section_obstruction"
+        },
+        {
+          "module": "Computability.CoherentSearch",
+          "symbol": "Computability.c4_c2_hom_section_obstruction"
+        },
+        {
+          "module": "Computability.CoherentSearch",
+          "symbol": "Computability.kz2Space_is_2_truncated"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
+          "symbol": "Computability.circle_coherent_section_obstruction"
+        }
+      ]
+    },
+    "VOL3-CH6-CANTOR-PAIRING-EQUIV": {
+      "status": "checked",
+      "statement": "Anti-diagonal shell stepping constructs an explicit choice-free Cantor equivalence Prod Nat Nat ≃ Nat (pairNat, unpairNat, unpair_pair, pair_unpair) with 0 axioms.",
+      "owners": [
+        {
+          "module": "Computability.UniversalMachine",
+          "symbol": "Computability.cantorPairEquiv"
+        },
+        {
+          "module": "Computability.UniversalMachine",
+          "symbol": "Computability.unpair_pair"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k4_universal_smn_normal_form_and_halting.test.ts",
+          "symbol": "Computability.cantorPairEquiv"
+        }
+      ]
+    },
+    "VOL3-CH6-UNIVERSAL-EVALUATOR-AND-DESCENT": {
+      "status": "checked",
+      "statement": "WType program-and-data trees CodeVal support O(1) self-interpreting universal evaluation evalUniv with fuel monotonicity, deterministic output uniqueness, Rosolini Part lifting, Čech coding descent, and cas_trace certification.",
+      "owners": [
+        {
+          "module": "Computability.UniversalMachine",
+          "symbol": "Computability.evalUniv_codeEvalDyn"
+        },
+        {
+          "module": "Computability.UniversalMachine",
+          "symbol": "Computability.evalUniv_unique"
+        },
+        {
+          "module": "Computability.UniversalMachine",
+          "symbol": "Computability.cechCodingDescent"
+        },
+        {
+          "module": "Computability.UniversalMachine",
+          "symbol": "Computability.universalPlusTwo_cert"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k4_universal_smn_normal_form_and_halting.test.ts",
+          "symbol": "Computability.evalUniv_unique"
+        }
+      ]
+    },
+    "VOL3-CH7-SMN-AND-SELF-CODE": {
+      "status": "checked",
+      "statement": "Parametric s-1-1 specialization s11 commutes bidirectionally with universal evaluation and is internalized by a closed program codeS11 computing s11 e a inside evalUniv in 6 ticks judgmentally by rfl.",
+      "owners": [
+        {
+          "module": "Computability.HigherSmnNormalForm",
+          "symbol": "Computability.s11_forward"
+        },
+        {
+          "module": "Computability.HigherSmnNormalForm",
+          "symbol": "Computability.s11_backward"
+        },
+        {
+          "module": "Computability.HigherSmnNormalForm",
+          "symbol": "Computability.evalUniv_codeS11"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k4_universal_smn_normal_form_and_halting.test.ts",
+          "symbol": "Computability.evalUniv_codeS11"
+        }
+      ]
+    },
+    "VOL3-CH7-KLEENE-NORMAL-FORM-AND-PROFILE": {
+      "status": "checked",
+      "statement": "Kleene's decidable T1 computation predicate kleeneT and extractor kleeneU satisfy normal-form soundness and completeness, and iterSuccCode exhibits a pointwise terminating diagram with provably no uniform finite fuel bound (NC-28b).",
+      "owners": [
+        {
+          "module": "Computability.HigherSmnNormalForm",
+          "symbol": "Computability.kleeneT_complete"
+        },
+        {
+          "module": "Computability.HigherSmnNormalForm",
+          "symbol": "Computability.kleeneT_sound"
+        },
+        {
+          "module": "Computability.HigherSmnNormalForm",
+          "symbol": "Computability.diagram_no_uniform_fuel_bound"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k4_universal_smn_normal_form_and_halting.test.ts",
+          "symbol": "Computability.diagram_no_uniform_fuel_bound"
+        }
+      ]
+    },
+    "VOL3-CH8-HALTING-AND-RICE": {
+      "status": "checked",
+      "statement": "Purely intuitionistic Lawvere–Turing and s-1-1 self-specialization diagonals refute any total computable halting decider (TotalHaltingDeciderCode -> Empty) and any total computable decider for non-trivial extensional properties (Rice's theorem, 0 axioms, 0 LEM, 0 Markov).",
+      "owners": [
+        {
+          "module": "Computability.HigherHalting",
+          "symbol": "Computability.computable_halting_decider_obstruction"
+        },
+        {
+          "module": "Computability.HigherHalting",
+          "symbol": "Computability.rice_semantic_decider_obstruction"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k4_universal_smn_normal_form_and_halting.test.ts",
+          "symbol": "Computability.rice_semantic_decider_obstruction"
+        }
+      ]
+    },
+    "VOL3-CH8-TOTALITY-AND-COHALTING": {
+      "status": "checked",
+      "statement": "At countable observation shape L = Nat, Kleene diagonalization refutes any total computable enumeration of total Nat -> Nat programs, and Russell fixed-point negation refutes semidecidability of co-halting.",
+      "owners": [
+        {
+          "module": "Computability.HigherHalting",
+          "symbol": "Computability.totality_not_computably_enumerable"
+        },
+        {
+          "module": "Computability.HigherHalting",
+          "symbol": "Computability.coHalts_not_semidecidable_obstruction"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k4_universal_smn_normal_form_and_halting.test.ts",
+          "symbol": "Computability.totality_not_computably_enumerable"
+        }
+      ]
+    },
+    "VOL3-CH9-KLEENE-SRT-AND-QUINE": {
+      "status": "checked",
+      "statement": "Intensional WType syntax refutes syntactic fixed points v = codeConst v (NC-29a), whereas Kleene's Second Recursion Theorem constructs kleeneFixedPoint cF with bidirectional evaluation equivalence and an executable self-reproducing quineCode certified by cas_trace.",
+      "owners": [
+        {
+          "module": "Computability.SecondRecursion",
+          "symbol": "Computability.syntactic_const_no_fixpoint"
+        },
+        {
+          "module": "Computability.SecondRecursion",
+          "symbol": "Computability.kleene_srt_forward"
+        },
+        {
+          "module": "Computability.SecondRecursion",
+          "symbol": "Computability.quine_outputs_self"
+        },
+        {
+          "module": "Computability.SecondRecursion",
+          "symbol": "Computability.quine_trace_cert"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k5_second_recursion_equalizer_and_higher_pca.test.ts",
+          "symbol": "Computability.quine_outputs_self"
+        }
+      ]
+    },
+    "VOL3-CH9-SEMANTIC-EQUALIZER-UA": {
+      "status": "checked",
+      "statement": "Univalence promotes Kleene halting equivalence into pointwise identity paths kleene_semantic_equalizer_path inhabiting SemanticHaltsEqualizer and transporting witnesses via kleene_sol_transport.",
+      "owners": [
+        {
+          "module": "Computability.SecondRecursion",
+          "symbol": "Computability.kleene_semantic_equalizer_path"
+        },
+        {
+          "module": "Computability.SecondRecursion",
+          "symbol": "Computability.kleene_semantic_equalizer_witness"
+        },
+        {
+          "module": "Computability.SecondRecursion",
+          "symbol": "Computability.kleene_sol_transport"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k5_second_recursion_equalizer_and_higher_pca.test.ts",
+          "symbol": "Computability.kleene_semantic_equalizer_witness"
+        }
+      ]
+    },
+    "VOL3-CH10-UNTRUNCATED-HIGHER-PCA": {
+      "status": "checked",
+      "statement": "HigherPCA operates over arbitrary untruncated ∞-groupoids A : Grpd 0, proving the derived identity law (S K K) x ⇓ x and constructing a non-0-truncated Circle combinatory carrier FreeCombCarrier Circle (IsSetGrpd -> Empty).",
+      "owners": [
+        {
+          "module": "Computability.HigherPCA",
+          "symbol": "Computability.higherPCA_i_law"
+        },
+        {
+          "module": "Computability.HigherPCA",
+          "symbol": "Computability.circleFreeComb_not_isSet"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k5_second_recursion_equalizer_and_higher_pca.test.ts",
+          "symbol": "Computability.higherPCA_i_law"
+        }
+      ]
+    },
+    "VOL3-CH10-BRACKET-OPACITY-AND-BLUM-SWAN": {
+      "status": "checked",
+      "statement": "Schönfinkel–Turner bracket abstraction abstractVar and cas_pca certify SKI reductions, opaque_port_not_unbounded_pca refutes isomorphism with bounded-literal inner-port algebras (NC-29a), and cas_realizer certifies Blum–Swan stage padding.",
+      "owners": [
+        {
+          "module": "Computability.HigherPCA",
+          "symbol": "Computability.abstractVar"
+        },
+        {
+          "module": "Computability.HigherPCA",
+          "symbol": "Computability.skiCompose_pca_cert"
+        },
+        {
+          "module": "Computability.HigherPCA",
+          "symbol": "Computability.opaque_port_not_unbounded_pca"
+        },
+        {
+          "module": "Computability.HigherPCA",
+          "symbol": "Computability.blumSwanStage_realizer_cert"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k5_second_recursion_equalizer_and_higher_pca.test.ts",
+          "symbol": "Computability.opaque_port_not_unbounded_pca"
+        }
+      ]
+    },
+    "VOL3-CH11-HIGHER-ASSEMBLIES-AND-MODESTY": {
+      "status": "checked",
+      "statement": "Higher Typed Assemblies over CodeVal compose via tracked morphisms (asmId, asmComp), support finite products and codiscrete Nabla objects, and classify modest spaces (natAssembly_isModest).",
+      "owners": [
+        {
+          "module": "Realizability.HigherAssemblies",
+          "symbol": "Realizability.asmComp"
+        },
+        {
+          "module": "Realizability.HigherAssemblies",
+          "symbol": "Realizability.ProdAssembly"
+        },
+        {
+          "module": "Realizability.HigherAssemblies",
+          "symbol": "Realizability.natAssembly_isModest"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k6_higher_assemblies_turing_cats_and_effective_topos.test.ts",
+          "symbol": "Realizability.natAssembly_isModest"
+        }
+      ]
+    },
+    "VOL3-CH11-TRUNC-REFLECTION-AND-OBSTRUCTIONS": {
+      "status": "checked",
+      "statement": "Nat-uniform witness reflection truncWitnessAssembly truncates witness fibers at arbitrary height d : Nat, while Circle witnesses fail to factor through Trunc 1 Circle and C4 -> C2 parity separates pointwise from diagram coverage (NC-29b).",
+      "owners": [
+        {
+          "module": "Realizability.HigherAssemblies",
+          "symbol": "Realizability.truncWitnessAssembly"
+        },
+        {
+          "module": "Realizability.HigherAssemblies",
+          "symbol": "Realizability.circle_witness_not_set_factorable"
+        },
+        {
+          "module": "Realizability.HigherAssemblies",
+          "symbol": "Realizability.diagram_assembly_parity_obstruction"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k6_higher_assemblies_turing_cats_and_effective_topos.test.ts",
+          "symbol": "Realizability.circle_witness_not_set_factorable"
+        }
+      ]
+    },
+    "VOL3-CH12-TURING-FACTORIZATION": {
+      "status": "checked",
+      "statement": "Cockett–Hofstra Turing factorization codeVal_turing_factorization establishes PartEquiv between curried evaluation evalPart (s11 prog a) x and binary evaluation evalPart prog (pair a x).",
+      "owners": [
+        {
+          "module": "Realizability.DirectedTuringCats",
+          "symbol": "Realizability.codeVal_turing_factorization"
+        },
+        {
+          "module": "Realizability.DirectedTuringCats",
+          "symbol": "Realizability.s11_part_val_agree"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k6_higher_assemblies_turing_cats_and_effective_topos.test.ts",
+          "symbol": "Realizability.codeVal_turing_factorization"
+        }
+      ]
+    },
+    "VOL3-CH12-KAROUBI-AND-DIRECTED-ASSEMBLIES": {
+      "status": "checked",
+      "statement": "Computable split retracts lift to modest Karoubi assemblies (retractAssembly_isModest), and autonomous assembly morphisms carry directed WalkingEnd clock actions (runDirectedClockAssembly).",
+      "owners": [
+        {
+          "module": "Realizability.DirectedTuringCats",
+          "symbol": "Realizability.retractAssembly_isModest"
+        },
+        {
+          "module": "Realizability.DirectedTuringCats",
+          "symbol": "Realizability.runDirectedClockAssembly"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k6_higher_assemblies_turing_cats_and_effective_topos.test.ts",
+          "symbol": "Realizability.runDirectedClockAssembly"
+        }
+      ]
+    },
+    "VOL3-CH13-REALIZABILITY-TRIPOS": {
+      "status": "checked",
+      "statement": "Non-standard realizability predicates RealizPred X form a preordered Heyting prealgebra with tracked entailment (realizEntails_refl, realizEntails_trans), reindexing, and existential/universal quantifiers.",
+      "owners": [
+        {
+          "module": "Realizability.EffectiveTopos",
+          "symbol": "Realizability.realizEntails_refl"
+        },
+        {
+          "module": "Realizability.EffectiveTopos",
+          "symbol": "Realizability.realizEntails_trans"
+        },
+        {
+          "module": "Realizability.EffectiveTopos",
+          "symbol": "Realizability.realizAnd_proj_left"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k6_higher_assemblies_turing_cats_and_effective_topos.test.ts",
+          "symbol": "Realizability.realizEntails_trans"
+        }
+      ]
+    },
+    "VOL3-CH13-EFF-OBJECTS-AND-NOT-LEM": {
+      "status": "checked",
+      "statement": "Hyland's Effective Topos EffObject constructs SetQuot global quotient carriers (effQuotCarrier_isSet), NNO effNatObject, and refutes uniform internal Excluded Middle (eff_internal_lem_refuted : EffUniformLemRealizer -> Empty, NC-29b).",
+      "owners": [
+        {
+          "module": "Realizability.EffectiveTopos",
+          "symbol": "Realizability.effQuotCarrier_isSet"
+        },
+        {
+          "module": "Realizability.EffectiveTopos",
+          "symbol": "Realizability.effNatObject"
+        },
+        {
+          "module": "Realizability.EffectiveTopos",
+          "symbol": "Realizability.eff_internal_lem_refuted"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k6_higher_assemblies_turing_cats_and_effective_topos.test.ts",
+          "symbol": "Realizability.eff_internal_lem_refuted"
+        }
+      ]
+    },
+    "VOL3-CH14-DOUBLE-NEGATION-MODALITY": {
+      "status": "checked",
+      "statement": "The Lawvere–Tierney double-negation modality realizNotNot satisfies tracked unit realiz_dn_unit and tracked triple-negation collapse realiz_triple_neg.",
+      "owners": [
+        {
+          "module": "Realizability.InternalDominances",
+          "symbol": "Realizability.realiz_dn_unit"
+        },
+        {
+          "module": "Realizability.InternalDominances",
+          "symbol": "Realizability.realiz_triple_neg"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k6_higher_assemblies_turing_cats_and_effective_topos.test.ts",
+          "symbol": "Realizability.realiz_triple_neg"
+        }
+      ]
+    },
+    "VOL3-CH14-SYNTHETIC-POST-AND-PI02": {
+      "status": "checked",
+      "statement": "Synthetic Post's theorem extracts a constructive Boolean decider postDecider from complementary semidecidable schedules via extractCanonicalHit (0 axioms), alongside Pi02Schedule and C2WitnessSymmetry.",
+      "owners": [
+        {
+          "module": "Realizability.InternalDominances",
+          "symbol": "Realizability.synthetic_post_theorem"
+        },
+        {
+          "module": "Realizability.InternalDominances",
+          "symbol": "Realizability.pi02Holds_isProp"
+        },
+        {
+          "module": "Realizability.InternalDominances",
+          "symbol": "Realizability.boolFlip_no_fixpoint"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k6_higher_assemblies_turing_cats_and_effective_topos.test.ts",
+          "symbol": "Realizability.synthetic_post_theorem"
+        }
+      ]
+    },
+    "VOL3-CH15-NATIVE-BOOLEAN-OBSTRUCTION": {
+      "status": "checked",
+      "statement": "Ambient Boolean univalence uaBoolFlip is non-trivial (uaBoolFlip_ne_refl), common-name native loops preserve constant codes (commonName_loop_code_invariant), and no native single-realizer basepoint can uniformly track ambient transport on the modest 2-fibre BoolAssembly (native_boolean_univalence_obstruction, NC-30 Part i).",
+      "owners": [
+        {
+          "module": "Realizability.BooleanUnivalence",
+          "symbol": "Realizability.uaBoolFlip_ne_refl"
+        },
+        {
+          "module": "Realizability.BooleanUnivalence",
+          "symbol": "Realizability.commonName_loop_code_invariant"
+        },
+        {
+          "module": "Realizability.BooleanUnivalence",
+          "symbol": "Realizability.native_boolean_univalence_obstruction"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
+          "symbol": "Realizability.native_boolean_univalence_obstruction"
+        }
+      ]
+    },
+    "VOL3-CH15-TRACKED-XOR-AND-NO-LEX": {
+      "status": "checked",
+      "statement": "Quotient C2-tracked Boolean univalence uaXor restores 6-tick internal transport tracking via codeXorPair (trackedBoolTransport_correct), whereas lex collapse onto an untracked native basepoint is refuted (no_lex_univalent_functor_to_native_asm, NC-30 Part ii).",
+      "owners": [
+        {
+          "module": "Realizability.BooleanUnivalence",
+          "symbol": "Realizability.trackedBoolTransport_correct"
+        },
+        {
+          "module": "Realizability.BooleanUnivalence",
+          "symbol": "Realizability.no_lex_univalent_functor_to_native_asm"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
+          "symbol": "Realizability.trackedBoolTransport_correct"
+        }
+      ]
+    },
+    "VOL3-CH16-INTERNAL-CHURCH-THESIS": {
+      "status": "checked",
+      "statement": "Partitioned assemblies embed with 1-tick overlap projections (prodPartAssembly_fst_tracked), and Internal Church's Thesis (internal_church_thesis) proves every AsmMorphism NatAssembly NatAssembly is computed by a merely inhabited CodeVal program with 0 axioms.",
+      "owners": [
+        {
+          "module": "Realizability.ChurchThesisExtraction",
+          "symbol": "Realizability.prodPartAssembly_fst_tracked"
+        },
+        {
+          "module": "Realizability.ChurchThesisExtraction",
+          "symbol": "Realizability.internal_church_thesis"
+        },
+        {
+          "module": "Realizability.ChurchThesisExtraction",
+          "symbol": "Realizability.churchThesis_stage_realizer_cert"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
+          "symbol": "Realizability.internal_church_thesis"
+        }
+      ]
+    },
+    "VOL3-CH16-NO-EXTENSIONAL-SELECTOR": {
+      "status": "checked",
+      "statement": "Constructive anti-halting diagonalization refutes any tracked extensional index selector (no_extensional_index_selector, NC-30 Part iii, 0 axioms, 0 LEM, 0 Markov), while extractBoolLoopBit_uaXor extracts parity bits from tracked Boolean universe loops.",
+      "owners": [
+        {
+          "module": "Realizability.ChurchThesisExtraction",
+          "symbol": "Realizability.no_extensional_index_selector"
+        },
+        {
+          "module": "Realizability.ChurchThesisExtraction",
+          "symbol": "Realizability.extractBoolLoopBit_uaXor"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
+          "symbol": "Realizability.no_extensional_index_selector"
+        }
+      ]
+    },
+    "VOL3-CH17-KC2-TOWER-AND-PROBES": {
+      "status": "checked",
+      "statement": "Iterated Eilenberg–MacLane deloopings KC2Space r := Trunc (r + 1) (iterSuspBool r) satisfy uniform truncation (kc2Space_isTrunc), while discrete hSet probes collapse loops (discrete_probe_loop_trivial) and 1-groupoid Circle probes separate Circle.loop (circle_probe_separates_loop).",
+      "owners": [
+        {
+          "module": "Realizability.ClassifierObstruction",
+          "symbol": "Realizability.kc2Space_isTrunc"
+        },
+        {
+          "module": "Realizability.ClassifierObstruction",
+          "symbol": "Realizability.discrete_probe_loop_trivial"
+        },
+        {
+          "module": "Realizability.ClassifierObstruction",
+          "symbol": "Realizability.circle_probe_separates_loop"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
+          "symbol": "Realizability.kc2Space_isTrunc"
+        }
+      ]
+    },
+    "VOL3-CH17-NO-CLASSIFIER-THEOREMS": {
+      "status": "checked",
+      "statement": "Sheridan's Appendix A no-classifier obstruction holds constructively both localized at Grpd 0 under NoBoolPowersetInjection (classifier_obstruction_localized) and unconditionally with 0 axioms across Grpd 0 < Grpd 1 for full and IsProp witness families (classifier_obstruction_unconditional, prop_classifier_obstruction_unconditional, NC-30 Part iv).",
+      "owners": [
+        {
+          "module": "Realizability.ClassifierObstruction",
+          "symbol": "Realizability.classifier_obstruction_localized"
+        },
+        {
+          "module": "Realizability.ClassifierObstruction",
+          "symbol": "Realizability.classifier_obstruction_unconditional"
+        },
+        {
+          "module": "Realizability.ClassifierObstruction",
+          "symbol": "Realizability.prop_classifier_obstruction_unconditional"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
+          "symbol": "Realizability.classifier_obstruction_unconditional"
+        }
+      ]
+    },
+    "VOL3-CH18-EFFECTIVE-CAUCHY-ZERO-OBSTRUCTION": {
+      "status": "checked",
+      "statement": "Halting-jump dyadic sequences dyadicJumpNum satisfy unconditional Cauchy step bounds (dyadicJump_cauchy_step) and Markov-free zero characterization (dyadicJump_zero_iff_no_halt), refuting computable real zero-testing (effective_real_zero_test_obstruction, NC-30 Part v).",
+      "owners": [
+        {
+          "module": "Realizability.EffectiveAnalysisAlgebra",
+          "symbol": "Realizability.dyadicJump_cauchy_step"
+        },
+        {
+          "module": "Realizability.EffectiveAnalysisAlgebra",
+          "symbol": "Realizability.dyadicJump_zero_iff_no_halt"
+        },
+        {
+          "module": "Realizability.EffectiveAnalysisAlgebra",
+          "symbol": "Realizability.effective_real_zero_test_obstruction"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
+          "symbol": "Realizability.effective_real_zero_test_obstruction"
+        }
+      ]
+    },
+    "VOL3-CH18-TRACKED-HOMOLOGY-BRIDGE": {
+      "status": "checked",
+      "statement": "Cross-volume integration with Algebra.CAS certifies integer chain boundary Smith Normal Form (trackedChainBoundary_snf_cert via cas_snf) and torsion cycle lifts (trackedTorsionCycle_lift_cert via cas_homology) with 0 axioms.",
+      "owners": [
+        {
+          "module": "Realizability.EffectiveAnalysisAlgebra",
+          "symbol": "Realizability.trackedChainBoundary_snf_cert"
+        },
+        {
+          "module": "Realizability.EffectiveAnalysisAlgebra",
+          "symbol": "Realizability.trackedTorsionCycle_lift_cert"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
+          "symbol": "Realizability.trackedChainBoundary_snf_cert"
+        }
+      ]
+    }
+  }
+}

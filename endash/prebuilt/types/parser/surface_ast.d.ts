@@ -382,7 +382,7 @@ export type SurfaceAttr = {
     readonly span: SourceSpan;
 } | {
     readonly kind: 'xref';
-    readonly namespace: 'tag' | 'book' | 'ha' | 'ega' | 'sga' | 'weil' | 'rh' | 'kerodon' | 'stacks' | 'cisinski' | 'mathlib' | 'symmetry' | 'vol0' | 'vol1' | 'vol2';
+    readonly namespace: 'tag' | 'book' | 'ha' | 'ega' | 'sga' | 'weil' | 'rh' | 'kerodon' | 'stacks' | 'cisinski' | 'mathlib' | 'symmetry' | 'hct' | 'eff' | 'vol0' | 'vol1' | 'vol2' | 'vol3';
     readonly code: string;
     readonly title?: string;
     readonly span: SourceSpan;

@@ -1,0 +1,265 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 11
+  Module: `Realizability.HigherAssemblies`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. Univalent Higher Typed Assemblies `Assembly` over `CodeVal` whose witness families
+       `Realizes : CodeVal -> Carrier -> Type` may inhabit arbitrary untruncated `∞`-groupoids
+       (such as `Circle`!), with `PropTrunc` realizer inhabitation (`@[hct "11.2"]`,
+       `@[eff "EffectiveTopos.Assemblies.Basic"]`);
+    2. Tracked assembly morphisms `AsmMorphism` (`asmId` tracked by `codeId`, `asmComp`
+       tracked by `codeComp`), terminal, product, coproduct, `NatAssembly`, codiscrete
+       `NablaAssembly`, and modest assemblies `IsModestAssembly`;
+    3. `Nat`-uniform witness truncation reflection `truncWitnessAssembly (d : Nat)` via
+       kernel `Trunc d` (`@[hct "11.1"]`);
+    4. `NC-29b` Part 1 (`@[hct "11.2"]`): pointwise assembly coverage on `C₄ -> C₂` does
+       NOT imply homomorphic diagram coverage (`diagram_assembly_parity_obstruction : ... -> Empty`),
+       and `NC-29b` Part 3: `Circle`-valued witness tracking does NOT factor through
+       0-truncated `Trunc 1 Circle` witnesses (`circle_witness_not_set_factorable : ... -> Empty`).
+-/
+
+import Init.Data.List
+import Computability.HigherPCA
+
+namespace Realizability
+
+open Computability
+
+-- ============================================================================
+-- 1. Higher Typed Assemblies & Tracked Morphisms (`@[hct "11.2"]`)
+-- ============================================================================
+
+/-- A Higher Assembly `(X, R, inh)` equips a carrier `X : Type` (`Grpd 0`) with an
+    untruncated witness family `R : CodeVal -> X -> Type` such that every `x : X`
+    merely possesses a realizer (`PropTrunc (Σ r, R r x)`). -/
+@[hct "11.2" "Higher Typed Assembly", eff "EffectiveTopos.Assemblies.Basic", vol3 "chapter-11"]
+def Assembly : Type 1 :=
+  Sigma (Carrier : Type),
+    Sigma (Realizes : CodeVal -> Carrier -> Type),
+      forall (x : Carrier), PropTrunc (Sigma (r : CodeVal), Realizes r x)
+
+def asmCarrier (X : Assembly) : Type := X.fst
+def asmRealizes (X : Assembly) : CodeVal -> asmCarrier X -> Type := X.snd.fst
+def asmInhabited (X : Assembly) :
+    forall (x : asmCarrier X), PropTrunc (Sigma (r : CodeVal), asmRealizes X r x) :=
+  X.snd.snd
+
+/-- Concrete tracking witness for `f : asmCarrier X -> asmCarrier Y` by program `tracker : CodeVal`. -/
+def TracksMap (X Y : Assembly) (f : asmCarrier X -> asmCarrier Y) (tracker : CodeVal) : Type :=
+  forall (x : asmCarrier X) (r : CodeVal),
+    asmRealizes X r x ->
+    Sigma (k : Nat),
+      Sigma (out : CodeVal),
+        Prod (evalUniv k tracker r = Option.some out) (asmRealizes Y out (f x))
+
+/-- Morphism of Higher Assemblies: an underlying map `X -> Y` together with a
+    propositionally truncated uniform tracker (`0` axioms). -/
+@[hct "11.2" "Tracked Morphism of Higher Assemblies", eff "EffectiveTopos.Assemblies.Basic", vol3 "chapter-11"]
+def AsmMorphism (X Y : Assembly) : Type :=
+  Sigma (f : asmCarrier X -> asmCarrier Y),
+    PropTrunc (Sigma (tracker : CodeVal), TracksMap X Y f tracker)
+
+/-- Identity morphism on `X : Assembly`, tracked by `codeId` in 1 clock tick! -/
+@[hct "11.2" "Identity Assembly Morphism", vol3 "chapter-11"]
+def asmId (X : Assembly) : AsmMorphism X X :=
+  (fun (x : asmCarrier X) => x,
+   PropTrunc.mk
+     ((codeId,
+       fun (x : asmCarrier X) (r : CodeVal) (hr : asmRealizes X r x) =>
+         ((1, (r, (rfl, hr))) :
+           Sigma (k : Nat), Sigma (out : CodeVal), Prod (evalUniv k codeId r = Option.some out) (asmRealizes X out x))) :
+       Sigma (t : CodeVal), TracksMap X X (fun (x : asmCarrier X) => x) t))
+
+theorem tracksMap_comp
+    (X Y Z : Assembly)
+    (f : asmCarrier X -> asmCarrier Y)
+    (g : asmCarrier Y -> asmCarrier Z)
+    (tF tG : CodeVal)
+    (hF : TracksMap X Y f tF)
+    (hG : TracksMap Y Z g tG) :
+    TracksMap X Z (fun x => g (f x)) (codeComp tG tF) :=
+  fun (x : asmCarrier X) (r : CodeVal) (hr : asmRealizes X r x) =>
+    let stepF := hF x r hr
+    let k1 := stepF.fst
+    let mid := stepF.snd.fst
+    let evF := stepF.snd.snd.fst
+    let hMid := stepF.snd.snd.snd
+    let stepG := hG (f x) mid hMid
+    let k2 := stepG.fst
+    let out := stepG.snd.fst
+    let evG := stepG.snd.snd.fst
+    let hOut := stepG.snd.snd.snd
+    let M := Nat.add k1 k2
+    let evFLift : evalUniv M tF r = Option.some mid :=
+      evalUniv_mono k1 k2 tF r mid evF
+    let evGLift : evalUniv M tG mid = Option.some out :=
+      calc
+        evalUniv M tG mid
+          = evalUniv (Nat.add k2 k1) tG mid :=
+            congrArg (fun n => evalUniv n tG mid) (Nat.add_comm k1 k2)
+        _ = Option.some out :=
+            evalUniv_mono k2 k1 tG mid out evG
+    let evComp : evalUniv (Nat.succ M) (codeComp tG tF) r = Option.some out :=
+      calc
+        optBindCode (evalUniv M tG) (evalUniv M tF r)
+          = optBindCode (evalUniv M tG) (Option.some mid) :=
+            congrArg (optBindCode (evalUniv M tG)) evFLift
+        _ = Option.some out := evGLift
+    ((Nat.succ M, (out, (evComp, hOut))) :
+      Sigma (k : Nat), Sigma (o : CodeVal), Prod (evalUniv k (codeComp tG tF) r = Option.some o) (asmRealizes Z o (g (f x))))
+
+/-- Composition of Higher Assembly morphisms (`PropTrunc.bind` + `codeComp`). -/
+@[hct "11.2" "Composition of Higher Assembly Morphisms", vol3 "chapter-11"]
+def asmComp {X Y Z : Assembly} (m1 : AsmMorphism X Y) (m2 : AsmMorphism Y Z) : AsmMorphism X Z :=
+  (fun (x : asmCarrier X) => m2.fst (m1.fst x),
+   PropTrunc.bind
+     m1.snd
+     (fun (w1 : Sigma (tF : CodeVal), TracksMap X Y m1.fst tF) =>
+       PropTrunc.map
+         (fun (w2 : Sigma (tG : CodeVal), TracksMap Y Z m2.fst tG) =>
+           ((codeComp w2.fst w1.fst,
+             tracksMap_comp X Y Z m1.fst m2.fst w1.fst w2.fst w1.snd w2.snd) :
+             Sigma (t : CodeVal), TracksMap X Z (fun x => m2.fst (m1.fst x)) t))
+         m2.snd))
+
+-- ============================================================================
+-- 2. Standard Assemblies: `Unit`, `Prod`, `Nat`, Codiscrete `Nabla`, & Modesty
+-- ============================================================================
+
+def UnitAssembly : Assembly :=
+  (Unit,
+   (fun (_ : CodeVal) (_ : Unit) => Unit,
+    fun (_ : Unit) => PropTrunc.mk ((CodeVal.atom 0, tt) : Sigma (r : CodeVal), Unit)))
+
+def ProdAssembly (X Y : Assembly) : Assembly :=
+  (Prod (asmCarrier X) (asmCarrier Y),
+   (fun (r : CodeVal) (xy : Prod (asmCarrier X) (asmCarrier Y)) =>
+      Prod (asmRealizes X (CodeVal.fst r) xy.fst) (asmRealizes Y (CodeVal.snd r) xy.snd),
+    fun (xy : Prod (asmCarrier X) (asmCarrier Y)) =>
+      PropTrunc.bind
+        (asmInhabited X xy.fst)
+        (fun (wx : Sigma (rx : CodeVal), asmRealizes X rx xy.fst) =>
+          PropTrunc.map
+            (fun (wy : Sigma (ry : CodeVal), asmRealizes Y ry xy.snd) =>
+              ((CodeVal.pair wx.fst wy.fst, (wx.snd, wy.snd)) :
+                Sigma (r : CodeVal),
+                  Prod (asmRealizes X (CodeVal.fst r) xy.fst) (asmRealizes Y (CodeVal.snd r) xy.snd)))
+            (asmInhabited Y xy.snd))))
+
+/-- Natural number assembly `N`: `n : Nat` is realized iff `r = CodeVal.atom n`. -/
+@[hct "11.2" "Natural Number Assembly", eff "EffectiveTopos.Assemblies.Basic", vol3 "chapter-11"]
+def NatAssembly : Assembly :=
+  (Nat,
+   (fun (r : CodeVal) (n : Nat) => r = CodeVal.atom n,
+    fun (n : Nat) => PropTrunc.mk ((CodeVal.atom n, rfl) : Sigma (r : CodeVal), r = CodeVal.atom n)))
+
+/-- Codiscrete / constant-realizer functor `∇ : Grpd 0 -> Assembly`: every point is
+    trivially realized by `CodeVal.atom 0`, so EVERY map `A -> B` lifts to `∇ A -> ∇ B`! -/
+@[hct "11.2" "Codiscrete Nabla Assembly", eff "EffectiveTopos.Assemblies.Basic", vol3 "chapter-11"]
+def NablaAssembly (A : Type) : Assembly :=
+  (A,
+   (fun (_ : CodeVal) (_ : A) => Unit,
+    fun (_ : A) => PropTrunc.mk ((CodeVal.atom 0, tt) : Sigma (r : CodeVal), Unit)))
+
+def nablaMap {A B : Type} (f : A -> B) : AsmMorphism (NablaAssembly A) (NablaAssembly B) :=
+  (f,
+   PropTrunc.mk
+     ((codeConst (CodeVal.atom 0),
+       fun (_a : A) (_r : CodeVal) (_ : Unit) =>
+         ((1, (CodeVal.atom 0, (rfl, tt))) :
+           Sigma (k : Nat),
+             Sigma (out : CodeVal),
+               Prod (evalUniv k (codeConst (CodeVal.atom 0)) _r = Option.some out) Unit)) :
+       Sigma (t : CodeVal), TracksMap (NablaAssembly A) (NablaAssembly B) f t))
+
+/-- Modesty predicate: disjoint realizers determine equal underlying points (`PER` objects!). -/
+def IsModestAssembly (X : Assembly) : Type :=
+  forall (r : CodeVal) (x1 x2 : asmCarrier X),
+    asmRealizes X r x1 -> asmRealizes X r x2 -> x1 = x2
+
+theorem natAssembly_isModest : IsModestAssembly NatAssembly :=
+  fun (r : CodeVal) (n1 n2 : Nat) (h1 : r = CodeVal.atom n1) (h2 : r = CodeVal.atom n2) =>
+    calc
+      n1 = CodeVal.toNat (CodeVal.atom n1) := rfl
+      _ = CodeVal.toNat r := congrArg CodeVal.toNat (Eq.symm h1)
+      _ = CodeVal.toNat (CodeVal.atom n2) := congrArg CodeVal.toNat h2
+      _ = n2 := rfl
+
+-- ============================================================================
+-- 3. `Nat`-Uniform Witness Truncation Reflection (`@[hct "11.1"]`, `Trunc d`)
+-- ============================================================================
+
+/-- `Nat`-uniform witness reflection `𝒟_{≤ d-1}` (`@[hct "11.1"]`): truncates every witness
+    fiber `R r x` uniformly at homotopy level `d : Nat` via `v2.1.0` kernel `Trunc d`! -/
+@[hct "11.1" "Nat-Uniform Witness Truncation Reflection", vol3 "chapter-11"]
+def truncWitnessAssembly (d : Nat) (X : Assembly) : Assembly :=
+  (asmCarrier X,
+   (fun (r : CodeVal) (x : asmCarrier X) => Trunc d (asmRealizes X r x),
+    fun (x : asmCarrier X) =>
+      PropTrunc.map
+        (fun (w : Sigma (r : CodeVal), asmRealizes X r x) =>
+          ((w.fst, Trunc.in d (asmRealizes X w.fst x) w.snd) :
+            Sigma (r : CodeVal), Trunc d (asmRealizes X r x)))
+        (asmInhabited X x)))
+
+def truncWitnessUnit (d : Nat) (X : Assembly) : AsmMorphism X (truncWitnessAssembly d X) :=
+  (fun (x : asmCarrier X) => x,
+   PropTrunc.mk
+     ((codeId,
+       fun (x : asmCarrier X) (r : CodeVal) (hr : asmRealizes X r x) =>
+         ((1, (r, (rfl, Trunc.in d (asmRealizes X r x) hr))) :
+           Sigma (k : Nat),
+             Sigma (out : CodeVal),
+               Prod (evalUniv k codeId r = Option.some out) (Trunc d (asmRealizes X out x)))) :
+       Sigma (t : CodeVal), TracksMap X (truncWitnessAssembly d X) (fun x => x) t))
+
+-- ============================================================================
+-- 4. `NC-29b` Parts 1 & 3: Diagram Coverage & `Circle`-Witness Obstructions
+-- ============================================================================
+
+/-- `Circle`-witness assembly over `Unit`: every realizer carries an untruncated `Circle` point! -/
+def CircleWitnessAssembly : Assembly :=
+  (Unit,
+   (fun (_ : CodeVal) (_ : Unit) => Circle,
+    fun (_ : Unit) => PropTrunc.mk ((CodeVal.atom 0, Circle.base) : Sigma (r : CodeVal), Circle)))
+
+/-- **`NC-29b` (Part 3 — `Circle` Witness Identity Fails to Factor Through `Trunc 1` Set Witnesses)**:
+    no witness map `Trunc 1 Circle -> Circle` can retract `Trunc.in 1 Circle`, proving that
+    `truncWitnessAssembly 1` strictly loses higher-groupoid realizer winding data (`-> Empty`)! -/
+@[hct "11.1" "Non-Factorization of Circle Witnesses Through 0-Truncation", vol3 "chapter-11"]
+theorem circle_witness_not_set_factorable
+    (fac : Sigma (f : Trunc 1 Circle -> Circle), forall (z : Circle), f (Trunc.in 1 Circle z) = z) :
+    Empty :=
+  circle_coherent_section_obstruction
+    ((fun (_ : Circle) => tt,
+      fun (z : Circle) =>
+        calc
+          Circle.base
+            = fac.fst (Trunc.in 1 Circle Circle.base) := Eq.symm (fac.snd Circle.base)
+          _ = fac.fst (Trunc.in 1 Circle z) :=
+              congrArg fac.fst (Eq.symm (circle_trunc1_connected z))
+          _ = z := fac.snd z) :
+      CoherentSection (fun (_ : Unit) => Circle.base))
+
+/-- **`NC-29b` (Part 1 — Pointwise Tracked Coverage Does Not Imply `C₄ -> C₂` Diagram Coverage, `@[hct "11.2"]`)**:
+    the parity map `parityMod2 : Fin4 -> Bool` admits a tracked pointwise section on `NablaAssembly`,
+    yet refutes every homomorphic diagram section (`-> Empty`)! -/
+@[hct "11.2" "Diagram Assembly Parity Coverage Obstruction", vol3 "chapter-11"]
+theorem diagram_assembly_parity_obstruction :
+    Prod
+      (Sigma (m : AsmMorphism (NablaAssembly Bool) (NablaAssembly Fin4)),
+        forall (b : Bool), parityMod2 (m.fst b) = b)
+      ((Sigma (s : Bool -> Fin4),
+          Prod
+            (forall (a b : Bool), s (xorBool a b) = addFin4 (s a) (s b))
+            (forall (b : Bool), parityMod2 (s b) = b)) -> Empty) :=
+  (((nablaMap paritySetSection, paritySetSection_splits) :
+      Sigma (m : AsmMorphism (NablaAssembly Bool) (NablaAssembly Fin4)),
+        forall (b : Bool), parityMod2 (m.fst b) = b),
+   fun (d : Sigma (s : Bool -> Fin4),
+              Prod
+                (forall (a b : Bool), s (xorBool a b) = addFin4 (s a) (s b))
+                (forall (b : Bool), parityMod2 (s b) = b)) =>
+     c4_c2_hom_section_obstruction d.fst d.snd.fst d.snd.snd)
+
+end Realizability

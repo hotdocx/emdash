@@ -858,7 +858,7 @@ function renderMarkdownArticleToHtml(mdSource, options) {
 }
 
 upgradeHtmlFileWithKatex(path.join(booksOutDir, 'index.html'), './fonts');
-for (const slug of ['vol0', 'vol1', 'vol2']) {
+for (const slug of ['vol0', 'vol1', 'vol2', 'vol3']) {
   const p = path.join(booksOutDir, slug, 'index.html');
   if (fs.existsSync(p)) {
     upgradeHtmlFileWithKatex(p, '../fonts');
@@ -901,6 +901,7 @@ for (const rel of [
   'vol0/index.html',
   'vol1/index.html',
   'vol2/index.html',
+  'vol3/index.html',
   'overview/index.html',
   'paper/index.html',
 ]) {
@@ -1147,6 +1148,25 @@ const PDF_TARGETS = [
       'Grothendieck-Riemann-Roch',
       'Deligne Weil bound',
       'Dirichlet GRH',
+      'endash',
+    ],
+  },
+  {
+    id: 'vol3-higher-computability',
+    urlPath: '/vol3/index.html',
+    filename: 'endash-vol3-higher-computability.pdf',
+    hasCoverPage: true,
+    title: 'Functorial Type Theory, Volume III: Synthetic & Higher Computability Theory',
+    runningHeader:
+      'Functorial Type Theory, Volume III: Synthetic & Higher Computability Theory (1.0.0-endash)',
+    subject:
+      'Volume III · endash direct-kernel Higher Computability & Realizability edition; version 1.0.0-endash; status 0-axiom checked',
+    keywords: [
+      'higher computability',
+      'realizability',
+      'effective topos',
+      'Turing categories',
+      'higher PCAs',
       'endash',
     ],
   },

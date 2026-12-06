@@ -14,6 +14,15 @@ import { VCat, VFun, VGrpd, Value } from './value';
 export declare function isEquivMapSemanticType(A: VGrpd, B: VGrpd, f: Value): VGrpd;
 /** `TypeEquiv(A, B)` := `Sigma (f : A -> B), IsEquivMap(A, B, f)` */
 export declare function typeEquivSemanticType(A: VGrpd, B: VGrpd): VGrpd;
+/**
+ * `IsTruncFromProp(deg, A)` (`deg : Nat` indexing HoTT `(deg - 1)`-truncation):
+ *   - `deg = 0` (`-1`-truncation): `IsProp(A) := Pi (x y : A), x =_A y`
+ *   - `deg = d + 1` (`d`-truncation): `Pi (x y : A), IsTruncFromProp(d, x =_A y)`
+ * Computed via `n-nat-elim` over `Grpd(u) -> Grpd(u)` so closed `deg = 0, 1, 2` reduce
+ * definitionally to `IsProp`, `IsSetGrpd`, and `IsGroupoidGrpd`, while neutral `deg : Nat`
+ * matches `Init.Prelude.IsTruncFromProp` definitionally by `refl`!
+ */
+export declare function isTruncFromPropSemanticType(rawDeg: Value, A: VGrpd): VGrpd;
 /** `IsSetGrpd(A)` := `Pi (x y : A) (p q : x =_A y), p =_{x=y} q` */
 export declare function isSetGrpdSemanticType(A: VGrpd): VGrpd;
 /** `IsGroupoidGrpd(A)` := `Pi (x y : A), IsSetGrpd(x =_A y)` (HoTT 1-type truncation) */

@@ -1,0 +1,231 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 2
+  Module: `Computability.MealyTransducers`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. Oriented Mealy transducers `Mealy S I O`, identity & sequential/parallel composition,
+       and causal stream execution `runStream : Mealy S I O -> S -> List I -> Prod S (List O)`;
+    2. Functorial output-stream unit and associativity theorems (`seqComp_id_left_out`,
+       `seqComp_id_right_out`, `seqComp_assoc_out`);
+    3. Directed `WalkingEnd` unary clock action vs. irreversibility (`WalkingEnd.loop` not `IsIso`,
+       `NC-28a` Part 1) and Stateless Graph-Carrier Recovery of lax `WalkingEnd` families
+       (`FunctorLax WalkingEnd (CatLax 0)`, `@[hct "1.6"]`, `@[hct "1.8"]`);
+    4. LCF-certified running-parity Mealy transducer trace (`parityStream_cert`, `by cas_trace`).
+-/
+
+import Init.Data.List
+import HoTT.Circle
+import Computability.Dominance
+
+namespace Computability
+
+-- ============================================================================
+-- 1. Oriented Mealy Transducers & Causal Stream Execution (`@[hct "2.1"]`)
+-- ============================================================================
+
+/-- An oriented Mealy transducer with state space `S`, input alphabet `I`, and output alphabet `O`. -/
+@[hct "2.1" "Oriented Mealy Transducer", vol3 "chapter-2"]
+structure Mealy (S I O : Type) where
+  step : S -> I -> Prod S O
+
+/-- Stateless identity transducer on `A` with `Unit` carrier. -/
+def Mealy.idTrans (A : Type) : Mealy Unit A A :=
+  Mealy.mk (fun (_ : Unit) (a : A) => (tt, a))
+
+/-- Stateless pure-function transducer lifting `f : A -> B`. -/
+def Mealy.ofFn {A B : Type} (f : A -> B) : Mealy Unit A B :=
+  Mealy.mk (fun (_ : Unit) (a : A) => (tt, f a))
+
+/-- Sequential transducer composition `M1 >>> M2` over product state `Prod S1 S2`. -/
+@[hct "2.1" "Sequential Mealy Composition", vol3 "chapter-2"]
+def Mealy.seqComp {S1 S2 A B C : Type} (M1 : Mealy S1 A B) (M2 : Mealy S2 B C) :
+    Mealy (Prod S1 S2) A C :=
+  Mealy.mk (fun (st : Prod S1 S2) (a : A) =>
+    let r1 := M1.step st.fst a
+    let r2 := M2.step st.snd r1.snd
+    ((r1.fst, r2.fst), r2.snd))
+
+/-- Parallel tensor product `M1 ⊗ M2` of independent transducers. -/
+def Mealy.parComp {S1 S2 I1 O1 I2 O2 : Type}
+    (M1 : Mealy S1 I1 O1)
+    (M2 : Mealy S2 I2 O2) :
+    Mealy (Prod S1 S2) (Prod I1 I2) (Prod O1 O2) :=
+  Mealy.mk (fun (st : Prod S1 S2) (inp : Prod I1 I2) =>
+    let r1 := M1.step st.fst inp.fst
+    let r2 := M2.step st.snd inp.snd
+    ((r1.fst, r2.fst), (r1.snd, r2.snd)))
+
+/-- Causal execution of `M : Mealy S I O` across a finite input stream `List I`. -/
+@[hct "2.1" "Causal Stream Runner", vol3 "chapter-2"]
+def runStream {S I O : Type} (M : Mealy S I O) (xs : List I) : S -> Prod S (List O) :=
+  match xs with
+  | [] => fun (s : S) => (s, [])
+  | x :: tl =>
+    fun (s : S) =>
+      let r1 := M.step s x
+      let rest := (runStream M tl) r1.fst
+      (rest.fst, r1.snd :: rest.snd)
+
+theorem runStream_nil {S I O : Type} (M : Mealy S I O) (s : S) :
+    runStream M ([] : List I) s = (s, ([] : List O)) :=
+  rfl
+
+theorem runStream_cons {S I O : Type} (M : Mealy S I O) (s : S) (x : I) (xs : List I) :
+    runStream M (x :: xs) s =
+      ((runStream M xs (M.step s x).fst).fst,
+       (M.step s x).snd :: (runStream M xs (M.step s x).fst).snd) :=
+  rfl
+
+-- ============================================================================
+-- 2. Functorial Stream Composition Laws (`0` Axioms)
+-- ============================================================================
+
+/-- Sequential execution of `M1 >>> M2` produces the exact composition of output streams! -/
+@[hct "2.1" "Functoriality of Mealy Stream Output", vol3 "chapter-2"]
+theorem seqComp_runStream_out
+    {S1 S2 A B C : Type}
+    (M1 : Mealy S1 A B)
+    (M2 : Mealy S2 B C)
+    (xs : List A) :
+    forall (s1 : S1) (s2 : S2),
+      (runStream (Mealy.seqComp M1 M2) xs (s1, s2)).snd =
+        (runStream M2 (runStream M1 xs s1).snd s2).snd := by
+  induction xs with
+  | nil =>
+    intro s1 s2
+    rfl
+  | cons a tl ih =>
+    intro s1 s2
+    exact
+      congrArg
+        (fun (zs : List C) => (M2.step s2 (M1.step s1 a).snd).snd :: zs)
+        (ih (M1.step s1 a).fst (M2.step s2 (M1.step s1 a).snd).fst)
+
+theorem seqComp_id_left_out
+    {S A B : Type}
+    (M : Mealy S A B)
+    (xs : List A) :
+    forall (s : S),
+      (runStream (Mealy.seqComp (Mealy.idTrans A) M) xs (tt, s)).snd =
+        (runStream M xs s).snd := by
+  induction xs with
+  | nil =>
+    intro s
+    rfl
+  | cons a tl ih =>
+    intro s
+    exact
+      congrArg
+        (fun (zs : List B) => (M.step s a).snd :: zs)
+        (ih (M.step s a).fst)
+
+theorem seqComp_id_right_out
+    {S A B : Type}
+    (M : Mealy S A B)
+    (xs : List A) :
+    forall (s : S),
+      (runStream (Mealy.seqComp M (Mealy.idTrans B)) xs (s, tt)).snd =
+        (runStream M xs s).snd := by
+  induction xs with
+  | nil =>
+    intro s
+    rfl
+  | cons a tl ih =>
+    intro s
+    exact
+      congrArg
+        (fun (zs : List B) => (M.step s a).snd :: zs)
+        (ih (M.step s a).fst)
+
+/-- Output-stream associativity of 3-stage sequential Mealy pipelines (`0` axioms). -/
+@[hct "2.1", vol3 "chapter-2"]
+theorem seqComp_assoc_out
+    {S1 S2 S3 A B C D : Type}
+    (M1 : Mealy S1 A B)
+    (M2 : Mealy S2 B C)
+    (M3 : Mealy S3 C D)
+    (xs : List A) :
+    forall (s1 : S1) (s2 : S2) (s3 : S3),
+      (runStream (Mealy.seqComp (Mealy.seqComp M1 M2) M3) xs ((s1, s2), s3)).snd =
+        (runStream (Mealy.seqComp M1 (Mealy.seqComp M2 M3)) xs (s1, (s2, s3))).snd := by
+  induction xs with
+  | nil =>
+    intro s1 s2 s3
+    rfl
+  | cons a tl ih =>
+    intro s1 s2 s3
+    exact
+      congrArg
+        (fun (zs : List D) =>
+          (M3.step s3 (M2.step s2 (M1.step s1 a).snd).snd).snd :: zs)
+        (ih
+          (M1.step s1 a).fst
+          (M2.step s2 (M1.step s1 a).snd).fst
+          (M3.step s3 (M2.step s2 (M1.step s1 a).snd).snd).fst)
+
+-- ============================================================================
+-- 3. Directed `WalkingEnd` Clock Action & Stateless Lax Recovery (`NC-28a` Part 1)
+-- ============================================================================
+
+/-- Autonomous clock iteration driven by directed endomorphisms in `WalkingEnd` (`Hom ≃ Nat`). -/
+@[hct "1.6" "Directed Clock Action via WalkingEnd", vol3 "chapter-2"]
+def runAutonomousClock {S : Type} (step : S -> S)
+    (ticks : Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base))
+    (s0 : S) : S :=
+  Nat.rec (fun _ => S) s0 (fun (_ : Nat) (acc : S) => step acc) (WalkingEnd.encode ticks)
+
+theorem runAutonomousClock_double_loop {S : Type} (step : S -> S) (s0 : S) :
+    runAutonomousClock step (WalkingEnd.loop ∘ WalkingEnd.loop) s0 = step (step s0) :=
+  rfl
+
+/-- **`NC-28a` (Part 1a — Directed Clock Irreversibility)**:
+    Unlike reversible loops on `Path Circle`, the unary Mealy clock generator `WalkingEnd.loop`
+    admits no categorical inverse (`IsIso -> Empty`). -/
+@[hct "1.6" "Irreversibility of the Directed Mealy Clock", vol3 "chapter-2"]
+theorem mealy_clock_irreversible :
+    IsIso WalkingEnd WalkingEnd.base WalkingEnd.base WalkingEnd.loop -> Empty :=
+  WalkingEnd.loop_not_isIso
+
+/-- **`@[hct "1.8"]` Stateless Lax Clock Family Recovery (`FunctorLax`)**:
+    When internal state collapses to a stateless graph carrier, staged `fun^f (x : WalkingEnd; y : WalkingEnd)`
+    recovers a native lax 2-categorical family `FunctorLax WalkingEnd (FunctorLax WalkingEnd (CatLax 0))`. -/
+@[hct "1.8" "Stateless Graph-Carrier Lax Recovery", vol3 "chapter-2"]
+def statelessClockLaxFamily :
+    FunctorLax WalkingEnd (FunctorLax WalkingEnd (CatLax 0)) :=
+  fun^f (x : WalkingEnd; y : WalkingEnd) : CatLax 0 =>
+    WalkingEnd
+
+-- ============================================================================
+-- 4. Running-Parity Transducer & LCF `by cas_trace` Certification
+-- ============================================================================
+
+def xorBool (a b : Bool) : Bool :=
+  Bool.rec (fun _ => Bool) b (Bool.not b) a
+
+def parityTransducer : Mealy Bool Bool Bool :=
+  Mealy.mk (fun (st : Bool) (bit : Bool) =>
+    let next := xorBool st bit
+    (next, next))
+
+def boolListCountTrue (xs : List Bool) : Nat :=
+  match xs with
+  | [] => 0
+  | hd :: tl =>
+    if hd then Nat.succ (boolListCountTrue tl) else boolListCountTrue tl
+
+def parityCheckAtStep (steps : Nat) : Option Nat :=
+  let out := (runStream parityTransducer [true, true, false, true] false).snd
+  Nat.rec
+    (fun _ => Option Nat)
+    (Option.none : Option Nat)
+    (fun (_ : Nat) (_ : Option Nat) => Option.some (boolListCountTrue out))
+    steps
+
+/-- LCF-certified stream execution (`by cas_trace`): running `parityTransducer` on
+    `[true, true, false, true]` yields `[true, false, false, true]` (`2` ones)! -/
+@[hct "2.1", vol3 "chapter-2"]
+theorem parityStream_cert :
+    Sigma (steps : Nat), parityCheckAtStep steps = Option.some 2 := by
+  cas_trace
+
+end Computability

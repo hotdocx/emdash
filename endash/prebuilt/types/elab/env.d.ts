@@ -52,7 +52,7 @@ export interface SimpLemmaEntry {
     readonly priority: number;
     readonly order: number;
 }
-export type CrossRefNamespace = 'tag' | 'book' | 'ha' | 'ega' | 'sga' | 'weil' | 'rh' | 'kerodon' | 'stacks' | 'cisinski' | 'mathlib' | 'symmetry' | 'vol0' | 'vol1' | 'vol2';
+export type CrossRefNamespace = 'tag' | 'book' | 'ha' | 'ega' | 'sga' | 'weil' | 'rh' | 'kerodon' | 'stacks' | 'cisinski' | 'mathlib' | 'symmetry' | 'hct' | 'eff' | 'vol0' | 'vol1' | 'vol2' | 'vol3';
 export interface CrossRefTagEntry {
     readonly declFullName: string;
     readonly namespace: CrossRefNamespace;

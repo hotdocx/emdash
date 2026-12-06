@@ -1,0 +1,241 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 3
+  Module: `Computability.ReadControlTape`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. `WType`-encoded polynomial controllers `PolyCtrl Cmd Resp Ret`, Moore memory
+       interfaces `MooreMem M Cmd Resp`, and total controller–memory execution coupling
+       `coupleCtrlMem` via `WType.rec` (`@[hct "2.5"]`);
+    2. Bilateral zipper tape `Tape Sym := Prod (List Sym) (Prod Sym (List Sym))`,
+       O(1) read/write/left/right operations, exact frame & shift roundtrip laws,
+       and bounded head-locality invariance (`@[hct "3.2"]`);
+    3. Loop-tape `Circle` displacement bridge (`π₁(S¹) ≃ Int` roundtrip for integer
+       head displacements) and LCF-certified 1-tape unary increment execution (`by cas_trace`).
+-/
+
+import Init.Data.List
+import HoTT.Circle
+import Computability.MealyTransducers
+
+namespace Computability
+
+-- ============================================================================
+-- 1. Polynomial `WType` Controllers & Moore Memory Coupling (`@[hct "2.5"]`)
+-- ============================================================================
+
+def polyCtrlBranch (Cmd : Type) (Resp : Cmd -> Type) (Ret : Type) (tag : Sum Ret Cmd) : Type :=
+  match tag with
+  | inl _ => Empty
+  | inr c => Resp c
+
+/-- A well-founded polynomial controller issuing commands `c : Cmd`, branching over
+    responses `Resp c`, and terminating with a return value in `Ret` (`@[hct "2.5"]`). -/
+@[hct "2.5" "WType Polynomial Controller", vol3 "chapter-3"]
+def PolyCtrl (Cmd : Type) (Resp : Cmd -> Type) (Ret : Type) : Type :=
+  WType (Sum Ret Cmd) (polyCtrlBranch Cmd Resp Ret)
+
+def PolyCtrl.ret {Cmd : Type} {Resp : Cmd -> Type} {Ret : Type} (v : Ret) :
+    PolyCtrl Cmd Resp Ret :=
+  WType.sup
+    ((inl v) : Sum Ret Cmd)
+    (fun (e : Empty) => Empty.rec (fun _ => PolyCtrl Cmd Resp Ret) e)
+
+def PolyCtrl.issue {Cmd : Type} {Resp : Cmd -> Type} {Ret : Type}
+    (c : Cmd)
+    (k : Resp c -> PolyCtrl Cmd Resp Ret) :
+    PolyCtrl Cmd Resp Ret :=
+  WType.sup ((inr c) : Sum Ret Cmd) k
+
+/-- A typed Moore/stateful memory responding to commands `c : Cmd` by updating `M`
+    and returning a response `Resp c`. -/
+structure MooreMem (M Cmd : Type) (Resp : Cmd -> Type) where
+  exec : M -> forall (c : Cmd), Prod M (Resp c)
+
+def coupleCtrlStep {M Cmd : Type} {Resp : Cmd -> Type} {Ret : Type}
+    (mem : MooreMem M Cmd Resp)
+    (tag : Sum Ret Cmd) :
+    (polyCtrlBranch Cmd Resp Ret tag -> PolyCtrl Cmd Resp Ret) ->
+    (polyCtrlBranch Cmd Resp Ret tag -> M -> Prod M Ret) ->
+    M -> Prod M Ret := by
+  cases tag with
+  | inl v =>
+    exact
+      (fun (_f : Empty -> PolyCtrl Cmd Resp Ret)
+           (_ih : Empty -> M -> Prod M Ret)
+           (m : M) =>
+        (m, v))
+  | inr c =>
+    exact
+      (fun (_f : Resp c -> PolyCtrl Cmd Resp Ret)
+           (ih : Resp c -> M -> Prod M Ret)
+           (m : M) =>
+        let stepRes := mem.exec m c
+        ih stepRes.snd stepRes.fst)
+
+/-- Coupled controller–memory semantics (`coupleCtrlMem`, `0` axioms via `WType.rec`):
+    evaluates a well-founded `PolyCtrl` against any `MooreMem` state `m : M`. -/
+@[hct "2.5" "Controller-Memory Coupling", vol3 "chapter-3"]
+def coupleCtrlMem {M Cmd : Type} {Resp : Cmd -> Type} {Ret : Type}
+    (mem : MooreMem M Cmd Resp)
+    (ctrl : PolyCtrl Cmd Resp Ret) :
+    M -> Prod M Ret :=
+  WType.rec
+    (Sum Ret Cmd)
+    (polyCtrlBranch Cmd Resp Ret)
+    (fun _ => M -> Prod M Ret)
+    (coupleCtrlStep mem)
+    ctrl
+
+theorem coupleCtrlMem_ret {M Cmd : Type} {Resp : Cmd -> Type} {Ret : Type}
+    (mem : MooreMem M Cmd Resp)
+    (v : Ret)
+    (m : M) :
+    coupleCtrlMem mem (PolyCtrl.ret v) m = (m, v) :=
+  rfl
+
+theorem coupleCtrlMem_issue {M Cmd : Type} {Resp : Cmd -> Type} {Ret : Type}
+    (mem : MooreMem M Cmd Resp)
+    (c : Cmd)
+    (k : Resp c -> PolyCtrl Cmd Resp Ret)
+    (m : M) :
+    coupleCtrlMem mem (PolyCtrl.issue c k) m =
+      coupleCtrlMem mem (k (mem.exec m c).snd) (mem.exec m c).fst :=
+  rfl
+
+-- ============================================================================
+-- 2. Bilateral Zipper Tape, Shift Roundtrips, & Head Locality (`@[hct "3.2"]`)
+-- ============================================================================
+
+/-- Bilateral zipper tape `(leftRev, (headSym, rightCells))` centered at the active head. -/
+@[hct "3.2" "Bilateral Zipper Tape", vol3 "chapter-3"]
+def Tape (Sym : Type) : Type :=
+  Prod (List Sym) (Prod Sym (List Sym))
+
+def mkTape {Sym : Type} (leftRev : List Sym) (hd : Sym) (rightCells : List Sym) : Tape Sym :=
+  (leftRev, (hd, rightCells))
+
+def readHead {Sym : Type} (t : Tape Sym) : Sym :=
+  t.snd.fst
+
+def writeHead {Sym : Type} (w : Sym) (t : Tape Sym) : Tape Sym :=
+  (t.fst, (w, t.snd.snd))
+
+def moveRightAux {Sym : Type} (blank : Sym) (ls : List Sym) (hd : Sym) (rs : List Sym) : Tape Sym :=
+  match rs with
+  | [] => (hd :: ls, (blank, []))
+  | r :: rest => (hd :: ls, (r, rest))
+
+def moveRight {Sym : Type} (blank : Sym) (t : Tape Sym) : Tape Sym :=
+  moveRightAux blank t.fst t.snd.fst t.snd.snd
+
+def moveLeftAux {Sym : Type} (blank : Sym) (ls : List Sym) (hd : Sym) (rs : List Sym) : Tape Sym :=
+  match ls with
+  | [] => ([], (blank, hd :: rs))
+  | l :: rest => (rest, (l, hd :: rs))
+
+def moveLeft {Sym : Type} (blank : Sym) (t : Tape Sym) : Tape Sym :=
+  moveLeftAux blank t.fst t.snd.fst t.snd.snd
+
+theorem readHead_writeHead {Sym : Type} (w : Sym) (t : Tape Sym) :
+    readHead (writeHead w t) = w :=
+  rfl
+
+theorem writeHead_writeHead {Sym : Type} (w1 w2 : Sym) (t : Tape Sym) :
+    writeHead w2 (writeHead w1 t) = writeHead w2 t :=
+  rfl
+
+/-- Exact shift roundtrip on inhabited right windows: `moveLeft ∘ moveRight = id`. -/
+@[hct "3.2" "Tape Shift Roundtrip", vol3 "chapter-3"]
+theorem moveLeft_moveRight_cons {Sym : Type}
+    (blank : Sym)
+    (ls : List Sym)
+    (h r : Sym)
+    (rs : List Sym) :
+    moveLeft blank (moveRight blank (mkTape ls h (r :: rs))) = mkTape ls h (r :: rs) :=
+  rfl
+
+/-- Exact shift roundtrip on inhabited left windows: `moveRight ∘ moveLeft = id`. -/
+theorem moveRight_moveLeft_cons {Sym : Type}
+    (blank : Sym)
+    (l : Sym)
+    (ls : List Sym)
+    (h : Sym)
+    (rs : List Sym) :
+    moveRight blank (moveLeft blank (mkTape (l :: ls) h rs)) = mkTape (l :: ls) h rs :=
+  rfl
+
+/-- **Head-Locality Frame Law (`@[hct "3.2"]`)**: writing at the active head preserves both
+    left and right half-tapes identically, and shifting right by 1 cell leaves the tail
+    `rs` beyond radius 1 untouched (`(moveRight blank (mkTape ls h (r :: rs))).snd.snd = rs`). -/
+@[hct "3.2" "Bounded Head-Locality Frame Law", vol3 "chapter-3"]
+theorem writeHead_preserves_wings {Sym : Type} (w : Sym) (t : Tape Sym) :
+    Prod ((writeHead w t).fst = t.fst) ((writeHead w t).snd.snd = t.snd.snd) :=
+  (rfl, rfl)
+
+theorem moveRight_preserves_outer_tail {Sym : Type}
+    (blank : Sym)
+    (ls : List Sym)
+    (h r : Sym)
+    (rs : List Sym) :
+    (moveRight blank (mkTape ls h (r :: rs))).snd.snd = rs :=
+  rfl
+
+-- ============================================================================
+-- 3. `Circle` Loop-Displacement Bridge & LCF `by cas_trace` Unary Increment
+-- ============================================================================
+
+/-- Encodes a signed tape-head displacement `disp : Int` as a loop in `Circle.base = Circle.base`
+    and verifies the exact homotopy winding roundtrip (`0` axioms). -/
+@[hct "3.2" "Loop-Tape Winding Displacement Bridge", vol3 "chapter-3"]
+def tapeDisplacementToLoop (disp : Int) : Circle.base = Circle.base :=
+  Circle.decodeBase disp
+
+theorem tapeDisplacement_loop_roundtrip (disp : Int) :
+    Circle.encodeBase (tapeDisplacementToLoop disp) = disp :=
+  Circle.encodeBase_decodeBase disp
+
+/-- Single-step transition of a 2-state unary increment Turing machine over `Bool` tape (`false` = blank, `true` = tally):
+    scans right across `true` tallies in state `false` (`scan`), writes `true` on the first `false` cell and transitions to `true` (`halted`). -/
+def unaryIncStep (st : Bool) (t : Tape Bool) : Sum (Prod Bool (Tape Bool)) (Tape Bool) :=
+  if st then
+    inr t
+  else
+    if readHead t then
+      inl (false, moveRight false t)
+    else
+      inr (writeHead true t)
+
+def unaryIncDispatch
+    (ih : Prod Bool (Tape Bool) -> Option (Tape Bool))
+    (res : Sum (Prod Bool (Tape Bool)) (Tape Bool)) : Option (Tape Bool) :=
+  match res with
+  | inl nextCfg => ih nextCfg
+  | inr doneTape => Option.some doneTape
+
+def runUnaryIncFuel (fuel : Nat) : Prod Bool (Tape Bool) -> Option (Tape Bool) :=
+  Nat.rec
+    (fun _ => Prod Bool (Tape Bool) -> Option (Tape Bool))
+    (fun _ => (Option.none : Option (Tape Bool)))
+    (fun (_ : Nat) (ih : Prod Bool (Tape Bool) -> Option (Tape Bool)) (cfg : Prod Bool (Tape Bool)) =>
+      unaryIncDispatch ih (unaryIncStep cfg.fst cfg.snd))
+    fuel
+
+def countTapeOnes (t : Tape Bool) : Nat :=
+  let cHead := if readHead t then 1 else 0
+  Nat.add cHead (Nat.add (boolListCountTrue t.fst) (boolListCountTrue t.snd.snd))
+
+def mapOptionCountOnes (optTape : Option (Tape Bool)) : Option Nat :=
+  match optTape with
+  | none => (Option.none : Option Nat)
+  | some outTape => Option.some (countTapeOnes outTape)
+
+def unaryIncThreeAtStep (steps : Nat) : Option Nat :=
+  mapOptionCountOnes (runUnaryIncFuel steps (false, mkTape [] true [true, true, false]))
+
+/-- LCF-certified 1-tape execution (`by cas_trace`): unary increment on `3` tallies halts with `4` tallies! -/
+@[hct "3.2", vol3 "chapter-3"]
+theorem unaryIncTape_cert :
+    Sigma (steps : Nat), unaryIncThreeAtStep steps = Option.some 4 := by
+  cas_trace
+
+end Computability

@@ -16,16 +16,54 @@
  */
 
 import {
+  appG,
+  arrG,
+  coeG,
   emptyElim,
+  emptyG,
   eqAp,
+  eqG,
   eqJ,
+  eqSym,
+  eqTrans,
   fstG,
+  grpdU,
+  inl,
+  inr,
   lamG,
+  natElim,
+  natG,
   pairG,
+  piFunext,
   piG,
+  piHapply,
+  pushoutG,
+  pushoutGlue,
+  pushoutInd,
+  pushoutInl,
+  pushoutInr,
+  refl,
   sigmaG,
   sndG,
+  succ,
+  sumElim,
+  sumG,
+  trunc0G,
+  trunc0In,
+  trunc0Ind,
+  trunc0IsSet,
+  truncG,
+  truncIn,
+  truncInd,
+  truncIsTrunc,
+  tt,
+  uaG,
+  unitG,
   v as varRef,
+  wElim,
+  wSup,
+  wTypeG,
+  zero,
 } from '../../prebuilt/types/builders';
 import { E, ElabTerm } from '../../prebuilt/types/elab/elab_ast';
 import { elabDef, elabTheorem } from '../../prebuilt/types/elab/elaborate';
@@ -40,6 +78,7 @@ import {
   compileMatch2,
 } from '../../prebuilt/types/elab/match';
 import { declareClass, declareStructure } from '../../prebuilt/types/elab/structure';
+import { installComputabilityTacticsOnly } from '../../prebuilt/types/cas/computability_realizability';
 // Ensure default typeclass synthesizer is registered whenever `prelude` is loaded
 import '../elab/typeclass';
 
@@ -1171,6 +1210,1549 @@ export function installPrelude(env: ElabEnv): ElabEnv {
     instanceClass: 'Monad',
   });
 
+  // ==========================================================================
+  // 7. Kernel v2.1.0: Uniform `Nat`-Indexed HoTT Truncation (`IsTruncFromProp`,
+  //    `Trunc`, `PropTrunc` / `Merely`), Well-Founded Trees (`WType`), &
+  //    Homotopy Coequalizers / Set Quotients (`Coeq`, `SetQuot`) (`0` Axioms)
+  // ==========================================================================
+
+  const isTruncCoreBody = lamG('d', natG, (d) =>
+    lamG('A', grpdU(0), (A) =>
+      appG(
+        natElim(
+          '_n',
+          () => arrG(grpdU(0), grpdU(0)),
+          lamG('X', grpdU(0), (X) =>
+            piG('x', X, (x) => piG('y', X, (y) => eqG(X, x, y))),
+          ),
+          ['_k', 'ih'],
+          (_k, ih) =>
+            lamG('X', grpdU(0), (X) =>
+              piG('x', X, (x) => piG('y', X, (y) => appG(ih, eqG(X, x, y)))),
+            ),
+          d,
+        ),
+        A,
+      ),
+    ),
+  );
+
+  elabDef(env, {
+    name: 'IsTruncFromProp',
+    binders: [E.exp('d', E.nat()), E.exp('A', E.grpd(0))],
+    ty: E.grpd(0),
+    body: E.app(E.core(isTruncCoreBody), E.ident('d'), E.ident('A')),
+    transparency: 'reducible',
+  });
+
+  elabDef(env, {
+    name: 'Trunc',
+    binders: [E.exp('d', E.nat()), E.exp('A', E.grpd(0))],
+    ty: E.grpd(0),
+    body: E.app(
+      E.core(lamG('d', natG, (d) => lamG('A', grpdU(0), (A) => truncG(d, A)))),
+      E.ident('d'),
+      E.ident('A'),
+    ),
+    transparency: 'reducible',
+  });
+
+  env.withNamespace('Trunc', () => {
+    elabDef(env, {
+      name: 'in',
+      binders: [E.exp('d', E.nat()), E.exp('A', E.grpd(0)), E.exp('a', E.ident('A'))],
+      ty: E.app('Trunc', E.ident('d'), E.ident('A')),
+      body: E.app(
+        E.core(
+          lamG('d', natG, (d) =>
+            lamG('A', grpdU(0), (A) => lamG('a', A, (a) => truncIn(d, A, a))),
+          ),
+        ),
+        E.ident('d'),
+        E.ident('A'),
+        E.ident('a'),
+      ),
+      transparency: 'reducible',
+    });
+
+    elabDef(env, {
+      name: 'mk',
+      binders: [E.imp('d', E.nat()), E.imp('A', E.grpd(0)), E.exp('a', E.ident('A'))],
+      ty: E.app('Trunc', E.ident('d'), E.ident('A')),
+      body: E.app('Trunc.in', E.ident('d'), E.ident('A'), E.ident('a')),
+      transparency: 'reducible',
+    });
+
+    elabTheorem(env, {
+      name: 'isTrunc',
+      binders: [E.exp('d', E.nat()), E.exp('A', E.grpd(0))],
+      ty: E.app('IsTruncFromProp', E.ident('d'), E.app('Trunc', E.ident('d'), E.ident('A'))),
+      proof: E.app(
+        E.core(lamG('d', natG, (d) => lamG('A', grpdU(0), (A) => truncIsTrunc(d, A)))),
+        E.ident('d'),
+        E.ident('A'),
+      ),
+    });
+
+    const truncIndCore = lamG('d', natG, (d) =>
+      lamG('A', grpdU(0), (A) =>
+        lamG('P', arrG(truncG(d, A), grpdU(0)), (P) =>
+          lamG(
+            'hTrunc',
+            piG('u', truncG(d, A), (u) => appG(isTruncCoreBody, d, appG(P, u))),
+            (hTrunc) =>
+              lamG(
+                'inCase',
+                piG('x', A, (x) => appG(P, truncIn(d, A, x))),
+                (inCase) =>
+                  lamG('u', truncG(d, A), (u) =>
+                    truncInd(0, d, A, 'z', (z) => appG(P, z), hTrunc, 'x', (x) => appG(inCase, x), u),
+                  ),
+              ),
+          ),
+        ),
+      ),
+    );
+
+    elabDef(env, {
+      name: 'ind',
+      binders: [
+        E.exp('d', E.nat()),
+        E.exp('A', E.grpd(0)),
+        E.exp('P', E.arrow(E.app('Trunc', E.ident('d'), E.ident('A')), E.grpd(0))),
+        E.exp(
+          'hTrunc',
+          E.pi(
+            [E.exp('u', E.app('Trunc', E.ident('d'), E.ident('A')))],
+            E.app('IsTruncFromProp', E.ident('d'), E.app(E.ident('P'), E.ident('u'))),
+          ),
+        ),
+        E.exp(
+          'inCase',
+          E.pi(
+            [E.exp('x', E.ident('A'))],
+            E.app(E.ident('P'), E.app('Trunc.in', E.ident('d'), E.ident('A'), E.ident('x'))),
+          ),
+        ),
+        E.exp('u', E.app('Trunc', E.ident('d'), E.ident('A'))),
+      ],
+      ty: E.app(E.ident('P'), E.ident('u')),
+      body: E.app(
+        E.core(truncIndCore),
+        E.ident('d'),
+        E.ident('A'),
+        E.ident('P'),
+        E.ident('hTrunc'),
+        E.ident('inCase'),
+        E.ident('u'),
+      ),
+      transparency: 'reducible',
+    });
+
+    elabDef(env, {
+      name: 'rec',
+      binders: [
+        E.exp('d', E.nat()),
+        E.exp('A', E.grpd(0)),
+        E.exp('B', E.grpd(0)),
+        E.exp('hTrunc', E.app('IsTruncFromProp', E.ident('d'), E.ident('B'))),
+        E.exp('f', E.arrow(E.ident('A'), E.ident('B'))),
+        E.exp('u', E.app('Trunc', E.ident('d'), E.ident('A'))),
+      ],
+      ty: E.ident('B'),
+      body: E.app(
+        'Trunc.ind',
+        E.ident('d'),
+        E.ident('A'),
+        E.lam([E.exp('_', E.app('Trunc', E.ident('d'), E.ident('A')))], E.ident('B')),
+        E.lam([E.exp('_', E.app('Trunc', E.ident('d'), E.ident('A')))], E.ident('hTrunc')),
+        E.ident('f'),
+        E.ident('u'),
+      ),
+      transparency: 'reducible',
+    });
+
+    elabDef(env, {
+      name: 'map',
+      binders: [
+        E.exp('d', E.nat()),
+        E.exp('A', E.grpd(0)),
+        E.exp('B', E.grpd(0)),
+        E.exp('f', E.arrow(E.ident('A'), E.ident('B'))),
+        E.exp('u', E.app('Trunc', E.ident('d'), E.ident('A'))),
+      ],
+      ty: E.app('Trunc', E.ident('d'), E.ident('B')),
+      body: E.app(
+        'Trunc.rec',
+        E.ident('d'),
+        E.ident('A'),
+        E.app('Trunc', E.ident('d'), E.ident('B')),
+        E.app('Trunc.isTrunc', E.ident('d'), E.ident('B')),
+        E.lam(
+          [E.exp('x', E.ident('A'))],
+          E.app('Trunc.in', E.ident('d'), E.ident('B'), E.app(E.ident('f'), E.ident('x'))),
+        ),
+        E.ident('u'),
+      ),
+      transparency: 'reducible',
+    });
+
+    // Equivalence maps between `Trunc 1 A` and `Trunc0 A` (`0` axioms)
+    const oneTerm = succ(zero);
+    elabDef(env, {
+      name: 'toTrunc0',
+      binders: [E.exp('A', E.grpd(0)), E.exp('u', E.app('Trunc', E.natLit(1), E.ident('A')))],
+      ty: E.core(trunc0G(varRef({ id: -999999, name: 'unused' }))).tag === 'e-core'
+        ? E.app(E.core(lamG('X', grpdU(0), (X) => trunc0G(X))), E.ident('A'))
+        : E.grpd(0),
+      body: E.app(
+        E.core(
+          lamG('A', grpdU(0), (A) =>
+            lamG('u', truncG(oneTerm, A), (u) =>
+              truncInd(
+                0,
+                oneTerm,
+                A,
+                '_u',
+                () => trunc0G(A),
+                lamG('_u', truncG(oneTerm, A), () => trunc0IsSet(A)),
+                'x',
+                (x) => trunc0In(A, x),
+                u,
+              ),
+            ),
+          ),
+        ),
+        E.ident('A'),
+        E.ident('u'),
+      ),
+      transparency: 'reducible',
+    });
+
+    elabDef(env, {
+      name: 'ofTrunc0',
+      binders: [
+        E.exp(
+          'A',
+          E.grpd(0),
+        ),
+        E.exp(
+          'v',
+          E.app(E.core(lamG('X', grpdU(0), (X) => trunc0G(X))), E.ident('A')),
+        ),
+      ],
+      ty: E.app('Trunc', E.natLit(1), E.ident('A')),
+      body: E.app(
+        E.core(
+          lamG('A', grpdU(0), (A) =>
+            lamG('v', trunc0G(A), (v) =>
+              trunc0Ind(
+                0,
+                A,
+                '_v',
+                () => truncG(oneTerm, A),
+                lamG('_v', trunc0G(A), () => truncIsTrunc(oneTerm, A)),
+                'x',
+                (x) => truncIn(oneTerm, A, x),
+                v,
+              ),
+            ),
+          ),
+        ),
+        E.ident('A'),
+        E.ident('v'),
+      ),
+      transparency: 'reducible',
+    });
+  });
+
+  // Propositional truncation `PropTrunc A := Trunc 0 A` (alias `Merely`)
+  elabDef(env, {
+    name: 'PropTrunc',
+    binders: [E.exp('A', E.grpd(0))],
+    ty: E.grpd(0),
+    body: E.app('Trunc', E.natLit(0), E.ident('A')),
+    transparency: 'reducible',
+  });
+
+  elabDef(env, {
+    name: 'Merely',
+    binders: [E.exp('A', E.grpd(0))],
+    ty: E.grpd(0),
+    body: E.app('PropTrunc', E.ident('A')),
+    transparency: 'reducible',
+  });
+
+  env.withNamespace('PropTrunc', () => {
+    elabDef(env, {
+      name: 'in',
+      binders: [E.exp('A', E.grpd(0)), E.exp('a', E.ident('A'))],
+      ty: E.app('PropTrunc', E.ident('A')),
+      body: E.app('Trunc.in', E.natLit(0), E.ident('A'), E.ident('a')),
+      transparency: 'reducible',
+    });
+
+    elabDef(env, {
+      name: 'mk',
+      binders: [E.imp('A', E.grpd(0)), E.exp('a', E.ident('A'))],
+      ty: E.app('PropTrunc', E.ident('A')),
+      body: E.app('Trunc.in', E.natLit(0), E.ident('A'), E.ident('a')),
+      transparency: 'reducible',
+    });
+
+    elabTheorem(env, {
+      name: 'isProp',
+      binders: [E.exp('A', E.grpd(0))],
+      ty: E.app('IsProp', E.app('PropTrunc', E.ident('A'))),
+      proof: E.app('Trunc.isTrunc', E.natLit(0), E.ident('A')),
+    });
+
+    elabDef(env, {
+      name: 'ind',
+      binders: [
+        E.exp('A', E.grpd(0)),
+        E.exp('P', E.arrow(E.app('PropTrunc', E.ident('A')), E.grpd(0))),
+        E.exp(
+          'hProp',
+          E.pi(
+            [E.exp('u', E.app('PropTrunc', E.ident('A')))],
+            E.app('IsProp', E.app(E.ident('P'), E.ident('u'))),
+          ),
+        ),
+        E.exp(
+          'inCase',
+          E.pi(
+            [E.exp('x', E.ident('A'))],
+            E.app(E.ident('P'), E.app('PropTrunc.in', E.ident('A'), E.ident('x'))),
+          ),
+        ),
+        E.exp('u', E.app('PropTrunc', E.ident('A'))),
+      ],
+      ty: E.app(E.ident('P'), E.ident('u')),
+      body: E.app(
+        'Trunc.ind',
+        E.natLit(0),
+        E.ident('A'),
+        E.ident('P'),
+        E.ident('hProp'),
+        E.ident('inCase'),
+        E.ident('u'),
+      ),
+      transparency: 'reducible',
+    });
+
+    elabDef(env, {
+      name: 'rec',
+      binders: [
+        E.imp('A', E.grpd(0)),
+        E.imp('P', E.grpd(0)),
+        E.exp('hProp', E.app('IsProp', E.ident('P'))),
+        E.exp('f', E.arrow(E.ident('A'), E.ident('P'))),
+        E.exp('u', E.app('PropTrunc', E.ident('A'))),
+      ],
+      ty: E.ident('P'),
+      body: E.app(
+        'Trunc.rec',
+        E.natLit(0),
+        E.ident('A'),
+        E.ident('P'),
+        E.ident('hProp'),
+        E.ident('f'),
+        E.ident('u'),
+      ),
+      transparency: 'reducible',
+    });
+
+    elabDef(env, {
+      name: 'map',
+      binders: [
+        E.imp('A', E.grpd(0)),
+        E.imp('B', E.grpd(0)),
+        E.exp('f', E.arrow(E.ident('A'), E.ident('B'))),
+        E.exp('u', E.app('PropTrunc', E.ident('A'))),
+      ],
+      ty: E.app('PropTrunc', E.ident('B')),
+      body: E.app('Trunc.map', E.natLit(0), E.ident('A'), E.ident('B'), E.ident('f'), E.ident('u')),
+      transparency: 'reducible',
+    });
+
+    elabDef(env, {
+      name: 'bind',
+      binders: [
+        E.imp('A', E.grpd(0)),
+        E.imp('B', E.grpd(0)),
+        E.exp('u', E.app('PropTrunc', E.ident('A'))),
+        E.exp('f', E.arrow(E.ident('A'), E.app('PropTrunc', E.ident('B')))),
+      ],
+      ty: E.app('PropTrunc', E.ident('B')),
+      body: E.app(
+        'PropTrunc.rec',
+        E.app('PropTrunc.isProp', E.ident('B')),
+        E.ident('f'),
+        E.ident('u'),
+      ),
+      transparency: 'reducible',
+    });
+
+    elabTheorem(env, {
+      name: 'empty_elim',
+      binders: [E.exp('u', E.app('PropTrunc', E.empty()))],
+      ty: E.empty(),
+      proof: E.app('PropTrunc.rec', E.ident('Empty.isProp'), E.fn(['x'], E.ident('x')), E.ident('u')),
+    });
+  });
+
+  // Uniform `Nat`-indexed `IsTruncFromProp` closure laws (`0` axioms!)
+  // 1. Transport along type equality `A = B`
+  const isTruncTransportCore = lamG('d', natG, (d) =>
+    lamG('A', grpdU(0), (A) =>
+      lamG('B', grpdU(0), (B) =>
+        lamG('p', eqG(grpdU(0), A, B), (p) =>
+          lamG('h', appG(isTruncCoreBody, d, A), (h) =>
+            coeG(
+              0,
+              appG(isTruncCoreBody, d, A),
+              appG(isTruncCoreBody, d, B),
+              eqAp(grpdU(0), grpdU(0), lamG('X', grpdU(0), (X) => appG(isTruncCoreBody, d, X)), A, B, p),
+              h,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  elabTheorem(env, {
+    name: 'IsTruncFromProp.transport_eq',
+    binders: [
+      E.exp('d', E.nat()),
+      E.exp('A', E.grpd(0)),
+      E.exp('B', E.grpd(0)),
+      E.exp('p', E.eq(E.ident('A'), E.ident('B'), E.grpd(0))),
+      E.exp('h', E.app('IsTruncFromProp', E.ident('d'), E.ident('A'))),
+    ],
+    ty: E.app('IsTruncFromProp', E.ident('d'), E.ident('B')),
+    proof: E.app(
+      E.core(isTruncTransportCore),
+      E.ident('d'),
+      E.ident('A'),
+      E.ident('B'),
+      E.ident('p'),
+      E.ident('h'),
+    ),
+  });
+
+  // 2. Monotone upward step `IsTruncFromProp d A -> IsTruncFromProp (d + 1) A`
+  const propIsSetCore = lamG('A', grpdU(0), (A) =>
+    lamG('hProp', piG('x', A, (x) => piG('y', A, (y) => eqG(A, x, y))), (hProp) =>
+      lamG('x', A, (x) => {
+        const nu = (z: import('../../prebuilt/types/ast').Term) => appG(hProp, x, z);
+        const cap = (z: import('../../prebuilt/types/ast').Term) => eqTrans(A, x, x, z, nu(z), eqSym(A, x, x, nu(x)));
+        const leftInv = (
+          u: import('../../prebuilt/types/ast').Term,
+          v: import('../../prebuilt/types/ast').Term,
+          r: import('../../prebuilt/types/ast').Term,
+        ) =>
+          eqJ(
+            A,
+            u,
+            ['w2', 'rw'],
+            (w2, rw) =>
+              eqG(eqG(A, w2, w2), eqTrans(A, w2, u, w2, rw, eqSym(A, u, w2, rw)), refl(A, w2)),
+            refl(eqG(A, u, u), refl(A, u)),
+            v,
+            r,
+          );
+        const capId = (z: import('../../prebuilt/types/ast').Term, q: import('../../prebuilt/types/ast').Term) =>
+          eqJ(
+            A,
+            x,
+            ['w', 'qw'],
+            (w, qw) => eqG(eqG(A, x, w), cap(w), qw),
+            leftInv(x, x, nu(x)),
+            z,
+            q,
+          );
+        return lamG('y', A, (y) =>
+          lamG('p', eqG(A, x, y), (p) =>
+            lamG('q', eqG(A, x, y), (q) =>
+              eqTrans(
+                eqG(A, x, y),
+                p,
+                cap(y),
+                q,
+                capId(y, q),
+                eqSym(eqG(A, x, y), cap(y), p, capId(y, p)),
+              ),
+            ),
+          ),
+        );
+      }),
+    ),
+  );
+
+  const isTruncSuccCore = lamG('d', natG, (d) =>
+    natElim(
+      'n',
+      (n) =>
+        piG('X', grpdU(0), (X) =>
+          arrG(appG(isTruncCoreBody, n, X), appG(isTruncCoreBody, succ(n), X)),
+        ),
+      propIsSetCore,
+      ['k', 'ih'],
+      (k, ih) =>
+        lamG('X', grpdU(0), (X) =>
+          lamG('h', appG(isTruncCoreBody, succ(k), X), (h) =>
+            lamG('x', X, (x) =>
+              lamG('y', X, (y) => appG(ih, eqG(X, x, y), appG(h, x, y))),
+            ),
+          ),
+        ),
+      d,
+    ),
+  );
+
+  elabTheorem(env, {
+    name: 'IsTruncFromProp.succ',
+    binders: [
+      E.exp('d', E.nat()),
+      E.exp('A', E.grpd(0)),
+      E.exp('h', E.app('IsTruncFromProp', E.ident('d'), E.ident('A'))),
+    ],
+    ty: E.app('IsTruncFromProp', E.app('Nat.succ', E.ident('d')), E.ident('A')),
+    proof: E.app(E.core(isTruncSuccCore), E.ident('d'), E.ident('A'), E.ident('h')),
+  });
+
+  // 3. `IsTruncFromProp d Unit` for all `d : Nat`
+  const isTruncUnitCore = lamG('d', natG, (d) =>
+    natElim(
+      'n',
+      (n) => appG(isTruncCoreBody, n, unitG),
+      lamG('x', unitG, (x) => lamG('y', unitG, (y) => refl(unitG, x).tag === 'refl' ? refl(unitG, tt) : refl(unitG, y))),
+      ['k', 'ih'],
+      (k, ih) =>
+        lamG('x', unitG, (x) =>
+          lamG('y', unitG, (y) => {
+            const eqUU = eqG(unitG, x, y);
+            const toFn = lamG('_p', eqUU, () => tt);
+            const fromFn = lamG('_u', unitG, () => refl(unitG, tt));
+            const retr = lamG('_u', unitG, () => refl(unitG, tt));
+            const sect = lamG('p', eqUU, (p) =>
+              eqJ(
+                unitG,
+                x,
+                ['z', 'pz'],
+                (z, pz) => eqG(eqG(unitG, x, z), refl(unitG, tt), pz),
+                refl(eqG(unitG, x, x), refl(unitG, tt)),
+                y,
+                p,
+              ),
+            );
+            const uaEq = uaG(0, unitG, eqUU, fromFn, toFn, retr, sect);
+            return appG(isTruncTransportCore, k, unitG, eqUU, uaEq, ih);
+          }),
+        ),
+      d,
+    ),
+  );
+
+  elabTheorem(env, {
+    name: 'IsTruncFromProp.unit',
+    binders: [E.exp('d', E.nat())],
+    ty: E.app('IsTruncFromProp', E.ident('d'), E.unit()),
+    proof: E.app(E.core(isTruncUnitCore), E.ident('d')),
+  });
+
+  // 4. `IsTruncFromProp.pi`: dependent product closure for all `d : Nat` via `ua` + `pi-funext`
+  const isTruncPiCore = lamG('d', natG, (d) =>
+    natElim(
+      'n',
+      (n) =>
+        piG('A', grpdU(0), (A) =>
+          piG('B', arrG(A, grpdU(0)), (B) =>
+            arrG(
+              piG('x', A, (x) => appG(isTruncCoreBody, n, appG(B, x))),
+              appG(isTruncCoreBody, n, piG('x', A, (x) => appG(B, x))),
+            ),
+          ),
+        ),
+      lamG('A', grpdU(0), (A) =>
+        lamG('B', arrG(A, grpdU(0)), (B) =>
+          lamG('hB', piG('x', A, (x) => appG(isTruncCoreBody, zero, appG(B, x))), (hB) => {
+            const piAB = piG('x', A, (x) => appG(B, x));
+            return lamG('f', piAB, (f) =>
+              lamG('g', piAB, (g) =>
+                piFunext('x', A, (x) => appG(B, x), f, g, lamG('x', A, (x) => appG(hB, x, appG(f, x), appG(g, x)))),
+              ),
+            );
+          }),
+        ),
+      ),
+      ['k', 'ih'],
+      (k, ih) =>
+        lamG('A', grpdU(0), (A) =>
+          lamG('B', arrG(A, grpdU(0)), (B) =>
+            lamG('hB', piG('x', A, (x) => appG(isTruncCoreBody, succ(k), appG(B, x))), (hB) => {
+              const piAB = piG('x', A, (x) => appG(B, x));
+              return lamG('f', piAB, (f) =>
+                lamG('g', piAB, (g) => {
+                  const homTy = piG('x', A, (x) => eqG(appG(B, x), appG(f, x), appG(g, x)));
+                  const eqFG = eqG(piAB, f, g);
+                  const toFn = lamG('h', homTy, (h) => piFunext('x', A, (x) => appG(B, x), f, g, h));
+                  const fromFn = lamG('p', eqFG, (p) =>
+                    lamG('x', A, (x) => piHapply('x', A, (x2) => appG(B, x2), f, g, p, x)),
+                  );
+                  const retr = lamG('h', homTy, (h) => refl(homTy, h));
+                  const sect = lamG('p', eqFG, (p) =>
+                    eqJ(
+                      piAB,
+                      f,
+                      ['g2', 'p2'],
+                      (g2, p2) =>
+                        eqG(
+                          eqG(piAB, f, g2),
+                          piFunext(
+                            'x',
+                            A,
+                            (x) => appG(B, x),
+                            f,
+                            g2,
+                            lamG('x', A, (x) => piHapply('x', A, (x2) => appG(B, x2), f, g2, p2, x)),
+                          ),
+                          p2,
+                        ),
+                      refl(eqG(piAB, f, f), refl(piAB, f)),
+                      g,
+                      p,
+                    ),
+                  );
+                  const uaPath = uaG(0, homTy, eqFG, toFn, fromFn, retr, sect);
+                  const homTrunc = appG(
+                    ih,
+                    A,
+                    lamG('x', A, (x) => eqG(appG(B, x), appG(f, x), appG(g, x))),
+                    lamG('x', A, (x) => appG(hB, x, appG(f, x), appG(g, x))),
+                  );
+                  return appG(isTruncTransportCore, k, homTy, eqFG, uaPath, homTrunc);
+                }),
+              );
+            }),
+          ),
+        ),
+      d,
+    ),
+  );
+
+  elabTheorem(env, {
+    name: 'IsTruncFromProp.pi',
+    binders: [
+      E.exp('d', E.nat()),
+      E.exp('A', E.grpd(0)),
+      E.exp('B', E.arrow(E.ident('A'), E.grpd(0))),
+      E.exp(
+        'hB',
+        E.pi([E.exp('x', E.ident('A'))], E.app('IsTruncFromProp', E.ident('d'), E.app(E.ident('B'), E.ident('x')))),
+      ),
+    ],
+    ty: E.app(
+      'IsTruncFromProp',
+      E.ident('d'),
+      E.pi([E.exp('x', E.ident('A'))], E.app(E.ident('B'), E.ident('x'))),
+    ),
+    proof: E.app(E.core(isTruncPiCore), E.ident('d'), E.ident('A'), E.ident('B'), E.ident('hB')),
+  });
+
+  // 5. `IsTruncFromProp.sigma`: dependent sum closure for all `d : Nat`
+  const sigmaPathCodeOf = (
+    A: import('../../prebuilt/types/ast').Term,
+    B: import('../../prebuilt/types/ast').Term,
+    u: import('../../prebuilt/types/ast').Term,
+    v: import('../../prebuilt/types/ast').Term,
+  ): import('../../prebuilt/types/ast').Term =>
+    sigmaG('p', eqG(A, fstG(u), fstG(v)), (p) =>
+      eqG(
+        appG(B, fstG(v)),
+        coeG(
+          0,
+          appG(B, fstG(u)),
+          appG(B, fstG(v)),
+          eqAp(A, grpdU(0), B, fstG(u), fstG(v), p),
+          sndG(u),
+        ),
+        sndG(v),
+      ),
+    );
+
+  const sigmaPathDecodeOf = (
+    A: import('../../prebuilt/types/ast').Term,
+    B: import('../../prebuilt/types/ast').Term,
+    u: import('../../prebuilt/types/ast').Term,
+    v: import('../../prebuilt/types/ast').Term,
+    pq: import('../../prebuilt/types/ast').Term,
+  ): import('../../prebuilt/types/ast').Term => {
+    const Sig = sigmaG('x', A, (x) => appG(B, x));
+    const stepOnP = eqJ(
+      A,
+      fstG(u),
+      ['x2', 'p2'],
+      (x2, p2) =>
+        piG('y2', appG(B, x2), (y2) =>
+          arrG(
+            eqG(
+              appG(B, x2),
+              coeG(0, appG(B, fstG(u)), appG(B, x2), eqAp(A, grpdU(0), B, fstG(u), x2, p2), sndG(u)),
+              y2,
+            ),
+            eqG(Sig, u, pairG('x', A, (x) => appG(B, x), x2, y2)),
+          ),
+        ),
+      lamG('y2', appG(B, fstG(u)), (y2) =>
+        lamG('q2', eqG(appG(B, fstG(u)), sndG(u), y2), (q2) =>
+          eqJ(
+            appG(B, fstG(u)),
+            sndG(u),
+            ['z2', '_qz'],
+            (z2) => eqG(Sig, u, pairG('x', A, (x) => appG(B, x), fstG(u), z2)),
+            refl(Sig, u),
+            y2,
+            q2,
+          ),
+        ),
+      ),
+      fstG(v),
+      fstG(pq),
+    );
+    return appG(stepOnP, sndG(v), sndG(pq));
+  };
+
+  const sigmaPathEncodeOf = (
+    A: import('../../prebuilt/types/ast').Term,
+    B: import('../../prebuilt/types/ast').Term,
+    u: import('../../prebuilt/types/ast').Term,
+    v: import('../../prebuilt/types/ast').Term,
+    e: import('../../prebuilt/types/ast').Term,
+  ): import('../../prebuilt/types/ast').Term => {
+    const Sig = sigmaG('x', A, (x) => appG(B, x));
+    return eqJ(
+      Sig,
+      u,
+      ['z', '_ez'],
+      (z) => sigmaPathCodeOf(A, B, u, z),
+      pairG(
+        'p',
+        eqG(A, fstG(u), fstG(u)),
+        (p) =>
+          eqG(
+            appG(B, fstG(u)),
+            coeG(0, appG(B, fstG(u)), appG(B, fstG(u)), eqAp(A, grpdU(0), B, fstG(u), fstG(u), p), sndG(u)),
+            sndG(u),
+          ),
+        refl(A, fstG(u)),
+        refl(appG(B, fstG(u)), sndG(u)),
+      ),
+      v,
+      e,
+    );
+  };
+
+  const isTruncSigmaCore = lamG('d', natG, (d) =>
+    natElim(
+      'n',
+      (n) =>
+        piG('A', grpdU(0), (A) =>
+          piG('B', arrG(A, grpdU(0)), (B) =>
+            arrG(
+              appG(isTruncCoreBody, n, A),
+              arrG(
+                piG('x', A, (x) => appG(isTruncCoreBody, n, appG(B, x))),
+                appG(isTruncCoreBody, n, sigmaG('x', A, (x) => appG(B, x))),
+              ),
+            ),
+          ),
+        ),
+      lamG('A', grpdU(0), (A) =>
+        lamG('B', arrG(A, grpdU(0)), (B) =>
+          lamG('hA', appG(isTruncCoreBody, zero, A), (hA) =>
+            lamG('hB', piG('x', A, (x) => appG(isTruncCoreBody, zero, appG(B, x))), (hB) => {
+              const Sig = sigmaG('x', A, (x) => appG(B, x));
+              return lamG('u', Sig, (u) =>
+                lamG('v', Sig, (v) => {
+                  const pBase = appG(hA, fstG(u), fstG(v));
+                  const transportedU2 = coeG(
+                    0,
+                    appG(B, fstG(u)),
+                    appG(B, fstG(v)),
+                    eqAp(A, grpdU(0), B, fstG(u), fstG(v), pBase),
+                    sndG(u),
+                  );
+                  const qFib = appG(hB, fstG(v), transportedU2, sndG(v));
+                  const pq = pairG(
+                    'p',
+                    eqG(A, fstG(u), fstG(v)),
+                    (p) =>
+                      eqG(
+                        appG(B, fstG(v)),
+                        coeG(0, appG(B, fstG(u)), appG(B, fstG(v)), eqAp(A, grpdU(0), B, fstG(u), fstG(v), p), sndG(u)),
+                        sndG(v),
+                      ),
+                    pBase,
+                    qFib,
+                  );
+                  return sigmaPathDecodeOf(A, B, u, v, pq);
+                }),
+              );
+            }),
+          ),
+        ),
+      ),
+      ['k', 'ih'],
+      (k, ih) =>
+        lamG('A', grpdU(0), (A) =>
+          lamG('B', arrG(A, grpdU(0)), (B) =>
+            lamG('hA', appG(isTruncCoreBody, succ(k), A), (hA) =>
+              lamG('hB', piG('x', A, (x) => appG(isTruncCoreBody, succ(k), appG(B, x))), (hB) => {
+                const Sig = sigmaG('x', A, (x) => appG(B, x));
+                return lamG('u', Sig, (u) =>
+                  lamG('v', Sig, (v) => {
+                    const codeTy = sigmaPathCodeOf(A, B, u, v);
+                    const eqUV = eqG(Sig, u, v);
+                    const toFn = lamG('pq', codeTy, (pq) => sigmaPathDecodeOf(A, B, u, v, pq));
+                    const fromFn = lamG('e', eqUV, (e) => sigmaPathEncodeOf(A, B, u, v, e));
+                    const sect = lamG('e', eqUV, (e) =>
+                      eqJ(
+                        Sig,
+                        u,
+                        ['z', 'ez'],
+                        (z, ez) =>
+                          eqG(
+                            eqG(Sig, u, z),
+                            sigmaPathDecodeOf(A, B, u, z, sigmaPathEncodeOf(A, B, u, z, ez)),
+                            ez,
+                          ),
+                        refl(eqG(Sig, u, u), refl(Sig, u)),
+                        v,
+                        e,
+                      ),
+                    );
+                    const retr = lamG('pq', codeTy, (pq) => {
+                      const stepP = eqJ(
+                        A,
+                        fstG(u),
+                        ['x2', 'p2'],
+                        (x2, p2) =>
+                          piG('y2', appG(B, x2), (y2) =>
+                            piG(
+                              'q2',
+                              eqG(
+                                appG(B, x2),
+                                coeG(0, appG(B, fstG(u)), appG(B, x2), eqAp(A, grpdU(0), B, fstG(u), x2, p2), sndG(u)),
+                                y2,
+                              ),
+                              (q2) => {
+                                const v2 = pairG('x', A, (x) => appG(B, x), x2, y2);
+                                const pq2 = pairG(
+                                  'p',
+                                  eqG(A, fstG(u), x2),
+                                  (p) =>
+                                    eqG(
+                                      appG(B, x2),
+                                      coeG(0, appG(B, fstG(u)), appG(B, x2), eqAp(A, grpdU(0), B, fstG(u), x2, p), sndG(u)),
+                                      y2,
+                                    ),
+                                  p2,
+                                  q2,
+                                );
+                                return eqG(
+                                  sigmaPathCodeOf(A, B, u, v2),
+                                  sigmaPathEncodeOf(A, B, u, v2, sigmaPathDecodeOf(A, B, u, v2, pq2)),
+                                  pq2,
+                                );
+                              },
+                            ),
+                          ),
+                        lamG('y2', appG(B, fstG(u)), (y2) =>
+                          lamG('q2', eqG(appG(B, fstG(u)), sndG(u), y2), (q2) =>
+                            eqJ(
+                              appG(B, fstG(u)),
+                              sndG(u),
+                              ['z2', 'qz'],
+                              (z2, qz) => {
+                                const vz = pairG('x', A, (x) => appG(B, x), fstG(u), z2);
+                                const pqz = pairG(
+                                  'p',
+                                  eqG(A, fstG(u), fstG(u)),
+                                  (p) =>
+                                    eqG(
+                                      appG(B, fstG(u)),
+                                      coeG(0, appG(B, fstG(u)), appG(B, fstG(u)), eqAp(A, grpdU(0), B, fstG(u), fstG(u), p), sndG(u)),
+                                      z2,
+                                    ),
+                                  refl(A, fstG(u)),
+                                  qz,
+                                );
+                                return eqG(
+                                  sigmaPathCodeOf(A, B, u, vz),
+                                  sigmaPathEncodeOf(A, B, u, vz, sigmaPathDecodeOf(A, B, u, vz, pqz)),
+                                  pqz,
+                                );
+                              },
+                              refl(
+                                sigmaPathCodeOf(A, B, u, u),
+                                pairG(
+                                  'p',
+                                  eqG(A, fstG(u), fstG(u)),
+                                  (p) =>
+                                    eqG(
+                                      appG(B, fstG(u)),
+                                      coeG(0, appG(B, fstG(u)), appG(B, fstG(u)), eqAp(A, grpdU(0), B, fstG(u), fstG(u), p), sndG(u)),
+                                      sndG(u),
+                                    ),
+                                  refl(A, fstG(u)),
+                                  refl(appG(B, fstG(u)), sndG(u)),
+                                ),
+                              ),
+                              y2,
+                              q2,
+                            ),
+                          ),
+                        ),
+                        fstG(v),
+                        fstG(pq),
+                      );
+                      return appG(stepP, sndG(v), sndG(pq));
+                    });
+                    const uaCode = uaG(0, codeTy, eqUV, toFn, fromFn, retr, sect);
+                    const codeTrunc = appG(
+                      ih,
+                      eqG(A, fstG(u), fstG(v)),
+                      lamG('p', eqG(A, fstG(u), fstG(v)), (p) =>
+                        eqG(
+                          appG(B, fstG(v)),
+                          coeG(0, appG(B, fstG(u)), appG(B, fstG(v)), eqAp(A, grpdU(0), B, fstG(u), fstG(v), p), sndG(u)),
+                          sndG(v),
+                        ),
+                      ),
+                      appG(hA, fstG(u), fstG(v)),
+                      lamG('p', eqG(A, fstG(u), fstG(v)), (p) =>
+                        appG(
+                          hB,
+                          fstG(v),
+                          coeG(0, appG(B, fstG(u)), appG(B, fstG(v)), eqAp(A, grpdU(0), B, fstG(u), fstG(v), p), sndG(u)),
+                          sndG(v),
+                        ),
+                      ),
+                    );
+                    return appG(isTruncTransportCore, k, codeTy, eqUV, uaCode, codeTrunc);
+                  }),
+                );
+              }),
+            ),
+          ),
+        ),
+      d,
+    ),
+  );
+
+  elabTheorem(env, {
+    name: 'IsTruncFromProp.sigma',
+    binders: [
+      E.exp('d', E.nat()),
+      E.exp('A', E.grpd(0)),
+      E.exp('B', E.arrow(E.ident('A'), E.grpd(0))),
+      E.exp('hA', E.app('IsTruncFromProp', E.ident('d'), E.ident('A'))),
+      E.exp(
+        'hB',
+        E.pi([E.exp('x', E.ident('A'))], E.app('IsTruncFromProp', E.ident('d'), E.app(E.ident('B'), E.ident('x')))),
+      ),
+    ],
+    ty: E.app(
+      'IsTruncFromProp',
+      E.ident('d'),
+      E.sigma('x', E.ident('A'), E.app(E.ident('B'), E.ident('x'))),
+    ),
+    proof: E.app(
+      E.core(isTruncSigmaCore),
+      E.ident('d'),
+      E.ident('A'),
+      E.ident('B'),
+      E.ident('hA'),
+      E.ident('hB'),
+    ),
+  });
+
+  // Martin-Löf Well-Founded Trees `WType (A : Type) (B : A -> Type) : Type`
+  elabDef(env, {
+    name: 'WType',
+    binders: [E.exp('A', E.grpd(0)), E.exp('B', E.arrow(E.ident('A'), E.grpd(0)))],
+    ty: E.grpd(0),
+    body: E.app(
+      E.core(
+        lamG('A', grpdU(0), (A) =>
+          lamG('B', arrG(A, grpdU(0)), (B) => wTypeG('a', A, (a) => appG(B, a))),
+        ),
+      ),
+      E.ident('A'),
+      E.ident('B'),
+    ),
+    transparency: 'reducible',
+  });
+
+  env.withNamespace('WType', () => {
+    elabDef(env, {
+      name: 'sup',
+      binders: [
+        E.imp('A', E.grpd(0)),
+        E.imp('B', E.arrow(E.ident('A'), E.grpd(0))),
+        E.exp('a', E.ident('A')),
+        E.exp('f', E.arrow(E.app(E.ident('B'), E.ident('a')), E.app('WType', E.ident('A'), E.ident('B')))),
+      ],
+      ty: E.app('WType', E.ident('A'), E.ident('B')),
+      body: E.app(
+        E.core(
+          lamG('A', grpdU(0), (A) =>
+            lamG('B', arrG(A, grpdU(0)), (B) =>
+              lamG('a', A, (a) =>
+                lamG('f', arrG(appG(B, a), wTypeG('x', A, (x) => appG(B, x))), (f) =>
+                  wSup('x', A, (x) => appG(B, x), a, f),
+                ),
+              ),
+            ),
+          ),
+        ),
+        E.ident('A'),
+        E.ident('B'),
+        E.ident('a'),
+        E.ident('f'),
+      ),
+      transparency: 'reducible',
+    });
+
+    const wElimCore = lamG('A', grpdU(0), (A) =>
+      lamG('B', arrG(A, grpdU(0)), (B) => {
+        const W = wTypeG('x', A, (x) => appG(B, x));
+        return lamG('P', arrG(W, grpdU(0)), (P) =>
+          lamG(
+            'step',
+            piG('a', A, (a) =>
+              piG('f', arrG(appG(B, a), W), (f) =>
+                arrG(
+                  piG('b', appG(B, a), (b) => appG(P, appG(f, b))),
+                  appG(P, wSup('x', A, (x) => appG(B, x), a, f)),
+                ),
+              ),
+            ),
+            (step) =>
+              lamG('w', W, (w) =>
+                wElim(
+                  0,
+                  'x',
+                  A,
+                  (x) => appG(B, x),
+                  'z',
+                  (z) => appG(P, z),
+                  ['a', 'f', 'ih'],
+                  (a, f, ih) => appG(step, a, f, ih),
+                  w,
+                ),
+              ),
+          ),
+        );
+      }),
+    );
+
+    elabDef(env, {
+      name: 'rec',
+      binders: [
+        E.exp('A', E.grpd(0)),
+        E.exp('B', E.arrow(E.ident('A'), E.grpd(0))),
+        E.exp('P', E.arrow(E.app('WType', E.ident('A'), E.ident('B')), E.grpd(0))),
+        E.exp(
+          'step',
+          E.pi(
+            [
+              E.exp('a', E.ident('A')),
+              E.exp('f', E.arrow(E.app(E.ident('B'), E.ident('a')), E.app('WType', E.ident('A'), E.ident('B')))),
+              E.exp(
+                'ih',
+                E.pi(
+                  [E.exp('b', E.app(E.ident('B'), E.ident('a')))],
+                  E.app(E.ident('P'), E.app(E.ident('f'), E.ident('b'))),
+                ),
+              ),
+            ],
+            E.app(E.ident('P'), E.app('WType.sup', E.ident('a'), E.ident('f'))),
+          ),
+        ),
+        E.exp('w', E.app('WType', E.ident('A'), E.ident('B'))),
+      ],
+      ty: E.app(E.ident('P'), E.ident('w')),
+      body: E.app(E.core(wElimCore), E.ident('A'), E.ident('B'), E.ident('P'), E.ident('step'), E.ident('w')),
+      transparency: 'reducible',
+    });
+
+    elabDef(env, {
+      name: 'node',
+      binders: [
+        E.imp('A', E.grpd(0)),
+        E.imp('B', E.arrow(E.ident('A'), E.grpd(0))),
+        E.exp('w', E.app('WType', E.ident('A'), E.ident('B'))),
+      ],
+      ty: E.ident('A'),
+      body: E.app(
+        'WType.rec',
+        E.ident('A'),
+        E.ident('B'),
+        E.lam([E.exp('_', E.app('WType', E.ident('A'), E.ident('B')))], E.ident('A')),
+        E.lam(
+          [
+            E.exp('a', E.ident('A')),
+            E.exp('_f', E.arrow(E.app(E.ident('B'), E.ident('a')), E.app('WType', E.ident('A'), E.ident('B')))),
+            E.exp('_ih', E.arrow(E.app(E.ident('B'), E.ident('a')), E.ident('A'))),
+          ],
+          E.ident('a'),
+        ),
+        E.ident('w'),
+      ),
+      transparency: 'reducible',
+    });
+
+    elabDef(env, {
+      name: 'subtrees',
+      binders: [
+        E.imp('A', E.grpd(0)),
+        E.imp('B', E.arrow(E.ident('A'), E.grpd(0))),
+        E.exp('w', E.app('WType', E.ident('A'), E.ident('B'))),
+      ],
+      ty: E.arrow(
+        E.app(E.ident('B'), E.app('WType.node', E.ident('w'))),
+        E.app('WType', E.ident('A'), E.ident('B')),
+      ),
+      body: E.app(
+        'WType.rec',
+        E.ident('A'),
+        E.ident('B'),
+        E.lam(
+          [E.exp('u', E.app('WType', E.ident('A'), E.ident('B')))],
+          E.arrow(
+            E.app(E.ident('B'), E.app('WType.node', E.ident('u'))),
+            E.app('WType', E.ident('A'), E.ident('B')),
+          ),
+        ),
+        E.lam(
+          [
+            E.exp('a', E.ident('A')),
+            E.exp('f', E.arrow(E.app(E.ident('B'), E.ident('a')), E.app('WType', E.ident('A'), E.ident('B')))),
+            E.exp(
+              '_ih',
+              E.pi(
+                [E.exp('b', E.app(E.ident('B'), E.ident('a')))],
+                E.arrow(
+                  E.app(E.ident('B'), E.app('WType.node', E.app(E.ident('f'), E.ident('b')))),
+                  E.app('WType', E.ident('A'), E.ident('B')),
+                ),
+              ),
+            ),
+          ],
+          E.ident('f'),
+        ),
+        E.ident('w'),
+      ),
+      transparency: 'reducible',
+    });
+  });
+
+  // Homotopy Coequalizer `Coeq (C A : Type) (f g : C -> A) : Type` & Set Quotient `SetQuot`
+  const coeqCoreOf = (
+    C: import('../../prebuilt/types/ast').Term,
+    A: import('../../prebuilt/types/ast').Term,
+    f: import('../../prebuilt/types/ast').Term,
+    g: import('../../prebuilt/types/ast').Term,
+  ) => {
+    const span = sumG(C, A);
+    const lMap = lamG('s', span, (s) => sumElim(C, A, '_s', () => A, 'c', (c) => appG(f, c), 'a', (a) => a, s));
+    const rMap = lamG('s', span, (s) => sumElim(C, A, '_s', () => A, 'c', (c) => appG(g, c), 'a', (a) => a, s));
+    return { span, lMap, rMap, ty: pushoutG(A, A, span, lMap, rMap) };
+  };
+
+  elabDef(env, {
+    name: 'Coeq',
+    binders: [
+      E.exp('C', E.grpd(0)),
+      E.exp('A', E.grpd(0)),
+      E.exp('f', E.arrow(E.ident('C'), E.ident('A'))),
+      E.exp('g', E.arrow(E.ident('C'), E.ident('A'))),
+    ],
+    ty: E.grpd(0),
+    body: E.app(
+      E.core(
+        lamG('C', grpdU(0), (C) =>
+          lamG('A', grpdU(0), (A) =>
+            lamG('f', arrG(C, A), (f) => lamG('g', arrG(C, A), (g) => coeqCoreOf(C, A, f, g).ty)),
+          ),
+        ),
+      ),
+      E.ident('C'),
+      E.ident('A'),
+      E.ident('f'),
+      E.ident('g'),
+    ),
+    transparency: 'reducible',
+  });
+
+  env.withNamespace('Coeq', () => {
+    elabDef(env, {
+      name: 'in',
+      binders: [
+        E.imp('C', E.grpd(0)),
+        E.imp('A', E.grpd(0)),
+        E.imp('f', E.arrow(E.ident('C'), E.ident('A'))),
+        E.imp('g', E.arrow(E.ident('C'), E.ident('A'))),
+        E.exp('a', E.ident('A')),
+      ],
+      ty: E.app('Coeq', E.ident('C'), E.ident('A'), E.ident('f'), E.ident('g')),
+      body: E.app(
+        E.core(
+          lamG('C', grpdU(0), (C) =>
+            lamG('A', grpdU(0), (A) =>
+              lamG('f', arrG(C, A), (f) =>
+                lamG('g', arrG(C, A), (g) =>
+                  lamG('a', A, (a) => {
+                    const c = coeqCoreOf(C, A, f, g);
+                    return pushoutInl(A, A, c.span, c.lMap, c.rMap, a);
+                  }),
+                ),
+              ),
+            ),
+          ),
+        ),
+        E.ident('C'),
+        E.ident('A'),
+        E.ident('f'),
+        E.ident('g'),
+        E.ident('a'),
+      ),
+      transparency: 'reducible',
+    });
+
+    elabTheorem(env, {
+      name: 'glue',
+      binders: [
+        E.imp('C', E.grpd(0)),
+        E.imp('A', E.grpd(0)),
+        E.imp('f', E.arrow(E.ident('C'), E.ident('A'))),
+        E.imp('g', E.arrow(E.ident('C'), E.ident('A'))),
+        E.exp('c', E.ident('C')),
+      ],
+      ty: E.eq(
+        E.app(E.explicitRef('Coeq.in'), E.ident('C'), E.ident('A'), E.ident('f'), E.ident('g'), E.app(E.ident('f'), E.ident('c'))),
+        E.app(E.explicitRef('Coeq.in'), E.ident('C'), E.ident('A'), E.ident('f'), E.ident('g'), E.app(E.ident('g'), E.ident('c'))),
+        E.app('Coeq', E.ident('C'), E.ident('A'), E.ident('f'), E.ident('g')),
+      ),
+      proof: E.app(
+        E.core(
+          lamG('C', grpdU(0), (C) =>
+            lamG('A', grpdU(0), (A) =>
+              lamG('f', arrG(C, A), (f) =>
+                lamG('g', arrG(C, A), (g) =>
+                  lamG('x', C, (x) => {
+                    const co = coeqCoreOf(C, A, f, g);
+                    const gLeft = pushoutGlue(A, A, co.span, co.lMap, co.rMap, inl(C, A, x));
+                    const gRight = pushoutGlue(A, A, co.span, co.lMap, co.rMap, inr(C, A, appG(g, x)));
+                    return eqTrans(
+                      co.ty,
+                      pushoutInl(A, A, co.span, co.lMap, co.rMap, appG(f, x)),
+                      pushoutInr(A, A, co.span, co.lMap, co.rMap, appG(g, x)),
+                      pushoutInl(A, A, co.span, co.lMap, co.rMap, appG(g, x)),
+                      eqSym(
+                        co.ty,
+                        pushoutInl(A, A, co.span, co.lMap, co.rMap, appG(g, x)),
+                        pushoutInr(A, A, co.span, co.lMap, co.rMap, appG(g, x)),
+                        gRight,
+                      ),
+                      gLeft,
+                    );
+                  }),
+                ),
+              ),
+            ),
+          ),
+        ),
+        E.ident('C'),
+        E.ident('A'),
+        E.ident('f'),
+        E.ident('g'),
+        E.ident('c'),
+      ),
+    });
+  });
+
+  // Set Quotient `SetQuot (A : Type) (R : A -> A -> Type) : Type := Trunc 1 (Coeq (Σ x y, R x y) A fst snd)`
+  elabDef(env, {
+    name: 'SetQuot',
+    binders: [
+      E.exp('A', E.grpd(0)),
+      E.exp('R', E.arrow(E.ident('A'), E.arrow(E.ident('A'), E.grpd(0)))),
+    ],
+    ty: E.grpd(0),
+    body: E.app(
+      'Trunc',
+      E.natLit(1),
+      E.app(
+        'Coeq',
+        E.sigma(
+          'x',
+          E.ident('A'),
+          E.sigma('y', E.ident('A'), E.app(E.ident('R'), E.ident('x'), E.ident('y'))),
+        ),
+        E.ident('A'),
+        E.lam(
+          [
+            E.exp(
+              't',
+              E.sigma(
+                'x',
+                E.ident('A'),
+                E.sigma('y', E.ident('A'), E.app(E.ident('R'), E.ident('x'), E.ident('y'))),
+              ),
+            ),
+          ],
+          E.proj(E.ident('t'), 'fst'),
+        ),
+        E.lam(
+          [
+            E.exp(
+              't',
+              E.sigma(
+                'x',
+                E.ident('A'),
+                E.sigma('y', E.ident('A'), E.app(E.ident('R'), E.ident('x'), E.ident('y'))),
+              ),
+            ),
+          ],
+          E.proj(E.proj(E.ident('t'), 'snd'), 'fst'),
+        ),
+      ),
+    ),
+    transparency: 'reducible',
+  });
+
+  env.withNamespace('SetQuot', () => {
+    elabDef(env, {
+      name: 'mk',
+      binders: [
+        E.imp('A', E.grpd(0)),
+        E.imp('R', E.arrow(E.ident('A'), E.arrow(E.ident('A'), E.grpd(0)))),
+        E.exp('a', E.ident('A')),
+      ],
+      ty: E.app('SetQuot', E.ident('A'), E.ident('R')),
+      body: E.app(
+        'Trunc.in',
+        E.natLit(1),
+        E.hole(),
+        E.app('Coeq.in', E.ident('a')),
+      ),
+      transparency: 'reducible',
+    });
+
+    elabTheorem(env, {
+      name: 'isSet',
+      binders: [
+        E.exp('A', E.grpd(0)),
+        E.exp('R', E.arrow(E.ident('A'), E.arrow(E.ident('A'), E.grpd(0)))),
+      ],
+      ty: E.app('IsSetGrpd', E.app('SetQuot', E.ident('A'), E.ident('R'))),
+      proof: E.app('Trunc.isTrunc', E.natLit(1), E.hole()),
+    });
+
+    elabTheorem(env, {
+      name: 'sound',
+      binders: [
+        E.imp('A', E.grpd(0)),
+        E.imp('R', E.arrow(E.ident('A'), E.arrow(E.ident('A'), E.grpd(0)))),
+        E.imp('a', E.ident('A')),
+        E.imp('b', E.ident('A')),
+        E.exp('r', E.app(E.ident('R'), E.ident('a'), E.ident('b'))),
+      ],
+      ty: E.eq(
+        E.app(E.explicitRef('SetQuot.mk'), E.ident('A'), E.ident('R'), E.ident('a')),
+        E.app(E.explicitRef('SetQuot.mk'), E.ident('A'), E.ident('R'), E.ident('b')),
+        E.app('SetQuot', E.ident('A'), E.ident('R')),
+      ),
+      proof: E.app(
+        E.core(
+          lamG('A', grpdU(0), (A) =>
+            lamG('R', arrG(A, arrG(A, grpdU(0))), (R) =>
+              lamG('a', A, (a) =>
+                lamG('b', A, (b) =>
+                  lamG('r', appG(R, a, b), (r) => {
+                    const relTot = sigmaG('x', A, (x) => sigmaG('y', A, (y) => appG(R, x, y)));
+                    const fstMap = lamG('t', relTot, (t) => fstG(t));
+                    const sndMap = lamG('t', relTot, (t) => fstG(sndG(t)));
+                    const co = coeqCoreOf(relTot, A, fstMap, sndMap);
+                    const triple = pairG(
+                      'x',
+                      A,
+                      (x) => sigmaG('y', A, (y) => appG(R, x, y)),
+                      a,
+                      pairG('y', A, (y) => appG(R, a, y), b, r),
+                    );
+                    const gLeft = pushoutGlue(A, A, co.span, co.lMap, co.rMap, inl(relTot, A, triple));
+                    const gRight = pushoutGlue(A, A, co.span, co.lMap, co.rMap, inr(relTot, A, b));
+                    const coGlue = eqTrans(
+                      co.ty,
+                      pushoutInl(A, A, co.span, co.lMap, co.rMap, a),
+                      pushoutInr(A, A, co.span, co.lMap, co.rMap, b),
+                      pushoutInl(A, A, co.span, co.lMap, co.rMap, b),
+                      eqSym(
+                        co.ty,
+                        pushoutInl(A, A, co.span, co.lMap, co.rMap, b),
+                        pushoutInr(A, A, co.span, co.lMap, co.rMap, b),
+                        gRight,
+                      ),
+                      gLeft,
+                    );
+                    return eqAp(
+                      co.ty,
+                      truncG(succ(zero), co.ty),
+                      lamG('q', co.ty, (q) => truncIn(succ(zero), co.ty, q)),
+                      pushoutInl(A, A, co.span, co.lMap, co.rMap, a),
+                      pushoutInl(A, A, co.span, co.lMap, co.rMap, b),
+                      coGlue,
+                    );
+                  }),
+                ),
+              ),
+            ),
+          ),
+        ),
+        E.ident('A'),
+        E.ident('R'),
+        E.ident('a'),
+        E.ident('b'),
+        E.ident('r'),
+      ),
+    });
+
+    const setQuotRecCore = lamG('A', grpdU(0), (A) =>
+      lamG('R', arrG(A, arrG(A, grpdU(0))), (R) =>
+        lamG('B', grpdU(0), (B) =>
+          lamG('hSetB', appG(isTruncCoreBody, succ(zero), B), (hSetB) =>
+            lamG('f', arrG(A, B), (f) =>
+              lamG(
+                'hResp',
+                piG('x', A, (x) =>
+                  piG('y', A, (y) => arrG(appG(R, x, y), eqG(B, appG(f, x), appG(f, y)))),
+                ),
+                (hResp) => {
+                  const relTot = sigmaG('x', A, (x) => sigmaG('y', A, (y) => appG(R, x, y)));
+                  const fstMap = lamG('t', relTot, (t) => fstG(t));
+                  const sndMap = lamG('t', relTot, (t) => fstG(sndG(t)));
+                  const co = coeqCoreOf(relTot, A, fstMap, sndMap);
+                  const sqTy = truncG(succ(zero), co.ty);
+                  return lamG('q', sqTy, (q) =>
+                    truncInd(
+                      0,
+                      succ(zero),
+                      co.ty,
+                      '_q',
+                      () => B,
+                      lamG('_q', sqTy, () => hSetB),
+                      'c',
+                      (c) =>
+                        pushoutInd(
+                          0,
+                          A,
+                          A,
+                          co.span,
+                          co.lMap,
+                          co.rMap,
+                          '_c',
+                          () => B,
+                          'a1',
+                          (a1) => appG(f, a1),
+                          'a2',
+                          (a2) => appG(f, a2),
+                          's',
+                          (s) =>
+                            sumElim(
+                              relTot,
+                              A,
+                              's0',
+                              (s0) =>
+                                eqG(
+                                  B,
+                                  coeG(
+                                    0,
+                                    B,
+                                    B,
+                                    eqAp(
+                                      co.ty,
+                                      grpdU(0),
+                                      lamG('_z', co.ty, () => B),
+                                      pushoutInl(A, A, co.span, co.lMap, co.rMap, appG(co.lMap, s0)),
+                                      pushoutInr(A, A, co.span, co.lMap, co.rMap, appG(co.rMap, s0)),
+                                      pushoutGlue(A, A, co.span, co.lMap, co.rMap, s0),
+                                    ),
+                                    appG(f, appG(co.lMap, s0)),
+                                  ),
+                                  appG(f, appG(co.rMap, s0)),
+                                ),
+                              't',
+                              (t) => appG(hResp, fstG(t), fstG(sndG(t)), sndG(sndG(t))),
+                              'a',
+                              (a) => refl(B, appG(f, a)),
+                              s,
+                            ),
+                          c,
+                        ),
+                      q,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    elabDef(env, {
+      name: 'rec',
+      binders: [
+        E.imp('A', E.grpd(0)),
+        E.imp('R', E.arrow(E.ident('A'), E.arrow(E.ident('A'), E.grpd(0)))),
+        E.imp('B', E.grpd(0)),
+        E.exp('hSetB', E.app('IsSetGrpd', E.ident('B'))),
+        E.exp('f', E.arrow(E.ident('A'), E.ident('B'))),
+        E.exp(
+          'hResp',
+          E.pi(
+            [
+              E.exp('x', E.ident('A')),
+              E.exp('y', E.ident('A')),
+              E.exp('r', E.app(E.ident('R'), E.ident('x'), E.ident('y'))),
+            ],
+            E.eq(E.app(E.ident('f'), E.ident('x')), E.app(E.ident('f'), E.ident('y')), E.ident('B')),
+          ),
+        ),
+        E.exp('q', E.app('SetQuot', E.ident('A'), E.ident('R'))),
+      ],
+      ty: E.ident('B'),
+      body: E.app(
+        E.core(setQuotRecCore),
+        E.ident('A'),
+        E.ident('R'),
+        E.ident('B'),
+        E.ident('hSetB'),
+        E.ident('f'),
+        E.ident('hResp'),
+        E.ident('q'),
+      ),
+      transparency: 'reducible',
+    });
+  });
+
+  installComputabilityTacticsOnly(env);
   return env;
 }
 

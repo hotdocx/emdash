@@ -1,11 +1,12 @@
 {
   "format": "endash-book-series-v1",
   "seriesId": "endash-monographs",
-  "seriesTitle": "Functorial Type Theory, Synthetic Higher Algebra, & Algebraic Geometry",
-  "seriesSubtitle": "Machine-Checked Three-Volume Monographs Over the endash Direct Kernel",
+  "seriesTitle": "Functorial Type Theory, Synthetic Higher Algebra, Algebraic Geometry, & Higher Computability",
+  "seriesSubtitle": "Machine-Checked Four-Volume Monographs Over the endash Direct Kernel",
   "catalogPath": "catalogs/lurie-ha-map.json",
   "agCatalogPath": "catalogs/stacks-ega-map.json",
   "rhCatalogPath": "catalogs/rh-spine-map.json",
+  "hctCatalogPath": "catalogs/higher-computability-map.json",
   "volumes": [
     {
       "id": "vol0-functorial-type-theory",
@@ -35,6 +36,16 @@
       "shortTitle": "Volume II · Algebraic Geometry",
       "dir": "vol2-algebraic-geometry",
       "dependsOnVolumes": ["vol0", "vol1"],
+      "required": true
+    },
+    {
+      "id": "vol3-higher-computability",
+      "slug": "vol3",
+      "volumeNumber": 3,
+      "title": "Functorial Type Theory, Volume III: Synthetic & Higher Computability Theory",
+      "shortTitle": "Volume III · Higher Computability",
+      "dir": "vol3-higher-computability",
+      "dependsOnVolumes": ["vol0", "vol1", "vol2"],
       "required": true
     }
   ]

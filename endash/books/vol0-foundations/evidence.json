@@ -5915,6 +5915,58 @@
           "symbol": "GroupTheory.burnside_orbit_counting_lemma"
         }
       ]
+    },
+    "TT-WTYPE-TREES": {
+      "status": "checked",
+      "statement": "Martin-Löf polynomial well-founded trees WType(A, B) support arbitrary ∞-groupoidal branching arities B(a) (including Circle) and dependent recursion WType.rec with O(1) judgmental head β-computation on WType.sup and 0 axioms.",
+      "owners": [
+        {
+          "module": "Init.Prelude",
+          "symbol": "WType.rec"
+        },
+        {
+          "module": "Init.Prelude",
+          "symbol": "WType.node"
+        },
+        {
+          "module": "Init.Prelude",
+          "symbol": "WType.subtrees"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k1_trunc_wtype_kernel_and_vol0_sync.test.ts",
+          "symbol": "WType.rec"
+        }
+      ]
+    },
+    "TT-NAT-TRUNC-LADDER": {
+      "status": "checked",
+      "statement": "Nat-indexed HoTT (d - 1)-truncation Trunc(d, A) and IsTruncFromProp(d, P) unify propositional truncation PropTrunc = Trunc 0 A, set truncation Trunc 1 A ≃ Trunc0 A, set quotients SetQuot(A, R), uniform Π/Σ truncation closure, and finite Postnikov truncations with 0 axioms while rejecting unguarded Kraus escape.",
+      "owners": [
+        {
+          "module": "Init.Prelude",
+          "symbol": "Trunc.ind"
+        },
+        {
+          "module": "Init.Prelude",
+          "symbol": "PropTrunc.empty_elim"
+        },
+        {
+          "module": "Init.Prelude",
+          "symbol": "IsTruncFromProp.sigma"
+        },
+        {
+          "module": "Init.Prelude",
+          "symbol": "SetQuot.sound"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_k1_trunc_wtype_kernel_and_vol0_sync.test.ts",
+          "symbol": "PropTrunc.empty_elim"
+        }
+      ]
     }
   }
 }

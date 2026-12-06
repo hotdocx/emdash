@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "id": "vol3-higher-computability",
+  "volumeNumber": 3,
+  "title": "Synthetic & Higher Computability Theory",
+  "subtitle": "Rosolini Dominances, Directed Mealy Transducers, Read-Controlled Tape Locality, Finite-Return Feedback Traces, Space-Branching WType Search, Step-Indexed Universal Machines, Higher s-m-n & Kleene Recursion, Untruncated Higher PCAs, Assemblies & Directed Turing Categories, Hyland's Effective Topos, Internal Dominances, Boolean Univalence vs. LEM, Internal Church's Thesis, Groupoid Classifier Obstructions, and Effective Analysis & Homology",
+  "displayTitle": "Functorial Type Theory, Volume III: Synthetic & Higher Computability Theory",
+  "edition": "Volume III · endash direct-kernel Higher Computability & Realizability edition",
+  "editionVersion": "1.0.0-endash",
+  "publicationDate": "2026-12-06",
+  "status": "active",
+  "authors": [
+    "The emdash and endash contributors"
+  ],
+  "license": {
+    "spdx": "CC-BY-SA-3.0",
+    "name": "Creative Commons Attribution-ShareAlike 3.0 Unported",
+    "file": "LICENSE.md",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "provenance": {
+    "credits": "CREDITS.md",
+    "thirdPartySources": "references/bibliography.md"
+  },
+  "evidence": "evidence.json",
+  "renderer": {
+    "documentSlug": "vol3-higher-computability",
+    "output": "../../dist/books/vol3/index.html",
+    "layout": "single-column"
+  },
+  "sources": [
+    {
+      "id": "edition-notice",
+      "kind": "frontmatter",
+      "path": "frontmatter/00-title.md"
+    },
+    {
+      "id": "preface",
+      "kind": "frontmatter",
+      "path": "frontmatter/01-preface.md"
+    },
+    {
+      "id": "how-to-read",
+      "kind": "frontmatter",
+      "path": "frontmatter/02-how-to-read.md"
+    },
+    {
+      "id": "contents",
+      "kind": "frontmatter",
+      "path": "frontmatter/03-contents.md"
+    },
+    {
+      "id": "chapter-1",
+      "kind": "chapter",
+      "path": "chapters/01-truncation-modalities-first-hit-and-dominances.md"
+    },
+    {
+      "id": "chapter-2",
+      "kind": "chapter",
+      "path": "chapters/02-directed-interfaces-walking-end-and-mealy-transducers.md"
+    },
+    {
+      "id": "chapter-3",
+      "kind": "chapter",
+      "path": "chapters/03-polynomial-controllers-moore-memories-and-loop-tape.md"
+    },
+    {
+      "id": "chapter-4",
+      "kind": "chapter",
+      "path": "chapters/04-temporal-presheaves-guarded-execution-and-finite-return-trace.md"
+    },
+    {
+      "id": "chapter-5",
+      "kind": "chapter",
+      "path": "chapters/05-coherent-search-problems-and-homotopical-obstructions.md"
+    },
+    {
+      "id": "chapter-6",
+      "kind": "chapter",
+      "path": "chapters/06-machines-as-data-universal-evaluators-and-cech-descent.md"
+    },
+    {
+      "id": "chapter-7",
+      "kind": "chapter",
+      "path": "chapters/07-higher-smn-staging-wtype-trees-and-kleene-normal-form.md"
+    },
+    {
+      "id": "chapter-8",
+      "kind": "chapter",
+      "path": "chapters/08-observation-shape-diagonals-halting-rice-and-totality.md"
+    },
+    {
+      "id": "chapter-9",
+      "kind": "chapter",
+      "path": "chapters/09-kleene-second-recursion-and-semantic-homotopy-equalizer.md"
+    },
+    {
+      "id": "chapter-10",
+      "kind": "chapter",
+      "path": "chapters/10-higher-typed-pcas-bracket-abstraction-and-blum-swan.md"
+    },
+    {
+      "id": "chapter-11",
+      "kind": "chapter",
+      "path": "chapters/11-higher-typed-assemblies-and-nat-uniform-witness-truncation.md"
+    },
+    {
+      "id": "chapter-12",
+      "kind": "chapter",
+      "path": "chapters/12-cockett-hofstra-turing-categories-and-directed-assemblies.md"
+    },
+    {
+      "id": "chapter-13",
+      "kind": "chapter",
+      "path": "chapters/13-realizability-tripos-pers-and-hyland-effective-topos.md"
+    },
+    {
+      "id": "chapter-14",
+      "kind": "chapter",
+      "path": "chapters/14-internal-dominances-double-negation-and-synthetic-post.md"
+    },
+    {
+      "id": "chapter-15",
+      "kind": "chapter",
+      "path": "chapters/15-boolean-univalence-obstruction-and-quotient-xor-resolution.md"
+    },
+    {
+      "id": "chapter-16",
+      "kind": "chapter",
+      "path": "chapters/16-atlas-tracking-internal-church-thesis-and-loop-extraction.md"
+    },
+    {
+      "id": "chapter-17",
+      "kind": "chapter",
+      "path": "chapters/17-iterated-deloopings-and-full-witness-classifier-obstruction.md"
+    },
+    {
+      "id": "chapter-18",
+      "kind": "chapter",
+      "path": "chapters/18-effective-cauchy-reals-specker-divergence-and-tracked-homology.md"
+    },
+    {
+      "id": "appendix-evidence",
+      "kind": "appendix",
+      "path": "appendices/a-evidence.md"
+    },
+    {
+      "id": "appendix-concordance",
+      "kind": "appendix",
+      "path": "appendices/b-constructive-boundaries-and-concordance.md"
+    },
+    {
+      "id": "bibliography",
+      "kind": "backmatter",
+      "path": "references/bibliography.md"
+    },
+    {
+      "id": "book-credits",
+      "kind": "backmatter",
+      "path": "CREDITS.md"
+    },
+    {
+      "id": "book-license",
+      "kind": "backmatter",
+      "path": "LICENSE.md"
+    }
+  ]
+}

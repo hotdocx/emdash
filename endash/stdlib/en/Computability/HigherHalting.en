@@ -1,0 +1,668 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 8
+  Module: `Computability.HigherHalting`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. `NC-28b` Part 1 (`Σ⁰₁` Point Halting Diagonal at Observation Shape `L = 1`):
+       direct intuitionistic Lawvere–Turing self-diagonalization proving that NO total
+       program `cDec : CodeVal` can decide halting of `evalUniv`
+       (`computable_halting_decider_obstruction : TotalHaltingDeciderCode -> Empty`,
+       `@[hct "8.2"]`, `@[eff "EffectiveTopos.Computability.Halting"]`);
+    2. Purely Intuitionistic Rice's Theorem (`rice_semantic_decider_obstruction : ... -> Empty`,
+       `@[hct "8.2"]`) via `codeS11` self-specialization (zero `LEM`, zero Markov's Principle!)
+       for any extensional semantic property separating an inhabited program `pTrue` from `codeDiverge`;
+    3. `NC-28b` Part 2 (`Π⁰₂` Countable Totality Diagonal at Observation Shape `L = Nat`,
+       `@[hct "8.5"]`): Kleene's countable totality diagonal refuting any total computable
+       enumeration of total `Nat -> Nat` programs (`totality_not_computably_enumerable : ... -> Empty`),
+       plus constructive Post separation proving co-halting `¬Halts` cannot be semidecidable
+       by a `CodeVal` (`coHalts_not_semidecidable_obstruction : ... -> Empty`).
+-/
+
+import Init.Data.List
+import Computability.HigherSmnNormalForm
+
+namespace Computability
+
+-- ============================================================================
+-- 1. `NC-28b` Part 1: `Σ⁰₁` Point Halting Diagonal (`L = 1`, `@[hct "8.2"]`)
+-- ============================================================================
+
+def elimEmpty {A : Type} (e : Empty) : A :=
+  @absurd Empty A e (fun (x : Empty) => x)
+
+def BiImp (A B : Type) : Type :=
+  Prod (A -> B) (B -> A)
+
+def boolToBitCode (b : Bool) : CodeVal :=
+  CodeVal.atom (if b then 1 else 0)
+
+/-- A total computable Boolean halting decider inside `evalUniv`: a program `cDec : CodeVal`
+    that halts on every `(e, x)` returning `atom 1` (`true`) or `atom 0` (`false`) iff `e` halts on `x`. -/
+def TotalHaltingDeciderCode : Type :=
+  Sigma (cDec : CodeVal),
+    forall (e x : CodeVal),
+      Sigma (k : Nat),
+        Sigma (b : Bool),
+          Prod
+            (evalUniv k cDec (CodeVal.pair e x) = Option.some (boolToBitCode b))
+            (BiImp (b = true) (Halts (haltsUnivSchedule e x)))
+
+def codeSelfPair : CodeVal :=
+  codePair codeId codeId
+
+/-- Self-diagonal spoiler program `haltingSpoiler cDec`:
+    given `u`, computes `cDec (pair u u)`; if `0` (`false`), returns `atom 0`;
+    if `1` (`true`), enters `codeDiverge`! -/
+def haltingSpoiler (cDec : CodeVal) : CodeVal :=
+  codeComp (codeBranch (codeConst (CodeVal.atom 0)) codeDiverge) (codeComp cDec codeSelfPair)
+
+theorem haltingSpoiler_halts_when_false
+    (cDec u : CodeVal)
+    (k : Nat)
+    (hDecFalse : evalUniv k cDec (CodeVal.pair u u) = Option.some (CodeVal.atom 0)) :
+    evalUniv (Nat.succ (Nat.succ (Nat.succ (Nat.succ k)))) (haltingSpoiler cDec) u =
+      Option.some (CodeVal.atom 0) := by
+  have hDecLift : evalUniv (Nat.succ (Nat.succ k)) cDec (CodeVal.pair u u) = Option.some (CodeVal.atom 0) :=
+    evalUniv_succ_mono (Nat.succ k) cDec (CodeVal.pair u u) (CodeVal.atom 0)
+      (evalUniv_succ_mono k cDec (CodeVal.pair u u) (CodeVal.atom 0) hDecFalse)
+  have hInner :
+      evalUniv (Nat.succ (Nat.succ (Nat.succ k))) (codeComp cDec codeSelfPair) u =
+        Option.some (CodeVal.atom 0) :=
+    calc
+      optBindCode (evalUniv (Nat.succ (Nat.succ k)) cDec) (evalUniv (Nat.succ (Nat.succ k)) codeSelfPair u)
+        = evalUniv (Nat.succ (Nat.succ k)) cDec (CodeVal.pair u u) := rfl
+      _ = Option.some (CodeVal.atom 0) := hDecLift
+  exact
+    (calc
+      optBindCode
+        (evalUniv (Nat.succ (Nat.succ (Nat.succ k))) (codeBranch (codeConst (CodeVal.atom 0)) codeDiverge))
+        (evalUniv (Nat.succ (Nat.succ (Nat.succ k))) (codeComp cDec codeSelfPair) u)
+        = optBindCode
+            (evalUniv (Nat.succ (Nat.succ (Nat.succ k))) (codeBranch (codeConst (CodeVal.atom 0)) codeDiverge))
+            (Option.some (CodeVal.atom 0)) :=
+          congrArg
+            (optBindCode (evalUniv (Nat.succ (Nat.succ (Nat.succ k))) (codeBranch (codeConst (CodeVal.atom 0)) codeDiverge)))
+            hInner
+      _ = Option.some (CodeVal.atom 0) := rfl)
+
+theorem optBind_branch_true_none
+    (cDec u : CodeVal)
+    (k m : Nat)
+    (hDecTrue : evalUniv k cDec (CodeVal.pair u u) = Option.some (CodeVal.atom 1))
+    (o : Option CodeVal)
+    (hEq : evalUniv m (codeComp cDec codeSelfPair) u = o) :
+    optBindCode (evalUniv m (codeBranch (codeConst (CodeVal.atom 0)) codeDiverge)) o =
+      (Option.none : Option CodeVal) := by
+  cases o with
+  | none => rfl
+  | some w =>
+    cases m with
+    | zero =>
+      exact elimEmpty (optionNone_ne_some hEq)
+    | succ m1 =>
+      cases m1 with
+      | zero =>
+        exact elimEmpty (optionNone_ne_some hEq)
+      | succ m2 =>
+        cases m2 with
+        | zero =>
+          exact elimEmpty (optionNone_ne_some hEq)
+        | succ m3 =>
+          have hAtM2 : evalUniv (Nat.succ (Nat.succ m3)) cDec (CodeVal.pair u u) = Option.some w := hEq
+          have hW : w = CodeVal.atom 1 :=
+            evalUniv_unique (Nat.succ (Nat.succ m3)) k cDec (CodeVal.pair u u) w (CodeVal.atom 1) hAtM2 hDecTrue
+          exact
+            (calc
+              evalUniv (Nat.succ (Nat.succ (Nat.succ m3))) (codeBranch (codeConst (CodeVal.atom 0)) codeDiverge) w
+                = evalUniv (Nat.succ (Nat.succ (Nat.succ m3))) (codeBranch (codeConst (CodeVal.atom 0)) codeDiverge) (CodeVal.atom 1) :=
+                  congrArg (evalUniv (Nat.succ (Nat.succ (Nat.succ m3))) (codeBranch (codeConst (CodeVal.atom 0)) codeDiverge)) hW
+              _ = evalUniv (Nat.succ (Nat.succ m3)) codeDiverge (CodeVal.atom 1) := rfl
+              _ = (Option.none : Option CodeVal) := evalUniv_codeDiverge_none (Nat.succ (Nat.succ m3)) (CodeVal.atom 1))
+
+theorem haltingSpoiler_diverges_when_true
+    (cDec u : CodeVal)
+    (k fuel : Nat)
+    (hDecTrue : evalUniv k cDec (CodeVal.pair u u) = Option.some (CodeVal.atom 1)) :
+    evalUniv fuel (haltingSpoiler cDec) u = (Option.none : Option CodeVal) := by
+  cases fuel with
+  | zero => rfl
+  | succ m =>
+    exact optBind_branch_true_none cDec u k m hDecTrue (evalUniv m (codeComp cDec codeSelfPair) u) rfl
+
+theorem haltingSpoiler_contradiction
+    (cDec sp : CodeVal)
+    (hSpEq : sp = haltingSpoiler cDec)
+    (k : Nat)
+    (bit : Bool) :
+    evalUniv k cDec (CodeVal.pair sp sp) = Option.some (boolToBitCode bit) ->
+    BiImp (bit = true) (Halts (haltsUnivSchedule sp sp)) ->
+    Empty := by
+  cases bit with
+  | false =>
+    intro hF iffF
+    have hRun0 :
+        evalUniv (Nat.succ (Nat.succ (Nat.succ (Nat.succ k)))) sp sp =
+          Option.some (CodeVal.atom 0) :=
+      calc
+        evalUniv (Nat.succ (Nat.succ (Nat.succ (Nat.succ k)))) sp sp
+          = evalUniv (Nat.succ (Nat.succ (Nat.succ (Nat.succ k)))) (haltingSpoiler cDec) sp :=
+            congrArg (fun p => evalUniv (Nat.succ (Nat.succ (Nat.succ (Nat.succ k)))) p sp) hSpEq
+        _ = Option.some (CodeVal.atom 0) := haltingSpoiler_halts_when_false cDec sp k hF
+    have hSome : haltsUnivSchedule sp sp (Nat.succ (Nat.succ (Nat.succ (Nat.succ k)))) = true :=
+      calc
+        Option.isSome (evalUniv (Nat.succ (Nat.succ (Nat.succ (Nat.succ k)))) sp sp)
+          = Option.isSome (Option.some (CodeVal.atom 0)) := congrArg Option.isSome hRun0
+        _ = true := rfl
+    exact
+      Bool.false_ne_true
+        (iffF.snd (PropTrunc.mk ((Nat.succ (Nat.succ (Nat.succ (Nat.succ k))), hSome) : RawHit (haltsUnivSchedule sp sp))))
+  | true =>
+    intro hT iffT
+    exact
+      PropTrunc.rec
+        Empty.isProp
+        (fun (w : RawHit (haltsUnivSchedule sp sp)) =>
+          Bool.false_ne_true
+            (calc
+              false
+                = Option.isSome (Option.none : Option CodeVal) := rfl
+              _ = Option.isSome (evalUniv w.fst (haltingSpoiler cDec) sp) :=
+                  congrArg Option.isSome (Eq.symm (haltingSpoiler_diverges_when_true cDec sp k w.fst hT))
+              _ = Option.isSome (evalUniv w.fst sp sp) :=
+                  congrArg (fun p => Option.isSome (evalUniv w.fst p sp)) (Eq.symm hSpEq)
+              _ = true := w.snd))
+        (iffT.fst rfl)
+
+/-- **`NC-28b` (Part 1 — Constructive Undecidability of Point Halting, `@[hct "8.2"]`)**:
+    NO total program in `evalUniv` can decide halting of `evalUniv` (`TotalHaltingDeciderCode -> Empty`, `0` axioms)! -/
+@[hct "8.2" "Constructive Undecidability of Point Halting", eff "EffectiveTopos.Computability.Halting", vol3 "chapter-8"]
+theorem computable_halting_decider_obstruction
+    (dec : TotalHaltingDeciderCode) :
+    Empty :=
+  let cDec := dec.fst
+  let sp := haltingSpoiler cDec
+  let diagRun := dec.snd sp sp
+  haltingSpoiler_contradiction
+    cDec
+    sp
+    rfl
+    diagRun.fst
+    diagRun.snd.fst
+    diagRun.snd.snd.fst
+    diagRun.snd.snd.snd
+
+-- ============================================================================
+-- 2. Purely Intuitionistic Rice's Theorem via `codeS11` (`@[hct "8.2"]`)
+-- ============================================================================
+
+def SameEvalBehavior (p1 p2 : CodeVal) : Type :=
+  forall (x : CodeVal),
+    Prod
+      (forall (k : Nat) (v : CodeVal), evalUniv k p1 x = Option.some v -> Sigma (m : Nat), evalUniv m p2 x = Option.some v)
+      (forall (m : Nat) (v : CodeVal), evalUniv m p2 x = Option.some v -> Sigma (k : Nat), evalUniv k p1 x = Option.some v)
+
+/-- Self-specializing Rice spoiler template `riceTemplate cRice cVal`:
+    given `pair u x`, computes `cRice (s11 u u)`;
+    if `0` (`false`), returns constant `cVal`; if `1` (`true`), enters `codeDiverge`! -/
+def codeSelfSpec : CodeVal :=
+  codeComp codeS11 (codePair codeFst codeFst)
+
+theorem evalUniv_codeSelfSpec (u x : CodeVal) :
+    evalUniv 8 codeSelfSpec (CodeVal.pair u x) = Option.some (s11 u u) :=
+  rfl
+
+def riceTemplate (cRice cVal : CodeVal) : CodeVal :=
+  codeComp (codeBranch (codeConst cVal) codeDiverge) (codeComp cRice codeSelfSpec)
+
+def riceDiagCode (cRice cVal : CodeVal) : CodeVal :=
+  s11 (riceTemplate cRice cVal) (riceTemplate cRice cVal)
+
+theorem riceDiag_halts_when_false
+    (cRice cVal x : CodeVal)
+    (k : Nat)
+    (hFalse : evalUniv k cRice (riceDiagCode cRice cVal) = Option.some (CodeVal.atom 0)) :
+    evalUniv
+      (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.add k 8)))))))
+      (riceDiagCode cRice cVal)
+      x = Option.some cVal :=
+  let tpl := riceTemplate cRice cVal
+  let eStar := riceDiagCode cRice cVal
+  let N := Nat.succ (Nat.add k 8)
+  let hSpec8 : evalUniv (Nat.add k 8) codeSelfSpec (CodeVal.pair tpl x) = Option.some eStar :=
+    calc
+      evalUniv (Nat.add k 8) codeSelfSpec (CodeVal.pair tpl x)
+        = evalUniv (Nat.add 8 k) codeSelfSpec (CodeVal.pair tpl x) :=
+          congrArg (fun n => evalUniv n codeSelfSpec (CodeVal.pair tpl x)) (Nat.add_comm k 8)
+      _ = Option.some eStar :=
+          evalUniv_mono 8 k codeSelfSpec (CodeVal.pair tpl x) eStar (evalUniv_codeSelfSpec tpl x)
+  let hSpec : evalUniv N codeSelfSpec (CodeVal.pair tpl x) = Option.some eStar :=
+    evalUniv_succ_mono (Nat.add k 8) codeSelfSpec (CodeVal.pair tpl x) eStar hSpec8
+  let hRiceLift : evalUniv N cRice eStar = Option.some (CodeVal.atom 0) :=
+    evalUniv_succ_mono (Nat.add k 8) cRice eStar (CodeVal.atom 0)
+      (evalUniv_mono k 8 cRice eStar (CodeVal.atom 0) hFalse)
+  let hInner : evalUniv (Nat.succ N) (codeComp cRice codeSelfSpec) (CodeVal.pair tpl x) = Option.some (CodeVal.atom 0) :=
+    calc
+      optBindCode (evalUniv N cRice) (evalUniv N codeSelfSpec (CodeVal.pair tpl x))
+        = optBindCode (evalUniv N cRice) (Option.some eStar) :=
+          congrArg (optBindCode (evalUniv N cRice)) hSpec
+      _ = Option.some (CodeVal.atom 0) := hRiceLift
+  let hTpl : evalUniv (Nat.succ (Nat.succ N)) tpl (CodeVal.pair tpl x) = Option.some cVal :=
+    calc
+      optBindCode
+        (evalUniv (Nat.succ N) (codeBranch (codeConst cVal) codeDiverge))
+        (evalUniv (Nat.succ N) (codeComp cRice codeSelfSpec) (CodeVal.pair tpl x))
+        = optBindCode
+            (evalUniv (Nat.succ N) (codeBranch (codeConst cVal) codeDiverge))
+            (Option.some (CodeVal.atom 0)) :=
+          congrArg
+            (optBindCode (evalUniv (Nat.succ N) (codeBranch (codeConst cVal) codeDiverge)))
+            hInner
+      _ = Option.some cVal := rfl
+  s11_forward (Nat.succ (Nat.succ N)) tpl tpl x cVal hTpl
+
+theorem riceInner_unique_one
+    (cRice cVal x : CodeVal)
+    (k m : Nat)
+    (hTrue : evalUniv k cRice (riceDiagCode cRice cVal) = Option.some (CodeVal.atom 1))
+    (w : CodeVal)
+    (hInner : evalUniv m (codeComp cRice codeSelfSpec) (CodeVal.pair (riceTemplate cRice cVal) x) = Option.some w) :
+    w = CodeVal.atom 1 := by
+  cases m with
+  | zero =>
+    exact elimEmpty (optionNone_ne_some hInner)
+  | succ m1 =>
+    have hSpecOpt :
+        forall (o : Option CodeVal),
+          evalUniv m1 codeSelfSpec (CodeVal.pair (riceTemplate cRice cVal) x) = o ->
+          optBindCode (evalUniv m1 cRice) o = Option.some w ->
+          w = CodeVal.atom 1 := by
+      intro o
+      cases o with
+      | none =>
+        intro _ hBad
+        exact elimEmpty (optionNone_ne_some hBad)
+      | some z =>
+        intro hZ hRiceZ
+        have hEqStar : z = riceDiagCode cRice cVal :=
+          evalUniv_unique
+            m1
+            8
+            codeSelfSpec
+            (CodeVal.pair (riceTemplate cRice cVal) x)
+            z
+            (riceDiagCode cRice cVal)
+            hZ
+            (evalUniv_codeSelfSpec (riceTemplate cRice cVal) x)
+        have hRiceStar : evalUniv m1 cRice (riceDiagCode cRice cVal) = Option.some w :=
+          calc
+            evalUniv m1 cRice (riceDiagCode cRice cVal)
+              = evalUniv m1 cRice z := congrArg (evalUniv m1 cRice) (Eq.symm hEqStar)
+            _ = Option.some w := hRiceZ
+        exact evalUniv_unique m1 k cRice (riceDiagCode cRice cVal) w (CodeVal.atom 1) hRiceStar hTrue
+    exact hSpecOpt (evalUniv m1 codeSelfSpec (CodeVal.pair (riceTemplate cRice cVal) x)) rfl hInner
+
+theorem riceDiag_never_halts_aux
+    (cRice cVal x v : CodeVal)
+    (k m : Nat)
+    (hTrue : evalUniv k cRice (riceDiagCode cRice cVal) = Option.some (CodeVal.atom 1))
+    (hTpl : evalUniv m (riceTemplate cRice cVal) (CodeVal.pair (riceTemplate cRice cVal) x) = Option.some v) :
+    Empty := by
+  cases m with
+  | zero => exact optionNone_ne_some hTpl
+  | succ m1 =>
+    have hElim :
+        forall (o : Option CodeVal),
+          evalUniv m1 (codeComp cRice codeSelfSpec) (CodeVal.pair (riceTemplate cRice cVal) x) = o ->
+          optBindCode (evalUniv m1 (codeBranch (codeConst cVal) codeDiverge)) o = Option.some v ->
+          Empty := by
+      intro o
+      cases o with
+      | none =>
+        intro _ hBad
+        exact optionNone_ne_some hBad
+      | some w =>
+        intro hW hBr
+        have hW1 : w = CodeVal.atom 1 := riceInner_unique_one cRice cVal x k m1 hTrue w hW
+        cases m1 with
+        | zero => exact optionNone_ne_some hBr
+        | succ m2 =>
+          have hDivSome : (Option.none : Option CodeVal) = Option.some v :=
+            calc
+              (Option.none : Option CodeVal)
+                = evalUniv m2 codeDiverge (CodeVal.atom 1) :=
+                  Eq.symm (evalUniv_codeDiverge_none m2 (CodeVal.atom 1))
+              _ = evalUniv (Nat.succ m2) (codeBranch (codeConst cVal) codeDiverge) (CodeVal.atom 1) := rfl
+              _ = evalUniv (Nat.succ m2) (codeBranch (codeConst cVal) codeDiverge) w :=
+                  congrArg (evalUniv (Nat.succ m2) (codeBranch (codeConst cVal) codeDiverge)) (Eq.symm hW1)
+              _ = Option.some v := hBr
+          exact optionNone_ne_some hDivSome
+    exact hElim (evalUniv m1 (codeComp cRice codeSelfSpec) (CodeVal.pair (riceTemplate cRice cVal) x)) rfl hTpl
+
+theorem riceDiag_never_halts_when_true
+    (cRice cVal x v : CodeVal)
+    (k fuel : Nat)
+    (hTrue : evalUniv k cRice (riceDiagCode cRice cVal) = Option.some (CodeVal.atom 1))
+    (hSome : evalUniv fuel (riceDiagCode cRice cVal) x = Option.some v) :
+    Empty :=
+  let back := s11_backward fuel (riceTemplate cRice cVal) (riceTemplate cRice cVal) x v hSome
+  riceDiag_never_halts_aux cRice cVal x v k back.fst hTrue back.snd
+
+theorem rice_bit_contradiction
+    (P : CodeVal -> Type)
+    (cVal cRice : CodeVal)
+    (hExt : forall (p1 p2 : CodeVal), SameEvalBehavior p1 p2 -> P p1 -> P p2)
+    (hConst : P (codeConst cVal))
+    (hDiv : P codeDiverge -> Empty)
+    (k : Nat)
+    (bit : Bool) :
+    evalUniv k cRice (riceDiagCode cRice cVal) = Option.some (boolToBitCode bit) ->
+    BiImp (bit = true) (P (riceDiagCode cRice cVal)) ->
+    Empty := by
+  cases bit with
+  | false =>
+    intro hF iffF
+    have hSameConst : SameEvalBehavior (codeConst cVal) (riceDiagCode cRice cVal) :=
+      fun (x : CodeVal) =>
+        (fun (m : Nat) (u : CodeVal) (hC : evalUniv m (codeConst cVal) x = Option.some u) =>
+           let hU : cVal = u := evalUniv_unique 1 m (codeConst cVal) x cVal u rfl hC
+           let F := Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.add k 8))))))
+           ((F,
+             calc
+               evalUniv F (riceDiagCode cRice cVal) x
+                 = Option.some cVal := riceDiag_halts_when_false cRice cVal x k hF
+               _ = Option.some u := congrArg Option.some hU) :
+             Sigma (n : Nat), evalUniv n (riceDiagCode cRice cVal) x = Option.some u),
+         fun (m : Nat) (u : CodeVal) (hE : evalUniv m (riceDiagCode cRice cVal) x = Option.some u) =>
+           let F := Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.add k 8))))))
+           let hU : u = cVal :=
+             evalUniv_unique m F (riceDiagCode cRice cVal) x u cVal hE (riceDiag_halts_when_false cRice cVal x k hF)
+           ((1,
+             calc
+               evalUniv 1 (codeConst cVal) x
+                 = Option.some cVal := rfl
+               _ = Option.some u := congrArg Option.some (Eq.symm hU)) :
+             Sigma (n : Nat), evalUniv n (codeConst cVal) x = Option.some u))
+    exact Bool.false_ne_true (iffF.snd (hExt (codeConst cVal) (riceDiagCode cRice cVal) hSameConst hConst))
+  | true =>
+    intro hT iffT
+    have hSameDiv : SameEvalBehavior (riceDiagCode cRice cVal) codeDiverge :=
+      fun (x : CodeVal) =>
+        (fun (m : Nat) (u : CodeVal) (hE : evalUniv m (riceDiagCode cRice cVal) x = Option.some u) =>
+           @elimEmpty
+             (Sigma (n : Nat), evalUniv n codeDiverge x = Option.some u)
+             (riceDiag_never_halts_when_true cRice cVal x u k m hT hE),
+         fun (m : Nat) (u : CodeVal) (hD : evalUniv m codeDiverge x = Option.some u) =>
+           @elimEmpty
+             (Sigma (n : Nat), evalUniv n (riceDiagCode cRice cVal) x = Option.some u)
+             (optionNone_ne_some
+               (calc
+                 (Option.none : Option CodeVal)
+                   = evalUniv m codeDiverge x := Eq.symm (evalUniv_codeDiverge_none m x)
+                 _ = Option.some u := hD)))
+    exact hDiv (hExt (riceDiagCode cRice cVal) codeDiverge hSameDiv (iffT.fst rfl))
+
+/-- **Purely Intuitionistic Rice's Theorem (`@[hct "8.2"]`, `0` axioms, `0` LEM, `0` Markov)**:
+    for ANY extensional semantic property `P : CodeVal -> Type` holding on a constant program
+    `codeConst cVal` and refuted on `codeDiverge`, no total computable program `cRice` can decide `P`! -/
+@[hct "8.2" "Constructive Rice Theorem", eff "EffectiveTopos.Computability.Halting", vol3 "chapter-8"]
+theorem rice_semantic_decider_obstruction
+    (P : CodeVal -> Type)
+    (cVal : CodeVal)
+    (hExt : forall (p1 p2 : CodeVal), SameEvalBehavior p1 p2 -> P p1 -> P p2)
+    (hConst : P (codeConst cVal))
+    (hDiv : P codeDiverge -> Empty)
+    (cRice : CodeVal)
+    (hDec : forall (p : CodeVal),
+      Sigma (k : Nat),
+        Sigma (b : Bool),
+          Prod
+            (evalUniv k cRice p = Option.some (boolToBitCode b))
+            (BiImp (b = true) (P p))) :
+    Empty :=
+  let r := hDec (riceDiagCode cRice cVal)
+  rice_bit_contradiction
+    P
+    cVal
+    cRice
+    hExt
+    hConst
+    hDiv
+    r.fst
+    r.snd.fst
+    r.snd.snd.fst
+    r.snd.snd.snd
+
+-- ============================================================================
+-- 3. `NC-28b` Part 2: `Π⁰₂` Countable Totality Diagonal (`L = Nat`, `@[hct "8.5"]`)
+-- ============================================================================
+
+/-- `Π⁰₂` countable totality predicate over discrete inputs `n : Nat` (`L = Nat`). -/
+@[hct "8.5" "Pi02 Countable Totality Predicate", vol3 "chapter-8"]
+def IsTotalNatProg (p : CodeVal) : Type :=
+  forall (n : Nat),
+    Sigma (k : Nat),
+      Sigma (v : Nat),
+        evalUniv k p (CodeVal.atom n) = Option.some (CodeVal.atom v)
+
+/-- Kleene diagonal totalizer `diagPlusOne cEnum`: on `atom n`, computes `p_n := cEnum (atom n)`,
+    evaluates `p_n` on `atom n` via `codeEvalDyn`, and increments the result by `1`! -/
+def diagPlusOne (cEnum : CodeVal) : CodeVal :=
+  codeComp codeSucc (codeComp codeEvalDyn (codePair cEnum codeId))
+
+theorem diagPlusOne_eval_step
+    (cEnum pN : CodeVal)
+    (n kE kP v : Nat)
+    (hEnum : evalUniv kE cEnum (CodeVal.atom n) = Option.some pN)
+    (hProg : evalUniv kP pN (CodeVal.atom n) = Option.some (CodeVal.atom v)) :
+    evalUniv
+      (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.add kE kP)))))
+      (diagPlusOne cEnum)
+      (CodeVal.atom n) =
+      Option.some (CodeVal.atom (Nat.succ v)) :=
+  let M := Nat.add kE kP
+  let hE1 : evalUniv (Nat.succ M) cEnum (CodeVal.atom n) = Option.some pN :=
+    evalUniv_succ_mono M cEnum (CodeVal.atom n) pN
+      (evalUniv_mono kE kP cEnum (CodeVal.atom n) pN hEnum)
+  let hPairAt :
+      evalUniv (Nat.succ (Nat.succ M)) (codePair cEnum codeId) (CodeVal.atom n) =
+        Option.some (CodeVal.pair pN (CodeVal.atom n)) :=
+    calc
+      optPairCode (evalUniv (Nat.succ M) cEnum (CodeVal.atom n)) (Option.some (CodeVal.atom n))
+        = optPairCode (Option.some pN) (Option.some (CodeVal.atom n)) :=
+          congrArg (fun z => optPairCode z (Option.some (CodeVal.atom n))) hE1
+      _ = Option.some (CodeVal.pair pN (CodeVal.atom n)) := rfl
+  let hDynAt :
+      evalUniv (Nat.succ (Nat.succ (Nat.succ M))) (codeComp codeEvalDyn (codePair cEnum codeId)) (CodeVal.atom n) =
+        Option.some (CodeVal.atom v) :=
+    calc
+      optBindCode
+        (evalUniv (Nat.succ (Nat.succ M)) codeEvalDyn)
+        (evalUniv (Nat.succ (Nat.succ M)) (codePair cEnum codeId) (CodeVal.atom n))
+        = optBindCode
+            (evalUniv (Nat.succ (Nat.succ M)) codeEvalDyn)
+            (Option.some (CodeVal.pair pN (CodeVal.atom n))) :=
+          congrArg (optBindCode (evalUniv (Nat.succ (Nat.succ M)) codeEvalDyn)) hPairAt
+      _ = evalUniv (Nat.succ M) pN (CodeVal.atom n) :=
+          rfl
+      _ = Option.some (CodeVal.atom v) :=
+          evalUniv_succ_mono M pN (CodeVal.atom n) (CodeVal.atom v)
+            (calc
+              evalUniv M pN (CodeVal.atom n)
+                = evalUniv (Nat.add kP kE) pN (CodeVal.atom n) :=
+                  congrArg (fun z => evalUniv z pN (CodeVal.atom n)) (Nat.add_comm kE kP)
+              _ = Option.some (CodeVal.atom v) :=
+                  evalUniv_mono kP kE pN (CodeVal.atom n) (CodeVal.atom v) hProg)
+  calc
+    optBindCode
+      (evalUniv (Nat.succ (Nat.succ (Nat.succ M))) codeSucc)
+      (evalUniv (Nat.succ (Nat.succ (Nat.succ M))) (codeComp codeEvalDyn (codePair cEnum codeId)) (CodeVal.atom n))
+      = optBindCode
+          (evalUniv (Nat.succ (Nat.succ (Nat.succ M))) codeSucc)
+          (Option.some (CodeVal.atom v)) :=
+        congrArg (optBindCode (evalUniv (Nat.succ (Nat.succ (Nat.succ M))) codeSucc)) hDynAt
+    _ = Option.some (CodeVal.atom (Nat.succ v)) := rfl
+
+/-- **`NC-28b` (Part 2a — Kleene's `Π⁰₂` Countable Totality Diagonal, `@[hct "8.5"]`)**:
+    NO total computable enumerator `cEnum : CodeVal` can surject onto all total `Nat -> Nat`
+    programs up to pointwise agreement (`-> Empty`, `0` axioms)! -/
+@[hct "8.5" "Non-Enumerability of Countable Totality", vol3 "chapter-8"]
+theorem totality_not_computably_enumerable
+    (cEnum : CodeVal)
+    (hEnumTot : forall (n : Nat),
+      Sigma (kE : Nat),
+        Sigma (pN : CodeVal),
+          Prod (evalUniv kE cEnum (CodeVal.atom n) = Option.some pN) (IsTotalNatProg pN))
+    (hSurj : forall (q : CodeVal),
+      IsTotalNatProg q ->
+      Sigma (n0 : Nat),
+        forall (x k1 k2 v1 v2 : Nat),
+          evalUniv k1 q (CodeVal.atom x) = Option.some (CodeVal.atom v1) ->
+          evalUniv k2 (hEnumTot n0).snd.fst (CodeVal.atom x) = Option.some (CodeVal.atom v2) ->
+          v1 = v2) :
+    Empty :=
+  let dProg := diagPlusOne cEnum
+  let hDTot : IsTotalNatProg dProg :=
+    fun (n : Nat) =>
+      let en := hEnumTot n
+      let kE := en.fst
+      let pN := en.snd.fst
+      let hEvE := en.snd.snd.fst
+      let runN := en.snd.snd.snd n
+      let kP := runN.fst
+      let v := runN.snd.fst
+      let hEvP := runN.snd.snd
+      ((Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.add kE kP)))),
+        (Nat.succ v, diagPlusOne_eval_step cEnum pN n kE kP v hEvE hEvP)) :
+        Sigma (k : Nat), Sigma (w : Nat), evalUniv k dProg (CodeVal.atom n) = Option.some (CodeVal.atom w))
+  let surjWitness := hSurj dProg hDTot
+  let n0 := surjWitness.fst
+  let en0 := hEnumTot n0
+  let kE0 := en0.fst
+  let pN0 := en0.snd.fst
+  let hEvE0 := en0.snd.snd.fst
+  let runN0 := en0.snd.snd.snd n0
+  let kP0 := runN0.fst
+  let v0 := runN0.snd.fst
+  let hEvP0 := runN0.snd.snd
+  let hDiag0 := diagPlusOne_eval_step cEnum pN0 n0 kE0 kP0 v0 hEvE0 hEvP0
+  let hEqSucc : Nat.succ v0 = v0 :=
+    surjWitness.snd
+      n0
+      (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.add kE0 kP0)))))
+      kP0
+      (Nat.succ v0)
+      v0
+      hDiag0
+      hEvP0
+  Nat.ne_succ_self v0 (Eq.symm hEqSucc)
+
+theorem isSome_evalUniv_succ_mono
+    (k : Nat)
+    (prog x : CodeVal)
+    (o : Option CodeVal)
+    (hEq : evalUniv k prog x = o)
+    (hSome : Option.isSome o = true) :
+    Option.isSome (evalUniv (Nat.succ k) prog x) = true := by
+  cases o with
+  | none =>
+    exact elimEmpty (Bool.false_ne_true hSome)
+  | some val =>
+    exact
+      (calc
+        Option.isSome (evalUniv (Nat.succ k) prog x)
+          = Option.isSome (Option.some val) :=
+            congrArg Option.isSome (evalUniv_succ_mono k prog x val hEq)
+        _ = true := rfl)
+
+theorem diagCo_raw_to_cCo_halts
+    (cCo diagCo : CodeVal)
+    (hDiagEq : diagCo = codeComp cCo codeSelfPair)
+    (k : Nat) :
+    Option.isSome (evalUniv k diagCo diagCo) = true ->
+    Halts (haltsUnivSchedule cCo (CodeVal.pair diagCo diagCo)) := by
+  cases k with
+  | zero =>
+    intro hBad
+    exact elimEmpty (Bool.false_ne_true hBad)
+  | succ m1 =>
+    cases m1 with
+    | zero =>
+      intro hBad1
+      have hComp0 : Option.isSome (evalUniv 1 (codeComp cCo codeSelfPair) diagCo) = true :=
+        calc
+          Option.isSome (evalUniv 1 (codeComp cCo codeSelfPair) diagCo)
+            = Option.isSome (evalUniv 1 diagCo diagCo) :=
+              congrArg (fun p => Option.isSome (evalUniv 1 p diagCo)) (Eq.symm hDiagEq)
+          _ = true := hBad1
+      exact elimEmpty (Bool.false_ne_true hComp0)
+    | succ m2 =>
+      cases m2 with
+      | zero =>
+        intro hBad2
+        have hComp1 : Option.isSome (evalUniv 2 (codeComp cCo codeSelfPair) diagCo) = true :=
+          calc
+            Option.isSome (evalUniv 2 (codeComp cCo codeSelfPair) diagCo)
+              = Option.isSome (evalUniv 2 diagCo diagCo) :=
+                congrArg (fun p => Option.isSome (evalUniv 2 p diagCo)) (Eq.symm hDiagEq)
+            _ = true := hBad2
+        exact elimEmpty (Bool.false_ne_true hComp1)
+      | succ m3 =>
+        intro hSome3
+        have hSomeCo : Option.isSome (evalUniv (Nat.succ (Nat.succ m3)) cCo (CodeVal.pair diagCo diagCo)) = true :=
+          calc
+            Option.isSome (evalUniv (Nat.succ (Nat.succ m3)) cCo (CodeVal.pair diagCo diagCo))
+              = Option.isSome (evalUniv (Nat.succ (Nat.succ (Nat.succ m3))) (codeComp cCo codeSelfPair) diagCo) := rfl
+            _ = Option.isSome (evalUniv (Nat.succ (Nat.succ (Nat.succ m3))) diagCo diagCo) :=
+                congrArg (fun p => Option.isSome (evalUniv (Nat.succ (Nat.succ (Nat.succ m3))) p diagCo)) (Eq.symm hDiagEq)
+            _ = true := hSome3
+        exact PropTrunc.mk ((Nat.succ (Nat.succ m3), hSomeCo) : RawHit (haltsUnivSchedule cCo (CodeVal.pair diagCo diagCo)))
+
+/-- **`NC-28b` (Part 2b — Co-Halting / `Π⁰₁` Non-Semidecidability & `Π⁰₂ ≰ Σ⁰₁` Separation)**:
+    no single program `cCo` can halt on `(e, x)` iff `e` NEVER halts on `x` (`-> Empty`)! -/
+@[hct "8.5" "Non-Semidecidability of Co-Halting", vol3 "chapter-8"]
+theorem coHalts_not_semidecidable_obstruction
+    (cCo : CodeVal)
+    (hCo : forall (e x : CodeVal),
+      BiImp (Halts (haltsUnivSchedule cCo (CodeVal.pair e x)))
+            (Halts (haltsUnivSchedule e x) -> Empty)) :
+    Empty :=
+  let diagCo := codeComp cCo codeSelfPair
+  let hSelfIff :
+      BiImp (Halts (haltsUnivSchedule diagCo diagCo))
+            (Halts (haltsUnivSchedule diagCo diagCo) -> Empty) :=
+    ((fun (hH : Halts (haltsUnivSchedule diagCo diagCo)) =>
+        PropTrunc.rec
+          (IsTruncFromProp.pi 0 (Halts (haltsUnivSchedule diagCo diagCo)) (fun _ => Empty) (fun _ => Empty.isProp))
+          (fun (w : RawHit (haltsUnivSchedule diagCo diagCo)) =>
+            (hCo diagCo diagCo).fst (diagCo_raw_to_cCo_halts cCo diagCo rfl w.fst w.snd))
+          hH),
+     (fun (hNotH : Halts (haltsUnivSchedule diagCo diagCo) -> Empty) =>
+        let hCoHalts : Halts (haltsUnivSchedule cCo (CodeVal.pair diagCo diagCo)) :=
+          (hCo diagCo diagCo).snd hNotH
+        PropTrunc.rec
+          (halts_isProp (haltsUnivSchedule diagCo diagCo))
+          (fun (w : RawHit (haltsUnivSchedule cCo (CodeVal.pair diagCo diagCo))) =>
+            let hLift1 : Option.isSome (evalUniv (Nat.succ w.fst) cCo (CodeVal.pair diagCo diagCo)) = true :=
+              isSome_evalUniv_succ_mono
+                w.fst
+                cCo
+                (CodeVal.pair diagCo diagCo)
+                (evalUniv w.fst cCo (CodeVal.pair diagCo diagCo))
+                rfl
+                w.snd
+            let hLift2 : Option.isSome (evalUniv (Nat.succ (Nat.succ w.fst)) cCo (CodeVal.pair diagCo diagCo)) = true :=
+              isSome_evalUniv_succ_mono
+                (Nat.succ w.fst)
+                cCo
+                (CodeVal.pair diagCo diagCo)
+                (evalUniv (Nat.succ w.fst) cCo (CodeVal.pair diagCo diagCo))
+                rfl
+                hLift1
+            PropTrunc.mk
+              ((Nat.succ (Nat.succ (Nat.succ w.fst)), hLift2) : RawHit (haltsUnivSchedule diagCo diagCo)))
+          hCoHalts))
+  let hNotSelf : Halts (haltsUnivSchedule diagCo diagCo) -> Empty :=
+    fun (h : Halts (haltsUnivSchedule diagCo diagCo)) => hSelfIff.fst h h
+  hNotSelf (hSelfIff.snd hNotSelf)
+
+end Computability

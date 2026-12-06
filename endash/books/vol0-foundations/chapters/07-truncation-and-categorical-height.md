@@ -363,3 +363,56 @@ functors and directed families, contextual elimination, equivalence packages,
 recursive truncation, and homwise categorical height. The next chapter puts
 them together without identifying direction with invertibility; Chapter 26
 later returns to the reflector through the connectedness of the Circle.
+
+## 7.9 Nat-Indexed `(d - 1)`-Truncation (`Trunc`), Propositional Truncation (`PropTrunc`), And Set Quotients (`SetQuot`)
+
+Starting in kernel `v2.1.0`, the groupoidal truncation ladder is unified across
+all finite Postnikov heights by the `Nat`-indexed classifier
+`Trunc (d : Nat) (A : Type) : Type`, representing HoTT `(d - 1)`-truncation
+$\lVert A \rVert_{d-1}$ gated by the uniform predicate `IsTruncFromProp d P`:
+
+- at `d = 0`, `IsTruncFromProp 0 P` reduces definitionally to `IsProp P`, so
+  `PropTrunc A := Trunc 0 A` is HoTT propositional truncation $\lVert A \rVert_{-1}$
+  (`Merely A`), eliminating judgmentally into homotopy propositions while
+  blocking Kraus's Paradox (`PropTrunc Bool -> Bool`) on non-propositional
+  codomains;
+- at `d = 1`, `IsTruncFromProp 1 P` reduces definitionally to `IsSetGrpd P`, so
+  `Trunc 1 A` agrees up to mutual `0`-axiom equivalence with `Trunc0 A` and
+  supports general set quotients `SetQuot A R := Trunc 1 (Coeq _ A fst snd)`;
+- at arbitrary `d : Nat`, `IsTruncFromProp` is closed under `succ`, `Unit`,
+  `Pi`, and `Sigma` (`0` axioms by genuine `Nat`-induction), and `Trunc d A`
+  constructs higher Eilenberg–MacLane spaces such as `Trunc 3 (Susp Circle)`
+  ($K(\mathbb{Z}, 2)$) without separate per-dimension HIT primitives.
+
+```en
+import Init.Prelude
+
+def vol0PropTruncDemo (A B : Grpd 0) (f : A -> B) (u : PropTrunc A) : PropTrunc B :=
+  PropTrunc.map f u
+
+theorem vol0PropTruncMapBeta (A B : Grpd 0) (f : A -> B) (x : A) :
+    vol0PropTruncDemo A B f (PropTrunc.mk x) = PropTrunc.mk (f x) :=
+  rfl
+
+theorem vol0SetQuotSound (r : 0 = 0) :
+    SetQuot.mk (A := Nat) (R := fun x y => x = y) 0 =
+      SetQuot.mk (A := Nat) (R := fun x y => x = y) 0 :=
+  SetQuot.sound r
+```
+
+Eliminating `PropTrunc Bool` directly into the non-propositional set `Bool` is
+deterministically rejected by the `IsTruncFromProp 0 Bool` motive guard:
+
+```en invalid
+import Init.Prelude
+
+def krausEscapeRejected (u : PropTrunc Bool) : Bool :=
+  Trunc.rec 0 Bool Bool (fun x _ => rfl) (fun b => b) u
+```
+
+<!-- evidence:TT-NAT-TRUNC-LADDER -->
+
+> **Formal status — checked.** Evidence `TT-NAT-TRUNC-LADDER`. `IsTruncFromProp`,
+> `Trunc`, `PropTrunc`, `Coeq`, and `SetQuot` are kernel-checked in `Init.Prelude`
+> with `0` axioms, providing propositional support (`Rosolini` dominance,
+> `Volume III`) and uniform finite Postnikov truncations.

@@ -37,7 +37,7 @@ Full weak `(∞, ω)`-categories have undecidable coherence word problems in gen
    `Catd_u(K) := Functor(K, Cat_cart(u))`,
    displayed functors are lax 1-transfors `Functord_K(E, D) := Transf^1_lax(K, Cat_cart(u); E, D)`, dependent products `Π_K E` are lax sections out of `Const_K(𝟙_cat)` (satisfying `Π_K Const_K(C) ≅ Functor_lax(K, C)` at all ω-dimensions), and covariant/contravariant Grothendieck constructions `Σ^+(K, E)` and `Σ^-(B, H)` alternate base variance **2-periodically** across iterated `Hom` categories.
 4. **Explicit Trusted Core vs. Untrusted Elaboration & LCF Computer Algebra**:
-   All `.en` surface modules, implicit holes, typeclasses, tactics, and `BigInt` computer-algebra solvers (Smith Normal Form, Gröbner bases, syzygies, spectral sequences, cyclotomic Gauss sums) reside outside the trusted kernel and elaborate to explicit **Core derivations** (`163` AST constructors, `7` judgment forms) verified by an `18,705 LOC` zero-dependency Normalization-by-Evaluation (NbE) kernel (`7,721` library declarations verified with `0` postulated axioms).
+   All `.en` surface modules, implicit holes, typeclasses, tactics, and `BigInt` computer-algebra solvers (Smith Normal Form, Gröbner bases, syzygies, spectral sequences, cyclotomic Gauss sums, computability/realizability reifiers) reside outside the trusted kernel and elaborate to explicit **Core derivations** (`170` AST constructors, `7` judgment forms) verified by a `19,346 LOC` zero-dependency Normalization-by-Evaluation (NbE) kernel (`0` postulated axioms).
 
 ### 1.2 Presentation Methodology
 
@@ -219,7 +219,7 @@ Judgmental β/η:   (λ (x : A). b)(a) ≡ b[a/x] : B[a/x],     f ≡ (λ (x : A
 Judgmental β/η:   fst(a, b) ≡ a,   snd(a, b) ≡ b,   p ≡ (fst(p), snd(p)) : Σ (x : A), B.
 ```
 
-`Unit : Grpd(0)` has constructor `⋆ : Unit` (`tt`) and **judgmental `η`** (`Γ ⊢ u ≡ v : Unit` for all `u, v : Unit`, except on unprojected categorical functorial variables `𝐱 :^fun C` when `C ≢ 𝟙_cat`; see §8.1). `Empty`, `Bool`, `ℕ`, `A + B`, and `List(A)` have standard Martin-Löf formation, constructors, large/dependent eliminators into `Grpd(w)`, and judgmental constructor `β`-conversions.
+`Unit : Grpd(0)` has constructor `⋆ : Unit` (`tt`) and **judgmental `η`** (`Γ ⊢ u ≡ v : Unit` for all `u, v : Unit`, except on unprojected categorical functorial variables `𝐱 :^fun C` when `C ≢ 𝟙_cat`; see §8.1). `Empty`, `Bool`, `ℕ`, `A + B`, and `List(A)` have standard Martin-Löf formation, constructors, large/dependent eliminators into `Grpd(w)`, and judgmental constructor `β`-conversions. In addition, `v2.1.0` provides polynomial well-founded trees `W (a : A), B(a) : Grpd(max(u, v))` (`w-grpd`), introduced by `sup(a, f)` (`a : A`, `f : B(a) → W`) and eliminated by `w_elim(z.P, a.f.ih.step, w)` with judgmental `β`-reduction `w_elim(P, step, sup(a, f)) ≡ step(a, f, λ b. w_elim(P, step, f(b)))`—including arbitrary ∞-groupoidal branching arities `B(a)` such as `𝕊¹`.
 
 ### 4.2 Associative Groupoidal Identity Spines, Univalence, & `funext`
 
@@ -253,13 +253,16 @@ Crucially, UIP / Axiom K is **refuted** (`¬IsSetGrpd(𝕊¹)` is a theorem). Gr
 - **Center 2-Loops `ua_id_loop(u, A, h) : refl_{Grpd(u)}(A) = refl_{Grpd(u)}(A)`**: turns any center self-homotopy `h : Π (x : A), x =_A x` into a 2-loop at `A : Grpd(u)`, witnessed on transport by `ua_id_loop_beta(u, A, h, a) : ap_{λ p. coe(p, a)}(ua_id_loop(h)) = h(a)`.
 - **Function Extensionality `funext(h) : f =_{Π x:A, B} g` and `happly(p, a) : f(a) =_{B[a]} g(a)`**: satisfy `funext(λ x. refl_{f(x)}) ≡ refl_f`, `happly(refl_f, a) ≡ refl_{f(a)}`, and `happly(funext(h), a) ≡ h(a)` judgmentally.
 
-### 4.3 Higher Inductive ∞-Groupoids (`𝕊¹`, `Pushout`, `‖X‖₀`)
+### 4.3 Higher Inductive ∞-Groupoids (`𝕊¹`, `Pushout`, `‖X‖₀`, `Trunc(d, X)`)
 
 | HIT in `Grpd` | Constructors | Eliminator & Truncation Guard | Point `β` (Judgmental `≡`) | Path `β` (Propositional `=`) |
 | --- | --- | --- | --- | --- |
 | `𝕊¹ : Grpd(0)` | `base : 𝕊¹`, `loop : base = base`, `circle_is_1grpd` | `circle_ind(x.P, b, ℓ, s)` (`P(x)` 1-groupoid) | `circle_ind(P, b, ℓ, base) ≡ b` | `circle_ind_loop_beta : apd(circle_ind(…), loop) = ℓ` |
 | `Pushout(f, g)` (`C → A`, `C → B`) | `inl(a)`, `inr(b)`, `glue(c) : inl(f c) = inr(g c)` | `pushout_ind(z.P, i_L, i_R, g_P, s)` | `ind(inl a) ≡ i_L(a)`, `ind(inr b) ≡ i_R(b)` | `pushout_ind_glue_beta(c) : apd(ind, glue c) = g_P(c)` |
 | `‖X‖₀ : Grpd(u)` | `∣x∣₀ : ‖X‖₀`, `trunc0_is_set : IsSet(‖X‖₀)` | `trunc0_ind(z.P, hSet_P, i, s)` (`IsSet(P z)` required!) | `trunc0_ind(…, ∣x∣₀) ≡ i(x)` | Automatic by `IsSet(P z)` |
+| `Trunc(d, X) = ‖X‖_{d−1} : Grpd(u)` (`d : ℕ`) | `∣x∣_{d−1} : Trunc(d, X)`, `trunc_is_trunc : IsTrunc_{d−1}(Trunc(d, X))` | `trunc_ind(d, z.P, hTrunc_P, i, s)` (`IsTrunc_{d−1}(P z)` required!) | `trunc_ind(…, ∣x∣_{d−1}) ≡ i(x)` | Automatic by `IsTrunc_{d−1}(P z)` |
+
+Here `IsTrunc_{d−1}(A)` (`IsTruncFromProp(d, A)`) is defined uniformly by `nat_elim` on `d : ℕ` (`0 ↦ Π x y : A, x =_A y`; `succ k ↦ Π x y : A, IsTrunc_{k−1}(x =_A y)`), so `Trunc(0, X) = PropTrunc(X) = ‖X‖_{-1}` is HoTT propositional truncation (blocking Kraus's Paradox on unguarded types while eliminating judgmentally into homotopy propositions), `Trunc(1, X) ≃ ‖X‖₀` gives set quotients `SetQuot(A, R)`, and `Trunc(d, X)` supports `ℕ`-induction over all finite Postnikov heights (`K(ℤ, 2) := Trunc(3, Σ𝕊¹)`).
 
 Why are `circle_ind_loop_beta` and `pushout_ind_glue_beta` **propositional** (`Id`-paths) rather than judgmental (`≡`)? In book-HoTT (without cubical interval variables), making `ap_f(loop) ≡ p` hold judgmentally on arbitrary path spines forces `apd` to commute strictly with non-canonical path inversions and compositions before `J`-reduction, whereas propositional path-`β` preserves clean associative path-spine NbE while proving full universal properties (`Ω(𝕊¹) ≃ ℤ`, `Σ_* ⊣ Ω_*`, Mayer–Vietoris, Freudenthal/suspension bridges) with `0` axioms.
 
@@ -578,7 +581,7 @@ Because every step strips one outer `Functor_lax` constructor from the codomain 
 
 | Property | Status in `endash` |
 | --- | --- |
-| Explicit Core typechecking & `0`-axiom verification of the entire standard & monograph library (`7,721` declarations across `22` native + `68` `.en` modules) | **Machine-checked** (`printAxioms === []` through the `18,705 LOC` TCB) |
+| Explicit Core typechecking & `0`-axiom verification of the entire standard & monograph library | **Machine-checked** (`printAxioms === []` through the `19,346 LOC` TCB) |
 | Concrete internal consistency witnesses (`WalkingEnd` modeled by `(ℕ, +, 0)` and `List(Unit)`; `¬IsSet(𝕊¹)`; `¬IsIso(WalkingEnd.loop)`; `¬IsIso(WalkingArrow.seg)`) | **Machine-checked** (`0` axioms) |
 | Permanent negative/non-collapse test suite (`NC-1` through `NC-26b`, `114` automated suites) | **Machine-checked** (rejecting `GrayCat` interchange, `Hom_C(x, x)` variance clashes, `Unit`-`η` collapse on `WalkingEnd`, UIP on `𝕊¹`, dim-`k` transfor truncation, & `sorry`/tampered snapshots) |
 | User-extensible general schema for arbitrary higher-dimensional directed HIT cell complexes | **Open research boundary** (each active directed/topos HIT is individually specified in the kernel) |

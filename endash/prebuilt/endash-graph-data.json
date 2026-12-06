@@ -3,9 +3,9 @@
   "modules": [
     {
       "moduleId": "Init.Prelude",
-      "declCount": 122,
-      "theoremCount": 14,
-      "defCount": 108,
+      "declCount": 160,
+      "theoremCount": 25,
+      "defCount": 135,
       "tagCount": 1,
       "dependsOnModules": []
     },
@@ -1492,6 +1492,416 @@
         "Option.bind",
         "Option.some",
         "instFunctorOption"
+      ],
+      "tags": []
+    },
+    {
+      "id": "IsTruncFromProp",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [],
+      "tags": []
+    },
+    {
+      "id": "Trunc",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [],
+      "tags": []
+    },
+    {
+      "id": "Trunc.in",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "Trunc"
+      ],
+      "tags": []
+    },
+    {
+      "id": "Trunc.mk",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "Trunc",
+        "Trunc.in"
+      ],
+      "tags": []
+    },
+    {
+      "id": "Trunc.isTrunc",
+      "moduleId": "Init.Prelude",
+      "kind": "theorem",
+      "axiomFree": true,
+      "deps": [
+        "IsTruncFromProp",
+        "Trunc"
+      ],
+      "tags": []
+    },
+    {
+      "id": "Trunc.ind",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "IsTruncFromProp",
+        "Trunc",
+        "Trunc.in"
+      ],
+      "tags": []
+    },
+    {
+      "id": "Trunc.rec",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "IsTruncFromProp",
+        "Trunc",
+        "Trunc.ind"
+      ],
+      "tags": []
+    },
+    {
+      "id": "Trunc.map",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "Trunc",
+        "Trunc.in",
+        "Trunc.isTrunc",
+        "Trunc.rec"
+      ],
+      "tags": []
+    },
+    {
+      "id": "Trunc.toTrunc0",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "Trunc"
+      ],
+      "tags": []
+    },
+    {
+      "id": "Trunc.ofTrunc0",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "Trunc"
+      ],
+      "tags": []
+    },
+    {
+      "id": "PropTrunc",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "Trunc"
+      ],
+      "tags": []
+    },
+    {
+      "id": "Merely",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "PropTrunc"
+      ],
+      "tags": []
+    },
+    {
+      "id": "PropTrunc.in",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "PropTrunc",
+        "Trunc.in"
+      ],
+      "tags": []
+    },
+    {
+      "id": "PropTrunc.mk",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "PropTrunc",
+        "Trunc.in"
+      ],
+      "tags": []
+    },
+    {
+      "id": "PropTrunc.isProp",
+      "moduleId": "Init.Prelude",
+      "kind": "theorem",
+      "axiomFree": true,
+      "deps": [
+        "IsProp",
+        "PropTrunc",
+        "Trunc.isTrunc"
+      ],
+      "tags": []
+    },
+    {
+      "id": "PropTrunc.ind",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "IsProp",
+        "PropTrunc",
+        "PropTrunc.in",
+        "Trunc.ind"
+      ],
+      "tags": []
+    },
+    {
+      "id": "PropTrunc.rec",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "IsProp",
+        "PropTrunc",
+        "Trunc.rec"
+      ],
+      "tags": []
+    },
+    {
+      "id": "PropTrunc.map",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "PropTrunc",
+        "Trunc.map"
+      ],
+      "tags": []
+    },
+    {
+      "id": "PropTrunc.bind",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "PropTrunc",
+        "PropTrunc.isProp",
+        "PropTrunc.rec"
+      ],
+      "tags": []
+    },
+    {
+      "id": "PropTrunc.empty_elim",
+      "moduleId": "Init.Prelude",
+      "kind": "theorem",
+      "axiomFree": true,
+      "deps": [
+        "Empty.isProp",
+        "PropTrunc",
+        "PropTrunc.rec"
+      ],
+      "tags": []
+    },
+    {
+      "id": "IsTruncFromProp.transport_eq",
+      "moduleId": "Init.Prelude",
+      "kind": "theorem",
+      "axiomFree": true,
+      "deps": [
+        "IsTruncFromProp"
+      ],
+      "tags": []
+    },
+    {
+      "id": "IsTruncFromProp.succ",
+      "moduleId": "Init.Prelude",
+      "kind": "theorem",
+      "axiomFree": true,
+      "deps": [
+        "IsTruncFromProp",
+        "Nat.succ"
+      ],
+      "tags": []
+    },
+    {
+      "id": "IsTruncFromProp.unit",
+      "moduleId": "Init.Prelude",
+      "kind": "theorem",
+      "axiomFree": true,
+      "deps": [
+        "IsTruncFromProp"
+      ],
+      "tags": []
+    },
+    {
+      "id": "IsTruncFromProp.pi",
+      "moduleId": "Init.Prelude",
+      "kind": "theorem",
+      "axiomFree": true,
+      "deps": [
+        "IsTruncFromProp"
+      ],
+      "tags": []
+    },
+    {
+      "id": "IsTruncFromProp.sigma",
+      "moduleId": "Init.Prelude",
+      "kind": "theorem",
+      "axiomFree": true,
+      "deps": [
+        "IsTruncFromProp"
+      ],
+      "tags": []
+    },
+    {
+      "id": "WType",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [],
+      "tags": []
+    },
+    {
+      "id": "WType.sup",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "WType"
+      ],
+      "tags": []
+    },
+    {
+      "id": "WType.rec",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "WType",
+        "WType.sup"
+      ],
+      "tags": []
+    },
+    {
+      "id": "WType.node",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "WType",
+        "WType.rec"
+      ],
+      "tags": []
+    },
+    {
+      "id": "WType.subtrees",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "WType",
+        "WType.node",
+        "WType.rec"
+      ],
+      "tags": []
+    },
+    {
+      "id": "Coeq",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [],
+      "tags": []
+    },
+    {
+      "id": "Coeq.in",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "Coeq"
+      ],
+      "tags": []
+    },
+    {
+      "id": "Coeq.glue",
+      "moduleId": "Init.Prelude",
+      "kind": "theorem",
+      "axiomFree": true,
+      "deps": [
+        "Coeq",
+        "Coeq.in"
+      ],
+      "tags": []
+    },
+    {
+      "id": "SetQuot",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "Coeq",
+        "Trunc"
+      ],
+      "tags": []
+    },
+    {
+      "id": "SetQuot.mk",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "Coeq",
+        "Coeq.in",
+        "SetQuot",
+        "Trunc.in"
+      ],
+      "tags": []
+    },
+    {
+      "id": "SetQuot.isSet",
+      "moduleId": "Init.Prelude",
+      "kind": "theorem",
+      "axiomFree": true,
+      "deps": [
+        "Coeq",
+        "IsSetGrpd",
+        "SetQuot",
+        "Trunc.isTrunc"
+      ],
+      "tags": []
+    },
+    {
+      "id": "SetQuot.sound",
+      "moduleId": "Init.Prelude",
+      "kind": "theorem",
+      "axiomFree": true,
+      "deps": [
+        "SetQuot",
+        "SetQuot.mk"
+      ],
+      "tags": []
+    },
+    {
+      "id": "SetQuot.rec",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "IsSetGrpd",
+        "SetQuot"
       ],
       "tags": []
     },
@@ -19305,9 +19715,9 @@
   ],
   "stats": {
     "moduleCount": 22,
-    "totalDecls": 1596,
-    "axiomFreeDecls": 1596,
-    "totalEdges": 4158,
+    "totalDecls": 1634,
+    "axiomFreeDecls": 1634,
+    "totalEdges": 4230,
     "totalTags": 81
   }
 }

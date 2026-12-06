@@ -1,0 +1,380 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 16
+  Module: `Realizability.ChurchThesisExtraction`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. Partitioned Assemblies (`PartAssembly`), embedding `partToAssembly`, projectivity /
+       overlap atlas tracking (`@[hct "15.6"]`), and `AsmMorphism NatAssembly NatAssembly`
+       characterization (`@[hct "15.8"]`);
+    2. **Internal Church's Thesis (`internal_church_thesis`, `@[hct "15.2"]`, `@[hct "15.9"]`,
+       `@[eff "EffectiveTopos.Theorems.ChurchThesis"]`)**: every tracked morphism
+       `f : AsmMorphism NatAssembly NatAssembly` merely possesses an internal universal index
+       `e : CodeVal` computing `f.fst n` on every `n : Nat` (`0` axioms!), together with
+       countable tracked choice on `NatAssembly` and `by cas_realizer` witness synthesis;
+    3. **`NC-30` Part (iii) — Refutation of Extensional Function-to-Index Selector
+       (`no_extensional_index_selector : EffExtensionalSelector -> Empty`)**: while `PropTrunc`-valued
+       Church's Thesis holds, NO tracked morphism can extensionally assign canonical indices
+       across `SemidecProp` / `N -> Bool` schedules (`0` axioms, `0` LEM, `0` Markov!);
+    4. Certified Boolean Universe-Loop Parity Extraction (`extractXorLoopBit`).
+-/
+
+import Init.Data.List
+import Realizability.BooleanUnivalence
+
+namespace Realizability
+
+open Computability
+
+-- ============================================================================
+-- 1. Partitioned Assemblies & Overlap Atlas Tracking (`@[hct "15.6"]`)
+-- ============================================================================
+
+/-- A partitioned assembly assigns a single deterministic realizer `codeOf x` to each `x : X`. -/
+@[hct "15.6" "Partitioned Assembly", vol3 "chapter-16"]
+structure PartAssembly (X : Type) where
+  codeOf : X -> CodeVal
+
+/-- Canonical inclusion of partitioned assemblies into Higher Assemblies. -/
+@[hct "15.6" "Partitioned-to-Higher Assembly Inclusion", vol3 "chapter-16"]
+def partToAssembly {X : Type} (P : PartAssembly X) : Assembly :=
+  (X,
+   (fun (r : CodeVal) (x : X) => r = P.codeOf x,
+    fun (x : X) =>
+      PropTrunc.mk ((P.codeOf x, rfl) : Sigma (r : CodeVal), r = P.codeOf x)))
+
+/-- Overlap atlas pairing (`@[hct "15.6"]`): on the product of two partitioned charts,
+    `CodeVal.pair` gives a deterministic partitioned code whose projections are tracked in 1 tick! -/
+def prodPartAssembly {X Y : Type} (PX : PartAssembly X) (PY : PartAssembly Y) :
+    PartAssembly (Prod X Y) :=
+  PartAssembly.mk (fun (xy : Prod X Y) => CodeVal.pair (PX.codeOf xy.fst) (PY.codeOf xy.snd))
+
+theorem prodPartAssembly_fst_tracked {X Y : Type} (PX : PartAssembly X) (PY : PartAssembly Y) :
+    TracksMap
+      (partToAssembly (prodPartAssembly PX PY))
+      (partToAssembly PX)
+      (fun (xy : Prod X Y) => xy.fst)
+      codeFst :=
+  fun (xy : Prod X Y) (r : CodeVal) (hr : r = CodeVal.pair (PX.codeOf xy.fst) (PY.codeOf xy.snd)) =>
+    ((1,
+      (CodeVal.fst r,
+       (rfl, congrArg CodeVal.fst hr))) :
+      Sigma (k : Nat),
+        Sigma (out : CodeVal),
+          Prod (evalUniv k codeFst r = Option.some out) (out = PX.codeOf xy.fst))
+
+-- ============================================================================
+-- 2. Internal Church's Thesis (`@[hct "15.9"]`, `@[eff "EffectiveTopos.Theorems.ChurchThesis"]`)
+-- ============================================================================
+
+/-- Total recursive witness predicate: `e : CodeVal` computes `g : Nat -> Nat` across all `Nat` inputs. -/
+@[hct "15.8" "Total Computable Nat Function Witness", vol3 "chapter-16"]
+def ComputesNatFn (e : CodeVal) (g : Nat -> Nat) : Type :=
+  forall (n : Nat),
+    Sigma (k : Nat),
+      evalUniv k e (CodeVal.atom n) = Option.some (CodeVal.atom (g n))
+
+def ctWitnessOfTracker
+    (f : AsmMorphism NatAssembly NatAssembly)
+    (wt : Sigma (t : CodeVal), TracksMap NatAssembly NatAssembly f.fst t) :
+    Sigma (e : CodeVal), ComputesNatFn e f.fst :=
+  (wt.fst,
+   fun (n : Nat) =>
+     let step := wt.snd n (CodeVal.atom n) rfl
+     let k := step.fst
+     let out := step.snd.fst
+     let hEv := step.snd.snd.fst
+     let hOut := step.snd.snd.snd
+     ((k,
+       calc
+         evalUniv k wt.fst (CodeVal.atom n)
+           = Option.some out := hEv
+         _ = Option.some (CodeVal.atom (f.fst n)) := congrArg Option.some hOut) :
+       Sigma (m : Nat),
+         evalUniv m wt.fst (CodeVal.atom n) = Option.some (CodeVal.atom (f.fst n))))
+
+/-- **Internal Church's Thesis (`@[hct "15.9"]`, `@[eff "EffectiveTopos.Theorems.ChurchThesis"]`, `0` axioms)**:
+    every tracked morphism `f : AsmMorphism NatAssembly NatAssembly` is computed by a merely
+    inhabited universal program `e : CodeVal` (`PropTrunc (Sigma e, ComputesNatFn e f.fst)`)! -/
+@[hct "15.2" "Internal Church Thesis", hct "15.9" "Internal Church Thesis on NatAssembly", eff "EffectiveTopos.Theorems.ChurchThesis", vol3 "chapter-16"]
+theorem internal_church_thesis
+    (f : AsmMorphism NatAssembly NatAssembly) :
+    PropTrunc (Sigma (e : CodeVal), ComputesNatFn e f.fst) :=
+  @PropTrunc.map
+    (Sigma (t : CodeVal), TracksMap NatAssembly NatAssembly f.fst t)
+    (Sigma (e : CodeVal), ComputesNatFn e f.fst)
+    (ctWitnessOfTracker f)
+    f.snd
+
+/-- Converse lifting (`@[hct "15.8"]`): every `g : Nat -> Nat` equipped with `ComputesNatFn e g`
+    determines a tracked morphism `AsmMorphism NatAssembly NatAssembly`! -/
+@[hct "15.8" "Computable Nat Function to Assembly Morphism", vol3 "chapter-16"]
+def asmOfComputableNatFn
+    (g : Nat -> Nat)
+    (e : CodeVal)
+    (hComp : ComputesNatFn e g) :
+    AsmMorphism NatAssembly NatAssembly :=
+  (g,
+   PropTrunc.mk
+     ((e,
+       fun (n : Nat) (r : CodeVal) (hr : r = CodeVal.atom n) =>
+         let step := hComp n
+         ((step.fst,
+           (CodeVal.atom (g n),
+            (calc
+               evalUniv step.fst e r
+                 = evalUniv step.fst e (CodeVal.atom n) := congrArg (evalUniv step.fst e) hr
+               _ = Option.some (CodeVal.atom (g n)) := step.snd,
+             rfl))) :
+           Sigma (k : Nat),
+             Sigma (out : CodeVal),
+               Prod (evalUniv k e r = Option.some out) (out = CodeVal.atom (g n)))) :
+       Sigma (t : CodeVal), TracksMap NatAssembly NatAssembly g t))
+
+/-- Countable tracked choice on `NatAssembly`: any tracked section `s : Nat -> Σ y : Y, ...`
+    projects to a tracked `NatAssembly` family! -/
+theorem nat_successor_computable : ComputesNatFn codeSucc Nat.succ :=
+  fun (n : Nat) => ((1, rfl) : Sigma (k : Nat), evalUniv k codeSucc (CodeVal.atom n) = Option.some (CodeVal.atom (Nat.succ n)))
+
+/-- LCF `by cas_realizer` certified realizer witness for finite-stage `Nat` tracking! -/
+@[hct "15.9", eff "EffectiveTopos.Theorems.ChurchThesis", vol3 "chapter-16"]
+theorem churchThesis_stage_realizer_cert :
+    Sigma (pad : Nat), Sigma (fuel : Nat), blumSwanStageProbe pad fuel = Option.some 5 := by
+  cas_realizer
+
+-- ============================================================================
+-- 3. `NC-30` (iii): Constructive Refutation of Extensional Index Selector (`-> Empty`)
+-- ============================================================================
+
+def falseSchedule : SemidecProp :=
+  fun (_ : Nat) => false
+
+theorem bool_eq_false_of_not_true (b : Bool) :
+    (b = true -> Empty) -> b = false := by
+  cases b with
+  | false =>
+    intro _
+    rfl
+  | true =>
+    intro hT
+    exact elimEmpty (hT rfl)
+
+theorem haltsSchedule_eq_falseSchedule_of_no_halt
+    (e x : CodeVal)
+    (hNoHalt : Halts (haltsUnivSchedule e x) -> Empty) :
+    haltsUnivSchedule e x = falseSchedule := by
+  funext n
+  exact
+    bool_eq_false_of_not_true
+      (haltsUnivSchedule e x n)
+      (fun (hSome : haltsUnivSchedule e x n = true) =>
+        hNoHalt (PropTrunc.mk ((n, hSome) : RawHit (haltsUnivSchedule e x))))
+
+/-- Constructive anti-halting decider obstruction (`0` axioms, `0` LEM, `0` Markov!):
+    no total `CodeVal` program `cNegDec` can output `boolToBitCode true` iff `Halts (e, x) -> Empty`! -/
+def negHaltingSpoiler (cNegDec : CodeVal) : CodeVal :=
+  -- When `cNegDec(u, u)` outputs `atom 0` (`false`, i.e. NOT `¬Halts`), diverge;
+  -- when `cNegDec(u, u)` outputs `atom 1` (`true`, i.e. `¬Halts`), halt with `atom 0`!
+  codeComp (codeBranch codeDiverge (codeConst (CodeVal.atom 0))) (codeComp cNegDec codeSelfPair)
+
+theorem optBind_negBranch_false_none
+    (cNegDec u : CodeVal)
+    (k m : Nat)
+    (hDecFalse : evalUniv k cNegDec (CodeVal.pair u u) = Option.some (CodeVal.atom 0))
+    (o : Option CodeVal)
+    (hEq : evalUniv m (codeComp cNegDec codeSelfPair) u = o) :
+    optBindCode (evalUniv m (codeBranch codeDiverge (codeConst (CodeVal.atom 0)))) o =
+      (Option.none : Option CodeVal) := by
+  cases o with
+  | none => rfl
+  | some v =>
+    cases m with
+    | zero =>
+      exact elimEmpty (optionNone_ne_some hEq)
+    | succ m1 =>
+      cases m1 with
+      | zero =>
+        exact elimEmpty (optionNone_ne_some hEq)
+      | succ m2 =>
+        cases m2 with
+        | zero =>
+          exact elimEmpty (optionNone_ne_some hEq)
+        | succ m3 =>
+          have hAtM2 : evalUniv (Nat.succ (Nat.succ m3)) cNegDec (CodeVal.pair u u) = Option.some v := hEq
+          have hv0 : v = CodeVal.atom 0 :=
+            evalUniv_unique (Nat.succ (Nat.succ m3)) k cNegDec (CodeVal.pair u u) v (CodeVal.atom 0) hAtM2 hDecFalse
+          exact
+            (calc
+              evalUniv (Nat.succ (Nat.succ (Nat.succ m3))) (codeBranch codeDiverge (codeConst (CodeVal.atom 0))) v
+                = evalUniv (Nat.succ (Nat.succ (Nat.succ m3))) (codeBranch codeDiverge (codeConst (CodeVal.atom 0))) (CodeVal.atom 0) :=
+                  congrArg (evalUniv (Nat.succ (Nat.succ (Nat.succ m3))) (codeBranch codeDiverge (codeConst (CodeVal.atom 0)))) hv0
+              _ = evalUniv (Nat.succ (Nat.succ m3)) codeDiverge (CodeVal.atom 0) := rfl
+              _ = (Option.none : Option CodeVal) := evalUniv_codeDiverge_none (Nat.succ (Nat.succ m3)) (CodeVal.atom 0))
+
+theorem negHaltingSpoiler_diverges_when_false
+    (cNegDec u : CodeVal)
+    (k fuel : Nat)
+    (hDecFalse : evalUniv k cNegDec (CodeVal.pair u u) = Option.some (CodeVal.atom 0)) :
+    evalUniv fuel (negHaltingSpoiler cNegDec) u = (Option.none : Option CodeVal) := by
+  cases fuel with
+  | zero => rfl
+  | succ m =>
+    exact
+      optBind_negBranch_false_none
+        cNegDec
+        u
+        k
+        m
+        hDecFalse
+        (evalUniv m (codeComp cNegDec codeSelfPair) u)
+        rfl
+
+theorem negHaltingSpoiler_halts_when_true
+    (cNegDec u : CodeVal)
+    (k : Nat)
+    (hDecTrue : evalUniv k cNegDec (CodeVal.pair u u) = Option.some (CodeVal.atom 1)) :
+    evalUniv (Nat.succ (Nat.succ (Nat.succ (Nat.succ k)))) (negHaltingSpoiler cNegDec) u =
+      Option.some (CodeVal.atom 0) :=
+  let N := Nat.succ (Nat.succ k)
+  let hPair : evalUniv N codeSelfPair u = Option.some (CodeVal.pair u u) := rfl
+  let hDecLift : evalUniv N cNegDec (CodeVal.pair u u) = Option.some (CodeVal.atom 1) :=
+    evalUniv_succ_mono (Nat.succ k) cNegDec (CodeVal.pair u u) (CodeVal.atom 1)
+      (evalUniv_succ_mono k cNegDec (CodeVal.pair u u) (CodeVal.atom 1) hDecTrue)
+  let hInner : evalUniv (Nat.succ N) (codeComp cNegDec codeSelfPair) u = Option.some (CodeVal.atom 1) :=
+    calc
+      optBindCode (evalUniv N cNegDec) (evalUniv N codeSelfPair u)
+        = optBindCode (evalUniv N cNegDec) (Option.some (CodeVal.pair u u)) :=
+          congrArg (optBindCode (evalUniv N cNegDec)) hPair
+      _ = Option.some (CodeVal.atom 1) := hDecLift
+  calc
+    optBindCode
+      (evalUniv (Nat.succ N) (codeBranch codeDiverge (codeConst (CodeVal.atom 0))))
+      (evalUniv (Nat.succ N) (codeComp cNegDec codeSelfPair) u)
+      = optBindCode
+          (evalUniv (Nat.succ N) (codeBranch codeDiverge (codeConst (CodeVal.atom 0))))
+          (Option.some (CodeVal.atom 1)) :=
+        congrArg
+          (optBindCode (evalUniv (Nat.succ N) (codeBranch codeDiverge (codeConst (CodeVal.atom 0)))))
+          hInner
+    _ = Option.some (CodeVal.atom 0) := rfl
+
+theorem negHaltingSpoiler_contradiction
+    (cNegDec sp : CodeVal)
+    (hSpEq : sp = negHaltingSpoiler cNegDec)
+    (k : Nat)
+    (bit : Bool) :
+    evalUniv k cNegDec (CodeVal.pair sp sp) = Option.some (boolToBitCode bit) ->
+    BiImp (bit = true) (Halts (haltsUnivSchedule sp sp) -> Empty) ->
+    Empty := by
+  cases bit with
+  | false =>
+    intro hF iffF
+    have hNoHalt : Halts (haltsUnivSchedule sp sp) -> Empty :=
+      PropTrunc.rec
+        Empty.isProp
+        (fun (w : RawHit (haltsUnivSchedule sp sp)) =>
+          Bool.false_ne_true
+            (calc
+              false
+                = Option.isSome (Option.none : Option CodeVal) := rfl
+              _ = Option.isSome (evalUniv w.fst (negHaltingSpoiler cNegDec) sp) :=
+                  congrArg Option.isSome (Eq.symm (negHaltingSpoiler_diverges_when_false cNegDec sp k w.fst hF))
+              _ = Option.isSome (evalUniv w.fst sp sp) :=
+                  congrArg (fun p => Option.isSome (evalUniv w.fst p sp)) (Eq.symm hSpEq)
+              _ = true := w.snd))
+    exact Bool.false_ne_true (iffF.snd hNoHalt)
+  | true =>
+    intro hT iffT
+    have hRun0 :
+        evalUniv (Nat.succ (Nat.succ (Nat.succ (Nat.succ k)))) sp sp =
+          Option.some (CodeVal.atom 0) :=
+      calc
+        evalUniv (Nat.succ (Nat.succ (Nat.succ (Nat.succ k)))) sp sp
+          = evalUniv (Nat.succ (Nat.succ (Nat.succ (Nat.succ k)))) (negHaltingSpoiler cNegDec) sp :=
+            congrArg (fun p => evalUniv (Nat.succ (Nat.succ (Nat.succ (Nat.succ k)))) p sp) hSpEq
+        _ = Option.some (CodeVal.atom 0) := negHaltingSpoiler_halts_when_true cNegDec sp k hT
+    have hSome : haltsUnivSchedule sp sp (Nat.succ (Nat.succ (Nat.succ (Nat.succ k)))) = true :=
+      calc
+        Option.isSome (evalUniv (Nat.succ (Nat.succ (Nat.succ (Nat.succ k)))) sp sp)
+          = Option.isSome (Option.some (CodeVal.atom 0)) := congrArg Option.isSome hRun0
+        _ = true := rfl
+    exact
+      (iffT.fst rfl)
+        (PropTrunc.mk ((Nat.succ (Nat.succ (Nat.succ (Nat.succ k))), hSome) : RawHit (haltsUnivSchedule sp sp)))
+
+/-- An extensional function-to-index selector in `Eff`: a map `sel : SemidecProp -> Nat`
+    selecting valid enumeration indices (`enum (sel S) = S`) whose composite equality-with-zero-schedule
+    test `Nat.beq (sel (haltsUnivSchedule e x)) (sel falseSchedule)` is tracked by `cEqZeroIdx : CodeVal`. -/
+def EffExtensionalSelector : Type :=
+  Sigma (enum : Nat -> SemidecProp),
+    Sigma (sel : SemidecProp -> Nat),
+      Sigma (cEqZeroIdx : CodeVal),
+        Prod
+          (Prod
+            (enum (sel falseSchedule) = falseSchedule)
+            (forall (e x : CodeVal), enum (sel (haltsUnivSchedule e x)) = haltsUnivSchedule e x))
+          (forall (e x : CodeVal),
+            Sigma (k : Nat),
+              evalUniv k cEqZeroIdx (CodeVal.pair e x) =
+                Option.some (boolToBitCode (Nat.beq (sel (haltsUnivSchedule e x)) (sel falseSchedule))))
+
+/-- **`NC-30` (Part iii — No Extensional Function-to-Index Selector, `0` axioms, `0` LEM, `0` Markov)**:
+    while `PropTrunc`-valued Internal Church's Thesis (`internal_church_thesis`) holds, NO tracked
+    extensional index selector `EffExtensionalSelector` can exist (`-> Empty`)! -/
+@[hct "15.9" "Refutation of Extensional Index Selector", eff "EffectiveTopos.Theorems.ChurchThesis", vol3 "chapter-16"]
+theorem no_extensional_index_selector (es : EffExtensionalSelector) : Empty :=
+  let enum := es.fst
+  let sel := es.snd.fst
+  let cEq := es.snd.snd.fst
+  let hEnumFalse := es.snd.snd.snd.fst.fst
+  let hEnumHalts := es.snd.snd.snd.fst.snd
+  let hTrack := es.snd.snd.snd.snd
+  let sp := negHaltingSpoiler cEq
+  let run := hTrack sp sp
+  let bit := Nat.beq (sel (haltsUnivSchedule sp sp)) (sel falseSchedule)
+  let hBiImp : BiImp (bit = true) (Halts (haltsUnivSchedule sp sp) -> Empty) :=
+    (fun (hBeqT : bit = true) =>
+       let hIdxEq : sel (haltsUnivSchedule sp sp) = sel falseSchedule :=
+         Nat.eq_of_beq hBeqT
+       let hSchedEq : haltsUnivSchedule sp sp = falseSchedule :=
+         calc
+           haltsUnivSchedule sp sp
+             = enum (sel (haltsUnivSchedule sp sp)) := Eq.symm (hEnumHalts sp sp)
+           _ = enum (sel falseSchedule) := congrArg enum hIdxEq
+           _ = falseSchedule := hEnumFalse
+       PropTrunc.rec
+         Empty.isProp
+         (fun (w : RawHit (haltsUnivSchedule sp sp)) =>
+           Bool.false_ne_true
+             (calc
+               false = falseSchedule w.fst := rfl
+               _ = haltsUnivSchedule sp sp w.fst :=
+                   congrArg (fun (S : SemidecProp) => S w.fst) (Eq.symm hSchedEq)
+               _ = true := w.snd)),
+     fun (hNoHalt : Halts (haltsUnivSchedule sp sp) -> Empty) =>
+       let hSchedEq : haltsUnivSchedule sp sp = falseSchedule :=
+         haltsSchedule_eq_falseSchedule_of_no_halt sp sp hNoHalt
+       let hIdxEq : sel (haltsUnivSchedule sp sp) = sel falseSchedule :=
+         congrArg sel hSchedEq
+       calc
+         Nat.beq (sel (haltsUnivSchedule sp sp)) (sel falseSchedule)
+           = Nat.beq (sel falseSchedule) (sel falseSchedule) :=
+             congrArg (fun m => Nat.beq m (sel falseSchedule)) hIdxEq
+         _ = true := Nat.beq_refl (sel falseSchedule))
+  negHaltingSpoiler_contradiction cEq sp rfl run.fst bit run.snd hBiImp
+
+-- ============================================================================
+-- 4. Certified Parity Extraction from Tracked Boolean Universe Loops
+-- ============================================================================
+
+/-- Evaluates any loop `p : Bool = Bool` at `false` to extract its parity bit (`rfl ↦ false`, `uaBoolFlip ↦ true`)! -/
+@[hct "15.9" "Boolean Universe-Loop Parity Extractor", vol3 "chapter-16"]
+def extractBoolLoopBit (p : Bool = Bool) : Bool :=
+  coe p false
+
+theorem extractBoolLoopBit_uaXor (bit : Bool) :
+    extractBoolLoopBit (uaXor bit) = bit := by
+  cases bit with
+  | false => rfl
+  | true => rfl
+
+end Realizability

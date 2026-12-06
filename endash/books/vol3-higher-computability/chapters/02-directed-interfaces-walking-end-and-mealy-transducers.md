@@ -1,0 +1,97 @@
+<a id="chapter-2"></a>
+
+# Chapter 2. Directed Interfaces, `WalkingEnd`, and Oriented Mealy $\omega$-Transducers
+
+Before introducing unbounded memory tapes or syntax encodings, computation begins with
+**causal state-transition interfaces**: machines that consume one input token at each
+directed clock tick, update an internal state, and emit an immediate output token
+(@hct[2.1]). In classical automata theory, Mealy machines are presented as set-level
+transition tables whose sequential composition is verified by ad hoc tuple reassociation.
+In Functorial Type Theory (@vol0[chapter-10]), causal iteration is governed instead by
+the **directed unary clock** `WalkingEnd`—the free category on a single object
+`WalkingEnd.base` and a non-invertible endomorphism `WalkingEnd.loop`.
+
+> **Alignment Box 2.1 — Directed Mealy Transducers & Clock Irreversibility (@hct[2.1] / @hct[1.6] / @hct[1.8]).**
+>
+> - **Classical Automata Presentation:** Mealy machines $(S, I, O, \delta, \lambda)$
+>   treat time steps as external indices $t \in \mathbb{N}$ without categorical variance.
+> - **Synthetic `endash` Formulation (`Computability.MealyTransducers`, `0` axioms):**
+>   `Computability.Mealy` packages causal transition maps $S \to I \to S \times O$ with
+>   associative sequential pipelines `Computability.Mealy.seqComp`, parallel tensoring
+>   `Computability.Mealy.parComp`, and list-stream semantics `Computability.runStream`.
+>   Autonomous execution along `WalkingEnd` (`Computability.runAutonomousClock`) separates
+>   directed computation from reversible groupoid monodromy on `Circle`, while stateless
+>   carriers recover lax 2-categorical families `Computability.statelessClockLaxFamily`
+>   via bunched `fun^f (x : WalkingEnd; y : WalkingEnd)`.
+> - **Non-Collapse Soundness Guard (`NC-28a` Part 1):** `Computability.mealy_clock_irreversible`
+>   refutes `IsIso WalkingEnd WalkingEnd.base WalkingEnd.base WalkingEnd.loop -> Empty`.
+
+## 2.1 Oriented Mealy Machines and Functorial Stream Pipelines
+
+For state space $S : \mathsf{Grpd}(0)$, input alphabet $I : \mathsf{Grpd}(0)$, and output
+alphabet $O : \mathsf{Grpd}(0)$, an **oriented Mealy transducer**
+$M : \mathsf{Mealy}(S, I, O)$ (`Computability.Mealy`) is given by a single step map
+
+$$
+\mathrm{step}_M : S \longrightarrow I \longrightarrow S \times O.
+$$
+
+Given $M_1 : \mathsf{Mealy}(S_1, A, B)$ and $M_2 : \mathsf{Mealy}(S_2, B, C)$, their
+**sequential composition** $M_1 \ggg M_2 : \mathsf{Mealy}(S_1 \times S_2, A, C)$
+(`Computability.Mealy.seqComp`) feeds the immediate output of $M_1$ into $M_2$ within
+the same clock tick:
+
+$$
+\mathrm{step}_{M_1 \ggg M_2}\bigl((s_1, s_2), a\bigr)
+:= \bigl((s_1', s_2'), c\bigr),
+\quad
+(s_1', b) = \mathrm{step}_{M_1}(s_1, a),
+\quad
+(s_2', c) = \mathrm{step}_{M_2}(s_2, b).
+$$
+
+Iterating $\mathrm{step}_M$ along a finite input word $xs : \mathsf{List}(I)$ yields
+$\mathrm{runStream}(M, xs) : S \to S \times \mathsf{List}(O)$ (`Computability.runStream`).
+By structural induction on $xs$, `Computability.seqComp_runStream_out`,
+`Computability.seqComp_id_left_out`, `Computability.seqComp_id_right_out`, and
+`Computability.seqComp_assoc_out` establish exact functoriality and 3-stage output
+associativity:
+
+$$
+\pi_2\bigl(\mathrm{runStream}(M_1 \ggg M_2, xs)(s_1, s_2)\bigr)
+= \pi_2\Bigl(\mathrm{runStream}\bigl(M_2,\, \pi_2(\mathrm{runStream}(M_1, xs)(s_1))\bigr)(s_2)\Bigr).
+$$
+<!-- evidence:VOL3-CH2-MEALY-STREAM-FUNCTORIALITY -->
+
+## 2.2 `WalkingEnd` Clock Irreversibility vs. Stateless Lax Recovery
+
+When the input alphabet is specialized to the terminal trigger $\mathbf{1}$, an
+autonomous transition $f : S \to S$ defines an action of the directed clock category
+`WalkingEnd` via Došen spine encoding $\mathrm{Hom}_{\mathsf{WalkingEnd}}(\star, \star) \simeq \mathbb{N}$
+(`Computability.runAutonomousClock`). Crucially, unlike the fundamental groupoid
+$\Pi_1(S^1)$ where `Circle.loop` is an isomorphism, the directed clock generator
+`WalkingEnd.loop` is strictly irreversible (`Computability.mealy_clock_irreversible`,
+@hct[1.6]). Conversely, collapsing the state space to a stateless carrier recovers
+native lax functorial staging across `;` (`Computability.statelessClockLaxFamily`,
+@hct[1.8]), while stateful bitstream transducers such as `Computability.parityTransducer`
+admit LCF-certified execution proofs via `by cas_trace` (`Computability.parityStream_cert`).
+<!-- evidence:VOL3-CH2-WALKING-END-AND-CAS-PARITY -->
+
+```en
+import Computability.MealyTransducers
+
+namespace Vol3.Ch2
+
+theorem parity_four_bits_exact :
+    (Computability.runStream Computability.parityTransducer [true, true, false, true] false).snd
+      = [true, false, false, true] := rfl
+
+theorem double_tick_autonomous :
+    Computability.runAutonomousClock Nat.succ (WalkingEnd.loop ∘ WalkingEnd.loop) 10 = 12 := rfl
+
+theorem directed_clock_not_iso :
+    IsIso WalkingEnd WalkingEnd.base WalkingEnd.base WalkingEnd.loop -> Empty :=
+  Computability.mealy_clock_irreversible
+
+end Vol3.Ch2
+```

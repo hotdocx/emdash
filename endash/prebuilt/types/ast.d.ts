@@ -961,4 +961,53 @@ export type Term = {
     readonly inVar: VarSym;
     readonly inCase: Term;
     readonly scrutinee: Term;
+} | {
+    readonly tag: 'trunc-grpd';
+    readonly deg: Term;
+    readonly inner: Term;
+} | {
+    readonly tag: 'trunc-in';
+    readonly deg: Term;
+    readonly inner: Term;
+    readonly val: Term;
+} | {
+    readonly tag: 'trunc-is-trunc';
+    readonly deg: Term;
+    readonly inner: Term;
+} | {
+    readonly tag: 'trunc-ind';
+    readonly level: number;
+    readonly deg: Term;
+    readonly inner: Term;
+    readonly motiveVar: VarSym;
+    readonly motive: Term;
+    readonly isTruncMotive: Term;
+    readonly inVar: VarSym;
+    readonly inCase: Term;
+    readonly scrutinee: Term;
+} | {
+    readonly tag: 'w-grpd';
+    readonly sym: VarSym;
+    readonly nodeTy: Term;
+    readonly branchTy: Term;
+} | {
+    readonly tag: 'w-sup';
+    readonly sym: VarSym;
+    readonly nodeTy: Term;
+    readonly branchTy: Term;
+    readonly node: Term;
+    readonly subtrees: Term;
+} | {
+    readonly tag: 'w-elim';
+    readonly level: number;
+    readonly sym: VarSym;
+    readonly nodeTy: Term;
+    readonly branchTy: Term;
+    readonly motiveVar: VarSym;
+    readonly motive: Term;
+    readonly aVar: VarSym;
+    readonly fVar: VarSym;
+    readonly ihVar: VarSym;
+    readonly stepCase: Term;
+    readonly scrutinee: Term;
 };

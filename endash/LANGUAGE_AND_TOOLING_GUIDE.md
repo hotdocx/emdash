@@ -57,7 +57,7 @@ end MyProject
   ```
 - **Supported Unfolding & Indexing Attributes**:
   - Unfolding control: `@[simp]`, `@[reducible]`, `@[semireducible]`, `@[simpl_nomatch]` (alias `@[nosimpl]`: unfolds under `simp`/`cbn` only when scrutinees are constructors), `@[irreducible]`, `@[instance]`.
-  - Literature cross-reference tags: `@[tag "CODE"]`, `@[book "..."]`, `@[ha "..."]`, `@[kerodon "..."]`, `@[stacks "04VB"]`, `@[ega "..."]`, `@[sga "..."]`, `@[weil "..."]`, `@[rh "..."]`, `@[cisinski "..."]`, `@[mathlib "..."]`, `@[symmetry "..."]`, `@[vol0 "..."]`, `@[vol1 "..."]`, `@[vol2 "..."]`.
+  - Literature cross-reference tags: `@[tag "CODE"]`, `@[book "..."]`, `@[ha "..."]`, `@[kerodon "..."]`, `@[stacks "04VB"]`, `@[ega "..."]`, `@[sga "..."]`, `@[weil "..."]`, `@[rh "..."]`, `@[cisinski "..."]`, `@[mathlib "..."]`, `@[symmetry "..."]`, `@[hct "..."]`, `@[eff "..."]`, `@[vol0 "..."]`, `@[vol1 "..."]`, `@[vol2 "..."]`, `@[vol3 "..."]`.
 
 ### 1.3 Interactive Query Commands inside `.en` Files
 
@@ -104,6 +104,7 @@ end MyProject
 - `cas_derham` / `cas_cyclic` — Certifies algebraic de Rham cohomology (`DeRhamAlg.DeRhamCert`) and Connes cyclic/periodic cyclic homology (`CyclicAlg.CyclicCert`).
 - `cas_lefschetz` / `cas_theta` / `cas_stepanov` — Certifies smooth elliptic-curve Frobenius traces & 4-square Hasse–Weil bounds (`WeilAlg.WeilTraceCert`), Heisenberg–Weil Poisson/seesaw (`ThetaAlg.ThetaSeesawCert`), and Stepanov auxiliary polynomials (`ThetaAlg.StepanovCert`).
 - `cas_smith` / `cas_resultant` / `cas_gauss` — Certifies $p$-adic DVR cokernel Smith colengths (`SmithAlg.SmithDvrCert`), Sylvester Bézout resultants (`SmithAlg.ResultantLteCert`), and cyclotomic finite Fourier–Gauss duality (`SmithAlg.GaussGrowthCert`).
+- `cas_pca` / `cas_trace` / `cas_realizer` — Synthesizes optimal `K, S, I, B, C` combinator reductions, step-bounded machine & Kleene trace certificates, and Blum–Swan / higher-assembly realizer witnesses.
 
 ---
 
@@ -115,12 +116,14 @@ end MyProject
 - **Directed Category Theory**: `Cat.Yoneda`, `Cat.Equiv`, `Cat.NatSet`, `Cat.WalkingEnd`, `Cat.EckmannHiltonGray`, `Cat.Adjunction`, `Cat.MonadLCCC`, `Cat.Simplicial`, `Cat.Cubical`, `Cat.WeightedLimits`, `Cat.DirectedSpectra`
 - **Homology, Geometry, & CAS Bridges**: `Cat.Additive`, `Cat.AbelianAdj`, `Cat.Homology`, `Algebra.CAS`, `Topos.Sheaf`, `Algebra.Geometry`, `Cat.StableExt`, `Cat.SpectralSeq`
 
-### 3.2 `.en` Mathematical Library (`58` Submodules + `10` Showcases in `stdlib/en/`)
+### 3.2 `.en` Mathematical Library (`76` Submodules + `11` Showcases in `stdlib/en/`)
 - **`CategoryTheory.*` (6 modules)**: `YonedaFundamental`, `CoendsKan`, `IdempotentsWeightedEnds`, `GrothendieckFibrationsDescent`, `Localization`, `MonoidalDay`
 - **`Combinatorics.*` & `GroupTheory.*` (4 modules)**: `FiniteSetsCard`, `PermutationsSign`, `UnivalentGroupsActions`, `CertifiedCGT`
-- **`HigherAlgebra.*` (27 modules)**: `ExactFunctors`, `Triangulated`, `TStructureHeart`, `SmashProduct`, `DoldKanDerived`, `SymmetricMonoidalSpectra`, `AlgebrasModules`, `BarrBeck`, `BarHochschild`, `DualizabilityTrace`, `CotangentDeformation`, `EtaleInvariance`, `CertifiedCotangent`, `EquivariantCohomology`, `MoritaAzumaya`, `LoopSpaceCyclicHomology`, `SixFunctorsRecollement`, `HarderNarasimhanSlopes`, `WeilRepresentationSeesaw`, `SmithNormalFormQuotientSlopes`, `FiniteFourierGaussAndGrowthWindows`, `CauchyRealComplexEta`, `CenteredPrimeRemainderOneSided`, `ConstructiveHeightsTwistedLattice`, `BehrendSparsityAndColengthDvd`, `PrimeSumsDispersionWolsey`
-- **`AlgebraicGeometry.*` (21 modules)**: `QCohDescent`, `LineBundlesPicard`, `EulerCanonicalSerre`, `ProjHilbertZeta`, `SyntheticTangentEtale`, `FlatnessFppfDescent`, `GrothendieckK0Chern`, `AlgebraicDeRhamHKR`, `LambdaRingsGRR`, `WittDeltaEtale`, `LefschetzWeilTrace`, `InfinitesimalJetsHasseValuations`, `StepanovMultiplicitySeesawRH`, `ResultantsVandermondeMultiplicity`, `AlpogeNovelRHSpine`, `PositiveLandauVWin`, `GenuineLteValMultGaussGrowth`, `UniversalHasseStepanov`, `SernauRootLemma`, `SharpGenus1HasseCurveRH`, `DeligneSignOnlyWeilBound`, `ConstructiveZetaSpine`
-- **Showcases (`10` root `.en` files)**: `ListShowcase`, `FunctorialShowcase`, `CircleShowcase`, `AdjunctionShowcase`, `UnivalentSipShowcase`, `GroupoidifyJoinShowcase`, `SimplicialCubicalShowcase`, `HomologyShowcase`, `SheafSchemeShowcase`, `HigherAlgebraShowcase`
+- **`HigherAlgebra.*` (26 modules)**: `ExactFunctors`, `Triangulated`, `TStructureHeart`, `SmashProduct`, `DoldKanDerived`, `SymmetricMonoidalSpectra`, `AlgebrasModules`, `BarrBeck`, `BarHochschild`, `DualizabilityTrace`, `CotangentDeformation`, `EtaleInvariance`, `CertifiedCotangent`, `EquivariantCohomology`, `MoritaAzumaya`, `LoopSpaceCyclicHomology`, `SixFunctorsRecollement`, `HarderNarasimhanSlopes`, `WeilRepresentationSeesaw`, `SmithNormalFormQuotientSlopes`, `FiniteFourierGaussAndGrowthWindows`, `CauchyRealComplexEta`, `CenteredPrimeRemainderOneSided`, `ConstructiveHeightsTwistedLattice`, `BehrendSparsityAndColengthDvd`, `PrimeSumsDispersionWolsey`
+- **`AlgebraicGeometry.*` (22 modules)**: `QCohDescent`, `LineBundlesPicard`, `EulerCanonicalSerre`, `ProjHilbertZeta`, `SyntheticTangentEtale`, `FlatnessFppfDescent`, `GrothendieckK0Chern`, `AlgebraicDeRhamHKR`, `LambdaRingsGRR`, `WittDeltaEtale`, `LefschetzWeilTrace`, `InfinitesimalJetsHasseValuations`, `StepanovMultiplicitySeesawRH`, `ResultantsVandermondeMultiplicity`, `AlpogeNovelRHSpine`, `PositiveLandauVWin`, `GenuineLteValMultGaussGrowth`, `UniversalHasseStepanov`, `SernauRootLemma`, `SharpGenus1HasseCurveRH`, `DeligneSignOnlyWeilBound`, `ConstructiveZetaSpine`
+- **`Computability.*` (10 modules)**: `Dominance`, `MealyTransducers`, `ReadControlTape`, `FiniteReturnTrace`, `CoherentSearch`, `UniversalMachine`, `HigherSmnNormalForm`, `HigherHalting`, `SecondRecursion`, `HigherPCA`
+- **`Realizability.*` (8 modules)**: `HigherAssemblies`, `DirectedTuringCats`, `EffectiveTopos`, `InternalDominances`, `BooleanUnivalence`, `ChurchThesisExtraction`, `ClassifierObstruction`, `EffectiveAnalysisAlgebra`
+- **Showcases (`11` root `.en` files)**: `ListShowcase`, `FunctorialShowcase`, `CircleShowcase`, `AdjunctionShowcase`, `UnivalentSipShowcase`, `GroupoidifyJoinShowcase`, `SimplicialCubicalShowcase`, `HomologyShowcase`, `SheafSchemeShowcase`, `HigherAlgebraShowcase`, `ComputabilityShowcase`
 
 ---
 
@@ -170,7 +173,7 @@ Exposed MCP tools:
 ## 5. Programmatic JS / TS SDK (`@hotdocx/endash-kernel` & `@hotdocx/endash-stdlib`)
 
 - **Browser / Web-Worker / Node Pure-Memory Entry (`@hotdocx/endash-kernel`)**:
-  - `createVerifier(stdlibSnapshotJson, options?)` — Zero-trust challenge/proof verifier (`{ enEnsnapBundle?: string }` enables importing all 58 `.en` library modules).
+  - `createVerifier(stdlibSnapshotJson, options?)` — Zero-trust challenge/proof verifier (`{ enEnsnapBundle?: string }` enables importing all 76 `.en` library modules).
   - `inspectModuleSource(source, moduleName?, loader?)`, `inspectGoalsAt(source, line, col, options?)`, `runTacticProbe(options)`.
   - `ModuleLoader`, `MemoryModuleProvider`, `VerifiedStdlibBundleCache`, `VerifiedEnEnsnapBundleCache`, `parseEnModule`.
 - **Node Filesystem & Build Entry (`@hotdocx/endash-kernel/node`)**:

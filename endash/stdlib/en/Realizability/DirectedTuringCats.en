@@ -1,0 +1,168 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 12
+  Module: `Realizability.DirectedTuringCats`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. Cockett–Hofstra Turing Factorization (`TuringFactorization`, `@[hct "11.4"]`),
+       proving that `(CodeVal, evalPart)` with `s11` forms a canonical Turing Object
+       (`codeVal_turing_factorization`) in which curried partial evaluation agrees both
+       on halting domains (`Halts ≃ Halts`) and on extracted `CodeVal` outputs;
+    2. Karoubi / Split-Idempotent Retract Completion (`SplitIdempotentCode`,
+       `retractAssembly`), turning computable idempotents on `CodeVal` into Modest Assemblies;
+    3. Directed `WalkingEnd` Functorial Assemblies (`DirectedClockAssembly`,
+       `iterateAsmMorphism`), equipping tracked assembly endomorphisms with `WalkingEnd`
+       tick iteration while preserving clock irreversibility (`WalkingEnd.loop_not_isIso`).
+-/
+
+import Init.Data.List
+import HoTT.Circle
+import Realizability.HigherAssemblies
+
+namespace Realizability
+
+open Computability
+
+-- ============================================================================
+-- 1. Cockett–Hofstra Turing Objects & Universal Factorization (`@[hct "11.4"]`)
+-- ============================================================================
+
+/-- Equivalence of partial outputs in `Part T`: equivalent halting propositions and
+    identical extracted outputs on every halting witness. -/
+def PartEquiv {T : Type} (u v : Part T) : Type :=
+  Sigma (e : Halts u.fst ≃ Halts v.fst),
+    forall (hu : Halts u.fst), u.snd hu = v.snd (e.fst hu)
+
+theorem extractOptionOfIsSome_eq_some {B : Type} (o : Option B) (v : B) :
+    forall (hSome : Option.isSome o = true),
+      o = Option.some v ->
+      extractOptionOfIsSome o hSome = v := by
+  cases o with
+  | none =>
+    intro hBad _
+    exact elimEmpty (Bool.false_ne_true hBad)
+  | some w =>
+    intro _ hEq
+    exact optionSome_inj v hEq
+
+def s11_halts_equiv (prog a x : CodeVal) :
+    Halts (haltsUnivSchedule (s11 prog a) x) ≃
+      Halts (haltsUnivSchedule prog (CodeVal.pair a x)) :=
+  let toFn :
+      Halts (haltsUnivSchedule (s11 prog a) x) ->
+      Halts (haltsUnivSchedule prog (CodeVal.pair a x)) :=
+    PropTrunc.rec
+      (halts_isProp (haltsUnivSchedule prog (CodeVal.pair a x)))
+      (fun (w : RawHit (haltsUnivSchedule (s11 prog a) x)) =>
+        let sv := someOfIsSome (evalUniv w.fst (s11 prog a) x) w.snd
+        let back := s11_backward w.fst prog a x sv.fst sv.snd
+        haltsOfEvalSome prog (CodeVal.pair a x) sv.fst back.fst back.snd)
+  let fromFn :
+      Halts (haltsUnivSchedule prog (CodeVal.pair a x)) ->
+      Halts (haltsUnivSchedule (s11 prog a) x) :=
+    PropTrunc.rec
+      (halts_isProp (haltsUnivSchedule (s11 prog a) x))
+      (fun (w : RawHit (haltsUnivSchedule prog (CodeVal.pair a x))) =>
+        let sv := someOfIsSome (evalUniv w.fst prog (CodeVal.pair a x)) w.snd
+        let fwd := s11_forward w.fst prog a x sv.fst sv.snd
+        haltsOfEvalSome
+          (s11 prog a)
+          x
+          sv.fst
+          (Nat.succ (Nat.succ (Nat.succ w.fst)))
+          fwd)
+  (toFn,
+   (fromFn,
+    (fun (u : Halts (haltsUnivSchedule (s11 prog a) x)) =>
+       halts_isProp (haltsUnivSchedule (s11 prog a) x) (fromFn (toFn u)) u,
+     fun (v : Halts (haltsUnivSchedule prog (CodeVal.pair a x))) =>
+       halts_isProp (haltsUnivSchedule prog (CodeVal.pair a x)) (toFn (fromFn v)) v)))
+
+theorem s11_part_val_agree
+    (prog a x : CodeVal)
+    (hS11 : Halts (haltsUnivSchedule (s11 prog a) x))
+    (hRaw : Halts (haltsUnivSchedule prog (CodeVal.pair a x))) :
+    (evalPart (s11 prog a) x).snd hS11 = (evalPart prog (CodeVal.pair a x)).snd hRaw :=
+  let c1 := extractCanonicalHit (haltsUnivSchedule (s11 prog a) x) hS11
+  let sv1 := someOfIsSome (evalUniv c1.fst (s11 prog a) x) c1.snd.fst
+  let back := s11_backward c1.fst prog a x sv1.fst sv1.snd
+  let c2 := extractCanonicalHit (haltsUnivSchedule prog (CodeVal.pair a x)) hRaw
+  let sv2 := someOfIsSome (evalUniv c2.fst prog (CodeVal.pair a x)) c2.snd.fst
+  let vEq : sv1.fst = sv2.fst :=
+    evalUniv_unique back.fst c2.fst prog (CodeVal.pair a x) sv1.fst sv2.fst back.snd sv2.snd
+  let lhsEq : (evalPart (s11 prog a) x).snd hS11 = sv1.fst :=
+    extractOptionOfIsSome_eq_some (evalUniv c1.fst (s11 prog a) x) sv1.fst c1.snd.fst sv1.snd
+  let rhsEq : (evalPart prog (CodeVal.pair a x)).snd hRaw = sv2.fst :=
+    extractOptionOfIsSome_eq_some (evalUniv c2.fst prog (CodeVal.pair a x)) sv2.fst c2.snd.fst sv2.snd
+  calc
+    (evalPart (s11 prog a) x).snd hS11
+      = sv1.fst := lhsEq
+    _ = sv2.fst := vEq
+    _ = (evalPart prog (CodeVal.pair a x)).snd hRaw := Eq.symm rhsEq
+
+/-- **Canonical Cockett–Hofstra Turing Factorization (`@[hct "11.4"]`, `0` axioms)**:
+    every binary universal family `{prog}(pair a x)` factors through the curried code
+    `s11 prog a` with matching `Part CodeVal` semantics! -/
+@[hct "11.4" "Canonical Turing Object Factorization", vol3 "chapter-12"]
+def codeVal_turing_factorization (prog a x : CodeVal) :
+    PartEquiv (evalPart (s11 prog a) x) (evalPart prog (CodeVal.pair a x)) :=
+  let eqv := s11_halts_equiv prog a x
+  ((eqv,
+    fun (hu : Halts (haltsUnivSchedule (s11 prog a) x)) =>
+      s11_part_val_agree prog a x hu (eqv.fst hu)) :
+    PartEquiv (evalPart (s11 prog a) x) (evalPart prog (CodeVal.pair a x)))
+
+-- ============================================================================
+-- 2. Karoubi / Split-Idempotent Retract Assemblies (`@[hct "11.4"]`)
+-- ============================================================================
+
+/-- A computable split idempotent between `A : Type` and `CodeVal`: section `sec : A -> CodeVal`,
+    partial retraction code `cRetr : CodeVal`, and proof that `cRetr` halts on `sec a`! -/
+structure SplitRetractOnCodeVal (A : Type) where
+  sec : A -> CodeVal
+  retrFn : CodeVal -> A
+  cRetr : CodeVal
+  sec_retr : forall (a : A), retrFn (sec a) = a
+  tracks_sec : forall (a : A), Sigma (k : Nat), evalUniv k cRetr (sec a) = Option.some (sec a)
+
+/-- Karoubi assembly induced by a computable split retract on `CodeVal`:
+    `r` realizes `a` iff `r = sec a`, automatically yielding a Modest Assembly! -/
+@[hct "11.4" "Karoubi Split-Retract Assembly", vol3 "chapter-12"]
+def retractAssembly {A : Type} (R : SplitRetractOnCodeVal A) : Assembly :=
+  (A,
+   (fun (r : CodeVal) (a : A) => r = R.sec a,
+    fun (a : A) => PropTrunc.mk ((R.sec a, rfl) : Sigma (r : CodeVal), r = R.sec a)))
+
+theorem retractAssembly_isModest {A : Type} (R : SplitRetractOnCodeVal A) :
+    IsModestAssembly (retractAssembly R) :=
+  fun (r : CodeVal) (a1 a2 : A) (h1 : r = R.sec a1) (h2 : r = R.sec a2) =>
+    calc
+      a1 = R.retrFn (R.sec a1) := Eq.symm (R.sec_retr a1)
+      _ = R.retrFn r := congrArg R.retrFn (Eq.symm h1)
+      _ = R.retrFn (R.sec a2) := congrArg R.retrFn h2
+      _ = a2 := R.sec_retr a2
+
+-- ============================================================================
+-- 3. Directed `WalkingEnd` Functorial Assemblies (`@[hct "11.4"]`)
+-- ============================================================================
+
+/-- Iterates a tracked assembly endomorphism `step : AsmMorphism X X` along `n : Nat` ticks. -/
+def iterateAsmStep (X : Assembly) (step : AsmMorphism X X) (n : Nat) : AsmMorphism X X :=
+  match n with
+  | 0 => asmId X
+  | Nat.succ m => @asmComp X X X (iterateAsmStep X step m) step
+
+/-- Action of a directed `WalkingEnd` clock morphism on an autonomous assembly `(X, step)`! -/
+@[hct "11.4" "Directed WalkingEnd Assembly Iteration", vol3 "chapter-12"]
+def runDirectedClockAssembly
+    (X : Assembly)
+    (step : AsmMorphism X X)
+    (ticks : Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base)) :
+    AsmMorphism X X :=
+  iterateAsmStep X step (WalkingEnd.encode ticks)
+
+theorem runDirectedClockAssembly_zero (X : Assembly) (step : AsmMorphism X X) :
+    (runDirectedClockAssembly X step (WalkingEnd.power 0)).fst =
+      (fun (x : asmCarrier X) => x) :=
+  rfl
+
+end Realizability

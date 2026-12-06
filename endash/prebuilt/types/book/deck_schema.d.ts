@@ -68,7 +68,7 @@ export interface DeckUnit {
     readonly level: DeckZoomLevel;
     readonly title: string;
     readonly summary: string;
-    readonly volumeSlug: 'series' | 'vol0' | 'vol1' | 'vol2';
+    readonly volumeSlug: 'series' | 'vol0' | 'vol1' | 'vol2' | 'vol3';
     readonly sectionAnchor?: string;
     readonly evidenceIds: readonly string[];
     readonly rhSpineIds?: readonly string[];
@@ -146,7 +146,7 @@ export interface SliceQuery {
     readonly presetArcId?: string;
     readonly targetUnitIds?: readonly string[];
     readonly targetConcept?: string;
-    readonly volumeSlug?: 'series' | 'vol0' | 'vol1' | 'vol2';
+    readonly volumeSlug?: 'series' | 'vol0' | 'vol1' | 'vol2' | 'vol3';
     readonly audience: DeckAudience;
     readonly maxMinutes?: number;
 }

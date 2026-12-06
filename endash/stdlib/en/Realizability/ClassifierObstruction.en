@@ -1,0 +1,171 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 17
+  Module: `Realizability.ClassifierObstruction`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. Iterated Suspensions & Postnikov `K(C₂, r) := Trunc (r + 1) (Σ^r S⁰)` Deloopings
+       (`KC2Space`, `kc2Space_isTrunc`, `@[hct "15.10"]`) via kernel `v2.1.0` `Trunc`
+       and `HoTT.Spectra`;
+    2. `NC-30` Part (iv.a) — Discrete Partitioned-Probe Invisibility vs. `Circle` Loop-Probe
+       Separation (`discrete_probe_loop_trivial`, `circle_probe_separates_loop`, `@[hct "A.1"]`);
+    3. `NC-30` Part (iv.b) — Sheridan Appendix A Full-Witness Subobject/Witness Classifier
+       Obstruction (`@[hct "thm:full-no-classifier"]`) in BOTH constructive forms:
+         (i) Localized `Grpd 0` form under `NoBoolPowersetInjection` (`@[hct "A.2"]`,
+             `classifier_obstruction_localized : ... -> Empty`), isolating Bauer's (2015)
+             intuitionistic consistency of `(Nat -> Bool) ↪ Nat`; and
+        (ii) Unconditional `0`-axiom Cantor–Russell obstruction across `Grpd 0 < Grpd 1`
+             (`@[hct "A.3"]`, `classifier_obstruction_unconditional` and
+             `prop_classifier_obstruction_unconditional`, `0` axioms, `0` `LEM`!).
+-/
+
+import Init.Data.List
+import HoTT.Circle
+import HoTT.Spectra
+import Realizability.ChurchThesisExtraction
+
+namespace Realizability
+
+open Computability
+
+-- ============================================================================
+-- 1. Iterated Postnikov `K(C₂, r)` Deloopings (`@[hct "15.10"]`)
+-- ============================================================================
+
+/-- Pointed `0`-sphere `(Bool, false) : PointedGrpd 0`. -/
+def pointedBool : Sigma (X : Type), X :=
+  (Bool, false)
+
+/-- Iterated pointed suspension `Σ^r S⁰` (`r = 0 ↦ S⁰`, `r = 1 ↦ Σ S⁰ ≃ S¹`, `r = 2 ↦ S²`, ...). -/
+@[hct "15.10" "Iterated Pointed Suspension of S0", vol3 "chapter-17"]
+def iterSuspBool (r : Nat) : Type :=
+  (Spectra.iterSuspPointed r pointedBool).fst
+
+/-- `Nat`-indexed Eilenberg–MacLane tower `K(C₂, r) := ‖Σ^r S⁰‖_r` (`Trunc (r + 1)` in `v2.1.0`)! -/
+@[hct "15.10" "Iterated Eilenberg-MacLane Delooping K(C2, r)", vol3 "chapter-17"]
+def KC2Space (r : Nat) : Type :=
+  Trunc (Nat.succ r) (iterSuspBool r)
+
+def KC2Base (r : Nat) : KC2Space r :=
+  Trunc.in (Nat.succ r) (iterSuspBool r) (Spectra.iterSuspPointed r pointedBool).snd
+
+/-- Uniform truncation height certificate for all `r : Nat`: `KC2Space r` is `r`-truncated! -/
+@[hct "15.10" "Truncation Certificate for K(C2, r)", vol3 "chapter-17"]
+theorem kc2Space_isTrunc (r : Nat) : IsTruncFromProp (Nat.succ r) (KC2Space r) :=
+  Trunc.isTrunc (Nat.succ r) (iterSuspBool r)
+
+/-- Equivalence `Circle ≃ Σ Bool` witnessing the `r = 1` comparison with `S¹` (`HoTT.Spectra`). -/
+def circleEquivSuspS0 : Circle ≃ Spectra.Susp Bool :=
+  Spectra.circle_equiv_susp_bool
+
+-- ============================================================================
+-- 2. `NC-30` (iv.a): Discrete Probe Invisibility vs. `Circle` Loop Probe (`@[hct "A.1"]`)
+-- ============================================================================
+
+/-- On ANY `0`-truncated (`IsSetGrpd`) partitioned probe `D : Type`, every probe loop `q : d = d`
+    maps trivially to `rfl` in `Circle` (`congrArg probe q = rfl`, `@[hct "A.1"]`)! -/
+@[hct "A.1" "Discrete Probe Loop Triviality", vol3 "chapter-17"]
+theorem discrete_probe_loop_trivial
+    (D : Type)
+    (hSetD : IsSetGrpd D)
+    (probe : D -> Circle)
+    (d : D)
+    (q : d = d) :
+    congrArg probe q = (rfl : probe d = probe d) :=
+  let hTriv : q = (rfl : d = d) := hSetD d d q (rfl : d = d)
+  calc
+    congrArg probe q
+      = congrArg probe (rfl : d = d) := congrArg (congrArg probe) hTriv
+    _ = (rfl : probe d = probe d) := rfl
+
+/-- By contrast, on the `1`-groupoid probe `Circle` itself, the identity probe `id : Circle -> Circle`
+    sends `Circle.loop` to a provably non-trivial loop (`congrArg id Circle.loop = rfl -> Empty`, `@[hct "A.1"]`)! -/
+@[hct "A.1" "1-Groupoid Circle Probe Loop Separation", vol3 "chapter-17"]
+theorem circle_probe_separates_loop :
+    (congrArg (fun (z : Circle) => z) Circle.loop = (rfl : Circle.base = Circle.base)) -> Empty :=
+  fun (h : congrArg (fun (z : Circle) => z) Circle.loop = (rfl : Circle.base = Circle.base)) =>
+    Circle.loop_ne_refl h
+
+-- ============================================================================
+-- 3. `NC-30` (iv.b): Sheridan Appendix A No-Classifier Obstructions (`@[hct "A.2"]`, `@[hct "A.3"]`)
+-- ============================================================================
+
+/-- Total `1`-truncated loop space `L(Q) := Σ (q0 : Q), Trunc 1 (q0 = q0)` of a candidate classifier `Q`. -/
+def LoopCarrier (Q : Type) : Type :=
+  Sigma (q0 : Q), Trunc 1 (q0 = q0)
+
+/-- Explicit local anti-injection boundary isolating Bauer's (2015) intuitionistic consistency
+    of `(Nat -> Bool) ↪ Nat`: `L` admits no injective coding `(L -> Bool) ↪ L`. -/
+def NoBoolPowersetInjection (L : Type) : Type :=
+  forall (inj : (L -> Bool) -> L),
+    (forall (f g : L -> Bool), inj f = inj g -> f = g) -> Empty
+
+theorem boolPred_funext {A : Type} (f g : A -> Bool) (h : forall (x : A), f x = g x) :
+    f = g := by
+  funext x
+  exact h x
+
+/-- **Localized `Grpd 0` Classifier Obstruction (`@[hct "A.2"]`, `0` axioms)**:
+    under `NoBoolPowersetInjection (LoopCarrier Q)`, no small candidate classifier `Q : Type`
+    can embed `(LoopCarrier Q -> Bool)` injectively into its loop carrier `LoopCarrier Q`! -/
+@[hct "A.2" "Localized Grpd 0 Classifier Obstruction", hct "thm:full-no-classifier" "Localized Classifier Obstruction", vol3 "chapter-17"]
+theorem classifier_obstruction_localized
+    (Q : Type)
+    (hCantor : NoBoolPowersetInjection (LoopCarrier Q))
+    (codeLoop : (LoopCarrier Q -> Bool) -> LoopCarrier Q)
+    (decodeLoop : LoopCarrier Q -> (LoopCarrier Q -> Bool))
+    (hRetr : forall (f : LoopCarrier Q -> Bool) (x : LoopCarrier Q), decodeLoop (codeLoop f) x = f x) :
+    Empty :=
+  hCantor
+    codeLoop
+    (fun (f g : LoopCarrier Q -> Bool) (hEq : codeLoop f = codeLoop g) =>
+      boolPred_funext
+        f
+        g
+        (fun (x : LoopCarrier Q) =>
+          calc
+            f x = decodeLoop (codeLoop f) x := Eq.symm (hRetr f x)
+            _ = decodeLoop (codeLoop g) x := congrArg (fun (z : LoopCarrier Q) => decodeLoop z x) hEq
+            _ = g x := hRetr g x))
+
+/-- Constructive Russell fixed-point-free lemma: no type `P : Type` is bi-implicational with `P -> Empty`! -/
+theorem no_biImp_neg (P : Type) (h : BiImp P (P -> Empty)) : Empty :=
+  let np : P -> Empty := fun (p : P) => h.fst p p
+  np (h.snd np)
+
+/-- **`NC-30` (Part iv — Unconditional `0`-Axiom Full-Witness Classifier Obstruction, `@[hct "A.3"]`)**:
+    across stratified universes `Grpd 0 < Grpd 1`, NO small classifier `(Q : Type, El : Q -> Type)`
+    can classify all `Q`-indexed witness families `F : Q -> Type` up to equivalence `El q ≃ F q`
+    (`0` axioms, `0` `LEM` — constructive Lawvere–Cantor–Russell diagonal)! -/
+@[hct "A.3" "Unconditional Full-Witness Classifier Obstruction", hct "thm:full-no-classifier" "Unconditional No-Classifier Theorem", vol3 "chapter-17"]
+theorem classifier_obstruction_unconditional
+    (Q : Type)
+    (El : Q -> Type)
+    (classify : forall (F : Q -> Type), Sigma (q : Q), El q ≃ F q) :
+    Empty :=
+  let russellFam : Q -> Type := fun (q : Q) => El q -> Empty
+  let hit := classify russellFam
+  let qStar := hit.fst
+  let eqv := hit.snd
+  no_biImp_neg (El qStar) (eqv.fst, eqv.snd.fst)
+
+/-- **Unconditional `0`-Axiom Propositional Subobject Classifier Obstruction (`@[hct "A.3"]`)**:
+    even restricting strictly to `(-1)`-truncated (`IsProp`) predicates `F : Q -> Subtype IsProp`,
+    NO small `Grpd 0` object `(Q : Type, El : Q -> Type)` can classify all `IsProp` predicates on `Q`
+    up to `BiImp` (`0` axioms, `0` `LEM` — because `El q -> Empty` is automatically `IsProp`!)! -/
+@[hct "A.3" "Unconditional Propositional Subobject Classifier Obstruction", vol3 "chapter-17"]
+theorem prop_classifier_obstruction_unconditional
+    (Q : Type)
+    (El : Q -> Type)
+    (classifyProp :
+      forall (F : Q -> Sigma (A : Type), IsProp A),
+        Sigma (q : Q), BiImp (El q) (F q).fst) :
+    Empty :=
+  let russellPropFam : Q -> Sigma (A : Type), IsProp A :=
+    fun (q : Q) =>
+      ((El q -> Empty,
+        IsTruncFromProp.pi 0 (El q) (fun (_ : El q) => Empty) (fun (_ : El q) => Empty.isProp)) :
+        Sigma (A : Type), IsProp A)
+  let hit := classifyProp russellPropFam
+  no_biImp_neg (El hit.fst) hit.snd
+
+end Realizability

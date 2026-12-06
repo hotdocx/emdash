@@ -1,41 +1,48 @@
 {
   "format": "endash-pdf-manifest-v2",
-  "renderedMathCount": 7661,
+  "renderedMathCount": 548,
   "files": [
     {
       "id": "research-paper",
       "filename": "endash-research-paper.pdf",
-      "pages": 17,
-      "sizeKiB": 499.5,
-      "sha256": "29198dd3153068c7257c46859480f3a6cd98ef422d23dd4c31782d1dfcc82174"
+      "pages": 18,
+      "sizeKiB": 507.2,
+      "sha256": "197a2c740a3eb2523d5a499cdab1a5bffa5adc14a2c37540d1710c50d855255e"
     },
     {
       "id": "overview-article",
       "filename": "endash-overview-article.pdf",
-      "pages": 5,
-      "sizeKiB": 248.5,
-      "sha256": "10fb495ea0a32e0a0e93c2f93013cb7409474bee95d1611cd6d97f1ff435c52f"
+      "pages": 6,
+      "sizeKiB": 279.7,
+      "sha256": "84ae8e84f9e78b5db362286d9e2c8eb364f82ca0f4b5e6075aa4f645e48fcfce"
     },
     {
       "id": "vol0-foundations",
       "filename": "endash-vol0-foundations.pdf",
-      "pages": 415,
-      "sizeKiB": 4997.5,
-      "sha256": "e8141691fa8137c5039bf04bfadbc9d6cec029f38672e84bfe0586784c71b22d"
+      "pages": 418,
+      "sizeKiB": 5058.4,
+      "sha256": "4d6250a8a4e5c95ce19cb0c2bbbf79181eff4ef7e6645d8b32c82f26e5214bd9"
     },
     {
       "id": "vol1-higher-algebra",
       "filename": "endash-vol1-higher-algebra.pdf",
       "pages": 155,
       "sizeKiB": 3148.9,
-      "sha256": "dac42654f8092d97c1dc45717a8bd0fb7983e612a043145cb50c1475f913bb7c"
+      "sha256": "e4c88b243abbae48f48bd9e750ca3d9b38e6c35e6079aa3e01fec27a6da8c55b"
     },
     {
       "id": "vol2-algebraic-geometry",
       "filename": "endash-vol2-algebraic-geometry.pdf",
       "pages": 151,
       "sizeKiB": 3150.2,
-      "sha256": "640a2316f073e311280b6481bdef3c8ee7a9f0859d5b7b73baeb257972d16bc4"
+      "sha256": "5e3fa856e71d3fe31f426d2db4fbfad3e34ea1ba8766555ef2eb69a6f43c5ccb"
+    },
+    {
+      "id": "vol3-higher-computability",
+      "filename": "endash-vol3-higher-computability.pdf",
+      "pages": 64,
+      "sizeKiB": 1175.9,
+      "sha256": "fc8cb89c7e5f5ea6c9b5b025cb38a017c5ba208ed179833b82352050cee46d0b"
     }
   ]
 }

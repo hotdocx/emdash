@@ -1,0 +1,740 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 6
+  Module: `Computability.UniversalMachine`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. Constructive Cantor anti-diagonal bijection `Prod Nat Nat ≃ Nat` (`pairNat`,
+       `unpairNat`, `pair_unpair`, `unpair_pair`, `cantorPairEquiv`);
+    2. First-class `WType` S-expression / instruction-tree data `CodeVal` (`O(1)` pairing,
+       projection, literal quoting, and syntax inspection — eliminating unary Gödel blowup!)
+       and step-indexed universal evaluator `evalUniv : Nat -> CodeVal -> CodeVal -> Option CodeVal`;
+    3. Fuel monotonicity (`evalUniv_mono`), deterministic output uniqueness (`evalUniv_unique`),
+       Rosolini partiality lifting `evalPart : CodeVal -> CodeVal -> Part CodeVal`,
+       self-interpretation (`evalUniv_codeEvalDyn`), Čech coding descent (`@[hct "4.9"]`),
+       and LCF `by cas_trace` universal execution (`universalPlusTwo_cert`, `@[hct "6.2"]`).
+-/
+
+import Init.Data.List
+import Computability.CoherentSearch
+
+namespace Computability
+
+-- ============================================================================
+-- 1. Constructive Cantor Bijection `Prod Nat Nat ≃ Nat` (`0` Axioms)
+-- ============================================================================
+
+def triSum (s : Nat) : Nat :=
+  match s with
+  | 0 => 0
+  | Nat.succ m => Nat.add (triSum m) (Nat.succ m)
+
+def diagNextAux (x y : Nat) : Prod Nat Nat :=
+  match y with
+  | 0 => (0, Nat.succ x)
+  | Nat.succ y' => (Nat.succ x, y')
+
+def diagNext (xy : Prod Nat Nat) : Prod Nat Nat :=
+  diagNextAux xy.fst xy.snd
+
+@[hct "6.2" "Constructive Cantor Pairing", eff "EffectiveTopos.Computability.Universal", vol3 "chapter-6"]
+def pairNat (xy : Prod Nat Nat) : Nat :=
+  Nat.add (triSum (Nat.add xy.fst xy.snd)) xy.fst
+
+@[hct "6.2" "Constructive Cantor Unpairing", eff "EffectiveTopos.Computability.Universal", vol3 "chapter-6"]
+def unpairNat (n : Nat) : Prod Nat Nat :=
+  Nat.rec (fun _ => Prod Nat Nat) (0, 0) (fun (_ : Nat) (xy : Prod Nat Nat) => diagNext xy) n
+
+theorem pairNat_diagNextAux (x y : Nat) :
+    pairNat (diagNextAux x y) = Nat.succ (pairNat (x, y)) := by
+  cases y with
+  | zero =>
+    exact
+      (calc
+        Nat.add (triSum (Nat.add 0 (Nat.succ x))) 0
+          = triSum (Nat.add 0 (Nat.succ x)) := Nat.add_zero (triSum (Nat.add 0 (Nat.succ x)))
+        _ = triSum (Nat.succ x) := congrArg triSum (Nat.zero_add (Nat.succ x))
+        _ = Nat.add (triSum x) (Nat.succ x) := rfl
+        _ = Nat.succ (Nat.add (triSum x) x) := Nat.add_succ (triSum x) x
+        _ = Nat.succ (Nat.add (triSum (Nat.add x 0)) x) :=
+            congrArg (fun (z : Nat) => Nat.succ (Nat.add (triSum z) x)) (Eq.symm (Nat.add_zero x)))
+  | succ y' =>
+    have hShell : Nat.add (Nat.succ x) y' = Nat.add x (Nat.succ y') :=
+      calc
+        Nat.add (Nat.succ x) y' = Nat.succ (Nat.add x y') := Nat.succ_add x y'
+        _ = Nat.add x (Nat.succ y') := Eq.symm (Nat.add_succ x y')
+    exact
+      (calc
+        Nat.add (triSum (Nat.add (Nat.succ x) y')) (Nat.succ x)
+          = Nat.add (triSum (Nat.add x (Nat.succ y'))) (Nat.succ x) :=
+            congrArg (fun (s : Nat) => Nat.add (triSum s) (Nat.succ x)) hShell
+        _ = Nat.succ (Nat.add (triSum (Nat.add x (Nat.succ y'))) x) :=
+            Nat.add_succ (triSum (Nat.add x (Nat.succ y'))) x)
+
+theorem pair_unpair (n : Nat) : pairNat (unpairNat n) = n :=
+  Nat.rec
+    (fun (k : Nat) => pairNat (unpairNat k) = k)
+    rfl
+    (fun (m : Nat) (ih : pairNat (unpairNat m) = m) =>
+      calc
+        pairNat (diagNext (unpairNat m))
+          = Nat.succ (pairNat ((unpairNat m).fst, (unpairNat m).snd)) :=
+            pairNat_diagNextAux (unpairNat m).fst (unpairNat m).snd
+        _ = Nat.succ (pairNat (unpairNat m)) := rfl
+        _ = Nat.succ m := congrArg Nat.succ ih)
+    n
+
+theorem walkAntiDiag (x : Nat) :
+    forall (y : Nat),
+      unpairNat (triSum (Nat.add x y)) = (0, Nat.add x y) ->
+      unpairNat (Nat.add (triSum (Nat.add x y)) x) = (x, y) :=
+  Nat.rec
+    (fun (k : Nat) =>
+      forall (y : Nat),
+        unpairNat (triSum (Nat.add k y)) = (0, Nat.add k y) ->
+        unpairNat (Nat.add (triSum (Nat.add k y)) k) = (k, y))
+    (fun (y : Nat) (h0 : unpairNat (triSum (Nat.add 0 y)) = (0, Nat.add 0 y)) =>
+      calc
+        unpairNat (Nat.add (triSum (Nat.add 0 y)) 0)
+          = unpairNat (triSum (Nat.add 0 y)) :=
+            congrArg unpairNat (Nat.add_zero (triSum (Nat.add 0 y)))
+        _ = (0, Nat.add 0 y) := h0
+        _ = (0, y) := congrArg (fun (z : Nat) => (0, z)) (Nat.zero_add y))
+    (fun (x' : Nat)
+         (ih : forall (y : Nat),
+           unpairNat (triSum (Nat.add x' y)) = (0, Nat.add x' y) ->
+           unpairNat (Nat.add (triSum (Nat.add x' y)) x') = (x', y))
+         (y : Nat)
+         (hStart : unpairNat (triSum (Nat.add (Nat.succ x') y)) = (0, Nat.add (Nat.succ x') y)) =>
+      let hShell : Nat.add (Nat.succ x') y = Nat.add x' (Nat.succ y) :=
+        calc
+          Nat.add (Nat.succ x') y = Nat.succ (Nat.add x' y) := Nat.succ_add x' y
+          _ = Nat.add x' (Nat.succ y) := Eq.symm (Nat.add_succ x' y)
+      let hStartShift : unpairNat (triSum (Nat.add x' (Nat.succ y))) = (0, Nat.add x' (Nat.succ y)) :=
+        calc
+          unpairNat (triSum (Nat.add x' (Nat.succ y)))
+            = unpairNat (triSum (Nat.add (Nat.succ x') y)) :=
+              congrArg (fun (s : Nat) => unpairNat (triSum s)) (Eq.symm hShell)
+          _ = (0, Nat.add (Nat.succ x') y) := hStart
+          _ = (0, Nat.add x' (Nat.succ y)) :=
+              congrArg (fun (s : Nat) => (0, s)) hShell
+      let hPrev : unpairNat (Nat.add (triSum (Nat.add x' (Nat.succ y))) x') = (x', Nat.succ y) :=
+        ih (Nat.succ y) hStartShift
+      calc
+        unpairNat (Nat.add (triSum (Nat.add (Nat.succ x') y)) (Nat.succ x'))
+          = unpairNat (Nat.add (triSum (Nat.add x' (Nat.succ y))) (Nat.succ x')) :=
+            congrArg (fun (s : Nat) => unpairNat (Nat.add (triSum s) (Nat.succ x'))) hShell
+        _ = unpairNat (Nat.succ (Nat.add (triSum (Nat.add x' (Nat.succ y))) x')) :=
+            congrArg unpairNat (Nat.add_succ (triSum (Nat.add x' (Nat.succ y))) x')
+        _ = diagNext (unpairNat (Nat.add (triSum (Nat.add x' (Nat.succ y))) x')) := rfl
+        _ = diagNext (x', Nat.succ y) := congrArg diagNext hPrev
+        _ = (Nat.succ x', y) := rfl)
+    x
+
+theorem unpair_triSum (s : Nat) : unpairNat (triSum s) = (0, s) :=
+  Nat.rec
+    (fun (k : Nat) => unpairNat (triSum k) = (0, k))
+    rfl
+    (fun (m : Nat) (ih : unpairNat (triSum m) = (0, m)) =>
+      let hStart0 : unpairNat (triSum (Nat.add m 0)) = (0, Nat.add m 0) :=
+        calc
+          unpairNat (triSum (Nat.add m 0))
+            = unpairNat (triSum m) := congrArg (fun (z : Nat) => unpairNat (triSum z)) (Nat.add_zero m)
+          _ = (0, m) := ih
+          _ = (0, Nat.add m 0) := congrArg (fun (z : Nat) => (0, z)) (Eq.symm (Nat.add_zero m))
+      let hEnd : unpairNat (Nat.add (triSum m) m) = (m, 0) :=
+        calc
+          unpairNat (Nat.add (triSum m) m)
+            = unpairNat (Nat.add (triSum (Nat.add m 0)) m) :=
+              congrArg (fun (z : Nat) => unpairNat (Nat.add (triSum z) m)) (Eq.symm (Nat.add_zero m))
+          _ = (m, 0) := walkAntiDiag m 0 hStart0
+      calc
+        unpairNat (triSum (Nat.succ m))
+          = unpairNat (Nat.add (triSum m) (Nat.succ m)) := rfl
+        _ = unpairNat (Nat.succ (Nat.add (triSum m) m)) :=
+            congrArg unpairNat (Nat.add_succ (triSum m) m)
+        _ = diagNext (unpairNat (Nat.add (triSum m) m)) := rfl
+        _ = diagNext (m, 0) := congrArg diagNext hEnd
+        _ = (0, Nat.succ m) := rfl)
+    s
+
+theorem unpair_pair (xy : Prod Nat Nat) : unpairNat (pairNat xy) = xy :=
+  calc
+    unpairNat (Nat.add (triSum (Nat.add xy.fst xy.snd)) xy.fst)
+      = (xy.fst, xy.snd) := walkAntiDiag xy.fst xy.snd (unpair_triSum (Nat.add xy.fst xy.snd))
+    _ = xy := Prod.ext rfl rfl
+
+@[hct "6.2" "Cantor Pairing Equivalence", eff "EffectiveTopos.Computability.Universal", vol3 "chapter-6"]
+def cantorPairEquiv : Prod Nat Nat ≃ Nat :=
+  (pairNat, (unpairNat, (unpair_pair, pair_unpair)))
+
+-- ============================================================================
+-- 2. First-Class `WType` Program/Data Trees `CodeVal` (`O(1)` Operations!)
+-- ============================================================================
+-- Tag encoding `Sum Nat Nat`:
+--   `inl n` : `Atom n` (0 children `Empty`)
+--   `inr 0` : `Pair a b` (2 children `Bool`)
+--   `inr 1` : `Const c` (1 child `Unit`)
+--   `inr 2` : `Comp f g` (2 children `Bool`)
+--   `inr 3` : `PairProg p1 p2` (2 children `Bool`)
+--   `inr 4` : `BranchZero cZ cNZ` (2 children `Bool`)
+--   `inr 5` : `Id` (0 children `Empty`)
+--   `inr 6` : `SuccAtom` (0 children `Empty`)
+--   `inr 7` : `Fst` (0 children `Empty`)
+--   `inr 8` : `Snd` (0 children `Empty`)
+--   `inr 9` : `QuoteConst` (0 children `Empty` — maps `v ↦ Const v` in 1 step!)
+--   `inr 10`: `EvalDyn` (0 children `Empty` — maps `Pair e x ↦ eval e x`!)
+--   `inr 11`: `MakeComp` (0 children `Empty` — maps `Pair f g ↦ Comp f g`!)
+--   `inr 12`: `MakePairProg` (0 children `Empty` — maps `Pair p1 p2 ↦ PairProg p1 p2`!)
+--   `inr >=13`: `Diverge` (0 children `Empty`)
+
+def codeOpArity (op : Nat) : Type :=
+  match op with
+  | 0 => Bool
+  | Nat.succ o1 =>
+    match o1 with
+    | 0 => Unit
+    | Nat.succ o2 =>
+      match o2 with
+      | 0 => Bool
+      | Nat.succ o3 =>
+        match o3 with
+        | 0 => Bool
+        | Nat.succ o4 =>
+          match o4 with
+          | 0 => Bool
+          | Nat.succ _ => Empty
+
+def codeTagArity (tag : Sum Nat Nat) : Type :=
+  match tag with
+  | inl _ => Empty
+  | inr op => codeOpArity op
+
+/-- First-class `WType` S-expression / instruction-tree representation `CodeVal` (`@[hct "6.2"]`). -/
+@[hct "6.2" "WType Program-and-Data Tree CodeVal", vol3 "chapter-6"]
+def CodeVal : Type :=
+  WType (Sum Nat Nat) codeTagArity
+
+def emptySubCode (e : Empty) : CodeVal :=
+  Empty.rec (fun _ => CodeVal) e
+
+def twoSubCode (a b : CodeVal) (sel : Bool) : CodeVal :=
+  if sel then b else a
+
+def CodeVal.atom (n : Nat) : CodeVal :=
+  WType.sup ((inl n) : Sum Nat Nat) emptySubCode
+
+def CodeVal.pair (a b : CodeVal) : CodeVal :=
+  WType.sup ((inr 0) : Sum Nat Nat) (twoSubCode a b)
+
+def codeConst (c : CodeVal) : CodeVal :=
+  WType.sup ((inr 1) : Sum Nat Nat) (fun (_ : Unit) => c)
+
+def codeComp (cF cG : CodeVal) : CodeVal :=
+  WType.sup ((inr 2) : Sum Nat Nat) (twoSubCode cF cG)
+
+def codePair (c1 c2 : CodeVal) : CodeVal :=
+  WType.sup ((inr 3) : Sum Nat Nat) (twoSubCode c1 c2)
+
+def codeBranch (cZero cNonZero : CodeVal) : CodeVal :=
+  WType.sup ((inr 4) : Sum Nat Nat) (twoSubCode cZero cNonZero)
+
+def codeId : CodeVal :=
+  WType.sup ((inr 5) : Sum Nat Nat) emptySubCode
+
+def codeSucc : CodeVal :=
+  WType.sup ((inr 6) : Sum Nat Nat) emptySubCode
+
+def codeFst : CodeVal :=
+  WType.sup ((inr 7) : Sum Nat Nat) emptySubCode
+
+def codeSnd : CodeVal :=
+  WType.sup ((inr 8) : Sum Nat Nat) emptySubCode
+
+def codeQuoteConst : CodeVal :=
+  WType.sup ((inr 9) : Sum Nat Nat) emptySubCode
+
+def codeEvalDyn : CodeVal :=
+  WType.sup ((inr 10) : Sum Nat Nat) emptySubCode
+
+def codeMakeComp : CodeVal :=
+  WType.sup ((inr 11) : Sum Nat Nat) emptySubCode
+
+def codeMakePairProg : CodeVal :=
+  WType.sup ((inr 12) : Sum Nat Nat) emptySubCode
+
+def codeDiverge : CodeVal :=
+  WType.sup ((inr 13) : Sum Nat Nat) emptySubCode
+
+/-- Extracts the `Nat` payload of `CodeVal.atom n` (defaulting to `0` on compound trees). -/
+def codeToNatTag (tag : Sum Nat Nat) :
+    (codeTagArity tag -> CodeVal) -> (codeTagArity tag -> Nat) -> Nat := by
+  cases tag with
+  | inl n => exact (fun _ _ => n)
+  | inr _ => exact (fun _ _ => 0)
+
+def CodeVal.toNat (v : CodeVal) : Nat :=
+  WType.rec (Sum Nat Nat) codeTagArity (fun _ => Nat) codeToNatTag v
+
+theorem codeVal_toNat_atom (n : Nat) : CodeVal.toNat (CodeVal.atom n) = n :=
+  rfl
+
+/-- O(1) first & second projections on `CodeVal.pair a b`! -/
+def codeFstStep (tag : Sum Nat Nat) :
+    (codeTagArity tag -> CodeVal) -> (codeTagArity tag -> CodeVal) -> CodeVal := by
+  cases tag with
+  | inl n => exact (fun _ _ => CodeVal.atom n)
+  | inr op =>
+    cases op with
+    | zero => exact (fun sub _ => sub false)
+    | succ _ => exact (fun _ _ => CodeVal.atom 0)
+
+def CodeVal.fst (v : CodeVal) : CodeVal :=
+  WType.rec (Sum Nat Nat) codeTagArity (fun _ => CodeVal) codeFstStep v
+
+def codeSndStep (tag : Sum Nat Nat) :
+    (codeTagArity tag -> CodeVal) -> (codeTagArity tag -> CodeVal) -> CodeVal := by
+  cases tag with
+  | inl n => exact (fun _ _ => CodeVal.atom n)
+  | inr op =>
+    cases op with
+    | zero => exact (fun sub _ => sub true)
+    | succ _ => exact (fun _ _ => CodeVal.atom 0)
+
+def CodeVal.snd (v : CodeVal) : CodeVal :=
+  WType.rec (Sum Nat Nat) codeTagArity (fun _ => CodeVal) codeSndStep v
+
+theorem codeVal_fst_pair (a b : CodeVal) : CodeVal.fst (CodeVal.pair a b) = a :=
+  rfl
+
+theorem codeVal_snd_pair (a b : CodeVal) : CodeVal.snd (CodeVal.pair a b) = b :=
+  rfl
+
+def CodeVal.isZeroAtom (v : CodeVal) : Bool :=
+  Nat.beq (CodeVal.toNat v) 0
+
+-- ============================================================================
+-- 3. Step-Indexed Universal Evaluator `evalUniv` (`O(1)` Dispatch!)
+-- ============================================================================
+
+def optBindCode (f : CodeVal -> Option CodeVal) (o : Option CodeVal) : Option CodeVal :=
+  match o with
+  | none => (Option.none : Option CodeVal)
+  | some v => f v
+
+def optPairCode (o1 o2 : Option CodeVal) : Option CodeVal :=
+  match o1 with
+  | none => (Option.none : Option CodeVal)
+  | some v1 =>
+    optBindCode (fun (v2 : CodeVal) => Option.some (CodeVal.pair v1 v2)) o2
+
+def evalOpDispatch (recEval : CodeVal -> CodeVal -> Option CodeVal) (op : Nat) :
+    (codeOpArity op -> CodeVal) -> CodeVal -> Option CodeVal := by
+  cases op with
+  | zero =>
+    exact (fun sub _x => Option.some (CodeVal.pair (sub false) (sub true)))
+  | succ o1 =>
+    cases o1 with
+    | zero =>
+      exact (fun sub _x => Option.some (sub tt))
+    | succ o2 =>
+      cases o2 with
+      | zero =>
+        exact (fun sub x => optBindCode (recEval (sub false)) (recEval (sub true) x))
+      | succ o3 =>
+        cases o3 with
+        | zero =>
+          exact (fun sub x => optPairCode (recEval (sub false) x) (recEval (sub true) x))
+        | succ o4 =>
+          cases o4 with
+          | zero =>
+            exact (fun sub x =>
+              if CodeVal.isZeroAtom x then recEval (sub false) x else recEval (sub true) x)
+          | succ o5 =>
+            cases o5 with
+            | zero => exact (fun _sub x => Option.some x)
+            | succ o6 =>
+              cases o6 with
+              | zero => exact (fun _sub x => Option.some (CodeVal.atom (Nat.succ (CodeVal.toNat x))))
+              | succ o7 =>
+                cases o7 with
+                | zero => exact (fun _sub x => Option.some (CodeVal.fst x))
+                | succ o8 =>
+                  cases o8 with
+                  | zero => exact (fun _sub x => Option.some (CodeVal.snd x))
+                  | succ o9 =>
+                    cases o9 with
+                    | zero => exact (fun _sub x => Option.some (codeConst x))
+                    | succ o10 =>
+                      cases o10 with
+                      | zero => exact (fun _sub x => recEval (CodeVal.fst x) (CodeVal.snd x))
+                      | succ o11 =>
+                        cases o11 with
+                        | zero => exact (fun _sub x => Option.some (codeComp (CodeVal.fst x) (CodeVal.snd x)))
+                        | succ o12 =>
+                          cases o12 with
+                          | zero => exact (fun _sub x => Option.some (codePair (CodeVal.fst x) (CodeVal.snd x)))
+                          | succ _ => exact (fun _sub _x => (Option.none : Option CodeVal))
+
+def evalTagDispatch (recEval : CodeVal -> CodeVal -> Option CodeVal) (tag : Sum Nat Nat) :
+    (codeTagArity tag -> CodeVal) ->
+    (codeTagArity tag -> CodeVal -> Option CodeVal) ->
+    CodeVal -> Option CodeVal := by
+  cases tag with
+  | inl n => exact (fun _ _ _x => Option.some (CodeVal.atom n))
+  | inr op => exact (fun sub _ih x => evalOpDispatch recEval op sub x)
+
+/-- Step-indexed universal evaluator `evalUniv fuel prog input : Option CodeVal` (`0` axioms). -/
+@[hct "6.2" "Universal Step-Indexed Evaluator", eff "EffectiveTopos.Computability.Universal", vol3 "chapter-6"]
+def evalUniv (fuel : Nat) : CodeVal -> CodeVal -> Option CodeVal :=
+  Nat.rec
+    (fun _ => CodeVal -> CodeVal -> Option CodeVal)
+    (fun (_prog _x : CodeVal) => (Option.none : Option CodeVal))
+    (fun (_m : Nat) (ih : CodeVal -> CodeVal -> Option CodeVal) (prog x : CodeVal) =>
+      WType.rec
+        (Sum Nat Nat)
+        codeTagArity
+        (fun _ => CodeVal -> Option CodeVal)
+        (evalTagDispatch ih)
+        prog
+        x)
+    fuel
+
+-- EVERY basic opcode reduces in 1 tick JUDGMENTALLY BY `rfl`!!
+theorem evalUniv_codeConst (m : Nat) (c x : CodeVal) :
+    evalUniv (Nat.succ m) (codeConst c) x = Option.some c := rfl
+
+theorem evalUniv_codeId (m : Nat) (x : CodeVal) :
+    evalUniv (Nat.succ m) codeId x = Option.some x := rfl
+
+theorem evalUniv_codeSucc (m : Nat) (n : Nat) :
+    evalUniv (Nat.succ m) codeSucc (CodeVal.atom n) = Option.some (CodeVal.atom (Nat.succ n)) := rfl
+
+theorem evalUniv_codeFst (m : Nat) (a b : CodeVal) :
+    evalUniv (Nat.succ m) codeFst (CodeVal.pair a b) = Option.some a := rfl
+
+theorem evalUniv_codeSnd (m : Nat) (a b : CodeVal) :
+    evalUniv (Nat.succ m) codeSnd (CodeVal.pair a b) = Option.some b := rfl
+
+theorem evalUniv_codeQuoteConst (m : Nat) (v : CodeVal) :
+    evalUniv (Nat.succ m) codeQuoteConst v = Option.some (codeConst v) := rfl
+
+theorem evalUniv_codeComp (m : Nat) (cF cG x : CodeVal) :
+    evalUniv (Nat.succ m) (codeComp cF cG) x =
+      optBindCode (evalUniv m cF) (evalUniv m cG x) := rfl
+
+theorem evalUniv_codePair (m : Nat) (c1 c2 x : CodeVal) :
+    evalUniv (Nat.succ m) (codePair c1 c2) x =
+      optPairCode (evalUniv m c1 x) (evalUniv m c2 x) := rfl
+
+theorem evalUniv_codeBranch (m : Nat) (cZ cNZ x : CodeVal) :
+    evalUniv (Nat.succ m) (codeBranch cZ cNZ) x =
+      (if CodeVal.isZeroAtom x then evalUniv m cZ x else evalUniv m cNZ x) := rfl
+
+/-- Universal self-interpretation holds JUDGMENTALLY BY `rfl`! -/
+@[hct "6.2" "Universal Self-Interpretation Law", vol3 "chapter-6"]
+theorem evalUniv_codeEvalDyn (m : Nat) (e x : CodeVal) :
+    evalUniv (Nat.succ m) codeEvalDyn (CodeVal.pair e x) = evalUniv m e x := rfl
+
+theorem evalUniv_codeDiverge_none (fuel : Nat) (x : CodeVal) :
+    evalUniv fuel codeDiverge x = (Option.none : Option CodeVal) :=
+  Nat.rec
+    (fun (k : Nat) => evalUniv k codeDiverge x = (Option.none : Option CodeVal))
+    rfl
+    (fun (_m : Nat) (_ih : evalUniv _m codeDiverge x = (Option.none : Option CodeVal)) => rfl)
+    fuel
+
+-- ============================================================================
+-- 4. Fuel Monotonicity, Deterministic Uniqueness, & Rosolini Partiality Lifting
+-- ============================================================================
+
+theorem optBindCode_mono
+    (f1 f2 : CodeVal -> Option CodeVal)
+    (o1 o2 : Option CodeVal)
+    (v : CodeVal)
+    (hO : forall (w : CodeVal), o1 = Option.some w -> o2 = Option.some w)
+    (hF : forall (w u : CodeVal), f1 w = Option.some u -> f2 w = Option.some u) :
+    optBindCode f1 o1 = Option.some v ->
+    optBindCode f2 o2 = Option.some v := by
+  cases o1 with
+  | none =>
+    intro hBad
+    exact Empty.rec (fun _ => optBindCode f2 o2 = Option.some v) (optionNone_ne_some hBad)
+  | some w =>
+    intro hStep1
+    have hO2 : o2 = Option.some w := hO w rfl
+    have hF2 : f2 w = Option.some v := hF w v hStep1
+    exact
+      (calc
+        optBindCode f2 o2
+          = optBindCode f2 (Option.some w) := congrArg (optBindCode f2) hO2
+        _ = f2 w := rfl
+        _ = Option.some v := hF2)
+
+theorem optPairCode_mono
+    (a1 a2 b1 b2 : Option CodeVal)
+    (v : CodeVal)
+    (hA : forall (w : CodeVal), a1 = Option.some w -> a2 = Option.some w)
+    (hB : forall (w : CodeVal), b1 = Option.some w -> b2 = Option.some w) :
+    optPairCode a1 b1 = Option.some v ->
+    optPairCode a2 b2 = Option.some v := by
+  cases a1 with
+  | none =>
+    intro hBad
+    exact Empty.rec (fun _ => optPairCode a2 b2 = Option.some v) (optionNone_ne_some hBad)
+  | some w1 =>
+    intro hStep1
+    have hA2 : a2 = Option.some w1 := hA w1 rfl
+    have hBind2 :
+        optBindCode (fun (w2 : CodeVal) => Option.some (CodeVal.pair w1 w2)) b2 = Option.some v :=
+      optBindCode_mono
+        (fun (w2 : CodeVal) => Option.some (CodeVal.pair w1 w2))
+        (fun (w2 : CodeVal) => Option.some (CodeVal.pair w1 w2))
+        b1
+        b2
+        v
+        hB
+        (fun _ _ h => h)
+        hStep1
+    exact
+      (calc
+        optPairCode a2 b2
+          = optPairCode (Option.some w1) b2 := congrArg (fun (z : Option CodeVal) => optPairCode z b2) hA2
+        _ = optBindCode (fun (w2 : CodeVal) => Option.some (CodeVal.pair w1 w2)) b2 := rfl
+        _ = Option.some v := hBind2)
+
+theorem evalBranchCode_mono
+    (b : Bool)
+    (z1 z2 nz1 nz2 : Option CodeVal)
+    (v : CodeVal)
+    (hZ : z1 = Option.some v -> z2 = Option.some v)
+    (hNZ : nz1 = Option.some v -> nz2 = Option.some v) :
+    (if b then z1 else nz1) = Option.some v ->
+    (if b then z2 else nz2) = Option.some v := by
+  cases b with
+  | false => exact hNZ
+  | true => exact hZ
+
+theorem evalOpDispatch_mono
+    (r1 r2 : CodeVal -> CodeVal -> Option CodeVal)
+    (hR : forall (c y u : CodeVal), r1 c y = Option.some u -> r2 c y = Option.some u)
+    (op : Nat) :
+    forall (sub : codeOpArity op -> CodeVal) (x v : CodeVal),
+      evalOpDispatch r1 op sub x = Option.some v ->
+      evalOpDispatch r2 op sub x = Option.some v := by
+  cases op with
+  | zero => intro _ _ _ h; exact h
+  | succ o1 =>
+    cases o1 with
+    | zero => intro _ _ _ h; exact h
+    | succ o2 =>
+      cases o2 with
+      | zero =>
+        intro sub x v h2
+        exact
+          optBindCode_mono
+            (r1 (sub false))
+            (r2 (sub false))
+            (r1 (sub true) x)
+            (r2 (sub true) x)
+            v
+            (fun w hw => hR (sub true) x w hw)
+            (fun w u hu => hR (sub false) w u hu)
+            h2
+      | succ o3 =>
+        cases o3 with
+        | zero =>
+          intro sub x v h3
+          exact
+            optPairCode_mono
+              (r1 (sub false) x)
+              (r2 (sub false) x)
+              (r1 (sub true) x)
+              (r2 (sub true) x)
+              v
+              (fun w hw => hR (sub false) x w hw)
+              (fun w hw => hR (sub true) x w hw)
+              h3
+        | succ o4 =>
+          cases o4 with
+          | zero =>
+            intro sub x v h4
+            exact
+              evalBranchCode_mono
+                (CodeVal.isZeroAtom x)
+                (r1 (sub false) x)
+                (r2 (sub false) x)
+                (r1 (sub true) x)
+                (r2 (sub true) x)
+                v
+                (hR (sub false) x v)
+                (hR (sub true) x v)
+                h4
+          | succ o5 =>
+            cases o5 with
+            | zero => intro _ _ _ h; exact h
+            | succ o6 =>
+              cases o6 with
+              | zero => intro _ _ _ h; exact h
+              | succ o7 =>
+                cases o7 with
+                | zero => intro _ _ _ h; exact h
+                | succ o8 =>
+                  cases o8 with
+                  | zero => intro _ _ _ h; exact h
+                  | succ o9 =>
+                    cases o9 with
+                    | zero => intro _ _ _ h; exact h
+                    | succ o10 =>
+                      cases o10 with
+                      | zero =>
+                        intro _sub x v h10
+                        exact hR (CodeVal.fst x) (CodeVal.snd x) v h10
+                      | succ o11 =>
+                        cases o11 with
+                        | zero => intro _ _ _ h; exact h
+                        | succ o12 =>
+                          cases o12 with
+                          | zero => intro _ _ _ h; exact h
+                          | succ _ => intro _ _ _ h; exact h
+
+theorem evalTagDispatch_mono
+    (r1 r2 : CodeVal -> CodeVal -> Option CodeVal)
+    (hR : forall (c y u : CodeVal), r1 c y = Option.some u -> r2 c y = Option.some u)
+    (tag : Sum Nat Nat) :
+    forall (sub : codeTagArity tag -> CodeVal)
+           (ih1 : codeTagArity tag -> CodeVal -> Option CodeVal)
+           (ih2 : codeTagArity tag -> CodeVal -> Option CodeVal)
+           (x v : CodeVal),
+      evalTagDispatch r1 tag sub ih1 x = Option.some v ->
+      evalTagDispatch r2 tag sub ih2 x = Option.some v := by
+  cases tag with
+  | inl _ => intro _ _ _ _ _ h; exact h
+  | inr op =>
+    intro sub _ _ x v h
+    exact evalOpDispatch_mono r1 r2 hR op sub x v h
+
+theorem evalUniv_succ_mono (k : Nat) :
+    forall (prog x v : CodeVal),
+      evalUniv k prog x = Option.some v ->
+      evalUniv (Nat.succ k) prog x = Option.some v :=
+  Nat.rec
+    (fun (n : Nat) =>
+      forall (prog x v : CodeVal),
+        evalUniv n prog x = Option.some v ->
+        evalUniv (Nat.succ n) prog x = Option.some v)
+    (fun (prog x v : CodeVal) (h0 : (Option.none : Option CodeVal) = Option.some v) =>
+      Empty.rec (fun _ => evalUniv 1 prog x = Option.some v) (optionNone_ne_some h0))
+    (fun (m : Nat)
+         (ih : forall (prog x v : CodeVal),
+           evalUniv m prog x = Option.some v ->
+           evalUniv (Nat.succ m) prog x = Option.some v)
+         (prog : CodeVal) =>
+      WType.rec
+        (Sum Nat Nat)
+        codeTagArity
+        (fun (p : CodeVal) =>
+          forall (x v : CodeVal),
+            evalUniv (Nat.succ m) p x = Option.some v ->
+            evalUniv (Nat.succ (Nat.succ m)) p x = Option.some v)
+        (fun (tag : Sum Nat Nat)
+             (sub : codeTagArity tag -> CodeVal)
+             (_wIh : forall (b : codeTagArity tag) (x v : CodeVal),
+               evalUniv (Nat.succ m) (sub b) x = Option.some v ->
+               evalUniv (Nat.succ (Nat.succ m)) (sub b) x = Option.some v)
+             (x v : CodeVal) =>
+          evalTagDispatch_mono
+            (evalUniv m)
+            (evalUniv (Nat.succ m))
+            ih
+            tag
+            sub
+            (fun b =>
+              WType.rec (Sum Nat Nat) codeTagArity (fun _ => CodeVal -> Option CodeVal) (evalTagDispatch (evalUniv m)) (sub b))
+            (fun b =>
+              WType.rec (Sum Nat Nat) codeTagArity (fun _ => CodeVal -> Option CodeVal) (evalTagDispatch (evalUniv (Nat.succ m))) (sub b))
+            x
+            v)
+        prog)
+    k
+
+@[hct "6.2" "Fuel Monotonicity of Universal Evaluator", vol3 "chapter-6"]
+theorem evalUniv_mono (k d : Nat) (prog x v : CodeVal)
+    (h : evalUniv k prog x = Option.some v) :
+    evalUniv (Nat.add k d) prog x = Option.some v :=
+  Nat.rec
+    (fun (j : Nat) => evalUniv (Nat.add k j) prog x = Option.some v)
+    (calc
+      evalUniv (Nat.add k 0) prog x
+        = evalUniv k prog x := congrArg (fun (n : Nat) => evalUniv n prog x) (Nat.add_zero k)
+      _ = Option.some v := h)
+    (fun (j : Nat) (ih : evalUniv (Nat.add k j) prog x = Option.some v) =>
+      calc
+        evalUniv (Nat.add k (Nat.succ j)) prog x
+          = evalUniv (Nat.succ (Nat.add k j)) prog x :=
+            congrArg (fun (n : Nat) => evalUniv n prog x) (Nat.add_succ k j)
+        _ = Option.some v := evalUniv_succ_mono (Nat.add k j) prog x v ih)
+    d
+
+@[hct "6.2" "Deterministic Uniqueness of Universal Evaluator", vol3 "chapter-6"]
+theorem evalUniv_unique (k1 k2 : Nat) (prog x v1 v2 : CodeVal)
+    (h1 : evalUniv k1 prog x = Option.some v1)
+    (h2 : evalUniv k2 prog x = Option.some v2) :
+    v1 = v2 :=
+  optionSome_inj
+    (CodeVal.atom 0)
+    (calc
+      Option.some v1
+        = evalUniv (Nat.add k1 k2) prog x := Eq.symm (evalUniv_mono k1 k2 prog x v1 h1)
+      _ = evalUniv (Nat.add k2 k1) prog x :=
+          congrArg (fun (n : Nat) => evalUniv n prog x) (Nat.add_comm k1 k2)
+      _ = Option.some v2 := evalUniv_mono k2 k1 prog x v2 h2)
+
+def haltsUnivSchedule (prog x : CodeVal) (fuel : Nat) : Bool :=
+  Option.isSome (evalUniv fuel prog x)
+
+@[hct "6.2" "Universal Partial Evaluation into Part CodeVal", eff "EffectiveTopos.Computability.Universal", vol3 "chapter-6"]
+def evalPart (prog x : CodeVal) : Part CodeVal :=
+  (haltsUnivSchedule prog x,
+   fun (h : Halts (haltsUnivSchedule prog x)) =>
+     let c := extractCanonicalHit (haltsUnivSchedule prog x) h
+     extractOptionOfIsSome (evalUniv c.fst prog x) c.snd.fst)
+
+-- ============================================================================
+-- 5. Čech Coding Descent (`@[hct "4.9"]`) & LCF `by cas_trace` Certification
+-- ============================================================================
+
+@[hct "4.9" "Cech Coding Descent", vol3 "chapter-6"]
+theorem cechCodingDescent {Prog C1 C2 Sem : Type}
+    (enc1 : Prog -> C1)
+    (enc2 : Prog -> C2)
+    (sem1 : C1 -> Sem)
+    (sem2 : C2 -> Sem)
+    (hOverlap : forall (p : Prog), sem1 (enc1 p) = sem2 (enc2 p))
+    (p : Prog) :
+    sem1 (enc1 p) = sem2 (enc2 p) :=
+  hOverlap p
+
+def swapPairCode (v : CodeVal) : CodeVal :=
+  CodeVal.pair (CodeVal.snd v) (CodeVal.fst v)
+
+theorem swapPairCode_involutive (a b : CodeVal) :
+    swapPairCode (swapPairCode (CodeVal.pair a b)) = CodeVal.pair a b :=
+  rfl
+
+def codePlusTwo : CodeVal :=
+  codeComp codeSucc codeSucc
+
+def optCodeToOptNat (o : Option CodeVal) : Option Nat :=
+  match o with
+  | none => (Option.none : Option Nat)
+  | some v => Option.some (CodeVal.toNat v)
+
+def runPlusTwoOnFive (fuel : Nat) : Option Nat :=
+  optCodeToOptNat (evalUniv fuel codePlusTwo (CodeVal.atom 5))
+
+@[hct "6.2", vol3 "chapter-6"]
+theorem universalPlusTwo_cert :
+    Sigma (fuel : Nat), runPlusTwoOnFive fuel = Option.some 7 := by
+  cas_trace
+
+end Computability

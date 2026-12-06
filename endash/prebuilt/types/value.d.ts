@@ -59,6 +59,17 @@ export type VGrpdCore = {
     readonly level: number;
     readonly inner: VGrpd;
 } | {
+    readonly tag: 'v-trunc-grpd';
+    readonly level: number;
+    readonly deg: Value;
+    readonly inner: VGrpd;
+} | {
+    readonly tag: 'v-w-grpd';
+    readonly level: number;
+    readonly nameHint: string;
+    readonly nodeTy: VGrpd;
+    readonly branchTy: (a: Value) => VGrpd;
+} | {
     /** Fibre `(a_J P)[obj] : Grpd 0` of the Yoneda-reindexed `Sheafify` presheaf HIT. */
     readonly tag: 'v-sheafify-sec';
     readonly site: VCat;
@@ -827,6 +838,36 @@ export type VNeutral = {
     readonly inNameHint: string;
     readonly inCase: (x: Value) => Value;
     readonly scrutinee: VNeutral;
+} | {
+    readonly tag: 'n-trunc-is-trunc';
+    readonly deg: Value;
+    readonly inner: VGrpd;
+} | {
+    readonly tag: 'n-trunc-ind';
+    readonly truncTy: Extract<VGrpd, {
+        tag: 'v-trunc-grpd';
+    }>;
+    readonly motiveNameHint: string;
+    readonly motiveLevel: number;
+    readonly motive: (u: Value) => VGrpd;
+    readonly isTruncMotiveTy: VGrpd;
+    readonly isTruncMotive: Value;
+    readonly inNameHint: string;
+    readonly inCase: (x: Value) => Value;
+    readonly scrutinee: VNeutral;
+} | {
+    readonly tag: 'n-w-elim';
+    readonly wTy: Extract<VGrpd, {
+        tag: 'v-w-grpd';
+    }>;
+    readonly motiveNameHint: string;
+    readonly motiveLevel: number;
+    readonly motive: (w: Value) => VGrpd;
+    readonly aNameHint: string;
+    readonly fNameHint: string;
+    readonly ihNameHint: string;
+    readonly stepCase: (a: Value, f: Value, ih: Value) => Value;
+    readonly scrutinee: VNeutral;
 };
 export type Value = VGrpd | {
     readonly tag: 'v-cat-val';
@@ -860,6 +901,13 @@ export type Value = VGrpd | {
 } | {
     readonly tag: 'v-trunc0-in';
     readonly val: Value;
+} | {
+    readonly tag: 'v-trunc-in';
+    readonly val: Value;
+} | {
+    readonly tag: 'v-w-sup';
+    readonly node: Value;
+    readonly subtrees: Value;
 } | {
     readonly tag: 'v-sheaf-ret';
     readonly obj: Value;

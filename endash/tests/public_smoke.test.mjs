@@ -14,14 +14,16 @@ assert.equal(fs.existsSync(path.join(root, "src")), false, "Private src/ must no
 assert.equal(fs.existsSync(path.join(root, "docs")), false, "Private docs/ must not exist in public distribution");
 assert.equal(fs.existsSync(path.join(root, "FORMAL_TYPE_THEORY.md")), true, "Missing FORMAL_TYPE_THEORY.md");
 assert.equal(fs.existsSync(path.join(root, "RESEARCH_PAPER.md")), true, "Missing RESEARCH_PAPER.md");
-for (const pdf of ["endash-research-paper.pdf", "endash-overview-article.pdf", "endash-vol0-foundations.pdf", "endash-vol1-higher-algebra.pdf", "endash-vol2-algebraic-geometry.pdf"]) {
+for (const pdf of ["endash-research-paper.pdf", "endash-overview-article.pdf", "endash-vol0-foundations.pdf", "endash-vol1-higher-algebra.pdf", "endash-vol2-algebraic-geometry.pdf", "endash-vol3-higher-computability.pdf"]) {
   const p = path.join(root, "books", "pdf", pdf);
   assert.ok(fs.existsSync(p) && fs.statSync(p).size > 10_000, `Missing or empty PDF: ${pdf}`);
 }
 
-// 2. CLI verification on plain-source .en showcase & Deligne Weil module
+// 2. CLI verification on plain-source .en showcases & Deligne Weil module
 const checkOut = JSON.parse(execFileSync(process.execPath, [cli, "check", "stdlib/en/HigherAlgebraShowcase.en", "--strict-axioms", "--json"], { cwd: root, encoding: "utf8" }));
 assert.equal(checkOut.ok, true);
+const checkCompOut = JSON.parse(execFileSync(process.execPath, [cli, "check", "stdlib/en/ComputabilityShowcase.en", "--strict-axioms", "--json"], { cwd: root, encoding: "utf8" }));
+assert.equal(checkCompOut.ok, true);
 
 const queryOut = JSON.parse(execFileSync(process.execPath, [cli, "book", "query", "Deligne", "--json"], { cwd: root, encoding: "utf8" }));
 assert.equal(queryOut.ok, true);
@@ -45,4 +47,4 @@ const browserRes = JSON.parse(vm.runInContext("JSON.stringify(Endash.checkShowca
 assert.equal(browserRes.ok, true);
 assert.equal(browserRes.axiomFree, true);
 
-console.log("[endash public smoke] PASS — CLI, MCP, Browser Sandbox, 5 PDFs, & IP Boundary verified.");
+console.log("[endash public smoke] PASS — CLI, MCP, Browser Sandbox, 6 PDFs, & IP Boundary verified.");

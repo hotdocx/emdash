@@ -108,6 +108,7 @@ const HTML_TARGETS = [
   '/vol0/index.html',
   '/vol1/index.html',
   '/vol2/index.html',
+  '/vol3/index.html',
 ];
 
 const PDF_SPECS = [
@@ -196,6 +197,25 @@ const PDF_SPECS = [
     probeNeedles: [
       { label: 'ch-25-deligne', needle: 'deligne_frobenius_weight_upper_and_pure_bound' },
       { label: 'app-c-rh', needle: 'Appendix C' },
+    ],
+  },
+  {
+    id: 'vol3-higher-computability',
+    filename: 'endash-vol3-higher-computability.pdf',
+    minPages: 45,
+    hasCoverPage: true,
+    expectedTitle: 'Functorial Type Theory, Volume III: Synthetic & Higher Computability Theory',
+    requiredPhrases: [
+      'Functorial Type Theory, Volume III: Synthetic & Higher Computability Theory',
+      'The emdash and endash contributors',
+      'Rosolini',
+      'Effective Topos',
+      'internal_church_thesis',
+      'classifier_obstruction_unconditional',
+    ],
+    probeNeedles: [
+      { label: 'ch-6-univ', needle: 'evalUniv' },
+      { label: 'ch-16-ct', needle: 'internal_church_thesis' },
     ],
   },
 ];

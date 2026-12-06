@@ -1,0 +1,201 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 14
+  Module: `Realizability.InternalDominances`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. Lawvere–Tierney Double-Negation Modality `realizNotNot` (`j_dn`) on `RealizPred X`,
+       proving tracked unit `phi ⊢ ¬¬phi` (`realiz_dn_unit`) and tracked triple-negation
+       reduction `¬¬¬phi ⊢ ¬phi` (`realiz_triple_neg`, `@[hct "13.2"]`,
+       `@[eff "EffectiveTopos.Dominance.Internal"]`);
+    2. Rosolini Dominance Embedding `rosoliniPredEmbed : (X -> SemidecProp) -> RealizPred X`
+       and `¬¬`-separation invariance of `NablaAssembly`;
+    3. **Synthetic Post's Theorem (`synthetic_post_theorem`, `0` axioms, `@[hct "13.2"]`)**:
+       any predicate `Q : X -> Type` equipped with mutually exclusive, jointly halting
+       semidecidable schedules for `Q` and `Q -> Empty` admits a total decidable Boolean
+       classifier `postDecider : X -> Bool` extracted constructively via `extractCanonicalHit`;
+    4. Countable First-Return `Π⁰₂` Dominance Schedules (`Pi02Schedule`, `@[hct "14.5"]`)
+       and `C₂`-Symmetry Enriched Witness Actions (`C2WitnessSymmetry`, `@[hct "14.7"]`).
+-/
+
+import Init.Data.List
+import Realizability.EffectiveTopos
+
+namespace Realizability
+
+open Computability
+
+-- ============================================================================
+-- 1. Lawvere–Tierney Double-Negation Modality `j_dn` (`@[hct "13.2"]`)
+-- ============================================================================
+
+/-- Double-negation realizability modality `j_dn(phi) := ¬¬phi`. -/
+@[hct "13.2" "Lawvere-Tierney Double-Negation Modality", eff "EffectiveTopos.Dominance.Internal", vol3 "chapter-14"]
+def realizNotNot {X : Type} (phi : RealizPred X) : RealizPred X :=
+  realizNot (realizNot phi)
+
+/-- Every `¬phi` is uniformly realized solely by `codeConst (CodeVal.atom 0)` whenever
+    `phi` is refuted (`(forall r, phi x r -> Empty) -> realizNot phi x (codeConst (atom 0))`)! -/
+theorem realizNot_of_refuted {X : Type}
+    (phi : RealizPred X)
+    (x : X)
+    (hRef : forall (r : CodeVal), phi x r -> Empty) :
+    realizNot phi x (codeConst (CodeVal.atom 0)) :=
+  fun (r : CodeVal) (hr : phi x r) =>
+    @elimEmpty
+      (Sigma (k : Nat), Sigma (out : CodeVal), Prod (evalUniv k (codeConst (CodeVal.atom 0)) r = Option.some out) Empty)
+      (hRef r hr)
+
+/-- Tracked unit `phi ⊢ ¬¬phi`: given `r` realizing `phi x`, `codeConst (CodeVal.atom 0)`
+    realizes `¬¬phi x` because any realizer `e` of `¬phi x` applied to `r` yields `Empty`! -/
+@[hct "13.2" "Tracked Unit of Double-Negation Modality", vol3 "chapter-14"]
+theorem realiz_dn_unit {X : Type} (phi : RealizPred X) :
+    RealizEntails phi (realizNotNot phi) :=
+  PropTrunc.mk
+    ((codeConst (CodeVal.atom 0),
+      fun (x : X) (r : CodeVal) (hr : phi x r) =>
+        ((1,
+          (CodeVal.atom 0,
+           (rfl,
+            fun (eNeg : CodeVal) (hNeg : realizNot phi x eNeg) =>
+              let step := hNeg r hr
+              @elimEmpty
+                (Sigma (k : Nat), Sigma (out : CodeVal), Prod (evalUniv k (CodeVal.atom 0) eNeg = Option.some out) Empty)
+                step.snd.snd.snd))) :
+          Sigma (k : Nat),
+            Sigma (out : CodeVal),
+              Prod (evalUniv k (codeConst (CodeVal.atom 0)) r = Option.some out) (realizNotNot phi x out))) :
+      Sigma (t : CodeVal), TracksEntailment phi (realizNotNot phi) t)
+
+/-- Tracked triple-negation collapse `¬¬¬phi ⊢ ¬phi` (`j_dn` idempotence on negated predicates!). -/
+@[hct "13.2" "Tracked Triple-Negation Collapse", vol3 "chapter-14"]
+theorem realiz_triple_neg {X : Type} (phi : RealizPred X) :
+    RealizEntails (realizNot (realizNotNot phi)) (realizNot phi) :=
+  PropTrunc.mk
+    ((codeConst (codeConst (CodeVal.atom 0)),
+      fun (x : X) (e3 : CodeVal) (h3 : realizNot (realizNotNot phi) x e3) =>
+        ((1,
+          (codeConst (CodeVal.atom 0),
+           (rfl,
+            realizNot_of_refuted
+              phi
+              x
+              (fun (r : CodeVal) (hr : phi x r) =>
+                let h2 : realizNotNot phi x (CodeVal.atom 0) :=
+                  fun (eNeg : CodeVal) (hNeg : realizNot phi x eNeg) =>
+                    @elimEmpty
+                      (Sigma (k : Nat), Sigma (out : CodeVal), Prod (evalUniv k (CodeVal.atom 0) eNeg = Option.some out) Empty)
+                      (hNeg r hr).snd.snd.snd
+                (h3 (CodeVal.atom 0) h2).snd.snd.snd)))) :
+          Sigma (k : Nat),
+            Sigma (out : CodeVal),
+              Prod (evalUniv k (codeConst (codeConst (CodeVal.atom 0))) e3 = Option.some out) (realizNot phi x out))) :
+      Sigma (t : CodeVal), TracksEntailment (realizNot (realizNotNot phi)) (realizNot phi) t)
+
+-- ============================================================================
+-- 2. Rosolini Dominance Embedding `Σ_hit ↪ RealizPred` & Synthetic Post's Theorem
+-- ============================================================================
+
+/-- Embeds a family of Rosolini semidecidable schedules `S : X -> SemidecProp` into
+    the realizability tripos: `CodeVal.atom k` realizes `x` iff `S x k = true`! -/
+@[hct "13.2" "Rosolini Schedule Embedding into RealizPred", eff "EffectiveTopos.Dominance.Internal", vol3 "chapter-14"]
+def rosoliniPredEmbed {X : Type} (S : X -> SemidecProp) : RealizPred X :=
+  fun (x : X) (r : CodeVal) => S x (CodeVal.toNat r) = true
+
+/-- **Synthetic Post's Theorem (`@[hct "13.2"]`, `0` axioms)**:
+    if `Q : X -> Type` has semidecidable positive schedule `posS` (`posS x k = true -> Q x`)
+    and negative schedule `negS` (`negS x k = true -> Q x -> Empty`) whose disjunction
+    halts for every `x : X`, then `extractCanonicalHit` extracts a total Boolean decider
+    `postDecider : X -> Bool` with `BiImp (postDecider x = true) (Q x)`! -/
+def postDisjSchedule {X : Type} (posS negS : X -> SemidecProp) (x : X) (n : Nat) : Bool :=
+  Bool.or (posS x n) (negS x n)
+
+def postDecider {X : Type}
+    (posS negS : X -> SemidecProp)
+    (hExhaust : forall (x : X), Halts (postDisjSchedule posS negS x))
+    (x : X) : Bool :=
+  let c := extractCanonicalHit (postDisjSchedule posS negS x) (hExhaust x)
+  posS x c.fst
+
+theorem post_or_elim_neg
+    (bPos bNeg : Bool) :
+    bPos = false ->
+    Bool.or bPos bNeg = true ->
+    bNeg = true := by
+  cases bPos with
+  | false =>
+    intro _ hOr
+    exact hOr
+  | true =>
+    intro hBad _
+    exact elimEmpty (Bool.false_ne_true (Eq.symm hBad))
+
+theorem post_decide_sound_and_complete {X : Type}
+    (Q : X -> Type)
+    (posS negS : X -> SemidecProp)
+    (hPosSound : forall (x : X) (k : Nat), posS x k = true -> Q x)
+    (hNegSound : forall (x : X) (k : Nat), negS x k = true -> Q x -> Empty)
+    (x : X)
+    (k : Nat)
+    (bPos : Bool) :
+    posS x k = bPos ->
+    Bool.or (posS x k) (negS x k) = true ->
+    BiImp (bPos = true) (Q x) := by
+  cases bPos with
+  | false =>
+    intro hPosFalse hOr
+    have hNegTrue : negS x k = true :=
+      post_or_elim_neg (posS x k) (negS x k) hPosFalse hOr
+    exact
+      (fun (hBad : false = true) => elimEmpty (Bool.false_ne_true hBad),
+       fun (hq : Q x) => elimEmpty (hNegSound x k hNegTrue hq))
+  | true =>
+    intro hPosTrue _
+    exact
+      (fun (_ : true = true) => hPosSound x k hPosTrue,
+       fun (_ : Q x) => rfl)
+
+@[hct "13.2" "Synthetic Post Theorem", eff "EffectiveTopos.Dominance.Internal", vol3 "chapter-14"]
+theorem synthetic_post_theorem {X : Type}
+    (Q : X -> Type)
+    (posS negS : X -> SemidecProp)
+    (hPosSound : forall (x : X) (k : Nat), posS x k = true -> Q x)
+    (hNegSound : forall (x : X) (k : Nat), negS x k = true -> Q x -> Empty)
+    (hExhaust : forall (x : X), Halts (postDisjSchedule posS negS x))
+    (x : X) :
+    BiImp (postDecider posS negS hExhaust x = true) (Q x) :=
+  let c := extractCanonicalHit (postDisjSchedule posS negS x) (hExhaust x)
+  post_decide_sound_and_complete Q posS negS hPosSound hNegSound x c.fst (posS x c.fst) rfl c.snd.fst
+
+-- ============================================================================
+-- 3. Countable `Π⁰₂` First-Return Schedules & `C₂` Witness Symmetry (`@[hct "14.5"]`, `@[hct "14.7"]`)
+-- ============================================================================
+
+/-- Countable `Π⁰₂` first-return dominance schedule: an indexed family of semidecidable
+    obligations `Nat -> SemidecProp` whose satisfaction is `∀ m, Halts (S m)` (`@[hct "14.5"]`). -/
+@[hct "14.5" "Countable Pi02 First-Return Dominance", vol3 "chapter-14"]
+def Pi02Schedule : Type :=
+  Nat -> SemidecProp
+
+def Pi02Holds (S : Pi02Schedule) : Type :=
+  forall (m : Nat), Halts (S m)
+
+theorem pi02Holds_isProp (S : Pi02Schedule) : IsProp (Pi02Holds S) :=
+  IsTruncFromProp.pi 0 Nat (fun (m : Nat) => Halts (S m)) (fun (m : Nat) => halts_isProp (S m))
+
+/-- `C₂`-symmetry enriched witness family (`@[hct "14.7"]`): an involutive automorphism
+    `inv : W -> W` (`inv (inv w) = w`) with no fixed points on `Bool` (`Bool.not`)
+    preserving higher witness data! -/
+@[hct "14.7" "C2-Symmetry Witness Enrichment", vol3 "chapter-14"]
+structure C2WitnessSymmetry (W : Type) where
+  act : W -> W
+  involutive : forall (w : W), act (act w) = w
+
+def boolFlipWitnessSymmetry : C2WitnessSymmetry Bool :=
+  C2WitnessSymmetry.mk Bool.not Bool.not_not
+
+theorem boolFlip_no_fixpoint (b : Bool) (h : Bool.not b = b) : Empty := by
+  cases b with
+  | false => exact Bool.false_ne_true (Eq.symm h)
+  | true => exact Bool.false_ne_true h
+
+end Realizability

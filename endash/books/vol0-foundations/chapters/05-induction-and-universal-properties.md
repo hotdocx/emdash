@@ -398,5 +398,41 @@ walking-endomorphism calculation:
 
 The roles are deliberately ordered. Elimination constructs directed data.
 Truncation may later show that some of that data is unique or equality-like.
+
+## 5.10 Polynomial Well-Founded Trees (`WType`) And Space-Branching Induction
+
+Alongside elementary inductive types (`Empty`, `Unit`, `Bool`, `Nat`, `Sum`,
+`List`), `endash` `v2.1.0` includes Martin-Löf's polynomial well-founded tree
+classifier `WType (A : Type) (B : A -> Type) : Type`. Each tree node
+`WType.sup a f` pairs a constructor label $a : A$ with a branching family
+$f : B(a) \to \mathsf{WType}(A, B)$ indexed by an arbitrary groupoid $B(a)$—not
+merely a finite set, but potentially an infinite discrete type (`Nat`) or a
+higher homotopy type (`Circle`). Dependent recursion `WType.rec` computes
+judgmentally in $O(1)$ on `WType.sup a f` without eagerly traversing $f$ when
+the step function ignores its subtrees:
+
+```en
+import HoTT.Circle
+
+def SpaceBranchArity (tag : Bool) : Grpd 0 :=
+  Bool.rec (fun _ => Grpd 0) Empty Circle tag
+
+def spaceLeaf : WType Bool SpaceBranchArity :=
+  WType.sup false (fun (e : Empty) => Empty.rec (fun _ => WType Bool SpaceBranchArity) e)
+
+def spaceLoopNode : WType Bool SpaceBranchArity :=
+  WType.sup true (fun (_ : Circle) => spaceLeaf)
+
+theorem spaceLoopNode_head_beta :
+    WType.node spaceLoopNode = true :=
+  rfl
+```
+
+<!-- evidence:TT-WTYPE-TREES -->
+
+> **Formal status — checked.** Evidence `TT-WTYPE-TREES`. `WType`, `WType.sup`,
+> `WType.rec`, `WType.node`, and `WType.subtrees` provide polynomial initial
+> algebras and space-branching question trees (`Volume III`, Chapter 5) with
+> judgmental constructor computation and `0` axioms.
 Reversing the order would erase the very directionality the example is meant
 to expose.

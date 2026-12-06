@@ -1,0 +1,246 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 15
+  Module: `Realizability.BooleanUnivalence`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. Ambient Boolean Univalence (`boolFlipEquiv : Bool ≃ Bool`, `uaBoolFlip : Bool = Bool`,
+       `uaBoolFlip_ne_refl`) and Common-Name Loop Code Invariance (`@[hct "15.1"]`);
+    2. `NC-30` Part (i) — The Native Boolean Univalence Obstruction (`@[hct "14.2"]`,
+       `@[hct "15.2"]`, `native_boolean_univalence_obstruction : NativeUnivalentBoolFamily -> Empty`):
+       no native assembly family with a single-realizer basepoint and modest `2`-fibre `BoolAssembly`
+       can uniformly track ambient HoTT transport across `rfl` and `uaBoolFlip`;
+    3. Quotient / Tracked `C₂` `xor` Boolean Univalence Resolution (`@[hct "15.4"]`,
+       `xorEquiv`, `uaXor`, `codeXorPair`, `trackedBoolTransport_correct`): indexing Boolean
+       equivalences by `bit : Bool` (`BC₂` torsor loops realized by `boolToBitCode bit`) restores
+       computable 6-tick transport tracking inside `evalUniv`;
+    4. `NC-30` Part (ii) — Non-Existence of Lex Univalence-Preserving Collapse `ℋ_eff -> Asm`
+       (`@[hct "15.5"]`, `no_lex_univalent_functor_to_native_asm : LexCollapseToNativeBool -> Empty`).
+-/
+
+import Init.Data.List
+import Realizability.InternalDominances
+
+namespace Realizability
+
+open Computability
+
+-- ============================================================================
+-- 1. Ambient Boolean Univalence & Common-Name Loop Invariance (`@[hct "15.1"]`)
+-- ============================================================================
+
+/-- Involutive negation equivalence `Bool.not : Bool ≃ Bool`. -/
+@[hct "14.2" "Boolean Negation Equivalence", vol3 "chapter-15"]
+def boolFlipEquiv : Bool ≃ Bool :=
+  (Bool.not, (Bool.not, (Bool.not_not, Bool.not_not)))
+
+/-- Ambient univalence loop `ua boolFlipEquiv : Bool = Bool` in `Type` (`Grpd 0`). -/
+@[hct "14.2" "Univalent Boolean Swap Loop", vol3 "chapter-15"]
+def uaBoolFlip : Bool = Bool :=
+  ua boolFlipEquiv
+
+theorem coe_uaBoolFlip_false : coe uaBoolFlip false = true :=
+  rfl
+
+theorem coe_uaBoolFlip_true : coe uaBoolFlip true = false :=
+  rfl
+
+theorem coe_eq_of_bool_path_eq (p : Bool = Bool) (h : p = (rfl : Bool = Bool)) :
+    coe p false = false := by
+  rw [h]
+  rfl
+
+/-- `uaBoolFlip` is non-trivial (`uaBoolFlip = rfl -> Empty`, `0` axioms)! -/
+@[hct "14.2" "Non-Triviality of Boolean Univalence Loop", vol3 "chapter-15"]
+theorem uaBoolFlip_ne_refl (h : uaBoolFlip = (rfl : Bool = Bool)) : Empty :=
+  Bool.false_ne_true (Eq.symm (coe_eq_of_bool_path_eq uaBoolFlip h))
+
+/-- Common-name loop lemma (`@[hct "15.1"]`): on any pointed space `(U, u0)` equipped with a
+    constant realizer predicate `r = r0`, transporting a realizer witness along any ambient loop
+    `p : u0 = u0` leaves the realizer identity `r = r0` unchanged. -/
+@[hct "15.1" "Common-Name Native Loop Invariance", vol3 "chapter-15"]
+theorem commonName_loop_code_invariant
+    (U : Type)
+    (u0 : U)
+    (r0 r : CodeVal)
+    (p : u0 = u0)
+    (hr : r = r0) :
+    Eq.ndrec U u0 (fun (_ : U) => r = r0) hr u0 p = hr :=
+  Eq.rec
+    U
+    u0
+    (fun (y : U) (q : u0 = y) =>
+      Eq.ndrec U u0 (fun (_ : U) => r = r0) hr y q = hr)
+    rfl
+    u0
+    p
+
+-- ============================================================================
+-- 2. Modest `2`-Fibre `BoolAssembly` & `NC-30` (i) Native Obstruction (`@[hct "15.2"]`)
+-- ============================================================================
+
+theorem atomZero_ne_atomOne (h : CodeVal.atom 0 = CodeVal.atom 1) : Empty :=
+  Bool.false_ne_true (Eq.symm (congrArg CodeVal.isZeroAtom h))
+
+/-- Canonical modest `2`-fibre assembly `BoolAssembly`: `false` realized by `atom 0`, `true` by `atom 1`. -/
+@[hct "15.2" "Modest Two-Element Assembly", vol3 "chapter-15"]
+def BoolAssembly : Assembly :=
+  (Bool,
+   (fun (r : CodeVal) (b : Bool) => r = boolToBitCode b,
+    fun (b : Bool) =>
+      PropTrunc.mk ((boolToBitCode b, rfl) : Sigma (r : CodeVal), r = boolToBitCode b)))
+
+theorem boolToBitCode_inj (b1 b2 : Bool) :
+    boolToBitCode b1 = boolToBitCode b2 -> b1 = b2 := by
+  cases b1 with
+  | false =>
+    cases b2 with
+    | false =>
+      intro _
+      rfl
+    | true =>
+      intro hBad
+      exact elimEmpty (atomZero_ne_atomOne hBad)
+  | true =>
+    cases b2 with
+    | false =>
+      intro hBad
+      exact elimEmpty (atomZero_ne_atomOne (Eq.symm hBad))
+    | true =>
+      intro _
+      rfl
+
+theorem boolAssembly_isModest : IsModestAssembly BoolAssembly :=
+  fun (r : CodeVal) (b1 b2 : Bool) (h1 : r = boolToBitCode b1) (h2 : r = boolToBitCode b2) =>
+    boolToBitCode_inj
+      b1
+      b2
+      (calc
+        boolToBitCode b1 = r := Eq.symm h1
+        _ = boolToBitCode b2 := h2)
+
+/-- Data of a native assembly universe basepoint `rBool : CodeVal` whose closed `2`-fibre
+    `BoolAssembly` admits a single uniform realizer `cTrans` tracking `coe p` for every
+    ambient path `p : Bool = Bool`. -/
+def NativeUnivalentBoolFamily : Type 1 :=
+  Sigma (rBool : CodeVal),
+    Sigma (cTrans : CodeVal),
+      forall (p : Bool = Bool) (b : Bool),
+        Sigma (k : Nat),
+          evalUniv k cTrans (CodeVal.pair rBool (boolToBitCode b)) =
+            Option.some (boolToBitCode (coe p b))
+
+/-- **`NC-30` (Part i — Native Boolean Univalence Obstruction, `@[hct "15.2"]`, `0` axioms)**:
+    no native single-realizer basepoint can uniformly track ambient HoTT univalence on the
+    modest `2`-fibre `BoolAssembly` (`NativeUnivalentBoolFamily -> Empty`)! -/
+@[hct "15.2" "Native Boolean Univalence Obstruction", vol3 "chapter-15"]
+theorem native_boolean_univalence_obstruction
+    (fam : NativeUnivalentBoolFamily) :
+    Empty :=
+  let rBool := fam.fst
+  let cTrans := fam.snd.fst
+  let runRefl := fam.snd.snd (rfl : Bool = Bool) false
+  let runFlip := fam.snd.snd uaBoolFlip false
+  let hEqAtoms : CodeVal.atom 0 = CodeVal.atom 1 :=
+    evalUniv_unique
+      runRefl.fst
+      runFlip.fst
+      cTrans
+      (CodeVal.pair rBool (CodeVal.atom 0))
+      (CodeVal.atom 0)
+      (CodeVal.atom 1)
+      runRefl.snd
+      runFlip.snd
+  atomZero_ne_atomOne hEqAtoms
+
+-- ============================================================================
+-- 3. Quotient / Tracked `C₂` `xor` Boolean Univalence Resolution (`@[hct "15.4"]`)
+-- ============================================================================
+
+theorem xorBool_involutive (bit x : Bool) :
+    xorBool bit (xorBool bit x) = x := by
+  cases bit with
+  | false =>
+    cases x with
+    | false => rfl
+    | true => rfl
+  | true =>
+    cases x with
+    | false => rfl
+    | true => rfl
+
+/-- `C₂`-indexed family of Boolean equivalences `xorEquiv bit : Bool ≃ Bool`. -/
+@[hct "15.4" "C2-Indexed XOR Boolean Equivalence", vol3 "chapter-15"]
+def xorEquiv (bit : Bool) : Bool ≃ Bool :=
+  (xorBool bit, (xorBool bit, (xorBool_involutive bit, xorBool_involutive bit)))
+
+/-- Tracked univalent loop family `uaXor bit : Bool = Bool` (`false ↦ id`, `true ↦ Bool.not`). -/
+@[hct "15.4" "Quotient XOR Univalent Loop Family", vol3 "chapter-15"]
+def uaXor (bit : Bool) : Bool = Bool :=
+  ua (xorEquiv bit)
+
+def codeFlipBit : CodeVal :=
+  codeBranch (codeConst (CodeVal.atom 1)) (codeConst (CodeVal.atom 0))
+
+def codeSelectXorOp : CodeVal :=
+  codeBranch (codeConst codeId) (codeConst codeFlipBit)
+
+/-- Closed internal `CodeVal` realizer tracking univalent transport along `uaXor bit`! -/
+@[hct "15.4" "Internal XOR Transport Realizer", vol3 "chapter-15"]
+def codeXorPair : CodeVal :=
+  codeComp codeEvalDyn (codePair (codeComp codeSelectXorOp codeFst) codeSnd)
+
+/-- **Quotient / Tracked Boolean Univalence Resolution (`@[hct "15.4"]`, `0` axioms)**:
+    once universe loops carry explicit `C₂` bit realizers `boolToBitCode bit`, `codeXorPair`
+    computes `boolToBitCode (coe (uaXor bit) x)` in 6 ticks for all `bit, x : Bool`! -/
+@[hct "15.4" "Tracked XOR Transport Correctness", vol3 "chapter-15"]
+theorem trackedBoolTransport_correct (bit x : Bool) :
+    evalUniv 6 codeXorPair (CodeVal.pair (boolToBitCode bit) (boolToBitCode x)) =
+      Option.some (boolToBitCode (coe (uaXor bit) x)) := by
+  cases bit with
+  | false =>
+    cases x with
+    | false => rfl
+    | true => rfl
+  | true =>
+    cases x with
+    | false => rfl
+    | true => rfl
+
+-- ============================================================================
+-- 4. `NC-30` (ii): No Lex Univalence-Preserving Collapse `ℋ_eff -> Asm` (`@[hct "15.5"]`)
+-- ============================================================================
+
+/-- A putative lex/univalence-preserving functor collapsing the tracked `uaXor` `BC₂`-family
+    onto a single native basepoint realizer `rBool` while preserving `BoolAssembly` transport. -/
+def LexCollapseToNativeBool : Type :=
+  Sigma (rBool : CodeVal),
+    Sigma (cTrans : CodeVal),
+      forall (bit x : Bool),
+        Sigma (k : Nat),
+          evalUniv k cTrans (CodeVal.pair rBool (boolToBitCode x)) =
+            Option.some (boolToBitCode (coe (uaXor bit) x))
+
+/-- **`NC-30` (Part ii — No Lex Univalence-Preserving Collapse to Native Assemblies, `@[hct "15.5"]`)**:
+    collapsing the `C₂`-tracked Boolean loop family onto an untracked native basepoint realizer
+    contradicts `evalUniv` determinism (`LexCollapseToNativeBool -> Empty`, `0` axioms)! -/
+@[hct "15.5" "No Lex Univalent Functor Back to Native Asm", vol3 "chapter-15"]
+theorem no_lex_univalent_functor_to_native_asm
+    (col : LexCollapseToNativeBool) :
+    Empty :=
+  let rBool := col.fst
+  let cTrans := col.snd.fst
+  let run0 := col.snd.snd false false
+  let run1 := col.snd.snd true false
+  let hEqAtoms : CodeVal.atom 0 = CodeVal.atom 1 :=
+    evalUniv_unique
+      run0.fst
+      run1.fst
+      cTrans
+      (CodeVal.pair rBool (CodeVal.atom 0))
+      (CodeVal.atom 0)
+      (CodeVal.atom 1)
+      run0.snd
+      run1.snd
+  atomZero_ne_atomOne hEqAtoms
+
+end Realizability

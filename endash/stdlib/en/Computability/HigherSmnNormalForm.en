@@ -1,0 +1,212 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 7
+  Module: `Computability.HigherSmnNormalForm`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. Parametric `s-1-1` specialization `s11 e a` over `CodeVal`, proving forward
+       and backward universal evaluation equivalence (`s11_forward`, `s11_backward`),
+       plus closed internal program `codeS11 : CodeVal` computing `s11 e a` inside
+       `evalUniv` in 6 ticks JUDGMENTALLY BY `rfl` (`@[hct "7.3"]`, `@[hct "5.4"]`,
+       `@[eff "EffectiveTopos.Computability.Smn"]`);
+    2. Kleene's primitive-recursive `T₁` computation predicate `kleeneT` and output
+       extractor `kleeneU` (`kleeneT_complete`, `kleeneT_sound`);
+    3. `WType` bounded Kleene search trees (`boundedKleeneTree`, `@[hct "6.3"]`,
+       `@[hct "7.1"]`) and diagram time profiles (`iterSuccCode`), proving `NC-28b` Part 3:
+       pointwise termination across all `n : Nat` with NO uniform finite clock bound
+       (`diagram_no_uniform_fuel_bound : ... -> Empty`).
+-/
+
+import Init.Data.List
+import Computability.UniversalMachine
+
+namespace Computability
+
+-- ============================================================================
+-- 1. Parametric `s-1-1` Staging `s11` & Closed Internal `codeS11` (`@[hct "7.3"]`)
+-- ============================================================================
+
+/-- Parametric `s-1-1` specialization: transforms program `e` and parameter `a` into a
+    specialized program `s11 e a` computing `x ↦ {e}(CodeVal.pair a x)` (`@[hct "7.3"]`). -/
+@[hct "7.3" "Parametric s-1-1 Specialization", eff "EffectiveTopos.Computability.Smn", vol3 "chapter-7"]
+def s11 (e a : CodeVal) : CodeVal :=
+  codeComp e (codePair (codeConst a) codeId)
+
+theorem s11_arg_eval (m : Nat) (a x : CodeVal) :
+    evalUniv (Nat.succ (Nat.succ m)) (codePair (codeConst a) codeId) x =
+      Option.some (CodeVal.pair a x) :=
+  rfl
+
+/-- Forward `s-1-1` staging law: if `e` halts on `CodeVal.pair a x` in `k` steps with `v`,
+    then `s11 e a` halts on `x` in `k + 3` steps with `v`! -/
+@[hct "7.3" "Forward s-1-1 Correctness", vol3 "chapter-7"]
+theorem s11_forward (k : Nat) (e a x v : CodeVal)
+    (h : evalUniv k e (CodeVal.pair a x) = Option.some v) :
+    evalUniv (Nat.succ (Nat.succ (Nat.succ k))) (s11 e a) x = Option.some v :=
+  evalUniv_succ_mono (Nat.succ k) e (CodeVal.pair a x) v
+    (evalUniv_succ_mono k e (CodeVal.pair a x) v h)
+
+/-- Backward `s-1-1` staging law: if `s11 e a` halts on `x` in `fuel` steps with `v`,
+    then `e` halts on `CodeVal.pair a x` with `v`! -/
+@[hct "7.3" "Backward s-1-1 Correctness", vol3 "chapter-7"]
+theorem s11_backward (fuel : Nat) (e a x v : CodeVal) :
+    evalUniv fuel (s11 e a) x = Option.some v ->
+    Sigma (k : Nat), evalUniv k e (CodeVal.pair a x) = Option.some v := by
+  cases fuel with
+  | zero =>
+    intro h0
+    exact Empty.rec (fun _ => Sigma (k : Nat), evalUniv k e (CodeVal.pair a x) = Option.some v) (optionNone_ne_some h0)
+  | succ m1 =>
+    cases m1 with
+    | zero =>
+      intro h1
+      exact Empty.rec (fun _ => Sigma (k : Nat), evalUniv k e (CodeVal.pair a x) = Option.some v) (optionNone_ne_some h1)
+    | succ m2 =>
+      cases m2 with
+      | zero =>
+        intro h2
+        exact Empty.rec (fun _ => Sigma (k : Nat), evalUniv k e (CodeVal.pair a x) = Option.some v) (optionNone_ne_some h2)
+      | succ m3 =>
+        intro h3
+        exact ((Nat.succ (Nat.succ m3), h3) : Sigma (k : Nat), evalUniv k e (CodeVal.pair a x) = Option.some v)
+
+/-- Closed internal program `codeS11 : CodeVal` computing `CodeVal.pair e a ↦ s11 e a`
+    inside `evalUniv` in 6 ticks JUDGMENTALLY BY `rfl`! -/
+def codeBuildInnerPair : CodeVal :=
+  codeComp codeMakePairProg (codePair (codeComp codeQuoteConst codeSnd) (codeConst codeId))
+
+@[hct "7.3" "Closed Internal Self-Code for s-1-1", vol3 "chapter-7"]
+def codeS11 : CodeVal :=
+  codeComp codeMakeComp (codePair codeFst codeBuildInnerPair)
+
+theorem evalUniv_codeS11 (e a : CodeVal) :
+    evalUniv 6 codeS11 (CodeVal.pair e a) = Option.some (s11 e a) :=
+  rfl
+
+-- ============================================================================
+-- 2. Kleene's `T₁` Computation Predicate & Normal Form (`@[hct "7.3"]`)
+-- ============================================================================
+
+def optAtomEqNat (target : Nat) (o : Option CodeVal) : Bool :=
+  match o with
+  | none => false
+  | some v => Nat.beq (CodeVal.toNat v) target
+
+/-- Kleene's primitive-recursive computation predicate `T₁(e, x, trace)`:
+    decodes `trace = pairNat (fuel, out)` and checks whether `evalUniv fuel e x`
+    halts with payload `out` (`@[hct "7.3"]`). -/
+@[hct "7.3" "Kleene T1 Computation Predicate", eff "EffectiveTopos.Computability.Smn", vol3 "chapter-7"]
+def kleeneT (e x : CodeVal) (trace : Nat) : Bool :=
+  let fo := unpairNat trace
+  optAtomEqNat fo.snd (evalUniv fo.fst e x)
+
+/-- Kleene's output-extraction projection `U(trace)`. -/
+@[hct "7.3" "Kleene Output Extractor U", eff "EffectiveTopos.Computability.Smn", vol3 "chapter-7"]
+def kleeneU (trace : Nat) : Nat :=
+  (unpairNat trace).snd
+
+theorem optAtomEqNat_sound (target : Nat) (o : Option CodeVal) :
+    optAtomEqNat target o = true ->
+    Sigma (v : CodeVal), Prod (o = Option.some v) (CodeVal.toNat v = target) := by
+  cases o with
+  | none =>
+    intro hBad
+    exact
+      Empty.rec
+        (fun _ => Sigma (v : CodeVal), Prod ((Option.none : Option CodeVal) = Option.some v) (CodeVal.toNat v = target))
+        (Bool.false_ne_true hBad)
+  | some v =>
+    intro hBeq
+    exact
+      ((v, (rfl, Nat.eq_of_beq hBeq)) :
+        Sigma (w : CodeVal), Prod (Option.some v = Option.some w) (CodeVal.toNat w = target))
+
+/-- **Kleene Normal Form Completeness**: any halting evaluation `evalUniv fuel e x = Option.some (CodeVal.atom out)`
+    produces trace `t := pairNat (fuel, out)` with `kleeneT e x t = true` and `kleeneU t = out`. -/
+@[hct "7.3" "Kleene Normal Form Completeness", vol3 "chapter-7"]
+theorem kleeneT_complete (fuel : Nat) (e x : CodeVal) (out : Nat)
+    (h : evalUniv fuel e x = Option.some (CodeVal.atom out)) :
+    Prod (kleeneT e x (pairNat (fuel, out)) = true) (kleeneU (pairNat (fuel, out)) = out) :=
+  let hPair : unpairNat (pairNat (fuel, out)) = (fuel, out) := unpair_pair (fuel, out)
+  (calc
+     optAtomEqNat (unpairNat (pairNat (fuel, out))).snd (evalUniv (unpairNat (pairNat (fuel, out))).fst e x)
+       = optAtomEqNat out (evalUniv fuel e x) :=
+         congrArg (fun (fo : Prod Nat Nat) => optAtomEqNat fo.snd (evalUniv fo.fst e x)) hPair
+     _ = optAtomEqNat out (Option.some (CodeVal.atom out)) := congrArg (optAtomEqNat out) h
+     _ = Nat.beq out out := rfl
+     _ = true := Nat.beq_refl out,
+   congrArg (fun (fo : Prod Nat Nat) => fo.snd) hPair)
+
+/-- **Kleene Normal Form Soundness**: any trace satisfying `kleeneT e x trace = true`
+    witnesses a halting computation at fuel `(unpairNat trace).fst` with output `kleeneU trace`! -/
+@[hct "7.3" "Kleene Normal Form Soundness", vol3 "chapter-7"]
+theorem kleeneT_sound (e x : CodeVal) (trace : Nat)
+    (h : kleeneT e x trace = true) :
+    Sigma (v : CodeVal),
+      Prod (evalUniv (unpairNat trace).fst e x = Option.some v) (CodeVal.toNat v = kleeneU trace) :=
+  optAtomEqNat_sound (unpairNat trace).snd (evalUniv (unpairNat trace).fst e x) h
+
+-- ============================================================================
+-- 3. `WType` Kleene Search Trees & Diagram Time Profile (`NC-28b` Part 3)
+-- ============================================================================
+
+@[hct "6.3" "WType Bounded Kleene Search Tree", vol3 "chapter-7"]
+def boundedKleeneTree (bound : Nat) : SearchTree Nat (fun _ => Bool) (Option Nat) :=
+  Nat.rec
+    (fun _ => SearchTree Nat (fun _ => Bool) (Option Nat))
+    (SearchTree.ask 0 (fun (hit0 : Bool) =>
+      if hit0 then SearchTree.leaf (Option.some (kleeneU 0)) else SearchTree.leaf (Option.none : Option Nat)))
+    (fun (m : Nat) (prev : SearchTree Nat (fun _ => Bool) (Option Nat)) =>
+      SearchTree.ask (Nat.succ m) (fun (hitSucc : Bool) =>
+        if hitSucc then SearchTree.leaf (Option.some (kleeneU (Nat.succ m))) else prev))
+    bound
+
+/-- Tower of `n`-fold successor programs `iterSuccCode n`: halts at fuel `n + 1`,
+    yet requires strictly more than `n` clock ticks (`@[hct "7.1"]`, `NC-28b` Part 3)! -/
+def iterSuccCode (n : Nat) : CodeVal :=
+  match n with
+  | 0 => codeConst (CodeVal.atom 0)
+  | Nat.succ m => codeComp codeSucc (iterSuccCode m)
+
+theorem iterSuccCode_halts_pointwise (n : Nat) :
+    evalUniv (Nat.succ n) (iterSuccCode n) (CodeVal.atom 0) = Option.some (CodeVal.atom n) :=
+  Nat.rec
+    (fun (k : Nat) => evalUniv (Nat.succ k) (iterSuccCode k) (CodeVal.atom 0) = Option.some (CodeVal.atom k))
+    rfl
+    (fun (m : Nat) (ih : evalUniv (Nat.succ m) (iterSuccCode m) (CodeVal.atom 0) = Option.some (CodeVal.atom m)) =>
+      calc
+        optBindCode (evalUniv (Nat.succ m) codeSucc) (evalUniv (Nat.succ m) (iterSuccCode m) (CodeVal.atom 0))
+          = optBindCode (evalUniv (Nat.succ m) codeSucc) (Option.some (CodeVal.atom m)) :=
+            congrArg (optBindCode (evalUniv (Nat.succ m) codeSucc)) ih
+        _ = Option.some (CodeVal.atom (Nat.succ m)) := rfl)
+    n
+
+theorem iterSuccCode_insufficient_fuel (n : Nat) :
+    evalUniv n (iterSuccCode n) (CodeVal.atom 0) = (Option.none : Option CodeVal) :=
+  Nat.rec
+    (fun (k : Nat) => evalUniv k (iterSuccCode k) (CodeVal.atom 0) = (Option.none : Option CodeVal))
+    rfl
+    (fun (m : Nat) (ih : evalUniv m (iterSuccCode m) (CodeVal.atom 0) = (Option.none : Option CodeVal)) =>
+      calc
+        optBindCode (evalUniv m codeSucc) (evalUniv m (iterSuccCode m) (CodeVal.atom 0))
+          = optBindCode (evalUniv m codeSucc) (Option.none : Option CodeVal) :=
+            congrArg (optBindCode (evalUniv m codeSucc)) ih
+        _ = (Option.none : Option CodeVal) := rfl)
+    n
+
+/-- **`NC-28b` (Part 3 — Pointwise Terminating Diagram With No Uniform Fuel Bound)**:
+    every `iterSuccCode n` halts (`iterSuccCode_halts_pointwise`), yet NO single fuel
+    budget `B : Nat` suffices across all `n : Nat` (`-> Empty`)! -/
+@[hct "7.1" "Diagram Time Profile Without Uniform Clock Bound", vol3 "chapter-7"]
+theorem diagram_no_uniform_fuel_bound
+    (u : Sigma (B : Nat), forall (n : Nat), Sigma (v : CodeVal),
+      evalUniv B (iterSuccCode n) (CodeVal.atom 0) = Option.some v) :
+    Empty :=
+  let instAtB := u.snd u.fst
+  optionNone_ne_some
+    (calc
+      (Option.none : Option CodeVal)
+        = evalUniv u.fst (iterSuccCode u.fst) (CodeVal.atom 0) :=
+          Eq.symm (iterSuccCode_insufficient_fuel u.fst)
+      _ = Option.some instAtB.fst := instAtB.snd)
+
+end Computability

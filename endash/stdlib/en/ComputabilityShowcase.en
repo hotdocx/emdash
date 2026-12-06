@@ -1,0 +1,101 @@
+-- Pillar 5 Showcase: Synthetic & Higher Computability Theory (Volume III Capstone)
+-- Demonstrates Kernel v2.1.0 `PropTrunc` / `Trunc` / `WType`, `FirstHit` ↔ `PropTrunc`,
+-- directed `WalkingEnd` Mealy transducers, first-class `WType` `CodeVal` universal evaluation,
+-- internal `codeS11` s-m-n currying, constructive Halting & Rice obstructions, Kleene's
+-- univalent Second Recursion Theorem & live Quines, Higher PCAs, Hyland's Effective Topos `Eff`,
+-- Internal Church's Thesis, Boolean `ua(xor)` vs. native univalence obstruction, the unconditional
+-- Cantor–Russell No-Classifier Theorem, Effective Cauchy Reals, & LCF `cas_trace`/`cas_pca`/`cas_realizer`.
+
+import Realizability.EffectiveAnalysisAlgebra
+
+namespace Showcase.Computability
+
+open Computability
+open Realizability
+
+/-- 1. Constructive Rosolini Halting Equivalence (`FirstHit s ≃ PropTrunc (Σ n, s n = true)`, `0` axioms)! -/
+theorem rosolini_first_hit_equiv (s : SemidecProp) :
+    CanonicalHit s ≃ Halts s :=
+  canonicalHit_equiv_halts s
+
+/-- 2. Directed `WalkingEnd` Mealy Clock Irreversibility (`WalkingEnd.loop` has NO inverse)! -/
+theorem directed_mealy_clock_irreversible :
+    IsIso WalkingEnd WalkingEnd.base WalkingEnd.base WalkingEnd.loop -> Empty :=
+  mealy_clock_irreversible
+
+/-- 3. Closed Internal `s-m-n` Program `codeS11` Computes `s11 prog a` in 6 Ticks by `rfl`! -/
+theorem internal_smn_currying_beta (prog a : CodeVal) :
+    evalUniv 6 codeS11 (CodeVal.pair prog a) = Option.some (s11 prog a) :=
+  rfl
+
+/-- 4. Constructive Halting Undecidability (`TotalHaltingDeciderCode -> Empty`, `0` axioms, `0` LEM)! -/
+theorem halting_undecidable :
+    TotalHaltingDeciderCode -> Empty :=
+  computable_halting_decider_obstruction
+
+/-- 5. Self-Reproducing Quine Program (`quineCode` outputs `Option.some quineCode` in 17 ticks)! -/
+theorem quine_self_reproduction :
+    evalUniv 17 quineCode (CodeVal.atom 0) = Option.some quineCode :=
+  quine_outputs_self
+
+/-- 6. Non-0-Truncated Higher PCA Carrier (`FreeCombCarrier Circle` refutes `IsSetGrpd`)! -/
+theorem higher_pca_not_hset :
+    IsSetGrpd (FreeCombCarrier Circle) -> Empty :=
+  circleFreeComb_not_isSet
+
+/-- 7. Internal Excluded Middle Refuted in Hyland's Effective Topos `Eff` (`-> Empty`)! -/
+theorem effective_topos_lem_refuted :
+    EffUniformLemRealizer -> Empty :=
+  eff_internal_lem_refuted
+
+/-- 8a. Native Boolean Univalence Obstruction (`NativeUnivalentBoolFamily -> Empty`)! -/
+theorem native_boolean_univalence_refuted :
+    NativeUnivalentBoolFamily -> Empty :=
+  native_boolean_univalence_obstruction
+
+/-- 8b. 6-Tick Quotient `uaXor` Transport Resolution (`trackedBoolTransport_correct`)! -/
+theorem tracked_boolean_univalence_resolved (bit x : Bool) :
+    evalUniv 6 codeXorPair (CodeVal.pair (boolToBitCode bit) (boolToBitCode x)) =
+      Option.some (boolToBitCode (coe (uaXor bit) x)) :=
+  trackedBoolTransport_correct bit x
+
+/-- 9. Internal Church's Thesis on `NatAssembly` (`0` axioms)! -/
+theorem internal_church_thesis_nat (f : AsmMorphism NatAssembly NatAssembly) :
+    PropTrunc (Sigma (e : CodeVal), ComputesNatFn e f.fst) :=
+  internal_church_thesis f
+
+/-- 10. Unconditional `0`-Axiom Full-Witness & Propositional Classifier Obstruction! -/
+theorem full_witness_no_classifier
+    (Q : Type)
+    (El : Q -> Type)
+    (classify : forall (F : Q -> Type), Sigma (q : Q), El q ≃ F q) :
+    Empty :=
+  classifier_obstruction_unconditional Q El classify
+
+/-- 11. Constructive Rice/Specker Undecidability of Exact Real Zero-Testing (`-> Empty`)! -/
+theorem effective_cauchy_real_zero_undecidable :
+    EffRealZeroDecider -> Empty :=
+  effective_real_zero_test_obstruction
+
+/-- 12a. LCF `by cas_trace` Certified Quine Execution! -/
+theorem certified_quine_trace :
+    Sigma (fuel : Nat), runQuineProbeAtFuel fuel = Option.some 1 := by
+  cas_trace
+
+/-- 12b. LCF `by cas_pca` Certified Optimal Combinator Evaluation! -/
+theorem certified_pca_abstraction :
+    Sigma (fuel : Nat), skiCompSuccOnTenAtFuel fuel = Option.some 11 := by
+  cas_pca
+
+/-- 12c. LCF `by cas_realizer` Certified Blum–Swan Stage Realizer! -/
+theorem certified_stage_realizer :
+    Sigma (pad : Nat), Sigma (fuel : Nat), blumSwanStageProbe pad fuel = Option.some 3 := by
+  cas_realizer
+
+#check @internal_church_thesis_nat
+#check @full_witness_no_classifier
+#print axioms internal_church_thesis_nat
+#print axioms full_witness_no_classifier
+#print axioms effective_cauchy_real_zero_undecidable
+
+end Showcase.Computability

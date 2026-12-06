@@ -1,6 +1,6 @@
 # `endash` — Formal Type Theory & Glued-NbE Kernel Specification (Summary)
 
-- **Specification Version**: `2.0.0`
+- **Specification Version**: `2.1.0`
 - **Full Rule-Level Academic Presentation**: [`FORMAL_TYPE_THEORY.md`](./FORMAL_TYPE_THEORY.md)
 - **Companion Practical Manual**: [`LANGUAGE_AND_TOOLING_GUIDE.md`](./LANGUAGE_AND_TOOLING_GUIDE.md)
 - **Companion Research Paper & Overview**: [`RESEARCH_PAPER.md`](./RESEARCH_PAPER.md) · [`OVERVIEW_ARTICLE.md`](./OVERVIEW_ARTICLE.md) ([PDF](./books/pdf/endash-overview-article.pdf))
@@ -83,9 +83,9 @@ export interface Duality {
 
 | Primitive | Universe | Constructors & Reductions | Key Properties |
 | --- | --- | --- | --- |
-| `Empty`, `Unit`, `Bool`, `Nat`, `Sum`, `List` | `Grpd` | Standard eliminators (`Unit` has judgmental `η`; `Nat` uses `BigInt` `v-nat-lit`) | Large elimination into `Grpd(w)`; constructive `DecidableEq` & `IsSetGrpd` |
+| `Empty`, `Unit`, `Bool`, `Nat`, `Sum`, `List`, `WType` | `Grpd` | Standard & well-founded polynomial eliminators (`Unit` has judgmental `η`; `Nat` uses `BigInt` `v-nat-lit`; `WType` reduces `w_elim(sup(a, f))` in `O(1)`) | Large elimination into `Grpd(w)`; constructive `DecidableEq`, `IsSetGrpd`, & space-branching trees |
 | `Pi`, `Sigma`, `Eq`, `coe`, `ua`, `funext` | `Grpd` | Judgmental `β, η`; associative path spines `Eq`; `coe(ua e, x) ≡ e.to(x)` | Full univalence without UIP/Axiom K (`¬IsSetGrpd Circle`) |
-| `Circle`, `Pushout`, `Trunc0` | `Grpd` | Point `β` by `refl`; `circle-ind-loop-beta`, `pushout-ind-glue-beta`; `IsSetGrpd`-gated `trunc0-ind` | `Ω(𝕊¹) ≃ ℤ`, `Σ_* ⊣ Ω_*`, `Ω`-spectra `Sp` |
+| `Circle`, `Pushout`, `Trunc0`, `Trunc(d, A)` | `Grpd` | Point `β` by `refl`; `circle-ind-loop-beta`, `pushout-ind-glue-beta`; `IsTruncFromProp(d)`-gated `trunc-ind` | `PropTrunc = Trunc(0, A)`, `SetQuot`, `Ω(𝕊¹) ≃ ℤ`, `K(ℤ, 2)`, `Ω`-spectra `Sp` |
 | `WalkingEnd`, `WalkingArrow`, `JoinCat` | `StrictCat` | Contextual `walking-ind-funcd` (`encode(loop^k) ≡ k`); `Hom_Arrow(1,0) ≡ Empty`; whole `join-elim-fun` | `Hom(WalkingEnd) ≃ Nat`, `¬IsIso(loop)`, `(𝟙 ⋆ -, north) ⊣ (north ↓ -)` |
 | `Groupoidify(C)` | `Grpd` | `pt(c)` + spine-homomorphic `η(id) ≡ refl`, `η(g ∘ f) ≡ η(g) ∙ η(f)` by `refl` | `Groupoidify(WalkingEnd) ≃ Circle`, `Groupoidify ⊣ Path` |
 | `Sheafify(K, cov, P)` | `Psh(K)` | `return`, Yoneda-reindexed `glue`, `sheaf-is-set`, propositional `sheaf-pullback` / `sheaf-silent` | Locality Theorem 20.1 (`Sheaf.sheafify_is_sheaf`), `a_J ⊣ ι` (`0` axioms) |
@@ -94,5 +94,5 @@ export interface Duality {
 
 ## 6. LCF Proof–CAS Verification & Extraction Hygiene
 
-- **Zero-Axiom LCF Boundary**: Every `by cas_*` tactic synthesizes explicit algebraic witnesses (unimodular Bézout matrices, syzygy chains, Schreier transversals, cyclotomic Gauss vectors, Stepanov polynomials) outside the `18,705 LOC` TCB and checks the resulting Core proof certificate through `declareDef` / `declareTheorem` with `0` axioms (`7,721` verified declarations).
+- **Zero-Axiom LCF Boundary**: Every `by cas_*` tactic synthesizes explicit algebraic witnesses (unimodular Bézout matrices, syzygy chains, Schreier transversals, cyclotomic Gauss vectors, Stepanov polynomials, PCA/transducer trace certificates) outside the `19,346 LOC` TCB and checks the resulting Core proof certificate through `declareDef` / `declareTheorem` with `0` axioms.
 - **Static Extraction & Anti-Vacuity Hygiene**: `GlobalEnv` and `comparator` enforce transitive `axiomsUsed` tracking (`#print axioms`), proof/data separation (`THEOREM_DATA_PROJECTION`), non-vacuous hypothesis checks (`VACUOUS_HYPOTHESIS`), and non-discarded proof argument audits (`DISCARDED_PROOF_ARGUMENT`).

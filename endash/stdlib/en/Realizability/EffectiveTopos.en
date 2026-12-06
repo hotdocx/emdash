@@ -1,0 +1,353 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 13
+  Module: `Realizability.EffectiveTopos`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. The Realizability Tripos (`RealizPred X := X -> CodeVal -> Type`, tracked entailment
+       `RealizEntails`, Heyting prealgebra operations `realizTop`, `realizBot`, `realizAnd`,
+       `realizOr`, `realizImp`, pullback reindexing `realizReindex`, and adjoint quantifiers
+       `realizExists` / `realizForall`, `@[hct "12.3"]`, `@[eff "EffectiveTopos.Realizability.Eff"]`);
+    2. Choice-free Partial Equivalence Relations & Hyland's Effective Topos `EffObject`
+       with quotient set carrier `EffQuotCarrier` via `v2.1.0` `SetQuot` (`effQuot_isSet`),
+       global sections `effGlobalSections`, constant objects `effNabla`, and NNO `effNatObject`;
+    3. `NC-29b` Part 2 (`eff_internal_lem_refuted : EffUniformLemRealizer -> Empty`):
+       uniform internal Excluded Middle fails in `Eff` because any uniform realizer for
+       `∀ e, HaltsPred(e) ∨ ¬HaltsPred(e)` yields a total halting decider (`0` axioms)!
+-/
+
+import Init.Data.List
+import Realizability.DirectedTuringCats
+
+namespace Realizability
+
+open Computability
+
+-- ============================================================================
+-- 1. Realizability Tripos & Heyting Prealgebra (`@[hct "12.3"]`)
+-- ============================================================================
+
+/-- Non-standard realizability predicate over `X : Type`: assigns to each `x : X`
+    and realizer `r : CodeVal` a witness space `phi x r : Type`. -/
+@[hct "12.3" "Realizability Tripos Predicate", eff "EffectiveTopos.Realizability.Eff", vol3 "chapter-13"]
+def RealizPred (X : Type) : Type 1 :=
+  X -> CodeVal -> Type
+
+def TracksEntailment {X : Type} (phi psi : RealizPred X) (tracker : CodeVal) : Type :=
+  forall (x : X) (r : CodeVal),
+    phi x r ->
+    Sigma (k : Nat),
+      Sigma (out : CodeVal),
+        Prod (evalUniv k tracker r = Option.some out) (psi x out)
+
+/-- Uniformly tracked entailment `phi ⊢_X psi` in the realizability tripos. -/
+@[hct "12.3" "Tracked Tripos Entailment", eff "EffectiveTopos.Realizability.Eff", vol3 "chapter-13"]
+def RealizEntails {X : Type} (phi psi : RealizPred X) : Type :=
+  PropTrunc (Sigma (tracker : CodeVal), TracksEntailment phi psi tracker)
+
+theorem realizEntails_refl {X : Type} (phi : RealizPred X) :
+    RealizEntails phi phi :=
+  PropTrunc.mk
+    ((codeId,
+      fun (x : X) (r : CodeVal) (hr : phi x r) =>
+        ((1, (r, (rfl, hr))) :
+          Sigma (k : Nat), Sigma (out : CodeVal), Prod (evalUniv k codeId r = Option.some out) (phi x out))) :
+      Sigma (t : CodeVal), TracksEntailment phi phi t)
+
+theorem tracksEntailment_comp {X : Type}
+    (phi psi chi : RealizPred X)
+    (t1 t2 : CodeVal)
+    (h1 : TracksEntailment phi psi t1)
+    (h2 : TracksEntailment psi chi t2) :
+    TracksEntailment phi chi (codeComp t2 t1) :=
+  fun (x : X) (r : CodeVal) (hr : phi x r) =>
+    let s1 := h1 x r hr
+    let k1 := s1.fst
+    let mid := s1.snd.fst
+    let ev1 := s1.snd.snd.fst
+    let hMid := s1.snd.snd.snd
+    let s2 := h2 x mid hMid
+    let k2 := s2.fst
+    let out := s2.snd.fst
+    let ev2 := s2.snd.snd.fst
+    let hOut := s2.snd.snd.snd
+    let M := Nat.add k1 k2
+    let ev1L : evalUniv M t1 r = Option.some mid := evalUniv_mono k1 k2 t1 r mid ev1
+    let ev2L : evalUniv M t2 mid = Option.some out :=
+      calc
+        evalUniv M t2 mid
+          = evalUniv (Nat.add k2 k1) t2 mid :=
+            congrArg (fun n => evalUniv n t2 mid) (Nat.add_comm k1 k2)
+        _ = Option.some out := evalUniv_mono k2 k1 t2 mid out ev2
+    let evComp : evalUniv (Nat.succ M) (codeComp t2 t1) r = Option.some out :=
+      calc
+        optBindCode (evalUniv M t2) (evalUniv M t1 r)
+          = optBindCode (evalUniv M t2) (Option.some mid) :=
+            congrArg (optBindCode (evalUniv M t2)) ev1L
+        _ = Option.some out := ev2L
+    ((Nat.succ M, (out, (evComp, hOut))) :
+      Sigma (k : Nat), Sigma (o : CodeVal), Prod (evalUniv k (codeComp t2 t1) r = Option.some o) (chi x o))
+
+theorem realizEntails_trans {X : Type}
+    {phi psi chi : RealizPred X}
+    (e1 : RealizEntails phi psi)
+    (e2 : RealizEntails psi chi) :
+    RealizEntails phi chi :=
+  PropTrunc.bind
+    e1
+    (fun (w1 : Sigma (t1 : CodeVal), TracksEntailment phi psi t1) =>
+      PropTrunc.map
+        (fun (w2 : Sigma (t2 : CodeVal), TracksEntailment psi chi t2) =>
+          ((codeComp w2.fst w1.fst,
+            tracksEntailment_comp phi psi chi w1.fst w2.fst w1.snd w2.snd) :
+            Sigma (t : CodeVal), TracksEntailment phi chi t))
+        e2)
+
+-- Heyting & Quantifier Connectives in `RealizPred X`
+def realizTop (X : Type) : RealizPred X :=
+  fun (_ : X) (_ : CodeVal) => Unit
+
+def realizBot (X : Type) : RealizPred X :=
+  fun (_ : X) (_ : CodeVal) => Empty
+
+def realizAnd {X : Type} (phi psi : RealizPred X) : RealizPred X :=
+  fun (x : X) (r : CodeVal) =>
+    Prod (phi x (CodeVal.fst r)) (psi x (CodeVal.snd r))
+
+def realizOr {X : Type} (phi psi : RealizPred X) : RealizPred X :=
+  fun (x : X) (r : CodeVal) =>
+    Sum
+      (Prod (CodeVal.fst r = CodeVal.atom 0) (phi x (CodeVal.snd r)))
+      (Prod (CodeVal.fst r = CodeVal.atom 1) (psi x (CodeVal.snd r)))
+
+def realizImp {X : Type} (phi psi : RealizPred X) : RealizPred X :=
+  fun (x : X) (e : CodeVal) =>
+    forall (r : CodeVal),
+      phi x r ->
+      Sigma (k : Nat),
+        Sigma (out : CodeVal),
+          Prod (evalUniv k e r = Option.some out) (psi x out)
+
+def realizNot {X : Type} (phi : RealizPred X) : RealizPred X :=
+  realizImp phi (realizBot X)
+
+def realizReindex {X Y : Type} (f : X -> Y) (psi : RealizPred Y) : RealizPred X :=
+  fun (x : X) (r : CodeVal) => psi (f x) r
+
+def realizExists {X I : Type} (fam : I -> RealizPred X) : RealizPred X :=
+  fun (x : X) (r : CodeVal) => Sigma (i : I), fam i x r
+
+def realizForall {X : Type} (fam : Nat -> RealizPred X) : RealizPred X :=
+  fun (x : X) (e : CodeVal) =>
+    forall (n : Nat),
+      Sigma (k : Nat),
+        Sigma (out : CodeVal),
+          Prod (evalUniv k e (CodeVal.atom n) = Option.some out) (fam n x out)
+
+theorem realizAnd_proj_left {X : Type} (phi psi : RealizPred X) :
+    RealizEntails (realizAnd phi psi) phi :=
+  PropTrunc.mk
+    ((codeFst,
+      fun (x : X) (r : CodeVal) (h : Prod (phi x (CodeVal.fst r)) (psi x (CodeVal.snd r))) =>
+        ((1, (CodeVal.fst r, (rfl, h.fst))) :
+          Sigma (k : Nat), Sigma (out : CodeVal), Prod (evalUniv k codeFst r = Option.some out) (phi x out))) :
+      Sigma (t : CodeVal), TracksEntailment (realizAnd phi psi) phi t)
+
+-- ============================================================================
+-- 2. Hyland's Effective Topos `EffObject` via `SetQuot` PERs (`@[hct "12.3"]`)
+-- ============================================================================
+
+/-- An object of Hyland's Effective Topos `Eff`: a carrier `X : Type` equipped with a
+    realizer-valued Partial Equivalence Relation `eqRel : X -> X -> CodeVal -> Type`
+    carrying tracked symmetry and tracked transitivity (`0` axioms). -/
+@[hct "12.3" "Object of Hyland Effective Topos Eff", eff "EffectiveTopos.Realizability.Eff", vol3 "chapter-13"]
+def EffObject : Type 1 :=
+  Sigma (X : Type),
+    Sigma (eqRel : X -> X -> CodeVal -> Type),
+      Prod
+        (PropTrunc
+          (Sigma (tSym : CodeVal),
+            forall (x y : X) (r : CodeVal),
+              eqRel x y r ->
+              Sigma (k : Nat), Sigma (out : CodeVal), Prod (evalUniv k tSym r = Option.some out) (eqRel y x out)))
+        (PropTrunc
+          (Sigma (tTrans : CodeVal),
+            forall (x y z : X) (r1 r2 : CodeVal),
+              eqRel x y r1 ->
+              eqRel y z r2 ->
+              Sigma (k : Nat),
+                Sigma (out : CodeVal),
+                  Prod (evalUniv k tTrans (CodeVal.pair r1 r2) = Option.some out) (eqRel x z out)))
+
+/-- Set-quotient global carrier `|E|_0 := SetQuot X (λ x y. ‖Σ r, E(x, y, r)‖₋₁)` via `v2.1.0` `SetQuot`! -/
+@[hct "12.3" "SetQuot Quotient Carrier of EffObject", eff "EffectiveTopos.Realizability.Eff", vol3 "chapter-13"]
+def EffQuotCarrier (E : EffObject) : Type :=
+  SetQuot E.fst (fun (x y : E.fst) => PropTrunc (Sigma (r : CodeVal), E.snd.fst x y r))
+
+theorem effQuotCarrier_isSet (E : EffObject) : IsSetGrpd (EffQuotCarrier E) :=
+  SetQuot.isSet E.fst (fun (x y : E.fst) => PropTrunc (Sigma (r : CodeVal), E.snd.fst x y r))
+
+/-- Constant `∇` object in `Eff` (`eqRel x y _ := (x = y)`). -/
+def effNabla (A : Type) : EffObject :=
+  (A,
+   (fun (x y : A) (_ : CodeVal) => x = y,
+    (PropTrunc.mk
+       ((codeId,
+         fun (x y : A) (r : CodeVal) (p : x = y) =>
+           ((1, (r, (rfl, Eq.symm p))) :
+             Sigma (k : Nat), Sigma (out : CodeVal), Prod (evalUniv k codeId r = Option.some out) (y = x))) :
+         Sigma (tSym : CodeVal),
+           forall (x y : A) (r : CodeVal),
+             x = y ->
+             Sigma (k : Nat), Sigma (out : CodeVal), Prod (evalUniv k tSym r = Option.some out) (y = x)),
+     PropTrunc.mk
+       ((codeFst,
+         fun (x y z : A) (r1 r2 : CodeVal) (p1 : x = y) (p2 : y = z) =>
+           ((1,
+             (r1,
+              (rfl,
+               calc
+                 x = y := p1
+                 _ = z := p2))) :
+             Sigma (k : Nat),
+               Sigma (out : CodeVal),
+                 Prod (evalUniv k codeFst (CodeVal.pair r1 r2) = Option.some out) (x = z))) :
+         Sigma (tTrans : CodeVal),
+           forall (x y z : A) (r1 r2 : CodeVal),
+             x = y ->
+             y = z ->
+             Sigma (k : Nat),
+               Sigma (out : CodeVal),
+                 Prod (evalUniv k tTrans (CodeVal.pair r1 r2) = Option.some out) (x = z)))))
+
+/-- Natural Numbers Object `N` in `Eff`: `eqRel m n r := Prod (m = n) (r = CodeVal.atom m)`. -/
+@[hct "12.3" "Natural Numbers Object in Eff", eff "EffectiveTopos.Realizability.Eff", vol3 "chapter-13"]
+def effNatObject : EffObject :=
+  (Nat,
+   (fun (m n : Nat) (r : CodeVal) => Prod (m = n) (r = CodeVal.atom m),
+    (PropTrunc.mk
+       ((codeId,
+         fun (m n : Nat) (r : CodeVal) (h : Prod (m = n) (r = CodeVal.atom m)) =>
+           ((1,
+             (r,
+              (rfl,
+               (Eq.symm h.fst,
+                calc
+                  r = CodeVal.atom m := h.snd
+                  _ = CodeVal.atom n := congrArg CodeVal.atom h.fst)))) :
+             Sigma (k : Nat),
+               Sigma (out : CodeVal),
+                 Prod (evalUniv k codeId r = Option.some out) (Prod (n = m) (out = CodeVal.atom n)))) :
+         Sigma (tSym : CodeVal),
+           forall (m n : Nat) (r : CodeVal),
+             Prod (m = n) (r = CodeVal.atom m) ->
+             Sigma (k : Nat),
+               Sigma (out : CodeVal),
+                 Prod (evalUniv k tSym r = Option.some out) (Prod (n = m) (out = CodeVal.atom n))),
+     PropTrunc.mk
+       ((codeFst,
+         fun (m n p : Nat) (r1 r2 : CodeVal)
+             (h1 : Prod (m = n) (r1 = CodeVal.atom m))
+             (h2 : Prod (n = p) (r2 = CodeVal.atom n)) =>
+           ((1,
+             (r1,
+              (rfl,
+               (calc
+                  m = n := h1.fst
+                  _ = p := h2.fst,
+                h1.snd)))) :
+             Sigma (k : Nat),
+               Sigma (out : CodeVal),
+                 Prod (evalUniv k codeFst (CodeVal.pair r1 r2) = Option.some out) (Prod (m = p) (out = CodeVal.atom m)))) :
+         Sigma (tTrans : CodeVal),
+           forall (m n p : Nat) (r1 r2 : CodeVal),
+             Prod (m = n) (r1 = CodeVal.atom m) ->
+             Prod (n = p) (r2 = CodeVal.atom n) ->
+             Sigma (k : Nat),
+               Sigma (out : CodeVal),
+                 Prod (evalUniv k tTrans (CodeVal.pair r1 r2) = Option.some out) (Prod (m = p) (out = CodeVal.atom m))))))
+
+-- ============================================================================
+-- 3. `NC-29b` Part 2: Internal Excluded Middle Fails in `Eff` (`-> Empty`!)
+-- ============================================================================
+
+/-- Self-halting realizability predicate on `(e, x) : Prod CodeVal CodeVal`:
+    realized by `r` whenever `evalUniv (CodeVal.toNat r) e x` is `some _`! -/
+def HaltsRealizPred : RealizPred (Prod CodeVal CodeVal) :=
+  fun (ex : Prod CodeVal CodeVal) (r : CodeVal) =>
+    Option.isSome (evalUniv (CodeVal.toNat r) ex.fst ex.snd) = true
+
+/-- A uniform `Eff` realizer for Excluded Middle on `HaltsRealizPred`:
+    a program `cLem : CodeVal` returning `CodeVal.pair (boolToBitCode b) w` on `pair e x`
+    where `b = true` realizes `HaltsRealizPred` and `b = false` refutes `HaltsRealizPred`! -/
+def EffUniformLemRealizer : Type :=
+  Sigma (cLem : CodeVal),
+    forall (e x : CodeVal),
+      Sigma (k : Nat),
+        Sigma (b : Bool),
+          Sigma (w : CodeVal),
+            Prod
+              (evalUniv k cLem (CodeVal.pair e x) = Option.some (CodeVal.pair (boolToBitCode b) w))
+              (Prod
+                (b = true -> HaltsRealizPred (e, x) w)
+                (b = false -> forall (r : CodeVal), HaltsRealizPred (e, x) r -> Empty))
+
+theorem lem_reverse_bit
+    (e x : CodeVal)
+    (bit : Bool)
+    (hHalts : Halts (haltsUnivSchedule e x)) :
+    (bit = false -> forall (r : CodeVal), HaltsRealizPred (e, x) r -> Empty) ->
+    bit = true := by
+  cases bit with
+  | false =>
+    intro hNegF
+    exact
+      elimEmpty
+        (PropTrunc.rec
+          Empty.isProp
+          (fun (hit : RawHit (haltsUnivSchedule e x)) =>
+            hNegF rfl (CodeVal.atom hit.fst) hit.snd)
+          hHalts)
+  | true =>
+    intro _
+    rfl
+
+/-- **`NC-29b` (Part 2 — Internal Excluded Middle Fails in `Eff`, `eff_internal_lem_refuted`)**:
+    any uniform `Eff`-realizer for `HaltsRealizPred ∨ ¬HaltsRealizPred` projects via `codeFst`
+    to a `TotalHaltingDeciderCode`, refuted constructively (`-> Empty`, `0` axioms)! -/
+@[hct "12.3" "Failure of Internal Excluded Middle in Eff", eff "EffectiveTopos.Realizability.Eff", vol3 "chapter-13"]
+theorem eff_internal_lem_refuted (lem : EffUniformLemRealizer) : Empty :=
+  let cDec : CodeVal := codeComp codeFst lem.fst
+  computable_halting_decider_obstruction
+    ((cDec,
+      fun (e x : CodeVal) =>
+        let step := lem.snd e x
+        let k := step.fst
+        let b := step.snd.fst
+        let w := step.snd.snd.fst
+        let hEv := step.snd.snd.snd.fst
+        let hPos := step.snd.snd.snd.snd.fst
+        let hNeg := step.snd.snd.snd.snd.snd
+        let K1 := Nat.succ k
+        let hEvLift : evalUniv K1 lem.fst (CodeVal.pair e x) = Option.some (CodeVal.pair (boolToBitCode b) w) :=
+          evalUniv_succ_mono k lem.fst (CodeVal.pair e x) (CodeVal.pair (boolToBitCode b) w) hEv
+        let hDecEv : evalUniv (Nat.succ K1) cDec (CodeVal.pair e x) = Option.some (boolToBitCode b) :=
+          calc
+            optBindCode (evalUniv K1 codeFst) (evalUniv K1 lem.fst (CodeVal.pair e x))
+              = optBindCode (evalUniv K1 codeFst) (Option.some (CodeVal.pair (boolToBitCode b) w)) :=
+                congrArg (optBindCode (evalUniv K1 codeFst)) hEvLift
+            _ = Option.some (boolToBitCode b) := rfl
+        ((Nat.succ K1,
+          (b,
+           (hDecEv,
+            (fun (hbT : b = true) =>
+               PropTrunc.mk ((CodeVal.toNat w, hPos hbT) : RawHit (haltsUnivSchedule e x)),
+             fun (hHalts : Halts (haltsUnivSchedule e x)) =>
+               lem_reverse_bit e x b hHalts hNeg)))) :
+          Sigma (m : Nat),
+            Sigma (bit : Bool),
+              Prod
+                (evalUniv m cDec (CodeVal.pair e x) = Option.some (boolToBitCode bit))
+                (BiImp (bit = true) (Halts (haltsUnivSchedule e x))))) :
+      TotalHaltingDeciderCode)
+
+end Realizability

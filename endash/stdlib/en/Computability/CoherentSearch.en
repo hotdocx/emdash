@@ -1,0 +1,383 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 5
+  Module: `Computability.CoherentSearch`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. Space-branching `WType` question trees `SearchTree Q R A`, O(1) lazy evaluation
+       against higher-groupoid oracles (`circleAskTree`), finite query-list extraction
+       on Boolean oracles, and the Brouwer–Escardó modulus-of-continuity agreement theorem
+       (`evalSearchTree_agree_on_queried`, `@[hct "5.3"]`);
+    2. Coherent search solution spaces `SearchSol` & `CoherentSection`, horizontal/vertical
+       section pasting (`@[hct "3.2"]`);
+    3. `NC-28a` Part 3a (`@[hct "3.6"]`): `Circle` is 0-connected (`Trunc 1 Circle` collapsing
+       every point to `Circle.base`), so pointwise search is merely inhabited everywhere, yet
+       coherent global section search is strictly `Empty` (`circle_coherent_section_obstruction`);
+    4. `NC-28a` Part 3b (`@[hct "3.5"]`): surjective parity homomorphism `C₄ -> C₂` admits a
+       set-level section yet refutes every group-homomorphic section (`c4_c2_hom_section_obstruction -> Empty`);
+    5. Simply-connected higher Postnikov search target `KZ2 := Trunc 3 (Susp Circle)` (`@[hct "3.6"]`).
+-/
+
+import Init.Data.List
+import Cat.JoinSpectra
+import HoTT.Spectra
+import Computability.FiniteReturnTrace
+
+namespace Computability
+
+-- ============================================================================
+-- 1. Space-Branching `WType` Search Trees & Modulus Continuity (`@[hct "5.3"]`)
+-- ============================================================================
+
+def searchTreeArity (Q : Type) (R : Q -> Type) (A : Type) (tag : Sum A Q) : Type :=
+  match tag with
+  | inl _ => Empty
+  | inr q => R q
+
+/-- A well-founded dialogue/question tree asking queries `q : Q` with response spaces `R q : Type`
+    (which may be arbitrary `∞`-groupoids such as `Circle`) and returning `A` (`@[hct "5.3"]`). -/
+@[hct "5.3" "Space-Branching WType Search Tree", vol3 "chapter-5"]
+def SearchTree (Q : Type) (R : Q -> Type) (A : Type) : Type :=
+  WType (Sum A Q) (searchTreeArity Q R A)
+
+def SearchTree.leaf {Q : Type} {R : Q -> Type} {A : Type} (a : A) : SearchTree Q R A :=
+  WType.sup
+    ((inl a) : Sum A Q)
+    (fun (e : Empty) => Empty.rec (fun _ => SearchTree Q R A) e)
+
+def SearchTree.ask {Q : Type} {R : Q -> Type} {A : Type}
+    (q : Q)
+    (sub : R q -> SearchTree Q R A) :
+    SearchTree Q R A :=
+  WType.sup ((inr q) : Sum A Q) sub
+
+def evalSearchStep {Q : Type} {R : Q -> Type} {A : Type}
+    (oracle : forall (q : Q), R q)
+    (tag : Sum A Q) :
+    (searchTreeArity Q R A tag -> SearchTree Q R A) ->
+    (searchTreeArity Q R A tag -> A) ->
+    A := by
+  cases tag with
+  | inl a => exact (fun _ _ => a)
+  | inr q => exact (fun _ ih => ih (oracle q))
+
+/-- Evaluates a `SearchTree` against a dependent oracle `oracle : forall (q : Q), R q` (`0` axioms). -/
+@[hct "5.3" "Search Tree Evaluator", vol3 "chapter-5"]
+def evalSearchTree {Q : Type} {R : Q -> Type} {A : Type}
+    (t : SearchTree Q R A)
+    (oracle : forall (q : Q), R q) : A :=
+  WType.rec
+    (Sum A Q)
+    (searchTreeArity Q R A)
+    (fun _ => A)
+    (evalSearchStep oracle)
+    t
+
+/-- Space-branching `Circle` search tree: queries a `Circle`-valued oracle and extracts
+    whether the oracle point equals `Circle.base` at `0`-truncation (`O(1)` head `β`-step!). -/
+def circleAskTree : SearchTree Unit (fun _ => Circle) Circle :=
+  SearchTree.ask tt (fun (pt : Circle) => SearchTree.leaf pt)
+
+theorem eval_circleAskTree_base :
+    evalSearchTree circleAskTree (fun (_ : Unit) => Circle.base) = Circle.base :=
+  rfl
+
+def queriedPointsStep {Q A : Type}
+    (oracle : Q -> Bool)
+    (tag : Sum A Q) :
+    (searchTreeArity Q (fun _ => Bool) A tag -> SearchTree Q (fun _ => Bool) A) ->
+    (searchTreeArity Q (fun _ => Bool) A tag -> List Q) ->
+    List Q := by
+  cases tag with
+  | inl _ => exact (fun _ _ => ([] : List Q))
+  | inr q => exact (fun _ ih => q :: ih (oracle q))
+
+/-- Records the exact finite list of queries inspected along `oracle : Q -> Bool`. -/
+def queriedPoints {Q A : Type}
+    (t : SearchTree Q (fun _ => Bool) A)
+    (oracle : Q -> Bool) : List Q :=
+  WType.rec
+    (Sum A Q)
+    (searchTreeArity Q (fun _ => Bool) A)
+    (fun _ => List Q)
+    (queriedPointsStep oracle)
+    t
+
+def AgreeOnList {Q V : Type} (o1 o2 : Q -> V) (xs : List Q) : Type :=
+  match xs with
+  | [] => Unit
+  | q :: rest => Prod (o1 q = o2 q) (AgreeOnList o1 o2 rest)
+
+theorem agreeSearchStep {Q A : Type}
+    (o1 o2 : Q -> Bool)
+    (tag : Sum A Q) :
+    forall (sub : searchTreeArity Q (fun _ => Bool) A tag -> SearchTree Q (fun _ => Bool) A)
+           (ih : forall (b : searchTreeArity Q (fun _ => Bool) A tag),
+             AgreeOnList o1 o2 (queriedPoints (sub b) o1) ->
+             evalSearchTree (sub b) o1 = evalSearchTree (sub b) o2),
+      AgreeOnList o1 o2 (queriedPoints (WType.sup tag sub) o1) ->
+      evalSearchTree (WType.sup tag sub) o1 = evalSearchTree (WType.sup tag sub) o2 := by
+  cases tag with
+  | inl _a =>
+    intro _sub _ih _hAg
+    rfl
+  | inr q =>
+    intro sub ih hAg
+    exact
+      (calc
+        evalSearchTree (sub (o1 q)) o1
+          = evalSearchTree (sub (o1 q)) o2 := ih (o1 q) hAg.snd
+        _ = evalSearchTree (sub (o2 q)) o2 :=
+            congrArg (fun (b : Bool) => evalSearchTree (sub b) o2) hAg.fst)
+
+/-- **Brouwer–Escardó Finite-Query Continuity Theorem (`@[hct "5.3"]`, `0` axioms)**:
+    every well-founded `SearchTree` depends ONLY on the finite list `queriedPoints t o1`
+    inspected along `o1`: any second oracle `o2` agreeing with `o1` on those finitely many
+    queries yields the exact same output `evalSearchTree t o1 = evalSearchTree t o2`! -/
+@[hct "5.3" "Modulus Continuity of WType Search Trees", vol3 "chapter-5"]
+theorem evalSearchTree_agree_on_queried {Q A : Type}
+    (t : SearchTree Q (fun _ => Bool) A)
+    (o1 o2 : Q -> Bool) :
+    AgreeOnList o1 o2 (queriedPoints t o1) ->
+    evalSearchTree t o1 = evalSearchTree t o2 :=
+  WType.rec
+    (Sum A Q)
+    (searchTreeArity Q (fun _ => Bool) A)
+    (fun (u : SearchTree Q (fun _ => Bool) A) =>
+      AgreeOnList o1 o2 (queriedPoints u o1) ->
+      evalSearchTree u o1 = evalSearchTree u o2)
+    (agreeSearchStep o1 o2)
+    t
+
+-- ============================================================================
+-- 2. Coherent Search Fibres & Section Pasting (`@[hct "3.2"]`)
+-- ============================================================================
+
+/-- Pointwise solution space `Sol_i(y) := Σ (k : K), i k = y` along `i : K -> L`. -/
+@[hct "3.2" "Coherent Search Solution Space", vol3 "chapter-5"]
+def SearchSol {K L : Type} (i : K -> L) (y : L) : Type :=
+  Sigma (k : K), i k = y
+
+/-- Coherent global section `Σ (s : L -> K), ∀ y, i (s y) = y`. -/
+def CoherentSection {K L : Type} (i : K -> L) : Type :=
+  Sigma (s : L -> K), forall (y : L), i (s y) = y
+
+/-- Vertical pasting of coherent sections along composable maps `i : K -> M` and `j : M -> L`. -/
+@[hct "3.2" "Vertical Composition of Coherent Search Sections", vol3 "chapter-5"]
+def composeCoherentSections {K M L : Type}
+    (i : K -> M)
+    (j : M -> L)
+    (secI : CoherentSection i)
+    (secJ : CoherentSection j) :
+    CoherentSection (fun (k : K) => j (i k)) :=
+  (fun (y : L) => secI.fst (secJ.fst y),
+   fun (y : L) =>
+     calc
+       j (i (secI.fst (secJ.fst y)))
+         = j (secJ.fst y) := congrArg j (secI.snd (secJ.fst y))
+       _ = y := secJ.snd y)
+
+-- ============================================================================
+-- 3. `NC-28a` Part 3a (`@[hct "3.6"]`): `Circle` 0-Connectedness vs. Global Obstruction
+-- ============================================================================
+
+def trunc1CircleProj : Circle -> Trunc 1 Circle :=
+  Trunc.in 1 Circle
+
+def trunc1CircleConst : Circle -> Trunc 1 Circle :=
+  fun (_ : Circle) => Trunc.in 1 Circle Circle.base
+
+theorem trunc1Circle_freeLoop_codes_eq :
+    (JoinSpectra.circle_free_map_equiv (Trunc 1 Circle)).fst trunc1CircleProj =
+      (JoinSpectra.circle_free_map_equiv (Trunc 1 Circle)).fst trunc1CircleConst :=
+  Eq.ndrec
+    (Trunc.in 1 Circle Circle.base = Trunc.in 1 Circle Circle.base)
+    (rfl : Trunc.in 1 Circle Circle.base = Trunc.in 1 Circle Circle.base)
+    (fun (p : Trunc.in 1 Circle Circle.base = Trunc.in 1 Circle Circle.base) =>
+      ((Trunc.in 1 Circle Circle.base, p) :
+        Sigma (y : Trunc 1 Circle), y = y) =
+      ((Trunc.in 1 Circle Circle.base, rfl) :
+        Sigma (y : Trunc 1 Circle), y = y))
+    rfl
+    (congrArg trunc1CircleProj Circle.loop)
+    (Trunc.isTrunc 1 Circle
+      (Trunc.in 1 Circle Circle.base)
+      (Trunc.in 1 Circle Circle.base)
+      rfl
+      (congrArg trunc1CircleProj Circle.loop))
+
+theorem trunc1CircleProj_eq_const :
+    trunc1CircleProj = trunc1CircleConst :=
+  calc
+    trunc1CircleProj
+      = (JoinSpectra.circle_free_map_equiv (Trunc 1 Circle)).snd.fst
+          ((JoinSpectra.circle_free_map_equiv (Trunc 1 Circle)).fst trunc1CircleProj) :=
+        Eq.symm ((JoinSpectra.circle_free_map_equiv (Trunc 1 Circle)).snd.snd.fst trunc1CircleProj)
+    _ = (JoinSpectra.circle_free_map_equiv (Trunc 1 Circle)).snd.fst
+          ((JoinSpectra.circle_free_map_equiv (Trunc 1 Circle)).fst trunc1CircleConst) :=
+        congrArg
+          (JoinSpectra.circle_free_map_equiv (Trunc 1 Circle)).snd.fst
+          trunc1Circle_freeLoop_codes_eq
+    _ = trunc1CircleConst :=
+        (JoinSpectra.circle_free_map_equiv (Trunc 1 Circle)).snd.snd.fst trunc1CircleConst
+
+/-- `Circle` is 0-connected: in `Trunc 1 Circle` (`π₀(S¹)`), every `x : Circle` equals `Circle.base`! -/
+@[hct "3.6" "0-Connectedness of Circle at Set Truncation", vol3 "chapter-5"]
+theorem circle_trunc1_connected (x : Circle) :
+    Trunc.in 1 Circle x = Trunc.in 1 Circle Circle.base :=
+  congrArg (fun (f : Circle -> Trunc 1 Circle) => f x) trunc1CircleProj_eq_const
+
+/-- **`NC-28a` (Part 3a — Coherent Identity Search Obstruction on `Circle`)**:
+    Although `Circle` collapses to `Circle.base` in `Trunc 1 Circle`, any coherent global
+    section of `fun (_ : Unit) => Circle.base` (equivalently `∀ x : Circle, Circle.base = x`)
+    makes `Circle` an `hProp`, hence an `hSet`, contradicting `Circle.not_isSet` (`-> Empty`)! -/
+@[hct "3.6" "Coherent Search Obstruction on Circle", vol3 "chapter-5"]
+theorem circle_coherent_section_obstruction
+    (sec : CoherentSection (fun (_ : Unit) => Circle.base)) :
+    Empty :=
+  let hPropCircle : IsProp Circle :=
+    fun (x y : Circle) =>
+      calc
+        x = Circle.base := Eq.symm (sec.snd x)
+        _ = y := sec.snd y
+  Circle.not_isSet (IsTruncFromProp.succ 0 Circle hPropCircle)
+
+-- ============================================================================
+-- 4. `NC-28a` Part 3b (`@[hct "3.5"]`): `C₄ -> C₂` Parity Lift Obstruction
+-- ============================================================================
+
+/-- Cyclic group `C₄` encoded as 2-bit pairs `(highBit, lowBit) : Prod Bool Bool`. -/
+def Fin4 : Type :=
+  Prod Bool Bool
+
+def fin4Zero : Fin4 :=
+  (false, false)
+
+def addFin4 (u v : Fin4) : Fin4 :=
+  let low := xorBool u.snd v.snd
+  let carry := Bool.and u.snd v.snd
+  let high := xorBool (xorBool u.fst v.fst) carry
+  (high, low)
+
+/-- Surjective parity projection `mod2 : C₄ -> C₂` (`(hi, lo) ↦ lo`). -/
+def parityMod2 (u : Fin4) : Bool :=
+  u.snd
+
+/-- Set-level (non-homomorphic!) section `b ↦ (false, b)` splits `parityMod2` pointwise. -/
+def paritySetSection (b : Bool) : Fin4 :=
+  (false, b)
+
+theorem paritySetSection_splits (b : Bool) :
+    parityMod2 (paritySetSection b) = b :=
+  rfl
+
+/-- **`NC-28a` (Part 3b — `BC₄ -> BC₂` Homomorphic Parity Section Obstruction, `@[hct "3.5"]`)**:
+    Although `parityMod2` admits a set-level section `paritySetSection`, NO group homomorphism
+    `s : Bool -> Fin4` (`s(a ⊕ b) = s(a) +₄ s(b)`) can split `parityMod2` (`-> Empty`)! -/
+@[hct "3.5" "Parity Lift Obstruction C4 -> C2", vol3 "chapter-5"]
+theorem c4_c2_hom_section_obstruction
+    (s : Bool -> Fin4)
+    (hHom : forall (a b : Bool), s (xorBool a b) = addFin4 (s a) (s b))
+    (hSec : forall (b : Bool), parityMod2 (s b) = b) :
+    Empty := by
+  have hZero : s false = addFin4 (s false) (s false) := hHom false false
+  have hOrder2 : s false = addFin4 (s true) (s true) := hHom true true
+  have hLo0 : (s false).snd = false := hSec false
+  have hLo1 : (s true).snd = true := hSec true
+  exact
+    (Bool.rec
+      (fun (hi0 : Bool) =>
+        forall (lo0 : Bool) (hi1 : Bool) (lo1 : Bool),
+          lo0 = false ->
+          lo1 = true ->
+          ((hi0, lo0) : Fin4) = addFin4 (hi0, lo0) (hi0, lo0) ->
+          ((hi0, lo0) : Fin4) = addFin4 (hi1, lo1) (hi1, lo1) ->
+          Empty)
+      (fun lo0 =>
+        Bool.rec
+          (fun (l0 : Bool) =>
+            forall (hi1 : Bool) (lo1 : Bool),
+              l0 = false ->
+              lo1 = true ->
+              ((false, l0) : Fin4) = addFin4 (false, l0) (false, l0) ->
+              ((false, l0) : Fin4) = addFin4 (hi1, lo1) (hi1, lo1) ->
+              Empty)
+          (fun hi1 =>
+            Bool.rec
+              (fun (h1 : Bool) =>
+                forall (lo1 : Bool),
+                  false = false ->
+                  lo1 = true ->
+                  ((false, false) : Fin4) = addFin4 (false, false) (false, false) ->
+                  ((false, false) : Fin4) = addFin4 (h1, lo1) (h1, lo1) ->
+                  Empty)
+              (fun lo1 =>
+                Bool.rec
+                  (fun (l1 : Bool) =>
+                    false = false ->
+                    l1 = true ->
+                    ((false, false) : Fin4) = addFin4 (false, false) (false, false) ->
+                    ((false, false) : Fin4) = addFin4 (false, l1) (false, l1) ->
+                    Empty)
+                  (fun _ hBad _ _ => Bool.false_ne_true hBad)
+                  (fun _ _ _ hEq => Bool.false_ne_true (congrArg (fun (z : Fin4) => z.fst) hEq))
+                  lo1)
+              (fun lo1 =>
+                Bool.rec
+                  (fun (l1 : Bool) =>
+                    false = false ->
+                    l1 = true ->
+                    ((false, false) : Fin4) = addFin4 (false, false) (false, false) ->
+                    ((false, false) : Fin4) = addFin4 (true, l1) (true, l1) ->
+                    Empty)
+                  (fun _ hBad _ _ => Bool.false_ne_true hBad)
+                  (fun _ _ _ hEq => Bool.false_ne_true (congrArg (fun (z : Fin4) => z.fst) hEq))
+                  lo1)
+              hi1)
+          (fun _ _ hBad _ _ _ => Bool.false_ne_true (Eq.symm hBad))
+          lo0)
+      (fun lo0 =>
+        Bool.rec
+          (fun (l0 : Bool) =>
+            forall (hi1 : Bool) (lo1 : Bool),
+              l0 = false ->
+              lo1 = true ->
+              ((true, l0) : Fin4) = addFin4 (true, l0) (true, l0) ->
+              ((true, l0) : Fin4) = addFin4 (hi1, lo1) (hi1, lo1) ->
+              Empty)
+          (fun _ _ _ _ hZeroTrue _ =>
+            Bool.false_ne_true (Eq.symm (congrArg (fun (z : Fin4) => z.fst) hZeroTrue)))
+          (fun _ _ hBad _ _ _ => Bool.false_ne_true (Eq.symm hBad))
+          lo0)
+      (s false).fst
+      (s false).snd
+      (s true).fst
+      (s true).snd
+      hLo0
+      hLo1
+      (calc
+        (( (s false).fst, (s false).snd ) : Fin4) = s false := rfl
+        _ = addFin4 (s false) (s false) := hZero)
+      (calc
+        (( (s false).fst, (s false).snd ) : Fin4) = s false := rfl
+        _ = addFin4 (s true) (s true) := hOrder2))
+
+-- ============================================================================
+-- 5. Simply-Connected Higher Postnikov Target `K(ℤ, 2) = Trunc 3 (Σ S¹)` (`@[hct "3.6"]`)
+-- ============================================================================
+
+@[hct "3.6" "Pointed Suspension of Circle", vol3 "chapter-5"]
+def SuspCircleSpace : Type :=
+  (Spectra.SuspPointed (Circle, Circle.base)).fst
+
+/-- Simply-connected Eilenberg–MacLane 2-groupoid `K(ℤ, 2) := ‖Σ S¹‖₂` (`Trunc 3`, `@[hct "3.6"]`). -/
+@[hct "3.6" "Simply-Connected Postnikov Target K(Z, 2)", vol3 "chapter-5"]
+def KZ2Space : Type :=
+  Trunc 3 SuspCircleSpace
+
+def KZ2Base : KZ2Space :=
+  Trunc.in 3 SuspCircleSpace (Spectra.SuspPointed (Circle, Circle.base)).snd
+
+theorem kz2Space_is_2_truncated : IsTruncFromProp 3 KZ2Space :=
+  Trunc.isTrunc 3 SuspCircleSpace
+
+end Computability

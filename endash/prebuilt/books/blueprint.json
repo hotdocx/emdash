@@ -11,9 +11,9 @@
       "editionVersion": "1.3.0-endash",
       "dependsOnVolumes": [],
       "sectionCount": 48,
-      "totalClaims": 203,
-      "checkedClaims": 194,
-      "literateBlocksChecked": 9,
+      "totalClaims": 205,
+      "checkedClaims": 196,
+      "literateBlocksChecked": 0,
       "sections": [
         {
           "id": "edition-notice",
@@ -258,7 +258,8 @@
             "56-returning-to-literal-equality",
             "57-contextual-elimination",
             "58-universal-properties-what-is-and-is-not-packaged",
-            "59-the-interface-needed-for-encodedecode"
+            "59-the-interface-needed-for-encodedecode",
+            "510-polynomial-well-founded-trees-and-space-branching-induction"
           ],
           "evidenceIds": [
             "TT-EQUALITY-INDUCTION",
@@ -266,9 +267,10 @@
             "IND-ARROW",
             "IND-COMPOSITION",
             "IND-PATH-COMPARISON",
-            "IND-GENERAL-INITIALITY"
+            "IND-GENERAL-INITIALITY",
+            "TT-WTYPE-TREES"
           ],
-          "literateBlockCount": 0
+          "literateBlockCount": 1
         },
         {
           "id": "chapter-6",
@@ -313,7 +315,8 @@
             "75-finite-directed-dimension",
             "76-one-dimensionality-of-the-walking-endomorphism",
             "77-the-exact-height-step-in-encodedecode",
-            "78-from-properties-to-a-classified-reflector"
+            "78-from-properties-to-a-classified-reflector",
+            "79-nat-indexed--truncation-propositional-truncation-and-set-quotients"
           ],
           "evidenceIds": [
             "LOGIC-TRUNCATION-PREDICATE",
@@ -323,9 +326,10 @@
             "UNIV-TRUNCATED",
             "CAT-DIMENSION",
             "WE-ONE-DIMENSIONAL",
-            "TRUNC-REFLECTOR"
+            "TRUNC-REFLECTOR",
+            "TT-NAT-TRUNC-LADDER"
           ],
-          "literateBlockCount": 0
+          "literateBlockCount": 2
         },
         {
           "id": "chapter-8",
@@ -1430,6 +1434,8 @@
             "CIRCLE-HIT-COMPUTATION",
             "WALKING-INTERVAL-GROUPOIDIFICATION",
             "GENERIC-GROUPOIDIFICATION-MAPPING",
+            "TT-WTYPE-TREES",
+            "TT-NAT-TRUNC-LADDER",
             "FUNCTORD-WHOLE-LAXITY",
             "GRAY-COMPUTATIONAL-PROFILE",
             "GRAY-RIGHT-CLOSURE",
@@ -1531,7 +1537,7 @@
       "sectionCount": 35,
       "totalClaims": 92,
       "checkedClaims": 92,
-      "literateBlocksChecked": 65,
+      "literateBlocksChecked": 0,
       "sections": [
         {
           "id": "edition-notice",
@@ -2249,7 +2255,7 @@
       "sectionCount": 35,
       "totalClaims": 90,
       "checkedClaims": 90,
-      "literateBlocksChecked": 54,
+      "literateBlocksChecked": 0,
       "sections": [
         {
           "id": "edition-notice",
@@ -2920,6 +2926,479 @@
           "anchors": [
             "book-license",
             "license-for-volume-ii"
+          ],
+          "evidenceIds": [],
+          "literateBlockCount": 0
+        }
+      ]
+    },
+    {
+      "slug": "vol3",
+      "id": "vol3-higher-computability",
+      "volumeNumber": 3,
+      "title": "Synthetic & Higher Computability Theory",
+      "displayTitle": "Functorial Type Theory, Volume III: Synthetic & Higher Computability Theory",
+      "editionVersion": "1.0.0-endash",
+      "dependsOnVolumes": [
+        "vol0",
+        "vol1",
+        "vol2"
+      ],
+      "sectionCount": 27,
+      "totalClaims": 37,
+      "checkedClaims": 37,
+      "literateBlocksChecked": 0,
+      "sections": [
+        {
+          "id": "edition-notice",
+          "kind": "frontmatter",
+          "path": "frontmatter/00-title.md",
+          "title": "Volume III —   Synthetic & Higher Computability Theory ( )",
+          "topAnchor": "edition-notice",
+          "anchors": [
+            "edition-notice",
+            "volume-iii-synthetic-higher-computability-theory"
+          ],
+          "evidenceIds": [
+            "HCT-SERIES-FOUNDATION"
+          ],
+          "literateBlockCount": 0
+        },
+        {
+          "id": "preface",
+          "kind": "frontmatter",
+          "path": "frontmatter/01-preface.md",
+          "title": "Preface",
+          "topAnchor": "preface",
+          "anchors": [
+            "preface"
+          ],
+          "evidenceIds": [],
+          "literateBlockCount": 0
+        },
+        {
+          "id": "how-to-read",
+          "kind": "frontmatter",
+          "path": "frontmatter/02-how-to-read.md",
+          "title": "How To Read Volume III",
+          "topAnchor": "how-to-read",
+          "anchors": [
+            "how-to-read",
+            "how-to-read-volume-iii"
+          ],
+          "evidenceIds": [],
+          "literateBlockCount": 0
+        },
+        {
+          "id": "contents",
+          "kind": "frontmatter",
+          "path": "frontmatter/03-contents.md",
+          "title": "Contents",
+          "topAnchor": "contents",
+          "anchors": [
+            "contents"
+          ],
+          "evidenceIds": [],
+          "literateBlockCount": 0
+        },
+        {
+          "id": "chapter-1",
+          "kind": "chapter",
+          "path": "chapters/01-truncation-modalities-first-hit-and-dominances.md",
+          "title": "Chapter 1. Truncation Modalities, First-Hit Search, and Homotopical Dominances",
+          "topAnchor": "chapter-1",
+          "anchors": [
+            "chapter-1",
+            "chapter-1-truncation-modalities-first-hit-search-and-homotopical-dominances",
+            "11-semidecidable-schedules-and-propositional-halting-support",
+            "12-the-krausescard-bounded-first-hit-operator-mule-n",
+            "13-homotopical-dominances-and-the-untruncated-partiality-monad"
+          ],
+          "evidenceIds": [
+            "VOL3-CH1-KRAUS-ESCARDO-FIRST-HIT",
+            "VOL3-CH1-ROSOLINI-PARTIALITY-MONAD"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-2",
+          "kind": "chapter",
+          "path": "chapters/02-directed-interfaces-walking-end-and-mealy-transducers.md",
+          "title": "Chapter 2. Directed Interfaces,  , and Oriented Mealy $\\omega$-Transducers",
+          "topAnchor": "chapter-2",
+          "anchors": [
+            "chapter-2",
+            "chapter-2-directed-interfaces-and-oriented-mealy-omega-transducers",
+            "21-oriented-mealy-machines-and-functorial-stream-pipelines",
+            "22-clock-irreversibility-vs-stateless-lax-recovery"
+          ],
+          "evidenceIds": [
+            "VOL3-CH2-MEALY-STREAM-FUNCTORIALITY",
+            "VOL3-CH2-WALKING-END-AND-CAS-PARITY"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-3",
+          "kind": "chapter",
+          "path": "chapters/03-polynomial-controllers-moore-memories-and-loop-tape.md",
+          "title": "Chapter 3. Polynomial Controllers, Moore Memories, and Loop-Tape Geometry",
+          "topAnchor": "chapter-3",
+          "anchors": [
+            "chapter-3",
+            "chapter-3-polynomial-controllers-moore-memories-and-loop-tape-geometry",
+            "31-well-founded-polynomial-controllers-and-moore-coupling",
+            "32-bilateral-zipper-tapes-locality-frame-laws-and-winding"
+          ],
+          "evidenceIds": [
+            "VOL3-CH3-POLYCTRL-MOORE-COUPLING",
+            "VOL3-CH3-ZIPPER-TAPE-AND-WINDING"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-4",
+          "kind": "chapter",
+          "path": "chapters/04-temporal-presheaves-guarded-execution-and-finite-return-trace.md",
+          "title": "Chapter 4. Temporal Presheaves, Guarded Execution, and Finite-Return Trace",
+          "topAnchor": "chapter-4",
+          "anchors": [
+            "chapter-4",
+            "chapter-4-temporal-presheaves-guarded-execution-and-finite-return-trace",
+            "41-guarded-stage-families-and-contractive-fixed-points",
+            "42-fuel-monotonicity-untruncated-output-uniqueness-and-traced-feedback"
+          ],
+          "evidenceIds": [
+            "VOL3-CH4-GUARDED-LATER-FIXPOINT",
+            "VOL3-CH4-FINITE-RETURN-TRACE"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-5",
+          "kind": "chapter",
+          "path": "chapters/05-coherent-search-problems-and-homotopical-obstructions.md",
+          "title": "Chapter 5. Coherent Search Problems and $S^1$, $C_4 \\to C_2$, & $K(\\mathbb{Z}, 2)$ Obstructions",
+          "topAnchor": "chapter-5",
+          "anchors": [
+            "chapter-5",
+            "chapter-5-coherent-search-problems-and-s1-c4-to-c2-kmathbbz-2-obstructions",
+            "51-space-branching-question-trees-and-modulus-continuity",
+            "52-coherent-search-obstructions-on-s1-c4-to-c2-and-kmathbbz-2"
+          ],
+          "evidenceIds": [
+            "VOL3-CH5-WTYPE-MODULUS-CONTINUITY",
+            "VOL3-CH5-CIRCLE-C4-KZ2-OBSTRUCTIONS"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-6",
+          "kind": "chapter",
+          "path": "chapters/06-machines-as-data-universal-evaluators-and-cech-descent.md",
+          "title": "Chapter 6. Machines as Data, Universal Evaluators, and Čech Coding Descent",
+          "topAnchor": "chapter-6",
+          "anchors": [
+            "chapter-6",
+            "chapter-6-machines-as-data-universal-evaluators-and-ech-coding-descent",
+            "61-constructive-anti-diagonal-pairing-mathbbn-times-mathbbn-simeq-mathbbn",
+            "62-program-and-data-trees-self-interpretation-and-ech-descent"
+          ],
+          "evidenceIds": [
+            "VOL3-CH6-CANTOR-PAIRING-EQUIV",
+            "VOL3-CH6-UNIVERSAL-EVALUATOR-AND-DESCENT"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-7",
+          "kind": "chapter",
+          "path": "chapters/07-higher-smn-staging-wtype-trees-and-kleene-normal-form.md",
+          "title": "Chapter 7. Higher  – –  Staging,  -Type Search Trees, and Normal Forms",
+          "topAnchor": "chapter-7",
+          "anchors": [
+            "chapter-7",
+            "chapter-7-higher-staging--type-search-trees-and-normal-forms",
+            "71-parametric-s11-specialization-and-closed-self-code",
+            "72-kleenes-t1-normal-form-search-and-unbounded-time-profiles"
+          ],
+          "evidenceIds": [
+            "VOL3-CH7-SMN-AND-SELF-CODE",
+            "VOL3-CH7-KLEENE-NORMAL-FORM-AND-PROFILE"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-8",
+          "kind": "chapter",
+          "path": "chapters/08-observation-shape-diagonals-halting-rice-and-totality.md",
+          "title": "Chapter 8. Observation-Shape Diagonals: $\\Sigma^0_1$ Point Halting, Rice's Theorem, and $\\Pi^0_2$ Totality",
+          "topAnchor": "chapter-8",
+          "anchors": [
+            "chapter-8",
+            "chapter-8-observation-shape-diagonals-sigma01-point-halting-rices-theorem-and-pi02-totality",
+            "81-shape-l-mathbf1-intuitionistic-halting-undecidability-and-rices-theorem",
+            "82-shape-l-mathbbn-pi02-countable-totality-and-co-halting-separation"
+          ],
+          "evidenceIds": [
+            "VOL3-CH8-HALTING-AND-RICE",
+            "VOL3-CH8-TOTALITY-AND-COHALTING"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-9",
+          "kind": "chapter",
+          "path": "chapters/09-kleene-second-recursion-and-semantic-homotopy-equalizer.md",
+          "title": "Chapter 9. Kleene's Second Recursion Theorem, Quines, and the Semantic Homotopy Equalizer",
+          "topAnchor": "chapter-9",
+          "anchors": [
+            "chapter-9",
+            "chapter-9-kleenes-second-recursion-theorem-quines-and-the-semantic-homotopy-equalizer",
+            "91-intensional-anti-fixpoint-vs-kleene-self-specialization",
+            "92-the-univalent-semantic-homotopy-equalizer"
+          ],
+          "evidenceIds": [
+            "VOL3-CH9-KLEENE-SRT-AND-QUINE",
+            "VOL3-CH9-SEMANTIC-EQUALIZER-UA"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-10",
+          "kind": "chapter",
+          "path": "chapters/10-higher-typed-pcas-bracket-abstraction-and-blum-swan.md",
+          "title": "Chapter 10. Higher Typed PCAs, Combinatory Completeness, and Binary $\\mathcal{K}_1$ Conjugacy",
+          "topAnchor": "chapter-10",
+          "anchors": [
+            "chapter-10",
+            "chapter-10-higher-typed-pcas-combinatory-completeness-and-binary-mathcalk1-conjugacy",
+            "101-untruncated-homotopy-pcas-and-non-set-carriers",
+            "102-bracket-abstraction-inner-port-opacity-and-blumswan-realizers"
+          ],
+          "evidenceIds": [
+            "VOL3-CH10-UNTRUNCATED-HIGHER-PCA",
+            "VOL3-CH10-BRACKET-OPACITY-AND-BLUM-SWAN"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-11",
+          "kind": "chapter",
+          "path": "chapters/11-higher-typed-assemblies-and-nat-uniform-witness-truncation.md",
+          "title": "Chapter 11. Higher Typed Assemblies, Diagram Realizability, and  -Uniform Witness Truncation",
+          "topAnchor": "chapter-11",
+          "anchors": [
+            "chapter-11",
+            "chapter-11-higher-typed-assemblies-diagram-realizability-and--uniform-witness-truncation",
+            "111-higher-assemblies-tracked-morphisms-and-modest-spaces",
+            "112--uniform-witness-truncation-and-diagramloop-obstructions"
+          ],
+          "evidenceIds": [
+            "VOL3-CH11-HIGHER-ASSEMBLIES-AND-MODESTY",
+            "VOL3-CH11-TRUNC-REFLECTION-AND-OBSTRUCTIONS"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-12",
+          "kind": "chapter",
+          "path": "chapters/12-cockett-hofstra-turing-categories-and-directed-assemblies.md",
+          "title": "Chapter 12. Cockett–Hofstra Turing Categories and Directed Functorial Assemblies",
+          "topAnchor": "chapter-12",
+          "anchors": [
+            "chapter-12",
+            "chapter-12-cocketthofstra-turing-categories-and-directed-functorial-assemblies",
+            "121-canonical-turing-factorization-of",
+            "122-split-retract-modest-assemblies-and-iteration"
+          ],
+          "evidenceIds": [
+            "VOL3-CH12-TURING-FACTORIZATION",
+            "VOL3-CH12-KAROUBI-AND-DIRECTED-ASSEMBLIES"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-13",
+          "kind": "chapter",
+          "path": "chapters/13-realizability-tripos-pers-and-hyland-effective-topos.md",
+          "title": "Chapter 13. The Realizability Tripos, Partial Equivalence Relations, and Hyland's Effective Topos",
+          "topAnchor": "chapter-13",
+          "anchors": [
+            "chapter-13",
+            "chapter-13-the-realizability-tripos-partial-equivalence-relations-and-hylands-effective-topos",
+            "131-the-realizability-heyting-prealgebra-and-adjoint-quantifiers",
+            "132-via-and-refutation-of-internal-excluded-middle"
+          ],
+          "evidenceIds": [
+            "VOL3-CH13-REALIZABILITY-TRIPOS",
+            "VOL3-CH13-EFF-OBJECTS-AND-NOT-LEM"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-14",
+          "kind": "chapter",
+          "path": "chapters/14-internal-dominances-double-negation-and-synthetic-post.md",
+          "title": "Chapter 14. Internal Dominances, Double-Negation Modalities, and Synthetic Post's Theorem",
+          "topAnchor": "chapter-14",
+          "anchors": [
+            "chapter-14",
+            "chapter-14-internal-dominances-double-negation-modalities-and-synthetic-posts-theorem",
+            "141-tracked-double-negation-modality-jnegneg",
+            "142-synthetic-posts-theorem-and-pi02-c2-dominance-structure"
+          ],
+          "evidenceIds": [
+            "VOL3-CH14-DOUBLE-NEGATION-MODALITY",
+            "VOL3-CH14-SYNTHETIC-POST-AND-PI02"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-15",
+          "kind": "chapter",
+          "path": "chapters/15-boolean-univalence-obstruction-and-quotient-xor-resolution.md",
+          "title": "Chapter 15. The Native Boolean Univalence Obstruction and Quotient   Resolution",
+          "topAnchor": "chapter-15",
+          "anchors": [
+            "chapter-15",
+            "chapter-15-the-native-boolean-univalence-obstruction-and-quotient-resolution",
+            "151-ambient-boolean-univalence-and-the-native-basepoint-obstruction",
+            "152-quotient-c2-tracked-resolution-and-no-lex-collapse"
+          ],
+          "evidenceIds": [
+            "VOL3-CH15-NATIVE-BOOLEAN-OBSTRUCTION",
+            "VOL3-CH15-TRACKED-XOR-AND-NO-LEX"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-16",
+          "kind": "chapter",
+          "path": "chapters/16-atlas-tracking-internal-church-thesis-and-loop-extraction.md",
+          "title": "Chapter 16. Atlas Tracking, Internal Church's Thesis, and Certified Loop Extraction",
+          "topAnchor": "chapter-16",
+          "anchors": [
+            "chapter-16",
+            "chapter-16-atlas-tracking-internal-churchs-thesis-and-certified-loop-extraction",
+            "161-partitioned-atlases-and-internal-churchs-thesis-on",
+            "162-refutation-of-extensional-index-selectors-and-loop-parity-extraction"
+          ],
+          "evidenceIds": [
+            "VOL3-CH16-INTERNAL-CHURCH-THESIS",
+            "VOL3-CH16-NO-EXTENSIONAL-SELECTOR"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-17",
+          "kind": "chapter",
+          "path": "chapters/17-iterated-deloopings-and-full-witness-classifier-obstruction.md",
+          "title": "Chapter 17. Iterated   Deloopings and the Full-Witness Classifier Obstruction",
+          "topAnchor": "chapter-17",
+          "anchors": [
+            "chapter-17",
+            "chapter-17-iterated-deloopings-and-the-full-witness-classifier-obstruction",
+            "171-iterated-deloopings-and-discrete-vs-probes",
+            "172-localized-and-unconditional-full-witness-classifier-obstructions"
+          ],
+          "evidenceIds": [
+            "VOL3-CH17-KC2-TOWER-AND-PROBES",
+            "VOL3-CH17-NO-CLASSIFIER-THEOREMS"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "chapter-18",
+          "kind": "chapter",
+          "path": "chapters/18-effective-cauchy-reals-specker-divergence-and-tracked-homology.md",
+          "title": "Chapter 18. Effective Cauchy Reals, Rice–Specker Zero-Test Undecidability, and Tracked Homology",
+          "topAnchor": "chapter-18",
+          "anchors": [
+            "chapter-18",
+            "chapter-18-effective-cauchy-reals-ricespecker-zero-test-undecidability-and-tracked-homology",
+            "181-regular-dyadic-halting-jump-reals-and-undecidability-of-real-zero-testing",
+            "182-cross-volume-certified-smith-normal-form-and-torsion-homology"
+          ],
+          "evidenceIds": [
+            "VOL3-CH18-EFFECTIVE-CAUCHY-ZERO-OBSTRUCTION",
+            "VOL3-CH18-TRACKED-HOMOLOGY-BRIDGE"
+          ],
+          "literateBlockCount": 1
+        },
+        {
+          "id": "appendix-evidence",
+          "kind": "appendix",
+          "path": "appendices/a-evidence.md",
+          "title": "Appendix A. Volume III   Evidence Register",
+          "topAnchor": "appendix-evidence",
+          "anchors": [
+            "appendix-evidence",
+            "appendix-a-volume-iii-evidence-register"
+          ],
+          "evidenceIds": [],
+          "literateBlockCount": 0
+        },
+        {
+          "id": "appendix-concordance",
+          "kind": "appendix",
+          "path": "appendices/b-constructive-boundaries-and-concordance.md",
+          "title": "Appendix B. Three-Level Architecture, Constructive Boundaries, and Source Concordance",
+          "topAnchor": "appendix-concordance",
+          "anchors": [
+            "appendix-concordance",
+            "appendix-b-three-level-architecture-constructive-boundaries-and-source-concordance"
+          ],
+          "evidenceIds": [],
+          "literateBlockCount": 0
+        },
+        {
+          "id": "bibliography",
+          "kind": "backmatter",
+          "path": "references/bibliography.md",
+          "title": "Bibliography",
+          "topAnchor": "bibliography",
+          "anchors": [
+            "bibliography",
+            "ref-bauer-2015",
+            "ref-cockett-hofstra-2008",
+            "ref-escardo-xu-2015",
+            "ref-hott-book",
+            "ref-hyland-1982",
+            "ref-kleene-1952",
+            "ref-kraus-escardo-coquand-altenkirch-2017",
+            "ref-maruyama-2026-tripos",
+            "ref-rosolini-1986",
+            "ref-sheridan-hct",
+            "ref-effective-topos",
+            "ref-swan-uemura-2019",
+            "ref-van-oosten-2008"
+          ],
+          "evidenceIds": [],
+          "literateBlockCount": 0
+        },
+        {
+          "id": "book-credits",
+          "kind": "backmatter",
+          "path": "CREDITS.md",
+          "title": "Scholarly Provenance And Attribution",
+          "topAnchor": "book-credits",
+          "anchors": [
+            "book-credits",
+            "scholarly-provenance-and-attribution"
+          ],
+          "evidenceIds": [],
+          "literateBlockCount": 0
+        },
+        {
+          "id": "book-license",
+          "kind": "backmatter",
+          "path": "LICENSE.md",
+          "title": "License For Volume III",
+          "topAnchor": "book-license",
+          "anchors": [
+            "book-license",
+            "license-for-volume-iii"
           ],
           "evidenceIds": [],
           "literateBlockCount": 0
@@ -8553,6 +9032,515 @@
           "kind": "en",
           "module": "AlgebraicGeometry.ConstructiveZetaSpine",
           "symbol": "AlgebraicGeometry.sernau_bridge_toy_model_inhabited"
+        }
+      ]
+    }
+  ],
+  "hctCatalogStats": {
+    "totalItems": 18,
+    "provedZeroAxiomItems": 18,
+    "plannedItems": 0
+  },
+  "hctItems": [
+    {
+      "id": "HCT-01-ROSOLINI-DOMINANCE",
+      "hctRef": "1.2",
+      "effRef": "EffectiveTopos.Dominance.Rosolini",
+      "title": "Rosolini Semidecidable Dominance, Delay Partiality Monad, & Kleisli Lifting",
+      "classicalMechanism": "Partial recursive functions modeled set-theoretically via undefinedness symbols and classical existence of halting steps",
+      "syntheticEndashMechanism": "Constructive Σ₁⁰ Rosolini propositions P : Nat -> Bool with PropTrunc halting support, uniqueness of minimal halting stage, and L(A) := Σ P : SemidecProp, (Halts P -> A) Kleisli monad laws",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-7"
+      ],
+      "vol3Section": "chapter-1",
+      "endashOwners": [
+        {
+          "module": "Computability.Dominance",
+          "symbol": "Computability.canonicalHit_equiv_halts"
+        },
+        {
+          "module": "Computability.Dominance",
+          "symbol": "Computability.Part.bind"
+        }
+      ]
+    },
+    {
+      "id": "HCT-02-MEALY-TRANSDUCERS",
+      "hctRef": "2.1",
+      "title": "Directed Mealy Transducers, WalkingEnd Stream Execution, & Sequential Composition",
+      "classicalMechanism": "Indexed transition tables over finite alphabets composed by ad hoc state-product formulas",
+      "syntheticEndashMechanism": "State-indexed causal transducers composed associatively with identity units and certified step traces via WalkingEnd action and cas_trace",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-5",
+        "chapter-10"
+      ],
+      "vol3Section": "chapter-2",
+      "endashOwners": [
+        {
+          "module": "Computability.MealyTransducers",
+          "symbol": "Computability.seqComp_assoc_out"
+        },
+        {
+          "module": "Computability.MealyTransducers",
+          "symbol": "Computability.mealy_clock_irreversible"
+        },
+        {
+          "module": "Computability.MealyTransducers",
+          "symbol": "Computability.parityStream_cert"
+        }
+      ]
+    },
+    {
+      "id": "HCT-03-READ-CONTROL-TAPE",
+      "hctRef": "3.2",
+      "title": "Read-Controlled Bilateral Tape Windows, Head Locality, & Step Determinism",
+      "classicalMechanism": "Unbounded ℤ-indexed tape arrays with point-by-point frame lemmas",
+      "syntheticEndashMechanism": "Zipper-presented bilateral tape (leftRev, headSym, right) with judgmental O(1) shift roundtrips and local window invariance outside the active radius",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-5"
+      ],
+      "vol3Section": "chapter-3",
+      "endashOwners": [
+        {
+          "module": "Computability.ReadControlTape",
+          "symbol": "Computability.coupleCtrlMem"
+        },
+        {
+          "module": "Computability.ReadControlTape",
+          "symbol": "Computability.moveLeft_moveRight_cons"
+        },
+        {
+          "module": "Computability.ReadControlTape",
+          "symbol": "Computability.unaryIncTape_cert"
+        }
+      ]
+    },
+    {
+      "id": "HCT-04-FINITE-RETURN-TRACE",
+      "hctRef": "4.2",
+      "title": "Traced Feedback, First-Return Subroutines, & Fuel Monotonicity",
+      "classicalMechanism": "Informal flowchart subroutine splicing and step-index arithmetic",
+      "syntheticEndashMechanism": "Fuel-monotone first-return iteration proving deterministic uniqueness of halting value and compositional sequential/feedback pasting of halting traces",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-5",
+        "chapter-7"
+      ],
+      "vol3Section": "chapter-4",
+      "endashOwners": [
+        {
+          "module": "Computability.FiniteReturnTrace",
+          "symbol": "Computability.stepUntilReturn_unique"
+        },
+        {
+          "module": "Computability.FiniteReturnTrace",
+          "symbol": "Computability.perpetualLoop_never_returns"
+        },
+        {
+          "module": "Computability.FiniteReturnTrace",
+          "symbol": "Computability.feedbackLoop_cert"
+        }
+      ]
+    },
+    {
+      "id": "HCT-05-COHERENT-WTYPE-SEARCH",
+      "hctRef": "5.3",
+      "title": "Space-Branching WType Question Trees, Markov Escape, & Modulus Continuity",
+      "classicalMechanism": "Brouwerian dialogue trees encoded via Kleene associates on Baire space",
+      "syntheticEndashMechanism": "Native v2.1.0 WType dialogue trees over ∞-groupoid query families computing exact modulus-of-continuity bounds and bounded decidable search",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-5",
+        "chapter-7"
+      ],
+      "vol3Section": "chapter-5",
+      "endashOwners": [
+        {
+          "module": "Computability.CoherentSearch",
+          "symbol": "Computability.evalSearchTree_agree_on_queried"
+        },
+        {
+          "module": "Computability.CoherentSearch",
+          "symbol": "Computability.circle_coherent_section_obstruction"
+        },
+        {
+          "module": "Computability.CoherentSearch",
+          "symbol": "Computability.c4_c2_hom_section_obstruction"
+        },
+        {
+          "module": "Computability.CoherentSearch",
+          "symbol": "Computability.kz2Space_is_2_truncated"
+        }
+      ]
+    },
+    {
+      "id": "HCT-06-UNIVERSAL-MACHINE",
+      "hctRef": "6.2",
+      "effRef": "EffectiveTopos.Computability.Universal",
+      "title": "Gödel Code Pairing, Self-Delimiting Programs, & Step-Indexed Universal Evaluator",
+      "classicalMechanism": "Arithmetized Turing table numbering with external Church-Turing appeal",
+      "syntheticEndashMechanism": "Constructive Cantor bijection Nat × Nat ≃ Nat, WType program-and-data trees CodeVal, and fuel-monotone universal interpreter evalUniv certified by cas_trace",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-5"
+      ],
+      "vol3Section": "chapter-6",
+      "endashOwners": [
+        {
+          "module": "Computability.UniversalMachine",
+          "symbol": "Computability.cantorPairEquiv"
+        },
+        {
+          "module": "Computability.UniversalMachine",
+          "symbol": "Computability.evalUniv_unique"
+        },
+        {
+          "module": "Computability.UniversalMachine",
+          "symbol": "Computability.universalPlusTwo_cert"
+        }
+      ]
+    },
+    {
+      "id": "HCT-07-HIGHER-SMN-NORMAL-FORM",
+      "hctRef": "7.3",
+      "effRef": "EffectiveTopos.Computability.Smn",
+      "title": "Kleene Normal Form U(μt. T(e, x, t)) & Parametric Higher s-m-n Currying",
+      "classicalMechanism": "Syntactic code-patching table substitution for fixed finite tuples",
+      "syntheticEndashMechanism": "Explicit primitive-recursive T-predicate kleeneT, result extractor kleeneU, closed internal codeS11 by rfl, and diagram time profiles without uniform fuel bounds",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-5",
+        "chapter-7"
+      ],
+      "vol3Section": "chapter-7",
+      "endashOwners": [
+        {
+          "module": "Computability.HigherSmnNormalForm",
+          "symbol": "Computability.evalUniv_codeS11"
+        },
+        {
+          "module": "Computability.HigherSmnNormalForm",
+          "symbol": "Computability.kleeneT_complete"
+        },
+        {
+          "module": "Computability.HigherSmnNormalForm",
+          "symbol": "Computability.diagram_no_uniform_fuel_bound"
+        }
+      ]
+    },
+    {
+      "id": "HCT-08-HIGHER-HALTING-RICE",
+      "hctRef": "8.2",
+      "effRef": "EffectiveTopos.Computability.Halting",
+      "title": "Diagonal Undecidability of Halting, Rice's Theorem, & Semidecidable Separation",
+      "classicalMechanism": "Proof by contradiction from excluded middle on halting oracles",
+      "syntheticEndashMechanism": "Direct intuitionistic Lawvere-diagonal refutation (TotalHaltingDeciderCode -> Empty), Markov-free Rice's theorem via s11, and Pi02 countable totality / co-halting separation",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-7"
+      ],
+      "vol3Section": "chapter-8",
+      "endashOwners": [
+        {
+          "module": "Computability.HigherHalting",
+          "symbol": "Computability.computable_halting_decider_obstruction"
+        },
+        {
+          "module": "Computability.HigherHalting",
+          "symbol": "Computability.rice_semantic_decider_obstruction"
+        },
+        {
+          "module": "Computability.HigherHalting",
+          "symbol": "Computability.totality_not_computably_enumerable"
+        }
+      ]
+    },
+    {
+      "id": "HCT-09-SECOND-RECURSION-THEOREM",
+      "hctRef": "9.2",
+      "effRef": "EffectiveTopos.Computability.RecursionTheorem",
+      "title": "Kleene's Second Recursion Theorem, Quines, & Higher Loop-Space Fixed Points",
+      "classicalMechanism": "Diagonalization d(u) = s11(u, u) producing an index e* with φ_{e*} ≃ φ_{f(e*)}",
+      "syntheticEndashMechanism": "Intensional WType anti-fixpoint (NC-29a) vs. constructive self-application kleeneFixedPoint inhabiting the univalent SemanticHaltsEqualizer with live quine_outputs_self and cas_trace",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-7",
+        "chapter-26"
+      ],
+      "vol3Section": "chapter-9",
+      "endashOwners": [
+        {
+          "module": "Computability.SecondRecursion",
+          "symbol": "Computability.syntactic_const_no_fixpoint"
+        },
+        {
+          "module": "Computability.SecondRecursion",
+          "symbol": "Computability.kleene_semantic_equalizer_witness"
+        },
+        {
+          "module": "Computability.SecondRecursion",
+          "symbol": "Computability.quine_outputs_self"
+        }
+      ]
+    },
+    {
+      "id": "HCT-10-HIGHER-PCA",
+      "hctRef": "10.3",
+      "effRef": "EffectiveTopos.PCA.Basic",
+      "title": "Combinatory Completeness (S, K), Higher Homotopy PCAs, & Groupoid Transport",
+      "classicalMechanism": "1-truncated partial applicative sets with combinators k and s",
+      "syntheticEndashMechanism": "Untruncated ∞-groupoid HigherPCA structure with Part A application, non-0-truncated FreeCombCarrier Circle, bracket abstraction abstractVar, cas_pca / cas_realizer certificates, and inner-port opacity refutation",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-7",
+        "chapter-10"
+      ],
+      "vol3Section": "chapter-10",
+      "endashOwners": [
+        {
+          "module": "Computability.HigherPCA",
+          "symbol": "Computability.higherPCA_i_law"
+        },
+        {
+          "module": "Computability.HigherPCA",
+          "symbol": "Computability.circleFreeComb_not_isSet"
+        },
+        {
+          "module": "Computability.HigherPCA",
+          "symbol": "Computability.opaque_port_not_unbounded_pca"
+        },
+        {
+          "module": "Computability.HigherPCA",
+          "symbol": "Computability.blumSwanStage_realizer_cert"
+        }
+      ]
+    },
+    {
+      "id": "HCT-11-HIGHER-ASSEMBLIES",
+      "hctRef": "11.2",
+      "effRef": "EffectiveTopos.Assemblies.Basic",
+      "title": "Category of Higher Assemblies Asm(A), Modest Spaces, & Finite Limits / Exponentials",
+      "classicalMechanism": "Sets equipped with inhabited multi-valued realizer relations ⊩ ⊆ |A| × X",
+      "syntheticEndashMechanism": "Univalent ∞-groupoid carriers X with untruncated witness fibers, PropTrunc inhabitation, Nat-uniform Trunc d reflection, modesty, and Circle/parity obstructions",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-7",
+        "chapter-10"
+      ],
+      "vol3Section": "chapter-11",
+      "endashOwners": [
+        {
+          "module": "Realizability.HigherAssemblies",
+          "symbol": "Realizability.asmComp"
+        },
+        {
+          "module": "Realizability.HigherAssemblies",
+          "symbol": "Realizability.truncWitnessAssembly"
+        },
+        {
+          "module": "Realizability.HigherAssemblies",
+          "symbol": "Realizability.circle_witness_not_set_factorable"
+        }
+      ]
+    },
+    {
+      "id": "HCT-12-DIRECTED-TURING-CATS",
+      "hctRef": "11.4",
+      "title": "Cockett–Hofstra Directed Turing Categories, Turing Objects, & Gray Computability",
+      "classicalMechanism": "Restriction categories equipped with a universal application morphism τ_X,Y",
+      "syntheticEndashMechanism": "Canonical Turing factorization codeVal_turing_factorization via s11, Karoubi split-retract modest assemblies, and directed WalkingEnd assembly iteration",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-10"
+      ],
+      "vol3Section": "chapter-12",
+      "endashOwners": [
+        {
+          "module": "Realizability.DirectedTuringCats",
+          "symbol": "Realizability.codeVal_turing_factorization"
+        },
+        {
+          "module": "Realizability.DirectedTuringCats",
+          "symbol": "Realizability.retractAssembly_isModest"
+        },
+        {
+          "module": "Realizability.DirectedTuringCats",
+          "symbol": "Realizability.runDirectedClockAssembly"
+        }
+      ]
+    },
+    {
+      "id": "HCT-13-EFFECTIVE-TOPOS-TRIPOS",
+      "hctRef": "12.3",
+      "effRef": "EffectiveTopos.Realizability.Eff",
+      "title": "Realizability Tripos, Hyland's Effective Topos Eff, & SetQuot Partial Equivalence Relations",
+      "classicalMechanism": "Tripos-to-topos quotient of non-standard predicates modulo tracked bi-implication",
+      "syntheticEndashMechanism": "Realizability Heyting prealgebra RealizPred X, SetQuot-constructed EffObject quotients, and constructive refutation of uniform internal Excluded Middle (NC-29b)",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-7",
+        "chapter-20"
+      ],
+      "vol3Section": "chapter-13",
+      "endashOwners": [
+        {
+          "module": "Realizability.EffectiveTopos",
+          "symbol": "Realizability.realizEntails_trans"
+        },
+        {
+          "module": "Realizability.EffectiveTopos",
+          "symbol": "Realizability.effQuotCarrier_isSet"
+        },
+        {
+          "module": "Realizability.EffectiveTopos",
+          "symbol": "Realizability.eff_internal_lem_refuted"
+        }
+      ]
+    },
+    {
+      "id": "HCT-14-INTERNAL-DOMINANCES",
+      "hctRef": "13.2",
+      "effRef": "EffectiveTopos.Dominance.Internal",
+      "title": "Lawvere–Tierney Modalities, ¬¬-Separated Assemblies, & Synthetic Markov/Post Laws",
+      "classicalMechanism": "Subobject-classifier topologies j : Ω -> Ω separating Eff from ¬¬-sheaves",
+      "syntheticEndashMechanism": "Tracked double-negation modality realizNotNot, synthetic Post's theorem via extractCanonicalHit, countable Pi02 schedules, and C2 witness symmetries",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-7",
+        "chapter-20"
+      ],
+      "vol3Section": "chapter-14",
+      "endashOwners": [
+        {
+          "module": "Realizability.InternalDominances",
+          "symbol": "Realizability.realiz_dn_unit"
+        },
+        {
+          "module": "Realizability.InternalDominances",
+          "symbol": "Realizability.realiz_triple_neg"
+        },
+        {
+          "module": "Realizability.InternalDominances",
+          "symbol": "Realizability.synthetic_post_theorem"
+        }
+      ]
+    },
+    {
+      "id": "HCT-15-BOOLEAN-UNIVALENCE-SEP",
+      "hctRef": "14.2",
+      "title": "Tracked Univalence on Prop2, Failure of Untracked LEM, & Swan–Uemura Separation",
+      "classicalMechanism": "Model-theoretic separation of univalence and realizability in cubical assemblies",
+      "syntheticEndashMechanism": "Native Boolean univalence obstruction on single-realizer 2-fibres (NC-30 i), 6-tick C2-tracked uaXor resolution via codeXorPair, and refutation of lex collapse back to native Asm (NC-30 ii)",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-7",
+        "chapter-26"
+      ],
+      "vol3Section": "chapter-15",
+      "endashOwners": [
+        {
+          "module": "Realizability.BooleanUnivalence",
+          "symbol": "Realizability.native_boolean_univalence_obstruction"
+        },
+        {
+          "module": "Realizability.BooleanUnivalence",
+          "symbol": "Realizability.trackedBoolTransport_correct"
+        },
+        {
+          "module": "Realizability.BooleanUnivalence",
+          "symbol": "Realizability.no_lex_univalent_functor_to_native_asm"
+        }
+      ]
+    },
+    {
+      "id": "HCT-16-CHURCH-THESIS-EXTRACTION",
+      "hctRef": "15.2",
+      "effRef": "EffectiveTopos.Theorems.ChurchThesis",
+      "title": "Internal Church's Thesis in Eff, Choice on ℕ, & Certified Realizer Extraction",
+      "classicalMechanism": "External metatheorem that Eff ⊨ ∀ f : ℕ -> ℕ, ∃ e, ∀ n, {e}(n) = f(n)",
+      "syntheticEndashMechanism": "PropTrunc-valued internal_church_thesis on NatAssembly (0 axioms), cas_realizer stage witness, universe-loop parity extraction, and Markov-free refutation of EffExtensionalSelector (NC-30 iii)",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-5",
+        "chapter-7"
+      ],
+      "vol3Section": "chapter-16",
+      "endashOwners": [
+        {
+          "module": "Realizability.ChurchThesisExtraction",
+          "symbol": "Realizability.internal_church_thesis"
+        },
+        {
+          "module": "Realizability.ChurchThesisExtraction",
+          "symbol": "Realizability.no_extensional_index_selector"
+        },
+        {
+          "module": "Realizability.ChurchThesisExtraction",
+          "symbol": "Realizability.extractBoolLoopBit_uaXor"
+        }
+      ]
+    },
+    {
+      "id": "HCT-17-CLASSIFIER-OBSTRUCTION",
+      "hctRef": "thm:full-no-classifier",
+      "title": "Non-Existence of Unbounded Subterminal / Partial-Map Classifier on 1-Groupoids",
+      "classicalMechanism": "Sheridan Appendix A: nontrivial torsor M_G -> JBG invisible on discrete probes + classical Cantor 2^λ > λ",
+      "syntheticEndashMechanism": "Iterated KC2Space tower, discrete probe loop triviality vs. Circle loop separation, and both localized NoBoolPowersetInjection and unconditional 0-axiom Cantor–Russell classifier obstructions (NC-30 iv)",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-7",
+        "chapter-26",
+        "chapter-27"
+      ],
+      "vol3Section": "chapter-17",
+      "endashOwners": [
+        {
+          "module": "Realizability.ClassifierObstruction",
+          "symbol": "Realizability.kc2Space_isTrunc"
+        },
+        {
+          "module": "Realizability.ClassifierObstruction",
+          "symbol": "Realizability.classifier_obstruction_localized"
+        },
+        {
+          "module": "Realizability.ClassifierObstruction",
+          "symbol": "Realizability.classifier_obstruction_unconditional"
+        },
+        {
+          "module": "Realizability.ClassifierObstruction",
+          "symbol": "Realizability.prop_classifier_obstruction_unconditional"
+        }
+      ],
+      "constructiveBoundaryNote": "Isolates Bauer's (2015) intuitionistic consistency of (Nat -> Bool) ↪ Nat by proving both the explicit NoBoolPowersetInjection form and the unconditional universe-polymorphic Cantor–Russell obstruction with 0 axioms."
+    },
+    {
+      "id": "HCT-18-EFFECTIVE-ANALYSIS-ALGEBRA",
+      "hctRef": "16.3",
+      "effRef": "EffectiveTopos.Analysis.Specker",
+      "title": "Effective Cauchy Reals, Specker Bounded-Monotone Divergence, & Tracked Homology",
+      "classicalMechanism": "Recursive analysis counterexamples to Bolzano-Weierstrass and computable chain homology",
+      "syntheticEndashMechanism": "Regular dyadic halting-jump Cauchy reals with Markov-free Rice/Specker zero-testing obstruction (NC-30 v) paired with cas_snf / cas_homology integer chain-complex bridges",
+      "status": "proved-0-axioms",
+      "vol0Prereqs": [
+        "chapter-7",
+        "chapter-10"
+      ],
+      "vol3Section": "chapter-18",
+      "endashOwners": [
+        {
+          "module": "Realizability.EffectiveAnalysisAlgebra",
+          "symbol": "Realizability.dyadicJump_cauchy_step"
+        },
+        {
+          "module": "Realizability.EffectiveAnalysisAlgebra",
+          "symbol": "Realizability.effective_real_zero_test_obstruction"
+        },
+        {
+          "module": "Realizability.EffectiveAnalysisAlgebra",
+          "symbol": "Realizability.trackedChainBoundary_snf_cert"
         }
       ]
     }

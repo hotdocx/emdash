@@ -1,0 +1,297 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 4
+  Module: `Computability.FiniteReturnTrace`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. Clocked stage families `TempStage := Nat -> Type`, the guarded `Later` (`▷`) shift
+       modality (`@[hct "3.10"]`), and Banach/Nakamatsu contractive guarded fixed points
+       `guardedFix` with judgmental successor unfolding;
+    2. Fuel-indexed first-return execution `stepUntilReturn` (`@[hct "3.11"]`), fuel
+       monotonicity (`stepUntilReturn_mono`), deterministic uniqueness of halting values
+       (`stepUntilReturn_unique`), and lifting into the untruncated Rosolini partiality monad
+       `evalFirstReturnPart : (S -> Sum S B) -> S -> Part B` (`@[hct "3.22"]`);
+    3. `NC-28a` Part 2 (`ex:nontermination` separation): immediate exit vs. perpetual
+       continuation share identical unlabeled stage carriers `Unit` while having strictly
+       separated return sectors (`Halts` inhabited vs. `-> Empty`);
+    4. Joyal–Street–Verity finite-return feedback trace `traceFeedback` (`@[hct "4.2"]`)
+       and LCF-certified subroutine execution (`by cas_trace`).
+-/
+
+import Init.Data.List
+import Computability.ReadControlTape
+
+namespace Computability
+
+-- ============================================================================
+-- 1. Temporal Stage Families, `Later` (`▷`), & Guarded Fixed Points (`@[hct "3.10"]`)
+-- ============================================================================
+
+/-- Stage-indexed temporal presheaf carrier over discrete clock stages `Nat`. -/
+@[hct "3.10" "Temporal Stage Family", vol3 "chapter-4"]
+def TempStage : Type 1 :=
+  Nat -> Type
+
+/-- Guarded shift modality `(▷ F)_0 = Unit`, `(▷ F)_{n+1} = F_n` (`@[hct "3.10"]`). -/
+@[hct "3.10" "Guarded Later Modality", vol3 "chapter-4"]
+def Later (F : Nat -> Type) (n : Nat) : Type :=
+  match n with
+  | 0 => Unit
+  | Nat.succ m => F m
+
+def laterNext (F : Nat -> Type) (x : forall (n : Nat), F n) (n : Nat) : Later F n :=
+  Nat.rec
+    (fun (k : Nat) => Later F k)
+    tt
+    (fun (m : Nat) (_ : Later F m) => x m)
+    n
+
+/-- Constructive guarded fixed-point combinator `(∀ n, ▷ F n -> F n) -> (∀ n, F n)` (`0` axioms). -/
+@[hct "3.10" "Contractive Guarded Fixed Point", vol3 "chapter-4"]
+def guardedFix (F : Nat -> Type) (step : forall (n : Nat), Later F n -> F n) (n : Nat) : F n :=
+  Nat.rec
+    (fun (k : Nat) => F k)
+    (step 0 tt)
+    (fun (m : Nat) (ih : F m) => step (Nat.succ m) ih)
+    n
+
+theorem guardedFix_zero (F : Nat -> Type) (step : forall (n : Nat), Later F n -> F n) :
+    guardedFix F step 0 = step 0 tt :=
+  rfl
+
+theorem guardedFix_succ (F : Nat -> Type) (step : forall (n : Nat), Later F n -> F n) (m : Nat) :
+    guardedFix F step (Nat.succ m) = step (Nat.succ m) (guardedFix F step m) :=
+  rfl
+
+-- ============================================================================
+-- 2. First-Return Iteration, Fuel Monotonicity, & Deterministic Uniqueness
+-- ============================================================================
+
+def stepReturnDispatch {S B : Type} (ih : S -> Option B) (res : Sum S B) : Option B :=
+  match res with
+  | inl sNext => ih sNext
+  | inr out => Option.some out
+
+/-- Iterates a coalgebraic step `step : S -> Sum S B` (`inl s'` continues, `inr b` returns)
+    for up to `fuel` clock ticks (`@[hct "3.11"]`). -/
+@[hct "3.11" "Fuel-Indexed First-Return Evaluator", vol3 "chapter-4"]
+def stepUntilReturn {S B : Type} (step : S -> Sum S B) (fuel : Nat) : S -> Option B :=
+  Nat.rec
+    (fun _ => S -> Option B)
+    (fun (_ : S) => (Option.none : Option B))
+    (fun (_ : Nat) (ih : S -> Option B) (s : S) =>
+      stepReturnDispatch ih (step s))
+    fuel
+
+def optionUnwrapOr {B : Type} (dflt : B) (o : Option B) : B :=
+  match o with
+  | none => dflt
+  | some v => v
+
+theorem optionSome_inj {B : Type} {x y : B} (dflt : B)
+    (h : Option.some x = Option.some y) : x = y :=
+  congrArg (optionUnwrapOr dflt) h
+
+theorem optionNone_ne_some {B : Type} {y : B}
+    (h : (Option.none : Option B) = Option.some y) : Empty :=
+  Bool.false_ne_true (congrArg Option.isSome h)
+
+theorem stepUntilReturn_branch_mono {S B : Type}
+    (step : S -> Sum S B)
+    (m : Nat)
+    (ih : forall (s : S) (b : B),
+      stepUntilReturn step m s = Option.some b ->
+      stepUntilReturn step (Nat.succ m) s = Option.some b)
+    (u : Sum S B)
+    (b : B) :
+    stepReturnDispatch (stepUntilReturn step m) u = Option.some b ->
+    stepReturnDispatch (stepUntilReturn step (Nat.succ m)) u = Option.some b := by
+  cases u with
+  | inl sNext =>
+    intro hCont
+    exact ih sNext b hCont
+  | inr out =>
+    intro hDone
+    exact hDone
+
+theorem stepUntilReturn_succ_mono {S B : Type}
+    (step : S -> Sum S B)
+    (k : Nat) :
+    forall (s : S) (b : B),
+      stepUntilReturn step k s = Option.some b ->
+      stepUntilReturn step (Nat.succ k) s = Option.some b :=
+  Nat.rec
+    (fun (n : Nat) =>
+      forall (s : S) (b : B),
+        stepUntilReturn step n s = Option.some b ->
+        stepUntilReturn step (Nat.succ n) s = Option.some b)
+    (fun (_s : S) (b : B) (h0 : (Option.none : Option B) = Option.some b) =>
+      Empty.rec (fun _ => stepUntilReturn step 1 _s = Option.some b) (optionNone_ne_some h0))
+    (fun (m : Nat)
+         (ih : forall (s : S) (b : B),
+           stepUntilReturn step m s = Option.some b ->
+           stepUntilReturn step (Nat.succ m) s = Option.some b)
+         (s : S) (b : B) =>
+      stepUntilReturn_branch_mono step m ih (step s) b)
+    k
+
+/-- **Fuel Monotonicity (`@[hct "4.2"]`)**: once `stepUntilReturn` halts with `some b` at budget `k`,
+    every larger budget `Nat.add k d` returns the exact same `some b`! -/
+@[hct "4.2" "Fuel Monotonicity of First-Return", vol3 "chapter-4"]
+theorem stepUntilReturn_mono {S B : Type}
+    (step : S -> Sum S B)
+    (k d : Nat)
+    (s : S)
+    (b : B)
+    (h : stepUntilReturn step k s = Option.some b) :
+    stepUntilReturn step (Nat.add k d) s = Option.some b :=
+  Nat.rec
+    (fun (j : Nat) => stepUntilReturn step (Nat.add k j) s = Option.some b)
+    (calc
+      stepUntilReturn step (Nat.add k 0) s
+        = stepUntilReturn step k s :=
+          congrArg (fun (n : Nat) => stepUntilReturn step n s) (Nat.add_zero k)
+      _ = Option.some b := h)
+    (fun (j : Nat) (ih : stepUntilReturn step (Nat.add k j) s = Option.some b) =>
+      calc
+        stepUntilReturn step (Nat.add k (Nat.succ j)) s
+          = stepUntilReturn step (Nat.succ (Nat.add k j)) s :=
+            congrArg (fun (n : Nat) => stepUntilReturn step n s) (Nat.add_succ k j)
+        _ = Option.some b := stepUntilReturn_succ_mono step (Nat.add k j) s b ih)
+    d
+
+/-- **Deterministic Uniqueness of Halting Value (`@[hct "4.2"]`, `0` axioms)**:
+    any two halting budgets `k1, k2` from the same initial state `s` return equal values `b1 = b2`
+    even when `B : Type` is an arbitrary untruncated `∞`-groupoid! -/
+@[hct "4.2" "Deterministic Uniqueness of First-Return Value", vol3 "chapter-4"]
+theorem stepUntilReturn_unique {S B : Type}
+    (step : S -> Sum S B)
+    (k1 k2 : Nat)
+    (s : S)
+    (b1 b2 : B)
+    (h1 : stepUntilReturn step k1 s = Option.some b1)
+    (h2 : stepUntilReturn step k2 s = Option.some b2) :
+    b1 = b2 :=
+  optionSome_inj
+    b1
+    (calc
+      Option.some b1
+        = stepUntilReturn step (Nat.add k1 k2) s :=
+          Eq.symm (stepUntilReturn_mono step k1 k2 s b1 h1)
+      _ = stepUntilReturn step (Nat.add k2 k1) s :=
+          congrArg (fun (n : Nat) => stepUntilReturn step n s) (Nat.add_comm k1 k2)
+      _ = Option.some b2 := stepUntilReturn_mono step k2 k1 s b2 h2)
+
+/-- Lifts any deterministic coalgebra `step : S -> Sum S B` into the Rosolini partiality monad
+    `Part B` over an arbitrary untruncated `∞`-groupoid `B` via `extractCanonicalHit` (`@[hct "3.22"]`)! -/
+@[hct "3.22" "Rosolini Lifting of First-Return Machines", vol3 "chapter-4"]
+def returnSchedule {S B : Type} (step : S -> Sum S B) (s : S) (k : Nat) : Bool :=
+  Option.isSome (stepUntilReturn step k s)
+
+def extractOptionOfIsSome {B : Type} (o : Option B) : Option.isSome o = true -> B := by
+  cases o with
+  | none =>
+    exact (fun (hF : false = true) => Empty.rec (fun _ => B) (Bool.false_ne_true hF))
+  | some v =>
+    exact (fun (_ : true = true) => v)
+
+def evalFirstReturnPart {S B : Type} (step : S -> Sum S B) (s : S) : Part B :=
+  (returnSchedule step s,
+   fun (h : Halts (returnSchedule step s)) =>
+     let c := extractCanonicalHit (returnSchedule step s) h
+     extractOptionOfIsSome (stepUntilReturn step c.fst s) c.snd.fst)
+
+-- ============================================================================
+-- 3. `NC-28a` Part 2 (`ex:nontermination`): Immediate Exit vs. Perpetual Loop
+-- ============================================================================
+
+def immediateExit : Unit -> Sum Unit Unit :=
+  fun (_ : Unit) => ((inr tt) : Sum Unit Unit)
+
+def perpetualLoop : Unit -> Sum Unit Unit :=
+  fun (_ : Unit) => ((inl tt) : Sum Unit Unit)
+
+/-- Unlabeled stage carriers of both `immediateExit` and `perpetualLoop` are identically `Unit`. -/
+def unlabeledCarrierTower (_ : Nat) : Type :=
+  Unit
+
+theorem immediateExit_halts_one :
+    stepUntilReturn immediateExit 1 tt = Option.some tt :=
+  rfl
+
+theorem perpetualLoop_all_none (k : Nat) :
+    stepUntilReturn perpetualLoop k tt = (Option.none : Option Unit) :=
+  Nat.rec
+    (fun (n : Nat) => stepUntilReturn perpetualLoop n tt = (Option.none : Option Unit))
+    rfl
+    (fun (m : Nat) (ih : stepUntilReturn perpetualLoop m tt = (Option.none : Option Unit)) => ih)
+    k
+
+/-- **`NC-28a` (Part 2 — Perpetual Continuation Has Empty Completed Sector)**:
+    Although `immediateExit` and `perpetualLoop` have identical stage carrier towers `Unit`,
+    `immediateExit` halts in 1 step while `perpetualLoop` can NEVER inhabit a return stage (`-> Empty`). -/
+@[hct "3.11" "Separation of Immediate Exit and Perpetual Continuation", vol3 "chapter-4"]
+theorem perpetualLoop_never_returns
+    (w : Sigma (k : Nat), stepUntilReturn perpetualLoop k tt = Option.some tt) :
+    Empty :=
+  optionNone_ne_some
+    (calc
+      (Option.none : Option Unit)
+        = stepUntilReturn perpetualLoop w.fst tt := Eq.symm (perpetualLoop_all_none w.fst)
+      _ = Option.some tt := w.snd)
+
+theorem perpetualLoop_halts_elim
+    (h : Halts (returnSchedule perpetualLoop tt)) :
+    Empty :=
+  PropTrunc.rec
+    Empty.isProp
+    (fun (w : RawHit (returnSchedule perpetualLoop tt)) =>
+      Bool.false_ne_true
+        (calc
+          false
+            = Option.isSome (Option.none : Option Unit) := rfl
+          _ = Option.isSome (stepUntilReturn perpetualLoop w.fst tt) :=
+              congrArg Option.isSome (Eq.symm (perpetualLoop_all_none w.fst))
+          _ = true := w.snd))
+    h
+
+-- ============================================================================
+-- 4. Joyal–Street–Verity Finite-Return Feedback Trace (`@[hct "4.2"]`)
+-- ============================================================================
+
+def traceFeedbackInit {X Y U : Type}
+    (body : Sum X U -> Sum U Y)
+    (fuel : Nat)
+    (initRes : Sum U Y) : Option Y :=
+  match initRes with
+  | inl u0 =>
+    stepUntilReturn (fun (u : U) => body ((inr u) : Sum X U)) fuel u0
+  | inr y0 => Option.some y0
+
+/-- Traced feedback operator `Tr^U_{X,Y}(f)` along a coproduct feedback channel `U`:
+    enters via `inl x` and loops back `inr u` until `inr y` exits (`@[hct "4.2"]`). -/
+@[hct "4.2" "Joyal-Street-Verity Finite-Return Feedback Trace", vol3 "chapter-4"]
+def traceFeedback {X Y U : Type} (body : Sum X U -> Sum U Y) (fuel : Nat) (x : X) : Option Y :=
+  traceFeedbackInit body fuel (body ((inl x) : Sum X U))
+
+/-- Feedback accumulator summing `1 + 2 + ... + n` via `traceFeedback` over `Prod Nat Nat`. -/
+def triSumBody (inp : Sum Nat (Prod Nat Nat)) : Sum (Prod Nat Nat) Nat :=
+  match inp with
+  | inl n => ((inl (n, 0)) : Sum (Prod Nat Nat) Nat)
+  | inr st =>
+    Nat.rec
+      (fun _ => Sum (Prod Nat Nat) Nat)
+      ((inr st.snd) : Sum (Prod Nat Nat) Nat)
+      (fun (m : Nat) (_ : Sum (Prod Nat Nat) Nat) =>
+        ((inl (m, Nat.add st.snd (Nat.succ m))) : Sum (Prod Nat Nat) Nat))
+      st.fst
+
+def triSumSixAtFuel (fuel : Nat) : Option Nat :=
+  traceFeedback triSumBody fuel 6
+
+/-- LCF-certified feedback trace (`by cas_trace`): summing `1..6` via `traceFeedback` returns `21`! -/
+@[hct "4.2", vol3 "chapter-4"]
+theorem feedbackLoop_cert :
+    Sigma (fuel : Nat), triSumSixAtFuel fuel = Option.some 21 := by
+  cas_trace
+
+end Computability

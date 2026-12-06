@@ -2,17 +2,17 @@
 title: "Functorial Type Theory Without the Profunctor Ladder: Direct Glued Normalization-by-Evaluation, Certified Algebra, and Machine-Checked Geometry in endash"
 authors: "The emdash and endash contributors"
 edition: "research paper"
-editionVersion: "1.0.0"
-publicationDate: "2026-12-01"
+editionVersion: "1.1.0"
+publicationDate: "2026-12-06"
 status: "research article"
 ---
 
 > **Research-article status.** This paper presents the foundational type theory,
 > direct normalization-by-evaluation kernel, LCF-certified computer-algebra
-> bridge, and three-volume machine-checked formalization of **`endash`** (`v0.1.2`).
+> bridge, and four-volume machine-checked formalization of **`endash`** (`v0.1.4`).
 > Every formal theorem cited as checked in this article is verified with **zero
-> postulated axioms** (`printAxioms === []`) across `7,721` declarations by the
-> standalone `endash` kernel (`17,430 LOC` TypeScript Trusted Computing Base).
+> postulated axioms** (`printAxioms === []`) across `8,281` declarations by the
+> standalone `endash` kernel (`19,346 LOC` TypeScript Trusted Computing Base).
 > Global metatheorems for the combined calculus (external normalization,
 > confluence, and categorical model completeness) and explicit classical/analytic
 > hypotheses in the arithmetic-geometry spine remain separate research boundaries
@@ -22,8 +22,9 @@ Companion monographs:
 [Volume 0 — *Functorial Type Theory: Univalent Foundations for Mathematics*](./books/pdf/endash-vol0-foundations.pdf) (`1.3.0-endash`) ·
 [Volume I — *Functorial Type Theory, Volume I: Synthetic & Computational Higher Algebra*](./books/pdf/endash-vol1-higher-algebra.pdf) (`1.1.0-endash`) ·
 [Volume II — *Functorial Type Theory, Volume II: Synthetic & Computational Algebraic Geometry*](./books/pdf/endash-vol2-algebraic-geometry.pdf) (`0.8.0-endash`) ·
+[Volume III — *Functorial Type Theory, Volume III: Synthetic & Higher Computability Theory*](./books/pdf/endash-vol3-higher-computability.pdf) (`1.0.0-endash`) ·
 [Executive Overview Outline](./OVERVIEW_ARTICLE.md) ([PDF](./books/pdf/endash-overview-article.pdf)).
-Formal specification: [SPECIFICATION.md](./SPECIFICATION.md).
+Formal specification: [FORMAL_TYPE_THEORY.md](./FORMAL_TYPE_THEORY.md) · [SPECIFICATION.md](./SPECIFICATION.md).
 Language & tooling reference: [LANGUAGE_AND_TOOLING_GUIDE.md](./LANGUAGE_AND_TOOLING_GUIDE.md).
 Public repository: [github.com/hotdocx/endash](https://github.com/hotdocx/endash) (and `endash/` in [github.com/hotdocx/emdash](https://github.com/hotdocx/emdash)).
 
@@ -45,7 +46,7 @@ identity ladder mediating dependent hom-categories and iterated dualities.
 We introduce **`endash`**, a standalone direct proof-assistant kernel,
 Lean-compatible `.en` surface elaborator, and LCF-certified computer-algebra
 platform that eliminates both the external logical-framework detour and the
-`Q`-valued profunctor ladder. Its `17,430`-line TypeScript Trusted Computing Base
+`Q`-valued profunctor ladder. Its `19,346`-line TypeScript Trusted Computing Base
 implements a bidirectional **Normalization-by-Evaluation (NbE)** checker governed
 by six structural invariants: (1) stratification between strict $\omega$-categories
 $\mathsf{StrictCat}(u)$ and Gray meta-categories $\mathsf{GrayCat}(u)$, preventing
@@ -64,19 +65,22 @@ open-family associativity and directed Yoneda $\beta$-laws hold judgmentally by
 $O(1)$ same-head congruence, height-ordered fallback forcing, lazy memoized
 $\Sigma$-neutrals, and native `BigInt` numerals.
 
-Outside this small kernel, an untrusted `.en` elaborator and `18` exact `BigInt`
+Outside this small kernel, an untrusted `.en` elaborator and `19` exact `BigInt`
 computer-algebra engines synthesize unimodular Smith Normal Form, Gröbner,
-projective-resolution, Schreier–Sims, Todd–Coxeter, Frobenius-trace, and finite
-Fourier–Gauss witnesses, reifying every certificate into explicit Core proof
-terms checked with zero axioms. Together, these components verify **`7,721`
-axiom-free declarations** across `80` modules and `10` showcases, supporting a
-three-volume machine-checked monograph series spanning univalent foundations,
+projective-resolution, Schreier–Sims, Todd–Coxeter, Frobenius-trace, finite
+Fourier–Gauss, and higher-PCA / machine-trace / Blum–Swan witnesses, reifying every certificate into explicit Core proof
+terms checked with zero axioms. Together, these components verify **`8,281`
+axiom-free declarations** across `98` modules and `11` showcases, supporting a
+four-volume machine-checked monograph series spanning univalent foundations,
 Grothendieck sheafification, Lurie-style synthetic *Higher Algebra* (including
 the Abelian Heart Theorem), constructive scheme theory ($\mathrm{Pic}(\mathbb{P}^1_R) \cong \mathbb{Z}$,
 Grothendieck–Riemann–Roch), the sharp genus-1 Hasse curve bound ($t^2 \le 4q$),
 the short sign-only Deligne Frobenius Weil bound (`arXiv:2611.00789v1`) modulo
 isolated pre-1993 étale/Weak-Lefschetz hypotheses, choice-free spherical Behrend
-sets, and a four-status epistemic audit of the constructive Dirichlet GRH spine.
+sets, a four-status epistemic audit of the constructive Dirichlet GRH spine, and
+synthetic & higher computability theory (oriented Mealy transducers, coherent search,
+higher PCAs, Hyland's Effective Topos $\mathcal{E}\mathrm{ff}$, Boolean `ua(xor)`,
+Internal Church's Thesis, and the Cantor–Russell Full-Witness No-Classifier Theorem).
 
 # 1. Introduction: Collapsing the Logical-Framework and Profunctor Detour
 
@@ -833,12 +837,12 @@ remaining analytic/cohomological input machine-inspectable in the type signature
 | **Cubical Agda / Arend** | Native cubical intervals & univalence | Analytic encodings over cubical types | Yes (computational univalence) | Limited |
 | **`rzk` (Riehl–Shulman)** | Simplicial topos layer | Directed simplices via tope logic | Axiomatic Segal/Rezk assumptions | No |
 | **`emdash` v3.2 (Lambdapi)** | Circle, `Groupoidify` target UMP | Native via 1,156 LF rules + `Q`-ladder | External OCaml rewrite oracle | TypeScript v3.2 bridge |
-| **`endash` (`v0.1.2`)** | Native `Grpd(u)`, `ua`/`coe`, HITs | Native `StrictCat`/`GrayCat`, `Q`-free $\Sigma^\pm$, Glued NbE | **`7,721` decls with `0` axioms** (`17,430 LOC` TCB) | **`14` LCF `BigInt` CAS tactics** |
+| **`endash` (`v0.1.4`)** | Native `Grpd(u)`, `ua`/`coe`, `Trunc`, `WType`, HITs | Native `StrictCat`/`GrayCat`, `Q`-free $\Sigma^\pm$, ω-transfors, Glued NbE | **`8,281` decls with `0` axioms** (`19,346 LOC` TCB) | **`17` LCF `BigInt` CAS tactics** |
 
 ## 7.2 Explicit Metatheoretic and Mathematical Boundaries
 
-1. **External Metatheory.** While `endash`'s `17,430 LOC` kernel is tested by
-   `307` positive and negative soundness checks (`NC-1` through `NC-25c`), a
+1. **External Metatheory.** While `endash`'s `19,346 LOC` kernel is tested by
+   `338` positive and negative soundness checks (`NC-1` through `NC-31`), a
    mechanized proof of strong normalization, confluence, and categorical model
    soundness for the full combined `Grpd` + `StrictCat` + `GrayCat` + HIT
    calculus in an external metatheory (such as Rocq, Agda, or Lean) remains open
@@ -907,9 +911,15 @@ executable, zero-axiom architecture.
     Foundations of Mathematics*. Institute for Advanced Study, 2013.
 18. Laurence A. Wolsey. "An analysis of the greedy algorithm for the submodular
     set covering problem." *Combinatorica* 2(4):385–393, 1982.
-19. The emdash and endash contributors. *Functorial Type Theory: Univalent
+19. J. Martin E. Hyland. "The effective topos." In *The L.E.J. Brouwer Centenary
+    Symposium*, Studies in Logic and the Foundations of Mathematics 110:165–216,
+    North-Holland, 1982.
+20. Conor Sheridan. *Higher Computability Theory: Coherent Search and
+    Realizability* and *EffectiveTopos* (Lean 4 formalization), 2026.
+21. The emdash and endash contributors. *Functorial Type Theory: Univalent
     Foundations for Mathematics* (Volume 0, DOI `10.5281/zenodo.21544186`),
-    *Volume I: Synthetic & Computational Higher Algebra*, and *Volume II:
-    Synthetic & Computational Algebraic Geometry*, 2026.
+    *Volume I: Synthetic & Computational Higher Algebra*, *Volume II:
+    Synthetic & Computational Algebraic Geometry*, and *Volume III:
+    Synthetic & Higher Computability Theory*, 2026.
     [github.com/hotdocx/endash](https://github.com/hotdocx/endash) ·
     [github.com/hotdocx/emdash](https://github.com/hotdocx/emdash).

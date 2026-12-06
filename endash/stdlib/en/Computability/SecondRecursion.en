@@ -1,0 +1,394 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 9
+  Module: `Computability.SecondRecursion`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. `NC-29a` Part 1 (`@[hct "9.2"]`): intensional `WType` syntax trees `CodeVal`
+       refute syntactic fixed points for `v ↦ codeConst v` (`syntactic_const_no_fixpoint : ... -> Empty`),
+       demonstrating why recursion fixed points live in the semantic quotient/equalizer;
+    2. Kleene's Second Recursion Theorem (`kleeneFixedPoint`, `kleene_srt_forward`,
+       `kleene_srt_backward`, `kleene_srt_halts_equiv`, `@[hct "9.4"]`,
+       `@[eff "EffectiveTopos.Computability.RecursionTheorem"]`);
+    3. Univalent classification of halting graphs via `ua` + `ext` (`@[hct "9.3"]`),
+       constructing an explicit inhabitant of the **Semantic Homotopy Equalizer**
+       `SemanticHaltsEqualizer` (`kleene_semantic_equalizer_witness`) and transporting
+       coherent search solutions simultaneously (`@[hct "9.1"]`);
+    4. Live self-reproducing **Quine** `quineCode := kleeneFixedPoint codeQuoteConst`
+       verified both directly (`quine_outputs_self`) and via LCF `by cas_trace` (`quine_trace_cert`).
+-/
+
+import Init.Data.List
+import Computability.HigherHalting
+
+namespace Computability
+
+-- ============================================================================
+-- 1. `NC-29a` Part 1 (`@[hct "9.2"]`): Intensional `WType` Syntax Has No Fixed Point
+-- ============================================================================
+
+def constDepthOp (op : Nat) :
+    (codeOpArity op -> CodeVal) -> (codeOpArity op -> Nat) -> Nat := by
+  cases op with
+  | zero => exact (fun _ _ => 0)
+  | succ o1 =>
+    cases o1 with
+    | zero => exact (fun _ ih => Nat.succ (ih tt))
+    | succ _ => exact (fun _ _ => 0)
+
+def constDepthTag (tag : Sum Nat Nat) :
+    (codeTagArity tag -> CodeVal) -> (codeTagArity tag -> Nat) -> Nat := by
+  cases tag with
+  | inl _ => exact (fun _ _ => 0)
+  | inr op => exact constDepthOp op
+
+/-- Counts outer `codeConst` wrappers on a `CodeVal` syntax tree (`constDepth (codeConst v) = succ (constDepth v)`). -/
+def constDepth (v : CodeVal) : Nat :=
+  WType.rec (Sum Nat Nat) codeTagArity (fun _ => Nat) constDepthTag v
+
+theorem constDepth_codeConst (v : CodeVal) :
+    constDepth (codeConst v) = Nat.succ (constDepth v) :=
+  rfl
+
+/-- **`NC-29a` (Part 1 — Intensional `WType` Syntax Refutes Fixed Points, `@[hct "9.2"]`)**:
+    NO syntax tree `v : CodeVal` satisfies `v = codeConst v` (`-> Empty`), whereas semantic
+    fixed points (`quineCode` below!) succeed up to universal evaluation! -/
+@[hct "9.2" "Intensional Syntax Fixed-Point Obstruction", vol3 "chapter-9"]
+theorem syntactic_const_no_fixpoint
+    (w : Sigma (v : CodeVal), v = codeConst v) :
+    Empty :=
+  Nat.ne_succ_self
+    (constDepth w.fst)
+    (calc
+      constDepth w.fst
+        = constDepth (codeConst w.fst) := congrArg constDepth w.snd
+      _ = Nat.succ (constDepth w.fst) := rfl)
+
+-- ============================================================================
+-- 2. Kleene's Second Recursion Theorem (`@[hct "9.4"]`, `0` Axioms)
+-- ============================================================================
+
+/-- Kleene self-application template `kleeneTemplate cF`:
+    given `pair u x`, computes `f_u := cF (s11 u u)` and dynamically evaluates `f_u` on `x`! -/
+def kleeneTemplate (cF : CodeVal) : CodeVal :=
+  codeComp codeEvalDyn (codePair (codeComp cF codeSelfSpec) codeSnd)
+
+/-- Kleene fixed-point program `e*(cF) := s11 (kleeneTemplate cF) (kleeneTemplate cF)`. -/
+@[hct "9.4" "Kleene Fixed-Point Program", eff "EffectiveTopos.Computability.RecursionTheorem", vol3 "chapter-9"]
+def kleeneFixedPoint (cF : CodeVal) : CodeVal :=
+  s11 (kleeneTemplate cF) (kleeneTemplate cF)
+
+/-- **Kleene's Second Recursion Theorem — Forward Direction (`@[hct "9.4"]`)**:
+    if `cF` halts on `kleeneFixedPoint cF` with `fStar`, then every halting computation
+    of `fStar` on `x` with output `v` is matched by `kleeneFixedPoint cF` on `x` with `v`! -/
+@[hct "9.4" "Kleene Second Recursion Forward", eff "EffectiveTopos.Computability.RecursionTheorem", vol3 "chapter-9"]
+theorem kleene_srt_forward
+    (cF fStar x v : CodeVal)
+    (kF kP : Nat)
+    (hF : evalUniv kF cF (kleeneFixedPoint cF) = Option.some fStar)
+    (hP : evalUniv kP fStar x = Option.some v) :
+    evalUniv
+      (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.add (Nat.add kF kP) 8))))))))
+      (kleeneFixedPoint cF)
+      x = Option.some v :=
+  let tpl := kleeneTemplate cF
+  let eStar := kleeneFixedPoint cF
+  let Base := Nat.add (Nat.add kF kP) 8
+  let N := Nat.succ Base
+  let hSpecBase : evalUniv Base codeSelfSpec (CodeVal.pair tpl x) = Option.some eStar :=
+    calc
+      evalUniv Base codeSelfSpec (CodeVal.pair tpl x)
+        = evalUniv (Nat.add 8 (Nat.add kF kP)) codeSelfSpec (CodeVal.pair tpl x) :=
+          congrArg (fun n => evalUniv n codeSelfSpec (CodeVal.pair tpl x)) (Nat.add_comm (Nat.add kF kP) 8)
+      _ = Option.some eStar :=
+          evalUniv_mono 8 (Nat.add kF kP) codeSelfSpec (CodeVal.pair tpl x) eStar (evalUniv_codeSelfSpec tpl x)
+  let hSpec : evalUniv N codeSelfSpec (CodeVal.pair tpl x) = Option.some eStar :=
+    evalUniv_succ_mono Base codeSelfSpec (CodeVal.pair tpl x) eStar hSpecBase
+  let hFLift : evalUniv N cF eStar = Option.some fStar :=
+    evalUniv_succ_mono Base cF eStar fStar
+      (calc
+        evalUniv Base cF eStar
+          = evalUniv (Nat.add kF (Nat.add kP 8)) cF eStar :=
+            congrArg (fun n => evalUniv n cF eStar) (Nat.add_assoc kF kP 8)
+        _ = Option.some fStar :=
+            evalUniv_mono kF (Nat.add kP 8) cF eStar fStar hF)
+  let hCompF : evalUniv (Nat.succ N) (codeComp cF codeSelfSpec) (CodeVal.pair tpl x) = Option.some fStar :=
+    calc
+      optBindCode (evalUniv N cF) (evalUniv N codeSelfSpec (CodeVal.pair tpl x))
+        = optBindCode (evalUniv N cF) (Option.some eStar) :=
+          congrArg (optBindCode (evalUniv N cF)) hSpec
+      _ = Option.some fStar := hFLift
+  let hPairFX :
+      evalUniv (Nat.succ (Nat.succ N)) (codePair (codeComp cF codeSelfSpec) codeSnd) (CodeVal.pair tpl x) =
+        Option.some (CodeVal.pair fStar x) :=
+    calc
+      optPairCode
+        (evalUniv (Nat.succ N) (codeComp cF codeSelfSpec) (CodeVal.pair tpl x))
+        (Option.some x)
+        = optPairCode (Option.some fStar) (Option.some x) :=
+          congrArg (fun z => optPairCode z (Option.some x)) hCompF
+      _ = Option.some (CodeVal.pair fStar x) := rfl
+  let hPLift : evalUniv (Nat.succ N) fStar x = Option.some v :=
+    evalUniv_succ_mono N fStar x v
+      (evalUniv_succ_mono Base fStar x v
+        (calc
+          evalUniv Base fStar x
+            = evalUniv (Nat.add (Nat.add kP kF) 8) fStar x :=
+              congrArg (fun z => evalUniv (Nat.add z 8) fStar x) (Nat.add_comm kF kP)
+          _ = evalUniv (Nat.add kP (Nat.add kF 8)) fStar x :=
+              congrArg (fun n => evalUniv n fStar x) (Nat.add_assoc kP kF 8)
+          _ = Option.some v :=
+              evalUniv_mono kP (Nat.add kF 8) fStar x v hP))
+  let hTpl : evalUniv (Nat.succ (Nat.succ (Nat.succ N))) tpl (CodeVal.pair tpl x) = Option.some v :=
+    calc
+      optBindCode
+        (evalUniv (Nat.succ (Nat.succ N)) codeEvalDyn)
+        (evalUniv (Nat.succ (Nat.succ N)) (codePair (codeComp cF codeSelfSpec) codeSnd) (CodeVal.pair tpl x))
+        = optBindCode
+            (evalUniv (Nat.succ (Nat.succ N)) codeEvalDyn)
+            (Option.some (CodeVal.pair fStar x)) :=
+          congrArg (optBindCode (evalUniv (Nat.succ (Nat.succ N)) codeEvalDyn)) hPairFX
+      _ = evalUniv (Nat.succ N) fStar x := rfl
+      _ = Option.some v := hPLift
+  s11_forward (Nat.succ (Nat.succ (Nat.succ N))) tpl tpl x v hTpl
+
+theorem kleeneInner_unique_fStar
+    (cF fStar x : CodeVal)
+    (kF m : Nat)
+    (hF : evalUniv kF cF (kleeneFixedPoint cF) = Option.some fStar)
+    (w : CodeVal)
+    (hInner : evalUniv m (codeComp cF codeSelfSpec) (CodeVal.pair (kleeneTemplate cF) x) = Option.some w) :
+    w = fStar := by
+  cases m with
+  | zero =>
+    exact elimEmpty (optionNone_ne_some hInner)
+  | succ m1 =>
+    have hSpecOpt :
+        forall (o : Option CodeVal),
+          evalUniv m1 codeSelfSpec (CodeVal.pair (kleeneTemplate cF) x) = o ->
+          optBindCode (evalUniv m1 cF) o = Option.some w ->
+          w = fStar := by
+      intro o
+      cases o with
+      | none =>
+        intro _ hBad
+        exact elimEmpty (optionNone_ne_some hBad)
+      | some z =>
+        intro hZ hFZ
+        have hEqStar : z = kleeneFixedPoint cF :=
+          evalUniv_unique
+            m1
+            8
+            codeSelfSpec
+            (CodeVal.pair (kleeneTemplate cF) x)
+            z
+            (kleeneFixedPoint cF)
+            hZ
+            (evalUniv_codeSelfSpec (kleeneTemplate cF) x)
+        have hFStar : evalUniv m1 cF (kleeneFixedPoint cF) = Option.some w :=
+          calc
+            evalUniv m1 cF (kleeneFixedPoint cF)
+              = evalUniv m1 cF z := congrArg (evalUniv m1 cF) (Eq.symm hEqStar)
+            _ = Option.some w := hFZ
+        exact evalUniv_unique m1 kF cF (kleeneFixedPoint cF) w fStar hFStar hF
+    exact hSpecOpt (evalUniv m1 codeSelfSpec (CodeVal.pair (kleeneTemplate cF) x)) rfl hInner
+
+theorem kleene_srt_backward_aux
+    (cF fStar x v : CodeVal)
+    (kF m : Nat)
+    (hF : evalUniv kF cF (kleeneFixedPoint cF) = Option.some fStar)
+    (hTpl : evalUniv m (kleeneTemplate cF) (CodeVal.pair (kleeneTemplate cF) x) = Option.some v) :
+    Sigma (kP : Nat), evalUniv kP fStar x = Option.some v := by
+  cases m with
+  | zero =>
+    exact @elimEmpty (Sigma (kP : Nat), evalUniv kP fStar x = Option.some v) (optionNone_ne_some hTpl)
+  | succ m1 =>
+    cases m1 with
+    | zero =>
+      exact @elimEmpty (Sigma (kP : Nat), evalUniv kP fStar x = Option.some v) (optionNone_ne_some hTpl)
+    | succ m2 =>
+      cases m2 with
+      | zero =>
+        have hPair1 :
+            forall (o : Option CodeVal),
+              evalUniv 0 (codeComp cF codeSelfSpec) (CodeVal.pair (kleeneTemplate cF) x) = o ->
+              optBindCode (evalUniv 1 codeEvalDyn) (optPairCode o (evalUniv 0 codeSnd (CodeVal.pair (kleeneTemplate cF) x))) = Option.some v ->
+              Sigma (kP : Nat), evalUniv kP fStar x = Option.some v := by
+          intro o
+          cases o with
+          | none =>
+            intro _ hBad
+            exact @elimEmpty (Sigma (kP : Nat), evalUniv kP fStar x = Option.some v) (optionNone_ne_some hBad)
+          | some _ =>
+            intro hImpossible _
+            exact @elimEmpty (Sigma (kP : Nat), evalUniv kP fStar x = Option.some v) (optionNone_ne_some hImpossible)
+        exact hPair1 (evalUniv 0 (codeComp cF codeSelfSpec) (CodeVal.pair (kleeneTemplate cF) x)) rfl hTpl
+      | succ m3 =>
+        have hStep :
+            forall (o : Option CodeVal),
+              evalUniv (Nat.succ m3) (codeComp cF codeSelfSpec) (CodeVal.pair (kleeneTemplate cF) x) = o ->
+              optBindCode (evalUniv (Nat.succ (Nat.succ m3)) codeEvalDyn) (optPairCode o (Option.some x)) = Option.some v ->
+              Sigma (kP : Nat), evalUniv kP fStar x = Option.some v := by
+          intro o
+          cases o with
+          | none =>
+            intro _ hBad
+            exact @elimEmpty (Sigma (kP : Nat), evalUniv kP fStar x = Option.some v) (optionNone_ne_some hBad)
+          | some w =>
+            intro hW hDyn
+            have hWF : w = fStar := kleeneInner_unique_fStar cF fStar x kF (Nat.succ m3) hF w hW
+            have hOut : evalUniv (Nat.succ m3) fStar x = Option.some v :=
+              calc
+                evalUniv (Nat.succ m3) fStar x
+                  = evalUniv (Nat.succ m3) w x := congrArg (fun p => evalUniv (Nat.succ m3) p x) (Eq.symm hWF)
+                _ = Option.some v := hDyn
+            exact ((Nat.succ m3, hOut) : Sigma (kP : Nat), evalUniv kP fStar x = Option.some v)
+        exact hStep (evalUniv (Nat.succ m3) (codeComp cF codeSelfSpec) (CodeVal.pair (kleeneTemplate cF) x)) rfl hTpl
+
+/-- **Kleene's Second Recursion Theorem — Backward Direction (`@[hct "9.4"]`)**:
+    every halting computation of `kleeneFixedPoint cF` on `x` with `v` arises from a
+    halting computation of `fStar` on `x` with `v`! -/
+@[hct "9.4" "Kleene Second Recursion Backward", eff "EffectiveTopos.Computability.RecursionTheorem", vol3 "chapter-9"]
+theorem kleene_srt_backward
+    (cF fStar x v : CodeVal)
+    (kF fuel : Nat)
+    (hF : evalUniv kF cF (kleeneFixedPoint cF) = Option.some fStar)
+    (hE : evalUniv fuel (kleeneFixedPoint cF) x = Option.some v) :
+    Sigma (kP : Nat), evalUniv kP fStar x = Option.some v :=
+  let back := s11_backward fuel (kleeneTemplate cF) (kleeneTemplate cF) x v hE
+  kleene_srt_backward_aux cF fStar x v kF back.fst hF back.snd
+
+-- ============================================================================
+-- 3. Univalent Semantic Homotopy Equalizer (`ua` + `ext`, `@[hct "9.3"]`, `@[hct "9.1"]`)
+-- ============================================================================
+
+def SemHaltsDomain (p : CodeVal) (x : CodeVal) : Type :=
+  Halts (haltsUnivSchedule p x)
+
+def haltsOfEvalSome (prog x v : CodeVal) (k : Nat)
+    (h : evalUniv k prog x = Option.some v) : SemHaltsDomain prog x :=
+  let hSome : haltsUnivSchedule prog x k = true :=
+    calc
+      Option.isSome (evalUniv k prog x)
+        = Option.isSome (Option.some v) := congrArg Option.isSome h
+      _ = true := rfl
+  PropTrunc.mk ((k, hSome) : RawHit (haltsUnivSchedule prog x))
+
+theorem someOfIsSome (o : Option CodeVal) :
+    Option.isSome o = true -> Sigma (v : CodeVal), o = Option.some v := by
+  cases o with
+  | none =>
+    intro hBad
+    exact
+      @elimEmpty
+        (Sigma (v : CodeVal), (Option.none : Option CodeVal) = Option.some v)
+        (Bool.false_ne_true hBad)
+  | some v =>
+    intro _
+    exact ((v, rfl) : Sigma (w : CodeVal), Option.some v = Option.some w)
+
+def kleene_halts_equiv
+    (cF fStar x : CodeVal)
+    (kF : Nat)
+    (hF : evalUniv kF cF (kleeneFixedPoint cF) = Option.some fStar) :
+    SemHaltsDomain (kleeneFixedPoint cF) x ≃ SemHaltsDomain fStar x :=
+  let toFn : SemHaltsDomain (kleeneFixedPoint cF) x -> SemHaltsDomain fStar x :=
+    PropTrunc.rec
+      (halts_isProp (haltsUnivSchedule fStar x))
+      (fun (w : RawHit (haltsUnivSchedule (kleeneFixedPoint cF) x)) =>
+        let sv := someOfIsSome (evalUniv w.fst (kleeneFixedPoint cF) x) w.snd
+        let back := kleene_srt_backward cF fStar x sv.fst kF w.fst hF sv.snd
+        haltsOfEvalSome fStar x sv.fst back.fst back.snd)
+  let fromFn : SemHaltsDomain fStar x -> SemHaltsDomain (kleeneFixedPoint cF) x :=
+    PropTrunc.rec
+      (halts_isProp (haltsUnivSchedule (kleeneFixedPoint cF) x))
+      (fun (w : RawHit (haltsUnivSchedule fStar x)) =>
+        let sv := someOfIsSome (evalUniv w.fst fStar x) w.snd
+        let fwd := kleene_srt_forward cF fStar x sv.fst kF w.fst hF sv.snd
+        haltsOfEvalSome
+          (kleeneFixedPoint cF)
+          x
+          sv.fst
+          (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.add (Nat.add kF w.fst) 8))))))))
+          fwd)
+  (toFn,
+   (fromFn,
+    (fun (u : SemHaltsDomain (kleeneFixedPoint cF) x) =>
+       halts_isProp (haltsUnivSchedule (kleeneFixedPoint cF) x) (fromFn (toFn u)) u,
+     fun (v : SemHaltsDomain fStar x) =>
+       halts_isProp (haltsUnivSchedule fStar x) (toFn (fromFn v)) v)))
+
+/-- **Univalent Semantic Homotopy Equalizer Path (`ua`, `@[hct "9.3"]`, `@[hct "9.4"]`)**:
+    univalence turns `kleene_halts_equiv` into a pointwise identity path
+    `SemHaltsDomain (kleeneFixedPoint cF) x = SemHaltsDomain fStar x` in `Type` (`Grpd 0`)! -/
+@[hct "9.3" "Univalent Semantic Halting Equalizer Path", vol3 "chapter-9"]
+theorem kleene_semantic_equalizer_path
+    (cF fStar : CodeVal)
+    (kF : Nat)
+    (hF : evalUniv kF cF (kleeneFixedPoint cF) = Option.some fStar)
+    (x : CodeVal) :
+    SemHaltsDomain (kleeneFixedPoint cF) x = SemHaltsDomain fStar x :=
+  ua (kleene_halts_equiv cF fStar x kF hF)
+
+/-- Semantic homotopy equalizer `Σ (p : CodeVal), ∀ x, SemHaltsDomain p x = SemHaltsDomain (f p) x` (`@[hct "9.4"]`). -/
+def SemanticHaltsEqualizer (f : CodeVal -> CodeVal) : Type 1 :=
+  Sigma (p : CodeVal), forall (x : CodeVal), SemHaltsDomain p x = SemHaltsDomain (f p) x
+
+@[hct "9.4" "Inhabitant of the Semantic Homotopy Equalizer", vol3 "chapter-9"]
+def kleene_semantic_equalizer_witness
+    (cF : CodeVal)
+    (f : CodeVal -> CodeVal)
+    (hComputes : forall (u : CodeVal), Sigma (kF : Nat), evalUniv kF cF u = Option.some (f u)) :
+    SemanticHaltsEqualizer f :=
+  let eStar := kleeneFixedPoint cF
+  let run := hComputes eStar
+  (eStar, kleene_semantic_equalizer_path cF (f eStar) run.fst run.snd)
+
+/-- Simultaneous transport of halting witnesses across the Kleene semantic equalizer path via `coe` (`@[hct "9.1"]`). -/
+@[hct "9.1" "Simultaneous Solution Transport Along SRT Path", vol3 "chapter-9"]
+def kleene_sol_transport
+    (cF fStar : CodeVal)
+    (kF : Nat)
+    (hF : evalUniv kF cF (kleeneFixedPoint cF) = Option.some fStar)
+    (x : CodeVal)
+    (s : SemHaltsDomain (kleeneFixedPoint cF) x) :
+    SemHaltsDomain fStar x :=
+  coe (kleene_semantic_equalizer_path cF fStar kF hF x) s
+
+-- ============================================================================
+-- 4. Self-Reproducing Quine `quineCode` & LCF `by cas_trace` Certificate
+-- ============================================================================
+
+/-- Explicit self-reproducing Quine: applying Kleene's fixed point to `codeQuoteConst` (`u ↦ codeConst u`)! -/
+@[hct "9.4" "Self-Reproducing Quine Program", eff "EffectiveTopos.Computability.RecursionTheorem", vol3 "chapter-9"]
+def quineCode : CodeVal :=
+  kleeneFixedPoint codeQuoteConst
+
+/-- **`quine_outputs_self` (`0` axioms)**: `quineCode` evaluates on `atom 0` to `Option.some quineCode`! -/
+@[hct "9.4" "Quine Self-Reproduction Theorem", vol3 "chapter-9"]
+theorem quine_outputs_self :
+    evalUniv 17 quineCode (CodeVal.atom 0) = Option.some quineCode :=
+  kleene_srt_forward
+    codeQuoteConst
+    (codeConst quineCode)
+    (CodeVal.atom 0)
+    quineCode
+    1
+    1
+    rfl
+    rfl
+
+def optQuineTagCheck (o : Option CodeVal) : Option Nat :=
+  match o with
+  | none => (Option.none : Option Nat)
+  | some out => Option.some (constDepth (codeConst out))
+
+def runQuineProbeAtFuel (fuel : Nat) : Option Nat :=
+  optQuineTagCheck (evalUniv fuel quineCode (CodeVal.atom 0))
+
+/-- LCF-certified Quine execution (`by cas_trace`): `quineCode` halts and emits a valid syntax tree! -/
+@[hct "9.4", vol3 "chapter-9"]
+theorem quine_trace_cert :
+    Sigma (fuel : Nat), runQuineProbeAtFuel fuel = Option.some 1 := by
+  cas_trace
+
+end Computability

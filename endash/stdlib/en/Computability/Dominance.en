@@ -1,0 +1,474 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 1
+  Module: `Computability.Dominance`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. Decidable equality & `hSet` structure on `Bool` (`bool_isSet`),
+       Rosolini semidecidable `Σ₁⁰` propositions (`SemidecProp := Nat -> Bool`),
+       and propositional halting support `Halts P := PropTrunc (Sigma (k : Nat), P k = true)`;
+    2. Kraus–Escardó bounded first-hit operator `muUpTo P n`, constancy across arbitrary
+       halting witnesses (`muUpTo_const_on_hits`), propositional contractibility of
+       `CanonicalHit P`, and `0`-axiom witness extraction `extractCanonicalHit : Halts P -> CanonicalHit P`
+       together with the equivalence `CanonicalHit P ≃ Halts P`;
+    3. Homotopical dominances `HomotopicalDominance` (`Unit` + `Σ`-closure), partial-map
+       classifier `LiftDom D Y`, and the Rosolini partiality monad `Part A` over arbitrary
+       untruncated `∞`-groupoids `A : Type` (`Grpd 0`) with Kleisli unit, functoriality,
+       diagonal `Part.bind`, and non-collapse refutation (`Halts (fun _ => false) -> Empty`).
+-/
+
+import Init.Data.List
+
+namespace Computability
+
+-- ============================================================================
+-- 1. `Bool` Set-Truncation & Rosolini Semidecidable Propositions (`@[hct "1.2"]`)
+-- ============================================================================
+
+def boolEqCode (x y : Bool) : Type :=
+  if x then (if y then Unit else Empty) else (if y then Empty else Unit)
+
+theorem boolReflCode (x : Bool) : boolEqCode x x := by
+  cases x with
+    | false => exact ()
+    | true => exact ()
+
+def boolEqEncode (x y : Bool) (p : x = y) : boolEqCode x y :=
+  Eq.ndrec Bool x (boolEqCode x) (boolReflCode x) y p
+
+theorem boolEqDecode (x y : Bool) (c : boolEqCode x y) : x = y := by
+  cases x with
+    | false =>
+      cases y with
+        | false => rfl
+        | true => cases c
+    | true =>
+      cases y with
+        | false => cases c
+        | true => rfl
+
+theorem boolEqCode_isProp (x y : Bool) (u v : boolEqCode x y) : u = v := by
+  cases x with
+    | false =>
+      cases y with
+        | false => rfl
+        | true => cases u
+    | true =>
+      cases y with
+        | false => cases u
+        | true => rfl
+
+def boolPathTrans (A : Type) (x y z : A) (p : x = y) (q : y = z) : x = z :=
+  Eq.ndrec A y (fun (w : A) => x = w) p z q
+
+theorem boolPath_symm_trans_cancel (A : Type) (x y : A) (u : x = y) :
+    boolPathTrans A y x y (Eq.symm u) u = rfl :=
+  Eq.rec A x (fun z u0 => boolPathTrans A z x z (Eq.symm u0) u0 = rfl) rfl y u
+
+def boolNu (x y : Bool) (p : x = y) : x = y :=
+  boolEqDecode x y (boolEqEncode x y p)
+
+def boolCap (x y : Bool) (p : x = y) : x = y :=
+  boolPathTrans Bool x x y (Eq.symm (boolNu x x rfl)) (boolNu x y p)
+
+theorem boolCap_id (x y : Bool) (p : x = y) : boolCap x y p = p :=
+  Eq.rec Bool x (fun z rz => boolCap x z rz = rz)
+    (boolPath_symm_trans_cancel Bool x x (boolNu x x rfl)) y p
+
+theorem boolNu_const (x y : Bool) (p q : x = y) : boolNu x y p = boolNu x y q :=
+  congrArg (boolEqDecode x y) (boolEqCode_isProp x y (boolEqEncode x y p) (boolEqEncode x y q))
+
+theorem bool_isSet : IsSetGrpd Bool :=
+  fun (x y : Bool) (p q : x = y) =>
+    calc
+      p = boolCap x y p := Eq.symm (boolCap_id x y p)
+      _ = boolCap x y q :=
+          congrArg (boolPathTrans Bool x x y (Eq.symm (boolNu x x rfl))) (boolNu_const x y p q)
+      _ = q := boolCap_id x y q
+
+/-- A Rosolini `Σ₁⁰` semidecidable schedule is a countable Boolean stream `Nat -> Bool`. -/
+@[hct "1.2" "Rosolini Semidecidable Schedule", eff "EffectiveTopos.Dominance.Rosolini", vol3 "chapter-1"]
+def SemidecProp : Type :=
+  Nat -> Bool
+
+/-- Raw stage witness `(n : Nat, P n = true)`. -/
+def RawHit (P : SemidecProp) : Type :=
+  Sigma (n : Nat), P n = true
+
+/-- Propositional halting support `‖Σ (n : Nat), P n = true‖₋₁`. -/
+@[hct "1.2" "Propositional Halting Support", eff "EffectiveTopos.Dominance.Rosolini", vol3 "chapter-1"]
+def Halts (P : SemidecProp) : Type :=
+  PropTrunc (RawHit P)
+
+theorem halts_isProp (P : SemidecProp) : IsProp (Halts P) :=
+  PropTrunc.isProp (RawHit P)
+
+def neverSchedule : SemidecProp :=
+  fun (_ : Nat) => false
+
+def nowSchedule : SemidecProp :=
+  fun (_ : Nat) => true
+
+theorem halts_now : Halts nowSchedule :=
+  PropTrunc.mk ((0, rfl) : RawHit nowSchedule)
+
+/-- Non-collapse guard: the perpetually silent schedule `fun _ => false` cannot halt (`-> Empty`). -/
+@[hct "1.2", vol3 "chapter-1"]
+theorem halts_never_elim (h : Halts neverSchedule) : Empty :=
+  PropTrunc.rec
+    Empty.isProp
+    (fun (w : RawHit neverSchedule) => Bool.false_ne_true w.snd)
+    h
+
+-- ============================================================================
+-- 2. Kraus–Escardó Bounded First-Hit Operator & `0`-Axiom Witness Extraction
+-- ============================================================================
+
+/-- Bounded first-hit selector `muUpTo P n`: scans stages `0 .. n` and locks onto the
+    earliest stage `k` where `P k = true` (defaulting to `n` while silent). -/
+@[hct "1.2" "Bounded First-Hit Operator", vol3 "chapter-1"]
+def muUpTo (P : SemidecProp) (n : Nat) : Nat :=
+  Nat.rec
+    (fun _ => Nat)
+    0
+    (fun (m : Nat) (prev : Nat) =>
+      Bool.rec (fun _ => Nat) (Nat.succ m) prev (P prev))
+    n
+
+theorem muUpTo_hits_of_hit (P : SemidecProp) (n : Nat) :
+    P n = true -> P (muUpTo P n) = true :=
+  Nat.rec
+    (fun (k : Nat) => P k = true -> P (muUpTo P k) = true)
+    (fun (h0 : P 0 = true) => h0)
+    (fun (m : Nat) (_ih : P m = true -> P (muUpTo P m) = true) (hSucc : P (Nat.succ m) = true) =>
+      Bool.rec
+        (fun (b : Bool) =>
+          b = P (muUpTo P m) ->
+          P (Bool.rec (fun _ => Nat) (Nat.succ m) (muUpTo P m) b) = true)
+        (fun (_hb : false = P (muUpTo P m)) => hSucc)
+        (fun (hb : true = P (muUpTo P m)) => Eq.symm hb)
+        (P (muUpTo P m))
+        rfl)
+    n
+
+theorem muUpTo_step_locked (P : SemidecProp) (m : Nat) (hPrev : P (muUpTo P m) = true) :
+    muUpTo P (Nat.succ m) = muUpTo P m :=
+  congrArg
+    (fun (b : Bool) => Bool.rec (fun _ => Nat) (Nat.succ m) (muUpTo P m) b)
+    hPrev
+
+theorem muUpTo_add_locked (P : SemidecProp) (n : Nat) (hLock : P (muUpTo P n) = true) (d : Nat) :
+    muUpTo P (Nat.add n d) = muUpTo P n :=
+  Nat.rec
+    (fun (k : Nat) => muUpTo P (Nat.add n k) = muUpTo P n)
+    (congrArg (muUpTo P) (Nat.add_zero n))
+    (fun (k : Nat) (ih : muUpTo P (Nat.add n k) = muUpTo P n) =>
+      calc
+        muUpTo P (Nat.add n (Nat.succ k))
+          = muUpTo P (Nat.succ (Nat.add n k)) :=
+            congrArg (muUpTo P) (Nat.add_succ n k)
+        _ = muUpTo P (Nat.add n k) :=
+            muUpTo_step_locked
+              P
+              (Nat.add n k)
+              (calc
+                P (muUpTo P (Nat.add n k))
+                  = P (muUpTo P n) := congrArg P ih
+                _ = true := hLock)
+        _ = muUpTo P n := ih)
+    d
+
+/-- Constancy on raw witnesses: ANY two stages `n1, n2` where `P` fires yield the
+    exact same minimal hit `muUpTo P n1 = muUpTo P n2` (`0` axioms, via `Nat.add_comm`). -/
+@[hct "1.2" "Kraus-Escardo First-Hit Constancy", vol3 "chapter-1"]
+theorem muUpTo_const_on_hits
+    (P : SemidecProp)
+    (n1 n2 : Nat)
+    (h1 : P n1 = true)
+    (h2 : P n2 = true) :
+    muUpTo P n1 = muUpTo P n2 :=
+  calc
+    muUpTo P n1
+      = muUpTo P (Nat.add n1 n2) :=
+        Eq.symm (muUpTo_add_locked P n1 (muUpTo_hits_of_hit P n1 h1) n2)
+    _ = muUpTo P (Nat.add n2 n1) :=
+        congrArg (muUpTo P) (Nat.add_comm n1 n2)
+    _ = muUpTo P n2 :=
+        muUpTo_add_locked P n2 (muUpTo_hits_of_hit P n2 h2) n1
+
+/-- Canonical minimal-stage witness `(k : Nat, (P k = true) × (muUpTo P k = k))`. -/
+@[hct "1.2" "Canonical Minimal Halting Stage", vol3 "chapter-1"]
+def CanonicalHit (P : SemidecProp) : Type :=
+  Sigma (k : Nat), Prod (P k = true) (muUpTo P k = k)
+
+def canonicalHitOfRaw (P : SemidecProp) (w : RawHit P) : CanonicalHit P :=
+  let k := muUpTo P w.fst
+  let hk := muUpTo_hits_of_hit P w.fst w.snd
+  (k, (hk, muUpTo_const_on_hits P k w.fst hk w.snd))
+
+theorem canonicalHit_fiber_isProp (P : SemidecProp) (k : Nat) :
+    IsProp (Prod (P k = true) (muUpTo P k = k)) :=
+  Prod.isProp
+    (bool_isSet (P k) true)
+    (Nat.isSet (muUpTo P k) k)
+
+theorem canonicalHit_sigma_eq
+    (P : SemidecProp)
+    (u v : CanonicalHit P)
+    (p : u.fst = v.fst) :
+    u = v :=
+  Eq.ndrec
+    Nat
+    u.fst
+    (fun (k2 : Nat) =>
+      forall (fib2 : Prod (P k2 = true) (muUpTo P k2 = k2)),
+        u = ((k2, fib2) : CanonicalHit P))
+    (fun (fib1 : Prod (P u.fst = true) (muUpTo P u.fst = u.fst)) =>
+      congrArg
+        (fun (z : Prod (P u.fst = true) (muUpTo P u.fst = u.fst)) =>
+          ((u.fst, z) : CanonicalHit P))
+        (canonicalHit_fiber_isProp P u.fst u.snd fib1))
+    v.fst
+    p
+    v.snd
+
+/-- `CanonicalHit P` is an `hProp` (`IsProp (CanonicalHit P)`). -/
+@[hct "1.2", vol3 "chapter-1"]
+theorem canonicalHit_isProp (P : SemidecProp) : IsProp (CanonicalHit P) :=
+  fun (u v : CanonicalHit P) =>
+    canonicalHit_sigma_eq
+      P
+      u
+      v
+      (calc
+        u.fst
+          = muUpTo P u.fst := Eq.symm u.snd.snd
+        _ = muUpTo P v.fst := muUpTo_const_on_hits P u.fst v.fst u.snd.fst v.snd.fst
+        _ = v.fst := v.snd.snd)
+
+/-- **Constructive Minimal-Stage Extraction (`extractCanonicalHit`, `0` axioms)**:
+    Eliminates propositional truncation `Halts P` into `CanonicalHit P` because
+    `CanonicalHit P` is an `hProp`! -/
+@[hct "1.2" "Constructive Witness Extraction from PropTrunc", eff "EffectiveTopos.Dominance.Rosolini", vol3 "chapter-1"]
+def extractCanonicalHit (P : SemidecProp) (h : Halts P) : CanonicalHit P :=
+  PropTrunc.rec (canonicalHit_isProp P) (canonicalHitOfRaw P) h
+
+def haltsOfCanonicalHit (P : SemidecProp) (c : CanonicalHit P) : Halts P :=
+  PropTrunc.mk ((c.fst, c.snd.fst) : RawHit P)
+
+/-- Univalent equivalence `CanonicalHit P ≃ Halts P` (`0` axioms). -/
+@[hct "1.2", vol3 "chapter-1"]
+def canonicalHit_equiv_halts (P : SemidecProp) : CanonicalHit P ≃ Halts P :=
+  (haltsOfCanonicalHit P,
+    (extractCanonicalHit P,
+      (fun (c : CanonicalHit P) =>
+        canonicalHit_isProp P (extractCanonicalHit P (haltsOfCanonicalHit P c)) c,
+       fun (h : Halts P) =>
+        halts_isProp P (haltsOfCanonicalHit P (extractCanonicalHit P h)) h)))
+
+-- ============================================================================
+-- 3. Homotopical Dominances & Rosolini Partiality Monad (`@[hct "3.4"]`)
+-- ============================================================================
+
+/-- A homotopical dominance on `Grpd 0` specifies a class of domain types closed under
+    `Unit` (definedness) and dependent sum `Sigma` (sequential composition). -/
+@[hct "3.4" "Homotopical Dominance", vol3 "chapter-1"]
+def HomotopicalDominance : Type 1 :=
+  Sigma (isDom : Type -> Type),
+    Sigma (_unitDom : isDom Unit),
+      forall (A : Type) (B : A -> Type),
+        isDom A -> (forall (a : A), isDom (B a)) -> isDom (Sigma (a : A), B a)
+
+/-- Partial-map classifier `L_D(Y) := Σ (A : Type), Σ (_ : D.fst A), (A -> Y)` over any `Y : Grpd 0`. -/
+def LiftDom (D : HomotopicalDominance) (Y : Type) : Type 1 :=
+  Sigma (A : Type), Sigma (_ : D.fst A), (A -> Y)
+
+def liftDomTotal (D : HomotopicalDominance) (Y : Type) (y : Y) : LiftDom D Y :=
+  (Unit, (D.snd.fst, fun (_ : Unit) => y))
+
+/-- The Rosolini partiality monad `Part A := Σ (P : SemidecProp), (Halts P -> A)`
+    over an arbitrary untruncated `∞`-groupoid `A : Type` (`Grpd 0`). -/
+@[hct "1.2" "Rosolini Partiality Monad", eff "EffectiveTopos.Dominance.Rosolini", vol3 "chapter-1"]
+def Part (A : Type) : Type :=
+  Sigma (P : SemidecProp), Halts P -> A
+
+def Part.ret {A : Type} (a : A) : Part A :=
+  (nowSchedule, fun (_ : Halts nowSchedule) => a)
+
+def Part.bot (A : Type) : Part A :=
+  (neverSchedule, fun (h : Halts neverSchedule) => Empty.rec (fun _ => A) (halts_never_elim h))
+
+def Part.map {A B : Type} (f : A -> B) (u : Part A) : Part B :=
+  (u.fst, fun (h : Halts u.fst) => f (u.snd h))
+
+/-- Bounded prefix search `anyUpTo Q bound`: returns `true` iff `Q j = true` for some `j <= bound`. -/
+def anyUpTo (Q : SemidecProp) (bound : Nat) : Bool :=
+  Nat.rec
+    (fun _ => Bool)
+    (Q 0)
+    (fun (m : Nat) (prev : Bool) =>
+      Bool.rec (fun _ => Bool) (Q (Nat.succ m)) true prev)
+    bound
+
+theorem anyUpTo_sound (Q : SemidecProp) (bound : Nat) :
+    anyUpTo Q bound = true -> RawHit Q :=
+  Nat.rec
+    (fun (n : Nat) => anyUpTo Q n = true -> RawHit Q)
+    (fun (h0 : Q 0 = true) => (0, h0))
+    (fun (m : Nat) (ih : anyUpTo Q m = true -> RawHit Q) =>
+      Bool.rec
+        (fun (b : Bool) =>
+          b = anyUpTo Q m ->
+          Bool.rec (fun _ => Bool) (Q (Nat.succ m)) true b = true ->
+          RawHit Q)
+        (fun (_hb : false = anyUpTo Q m) (hSucc : Q (Nat.succ m) = true) => (Nat.succ m, hSucc))
+        (fun (hb : true = anyUpTo Q m) (_hTrue : true = true) => ih (Eq.symm hb))
+        (anyUpTo Q m)
+        rfl)
+    bound
+
+theorem anyUpTo_self (Q : SemidecProp) (n : Nat) :
+    Q n = true -> anyUpTo Q n = true :=
+  Nat.rec
+    (fun (k : Nat) => Q k = true -> anyUpTo Q k = true)
+    (fun (h0 : Q 0 = true) => h0)
+    (fun (m : Nat) (_ih : Q m = true -> anyUpTo Q m = true) (hSucc : Q (Nat.succ m) = true) =>
+      Bool.rec
+        (fun (b : Bool) => Bool.rec (fun _ => Bool) (Q (Nat.succ m)) true b = true)
+        hSucc
+        rfl
+        (anyUpTo Q m))
+    n
+
+theorem anyUpTo_mono_step (Q : SemidecProp) (m : Nat) (h : anyUpTo Q m = true) :
+    anyUpTo Q (Nat.succ m) = true :=
+  congrArg (fun (b : Bool) => Bool.rec (fun _ => Bool) (Q (Nat.succ m)) true b) h
+
+theorem anyUpTo_add_right (Q : SemidecProp) (n : Nat) (h : Q n = true) (d : Nat) :
+    anyUpTo Q (Nat.add n d) = true :=
+  Nat.rec
+    (fun (k : Nat) => anyUpTo Q (Nat.add n k) = true)
+    (calc
+      anyUpTo Q (Nat.add n 0)
+        = anyUpTo Q n := congrArg (anyUpTo Q) (Nat.add_zero n)
+      _ = true := anyUpTo_self Q n h)
+    (fun (k : Nat) (ih : anyUpTo Q (Nat.add n k) = true) =>
+      calc
+        anyUpTo Q (Nat.add n (Nat.succ k))
+          = anyUpTo Q (Nat.succ (Nat.add n k)) := congrArg (anyUpTo Q) (Nat.add_succ n k)
+        _ = true := anyUpTo_mono_step Q (Nat.add n k) ih)
+    d
+
+/-- Sequential Rosolini schedule for `Part.bind u f`: at budget `s : Nat`, checks whether `u`
+    has already halted by `s` (via `P (muUpTo P s)`) and, if so, runs up to `s` steps of
+    `f` on the canonical value `u.snd (PropTrunc.mk (muUpTo P s, ...))`! -/
+def bindSchedule {A B : Type} (u : Part A) (f : A -> Part B) (s : Nat) : Bool :=
+  Bool.rec
+    (fun (b : Bool) => b = u.fst (muUpTo u.fst s) -> Bool)
+    (fun _ => false)
+    (fun (hb : true = u.fst (muUpTo u.fst s)) =>
+      let hu : Halts u.fst := PropTrunc.mk ((muUpTo u.fst s, Eq.symm hb) : RawHit u.fst)
+      anyUpTo (f (u.snd hu)).fst s)
+    (u.fst (muUpTo u.fst s))
+    rfl
+
+def bindSchedule_halts_left {A B : Type} (u : Part A) (f : A -> Part B) (s : Nat) :
+    bindSchedule u f s = true -> Halts u.fst :=
+  Bool.rec
+    (fun (b : Bool) =>
+      forall (e : b = u.fst (muUpTo u.fst s)),
+        Bool.rec
+          (fun (b0 : Bool) => b0 = u.fst (muUpTo u.fst s) -> Bool)
+          (fun _ => false)
+          (fun (hb : true = u.fst (muUpTo u.fst s)) =>
+            anyUpTo (f (u.snd (PropTrunc.mk ((muUpTo u.fst s, Eq.symm hb) : RawHit u.fst)))).fst s)
+          b
+          e = true ->
+        Halts u.fst)
+    (fun _ hFalse => Empty.rec (fun _ => Halts u.fst) (Bool.false_ne_true hFalse))
+    (fun (hb : true = u.fst (muUpTo u.fst s)) _ =>
+      PropTrunc.mk ((muUpTo u.fst s, Eq.symm hb) : RawHit u.fst))
+    (u.fst (muUpTo u.fst s))
+    rfl
+
+theorem bindSchedule_halts_right
+    {A B : Type}
+    (u : Part A)
+    (f : A -> Part B)
+    (s : Nat)
+    (hBind : bindSchedule u f s = true) :
+    Halts (f (u.snd (bindSchedule_halts_left u f s hBind))).fst :=
+  Bool.rec
+    (fun (b : Bool) =>
+      forall (e : b = u.fst (muUpTo u.fst s))
+             (hB :
+               Bool.rec
+                 (fun (b0 : Bool) => b0 = u.fst (muUpTo u.fst s) -> Bool)
+                 (fun _ => false)
+                 (fun (hb : true = u.fst (muUpTo u.fst s)) =>
+                   anyUpTo (f (u.snd (PropTrunc.mk ((muUpTo u.fst s, Eq.symm hb) : RawHit u.fst)))).fst s)
+                 b
+                 e = true),
+        Halts
+          (f
+            (u.snd
+              (Bool.rec
+                (fun (b1 : Bool) =>
+                  forall (e1 : b1 = u.fst (muUpTo u.fst s)),
+                    Bool.rec
+                      (fun (b0 : Bool) => b0 = u.fst (muUpTo u.fst s) -> Bool)
+                      (fun _ => false)
+                      (fun (hb : true = u.fst (muUpTo u.fst s)) =>
+                        anyUpTo (f (u.snd (PropTrunc.mk ((muUpTo u.fst s, Eq.symm hb) : RawHit u.fst)))).fst s)
+                      b1
+                      e1 = true ->
+                    Halts u.fst)
+                (fun _ hF => Empty.rec (fun _ => Halts u.fst) (Bool.false_ne_true hF))
+                (fun (hb : true = u.fst (muUpTo u.fst s)) _ =>
+                  PropTrunc.mk ((muUpTo u.fst s, Eq.symm hb) : RawHit u.fst))
+                b
+                e
+                hB))).fst)
+    (fun _ hF =>
+      Empty.rec
+        (fun _ =>
+          Halts
+            (f
+              (u.snd
+                (Empty.rec (fun _ => Halts u.fst) (Bool.false_ne_true hF)))).fst)
+        (Bool.false_ne_true hF))
+    (fun (hb : true = u.fst (muUpTo u.fst s)) (hAny : anyUpTo (f (u.snd (PropTrunc.mk ((muUpTo u.fst s, Eq.symm hb) : RawHit u.fst)))).fst s = true) =>
+      PropTrunc.mk (anyUpTo_sound (f (u.snd (PropTrunc.mk ((muUpTo u.fst s, Eq.symm hb) : RawHit u.fst)))).fst s hAny))
+    (u.fst (muUpTo u.fst s))
+    rfl
+    hBind
+
+/-- Kleisli sequential composition `Part.bind : Part A -> (A -> Part B) -> Part B` (`0` axioms). -/
+@[hct "1.2" "Kleisli Bind on Rosolini Partiality", eff "EffectiveTopos.Dominance.Rosolini", vol3 "chapter-1"]
+def Part.bind {A B : Type} (u : Part A) (f : A -> Part B) : Part B :=
+  (bindSchedule u f,
+   fun (h : Halts (bindSchedule u f)) =>
+     let c := extractCanonicalHit (bindSchedule u f) h
+     let hu := bindSchedule_halts_left u f c.fst c.snd.fst
+     let hv := bindSchedule_halts_right u f c.fst c.snd.fst
+     (f (u.snd hu)).snd hv)
+
+/-- Evaluation of `Part.ret a` at `halts_now` reduces judgmentally to `a`. -/
+theorem part_ret_eval {A : Type} (a : A) :
+    (Part.ret a).snd halts_now = a :=
+  rfl
+
+/-- Functorial identity law `Part.map id u = u` up to `Eta`. -/
+theorem part_map_id {A : Type} (u : Part A) :
+    (Part.map (fun (x : A) => x) u).fst = u.fst :=
+  rfl
+
+/-- Propositional dominance recovery (`@[hct "3.4"]`): all `hProp` types form a
+    `HomotopicalDominance` via `Unit.isProp` and `IsTruncFromProp.sigma 0`! -/
+@[hct "3.4" "Propositional Dominance Witness", vol3 "chapter-1"]
+def PropositionalDominance : HomotopicalDominance :=
+  (fun (X : Type) => IsProp X,
+    (Unit.isProp,
+     fun (A : Type) (B : A -> Type) (hA : IsProp A) (hB : forall (a : A), IsProp (B a)) =>
+       IsTruncFromProp.sigma 0 A B hA hB))
+
+end Computability

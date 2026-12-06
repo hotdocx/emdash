@@ -86,6 +86,12 @@ export declare function pushoutIndGlueBetaTypeAndVal(pushoutTy: Extract<VGrpd, {
 export declare function trunc0IndVal(truncTy: Extract<VGrpd, {
     tag: 'v-trunc0-grpd';
 }>, motiveNameHint: string, motiveLevel: number, motive: (u: Value) => VGrpd, isSetMotiveTy: VGrpd, isSetMotive: Value, inNameHint: string, inCase: (x: Value) => Value, rawScrutinee: Value): Value;
+export declare function truncIndVal(truncTy: Extract<VGrpd, {
+    tag: 'v-trunc-grpd';
+}>, motiveNameHint: string, motiveLevel: number, motive: (u: Value) => VGrpd, isTruncMotiveTy: VGrpd, isTruncMotive: Value, inNameHint: string, inCase: (x: Value) => Value, rawScrutinee: Value): Value;
+export declare function wElimVal(wTy: Extract<VGrpd, {
+    tag: 'v-w-grpd';
+}>, motiveNameHint: string, motiveLevel: number, motive: (w: Value) => VGrpd, aNameHint: string, fNameHint: string, ihNameHint: string, stepCase: (a: Value, f: Value, ih: Value) => Value, rawScrutinee: Value): Value;
 export declare function idVal(cat: VCat, x: Value): Value;
 export declare function isIdentityCellVal(cat: VCat, src: Value, dst: Value, cell: Value, lvl?: number): boolean;
 export declare function compVal(cat: VCat, x: Value, y: Value, z: Value, second: Value, first: Value): Value;

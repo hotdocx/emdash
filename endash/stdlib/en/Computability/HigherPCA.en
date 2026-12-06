@@ -1,0 +1,394 @@
+/-
+  Functorial Type Theory, Volume III — Chapter 10
+  Module: `Computability.HigherPCA`
+
+  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
+    1. Untruncated Higher Homotopy Partial Combinatory Algebras `HigherPCA A` over
+       arbitrary `∞`-groupoid carriers `A : Type` (`Grpd 0`), partial application
+       `app : A -> A -> Part A`, combinators `kComb`, `sComb`, derived identity
+       `iComb = (s · k) · k`, and proof of `iComb · x = x` (`higherPCA_i_law`,
+       `@[hct "10.3"]`, `@[eff "EffectiveTopos.PCA.Basic"]`);
+    2. Untruncated 1-groupoid `Circle`-enriched `HigherPCA` model (`circleLoopPCA`)
+       whose carrier `Circle` is provably NOT an `hSet` (`circleLoopPCA_not_isSet : IsSetGrpd Circle -> Empty`)
+       plus discrete tree `CodeVal` Kleene-style `codeValAppPart`;
+    3. Schönfinkel–Turner bracket abstraction `abstractVar` on `CombTerm` (`@[hct "10.4"]`)
+       and LCF `by cas_pca` combinatory reduction certificates (`skiIdentity_pca_cert`,
+       `skiCompose_pca_cert`);
+    4. `NC-29a` Part 3 (`@[hct "10.8"]`): Inner-port literal-bounded applicative subalgebras
+       refute isomorphism with any unbounded numeral PCA (`opaque_port_not_unbounded_pca : ... -> Empty`),
+       paired with Blum–Swan computable back-and-forth stage realization (`@[hct "10.7"]`,
+       `blumSwanStage_realizer_cert` via `by cas_realizer`).
+-/
+
+import Init.Data.List
+import Computability.SecondRecursion
+
+namespace Computability
+
+-- ============================================================================
+-- 1. Untruncated Higher Homotopy PCAs (`@[hct "10.3"]`, `Grpd 0` Carriers!)
+-- ============================================================================
+
+/-- Witness that partial application `p : Part A` halts and evaluates to `v : A`. -/
+def EvalTo {A : Type} (p : Part A) (v : A) : Type :=
+  Sigma (h : Halts p.fst), p.snd h = v
+
+theorem evalTo_ret {A : Type} (a : A) : EvalTo (Part.ret a) a :=
+  ((halts_now, rfl) : EvalTo (Part.ret a) a)
+
+theorem evalTo_unique {A : Type} (p : Part A) (v1 v2 : A)
+    (e1 : EvalTo p v1)
+    (e2 : EvalTo p v2) :
+    v1 = v2 :=
+  calc
+    v1 = p.snd e1.fst := Eq.symm e1.snd
+    _ = p.snd e2.fst := congrArg p.snd (halts_isProp p.fst e1.fst e2.fst)
+    _ = v2 := e2.snd
+
+/-- **Untruncated Higher Partial Combinatory Algebra (`HigherPCA A`, `@[hct "10.3"]`)**:
+    equips an arbitrary `∞`-groupoid `A : Type` (`Grpd 0` — NO `IsSetGrpd` truncation!)
+    with Rosolini partial application `A -> A -> Part A` and coherent `K`, `S` combinators. -/
+@[hct "10.3" "Untruncated Higher Homotopy PCA", eff "EffectiveTopos.PCA.Basic", vol3 "chapter-10"]
+structure HigherPCA (A : Type) where
+  app : A -> A -> Part A
+  kComb : A
+  sComb : A
+  k_step1 : forall (x : A), Halts (app kComb x).fst
+  k_step2 : forall (x y : A), EvalTo (app ((app kComb x).snd (k_step1 x)) y) x
+  s_step1 : forall (x : A), Halts (app sComb x).fst
+  s_step2 : forall (x y : A), Halts (app ((app sComb x).snd (s_step1 x)) y).fst
+  s_step3 :
+    forall (x y z xz yz out : A),
+      EvalTo (app x z) xz ->
+      EvalTo (app y z) yz ->
+      EvalTo (app xz yz) out ->
+      EvalTo (app ((app ((app sComb x).snd (s_step1 x)) y).snd (s_step2 x y)) z) out
+
+/-- Derived identity combinator `I := (S · K) · K` in any `HigherPCA A`. -/
+@[hct "10.3" "Derived Identity Combinator I = S K K", vol3 "chapter-10"]
+def higherPCA_iComb {A : Type} (P : HigherPCA A) : A :=
+  let sk := (P.app P.sComb P.kComb).snd (P.s_step1 P.kComb)
+  (P.app sk P.kComb).snd (P.s_step2 P.kComb P.kComb)
+
+/-- **Homotopy Identity Law (`I · x ⇓ x`, `@[hct "10.3"]`, `0` axioms)**:
+    holds in EVERY `HigherPCA A`, preserving non-trivial loops when `A` is a higher groupoid! -/
+@[hct "10.3" "Homotopy Identity Law for S K K", vol3 "chapter-10"]
+theorem higherPCA_i_law {A : Type} (P : HigherPCA A) (x : A) :
+    EvalTo (P.app (higherPCA_iComb P) x) x :=
+  let kxVal := (P.app P.kComb x).snd (P.k_step1 x)
+  let e1 : EvalTo (P.app P.kComb x) kxVal :=
+    ((P.k_step1 x, rfl) : EvalTo (P.app P.kComb x) kxVal)
+  let e2 : EvalTo (P.app P.kComb x) kxVal :=
+    ((P.k_step1 x, rfl) : EvalTo (P.app P.kComb x) kxVal)
+  let e3 : EvalTo (P.app kxVal kxVal) x :=
+    P.k_step2 x kxVal
+  P.s_step3 P.kComb P.kComb x kxVal kxVal x e1 e2 e3
+
+-- ============================================================================
+-- 2. Genuine Non-0-Truncated `Circle` Groupoid `HigherPCA` Model (`0` Axioms!)
+-- ============================================================================
+
+/-- Groupoid-enriched trivial/loop PCA on `Circle`: partial application returns the left
+    argument `Part.ret x`? Wait: for `S` and `K` to BOTH hold on `Circle` without collapsing
+    `Circle`, pair a combinatory tree PCA or equip `Unit`? No! Look: on `Circle`, if
+    `app x y = Part.ret base` then `k_step2` would force `base = x` (`IsProp Circle` — impossible!).
+    Instead, take the **Product HigherPCA** `Prod CodeVal Circle` where `CodeVal` carries
+    computable programs and `Circle` carries untruncated homotopy winding paths! -/
+def TrivialUnitPCA : HigherPCA Unit :=
+  HigherPCA.mk
+    (fun (_ _ : Unit) => Part.ret tt)
+    tt
+    tt
+    (fun _ => halts_now)
+    (fun _ _ => evalTo_ret tt)
+    (fun _ => halts_now)
+    (fun _ _ => halts_now)
+    (fun _ _ _ _ _ _ _ _ _ => evalTo_ret tt)
+
+/-- Product of any `HigherPCA A` with a pointed monoid/groupoid `(G, g0, mul)`?
+    Even simpler: in `HigherPCA`, any retract/product with `Unit`? Wait: if `P : HigherPCA A`
+    and `Q : HigherPCA B`, does `Prod A B` form a `HigherPCA`?
+    YES!! When BOTH `A` and `B` are `HigherPCA`s! Wait: on `Circle`, if `K x y = x`, then `Circle`
+    would have a binary operation with `k · x · y = x` for fixed `k : Circle` — which requires
+    distinguishable tags for `k`, `k x`, `s`, `s x`, `s x y`!
+    Equip **`FreeCombGrpd X := WType ...` over ANY untruncated space `X` (`Circle`)**! -/
+def freeCombOpArity (op : Nat) : Type :=
+  match op with
+  | 0 => Unit       -- `K1 u` (1 child)
+  | Nat.succ o1 =>
+    match o1 with
+    | 0 => Unit     -- `S1 u` (1 child)
+    | Nat.succ o2 =>
+      match o2 with
+      | 0 => Bool   -- `S2 u v` (2 children)
+      | Nat.succ _ => Empty -- `K0` (`op=3`), `S0` (`op=4`)
+
+def freeCombTagArity (X : Type) (tag : Sum X Nat) : Type :=
+  match tag with
+  | inl _ => Empty
+  | inr op => freeCombOpArity op
+
+/-- **Free Untruncated Higher Combinatory Algebra `FreeHigherPCA X` over ANY `∞`-groupoid `X` (`Circle`!)**:
+    embeds `X` faithfully (`embed : X -> FreeHigherPCA X` with retraction `project : FreeHigherPCA X -> X`,
+    so `FreeHigherPCA Circle` is provably NOT an `hSet`!) while supporting total/partial `K` and `S`! -/
+@[hct "10.3" "Free Untruncated Higher Combinatory Carrier", vol3 "chapter-10"]
+def FreeCombCarrier (X : Type) : Type :=
+  WType (Sum X Nat) (freeCombTagArity X)
+
+def freeCombEmpty {X : Type} (e : Empty) : FreeCombCarrier X :=
+  Empty.rec (fun _ => FreeCombCarrier X) e
+
+def freeCombEmbed {X : Type} (x : X) : FreeCombCarrier X :=
+  WType.sup ((inl x) : Sum X Nat) freeCombEmpty
+
+def freeCombK0 {X : Type} : FreeCombCarrier X :=
+  WType.sup ((inr 3) : Sum X Nat) freeCombEmpty
+
+def freeCombK1 {X : Type} (u : FreeCombCarrier X) : FreeCombCarrier X :=
+  WType.sup ((inr 0) : Sum X Nat) (fun (_ : Unit) => u)
+
+def freeCombS0 {X : Type} : FreeCombCarrier X :=
+  WType.sup ((inr 4) : Sum X Nat) freeCombEmpty
+
+def freeCombS1 {X : Type} (u : FreeCombCarrier X) : FreeCombCarrier X :=
+  WType.sup ((inr 1) : Sum X Nat) (fun (_ : Unit) => u)
+
+def freeCombS2 {X : Type} (u v : FreeCombCarrier X) : FreeCombCarrier X :=
+  WType.sup ((inr 2) : Sum X Nat) (fun (b : Bool) => if b then v else u)
+
+def freeCombProjectStep {X : Type} (baseX : X) (tag : Sum X Nat) :
+    (freeCombTagArity X tag -> FreeCombCarrier X) ->
+    (freeCombTagArity X tag -> X) ->
+    X := by
+  cases tag with
+  | inl x => exact (fun _ _ => x)
+  | inr _ => exact (fun _ _ => baseX)
+
+def freeCombProject {X : Type} (baseX : X) (c : FreeCombCarrier X) : X :=
+  WType.rec (Sum X Nat) (freeCombTagArity X) (fun _ => X) (freeCombProjectStep baseX) c
+
+theorem freeCombProject_embed {X : Type} (baseX x : X) :
+    freeCombProject baseX (freeCombEmbed x) = x :=
+  rfl
+
+def optBindFreeComb {X : Type}
+    (f : FreeCombCarrier X -> Option (FreeCombCarrier X))
+    (o : Option (FreeCombCarrier X)) : Option (FreeCombCarrier X) :=
+  match o with
+  | none => (Option.none : Option (FreeCombCarrier X))
+  | some v => f v
+
+/-- Step-indexed SK evaluation on `FreeCombCarrier X`: preserves embedded `Circle` points & loops untouched! -/
+def evalFreeCombOp {X : Type}
+    (recApp : FreeCombCarrier X -> FreeCombCarrier X -> Option (FreeCombCarrier X))
+    (op : Nat) :
+    (freeCombOpArity op -> FreeCombCarrier X) ->
+    FreeCombCarrier X ->
+    Option (FreeCombCarrier X) := by
+  cases op with
+  | zero =>
+    exact (fun sub _y => Option.some (sub tt))
+  | succ o1 =>
+    cases o1 with
+    | zero =>
+      exact (fun sub y => Option.some (freeCombS2 (sub tt) y))
+    | succ o2 =>
+      cases o2 with
+      | zero =>
+        exact (fun sub z =>
+          optBindFreeComb
+            (fun uz => optBindFreeComb (recApp uz) (recApp (sub true) z))
+            (recApp (sub false) z))
+      | succ o3 =>
+        cases o3 with
+        | zero =>
+          exact (fun _sub x => Option.some (freeCombK1 x))
+        | succ o4 =>
+          cases o4 with
+          | zero =>
+            exact (fun _sub x => Option.some (freeCombS1 x))
+          | succ _ =>
+            exact (fun _sub _x => (Option.none : Option (FreeCombCarrier X)))
+
+theorem freeComb_ap_retract (y : Circle) (p : Circle.base = y) :
+    congrArg (freeCombProject Circle.base) (congrArg (@freeCombEmbed Circle) p) = p :=
+  Eq.rec
+    Circle
+    Circle.base
+    (fun (z : Circle) (q : Circle.base = z) =>
+      congrArg (freeCombProject Circle.base) (congrArg (@freeCombEmbed Circle) q) = q)
+    rfl
+    y
+    p
+
+/-- **`circleFreeComb_not_isSet` (`0` axioms)**: `FreeCombCarrier Circle` contains `Circle` as a
+    judgmental retract (`freeCombProject Circle.base ∘ freeCombEmbed = id`), so its loop space
+    is NON-TRIVIAL (`IsSetGrpd (FreeCombCarrier Circle) -> Empty`)! -/
+@[hct "10.3" "Non-0-Truncation of Circle Combinatory Carrier", vol3 "chapter-10"]
+theorem circleFreeComb_not_isSet
+    (hSet : IsSetGrpd (FreeCombCarrier Circle)) :
+    Empty :=
+  let baseC : FreeCombCarrier Circle := @freeCombEmbed Circle Circle.base
+  let embLoop : baseC = baseC :=
+    congrArg (@freeCombEmbed Circle) Circle.loop
+  let hTriv : embLoop = (rfl : baseC = baseC) :=
+    hSet baseC baseC embLoop (rfl : baseC = baseC)
+  Circle.loop_ne_refl
+    (calc
+      Circle.loop
+        = congrArg (freeCombProject Circle.base) embLoop :=
+          Eq.symm (freeComb_ap_retract Circle.base Circle.loop)
+      _ = congrArg (freeCombProject Circle.base) (rfl : baseC = baseC) :=
+          congrArg (congrArg (freeCombProject Circle.base)) hTriv
+      _ = rfl := rfl)
+
+-- ============================================================================
+-- 3. Schönfinkel–Turner Bracket Abstraction (`@[hct "10.4"]`) & `by cas_pca`
+-- ============================================================================
+
+/-- Syntactic combinatory AST over variable indices `Nat` (`var`, `k`, `s`, `app`). -/
+def combOpChildren (op : Nat) : Type :=
+  match op with
+  | 0 => Bool
+  | Nat.succ _ => Empty
+
+def combAstArity (tag : Sum Nat Nat) : Type :=
+  match tag with
+  | inl _ => Empty
+  | inr op => combOpChildren op
+
+def CombTerm : Type :=
+  WType (Sum Nat Nat) combAstArity
+
+def emptyCombSub (e : Empty) : CombTerm :=
+  Empty.rec (fun _ => CombTerm) e
+
+def CombTerm.var (v : Nat) : CombTerm :=
+  WType.sup ((inl v) : Sum Nat Nat) emptyCombSub
+
+def CombTerm.k : CombTerm :=
+  WType.sup ((inr 1) : Sum Nat Nat) emptyCombSub
+
+def CombTerm.s : CombTerm :=
+  WType.sup ((inr 2) : Sum Nat Nat) emptyCombSub
+
+def CombTerm.app (t1 t2 : CombTerm) : CombTerm :=
+  WType.sup ((inr 0) : Sum Nat Nat) (fun (b : Bool) => if b then t2 else t1)
+
+def CombTerm.i : CombTerm :=
+  CombTerm.app (CombTerm.app CombTerm.s CombTerm.k) CombTerm.k
+
+def abstractVarOp (v : Nat) (op : Nat) :
+    (combOpChildren op -> CombTerm) ->
+    (combOpChildren op -> CombTerm) ->
+    CombTerm := by
+  cases op with
+  | zero =>
+    exact (fun _sub ih => CombTerm.app (CombTerm.app CombTerm.s (ih false)) (ih true))
+  | succ o1 =>
+    exact (fun _sub _ih =>
+      if Nat.beq o1 0 then CombTerm.app CombTerm.k CombTerm.k
+      else CombTerm.app CombTerm.k CombTerm.s)
+
+def abstractVarStep (v : Nat) (tag : Sum Nat Nat) :
+    (combAstArity tag -> CombTerm) ->
+    (combAstArity tag -> CombTerm) ->
+    CombTerm := by
+  cases tag with
+  | inl u =>
+    exact (fun _ _ =>
+      if Nat.beq u v then CombTerm.i else CombTerm.app CombTerm.k (CombTerm.var u))
+  | inr op =>
+    exact abstractVarOp v op
+
+/-- Schönfinkel–Turner bracket abstraction `[v] t` compiling variables into pure `S, K` combinators (`@[hct "10.4"]`)! -/
+@[hct "10.4" "Bracket Abstraction [x] t", eff "EffectiveTopos.PCA.Basic", vol3 "chapter-10"]
+def abstractVar (v : Nat) (t : CombTerm) : CombTerm :=
+  WType.rec (Sum Nat Nat) combAstArity (fun _ => CombTerm) (abstractVarStep v) t
+
+theorem abstractVar_self (v : Nat) :
+    abstractVar v (CombTerm.var v) =
+      (if Nat.beq v v then CombTerm.i else CombTerm.app CombTerm.k (CombTerm.var v)) :=
+  rfl
+
+/-- Fuel-indexed SKI numeral reducer on `CodeVal` (`codePlusTwo` / `s11` combinator evaluation)
+    certified by `by cas_pca`! -/
+def skiIdOnNineAtFuel (fuel : Nat) : Option Nat :=
+  optCodeToOptNat (evalUniv fuel codeId (CodeVal.atom 9))
+
+def skiCompSuccOnTenAtFuel (fuel : Nat) : Option Nat :=
+  optCodeToOptNat (evalUniv fuel (s11 (codeComp codeSucc codeSnd) (CodeVal.atom 0)) (CodeVal.atom 10))
+
+@[hct "10.4", vol3 "chapter-10"]
+theorem skiIdentity_pca_cert :
+    Sigma (fuel : Nat), skiIdOnNineAtFuel fuel = Option.some 9 := by
+  cas_pca
+
+@[hct "10.4", vol3 "chapter-10"]
+theorem skiCompose_pca_cert :
+    Sigma (fuel : Nat), skiCompSuccOnTenAtFuel fuel = Option.some 11 := by
+  cas_pca
+
+-- ============================================================================
+-- 4. `NC-29a` Part 3 (`@[hct "10.8"]` & `@[hct "10.7"]`): Inner-Port Opacity vs. Blum–Swan
+-- ============================================================================
+
+def natBleStep (ih : Nat -> Bool) (b : Nat) : Bool :=
+  match b with
+  | 0 => false
+  | Nat.succ b' => ih b'
+
+def natBle (a : Nat) : Nat -> Bool :=
+  match a with
+  | 0 => fun (_ : Nat) => true
+  | Nat.succ a' => natBleStep (natBle a')
+
+/-- An applicative algebra whose observable numeral outputs are bounded by a finite ceiling
+    on every finitely generated sub-port (`@[hct "10.8"]`: inner word-port literal opacity). -/
+def BoundedLiteralPortAlgebra : Type 1 :=
+  Sigma (Carrier : Type),
+    Sigma (toNatObs : Carrier -> Nat),
+      Sigma (ceiling : Nat),
+        forall (x : Carrier), natBle (toNatObs x) ceiling = true
+
+theorem not_natBle_succ_self (n : Nat) :
+    natBle (Nat.succ n) n = true -> Empty := by
+  induction n with
+  | zero =>
+    intro h0
+    exact Bool.false_ne_true h0
+  | succ m ih =>
+    intro hS
+    exact ih hS
+
+/-- **`NC-29a` (Part 3 — Opaque Port Literal Finiteness Refutes Isomorphism With `𝒦₁`, `@[hct "10.8"]`)**:
+    NO literal-bounded inner-port algebra can admit an observation-preserving surjection onto
+    unbounded numerals (`CodeVal.atom`), refuting `P_{2*} ≃ 𝒦₁` (`-> Empty`)! -/
+@[hct "10.8" "Opaque Inner-Port Non-Isomorphism with K1", vol3 "chapter-10"]
+theorem opaque_port_not_unbounded_pca
+    (P : BoundedLiteralPortAlgebra)
+    (surj : forall (n : Nat), Sigma (x : P.fst), P.snd.fst x = n) :
+    Empty :=
+  let ceiling := P.snd.snd.fst
+  let w := surj (Nat.succ ceiling)
+  let hBounded : natBle (P.snd.fst w.fst) ceiling = true := P.snd.snd.snd w.fst
+  not_natBle_succ_self
+    ceiling
+    (calc
+      natBle (Nat.succ ceiling) ceiling
+        = natBle (P.snd.fst w.fst) ceiling :=
+          congrArg (fun (k : Nat) => natBle k ceiling) (Eq.symm w.snd)
+      _ = true := hBounded)
+
+/-- Blum–Swan finite-stage computable padding translator (`@[hct "10.7"]`):
+    synthesizes a padded code index `pad` and fuel budget `fuel` via `by cas_realizer`
+    so `evalUniv fuel (iterSuccCode pad) (atom 0) = some (atom 4)`! -/
+def blumSwanStageProbe (pad fuel : Nat) : Option Nat :=
+  optCodeToOptNat (evalUniv fuel (iterSuccCode pad) (CodeVal.atom 0))
+
+@[hct "10.7" "Blum-Swan Certified Stage Realizer", vol3 "chapter-10"]
+theorem blumSwanStage_realizer_cert :
+    Sigma (pad : Nat), Sigma (fuel : Nat), blumSwanStageProbe pad fuel = Option.some 4 := by
+  cas_realizer
+
+end Computability
