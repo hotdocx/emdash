@@ -13,7 +13,7 @@
       "sectionCount": 48,
       "totalClaims": 205,
       "checkedClaims": 196,
-      "literateBlocksChecked": 0,
+      "literateBlocksChecked": 12,
       "sections": [
         {
           "id": "edition-notice",
@@ -1537,7 +1537,7 @@
       "sectionCount": 35,
       "totalClaims": 92,
       "checkedClaims": 92,
-      "literateBlocksChecked": 0,
+      "literateBlocksChecked": 65,
       "sections": [
         {
           "id": "edition-notice",
@@ -2255,7 +2255,7 @@
       "sectionCount": 35,
       "totalClaims": 90,
       "checkedClaims": 90,
-      "literateBlocksChecked": 0,
+      "literateBlocksChecked": 54,
       "sections": [
         {
           "id": "edition-notice",
@@ -2947,7 +2947,7 @@
       "sectionCount": 27,
       "totalClaims": 37,
       "checkedClaims": 37,
-      "literateBlocksChecked": 0,
+      "literateBlocksChecked": 18,
       "sections": [
         {
           "id": "edition-notice",

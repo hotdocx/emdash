@@ -1,39 +1,72 @@
 {
   "format": "endash-deck-series-v1",
   "seriesId": "endash-monograph-decks",
-  "title": "Functorial Type Theory, Higher Algebra, & Algebraic Geometry — Multi-Resolution Walkthroughs",
+  "title": "Functorial Type Theory, Higher Algebra, Algebraic Geometry, & Higher Computability — Multi-Resolution Walkthroughs",
   "voiceProfile": {
     "voiceId": "marin",
     "wordsPerMinute": 145,
     "minSlideSec": 8,
     "maxSlideSec": 75
   },
+  "pacingProfile": {
+    "defaultMode": "study",
+    "multipliers": {
+      "brisk": 1.0,
+      "seminar": 1.5,
+      "study": 2.0,
+      "deep": 3.0
+    },
+    "defaultPostSlideHoldSec": 6.0
+  },
   "lexicon": [
     { "token": "endash", "spoken": "Endash", "kind": "identifier" },
     { "token": "WalkingEnd", "spoken": "Walking End", "kind": "identifier" },
+    { "token": "WalkingArrow", "spoken": "Walking Arrow", "kind": "identifier" },
     { "token": "Groupoidify", "spoken": "Groupoid-ify", "kind": "identifier" },
+    { "token": "Sheafify", "spoken": "Sheaf-ify", "kind": "identifier" },
     { "token": "StrictCat", "spoken": "Strict Cat", "kind": "identifier" },
     { "token": "GrayCat", "spoken": "Gray Cat", "kind": "identifier" },
+    { "token": "CatCart", "spoken": "Cat Cart", "kind": "identifier" },
+    { "token": "CatLax", "spoken": "Cat Lax", "kind": "identifier" },
+    { "token": "WType", "spoken": "W-Type", "kind": "identifier" },
+    { "token": "PropTrunc", "spoken": "Prop Trunc", "kind": "identifier" },
+    { "token": "SetQuot", "spoken": "Set Quot", "kind": "identifier" },
+    { "token": "Došen", "spoken": "Doshen", "kind": "identifier" },
     { "token": "CommRing1", "spoken": "Commutative Ring One", "kind": "identifier" },
     { "token": "QCoh", "spoken": "quasi-coherent sheaves", "kind": "acronym" },
     { "token": "NbE", "spoken": "normalization by evaluation", "kind": "acronym" },
     { "token": "GRH", "spoken": "Generalized Riemann Hypothesis", "kind": "acronym" },
     { "token": "RH", "spoken": "Riemann Hypothesis", "kind": "acronym" },
+    { "token": "HCT", "spoken": "Higher Computability Theory", "kind": "acronym" },
     { "token": ".en", "spoken": "dot E-N", "kind": "identifier" }
   ],
   "presetArcs": [
     {
       "id": "executive-tour",
-      "title": "Executive Overview: Direct Glued NbE & the Three-Volume Monograph",
-      "summary": "A concise introduction to how Endash verifies 7,721 zero-axiom declarations across directed type theory, higher algebra, and algebraic geometry.",
+      "title": "Executive Overview: Direct Glued NbE & the Four-Volume Monograph",
+      "summary": "A concise introduction to how Endash verifies 8,281 zero-axiom declarations across directed type theory, higher algebra, algebraic geometry, and higher computability.",
       "targetUnitIds": [
         "L0-endash-architecture",
         "L0-vol0-directed-foundations",
         "L0-vol1-higher-algebra",
-        "L0-vol2-rh-four-status-spine"
+        "L0-vol2-rh-four-status-spine",
+        "L0-vol3-higher-computability"
       ],
       "recommendedAudience": "broad",
       "recommendedMinutes": 6
+    },
+    {
+      "id": "ftt-poster-tour",
+      "title": "Formal Type Theory Specification Poster Tour (Kernel v2.1.0 · 11 Scenes)",
+      "summary": "A complete narrated walkthrough of the ISO A0 Formal Type Theory poster: from the Groupoidify-Path-Obj adjoint triple, bitstream duality, W-types, and Nat-indexed truncations to functorial lifting, 3-cell cylinders, Glued NbE, and worked micro-derivations.",
+      "targetUnitIds": [
+        "L0-poster-overview-and-bridge",
+        "L1-poster-col1-universes-duality-grpd",
+        "L1-poster-col2-functorial-lifting-transfors",
+        "L1-poster-col3-hits-nbe-derivations"
+      ],
+      "recommendedAudience": "specialist",
+      "recommendedMinutes": 12
     },
     {
       "id": "sharp-hasse-and-rh-audit",
@@ -86,6 +119,11 @@
     "units/09-L0-vol2-rh-four-status-spine.json",
     "units/10-L1-vol2-ch14-certified-weil-trace.json",
     "units/11-L1-vol2-ch24-sharp-hasse.json",
-    "units/12-L2-vol2-ch24-sharp-hasse-nc24c.json"
+    "units/12-L2-vol2-ch24-sharp-hasse-nc24c.json",
+    "units/13-L0-vol3-higher-computability.json",
+    "units/14-L0-poster-overview-and-bridge.json",
+    "units/15-L1-poster-col1-universes-duality-grpd.json",
+    "units/16-L1-poster-col2-functorial-lifting-transfors.json",
+    "units/17-L1-poster-col3-hits-nbe-derivations.json"
   ]
 }

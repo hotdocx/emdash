@@ -1,8 +1,8 @@
 {
   "format": "endash-public-release-v1",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "releaseDate": "2026-12-06",
-  "sourceRevision": "b7a2a457035efc52a573e8506bf748d5727e128d",
+  "sourceRevision": "1b2473ccf025e5d76bec2995b0626f50cbfdbbe3",
   "tcbPinSha256": "2fd52685065752836fa3d861307db22fabc64842b22666caf43c59608457e788",
   "verifiedDeclarations": 8281,
   "zeroAxioms": true,
@@ -11,6 +11,8 @@
     "mcpSha256": "baf18bbce38282e6e8bb1c8af6769d6d38a4f17d96fe9ef8fcb92b0b919a5404",
     "browserSha256": "8507c5a6cd4c128a394005e4d64850faa5a28f95b0939529d34f55fa48f40306",
     "coreSnapshotSha256": "0e789cf1673457c30fbcba2eed2236bc5083d3ca39786e021069680bf5fa8adc",
-    "enEnsnapsGzSha256": "1e7f7265b234dddacf37b355e14b139fc8787b6c6456af61fbf7ad6b560f972f"
+    "enEnsnapsGzSha256": "1e7f7265b234dddacf37b355e14b139fc8787b6c6456af61fbf7ad6b560f972f",
+    "posterPdfSha256": "43042236964b58e0fc1ac6af480325f6164656d0b5124902105934927148cdd4",
+    "posterPngSha256": "a2e85bebc6ac040e2559c39d5c02867f7ce45d27c5353b6168e7ad01340e29ba"
   }
 }

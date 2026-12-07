@@ -1,6 +1,6 @@
 {
   "name": "endash",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "description": "Standalone direct Functorial Type Theory prover, plain-source .en & .ts libraries, certified CAS, CLI, MCP server, Playground, and Four-Volume Monograph Series",
   "license": "ISC",
@@ -16,6 +16,8 @@
     "book:check": "node prebuilt/endash-cli.cjs book check books",
     "book:build": "node prebuilt/endash-cli.cjs book build books --out prebuilt/books",
     "book:pdf": "node scripts/render-books-pdf.mjs prebuilt/books books/pdf",
-    "book:pdf:check": "node scripts/check-books-pdf.mjs prebuilt/books books/pdf"
+    "book:pdf:check": "node scripts/check-books-pdf.mjs prebuilt/books books/pdf",
+    "poster:render": "node scripts/render-poster-a0.mjs books/poster",
+    "poster:check": "node scripts/check-poster-a0.mjs books/poster"
   }
 }

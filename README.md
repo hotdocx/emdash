@@ -2,7 +2,7 @@
 
 **Read the Books & Research Papers:**
 - **emdash Monograph (`v3.2`)** — [*Functorial Type Theory: Univalent Foundations for Mathematics*](./docs/emdash-book.pdf) ([Markdown](./docs/emdash-book.md) · [Overview Paper PDF](./docs/emdash3_2.pdf) · [Zenodo DOI `10.5281/zenodo.21544186`](https://doi.org/10.5281/zenodo.21544186) · [Live Integrated Reviewer](https://hotdocx.github.io/emdash/))
-- **endash Research Paper & Formal Type Theory (`v0.1.4`)** — [*Functorial Type Theory Without the Profunctor Ladder: Direct Glued Normalization-by-Evaluation, Certified Algebra, and Machine-Checked Geometry in `endash`*](./endash/books/pdf/endash-research-paper.pdf) ([Markdown](./endash/RESEARCH_PAPER.md) · [Formal Type Theory Rules](./endash/FORMAL_TYPE_THEORY.md) · [Executive Overview PDF](./endash/books/pdf/endash-overview-article.pdf))
+- **endash Research Paper, ISO A0 Poster, & Formal Type Theory (`v0.1.5`)** — [*Functorial Type Theory Without the Profunctor Ladder: Direct Glued Normalization-by-Evaluation, Certified Algebra, and Machine-Checked Geometry in `endash`*](./endash/books/pdf/endash-research-paper.pdf) ([Markdown](./endash/RESEARCH_PAPER.md) · [Formal Type Theory Rules](./endash/FORMAL_TYPE_THEORY.md) · [ISO A0 Specification Poster PDF](./endash/books/poster/endash-formal-type-theory-poster-a0.pdf) · [Narrated Poster Presentation](https://hotdocx.github.io/slideshows/endash-ftt-poster-2026/) · [Executive Overview PDF](./endash/books/pdf/endash-overview-article.pdf))
 - **endash Four-Volume Machine-Checked Series (`8,281` `0`-axiom declarations):**
   - [**Volume 0** — *Functorial Type Theory: Univalent Foundations for Mathematics* (`1.3.0-endash`)](./endash/books/pdf/endash-vol0-foundations.pdf)
   - [**Volume I** — *Functorial Type Theory, Volume I: Synthetic & Computational Higher Algebra* (`1.1.0-endash`)](./endash/books/pdf/endash-vol1-higher-algebra.pdf)
@@ -21,7 +21,7 @@ The repository unites two complementary realizations of the same foundational ma
 
 1. **`emdash` (`v3.2`, [`emdash2/`](./emdash2/) + [`src/v3_2/`](./src/v3_2/) + [`packages/emdash/`](./packages/emdash/))**:
    The authoritative Lambdapi logical-framework specification (`emdash2/emdash3_2.lp` and one-way extension modules), paired with a backend-neutral explicit Core checker in TypeScript, a client-side browser reviewer, native polynomial/homological algebra engines, and AI-native workspace/plugin workflows ([`plugins/emdash/`](./plugins/emdash/README.md) & [`plugins/emdash-cloud/`](./plugins/emdash-cloud/README.md)).
-2. **`endash` (`v0.1.4`, [`endash/`](./endash/README.md) & [`github.com/hotdocx/endash`](https://github.com/hotdocx/endash))**:
+2. **`endash` (`v0.1.5`, [`endash/`](./endash/README.md) & [`github.com/hotdocx/endash`](https://github.com/hotdocx/endash))**:
    A standalone, zero-dependency direct **Glued Normalization-by-Evaluation (NbE)** prover, Lean 4-compatible `.en` surface language, 17-tactic LCF-certified `BigInt` CAS, CLI/MCP server, `< 215 KiB` gzipped browser prover, and four-volume `0`-axiom monograph library (`@hotdocx/endash-kernel` & `@hotdocx/endash-stdlib`).
 
 ---
@@ -35,7 +35,7 @@ The repository unites two complementary realizations of the same foundational ma
 | [`emdash-template/`](./emdash-template/) | Standalone client-side browser workbench & [live integrated reviewer](https://hotdocx.github.io/emdash/) | `./scripts/pnpmw run reviewer:dev` |
 | [`emdash2/print/`](./emdash2/print/) & [`emdash2/book/`](./emdash2/book/) | Deterministic monograph & overview typesetting and PDF verification pipeline for the `emdash` book | `./scripts/pnpmw run book:check` |
 | [`plugins/`](./plugins/emdash/README.md) | Local & cloud Codex/MCP algebra goal-assistant plugins (`emdash` & `emdash-cloud`) | [`EMDASH_SCIENTIFIC_COMPUTING_STRATEGY.md`](./docs/EMDASH_SCIENTIFIC_COMPUTING_STRATEGY.md) |
-| [`endash/`](./endash/README.md) | Standalone direct Glued-NbE prover (`v0.1.4`), `87` plain `.en` + `39` plain `.ts` `0`-axiom library modules (`8,281` declarations), CLI/MCP/Playground, and 4-volume monograph PDFs | [`endash/README.md`](./endash/README.md), [`endash/FORMAL_TYPE_THEORY.md`](./endash/FORMAL_TYPE_THEORY.md), [`endash/RESEARCH_PAPER.md`](./endash/RESEARCH_PAPER.md) |
+| [`endash/`](./endash/README.md) | Standalone direct Glued-NbE prover (`v0.1.5`), `87` plain `.en` + `39` plain `.ts` `0`-axiom library modules (`8,281` declarations), CLI/MCP/Playground, ISO A0 Poster, and 4-volume monograph PDFs | [`endash/README.md`](./endash/README.md), [`endash/FORMAL_TYPE_THEORY.md`](./endash/FORMAL_TYPE_THEORY.md), [`endash/RESEARCH_PAPER.md`](./endash/RESEARCH_PAPER.md) |
 
 ---
 
@@ -80,7 +80,7 @@ For contributor workflow, SOPs, and multi-agent handoffs, see [`AGENTS.md`](./AG
   - The textual surface adapter accepts reviewed mathematical constructions and fails closed outside them.
   - Displayed contexts support arbitrary finite depth in the canonical ordered sibling/Sigma normal form (including displayed-functorial and displayed-natural witnesses), together with qualified depth-generic finite Hom-category recursion. Arbitrary dependency or variance DAGs, general mixed introduction/curry, exchange across dependency, and unrestricted displayed coherence remain open; see [`EMDASH_FOUNDATIONS_MAIN_HANDOFF.md`](./docs/EMDASH_FOUNDATIONS_MAIN_HANDOFF.md) and [`EMDASH_FOUNDATIONS.md`](./emdash2/reports/EMDASH_FOUNDATIONS.md).
   - Historical TypeScript feasibility-prototype mechanisms retained in repository history are documented in [`TYPESCRIPT_ELABORATOR_V3_2_HANDOFF.md`](./docs/TYPESCRIPT_ELABORATOR_V3_2_HANDOFF.md) and are not an authority over `v3.2`.
-- **`endash` `v0.1.4` Direct-Kernel Scope**: Every library declaration (`8,281` total) and every `checked` claim across Volumes 0, I, II, and III is machine-verified with **zero postulated axioms** (`printAxioms === []`). Global external metatheorems (normalization/confluence of the combined calculus) and explicit classical/analytic boundary hypotheses in the Volume II arithmetic spine (`rh-spine-map.json` v2 four-status concordance) remain strictly separated from unconditional `0`-axiom theorems; see [`endash/FORMAL_TYPE_THEORY.md`](./endash/FORMAL_TYPE_THEORY.md) §8.4 and [`endash/RESEARCH_PAPER.md`](./endash/RESEARCH_PAPER.md) §§6–7.
+- **`endash` `v0.1.5` Direct-Kernel Scope**: Every library declaration (`8,281` total) and every `checked` claim across Volumes 0, I, II, and III is machine-verified with **zero postulated axioms** (`printAxioms === []`). Global external metatheorems (normalization/confluence of the combined calculus) and explicit classical/analytic boundary hypotheses in the Volume II arithmetic spine (`rh-spine-map.json` v2 four-status concordance) remain strictly separated from unconditional `0`-axiom theorems; see [`endash/FORMAL_TYPE_THEORY.md`](./endash/FORMAL_TYPE_THEORY.md) §8.4 and [`endash/RESEARCH_PAPER.md`](./endash/RESEARCH_PAPER.md) §§6–7.
 
 ---
 

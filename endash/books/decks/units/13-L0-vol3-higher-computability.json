@@ -1,0 +1,57 @@
+{
+  "id": "L0-vol3-higher-computability",
+  "level": "L0",
+  "title": "Volume III Overview: Synthetic & Higher Computability Theory",
+  "summary": "Rosolini semidecidable dominances, Kraus-Escardó first-hit canonical stages, directed Mealy transducers, and LCF-certified realizability over Kernel v2.1.0.",
+  "volumeSlug": "vol3",
+  "sectionAnchor": "chapter-1",
+  "evidenceIds": [
+    "HCT-SERIES-FOUNDATION",
+    "VOL3-CH1-KRAUS-ESCARDO-FIRST-HIT",
+    "VOL3-CH2-MEALY-STREAM-FUNCTORIALITY"
+  ],
+  "hctIds": [
+    "HCT-01-ROSOLINI-DOMINANCE",
+    "HCT-02-MEALY-TRANSDUCERS"
+  ],
+  "epistemicStatus": "checked",
+  "audienceTags": ["broad", "specialist", "formal-audit"],
+  "requires": ["concept:endash-kernel"],
+  "introduces": ["concept:vol3-higher-computability"],
+  "bridgeIn": {
+    "id": "vol3-l0-bridge",
+    "kind": "title",
+    "heading": "Context: Volume III Over Truncation & Well-Founded Trees",
+    "bullets": [
+      "Kernel `v2.1.0` equips `endash` with `PropTrunc = Trunc 0` and `WType`, unlocking constructive partiality and higher computability with `0` axioms."
+    ],
+    "narration": "Volume three builds directly on endash kernel version two point one, using propositional truncation and well-founded WType trees to formalize partiality, transducers, and higher realizability with zero axioms."
+  },
+  "slides": [
+    {
+      "id": "vol3-l0-1",
+      "kind": "theorem",
+      "kicker": "Volume III · Higher Computability · L0",
+      "heading": "Rosolini Partiality, Kraus–Escardó First-Hit, & Directed Transducers",
+      "epistemicBadge": "checked",
+      "bullets": [
+        "**Rosolini Dominance (`HCT-01`)**: Semidecidable schedules $P : \\mathbb{N} \\to \\mathsf{Bool}$ define halting support $\\mathsf{Halts}(P) := \\mathsf{PropTrunc}(\\Sigma n,\\, P(n) = \\mathsf{true})$ and the partiality monad $\\mathsf{Part}(A)$.",
+        "**Kraus–Escardó Escape**: Bounded first-hit search `muUpTo` extracts the unique minimal halting stage out of `PropTrunc` into `Nat` without choice axioms.",
+        "**Directed Mealy Streams (`HCT-02`)**: State-indexed causal transducers compose associatively with `WalkingEnd` clock actions and LCF-certified `cas_trace` witnesses."
+      ],
+      "formulas": [
+        {
+          "label": "Constructive Partiality Monad & Canonical Minimal Hit",
+          "latex": "\\mathsf{Part}(A) := \\sum_{P : \\mathbb{N} \\to \\mathsf{Bool}} \\bigl(\\lVert \\Sigma n,\\, P(n) = \\mathsf{true} \\rVert_{-1} \\to A\\bigr), \\qquad \\mathsf{CanonicalHit}(P) \\simeq \\mathsf{Halts}(P)"
+        }
+      ],
+      "narration": "Volume three extends functorial type theory to synthetic and higher computability across eighteen zero-axiom chapters. Using propositional truncation from kernel two point one, Rosolini schedules form a Kleisli partiality monad over untruncated groupoids, Kraus-Escardo bounded search extracts canonical minimal halting stages without choice, and directed Mealy transducers compose causally along WalkingEnd streams.",
+      "bookProse": "Every theorem in Volume III is verified with `0` axioms against `Init.Prelude` (`PropTrunc`, `SetQuot`, `WType`) and the `Computability.*` `.en` hierarchy, accompanied by LCF reifiers `cas_pca`, `cas_trace`, and `cas_realizer`.",
+      "crossRefs": [
+        "endash:Computability.canonicalHit_equiv_halts",
+        "endash:Computability.Part.bind",
+        "endash:Computability.seqComp_assoc_out"
+      ]
+    }
+  ]
+}

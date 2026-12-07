@@ -18,6 +18,11 @@ for (const pdf of ["endash-research-paper.pdf", "endash-overview-article.pdf", "
   const p = path.join(root, "books", "pdf", pdf);
   assert.ok(fs.existsSync(p) && fs.statSync(p).size > 10_000, `Missing or empty PDF: ${pdf}`);
 }
+const posterPdf = path.join(root, "books", "poster", "endash-formal-type-theory-poster-a0.pdf");
+const posterPng = path.join(root, "books", "poster", "poster-functorial-type-theory.png");
+assert.ok(fs.existsSync(posterPdf) && fs.statSync(posterPdf).size > 100_000, "Missing ISO A0 poster PDF");
+assert.ok(fs.existsSync(posterPng) && fs.statSync(posterPng).size > 500_000 && fs.statSync(posterPng).size < 10 * 1024 * 1024, "Missing or out-of-bounds 300 DPI poster PNG");
+assert.equal(fs.existsSync(path.join(root, "books", "poster", "poster-preview-full.png")), false, "Duplicate low-DPI poster PNG forbidden");
 
 // 2. CLI verification on plain-source .en showcases & Deligne Weil module
 const checkOut = JSON.parse(execFileSync(process.execPath, [cli, "check", "stdlib/en/HigherAlgebraShowcase.en", "--strict-axioms", "--json"], { cwd: root, encoding: "utf8" }));

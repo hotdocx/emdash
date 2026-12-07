@@ -1,0 +1,69 @@
+{
+  "id": "L0-poster-overview-and-bridge",
+  "level": "L0",
+  "title": "Poster Scenes 0–1: Functorial Type Theory Overview & the Adjoint Triple",
+  "summary": "Hero overview of the ISO A0 Formal Type Theory specification (v2.1.0 / v0.1.4) and the fundamental Groupoidify-Path-Obj adjoint triple connecting directed ω-categories and univalent ∞-groupoids.",
+  "volumeSlug": "vol0",
+  "sectionAnchor": "appendix-formal-presentation",
+  "evidenceIds": [
+    "TT-EQUALITY-INDUCTION",
+    "TT-WTYPE-TREES",
+    "TT-NAT-TRUNC-LADDER",
+    "GROUPOIDIFY-SOURCE-FUNCTOR-ADJUNCTION"
+  ],
+  "epistemicStatus": "checked",
+  "audienceTags": ["broad", "specialist", "formal-audit"],
+  "requires": [],
+  "introduces": ["concept:poster-ftt-overview"],
+  "slides": [
+    {
+      "id": "poster-hero",
+      "kind": "title",
+      "kicker": "Poster Scene 01 · Hero Banner · Spec v2.1.0",
+      "heading": "Functorial Type Theory: Directed ω-Categories & Univalent ∞-Groupoids",
+      "posterCardRef": "hero",
+      "bullets": [
+        "**Unified Dependent Calculus**: Treats directed morphisms $f : x \\to_C y$, higher transfors, and univalent equality paths $p : x =_X y$ inside one bidirectional type theory.",
+        "**Trusted Computing Base (`19,346 LOC`)**: `7` core judgments and `170` explicit AST constructors in zero-dependency strict TypeScript (`< 215 KiB` gzipped browser prover).",
+        "**Zero-Axiom Scale (`v0.1.4`)**: `8,281` machine-checked declarations (`printAxioms === []`) across **4 Monograph Volumes (`Vol. 0–III`)** and `122` test suites."
+      ],
+      "formulas": [
+        {
+          "label": "Directed Morphisms Without Silent Inversion vs. Univalent Groupoids",
+          "latex": "\\Gamma \\vdash C : \\mathsf{StrictCat}(u) \\le \\mathsf{GrayCat}(u), \\qquad \\Gamma \\vdash X : \\mathsf{Grpd}(u)"
+        }
+      ],
+      "narration": "Functorial Type Theory unifies synthetic directed category theory and univalent homotopy type theory inside a single machine-checked foundation. In endash version zero point one point four, a nineteen-thousand-line TypeScript kernel implements seven bidirectional judgments and one hundred and seventy explicit Core constructors with zero runtime dependencies, verifying eight thousand two hundred and eighty-one zero-axiom declarations across four monograph volumes.",
+      "bookProse": "The ISO A0 specification poster organizes `endash` Spec `v2.1.0` into an architectural bridge strip above nine technical cards spanning universes, bitstream duality, `Grpd(u)`, `Obj/Hom` unfolding, functorial lifting, coinductive transfors, directed HITs, Glued NbE, and metatheoretic derivations.",
+      "crossRefs": ["endash:Init.Prelude.congrArg", "endash:WalkingEnd.encode"]
+    },
+    {
+      "id": "poster-bridge",
+      "kind": "diagram",
+      "kicker": "Poster Scene 02 · Row 2 Architectural Bridge",
+      "heading": "The Fundamental Adjoint Triple & Four Soundness Safeguards",
+      "posterCardRef": "bridge",
+      "epistemicBadge": "checked",
+      "bullets": [
+        "**Adjoint Triple**: Free localization $\\mathsf{Groupoidify}(C) \\dashv \\mathsf{Path}(X) \\dashv \\mathsf{Obj}(C)$ links directed $\\omega$-categories to univalent $\\infty$-groupoids.",
+        "**One-Way Core Inclusion**: $\\mathsf{Core\\_incl}_C : \\mathsf{Path}(\\mathsf{Obj}\\,C) \\to C$ embeds equalities as arrows without forcing directed arrows to invert.",
+        "**Four Soundness Safeguards**: Non-collapse ($\\neg\\mathsf{IsIso}(\\mathsf{loop})$), Gray non-exchange (`;`), contravariant `Hom` lock ($\\mathsf{lock}_T$), and `Q`-free `homd`."
+      ],
+      "diagram": {
+        "version": 1,
+        "nodes": [
+          { "name": "cat", "label": "$\\mathsf{StrictCat}(u)$", "left": 140, "top": 90 },
+          { "name": "grpd", "label": "$\\mathsf{Grpd}(u)$", "left": 560, "top": 90 }
+        ],
+        "arrows": [
+          { "from": "cat", "to": "grpd", "label": "$\\mathsf{Groupoidify}$", "curve": -2 },
+          { "from": "grpd", "to": "cat", "label": "$\\mathsf{Path}$" },
+          { "from": "cat", "to": "grpd", "label": "$\\mathsf{Obj}$", "curve": 2, "label_alignment": "under" }
+        ]
+      },
+      "narration": "At the heart of the specification sits the adjoint triple Groupoidify left adjoint to Path left adjoint to Obj. Obj extracts the underlying groupoid of objects while discarding non-invertible arrows; Path equips any groupoid with reversible identity morphisms; and Groupoidify freely adjoins inverses to every directed generator. Four kernel safeguards ensure directed arrows never collapse into symmetric paths.",
+      "bookProse": "Every horizontal bridge between `StrictCat(u)` and `Grpd(u)` is explicit: `Path(X)` embeds groupoids fully faithfully, `Obj(C)` forgets directed arrows, and `Groupoidify(C)` localizes directed spines only when explicitly requested.",
+      "crossRefs": ["endash:WalkingEnd.toCircleHom", "endash:HoTT.Circle"]
+    }
+  ]
+}

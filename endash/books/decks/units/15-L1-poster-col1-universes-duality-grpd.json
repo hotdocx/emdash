@@ -1,0 +1,102 @@
+{
+  "id": "L1-poster-col1-universes-duality-grpd",
+  "level": "L1",
+  "title": "Poster Column I (Cards 1–3): Universes, Bitstream Duality, WType, & Nat-Indexed Trunc",
+  "summary": "Universe stratification across Grpd, StrictCat, and GrayCat; the involuntary bitstream duality group D = Z2* x Z2 and bunched contexts; and Kernel v2.1.0 WType trees and uniform HoTT (d-1)-truncations.",
+  "volumeSlug": "vol0",
+  "sectionAnchor": "chapter-7",
+  "evidenceIds": [
+    "UNIV-GROUPOID",
+    "TT-EQUALITY-INDUCTION",
+    "TT-WTYPE-TREES",
+    "TT-NAT-TRUNC-LADDER",
+    "CAT-FUNCTOR-CALCULUS"
+  ],
+  "epistemicStatus": "checked",
+  "audienceTags": ["broad", "specialist", "formal-audit"],
+  "requires": ["concept:poster-ftt-overview"],
+  "introduces": ["concept:poster-col1-foundations"],
+  "bridgeIn": {
+    "id": "poster-col1-bridge",
+    "kind": "title",
+    "heading": "Context: Column I of the Specification Poster",
+    "bullets": [
+      "Column I establishes the three foundational layers of Kernel `v2.1.0`: universe classifiers, bitstream variance locks, and univalent `Grpd(u)` with `WType` and `Trunc`."
+    ],
+    "narration": "Column one of the specification poster establishes the foundational substrate of endash: stratified category and groupoid universes, bit-packed variance dualities over bunched contexts, and the univalent groupoid layer."
+  },
+  "slides": [
+    {
+      "id": "poster-card-1",
+      "kind": "theorem",
+      "kicker": "Poster Scene 03 · Card 1 · Universes & Classifiers",
+      "heading": "Universe Stratification: `Grpd(u)` vs. `StrictCat(u)` ≤ `GrayCat(u)`",
+      "posterCardRef": "card-1",
+      "epistemicBadge": "checked",
+      "bullets": [
+        "**Two-Axis Cumulativity**: Level cumulativity $u \\le u+1$ composes cleanly with strictness subsumption $\\mathsf{StrictCat}(u) \\le \\mathsf{GrayCat}(u)$ (`CAT-SUB`).",
+        "**Three Universe Classifiers at $u+1$**: $\\mathsf{Grpd\\_cat}(u)$ and $\\mathsf{Cat\\_cart}(u)$ inhabit $\\mathsf{StrictCat}(u+1)$, whereas $\\mathsf{Cat\\_lax}(u)$ inhabits $\\mathsf{GrayCat}(u+1)$.",
+        "**Why `GrayCat` Matters**: Lax transformations fail strict 2-cell middle-four interchange on the walking square, so `Cat_lax` must live in a Gray 2-category."
+      ],
+      "formulas": [
+        {
+          "label": "Classifier Stratification & Functor Category Formation (C-FUNCTOR)",
+          "latex": "\\mathsf{Cat\\_cart}(u) : \\mathsf{StrictCat}(u+1), \\quad \\mathsf{Cat\\_lax}(u) : \\mathsf{GrayCat}(u+1), \\quad [A, B]_{\\mathsf{lax}} : \\kappa(A) \\sqcup \\kappa(B)"
+        }
+      ],
+      "narration": "Card one stratifies universes along two orthogonal axes: universe level u and strictness kind. StrictCat u embeds cumulatively into GrayCat u. While the groupoid classifier Grpd cat and the Cartesian family classifier CatCart inhabit StrictCat at level u plus one, the lax classifier CatLax genuinely requires GrayCat because lax natural transformations do not satisfy strict middle-four interchange.",
+      "bookProse": "Separating `Cat_cart(u)` (`StrictCat`) from `Cat_lax(u)` (`GrayCat`) lets Cartesian comma bunches evaluate with strict interchange while protecting lax transformations from unsound strictness collapse.",
+      "crossRefs": ["endash:StrictCat.toCat1"]
+    },
+    {
+      "id": "poster-card-2",
+      "kind": "derivation",
+      "kicker": "Poster Scene 04 · Card 2 · Variance & Contexts",
+      "heading": "Eventually-Constant Bitstream Duality & Bunched Telescopes",
+      "posterCardRef": "card-2",
+      "epistemicBadge": "checked",
+      "bullets": [
+        "**Compact Abelian 2-Group $\\mathcal{D} \\cong \\mathbb{Z}_2^* \\times \\mathbb{Z}_2$**: Every variance $\\tau = (s_H, s_F) \\in \\mathcal{D}$ is involutive ($\\tau^2 = \\mathsf{id}$) and stored in `O(1)` bit-packed `BigInt` words.",
+        "**Canonical Generators**: Dimension-one opposite $T = \\mathsf{op}$ (`bit 1`), total opposite $O = \\mathsf{totalOp}$ (`all >= 1`), higher flip $R = OT$ (`bits >= 2`), and $k$-cell flip $C_k$.",
+        "**Bunched Contexts (`,` vs. `;`)**: Comma `,` forms Cartesian product stages; semicolon `;` separates ordered Gray stages; $\\mathsf{lock}_\\tau(\\Gamma)$ shifts every functorial entry in `O(1)`."
+      ],
+      "formulas": [
+        {
+          "label": "Hom-Shift Recurrence & Contravariant Lookup Rule",
+          "latex": "\\delta(\\tau) = \\bigl((k \\mapsto s_H(k+1)),\\; s_H(1) \\oplus s_F\\bigr), \\qquad (x :^{\\mathsf{fun}} A^\\sigma) \\in \\mathsf{lock}_\\tau(\\Gamma) \\implies x : A^{\\sigma \\cdot \\tau}"
+        }
+      ],
+      "narration": "Card two replaces towered opposite-category wrappers with an exact Boolean algebra of eventually-constant bitstreams. Every duality element tau pairs a hom-dimension flip mask with a family-polarity bit, so tau squared is definitionally the identity. Inside bunched contexts, commas group Cartesian product variables, semicolons enforce ordered Gray stages, and locking a context by tau flips every functorial binder in constant time.",
+      "bookProse": "Because $(\\mathbb{Z}_2^* \\times \\mathbb{Z}_2)$ has exponent 2 and exact `BigInt` normal forms, opposite-of-opposite dualities cancel on the nose during normalization without coherence transports.",
+      "crossRefs": ["endash:Init.Prelude.congrArg"]
+    },
+    {
+      "id": "poster-card-3",
+      "kind": "code-comparison",
+      "kicker": "Poster Scene 05 · Card 3 · Kernel v2.1.0 Upgrade",
+      "heading": "Seven Judgments, Space-Branching `WType`, & `Nat`-Indexed `Trunc`",
+      "posterCardRef": "card-3",
+      "epistemicBadge": "checked",
+      "bullets": [
+        "**Univalent `Grpd(u)`**: Associative involutive path spines ($p^{-1}, p \\cdot q$), Paulin–Mohring `J`, and computational Voevodsky univalence $\\mathsf{coe}(\\mathsf{ua}(e), x) \\equiv e.\\mathsf{fwd}(x)$.",
+        "**Polynomial `WType` (`v2.1.0`)**: $\\mathsf{W}_{a:A} B(a) : \\mathsf{Grpd}(\\max(u,v))$ supports $\\infty$-groupoid branching arities $B(a)$ (such as $\\mathbb{S}^1$) with lazy `O(1)` head $\\beta$ on `WType.rec`.",
+        "**Uniform `Trunc(d, X)` (`v2.1.0`)**: Single $\\mathbb{N}$-indexed HIT $\\lVert X\\rVert_{d-1}$ ($0 \\mapsto \\mathsf{PropTrunc}$, $1 \\mapsto \\mathsf{Set}$, $3 \\mapsto K(\\mathbb{Z},2)$) guarded by $\\mathsf{IsTrunc}_{d-1}(P\\,z)$ (`NC-27a` blocks Kraus escape!)."
+      ],
+      "codeBlocks": [
+        {
+          "mode": "isolated",
+          "label": "Verified 0-Axiom Space-Branching WType Over Circle",
+          "code": "import HoTT.Circle\n\ndef SpaceArity (b : Bool) : Grpd 0 :=\n  Bool.rec (fun _ => Grpd 0) Empty Circle b\n\ndef wLeaf : WType Bool SpaceArity :=\n  WType.sup false (fun e => Empty.rec (fun _ => WType Bool SpaceArity) e)\n\ndef wCircleNode : WType Bool SpaceArity :=\n  WType.sup true (fun (_ : Circle) => wLeaf)\n\ntheorem w_circle_head_beta :\n    WType.rec Bool SpaceArity (fun _ => Bool) (fun tag _ _ => tag) wCircleNode = true := rfl"
+        },
+        {
+          "mode": "invalid",
+          "label": "NC-27a Soundness Control: Kraus PropTrunc Escape Rejected",
+          "code": "import Init.Prelude\n\ndef krausEscapeRejected (u : PropTrunc Bool) : Bool :=\n  Trunc.rec 0 Bool Bool (fun x _ => rfl) (fun b => b) u"
+        }
+      ],
+      "narration": "Card three presents the seven bidirectional judgments and the version two point one upgrades to the univalent groupoid layer. Alongside associative identity spines and computational univalence, Grpd now includes Martin-Lof WType trees with arbitrary space-valued branching such as the Circle, plus uniform natural-number-indexed truncation Trunc d X. As shown in the live kernel check, WType recursion reduces in constant time, while unguarded elimination from PropTrunc Bool into Bool is deterministically rejected to block Kraus's paradox.",
+      "bookProse": "A single `Nat`-indexed `Trunc(d, X)` constructor replaces separate per-dimension truncation HITs while enforcing `IsTruncFromProp d (P z)` at the kernel typing boundary.",
+      "crossRefs": ["endash:WType.rec", "endash:PropTrunc.empty_elim", "endash:SetQuot.sound"]
+    }
+  ]
+}

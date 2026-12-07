@@ -1,0 +1,113 @@
+{
+  "id": "L1-poster-col2-functorial-lifting-transfors",
+  "level": "L1",
+  "title": "Poster Column II (Cards 4–6): Obj/Hom Unfolding, ω-Lifting, & Coinductive Transfors",
+  "summary": "Structural Obj/Hom unfolding and the FUN-HOM contravariant guard; functorial lambda abstraction and derivation-indexed ω-lifting; and coinductive ω-transfors, the 3-cell cylinder, and Q-free 2-periodic Σ±/Π.",
+  "volumeSlug": "vol0",
+  "sectionAnchor": "chapter-2",
+  "evidenceIds": [
+    "CAT-FUNCTOR-CALCULUS",
+    "CAT-TRANSFOR-CALCULUS",
+    "CAT-DIRECTED-FAMILIES",
+    "CAT-SIGMA-PI",
+    "CAT-DEPENDENT-HOM",
+    "CAT-SIGMA-HOM"
+  ],
+  "epistemicStatus": "checked",
+  "audienceTags": ["specialist", "formal-audit"],
+  "requires": ["concept:poster-col1-foundations"],
+  "introduces": ["concept:poster-col2-functorial"],
+  "bridgeIn": {
+    "id": "poster-col2-bridge",
+    "kind": "title",
+    "heading": "Context: Column II — Direct Functorial & Transfor Calculus",
+    "bullets": [
+      "Column II shows how `endash` synthesizes functorial action on morphisms, lax/oplax higher cylinders, and `Q`-free dependent `Hom` directly from well-moded terms."
+    ],
+    "narration": "Column two of the poster explains the core engine of functorial type theory: structural Hom unfolding, automatic synthesis of functorial arrow actions, and coinductive higher transformations."
+  },
+  "slides": [
+    {
+      "id": "poster-card-4",
+      "kind": "code-comparison",
+      "kicker": "Poster Scene 06 · Card 4 · Structural Unfolding & Variance",
+      "heading": "Structural `Obj`/`Hom` Unfolding & Why `FUN-HOM` Rejects $\\lambda^f x.\\,\\mathsf{Hom}_C(x,x)$",
+      "posterCardRef": "card-4",
+      "epistemicBadge": "checked",
+      "bullets": [
+        "**`Obj` Invariance**: $\\operatorname{Obj}(C^\\tau) \\equiv \\operatorname{Obj}(C)$ for every duality $\\tau \\in \\mathcal{D}$; dualities permute higher cells without altering objects.",
+        "**`Hom` Swap & Shift**: Under $T = \\mathsf{op}$, $\\operatorname{Hom}_{T(C)}(x,y) \\equiv R(\\operatorname{Hom}_C(y,x))$, swapping source and target at dimension 1 while shifting higher cells.",
+        "**`FUN-HOM` Contravariant Lock**: Checking source $a$ under $\\mathsf{lock}_T(\\Gamma)$ flips $x : C \\mapsto C^{\\mathsf{op}}$, cleanly accepting `(Op C, C)` bifunctors while rejecting diagonal $\\mathsf{Hom}_C(x,x)$."
+      ],
+      "codeBlocks": [
+        {
+          "mode": "isolated",
+          "label": "Lawful Bifunctor: Op WalkingEnd × WalkingEnd → CatCart 0",
+          "code": "import HoTT.Circle\n\ndef lawfulWalkingHomBifunctor :\n    Functor (Op WalkingEnd) (Functor WalkingEnd (CatCart 0)) :=\n  fun^f (x : Op WalkingEnd, y : WalkingEnd) : CatCart 0 =>\n    Hom WalkingEnd x y"
+        },
+        {
+          "mode": "invalid",
+          "label": "NC-5 Soundness Control: Diagonal Hom_C(x, x) Rejected by lock_T",
+          "code": "import HoTT.Circle\n\ndef bogusDiagonalHom : Functor WalkingEnd (CatCart 0) :=\n  fun^f (x : WalkingEnd) : CatCart 0 =>\n    Hom WalkingEnd x x"
+        }
+      ],
+      "narration": "Card four specifies structural unfolding for Obj and Hom across every categorical constructor. Dualities leave object groupoids untouched, while opposite category T swaps source and target inside Hom and shifts higher cells by R. Crucially, the typing rule FUN-HOM checks the source argument under context lock T. In our live code check, the two-variable Hom bifunctor on Op WalkingEnd times WalkingEnd elaborates cleanly, whereas the ill-moded diagonal lambda f x, Hom C x x is immediately rejected.",
+      "bookProse": "Checking the domain slot of `Hom_C(a, b)` under `lock_T(Γ)` enforces variance syntactically in `O(1)` without requiring separate covariance positivity passes.",
+      "crossRefs": ["endash:WalkingEnd.base"]
+    },
+    {
+      "id": "poster-card-5",
+      "kind": "derivation",
+      "kicker": "Poster Scene 07 · Card 5 · Functorial Calculus",
+      "heading": "Functor Abstraction $\\lambda^f x : A.\\, e$ & Recursive $\\omega$-Lifting",
+      "posterCardRef": "card-5",
+      "epistemicBadge": "checked",
+      "bullets": [
+        "**`FUN-INTRO` & `FUN-ETA`**: Writing $\\lambda^f x : A.\\, e$ over a semicolon binder $;\\, x :^{\\mathsf{fun}} A$ introduces a strict $\\omega$-functor satisfying judgmental $\\beta$ and $\\eta$.",
+        "**Automatic Arrow Action**: Applying $(\\lambda^f x.\\,e)_1[x_0, x_1]$ synthesizes $\\mathsf{lift}_x(e)_{x_0, x_1} : \\operatorname{Hom}_A(x_0, x_1) \\to \\operatorname{Hom}_B(e[x_0], e[x_1])$ by induction on the derivation of $e$.",
+        "**Strict Functoriality by Construction**: Constants lift to $\\mathsf{Const}(\\mathrm{id})$, variables to $\\mathrm{id}_{\\operatorname{Hom}}$, pairs componentwise, and `Hom(a,b)` to contravariant-covariant profunctor pre- and post-composition."
+      ],
+      "formulas": [
+        {
+          "label": "Judgmental Arrow-Level β & Strict Identity / Composition Laws",
+          "latex": "(\\lambda^f x.\\,e)_1[x_0, x_1](u) \\equiv \\mathsf{lift}_x(e)_{x_0,x_1}(u), \\qquad F_1(\\mathrm{id}_x) \\equiv \\mathrm{id}_{F_0(x)}, \\qquad F_1(g \\circ f) \\equiv F_1(g) \\circ F_1(f)"
+        }
+      ],
+      "narration": "Card five shows why users never have to write manual functoriality proofs for well-moded expressions. Introducing a functorial lambda over a semicolon stage binds a functorial variable x. Whenever that functor is applied to a morphism u from x zero to x one, the evaluator recursively lifts the body e along its typing derivation—mapping constants to identity arrows, pairs componentwise, and Hom terms to pre- and post-composition—guaranteeing strict identity and composition preservation judgmentally.",
+      "bookProse": "Derivation-indexed $\\omega$-lifting iterates arbitrarily deep into 2-cells and $n$-cells because $\\mathsf{lift}_x(e)_{x_0, x_1}$ is itself a strict functor between hom-categories.",
+      "crossRefs": ["endash:StrictCat.toCat1"]
+    },
+    {
+      "id": "poster-card-6",
+      "kind": "diagram",
+      "kicker": "Poster Scene 08 · Card 6 · Higher Cylinders & Dependent Types",
+      "heading": "Coinductive $\\omega$-Transfors, 3-Cell Cylinders, & `Q`-Free $\\Sigma^\\pm / \\Pi$",
+      "posterCardRef": "card-6",
+      "epistemicBadge": "checked",
+      "bullets": [
+        "**Coinductive $\\mathsf{Transf}^\\pm(F, G)$**: Objects are transformations $\\alpha$ with point components $\\alpha_x$ and lax/oplax naturality squares $\\alpha_{\\mathsf{lax}}(x,y)_f : G_1(f) \\circ \\alpha_x \\Rightarrow \\alpha_y \\circ F_1(f)$.",
+        "**Higher Modification Cylinders**: A 2-cell $\\theta : \\alpha \\Rrightarrow \\beta$ carries a 3-cell cylinder $\\theta_{\\mathsf{lax}}(x,y)_f$ pasting $\\beta_{\\mathsf{lax}}(f) \\circ (G_1(f) \\triangleright \\theta_x) \\Rrightarrow (\\theta_y \\triangleleft F_1(f)) \\circ \\alpha_{\\mathsf{lax}}(f)$.",
+        "**2-Periodic `Q`-Free $\\Sigma^\\pm_C E$ & Ends $\\Pi_C E$**: Total homs alternate $\\Sigma^+ \\leftrightarrow \\Sigma^-$ under $O = \\mathsf{totalOp}$, evaluating `homd` directly without auxiliary presheaf ladders."
+      ],
+      "diagram": {
+        "version": 1,
+        "nodes": [
+          { "name": "fx", "label": "$F(x)$", "left": 110, "top": 40 },
+          { "name": "gx", "label": "$G(x)$", "left": 450, "top": 40 },
+          { "name": "fy", "label": "$F(y)$", "left": 110, "top": 165 },
+          { "name": "gy", "label": "$G(y)$", "left": 450, "top": 165 }
+        ],
+        "arrows": [
+          { "from": "fx", "to": "gx", "label": "$\\eta_x \\Rrightarrow \\varepsilon_x$" },
+          { "from": "fx", "to": "fy", "label": "$F_1(f)$", "label_alignment": "under" },
+          { "from": "gx", "to": "gy", "label": "$G_1(f)$" },
+          { "from": "fy", "to": "gy", "label": "$\\eta_y \\Rrightarrow \\varepsilon_y$", "label_alignment": "under" },
+          { "from": "fx", "to": "gy", "label": "$\\theta_{\\mathsf{lax}}(x,y)_f$", "style": { "body": { "name": "dashed" } } }
+        ]
+      },
+      "narration": "Card six governs higher natural transformations and directed dependent types. The hom-category of Transf plus F G is defined coinductively: a modification theta between lax transformations alpha and beta consists of point two-cells theta x together with a coherent three-cell naturality cylinder across every arrow f. Paired with our Constant-Section Theorem, two-periodic Sigma plus-minus and dependent ends Pi evaluate directed dependent homs directly without any external profunctor Q-ladder.",
+      "bookProse": "Because `O = totalOp` flips `Sigma+` into `Sigma-` and back at period 2, `Hom_{Sigma+ C E}` unfolds in closed form at every cell dimension.",
+      "crossRefs": ["endash:Cubical.homdc_representable_beta", "endash:Simplicial.tetrahedron_all_four_faces"]
+    }
+  ]
+}

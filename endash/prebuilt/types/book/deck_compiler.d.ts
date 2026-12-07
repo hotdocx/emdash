@@ -4,9 +4,11 @@
  * `0 LOC` TCB delta, `0` external runtime dependencies).
  */
 import '../module/node_fs_provider';
-import { AssembledSlice, CompiledDeckUnit, DeckCheckReport, DeckSeriesManifest, DeckSlide, DeckViolation, HyperFramesBundle, NormalizedSlideTiming, PronunciationRule, SliceQuery } from './deck_schema';
+import { AssembledSlice, CompiledDeckUnit, DeckCheckReport, DeckPacingMode, DeckPacingProfile, DeckSeriesManifest, DeckSlide, DeckViolation, EmitHyperFramesOptions, HyperFramesBundle, NormalizedSlideTiming, PronunciationRule, SliceQuery } from './deck_schema';
 export declare function normalizeSpokenNarration(narration: string, lexicon: readonly PronunciationRule[]): string;
 export declare function computeSlideTiming(slide: DeckSlide, isBridgeIn: boolean, manifest: DeckSeriesManifest, unitId: string, filePath: string, violations: DeckViolation[]): NormalizedSlideTiming;
+export declare const DEFAULT_DECK_PACING_PROFILE: DeckPacingProfile;
+export declare function resolveDeckPaceMultiplier(mode: DeckPacingMode, profile?: DeckPacingProfile): number;
 export interface CheckDeckSeriesOptions {
     readonly decksDir: string;
     readonly booksDir: string;
@@ -24,4 +26,4 @@ export declare function assembleDeckSlice(compiledUnits: readonly CompiledDeckUn
  * isolated `<template>` sub-compositions `compositions/<id>.html` +
  * `compositions/<id>.motion.json` sidecar assertions) for any assembled slice.
  */
-export declare function emitHyperFramesBundle(slice: AssembledSlice): HyperFramesBundle;
+export declare function emitHyperFramesBundle(slice: AssembledSlice, options?: EmitHyperFramesOptions): HyperFramesBundle;

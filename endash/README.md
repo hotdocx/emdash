@@ -1,7 +1,8 @@
 # `endash` — Direct Functorial Type Theory Prover, Standard Library, & Four-Volume Monograph Series
 
-**Read the Monographs, Formal Type Theory, Research Paper, & Overview:**
-- [**Formal Type Theory Presentation** — *Formal Presentation of Functorial Type Theory in `endash`* (Gentzen rules, bunched contexts, coinductive ω-transfors, & worked derivations)](./FORMAL_TYPE_THEORY.md)
+**Read the Monographs, Formal Type Theory, Poster, Walkthroughs, Research Paper, & Overview:**
+- [**Formal Type Theory Presentation** — *Formal Presentation of Functorial Type Theory in `endash`* (Gentzen rules, bunched contexts, coinductive ω-transfors, `W`-types, `ℕ`-indexed truncations, & worked derivations)](./FORMAL_TYPE_THEORY.md)
+- [**Formal Type Theory Conference Poster (ISO A0)** — *Functorial Type Theory: A Proof Assistant for ω-Categories*](./books/poster/endash-formal-type-theory-poster-a0.pdf) ([300 DPI PNG](./books/poster/poster-functorial-type-theory.png) · [Narrated HyperFrames Presentation](https://hotdocx.github.io/slideshows/endash-ftt-poster-2026/) · [Multi-Slice Walkthrough Studio](https://hotdocx.github.io/lab/presentations/?series=endash-3vol-monograph))
 - [**Research Paper** — *Functorial Type Theory Without the Profunctor Ladder: Direct Glued Normalization-by-Evaluation, Certified Algebra, and Machine-Checked Geometry in `endash`*](./books/pdf/endash-research-paper.pdf) ([Markdown](./RESEARCH_PAPER.md))
 - [**Executive Overview Outline** — *`endash`: A Direct Glued-NbE Kernel for Functorial Type Theory, Certified Higher Algebra, and Arithmetic Geometry*](./books/pdf/endash-overview-article.pdf) ([Markdown](./OVERVIEW_ARTICLE.md))
 - [**Volume 0** — *Functorial Type Theory: Univalent Foundations for Mathematics* (`1.3.0-endash`, Ch. 1–33)](./books/pdf/endash-vol0-foundations.pdf)

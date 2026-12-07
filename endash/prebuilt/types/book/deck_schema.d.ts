@@ -8,6 +8,20 @@ export type DeckZoomLevel = 'L0' | 'L1' | 'L2';
 export type DeckAudience = 'broad' | 'specialist' | 'formal-audit';
 export type DeckEpistemicStatus = 'checked' | 'formal-consequence' | 'proved-0-axioms-universal' | 'proved-0-axioms-certified-instances' | 'classical-literature-boundary' | 'bridge-hypothesis-boundary' | 'mathematical-development' | 'research-boundary';
 export type SlideKind = 'title' | 'theorem' | 'derivation' | 'diagram' | 'code-comparison' | 'epistemic-map';
+export type SlideRevealMode = 'staggered' | 'instant';
+export type DeckPacingMode = 'brisk' | 'seminar' | 'study' | 'deep';
+export interface DeckPacingMultipliers {
+    readonly brisk: number;
+    readonly seminar: number;
+    readonly study: number;
+    readonly deep: number;
+}
+export interface DeckPacingProfile {
+    readonly defaultMode: DeckPacingMode;
+    readonly multipliers: DeckPacingMultipliers;
+    readonly defaultPostSlideHoldSec?: number;
+}
+export type PosterRegionRef = 'hero' | 'bridge' | 'card-1' | 'card-2' | 'card-3' | 'card-4' | 'card-5' | 'card-6' | 'card-7' | 'card-8' | 'card-9';
 export interface SlideDiagramNode {
     readonly name: string;
     readonly label: string;
@@ -55,6 +69,9 @@ export interface DeckSlide {
     readonly kicker?: string;
     readonly heading: string;
     readonly epistemicBadge?: DeckEpistemicStatus;
+    readonly revealMode?: SlideRevealMode;
+    readonly holdSec?: number;
+    readonly posterCardRef?: PosterRegionRef;
     readonly bullets?: readonly string[];
     readonly formulas?: readonly SlideFormula[];
     readonly diagram?: SlideDiagramSpec;
@@ -72,6 +89,7 @@ export interface DeckUnit {
     readonly sectionAnchor?: string;
     readonly evidenceIds: readonly string[];
     readonly rhSpineIds?: readonly string[];
+    readonly hctIds?: readonly string[];
     readonly epistemicStatus: DeckEpistemicStatus;
     readonly audienceTags: readonly DeckAudience[];
     readonly requires: readonly string[];
@@ -102,11 +120,12 @@ export interface DeckSeriesManifest {
         readonly minSlideSec: number;
         readonly maxSlideSec: number;
     };
+    readonly pacingProfile?: DeckPacingProfile;
     readonly lexicon: readonly PronunciationRule[];
     readonly presetArcs: readonly DeckPresetArc[];
     readonly unitFiles: readonly string[];
 }
-export type DeckViolationCode = 'INVALID_DECK_MANIFEST' | 'DUPLICATE_DECK_UNIT_ID' | 'MISSING_DECK_UNIT_FILE' | 'CYCLE_IN_CONCEPT_DAG' | 'BROKEN_VOLUME_OR_SECTION_ANCHOR' | 'BROKEN_DECK_EVIDENCE_ID' | 'BROKEN_DECK_RH_SPINE_ID' | 'EPISTEMIC_STATUS_OVERCLAIM' | 'MISSING_EPISTEMIC_BADGE_ON_THEOREM_SLIDE' | 'UNVERIFIED_INLINE_ENDASH_SYMBOL' | 'UNBALANCED_SLIDE_MATH' | 'TIMELINE_DEIXIS_IN_NARRATION' | 'RAW_TEX_IN_NARRATION' | 'SLIDE_PACING_OUT_OF_BOUNDS' | 'INVALID_SLIDE_DIAGRAM' | 'LITERATE_SLIDE_BLOCK_FAILED' | 'LITERATE_SLIDE_EXPECTED_FAILURE_PASSED' | 'EMPTY_SLIDE_DECK_UNIT';
+export type DeckViolationCode = 'INVALID_DECK_MANIFEST' | 'DUPLICATE_DECK_UNIT_ID' | 'MISSING_DECK_UNIT_FILE' | 'CYCLE_IN_CONCEPT_DAG' | 'BROKEN_VOLUME_OR_SECTION_ANCHOR' | 'BROKEN_DECK_EVIDENCE_ID' | 'BROKEN_DECK_RH_SPINE_ID' | 'BROKEN_DECK_HCT_ID' | 'INVALID_POSTER_CARD_REF' | 'EPISTEMIC_STATUS_OVERCLAIM' | 'MISSING_EPISTEMIC_BADGE_ON_THEOREM_SLIDE' | 'UNVERIFIED_INLINE_ENDASH_SYMBOL' | 'UNBALANCED_SLIDE_MATH' | 'TIMELINE_DEIXIS_IN_NARRATION' | 'RAW_TEX_IN_SPEECH' | 'RAW_TEX_IN_NARRATION' | 'SLIDE_PACING_OUT_OF_BOUNDS' | 'INVALID_DECK_PACING_CONFIG' | 'INVALID_SLIDE_DIAGRAM' | 'LITERATE_SLIDE_BLOCK_FAILED' | 'LITERATE_SLIDE_EXPECTED_FAILURE_PASSED' | 'EMPTY_SLIDE_DECK_UNIT';
 export interface DeckViolation {
     readonly code: DeckViolationCode;
     readonly unitId?: string;
@@ -171,6 +190,23 @@ export interface AssembledSlice {
     readonly totalSlides: number;
     readonly bridgeCount: number;
     readonly units: readonly ScheduledDeckUnit[];
+}
+export interface SlideWordTiming {
+    readonly text: string;
+    readonly startMs: number;
+    readonly endMs: number;
+}
+export interface SlideAudioOverride {
+    readonly audioRelPath?: string;
+    readonly durationSec: number;
+    readonly pauseAfterSec?: number;
+    readonly words?: readonly SlideWordTiming[];
+}
+export interface EmitHyperFramesOptions {
+    readonly renderMath?: (latex: string, displayMode: boolean) => string;
+    readonly audioBySlideKey?: Readonly<Record<string, SlideAudioOverride>>;
+    readonly paceMode?: DeckPacingMode;
+    readonly paceMultiplier?: number;
 }
 export interface HyperFramesBundle {
     readonly format: 'hyperframes-project-bundle-v1';

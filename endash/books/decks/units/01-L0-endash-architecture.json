@@ -1,11 +1,13 @@
 {
   "id": "L0-endash-architecture",
   "level": "L0",
-  "title": "Direct Glued NbE & the Four-Artefact Blueprint",
-  "summary": "How Endash verifies 7,721 zero-axiom declarations directly in a 17,430-line TypeScript kernel without an external profunctor ladder.",
+  "title": "Direct Glued NbE & the Four-Artefact Blueprint (v0.1.4 · Spec v2.1.0)",
+  "summary": "How Endash v0.1.4 verifies 8,281 zero-axiom declarations directly in a 19,346-line TypeScript kernel across four monograph volumes without an external profunctor ladder.",
   "volumeSlug": "series",
   "evidenceIds": [
     "TT-EQUALITY-INDUCTION",
+    "TT-WTYPE-TREES",
+    "TT-NAT-TRUNC-LADDER",
     "CAT-FUNCTOR-CALCULUS"
   ],
   "epistemicStatus": "checked",
@@ -16,16 +18,16 @@
     {
       "id": "arch-1",
       "kind": "title",
-      "kicker": "Series Overview · L0",
+      "kicker": "Series Overview · L0 · v0.1.4",
       "heading": "Functorial Type Theory Without the Profunctor Ladder",
       "bullets": [
-        "**Direct Glued NbE Kernel**: `17,430` lines of strict TypeScript with zero runtime npm dependencies and a `182.7 KiB` gzipped browser engine.",
-        "**Zero-Axiom Library**: `7,721` verified declarations across `22` native modules and `68` `.en` files (`printAxioms === []`).",
-        "**Synchronized Artefacts**: Kernel code, `evidence.json` concordances, 3-volume monographs (`721` pages), and multi-slice narrated slidedecks."
+        "**Direct Glued NbE Kernel (`v2.1.0`)**: `19,346` lines of strict TypeScript (`170` Core constructors, `0` runtime npm dependencies, sub-`215 KiB` gzipped browser engine).",
+        "**Zero-Axiom Library (`v0.1.4`)**: `8,281` machine-checked declarations across `22` native modules and `86` `.en` files (`printAxioms === []`), including `WType` and uniform `Nat`-indexed `Trunc`.",
+        "**Synchronized Artefacts**: Kernel TCB, `evidence.json` concordances, 4-volume monographs (`Vol. 0–III`), ISO A0 specification poster, and progressive narrated slidedecks."
       ],
-      "narration": "Welcome to endash, a standalone proof assistant for directed and univalent functorial type theory. Rather than compiling surface syntax through an external Lambdapi profunctor ladder, endash evaluates and checks directed morphisms, variances, and higher inductive categories directly via glued normalization by evaluation, verifying over seven thousand seven hundred zero-axiom declarations.",
-      "bookProse": "The `endash` direct kernel collapses multi-layer LF encodings into direct normalization-by-evaluation algorithms while preserving strictness, bitstream variance, and non-collapse soundness invariants across `StrictCat` and `GrayCat`.",
-      "crossRefs": ["endash:Init.Prelude.congrArg"]
+      "narration": "Welcome to endash version zero point one point four, a standalone proof assistant for directed and univalent functorial type theory. Rather than compiling surface syntax through an external Lambdapi profunctor ladder, endash evaluates and checks directed morphisms, bitstream variances, well-founded WType trees, and higher inductive categories directly via glued normalization by evaluation, verifying eight thousand two hundred and eighty-one zero-axiom declarations.",
+      "bookProse": "The `endash` direct kernel (`19,346 LOC`) collapses multi-layer LF encodings into direct normalization-by-evaluation algorithms while preserving strictness, bitstream variance, and non-collapse soundness invariants across `StrictCat`, `GrayCat`, and `Grpd`.",
+      "crossRefs": ["endash:Init.Prelude.congrArg", "endash:WType.rec", "endash:PropTrunc.empty_elim"]
     },
     {
       "id": "arch-2",
@@ -33,17 +35,17 @@
       "kicker": "Kernel Soundness Invariants",
       "heading": "Strict vs. Gray Categories & Four-Artefact Verification",
       "bullets": [
-        "`StrictCat` supports Cartesian product composition; `Cat_cat` lives in `GrayCat` where semicolon `;` telescopes forbid exchange.",
+        "`StrictCat` supports Cartesian product composition; `Cat_lax` lives in `GrayCat` where semicolon `;` telescopes forbid exchange.",
         "Eventually-constant bitstream duality masks track opposite shifts across arbitrary hom-depths and displayed families.",
-        "Every chapter and slide decklet is audited against live kernel globals and explicit negative-control refutations."
+        "Every chapter, poster card, and slide decklet is audited against live kernel globals and explicit negative-control refutations (`NC-1..NC-31`)."
       ],
       "diagram": {
         "version": 1,
         "nodes": [
-          { "name": "kernel", "label": "$\\mathsf{endash\\;TCB}$", "left": 80, "top": 80 },
+          { "name": "kernel", "label": "$\\mathsf{endash\\;TCB\\;v2.1}$", "left": 80, "top": 80 },
           { "name": "evidence", "label": "$\\mathsf{evidence.json}$", "left": 340, "top": 20 },
-          { "name": "books", "label": "$\\mathsf{3\\text{-}Vol\\;Books}$", "left": 340, "top": 140 },
-          { "name": "decks", "label": "$\\mathsf{Multi\\text{-}Slice\\;Decks}$", "left": 600, "top": 80 }
+          { "name": "books", "label": "$\\mathsf{4\\text{-}Vol\\;Books\\;\\&\\;A0\\;Poster}$", "left": 340, "top": 140 },
+          { "name": "decks", "label": "$\\mathsf{Multi\\text{-}Slice\\;Decks}$", "left": 620, "top": 80 }
         ],
         "arrows": [
           { "from": "kernel", "to": "evidence", "label": "$0\\text{-axiom}$" },
@@ -52,7 +54,7 @@
           { "from": "books", "to": "decks", "label": "$\\text{anchors}$" }
         ]
       },
-      "narration": "Soundness rests on strict invariants: StrictCat and GrayCat remain separated, bunched contexts distinguish Cartesian comma bunches from ordered semicolon telescopes, and directed morphisms never silently invert into groupoidal paths. That same deterministic discipline links the kernel to our evidence ledgers, the three-volume monograph, and these modular presentation slices.",
+      "narration": "Soundness rests on strict invariants: StrictCat and GrayCat remain separated, bunched contexts distinguish Cartesian comma bunches from ordered semicolon telescopes, and directed morphisms never silently invert into groupoidal paths. That same deterministic discipline links the kernel to our evidence ledgers, the four-volume monograph, the specification poster, and these modular presentation slices.",
       "bookProse": "Because each expository unit declares its formal owners and prerequisite concepts, the compiler verifies mathematical claims, code blocks, and epistemic badges automatically without locking presenters to a single transcript.",
       "crossRefs": ["endash:HoTT.Circle"]
     }
