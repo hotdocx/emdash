@@ -1,18 +1,21 @@
 {
   "format": "endash-public-release-v1",
-  "version": "0.1.5",
-  "releaseDate": "2026-12-06",
-  "sourceRevision": "1b2473ccf025e5d76bec2995b0626f50cbfdbbe3",
-  "tcbPinSha256": "2fd52685065752836fa3d861307db22fabc64842b22666caf43c59608457e788",
-  "verifiedDeclarations": 8281,
+  "version": "0.1.6",
+  "releaseDate": "2026-12-18",
+  "sourceRevision": "3d49a47269b3b86ac47896c8abda4e0f262df688",
+  "kernelVersion": "2.8.0",
+  "tcbPinSha256": "6c404aee0fc5c53c7b43289c0b966f674f2c89a73da325a2b5a6b1ebec418399",
+  "authoringPinSha256": "b2f15261ac310e5d3f2cc43b5a355840010bd573d5b9d67f56e8a2946152a415",
+  "verifiedDeclarations": 13175,
   "zeroAxioms": true,
   "artifacts": {
-    "cliSha256": "3aaa7d6749a4621665c1b688ea68cdd6cc8ed44b8e6ec1c2243a97b4e02bc6a6",
-    "mcpSha256": "baf18bbce38282e6e8bb1c8af6769d6d38a4f17d96fe9ef8fcb92b0b919a5404",
-    "browserSha256": "8507c5a6cd4c128a394005e4d64850faa5a28f95b0939529d34f55fa48f40306",
-    "coreSnapshotSha256": "0e789cf1673457c30fbcba2eed2236bc5083d3ca39786e021069680bf5fa8adc",
-    "enEnsnapsGzSha256": "1e7f7265b234dddacf37b355e14b139fc8787b6c6456af61fbf7ad6b560f972f",
-    "posterPdfSha256": "43042236964b58e0fc1ac6af480325f6164656d0b5124902105934927148cdd4",
-    "posterPngSha256": "a2e85bebc6ac040e2559c39d5c02867f7ce45d27c5353b6168e7ad01340e29ba"
+    "cliSha256": "05bc75590fdd548c81286bb83359444c925b2a54b5b4e062f29a11a68cb4c61d",
+    "mcpSha256": "e099a8b6582195da6ceac966fc908472cd7ec912bc73f7f9b6095aa4d4d804ba",
+    "stdlibPackSha256": "12111f59731d4b92eade294de0eed4610647523e6a257e068a47033773577c7f",
+    "browserSha256": "8b5ec4a5cc7575cd8fcfabf0298af27072ca09db38f346f23404a24db8262730",
+    "coreSnapshotSha256": "0e440c8ed459ca4fd8b7e615180dbeeb945b9483870cd56767b2ce39672f4571",
+    "enEnsnapsGzSha256": "7416cea1fd6e6155fbf8aa996c4913b3b39aa5d29ea38f1c630c34fd6893fc9d",
+    "posterPdfSha256": "f6c64c4922ae0b967aa2853092f4e14c230915d07ae06beba4af29c1d82cb55a",
+    "posterPngSha256": "5cae5f2b9442ee866c6cb19ae2b8110db4bfc7677294321f88b6916ab8397182"
   }
 }

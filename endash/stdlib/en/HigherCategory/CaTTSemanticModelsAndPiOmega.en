@@ -1,0 +1,1562 @@
+/-
+  Phase CC-5 (`ENDASH-V2-6-COMPREHENSION-COMMA-CATT-MODELS-AND-CONSOLIDATION-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.6.0`):
+  Module: `HigherCategory.CaTTSemanticModelsAndPiOmega`
+
+  Closes Seam 3 (`cattTermEq_sound` Syntactic Completeness, All-Dimensional `BataninTree` Globular
+  Pasting Contractibility, & Fundamental Globular Weak `ω`-Groupoid Models `Π_ω(X)` of HoTT Spaces
+  including `Π_ω(Circle)` and Non-Abelian `Π_ω(FigureEight)` — `0` Postulated Axioms, `0` TCB Delta):
+
+    1. **Polish-Prefix `WType` Decoder & Syntactic Completeness (`cattTermEq_sound`, `0` Axioms)**:
+       - Constructs a total fuel-bounded Polish-prefix `WType` token decoder `decodeCattAtFuel`
+         inverting `encodeCattTermTokens`, proves `decodeCattAtFuel_encode` by `WType.rec` +
+         finite-branch `funext` on `Empty | Bool | Sum Bool Unit`, and establishes
+         `cattTermEq_sound : ∀ (t₁ t₂ : CattTerm), cattTermEq t₁ t₂ = true → t₁ =_{CattTerm} t₂`;
+       - Upgrades all `SD-5` Boolean `isValidCattCell` and `by cas_pasting` globular boundary
+         certificates (`isValidCattCell_src_eq`, `isValidCattCell_dst_eq`,
+         `weakUnitSelf2_globular_src_eq`, `weakUnitSelf2_globular_dst_eq`,
+         `pentagon3_globular_src_eq`, `pentagon3_globular_dst_eq`) to genuine propositional
+         `WType` equalities!
+    2. **All-`n` Dependent Globular `ω`-Types & Batanin Pasting Contractibility (`0` Axioms)**:
+       - Defines `piOmegaLevel (X : Type) : Nat → Sigma (S : Type), (S → Type)` (`0` globularity
+         transports across all `n : Nat`!) and recursive cellular pasting spaces
+         `FreeBataninPasting (T : BataninTree) (X : Type) (x₀ : X) : Type` via `WType.recU1`;
+       - Proves **`piOmegaPasting_isContr : ∀ (T : BataninTree) (X : Type) (x₀ : X), IsContr (FreeBataninPasting T X x₀)`**
+         for **all dimensions `d ∈ ℕ` simultaneously** via the Lumsdaine / Van den Berg–Garner /
+         Benjamin–Finster–Mimram suspension shift `X ↦ (x₀ =_X x₁)`!
+    3. **Semantic `CaTT` Weak `ω`-Groupoid Model `Π_ω(X)` & `NC-46a` Non-Collapse on `Π_ω(Circle)`
+       and `Π_ω(FigureEight)` (`S¹ ∨ S¹`)**:
+       - Interprets all `SD-5` operations (`piOmegaId1`, `piOmegaId2`, `piOmegaComp1`,
+         `piOmegaVComp2`, `piOmegaHComp2`, `piOmegaAssoc1`, `piOmegaPentagon3`,
+         `piOmegaInterchange3`, general 2-loop Eckmann–Hilton `piOmegaEckmannHilton2`, and
+         Simpson's weak unitors `piOmegaWeakUnit1`, `piOmegaWeakUnitLeft1`,
+         `piOmegaWeakUnitRight1`, `piOmegaWeakUnitSelf2`, `piOmegaEckmannHiltonWeakUnit3`)
+         inside `Π_ω(X)` for arbitrary HoTT spaces `X : Type`;
+       - **`NC-46a` (ii) Non-Collapse**:
+         * In `Π_ω(Circle)`, `Circle.loop ≠ piOmegaId1 Circle Circle.base` (`-> Empty`), yet all
+           weak unitors, associators, pentagon 3-cells, and 2-loop Eckmann–Hilton hold;
+         * In `Π_ω(FigureEight)` (`Pushout Circle Circle Unit`), 1-loops `fig8LoopA ∘ fig8LoopB`
+           and `fig8LoopB ∘ fig8LoopA` **refute 1-level commutativity (`-> Empty` via `S₃` action
+           on `Three := Sum Unit Bool` through HoTT Univalence `ua`)** while 2-loops at `piOmegaId1`
+           provably commute via `piOmegaFigureEight_eckmannHilton2`!
+-/
+
+import HigherCategory.NativeInfinityOneCategoriesAndSIP
+import HigherCategory.CaTTGlobularWeakOmega
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 1. Polish-Prefix `WType` Decoder & `cattTermEq_sound` (`0` Axioms)
+-- ============================================================================
+
+theorem cc5Funext
+    {A : Type} {B : A -> Type}
+    {f g : forall (a : A), B a}
+    (h : forall (a : A), f a = g a) :
+    f = g := by
+  ext a
+  exact h a
+
+def cc5_prod_eq {A B : Type} (u v : Prod A B) (p1 : u.fst = v.fst) (p2 : u.snd = v.snd) : u = v :=
+  Eq.rec A u.fst
+    (fun (a2 : A) (_ : u.fst = a2) => forall (b2 : B), u.snd = b2 -> (u.fst, u.snd) = (a2, b2))
+    (fun (b2 : B) (hb : u.snd = b2) => congrArg (fun (z : B) => (u.fst, z)) hb)
+    v.fst p1 v.snd p2
+
+theorem cc5_cvd_eta (d : CattVarDecl) :
+    (cvdId d, (cvdDim d, (cvdSrc d, cvdDst d))) = d :=
+  cc5_prod_eq
+    (cvdId d, (cvdDim d, (cvdSrc d, cvdDst d)))
+    d
+    rfl
+    (cc5_prod_eq
+      (cvdDim d, (cvdSrc d, cvdDst d))
+      d.snd
+      rfl
+      (cc5_prod_eq (cvdSrc d, cvdDst d) d.snd.snd rfl rfl))
+
+theorem cattBoolAnd_left (a b : Bool) (h : cattBoolAnd a b = true) : a = true :=
+  Bool.rec
+    (fun (u : Bool) => cattBoolAnd u b = true -> u = true)
+    (fun (hf : false = true) => Empty.rec (fun _ => false = true) (cattBool_false_eq_true_empty hf))
+    (fun (_ : b = true) => rfl)
+    a
+    h
+
+theorem cattBoolAnd_right (a b : Bool) (h : cattBoolAnd a b = true) : b = true :=
+  Bool.rec
+    (fun (u : Bool) => cattBoolAnd u b = true -> b = true)
+    (fun (hf : false = true) => Empty.rec (fun _ => b = true) (cattBool_false_eq_true_empty hf))
+    (fun (ht : b = true) => ht)
+    a
+    h
+
+theorem cattNatEq_sound (a : Nat) : forall (b : Nat), cattNatEq a b = true -> a = b :=
+  Nat.rec
+    (fun (a0 : Nat) => forall (b : Nat), cattNatEq a0 b = true -> a0 = b)
+    (fun (b : Nat) =>
+      Nat.rec
+        (fun (b0 : Nat) => cattNatEq 0 b0 = true -> 0 = b0)
+        (fun (_ : true = true) => rfl)
+        (fun (bp : Nat) _ (hf : false = true) =>
+          Empty.rec (fun _ => 0 = Nat.succ bp) (cattBool_false_eq_true_empty hf))
+        b)
+    (fun (ap : Nat) (ih : forall (b : Nat), cattNatEq ap b = true -> ap = b) (b : Nat) =>
+      Nat.rec
+        (fun (b0 : Nat) => cattNatEq (Nat.succ ap) b0 = true -> Nat.succ ap = b0)
+        (fun (hf : false = true) =>
+          Empty.rec (fun _ => Nat.succ ap = 0) (cattBool_false_eq_true_empty hf))
+        (fun (bp : Nat) _ (hs : cattNatEq ap bp = true) =>
+          congrArg Nat.succ (ih bp hs))
+        b)
+    a
+
+theorem cattListCons_eq {A : Type} (h1 h2 : A) (t1 t2 : List A)
+    (hh : h1 = h2) (ht : t1 = t2) : (h1 :: t1) = (h2 :: t2) :=
+  Eq.rec A h1
+    (fun (h2' : A) (_ : h1 = h2') => t1 = t2 -> (h1 :: t1) = (h2' :: t2))
+    (fun (ht0 : t1 = t2) => congrArg (fun (r : List A) => h1 :: r) ht0)
+    h2 hh ht
+
+theorem cattNatListEq_sound (xs : List Nat) :
+    forall (ys : List Nat), cattNatListEq xs ys = true -> xs = ys :=
+  cattListRec
+    (fun (l1 : List Nat) => forall (ys : List Nat), cattNatListEq l1 ys = true -> l1 = ys)
+    (fun (ys : List Nat) =>
+      cattListRec
+        (fun (l2 : List Nat) => cattNatListEq ([] : List Nat) l2 = true -> ([] : List Nat) = l2)
+        (fun (_ : true = true) => rfl)
+        (fun (hy : Nat) (ty : List Nat) _ (hf : false = true) =>
+          Empty.rec (fun _ => ([] : List Nat) = (hy :: ty)) (cattBool_false_eq_true_empty hf))
+        ys)
+    (fun (hx : Nat) (tx : List Nat)
+      (ih : forall (ys : List Nat), cattNatListEq tx ys = true -> tx = ys)
+      (ys : List Nat) =>
+      cattListRec
+        (fun (l2 : List Nat) => cattNatListEq (hx :: tx) l2 = true -> (hx :: tx) = l2)
+        (fun (hf : false = true) =>
+          Empty.rec (fun _ => (hx :: tx) = ([] : List Nat)) (cattBool_false_eq_true_empty hf))
+        (fun (hy : Nat) (ty : List Nat) _ =>
+          Bool.rec
+            (fun (v : Bool) =>
+              cattNatEq hx hy = v ->
+              (if v then cattNatListEq tx ty else false) = true ->
+              (hx :: tx) = (hy :: ty))
+            (fun _ (hf : false = true) =>
+              Empty.rec (fun _ => (hx :: tx) = (hy :: ty)) (cattBool_false_eq_true_empty hf))
+            (fun (hEq : cattNatEq hx hy = true) (hTail : cattNatListEq tx ty = true) =>
+              cattListCons_eq hx hy tx ty (cattNatEq_sound hx hy hEq) (ih ty hTail))
+            (cattNatEq hx hy)
+            rfl)
+        ys)
+    xs
+
+def CtxDecodeRes : Type :=
+  Sum Unit (Prod RawGlobCtx (List Nat))
+
+def CattDecodeRes : Type :=
+  Sum Unit (Prod CattTerm (List Nat))
+
+def decodeCtxTokensBody (len : Nat) : List Nat -> CtxDecodeRes :=
+  Nat.rec
+    (fun _ => List Nat -> CtxDecodeRes)
+    (fun (ts : List Nat) => (inr (([] : RawGlobCtx), ts) : CtxDecodeRes))
+    (fun (_ : Nat) (ih : List Nat -> CtxDecodeRes) (ts : List Nat) =>
+      cattListCases
+        (inl tt : CtxDecodeRes)
+        (fun (t0 : Nat) (r0 : List Nat) =>
+          cattListCases
+            (inl tt : CtxDecodeRes)
+            (fun (t1 : Nat) (r1 : List Nat) =>
+              cattListCases
+                (inl tt : CtxDecodeRes)
+                (fun (t2 : Nat) (r2 : List Nat) =>
+                  cattListCases
+                    (inl tt : CtxDecodeRes)
+                    (fun (t3 : Nat) (r3 : List Nat) =>
+                      cattSumCase
+                        (fun (_ : Unit) => (inl tt : CtxDecodeRes))
+                        (fun (p : Prod RawGlobCtx (List Nat)) =>
+                          (inr (((t0, (t1, (t2, t3))) :: p.fst), p.snd) : CtxDecodeRes))
+                        (ih r3))
+                    r2)
+                r1)
+            r0)
+        ts)
+    len
+
+def decodeCtxTokens (ts : List Nat) : CtxDecodeRes :=
+  cattListCases
+    (inl tt : CtxDecodeRes)
+    (fun (len : Nat) (rest : List Nat) => decodeCtxTokensBody len rest)
+    ts
+
+theorem decodeCtxTokensBody_encode (ctx : RawGlobCtx) (acc : List Nat) :
+    decodeCtxTokensBody (cattListLen ctx) (encodeCtxTokensBody ctx acc) =
+      (inr (ctx, acc) : CtxDecodeRes) :=
+  cattListRec
+    (fun (c0 : RawGlobCtx) =>
+      decodeCtxTokensBody (cattListLen c0) (encodeCtxTokensBody c0 acc) =
+        (inr (c0, acc) : CtxDecodeRes))
+    rfl
+    (fun (d : CattVarDecl) (rest : RawGlobCtx)
+      (ih : decodeCtxTokensBody (cattListLen rest) (encodeCtxTokensBody rest acc) =
+        (inr (rest, acc) : CtxDecodeRes)) =>
+      let dRebuild : CattVarDecl := (cvdId d, (cvdDim d, (cvdSrc d, cvdDst d)))
+      let step1 :
+          cattSumCase
+            (fun (_ : Unit) => (inl tt : CtxDecodeRes))
+            (fun (p : Prod RawGlobCtx (List Nat)) => (inr ((dRebuild :: p.fst), p.snd) : CtxDecodeRes))
+            (decodeCtxTokensBody (cattListLen rest) (encodeCtxTokensBody rest acc)) =
+          (inr (dRebuild :: rest, acc) : CtxDecodeRes) :=
+        congrArg
+          (fun (r : CtxDecodeRes) =>
+            cattSumCase
+              (fun (_ : Unit) => (inl tt : CtxDecodeRes))
+              (fun (p : Prod RawGlobCtx (List Nat)) => (inr ((dRebuild :: p.fst), p.snd) : CtxDecodeRes))
+              r)
+          ih
+      let step2 :
+          (inr (dRebuild :: rest, acc) : CtxDecodeRes) =
+            (inr (d :: rest, acc) : CtxDecodeRes) :=
+        congrArg
+          (fun (d0 : CattVarDecl) => (inr (d0 :: rest, acc) : CtxDecodeRes))
+          (cc5_cvd_eta d)
+      Eq.trans step1 step2)
+    ctx
+
+theorem decodeCtxTokens_encode (ctx : RawGlobCtx) (acc : List Nat) :
+    decodeCtxTokens (encodeCtxTokensAcc ctx acc) = (inr (ctx, acc) : CtxDecodeRes) :=
+  decodeCtxTokensBody_encode ctx acc
+
+def cc5Add (a b : Nat) : Nat :=
+  Nat.rec (fun _ => Nat) b (fun (_ : Nat) (acc : Nat) => Nat.succ acc) a
+
+def cc5Le (a : Nat) : Nat -> Bool :=
+  Nat.rec
+    (fun _ => Nat -> Bool)
+    (fun (_ : Nat) => true)
+    (fun (_ : Nat) (ih : Nat -> Bool) (b : Nat) =>
+      Nat.rec (fun _ => Bool) false (fun (bp : Nat) _ => ih bp) b)
+    a
+
+theorem cc5Le_refl (a : Nat) : cc5Le a a = true :=
+  Nat.rec (fun (n : Nat) => cc5Le n n = true) rfl (fun (_ : Nat) (ih : _) => ih) a
+
+theorem cc5Le_succ_right (a : Nat) :
+    forall (b : Nat), cc5Le a b = true -> cc5Le a (Nat.succ b) = true :=
+  Nat.rec
+    (fun (a0 : Nat) => forall (b : Nat), cc5Le a0 b = true -> cc5Le a0 (Nat.succ b) = true)
+    (fun (_ : Nat) (_ : true = true) => rfl)
+    (fun (ap : Nat)
+      (ih : forall (b : Nat), cc5Le ap b = true -> cc5Le ap (Nat.succ b) = true)
+      (b : Nat) =>
+      Nat.rec
+        (fun (b0 : Nat) => cc5Le (Nat.succ ap) b0 = true -> cc5Le (Nat.succ ap) (Nat.succ b0) = true)
+        (fun (hf : false = true) =>
+          Empty.rec (fun _ => cc5Le ap 0 = true) (cattBool_false_eq_true_empty hf))
+        (fun (bp : Nat) _ (h : cc5Le ap bp = true) => ih bp h)
+        b)
+    a
+
+theorem cc5Le_trans (a : Nat) :
+    forall (b c : Nat), cc5Le a b = true -> cc5Le b c = true -> cc5Le a c = true :=
+  Nat.rec
+    (fun (a0 : Nat) => forall (b c : Nat), cc5Le a0 b = true -> cc5Le b c = true -> cc5Le a0 c = true)
+    (fun (_ _ : Nat) _ _ => rfl)
+    (fun (ap : Nat)
+      (ih : forall (b c : Nat), cc5Le ap b = true -> cc5Le b c = true -> cc5Le ap c = true)
+      (b : Nat) =>
+      Nat.rec
+        (fun (b0 : Nat) => forall (c : Nat), cc5Le (Nat.succ ap) b0 = true -> cc5Le b0 c = true -> cc5Le (Nat.succ ap) c = true)
+        (fun (c : Nat) (hf : false = true) _ =>
+          Empty.rec (fun _ => cc5Le (Nat.succ ap) c = true) (cattBool_false_eq_true_empty hf))
+        (fun (bp : Nat) _ (c : Nat) =>
+          Nat.rec
+            (fun (c0 : Nat) => cc5Le ap bp = true -> cc5Le (Nat.succ bp) c0 = true -> cc5Le (Nat.succ ap) c0 = true)
+            (fun _ (hf : false = true) =>
+              Empty.rec (fun _ => false = true) (cattBool_false_eq_true_empty hf))
+            (fun (cp : Nat) _ (h1 : cc5Le ap bp = true) (h2 : cc5Le bp cp = true) =>
+              ih bp cp h1 h2)
+            c)
+        b)
+    a
+
+theorem cc5Le_add_right (a b : Nat) : cc5Le a (cc5Add a b) = true :=
+  Nat.rec
+    (fun (a0 : Nat) => cc5Le a0 (cc5Add a0 b) = true)
+    rfl
+    (fun (_ : Nat) (ih : _) => ih)
+    a
+
+theorem cc5Le_add_left (a b : Nat) : cc5Le b (cc5Add a b) = true :=
+  Nat.rec
+    (fun (a0 : Nat) => cc5Le b (cc5Add a0 b) = true)
+    (cc5Le_refl b)
+    (fun (ap : Nat) (ih : cc5Le b (cc5Add ap b) = true) =>
+      cc5Le_succ_right b (cc5Add ap b) ih)
+    a
+
+def cattSizeStep (tag : CattNodeTag) :
+    (cattNodeArity tag -> CattTerm) -> (cattNodeArity tag -> Nat) -> Nat := by
+  cases tag with
+  | inl code =>
+    cases code with
+    | zero => exact (fun _ _ => 1)
+    | succ c1 =>
+      cases c1 with
+      | zero => exact (fun _ ih => Nat.succ (cc5Add (ih false) (ih true)))
+      | succ _ => exact (fun _ _ => 1)
+  | inr _ =>
+    exact (fun _ ih =>
+      Nat.succ (cc5Add (ih (inl false)) (cc5Add (ih (inl true)) (ih (inr tt)))))
+
+def cattSize (t : CattTerm) : Nat :=
+  WType.rec CattNodeTag cattNodeArity (fun _ => Nat) cattSizeStep t
+
+def encodeCattAcc (t : CattTerm) (acc : List Nat) : List Nat :=
+  WType.rec
+    CattNodeTag
+    cattNodeArity
+    (fun _ => List Nat -> List Nat)
+    encodeCattTokensStep
+    t
+    acc
+
+def decodeCattAtFuel (fuel : Nat) : List Nat -> CattDecodeRes :=
+  Nat.rec
+    (fun _ => List Nat -> CattDecodeRes)
+    (fun (_ : List Nat) => (inl tt : CattDecodeRes))
+    (fun (_ : Nat) (ih : List Nat -> CattDecodeRes) (ts : List Nat) =>
+      cattListCases
+        (inl tt : CattDecodeRes)
+        (fun (tok : Nat) (rest1 : List Nat) =>
+          Nat.rec
+            (fun _ => CattDecodeRes)
+            (inr (cattSubNil, rest1) : CattDecodeRes)
+            (fun (k1 : Nat) _ =>
+              Nat.rec
+                (fun _ => CattDecodeRes)
+                (cattSumCase
+                  (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                  (fun (p1 : Prod CattTerm (List Nat)) =>
+                    cattSumCase
+                      (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                      (fun (p2 : Prod CattTerm (List Nat)) =>
+                        (inr (cattSubCons p1.fst p2.fst, p2.snd) : CattDecodeRes))
+                      (ih p1.snd))
+                  (ih rest1))
+                (fun (k2 : Nat) _ =>
+                  Nat.rec
+                    (fun _ => CattDecodeRes)
+                    (cattListCases
+                      (inl tt : CattDecodeRes)
+                      (fun (varId : Nat) (rest2 : List Nat) =>
+                        (inr (cattVar varId, rest2) : CattDecodeRes))
+                      rest1)
+                    (fun (k3 : Nat) _ =>
+                      Nat.rec
+                        (fun _ => CattDecodeRes)
+                        (cattListCases
+                          (inl tt : CattDecodeRes)
+                          (fun (dim : Nat) (rest2 : List Nat) =>
+                            cattSumCase
+                              (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                              (fun (pCtx : Prod RawGlobCtx (List Nat)) =>
+                                cattSumCase
+                                  (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                                  (fun (pU : Prod CattTerm (List Nat)) =>
+                                    cattSumCase
+                                      (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                                      (fun (pV : Prod CattTerm (List Nat)) =>
+                                        cattSumCase
+                                          (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                                          (fun (pS : Prod CattTerm (List Nat)) =>
+                                            (inr (cattCoh pCtx.fst dim pU.fst pV.fst pS.fst, pS.snd) : CattDecodeRes))
+                                          (ih pV.snd))
+                                      (ih pU.snd))
+                                  (ih pCtx.snd))
+                              (decodeCtxTokens rest2))
+                          rest1)
+                        (fun _ _ => (inl tt : CattDecodeRes))
+                        k3)
+                    k2)
+                k1)
+            tok)
+        ts)
+    fuel
+
+theorem cattEmptySub_eq (sub : Empty -> CattTerm) : cattEmptySub = sub :=
+  cc5Funext (fun (e : Empty) => Empty.rec (fun _ => cattEmptySub e = sub e) e)
+
+theorem cattBoolSub_eq (sub : Bool -> CattTerm) :
+    (fun (sel : Bool) => if sel then sub true else sub false) = sub :=
+  cc5Funext (fun (sel : Bool) =>
+    Bool.rec
+      (fun (b : Bool) => (if b then sub true else sub false) = sub b)
+      rfl
+      rfl
+      sel)
+
+theorem cattCohSub_eq (sub : Sum Bool Unit -> CattTerm) :
+    (fun (idx : Sum Bool Unit) =>
+      cattSumCase
+        (fun (b : Bool) => if b then sub (inl true) else sub (inl false))
+        (fun (_ : Unit) => sub (inr tt))
+        idx) = sub :=
+  cc5Funext (fun (idx : Sum Bool Unit) => by
+    cases idx with
+    | inl b =>
+      cases b with
+      | false => exact rfl
+      | true => exact rfl
+    | inr u =>
+      exact rfl)
+
+theorem cattCoh_eta
+    (hdr : Prod RawGlobCtx Nat) (sub : Sum Bool Unit -> CattTerm) :
+    cattCoh hdr.fst hdr.snd (sub (inl false)) (sub (inl true)) (sub (inr tt)) =
+      @WType.sup CattNodeTag cattNodeArity ((inr hdr) : CattNodeTag) sub :=
+  let subCanon : Sum Bool Unit -> CattTerm :=
+    fun (idx : Sum Bool Unit) =>
+      cattSumCase
+        (fun (b : Bool) => if b then sub (inl true) else sub (inl false))
+        (fun (_ : Unit) => sub (inr tt))
+        idx
+  let p1 :
+      @WType.sup CattNodeTag cattNodeArity ((inr (hdr.fst, hdr.snd)) : CattNodeTag) subCanon =
+        @WType.sup CattNodeTag cattNodeArity ((inr hdr) : CattNodeTag) subCanon :=
+    congrArg
+      (fun (h0 : Prod RawGlobCtx Nat) => @WType.sup CattNodeTag cattNodeArity ((inr h0) : CattNodeTag) subCanon)
+      (cc5_prod_eq (hdr.fst, hdr.snd) hdr rfl rfl)
+  let p2 :
+      @WType.sup CattNodeTag cattNodeArity ((inr hdr) : CattNodeTag) subCanon =
+        @WType.sup CattNodeTag cattNodeArity ((inr hdr) : CattNodeTag) sub :=
+    congrArg
+      (fun (f : Sum Bool Unit -> CattTerm) => @WType.sup CattNodeTag cattNodeArity ((inr hdr) : CattNodeTag) f)
+      (cattCohSub_eq sub)
+  Eq.trans p1 p2
+
+theorem decodeCattAtFuel_encode_step (tag : CattNodeTag) :
+    forall (sub : cattNodeArity tag -> CattTerm),
+      (forall (idx : cattNodeArity tag) (fuel : Nat),
+        cc5Le (cattSize (sub idx)) fuel = true ->
+        forall (acc : List Nat),
+          decodeCattAtFuel fuel (encodeCattAcc (sub idx) acc) =
+            (inr (sub idx, acc) : CattDecodeRes)) ->
+      forall (fuel : Nat),
+        cc5Le (cattSize (@WType.sup CattNodeTag cattNodeArity tag sub)) fuel = true ->
+        forall (acc : List Nat),
+          decodeCattAtFuel fuel (encodeCattAcc (@WType.sup CattNodeTag cattNodeArity tag sub) acc) =
+            (inr (@WType.sup CattNodeTag cattNodeArity tag sub, acc) : CattDecodeRes) := by
+  cases tag with
+  | inl code =>
+    cases code with
+    | zero =>
+      exact
+        (fun sub _ fuel =>
+          Nat.rec
+            (fun (f0 : Nat) =>
+              cc5Le 1 f0 = true ->
+              forall (acc : List Nat),
+                decodeCattAtFuel f0 (0 :: acc) =
+                  (inr (@WType.sup CattNodeTag cattNodeArity ((inl 0) : CattNodeTag) sub, acc) : CattDecodeRes))
+            (fun (hf : false = true) (acc : List Nat) =>
+              Empty.rec
+                (fun _ =>
+                  decodeCattAtFuel 0 (0 :: acc) =
+                    (inr (@WType.sup CattNodeTag cattNodeArity ((inl 0) : CattNodeTag) sub, acc) : CattDecodeRes))
+                (cattBool_false_eq_true_empty hf))
+            (fun (rem : Nat) _ _ (acc : List Nat) =>
+              congrArg
+                (fun (fn : Empty -> CattTerm) =>
+                  (inr (@WType.sup CattNodeTag cattNodeArity ((inl 0) : CattNodeTag) fn, acc) : CattDecodeRes))
+                (cattEmptySub_eq sub))
+            fuel)
+    | succ c1 =>
+      cases c1 with
+      | zero =>
+        exact
+          (fun sub ih fuel =>
+            Nat.rec
+              (fun (f0 : Nat) =>
+                cc5Le (Nat.succ (cc5Add (cattSize (sub false)) (cattSize (sub true)))) f0 = true ->
+                forall (acc : List Nat),
+                  decodeCattAtFuel f0 (1 :: encodeCattAcc (sub false) (encodeCattAcc (sub true) acc)) =
+                    (inr (@WType.sup CattNodeTag cattNodeArity ((inl 1) : CattNodeTag) sub, acc) : CattDecodeRes))
+              (fun (hf : false = true) (acc : List Nat) =>
+                Empty.rec
+                  (fun _ =>
+                    decodeCattAtFuel 0 (1 :: encodeCattAcc (sub false) (encodeCattAcc (sub true) acc)) =
+                      (inr (@WType.sup CattNodeTag cattNodeArity ((inl 1) : CattNodeTag) sub, acc) : CattDecodeRes))
+                  (cattBool_false_eq_true_empty hf))
+              (fun (rem : Nat) _
+                (hFuel : cc5Le (cc5Add (cattSize (sub false)) (cattSize (sub true))) rem = true)
+                (acc : List Nat) =>
+                let s0 := cattSize (sub false)
+                let s1 := cattSize (sub true)
+                let hL : cc5Le s0 rem = true :=
+                  cc5Le_trans s0 (cc5Add s0 s1) rem (cc5Le_add_right s0 s1) hFuel
+                let hR : cc5Le s1 rem = true :=
+                  cc5Le_trans s1 (cc5Add s0 s1) rem (cc5Le_add_left s0 s1) hFuel
+                let eqL := ih false rem hL (encodeCattAcc (sub true) acc)
+                let eqR := ih true rem hR acc
+                let kCont : CattDecodeRes -> CattDecodeRes :=
+                  fun (r1 : CattDecodeRes) =>
+                    cattSumCase
+                      (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                      (fun (p1 : Prod CattTerm (List Nat)) =>
+                        cattSumCase
+                          (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                          (fun (p2 : Prod CattTerm (List Nat)) =>
+                            (inr (cattSubCons p1.fst p2.fst, p2.snd) : CattDecodeRes))
+                          (decodeCattAtFuel rem p1.snd))
+                      r1
+                let step1 :
+                    kCont (decodeCattAtFuel rem (encodeCattAcc (sub false) (encodeCattAcc (sub true) acc))) =
+                      kCont (inr (sub false, encodeCattAcc (sub true) acc)) :=
+                  congrArg kCont eqL
+                let step2 :
+                    cattSumCase
+                      (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                      (fun (p2 : Prod CattTerm (List Nat)) =>
+                        (inr (cattSubCons (sub false) p2.fst, p2.snd) : CattDecodeRes))
+                      (decodeCattAtFuel rem (encodeCattAcc (sub true) acc)) =
+                    (inr (cattSubCons (sub false) (sub true), acc) : CattDecodeRes) :=
+                  congrArg
+                    (fun (r2 : CattDecodeRes) =>
+                      cattSumCase
+                        (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                        (fun (p2 : Prod CattTerm (List Nat)) =>
+                          (inr (cattSubCons (sub false) p2.fst, p2.snd) : CattDecodeRes))
+                        r2)
+                    eqR
+                let step3 :
+                    (inr (cattSubCons (sub false) (sub true), acc) : CattDecodeRes) =
+                      (inr (@WType.sup CattNodeTag cattNodeArity ((inl 1) : CattNodeTag) sub, acc) : CattDecodeRes) :=
+                  congrArg
+                    (fun (fn : Bool -> CattTerm) =>
+                      (inr (@WType.sup CattNodeTag cattNodeArity ((inl 1) : CattNodeTag) fn, acc) : CattDecodeRes))
+                    (cattBoolSub_eq sub)
+                Eq.trans step1 (Eq.trans step2 step3))
+              fuel)
+      | succ varId =>
+        exact
+          (fun sub _ fuel =>
+            Nat.rec
+              (fun (f0 : Nat) =>
+                cc5Le 1 f0 = true ->
+                forall (acc : List Nat),
+                  decodeCattAtFuel f0 (2 :: varId :: acc) =
+                    (inr (@WType.sup CattNodeTag cattNodeArity ((inl (Nat.succ (Nat.succ varId))) : CattNodeTag) sub, acc) : CattDecodeRes))
+              (fun (hf : false = true) (acc : List Nat) =>
+                Empty.rec
+                  (fun _ =>
+                    decodeCattAtFuel 0 (2 :: varId :: acc) =
+                      (inr (@WType.sup CattNodeTag cattNodeArity ((inl (Nat.succ (Nat.succ varId))) : CattNodeTag) sub, acc) : CattDecodeRes))
+                  (cattBool_false_eq_true_empty hf))
+              (fun (rem : Nat) _ _ (acc : List Nat) =>
+                congrArg
+                  (fun (fn : Empty -> CattTerm) =>
+                    (inr (@WType.sup CattNodeTag cattNodeArity ((inl (Nat.succ (Nat.succ varId))) : CattNodeTag) fn, acc) : CattDecodeRes))
+                  (cattEmptySub_eq sub))
+              fuel)
+  | inr hdr =>
+    exact
+      (fun sub ih fuel =>
+        let u := sub (inl false)
+        let v := sub (inl true)
+        let s := sub (inr tt)
+        let su := cattSize u
+        let sv := cattSize v
+        let ss := cattSize s
+        Nat.rec
+          (fun (f0 : Nat) =>
+            cc5Le (Nat.succ (cc5Add su (cc5Add sv ss))) f0 = true ->
+            forall (acc : List Nat),
+              decodeCattAtFuel f0
+                (3 :: hdr.snd ::
+                  encodeCtxTokensAcc hdr.fst
+                    (encodeCattAcc u (encodeCattAcc v (encodeCattAcc s acc)))) =
+              (inr (@WType.sup CattNodeTag cattNodeArity ((inr hdr) : CattNodeTag) sub, acc) : CattDecodeRes))
+          (fun (hf : false = true) (acc : List Nat) =>
+            Empty.rec
+              (fun _ =>
+                decodeCattAtFuel 0
+                  (3 :: hdr.snd ::
+                    encodeCtxTokensAcc hdr.fst
+                      (encodeCattAcc u (encodeCattAcc v (encodeCattAcc s acc)))) =
+                (inr (@WType.sup CattNodeTag cattNodeArity ((inr hdr) : CattNodeTag) sub, acc) : CattDecodeRes))
+              (cattBool_false_eq_true_empty hf))
+          (fun (rem : Nat) _
+            (hFuel : cc5Le (cc5Add su (cc5Add sv ss)) rem = true)
+            (acc : List Nat) =>
+            let hU : cc5Le su rem = true :=
+              cc5Le_trans su (cc5Add su (cc5Add sv ss)) rem (cc5Le_add_right su (cc5Add sv ss)) hFuel
+            let hVS : cc5Le (cc5Add sv ss) rem = true :=
+              cc5Le_trans (cc5Add sv ss) (cc5Add su (cc5Add sv ss)) rem (cc5Le_add_left su (cc5Add sv ss)) hFuel
+            let hV : cc5Le sv rem = true :=
+              cc5Le_trans sv (cc5Add sv ss) rem (cc5Le_add_right sv ss) hVS
+            let hS : cc5Le ss rem = true :=
+              cc5Le_trans ss (cc5Add sv ss) rem (cc5Le_add_left sv ss) hVS
+            let remU := encodeCattAcc u (encodeCattAcc v (encodeCattAcc s acc))
+            let remV := encodeCattAcc v (encodeCattAcc s acc)
+            let remS := encodeCattAcc s acc
+            let eqCtx := decodeCtxTokens_encode hdr.fst remU
+            let eqU := ih (inl false) rem hU remV
+            let eqV := ih (inl true) rem hV remS
+            let eqS := ih (inr tt) rem hS acc
+            let kCtx : CtxDecodeRes -> CattDecodeRes :=
+              fun (rCtx : CtxDecodeRes) =>
+                cattSumCase
+                  (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                  (fun (pCtx : Prod RawGlobCtx (List Nat)) =>
+                    cattSumCase
+                      (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                      (fun (pU : Prod CattTerm (List Nat)) =>
+                        cattSumCase
+                          (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                          (fun (pV : Prod CattTerm (List Nat)) =>
+                            cattSumCase
+                              (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                              (fun (pS : Prod CattTerm (List Nat)) =>
+                                (inr (cattCoh pCtx.fst hdr.snd pU.fst pV.fst pS.fst, pS.snd) : CattDecodeRes))
+                              (decodeCattAtFuel rem pV.snd))
+                          (decodeCattAtFuel rem pU.snd))
+                      (decodeCattAtFuel rem pCtx.snd))
+                  rCtx
+            let kU : CattDecodeRes -> CattDecodeRes :=
+              fun (rU : CattDecodeRes) =>
+                cattSumCase
+                  (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                  (fun (pU : Prod CattTerm (List Nat)) =>
+                    cattSumCase
+                      (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                      (fun (pV : Prod CattTerm (List Nat)) =>
+                        cattSumCase
+                          (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                          (fun (pS : Prod CattTerm (List Nat)) =>
+                            (inr (cattCoh hdr.fst hdr.snd pU.fst pV.fst pS.fst, pS.snd) : CattDecodeRes))
+                          (decodeCattAtFuel rem pV.snd))
+                      (decodeCattAtFuel rem pU.snd))
+                  rU
+            let kV : CattDecodeRes -> CattDecodeRes :=
+              fun (rV : CattDecodeRes) =>
+                cattSumCase
+                  (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                  (fun (pV : Prod CattTerm (List Nat)) =>
+                    cattSumCase
+                      (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                      (fun (pS : Prod CattTerm (List Nat)) =>
+                        (inr (cattCoh hdr.fst hdr.snd u pV.fst pS.fst, pS.snd) : CattDecodeRes))
+                      (decodeCattAtFuel rem pV.snd))
+                  rV
+            let kS : CattDecodeRes -> CattDecodeRes :=
+              fun (rS : CattDecodeRes) =>
+                cattSumCase
+                  (fun (_ : Unit) => (inl tt : CattDecodeRes))
+                  (fun (pS : Prod CattTerm (List Nat)) =>
+                    (inr (cattCoh hdr.fst hdr.snd u v pS.fst, pS.snd) : CattDecodeRes))
+                  rS
+            let st1 := congrArg kCtx eqCtx
+            let st2 := congrArg kU eqU
+            let st3 := congrArg kV eqV
+            let st4 := congrArg kS eqS
+            let st5 :
+                (inr (cattCoh hdr.fst hdr.snd u v s, acc) : CattDecodeRes) =
+                  (inr (@WType.sup CattNodeTag cattNodeArity ((inr hdr) : CattNodeTag) sub, acc) : CattDecodeRes) :=
+              congrArg
+                (fun (tm : CattTerm) => (inr (tm, acc) : CattDecodeRes))
+                (cattCoh_eta hdr sub)
+            Eq.trans st1 (Eq.trans st2 (Eq.trans st3 (Eq.trans st4 st5))))
+          fuel)
+
+/-- Universal Polish-prefix round-trip inversion theorem (`0` Axioms):
+    for every `t : CattTerm` and `fuel ≥ cattSize t`, `decodeCattAtFuel fuel` recovers `(t, acc)`! -/
+theorem decodeCattAtFuel_encode
+    (t : CattTerm) (fuel : Nat)
+    (hFuel : cc5Le (cattSize t) fuel = true)
+    (acc : List Nat) :
+    decodeCattAtFuel fuel (encodeCattAcc t acc) = (inr (t, acc) : CattDecodeRes) :=
+  WType.rec
+    CattNodeTag
+    cattNodeArity
+    (fun (tm : CattTerm) =>
+      forall (f0 : Nat),
+        cc5Le (cattSize tm) f0 = true ->
+        forall (a0 : List Nat),
+          decodeCattAtFuel f0 (encodeCattAcc tm a0) = (inr (tm, a0) : CattDecodeRes))
+    decodeCattAtFuel_encode_step
+    t
+    fuel
+    hFuel
+    acc
+
+def decodeCattTermTokens (ts : List Nat) : CattDecodeRes :=
+  decodeCattAtFuel (cattListLen ts) ts
+
+/-- **Syntactic Completeness of `cattTermEq` (`cattTermEq_sound`, `0` Axioms)**:
+    Boolean Polish-prefix token equality `cattTermEq t₁ t₂ = true` implies genuine propositional
+    `WType` equality `t₁ =_{CattTerm} t₂`! -/
+@[tag "catt-term-eq-sound"]
+theorem cattTermEq_sound (t1 t2 : CattTerm) (hEq : cattTermEq t1 t2 = true) : t1 = t2 :=
+  let hToks : encodeCattTermTokens t1 = encodeCattTermTokens t2 :=
+    cattNatListEq_sound (encodeCattTermTokens t1) (encodeCattTermTokens t2) hEq
+  let F : Nat := cc5Add (cattSize t1) (cattSize t2)
+  let hF1 : cc5Le (cattSize t1) F = true := cc5Le_add_right (cattSize t1) (cattSize t2)
+  let hF2 : cc5Le (cattSize t2) F = true := cc5Le_add_left (cattSize t1) (cattSize t2)
+  let dec1 : decodeCattAtFuel F (encodeCattTermTokens t1) = (inr (t1, ([] : List Nat)) : CattDecodeRes) :=
+    decodeCattAtFuel_encode t1 F hF1 ([] : List Nat)
+  let dec2 : decodeCattAtFuel F (encodeCattTermTokens t2) = (inr (t2, ([] : List Nat)) : CattDecodeRes) :=
+    decodeCattAtFuel_encode t2 F hF2 ([] : List Nat)
+  let hDecEq :
+      (inr (t1, ([] : List Nat)) : CattDecodeRes) =
+        (inr (t2, ([] : List Nat)) : CattDecodeRes) :=
+    Eq.trans (Eq.symm dec1) (Eq.trans (congrArg (decodeCattAtFuel F) hToks) dec2)
+  congrArg
+    (fun (r : CattDecodeRes) =>
+      cattSumCase (fun (_ : Unit) => t1) (fun (p : Prod CattTerm (List Nat)) => p.fst) r)
+    hDecEq
+
+-- Propositional `WType` upgrades of `SD-5`'s `isValidCattCell` & `by cas_pasting` boundary theorems:
+theorem isValidCattCell_src_eq
+    (ctx : RawGlobCtx) (dim : Nat) (u v w : CattTerm)
+    (hValid : isValidCattCell ctx dim u v w = true) :
+    globSrc ctx w = u :=
+  let h2 := cattBoolAnd_right (isValidCattTerm ctx w) _ hValid
+  let h3 := cattBoolAnd_right (cattOptNatEq (cattTermDim ctx w) (Nat.succ dim)) _ h2
+  let hSrc := cattBoolAnd_left (cattTermEq (globSrc ctx w) u) (cattTermEq (globDst ctx w) v) h3
+  cattTermEq_sound (globSrc ctx w) u hSrc
+
+theorem isValidCattCell_dst_eq
+    (ctx : RawGlobCtx) (dim : Nat) (u v w : CattTerm)
+    (hValid : isValidCattCell ctx dim u v w = true) :
+    globDst ctx w = v :=
+  let h2 := cattBoolAnd_right (isValidCattTerm ctx w) _ hValid
+  let h3 := cattBoolAnd_right (cattOptNatEq (cattTermDim ctx w) (Nat.succ dim)) _ h2
+  let hDst := cattBoolAnd_right (cattTermEq (globSrc ctx w) u) (cattTermEq (globDst ctx w) v) h3
+  cattTermEq_sound (globDst ctx w) v hDst
+
+theorem weakUnitSelf2_globular_src_eq :
+    globSrc psCtxPoint (globSrc psCtxPoint cattWeakUnitSelf2SynthCert.fst) =
+      globSrc psCtxPoint (globDst psCtxPoint cattWeakUnitSelf2SynthCert.fst) :=
+  cattTermEq_sound
+    (globSrc psCtxPoint (globSrc psCtxPoint cattWeakUnitSelf2SynthCert.fst))
+    (globSrc psCtxPoint (globDst psCtxPoint cattWeakUnitSelf2SynthCert.fst))
+    weakUnitSelf2_globular_src
+
+theorem weakUnitSelf2_globular_dst_eq :
+    globDst psCtxPoint (globSrc psCtxPoint cattWeakUnitSelf2SynthCert.fst) =
+      globDst psCtxPoint (globDst psCtxPoint cattWeakUnitSelf2SynthCert.fst) :=
+  cattTermEq_sound
+    (globDst psCtxPoint (globSrc psCtxPoint cattWeakUnitSelf2SynthCert.fst))
+    (globDst psCtxPoint (globDst psCtxPoint cattWeakUnitSelf2SynthCert.fst))
+    weakUnitSelf2_globular_dst
+
+theorem pentagon3_globular_src_eq :
+    globSrc psCtxChain4 (globSrc psCtxChain4 cattPentagon3SynthCert.fst) =
+      globSrc psCtxChain4 (globDst psCtxChain4 cattPentagon3SynthCert.fst) :=
+  cattTermEq_sound
+    (globSrc psCtxChain4 (globSrc psCtxChain4 cattPentagon3SynthCert.fst))
+    (globSrc psCtxChain4 (globDst psCtxChain4 cattPentagon3SynthCert.fst))
+    pentagon3_globular_src
+
+theorem pentagon3_globular_dst_eq :
+    globDst psCtxChain4 (globSrc psCtxChain4 cattPentagon3SynthCert.fst) =
+      globDst psCtxChain4 (globDst psCtxChain4 cattPentagon3SynthCert.fst) :=
+  cattTermEq_sound
+    (globDst psCtxChain4 (globSrc psCtxChain4 cattPentagon3SynthCert.fst))
+    (globDst psCtxChain4 (globDst psCtxChain4 cattPentagon3SynthCert.fst))
+    pentagon3_globular_dst
+
+-- ============================================================================
+-- 2. All-`n` Dependent Globular `ω`-Types (`piOmegaLevel`) & All-Dimensional
+--    `BataninTree` Pasting Contractibility (`piOmegaPasting_isContr`, `0` Axioms)
+-- ============================================================================
+
+/-- `Nat`-indexed dependent globular `ω`-tower `(Boundary_n(X), Cell_n(X))` of a HoTT space `X`:
+    - `n = 0`: `(Unit, fun _ => X)` (0-cells `x : X`),
+    - `n + 1`: `((s : Boundary_n(X)) × Cell_n(s) × Cell_n(s), fun (s, (u, v)) => u = v)`
+      (`(n + 1)`-cells with **judgmental `rfl` globularity `src(u) ≡ src(v)` and `dst(u) ≡ dst(v)`**!). -/
+def piOmegaLevel (X : Type) (n : Nat) : Sigma (S : Type), (S -> Type) :=
+  Nat.rec
+    (fun _ => Sigma (S : Type), (S -> Type))
+    (Unit, fun (_ : Unit) => X)
+    (fun (_ : Nat) (L : Sigma (S : Type), (S -> Type)) =>
+      ((Sigma (s : L.fst), Prod (L.snd s) (L.snd s)),
+       fun (b : Sigma (s : L.fst), Prod (L.snd s) (L.snd s)) => b.snd.fst = b.snd.snd))
+    n
+
+theorem piOmegaLevel_dim0_rfl (X : Type) :
+    (piOmegaLevel X 0).snd tt = X :=
+  rfl
+
+theorem piOmegaLevel_dim1_rfl (X : Type) (x y : X) :
+    (piOmegaLevel X 1).snd (tt, (x, y)) = (x = y) :=
+  rfl
+
+theorem piOmegaLevel_dim2_rfl (X : Type) (x y : X) (f g : x = y) :
+    (piOmegaLevel X 2).snd ((tt, (x, y)), (f, g)) = (f = g) :=
+  rfl
+
+theorem piOmegaLevel_dim3_rfl (X : Type) (x y : X) (f g : x = y) (a b : f = g) :
+    (piOmegaLevel X 3).snd (((tt, (x, y)), (f, g)), (a, b)) = (a = b) :=
+  rfl
+
+def freeBataninPastingStep (isNode : Bool) :
+    (bataninArity isNode -> BataninTree) ->
+    (bataninArity isNode -> forall (Y : Type), Y -> Type) ->
+    forall (X : Type), X -> Type := by
+  cases isNode with
+  | false =>
+    exact (fun _ _ (X : Type) (_ : X) => Unit)
+  | true =>
+    exact
+      (fun _ ih (X : Type) (x0 : X) =>
+        Sigma (x1 : X),
+          Sigma (p0 : x0 = x1),
+            Prod (ih false (x0 = x1) p0) (ih true X x1))
+
+/-- Rooted semantic cellular pasting space `FreeBataninPasting T X x₀` over ANY dyadic Batanin
+    pasting tree `T : BataninTree` (`∀ d ∈ ℕ`) in ANY HoTT space `X : Type`! -/
+def FreeBataninPasting (T : BataninTree) (X : Type) (x0 : X) : Type :=
+  WType.recU1
+    Bool
+    bataninArity
+    (fun (_ : BataninTree) => forall (Y : Type), Y -> Type)
+    freeBataninPastingStep
+    T
+    X
+    x0
+
+theorem piOmegaPasting_isContr_step (isNode : Bool) :
+    forall (sub : bataninArity isNode -> BataninTree),
+      (forall (b : bataninArity isNode) (Y : Type) (y0 : Y),
+        IsContr (FreeBataninPasting (sub b) Y y0)) ->
+      forall (X : Type) (x0 : X),
+        IsContr (FreeBataninPasting (@WType.sup Bool bataninArity isNode sub) X x0) := by
+  cases isNode with
+  | false =>
+    exact (fun _ _ (X : Type) (_ : X) => (tt, fun (_ : Unit) => rfl))
+  | true =>
+    exact
+      (fun sub ih (X : Type) (x0 : X) =>
+        let LType := fun (x1 : X) (p0 : x0 = x1) => FreeBataninPasting (sub false) (x0 = x1) p0
+        let RType := fun (x1 : X) => FreeBataninPasting (sub true) X x1
+        let Tot := Sigma (x1 : X), Sigma (p0 : x0 = x1), Prod (LType x1 p0) (RType x1)
+        let ihL0 := ih false (x0 = x0) rfl
+        let ihR0 := ih true X x0
+        let cL : LType x0 rfl := ihL0.fst
+        let cR : RType x0 := ihR0.fst
+        let center : Tot := (x0, (rfl, (cL, cR)))
+        (center,
+         fun (w : Tot) =>
+           let stepRec :
+               center = (w.fst, (w.snd.fst, (w.snd.snd.fst, w.snd.snd.snd))) :=
+             Eq.rec X x0
+               (fun (x1 : X) (p0 : x0 = x1) =>
+                 forall (uL : LType x1 p0) (uR : RType x1),
+                   center = ((x1, (p0, (uL, uR))) : Tot))
+               (fun (uL : LType x0 rfl) (uR : RType x0) =>
+                 congrArg
+                   (fun (pr : Prod (LType x0 rfl) (RType x0)) => ((x0, (rfl, pr)) : Tot))
+                   (cc5_prod_eq (cL, cR) (uL, uR) (ihL0.snd uL) (ihR0.snd uR)))
+               w.fst w.snd.fst w.snd.snd.fst w.snd.snd.snd
+           let etaProd :
+               ((w.fst, (w.snd.fst, (w.snd.snd.fst, w.snd.snd.snd))) : Tot) = w :=
+             congrArg
+               (fun (pr : Prod (LType w.fst w.snd.fst) (RType w.fst)) =>
+                 ((w.fst, (w.snd.fst, pr)) : Tot))
+               (cc5_prod_eq (w.snd.snd.fst, w.snd.snd.snd) w.snd.snd rfl rfl)
+           Eq.trans stepRec etaProd))
+
+/-- **All-Dimensional Batanin Pasting Contractibility Theorem (`piOmegaPasting_isContr`, `0` Axioms)**
+    (Lumsdaine 2010; Van den Berg & Garner 2011; Benjamin, Finster, & Mimram 2021):
+    Every rooted Batanin globular pasting space `FreeBataninPasting T X x₀` (`∀ T : BataninTree`,
+    across **all dimensions `d ∈ ℕ` simultaneously**) is contractible in every HoTT space `X : Type`! -/
+@[tag "batanin-pasting-all-dim-contractible"]
+theorem piOmegaPasting_isContr (T : BataninTree) (X : Type) (x0 : X) :
+    IsContr (FreeBataninPasting T X x0) :=
+  WType.recU1
+    Bool
+    bataninArity
+    (fun (t0 : BataninTree) => forall (Y : Type) (y0 : Y), IsContr (FreeBataninPasting t0 Y y0))
+    piOmegaPasting_isContr_step
+    T
+    X
+    x0
+
+-- ============================================================================
+-- 3. Semantic `CaTT` Weak `ω`-Groupoid Model `Π_ω(X)` (Simpson Weak Unitors,
+--    Associator, Pentagon, Interchange, & 2-Loop Eckmann–Hilton, `0` Axioms)
+-- ============================================================================
+
+def piOmegaObj (X : Type) : Type := X
+
+def piOmegaHom1 (X : Type) (x y : X) : Type := x = y
+
+def piOmegaHom2 (X : Type) {x y : X} (f g : x = y) : Type := f = g
+
+def piOmegaHom3 (X : Type) {x y : X} {f g : x = y} (a b : f = g) : Type := a = b
+
+def piOmegaId1 (X : Type) (x : X) : piOmegaHom1 X x x := rfl
+
+def piOmegaId2 (X : Type) {x y : X} (f : piOmegaHom1 X x y) : piOmegaHom2 X f f := rfl
+
+def piOmegaComp1 (X : Type) (x y : X) (f : piOmegaHom1 X x y) (z : X) (g : piOmegaHom1 X y z) :
+    piOmegaHom1 X x z :=
+  Eq.trans f g
+
+def piOmegaVComp2 (X : Type) (x y : X)
+    (f0 f1 : piOmegaHom1 X x y) (a : piOmegaHom2 X f0 f1)
+    (f2 : piOmegaHom1 X x y) (b : piOmegaHom2 X f1 f2) :
+    piOmegaHom2 X f0 f2 :=
+  Eq.trans a b
+
+def piOmegaHComp2 (X : Type)
+    (x y : X) (f0 f1 : piOmegaHom1 X x y) (a : piOmegaHom2 X f0 f1)
+    (z : X) (g0 g1 : piOmegaHom1 X y z) (b : piOmegaHom2 X g0 g1) :
+    piOmegaHom2 X (piOmegaComp1 X x y f0 z g0) (piOmegaComp1 X x y f1 z g1) :=
+  Eq.trans
+    (congrArg (fun (u : x = y) => Eq.trans u g0) a)
+    (congrArg (fun (v : y = z) => Eq.trans f1 v) b)
+
+/-- Simpson weak self-unitor `id_1(x) ∘ id_1(x) = id_1(x)` in `Π_ω(X)`. -/
+def piOmegaWeakUnit1 (X : Type) (x : X) :
+    piOmegaHom2 X (piOmegaComp1 X x x (piOmegaId1 X x) x (piOmegaId1 X x)) (piOmegaId1 X x) :=
+  rfl
+
+def piOmegaWeakUnitRight1 (X : Type) (x y : X) (f : piOmegaHom1 X x y) :
+    piOmegaHom2 X (piOmegaComp1 X x x (piOmegaId1 X x) y f) f :=
+  Eq.rec X x
+    (fun (y1 : X) (f1 : x = y1) => piOmegaComp1 X x x (piOmegaId1 X x) y1 f1 = f1)
+    rfl y f
+
+def piOmegaWeakUnitLeft1 (X : Type) (x y : X) (f : piOmegaHom1 X x y) :
+    piOmegaHom2 X (piOmegaComp1 X x y f y (piOmegaId1 X y)) f :=
+  Eq.rec X x
+    (fun (y1 : X) (f1 : x = y1) => piOmegaComp1 X x y1 f1 y1 (piOmegaId1 X y1) = f1)
+    rfl y f
+
+def piOmegaAssoc1 (X : Type)
+    (x0 x1 : X) (f : piOmegaHom1 X x0 x1)
+    (x2 : X) (g : piOmegaHom1 X x1 x2)
+    (x3 : X) (h : piOmegaHom1 X x2 x3) :
+    piOmegaHom2 X
+      (piOmegaComp1 X x0 x2 (piOmegaComp1 X x0 x1 f x2 g) x3 h)
+      (piOmegaComp1 X x0 x1 f x3 (piOmegaComp1 X x1 x2 g x3 h)) :=
+  Eq.rec X x0
+    (fun (x1' : X) (f' : x0 = x1') =>
+      forall (x2' : X) (g' : x1' = x2') (x3' : X) (h' : x2' = x3'),
+        piOmegaComp1 X x0 x2' (piOmegaComp1 X x0 x1' f' x2' g') x3' h' =
+          piOmegaComp1 X x0 x1' f' x3' (piOmegaComp1 X x1' x2' g' x3' h'))
+    (fun (x2' : X) (g' : x0 = x2') (x3' : X) (h' : x2' = x3') =>
+      Eq.rec X x0
+        (fun (x2'' : X) (g'' : x0 = x2'') =>
+          forall (x3'' : X) (h'' : x2'' = x3''),
+            piOmegaComp1 X x0 x2'' (piOmegaComp1 X x0 x0 rfl x2'' g'') x3'' h'' =
+              piOmegaComp1 X x0 x0 rfl x3'' (piOmegaComp1 X x0 x2'' g'' x3'' h''))
+        (fun (x3'' : X) (h'' : x0 = x3'') =>
+          Eq.rec X x0
+            (fun (x3''' : X) (h''' : x0 = x3''') =>
+              piOmegaComp1 X x0 x0 (piOmegaComp1 X x0 x0 rfl x0 rfl) x3''' h''' =
+                piOmegaComp1 X x0 x0 rfl x3''' (piOmegaComp1 X x0 x0 rfl x3''' h'''))
+            rfl x3'' h'')
+        x2' g' x3' h')
+    x1 f x2 g x3 h
+
+/-- 3-cell weak-unit self-coherator interpreting `cattWeakUnitSelf2SynthCert` in `Π_ω(X)`. -/
+def piOmegaWeakUnitSelf2 (X : Type) (x : X) :
+    let e := piOmegaId1 X x
+    let ee := piOmegaComp1 X x x e x e
+    let triL := piOmegaComp1 X x x ee x e
+    let triR := piOmegaComp1 X x x e x ee
+    let wu := piOmegaWeakUnit1 X x
+    let id2e := piOmegaId2 X e
+    piOmegaHom3 X
+      (piOmegaVComp2 X x x triL ee (piOmegaHComp2 X x x ee e wu x e e id2e) e wu)
+      (piOmegaVComp2 X x x triL triR (piOmegaAssoc1 X x x e x e x e) e
+        (piOmegaVComp2 X x x triR ee (piOmegaHComp2 X x x e e id2e x ee e wu) e wu)) :=
+  rfl
+
+/-- 3-cell Eckmann–Hilton weak-unit coherator interpreting `cattEckmannHiltonWeakUnit3SynthCert` in `Π_ω(X)`. -/
+def piOmegaEckmannHiltonWeakUnit3 (X : Type) (x : X) :
+    let e := piOmegaId1 X x
+    let ee := piOmegaComp1 X x x e x e
+    let triR := piOmegaComp1 X x x e x ee
+    let quad := piOmegaComp1 X x x ee x ee
+    let wu := piOmegaWeakUnit1 X x
+    piOmegaHom3 X
+      (piOmegaVComp2 X x x quad ee (piOmegaHComp2 X x x ee e wu x ee e wu) e wu)
+      (piOmegaVComp2 X x x quad triR (piOmegaHComp2 X x x ee e wu x ee ee (piOmegaId2 X ee)) e
+        (piOmegaVComp2 X x x triR ee (piOmegaHComp2 X x x e e (piOmegaId2 X e) x ee e wu) e wu)) :=
+  rfl
+
+/-- Mac Lane 3-cell pentagon coherator interpreting `cattPentagon3SynthCert` in `Π_ω(X)` (`0` axioms). -/
+def piOmegaPentagon3 (X : Type)
+    (x0 x1 : X) (f : piOmegaHom1 X x0 x1)
+    (x2 : X) (g : piOmegaHom1 X x1 x2)
+    (x3 : X) (h : piOmegaHom1 X x2 x3)
+    (x4 : X) (k : piOmegaHom1 X x3 x4) :
+    let gf := piOmegaComp1 X x0 x1 f x2 g
+    let hg := piOmegaComp1 X x1 x2 g x3 h
+    let kh := piOmegaComp1 X x2 x3 h x4 k
+    let h_gf := piOmegaComp1 X x0 x2 gf x3 h
+    let hg_f := piOmegaComp1 X x0 x1 f x3 hg
+    let kh_g := piOmegaComp1 X x1 x2 g x4 kh
+    let k_hg := piOmegaComp1 X x1 x3 hg x4 k
+    let t0 := piOmegaComp1 X x0 x3 h_gf x4 k
+    let t1L := piOmegaComp1 X x0 x2 gf x4 kh
+    let t1R := piOmegaComp1 X x0 x3 hg_f x4 k
+    let t2R := piOmegaComp1 X x0 x1 f x4 k_hg
+    let tEnd := piOmegaComp1 X x0 x1 f x4 kh_g
+    piOmegaHom3 X
+      (piOmegaVComp2 X x0 x4 t0 t1L
+        (piOmegaAssoc1 X x0 x2 gf x3 h x4 k)
+        tEnd
+        (piOmegaAssoc1 X x0 x1 f x2 g x4 kh))
+      (piOmegaVComp2 X x0 x4 t0 t1R
+        (piOmegaHComp2 X x0 x3 h_gf hg_f (piOmegaAssoc1 X x0 x1 f x2 g x3 h) x4 k k (piOmegaId2 X k))
+        tEnd
+        (piOmegaVComp2 X x0 x4 t1R t2R
+          (piOmegaAssoc1 X x0 x1 f x3 hg x4 k)
+          tEnd
+          (piOmegaHComp2 X x0 x1 f f (piOmegaId2 X f) x4 k_hg kh_g (piOmegaAssoc1 X x1 x2 g x3 h x4 k)))) :=
+  Eq.rec X x0
+    (fun (x1' : X) (f' : x0 = x1') =>
+      forall (x2' : X) (g' : x1' = x2') (x3' : X) (h' : x2' = x3') (x4' : X) (k' : x3' = x4'),
+        let gf := piOmegaComp1 X x0 x1' f' x2' g'
+        let hg := piOmegaComp1 X x1' x2' g' x3' h'
+        let kh := piOmegaComp1 X x2' x3' h' x4' k'
+        let h_gf := piOmegaComp1 X x0 x2' gf x3' h'
+        let hg_f := piOmegaComp1 X x0 x1' f' x3' hg
+        let kh_g := piOmegaComp1 X x1' x2' g' x4' kh
+        let k_hg := piOmegaComp1 X x1' x3' hg x4' k'
+        let t0 := piOmegaComp1 X x0 x3' h_gf x4' k'
+        let t1L := piOmegaComp1 X x0 x2' gf x4' kh
+        let t1R := piOmegaComp1 X x0 x3' hg_f x4' k'
+        let t2R := piOmegaComp1 X x0 x1' f' x4' k_hg
+        let tEnd := piOmegaComp1 X x0 x1' f' x4' kh_g
+        piOmegaVComp2 X x0 x4' t0 t1L
+          (piOmegaAssoc1 X x0 x2' gf x3' h' x4' k')
+          tEnd
+          (piOmegaAssoc1 X x0 x1' f' x2' g' x4' kh) =
+        piOmegaVComp2 X x0 x4' t0 t1R
+          (piOmegaHComp2 X x0 x3' h_gf hg_f (piOmegaAssoc1 X x0 x1' f' x2' g' x3' h') x4' k' k' (piOmegaId2 X k'))
+          tEnd
+          (piOmegaVComp2 X x0 x4' t1R t2R
+            (piOmegaAssoc1 X x0 x1' f' x3' hg x4' k')
+            tEnd
+            (piOmegaHComp2 X x0 x1' f' f' (piOmegaId2 X f') x4' k_hg kh_g (piOmegaAssoc1 X x1' x2' g' x3' h' x4' k'))))
+    (fun (x2' : X) (g' : x0 = x2') =>
+      Eq.rec X x0
+        (fun (x2'' : X) (g'' : x0 = x2'') =>
+          forall (x3' : X) (h' : x2'' = x3') (x4' : X) (k' : x3' = x4'),
+            let gf := piOmegaComp1 X x0 x0 rfl x2'' g''
+            let hg := piOmegaComp1 X x0 x2'' g'' x3' h'
+            let kh := piOmegaComp1 X x2'' x3' h' x4' k'
+            let h_gf := piOmegaComp1 X x0 x2'' gf x3' h'
+            let hg_f := piOmegaComp1 X x0 x0 rfl x3' hg
+            let kh_g := piOmegaComp1 X x0 x2'' g'' x4' kh
+            let k_hg := piOmegaComp1 X x0 x3' hg x4' k'
+            let t0 := piOmegaComp1 X x0 x3' h_gf x4' k'
+            let t1L := piOmegaComp1 X x0 x2'' gf x4' kh
+            let t1R := piOmegaComp1 X x0 x3' hg_f x4' k'
+            let t2R := piOmegaComp1 X x0 x0 rfl x4' k_hg
+            let tEnd := piOmegaComp1 X x0 x0 rfl x4' kh_g
+            piOmegaVComp2 X x0 x4' t0 t1L
+              (piOmegaAssoc1 X x0 x2'' gf x3' h' x4' k')
+              tEnd
+              (piOmegaAssoc1 X x0 x0 rfl x2'' g'' x4' kh) =
+            piOmegaVComp2 X x0 x4' t0 t1R
+              (piOmegaHComp2 X x0 x3' h_gf hg_f (piOmegaAssoc1 X x0 x0 rfl x2'' g'' x3' h') x4' k' k' (piOmegaId2 X k'))
+              tEnd
+              (piOmegaVComp2 X x0 x4' t1R t2R
+                (piOmegaAssoc1 X x0 x0 rfl x3' hg x4' k')
+                tEnd
+                (piOmegaHComp2 X x0 x0 rfl rfl (piOmegaId2 X rfl) x4' k_hg kh_g (piOmegaAssoc1 X x0 x2'' g'' x3' h' x4' k'))))
+        (fun (x3' : X) (h' : x0 = x3') =>
+          Eq.rec X x0
+            (fun (x3'' : X) (h'' : x0 = x3'') =>
+              forall (x4' : X) (k' : x3'' = x4'),
+                let gf := piOmegaComp1 X x0 x0 rfl x0 rfl
+                let hg := piOmegaComp1 X x0 x0 rfl x3'' h''
+                let kh := piOmegaComp1 X x0 x3'' h'' x4' k'
+                let h_gf := piOmegaComp1 X x0 x0 gf x3'' h''
+                let hg_f := piOmegaComp1 X x0 x0 rfl x3'' hg
+                let kh_g := piOmegaComp1 X x0 x0 rfl x4' kh
+                let k_hg := piOmegaComp1 X x0 x3'' hg x4' k'
+                let t0 := piOmegaComp1 X x0 x3'' h_gf x4' k'
+                let t1L := piOmegaComp1 X x0 x0 gf x4' kh
+                let t1R := piOmegaComp1 X x0 x3'' hg_f x4' k'
+                let t2R := piOmegaComp1 X x0 x0 rfl x4' k_hg
+                let tEnd := piOmegaComp1 X x0 x0 rfl x4' kh_g
+                piOmegaVComp2 X x0 x4' t0 t1L
+                  (piOmegaAssoc1 X x0 x0 gf x3'' h'' x4' k')
+                  tEnd
+                  (piOmegaAssoc1 X x0 x0 rfl x0 rfl x4' kh) =
+                piOmegaVComp2 X x0 x4' t0 t1R
+                  (piOmegaHComp2 X x0 x3'' h_gf hg_f (piOmegaAssoc1 X x0 x0 rfl x0 rfl x3'' h'') x4' k' k' (piOmegaId2 X k'))
+                  tEnd
+                  (piOmegaVComp2 X x0 x4' t1R t2R
+                    (piOmegaAssoc1 X x0 x0 rfl x3'' hg x4' k')
+                    tEnd
+                    (piOmegaHComp2 X x0 x0 rfl rfl (piOmegaId2 X rfl) x4' k_hg kh_g (piOmegaAssoc1 X x0 x0 rfl x3'' h'' x4' k'))))
+            (fun (x4' : X) (k' : x0 = x4') =>
+              Eq.rec X x0
+                (fun (x4'' : X) (k'' : x0 = x4'') =>
+                  let gf := piOmegaComp1 X x0 x0 rfl x0 rfl
+                  let hg := piOmegaComp1 X x0 x0 rfl x0 rfl
+                  let kh := piOmegaComp1 X x0 x0 rfl x4'' k''
+                  let h_gf := piOmegaComp1 X x0 x0 gf x0 rfl
+                  let hg_f := piOmegaComp1 X x0 x0 rfl x0 hg
+                  let kh_g := piOmegaComp1 X x0 x0 rfl x4'' kh
+                  let k_hg := piOmegaComp1 X x0 x0 hg x4'' k''
+                  let t0 := piOmegaComp1 X x0 x0 h_gf x4'' k''
+                  let t1L := piOmegaComp1 X x0 x0 gf x4'' kh
+                  let t1R := piOmegaComp1 X x0 x0 hg_f x4'' k''
+                  let t2R := piOmegaComp1 X x0 x0 rfl x4'' k_hg
+                  let tEnd := piOmegaComp1 X x0 x0 rfl x4'' kh_g
+                  piOmegaVComp2 X x0 x4'' t0 t1L
+                    (piOmegaAssoc1 X x0 x0 gf x0 rfl x4'' k'')
+                    tEnd
+                    (piOmegaAssoc1 X x0 x0 rfl x0 rfl x4'' kh) =
+                  piOmegaVComp2 X x0 x4'' t0 t1R
+                    (piOmegaHComp2 X x0 x0 h_gf hg_f (piOmegaAssoc1 X x0 x0 rfl x0 rfl x0 rfl) x4'' k'' k'' (piOmegaId2 X k''))
+                    tEnd
+                    (piOmegaVComp2 X x0 x4'' t1R t2R
+                      (piOmegaAssoc1 X x0 x0 rfl x0 hg x4'' k'')
+                      tEnd
+                      (piOmegaHComp2 X x0 x0 rfl rfl (piOmegaId2 X rfl) x4'' k_hg kh_g (piOmegaAssoc1 X x0 x0 rfl x0 rfl x4'' k''))))
+                rfl x4' k')
+            x3' h')
+        x2' g')
+    x1 f x2 g x3 h x4 k
+
+/-- 3-cell middle-four interchange coherator interpreting `cattInterchange3SynthCert` in `Π_ω(X)` (`0` axioms). -/
+def piOmegaInterchange3 (X : Type)
+    (x y : X)
+    (f0 f1 : piOmegaHom1 X x y) (a1 : piOmegaHom2 X f0 f1)
+    (f2 : piOmegaHom1 X x y) (a2 : piOmegaHom2 X f1 f2)
+    (z : X)
+    (g0 g1 : piOmegaHom1 X y z) (b1 : piOmegaHom2 X g0 g1)
+    (g2 : piOmegaHom1 X y z) (b2 : piOmegaHom2 X g1 g2) :
+    let c0 := piOmegaComp1 X x y f0 z g0
+    let c1 := piOmegaComp1 X x y f1 z g1
+    let c2 := piOmegaComp1 X x y f2 z g2
+    piOmegaHom3 X
+      (piOmegaVComp2 X x z c0 c1
+        (piOmegaHComp2 X x y f0 f1 a1 z g0 g1 b1)
+        c2
+        (piOmegaHComp2 X x y f1 f2 a2 z g1 g2 b2))
+      (piOmegaHComp2 X x y f0 f2 (piOmegaVComp2 X x y f0 f1 a1 f2 a2)
+        z g0 g2 (piOmegaVComp2 X y z g0 g1 b1 g2 b2)) :=
+  Eq.rec (x = y) f0
+    (fun (f1' : x = y) (a1' : f0 = f1') =>
+      forall (f2' : x = y) (a2' : f1' = f2')
+        (b1' : g0 = g1) (g2' : y = z) (b2' : g1 = g2'),
+        piOmegaVComp2 X x z (piOmegaComp1 X x y f0 z g0) (piOmegaComp1 X x y f1' z g1)
+          (piOmegaHComp2 X x y f0 f1' a1' z g0 g1 b1')
+          (piOmegaComp1 X x y f2' z g2')
+          (piOmegaHComp2 X x y f1' f2' a2' z g1 g2' b2') =
+        piOmegaHComp2 X x y f0 f2' (piOmegaVComp2 X x y f0 f1' a1' f2' a2')
+          z g0 g2' (piOmegaVComp2 X y z g0 g1 b1' g2' b2'))
+    (fun (f2' : x = y) (a2' : f0 = f2') =>
+      Eq.rec (x = y) f0
+        (fun (f2'' : x = y) (a2'' : f0 = f2'') =>
+          forall (b1' : g0 = g1) (g2' : y = z) (b2' : g1 = g2'),
+            piOmegaVComp2 X x z (piOmegaComp1 X x y f0 z g0) (piOmegaComp1 X x y f0 z g1)
+              (piOmegaHComp2 X x y f0 f0 rfl z g0 g1 b1')
+              (piOmegaComp1 X x y f2'' z g2')
+              (piOmegaHComp2 X x y f0 f2'' a2'' z g1 g2' b2') =
+            piOmegaHComp2 X x y f0 f2'' (piOmegaVComp2 X x y f0 f0 rfl f2'' a2'')
+              z g0 g2' (piOmegaVComp2 X y z g0 g1 b1' g2' b2'))
+        (fun (b1' : g0 = g1) =>
+          Eq.rec (y = z) g0
+            (fun (g1' : y = z) (b1'' : g0 = g1') =>
+              forall (g2' : y = z) (b2' : g1' = g2'),
+                piOmegaVComp2 X x z (piOmegaComp1 X x y f0 z g0) (piOmegaComp1 X x y f0 z g1')
+                  (piOmegaHComp2 X x y f0 f0 rfl z g0 g1' b1'')
+                  (piOmegaComp1 X x y f0 z g2')
+                  (piOmegaHComp2 X x y f0 f0 rfl z g1' g2' b2') =
+                piOmegaHComp2 X x y f0 f0 (piOmegaVComp2 X x y f0 f0 rfl f0 rfl)
+                  z g0 g2' (piOmegaVComp2 X y z g0 g1' b1'' g2' b2'))
+            (fun (g2' : y = z) (b2' : g0 = g2') =>
+              Eq.rec (y = z) g0
+                (fun (g2'' : y = z) (b2'' : g0 = g2'') =>
+                  piOmegaVComp2 X x z (piOmegaComp1 X x y f0 z g0) (piOmegaComp1 X x y f0 z g0)
+                    (piOmegaHComp2 X x y f0 f0 rfl z g0 g0 rfl)
+                    (piOmegaComp1 X x y f0 z g2'')
+                    (piOmegaHComp2 X x y f0 f0 rfl z g0 g2'' b2'') =
+                  piOmegaHComp2 X x y f0 f0 (piOmegaVComp2 X x y f0 f0 rfl f0 rfl)
+                    z g0 g2'' (piOmegaVComp2 X y z g0 g0 rfl g2'' b2''))
+                rfl g2' b2')
+            g1 b1')
+        f2' a2')
+    f1 a1 f2 a2 b1 g2 b2
+
+theorem cc5_congrArg_id {A : Type} {u v : A} (p : u = v) :
+    congrArg (fun (w : A) => w) p = p :=
+  Eq.rec A u (fun (v1 : A) (p1 : u = v1) => congrArg (fun (w : A) => w) p1 = p1) rfl v p
+
+/-- **Universal 2-Loop Eckmann–Hilton Commutativity in `Π_ω(X)` (`piOmegaEckmannHilton2`, `0` Axioms)**:
+    For every HoTT space `X : Type`, point `x : X`, and 2-loops `α, β : id_1(x) = id_1(x)`,
+    `α • β = β • α`! -/
+theorem piOmegaEckmannHilton2 (X : Type) (x : X)
+    (alpha beta : piOmegaHom2 X (piOmegaId1 X x) (piOmegaId1 X x)) :
+    piOmegaVComp2 X x x (piOmegaId1 X x) (piOmegaId1 X x) alpha (piOmegaId1 X x) beta =
+      piOmegaVComp2 X x x (piOmegaId1 X x) (piOmegaId1 X x) beta (piOmegaId1 X x) alpha :=
+  let e := piOmegaId1 X x
+  let inter :=
+    piOmegaInterchange3 X x x e e rfl e alpha x e e beta e rfl
+  let lhsSimp :
+      piOmegaVComp2 X x x e e (piOmegaHComp2 X x x e e rfl x e e beta) e
+        (piOmegaHComp2 X x x e e alpha x e e rfl) =
+      Eq.trans beta alpha :=
+    Eq.trans
+      (congrArg (fun (q : e = e) => Eq.trans q (congrArg (fun (u : x = x) => u) alpha))
+        (cc5_congrArg_id beta))
+      (congrArg (fun (r : e = e) => Eq.trans beta r)
+        (cc5_congrArg_id alpha))
+  let rhsSimp :
+      piOmegaHComp2 X x x e e alpha x e e beta =
+      Eq.trans alpha beta :=
+    Eq.trans
+      (congrArg (fun (q : e = e) => Eq.trans q (congrArg (fun (v : x = x) => v) beta))
+        (cc5_congrArg_id alpha))
+      (congrArg (fun (r : e = e) => Eq.trans alpha r)
+        (cc5_congrArg_id beta))
+  Eq.trans (Eq.symm rhsSimp) (Eq.trans (Eq.symm inter) lhsSimp)
+
+/-- Syntactic `CaTT` endomorphism realization into `Π_ω(X)` (`Path X : StrictCat 0`)! -/
+def realizeCatt1EndoInPiOmega (X : Type) (x : X) (t : CattTerm) : piOmegaHom1 X x x :=
+  realizeCatt1EndoInStrictCat (Path X) x t
+
+theorem realizePiOmega_weakUnit1_sound (X : Type) (x : X) :
+    realizeCatt1EndoInPiOmega X x (globSrc psCtxPoint cattWeakUnit1SynthCert.fst) =
+      realizeCatt1EndoInPiOmega X x (globDst psCtxPoint cattWeakUnit1SynthCert.fst) :=
+  rfl
+
+-- ============================================================================
+-- 4. `NC-46a` (ii): `Π_ω(Circle)` & Non-Abelian `Π_ω(FigureEight)` (`S¹ ∨ S¹`)
+--    Non-Collapse via HoTT Univalence (`0` Axioms, `0` TCB Delta)
+-- ============================================================================
+
+def cc5BoolNot (b : Bool) : Bool :=
+  if b then false else true
+
+theorem cc5BoolNot_invol (b : Bool) : cc5BoolNot (cc5BoolNot b) = b :=
+  Bool.rec (fun (u : Bool) => cc5BoolNot (cc5BoolNot u) = u) rfl rfl b
+
+def cc5BoolNotPath : Bool = Bool :=
+  ua (cc5BoolNot, (cc5BoolNot, (cc5BoolNot_invol, cc5BoolNot_invol)))
+
+def circleDoubleCover : Circle -> Type :=
+  Circle.recU1 (Type 0) Bool cc5BoolNotPath
+
+/-- **`NC-46a` (ii-a) Non-Triviality of `Π_ω(Circle)` (`piOmegaCircle_loop_ne_id1`, `0` Axioms)**:
+    In `Π_ω(Circle)`, the generating 1-cell `Circle.loop` refutes collapse to `piOmegaId1` (`-> Empty`),
+    while `piOmegaWeakUnit1 Circle Circle.base`, `piOmegaPentagon3 Circle`, and
+    `piOmegaEckmannHilton2 Circle Circle.base` all hold! -/
+theorem piOmegaCircle_loop_ne_id1
+    (hCollapse : Circle.loop = piOmegaId1 Circle Circle.base) : Empty :=
+  let hAp :
+      eqApU1 Circle (Type 0) circleDoubleCover Circle.base Circle.base Circle.loop =
+        eqApU1 Circle (Type 0) circleDoubleCover Circle.base Circle.base (piOmegaId1 Circle Circle.base) :=
+    sd4Ap
+      (fun (p : Circle.base = Circle.base) =>
+        eqApU1 Circle (Type 0) circleDoubleCover Circle.base Circle.base p)
+      hCollapse
+  let hPathEq : cc5BoolNotPath = (rfl : Bool = Bool) :=
+    Eq.trans (Eq.symm (Circle.recLoopBetaU1 (Type 0) Bool cc5BoolNotPath)) hAp
+  let hEval : true = false :=
+    sd4Ap (fun (q : Bool = Bool) => coe q false) hPathEq
+  cattBool_true_eq_false_empty hEval
+
+/-- Wedge of two circles `FigureEight := S¹ ∨ S¹` constructed as a HoTT `Pushout`! -/
+def FigureEight : Type :=
+  Pushout Circle Circle Unit (fun (_ : Unit) => Circle.base) (fun (_ : Unit) => Circle.base)
+
+def fig8Base : FigureEight :=
+  Pushout.inl Circle Circle Unit (fun (_ : Unit) => Circle.base) (fun (_ : Unit) => Circle.base) Circle.base
+
+def fig8RightBase : FigureEight :=
+  Pushout.inr Circle Circle Unit (fun (_ : Unit) => Circle.base) (fun (_ : Unit) => Circle.base) Circle.base
+
+def fig8Glue : fig8Base = fig8RightBase :=
+  Pushout.glue Circle Circle Unit (fun (_ : Unit) => Circle.base) (fun (_ : Unit) => Circle.base) tt
+
+/-- First fundamental 1-loop `loopA : fig8Base = fig8Base` in `Π_ω(FigureEight)`. -/
+def fig8LoopA : piOmegaHom1 FigureEight fig8Base fig8Base :=
+  congrArg
+    (Pushout.inl Circle Circle Unit (fun (_ : Unit) => Circle.base) (fun (_ : Unit) => Circle.base))
+    Circle.loop
+
+/-- Second fundamental 1-loop `loopB : fig8Base = fig8Base` in `Π_ω(FigureEight)`,
+    conjugated back to `fig8Base` along `fig8Glue`. -/
+def fig8LoopB : piOmegaHom1 FigureEight fig8Base fig8Base :=
+  Eq.trans
+    fig8Glue
+    (Eq.trans
+      (congrArg
+        (Pushout.inr Circle Circle Unit (fun (_ : Unit) => Circle.base) (fun (_ : Unit) => Circle.base))
+        Circle.loop)
+      (Eq.symm fig8Glue))
+
+/-- 3-element carrier `Three := 1 + 2 = {0 := inl tt, 1 := inr false, 2 := inr true}` for `S₃` action! -/
+def Three : Type :=
+  Sum Unit Bool
+
+def threeSwap01 (u : Three) : Three :=
+  cattSumCase
+    (fun (_ : Unit) => (inr false : Three))
+    (fun (b : Bool) => if b then (inr true : Three) else (inl tt : Three))
+    u
+
+def threeSwap12 (u : Three) : Three :=
+  cattSumCase
+    (fun (_ : Unit) => (inl tt : Three))
+    (fun (b : Bool) => if b then (inr false : Three) else (inr true : Three))
+    u
+
+theorem threeSwap01_invol (u : Three) : threeSwap01 (threeSwap01 u) = u := by
+  cases u with
+  | inl _ => exact rfl
+  | inr b =>
+    cases b with
+    | false => exact rfl
+    | true => exact rfl
+
+theorem threeSwap12_invol (u : Three) : threeSwap12 (threeSwap12 u) = u := by
+  cases u with
+  | inl _ => exact rfl
+  | inr b =>
+    cases b with
+    | false => exact rfl
+    | true => exact rfl
+
+def threeSwap01Path : Three = Three :=
+  ua (threeSwap01, (threeSwap01, (threeSwap01_invol, threeSwap01_invol)))
+
+def threeSwap12Path : Three = Three :=
+  ua (threeSwap12, (threeSwap12, (threeSwap12_invol, threeSwap12_invol)))
+
+def fig8LeftCover : Circle -> Type :=
+  Circle.recU1 (Type 0) Three threeSwap01Path
+
+def fig8RightCover : Circle -> Type :=
+  Circle.recU1 (Type 0) Three threeSwap12Path
+
+/-- Non-abelian `S₃`-valued universal cover family `FigureEight -> Type 0`! -/
+def fig8Cover : FigureEight -> Type :=
+  Pushout.recU1
+    Circle Circle Unit
+    (fun (_ : Unit) => Circle.base)
+    (fun (_ : Unit) => Circle.base)
+    (Type 0)
+    fig8LeftCover
+    fig8RightCover
+    (fun (_ : Unit) => rfl)
+
+theorem cc5_ap_comp_u1
+    {A B : Type} (g : B -> Type) (f : A -> B) {x y : A} (p : x = y) :
+    @sd4Ap B (Type 0) g (f x) (f y) (congrArg f p) =
+      @sd4Ap A (Type 0) (fun (a : A) => g (f a)) x y p :=
+  Eq.rec A x
+    (fun (y1 : A) (p1 : x = y1) =>
+      @sd4Ap B (Type 0) g (f x) (f y1) (congrArg f p1) =
+        @sd4Ap A (Type 0) (fun (a : A) => g (f a)) x y1 p1)
+    rfl y p
+
+theorem cc5_ap_trans_u1
+    {A : Type} (g : A -> Type) {x y z : A} (p : x = y) (q : y = z) :
+    @sd4Ap A (Type 0) g x z (Eq.trans p q) =
+      Eq.trans (@sd4Ap A (Type 0) g x y p) (@sd4Ap A (Type 0) g y z q) :=
+  Eq.rec A x
+    (fun (y1 : A) (p1 : x = y1) =>
+      forall (z1 : A) (q1 : y1 = z1),
+        @sd4Ap A (Type 0) g x z1 (Eq.trans p1 q1) =
+          Eq.trans (@sd4Ap A (Type 0) g x y1 p1) (@sd4Ap A (Type 0) g y1 z1 q1))
+    (fun (_ : A) (_ : _) => rfl)
+    y p z q
+
+theorem cc5_ap_symm_u1
+    {A : Type} (g : A -> Type) {x y : A} (p : x = y) :
+    @sd4Ap A (Type 0) g y x (Eq.symm p) = Eq.symm (@sd4Ap A (Type 0) g x y p) :=
+  Eq.rec A x
+    (fun (y1 : A) (p1 : x = y1) =>
+      @sd4Ap A (Type 0) g y1 x (Eq.symm p1) = Eq.symm (@sd4Ap A (Type 0) g x y1 p1))
+    rfl y p
+
+theorem cc5_coe_trans
+    {A B C : Type} (p : A = B) (q : B = C) (a : A) :
+    coe (Eq.trans p q) a = coe q (coe p a) :=
+  rfl
+
+theorem cc5_eqAp_eq_sd4Ap
+    {A : Type} (g : A -> Type) {x y : A} (p : x = y) :
+    eqApU1 A (Type 0) g x y p = @sd4Ap A (Type 0) g x y p :=
+  Eq.rec A x
+    (fun (y1 : A) (p1 : x = y1) => eqApU1 A (Type 0) g x y1 p1 = @sd4Ap A (Type 0) g x y1 p1)
+    rfl y p
+
+theorem fig8Cover_on_loopA :
+    sd4Ap fig8Cover fig8LoopA = threeSwap01Path :=
+  let inlFn := Pushout.inl Circle Circle Unit (fun (_ : Unit) => Circle.base) (fun (_ : Unit) => Circle.base)
+  calc
+    sd4Ap fig8Cover (congrArg inlFn Circle.loop)
+      = sd4Ap fig8LeftCover Circle.loop :=
+        cc5_ap_comp_u1 fig8Cover inlFn Circle.loop
+    _ = eqApU1 Circle (Type 0) fig8LeftCover Circle.base Circle.base Circle.loop :=
+        Eq.symm (cc5_eqAp_eq_sd4Ap fig8LeftCover Circle.loop)
+    _ = threeSwap01Path :=
+        Circle.recLoopBetaU1 (Type 0) Three threeSwap01Path
+
+theorem fig8Cover_on_glue :
+    sd4Ap fig8Cover fig8Glue = (rfl : Three = Three) :=
+  calc
+    sd4Ap fig8Cover fig8Glue
+      = eqApU1 FigureEight (Type 0) fig8Cover fig8Base fig8RightBase fig8Glue :=
+        Eq.symm (cc5_eqAp_eq_sd4Ap fig8Cover fig8Glue)
+    _ = (rfl : Three = Three) :=
+        Pushout.recGlueBetaU1
+          Circle Circle Unit
+          (fun (_ : Unit) => Circle.base)
+          (fun (_ : Unit) => Circle.base)
+          (Type 0)
+          fig8LeftCover
+          fig8RightCover
+          (fun (_ : Unit) => rfl)
+          tt
+
+theorem fig8Cover_on_loopB :
+    sd4Ap fig8Cover fig8LoopB = threeSwap12Path :=
+  let inrFn := Pushout.inr Circle Circle Unit (fun (_ : Unit) => Circle.base) (fun (_ : Unit) => Circle.base)
+  let inrLoop := congrArg inrFn Circle.loop
+  let midEq : sd4Ap fig8Cover inrLoop = threeSwap12Path :=
+    calc
+      sd4Ap fig8Cover inrLoop
+        = sd4Ap fig8RightCover Circle.loop :=
+          cc5_ap_comp_u1 fig8Cover inrFn Circle.loop
+      _ = eqApU1 Circle (Type 0) fig8RightCover Circle.base Circle.base Circle.loop :=
+          Eq.symm (cc5_eqAp_eq_sd4Ap fig8RightCover Circle.loop)
+      _ = threeSwap12Path :=
+          Circle.recLoopBetaU1 (Type 0) Three threeSwap12Path
+  calc
+    sd4Ap fig8Cover (Eq.trans fig8Glue (Eq.trans inrLoop (Eq.symm fig8Glue)))
+      = Eq.trans (sd4Ap fig8Cover fig8Glue) (sd4Ap fig8Cover (Eq.trans inrLoop (Eq.symm fig8Glue))) :=
+        cc5_ap_trans_u1 fig8Cover fig8Glue (Eq.trans inrLoop (Eq.symm fig8Glue))
+    _ = Eq.trans (rfl : Three = Three) (sd4Ap fig8Cover (Eq.trans inrLoop (Eq.symm fig8Glue))) :=
+        @sd4Ap (Three = Three) (Three = Three)
+          (fun (q : Three = Three) => Eq.trans q (sd4Ap fig8Cover (Eq.trans inrLoop (Eq.symm fig8Glue))))
+          (sd4Ap fig8Cover fig8Glue) (rfl : Three = Three) fig8Cover_on_glue
+    _ = sd4Ap fig8Cover (Eq.trans inrLoop (Eq.symm fig8Glue)) := rfl
+    _ = Eq.trans (sd4Ap fig8Cover inrLoop) (sd4Ap fig8Cover (Eq.symm fig8Glue)) :=
+        cc5_ap_trans_u1 fig8Cover inrLoop (Eq.symm fig8Glue)
+    _ = Eq.trans (sd4Ap fig8Cover inrLoop) (Eq.symm (sd4Ap fig8Cover fig8Glue)) :=
+        @sd4Ap (Three = Three) (Three = Three)
+          (fun (q : Three = Three) => Eq.trans (sd4Ap fig8Cover inrLoop) q)
+          (sd4Ap fig8Cover (Eq.symm fig8Glue)) (Eq.symm (sd4Ap fig8Cover fig8Glue))
+          (cc5_ap_symm_u1 fig8Cover fig8Glue)
+    _ = Eq.trans (sd4Ap fig8Cover inrLoop) (Eq.symm (rfl : Three = Three)) :=
+        @sd4Ap (Three = Three) (Three = Three)
+          (fun (q : Three = Three) => Eq.trans (sd4Ap fig8Cover inrLoop) (Eq.symm q))
+          (sd4Ap fig8Cover fig8Glue) (rfl : Three = Three) fig8Cover_on_glue
+    _ = sd4Ap fig8Cover inrLoop := rfl
+    _ = threeSwap12Path := midEq
+
+def fig8CoverPath (p : piOmegaHom1 FigureEight fig8Base fig8Base) : Three = Three :=
+  @sd4Ap FigureEight (Type 0) fig8Cover fig8Base fig8Base p
+
+def fig8Monodromy (p : piOmegaHom1 FigureEight fig8Base fig8Base) (u : Three) : Three :=
+  coe (fig8CoverPath p) u
+
+theorem fig8Monodromy_comp1
+    (p q : piOmegaHom1 FigureEight fig8Base fig8Base) (u : Three) :
+    fig8Monodromy (piOmegaComp1 FigureEight fig8Base fig8Base p fig8Base q) u =
+      fig8Monodromy q (fig8Monodromy p u) :=
+  calc
+    coe (fig8CoverPath (Eq.trans p q)) u
+      = coe (Eq.trans (fig8CoverPath p) (fig8CoverPath q)) u :=
+        @sd4Ap (Three = Three) Three (fun (r : Three = Three) => coe r u)
+          (fig8CoverPath (Eq.trans p q))
+          (Eq.trans (fig8CoverPath p) (fig8CoverPath q))
+          (cc5_ap_trans_u1 fig8Cover p q)
+    _ = coe (fig8CoverPath q) (coe (fig8CoverPath p) u) :=
+        cc5_coe_trans (fig8CoverPath p) (fig8CoverPath q) u
+
+/-- **`NC-46a` (ii-b) Non-Abelian 1-Cell Composition in `Π_ω(FigureEight)` (`-> Empty`, `0` Axioms)**:
+    In `Π_ω(FigureEight)` (`S¹ ∨ S¹`), 1-cell composition `fig8LoopA ∘ fig8LoopB` sends `0 ∈ Three`
+    to `(1 2)((0 1)(0)) = 2`, whereas `fig8LoopB ∘ fig8LoopA` sends `0 ∈ Three` to `(0 1)((1 2)(0)) = 1`,
+    refuting 1-level commutativity (`-> Empty`)! -/
+@[tag "pi-omega-figure-eight-nonabelian"]
+theorem piOmegaFigureEight_loops_not_comm
+    (hComm :
+      piOmegaComp1 FigureEight fig8Base fig8Base fig8LoopA fig8Base fig8LoopB =
+        piOmegaComp1 FigureEight fig8Base fig8Base fig8LoopB fig8Base fig8LoopA) :
+    Empty :=
+  let u0 : Three := inl tt
+  let evalAB :
+      fig8Monodromy (piOmegaComp1 FigureEight fig8Base fig8Base fig8LoopA fig8Base fig8LoopB) u0 =
+        (inr true : Three) :=
+    calc
+      fig8Monodromy (piOmegaComp1 FigureEight fig8Base fig8Base fig8LoopA fig8Base fig8LoopB) u0
+        = fig8Monodromy fig8LoopB (fig8Monodromy fig8LoopA u0) :=
+          fig8Monodromy_comp1 fig8LoopA fig8LoopB u0
+      _ = fig8Monodromy fig8LoopB (coe threeSwap01Path u0) :=
+          @sd4Ap (Three = Three) Three
+            (fun (r : Three = Three) => fig8Monodromy fig8LoopB (coe r u0))
+            (fig8CoverPath fig8LoopA) threeSwap01Path fig8Cover_on_loopA
+      _ = coe (fig8CoverPath fig8LoopB) (inr false : Three) := rfl
+      _ = coe threeSwap12Path (inr false : Three) :=
+          @sd4Ap (Three = Three) Three
+            (fun (r : Three = Three) => coe r (inr false : Three))
+            (fig8CoverPath fig8LoopB) threeSwap12Path fig8Cover_on_loopB
+      _ = (inr true : Three) := rfl
+  let evalBA :
+      fig8Monodromy (piOmegaComp1 FigureEight fig8Base fig8Base fig8LoopB fig8Base fig8LoopA) u0 =
+        (inr false : Three) :=
+    calc
+      fig8Monodromy (piOmegaComp1 FigureEight fig8Base fig8Base fig8LoopB fig8Base fig8LoopA) u0
+        = fig8Monodromy fig8LoopA (fig8Monodromy fig8LoopB u0) :=
+          fig8Monodromy_comp1 fig8LoopB fig8LoopA u0
+      _ = fig8Monodromy fig8LoopA (coe threeSwap12Path u0) :=
+          @sd4Ap (Three = Three) Three
+            (fun (r : Three = Three) => fig8Monodromy fig8LoopA (coe r u0))
+            (fig8CoverPath fig8LoopB) threeSwap12Path fig8Cover_on_loopB
+      _ = coe (fig8CoverPath fig8LoopA) u0 := rfl
+      _ = coe threeSwap01Path u0 :=
+          @sd4Ap (Three = Three) Three
+            (fun (r : Three = Three) => coe r u0)
+            (fig8CoverPath fig8LoopA) threeSwap01Path fig8Cover_on_loopA
+      _ = (inr false : Three) := rfl
+  let hMid :
+      fig8Monodromy (piOmegaComp1 FigureEight fig8Base fig8Base fig8LoopA fig8Base fig8LoopB) u0 =
+        fig8Monodromy (piOmegaComp1 FigureEight fig8Base fig8Base fig8LoopB fig8Base fig8LoopA) u0 :=
+    @congrArg
+      (piOmegaHom1 FigureEight fig8Base fig8Base)
+      Three
+      (fun (p : piOmegaHom1 FigureEight fig8Base fig8Base) => fig8Monodromy p u0)
+      (piOmegaComp1 FigureEight fig8Base fig8Base fig8LoopA fig8Base fig8LoopB)
+      (piOmegaComp1 FigureEight fig8Base fig8Base fig8LoopB fig8Base fig8LoopA)
+      hComm
+  let hThreeEq : (inr true : Three) = (inr false : Three) :=
+    Eq.trans (Eq.symm evalAB) (Eq.trans hMid evalBA)
+  let projBool : Three -> Bool :=
+    fun (u : Three) => cattSumCase (fun (_ : Unit) => false) (fun (b : Bool) => b) u
+  cattBool_true_eq_false_empty
+    (@congrArg Three Bool projBool (inr true : Three) (inr false : Three) hThreeEq)
+
+/-- Conversely, at dimension `2` in the **same** `Π_ω(FigureEight)`, 2-loops at `piOmegaId1`
+    DO commute by Eckmann–Hilton (`piOmegaFigureEight_eckmannHilton2`)! -/
+theorem piOmegaFigureEight_eckmannHilton2
+    (alpha beta : piOmegaHom2 FigureEight (piOmegaId1 FigureEight fig8Base) (piOmegaId1 FigureEight fig8Base)) :
+    piOmegaVComp2 FigureEight fig8Base fig8Base
+      (piOmegaId1 FigureEight fig8Base) (piOmegaId1 FigureEight fig8Base) alpha
+      (piOmegaId1 FigureEight fig8Base) beta =
+    piOmegaVComp2 FigureEight fig8Base fig8Base
+      (piOmegaId1 FigureEight fig8Base) (piOmegaId1 FigureEight fig8Base) beta
+      (piOmegaId1 FigureEight fig8Base) alpha :=
+  piOmegaEckmannHilton2 FigureEight fig8Base alpha beta
+
+end HigherCategory

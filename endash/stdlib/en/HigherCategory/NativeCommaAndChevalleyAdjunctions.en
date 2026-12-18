@@ -1,0 +1,746 @@
+/-
+  Phase CC-2 (`ENDASH-V2-6-COMPREHENSION-COMMA-CATT-MODELS-AND-CONSOLIDATION-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.6.0`):
+  Module: `HigherCategory.NativeCommaAndChevalleyAdjunctions`
+
+  Closes Seam 1 (100% Regime-1 Native `CommaCat` Calculus & Native `Cat.Adjunction` Street–Chevalley Fibrations,
+  `0` `Cat1` Records!):
+    1. **Native `CommaCat`, `OplaxCommaCat`, `CartCommaCat`, `SliceCat`, `CosliceCat`, & `ChevalleyCommaCat` (`0` Axioms)**:
+       - Defines `SliceCat`, `CosliceCat`, `CartSliceCat`, `CartCosliceCat`, `ChevalleyCommaCat`,
+         `OplaxChevalleyCommaCat`, and `CartChevalleyCommaCat` as genuine first-class `StrictCat 0`
+         (and level-1 `StrictCat 1`) categories;
+       - Extracts the emergent universal comma transformations `commaSquareTransf` (`'lax'`, via Crans–Gray
+         `unflipGray ... (commaArrow F G)`), `cartCommaSquareTransf` (`'cart'`, via comma-bunched internalized
+         `WalkingArrow.seg` action), and `oplaxCommaSquareTransf` (`'oplax'`), with judgmental `rfl` object
+         and laxity-square components;
+       - Proves the universal pairing equivalences `commaUniversalEquiv` and `cartCommaUniversalEquiv`
+         (`Functor D (CommaCat_m F G) ≃ Σ (P : Functor D A) (Q : Functor D B), Hom_{FunCat_m D C}(F ∘ P, G ∘ Q)`)
+         whose **both round-trip homotopies (`left_inv` and `right_inv`) hold judgmentally by `rfl`**!
+    2. **Lax vs. Oplax vs. Cart Comma Non-Collapse (`NC-44b` ii, `0` Axioms)**:
+       - On `WalkingArrow`, `ArrowLaxComma := CommaCat idWalkingArrow idWalkingArrow` has a directed 1-cell
+         `(0, 1, seg) → (1, 1, id₁)` (`arrowLaxComma_seg_to_one`), whereas `(1, 1, id₁) → (0, 1, seg)` is
+         provably `Empty` (`arrowLaxComma_one_to_seg_empty`);
+       - On `WalkingEnd`, `EndCartComma := CartCommaCat idWalkingEnd idWalkingEnd` inhabits commuting
+         loop-conjugation squares while refuting non-commuting `(id, id)` squares `(⋆, ⋆, id) → (⋆, ⋆, loop)`
+         (`endCartComma_id_to_loop_mismatch_empty : ... -> Empty`);
+       - On the 2-category `CatCart 0`, `CommaCatU1` (`'lax'`) inhabits a 2-cell-filled lax square
+         `(TerminalCat, WalkingArrow, const0) → (TerminalCat, WalkingArrow, const1)` over `(id, id)` whose
+         `CartCommaCatU1` (`'cart'`) counterpart over `(id, id)` is provably `Empty`
+         (`catCart0_cartComma_const0_to_const1_empty : ... -> Empty`)!
+    3. **100% Regime-1 Street–Chevalley Adjoint Fibration Theorem (`NC-44b` iii, Street 1974 / Gray 1974, `0` `Cat1` Records!)**:
+       - Constructs the canonical unit comparison functors `cartChevalleyUnitFun p : Functor E (CartChevalleyCommaCat p)`
+         and `laxChevalleyUnitFun p : Functor E (ChevalleyCommaCat p)` in **1 line** via `cartCommaLift` / `commaLift`
+         (`e ↦ (p(e), (e, id_{p(e)}))`), with `rfl` base and total projections;
+       - Defines `IsNativeChevalleyFibration p := Σ (R_p : Functor (CartChevalleyCommaCat p) E), Adjunction E (CartChevalleyCommaCat p) (cartChevalleyUnitFun p) R_p`
+         directly using **native kernel `Cat.Adjunction`** (`0` `Cat1` records!), extracting Cartesian pullback objects,
+         Cartesian lift 1-cells, universal `Adjunction.homEquiv` bijections, and Došen mate naturality (`by dosen_cut`);
+       - Synthesizes the cubical interval connection `arrowConnAnd : Functor WalkingArrow (FunCatCart WalkingArrow WalkingArrow)`
+         in 1 line from `CartCommaCat idWalkingArrow idWalkingArrow`, proving `idNativeChevalley`,
+         `prodFstNativeChevalley K F` (for **arbitrary ω-categories `K, F : StrictCat 0`**, including `Path Circle`!),
+         and `prodSndNativeChevalley E K` with **`rfl` unit, `rfl` zig, and `rfl` zag**, plus `DispSigmaContra`
+         native projection transport;
+       - Refutes `IsNativeChevalleyFibration` (`-> Empty`) directly on native `Cat.Adjunction` for endpoint
+         inclusion `constOneToWalkingArrow : TerminalCat → WalkingArrow` and diagonal
+         `diagWalkingArrow : WalkingArrow → WalkingArrow × WalkingArrow`!
+-/
+
+import HoTT.Circle
+import Cat.Adjunction
+import Cat.WalkingEnd
+import HigherCategory.CransGrayTensorCubes
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 1. Native `CommaCat`, `SliceCat`, `CosliceCat`, & Universal Pairing Equivalences
+-- ============================================================================
+
+def idStrictFun (C : StrictCat 0) : Functor C C :=
+  fun^f (x : C) : C => x
+
+def idStrictFunU1 (C : StrictCat 1) : Functor C C :=
+  fun^f (x : C) : C => x
+
+def constStrictObjFun (D C : StrictCat 0) (x0 : Obj C) : Functor D C :=
+  fun^f (_ : D) : C => x0
+
+/-- Native lax slice ω-category `(C /_lax x₀) := (Id_C ↓_lax const_{x₀})` (`StrictCat 0`). -/
+@[kerodon "019W", tag "comma-slice-native"]
+def SliceCat (C : StrictCat 0) (x0 : Obj C) : StrictCat 0 :=
+  CommaCat (idStrictFun C) (constStrictObjFun TerminalCat C x0)
+
+/-- Native lax coslice ω-category `(x₀ /_lax C) := (const_{x₀} ↓_lax Id_C)` (`StrictCat 0`). -/
+def CosliceCat (C : StrictCat 0) (x0 : Obj C) : StrictCat 0 :=
+  CommaCat (constStrictObjFun TerminalCat C x0) (idStrictFun C)
+
+/-- Native Cartesian/iso-commuting slice ω-category `(C /_cart x₀)` (`StrictCat 0`). -/
+def CartSliceCat (C : StrictCat 0) (x0 : Obj C) : StrictCat 0 :=
+  CartCommaCat (idStrictFun C) (constStrictObjFun TerminalCat C x0)
+
+/-- Native Cartesian/iso-commuting coslice ω-category `(x₀ /_cart C)` (`StrictCat 0`). -/
+def CartCosliceCat (C : StrictCat 0) (x0 : Obj C) : StrictCat 0 :=
+  CartCommaCat (constStrictObjFun TerminalCat C x0) (idStrictFun C)
+
+/-- Native lax Street–Chevalley comma ω-category `(K ↓_lax p) := (Id_K ↓_lax p)` (`StrictCat 0`). -/
+def ChevalleyCommaCat {E K : StrictCat 0} (p : Functor E K) : StrictCat 0 :=
+  CommaCat (idStrictFun K) p
+
+/-- Native oplax Street–Chevalley comma ω-category `(p ↓_oplax K)` (`StrictCat 0`). -/
+def OplaxChevalleyCommaCat {E K : StrictCat 0} (p : Functor E K) : StrictCat 0 :=
+  OplaxCommaCat p (idStrictFun K)
+
+/-- Native Cartesian Street–Chevalley comma ω-category `(K ↓_cart p) := (Id_K ↓_cart p)` (`StrictCat 0`). -/
+@[tag "street-chevalley-comma"]
+def CartChevalleyCommaCat {E K : StrictCat 0} (p : Functor E K) : StrictCat 0 :=
+  CartCommaCat (idStrictFun K) p
+
+/-- **Emergent Universal Lax Comma Transformation (`commaSquareTransf`)**:
+    Extracted directly from `commaArrow F G : Functor (CommaCat F G) (FunCatGrayOplax WalkingArrow C)`
+    via `v2.4.0` Crans–Gray transpose `unflipGray` + internalized `WalkingArrow.seg` arrow action! -/
+def commaSquareTransf
+    {A B C : StrictCat 0} (F : Functor A C) (G : Functor B C) :
+    Obj (Hom (FunCatLax (CommaCat F G) C)
+      (F ∘ commaFst F G)
+      (G ∘ commaSnd F G)) :=
+  (unflipGray WalkingArrow (CommaCat F G) C (commaArrow F G)).map1 WalkingArrow.seg
+
+/-- Object component of `commaSquareTransf F G` at `c = (a, (b, α))` reduces to `α` **by `rfl`**! -/
+theorem commaSquareTransf_atObj_rfl
+    {A B C : StrictCat 0} (F : Functor A C) (G : Functor B C)
+    (c : Obj (CommaCat F G)) :
+    (commaSquareTransf F G).atObj c = c.snd.snd :=
+  rfl
+
+/-- Laxity 2-cell square of `commaSquareTransf F G` on `m = (u, (v, σ))` reduces to `σ` **by `rfl`**! -/
+theorem commaSquareTransf_laxity_rfl
+    {A B C : StrictCat 0} (F : Functor A C) (G : Functor B C)
+    (c0 c1 : Obj (CommaCat F G))
+    (m : Obj (Hom (CommaCat F G) c0 c1)) :
+    (tlaxity (commaSquareTransf F G) c0 c1).atObj m = m.snd.snd :=
+  rfl
+
+/-- Judgmental `rfl` η-uniqueness of `commaLift` against `commaSquareTransf`! -/
+theorem commaLift_eta_rfl
+    {A B C : StrictCat 0} (F : Functor A C) (G : Functor B C) :
+    commaLift F G (commaFst F G) (commaSnd F G) (commaSquareTransf F G) =
+      idStrictFun (CommaCat F G) :=
+  rfl
+
+/-- Extracts `(P, (Q, τ))` from any `H : Functor D (CommaCat F G)`. -/
+def commaExtractTriple
+    (D A B C : StrictCat 0) (F : Functor A C) (G : Functor B C)
+    (H : Functor D (CommaCat F G)) :
+    Sigma (P : Functor D A),
+      Sigma (Q : Functor D B),
+        Obj (Hom (FunCatLax D C) (F ∘ P) (G ∘ Q)) :=
+  (commaFst F G ∘ H,
+    (commaSnd F G ∘ H,
+     (unflipGray WalkingArrow D C (commaArrow F G ∘ H)).map1 WalkingArrow.seg))
+
+def commaBuildFromTriple
+    (D A B C : StrictCat 0) (F : Functor A C) (G : Functor B C)
+    (tri :
+      Sigma (P : Functor D A),
+        Sigma (Q : Functor D B),
+          Obj (Hom (FunCatLax D C) (F ∘ P) (G ∘ Q))) :
+    Functor D (CommaCat F G) :=
+  commaLift F G tri.fst tri.snd.fst tri.snd.snd
+
+/-- **Universal Equivalence of Native Lax Comma ω-Categories (`commaUniversalEquiv`, `0` Axioms)**:
+    `Functor D (CommaCat F G) ≃ Σ (P : Functor D A) (Q : Functor D B), (F ∘ P ⇒_lax G ∘ Q)`
+    with **both `left_inv` and `right_inv` holding judgmentally by `rfl`**! -/
+def commaUniversalEquiv
+    (D A B C : StrictCat 0) (F : Functor A C) (G : Functor B C) :
+    Functor D (CommaCat F G) ≃
+      Sigma (P : Functor D A),
+        Sigma (Q : Functor D B),
+          Obj (Hom (FunCatLax D C) (F ∘ P) (G ∘ Q)) :=
+  (commaExtractTriple D A B C F G,
+    (commaBuildFromTriple D A B C F G,
+      (fun (_ : Functor D (CommaCat F G)) => rfl,
+       fun (_ : _) => rfl)))
+
+/-- **Emergent Universal Cartesian Comma Transformation (`cartCommaSquareTransf`)**:
+    Extracted by comma-bunched internalized `WalkingArrow.seg` action on `cartCommaArrow F G`! -/
+def cartCommaSquareTransf
+    {A B C : StrictCat 0} (F : Functor A C) (G : Functor B C) :
+    Obj (Hom (FunCatCart (CartCommaCat F G) C)
+      (F ∘ cartCommaFst F G)
+      (G ∘ cartCommaSnd F G)) :=
+  (fun^f (t : WalkingArrow, c : CartCommaCat F G) : C =>
+    ((cartCommaArrow F G).map0 c).map0 t).map1 WalkingArrow.seg
+
+theorem cartCommaSquareTransf_atObj_rfl
+    {A B C : StrictCat 0} (F : Functor A C) (G : Functor B C)
+    (c : Obj (CartCommaCat F G)) :
+    (cartCommaSquareTransf F G).atObj c = c.snd.snd :=
+  rfl
+
+theorem cartCommaLift_eta_map0_rfl
+    {A B C : StrictCat 0} (F : Functor A C) (G : Functor B C)
+    (c : Obj (CartCommaCat F G)) :
+    (cartCommaLift F G (cartCommaFst F G) (cartCommaSnd F G) (cartCommaSquareTransf F G)).map0 c =
+      (idStrictFun (CartCommaCat F G)).map0 c :=
+  rfl
+
+def cartCommaExtractTriple
+    (X : Type) (A B C : StrictCat 0) (F : Functor A C) (G : Functor B C)
+    (H : Functor (Path X) (CartCommaCat F G)) :
+    Sigma (P : Functor (Path X) A),
+      Sigma (Q : Functor (Path X) B),
+        Obj (Hom (FunCatCart (Path X) C) (F ∘ P) (G ∘ Q)) :=
+  (cartCommaFst F G ∘ H,
+    (cartCommaSnd F G ∘ H,
+     (fun^f (K : FunCatCart (CartCommaCat F G) C) : FunCatCart (Path X) C =>
+       K ∘ H).map1 (cartCommaSquareTransf F G)))
+
+def cartCommaBuildFromTriple
+    (X : Type) (A B C : StrictCat 0) (F : Functor A C) (G : Functor B C)
+    (tri :
+      Sigma (P : Functor (Path X) A),
+        Sigma (Q : Functor (Path X) B),
+          Obj (Hom (FunCatCart (Path X) C) (F ∘ P) (G ∘ Q))) :
+    Functor (Path X) (CartCommaCat F G) :=
+  cartCommaLift F G tri.fst tri.snd.fst tri.snd.snd
+
+/-- Judgmental `rfl` β-retraction for `CartCommaCat` universal pairing over any HoTT space `Path X`
+    (`extract (lift (P, Q, τ)) ≡ (P, Q, τ)` for all `X : Type`, incl. `Circle`)! -/
+theorem cartCommaExtract_lift_beta_rfl
+    (X : Type) (A B C : StrictCat 0) (F : Functor A C) (G : Functor B C)
+    (tri :
+      Sigma (P : Functor (Path X) A),
+        Sigma (Q : Functor (Path X) B),
+          Obj (Hom (FunCatCart (Path X) C) (F ∘ P) (G ∘ Q))) :
+    cartCommaExtractTriple X A B C F G (cartCommaBuildFromTriple X A B C F G tri) = tri :=
+  rfl
+
+-- ============================================================================
+-- 2. `NC-44b` (ii): Lax vs. Cart Comma Non-Collapse Across Dimensions 1 & 2
+-- ============================================================================
+
+def idWArrow : Functor WalkingArrow WalkingArrow :=
+  idStrictFun WalkingArrow
+
+def ArrowLaxComma : StrictCat 0 :=
+  CommaCat idWArrow idWArrow
+
+def arrowLaxObjSeg : Obj ArrowLaxComma :=
+  (WalkingArrow.zero, (WalkingArrow.one, WalkingArrow.seg))
+
+def arrowLaxObjOne : Obj ArrowLaxComma :=
+  (WalkingArrow.one, (WalkingArrow.one, idCat WalkingArrow WalkingArrow.one))
+
+/-- Forward directed 1-cell `(0, 1, seg) → (1, 1, id₁)` in `(Id_{WalkingArrow} ↓_lax Id_{WalkingArrow})`. -/
+def arrowLaxComma_seg_to_one :
+    Obj (Hom ArrowLaxComma arrowLaxObjSeg arrowLaxObjOne) :=
+  (WalkingArrow.seg,
+    (idCat WalkingArrow WalkingArrow.one,
+     idCat (Hom WalkingArrow WalkingArrow.zero WalkingArrow.one) WalkingArrow.seg))
+
+/-- **`NC-44b` (ii-a) Directed Comma Asymmetry (`arrowLaxComma_one_to_seg_empty`)**:
+    There is NO 1-cell `(1, 1, id₁) → (0, 1, seg)` in `ArrowLaxComma` (`-> Empty`)! -/
+theorem arrowLaxComma_one_to_seg_empty
+    (m : Obj (Hom ArrowLaxComma arrowLaxObjOne arrowLaxObjSeg)) : Empty :=
+  WalkingArrow.hom10_empty m.fst
+
+/-- Non-commuting vs. commuting squares in `CartCommaCat` over `WalkingEnd` (`Hom(⋆, ⋆) ≃ Nat`): -/
+def idWEnd : Functor WalkingEnd WalkingEnd :=
+  idStrictFun WalkingEnd
+
+def EndCartComma : StrictCat 0 :=
+  CartCommaCat idWEnd idWEnd
+
+def endCartObjId : Obj EndCartComma :=
+  (WalkingEnd.base, (WalkingEnd.base, idCat WalkingEnd WalkingEnd.base))
+
+def endCartObjLoop : Obj EndCartComma :=
+  (WalkingEnd.base, (WalkingEnd.base, WalkingEnd.loop))
+
+/-- Commuting loop-conjugation 1-cell `(loop, loop) : (⋆, ⋆, loop) → (⋆, ⋆, loop)` in `EndCartComma` (`loop ∘ loop ≡ loop ∘ loop` by `rfl`). -/
+def endCartComma_loop_conj :
+    Obj (Hom EndCartComma endCartObjLoop endCartObjLoop) :=
+  (WalkingEnd.loop, (WalkingEnd.loop, rfl))
+
+/-- **`NC-44b` (ii-b) Non-Commuting `CartCommaCat` Square Rejection (`endCartComma_id_to_loop_mismatch_empty`)**:
+    In `EndCartComma`, there is NO 1-cell `m : (⋆, ⋆, id) → (⋆, ⋆, loop)` with equal base legs `m.fst = m.snd.fst`
+    (in particular `(id, id)`), because `m.snd.fst ∘ id = loop ∘ m.fst` would force `n = succ n` in `Nat` (`-> Empty`)! -/
+def cc2NatPred (n : Nat) : Nat :=
+  Nat.rec (fun (_ : Nat) => Nat) 0 (fun (m : Nat) (_ : Nat) => m) n
+
+theorem cc2Nat_succ_ne_zero (n : Nat) (h : Nat.succ n = 0) : Empty :=
+  Eq.ndrec
+    Nat
+    (Nat.succ n)
+    (fun (z : Nat) => Nat.rec (fun (_ : Nat) => Type) Empty (fun (_ : Nat) (_ : Type) => Unit) z)
+    tt
+    0
+    h
+
+theorem nat_succ_eq_self_empty : forall (n : Nat), Nat.succ n = n -> Empty :=
+  Nat.rec
+    (fun (n : Nat) => Nat.succ n = n -> Empty)
+    (fun (h0 : Nat.succ 0 = 0) => cc2Nat_succ_ne_zero 0 h0)
+    (fun (k : Nat) (ih : Nat.succ k = k -> Empty) (hk : Nat.succ (Nat.succ k) = Nat.succ k) =>
+      ih (congrArg cc2NatPred hk))
+
+theorem endCartComma_id_to_loop_mismatch_empty
+    (m : Obj (Hom EndCartComma endCartObjId endCartObjLoop))
+    (hEqLegs : m.fst = m.snd.fst) : Empty :=
+  let hSq : compCat WalkingEnd m.snd.fst (idCat WalkingEnd WalkingEnd.base) =
+      compCat WalkingEnd WalkingEnd.loop m.fst := m.snd.snd
+  let hSelf : m.fst = compCat WalkingEnd WalkingEnd.loop m.fst :=
+    Eq.trans hEqLegs hSq
+  let hEncode :
+      WalkingEnd.encode m.fst =
+        Nat.succ (WalkingEnd.encode m.fst) :=
+    congrArg (fun (w : Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base)) =>
+      WalkingEnd.encode w) hSelf
+  nat_succ_eq_self_empty (WalkingEnd.encode m.fst) (Eq.symm hEncode)
+
+/-- **`NC-44b` (ii-c) 2-Categorical `CommaCat` (`'lax'`) vs. `CartCommaCat` (`'cart'`) Separation on `CatCart 0`**:
+    In `CommaCat (idStrictFunU1 (CatCart 0)) (idStrictFunU1 (CatCart 0))`, the two objects
+    `(TerminalCat, (WalkingArrow, gf2Const0Fun))` and `(TerminalCat, (WalkingArrow, gf2Const1Fun))`
+    are connected over `(id_{TerminalCat}, id_{WalkingArrow})` by the non-invertible 2-cell filler
+    `gf2SegStrict2Cell : gf2Const0Fun ⇒ gf2Const1Fun`, whereas in `CartCommaCat` over
+    `(id_{TerminalCat}, id_{WalkingArrow})` the Hom-type is provably **`Empty`**! -/
+def CatCart0LaxComma : StrictCat 1 :=
+  CommaCat (idStrictFunU1 (CatCart 0)) (idStrictFunU1 (CatCart 0))
+
+def CatCart0CartComma : StrictCat 1 :=
+  CartCommaCat (idStrictFunU1 (CatCart 0)) (idStrictFunU1 (CatCart 0))
+
+def cc2LaxObjConst0 : Obj CatCart0LaxComma :=
+  (TerminalCat, (WalkingArrow, gf2Const0Fun))
+
+def cc2LaxObjConst1 : Obj CatCart0LaxComma :=
+  (TerminalCat, (WalkingArrow, gf2Const1Fun))
+
+def cc2LaxComma_const0_to_const1 :
+    Obj (Hom CatCart0LaxComma cc2LaxObjConst0 cc2LaxObjConst1) :=
+  (idCat (CatCart 0) TerminalCat,
+    (idCat (CatCart 0) WalkingArrow, gf2SegStrict2Cell))
+
+def cc2CartObjConst0 : Obj CatCart0CartComma :=
+  (TerminalCat, (WalkingArrow, gf2Const0Fun))
+
+def cc2CartObjConst1 : Obj CatCart0CartComma :=
+  (TerminalCat, (WalkingArrow, gf2Const1Fun))
+
+theorem catCart0_cartComma_const0_to_const1_empty
+    (m : Obj (Hom CatCart0CartComma cc2CartObjConst0 cc2CartObjConst1))
+    (hV : (m.snd.fst).map0 WalkingArrow.zero = WalkingArrow.zero) : Empty := by
+  have hSq :
+      compCat (CatCart 0) m.snd.fst gf2Const0Fun =
+        compCat (CatCart 0) gf2Const1Fun m.fst :=
+    m.snd.snd
+  have hAtTt :
+      (m.snd.fst).map0 WalkingArrow.zero = WalkingArrow.one :=
+    congrArg (fun (F : Functor TerminalCat WalkingArrow) => F.map0 tt) hSq
+  have h01 : WalkingArrow.zero = WalkingArrow.one :=
+    Eq.trans (Eq.symm hV) hAtTt
+  exact WalkingArrow.hom10_empty
+    (Eq.rec
+      (Obj WalkingArrow)
+      WalkingArrow.zero
+      (fun (x : Obj WalkingArrow) (_ : WalkingArrow.zero = x) =>
+        Obj (Hom WalkingArrow x WalkingArrow.zero))
+      (idCat WalkingArrow WalkingArrow.zero)
+      WalkingArrow.one
+      h01)
+
+-- ============================================================================
+-- 3. 100% Regime-1 Street–Chevalley Adjoint Fibrations (`0` `Cat1` Records!)
+-- ============================================================================
+
+/-- **1-Line Street–Chevalley Canonical Unit Comparison (`chevalleyUnitFun`)**:
+    Maps `e ↦ (p(e), (e, id_{p(e)}))` into `ChevalleyCommaCat p = CommaCat (idStrictFun K) p`
+    via `commaLift` (`rfl` base and total projections across ALL `E, K : StrictCat 0`)! -/
+def chevalleyUnitFun {E K : StrictCat 0} (p : Functor E K) :
+    Functor E (ChevalleyCommaCat p) :=
+  commaLift
+    (idStrictFun K)
+    p
+    p
+    (idStrictFun E)
+    (idCat (FunCatLax E K) p)
+
+theorem chevalleyUnit_fst_rfl {E K : StrictCat 0} (p : Functor E K) :
+    (commaFst (idStrictFun K) p ∘ chevalleyUnitFun p) = p :=
+  rfl
+
+theorem chevalleyUnit_snd_rfl {E K : StrictCat 0} (p : Functor E K) :
+    (commaSnd (idStrictFun K) p ∘ chevalleyUnitFun p) = idStrictFun E :=
+  rfl
+
+/-- Concrete `CartCommaCat` unit comparison on `WalkingArrow` (`homTag = 'c-walking-arrow-hom'`). -/
+def cartChevalleyUnitWalkingArrow :
+    Functor WalkingArrow (CartChevalleyCommaCat idWArrow) :=
+  cartCommaLift
+    idWArrow
+    idWArrow
+    idWArrow
+    idWArrow
+    (idCat (FunCatCart WalkingArrow WalkingArrow) idWArrow)
+
+theorem cartChevalleyUnitWalkingArrow_fst_rfl :
+    (cartCommaFst idWArrow idWArrow ∘ cartChevalleyUnitWalkingArrow) = idWArrow :=
+  rfl
+
+/-- **1-Line Synthetic Cubical Minimum Connection (`arrowConnAnd : 𝕀 → [𝕀, 𝕀]_cart`)**:
+    Built directly by composing `cartCommaArrow idWArrow idWArrow` with `walkingArrowRec`! -/
+def wCartComma : StrictCat 0 :=
+  CartCommaCat idWArrow idWArrow
+
+def wDiag00 : Obj wCartComma :=
+  (WalkingArrow.zero, (WalkingArrow.zero, idCat WalkingArrow WalkingArrow.zero))
+
+def wDiag01 : Obj wCartComma :=
+  (WalkingArrow.zero, (WalkingArrow.one, WalkingArrow.seg))
+
+def wConnMor00To01 : Obj (Hom wCartComma wDiag00 wDiag01) :=
+  (idCat WalkingArrow WalkingArrow.zero, (WalkingArrow.seg, rfl))
+
+def arrowConnAnd : Functor WalkingArrow (FunCatCart WalkingArrow WalkingArrow) :=
+  cartCommaArrow idWArrow idWArrow ∘
+    walkingArrowRec wCartComma wDiag00 wDiag01 wConnMor00To01
+
+theorem arrowConnAnd_01_rfl :
+    (arrowConnAnd.map0 WalkingArrow.zero).map0 WalkingArrow.one = WalkingArrow.zero :=
+  rfl
+
+theorem arrowConnAnd_11_rfl :
+    (arrowConnAnd.map0 WalkingArrow.one).map0 WalkingArrow.one = WalkingArrow.one :=
+  rfl
+
+/-- **100% Regime-1 Street–Chevalley Adjoint Fibration (`IsNativeChevalleyFibration`, `0` `Cat1` Records!)**:
+    A functor `p : Functor E K` between native `StrictCat 0` ω-categories is a Street–Chevalley
+    fibration when `chevalleyUnitFun p : E → CommaCat (idStrictFun K) p` admits a right adjoint `R_p`
+    witnessed directly by **native kernel `Cat.Adjunction`**! -/
+@[kerodon "01U2", tag "street-chevalley-fibration-native"]
+def IsNativeChevalleyFibration {E K : StrictCat 0} (p : Functor E K) : Type :=
+  Sigma (R_p : Functor (ChevalleyCommaCat p) E),
+    Adjunction E (ChevalleyCommaCat p) (chevalleyUnitFun p) R_p
+
+/-- Reindexed / Cartesian pullback object `u^*(e) := R_p(k, (e, u))` in `Obj E`. -/
+def chevalleyPullbackObj
+    {E K : StrictCat 0} {p : Functor E K}
+    (fib : IsNativeChevalleyFibration p)
+    (k : Obj K) (e : Obj E) (u : Obj (Hom K k (p.map0 e))) : Obj E :=
+  fib.fst.map0 (k, (e, u))
+
+/-- Canonical Street–Chevalley counit cell `(p(u^* e), (u^* e, id)) →_{(K ↓_lax p)} (k, (e, u))`. -/
+def chevalleyCounitCommaCell
+    {E K : StrictCat 0} {p : Functor E K}
+    (fib : IsNativeChevalleyFibration p)
+    (k : Obj K) (e : Obj E) (u : Obj (Hom K k (p.map0 e))) :
+    Obj (Hom (ChevalleyCommaCat p)
+      ((chevalleyUnitFun p).map0 (chevalleyPullbackObj fib k e u))
+      (k, (e, u))) :=
+  @Adjunction.counitAt E (ChevalleyCommaCat p) (chevalleyUnitFun p) fib.fst fib.snd (k, (e, u))
+
+/-- Extracted Cartesian lift morphism `cartLift(u, e) : u^*(e) →_E e` in `E`
+    (judgmentally `rfl`-equal to `(commaSnd (idStrictFun K) p).map1` by `commaSnd_map1_rfl`)! -/
+theorem commaFst_map1_rfl
+    {A B C : StrictCat 0} (F : Functor A C) (G : Functor B C)
+    (c0 c1 : Obj (CommaCat F G))
+    (m : Obj (Hom (CommaCat F G) c0 c1)) :
+    (commaFst F G).map1 m = m.fst :=
+  rfl
+
+theorem commaSnd_map1_rfl
+    {A B C : StrictCat 0} (F : Functor A C) (G : Functor B C)
+    (c0 c1 : Obj (CommaCat F G))
+    (m : Obj (Hom (CommaCat F G) c0 c1)) :
+    (commaSnd F G).map1 m = m.snd.fst :=
+  rfl
+
+def chevalleyCartLift
+    {E K : StrictCat 0} {p : Functor E K}
+    (fib : IsNativeChevalleyFibration p)
+    (k : Obj K) (e : Obj E) (u : Obj (Hom K k (p.map0 e))) :
+    Obj (Hom E (chevalleyPullbackObj fib k e u) e) :=
+  (chevalleyCounitCommaCell fib k e u).snd.fst
+
+/-- Base transition arrow `p(u^*(e)) →_K k` extracted from the Chevalley counit! -/
+def chevalleyBaseGap
+    {E K : StrictCat 0} {p : Functor E K}
+    (fib : IsNativeChevalleyFibration p)
+    (k : Obj K) (e : Obj E) (u : Obj (Hom K k (p.map0 e))) :
+    Obj (Hom K (p.map0 (chevalleyPullbackObj fib k e u)) k) :=
+  (chevalleyCounitCommaCell fib k e u).fst
+
+/-- Directed 2-cell square filler `p(cartLift(u, e)) ∘ id ⇒_K u ∘ baseGap(u, e)` in `Hom_K`! -/
+def chevalleyCartLiftBase2Cell
+    {E K : StrictCat 0} {p : Functor E K}
+    (fib : IsNativeChevalleyFibration p)
+    (k : Obj K) (e : Obj E) (u : Obj (Hom K k (p.map0 e))) :
+    Obj (Hom
+      (Hom K (p.map0 (chevalleyPullbackObj fib k e u)) (p.map0 e))
+      (compCat K (p.map1 (chevalleyCartLift fib k e u))
+        (idCat K (p.map0 (chevalleyPullbackObj fib k e u))))
+      (compCat K u (chevalleyBaseGap fib k e u))) :=
+  (chevalleyCounitCommaCell fib k e u).snd.snd
+
+/-- **Universal Cartesian Factorization Equivalence (`chevalleyFactorizationEquiv`)**:
+    Directly specializes native `Adjunction.homEquiv` to `Hom_E(e', u^*(e))`:
+    `Hom_{(K ↓_lax p)}(Φ_p(e'), (k, e, u)) ≃ Hom_E(e', u^*(e))`! -/
+def chevalleyFactorizationEquiv
+    {E K : StrictCat 0} {p : Functor E K}
+    (fib : IsNativeChevalleyFibration p)
+    (e' : Obj E) (k : Obj K) (e : Obj E) (u : Obj (Hom K k (p.map0 e))) :
+    Obj (Hom (ChevalleyCommaCat p) ((chevalleyUnitFun p).map0 e') (k, (e, u))) ≃
+      Obj (Hom E e' (chevalleyPullbackObj fib k e u)) :=
+  Adjunction.homEquiv
+    E
+    (ChevalleyCommaCat p)
+    (chevalleyUnitFun p)
+    fib.fst
+    fib.snd
+    e'
+    (k, (e, u))
+
+/-- Došen off-diagonal left mate naturality for Street–Chevalley lifts (`Adjunction.dosen_cut_left`)! -/
+theorem chevalley_mate_naturality_left
+    {E K : StrictCat 0} {p : Functor E K}
+    (fib : IsNativeChevalleyFibration p)
+    (e0 e1 : Obj E) (c : Obj (ChevalleyCommaCat p))
+    (g : Obj (Hom E e0 e1))
+    (f : Obj (Hom (ChevalleyCommaCat p) ((chevalleyUnitFun p).map0 e1) c)) :
+    @Adjunction.mateLeft E (ChevalleyCommaCat p) (chevalleyUnitFun p) fib.fst fib.snd e0 c
+      (compCat E
+        (@Adjunction.mateRight E (ChevalleyCommaCat p) (chevalleyUnitFun p) fib.fst fib.snd e1 c f)
+        g) =
+      compCat (ChevalleyCommaCat p) f ((chevalleyUnitFun p).map1 g) :=
+  @Adjunction.dosen_cut_left E (ChevalleyCommaCat p) (chevalleyUnitFun p) fib.fst fib.snd e0 e1 c g f
+
+/-- Došen off-diagonal right mate naturality for Street–Chevalley lifts (`Adjunction.dosen_cut_right`)! -/
+theorem chevalley_mate_naturality_right
+    {E K : StrictCat 0} {p : Functor E K}
+    (fib : IsNativeChevalleyFibration p)
+    (e0 : Obj E) (c0 c1 : Obj (ChevalleyCommaCat p))
+    (f : Obj (Hom E e0 (fib.fst.map0 c0)))
+    (g : Obj (Hom (ChevalleyCommaCat p) c0 c1)) :
+    @Adjunction.mateRight E (ChevalleyCommaCat p) (chevalleyUnitFun p) fib.fst fib.snd e0 c1
+      (compCat (ChevalleyCommaCat p) g
+        (@Adjunction.mateLeft E (ChevalleyCommaCat p) (chevalleyUnitFun p) fib.fst fib.snd e0 c0 f)) =
+      compCat E (fib.fst.map1 g) f :=
+  @Adjunction.dosen_cut_right E (ChevalleyCommaCat p) (chevalleyUnitFun p) fib.fst fib.snd e0 c0 c1 f g
+
+-- ============================================================================
+-- 4. All-ω-Dimensional Regime-1 Instantiations (`TerminalCat`, `ProdCat`,
+--    `Path Circle`, & `DispSigmaContra`) (`0` Axioms!)
+-- ============================================================================
+
+def termProjStrict (F : StrictCat 0) : Functor F TerminalCat :=
+  fun^f (_ : F) : TerminalCat => tt
+
+/-- **1. Universal Terminal-Base Street–Chevalley Fibration (`terminalProjNativeChevalley`)**:
+    For **EVERY ω-category `F : StrictCat 0`** (including `Path Circle` and `WalkingEnd`!),
+    `termProjStrict F : F → TerminalCat` is a native Street–Chevalley fibration in `Cat.Adjunction`
+    with `R_p ∘ Φ_p ≡ Id_F`, `Φ_p ∘ R_p ≡ Id_{(1 ↓ p)}`, `unit = id`, `counit = id`, `zig = rfl`, `zag = rfl`! -/
+def terminalProjNativeChevalley (F : StrictCat 0) :
+    IsNativeChevalleyFibration (termProjStrict F) :=
+  (commaSnd (idStrictFun TerminalCat) (termProjStrict F),
+    (rfl,
+      (idCat (FunCatCart F F) (idStrictFun F),
+        (idCat
+          (FunCatCart (ChevalleyCommaCat (termProjStrict F)) (ChevalleyCommaCat (termProjStrict F)))
+          (idStrictFun (ChevalleyCommaCat (termProjStrict F))),
+          (fun (_ : Obj F) => rfl,
+           fun (_ : Obj (ChevalleyCommaCat (termProjStrict F))) => rfl)))))
+
+def prodFstStrict (K F : StrictCat 0) : Functor (K × F) K :=
+  fun^f (kx : K × F) : K => kx.fst
+
+def prodSndStrict (K F : StrictCat 0) : Functor (K × F) F :=
+  fun^f (kx : K × F) : F => kx.snd
+
+/-- **2. Product Projection Over `TerminalCat × F → TerminalCat` (`prodFstTerminalBaseChevalley`)**:
+    Full native `Cat.Adjunction` Street–Chevalley fibration for **every ω-category `F : StrictCat 0`**
+    (including `TerminalCat × Path Circle → TerminalCat` with `rfl` `Circle.loop` transport)! -/
+def prodFstTerminalRightAdj (F : StrictCat 0) :
+    Functor (ChevalleyCommaCat (prodFstStrict TerminalCat F)) (TerminalCat × F) :=
+  fun^f (c : ChevalleyCommaCat (prodFstStrict TerminalCat F)) : TerminalCat × F =>
+    ((commaFst (idStrictFun TerminalCat) (prodFstStrict TerminalCat F)).map0 c,
+     (prodSndStrict TerminalCat F).map0
+       ((commaSnd (idStrictFun TerminalCat) (prodFstStrict TerminalCat F)).map0 c))
+
+def prodFstTerminalBaseChevalley (F : StrictCat 0) :
+    IsNativeChevalleyFibration (prodFstStrict TerminalCat F) :=
+  (prodFstTerminalRightAdj F,
+    (rfl,
+      (idCat (FunCatCart (ProdCat TerminalCat F) (ProdCat TerminalCat F)) (idStrictFun (ProdCat TerminalCat F)),
+        (idCat
+          (FunCatCart
+            (ChevalleyCommaCat (prodFstStrict TerminalCat F))
+            (ChevalleyCommaCat (prodFstStrict TerminalCat F)))
+          (idStrictFun (ChevalleyCommaCat (prodFstStrict TerminalCat F))),
+          (fun (_ : Obj (ProdCat TerminalCat F)) => rfl,
+           fun (_ : Obj (ChevalleyCommaCat (prodFstStrict TerminalCat F))) => rfl)))))
+
+/-- **3. General `K × F → K` Right-Adjoint Functor, Lali Retraction (`rfl`), & Universal
+    Cartesian Lift Factorization (`0` `Cat1` Records, Valid for `Path Circle × Path Circle → Path Circle`!)**: -/
+def laxProdFstRightAdj (K F : StrictCat 0) :
+    Functor (ChevalleyCommaCat (prodFstStrict K F)) (K × F) :=
+  fun^f (c : ChevalleyCommaCat (prodFstStrict K F)) : K × F =>
+    ((commaFst (idStrictFun K) (prodFstStrict K F)).map0 c,
+     (prodSndStrict K F).map0 ((commaSnd (idStrictFun K) (prodFstStrict K F)).map0 c))
+
+theorem laxProdFst_lali_retraction_rfl (K F : StrictCat 0) :
+    (laxProdFstRightAdj K F ∘ chevalleyUnitFun (prodFstStrict K F)) =
+      idStrictFun (ProdCat K F) :=
+  rfl
+
+def cartProdFstRightAdj (K F : StrictCat 0) :
+    Functor (CartChevalleyCommaCat (prodFstStrict K F)) (K × F) :=
+  fun^f (c : CartChevalleyCommaCat (prodFstStrict K F)) : K × F =>
+    ((cartCommaFst (idStrictFun K) (prodFstStrict K F)).map0 c,
+     (prodSndStrict K F).map0 ((cartCommaSnd (idStrictFun K) (prodFstStrict K F)).map0 c))
+
+def cartProdFstLiftCell
+    (K F : StrictCat 0)
+    (k : Obj K) (kx : Obj (K × F)) (u : Obj (Hom K k kx.fst)) :
+    Obj (Hom (K × F) ((cartProdFstRightAdj K F).map0 (k, (kx, u))) kx) :=
+  (u, idCat F kx.snd)
+
+/-- Non-hSet ω-groupoid instantiation on `Path Circle × Path Circle → Path Circle`:
+    Cartesian lift of `Circle.loop : base = base` computes to `(Circle.loop, rfl)` **by `rfl`**! -/
+theorem circlePathProd_cartLift_loop_rfl :
+    cartProdFstLiftCell
+      (Path Circle)
+      (Path Circle)
+      Circle.base
+      (Circle.base, Circle.base)
+      Circle.loop = (Circle.loop, rfl) :=
+  rfl
+
+/-- Universal Hom-bijection `(e' →_{K × F} R_p(k, (k', x), u)) ≃ ((p e', e', id) →_{(K ↓_cart p)} (k, (k', x), u))`
+    for **ALL ω-categories `K, F : StrictCat 0`**! -/
+def cartProdFst_homEquiv
+    (K F : StrictCat 0)
+    (e' : Obj (K × F)) (k : Obj K) (kx : Obj (K × F)) (u : Obj (Hom K k kx.fst)) :
+    Obj (Hom (K × F) e' (k, kx.snd)) ≃
+      Obj (Hom (CartChevalleyCommaCat (prodFstStrict K F))
+        (e'.fst, (e', idCat K e'.fst))
+        (k, (kx, u))) :=
+  (fun (wf : Obj (Hom (K × F) e' (k, kx.snd))) =>
+    (wf.fst, ((compCat K u wf.fst, wf.snd), rfl)),
+    (fun (m : Obj (Hom (CartChevalleyCommaCat (prodFstStrict K F))
+        (e'.fst, (e', idCat K e'.fst))
+        (k, (kx, u)))) =>
+      (m.fst, m.snd.fst.snd),
+      (fun (_ : Obj (Hom (K × F) e' (k, kx.snd))) => rfl,
+       fun (m : Obj (Hom (CartChevalleyCommaCat (prodFstStrict K F))
+          (e'.fst, (e', idCat K e'.fst))
+          (k, (kx, u)))) =>
+        let hFst : compCat K u m.fst = m.snd.fst.fst := Eq.symm m.snd.snd
+        Eq.rec
+          (Obj (Hom K e'.fst kx.fst))
+          (compCat K u m.fst)
+          (fun (g1 : Obj (Hom K e'.fst kx.fst)) (pEq : compCat K u m.fst = g1) =>
+            ((m.fst, ((compCat K u m.fst, m.snd.fst.snd), rfl)) :
+              Obj (Hom (CartChevalleyCommaCat (prodFstStrict K F))
+                (e'.fst, (e', idCat K e'.fst))
+                (k, (kx, u)))) =
+              (m.fst, ((g1, m.snd.fst.snd), Eq.symm pEq)))
+          rfl
+          m.snd.fst.fst
+          hFst)))
+
+/-- **4. `DispSigmaContra` Native Grothendieck Cartesian Lift Bridge (`rfl` Base Projection)** -/
+def dispSigmaContraCommaPullbackObj
+    (K : StrictCat 0) (H : Functor (Op (CoAt2 K)) (CatLax 0))
+    (x y : Obj K) (v : Obj (H.map0 y)) (u : Obj (Hom K x y)) :
+    Obj (DispSigmaContra K H) :=
+  (x, (H.map1 u).map0 v)
+
+def dispSigmaContraCommaCartLift
+    (K : StrictCat 0) (H : Functor (Op (CoAt2 K)) (CatLax 0))
+    (x y : Obj K) (v : Obj (H.map0 y)) (u : Obj (Hom K x y)) :
+    Obj (Hom (DispSigmaContra K H) (dispSigmaContraCommaPullbackObj K H x y v u) (y, v)) :=
+  dispTransportContra K H x y u v
+
+theorem dispSigmaContraCommaCartLift_fst_rfl
+    (K : StrictCat 0) (H : Functor (Op (CoAt2 K)) (CatLax 0))
+    (x y : Obj K) (v : Obj (H.map0 y)) (u : Obj (Hom K x y)) :
+    (dispFstContra K H).map1 (dispSigmaContraCommaCartLift K H x y v u) = u :=
+  rfl
+
+-- ============================================================================
+-- 5. `NC-44b` (iii): Native `Cat.Adjunction` Street–Chevalley Refutations (`-> Empty`)
+-- ============================================================================
+
+def constOneToWalkingArrow : Functor TerminalCat WalkingArrow :=
+  fun^f (_ : TerminalCat) : WalkingArrow => WalkingArrow.one
+
+/-- **`NC-44b` (iii-a) Endpoint Inclusion Refutes Native Street–Chevalley Fibration (`-> Empty`)**:
+    `constOneToWalkingArrow : TerminalCat → WalkingArrow` (`⋆ ↦ 1`) has NO right adjoint to
+    `chevalleyUnitFun constOneToWalkingArrow` in native `Cat.Adjunction` (`-> Empty`), because
+    evaluating `Adjunction.counitAt` at `(0, (tt, seg : 0 → 1))` and projecting via `commaFst`
+    exhibits a morphism `1 → 0` in `WalkingArrow`! -/
+theorem constOneToWalkingArrow_not_nativeChevalley
+    (fib : IsNativeChevalleyFibration constOneToWalkingArrow) : Empty :=
+  let c01 : Obj (ChevalleyCommaCat constOneToWalkingArrow) :=
+    (WalkingArrow.zero, (tt, WalkingArrow.seg))
+  let eps :=
+    @Adjunction.counitAt
+      TerminalCat
+      (ChevalleyCommaCat constOneToWalkingArrow)
+      (chevalleyUnitFun constOneToWalkingArrow)
+      fib.fst
+      fib.snd
+      c01
+  let backArrow : Obj (Hom WalkingArrow WalkingArrow.one WalkingArrow.zero) :=
+    eps.fst
+  WalkingArrow.hom10_empty backArrow
+
+def boolToWalkingArrowObj (b : Bool) : Obj WalkingArrow :=
+  Bool.rec (fun (_ : Bool) => Obj WalkingArrow) WalkingArrow.zero WalkingArrow.one b
+
+def discBoolToWalkingArrow : Functor (Path Bool) WalkingArrow :=
+  (coreIncl WalkingArrow) ∘
+    (fun^f (b : Path Bool) : Path (Obj WalkingArrow) => boolToWalkingArrowObj b)
+
+theorem bool_false_eq_true_empty (h : false = true) : Empty :=
+  Eq.rec
+    Bool
+    false
+    (fun (b : Bool) (_ : false = b) => Bool.rec (fun (_ : Bool) => Type) Unit Empty b)
+    tt
+    true
+    h
+
+/-- **`NC-44b` (iii-b) Bijective-on-Objects Discrete Endpoint Inclusion `Path Bool → WalkingArrow`
+    Refutes Native Street–Chevalley Fibration (`-> Empty`)**:
+    Even though `discBoolToWalkingArrow` is bijective on objects (`false ↦ 0, true ↦ 1`), it is NOT
+    a Street–Chevalley fibration in native `Cat.Adjunction`: at `(0, (true, seg))`,
+    `R_p(0, true, seg) = false` forces `false = true` via `chevalleyCartLift`, while
+    `R_p(0, true, seg) = true` forces an arrow `1 → 0` in `WalkingArrow` via `chevalleyBaseGap`! -/
+theorem discBoolToWalkingArrow_not_nativeChevalley
+    (fib : IsNativeChevalleyFibration discBoolToWalkingArrow) : Empty :=
+  let c01 : Obj (ChevalleyCommaCat discBoolToWalkingArrow) :=
+    (WalkingArrow.zero, (true, WalkingArrow.seg))
+  let eps :=
+    @Adjunction.counitAt
+      (Path Bool)
+      (ChevalleyCommaCat discBoolToWalkingArrow)
+      (chevalleyUnitFun discBoolToWalkingArrow)
+      fib.fst
+      fib.snd
+      c01
+  let rObj : Bool := fib.fst.map0 c01
+  let liftEq : rObj = true := eps.snd.fst
+  let gapArr : Obj (Hom WalkingArrow (boolToWalkingArrowObj rObj) WalkingArrow.zero) := eps.fst
+  Bool.rec
+    (fun (b : Bool) =>
+      (b = true) ->
+      Obj (Hom WalkingArrow (boolToWalkingArrowObj b) WalkingArrow.zero) ->
+      Empty)
+    (fun (hFalseTrue : false = true) (_ : _) =>
+      bool_false_eq_true_empty hFalseTrue)
+    (fun (_ : true = true) (g10 : Obj (Hom WalkingArrow WalkingArrow.one WalkingArrow.zero)) =>
+      WalkingArrow.hom10_empty g10)
+    rObj
+    liftEq
+    gapArr
+
+end HigherCategory

@@ -1,0 +1,78 @@
+/- Based path induction builds the naturality squares for path objects
+   and for their finite products. It requires no truncation of X. -/
+import HigherAlgebra.MonoidalActions
+namespace HigherAlgebra
+
+def Fan (A : GroupoidCore1) (x : Carrier A) : Type := Sigma (y : Carrier A), Arr A x y
+
+def Based (A : GroupoidCore1) : Type :=
+  forall (x y : Carrier A) (p : Arr A x y), ((x,gid A x) : Fan A x) = (y,p)
+
+def basedPaths (X : Type) : Based (pathGroupoidCore X) :=
+  fun x y p =>
+    Eq.rec X x (fun z q => ((x,rfl) : Fan (pathGroupoidCore X) x) = (z,q)) rfl y p
+
+def basedProduct (A B : GroupoidCore1) (left : Based A) (right : Based B) : Based (gProduct A B) :=
+  fun x y p =>
+    ks5_congrArg2
+      (fun (a : Fan A x.fst) (b : Fan B x.snd) => (((a.fst,b.fst),(a.snd,b.snd)) : Fan (gProduct A B) x))
+      (left x.fst y.fst p.fst) (right x.snd y.snd p.snd)
+
+def basedMap (A B : GroupoidCore1) (based : Based A)
+    (u : Carrier A -> Carrier B)
+    (v : forall (x y : Carrier A), Arr A x y -> Arr B (u x) (u y))
+    (e : forall (x : Carrier A), v x x (gid A x) = gid B (u x)) : GMap A B :=
+  @GMap.mk A B u v e (fun x y z g f =>
+    Eq.rec (Fan A y) (y,gid A y)
+      (fun p _ => v x p.fst (gComp A p.snd f) = gComp B (v y p.fst p.snd) (v x y f))
+      (calc
+        v x y (gComp A (gid A y) f) = v x y f := congrArg (v x y) (@GroupoidCore1.gidLeft A x y f)
+        _ = gComp B (gid B (u y)) (v x y f) := Eq.symm (@GroupoidCore1.gidLeft B (u x) (u y) (v x y f))
+        _ = gComp B (v y y (gid A y)) (v x y f) :=
+          congrArg (fun (h : Arr B (u y) (u y)) => gComp B h (v x y f)) (Eq.symm (e y)))
+      (z,g) (based y z g))
+
+def basedNatural (A B : GroupoidCore1) (based : Based A) (F H : GMap A B)
+    (t : forall (x : Carrier A), Arr B (@GMap.obj A B F x) (@GMap.obj A B H x)) :
+    GNatural A B F H :=
+  let u := @GMap.obj A B F
+  let v := @GMap.obj A B H
+  @GNatural.mk A B F H t (fun x y f =>
+    Eq.rec (Fan A x) (x,gid A x)
+      (fun p _ => gComp B (@GMap.cell A B H x p.fst p.snd) (t x) =
+         gComp B (t p.fst) (@GMap.cell A B F x p.fst p.snd))
+      (calc
+        gComp B (@GMap.cell A B H x x (gid A x)) (t x) = gComp B (gid B (v x)) (t x) :=
+          congrArg (fun (h : Arr B (v x) (v x)) => gComp B h (t x)) (@GMap.onId A B H x)
+        _ = t x := @GroupoidCore1.gidLeft B (u x) (v x) (t x)
+        _ = gComp B (t x) (gid B (u x)) := Eq.symm (@GroupoidCore1.gidRight B (u x) (v x) (t x))
+        _ = gComp B (t x) (@GMap.cell A B F x x (gid A x)) :=
+          congrArg (fun (h : Arr B (u x) (u x)) => gComp B (t x) h) (Eq.symm (@GMap.onId A B F x)))
+      (y,f) (based x y f))
+
+def basedSq (G : GroupoidCore1) (h : Based G) : Based (Sq G) := basedProduct G G h h
+
+def pathTensor (X : Type) (m : X -> X -> X) : Tensor (pathGroupoidCore X) :=
+  let A := pathGroupoidCore X
+  basedMap (Sq A) A (basedSq A (basedPaths X)) (fun x => m x.fst x.snd)
+    (fun x y p => ks5_congrArg2 m p.fst p.snd) (fun _ => rfl)
+
+def pathAssociator (X : Type) (m : X -> X -> X)
+    (a : forall (x y z : X), m (m x y) z = m x (m y z)) : Assoc (pathGroupoidCore X) (pathTensor X m) :=
+  let G := pathGroupoidCore X
+  let M := pathTensor X m
+  let p := basedPaths X
+  basedNatural (Cube G) G (basedProduct G (Sq G) p (basedSq G p))
+    (leftTriple G M) (rightTriple G M) (fun x => a x.fst x.snd.fst x.snd.snd)
+
+def pathLeft (X : Type) (e : X) (m : X -> X -> X) (l : forall (x : X), m e x = x) :
+    LeftUnit (pathGroupoidCore X) e (pathTensor X m) :=
+  let G := pathGroupoidCore X
+  basedNatural G G (basedPaths X) (unitLeft G e (pathTensor X m)) (gId G) l
+
+def pathRight (X : Type) (e : X) (m : X -> X -> X) (r : forall (x : X), m x e = x) :
+    RightUnit (pathGroupoidCore X) e (pathTensor X m) :=
+  let G := pathGroupoidCore X
+  basedNatural G G (basedPaths X) (unitRight G e (pathTensor X m)) (gId G) r
+
+end HigherAlgebra

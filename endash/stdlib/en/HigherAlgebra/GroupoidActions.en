@@ -1,0 +1,261 @@
+/- Whole maps of groupoid presentations. The Hom types are unrestricted.
+   The named laws are paths, with no uniqueness-of-witness assumption. -/
+import Init.Prelude
+import Init.Nat
+
+namespace HigherAlgebra
+
+theorem ks5_path_trans_assoc
+    {A : Type} {w x y z : A}
+    (p : w = x) (q : x = y) (r : y = z) :
+    Eq.trans (Eq.trans p q) r = Eq.trans p (Eq.trans q r) :=
+  Eq.rec A y
+    (fun (z1 : A) (r1 : y = z1) =>
+      Eq.trans (Eq.trans p q) r1 = Eq.trans p (Eq.trans q r1))
+    rfl
+    z r
+
+theorem ks5_path_trans_refl_left
+    {A : Type} {x y : A} (p : x = y) :
+    Eq.trans (rfl : x = x) p = p :=
+  Eq.rec A x
+    (fun (y1 : A) (p1 : x = y1) => Eq.trans (rfl : x = x) p1 = p1)
+    rfl
+    y p
+
+theorem ks5_path_trans_refl_right
+    {A : Type} {x y : A} (p : x = y) :
+    Eq.trans p (rfl : y = y) = p :=
+  rfl
+
+theorem ks5_path_symm_trans
+    {A : Type} {x y : A} (p : x = y) :
+    Eq.trans (Eq.symm p) p = (rfl : y = y) :=
+  Eq.rec A x
+    (fun (y1 : A) (p1 : x = y1) => Eq.trans (Eq.symm p1) p1 = (rfl : y1 = y1))
+    rfl
+    y p
+
+theorem ks5_path_trans_symm
+    {A : Type} {x y : A} (p : x = y) :
+    Eq.trans p (Eq.symm p) = (rfl : x = x) :=
+  Eq.rec A x
+    (fun (y1 : A) (p1 : x = y1) => Eq.trans p1 (Eq.symm p1) = (rfl : x = x))
+    rfl
+    y p
+
+theorem ks5_congrArg_trans
+    {A B : Type} (f : A -> B) {x y z : A} (p : x = y) (q : y = z) :
+    congrArg f (Eq.trans p q) = Eq.trans (congrArg f p) (congrArg f q) :=
+  Eq.rec A y
+    (fun (z1 : A) (q1 : y = z1) =>
+      congrArg f (Eq.trans p q1) = Eq.trans (congrArg f p) (congrArg f q1))
+    rfl
+    z q
+
+theorem ks5_congrArg_comp
+    {A B C : Type} (g : B -> C) (f : A -> B) {x y : A} (p : x = y) :
+    congrArg (fun (a : A) => g (f a)) p = congrArg g (congrArg f p) :=
+  Eq.rec A x
+    (fun (y1 : A) (p1 : x = y1) =>
+      congrArg (fun (a : A) => g (f a)) p1 = congrArg g (congrArg f p1))
+    rfl
+    y p
+
+theorem ks5_congrArg_id
+    {A : Type} {x y : A} (p : x = y) :
+    congrArg (fun (a : A) => a) p = p :=
+  Eq.rec A x
+    (fun (y1 : A) (p1 : x = y1) => congrArg (fun (a : A) => a) p1 = p1)
+    rfl
+    y p
+
+def ks5_congrArg2
+    {A B C : Type} (op : A -> B -> C)
+    {a1 a2 : A} {b1 b2 : B}
+    (pa : a1 = a2) (pb : b1 = b2) :
+    op a1 b1 = op a2 b2 :=
+  Eq.trans
+    (congrArg (fun (u : A) => op u b1) pa)
+    (congrArg (fun (v : B) => op a2 v) pb)
+
+theorem ks5_prod_ext
+    {A B : Type} {u v : Prod A B}
+    (h1 : u.fst = v.fst) (h2 : u.snd = v.snd) :
+    u = v := by
+  ext
+  · exact h1
+  · exact h2
+
+structure GroupoidCore1 where
+  GObj : Type
+  GHom : GObj -> GObj -> Type
+  gid : forall (x : GObj), GHom x x
+  gcomp : forall (x y z : GObj), GHom y z -> GHom x y -> GHom x z
+  ginv : forall (x y : GObj), GHom x y -> GHom y x
+  gassoc : forall (w x y z : GObj) (h : GHom y z) (g : GHom x y) (f : GHom w x),
+    gcomp w y z h (gcomp w x y g f) = gcomp w x z (gcomp x y z h g) f
+  gidLeft : forall (x y : GObj) (f : GHom x y), gcomp x y y (gid y) f = f
+  gidRight : forall (x y : GObj) (f : GHom x y), gcomp x x y f (gid x) = f
+  gleftInv : forall (x y : GObj) (f : GHom x y), gcomp x y x (ginv x y f) f = gid x
+  grightInv : forall (x y : GObj) (f : GHom x y), gcomp y x y f (ginv x y f) = gid y
+
+def gComp (G : GroupoidCore1) {x y z : @GroupoidCore1.GObj G}
+    (g : @GroupoidCore1.GHom G y z) (f : @GroupoidCore1.GHom G x y) :
+    @GroupoidCore1.GHom G x z :=
+  @GroupoidCore1.gcomp G x y z g f
+
+/-- Path presentation of any type `M : Type`. -/
+def pathGroupoidCore (M : Type) : GroupoidCore1 :=
+  @GroupoidCore1.mk
+    M
+    (fun (x y : M) => x = y)
+    (fun (x : M) => (rfl : x = x))
+    (fun (x y z : M) (q : y = z) (p : x = y) => Eq.trans p q)
+    (fun (x y : M) (p : x = y) => Eq.symm p)
+    (fun (w x y z : M) (h : y = z) (g : x = y) (f : w = x) => Eq.symm (ks5_path_trans_assoc f g h))
+    (fun (x y : M) (f : x = y) => ks5_path_trans_refl_right f)
+    (fun (x y : M) (f : x = y) => ks5_path_trans_refl_left f)
+    (fun (x y : M) (f : x = y) => ks5_path_trans_symm f)
+    (fun (x y : M) (f : x = y) => ks5_path_symm_trans f)
+
+def Carrier (A : GroupoidCore1) : Type := @GroupoidCore1.GObj A
+def Arr (A : GroupoidCore1) (x y : Carrier A) : Type := @GroupoidCore1.GHom A x y
+def gid (A : GroupoidCore1) (x : Carrier A) : Arr A x x := @GroupoidCore1.gid A x
+def seq (A : GroupoidCore1) (x y z : Carrier A) (g : Arr A y z) (f : Arr A x y) : Arr A x z :=
+  @GroupoidCore1.gcomp A x y z g f
+
+def gProduct (A B : GroupoidCore1) : GroupoidCore1 :=
+  @GroupoidCore1.mk
+    (Prod (Carrier A) (Carrier B))
+    (fun x y => Prod (Arr A x.fst y.fst) (Arr B x.snd y.snd))
+    (fun x => (gid A x.fst, gid B x.snd))
+    (fun x y z g f => (seq A x.fst y.fst z.fst g.fst f.fst,seq B x.snd y.snd z.snd g.snd f.snd))
+    (fun x y f => (@GroupoidCore1.ginv A x.fst y.fst f.fst, @GroupoidCore1.ginv B x.snd y.snd f.snd))
+    (fun w x y z h g f => ks5_prod_ext
+      (@GroupoidCore1.gassoc A w.fst x.fst y.fst z.fst h.fst g.fst f.fst)
+      (@GroupoidCore1.gassoc B w.snd x.snd y.snd z.snd h.snd g.snd f.snd))
+    (fun x y f => ks5_prod_ext
+      (@GroupoidCore1.gidLeft A x.fst y.fst f.fst)
+      (@GroupoidCore1.gidLeft B x.snd y.snd f.snd))
+    (fun x y f => ks5_prod_ext
+      (@GroupoidCore1.gidRight A x.fst y.fst f.fst)
+      (@GroupoidCore1.gidRight B x.snd y.snd f.snd))
+    (fun x y f => ks5_prod_ext
+      (@GroupoidCore1.gleftInv A x.fst y.fst f.fst)
+      (@GroupoidCore1.gleftInv B x.snd y.snd f.snd))
+    (fun x y f => ks5_prod_ext
+      (@GroupoidCore1.grightInv A x.fst y.fst f.fst)
+      (@GroupoidCore1.grightInv B x.snd y.snd f.snd))
+
+structure GMap (A B : GroupoidCore1) where
+  obj : Carrier A -> Carrier B
+  cell : forall (x y : Carrier A), Arr A x y -> Arr B (obj x) (obj y)
+  onId : forall (x : Carrier A), cell x x (gid A x) = gid B (obj x)
+  onComp : forall (x y z : Carrier A) (g : Arr A y z) (f : Arr A x y),
+    cell x z (seq A x y z g f) = seq B (obj x) (obj y) (obj z) (cell y z g) (cell x y f)
+
+def gId (A : GroupoidCore1) : GMap A A :=
+  @GMap.mk A A (fun x => x) (fun _ _ f => f) (fun _ => rfl) (fun _ _ _ _ _ => rfl)
+
+def gConstant (A B : GroupoidCore1) (p : Carrier B) : GMap A B :=
+  @GMap.mk A B (fun _ => p) (fun _ _ _ => gid B p) (fun _ => rfl)
+    (fun _ _ _ _ _ => Eq.symm (@GroupoidCore1.gidLeft B p p (gid B p)))
+
+def gCompose (A B C : GroupoidCore1) (G : GMap B C) (F : GMap A B) : GMap A C :=
+  let u := @GMap.obj A B F
+  let v := @GMap.cell A B F
+  @GMap.mk A C
+    (fun x => @GMap.obj B C G (u x))
+    (fun x y f => @GMap.cell B C G (u x) (u y) (v x y f))
+    (fun x => Eq.trans (congrArg (@GMap.cell B C G (u x) (u x)) (@GMap.onId A B F x))
+      (@GMap.onId B C G (u x)))
+    (fun x y z g f => Eq.trans
+      (congrArg (@GMap.cell B C G (u x) (u z)) (@GMap.onComp A B F x y z g f))
+      (@GMap.onComp B C G (u x) (u y) (u z) (v y z g) (v x y f)))
+
+def gPair (A B C : GroupoidCore1) (F : GMap A B) (H : GMap A C) : GMap A (gProduct B C) :=
+  @GMap.mk A (gProduct B C)
+    (fun x => (@GMap.obj A B F x, @GMap.obj A C H x))
+    (fun x y f => (@GMap.cell A B F x y f, @GMap.cell A C H x y f))
+    (fun x => ks5_prod_ext (@GMap.onId A B F x) (@GMap.onId A C H x))
+    (fun x y z g f => ks5_prod_ext (@GMap.onComp A B F x y z g f) (@GMap.onComp A C H x y z g f))
+
+def gFirst (A B : GroupoidCore1) : GMap (gProduct A B) A :=
+  @GMap.mk (gProduct A B) A (fun x => x.fst) (fun _ _ f => f.fst) (fun _ => rfl) (fun _ _ _ _ _ => rfl)
+
+def gSecond (A B : GroupoidCore1) : GMap (gProduct A B) B :=
+  @GMap.mk (gProduct A B) B (fun x => x.snd) (fun _ _ f => f.snd) (fun _ => rfl) (fun _ _ _ _ _ => rfl)
+
+structure GNatural (A B : GroupoidCore1) (F H : GMap A B) where
+  component : forall (x : Carrier A), Arr B (@GMap.obj A B F x) (@GMap.obj A B H x)
+  square : forall (x y : Carrier A) (f : Arr A x y),
+    gComp B (@GMap.cell A B H x y f) (component x) =
+      gComp B (component y) (@GMap.cell A B F x y f)
+
+def gIdentity (A B : GroupoidCore1) (F : GMap A B) : GNatural A B F F :=
+  @GNatural.mk A B F F (fun x => gid B (@GMap.obj A B F x))
+    (fun x y f =>
+      let u := @GMap.obj A B F
+      let p := @GMap.cell A B F x y f
+      Eq.trans (@GroupoidCore1.gidRight B (u x) (u y) p)
+        (Eq.symm (@GroupoidCore1.gidLeft B (u x) (u y) p)))
+
+-- Composition of squares in a groupoid presentation.
+theorem gPaste (B : GroupoidCore1) (a b c d e h : Carrier B)
+    (p : Arr B a b) (q : Arr B c d) (r : Arr B e h)
+    (u : Arr B a c) (v : Arr B b d) (s : Arr B c e) (t : Arr B d h)
+    (top : gComp B q u = gComp B v p) (bottom : gComp B r s = gComp B t q) :
+    gComp B r (gComp B s u) = gComp B (gComp B t v) p :=
+  calc
+    gComp B r (gComp B s u) = gComp B (gComp B r s) u := @GroupoidCore1.gassoc B a c e h r s u
+    _ = gComp B (gComp B t q) u := congrArg (fun (k : Arr B c h) => gComp B k u) bottom
+    _ = gComp B t (gComp B q u) := Eq.symm (@GroupoidCore1.gassoc B a c d h t q u)
+    _ = gComp B t (gComp B v p) := congrArg (fun (k : Arr B a d) => gComp B t k) top
+    _ = gComp B (gComp B t v) p := @GroupoidCore1.gassoc B a b d h t v p
+
+def gVertical (A B : GroupoidCore1) (F G H : GMap A B)
+    (v : GNatural A B G H) (u : GNatural A B F G) : GNatural A B F H :=
+  let t := @GNatural.component A B F G u
+  let s := @GNatural.component A B G H v
+  @GNatural.mk A B F H
+    (fun x => gComp B (s x) (t x))
+    (fun x y f =>
+      gPaste B (@GMap.obj A B F x) (@GMap.obj A B F y) (@GMap.obj A B G x)
+        (@GMap.obj A B G y) (@GMap.obj A B H x) (@GMap.obj A B H y)
+        (@GMap.cell A B F x y f) (@GMap.cell A B G x y f) (@GMap.cell A B H x y f)
+        (t x) (t y) (s x) (s y) (@GNatural.square A B F G u x y f) (@GNatural.square A B G H v x y f))
+
+def gTimes (A B C D : GroupoidCore1) (F : GMap A C) (G : GMap B D) :
+    GMap (gProduct A B) (gProduct C D) :=
+  gPair (gProduct A B) C D
+    (gCompose (gProduct A B) A C F (gFirst A B))
+    (gCompose (gProduct A B) B D G (gSecond A B))
+
+def Sq (G : GroupoidCore1) : GroupoidCore1 := gProduct G G
+def Cube (G : GroupoidCore1) : GroupoidCore1 := gProduct G (Sq G)
+def Tensor (G : GroupoidCore1) : Type := GMap (Sq G) G
+def binary (G : GroupoidCore1) (M : Tensor G) (x y : Carrier G) : Carrier G := @GMap.obj (Sq G) G M (x,y)
+def binaryCell (G : GroupoidCore1) (M : Tensor G) (x u y v : Carrier G)
+    (p : Arr G x u) (q : Arr G y v) : Arr G (binary G M x y) (binary G M u v) :=
+  @GMap.cell (Sq G) G M (x,y) (u,v) (p,q)
+
+def leftTriple (G : GroupoidCore1) (M : Tensor G) : GMap (Cube G) G :=
+  let P := Cube G
+  let x := gFirst G (Sq G)
+  let yz := gSecond G (Sq G)
+  let y := gCompose P (Sq G) G (gFirst G G) yz
+  let z := gCompose P (Sq G) G (gSecond G G) yz
+  let xy := gCompose P (Sq G) G M (gPair P G G x y)
+  gCompose P (Sq G) G M (gPair P G G xy z)
+
+def rightTriple (G : GroupoidCore1) (M : Tensor G) : GMap (Cube G) G :=
+  gCompose (Cube G) (Sq G) G M (gTimes G (Sq G) G G (gId G) M)
+
+def unitLeft (G : GroupoidCore1) (e : Carrier G) (M : Tensor G) : GMap G G :=
+  gCompose G (Sq G) G M (gPair G G G (gConstant G G e) (gId G))
+
+def unitRight (G : GroupoidCore1) (e : Carrier G) (M : Tensor G) : GMap G G :=
+  gCompose G (Sq G) G M (gPair G G G (gId G) (gConstant G G e))
+
+end HigherAlgebra

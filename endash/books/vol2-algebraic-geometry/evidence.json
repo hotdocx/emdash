@@ -64,7 +64,7 @@
     },
     "VOL2-CH1-QCOH-BASE-CHANGE-DESCENT": {
       "status": "checked",
-      "statement": "Quasi-coherent modules on Spec(A) satisfy QCoh(Spec A) ≃ Mod_A with Γ(Spec A, M~) ≃ M, pullback and pushforward along f : Spec(B) -> Spec(A) form an adjunction f* ⊣ f_*, and 2-chart Laurent cocycle descent GluedQCohP1 recovers Γ(P^1_R, O_{P^1}) ≃ R (EGA I §1.4 & §2.5, Stacks 01I9, 01AG, & 0238).",
+      "statement": "Quasi-coherent modules on Spec(A) satisfy QCoh(Spec A) ≃ Mod_A with Γ(Spec A, M~) ≃ M, universal coequalizer scalar extension extendScalarsRMod1 (B ⊗_A M) satisfies (- ⊗_A B) ⊣ φ_* (extendScalars_adj_equiv) and assembles into the contravariant tensor-pullback pseudofunctor qcohPullbackPseudoFunctor with Beck-Chevalley mate coherence (qcoh_beck_chevalley_mate_comm) and unstraightened cloven Grothendieck fibration QCohFibCat1 -> AffSchemeCat1 (qcohFibClovenFibration, Stacks 023T), and 2-chart Laurent / pseudofunctorial cocycle descent (GluedQCohP1, pseudoTwoChartSections_equiv_gluedQCohSections) recovers Γ(P^1_R, O_{P^1}) ≃ R (EGA I §1.4 & §2.5, Stacks 01I9, 01AG, 0238, & 023T).",
       "owners": [
         {
           "module": "AlgebraicGeometry.QCohDescent",
@@ -85,18 +85,74 @@
         {
           "module": "AlgebraicGeometry.QCohDescent",
           "symbol": "AlgebraicGeometry.structureSheaf_p1_global_equiv"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.extendScalarsRMod1"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.extendScalars_adj_equiv"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.qcohPullbackPseudoFunctor"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.qcoh_beck_chevalley_mate_comm"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.QCohFibCat1"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.qcohFibClovenFibration"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.pseudoTwoChartSections_equiv_gluedQCohSections"
+        },
+        {
+          "module": "CategoryTheory.NativeStrictAdjointMatesAndQCoh",
+          "symbol": "CategoryTheory.qcohNativeAdjunction"
+        },
+        {
+          "module": "CategoryTheory.NativeStrictAdjointMatesAndQCoh",
+          "symbol": "CategoryTheory.qcohNativePullbackPseudo"
+        },
+        {
+          "module": "HigherCategory.GrayDiagonalAndDiamondUnification",
+          "symbol": "HigherCategory.QCohNativePseudoFun"
+        },
+        {
+          "module": "HigherCategory.GrayDiagonalAndDiamondUnification",
+          "symbol": "HigherCategory.z2TwistedNativePseudoFun_compositor_ne_id"
         }
       ],
       "reviewers": [
         {
           "file": "tests/phase_a2_qcoh_functor_of_points_and_descent.test.ts",
           "symbol": "AlgebraicGeometry.qcoh_pullback_pushforward_adj_equiv"
+        },
+        {
+          "file": "tests/phase_bg5_qcoh_pseudofunctor_and_fibered_descent.test.ts",
+          "symbol": "AlgebraicGeometry.qcohPullbackPseudoFunctor"
+        },
+        {
+          "file": "tests/phase_cc4_native_strict_adjoint_mates_and_qcoh.test.ts",
+          "symbol": "CategoryTheory.qcohNativePullbackPseudo"
+        },
+        {
+          "file": "tests/phase_nw4_gray_diagonal_diamond_and_unification.test.ts",
+          "symbol": "HigherCategory.QCohNativePseudoFun"
         }
       ]
     },
     "VOL2-CH1-NC18A-EMPTY-D0-AND-NONCOCYCLE": {
       "status": "checked",
-      "statement": "On any non-trivial ring (0 ≠ 1), D(0_A)(R) ≃ Empty, and the genuine GL_2(F_2) coordinate-swap module automorphism fails triple-overlap QCoh cocycle coherence θ_{12} ∘ θ_{01} = θ_{02} (NC-18a Part 2).",
+      "statement": "On any non-trivial ring (0 ≠ 1), D(0_A)(R) ≃ Empty, nested scalar extensions refute strict object equality while carrying canonical compositor Iso1s (f2DoubleExtendSmallObj_ne_singleExtendSmallObj / f2DoubleExtendCompositorIso), and the genuine GL_2(F_2) coordinate-swap module automorphism fails both strict and 3-chart pseudofunctorial QCoh cocycle coherence in QCohFibCat1 (twistedSwapQCoh_fails_three_chart_cocycle, twistedSwapPseudoDescent_fails_cocycle, NC-18a Part 2 & NC-40a).",
       "owners": [
         {
           "module": "AlgebraicGeometry.QCohDescent",
@@ -105,12 +161,24 @@
         {
           "module": "AlgebraicGeometry.QCohDescent",
           "symbol": "AlgebraicGeometry.twistedSwapQCoh_fails_three_chart_cocycle"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.f2DoubleExtendSmallObj_ne_singleExtendSmallObj"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.twistedSwapPseudoDescent_fails_cocycle"
         }
       ],
       "reviewers": [
         {
           "file": "tests/phase_a2_qcoh_functor_of_points_and_descent.test.ts",
           "symbol": "AlgebraicGeometry.twistedSwapQCoh_fails_three_chart_cocycle"
+        },
+        {
+          "file": "tests/phase_bg5_qcoh_pseudofunctor_and_fibered_descent.test.ts",
+          "symbol": "AlgebraicGeometry.twistedSwapPseudoDescent_fails_cocycle"
         }
       ]
     },
@@ -760,7 +828,7 @@
     },
     "VOL2-CH7-FAITHFULLY-FLAT-AMITSUR-DESCENT": {
       "status": "checked",
-      "statement": "Split/retracted cosimplicial Amitsur equalizers establish M ≃ Eq(B ⊗_A M ⇉ B ⊗_A B ⊗_A M) (amitsur_cosimplicial_descent_equiv) and descend along conservative faithfully flat pullback via Barr-Beck (fppf_barr_beck_descent_iso, SGA 1 VIII.1, Stacks 023M).",
+      "statement": "Split/retracted cosimplicial Amitsur equalizers establish M ≃ Eq(B ⊗_A M ⇉ B ⊗_A B ⊗_A M) (amitsur_cosimplicial_descent_equiv), descend along conservative faithfully flat pullback via Barr-Beck (fppf_barr_beck_descent_iso, SGA 1 VIII.1, Stacks 023M), and connect to the unstraightened cloven Grothendieck fibration QCohFibCat1 -> AffSchemeCat1 (qcohPullbackPseudoFunctor, qcohFibClovenFibration, Stacks 023T).",
       "owners": [
         {
           "module": "AlgebraicGeometry.FlatnessFppfDescent",
@@ -773,12 +841,52 @@
         {
           "module": "AlgebraicGeometry.FlatnessFppfDescent",
           "symbol": "AlgebraicGeometry.fppf_barr_beck_descent_iso"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.qcohPullbackPseudoFunctor"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.qcohFibClovenFibration"
+        },
+        {
+          "module": "HigherCategory.NativeConcreteCategoriesAndAlgebraicSIP",
+          "symbol": "HigherCategory.AffSchemeCat"
+        },
+        {
+          "module": "HigherCategory.NativeConcreteCategoriesAndAlgebraicSIP",
+          "symbol": "HigherCategory.RModCat"
+        },
+        {
+          "module": "CategoryTheory.NativeStrictAdjointMatesAndQCoh",
+          "symbol": "CategoryTheory.qcohNativeAdjunction"
+        },
+        {
+          "module": "CategoryTheory.NativeStrictAdjointMatesAndQCoh",
+          "symbol": "CategoryTheory.qcohNativePullbackPseudo"
+        },
+        {
+          "module": "HigherCategory.GrayDiagonalAndDiamondUnification",
+          "symbol": "HigherCategory.QCohNativePseudoFun"
         }
       ],
       "reviewers": [
         {
           "file": "tests/phase_f3_nakayama_flatness_and_fppf_descent.test.ts",
           "symbol": "AlgebraicGeometry.amitsur_cosimplicial_descent_equiv"
+        },
+        {
+          "file": "tests/phase_bg5_qcoh_pseudofunctor_and_fibered_descent.test.ts",
+          "symbol": "AlgebraicGeometry.qcohFibClovenFibration"
+        },
+        {
+          "file": "tests/phase_cc4_native_strict_adjoint_mates_and_qcoh.test.ts",
+          "symbol": "CategoryTheory.qcohNativeAdjunction"
+        },
+        {
+          "file": "tests/phase_nw4_gray_diagonal_diamond_and_unification.test.ts",
+          "symbol": "HigherCategory.QCohNativePseudoFun"
         }
       ]
     },

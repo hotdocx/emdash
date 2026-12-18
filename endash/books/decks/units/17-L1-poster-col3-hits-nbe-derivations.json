@@ -83,7 +83,7 @@
       "bullets": [
         "**Judgmental Monoid Calculation**: $\\mathsf{encode} : \\operatorname{Hom}_{\\mathsf{WalkingEnd}}(\\star, \\star) \\to \\mathbb{N}$ reduces $\\mathsf{encode}(\\mathsf{loop}^3) \\equiv 3$ by `rfl`, proving $\\neg\\mathsf{IsIso}(\\mathsf{loop})$ (`0` axioms).",
         "**Group Completion**: Localization inverts $\\mathbb{N}$ into $\\mathbb{Z}$, proving $\\mathsf{Groupoidify}(\\mathsf{WalkingEnd}) \\simeq \\mathbb{S}^1$ and $\\Omega(\\mathbb{S}^1) \\simeq \\mathbb{Z}$ with `0` axioms.",
-        "**Honest Metatheoretic Boundary**: `8,281` `0`-axiom declarations & `NC-1..NC-31` (`122` suites) machine-checked; global NbE normalization & $\\omega$-categorical semantics stated cleanly as open conjectures."
+        "**Honest Metatheoretic Boundary**: `13,175` `0`-axiom declarations & `NC-1..NC-52b` (`168` suites) machine-checked. Global NbE normalization and $\\omega$-categorical semantics remain open."
       ],
       "codeBlocks": [
         {
@@ -97,7 +97,7 @@
           "code": "import HoTT.Circle\n\ntheorem invalid_collapsed_triple_loop :\n    WalkingEnd.encode (WalkingEnd.loop ∘ (WalkingEnd.loop ∘ WalkingEnd.loop)) = 2 := rfl"
         }
       ],
-      "narration": "Card nine brings every piece together in two concise micro-derivations and an explicit metatheoretic ledger. On WalkingEnd, encoding the threefold composite of loop evaluates judgmentally to three by reflexivity—proving with zero axioms that loop has no inverse—whereas Groupoidify freely adjoins that missing inverse to recover the Circle and its integer loop space. Across eight thousand two hundred and eighty-one declarations and thirty-one negative-control families, endash separates machine-checked theorems cleanly from open metatheoretic conjectures.",
+      "narration": "Card nine brings every piece together in two concise micro-derivations and an explicit metatheoretic ledger. On WalkingEnd, encoding the threefold composite of loop evaluates judgmentally to three by reflexivity—proving with zero axioms that loop has no inverse—whereas Groupoidify freely adjoins that missing inverse to recover the Circle and its integer loop space. Across twelve thousand eight hundred and fifty-eight declarations and one hundred and sixty-seven regression suites, endash separates machine-checked theorems cleanly from open metatheoretic conjectures.",
       "bookProse": "Explore the full four-volume monograph, the print-ready A0 poster, and the zero-install browser prover at `hotdocx.github.io/endash`.",
       "crossRefs": ["endash:WalkingEnd.encode", "endash:WalkingEnd.homEquivNat", "endash:WalkingEnd.toCircleHom"]
     }

@@ -1,0 +1,3119 @@
+/-
+  Phase SD-4 (`ENDASH-V2-5-SYNTHETIC-DISP-SIGMA-MATE-SIP-AND-CATT-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.5.0`):
+  Module: `HigherCategory.NativeInfinityOneCategoriesAndSIP`
+
+  Formalizes Pillar S3 (Regime-1 Native Synthetic `(∞, 1)`-Category Theory, Native `(∞, 1)` SIP
+  Advancing Vol. 0 Ch. 15 `NATIVE-STRUCTURE-IDENTITY`, & Coherent All-`n` Nerve Equivalence with
+  `IsCompleteAllNSegalSpace`, `0` Axioms):
+    1. **Pure HoTT Half-Adjoint Equivalence, Homotopy-Fiber Contractibility, & Joyal Bi-Invertibility
+       (`Type 0` & `Type 1`, `0` Axioms, `0` `IsSetGrpd` Assumptions, `0` `funext`)**:
+       - Upgrades any quasi-equivalence `IsEquivMap` / `IsEquivMapU1` to a half-adjoint equivalence
+         `HAEquivU1` (`isEquivU1ToHAEquivU1`), proving contractibility of all homotopy fibers
+         (`equivFiber_isContr` / `equivFiberU1_isContr`), two-sided invertibility of `sd4Ap`
+         (`equivApU1_isEquiv`), and `sigma_isEquivMap`;
+       - Proves `sigma_contr_of_center_fiber_contr` and Yoneda total-space contractibility criteria
+         (`fiberwise_equiv_of_total_contr` / `totalU1_contr_of_fiberwise_equiv`);
+    2. **Native Synthetic `(∞, 1)`-Categories (`∀ k : Nat`) & `isNativeEquiv1_isProp` on Untruncated
+       HoTT `∞`-Groupoids (`NC-42b` i & ii, `0` `IsSetGrpd` Assumptions!)**:
+       - `IsNativeInfty1Cat (C : StrictCat 0)` and `IsNativeInfty1CatU1 (C : StrictCat 1)` asserting
+         invertibility of `k`-cells across **all dimensions `k ≥ 2` (`∀ k : Nat`)**;
+       - Proves `pathCat_isNativeInfty1Cat X` (`∀ X : Type`, incl. non-`hSet` `Circle`),
+         `terminalCat_isNativeInfty1Cat`, and `grpdCat0_isNativeInfty1Cat`, while refuting
+         `catCart0_not_nativeInfty1CatU1 : IsNativeInfty1CatU1 (CatCart 0) -> Empty`;
+       - Proves `isNativeEquiv1_isProp` and `isNativeEquiv1U1_isProp` for half-adjoint `(∞, 1)`-equivalences
+         with **zero `IsSetGrpd` truncation assumptions**, plus `NC-42b` (ii) non-`hSet` witnesses on
+         `Path Circle` and `Hom (GrpdCat 0) Unit Circle` / `Hom (GrpdCat 0) Circle Circle`;
+    3. **Native Rezk Univalence of `Path X`, `TerminalCat`, & `GrpdCat 0` (`ua-grpd`, `0` Axioms)**:
+       - Proves `pathCat_isUnivalentNativeInfty1Cat X` (`∀ X : Type`, incl. `Path Circle`),
+         `terminalCat_isUnivalentNativeInfty1Cat`, and `grpdCat0_isUnivalentNativeInfty1Cat`
+         (`(A = B) ≃ NativeEquiv1U1 (GrpdCat 0) A B` via `ua` + `coe` + contractible retract);
+    4. **Transport-Free Native `(∞, 1)` Structure Identity Principle (`nativeInfty1SIP` & `nativeInfty1SIPU1`,
+       Advancing Vol. 0 Ch. 15 `NATIVE-STRUCTURE-IDENTITY`) & Pointed Spaces (`NC-42b` iii & iv)**:
+       - Proves `isBiInvCat1_isProp` (`0` `IsSetGrpd` assumptions), `nativeInfty1SIP` over `NativeDispCat K`,
+         and `nativeInfty1SIPU1` over `SmallNativeDispCatU1 K`;
+       - Instantiates on **Pointed Spaces `(X : Type, x₀ : X)` over `GrpdCat 0`** (`PointedSpaceDispCat`),
+         proving `pointedSpace_SIP` (incl. `(Circle, Circle.base)` loop automorphisms and positive swap
+         equality `(Sum Unit Bool, inl tt) = (Sum Unit Bool, inr false)`), while refuting pointed
+         equivalence and equality on `(Sum Unit Circle, inl tt)` vs. `(Sum Unit Circle, inr Circle.base)`
+         (`NC-42b` iv `-> Empty`) and on `IndiscreteBoolNativeDispCat` (`NC-42b` iii `-> Empty`);
+    5. **Coherent All-`n` Simplicial Nerve `nativeInfty1Nerve (C : StrictCat 0)` (`0` `hSetObj`, `0` `hSetHom`)
+       & `IsUnivalentNativeInfty1Cat C ↔ IsCompleteAllNSegalSpace (nativeInfty1Nerve C)` (`NC-42b` iii)**:
+       - Constructs `nativeInfty1Nerve C : FullSimplicialSpace` via `ChainTo` + `postcompChain`, proving
+         `nativeInfty1Nerve_isAllNSegalSpace C` (`∀ n : Nat`) and
+         `nativeInfty1_univalent_iff_completeAllNSegal C` for **all `C : StrictCat 0`** (incl. `Path Circle`),
+         while separating `IsAllNSegalSpace` from `IsCompleteAllNSegalSpace` on `IndiscreteBoolTotalCat1`.
+-/
+
+import HoTT.Circle
+import Cat.WalkingArrow
+import Cat.JoinSpectra
+import HigherCategory.AllNSegalAndComplicial
+import HigherCategory.SyntheticDisplayedAndChevalleyFibrations
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 1. Pure HoTT Half-Adjoint Equivalence & Fiber Contractibility (`Type 0` & `Type 1`, `0` Axioms)
+-- ============================================================================
+
+def IsPropU1 (P : Type 1) : Type 1 :=
+  forall (u v : P), u = v
+
+def ProdU1 (A B : Type 1) : Type 1 :=
+  Sigma (_ : A), B
+
+def sd4Ap {A B : Type 1} (f : A -> B) {a1 a2 : A} (h : a1 = a2) : f a1 = f a2 :=
+  Eq.ndrec A a1 (fun (z : A) => f a1 = f z) rfl a2 h
+
+def IsContr (A : Type) : Type :=
+  Sigma (center : A), forall (a : A), center = a
+
+def IsContrU1 (A : Type 1) : Type 1 :=
+  Sigma (center : A), forall (a : A), center = a
+
+theorem isContr_to_isProp {A : Type} (h : IsContr A) : IsProp A :=
+  fun (u v : A) => Eq.trans (Eq.symm (h.snd u)) (h.snd v)
+
+theorem isContrU1_to_isPropU1 {A : Type 1} (h : IsContrU1 A) : IsPropU1 A :=
+  fun (u v : A) => Eq.trans (Eq.symm (h.snd u)) (h.snd v)
+
+def IsEquivMapU1 {A B : Type 1} (f : A -> B) : Type 1 :=
+  Sigma (inv : B -> A),
+    ProdU1 (forall (a : A), inv (f a) = a) (forall (b : B), f (inv b) = b)
+
+def id_isEquivMapU1 (A : Type 1) : IsEquivMapU1 (fun (a : A) => a) :=
+  (fun (a : A) => a, (fun (_ : A) => rfl, fun (_ : A) => rfl))
+
+def isContr_of_equiv {A B : Type} (f : A -> B) (hf : IsEquivMap f) (hA : IsContr A) :
+    IsContr B :=
+  (f hA.fst,
+    fun (b : B) =>
+      calc
+        f hA.fst = f (hf.fst b) := sd4Ap f (hA.snd (hf.fst b))
+        _ = b := hf.snd.snd b)
+
+def isContrU1_of_equivU1 {A B : Type 1} (f : A -> B) (hf : IsEquivMapU1 f) (hA : IsContrU1 A) :
+    IsContrU1 B :=
+  (f hA.fst,
+    fun (b : B) =>
+      calc
+        f hA.fst = f (hf.fst b) := sd4Ap f (hA.snd (hf.fst b))
+        _ = b := hf.snd.snd b)
+
+def prod_isContr {A B : Type} (hA : IsContr A) (hB : IsContr B) : IsContr (Prod A B) :=
+  ((hA.fst, hB.fst),
+    fun (p : Prod A B) => prod_eq A B (hA.fst, hB.fst) p (hA.snd p.fst) (hB.snd p.snd))
+
+def prodU1_isContr {A B : Type 1} (hA : IsContrU1 A) (hB : IsContrU1 B) : IsContrU1 (ProdU1 A B) :=
+  ((hA.fst, hB.fst),
+    fun (p : ProdU1 A B) =>
+      Eq.rec A hA.fst
+        (fun (a1 : A) (_ : hA.fst = a1) =>
+          forall (b1 : B), hB.fst = b1 -> ((hA.fst, hB.fst) : ProdU1 A B) = (a1, b1))
+        (fun (b1 : B) (qb : hB.fst = b1) =>
+          sd4Ap (fun (z : B) => ((hA.fst, z) : ProdU1 A B)) qb)
+        p.fst (hA.snd p.fst) p.snd (hB.snd p.snd))
+
+def sigma_contr_of_center_fiber_contr
+    {B : Type} {F : B -> Type}
+    (b0 : B) (hB : forall (b : B), b0 = b)
+    (hF0 : IsContr (F b0)) :
+    IsContr (Sigma (b : B), F b) :=
+  ((b0, hF0.fst),
+    fun (p : Sigma (b : B), F b) =>
+      Eq.rec B b0
+        (fun (b1 : B) (_ : b0 = b1) =>
+          forall (z1 : F b1), ((b0, hF0.fst) : Sigma (b : B), F b) = (b1, z1))
+        (fun (z1 : F b0) =>
+          sd4Ap (fun (w : F b0) => ((b0, w) : Sigma (b : B), F b)) (hF0.snd z1))
+        p.fst (hB p.fst) p.snd)
+
+def sigmaU1_contr_of_center_fiber_contr
+    {B : Type 1} {F : B -> Type 1}
+    (b0 : B) (hB : forall (b : B), b0 = b)
+    (hF0 : IsContrU1 (F b0)) :
+    IsContrU1 (Sigma (b : B), F b) :=
+  ((b0, hF0.fst),
+    fun (p : Sigma (b : B), F b) =>
+      Eq.rec B b0
+        (fun (b1 : B) (_ : b0 = b1) =>
+          forall (z1 : F b1), ((b0, hF0.fst) : Sigma (b : B), F b) = (b1, z1))
+        (fun (z1 : F b0) =>
+          sd4Ap (fun (w : F b0) => ((b0, w) : Sigma (b : B), F b)) (hF0.snd z1))
+        p.fst (hB p.fst) p.snd)
+
+def basedPath_isContr (A : Type) (a0 : A) : IsContr (Sigma (y : A), a0 = y) :=
+  ((a0, rfl),
+    fun (p : Sigma (y : A), a0 = y) =>
+      Eq.rec A a0
+        (fun (y1 : A) (py : a0 = y1) => ((a0, rfl) : Sigma (y : A), a0 = y) = (y1, py))
+        rfl p.fst p.snd)
+
+def basedPathU1_isContr (A : Type 1) (a0 : A) : IsContrU1 (Sigma (y : A), a0 = y) :=
+  ((a0, rfl),
+    fun (p : Sigma (y : A), a0 = y) =>
+      Eq.rec A a0
+        (fun (y1 : A) (py : a0 = y1) => ((a0, rfl) : Sigma (y : A), a0 = y) = (y1, py))
+        rfl p.fst p.snd)
+
+theorem sd4_symm_trans_self {A : Type 1} {u v : A} (p : u = v) :
+    Eq.trans (Eq.symm p) p = rfl :=
+  Eq.rec A u (fun (z : A) (pz : u = z) => Eq.trans (Eq.symm pz) pz = rfl) rfl v p
+
+theorem sd4_trans_symm_self {A : Type 1} {u v : A} (p : u = v) :
+    Eq.trans p (Eq.symm p) = rfl :=
+  Eq.rec A u (fun (z : A) (pz : u = z) => Eq.trans pz (Eq.symm pz) = rfl) rfl v p
+
+theorem sd4_trans_assoc {A : Type 1} {u v w x : A}
+    (p : u = v) (q : v = w) (r : w = x) :
+    Eq.trans (Eq.trans p q) r = Eq.trans p (Eq.trans q r) :=
+  Eq.rec A u
+    (fun (z : A) (pz : u = z) =>
+      forall (q0 : z = w) (r0 : w = x),
+        Eq.trans (Eq.trans pz q0) r0 = Eq.trans pz (Eq.trans q0 r0))
+    (fun (_ : u = w) (_ : w = x) => rfl)
+    v p q r
+
+theorem sd4_symm_trans_cancel_left {A : Type 1} {u v w : A} (p : u = v) (q : v = w) :
+    Eq.trans (Eq.symm p) (Eq.trans p q) = q :=
+  Eq.rec A u
+    (fun (z : A) (pz : u = z) =>
+      forall (r : z = w), Eq.trans (Eq.symm pz) (Eq.trans pz r) = r)
+    (fun (_ : u = w) => rfl)
+    v p q
+
+theorem sd4_eq_cancel_right {A : Type 1} {x y z : A}
+    (p q : x = y) (w : y = z)
+    (h : Eq.trans p w = Eq.trans q w) :
+    p = q :=
+  Eq.rec A y
+    (fun (z1 : A) (wz : y = z1) =>
+      forall (p1 q1 : x = y), Eq.trans p1 wz = Eq.trans q1 wz -> p1 = q1)
+    (fun (p1 q1 : x = y) (h0 : p1 = q1) => h0)
+    z w p q h
+
+theorem sd4_homotopy_nat_id {B : Type 1} (e : B -> B)
+    (eps : forall (b : B), e b = b)
+    {b1 b2 : B} (q : b1 = b2) :
+    Eq.trans (sd4Ap e q) (eps b2) = Eq.trans (eps b1) q :=
+  Eq.rec B b1
+    (fun (z : B) (qz : b1 = z) =>
+      Eq.trans (sd4Ap e qz) (eps z) = Eq.trans (eps b1) qz)
+    rfl b2 q
+
+theorem sd4_ap_comp {A B C : Type 1} (g : B -> C) (f : A -> B)
+    {a1 a2 : A} (p : a1 = a2) :
+    sd4Ap g (sd4Ap f p) = sd4Ap (fun (x : A) => g (f x)) p :=
+  Eq.rec A a1
+    (fun (z : A) (pz : a1 = z) =>
+      sd4Ap g (sd4Ap f pz) = sd4Ap (fun (x : A) => g (f x)) pz)
+    rfl a2 p
+
+theorem sd4_ap_trans {A B : Type 1} (f : A -> B)
+    {a1 a2 a3 : A} (p : a1 = a2) (q : a2 = a3) :
+    sd4Ap f (Eq.trans p q) = Eq.trans (sd4Ap f p) (sd4Ap f q) :=
+  Eq.rec A a1
+    (fun (z : A) (pz : a1 = z) =>
+      forall (r : z = a3), sd4Ap f (Eq.trans pz r) = Eq.trans (sd4Ap f pz) (sd4Ap f r))
+    (fun (_ : a1 = a3) => rfl)
+    a2 p q
+
+theorem sd4_ap_symm {A B : Type 1} (f : A -> B)
+    {a1 a2 : A} (p : a1 = a2) :
+    sd4Ap f (Eq.symm p) = Eq.symm (sd4Ap f p) :=
+  Eq.rec A a1
+    (fun (z : A) (pz : a1 = z) => sd4Ap f (Eq.symm pz) = Eq.symm (sd4Ap f pz))
+    rfl a2 p
+
+def HAEquivU1 {A B : Type 1} (f : A -> B) : Type 1 :=
+  Sigma (g : B -> A),
+    Sigma (eta : forall (a : A), g (f a) = a),
+      Sigma (eps : forall (b : B), f (g b) = b),
+        forall (a : A), sd4Ap f (eta a) = eps (f a)
+
+def isEquivU1ToHAEquivU1 {A B : Type 1} (f : A -> B) (hf : IsEquivMapU1 f) : HAEquivU1 f :=
+  let g := hf.fst
+  let eta := hf.snd.fst
+  let eps := hf.snd.snd
+  let epsAdj : forall (b : B), f (g b) = b :=
+    fun (b : B) =>
+      Eq.trans (Eq.symm (eps (f (g b)))) (Eq.trans (sd4Ap f (eta (g b))) (eps b))
+  (g,
+    (eta,
+      (epsAdj,
+        fun (a : A) =>
+          let hEtaSelf : sd4Ap (fun (x : A) => g (f x)) (eta a) = eta (g (f a)) :=
+            sd4_eq_cancel_right
+              (sd4Ap (fun (x : A) => g (f x)) (eta a))
+              (eta (g (f a)))
+              (eta a)
+              (sd4_homotopy_nat_id (fun (x : A) => g (f x)) eta (eta a))
+          let hApSwap :
+              sd4Ap f (eta (g (f a))) =
+                sd4Ap (fun (b : B) => f (g b)) (sd4Ap f (eta a)) :=
+            calc
+              sd4Ap f (eta (g (f a)))
+                = sd4Ap f (sd4Ap (fun (x : A) => g (f x)) (eta a)) :=
+                  sd4Ap (sd4Ap f) (Eq.symm hEtaSelf)
+              _ = sd4Ap (fun (x : A) => f (g (f x))) (eta a) :=
+                  sd4_ap_comp f (fun (x : A) => g (f x)) (eta a)
+              _ = sd4Ap (fun (b : B) => f (g b)) (sd4Ap f (eta a)) :=
+                  Eq.symm (sd4_ap_comp (fun (b : B) => f (g b)) f (eta a))
+          Eq.symm
+            (calc
+              epsAdj (f a)
+                = Eq.trans (Eq.symm (eps (f (g (f a)))))
+                    (Eq.trans (sd4Ap (fun (b : B) => f (g b)) (sd4Ap f (eta a))) (eps (f a))) :=
+                  sd4Ap
+                    (fun (r : f (g (f (g (f a)))) = f (g (f a))) =>
+                      Eq.trans (Eq.symm (eps (f (g (f a))))) (Eq.trans r (eps (f a))))
+                    hApSwap
+              _ = Eq.trans (Eq.symm (eps (f (g (f a)))))
+                    (Eq.trans (eps (f (g (f a)))) (sd4Ap f (eta a))) :=
+                  sd4Ap
+                    (fun (s : f (g (f (g (f a)))) = f a) =>
+                      Eq.trans (Eq.symm (eps (f (g (f a))))) s)
+                    (sd4_homotopy_nat_id (fun (b : B) => f (g b)) eps (sd4Ap f (eta a)))
+              _ = sd4Ap f (eta a) :=
+                  sd4_symm_trans_cancel_left (eps (f (g (f a)))) (sd4Ap f (eta a))))))
+
+def haEquivFiberU1_isContr {A B : Type 1} (f : A -> B) (hf : HAEquivU1 f) (b : B) :
+    IsContrU1 (Sigma (a : A), f a = b) :=
+  let g := hf.fst
+  let eta := hf.snd.fst
+  let eps := hf.snd.snd.fst
+  let coh := hf.snd.snd.snd
+  ((g b, eps b),
+    fun (fib : Sigma (a : A), f a = b) =>
+      Eq.rec B (f fib.fst)
+        (fun (b1 : B) (pb : f fib.fst = b1) =>
+          ((g b1, eps b1) : Sigma (a : A), f a = b1) = (fib.fst, pb))
+        (Eq.trans
+          (sd4Ap
+            (fun (q : f (g (f fib.fst)) = f fib.fst) =>
+              ((g (f fib.fst), q) : Sigma (a : A), f a = f fib.fst))
+            (Eq.symm (coh fib.fst)))
+          (Eq.rec A (g (f fib.fst))
+            (fun (z : A) (qz : g (f fib.fst) = z) =>
+              ((g (f fib.fst), sd4Ap f qz) : Sigma (a : A), f a = f z) = (z, rfl))
+            rfl fib.fst (eta fib.fst)))
+        b fib.snd)
+
+def equivFiber_isContr {A B : Type} (f : A -> B) (hf : IsEquivMap f) (b : B) :
+    IsContr (Sigma (a : A), f a = b) :=
+  let ha := isEquivU1ToHAEquivU1 f hf
+  let cU1 := haEquivFiberU1_isContr f ha b
+  (cU1.fst, cU1.snd)
+
+def equivFiberU1_isContr {A B : Type 1} (f : A -> B) (hf : IsEquivMapU1 f) (b : B) :
+    IsContrU1 (Sigma (a : A), f a = b) :=
+  haEquivFiberU1_isContr f (isEquivU1ToHAEquivU1 f hf) b
+
+def equivApU1_isEquiv {A B : Type 1} (f : A -> B) (hf : IsEquivMapU1 f) (a1 a2 : A) :
+    IsEquivMapU1 (fun (p : a1 = a2) => sd4Ap f p) :=
+  let ha := isEquivU1ToHAEquivU1 f hf
+  let g := ha.fst
+  let eta := ha.snd.fst
+  let eps := ha.snd.snd.fst
+  let coh := ha.snd.snd.snd
+  let apInv : (f a1 = f a2) -> (a1 = a2) :=
+    fun (q : f a1 = f a2) =>
+      Eq.trans (Eq.symm (eta a1)) (Eq.trans (sd4Ap g q) (eta a2))
+  (apInv,
+    (fun (p : a1 = a2) =>
+      Eq.rec A a1
+        (fun (z : A) (pz : a1 = z) =>
+          Eq.trans (Eq.symm (eta a1)) (Eq.trans (sd4Ap g (sd4Ap f pz)) (eta z)) = pz)
+        (sd4_symm_trans_self (eta a1))
+        a2 p,
+     fun (q : f a1 = f a2) =>
+      calc
+        sd4Ap f (apInv q)
+          = Eq.trans (sd4Ap f (Eq.symm (eta a1)))
+              (sd4Ap f (Eq.trans (sd4Ap g q) (eta a2))) :=
+            sd4_ap_trans f (Eq.symm (eta a1)) (Eq.trans (sd4Ap g q) (eta a2))
+        _ = Eq.trans (Eq.symm (sd4Ap f (eta a1)))
+              (sd4Ap f (Eq.trans (sd4Ap g q) (eta a2))) :=
+            sd4Ap
+              (fun (r0 : f a1 = f (g (f a1))) =>
+                Eq.trans r0 (sd4Ap f (Eq.trans (sd4Ap g q) (eta a2))))
+              (sd4_ap_symm f (eta a1))
+        _ = Eq.trans (Eq.symm (sd4Ap f (eta a1)))
+              (Eq.trans (sd4Ap f (sd4Ap g q)) (sd4Ap f (eta a2))) :=
+            sd4Ap
+              (fun (s : f (g (f a1)) = f a2) => Eq.trans (Eq.symm (sd4Ap f (eta a1))) s)
+              (sd4_ap_trans f (sd4Ap g q) (eta a2))
+        _ = Eq.trans (Eq.symm (eps (f a1)))
+              (Eq.trans (sd4Ap f (sd4Ap g q)) (sd4Ap f (eta a2))) :=
+            sd4Ap
+              (fun (r1 : f (g (f a1)) = f a1) =>
+                Eq.trans (Eq.symm r1) (Eq.trans (sd4Ap f (sd4Ap g q)) (sd4Ap f (eta a2))))
+              (coh a1)
+        _ = Eq.trans (Eq.symm (eps (f a1)))
+              (Eq.trans (sd4Ap (fun (b : B) => f (g b)) q) (sd4Ap f (eta a2))) :=
+            sd4Ap
+              (fun (rm : f (g (f a1)) = f (g (f a2))) =>
+                Eq.trans (Eq.symm (eps (f a1))) (Eq.trans rm (sd4Ap f (eta a2))))
+              (sd4_ap_comp f g q)
+        _ = Eq.trans (Eq.symm (eps (f a1)))
+              (Eq.trans (sd4Ap (fun (b : B) => f (g b)) q) (eps (f a2))) :=
+            sd4Ap
+              (fun (r2 : f (g (f a2)) = f a2) =>
+                Eq.trans (Eq.symm (eps (f a1)))
+                  (Eq.trans (sd4Ap (fun (b : B) => f (g b)) q) r2))
+              (coh a2)
+        _ = Eq.trans (Eq.symm (eps (f a1))) (Eq.trans (eps (f a1)) q) :=
+            sd4Ap
+              (fun (s : f (g (f a1)) = f a2) => Eq.trans (Eq.symm (eps (f a1))) s)
+              (sd4_homotopy_nat_id (fun (b : B) => f (g b)) eps q)
+        _ = q := sd4_symm_trans_cancel_left (eps (f a1)) q))
+
+def sigma_isEquivMap
+    {A1 A2 : Type} {B1 : A1 -> Type} {B2 : A2 -> Type}
+    (alpha : A1 -> A2) (hAlpha : IsEquivMap alpha)
+    (beta : forall (a1 : A1), B1 a1 -> B2 (alpha a1))
+    (hBeta : forall (a1 : A1), IsEquivMap (beta a1)) :
+    IsEquivMap (fun (p : Sigma (a1 : A1), B1 a1) => ((alpha p.fst, beta p.fst p.snd) : Sigma (a2 : A2), B2 a2)) :=
+  let ha := isEquivU1ToHAEquivU1 alpha hAlpha
+  let g := ha.fst
+  let eta := ha.snd.fst
+  let eps := ha.snd.snd.fst
+  let coh := ha.snd.snd.snd
+  ((fun (q : Sigma (a2 : A2), B2 a2) =>
+      let a1 := g q.fst
+      let b2' : B2 (alpha a1) := Eq.ndrec A2 q.fst B2 q.snd (alpha a1) (Eq.symm (eps q.fst))
+      ((a1, (hBeta a1).fst b2') : Sigma (a1 : A1), B1 a1)),
+    (fun (p : Sigma (a1 : A1), B1 a1) =>
+      let hEpsEq : Eq.symm (eps (alpha p.fst)) = Eq.symm (sd4Ap alpha (eta p.fst)) :=
+        sd4Ap
+          (fun (s : alpha (g (alpha p.fst)) = alpha p.fst) => Eq.symm s)
+          (Eq.symm (coh p.fst))
+      Eq.trans
+        (sd4Ap
+          (fun (r : alpha p.fst = alpha (g (alpha p.fst))) =>
+            ((g (alpha p.fst),
+              (hBeta (g (alpha p.fst))).fst
+                (Eq.ndrec A2 (alpha p.fst) B2 (beta p.fst p.snd) (alpha (g (alpha p.fst))) r)) :
+              Sigma (a1 : A1), B1 a1))
+          hEpsEq)
+        (Eq.rec A1 (g (alpha p.fst))
+          (fun (z : A1) (qz : g (alpha p.fst) = z) =>
+            forall (bz : B1 z),
+              ((g (alpha p.fst),
+                (hBeta (g (alpha p.fst))).fst
+                  (Eq.ndrec A2 (alpha z) B2 (beta z bz) (alpha (g (alpha p.fst)))
+                    (Eq.symm (sd4Ap alpha qz)))) : Sigma (a1 : A1), B1 a1) =
+              (z, bz))
+          (fun (b0 : B1 (g (alpha p.fst))) =>
+            sd4Ap
+              (fun (w : B1 (g (alpha p.fst))) =>
+                ((g (alpha p.fst), w) : Sigma (a1 : A1), B1 a1))
+              ((hBeta (g (alpha p.fst))).snd.fst b0))
+          p.fst (eta p.fst) p.snd),
+     fun (q : Sigma (a2 : A2), B2 a2) =>
+      Eq.rec A2 (alpha (g q.fst))
+        (fun (z2 : A2) (qz2 : alpha (g q.fst) = z2) =>
+          forall (bz2 : B2 z2),
+            ((alpha (g q.fst),
+              beta (g q.fst)
+                ((hBeta (g q.fst)).fst
+                  (Eq.ndrec A2 z2 B2 bz2 (alpha (g q.fst)) (Eq.symm qz2)))) :
+              Sigma (a2 : A2), B2 a2) =
+            (z2, bz2))
+        (fun (b20 : B2 (alpha (g q.fst))) =>
+          sd4Ap
+            (fun (w : B2 (alpha (g q.fst))) => ((alpha (g q.fst), w) : Sigma (a2 : A2), B2 a2))
+            ((hBeta (g q.fst)).snd.snd b20))
+        q.fst (eps q.fst) q.snd))
+
+def biInvMapU1_isEquiv {A B : Type 1} (f : A -> B)
+    (lInv : B -> A) (hL : forall (a : A), lInv (f a) = a)
+    (rInv : B -> A) (hR : forall (b : B), f (rInv b) = b) :
+    IsEquivMapU1 f :=
+  (rInv,
+    (fun (a : A) =>
+      calc
+        rInv (f a) = lInv (f (rInv (f a))) := Eq.symm (hL (rInv (f a)))
+        _ = lInv (f a) := sd4Ap lInv (hR (f a))
+        _ = a := hL a,
+     hR))
+
+def fiberwiseU1_equiv_of_total_contr
+    {A : Type 1} (a0 : A) (E : A -> Type 1) (e0 : E a0)
+    (phi : forall (y : A), (a0 = y) -> E y)
+    (hPhiRefl : phi a0 rfl = e0)
+    (hContr : IsContrU1 (Sigma (y : A), E y)) :
+    forall (y : A), IsEquivMapU1 (phi y) :=
+  fun (y : A) =>
+    let pathToCenter : forall (t : Sigma (z : A), E z), ((a0, e0) : Sigma (z : A), E z) = t :=
+      fun (t : Sigma (z : A), E z) =>
+        Eq.trans (Eq.symm (hContr.snd (a0, e0))) (hContr.snd t)
+    let lInv : forall (z : A), E z -> (a0 = z) :=
+      fun (z : A) (ez : E z) =>
+        Eq.trans
+          (Eq.symm (sd4Ap (fun (t : Sigma (w : A), E w) => t.fst) (pathToCenter (a0, e0))))
+          (sd4Ap (fun (t : Sigma (w : A), E w) => t.fst) (pathToCenter (z, ez)))
+    let hLRefl : lInv a0 (phi a0 rfl) = rfl :=
+      calc
+        lInv a0 (phi a0 rfl) = lInv a0 e0 := sd4Ap (lInv a0) hPhiRefl
+        _ = rfl :=
+          sd4_symm_trans_self
+            (sd4Ap (fun (t : Sigma (w : A), E w) => t.fst) (pathToCenter (a0, e0)))
+    let hLeft : forall (z : A) (p : a0 = z), lInv z (phi z p) = p :=
+      fun (z : A) (p : a0 = z) =>
+        Eq.rec A a0
+          (fun (w : A) (pw : a0 = w) => lInv w (phi w pw) = pw)
+          hLRefl z p
+    let rPath : forall (ey : E y), ((a0, phi a0 rfl) : Sigma (w : A), E w) = (y, ey) :=
+      fun (ey : E y) =>
+        Eq.trans
+          (sd4Ap (fun (w : E a0) => ((a0, w) : Sigma (z : A), E z)) hPhiRefl)
+          (pathToCenter (y, ey))
+    let rPair : forall (ey : E y), Sigma (py : a0 = y), phi y py = ey :=
+      fun (ey : E y) =>
+        Eq.rec (Sigma (w : A), E w) (a0, phi a0 rfl)
+          (fun (t : Sigma (w : A), E w) (_ : ((a0, phi a0 rfl) : Sigma (w : A), E w) = t) =>
+            Sigma (pw : a0 = t.fst), phi t.fst pw = t.snd)
+          (rfl, rfl)
+          (y, ey)
+          (rPath ey)
+    biInvMapU1_isEquiv (phi y)
+      (lInv y) (hLeft y)
+      (fun (ey : E y) => (rPair ey).fst)
+      (fun (ey : E y) => (rPair ey).snd)
+
+def fiberwise_equiv_of_total_contr
+    {A : Type} (a0 : A) (E : A -> Type) (e0 : E a0)
+    (phi : forall (y : A), (a0 = y) -> E y)
+    (hPhiRefl : phi a0 rfl = e0)
+    (hContr : IsContr (Sigma (y : A), E y)) :
+    forall (y : A), IsEquivMap (phi y) :=
+  fun (y : A) =>
+    let eqvU1 :=
+      fiberwiseU1_equiv_of_total_contr a0 E e0 phi hPhiRefl (hContr.fst, hContr.snd) y
+    (eqvU1.fst, eqvU1.snd)
+
+def totalU1_contr_of_fiberwise_equiv
+    {A : Type 1} (a0 : A) (E : A -> Type 1)
+    (phi : forall (y : A), (a0 = y) -> E y)
+    (hEqv : forall (y : A), IsEquivMapU1 (phi y)) :
+    IsContrU1 (Sigma (y : A), E y) :=
+  isContrU1_of_equivU1
+    (fun (bp : Sigma (y : A), a0 = y) => ((bp.fst, phi bp.fst bp.snd) : Sigma (y : A), E y))
+    ((fun (te : Sigma (y : A), E y) => ((te.fst, (hEqv te.fst).fst te.snd) : Sigma (y : A), a0 = y)),
+      (fun (bp : Sigma (y : A), a0 = y) =>
+        sd4Ap (fun (q : a0 = bp.fst) => ((bp.fst, q) : Sigma (y : A), a0 = y))
+          ((hEqv bp.fst).snd.fst bp.snd),
+       fun (te : Sigma (y : A), E y) =>
+        sd4Ap (fun (ez : E te.fst) => ((te.fst, ez) : Sigma (y : A), E y))
+          ((hEqv te.fst).snd.snd te.snd)))
+    (basedPathU1_isContr A a0)
+
+-- ============================================================================
+-- 2. Native Synthetic `(∞, 1)`-Categories (`∀ k : Nat`), Untruncated Half-Adjoint
+--    `(∞, 1)`-Equivalences, & `isNativeEquiv1_isProp` (`0` `IsSetGrpd`, `NC-42b` i & ii)
+-- ============================================================================
+
+def IsNativeCellIso (D : StrictCat 0) (u v : Obj D) (alpha : Obj (Hom D u v)) : Type :=
+  Sigma (beta : Obj (Hom D v u)),
+    Prod (compCat D beta alpha = idCat D u) (compCat D alpha beta = idCat D v)
+
+def IsNativeCellIsoU1 (D : StrictCat 1) (u v : Obj D) (alpha : Obj (Hom D u v)) : Type 1 :=
+  Sigma (beta : Obj (Hom D v u)),
+    ProdU1 (compCat D beta alpha = idCat D u) (compCat D alpha beta = idCat D v)
+
+def IsInvertibleUpTo (k : Nat) : StrictCat 0 -> Type :=
+  Nat.rec
+    (fun (_ : Nat) => StrictCat 0 -> Type)
+    (fun (D : StrictCat 0) =>
+      forall (u v : Obj D) (alpha : Obj (Hom D u v)), IsNativeCellIso D u v alpha)
+    (fun (_ : Nat) (ih : StrictCat 0 -> Type) (D : StrictCat 0) =>
+      Prod
+        (forall (u v : Obj D) (alpha : Obj (Hom D u v)), IsNativeCellIso D u v alpha)
+        (forall (u v : Obj D), ih (Hom D u v)))
+    k
+
+def IsInvertibleUpToU1 (k : Nat) : StrictCat 1 -> Type 1 :=
+  Nat.rec
+    (fun (_ : Nat) => StrictCat 1 -> Type 1)
+    (fun (D : StrictCat 1) =>
+      forall (u v : Obj D) (alpha : Obj (Hom D u v)), IsNativeCellIsoU1 D u v alpha)
+    (fun (_ : Nat) (ih : StrictCat 1 -> Type 1) (D : StrictCat 1) =>
+      ProdU1
+        (forall (u v : Obj D) (alpha : Obj (Hom D u v)), IsNativeCellIsoU1 D u v alpha)
+        (forall (u v : Obj D), ih (Hom D u v)))
+    k
+
+def IsNativeOmegaGroupoid (D : StrictCat 0) : Type :=
+  forall (k : Nat), IsInvertibleUpTo k D
+
+def IsNativeOmegaGroupoidU1 (D : StrictCat 1) : Type 1 :=
+  forall (k : Nat), IsInvertibleUpToU1 k D
+
+/-- **Native Synthetic `(∞, 1)`-Category (`IsNativeInfty1Cat C`)**:
+    `C : StrictCat 0` has invertible `k`-cells for **all `k ≥ 2` (`∀ k : Nat`)**, while allowing
+    arbitrary **untruncated HoTT `∞`-groupoids** as `Obj C` and `Obj (Hom C x y)`! -/
+def IsNativeInfty1Cat (C : StrictCat 0) : Type :=
+  forall (x y : Obj C), IsNativeOmegaGroupoid (Hom C x y)
+
+def IsNativeInfty1CatU1 (C : StrictCat 1) : Type 1 :=
+  forall (x y : Obj C), IsNativeOmegaGroupoidU1 (Hom C x y)
+
+def pathCat_cellIso (G : Type) (u v : G) (p : u = v) : IsNativeCellIso (Path G) u v p :=
+  (Eq.symm p, (sd4_trans_symm_self p, sd4_symm_trans_self p))
+
+def pathCat_cellIsoU1 (G : Type 1) (u v : G) (p : u = v) : IsNativeCellIsoU1 (Path G) u v p :=
+  (Eq.symm p, (sd4_trans_symm_self p, sd4_symm_trans_self p))
+
+def pathCat_isNativeOmegaGroupoid_at (k : Nat) :
+    forall (G : Type), IsInvertibleUpTo k (Path G) :=
+  Nat.rec
+    (fun (m : Nat) => forall (G : Type), IsInvertibleUpTo m (Path G))
+    (fun (G : Type) (u v : G) (p : u = v) => pathCat_cellIso G u v p)
+    (fun (_ : Nat) (ih : forall (G : Type), _) (G : Type) =>
+      (fun (u v : G) (p : u = v) => pathCat_cellIso G u v p,
+       fun (u v : G) => ih (u = v)))
+    k
+
+def pathCatU1_isNativeOmegaGroupoid_at (k : Nat) :
+    forall (G : Type 1), IsInvertibleUpToU1 k (Path G) :=
+  Nat.rec
+    (fun (m : Nat) => forall (G : Type 1), IsInvertibleUpToU1 m (Path G))
+    (fun (G : Type 1) (u v : G) (p : u = v) => pathCat_cellIsoU1 G u v p)
+    (fun (_ : Nat) (ih : forall (G : Type 1), _) (G : Type 1) =>
+      (fun (u v : G) (p : u = v) => pathCat_cellIsoU1 G u v p,
+       fun (u v : G) => ih (u = v)))
+    k
+
+def pathCat_isNativeInfty1Cat (X : Type) : IsNativeInfty1Cat (Path X) :=
+  fun (x y : X) (k : Nat) => pathCat_isNativeOmegaGroupoid_at k (x = y)
+
+def pathCircle_isNativeInfty1Cat : IsNativeInfty1Cat (Path Circle) :=
+  pathCat_isNativeInfty1Cat Circle
+
+def terminalCat_isNativeOmegaGroupoid_at (k : Nat) : IsInvertibleUpTo k TerminalCat :=
+  Nat.rec
+    (fun (m : Nat) => IsInvertibleUpTo m TerminalCat)
+    (fun (_ _ : Unit) (_ : Unit) => (tt, (rfl, rfl)))
+    (fun (_ : Nat) (ih : _) =>
+      (fun (_ _ : Unit) (_ : Unit) => (tt, (rfl, rfl)),
+       fun (_ _ : Unit) => ih))
+    k
+
+def terminalCat_isNativeInfty1Cat : IsNativeInfty1Cat TerminalCat :=
+  fun (_ _ : Unit) (k : Nat) => terminalCat_isNativeOmegaGroupoid_at k
+
+def DirectedJoinArrowCat : StrictCat 0 :=
+  JoinSpectra.JoinCat TerminalCat TerminalCat
+
+def walkingArrow_isNativeInfty1Cat : IsNativeInfty1Cat DirectedJoinArrowCat := by
+  intro x y
+  cases x with
+  | inl _ =>
+    cases y with
+    | inl _ => exact (fun (k : Nat) => terminalCat_isNativeOmegaGroupoid_at k)
+    | inr _ => exact (fun (k : Nat) => terminalCat_isNativeOmegaGroupoid_at k)
+  | inr _ =>
+    cases y with
+    | inl _ => exact (fun (k : Nat) => pathCat_isNativeOmegaGroupoid_at k Empty)
+    | inr _ => exact (fun (k : Nat) => terminalCat_isNativeOmegaGroupoid_at k)
+
+def grpdCat0_isNativeInfty1Cat : IsNativeInfty1CatU1 (GrpdCat 0) :=
+  fun (A B : Type) (k : Nat) => pathCatU1_isNativeOmegaGroupoid_at k (A -> B)
+
+def arrowSegTransf :
+    Obj (Hom (Hom (CatCart 0) TerminalCat WalkingArrow) gf2Const0Fun gf2Const1Fun) :=
+  constTransfStrict TerminalCat WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg
+
+theorem catCart0_not_nativeInfty1CatU1
+    (h : IsNativeInfty1CatU1 (CatCart 0)) : Empty :=
+  let iso2 := h TerminalCat WalkingArrow 0 gf2Const0Fun gf2Const1Fun arrowSegTransf
+  WalkingArrow.hom10_empty (iso2.fst.atObj tt)
+
+/-- Half-adjoint `(∞, 1)`-equivalence in any `C : StrictCat 0` (`rfl`-associative/unital 1-composition!). -/
+def IsNativeEquiv1 (C : StrictCat 0) (x y : Obj C) (f : Obj (Hom C x y)) : Type :=
+  Sigma (g : Obj (Hom C y x)),
+    Sigma (eta : compCat C g f = idCat C x),
+      Sigma (eps : compCat C f g = idCat C y),
+        sd4Ap (fun (h : Obj (Hom C x x)) => compCat C f h) eta =
+          sd4Ap (fun (k : Obj (Hom C y y)) => compCat C k f) eps
+
+def NativeEquiv1 (C : StrictCat 0) (x y : Obj C) : Type :=
+  Sigma (f : Obj (Hom C x y)), IsNativeEquiv1 C x y f
+
+def IsNativeEquiv1U1 (C : StrictCat 1) (x y : Obj C) (f : Obj (Hom C x y)) : Type 1 :=
+  Sigma (g : Obj (Hom C y x)),
+    Sigma (eta : compCat C g f = idCat C x),
+      Sigma (eps : compCat C f g = idCat C y),
+        sd4Ap (fun (h : Obj (Hom C x x)) => compCat C f h) eta =
+          sd4Ap (fun (k : Obj (Hom C y y)) => compCat C k f) eps
+
+def NativeEquiv1U1 (C : StrictCat 1) (x y : Obj C) : Type 1 :=
+  Sigma (f : Obj (Hom C x y)), IsNativeEquiv1U1 C x y f
+
+def idNativeEquiv1 (C : StrictCat 0) (x : Obj C) : NativeEquiv1 C x x :=
+  (idCat C x, (idCat C x, (rfl, (rfl, rfl))))
+
+def idNativeEquiv1U1 (C : StrictCat 1) (x : Obj C) : NativeEquiv1U1 C x x :=
+  (idCat C x, (idCat C x, (rfl, (rfl, rfl))))
+
+def IsNativeBiInv1 (C : StrictCat 0) (x y : Obj C) (f : Obj (Hom C x y)) : Type :=
+  Prod
+    (Sigma (gL : Obj (Hom C y x)), compCat C gL f = idCat C x)
+    (Sigma (gR : Obj (Hom C y x)), compCat C f gR = idCat C y)
+
+def IsNativeBiInv1U1 (C : StrictCat 1) (x y : Obj C) (f : Obj (Hom C x y)) : Type 1 :=
+  ProdU1
+    (Sigma (gL : Obj (Hom C y x)), compCat C gL f = idCat C x)
+    (Sigma (gR : Obj (Hom C y x)), compCat C f gR = idCat C y)
+
+def postcompStrictU1_isEquiv
+    (C : StrictCat 1) (x y z : Obj C)
+    (f : Obj (Hom C x y)) (g : Obj (Hom C y x))
+    (eta : compCat C g f = idCat C x)
+    (eps : compCat C f g = idCat C y) :
+    IsEquivMapU1 (fun (h : Obj (Hom C z x)) => compCat C f h) :=
+  (fun (k : Obj (Hom C z y)) => compCat C g k,
+    (fun (h : Obj (Hom C z x)) =>
+      sd4Ap (fun (q : Obj (Hom C x x)) => compCat C q h) eta,
+     fun (k : Obj (Hom C z y)) =>
+      sd4Ap (fun (q : Obj (Hom C y y)) => compCat C q k) eps))
+
+def precompStrictU1_isEquiv
+    (C : StrictCat 1) (x y z : Obj C)
+    (f : Obj (Hom C x y)) (g : Obj (Hom C y x))
+    (eta : compCat C g f = idCat C x)
+    (eps : compCat C f g = idCat C y) :
+    IsEquivMapU1 (fun (k : Obj (Hom C y z)) => compCat C k f) :=
+  (fun (h : Obj (Hom C x z)) => compCat C h g,
+    (fun (k : Obj (Hom C y z)) =>
+      sd4Ap (fun (q : Obj (Hom C y y)) => compCat C k q) eps,
+     fun (h : Obj (Hom C x z)) =>
+      sd4Ap (fun (q : Obj (Hom C x x)) => compCat C h q) eta))
+
+def biInvToNativeEquiv1U1
+    (C : StrictCat 1) (x y : Obj C) (f : Obj (Hom C x y))
+    (b : IsNativeBiInv1U1 C x y f) :
+    IsNativeEquiv1U1 C x y f :=
+  let gL := b.fst.fst
+  let hL := b.fst.snd
+  let gR := b.snd.fst
+  let eps := b.snd.snd
+  let hEqInv : gL = gR :=
+    calc
+      gL = compCat C gL (compCat C f gR) :=
+        sd4Ap (fun (q : Obj (Hom C y y)) => compCat C gL q) (Eq.symm eps)
+      _ = gR :=
+        sd4Ap (fun (q : Obj (Hom C x x)) => compCat C q gR) hL
+  let eta0 : compCat C gR f = idCat C x :=
+    calc
+      compCat C gR f = compCat C gL f :=
+        sd4Ap (fun (k : Obj (Hom C y x)) => compCat C k f) (Eq.symm hEqInv)
+      _ = idCat C x := hL
+  let hPostX := postcompStrictU1_isEquiv C x y x f gR eta0 eps
+  let hApPostX :=
+    equivApU1_isEquiv (fun (h : Obj (Hom C x x)) => compCat C f h) hPostX (compCat C gR f) (idCat C x)
+  let fibContr :=
+    equivFiberU1_isContr
+      (fun (p : compCat C gR f = idCat C x) =>
+        sd4Ap (fun (h : Obj (Hom C x x)) => compCat C f h) p)
+      hApPostX
+      (sd4Ap (fun (k : Obj (Hom C y y)) => compCat C k f) eps)
+  (gR, (fibContr.fst.fst, (eps, fibContr.fst.snd)))
+
+def biInvToNativeEquiv1
+    (C : StrictCat 0) (x y : Obj C) (f : Obj (Hom C x y))
+    (b : IsNativeBiInv1 C x y f) :
+    IsNativeEquiv1 C x y f :=
+  let eU1 := biInvToNativeEquiv1U1 C x y f b
+  (eU1.fst, (eU1.snd.fst, (eU1.snd.snd.fst, eU1.snd.snd.snd)))
+
+/-- **`isNativeEquiv1U1_isProp` & `isNativeEquiv1_isProp` (`0` Axioms, `0` `IsSetGrpd` Assumptions!)**: -/
+theorem isNativeEquiv1U1_isProp
+    (C : StrictCat 1) (x y : Obj C) (f : Obj (Hom C x y)) :
+    IsPropU1 (IsNativeEquiv1U1 C x y f) :=
+  fun (e1 e2 : IsNativeEquiv1U1 C x y f) =>
+    let g0 := e1.fst
+    let eta0 := e1.snd.fst
+    let eps0 := e1.snd.snd.fst
+    let hPostY := postcompStrictU1_isEquiv C x y y f g0 eta0 eps0
+    let hPostX := postcompStrictU1_isEquiv C x y x f g0 eta0 eps0
+    let rFibContr :=
+      equivFiberU1_isContr (fun (g : Obj (Hom C y x)) => compCat C f g) hPostY (idCat C y)
+    let PackedTy : Type 1 :=
+      Sigma (r : Sigma (g : Obj (Hom C y x)), compCat C f g = idCat C y),
+        Sigma (eta : compCat C r.fst f = idCat C x),
+          sd4Ap (fun (h : Obj (Hom C x x)) => compCat C f h) eta =
+            sd4Ap (fun (k : Obj (Hom C y y)) => compCat C k f) r.snd
+    let lFibAtCenterContr :
+        IsContrU1
+          (Sigma (eta : compCat C rFibContr.fst.fst f = idCat C x),
+            sd4Ap (fun (h : Obj (Hom C x x)) => compCat C f h) eta =
+              sd4Ap (fun (k : Obj (Hom C y y)) => compCat C k f) rFibContr.fst.snd) :=
+      equivFiberU1_isContr
+        (fun (p : compCat C rFibContr.fst.fst f = idCat C x) =>
+          sd4Ap (fun (h : Obj (Hom C x x)) => compCat C f h) p)
+        (equivApU1_isEquiv
+          (fun (h : Obj (Hom C x x)) => compCat C f h)
+          hPostX
+          (compCat C rFibContr.fst.fst f)
+          (idCat C x))
+        (sd4Ap (fun (k : Obj (Hom C y y)) => compCat C k f) rFibContr.fst.snd)
+    let packedContr : IsContrU1 PackedTy :=
+      sigmaU1_contr_of_center_fiber_contr rFibContr.fst rFibContr.snd lFibAtCenterContr
+    let pack : IsNativeEquiv1U1 C x y f -> PackedTy :=
+      fun (e : IsNativeEquiv1U1 C x y f) =>
+        ((e.fst, e.snd.snd.fst), (e.snd.fst, e.snd.snd.snd))
+    let unpack : PackedTy -> IsNativeEquiv1U1 C x y f :=
+      fun (pk : PackedTy) =>
+        (pk.fst.fst, (pk.snd.fst, (pk.fst.snd, pk.snd.snd)))
+    sd4Ap unpack (isContrU1_to_isPropU1 packedContr (pack e1) (pack e2))
+
+theorem isNativeEquiv1_isProp
+    (C : StrictCat 0) (x y : Obj C) (f : Obj (Hom C x y)) :
+    IsProp (IsNativeEquiv1 C x y f) :=
+  fun (e1 e2 : IsNativeEquiv1 C x y f) =>
+    isNativeEquiv1U1_isProp C x y f e1 e2
+
+theorem isNativeBiInv1_isProp
+    (C : StrictCat 0) (x y : Obj C) (f : Obj (Hom C x y)) :
+    IsProp (IsNativeBiInv1 C x y f) :=
+  fun (b1 b2 : IsNativeBiInv1 C x y f) =>
+    let e := biInvToNativeEquiv1 C x y f b1
+    let g0 := e.fst
+    let eta0 := e.snd.fst
+    let eps0 := e.snd.snd.fst
+    let lContr :=
+      equivFiberU1_isContr
+        (fun (gL : Obj (Hom C y x)) => compCat C gL f)
+        (precompStrictU1_isEquiv C x y x f g0 eta0 eps0)
+        (idCat C x)
+    let rContr :=
+      equivFiberU1_isContr
+        (fun (gR : Obj (Hom C y x)) => compCat C f gR)
+        (postcompStrictU1_isEquiv C x y y f g0 eta0 eps0)
+        (idCat C y)
+    isContrU1_to_isPropU1 (prodU1_isContr lContr rContr) b1 b2
+
+-- `NC-42b` (ii) Non-`hSet` Witnesses on `Path Circle` and `GrpdCat 0` Hom-`∞`-Groupoids:
+
+theorem pathCircle_obj_not_isSet : IsSetGrpd (Obj (Path Circle)) -> Empty :=
+  Circle.not_isSet
+
+theorem pathCircle_hom_not_isProp :
+    IsProp (Obj (Hom (Path Circle) Circle.base Circle.base)) -> Empty :=
+  fun (hProp : IsProp (Circle.base = Circle.base)) =>
+    Circle.loop_ne_refl (hProp Circle.loop rfl)
+
+theorem grpdCat0_hom_unit_circle_not_isSet :
+    IsSetGrpd (Obj (Hom (GrpdCat 0) Unit Circle)) -> Empty :=
+  fun (hSet : IsSetGrpd (Unit -> Circle)) =>
+    let constMap : Circle -> (Unit -> Circle) := fun (x : Circle) (_ : Unit) => x
+    let evalTt : (Unit -> Circle) -> Circle := fun (k : Unit -> Circle) => k tt
+    let loopHom : constMap Circle.base = constMap Circle.base := sd4Ap constMap Circle.loop
+    let hTriv : loopHom = rfl := hSet (constMap Circle.base) (constMap Circle.base) loopHom rfl
+    let hLoopEq : Circle.loop = rfl :=
+      calc
+        Circle.loop
+          = sd4Ap (fun (x : Circle) => evalTt (constMap x)) Circle.loop :=
+            Eq.rec Circle Circle.base
+              (fun (z : Circle) (pz : Circle.base = z) =>
+                pz = sd4Ap (fun (x : Circle) => x) pz)
+              rfl Circle.base Circle.loop
+        _ = sd4Ap evalTt loopHom := Eq.symm (sd4_ap_comp evalTt constMap Circle.loop)
+        _ = rfl := sd4Ap (sd4Ap evalTt) hTriv
+    Circle.loop_ne_refl hLoopEq
+
+theorem grpdCat0_hom_circle_circle_not_isSet :
+    IsSetGrpd (Obj (Hom (GrpdCat 0) Circle Circle)) -> Empty :=
+  fun (hSet : IsSetGrpd (Circle -> Circle)) =>
+    let constCircle : Circle -> (Circle -> Circle) := fun (x : Circle) (_ : Circle) => x
+    let evalBase : (Circle -> Circle) -> Circle := fun (k : Circle -> Circle) => k Circle.base
+    let loopHom : constCircle Circle.base = constCircle Circle.base :=
+      sd4Ap constCircle Circle.loop
+    let hTriv : loopHom = rfl :=
+      hSet (constCircle Circle.base) (constCircle Circle.base) loopHom rfl
+    let hLoopEq : Circle.loop = rfl :=
+      calc
+        Circle.loop
+          = sd4Ap (fun (x : Circle) => evalBase (constCircle x)) Circle.loop :=
+            Eq.rec Circle Circle.base
+              (fun (z : Circle) (pz : Circle.base = z) =>
+                pz = sd4Ap (fun (x : Circle) => x) pz)
+              rfl Circle.base Circle.loop
+        _ = sd4Ap evalBase loopHom := Eq.symm (sd4_ap_comp evalBase constCircle Circle.loop)
+        _ = rfl := sd4Ap (sd4Ap evalBase) hTriv
+    Circle.loop_ne_refl hLoopEq
+
+-- ============================================================================
+-- 3. Native Rezk Univalence of `Path X`, `TerminalCat`, `WalkingArrow`, & `GrpdCat 0` (`0` Axioms)
+-- ============================================================================
+
+def idToNativeEquiv1 (C : StrictCat 0) (x y : Obj C) (p : x = y) : NativeEquiv1 C x y :=
+  Eq.ndrec (Obj C) x (fun (z : Obj C) => NativeEquiv1 C x z) (idNativeEquiv1 C x) y p
+
+def idToNativeEquiv1U1 (C : StrictCat 1) (x y : Obj C) (p : x = y) : NativeEquiv1U1 C x y :=
+  Eq.ndrec (Obj C) x (fun (z : Obj C) => NativeEquiv1U1 C x z) (idNativeEquiv1U1 C x) y p
+
+def IsUnivalentNativeInfty1Cat (C : StrictCat 0) : Type :=
+  forall (x y : Obj C), IsEquivMap (idToNativeEquiv1 C x y)
+
+def IsUnivalentNativeInfty1CatU1 (C : StrictCat 1) : Type 1 :=
+  forall (x y : Obj C), IsEquivMapU1 (idToNativeEquiv1U1 C x y)
+
+theorem idToNativeEquiv1_path_fst (X : Type) (x y : X) (p : x = y) :
+    (idToNativeEquiv1 (Path X) x y p).fst = p :=
+  Eq.rec X x
+    (fun (z : X) (pz : x = z) => (idToNativeEquiv1 (Path X) x z pz).fst = pz)
+    rfl y p
+
+def pathCat_isUnivalentNativeInfty1Cat (X : Type) : IsUnivalentNativeInfty1Cat (Path X) :=
+  fun (x y : X) =>
+    (fun (e : NativeEquiv1 (Path X) x y) => e.fst,
+      (fun (p : x = y) => idToNativeEquiv1_path_fst X x y p,
+       fun (e : NativeEquiv1 (Path X) x y) =>
+        seg_sigma_prop_ext
+          (x = y)
+          (IsNativeEquiv1 (Path X) x y)
+          (isNativeEquiv1_isProp (Path X) x y)
+          (idToNativeEquiv1 (Path X) x y e.fst)
+          e
+          (idToNativeEquiv1_path_fst X x y e.fst)))
+
+def pathCircle_isUnivalentNativeInfty1Cat : IsUnivalentNativeInfty1Cat (Path Circle) :=
+  pathCat_isUnivalentNativeInfty1Cat Circle
+
+def terminalCat_isUnivalentNativeInfty1Cat : IsUnivalentNativeInfty1Cat TerminalCat :=
+  fun (x y : Unit) =>
+    (fun (_ : NativeEquiv1 TerminalCat x y) => rfl,
+      (fun (p : x = y) =>
+        Eq.rec Unit x (fun (z : Unit) (pz : x = z) => (rfl : x = z) = pz) rfl y p,
+       fun (e : NativeEquiv1 TerminalCat x y) =>
+        seg_sigma_prop_ext
+          Unit
+          (IsNativeEquiv1 TerminalCat x y)
+          (isNativeEquiv1_isProp TerminalCat x y)
+          (idToNativeEquiv1 TerminalCat x y rfl)
+          e
+          rfl))
+
+def walkingArrow_isUnivalentNativeInfty1Cat : IsUnivalentNativeInfty1Cat DirectedJoinArrowCat := by
+  intro x y
+  cases x with
+  | inl u1 =>
+    cases y with
+    | inl u2 =>
+      exact
+        ((fun (_ : NativeEquiv1 DirectedJoinArrowCat (inl u1) (inl u2)) => rfl),
+          (fun (p : (inl u1 : Sum Unit Unit) = inl u2) =>
+            sum_isSet unit_isSet unit_isSet (inl u1) (inl u2) rfl p,
+           fun (e : NativeEquiv1 DirectedJoinArrowCat (inl u1) (inl u2)) =>
+            seg_sigma_prop_ext
+              Unit
+              (IsNativeEquiv1 DirectedJoinArrowCat (inl u1) (inl u2))
+              (isNativeEquiv1_isProp DirectedJoinArrowCat (inl u1) (inl u2))
+              (idToNativeEquiv1 DirectedJoinArrowCat (inl u1) (inl u2) rfl)
+              e
+              rfl))
+    | inr u2 =>
+      exact
+        ((fun (e : NativeEquiv1 DirectedJoinArrowCat (inl u1) (inr u2)) => gf4Absurd e.snd.fst),
+          (fun (p : (inl u1 : Sum Unit Unit) = inr u2) => gf4Absurd (inl_ne_inr u1 u2 p),
+           fun (e : NativeEquiv1 DirectedJoinArrowCat (inl u1) (inr u2)) => gf4Absurd e.snd.fst))
+  | inr u1 =>
+    cases y with
+    | inl u2 =>
+      exact
+        ((fun (e : NativeEquiv1 DirectedJoinArrowCat (inr u1) (inl u2)) => gf4Absurd e.fst),
+          (fun (p : (inr u1 : Sum Unit Unit) = inl u2) => gf4Absurd (inr_ne_inl u1 u2 p),
+           fun (e : NativeEquiv1 DirectedJoinArrowCat (inr u1) (inl u2)) => gf4Absurd e.fst))
+    | inr u2 =>
+      exact
+        ((fun (_ : NativeEquiv1 DirectedJoinArrowCat (inr u1) (inr u2)) => rfl),
+          (fun (p : (inr u1 : Sum Unit Unit) = inr u2) =>
+            sum_isSet unit_isSet unit_isSet (inr u1) (inr u2) rfl p,
+           fun (e : NativeEquiv1 DirectedJoinArrowCat (inr u1) (inr u2)) =>
+            seg_sigma_prop_ext
+              Unit
+              (IsNativeEquiv1 DirectedJoinArrowCat (inr u1) (inr u2))
+              (isNativeEquiv1_isProp DirectedJoinArrowCat (inr u1) (inr u2))
+              (idToNativeEquiv1 DirectedJoinArrowCat (inr u1) (inr u2) rfl)
+              e
+              rfl))
+
+def nativeEquiv1U1ToTypeEquiv (A B : Type) (e : NativeEquiv1U1 (GrpdCat 0) A B) : A ≃ B :=
+  (e.fst,
+    (e.snd.fst,
+      (fun (a : A) => sd4Ap (fun (h : A -> A) => h a) e.snd.snd.fst,
+       fun (b : B) => sd4Ap (fun (k : B -> B) => k b) e.snd.snd.snd.fst)))
+
+def uaNativeEquiv1U1 (A B : Type) (e : NativeEquiv1U1 (GrpdCat 0) A B) : A = B :=
+  ua (nativeEquiv1U1ToTypeEquiv A B e)
+
+theorem idToNativeEquiv1U1_grpd0_fst (A B : Type) (p : A = B) :
+    (idToNativeEquiv1U1 (GrpdCat 0) A B p).fst = (fun (a : A) => coe p a) :=
+  Eq.rec Type A
+    (fun (Z : Type) (pZ : A = Z) =>
+      (idToNativeEquiv1U1 (GrpdCat 0) A Z pZ).fst = (fun (a : A) => coe pZ a))
+    rfl B p
+
+theorem idToNativeEquiv1U1_ua_rightInv (A B : Type) (e : NativeEquiv1U1 (GrpdCat 0) A B) :
+    idToNativeEquiv1U1 (GrpdCat 0) A B (uaNativeEquiv1U1 A B e) = e :=
+  let hFst : (idToNativeEquiv1U1 (GrpdCat 0) A B (uaNativeEquiv1U1 A B e)).fst = e.fst :=
+    idToNativeEquiv1U1_grpd0_fst A B (uaNativeEquiv1U1 A B e)
+  Eq.rec (A -> B) (idToNativeEquiv1U1 (GrpdCat 0) A B (uaNativeEquiv1U1 A B e)).fst
+    (fun (fn : A -> B) (_ : (idToNativeEquiv1U1 (GrpdCat 0) A B (uaNativeEquiv1U1 A B e)).fst = fn) =>
+      forall (pr : IsNativeEquiv1U1 (GrpdCat 0) A B fn),
+        idToNativeEquiv1U1 (GrpdCat 0) A B (uaNativeEquiv1U1 A B e) = (fn, pr))
+    (fun (pr : IsNativeEquiv1U1 (GrpdCat 0) A B
+        (idToNativeEquiv1U1 (GrpdCat 0) A B (uaNativeEquiv1U1 A B e)).fst) =>
+      sd4Ap
+        (fun (w : IsNativeEquiv1U1 (GrpdCat 0) A B
+            (idToNativeEquiv1U1 (GrpdCat 0) A B (uaNativeEquiv1U1 A B e)).fst) =>
+          (((idToNativeEquiv1U1 (GrpdCat 0) A B (uaNativeEquiv1U1 A B e)).fst, w) :
+            NativeEquiv1U1 (GrpdCat 0) A B))
+        (isNativeEquiv1U1_isProp (GrpdCat 0) A B
+          (idToNativeEquiv1U1 (GrpdCat 0) A B (uaNativeEquiv1U1 A B e)).fst
+          (idToNativeEquiv1U1 (GrpdCat 0) A B (uaNativeEquiv1U1 A B e)).snd
+          pr))
+    e.fst hFst e.snd
+
+def basedNativeEquivGrpd0_isContr (A : Type) :
+    IsContrU1 (Sigma (B : Type), NativeEquiv1U1 (GrpdCat 0) A B) :=
+  let bpContr := basedPathU1_isContr Type A
+  let ret : (Sigma (B : Type), A = B) -> (Sigma (B : Type), NativeEquiv1U1 (GrpdCat 0) A B) :=
+    fun (bp : Sigma (B : Type), A = B) => (bp.fst, idToNativeEquiv1U1 (GrpdCat 0) A bp.fst bp.snd)
+  let sec : (Sigma (B : Type), NativeEquiv1U1 (GrpdCat 0) A B) -> (Sigma (B : Type), A = B) :=
+    fun (te : Sigma (B : Type), NativeEquiv1U1 (GrpdCat 0) A B) =>
+      (te.fst, uaNativeEquiv1U1 A te.fst te.snd)
+  ((A, idNativeEquiv1U1 (GrpdCat 0) A),
+    fun (te : Sigma (B : Type), NativeEquiv1U1 (GrpdCat 0) A B) =>
+      calc
+        ((A, idNativeEquiv1U1 (GrpdCat 0) A) : Sigma (B : Type), NativeEquiv1U1 (GrpdCat 0) A B)
+          = ret (A, rfl) := rfl
+        _ = ret (sec te) := sd4Ap ret (bpContr.snd (sec te))
+        _ = te :=
+            sd4Ap
+              (fun (w : NativeEquiv1U1 (GrpdCat 0) A te.fst) =>
+                ((te.fst, w) : Sigma (B : Type), NativeEquiv1U1 (GrpdCat 0) A B))
+              (idToNativeEquiv1U1_ua_rightInv A te.fst te.snd))
+
+/-- **`GrpdCat 0` Is Native Rezk-Univalent (`grpdCat0_isUnivalentNativeInfty1Cat`, `0` Axioms)**! -/
+def grpdCat0_isUnivalentNativeInfty1Cat : IsUnivalentNativeInfty1CatU1 (GrpdCat 0) :=
+  fun (A B : Type) =>
+    fiberwiseU1_equiv_of_total_contr
+      A
+      (fun (Z : Type) => NativeEquiv1U1 (GrpdCat 0) A Z)
+      (idNativeEquiv1U1 (GrpdCat 0) A)
+      (idToNativeEquiv1U1 (GrpdCat 0) A)
+      rfl
+      (basedNativeEquivGrpd0_isContr A)
+      B
+
+-- ============================================================================
+-- 4. Transport-Free Native `(∞, 1)` Structure Identity Principle (`nativeInfty1SIP` &
+--    `nativeInfty1SIPU1`, Advancing Vol. 0 Ch. 15 `NATIVE-STRUCTURE-IDENTITY`) & Pointed Spaces
+-- ============================================================================
+
+def IsBiInvCat1 (E : Cat1) (p q : cObj E) (f : cHom E p q) : Type :=
+  Prod
+    (Sigma (gL : cHom E q p), cComp E p q p gL f = cId E p)
+    (Sigma (gR : cHom E q p), cComp E q p q f gR = cId E q)
+
+def Cat1Equiv (E : Cat1) (p q : cObj E) : Type :=
+  Sigma (f : cHom E p q), IsBiInvCat1 E p q f
+
+def idCat1Equiv (E : Cat1) (p : cObj E) : Cat1Equiv E p p :=
+  (cId E p,
+    ((cId E p, cIdLeft E p p (cId E p)),
+     (cId E p, cIdLeft E p p (cId E p))))
+
+def idToCat1Equiv (E : Cat1) (p q : cObj E) (h : p = q) : Cat1Equiv E p q :=
+  Eq.ndrec (cObj E) p (fun (z : cObj E) => Cat1Equiv E p z) (idCat1Equiv E p) q h
+
+theorem isBiInvCat1_isProp (E : Cat1) (p q : cObj E) (f : cHom E p q) :
+    IsProp (IsBiInvCat1 E p q f) :=
+  fun (b1 b2 : IsBiInvCat1 E p q f) =>
+    let gL := b1.fst.fst
+    let hL := b1.fst.snd
+    let gR := b1.snd.fst
+    let hR := b1.snd.snd
+    let hEqInv : gL = gR :=
+      calc
+        gL = cComp E q q p gL (cId E q) := Eq.symm (cIdRight E q p gL)
+        _ = cComp E q q p gL (cComp E q p q f gR) :=
+            sd4Ap (cComp E q q p gL) (Eq.symm hR)
+        _ = cComp E q p p (cComp E p q p gL f) gR :=
+            cAssoc E q p q p gL f gR
+        _ = cComp E q p p (cId E p) gR :=
+            sd4Ap (fun (u : cHom E p p) => cComp E q p p u gR) hL
+        _ = gR := cIdLeft E q p gR
+    let eta0 : cComp E p q p gR f = cId E p :=
+      calc
+        cComp E p q p gR f = cComp E p q p gL f :=
+          sd4Ap (fun (k : cHom E q p) => cComp E p q p k f) (Eq.symm hEqInv)
+        _ = cId E p := hL
+    let preEquiv : IsEquivMap (fun (g : cHom E q p) => cComp E p q p g f) :=
+      (fun (u : cHom E p p) => cComp E q p p u gR,
+        (fun (g : cHom E q p) =>
+          calc
+            cComp E q p p (cComp E p q p g f) gR
+              = cComp E q q p g (cComp E q p q f gR) := Eq.symm (cAssoc E q p q p g f gR)
+            _ = cComp E q q p g (cId E q) := sd4Ap (cComp E q q p g) hR
+            _ = g := cIdRight E q p g,
+         fun (u : cHom E p p) =>
+          calc
+            cComp E p q p (cComp E q p p u gR) f
+              = cComp E p p p u (cComp E p q p gR f) := Eq.symm (cAssoc E p q p p u gR f)
+            _ = cComp E p p p u (cId E p) := sd4Ap (cComp E p p p u) eta0
+            _ = u := cIdRight E p p u))
+    let postEquiv : IsEquivMap (fun (g : cHom E q p) => cComp E q p q f g) :=
+      (fun (w : cHom E q q) => cComp E q q p gR w,
+        (fun (g : cHom E q p) =>
+          calc
+            cComp E q q p gR (cComp E q p q f g)
+              = cComp E q p p (cComp E p q p gR f) g := cAssoc E q p q p gR f g
+            _ = cComp E q p p (cId E p) g :=
+                sd4Ap (fun (u : cHom E p p) => cComp E q p p u g) eta0
+            _ = g := cIdLeft E q p g,
+         fun (w : cHom E q q) =>
+          calc
+            cComp E q p q f (cComp E q q p gR w)
+              = cComp E q q q (cComp E q p q f gR) w := cAssoc E q q p q f gR w
+            _ = cComp E q q q (cId E q) w :=
+                sd4Ap (fun (u : cHom E q q) => cComp E q q q u w) hR
+            _ = w := cIdLeft E q q w))
+    isContr_to_isProp
+      (prod_isContr
+        (equivFiber_isContr (fun (g : cHom E q p) => cComp E p q p g f) preEquiv (cId E p))
+        (equivFiber_isContr (fun (g : cHom E q p) => cComp E q p q f g) postEquiv (cId E q)))
+      b1 b2
+
+def VertDispEquiv1 (K : StrictCat 0) (D : NativeDispCat K) (x : Obj K) (u v : @NativeDispCat.dObj K D x) : Type :=
+  Cat1Equiv (NativeDispFiberCat K D x) u v
+
+def idToVertDispEquiv1 (K : StrictCat 0) (D : NativeDispCat K) (x : Obj K)
+    (u v : @NativeDispCat.dObj K D x) (p : u = v) : VertDispEquiv1 K D x u v :=
+  idToCat1Equiv (NativeDispFiberCat K D x) u v p
+
+def IsUnivalentNativeDispCat (K : StrictCat 0) (D : NativeDispCat K) : Type :=
+  forall (x : Obj K) (u v : @NativeDispCat.dObj K D x), IsEquivMap (idToVertDispEquiv1 K D x u v)
+
+def TotalDispEquiv1 (K : StrictCat 0) (D : NativeDispCat K)
+    (p q : TotalNativeDispObj K D) : Type :=
+  Cat1Equiv (TotalNativeDispCat K D) p q
+
+def idToTotalDispEquiv1 (K : StrictCat 0) (D : NativeDispCat K)
+    (p q : TotalNativeDispObj K D) (h : p = q) : TotalDispEquiv1 K D p q :=
+  idToCat1Equiv (TotalNativeDispCat K D) p q h
+
+def projTotalBiInvBase (K : StrictCat 0) (D : NativeDispCat K)
+    (p q : TotalNativeDispObj K D)
+    (fTot : TotalNativeDispHom K D p q)
+    (hTot : IsBiInvCat1 (TotalNativeDispCat K D) p q fTot) :
+    IsNativeBiInv1 K p.fst q.fst fTot.fst :=
+  ((hTot.fst.fst.fst,
+     sd4Ap (fun (m : TotalNativeDispHom K D p p) => m.fst) hTot.fst.snd),
+   (hTot.snd.fst.fst,
+     sd4Ap (fun (m : TotalNativeDispHom K D q q) => m.fst) hTot.snd.snd))
+
+def vertToTotalBiInvAtId (K : StrictCat 0) (D : NativeDispCat K)
+    (x : Obj K) (u v : @NativeDispCat.dObj K D x)
+    (mf : @NativeDispCat.dHom K D x x (idCat K x) u v)
+    (hv : IsBiInvCat1 (NativeDispFiberCat K D x) u v mf) :
+    IsBiInvCat1 (TotalNativeDispCat K D) (x, u) (x, v) (idCat K x, mf) :=
+  (((idCat K x, hv.fst.fst),
+     sd4Ap
+       (fun (m : @NativeDispCat.dHom K D x x (idCat K x) u u) =>
+         ((idCat K x, m) : TotalNativeDispHom K D (x, u) (x, u)))
+       hv.fst.snd),
+   ((idCat K x, hv.snd.fst),
+     sd4Ap
+       (fun (m : @NativeDispCat.dHom K D x x (idCat K x) v v) =>
+         ((idCat K x, m) : TotalNativeDispHom K D (x, v) (x, v)))
+       hv.snd.snd))
+
+def totalToVertBiInvAtId (K : StrictCat 0) (D : NativeDispCat K)
+    (x : Obj K) (u v : @NativeDispCat.dObj K D x)
+    (mf : @NativeDispCat.dHom K D x x (idCat K x) u v)
+    (ht : IsBiInvCat1 (TotalNativeDispCat K D) (x, u) (x, v) (idCat K x, mf)) :
+    IsBiInvCat1 (NativeDispFiberCat K D x) u v mf :=
+  let gL := ht.fst.fst.fst
+  let mgL := ht.fst.fst.snd
+  let hL := ht.fst.snd
+  let pBaseL : gL = idCat K x := sd4Ap (fun (pr : TotalNativeDispHom K D (x, u) (x, u)) => pr.fst) hL
+  let mgL' : @NativeDispCat.dHom K D x x (idCat K x) v u :=
+    Eq.ndrec (Obj (Hom K x x)) gL (fun (k : Obj (Hom K x x)) => @NativeDispCat.dHom K D x x k v u)
+      mgL (idCat K x) pBaseL
+  let hFibEqL :
+      Eq.ndrec (Obj (Hom K x x)) gL
+        (fun (k : Obj (Hom K x x)) => @NativeDispCat.dHom K D x x k u u)
+        (@NativeDispCat.dComp K D x x x gL (idCat K x) u v u mgL mf)
+        (idCat K x) pBaseL = @NativeDispCat.dId K D x u :=
+    Eq.rec (TotalNativeDispHom K D (x, u) (x, u))
+      (gL, @NativeDispCat.dComp K D x x x gL (idCat K x) u v u mgL mf)
+      (fun (pr : TotalNativeDispHom K D (x, u) (x, u))
+           (hp : ((gL, @NativeDispCat.dComp K D x x x gL (idCat K x) u v u mgL mf) :
+             TotalNativeDispHom K D (x, u) (x, u)) = pr) =>
+        Eq.ndrec (Obj (Hom K x x)) gL
+          (fun (k : Obj (Hom K x x)) => @NativeDispCat.dHom K D x x k u u)
+          (@NativeDispCat.dComp K D x x x gL (idCat K x) u v u mgL mf)
+          pr.fst
+          (sd4Ap (fun (z : TotalNativeDispHom K D (x, u) (x, u)) => z.fst) hp) = pr.snd)
+      rfl (idCat K x, @NativeDispCat.dId K D x u) hL
+  let hCompTransL :
+      @NativeDispCat.dComp K D x x x (idCat K x) (idCat K x) u v u mgL' mf =
+        Eq.ndrec (Obj (Hom K x x)) gL
+          (fun (k : Obj (Hom K x x)) => @NativeDispCat.dHom K D x x k u u)
+          (@NativeDispCat.dComp K D x x x gL (idCat K x) u v u mgL mf)
+          (idCat K x) pBaseL :=
+    Eq.rec (Obj (Hom K x x)) gL
+      (fun (k : Obj (Hom K x x)) (pk : gL = k) =>
+        @NativeDispCat.dComp K D x x x k (idCat K x) u v u
+          (Eq.ndrec (Obj (Hom K x x)) gL
+            (fun (k0 : Obj (Hom K x x)) => @NativeDispCat.dHom K D x x k0 v u) mgL k pk) mf =
+        Eq.ndrec (Obj (Hom K x x)) gL
+          (fun (k0 : Obj (Hom K x x)) => @NativeDispCat.dHom K D x x k0 u u)
+          (@NativeDispCat.dComp K D x x x gL (idCat K x) u v u mgL mf) k pk)
+      rfl (idCat K x) pBaseL
+  let gR := ht.snd.fst.fst
+  let mgR := ht.snd.fst.snd
+  let hR := ht.snd.snd
+  let pBaseR : gR = idCat K x := sd4Ap (fun (pr : TotalNativeDispHom K D (x, v) (x, v)) => pr.fst) hR
+  let mgR' : @NativeDispCat.dHom K D x x (idCat K x) v u :=
+    Eq.ndrec (Obj (Hom K x x)) gR (fun (k : Obj (Hom K x x)) => @NativeDispCat.dHom K D x x k v u)
+      mgR (idCat K x) pBaseR
+  let hFibEqR :
+      Eq.ndrec (Obj (Hom K x x)) gR
+        (fun (k : Obj (Hom K x x)) => @NativeDispCat.dHom K D x x k v v)
+        (@NativeDispCat.dComp K D x x x (idCat K x) gR v u v mf mgR)
+        (idCat K x) pBaseR = @NativeDispCat.dId K D x v :=
+    Eq.rec (TotalNativeDispHom K D (x, v) (x, v))
+      (gR, @NativeDispCat.dComp K D x x x (idCat K x) gR v u v mf mgR)
+      (fun (pr : TotalNativeDispHom K D (x, v) (x, v))
+           (hp : ((gR, @NativeDispCat.dComp K D x x x (idCat K x) gR v u v mf mgR) :
+             TotalNativeDispHom K D (x, v) (x, v)) = pr) =>
+        Eq.ndrec (Obj (Hom K x x)) gR
+          (fun (k : Obj (Hom K x x)) => @NativeDispCat.dHom K D x x k v v)
+          (@NativeDispCat.dComp K D x x x (idCat K x) gR v u v mf mgR)
+          pr.fst
+          (sd4Ap (fun (z : TotalNativeDispHom K D (x, v) (x, v)) => z.fst) hp) = pr.snd)
+      rfl (idCat K x, @NativeDispCat.dId K D x v) hR
+  let hCompTransR :
+      @NativeDispCat.dComp K D x x x (idCat K x) (idCat K x) v u v mf mgR' =
+        Eq.ndrec (Obj (Hom K x x)) gR
+          (fun (k : Obj (Hom K x x)) => @NativeDispCat.dHom K D x x k v v)
+          (@NativeDispCat.dComp K D x x x (idCat K x) gR v u v mf mgR)
+          (idCat K x) pBaseR :=
+    Eq.rec (Obj (Hom K x x)) gR
+      (fun (k : Obj (Hom K x x)) (pk : gR = k) =>
+        @NativeDispCat.dComp K D x x x (idCat K x) k v u v mf
+          (Eq.ndrec (Obj (Hom K x x)) gR
+            (fun (k0 : Obj (Hom K x x)) => @NativeDispCat.dHom K D x x k0 v u) mgR k pk) =
+        Eq.ndrec (Obj (Hom K x x)) gR
+          (fun (k0 : Obj (Hom K x x)) => @NativeDispCat.dHom K D x x k0 v v)
+          (@NativeDispCat.dComp K D x x x (idCat K x) gR v u v mf mgR) k pk)
+      rfl (idCat K x) pBaseR
+  ((mgL', Eq.trans hCompTransL hFibEqL), (mgR', Eq.trans hCompTransR hFibEqR))
+
+/-- **Transport-Free Native `(∞, 1)` Structure Identity Principle (`nativeInfty1SIP`, `0` Axioms)**! -/
+def nativeInfty1SIP
+    (K : StrictCat 0)
+    (hUnivK : IsUnivalentNativeInfty1Cat K)
+    (D : NativeDispCat K)
+    (hUnivD : IsUnivalentNativeDispCat K D) :
+    forall (p q : TotalNativeDispObj K D), IsEquivMap (idToTotalDispEquiv1 K D p q) :=
+  fun (p q : TotalNativeDispObj K D) =>
+    let x := p.fst
+    let u := p.snd
+    let BaseBiInv : Type := Sigma (y : Obj K), Sigma (f : Obj (Hom K x y)), IsNativeBiInv1 K x y f
+    let baseCenter : BaseBiInv := (x, (idCat K x, ((idCat K x, rfl), (idCat K x, rfl))))
+    let baseEquivContr :=
+      totalU1_contr_of_fiberwise_equiv x (NativeEquiv1 K x) (idToNativeEquiv1 K x) (hUnivK x)
+    let toBi : (Sigma (y : Obj K), NativeEquiv1 K x y) -> BaseBiInv :=
+      fun (ye : Sigma (y : Obj K), NativeEquiv1 K x y) =>
+        (ye.fst,
+          (ye.snd.fst,
+            ((ye.snd.snd.fst, ye.snd.snd.snd.fst),
+             (ye.snd.snd.fst, ye.snd.snd.snd.snd.fst))))
+    let fromBi : BaseBiInv -> (Sigma (y : Obj K), NativeEquiv1 K x y) :=
+      fun (yb : BaseBiInv) =>
+        (yb.fst, (yb.snd.fst, biInvToNativeEquiv1 K x yb.fst yb.snd.fst yb.snd.snd))
+    let c0 :=
+      isContrU1_of_equivU1
+        toBi
+        (fromBi,
+          (fun (ye : Sigma (y : Obj K), NativeEquiv1 K x y) =>
+            sd4Ap
+              (fun (pr : IsNativeEquiv1 K x ye.fst ye.snd.fst) =>
+                ((ye.fst, (ye.snd.fst, pr)) : Sigma (y : Obj K), NativeEquiv1 K x y))
+              (isNativeEquiv1_isProp K x ye.fst ye.snd.fst (fromBi (toBi ye)).snd.snd ye.snd.snd),
+           fun (yb : BaseBiInv) =>
+            sd4Ap
+              (fun (pr : IsNativeBiInv1 K x yb.fst yb.snd.fst) =>
+                ((yb.fst, (yb.snd.fst, pr)) : BaseBiInv))
+              (isBiInvCat1_isProp (nativeUnderlyingCat1 K) x yb.fst yb.snd.fst
+                (toBi (fromBi yb)).snd.snd yb.snd.snd)))
+        baseEquivContr
+    let baseBiInvContr : IsContr BaseBiInv :=
+      (baseCenter, fun (yb : BaseBiInv) => Eq.trans (Eq.symm (c0.snd baseCenter)) (c0.snd yb))
+    let vertContrU1 :=
+      totalU1_contr_of_fiberwise_equiv u (VertDispEquiv1 K D x u)
+        (idToVertDispEquiv1 K D x u) (hUnivD x u)
+    let CenterFibTy : Type :=
+      Sigma (v : @NativeDispCat.dObj K D x),
+        Sigma (mf : @NativeDispCat.dHom K D x x (idCat K x) u v),
+          IsBiInvCat1 (TotalNativeDispCat K D) (x, u) (x, v) (idCat K x, mf)
+    let centerFibContr : IsContr CenterFibTy :=
+      isContr_of_equiv
+        (fun (ve : Sigma (v : @NativeDispCat.dObj K D x), VertDispEquiv1 K D x u v) =>
+          ((ve.fst, (ve.snd.fst, vertToTotalBiInvAtId K D x u ve.fst ve.snd.fst ve.snd.snd)) :
+            CenterFibTy))
+        ((fun (tf : CenterFibTy) =>
+            ((tf.fst, (tf.snd.fst, totalToVertBiInvAtId K D x u tf.fst tf.snd.fst tf.snd.snd)) :
+              Sigma (v : @NativeDispCat.dObj K D x), VertDispEquiv1 K D x u v)),
+          (fun (ve : Sigma (v : @NativeDispCat.dObj K D x), VertDispEquiv1 K D x u v) =>
+            sd4Ap
+              (fun (pr : IsBiInvCat1 (NativeDispFiberCat K D x) u ve.fst ve.snd.fst) =>
+                ((ve.fst, (ve.snd.fst, pr)) :
+                  Sigma (v : @NativeDispCat.dObj K D x), VertDispEquiv1 K D x u v))
+              (isBiInvCat1_isProp (NativeDispFiberCat K D x) u ve.fst ve.snd.fst _ ve.snd.snd),
+           fun (tf : CenterFibTy) =>
+            sd4Ap
+              (fun (pr : IsBiInvCat1 (TotalNativeDispCat K D) (x, u) (x, tf.fst) (idCat K x, tf.snd.fst)) =>
+                ((tf.fst, (tf.snd.fst, pr)) : CenterFibTy))
+              (isBiInvCat1_isProp (TotalNativeDispCat K D) (x, u) (x, tf.fst) (idCat K x, tf.snd.fst)
+                _ tf.snd.snd)))
+        (vertContrU1.fst, vertContrU1.snd)
+    let RegroupedTy : Type :=
+      Sigma (yb : BaseBiInv),
+        Sigma (v : @NativeDispCat.dObj K D yb.fst),
+          Sigma (mf : @NativeDispCat.dHom K D x yb.fst yb.snd.fst u v),
+            IsBiInvCat1 (TotalNativeDispCat K D) (x, u) (yb.fst, v) (yb.snd.fst, mf)
+    let regroupedContr :=
+      @sigma_contr_of_center_fiber_contr
+        BaseBiInv
+        (fun (yb : BaseBiInv) =>
+          Sigma (v : @NativeDispCat.dObj K D yb.fst),
+            Sigma (mf : @NativeDispCat.dHom K D x yb.fst yb.snd.fst u v),
+              IsBiInvCat1 (TotalNativeDispCat K D) (x, u) (yb.fst, v) (yb.snd.fst, mf))
+        baseCenter
+        baseBiInvContr.snd
+        centerFibContr
+    let totalContr : IsContr (Sigma (q0 : TotalNativeDispObj K D), TotalDispEquiv1 K D p q0) :=
+      isContr_of_equiv
+        (fun (rg : RegroupedTy) =>
+          ((((rg.fst.fst, rg.snd.fst) : TotalNativeDispObj K D),
+            (((rg.fst.snd.fst, rg.snd.snd.fst) : TotalNativeDispHom K D p (rg.fst.fst, rg.snd.fst)),
+             rg.snd.snd.snd)) :
+            Sigma (q0 : TotalNativeDispObj K D), TotalDispEquiv1 K D p q0))
+        ((fun (te : Sigma (q0 : TotalNativeDispObj K D), TotalDispEquiv1 K D p q0) =>
+            ((((te.fst.fst, (te.snd.fst.fst, projTotalBiInvBase K D p te.fst te.snd.fst te.snd.snd)) :
+                 BaseBiInv),
+              (te.fst.snd, (te.snd.fst.snd, te.snd.snd))) : RegroupedTy)),
+          (fun (rg : RegroupedTy) =>
+            sd4Ap
+              (fun (pr : IsNativeBiInv1 K x rg.fst.fst rg.fst.snd.fst) =>
+                ((((rg.fst.fst, (rg.fst.snd.fst, pr)) : BaseBiInv), rg.snd) : RegroupedTy))
+              (isNativeBiInv1_isProp K x rg.fst.fst rg.fst.snd.fst _ rg.fst.snd.snd),
+           fun (_ : Sigma (q0 : TotalNativeDispObj K D), TotalDispEquiv1 K D p q0) => rfl))
+        regroupedContr
+    fiberwise_equiv_of_total_contr p (TotalDispEquiv1 K D p) (idCat1Equiv (TotalNativeDispCat K D) p)
+      (idToTotalDispEquiv1 K D p) rfl totalContr q
+
+-- Universe-1 Small-Fiber Displayed Structures over `K : StrictCat 1` (e.g. `GrpdCat 0`):
+
+structure SmallNativeDispCatU1 (K : StrictCat 1) where
+  dObj : Obj K -> Type
+  dHom : forall (x y : Obj K), Obj (Hom K x y) -> dObj x -> dObj y -> Type
+  dId : forall (x : Obj K) (u : dObj x), dHom x x (idCat K x) u u
+  dComp :
+    forall (x y z : Obj K)
+      (g : Obj (Hom K y z)) (f : Obj (Hom K x y))
+      (u : dObj x) (v : dObj y) (w : dObj z),
+      dHom y z g v w -> dHom x y f u v -> dHom x z (compCat K g f) u w
+  dIdLeft :
+    forall (x y : Obj K) (f : Obj (Hom K x y))
+      (u : dObj x) (v : dObj y) (m : dHom x y f u v),
+      dComp x y y (idCat K y) f u v v (dId y v) m = m
+  dIdRight :
+    forall (x y : Obj K) (f : Obj (Hom K x y))
+      (u : dObj x) (v : dObj y) (m : dHom x y f u v),
+      dComp x x y f (idCat K x) u u v m (dId x u) = m
+  dAssoc :
+    forall (x0 x1 x2 x3 : Obj K)
+      (h : Obj (Hom K x2 x3)) (g : Obj (Hom K x1 x2)) (f : Obj (Hom K x0 x1))
+      (u0 : dObj x0) (u1 : dObj x1) (u2 : dObj x2) (u3 : dObj x3)
+      (mh : dHom x2 x3 h u2 u3) (mg : dHom x1 x2 g u1 u2) (mf : dHom x0 x1 f u0 u1),
+      dComp x0 x2 x3 h (compCat K g f) u0 u2 u3 mh (dComp x0 x1 x2 g f u0 u1 u2 mg mf) =
+        dComp x0 x1 x3 (compCat K h g) f u0 u1 u3 (dComp x1 x2 x3 h g u1 u2 u3 mh mg) mf
+
+def TotalSmallDispObjU1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K) : Type 1 :=
+  Sigma (x : Obj K), @SmallNativeDispCatU1.dObj K D x
+
+def TotalSmallDispHomU1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
+    (p q : TotalSmallDispObjU1 K D) : Type 1 :=
+  Sigma (f : Obj (Hom K p.fst q.fst)),
+    @SmallNativeDispCatU1.dHom K D p.fst q.fst f p.snd q.snd
+
+def totalSmallDispIdU1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
+    (p : TotalSmallDispObjU1 K D) : TotalSmallDispHomU1 K D p p :=
+  (idCat K p.fst, @SmallNativeDispCatU1.dId K D p.fst p.snd)
+
+def totalSmallDispCompU1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
+    (p q r : TotalSmallDispObjU1 K D)
+    (g : TotalSmallDispHomU1 K D q r)
+    (f : TotalSmallDispHomU1 K D p q) :
+    TotalSmallDispHomU1 K D p r :=
+  (compCat K g.fst f.fst,
+   @SmallNativeDispCatU1.dComp K D p.fst q.fst r.fst g.fst f.fst p.snd q.snd r.snd g.snd f.snd)
+
+def SmallNativeDispFiberCatU1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K) (x : Obj K) : Cat1 :=
+  (@SmallNativeDispCatU1.dObj K D x,
+    (fun (u v : @SmallNativeDispCatU1.dObj K D x) =>
+      @SmallNativeDispCatU1.dHom K D x x (idCat K x) u v,
+      (fun (u : @SmallNativeDispCatU1.dObj K D x) => @SmallNativeDispCatU1.dId K D x u,
+        (fun (u v w : @SmallNativeDispCatU1.dObj K D x) (g : _) (f : _) =>
+          @SmallNativeDispCatU1.dComp K D x x x (idCat K x) (idCat K x) u v w g f,
+          (fun (u v : _) (f : _) => @SmallNativeDispCatU1.dIdLeft K D x x (idCat K x) u v f,
+            (fun (u v : _) (f : _) => @SmallNativeDispCatU1.dIdRight K D x x (idCat K x) u v f,
+              fun (u0 u1 u2 u3 : _) (h : _) (g : _) (f : _) =>
+                @SmallNativeDispCatU1.dAssoc K D x x x x (idCat K x) (idCat K x) (idCat K x)
+                  u0 u1 u2 u3 h g f))))))
+
+def VertSmallDispEquiv1U1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
+    (x : Obj K) (u v : @SmallNativeDispCatU1.dObj K D x) : Type :=
+  Cat1Equiv (SmallNativeDispFiberCatU1 K D x) u v
+
+def idToVertSmallDispEquiv1U1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
+    (x : Obj K) (u v : @SmallNativeDispCatU1.dObj K D x) (p : u = v) :
+    VertSmallDispEquiv1U1 K D x u v :=
+  idToCat1Equiv (SmallNativeDispFiberCatU1 K D x) u v p
+
+def IsUnivalentSmallNativeDispCatU1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K) : Type 1 :=
+  forall (x : Obj K) (u v : @SmallNativeDispCatU1.dObj K D x),
+    IsEquivMap (idToVertSmallDispEquiv1U1 K D x u v)
+
+def IsTotalSmallBiInvU1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
+    (p q : TotalSmallDispObjU1 K D) (fTot : TotalSmallDispHomU1 K D p q) : Type 1 :=
+  ProdU1
+    (Sigma (gL : TotalSmallDispHomU1 K D q p),
+      totalSmallDispCompU1 K D p q p gL fTot = totalSmallDispIdU1 K D p)
+    (Sigma (gR : TotalSmallDispHomU1 K D q p),
+      totalSmallDispCompU1 K D q p q fTot gR = totalSmallDispIdU1 K D q)
+
+def TotalSmallDispEquiv1U1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
+    (p q : TotalSmallDispObjU1 K D) : Type 1 :=
+  Sigma (fTot : TotalSmallDispHomU1 K D p q), IsTotalSmallBiInvU1 K D p q fTot
+
+def idTotalSmallDispEquiv1U1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
+    (p : TotalSmallDispObjU1 K D) : TotalSmallDispEquiv1U1 K D p p :=
+  let idP := totalSmallDispIdU1 K D p
+  let hId : totalSmallDispCompU1 K D p p p idP idP = idP :=
+    sd4Ap
+      (fun (m : @SmallNativeDispCatU1.dHom K D p.fst p.fst (idCat K p.fst) p.snd p.snd) =>
+        ((idCat K p.fst, m) : TotalSmallDispHomU1 K D p p))
+      (@SmallNativeDispCatU1.dIdLeft K D p.fst p.fst (idCat K p.fst) p.snd p.snd
+        (@SmallNativeDispCatU1.dId K D p.fst p.snd))
+  (idP, ((idP, hId), (idP, hId)))
+
+def idToTotalSmallDispEquiv1U1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
+    (p q : TotalSmallDispObjU1 K D) (h : p = q) : TotalSmallDispEquiv1U1 K D p q :=
+  Eq.ndrec (TotalSmallDispObjU1 K D) p (fun (z : TotalSmallDispObjU1 K D) => TotalSmallDispEquiv1U1 K D p z)
+    (idTotalSmallDispEquiv1U1 K D p) q h
+
+theorem totalSmallDispU1_idLeft (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
+    (p q : TotalSmallDispObjU1 K D) (f : TotalSmallDispHomU1 K D p q) :
+    totalSmallDispCompU1 K D p q q (totalSmallDispIdU1 K D q) f = f :=
+  sd4Ap
+    (fun (m : @SmallNativeDispCatU1.dHom K D p.fst q.fst f.fst p.snd q.snd) =>
+      ((f.fst, m) : TotalSmallDispHomU1 K D p q))
+    (@SmallNativeDispCatU1.dIdLeft K D p.fst q.fst f.fst p.snd q.snd f.snd)
+
+theorem totalSmallDispU1_idRight (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
+    (p q : TotalSmallDispObjU1 K D) (f : TotalSmallDispHomU1 K D p q) :
+    totalSmallDispCompU1 K D p p q f (totalSmallDispIdU1 K D p) = f :=
+  sd4Ap
+    (fun (m : @SmallNativeDispCatU1.dHom K D p.fst q.fst f.fst p.snd q.snd) =>
+      ((f.fst, m) : TotalSmallDispHomU1 K D p q))
+    (@SmallNativeDispCatU1.dIdRight K D p.fst q.fst f.fst p.snd q.snd f.snd)
+
+theorem totalSmallDispU1_assoc (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
+    (p0 p1 p2 p3 : TotalSmallDispObjU1 K D)
+    (h : TotalSmallDispHomU1 K D p2 p3)
+    (g : TotalSmallDispHomU1 K D p1 p2)
+    (f : TotalSmallDispHomU1 K D p0 p1) :
+    totalSmallDispCompU1 K D p0 p2 p3 h (totalSmallDispCompU1 K D p0 p1 p2 g f) =
+      totalSmallDispCompU1 K D p0 p1 p3 (totalSmallDispCompU1 K D p1 p2 p3 h g) f :=
+  sd4Ap
+    (fun (m : @SmallNativeDispCatU1.dHom K D p0.fst p3.fst
+        (compCat K h.fst (compCat K g.fst f.fst)) p0.snd p3.snd) =>
+      ((compCat K h.fst (compCat K g.fst f.fst), m) : TotalSmallDispHomU1 K D p0 p3))
+    (@SmallNativeDispCatU1.dAssoc K D p0.fst p1.fst p2.fst p3.fst h.fst g.fst f.fst
+      p0.snd p1.snd p2.snd p3.snd h.snd g.snd f.snd)
+
+theorem isTotalSmallBiInvU1_isProp (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
+    (p q : TotalSmallDispObjU1 K D) (f : TotalSmallDispHomU1 K D p q) :
+    IsPropU1 (IsTotalSmallBiInvU1 K D p q f) :=
+  fun (b1 b2 : IsTotalSmallBiInvU1 K D p q f) =>
+    let gL := b1.fst.fst
+    let hL := b1.fst.snd
+    let gR := b1.snd.fst
+    let hR := b1.snd.snd
+    let hEqInv : gL = gR :=
+      calc
+        gL = totalSmallDispCompU1 K D q q p gL (totalSmallDispIdU1 K D q) :=
+          Eq.symm (totalSmallDispU1_idRight K D q p gL)
+        _ = totalSmallDispCompU1 K D q q p gL (totalSmallDispCompU1 K D q p q f gR) :=
+          sd4Ap (totalSmallDispCompU1 K D q q p gL) (Eq.symm hR)
+        _ = totalSmallDispCompU1 K D q p p (totalSmallDispCompU1 K D p q p gL f) gR :=
+          totalSmallDispU1_assoc K D q p q p gL f gR
+        _ = totalSmallDispCompU1 K D q p p (totalSmallDispIdU1 K D p) gR :=
+          sd4Ap (fun (u : TotalSmallDispHomU1 K D p p) => totalSmallDispCompU1 K D q p p u gR) hL
+        _ = gR := totalSmallDispU1_idLeft K D q p gR
+    let eta0 : totalSmallDispCompU1 K D p q p gR f = totalSmallDispIdU1 K D p :=
+      calc
+        totalSmallDispCompU1 K D p q p gR f = totalSmallDispCompU1 K D p q p gL f :=
+          sd4Ap (fun (k : TotalSmallDispHomU1 K D q p) => totalSmallDispCompU1 K D p q p k f)
+            (Eq.symm hEqInv)
+        _ = totalSmallDispIdU1 K D p := hL
+    let preEquiv : IsEquivMapU1 (fun (g : TotalSmallDispHomU1 K D q p) => totalSmallDispCompU1 K D p q p g f) :=
+      (fun (u : TotalSmallDispHomU1 K D p p) => totalSmallDispCompU1 K D q p p u gR,
+        (fun (g : TotalSmallDispHomU1 K D q p) =>
+          calc
+            totalSmallDispCompU1 K D q p p (totalSmallDispCompU1 K D p q p g f) gR
+              = totalSmallDispCompU1 K D q q p g (totalSmallDispCompU1 K D q p q f gR) :=
+                Eq.symm (totalSmallDispU1_assoc K D q p q p g f gR)
+            _ = totalSmallDispCompU1 K D q q p g (totalSmallDispIdU1 K D q) :=
+                sd4Ap (totalSmallDispCompU1 K D q q p g) hR
+            _ = g := totalSmallDispU1_idRight K D q p g,
+         fun (u : TotalSmallDispHomU1 K D p p) =>
+          calc
+            totalSmallDispCompU1 K D p q p (totalSmallDispCompU1 K D q p p u gR) f
+              = totalSmallDispCompU1 K D p p p u (totalSmallDispCompU1 K D p q p gR f) :=
+                Eq.symm (totalSmallDispU1_assoc K D p q p p u gR f)
+            _ = totalSmallDispCompU1 K D p p p u (totalSmallDispIdU1 K D p) :=
+                sd4Ap (totalSmallDispCompU1 K D p p p u) eta0
+            _ = u := totalSmallDispU1_idRight K D p p u))
+    let postEquiv : IsEquivMapU1 (fun (g : TotalSmallDispHomU1 K D q p) => totalSmallDispCompU1 K D q p q f g) :=
+      (fun (w : TotalSmallDispHomU1 K D q q) => totalSmallDispCompU1 K D q q p gR w,
+        (fun (g : TotalSmallDispHomU1 K D q p) =>
+          calc
+            totalSmallDispCompU1 K D q q p gR (totalSmallDispCompU1 K D q p q f g)
+              = totalSmallDispCompU1 K D q p p (totalSmallDispCompU1 K D p q p gR f) g :=
+                totalSmallDispU1_assoc K D q p q p gR f g
+            _ = totalSmallDispCompU1 K D q p p (totalSmallDispIdU1 K D p) g :=
+                sd4Ap (fun (u : TotalSmallDispHomU1 K D p p) => totalSmallDispCompU1 K D q p p u g) eta0
+            _ = g := totalSmallDispU1_idLeft K D q p g,
+         fun (w : TotalSmallDispHomU1 K D q q) =>
+          calc
+            totalSmallDispCompU1 K D q p q f (totalSmallDispCompU1 K D q q p gR w)
+              = totalSmallDispCompU1 K D q q q (totalSmallDispCompU1 K D q p q f gR) w :=
+                totalSmallDispU1_assoc K D q q p q f gR w
+            _ = totalSmallDispCompU1 K D q q q (totalSmallDispIdU1 K D q) w :=
+                sd4Ap (fun (u : TotalSmallDispHomU1 K D q q) => totalSmallDispCompU1 K D q q q u w) hR
+            _ = w := totalSmallDispU1_idLeft K D q q w))
+    isContrU1_to_isPropU1
+      (prodU1_isContr
+        (equivFiberU1_isContr _ preEquiv (totalSmallDispIdU1 K D p))
+        (equivFiberU1_isContr _ postEquiv (totalSmallDispIdU1 K D q)))
+      b1 b2
+
+theorem isNativeBiInv1U1_isProp
+    (C : StrictCat 1) (x y : Obj C) (f : Obj (Hom C x y)) :
+    IsPropU1 (IsNativeBiInv1U1 C x y f) :=
+  fun (b1 b2 : IsNativeBiInv1U1 C x y f) =>
+    let e := biInvToNativeEquiv1U1 C x y f b1
+    let g0 := e.fst
+    let eta0 := e.snd.fst
+    let eps0 := e.snd.snd.fst
+    isContrU1_to_isPropU1
+      (prodU1_isContr
+        (equivFiberU1_isContr _ (precompStrictU1_isEquiv C x y x f g0 eta0 eps0) (idCat C x))
+        (equivFiberU1_isContr _ (postcompStrictU1_isEquiv C x y y f g0 eta0 eps0) (idCat C y)))
+      b1 b2
+
+def vertToTotalSmallBiInvAtIdU1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
+    (x : Obj K) (u v : @SmallNativeDispCatU1.dObj K D x)
+    (mf : @SmallNativeDispCatU1.dHom K D x x (idCat K x) u v)
+    (hv : IsBiInvCat1 (SmallNativeDispFiberCatU1 K D x) u v mf) :
+    IsTotalSmallBiInvU1 K D (x, u) (x, v) (idCat K x, mf) :=
+  (((idCat K x, hv.fst.fst),
+     sd4Ap
+       (fun (m : @SmallNativeDispCatU1.dHom K D x x (idCat K x) u u) =>
+         ((idCat K x, m) : TotalSmallDispHomU1 K D (x, u) (x, u)))
+       hv.fst.snd),
+   ((idCat K x, hv.snd.fst),
+     sd4Ap
+       (fun (m : @SmallNativeDispCatU1.dHom K D x x (idCat K x) v v) =>
+         ((idCat K x, m) : TotalSmallDispHomU1 K D (x, v) (x, v)))
+       hv.snd.snd))
+
+def totalToVertSmallBiInvAtIdU1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
+    (x : Obj K) (u v : @SmallNativeDispCatU1.dObj K D x)
+    (mf : @SmallNativeDispCatU1.dHom K D x x (idCat K x) u v)
+    (ht : IsTotalSmallBiInvU1 K D (x, u) (x, v) (idCat K x, mf)) :
+    IsBiInvCat1 (SmallNativeDispFiberCatU1 K D x) u v mf :=
+  let gL := ht.fst.fst.fst
+  let mgL := ht.fst.fst.snd
+  let hL := ht.fst.snd
+  let pBaseL : gL = idCat K x := sd4Ap (fun (pr : TotalSmallDispHomU1 K D (x, u) (x, u)) => pr.fst) hL
+  let mgL' : @SmallNativeDispCatU1.dHom K D x x (idCat K x) v u :=
+    Eq.ndrec (Obj (Hom K x x)) gL (fun (k : Obj (Hom K x x)) => @SmallNativeDispCatU1.dHom K D x x k v u)
+      mgL (idCat K x) pBaseL
+  let hFibEqL :
+      Eq.ndrec (Obj (Hom K x x)) gL
+        (fun (k : Obj (Hom K x x)) => @SmallNativeDispCatU1.dHom K D x x k u u)
+        (@SmallNativeDispCatU1.dComp K D x x x gL (idCat K x) u v u mgL mf)
+        (idCat K x) pBaseL = @SmallNativeDispCatU1.dId K D x u :=
+    Eq.rec (TotalSmallDispHomU1 K D (x, u) (x, u))
+      (gL, @SmallNativeDispCatU1.dComp K D x x x gL (idCat K x) u v u mgL mf)
+      (fun (pr : TotalSmallDispHomU1 K D (x, u) (x, u))
+           (hp : ((gL, @SmallNativeDispCatU1.dComp K D x x x gL (idCat K x) u v u mgL mf) :
+             TotalSmallDispHomU1 K D (x, u) (x, u)) = pr) =>
+        Eq.ndrec (Obj (Hom K x x)) gL
+          (fun (k : Obj (Hom K x x)) => @SmallNativeDispCatU1.dHom K D x x k u u)
+          (@SmallNativeDispCatU1.dComp K D x x x gL (idCat K x) u v u mgL mf)
+          pr.fst
+          (sd4Ap (fun (z : TotalSmallDispHomU1 K D (x, u) (x, u)) => z.fst) hp) = pr.snd)
+      rfl (idCat K x, @SmallNativeDispCatU1.dId K D x u) hL
+  let hCompTransL :
+      @SmallNativeDispCatU1.dComp K D x x x (idCat K x) (idCat K x) u v u mgL' mf =
+        Eq.ndrec (Obj (Hom K x x)) gL
+          (fun (k : Obj (Hom K x x)) => @SmallNativeDispCatU1.dHom K D x x k u u)
+          (@SmallNativeDispCatU1.dComp K D x x x gL (idCat K x) u v u mgL mf)
+          (idCat K x) pBaseL :=
+    Eq.rec (Obj (Hom K x x)) gL
+      (fun (k : Obj (Hom K x x)) (pk : gL = k) =>
+        @SmallNativeDispCatU1.dComp K D x x x k (idCat K x) u v u
+          (Eq.ndrec (Obj (Hom K x x)) gL
+            (fun (k0 : Obj (Hom K x x)) => @SmallNativeDispCatU1.dHom K D x x k0 v u) mgL k pk) mf =
+        Eq.ndrec (Obj (Hom K x x)) gL
+          (fun (k0 : Obj (Hom K x x)) => @SmallNativeDispCatU1.dHom K D x x k0 u u)
+          (@SmallNativeDispCatU1.dComp K D x x x gL (idCat K x) u v u mgL mf) k pk)
+      rfl (idCat K x) pBaseL
+  let gR := ht.snd.fst.fst
+  let mgR := ht.snd.fst.snd
+  let hR := ht.snd.snd
+  let pBaseR : gR = idCat K x := sd4Ap (fun (pr : TotalSmallDispHomU1 K D (x, v) (x, v)) => pr.fst) hR
+  let mgR' : @SmallNativeDispCatU1.dHom K D x x (idCat K x) v u :=
+    Eq.ndrec (Obj (Hom K x x)) gR (fun (k : Obj (Hom K x x)) => @SmallNativeDispCatU1.dHom K D x x k v u)
+      mgR (idCat K x) pBaseR
+  let hFibEqR :
+      Eq.ndrec (Obj (Hom K x x)) gR
+        (fun (k : Obj (Hom K x x)) => @SmallNativeDispCatU1.dHom K D x x k v v)
+        (@SmallNativeDispCatU1.dComp K D x x x (idCat K x) gR v u v mf mgR)
+        (idCat K x) pBaseR = @SmallNativeDispCatU1.dId K D x v :=
+    Eq.rec (TotalSmallDispHomU1 K D (x, v) (x, v))
+      (gR, @SmallNativeDispCatU1.dComp K D x x x (idCat K x) gR v u v mf mgR)
+      (fun (pr : TotalSmallDispHomU1 K D (x, v) (x, v))
+           (hp : ((gR, @SmallNativeDispCatU1.dComp K D x x x (idCat K x) gR v u v mf mgR) :
+             TotalSmallDispHomU1 K D (x, v) (x, v)) = pr) =>
+        Eq.ndrec (Obj (Hom K x x)) gR
+          (fun (k : Obj (Hom K x x)) => @SmallNativeDispCatU1.dHom K D x x k v v)
+          (@SmallNativeDispCatU1.dComp K D x x x (idCat K x) gR v u v mf mgR)
+          pr.fst
+          (sd4Ap (fun (z : TotalSmallDispHomU1 K D (x, v) (x, v)) => z.fst) hp) = pr.snd)
+      rfl (idCat K x, @SmallNativeDispCatU1.dId K D x v) hR
+  let hCompTransR :
+      @SmallNativeDispCatU1.dComp K D x x x (idCat K x) (idCat K x) v u v mf mgR' =
+        Eq.ndrec (Obj (Hom K x x)) gR
+          (fun (k : Obj (Hom K x x)) => @SmallNativeDispCatU1.dHom K D x x k v v)
+          (@SmallNativeDispCatU1.dComp K D x x x (idCat K x) gR v u v mf mgR)
+          (idCat K x) pBaseR :=
+    Eq.rec (Obj (Hom K x x)) gR
+      (fun (k : Obj (Hom K x x)) (pk : gR = k) =>
+        @SmallNativeDispCatU1.dComp K D x x x (idCat K x) k v u v mf
+          (Eq.ndrec (Obj (Hom K x x)) gR
+            (fun (k0 : Obj (Hom K x x)) => @SmallNativeDispCatU1.dHom K D x x k0 v u) mgR k pk) =
+        Eq.ndrec (Obj (Hom K x x)) gR
+          (fun (k0 : Obj (Hom K x x)) => @SmallNativeDispCatU1.dHom K D x x k0 v v)
+          (@SmallNativeDispCatU1.dComp K D x x x (idCat K x) gR v u v mf mgR) k pk)
+      rfl (idCat K x) pBaseR
+  ((mgL', Eq.trans hCompTransL hFibEqL), (mgR', Eq.trans hCompTransR hFibEqR))
+
+def nativeInfty1SIPU1
+    (K : StrictCat 1)
+    (hUnivK : IsUnivalentNativeInfty1CatU1 K)
+    (D : SmallNativeDispCatU1 K)
+    (hUnivD : IsUnivalentSmallNativeDispCatU1 K D) :
+    forall (p q : TotalSmallDispObjU1 K D), IsEquivMapU1 (idToTotalSmallDispEquiv1U1 K D p q) :=
+  fun (p q : TotalSmallDispObjU1 K D) =>
+    let x := p.fst
+    let u := p.snd
+    let BaseBiInv : Type 1 := Sigma (y : Obj K), Sigma (f : Obj (Hom K x y)), IsNativeBiInv1U1 K x y f
+    let baseCenter : BaseBiInv := (x, (idCat K x, ((idCat K x, rfl), (idCat K x, rfl))))
+    let baseEquivContr :=
+      totalU1_contr_of_fiberwise_equiv x (NativeEquiv1U1 K x) (idToNativeEquiv1U1 K x) (hUnivK x)
+    let toBi : (Sigma (y : Obj K), NativeEquiv1U1 K x y) -> BaseBiInv :=
+      fun (ye : Sigma (y : Obj K), NativeEquiv1U1 K x y) =>
+        (ye.fst,
+          (ye.snd.fst,
+            ((ye.snd.snd.fst, ye.snd.snd.snd.fst),
+             (ye.snd.snd.fst, ye.snd.snd.snd.snd.fst))))
+    let fromBi : BaseBiInv -> (Sigma (y : Obj K), NativeEquiv1U1 K x y) :=
+      fun (yb : BaseBiInv) =>
+        (yb.fst, (yb.snd.fst, biInvToNativeEquiv1U1 K x yb.fst yb.snd.fst yb.snd.snd))
+    let c0 :=
+      isContrU1_of_equivU1
+        toBi
+        (fromBi,
+          (fun (ye : Sigma (y : Obj K), NativeEquiv1U1 K x y) =>
+            sd4Ap
+              (fun (pr : IsNativeEquiv1U1 K x ye.fst ye.snd.fst) =>
+                ((ye.fst, (ye.snd.fst, pr)) : Sigma (y : Obj K), NativeEquiv1U1 K x y))
+              (isNativeEquiv1U1_isProp K x ye.fst ye.snd.fst (fromBi (toBi ye)).snd.snd ye.snd.snd),
+           fun (yb : BaseBiInv) =>
+            sd4Ap
+              (fun (pr : IsNativeBiInv1U1 K x yb.fst yb.snd.fst) =>
+                ((yb.fst, (yb.snd.fst, pr)) : BaseBiInv))
+              (isNativeBiInv1U1_isProp K x yb.fst yb.snd.fst (toBi (fromBi yb)).snd.snd yb.snd.snd)))
+        baseEquivContr
+    let baseBiInvContr : IsContrU1 BaseBiInv :=
+      (baseCenter, fun (yb : BaseBiInv) => Eq.trans (Eq.symm (c0.snd baseCenter)) (c0.snd yb))
+    let vertContrU1 :=
+      totalU1_contr_of_fiberwise_equiv u (VertSmallDispEquiv1U1 K D x u)
+        (idToVertSmallDispEquiv1U1 K D x u)
+        (fun (v : @SmallNativeDispCatU1.dObj K D x) =>
+          let eqv0 := hUnivD x u v
+          (eqv0.fst, eqv0.snd))
+    let CenterFibTyU1 : Type 1 :=
+      Sigma (v : @SmallNativeDispCatU1.dObj K D x),
+        Sigma (mf : @SmallNativeDispCatU1.dHom K D x x (idCat K x) u v),
+          IsTotalSmallBiInvU1 K D (x, u) (x, v) (idCat K x, mf)
+    let centerFibContr : IsContrU1 CenterFibTyU1 :=
+      isContrU1_of_equivU1
+        (fun (ve : Sigma (v : @SmallNativeDispCatU1.dObj K D x), VertSmallDispEquiv1U1 K D x u v) =>
+          ((ve.fst, (ve.snd.fst, vertToTotalSmallBiInvAtIdU1 K D x u ve.fst ve.snd.fst ve.snd.snd)) :
+            CenterFibTyU1))
+        ((fun (tf : CenterFibTyU1) =>
+            ((tf.fst, (tf.snd.fst, totalToVertSmallBiInvAtIdU1 K D x u tf.fst tf.snd.fst tf.snd.snd)) :
+              Sigma (v : @SmallNativeDispCatU1.dObj K D x), VertSmallDispEquiv1U1 K D x u v)),
+          (fun (ve : Sigma (v : @SmallNativeDispCatU1.dObj K D x), VertSmallDispEquiv1U1 K D x u v) =>
+            sd4Ap
+              (fun (pr : IsBiInvCat1 (SmallNativeDispFiberCatU1 K D x) u ve.fst ve.snd.fst) =>
+                ((ve.fst, (ve.snd.fst, pr)) :
+                  Sigma (v : @SmallNativeDispCatU1.dObj K D x), VertSmallDispEquiv1U1 K D x u v))
+              (isBiInvCat1_isProp (SmallNativeDispFiberCatU1 K D x) u ve.fst ve.snd.fst _ ve.snd.snd),
+           fun (tf : CenterFibTyU1) =>
+            sd4Ap
+              (fun (pr : IsTotalSmallBiInvU1 K D (x, u) (x, tf.fst) (idCat K x, tf.snd.fst)) =>
+                ((tf.fst, (tf.snd.fst, pr)) : CenterFibTyU1))
+              (isTotalSmallBiInvU1_isProp K D (x, u) (x, tf.fst) (idCat K x, tf.snd.fst) _ tf.snd.snd)))
+        vertContrU1
+    let RegroupedTyU1 : Type 1 :=
+      Sigma (yb : BaseBiInv),
+        Sigma (v : @SmallNativeDispCatU1.dObj K D yb.fst),
+          Sigma (mf : @SmallNativeDispCatU1.dHom K D x yb.fst yb.snd.fst u v),
+            IsTotalSmallBiInvU1 K D (x, u) (yb.fst, v) (yb.snd.fst, mf)
+    let regroupedContr :=
+      @sigmaU1_contr_of_center_fiber_contr
+        BaseBiInv
+        (fun (yb : BaseBiInv) =>
+          Sigma (v : @SmallNativeDispCatU1.dObj K D yb.fst),
+            Sigma (mf : @SmallNativeDispCatU1.dHom K D x yb.fst yb.snd.fst u v),
+              IsTotalSmallBiInvU1 K D (x, u) (yb.fst, v) (yb.snd.fst, mf))
+        baseCenter
+        baseBiInvContr.snd
+        centerFibContr
+    let totalContr : IsContrU1 (Sigma (q0 : TotalSmallDispObjU1 K D), TotalSmallDispEquiv1U1 K D p q0) :=
+      isContrU1_of_equivU1
+        (fun (rg : RegroupedTyU1) =>
+          ((((rg.fst.fst, rg.snd.fst) : TotalSmallDispObjU1 K D),
+            (((rg.fst.snd.fst, rg.snd.snd.fst) : TotalSmallDispHomU1 K D p (rg.fst.fst, rg.snd.fst)),
+             rg.snd.snd.snd)) :
+            Sigma (q0 : TotalSmallDispObjU1 K D), TotalSmallDispEquiv1U1 K D p q0))
+        ((fun (te : Sigma (q0 : TotalSmallDispObjU1 K D), TotalSmallDispEquiv1U1 K D p q0) =>
+            ((((te.fst.fst,
+                (te.snd.fst.fst,
+                 ((te.snd.snd.fst.fst.fst,
+                   sd4Ap (fun (m : TotalSmallDispHomU1 K D p p) => m.fst) te.snd.snd.fst.snd),
+                  (te.snd.snd.snd.fst.fst,
+                   sd4Ap (fun (m : TotalSmallDispHomU1 K D te.fst te.fst) => m.fst) te.snd.snd.snd.snd)))) :
+                 BaseBiInv),
+              (te.fst.snd, (te.snd.fst.snd, te.snd.snd))) : RegroupedTyU1)),
+          (fun (rg : RegroupedTyU1) =>
+            sd4Ap
+              (fun (pr : IsNativeBiInv1U1 K x rg.fst.fst rg.fst.snd.fst) =>
+                ((((rg.fst.fst, (rg.fst.snd.fst, pr)) : BaseBiInv), rg.snd) : RegroupedTyU1))
+              (isNativeBiInv1U1_isProp K x rg.fst.fst rg.fst.snd.fst _ rg.fst.snd.snd),
+           fun (_ : Sigma (q0 : TotalSmallDispObjU1 K D), TotalSmallDispEquiv1U1 K D p q0) => rfl))
+        regroupedContr
+    fiberwiseU1_equiv_of_total_contr p (TotalSmallDispEquiv1U1 K D p)
+      (idTotalSmallDispEquiv1U1 K D p) (idToTotalSmallDispEquiv1U1 K D p) rfl totalContr q
+
+-- Instantiation on Pointed Spaces `(X : Type, x₀ : X)` over `GrpdCat 0` (Incl. `(Circle, Circle.base)`!):
+
+theorem sd4_ap_id {X : Type} {x y : X} (p : x = y) :
+    sd4Ap (fun (z : X) => z) p = p :=
+  Eq.rec X x (fun (w : X) (pw : x = w) => sd4Ap (fun (z : X) => z) pw = pw) rfl y p
+
+def PointedSpaceDispCat : SmallNativeDispCatU1 (GrpdCat 0) :=
+  @SmallNativeDispCatU1.mk (GrpdCat 0)
+    (fun (X : Type) => X)
+    (fun (X Y : Type) (f : X -> Y) (x0 : X) (y0 : Y) => f x0 = y0)
+    (fun (_ : Type) (_ : _) => rfl)
+    (fun (X Y Z : Type) (g : Y -> Z) (f : X -> Y)
+         (x0 : X) (y0 : Y) (z0 : Z) (qg : g y0 = z0) (pf : f x0 = y0) =>
+      Eq.trans (sd4Ap g pf) qg)
+    (fun (X Y : Type) (f : X -> Y) (x0 : X) (y0 : Y) (pf : f x0 = y0) =>
+      sd4_ap_id pf)
+    (fun (_ _ : Type) (_ : _) (_ : _) (_ : _) (_ : _) => rfl)
+    (fun (X0 X1 X2 X3 : Type)
+         (h : X2 -> X3) (g : X1 -> X2) (f : X0 -> X1)
+         (x0 : X0) (x1 : X1) (x2 : X2) (x3 : X3)
+         (rh : h x2 = x3) (qg : g x1 = x2) (pf : f x0 = x1) =>
+      calc
+        Eq.trans (sd4Ap h (Eq.trans (sd4Ap g pf) qg)) rh
+          = Eq.trans (Eq.trans (sd4Ap h (sd4Ap g pf)) (sd4Ap h qg)) rh :=
+            sd4Ap (fun (t : h (g (f x0)) = h x2) => Eq.trans t rh)
+              (sd4_ap_trans h (sd4Ap g pf) qg)
+        _ = Eq.trans (sd4Ap h (sd4Ap g pf)) (Eq.trans (sd4Ap h qg) rh) :=
+            sd4_trans_assoc (sd4Ap h (sd4Ap g pf)) (sd4Ap h qg) rh
+        _ = Eq.trans (sd4Ap (fun (z : X1) => h (g z)) pf) (Eq.trans (sd4Ap h qg) rh) :=
+            sd4Ap
+              (fun (t : h (g (f x0)) = h (g x1)) => Eq.trans t (Eq.trans (sd4Ap h qg) rh))
+              (sd4_ap_comp h g pf))
+
+theorem idToVertPointed_fst (X : Type) (x0 x1 : X) (p : x0 = x1) :
+    (idToVertSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat X x0 x1 p).fst = p :=
+  Eq.rec X x0
+    (fun (z : X) (pz : x0 = z) =>
+      (idToVertSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat X x0 z pz).fst = pz)
+    rfl x1 p
+
+def pointedSpaceDispCat_isUnivalent :
+    IsUnivalentSmallNativeDispCatU1 (GrpdCat 0) PointedSpaceDispCat :=
+  fun (X : Type) (x0 x1 : X) =>
+    (fun (ve : VertSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat X x0 x1) => ve.fst,
+      (fun (p : x0 = x1) => idToVertPointed_fst X x0 x1 p,
+       fun (ve : VertSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat X x0 x1) =>
+        seg_sigma_prop_ext
+          (x0 = x1)
+          (IsBiInvCat1 (SmallNativeDispFiberCatU1 (GrpdCat 0) PointedSpaceDispCat X) x0 x1)
+          (isBiInvCat1_isProp (SmallNativeDispFiberCatU1 (GrpdCat 0) PointedSpaceDispCat X) x0 x1)
+          (idToVertSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat X x0 x1 ve.fst)
+          ve
+          (idToVertPointed_fst X x0 x1 ve.fst)))
+
+/-- **Pointed HoTT `(∞, 1)`-Groupoid SIP (`pointedSpace_SIP`, `0` Axioms)**! -/
+def pointedSpace_SIP :
+    forall (p q : TotalSmallDispObjU1 (GrpdCat 0) PointedSpaceDispCat),
+      IsEquivMapU1 (idToTotalSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat p q) :=
+  nativeInfty1SIPU1 (GrpdCat 0) grpdCat0_isUnivalentNativeInfty1Cat
+    PointedSpaceDispCat pointedSpaceDispCat_isUnivalent
+
+def pointedCircleLoopEquiv :
+    TotalSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat
+      (Circle, Circle.base) (Circle, Circle.base) :=
+  let fTot : TotalSmallDispHomU1 (GrpdCat 0) PointedSpaceDispCat
+      (Circle, Circle.base) (Circle, Circle.base) :=
+    (fun (z : Circle) => z, Circle.loop)
+  let gTot : TotalSmallDispHomU1 (GrpdCat 0) PointedSpaceDispCat
+      (Circle, Circle.base) (Circle, Circle.base) :=
+    (fun (z : Circle) => z, Eq.symm Circle.loop)
+  let hInv :
+      totalSmallDispCompU1 (GrpdCat 0) PointedSpaceDispCat
+        (Circle, Circle.base) (Circle, Circle.base) (Circle, Circle.base) gTot fTot =
+      totalSmallDispIdU1 (GrpdCat 0) PointedSpaceDispCat (Circle, Circle.base) :=
+    sd4Ap
+      (fun (q : Circle.base = Circle.base) =>
+        ((fun (z : Circle) => z, q) :
+          TotalSmallDispHomU1 (GrpdCat 0) PointedSpaceDispCat
+            (Circle, Circle.base) (Circle, Circle.base)))
+      (calc
+        Eq.trans (sd4Ap (fun (z : Circle) => z) Circle.loop) (Eq.symm Circle.loop)
+          = Eq.trans Circle.loop (Eq.symm Circle.loop) :=
+            sd4Ap (fun (r : Circle.base = Circle.base) => Eq.trans r (Eq.symm Circle.loop))
+              (sd4_ap_id Circle.loop)
+        _ = rfl := sd4_trans_symm_self Circle.loop)
+  let hInvR :
+      totalSmallDispCompU1 (GrpdCat 0) PointedSpaceDispCat
+        (Circle, Circle.base) (Circle, Circle.base) (Circle, Circle.base) fTot gTot =
+      totalSmallDispIdU1 (GrpdCat 0) PointedSpaceDispCat (Circle, Circle.base) :=
+    sd4Ap
+      (fun (q : Circle.base = Circle.base) =>
+        ((fun (z : Circle) => z, q) :
+          TotalSmallDispHomU1 (GrpdCat 0) PointedSpaceDispCat
+            (Circle, Circle.base) (Circle, Circle.base)))
+      (calc
+        Eq.trans (sd4Ap (fun (z : Circle) => z) (Eq.symm Circle.loop)) Circle.loop
+          = Eq.trans (Eq.symm Circle.loop) Circle.loop :=
+            sd4Ap (fun (r : Circle.base = Circle.base) => Eq.trans r Circle.loop)
+              (sd4_ap_id (Eq.symm Circle.loop))
+        _ = rfl := sd4_symm_trans_self Circle.loop)
+  (fTot, ((gTot, hInv), (gTot, hInvR)))
+
+def pointedCircleLoopPath :
+    ((Circle, Circle.base) : TotalSmallDispObjU1 (GrpdCat 0) PointedSpaceDispCat) =
+      (Circle, Circle.base) :=
+  (pointedSpace_SIP (Circle, Circle.base) (Circle, Circle.base)).fst pointedCircleLoopEquiv
+
+theorem sumInlTt_loop_eq_refl_any {Y : Type}
+    (p : (inl tt : Sum Unit Y) = (inl tt : Sum Unit Y)) :
+    p = rfl :=
+  calc
+    p = sumEqDecode (inl tt) (inl tt) (sumEqEncode (inl tt) (inl tt) p) :=
+      Eq.symm (sumEqDecode_encode (inl tt) (inl tt) p)
+    _ = sumEqDecode (inl tt) (inl tt) (rfl : tt = tt) :=
+      sd4Ap (sumEqDecode (inl tt) (inl tt))
+        (unit_isSet tt tt (sumEqEncode (inl tt) (inl tt) p) rfl)
+    _ = rfl := rfl
+
+theorem pointedHom_ext_at_refl_loop {X : Type} (x0 : X)
+    (hLoopRefl : forall (r : x0 = x0), r = rfl)
+    (fn : X -> X) (pFn : fn = (fun (z : X) => z)) (q : fn x0 = x0) :
+    ((fn, q) : TotalSmallDispHomU1 (GrpdCat 0) PointedSpaceDispCat (X, x0) (X, x0)) =
+      ((fun (z : X) => z), rfl) :=
+  let qTrans : x0 = x0 :=
+    Eq.ndrec (X -> X) fn (fun (k : X -> X) => k x0 = x0) q (fun (z : X) => z) pFn
+  Eq.trans
+    (Eq.rec (X -> X) fn
+      (fun (k : X -> X) (pk : fn = k) =>
+        ((fn, q) : TotalSmallDispHomU1 (GrpdCat 0) PointedSpaceDispCat (X, x0) (X, x0)) =
+          (k, Eq.ndrec (X -> X) fn (fun (k0 : X -> X) => k0 x0 = x0) q k pk))
+      rfl (fun (z : X) => z) pFn)
+    (sd4Ap
+      (fun (r : x0 = x0) =>
+        (((fun (z : X) => z), r) :
+          TotalSmallDispHomU1 (GrpdCat 0) PointedSpaceDispCat (X, x0) (X, x0)))
+      (hLoopRefl qTrans))
+
+def swapBoolSheetOnUnitCircle : Sum Unit (Sum Bool Circle) -> Sum Unit (Sum Bool Circle) := by
+  intro s
+  cases s with
+  | inl _ => exact inl tt
+  | inr bc =>
+    cases bc with
+    | inl b =>
+      cases b with
+      | false => exact inr (inl true)
+      | true => exact inr (inl false)
+    | inr z => exact inr (inr z)
+
+theorem swapBoolSheetOnUnitCircle_invol (s : Sum Unit (Sum Bool Circle)) :
+    swapBoolSheetOnUnitCircle (swapBoolSheetOnUnitCircle s) = s := by
+  cases s with
+  | inl _ => rfl
+  | inr bc =>
+    cases bc with
+    | inl b =>
+      cases b with
+      | false => rfl
+      | true => rfl
+    | inr _ => rfl
+
+def pointedCircleSheetSwapEquiv :
+    TotalSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat
+      (Sum Unit (Sum Bool Circle), (inl tt : Sum Unit (Sum Bool Circle)))
+      (Sum Unit (Sum Bool Circle), (inl tt : Sum Unit (Sum Bool Circle))) :=
+  let hComp :
+      (fun (s : Sum Unit (Sum Bool Circle)) =>
+        swapBoolSheetOnUnitCircle (swapBoolSheetOnUnitCircle s)) =
+      (fun (s : Sum Unit (Sum Bool Circle)) => s) :=
+    gf4_funext
+      (fun (s : Sum Unit (Sum Bool Circle)) =>
+        swapBoolSheetOnUnitCircle (swapBoolSheetOnUnitCircle s))
+      (fun (s : Sum Unit (Sum Bool Circle)) => s)
+      swapBoolSheetOnUnitCircle_invol
+  let fTot : TotalSmallDispHomU1 (GrpdCat 0) PointedSpaceDispCat
+      (Sum Unit (Sum Bool Circle), (inl tt : Sum Unit (Sum Bool Circle)))
+      (Sum Unit (Sum Bool Circle), (inl tt : Sum Unit (Sum Bool Circle))) :=
+    (swapBoolSheetOnUnitCircle, rfl)
+  let hSelf :=
+    pointedHom_ext_at_refl_loop
+      (inl tt : Sum Unit (Sum Bool Circle))
+      sumInlTt_loop_eq_refl_any
+      _
+      hComp
+      rfl
+  (fTot, ((fTot, hSelf), (fTot, hSelf)))
+
+def pointedCircleSheetSwapPath :
+    ((Sum Unit (Sum Bool Circle), (inl tt : Sum Unit (Sum Bool Circle))) :
+      TotalSmallDispObjU1 (GrpdCat 0) PointedSpaceDispCat) =
+    (Sum Unit (Sum Bool Circle), (inl tt : Sum Unit (Sum Bool Circle))) :=
+  (pointedSpace_SIP
+    (Sum Unit (Sum Bool Circle), (inl tt : Sum Unit (Sum Bool Circle)))
+    (Sum Unit (Sum Bool Circle), (inl tt : Sum Unit (Sum Bool Circle)))).fst
+    pointedCircleSheetSwapEquiv
+
+def extractSheetBoolFlag (s : Sum Unit (Sum Bool Circle)) : Bool := by
+  cases s with
+  | inl _ => exact false
+  | inr bc =>
+    cases bc with
+    | inl b => exact b
+    | inr _ => exact false
+
+theorem pointedCircleSheetSwapPath_ne_refl
+    (h : pointedCircleSheetSwapPath = rfl) : Empty :=
+  let pt : TotalSmallDispObjU1 (GrpdCat 0) PointedSpaceDispCat :=
+    (Sum Unit (Sum Bool Circle), (inl tt : Sum Unit (Sum Bool Circle)))
+  let hEquivEq :
+      pointedCircleSheetSwapEquiv =
+        idTotalSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat pt :=
+    calc
+      pointedCircleSheetSwapEquiv
+        = idToTotalSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat pt pt
+            pointedCircleSheetSwapPath :=
+          Eq.symm ((pointedSpace_SIP pt pt).snd.snd pointedCircleSheetSwapEquiv)
+      _ = idTotalSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat pt :=
+          sd4Ap (idToTotalSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat pt pt) h
+  let hTrueEqFalse : true = false :=
+    sd4Ap
+      (fun (e : TotalSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat pt pt) =>
+        extractSheetBoolFlag (e.fst.fst (inr (inl false))))
+      hEquivEq
+  seg_bool_false_ne_true (Eq.symm hTrueEqFalse)
+
+def swapSumUnitBool : Sum Unit Bool -> Sum Unit Bool := by
+  intro s
+  cases s with
+  | inl _ => exact inr false
+  | inr b =>
+    cases b with
+    | false => exact inl tt
+    | true => exact inr true
+
+theorem swapSumUnitBool_invol (s : Sum Unit Bool) :
+    swapSumUnitBool (swapSumUnitBool s) = s := by
+  cases s with
+  | inl _ => rfl
+  | inr b =>
+    cases b with
+    | false => rfl
+    | true => rfl
+
+theorem pointedHom_ext_on_set {X : Type} (hSetX : IsSetGrpd X) (x0 : X)
+    (fn : X -> X) (pFn : fn = (fun (z : X) => z)) (q : fn x0 = x0) :
+    ((fn, q) : TotalSmallDispHomU1 (GrpdCat 0) PointedSpaceDispCat (X, x0) (X, x0)) =
+      ((fun (z : X) => z), rfl) :=
+  let qTrans : x0 = x0 :=
+    Eq.ndrec (X -> X) fn (fun (k : X -> X) => k x0 = x0) q (fun (z : X) => z) pFn
+  Eq.trans
+    (Eq.rec (X -> X) fn
+      (fun (k : X -> X) (pk : fn = k) =>
+        ((fn, q) : TotalSmallDispHomU1 (GrpdCat 0) PointedSpaceDispCat (X, x0) (X, x0)) =
+          (k, Eq.ndrec (X -> X) fn (fun (k0 : X -> X) => k0 x0 = x0) q k pk))
+      rfl (fun (z : X) => z) pFn)
+    (sd4Ap
+      (fun (r : x0 = x0) =>
+        (((fun (z : X) => z), r) :
+          TotalSmallDispHomU1 (GrpdCat 0) PointedSpaceDispCat (X, x0) (X, x0)))
+      (hSetX x0 x0 qTrans rfl))
+
+def pointedSumUnitBool_swap_eq :
+    ((Sum Unit Bool, (inl tt : Sum Unit Bool)) :
+      TotalSmallDispObjU1 (GrpdCat 0) PointedSpaceDispCat) =
+    (Sum Unit Bool, (inr false : Sum Unit Bool)) :=
+  let hSetSUB : IsSetGrpd (Sum Unit Bool) := sum_isSet unit_isSet seg_bool_isSet
+  let hSwapComp :
+      (fun (s : Sum Unit Bool) => swapSumUnitBool (swapSumUnitBool s)) =
+        (fun (s : Sum Unit Bool) => s) :=
+    gf4_funext
+      (fun (s : Sum Unit Bool) => swapSumUnitBool (swapSumUnitBool s))
+      (fun (s : Sum Unit Bool) => s)
+      swapSumUnitBool_invol
+  let fTot : TotalSmallDispHomU1 (GrpdCat 0) PointedSpaceDispCat
+      (Sum Unit Bool, (inl tt : Sum Unit Bool)) (Sum Unit Bool, (inr false : Sum Unit Bool)) :=
+    (swapSumUnitBool, rfl)
+  let gTot : TotalSmallDispHomU1 (GrpdCat 0) PointedSpaceDispCat
+      (Sum Unit Bool, (inr false : Sum Unit Bool)) (Sum Unit Bool, (inl tt : Sum Unit Bool)) :=
+    (swapSumUnitBool, rfl)
+  (pointedSpace_SIP (Sum Unit Bool, inl tt) (Sum Unit Bool, inr false)).fst
+    (fTot,
+      ((gTot, pointedHom_ext_on_set hSetSUB (inl tt) _ hSwapComp rfl),
+       (gTot, pointedHom_ext_on_set hSetSUB (inr false) _ hSwapComp rfl)))
+
+-- `NC-42b` (iv) Pointed Non-Equivalence & Non-Equality Obstruction (`-> Empty`):
+
+theorem sumInlTt_loop_isProp
+    (p : (inl tt : Sum Unit Circle) = (inl tt : Sum Unit Circle)) :
+    p = rfl :=
+  calc
+    p = sumEqDecode (inl tt) (inl tt) (sumEqEncode (inl tt) (inl tt) p) :=
+      Eq.symm (sumEqDecode_encode (inl tt) (inl tt) p)
+    _ = sumEqDecode (inl tt) (inl tt) (rfl : tt = tt) :=
+      sd4Ap (sumEqDecode (inl tt) (inl tt))
+        (unit_isSet tt tt (sumEqEncode (inl tt) (inl tt) p) rfl)
+    _ = rfl := rfl
+
+def projCircleFromSum : Sum Unit Circle -> Circle := by
+  intro s
+  cases s with
+  | inl _ => exact Circle.base
+  | inr z => exact z
+
+theorem sumInrCircle_not_loopProp
+    (hProp : IsProp ((inr Circle.base : Sum Unit Circle) = (inr Circle.base : Sum Unit Circle))) :
+    Empty :=
+  let loopInr : (inr Circle.base : Sum Unit Circle) = inr Circle.base :=
+    sd4Ap (fun (z : Circle) => (inr z : Sum Unit Circle)) Circle.loop
+  let hTriv : loopInr = rfl := hProp loopInr rfl
+  let hLoop : Circle.loop = rfl :=
+    calc
+      Circle.loop
+        = sd4Ap (fun (z : Circle) => projCircleFromSum (inr z)) Circle.loop :=
+          Eq.rec Circle Circle.base
+            (fun (w : Circle) (pw : Circle.base = w) =>
+              pw = sd4Ap (fun (z : Circle) => z) pw)
+            rfl Circle.base Circle.loop
+      _ = sd4Ap projCircleFromSum loopInr :=
+          Eq.symm (sd4_ap_comp projCircleFromSum (fun (z : Circle) => (inr z : Sum Unit Circle)) Circle.loop)
+      _ = rfl := sd4Ap (sd4Ap projCircleFromSum) hTriv
+  Circle.loop_ne_refl hLoop
+
+theorem pointedEquiv_preserves_loop_isProp
+    (p q : TotalSmallDispObjU1 (GrpdCat 0) PointedSpaceDispCat)
+    (hLoopP : IsProp (p.snd = p.snd))
+    (eTot : TotalSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat p q) :
+    IsProp (q.snd = q.snd) :=
+  let eqPQ : p = q := (pointedSpace_SIP p q).fst eTot
+  Eq.ndrec
+    (TotalSmallDispObjU1 (GrpdCat 0) PointedSpaceDispCat)
+    p
+    (fun (z : TotalSmallDispObjU1 (GrpdCat 0) PointedSpaceDispCat) => IsProp (z.snd = z.snd))
+    hLoopP
+    q
+    eqPQ
+
+theorem pointedSumUnitCircle_not_equiv
+    (eTot : TotalSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat
+      (Sum Unit Circle, (inl tt : Sum Unit Circle))
+      (Sum Unit Circle, (inr Circle.base : Sum Unit Circle))) :
+    Empty :=
+  sumInrCircle_not_loopProp
+    (pointedEquiv_preserves_loop_isProp
+      (Sum Unit Circle, (inl tt : Sum Unit Circle))
+      (Sum Unit Circle, (inr Circle.base : Sum Unit Circle))
+      (fun (u v : (inl tt : Sum Unit Circle) = inl tt) =>
+        Eq.trans (sumInlTt_loop_isProp u) (Eq.symm (sumInlTt_loop_isProp v)))
+      eTot)
+
+theorem pointedSumUnitCircle_ne
+    (hEq :
+      ((Sum Unit Circle, (inl tt : Sum Unit Circle)) :
+        TotalSmallDispObjU1 (GrpdCat 0) PointedSpaceDispCat) =
+      (Sum Unit Circle, (inr Circle.base : Sum Unit Circle))) :
+    Empty :=
+  pointedSumUnitCircle_not_equiv
+    (idToTotalSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat
+      (Sum Unit Circle, inl tt) (Sum Unit Circle, inr Circle.base) hEq)
+
+-- `NC-42b` (iii) Non-Univalent Displayed Structure `IndiscreteBoolNativeDispCat` over `TerminalCat`:
+
+def IndiscreteBoolNativeDispCat : NativeDispCat TerminalCat :=
+  @NativeDispCat.mk TerminalCat
+    (fun (_ : Unit) => Bool)
+    (fun (_ _ : Unit) (_ : Unit) (_ _ : Bool) => Unit)
+    (fun (_ : Unit) (_ : Bool) => tt)
+    (fun (_ _ _ : Unit) (_ _ : Unit) (_ _ _ : Bool) (_ _ : Unit) => tt)
+    (fun (_ _ : Unit) (_ : Unit) (_ _ : Bool) (_ : Unit) => rfl)
+    (fun (_ _ : Unit) (_ : Unit) (_ _ : Bool) (_ : Unit) => rfl)
+    (fun (_ _ _ _ : Unit) (_ _ _ : Unit) (_ _ _ _ : Bool) (_ _ _ : Unit) => rfl)
+
+theorem indiscreteBoolDisp_not_univalent
+    (hUnivD : IsUnivalentNativeDispCat TerminalCat IndiscreteBoolNativeDispCat) :
+    Empty :=
+  let eqv := hUnivD tt false true
+  let falseEqTrue : false = true :=
+    eqv.fst (tt, ((tt, rfl), (tt, rfl)))
+  seg_bool_false_ne_true falseEqTrue
+
+theorem indiscreteBoolTotal_not_univalent
+    (hTot : forall (p q : TotalNativeDispObj TerminalCat IndiscreteBoolNativeDispCat),
+      IsEquivMap (idToTotalDispEquiv1 TerminalCat IndiscreteBoolNativeDispCat p q)) :
+    Empty :=
+  let eqv := hTot (tt, false) (tt, true)
+  let pairEq : ((tt, false) : TotalNativeDispObj TerminalCat IndiscreteBoolNativeDispCat) = (tt, true) :=
+    eqv.fst ((tt, tt), (((tt, tt), rfl), ((tt, tt), rfl)))
+  seg_bool_false_ne_true
+    (sd4Ap (fun (p : TotalNativeDispObj TerminalCat IndiscreteBoolNativeDispCat) => p.snd) pairEq)
+
+-- ============================================================================
+-- 5. Coherent All-`n` Simplicial Nerve `nativeInfty1Nerve (C : StrictCat 0)` (`0` `hSetObj`,
+--    `0` `hSetHom`!) & `IsUnivalentNativeInfty1Cat C ↔ IsCompleteAllNSegalSpace (nativeInfty1Nerve C)`
+-- ============================================================================
+
+def ChainTo (C : StrictCat 0) (p : Nat) : Obj C -> Type :=
+  Nat.rec
+    (fun (_ : Nat) => Obj C -> Type)
+    (fun (_ : Obj C) => Unit)
+    (fun (_ : Nat) (prev : Obj C -> Type) (z : Obj C) =>
+      Sigma (x : Obj C), Prod (prev x) (Obj (Hom C x z)))
+    p
+
+def NativeNerveSimplex (C : StrictCat 0) (n : Nat) : Type :=
+  Sigma (z : Obj C), ChainTo C n z
+
+def postcompChain (C : StrictCat 0) (p : Nat) :
+    forall (x z : Obj C), Obj (Hom C x z) -> ChainTo C p x -> ChainTo C p z :=
+  Nat.rec
+    (fun (vp : Nat) =>
+      forall (x z : Obj C), Obj (Hom C x z) -> ChainTo C vp x -> ChainTo C vp z)
+    (fun (_ _ : Obj C) (_ : _) (_ : Unit) => tt)
+    (fun (pPred : Nat) _ (x z : Obj C) (k : Obj (Hom C x z))
+         (c : Sigma (u : Obj C), Prod (ChainTo C pPred u) (Obj (Hom C u x))) =>
+      (c.fst, (c.snd.fst, compCat C k c.snd.snd)))
+    p
+
+def postcompChain_id (C : StrictCat 0) (p : Nat) :
+    forall (z : Obj C) (c : ChainTo C p z), postcompChain C p z z (idCat C z) c = c :=
+  Nat.rec
+    (fun (vp : Nat) =>
+      forall (z : Obj C) (c : ChainTo C vp z), postcompChain C vp z z (idCat C z) c = c)
+    (fun (_ : Obj C) (_ : Unit) => rfl)
+    (fun (_ : Nat) _ (_ : Obj C) (_ : _) => rfl)
+    p
+
+def postcompChain_comp (C : StrictCat 0) (p : Nat) :
+    forall (x y z : Obj C) (h : Obj (Hom C y z)) (k : Obj (Hom C x y)) (c : ChainTo C p x),
+      postcompChain C p y z h (postcompChain C p x y k c) =
+        postcompChain C p x z (compCat C h k) c :=
+  Nat.rec
+    (fun (vp : Nat) =>
+      forall (x y z : Obj C) (h : Obj (Hom C y z)) (k : Obj (Hom C x y)) (c : ChainTo C vp x),
+        postcompChain C vp y z h (postcompChain C vp x y k c) =
+          postcompChain C vp x z (compCat C h k) c)
+    (fun (_ _ _ : Obj C) (_ : _) (_ : _) (_ : Unit) => rfl)
+    (fun (_ : Nat) _ (_ _ _ : Obj C) (_ : _) (_ : _) (_ : _) => rfl)
+    p
+
+def actChainByN (C : StrictCat 0) (n : Nat) :
+    forall (p : Nat) (z : Obj C), SimplexMapAug p n -> ChainTo C n z -> ChainTo C p z :=
+  Nat.rec
+    (fun (vn : Nat) =>
+      forall (p : Nat) (z : Obj C), SimplexMapAug p vn -> ChainTo C vn z -> ChainTo C p z)
+    (fun (p : Nat) =>
+      Nat.rec
+        (fun (vp : Nat) => forall (z : Obj C), SimplexMapAug vp 0 -> Unit -> ChainTo C vp z)
+        (fun (_ : Obj C) (_ : Unit) (_ : Unit) => tt)
+        (fun (pPred : Nat) _ (z : Obj C) (e : Empty) (_ : Unit) =>
+          Empty.rec (fun _ => ChainTo C (Nat.succ pPred) z) e)
+        p)
+    (fun (nPred : Nat)
+         (ihN : forall (p : Nat) (z : Obj C),
+           SimplexMapAug p nPred -> ChainTo C nPred z -> ChainTo C p z) =>
+      fun (p : Nat) =>
+        Nat.rec
+          (fun (vp : Nat) =>
+            forall (z : Obj C),
+              SimplexMapAug vp (Nat.succ nPred) ->
+              ChainTo C (Nat.succ nPred) z ->
+              ChainTo C vp z)
+          (fun (_ : Obj C) (_ : Unit) (_ : _) => tt)
+          (fun (pPred : Nat)
+               (ihP :
+                 forall (z : Obj C),
+                   SimplexMapAug pPred (Nat.succ nPred) ->
+                   ChainTo C (Nat.succ nPred) z ->
+                   ChainTo C pPred z)
+               (z : Obj C)
+               (phi : Sum (SimplexMapAug (Nat.succ pPred) nPred) (SimplexMapAug pPred (Nat.succ nPred)))
+               (s : Sigma (x : Obj C), Prod (ChainTo C nPred x) (Obj (Hom C x z))) =>
+            sumCase
+              (fun (phiSkip : SimplexMapAug (Nat.succ pPred) nPred) =>
+                postcompChain C (Nat.succ pPred) s.fst z s.snd.snd
+                  (ihN (Nat.succ pPred) s.fst phiSkip s.snd.fst))
+              (fun (phiTake : SimplexMapAug pPred (Nat.succ nPred)) =>
+                (s.fst,
+                  (ihP s.fst phiTake (s.fst, (s.snd.fst, idCat C s.fst)),
+                   s.snd.snd)))
+              phi)
+          p)
+    n
+
+def actChainAug (C : StrictCat 0) (p n : Nat) (z : Obj C)
+    (phi : SimplexMapAug p n) (s : ChainTo C n z) : ChainTo C p z :=
+  actChainByN C n p z phi s
+
+def actChainAug_postcomp_byN (C : StrictCat 0) (n : Nat) :
+    forall (p : Nat) (y z : Obj C) (h : Obj (Hom C y z))
+      (phi : SimplexMapAug p n) (s : ChainTo C n y),
+      actChainAug C p n z phi (postcompChain C n y z h s) =
+        postcompChain C p y z h (actChainAug C p n y phi s) := by
+  induction n with
+  | zero =>
+    intro p y z h phi s
+    cases p with
+    | zero => rfl
+    | succ pPred =>
+      exact Empty.rec (fun _ =>
+        actChainAug C (Nat.succ pPred) 0 z phi (postcompChain C 0 y z h s) =
+          postcompChain C (Nat.succ pPred) y z h (actChainAug C (Nat.succ pPred) 0 y phi s)) phi
+  | succ nPred _ =>
+    intro p
+    induction p with
+    | zero =>
+      intro y z h phi s
+      rfl
+    | succ pPred _ =>
+      intro y z h phi s
+      cases phi with
+      | inl phiSkip =>
+        exact Eq.symm
+          (postcompChain_comp C (Nat.succ pPred) s.fst y z h s.snd.snd
+            (actChainAug C (Nat.succ pPred) nPred s.fst phiSkip s.snd.fst))
+      | inr _ =>
+        rfl
+
+theorem actChainAug_mapSkip (C : StrictCat 0) (n : Nat) (p : Nat)
+    (z : Obj C) (psi : SimplexMapAug p n) (sInit : ChainTo C n z) :
+    actChainAug C p (Nat.succ n) z (mapSkip p n psi) (z, (sInit, idCat C z)) =
+      actChainAug C p n z psi sInit := by
+  cases p with
+  | zero => rfl
+  | succ pPred =>
+    exact postcompChain_id C (Nat.succ pPred) z
+      (actChainAug C (Nat.succ pPred) n z psi sInit)
+
+theorem actChainAug_id (C : StrictCat 0) (n : Nat) :
+    forall (z : Obj C) (s : ChainTo C n z),
+      actChainAug C n n z (mapIdAug n) s = s := by
+  induction n with
+  | zero =>
+    intro z s
+    rfl
+  | succ nPred ih =>
+    intro z s
+    exact sd4Ap
+      (fun (c0 : ChainTo C nPred s.fst) =>
+        ((s.fst, (c0, s.snd.snd)) : ChainTo C (Nat.succ nPred) z))
+      (Eq.trans
+        (actChainAug_mapSkip C nPred nPred s.fst (mapIdAug nPred) s.snd.fst)
+        (ih s.fst s.snd.fst))
+
+def actChainAug_comp_byN (C : StrictCat 0) (n : Nat) :
+    forall (q p : Nat) (z : Obj C)
+      (g : SimplexMapAug q n) (f : SimplexMapAug p q) (s : ChainTo C n z),
+      actChainAug C p n z (mapCompAug p q n g f) s =
+        actChainAug C p q z f (actChainAug C q n z g s) := by
+  induction n with
+  | zero =>
+    intro q p z g f s
+    cases q with
+    | zero =>
+      cases p with
+      | zero => rfl
+      | succ pPred =>
+        exact Empty.rec (fun _ =>
+          actChainAug C (Nat.succ pPred) 0 z (mapCompAug (Nat.succ pPred) 0 0 g f) s =
+            actChainAug C (Nat.succ pPred) 0 z f (actChainAug C 0 0 z g s)) f
+    | succ qPred =>
+      exact Empty.rec (fun _ =>
+        actChainAug C p 0 z (mapCompAug p (Nat.succ qPred) 0 g f) s =
+          actChainAug C p (Nat.succ qPred) z f (actChainAug C (Nat.succ qPred) 0 z g s)) g
+  | succ nPred ihN =>
+    intro q
+    induction q with
+    | zero =>
+      intro p z g f s
+      cases p with
+      | zero => rfl
+      | succ pPred =>
+        exact Empty.rec (fun _ =>
+          actChainAug C (Nat.succ pPred) (Nat.succ nPred) z
+            (mapCompAug (Nat.succ pPred) 0 (Nat.succ nPred) g f) s =
+          actChainAug C (Nat.succ pPred) 0 z f
+            (actChainAug C 0 (Nat.succ nPred) z g s)) f
+    | succ qPred ihQ =>
+      intro p
+      induction p with
+      | zero =>
+        intro z g f s
+        rfl
+      | succ pPred ihP =>
+        intro z g f s
+        cases g with
+        | inl gSkip =>
+          exact
+            calc
+              postcompChain C (Nat.succ pPred) s.fst z s.snd.snd
+                  (actChainAug C (Nat.succ pPred) nPred s.fst
+                    (mapCompAug (Nat.succ pPred) (Nat.succ qPred) nPred gSkip f) s.snd.fst)
+                = postcompChain C (Nat.succ pPred) s.fst z s.snd.snd
+                    (actChainAug C (Nat.succ pPred) (Nat.succ qPred) s.fst f
+                      (actChainAug C (Nat.succ qPred) nPred s.fst gSkip s.snd.fst)) :=
+                  sd4Ap (postcompChain C (Nat.succ pPred) s.fst z s.snd.snd)
+                    (ihN (Nat.succ qPred) (Nat.succ pPred) s.fst gSkip f s.snd.fst)
+              _ = actChainAug C (Nat.succ pPred) (Nat.succ qPred) z f
+                    (postcompChain C (Nat.succ qPred) s.fst z s.snd.snd
+                      (actChainAug C (Nat.succ qPred) nPred s.fst gSkip s.snd.fst)) :=
+                  Eq.symm
+                    (actChainAug_postcomp_byN C (Nat.succ qPred) (Nat.succ pPred) s.fst z s.snd.snd
+                      f (actChainAug C (Nat.succ qPred) nPred s.fst gSkip s.snd.fst))
+        | inr gTake =>
+          cases f with
+          | inl fSkip =>
+            exact
+              calc
+                actChainAug C (Nat.succ pPred) (Nat.succ nPred) z
+                    (mapCompAug (Nat.succ pPred) qPred (Nat.succ nPred) gTake fSkip) s
+                  = actChainAug C (Nat.succ pPred) qPred z fSkip
+                      (actChainAug C qPred (Nat.succ nPred) z gTake s) :=
+                    ihQ (Nat.succ pPred) z gTake fSkip s
+                _ = actChainAug C (Nat.succ pPred) qPred z fSkip
+                      (postcompChain C qPred s.fst z s.snd.snd
+                        (actChainAug C qPred (Nat.succ nPred) s.fst gTake
+                          (s.fst, (s.snd.fst, idCat C s.fst)))) :=
+                    sd4Ap (actChainAug C (Nat.succ pPred) qPred z fSkip)
+                      (actChainAug_postcomp_byN C (Nat.succ nPred) qPred s.fst z s.snd.snd gTake
+                        (s.fst, (s.snd.fst, idCat C s.fst)))
+                _ = postcompChain C (Nat.succ pPred) s.fst z s.snd.snd
+                      (actChainAug C (Nat.succ pPred) qPred s.fst fSkip
+                        (actChainAug C qPred (Nat.succ nPred) s.fst gTake
+                          (s.fst, (s.snd.fst, idCat C s.fst)))) :=
+                    actChainAug_postcomp_byN C qPred (Nat.succ pPred) s.fst z s.snd.snd fSkip
+                      (actChainAug C qPred (Nat.succ nPred) s.fst gTake
+                        (s.fst, (s.snd.fst, idCat C s.fst)))
+          | inr fTake =>
+            exact sd4Ap
+              (fun (c0 : ChainTo C pPred s.fst) =>
+                ((s.fst, (c0, s.snd.snd)) : ChainTo C (Nat.succ pPred) z))
+              (ihP s.fst (inr gTake) fTake (s.fst, (s.snd.fst, idCat C s.fst)))
+
+def embedNerveSimplex (C : StrictCat 0) (n : Nat) (t : NativeNerveSimplex C n) :
+    ChainTo C (Nat.succ n) t.fst :=
+  (t.fst, (t.snd, idCat C t.fst))
+
+def projectNerveSimplex (C : StrictCat 0) (p : Nat) (z : Obj C)
+    (c : ChainTo C (Nat.succ p) z) : NativeNerveSimplex C p :=
+  (c.fst, c.snd.fst)
+
+def nativeNerveAct (C : StrictCat 0) (p n : Nat)
+    (phi : SimplexMapCode p n) (t : NativeNerveSimplex C n) : NativeNerveSimplex C p :=
+  projectNerveSimplex C p t.fst
+    (actChainAug C (Nat.succ p) (Nat.succ n) t.fst phi (embedNerveSimplex C n t))
+
+theorem nativeNerveAct_id (C : StrictCat 0) (n : Nat) (t : NativeNerveSimplex C n) :
+    nativeNerveAct C n n (mapId n) t = t :=
+  sd4Ap (projectNerveSimplex C n t.fst)
+    (actChainAug_id C (Nat.succ n) t.fst (embedNerveSimplex C n t))
+
+def nativeNerveAct_comp (C : StrictCat 0) (p q n : Nat)
+    (g : SimplexMapCode q n) (f : SimplexMapCode p q) (t : NativeNerveSimplex C n) :
+    nativeNerveAct C p n (mapComp p q n g f) t =
+      nativeNerveAct C p q f (nativeNerveAct C q n g t) :=
+  let u := actChainAug C (Nat.succ q) (Nat.succ n) t.fst g (embedNerveSimplex C n t)
+  calc
+    projectNerveSimplex C p t.fst
+        (actChainAug C (Nat.succ p) (Nat.succ n) t.fst (mapComp p q n g f)
+          (embedNerveSimplex C n t))
+      = projectNerveSimplex C p t.fst
+          (actChainAug C (Nat.succ p) (Nat.succ q) t.fst f u) :=
+        sd4Ap (projectNerveSimplex C p t.fst)
+          (actChainAug_comp_byN C (Nat.succ n) (Nat.succ q) (Nat.succ p) t.fst g f
+            (embedNerveSimplex C n t))
+    _ = projectNerveSimplex C p t.fst
+          (postcompChain C (Nat.succ p) u.fst t.fst u.snd.snd
+            (actChainAug C (Nat.succ p) (Nat.succ q) u.fst f
+              (u.fst, (u.snd.fst, idCat C u.fst)))) :=
+        sd4Ap (projectNerveSimplex C p t.fst)
+          (actChainAug_postcomp_byN C (Nat.succ q) (Nat.succ p) u.fst t.fst u.snd.snd f
+            (u.fst, (u.snd.fst, idCat C u.fst)))
+    _ = nativeNerveAct C p q f (nativeNerveAct C q n g t) := rfl
+
+/-- **Coherent All-`n` Simplicial Nerve `nativeInfty1Nerve (C : StrictCat 0) : FullSimplicialSpace`**
+    (`0` Axioms, `0` `hSetObj`, `0` `hSetHom` — works directly on `Path Circle`!): -/
+def nativeInfty1Nerve (C : StrictCat 0) : FullSimplicialSpace :=
+  (NativeNerveSimplex C,
+    (nativeNerveAct C,
+      (nativeNerveAct_id C,
+       nativeNerveAct_comp C)))
+
+theorem nativeNerve_initFace (C : StrictCat 0) (m : Nat)
+    (s : NativeNerveSimplex C (Nat.succ m)) :
+    nativeNerveAct C m (Nat.succ m) (initFaceCode m) s = (s.snd.fst, s.snd.snd.fst) :=
+  sd4Ap (projectNerveSimplex C m s.fst)
+    (Eq.trans
+      (postcompChain_id C (Nat.succ m) s.fst
+        (actChainAug C (Nat.succ m) (Nat.succ m) s.fst (mapId m) s.snd))
+      (actChainAug_id C (Nat.succ m) s.fst s.snd))
+
+def nativeNerveEdgeFibMap (C : StrictCat 0) (vMid : NativeNerveSimplex C 0)
+    (xf : Sigma (xNext : Obj C), Obj (Hom C vMid.fst xNext)) :
+    Sigma (e1 : NativeNerveSimplex C 1), vMid = fsSrc1 (nativeInfty1Nerve C) e1 :=
+  (((xf.fst, (vMid.fst, (tt, xf.snd))) : NativeNerveSimplex C 1),
+   (rfl : vMid = fsSrc1 (nativeInfty1Nerve C) (xf.fst, (vMid.fst, (tt, xf.snd)))))
+
+def nativeNerveEdgeFib_isEquiv (C : StrictCat 0) (vMid : NativeNerveSimplex C 0) :
+    IsEquivMap (nativeNerveEdgeFibMap C vMid) :=
+  ((fun (ef : Sigma (e1 : NativeNerveSimplex C 1),
+        vMid = fsSrc1 (nativeInfty1Nerve C) e1) =>
+      Eq.rec (NativeNerveSimplex C 0) vMid
+        (fun (v0 : NativeNerveSimplex C 0) (_ : vMid = v0) =>
+          Obj (Hom C v0.fst ef.fst.fst) -> Sigma (xN : Obj C), Obj (Hom C vMid.fst xN))
+        (fun (f0 : Obj (Hom C vMid.fst ef.fst.fst)) =>
+          ((ef.fst.fst, f0) : Sigma (xN : Obj C), Obj (Hom C vMid.fst xN)))
+        (fsSrc1 (nativeInfty1Nerve C) ef.fst)
+        ef.snd
+        ef.fst.snd.snd.snd),
+    (fun (_ : Sigma (xNext : Obj C), Obj (Hom C vMid.fst xNext)) => rfl,
+     fun (ef : Sigma (e1 : NativeNerveSimplex C 1),
+        vMid = fsSrc1 (nativeInfty1Nerve C) e1) =>
+      Eq.rec (NativeNerveSimplex C 0) vMid
+        (fun (v0 : NativeNerveSimplex C 0) (pv : vMid = v0) =>
+          forall (xN : Obj C) (fM : Obj (Hom C v0.fst xN)),
+            nativeNerveEdgeFibMap C vMid
+              (Eq.rec (NativeNerveSimplex C 0) vMid
+                (fun (w0 : NativeNerveSimplex C 0) (_ : vMid = w0) =>
+                  Obj (Hom C w0.fst xN) -> Sigma (xN0 : Obj C), Obj (Hom C vMid.fst xN0))
+                (fun (f0 : Obj (Hom C vMid.fst xN)) =>
+                  ((xN, f0) : Sigma (xN0 : Obj C), Obj (Hom C vMid.fst xN0)))
+                v0 pv fM) =
+            (((xN, (v0.fst, (tt, fM))) : NativeNerveSimplex C 1), pv))
+        (fun (_ : Obj C) (_ : _) => rfl)
+        (fsSrc1 (nativeInfty1Nerve C) ef.fst)
+        ef.snd
+        ef.fst.fst
+        ef.fst.snd.snd.snd))
+
+def nativeNerveEdgeFibTransportedMap (C : StrictCat 0)
+    (vMid vSp : NativeNerveSimplex C 0) (hEq : vSp = vMid)
+    (xf : Sigma (xNext : Obj C), Obj (Hom C vMid.fst xNext)) :
+    Sigma (e1 : NativeNerveSimplex C 1), vSp = fsSrc1 (nativeInfty1Nerve C) e1 :=
+  (((xf.fst, (vMid.fst, (tt, xf.snd))) : NativeNerveSimplex C 1),
+   (hEq : vSp = fsSrc1 (nativeInfty1Nerve C) (xf.fst, (vMid.fst, (tt, xf.snd)))))
+
+def nativeNerveEdgeFibTransported_isEquiv (C : StrictCat 0)
+    (vMid vSp : NativeNerveSimplex C 0) (hEq : vSp = vMid) :
+    IsEquivMap (nativeNerveEdgeFibTransportedMap C vMid vSp hEq) :=
+  Eq.rec (NativeNerveSimplex C 0) vSp
+    (fun (vM : NativeNerveSimplex C 0) (pEq : vSp = vM) =>
+      IsEquivMap (nativeNerveEdgeFibTransportedMap C vM vSp pEq))
+    (nativeNerveEdgeFib_isEquiv C vSp)
+    vMid hEq
+
+def nativeNerveSplitSimplexMap (C : StrictCat 0) (m : Nat)
+    (s : NativeNerveSimplex C (Nat.succ m)) :
+    Sigma (sInit : NativeNerveSimplex C m),
+      Sigma (xNext : Obj C), Obj (Hom C sInit.fst xNext) :=
+  (((s.snd.fst, s.snd.snd.fst) : NativeNerveSimplex C m),
+   ((s.fst, s.snd.snd.snd) : Sigma (xNext : Obj C), Obj (Hom C s.snd.fst xNext)))
+
+def nativeNerveSplitSimplex_isEquiv (C : StrictCat 0) (m : Nat) :
+    IsEquivMap (nativeNerveSplitSimplexMap C m) :=
+  ((fun (pr : Sigma (sInit : NativeNerveSimplex C m),
+        Sigma (xNext : Obj C), Obj (Hom C sInit.fst xNext)) =>
+      ((pr.snd.fst, (pr.fst.fst, (pr.fst.snd, pr.snd.snd))) : NativeNerveSimplex C (Nat.succ m))),
+    (fun (_ : NativeNerveSimplex C (Nat.succ m)) => rfl,
+     fun (_ : _) => rfl))
+
+theorem initFace_topVtx_eq_refl (k : Nat) :
+    initFace_topVtx_eq_lastEdge_src (Nat.succ k) = rfl :=
+  simplexMapCode_isSet 0 (Nat.succ (Nat.succ k))
+    (inl (inr tt)) (inl (inr tt))
+    (initFace_topVtx_eq_lastEdge_src (Nat.succ k)) rfl
+
+def nativeInfty1Nerve_spinePos_isEquiv (C : StrictCat 0) (j : Nat) :
+    IsEquivMap (segalSpineMapPosPair (nativeInfty1Nerve C) j).fst :=
+  let F := nativeInfty1Nerve C
+  Nat.rec
+    (fun (k : Nat) => IsEquivMap (segalSpineMapPosPair F k).fst)
+    (id_isEquivMap (NativeNerveSimplex C 1))
+    (fun (k : Nat) (ih : IsEquivMap (segalSpineMapPosPair F k).fst) =>
+      let m := Nat.succ k
+      let ihFn := (segalSpineMapPosPair F k).fst
+      let ihTop := (segalSpineMapPosPair F k).snd
+      let directFn :
+          (Sigma (sInit : NativeNerveSimplex C m),
+            Sigma (xNext : Obj C), Obj (Hom C sInit.fst xNext)) ->
+          (SegalSpinePosPair F (Nat.succ k)).fst :=
+        fun (pr : Sigma (sInit : NativeNerveSimplex C m),
+              Sigma (xNext : Obj C), Obj (Hom C sInit.fst xNext)) =>
+          (ihFn pr.fst,
+            (((pr.snd.fst, (pr.fst.fst, (tt, pr.snd.snd))) : NativeNerveSimplex C 1),
+             ihTop pr.fst))
+      let hDirectEquiv : IsEquivMap directFn :=
+        @sigma_isEquivMap
+          (NativeNerveSimplex C m)
+          (SegalSpinePosPair F k).fst
+          (fun (sInit : NativeNerveSimplex C m) =>
+            Sigma (xNext : Obj C), Obj (Hom C sInit.fst xNext))
+          (fun (sp : (SegalSpinePosPair F k).fst) =>
+            Sigma (e1 : NativeNerveSimplex C 1), (SegalSpinePosPair F k).snd sp = fsSrc1 F e1)
+          ihFn
+          ih
+          (fun (sInit : NativeNerveSimplex C m) =>
+            nativeNerveEdgeFibTransportedMap C
+              (sInit.fst, tt)
+              ((SegalSpinePosPair F k).snd (ihFn sInit))
+              (ihTop sInit))
+          (fun (sInit : NativeNerveSimplex C m) =>
+            nativeNerveEdgeFibTransported_isEquiv C
+              (sInit.fst, tt)
+              ((SegalSpinePosPair F k).snd (ihFn sInit))
+              (ihTop sInit))
+      let splitFn := nativeNerveSplitSimplexMap C m
+      let compFn := fun (s : NativeNerveSimplex C (Nat.succ m)) => directFn (splitFn s)
+      homotopy_isEquivMap
+        compFn
+        (segalSpineMapPosPair F (Nat.succ k)).fst
+        (fun (s : NativeNerveSimplex C (Nat.succ m)) =>
+          let sInit0 : NativeNerveSimplex C m := (s.snd.fst, s.snd.snd.fst)
+          let sInitAct : NativeNerveSimplex C m := nativeNerveAct C m (Nat.succ m) (initFaceCode m) s
+          let eLast : NativeNerveSimplex C 1 := (s.fst, (s.snd.fst, (tt, s.snd.snd.snd)))
+          let cInit0 : ChainTo C m s.snd.fst := s.snd.snd.fst
+          let cInitAct : ChainTo C m s.snd.fst := sInitAct.snd
+          let hChain : cInit0 = cInitAct :=
+            Eq.symm
+              (Eq.trans
+                (actChainAug_mapSkip C m m s.snd.fst (mapIdAug m) s.snd.snd.fst)
+                (actChainAug_id C m s.snd.fst s.snd.snd.fst))
+          let hMidEq : ihTop sInitAct = ((segalSpineMapPosPair F (Nat.succ k)).fst s).snd.snd :=
+            sd4Ap
+              (fun (pCode : mapComp 0 m (Nat.succ m) (initFaceCode m) (topVtxCode m) =
+                  mapComp 0 1 (Nat.succ m) (lastEdgeCode m) (deltaCoface 0 0)) =>
+                Eq.trans (ihTop sInitAct)
+                  (congrArg (fun (phi : SimplexMapCode 0 (Nat.succ m)) =>
+                    nativeNerveAct C 0 (Nat.succ m) phi s) pCode))
+              (Eq.symm (initFace_topVtx_eq_refl k))
+          Eq.rec (ChainTo C m s.snd.fst) cInit0
+            (fun (cI : ChainTo C m s.snd.fst) (_ : cInit0 = cI) =>
+              forall (hMidI : (SegalSpinePosPair F k).snd (ihFn (s.snd.fst, cI)) = fsSrc1 F eLast),
+                (ihTop (s.snd.fst, cI) = hMidI) ->
+                ((ihFn sInit0, (eLast, ihTop sInit0)) : (SegalSpinePosPair F (Nat.succ k)).fst) =
+                  (ihFn (s.snd.fst, cI), (eLast, hMidI)))
+            (fun (hMid0 : (SegalSpinePosPair F k).snd (ihFn sInit0) = fsSrc1 F eLast)
+                 (hEqPath : ihTop sInit0 = hMid0) =>
+              sd4Ap
+                (fun (q : (SegalSpinePosPair F k).snd (ihFn sInit0) = fsSrc1 F eLast) =>
+                  ((ihFn sInit0, (eLast, q)) : (SegalSpinePosPair F (Nat.succ k)).fst))
+                hEqPath)
+            cInitAct
+            hChain
+            ((segalSpineMapPosPair F (Nat.succ k)).fst s).snd.snd
+            hMidEq)
+        (comp_isEquivMap directFn splitFn hDirectEquiv (nativeNerveSplitSimplex_isEquiv C m)))
+    j
+
+/-- **Every `C : StrictCat 0` Induces an All-`n` Segal Space `nativeInfty1Nerve C` (`∀ n : Nat`,
+    `0` Axioms, `0` `hSetObj`, `0` `hSetHom`)**! -/
+def nativeInfty1Nerve_isAllNSegalSpace (C : StrictCat 0) :
+    IsAllNSegalSpace (nativeInfty1Nerve C) :=
+  fun (n : Nat) =>
+    Nat.rec
+      (fun (m : Nat) => IsEquivMap (segalSpineMapN (nativeInfty1Nerve C) m))
+      (id_isEquivMap (NativeNerveSimplex C 0))
+      (fun (k : Nat) _ => nativeInfty1Nerve_spinePos_isEquiv C k)
+      n
+
+-- Equivalence Between Native Rezk Univalence & `IsCompleteAllNSegalSpace` (`0` `hSetObj`, `0` `hSetHom`):
+
+def nativeEquivToIsoSimplex (C : StrictCat 0) (e : NativeNerveSimplex C 1)
+    (he : IsNativeEquiv1 C e.snd.fst e.fst e.snd.snd.snd) :
+    IsIsoSimplex (fullToSimplicialSpace2 (nativeInfty1Nerve C)) e :=
+  let x0 := e.snd.fst
+  let x1 := e.fst
+  let f := e.snd.snd.snd
+  let g := he.fst
+  let eta := he.snd.fst
+  let eps := he.snd.snd.fst
+  let g1 : NativeNerveSimplex C 1 := (x0, (x1, (tt, g)))
+  let tL : NativeNerveSimplex C 2 := (x0, (x1, ((x0, (tt, f)), g)))
+  let tR : NativeNerveSimplex C 2 := (x1, (x0, ((x1, (tt, g)), f)))
+  PropTrunc.mk
+    ((g1,
+      (tL,
+        (rfl,
+          (rfl,
+           sd4Ap
+             (fun (k : Obj (Hom C x0 x0)) => ((x0, (x0, (tt, k))) : NativeNerveSimplex C 1))
+             eta)))),
+     (g1,
+      (tR,
+        (rfl,
+          (rfl,
+           sd4Ap
+             (fun (k : Obj (Hom C x1 x1)) => ((x1, (x1, (tt, k))) : NativeNerveSimplex C 1))
+             eps)))))
+
+def homOfObjEq (C : StrictCat 0) {a b : Obj C} (p : a = b) : Obj (Hom C a b) :=
+  Eq.ndrec (Obj C) a (fun (w : Obj C) => Obj (Hom C a w)) (idCat C a) b p
+
+theorem homOfObjEq_symm_comp (C : StrictCat 0) {a b : Obj C} (p : a = b) :
+    compCat C (homOfObjEq C (Eq.symm p)) (homOfObjEq C p) = idCat C a :=
+  Eq.rec (Obj C) a
+    (fun (w : Obj C) (pw : a = w) =>
+      compCat C (homOfObjEq C (Eq.symm pw)) (homOfObjEq C pw) = idCat C a)
+    rfl b p
+
+theorem homOfObjEq_comp_symm (C : StrictCat 0) {a b : Obj C} (p : a = b) :
+    compCat C (homOfObjEq C p) (homOfObjEq C (Eq.symm p)) = idCat C b :=
+  Eq.rec (Obj C) a
+    (fun (w : Obj C) (pw : a = w) =>
+      compCat C (homOfObjEq C pw) (homOfObjEq C (Eq.symm pw)) = idCat C w)
+    rfl b p
+
+theorem nerve1_eq_comm (C : StrictCat 0)
+    (eA eB : NativeNerveSimplex C 1) (h : eA = eB) :
+    compCat C
+      (homOfObjEq C (sd4Ap (fun (q : NativeNerveSimplex C 1) => q.fst) h))
+      eA.snd.snd.snd =
+    compCat C
+      eB.snd.snd.snd
+      (homOfObjEq C (sd4Ap (fun (q : NativeNerveSimplex C 1) => q.snd.fst) h)) :=
+  Eq.rec (NativeNerveSimplex C 1) eA
+    (fun (w : NativeNerveSimplex C 1) (hw : eA = w) =>
+      compCat C
+        (homOfObjEq C (sd4Ap (fun (q : NativeNerveSimplex C 1) => q.fst) hw))
+        eA.snd.snd.snd =
+      compCat C
+        w.snd.snd.snd
+        (homOfObjEq C (sd4Ap (fun (q : NativeNerveSimplex C 1) => q.snd.fst) hw)))
+    rfl eB h
+
+def extractLeftInvFromNerve2 (C : StrictCat 0) (x0 x1 : Obj C) (f : Obj (Hom C x0 x1))
+    (tL : NativeNerveSimplex C 2)
+    (h01 : ssEdge01 (fullToSimplicialSpace2 (nativeInfty1Nerve C)) tL = (x1, (x0, (tt, f))))
+    (h02 : ssEdge02 (fullToSimplicialSpace2 (nativeInfty1Nerve C)) tL = (x0, (x0, (tt, idCat C x0)))) :
+    Sigma (gL : Obj (Hom C x1 x0)), compCat C gL f = idCat C x0 :=
+  let z2 : Obj C := tL.fst
+  let z1 : Obj C := tL.snd.fst
+  let z0 : Obj C := tL.snd.snd.fst.fst
+  let u01 : Obj (Hom C z0 z1) := tL.snd.snd.fst.snd.snd
+  let u12 : Obj (Hom C z1 z2) := tL.snd.snd.snd
+  let q1 : z1 = x1 := sd4Ap (fun (q : NativeNerveSimplex C 1) => q.fst) h01
+  let q0 : z0 = x0 := sd4Ap (fun (q : NativeNerveSimplex C 1) => q.snd.fst) h01
+  let r2 : z2 = x0 := sd4Ap (fun (q : NativeNerveSimplex C 1) => q.fst) h02
+  let r0 : z0 = x0 := sd4Ap (fun (q : NativeNerveSimplex C 1) => q.snd.fst) h02
+  let hComm01 : compCat C (homOfObjEq C q1) u01 = compCat C f (homOfObjEq C q0) :=
+    nerve1_eq_comm C (z1, (z0, (tt, u01))) (x1, (x0, (tt, f))) h01
+  let hU01_q0 :
+      compCat C u01 (homOfObjEq C (Eq.symm q0)) =
+        compCat C (homOfObjEq C (Eq.symm q1)) f :=
+    calc
+      compCat C u01 (homOfObjEq C (Eq.symm q0))
+        = compCat C (compCat C (compCat C (homOfObjEq C (Eq.symm q1)) (homOfObjEq C q1)) u01)
+            (homOfObjEq C (Eq.symm q0)) :=
+          sd4Ap (fun (k : Obj (Hom C z1 z1)) => compCat C (compCat C k u01) (homOfObjEq C (Eq.symm q0)))
+            (Eq.symm (homOfObjEq_symm_comp C q1))
+      _ = compCat C (homOfObjEq C (Eq.symm q1))
+            (compCat C (compCat C f (homOfObjEq C q0)) (homOfObjEq C (Eq.symm q0))) :=
+          sd4Ap
+            (fun (k : Obj (Hom C z0 x1)) =>
+              compCat C (homOfObjEq C (Eq.symm q1)) (compCat C k (homOfObjEq C (Eq.symm q0))))
+            hComm01
+      _ = compCat C (homOfObjEq C (Eq.symm q1)) f :=
+          sd4Ap (fun (k : Obj (Hom C x0 x0)) => compCat C (homOfObjEq C (Eq.symm q1)) (compCat C f k))
+            (homOfObjEq_comp_symm C q0)
+  let hComm02 : compCat C (homOfObjEq C r2) (compCat C u12 u01) = homOfObjEq C r0 :=
+    nerve1_eq_comm C (z2, (z0, (tt, compCat C u12 u01))) (x0, (x0, (tt, idCat C x0))) h02
+  let gL : Obj (Hom C x1 x0) :=
+    compCat C (homOfObjEq C q0)
+      (compCat C (homOfObjEq C (Eq.symm r0))
+        (compCat C (homOfObjEq C r2) (compCat C u12 (homOfObjEq C (Eq.symm q1)))))
+  (gL,
+    calc
+      compCat C gL f
+        = compCat C (homOfObjEq C q0)
+            (compCat C (homOfObjEq C (Eq.symm r0))
+              (compCat C (homOfObjEq C r2)
+                (compCat C u12 (compCat C u01 (homOfObjEq C (Eq.symm q0)))))) :=
+          sd4Ap
+            (fun (k : Obj (Hom C x0 z1)) =>
+              compCat C (homOfObjEq C q0)
+                (compCat C (homOfObjEq C (Eq.symm r0))
+                  (compCat C (homOfObjEq C r2) (compCat C u12 k))))
+            (Eq.symm hU01_q0)
+      _ = compCat C (homOfObjEq C q0)
+            (compCat C (compCat C (homOfObjEq C (Eq.symm r0)) (homOfObjEq C r0))
+              (homOfObjEq C (Eq.symm q0))) :=
+          sd4Ap
+            (fun (k : Obj (Hom C z0 x0)) =>
+              compCat C (homOfObjEq C q0)
+                (compCat C (compCat C (homOfObjEq C (Eq.symm r0)) k) (homOfObjEq C (Eq.symm q0))))
+            hComm02
+      _ = compCat C (homOfObjEq C q0) (homOfObjEq C (Eq.symm q0)) :=
+          sd4Ap
+            (fun (k : Obj (Hom C z0 z0)) =>
+              compCat C (homOfObjEq C q0) (compCat C k (homOfObjEq C (Eq.symm q0))))
+            (homOfObjEq_symm_comp C r0)
+      _ = idCat C x0 := homOfObjEq_comp_symm C q0)
+
+def extractRightInvFromNerve2 (C : StrictCat 0) (x0 x1 : Obj C) (f : Obj (Hom C x0 x1))
+    (tR : NativeNerveSimplex C 2)
+    (h12 : ssEdge12 (fullToSimplicialSpace2 (nativeInfty1Nerve C)) tR = (x1, (x0, (tt, f))))
+    (h02 : ssEdge02 (fullToSimplicialSpace2 (nativeInfty1Nerve C)) tR = (x1, (x1, (tt, idCat C x1)))) :
+    Sigma (gR : Obj (Hom C x1 x0)), compCat C f gR = idCat C x1 :=
+  let z2 : Obj C := tR.fst
+  let z1 : Obj C := tR.snd.fst
+  let z0 : Obj C := tR.snd.snd.fst.fst
+  let u01 : Obj (Hom C z0 z1) := tR.snd.snd.fst.snd.snd
+  let u12 : Obj (Hom C z1 z2) := tR.snd.snd.snd
+  let q2 : z2 = x1 := sd4Ap (fun (q : NativeNerveSimplex C 1) => q.fst) h12
+  let q1 : z1 = x0 := sd4Ap (fun (q : NativeNerveSimplex C 1) => q.snd.fst) h12
+  let r2 : z2 = x1 := sd4Ap (fun (q : NativeNerveSimplex C 1) => q.fst) h02
+  let r0 : z0 = x1 := sd4Ap (fun (q : NativeNerveSimplex C 1) => q.snd.fst) h02
+  let hComm12 : compCat C (homOfObjEq C q2) u12 = compCat C f (homOfObjEq C q1) :=
+    nerve1_eq_comm C (z2, (z1, (tt, u12))) (x1, (x0, (tt, f))) h12
+  let hComm02 : compCat C (homOfObjEq C r2) (compCat C u12 u01) = homOfObjEq C r0 :=
+    nerve1_eq_comm C (z2, (z0, (tt, compCat C u12 u01))) (x1, (x1, (tt, idCat C x1))) h02
+  let hU12U01 :
+      compCat C u12 u01 = compCat C (homOfObjEq C (Eq.symm r2)) (homOfObjEq C r0) :=
+    calc
+      compCat C u12 u01
+        = compCat C (compCat C (homOfObjEq C (Eq.symm r2)) (homOfObjEq C r2)) (compCat C u12 u01) :=
+          sd4Ap (fun (k : Obj (Hom C z2 z2)) => compCat C k (compCat C u12 u01))
+            (Eq.symm (homOfObjEq_symm_comp C r2))
+      _ = compCat C (homOfObjEq C (Eq.symm r2)) (homOfObjEq C r0) :=
+          sd4Ap (fun (k : Obj (Hom C z0 x1)) => compCat C (homOfObjEq C (Eq.symm r2)) k) hComm02
+  let gR : Obj (Hom C x1 x0) :=
+    compCat C (homOfObjEq C q1)
+      (compCat C u01
+        (compCat C (homOfObjEq C (Eq.symm r0))
+          (compCat C (homOfObjEq C r2) (homOfObjEq C (Eq.symm q2)))))
+  (gR,
+    calc
+      compCat C f gR
+        = compCat C (homOfObjEq C q2)
+            (compCat C (compCat C u12 u01)
+              (compCat C (homOfObjEq C (Eq.symm r0))
+                (compCat C (homOfObjEq C r2) (homOfObjEq C (Eq.symm q2))))) :=
+          sd4Ap
+            (fun (k : Obj (Hom C z1 x1)) =>
+              compCat C k
+                (compCat C u01
+                  (compCat C (homOfObjEq C (Eq.symm r0))
+                    (compCat C (homOfObjEq C r2) (homOfObjEq C (Eq.symm q2))))))
+            (Eq.symm hComm12)
+      _ = compCat C (homOfObjEq C q2)
+            (compCat C (homOfObjEq C (Eq.symm r2))
+              (compCat C (compCat C (homOfObjEq C r0) (homOfObjEq C (Eq.symm r0)))
+                (compCat C (homOfObjEq C r2) (homOfObjEq C (Eq.symm q2))))) :=
+          sd4Ap
+            (fun (k : Obj (Hom C z0 z2)) =>
+              compCat C (homOfObjEq C q2)
+                (compCat C k
+                  (compCat C (homOfObjEq C (Eq.symm r0))
+                    (compCat C (homOfObjEq C r2) (homOfObjEq C (Eq.symm q2))))))
+            hU12U01
+      _ = compCat C (homOfObjEq C q2)
+            (compCat C (compCat C (homOfObjEq C (Eq.symm r2)) (homOfObjEq C r2))
+              (homOfObjEq C (Eq.symm q2))) :=
+          sd4Ap
+            (fun (k : Obj (Hom C x1 x1)) =>
+              compCat C (homOfObjEq C q2)
+                (compCat C (homOfObjEq C (Eq.symm r2))
+                  (compCat C k (compCat C (homOfObjEq C r2) (homOfObjEq C (Eq.symm q2))))))
+            (homOfObjEq_comp_symm C r0)
+      _ = compCat C (homOfObjEq C q2) (homOfObjEq C (Eq.symm q2)) :=
+          sd4Ap
+            (fun (k : Obj (Hom C z2 z2)) =>
+              compCat C (homOfObjEq C q2) (compCat C k (homOfObjEq C (Eq.symm q2))))
+            (homOfObjEq_symm_comp C r2)
+      _ = idCat C x1 := homOfObjEq_comp_symm C q2)
+
+def isoSimplexToNativeEquiv (C : StrictCat 0) (e : NativeNerveSimplex C 1)
+    (hIso : IsIsoSimplex (fullToSimplicialSpace2 (nativeInfty1Nerve C)) e) :
+    IsNativeEquiv1 C e.snd.fst e.fst e.snd.snd.snd :=
+  let S2 := fullToSimplicialSpace2 (nativeInfty1Nerve C)
+  PropTrunc.rec
+    (isNativeEquiv1_isProp C e.snd.fst e.fst e.snd.snd.snd)
+    (fun (bi : HomotopyBiInvData S2 e) =>
+      biInvToNativeEquiv1 C e.snd.fst e.fst e.snd.snd.snd
+        (extractLeftInvFromNerve2 C e.snd.fst e.fst e.snd.snd.snd
+           bi.fst.snd.fst bi.fst.snd.snd.fst bi.fst.snd.snd.snd.snd,
+         extractRightInvFromNerve2 C e.snd.fst e.fst e.snd.snd.snd
+           bi.snd.snd.fst bi.snd.snd.snd.snd.fst bi.snd.snd.snd.snd.snd))
+    hIso
+
+def isoSpaceToNativeEquivTot (C : StrictCat 0)
+    (u : IsoSpaceTot (fullToSimplicialSpace2 (nativeInfty1Nerve C))) :
+    Sigma (x0 : Obj C), Sigma (x1 : Obj C), NativeEquiv1 C x0 x1 :=
+  (u.fst.snd.fst,
+    (u.fst.fst,
+     (u.fst.snd.snd.snd, isoSimplexToNativeEquiv C u.fst u.snd)))
+
+def nativeEquivTotToIsoSpace (C : StrictCat 0)
+    (te : Sigma (x0 : Obj C), Sigma (x1 : Obj C), NativeEquiv1 C x0 x1) :
+    IsoSpaceTot (fullToSimplicialSpace2 (nativeInfty1Nerve C)) :=
+  let e1 : NativeNerveSimplex C 1 := (te.snd.fst, (te.fst, (tt, te.snd.snd.fst)))
+  (e1, nativeEquivToIsoSimplex C e1 te.snd.snd.snd)
+
+def isoSpaceToNativeEquivTot_isEquiv (C : StrictCat 0) :
+    IsEquivMap (isoSpaceToNativeEquivTot C) :=
+  let S2 := fullToSimplicialSpace2 (nativeInfty1Nerve C)
+  (nativeEquivTotToIsoSpace C,
+    (fun (u : IsoSpaceTot S2) =>
+      seg_sigma_prop_ext
+        (NativeNerveSimplex C 1)
+        (IsIsoSimplex S2)
+        (isIsoSimplex_isProp S2)
+        (nativeEquivTotToIsoSpace C (isoSpaceToNativeEquivTot C u))
+        u
+        rfl,
+     fun (te : Sigma (x0 : Obj C), Sigma (x1 : Obj C), NativeEquiv1 C x0 x1) =>
+      sd4Ap
+        (fun (pr : IsNativeEquiv1 C te.fst te.snd.fst te.snd.snd.fst) =>
+          ((te.fst, (te.snd.fst, (te.snd.snd.fst, pr))) :
+            Sigma (x0 : Obj C), Sigma (x1 : Obj C), NativeEquiv1 C x0 x1))
+        (isNativeEquiv1_isProp C te.fst te.snd.fst te.snd.snd.fst
+          (isoSimplexToNativeEquiv C
+            (te.snd.fst, (te.fst, (tt, te.snd.snd.fst)))
+            (nativeEquivToIsoSimplex C (te.snd.fst, (te.fst, (tt, te.snd.snd.fst))) te.snd.snd.snd))
+          te.snd.snd.snd)))
+
+def diagNativeEquivTot (C : StrictCat 0) (x0 : Obj C) :
+    Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y :=
+  (x0, (x0, idNativeEquiv1 C x0))
+
+def nerve0ToObj_isEquiv (C : StrictCat 0) :
+    IsEquivMap (fun (v0 : NativeNerveSimplex C 0) => v0.fst) :=
+  ((fun (x0 : Obj C) => ((x0, tt) : NativeNerveSimplex C 0)),
+    (fun (_ : NativeNerveSimplex C 0) => rfl,
+     fun (_ : Obj C) => rfl))
+
+theorem isoSpaceToNativeEquiv_on_idToIso (C : StrictCat 0) (v0 : NativeNerveSimplex C 0) :
+    isoSpaceToNativeEquivTot C (idToIsoTot (fullToSimplicialSpace2 (nativeInfty1Nerve C)) v0) =
+      diagNativeEquivTot C v0.fst :=
+  sd4Ap
+    (fun (pr : IsNativeEquiv1 C v0.fst v0.fst (idCat C v0.fst)) =>
+      ((v0.fst, (v0.fst, (idCat C v0.fst, pr))) :
+        Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y))
+    (isNativeEquiv1_isProp C v0.fst v0.fst (idCat C v0.fst)
+      (isoSpaceToNativeEquivTot C (idToIsoTot (fullToSimplicialSpace2 (nativeInfty1Nerve C)) v0)).snd.snd.snd
+      (idNativeEquiv1 C v0.fst).snd)
+
+def diagPathTot_isEquiv (C : StrictCat 0) :
+    IsEquivMap (fun (x0 : Obj C) => ((x0, (x0, rfl)) : Sigma (x : Obj C), Sigma (y : Obj C), x = y)) :=
+  ((fun (t : Sigma (x : Obj C), Sigma (y : Obj C), x = y) => t.fst),
+    (fun (_ : Obj C) => rfl,
+     fun (t : Sigma (x : Obj C), Sigma (y : Obj C), x = y) =>
+      sd4Ap
+        (fun (yp : Sigma (y : Obj C), t.fst = y) =>
+          ((t.fst, yp) : Sigma (x : Obj C), Sigma (y : Obj C), x = y))
+        ((basedPath_isContr (Obj C) t.fst).snd t.snd)))
+
+def nativeInfty1Nerve_isComplete_of_univalent
+    (C : StrictCat 0) (hUniv : IsUnivalentNativeInfty1Cat C) :
+    IsCompleteAllNSegalSpace (nativeInfty1Nerve C) :=
+  let S2 := fullToSimplicialSpace2 (nativeInfty1Nerve C)
+  let totalIdToEquiv :
+      (Sigma (x : Obj C), Sigma (y : Obj C), x = y) ->
+      (Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y) :=
+    fun (t : Sigma (x : Obj C), Sigma (y : Obj C), x = y) =>
+      (t.fst, (t.snd.fst, idToNativeEquiv1 C t.fst t.snd.fst t.snd.snd))
+  let hTotalEquiv : IsEquivMap totalIdToEquiv :=
+    ((fun (te : Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y) =>
+        (te.fst, (te.snd.fst, (hUniv te.fst te.snd.fst).fst te.snd.snd))),
+      (fun (t : Sigma (x : Obj C), Sigma (y : Obj C), x = y) =>
+        sd4Ap
+          (fun (q : t.fst = t.snd.fst) =>
+            ((t.fst, (t.snd.fst, q)) : Sigma (x : Obj C), Sigma (y : Obj C), x = y))
+          ((hUniv t.fst t.snd.fst).snd.fst t.snd.snd),
+       fun (te : Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y) =>
+        sd4Ap
+          (fun (w : NativeEquiv1 C te.fst te.snd.fst) =>
+            ((te.fst, (te.snd.fst, w)) : Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y))
+          ((hUniv te.fst te.snd.fst).snd.snd te.snd.snd)))
+  let hDiagEquiv : IsEquivMap (diagNativeEquivTot C) :=
+    comp_isEquivMap totalIdToEquiv
+      (fun (x0 : Obj C) => ((x0, (x0, rfl)) : Sigma (x : Obj C), Sigma (y : Obj C), x = y))
+      hTotalEquiv (diagPathTot_isEquiv C)
+  let hRhsEquiv : IsEquivMap (fun (v0 : NativeNerveSimplex C 0) => diagNativeEquivTot C v0.fst) :=
+    comp_isEquivMap (diagNativeEquivTot C) (fun (v0 : NativeNerveSimplex C 0) => v0.fst)
+      hDiagEquiv (nerve0ToObj_isEquiv C)
+  (nativeInfty1Nerve_isAllNSegalSpace C,
+    twoOfThree_first_isEquivMap
+      (idToIsoTot S2)
+      (isoSpaceToNativeEquivTot C)
+      (fun (v0 : NativeNerveSimplex C 0) => diagNativeEquivTot C v0.fst)
+      (isoSpaceToNativeEquivTot_isEquiv C)
+      hRhsEquiv
+      (isoSpaceToNativeEquiv_on_idToIso C))
+
+def nativeInfty1_univalent_of_completeNerve
+    (C : StrictCat 0) (hComp : IsCompleteAllNSegalSpace (nativeInfty1Nerve C)) :
+    IsUnivalentNativeInfty1Cat C :=
+  let S2 := fullToSimplicialSpace2 (nativeInfty1Nerve C)
+  let hRhsEquiv : IsEquivMap (fun (v0 : NativeNerveSimplex C 0) => diagNativeEquivTot C v0.fst) :=
+    homotopy_isEquivMap
+      (fun (v0 : NativeNerveSimplex C 0) => isoSpaceToNativeEquivTot C (idToIsoTot S2 v0))
+      (fun (v0 : NativeNerveSimplex C 0) => diagNativeEquivTot C v0.fst)
+      (isoSpaceToNativeEquiv_on_idToIso C)
+      (comp_isEquivMap (isoSpaceToNativeEquivTot C) (idToIsoTot S2)
+        (isoSpaceToNativeEquivTot_isEquiv C) hComp.snd)
+  let hDiagEquiv : IsEquivMap (diagNativeEquivTot C) :=
+    twoOfThree_right_isEquivMap
+      (fun (v0 : NativeNerveSimplex C 0) => v0.fst)
+      (fun (v0 : NativeNerveSimplex C 0) => diagNativeEquivTot C v0.fst)
+      (diagNativeEquivTot C)
+      (nerve0ToObj_isEquiv C)
+      hRhsEquiv
+      (fun (_ : NativeNerveSimplex C 0) => rfl)
+  let fstProj : (Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y) -> Obj C :=
+    fun (te : Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y) => te.fst
+  let hFstEquiv : IsEquivMap fstProj :=
+    twoOfThree_right_isEquivMap
+      (diagNativeEquivTot C)
+      (fun (x0 : Obj C) => x0)
+      fstProj
+      hDiagEquiv
+      (id_isEquivMap (Obj C))
+      (fun (_ : Obj C) => rfl)
+  fun (x0 y0 : Obj C) =>
+    let fibFstContr := equivFiber_isContr fstProj hFstEquiv x0
+    let basedEquivContr : IsContr (Sigma (y : Obj C), NativeEquiv1 C x0 y) :=
+      isContr_of_equiv
+        (fun (fb : Sigma (te : Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y), te.fst = x0) =>
+          Eq.rec (Obj C) fb.fst.fst
+            (fun (x1 : Obj C) (_ : fb.fst.fst = x1) =>
+              (Sigma (y : Obj C), NativeEquiv1 C fb.fst.fst y) ->
+                Sigma (y : Obj C), NativeEquiv1 C x1 y)
+            (fun (ye : Sigma (y : Obj C), NativeEquiv1 C fb.fst.fst y) => ye)
+            x0 fb.snd fb.fst.snd)
+        ((fun (ye : Sigma (y : Obj C), NativeEquiv1 C x0 y) =>
+            (((x0, ye) : Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y), rfl)),
+          (fun (fb : Sigma (te : Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y), te.fst = x0) =>
+            Eq.rec (Obj C) fb.fst.fst
+              (fun (x1 : Obj C) (px : fb.fst.fst = x1) =>
+                forall (ye : Sigma (y : Obj C), NativeEquiv1 C fb.fst.fst y),
+                  ((((x1,
+                      Eq.rec (Obj C) fb.fst.fst
+                        (fun (w : Obj C) (_ : fb.fst.fst = w) =>
+                          (Sigma (y : Obj C), NativeEquiv1 C fb.fst.fst y) ->
+                            Sigma (y : Obj C), NativeEquiv1 C w y)
+                        (fun (ye0 : Sigma (y : Obj C), NativeEquiv1 C fb.fst.fst y) => ye0)
+                        x1 px ye) :
+                     Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y),
+                    (rfl : x1 = x1)) :
+                   Sigma (te : Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y),
+                     te.fst = x1) =
+                  (((fb.fst.fst, ye) : Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y), px))
+              (fun (_ : Sigma (y : Obj C), NativeEquiv1 C fb.fst.fst y) => rfl)
+              x0 fb.snd fb.fst.snd,
+           fun (_ : Sigma (y : Obj C), NativeEquiv1 C x0 y) => rfl))
+        fibFstContr
+    fiberwise_equiv_of_total_contr
+      x0 (NativeEquiv1 C x0) (idNativeEquiv1 C x0) (idToNativeEquiv1 C x0) rfl basedEquivContr y0
+
+/-- **Native Rezk Univalence IFF Complete All-`n` Segal Space (`0` Axioms, `0` `hSetObj`, `0` `hSetHom`)**! -/
+def nativeInfty1_univalent_iff_completeAllNSegal (C : StrictCat 0) :
+    Prod
+      (IsUnivalentNativeInfty1Cat C -> IsCompleteAllNSegalSpace (nativeInfty1Nerve C))
+      (IsCompleteAllNSegalSpace (nativeInfty1Nerve C) -> IsUnivalentNativeInfty1Cat C) :=
+  (nativeInfty1Nerve_isComplete_of_univalent C,
+   nativeInfty1_univalent_of_completeNerve C)
+
+def pathCircleNerve_isCompleteAllNSegalSpace :
+    IsCompleteAllNSegalSpace (nativeInfty1Nerve (Path Circle)) :=
+  nativeInfty1Nerve_isComplete_of_univalent (Path Circle) pathCircle_isUnivalentNativeInfty1Cat
+
+def walkingArrowNativeNerve_isCompleteAllNSegalSpace :
+    IsCompleteAllNSegalSpace (nativeInfty1Nerve DirectedJoinArrowCat) :=
+  nativeInfty1Nerve_isComplete_of_univalent DirectedJoinArrowCat walkingArrow_isUnivalentNativeInfty1Cat
+
+-- `NC-42b` (iii) Nerve Completeness Separation on `IndiscreteBoolTotalCat1`:
+
+def IndiscreteBoolTotalCat1 : Cat1 :=
+  TotalNativeDispCat TerminalCat IndiscreteBoolNativeDispCat
+
+theorem indiscreteBoolTotalObj_isSet : IsSetGrpd (cObj IndiscreteBoolTotalCat1) :=
+  fun (p q : TotalNativeDispObj TerminalCat IndiscreteBoolNativeDispCat)
+      (r1 r2 : p = q) =>
+    let toBool : TotalNativeDispObj TerminalCat IndiscreteBoolNativeDispCat -> Bool :=
+      fun (u : TotalNativeDispObj TerminalCat IndiscreteBoolNativeDispCat) => u.snd
+    let fromBool : Bool -> TotalNativeDispObj TerminalCat IndiscreteBoolNativeDispCat :=
+      fun (b : Bool) => (tt, b)
+    let hRet : forall (x : TotalNativeDispObj TerminalCat IndiscreteBoolNativeDispCat)
+        (y : TotalNativeDispObj TerminalCat IndiscreteBoolNativeDispCat) (r : x = y),
+        sd4Ap fromBool (sd4Ap toBool r) = r :=
+      fun (x y : TotalNativeDispObj TerminalCat IndiscreteBoolNativeDispCat) (r : x = y) =>
+        Eq.rec (TotalNativeDispObj TerminalCat IndiscreteBoolNativeDispCat) x
+          (fun (z : TotalNativeDispObj TerminalCat IndiscreteBoolNativeDispCat) (rz : x = z) =>
+            sd4Ap fromBool (sd4Ap toBool rz) = rz)
+          rfl y r
+    calc
+      r1 = sd4Ap fromBool (sd4Ap toBool r1) := Eq.symm (hRet p q r1)
+      _ = sd4Ap fromBool (sd4Ap toBool r2) :=
+          sd4Ap (sd4Ap fromBool)
+            (seg_bool_isSet p.snd q.snd (sd4Ap toBool r1) (sd4Ap toBool r2))
+      _ = r2 := hRet p q r2
+
+theorem indiscreteBoolTotalHom_isSet
+    (p q : cObj IndiscreteBoolTotalCat1) : IsSetGrpd (cHom IndiscreteBoolTotalCat1 p q) :=
+  fun (u v : Sigma (_ : Unit), Unit) (r1 r2 : u = v) =>
+    let toU : (Sigma (_ : Unit), Unit) -> Unit := fun _ => tt
+    let fromU : Unit -> Sigma (_ : Unit), Unit := fun _ => (tt, tt)
+    let hRet : forall (x y : Sigma (_ : Unit), Unit) (r : x = y),
+        sd4Ap fromU (sd4Ap toU r) = r :=
+      fun (x y : Sigma (_ : Unit), Unit) (r : x = y) =>
+        Eq.rec (Sigma (_ : Unit), Unit) x
+          (fun (z : Sigma (_ : Unit), Unit) (rz : x = z) =>
+            sd4Ap fromU (sd4Ap toU rz) = rz)
+          rfl y r
+    calc
+      r1 = sd4Ap fromU (sd4Ap toU r1) := Eq.symm (hRet u v r1)
+      _ = sd4Ap fromU (sd4Ap toU r2) :=
+          sd4Ap (sd4Ap fromU) (unit_isSet tt tt (sd4Ap toU r1) (sd4Ap toU r2))
+      _ = r2 := hRet u v r2
+
+def indiscreteBoolTotalNerve : FullSimplicialSpace :=
+  fullCat1Nerve IndiscreteBoolTotalCat1 indiscreteBoolTotalObj_isSet indiscreteBoolTotalHom_isSet
+
+def indiscreteBoolTotalNerve_isAllNSegalSpace :
+    IsAllNSegalSpace indiscreteBoolTotalNerve :=
+  fullCat1Nerve_isAllNSegalSpace IndiscreteBoolTotalCat1
+    indiscreteBoolTotalObj_isSet indiscreteBoolTotalHom_isSet
+
+def indiscreteBoolTotalS2 : SimplicialSpace2 :=
+  fullToSimplicialSpace2 indiscreteBoolTotalNerve
+
+def indiscreteBoolTotalFlip2 (b0 b1 b2 : Bool) : Cat1FullSimplex IndiscreteBoolTotalCat1 2 :=
+  ((((((tt, b0), (tt, b1)), (tt, b2)), fun _ _ _ => (tt, tt))),
+    (fun _ => rfl, fun _ _ _ _ _ => rfl))
+
+theorem indiscreteBoolTotalMk1Eq
+    (a b : Cat1FullSimplex IndiscreteBoolTotalCat1 1)
+    (hV : a.fst.fst = b.fst.fst) :
+    a = b :=
+  let eqv1 := cat1Simplex1_equiv_edge IndiscreteBoolTotalCat1 indiscreteBoolTotalHom_isSet
+  calc
+    a = edgeToCat1Simplex1 IndiscreteBoolTotalCat1
+          (cat1Simplex1ToEdge IndiscreteBoolTotalCat1 a) :=
+      Eq.symm (eqv1.snd.fst a)
+    _ = edgeToCat1Simplex1 IndiscreteBoolTotalCat1
+          (cat1Simplex1ToEdge IndiscreteBoolTotalCat1 b) :=
+      congrArg
+        (fun (p : Prod (cObj IndiscreteBoolTotalCat1) (cObj IndiscreteBoolTotalCat1)) =>
+          edgeToCat1Simplex1 IndiscreteBoolTotalCat1 (p.fst, (p.snd, (tt, tt))))
+        hV
+    _ = b := eqv1.snd.fst b
+
+def indiscreteBoolTotalFlipIso : IsoSpaceTot indiscreteBoolTotalS2 :=
+  let e01 := edgeToCat1Simplex1 IndiscreteBoolTotalCat1 ((tt, false), ((tt, true), (tt, tt)))
+  let e10 := edgeToCat1Simplex1 IndiscreteBoolTotalCat1 ((tt, true), ((tt, false), (tt, tt)))
+  let tL := indiscreteBoolTotalFlip2 false true false
+  let tR := indiscreteBoolTotalFlip2 true false true
+  (e01,
+    PropTrunc.mk
+      ((e10,
+        (tL,
+          (indiscreteBoolTotalMk1Eq (ssEdge01 indiscreteBoolTotalS2 tL) e01 rfl,
+            (indiscreteBoolTotalMk1Eq (ssEdge12 indiscreteBoolTotalS2 tL) e10 rfl,
+             indiscreteBoolTotalMk1Eq (ssEdge02 indiscreteBoolTotalS2 tL)
+               (ssDeg0 indiscreteBoolTotalS2 (ssSrc1 indiscreteBoolTotalS2 e01)) rfl)))),
+       (e10,
+        (tR,
+          (indiscreteBoolTotalMk1Eq (ssEdge01 indiscreteBoolTotalS2 tR) e10 rfl,
+            (indiscreteBoolTotalMk1Eq (ssEdge12 indiscreteBoolTotalS2 tR) e01 rfl,
+             indiscreteBoolTotalMk1Eq (ssEdge02 indiscreteBoolTotalS2 tR)
+               (ssDeg0 indiscreteBoolTotalS2 (ssTgt1 indiscreteBoolTotalS2 e01)) rfl))))))
+
+theorem indiscreteBoolTotalNerve_not_completeAllNSegal
+    (hComp : IsCompleteAllNSegalSpace indiscreteBoolTotalNerve) : Empty :=
+  let inv := hComp.snd.fst
+  let rightInv := hComp.snd.snd.snd
+  let s0 := inv indiscreteBoolTotalFlipIso
+  let b := s0.fst.fst.snd
+  let hEq : idToIsoTot indiscreteBoolTotalS2 s0 = indiscreteBoolTotalFlipIso :=
+    rightInv indiscreteBoolTotalFlipIso
+  let hbFalse : b = false :=
+    congrArg (fun (u : IsoSpaceTot indiscreteBoolTotalS2) => u.fst.fst.fst.fst.snd) hEq
+  let hbTrue : b = true :=
+    congrArg (fun (u : IsoSpaceTot indiscreteBoolTotalS2) => u.fst.fst.fst.snd.snd) hEq
+  seg_bool_false_ne_true (Eq.trans (Eq.symm hbFalse) hbTrue)
+
+end HigherCategory

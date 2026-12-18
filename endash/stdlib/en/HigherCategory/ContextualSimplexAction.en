@@ -1,0 +1,319 @@
+/- Representable action on an iterated outgoing slice. -/
+import HigherCategory.DirectedContexts
+import HoTT.Circle
+namespace Geometry
+
+def rep.{u} (P : StrictCat u) (X : Obj P) : Functor P (CatCart u) :=
+  fun^f (Y : P) : CatCart u => Hom P X Y
+
+theorem represented.{u} (P : StrictCat u) (X : Obj P) :
+    Sigma+ P (rep.{u} P X) = PathOut P X := rfl
+
+def yoneda.{u} (P : StrictCat u) : Functor (Op P) (FunCatCart P (CatCart u)) :=
+  fun^f (X : Op P) : FunCatCart P (CatCart u) =>
+    fun^f (Y : P) : CatCart u => Hom P X Y
+
+def pre.{u} (P : StrictCat u) (W X : Obj P) (r : Obj (Hom P W X)) :
+    Obj (Hom (FunCatCart P (CatCart u)) (rep.{u} P X) (rep.{u} P W)) :=
+  (yoneda.{u} P).map1 X W r
+
+theorem preBeta.{u} (P : StrictCat u) (W X Y : Obj P) (r : Obj (Hom P W X)) (g : Obj (Hom P X Y)) :
+    ((pre.{u} P W X r).atObj Y).map0 g = compCat P W X Y g r := rfl
+
+def preMap.{u} (P : StrictCat u) (W X : Obj P) (r : Obj (Hom P W X)) :
+    Obj (Hom (FunCatLax P (CatCart u)) (rep.{u} P X) (rep.{u} P W)) :=
+  forgetStrictLax (pre.{u} P W X r)
+
+def through.{u} (P : StrictCat u) (W X : Obj P) (r : Obj (Hom P W X)) :
+    Functor (PathOut P X) (PathOut P W) :=
+  sigmaMap P (rep.{u} P X) (rep.{u} P W) (preMap.{u} P W X r)
+
+theorem throughObj.{u} (P : StrictCat u) (W X Y : Obj P) (r : Obj (Hom P W X)) (g : Obj (Hom P X Y)) :
+    (through.{u} P W X r).map0 (Y,g) = (Y,compCat P W X Y g r) := rfl
+
+theorem throughCell.{u} (P : StrictCat u) (W X Y Z : Obj P) (r : Obj (Hom P W X))
+    (g : Obj (Hom P X Y)) (h : Obj (Hom P X Z)) (p : Obj (Hom P Y Z))
+    (a : Obj (Hom (Hom P X Z) (compCat P p g) h)) :
+    (through.{u} P W X r).map1 (Y,g) (Z,h) (p,a) =
+      (p, cwhiskerPre P W X Z r (compCat P p g) h a) := rfl
+
+theorem throughHigher.{u} (P : StrictCat u) (W X Y Z : Obj P) (r : Obj (Hom P W X))
+    (g : Obj (Hom P X Y)) (h : Obj (Hom P X Z)) (p : Obj (Hom P Y Z))
+    (a b : Obj (Hom (Hom P X Z) (compCat P p g) h))
+    (t : Obj (Hom (Hom (Hom P X Z) (compCat P p g) h) a b)) :
+    let A : StrictCat u := PathOut P X
+    let U : Obj A := (Y,g)
+    let V : Obj A := (Z,h)
+    let i : Obj (Hom A U V) := (p,a)
+    let j : Obj (Hom A U V) := (p,b)
+    let m : Obj (Hom (Hom A U V) i j) := (idCat (Hom P Y Z) p,t)
+    let whisk : Functor (Hom P X Z) (Hom P W Z) :=
+      fun^f (v : Hom P X Z) : Hom P W Z => compCat P W X Z v r
+    ((homFun (through.{u} P W X r) U V).map1 i j m).snd =
+      (homFun whisk (compCat P p g) h).map1 a b t := rfl
+
+def volume.{u}
+    (C : StrictCat u) (x0 x1 x2 x3 : Obj C)
+    (e01 : Obj (Hom C x0 x1)) (e02 : Obj (Hom C x0 x2)) (e03 : Obj (Hom C x0 x3))
+    (e12 : Obj (Hom C x1 x2)) (e13 : Obj (Hom C x1 x3)) (e23 : Obj (Hom C x2 x3))
+    (a012 : Obj (Hom (Hom C x0 x2) (compCat C e12 e01) e02))
+    (a013 : Obj (Hom (Hom C x0 x3) (compCat C e13 e01) e03))
+    (a023 : Obj (Hom (Hom C x0 x3) (compCat C e23 e02) e03))
+    (a123 : Obj (Hom (Hom C x1 x3) (compCat C e23 e12) e13))
+    (omega : Obj (Hom
+      (Hom (Hom C x0 x3) (compCat C e23 (compCat C e12 e01)) e03)
+      (compCat (Hom C x0 x3) a023
+        (cwhiskerPost C x0 x2 x3 e23 (compCat C e12 e01) e02 a012))
+      (compCat (Hom C x0 x3) a013
+        (cwhiskerPre C x0 x1 x3 e01 (compCat C e23 e12) e13 a123)))) :
+    let P : StrictCat u := PathOut C x0
+    let R : StrictCat u := PathOut P (x1, e01)
+    let t012 : Obj R := ((x2, e02), (e12, a012))
+    let t013 : Obj R := ((x3, e03), (e13, a013))
+    Obj (Hom R t012 t013) :=
+  ((e23, a023), (a123, omega))
+
+theorem movingVolume.{u}
+    (C : StrictCat u) (x0 w x1 x2 x3 : Obj C)
+    (d : Obj (Hom C x0 w)) (r : Obj (Hom C w x1)) (e02 : Obj (Hom C x0 x2)) (e03 : Obj (Hom C x0 x3))
+    (e12 : Obj (Hom C x1 x2)) (e13 : Obj (Hom C x1 x3)) (e23 : Obj (Hom C x2 x3))
+    (a012 : Obj (Hom (Hom C x0 x2) (compCat C e12 (compCat C x0 w x1 r d)) e02))
+    (a013 : Obj (Hom (Hom C x0 x3) (compCat C e13 (compCat C x0 w x1 r d)) e03))
+    (a023 : Obj (Hom (Hom C x0 x3) (compCat C e23 e02) e03))
+    (a123 : Obj (Hom (Hom C x1 x3) (compCat C e23 e12) e13))
+    (omega : Obj (Hom
+      (Hom (Hom C x0 x3) (compCat C e23 (compCat C e12 (compCat C x0 w x1 r d))) e03)
+      (compCat (Hom C x0 x3) a023
+        (cwhiskerPost C x0 x2 x3 e23 (compCat C e12 (compCat C x0 w x1 r d)) e02 a012))
+      (compCat (Hom C x0 x3) a013
+        (cwhiskerPre C x0 x1 x3 (compCat C x0 w x1 r d) (compCat C e23 e12) e13 a123)))) :
+    let P : StrictCat u := PathOut C x0
+    let R : StrictCat u := PathOut P (x1, (compCat C x0 w x1 r d))
+    let t012 : Obj R := ((x2, e02), (e12, a012))
+    let t013 : Obj R := ((x3, e03), (e13, a013))
+    let alpha : Obj (Hom P (w,d) (x1,(compCat C x0 w x1 r d))) := (r,idCat (Hom C x0 x1) (compCat C x0 w x1 r d))
+    let v : Obj (Hom R t012 t013) := volume.{u} C x0 x1 x2 x3 (compCat C x0 w x1 r d) e02 e03 e12 e13 e23 a012 a013 a023 a123 omega
+    (through.{u} P (w,d) (x1,(compCat C x0 w x1 r d)) alpha).map1 t012 t013 v =
+      ((e23,a023), (cwhiskerPre C w x1 x3 r (compCat C e23 e12) e13 a123, omega)) := rfl
+
+-- Embed a directed cell of B as a modification between parallel faces.
+def T : StrictCat 0 := TerminalCat
+def CC : StrictCat 1 := CatCart 0
+def A : StrictCat 2 := CatCart 1
+def point (B : StrictCat 0) : Functor T CC := fun^f (_ : T) : CC => B
+def embed : Functor CC (FunCatCart T CC) :=
+  fun^f (B : CC) : FunCatCart T CC => fun^f (_ : T) : CC => B
+def constant (B : StrictCat 0) (x : Obj B) : Functor B B :=
+  fun^f (_ : B) : B => x
+def face (B : StrictCat 0) (x : Obj B) : Obj (Hom (FunCatCart T CC) (point B) (point B)) :=
+  embed.map1 B B (constant B x)
+def filler (B : StrictCat 0) (x y : Obj B) (a : Obj (Hom B x y)) :
+    Obj (Hom (Hom (FunCatCart T CC) (point B) (point B)) (face B x) (face B y)) :=
+  (homFun embed B B).map1 (constant B x) (constant B y) (constTransfStrict B B x y a)
+
+def atPoint : Functor (FunCatCart T CC) CC :=
+  fun^f (F : FunCatCart T CC) : CC => F.map0 tt
+def extract (B : StrictCat 0) (x y : Obj B)
+    (m : Obj (Hom (Hom (FunCatCart T CC) (point B) (point B)) (face B x) (face B y))) :
+    Obj (Hom B x y) :=
+  ((homFun atPoint (point B) (point B)).map1 (face B x) (face B y) m).atObj x
+
+theorem extractBeta (B : StrictCat 0) (x y : Obj B) (a : Obj (Hom B x y)) :
+    extract B x y (filler B x y a) = a := rfl
+
+def I : Functor T T := idCat A T
+def choose : Functor T WalkingArrow := fun^f (_ : T) : WalkingArrow => WalkingArrow.zero
+def project : Functor WalkingArrow T := fun^f (_ : WalkingArrow) : T => tt
+def Q : StrictCat 2 := PathOut A T
+def X : Obj Q := (T,I)
+def W : Obj Q := (WalkingArrow,choose)
+def displayed : Obj (Hom Q W X) := (project, idCat (Hom A T T) I)
+def target (B : StrictCat 0) : Obj Q := (CC, point B)
+def triangle (B : StrictCat 0) (y : Obj B) : Obj (PathOut Q X) :=
+  (target B, (point B, face B y))
+
+def concrete (B : StrictCat 0) (x y : Obj B) (a : Obj (Hom B x y)) :
+    Obj (Hom (PathOut Q X) (X, idCat Q X) (triangle B y)) :=
+  volume.{2} A T T T CC I I (point B) I (point B) (point B)
+    (idCat (Hom A T T) I) (face B y) (face B x)
+    (idCat (Hom A T CC) (point B)) (filler B x y a)
+
+def observed (B : StrictCat 0) (x y : Obj B) (a : Obj (Hom B x y)) : Obj (Hom B x y) :=
+  let move := through.{2} Q W X displayed
+  let image := move.map1 (X, idCat Q X) (triangle B y) (concrete B x y a)
+  extract B x y image.snd.snd
+
+theorem observedBeta (B : StrictCat 0) (x y : Obj B) (a : Obj (Hom B x y)) :
+    observed B x y a = a := rfl
+
+theorem observedNoninvertible
+    (h : IsIso WalkingArrow WalkingArrow.zero WalkingArrow.one
+      (observed WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg)) : Empty :=
+  WalkingArrow.seg_not_isIso h
+
+theorem observedLoop
+    (h : observed (Path Circle) Circle.base Circle.base Circle.loop =
+      observed (Path Circle) Circle.base Circle.base rfl) : Empty :=
+  Circle.loop_ne_refl h
+
+-- Each added vertex uses the very same local Hom action and the
+-- canonical pullback map. There is no separate rule for simplices.
+def atVertex (A B : StrictCat 0) (F : Functor A B) (x : Obj A) :
+    Obj (Hom (FunCatLax A (CatCart 0)) (rep.{0} A x)
+      (Directed.change A B F (rep.{0} B (F.map0 x)))) :=
+  forgetStrictLax (homAction F x)
+
+def advance (A B : StrictCat 0) (F : Functor A B) (x : Obj A) :
+    Functor (PathOut A x) (PathOut B (F.map0 x)) :=
+  Directed.over A B F (rep.{0} A x) (rep.{0} B (F.map0 x)) (atVertex A B F x)
+
+theorem advancePoint (A B : StrictCat 0) (F : Functor A B) (x y : Obj A) (e : Obj (Hom A x y)) :
+    (advance A B F x).map0 (y,e) = (F.map0 y,F.map1 x y e) := rfl
+
+theorem advanceTriangle (A B : StrictCat 0) (F : Functor A B) (x y z : Obj A)
+    (e : Obj (Hom A x y)) (h : Obj (Hom A x z)) (p : Obj (Hom A y z))
+    (a : Obj (Hom (Hom A x z) (compCat A p e) h)) :
+    (advance A B F x).map1 (y,e) (z,h) (p,a) =
+      (F.map1 y z p,(homFun F x z).map1 (compCat A p e) h a) := rfl
+
+theorem advanceVolume
+    (C D : StrictCat 0) (F : Functor C D) (x0 x1 x2 x3 : Obj C)
+    (e01 : Obj (Hom C x0 x1)) (e02 : Obj (Hom C x0 x2)) (e03 : Obj (Hom C x0 x3))
+    (e12 : Obj (Hom C x1 x2)) (e13 : Obj (Hom C x1 x3)) (e23 : Obj (Hom C x2 x3))
+    (a012 : Obj (Hom (Hom C x0 x2) (compCat C e12 e01) e02))
+    (a013 : Obj (Hom (Hom C x0 x3) (compCat C e13 e01) e03))
+    (a023 : Obj (Hom (Hom C x0 x3) (compCat C e23 e02) e03))
+    (a123 : Obj (Hom (Hom C x1 x3) (compCat C e23 e12) e13))
+    (omega : Obj (Hom
+      (Hom (Hom C x0 x3) (compCat C e23 (compCat C e12 e01)) e03)
+      (compCat (Hom C x0 x3) a023
+        (cwhiskerPost C x0 x2 x3 e23 (compCat C e12 e01) e02 a012))
+      (compCat (Hom C x0 x3) a013
+        (cwhiskerPre C x0 x1 x3 e01 (compCat C e23 e12) e13 a123)))) :
+    let P : StrictCat 0 := PathOut C x0
+    let R : StrictCat 0 := PathOut P (x1, e01)
+    let t012 : Obj R := ((x2, e02), (e12, a012))
+    let t013 : Obj R := ((x3, e03), (e13, a013))
+    let v : Obj (Hom R t012 t013) := volume.{0} C x0 x1 x2 x3 e01 e02 e03 e12 e13 e23 a012 a013 a023 a123 omega
+    let G := advance C D F x0
+    let J := advance P (PathOut D (F.map0 x0)) G (x1, e01)
+    let left := compCat (Hom C x0 x3) a023
+        (cwhiskerPost C x0 x2 x3 e23 (compCat C e12 e01) e02 a012)
+    let right := compCat (Hom C x0 x3) a013
+        (cwhiskerPre C x0 x1 x3 e01 (compCat C e23 e12) e13 a123)
+    J.map1 t012 t013 v =
+      ((F.map1 x2 x3 e23, (homFun F x0 x3).map1 (compCat C e23 e02) e03 a023),
+       ((homFun F x1 x3).map1 (compCat C e23 e12) e13 a123,
+        (homFun (homFun F x0 x3) (compCat C e23 (compCat C e12 e01)) e03).map1 left right omega)) := rfl
+
+-- One successor for every new vertex. The residual functor acts on
+-- arbitrary further movements and can itself be restricted to a Hom.
+def Flags (n : Nat) : StrictCat 0 -> Type :=
+  Nat.rec (fun _ => StrictCat 0 -> Type) (fun _ => Unit)
+    (fun _ ih A => Sigma (x : Obj A), ih (PathOut A x)) n
+
+def Stage : Type 1 := Sigma (A : StrictCat 0), Sigma (B : StrictCat 0), Functor A B
+
+def follow (n : Nat) :
+    forall (A B : StrictCat 0), Functor A B -> Flags n A -> Stage :=
+  Nat.rec (fun k => forall (A B : StrictCat 0), Functor A B -> Flags k A -> Stage)
+    (fun A B F _ => (A,(B,F)))
+    (fun _ ih A B F t =>
+      ih (PathOut A t.fst) (PathOut B (F.map0 t.fst)) (advance A B F t.fst) t.snd) n
+
+theorem followStep (n : Nat) (A B : StrictCat 0) (F : Functor A B)
+    (x : Obj A) (t : Flags n (PathOut A x)) :
+    follow (Nat.succ n) A B F (x,t) =
+      follow n (PathOut A x) (PathOut B (F.map0 x)) (advance A B F x) t := rfl
+
+def send (n : Nat) :
+    forall (A B : StrictCat 0), Functor A B -> Flags n A -> Flags n B :=
+  Nat.rec (fun k => forall (A B : StrictCat 0), Functor A B -> Flags k A -> Flags k B)
+    (fun _ _ _ _ => tt)
+    (fun _ ih A B F t =>
+      (F.map0 t.fst,ih (PathOut A t.fst) (PathOut B (F.map0 t.fst)) (advance A B F t.fst) t.snd)) n
+
+theorem advanceId (A : StrictCat 0) (x : Obj A) :
+    advance A A (idCat (CatCart 0) A) x = idCat (CatCart 0) (PathOut A x) := rfl
+
+theorem advanceComp (A B C : StrictCat 0) (F : Functor A B) (G : Functor B C) (x : Obj A) :
+    advance A C (compCat (CatCart 0) A B C G F) x =
+      compCat (CatCart 0) (PathOut A x) (PathOut B (F.map0 x)) (PathOut C (G.map0 (F.map0 x)))
+        (advance B C G (F.map0 x)) (advance A B F x) := rfl
+
+theorem sendId (n : Nat) :
+    forall (A : StrictCat 0) (s : Flags n A), send n A A (idCat (CatCart 0) A) s = s :=
+  Nat.rec (fun k => forall (A : StrictCat 0) (s : Flags k A), send k A A (idCat (CatCart 0) A) s = s)
+    (fun _ _ => rfl)
+    (fun k ih A s =>
+      congrArg (fun (t : Flags k (PathOut A s.fst)) => ((s.fst,t) : Flags (Nat.succ k) A))
+        (ih (PathOut A s.fst) s.snd)) n
+
+theorem sendComp (n : Nat) :
+    forall (A B C : StrictCat 0) (F : Functor A B) (G : Functor B C) (s : Flags n A),
+      send n A C (compCat (CatCart 0) A B C G F) s = send n B C G (send n A B F s) :=
+  Nat.rec (fun k =>
+    forall (A B C : StrictCat 0) (F : Functor A B) (G : Functor B C) (s : Flags k A),
+      send k A C (compCat (CatCart 0) A B C G F) s = send k B C G (send k A B F s))
+    (fun _ _ _ _ _ _ => rfl)
+    (fun k ih A B C F G s =>
+      let y := F.map0 s.fst
+      let z := G.map0 y
+      congrArg (fun (t : Flags k (PathOut C z)) => ((z,t) : Flags (Nat.succ k) C))
+        (ih (PathOut A s.fst) (PathOut B y) (PathOut C z)
+          (advance A B F s.fst) (advance B C G y) s.snd)) n
+
+-- Project the laxity witness out of an arbitrarily long flag. The tail
+-- remains a flag over the mapped vertices and does not have to be filled.
+theorem compareOnFlags (n : Nat) (K : StrictCat 0)
+    (E D : Functor K (CatCart 0)) (ff : Directed.MapOver K E D)
+    (x y : Obj K) (p : Obj (Hom K x y)) (u : Obj (E.map0 x)) :
+    let S : StrictCat 0 := Sigma+ K E
+    let X : Obj S := (x,u)
+    let Y : Obj S := (y,(E.map1 x y p).map0 u)
+    let V : Obj (PathOut S X) := (Y,sigmaTransport K E x y p u)
+    forall (t : Flags n (PathOut (PathOut S X) V)),
+      (send (Nat.succ (Nat.succ n)) S (Sigma+ K D) (Directed.totalMap K E D ff)
+        (X,(V,t))).snd.fst.snd.snd = fdapp1Int K E D ff x u y p :=
+  fun _ => rfl
+
+def jump : Directed.MapOver WalkingArrow (Directed.interval WalkingArrow) (Directed.interval WalkingArrow) :=
+  walkingArrowIndLax (CatCart 0) (Directed.interval WalkingArrow) (Directed.interval WalkingArrow)
+    (constant WalkingArrow WalkingArrow.zero) (constant WalkingArrow WalkingArrow.one)
+    (constTransfStrict WalkingArrow WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg)
+
+def jumpComparison : Obj (Hom WalkingArrow WalkingArrow.zero WalkingArrow.one) :=
+  let E := Directed.interval WalkingArrow
+  let S : StrictCat 0 := Sigma+ WalkingArrow E
+  let X : Obj S := (WalkingArrow.zero,WalkingArrow.zero)
+  let Y : Obj S := (WalkingArrow.one,WalkingArrow.zero)
+  let p := sigmaTransport WalkingArrow E WalkingArrow.zero WalkingArrow.one WalkingArrow.seg WalkingArrow.zero
+  (send 2 S S (Directed.totalMap WalkingArrow E E jump) (X,((Y,p),tt))).snd.fst.snd.snd
+
+theorem jumpBeta : jumpComparison = WalkingArrow.seg := rfl
+
+theorem comparisonIsDirected (h : IsIso WalkingArrow WalkingArrow.zero WalkingArrow.one jumpComparison) :
+    Empty := WalkingArrow.seg_not_isIso h
+
+-- The other variance retains the same reasoning with postcomposition.
+theorem postCartesian (K : StrictCat 0) (E : Functor (Op K) (CatCart 0))
+    (w x y : Obj K) (u : Obj (E.map0 w)) (v : Obj (E.map0 y)) (g : Obj (Hom K x y)) :
+    let S : StrictCat 0 := Sigma- K E
+    let value := (E.map1 y x g).map0 v
+    let W : Obj S := (w,u)
+    let X : Obj S := (x,value)
+    let Y : Obj S := (y,v)
+    let k : Obj (Hom S X Y) := (g,idCat (E.map0 x) value)
+    forall (a b : Obj (Hom S W X)) (m : Obj (Hom (Hom S W X) a b)),
+      cwhiskerPost S W X Y k a b m =
+        (cwhiskerPost K w x y g a.fst b.fst m.fst,m.snd) :=
+  fun _ _ _ => rfl
+
+theorem contraPre (K : StrictCat 0) (E : Functor (Op K) (CatCart 0))
+    (x y z : Obj K) (f : Obj (Hom K x y)) (g h : Obj (Hom K y z))
+    (q : Obj (Hom (Hom K y z) g h)) (u : Obj (E.map0 z)) :
+    ((homFun E z x).map1 (compCat K g f) (compCat K h f) (cwhiskerPre K x y z f g h q)).atObj u =
+    (E.map1 y x f).map1 ((E.map1 z y g).map0 u) ((E.map1 z y h).map0 u)
+      (((homFun E z y).map1 g h q).atObj u) := rfl
+
+end Geometry

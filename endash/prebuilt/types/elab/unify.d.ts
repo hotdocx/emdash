@@ -16,9 +16,10 @@
  */
 import { CatTerm, Term, VarSym } from '../ast';
 import { BunchedContext } from '../context';
-import { Env, VCat, VCellSpine, VGrpd, VGrpdWhnf, VNeutral, VPathSpine, Value } from '../value';
+import { Env, VCat, VCellSpine, VFun, VGluedHead, VGrpd, VGrpdWhnf, VNeutral, VPathSpine, VSkewLaxCatCore, VStructCatCore, VStructHomSpine, VTransferPseudoCatCore, Value } from '../value';
 import { Plicity } from './elab_ast';
 import { ElabEnv } from './env';
+export declare function registerGluedCatVal(rawV: Value, session?: ElabSession): VCat;
 export interface LocalVarEntry {
     readonly sym: VarSym;
     readonly plicity: Plicity;
@@ -71,10 +72,22 @@ export declare class ElabSession {
     zonkedBodyCache: Map<number, Term>;
     zonkedTermCache: Map<number, Term>;
     readonly unfoldedIrreducibles: Set<string>;
+    readonly knownStructCores: {
+        readonly core: VStructCatCore;
+        readonly gh: VGluedHead;
+    }[];
+    readonly knownWeakCatCores: {
+        readonly core: VSkewLaxCatCore | VTransferPseudoCatCore;
+        readonly gh: VGluedHead;
+    }[];
     readonly wrappedGrpdFn: WeakMap<(arg: Value) => VGrpd, (arg: Value) => VGrpd>;
     readonly wrappedValFn: WeakMap<(arg: Value) => Value, (arg: Value) => Value>;
+    private _reversedDefGlobals;
+    private _unaryStructCatGlobals;
     private _nextMetaId;
     private _nextProbeLvl;
+    recordKnownStructCore(core: VStructCatCore, gh: VGluedHead): void;
+    recordKnownWeakCatCore(core: VSkewLaxCatCore | VTransferPseudoCatCore, gh: VGluedHead): void;
     allowUnfoldIrreducible(fullName: string): void;
     isIrreducibleUnfolded(fullName: string): boolean;
     isLockedIrreducible(fullName: string): boolean;
@@ -82,6 +95,12 @@ export declare class ElabSession {
     wrapValFn(fn: (arg: Value) => Value): (arg: Value) => Value;
     constructor(env: ElabEnv, parentSession?: ElabSession);
     freshProbeLevel(): number;
+    getReversedDefGlobals(): readonly import('../context').GlobalDeclEntry[];
+    getUnaryStructCatGlobals(): readonly {
+        readonly entry: import('../context').GlobalDeclEntry;
+        readonly domTy: VGrpd;
+        readonly level: number;
+    }[];
     saveSnapshot(): {
         readonly metaIds: ReadonlySet<number>;
         readonly solvedIds: ReadonlySet<number>;
@@ -115,6 +134,7 @@ export declare function asGrpdVal(v: Value): VGrpd;
 export declare function forceGrpd(session: ElabSession, rawG: VGrpd): VGrpdWhnf;
 export declare function forcePathSpine(session: ElabSession, spine: VPathSpine): VPathSpine;
 export declare function forceCellSpine(session: ElabSession, spine: VCellSpine): VCellSpine;
+export declare function forceStructHomSpine(session: ElabSession, spine: VStructHomSpine): VStructHomSpine;
 export declare function forceVal(session: ElabSession, v: Value): Value;
 export interface DeltaFilter {
     /** Explicit allow-list (`only [f, g]`); when defined, ONLY listed defs unfold. */
@@ -143,8 +163,23 @@ export interface QuoteOptions {
     readonly unfoldGlued?: boolean;
     /** Selective delta-reduction & `@[simpl_nomatch]` filter for `#probe`, `cbn`, `dsimp`, and `unfold`. */
     readonly deltaFilter?: DeltaFilter;
+    /** Single-step guard preventing cyclic `flip-gray-fun` re-quoting on genuinely ill-staged terms. */
+    readonly insideFlipQuote?: boolean;
+    /** Bound object variables introduced under `quoteGrpd`/`quoteVal` Pi/Sigma binders for `StructCat` head recovery. */
+    readonly boundObjVars?: readonly {
+        readonly val: Value;
+        readonly ty: VGrpd;
+    }[];
 }
 export declare function quoteCat(session: ElabSession, locals: readonly LocalVarEntry[], rawCat: VCat, opts: QuoteOptions): CatTerm;
+export declare const composedFunctorHintMap: WeakMap<VFun, {
+    readonly dom: VCat;
+    readonly mid: VCat;
+    readonly cod: VCat;
+    readonly gVal: Value;
+    readonly fVal: Value;
+}>;
+export declare function registerComposedFunctorHint(compRes: Value, gRaw: Value, fRaw: Value): Value;
 export declare function quoteGrpd(session: ElabSession, locals: readonly LocalVarEntry[], rawGrpd: VGrpd, opts: QuoteOptions): Term;
 export declare function quoteVal(session: ElabSession, locals: readonly LocalVarEntry[], rawTy: VGrpd, rawVal: Value, opts: QuoteOptions): Term;
 export declare function quoteNeutral(session: ElabSession, locals: readonly LocalVarEntry[], ne: VNeutral, opts: QuoteOptions): Term;
@@ -158,9 +193,11 @@ export declare function readbackGrpdWithDeltaFilter(session: ElabSession, locals
 export declare function quoteGluedWithFilter(session: ElabSession, locals: readonly LocalVarEntry[], ty: VGrpd, v: Value, deltaFilter: DeltaFilter): Term;
 export declare function readbackCat(session: ElabSession, locals: readonly LocalVarEntry[], cat: VCat): CatTerm;
 export declare function unifyCat(session: ElabSession, locals: readonly LocalVarEntry[], rawC1: VCat, rawC2: VCat): void;
-export declare function unifyGrpd(session: ElabSession, locals: readonly LocalVarEntry[], rawG1: VGrpd, rawG2: VGrpd, allowUniverseSubtyping?: boolean): void;
+export declare function unifyGrpd(session: ElabSession, locals: readonly LocalVarEntry[], rawG1: VGrpd, rawG2: VGrpd, allowUniverseSubtyping?: boolean, onStrictSubtyping?: () => void): void;
 export declare function unifyVal(session: ElabSession, locals: readonly LocalVarEntry[], rawTy: VGrpd, rawV1: Value, rawV2: Value): void;
 export declare function substCatVars(cat: CatTerm, map: ReadonlyMap<number, Term>): CatTerm;
 export declare function substTermVars(term: Term, map: ReadonlyMap<number, Term>): Term;
-export declare function zonkCatTerm(session: ElabSession, cat: CatTerm): CatTerm;
-export declare function zonkTerm(session: ElabSession, term: Term): Term;
+export declare function zonkCatTerm(session: ElabSession, cat: CatTerm, allowUnsolved?: boolean): CatTerm;
+export declare function zonkTerm(session: ElabSession, term: Term, allowUnsolved?: boolean): Term;
+export declare function trySynthesizeStructCodBaseHomIsSetTerm(session: ElabSession, locals: readonly LocalVarEntry[], codCore: VStructCatCore, opts?: QuoteOptions, depth?: number): Term | undefined;
+export declare function trySynthesizeStrictCatHomIsSetTerm(session: ElabSession, locals: readonly LocalVarEntry[], codVal: VCat): Term | undefined;

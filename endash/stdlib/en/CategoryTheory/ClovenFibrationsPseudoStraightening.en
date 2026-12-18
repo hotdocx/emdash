@@ -1,0 +1,3097 @@
+/-
+  Phase BG-4 (`ENDASH-V2-4-BICLOSED-GRAY-UNIVALENT-BICAT-AND-FIBRATIONS-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.4.0`):
+  Module: `CategoryTheory.ClovenFibrationsPseudoStraightening`
+
+  Formalizes 2-Dimensional Categorical Grothendieck Fibrations, Emergent Pseudofunctoriality,
+  and Lax Unstraightening (Grothendieck SGA 1 Exposé VI; Bénabou 1967; Ahrens et al. 2021):
+    1. Strictly-Indexed Displayed 1-Categories `DisplayedCat1 C`, Total Strict 1-Categories
+       `TotalDispCat1 C D : Cat1` with strict projection `dispProjFunctor1 C D : Functor1 (TotalDispCat1 C D) C`,
+       strict vertical fiber categories `DispFiberCat1 C hSetC D X : Cat1`, and the universal bridge
+       `functorToDisplayedCat1 E C pi` from any strict functor `pi : E -> C`;
+    2. Cloven Grothendieck Fibrations `ClovenDispFibration1 C D` (and `ClovenFibration1 E C pi`),
+       postulating **ONLY** `GrothendieckFibrationsDescent.IsCartesianMorphism1` on chosen lifts
+       (`0` compositors, `0` unitors, and `0` coherence laws postulated!);
+    3. **Emergent Pseudofunctoriality (`straightenClovenFibration`, `0` Axioms)**:
+       Cartesian lift universal properties automatically extract:
+       - fiber reindexing functors `reindexingFunctor1` (`f^* : E_Y -> E_X`),
+       - emergent invertible compositors `emergentCompositorNatIso` (`μ_{g,f} : f^* ∘ g^* ≅ (g ∘ f)^*`),
+       - emergent invertible unitors `emergentUnitorNatIso` (`η_X : Id_{E_X} ≅ id_X^*`),
+       - full contravariant `ContravariantPseudoCat1Functor C` pentagon and left/right triangle
+         coherence laws derived purely from strict associativity/unit laws in `TotalDispCat1 C D`
+         via `cfVertical_unique`;
+    4. **`NC-39b` (ii) Concrete Non-Strict Cloven Fibration (`TwistedSwapClovenFib`)**:
+       A cloven Grothendieck fibration over `WalkingArrow1Cat` (`false -> true`) with `Bool` fibers
+       whose chosen Cartesian cleavage swaps `Bool.not` along `id_false`: its chosen lifts **refute
+       strict functoriality (`(id_false^* false = false) -> Empty` and `((arr ∘ id_false)^* false =
+       id_false^*(arr^* false)) -> Empty`)**, yet `straightenClovenFibration` extracts explicit
+       non-identity `Bool.not` `Iso1` unitors/compositors satisfying full pentagon & triangle coherence;
+    5. **2D Grothendieck Construction `∫_C F` (`Grothendieck2Cat1`, `unstraightenPseudoFunctor`, &
+       `unstraightenNormalLaxFunctor`, `0` Axioms)**:
+       - Unified strict total 1-category `Grothendieck2Cat1 C hSetC F : Cat1` for any contravariant
+         normal-lax or pseudo `Cat1`-valued functor `F`,
+       - When `F` is a `ContravariantPseudoCat1Functor C`, `unstraightenPseudoFunctor` proves every
+         canonical lift `(f, id_{f^* y})` satisfies `IsCartesianMorphism1`, yielding a `ClovenDispFibration1`,
+       - **`NC-39b` (iii) Non-Pseudo Lax Unstraightening (`clockDiv2Grothendieck2Cat1`)**:
+         Unstraightening the genuinely non-pseudo 2x clock-divider `NormalLaxFunctor` produces a valid
+         strict total 1-category `∫ clockDiv2 -> WalkingEnd1Cat` whose canonical lax lift of `loop`
+         at `0` **refutes `IsCartesianMorphism1 -> Empty`** (`1 ≤ 0 -> Empty`);
+    6. **Straightening–Unstraightening Round-Trip Equivalences (`0` Axioms)**:
+       - Fiber isomorphism/equivalence `grothendieck2Fiber_iso_fiberCat : DispFiberCat1 (∫_C F)_X ≅_cat F(X)`,
+       - Fibration round-trip `unstraighten_straighten_fibEquiv : ∫_C (straighten E) ≃_fib E`,
+       - Pseudofunctor round-trip `straighten_unstraighten_pseudoEquiv : straighten (∫_C F) ≃_pseudo F`.
+-/
+
+import CategoryTheory.GrothendieckFibrationsDescent
+import Computability.LaxClockTransducers
+
+namespace CategoryTheory
+
+open Computability
+
+-- ============================================================================
+-- 1. Displayed 1-Categories `DisplayedCat1 C`, `TotalDispCat1 C D`, & Strict Fiber Categories
+-- ============================================================================
+
+def bg4Tr (A : Type) (P : A -> Type) (a1 a2 : A) (p : a1 = a2) (u : P a1) : P a2 :=
+  Eq.rec A a1 (fun z _ => P z) u a2 p
+
+theorem bg4Funext3
+    {A : Type} {B : A -> Type} {C : forall (a : A), B a -> Type}
+    {D : forall (a : A) (b : B a), C a b -> Type}
+    {f g : forall (a : A) (b : B a) (c : C a b), D a b c}
+    (h : forall (a : A) (b : B a) (c : C a b), f a b c = g a b c) :
+    f = g := by
+  ext a b c
+  exact h a b c
+
+def bg4SigmaEqOfOver
+    (A : Type) (P : A -> Type)
+    (a1 a2 : A) (b1 : P a1) (b2 : P a2)
+    (p : a1 = a2)
+    (q : bg4Tr A P a1 a2 p b1 = b2) :
+    ((a1, b1) : Sigma (a : A), P a) = (a2, b2) :=
+  Eq.rec A a1
+    (fun (z : A) (pz : a1 = z) =>
+      forall (bz : P z), bg4Tr A P a1 z pz b1 = bz -> ((a1, b1) : Sigma (a : A), P a) = (z, bz))
+    (fun (bz0 : P a1) (q0 : b1 = bz0) =>
+      congrArg (fun (w : P a1) => ((a1, w) : Sigma (a : A), P a)) q0)
+    a2 p b2 q
+
+theorem bg4SigmaOverEq
+    (A : Type) (P : A -> Type)
+    (hSetA : IsSetGrpd A)
+    (a : A) (b1 b2 : P a)
+    (hPair : ((a, b1) : Sigma (x : A), P x) = (a, b2)) :
+    b1 = b2 :=
+  let projEq :
+      forall (u v : Sigma (x : A), P x) (r : u = v),
+        bg4Tr A P u.fst v.fst (congrArg (fun (s : Sigma (x : A), P x) => s.fst) r) u.snd = v.snd :=
+    fun u v r =>
+      Eq.rec (Sigma (x : A), P x) u
+        (fun w rw => bg4Tr A P u.fst w.fst (congrArg (fun (s : Sigma (x : A), P x) => s.fst) rw) u.snd = w.snd)
+        rfl v r
+  let pA : a = a := congrArg (fun (s : Sigma (x : A), P x) => s.fst) hPair
+  let hP : pA = rfl := hSetA a a pA rfl
+  calc
+    b1 = bg4Tr A P a a rfl b1 := rfl
+    _ = bg4Tr A P a a pA b1 :=
+        congrArg (fun (q : a = a) => bg4Tr A P a a q b1) (Eq.symm hP)
+    _ = b2 := projEq (a, b1) (a, b2) hPair
+
+def DisplayedCat1Data (C : Cat1) : Type 1 :=
+  Sigma (dObj : cObj C -> Type),
+    Sigma (dHom : forall (X Y : cObj C), cHom C X Y -> dObj X -> dObj Y -> Type),
+      Sigma (dHSet :
+              forall (X Y : cObj C) (f : cHom C X Y) (x : dObj X) (y : dObj Y),
+                IsSetGrpd (dHom X Y f x y)),
+        Sigma (dId : forall (X : cObj C) (x : dObj X), dHom X X (cId C X) x x),
+          forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+            (x : dObj X) (y : dObj Y) (z : dObj Z),
+            dHom Y Z g y z -> dHom X Y f x y -> dHom X Z (cComp C X Y Z g f) x z
+
+def dcdObj (C : Cat1) (D : DisplayedCat1Data C) : cObj C -> Type := D.fst
+def dcdHom (C : Cat1) (D : DisplayedCat1Data C) := D.snd.fst
+def dcdHSet (C : Cat1) (D : DisplayedCat1Data C) := D.snd.snd.fst
+def dcdId (C : Cat1) (D : DisplayedCat1Data C) := D.snd.snd.snd.fst
+def dcdComp (C : Cat1) (D : DisplayedCat1Data C) := D.snd.snd.snd.snd
+
+def DisplayedCat1Laws (C : Cat1) (D : DisplayedCat1Data C) : Type :=
+  Prod
+    (forall (X Y : cObj C) (f : cHom C X Y) (x : dcdObj C D X) (y : dcdObj C D Y)
+      (m : dcdHom C D X Y f x y),
+      bg4Tr (cHom C X Y) (fun k => dcdHom C D X Y k x y)
+        (cComp C X Y Y (cId C Y) f) f (cIdLeft C X Y f)
+        (dcdComp C D X Y Y (cId C Y) f x y y (dcdId C D Y y) m) = m)
+    (Prod
+      (forall (X Y : cObj C) (f : cHom C X Y) (x : dcdObj C D X) (y : dcdObj C D Y)
+        (m : dcdHom C D X Y f x y),
+        bg4Tr (cHom C X Y) (fun k => dcdHom C D X Y k x y)
+          (cComp C X X Y f (cId C X)) f (cIdRight C X Y f)
+          (dcdComp C D X X Y f (cId C X) x x y m (dcdId C D X x)) = m)
+      (forall (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X)
+        (w : dcdObj C D W) (x : dcdObj C D X) (y : dcdObj C D Y) (z : dcdObj C D Z)
+        (mh : dcdHom C D Y Z h y z) (mg : dcdHom C D X Y g x y) (mf : dcdHom C D W X f w x),
+        bg4Tr (cHom C W Z) (fun k => dcdHom C D W Z k w z)
+          (cComp C W Y Z h (cComp C W X Y g f))
+          (cComp C W X Z (cComp C X Y Z h g) f)
+          (cAssoc C W X Y Z h g f)
+          (dcdComp C D W Y Z h (cComp C W X Y g f) w y z mh (dcdComp C D W X Y g f w x y mg mf)) =
+        dcdComp C D W X Z (cComp C X Y Z h g) f w x z (dcdComp C D X Y Z h g x y z mh mg) mf))
+
+def DisplayedCat1 (C : Cat1) : Type 1 :=
+  Sigma (D : DisplayedCat1Data C), DisplayedCat1Laws C D
+
+def dcObj (C : Cat1) (D : DisplayedCat1 C) := dcdObj C D.fst
+def dcHom (C : Cat1) (D : DisplayedCat1 C) := dcdHom C D.fst
+def dcHSet (C : Cat1) (D : DisplayedCat1 C) := dcdHSet C D.fst
+def dcId (C : Cat1) (D : DisplayedCat1 C) := dcdId C D.fst
+def dcComp (C : Cat1) (D : DisplayedCat1 C) := dcdComp C D.fst
+def dcIdLeft (C : Cat1) (D : DisplayedCat1 C) := D.snd.fst
+def dcIdRight (C : Cat1) (D : DisplayedCat1 C) := D.snd.snd.fst
+def dcAssoc (C : Cat1) (D : DisplayedCat1 C) := D.snd.snd.snd
+
+/-- **Total Strict 1-Category (`TotalDispCat1 C D : Cat1`, `0` Axioms)**! -/
+def TotalDispCat1 (C : Cat1) (D : DisplayedCat1 C) : Cat1 :=
+  let ObjT := Sigma (X : cObj C), dcObj C D X
+  let HomT : ObjT -> ObjT -> Type :=
+    fun u v => Sigma (f : cHom C u.fst v.fst), dcHom C D u.fst v.fst f u.snd v.snd
+  (ObjT,
+    (HomT,
+      (fun (u : ObjT) => (cId C u.fst, dcId C D u.fst u.snd),
+        (fun (u v w : ObjT) (mb : HomT v w) (ma : HomT u v) =>
+          (cComp C u.fst v.fst w.fst mb.fst ma.fst,
+           dcComp C D u.fst v.fst w.fst mb.fst ma.fst u.snd v.snd w.snd mb.snd ma.snd),
+          (fun (u v : ObjT) (m : HomT u v) =>
+            bg4SigmaEqOfOver (cHom C u.fst v.fst) (fun k => dcHom C D u.fst v.fst k u.snd v.snd)
+              (cComp C u.fst v.fst v.fst (cId C v.fst) m.fst) m.fst
+              (dcComp C D u.fst v.fst v.fst (cId C v.fst) m.fst u.snd v.snd v.snd (dcId C D v.fst v.snd) m.snd)
+              m.snd
+              (cIdLeft C u.fst v.fst m.fst)
+              (dcIdLeft C D u.fst v.fst m.fst u.snd v.snd m.snd),
+           (fun (u v : ObjT) (m : HomT u v) =>
+            bg4SigmaEqOfOver (cHom C u.fst v.fst) (fun k => dcHom C D u.fst v.fst k u.snd v.snd)
+              (cComp C u.fst u.fst v.fst m.fst (cId C u.fst)) m.fst
+              (dcComp C D u.fst u.fst v.fst m.fst (cId C u.fst) u.snd u.snd v.snd m.snd (dcId C D u.fst u.snd))
+              m.snd
+              (cIdRight C u.fst v.fst m.fst)
+              (dcIdRight C D u.fst v.fst m.fst u.snd v.snd m.snd),
+            fun (t u v w : ObjT) (mh : HomT v w) (mg : HomT u v) (mf : HomT t u) =>
+              bg4SigmaEqOfOver (cHom C t.fst w.fst) (fun k => dcHom C D t.fst w.fst k t.snd w.snd)
+                (cComp C t.fst v.fst w.fst mh.fst (cComp C t.fst u.fst v.fst mg.fst mf.fst))
+                (cComp C t.fst u.fst w.fst (cComp C u.fst v.fst w.fst mh.fst mg.fst) mf.fst)
+                (dcComp C D t.fst v.fst w.fst mh.fst (cComp C t.fst u.fst v.fst mg.fst mf.fst)
+                  t.snd v.snd w.snd mh.snd (dcComp C D t.fst u.fst v.fst mg.fst mf.fst t.snd u.snd v.snd mg.snd mf.snd))
+                (dcComp C D t.fst u.fst w.fst (cComp C u.fst v.fst w.fst mh.fst mg.fst) mf.fst
+                  t.snd u.snd w.snd (dcComp C D u.fst v.fst w.fst mh.fst mg.fst u.snd v.snd w.snd mh.snd mg.snd) mf.snd)
+                (cAssoc C t.fst u.fst v.fst w.fst mh.fst mg.fst mf.fst)
+                (dcAssoc C D t.fst u.fst v.fst w.fst mh.fst mg.fst mf.fst t.snd u.snd v.snd w.snd mh.snd mg.snd mf.snd)))))))
+
+def dispProjFunctor1 (C : Cat1) (D : DisplayedCat1 C) : Functor1 (TotalDispCat1 C D) C :=
+  (fun u => u.fst,
+    (fun _ _ m => m.fst,
+      (fun _ => rfl, fun _ _ _ _ _ => rfl)))
+
+-- Vertical Embedding `vertToTotal` & Strict Fiber 1-Categories `DispFiberCat1 C hSetC D X`
+
+def vertCompRaw
+    (C : Cat1) (D : DisplayedCat1 C) (X : cObj C)
+    (x y z : dcObj C D X)
+    (psi : dcHom C D X X (cId C X) y z)
+    (phi : dcHom C D X X (cId C X) x y) :
+    dcHom C D X X (cId C X) x z :=
+  bg4Tr (cHom C X X) (fun k => dcHom C D X X k x z)
+    (cComp C X X X (cId C X) (cId C X)) (cId C X)
+    (cIdLeft C X X (cId C X))
+    (dcComp C D X X X (cId C X) (cId C X) x y z psi phi)
+
+def vertToTotal
+    (C : Cat1) (D : DisplayedCat1 C) (X : cObj C)
+    (x y : dcObj C D X)
+    (phi : dcHom C D X X (cId C X) x y) :
+    cHom (TotalDispCat1 C D) (X, x) (X, y) :=
+  (cId C X, phi)
+
+theorem vertToTotal_inj
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (X : cObj C)
+    (x y : dcObj C D X)
+    (phi1 phi2 : dcHom C D X X (cId C X) x y)
+    (hEq : vertToTotal C D X x y phi1 = vertToTotal C D X x y phi2) :
+    phi1 = phi2 :=
+  bg4SigmaOverEq (cHom C X X) (fun k => dcHom C D X X k x y) (hSetC X X) (cId C X) phi1 phi2 hEq
+
+theorem vertToTotal_comp
+    (C : Cat1) (D : DisplayedCat1 C) (X : cObj C)
+    (x y z : dcObj C D X)
+    (psi : dcHom C D X X (cId C X) y z)
+    (phi : dcHom C D X X (cId C X) x y) :
+    cComp (TotalDispCat1 C D) (X, x) (X, y) (X, z)
+      (vertToTotal C D X y z psi) (vertToTotal C D X x y phi) =
+    vertToTotal C D X x z (vertCompRaw C D X x y z psi phi) :=
+  bg4SigmaEqOfOver (cHom C X X) (fun k => dcHom C D X X k x z)
+    (cComp C X X X (cId C X) (cId C X)) (cId C X)
+    (dcComp C D X X X (cId C X) (cId C X) x y z psi phi)
+    (vertCompRaw C D X x y z psi phi)
+    (cIdLeft C X X (cId C X))
+    rfl
+
+theorem dispFiber_idLeft
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (X : cObj C)
+    (x y : dcObj C D X) (phi : dcHom C D X X (cId C X) x y) :
+    vertCompRaw C D X x y y (dcId C D X y) phi = phi :=
+  let E := TotalDispCat1 C D
+  vertToTotal_inj C hSetC D X x y
+    (vertCompRaw C D X x y y (dcId C D X y) phi) phi
+    (calc
+      vertToTotal C D X x y (vertCompRaw C D X x y y (dcId C D X y) phi)
+        = cComp E (X, x) (X, y) (X, y) (cId E (X, y)) (vertToTotal C D X x y phi) :=
+          Eq.symm (vertToTotal_comp C D X x y y (dcId C D X y) phi)
+      _ = vertToTotal C D X x y phi := cIdLeft E (X, x) (X, y) (vertToTotal C D X x y phi))
+
+theorem dispFiber_idRight
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (X : cObj C)
+    (x y : dcObj C D X) (phi : dcHom C D X X (cId C X) x y) :
+    vertCompRaw C D X x x y phi (dcId C D X x) = phi :=
+  let E := TotalDispCat1 C D
+  vertToTotal_inj C hSetC D X x y
+    (vertCompRaw C D X x x y phi (dcId C D X x)) phi
+    (calc
+      vertToTotal C D X x y (vertCompRaw C D X x x y phi (dcId C D X x))
+        = cComp E (X, x) (X, x) (X, y) (vertToTotal C D X x y phi) (cId E (X, x)) :=
+          Eq.symm (vertToTotal_comp C D X x x y phi (dcId C D X x))
+      _ = vertToTotal C D X x y phi := cIdRight E (X, x) (X, y) (vertToTotal C D X x y phi))
+
+theorem dispFiber_assoc
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (X : cObj C)
+    (w x y z : dcObj C D X)
+    (chi : dcHom C D X X (cId C X) y z)
+    (psi : dcHom C D X X (cId C X) x y)
+    (phi : dcHom C D X X (cId C X) w x) :
+    vertCompRaw C D X w y z chi (vertCompRaw C D X w x y psi phi) =
+      vertCompRaw C D X w x z (vertCompRaw C D X x y z chi psi) phi :=
+  let E := TotalDispCat1 C D
+  vertToTotal_inj C hSetC D X w z
+    (vertCompRaw C D X w y z chi (vertCompRaw C D X w x y psi phi))
+    (vertCompRaw C D X w x z (vertCompRaw C D X x y z chi psi) phi)
+    (calc
+      vertToTotal C D X w z (vertCompRaw C D X w y z chi (vertCompRaw C D X w x y psi phi))
+        = cComp E (X, w) (X, y) (X, z)
+            (vertToTotal C D X y z chi)
+            (vertToTotal C D X w y (vertCompRaw C D X w x y psi phi)) :=
+          Eq.symm (vertToTotal_comp C D X w y z chi (vertCompRaw C D X w x y psi phi))
+      _ = cComp E (X, w) (X, y) (X, z)
+            (vertToTotal C D X y z chi)
+            (cComp E (X, w) (X, x) (X, y) (vertToTotal C D X x y psi) (vertToTotal C D X w x phi)) :=
+          congrArg (cComp E (X, w) (X, y) (X, z) (vertToTotal C D X y z chi))
+            (Eq.symm (vertToTotal_comp C D X w x y psi phi))
+      _ = cComp E (X, w) (X, x) (X, z)
+            (cComp E (X, x) (X, y) (X, z) (vertToTotal C D X y z chi) (vertToTotal C D X x y psi))
+            (vertToTotal C D X w x phi) :=
+          cAssoc E (X, w) (X, x) (X, y) (X, z)
+            (vertToTotal C D X y z chi) (vertToTotal C D X x y psi) (vertToTotal C D X w x phi)
+      _ = cComp E (X, w) (X, x) (X, z)
+            (vertToTotal C D X x z (vertCompRaw C D X x y z chi psi))
+            (vertToTotal C D X w x phi) :=
+          congrArg (fun u => cComp E (X, w) (X, x) (X, z) u (vertToTotal C D X w x phi))
+            (vertToTotal_comp C D X x y z chi psi)
+      _ = vertToTotal C D X w z (vertCompRaw C D X w x z (vertCompRaw C D X x y z chi psi) phi) :=
+          vertToTotal_comp C D X w x z (vertCompRaw C D X x y z chi psi) phi)
+
+/-- **Strict Vertical Fiber 1-Category (`DispFiberCat1 C hSetC D X : Cat1`, `0` Axioms)**! -/
+def DispFiberCat1
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (X : cObj C) : Cat1 :=
+  (dcObj C D X,
+    (fun x y => dcHom C D X X (cId C X) x y,
+      (dcId C D X,
+        (vertCompRaw C D X,
+          (dispFiber_idLeft C hSetC D X,
+            (dispFiber_idRight C hSetC D X,
+             dispFiber_assoc C hSetC D X))))))
+
+theorem dispFiberHom_isSet
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (X : cObj C)
+    (x y : cObj (DispFiberCat1 C hSetC D X)) :
+    IsSetGrpd (cHom (DispFiberCat1 C hSetC D X) x y) :=
+  dcHSet C D X X (cId C X) x y
+
+-- Universal Bridge from Any Strict Functor `pi : E -> C` to `DisplayedCat1 C` (`functorToDisplayedCat1`)
+
+def bg4EqToHom (C : Cat1) (X Y : cObj C) (p : X = Y) : cHom C X Y :=
+  Eq.rec (cObj C) X (fun Z _ => cHom C X Z) (cId C X) Y p
+
+theorem bg4EqToHom_trans (C : Cat1) (X Y Z : cObj C) (p : X = Y) (q : Y = Z) :
+    bg4EqToHom C X Z (Eq.trans p q) = cComp C X Y Z (bg4EqToHom C Y Z q) (bg4EqToHom C X Y p) :=
+  Eq.rec (cObj C) Y
+    (fun W q0 => bg4EqToHom C X W (Eq.trans p q0) = cComp C X Y W (bg4EqToHom C Y W q0) (bg4EqToHom C X Y p))
+    (Eq.symm (cIdLeft C X Y (bg4EqToHom C X Y p)))
+    Z q
+
+theorem functorToDisplayedCat1_idEq
+    (E C : Cat1) (pi : Functor1 E C)
+    (X : cObj C) (u : Sigma (e : cObj E), pi.fst e = X) :
+    cComp C (pi.fst u.fst) (pi.fst u.fst) X
+      (bg4EqToHom C (pi.fst u.fst) X u.snd)
+      (pi.snd.fst u.fst u.fst (cId E u.fst)) =
+    cComp C (pi.fst u.fst) X X (cId C X) (bg4EqToHom C (pi.fst u.fst) X u.snd) :=
+  let u0 := pi.fst u.fst
+  let pu := bg4EqToHom C u0 X u.snd
+  calc
+    cComp C u0 u0 X pu (pi.snd.fst u.fst u.fst (cId E u.fst))
+      = cComp C u0 u0 X pu (cId C u0) :=
+        congrArg (cComp C u0 u0 X pu) (pi.snd.snd.fst u.fst)
+    _ = pu := cIdRight C u0 X pu
+    _ = cComp C u0 X X (cId C X) pu := Eq.symm (cIdLeft C u0 X pu)
+
+theorem functorToDisplayedCat1_compEq
+    (E C : Cat1) (pi : Functor1 E C)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (u : Sigma (e : cObj E), pi.fst e = X)
+    (v : Sigma (e : cObj E), pi.fst e = Y)
+    (w : Sigma (e : cObj E), pi.fst e = Z)
+    (mg :
+      Sigma (m : cHom E v.fst w.fst),
+        cComp C (pi.fst v.fst) (pi.fst w.fst) Z (bg4EqToHom C (pi.fst w.fst) Z w.snd) (pi.snd.fst v.fst w.fst m) =
+          cComp C (pi.fst v.fst) Y Z g (bg4EqToHom C (pi.fst v.fst) Y v.snd))
+    (mf :
+      Sigma (m : cHom E u.fst v.fst),
+        cComp C (pi.fst u.fst) (pi.fst v.fst) Y (bg4EqToHom C (pi.fst v.fst) Y v.snd) (pi.snd.fst u.fst v.fst m) =
+          cComp C (pi.fst u.fst) X Y f (bg4EqToHom C (pi.fst u.fst) X u.snd)) :
+    cComp C (pi.fst u.fst) (pi.fst w.fst) Z
+      (bg4EqToHom C (pi.fst w.fst) Z w.snd)
+      (pi.snd.fst u.fst w.fst (cComp E u.fst v.fst w.fst mg.fst mf.fst)) =
+    cComp C (pi.fst u.fst) X Z (cComp C X Y Z g f) (bg4EqToHom C (pi.fst u.fst) X u.snd) :=
+  let u0 := pi.fst u.fst
+  let v0 := pi.fst v.fst
+  let w0 := pi.fst w.fst
+  let pu := bg4EqToHom C u0 X u.snd
+  let pv := bg4EqToHom C v0 Y v.snd
+  let pw := bg4EqToHom C w0 Z w.snd
+  let fMf := pi.snd.fst u.fst v.fst mf.fst
+  let fMg := pi.snd.fst v.fst w.fst mg.fst
+  calc
+    cComp C u0 w0 Z pw (pi.snd.fst u.fst w.fst (cComp E u.fst v.fst w.fst mg.fst mf.fst))
+      = cComp C u0 w0 Z pw (cComp C u0 v0 w0 fMg fMf) :=
+        congrArg (cComp C u0 w0 Z pw) (pi.snd.snd.snd u.fst v.fst w.fst mg.fst mf.fst)
+    _ = cComp C u0 v0 Z (cComp C v0 w0 Z pw fMg) fMf :=
+        cAssoc C u0 v0 w0 Z pw fMg fMf
+    _ = cComp C u0 v0 Z (cComp C v0 Y Z g pv) fMf :=
+        congrArg (fun (k : cHom C v0 Z) => cComp C u0 v0 Z k fMf) mg.snd
+    _ = cComp C u0 Y Z g (cComp C u0 v0 Y pv fMf) :=
+        Eq.symm (cAssoc C u0 v0 Y Z g pv fMf)
+    _ = cComp C u0 Y Z g (cComp C u0 X Y f pu) :=
+        congrArg (cComp C u0 Y Z g) mf.snd
+    _ = cComp C u0 X Z (cComp C X Y Z g f) pu :=
+        cAssoc C u0 X Y Z g f pu
+
+def functorToDisplayedCat1Data
+    (E C : Cat1)
+    (hSetE : forall (A B : cObj E), IsSetGrpd (cHom E A B))
+    (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (pi : Functor1 E C) :
+    DisplayedCat1Data C :=
+  let dObj : cObj C -> Type := fun X => Sigma (e : cObj E), pi.fst e = X
+  let dHom : forall (X Y : cObj C), cHom C X Y -> dObj X -> dObj Y -> Type :=
+    fun X Y f u v =>
+      Sigma (m : cHom E u.fst v.fst),
+        cComp C (pi.fst u.fst) (pi.fst v.fst) Y
+          (bg4EqToHom C (pi.fst v.fst) Y v.snd)
+          (pi.snd.fst u.fst v.fst m) =
+        cComp C (pi.fst u.fst) X Y f (bg4EqToHom C (pi.fst u.fst) X u.snd)
+  let dHSet : forall X Y f u v, IsSetGrpd (dHom X Y f u v) :=
+    fun X Y f u v =>
+      subtype_isSet (cHom E u.fst v.fst) (hSetE u.fst v.fst)
+        (fun m =>
+          cComp C (pi.fst u.fst) (pi.fst v.fst) Y
+            (bg4EqToHom C (pi.fst v.fst) Y v.snd) (pi.snd.fst u.fst v.fst m) =
+          cComp C (pi.fst u.fst) X Y f (bg4EqToHom C (pi.fst u.fst) X u.snd))
+        (fun _ => hSetC (pi.fst u.fst) Y _ _)
+  let dId : forall (X : cObj C) (u : dObj X), dHom X X (cId C X) u u :=
+    fun X u => (cId E u.fst, functorToDisplayedCat1_idEq E C pi X u)
+  let dComp :
+      forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+        (u : dObj X) (v : dObj Y) (w : dObj Z),
+        dHom Y Z g v w -> dHom X Y f u v -> dHom X Z (cComp C X Y Z g f) u w :=
+    fun X Y Z g f u v w mg mf =>
+      (cComp E u.fst v.fst w.fst mg.fst mf.fst,
+       functorToDisplayedCat1_compEq E C pi X Y Z g f u v w mg mf)
+  (dObj, (dHom, (dHSet, (dId, dComp))))
+
+theorem functorToDisplayedCat1_laws
+    (E C : Cat1)
+    (hSetE : forall (A B : cObj E), IsSetGrpd (cHom E A B))
+    (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (pi : Functor1 E C) :
+    DisplayedCat1Laws C (functorToDisplayedCat1Data E C hSetE hSetC pi) :=
+  let D0 := functorToDisplayedCat1Data E C hSetE hSetC pi
+  let trFst :
+      forall (X Y : cObj C) (f1 f2 : cHom C X Y) (pf : f1 = f2)
+        (u : dcdObj C D0 X) (v : dcdObj C D0 Y) (m : dcdHom C D0 X Y f1 u v),
+        (bg4Tr (cHom C X Y) (fun k => dcdHom C D0 X Y k u v) f1 f2 pf m).fst = m.fst :=
+    fun X Y f1 f2 pf u v m =>
+      Eq.rec (cHom C X Y) f1
+        (fun k qk => (bg4Tr (cHom C X Y) (fun r => dcdHom C D0 X Y r u v) f1 k qk m).fst = m.fst)
+        rfl f2 pf
+  (fun X Y f u v m =>
+    let lhs :=
+      bg4Tr (cHom C X Y) (fun k => dcdHom C D0 X Y k u v)
+        (cComp C X Y Y (cId C Y) f) f (cIdLeft C X Y f)
+        (dcdComp C D0 X Y Y (cId C Y) f u v v (dcdId C D0 Y v) m)
+    sigma_prop_ext (cHom E u.fst v.fst)
+      (fun m0 =>
+        cComp C (pi.fst u.fst) (pi.fst v.fst) Y
+          (bg4EqToHom C (pi.fst v.fst) Y v.snd) (pi.snd.fst u.fst v.fst m0) =
+        cComp C (pi.fst u.fst) X Y f (bg4EqToHom C (pi.fst u.fst) X u.snd))
+      (fun _ => hSetC (pi.fst u.fst) Y _ _)
+      lhs m
+      (Eq.trans
+        (trFst X Y (cComp C X Y Y (cId C Y) f) f (cIdLeft C X Y f) u v
+          (dcdComp C D0 X Y Y (cId C Y) f u v v (dcdId C D0 Y v) m))
+        (cIdLeft E u.fst v.fst m.fst)),
+   (fun X Y f u v m =>
+     let lhs :=
+       bg4Tr (cHom C X Y) (fun k => dcdHom C D0 X Y k u v)
+         (cComp C X X Y f (cId C X)) f (cIdRight C X Y f)
+         (dcdComp C D0 X X Y f (cId C X) u u v m (dcdId C D0 X u))
+     sigma_prop_ext (cHom E u.fst v.fst)
+       (fun m0 =>
+         cComp C (pi.fst u.fst) (pi.fst v.fst) Y
+           (bg4EqToHom C (pi.fst v.fst) Y v.snd) (pi.snd.fst u.fst v.fst m0) =
+         cComp C (pi.fst u.fst) X Y f (bg4EqToHom C (pi.fst u.fst) X u.snd))
+       (fun _ => hSetC (pi.fst u.fst) Y _ _)
+       lhs m
+       (Eq.trans
+         (trFst X Y (cComp C X X Y f (cId C X)) f (cIdRight C X Y f) u v
+           (dcdComp C D0 X X Y f (cId C X) u u v m (dcdId C D0 X u)))
+         (cIdRight E u.fst v.fst m.fst)),
+    fun W X Y Z h g f w x y z mh mg mf =>
+      let gf := cComp C W X Y g f
+      let hg := cComp C X Y Z h g
+      let rawL := dcdComp C D0 W Y Z h gf w y z mh (dcdComp C D0 W X Y g f w x y mg mf)
+      let lhs :=
+        bg4Tr (cHom C W Z) (fun k => dcdHom C D0 W Z k w z)
+          (cComp C W Y Z h gf) (cComp C W X Z hg f) (cAssoc C W X Y Z h g f) rawL
+      let rhs := dcdComp C D0 W X Z hg f w x z (dcdComp C D0 X Y Z h g x y z mh mg) mf
+      sigma_prop_ext (cHom E w.fst z.fst)
+        (fun m0 =>
+          cComp C (pi.fst w.fst) (pi.fst z.fst) Z
+            (bg4EqToHom C (pi.fst z.fst) Z z.snd) (pi.snd.fst w.fst z.fst m0) =
+          cComp C (pi.fst w.fst) W Z (cComp C W X Z hg f) (bg4EqToHom C (pi.fst w.fst) W w.snd))
+        (fun _ => hSetC (pi.fst w.fst) Z _ _)
+        lhs rhs
+        (Eq.trans
+          (trFst W Z (cComp C W Y Z h gf) (cComp C W X Z hg f) (cAssoc C W X Y Z h g f) w z rawL)
+          (cAssoc E w.fst x.fst y.fst z.fst mh.fst mg.fst mf.fst))))
+
+def functorToDisplayedCat1
+    (E C : Cat1)
+    (hSetE : forall (A B : cObj E), IsSetGrpd (cHom E A B))
+    (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (pi : Functor1 E C) :
+    DisplayedCat1 C :=
+  (functorToDisplayedCat1Data E C hSetE hSetC pi,
+   functorToDisplayedCat1_laws E C hSetE hSetC pi)
+
+-- ============================================================================
+-- 2. Cloven Grothendieck Fibrations (`ClovenDispFibration1`, `0` Compositors Postulated!)
+-- ============================================================================
+
+/-- **Cloven Grothendieck Fibration (`ClovenDispFibration1 C D`, SGA 1 Exposé VI, `0` Axioms)**:
+    Postulates **ONLY** chosen lifts `(cfLiftObj, cfLiftMor)` satisfying
+    `GrothendieckFibrationsDescent.IsCartesianMorphism1` in the strict total 1-category
+    `TotalDispCat1 C D` — **ZERO** compositors, unitors, pentagons, or triangles postulated! -/
+@[stacks "02XJ", cisinski "5.6", vol0 "chapter-16"]
+def ClovenDispFibration1 (C : Cat1) (D : DisplayedCat1 C) : Type :=
+  Sigma (liftObj : forall (X Y : cObj C), cHom C X Y -> dcObj C D Y -> dcObj C D X),
+    Sigma (liftMor :
+            forall (X Y : cObj C) (f : cHom C X Y) (y : dcObj C D Y),
+              dcHom C D X Y f (liftObj X Y f y) y),
+      forall (X Y : cObj C) (f : cHom C X Y) (y : dcObj C D Y),
+        IsCartesianMorphism1
+          (TotalDispCat1 C D) C (dispProjFunctor1 C D)
+          (X, liftObj X Y f y) (Y, y)
+          (f, liftMor X Y f y)
+
+def cfLiftObj (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D) := F.fst
+def cfLiftMor (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D) := F.snd.fst
+def cfIsCart (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D) := F.snd.snd
+
+def cartTot
+    (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y : cObj C) (f : cHom C X Y) (y : dcObj C D Y) :
+    cHom (TotalDispCat1 C D) (X, cfLiftObj C D F X Y f y) (Y, y) :=
+  (f, cfLiftMor C D F X Y f y)
+
+/-- Cloven Grothendieck fibration for an arbitrary strict functor `pi : E -> C` (`0` axioms). -/
+def ClovenFibration1
+    (E C : Cat1)
+    (hSetE : forall (A B : cObj E), IsSetGrpd (cHom E A B))
+    (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (pi : Functor1 E C) : Type :=
+  ClovenDispFibration1 C (functorToDisplayedCat1 E C hSetE hSetC pi)
+
+def cfFactorVertRaw
+    (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y : cObj C) (f : cHom C X Y) (y : dcObj C D Y)
+    (x : dcObj C D X)
+    (wTot : cHom (TotalDispCat1 C D) (X, x) (Y, y))
+    (hw : wTot.fst = f) :
+    CartesianLiftDatum1
+      (TotalDispCat1 C D) C (dispProjFunctor1 C D)
+      (X, x) (X, cfLiftObj C D F X Y f y) (Y, y)
+      (cartTot C D F X Y f y) wTot (cId C X) :=
+  (cfIsCart C D F X Y f y (X, x) wTot (cId C X)
+    (Eq.trans hw (Eq.symm (cIdRight C X Y f)))).fst
+
+def cfFactorVert
+    (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y : cObj C) (f : cHom C X Y) (y : dcObj C D Y)
+    (x : dcObj C D X)
+    (wTot : cHom (TotalDispCat1 C D) (X, x) (Y, y))
+    (hw : wTot.fst = f) :
+    dcHom C D X X (cId C X) x (cfLiftObj C D F X Y f y) :=
+  let d := cfFactorVertRaw C D F X Y f y x wTot hw
+  bg4Tr (cHom C X X) (fun k => dcHom C D X X k x (cfLiftObj C D F X Y f y))
+    d.fst.fst (cId C X) d.snd.fst d.fst.snd
+
+theorem cfFactorVert_totEq
+    (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y : cObj C) (f : cHom C X Y) (y : dcObj C D Y)
+    (x : dcObj C D X)
+    (wTot : cHom (TotalDispCat1 C D) (X, x) (Y, y))
+    (hw : wTot.fst = f) :
+    vertToTotal C D X x (cfLiftObj C D F X Y f y) (cfFactorVert C D F X Y f y x wTot hw) =
+      (cfFactorVertRaw C D F X Y f y x wTot hw).fst :=
+  let d := cfFactorVertRaw C D F X Y f y x wTot hw
+  Eq.symm
+    (bg4SigmaEqOfOver (cHom C X X) (fun k => dcHom C D X X k x (cfLiftObj C D F X Y f y))
+      d.fst.fst (cId C X) d.fst.snd (cfFactorVert C D F X Y f y x wTot hw)
+      d.snd.fst rfl)
+
+theorem cfFactorVert_spec
+    (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y : cObj C) (f : cHom C X Y) (y : dcObj C D Y)
+    (x : dcObj C D X)
+    (wTot : cHom (TotalDispCat1 C D) (X, x) (Y, y))
+    (hw : wTot.fst = f) :
+    cComp (TotalDispCat1 C D) (X, x) (X, cfLiftObj C D F X Y f y) (Y, y)
+      (cartTot C D F X Y f y)
+      (vertToTotal C D X x (cfLiftObj C D F X Y f y) (cfFactorVert C D F X Y f y x wTot hw)) =
+    wTot :=
+  let E := TotalDispCat1 C D
+  let d := cfFactorVertRaw C D F X Y f y x wTot hw
+  calc
+    cComp E (X, x) (X, cfLiftObj C D F X Y f y) (Y, y)
+        (cartTot C D F X Y f y)
+        (vertToTotal C D X x (cfLiftObj C D F X Y f y) (cfFactorVert C D F X Y f y x wTot hw))
+      = cComp E (X, x) (X, cfLiftObj C D F X Y f y) (Y, y) (cartTot C D F X Y f y) d.fst :=
+        congrArg (cComp E (X, x) (X, cfLiftObj C D F X Y f y) (Y, y) (cartTot C D F X Y f y))
+          (cfFactorVert_totEq C D F X Y f y x wTot hw)
+    _ = wTot := d.snd.snd
+
+theorem cfVert_unique
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y : cObj C) (f : cHom C X Y) (y : dcObj C D Y)
+    (x : dcObj C D X)
+    (k1 k2 : dcHom C D X X (cId C X) x (cfLiftObj C D F X Y f y))
+    (hCompEq :
+      cComp (TotalDispCat1 C D) (X, x) (X, cfLiftObj C D F X Y f y) (Y, y)
+        (cartTot C D F X Y f y) (vertToTotal C D X x (cfLiftObj C D F X Y f y) k1) =
+      cComp (TotalDispCat1 C D) (X, x) (X, cfLiftObj C D F X Y f y) (Y, y)
+        (cartTot C D F X Y f y) (vertToTotal C D X x (cfLiftObj C D F X Y f y) k2)) :
+    k1 = k2 :=
+  let E := TotalDispCat1 C D
+  let ly := cfLiftObj C D F X Y f y
+  let wTot := cComp E (X, x) (X, ly) (Y, y) (cartTot C D F X Y f y) (vertToTotal C D X x ly k2)
+  let up := cfIsCart C D F X Y f y (X, x) wTot (cId C X) rfl
+  let d1 : CartesianLiftDatum1 E C (dispProjFunctor1 C D) (X, x) (X, ly) (Y, y) (cartTot C D F X Y f y) wTot (cId C X) :=
+    (vertToTotal C D X x ly k1, (rfl, hCompEq))
+  let d2 : CartesianLiftDatum1 E C (dispProjFunctor1 C D) (X, x) (X, ly) (Y, y) (cartTot C D F X Y f y) wTot (cId C X) :=
+    (vertToTotal C D X x ly k2, (rfl, rfl))
+  let hD : d1 = d2 := Eq.trans (up.snd d1) (Eq.symm (up.snd d2))
+  vertToTotal_inj C hSetC D X x ly k1 k2
+    (@congrArg
+      (CartesianLiftDatum1 E C (dispProjFunctor1 C D) (X, x) (X, ly) (Y, y) (cartTot C D F X Y f y) wTot (cId C X))
+      (cHom E (X, x) (X, ly))
+      (fun d => d.fst)
+      d1 d2 hD)
+
+
+-- ============================================================================
+-- 3. Emergent Contravariant Pseudofunctoriality (`straightenClovenFibration`, `0` Axioms)
+-- ============================================================================
+
+/-- Natural isomorphism between strict 1-functors `F, G : A -> B` (`0` axioms). -/
+def NatIso1 (A B : Cat1) (F G : Functor1 A B) : Type :=
+  Sigma (toNat : NatTrans1 A B F G),
+    Sigma (invNat : NatTrans1 A B G F),
+      Prod
+        (forall (x : cObj A),
+          cComp B (fObj A B F x) (fObj A B G x) (fObj A B F x) (invNat.fst x) (toNat.fst x) =
+            cId B (fObj A B F x))
+        (forall (x : cObj A),
+          cComp B (fObj A B G x) (fObj A B F x) (fObj A B G x) (toNat.fst x) (invNat.fst x) =
+            cId B (fObj A B G x))
+
+def idNatIso1 (A B : Cat1) (F : Functor1 A B) : NatIso1 A B F F :=
+  (idNatTrans1 A B F,
+    (idNatTrans1 A B F,
+      (fun x => cIdLeft B (fObj A B F x) (fObj A B F x) (cId B (fObj A B F x)),
+       fun x => cIdLeft B (fObj A B F x) (fObj A B F x) (cId B (fObj A B F x)))))
+
+/-- Contravariant Normal-Lax `Cat1`-valued Functor `P : Cᵒᵖ ->_nlax Cat1` (`0` axioms):
+    - `cnlCat X : Cat1` with set-truncated homs `cnlHSet X`,
+    - `cnlReindex X Y (f : X -> Y) : Functor1 (cnlCat Y) (cnlCat X)` (`f^*`),
+    - `cnlComp X Y Z g f : NatTrans1 (f^* ∘ g^*) ((g ∘ f)^*)` (`μ_{g, f}`),
+    - `cnlUnit X : NatTrans1 Id (id_X^*)` (`η_X`),
+    satisfying contravariant pentagon and left/right triangle coherence! -/
+def ContravariantNormalLaxCat1Data (C : Cat1) : Type 1 :=
+  Sigma (pCat : cObj C -> Cat1),
+    Sigma (pHSet : forall (X : cObj C) (u v : cObj (pCat X)), IsSetGrpd (cHom (pCat X) u v)),
+      Sigma (pReindex : forall (X Y : cObj C), cHom C X Y -> Functor1 (pCat Y) (pCat X)),
+        Sigma (pComp :
+                forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y),
+                  NatTrans1 (pCat Z) (pCat X)
+                    (compFunctor1 (pCat Z) (pCat Y) (pCat X) (pReindex X Y f) (pReindex Y Z g))
+                    (pReindex X Z (cComp C X Y Z g f))),
+          forall (X : cObj C),
+            NatTrans1 (pCat X) (pCat X) (idFunctor1 (pCat X)) (pReindex X X (cId C X))
+
+def cnlCat (C : Cat1) (P : ContravariantNormalLaxCat1Data C) := P.fst
+def cnlHSet (C : Cat1) (P : ContravariantNormalLaxCat1Data C) := P.snd.fst
+def cnlReindex (C : Cat1) (P : ContravariantNormalLaxCat1Data C) := P.snd.snd.fst
+def cnlComp (C : Cat1) (P : ContravariantNormalLaxCat1Data C) := P.snd.snd.snd.fst
+def cnlUnit (C : Cat1) (P : ContravariantNormalLaxCat1Data C) := P.snd.snd.snd.snd
+
+def cnlCongrNat
+    (C : Cat1) (P : ContravariantNormalLaxCat1Data C)
+    (X Y : cObj C) (f1 f2 : cHom C X Y) (pf : f1 = f2) :
+    NatTrans1 (cnlCat C P Y) (cnlCat C P X) (cnlReindex C P X Y f1) (cnlReindex C P X Y f2) :=
+  Eq.rec (cHom C X Y) f1
+    (fun k _ => NatTrans1 (cnlCat C P Y) (cnlCat C P X) (cnlReindex C P X Y f1) (cnlReindex C P X Y k))
+    (idNatTrans1 (cnlCat C P Y) (cnlCat C P X) (cnlReindex C P X Y f1))
+    f2 pf
+
+def ContravariantNormalLaxCat1Laws (C : Cat1) (P : ContravariantNormalLaxCat1Data C) : Type :=
+  Prod
+    (forall (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X)
+      (z : cObj (cnlCat C P Z)),
+      let FW := cnlCat C P W
+      let fS := cnlReindex C P W X f
+      let gS := cnlReindex C P X Y g
+      let hS := cnlReindex C P Y Z h
+      let gf := cComp C W X Y g f
+      let hg := cComp C X Y Z h g
+      let lhs1 := (cnlComp C P W X Y g f).fst (hS.fst z)
+      let lhs2 := (cnlComp C P W Y Z h gf).fst z
+      let lhs3 := (cnlCongrNat C P W Z (cComp C W Y Z h gf) (cComp C W X Z hg f) (cAssoc C W X Y Z h g f)).fst z
+      let rhs1 := fS.snd.fst (gS.fst (hS.fst z)) ((cnlReindex C P X Z hg).fst z) ((cnlComp C P X Y Z h g).fst z)
+      let rhs2 := (cnlComp C P W X Z hg f).fst z
+      cComp FW _ _ _ lhs3 (cComp FW _ _ _ lhs2 lhs1) = cComp FW _ _ _ rhs2 rhs1)
+    (Prod
+      (forall (X Y : cObj C) (f : cHom C X Y) (y : cObj (cnlCat C P Y)),
+        let FX := cnlCat C P X
+        let fS := cnlReindex C P X Y f
+        let step1 := fS.snd.fst y ((cnlReindex C P Y Y (cId C Y)).fst y) ((cnlUnit C P Y).fst y)
+        let step2 := (cnlComp C P X Y Y (cId C Y) f).fst y
+        let step3 := (cnlCongrNat C P X Y (cComp C X Y Y (cId C Y) f) f (cIdLeft C X Y f)).fst y
+        cComp FX _ _ _ step3 (cComp FX _ _ _ step2 step1) = cId FX (fS.fst y))
+      (forall (X Y : cObj C) (f : cHom C X Y) (y : cObj (cnlCat C P Y)),
+        let FX := cnlCat C P X
+        let fS := cnlReindex C P X Y f
+        let step1 := (cnlUnit C P X).fst (fS.fst y)
+        let step2 := (cnlComp C P X X Y f (cId C X)).fst y
+        let step3 := (cnlCongrNat C P X Y (cComp C X X Y f (cId C X)) f (cIdRight C X Y f)).fst y
+        cComp FX _ _ _ step3 (cComp FX _ _ _ step2 step1) = cId FX (fS.fst y)))
+
+def ContravariantNormalLaxCat1Functor (C : Cat1) : Type 1 :=
+  Sigma (P : ContravariantNormalLaxCat1Data C), ContravariantNormalLaxCat1Laws C P
+
+def IsContravariantPseudoCat1 (C : Cat1) (P : ContravariantNormalLaxCat1Functor C) : Type :=
+  Prod
+    (forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y) (z : cObj (cnlCat C P.fst Z)),
+      Sigma (inv : cHom (cnlCat C P.fst X)
+                    ((cnlReindex C P.fst X Z (cComp C X Y Z g f)).fst z)
+                    ((cnlReindex C P.fst X Y f).fst ((cnlReindex C P.fst Y Z g).fst z))),
+        Prod
+          (cComp (cnlCat C P.fst X) _ _ _ inv ((cnlComp C P.fst X Y Z g f).fst z) =
+            cId (cnlCat C P.fst X) _)
+          (cComp (cnlCat C P.fst X) _ _ _ ((cnlComp C P.fst X Y Z g f).fst z) inv =
+            cId (cnlCat C P.fst X) _))
+    (forall (X : cObj C) (x : cObj (cnlCat C P.fst X)),
+      Sigma (inv : cHom (cnlCat C P.fst X)
+                    ((cnlReindex C P.fst X X (cId C X)).fst x) x),
+        Prod
+          (cComp (cnlCat C P.fst X) _ _ _ inv ((cnlUnit C P.fst X).fst x) =
+            cId (cnlCat C P.fst X) x)
+          (cComp (cnlCat C P.fst X) _ _ _ ((cnlUnit C P.fst X).fst x) inv =
+            cId (cnlCat C P.fst X) _))
+
+def ContravariantPseudoCat1Functor (C : Cat1) : Type 1 :=
+  Sigma (P : ContravariantNormalLaxCat1Functor C), IsContravariantPseudoCat1 C P
+
+-- Reindexing Functor `f^* : DispFiberCat1 Y -> DispFiberCat1 X` Extracted from Cartesian Lifts
+
+def reindexingMor
+    (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y : cObj C) (f : cHom C X Y)
+    (y1 y2 : dcObj C D Y)
+    (psi : dcHom C D Y Y (cId C Y) y1 y2) :
+    dcHom C D X X (cId C X) (cfLiftObj C D F X Y f y1) (cfLiftObj C D F X Y f y2) :=
+  let E := TotalDispCat1 C D
+  let ly1 := cfLiftObj C D F X Y f y1
+  cfFactorVert C D F X Y f y2 ly1
+    (cComp E (X, ly1) (Y, y1) (Y, y2) (vertToTotal C D Y y1 y2 psi) (cartTot C D F X Y f y1))
+    (cIdLeft C X Y f)
+
+theorem reindexingMor_spec
+    (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y : cObj C) (f : cHom C X Y)
+    (y1 y2 : dcObj C D Y)
+    (psi : dcHom C D Y Y (cId C Y) y1 y2) :
+    let E := TotalDispCat1 C D
+    let ly1 := cfLiftObj C D F X Y f y1
+    let ly2 := cfLiftObj C D F X Y f y2
+    cComp E (X, ly1) (X, ly2) (Y, y2)
+      (cartTot C D F X Y f y2)
+      (vertToTotal C D X ly1 ly2 (reindexingMor C D F X Y f y1 y2 psi)) =
+    cComp E (X, ly1) (Y, y1) (Y, y2)
+      (vertToTotal C D Y y1 y2 psi)
+      (cartTot C D F X Y f y1) :=
+  cfFactorVert_spec C D F X Y f y2 (cfLiftObj C D F X Y f y1)
+    (cComp (TotalDispCat1 C D) (X, cfLiftObj C D F X Y f y1) (Y, y1) (Y, y2)
+      (vertToTotal C D Y y1 y2 psi) (cartTot C D F X Y f y1))
+    (cIdLeft C X Y f)
+
+theorem reindexingMor_id
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y : cObj C) (f : cHom C X Y)
+    (y : dcObj C D Y) :
+    reindexingMor C D F X Y f y y (dcId C D Y y) = dcId C D X (cfLiftObj C D F X Y f y) :=
+  let E := TotalDispCat1 C D
+  let ly := cfLiftObj C D F X Y f y
+  cfVert_unique C hSetC D F X Y f y ly
+    (reindexingMor C D F X Y f y y (dcId C D Y y))
+    (dcId C D X ly)
+    (calc
+      cComp E (X, ly) (X, ly) (Y, y)
+          (cartTot C D F X Y f y)
+          (vertToTotal C D X ly ly (reindexingMor C D F X Y f y y (dcId C D Y y)))
+        = cComp E (X, ly) (Y, y) (Y, y) (cId E (Y, y)) (cartTot C D F X Y f y) :=
+          reindexingMor_spec C D F X Y f y y (dcId C D Y y)
+      _ = cartTot C D F X Y f y := cIdLeft E (X, ly) (Y, y) (cartTot C D F X Y f y)
+      _ = cComp E (X, ly) (X, ly) (Y, y) (cartTot C D F X Y f y) (cId E (X, ly)) :=
+          Eq.symm (cIdRight E (X, ly) (Y, y) (cartTot C D F X Y f y)))
+
+theorem reindexingMor_comp
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y : cObj C) (f : cHom C X Y)
+    (y1 y2 y3 : dcObj C D Y)
+    (psi : dcHom C D Y Y (cId C Y) y2 y3)
+    (phi : dcHom C D Y Y (cId C Y) y1 y2) :
+    reindexingMor C D F X Y f y1 y3 (vertCompRaw C D Y y1 y2 y3 psi phi) =
+      vertCompRaw C D X
+        (cfLiftObj C D F X Y f y1) (cfLiftObj C D F X Y f y2) (cfLiftObj C D F X Y f y3)
+        (reindexingMor C D F X Y f y2 y3 psi)
+        (reindexingMor C D F X Y f y1 y2 phi) :=
+  let E := TotalDispCat1 C D
+  let ly1 := cfLiftObj C D F X Y f y1
+  let ly2 := cfLiftObj C D F X Y f y2
+  let ly3 := cfLiftObj C D F X Y f y3
+  let rPsi := reindexingMor C D F X Y f y2 y3 psi
+  let rPhi := reindexingMor C D F X Y f y1 y2 phi
+  cfVert_unique C hSetC D F X Y f y3 ly1
+    (reindexingMor C D F X Y f y1 y3 (vertCompRaw C D Y y1 y2 y3 psi phi))
+    (vertCompRaw C D X ly1 ly2 ly3 rPsi rPhi)
+    (calc
+      cComp E (X, ly1) (X, ly3) (Y, y3)
+          (cartTot C D F X Y f y3)
+          (vertToTotal C D X ly1 ly3 (reindexingMor C D F X Y f y1 y3 (vertCompRaw C D Y y1 y2 y3 psi phi)))
+        = cComp E (X, ly1) (Y, y1) (Y, y3)
+            (vertToTotal C D Y y1 y3 (vertCompRaw C D Y y1 y2 y3 psi phi))
+            (cartTot C D F X Y f y1) :=
+          reindexingMor_spec C D F X Y f y1 y3 (vertCompRaw C D Y y1 y2 y3 psi phi)
+      _ = cComp E (X, ly1) (Y, y1) (Y, y3)
+            (cComp E (Y, y1) (Y, y2) (Y, y3) (vertToTotal C D Y y2 y3 psi) (vertToTotal C D Y y1 y2 phi))
+            (cartTot C D F X Y f y1) :=
+          congrArg (fun k => cComp E (X, ly1) (Y, y1) (Y, y3) k (cartTot C D F X Y f y1))
+            (Eq.symm (vertToTotal_comp C D Y y1 y2 y3 psi phi))
+      _ = cComp E (X, ly1) (Y, y2) (Y, y3)
+            (vertToTotal C D Y y2 y3 psi)
+            (cComp E (X, ly1) (Y, y1) (Y, y2) (vertToTotal C D Y y1 y2 phi) (cartTot C D F X Y f y1)) :=
+          Eq.symm (cAssoc E (X, ly1) (Y, y1) (Y, y2) (Y, y3)
+            (vertToTotal C D Y y2 y3 psi) (vertToTotal C D Y y1 y2 phi) (cartTot C D F X Y f y1))
+      _ = cComp E (X, ly1) (Y, y2) (Y, y3)
+            (vertToTotal C D Y y2 y3 psi)
+            (cComp E (X, ly1) (X, ly2) (Y, y2) (cartTot C D F X Y f y2) (vertToTotal C D X ly1 ly2 rPhi)) :=
+          congrArg (cComp E (X, ly1) (Y, y2) (Y, y3) (vertToTotal C D Y y2 y3 psi))
+            (Eq.symm (reindexingMor_spec C D F X Y f y1 y2 phi))
+      _ = cComp E (X, ly1) (X, ly2) (Y, y3)
+            (cComp E (X, ly2) (Y, y2) (Y, y3) (vertToTotal C D Y y2 y3 psi) (cartTot C D F X Y f y2))
+            (vertToTotal C D X ly1 ly2 rPhi) :=
+          cAssoc E (X, ly1) (X, ly2) (Y, y2) (Y, y3)
+            (vertToTotal C D Y y2 y3 psi) (cartTot C D F X Y f y2) (vertToTotal C D X ly1 ly2 rPhi)
+      _ = cComp E (X, ly1) (X, ly2) (Y, y3)
+            (cComp E (X, ly2) (X, ly3) (Y, y3) (cartTot C D F X Y f y3) (vertToTotal C D X ly2 ly3 rPsi))
+            (vertToTotal C D X ly1 ly2 rPhi) :=
+          congrArg (fun k => cComp E (X, ly1) (X, ly2) (Y, y3) k (vertToTotal C D X ly1 ly2 rPhi))
+            (Eq.symm (reindexingMor_spec C D F X Y f y2 y3 psi))
+      _ = cComp E (X, ly1) (X, ly3) (Y, y3)
+            (cartTot C D F X Y f y3)
+            (cComp E (X, ly1) (X, ly2) (X, ly3) (vertToTotal C D X ly2 ly3 rPsi) (vertToTotal C D X ly1 ly2 rPhi)) :=
+          Eq.symm (cAssoc E (X, ly1) (X, ly2) (X, ly3) (Y, y3)
+            (cartTot C D F X Y f y3) (vertToTotal C D X ly2 ly3 rPsi) (vertToTotal C D X ly1 ly2 rPhi))
+      _ = cComp E (X, ly1) (X, ly3) (Y, y3)
+            (cartTot C D F X Y f y3)
+            (vertToTotal C D X ly1 ly3 (vertCompRaw C D X ly1 ly2 ly3 rPsi rPhi)) :=
+          congrArg (cComp E (X, ly1) (X, ly3) (Y, y3) (cartTot C D F X Y f y3))
+            (vertToTotal_comp C D X ly1 ly2 ly3 rPsi rPhi))
+
+/-- **Emergent Fiber Reindexing Functor (`reindexingFunctor1`, `0` Axioms)**! -/
+def reindexingFunctor1
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y : cObj C) (f : cHom C X Y) :
+    Functor1 (DispFiberCat1 C hSetC D Y) (DispFiberCat1 C hSetC D X) :=
+  (cfLiftObj C D F X Y f,
+    (reindexingMor C D F X Y f,
+      (reindexingMor_id C hSetC D F X Y f,
+       reindexingMor_comp C hSetC D F X Y f)))
+
+-- Emergent Invertible Compositor `emergentCompositorNatIso` (`μ_{g, f} : f^* ∘ g^* ≅ (g ∘ f)^*`)
+
+def emergentCompositorComp
+    (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : dcObj C D Z) :
+    dcHom C D X X (cId C X)
+      (cfLiftObj C D F X Y f (cfLiftObj C D F Y Z g z))
+      (cfLiftObj C D F X Z (cComp C X Y Z g f) z) :=
+  let E := TotalDispCat1 C D
+  let gz := cfLiftObj C D F Y Z g z
+  let fgz := cfLiftObj C D F X Y f gz
+  cfFactorVert C D F X Z (cComp C X Y Z g f) z fgz
+    (cComp E (X, fgz) (Y, gz) (Z, z) (cartTot C D F Y Z g z) (cartTot C D F X Y f gz))
+    rfl
+
+theorem emergentCompositorComp_spec
+    (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : dcObj C D Z) :
+    let E := TotalDispCat1 C D
+    let gz := cfLiftObj C D F Y Z g z
+    let fgz := cfLiftObj C D F X Y f gz
+    let gfz := cfLiftObj C D F X Z (cComp C X Y Z g f) z
+    cComp E (X, fgz) (X, gfz) (Z, z)
+      (cartTot C D F X Z (cComp C X Y Z g f) z)
+      (vertToTotal C D X fgz gfz (emergentCompositorComp C D F X Y Z g f z)) =
+    cComp E (X, fgz) (Y, gz) (Z, z)
+      (cartTot C D F Y Z g z)
+      (cartTot C D F X Y f gz) :=
+  let gz := cfLiftObj C D F Y Z g z
+  let fgz := cfLiftObj C D F X Y f gz
+  cfFactorVert_spec C D F X Z (cComp C X Y Z g f) z fgz
+    (cComp (TotalDispCat1 C D) (X, fgz) (Y, gz) (Z, z) (cartTot C D F Y Z g z) (cartTot C D F X Y f gz))
+    rfl
+
+theorem emergentCompositor_nat
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z1 z2 : dcObj C D Z)
+    (psi : dcHom C D Z Z (cId C Z) z1 z2) :
+    let gf := cComp C X Y Z g f
+    let gz1 := cfLiftObj C D F Y Z g z1
+    let gz2 := cfLiftObj C D F Y Z g z2
+    let fgz1 := cfLiftObj C D F X Y f gz1
+    let fgz2 := cfLiftObj C D F X Y f gz2
+    let gfz1 := cfLiftObj C D F X Z gf z1
+    let gfz2 := cfLiftObj C D F X Z gf z2
+    vertCompRaw C D X fgz1 fgz2 gfz2
+      (emergentCompositorComp C D F X Y Z g f z2)
+      (reindexingMor C D F X Y f gz1 gz2 (reindexingMor C D F Y Z g z1 z2 psi)) =
+    vertCompRaw C D X fgz1 gfz1 gfz2
+      (reindexingMor C D F X Z gf z1 z2 psi)
+      (emergentCompositorComp C D F X Y Z g f z1) :=
+  let E := TotalDispCat1 C D
+  let gf := cComp C X Y Z g f
+  let gz1 := cfLiftObj C D F Y Z g z1
+  let gz2 := cfLiftObj C D F Y Z g z2
+  let fgz1 := cfLiftObj C D F X Y f gz1
+  let fgz2 := cfLiftObj C D F X Y f gz2
+  let gfz1 := cfLiftObj C D F X Z gf z1
+  let gfz2 := cfLiftObj C D F X Z gf z2
+  let mu1 := emergentCompositorComp C D F X Y Z g f z1
+  let mu2 := emergentCompositorComp C D F X Y Z g f z2
+  let gPsi := reindexingMor C D F Y Z g z1 z2 psi
+  let fgPsi := reindexingMor C D F X Y f gz1 gz2 gPsi
+  let gfPsi := reindexingMor C D F X Z gf z1 z2 psi
+  cfVert_unique C hSetC D F X Z gf z2 fgz1
+    (vertCompRaw C D X fgz1 fgz2 gfz2 mu2 fgPsi)
+    (vertCompRaw C D X fgz1 gfz1 gfz2 gfPsi mu1)
+    (calc
+      cComp E (X, fgz1) (X, gfz2) (Z, z2)
+          (cartTot C D F X Z gf z2)
+          (vertToTotal C D X fgz1 gfz2 (vertCompRaw C D X fgz1 fgz2 gfz2 mu2 fgPsi))
+        = cComp E (X, fgz1) (X, gfz2) (Z, z2)
+            (cartTot C D F X Z gf z2)
+            (cComp E (X, fgz1) (X, fgz2) (X, gfz2)
+              (vertToTotal C D X fgz2 gfz2 mu2)
+              (vertToTotal C D X fgz1 fgz2 fgPsi)) :=
+          congrArg (cComp E (X, fgz1) (X, gfz2) (Z, z2) (cartTot C D F X Z gf z2))
+            (Eq.symm (vertToTotal_comp C D X fgz1 fgz2 gfz2 mu2 fgPsi))
+      _ = cComp E (X, fgz1) (X, fgz2) (Z, z2)
+            (cComp E (X, fgz2) (X, gfz2) (Z, z2) (cartTot C D F X Z gf z2) (vertToTotal C D X fgz2 gfz2 mu2))
+            (vertToTotal C D X fgz1 fgz2 fgPsi) :=
+          cAssoc E (X, fgz1) (X, fgz2) (X, gfz2) (Z, z2)
+            (cartTot C D F X Z gf z2) (vertToTotal C D X fgz2 gfz2 mu2) (vertToTotal C D X fgz1 fgz2 fgPsi)
+      _ = cComp E (X, fgz1) (X, fgz2) (Z, z2)
+            (cComp E (X, fgz2) (Y, gz2) (Z, z2) (cartTot C D F Y Z g z2) (cartTot C D F X Y f gz2))
+            (vertToTotal C D X fgz1 fgz2 fgPsi) :=
+          congrArg (fun k => cComp E (X, fgz1) (X, fgz2) (Z, z2) k (vertToTotal C D X fgz1 fgz2 fgPsi))
+            (emergentCompositorComp_spec C D F X Y Z g f z2)
+      _ = cComp E (X, fgz1) (Y, gz2) (Z, z2)
+            (cartTot C D F Y Z g z2)
+            (cComp E (X, fgz1) (X, fgz2) (Y, gz2) (cartTot C D F X Y f gz2) (vertToTotal C D X fgz1 fgz2 fgPsi)) :=
+          Eq.symm (cAssoc E (X, fgz1) (X, fgz2) (Y, gz2) (Z, z2)
+            (cartTot C D F Y Z g z2) (cartTot C D F X Y f gz2) (vertToTotal C D X fgz1 fgz2 fgPsi))
+      _ = cComp E (X, fgz1) (Y, gz2) (Z, z2)
+            (cartTot C D F Y Z g z2)
+            (cComp E (X, fgz1) (Y, gz1) (Y, gz2) (vertToTotal C D Y gz1 gz2 gPsi) (cartTot C D F X Y f gz1)) :=
+          congrArg (cComp E (X, fgz1) (Y, gz2) (Z, z2) (cartTot C D F Y Z g z2))
+            (reindexingMor_spec C D F X Y f gz1 gz2 gPsi)
+      _ = cComp E (X, fgz1) (Y, gz1) (Z, z2)
+            (cComp E (Y, gz1) (Y, gz2) (Z, z2) (cartTot C D F Y Z g z2) (vertToTotal C D Y gz1 gz2 gPsi))
+            (cartTot C D F X Y f gz1) :=
+          cAssoc E (X, fgz1) (Y, gz1) (Y, gz2) (Z, z2)
+            (cartTot C D F Y Z g z2) (vertToTotal C D Y gz1 gz2 gPsi) (cartTot C D F X Y f gz1)
+      _ = cComp E (X, fgz1) (Y, gz1) (Z, z2)
+            (cComp E (Y, gz1) (Z, z1) (Z, z2) (vertToTotal C D Z z1 z2 psi) (cartTot C D F Y Z g z1))
+            (cartTot C D F X Y f gz1) :=
+          congrArg (fun k => cComp E (X, fgz1) (Y, gz1) (Z, z2) k (cartTot C D F X Y f gz1))
+            (reindexingMor_spec C D F Y Z g z1 z2 psi)
+      _ = cComp E (X, fgz1) (Z, z1) (Z, z2)
+            (vertToTotal C D Z z1 z2 psi)
+            (cComp E (X, fgz1) (Y, gz1) (Z, z1) (cartTot C D F Y Z g z1) (cartTot C D F X Y f gz1)) :=
+          Eq.symm (cAssoc E (X, fgz1) (Y, gz1) (Z, z1) (Z, z2)
+            (vertToTotal C D Z z1 z2 psi) (cartTot C D F Y Z g z1) (cartTot C D F X Y f gz1))
+      _ = cComp E (X, fgz1) (Z, z1) (Z, z2)
+            (vertToTotal C D Z z1 z2 psi)
+            (cComp E (X, fgz1) (X, gfz1) (Z, z1) (cartTot C D F X Z gf z1) (vertToTotal C D X fgz1 gfz1 mu1)) :=
+          congrArg (cComp E (X, fgz1) (Z, z1) (Z, z2) (vertToTotal C D Z z1 z2 psi))
+            (Eq.symm (emergentCompositorComp_spec C D F X Y Z g f z1))
+      _ = cComp E (X, fgz1) (X, gfz1) (Z, z2)
+            (cComp E (X, gfz1) (Z, z1) (Z, z2) (vertToTotal C D Z z1 z2 psi) (cartTot C D F X Z gf z1))
+            (vertToTotal C D X fgz1 gfz1 mu1) :=
+          cAssoc E (X, fgz1) (X, gfz1) (Z, z1) (Z, z2)
+            (vertToTotal C D Z z1 z2 psi) (cartTot C D F X Z gf z1) (vertToTotal C D X fgz1 gfz1 mu1)
+      _ = cComp E (X, fgz1) (X, gfz1) (Z, z2)
+            (cComp E (X, gfz1) (X, gfz2) (Z, z2) (cartTot C D F X Z gf z2) (vertToTotal C D X gfz1 gfz2 gfPsi))
+            (vertToTotal C D X fgz1 gfz1 mu1) :=
+          congrArg (fun k => cComp E (X, fgz1) (X, gfz1) (Z, z2) k (vertToTotal C D X fgz1 gfz1 mu1))
+            (Eq.symm (reindexingMor_spec C D F X Z gf z1 z2 psi))
+      _ = cComp E (X, fgz1) (X, gfz2) (Z, z2)
+            (cartTot C D F X Z gf z2)
+            (cComp E (X, fgz1) (X, gfz1) (X, gfz2)
+              (vertToTotal C D X gfz1 gfz2 gfPsi)
+              (vertToTotal C D X fgz1 gfz1 mu1)) :=
+          Eq.symm (cAssoc E (X, fgz1) (X, gfz1) (X, gfz2) (Z, z2)
+            (cartTot C D F X Z gf z2) (vertToTotal C D X gfz1 gfz2 gfPsi) (vertToTotal C D X fgz1 gfz1 mu1))
+      _ = cComp E (X, fgz1) (X, gfz2) (Z, z2)
+            (cartTot C D F X Z gf z2)
+            (vertToTotal C D X fgz1 gfz2 (vertCompRaw C D X fgz1 gfz1 gfz2 gfPsi mu1)) :=
+          congrArg (cComp E (X, fgz1) (X, gfz2) (Z, z2) (cartTot C D F X Z gf z2))
+            (vertToTotal_comp C D X fgz1 gfz1 gfz2 gfPsi mu1))
+
+def emergentCompositorNat
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y) :
+    NatTrans1
+      (DispFiberCat1 C hSetC D Z)
+      (DispFiberCat1 C hSetC D X)
+      (compFunctor1
+        (DispFiberCat1 C hSetC D Z)
+        (DispFiberCat1 C hSetC D Y)
+        (DispFiberCat1 C hSetC D X)
+        (reindexingFunctor1 C hSetC D F X Y f)
+        (reindexingFunctor1 C hSetC D F Y Z g))
+      (reindexingFunctor1 C hSetC D F X Z (cComp C X Y Z g f)) :=
+  (emergentCompositorComp C D F X Y Z g f,
+   emergentCompositor_nat C hSetC D F X Y Z g f)
+
+def emergentCompositorInvMid
+    (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : dcObj C D Z) :
+    CartesianLiftDatum1
+      (TotalDispCat1 C D) C (dispProjFunctor1 C D)
+      (X, cfLiftObj C D F X Z (cComp C X Y Z g f) z)
+      (Y, cfLiftObj C D F Y Z g z)
+      (Z, z)
+      (cartTot C D F Y Z g z)
+      (cartTot C D F X Z (cComp C X Y Z g f) z)
+      f :=
+  (cfIsCart C D F Y Z g z
+    (X, cfLiftObj C D F X Z (cComp C X Y Z g f) z)
+    (cartTot C D F X Z (cComp C X Y Z g f) z)
+    f rfl).fst
+
+def emergentCompositorInv
+    (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : dcObj C D Z) :
+    dcHom C D X X (cId C X)
+      (cfLiftObj C D F X Z (cComp C X Y Z g f) z)
+      (cfLiftObj C D F X Y f (cfLiftObj C D F Y Z g z)) :=
+  let mid := emergentCompositorInvMid C D F X Y Z g f z
+  cfFactorVert C D F X Y f (cfLiftObj C D F Y Z g z)
+    (cfLiftObj C D F X Z (cComp C X Y Z g f) z)
+    mid.fst mid.snd.fst
+
+theorem emergentCompositor_rightInv
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : dcObj C D Z) :
+    let gf := cComp C X Y Z g f
+    let fgz := cfLiftObj C D F X Y f (cfLiftObj C D F Y Z g z)
+    let gfz := cfLiftObj C D F X Z gf z
+    vertCompRaw C D X gfz fgz gfz
+      (emergentCompositorComp C D F X Y Z g f z)
+      (emergentCompositorInv C D F X Y Z g f z) =
+    dcId C D X gfz :=
+  let E := TotalDispCat1 C D
+  let gf := cComp C X Y Z g f
+  let gz := cfLiftObj C D F Y Z g z
+  let fgz := cfLiftObj C D F X Y f gz
+  let gfz := cfLiftObj C D F X Z gf z
+  let mu := emergentCompositorComp C D F X Y Z g f z
+  let muInv := emergentCompositorInv C D F X Y Z g f z
+  let mid := emergentCompositorInvMid C D F X Y Z g f z
+  cfVert_unique C hSetC D F X Z gf z gfz
+    (vertCompRaw C D X gfz fgz gfz mu muInv)
+    (dcId C D X gfz)
+    (calc
+      cComp E (X, gfz) (X, gfz) (Z, z)
+          (cartTot C D F X Z gf z)
+          (vertToTotal C D X gfz gfz (vertCompRaw C D X gfz fgz gfz mu muInv))
+        = cComp E (X, gfz) (X, gfz) (Z, z)
+            (cartTot C D F X Z gf z)
+            (cComp E (X, gfz) (X, fgz) (X, gfz)
+              (vertToTotal C D X fgz gfz mu)
+              (vertToTotal C D X gfz fgz muInv)) :=
+          congrArg (cComp E (X, gfz) (X, gfz) (Z, z) (cartTot C D F X Z gf z))
+            (Eq.symm (vertToTotal_comp C D X gfz fgz gfz mu muInv))
+      _ = cComp E (X, gfz) (X, fgz) (Z, z)
+            (cComp E (X, fgz) (X, gfz) (Z, z) (cartTot C D F X Z gf z) (vertToTotal C D X fgz gfz mu))
+            (vertToTotal C D X gfz fgz muInv) :=
+          cAssoc E (X, gfz) (X, fgz) (X, gfz) (Z, z)
+            (cartTot C D F X Z gf z) (vertToTotal C D X fgz gfz mu) (vertToTotal C D X gfz fgz muInv)
+      _ = cComp E (X, gfz) (X, fgz) (Z, z)
+            (cComp E (X, fgz) (Y, gz) (Z, z) (cartTot C D F Y Z g z) (cartTot C D F X Y f gz))
+            (vertToTotal C D X gfz fgz muInv) :=
+          congrArg (fun k => cComp E (X, gfz) (X, fgz) (Z, z) k (vertToTotal C D X gfz fgz muInv))
+            (emergentCompositorComp_spec C D F X Y Z g f z)
+      _ = cComp E (X, gfz) (Y, gz) (Z, z)
+            (cartTot C D F Y Z g z)
+            (cComp E (X, gfz) (X, fgz) (Y, gz) (cartTot C D F X Y f gz) (vertToTotal C D X gfz fgz muInv)) :=
+          Eq.symm (cAssoc E (X, gfz) (X, fgz) (Y, gz) (Z, z)
+            (cartTot C D F Y Z g z) (cartTot C D F X Y f gz) (vertToTotal C D X gfz fgz muInv))
+      _ = cComp E (X, gfz) (Y, gz) (Z, z) (cartTot C D F Y Z g z) mid.fst :=
+          congrArg (cComp E (X, gfz) (Y, gz) (Z, z) (cartTot C D F Y Z g z))
+            (cfFactorVert_spec C D F X Y f gz gfz mid.fst mid.snd.fst)
+      _ = cartTot C D F X Z gf z := mid.snd.snd
+      _ = cComp E (X, gfz) (X, gfz) (Z, z) (cartTot C D F X Z gf z) (cId E (X, gfz)) :=
+          Eq.symm (cIdRight E (X, gfz) (Z, z) (cartTot C D F X Z gf z)))
+
+theorem emergentCompositor_leftInv
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : dcObj C D Z) :
+    let gf := cComp C X Y Z g f
+    let fgz := cfLiftObj C D F X Y f (cfLiftObj C D F Y Z g z)
+    let gfz := cfLiftObj C D F X Z gf z
+    vertCompRaw C D X fgz gfz fgz
+      (emergentCompositorInv C D F X Y Z g f z)
+      (emergentCompositorComp C D F X Y Z g f z) =
+    dcId C D X fgz :=
+  let E := TotalDispCat1 C D
+  let gf := cComp C X Y Z g f
+  let gz := cfLiftObj C D F Y Z g z
+  let fgz := cfLiftObj C D F X Y f gz
+  let gfz := cfLiftObj C D F X Z gf z
+  let mu := emergentCompositorComp C D F X Y Z g f z
+  let muInv := emergentCompositorInv C D F X Y Z g f z
+  let mid := emergentCompositorInvMid C D F X Y Z g f z
+  let lhsTot :=
+    cComp E (X, fgz) (X, fgz) (Y, gz)
+      (cartTot C D F X Y f gz)
+      (vertToTotal C D X fgz fgz (vertCompRaw C D X fgz gfz fgz muInv mu))
+  let rhsTot :=
+    cComp E (X, fgz) (X, fgz) (Y, gz)
+      (cartTot C D F X Y f gz)
+      (cId E (X, fgz))
+  let wTarget := cComp E (X, fgz) (Y, gz) (Z, z) (cartTot C D F Y Z g z) rhsTot
+  let upG := cfIsCart C D F Y Z g z (X, fgz) wTarget (cComp C X X Y f (cId C X)) rfl
+  let hPostG :
+      cComp E (X, fgz) (Y, gz) (Z, z) (cartTot C D F Y Z g z) lhsTot = wTarget :=
+    calc
+      cComp E (X, fgz) (Y, gz) (Z, z) (cartTot C D F Y Z g z) lhsTot
+        = cComp E (X, fgz) (Y, gz) (Z, z)
+            (cartTot C D F Y Z g z)
+            (cComp E (X, fgz) (X, fgz) (Y, gz)
+              (cartTot C D F X Y f gz)
+              (cComp E (X, fgz) (X, gfz) (X, fgz)
+                (vertToTotal C D X gfz fgz muInv)
+                (vertToTotal C D X fgz gfz mu))) :=
+          congrArg (fun k => cComp E (X, fgz) (Y, gz) (Z, z) (cartTot C D F Y Z g z)
+            (cComp E (X, fgz) (X, fgz) (Y, gz) (cartTot C D F X Y f gz) k))
+            (Eq.symm (vertToTotal_comp C D X fgz gfz fgz muInv mu))
+      _ = cComp E (X, fgz) (Y, gz) (Z, z)
+            (cartTot C D F Y Z g z)
+            (cComp E (X, fgz) (X, gfz) (Y, gz)
+              (cComp E (X, gfz) (X, fgz) (Y, gz) (cartTot C D F X Y f gz) (vertToTotal C D X gfz fgz muInv))
+              (vertToTotal C D X fgz gfz mu)) :=
+          congrArg (cComp E (X, fgz) (Y, gz) (Z, z) (cartTot C D F Y Z g z))
+            (cAssoc E (X, fgz) (X, gfz) (X, fgz) (Y, gz)
+              (cartTot C D F X Y f gz) (vertToTotal C D X gfz fgz muInv) (vertToTotal C D X fgz gfz mu))
+      _ = cComp E (X, fgz) (Y, gz) (Z, z)
+            (cartTot C D F Y Z g z)
+            (cComp E (X, fgz) (X, gfz) (Y, gz) mid.fst (vertToTotal C D X fgz gfz mu)) :=
+          congrArg (fun k => cComp E (X, fgz) (Y, gz) (Z, z) (cartTot C D F Y Z g z)
+            (cComp E (X, fgz) (X, gfz) (Y, gz) k (vertToTotal C D X fgz gfz mu)))
+            (cfFactorVert_spec C D F X Y f gz gfz mid.fst mid.snd.fst)
+      _ = cComp E (X, fgz) (X, gfz) (Z, z)
+            (cComp E (X, gfz) (Y, gz) (Z, z) (cartTot C D F Y Z g z) mid.fst)
+            (vertToTotal C D X fgz gfz mu) :=
+          cAssoc E (X, fgz) (X, gfz) (Y, gz) (Z, z)
+            (cartTot C D F Y Z g z) mid.fst (vertToTotal C D X fgz gfz mu)
+      _ = cComp E (X, fgz) (X, gfz) (Z, z)
+            (cartTot C D F X Z gf z)
+            (vertToTotal C D X fgz gfz mu) :=
+          congrArg (fun k => cComp E (X, fgz) (X, gfz) (Z, z) k (vertToTotal C D X fgz gfz mu))
+            mid.snd.snd
+      _ = cComp E (X, fgz) (Y, gz) (Z, z) (cartTot C D F Y Z g z) (cartTot C D F X Y f gz) :=
+          emergentCompositorComp_spec C D F X Y Z g f z
+      _ = wTarget :=
+          congrArg (cComp E (X, fgz) (Y, gz) (Z, z) (cartTot C D F Y Z g z))
+            (Eq.symm (cIdRight E (X, fgz) (Y, gz) (cartTot C D F X Y f gz)))
+  let d1 : CartesianLiftDatum1 E C (dispProjFunctor1 C D) (X, fgz) (Y, gz) (Z, z) (cartTot C D F Y Z g z) wTarget (cComp C X X Y f (cId C X)) :=
+    (lhsTot, (rfl, hPostG))
+  let d2 : CartesianLiftDatum1 E C (dispProjFunctor1 C D) (X, fgz) (Y, gz) (Z, z) (cartTot C D F Y Z g z) wTarget (cComp C X X Y f (cId C X)) :=
+    (rhsTot, (rfl, rfl))
+  let hTot : lhsTot = rhsTot :=
+    @congrArg
+      (CartesianLiftDatum1 E C (dispProjFunctor1 C D) (X, fgz) (Y, gz) (Z, z) (cartTot C D F Y Z g z) wTarget (cComp C X X Y f (cId C X)))
+      (cHom E (X, fgz) (Y, gz))
+      (fun d => d.fst)
+      d1 d2
+      (Eq.trans (upG.snd d1) (Eq.symm (upG.snd d2)))
+  cfVert_unique C hSetC D F X Y f gz fgz
+    (vertCompRaw C D X fgz gfz fgz muInv mu)
+    (dcId C D X fgz)
+    hTot
+
+/-- **Emergent Invertible Compositor (`emergentCompositorNatIso`, `0` Axioms)**:
+    `μ_{g, f} : f^* ∘ g^* ≅ (g ∘ f)^*` extracted purely from `IsCartesianMorphism1`! -/
+def emergentCompositorNatIso
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y) :
+    Sigma (toNat :
+            NatTrans1
+              (DispFiberCat1 C hSetC D Z)
+              (DispFiberCat1 C hSetC D X)
+              (compFunctor1
+                (DispFiberCat1 C hSetC D Z)
+                (DispFiberCat1 C hSetC D Y)
+                (DispFiberCat1 C hSetC D X)
+                (reindexingFunctor1 C hSetC D F X Y f)
+                (reindexingFunctor1 C hSetC D F Y Z g))
+              (reindexingFunctor1 C hSetC D F X Z (cComp C X Y Z g f))),
+      forall (z : dcObj C D Z),
+        Sigma (inv : dcHom C D X X (cId C X)
+                      (cfLiftObj C D F X Z (cComp C X Y Z g f) z)
+                      (cfLiftObj C D F X Y f (cfLiftObj C D F Y Z g z))),
+          Prod
+            (vertCompRaw C D X _ _ _ inv (toNat.fst z) = dcId C D X _)
+            (vertCompRaw C D X _ _ _ (toNat.fst z) inv = dcId C D X _) :=
+  (emergentCompositorNat C hSetC D F X Y Z g f,
+   fun z =>
+     (emergentCompositorInv C D F X Y Z g f z,
+       (emergentCompositor_leftInv C hSetC D F X Y Z g f z,
+        emergentCompositor_rightInv C hSetC D F X Y Z g f z)))
+
+-- Emergent Invertible Unitor `emergentUnitorNat` (`η_X : Id_{Fib_X} ≅ id_X^*`)
+
+def emergentUnitorComp
+    (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X : cObj C) (x : dcObj C D X) :
+    dcHom C D X X (cId C X) x (cfLiftObj C D F X X (cId C X) x) :=
+  cfFactorVert C D F X X (cId C X) x x (cId (TotalDispCat1 C D) (X, x)) rfl
+
+theorem emergentUnitorComp_spec
+    (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X : cObj C) (x : dcObj C D X) :
+    cComp (TotalDispCat1 C D) (X, x) (X, cfLiftObj C D F X X (cId C X) x) (X, x)
+      (cartTot C D F X X (cId C X) x)
+      (vertToTotal C D X x (cfLiftObj C D F X X (cId C X) x) (emergentUnitorComp C D F X x)) =
+    cId (TotalDispCat1 C D) (X, x) :=
+  cfFactorVert_spec C D F X X (cId C X) x x (cId (TotalDispCat1 C D) (X, x)) rfl
+
+theorem emergentUnitor_nat
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X : cObj C) (x1 x2 : dcObj C D X)
+    (phi : dcHom C D X X (cId C X) x1 x2) :
+    let lx1 := cfLiftObj C D F X X (cId C X) x1
+    let lx2 := cfLiftObj C D F X X (cId C X) x2
+    vertCompRaw C D X x1 x2 lx2 (emergentUnitorComp C D F X x2) phi =
+      vertCompRaw C D X x1 lx1 lx2 (reindexingMor C D F X X (cId C X) x1 x2 phi) (emergentUnitorComp C D F X x1) :=
+  let E := TotalDispCat1 C D
+  let lx1 := cfLiftObj C D F X X (cId C X) x1
+  let lx2 := cfLiftObj C D F X X (cId C X) x2
+  let eta1 := emergentUnitorComp C D F X x1
+  let eta2 := emergentUnitorComp C D F X x2
+  let rPhi := reindexingMor C D F X X (cId C X) x1 x2 phi
+  cfVert_unique C hSetC D F X X (cId C X) x2 x1
+    (vertCompRaw C D X x1 x2 lx2 eta2 phi)
+    (vertCompRaw C D X x1 lx1 lx2 rPhi eta1)
+    (calc
+      cComp E (X, x1) (X, lx2) (X, x2)
+          (cartTot C D F X X (cId C X) x2)
+          (vertToTotal C D X x1 lx2 (vertCompRaw C D X x1 x2 lx2 eta2 phi))
+        = cComp E (X, x1) (X, lx2) (X, x2)
+            (cartTot C D F X X (cId C X) x2)
+            (cComp E (X, x1) (X, x2) (X, lx2) (vertToTotal C D X x2 lx2 eta2) (vertToTotal C D X x1 x2 phi)) :=
+          congrArg (cComp E (X, x1) (X, lx2) (X, x2) (cartTot C D F X X (cId C X) x2))
+            (Eq.symm (vertToTotal_comp C D X x1 x2 lx2 eta2 phi))
+      _ = cComp E (X, x1) (X, x2) (X, x2)
+            (cComp E (X, x2) (X, lx2) (X, x2) (cartTot C D F X X (cId C X) x2) (vertToTotal C D X x2 lx2 eta2))
+            (vertToTotal C D X x1 x2 phi) :=
+          cAssoc E (X, x1) (X, x2) (X, lx2) (X, x2)
+            (cartTot C D F X X (cId C X) x2) (vertToTotal C D X x2 lx2 eta2) (vertToTotal C D X x1 x2 phi)
+      _ = cComp E (X, x1) (X, x2) (X, x2) (cId E (X, x2)) (vertToTotal C D X x1 x2 phi) :=
+          congrArg (fun k => cComp E (X, x1) (X, x2) (X, x2) k (vertToTotal C D X x1 x2 phi))
+            (emergentUnitorComp_spec C D F X x2)
+      _ = vertToTotal C D X x1 x2 phi := cIdLeft E (X, x1) (X, x2) (vertToTotal C D X x1 x2 phi)
+      _ = cComp E (X, x1) (X, x1) (X, x2) (vertToTotal C D X x1 x2 phi) (cId E (X, x1)) :=
+          Eq.symm (cIdRight E (X, x1) (X, x2) (vertToTotal C D X x1 x2 phi))
+      _ = cComp E (X, x1) (X, x1) (X, x2)
+            (vertToTotal C D X x1 x2 phi)
+            (cComp E (X, x1) (X, lx1) (X, x1) (cartTot C D F X X (cId C X) x1) (vertToTotal C D X x1 lx1 eta1)) :=
+          congrArg (cComp E (X, x1) (X, x1) (X, x2) (vertToTotal C D X x1 x2 phi))
+            (Eq.symm (emergentUnitorComp_spec C D F X x1))
+      _ = cComp E (X, x1) (X, lx1) (X, x2)
+            (cComp E (X, lx1) (X, x1) (X, x2) (vertToTotal C D X x1 x2 phi) (cartTot C D F X X (cId C X) x1))
+            (vertToTotal C D X x1 lx1 eta1) :=
+          cAssoc E (X, x1) (X, lx1) (X, x1) (X, x2)
+            (vertToTotal C D X x1 x2 phi) (cartTot C D F X X (cId C X) x1) (vertToTotal C D X x1 lx1 eta1)
+      _ = cComp E (X, x1) (X, lx1) (X, x2)
+            (cComp E (X, lx1) (X, lx2) (X, x2) (cartTot C D F X X (cId C X) x2) (vertToTotal C D X lx1 lx2 rPhi))
+            (vertToTotal C D X x1 lx1 eta1) :=
+          congrArg (fun k => cComp E (X, x1) (X, lx1) (X, x2) k (vertToTotal C D X x1 lx1 eta1))
+            (Eq.symm (reindexingMor_spec C D F X X (cId C X) x1 x2 phi))
+      _ = cComp E (X, x1) (X, lx2) (X, x2)
+            (cartTot C D F X X (cId C X) x2)
+            (cComp E (X, x1) (X, lx1) (X, lx2) (vertToTotal C D X lx1 lx2 rPhi) (vertToTotal C D X x1 lx1 eta1)) :=
+          Eq.symm (cAssoc E (X, x1) (X, lx1) (X, lx2) (X, x2)
+            (cartTot C D F X X (cId C X) x2) (vertToTotal C D X lx1 lx2 rPhi) (vertToTotal C D X x1 lx1 eta1))
+      _ = cComp E (X, x1) (X, lx2) (X, x2)
+            (cartTot C D F X X (cId C X) x2)
+            (vertToTotal C D X x1 lx2 (vertCompRaw C D X x1 lx1 lx2 rPhi eta1)) :=
+          congrArg (cComp E (X, x1) (X, lx2) (X, x2) (cartTot C D F X X (cId C X) x2))
+            (vertToTotal_comp C D X x1 lx1 lx2 rPhi eta1))
+
+def emergentUnitorNat
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X : cObj C) :
+    NatTrans1
+      (DispFiberCat1 C hSetC D X)
+      (DispFiberCat1 C hSetC D X)
+      (idFunctor1 (DispFiberCat1 C hSetC D X))
+      (reindexingFunctor1 C hSetC D F X X (cId C X)) :=
+  (emergentUnitorComp C D F X,
+   emergentUnitor_nat C hSetC D F X)
+
+def emergentUnitorInv
+    (C : Cat1) (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X : cObj C) (x : dcObj C D X) :
+    dcHom C D X X (cId C X) (cfLiftObj C D F X X (cId C X) x) x :=
+  cfLiftMor C D F X X (cId C X) x
+
+theorem emergentUnitor_leftInv
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X : cObj C) (x : dcObj C D X) :
+    vertCompRaw C D X x (cfLiftObj C D F X X (cId C X) x) x
+      (emergentUnitorInv C D F X x)
+      (emergentUnitorComp C D F X x) =
+    dcId C D X x :=
+  let E := TotalDispCat1 C D
+  let lx := cfLiftObj C D F X X (cId C X) x
+  let eta := emergentUnitorComp C D F X x
+  let etaInv := emergentUnitorInv C D F X x
+  vertToTotal_inj C hSetC D X x x
+    (vertCompRaw C D X x lx x etaInv eta)
+    (dcId C D X x)
+    (calc
+      vertToTotal C D X x x (vertCompRaw C D X x lx x etaInv eta)
+        = cComp E (X, x) (X, lx) (X, x) (cartTot C D F X X (cId C X) x) (vertToTotal C D X x lx eta) :=
+          Eq.symm (vertToTotal_comp C D X x lx x etaInv eta)
+      _ = cId E (X, x) := emergentUnitorComp_spec C D F X x)
+
+theorem emergentUnitor_rightInv
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X : cObj C) (x : dcObj C D X) :
+    let lx := cfLiftObj C D F X X (cId C X) x
+    vertCompRaw C D X lx x lx
+      (emergentUnitorComp C D F X x)
+      (emergentUnitorInv C D F X x) =
+    dcId C D X lx :=
+  let E := TotalDispCat1 C D
+  let lx := cfLiftObj C D F X X (cId C X) x
+  let eta := emergentUnitorComp C D F X x
+  let etaInv := emergentUnitorInv C D F X x
+  cfVert_unique C hSetC D F X X (cId C X) x lx
+    (vertCompRaw C D X lx x lx eta etaInv)
+    (dcId C D X lx)
+    (calc
+      cComp E (X, lx) (X, lx) (X, x)
+          (cartTot C D F X X (cId C X) x)
+          (vertToTotal C D X lx lx (vertCompRaw C D X lx x lx eta etaInv))
+        = cComp E (X, lx) (X, lx) (X, x)
+            (cartTot C D F X X (cId C X) x)
+            (cComp E (X, lx) (X, x) (X, lx) (vertToTotal C D X x lx eta) (cartTot C D F X X (cId C X) x)) :=
+          congrArg (cComp E (X, lx) (X, lx) (X, x) (cartTot C D F X X (cId C X) x))
+            (Eq.symm (vertToTotal_comp C D X lx x lx eta etaInv))
+      _ = cComp E (X, lx) (X, x) (X, x)
+            (cComp E (X, x) (X, lx) (X, x) (cartTot C D F X X (cId C X) x) (vertToTotal C D X x lx eta))
+            (cartTot C D F X X (cId C X) x) :=
+          cAssoc E (X, lx) (X, x) (X, lx) (X, x)
+            (cartTot C D F X X (cId C X) x) (vertToTotal C D X x lx eta) (cartTot C D F X X (cId C X) x)
+      _ = cComp E (X, lx) (X, x) (X, x) (cId E (X, x)) (cartTot C D F X X (cId C X) x) :=
+          congrArg (fun k => cComp E (X, lx) (X, x) (X, x) k (cartTot C D F X X (cId C X) x))
+            (emergentUnitorComp_spec C D F X x)
+      _ = cartTot C D F X X (cId C X) x := cIdLeft E (X, lx) (X, x) (cartTot C D F X X (cId C X) x)
+      _ = cComp E (X, lx) (X, lx) (X, x) (cartTot C D F X X (cId C X) x) (cId E (X, lx)) :=
+          Eq.symm (cIdRight E (X, lx) (X, x) (cartTot C D F X X (cId C X) x)))
+
+-- Coherence Data, `cfCongr_spec`, & Full Pentagon / Triangle Derivation (`straightenClovenFibration`)
+
+def straightenClovenData
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D) :
+    ContravariantNormalLaxCat1Data C :=
+  (DispFiberCat1 C hSetC D,
+    (dispFiberHom_isSet C hSetC D,
+      (reindexingFunctor1 C hSetC D F,
+        (emergentCompositorNat C hSetC D F,
+         emergentUnitorNat C hSetC D F))))
+
+theorem cfCongr_spec
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y : cObj C) (f1 f2 : cHom C X Y) (pf : f1 = f2)
+    (y : dcObj C D Y) :
+    cComp (TotalDispCat1 C D) (X, cfLiftObj C D F X Y f1 y) (X, cfLiftObj C D F X Y f2 y) (Y, y)
+      (cartTot C D F X Y f2 y)
+      (vertToTotal C D X (cfLiftObj C D F X Y f1 y) (cfLiftObj C D F X Y f2 y)
+        ((cnlCongrNat C (straightenClovenData C hSetC D F) X Y f1 f2 pf).fst y)) =
+    cartTot C D F X Y f1 y :=
+  Eq.rec (cHom C X Y) f1
+    (fun k qk =>
+      cComp (TotalDispCat1 C D) (X, cfLiftObj C D F X Y f1 y) (X, cfLiftObj C D F X Y k y) (Y, y)
+        (cartTot C D F X Y k y)
+        (vertToTotal C D X (cfLiftObj C D F X Y f1 y) (cfLiftObj C D F X Y k y)
+          ((cnlCongrNat C (straightenClovenData C hSetC D F) X Y f1 k qk).fst y)) =
+      cartTot C D F X Y f1 y)
+    (cIdRight (TotalDispCat1 C D) (X, cfLiftObj C D F X Y f1 y) (Y, y) (cartTot C D F X Y f1 y))
+    f2 pf
+
+theorem straightenCloven_pentagon
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X)
+    (z : dcObj C D Z) :
+    let P := straightenClovenData C hSetC D F
+    let FW := cnlCat C P W
+    let fS := cnlReindex C P W X f
+    let gS := cnlReindex C P X Y g
+    let hS := cnlReindex C P Y Z h
+    let gf := cComp C W X Y g f
+    let hg := cComp C X Y Z h g
+    let lhs1 := (cnlComp C P W X Y g f).fst (hS.fst z)
+    let lhs2 := (cnlComp C P W Y Z h gf).fst z
+    let lhs3 := (cnlCongrNat C P W Z (cComp C W Y Z h gf) (cComp C W X Z hg f) (cAssoc C W X Y Z h g f)).fst z
+    let rhs1 := fS.snd.fst (gS.fst (hS.fst z)) ((cnlReindex C P X Z hg).fst z) ((cnlComp C P X Y Z h g).fst z)
+    let rhs2 := (cnlComp C P W X Z hg f).fst z
+    cComp FW _ _ _ lhs3 (cComp FW _ _ _ lhs2 lhs1) = cComp FW _ _ _ rhs2 rhs1 :=
+  let E := TotalDispCat1 C D
+  let P := straightenClovenData C hSetC D F
+  let gf := cComp C W X Y g f
+  let hg := cComp C X Y Z h g
+  let h_gf := cComp C W Y Z h gf
+  let hg_f := cComp C W X Z hg f
+  let hz := cfLiftObj C D F Y Z h z
+  let ghz := cfLiftObj C D F X Y g hz
+  let fghz := cfLiftObj C D F W X f ghz
+  let gf_hz := cfLiftObj C D F W Y gf hz
+  let h_gf_z := cfLiftObj C D F W Z h_gf z
+  let hgz := cfLiftObj C D F X Z hg z
+  let fhgz := cfLiftObj C D F W X f hgz
+  let hg_f_z := cfLiftObj C D F W Z hg_f z
+  let lhs1 := emergentCompositorComp C D F W X Y g f hz
+  let lhs2 := emergentCompositorComp C D F W Y Z h gf z
+  let lhs3 := (cnlCongrNat C P W Z h_gf hg_f (cAssoc C W X Y Z h g f)).fst z
+  let muHG := emergentCompositorComp C D F X Y Z h g z
+  let rhs1 := reindexingMor C D F W X f ghz hgz muHG
+  let rhs2 := emergentCompositorComp C D F W X Z hg f z
+  let lhsComp := vertCompRaw C D W fghz h_gf_z hg_f_z lhs3 (vertCompRaw C D W fghz gf_hz h_gf_z lhs2 lhs1)
+  let rhsComp := vertCompRaw C D W fghz fhgz hg_f_z rhs2 rhs1
+  cfVert_unique C hSetC D F W Z hg_f z fghz lhsComp rhsComp
+    (calc
+      cComp E (W, fghz) (W, hg_f_z) (Z, z) (cartTot C D F W Z hg_f z) (vertToTotal C D W fghz hg_f_z lhsComp)
+        = cComp E (W, fghz) (W, hg_f_z) (Z, z)
+            (cartTot C D F W Z hg_f z)
+            (cComp E (W, fghz) (W, h_gf_z) (W, hg_f_z)
+              (vertToTotal C D W h_gf_z hg_f_z lhs3)
+              (vertToTotal C D W fghz h_gf_z (vertCompRaw C D W fghz gf_hz h_gf_z lhs2 lhs1))) :=
+          congrArg (cComp E (W, fghz) (W, hg_f_z) (Z, z) (cartTot C D F W Z hg_f z))
+            (Eq.symm (vertToTotal_comp C D W fghz h_gf_z hg_f_z lhs3 (vertCompRaw C D W fghz gf_hz h_gf_z lhs2 lhs1)))
+      _ = cComp E (W, fghz) (W, h_gf_z) (Z, z)
+            (cComp E (W, h_gf_z) (W, hg_f_z) (Z, z) (cartTot C D F W Z hg_f z) (vertToTotal C D W h_gf_z hg_f_z lhs3))
+            (vertToTotal C D W fghz h_gf_z (vertCompRaw C D W fghz gf_hz h_gf_z lhs2 lhs1)) :=
+          cAssoc E (W, fghz) (W, h_gf_z) (W, hg_f_z) (Z, z)
+            (cartTot C D F W Z hg_f z) (vertToTotal C D W h_gf_z hg_f_z lhs3)
+            (vertToTotal C D W fghz h_gf_z (vertCompRaw C D W fghz gf_hz h_gf_z lhs2 lhs1))
+      _ = cComp E (W, fghz) (W, h_gf_z) (Z, z)
+            (cartTot C D F W Z h_gf z)
+            (vertToTotal C D W fghz h_gf_z (vertCompRaw C D W fghz gf_hz h_gf_z lhs2 lhs1)) :=
+          congrArg (fun k => cComp E (W, fghz) (W, h_gf_z) (Z, z) k
+            (vertToTotal C D W fghz h_gf_z (vertCompRaw C D W fghz gf_hz h_gf_z lhs2 lhs1)))
+            (cfCongr_spec C hSetC D F W Z h_gf hg_f (cAssoc C W X Y Z h g f) z)
+      _ = cComp E (W, fghz) (W, h_gf_z) (Z, z)
+            (cartTot C D F W Z h_gf z)
+            (cComp E (W, fghz) (W, gf_hz) (W, h_gf_z) (vertToTotal C D W gf_hz h_gf_z lhs2) (vertToTotal C D W fghz gf_hz lhs1)) :=
+          congrArg (cComp E (W, fghz) (W, h_gf_z) (Z, z) (cartTot C D F W Z h_gf z))
+            (Eq.symm (vertToTotal_comp C D W fghz gf_hz h_gf_z lhs2 lhs1))
+      _ = cComp E (W, fghz) (W, gf_hz) (Z, z)
+            (cComp E (W, gf_hz) (W, h_gf_z) (Z, z) (cartTot C D F W Z h_gf z) (vertToTotal C D W gf_hz h_gf_z lhs2))
+            (vertToTotal C D W fghz gf_hz lhs1) :=
+          cAssoc E (W, fghz) (W, gf_hz) (W, h_gf_z) (Z, z)
+            (cartTot C D F W Z h_gf z) (vertToTotal C D W gf_hz h_gf_z lhs2) (vertToTotal C D W fghz gf_hz lhs1)
+      _ = cComp E (W, fghz) (W, gf_hz) (Z, z)
+            (cComp E (W, gf_hz) (Y, hz) (Z, z) (cartTot C D F Y Z h z) (cartTot C D F W Y gf hz))
+            (vertToTotal C D W fghz gf_hz lhs1) :=
+          congrArg (fun k => cComp E (W, fghz) (W, gf_hz) (Z, z) k (vertToTotal C D W fghz gf_hz lhs1))
+            (emergentCompositorComp_spec C D F W Y Z h gf z)
+      _ = cComp E (W, fghz) (Y, hz) (Z, z)
+            (cartTot C D F Y Z h z)
+            (cComp E (W, fghz) (W, gf_hz) (Y, hz) (cartTot C D F W Y gf hz) (vertToTotal C D W fghz gf_hz lhs1)) :=
+          Eq.symm (cAssoc E (W, fghz) (W, gf_hz) (Y, hz) (Z, z)
+            (cartTot C D F Y Z h z) (cartTot C D F W Y gf hz) (vertToTotal C D W fghz gf_hz lhs1))
+      _ = cComp E (W, fghz) (Y, hz) (Z, z)
+            (cartTot C D F Y Z h z)
+            (cComp E (W, fghz) (X, ghz) (Y, hz) (cartTot C D F X Y g hz) (cartTot C D F W X f ghz)) :=
+          congrArg (cComp E (W, fghz) (Y, hz) (Z, z) (cartTot C D F Y Z h z))
+            (emergentCompositorComp_spec C D F W X Y g f hz)
+      _ = cComp E (W, fghz) (X, ghz) (Z, z)
+            (cComp E (X, ghz) (Y, hz) (Z, z) (cartTot C D F Y Z h z) (cartTot C D F X Y g hz))
+            (cartTot C D F W X f ghz) :=
+          cAssoc E (W, fghz) (X, ghz) (Y, hz) (Z, z)
+            (cartTot C D F Y Z h z) (cartTot C D F X Y g hz) (cartTot C D F W X f ghz)
+      _ = cComp E (W, fghz) (X, ghz) (Z, z)
+            (cComp E (X, ghz) (X, hgz) (Z, z) (cartTot C D F X Z hg z) (vertToTotal C D X ghz hgz muHG))
+            (cartTot C D F W X f ghz) :=
+          congrArg (fun k => cComp E (W, fghz) (X, ghz) (Z, z) k (cartTot C D F W X f ghz))
+            (Eq.symm (emergentCompositorComp_spec C D F X Y Z h g z))
+      _ = cComp E (W, fghz) (X, hgz) (Z, z)
+            (cartTot C D F X Z hg z)
+            (cComp E (W, fghz) (X, ghz) (X, hgz) (vertToTotal C D X ghz hgz muHG) (cartTot C D F W X f ghz)) :=
+          Eq.symm (cAssoc E (W, fghz) (X, ghz) (X, hgz) (Z, z)
+            (cartTot C D F X Z hg z) (vertToTotal C D X ghz hgz muHG) (cartTot C D F W X f ghz))
+      _ = cComp E (W, fghz) (X, hgz) (Z, z)
+            (cartTot C D F X Z hg z)
+            (cComp E (W, fghz) (W, fhgz) (X, hgz) (cartTot C D F W X f hgz) (vertToTotal C D W fghz fhgz rhs1)) :=
+          congrArg (cComp E (W, fghz) (X, hgz) (Z, z) (cartTot C D F X Z hg z))
+            (Eq.symm (reindexingMor_spec C D F W X f ghz hgz muHG))
+      _ = cComp E (W, fghz) (W, fhgz) (Z, z)
+            (cComp E (W, fhgz) (X, hgz) (Z, z) (cartTot C D F X Z hg z) (cartTot C D F W X f hgz))
+            (vertToTotal C D W fghz fhgz rhs1) :=
+          cAssoc E (W, fghz) (W, fhgz) (X, hgz) (Z, z)
+            (cartTot C D F X Z hg z) (cartTot C D F W X f hgz) (vertToTotal C D W fghz fhgz rhs1)
+      _ = cComp E (W, fghz) (W, fhgz) (Z, z)
+            (cComp E (W, fhgz) (W, hg_f_z) (Z, z) (cartTot C D F W Z hg_f z) (vertToTotal C D W fhgz hg_f_z rhs2))
+            (vertToTotal C D W fghz fhgz rhs1) :=
+          congrArg (fun k => cComp E (W, fghz) (W, fhgz) (Z, z) k (vertToTotal C D W fghz fhgz rhs1))
+            (Eq.symm (emergentCompositorComp_spec C D F W X Z hg f z))
+      _ = cComp E (W, fghz) (W, hg_f_z) (Z, z)
+            (cartTot C D F W Z hg_f z)
+            (cComp E (W, fghz) (W, fhgz) (W, hg_f_z) (vertToTotal C D W fhgz hg_f_z rhs2) (vertToTotal C D W fghz fhgz rhs1)) :=
+          Eq.symm (cAssoc E (W, fghz) (W, fhgz) (W, hg_f_z) (Z, z)
+            (cartTot C D F W Z hg_f z) (vertToTotal C D W fhgz hg_f_z rhs2) (vertToTotal C D W fghz fhgz rhs1))
+      _ = cComp E (W, fghz) (W, hg_f_z) (Z, z) (cartTot C D F W Z hg_f z) (vertToTotal C D W fghz hg_f_z rhsComp) :=
+          congrArg (cComp E (W, fghz) (W, hg_f_z) (Z, z) (cartTot C D F W Z hg_f z))
+            (vertToTotal_comp C D W fghz fhgz hg_f_z rhs2 rhs1))
+
+theorem straightenCloven_leftTriangle
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y : cObj C) (f : cHom C X Y) (y : dcObj C D Y) :
+    let P := straightenClovenData C hSetC D F
+    let FX := cnlCat C P X
+    let fS := cnlReindex C P X Y f
+    let step1 := fS.snd.fst y ((cnlReindex C P Y Y (cId C Y)).fst y) ((cnlUnit C P Y).fst y)
+    let step2 := (cnlComp C P X Y Y (cId C Y) f).fst y
+    let step3 := (cnlCongrNat C P X Y (cComp C X Y Y (cId C Y) f) f (cIdLeft C X Y f)).fst y
+    cComp FX _ _ _ step3 (cComp FX _ _ _ step2 step1) = cId FX (fS.fst y) :=
+  let E := TotalDispCat1 C D
+  let P := straightenClovenData C hSetC D F
+  let id_f := cComp C X Y Y (cId C Y) f
+  let fy := cfLiftObj C D F X Y f y
+  let iy := cfLiftObj C D F Y Y (cId C Y) y
+  let fiy := cfLiftObj C D F X Y f iy
+  let id_f_y := cfLiftObj C D F X Y id_f y
+  let etaY := emergentUnitorComp C D F Y y
+  let step1 := reindexingMor C D F X Y f y iy etaY
+  let step2 := emergentCompositorComp C D F X Y Y (cId C Y) f y
+  let step3 := (cnlCongrNat C P X Y id_f f (cIdLeft C X Y f)).fst y
+  let compAll := vertCompRaw C D X fy id_f_y fy step3 (vertCompRaw C D X fy fiy id_f_y step2 step1)
+  cfVert_unique C hSetC D F X Y f y fy compAll (dcId C D X fy)
+    (calc
+      cComp E (X, fy) (X, fy) (Y, y) (cartTot C D F X Y f y) (vertToTotal C D X fy fy compAll)
+        = cComp E (X, fy) (X, fy) (Y, y)
+            (cartTot C D F X Y f y)
+            (cComp E (X, fy) (X, id_f_y) (X, fy)
+              (vertToTotal C D X id_f_y fy step3)
+              (vertToTotal C D X fy id_f_y (vertCompRaw C D X fy fiy id_f_y step2 step1))) :=
+          congrArg (cComp E (X, fy) (X, fy) (Y, y) (cartTot C D F X Y f y))
+            (Eq.symm (vertToTotal_comp C D X fy id_f_y fy step3 (vertCompRaw C D X fy fiy id_f_y step2 step1)))
+      _ = cComp E (X, fy) (X, id_f_y) (Y, y)
+            (cComp E (X, id_f_y) (X, fy) (Y, y) (cartTot C D F X Y f y) (vertToTotal C D X id_f_y fy step3))
+            (vertToTotal C D X fy id_f_y (vertCompRaw C D X fy fiy id_f_y step2 step1)) :=
+          cAssoc E (X, fy) (X, id_f_y) (X, fy) (Y, y)
+            (cartTot C D F X Y f y) (vertToTotal C D X id_f_y fy step3)
+            (vertToTotal C D X fy id_f_y (vertCompRaw C D X fy fiy id_f_y step2 step1))
+      _ = cComp E (X, fy) (X, id_f_y) (Y, y)
+            (cartTot C D F X Y id_f y)
+            (vertToTotal C D X fy id_f_y (vertCompRaw C D X fy fiy id_f_y step2 step1)) :=
+          congrArg (fun k => cComp E (X, fy) (X, id_f_y) (Y, y) k
+            (vertToTotal C D X fy id_f_y (vertCompRaw C D X fy fiy id_f_y step2 step1)))
+            (cfCongr_spec C hSetC D F X Y id_f f (cIdLeft C X Y f) y)
+      _ = cComp E (X, fy) (X, id_f_y) (Y, y)
+            (cartTot C D F X Y id_f y)
+            (cComp E (X, fy) (X, fiy) (X, id_f_y) (vertToTotal C D X fiy id_f_y step2) (vertToTotal C D X fy fiy step1)) :=
+          congrArg (cComp E (X, fy) (X, id_f_y) (Y, y) (cartTot C D F X Y id_f y))
+            (Eq.symm (vertToTotal_comp C D X fy fiy id_f_y step2 step1))
+      _ = cComp E (X, fy) (X, fiy) (Y, y)
+            (cComp E (X, fiy) (X, id_f_y) (Y, y) (cartTot C D F X Y id_f y) (vertToTotal C D X fiy id_f_y step2))
+            (vertToTotal C D X fy fiy step1) :=
+          cAssoc E (X, fy) (X, fiy) (X, id_f_y) (Y, y)
+            (cartTot C D F X Y id_f y) (vertToTotal C D X fiy id_f_y step2) (vertToTotal C D X fy fiy step1)
+      _ = cComp E (X, fy) (X, fiy) (Y, y)
+            (cComp E (X, fiy) (Y, iy) (Y, y) (cartTot C D F Y Y (cId C Y) y) (cartTot C D F X Y f iy))
+            (vertToTotal C D X fy fiy step1) :=
+          congrArg (fun k => cComp E (X, fy) (X, fiy) (Y, y) k (vertToTotal C D X fy fiy step1))
+            (emergentCompositorComp_spec C D F X Y Y (cId C Y) f y)
+      _ = cComp E (X, fy) (Y, iy) (Y, y)
+            (cartTot C D F Y Y (cId C Y) y)
+            (cComp E (X, fy) (X, fiy) (Y, iy) (cartTot C D F X Y f iy) (vertToTotal C D X fy fiy step1)) :=
+          Eq.symm (cAssoc E (X, fy) (X, fiy) (Y, iy) (Y, y)
+            (cartTot C D F Y Y (cId C Y) y) (cartTot C D F X Y f iy) (vertToTotal C D X fy fiy step1))
+      _ = cComp E (X, fy) (Y, iy) (Y, y)
+            (cartTot C D F Y Y (cId C Y) y)
+            (cComp E (X, fy) (Y, y) (Y, iy) (vertToTotal C D Y y iy etaY) (cartTot C D F X Y f y)) :=
+          congrArg (cComp E (X, fy) (Y, iy) (Y, y) (cartTot C D F Y Y (cId C Y) y))
+            (reindexingMor_spec C D F X Y f y iy etaY)
+      _ = cComp E (X, fy) (Y, y) (Y, y)
+            (cComp E (Y, y) (Y, iy) (Y, y) (cartTot C D F Y Y (cId C Y) y) (vertToTotal C D Y y iy etaY))
+            (cartTot C D F X Y f y) :=
+          cAssoc E (X, fy) (Y, y) (Y, iy) (Y, y)
+            (cartTot C D F Y Y (cId C Y) y) (vertToTotal C D Y y iy etaY) (cartTot C D F X Y f y)
+      _ = cComp E (X, fy) (Y, y) (Y, y) (cId E (Y, y)) (cartTot C D F X Y f y) :=
+          congrArg (fun k => cComp E (X, fy) (Y, y) (Y, y) k (cartTot C D F X Y f y))
+            (emergentUnitorComp_spec C D F Y y)
+      _ = cartTot C D F X Y f y := cIdLeft E (X, fy) (Y, y) (cartTot C D F X Y f y)
+      _ = cComp E (X, fy) (X, fy) (Y, y) (cartTot C D F X Y f y) (cId E (X, fy)) :=
+          Eq.symm (cIdRight E (X, fy) (Y, y) (cartTot C D F X Y f y)))
+
+theorem straightenCloven_rightTriangle
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (X Y : cObj C) (f : cHom C X Y) (y : dcObj C D Y) :
+    let P := straightenClovenData C hSetC D F
+    let FX := cnlCat C P X
+    let fS := cnlReindex C P X Y f
+    let step1 := (cnlUnit C P X).fst (fS.fst y)
+    let step2 := (cnlComp C P X X Y f (cId C X)).fst y
+    let step3 := (cnlCongrNat C P X Y (cComp C X X Y f (cId C X)) f (cIdRight C X Y f)).fst y
+    cComp FX _ _ _ step3 (cComp FX _ _ _ step2 step1) = cId FX (fS.fst y) :=
+  let E := TotalDispCat1 C D
+  let P := straightenClovenData C hSetC D F
+  let f_id := cComp C X X Y f (cId C X)
+  let fy := cfLiftObj C D F X Y f y
+  let ify := cfLiftObj C D F X X (cId C X) fy
+  let f_id_y := cfLiftObj C D F X Y f_id y
+  let step1 := emergentUnitorComp C D F X fy
+  let step2 := emergentCompositorComp C D F X X Y f (cId C X) y
+  let step3 := (cnlCongrNat C P X Y f_id f (cIdRight C X Y f)).fst y
+  let compAll := vertCompRaw C D X fy f_id_y fy step3 (vertCompRaw C D X fy ify f_id_y step2 step1)
+  cfVert_unique C hSetC D F X Y f y fy compAll (dcId C D X fy)
+    (calc
+      cComp E (X, fy) (X, fy) (Y, y) (cartTot C D F X Y f y) (vertToTotal C D X fy fy compAll)
+        = cComp E (X, fy) (X, fy) (Y, y)
+            (cartTot C D F X Y f y)
+            (cComp E (X, fy) (X, f_id_y) (X, fy)
+              (vertToTotal C D X f_id_y fy step3)
+              (vertToTotal C D X fy f_id_y (vertCompRaw C D X fy ify f_id_y step2 step1))) :=
+          congrArg (cComp E (X, fy) (X, fy) (Y, y) (cartTot C D F X Y f y))
+            (Eq.symm (vertToTotal_comp C D X fy f_id_y fy step3 (vertCompRaw C D X fy ify f_id_y step2 step1)))
+      _ = cComp E (X, fy) (X, f_id_y) (Y, y)
+            (cComp E (X, f_id_y) (X, fy) (Y, y) (cartTot C D F X Y f y) (vertToTotal C D X f_id_y fy step3))
+            (vertToTotal C D X fy f_id_y (vertCompRaw C D X fy ify f_id_y step2 step1)) :=
+          cAssoc E (X, fy) (X, f_id_y) (X, fy) (Y, y)
+            (cartTot C D F X Y f y) (vertToTotal C D X f_id_y fy step3)
+            (vertToTotal C D X fy f_id_y (vertCompRaw C D X fy ify f_id_y step2 step1))
+      _ = cComp E (X, fy) (X, f_id_y) (Y, y)
+            (cartTot C D F X Y f_id y)
+            (vertToTotal C D X fy f_id_y (vertCompRaw C D X fy ify f_id_y step2 step1)) :=
+          congrArg (fun k => cComp E (X, fy) (X, f_id_y) (Y, y) k
+            (vertToTotal C D X fy f_id_y (vertCompRaw C D X fy ify f_id_y step2 step1)))
+            (cfCongr_spec C hSetC D F X Y f_id f (cIdRight C X Y f) y)
+      _ = cComp E (X, fy) (X, f_id_y) (Y, y)
+            (cartTot C D F X Y f_id y)
+            (cComp E (X, fy) (X, ify) (X, f_id_y) (vertToTotal C D X ify f_id_y step2) (vertToTotal C D X fy ify step1)) :=
+          congrArg (cComp E (X, fy) (X, f_id_y) (Y, y) (cartTot C D F X Y f_id y))
+            (Eq.symm (vertToTotal_comp C D X fy ify f_id_y step2 step1))
+      _ = cComp E (X, fy) (X, ify) (Y, y)
+            (cComp E (X, ify) (X, f_id_y) (Y, y) (cartTot C D F X Y f_id y) (vertToTotal C D X ify f_id_y step2))
+            (vertToTotal C D X fy ify step1) :=
+          cAssoc E (X, fy) (X, ify) (X, f_id_y) (Y, y)
+            (cartTot C D F X Y f_id y) (vertToTotal C D X ify f_id_y step2) (vertToTotal C D X fy ify step1)
+      _ = cComp E (X, fy) (X, ify) (Y, y)
+            (cComp E (X, ify) (X, fy) (Y, y) (cartTot C D F X Y f y) (cartTot C D F X X (cId C X) fy))
+            (vertToTotal C D X fy ify step1) :=
+          congrArg (fun k => cComp E (X, fy) (X, ify) (Y, y) k (vertToTotal C D X fy ify step1))
+            (emergentCompositorComp_spec C D F X X Y f (cId C X) y)
+      _ = cComp E (X, fy) (X, fy) (Y, y)
+            (cartTot C D F X Y f y)
+            (cComp E (X, fy) (X, ify) (X, fy) (cartTot C D F X X (cId C X) fy) (vertToTotal C D X fy ify step1)) :=
+          Eq.symm (cAssoc E (X, fy) (X, ify) (X, fy) (Y, y)
+            (cartTot C D F X Y f y) (cartTot C D F X X (cId C X) fy) (vertToTotal C D X fy ify step1))
+      _ = cComp E (X, fy) (X, fy) (Y, y) (cartTot C D F X Y f y) (cId E (X, fy)) :=
+          congrArg (cComp E (X, fy) (X, fy) (Y, y) (cartTot C D F X Y f y))
+            (emergentUnitorComp_spec C D F X fy))
+
+/-- **Theorem (`straightenClovenFibration`, SGA 1 Exposé VI, `0` Axioms, `0` Postulated 2-Cells)**:
+    Every cloven Grothendieck fibration `F : ClovenDispFibration1 C D` between strict 1-categories
+    automatically extracts a full contravariant pseudofunctor `ContravariantPseudoCat1Functor C`
+    whose invertible compositors `μ_{g,f}`, unitors `η_X`, pentagon, and triangles emerge purely from
+    `IsCartesianMorphism1` and strict composition in `TotalDispCat1 C D`! -/
+@[stacks "02XJ", cisinski "5.6", vol0 "chapter-16"]
+def straightenClovenFibration
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D) :
+    ContravariantPseudoCat1Functor C :=
+  ((straightenClovenData C hSetC D F,
+    (straightenCloven_pentagon C hSetC D F,
+      (straightenCloven_leftTriangle C hSetC D F,
+       straightenCloven_rightTriangle C hSetC D F))),
+   (fun X Y Z g f z =>
+      (emergentCompositorInv C D F X Y Z g f z,
+        (emergentCompositor_leftInv C hSetC D F X Y Z g f z,
+         emergentCompositor_rightInv C hSetC D F X Y Z g f z)),
+    fun X x =>
+      (emergentUnitorInv C D F X x,
+        (emergentUnitor_leftInv C hSetC D F X x,
+         emergentUnitor_rightInv C hSetC D F X x))))
+
+def straightenGeneralClovenFibration
+    (E C : Cat1)
+    (hSetE : forall (A B : cObj E), IsSetGrpd (cHom E A B))
+    (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (pi : Functor1 E C)
+    (F : ClovenFibration1 E C hSetE hSetC pi) :
+    ContravariantPseudoCat1Functor C :=
+  straightenClovenFibration C hSetC (functorToDisplayedCat1 E C hSetE hSetC pi) F
+
+-- ============================================================================
+-- 4. `NC-39b` (ii): Concrete Non-Strict Cloven Fibration (`TwistedZ2BoolClovenFib`)
+--    Chosen Lifts Fail Strict Equality (`-> Empty`) & Emergent Compositor `μ ≠ id`,
+--    Yet Full Pentagon & Triangle Coherence Holds Automatically (`0` Axioms)!
+-- ============================================================================
+
+def bg4BoolNot (b : Bool) : Bool :=
+  Bool.rec (fun _ => Bool) true false b
+
+theorem bg4BoolNot_invol (b : Bool) : bg4BoolNot (bg4BoolNot b) = b :=
+  Bool.rec (fun z => bg4BoolNot (bg4BoolNot z) = z) rfl rfl b
+
+def bg4Xor (a b : Bool) : Bool :=
+  Bool.rec (fun _ => Bool) b (bg4BoolNot b) a
+
+theorem bg4Xor_false_left (b : Bool) : bg4Xor false b = b := rfl
+
+theorem bg4Xor_false_right (a : Bool) : bg4Xor a false = a :=
+  Bool.rec (fun z => bg4Xor z false = z) rfl rfl a
+
+theorem bg4Xor_assoc (a b c : Bool) :
+    bg4Xor a (bg4Xor b c) = bg4Xor (bg4Xor a b) c :=
+  Bool.rec
+    (fun x => forall (y z : Bool), bg4Xor x (bg4Xor y z) = bg4Xor (bg4Xor x y) z)
+    (fun _ _ => rfl)
+    (Bool.rec
+      (fun y => forall (z : Bool), bg4Xor true (bg4Xor y z) = bg4Xor (bg4Xor true y) z)
+      (fun _ => rfl)
+      (Bool.rec
+        (fun z => bg4Xor true (bg4Xor true z) = bg4Xor false z)
+        rfl rfl))
+    a b c
+
+theorem bg4Xor_self (a : Bool) : bg4Xor a a = false :=
+  Bool.rec (fun z => bg4Xor z z = false) rfl rfl a
+
+theorem bg4Xor_cancel_left (a b : Bool) : bg4Xor a (bg4Xor a b) = b :=
+  calc
+    bg4Xor a (bg4Xor a b) = bg4Xor (bg4Xor a a) b := bg4Xor_assoc a a b
+    _ = bg4Xor false b := congrArg (fun k => bg4Xor k b) (bg4Xor_self a)
+    _ = b := rfl
+
+def Bg4BoolCode (b1 b2 : Bool) : Type :=
+  Bool.rec (fun _ => Type)
+    (Bool.rec (fun _ => Type) Unit Empty b2)
+    (Bool.rec (fun _ => Type) Empty Unit b2)
+    b1
+
+theorem bg4BoolCode_isProp (b1 b2 : Bool) : IsProp (Bg4BoolCode b1 b2) :=
+  Bool.rec
+    (fun x => forall (y : Bool), IsProp (Bg4BoolCode x y))
+    (Bool.rec (fun y => IsProp (Bg4BoolCode false y)) Unit.isProp Empty.isProp)
+    (Bool.rec (fun y => IsProp (Bg4BoolCode true y)) Empty.isProp Unit.isProp)
+    b1 b2
+
+def bg4BoolEncode (b1 b2 : Bool) (p : b1 = b2) : Bg4BoolCode b1 b2 :=
+  Eq.rec Bool b1 (fun z _ => Bg4BoolCode b1 z)
+    (Bool.rec (fun x => Bg4BoolCode x x) () () b1)
+    b2 p
+
+def bg4BoolDecode (b1 b2 : Bool) : Bg4BoolCode b1 b2 -> (b1 = b2) :=
+  Bool.rec
+    (fun x => forall (y : Bool), Bg4BoolCode x y -> (x = y))
+    (Bool.rec (fun y => Bg4BoolCode false y -> (false = y))
+      (fun _ => rfl)
+      (fun e => Empty.rec (fun _ => false = true) e))
+    (Bool.rec (fun y => Bg4BoolCode true y -> (true = y))
+      (fun e => Empty.rec (fun _ => true = false) e)
+      (fun _ => rfl))
+    b1 b2
+
+theorem bg4BoolDecode_encode (b1 b2 : Bool) (p : b1 = b2) :
+    bg4BoolDecode b1 b2 (bg4BoolEncode b1 b2 p) = p :=
+  Eq.rec Bool b1
+    (fun z q => bg4BoolDecode b1 z (bg4BoolEncode b1 z q) = q)
+    (Bool.rec (fun x => bg4BoolDecode x x (bg4BoolEncode x x rfl) = rfl) rfl rfl b1)
+    b2 p
+
+theorem bg4Bool_isSet : IsSetGrpd Bool :=
+  fun b1 b2 p q =>
+    calc
+      p = bg4BoolDecode b1 b2 (bg4BoolEncode b1 b2 p) := Eq.symm (bg4BoolDecode_encode b1 b2 p)
+      _ = bg4BoolDecode b1 b2 (bg4BoolEncode b1 b2 q) :=
+          congrArg (bg4BoolDecode b1 b2) (bg4BoolCode_isProp b1 b2 (bg4BoolEncode b1 b2 p) (bg4BoolEncode b1 b2 q))
+      _ = q := bg4BoolDecode_encode b1 b2 q
+
+theorem bg4True_ne_false (h : true = false) : Empty :=
+  bg4BoolEncode true false h
+
+theorem bg4BaseUnitHom_isSet (u v : cObj BaseUnitCat1) : IsSetGrpd (cHom BaseUnitCat1 u v) :=
+  IsTruncFromProp.unit 1
+
+/-- Displayed 2-object `ℤ₂`-tagged groupoid over `BaseUnitCat1`:
+    - `dcObj () := Bool`
+    - `dcHom () () () x y := Bool` (`false` = untwisted identity tag, `true` = `ℤ₂`-twisted tag)
+    - composition is `bg4Xor`! -/
+def Z2TaggedBoolDispCat1 : DisplayedCat1 BaseUnitCat1 :=
+  (((fun (_ : Unit) => Bool),
+    ((fun _ _ _ (_ _ : Bool) => Bool),
+      ((fun _ _ _ _ _ => bg4Bool_isSet),
+        ((fun _ (_ : Bool) => false),
+         fun _ _ _ _ _ _ _ _ t2 t1 => bg4Xor t2 t1)))),
+   (fun _ _ _ _ _ m => bg4Xor_false_left m,
+    (fun _ _ _ _ _ m => bg4Xor_false_right m,
+     fun _ _ _ _ _ _ _ _ _ _ _ mh mg mf => bg4Xor_assoc mh mg mf)))
+
+/-- **Twisted Non-Strict Cleavage (`TwistedZ2BoolClovenFib`, `0` Axioms)**:
+    Chosen Cartesian lift swaps `y ↦ Bool.not y` with `ℤ₂`-tag `true`! -/
+def TwistedZ2BoolClovenFib : ClovenDispFibration1 BaseUnitCat1 Z2TaggedBoolDispCat1 :=
+  let E := TotalDispCat1 BaseUnitCat1 Z2TaggedBoolDispCat1
+  ((fun _ _ _ (y : Bool) => bg4BoolNot y),
+    ((fun _ _ _ (_ : Bool) => true),
+     fun X Y f (y : Bool) e0 w h _ =>
+       let liftDatum :
+           CartesianLiftDatum1 E BaseUnitCat1 (dispProjFunctor1 BaseUnitCat1 Z2TaggedBoolDispCat1)
+             e0 (X, bg4BoolNot y) (Y, y) (f, true) w h :=
+         ((h, bg4Xor true w.snd),
+           (rfl,
+            bg4SigmaEqOfOver Unit (fun _ => Bool)
+              () w.fst
+              (bg4Xor true (bg4Xor true w.snd)) w.snd
+              (Unit.isProp () w.fst)
+              (Eq.trans
+                (Eq.rec Unit ()
+                  (fun u qu => bg4Tr Unit (fun _ => Bool) () u qu (bg4Xor true (bg4Xor true w.snd)) = bg4Xor true (bg4Xor true w.snd))
+                  rfl w.fst (Unit.isProp () w.fst))
+                (bg4Xor_cancel_left true w.snd))))
+       (liftDatum,
+        fun other =>
+          let hSnd : other.fst.snd = bg4Xor true w.snd :=
+            calc
+              other.fst.snd = bg4Xor true (bg4Xor true other.fst.snd) :=
+                Eq.symm (bg4Xor_cancel_left true other.fst.snd)
+              _ = bg4Xor true w.snd :=
+                congrArg (bg4Xor true)
+                  (@congrArg (cHom E e0 (Y, y)) Bool (fun p => p.snd)
+                    (cComp E e0 (X, bg4BoolNot y) (Y, y) (f, true) other.fst) w
+                    other.snd.snd)
+          let hFst : other.fst = liftDatum.fst :=
+            bg4SigmaEqOfOver Unit (fun _ => Bool)
+              other.fst.fst h
+              other.fst.snd (bg4Xor true w.snd)
+              (Unit.isProp other.fst.fst h)
+              (Eq.trans
+                (Eq.rec Unit other.fst.fst
+                  (fun u qu => bg4Tr Unit (fun _ => Bool) other.fst.fst u qu other.fst.snd = other.fst.snd)
+                  rfl h (Unit.isProp other.fst.fst h))
+                hSnd)
+          sigma_prop_ext
+            (cHom E e0 (X, bg4BoolNot y))
+            (fun k => Prod (k.fst = h) (cComp E e0 (X, bg4BoolNot y) (Y, y) (f, true) k = w))
+            (fun _ =>
+              prod_isProp _ _
+                (IsTruncFromProp.unit 1 _ _)
+                (IsTruncFromProp.sigma 1 Unit (fun _ => Bool) (IsTruncFromProp.unit 1) (fun _ => bg4Bool_isSet) _ _))
+            other liftDatum hFst)))
+
+/-- **`NC-39b` (ii-a, Strict Lift-Object Failure, `0` Axioms)**:
+    Chosen lifts of `TwistedZ2BoolClovenFib` fail strict composition equality on objects:
+    `((() ∘ ())^* false = ()^* (()^* false))` reduces to `true = false -> Empty`! -/
+theorem twistedCleavage_liftObj_not_strict :
+    (cfLiftObj BaseUnitCat1 Z2TaggedBoolDispCat1 TwistedZ2BoolClovenFib () () (cComp BaseUnitCat1 () () () () ()) false =
+      cfLiftObj BaseUnitCat1 Z2TaggedBoolDispCat1 TwistedZ2BoolClovenFib () () ()
+        (cfLiftObj BaseUnitCat1 Z2TaggedBoolDispCat1 TwistedZ2BoolClovenFib () () () false)) ->
+    Empty :=
+  bg4True_ne_false
+
+/-- **`NC-39b` (ii-b, Non-Identity Emergent Compositor `μ_{g, f} ≠ id`, `0` Axioms)**:
+    The emergent compositor `μ_{(), ()}(false)` extracted by `straightenClovenFibration` has
+    `ℤ₂`-twist tag `true`, strictly distinct from the fiber identity tag `false` (`-> Empty`)! -/
+theorem twistedCleavage_compositor_ne_idTag :
+    (emergentCompositorComp BaseUnitCat1 Z2TaggedBoolDispCat1 TwistedZ2BoolClovenFib () () () () () false =
+      dcId BaseUnitCat1 Z2TaggedBoolDispCat1 () false) ->
+    Empty :=
+  bg4True_ne_false
+
+/-- **`NC-39b` (ii-c, Full Automatic Pentagon & Triangle Coherence Despite Non-Strict Cleavage, `0` Axioms)**:
+    `straightenClovenFibration` equips `TwistedZ2BoolClovenFib` with a fully verified
+    `ContravariantPseudoCat1Functor BaseUnitCat1`! -/
+def twistedCleavage_pseudoFunctor : ContravariantPseudoCat1Functor BaseUnitCat1 :=
+  straightenClovenFibration BaseUnitCat1 bg4BaseUnitHom_isSet Z2TaggedBoolDispCat1 TwistedZ2BoolClovenFib
+
+-- ============================================================================
+-- 5. 2-Dimensional Grothendieck Construction `∫_C P` (`Grothendieck2Cat1`,
+--    `unstraightenPseudoFunctor`, & `NC-39b` (iii) Non-Pseudo Lax `clockDiv2Grothendieck2Cat1`)
+-- ============================================================================
+
+theorem bg4CnlCongr_id
+    (C : Cat1) (P : ContravariantNormalLaxCat1Data C)
+    (X Y : cObj C) (f : cHom C X Y) (y : cObj (cnlCat C P Y)) :
+    (cnlCongrNat C P X Y f f rfl).fst y = cId (cnlCat C P X) ((cnlReindex C P X Y f).fst y) :=
+  rfl
+
+theorem bg4GrothTr_eq
+    (C : Cat1) (P : ContravariantNormalLaxCat1Data C)
+    (X Y : cObj C) (f1 f2 : cHom C X Y) (pf : f1 = f2)
+    (x : cObj (cnlCat C P X)) (y : cObj (cnlCat C P Y))
+    (phi : cHom (cnlCat C P X) x ((cnlReindex C P X Y f1).fst y)) :
+    bg4Tr (cHom C X Y)
+      (fun k => cHom (cnlCat C P X) x ((cnlReindex C P X Y k).fst y))
+      f1 f2 pf phi =
+    cComp (cnlCat C P X) x
+      ((cnlReindex C P X Y f1).fst y)
+      ((cnlReindex C P X Y f2).fst y)
+      ((cnlCongrNat C P X Y f1 f2 pf).fst y)
+      phi :=
+  Eq.rec (cHom C X Y) f1
+    (fun k qk =>
+      bg4Tr (cHom C X Y)
+        (fun r => cHom (cnlCat C P X) x ((cnlReindex C P X Y r).fst y))
+        f1 k qk phi =
+      cComp (cnlCat C P X) x
+        ((cnlReindex C P X Y f1).fst y)
+        ((cnlReindex C P X Y k).fst y)
+        ((cnlCongrNat C P X Y f1 k qk).fst y)
+        phi)
+    (Eq.symm (cIdLeft (cnlCat C P X) x ((cnlReindex C P X Y f1).fst y) phi))
+    f2 pf
+
+def unstraightenNormalLaxDispData
+    (C : Cat1) (P : ContravariantNormalLaxCat1Data C) : DisplayedCat1Data C :=
+  let dObj : cObj C -> Type := fun X => cObj (cnlCat C P X)
+  let dHom : forall (X Y : cObj C), cHom C X Y -> dObj X -> dObj Y -> Type :=
+    fun X Y f x y => cHom (cnlCat C P X) x ((cnlReindex C P X Y f).fst y)
+  let dHSet : forall X Y f x y, IsSetGrpd (dHom X Y f x y) :=
+    fun X Y f x y => cnlHSet C P X x ((cnlReindex C P X Y f).fst y)
+  let dId : forall (X : cObj C) (x : dObj X), dHom X X (cId C X) x x :=
+    fun X x => (cnlUnit C P X).fst x
+  let dComp :
+      forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+        (x : dObj X) (y : dObj Y) (z : dObj Z),
+        dHom Y Z g y z -> dHom X Y f x y -> dHom X Z (cComp C X Y Z g f) x z :=
+    fun X Y Z g f x y z psi phi =>
+      let FX := cnlCat C P X
+      let fS := cnlReindex C P X Y f
+      let gS := cnlReindex C P Y Z g
+      let gfS := cnlReindex C P X Z (cComp C X Y Z g f)
+      let fy := fS.fst y
+      let fgz := fS.fst (gS.fst z)
+      let gfz := gfS.fst z
+      cComp FX x fgz gfz
+        ((cnlComp C P X Y Z g f).fst z)
+        (cComp FX x fy fgz (fS.snd.fst y (gS.fst z) psi) phi)
+  (dObj, (dHom, (dHSet, (dId, dComp))))
+
+theorem unstraightenNormalLax_laws
+    (C : Cat1) (P : ContravariantNormalLaxCat1Functor C) :
+    DisplayedCat1Laws C (unstraightenNormalLaxDispData C P.fst) :=
+  let PD := P.fst
+  let PL := P.snd
+  (fun X Y f x y phi =>
+    let FX := cnlCat C PD X
+    let fS := cnlReindex C PD X Y f
+    let idYS := cnlReindex C PD Y Y (cId C Y)
+    let idfS := cnlReindex C PD X Y (cComp C X Y Y (cId C Y) f)
+    let fy := fS.fst y
+    let fiy := fS.fst (idYS.fst y)
+    let idfy := idfS.fst y
+    let step1 := fS.snd.fst y (idYS.fst y) ((cnlUnit C PD Y).fst y)
+    let step2 := (cnlComp C PD X Y Y (cId C Y) f).fst y
+    let step3 := (cnlCongrNat C PD X Y (cComp C X Y Y (cId C Y) f) f (cIdLeft C X Y f)).fst y
+    calc
+      bg4Tr (cHom C X Y) (fun k => cHom FX x ((cnlReindex C PD X Y k).fst y))
+          (cComp C X Y Y (cId C Y) f) f (cIdLeft C X Y f)
+          (cComp FX x fiy idfy step2 (cComp FX x fy fiy step1 phi))
+        = cComp FX x idfy fy step3 (cComp FX x fiy idfy step2 (cComp FX x fy fiy step1 phi)) :=
+          bg4GrothTr_eq C PD X Y (cComp C X Y Y (cId C Y) f) f (cIdLeft C X Y f) x y
+            (cComp FX x fiy idfy step2 (cComp FX x fy fiy step1 phi))
+      _ = cComp FX x fiy fy (cComp FX fiy idfy fy step3 step2) (cComp FX x fy fiy step1 phi) :=
+          cAssoc FX x fiy idfy fy step3 step2 (cComp FX x fy fiy step1 phi)
+      _ = cComp FX x fy fy (cComp FX fy fiy fy (cComp FX fiy idfy fy step3 step2) step1) phi :=
+          cAssoc FX x fy fiy fy (cComp FX fiy idfy fy step3 step2) step1 phi
+      _ = cComp FX x fy fy (cComp FX fy idfy fy step3 (cComp FX fy fiy idfy step2 step1)) phi :=
+          congrArg (fun k => cComp FX x fy fy k phi) (Eq.symm (cAssoc FX fy fiy idfy fy step3 step2 step1))
+      _ = cComp FX x fy fy (cId FX fy) phi :=
+          congrArg (fun k => cComp FX x fy fy k phi) (PL.snd.fst X Y f y)
+      _ = phi := cIdLeft FX x fy phi,
+   (fun X Y f x y phi =>
+    let FX := cnlCat C PD X
+    let fS := cnlReindex C PD X Y f
+    let idXS := cnlReindex C PD X X (cId C X)
+    let fidS := cnlReindex C PD X Y (cComp C X X Y f (cId C X))
+    let ix := idXS.fst x
+    let fy := fS.fst y
+    let ify := idXS.fst fy
+    let fidy := fidS.fst y
+    let etaX := (cnlUnit C PD X).fst x
+    let etaFy := (cnlUnit C PD X).fst fy
+    let iPhi := idXS.snd.fst x fy phi
+    let step2 := (cnlComp C PD X X Y f (cId C X)).fst y
+    let step3 := (cnlCongrNat C PD X Y (cComp C X X Y f (cId C X)) f (cIdRight C X Y f)).fst y
+    calc
+      bg4Tr (cHom C X Y) (fun k => cHom FX x ((cnlReindex C PD X Y k).fst y))
+          (cComp C X X Y f (cId C X)) f (cIdRight C X Y f)
+          (cComp FX x ify fidy step2 (cComp FX x ix ify iPhi etaX))
+        = cComp FX x fidy fy step3 (cComp FX x ify fidy step2 (cComp FX x ix ify iPhi etaX)) :=
+          bg4GrothTr_eq C PD X Y (cComp C X X Y f (cId C X)) f (cIdRight C X Y f) x y
+            (cComp FX x ify fidy step2 (cComp FX x ix ify iPhi etaX))
+      _ = cComp FX x fidy fy step3 (cComp FX x ify fidy step2 (cComp FX x fy ify etaFy phi)) :=
+          congrArg (fun k => cComp FX x fidy fy step3 (cComp FX x ify fidy step2 k))
+            (Eq.symm ((cnlUnit C PD X).snd x fy phi))
+      _ = cComp FX x ify fy (cComp FX ify fidy fy step3 step2) (cComp FX x fy ify etaFy phi) :=
+          cAssoc FX x ify fidy fy step3 step2 (cComp FX x fy ify etaFy phi)
+      _ = cComp FX x fy fy (cComp FX fy ify fy (cComp FX ify fidy fy step3 step2) etaFy) phi :=
+          cAssoc FX x fy ify fy (cComp FX ify fidy fy step3 step2) etaFy phi
+      _ = cComp FX x fy fy (cComp FX fy fidy fy step3 (cComp FX fy ify fidy step2 etaFy)) phi :=
+          congrArg (fun k => cComp FX x fy fy k phi) (Eq.symm (cAssoc FX fy ify fidy fy step3 step2 etaFy))
+      _ = cComp FX x fy fy (cId FX fy) phi :=
+          congrArg (fun k => cComp FX x fy fy k phi) (PL.snd.snd X Y f y)
+      _ = phi := cIdLeft FX x fy phi,
+    fun W X Y Z h g f w x y z mh mg mf =>
+      let FW := cnlCat C PD W
+      let fS := cnlReindex C PD W X f
+      let gS := cnlReindex C PD X Y g
+      let hS := cnlReindex C PD Y Z h
+      let gf := cComp C W X Y g f
+      let hg := cComp C X Y Z h g
+      let gfS := cnlReindex C PD W Y gf
+      let hgS := cnlReindex C PD X Z hg
+      let h_gfS := cnlReindex C PD W Z (cComp C W Y Z h gf)
+      let hg_fS := cnlReindex C PD W Z (cComp C W X Z hg f)
+      let fx := fS.fst x
+      let fg_y := fS.fst (gS.fst y)
+      let gf_y := gfS.fst y
+      let fgh_z := fS.fst (gS.fst (hS.fst z))
+      let gf_hz := gfS.fst (hS.fst z)
+      let h_gf_z := h_gfS.fst z
+      let f_hgz := fS.fst (hgS.fst z)
+      let hg_f_z := hg_fS.fst z
+      let fMg := fS.snd.fst x (gS.fst y) mg
+      let muGF_y := (cnlComp C PD W X Y g f).fst y
+      let gfMh := gfS.snd.fst y (hS.fst z) mh
+      let fgMh := fS.snd.fst (gS.fst y) (gS.fst (hS.fst z)) (gS.snd.fst y (hS.fst z) mh)
+      let muGF_hz := (cnlComp C PD W X Y g f).fst (hS.fst z)
+      let muH_GF := (cnlComp C PD W Y Z h gf).fst z
+      let cgr := (cnlCongrNat C PD W Z (cComp C W Y Z h gf) (cComp C W X Z hg f) (cAssoc C W X Y Z h g f)).fst z
+      let fMuHG := fS.snd.fst (gS.fst (hS.fst z)) (hgS.fst z) ((cnlComp C PD X Y Z h g).fst z)
+      let muHG_F := (cnlComp C PD W X Z hg f).fst z
+      let hMidNat :
+          cComp FW fg_y gf_y gf_hz gfMh muGF_y = cComp FW fg_y fgh_z gf_hz muGF_hz fgMh :=
+        Eq.symm ((cnlComp C PD W X Y g f).snd y (hS.fst z) mh)
+      let hFComp :
+          fS.snd.fst x (hgS.fst z)
+            (cComp (cnlCat C PD X) x (gS.fst (hS.fst z)) (hgS.fst z)
+              ((cnlComp C PD X Y Z h g).fst z)
+              (cComp (cnlCat C PD X) x (gS.fst y) (gS.fst (hS.fst z)) (gS.snd.fst y (hS.fst z) mh) mg)) =
+          cComp FW fx fgh_z f_hgz fMuHG (cComp FW fx fg_y fgh_z fgMh fMg) :=
+        calc
+          fS.snd.fst x (hgS.fst z)
+              (cComp (cnlCat C PD X) x (gS.fst (hS.fst z)) (hgS.fst z)
+                ((cnlComp C PD X Y Z h g).fst z)
+                (cComp (cnlCat C PD X) x (gS.fst y) (gS.fst (hS.fst z)) (gS.snd.fst y (hS.fst z) mh) mg))
+            = cComp FW fx fgh_z f_hgz fMuHG
+                (fS.snd.fst x (gS.fst (hS.fst z))
+                  (cComp (cnlCat C PD X) x (gS.fst y) (gS.fst (hS.fst z)) (gS.snd.fst y (hS.fst z) mh) mg)) :=
+              fS.snd.snd.snd x (gS.fst (hS.fst z)) (hgS.fst z)
+                ((cnlComp C PD X Y Z h g).fst z)
+                (cComp (cnlCat C PD X) x (gS.fst y) (gS.fst (hS.fst z)) (gS.snd.fst y (hS.fst z) mh) mg)
+          _ = cComp FW fx fgh_z f_hgz fMuHG (cComp FW fx fg_y fgh_z fgMh fMg) :=
+              congrArg (cComp FW fx fgh_z f_hgz fMuHG)
+                (fS.snd.snd.snd x (gS.fst y) (gS.fst (hS.fst z)) (gS.snd.fst y (hS.fst z) mh) mg)
+      let tail := cComp FW w fx fg_y fMg mf
+      calc
+        bg4Tr (cHom C W Z) (fun k => cHom FW w ((cnlReindex C PD W Z k).fst z))
+            (cComp C W Y Z h gf) (cComp C W X Z hg f) (cAssoc C W X Y Z h g f)
+            (cComp FW w gf_hz h_gf_z muH_GF (cComp FW w gf_y gf_hz gfMh (cComp FW w fg_y gf_y muGF_y tail)))
+          = cComp FW w h_gf_z hg_f_z cgr
+              (cComp FW w gf_hz h_gf_z muH_GF (cComp FW w gf_y gf_hz gfMh (cComp FW w fg_y gf_y muGF_y tail))) :=
+            bg4GrothTr_eq C PD W Z (cComp C W Y Z h gf) (cComp C W X Z hg f) (cAssoc C W X Y Z h g f) w z
+              (cComp FW w gf_hz h_gf_z muH_GF (cComp FW w gf_y gf_hz gfMh (cComp FW w fg_y gf_y muGF_y tail)))
+        _ = cComp FW w h_gf_z hg_f_z cgr
+              (cComp FW w gf_hz h_gf_z muH_GF (cComp FW w fg_y gf_hz (cComp FW fg_y gf_y gf_hz gfMh muGF_y) tail)) :=
+            congrArg (fun k => cComp FW w h_gf_z hg_f_z cgr (cComp FW w gf_hz h_gf_z muH_GF k))
+              (cAssoc FW w fg_y gf_y gf_hz gfMh muGF_y tail)
+        _ = cComp FW w h_gf_z hg_f_z cgr
+              (cComp FW w gf_hz h_gf_z muH_GF (cComp FW w fg_y gf_hz (cComp FW fg_y fgh_z gf_hz muGF_hz fgMh) tail)) :=
+            congrArg (fun k => cComp FW w h_gf_z hg_f_z cgr (cComp FW w gf_hz h_gf_z muH_GF (cComp FW w fg_y gf_hz k tail)))
+              hMidNat
+        _ = cComp FW w h_gf_z hg_f_z cgr
+              (cComp FW w gf_hz h_gf_z muH_GF (cComp FW w fgh_z gf_hz muGF_hz (cComp FW w fg_y fgh_z fgMh tail))) :=
+            congrArg (fun k => cComp FW w h_gf_z hg_f_z cgr (cComp FW w gf_hz h_gf_z muH_GF k))
+              (Eq.symm (cAssoc FW w fg_y fgh_z gf_hz muGF_hz fgMh tail))
+        _ = cComp FW w gf_hz hg_f_z (cComp FW gf_hz h_gf_z hg_f_z cgr muH_GF)
+              (cComp FW w fgh_z gf_hz muGF_hz (cComp FW w fg_y fgh_z fgMh tail)) :=
+            cAssoc FW w gf_hz h_gf_z hg_f_z cgr muH_GF (cComp FW w fgh_z gf_hz muGF_hz (cComp FW w fg_y fgh_z fgMh tail))
+        _ = cComp FW w fgh_z hg_f_z
+              (cComp FW fgh_z gf_hz hg_f_z (cComp FW gf_hz h_gf_z hg_f_z cgr muH_GF) muGF_hz)
+              (cComp FW w fg_y fgh_z fgMh tail) :=
+            cAssoc FW w fgh_z gf_hz hg_f_z (cComp FW gf_hz h_gf_z hg_f_z cgr muH_GF) muGF_hz (cComp FW w fg_y fgh_z fgMh tail)
+        _ = cComp FW w fgh_z hg_f_z
+              (cComp FW fgh_z h_gf_z hg_f_z cgr (cComp FW fgh_z gf_hz h_gf_z muH_GF muGF_hz))
+              (cComp FW w fg_y fgh_z fgMh tail) :=
+            congrArg (fun k => cComp FW w fgh_z hg_f_z k (cComp FW w fg_y fgh_z fgMh tail))
+              (Eq.symm (cAssoc FW fgh_z gf_hz h_gf_z hg_f_z cgr muH_GF muGF_hz))
+        _ = cComp FW w fgh_z hg_f_z (cComp FW fgh_z f_hgz hg_f_z muHG_F fMuHG)
+              (cComp FW w fg_y fgh_z fgMh tail) :=
+            congrArg (fun k => cComp FW w fgh_z hg_f_z k (cComp FW w fg_y fgh_z fgMh tail))
+              (PL.fst W X Y Z h g f z)
+        _ = cComp FW w f_hgz hg_f_z muHG_F (cComp FW w fgh_z f_hgz fMuHG (cComp FW w fg_y fgh_z fgMh tail)) :=
+            Eq.symm (cAssoc FW w fgh_z f_hgz hg_f_z muHG_F fMuHG (cComp FW w fg_y fgh_z fgMh tail))
+        _ = cComp FW w f_hgz hg_f_z muHG_F (cComp FW w fgh_z f_hgz fMuHG (cComp FW w fx fgh_z (cComp FW fx fg_y fgh_z fgMh fMg) mf)) :=
+            congrArg (fun k => cComp FW w f_hgz hg_f_z muHG_F (cComp FW w fgh_z f_hgz fMuHG k))
+              (cAssoc FW w fx fg_y fgh_z fgMh fMg mf)
+        _ = cComp FW w f_hgz hg_f_z muHG_F (cComp FW w fx f_hgz (cComp FW fx fgh_z f_hgz fMuHG (cComp FW fx fg_y fgh_z fgMh fMg)) mf) :=
+            congrArg (cComp FW w f_hgz hg_f_z muHG_F)
+              (cAssoc FW w fx fgh_z f_hgz fMuHG (cComp FW fx fg_y fgh_z fgMh fMg) mf)
+        _ = cComp FW w f_hgz hg_f_z muHG_F
+              (cComp FW w fx f_hgz
+                (fS.snd.fst x (hgS.fst z)
+                  (cComp (cnlCat C PD X) x (gS.fst (hS.fst z)) (hgS.fst z)
+                    ((cnlComp C PD X Y Z h g).fst z)
+                    (cComp (cnlCat C PD X) x (gS.fst y) (gS.fst (hS.fst z)) (gS.snd.fst y (hS.fst z) mh) mg)))
+                mf) :=
+            congrArg (fun k => cComp FW w f_hgz hg_f_z muHG_F (cComp FW w fx f_hgz k mf))
+              (Eq.symm hFComp)))
+
+/-- **Unstraightening Any Contravariant Normal-Lax Functor (`unstraightenNormalLaxDisp`, `0` Axioms)**! -/
+@[stacks "02XJ", cisinski "7.7", vol0 "chapter-16"]
+def unstraightenNormalLaxDisp
+    (C : Cat1) (P : ContravariantNormalLaxCat1Functor C) : DisplayedCat1 C :=
+  (unstraightenNormalLaxDispData C P.fst, unstraightenNormalLax_laws C P)
+
+/-- **2-Dimensional Grothendieck Construction `∫_C P` (`Grothendieck2Cat1 C P : Cat1`, `0` Axioms)**:
+    Produces a **strict** total 1-category `∫_C P` with strict projection
+    `grothendieck2ProjFunctor1 C P : Functor1 (Grothendieck2Cat1 C P) C` for ANY
+    contravariant normal-lax (or pseudo) `Cat1`-valued functor `P`! -/
+def Grothendieck2Cat1 (C : Cat1) (P : ContravariantNormalLaxCat1Functor C) : Cat1 :=
+  TotalDispCat1 C (unstraightenNormalLaxDisp C P)
+
+def grothendieck2ProjFunctor1
+    (C : Cat1) (P : ContravariantNormalLaxCat1Functor C) :
+    Functor1 (Grothendieck2Cat1 C P) C :=
+  dispProjFunctor1 C (unstraightenNormalLaxDisp C P)
+
+-- When `P` is a `ContravariantPseudoCat1Functor C`, canonical lifts `(f, id_{f^* y})` are Cartesian!
+
+theorem unstraightenPseudo_cartAtSameBase
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (P : ContravariantPseudoCat1Functor C)
+    (W X Y : cObj C) (f : cHom C X Y) (h : cHom C W X)
+    (y : cObj (cnlCat C P.fst.fst Y))
+    (w : cObj (cnlCat C P.fst.fst W))
+    (psi : cHom (cnlCat C P.fst.fst W) w
+      ((cnlReindex C P.fst.fst W Y (cComp C W X Y f h)).fst y)) :
+    let E := Grothendieck2Cat1 C P.fst
+    let PD := P.fst.fst
+    let FW := cnlCat C PD W
+    let FX := cnlCat C PD X
+    let fy := (cnlReindex C PD X Y f).fst y
+    let hfy := (cnlReindex C PD W X h).fst fy
+    let fhy := (cnlReindex C PD W Y (cComp C W X Y f h)).fst y
+    let u : cHom E (X, fy) (Y, y) := (f, cId FX fy)
+    let wTot : cHom E (W, w) (Y, y) := (cComp C W X Y f h, psi)
+    Sigma (lift : CartesianLiftDatum1 E C (grothendieck2ProjFunctor1 C P.fst) (W, w) (X, fy) (Y, y) u wTot h),
+      forall (other : CartesianLiftDatum1 E C (grothendieck2ProjFunctor1 C P.fst) (W, w) (X, fy) (Y, y) u wTot h),
+        other = lift :=
+  let E := Grothendieck2Cat1 C P.fst
+  let PD := P.fst.fst
+  let FW := cnlCat C PD W
+  let FX := cnlCat C PD X
+  let hS := cnlReindex C PD W X h
+  let fy := (cnlReindex C PD X Y f).fst y
+  let hfy := hS.fst fy
+  let fhy := (cnlReindex C PD W Y (cComp C W X Y f h)).fst y
+  let mu := (cnlComp C PD W X Y f h).fst y
+  let invPkg := P.snd.fst W X Y f h y
+  let muInv := invPkg.fst
+  let phi0 : cHom FW w hfy := cComp FW w fhy hfy muInv psi
+  let u : cHom E (X, fy) (Y, y) := (f, cId FX fy)
+  let wTot : cHom E (W, w) (Y, y) := (cComp C W X Y f h, psi)
+  let hComp0 :
+      cComp FW w hfy fhy mu (cComp FW w hfy hfy (hS.snd.fst fy fy (cId FX fy)) phi0) = psi :=
+    calc
+      cComp FW w hfy fhy mu (cComp FW w hfy hfy (hS.snd.fst fy fy (cId FX fy)) phi0)
+        = cComp FW w hfy fhy mu (cComp FW w hfy hfy (cId FW hfy) phi0) :=
+          congrArg (fun k => cComp FW w hfy fhy mu (cComp FW w hfy hfy k phi0)) (hS.snd.snd.fst fy)
+      _ = cComp FW w hfy fhy mu phi0 :=
+          congrArg (cComp FW w hfy fhy mu) (cIdLeft FW w hfy phi0)
+      _ = cComp FW w fhy fhy (cComp FW fhy hfy fhy mu muInv) psi :=
+          cAssoc FW w fhy hfy fhy mu muInv psi
+      _ = cComp FW w fhy fhy (cId FW fhy) psi :=
+          congrArg (fun k => cComp FW w fhy fhy k psi) invPkg.snd.snd
+      _ = psi := cIdLeft FW w fhy psi
+  let lift0 : CartesianLiftDatum1 E C (grothendieck2ProjFunctor1 C P.fst) (W, w) (X, fy) (Y, y) u wTot h :=
+    ((h, phi0), (rfl, congrArg (fun z => ((cComp C W X Y f h, z) : cHom E (W, w) (Y, y))) hComp0))
+  (lift0,
+   fun other =>
+     let hSetE_WY : IsSetGrpd (cHom E (W, w) (Y, y)) :=
+       IsTruncFromProp.sigma 1
+         (cHom C W Y)
+         (fun q => cHom FW w ((cnlReindex C PD W Y q).fst y))
+         (hSetC W Y)
+         (fun q => cnlHSet C PD W w ((cnlReindex C PD W Y q).fst y))
+     let reduceK :
+         forall (kBase : cHom C W X) (hk : kBase = h)
+           (phi : cHom FW w ((cnlReindex C PD W X kBase).fst fy)),
+           cComp E (W, w) (X, fy) (Y, y) u (kBase, phi) = wTot ->
+           ((kBase, phi) : cHom E (W, w) (X, fy)) = (h, phi0) :=
+       fun kBase hk =>
+         Eq.rec (cHom C W X) h
+           (fun kB _ =>
+             forall (phi : cHom FW w ((cnlReindex C PD W X kB).fst fy)),
+               cComp E (W, w) (X, fy) (Y, y) u (kB, phi) = wTot ->
+               ((kB, phi) : cHom E (W, w) (X, fy)) = (h, phi0))
+           (fun (phi : cHom FW w hfy)
+                (hEqTot : cComp E (W, w) (X, fy) (Y, y) u (h, phi) = wTot) =>
+             let hFib :
+                 cComp FW w hfy fhy mu (cComp FW w hfy hfy (hS.snd.fst fy fy (cId FX fy)) phi) = psi :=
+               bg4SigmaOverEq (cHom C W Y)
+                 (fun q => cHom FW w ((cnlReindex C PD W Y q).fst y))
+                 (hSetC W Y)
+                 (cComp C W X Y f h)
+                 (cComp FW w hfy fhy mu (cComp FW w hfy hfy (hS.snd.fst fy fy (cId FX fy)) phi))
+                 psi
+                 hEqTot
+             let hMuPhi : cComp FW w hfy fhy mu phi = psi :=
+               calc
+                 cComp FW w hfy fhy mu phi
+                   = cComp FW w hfy fhy mu (cComp FW w hfy hfy (cId FW hfy) phi) :=
+                     congrArg (cComp FW w hfy fhy mu) (Eq.symm (cIdLeft FW w hfy phi))
+                 _ = cComp FW w hfy fhy mu (cComp FW w hfy hfy (hS.snd.fst fy fy (cId FX fy)) phi) :=
+                     congrArg (fun k => cComp FW w hfy fhy mu (cComp FW w hfy hfy k phi)) (Eq.symm (hS.snd.snd.fst fy))
+                 _ = psi := hFib
+             let hPhiEq : phi = phi0 :=
+               calc
+                 phi = cComp FW w hfy hfy (cId FW hfy) phi := Eq.symm (cIdLeft FW w hfy phi)
+                 _ = cComp FW w hfy hfy (cComp FW hfy fhy hfy muInv mu) phi :=
+                     congrArg (fun k => cComp FW w hfy hfy k phi) (Eq.symm invPkg.snd.fst)
+                 _ = cComp FW w fhy hfy muInv (cComp FW w hfy fhy mu phi) :=
+                     Eq.symm (cAssoc FW w hfy fhy hfy muInv mu phi)
+                 _ = phi0 := congrArg (cComp FW w fhy hfy muInv) hMuPhi
+             congrArg (fun z => ((h, z) : cHom E (W, w) (X, fy))) hPhiEq)
+           kBase (Eq.symm hk)
+     let hK : other.fst = lift0.fst :=
+       reduceK other.fst.fst other.snd.fst other.fst.snd other.snd.snd
+     sigma_prop_ext
+       (cHom E (W, w) (X, fy))
+       (fun k => Prod (k.fst = h) (cComp E (W, w) (X, fy) (Y, y) u k = wTot))
+       (fun k =>
+         prod_isProp _ _
+           (hSetC W X k.fst h)
+           (hSetE_WY (cComp E (W, w) (X, fy) (Y, y) u k) wTot))
+       other lift0 hK)
+
+/-- **Theorem (`unstraightenPseudoFunctor`, SGA 1 Exposé VI / Bénabou, `0` Axioms)**:
+    For every `ContravariantPseudoCat1Functor C`, the 2D Grothendieck construction
+    `unstraightenNormalLaxDisp C P.fst` is equipped with canonical Cartesian lifts
+    `(f, id_{f^* y})`, forming a `ClovenDispFibration1 C`! -/
+@[stacks "02XJ", cisinski "7.7", vol0 "chapter-16"]
+def unstraightenPseudoFunctor
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (P : ContravariantPseudoCat1Functor C) :
+    ClovenDispFibration1 C (unstraightenNormalLaxDisp C P.fst) :=
+  let PD := P.fst.fst
+  let E := Grothendieck2Cat1 C P.fst
+  ((fun X Y f y => (cnlReindex C PD X Y f).fst y),
+    ((fun X Y _ y => cId (cnlCat C PD X) _),
+     fun X Y f y e0 wTot h hBase =>
+       Eq.rec (cHom C e0.fst Y) (cComp C e0.fst X Y f h)
+         (fun q _ =>
+           forall (psi : cHom (cnlCat C PD e0.fst) e0.snd ((cnlReindex C PD e0.fst Y q).fst y)),
+             Sigma (lift : CartesianLiftDatum1 E C (grothendieck2ProjFunctor1 C P.fst)
+                            e0 (X, (cnlReindex C PD X Y f).fst y) (Y, y)
+                            (f, cId (cnlCat C PD X) _) (q, psi) h),
+               forall (other : CartesianLiftDatum1 E C (grothendieck2ProjFunctor1 C P.fst)
+                                e0 (X, (cnlReindex C PD X Y f).fst y) (Y, y)
+                                (f, cId (cnlCat C PD X) _) (q, psi) h),
+                 other = lift)
+         (fun psi => unstraightenPseudo_cartAtSameBase C hSetC P e0.fst X Y f h y e0.snd psi)
+         wTot.fst (Eq.symm hBase) wTot.snd))
+
+-- `NC-39b` (iii): Non-Pseudo Lax Unstraightening on the 2x Clock-Divider `clockDiv2` (`-> Empty` on `IsCartesianMorphism1`)
+
+def WalkingEnd1Cat : Cat1 :=
+  (Unit,
+    ((fun _ _ => WalkingHom),
+      ((fun _ => idCat WalkingEnd WalkingEnd.base),
+        ((fun _ _ _ g f => compCat WalkingEnd g f),
+          ((fun _ _ _ => rfl),
+            ((fun _ _ _ => rfl),
+             fun _ _ _ _ _ _ _ => rfl))))))
+
+def clockDiv2ReindexFunctor (w : WalkingHom) : Functor1 NatLeCat1 NatLeCat1 :=
+  let d := clockDiv2 (WalkingEnd.encode w)
+  (fun (k : Nat) => Nat.add k d,
+    (fun (m n : Nat) (h : Nat.leProp m n) => natLe_add_right m n d h,
+      (fun (n : Nat) => natLeProp_isProp (Nat.add n d) (Nat.add n d) _ _,
+       fun (a b c : Nat) (_ : Nat.leProp b c) (_ : Nat.leProp a b) =>
+         natLeProp_isProp (Nat.add a d) (Nat.add c d) _ _)))
+
+theorem bg4ClockDiv2_comp_le (g f : WalkingHom) (k : Nat) :
+    Nat.leProp
+      (Nat.add (Nat.add k (clockDiv2 (WalkingEnd.encode g))) (clockDiv2 (WalkingEnd.encode f)))
+      (Nat.add k (clockDiv2 (WalkingEnd.encode (compCat WalkingEnd g f)))) :=
+  let dg := clockDiv2 (WalkingEnd.encode g)
+  let df := clockDiv2 (WalkingEnd.encode f)
+  let hAssoc : Nat.add (Nat.add k dg) df = Nat.add k (Nat.add dg df) :=
+    Nat.add_assoc k dg df
+  let hSuper : Nat.leProp (Nat.add k (Nat.add dg df)) (Nat.add k (clockDiv2 (Nat.add (WalkingEnd.encode g) (WalkingEnd.encode f)))) :=
+    natLe_add_left k (Nat.add dg df) (clockDiv2 (Nat.add (WalkingEnd.encode g) (WalkingEnd.encode f)))
+      (clockDiv2_superadditive (WalkingEnd.encode g) (WalkingEnd.encode f))
+  let hEnc :
+      Nat.add k (clockDiv2 (Nat.add (WalkingEnd.encode g) (WalkingEnd.encode f))) =
+        Nat.add k (clockDiv2 (WalkingEnd.encode (compCat WalkingEnd g f))) :=
+    congrArg (fun n => Nat.add k (clockDiv2 n)) (Eq.symm (walkingEncode_comp g f))
+  bg4Tr Nat (fun r => Nat.leProp (Nat.add (Nat.add k dg) df) r)
+    (Nat.add k (clockDiv2 (Nat.add (WalkingEnd.encode g) (WalkingEnd.encode f))))
+    (Nat.add k (clockDiv2 (WalkingEnd.encode (compCat WalkingEnd g f))))
+    hEnc
+    (bg4Tr Nat (fun l => Nat.leProp l (Nat.add k (clockDiv2 (Nat.add (WalkingEnd.encode g) (WalkingEnd.encode f)))))
+      (Nat.add k (Nat.add dg df))
+      (Nat.add (Nat.add k dg) df)
+      (Eq.symm hAssoc)
+      hSuper)
+
+theorem clockDiv2ContravariantNormalLax_laws :
+    ContravariantNormalLaxCat1Laws WalkingEnd1Cat
+      ((fun _ => NatLeCat1),
+        ((fun _ m n => natLeProp_isSet m n),
+          ((fun _ _ w => clockDiv2ReindexFunctor w),
+            ((fun _ _ _ g f =>
+              (bg4ClockDiv2_comp_le g f,
+               fun m n _ => natLeProp_isProp _ _ _ _)),
+             fun _ =>
+              (fun (k : Nat) =>
+                bg4Tr Nat (fun r => Nat.leProp k r) k (Nat.add k 0) (Eq.symm (Nat.add_zero k)) (Nat.le_refl k),
+               fun m n _ => natLeProp_isProp _ _ _ _))))) :=
+  (fun _ _ _ _ _ _ _ _ => natLeProp_isProp _ _ _ _,
+    (fun _ _ _ _ => natLeProp_isProp _ _ _ _,
+     fun _ _ _ _ => natLeProp_isProp _ _ _ _))
+
+def clockDiv2ContravariantNormalLax : ContravariantNormalLaxCat1Functor WalkingEnd1Cat :=
+  (((fun _ => NatLeCat1),
+      ((fun _ m n => natLeProp_isSet m n),
+        ((fun _ _ w => clockDiv2ReindexFunctor w),
+          ((fun _ _ _ g f =>
+            (bg4ClockDiv2_comp_le g f,
+             fun m n _ => natLeProp_isProp _ _ _ _)),
+           fun _ =>
+            (fun (k : Nat) =>
+              bg4Tr Nat (fun r => Nat.leProp k r) k (Nat.add k 0) (Eq.symm (Nat.add_zero k)) (Nat.le_refl k),
+             fun m n _ => natLeProp_isProp _ _ _ _))))),
+   clockDiv2ContravariantNormalLax_laws)
+
+/-- **`NC-39b` (iii-a, Valid Strict Total 1-Category from Non-Pseudo Lax Unstraightening, `0` Axioms)**:
+    Unstraightening `clockDiv2ContravariantNormalLax` produces a well-typed strict 1-category
+    `clockDiv2Grothendieck2Cat1 : Cat1` over `WalkingEnd1Cat`! -/
+def clockDiv2Grothendieck2Cat1 : Cat1 :=
+  Grothendieck2Cat1 WalkingEnd1Cat clockDiv2ContravariantNormalLax
+
+def clockDiv2Grothendieck2Proj : Functor1 clockDiv2Grothendieck2Cat1 WalkingEnd1Cat :=
+  grothendieck2ProjFunctor1 WalkingEnd1Cat clockDiv2ContravariantNormalLax
+
+/-- **`NC-39b` (iii-b, Non-Pseudo Canonical Lift Refutes `IsCartesianMorphism1`, `0` Axioms)**:
+    In `clockDiv2Grothendieck2Cat1`, the canonical lax lift `(WalkingEnd.loop, id_{loop^* 0})`
+    at `y = 0` **refutes `IsCartesianMorphism1 -> Empty`** because `(loop ∘ loop)^* 0 = 1`
+    cannot factor through `loop^* 0 = 0` (`1 ≤ 0 -> Empty`)! -/
+theorem clockDiv2_canonicalLift_not_cartesian :
+    IsCartesianMorphism1
+      clockDiv2Grothendieck2Cat1
+      WalkingEnd1Cat
+      clockDiv2Grothendieck2Proj
+      ((), 0) ((), 0)
+      (WalkingEnd.loop, Nat.le_refl 0) ->
+    Empty :=
+  fun hCart =>
+    let loop2 := compCat WalkingEnd WalkingEnd.loop WalkingEnd.loop
+    let wTot : cHom clockDiv2Grothendieck2Cat1 ((), 1) ((), 0) :=
+      (loop2, Nat.le_refl 1)
+    let up := hCart ((), 1) wTot WalkingEnd.loop rfl
+    let k := up.fst.fst
+    let hk : k.fst = WalkingEnd.loop := up.fst.snd.fst
+    bg4Tr WalkingHom
+      (fun w => Nat.leProp 1 (Nat.add 0 (clockDiv2 (WalkingEnd.encode w))))
+      k.fst WalkingEnd.loop hk k.snd
+
+-- ============================================================================
+-- 6. Straightening–Unstraightening Round-Trip Equivalences (`0` Axioms)
+--    (a) Vertical Fiber Isomorphism `DispFiberCat1 (∫_C P)_X ≅_cat P(X)`
+--    (b) Fibration Round-Trip `∫_C (straighten F) ≅_fib TotalDispCat1 C D`
+--    (c) Pseudofunctor Round-Trip `straighten (∫_C P) ≅_pseudo P`
+-- ============================================================================
+
+/-- Strict isomorphism of 1-categories `A ≅_cat B` (`fromF ∘ toF = id_A` and `toF ∘ fromF = id_B`, `0` axioms). -/
+def Cat1StrictIso (A B : Cat1) : Type :=
+  Sigma (toF : Functor1 A B),
+    Sigma (fromF : Functor1 B A),
+      Prod
+        (compFunctor1 A B A fromF toF = idFunctor1 A)
+        (compFunctor1 B A B toF fromF = idFunctor1 B)
+
+-- (a) Vertical Fiber Equivalence `DispFiberCat1 (∫_C P)_X ≅_cat P(X)` (`fxToGroth2Fiber` & `groth2FiberToFX`)
+
+def fxToGroth2FiberMor
+    (C : Cat1) (P : ContravariantPseudoCat1Functor C)
+    (X : cObj C) (x1 x2 : cObj (cnlCat C P.fst.fst X))
+    (u : cHom (cnlCat C P.fst.fst X) x1 x2) :
+    cHom (cnlCat C P.fst.fst X) x1
+      ((cnlReindex C P.fst.fst X X (cId C X)).fst x2) :=
+  let FX := cnlCat C P.fst.fst X
+  cComp FX x1 x2 _ ((cnlUnit C P.fst.fst X).fst x2) u
+
+def groth2FiberToFXMor
+    (C : Cat1) (P : ContravariantPseudoCat1Functor C)
+    (X : cObj C) (x1 x2 : cObj (cnlCat C P.fst.fst X))
+    (phi : cHom (cnlCat C P.fst.fst X) x1
+      ((cnlReindex C P.fst.fst X X (cId C X)).fst x2)) :
+    cHom (cnlCat C P.fst.fst X) x1 x2 :=
+  let FX := cnlCat C P.fst.fst X
+  cComp FX x1 _ x2 (P.snd.snd X x2).fst phi
+
+theorem groth2Fiber_leftInv
+    (C : Cat1) (P : ContravariantPseudoCat1Functor C)
+    (X : cObj C) (x1 x2 : cObj (cnlCat C P.fst.fst X))
+    (u : cHom (cnlCat C P.fst.fst X) x1 x2) :
+    groth2FiberToFXMor C P X x1 x2 (fxToGroth2FiberMor C P X x1 x2 u) = u :=
+  let PD := P.fst.fst
+  let FX := cnlCat C PD X
+  let ix2 := (cnlReindex C PD X X (cId C X)).fst x2
+  let eta2 := (cnlUnit C PD X).fst x2
+  let etaInv2 := (P.snd.snd X x2).fst
+  calc
+    cComp FX x1 ix2 x2 etaInv2 (cComp FX x1 x2 ix2 eta2 u)
+      = cComp FX x1 x2 x2 (cComp FX x2 ix2 x2 etaInv2 eta2) u :=
+        cAssoc FX x1 x2 ix2 x2 etaInv2 eta2 u
+    _ = cComp FX x1 x2 x2 (cId FX x2) u :=
+        congrArg (fun k => cComp FX x1 x2 x2 k u) (P.snd.snd X x2).snd.fst
+    _ = u := cIdLeft FX x1 x2 u
+
+theorem groth2Fiber_rightInv
+    (C : Cat1) (P : ContravariantPseudoCat1Functor C)
+    (X : cObj C) (x1 x2 : cObj (cnlCat C P.fst.fst X))
+    (phi : cHom (cnlCat C P.fst.fst X) x1
+      ((cnlReindex C P.fst.fst X X (cId C X)).fst x2)) :
+    fxToGroth2FiberMor C P X x1 x2 (groth2FiberToFXMor C P X x1 x2 phi) = phi :=
+  let PD := P.fst.fst
+  let FX := cnlCat C PD X
+  let ix2 := (cnlReindex C PD X X (cId C X)).fst x2
+  let eta2 := (cnlUnit C PD X).fst x2
+  let etaInv2 := (P.snd.snd X x2).fst
+  calc
+    cComp FX x1 x2 ix2 eta2 (cComp FX x1 ix2 x2 etaInv2 phi)
+      = cComp FX x1 ix2 ix2 (cComp FX ix2 x2 ix2 eta2 etaInv2) phi :=
+        cAssoc FX x1 ix2 x2 ix2 eta2 etaInv2 phi
+    _ = cComp FX x1 ix2 ix2 (cId FX ix2) phi :=
+        congrArg (fun k => cComp FX x1 ix2 ix2 k phi) (P.snd.snd X x2).snd.snd
+    _ = phi := cIdLeft FX x1 ix2 phi
+
+theorem fxToGroth2FiberFunctor_laws
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (P : ContravariantPseudoCat1Functor C) (X : cObj C) :
+    let PD := P.fst.fst
+    let FX := cnlCat C PD X
+    let GF := DispFiberCat1 C hSetC (unstraightenNormalLaxDisp C P.fst) X
+    Prod
+      (forall (x : cObj FX), fxToGroth2FiberMor C P X x x (cId FX x) = cId GF x)
+      (forall (x1 x2 x3 : cObj FX) (v : cHom FX x2 x3) (u : cHom FX x1 x2),
+        fxToGroth2FiberMor C P X x1 x3 (cComp FX x1 x2 x3 v u) =
+          cComp GF x1 x2 x3 (fxToGroth2FiberMor C P X x2 x3 v) (fxToGroth2FiberMor C P X x1 x2 u)) :=
+  let PD := P.fst.fst
+  let PL := P.fst.snd
+  let FX := cnlCat C PD X
+  let idS := cnlReindex C PD X X (cId C X)
+  (fun x => cIdRight FX x (idS.fst x) ((cnlUnit C PD X).fst x),
+   fun x1 x2 x3 v u =>
+     let ix2 := idS.fst x2
+     let ix3 := idS.fst x3
+     let iix3 := idS.fst ix3
+     let ididX := cComp C X X X (cId C X) (cId C X)
+     let idid_x3 := (cnlReindex C PD X X ididX).fst x3
+     let eta2 := (cnlUnit C PD X).fst x2
+     let eta3 := (cnlUnit C PD X).fst x3
+     let step1 := idS.snd.fst x3 ix3 eta3
+     let step2 := (cnlComp C PD X X X (cId C X) (cId C X)).fst x3
+     let step3 := (cnlCongrNat C PD X X ididX (cId C X) (cIdLeft C X X (cId C X))).fst x3
+     let fv := fxToGroth2FiberMor C P X x2 x3 v
+     let fu := fxToGroth2FiberMor C P X x1 x2 u
+     let hIdFv :
+         cComp FX x1 ix2 iix3 (idS.snd.fst x2 ix3 fv) fu =
+           cComp FX x1 ix3 iix3 step1 (cComp FX x1 x3 ix3 eta3 (cComp FX x1 x2 x3 v u)) :=
+       calc
+         cComp FX x1 ix2 iix3 (idS.snd.fst x2 ix3 (cComp FX x2 x3 ix3 eta3 v)) (cComp FX x1 x2 ix2 eta2 u)
+           = cComp FX x1 ix2 iix3 (cComp FX ix2 ix3 iix3 step1 (idS.snd.fst x2 x3 v)) (cComp FX x1 x2 ix2 eta2 u) :=
+             congrArg (fun k => cComp FX x1 ix2 iix3 k (cComp FX x1 x2 ix2 eta2 u))
+               (idS.snd.snd.snd x2 x3 ix3 eta3 v)
+         _ = cComp FX x1 ix3 iix3 step1 (cComp FX x1 ix2 ix3 (idS.snd.fst x2 x3 v) (cComp FX x1 x2 ix2 eta2 u)) :=
+             Eq.symm (cAssoc FX x1 ix2 ix3 iix3 step1 (idS.snd.fst x2 x3 v) (cComp FX x1 x2 ix2 eta2 u))
+         _ = cComp FX x1 ix3 iix3 step1 (cComp FX x1 x2 ix3 (cComp FX x2 ix2 ix3 (idS.snd.fst x2 x3 v) eta2) u) :=
+             congrArg (cComp FX x1 ix3 iix3 step1)
+               (cAssoc FX x1 x2 ix2 ix3 (idS.snd.fst x2 x3 v) eta2 u)
+         _ = cComp FX x1 ix3 iix3 step1 (cComp FX x1 x2 ix3 (cComp FX x2 x3 ix3 eta3 v) u) :=
+             congrArg (fun k => cComp FX x1 ix3 iix3 step1 (cComp FX x1 x2 ix3 k u))
+               (Eq.symm ((cnlUnit C PD X).snd x2 x3 v))
+         _ = cComp FX x1 ix3 iix3 step1 (cComp FX x1 x3 ix3 eta3 (cComp FX x1 x2 x3 v u)) :=
+             congrArg (cComp FX x1 ix3 iix3 step1)
+               (Eq.symm (cAssoc FX x1 x2 x3 ix3 eta3 v u))
+     let tail := cComp FX x1 x3 ix3 eta3 (cComp FX x1 x2 x3 v u)
+     Eq.symm
+       (calc
+         vertCompRaw C (unstraightenNormalLaxDisp C P.fst) X x1 x2 x3 fv fu
+           = cComp FX x1 idid_x3 ix3 step3 (cComp FX x1 iix3 idid_x3 step2 (cComp FX x1 ix2 iix3 (idS.snd.fst x2 ix3 fv) fu)) :=
+             bg4GrothTr_eq C PD X X ididX (cId C X) (cIdLeft C X X (cId C X)) x1 x3
+               (cComp FX x1 iix3 idid_x3 step2 (cComp FX x1 ix2 iix3 (idS.snd.fst x2 ix3 fv) fu))
+         _ = cComp FX x1 idid_x3 ix3 step3 (cComp FX x1 iix3 idid_x3 step2 (cComp FX x1 ix3 iix3 step1 tail)) :=
+             congrArg (fun k => cComp FX x1 idid_x3 ix3 step3 (cComp FX x1 iix3 idid_x3 step2 k)) hIdFv
+         _ = cComp FX x1 iix3 ix3 (cComp FX iix3 idid_x3 ix3 step3 step2) (cComp FX x1 ix3 iix3 step1 tail) :=
+             cAssoc FX x1 iix3 idid_x3 ix3 step3 step2 (cComp FX x1 ix3 iix3 step1 tail)
+         _ = cComp FX x1 ix3 ix3 (cComp FX ix3 iix3 ix3 (cComp FX iix3 idid_x3 ix3 step3 step2) step1) tail :=
+             cAssoc FX x1 ix3 iix3 ix3 (cComp FX iix3 idid_x3 ix3 step3 step2) step1 tail
+         _ = cComp FX x1 ix3 ix3 (cComp FX ix3 idid_x3 ix3 step3 (cComp FX ix3 iix3 idid_x3 step2 step1)) tail :=
+             congrArg (fun k => cComp FX x1 ix3 ix3 k tail)
+               (Eq.symm (cAssoc FX ix3 iix3 idid_x3 ix3 step3 step2 step1))
+         _ = cComp FX x1 ix3 ix3 (cId FX ix3) tail :=
+             congrArg (fun k => cComp FX x1 ix3 ix3 k tail)
+               (PL.snd.fst X X (cId C X) x3)
+         _ = tail := cIdLeft FX x1 ix3 tail))
+
+def fxToGroth2FiberFunctor
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (P : ContravariantPseudoCat1Functor C) (X : cObj C) :
+    Functor1
+      (cnlCat C P.fst.fst X)
+      (DispFiberCat1 C hSetC (unstraightenNormalLaxDisp C P.fst) X) :=
+  (fun x => x,
+    (fxToGroth2FiberMor C P X,
+     fxToGroth2FiberFunctor_laws C hSetC P X))
+
+theorem groth2FiberToFXFunctor_laws
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (P : ContravariantPseudoCat1Functor C) (X : cObj C) :
+    let GF := DispFiberCat1 C hSetC (unstraightenNormalLaxDisp C P.fst) X
+    let FX := cnlCat C P.fst.fst X
+    Prod
+      (forall (x : cObj GF), groth2FiberToFXMor C P X x x (cId GF x) = cId FX x)
+      (forall (x1 x2 x3 : cObj GF) (psi : cHom GF x2 x3) (phi : cHom GF x1 x2),
+        groth2FiberToFXMor C P X x1 x3 (cComp GF x1 x2 x3 psi phi) =
+          cComp FX x1 x2 x3 (groth2FiberToFXMor C P X x2 x3 psi) (groth2FiberToFXMor C P X x1 x2 phi)) :=
+  let GF := DispFiberCat1 C hSetC (unstraightenNormalLaxDisp C P.fst) X
+  let FX := cnlCat C P.fst.fst X
+  let toFib := fxToGroth2FiberFunctor C hSetC P X
+  (fun x => (P.snd.snd X x).snd.fst,
+   fun x1 x2 x3 psi phi =>
+     let u := groth2FiberToFXMor C P X x1 x2 phi
+     let v := groth2FiberToFXMor C P X x2 x3 psi
+     calc
+       groth2FiberToFXMor C P X x1 x3 (cComp GF x1 x2 x3 psi phi)
+         = groth2FiberToFXMor C P X x1 x3
+             (cComp GF x1 x2 x3 (fxToGroth2FiberMor C P X x2 x3 v) (fxToGroth2FiberMor C P X x1 x2 u)) :=
+           congrArg (groth2FiberToFXMor C P X x1 x3)
+             (Eq.trans
+               (congrArg (fun k => cComp GF x1 x2 x3 k phi) (Eq.symm (groth2Fiber_rightInv C P X x2 x3 psi)))
+               (congrArg (cComp GF x1 x2 x3 (fxToGroth2FiberMor C P X x2 x3 v))
+                 (Eq.symm (groth2Fiber_rightInv C P X x1 x2 phi))))
+       _ = groth2FiberToFXMor C P X x1 x3 (fxToGroth2FiberMor C P X x1 x3 (cComp FX x1 x2 x3 v u)) :=
+           congrArg (groth2FiberToFXMor C P X x1 x3) (Eq.symm (toFib.snd.snd.snd x1 x2 x3 v u))
+       _ = cComp FX x1 x2 x3 v u :=
+           groth2Fiber_leftInv C P X x1 x3 (cComp FX x1 x2 x3 v u))
+
+def groth2FiberToFXFunctor
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (P : ContravariantPseudoCat1Functor C) (X : cObj C) :
+    Functor1
+      (DispFiberCat1 C hSetC (unstraightenNormalLaxDisp C P.fst) X)
+      (cnlCat C P.fst.fst X) :=
+  (fun x => x,
+    (groth2FiberToFXMor C P X,
+     groth2FiberToFXFunctor_laws C hSetC P X))
+
+/-- **Theorem (`grothendieck2Fiber_iso_fiberCat`, `0` Axioms)**:
+    The vertical fiber category `(∫_C P)_X` is strictly isomorphic to `P(X)`! -/
+def grothendieck2Fiber_iso_fiberCat
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (P : ContravariantPseudoCat1Functor C) (X : cObj C) :
+    Cat1StrictIso
+      (DispFiberCat1 C hSetC (unstraightenNormalLaxDisp C P.fst) X)
+      (cnlCat C P.fst.fst X) :=
+  let GF := DispFiberCat1 C hSetC (unstraightenNormalLaxDisp C P.fst) X
+  let FX := cnlCat C P.fst.fst X
+  let toF := groth2FiberToFXFunctor C hSetC P X
+  let fromF := fxToGroth2FiberFunctor C hSetC P X
+  (toF,
+    (fromF,
+      (functor1_same_obj_ext GF GF
+        (dispFiberHom_isSet C hSetC (unstraightenNormalLaxDisp C P.fst) X)
+        (fun x => x)
+        (compFunctor1 GF FX GF fromF toF).snd
+        (idFunctor1 GF).snd
+        (bg4Funext3 (groth2Fiber_rightInv C P X)),
+       functor1_same_obj_ext FX FX
+        (cnlHSet C P.fst.fst X)
+        (fun x => x)
+        (compFunctor1 FX GF FX toF fromF).snd
+        (idFunctor1 FX).snd
+        (bg4Funext3 (groth2Fiber_leftInv C P X)))))
+
+-- (b) Fibration Round-Trip `unstraighten_straighten_fibEquiv : ∫_C (straighten F) ≅_fib TotalDispCat1 C D`
+
+def unstraightenStraightenToTotalMor
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (u v : cObj (Grothendieck2Cat1 C (straightenClovenFibration C hSetC D F).fst))
+    (m : cHom (Grothendieck2Cat1 C (straightenClovenFibration C hSetC D F).fst) u v) :
+    cHom (TotalDispCat1 C D) u v :=
+  let X := u.fst
+  let x := u.snd
+  let Y := v.fst
+  let y := v.snd
+  let f := m.fst
+  let phi := m.snd
+  (f,
+   bg4Tr (cHom C X Y) (fun k => dcHom C D X Y k x y)
+     (cComp C X X Y f (cId C X)) f (cIdRight C X Y f)
+     (dcComp C D X X Y f (cId C X) x (cfLiftObj C D F X Y f y) y
+       (cfLiftMor C D F X Y f y) phi))
+
+theorem unstraightenStraightenToTotalMor_eq_comp
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (u v : cObj (Grothendieck2Cat1 C (straightenClovenFibration C hSetC D F).fst))
+    (m : cHom (Grothendieck2Cat1 C (straightenClovenFibration C hSetC D F).fst) u v) :
+    unstraightenStraightenToTotalMor C hSetC D F u v m =
+      cComp (TotalDispCat1 C D) u (u.fst, cfLiftObj C D F u.fst v.fst m.fst v.snd) v
+        (cartTot C D F u.fst v.fst m.fst v.snd)
+        (vertToTotal C D u.fst u.snd (cfLiftObj C D F u.fst v.fst m.fst v.snd) m.snd) :=
+  Eq.symm
+    (bg4SigmaEqOfOver (cHom C u.fst v.fst) (fun k => dcHom C D u.fst v.fst k u.snd v.snd)
+      (cComp C u.fst u.fst v.fst m.fst (cId C u.fst)) m.fst
+      (dcComp C D u.fst u.fst v.fst m.fst (cId C u.fst) u.snd (cfLiftObj C D F u.fst v.fst m.fst v.snd) v.snd
+        (cfLiftMor C D F u.fst v.fst m.fst v.snd) m.snd)
+      (unstraightenStraightenToTotalMor C hSetC D F u v m).snd
+      (cIdRight C u.fst v.fst m.fst)
+      rfl)
+
+def totalToUnstraightenStraightenMor
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (u v : cObj (TotalDispCat1 C D))
+    (wTot : cHom (TotalDispCat1 C D) u v) :
+    cHom (Grothendieck2Cat1 C (straightenClovenFibration C hSetC D F).fst) u v :=
+  (wTot.fst, cfFactorVert C D F u.fst v.fst wTot.fst v.snd u.snd wTot rfl)
+
+theorem unstraightenStraighten_rightInv
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (u v : cObj (TotalDispCat1 C D))
+    (wTot : cHom (TotalDispCat1 C D) u v) :
+    unstraightenStraightenToTotalMor C hSetC D F u v
+      (totalToUnstraightenStraightenMor C hSetC D F u v wTot) =
+    wTot :=
+  calc
+    unstraightenStraightenToTotalMor C hSetC D F u v
+        (totalToUnstraightenStraightenMor C hSetC D F u v wTot)
+      = cComp (TotalDispCat1 C D) u (u.fst, cfLiftObj C D F u.fst v.fst wTot.fst v.snd) v
+          (cartTot C D F u.fst v.fst wTot.fst v.snd)
+          (vertToTotal C D u.fst u.snd (cfLiftObj C D F u.fst v.fst wTot.fst v.snd)
+            (cfFactorVert C D F u.fst v.fst wTot.fst v.snd u.snd wTot rfl)) :=
+        unstraightenStraightenToTotalMor_eq_comp C hSetC D F u v
+          (totalToUnstraightenStraightenMor C hSetC D F u v wTot)
+    _ = wTot := cfFactorVert_spec C D F u.fst v.fst wTot.fst v.snd u.snd wTot rfl
+
+theorem unstraightenStraighten_leftInv
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D)
+    (u v : cObj (Grothendieck2Cat1 C (straightenClovenFibration C hSetC D F).fst))
+    (m : cHom (Grothendieck2Cat1 C (straightenClovenFibration C hSetC D F).fst) u v) :
+    totalToUnstraightenStraightenMor C hSetC D F u v
+      (unstraightenStraightenToTotalMor C hSetC D F u v m) =
+    m :=
+  let wTot := unstraightenStraightenToTotalMor C hSetC D F u v m
+  let hPhi :
+      cfFactorVert C D F u.fst v.fst m.fst v.snd u.snd wTot rfl = m.snd :=
+    cfVert_unique C hSetC D F u.fst v.fst m.fst v.snd u.snd
+      (cfFactorVert C D F u.fst v.fst m.fst v.snd u.snd wTot rfl)
+      m.snd
+      (Eq.trans
+        (cfFactorVert_spec C D F u.fst v.fst m.fst v.snd u.snd wTot rfl)
+        (unstraightenStraightenToTotalMor_eq_comp C hSetC D F u v m))
+  congrArg
+    (fun z => ((m.fst, z) : cHom (Grothendieck2Cat1 C (straightenClovenFibration C hSetC D F).fst) u v))
+    hPhi
+
+theorem unstraightenStraightenToTotalFunctor_laws
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D) :
+    let P := straightenClovenFibration C hSetC D F
+    let G := Grothendieck2Cat1 C P.fst
+    let E := TotalDispCat1 C D
+    Prod
+      (forall (u : cObj G), unstraightenStraightenToTotalMor C hSetC D F u u (cId G u) = cId E u)
+      (forall (u v w : cObj G) (mb : cHom G v w) (ma : cHom G u v),
+        unstraightenStraightenToTotalMor C hSetC D F u w (cComp G u v w mb ma) =
+          cComp E u v w
+            (unstraightenStraightenToTotalMor C hSetC D F v w mb)
+            (unstraightenStraightenToTotalMor C hSetC D F u v ma)) :=
+  let P := straightenClovenFibration C hSetC D F
+  let G := Grothendieck2Cat1 C P.fst
+  let E := TotalDispCat1 C D
+  (fun u =>
+    calc
+      unstraightenStraightenToTotalMor C hSetC D F u u (cId G u)
+        = cComp E u (u.fst, cfLiftObj C D F u.fst u.fst (cId C u.fst) u.snd) u
+            (cartTot C D F u.fst u.fst (cId C u.fst) u.snd)
+            (vertToTotal C D u.fst u.snd _ (emergentUnitorComp C D F u.fst u.snd)) :=
+          unstraightenStraightenToTotalMor_eq_comp C hSetC D F u u (cId G u)
+      _ = cId E u := emergentUnitorComp_spec C D F u.fst u.snd,
+   fun u v w mb ma =>
+     let X := u.fst
+     let x := u.snd
+     let Y := v.fst
+     let y := v.snd
+     let Z := w.fst
+     let z := w.snd
+     let f := ma.fst
+     let phi := ma.snd
+     let g := mb.fst
+     let psi := mb.snd
+     let gf := cComp C X Y Z g f
+     let fy := cfLiftObj C D F X Y f y
+     let gz := cfLiftObj C D F Y Z g z
+     let fgz := cfLiftObj C D F X Y f gz
+     let gfz := cfLiftObj C D F X Z gf z
+     let mu := emergentCompositorComp C D F X Y Z g f z
+     let fPsi := reindexingMor C D F X Y f y gz psi
+     let compFib := vertCompRaw C D X x fgz gfz mu (vertCompRaw C D X x fy fgz fPsi phi)
+     calc
+       unstraightenStraightenToTotalMor C hSetC D F u w (cComp G u v w mb ma)
+         = cComp E u (X, gfz) w (cartTot C D F X Z gf z) (vertToTotal C D X x gfz compFib) :=
+           unstraightenStraightenToTotalMor_eq_comp C hSetC D F u w (cComp G u v w mb ma)
+       _ = cComp E u (X, gfz) w (cartTot C D F X Z gf z)
+             (cComp E u (X, fgz) (X, gfz)
+               (vertToTotal C D X fgz gfz mu)
+               (vertToTotal C D X x fgz (vertCompRaw C D X x fy fgz fPsi phi))) :=
+           congrArg (cComp E u (X, gfz) w (cartTot C D F X Z gf z))
+             (Eq.symm (vertToTotal_comp C D X x fgz gfz mu (vertCompRaw C D X x fy fgz fPsi phi)))
+       _ = cComp E u (X, fgz) w
+             (cComp E (X, fgz) (X, gfz) w (cartTot C D F X Z gf z) (vertToTotal C D X fgz gfz mu))
+             (vertToTotal C D X x fgz (vertCompRaw C D X x fy fgz fPsi phi)) :=
+           cAssoc E u (X, fgz) (X, gfz) w
+             (cartTot C D F X Z gf z) (vertToTotal C D X fgz gfz mu)
+             (vertToTotal C D X x fgz (vertCompRaw C D X x fy fgz fPsi phi))
+       _ = cComp E u (X, fgz) w
+             (cComp E (X, fgz) (Y, gz) w (cartTot C D F Y Z g z) (cartTot C D F X Y f gz))
+             (cComp E u (X, fy) (X, fgz) (vertToTotal C D X fy fgz fPsi) (vertToTotal C D X x fy phi)) :=
+           Eq.trans
+             (congrArg (fun k => cComp E u (X, fgz) w k
+               (vertToTotal C D X x fgz (vertCompRaw C D X x fy fgz fPsi phi)))
+               (emergentCompositorComp_spec C D F X Y Z g f z))
+             (congrArg (cComp E u (X, fgz) w (cComp E (X, fgz) (Y, gz) w (cartTot C D F Y Z g z) (cartTot C D F X Y f gz)))
+               (Eq.symm (vertToTotal_comp C D X x fy fgz fPsi phi)))
+       _ = cComp E u (Y, gz) w (cartTot C D F Y Z g z)
+             (cComp E u (X, fgz) (Y, gz) (cartTot C D F X Y f gz)
+               (cComp E u (X, fy) (X, fgz) (vertToTotal C D X fy fgz fPsi) (vertToTotal C D X x fy phi))) :=
+           Eq.symm (cAssoc E u (X, fgz) (Y, gz) w
+             (cartTot C D F Y Z g z) (cartTot C D F X Y f gz)
+             (cComp E u (X, fy) (X, fgz) (vertToTotal C D X fy fgz fPsi) (vertToTotal C D X x fy phi)))
+       _ = cComp E u (Y, gz) w (cartTot C D F Y Z g z)
+             (cComp E u (X, fy) (Y, gz)
+               (cComp E (X, fy) (X, fgz) (Y, gz) (cartTot C D F X Y f gz) (vertToTotal C D X fy fgz fPsi))
+               (vertToTotal C D X x fy phi)) :=
+           congrArg (cComp E u (Y, gz) w (cartTot C D F Y Z g z))
+             (cAssoc E u (X, fy) (X, fgz) (Y, gz)
+               (cartTot C D F X Y f gz) (vertToTotal C D X fy fgz fPsi) (vertToTotal C D X x fy phi))
+       _ = cComp E u (Y, gz) w (cartTot C D F Y Z g z)
+             (cComp E u (X, fy) (Y, gz)
+               (cComp E (X, fy) v (Y, gz) (vertToTotal C D Y y gz psi) (cartTot C D F X Y f y))
+               (vertToTotal C D X x fy phi)) :=
+           congrArg (fun k => cComp E u (Y, gz) w (cartTot C D F Y Z g z)
+             (cComp E u (X, fy) (Y, gz) k (vertToTotal C D X x fy phi)))
+             (reindexingMor_spec C D F X Y f y gz psi)
+       _ = cComp E u (Y, gz) w (cartTot C D F Y Z g z)
+             (cComp E u v (Y, gz)
+               (vertToTotal C D Y y gz psi)
+               (cComp E u (X, fy) v (cartTot C D F X Y f y) (vertToTotal C D X x fy phi))) :=
+           congrArg (cComp E u (Y, gz) w (cartTot C D F Y Z g z))
+             (Eq.symm (cAssoc E u (X, fy) v (Y, gz)
+               (vertToTotal C D Y y gz psi) (cartTot C D F X Y f y) (vertToTotal C D X x fy phi)))
+       _ = cComp E u v w
+             (cComp E v (Y, gz) w (cartTot C D F Y Z g z) (vertToTotal C D Y y gz psi))
+             (cComp E u (X, fy) v (cartTot C D F X Y f y) (vertToTotal C D X x fy phi)) :=
+           cAssoc E u v (Y, gz) w
+             (cartTot C D F Y Z g z) (vertToTotal C D Y y gz psi)
+             (cComp E u (X, fy) v (cartTot C D F X Y f y) (vertToTotal C D X x fy phi))
+       _ = cComp E u v w
+             (unstraightenStraightenToTotalMor C hSetC D F v w mb)
+             (unstraightenStraightenToTotalMor C hSetC D F u v ma) :=
+           Eq.trans
+             (congrArg (fun k => cComp E u v w k (cComp E u (X, fy) v (cartTot C D F X Y f y) (vertToTotal C D X x fy phi)))
+               (Eq.symm (unstraightenStraightenToTotalMor_eq_comp C hSetC D F v w mb)))
+             (congrArg (cComp E u v w (unstraightenStraightenToTotalMor C hSetC D F v w mb))
+               (Eq.symm (unstraightenStraightenToTotalMor_eq_comp C hSetC D F u v ma))))
+
+def unstraightenStraightenToTotalFunctor
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D) :
+    Functor1
+      (Grothendieck2Cat1 C (straightenClovenFibration C hSetC D F).fst)
+      (TotalDispCat1 C D) :=
+  (fun u => u,
+    (unstraightenStraightenToTotalMor C hSetC D F,
+     unstraightenStraightenToTotalFunctor_laws C hSetC D F))
+
+theorem totalToUnstraightenStraightenFunctor_laws
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D) :
+    let P := straightenClovenFibration C hSetC D F
+    let G := Grothendieck2Cat1 C P.fst
+    let E := TotalDispCat1 C D
+    Prod
+      (forall (u : cObj E), totalToUnstraightenStraightenMor C hSetC D F u u (cId E u) = cId G u)
+      (forall (u v w : cObj E) (wb : cHom E v w) (wa : cHom E u v),
+        totalToUnstraightenStraightenMor C hSetC D F u w (cComp E u v w wb wa) =
+          cComp G u v w
+            (totalToUnstraightenStraightenMor C hSetC D F v w wb)
+            (totalToUnstraightenStraightenMor C hSetC D F u v wa)) :=
+  let P := straightenClovenFibration C hSetC D F
+  let G := Grothendieck2Cat1 C P.fst
+  let E := TotalDispCat1 C D
+  let toE := unstraightenStraightenToTotalFunctor C hSetC D F
+  (fun u =>
+    calc
+      totalToUnstraightenStraightenMor C hSetC D F u u (cId E u)
+        = totalToUnstraightenStraightenMor C hSetC D F u u (toE.snd.fst u u (cId G u)) :=
+          congrArg (totalToUnstraightenStraightenMor C hSetC D F u u) (Eq.symm (toE.snd.snd.fst u))
+      _ = cId G u := unstraightenStraighten_leftInv C hSetC D F u u (cId G u),
+   fun u v w wb wa =>
+     let mb := totalToUnstraightenStraightenMor C hSetC D F v w wb
+     let ma := totalToUnstraightenStraightenMor C hSetC D F u v wa
+     calc
+       totalToUnstraightenStraightenMor C hSetC D F u w (cComp E u v w wb wa)
+         = totalToUnstraightenStraightenMor C hSetC D F u w
+             (cComp E u v w (toE.snd.fst v w mb) (toE.snd.fst u v ma)) :=
+           congrArg (totalToUnstraightenStraightenMor C hSetC D F u w)
+             (Eq.trans
+               (congrArg (fun k => cComp E u v w k wa) (Eq.symm (unstraightenStraighten_rightInv C hSetC D F v w wb)))
+               (congrArg (cComp E u v w (toE.snd.fst v w mb)) (Eq.symm (unstraightenStraighten_rightInv C hSetC D F u v wa))))
+       _ = totalToUnstraightenStraightenMor C hSetC D F u w (toE.snd.fst u w (cComp G u v w mb ma)) :=
+           congrArg (totalToUnstraightenStraightenMor C hSetC D F u w)
+             (Eq.symm (toE.snd.snd.snd u v w mb ma))
+       _ = cComp G u v w mb ma :=
+           unstraightenStraighten_leftInv C hSetC D F u w (cComp G u v w mb ma))
+
+def totalToUnstraightenStraightenFunctor
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D) :
+    Functor1
+      (TotalDispCat1 C D)
+      (Grothendieck2Cat1 C (straightenClovenFibration C hSetC D F).fst) :=
+  (fun u => u,
+    (totalToUnstraightenStraightenMor C hSetC D F,
+     totalToUnstraightenStraightenFunctor_laws C hSetC D F))
+
+/-- **Theorem (`unstraighten_straighten_fibEquiv`, SGA 1 Exposé VI, `0` Axioms)**:
+    Round-trip 1 (`∫_C (straighten F) ≅_fib TotalDispCat1 C D`): strict isomorphism of total
+    categories commuting strictly with the base projection `π` and preserving chosen Cartesian lifts! -/
+@[stacks "02XJ", cisinski "7.7", vol0 "chapter-16"]
+def unstraighten_straighten_fibEquiv
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (D : DisplayedCat1 C) (F : ClovenDispFibration1 C D) :
+    let P := straightenClovenFibration C hSetC D F
+    let G := Grothendieck2Cat1 C P.fst
+    let E := TotalDispCat1 C D
+    Prod
+      (Cat1StrictIso G E)
+      (Prod
+        (compFunctor1 G E C (dispProjFunctor1 C D)
+          (unstraightenStraightenToTotalFunctor C hSetC D F) =
+          grothendieck2ProjFunctor1 C P.fst)
+        (forall (X Y : cObj C) (f : cHom C X Y) (y : dcObj C D Y),
+          unstraightenStraightenToTotalMor C hSetC D F (X, cfLiftObj C D F X Y f y) (Y, y)
+            (f, dcId C D X (cfLiftObj C D F X Y f y)) =
+          cartTot C D F X Y f y)) :=
+  let P := straightenClovenFibration C hSetC D F
+  let G := Grothendieck2Cat1 C P.fst
+  let E := TotalDispCat1 C D
+  let toE := unstraightenStraightenToTotalFunctor C hSetC D F
+  let fromE := totalToUnstraightenStraightenFunctor C hSetC D F
+  let hSetG : forall (u v : cObj G), IsSetGrpd (cHom G u v) :=
+    fun u v =>
+      IsTruncFromProp.sigma 1 (cHom C u.fst v.fst)
+        (fun f => dcHom C D u.fst u.fst (cId C u.fst) u.snd (cfLiftObj C D F u.fst v.fst f v.snd))
+        (hSetC u.fst v.fst)
+        (fun f => dcHSet C D u.fst u.fst (cId C u.fst) u.snd (cfLiftObj C D F u.fst v.fst f v.snd))
+  let hSetE : forall (u v : cObj E), IsSetGrpd (cHom E u v) :=
+    fun u v =>
+      IsTruncFromProp.sigma 1 (cHom C u.fst v.fst)
+        (fun f => dcHom C D u.fst v.fst f u.snd v.snd)
+        (hSetC u.fst v.fst)
+        (fun f => dcHSet C D u.fst v.fst f u.snd v.snd)
+  ((toE,
+    (fromE,
+      (functor1_same_obj_ext G G hSetG (fun u => u)
+        (compFunctor1 G E G fromE toE).snd (idFunctor1 G).snd
+        (bg4Funext3 (unstraightenStraighten_leftInv C hSetC D F)),
+       functor1_same_obj_ext E E hSetE (fun u => u)
+        (compFunctor1 E G E toE fromE).snd (idFunctor1 E).snd
+        (bg4Funext3 (unstraightenStraighten_rightInv C hSetC D F))))),
+   (functor1_same_obj_ext G C hSetC (fun u => u.fst)
+      (compFunctor1 G E C (dispProjFunctor1 C D) toE).snd
+      (grothendieck2ProjFunctor1 C P.fst).snd
+      rfl,
+    fun X Y f y =>
+      calc
+        unstraightenStraightenToTotalMor C hSetC D F (X, cfLiftObj C D F X Y f y) (Y, y)
+            (f, dcId C D X (cfLiftObj C D F X Y f y))
+          = cComp E (X, cfLiftObj C D F X Y f y) (X, cfLiftObj C D F X Y f y) (Y, y)
+              (cartTot C D F X Y f y)
+              (cId E (X, cfLiftObj C D F X Y f y)) :=
+            unstraightenStraightenToTotalMor_eq_comp C hSetC D F
+              (X, cfLiftObj C D F X Y f y) (Y, y)
+              (f, dcId C D X (cfLiftObj C D F X Y f y))
+        _ = cartTot C D F X Y f y :=
+            cIdRight E (X, cfLiftObj C D F X Y f y) (Y, y) (cartTot C D F X Y f y)))
+
+-- (c) Pseudofunctor Round-Trip `straighten_unstraighten_pseudoEquiv : straighten (∫_C P) ≅_pseudo P`
+
+theorem straighten_unstraighten_reindex_comm
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (P : ContravariantPseudoCat1Functor C)
+    (X Y : cObj C) (f : cHom C X Y)
+    (y1 y2 : cObj (cnlCat C P.fst.fst Y))
+    (u : cHom (cnlCat C P.fst.fst Y) y1 y2) :
+    let D := unstraightenNormalLaxDisp C P.fst
+    let UF := unstraightenPseudoFunctor C hSetC P
+    reindexingMor C D UF X Y f y1 y2 (fxToGroth2FiberMor C P Y y1 y2 u) =
+      fxToGroth2FiberMor C P X
+        ((cnlReindex C P.fst.fst X Y f).fst y1)
+        ((cnlReindex C P.fst.fst X Y f).fst y2)
+        ((cnlReindex C P.fst.fst X Y f).snd.fst y1 y2 u) :=
+  let PD := P.fst.fst
+  let PL := P.fst.snd
+  let D := unstraightenNormalLaxDisp C P.fst
+  let UF := unstraightenPseudoFunctor C hSetC P
+  let E := TotalDispCat1 C D
+  let FX := cnlCat C PD X
+  let FY := cnlCat C PD Y
+  let fS := cnlReindex C PD X Y f
+  let idXS := cnlReindex C PD X X (cId C X)
+  let idYS := cnlReindex C PD Y Y (cId C Y)
+  let fy1 := fS.fst y1
+  let fy2 := fS.fst y2
+  let ify2 := idXS.fst fy2
+  let iy2 := idYS.fst y2
+  let fiy2 := fS.fst iy2
+  let f_id := cComp C X X Y f (cId C X)
+  let id_f := cComp C X Y Y (cId C Y) f
+  let f_id_y2 := (cnlReindex C PD X Y f_id).fst y2
+  let id_f_y2 := (cnlReindex C PD X Y id_f).fst y2
+  let fu := fS.snd.fst y1 y2 u
+  let psi := fxToGroth2FiberMor C P Y y1 y2 u
+  let theta := fxToGroth2FiberMor C P X fy1 fy2 fu
+  let lhsMor := reindexingMor C D UF X Y f y1 y2 psi
+  cfVert_unique C hSetC D UF X Y f y2 fy1 lhsMor theta
+    (let stepR1 := (cnlUnit C PD X).fst fy2
+     let stepR2 := (cnlComp C PD X X Y f (cId C X)).fst y2
+     let stepR3 := (cnlCongrNat C PD X Y f_id f (cIdRight C X Y f)).fst y2
+     let stepL1 := fS.snd.fst y2 iy2 ((cnlUnit C PD Y).fst y2)
+     let stepL2 := (cnlComp C PD X Y Y (cId C Y) f).fst y2
+     let stepL3 := (cnlCongrNat C PD X Y id_f f (cIdLeft C X Y f)).fst y2
+     let hThetaToFu :
+         bg4Tr (cHom C X Y) (fun k => cHom FX fy1 ((cnlReindex C PD X Y k).fst y2))
+           f_id f (cIdRight C X Y f)
+           (cComp FX fy1 ify2 f_id_y2 stepR2
+             (cComp FX fy1 ify2 ify2 (idXS.snd.fst fy2 fy2 (cId FX fy2)) theta)) =
+         fu :=
+       calc
+         bg4Tr (cHom C X Y) (fun k => cHom FX fy1 ((cnlReindex C PD X Y k).fst y2))
+             f_id f (cIdRight C X Y f)
+             (cComp FX fy1 ify2 f_id_y2 stepR2
+               (cComp FX fy1 ify2 ify2 (idXS.snd.fst fy2 fy2 (cId FX fy2)) theta))
+           = cComp FX fy1 f_id_y2 fy2 stepR3
+               (cComp FX fy1 ify2 f_id_y2 stepR2
+                 (cComp FX fy1 ify2 ify2 (idXS.snd.fst fy2 fy2 (cId FX fy2)) theta)) :=
+             bg4GrothTr_eq C PD X Y f_id f (cIdRight C X Y f) fy1 y2 _
+         _ = cComp FX fy1 f_id_y2 fy2 stepR3
+               (cComp FX fy1 ify2 f_id_y2 stepR2
+                 (cComp FX fy1 ify2 ify2 (cId FX ify2) theta)) :=
+             congrArg (fun k => cComp FX fy1 f_id_y2 fy2 stepR3 (cComp FX fy1 ify2 f_id_y2 stepR2 (cComp FX fy1 ify2 ify2 k theta)))
+               (idXS.snd.snd.fst fy2)
+         _ = cComp FX fy1 f_id_y2 fy2 stepR3 (cComp FX fy1 ify2 f_id_y2 stepR2 theta) :=
+             congrArg (fun k => cComp FX fy1 f_id_y2 fy2 stepR3 (cComp FX fy1 ify2 f_id_y2 stepR2 k))
+               (cIdLeft FX fy1 ify2 theta)
+         _ = cComp FX fy1 ify2 fy2 (cComp FX ify2 f_id_y2 fy2 stepR3 stepR2) (cComp FX fy1 fy2 ify2 stepR1 fu) :=
+             cAssoc FX fy1 ify2 f_id_y2 fy2 stepR3 stepR2 theta
+         _ = cComp FX fy1 fy2 fy2 (cComp FX fy2 ify2 fy2 (cComp FX ify2 f_id_y2 fy2 stepR3 stepR2) stepR1) fu :=
+             cAssoc FX fy1 fy2 ify2 fy2 (cComp FX ify2 f_id_y2 fy2 stepR3 stepR2) stepR1 fu
+         _ = cComp FX fy1 fy2 fy2 (cComp FX fy2 f_id_y2 fy2 stepR3 (cComp FX fy2 ify2 f_id_y2 stepR2 stepR1)) fu :=
+             congrArg (fun k => cComp FX fy1 fy2 fy2 k fu) (Eq.symm (cAssoc FX fy2 ify2 f_id_y2 fy2 stepR3 stepR2 stepR1))
+         _ = cComp FX fy1 fy2 fy2 (cId FX fy2) fu :=
+             congrArg (fun k => cComp FX fy1 fy2 fy2 k fu) (PL.snd.snd X Y f y2)
+         _ = fu := cIdLeft FX fy1 fy2 fu
+     let hPsiToFu :
+         bg4Tr (cHom C X Y) (fun k => cHom FX fy1 ((cnlReindex C PD X Y k).fst y2))
+           id_f f (cIdLeft C X Y f)
+           (cComp FX fy1 fiy2 id_f_y2 stepL2
+             (cComp FX fy1 fy1 fiy2 (fS.snd.fst y1 iy2 psi) (cId FX fy1))) =
+         fu :=
+       calc
+         bg4Tr (cHom C X Y) (fun k => cHom FX fy1 ((cnlReindex C PD X Y k).fst y2))
+             id_f f (cIdLeft C X Y f)
+             (cComp FX fy1 fiy2 id_f_y2 stepL2
+               (cComp FX fy1 fy1 fiy2 (fS.snd.fst y1 iy2 psi) (cId FX fy1)))
+           = cComp FX fy1 id_f_y2 fy2 stepL3
+               (cComp FX fy1 fiy2 id_f_y2 stepL2
+                 (cComp FX fy1 fy1 fiy2 (fS.snd.fst y1 iy2 psi) (cId FX fy1))) :=
+             bg4GrothTr_eq C PD X Y id_f f (cIdLeft C X Y f) fy1 y2 _
+         _ = cComp FX fy1 id_f_y2 fy2 stepL3
+               (cComp FX fy1 fiy2 id_f_y2 stepL2 (fS.snd.fst y1 iy2 psi)) :=
+             congrArg (fun k => cComp FX fy1 id_f_y2 fy2 stepL3 (cComp FX fy1 fiy2 id_f_y2 stepL2 k))
+               (cIdRight FX fy1 fiy2 (fS.snd.fst y1 iy2 psi))
+         _ = cComp FX fy1 id_f_y2 fy2 stepL3
+               (cComp FX fy1 fiy2 id_f_y2 stepL2 (cComp FX fy1 fy2 fiy2 stepL1 fu)) :=
+             congrArg (fun k => cComp FX fy1 id_f_y2 fy2 stepL3 (cComp FX fy1 fiy2 id_f_y2 stepL2 k))
+               (fS.snd.snd.snd y1 y2 iy2 ((cnlUnit C PD Y).fst y2) u)
+         _ = cComp FX fy1 fiy2 fy2 (cComp FX fiy2 id_f_y2 fy2 stepL3 stepL2) (cComp FX fy1 fy2 fiy2 stepL1 fu) :=
+             cAssoc FX fy1 fiy2 id_f_y2 fy2 stepL3 stepL2 (cComp FX fy1 fy2 fiy2 stepL1 fu)
+         _ = cComp FX fy1 fy2 fy2 (cComp FX fy2 fiy2 fy2 (cComp FX fiy2 id_f_y2 fy2 stepL3 stepL2) stepL1) fu :=
+             cAssoc FX fy1 fy2 fiy2 fy2 (cComp FX fiy2 id_f_y2 fy2 stepL3 stepL2) stepL1 fu
+         _ = cComp FX fy1 fy2 fy2 (cComp FX fy2 id_f_y2 fy2 stepL3 (cComp FX fy2 fiy2 id_f_y2 stepL2 stepL1)) fu :=
+             congrArg (fun k => cComp FX fy1 fy2 fy2 k fu) (Eq.symm (cAssoc FX fy2 fiy2 id_f_y2 fy2 stepL3 stepL2 stepL1))
+         _ = cComp FX fy1 fy2 fy2 (cId FX fy2) fu :=
+             congrArg (fun k => cComp FX fy1 fy2 fy2 k fu) (PL.snd.fst X Y f y2)
+         _ = fu := cIdLeft FX fy1 fy2 fu
+     calc
+       cComp E (X, fy1) (X, fy2) (Y, y2) (cartTot C D UF X Y f y2) (vertToTotal C D X fy1 fy2 lhsMor)
+         = cComp E (X, fy1) (Y, y1) (Y, y2) (vertToTotal C D Y y1 y2 psi) (cartTot C D UF X Y f y1) :=
+           reindexingMor_spec C D UF X Y f y1 y2 psi
+       _ = ((f, fu) : cHom E (X, fy1) (Y, y2)) :=
+           bg4SigmaEqOfOver (cHom C X Y) (fun k => cHom FX fy1 ((cnlReindex C PD X Y k).fst y2))
+             id_f f _ fu (cIdLeft C X Y f) hPsiToFu
+       _ = cComp E (X, fy1) (X, fy2) (Y, y2) (cartTot C D UF X Y f y2) (vertToTotal C D X fy1 fy2 theta) :=
+           Eq.symm
+             (bg4SigmaEqOfOver (cHom C X Y) (fun k => cHom FX fy1 ((cnlReindex C PD X Y k).fst y2))
+               f_id f _ fu (cIdRight C X Y f) hThetaToFu))
+
+/-- **Theorem (`straighten_unstraighten_pseudoEquiv`, SGA 1 Exposé VI / Bénabou, `0` Axioms)**:
+    Round-trip 2 (`straighten (∫_C P) ≅_pseudo P`): fiberwise strict category isomorphism
+    `grothendieck2Fiber_iso_fiberCat` commuting strictly with reindexing functors `f^*`! -/
+@[stacks "02XJ", cisinski "7.7", vol0 "chapter-16"]
+def straighten_unstraighten_pseudoEquiv
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (P : ContravariantPseudoCat1Functor C) :
+    let D := unstraightenNormalLaxDisp C P.fst
+    let UF := unstraightenPseudoFunctor C hSetC P
+    let Q := straightenClovenFibration C hSetC D UF
+    Sigma (fibIso : forall (X : cObj C), Cat1StrictIso (cnlCat C Q.fst.fst X) (cnlCat C P.fst.fst X)),
+      forall (X Y : cObj C) (f : cHom C X Y),
+        compFunctor1
+          (cnlCat C P.fst.fst Y) (cnlCat C Q.fst.fst Y) (cnlCat C Q.fst.fst X)
+          (cnlReindex C Q.fst.fst X Y f) (fibIso Y).snd.fst =
+        compFunctor1
+          (cnlCat C P.fst.fst Y) (cnlCat C P.fst.fst X) (cnlCat C Q.fst.fst X)
+          (fibIso X).snd.fst (cnlReindex C P.fst.fst X Y f) :=
+  let D := unstraightenNormalLaxDisp C P.fst
+  let UF := unstraightenPseudoFunctor C hSetC P
+  let Q := straightenClovenFibration C hSetC D UF
+  let fibIso := grothendieck2Fiber_iso_fiberCat C hSetC P
+  (fibIso,
+   fun X Y f =>
+     functor1_same_obj_ext
+       (cnlCat C P.fst.fst Y)
+       (cnlCat C Q.fst.fst X)
+       (cnlHSet C Q.fst.fst X)
+       ((cnlReindex C P.fst.fst X Y f).fst)
+       (compFunctor1 (cnlCat C P.fst.fst Y) (cnlCat C Q.fst.fst Y) (cnlCat C Q.fst.fst X) (cnlReindex C Q.fst.fst X Y f) (fibIso Y).snd.fst).snd
+       (compFunctor1 (cnlCat C P.fst.fst Y) (cnlCat C P.fst.fst X) (cnlCat C Q.fst.fst X) (fibIso X).snd.fst (cnlReindex C P.fst.fst X Y f)).snd
+       (bg4Funext3 (straighten_unstraighten_reindex_comm C hSetC P X Y f)))
+
+end CategoryTheory

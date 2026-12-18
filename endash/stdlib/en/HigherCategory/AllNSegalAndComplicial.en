@@ -1,0 +1,2937 @@
+/-
+  Phase GF-4 (`ENDASH-FOUNDATIONAL-GRAY-COMPLICIAL-AND-WEAK-CORE-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.3.0`):
+  Module: `HigherCategory.AllNSegalAndComplicial`
+
+  Formalizes Foundational Pillar F4:
+    1. All-`n` Full Simplicial Nerves (`DeltaCat1ᵒᵖ -> Grpd 0`, `0` Axioms):
+       - `fullPathSpace (G : Type) : FullSimplicialSpace` for arbitrary untruncated HoTT 1-groupoids
+         `G : Type` (including `Circle`!) via `Vec1 (BasedPath G base) n`, acting on all monotone
+         maps `SimplexMapCode p n` (cofaces + codegeneracies) with `actId` and `actComp` proved
+         for **all `p, q, n : Nat`**;
+       - `fullCat1Nerve (C : Cat1) hSetObj hSetHom : FullSimplicialSpace` via `Vec1 (cObj C) n`,
+         acting on all monotone maps `SimplexMapCode p n` with `actId` and `actComp` proved for
+         **all `p, q, n : Nat`**;
+    2. All-`n` Segal Spines & Rezk Completeness (`∀ n : Nat`, `0` Axioms):
+       - Recursive `n`-edge homotopy pullback `SegalSpineN F n : Type`, `segalSpineMapN F n : X_n -> SegalSpineN F n`,
+         `IsAllNSegalSpace F := forall (n : Nat), IsEquivMap (segalSpineMapN F n)`, and
+         `IsCompleteAllNSegalSpace F`;
+       - Proves `fullPathSpace_isAllNSegalSpace G` and `fullPathSpace_isCompleteAllNSegalSpace G`
+         for all `G : Type`, instantiated explicitly at `Circle` (`circle_isCompleteAllNSegalSpace`);
+       - Proves `fullCat1Nerve_isAllNSegalSpace C hSetObj hSetHom` across **all `n : Nat`**,
+         `fullWalkingArrowNerve_isCompleteAllNSegalSpace`, and `NC-36b` (ii)
+         `fullIndiscreteBoolNerve_isAllNSegalSpace` + `fullIndiscreteBoolNerve_not_completeAllNSegal`;
+    3. `Nat`-Indexed `iteratedPathOut` Tower & Thin 2-Complicial `(∞, 2)` Stratification (`NC-36b` iii):
+       - `iteratedPathOutTotal n C`, `iteratedPathOutBaseVtx`, `iteratedPathOutConstSimplex`,
+         `iteratedPathOutBaseVtx_const` (`∀ n : Nat`), and `iteratedPathOutDegPair C x0 n`;
+       - `FullBool2CellSpace : FullSimplicialSpace` refuting `IsAllNSegalSpace -> Empty` at `n = 2`;
+       - `Thin2ComplicialSpace`, `strict2CatDuskinSpace2`, `strict2CatToThin2Complicial` proving
+         every `Strict2CatWithSetHom1` 2-nerve (incl. `Bool2CellStrict2Cat` with non-invertible 2-cell
+         `false`!) positively inhabits `Thin2ComplicialSpace`, while coarse "mark all 2-simplices thin"
+         on `Bool2CellStrict2Cat` refutes thin inner-horn uniqueness (`-> Empty`).
+-/
+
+import HoTT.Circle
+import HigherCategory.SegalSpaces
+import HigherCategory.GrayCommaAndSlices
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 0. Equivalence Combinators & Non-Dependent `Empty` Helper (`0` Axioms)
+-- ============================================================================
+
+def gf4Absurd {R : Type} (e : Empty) : R :=
+  Empty.rec (fun _ => R) e
+
+def sumCaseType {A B : Type} (onL : A -> Type) (onR : B -> Type) (s : Sum A B) : Type := by
+  cases s with
+  | inl a => exact onL a
+  | inr b => exact onR b
+
+theorem gf4_funext {A B : Type} (f g : A -> B) (h : forall (x : A), f x = g x) :
+    f = g := by
+  funext x
+  exact h x
+
+def id_isEquivMap (A : Type) : IsEquivMap (fun (a : A) => a) :=
+  (fun (a : A) => a, (fun (_ : A) => rfl, fun (_ : A) => rfl))
+
+def inv_isEquivMap {A B : Type} (f : A -> B) (hf : IsEquivMap f) :
+    IsEquivMap hf.fst :=
+  (f, (hf.snd.snd, hf.snd.fst))
+
+def comp_isEquivMap {A B C : Type}
+    (g : B -> C) (f : A -> B)
+    (hg : IsEquivMap g) (hf : IsEquivMap f) :
+    IsEquivMap (fun (a : A) => g (f a)) :=
+  (fun (c : C) => hf.fst (hg.fst c),
+    (fun (a : A) =>
+      calc
+        hf.fst (hg.fst (g (f a)))
+          = hf.fst (f a) := congrArg hf.fst (hg.snd.fst (f a))
+        _ = a := hf.snd.fst a,
+     fun (c : C) =>
+      calc
+        g (f (hf.fst (hg.fst c)))
+          = g (hg.fst c) := congrArg g (hf.snd.snd (hg.fst c))
+        _ = c := hg.snd.snd c))
+
+def homotopy_isEquivMap {A B : Type}
+    (f1 f2 : A -> B)
+    (hEq : forall (a : A), f1 a = f2 a)
+    (hf1 : IsEquivMap f1) :
+    IsEquivMap f2 :=
+  (hf1.fst,
+    (fun (a : A) =>
+      calc
+        hf1.fst (f2 a)
+          = hf1.fst (f1 a) := congrArg hf1.fst (Eq.symm (hEq a))
+        _ = a := hf1.snd.fst a,
+     fun (b : B) =>
+      calc
+        f2 (hf1.fst b)
+          = f1 (hf1.fst b) := Eq.symm (hEq (hf1.fst b))
+        _ = b := hf1.snd.snd b))
+
+def twoOfThree_right_isEquivMap {G A B : Type}
+    (alpha : G -> A) (beta : G -> B) (f : A -> B)
+    (hAlpha : IsEquivMap alpha)
+    (hBeta : IsEquivMap beta)
+    (hComm : forall (x : G), f (alpha x) = beta x) :
+    IsEquivMap f :=
+  homotopy_isEquivMap
+    (fun (a : A) => beta (hAlpha.fst a))
+    f
+    (fun (a : A) =>
+      calc
+        beta (hAlpha.fst a)
+          = f (alpha (hAlpha.fst a)) := Eq.symm (hComm (hAlpha.fst a))
+        _ = f a := congrArg f (hAlpha.snd.snd a))
+    (comp_isEquivMap beta hAlpha.fst hBeta (inv_isEquivMap alpha hAlpha))
+
+def twoOfThree_first_isEquivMap {G B C : Type}
+    (beta : G -> B) (p : B -> C) (gamma : G -> C)
+    (hP : IsEquivMap p)
+    (hGamma : IsEquivMap gamma)
+    (hComm : forall (x : G), p (beta x) = gamma x) :
+    IsEquivMap beta :=
+  homotopy_isEquivMap
+    (fun (x : G) => hP.fst (gamma x))
+    beta
+    (fun (x : G) =>
+      calc
+        hP.fst (gamma x)
+          = hP.fst (p (beta x)) := congrArg hP.fst (Eq.symm (hComm x))
+        _ = beta x := hP.snd.fst (beta x))
+    (comp_isEquivMap hP.fst gamma (inv_isEquivMap p hP) hGamma)
+
+-- ============================================================================
+-- 1. Finite Vertex Tuple `Vec1 A n` Indexed by `SimplexMapCode 0 n` (`0` Axioms, `0` `funext`)
+-- ============================================================================
+
+def Vec1 (A : Type) (n : Nat) : Type :=
+  Nat.rec
+    (fun _ => Type)
+    A
+    (fun (_ : Nat) (prev : Type) => Prod prev A)
+    n
+
+def vec1Top (A : Type) (n : Nat) : Vec1 A n -> A :=
+  Nat.rec
+    (fun (k : Nat) => Vec1 A k -> A)
+    (fun (a : A) => a)
+    (fun (k : Nat) _ (p : Prod (Vec1 A k) A) => p.snd)
+    n
+
+def vec1Get (A : Type) (n : Nat) : Vec1 A n -> SimplexMapCode 0 n -> A :=
+  Nat.rec
+    (fun (k : Nat) => Vec1 A k -> SimplexMapCode 0 k -> A)
+    (fun (a : A) (_ : SimplexMapCode 0 0) => a)
+    (fun (k : Nat) (ih : Vec1 A k -> SimplexMapCode 0 k -> A)
+         (p : Prod (Vec1 A k) A) (idx : Sum (SimplexMapCode 0 k) Unit) =>
+      sumCase (ih p.fst) (fun (_ : Unit) => p.snd) idx)
+    n
+
+def vec1Tab (A : Type) (n : Nat) : (SimplexMapCode 0 n -> A) -> Vec1 A n :=
+  Nat.rec
+    (fun (k : Nat) => (SimplexMapCode 0 k -> A) -> Vec1 A k)
+    (fun (f : SimplexMapCode 0 0 -> A) => f (inr tt))
+    (fun (k : Nat) (ih : (SimplexMapCode 0 k -> A) -> Vec1 A k)
+         (f : SimplexMapCode 0 (Nat.succ k) -> A) =>
+      (ih (fun (i : SimplexMapCode 0 k) => f (inl i)), f (inr tt)))
+    n
+
+theorem vec1Get_tab_zero (A : Type) (f : SimplexMapCode 0 0 -> A) (i : SimplexMapCode 0 0) :
+    vec1Get A 0 (vec1Tab A 0 f) i = f i := by
+  cases i with
+  | inl e => exact gf4Absurd e
+  | inr _ => rfl
+
+theorem vec1Get_tab_succ (A : Type) (k : Nat)
+    (ih : forall (f : SimplexMapCode 0 k -> A) (i : SimplexMapCode 0 k),
+      vec1Get A k (vec1Tab A k f) i = f i)
+    (f : SimplexMapCode 0 (Nat.succ k) -> A)
+    (i : SimplexMapCode 0 (Nat.succ k)) :
+    vec1Get A (Nat.succ k) (vec1Tab A (Nat.succ k) f) i = f i := by
+  cases i with
+  | inl i0 => exact ih (fun j => f (inl j)) i0
+  | inr _ => rfl
+
+theorem vec1Get_tab (A : Type) (n : Nat) :
+    forall (f : SimplexMapCode 0 n -> A) (i : SimplexMapCode 0 n),
+      vec1Get A n (vec1Tab A n f) i = f i :=
+  Nat.rec
+    (fun (k : Nat) =>
+      forall (f : SimplexMapCode 0 k -> A) (i : SimplexMapCode 0 k),
+        vec1Get A k (vec1Tab A k f) i = f i)
+    (vec1Get_tab_zero A)
+    (vec1Get_tab_succ A)
+    n
+
+theorem vec1_ext (A : Type) (n : Nat) :
+    forall (u v : Vec1 A n),
+      (forall (i : SimplexMapCode 0 n), vec1Get A n u i = vec1Get A n v i) ->
+      u = v :=
+  Nat.rec
+    (fun (k : Nat) =>
+      forall (u v : Vec1 A k),
+        (forall (i : SimplexMapCode 0 k), vec1Get A k u i = vec1Get A k v i) ->
+        u = v)
+    (fun (u v : A) (h : forall (i : SimplexMapCode 0 0), u = v) => h (inr tt))
+    (fun (k : Nat)
+         (ih : forall (u v : Vec1 A k),
+           (forall (i : SimplexMapCode 0 k), vec1Get A k u i = vec1Get A k v i) ->
+           u = v)
+         (u v : Prod (Vec1 A k) A)
+         (h : forall (i : SimplexMapCode 0 (Nat.succ k)),
+           vec1Get A (Nat.succ k) u i = vec1Get A (Nat.succ k) v i) =>
+      prod_eq
+        (Vec1 A k)
+        A
+        u
+        v
+        (ih u.fst v.fst (fun (i : SimplexMapCode 0 k) => h (inl i)))
+        (h (inr tt)))
+    n
+
+def vec1Const (A : Type) (n : Nat) (a : A) : Vec1 A n :=
+  Nat.rec
+    (fun (k : Nat) => Vec1 A k)
+    a
+    (fun (_ : Nat) (prev : _) => (prev, a))
+    n
+
+theorem vec1Get_const_succ (A : Type) (a : A) (k : Nat)
+    (ih : forall (i : SimplexMapCode 0 k), vec1Get A k (vec1Const A k a) i = a)
+    (i : SimplexMapCode 0 (Nat.succ k)) :
+    vec1Get A (Nat.succ k) (vec1Const A (Nat.succ k) a) i = a := by
+  cases i with
+  | inl i0 => exact ih i0
+  | inr _ => rfl
+
+theorem vec1Get_const (A : Type) (n : Nat) (a : A) :
+    forall (i : SimplexMapCode 0 n), vec1Get A n (vec1Const A n a) i = a :=
+  Nat.rec
+    (fun (k : Nat) => forall (i : SimplexMapCode 0 k), vec1Get A k (vec1Const A k a) i = a)
+    (fun (_ : SimplexMapCode 0 0) => rfl)
+    (vec1Get_const_succ A a)
+    n
+
+def vec1Reindex (A : Type) (p n : Nat) (phi : SimplexMapCode p n) (v : Vec1 A n) : Vec1 A p :=
+  vec1Tab A p (fun (i : SimplexMapCode 0 p) => vec1Get A n v (mapComp 0 p n phi i))
+
+theorem vec1Reindex_id (A : Type) (n : Nat) (v : Vec1 A n) :
+    vec1Reindex A n n (mapId n) v = v :=
+  vec1_ext A n (vec1Reindex A n n (mapId n) v) v (fun (i : SimplexMapCode 0 n) =>
+    calc
+      vec1Get A n (vec1Reindex A n n (mapId n) v) i
+        = vec1Get A n v (mapComp 0 n n (mapId n) i) :=
+          vec1Get_tab A n (fun j => vec1Get A n v (mapComp 0 n n (mapId n) j)) i
+      _ = vec1Get A n v i :=
+          congrArg (vec1Get A n v) (mapIdLeftAug 1 (Nat.succ n) i))
+
+theorem vec1Reindex_comp (A : Type) (p q n : Nat)
+    (g : SimplexMapCode q n) (f : SimplexMapCode p q) (v : Vec1 A n) :
+    vec1Reindex A p n (mapComp p q n g f) v =
+      vec1Reindex A p q f (vec1Reindex A q n g v) :=
+  vec1_ext A p
+    (vec1Reindex A p n (mapComp p q n g f) v)
+    (vec1Reindex A p q f (vec1Reindex A q n g v))
+    (fun (i : SimplexMapCode 0 p) =>
+      calc
+        vec1Get A p (vec1Reindex A p n (mapComp p q n g f) v) i
+          = vec1Get A n v (mapComp 0 p n (mapComp p q n g f) i) :=
+            vec1Get_tab A p (fun j => vec1Get A n v (mapComp 0 p n (mapComp p q n g f) j)) i
+        _ = vec1Get A n v (mapComp 0 q n g (mapComp 0 p q f i)) :=
+            congrArg (vec1Get A n v)
+              (Eq.symm (mapAssocAug 1 (Nat.succ p) (Nat.succ q) (Nat.succ n) g f i))
+        _ = vec1Get A q (vec1Reindex A q n g v) (mapComp 0 p q f i) :=
+            Eq.symm
+              (vec1Get_tab A q
+                (fun j => vec1Get A n v (mapComp 0 q n g j))
+                (mapComp 0 p q f i))
+        _ = vec1Get A p (vec1Reindex A p q f (vec1Reindex A q n g v)) i :=
+            Eq.symm
+              (vec1Get_tab A p
+                (fun j => vec1Get A q (vec1Reindex A q n g v) (mapComp 0 p q f j))
+                i))
+
+-- ============================================================================
+-- 2. Recursive All-`n` Segal Spines `SegalSpineN` & `IsAllNSegalSpace` (`∀ n : Nat`, `0` Axioms)
+-- ============================================================================
+
+def fsSrc1 (F : FullSimplicialSpace) : F.fst 1 -> F.fst 0 :=
+  F.snd.fst 0 1 (deltaCoface 0 0)
+
+def fsTgt1 (F : FullSimplicialSpace) : F.fst 1 -> F.fst 0 :=
+  F.snd.fst 0 1 (deltaCoface 0 1)
+
+def fsDeg0 (F : FullSimplicialSpace) : F.fst 0 -> F.fst 1 :=
+  F.snd.fst 1 0 (deltaCodeg 0 0)
+
+def topVtxCode (m : Nat) : SimplexMapCode 0 m :=
+  (inr tt : Sum (SimplexMapAug 1 m) Unit)
+
+theorem vec1Get_topVtx (A : Type) (m : Nat) (v : Vec1 A m) :
+    vec1Get A m v (topVtxCode m) = vec1Top A m v :=
+  Nat.rec
+    (fun (k : Nat) =>
+      forall (u : Vec1 A k), vec1Get A k u (topVtxCode k) = vec1Top A k u)
+    (fun (_ : A) => rfl)
+    (fun (k : Nat) _ (_ : Prod (Vec1 A k) A) => rfl)
+    m
+    v
+
+def initFaceCode (m : Nat) : SimplexMapCode m (Nat.succ m) :=
+  (inl (mapId m) :
+    Sum (SimplexMapCode m m) (SimplexMapAug m (Nat.succ (Nat.succ m))))
+
+def lastEdgeCode (m : Nat) : SimplexMapCode 1 (Nat.succ m) :=
+  (inr (inl (topVtxCode m)) : SimplexMapAug 2 (Nat.succ (Nat.succ m)))
+
+theorem initFace_topVtx_eq_lastEdge_src (m : Nat) :
+    mapComp 0 m (Nat.succ m) (initFaceCode m) (topVtxCode m) =
+      mapComp 0 1 (Nat.succ m) (lastEdgeCode m) (deltaCoface 0 0) :=
+  congrArg
+    (fun (z : SimplexMapCode 0 m) => (inl z : SimplexMapCode 0 (Nat.succ m)))
+    (mapIdLeftAug 1 (Nat.succ m) (topVtxCode m))
+
+def SegalSpinePosPair (F : FullSimplicialSpace) (k : Nat) :
+    Sigma (Sp : Type), (Sp -> F.fst 0) :=
+  Nat.rec
+    (fun _ => Sigma (Sp : Type), (Sp -> F.fst 0))
+    (F.fst 1, fsTgt1 F)
+    (fun (_ : Nat) (prev : Sigma (Sp : Type), (Sp -> F.fst 0)) =>
+      (Sigma (sp : prev.fst), Sigma (eLast : F.fst 1), prev.snd sp = fsSrc1 F eLast,
+       fun (p : Sigma (sp : prev.fst), Sigma (eLast : F.fst 1), prev.snd sp = fsSrc1 F eLast) =>
+        fsTgt1 F p.snd.fst))
+    k
+
+def SegalSpineN (F : FullSimplicialSpace) (n : Nat) : Type :=
+  Nat.rec
+    (fun _ => Type)
+    (F.fst 0)
+    (fun (k : Nat) _ => (SegalSpinePosPair F k).fst)
+    n
+
+def spineTopVtx (F : FullSimplicialSpace) (n : Nat) : SegalSpineN F n -> F.fst 0 :=
+  Nat.rec
+    (fun (m : Nat) => SegalSpineN F m -> F.fst 0)
+    (fun (x : F.fst 0) => x)
+    (fun (k : Nat) _ => (SegalSpinePosPair F k).snd)
+    n
+
+def segalSpineMapPosPair (F : FullSimplicialSpace) (k : Nat) :
+    Sigma (fn : F.fst (Nat.succ k) -> (SegalSpinePosPair F k).fst),
+      forall (s : F.fst (Nat.succ k)),
+        (SegalSpinePosPair F k).snd (fn s) =
+          F.snd.fst 0 (Nat.succ k) (topVtxCode (Nat.succ k)) s :=
+  Nat.rec
+    (fun (j : Nat) =>
+      Sigma (fn : F.fst (Nat.succ j) -> (SegalSpinePosPair F j).fst),
+        forall (s : F.fst (Nat.succ j)),
+          (SegalSpinePosPair F j).snd (fn s) =
+            F.snd.fst 0 (Nat.succ j) (topVtxCode (Nat.succ j)) s)
+    (fun (e : F.fst 1) => e, fun (_ : F.fst 1) => rfl)
+    (fun (j : Nat)
+         (ih :
+           Sigma (fn : F.fst (Nat.succ j) -> (SegalSpinePosPair F j).fst),
+             forall (s : F.fst (Nat.succ j)),
+               (SegalSpinePosPair F j).snd (fn s) =
+                 F.snd.fst 0 (Nat.succ j) (topVtxCode (Nat.succ j)) s) =>
+      let m := Nat.succ j
+      let act := F.snd.fst
+      let actComp := F.snd.snd.snd
+      let fnNext : F.fst (Nat.succ m) -> (SegalSpinePosPair F (Nat.succ j)).fst :=
+        fun (s : F.fst (Nat.succ m)) =>
+          let sInit := act m (Nat.succ m) (initFaceCode m) s
+          let eLast := act 1 (Nat.succ m) (lastEdgeCode m) s
+          let hMid :
+              (SegalSpinePosPair F j).snd (ih.fst sInit) = fsSrc1 F eLast :=
+            calc
+              (SegalSpinePosPair F j).snd (ih.fst sInit)
+                = act 0 m (topVtxCode m) sInit := ih.snd sInit
+              _ = act 0 (Nat.succ m)
+                    (mapComp 0 m (Nat.succ m) (initFaceCode m) (topVtxCode m)) s :=
+                  Eq.symm (actComp 0 m (Nat.succ m) (initFaceCode m) (topVtxCode m) s)
+              _ = act 0 (Nat.succ m)
+                    (mapComp 0 1 (Nat.succ m) (lastEdgeCode m) (deltaCoface 0 0)) s :=
+                  congrArg (fun phi => act 0 (Nat.succ m) phi s)
+                    (initFace_topVtx_eq_lastEdge_src m)
+              _ = fsSrc1 F eLast :=
+                  actComp 0 1 (Nat.succ m) (lastEdgeCode m) (deltaCoface 0 0) s
+          (ih.fst sInit, (eLast, hMid))
+      let topNext :
+          forall (s : F.fst (Nat.succ m)),
+            fsTgt1 F (act 1 (Nat.succ m) (lastEdgeCode m) s) =
+              act 0 (Nat.succ m) (topVtxCode (Nat.succ m)) s :=
+        fun (s : F.fst (Nat.succ m)) =>
+          Eq.symm (actComp 0 1 (Nat.succ m) (lastEdgeCode m) (deltaCoface 0 1) s)
+      (fnNext, topNext))
+    k
+
+def segalSpineMapN (F : FullSimplicialSpace) (n : Nat) : F.fst n -> SegalSpineN F n :=
+  Nat.rec
+    (fun (m : Nat) => F.fst m -> SegalSpineN F m)
+    (fun (x : F.fst 0) => x)
+    (fun (k : Nat) _ => (segalSpineMapPosPair F k).fst)
+    n
+
+def IsAllNSegalSpace (F : FullSimplicialSpace) : Type :=
+  forall (n : Nat), IsEquivMap (segalSpineMapN F n)
+
+def IsCompleteAllNSegalSpace (F : FullSimplicialSpace) : Type :=
+  Prod (IsAllNSegalSpace F) (IsEquivMap (idToIsoTot (fullToSimplicialSpace2 F)))
+
+-- ============================================================================
+-- 3. All-`n` Fundamental `∞`-Groupoid `fullPathSpace G` (Incl. Untruncated `Circle`!) (`0` Axioms)
+-- ============================================================================
+
+def BasedPath (G : Type) (base : G) : Type :=
+  Sigma (y : G), base = y
+
+theorem basedPath_contr (G : Type) (base : G) (u : BasedPath G base) :
+    ((base, rfl) : BasedPath G base) = u :=
+  Eq.rec
+    G
+    base
+    (fun (y : G) (py : base = y) => ((base, rfl) : BasedPath G base) = (y, py))
+    rfl
+    u.fst
+    u.snd
+
+theorem vec1BasedPath_contr (G : Type) (base : G) (n : Nat) :
+    forall (v : Vec1 (BasedPath G base) n),
+      vec1Const (BasedPath G base) n (base, rfl) = v :=
+  Nat.rec
+    (fun (k : Nat) =>
+      forall (v : Vec1 (BasedPath G base) k),
+        vec1Const (BasedPath G base) k (base, rfl) = v)
+    (basedPath_contr G base)
+    (fun (k : Nat)
+         (ih : forall (v : Vec1 (BasedPath G base) k),
+           vec1Const (BasedPath G base) k (base, rfl) = v)
+         (p : Prod (Vec1 (BasedPath G base) k) (BasedPath G base)) =>
+      prod_eq
+        (Vec1 (BasedPath G base) k)
+        (BasedPath G base)
+        (vec1Const (BasedPath G base) k (base, rfl), (base, rfl))
+        p
+        (ih p.fst)
+        (basedPath_contr G base p.snd))
+    n
+
+def FullPathSimplex (G : Type) (n : Nat) : Type :=
+  Sigma (base : G), Vec1 (BasedPath G base) n
+
+def fullPathSpace (G : Type) : FullSimplicialSpace :=
+  (FullPathSimplex G,
+    (fun (p n : Nat) (phi : SimplexMapCode p n) (s : FullPathSimplex G n) =>
+      (s.fst, vec1Reindex (BasedPath G s.fst) p n phi s.snd),
+      (fun (n : Nat) (s : FullPathSimplex G n) =>
+        congrArg
+          (fun (v : Vec1 (BasedPath G s.fst) n) => ((s.fst, v) : FullPathSimplex G n))
+          (vec1Reindex_id (BasedPath G s.fst) n s.snd),
+       fun (p q n : Nat)
+           (g : SimplexMapCode q n) (f : SimplexMapCode p q)
+           (s : FullPathSimplex G n) =>
+        congrArg
+          (fun (v : Vec1 (BasedPath G s.fst) p) => ((s.fst, v) : FullPathSimplex G p))
+          (vec1Reindex_comp (BasedPath G s.fst) p q n g f s.snd))))
+
+def gToFullPathSimplex (G : Type) (n : Nat) (x : G) : FullPathSimplex G n :=
+  (x, vec1Const (BasedPath G x) n (x, rfl))
+
+def gToFullPathSimplex_isEquiv (G : Type) (n : Nat) :
+    IsEquivMap (gToFullPathSimplex G n) :=
+  (fun (s : FullPathSimplex G n) => s.fst,
+    (fun (_ : G) => rfl,
+     fun (s : FullPathSimplex G n) =>
+      congrArg
+        (fun (v : Vec1 (BasedPath G s.fst) n) => ((s.fst, v) : FullPathSimplex G n))
+        (vec1BasedPath_contr G s.fst n s.snd)))
+
+theorem fullPathFiber_eq_center (G : Type)
+    (y0 : FullPathSimplex G 0)
+    (e : FullPathSimplex G 1)
+    (q : y0 = fsSrc1 (fullPathSpace G) e) :
+    (((e.fst, (e.snd.fst, (e.fst, rfl))), q) :
+      Sigma (e1 : FullPathSimplex G 1), y0 = fsSrc1 (fullPathSpace G) e1) =
+    (e, q) :=
+  Eq.rec
+    (BasedPath G e.fst)
+    (e.fst, rfl)
+    (fun (v1 : BasedPath G e.fst) (_ : ((e.fst, rfl) : BasedPath G e.fst) = v1) =>
+      (((e.fst, (e.snd.fst, (e.fst, rfl))), q) :
+        Sigma (e1 : FullPathSimplex G 1), y0 = fsSrc1 (fullPathSpace G) e1) =
+      ((e.fst, (e.snd.fst, v1)), q))
+    rfl
+    e.snd.snd
+    (basedPath_contr G e.fst e.snd.snd)
+
+theorem fullPathFiber_contr (G : Type)
+    (y0 : FullPathSimplex G 0)
+    (w : Sigma (e1 : FullPathSimplex G 1), y0 = fsSrc1 (fullPathSpace G) e1) :
+    (((y0.fst, (y0.snd, (y0.fst, rfl))), rfl) :
+      Sigma (e1 : FullPathSimplex G 1), y0 = fsSrc1 (fullPathSpace G) e1) = w :=
+  let e := w.fst
+  let q : y0 = (e.fst, e.snd.fst) := w.snd
+  let step1 :
+      (((y0.fst, (y0.snd, (y0.fst, rfl))), rfl) :
+        Sigma (e1 : FullPathSimplex G 1), y0 = fsSrc1 (fullPathSpace G) e1) =
+      ((e.fst, (e.snd.fst, (e.fst, rfl))), q) :=
+    Eq.rec
+      (FullPathSimplex G 0)
+      y0
+      (fun (z : FullPathSimplex G 0) (qz : y0 = z) =>
+        (((y0.fst, (y0.snd, (y0.fst, rfl))), rfl) :
+          Sigma (e1 : FullPathSimplex G 1), y0 = fsSrc1 (fullPathSpace G) e1) =
+        ((z.fst, (z.snd, (z.fst, rfl))), qz))
+      rfl
+      (e.fst, e.snd.fst)
+      q
+  Eq.trans step1 (fullPathFiber_eq_center G y0 e q)
+
+def fullPathSpineProj_isEquiv (G : Type) (j : Nat) :
+    let prev := SegalSpinePosPair (fullPathSpace G) j
+    let cur := SegalSpinePosPair (fullPathSpace G) (Nat.succ j)
+    IsEquivMap (fun (p : cur.fst) => p.fst) :=
+  let prev := SegalSpinePosPair (fullPathSpace G) j
+  let cur := SegalSpinePosPair (fullPathSpace G) (Nat.succ j)
+  (fun (sp : prev.fst) =>
+    let y0 := prev.snd sp
+    ((sp, (((y0.fst, (y0.snd, (y0.fst, rfl))), rfl))) : cur.fst),
+    (fun (p : cur.fst) =>
+      congrArg
+        (fun (fib : Sigma (e1 : FullPathSimplex G 1), prev.snd p.fst = fsSrc1 (fullPathSpace G) e1) =>
+          ((p.fst, fib) : cur.fst))
+        (fullPathFiber_contr G (prev.snd p.fst) p.snd),
+     fun (_ : prev.fst) => rfl))
+
+def gToFullPathSpinePos_isEquiv (G : Type) (k : Nat) :
+    IsEquivMap (fun (x : G) =>
+      (segalSpineMapPosPair (fullPathSpace G) k).fst (gToFullPathSimplex G (Nat.succ k) x)) :=
+  Nat.rec
+    (fun (j : Nat) =>
+      IsEquivMap (fun (x : G) =>
+        (segalSpineMapPosPair (fullPathSpace G) j).fst (gToFullPathSimplex G (Nat.succ j) x)))
+    (gToFullPathSimplex_isEquiv G 1)
+    (fun (j : Nat)
+         (ih :
+           IsEquivMap (fun (x : G) =>
+             (segalSpineMapPosPair (fullPathSpace G) j).fst (gToFullPathSimplex G (Nat.succ j) x))) =>
+      let m := Nat.succ j
+      let betaNext := fun (x : G) =>
+        (segalSpineMapPosPair (fullPathSpace G) m).fst (gToFullPathSimplex G (Nat.succ m) x)
+      let betaPrev := fun (x : G) =>
+        (segalSpineMapPosPair (fullPathSpace G) j).fst (gToFullPathSimplex G m x)
+      let proj := fun (p : (SegalSpinePosPair (fullPathSpace G) m).fst) => p.fst
+      let hInitConst :
+          forall (x : G),
+            (fullPathSpace G).snd.fst m (Nat.succ m) (initFaceCode m)
+              (gToFullPathSimplex G (Nat.succ m) x) =
+            gToFullPathSimplex G m x :=
+        fun (x : G) =>
+          congrArg
+            (fun (v : Vec1 (BasedPath G x) m) => ((x, v) : FullPathSimplex G m))
+            (vec1_ext
+              (BasedPath G x)
+              m
+              (vec1Reindex (BasedPath G x) m (Nat.succ m) (initFaceCode m)
+                (vec1Const (BasedPath G x) (Nat.succ m) (x, rfl)))
+              (vec1Const (BasedPath G x) m (x, rfl))
+              (fun (i : SimplexMapCode 0 m) =>
+                calc
+                  vec1Get (BasedPath G x) m
+                      (vec1Reindex (BasedPath G x) m (Nat.succ m) (initFaceCode m)
+                        (vec1Const (BasedPath G x) (Nat.succ m) (x, rfl)))
+                      i
+                    = vec1Get (BasedPath G x) (Nat.succ m)
+                        (vec1Const (BasedPath G x) (Nat.succ m) (x, rfl))
+                        (mapComp 0 m (Nat.succ m) (initFaceCode m) i) :=
+                      vec1Get_tab (BasedPath G x) m
+                        (fun r =>
+                          vec1Get (BasedPath G x) (Nat.succ m)
+                            (vec1Const (BasedPath G x) (Nat.succ m) (x, rfl))
+                            (mapComp 0 m (Nat.succ m) (initFaceCode m) r))
+                        i
+                  _ = ((x, rfl) : BasedPath G x) :=
+                      vec1Get_const (BasedPath G x) (Nat.succ m) (x, rfl)
+                        (mapComp 0 m (Nat.succ m) (initFaceCode m) i)
+                  _ = vec1Get (BasedPath G x) m (vec1Const (BasedPath G x) m (x, rfl)) i :=
+                      Eq.symm (vec1Get_const (BasedPath G x) m (x, rfl) i)))
+      twoOfThree_first_isEquivMap
+        betaNext
+        proj
+        betaPrev
+        (fullPathSpineProj_isEquiv G j)
+        ih
+        (fun (x : G) => congrArg (segalSpineMapPosPair (fullPathSpace G) j).fst (hInitConst x)))
+    k
+
+def fullPathSpace_isAllNSegalSpace (G : Type) : IsAllNSegalSpace (fullPathSpace G) :=
+  fun (n : Nat) =>
+    Nat.rec
+      (fun (m : Nat) => IsEquivMap (segalSpineMapN (fullPathSpace G) m))
+      (id_isEquivMap (FullPathSimplex G 0))
+      (fun (k : Nat) _ =>
+        twoOfThree_right_isEquivMap
+          (gToFullPathSimplex G (Nat.succ k))
+          (fun (x : G) =>
+            (segalSpineMapPosPair (fullPathSpace G) k).fst (gToFullPathSimplex G (Nat.succ k) x))
+          (segalSpineMapN (fullPathSpace G) (Nat.succ k))
+          (gToFullPathSimplex_isEquiv G (Nat.succ k))
+          (gToFullPathSpinePos_isEquiv G k)
+          (fun (_ : G) => rfl))
+      n
+
+def fullPathSpace_isCompleteAllNSegalSpace (G : Type) :
+    IsCompleteAllNSegalSpace (fullPathSpace G) :=
+  let S2 := fullToSimplicialSpace2 (fullPathSpace G)
+  let hDeg0Equiv : IsEquivMap (ssDeg0 S2) :=
+    twoOfThree_right_isEquivMap
+      (gToFullPathSimplex G 0)
+      (gToFullPathSimplex G 1)
+      (ssDeg0 S2)
+      (gToFullPathSimplex_isEquiv G 0)
+      (gToFullPathSimplex_isEquiv G 1)
+      (fun (_ : G) => rfl)
+  let fstIso : IsoSpaceTot S2 -> FullPathSimplex G 1 := fun u => u.fst
+  let invFstIso : FullPathSimplex G 1 -> IsoSpaceTot S2 :=
+    fun (e : FullPathSimplex G 1) =>
+      let x := e.fst
+      let he : gToFullPathSimplex G 1 x = e :=
+        congrArg
+          (fun (v : Vec1 (BasedPath G x) 1) => ((x, v) : FullPathSimplex G 1))
+          (vec1BasedPath_contr G x 1 e.snd)
+      (e,
+        Eq.ndrec
+          (FullPathSimplex G 1)
+          (gToFullPathSimplex G 1 x)
+          (IsIsoSimplex S2)
+          (ssDeg0_isIsoSimplex S2 (gToFullPathSimplex G 0 x))
+          e
+          he)
+  let hFstIsoEquiv : IsEquivMap fstIso :=
+    (invFstIso,
+      (fun (u : IsoSpaceTot S2) =>
+        seg_sigma_prop_ext
+          (FullPathSimplex G 1)
+          (IsIsoSimplex S2)
+          (isIsoSimplex_isProp S2)
+          (invFstIso (fstIso u))
+          u
+          rfl,
+       fun (_ : FullPathSimplex G 1) => rfl))
+  (fullPathSpace_isAllNSegalSpace G,
+    twoOfThree_first_isEquivMap
+      (idToIsoTot S2)
+      fstIso
+      (ssDeg0 S2)
+      hFstIsoEquiv
+      hDeg0Equiv
+      (fun (_ : FullPathSimplex G 0) => rfl))
+
+def circle_isCompleteAllNSegalSpace :
+    IsCompleteAllNSegalSpace (fullPathSpace Circle) :=
+  fullPathSpace_isCompleteAllNSegalSpace Circle
+
+-- ============================================================================
+-- 4. All-`n` Full 1-Category Nerve `fullCat1Nerve` & All-`n` Segal Theorem (`0` Axioms)
+-- ============================================================================
+
+def vtxLeAug (m : Nat) : SimplexMapAug 1 m -> SimplexMapAug 1 m -> Type :=
+  Nat.rec
+    (fun (k : Nat) => SimplexMapAug 1 k -> SimplexMapAug 1 k -> Type)
+    (fun (_ _ : Empty) => Empty)
+    (fun (k : Nat) (ih : SimplexMapAug 1 k -> SimplexMapAug 1 k -> Type)
+         (u v : Sum (SimplexMapAug 1 k) Unit) =>
+      sumCaseType
+        (fun (i : SimplexMapAug 1 k) =>
+          sumCaseType (fun (j : SimplexMapAug 1 k) => ih i j) (fun (_ : Unit) => Unit) v)
+        (fun (_ : Unit) =>
+          sumCaseType (fun (_ : SimplexMapAug 1 k) => Empty) (fun (_ : Unit) => Unit) v)
+        u)
+    m
+
+def vtxLe (n : Nat) : SimplexMapCode 0 n -> SimplexMapCode 0 n -> Type :=
+  vtxLeAug (Nat.succ n)
+
+theorem vtxLeAug_isProp_succ (k : Nat)
+    (ih : forall (u v : SimplexMapAug 1 k), IsProp (vtxLeAug k u v))
+    (u v : SimplexMapAug 1 (Nat.succ k)) :
+    IsProp (vtxLeAug (Nat.succ k) u v) := by
+  cases u with
+  | inl i =>
+    cases v with
+    | inl j => exact ih i j
+    | inr _ => exact IsTruncFromProp.unit 0
+  | inr _ =>
+    cases v with
+    | inl _ => exact gf3_empty_isProp
+    | inr _ => exact IsTruncFromProp.unit 0
+
+theorem vtxLeAug_isProp (m : Nat) :
+    forall (u v : SimplexMapAug 1 m), IsProp (vtxLeAug m u v) :=
+  Nat.rec
+    (fun (k : Nat) => forall (u v : SimplexMapAug 1 k), IsProp (vtxLeAug k u v))
+    (fun (e : Empty) => gf4Absurd e)
+    vtxLeAug_isProp_succ
+    m
+
+def vtxLeAugRefl_succ (k : Nat)
+    (ih : forall (u : SimplexMapAug 1 k), vtxLeAug k u u)
+    (u : SimplexMapAug 1 (Nat.succ k)) :
+    vtxLeAug (Nat.succ k) u u := by
+  cases u with
+  | inl i => exact ih i
+  | inr _ => exact tt
+
+def vtxLeAugRefl (m : Nat) : forall (u : SimplexMapAug 1 m), vtxLeAug m u u :=
+  Nat.rec
+    (fun (k : Nat) => forall (u : SimplexMapAug 1 k), vtxLeAug k u u)
+    (fun (e : Empty) => gf4Absurd e)
+    vtxLeAugRefl_succ
+    m
+
+def vtxLeAugTrans_succ (k : Nat)
+    (ih : forall (u v w : SimplexMapAug 1 k),
+      vtxLeAug k u v -> vtxLeAug k v w -> vtxLeAug k u w)
+    (u v w : SimplexMapAug 1 (Nat.succ k)) :
+    vtxLeAug (Nat.succ k) u v -> vtxLeAug (Nat.succ k) v w -> vtxLeAug (Nat.succ k) u w := by
+  cases u with
+  | inl i =>
+    cases v with
+    | inl j =>
+      cases w with
+      | inl l => exact ih i j l
+      | inr _ => exact fun _ _ => tt
+    | inr _ =>
+      cases w with
+      | inl _ => exact fun _ (ev : Empty) => gf4Absurd ev
+      | inr _ => exact fun _ _ => tt
+  | inr _ =>
+    cases v with
+    | inl _ => exact fun (eu : Empty) => gf4Absurd eu
+    | inr _ =>
+      cases w with
+      | inl _ => exact fun _ (ev : Empty) => gf4Absurd ev
+      | inr _ => exact fun _ _ => tt
+
+def vtxLeAugTrans (m : Nat) :
+    forall (u v w : SimplexMapAug 1 m),
+      vtxLeAug m u v -> vtxLeAug m v w -> vtxLeAug m u w :=
+  Nat.rec
+    (fun (k : Nat) =>
+      forall (u v w : SimplexMapAug 1 k),
+        vtxLeAug k u v -> vtxLeAug k v w -> vtxLeAug k u w)
+    (fun (e : Empty) => gf4Absurd e)
+    vtxLeAugTrans_succ
+    m
+
+def vtxLeTop (m : Nat) (u : SimplexMapCode 0 m) : vtxLe m u (topVtxCode m) := by
+  cases u with
+  | inl _ => exact tt
+  | inr _ => exact tt
+
+theorem mapCompAug_mono_step (rPred mPred : Nat)
+    (ihR : forall (m : Nat) (phi : SimplexMapAug m rPred) (u v : SimplexMapAug 1 m),
+      vtxLeAug m u v ->
+      vtxLeAug rPred (mapCompAug 1 m rPred phi u) (mapCompAug 1 m rPred phi v))
+    (ihM : forall (phi : SimplexMapAug mPred (Nat.succ rPred)) (u v : SimplexMapAug 1 mPred),
+      vtxLeAug mPred u v ->
+      vtxLeAug (Nat.succ rPred)
+        (mapCompAug 1 mPred (Nat.succ rPred) phi u)
+        (mapCompAug 1 mPred (Nat.succ rPred) phi v))
+    (phi : SimplexMapAug (Nat.succ mPred) (Nat.succ rPred))
+    (u v : SimplexMapAug 1 (Nat.succ mPred)) :
+    vtxLeAug (Nat.succ mPred) u v ->
+    vtxLeAug (Nat.succ rPred)
+      (mapCompAug 1 (Nat.succ mPred) (Nat.succ rPred) phi u)
+      (mapCompAug 1 (Nat.succ mPred) (Nat.succ rPred) phi v) := by
+  cases phi with
+  | inl phiSkip =>
+    exact fun huv => ihR (Nat.succ mPred) phiSkip u v huv
+  | inr phiTake =>
+    cases u with
+    | inl i =>
+      cases v with
+      | inl j => exact fun hij => ihM phiTake i j hij
+      | inr _ => exact fun _ => vtxLeTop rPred (mapCompAug 1 mPred (Nat.succ rPred) phiTake i)
+    | inr _ =>
+      cases v with
+      | inl _ => exact fun (e : Empty) => gf4Absurd e
+      | inr _ => exact fun _ => tt
+
+theorem mapCompAug_mono_byR (r : Nat) :
+    forall (m : Nat) (phi : SimplexMapAug m r) (u v : SimplexMapAug 1 m),
+      vtxLeAug m u v ->
+      vtxLeAug r (mapCompAug 1 m r phi u) (mapCompAug 1 m r phi v) :=
+  Nat.rec
+    (fun (vr : Nat) =>
+      forall (m : Nat) (phi : SimplexMapAug m vr) (u v : SimplexMapAug 1 m),
+        vtxLeAug m u v ->
+        vtxLeAug vr (mapCompAug 1 m vr phi u) (mapCompAug 1 m vr phi v))
+    (fun (m : Nat) =>
+      Nat.rec
+        (fun (vm : Nat) =>
+          forall (phi : SimplexMapAug vm 0) (u v : SimplexMapAug 1 vm),
+            vtxLeAug vm u v ->
+            vtxLeAug 0 (mapCompAug 1 vm 0 phi u) (mapCompAug 1 vm 0 phi v))
+        (fun _ (u : Empty) => gf4Absurd u)
+        (fun _ _ (phi : Empty) => gf4Absurd phi)
+        m)
+    (fun (rPred : Nat)
+         (ihR : forall (m : Nat) (phi : SimplexMapAug m rPred) (u v : SimplexMapAug 1 m),
+           vtxLeAug m u v ->
+           vtxLeAug rPred (mapCompAug 1 m rPred phi u) (mapCompAug 1 m rPred phi v))
+         (m : Nat) =>
+      Nat.rec
+        (fun (vm : Nat) =>
+          forall (phi : SimplexMapAug vm (Nat.succ rPred)) (u v : SimplexMapAug 1 vm),
+            vtxLeAug vm u v ->
+            vtxLeAug (Nat.succ rPred)
+              (mapCompAug 1 vm (Nat.succ rPred) phi u)
+              (mapCompAug 1 vm (Nat.succ rPred) phi v))
+        (fun _ (u : Empty) => gf4Absurd u)
+        (fun (mPred : Nat)
+             (ihM : forall (phi : SimplexMapAug mPred (Nat.succ rPred)) (u v : SimplexMapAug 1 mPred),
+               vtxLeAug mPred u v ->
+               vtxLeAug (Nat.succ rPred)
+                 (mapCompAug 1 mPred (Nat.succ rPred) phi u)
+                 (mapCompAug 1 mPred (Nat.succ rPred) phi v)) =>
+          mapCompAug_mono_step rPred mPred ihR ihM)
+        m)
+    r
+
+def Cat1FullSimplexData (C : Cat1) (n : Nat) : Type :=
+  Sigma (vtx : Vec1 (cObj C) n),
+    forall (i j : SimplexMapCode 0 n),
+      vtxLe n i j ->
+      cHom C (vec1Get (cObj C) n vtx i) (vec1Get (cObj C) n vtx j)
+
+def Cat1FullSimplexLaws (C : Cat1) (n : Nat) (D : Cat1FullSimplexData C n) : Type :=
+  Prod
+    (forall (i : SimplexMapCode 0 n),
+      D.snd i i (vtxLeAugRefl (Nat.succ n) i) = cId C (vec1Get (cObj C) n D.fst i))
+    (forall (i j k : SimplexMapCode 0 n) (hij : vtxLe n i j) (hjk : vtxLe n j k),
+      D.snd i k (vtxLeAugTrans (Nat.succ n) i j k hij hjk) =
+        cComp C
+          (vec1Get (cObj C) n D.fst i)
+          (vec1Get (cObj C) n D.fst j)
+          (vec1Get (cObj C) n D.fst k)
+          (D.snd j k hjk)
+          (D.snd i j hij))
+
+theorem cat1FullSimplexLaws_isProp (C : Cat1)
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (n : Nat) (D : Cat1FullSimplexData C n) :
+    IsProp (Cat1FullSimplexLaws C n D) :=
+  prod_isProp _ _
+    (pi_isProp (SimplexMapCode 0 n) _ (fun i =>
+      hSetHom (vec1Get (cObj C) n D.fst i) (vec1Get (cObj C) n D.fst i) _ _))
+    (pi_isProp (SimplexMapCode 0 n) _ (fun i =>
+      pi_isProp (SimplexMapCode 0 n) _ (fun j =>
+        pi_isProp (SimplexMapCode 0 n) _ (fun k =>
+          pi_isProp (vtxLe n i j) _ (fun _ =>
+            pi_isProp (vtxLe n j k) _ (fun _ =>
+              hSetHom (vec1Get (cObj C) n D.fst i) (vec1Get (cObj C) n D.fst k) _ _))))))
+
+def Cat1FullSimplex (C : Cat1) (n : Nat) : Type :=
+  Sigma (D : Cat1FullSimplexData C n), Cat1FullSimplexLaws C n D
+
+theorem cat1Edge_funext (C : Cat1) (n : Nat) (vtx : Vec1 (cObj C) n)
+    (e1 e2 : forall (i j : SimplexMapCode 0 n),
+      vtxLe n i j -> cHom C (vec1Get (cObj C) n vtx i) (vec1Get (cObj C) n vtx j))
+    (hEdge : forall (i j : SimplexMapCode 0 n) (hij : vtxLe n i j), e1 i j hij = e2 i j hij) :
+    e1 = e2 := by
+  ext i j hij
+  exact hEdge i j hij
+
+theorem cat1FullSimplex_sameVtx_ext (C : Cat1)
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (n : Nat) (vtx : Vec1 (cObj C) n)
+    (e1 e2 : forall (i j : SimplexMapCode 0 n),
+      vtxLe n i j -> cHom C (vec1Get (cObj C) n vtx i) (vec1Get (cObj C) n vtx j))
+    (l1 : Cat1FullSimplexLaws C n (vtx, e1))
+    (l2 : Cat1FullSimplexLaws C n (vtx, e2))
+    (hEdge : forall (i j : SimplexMapCode 0 n) (hij : vtxLe n i j), e1 i j hij = e2 i j hij) :
+    (((vtx, e1), l1) : Cat1FullSimplex C n) = ((vtx, e2), l2) :=
+  sigma_prop_ext
+    (Cat1FullSimplexData C n)
+    (Cat1FullSimplexLaws C n)
+    (cat1FullSimplexLaws_isProp C hSetHom n)
+    ((vtx, e1), l1)
+    ((vtx, e2), l2)
+    (congrArg (fun e => ((vtx, e) : Cat1FullSimplexData C n))
+      (cat1Edge_funext C n vtx e1 e2 hEdge))
+
+def castCat1Hom (C : Cat1) {a1 a2 b1 b2 : cObj C}
+    (pa : a1 = a2) (pb : b1 = b2) (f : cHom C a1 b1) : cHom C a2 b2 :=
+  Eq.ndrec (cObj C) a1
+    (fun x => cHom C x b2)
+    (Eq.ndrec (cObj C) b1 (fun y => cHom C a1 y) f b2 pb)
+    a2
+    pa
+
+theorem castCat1Hom_id (C : Cat1) {a1 a2 : cObj C} (p : a1 = a2) :
+    castCat1Hom C p p (cId C a1) = cId C a2 :=
+  Eq.rec
+    (cObj C)
+    a1
+    (fun (x : cObj C) (px : a1 = x) => castCat1Hom C px px (cId C a1) = cId C x)
+    rfl
+    a2
+    p
+
+theorem castCat1Hom_comp (C : Cat1) {a1 a2 b1 b2 c1 c2 : cObj C}
+    (pa : a1 = a2) (pb : b1 = b2) (pc : c1 = c2)
+    (g : cHom C b1 c1) (f : cHom C a1 b1) :
+    castCat1Hom C pa pc (cComp C a1 b1 c1 g f) =
+      cComp C a2 b2 c2 (castCat1Hom C pb pc g) (castCat1Hom C pa pb f) :=
+  Eq.rec
+    (cObj C)
+    a1
+    (fun (x : cObj C) (px : a1 = x) =>
+      castCat1Hom C px pc (cComp C a1 b1 c1 g f) =
+        cComp C x b2 c2 (castCat1Hom C pb pc g) (castCat1Hom C px pb f))
+    (Eq.rec
+      (cObj C)
+      b1
+      (fun (y : cObj C) (py : b1 = y) =>
+        castCat1Hom C rfl pc (cComp C a1 b1 c1 g f) =
+          cComp C a1 y c2 (castCat1Hom C py pc g) (castCat1Hom C rfl py f))
+      (Eq.rec
+        (cObj C)
+        c1
+        (fun (z : cObj C) (pz : c1 = z) =>
+          castCat1Hom C rfl pz (cComp C a1 b1 c1 g f) =
+            cComp C a1 b1 z (castCat1Hom C rfl pz g) (castCat1Hom C rfl rfl f))
+        rfl
+        c2
+        pc)
+      b2
+      pb)
+    a2
+    pa
+
+theorem castCat1Hom_congr_idx (C : Cat1) (n : Nat)
+    (v : Vec1 (cObj C) n)
+    (e : forall (i j : SimplexMapCode 0 n),
+      vtxLe n i j -> cHom C (vec1Get (cObj C) n v i) (vec1Get (cObj C) n v j))
+    {i1 i2 j1 j2 : SimplexMapCode 0 n}
+    (pi : i1 = i2) (pj : j1 = j2)
+    (h1 : vtxLe n i1 j1) (h2 : vtxLe n i2 j2)
+    (pa : vec1Get (cObj C) n v i1 = vec1Get (cObj C) n v i2)
+    (pb : vec1Get (cObj C) n v j1 = vec1Get (cObj C) n v j2)
+    (hPa : pa = congrArg (vec1Get (cObj C) n v) pi)
+    (hPb : pb = congrArg (vec1Get (cObj C) n v) pj) :
+    castCat1Hom C pa pb (e i1 j1 h1) = e i2 j2 h2 :=
+  Eq.rec
+    (vec1Get (cObj C) n v i1 = vec1Get (cObj C) n v i2)
+    (congrArg (vec1Get (cObj C) n v) pi)
+    (fun pa' _ => castCat1Hom C pa' pb (e i1 j1 h1) = e i2 j2 h2)
+    (Eq.rec
+      (vec1Get (cObj C) n v j1 = vec1Get (cObj C) n v j2)
+      (congrArg (vec1Get (cObj C) n v) pj)
+      (fun pb' _ =>
+        castCat1Hom C (congrArg (vec1Get (cObj C) n v) pi) pb' (e i1 j1 h1) = e i2 j2 h2)
+      (Eq.rec
+        (SimplexMapCode 0 n)
+        i1
+        (fun (i2' : SimplexMapCode 0 n) (pi' : i1 = i2') =>
+          forall (h2' : vtxLe n i2' j2),
+            castCat1Hom C
+              (congrArg (vec1Get (cObj C) n v) pi')
+              (congrArg (vec1Get (cObj C) n v) pj)
+              (e i1 j1 h1) =
+            e i2' j2 h2')
+        (fun h2' =>
+          Eq.rec
+            (SimplexMapCode 0 n)
+            j1
+            (fun (j2' : SimplexMapCode 0 n) (pj' : j1 = j2') =>
+              forall (h2'' : vtxLe n i1 j2'),
+                castCat1Hom C rfl (congrArg (vec1Get (cObj C) n v) pj') (e i1 j1 h1) =
+                  e i1 j2' h2'')
+            (fun h2'' =>
+              congrArg (e i1 j1) (vtxLeAug_isProp (Nat.succ n) i1 j1 h1 h2''))
+            j2
+            pj
+            h2')
+        i2
+        pi
+        h2)
+      pb
+      (Eq.symm hPb))
+    pa
+    (Eq.symm hPa)
+
+def cat1SimplexAct (C : Cat1)
+    (p n : Nat) (phi : SimplexMapCode p n) (s : Cat1FullSimplex C n) :
+    Cat1FullSimplex C p :=
+  let vtxN := s.fst.fst
+  let edgeN := s.fst.snd
+  let vtxP := vec1Reindex (cObj C) p n phi vtxN
+  let mPhi := fun (i : SimplexMapCode 0 p) => mapComp 0 p n phi i
+  let mono := mapCompAug_mono_byR (Nat.succ n) (Nat.succ p) phi
+  let hGet : forall (i : SimplexMapCode 0 p),
+      vec1Get (cObj C) n vtxN (mPhi i) = vec1Get (cObj C) p vtxP i :=
+    fun i =>
+      Eq.symm (vec1Get_tab (cObj C) p (fun j => vec1Get (cObj C) n vtxN (mPhi j)) i)
+  let edgeP : forall (i j : SimplexMapCode 0 p),
+      vtxLe p i j -> cHom C (vec1Get (cObj C) p vtxP i) (vec1Get (cObj C) p vtxP j) :=
+    fun i j hij =>
+      castCat1Hom C (hGet i) (hGet j) (edgeN (mPhi i) (mPhi j) (mono i j hij))
+  ((vtxP, edgeP),
+    (fun (i : SimplexMapCode 0 p) =>
+      calc
+        castCat1Hom C (hGet i) (hGet i)
+            (edgeN (mPhi i) (mPhi i) (mono i i (vtxLeAugRefl (Nat.succ p) i)))
+          = castCat1Hom C (hGet i) (hGet i)
+              (edgeN (mPhi i) (mPhi i) (vtxLeAugRefl (Nat.succ n) (mPhi i))) :=
+            congrArg (castCat1Hom C (hGet i) (hGet i))
+              (congrArg (edgeN (mPhi i) (mPhi i))
+                (vtxLeAug_isProp (Nat.succ n) (mPhi i) (mPhi i) _ _))
+        _ = castCat1Hom C (hGet i) (hGet i) (cId C (vec1Get (cObj C) n vtxN (mPhi i))) :=
+            congrArg (castCat1Hom C (hGet i) (hGet i)) (s.snd.fst (mPhi i))
+        _ = cId C (vec1Get (cObj C) p vtxP i) :=
+            castCat1Hom_id C (hGet i),
+     fun (i j k : SimplexMapCode 0 p) (hij : vtxLe p i j) (hjk : vtxLe p j k) =>
+      calc
+        castCat1Hom C (hGet i) (hGet k)
+            (edgeN (mPhi i) (mPhi k)
+              (mono i k (vtxLeAugTrans (Nat.succ p) i j k hij hjk)))
+          = castCat1Hom C (hGet i) (hGet k)
+              (edgeN (mPhi i) (mPhi k)
+                (vtxLeAugTrans (Nat.succ n) (mPhi i) (mPhi j) (mPhi k) (mono i j hij) (mono j k hjk))) :=
+            congrArg (castCat1Hom C (hGet i) (hGet k))
+              (congrArg (edgeN (mPhi i) (mPhi k))
+                (vtxLeAug_isProp (Nat.succ n) (mPhi i) (mPhi k) _ _))
+        _ = castCat1Hom C (hGet i) (hGet k)
+              (cComp C
+                (vec1Get (cObj C) n vtxN (mPhi i))
+                (vec1Get (cObj C) n vtxN (mPhi j))
+                (vec1Get (cObj C) n vtxN (mPhi k))
+                (edgeN (mPhi j) (mPhi k) (mono j k hjk))
+                (edgeN (mPhi i) (mPhi j) (mono i j hij))) :=
+            congrArg (castCat1Hom C (hGet i) (hGet k))
+              (s.snd.snd (mPhi i) (mPhi j) (mPhi k) (mono i j hij) (mono j k hjk))
+        _ = cComp C
+              (vec1Get (cObj C) p vtxP i)
+              (vec1Get (cObj C) p vtxP j)
+              (vec1Get (cObj C) p vtxP k)
+              (edgeP j k hjk)
+              (edgeP i j hij) :=
+            castCat1Hom_comp C (hGet i) (hGet j) (hGet k) _ _))
+
+theorem castCat1Hom_trans (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    {a1 a2 a3 b1 b2 b3 : cObj C}
+    (pa12 : a1 = a2) (pa23 : a2 = a3) (pa13 : a1 = a3)
+    (pb12 : b1 = b2) (pb23 : b2 = b3) (pb13 : b1 = b3)
+    (f : cHom C a1 b1) :
+    castCat1Hom C pa23 pb23 (castCat1Hom C pa12 pb12 f) = castCat1Hom C pa13 pb13 f :=
+  Eq.rec
+    (cObj C)
+    a1
+    (fun (a2' : cObj C) (pa12' : a1 = a2') =>
+      forall (pa23' : a2' = a3),
+        castCat1Hom C pa23' pb23 (castCat1Hom C pa12' pb12 f) = castCat1Hom C pa13 pb13 f)
+    (fun pa23' =>
+      Eq.rec
+        (cObj C)
+        b1
+        (fun (b2' : cObj C) (pb12' : b1 = b2') =>
+          forall (pb23' : b2' = b3),
+            castCat1Hom C pa23' pb23' (castCat1Hom C rfl pb12' f) = castCat1Hom C pa13 pb13 f)
+        (fun pb23' =>
+          calc
+            castCat1Hom C pa23' pb23' f
+              = castCat1Hom C pa13 pb23' f :=
+                congrArg (fun (q : a1 = a3) => castCat1Hom C q pb23' f) (hSetObj a1 a3 pa23' pa13)
+            _ = castCat1Hom C pa13 pb13 f :=
+                congrArg (fun (q : b1 = b3) => castCat1Hom C pa13 q f) (hSetObj b1 b3 pb23' pb13))
+        b2
+        pb12
+        pb23)
+    a2
+    pa12
+    pa23
+
+theorem cat1FullSimplex_ext_setObj (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (n : Nat) (s1 s2 : Cat1FullSimplex C n)
+    (hVtx : s1.fst.fst = s2.fst.fst)
+    (hEdge :
+      forall (i j : SimplexMapCode 0 n) (hij : vtxLe n i j),
+        castCat1Hom C
+          (congrArg (fun v => vec1Get (cObj C) n v i) hVtx)
+          (congrArg (fun v => vec1Get (cObj C) n v j) hVtx)
+          (s1.fst.snd i j hij) =
+        s2.fst.snd i j hij) :
+    s1 = s2 :=
+  Eq.rec
+    (Vec1 (cObj C) n)
+    s1.fst.fst
+    (fun (v2 : Vec1 (cObj C) n) (hv : s1.fst.fst = v2) =>
+      forall (e2 : forall (i j : SimplexMapCode 0 n),
+               vtxLe n i j -> cHom C (vec1Get (cObj C) n v2 i) (vec1Get (cObj C) n v2 j))
+             (l2 : Cat1FullSimplexLaws C n (v2, e2)),
+        (forall (i j : SimplexMapCode 0 n) (hij : vtxLe n i j),
+          castCat1Hom C
+            (congrArg (fun v => vec1Get (cObj C) n v i) hv)
+            (congrArg (fun v => vec1Get (cObj C) n v j) hv)
+            (s1.fst.snd i j hij) =
+          e2 i j hij) ->
+        s1 = ((v2, e2), l2))
+    (fun e2 l2 hE0 =>
+      cat1FullSimplex_sameVtx_ext C hSetHom n s1.fst.fst s1.fst.snd e2 s1.snd l2
+        (fun i j hij =>
+          let vi := vec1Get (cObj C) n s1.fst.fst i
+          let vj := vec1Get (cObj C) n s1.fst.fst j
+          let r0 : s1.fst.fst = s1.fst.fst := rfl
+          let pi0 := congrArg (fun (v : Vec1 (cObj C) n) => vec1Get (cObj C) n v i) r0
+          let pj0 := congrArg (fun (v : Vec1 (cObj C) n) => vec1Get (cObj C) n v j) r0
+          calc
+            s1.fst.snd i j hij
+              = castCat1Hom C (rfl : vi = vi) (rfl : vj = vj) (s1.fst.snd i j hij) := rfl
+            _ = castCat1Hom C pi0 (rfl : vj = vj) (s1.fst.snd i j hij) :=
+                congrArg
+                  (fun (q : vi = vi) => castCat1Hom C q (rfl : vj = vj) (s1.fst.snd i j hij))
+                  (hSetObj vi vi rfl pi0)
+            _ = castCat1Hom C pi0 pj0 (s1.fst.snd i j hij) :=
+                congrArg
+                  (fun (q : vj = vj) => castCat1Hom C pi0 q (s1.fst.snd i j hij))
+                  (hSetObj vj vj rfl pj0)
+            _ = e2 i j hij := hE0 i j hij))
+    s2.fst.fst
+    hVtx
+    s2.fst.snd
+    s2.snd
+    hEdge
+
+theorem fullCat1Nerve_actId (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (n : Nat) (s : Cat1FullSimplex C n) :
+    cat1SimplexAct C n n (mapId n) s = s :=
+  let hVtx := vec1Reindex_id (cObj C) n s.fst.fst
+  cat1FullSimplex_ext_setObj C hSetObj hSetHom n
+    (cat1SimplexAct C n n (mapId n) s)
+    s
+    hVtx
+    (fun i j hij =>
+      let v := s.fst.fst
+      let pi := mapIdLeftAug 1 (Nat.succ n) i
+      let pj := mapIdLeftAug 1 (Nat.succ n) j
+      let pa := congrArg (vec1Get (cObj C) n v) pi
+      let pb := congrArg (vec1Get (cObj C) n v) pj
+      calc
+        castCat1Hom C
+            (congrArg (fun u => vec1Get (cObj C) n u i) hVtx)
+            (congrArg (fun u => vec1Get (cObj C) n u j) hVtx)
+            ((cat1SimplexAct C n n (mapId n) s).fst.snd i j hij)
+          = castCat1Hom C pa pb
+              (s.fst.snd (mapComp 0 n n (mapId n) i) (mapComp 0 n n (mapId n) j)
+                (mapCompAug_mono_byR (Nat.succ n) (Nat.succ n) (mapId n) i j hij)) :=
+            castCat1Hom_trans C hSetObj _ _ pa _ _ pb _
+        _ = s.fst.snd i j hij :=
+            castCat1Hom_congr_idx C n v s.fst.snd pi pj _ hij pa pb rfl rfl)
+
+theorem fullCat1Nerve_actComp (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (p q n : Nat) (g : SimplexMapCode q n) (f : SimplexMapCode p q)
+    (s : Cat1FullSimplex C n) :
+    cat1SimplexAct C p n (mapComp p q n g f) s =
+      cat1SimplexAct C p q f (cat1SimplexAct C q n g s) :=
+  let sL := cat1SimplexAct C p n (mapComp p q n g f) s
+  let sG := cat1SimplexAct C q n g s
+  let sR := cat1SimplexAct C p q f sG
+  let hVtx := vec1Reindex_comp (cObj C) p q n g f s.fst.fst
+  cat1FullSimplex_ext_setObj C hSetObj hSetHom p sL sR hVtx
+    (fun i j hij =>
+      let v := s.fst.fst
+      let pi : mapComp 0 p n (mapComp p q n g f) i = mapComp 0 q n g (mapComp 0 p q f i) :=
+        Eq.symm (mapAssocAug 1 (Nat.succ p) (Nat.succ q) (Nat.succ n) g f i)
+      let pj : mapComp 0 p n (mapComp p q n g f) j = mapComp 0 q n g (mapComp 0 p q f j) :=
+        Eq.symm (mapAssocAug 1 (Nat.succ p) (Nat.succ q) (Nat.succ n) g f j)
+      let paMid := congrArg (vec1Get (cObj C) n v) pi
+      let pbMid := congrArg (vec1Get (cObj C) n v) pj
+      let paTail : vec1Get (cObj C) n v (mapComp 0 q n g (mapComp 0 p q f i)) =
+                   vec1Get (cObj C) p sR.fst.fst i :=
+        Eq.trans
+          (Eq.symm (vec1Get_tab (cObj C) q (fun r => vec1Get (cObj C) n v (mapComp 0 q n g r)) (mapComp 0 p q f i)))
+          (Eq.symm (vec1Get_tab (cObj C) p (fun r => vec1Get (cObj C) q sG.fst.fst (mapComp 0 p q f r)) i))
+      let pbTail : vec1Get (cObj C) n v (mapComp 0 q n g (mapComp 0 p q f j)) =
+                   vec1Get (cObj C) p sR.fst.fst j :=
+        Eq.trans
+          (Eq.symm (vec1Get_tab (cObj C) q (fun r => vec1Get (cObj C) n v (mapComp 0 q n g r)) (mapComp 0 p q f j)))
+          (Eq.symm (vec1Get_tab (cObj C) p (fun r => vec1Get (cObj C) q sG.fst.fst (mapComp 0 p q f r)) j))
+      let pa13 := Eq.trans paMid paTail
+      let pb13 := Eq.trans pbMid pbTail
+      let eL0 := s.fst.snd
+        (mapComp 0 p n (mapComp p q n g f) i)
+        (mapComp 0 p n (mapComp p q n g f) j)
+        (mapCompAug_mono_byR (Nat.succ n) (Nat.succ p) (mapComp p q n g f) i j hij)
+      let eR0 := s.fst.snd
+        (mapComp 0 q n g (mapComp 0 p q f i))
+        (mapComp 0 q n g (mapComp 0 p q f j))
+        (mapCompAug_mono_byR (Nat.succ n) (Nat.succ q) g
+          (mapComp 0 p q f i) (mapComp 0 p q f j)
+          (mapCompAug_mono_byR (Nat.succ q) (Nat.succ p) f i j hij))
+      calc
+        castCat1Hom C
+            (congrArg (fun u => vec1Get (cObj C) p u i) hVtx)
+            (congrArg (fun u => vec1Get (cObj C) p u j) hVtx)
+            (sL.fst.snd i j hij)
+          = castCat1Hom C pa13 pb13 eL0 :=
+            castCat1Hom_trans C hSetObj _ _ pa13 _ _ pb13 eL0
+        _ = castCat1Hom C paTail pbTail (castCat1Hom C paMid pbMid eL0) :=
+            Eq.symm (castCat1Hom_trans C hSetObj paMid paTail pa13 pbMid pbTail pb13 eL0)
+        _ = castCat1Hom C paTail pbTail eR0 :=
+            congrArg (castCat1Hom C paTail pbTail)
+              (castCat1Hom_congr_idx C n v s.fst.snd pi pj _ _ paMid pbMid rfl rfl)
+        _ = sR.fst.snd i j hij :=
+            Eq.symm (castCat1Hom_trans C hSetObj _ _ paTail _ _ pbTail eR0))
+
+def fullCat1Nerve (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y)) :
+    FullSimplicialSpace :=
+  (Cat1FullSimplex C,
+    (cat1SimplexAct C,
+      (fullCat1Nerve_actId C hSetObj hSetHom,
+       fullCat1Nerve_actComp C hSetObj hSetHom)))
+
+def cat1ObjToSimplex0 (C : Cat1) (x : cObj C) : Cat1FullSimplex C 0 :=
+  ((x, fun (_ _ : SimplexMapCode 0 0) (_ : _) => cId C x),
+    (fun (_ : SimplexMapCode 0 0) => rfl,
+     fun (_ _ _ : SimplexMapCode 0 0) _ _ => Eq.symm (cIdLeft C x x (cId C x))))
+
+theorem cat1Simplex0_edge_eq (C : Cat1) (s : Cat1FullSimplex C 0)
+    (i j : SimplexMapCode 0 0) (hij : vtxLe 0 i j) :
+    (cat1ObjToSimplex0 C s.fst.fst).fst.snd i j hij = s.fst.snd i j hij := by
+  cases i with
+  | inl e => exact gf4Absurd e
+  | inr _ =>
+    cases j with
+    | inl e => exact gf4Absurd e
+    | inr _ => exact Eq.symm (s.snd.fst (inr tt))
+
+def cat1Simplex0_equiv_obj (C : Cat1)
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y)) :
+    IsEquivMap (fun (s : Cat1FullSimplex C 0) => s.fst.fst) :=
+  (cat1ObjToSimplex0 C,
+    (fun (s : Cat1FullSimplex C 0) =>
+      cat1FullSimplex_sameVtx_ext C hSetHom 0 s.fst.fst
+        (cat1ObjToSimplex0 C s.fst.fst).fst.snd s.fst.snd
+        (cat1ObjToSimplex0 C s.fst.fst).snd s.snd
+        (cat1Simplex0_edge_eq C s),
+     fun (_ : cObj C) => rfl))
+
+theorem cat1Simplex0_isSet (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y)) :
+    IsSetGrpd (Cat1FullSimplex C 0) :=
+  let eqv := cat1Simplex0_equiv_obj C hSetHom
+  retract_isSet hSetObj (fun s => s.fst.fst) eqv.fst eqv.snd.fst
+
+theorem cat1Simplex0_eq_of_obj_eq (C : Cat1)
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (a b : Cat1FullSimplex C 0)
+    (h : a.fst.fst = b.fst.fst) :
+    a = b :=
+  let eqv := cat1Simplex0_equiv_obj C hSetHom
+  calc
+    a = cat1ObjToSimplex0 C a.fst.fst := Eq.symm (eqv.snd.fst a)
+    _ = cat1ObjToSimplex0 C b.fst.fst := congrArg (cat1ObjToSimplex0 C) h
+    _ = b := eqv.snd.fst b
+
+def cat1Simplex1ToEdge (C : Cat1) (e : Cat1FullSimplex C 1) : Cat1Nerve1 C :=
+  (e.fst.fst.fst, (e.fst.fst.snd, e.fst.snd (inl (inr tt)) (inr tt) tt))
+
+def edgeToCat1Simplex1_edge (C : Cat1) (t : Cat1Nerve1 C)
+    (u v : SimplexMapCode 0 1) :
+    vtxLe 1 u v ->
+    cHom C (vec1Get (cObj C) 1 (t.fst, t.snd.fst) u) (vec1Get (cObj C) 1 (t.fst, t.snd.fst) v) := by
+  cases u with
+  | inl u0 =>
+    cases u0 with
+    | inl e => exact gf4Absurd e
+    | inr _ =>
+      cases v with
+      | inl v0 =>
+        cases v0 with
+        | inl e => exact gf4Absurd e
+        | inr _ => exact fun _ => cId C t.fst
+      | inr _ => exact fun _ => t.snd.snd
+  | inr _ =>
+    cases v with
+    | inl _ => exact fun (e : Empty) => gf4Absurd e
+    | inr _ => exact fun _ => cId C t.snd.fst
+
+theorem edgeToCat1Simplex1_id (C : Cat1) (t : Cat1Nerve1 C)
+    (u : SimplexMapCode 0 1) :
+    edgeToCat1Simplex1_edge C t u u (vtxLeAugRefl 2 u) =
+      cId C (vec1Get (cObj C) 1 (t.fst, t.snd.fst) u) := by
+  cases u with
+  | inl u0 =>
+    cases u0 with
+    | inl e => exact gf4Absurd e
+    | inr _ => rfl
+  | inr _ => rfl
+
+theorem edgeToCat1Simplex1_comp (C : Cat1) (t : Cat1Nerve1 C)
+    (u v w : SimplexMapCode 0 1) :
+    forall (huv : vtxLe 1 u v) (hvw : vtxLe 1 v w),
+      edgeToCat1Simplex1_edge C t u w (vtxLeAugTrans 2 u v w huv hvw) =
+        cComp C
+          (vec1Get (cObj C) 1 (t.fst, t.snd.fst) u)
+          (vec1Get (cObj C) 1 (t.fst, t.snd.fst) v)
+          (vec1Get (cObj C) 1 (t.fst, t.snd.fst) w)
+          (edgeToCat1Simplex1_edge C t v w hvw)
+          (edgeToCat1Simplex1_edge C t u v huv) := by
+  cases u with
+  | inl u0 =>
+    cases u0 with
+    | inl e => exact gf4Absurd e
+    | inr _ =>
+      cases v with
+      | inl v0 =>
+        cases v0 with
+        | inl e => exact gf4Absurd e
+        | inr _ =>
+          cases w with
+          | inl w0 =>
+            cases w0 with
+            | inl e => exact gf4Absurd e
+            | inr _ => exact fun _ _ => Eq.symm (cIdLeft C t.fst t.fst (cId C t.fst))
+          | inr _ => exact fun _ _ => Eq.symm (cIdRight C t.fst t.snd.fst t.snd.snd)
+      | inr _ =>
+        cases w with
+        | inl _ => exact fun _ (ev : Empty) => gf4Absurd ev
+        | inr _ => exact fun _ _ => Eq.symm (cIdLeft C t.fst t.snd.fst t.snd.snd)
+  | inr _ =>
+    cases v with
+    | inl _ => exact fun (eu : Empty) => gf4Absurd eu
+    | inr _ =>
+      cases w with
+      | inl _ => exact fun _ (ev : Empty) => gf4Absurd ev
+      | inr _ => exact fun _ _ => Eq.symm (cIdLeft C t.snd.fst t.snd.fst (cId C t.snd.fst))
+
+def edgeToCat1Simplex1 (C : Cat1) (t : Cat1Nerve1 C) : Cat1FullSimplex C 1 :=
+  (((t.fst, t.snd.fst), edgeToCat1Simplex1_edge C t),
+    (edgeToCat1Simplex1_id C t, edgeToCat1Simplex1_comp C t))
+
+theorem cat1Simplex1_leftInv_edge (C : Cat1) (s : Cat1FullSimplex C 1)
+    (u v : SimplexMapCode 0 1) :
+    forall (huv : vtxLe 1 u v),
+      (edgeToCat1Simplex1 C (cat1Simplex1ToEdge C s)).fst.snd u v huv =
+        s.fst.snd u v huv := by
+  cases u with
+  | inl u0 =>
+    cases u0 with
+    | inl e => exact gf4Absurd e
+    | inr _ =>
+      cases v with
+      | inl v0 =>
+        cases v0 with
+        | inl e => exact gf4Absurd e
+        | inr _ => exact fun _ => Eq.symm (s.snd.fst (inl (inr tt)))
+      | inr _ => exact fun _ => rfl
+  | inr _ =>
+    cases v with
+    | inl _ => exact fun (huv : Empty) => gf4Absurd huv
+    | inr _ => exact fun _ => Eq.symm (s.snd.fst (inr tt))
+
+def cat1Simplex1_equiv_edge (C : Cat1)
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y)) :
+    IsEquivMap (cat1Simplex1ToEdge C) :=
+  (edgeToCat1Simplex1 C,
+    (fun (s : Cat1FullSimplex C 1) =>
+      cat1FullSimplex_sameVtx_ext C hSetHom 1 s.fst.fst
+        (edgeToCat1Simplex1 C (cat1Simplex1ToEdge C s)).fst.snd s.fst.snd
+        (edgeToCat1Simplex1 C (cat1Simplex1ToEdge C s)).snd s.snd
+        (cat1Simplex1_leftInv_edge C s),
+     fun (_ : Cat1Nerve1 C) => rfl))
+
+def Cat1StepGlue (C : Cat1) (m : Nat) : Type :=
+  Sigma (sInit : Cat1FullSimplex C m),
+    Sigma (xTop : cObj C),
+      cHom C (vec1Top (cObj C) m sInit.fst.fst) xTop
+
+def restrictCat1Simplex (C : Cat1) (m : Nat)
+    (s : Cat1FullSimplex C (Nat.succ m)) : Cat1StepGlue C m :=
+  let vInit := s.fst.fst.fst
+  let xTop := s.fst.fst.snd
+  let sInit : Cat1FullSimplex C m :=
+    ((vInit, fun (i j : SimplexMapCode 0 m) (hij : vtxLe m i j) => s.fst.snd (inl i) (inl j) hij),
+     (fun (i : SimplexMapCode 0 m) => s.snd.fst (inl i),
+      fun (i j k : SimplexMapCode 0 m) (hij : vtxLe m i j) (hjk : vtxLe m j k) =>
+        s.snd.snd (inl i) (inl j) (inl k) hij hjk))
+  let fLastRaw : cHom C (vec1Get (cObj C) m vInit (topVtxCode m)) xTop :=
+    s.fst.snd (inl (topVtxCode m)) (inr tt) tt
+  let fLast : cHom C (vec1Top (cObj C) m vInit) xTop :=
+    Eq.ndrec (cObj C) (vec1Get (cObj C) m vInit (topVtxCode m))
+      (fun u => cHom C u xTop)
+      fLastRaw
+      (vec1Top (cObj C) m vInit)
+      (vec1Get_topVtx (cObj C) m vInit)
+  (sInit, (xTop, fLast))
+
+def extendCat1Simplex_fLast (C : Cat1) (m : Nat) (g : Cat1StepGlue C m) :
+    cHom C (vec1Get (cObj C) m g.fst.fst.fst (topVtxCode m)) g.snd.fst :=
+  Eq.ndrec (cObj C) (vec1Top (cObj C) m g.fst.fst.fst)
+    (fun u => cHom C u g.snd.fst)
+    g.snd.snd
+    (vec1Get (cObj C) m g.fst.fst.fst (topVtxCode m))
+    (Eq.symm (vec1Get_topVtx (cObj C) m g.fst.fst.fst))
+
+def extendCat1Simplex_edge (C : Cat1) (m : Nat) (g : Cat1StepGlue C m)
+    (u v : SimplexMapCode 0 (Nat.succ m)) :
+    vtxLe (Nat.succ m) u v ->
+    cHom C
+      (vec1Get (cObj C) (Nat.succ m) (g.fst.fst.fst, g.snd.fst) u)
+      (vec1Get (cObj C) (Nat.succ m) (g.fst.fst.fst, g.snd.fst) v) := by
+  cases u with
+  | inl i =>
+    cases v with
+    | inl j => exact fun (hij : vtxLe m i j) => g.fst.fst.snd i j hij
+    | inr _ =>
+      exact fun _ =>
+        cComp C
+          (vec1Get (cObj C) m g.fst.fst.fst i)
+          (vec1Get (cObj C) m g.fst.fst.fst (topVtxCode m))
+          g.snd.fst
+          (extendCat1Simplex_fLast C m g)
+          (g.fst.fst.snd i (topVtxCode m) (vtxLeTop m i))
+  | inr _ =>
+    cases v with
+    | inl _ => exact fun (e : Empty) => gf4Absurd e
+    | inr _ => exact fun _ => cId C g.snd.fst
+
+theorem extendCat1Simplex_id (C : Cat1) (m : Nat) (g : Cat1StepGlue C m)
+    (u : SimplexMapCode 0 (Nat.succ m)) :
+    extendCat1Simplex_edge C m g u u (vtxLeAugRefl (Nat.succ (Nat.succ m)) u) =
+      cId C (vec1Get (cObj C) (Nat.succ m) (g.fst.fst.fst, g.snd.fst) u) := by
+  cases u with
+  | inl i => exact g.fst.snd.fst i
+  | inr _ => rfl
+
+theorem extendCat1Simplex_comp_top (C : Cat1) (m : Nat) (g : Cat1StepGlue C m)
+    (i j : SimplexMapCode 0 m) (hij : vtxLe m i j) :
+    cComp C
+      (vec1Get (cObj C) m g.fst.fst.fst i)
+      (vec1Get (cObj C) m g.fst.fst.fst (topVtxCode m))
+      g.snd.fst
+      (extendCat1Simplex_fLast C m g)
+      (g.fst.fst.snd i (topVtxCode m) (vtxLeTop m i)) =
+    cComp C
+      (vec1Get (cObj C) m g.fst.fst.fst i)
+      (vec1Get (cObj C) m g.fst.fst.fst j)
+      g.snd.fst
+      (cComp C
+        (vec1Get (cObj C) m g.fst.fst.fst j)
+        (vec1Get (cObj C) m g.fst.fst.fst (topVtxCode m))
+        g.snd.fst
+        (extendCat1Simplex_fLast C m g)
+        (g.fst.fst.snd j (topVtxCode m) (vtxLeTop m j)))
+      (g.fst.fst.snd i j hij) :=
+  let vInit := g.fst.fst.fst
+  let eInit := g.fst.fst.snd
+  let xTop := g.snd.fst
+  let fLast := extendCat1Simplex_fLast C m g
+  calc
+    cComp C _ _ xTop fLast (eInit i (topVtxCode m) (vtxLeTop m i))
+      = cComp C _ _ xTop fLast
+          (eInit i (topVtxCode m)
+            (vtxLeAugTrans (Nat.succ m) i j (topVtxCode m) hij (vtxLeTop m j))) :=
+        congrArg (cComp C _ _ xTop fLast)
+          (congrArg (eInit i (topVtxCode m))
+            (vtxLeAug_isProp (Nat.succ m) i (topVtxCode m) _ _))
+    _ = cComp C _ _ xTop fLast
+          (cComp C _ _ _ (eInit j (topVtxCode m) (vtxLeTop m j)) (eInit i j hij)) :=
+        congrArg (cComp C _ _ xTop fLast)
+          (g.fst.snd.snd i j (topVtxCode m) hij (vtxLeTop m j))
+    _ = cComp C _ _ xTop
+          (cComp C _ _ xTop fLast (eInit j (topVtxCode m) (vtxLeTop m j)))
+          (eInit i j hij) :=
+        cAssoc C _ _ _ xTop fLast _ _
+
+theorem extendCat1Simplex_comp (C : Cat1) (m : Nat) (g : Cat1StepGlue C m)
+    (u v w : SimplexMapCode 0 (Nat.succ m)) :
+    forall (huv : vtxLe (Nat.succ m) u v) (hvw : vtxLe (Nat.succ m) v w),
+      extendCat1Simplex_edge C m g u w (vtxLeAugTrans (Nat.succ (Nat.succ m)) u v w huv hvw) =
+        cComp C
+          (vec1Get (cObj C) (Nat.succ m) (g.fst.fst.fst, g.snd.fst) u)
+          (vec1Get (cObj C) (Nat.succ m) (g.fst.fst.fst, g.snd.fst) v)
+          (vec1Get (cObj C) (Nat.succ m) (g.fst.fst.fst, g.snd.fst) w)
+          (extendCat1Simplex_edge C m g v w hvw)
+          (extendCat1Simplex_edge C m g u v huv) := by
+  cases u with
+  | inl i =>
+    cases v with
+    | inl j =>
+      cases w with
+      | inl k =>
+        exact fun (hij : vtxLe m i j) (hjk : vtxLe m j k) =>
+          g.fst.snd.snd i j k hij hjk
+      | inr _ =>
+        exact fun (hij : vtxLe m i j) _ =>
+          extendCat1Simplex_comp_top C m g i j hij
+    | inr _ =>
+      cases w with
+      | inl _ => exact fun _ (ev : Empty) => gf4Absurd ev
+      | inr _ =>
+        exact fun _ _ =>
+          Eq.symm
+            (cIdLeft C (vec1Get (cObj C) m g.fst.fst.fst i) g.snd.fst
+              (cComp C _ _ g.snd.fst
+                (extendCat1Simplex_fLast C m g)
+                (g.fst.fst.snd i (topVtxCode m) (vtxLeTop m i))))
+  | inr _ =>
+    cases v with
+    | inl _ => exact fun (eu : Empty) => gf4Absurd eu
+    | inr _ =>
+      cases w with
+      | inl _ => exact fun _ (ev : Empty) => gf4Absurd ev
+      | inr _ => exact fun _ _ => Eq.symm (cIdLeft C g.snd.fst g.snd.fst (cId C g.snd.fst))
+
+def extendCat1Simplex (C : Cat1) (m : Nat)
+    (g : Cat1StepGlue C m) : Cat1FullSimplex C (Nat.succ m) :=
+  (((g.fst.fst.fst, g.snd.fst), extendCat1Simplex_edge C m g),
+    (extendCat1Simplex_id C m g, extendCat1Simplex_comp C m g))
+
+theorem ndrec_symm_cancel (A : Type) (a b : A) (P : A -> Type) (p : a = b) (x : P b) :
+    Eq.ndrec A a P (Eq.ndrec A b P x a (Eq.symm p)) b p = x :=
+  Eq.rec A a (fun (b' : A) (p' : a = b') =>
+    forall (x' : P b'), Eq.ndrec A a P (Eq.ndrec A b' P x' a (Eq.symm p')) b' p' = x')
+    (fun _ => rfl) b p x
+
+theorem ndrec_cancel_symm (A : Type) (a b : A) (P : A -> Type) (p : a = b) (x : P a) :
+    Eq.ndrec A b P (Eq.ndrec A a P x b p) a (Eq.symm p) = x :=
+  Eq.rec A a (fun (b' : A) (p' : a = b') =>
+    Eq.ndrec A b' P (Eq.ndrec A a P x b' p') a (Eq.symm p') = x)
+    rfl b p
+
+theorem restrictCat1Simplex_leftInv_top (C : Cat1) (m : Nat)
+    (s : Cat1FullSimplex C (Nat.succ m))
+    (i : SimplexMapCode 0 m) (huv : Unit) :
+    (extendCat1Simplex C m (restrictCat1Simplex C m s)).fst.snd (inl i) (inr tt) huv =
+      s.fst.snd (inl i) (inr tt) huv :=
+  let vInit := s.fst.fst.fst
+  let xTop := s.fst.fst.snd
+  let xI := vec1Get (cObj C) m vInit i
+  let xMid := vec1Get (cObj C) m vInit (topVtxCode m)
+  let vTop := vec1Top (cObj C) m vInit
+  let hTopEq := vec1Get_topVtx (cObj C) m vInit
+  let fRaw := s.fst.snd (inl (topVtxCode m)) (inr tt) tt
+  let hCancel := ndrec_cancel_symm (cObj C) xMid vTop (fun (z : cObj C) => cHom C z xTop) hTopEq fRaw
+  calc
+    cComp C xI xMid xTop
+        (Eq.ndrec (cObj C) vTop (fun z => cHom C z xTop)
+          (Eq.ndrec (cObj C) xMid
+            (fun z => cHom C z xTop) fRaw vTop hTopEq)
+          xMid (Eq.symm hTopEq))
+        (s.fst.snd (inl i) (inl (topVtxCode m)) (vtxLeTop m i))
+      = cComp C xI xMid xTop fRaw
+          (s.fst.snd (inl i) (inl (topVtxCode m)) (vtxLeTop m i)) :=
+        congrArg
+          (fun (k : cHom C xMid xTop) =>
+            cComp C xI xMid xTop k (s.fst.snd (inl i) (inl (topVtxCode m)) (vtxLeTop m i)))
+          hCancel
+    _ = s.fst.snd (inl i) (inr tt)
+          (vtxLeAugTrans (Nat.succ (Nat.succ m)) (inl i) (inl (topVtxCode m)) (inr tt)
+            (vtxLeTop m i) tt) :=
+        Eq.symm (s.snd.snd (inl i) (inl (topVtxCode m)) (inr tt) (vtxLeTop m i) tt)
+    _ = s.fst.snd (inl i) (inr tt) huv := rfl
+
+theorem restrictCat1Simplex_leftInv_edge (C : Cat1) (m : Nat)
+    (s : Cat1FullSimplex C (Nat.succ m))
+    (u v : SimplexMapCode 0 (Nat.succ m)) :
+    forall (huv : vtxLe (Nat.succ m) u v),
+      (extendCat1Simplex C m (restrictCat1Simplex C m s)).fst.snd u v huv =
+        s.fst.snd u v huv := by
+  cases u with
+  | inl i =>
+    cases v with
+    | inl j => exact fun (_ : vtxLe m i j) => rfl
+    | inr _ => exact fun (huv : Unit) => restrictCat1Simplex_leftInv_top C m s i huv
+  | inr _ =>
+    cases v with
+    | inl _ => exact fun (huv : Empty) => gf4Absurd huv
+    | inr _ => exact fun _ => Eq.symm (s.snd.fst (inr tt))
+
+def restrictCat1Simplex_isEquiv (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (m : Nat) :
+    IsEquivMap (restrictCat1Simplex C m) :=
+  (extendCat1Simplex C m,
+    (fun (s : Cat1FullSimplex C (Nat.succ m)) =>
+      let s' := extendCat1Simplex C m (restrictCat1Simplex C m s)
+      cat1FullSimplex_sameVtx_ext C hSetHom (Nat.succ m) s.fst.fst
+        s'.fst.snd s.fst.snd s'.snd s.snd
+        (restrictCat1Simplex_leftInv_edge C m s),
+     fun (g : Cat1StepGlue C m) =>
+      let sInit := g.fst
+      let vInit := sInit.fst.fst
+      let xTop := g.snd.fst
+      let f := g.snd.snd
+      let hTopEq := vec1Get_topVtx (cObj C) m vInit
+      let g' := restrictCat1Simplex C m (extendCat1Simplex C m g)
+      let hSInit : g'.fst = sInit :=
+        cat1FullSimplex_sameVtx_ext C hSetHom m vInit g'.fst.fst.snd sInit.fst.snd g'.fst.snd sInit.snd
+          (fun _ _ _ => rfl)
+      let fCast := Eq.ndrec (cObj C) (vec1Top (cObj C) m vInit) (fun z => cHom C z xTop)
+        f (vec1Get (cObj C) m vInit (topVtxCode m)) (Eq.symm hTopEq)
+      let hIdTop : sInit.fst.snd (topVtxCode m) (topVtxCode m) (vtxLeTop m (topVtxCode m)) =
+                   cId C (vec1Get (cObj C) m vInit (topVtxCode m)) :=
+        calc
+          sInit.fst.snd (topVtxCode m) (topVtxCode m) (vtxLeTop m (topVtxCode m))
+            = sInit.fst.snd (topVtxCode m) (topVtxCode m) (vtxLeAugRefl (Nat.succ m) (topVtxCode m)) :=
+              congrArg (sInit.fst.snd (topVtxCode m) (topVtxCode m))
+                (vtxLeAug_isProp (Nat.succ m) (topVtxCode m) (topVtxCode m) _ _)
+          _ = cId C (vec1Get (cObj C) m vInit (topVtxCode m)) := sInit.snd.fst (topVtxCode m)
+      let xMidG := vec1Get (cObj C) m vInit (topVtxCode m)
+      let vTopG := vec1Top (cObj C) m vInit
+      let hRaw :
+          cComp C xMidG xMidG xTop fCast
+            (sInit.fst.snd (topVtxCode m) (topVtxCode m) (vtxLeTop m (topVtxCode m))) = fCast :=
+        calc
+          cComp C xMidG xMidG xTop fCast
+              (sInit.fst.snd (topVtxCode m) (topVtxCode m) (vtxLeTop m (topVtxCode m)))
+            = cComp C xMidG xMidG xTop fCast (cId C xMidG) :=
+              congrArg (cComp C xMidG xMidG xTop fCast) hIdTop
+          _ = fCast := cIdRight C xMidG xTop fCast
+      let hSymmCancel := ndrec_symm_cancel (cObj C) xMidG vTopG (fun (z : cObj C) => cHom C z xTop) hTopEq f
+      let hFLast : g'.snd.snd = f :=
+        calc
+          g'.snd.snd
+            = Eq.ndrec (cObj C) xMidG (fun z => cHom C z xTop)
+                fCast vTopG hTopEq :=
+              congrArg
+                (fun (r : cHom C xMidG xTop) =>
+                  Eq.ndrec (cObj C) xMidG (fun z => cHom C z xTop)
+                    r vTopG hTopEq)
+                hRaw
+          _ = f := hSymmCancel
+      let mkGlue : forall (si : Cat1FullSimplex C m),
+          cHom C vTopG xTop ->
+          (vTopG = vec1Top (cObj C) m si.fst.fst) ->
+          Cat1StepGlue C m :=
+        fun si fl pTop =>
+          (si, (xTop, Eq.ndrec (cObj C) vTopG (fun u => cHom C u xTop) fl (vec1Top (cObj C) m si.fst.fst) pTop))
+      let h1 : g' = mkGlue sInit g'.snd.snd (congrArg (fun (u : Cat1FullSimplex C m) => vec1Top (cObj C) m u.fst.fst) hSInit) :=
+        Eq.rec
+          (Cat1FullSimplex C m)
+          g'.fst
+          (fun (si : Cat1FullSimplex C m) (hsi : g'.fst = si) =>
+            g' = mkGlue si g'.snd.snd (congrArg (fun (u : Cat1FullSimplex C m) => vec1Top (cObj C) m u.fst.fst) hsi))
+          rfl
+          sInit
+          hSInit
+      let h2 :
+          mkGlue sInit g'.snd.snd (congrArg (fun (u : Cat1FullSimplex C m) => vec1Top (cObj C) m u.fst.fst) hSInit) = g :=
+        calc
+          mkGlue sInit g'.snd.snd (congrArg (fun (u : Cat1FullSimplex C m) => vec1Top (cObj C) m u.fst.fst) hSInit)
+            = mkGlue sInit g'.snd.snd rfl :=
+              congrArg (mkGlue sInit g'.snd.snd)
+                (hSetObj vTopG vTopG (congrArg (fun (u : Cat1FullSimplex C m) => vec1Top (cObj C) m u.fst.fst) hSInit) rfl)
+          _ = g := congrArg (fun (fl : cHom C vTopG xTop) => ((sInit, (xTop, fl)) : Cat1StepGlue C m)) hFLast
+      Eq.trans h1 h2))
+
+theorem cat1Act_initFace_eq_restrictFst (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (m : Nat) (s : Cat1FullSimplex C (Nat.succ m)) :
+    cat1SimplexAct C m (Nat.succ m) (initFaceCode m) s =
+      (restrictCat1Simplex C m s).fst :=
+  let sL := cat1SimplexAct C m (Nat.succ m) (initFaceCode m) s
+  let sR := (restrictCat1Simplex C m s).fst
+  let hVtx : sL.fst.fst = sR.fst.fst :=
+    vec1_ext (cObj C) m sL.fst.fst sR.fst.fst (fun i =>
+      calc
+        vec1Get (cObj C) m sL.fst.fst i
+          = vec1Get (cObj C) (Nat.succ m) s.fst.fst (mapComp 0 m (Nat.succ m) (initFaceCode m) i) :=
+            vec1Get_tab (cObj C) m
+              (fun j => vec1Get (cObj C) (Nat.succ m) s.fst.fst (mapComp 0 m (Nat.succ m) (initFaceCode m) j)) i
+        _ = vec1Get (cObj C) m sR.fst.fst (mapCompAug 1 (Nat.succ m) (Nat.succ m) (mapIdAug (Nat.succ m)) i) := rfl
+        _ = vec1Get (cObj C) m sR.fst.fst i :=
+            congrArg (vec1Get (cObj C) m sR.fst.fst) (mapIdLeftAug 1 (Nat.succ m) i))
+  cat1FullSimplex_ext_setObj C hSetObj hSetHom m sL sR hVtx
+    (fun i j hij =>
+      let pi : mapComp 0 m (Nat.succ m) (initFaceCode m) i = inl i :=
+        congrArg (fun z => (inl z : SimplexMapCode 0 (Nat.succ m))) (mapIdLeftAug 1 (Nat.succ m) i)
+      let pj : mapComp 0 m (Nat.succ m) (initFaceCode m) j = inl j :=
+        congrArg (fun z => (inl z : SimplexMapCode 0 (Nat.succ m))) (mapIdLeftAug 1 (Nat.succ m) j)
+      let pa := congrArg (vec1Get (cObj C) (Nat.succ m) s.fst.fst) pi
+      let pb := congrArg (vec1Get (cObj C) (Nat.succ m) s.fst.fst) pj
+      calc
+        castCat1Hom C
+            (congrArg (fun u => vec1Get (cObj C) m u i) hVtx)
+            (congrArg (fun u => vec1Get (cObj C) m u j) hVtx)
+            (sL.fst.snd i j hij)
+          = castCat1Hom C pa pb
+              (s.fst.snd (mapComp 0 m (Nat.succ m) (initFaceCode m) i)
+                (mapComp 0 m (Nat.succ m) (initFaceCode m) j)
+                (mapCompAug_mono_byR (Nat.succ (Nat.succ m)) (Nat.succ m) (initFaceCode m) i j hij)) :=
+            castCat1Hom_trans C hSetObj _ _ pa _ _ pb _
+        _ = s.fst.snd (inl i) (inl j) hij :=
+            castCat1Hom_congr_idx C (Nat.succ m) s.fst.fst s.fst.snd pi pj _ hij pa pb rfl rfl)
+
+theorem cat1Act_lastEdge_toEdge_eq (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (m : Nat) (s : Cat1FullSimplex C (Nat.succ m)) :
+    cat1Simplex1ToEdge C (cat1SimplexAct C 1 (Nat.succ m) (lastEdgeCode m) s) =
+      (vec1Top (cObj C) m s.fst.fst.fst,
+        (s.fst.fst.snd, (restrictCat1Simplex C m s).snd.snd)) :=
+  let vInit := s.fst.fst.fst
+  let xTop := s.fst.fst.snd
+  let xMid := vec1Get (cObj C) m vInit (topVtxCode m)
+  let mPhi := fun (j : SimplexMapCode 0 1) => mapComp 0 1 (Nat.succ m) (lastEdgeCode m) j
+  let tabFn := fun (j : SimplexMapCode 0 1) => vec1Get (cObj C) (Nat.succ m) s.fst.fst (mPhi j)
+  let pGet0 : xMid = xMid := Eq.symm (vec1Get_tab (cObj C) 1 tabFn (inl (inr tt)))
+  let pGet1 : xTop = xTop := Eq.symm (vec1Get_tab (cObj C) 1 tabFn (inr tt))
+  let fRaw : cHom C xMid xTop := s.fst.snd (inl (topVtxCode m)) (inr tt) tt
+  let hCastEq : castCat1Hom C pGet0 pGet1 fRaw = fRaw :=
+    calc
+      castCat1Hom C pGet0 pGet1 fRaw
+        = castCat1Hom C (rfl : xMid = xMid) pGet1 fRaw :=
+          congrArg (fun (q : xMid = xMid) => castCat1Hom C q pGet1 fRaw) (hSetObj xMid xMid pGet0 rfl)
+      _ = castCat1Hom C (rfl : xMid = xMid) (rfl : xTop = xTop) fRaw :=
+          congrArg (fun (q : xTop = xTop) => castCat1Hom C (rfl : xMid = xMid) q fRaw) (hSetObj xTop xTop pGet1 rfl)
+      _ = fRaw := rfl
+  let hStep1 :
+      cat1Simplex1ToEdge C (cat1SimplexAct C 1 (Nat.succ m) (lastEdgeCode m) s) =
+        ((xMid, (xTop, fRaw)) : Cat1Nerve1 C) :=
+    congrArg
+      (fun (k : cHom C xMid xTop) => ((xMid, (xTop, k)) : Cat1Nerve1 C))
+      hCastEq
+  let hTop := vec1Get_topVtx (cObj C) m vInit
+  let hStep2 :
+      ((xMid, (xTop, fRaw)) : Cat1Nerve1 C) =
+        (vec1Top (cObj C) m vInit, (xTop, (restrictCat1Simplex C m s).snd.snd)) :=
+    Eq.rec
+      (cObj C)
+      xMid
+      (fun (u : cObj C) (hu : xMid = u) =>
+        ((xMid, (xTop, fRaw)) : Cat1Nerve1 C) =
+        (u, (xTop, Eq.ndrec (cObj C) xMid (fun z => cHom C z xTop) fRaw u hu)))
+      rfl
+      (vec1Top (cObj C) m vInit)
+      hTop
+  Eq.trans hStep1 hStep2
+
+def cat1StepGlue_fwd (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (j : Nat)
+    (g : Cat1StepGlue C (Nat.succ j)) :
+    (SegalSpinePosPair (fullCat1Nerve C hSetObj hSetHom) (Nat.succ j)).fst :=
+  let F := fullCat1Nerve C hSetObj hSetHom
+  let m := Nat.succ j
+  let prev := SegalSpinePosPair F j
+  let fnPrev := (segalSpineMapPosPair F j).fst
+  let topInvPrev := (segalSpineMapPosPair F j).snd
+  let sInit := g.fst
+  let vTop := vec1Top (cObj C) m sInit.fst.fst
+  let spInit := fnPrev sInit
+  let eLast := edgeToCat1Simplex1 C (vTop, g.snd)
+  let hMid : prev.snd spInit = fsSrc1 F eLast :=
+    cat1Simplex0_eq_of_obj_eq C hSetHom (prev.snd spInit) (fsSrc1 F eLast)
+      (calc
+        (prev.snd spInit).fst.fst
+          = (cat1SimplexAct C 0 m (topVtxCode m) sInit).fst.fst :=
+            congrArg (fun (u : Cat1FullSimplex C 0) => u.fst.fst) (topInvPrev sInit)
+        _ = vec1Top (cObj C) m sInit.fst.fst :=
+            vec1Get_topVtx (cObj C) m sInit.fst.fst)
+  (spInit, (eLast, hMid))
+
+theorem cat1StepGlue_bwdHX0 (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (j : Nat)
+    (ih : IsEquivMap (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst)
+    (p : (SegalSpinePosPair (fullCat1Nerve C hSetObj hSetHom) (Nat.succ j)).fst) :
+    (cat1Simplex1ToEdge C p.snd.fst).fst =
+      vec1Top (cObj C) (Nat.succ j) (ih.fst p.fst).fst.fst :=
+  let F := fullCat1Nerve C hSetObj hSetHom
+  let m := Nat.succ j
+  let prev := SegalSpinePosPair F j
+  let fnPrev := (segalSpineMapPosPair F j).fst
+  let topInvPrev := (segalSpineMapPosPair F j).snd
+  let spInit := p.fst
+  let eLast := p.snd.fst
+  let hMid := p.snd.snd
+  let sInit := ih.fst spInit
+  let ed := cat1Simplex1ToEdge C eLast
+  calc
+    ed.fst
+      = (fsSrc1 F eLast).fst.fst := rfl
+    _ = (prev.snd spInit).fst.fst :=
+        congrArg (fun (u : Cat1FullSimplex C 0) => u.fst.fst) (Eq.symm hMid)
+    _ = (prev.snd (fnPrev sInit)).fst.fst :=
+        congrArg (fun (sp : prev.fst) => (prev.snd sp).fst.fst) (Eq.symm (ih.snd.snd spInit))
+    _ = (cat1SimplexAct C 0 m (topVtxCode m) sInit).fst.fst :=
+        congrArg (fun (u : Cat1FullSimplex C 0) => u.fst.fst) (topInvPrev sInit)
+    _ = vec1Top (cObj C) m sInit.fst.fst :=
+        vec1Get_topVtx (cObj C) m sInit.fst.fst
+
+def cat1StepGlue_bwd (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (j : Nat)
+    (ih : IsEquivMap (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst)
+    (p : (SegalSpinePosPair (fullCat1Nerve C hSetObj hSetHom) (Nat.succ j)).fst) :
+    Cat1StepGlue C (Nat.succ j) :=
+  let m := Nat.succ j
+  let sInit := ih.fst p.fst
+  let ed := cat1Simplex1ToEdge C p.snd.fst
+  (sInit,
+    (ed.snd.fst,
+      Eq.ndrec (cObj C) ed.fst (fun z => cHom C z ed.snd.fst) ed.snd.snd
+        (vec1Top (cObj C) m sInit.fst.fst) (cat1StepGlue_bwdHX0 C hSetObj hSetHom j ih p)))
+
+theorem cat1StepGlue_leftInv (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (j : Nat)
+    (ih : IsEquivMap (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst)
+    (g : Cat1StepGlue C (Nat.succ j)) :
+    cat1StepGlue_bwd C hSetObj hSetHom j ih (cat1StepGlue_fwd C hSetObj hSetHom j g) = g :=
+  let m := Nat.succ j
+  let fg := cat1StepGlue_fwd C hSetObj hSetHom j g
+  let g' := cat1StepGlue_bwd C hSetObj hSetHom j ih fg
+  let vTopG := vec1Top (cObj C) m g.fst.fst.fst
+  let hSi : g'.fst = g.fst := ih.snd.fst g.fst
+  Eq.rec
+    (Cat1FullSimplex C m)
+    g.fst
+    (fun (si : Cat1FullSimplex C m) (_ : g.fst = si) =>
+      forall (p0 : vTopG = vec1Top (cObj C) m si.fst.fst),
+        ((si,
+          (g.snd.fst,
+            Eq.ndrec (cObj C) vTopG
+              (fun z => cHom C z g.snd.fst) g.snd.snd
+              (vec1Top (cObj C) m si.fst.fst) p0)) : Cat1StepGlue C m) =
+        g)
+    (fun (p0 : vTopG = vTopG) =>
+      congrArg
+        (fun (q : vTopG = vTopG) =>
+          ((g.fst,
+            (g.snd.fst,
+              Eq.ndrec (cObj C) vTopG
+                (fun z => cHom C z g.snd.fst) g.snd.snd
+                vTopG q)) : Cat1StepGlue C m))
+        (hSetObj vTopG vTopG p0 rfl))
+    g'.fst
+    (Eq.symm hSi)
+    (cat1StepGlue_bwdHX0 C hSetObj hSetHom j ih fg)
+
+theorem cat1StepGlue_rightInv (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (j : Nat)
+    (ih : IsEquivMap (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst)
+    (p : (SegalSpinePosPair (fullCat1Nerve C hSetObj hSetHom) (Nat.succ j)).fst) :
+    cat1StepGlue_fwd C hSetObj hSetHom j (cat1StepGlue_bwd C hSetObj hSetHom j ih p) = p :=
+  let F := fullCat1Nerve C hSetObj hSetHom
+  let m := Nat.succ j
+  let prev := SegalSpinePosPair F j
+  let cur := SegalSpinePosPair F m
+  let hSetX0 := cat1Simplex0_isSet C hSetObj hSetHom
+  let p' := cat1StepGlue_fwd C hSetObj hSetHom j (cat1StepGlue_bwd C hSetObj hSetHom j ih p)
+  let hSp : p'.fst = p.fst := ih.snd.snd p.fst
+  let ed := cat1Simplex1ToEdge C p.snd.fst
+  let sInit := ih.fst p.fst
+  let hX0 : ed.fst = vec1Top (cObj C) m sInit.fst.fst := cat1StepGlue_bwdHX0 C hSetObj hSetHom j ih p
+  let hEdEq :
+      ((vec1Top (cObj C) m sInit.fst.fst,
+        (ed.snd.fst,
+          Eq.ndrec (cObj C) ed.fst (fun z => cHom C z ed.snd.fst) ed.snd.snd
+            (vec1Top (cObj C) m sInit.fst.fst) hX0)) : Cat1Nerve1 C) = ed :=
+    Eq.rec
+      (cObj C)
+      ed.fst
+      (fun (vT : cObj C) (hv : ed.fst = vT) =>
+        ((vT,
+          (ed.snd.fst,
+            Eq.ndrec (cObj C) ed.fst (fun z => cHom C z ed.snd.fst) ed.snd.snd vT hv)) :
+          Cat1Nerve1 C) = ed)
+      rfl
+      (vec1Top (cObj C) m sInit.fst.fst)
+      hX0
+  let hELast : p'.snd.fst = p.snd.fst :=
+    calc
+      p'.snd.fst
+        = edgeToCat1Simplex1 C ed := congrArg (edgeToCat1Simplex1 C) hEdEq
+      _ = p.snd.fst := (cat1Simplex1_equiv_edge C hSetHom).snd.fst p.snd.fst
+  Eq.rec
+    prev.fst
+    p'.fst
+    (fun (sp2 : prev.fst) (_ : p'.fst = sp2) =>
+      forall (r2 : Sigma (e1 : Cat1FullSimplex C 1), prev.snd sp2 = fsSrc1 F e1),
+        p'.snd.fst = r2.fst ->
+        p' = ((sp2, r2) : cur.fst))
+    (fun (r2 : Sigma (e1 : Cat1FullSimplex C 1), prev.snd p'.fst = fsSrc1 F e1)
+         (hb0 : p'.snd.fst = r2.fst) =>
+      congrArg
+        (fun (r : Sigma (e1 : Cat1FullSimplex C 1), prev.snd p'.fst = fsSrc1 F e1) =>
+          ((p'.fst, r) : cur.fst))
+        (sigma_prop_ext
+          (Cat1FullSimplex C 1)
+          (fun e1 => prev.snd p'.fst = fsSrc1 F e1)
+          (fun e1 => hSetX0 (prev.snd p'.fst) (fsSrc1 F e1))
+          p'.snd
+          r2
+          hb0))
+    p.fst
+    hSp
+    p.snd
+    hELast
+
+theorem cat1StepGlue_comm (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (j : Nat)
+    (s : Cat1FullSimplex C (Nat.succ (Nat.succ j))) :
+    cat1StepGlue_fwd C hSetObj hSetHom j (restrictCat1Simplex C (Nat.succ j) s) =
+      (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) (Nat.succ j)).fst s :=
+  let F := fullCat1Nerve C hSetObj hSetHom
+  let m := Nat.succ j
+  let prev := SegalSpinePosPair F j
+  let cur := SegalSpinePosPair F m
+  let fnPrev := (segalSpineMapPosPair F j).fst
+  let hSetX0 := cat1Simplex0_isSet C hSetObj hSetHom
+  let lhs := cat1StepGlue_fwd C hSetObj hSetHom j (restrictCat1Simplex C m s)
+  let rhs := (segalSpineMapPosPair F m).fst s
+  let h1 : lhs.fst = rhs.fst :=
+    congrArg fnPrev (Eq.symm (cat1Act_initFace_eq_restrictFst C hSetObj hSetHom m s))
+  let h2 : lhs.snd.fst = rhs.snd.fst :=
+    calc
+      lhs.snd.fst
+        = edgeToCat1Simplex1 C
+            (cat1Simplex1ToEdge C (cat1SimplexAct C 1 (Nat.succ m) (lastEdgeCode m) s)) :=
+          congrArg (edgeToCat1Simplex1 C) (Eq.symm (cat1Act_lastEdge_toEdge_eq C hSetObj m s))
+      _ = rhs.snd.fst :=
+          (cat1Simplex1_equiv_edge C hSetHom).snd.fst
+            (cat1SimplexAct C 1 (Nat.succ m) (lastEdgeCode m) s)
+  Eq.rec
+    prev.fst
+    lhs.fst
+    (fun (sp2 : prev.fst) (_ : lhs.fst = sp2) =>
+      forall (r2 : Sigma (e1 : Cat1FullSimplex C 1), prev.snd sp2 = fsSrc1 F e1),
+        lhs.snd.fst = r2.fst ->
+        lhs = ((sp2, r2) : cur.fst))
+    (fun (r2 : Sigma (e1 : Cat1FullSimplex C 1), prev.snd lhs.fst = fsSrc1 F e1)
+         (hb0 : lhs.snd.fst = r2.fst) =>
+      congrArg
+        (fun (r : Sigma (e1 : Cat1FullSimplex C 1), prev.snd lhs.fst = fsSrc1 F e1) =>
+          ((lhs.fst, r) : cur.fst))
+        (sigma_prop_ext
+          (Cat1FullSimplex C 1)
+          (fun e1 => prev.snd lhs.fst = fsSrc1 F e1)
+          (fun e1 => hSetX0 (prev.snd lhs.fst) (fsSrc1 F e1))
+          lhs.snd
+          r2
+          hb0))
+    rhs.fst
+    h1
+    rhs.snd
+    h2
+
+def cat1StepGlue_equiv_spinePos (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (j : Nat)
+    (ih : IsEquivMap (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst) :
+    Sigma
+      (fwd :
+        Cat1StepGlue C (Nat.succ j) ->
+        (SegalSpinePosPair (fullCat1Nerve C hSetObj hSetHom) (Nat.succ j)).fst),
+      Prod
+        (IsEquivMap fwd)
+        (forall (s : Cat1FullSimplex C (Nat.succ (Nat.succ j))),
+          fwd (restrictCat1Simplex C (Nat.succ j) s) =
+            (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) (Nat.succ j)).fst s) :=
+  (cat1StepGlue_fwd C hSetObj hSetHom j,
+    ((cat1StepGlue_bwd C hSetObj hSetHom j ih,
+      (cat1StepGlue_leftInv C hSetObj hSetHom j ih,
+       cat1StepGlue_rightInv C hSetObj hSetHom j ih)),
+     cat1StepGlue_comm C hSetObj hSetHom j))
+
+def fullCat1NervePos_isEquiv (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (k : Nat) :
+    IsEquivMap (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) k).fst :=
+  Nat.rec
+    (fun (j : Nat) =>
+      IsEquivMap (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst)
+    (id_isEquivMap (Cat1FullSimplex C 1))
+    (fun (j : Nat)
+         (ih : IsEquivMap (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst) =>
+      let m := Nat.succ j
+      let step := cat1StepGlue_equiv_spinePos C hSetObj hSetHom j ih
+      homotopy_isEquivMap
+        (fun (s : Cat1FullSimplex C (Nat.succ m)) => step.fst (restrictCat1Simplex C m s))
+        (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) m).fst
+        step.snd.snd
+        (comp_isEquivMap step.fst (restrictCat1Simplex C m) step.snd.fst
+          (restrictCat1Simplex_isEquiv C hSetObj hSetHom m)))
+    k
+
+/-- **Theorem (`fullCat1Nerve_isAllNSegalSpace`, `0` Axioms)**:
+    Every set-level 1-category `(C, hSetObj, hSetHom)` induces an **All-`n` Segal Space**
+    `fullCat1Nerve C hSetObj hSetHom : FullSimplicialSpace` across **all `n : Nat` (`∀ n : Nat`)**! -/
+def fullCat1Nerve_isAllNSegalSpace (C : Cat1)
+    (hSetObj : IsSetGrpd (cObj C))
+    (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y)) :
+    IsAllNSegalSpace (fullCat1Nerve C hSetObj hSetHom) :=
+  fun (n : Nat) =>
+    Nat.rec
+      (fun (m : Nat) => IsEquivMap (segalSpineMapN (fullCat1Nerve C hSetObj hSetHom) m))
+      (id_isEquivMap (Cat1FullSimplex C 0))
+      (fun (k : Nat) _ => fullCat1NervePos_isEquiv C hSetObj hSetHom k)
+      n
+
+-- 4B. Gaunt `WalkingArrowCat1` vs. Non-Univalent `IndiscreteBoolCat1` (`NC-36b` ii)
+
+theorem segArrowHom_isSet (a b : Bool) : IsSetGrpd (SegArrowHom a b) :=
+  IsTruncFromProp.succ 0 (SegArrowHom a b) (segArrowHom_isProp a b)
+
+def fullWalkingArrowNerve : FullSimplicialSpace :=
+  fullCat1Nerve WalkingArrowCat1 seg_bool_isSet segArrowHom_isSet
+
+def fullWalkingArrowNerve_isAllNSegalSpace : IsAllNSegalSpace fullWalkingArrowNerve :=
+  fullCat1Nerve_isAllNSegalSpace WalkingArrowCat1 seg_bool_isSet segArrowHom_isSet
+
+theorem fullWalkingArrow_biInv_endpoints_eq
+    (e : Cat1FullSimplex WalkingArrowCat1 1)
+    (w : HomotopyBiInvData (fullToSimplicialSpace2 fullWalkingArrowNerve) e) :
+    e.fst.fst.fst = e.fst.fst.snd :=
+  let S2 := fullToSimplicialSpace2 fullWalkingArrowNerve
+  let gL := w.fst.fst
+  let tL := w.fst.snd.fst
+  let h01 : ssEdge01 S2 tL = e := w.fst.snd.snd.fst
+  let h12 : ssEdge12 S2 tL = gL := w.fst.snd.snd.snd.fst
+  let h02 : ssEdge02 S2 tL = ssDeg0 S2 (ssSrc1 S2 e) := w.fst.snd.snd.snd.snd
+  -- Notice `tL.fst.fst : Vec1 Bool 2 = Prod (Prod Bool Bool) Bool = ((b0, b1), b2)`!
+  let b0 := tL.fst.fst.fst.fst
+  let b1 := tL.fst.fst.fst.snd
+  let b2 := tL.fst.fst.snd
+  let hE0 : b0 = e.fst.fst.fst := congrArg (fun (u : Cat1FullSimplex WalkingArrowCat1 1) => u.fst.fst.fst) h01
+  let hE1 : b1 = e.fst.fst.snd := congrArg (fun (u : Cat1FullSimplex WalkingArrowCat1 1) => u.fst.fst.snd) h01
+  let hG0 : b1 = gL.fst.fst.fst := congrArg (fun (u : Cat1FullSimplex WalkingArrowCat1 1) => u.fst.fst.fst) h12
+  let hG1 : b2 = gL.fst.fst.snd := congrArg (fun (u : Cat1FullSimplex WalkingArrowCat1 1) => u.fst.fst.snd) h12
+  let hB2 : b2 = e.fst.fst.fst := congrArg (fun (u : Cat1FullSimplex WalkingArrowCat1 1) => u.fst.fst.snd) h02
+  let hGsrc : gL.fst.fst.fst = e.fst.fst.snd := Eq.trans (Eq.symm hG0) hE1
+  let hGtgt : gL.fst.fst.snd = e.fst.fst.fst := Eq.trans (Eq.symm hG1) hB2
+  let gMor := (cat1Simplex1ToEdge WalkingArrowCat1 gL).snd.snd
+  let eMor := (cat1Simplex1ToEdge WalkingArrowCat1 e).snd.snd
+  let rev1 : SegArrowHom e.fst.fst.snd gL.fst.fst.snd :=
+    Eq.ndrec Bool gL.fst.fst.fst (fun u => SegArrowHom u gL.fst.fst.snd) gMor e.fst.fst.snd hGsrc
+  let rev : SegArrowHom e.fst.fst.snd e.fst.fst.fst :=
+    Eq.ndrec Bool gL.fst.fst.snd (fun v => SegArrowHom e.fst.fst.snd v) rev1 e.fst.fst.fst hGtgt
+  segArrow_antisymm e.fst.fst.fst e.fst.fst.snd eMor rev
+
+def fullWalkingArrowNerve_isCompleteAllNSegalSpace :
+    IsCompleteAllNSegalSpace fullWalkingArrowNerve :=
+  let S2 := fullToSimplicialSpace2 fullWalkingArrowNerve
+  let eqv0 := cat1Simplex0_equiv_obj WalkingArrowCat1 segArrowHom_isSet
+  let eqv1 := cat1Simplex1_equiv_edge WalkingArrowCat1 segArrowHom_isSet
+  let invMap : IsoSpaceTot S2 -> Cat1FullSimplex WalkingArrowCat1 0 :=
+    fun u => cat1ObjToSimplex0 WalkingArrowCat1 u.fst.fst.fst.fst
+  (fullWalkingArrowNerve_isAllNSegalSpace,
+    (invMap,
+      (fun (s0 : Cat1FullSimplex WalkingArrowCat1 0) => eqv0.snd.fst s0,
+       fun (u : IsoSpaceTot S2) =>
+        let e := u.fst
+        let hEq : e.fst.fst.fst = e.fst.fst.snd :=
+          PropTrunc.rec
+            (seg_bool_isSet e.fst.fst.fst e.fst.fst.snd)
+            (fullWalkingArrow_biInv_endpoints_eq e)
+            u.snd
+        let x := e.fst.fst.fst
+        let d := ssDeg0 S2 (cat1ObjToSimplex0 WalkingArrowCat1 x)
+        let dMor := (cat1Simplex1ToEdge WalkingArrowCat1 d).snd.snd
+        let hEdgeEq : cat1Simplex1ToEdge WalkingArrowCat1 d = cat1Simplex1ToEdge WalkingArrowCat1 e :=
+          Eq.rec
+            Bool
+            x
+            (fun (y : Bool) (_ : x = y) =>
+              forall (mor : SegArrowHom x y),
+                ((x, (x, dMor)) : Cat1Nerve1 WalkingArrowCat1) =
+                ((x, (y, mor)) : Cat1Nerve1 WalkingArrowCat1))
+            (fun (mor : SegArrowHom x x) =>
+              congrArg
+                (fun (m : SegArrowHom x x) => ((x, (x, m)) : Cat1Nerve1 WalkingArrowCat1))
+                (segArrowHom_isProp x x dMor mor))
+            e.fst.fst.snd
+            hEq
+            (cat1Simplex1ToEdge WalkingArrowCat1 e).snd.snd
+        let hSimpEq : d = e :=
+          calc
+            d = edgeToCat1Simplex1 WalkingArrowCat1 (cat1Simplex1ToEdge WalkingArrowCat1 d) :=
+              Eq.symm (eqv1.snd.fst d)
+            _ = edgeToCat1Simplex1 WalkingArrowCat1 (cat1Simplex1ToEdge WalkingArrowCat1 e) :=
+              congrArg (edgeToCat1Simplex1 WalkingArrowCat1) hEdgeEq
+            _ = e := eqv1.snd.fst e
+        seg_sigma_prop_ext
+          (Cat1FullSimplex WalkingArrowCat1 1)
+          (IsIsoSimplex S2)
+          (isIsoSimplex_isProp S2)
+          (idToIsoTot S2 (invMap u))
+          u
+          hSimpEq)))
+
+/-- **`NC-36b` (ii) Full `IndiscreteBoolCat1` Nerve**:
+    satisfies `IsAllNSegalSpace` for **all `n : Nat`**, yet **refutes `IsCompleteAllNSegalSpace -> Empty`**! -/
+def fullIndiscreteBoolNerve : FullSimplicialSpace :=
+  fullCat1Nerve IndiscreteBoolCat1 seg_bool_isSet (fun _ _ => unit_isSet)
+
+def fullIndiscreteBoolNerve_isAllNSegalSpace :
+    IsAllNSegalSpace fullIndiscreteBoolNerve :=
+  fullCat1Nerve_isAllNSegalSpace IndiscreteBoolCat1 seg_bool_isSet (fun _ _ => unit_isSet)
+
+def fullIndiscreteBoolFlip2 (b0 b1 b2 : Bool) : Cat1FullSimplex IndiscreteBoolCat1 2 :=
+  (((((b0, b1), b2), fun _ _ _ => tt)),
+    (fun _ => rfl, fun _ _ _ _ _ => rfl))
+
+def fullIndiscreteBoolFlipIso :
+    IsoSpaceTot (fullToSimplicialSpace2 fullIndiscreteBoolNerve) :=
+  let S2 := fullToSimplicialSpace2 fullIndiscreteBoolNerve
+  let eqv1 := cat1Simplex1_equiv_edge IndiscreteBoolCat1 (fun _ _ => unit_isSet)
+  let e01 := edgeToCat1Simplex1 IndiscreteBoolCat1 (false, (true, tt))
+  let e10 := edgeToCat1Simplex1 IndiscreteBoolCat1 (true, (false, tt))
+  let tL := fullIndiscreteBoolFlip2 false true false
+  let tR := fullIndiscreteBoolFlip2 true false true
+  let mk1Eq : forall (a b : Cat1FullSimplex IndiscreteBoolCat1 1),
+      a.fst.fst = b.fst.fst -> a = b :=
+    fun a b hV =>
+      calc
+        a = edgeToCat1Simplex1 IndiscreteBoolCat1 (cat1Simplex1ToEdge IndiscreteBoolCat1 a) :=
+          Eq.symm (eqv1.snd.fst a)
+        _ = edgeToCat1Simplex1 IndiscreteBoolCat1 (cat1Simplex1ToEdge IndiscreteBoolCat1 b) :=
+          congrArg
+            (fun (p : Prod Bool Bool) =>
+              edgeToCat1Simplex1 IndiscreteBoolCat1 (p.fst, (p.snd, tt)))
+            hV
+        _ = b := eqv1.snd.fst b
+  (e01,
+    PropTrunc.mk
+      ((e10,
+        (tL,
+          (mk1Eq (ssEdge01 S2 tL) e01 rfl,
+            (mk1Eq (ssEdge12 S2 tL) e10 rfl,
+             mk1Eq (ssEdge02 S2 tL) (ssDeg0 S2 (ssSrc1 S2 e01)) rfl)))),
+       (e10,
+        (tR,
+          (mk1Eq (ssEdge01 S2 tR) e10 rfl,
+            (mk1Eq (ssEdge12 S2 tR) e01 rfl,
+             mk1Eq (ssEdge02 S2 tR) (ssDeg0 S2 (ssTgt1 S2 e01)) rfl))))))
+
+theorem fullIndiscreteBoolNerve_not_completeAllNSegal
+    (hComp : IsCompleteAllNSegalSpace fullIndiscreteBoolNerve) :
+    Empty :=
+  let S2 := fullToSimplicialSpace2 fullIndiscreteBoolNerve
+  let inv := hComp.snd.fst
+  let rightInv := hComp.snd.snd.snd
+  let s0 := inv fullIndiscreteBoolFlipIso
+  let b := s0.fst.fst
+  let hEq : idToIsoTot S2 s0 = fullIndiscreteBoolFlipIso :=
+    rightInv fullIndiscreteBoolFlipIso
+  let hbFalse : b = false :=
+    congrArg (fun (u : IsoSpaceTot S2) => u.fst.fst.fst.fst) hEq
+  let hbTrue : b = true :=
+    congrArg (fun (u : IsoSpaceTot S2) => u.fst.fst.fst.snd) hEq
+  seg_bool_false_ne_true (Eq.trans (Eq.symm hbFalse) hbTrue)
+
+-- ============================================================================
+-- 5. `Nat`-Indexed `iteratedPathOut` Tower & Thin 2-Complicial `(∞, 2)` Stratification (`NC-36b` iii)
+-- ============================================================================
+
+/-- `Nat`-indexed total space of `n`-simplices `iteratedPathOutTotal n C` of ANY native
+    `C : StrictCat 0` (`0 ↦ Obj C`, `succ k ↦ Sigma (x0 : Obj C), iteratedPathOutTotal k (PathOut C x0)`):
+    - `n = 0`: `Obj C`,
+    - `n = 1`: `Sigma (x0 : Obj C), Obj (S1Cat C x0)`,
+    - `n = 2`: `Sigma (x0 : Obj C), Sigma (e01 : Obj (S1Cat C x0)), Obj (S2Cat C x0 e01)`,
+    - `n = 3`: `Sigma (x0 : Obj C), Sigma (e01 : ...), Sigma (t012 : ...), Obj (S3Cat C x0 e01 t012)`! -/
+def iteratedPathOutTotal (n : Nat) : StrictCat 0 -> Type :=
+  Nat.rec
+    (fun _ => StrictCat 0 -> Type)
+    (fun (C : StrictCat 0) => Obj C)
+    (fun (_ : Nat) (ih : StrictCat 0 -> Type) (C : StrictCat 0) =>
+      Sigma (x0 : Obj C), ih (PathOut C x0))
+    n
+
+def iteratedPathOutBaseVtx (n : Nat) :
+    forall (C : StrictCat 0), iteratedPathOutTotal n C -> Obj C :=
+  Nat.rec
+    (fun (k : Nat) => forall (C : StrictCat 0), iteratedPathOutTotal k C -> Obj C)
+    (fun (_ : StrictCat 0) (x : _) => x)
+    (fun (_ : Nat) _ (_ : StrictCat 0) (s : _) => s.fst)
+    n
+
+def iteratedPathOutConstSimplex (n : Nat) :
+    forall (C : StrictCat 0) (x : Obj C), iteratedPathOutTotal n C :=
+  Nat.rec
+    (fun (k : Nat) => forall (C : StrictCat 0) (x : Obj C), iteratedPathOutTotal k C)
+    (fun (_ : StrictCat 0) (x : _) => x)
+    (fun (_ : Nat) (ih : forall (D : StrictCat 0) (y : Obj D), _)
+         (C : StrictCat 0) (x : Obj C) =>
+      (x, ih (PathOut C x) (x, idCat C x)))
+    n
+
+theorem iteratedPathOutBaseVtx_const (n : Nat) (C : StrictCat 0) (x : Obj C) :
+    iteratedPathOutBaseVtx n C (iteratedPathOutConstSimplex n C x) = x :=
+  Nat.rec
+    (fun (k : Nat) =>
+      iteratedPathOutBaseVtx k C (iteratedPathOutConstSimplex k C x) = x)
+    rfl
+    (fun (_ : Nat) _ => rfl)
+    n
+
+/-- Pointed `Nat`-indexed `PathOut` category & totally-degenerate `n`-simplex pair `(S_n(C, x0), reflOut^n(x0))`! -/
+def iteratedPathOutDegPair (C : StrictCat 0) (x0 : Obj C) (n : Nat) :
+    Sigma (Sn : StrictCat 0), Obj Sn :=
+  Nat.rec
+    (fun _ => Sigma (Sn : StrictCat 0), Obj Sn)
+    (C, x0)
+    (fun (_ : Nat) (prev : Sigma (Sn : StrictCat 0), Obj Sn) =>
+      (PathOut prev.fst prev.snd, (prev.snd, idCat prev.fst prev.snd)))
+    n
+
+-- 5A. Full `DeltaCat1ᵒᵖ` 2-Cell Space `FullBool2CellSpace` Refuting `IsAllNSegalSpace` at `n = 2`
+
+def Bool2CellSimplexLaws (n : Nat) (f : SimplexMapCode 2 n -> Bool) : Type :=
+  forall (u : SimplexMapCode 1 n),
+    Prod
+      (f (mapComp 2 1 n u (deltaCodeg 1 0)) = false)
+      (f (mapComp 2 1 n u (deltaCodeg 1 1)) = false)
+
+theorem bool2CellSimplexLaws_isProp (n : Nat) (f : SimplexMapCode 2 n -> Bool) :
+    IsProp (Bool2CellSimplexLaws n f) :=
+  pi_isProp (SimplexMapCode 1 n) _ (fun u =>
+    prod_isProp _ _
+      (seg_bool_isSet (f (mapComp 2 1 n u (deltaCodeg 1 0))) false)
+      (seg_bool_isSet (f (mapComp 2 1 n u (deltaCodeg 1 1))) false))
+
+def Bool2CellSimplex (n : Nat) : Type :=
+  Sigma (f : SimplexMapCode 2 n -> Bool), Bool2CellSimplexLaws n f
+
+def bool2CellAct (p n : Nat) (phi : SimplexMapCode p n) (s : Bool2CellSimplex n) :
+    Bool2CellSimplex p :=
+  (fun (psi : SimplexMapCode 2 p) => s.fst (mapComp 2 p n phi psi),
+    fun (u : SimplexMapCode 1 p) =>
+      (calc
+        s.fst (mapComp 2 p n phi (mapComp 2 1 p u (deltaCodeg 1 0)))
+          = s.fst (mapComp 2 1 n (mapComp 1 p n phi u) (deltaCodeg 1 0)) :=
+            congrArg s.fst (mapAssocAug 3 2 (Nat.succ p) (Nat.succ n) phi u (deltaCodeg 1 0))
+        _ = false := (s.snd (mapComp 1 p n phi u)).fst,
+       calc
+        s.fst (mapComp 2 p n phi (mapComp 2 1 p u (deltaCodeg 1 1)))
+          = s.fst (mapComp 2 1 n (mapComp 1 p n phi u) (deltaCodeg 1 1)) :=
+            congrArg s.fst (mapAssocAug 3 2 (Nat.succ p) (Nat.succ n) phi u (deltaCodeg 1 1))
+        _ = false := (s.snd (mapComp 1 p n phi u)).snd))
+
+def FullBool2CellSpace : FullSimplicialSpace :=
+  (Bool2CellSimplex,
+    (bool2CellAct,
+      (fun (n : Nat) (s : Bool2CellSimplex n) =>
+        sigma_prop_ext
+          (SimplexMapCode 2 n -> Bool)
+          (Bool2CellSimplexLaws n)
+          (bool2CellSimplexLaws_isProp n)
+          (bool2CellAct n n (mapId n) s)
+          s
+          (gf4_funext
+            (fun (psi : SimplexMapCode 2 n) => s.fst (mapComp 2 n n (mapId n) psi))
+            s.fst
+            (fun (psi : SimplexMapCode 2 n) => congrArg s.fst (mapIdLeftAug 3 (Nat.succ n) psi))),
+       fun (p q n : Nat) (g : SimplexMapCode q n) (f : SimplexMapCode p q) (s : Bool2CellSimplex n) =>
+        sigma_prop_ext
+          (SimplexMapCode 2 p -> Bool)
+          (Bool2CellSimplexLaws p)
+          (bool2CellSimplexLaws_isProp p)
+          (bool2CellAct p n (mapComp p q n g f) s)
+          (bool2CellAct p q f (bool2CellAct q n g s))
+          (gf4_funext
+            (fun (psi : SimplexMapCode 2 p) => s.fst (mapComp 2 p n (mapComp p q n g f) psi))
+            (fun (psi : SimplexMapCode 2 p) => s.fst (mapComp 2 q n g (mapComp 2 p q f psi)))
+            (fun (psi : SimplexMapCode 2 p) =>
+              congrArg s.fst (Eq.symm (mapAssocAug 3 (Nat.succ p) (Nat.succ q) (Nat.succ n) g f psi)))))))
+
+def isMapId2 (psi : SimplexMapCode 2 2) : Bool :=
+  sumCase
+    (fun (_ : SimplexMapAug 3 2) => false)
+    (fun (t2 : SimplexMapAug 2 3) =>
+      sumCase
+        (fun (s2 : SimplexMapAug 2 2) =>
+          sumCase
+            (fun (_ : SimplexMapAug 2 1) => false)
+            (fun (t1 : SimplexMapAug 1 2) =>
+              sumCase
+                (fun (s1 : SimplexMapAug 1 1) =>
+                  sumCase (fun (e : Empty) => gf4Absurd e) (fun (_ : Unit) => true) s1)
+                (fun (_ : Unit) => false)
+                t1)
+            s2)
+        (fun (_ : SimplexMapAug 1 3) => false)
+        t2)
+    psi
+
+def fullBool2CellSimplexFalse : Bool2CellSimplex 2 :=
+  (fun (_ : SimplexMapCode 2 2) => false, fun (_ : SimplexMapCode 1 2) => (rfl, rfl))
+
+theorem isMapId2_kill_codeg (u : SimplexMapCode 1 2) :
+    Prod
+      (isMapId2 (mapComp 2 1 2 u (deltaCodeg 1 0)) = false)
+      (isMapId2 (mapComp 2 1 2 u (deltaCodeg 1 1)) = false) := by
+  cases u with
+  | inl _ => exact (rfl, rfl)
+  | inr uTake =>
+    cases uTake with
+    | inl u1 =>
+      cases u1 with
+      | inl u0 =>
+        cases u0 with
+        | inl e => exact gf4Absurd e
+        | inr _ => exact (rfl, rfl)
+      | inr _ => exact (rfl, rfl)
+    | inr _ => exact (rfl, rfl)
+
+def fullBool2CellSimplexTrue : Bool2CellSimplex 2 :=
+  (isMapId2, isMapId2_kill_codeg)
+
+theorem isMapId2_lastEdge_false (w : SimplexMapCode 2 1) :
+    isMapId2 (mapComp 2 1 2 (lastEdgeCode 1) w) = false := by
+  cases w with
+  | inl wSkip =>
+    cases wSkip with
+    | inl e => exact gf4Absurd e
+    | inr w21 =>
+      cases w21 with
+      | inl e => exact gf4Absurd e
+      | inr w11 =>
+        cases w11 with
+        | inl e => exact gf4Absurd e
+        | inr _ => rfl
+  | inr wTake =>
+    cases wTake with
+    | inl w21 =>
+      cases w21 with
+      | inl e => exact gf4Absurd e
+      | inr w11 =>
+        cases w11 with
+        | inl e => exact gf4Absurd e
+        | inr _ => rfl
+    | inr w12 =>
+      cases w12 with
+      | inl w11 =>
+        cases w11 with
+        | inl e => exact gf4Absurd e
+        | inr _ => rfl
+      | inr _ => rfl
+
+theorem bool2Cell0_const_false (s : Bool2CellSimplex 0) (psi : SimplexMapCode 2 0) :
+    false = s.fst psi := by
+  cases psi with
+  | inl e => exact gf4Absurd e
+  | inr p1 =>
+    cases p1 with
+    | inl e => exact gf4Absurd e
+    | inr p2 =>
+      cases p2 with
+      | inl e => exact gf4Absurd e
+      | inr _ => exact Eq.symm ((s.snd (inr (inr tt))).fst)
+
+/-- **`NC-36b` (iii.a) Full 2-Cell Space Refutes `IsAllNSegalSpace` (`fullBool2CellSpace_not_allNSegal`)**:
+    `FullBool2CellSpace` is a genuine all-`n` `FullSimplicialSpace`, yet refutes
+    `IsAllNSegalSpace FullBool2CellSpace -> Empty` at `n = 2`! -/
+theorem fullBool2CellSpace_not_allNSegal
+    (hAll : IsAllNSegalSpace FullBool2CellSpace) :
+    Empty :=
+  let hSeg2 := hAll 2
+  let inv2 := hSeg2.fst
+  let leftInv2 := hSeg2.snd.fst
+  let hInitEq :
+      bool2CellAct 1 2 (initFaceCode 1) fullBool2CellSimplexFalse =
+        bool2CellAct 1 2 (initFaceCode 1) fullBool2CellSimplexTrue :=
+    sigma_prop_ext
+      (SimplexMapCode 2 1 -> Bool)
+      (Bool2CellSimplexLaws 1)
+      (bool2CellSimplexLaws_isProp 1)
+      (bool2CellAct 1 2 (initFaceCode 1) fullBool2CellSimplexFalse)
+      (bool2CellAct 1 2 (initFaceCode 1) fullBool2CellSimplexTrue)
+      rfl
+  let hLastEq :
+      bool2CellAct 1 2 (lastEdgeCode 1) fullBool2CellSimplexFalse =
+        bool2CellAct 1 2 (lastEdgeCode 1) fullBool2CellSimplexTrue :=
+    sigma_prop_ext
+      (SimplexMapCode 2 1 -> Bool)
+      (Bool2CellSimplexLaws 1)
+      (bool2CellSimplexLaws_isProp 1)
+      (bool2CellAct 1 2 (lastEdgeCode 1) fullBool2CellSimplexFalse)
+      (bool2CellAct 1 2 (lastEdgeCode 1) fullBool2CellSimplexTrue)
+      (gf4_funext
+        (fun (_ : SimplexMapCode 2 1) => false)
+        (fun (w : SimplexMapCode 2 1) => isMapId2 (mapComp 2 1 2 (lastEdgeCode 1) w))
+        (fun (w : SimplexMapCode 2 1) => Eq.symm (isMapId2_lastEdge_false w)))
+  let hZeroSet : IsSetGrpd (Bool2CellSimplex 0) :=
+    fun a b p q =>
+      -- `SimplexMapCode 2 0 = Sum Empty Unit`, so `Bool2CellSimplex 0 ≃ Unit`!
+      let toU : Bool2CellSimplex 0 -> Unit := fun _ => tt
+      let fromU : Unit -> Bool2CellSimplex 0 :=
+        fun _ => (fun _ => false, fun _ => (rfl, rfl))
+      retract_isSet
+        unit_isSet
+        toU
+        fromU
+        (fun s =>
+          sigma_prop_ext
+            (SimplexMapCode 2 0 -> Bool)
+            (Bool2CellSimplexLaws 0)
+            (bool2CellSimplexLaws_isProp 0)
+            (fromU (toU s))
+            s
+            (gf4_funext
+              (fun (_ : SimplexMapCode 2 0) => false)
+              s.fst
+              (bool2Cell0_const_false s)))
+        a b p q
+  let spF := segalSpineMapN FullBool2CellSpace 2 fullBool2CellSimplexFalse
+  let spT := segalSpineMapN FullBool2CellSpace 2 fullBool2CellSimplexTrue
+  let hSameSpine : spF = spT :=
+    Eq.rec
+      (Bool2CellSimplex 1)
+      spF.fst
+      (fun (e01 : Bool2CellSimplex 1) (_ : spF.fst = e01) =>
+        forall (r2 : Sigma (e12 : Bool2CellSimplex 1),
+          fsTgt1 FullBool2CellSpace e01 = fsSrc1 FullBool2CellSpace e12),
+          spF.snd.fst = r2.fst ->
+          spF = ((e01, r2) : SegalSpineN FullBool2CellSpace 2))
+      (fun (r2 : Sigma (e12 : Bool2CellSimplex 1), fsTgt1 FullBool2CellSpace spF.fst = fsSrc1 FullBool2CellSpace e12)
+           (h2 : spF.snd.fst = r2.fst) =>
+        congrArg
+          (fun (r : Sigma (e12 : Bool2CellSimplex 1), fsTgt1 FullBool2CellSpace spF.fst = fsSrc1 FullBool2CellSpace e12) =>
+            ((spF.fst, r) : SegalSpineN FullBool2CellSpace 2))
+          (sigma_prop_ext
+            (Bool2CellSimplex 1)
+            (fun e12 => fsTgt1 FullBool2CellSpace spF.fst = fsSrc1 FullBool2CellSpace e12)
+            (fun e12 => hZeroSet (fsTgt1 FullBool2CellSpace spF.fst) (fsSrc1 FullBool2CellSpace e12))
+            spF.snd
+            r2
+            h2))
+      spT.fst
+      hInitEq
+      spT.snd
+      hLastEq
+  let hSimpEq : fullBool2CellSimplexFalse = fullBool2CellSimplexTrue :=
+    calc
+      fullBool2CellSimplexFalse = inv2 spF := Eq.symm (leftInv2 fullBool2CellSimplexFalse)
+      _ = inv2 spT := congrArg inv2 hSameSpine
+      _ = fullBool2CellSimplexTrue := leftInv2 fullBool2CellSimplexTrue
+  seg_bool_false_ne_true
+    (congrArg (fun (s : Bool2CellSimplex 2) => s.fst (mapId 2)) hSimpEq)
+
+-- 5B. Stratified Thin 2-Complicial `(∞, 2)`-Spaces (`Thin2ComplicialSpace`, Verity / Riehl–Verity)
+
+def IsContrType (T : Type) : Type :=
+  Sigma (center : T), forall (u : T), center = u
+
+def ThinInnerHornFiller (S : SimplicialSpace2)
+    (thin2 : ssX2 S -> Type) (sp : SegalSpine2 S) : Type :=
+  Sigma (t : ssX2 S), Prod (thin2 t) (segalMap2 S t = sp)
+
+/-- **Stratified Thin 2-Complicial Space (`Thin2ComplicialSpace`, Verity 2008 / Ozornova–Rovelli)**:
+    Equips a simplicial space `S : SimplicialSpace2` with `IsProp`-valued thin 1-simplex and
+    thin 2-simplex markings `(thin1, thin2)` satisfying:
+      1. `thin1` and `thin2` are propositional predicates (`IsProp`),
+      2. Degeneracy closure: `s_0(x)` is `thin1`, and `s_0(e), s_1(e)` are `thin2`,
+      3. Complicial 2-of-3 composition closure: on any `thin2` 2-simplex `t`, if `d_2(t)` and
+         `d_0(t)` are `thin1`, then `d_1(t)` is `thin1`,
+      4. **Unique Thin Inner-Horn (`Λ^2_1`) Filling**: for every composable spine `sp : SegalSpine2 S`,
+         `ThinInnerHornFiller S thin2 sp` is contractible (`IsContrType`)! -/
+def Thin2ComplicialSpace : Type 1 :=
+  Sigma (S : SimplicialSpace2),
+    Sigma (thin1 : ssX1 S -> Type),
+      Sigma (thin2 : ssX2 S -> Type),
+        Prod (forall (e : ssX1 S), IsProp (thin1 e))
+          (Prod (forall (t : ssX2 S), IsProp (thin2 t))
+            (Prod (forall (x : ssX0 S), thin1 (ssDeg0 S x))
+              (Prod (forall (e : ssX1 S), Prod (thin2 (ssDeg2_0 S e)) (thin2 (ssDeg2_1 S e)))
+                (Prod
+                  (forall (t : ssX2 S),
+                    thin2 t -> thin1 (ssEdge01 S t) -> thin1 (ssEdge12 S t) -> thin1 (ssEdge02 S t))
+                  (forall (sp : SegalSpine2 S), IsContrType (ThinInnerHornFiller S thin2 sp))))))
+
+-- 5C. Duskin 2-Nerve of ANY `Strict2Cat` & Positive Complicial Characterization (`0` Axioms)
+
+def DuskinNerve1 (D : Strict2Cat) : Type :=
+  Sigma (x0 : s2Obj D), Sigma (x1 : s2Obj D), s2Hom1 D x0 x1
+
+def DuskinNerve2 (D : Strict2Cat) : Type :=
+  Sigma (x0 : s2Obj D),
+    Sigma (x1 : s2Obj D),
+      Sigma (x2 : s2Obj D),
+        Sigma (f01 : s2Hom1 D x0 x1),
+          Sigma (f12 : s2Hom1 D x1 x2),
+            Sigma (f02 : s2Hom1 D x0 x2),
+              s2Hom2 D x0 x2 (s2Comp1 D x0 x1 x2 f12 f01) f02
+
+def strict2CatDuskinSpace2 (D : Strict2Cat) : SimplicialSpace2 :=
+  ((s2Obj D,
+    (DuskinNerve1 D,
+      (DuskinNerve2 D,
+        ((fun (e : DuskinNerve1 D) => e.fst),
+          ((fun (e : DuskinNerve1 D) => e.snd.fst),
+            ((fun (x : s2Obj D) => ((x, (x, s2Id1 D x)) : DuskinNerve1 D)),
+              ((fun (t : DuskinNerve2 D) => ((t.fst, (t.snd.fst, t.snd.snd.snd.fst)) : DuskinNerve1 D)),
+                ((fun (t : DuskinNerve2 D) => ((t.fst, (t.snd.snd.fst, t.snd.snd.snd.snd.snd.fst)) : DuskinNerve1 D)),
+                  ((fun (t : DuskinNerve2 D) => ((t.snd.fst, (t.snd.snd.fst, t.snd.snd.snd.snd.fst)) : DuskinNerve1 D)),
+                    ((fun (e : DuskinNerve1 D) =>
+                      ((e.fst,
+                        (e.fst,
+                          (e.snd.fst,
+                            (s2Id1 D e.fst,
+                              (e.snd.snd,
+                                (e.snd.snd,
+                                  s2EqToHom2 D e.fst e.snd.fst _ e.snd.snd
+                                    (s2Id1Right D e.fst e.snd.fst e.snd.snd))))))) : DuskinNerve2 D)),
+                     fun (e : DuskinNerve1 D) =>
+                      ((e.fst,
+                        (e.snd.fst,
+                          (e.snd.fst,
+                            (e.snd.snd,
+                              (s2Id1 D e.snd.fst,
+                                (e.snd.snd,
+                                  s2EqToHom2 D e.fst e.snd.fst _ e.snd.snd
+                                    (s2Id1Left D e.fst e.snd.fst e.snd.snd))))))) : DuskinNerve2 D))))))))))),
+   (fun (_ : s2Obj D) => rfl,
+    (fun (_ : s2Obj D) => rfl,
+     (fun (_ : DuskinNerve2 D) => rfl,
+      (fun (_ : DuskinNerve2 D) => rfl,
+       (fun (_ : DuskinNerve2 D) => rfl,
+        (fun (_ : DuskinNerve1 D) => rfl,
+         (fun (_ : DuskinNerve1 D) => rfl,
+          (fun (_ : DuskinNerve1 D) => rfl,
+           (fun (_ : DuskinNerve1 D) => rfl,
+            (fun (_ : DuskinNerve1 D) => rfl,
+             fun (_ : DuskinNerve1 D) => rfl)))))))))))
+
+def duskinThin1Witness (D : Strict2Cat) (e : DuskinNerve1 D) : Type :=
+  Sigma (p : e.fst = e.snd.fst),
+    Eq.ndrec (s2Obj D) e.fst (fun y => s2Hom1 D e.fst y) (s2Id1 D e.fst) e.snd.fst p =
+      e.snd.snd
+
+def duskinThin1 (D : Strict2Cat) (e : DuskinNerve1 D) : Type :=
+  PropTrunc (duskinThin1Witness D e)
+
+def duskinThin2 (D : Strict2Cat) (t : DuskinNerve2 D) : Type :=
+  let x0 := t.fst
+  let x1 := t.snd.fst
+  let x2 := t.snd.snd.fst
+  let f01 := t.snd.snd.snd.fst
+  let f12 := t.snd.snd.snd.snd.fst
+  let f02 := t.snd.snd.snd.snd.snd.fst
+  let al := t.snd.snd.snd.snd.snd.snd
+  Sigma (q : s2Comp1 D x0 x1 x2 f12 f01 = f02),
+    al = s2EqToHom2 D x0 x2 (s2Comp1 D x0 x1 x2 f12 f01) f02 q
+
+theorem duskinThin2_isProp (DS : Strict2CatWithSetHom1) (t : DuskinNerve2 DS.fst) :
+    IsProp (duskinThin2 DS.fst t) :=
+  let D := DS.fst
+  let x0 := t.fst
+  let x1 := t.snd.fst
+  let x2 := t.snd.snd.fst
+  let f01 := t.snd.snd.snd.fst
+  let f12 := t.snd.snd.snd.snd.fst
+  let f02 := t.snd.snd.snd.snd.snd.fst
+  let al := t.snd.snd.snd.snd.snd.snd
+  let comp12 := s2Comp1 D x0 x1 x2 f12 f01
+  IsTruncFromProp.sigma
+    0
+    (comp12 = f02)
+    (fun (q : comp12 = f02) => al = s2EqToHom2 D x0 x2 comp12 f02 q)
+    (DS.snd x0 x2 comp12 f02)
+    (fun (q : comp12 = f02) => s2HSet2 D x0 x2 comp12 f02 al (s2EqToHom2 D x0 x2 comp12 f02 q))
+
+theorem duskinThin2_2of3 (D : Strict2Cat) (t : DuskinNerve2 D)
+    (hT2 : duskinThin2 D t)
+    (hT01 : duskinThin1 D ((t.fst, (t.snd.fst, t.snd.snd.snd.fst)) : DuskinNerve1 D))
+    (hT12 : duskinThin1 D ((t.snd.fst, (t.snd.snd.fst, t.snd.snd.snd.snd.fst)) : DuskinNerve1 D)) :
+    duskinThin1 D ((t.fst, (t.snd.snd.fst, t.snd.snd.snd.snd.snd.fst)) : DuskinNerve1 D) :=
+  let x0 := t.fst
+  let x1 := t.snd.fst
+  let x2 := t.snd.snd.fst
+  let f01 := t.snd.snd.snd.fst
+  let f12 := t.snd.snd.snd.snd.fst
+  let f02 := t.snd.snd.snd.snd.snd.fst
+  let goalWitness := duskinThin1Witness D ((x0, (x2, f02)) : DuskinNerve1 D)
+  PropTrunc.rec
+    (PropTrunc.isProp goalWitness)
+    (fun (w01 : duskinThin1Witness D ((x0, (x1, f01)) : DuskinNerve1 D)) =>
+      PropTrunc.rec
+        (PropTrunc.isProp goalWitness)
+        (fun (w12 : duskinThin1Witness D ((x1, (x2, f12)) : DuskinNerve1 D)) =>
+          PropTrunc.mk
+            (Eq.rec
+              (s2Obj D)
+              x0
+              (fun (y1 : s2Obj D) (p01 : x0 = y1) =>
+                forall (g01 : s2Hom1 D x0 y1),
+                  (Eq.ndrec (s2Obj D) x0 (fun z => s2Hom1 D x0 z) (s2Id1 D x0) y1 p01 = g01) ->
+                  forall (y2 : s2Obj D) (p12 : y1 = y2) (g12 : s2Hom1 D y1 y2)
+                    (g02 : s2Hom1 D x0 y2),
+                    (Eq.ndrec (s2Obj D) y1 (fun z => s2Hom1 D y1 z) (s2Id1 D y1) y2 p12 = g12) ->
+                    s2Comp1 D x0 y1 y2 g12 g01 = g02 ->
+                    Sigma (p02 : x0 = y2),
+                      Eq.ndrec (s2Obj D) x0 (fun z => s2Hom1 D x0 z) (s2Id1 D x0) y2 p02 = g02)
+              (fun g01 hId01 y2 p12 =>
+                Eq.rec
+                  (s2Obj D)
+                  x0
+                  (fun (z2 : s2Obj D) (pz2 : x0 = z2) =>
+                    forall (g12 : s2Hom1 D x0 z2) (g02 : s2Hom1 D x0 z2),
+                      (Eq.ndrec (s2Obj D) x0 (fun z => s2Hom1 D x0 z) (s2Id1 D x0) z2 pz2 = g12) ->
+                      s2Comp1 D x0 x0 z2 g12 g01 = g02 ->
+                      Sigma (p02 : x0 = z2),
+                        Eq.ndrec (s2Obj D) x0 (fun z => s2Hom1 D x0 z) (s2Id1 D x0) z2 p02 = g02)
+                  (fun g12 g02 hId12 hComp =>
+                    (rfl,
+                      calc
+                        s2Id1 D x0
+                          = s2Comp1 D x0 x0 x0 (s2Id1 D x0) (s2Id1 D x0) :=
+                            Eq.symm (s2Id1Left D x0 x0 (s2Id1 D x0))
+                        _ = s2Comp1 D x0 x0 x0 g12 (s2Id1 D x0) :=
+                            congrArg (fun (u : s2Hom1 D x0 x0) => s2Comp1 D x0 x0 x0 u (s2Id1 D x0)) hId12
+                        _ = s2Comp1 D x0 x0 x0 g12 g01 :=
+                            congrArg (s2Comp1 D x0 x0 x0 g12) hId01
+                        _ = g02 := hComp))
+                  y2
+                  p12)
+              x1
+              w01.fst
+              f01
+              w01.snd
+              x2
+              w12.fst
+              f12
+              f02
+              w12.snd
+              hT2.fst))
+        hT12)
+    hT01
+
+def duskinThin2_tCenter (D : Strict2Cat)
+    (sp : SegalSpine2 (strict2CatDuskinSpace2 D)) : DuskinNerve2 D :=
+  let e01 := sp.fst
+  let e12 := sp.snd.fst
+  let f12' : s2Hom1 D e01.snd.fst e12.snd.fst :=
+    Eq.ndrec (s2Obj D) e12.fst (fun y => s2Hom1 D y e12.snd.fst)
+      e12.snd.snd e01.snd.fst (Eq.symm sp.snd.snd)
+  let f02Center := s2Comp1 D e01.fst e01.snd.fst e12.snd.fst f12' e01.snd.snd
+  (e01.fst,
+    (e01.snd.fst,
+      (e12.snd.fst,
+        (e01.snd.snd,
+          (f12',
+            (f02Center, s2Id2 D e01.fst e12.snd.fst f02Center))))))
+
+theorem duskinThin2_center_spine (D : Strict2Cat)
+    (sp : SegalSpine2 (strict2CatDuskinSpace2 D)) :
+    segalMap2 (strict2CatDuskinSpace2 D) (duskinThin2_tCenter D sp) = sp :=
+  let e01 := sp.fst
+  let e12 := sp.snd.fst
+  Eq.rec
+    (s2Obj D)
+    e01.snd.fst
+    (fun (y1 : s2Obj D) (hy : e01.snd.fst = y1) =>
+      forall (g12 : s2Hom1 D y1 e12.snd.fst),
+        ((e01,
+          ((e01.snd.fst,
+            (e12.snd.fst,
+              Eq.ndrec (s2Obj D) y1 (fun y => s2Hom1 D y e12.snd.fst) g12 e01.snd.fst (Eq.symm hy))),
+           rfl)) : SegalSpine2 (strict2CatDuskinSpace2 D)) =
+        ((e01, ((y1, (e12.snd.fst, g12)), hy)) : SegalSpine2 (strict2CatDuskinSpace2 D)))
+    (fun _ => rfl)
+    e12.fst
+    sp.snd.snd
+    e12.snd.snd
+
+def duskinThin2_center (D : Strict2Cat)
+    (sp : SegalSpine2 (strict2CatDuskinSpace2 D)) :
+    ThinInnerHornFiller (strict2CatDuskinSpace2 D) (duskinThin2 D) sp :=
+  (duskinThin2_tCenter D sp, ((rfl, rfl), duskinThin2_center_spine D sp))
+
+theorem duskinThin2_center_unique
+    (DS : Strict2CatWithSetHom1)
+    (hSet0 : IsSetGrpd (s2Obj DS.fst))
+    (sp : SegalSpine2 (strict2CatDuskinSpace2 DS.fst))
+    (u : ThinInnerHornFiller (strict2CatDuskinSpace2 DS.fst) (duskinThin2 DS.fst) sp) :
+    duskinThin2_center DS.fst sp = u :=
+  let D := DS.fst
+  let t := u.fst
+  let hThin := u.snd.fst
+  let hSp := u.snd.snd
+  let compT := s2Comp1 D t.fst t.snd.fst t.snd.snd.fst t.snd.snd.snd.snd.fst t.snd.snd.snd.fst
+  let hT : duskinThin2_tCenter D sp = t :=
+    Eq.rec
+      (SegalSpine2 (strict2CatDuskinSpace2 D))
+      (segalMap2 (strict2CatDuskinSpace2 D) t)
+      (fun (sp' : SegalSpine2 (strict2CatDuskinSpace2 D))
+           (_ : segalMap2 (strict2CatDuskinSpace2 D) t = sp') =>
+        duskinThin2_tCenter D sp' = t)
+      (Eq.rec
+        (s2Hom1 D t.fst t.snd.snd.fst)
+        compT
+        (fun (f020 : s2Hom1 D t.fst t.snd.snd.fst)
+             (q0 : compT = f020) =>
+          forall (al0 : s2Hom2 D t.fst t.snd.snd.fst compT f020),
+            al0 = s2EqToHom2 D t.fst t.snd.snd.fst compT f020 q0 ->
+            ((t.fst,
+              (t.snd.fst,
+                (t.snd.snd.fst,
+                  (t.snd.snd.snd.fst,
+                    (t.snd.snd.snd.snd.fst,
+                      (compT,
+                       s2Id2 D t.fst t.snd.snd.fst compT)))))) : DuskinNerve2 D) =
+            ((t.fst,
+              (t.snd.fst,
+                (t.snd.snd.fst,
+                  (t.snd.snd.snd.fst,
+                    (t.snd.snd.snd.snd.fst, (f020, al0)))))) : DuskinNerve2 D))
+        (fun (al0 : s2Hom2 D t.fst t.snd.snd.fst compT compT)
+             (hAl : al0 = s2Id2 D t.fst t.snd.snd.fst compT) =>
+          congrArg
+            (fun (a : s2Hom2 D t.fst t.snd.snd.fst compT compT) =>
+              ((t.fst,
+                (t.snd.fst,
+                  (t.snd.snd.fst,
+                    (t.snd.snd.snd.fst,
+                      (t.snd.snd.snd.snd.fst,
+                        (compT, a)))))) : DuskinNerve2 D))
+            (Eq.symm hAl))
+        t.snd.snd.snd.snd.snd.fst
+        hThin.fst
+        t.snd.snd.snd.snd.snd.snd
+        hThin.snd)
+      sp
+      hSp
+  let hSetE : IsSetGrpd (DuskinNerve1 D) :=
+    IsTruncFromProp.sigma 1 (s2Obj D)
+      (fun x0 => Sigma (x1 : s2Obj D), s2Hom1 D x0 x1)
+      hSet0
+      (fun x0 =>
+        IsTruncFromProp.sigma 1 (s2Obj D) (fun x1 => s2Hom1 D x0 x1)
+          hSet0 (fun x1 => DS.snd x0 x1))
+  let hSetSp : IsSetGrpd (SegalSpine2 (strict2CatDuskinSpace2 D)) :=
+    IsTruncFromProp.sigma 1 (DuskinNerve1 D)
+      (fun a => Sigma (b : DuskinNerve1 D), a.snd.fst = b.fst)
+      hSetE
+      (fun a =>
+        IsTruncFromProp.sigma 1 (DuskinNerve1 D)
+          (fun b => a.snd.fst = b.fst)
+          hSetE
+          (fun b => IsTruncFromProp.succ 0 (a.snd.fst = b.fst) (hSet0 a.snd.fst b.fst)))
+  seg_sigma_prop_ext
+    (DuskinNerve2 D)
+    (fun t0 => Prod (duskinThin2 D t0) (segalMap2 (strict2CatDuskinSpace2 D) t0 = sp))
+    (fun t0 => prod_isProp _ _ (duskinThin2_isProp DS t0) (hSetSp (segalMap2 (strict2CatDuskinSpace2 D) t0) sp))
+    (duskinThin2_center D sp)
+    u
+    hT
+
+/-- **Theorem (`strict2CatToThin2Complicial`, `0` Axioms)**:
+    For **every** locally-set-1-cell strict 2-category `DS : Strict2CatWithSetHom1` (with `hSet0 : IsSetGrpd (s2Obj DS.fst)`),
+    its Duskin 2-nerve `strict2CatDuskinSpace2 DS.fst` **positively inhabits `Thin2ComplicialSpace`**! -/
+def strict2CatToThin2Complicial
+    (DS : Strict2CatWithSetHom1)
+    (hSet0 : IsSetGrpd (s2Obj DS.fst)) :
+    Thin2ComplicialSpace :=
+  (strict2CatDuskinSpace2 DS.fst,
+    (duskinThin1 DS.fst,
+      (duskinThin2 DS.fst,
+        (fun e => PropTrunc.isProp _,
+          (duskinThin2_isProp DS,
+            (fun x => PropTrunc.mk (rfl, rfl),
+              (fun e =>
+                ((s2Id1Right DS.fst e.fst e.snd.fst e.snd.snd, rfl),
+                 (s2Id1Left DS.fst e.fst e.snd.fst e.snd.snd, rfl)),
+                (duskinThin2_2of3 DS.fst,
+                 fun sp => (duskinThin2_center DS.fst sp, duskinThin2_center_unique DS hSet0 sp)))))))))
+
+-- 5D. Concrete `Bool2CellStrict2Cat` (`1` 0-Cell, `1` 1-Cell, Non-Invertible 2-Cell `false`) & `NC-36b` (iii)
+
+def boolAnd2 (a b : Bool) : Bool :=
+  Bool.rec (fun _ => Bool) false b a
+
+theorem boolAnd2_true_left (b : Bool) : boolAnd2 true b = b :=
+  rfl
+
+theorem boolAnd2_true_right : forall (b : Bool), boolAnd2 b true = b :=
+  Bool.rec (fun b => boolAnd2 b true = b) rfl rfl
+
+theorem boolAnd2_assoc :
+    forall (a b c : Bool), boolAnd2 a (boolAnd2 b c) = boolAnd2 (boolAnd2 a b) c :=
+  Bool.rec
+    (fun a => forall (b c : Bool), boolAnd2 a (boolAnd2 b c) = boolAnd2 (boolAnd2 a b) c)
+    (fun _ _ => rfl)
+    (fun _ _ => rfl)
+
+theorem boolAnd2_interchange :
+    forall (b2 b1 a2 a1 : Bool),
+      boolAnd2 (boolAnd2 b2 b1) (boolAnd2 a2 a1) =
+        boolAnd2 (boolAnd2 b2 a2) (boolAnd2 b1 a1) :=
+  Bool.rec
+    (fun b2 =>
+      forall (b1 a2 a1 : Bool),
+        boolAnd2 (boolAnd2 b2 b1) (boolAnd2 a2 a1) =
+          boolAnd2 (boolAnd2 b2 a2) (boolAnd2 b1 a1))
+    (fun _ _ _ => rfl)
+    (Bool.rec
+      (fun b1 =>
+        forall (a2 a1 : Bool),
+          boolAnd2 (boolAnd2 true b1) (boolAnd2 a2 a1) =
+            boolAnd2 (boolAnd2 true a2) (boolAnd2 b1 a1))
+      (Bool.rec
+        (fun a2 =>
+          forall (a1 : Bool),
+            boolAnd2 false (boolAnd2 a2 a1) = boolAnd2 a2 false)
+        (fun _ => rfl)
+        (fun _ => rfl))
+      (Bool.rec
+        (fun a2 =>
+          forall (a1 : Bool),
+            boolAnd2 true (boolAnd2 a2 a1) = boolAnd2 a2 (boolAnd2 true a1))
+        (fun _ => rfl)
+        (fun _ => rfl)))
+
+def BoolAndMonoidCat1 : Cat1 :=
+  (Unit,
+    (fun (_ _ : Unit) => Bool,
+      (fun (_ : Unit) => true,
+        (fun (_ _ _ : Unit) (b a : Bool) => boolAnd2 b a,
+          (fun _ _ a => boolAnd2_true_left a,
+            (fun _ _ a => boolAnd2_true_right a,
+             fun _ _ _ _ c b a => boolAnd2_assoc c b a))))))
+
+/-- **Concrete 2-Category `Bool2CellStrict2Cat` (`0` Axioms)**:
+    1 object `tt : Unit`, 1 endomorphism 1-cell `tt : Unit`, and 2-cells `Bool` under `boolAnd2`
+    with identity `true` and **non-invertible** 2-cell `false` (`boolAnd2 inv false = true -> Empty`)! -/
+def Bool2CellStrict2Cat : Strict2Cat :=
+  (Unit,
+    (fun (_ _ : Unit) => BoolAndMonoidCat1,
+      (fun _ _ _ _ => seg_bool_isSet,
+        (fun _ => tt,
+          (fun _ _ _ _ _ => tt,
+            (fun _ _ _ _ _ _ _ b a => boolAnd2 b a,
+              (fun _ _ _ _ _ => rfl,
+                (fun _ _ _ _ _ _ _ _ _ b2 b1 a2 a1 => boolAnd2_interchange b2 b1 a2 a1,
+                  (fun _ _ _ => rfl,
+                    (fun _ _ _ => rfl,
+                     fun _ _ _ _ _ _ _ => rfl))))))))))
+
+def Bool2CellStrict2CatWithSetHom1 : Strict2CatWithSetHom1 :=
+  (Bool2CellStrict2Cat, fun _ _ => unit_isSet)
+
+/-- `false : tt ⇒ tt` in `Bool2CellStrict2Cat` is genuinely **non-invertible**! -/
+theorem bool2Cell_false_not_iso
+    (hIso : IsIso1 (s2HomCat Bool2CellStrict2Cat tt tt) tt tt false) :
+    Empty :=
+  let inv := hIso.fst
+  let hLeft : boolAnd2 inv false = true := hIso.snd.fst
+  let hFalse : boolAnd2 inv false = false :=
+    Bool.rec (fun b => boolAnd2 b false = false) rfl rfl inv
+  seg_bool_false_ne_true (Eq.trans (Eq.symm hFalse) hLeft)
+
+/-- **`NC-36b` (iii.b) `Bool2CellStrict2Cat` Duskin 2-Nerve Refutes Unstratified `IsSegalSpace`**! -/
+theorem bool2CellDuskin_not_segal
+    (hSeg : IsSegalSpace (strict2CatDuskinSpace2 Bool2CellStrict2Cat)) :
+    Empty :=
+  let S := strict2CatDuskinSpace2 Bool2CellStrict2Cat
+  let tFalse : DuskinNerve2 Bool2CellStrict2Cat := (tt, (tt, (tt, (tt, (tt, (tt, false))))))
+  let tTrue : DuskinNerve2 Bool2CellStrict2Cat := (tt, (tt, (tt, (tt, (tt, (tt, true))))))
+  let hEq : tFalse = tTrue :=
+    calc
+      tFalse = hSeg.fst (segalMap2 S tFalse) := Eq.symm (hSeg.snd.fst tFalse)
+      _ = hSeg.fst (segalMap2 S tTrue) := rfl
+      _ = tTrue := hSeg.snd.fst tTrue
+  seg_bool_false_ne_true
+    (congrArg (fun (t : DuskinNerve2 Bool2CellStrict2Cat) => t.snd.snd.snd.snd.snd.snd) hEq)
+
+/-- **`NC-36b` (iii.c) Positive Stratified Characterization (`bool2CellThin2Complicial`)**:
+    Under identity-thin marking (`duskinThin2`), `Bool2CellStrict2Cat` **positively inhabits**
+    `Thin2ComplicialSpace` (as DOES `Walking2CellStrict2Cat`!)! -/
+def bool2CellThin2Complicial : Thin2ComplicialSpace :=
+  strict2CatToThin2Complicial Bool2CellStrict2CatWithSetHom1 unit_isSet
+
+def walking2CellThin2Complicial : Thin2ComplicialSpace :=
+  strict2CatToThin2Complicial
+    (Walking2CellStrict2Cat,
+      Bool.rec
+        (fun x => forall (y : Bool), IsSetGrpd (s2Hom1 Walking2CellStrict2Cat x y))
+        (Bool.rec
+          (fun y => IsSetGrpd (s2Hom1 Walking2CellStrict2Cat false y))
+          unit_isSet
+          seg_bool_isSet)
+        (Bool.rec
+          (fun y => IsSetGrpd (s2Hom1 Walking2CellStrict2Cat true y))
+          gf3_empty_isSet
+          unit_isSet))
+    seg_bool_isSet
+
+/-- **`NC-36b` (iii.d) Coarse All-Thin Collapse Refutation (`bool2CellCoarseAllThin_not_complicial`)**:
+    Marking ALL 2-simplices of `strict2CatDuskinSpace2 Bool2CellStrict2Cat` as thin (`fun _ => Unit`)
+    violates unique thin inner-horn (`Λ^2_1`) filling (`-> Empty`) because both the identity
+    2-cell `true` and the non-invertible 2-cell `false` would be thin fillers of `(id, id)`! -/
+theorem bool2CellCoarseAllThin_not_complicial
+    (hContr :
+      forall (sp : SegalSpine2 (strict2CatDuskinSpace2 Bool2CellStrict2Cat)),
+        IsContrType
+          (ThinInnerHornFiller
+            (strict2CatDuskinSpace2 Bool2CellStrict2Cat)
+            (fun _ => Unit)
+            sp)) :
+    Empty :=
+  let S := strict2CatDuskinSpace2 Bool2CellStrict2Cat
+  let sp0 : SegalSpine2 S := ((tt, (tt, tt)), ((tt, (tt, tt)), rfl))
+  let filFalse : ThinInnerHornFiller S (fun _ => Unit) sp0 :=
+    ((tt, (tt, (tt, (tt, (tt, (tt, false)))))), (tt, rfl))
+  let filTrue : ThinInnerHornFiller S (fun _ => Unit) sp0 :=
+    ((tt, (tt, (tt, (tt, (tt, (tt, true)))))), (tt, rfl))
+  let c := (hContr sp0).fst
+  let hc := (hContr sp0).snd
+  let hEq : filFalse = filTrue := Eq.trans (Eq.symm (hc filFalse)) (hc filTrue)
+  seg_bool_false_ne_true
+    (congrArg
+      (fun (u : ThinInnerHornFiller S (fun _ => Unit) sp0) =>
+        u.fst.snd.snd.snd.snd.snd.snd)
+      hEq)
+
+end HigherCategory

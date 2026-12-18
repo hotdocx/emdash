@@ -44,7 +44,7 @@
     {
       "id": "executive-tour",
       "title": "Executive Overview: Direct Glued NbE & the Four-Volume Monograph",
-      "summary": "A concise introduction to how Endash verifies 8,281 zero-axiom declarations across directed type theory, higher algebra, algebraic geometry, and higher computability.",
+      "summary": "A concise introduction to how Endash verifies 13,175 zero-axiom declarations across directed type theory, higher algebra, algebraic geometry, and higher computability.",
       "targetUnitIds": [
         "L0-endash-architecture",
         "L0-vol0-directed-foundations",
@@ -57,7 +57,7 @@
     },
     {
       "id": "ftt-poster-tour",
-      "title": "Formal Type Theory Specification Poster Tour (Kernel v2.1.0 · 11 Scenes)",
+      "title": "Formal Type Theory Specification Poster Tour (Kernel v2.8.0 · 11 Scenes)",
       "summary": "A complete narrated walkthrough of the ISO A0 Formal Type Theory poster: from the Groupoidify-Path-Obj adjoint triple, bitstream duality, W-types, and Nat-indexed truncations to functorial lifting, 3-cell cylinders, Glued NbE, and worked micro-derivations.",
       "targetUnitIds": [
         "L0-poster-overview-and-bridge",

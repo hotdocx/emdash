@@ -48,7 +48,7 @@ $$
 d^0(b \otimes m) = 1 \otimes (b \otimes m),\quad d^1(b \otimes m) = b \otimes (1 \otimes m),
 $$
 
-admits a canonical contracting homotopy whenever $A \to B$ admits an $A$-linear retraction—which is *always* satisfied after faithfully flat base change $B \to B \otimes_A B$ via multiplication $\mu : B \otimes_A B \to B$! Combining `amitsur_cosimplicial_descent_equiv` with Volume I's Barr–Beck monadicity theorem (`fppf_barr_beck_descent_iso`, @vol1[chapter-8], @ha[4.7.3.5]) establishes `0`-axiom `fppf` module descent.
+admits a canonical contracting homotopy whenever $A \to B$ admits an $A$-linear retraction—which is *always* satisfied after faithfully flat base change $B \to B \otimes_A B$ via multiplication $\mu : B \otimes_A B \to B$! Combining `amitsur_cosimplicial_descent_equiv` with Volume I's Barr–Beck monadicity theorem (`fppf_barr_beck_descent_iso`, @vol1[chapter-8], @ha[4.7.3.5]), Chapter 1's unstraightened cloven Grothendieck fibration $\pi_{\mathrm{QCoh}} : \mathrm{QCoh}_{\mathrm{fib}} \to \mathrm{Aff}$ (`qcohPullbackPseudoFunctor`, `qcohFibClovenFibration`, @stacks[023T], @vol0[chapter-16]), and Kernel `v2.6.0`–`v2.7.0`'s native `StrictCat 1` scalar extension–restriction adjunction and first-class `PseudoFun` (`CategoryTheory.qcohNativeAdjunction`, `CategoryTheory.qcohNativePullbackPseudo`, `HigherCategory.QCohNativePseudoFun : PseudoFun (Op AffSchemeCat) (CatCart 1)` over `HigherCategory.AffSchemeCat` and `HigherCategory.RModCat`) establishes `0`-axiom `fppf` and pseudofunctorial chart module descent.
 
 ```en
 import AlgebraicGeometry.FlatnessFppfDescent

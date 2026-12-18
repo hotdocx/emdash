@@ -107,12 +107,134 @@ def prespectrum_graded_smash_symm
       (Smash.SmashPointed (prespectrumLevel F q) (prespectrumLevel E p)) :=
   Smash.smash_comm_equiv (prespectrumLevel E p) (prespectrumLevel F q)
 
-/-- Day-convolution graded bilinear spectrum pairing `∀ p q, E_p ∧ F_q ->_* G_{p+q}` (`HA §4.8.2 / §7.1.1`). -/
+/-- Day-convolution graded bilinear spectrum pairing `∀ p q, E_p ∧ F_q ->_* G_{p+q}` (`HA §4.8.2 / §7.1.1`).
+    Qualification (`v2.8.0`): `DaySpectrumPairing` records the bidegree-graded space-level bilinear maps;
+    see `CoherentDaySpectrumPairing` below for the explicit suspension-bond compatibility structure! -/
 def DaySpectrumPairing (E F G : Spectra.Prespectrum) : Type :=
   forall (p q : Nat),
     Smash.PointedMap
       (Smash.SmashPointed (prespectrumLevel E p) (prespectrumLevel F q))
       (prespectrumLevel G (Nat.add p q))
+
+def prespectrumBond (E : Spectra.Prespectrum) (n : Nat) :
+    Smash.PointedMap
+      (Spectra.SuspPointed (prespectrumLevel E n))
+      (prespectrumLevel E (Nat.succ n)) :=
+  E.snd n
+
+def idPointedMap (Xpt : Smash.PointedGrpd) : Smash.PointedMap Xpt Xpt :=
+  (fun (x : Xpt.fst) => x, rfl)
+
+def compPointedMap
+    (Xpt Ypt Zpt : Smash.PointedGrpd)
+    (g : Smash.PointedMap Ypt Zpt)
+    (f : Smash.PointedMap Xpt Ypt) :
+    Smash.PointedMap Xpt Zpt :=
+  (fun (x : Xpt.fst) => g.fst (f.fst x),
+    calc
+      g.fst (f.fst Xpt.snd)
+        = g.fst Ypt.snd := congrArg g.fst f.snd
+      _ = Zpt.snd := g.snd)
+
+def zeroPointedMap (Xpt Ypt : Smash.PointedGrpd) : Smash.PointedMap Xpt Ypt :=
+  (fun (_ : Xpt.fst) => Ypt.snd, rfl)
+
+def loopPointedSpaceLocal (Gpt : Smash.PointedGrpd) : Smash.PointedGrpd :=
+  (Gpt.snd = Gpt.snd, rfl)
+
+/-- Functorial action `Σ_* f : Σ_* Xpt ->_* Σ_* Ypt` derived via `Spectra.susp_loop_adj_equiv` (`0` axioms). -/
+def suspPointedMap
+    (Xpt Ypt : Smash.PointedGrpd)
+    (f : Smash.PointedMap Xpt Ypt) :
+    Smash.PointedMap (Spectra.SuspPointed Xpt) (Spectra.SuspPointed Ypt) :=
+  let adjY := Spectra.susp_loop_adj_equiv Ypt (Spectra.SuspPointed Ypt)
+  let adjX := Spectra.susp_loop_adj_equiv Xpt (Spectra.SuspPointed Ypt)
+  let unitY : Smash.PointedMap Ypt (loopPointedSpaceLocal (Spectra.SuspPointed Ypt)) :=
+    adjY.fst (idPointedMap (Spectra.SuspPointed Ypt))
+  adjX.snd.fst (compPointedMap Xpt Ypt (loopPointedSpaceLocal (Spectra.SuspPointed Ypt)) unitY f)
+
+theorem suspPointedMap_id (Xpt : Smash.PointedGrpd) :
+    suspPointedMap Xpt Xpt (idPointedMap Xpt) = idPointedMap (Spectra.SuspPointed Xpt) :=
+  let adjX := Spectra.susp_loop_adj_equiv Xpt (Spectra.SuspPointed Xpt)
+  adjX.snd.snd.fst (idPointedMap (Spectra.SuspPointed Xpt))
+
+/-- **Suspension-Bond Coherent Day-Convolution Prespectrum Pairing (`CoherentDaySpectrumPairing`, `0` Axioms)**:
+    Extends `DaySpectrumPairing E F G` with left suspension-smash assembly maps
+    `Σ_* (E_p ∧ F_q) ->_* E_{p+1} ∧ F_q` commuting (up to pointed homotopy) with the prespectrum
+    structure bonds `σ_G : Σ_* G_{p+q} ->_* G_{(p+q)+1}` (`Nat.add (succ p) q ≡ succ (Nat.add p q)` by `rfl`)! -/
+@[ha "7.1.1.5", ha "4.8.2.11", kerodon "01C0", vol1 "chapter-7", tag "EN_HA_KS5_07" "Structure-Map Coherent Day-Convolution Prespectrum Pairing"]
+structure CoherentDaySpectrumPairing (E F G : Spectra.Prespectrum) where
+  pairing : DaySpectrumPairing E F G
+  leftBondAssembly :
+    forall (p q : Nat),
+      Smash.PointedMap
+        (Spectra.SuspPointed (Smash.SmashPointed (prespectrumLevel E p) (prespectrumLevel F q)))
+        (Smash.SmashPointed (prespectrumLevel E (Nat.succ p)) (prespectrumLevel F q))
+  leftBondHomotopy :
+    forall (p q : Nat)
+      (z : (Spectra.SuspPointed (Smash.SmashPointed (prespectrumLevel E p) (prespectrumLevel F q))).fst),
+      (compPointedMap
+        (Spectra.SuspPointed (Smash.SmashPointed (prespectrumLevel E p) (prespectrumLevel F q)))
+        (Smash.SmashPointed (prespectrumLevel E (Nat.succ p)) (prespectrumLevel F q))
+        (prespectrumLevel G (Nat.add (Nat.succ p) q))
+        (pairing (Nat.succ p) q)
+        (leftBondAssembly p q)).fst z =
+      (compPointedMap
+        (Spectra.SuspPointed (Smash.SmashPointed (prespectrumLevel E p) (prespectrumLevel F q)))
+        (Spectra.SuspPointed (prespectrumLevel G (Nat.add p q)))
+        (prespectrumLevel G (Nat.succ (Nat.add p q)))
+        (prespectrumBond G (Nat.add p q))
+        (suspPointedMap
+          (Smash.SmashPointed (prespectrumLevel E p) (prespectrumLevel F q))
+          (prespectrumLevel G (Nat.add p q))
+          (pairing p q))).fst z
+
+/-- Terminal prespectrum `(n ↦ (Unit, tt))` inhabiting `CoherentDaySpectrumPairing E F terminalPrespectrum`
+    for all `E, F : Spectra.Prespectrum` by judgmental `Unit` `η`-conversion (`rfl`)! -/
+def terminalPrespectrum : Spectra.Prespectrum :=
+  (fun (_ : Nat) => ((Unit, tt) : Smash.PointedGrpd),
+   fun (_ : Nat) =>
+     ((fun (_ : (Spectra.SuspPointed ((Unit, tt) : Smash.PointedGrpd)).fst) => tt), rfl))
+
+def terminalCoherentDayPairing (E F : Spectra.Prespectrum) :
+    CoherentDaySpectrumPairing E F terminalPrespectrum :=
+  @CoherentDaySpectrumPairing.mk
+    E F terminalPrespectrum
+    (fun (p q : Nat) =>
+      zeroPointedMap
+        (Smash.SmashPointed (prespectrumLevel E p) (prespectrumLevel F q))
+        (prespectrumLevel terminalPrespectrum (Nat.add p q)))
+    (fun (p q : Nat) =>
+      zeroPointedMap
+        (Spectra.SuspPointed (Smash.SmashPointed (prespectrumLevel E p) (prespectrumLevel F q)))
+        (Smash.SmashPointed (prespectrumLevel E (Nat.succ p)) (prespectrumLevel F q)))
+    (fun (p q : Nat)
+      (_ : (Spectra.SuspPointed (Smash.SmashPointed (prespectrumLevel E p) (prespectrumLevel F q))).fst) =>
+      rfl)
+
+/-- Non-trivial stage-`(0 -> 1)` sphere-unit suspension-bond composite:
+    `Σ_* (S_0 ∧ F_q) --(Σ_* λ)--> Σ_* F_q --(σ_{F,q})--> F_{1+q}` (`Nat.add 1 q ≡ Nat.succ q` by `rfl`)! -/
+def sphereLeftUnitSuspBondMap (F : Spectra.Prespectrum) (q : Nat) :
+    Smash.PointedMap
+      (Spectra.SuspPointed
+        (Smash.SmashPointed (prespectrumLevel SpherePrespectrum 0) (prespectrumLevel F q)))
+      (prespectrumLevel F (Nat.add 1 q)) :=
+  let unitEqv := sphere_left_smash_unit_equiv F q
+  let unitPtMap :
+      Smash.PointedMap
+        (Smash.SmashPointed (prespectrumLevel SpherePrespectrum 0) (prespectrumLevel F q))
+        (prespectrumLevel F q) :=
+    (unitEqv.fst.fst, unitEqv.snd)
+  compPointedMap
+    (Spectra.SuspPointed
+      (Smash.SmashPointed (prespectrumLevel SpherePrespectrum 0) (prespectrumLevel F q)))
+    (Spectra.SuspPointed (prespectrumLevel F q))
+    (prespectrumLevel F (Nat.succ q))
+    (prespectrumBond F q)
+    (suspPointedMap
+      (Smash.SmashPointed (prespectrumLevel SpherePrespectrum 0) (prespectrumLevel F q))
+      (prespectrumLevel F q)
+      unitPtMap)
 
 /-- **Day-Smash Closed Spectral Adjunction at Bidegree `(p, q)` (`@[ha "7.1.1.5"]`, `0` axioms)**:
     `PointedMap(E_p ∧ F_q, G_{p+q}) ≃ PointedMap(E_p, PointedMapSpace(F_q, G_{p+q}))`! -/

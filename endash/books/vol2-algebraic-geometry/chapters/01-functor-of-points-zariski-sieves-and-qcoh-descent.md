@@ -104,24 +104,49 @@ along $U_{01} = \mathrm{Spec}\,R[t, t^{-1}]$ (`P1TwoChartGlueSet`, `GluedQCohP1`
 @ega[I.2.5] / @stacks[0238] / @vol0[chapter-23]) equips global sections with an
 $R$-module structure (`gluedQCohGlobalRMod`) and proves
 $\Gamma(\mathbb{P}^1_R, \mathcal{O}_{\mathbb{P}^1}) \simeq R$ (`structureSheaf_p1_global_equiv`).
+Completing the global fibered foundation (@ega[0.4.3] / @stacks[023T] / @vol0[chapter-16]),
+`QCohPseudofunctorAndFiberedDescent` constructs the universal coequalizer scalar-extension
+module $B \otimes_A M$ (`extendScalarsRMod1`, `extendScalars_adj_equiv`), proves
+carrier-level non-strictness $(M \otimes_A B) \otimes_B C \xrightarrow{\sim} M \otimes_A C$
+with full pentagon, triangle, and Beck–Chevalley mate coherence (`qcohPullbackPseudoFunctor`,
+`qcoh_beck_chevalley_mate_comm`), unstraightens it in one line via Volume 0's
+`unstraightenPseudoFunctor` into the **strict cloven Grothendieck fibration**
+$\pi_{\mathrm{QCoh}} : \mathrm{QCoh}_{\mathrm{fib}} \to \mathrm{Aff}$ (`QCohFibCat1`,
+`qcohFibClovenFibration`), proves equivalence on 2-chart $\mathbb{P}^1_R$ with
+`TwoChartQCohDatum` (`pseudoTwoChartSections_equiv_gluedQCohSections`), and lifts the
+entire scalar extension–restriction adjunction and contravariant pullback
+pseudofunctor in Kernel `v2.6.0` (`CategoryTheory.NativeStrictAdjointMatesAndQCoh`)
+directly to native `StrictCat 1` categories `HigherCategory.CommRingCat`,
+`HigherCategory.AffSchemeCat`, and `HigherCategory.RModCat` via `StructCat`
+comprehension (`CategoryTheory.qcohNativeAdjunction`,
+`CategoryTheory.qcohNativePullbackPseudo`) and Kernel `v2.7.0`'s first-class
+native `PseudoFun` type (`HigherCategory.QCohNativePseudoFun : PseudoFun (Op AffSchemeCat) (CatCart 1)`,
+retaining non-identity twisted-mate coherence in
+`HigherCategory.z2TwistedNativePseudoFun_compositor_ne_id`) with `0` base-associativity transports.
 
-## 1.4 `NC-18a` (Part 2) Soundness Controls and Live `.en` Verification
+## 1.4 `NC-18a` (Part 2) & `NC-40a` Soundness Controls and Live `.en` Verification
 
 <!-- evidence:VOL2-CH1-NC18A-EMPTY-D0-AND-NONCOCYCLE -->
 
 To guard against degenerate rings or vacuous descent conditions, `QCohDescent`
-proves that $0_R \notin R^\times$ (`zero_not_crUnit`) and hence $D(0_A)(R) \simeq \mathrm{Empty}$
-on every non-trivial ring (`zariskiOpen_zero_equiv_empty`), while on a 3-chart
-cover the involutive $\mathrm{GL}_2(\mathbb{F}_2)$ swap $(a, b) \mapsto (b, a)$
-violates $\theta_{12} \circ \theta_{01} = \theta_{02}$ (`twistedSwapQCoh_fails_three_chart_cocycle`).
+and `QCohPseudofunctorAndFiberedDescent` prove that $0_R \notin R^\times$ (`zero_not_crUnit`)
+and hence $D(0_A)(R) \simeq \mathrm{Empty}$ on every non-trivial ring
+(`zariskiOpen_zero_equiv_empty`), that nested scalar extensions refute strict object
+equality while carrying canonical compositor isomorphisms
+(`f2DoubleExtendSmallObj_ne_singleExtendSmallObj`, `f2DoubleExtendCompositorIso`), and
+that on a 3-chart cover the involutive $\mathrm{GL}_2(\mathbb{F}_2)$ swap
+$(a, b) \mapsto (b, a)$ defines valid pairwise overlap `Iso1`s yet violates both strict
+and 3-chart pseudofunctorial descent cocycles (`twistedSwapQCoh_fails_three_chart_cocycle`,
+`twistedSwapPseudoDescent_fails_cocycle`).
 
 ```en
 import AlgebraicGeometry.QCohDescent
+import AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent
 
 open AlgebraicGeometry
 open HigherAlgebra
 
--- Live NbE Yoneda evaluation on Spec(F_2) and global sections of QCoh(Spec F_2):
+-- Live NbE Yoneda evaluation on Spec(F_2), global sections, & fibered QCoh cloven fibration:
 def ch1_f2Fam (_ : Unit) : SetCommRing1 := F2SetCommRing1
 def ch1_idSpecF2 := specMorOfRingHom Unit ch1_f2Fam F2SetCommRing1 F2SetCommRing1 (idCommRingHom1 F2CommRing1)
 
@@ -133,6 +158,10 @@ theorem ch1_qcoh_global_sec_eval :
     (qcoh_spec_global_sections_equiv F2CommRing1 (regularRMod1 F2CommRing1) Geometry.bool_is_set).fst
       (idRModHom1 F2CommRing1 (regularRMod1 F2CommRing1)) = true :=
   rfl
+
+#check @qcohPullbackPseudoFunctor
+#check @qcohFibClovenFibration
+#check @twistedSwapPseudoDescent_fails_cocycle
 ```
 
 ```en

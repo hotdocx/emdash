@@ -1,0 +1,635 @@
+/-
+  Phase KS-4 (`ENDASH-V2-8-SOUNDNESS-HIGHER-ACTION-AND-HIGHER-ALGEBRA-V1`, `0` Axioms, `0 LOC` TCB Delta):
+  Module: `HigherAlgebra.ConnectedDeloopingActions`
+
+  Hybrid Non-Truncated Higher Algebra — Rung 1:
+  Connected `∞`-Group Deloopings, HoTT Family `G`-Actions `X : BG -> Type u`,
+  Homotopy-Relevant Equivariant Mapping Spaces (`FamilyMaps` over `Circle`),
+  `uaBoolFlip` Monodromy Section Obstruction, & Disconnected Delooping Countermodels
+  (Buchholtz–van Doorn–Rijke `arXiv:1802.04315v1` §4.2, Lurie *Higher Algebra* §4.4.2).
+
+  Non-Collapse Controls (`NC-51b`):
+    - (i)   `0 LOC` TCB delta vs. `KS-3` (`37,362 LOC`) & `0` postulated axioms;
+    - (ii)  `forgetAtBase circleConnectedInfinityGrp varyingFamilyMap = forgetAtBase ... constantFamilyMap`
+            holds judgmentally by `rfl`, while `varyingFamilyMap = constantFamilyMap -> Empty`,
+            and `EquivMap Circle (triv Unit) (triv Circle) ≃ (Circle -> Circle)`;
+    - (iii) `circleBoolTwistFamily := Circle.recU1 (Type 0) Bool uaBoolFlip` has inhabited basepoint
+            fiber `circleBoolTwistFamily Circle.base ≡ Bool` by `rfl`, yet global sections / homotopy
+            fixed points refute inhabitation: `(forall (b : Circle), circleBoolTwistFamily b) -> Empty`;
+    - (iv)  Disconnected `Bool` delooping `(Bool, false)` refutes `0`-connectedness (`-> Empty`) and
+            refutes identification of families `Bool -> Type` with basepoint loop actions (`-> Empty`).
+-/
+
+import HigherAlgebra.EquivariantCohomology
+import HigherAlgebra.LoopSpaceCyclicHomology
+import Realizability.BooleanUnivalence
+
+namespace HigherAlgebra
+
+open GroupTheory
+open Realizability
+
+-- ============================================================================
+-- 1. `0`-Connected Pointed Deloopings (`IsConn0`, `ConnectedInfinityGrp`),
+--    Constructive `Circle` Propositional Induction & Connectedness, and
+--    `NC-51b` (iv) Disconnected `Bool` Delooping Countermodels (`0` Axioms)
+-- ============================================================================
+
+/-- Pointed `0`-connectedness: every point `x : X` is merely equal to the basepoint `x0` (`PropTrunc (x0 = x)`). -/
+@[ha "4.4.2.8", symmetry "4.7", vol1 "chapter-13", tag "EN_HA_KS4_01" "Pointed 0-Connectedness and Connected Infinity-Group Deloopings"]
+def IsConn0Pointed (X : Type) (x0 : X) : Type :=
+  forall (x : X), PropTrunc (x0 = x)
+
+theorem isConn0Pointed_isProp (X : Type) (x0 : X) : IsProp (IsConn0Pointed X x0) :=
+  CategoryTheory.pi_isProp X
+    (fun (x : X) => PropTrunc (x0 = x))
+    (fun (x : X) => PropTrunc.isProp (x0 = x))
+
+/-- Unpointed `0`-connectedness (`IsConn0 X`): an inhabited type with merely one path component. -/
+def IsConn0 (X : Type) : Type :=
+  Sigma (x0 : X), IsConn0Pointed X x0
+
+/-- **Connected `∞`-Group Delooping (`ConnectedInfinityGrp`, Buchholtz–van Doorn–Rijke §4.2)**:
+    Refines `InfinityGrp1` with explicit `0`-connectedness `∀ b : BG, ‖shG = b‖₀` so families
+    `X : BG -> Type u` represent genuine single-carrier higher `Ω(BG, shG)`-actions! -/
+@[ha "4.4.2.8", symmetry "4.7", cisinski "7.7", vol1 "chapter-13", tag "EN_HA_KS4_02" "Connected Infinity-Group Delooping ConnectedInfinityGrp"]
+structure ConnectedInfinityGrp where
+  BG : Type
+  shG : BG
+  isConnBG : IsConn0Pointed BG shG
+
+def connInfGrpToInfinityGrp1 (B : ConnectedInfinityGrp) : InfinityGrp1 :=
+  @InfinityGrp1.mk (@ConnectedInfinityGrp.BG B) (@ConnectedInfinityGrp.shG B)
+
+def connInfGrpLoops (B : ConnectedInfinityGrp) : Type :=
+  @ConnectedInfinityGrp.shG B = @ConnectedInfinityGrp.shG B
+
+def connInfGrpIsConn0 (B : ConnectedInfinityGrp) : IsConn0 (@ConnectedInfinityGrp.BG B) :=
+  (@ConnectedInfinityGrp.shG B, @ConnectedInfinityGrp.isConnBG B)
+
+/-- Trivial connected `∞`-group `B1 = (Unit, tt)`. -/
+def unitConnectedInfinityGrp : ConnectedInfinityGrp :=
+  @ConnectedInfinityGrp.mk
+    Unit
+    tt
+    (fun (u : Unit) =>
+      PropTrunc.mk (rfl : tt = u))
+
+-- Constructive dependent propositional induction on `Circle` derived from `JoinSpectra.circle_free_map_equiv`:
+theorem ks4_congrArg_fst_fiberEq
+    {A : Type} {P : A -> Type}
+    (a : A) {p0 p1 : P a} (r : p0 = p1) :
+    congrArg
+      (fun (w : Sigma (x : A), P x) => w.fst)
+      (congrArg (fun (u : P a) => ((a, u) : Sigma (x : A), P x)) r) =
+    (rfl : a = a) :=
+  Eq.rec (P a) p0
+    (fun (u1 : P a) (r1 : p0 = u1) =>
+      congrArg
+        (fun (w : Sigma (x : A), P x) => w.fst)
+        (congrArg (fun (u : P a) => ((a, u) : Sigma (x : A), P x)) r1) =
+      (rfl : a = a))
+    rfl
+    p1 r
+
+def ks4_transport
+    {A : Type} (P : A -> Type) {a0 y : A} (q : a0 = y) (p0 : P a0) : P y :=
+  Eq.ndrec A a0 P p0 y q
+
+def ks4_sigmaTransportPath
+    {A : Type} (P : A -> Type)
+    (a0 : A) (p0 : P a0)
+    (y : A) (q : a0 = y) :
+    ((a0, p0) : Sigma (x : A), P x) = (y, ks4_transport P q p0) :=
+  Eq.rec A a0
+    (fun (z : A) (q1 : a0 = z) =>
+      ((a0, p0) : Sigma (x : A), P x) = (z, ks4_transport P q1 p0))
+    rfl
+    y q
+
+theorem ks4_congrArg_fst_sigmaTransportPath
+    {A : Type} (P : A -> Type)
+    (a0 : A) (p0 : P a0)
+    (y : A) (q : a0 = y) :
+    congrArg
+      (fun (w : Sigma (x : A), P x) => w.fst)
+      (ks4_sigmaTransportPath P a0 p0 y q) =
+    q :=
+  Eq.rec A a0
+    (fun (z : A) (q1 : a0 = z) =>
+      congrArg
+        (fun (w : Sigma (x : A), P x) => w.fst)
+        (ks4_sigmaTransportPath P a0 p0 z q1) =
+      q1)
+    rfl
+    y q
+
+theorem ks4_congrArg_trans
+    {A B : Type} (f : A -> B) {x y z : A} (p : x = y) (q : y = z) :
+    congrArg f (Eq.trans p q) = Eq.trans (congrArg f p) (congrArg f q) :=
+  Eq.rec A y
+    (fun (w : A) (q1 : y = w) =>
+      congrArg f (Eq.trans p q1) = Eq.trans (congrArg f p) (congrArg f q1))
+    rfl
+    z q
+
+def ks4_sigmaLiftAlongPath
+    {A : Type} (P : A -> Type)
+    (hProp : forall (x : A), IsProp (P x))
+    (a0 : A) (p0 : P a0)
+    (y : A) (q : a0 = y) (py : P y) :
+    ((a0, p0) : Sigma (x : A), P x) = (y, py) :=
+  Eq.trans
+    (ks4_sigmaTransportPath P a0 p0 y q)
+    (congrArg
+      (fun (u : P y) => ((y, u) : Sigma (x : A), P x))
+      (hProp y (ks4_transport P q p0) py))
+
+theorem ks4_congrArg_fst_sigmaLiftAlongPath
+    {A : Type} (P : A -> Type)
+    (hProp : forall (x : A), IsProp (P x))
+    (a0 : A) (p0 : P a0)
+    (y : A) (q : a0 = y) (py : P y) :
+    congrArg
+      (fun (w : Sigma (x : A), P x) => w.fst)
+      (ks4_sigmaLiftAlongPath P hProp a0 p0 y q py) =
+    q :=
+  let r : ks4_transport P q p0 = py := hProp y (ks4_transport P q p0) py
+  calc
+    congrArg
+      (fun (w : Sigma (x : A), P x) => w.fst)
+      (ks4_sigmaLiftAlongPath P hProp a0 p0 y q py)
+      = Eq.trans
+          (congrArg
+            (fun (w : Sigma (x : A), P x) => w.fst)
+            (ks4_sigmaTransportPath P a0 p0 y q))
+          (congrArg
+            (fun (w : Sigma (x : A), P x) => w.fst)
+            (congrArg (fun (u : P y) => ((y, u) : Sigma (x : A), P x)) r)) :=
+        ks4_congrArg_trans
+          (fun (w : Sigma (x : A), P x) => w.fst)
+          (ks4_sigmaTransportPath P a0 p0 y q)
+          (congrArg (fun (u : P y) => ((y, u) : Sigma (x : A), P x)) r)
+    _ = Eq.trans
+          q
+          (congrArg
+            (fun (w : Sigma (x : A), P x) => w.fst)
+            (congrArg (fun (u : P y) => ((y, u) : Sigma (x : A), P x)) r)) :=
+        congrArg
+          (fun (e1 : a0 = y) =>
+            Eq.trans
+              e1
+              (congrArg
+                (fun (w : Sigma (x : A), P x) => w.fst)
+                (congrArg (fun (u : P y) => ((y, u) : Sigma (x : A), P x)) r)))
+          (ks4_congrArg_fst_sigmaTransportPath P a0 p0 y q)
+    _ = Eq.trans q (rfl : y = y) :=
+        congrArg
+          (fun (e2 : y = y) => Eq.trans q e2)
+          (ks4_congrArg_fst_fiberEq y r)
+    _ = q := rfl
+
+theorem ks4_congrArg_comp
+    {A B C : Type} (g : B -> C) (f : A -> B) {x y : A} (p : x = y) :
+    congrArg (fun (a : A) => g (f a)) p = congrArg g (congrArg f p) :=
+  Eq.rec A x
+    (fun (z : A) (q : x = z) =>
+      congrArg (fun (a : A) => g (f a)) q = congrArg g (congrArg f q))
+    rfl
+    y p
+
+theorem ks4_congrArg_id
+    {A : Type} {x y : A} (p : x = y) :
+    congrArg (fun (a : A) => a) p = p :=
+  Eq.rec A x
+    (fun (z : A) (q : x = z) => congrArg (fun (a : A) => a) q = q)
+    rfl
+    y p
+
+/-- **Constructive Dependent Propositional `Circle` Induction (`circle_prop_ind`, `0` Axioms)**:
+    Any family of propositions `P : Circle -> Type` (`∀ b, IsProp (P b)`) inhabited at `Circle.base`
+    holds across the entire `Circle`! -/
+theorem circle_prop_ind
+    (P : Circle -> Type)
+    (hProp : forall (b : Circle), IsProp (P b))
+    (p0 : P Circle.base) :
+    forall (b : Circle), P b :=
+  let E := Sigma (b : Circle), P b
+  let fstE : E -> Circle := fun (w : E) => w.fst
+  let w0 : E := (Circle.base, p0)
+  let loopE : w0 = w0 := ks4_sigmaLiftAlongPath P hProp Circle.base p0 Circle.base Circle.loop p0
+  let ptEqvE := JoinSpectra.pointed_circle_map_equiv_loop E w0
+  let s : Circle -> E := (ptEqvE.snd.fst loopE).fst
+  let sLoopEq : congrArg s Circle.loop = loopE := ptEqvE.snd.snd.snd loopE
+  let projMap : Circle -> Circle := fun (b : Circle) => fstE (s b)
+  let eqvC := JoinSpectra.circle_free_map_equiv Circle
+  let projLoopEq : congrArg projMap Circle.loop = congrArg (fun (b : Circle) => b) Circle.loop :=
+    calc
+      congrArg projMap Circle.loop
+        = congrArg fstE (congrArg s Circle.loop) := ks4_congrArg_comp fstE s Circle.loop
+      _ = congrArg fstE loopE := congrArg (congrArg fstE) sLoopEq
+      _ = Circle.loop := ks4_congrArg_fst_sigmaLiftAlongPath P hProp Circle.base p0 Circle.base Circle.loop p0
+      _ = congrArg (fun (b : Circle) => b) Circle.loop := Eq.symm (ks4_congrArg_id Circle.loop)
+  let toEq : eqvC.fst projMap = eqvC.fst (fun (b : Circle) => b) :=
+    congrArg
+      (fun (ell : Circle.base = Circle.base) => ((Circle.base, ell) : Sigma (y : Circle), y = y))
+      projLoopEq
+  let fnEq : projMap = (fun (b : Circle) => b) :=
+    alg_equiv_to_inj (Circle -> Circle) (Sigma (y : Circle), y = y) eqvC projMap (fun (b : Circle) => b) toEq
+  fun (b : Circle) =>
+    let hb : (s b).fst = b := congrArg (fun (fn : Circle -> Circle) => fn b) fnEq
+    Eq.ndrec Circle (s b).fst P (s b).snd b hb
+
+/-- `Circle` is pointed `0`-connected at `Circle.base` (`∀ b : Circle, ‖Circle.base = b‖₀`, `0` axioms)! -/
+theorem circle_isConn0Pointed : IsConn0Pointed Circle Circle.base :=
+  circle_prop_ind
+    (fun (b : Circle) => PropTrunc (Circle.base = b))
+    (fun (b : Circle) => PropTrunc.isProp (Circle.base = b))
+    (PropTrunc.mk rfl)
+
+def circle_isConn0 : IsConn0 Circle :=
+  (Circle.base, circle_isConn0Pointed)
+
+/-- Connected `∞`-group `BZ := (Circle, Circle.base, circle_isConn0Pointed)` (`Ω(BZ) ≃ ℤ`)! -/
+@[ha "4.4.2.8", symmetry "4.7", vol1 "chapter-13", tag "EN_HA_KS4_03" "Connected Circle Delooping BZ = (Circle, base)"]
+def circleConnectedInfinityGrp : ConnectedInfinityGrp :=
+  @ConnectedInfinityGrp.mk Circle Circle.base circle_isConn0Pointed
+
+-- `NC-51b` (iv): Disconnected 2-component `Bool` delooping countermodel!
+def disconnectedBoolInfGrp : InfinityGrp1 :=
+  @InfinityGrp1.mk Bool false
+
+theorem empty_isProp : IsProp Empty :=
+  fun (e1 e2 : Empty) => Empty.rec (fun (_ : Empty) => e1 = e2) e1
+
+def ks4Ap.{u, v} {A : Type u} {B : Type v} (f : A -> B) {a1 a2 : A} (h : a1 = a2) : f a1 = f a2 :=
+  Eq.ndrec A a1 (fun (z : A) => f a1 = f z) rfl a2 h
+
+def ks4_boolDiagCode (b1 b2 : Bool) : Type :=
+  if b1 then (if b2 then Unit else Empty) else (if b2 then Empty else Unit)
+
+def ks4_boolDiag_refl (b : Bool) : ks4_boolDiagCode b b :=
+  Bool.rec (fun (u : Bool) => ks4_boolDiagCode u u) tt tt b
+
+theorem ks4_boolDiag_not_self_eq_empty (b : Bool) :
+    ks4_boolDiagCode (Bool.not b) b = Empty :=
+  Bool.rec (fun (u : Bool) => ks4_boolDiagCode (Bool.not u) u = Empty) rfl rfl b
+
+theorem ks4_bool_not_fixpoint_empty (b : Bool) (h : Bool.not b = b) : Empty :=
+  let diagVal : ks4_boolDiagCode (Bool.not b) b :=
+    Eq.ndrec Bool (Bool.not b)
+      (fun (x : Bool) => ks4_boolDiagCode (Bool.not b) x)
+      (ks4_boolDiag_refl (Bool.not b))
+      b h
+  coe (ks4_boolDiag_not_self_eq_empty b) diagVal
+
+theorem bool_not_isConn0Pointed (hConn : IsConn0Pointed Bool false) : Empty :=
+  PropTrunc.rec
+    empty_isProp
+    (fun (p : false = true) => Bool.false_ne_true p)
+    (hConn true)
+
+theorem bool_not_isConn0 (hConn : IsConn0 Bool) : Empty :=
+  PropTrunc.rec
+    empty_isProp
+    (fun (p : hConn.fst = Bool.not hConn.fst) =>
+      ks4_bool_not_fixpoint_empty hConn.fst (Eq.symm p))
+    (hConn.snd (Bool.not hConn.fst))
+
+/-- Two distinct families `Bool -> Type` over disconnected `(Bool, false)` with **identical**
+    basepoint fiber `Empty` (`rfl`) and identical trivial basepoint loop action, yet distinct on
+    the non-basepoint component `true`! -/
+def boolNonBaseFamilyA (b : Bool) : Type :=
+  if b then Bool else Empty
+
+def boolNonBaseFamilyB (_ : Bool) : Type :=
+  Empty
+
+theorem boolDisconnected_same_baseFiber_rfl :
+    boolNonBaseFamilyA (@InfinityGrp1.shG disconnectedBoolInfGrp) =
+      boolNonBaseFamilyB (@InfinityGrp1.shG disconnectedBoolInfGrp) :=
+  rfl
+
+theorem boolDisconnected_families_ne
+    (hEq : boolNonBaseFamilyA = boolNonBaseFamilyB) : Empty :=
+  let hAtTrue : Bool = Empty :=
+    ks4Ap.{1, 1} (fun (F : Bool -> Type) => F true) hEq
+  coe hAtTrue true
+
+def ks4_pigeonhole3Bool (v0 v1 v2 : Bool) : Sum (v0 = v1) (Sum (v0 = v2) (v1 = v2)) :=
+  Bool.rec
+    (fun (u0 : Bool) => Sum (u0 = v1) (Sum (u0 = v2) (v1 = v2)))
+    (Bool.rec
+      (fun (u1 : Bool) => Sum (false = u1) (Sum (false = v2) (u1 = v2)))
+      (inl rfl)
+      (Bool.rec
+        (fun (u2 : Bool) => Sum (false = true) (Sum (false = u2) (true = u2)))
+        (inr (inl rfl))
+        (inr (inr rfl))
+        v2)
+      v1)
+    (Bool.rec
+      (fun (u1 : Bool) => Sum (true = u1) (Sum (true = v2) (u1 = v2)))
+      (Bool.rec
+        (fun (u2 : Bool) => Sum (true = false) (Sum (true = u2) (false = u2)))
+        (inr (inr rfl))
+        (inr (inl rfl))
+        v2)
+      (inl rfl)
+      v1)
+    v0
+
+def ks4SumCase {A B C : Type} (fL : A -> C) (fR : B -> C) (s : Sum A B) : C := by
+  cases s with
+  | inl a => exact fL a
+  | inr b => exact fR b
+
+/-- **`NC-51b` (iv) Disconnected `Bool` Delooping Refutes Basepoint-Loop Identification (`-> Empty`)**:
+    Over disconnected `BG = Bool`, `Bool`-indexed `Bool`-valued families (`Bool -> Bool`, cardinality 4)
+    cannot be equivalent to single-carrier trivial `(false = false)`-actions on `Bool` (cardinality 2)! -/
+theorem boolDisconnected_familySpace_not_equiv_baseCarrier
+    (eqv : (Bool -> Bool) ≃ Bool) : Empty :=
+  let f00 : Bool -> Bool := fun (_ : Bool) => false
+  let f01 : Bool -> Bool := fun (b : Bool) => b
+  let f10 : Bool -> Bool := fun (b : Bool) => Bool.not b
+  let inj := alg_equiv_to_inj (Bool -> Bool) Bool eqv
+  let h00_ne_01 : f00 = f01 -> Empty :=
+    fun h => Bool.false_ne_true (congrArg (fun (fn : Bool -> Bool) => fn true) h)
+  let h00_ne_10 : f00 = f10 -> Empty :=
+    fun h => Bool.false_ne_true (congrArg (fun (fn : Bool -> Bool) => fn false) h)
+  let h01_ne_10 : f01 = f10 -> Empty :=
+    fun h => Bool.false_ne_true (congrArg (fun (fn : Bool -> Bool) => fn false) h)
+  ks4SumCase
+    (fun (e01 : eqv.fst f00 = eqv.fst f01) => h00_ne_01 (inj f00 f01 e01))
+    (fun (rest : Sum (eqv.fst f00 = eqv.fst f10) (eqv.fst f01 = eqv.fst f10)) =>
+      ks4SumCase
+        (fun (e02 : eqv.fst f00 = eqv.fst f10) => h00_ne_10 (inj f00 f10 e02))
+        (fun (e12 : eqv.fst f01 = eqv.fst f10) => h01_ne_10 (inj f01 f10 e12))
+        rest)
+    (ks4_pigeonhole3Bool (eqv.fst f00) (eqv.fst f01) (eqv.fst f10))
+
+-- ============================================================================
+-- 2. HoTT Family `G`-Actions `X : BG -> Type u`, Reindexing, Equivariant
+--    Mapping Spaces `Π (b : BG), X b -> Y b`, & Homotopy Fixed Sections
+-- ============================================================================
+
+/-- Non-truncated `G`-action presented synthetically in HoTT as a type family `BG -> Type u`! -/
+def DeloopActionFamily.{u} (BG : Type) : Type (u + 1) :=
+  BG -> Type u
+
+def trivActionFamily.{u} (BG : Type) (Y : Type u) : DeloopActionFamily.{u} BG :=
+  fun (_ : BG) => Y
+
+/-- Reindexing / restriction `f^* X` of a family action along any map of deloopings `f : BG1 -> BG2`. -/
+def reindexActionFamily.{u}
+    (BG1 BG2 : Type) (f : BG1 -> BG2) (X : DeloopActionFamily.{u} BG2) :
+    DeloopActionFamily.{u} BG1 :=
+  fun (b1 : BG1) => X (f b1)
+
+theorem reindexActionFamily_id_rfl.{u}
+    (BG : Type) (X : DeloopActionFamily.{u} BG) :
+    reindexActionFamily.{u} BG BG (fun (b : BG) => b) X = X :=
+  rfl
+
+theorem reindexActionFamily_comp_rfl.{u}
+    (BG0 BG1 BG2 : Type) (g : BG1 -> BG2) (f : BG0 -> BG1)
+    (X : DeloopActionFamily.{u} BG2) :
+    reindexActionFamily.{u} BG0 BG2 (fun (b0 : BG0) => g (f b0)) X =
+      reindexActionFamily.{u} BG0 BG1 f (reindexActionFamily.{u} BG1 BG2 g X) :=
+  rfl
+
+/-- **Equivariant Mapping Space `EquivMap.{u} BG X Y := ∀ (b : BG), X b -> Y b`**:
+    Carries both the underlying carrier map `X(shG) -> Y(shG)` AND all higher homotopy-coherence
+    witnesses along loops and higher paths in `BG`! -/
+@[ha "4.4.2.8", symmetry "4.7", vol1 "chapter-13", tag "EN_HA_KS4_04" "HoTT Equivariant Mapping Space EquivMap BG X Y"]
+def EquivMap.{u} (BG : Type) (X Y : DeloopActionFamily.{u} BG) : Type u :=
+  forall (b : BG), X b -> Y b
+
+def idEquivMap.{u} (BG : Type) (X : DeloopActionFamily.{u} BG) : EquivMap.{u} BG X X :=
+  fun (b : BG) (x : X b) => x
+
+def compEquivMap.{u}
+    (BG : Type) {X Y Z : DeloopActionFamily.{u} BG}
+    (psi : EquivMap.{u} BG Y Z)
+    (phi : EquivMap.{u} BG X Y) :
+    EquivMap.{u} BG X Z :=
+  fun (b : BG) (x : X b) => psi b (phi b x)
+
+theorem compEquivMap_assoc_rfl.{u}
+    (BG : Type) {W X Y Z : DeloopActionFamily.{u} BG}
+    (chi : EquivMap.{u} BG Y Z)
+    (psi : EquivMap.{u} BG X Y)
+    (phi : EquivMap.{u} BG W X) :
+    compEquivMap.{u} BG chi (compEquivMap.{u} BG psi phi) =
+      compEquivMap.{u} BG (compEquivMap.{u} BG chi psi) phi :=
+  rfl
+
+theorem compEquivMap_idLeft_rfl.{u}
+    (BG : Type) {X Y : DeloopActionFamily.{u} BG}
+    (phi : EquivMap.{u} BG X Y) :
+    compEquivMap.{u} BG (idEquivMap.{u} BG Y) phi = phi :=
+  rfl
+
+theorem compEquivMap_idRight_rfl.{u}
+    (BG : Type) {X Y : DeloopActionFamily.{u} BG}
+    (phi : EquivMap.{u} BG X Y) :
+    compEquivMap.{u} BG phi (idEquivMap.{u} BG X) = phi :=
+  rfl
+
+/-- Underlying basepoint-carrier forgetful map `EquivMap B.BG X Y -> (X B.shG -> Y B.shG)`. -/
+def forgetAtBase.{u}
+    (B : ConnectedInfinityGrp)
+    {X Y : DeloopActionFamily.{u} (@ConnectedInfinityGrp.BG B)}
+    (phi : EquivMap.{u} (@ConnectedInfinityGrp.BG B) X Y) :
+    X (@ConnectedInfinityGrp.shG B) -> Y (@ConnectedInfinityGrp.shG B) :=
+  phi (@ConnectedInfinityGrp.shG B)
+
+/-- Homotopy fixed points / global equivariant sections `X^{hG} := ∀ (b : BG), X b`. -/
+def HomotopyFixedSections.{u} (BG : Type) (X : DeloopActionFamily.{u} BG) : Type u :=
+  forall (b : BG), X b
+
+theorem equivMap_from_unit_left_inv
+    (BG : Type) (X : BG -> Type)
+    (phi : EquivMap BG (trivActionFamily BG Unit) X) :
+    (fun (b : BG) (_ : Unit) => phi b tt) = phi :=
+  rfl
+
+def equivMap_unit_equiv_sections (BG : Type) (X : BG -> Type) :
+    EquivMap BG (trivActionFamily BG Unit) X ≃ HomotopyFixedSections BG X :=
+  (fun (phi : EquivMap BG (trivActionFamily BG Unit) X) (b : BG) => phi b tt,
+   (fun (s : HomotopyFixedSections BG X) (b : BG) (_ : Unit) => s b,
+    (equivMap_from_unit_left_inv BG X,
+     fun (_ : HomotopyFixedSections BG X) => rfl)))
+
+-- ============================================================================
+-- 3. `NC-51b` (ii): `FamilyMaps` Over `Circle` (`forget varying ≡ forget constant`
+--    by `rfl`, yet `varying = constant -> Empty`, & `EquivMap_{S¹}(1, S¹) ≃ (S¹ -> S¹)`)
+-- ============================================================================
+
+def varyingFamilyMap :
+    EquivMap Circle (trivActionFamily Circle Unit) (trivActionFamily Circle Circle) :=
+  fun (b : Circle) (_ : Unit) => b
+
+def constantFamilyMap :
+    EquivMap Circle (trivActionFamily Circle Unit) (trivActionFamily Circle Circle) :=
+  fun (_ : Circle) (_ : Unit) => Circle.base
+
+/-- **`NC-51b` (ii-a)**: `varyingFamilyMap` and `constantFamilyMap` have **judgmentally identical**
+    underlying carrier maps `Unit -> Circle` (`fun _ => Circle.base`) by `rfl`! -/
+theorem familyMaps_forget_same_rfl :
+    forgetAtBase circleConnectedInfinityGrp varyingFamilyMap =
+      forgetAtBase circleConnectedInfinityGrp constantFamilyMap :=
+  rfl
+
+/-- **`NC-51b` (ii-b)**: Despite `forget varying ≡ forget constant`, `varyingFamilyMap = constantFamilyMap`
+    constructively implies `Empty` (`Circle.loop_ne_refl`, `0` axioms)! -/
+@[ha "4.4.2.8", vol1 "chapter-13", tag "EN_NC51B_FAMILY_MAPS_SEPARATION" "NC-51b Non-Faithful Equivariant FamilyMaps Separation over Circle"]
+theorem familyMaps_varying_ne_constant
+    (h : varyingFamilyMap = constantFamilyMap) : Empty :=
+  let c : forall (b : Circle), Circle.base = b :=
+    fun (b : Circle) =>
+      congrArg
+        (fun (f : EquivMap Circle (trivActionFamily Circle Unit) (trivActionFamily Circle Circle)) => f b tt)
+        (Eq.symm h)
+  let n : forall (y : Circle), Circle.base = y :=
+    fun (y : Circle) => Eq.trans (Eq.symm (c Circle.base)) (c y)
+  let trivial : n Circle.base = rfl :=
+    Eq.rec Circle Circle.base
+      (fun (y : Circle) (q : Circle.base = y) => Eq.trans (Eq.symm q) q = (rfl : y = y))
+      rfl
+      Circle.base
+      (c Circle.base)
+  let unique : forall (y : Circle) (p : Circle.base = y), n y = p :=
+    fun (y : Circle) (p : Circle.base = y) =>
+      Eq.rec Circle Circle.base (fun (z : Circle) (q : Circle.base = z) => n z = q) trivial y p
+  Circle.loop_ne_refl (Eq.trans (Eq.symm (unique Circle.base Circle.loop)) trivial)
+
+/-- **`NC-51b` (ii-c)**: `EquivMap_{S¹}(1, S¹) ≃ (S¹ -> S¹)` (`FreeLoopSpace Circle`)! -/
+def equivMap_unit_circle_equiv_freeLoops :
+    EquivMap Circle (trivActionFamily Circle Unit) (trivActionFamily Circle Circle) ≃
+      (Circle -> Circle) :=
+  equivMap_unit_equiv_sections Circle (trivActionFamily Circle Circle)
+
+/-- Corollary: `EquivMap_{S¹}(1, S¹)` is NOT an `hSet` (`IsSetGrpd -> Empty`), proving that
+    equivariant morphism spaces between non-truncated `G`-spaces carry genuine higher homotopy! -/
+theorem equivMap_unit_circle_not_isSet
+    (hSet : IsSetGrpd (EquivMap Circle (trivActionFamily Circle Unit) (trivActionFamily Circle Circle))) :
+    Empty :=
+  let toE : (Circle -> Circle) -> EquivMap Circle (trivActionFamily Circle Unit) (trivActionFamily Circle Circle) :=
+    fun (h : Circle -> Circle) (b : Circle) (_ : Unit) => h b
+  let fromE : EquivMap Circle (trivActionFamily Circle Unit) (trivActionFamily Circle Circle) -> (Circle -> Circle) :=
+    fun (phi : EquivMap Circle (trivActionFamily Circle Unit) (trivActionFamily Circle Circle)) (b : Circle) => phi b tt
+  let freeLoopIsSet : IsSetGrpd (FreeLoopSpace Circle) :=
+    fun (f g : Circle -> Circle) (p q : f = g) =>
+      calc
+        p = congrArg (fun (h : Circle -> Circle) => h) p := Eq.symm (ks4_congrArg_id p)
+        _ = congrArg fromE (congrArg toE p) := ks4_congrArg_comp fromE toE p
+        _ = congrArg fromE (congrArg toE q) :=
+              congrArg (congrArg fromE) (hSet (toE f) (toE g) (congrArg toE p) (congrArg toE q))
+        _ = congrArg (fun (h : Circle -> Circle) => h) q := Eq.symm (ks4_congrArg_comp fromE toE q)
+        _ = q := ks4_congrArg_id q
+  freeLoop_circle_not_set freeLoopIsSet
+
+-- ============================================================================
+-- 4. `NC-51b` (iii): Non-Trivial `uaBoolFlip` Monodromy Family Over `Circle`
+--    (`X(base) ≡ Bool` Inhabited, `(∀ b, X b) -> Empty`) & Adjoint Loop Sections
+-- ============================================================================
+
+/-- Non-trivial `ℤ`-action on `Bool` via `uaBoolFlip : Bool = Bool`, presented as a family
+    `circleBoolTwistFamily : Circle -> Type` (`S¹ -> Grpd 0`)! -/
+@[ha "4.4.2.8", hct "14.2", vol1 "chapter-13", tag "EN_NC51B_BOOL_MONODROMY_NO_SECTION" "NC-51b uaBoolFlip Monodromy Family over Circle Has Empty Global Sections"]
+def circleBoolTwistFamily : DeloopActionFamily.{0} Circle :=
+  Circle.recU1 (Type 0) Bool uaBoolFlip
+
+theorem circleBoolTwist_base_eq_rfl :
+    circleBoolTwistFamily Circle.base = Bool :=
+  rfl
+
+def circleBoolTwist_baseInhabited : circleBoolTwistFamily Circle.base :=
+  false
+
+/-- Dependent `apd` via `coe` along `eqApU1 A (Type 0) P x y p` (`0` axioms). -/
+def ks4_apd_coe
+    (A : Type) (P : A -> Type) (s : forall (a : A), P a)
+    {x y : A} (p : x = y) :
+    coe (eqApU1 A (Type 0) P x y p) (s x) = s y :=
+  Eq.rec A x
+    (fun (z : A) (q : x = z) => coe (eqApU1 A (Type 0) P x z q) (s x) = s z)
+    rfl
+    y p
+
+theorem ks4_coe_uaBoolFlip_eq_not (u : Bool) :
+    coe uaBoolFlip u = Bool.not u :=
+  Bool.rec (fun (z : Bool) => coe uaBoolFlip z = Bool.not z) rfl rfl u
+
+/-- **`NC-51b` (iii)**: Although `circleBoolTwistFamily Circle.base ≡ Bool` is inhabited,
+    its homotopy fixed-point space `(∀ b : Circle, circleBoolTwistFamily b)` is **`Empty`**! -/
+theorem circleBoolTwist_no_global_section
+    (s : HomotopyFixedSections.{0} Circle circleBoolTwistFamily) : Empty :=
+  let s0 : Bool := s Circle.base
+  let apdLoop :
+      coe (eqApU1 Circle (Type 0) circleBoolTwistFamily Circle.base Circle.base Circle.loop) s0 = s0 :=
+    ks4_apd_coe Circle circleBoolTwistFamily s Circle.loop
+  let loopBeta :
+      eqApU1 Circle (Type 0) circleBoolTwistFamily Circle.base Circle.base Circle.loop = uaBoolFlip :=
+    Circle.recLoopBetaU1 (Type 0) Bool uaBoolFlip
+  let fixedFlip : coe uaBoolFlip s0 = s0 :=
+    Eq.trans
+      (ks4Ap.{1, 0} (fun (q : Bool = Bool) => coe q s0) (Eq.symm loopBeta))
+      apdLoop
+  let notEqSelf : Bool.not s0 = s0 :=
+    Eq.trans (Eq.symm (ks4_coe_uaBoolFlip_eq_not s0)) fixedFlip
+  ks4_bool_not_fixpoint_empty s0 notEqSelf
+
+/-- Contrast: the trivial `Bool` family over `Circle` DOES have `Bool`-many global sections (`≃ Bool`?
+    No: `Circle -> Bool ≃ Bool` because `Bool` is an `hSet`!)! -/
+def circleTrivBoolSections_equiv_bool :
+    HomotopyFixedSections.{0} Circle (trivActionFamily.{0} Circle Bool) ≃ Bool :=
+  isSet_freeLoop_equiv_base Bool CategoryTheory.bool_eq_isSet
+
+/-- **Conjugated / Adjoint Self-Loop Action Family `adjointLoopFamily BG := (fun b => b = b)`**
+    and comparison with `FreeLoopSpace` (`Circle -> X`):
+    1. For any `X : Type`, sections of the trivial `Circle`-family `trivActionFamily Circle X`
+       are judgmentally `FreeLoopSpace X = (Circle -> X)` (`≃ Σ (x : X), (x = x)` by inertia);
+    2. For `BG` itself, the total space `∫_{BG} Ad(G) := Σ (b : BG), (b = b)` of the conjugated
+       adjoint loop action is equivalent to `FreeLoopSpace BG = (Circle -> BG)`! -/
+def adjointLoopFamily (BG : Type) : DeloopActionFamily.{0} BG :=
+  fun (b : BG) => (b = b)
+
+theorem trivSections_circle_eq_freeLoopSpace_rfl (X : Type) :
+    HomotopyFixedSections.{0} Circle (trivActionFamily.{0} Circle X) = FreeLoopSpace X :=
+  rfl
+
+def freeLoopSpace_equiv_total_adjointFamily (BG : Type) :
+    FreeLoopSpace BG ≃ Sigma (b : BG), adjointLoopFamily BG b :=
+  freeLoopSpace_equiv_sigma_loops BG
+
+/-- Conjugated endomorphism family `conjEndoFamily BG X := (fun b => X b -> X b)`:
+    its global sections (`HomotopyFixedSections`) coincide judgmentally with `EquivMap BG X X`! -/
+def conjEndoFamily.{u} (BG : Type) (X : DeloopActionFamily.{u} BG) : DeloopActionFamily.{u} BG :=
+  fun (b : BG) => X b -> X b
+
+theorem conjEndoSections_eq_equivEndoMap_rfl.{u}
+    (BG : Type) (X : DeloopActionFamily.{u} BG) :
+    HomotopyFixedSections.{u} BG (conjEndoFamily.{u} BG X) = EquivMap.{u} BG X X :=
+  rfl
+
+/-- Non-trivial central global section of `adjointLoopFamily Circle` (`fun b => b = b`) via
+    `Spectra.circleRotSelfHomotopy`: evaluates at `Circle.base` to `Circle.loop` by `rfl`
+    and refutes equality with the trivial identity section `fun b => rfl` (`-> Empty`)! -/
+def circleTrivAdjointSection : HomotopyFixedSections.{0} Circle (adjointLoopFamily Circle) :=
+  fun (_ : Circle) => rfl
+
+def circleRotAdjointSection : HomotopyFixedSections.{0} Circle (adjointLoopFamily Circle) :=
+  Spectra.circleRotSelfHomotopy
+
+theorem circleRotAdjointSection_atBase_rfl :
+    circleRotAdjointSection Circle.base = Circle.loop :=
+  rfl
+
+theorem circleRotAdjointSection_ne_triv
+    (h : circleRotAdjointSection = circleTrivAdjointSection) : Empty :=
+  Circle.loop_ne_refl
+    (congrArg (fun (s : HomotopyFixedSections.{0} Circle (adjointLoopFamily Circle)) => s Circle.base) h)
+
+end HigherAlgebra

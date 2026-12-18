@@ -51,8 +51,13 @@ export interface HostEnDiskCacheProvider {
     read(cacheKey: string, expectedModuleId: string, expectedSourceSha256: string, filePath: string): EnElaborationMemoEntry | undefined;
     write(cacheKey: string, entry: EnElaborationMemoEntry, filePath: string): void;
 }
+export interface HostWorkspacePins {
+    readonly kernelPinSha256: string;
+    readonly authoringPinSha256: string;
+}
 export declare function getHostEnDiskCacheProvider(): HostEnDiskCacheProvider | null;
 export declare function setHostEnDiskCacheProvider(provider: HostEnDiskCacheProvider | null): void;
+export declare function setHostWorkspacePinsProvider(provider: (() => HostWorkspacePins | null) | null): void;
 export declare function clearEnElaborationMemo(): void;
 export declare function getEnElaborationMemoStats(): EnElaborationMemoStats;
 export declare function getEnElaborationMemoEntry(cacheKey: string): EnElaborationMemoEntry | undefined;

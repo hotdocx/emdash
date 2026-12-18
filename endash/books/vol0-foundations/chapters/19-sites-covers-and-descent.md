@@ -508,14 +508,23 @@ proves with `0` axioms that:
    diagonal transitions equal to $\mathrm{id}$ concretely violates the triple
    overlap ($\varphi_{01} \circ \varphi_{11} \neq \varphi_{01}$ or
    $\varphi_{01} \circ \varphi_{10} = \mathrm{id}$ vs. non-trivial twist) and is
-   proved `twistedBoolGlue_fails_descent_cocycle`!
+   proved `twistedBoolGlue_fails_descent_cocycle`! When the fibers vary only
+   *pseudofunctorially* under pullback—as in Volume II's quasi-coherent module
+   base change $(\varphi : A \to B) \mapsto (- \otimes_A B)$—`CategoryTheory.ClovenFibrationsPseudoStraightening`
+   (`unstraightenPseudoFunctor`) and `AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent`
+   (`qcohFibClovenFibration`, `SatisfiesPseudoThreeChartCocycle`,
+   `twistedSwapPseudoDescent_fails_cocycle`) generalize this descent cocycle to
+   cloven Grothendieck fibrations with explicit invertible compositors
+   $\mu_{g, f} : f^*(g^* M) \xrightarrow{\sim} (g \circ f)^* M$.
 
 ```en
 import CategoryTheory.GrothendieckFibrationsDescent
+import CategoryTheory.ClovenFibrationsPseudoStraightening
 
 #check CategoryTheory.IsFiberedInGroupoids1
 #check CategoryTheory.cartesian_vertical_over_iso_is_iso
 #check CategoryTheory.effective_descent_trivialization_equiv
 #check CategoryTheory.twistedBoolGlue_fails_descent_cocycle
+#check CategoryTheory.unstraightenPseudoFunctor
 #print axioms CategoryTheory.effective_descent_trivialization_equiv
 ```

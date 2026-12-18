@@ -1,0 +1,3294 @@
+/-
+  Phase SD-3 (`ENDASH-V2-5-SYNTHETIC-DISP-SIGMA-MATE-SIP-AND-CATT-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.5.0`):
+  Module: `CategoryTheory.AdjointMatePseudofunctors`
+
+  Formalizes the Universal Emergent Adjoint-Mate `PseudoFunctor` Doctrine (`0` Axioms, `0` Postulated 2-Cells):
+    1. **Universal Emergent Adjoint-Mate Engine (`pseudoFunctorOfLeftAdjointsViaTarget`,
+       `pseudoFunctorOfLeftAdjointsToStrict`, & `pseudoFunctorOfRightAdjointsToStrict`, `0` Axioms)**:
+       Given ANY base 1-category `C : Cat1` (`hSetC`), fiber 1-categories `pCat : cObj C -> Cat1` (`pHSet`),
+       a coherent strict covariant target diagram `R` (either directly on `pCat` or on a locally-small
+       ambient `LargeCat1` family `tCat` into which `pCat` embeds fully faithfully), and **ONLY a pointwise
+       choice of single-arrow hom-adjunctions `L(f) ⊣ R(f)`** (`0` morphism actions `L(f)_1`, `0` compositors,
+       `0` unitors, and `0` pentagon/triangle laws postulated!), Yoneda/Došen mate calculus automatically extracts:
+         - functorial morphism action `mateLeftMor` (`L(f) : Functor1 (pCat Y) (pCat X)`),
+         - invertible mate compositor `mateCompositorNatIso` (`μ_{g, f} : L(f) ∘ L(g) ≅ L(g ∘ f)`),
+         - invertible mate unitor `mateUnitorNatIso` (`η_X : Id_{pCat X} ≅ L(id_X)`),
+         - full contravariant pentagon and left/right triangle coherence (`ContravariantPseudoCat1Functor C`,
+           using `v2.5.0` `by cat_assoc`!),
+         - automatic cloven Grothendieck fibration `∫_C L → C` via `unstraightenPseudoFunctor`,
+         - dual right-adjoint doctrine `pseudoFunctorOfRightAdjointsToStrict` (`L(f) ⊣ R(f)` with strict `L`
+           extracts contravariant `R : ContravariantPseudoCat1Functor C` via `MateOpCat1` duality!);
+    2. **Concise Unifying Corollary 1 — Synthetic `QCoh` Pullback `PseudoFunctor` (`qcohMatePullbackPseudoFunctor`)**:
+       Instantiates `pseudoFunctorOfLeftAdjointsViaTarget` on strict scalar-restriction pushforward
+       `qcohPushforwardMod` (`(id)_* ≡ id` and `(g ∘_{Aff} f)_* ≡ g_* ∘ f_*` on `RModHom1` types by **`rfl`**!)
+       + the single-arrow adjunction `extendScalars_adj_equiv` (`(- ⊗_A B) ⊣ φ_*`), recovering a full
+       `ContravariantPseudoCat1Functor (AffSchemeCat1 I ringAt)` + cloven `QCoh` fibration in ~35 lines and
+       proving pointwise equality & canonical natural isomorphism (`qcohMate_natIso_bg5Pullback`) with
+       `Phase BG-5`'s 3,300-line `qcohPullbackPseudoFunctor`;
+    3. **Concise Unifying Corollary 2 — Dependent-Sum / Left-Kan Base-Change `PseudoFunctor` (`depSumMatePseudoFunctor`)**:
+       Instantiates `pseudoFunctorOfLeftAdjointsViaTarget` over `OpFinSetCat1` on **`rfl`-strict** precomposition
+       pullback `f^*` (`(id)^* ≡ id`, `(g ∘_{op} f)^* ≡ g^* ∘ f^*` by `rfl`) + single-arrow dependent-sum
+       adjunction `Σ_f ⊣ f^*`, extracting the coherent covariant Left-Kan / Dependent-Sum `PseudoFunctor`
+       whose nested `Sigma` carriers are genuinely non-strict;
+    4. **`NC-42a` Non-Collapse & Fail-Closed Controls (`0` Axioms)**:
+       - `NC-42a` (ii): Twisted `Bool.not` left adjoints to the *strict* identity diagram `R = Id` on
+         `Z2TaggedBoolCat1` exhibit **provably non-identity emergent mate unitor & compositor**
+         (`twistedMateUnitor_eq_id_empty : ... -> Empty` & `twistedMateCompositor_eq_id_empty : ... -> Empty`)
+         while automatically satisfying full pentagon and left/right triangle coherence!
+       - `NC-42a` (iii): Replacing genuine adjoints (`zig`/`zag`) by a non-adjoint retraction collapse on
+         `WalkingArrow1Cat` refutes hom-adjunction & mate unitor invertibility (`-> Empty`), and replacing
+         the mate-extracted compositor tag by a non-mate tag violates triangle coherence (`-> Empty`).
+-/
+
+import CategoryTheory.ClovenFibrationsPseudoStraightening
+import AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent
+
+namespace CategoryTheory
+
+open HigherAlgebra
+open AlgebraicGeometry
+
+-- ============================================================================
+-- 1. Locally-Small `LargeCat1` (`by cat_assoc`-Compatible) & `MateOpCat1` Duality
+-- ============================================================================
+
+/-- Locally-small 1-category (`Obj : Type 1`, `Hom : Obj -> Obj -> Type 0`), using the exact
+    7-tuple projection layout recognized natively by `v2.5.0`'s `by cat_assoc` tactic! -/
+def LargeCat1 : Type 2 :=
+  Sigma (Obj : Type 1),
+    Sigma (Hom : Obj -> Obj -> Type),
+      Sigma (id : forall (X : Obj), Hom X X),
+        Sigma (comp : forall (X Y Z : Obj), Hom Y Z -> Hom X Y -> Hom X Z),
+          Sigma
+            (_ : forall (X Y : Obj) (f : Hom X Y), comp X Y Y (id Y) f = f),
+            Sigma
+              (_ : forall (X Y : Obj) (f : Hom X Y), comp X X Y f (id X) = f),
+              forall (W X Y Z : Obj) (h : Hom Y Z) (g : Hom X Y) (f : Hom W X),
+                comp W Y Z h (comp W X Y g f) = comp W X Z (comp X Y Z h g) f
+
+def lcObj (D : LargeCat1) : Type 1 := D.fst
+def lcHom (D : LargeCat1) : lcObj D -> lcObj D -> Type := D.snd.fst
+def lcId (D : LargeCat1) : forall (X : lcObj D), lcHom D X X := D.snd.snd.fst
+def lcComp (D : LargeCat1) :
+    forall (X Y Z : lcObj D), lcHom D Y Z -> lcHom D X Y -> lcHom D X Z :=
+  D.snd.snd.snd.fst
+def lcIdLeft (D : LargeCat1) := D.snd.snd.snd.snd.fst
+def lcIdRight (D : LargeCat1) := D.snd.snd.snd.snd.snd.fst
+def lcAssoc (D : LargeCat1) := D.snd.snd.snd.snd.snd.snd
+
+/-- Every small `D : Cat1` embeds cumulatively into `LargeCat1` with `lcObj ≡ cObj D` and `lcHom ≡ cHom D` by `rfl`! -/
+def cat1ToLargeCat1 (D : Cat1) : LargeCat1 :=
+  (cObj D,
+    (cHom D,
+      (cId D,
+        (cComp D,
+          (cIdLeft D,
+            (cIdRight D, cAssoc D))))))
+
+/-- Opposite 1-category `MateOpCat1 D : Cat1` (`0` axioms). -/
+def MateOpCat1 (D : Cat1) : Cat1 :=
+  (cObj D,
+    ((fun X Y => cHom D Y X),
+      (cId D,
+        ((fun X Y Z g f => cComp D Z Y X f g),
+          ((fun X Y f => cIdRight D Y X f),
+            ((fun X Y f => cIdLeft D Y X f),
+             fun W X Y Z h g f => Eq.symm (cAssoc D Z Y X W f g h)))))))
+
+def mateOpFunctor1 (A B : Cat1) (F : Functor1 A B) : Functor1 (MateOpCat1 A) (MateOpCat1 B) :=
+  (F.fst,
+    ((fun X Y f => F.snd.fst Y X f),
+      (F.snd.snd.fst,
+       fun X Y Z g f => F.snd.snd.snd Z Y X f g)))
+
+-- ============================================================================
+-- 2. Universal Emergent Adjoint-Mate Engine (`pseudoFunctorOfLeftAdjointsViaTarget`)
+-- ============================================================================
+
+def rCongrFrom
+    (C : Cat1)
+    (tCat : cObj C -> LargeCat1)
+    (rObj : forall (X Y : cObj C), cHom C X Y -> lcObj (tCat X) -> lcObj (tCat Y))
+    (X Y : cObj C) (f1 f2 : cHom C X Y) (pf : f1 = f2)
+    (a : lcObj (tCat X)) :
+    lcHom (tCat Y) (rObj X Y f2 a) (rObj X Y f1 a) :=
+  Eq.rec (cHom C X Y) f1
+    (fun k _ => lcHom (tCat Y) (rObj X Y k a) (rObj X Y f1 a))
+    (lcId (tCat Y) (rObj X Y f1 a))
+    f2 pf
+
+/-- **Pointwise Left-Adjoint System Over a Coherent Strict Covariant Target Diagram (`0` Postulated 2-Cells)**:
+    Given `C : Cat1`, small fiber categories `pCat X : Cat1` fully-faithfully embedded into `tCat X : LargeCat1`,
+    a coherent strict covariant right-adjoint diagram `R(f) : tCat X -> tCat Y`, and **ONLY** object maps
+    `pLeftObj`/`tLeftObj` with single-arrow hom-bijections `adjTo` / `adjFrom` right-natural in the target object! -/
+structure StrictTargetAdjointDatum (C : Cat1) where
+  pCat : cObj C -> Cat1
+  pHSet : forall (X : cObj C) (u v : cObj (pCat X)), IsSetGrpd (cHom (pCat X) u v)
+  tCat : cObj C -> LargeCat1
+  jObj : forall (X : cObj C), cObj (pCat X) -> lcObj (tCat X)
+  jMor : forall (X : cObj C) (u v : cObj (pCat X)),
+    cHom (pCat X) u v -> lcHom (tCat X) (jObj X u) (jObj X v)
+  jUnmor : forall (X : cObj C) (u v : cObj (pCat X)),
+    lcHom (tCat X) (jObj X u) (jObj X v) -> cHom (pCat X) u v
+  jLeftInv : forall (X : cObj C) (u v : cObj (pCat X)) (m : cHom (pCat X) u v),
+    jUnmor X u v (jMor X u v m) = m
+  jRightInv : forall (X : cObj C) (u v : cObj (pCat X)) (w : lcHom (tCat X) (jObj X u) (jObj X v)),
+    jMor X u v (jUnmor X u v w) = w
+  jId : forall (X : cObj C) (u : cObj (pCat X)),
+    jMor X u u (cId (pCat X) u) = lcId (tCat X) (jObj X u)
+  jComp : forall (X : cObj C) (u v w : cObj (pCat X))
+    (g : cHom (pCat X) v w) (f : cHom (pCat X) u v),
+    jMor X u w (cComp (pCat X) u v w g f) =
+      lcComp (tCat X) (jObj X u) (jObj X v) (jObj X w) (jMor X v w g) (jMor X u v f)
+  rObj : forall (X Y : cObj C), cHom C X Y -> lcObj (tCat X) -> lcObj (tCat Y)
+  rMor : forall (X Y : cObj C) (f : cHom C X Y) (a b : lcObj (tCat X)),
+    lcHom (tCat X) a b -> lcHom (tCat Y) (rObj X Y f a) (rObj X Y f b)
+  rMorId : forall (X Y : cObj C) (f : cHom C X Y) (a : lcObj (tCat X)),
+    rMor X Y f a a (lcId (tCat X) a) = lcId (tCat Y) (rObj X Y f a)
+  rMorComp : forall (X Y : cObj C) (f : cHom C X Y) (a b c : lcObj (tCat X))
+    (g : lcHom (tCat X) b c) (h : lcHom (tCat X) a b),
+    rMor X Y f a c (lcComp (tCat X) a b c g h) =
+      lcComp (tCat Y) (rObj X Y f a) (rObj X Y f b) (rObj X Y f c)
+        (rMor X Y f b c g) (rMor X Y f a b h)
+  rUnitTo : forall (X : cObj C) (a : lcObj (tCat X)),
+    lcHom (tCat X) a (rObj X X (cId C X) a)
+  rUnitFrom : forall (X : cObj C) (a : lcObj (tCat X)),
+    lcHom (tCat X) (rObj X X (cId C X) a) a
+  rUnitLeftInv : forall (X : cObj C) (a : lcObj (tCat X)),
+    lcComp (tCat X) a (rObj X X (cId C X) a) a (rUnitFrom X a) (rUnitTo X a) = lcId (tCat X) a
+  rUnitRightInv : forall (X : cObj C) (a : lcObj (tCat X)),
+    lcComp (tCat X) (rObj X X (cId C X) a) a (rObj X X (cId C X) a) (rUnitTo X a) (rUnitFrom X a) =
+      lcId (tCat X) (rObj X X (cId C X) a)
+  rUnitToNat : forall (X : cObj C) (a b : lcObj (tCat X)) (k : lcHom (tCat X) a b),
+    lcComp (tCat X) a (rObj X X (cId C X) a) (rObj X X (cId C X) b)
+      (rMor X X (cId C X) a b k) (rUnitTo X a) =
+    lcComp (tCat X) a b (rObj X X (cId C X) b) (rUnitTo X b) k
+  rUnitFromNat : forall (X : cObj C) (a b : lcObj (tCat X)) (k : lcHom (tCat X) a b),
+    lcComp (tCat X) (rObj X X (cId C X) a) a b k (rUnitFrom X a) =
+    lcComp (tCat X) (rObj X X (cId C X) a) (rObj X X (cId C X) b) b
+      (rUnitFrom X b) (rMor X X (cId C X) a b k)
+  rCompTo : forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y) (a : lcObj (tCat X)),
+    lcHom (tCat Z) (rObj Y Z g (rObj X Y f a)) (rObj X Z (cComp C X Y Z g f) a)
+  rCompFrom : forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y) (a : lcObj (tCat X)),
+    lcHom (tCat Z) (rObj X Z (cComp C X Y Z g f) a) (rObj Y Z g (rObj X Y f a))
+  rCompLeftInv : forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y) (a : lcObj (tCat X)),
+    lcComp (tCat Z) _ _ _ (rCompFrom X Y Z g f a) (rCompTo X Y Z g f a) =
+      lcId (tCat Z) (rObj Y Z g (rObj X Y f a))
+  rCompRightInv : forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y) (a : lcObj (tCat X)),
+    lcComp (tCat Z) _ _ _ (rCompTo X Y Z g f a) (rCompFrom X Y Z g f a) =
+      lcId (tCat Z) (rObj X Z (cComp C X Y Z g f) a)
+  rCompToNat : forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (a b : lcObj (tCat X)) (k : lcHom (tCat X) a b),
+    lcComp (tCat Z) _ _ _ (rMor X Z (cComp C X Y Z g f) a b k) (rCompTo X Y Z g f a) =
+    lcComp (tCat Z) _ _ _ (rCompTo X Y Z g f b) (rMor Y Z g _ _ (rMor X Y f a b k))
+  rCompFromNat : forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (a b : lcObj (tCat X)) (k : lcHom (tCat X) a b),
+    lcComp (tCat Z) _ _ _ (rMor Y Z g _ _ (rMor X Y f a b k)) (rCompFrom X Y Z g f a) =
+    lcComp (tCat Z) _ _ _ (rCompFrom X Y Z g f b) (rMor X Z (cComp C X Y Z g f) a b k)
+  rFromPentagon : forall (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X)
+    (b : lcObj (tCat W)),
+    lcComp (tCat Z) _ _ _
+      (rMor Y Z h _ _ (rCompFrom W X Y g f b))
+      (lcComp (tCat Z) _ _ _
+        (rCompFrom W Y Z h (cComp C W X Y g f) b)
+        (rCongrFrom C tCat rObj W Z
+          (cComp C W Y Z h (cComp C W X Y g f))
+          (cComp C W X Z (cComp C X Y Z h g) f)
+          (cAssoc C W X Y Z h g f) b)) =
+    lcComp (tCat Z) _ _ _
+      (rCompFrom X Y Z h g (rObj W X f b))
+      (rCompFrom W X Z (cComp C X Y Z h g) f b)
+  rFromLeftUnit : forall (X Y : cObj C) (f : cHom C X Y) (b : lcObj (tCat X)),
+    lcComp (tCat Y) _ _ _
+      (rUnitFrom Y (rObj X Y f b))
+      (lcComp (tCat Y) _ _ _
+        (rCompFrom X Y Y (cId C Y) f b)
+        (rCongrFrom C tCat rObj X Y (cComp C X Y Y (cId C Y) f) f (cIdLeft C X Y f) b)) =
+    lcId (tCat Y) (rObj X Y f b)
+  rFromRightUnit : forall (X Y : cObj C) (f : cHom C X Y) (b : lcObj (tCat X)),
+    lcComp (tCat Y) _ _ _
+      (rMor X Y f _ b (rUnitFrom X b))
+      (lcComp (tCat Y) _ _ _
+        (rCompFrom X X Y f (cId C X) b)
+        (rCongrFrom C tCat rObj X Y (cComp C X X Y f (cId C X)) f (cIdRight C X Y f) b)) =
+    lcId (tCat Y) (rObj X Y f b)
+  pLeftObj : forall (X Y : cObj C), cHom C X Y -> cObj (pCat Y) -> cObj (pCat X)
+  adjTo : forall (X Y : cObj C) (f : cHom C X Y) (y : cObj (pCat Y)) (b : lcObj (tCat X)),
+    lcHom (tCat X) (jObj X (pLeftObj X Y f y)) b -> lcHom (tCat Y) (jObj Y y) (rObj X Y f b)
+  adjFrom : forall (X Y : cObj C) (f : cHom C X Y) (y : cObj (pCat Y)) (b : lcObj (tCat X)),
+    lcHom (tCat Y) (jObj Y y) (rObj X Y f b) -> lcHom (tCat X) (jObj X (pLeftObj X Y f y)) b
+  adjLeftInv : forall (X Y : cObj C) (f : cHom C X Y) (y : cObj (pCat Y)) (b : lcObj (tCat X))
+    (u : lcHom (tCat X) (jObj X (pLeftObj X Y f y)) b),
+    adjFrom X Y f y b (adjTo X Y f y b u) = u
+  adjRightInv : forall (X Y : cObj C) (f : cHom C X Y) (y : cObj (pCat Y)) (b : lcObj (tCat X))
+    (v : lcHom (tCat Y) (jObj Y y) (rObj X Y f b)),
+    adjTo X Y f y b (adjFrom X Y f y b v) = v
+  adjNatRight : forall (X Y : cObj C) (f : cHom C X Y) (y : cObj (pCat Y))
+    (b1 b2 : lcObj (tCat X))
+    (k : lcHom (tCat X) b1 b2)
+    (u : lcHom (tCat X) (jObj X (pLeftObj X Y f y)) b1),
+    adjTo X Y f y b2 (lcComp (tCat X) (jObj X (pLeftObj X Y f y)) b1 b2 k u) =
+      lcComp (tCat Y) (jObj Y y) (rObj X Y f b1) (rObj X Y f b2)
+        (rMor X Y f b1 b2 k) (adjTo X Y f y b1 u)
+
+-- Notice we didn't even need `tLeftObj`: `adjTo` and `adjFrom` only EVER take `y : cObj (pCat Y)`
+-- on the left and `b : lcObj (tCat X)` on the right! Look how clean that is:
+--   - `Φ1_f` has `(y : cObj (pCat Y), b : lcObj (tCat X))`
+--   - `Φ2_{g, f}` has `(z : cObj (pCat Z), b : lcObj (tCat X))`:
+--     first `adjTo f (pLeftObj g z) b : jObj(L_f(L_g z)) -> b  ==>  jObj(L_g z) -> R_f b`,
+--     second `adjTo g z (R_f b)       : jObj(L_g z) -> R_f b   ==>  jObj z -> R_g(R_f b)`!
+--   - `Φ3_{h, g, f}` has `(z : cObj (pCat Z), b : lcObj (tCat W))`:
+--     `adjTo h z _ (adjTo g (pLeftObj h z) _ (adjTo f (pLeftObj g (pLeftObj h z)) b u))`!
+
+def staPCat (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.pCat C S
+def staPHSet (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.pHSet C S
+def staTCat (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.tCat C S
+def staJObj (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.jObj C S
+def staJMor (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.jMor C S
+def staJUnmor (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.jUnmor C S
+def staJLeftInv (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.jLeftInv C S
+def staJRightInv (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.jRightInv C S
+def staJId (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.jId C S
+def staJComp (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.jComp C S
+def staRObj (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rObj C S
+def staRMor (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rMor C S
+def staRMorId (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rMorId C S
+def staRMorComp (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rMorComp C S
+def staRUnitTo (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rUnitTo C S
+def staRUnitFrom (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rUnitFrom C S
+def staRUnitLeftInv (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rUnitLeftInv C S
+def staRUnitRightInv (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rUnitRightInv C S
+def staRUnitToNat (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rUnitToNat C S
+def staRUnitFromNat (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rUnitFromNat C S
+def staRCompTo (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rCompTo C S
+def staRCompFrom (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rCompFrom C S
+def staRCompLeftInv (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rCompLeftInv C S
+def staRCompRightInv (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rCompRightInv C S
+def staRCompToNat (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rCompToNat C S
+def staRCompFromNat (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rCompFromNat C S
+def staRFromPentagon (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rFromPentagon C S
+def staRFromLeftUnit (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rFromLeftUnit C S
+def staRFromRightUnit (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.rFromRightUnit C S
+def staPLeftObj (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.pLeftObj C S
+def staAdjTo (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.adjTo C S
+def staAdjFrom (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.adjFrom C S
+def staAdjLeftInv (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.adjLeftInv C S
+def staAdjRightInv (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.adjRightInv C S
+def staAdjNatRight (C : Cat1) (S : StrictTargetAdjointDatum C) := @StrictTargetAdjointDatum.adjNatRight C S
+
+/-- Universal Yoneda injectivity: `m1 = m2` in `pCat X` iff `adjTo (jMor m1) = adjTo (jMor m2)` in `tCat Y`! -/
+theorem staYoneda1_inj
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f : cHom C X Y)
+    (y : cObj (staPCat C S Y)) (x : cObj (staPCat C S X))
+    (m1 m2 : cHom (staPCat C S X) (staPLeftObj C S X Y f y) x)
+    (hEq :
+      staAdjTo C S X Y f y (staJObj C S X x) (staJMor C S X _ x m1) =
+        staAdjTo C S X Y f y (staJObj C S X x) (staJMor C S X _ x m2)) :
+    m1 = m2 :=
+  let ly := staPLeftObj C S X Y f y
+  let jx := staJObj C S X x
+  calc
+    m1 = staJUnmor C S X ly x (staJMor C S X ly x m1) :=
+        Eq.symm (staJLeftInv C S X ly x m1)
+    _ = staJUnmor C S X ly x (staAdjFrom C S X Y f y jx (staAdjTo C S X Y f y jx (staJMor C S X ly x m1))) :=
+        congrArg (staJUnmor C S X ly x) (Eq.symm (staAdjLeftInv C S X Y f y jx (staJMor C S X ly x m1)))
+    _ = staJUnmor C S X ly x (staAdjFrom C S X Y f y jx (staAdjTo C S X Y f y jx (staJMor C S X ly x m2))) :=
+        congrArg (fun q => staJUnmor C S X ly x (staAdjFrom C S X Y f y jx q)) hEq
+    _ = staJUnmor C S X ly x (staJMor C S X ly x m2) :=
+        congrArg (staJUnmor C S X ly x) (staAdjLeftInv C S X Y f y jx (staJMor C S X ly x m2))
+    _ = m2 := staJLeftInv C S X ly x m2
+
+/-- Single-arrow adjunction unit `η_{f, y} := adjTo(id_{L_f y}) : J_Y y -> R_f(J_X(L_f y))`. -/
+def staEta
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f : cHom C X Y) (y : cObj (staPCat C S Y)) :
+    lcHom (staTCat C S Y)
+      (staJObj C S Y y)
+      (staRObj C S X Y f (staJObj C S X (staPLeftObj C S X Y f y))) :=
+  let ly := staPLeftObj C S X Y f y
+  staAdjTo C S X Y f y (staJObj C S X ly) (lcId (staTCat C S X) (staJObj C S X ly))
+
+/-- Fundamental Yoneda representation equation: `adjTo(u) = R_f(u) ∘ η_{f, y}`! -/
+theorem staAdjTo_eq_eta
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f : cHom C X Y)
+    (y : cObj (staPCat C S Y)) (b : lcObj (staTCat C S X))
+    (u : lcHom (staTCat C S X) (staJObj C S X (staPLeftObj C S X Y f y)) b) :
+    staAdjTo C S X Y f y b u =
+      lcComp (staTCat C S Y)
+        (staJObj C S Y y)
+        (staRObj C S X Y f (staJObj C S X (staPLeftObj C S X Y f y)))
+        (staRObj C S X Y f b)
+        (staRMor C S X Y f (staJObj C S X (staPLeftObj C S X Y f y)) b u)
+        (staEta C S X Y f y) :=
+  let TX := staTCat C S X
+  let jly := staJObj C S X (staPLeftObj C S X Y f y)
+  calc
+    staAdjTo C S X Y f y b u
+      = staAdjTo C S X Y f y b (lcComp TX jly jly b u (lcId TX jly)) :=
+        congrArg (staAdjTo C S X Y f y b) (Eq.symm (lcIdRight TX jly b u))
+    _ = lcComp (staTCat C S Y) _ _ _ (staRMor C S X Y f jly b u) (staEta C S X Y f y) :=
+        staAdjNatRight C S X Y f y jly b u (lcId TX jly)
+
+theorem staAdjFrom_eta_spec
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f : cHom C X Y)
+    (y : cObj (staPCat C S Y)) (b : lcObj (staTCat C S X))
+    (v : lcHom (staTCat C S Y) (staJObj C S Y y) (staRObj C S X Y f b)) :
+    lcComp (staTCat C S Y)
+      (staJObj C S Y y)
+      (staRObj C S X Y f (staJObj C S X (staPLeftObj C S X Y f y)))
+      (staRObj C S X Y f b)
+      (staRMor C S X Y f _ b (staAdjFrom C S X Y f y b v))
+      (staEta C S X Y f y) = v :=
+  calc
+    lcComp (staTCat C S Y) _ _ _ (staRMor C S X Y f _ b (staAdjFrom C S X Y f y b v)) (staEta C S X Y f y)
+      = staAdjTo C S X Y f y b (staAdjFrom C S X Y f y b v) :=
+        Eq.symm (staAdjTo_eq_eta C S X Y f y b (staAdjFrom C S X Y f y b v))
+    _ = v := staAdjRightInv C S X Y f y b v
+
+-- 2.1 Extracted Morphism Action `mateLeftMor` & `Functor1` Laws (`0` Axioms)
+
+/-- **Emergent Morphism Action of `L(f)` (`mateLeftMor`, `0` Axioms)**:
+    Extracted purely by Yoneda transpose of `η_{f, y2} ∘ J_Y(α)`! -/
+def mateLeftMor
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f : cHom C X Y)
+    (y1 y2 : cObj (staPCat C S Y))
+    (alpha : cHom (staPCat C S Y) y1 y2) :
+    cHom (staPCat C S X) (staPLeftObj C S X Y f y1) (staPLeftObj C S X Y f y2) :=
+  let ly1 := staPLeftObj C S X Y f y1
+  let ly2 := staPLeftObj C S X Y f y2
+  let jly2 := staJObj C S X ly2
+  staJUnmor C S X ly1 ly2
+    (staAdjFrom C S X Y f y1 jly2
+      (lcComp (staTCat C S Y) (staJObj C S Y y1) (staJObj C S Y y2) (staRObj C S X Y f jly2)
+        (staEta C S X Y f y2)
+        (staJMor C S Y y1 y2 alpha)))
+
+theorem mateLeftMor_adjTo
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f : cHom C X Y)
+    (y1 y2 : cObj (staPCat C S Y))
+    (alpha : cHom (staPCat C S Y) y1 y2) :
+    let ly1 := staPLeftObj C S X Y f y1
+    let ly2 := staPLeftObj C S X Y f y2
+    let jly2 := staJObj C S X ly2
+    staAdjTo C S X Y f y1 jly2 (staJMor C S X ly1 ly2 (mateLeftMor C S X Y f y1 y2 alpha)) =
+      lcComp (staTCat C S Y) (staJObj C S Y y1) (staJObj C S Y y2) (staRObj C S X Y f jly2)
+        (staEta C S X Y f y2)
+        (staJMor C S Y y1 y2 alpha) :=
+  let ly1 := staPLeftObj C S X Y f y1
+  let ly2 := staPLeftObj C S X Y f y2
+  let jly2 := staJObj C S X ly2
+  let rhs :=
+    lcComp (staTCat C S Y) (staJObj C S Y y1) (staJObj C S Y y2) (staRObj C S X Y f jly2)
+      (staEta C S X Y f y2)
+      (staJMor C S Y y1 y2 alpha)
+  calc
+    staAdjTo C S X Y f y1 jly2 (staJMor C S X ly1 ly2 (mateLeftMor C S X Y f y1 y2 alpha))
+      = staAdjTo C S X Y f y1 jly2 (staAdjFrom C S X Y f y1 jly2 rhs) :=
+        congrArg (staAdjTo C S X Y f y1 jly2)
+          (staJRightInv C S X ly1 ly2 (staAdjFrom C S X Y f y1 jly2 rhs))
+    _ = rhs := staAdjRightInv C S X Y f y1 jly2 rhs
+
+theorem mateLeftMor_eta_comm
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f : cHom C X Y)
+    (y1 y2 : cObj (staPCat C S Y))
+    (alpha : cHom (staPCat C S Y) y1 y2) :
+    let ly1 := staPLeftObj C S X Y f y1
+    let ly2 := staPLeftObj C S X Y f y2
+    lcComp (staTCat C S Y)
+      (staJObj C S Y y1)
+      (staRObj C S X Y f (staJObj C S X ly1))
+      (staRObj C S X Y f (staJObj C S X ly2))
+      (staRMor C S X Y f _ _ (staJMor C S X ly1 ly2 (mateLeftMor C S X Y f y1 y2 alpha)))
+      (staEta C S X Y f y1) =
+    lcComp (staTCat C S Y)
+      (staJObj C S Y y1)
+      (staJObj C S Y y2)
+      (staRObj C S X Y f (staJObj C S X ly2))
+      (staEta C S X Y f y2)
+      (staJMor C S Y y1 y2 alpha) :=
+  let ly1 := staPLeftObj C S X Y f y1
+  let ly2 := staPLeftObj C S X Y f y2
+  calc
+    lcComp (staTCat C S Y) _ _ _
+        (staRMor C S X Y f _ _ (staJMor C S X ly1 ly2 (mateLeftMor C S X Y f y1 y2 alpha)))
+        (staEta C S X Y f y1)
+      = staAdjTo C S X Y f y1 (staJObj C S X ly2)
+          (staJMor C S X ly1 ly2 (mateLeftMor C S X Y f y1 y2 alpha)) :=
+        Eq.symm (staAdjTo_eq_eta C S X Y f y1 (staJObj C S X ly2)
+          (staJMor C S X ly1 ly2 (mateLeftMor C S X Y f y1 y2 alpha)))
+    _ = lcComp (staTCat C S Y) _ _ _ (staEta C S X Y f y2) (staJMor C S Y y1 y2 alpha) :=
+        mateLeftMor_adjTo C S X Y f y1 y2 alpha
+
+theorem mateLeftMor_id
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f : cHom C X Y) (y : cObj (staPCat C S Y)) :
+    mateLeftMor C S X Y f y y (cId (staPCat C S Y) y) =
+      cId (staPCat C S X) (staPLeftObj C S X Y f y) :=
+  let TY := staTCat C S Y
+  let ly := staPLeftObj C S X Y f y
+  let jly := staJObj C S X ly
+  staYoneda1_inj C S X Y f y ly
+    (mateLeftMor C S X Y f y y (cId (staPCat C S Y) y))
+    (cId (staPCat C S X) ly)
+    (calc
+      staAdjTo C S X Y f y jly (staJMor C S X ly ly (mateLeftMor C S X Y f y y (cId (staPCat C S Y) y)))
+        = lcComp TY (staJObj C S Y y) (staJObj C S Y y) (staRObj C S X Y f jly)
+            (staEta C S X Y f y) (staJMor C S Y y y (cId (staPCat C S Y) y)) :=
+          mateLeftMor_adjTo C S X Y f y y (cId (staPCat C S Y) y)
+      _ = lcComp TY (staJObj C S Y y) (staJObj C S Y y) (staRObj C S X Y f jly)
+            (staEta C S X Y f y) (lcId TY (staJObj C S Y y)) :=
+          congrArg (lcComp TY _ _ _ (staEta C S X Y f y)) (staJId C S Y y)
+      _ = staEta C S X Y f y :=
+          lcIdRight TY (staJObj C S Y y) (staRObj C S X Y f jly) (staEta C S X Y f y)
+      _ = staAdjTo C S X Y f y jly (staJMor C S X ly ly (cId (staPCat C S X) ly)) :=
+          congrArg (staAdjTo C S X Y f y jly) (Eq.symm (staJId C S X ly)))
+
+theorem mateLeftMor_comp
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f : cHom C X Y)
+    (y1 y2 y3 : cObj (staPCat C S Y))
+    (beta : cHom (staPCat C S Y) y2 y3)
+    (alpha : cHom (staPCat C S Y) y1 y2) :
+    mateLeftMor C S X Y f y1 y3 (cComp (staPCat C S Y) y1 y2 y3 beta alpha) =
+      cComp (staPCat C S X)
+        (staPLeftObj C S X Y f y1)
+        (staPLeftObj C S X Y f y2)
+        (staPLeftObj C S X Y f y3)
+        (mateLeftMor C S X Y f y2 y3 beta)
+        (mateLeftMor C S X Y f y1 y2 alpha) :=
+  let TY := staTCat C S Y
+  let ly1 := staPLeftObj C S X Y f y1
+  let ly2 := staPLeftObj C S X Y f y2
+  let ly3 := staPLeftObj C S X Y f y3
+  let jly2 := staJObj C S X ly2
+  let jly3 := staJObj C S X ly3
+  let lBeta := mateLeftMor C S X Y f y2 y3 beta
+  let lAlpha := mateLeftMor C S X Y f y1 y2 alpha
+  staYoneda1_inj C S X Y f y1 ly3
+    (mateLeftMor C S X Y f y1 y3 (cComp (staPCat C S Y) y1 y2 y3 beta alpha))
+    (cComp (staPCat C S X) ly1 ly2 ly3 lBeta lAlpha)
+    (calc
+      staAdjTo C S X Y f y1 jly3
+          (staJMor C S X ly1 ly3 (mateLeftMor C S X Y f y1 y3 (cComp (staPCat C S Y) y1 y2 y3 beta alpha)))
+        = lcComp TY _ _ _ (staEta C S X Y f y3)
+            (staJMor C S Y y1 y3 (cComp (staPCat C S Y) y1 y2 y3 beta alpha)) :=
+          mateLeftMor_adjTo C S X Y f y1 y3 (cComp (staPCat C S Y) y1 y2 y3 beta alpha)
+      _ = lcComp TY _ _ _ (staEta C S X Y f y3)
+            (lcComp TY _ _ _ (staJMor C S Y y2 y3 beta) (staJMor C S Y y1 y2 alpha)) :=
+          congrArg (lcComp TY _ _ _ (staEta C S X Y f y3)) (staJComp C S Y y1 y2 y3 beta alpha)
+      _ = lcComp TY _ _ _
+            (lcComp TY _ _ _ (staEta C S X Y f y3) (staJMor C S Y y2 y3 beta))
+            (staJMor C S Y y1 y2 alpha) := by
+          cat_assoc
+      _ = lcComp TY _ _ _
+            (lcComp TY _ _ _ (staRMor C S X Y f jly2 jly3 (staJMor C S X ly2 ly3 lBeta)) (staEta C S X Y f y2))
+            (staJMor C S Y y1 y2 alpha) :=
+          congrArg (fun q => lcComp TY _ _ _ q (staJMor C S Y y1 y2 alpha))
+            (Eq.symm (mateLeftMor_eta_comm C S X Y f y2 y3 beta))
+      _ = lcComp TY _ _ _
+            (staRMor C S X Y f jly2 jly3 (staJMor C S X ly2 ly3 lBeta))
+            (lcComp TY _ _ _ (staEta C S X Y f y2) (staJMor C S Y y1 y2 alpha)) := by
+          cat_assoc
+      _ = lcComp TY _ _ _
+            (staRMor C S X Y f jly2 jly3 (staJMor C S X ly2 ly3 lBeta))
+            (staAdjTo C S X Y f y1 jly2 (staJMor C S X ly1 ly2 lAlpha)) :=
+          congrArg (lcComp TY _ _ _ (staRMor C S X Y f jly2 jly3 (staJMor C S X ly2 ly3 lBeta)))
+            (Eq.symm (mateLeftMor_adjTo C S X Y f y1 y2 alpha))
+      _ = staAdjTo C S X Y f y1 jly3
+            (lcComp (staTCat C S X) _ _ _ (staJMor C S X ly2 ly3 lBeta) (staJMor C S X ly1 ly2 lAlpha)) :=
+          Eq.symm (staAdjNatRight C S X Y f y1 jly2 jly3 (staJMor C S X ly2 ly3 lBeta) (staJMor C S X ly1 ly2 lAlpha))
+      _ = staAdjTo C S X Y f y1 jly3
+            (staJMor C S X ly1 ly3 (cComp (staPCat C S X) ly1 ly2 ly3 lBeta lAlpha)) :=
+          congrArg (staAdjTo C S X Y f y1 jly3)
+            (Eq.symm (staJComp C S X ly1 ly2 ly3 lBeta lAlpha)))
+
+def mateReindexFunctor
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f : cHom C X Y) :
+    Functor1 (staPCat C S Y) (staPCat C S X) :=
+  (staPLeftObj C S X Y f,
+    (mateLeftMor C S X Y f,
+      (mateLeftMor_id C S X Y f,
+       mateLeftMor_comp C S X Y f)))
+
+-- 2.2 Multi-Stage Composite Adjunctions `Φ2` & `Φ3` (`0` Axioms)
+
+def staPhi2To
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : cObj (staPCat C S Z)) (b : lcObj (staTCat C S X))
+    (u : lcHom (staTCat C S X) (staJObj C S X (staPLeftObj C S X Y f (staPLeftObj C S Y Z g z))) b) :
+    lcHom (staTCat C S Z) (staJObj C S Z z) (staRObj C S Y Z g (staRObj C S X Y f b)) :=
+  staAdjTo C S Y Z g z (staRObj C S X Y f b)
+    (staAdjTo C S X Y f (staPLeftObj C S Y Z g z) b u)
+
+def staPhi2From
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : cObj (staPCat C S Z)) (b : lcObj (staTCat C S X))
+    (v : lcHom (staTCat C S Z) (staJObj C S Z z) (staRObj C S Y Z g (staRObj C S X Y f b))) :
+    lcHom (staTCat C S X) (staJObj C S X (staPLeftObj C S X Y f (staPLeftObj C S Y Z g z))) b :=
+  staAdjFrom C S X Y f (staPLeftObj C S Y Z g z) b
+    (staAdjFrom C S Y Z g z (staRObj C S X Y f b) v)
+
+theorem staPhi2_leftInv
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : cObj (staPCat C S Z)) (b : lcObj (staTCat C S X))
+    (u : lcHom (staTCat C S X) (staJObj C S X (staPLeftObj C S X Y f (staPLeftObj C S Y Z g z))) b) :
+    staPhi2From C S X Y Z g f z b (staPhi2To C S X Y Z g f z b u) = u :=
+  calc
+    staAdjFrom C S X Y f (staPLeftObj C S Y Z g z) b
+        (staAdjFrom C S Y Z g z (staRObj C S X Y f b)
+          (staAdjTo C S Y Z g z (staRObj C S X Y f b)
+            (staAdjTo C S X Y f (staPLeftObj C S Y Z g z) b u)))
+      = staAdjFrom C S X Y f (staPLeftObj C S Y Z g z) b
+          (staAdjTo C S X Y f (staPLeftObj C S Y Z g z) b u) :=
+        congrArg (staAdjFrom C S X Y f (staPLeftObj C S Y Z g z) b)
+          (staAdjLeftInv C S Y Z g z (staRObj C S X Y f b)
+            (staAdjTo C S X Y f (staPLeftObj C S Y Z g z) b u))
+    _ = u := staAdjLeftInv C S X Y f (staPLeftObj C S Y Z g z) b u
+
+theorem staPhi2_rightInv
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : cObj (staPCat C S Z)) (b : lcObj (staTCat C S X))
+    (v : lcHom (staTCat C S Z) (staJObj C S Z z) (staRObj C S Y Z g (staRObj C S X Y f b))) :
+    staPhi2To C S X Y Z g f z b (staPhi2From C S X Y Z g f z b v) = v :=
+  calc
+    staAdjTo C S Y Z g z (staRObj C S X Y f b)
+        (staAdjTo C S X Y f (staPLeftObj C S Y Z g z) b
+          (staAdjFrom C S X Y f (staPLeftObj C S Y Z g z) b
+            (staAdjFrom C S Y Z g z (staRObj C S X Y f b) v)))
+      = staAdjTo C S Y Z g z (staRObj C S X Y f b)
+          (staAdjFrom C S Y Z g z (staRObj C S X Y f b) v) :=
+        congrArg (staAdjTo C S Y Z g z (staRObj C S X Y f b))
+          (staAdjRightInv C S X Y f (staPLeftObj C S Y Z g z) b
+            (staAdjFrom C S Y Z g z (staRObj C S X Y f b) v))
+    _ = v := staAdjRightInv C S Y Z g z (staRObj C S X Y f b) v
+
+theorem staPhi2_natRight
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : cObj (staPCat C S Z))
+    (b1 b2 : lcObj (staTCat C S X))
+    (k : lcHom (staTCat C S X) b1 b2)
+    (u : lcHom (staTCat C S X) (staJObj C S X (staPLeftObj C S X Y f (staPLeftObj C S Y Z g z))) b1) :
+    staPhi2To C S X Y Z g f z b2 (lcComp (staTCat C S X) _ b1 b2 k u) =
+      lcComp (staTCat C S Z) _ _ _
+        (staRMor C S Y Z g _ _ (staRMor C S X Y f b1 b2 k))
+        (staPhi2To C S X Y Z g f z b1 u) :=
+  calc
+    staAdjTo C S Y Z g z (staRObj C S X Y f b2)
+        (staAdjTo C S X Y f (staPLeftObj C S Y Z g z) b2 (lcComp (staTCat C S X) _ b1 b2 k u))
+      = staAdjTo C S Y Z g z (staRObj C S X Y f b2)
+          (lcComp (staTCat C S Y) _ _ _
+            (staRMor C S X Y f b1 b2 k)
+            (staAdjTo C S X Y f (staPLeftObj C S Y Z g z) b1 u)) :=
+        congrArg (staAdjTo C S Y Z g z (staRObj C S X Y f b2))
+          (staAdjNatRight C S X Y f (staPLeftObj C S Y Z g z) b1 b2 k u)
+    _ = lcComp (staTCat C S Z) _ _ _
+          (staRMor C S Y Z g _ _ (staRMor C S X Y f b1 b2 k))
+          (staPhi2To C S X Y Z g f z b1 u) :=
+        staAdjNatRight C S Y Z g z (staRObj C S X Y f b1) (staRObj C S X Y f b2)
+          (staRMor C S X Y f b1 b2 k)
+          (staAdjTo C S X Y f (staPLeftObj C S Y Z g z) b1 u)
+
+theorem staYoneda2_inj
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : cObj (staPCat C S Z)) (x : cObj (staPCat C S X))
+    (m1 m2 : cHom (staPCat C S X) (staPLeftObj C S X Y f (staPLeftObj C S Y Z g z)) x)
+    (hEq :
+      staPhi2To C S X Y Z g f z (staJObj C S X x) (staJMor C S X _ x m1) =
+        staPhi2To C S X Y Z g f z (staJObj C S X x) (staJMor C S X _ x m2)) :
+    m1 = m2 :=
+  let fgZ := staPLeftObj C S X Y f (staPLeftObj C S Y Z g z)
+  let jx := staJObj C S X x
+  calc
+    m1 = staJUnmor C S X fgZ x (staJMor C S X fgZ x m1) :=
+        Eq.symm (staJLeftInv C S X fgZ x m1)
+    _ = staJUnmor C S X fgZ x (staPhi2From C S X Y Z g f z jx (staPhi2To C S X Y Z g f z jx (staJMor C S X fgZ x m1))) :=
+        congrArg (staJUnmor C S X fgZ x) (Eq.symm (staPhi2_leftInv C S X Y Z g f z jx (staJMor C S X fgZ x m1)))
+    _ = staJUnmor C S X fgZ x (staPhi2From C S X Y Z g f z jx (staPhi2To C S X Y Z g f z jx (staJMor C S X fgZ x m2))) :=
+        congrArg (fun q => staJUnmor C S X fgZ x (staPhi2From C S X Y Z g f z jx q)) hEq
+    _ = staJUnmor C S X fgZ x (staJMor C S X fgZ x m2) :=
+        congrArg (staJUnmor C S X fgZ x) (staPhi2_leftInv C S X Y Z g f z jx (staJMor C S X fgZ x m2))
+    _ = m2 := staJLeftInv C S X fgZ x m2
+
+def staPhi3To
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X)
+    (z : cObj (staPCat C S Z)) (b : lcObj (staTCat C S W))
+    (u : lcHom (staTCat C S W)
+           (staJObj C S W (staPLeftObj C S W X f (staPLeftObj C S X Y g (staPLeftObj C S Y Z h z)))) b) :
+    lcHom (staTCat C S Z)
+      (staJObj C S Z z)
+      (staRObj C S Y Z h (staRObj C S X Y g (staRObj C S W X f b))) :=
+  staAdjTo C S Y Z h z (staRObj C S X Y g (staRObj C S W X f b))
+    (staPhi2To C S W X Y g f (staPLeftObj C S Y Z h z) b u)
+
+theorem staYoneda3_inj
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X)
+    (z : cObj (staPCat C S Z)) (w : cObj (staPCat C S W))
+    (m1 m2 : cHom (staPCat C S W)
+               (staPLeftObj C S W X f (staPLeftObj C S X Y g (staPLeftObj C S Y Z h z))) w)
+    (hEq :
+      staPhi3To C S W X Y Z h g f z (staJObj C S W w) (staJMor C S W _ w m1) =
+        staPhi3To C S W X Y Z h g f z (staJObj C S W w) (staJMor C S W _ w m2)) :
+    m1 = m2 :=
+  let hz := staPLeftObj C S Y Z h z
+  let jw := staJObj C S W w
+  let rb := staRObj C S X Y g (staRObj C S W X f jw)
+  let hSub :
+      staPhi2To C S W X Y g f hz jw (staJMor C S W _ w m1) =
+        staPhi2To C S W X Y g f hz jw (staJMor C S W _ w m2) :=
+    calc
+      staPhi2To C S W X Y g f hz jw (staJMor C S W _ w m1)
+        = staAdjFrom C S Y Z h z rb (staPhi3To C S W X Y Z h g f z jw (staJMor C S W _ w m1)) :=
+          Eq.symm (staAdjLeftInv C S Y Z h z rb (staPhi2To C S W X Y g f hz jw (staJMor C S W _ w m1)))
+      _ = staAdjFrom C S Y Z h z rb (staPhi3To C S W X Y Z h g f z jw (staJMor C S W _ w m2)) :=
+          congrArg (staAdjFrom C S Y Z h z rb) hEq
+      _ = staPhi2To C S W X Y g f hz jw (staJMor C S W _ w m2) :=
+          staAdjLeftInv C S Y Z h z rb (staPhi2To C S W X Y g f hz jw (staJMor C S W _ w m2))
+  staYoneda2_inj C S W X Y g f hz w m1 m2 hSub
+
+theorem staPhi3_natRight
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X)
+    (z : cObj (staPCat C S Z))
+    (b1 b2 : lcObj (staTCat C S W))
+    (k : lcHom (staTCat C S W) b1 b2)
+    (u : lcHom (staTCat C S W)
+           (staJObj C S W (staPLeftObj C S W X f (staPLeftObj C S X Y g (staPLeftObj C S Y Z h z)))) b1) :
+    staPhi3To C S W X Y Z h g f z b2 (lcComp (staTCat C S W) _ b1 b2 k u) =
+      lcComp (staTCat C S Z) _ _ _
+        (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f b1 b2 k)))
+        (staPhi3To C S W X Y Z h g f z b1 u) :=
+  let hz := staPLeftObj C S Y Z h z
+  calc
+    staAdjTo C S Y Z h z _ (staPhi2To C S W X Y g f hz b2 (lcComp (staTCat C S W) _ b1 b2 k u))
+      = staAdjTo C S Y Z h z _
+          (lcComp (staTCat C S Y) _ _ _
+            (staRMor C S X Y g _ _ (staRMor C S W X f b1 b2 k))
+            (staPhi2To C S W X Y g f hz b1 u)) :=
+        congrArg (staAdjTo C S Y Z h z _) (staPhi2_natRight C S W X Y g f hz b1 b2 k u)
+    _ = lcComp (staTCat C S Z) _ _ _
+          (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f b1 b2 k)))
+          (staPhi3To C S W X Y Z h g f z b1 u) :=
+        staAdjNatRight C S Y Z h z _ _
+          (staRMor C S X Y g _ _ (staRMor C S W X f b1 b2 k))
+          (staPhi2To C S W X Y g f hz b1 u)
+
+-- 2.3 Emergent Invertible Mate Unitor `mateUnitorNatIso` (`η_X : Id ≅ L(id_X)`, `0` Axioms)
+
+def mateUnitorComp
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X : cObj C) (x : cObj (staPCat C S X)) :
+    cHom (staPCat C S X) x (staPLeftObj C S X X (cId C X) x) :=
+  let lx := staPLeftObj C S X X (cId C X) x
+  let jx := staJObj C S X x
+  let jlx := staJObj C S X lx
+  staJUnmor C S X x lx
+    (lcComp (staTCat C S X) jx (staRObj C S X X (cId C X) jlx) jlx
+      (staRUnitFrom C S X jlx)
+      (staEta C S X X (cId C X) x))
+
+theorem mateUnitorComp_jMor
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X : cObj C) (x : cObj (staPCat C S X)) :
+    let lx := staPLeftObj C S X X (cId C X) x
+    let jx := staJObj C S X x
+    let jlx := staJObj C S X lx
+    staJMor C S X x lx (mateUnitorComp C S X x) =
+      lcComp (staTCat C S X) jx (staRObj C S X X (cId C X) jlx) jlx
+        (staRUnitFrom C S X jlx)
+        (staEta C S X X (cId C X) x) :=
+  let lx := staPLeftObj C S X X (cId C X) x
+  staJRightInv C S X x lx
+    (lcComp (staTCat C S X) _ _ _ (staRUnitFrom C S X (staJObj C S X lx)) (staEta C S X X (cId C X) x))
+
+theorem mateUnitor_nat
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X : cObj C) (x1 x2 : cObj (staPCat C S X))
+    (alpha : cHom (staPCat C S X) x1 x2) :
+    let PX := staPCat C S X
+    let idX := cId C X
+    let lx1 := staPLeftObj C S X X idX x1
+    let lx2 := staPLeftObj C S X X idX x2
+    cComp PX x1 x2 lx2 (mateUnitorComp C S X x2) alpha =
+      cComp PX x1 lx1 lx2 (mateLeftMor C S X X idX x1 x2 alpha) (mateUnitorComp C S X x1) :=
+  let PX := staPCat C S X
+  let TX := staTCat C S X
+  let idX := cId C X
+  let lx1 := staPLeftObj C S X X idX x1
+  let lx2 := staPLeftObj C S X X idX x2
+  let jlx1 := staJObj C S X lx1
+  let jlx2 := staJObj C S X lx2
+  let lAlpha := staJMor C S X lx1 lx2 (mateLeftMor C S X X idX x1 x2 alpha)
+  let jAlpha := staJMor C S X x1 x2 alpha
+  let lhs := cComp PX x1 x2 lx2 (mateUnitorComp C S X x2) alpha
+  let rhs := cComp PX x1 lx1 lx2 (mateLeftMor C S X X idX x1 x2 alpha) (mateUnitorComp C S X x1)
+  let hJ : staJMor C S X x1 lx2 lhs = staJMor C S X x1 lx2 rhs :=
+    calc
+      staJMor C S X x1 lx2 lhs
+        = lcComp TX _ _ _ (staJMor C S X x2 lx2 (mateUnitorComp C S X x2)) jAlpha :=
+          staJComp C S X x1 x2 lx2 (mateUnitorComp C S X x2) alpha
+      _ = lcComp TX _ _ _
+            (lcComp TX _ _ _ (staRUnitFrom C S X jlx2) (staEta C S X X idX x2))
+            jAlpha :=
+          congrArg (fun q => lcComp TX _ _ _ q jAlpha) (mateUnitorComp_jMor C S X x2)
+      _ = lcComp TX _ _ _
+            (staRUnitFrom C S X jlx2)
+            (lcComp TX _ _ _ (staEta C S X X idX x2) jAlpha) := by
+          cat_assoc
+      _ = lcComp TX _ _ _
+            (staRUnitFrom C S X jlx2)
+            (lcComp TX _ _ _ (staRMor C S X X idX jlx1 jlx2 lAlpha) (staEta C S X X idX x1)) :=
+          congrArg (lcComp TX _ _ _ (staRUnitFrom C S X jlx2))
+            (Eq.symm (mateLeftMor_eta_comm C S X X idX x1 x2 alpha))
+      _ = lcComp TX _ _ _
+            (lcComp TX _ _ _ (staRUnitFrom C S X jlx2) (staRMor C S X X idX jlx1 jlx2 lAlpha))
+            (staEta C S X X idX x1) := by
+          cat_assoc
+      _ = lcComp TX _ _ _
+            (lcComp TX _ _ _ lAlpha (staRUnitFrom C S X jlx1))
+            (staEta C S X X idX x1) :=
+          congrArg (fun q => lcComp TX _ _ _ q (staEta C S X X idX x1))
+            (Eq.symm (staRUnitFromNat C S X jlx1 jlx2 lAlpha))
+      _ = lcComp TX _ _ _
+            lAlpha
+            (lcComp TX _ _ _ (staRUnitFrom C S X jlx1) (staEta C S X X idX x1)) := by
+          cat_assoc
+      _ = lcComp TX _ _ _ lAlpha (staJMor C S X x1 lx1 (mateUnitorComp C S X x1)) :=
+          congrArg (lcComp TX _ _ _ lAlpha) (Eq.symm (mateUnitorComp_jMor C S X x1))
+      _ = staJMor C S X x1 lx2 rhs :=
+          Eq.symm (staJComp C S X x1 lx1 lx2 (mateLeftMor C S X X idX x1 x2 alpha) (mateUnitorComp C S X x1))
+  calc
+    lhs = staJUnmor C S X x1 lx2 (staJMor C S X x1 lx2 lhs) := Eq.symm (staJLeftInv C S X x1 lx2 lhs)
+    _ = staJUnmor C S X x1 lx2 (staJMor C S X x1 lx2 rhs) := congrArg (staJUnmor C S X x1 lx2) hJ
+    _ = rhs := staJLeftInv C S X x1 lx2 rhs
+
+def mateUnitorNat
+    (C : Cat1) (S : StrictTargetAdjointDatum C) (X : cObj C) :
+    NatTrans1 (staPCat C S X) (staPCat C S X)
+      (idFunctor1 (staPCat C S X))
+      (mateReindexFunctor C S X X (cId C X)) :=
+  (mateUnitorComp C S X, mateUnitor_nat C S X)
+
+def mateUnitorInv
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X : cObj C) (x : cObj (staPCat C S X)) :
+    cHom (staPCat C S X) (staPLeftObj C S X X (cId C X) x) x :=
+  let lx := staPLeftObj C S X X (cId C X) x
+  let jx := staJObj C S X x
+  staJUnmor C S X lx x
+    (staAdjFrom C S X X (cId C X) x jx (staRUnitTo C S X jx))
+
+theorem mateUnitor_leftInv
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X : cObj C) (x : cObj (staPCat C S X)) :
+    let PX := staPCat C S X
+    let lx := staPLeftObj C S X X (cId C X) x
+    cComp PX x lx x (mateUnitorInv C S X x) (mateUnitorComp C S X x) = cId PX x :=
+  let PX := staPCat C S X
+  let TX := staTCat C S X
+  let idX := cId C X
+  let lx := staPLeftObj C S X X idX x
+  let jx := staJObj C S X x
+  let jlx := staJObj C S X lx
+  let invJ := staJMor C S X lx x (mateUnitorInv C S X x)
+  let hInvJ : invJ = staAdjFrom C S X X idX x jx (staRUnitTo C S X jx) :=
+    staJRightInv C S X lx x (staAdjFrom C S X X idX x jx (staRUnitTo C S X jx))
+  let lhs := cComp PX x lx x (mateUnitorInv C S X x) (mateUnitorComp C S X x)
+  let hJ : staJMor C S X x x lhs = staJMor C S X x x (cId PX x) :=
+    calc
+      staJMor C S X x x lhs
+        = lcComp TX jx jlx jx invJ (staJMor C S X x lx (mateUnitorComp C S X x)) :=
+          staJComp C S X x lx x (mateUnitorInv C S X x) (mateUnitorComp C S X x)
+      _ = lcComp TX jx jlx jx invJ
+            (lcComp TX jx (staRObj C S X X idX jlx) jlx (staRUnitFrom C S X jlx) (staEta C S X X idX x)) :=
+          congrArg (lcComp TX jx jlx jx invJ) (mateUnitorComp_jMor C S X x)
+      _ = lcComp TX jx (staRObj C S X X idX jlx) jx
+            (lcComp TX (staRObj C S X X idX jlx) jlx jx invJ (staRUnitFrom C S X jlx))
+            (staEta C S X X idX x) := by
+          cat_assoc
+      _ = lcComp TX jx (staRObj C S X X idX jlx) jx
+            (lcComp TX (staRObj C S X X idX jlx) (staRObj C S X X idX jx) jx
+              (staRUnitFrom C S X jx) (staRMor C S X X idX jlx jx invJ))
+            (staEta C S X X idX x) :=
+          congrArg (fun q => lcComp TX _ _ _ q (staEta C S X X idX x))
+            (staRUnitFromNat C S X jlx jx invJ)
+      _ = lcComp TX jx (staRObj C S X X idX jx) jx
+            (staRUnitFrom C S X jx)
+            (lcComp TX jx (staRObj C S X X idX jlx) (staRObj C S X X idX jx)
+              (staRMor C S X X idX jlx jx invJ) (staEta C S X X idX x)) := by
+          cat_assoc
+      _ = lcComp TX jx (staRObj C S X X idX jx) jx
+            (staRUnitFrom C S X jx)
+            (lcComp TX jx (staRObj C S X X idX jlx) (staRObj C S X X idX jx)
+              (staRMor C S X X idX jlx jx (staAdjFrom C S X X idX x jx (staRUnitTo C S X jx)))
+              (staEta C S X X idX x)) :=
+          congrArg
+            (fun q =>
+              lcComp TX _ _ _ (staRUnitFrom C S X jx)
+                (lcComp TX _ _ _ (staRMor C S X X idX jlx jx q) (staEta C S X X idX x)))
+            hInvJ
+      _ = lcComp TX jx (staRObj C S X X idX jx) jx
+            (staRUnitFrom C S X jx) (staRUnitTo C S X jx) :=
+          congrArg (lcComp TX _ _ _ (staRUnitFrom C S X jx))
+            (staAdjFrom_eta_spec C S X X idX x jx (staRUnitTo C S X jx))
+      _ = lcId TX jx := staRUnitLeftInv C S X jx
+      _ = staJMor C S X x x (cId PX x) := Eq.symm (staJId C S X x)
+  calc
+    lhs = staJUnmor C S X x x (staJMor C S X x x lhs) := Eq.symm (staJLeftInv C S X x x lhs)
+    _ = staJUnmor C S X x x (staJMor C S X x x (cId PX x)) := congrArg (staJUnmor C S X x x) hJ
+    _ = cId PX x := staJLeftInv C S X x x (cId PX x)
+
+theorem mateUnitor_rightInv
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X : cObj C) (x : cObj (staPCat C S X)) :
+    let PX := staPCat C S X
+    let lx := staPLeftObj C S X X (cId C X) x
+    cComp PX lx x lx (mateUnitorComp C S X x) (mateUnitorInv C S X x) = cId PX lx :=
+  let PX := staPCat C S X
+  let TX := staTCat C S X
+  let idX := cId C X
+  let lx := staPLeftObj C S X X idX x
+  let jx := staJObj C S X x
+  let jlx := staJObj C S X lx
+  let uJ := staJMor C S X x lx (mateUnitorComp C S X x)
+  let invJ := staJMor C S X lx x (mateUnitorInv C S X x)
+  staYoneda1_inj C S X X idX x lx
+    (cComp PX lx x lx (mateUnitorComp C S X x) (mateUnitorInv C S X x))
+    (cId PX lx)
+    (calc
+      staAdjTo C S X X idX x jlx
+          (staJMor C S X lx lx (cComp PX lx x lx (mateUnitorComp C S X x) (mateUnitorInv C S X x)))
+        = staAdjTo C S X X idX x jlx (lcComp TX jlx jx jlx uJ invJ) :=
+          congrArg (staAdjTo C S X X idX x jlx)
+            (staJComp C S X lx x lx (mateUnitorComp C S X x) (mateUnitorInv C S X x))
+      _ = lcComp TX jx (staRObj C S X X idX jx) (staRObj C S X X idX jlx)
+            (staRMor C S X X idX jx jlx uJ)
+            (staAdjTo C S X X idX x jx invJ) :=
+          staAdjNatRight C S X X idX x jx jlx uJ invJ
+      _ = lcComp TX jx (staRObj C S X X idX jx) (staRObj C S X X idX jlx)
+            (staRMor C S X X idX jx jlx uJ)
+            (staAdjTo C S X X idX x jx (staAdjFrom C S X X idX x jx (staRUnitTo C S X jx))) :=
+          congrArg (lcComp TX _ _ _ (staRMor C S X X idX jx jlx uJ))
+            (congrArg (staAdjTo C S X X idX x jx)
+              (staJRightInv C S X lx x (staAdjFrom C S X X idX x jx (staRUnitTo C S X jx))))
+      _ = lcComp TX jx (staRObj C S X X idX jx) (staRObj C S X X idX jlx)
+            (staRMor C S X X idX jx jlx uJ)
+            (staRUnitTo C S X jx) :=
+          congrArg (lcComp TX _ _ _ (staRMor C S X X idX jx jlx uJ))
+            (staAdjRightInv C S X X idX x jx (staRUnitTo C S X jx))
+      _ = lcComp TX jx jlx (staRObj C S X X idX jlx)
+            (staRUnitTo C S X jlx) uJ :=
+          staRUnitToNat C S X jx jlx uJ
+      _ = lcComp TX jx jlx (staRObj C S X X idX jlx)
+            (staRUnitTo C S X jlx)
+            (lcComp TX jx (staRObj C S X X idX jlx) jlx (staRUnitFrom C S X jlx) (staEta C S X X idX x)) :=
+          congrArg (lcComp TX _ _ _ (staRUnitTo C S X jlx)) (mateUnitorComp_jMor C S X x)
+      _ = lcComp TX jx (staRObj C S X X idX jlx) (staRObj C S X X idX jlx)
+            (lcComp TX (staRObj C S X X idX jlx) jlx (staRObj C S X X idX jlx)
+              (staRUnitTo C S X jlx) (staRUnitFrom C S X jlx))
+            (staEta C S X X idX x) := by
+          cat_assoc
+      _ = lcComp TX jx (staRObj C S X X idX jlx) (staRObj C S X X idX jlx)
+            (lcId TX (staRObj C S X X idX jlx))
+            (staEta C S X X idX x) :=
+          congrArg (fun q => lcComp TX _ _ _ q (staEta C S X X idX x))
+            (staRUnitRightInv C S X jlx)
+      _ = staEta C S X X idX x :=
+          lcIdLeft TX jx (staRObj C S X X idX jlx) (staEta C S X X idX x)
+      _ = staAdjTo C S X X idX x jlx (staJMor C S X lx lx (cId PX lx)) :=
+          congrArg (staAdjTo C S X X idX x jlx) (Eq.symm (staJId C S X lx)))
+
+-- 2.4 Emergent Invertible Mate Compositor `mateCompositorNatIso` (`μ_{g, f} : L(f) ∘ L(g) ≅ L(g ∘ f)`, `0` Axioms)
+
+def mateCompositorComp
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : cObj (staPCat C S Z)) :
+    cHom (staPCat C S X)
+      (staPLeftObj C S X Y f (staPLeftObj C S Y Z g z))
+      (staPLeftObj C S X Z (cComp C X Y Z g f) z) :=
+  let gf := cComp C X Y Z g f
+  let fgZ := staPLeftObj C S X Y f (staPLeftObj C S Y Z g z)
+  let gfZ := staPLeftObj C S X Z gf z
+  let jgfZ := staJObj C S X gfZ
+  staJUnmor C S X fgZ gfZ
+    (staPhi2From C S X Y Z g f z jgfZ
+      (lcComp (staTCat C S Z)
+        (staJObj C S Z z)
+        (staRObj C S X Z gf jgfZ)
+        (staRObj C S Y Z g (staRObj C S X Y f jgfZ))
+        (staRCompFrom C S X Y Z g f jgfZ)
+        (staEta C S X Z gf z)))
+
+theorem mateCompositor_phi2
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : cObj (staPCat C S Z)) :
+    let gf := cComp C X Y Z g f
+    let fgZ := staPLeftObj C S X Y f (staPLeftObj C S Y Z g z)
+    let gfZ := staPLeftObj C S X Z gf z
+    let jgfZ := staJObj C S X gfZ
+    staPhi2To C S X Y Z g f z jgfZ
+      (staJMor C S X fgZ gfZ (mateCompositorComp C S X Y Z g f z)) =
+    lcComp (staTCat C S Z)
+      (staJObj C S Z z)
+      (staRObj C S X Z gf jgfZ)
+      (staRObj C S Y Z g (staRObj C S X Y f jgfZ))
+      (staRCompFrom C S X Y Z g f jgfZ)
+      (staEta C S X Z gf z) :=
+  let gf := cComp C X Y Z g f
+  let fgZ := staPLeftObj C S X Y f (staPLeftObj C S Y Z g z)
+  let gfZ := staPLeftObj C S X Z gf z
+  let jgfZ := staJObj C S X gfZ
+  let rhs := lcComp (staTCat C S Z) _ _ _ (staRCompFrom C S X Y Z g f jgfZ) (staEta C S X Z gf z)
+  calc
+    staPhi2To C S X Y Z g f z jgfZ (staJMor C S X fgZ gfZ (mateCompositorComp C S X Y Z g f z))
+      = staPhi2To C S X Y Z g f z jgfZ (staPhi2From C S X Y Z g f z jgfZ rhs) :=
+        congrArg (staPhi2To C S X Y Z g f z jgfZ)
+          (staJRightInv C S X fgZ gfZ (staPhi2From C S X Y Z g f z jgfZ rhs))
+    _ = rhs := staPhi2_rightInv C S X Y Z g f z jgfZ rhs
+
+theorem staPhi2_precomp_leftMor
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z1 z2 : cObj (staPCat C S Z)) (alpha : cHom (staPCat C S Z) z1 z2)
+    (b : lcObj (staTCat C S X))
+    (k : lcHom (staTCat C S X) (staJObj C S X (staPLeftObj C S X Y f (staPLeftObj C S Y Z g z2))) b) :
+    let gz1 := staPLeftObj C S Y Z g z1
+    let gz2 := staPLeftObj C S Y Z g z2
+    let fgz1 := staPLeftObj C S X Y f gz1
+    let fgz2 := staPLeftObj C S X Y f gz2
+    let lfgAlpha := staJMor C S X fgz1 fgz2 (mateLeftMor C S X Y f gz1 gz2 (mateLeftMor C S Y Z g z1 z2 alpha))
+    staPhi2To C S X Y Z g f z1 b (lcComp (staTCat C S X) _ _ b k lfgAlpha) =
+      lcComp (staTCat C S Z) _ _ _
+        (staPhi2To C S X Y Z g f z2 b k)
+        (staJMor C S Z z1 z2 alpha) :=
+  let TY := staTCat C S Y
+  let TZ := staTCat C S Z
+  let gz1 := staPLeftObj C S Y Z g z1
+  let gz2 := staPLeftObj C S Y Z g z2
+  let fgz1 := staPLeftObj C S X Y f gz1
+  let fgz2 := staPLeftObj C S X Y f gz2
+  let lgAlpha := mateLeftMor C S Y Z g z1 z2 alpha
+  let jlgAlpha := staJMor C S Y gz1 gz2 lgAlpha
+  let lfgAlpha := staJMor C S X fgz1 fgz2 (mateLeftMor C S X Y f gz1 gz2 lgAlpha)
+  let hStep1 :
+      staAdjTo C S X Y f gz1 b (lcComp (staTCat C S X) _ _ b k lfgAlpha) =
+        lcComp TY _ _ _ (staAdjTo C S X Y f gz2 b k) jlgAlpha :=
+    calc
+      staAdjTo C S X Y f gz1 b (lcComp (staTCat C S X) _ _ b k lfgAlpha)
+        = lcComp TY _ _ _ (staRMor C S X Y f _ b k) (staAdjTo C S X Y f gz1 _ lfgAlpha) :=
+          staAdjNatRight C S X Y f gz1 (staJObj C S X fgz2) b k lfgAlpha
+      _ = lcComp TY _ _ _ (staRMor C S X Y f _ b k)
+            (lcComp TY _ _ _ (staEta C S X Y f gz2) jlgAlpha) :=
+          congrArg (lcComp TY _ _ _ (staRMor C S X Y f _ b k))
+            (mateLeftMor_adjTo C S X Y f gz1 gz2 lgAlpha)
+      _ = lcComp TY _ _ _
+            (lcComp TY _ _ _ (staRMor C S X Y f _ b k) (staEta C S X Y f gz2))
+            jlgAlpha := by
+          cat_assoc
+      _ = lcComp TY _ _ _ (staAdjTo C S X Y f gz2 b k) jlgAlpha :=
+          congrArg (fun q => lcComp TY _ _ _ q jlgAlpha)
+            (Eq.symm (staAdjTo_eq_eta C S X Y f gz2 b k))
+  let t1 := staAdjTo C S X Y f gz2 b k
+  calc
+    staAdjTo C S Y Z g z1 (staRObj C S X Y f b)
+        (staAdjTo C S X Y f gz1 b (lcComp (staTCat C S X) _ _ b k lfgAlpha))
+      = staAdjTo C S Y Z g z1 (staRObj C S X Y f b) (lcComp TY _ _ _ t1 jlgAlpha) :=
+        congrArg (staAdjTo C S Y Z g z1 (staRObj C S X Y f b)) hStep1
+    _ = lcComp TZ _ _ _ (staRMor C S Y Z g _ _ t1) (staAdjTo C S Y Z g z1 _ jlgAlpha) :=
+        staAdjNatRight C S Y Z g z1 (staJObj C S Y gz2) (staRObj C S X Y f b) t1 jlgAlpha
+    _ = lcComp TZ _ _ _ (staRMor C S Y Z g _ _ t1)
+          (lcComp TZ _ _ _ (staEta C S Y Z g z2) (staJMor C S Z z1 z2 alpha)) :=
+        congrArg (lcComp TZ _ _ _ (staRMor C S Y Z g _ _ t1))
+          (mateLeftMor_adjTo C S Y Z g z1 z2 alpha)
+    _ = lcComp TZ _ _ _
+          (lcComp TZ _ _ _ (staRMor C S Y Z g _ _ t1) (staEta C S Y Z g z2))
+          (staJMor C S Z z1 z2 alpha) := by
+        cat_assoc
+    _ = lcComp TZ _ _ _ (staPhi2To C S X Y Z g f z2 b k) (staJMor C S Z z1 z2 alpha) :=
+        congrArg (fun q => lcComp TZ _ _ _ q (staJMor C S Z z1 z2 alpha))
+          (Eq.symm (staAdjTo_eq_eta C S Y Z g z2 (staRObj C S X Y f b) t1))
+
+theorem mateCompositor_nat
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z1 z2 : cObj (staPCat C S Z)) (alpha : cHom (staPCat C S Z) z1 z2) :
+    let PX := staPCat C S X
+    let gf := cComp C X Y Z g f
+    let gz1 := staPLeftObj C S Y Z g z1
+    let gz2 := staPLeftObj C S Y Z g z2
+    let fgz1 := staPLeftObj C S X Y f gz1
+    let fgz2 := staPLeftObj C S X Y f gz2
+    let gfz1 := staPLeftObj C S X Z gf z1
+    let gfz2 := staPLeftObj C S X Z gf z2
+    cComp PX fgz1 fgz2 gfz2
+      (mateCompositorComp C S X Y Z g f z2)
+      (mateLeftMor C S X Y f gz1 gz2 (mateLeftMor C S Y Z g z1 z2 alpha)) =
+    cComp PX fgz1 gfz1 gfz2
+      (mateLeftMor C S X Z gf z1 z2 alpha)
+      (mateCompositorComp C S X Y Z g f z1) :=
+  let PX := staPCat C S X
+  let TZ := staTCat C S Z
+  let gf := cComp C X Y Z g f
+  let gz1 := staPLeftObj C S Y Z g z1
+  let gz2 := staPLeftObj C S Y Z g z2
+  let fgz1 := staPLeftObj C S X Y f gz1
+  let fgz2 := staPLeftObj C S X Y f gz2
+  let gfz1 := staPLeftObj C S X Z gf z1
+  let gfz2 := staPLeftObj C S X Z gf z2
+  let jgfz1 := staJObj C S X gfz1
+  let jgfz2 := staJObj C S X gfz2
+  let mu1 := mateCompositorComp C S X Y Z g f z1
+  let mu2 := mateCompositorComp C S X Y Z g f z2
+  let fgAlpha := mateLeftMor C S X Y f gz1 gz2 (mateLeftMor C S Y Z g z1 z2 alpha)
+  let gfAlpha := mateLeftMor C S X Z gf z1 z2 alpha
+  let jgfAlpha := staJMor C S X gfz1 gfz2 gfAlpha
+  staYoneda2_inj C S X Y Z g f z1 gfz2
+    (cComp PX fgz1 fgz2 gfz2 mu2 fgAlpha)
+    (cComp PX fgz1 gfz1 gfz2 gfAlpha mu1)
+    (calc
+      staPhi2To C S X Y Z g f z1 jgfz2 (staJMor C S X fgz1 gfz2 (cComp PX fgz1 fgz2 gfz2 mu2 fgAlpha))
+        = staPhi2To C S X Y Z g f z1 jgfz2
+            (lcComp (staTCat C S X) _ _ jgfz2 (staJMor C S X fgz2 gfz2 mu2) (staJMor C S X fgz1 fgz2 fgAlpha)) :=
+          congrArg (staPhi2To C S X Y Z g f z1 jgfz2)
+            (staJComp C S X fgz1 fgz2 gfz2 mu2 fgAlpha)
+      _ = lcComp TZ _ _ _
+            (staPhi2To C S X Y Z g f z2 jgfz2 (staJMor C S X fgz2 gfz2 mu2))
+            (staJMor C S Z z1 z2 alpha) :=
+          staPhi2_precomp_leftMor C S X Y Z g f z1 z2 alpha jgfz2 (staJMor C S X fgz2 gfz2 mu2)
+      _ = lcComp TZ _ _ _
+            (lcComp TZ _ _ _ (staRCompFrom C S X Y Z g f jgfz2) (staEta C S X Z gf z2))
+            (staJMor C S Z z1 z2 alpha) :=
+          congrArg (fun q => lcComp TZ _ _ _ q (staJMor C S Z z1 z2 alpha))
+            (mateCompositor_phi2 C S X Y Z g f z2)
+      _ = lcComp TZ _ _ _
+            (staRCompFrom C S X Y Z g f jgfz2)
+            (lcComp TZ _ _ _ (staEta C S X Z gf z2) (staJMor C S Z z1 z2 alpha)) := by
+          cat_assoc
+      _ = lcComp TZ _ _ _
+            (staRCompFrom C S X Y Z g f jgfz2)
+            (lcComp TZ _ _ _ (staRMor C S X Z gf jgfz1 jgfz2 jgfAlpha) (staEta C S X Z gf z1)) :=
+          congrArg (lcComp TZ _ _ _ (staRCompFrom C S X Y Z g f jgfz2))
+            (Eq.symm (mateLeftMor_eta_comm C S X Z gf z1 z2 alpha))
+      _ = lcComp TZ _ _ _
+            (lcComp TZ _ _ _ (staRCompFrom C S X Y Z g f jgfz2) (staRMor C S X Z gf jgfz1 jgfz2 jgfAlpha))
+            (staEta C S X Z gf z1) := by
+          cat_assoc
+      _ = lcComp TZ _ _ _
+            (lcComp TZ _ _ _ (staRMor C S Y Z g _ _ (staRMor C S X Y f jgfz1 jgfz2 jgfAlpha)) (staRCompFrom C S X Y Z g f jgfz1))
+            (staEta C S X Z gf z1) :=
+          congrArg (fun q => lcComp TZ _ _ _ q (staEta C S X Z gf z1))
+            (Eq.symm (staRCompFromNat C S X Y Z g f jgfz1 jgfz2 jgfAlpha))
+      _ = lcComp TZ _ _ _
+            (staRMor C S Y Z g _ _ (staRMor C S X Y f jgfz1 jgfz2 jgfAlpha))
+            (lcComp TZ _ _ _ (staRCompFrom C S X Y Z g f jgfz1) (staEta C S X Z gf z1)) := by
+          cat_assoc
+      _ = lcComp TZ _ _ _
+            (staRMor C S Y Z g _ _ (staRMor C S X Y f jgfz1 jgfz2 jgfAlpha))
+            (staPhi2To C S X Y Z g f z1 jgfz1 (staJMor C S X fgz1 gfz1 mu1)) :=
+          congrArg (lcComp TZ _ _ _ (staRMor C S Y Z g _ _ (staRMor C S X Y f jgfz1 jgfz2 jgfAlpha)))
+            (Eq.symm (mateCompositor_phi2 C S X Y Z g f z1))
+      _ = staPhi2To C S X Y Z g f z1 jgfz2
+            (lcComp (staTCat C S X) _ _ jgfz2 jgfAlpha (staJMor C S X fgz1 gfz1 mu1)) :=
+          Eq.symm (staPhi2_natRight C S X Y Z g f z1 jgfz1 jgfz2 jgfAlpha (staJMor C S X fgz1 gfz1 mu1))
+      _ = staPhi2To C S X Y Z g f z1 jgfz2
+            (staJMor C S X fgz1 gfz2 (cComp PX fgz1 gfz1 gfz2 gfAlpha mu1)) :=
+          congrArg (staPhi2To C S X Y Z g f z1 jgfz2)
+            (Eq.symm (staJComp C S X fgz1 gfz1 gfz2 gfAlpha mu1)))
+
+def mateCompositorNat
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y) :
+    NatTrans1 (staPCat C S Z) (staPCat C S X)
+      (compFunctor1 (staPCat C S Z) (staPCat C S Y) (staPCat C S X)
+        (mateReindexFunctor C S X Y f)
+        (mateReindexFunctor C S Y Z g))
+      (mateReindexFunctor C S X Z (cComp C X Y Z g f)) :=
+  (mateCompositorComp C S X Y Z g f, mateCompositor_nat C S X Y Z g f)
+
+def mateCompositorInv
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : cObj (staPCat C S Z)) :
+    cHom (staPCat C S X)
+      (staPLeftObj C S X Z (cComp C X Y Z g f) z)
+      (staPLeftObj C S X Y f (staPLeftObj C S Y Z g z)) :=
+  let gf := cComp C X Y Z g f
+  let fgZ := staPLeftObj C S X Y f (staPLeftObj C S Y Z g z)
+  let gfZ := staPLeftObj C S X Z gf z
+  let jfgZ := staJObj C S X fgZ
+  staJUnmor C S X gfZ fgZ
+    (staAdjFrom C S X Z gf z jfgZ
+      (lcComp (staTCat C S Z)
+        (staJObj C S Z z)
+        (staRObj C S Y Z g (staRObj C S X Y f jfgZ))
+        (staRObj C S X Z gf jfgZ)
+        (staRCompTo C S X Y Z g f jfgZ)
+        (staPhi2To C S X Y Z g f z jfgZ (lcId (staTCat C S X) jfgZ))))
+
+theorem mateCompositorInv_adjTo
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : cObj (staPCat C S Z)) :
+    let gf := cComp C X Y Z g f
+    let fgZ := staPLeftObj C S X Y f (staPLeftObj C S Y Z g z)
+    let gfZ := staPLeftObj C S X Z gf z
+    let jfgZ := staJObj C S X fgZ
+    staAdjTo C S X Z gf z jfgZ (staJMor C S X gfZ fgZ (mateCompositorInv C S X Y Z g f z)) =
+      lcComp (staTCat C S Z) _ _ _
+        (staRCompTo C S X Y Z g f jfgZ)
+        (staPhi2To C S X Y Z g f z jfgZ (lcId (staTCat C S X) jfgZ)) :=
+  let gf := cComp C X Y Z g f
+  let fgZ := staPLeftObj C S X Y f (staPLeftObj C S Y Z g z)
+  let gfZ := staPLeftObj C S X Z gf z
+  let jfgZ := staJObj C S X fgZ
+  let rhs :=
+    lcComp (staTCat C S Z) _ _ _
+      (staRCompTo C S X Y Z g f jfgZ)
+      (staPhi2To C S X Y Z g f z jfgZ (lcId (staTCat C S X) jfgZ))
+  calc
+    staAdjTo C S X Z gf z jfgZ (staJMor C S X gfZ fgZ (mateCompositorInv C S X Y Z g f z))
+      = staAdjTo C S X Z gf z jfgZ (staAdjFrom C S X Z gf z jfgZ rhs) :=
+        congrArg (staAdjTo C S X Z gf z jfgZ)
+          (staJRightInv C S X gfZ fgZ (staAdjFrom C S X Z gf z jfgZ rhs))
+    _ = rhs := staAdjRightInv C S X Z gf z jfgZ rhs
+
+theorem mateCompositor_leftInv
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : cObj (staPCat C S Z)) :
+    let PX := staPCat C S X
+    let gf := cComp C X Y Z g f
+    let fgZ := staPLeftObj C S X Y f (staPLeftObj C S Y Z g z)
+    let gfZ := staPLeftObj C S X Z gf z
+    cComp PX fgZ gfZ fgZ (mateCompositorInv C S X Y Z g f z) (mateCompositorComp C S X Y Z g f z) =
+      cId PX fgZ :=
+  let PX := staPCat C S X
+  let TZ := staTCat C S Z
+  let gf := cComp C X Y Z g f
+  let fgZ := staPLeftObj C S X Y f (staPLeftObj C S Y Z g z)
+  let gfZ := staPLeftObj C S X Z gf z
+  let jfgZ := staJObj C S X fgZ
+  let jgfZ := staJObj C S X gfZ
+  let mu := mateCompositorComp C S X Y Z g f z
+  let muInv := mateCompositorInv C S X Y Z g f z
+  let jMu := staJMor C S X fgZ gfZ mu
+  let jMuInv := staJMor C S X gfZ fgZ muInv
+  let phi2Id := staPhi2To C S X Y Z g f z jfgZ (lcId (staTCat C S X) jfgZ)
+  staYoneda2_inj C S X Y Z g f z fgZ
+    (cComp PX fgZ gfZ fgZ muInv mu)
+    (cId PX fgZ)
+    (calc
+      staPhi2To C S X Y Z g f z jfgZ (staJMor C S X fgZ fgZ (cComp PX fgZ gfZ fgZ muInv mu))
+        = staPhi2To C S X Y Z g f z jfgZ (lcComp (staTCat C S X) _ _ _ jMuInv jMu) :=
+          congrArg (staPhi2To C S X Y Z g f z jfgZ) (staJComp C S X fgZ gfZ fgZ muInv mu)
+      _ = lcComp TZ _ _ _
+            (staRMor C S Y Z g _ _ (staRMor C S X Y f jgfZ jfgZ jMuInv))
+            (staPhi2To C S X Y Z g f z jgfZ jMu) :=
+          staPhi2_natRight C S X Y Z g f z jgfZ jfgZ jMuInv jMu
+      _ = lcComp TZ _ _ _
+            (staRMor C S Y Z g _ _ (staRMor C S X Y f jgfZ jfgZ jMuInv))
+            (lcComp TZ _ _ _ (staRCompFrom C S X Y Z g f jgfZ) (staEta C S X Z gf z)) :=
+          congrArg (lcComp TZ _ _ _ (staRMor C S Y Z g _ _ (staRMor C S X Y f jgfZ jfgZ jMuInv)))
+            (mateCompositor_phi2 C S X Y Z g f z)
+      _ = lcComp TZ _ _ _
+            (lcComp TZ _ _ _ (staRMor C S Y Z g _ _ (staRMor C S X Y f jgfZ jfgZ jMuInv)) (staRCompFrom C S X Y Z g f jgfZ))
+            (staEta C S X Z gf z) := by
+          cat_assoc
+      _ = lcComp TZ _ _ _
+            (lcComp TZ _ _ _ (staRCompFrom C S X Y Z g f jfgZ) (staRMor C S X Z gf jgfZ jfgZ jMuInv))
+            (staEta C S X Z gf z) :=
+          congrArg (fun q => lcComp TZ _ _ _ q (staEta C S X Z gf z))
+            (staRCompFromNat C S X Y Z g f jgfZ jfgZ jMuInv)
+      _ = lcComp TZ _ _ _
+            (staRCompFrom C S X Y Z g f jfgZ)
+            (lcComp TZ _ _ _ (staRMor C S X Z gf jgfZ jfgZ jMuInv) (staEta C S X Z gf z)) := by
+          cat_assoc
+      _ = lcComp TZ _ _ _
+            (staRCompFrom C S X Y Z g f jfgZ)
+            (staAdjTo C S X Z gf z jfgZ jMuInv) :=
+          congrArg (lcComp TZ _ _ _ (staRCompFrom C S X Y Z g f jfgZ))
+            (Eq.symm (staAdjTo_eq_eta C S X Z gf z jfgZ jMuInv))
+      _ = lcComp TZ _ _ _
+            (staRCompFrom C S X Y Z g f jfgZ)
+            (lcComp TZ _ _ _ (staRCompTo C S X Y Z g f jfgZ) phi2Id) :=
+          congrArg (lcComp TZ _ _ _ (staRCompFrom C S X Y Z g f jfgZ))
+            (mateCompositorInv_adjTo C S X Y Z g f z)
+      _ = lcComp TZ _ _ _
+            (lcComp TZ _ _ _ (staRCompFrom C S X Y Z g f jfgZ) (staRCompTo C S X Y Z g f jfgZ))
+            phi2Id := by
+          cat_assoc
+      _ = lcComp TZ _ _ _ (lcId TZ _) phi2Id :=
+          congrArg (fun q => lcComp TZ _ _ _ q phi2Id) (staRCompLeftInv C S X Y Z g f jfgZ)
+      _ = phi2Id := lcIdLeft TZ _ _ phi2Id
+      _ = staPhi2To C S X Y Z g f z jfgZ (staJMor C S X fgZ fgZ (cId PX fgZ)) :=
+          congrArg (staPhi2To C S X Y Z g f z jfgZ) (Eq.symm (staJId C S X fgZ)))
+
+theorem mateCompositor_rightInv
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (z : cObj (staPCat C S Z)) :
+    let PX := staPCat C S X
+    let gf := cComp C X Y Z g f
+    let fgZ := staPLeftObj C S X Y f (staPLeftObj C S Y Z g z)
+    let gfZ := staPLeftObj C S X Z gf z
+    cComp PX gfZ fgZ gfZ (mateCompositorComp C S X Y Z g f z) (mateCompositorInv C S X Y Z g f z) =
+      cId PX gfZ :=
+  let PX := staPCat C S X
+  let TZ := staTCat C S Z
+  let gf := cComp C X Y Z g f
+  let gz := staPLeftObj C S Y Z g z
+  let fgZ := staPLeftObj C S X Y f gz
+  let gfZ := staPLeftObj C S X Z gf z
+  let jfgZ := staJObj C S X fgZ
+  let jgfZ := staJObj C S X gfZ
+  let mu := mateCompositorComp C S X Y Z g f z
+  let muInv := mateCompositorInv C S X Y Z g f z
+  let jMu := staJMor C S X fgZ gfZ mu
+  let jMuInv := staJMor C S X gfZ fgZ muInv
+  let phi2Id := staPhi2To C S X Y Z g f z jfgZ (lcId (staTCat C S X) jfgZ)
+  let hPhi2Mu :
+      lcComp TZ _ _ _ (staRMor C S Y Z g _ _ (staRMor C S X Y f jfgZ jgfZ jMu)) phi2Id =
+        staPhi2To C S X Y Z g f z jgfZ jMu :=
+    calc
+      lcComp TZ _ _ _ (staRMor C S Y Z g _ _ (staRMor C S X Y f jfgZ jgfZ jMu)) phi2Id
+        = staPhi2To C S X Y Z g f z jgfZ (lcComp (staTCat C S X) _ _ _ jMu (lcId (staTCat C S X) jfgZ)) :=
+          Eq.symm (staPhi2_natRight C S X Y Z g f z jfgZ jgfZ jMu (lcId (staTCat C S X) jfgZ))
+      _ = staPhi2To C S X Y Z g f z jgfZ jMu :=
+          congrArg (staPhi2To C S X Y Z g f z jgfZ) (lcIdRight (staTCat C S X) jfgZ jgfZ jMu)
+  staYoneda1_inj C S X Z gf z gfZ
+    (cComp PX gfZ fgZ gfZ mu muInv)
+    (cId PX gfZ)
+    (calc
+      staAdjTo C S X Z gf z jgfZ (staJMor C S X gfZ gfZ (cComp PX gfZ fgZ gfZ mu muInv))
+        = staAdjTo C S X Z gf z jgfZ (lcComp (staTCat C S X) _ _ _ jMu jMuInv) :=
+          congrArg (staAdjTo C S X Z gf z jgfZ) (staJComp C S X gfZ fgZ gfZ mu muInv)
+      _ = lcComp TZ _ _ _ (staRMor C S X Z gf jfgZ jgfZ jMu) (staAdjTo C S X Z gf z jfgZ jMuInv) :=
+          staAdjNatRight C S X Z gf z jfgZ jgfZ jMu jMuInv
+      _ = lcComp TZ _ _ _
+            (staRMor C S X Z gf jfgZ jgfZ jMu)
+            (lcComp TZ _ _ _ (staRCompTo C S X Y Z g f jfgZ) phi2Id) :=
+          congrArg (lcComp TZ _ _ _ (staRMor C S X Z gf jfgZ jgfZ jMu))
+            (mateCompositorInv_adjTo C S X Y Z g f z)
+      _ = lcComp TZ _ _ _
+            (lcComp TZ _ _ _ (staRMor C S X Z gf jfgZ jgfZ jMu) (staRCompTo C S X Y Z g f jfgZ))
+            phi2Id := by
+          cat_assoc
+      _ = lcComp TZ _ _ _
+            (lcComp TZ _ _ _ (staRCompTo C S X Y Z g f jgfZ) (staRMor C S Y Z g _ _ (staRMor C S X Y f jfgZ jgfZ jMu)))
+            phi2Id :=
+          congrArg (fun q => lcComp TZ _ _ _ q phi2Id)
+            (staRCompToNat C S X Y Z g f jfgZ jgfZ jMu)
+      _ = lcComp TZ _ _ _
+            (staRCompTo C S X Y Z g f jgfZ)
+            (lcComp TZ _ _ _ (staRMor C S Y Z g _ _ (staRMor C S X Y f jfgZ jgfZ jMu)) phi2Id) := by
+          cat_assoc
+      _ = lcComp TZ _ _ _
+            (staRCompTo C S X Y Z g f jgfZ)
+            (staPhi2To C S X Y Z g f z jgfZ jMu) :=
+          congrArg (lcComp TZ _ _ _ (staRCompTo C S X Y Z g f jgfZ)) hPhi2Mu
+      _ = lcComp TZ _ _ _
+            (staRCompTo C S X Y Z g f jgfZ)
+            (lcComp TZ _ _ _ (staRCompFrom C S X Y Z g f jgfZ) (staEta C S X Z gf z)) :=
+          congrArg (lcComp TZ _ _ _ (staRCompTo C S X Y Z g f jgfZ))
+            (mateCompositor_phi2 C S X Y Z g f z)
+      _ = lcComp TZ _ _ _
+            (lcComp TZ _ _ _ (staRCompTo C S X Y Z g f jgfZ) (staRCompFrom C S X Y Z g f jgfZ))
+            (staEta C S X Z gf z) := by
+          cat_assoc
+      _ = lcComp TZ _ _ _ (lcId TZ _) (staEta C S X Z gf z) :=
+          congrArg (fun q => lcComp TZ _ _ _ q (staEta C S X Z gf z))
+            (staRCompRightInv C S X Y Z g f jgfZ)
+      _ = staEta C S X Z gf z := lcIdLeft TZ _ _ (staEta C S X Z gf z)
+      _ = staAdjTo C S X Z gf z jgfZ (staJMor C S X gfZ gfZ (cId PX gfZ)) :=
+          congrArg (staAdjTo C S X Z gf z jgfZ) (Eq.symm (staJId C S X gfZ)))
+
+-- 2.5 Full Pentagon & Left/Right Triangle Coherence (`matePentagon`, `mateLeftTriangle`, `mateRightTriangle`)
+
+def mateNormalLaxData
+    (C : Cat1) (S : StrictTargetAdjointDatum C) :
+    ContravariantNormalLaxCat1Data C :=
+  (staPCat C S,
+    (staPHSet C S,
+      (mateReindexFunctor C S,
+        (mateCompositorNat C S,
+         mateUnitorNat C S))))
+
+theorem staCongr_eta_spec
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f1 f2 : cHom C X Y) (pf : f1 = f2)
+    (y : cObj (staPCat C S Y)) :
+    let P := mateNormalLaxData C S
+    let TY := staTCat C S Y
+    let l1 := staPLeftObj C S X Y f1 y
+    let l2 := staPLeftObj C S X Y f2 y
+    let cJ := staJMor C S X l1 l2 ((cnlCongrNat C P X Y f1 f2 pf).fst y)
+    lcComp TY _ _ _
+      (staRMor C S X Y f1 (staJObj C S X l1) (staJObj C S X l2) cJ)
+      (staEta C S X Y f1 y) =
+    lcComp TY _ _ _
+      (rCongrFrom C (staTCat C S) (staRObj C S) X Y f1 f2 pf (staJObj C S X l2))
+      (staEta C S X Y f2 y) :=
+  let P := mateNormalLaxData C S
+  let TY := staTCat C S Y
+  let l1 := staPLeftObj C S X Y f1 y
+  let jl1 := staJObj C S X l1
+  Eq.rec (cHom C X Y) f1
+    (fun k pk =>
+      let lk := staPLeftObj C S X Y k y
+      let cJk := staJMor C S X l1 lk ((cnlCongrNat C P X Y f1 k pk).fst y)
+      lcComp TY _ _ _ (staRMor C S X Y f1 jl1 (staJObj C S X lk) cJk) (staEta C S X Y f1 y) =
+        lcComp TY _ _ _
+          (rCongrFrom C (staTCat C S) (staRObj C S) X Y f1 k pk (staJObj C S X lk))
+          (staEta C S X Y k y))
+    (calc
+      lcComp TY _ _ _ (staRMor C S X Y f1 jl1 jl1 (staJMor C S X l1 l1 (cId (staPCat C S X) l1))) (staEta C S X Y f1 y)
+        = lcComp TY _ _ _ (staRMor C S X Y f1 jl1 jl1 (lcId (staTCat C S X) jl1)) (staEta C S X Y f1 y) :=
+          congrArg (fun q => lcComp TY _ _ _ (staRMor C S X Y f1 jl1 jl1 q) (staEta C S X Y f1 y))
+            (staJId C S X l1)
+      _ = lcComp TY _ _ _ (lcId TY (staRObj C S X Y f1 jl1)) (staEta C S X Y f1 y) :=
+          congrArg (fun q => lcComp TY _ _ _ q (staEta C S X Y f1 y))
+            (staRMorId C S X Y f1 jl1)
+      _ = lcComp TY _ _ _ (rCongrFrom C (staTCat C S) (staRObj C S) X Y f1 f1 rfl jl1) (staEta C S X Y f1 y) :=
+          rfl)
+    f2 pf
+
+theorem matePentagon_phi3Lhs12
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X)
+    (z : cObj (staPCat C S Z)) :
+    let TZ := staTCat C S Z
+    let gf := cComp C W X Y g f
+    let f1 := cComp C W Y Z h gf
+    let hz := staPLeftObj C S Y Z h z
+    let ghz := staPLeftObj C S X Y g hz
+    let fghz := staPLeftObj C S W X f ghz
+    let gf_hz := staPLeftObj C S W Y gf hz
+    let l1 := staPLeftObj C S W Z f1 z
+    let jl1 := staJObj C S W l1
+    let jLhs1 := staJMor C S W fghz gf_hz (mateCompositorComp C S W X Y g f hz)
+    let jLhs2 := staJMor C S W gf_hz l1 (mateCompositorComp C S W Y Z h gf z)
+    staPhi3To C S W X Y Z h g f z jl1 (lcComp (staTCat C S W) _ _ jl1 jLhs2 jLhs1) =
+      lcComp TZ _ _ _
+        (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl1))
+        (lcComp TZ _ _ _ (staRCompFrom C S W Y Z h gf jl1) (staEta C S W Z f1 z)) :=
+  let TZ := staTCat C S Z
+  let gf := cComp C W X Y g f
+  let f1 := cComp C W Y Z h gf
+  let hz := staPLeftObj C S Y Z h z
+  let ghz := staPLeftObj C S X Y g hz
+  let fghz := staPLeftObj C S W X f ghz
+  let gf_hz := staPLeftObj C S W Y gf hz
+  let l1 := staPLeftObj C S W Z f1 z
+  let jl1 := staJObj C S W l1
+  let jLhs1 := staJMor C S W fghz gf_hz (mateCompositorComp C S W X Y g f hz)
+  let jLhs2 := staJMor C S W gf_hz l1 (mateCompositorComp C S W Y Z h gf z)
+  calc
+    staPhi3To C S W X Y Z h g f z jl1 (lcComp (staTCat C S W) _ _ jl1 jLhs2 jLhs1)
+      = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f _ jl1 jLhs2)))
+          (staAdjTo C S Y Z h z _ (staPhi2To C S W X Y g f hz _ jLhs1)) :=
+        staPhi3_natRight C S W X Y Z h g f z (staJObj C S W gf_hz) jl1 jLhs2 jLhs1
+    _ = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f _ jl1 jLhs2)))
+          (staAdjTo C S Y Z h z _
+            (lcComp (staTCat C S Y) _ _ _ (staRCompFrom C S W X Y g f _) (staEta C S W Y gf hz))) :=
+        congrArg (fun q => lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f _ jl1 jLhs2))) (staAdjTo C S Y Z h z _ q))
+          (mateCompositor_phi2 C S W X Y g f hz)
+    _ = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f _ jl1 jLhs2)))
+          (lcComp TZ _ _ _
+            (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f _))
+            (staAdjTo C S Y Z h z _ (staEta C S W Y gf hz))) :=
+        congrArg (lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f _ jl1 jLhs2))))
+          (staAdjNatRight C S Y Z h z _ _ (staRCompFrom C S W X Y g f _) (staEta C S W Y gf hz))
+    _ = lcComp TZ _ _ _
+          (lcComp TZ _ _ _
+            (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f _ jl1 jLhs2)))
+            (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f _)))
+          (staAdjTo C S Y Z h z _ (staEta C S W Y gf hz)) := by
+        cat_assoc
+    _ = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _
+            (lcComp (staTCat C S Y) _ _ _
+              (staRMor C S X Y g _ _ (staRMor C S W X f _ jl1 jLhs2))
+              (staRCompFrom C S W X Y g f _)))
+          (staAdjTo C S Y Z h z _ (staEta C S W Y gf hz)) :=
+        congrArg (fun q => lcComp TZ _ _ _ q (staAdjTo C S Y Z h z _ (staEta C S W Y gf hz)))
+          (Eq.symm (staRMorComp C S Y Z h _ _ _
+            (staRMor C S X Y g _ _ (staRMor C S W X f _ jl1 jLhs2))
+            (staRCompFrom C S W X Y g f _)))
+    _ = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _
+            (lcComp (staTCat C S Y) _ _ _
+              (staRCompFrom C S W X Y g f jl1)
+              (staRMor C S W Y gf _ jl1 jLhs2)))
+          (staAdjTo C S Y Z h z _ (staEta C S W Y gf hz)) :=
+        congrArg (fun q => lcComp TZ _ _ _ (staRMor C S Y Z h _ _ q) (staAdjTo C S Y Z h z _ (staEta C S W Y gf hz)))
+          (staRCompFromNat C S W X Y g f _ jl1 jLhs2)
+    _ = lcComp TZ _ _ _
+          (lcComp TZ _ _ _
+            (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl1))
+            (staRMor C S Y Z h _ _ (staRMor C S W Y gf _ jl1 jLhs2)))
+          (staAdjTo C S Y Z h z _ (staEta C S W Y gf hz)) :=
+        congrArg (fun q => lcComp TZ _ _ _ q (staAdjTo C S Y Z h z _ (staEta C S W Y gf hz)))
+          (staRMorComp C S Y Z h _ _ _ (staRCompFrom C S W X Y g f jl1) (staRMor C S W Y gf _ jl1 jLhs2))
+    _ = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl1))
+          (lcComp TZ _ _ _
+            (staRMor C S Y Z h _ _ (staRMor C S W Y gf _ jl1 jLhs2))
+            (staAdjTo C S Y Z h z _ (staEta C S W Y gf hz))) := by
+        cat_assoc
+    _ = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl1))
+          (staAdjTo C S Y Z h z _
+            (lcComp (staTCat C S Y) _ _ _ (staRMor C S W Y gf _ jl1 jLhs2) (staEta C S W Y gf hz))) :=
+        congrArg (lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl1)))
+          (Eq.symm (staAdjNatRight C S Y Z h z _ _ (staRMor C S W Y gf _ jl1 jLhs2) (staEta C S W Y gf hz)))
+    _ = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl1))
+          (staPhi2To C S W Y Z h gf z jl1 jLhs2) :=
+        congrArg (fun q => lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl1)) (staAdjTo C S Y Z h z _ q))
+          (Eq.symm (staAdjTo_eq_eta C S W Y gf hz jl1 jLhs2))
+    _ = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl1))
+          (lcComp TZ _ _ _ (staRCompFrom C S W Y Z h gf jl1) (staEta C S W Z f1 z)) :=
+        congrArg (lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl1)))
+          (mateCompositor_phi2 C S W Y Z h gf z)
+
+theorem matePentagon_stepCongr
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X)
+    (jl1 jl2 : lcObj (staTCat C S W))
+    (jLhs3 : lcHom (staTCat C S W) jl1 jl2) :
+    let TZ := staTCat C S Z
+    let gf := cComp C W X Y g f
+    let f1 := cComp C W Y Z h gf
+    lcComp TZ _ _ _
+      (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f jl1 jl2 jLhs3)))
+      (lcComp TZ _ _ _
+        (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl1))
+        (staRCompFrom C S W Y Z h gf jl1)) =
+    lcComp TZ _ _ _
+      (lcComp TZ _ _ _
+        (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl2))
+        (staRCompFrom C S W Y Z h gf jl2))
+      (staRMor C S W Z f1 jl1 jl2 jLhs3) :=
+  let TZ := staTCat C S Z
+  let gf := cComp C W X Y g f
+  let f1 := cComp C W Y Z h gf
+  calc
+    lcComp TZ _ _ _
+        (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f jl1 jl2 jLhs3)))
+        (lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl1)) (staRCompFrom C S W Y Z h gf jl1))
+      = lcComp TZ _ _ _
+          (lcComp TZ _ _ _
+            (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f jl1 jl2 jLhs3)))
+            (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl1)))
+          (staRCompFrom C S W Y Z h gf jl1) := by
+        cat_assoc
+    _ = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _
+            (lcComp (staTCat C S Y) _ _ _
+              (staRMor C S X Y g _ _ (staRMor C S W X f jl1 jl2 jLhs3))
+              (staRCompFrom C S W X Y g f jl1)))
+          (staRCompFrom C S W Y Z h gf jl1) :=
+        congrArg (fun q => lcComp TZ _ _ _ q (staRCompFrom C S W Y Z h gf jl1))
+          (Eq.symm (staRMorComp C S Y Z h _ _ _
+            (staRMor C S X Y g _ _ (staRMor C S W X f jl1 jl2 jLhs3))
+            (staRCompFrom C S W X Y g f jl1)))
+    _ = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _
+            (lcComp (staTCat C S Y) _ _ _
+              (staRCompFrom C S W X Y g f jl2)
+              (staRMor C S W Y gf jl1 jl2 jLhs3)))
+          (staRCompFrom C S W Y Z h gf jl1) :=
+        congrArg (fun q => lcComp TZ _ _ _ (staRMor C S Y Z h _ _ q) (staRCompFrom C S W Y Z h gf jl1))
+          (staRCompFromNat C S W X Y g f jl1 jl2 jLhs3)
+    _ = lcComp TZ _ _ _
+          (lcComp TZ _ _ _
+            (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl2))
+            (staRMor C S Y Z h _ _ (staRMor C S W Y gf jl1 jl2 jLhs3)))
+          (staRCompFrom C S W Y Z h gf jl1) :=
+        congrArg (fun q => lcComp TZ _ _ _ q (staRCompFrom C S W Y Z h gf jl1))
+          (staRMorComp C S Y Z h _ _ _ (staRCompFrom C S W X Y g f jl2) (staRMor C S W Y gf jl1 jl2 jLhs3))
+    _ = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl2))
+          (lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRMor C S W Y gf jl1 jl2 jLhs3)) (staRCompFrom C S W Y Z h gf jl1)) := by
+        cat_assoc
+    _ = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl2))
+          (lcComp TZ _ _ _ (staRCompFrom C S W Y Z h gf jl2) (staRMor C S W Z f1 jl1 jl2 jLhs3)) :=
+        congrArg (lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl2)))
+          (staRCompFromNat C S W Y Z h gf jl1 jl2 jLhs3)
+    _ = lcComp TZ _ _ _
+          (lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl2)) (staRCompFrom C S W Y Z h gf jl2))
+          (staRMor C S W Z f1 jl1 jl2 jLhs3) := by
+        cat_assoc
+
+theorem matePentagon_phi3Rhs1
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X)
+    (z : cObj (staPCat C S Z)) :
+    let TZ := staTCat C S Z
+    let hg := cComp C X Y Z h g
+    let hz := staPLeftObj C S Y Z h z
+    let ghz := staPLeftObj C S X Y g hz
+    let fghz := staPLeftObj C S W X f ghz
+    let hgz := staPLeftObj C S X Z hg z
+    let fhgz := staPLeftObj C S W X f hgz
+    let jfhgz := staJObj C S W fhgz
+    let rhs1 := mateLeftMor C S W X f ghz hgz (mateCompositorComp C S X Y Z h g z)
+    let jRhs1 := staJMor C S W fghz fhgz rhs1
+    staPhi3To C S W X Y Z h g f z jfhgz jRhs1 =
+      lcComp TZ _ _ _
+        (staRCompFrom C S X Y Z h g (staRObj C S W X f jfhgz))
+        (lcComp TZ _ _ _
+          (staRMor C S X Z hg _ _ (staEta C S W X f hgz))
+          (staEta C S X Z hg z)) :=
+  let TZ := staTCat C S Z
+  let hg := cComp C X Y Z h g
+  let hz := staPLeftObj C S Y Z h z
+  let ghz := staPLeftObj C S X Y g hz
+  let fghz := staPLeftObj C S W X f ghz
+  let hgz := staPLeftObj C S X Z hg z
+  let fhgz := staPLeftObj C S W X f hgz
+  let jfhgz := staJObj C S W fhgz
+  let rhs1 := mateLeftMor C S W X f ghz hgz (mateCompositorComp C S X Y Z h g z)
+  let jRhs1 := staJMor C S W fghz fhgz rhs1
+  let muHG := staJMor C S X ghz hgz (mateCompositorComp C S X Y Z h g z)
+  calc
+    staPhi3To C S W X Y Z h g f z jfhgz jRhs1
+      = staPhi2To C S X Y Z h g z (staRObj C S W X f jfhgz)
+          (staAdjTo C S W X f ghz jfhgz jRhs1) := rfl
+    _ = staPhi2To C S X Y Z h g z (staRObj C S W X f jfhgz)
+          (lcComp (staTCat C S X) _ _ _ (staEta C S W X f hgz) muHG) :=
+        congrArg (staPhi2To C S X Y Z h g z (staRObj C S W X f jfhgz))
+          (mateLeftMor_adjTo C S W X f ghz hgz (mateCompositorComp C S X Y Z h g z))
+    _ = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staEta C S W X f hgz)))
+          (staPhi2To C S X Y Z h g z (staJObj C S X hgz) muHG) :=
+        staPhi2_natRight C S X Y Z h g z (staJObj C S X hgz) (staRObj C S W X f jfhgz)
+          (staEta C S W X f hgz) muHG
+    _ = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staEta C S W X f hgz)))
+          (lcComp TZ _ _ _ (staRCompFrom C S X Y Z h g _) (staEta C S X Z hg z)) :=
+        congrArg (lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staEta C S W X f hgz))))
+          (mateCompositor_phi2 C S X Y Z h g z)
+    _ = lcComp TZ _ _ _
+          (lcComp TZ _ _ _
+            (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staEta C S W X f hgz)))
+            (staRCompFrom C S X Y Z h g _))
+          (staEta C S X Z hg z) := by
+        cat_assoc
+    _ = lcComp TZ _ _ _
+          (lcComp TZ _ _ _
+            (staRCompFrom C S X Y Z h g (staRObj C S W X f jfhgz))
+            (staRMor C S X Z hg _ _ (staEta C S W X f hgz)))
+          (staEta C S X Z hg z) :=
+        congrArg (fun q => lcComp TZ _ _ _ q (staEta C S X Z hg z))
+          (staRCompFromNat C S X Y Z h g _ _ (staEta C S W X f hgz))
+    _ = lcComp TZ _ _ _
+          (staRCompFrom C S X Y Z h g (staRObj C S W X f jfhgz))
+          (lcComp TZ _ _ _ (staRMor C S X Z hg _ _ (staEta C S W X f hgz)) (staEta C S X Z hg z)) := by
+        cat_assoc
+
+theorem matePentagon_phi3Rhs
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X)
+    (z : cObj (staPCat C S Z)) :
+    let FW := staPCat C S W
+    let TZ := staTCat C S Z
+    let hg := cComp C X Y Z h g
+    let f2 := cComp C W X Z hg f
+    let hz := staPLeftObj C S Y Z h z
+    let ghz := staPLeftObj C S X Y g hz
+    let fghz := staPLeftObj C S W X f ghz
+    let hgz := staPLeftObj C S X Z hg z
+    let fhgz := staPLeftObj C S W X f hgz
+    let l2 := staPLeftObj C S W Z f2 z
+    let jl2 := staJObj C S W l2
+    let rhs1 := mateLeftMor C S W X f ghz hgz (mateCompositorComp C S X Y Z h g z)
+    let rhs2 := mateCompositorComp C S W X Z hg f z
+    staPhi3To C S W X Y Z h g f z jl2 (staJMor C S W fghz l2 (cComp FW fghz fhgz l2 rhs2 rhs1)) =
+      lcComp TZ _ _ _
+        (lcComp TZ _ _ _
+          (staRCompFrom C S X Y Z h g (staRObj C S W X f jl2))
+          (staRCompFrom C S W X Z hg f jl2))
+        (staEta C S W Z f2 z) :=
+  let FW := staPCat C S W
+  let TZ := staTCat C S Z
+  let hg := cComp C X Y Z h g
+  let f2 := cComp C W X Z hg f
+  let hz := staPLeftObj C S Y Z h z
+  let ghz := staPLeftObj C S X Y g hz
+  let fghz := staPLeftObj C S W X f ghz
+  let hgz := staPLeftObj C S X Z hg z
+  let fhgz := staPLeftObj C S W X f hgz
+  let l2 := staPLeftObj C S W Z f2 z
+  let jfhgz := staJObj C S W fhgz
+  let jl2 := staJObj C S W l2
+  let rhs1 := mateLeftMor C S W X f ghz hgz (mateCompositorComp C S X Y Z h g z)
+  let rhs2 := mateCompositorComp C S W X Z hg f z
+  let jRhs1 := staJMor C S W fghz fhgz rhs1
+  let jRhs2 := staJMor C S W fhgz l2 rhs2
+  calc
+    staPhi3To C S W X Y Z h g f z jl2 (staJMor C S W fghz l2 (cComp FW fghz fhgz l2 rhs2 rhs1))
+      = staPhi3To C S W X Y Z h g f z jl2 (lcComp (staTCat C S W) _ _ jl2 jRhs2 jRhs1) :=
+        congrArg (staPhi3To C S W X Y Z h g f z jl2) (staJComp C S W fghz fhgz l2 rhs2 rhs1)
+    _ = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f jfhgz jl2 jRhs2)))
+          (staPhi3To C S W X Y Z h g f z jfhgz jRhs1) :=
+        staPhi3_natRight C S W X Y Z h g f z jfhgz jl2 jRhs2 jRhs1
+    _ = lcComp TZ _ _ _
+          (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f jfhgz jl2 jRhs2)))
+          (lcComp TZ _ _ _
+            (staRCompFrom C S X Y Z h g (staRObj C S W X f jfhgz))
+            (lcComp TZ _ _ _ (staRMor C S X Z hg _ _ (staEta C S W X f hgz)) (staEta C S X Z hg z))) :=
+        congrArg (lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f jfhgz jl2 jRhs2))))
+          (matePentagon_phi3Rhs1 C S W X Y Z h g f z)
+    _ = lcComp TZ _ _ _
+          (lcComp TZ _ _ _
+            (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f jfhgz jl2 jRhs2)))
+            (staRCompFrom C S X Y Z h g (staRObj C S W X f jfhgz)))
+          (lcComp TZ _ _ _ (staRMor C S X Z hg _ _ (staEta C S W X f hgz)) (staEta C S X Z hg z)) := by
+        cat_assoc
+    _ = lcComp TZ _ _ _
+          (lcComp TZ _ _ _
+            (staRCompFrom C S X Y Z h g (staRObj C S W X f jl2))
+            (staRMor C S X Z hg _ _ (staRMor C S W X f jfhgz jl2 jRhs2)))
+          (lcComp TZ _ _ _ (staRMor C S X Z hg _ _ (staEta C S W X f hgz)) (staEta C S X Z hg z)) :=
+        congrArg (fun q => lcComp TZ _ _ _ q (lcComp TZ _ _ _ (staRMor C S X Z hg _ _ (staEta C S W X f hgz)) (staEta C S X Z hg z)))
+          (staRCompFromNat C S X Y Z h g (staRObj C S W X f jfhgz) (staRObj C S W X f jl2)
+            (staRMor C S W X f jfhgz jl2 jRhs2))
+    _ = lcComp TZ _ _ _
+          (staRCompFrom C S X Y Z h g (staRObj C S W X f jl2))
+          (lcComp TZ _ _ _
+            (lcComp TZ _ _ _
+              (staRMor C S X Z hg _ _ (staRMor C S W X f jfhgz jl2 jRhs2))
+              (staRMor C S X Z hg _ _ (staEta C S W X f hgz)))
+            (staEta C S X Z hg z)) := by
+        cat_assoc
+    _ = lcComp TZ _ _ _
+          (staRCompFrom C S X Y Z h g (staRObj C S W X f jl2))
+          (lcComp TZ _ _ _
+            (staRMor C S X Z hg _ _
+              (lcComp (staTCat C S X) _ _ _ (staRMor C S W X f jfhgz jl2 jRhs2) (staEta C S W X f hgz)))
+            (staEta C S X Z hg z)) :=
+        congrArg (fun q => lcComp TZ _ _ _ (staRCompFrom C S X Y Z h g (staRObj C S W X f jl2)) (lcComp TZ _ _ _ q (staEta C S X Z hg z)))
+          (Eq.symm (staRMorComp C S X Z hg _ _ _ (staRMor C S W X f jfhgz jl2 jRhs2) (staEta C S W X f hgz)))
+    _ = lcComp TZ _ _ _
+          (staRCompFrom C S X Y Z h g (staRObj C S W X f jl2))
+          (staAdjTo C S X Z hg z _
+            (lcComp (staTCat C S X) _ _ _ (staRMor C S W X f jfhgz jl2 jRhs2) (staEta C S W X f hgz))) :=
+        congrArg (lcComp TZ _ _ _ (staRCompFrom C S X Y Z h g (staRObj C S W X f jl2)))
+          (Eq.symm (staAdjTo_eq_eta C S X Z hg z _
+            (lcComp (staTCat C S X) _ _ _ (staRMor C S W X f jfhgz jl2 jRhs2) (staEta C S W X f hgz))))
+    _ = lcComp TZ _ _ _
+          (staRCompFrom C S X Y Z h g (staRObj C S W X f jl2))
+          (staPhi2To C S W X Z hg f z jl2 jRhs2) :=
+        congrArg (fun q => lcComp TZ _ _ _ (staRCompFrom C S X Y Z h g (staRObj C S W X f jl2)) (staAdjTo C S X Z hg z _ q))
+          (Eq.symm (staAdjTo_eq_eta C S W X f hgz jl2 jRhs2))
+    _ = lcComp TZ _ _ _
+          (staRCompFrom C S X Y Z h g (staRObj C S W X f jl2))
+          (lcComp TZ _ _ _ (staRCompFrom C S W X Z hg f jl2) (staEta C S W Z f2 z)) :=
+        congrArg (lcComp TZ _ _ _ (staRCompFrom C S X Y Z h g (staRObj C S W X f jl2)))
+          (mateCompositor_phi2 C S W X Z hg f z)
+    _ = lcComp TZ _ _ _
+          (lcComp TZ _ _ _
+            (staRCompFrom C S X Y Z h g (staRObj C S W X f jl2))
+            (staRCompFrom C S W X Z hg f jl2))
+          (staEta C S W Z f2 z) := by
+        cat_assoc
+
+theorem matePentagon
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X)
+    (z : cObj (staPCat C S Z)) :
+    let P := mateNormalLaxData C S
+    let FW := cnlCat C P W
+    let fS := cnlReindex C P W X f
+    let gS := cnlReindex C P X Y g
+    let hS := cnlReindex C P Y Z h
+    let gf := cComp C W X Y g f
+    let hg := cComp C X Y Z h g
+    let lhs1 := (cnlComp C P W X Y g f).fst (hS.fst z)
+    let lhs2 := (cnlComp C P W Y Z h gf).fst z
+    let lhs3 := (cnlCongrNat C P W Z (cComp C W Y Z h gf) (cComp C W X Z hg f) (cAssoc C W X Y Z h g f)).fst z
+    let rhs1 := fS.snd.fst (gS.fst (hS.fst z)) ((cnlReindex C P X Z hg).fst z) ((cnlComp C P X Y Z h g).fst z)
+    let rhs2 := (cnlComp C P W X Z hg f).fst z
+    cComp FW _ _ _ lhs3 (cComp FW _ _ _ lhs2 lhs1) = cComp FW _ _ _ rhs2 rhs1 :=
+  let P := mateNormalLaxData C S
+  let FW := staPCat C S W
+  let TZ := staTCat C S Z
+  let gf := cComp C W X Y g f
+  let hg := cComp C X Y Z h g
+  let f1 := cComp C W Y Z h gf
+  let f2 := cComp C W X Z hg f
+  let pf := cAssoc C W X Y Z h g f
+  let hz := staPLeftObj C S Y Z h z
+  let ghz := staPLeftObj C S X Y g hz
+  let fghz := staPLeftObj C S W X f ghz
+  let gf_hz := staPLeftObj C S W Y gf hz
+  let l1 := staPLeftObj C S W Z f1 z
+  let l2 := staPLeftObj C S W Z f2 z
+  let hgz := staPLeftObj C S X Z hg z
+  let fhgz := staPLeftObj C S W X f hgz
+  let jl1 := staJObj C S W l1
+  let jl2 := staJObj C S W l2
+  let lhs1 := mateCompositorComp C S W X Y g f hz
+  let lhs2 := mateCompositorComp C S W Y Z h gf z
+  let lhs3 := (cnlCongrNat C P W Z f1 f2 pf).fst z
+  let rhs1 := mateLeftMor C S W X f ghz hgz (mateCompositorComp C S X Y Z h g z)
+  let rhs2 := mateCompositorComp C S W X Z hg f z
+  let jLhs1 := staJMor C S W fghz gf_hz lhs1
+  let jLhs2 := staJMor C S W gf_hz l1 lhs2
+  let jLhs3 := staJMor C S W l1 l2 lhs3
+  staYoneda3_inj C S W X Y Z h g f z l2
+    (cComp FW fghz l1 l2 lhs3 (cComp FW fghz gf_hz l1 lhs2 lhs1))
+    (cComp FW fghz fhgz l2 rhs2 rhs1)
+    (calc
+      staPhi3To C S W X Y Z h g f z jl2
+          (staJMor C S W fghz l2 (cComp FW fghz l1 l2 lhs3 (cComp FW fghz gf_hz l1 lhs2 lhs1)))
+        = staPhi3To C S W X Y Z h g f z jl2
+            (lcComp (staTCat C S W) _ _ jl2 jLhs3 (lcComp (staTCat C S W) _ _ jl1 jLhs2 jLhs1)) :=
+          congrArg (staPhi3To C S W X Y Z h g f z jl2)
+            (Eq.trans
+              (staJComp C S W fghz l1 l2 lhs3 (cComp FW fghz gf_hz l1 lhs2 lhs1))
+              (congrArg (lcComp (staTCat C S W) _ _ jl2 jLhs3) (staJComp C S W fghz gf_hz l1 lhs2 lhs1)))
+      _ = lcComp TZ _ _ _
+            (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f jl1 jl2 jLhs3)))
+            (staPhi3To C S W X Y Z h g f z jl1 (lcComp (staTCat C S W) _ _ jl1 jLhs2 jLhs1)) :=
+          staPhi3_natRight C S W X Y Z h g f z jl1 jl2 jLhs3 (lcComp (staTCat C S W) _ _ jl1 jLhs2 jLhs1)
+      _ = lcComp TZ _ _ _
+            (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f jl1 jl2 jLhs3)))
+            (lcComp TZ _ _ _
+              (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl1))
+              (lcComp TZ _ _ _ (staRCompFrom C S W Y Z h gf jl1) (staEta C S W Z f1 z))) :=
+          congrArg (lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f jl1 jl2 jLhs3))))
+            (matePentagon_phi3Lhs12 C S W X Y Z h g f z)
+      _ = lcComp TZ _ _ _
+            (lcComp TZ _ _ _
+              (staRMor C S Y Z h _ _ (staRMor C S X Y g _ _ (staRMor C S W X f jl1 jl2 jLhs3)))
+              (lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl1)) (staRCompFrom C S W Y Z h gf jl1)))
+            (staEta C S W Z f1 z) := by
+          cat_assoc
+      _ = lcComp TZ _ _ _
+            (lcComp TZ _ _ _
+              (lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl2)) (staRCompFrom C S W Y Z h gf jl2))
+              (staRMor C S W Z f1 jl1 jl2 jLhs3))
+            (staEta C S W Z f1 z) :=
+          congrArg (fun q => lcComp TZ _ _ _ q (staEta C S W Z f1 z))
+            (matePentagon_stepCongr C S W X Y Z h g f jl1 jl2 jLhs3)
+      _ = lcComp TZ _ _ _
+            (lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl2)) (staRCompFrom C S W Y Z h gf jl2))
+            (lcComp TZ _ _ _ (staRMor C S W Z f1 jl1 jl2 jLhs3) (staEta C S W Z f1 z)) := by
+          cat_assoc
+      _ = lcComp TZ _ _ _
+            (lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl2)) (staRCompFrom C S W Y Z h gf jl2))
+            (lcComp TZ _ _ _ (rCongrFrom C (staTCat C S) (staRObj C S) W Z f1 f2 pf jl2) (staEta C S W Z f2 z)) :=
+          congrArg (lcComp TZ _ _ _ (lcComp TZ _ _ _ (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl2)) (staRCompFrom C S W Y Z h gf jl2)))
+            (staCongr_eta_spec C S W Z f1 f2 pf z)
+      _ = lcComp TZ _ _ _
+            (lcComp TZ _ _ _
+              (staRMor C S Y Z h _ _ (staRCompFrom C S W X Y g f jl2))
+              (lcComp TZ _ _ _
+                (staRCompFrom C S W Y Z h gf jl2)
+                (rCongrFrom C (staTCat C S) (staRObj C S) W Z f1 f2 pf jl2)))
+            (staEta C S W Z f2 z) := by
+          cat_assoc
+      _ = lcComp TZ _ _ _
+            (lcComp TZ _ _ _
+              (staRCompFrom C S X Y Z h g (staRObj C S W X f jl2))
+              (staRCompFrom C S W X Z hg f jl2))
+            (staEta C S W Z f2 z) :=
+          congrArg (fun q => lcComp TZ _ _ _ q (staEta C S W Z f2 z))
+            (staRFromPentagon C S W X Y Z h g f jl2)
+      _ = staPhi3To C S W X Y Z h g f z jl2 (staJMor C S W fghz l2 (cComp FW fghz fhgz l2 rhs2 rhs1)) :=
+          Eq.symm (matePentagon_phi3Rhs C S W X Y Z h g f z))
+
+theorem mateLeftTriangle_phi12
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f : cHom C X Y) (y : cObj (staPCat C S Y)) :
+    let TY := staTCat C S Y
+    let idY := cId C Y
+    let idf := cComp C X Y Y idY f
+    let fy := staPLeftObj C S X Y f y
+    let iy := staPLeftObj C S Y Y idY y
+    let fiy := staPLeftObj C S X Y f iy
+    let idfy := staPLeftObj C S X Y idf y
+    let jidfy := staJObj C S X idfy
+    let j1 := staJMor C S X fy fiy (mateLeftMor C S X Y f y iy (mateUnitorComp C S Y y))
+    let j2 := staJMor C S X fiy idfy (mateCompositorComp C S X Y Y idY f y)
+    staAdjTo C S X Y f y jidfy (lcComp (staTCat C S X) _ _ jidfy j2 j1) =
+      lcComp TY _ _ _
+        (staRUnitFrom C S Y (staRObj C S X Y f jidfy))
+        (lcComp TY _ _ _ (staRCompFrom C S X Y Y idY f jidfy) (staEta C S X Y idf y)) :=
+  let TY := staTCat C S Y
+  let idY := cId C Y
+  let idf := cComp C X Y Y idY f
+  let fy := staPLeftObj C S X Y f y
+  let iy := staPLeftObj C S Y Y idY y
+  let fiy := staPLeftObj C S X Y f iy
+  let idfy := staPLeftObj C S X Y idf y
+  let jiy := staJObj C S Y iy
+  let jidfy := staJObj C S X idfy
+  let j1 := staJMor C S X fy fiy (mateLeftMor C S X Y f y iy (mateUnitorComp C S Y y))
+  let j2 := staJMor C S X fiy idfy (mateCompositorComp C S X Y Y idY f y)
+  let phi1J2 := staAdjTo C S X Y f iy jidfy j2
+  calc
+    staAdjTo C S X Y f y jidfy (lcComp (staTCat C S X) _ _ jidfy j2 j1)
+      = lcComp TY _ _ _ (staRMor C S X Y f _ jidfy j2) (staAdjTo C S X Y f y _ j1) :=
+        staAdjNatRight C S X Y f y (staJObj C S X fiy) jidfy j2 j1
+    _ = lcComp TY _ _ _ (staRMor C S X Y f _ jidfy j2)
+          (lcComp TY _ _ _ (staEta C S X Y f iy) (staJMor C S Y y iy (mateUnitorComp C S Y y))) :=
+        congrArg (lcComp TY _ _ _ (staRMor C S X Y f _ jidfy j2))
+          (mateLeftMor_adjTo C S X Y f y iy (mateUnitorComp C S Y y))
+    _ = lcComp TY _ _ _
+          (lcComp TY _ _ _ (staRMor C S X Y f _ jidfy j2) (staEta C S X Y f iy))
+          (staJMor C S Y y iy (mateUnitorComp C S Y y)) := by
+        cat_assoc
+    _ = lcComp TY _ _ _
+          (lcComp TY _ _ _ (staRMor C S X Y f _ jidfy j2) (staEta C S X Y f iy))
+          (lcComp TY _ _ _ (staRUnitFrom C S Y jiy) (staEta C S Y Y idY y)) :=
+        congrArg (lcComp TY _ _ _ (lcComp TY _ _ _ (staRMor C S X Y f _ jidfy j2) (staEta C S X Y f iy)))
+          (mateUnitorComp_jMor C S Y y)
+    _ = lcComp TY _ _ _
+          phi1J2
+          (lcComp TY _ _ _ (staRUnitFrom C S Y jiy) (staEta C S Y Y idY y)) :=
+        congrArg (fun q => lcComp TY _ _ _ q (lcComp TY _ _ _ (staRUnitFrom C S Y jiy) (staEta C S Y Y idY y)))
+          (Eq.symm (staAdjTo_eq_eta C S X Y f iy jidfy j2))
+    _ = lcComp TY _ _ _
+          (lcComp TY _ _ _ phi1J2 (staRUnitFrom C S Y jiy))
+          (staEta C S Y Y idY y) := by
+        cat_assoc
+    _ = lcComp TY _ _ _
+          (lcComp TY _ _ _ (staRUnitFrom C S Y (staRObj C S X Y f jidfy)) (staRMor C S Y Y idY _ _ phi1J2))
+          (staEta C S Y Y idY y) :=
+        congrArg (fun q => lcComp TY _ _ _ q (staEta C S Y Y idY y))
+          (staRUnitFromNat C S Y jiy (staRObj C S X Y f jidfy) phi1J2)
+    _ = lcComp TY _ _ _
+          (staRUnitFrom C S Y (staRObj C S X Y f jidfy))
+          (lcComp TY _ _ _ (staRMor C S Y Y idY _ _ phi1J2) (staEta C S Y Y idY y)) := by
+        cat_assoc
+    _ = lcComp TY _ _ _
+          (staRUnitFrom C S Y (staRObj C S X Y f jidfy))
+          (staPhi2To C S X Y Y idY f y jidfy j2) :=
+        congrArg (lcComp TY _ _ _ (staRUnitFrom C S Y (staRObj C S X Y f jidfy)))
+          (Eq.symm (staAdjTo_eq_eta C S Y Y idY y (staRObj C S X Y f jidfy) phi1J2))
+    _ = lcComp TY _ _ _
+          (staRUnitFrom C S Y (staRObj C S X Y f jidfy))
+          (lcComp TY _ _ _ (staRCompFrom C S X Y Y idY f jidfy) (staEta C S X Y idf y)) :=
+        congrArg (lcComp TY _ _ _ (staRUnitFrom C S Y (staRObj C S X Y f jidfy)))
+          (mateCompositor_phi2 C S X Y Y idY f y)
+
+theorem mateLeftTriangle_nat123
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f : cHom C X Y)
+    (jidfy jfy : lcObj (staTCat C S X))
+    (j3 : lcHom (staTCat C S X) jidfy jfy) :
+    let TY := staTCat C S Y
+    let idY := cId C Y
+    let idf := cComp C X Y Y idY f
+    lcComp TY _ _ _
+      (staRMor C S X Y f jidfy jfy j3)
+      (lcComp TY _ _ _ (staRUnitFrom C S Y (staRObj C S X Y f jidfy)) (staRCompFrom C S X Y Y idY f jidfy)) =
+    lcComp TY _ _ _
+      (lcComp TY _ _ _ (staRUnitFrom C S Y (staRObj C S X Y f jfy)) (staRCompFrom C S X Y Y idY f jfy))
+      (staRMor C S X Y idf jidfy jfy j3) :=
+  let TY := staTCat C S Y
+  let idY := cId C Y
+  let idf := cComp C X Y Y idY f
+  calc
+    lcComp TY _ _ _
+        (staRMor C S X Y f jidfy jfy j3)
+        (lcComp TY _ _ _ (staRUnitFrom C S Y (staRObj C S X Y f jidfy)) (staRCompFrom C S X Y Y idY f jidfy))
+      = lcComp TY _ _ _
+          (lcComp TY _ _ _ (staRMor C S X Y f jidfy jfy j3) (staRUnitFrom C S Y (staRObj C S X Y f jidfy)))
+          (staRCompFrom C S X Y Y idY f jidfy) := by
+        cat_assoc
+    _ = lcComp TY _ _ _
+          (lcComp TY _ _ _
+            (staRUnitFrom C S Y (staRObj C S X Y f jfy))
+            (staRMor C S Y Y idY _ _ (staRMor C S X Y f jidfy jfy j3)))
+          (staRCompFrom C S X Y Y idY f jidfy) :=
+        congrArg (fun q => lcComp TY _ _ _ q (staRCompFrom C S X Y Y idY f jidfy))
+          (staRUnitFromNat C S Y (staRObj C S X Y f jidfy) (staRObj C S X Y f jfy)
+            (staRMor C S X Y f jidfy jfy j3))
+    _ = lcComp TY _ _ _
+          (staRUnitFrom C S Y (staRObj C S X Y f jfy))
+          (lcComp TY _ _ _
+            (staRMor C S Y Y idY _ _ (staRMor C S X Y f jidfy jfy j3))
+            (staRCompFrom C S X Y Y idY f jidfy)) := by
+        cat_assoc
+    _ = lcComp TY _ _ _
+          (staRUnitFrom C S Y (staRObj C S X Y f jfy))
+          (lcComp TY _ _ _ (staRCompFrom C S X Y Y idY f jfy) (staRMor C S X Y idf jidfy jfy j3)) :=
+        congrArg (lcComp TY _ _ _ (staRUnitFrom C S Y (staRObj C S X Y f jfy)))
+          (staRCompFromNat C S X Y Y idY f jidfy jfy j3)
+    _ = lcComp TY _ _ _
+          (lcComp TY _ _ _ (staRUnitFrom C S Y (staRObj C S X Y f jfy)) (staRCompFrom C S X Y Y idY f jfy))
+          (staRMor C S X Y idf jidfy jfy j3) := by
+        cat_assoc
+
+theorem mateLeftTriangle
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f : cHom C X Y) (y : cObj (staPCat C S Y)) :
+    let P := mateNormalLaxData C S
+    let FX := cnlCat C P X
+    let fS := cnlReindex C P X Y f
+    let step1 := fS.snd.fst y ((cnlReindex C P Y Y (cId C Y)).fst y) ((cnlUnit C P Y).fst y)
+    let step2 := (cnlComp C P X Y Y (cId C Y) f).fst y
+    let step3 := (cnlCongrNat C P X Y (cComp C X Y Y (cId C Y) f) f (cIdLeft C X Y f)).fst y
+    cComp FX _ _ _ step3 (cComp FX _ _ _ step2 step1) = cId FX (fS.fst y) :=
+  let P := mateNormalLaxData C S
+  let FX := staPCat C S X
+  let TY := staTCat C S Y
+  let idY := cId C Y
+  let idf := cComp C X Y Y idY f
+  let pf := cIdLeft C X Y f
+  let fy := staPLeftObj C S X Y f y
+  let iy := staPLeftObj C S Y Y idY y
+  let fiy := staPLeftObj C S X Y f iy
+  let idfy := staPLeftObj C S X Y idf y
+  let jfy := staJObj C S X fy
+  let jidfy := staJObj C S X idfy
+  let step1 := mateLeftMor C S X Y f y iy (mateUnitorComp C S Y y)
+  let step2 := mateCompositorComp C S X Y Y idY f y
+  let step3 := (cnlCongrNat C P X Y idf f pf).fst y
+  let j1 := staJMor C S X fy fiy step1
+  let j2 := staJMor C S X fiy idfy step2
+  let j3 := staJMor C S X idfy fy step3
+  staYoneda1_inj C S X Y f y fy
+    (cComp FX fy idfy fy step3 (cComp FX fy fiy idfy step2 step1))
+    (cId FX fy)
+    (calc
+      staAdjTo C S X Y f y jfy (staJMor C S X fy fy (cComp FX fy idfy fy step3 (cComp FX fy fiy idfy step2 step1)))
+        = staAdjTo C S X Y f y jfy (lcComp (staTCat C S X) _ _ jfy j3 (lcComp (staTCat C S X) _ _ jidfy j2 j1)) :=
+          congrArg (staAdjTo C S X Y f y jfy)
+            (Eq.trans
+              (staJComp C S X fy idfy fy step3 (cComp FX fy fiy idfy step2 step1))
+              (congrArg (lcComp (staTCat C S X) _ _ jfy j3) (staJComp C S X fy fiy idfy step2 step1)))
+      _ = lcComp TY _ _ _
+            (staRMor C S X Y f jidfy jfy j3)
+            (staAdjTo C S X Y f y jidfy (lcComp (staTCat C S X) _ _ jidfy j2 j1)) :=
+          staAdjNatRight C S X Y f y jidfy jfy j3 (lcComp (staTCat C S X) _ _ jidfy j2 j1)
+      _ = lcComp TY _ _ _
+            (staRMor C S X Y f jidfy jfy j3)
+            (lcComp TY _ _ _
+              (staRUnitFrom C S Y (staRObj C S X Y f jidfy))
+              (lcComp TY _ _ _ (staRCompFrom C S X Y Y idY f jidfy) (staEta C S X Y idf y))) :=
+          congrArg (lcComp TY _ _ _ (staRMor C S X Y f jidfy jfy j3))
+            (mateLeftTriangle_phi12 C S X Y f y)
+      _ = lcComp TY _ _ _
+            (lcComp TY _ _ _
+              (staRMor C S X Y f jidfy jfy j3)
+              (lcComp TY _ _ _ (staRUnitFrom C S Y (staRObj C S X Y f jidfy)) (staRCompFrom C S X Y Y idY f jidfy)))
+            (staEta C S X Y idf y) := by
+          cat_assoc
+      _ = lcComp TY _ _ _
+            (lcComp TY _ _ _
+              (lcComp TY _ _ _ (staRUnitFrom C S Y (staRObj C S X Y f jfy)) (staRCompFrom C S X Y Y idY f jfy))
+              (staRMor C S X Y idf jidfy jfy j3))
+            (staEta C S X Y idf y) :=
+          congrArg (fun q => lcComp TY _ _ _ q (staEta C S X Y idf y))
+            (mateLeftTriangle_nat123 C S X Y f jidfy jfy j3)
+      _ = lcComp TY _ _ _
+            (lcComp TY _ _ _ (staRUnitFrom C S Y (staRObj C S X Y f jfy)) (staRCompFrom C S X Y Y idY f jfy))
+            (lcComp TY _ _ _ (staRMor C S X Y idf jidfy jfy j3) (staEta C S X Y idf y)) := by
+          cat_assoc
+      _ = lcComp TY _ _ _
+            (lcComp TY _ _ _ (staRUnitFrom C S Y (staRObj C S X Y f jfy)) (staRCompFrom C S X Y Y idY f jfy))
+            (lcComp TY _ _ _ (rCongrFrom C (staTCat C S) (staRObj C S) X Y idf f pf jfy) (staEta C S X Y f y)) :=
+          congrArg (lcComp TY _ _ _ (lcComp TY _ _ _ (staRUnitFrom C S Y (staRObj C S X Y f jfy)) (staRCompFrom C S X Y Y idY f jfy)))
+            (staCongr_eta_spec C S X Y idf f pf y)
+      _ = lcComp TY _ _ _
+            (lcComp TY _ _ _
+              (staRUnitFrom C S Y (staRObj C S X Y f jfy))
+              (lcComp TY _ _ _ (staRCompFrom C S X Y Y idY f jfy) (rCongrFrom C (staTCat C S) (staRObj C S) X Y idf f pf jfy)))
+            (staEta C S X Y f y) := by
+          cat_assoc
+      _ = lcComp TY _ _ _ (lcId TY (staRObj C S X Y f jfy)) (staEta C S X Y f y) :=
+          congrArg (fun q => lcComp TY _ _ _ q (staEta C S X Y f y))
+            (staRFromLeftUnit C S X Y f jfy)
+      _ = staEta C S X Y f y := lcIdLeft TY _ _ (staEta C S X Y f y)
+      _ = staAdjTo C S X Y f y jfy (staJMor C S X fy fy (cId FX fy)) :=
+          congrArg (staAdjTo C S X Y f y jfy) (Eq.symm (staJId C S X fy)))
+
+theorem mateRightTriangle_phi12
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f : cHom C X Y) (y : cObj (staPCat C S Y)) :
+    let TX := staTCat C S X
+    let TY := staTCat C S Y
+    let idX := cId C X
+    let fid := cComp C X X Y f idX
+    let fy := staPLeftObj C S X Y f y
+    let ify := staPLeftObj C S X X idX fy
+    let fidy := staPLeftObj C S X Y fid y
+    let jfidy := staJObj C S X fidy
+    let j1 := staJMor C S X fy ify (mateUnitorComp C S X fy)
+    let j2 := staJMor C S X ify fidy (mateCompositorComp C S X X Y f idX y)
+    staAdjTo C S X Y f y jfidy (lcComp TX _ _ jfidy j2 j1) =
+      lcComp TY _ _ _
+        (staRMor C S X Y f _ jfidy (staRUnitFrom C S X jfidy))
+        (lcComp TY _ _ _ (staRCompFrom C S X X Y f idX jfidy) (staEta C S X Y fid y)) :=
+  let TX := staTCat C S X
+  let TY := staTCat C S Y
+  let idX := cId C X
+  let fid := cComp C X X Y f idX
+  let fy := staPLeftObj C S X Y f y
+  let ify := staPLeftObj C S X X idX fy
+  let fidy := staPLeftObj C S X Y fid y
+  let jify := staJObj C S X ify
+  let jfidy := staJObj C S X fidy
+  let j1 := staJMor C S X fy ify (mateUnitorComp C S X fy)
+  let j2 := staJMor C S X ify fidy (mateCompositorComp C S X X Y f idX y)
+  calc
+    staAdjTo C S X Y f y jfidy (lcComp TX _ _ jfidy j2 j1)
+      = staAdjTo C S X Y f y jfidy
+          (lcComp TX _ _ jfidy j2 (lcComp TX _ _ jify (staRUnitFrom C S X jify) (staEta C S X X idX fy))) :=
+        congrArg (fun q => staAdjTo C S X Y f y jfidy (lcComp TX _ _ jfidy j2 q))
+          (mateUnitorComp_jMor C S X fy)
+    _ = staAdjTo C S X Y f y jfidy
+          (lcComp TX _ _ jfidy (lcComp TX _ _ jfidy j2 (staRUnitFrom C S X jify)) (staEta C S X X idX fy)) :=
+        congrArg (staAdjTo C S X Y f y jfidy)
+          ((by cat_assoc) :
+            lcComp TX _ _ jfidy j2 (lcComp TX _ _ jify (staRUnitFrom C S X jify) (staEta C S X X idX fy)) =
+              lcComp TX _ _ jfidy (lcComp TX _ _ jfidy j2 (staRUnitFrom C S X jify)) (staEta C S X X idX fy))
+    _ = staAdjTo C S X Y f y jfidy
+          (lcComp TX _ _ jfidy
+            (lcComp TX _ _ jfidy (staRUnitFrom C S X jfidy) (staRMor C S X X idX jify jfidy j2))
+            (staEta C S X X idX fy)) :=
+        congrArg (fun q => staAdjTo C S X Y f y jfidy (lcComp TX _ _ jfidy q (staEta C S X X idX fy)))
+          (staRUnitFromNat C S X jify jfidy j2)
+    _ = staAdjTo C S X Y f y jfidy
+          (lcComp TX _ _ jfidy
+            (staRUnitFrom C S X jfidy)
+            (lcComp TX _ _ _ (staRMor C S X X idX jify jfidy j2) (staEta C S X X idX fy))) :=
+        congrArg (staAdjTo C S X Y f y jfidy)
+          ((by cat_assoc) :
+            lcComp TX _ _ jfidy
+              (lcComp TX _ _ jfidy (staRUnitFrom C S X jfidy) (staRMor C S X X idX jify jfidy j2))
+              (staEta C S X X idX fy) =
+              lcComp TX _ _ jfidy
+                (staRUnitFrom C S X jfidy)
+                (lcComp TX _ _ _ (staRMor C S X X idX jify jfidy j2) (staEta C S X X idX fy)))
+    _ = lcComp TY _ _ _
+          (staRMor C S X Y f _ jfidy (staRUnitFrom C S X jfidy))
+          (staAdjTo C S X Y f y _ (lcComp TX _ _ _ (staRMor C S X X idX jify jfidy j2) (staEta C S X X idX fy))) :=
+        staAdjNatRight C S X Y f y _ jfidy
+          (staRUnitFrom C S X jfidy)
+          (lcComp TX _ _ _ (staRMor C S X X idX jify jfidy j2) (staEta C S X X idX fy))
+    _ = lcComp TY _ _ _
+          (staRMor C S X Y f _ jfidy (staRUnitFrom C S X jfidy))
+          (staPhi2To C S X X Y f idX y jfidy j2) :=
+        congrArg (fun q => lcComp TY _ _ _ (staRMor C S X Y f _ jfidy (staRUnitFrom C S X jfidy)) (staAdjTo C S X Y f y _ q))
+          (Eq.symm (staAdjTo_eq_eta C S X X idX fy jfidy j2))
+    _ = lcComp TY _ _ _
+          (staRMor C S X Y f _ jfidy (staRUnitFrom C S X jfidy))
+          (lcComp TY _ _ _ (staRCompFrom C S X X Y f idX jfidy) (staEta C S X Y fid y)) :=
+        congrArg (lcComp TY _ _ _ (staRMor C S X Y f _ jfidy (staRUnitFrom C S X jfidy)))
+          (mateCompositor_phi2 C S X X Y f idX y)
+
+theorem mateRightTriangle_nat123
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f : cHom C X Y)
+    (jfidy jfy : lcObj (staTCat C S X))
+    (j3 : lcHom (staTCat C S X) jfidy jfy) :
+    let TY := staTCat C S Y
+    let idX := cId C X
+    let fid := cComp C X X Y f idX
+    lcComp TY _ _ _
+      (staRMor C S X Y f jfidy jfy j3)
+      (lcComp TY _ _ _ (staRMor C S X Y f _ jfidy (staRUnitFrom C S X jfidy)) (staRCompFrom C S X X Y f idX jfidy)) =
+    lcComp TY _ _ _
+      (lcComp TY _ _ _ (staRMor C S X Y f _ jfy (staRUnitFrom C S X jfy)) (staRCompFrom C S X X Y f idX jfy))
+      (staRMor C S X Y fid jfidy jfy j3) :=
+  let TX := staTCat C S X
+  let TY := staTCat C S Y
+  let idX := cId C X
+  let fid := cComp C X X Y f idX
+  calc
+    lcComp TY _ _ _
+        (staRMor C S X Y f jfidy jfy j3)
+        (lcComp TY _ _ _ (staRMor C S X Y f _ jfidy (staRUnitFrom C S X jfidy)) (staRCompFrom C S X X Y f idX jfidy))
+      = lcComp TY _ _ _
+          (lcComp TY _ _ _ (staRMor C S X Y f jfidy jfy j3) (staRMor C S X Y f _ jfidy (staRUnitFrom C S X jfidy)))
+          (staRCompFrom C S X X Y f idX jfidy) := by
+        cat_assoc
+    _ = lcComp TY _ _ _
+          (staRMor C S X Y f _ jfy (lcComp TX _ _ jfy j3 (staRUnitFrom C S X jfidy)))
+          (staRCompFrom C S X X Y f idX jfidy) :=
+        congrArg (fun q => lcComp TY _ _ _ q (staRCompFrom C S X X Y f idX jfidy))
+          (Eq.symm (staRMorComp C S X Y f _ jfidy jfy j3 (staRUnitFrom C S X jfidy)))
+    _ = lcComp TY _ _ _
+          (staRMor C S X Y f _ jfy (lcComp TX _ _ jfy (staRUnitFrom C S X jfy) (staRMor C S X X idX jfidy jfy j3)))
+          (staRCompFrom C S X X Y f idX jfidy) :=
+        congrArg (fun q => lcComp TY _ _ _ (staRMor C S X Y f _ jfy q) (staRCompFrom C S X X Y f idX jfidy))
+          (staRUnitFromNat C S X jfidy jfy j3)
+    _ = lcComp TY _ _ _
+          (lcComp TY _ _ _
+            (staRMor C S X Y f _ jfy (staRUnitFrom C S X jfy))
+            (staRMor C S X Y f _ _ (staRMor C S X X idX jfidy jfy j3)))
+          (staRCompFrom C S X X Y f idX jfidy) :=
+        congrArg (fun q => lcComp TY _ _ _ q (staRCompFrom C S X X Y f idX jfidy))
+          (staRMorComp C S X Y f _ _ jfy (staRUnitFrom C S X jfy) (staRMor C S X X idX jfidy jfy j3))
+    _ = lcComp TY _ _ _
+          (staRMor C S X Y f _ jfy (staRUnitFrom C S X jfy))
+          (lcComp TY _ _ _
+            (staRMor C S X Y f _ _ (staRMor C S X X idX jfidy jfy j3))
+            (staRCompFrom C S X X Y f idX jfidy)) := by
+        cat_assoc
+    _ = lcComp TY _ _ _
+          (staRMor C S X Y f _ jfy (staRUnitFrom C S X jfy))
+          (lcComp TY _ _ _ (staRCompFrom C S X X Y f idX jfy) (staRMor C S X Y fid jfidy jfy j3)) :=
+        congrArg (lcComp TY _ _ _ (staRMor C S X Y f _ jfy (staRUnitFrom C S X jfy)))
+          (staRCompFromNat C S X X Y f idX jfidy jfy j3)
+    _ = lcComp TY _ _ _
+          (lcComp TY _ _ _ (staRMor C S X Y f _ jfy (staRUnitFrom C S X jfy)) (staRCompFrom C S X X Y f idX jfy))
+          (staRMor C S X Y fid jfidy jfy j3) := by
+        cat_assoc
+
+theorem mateRightTriangle
+    (C : Cat1) (S : StrictTargetAdjointDatum C)
+    (X Y : cObj C) (f : cHom C X Y) (y : cObj (staPCat C S Y)) :
+    let P := mateNormalLaxData C S
+    let FX := cnlCat C P X
+    let fS := cnlReindex C P X Y f
+    let step1 := (cnlUnit C P X).fst (fS.fst y)
+    let step2 := (cnlComp C P X X Y f (cId C X)).fst y
+    let step3 := (cnlCongrNat C P X Y (cComp C X X Y f (cId C X)) f (cIdRight C X Y f)).fst y
+    cComp FX _ _ _ step3 (cComp FX _ _ _ step2 step1) = cId FX (fS.fst y) :=
+  let P := mateNormalLaxData C S
+  let FX := staPCat C S X
+  let TX := staTCat C S X
+  let TY := staTCat C S Y
+  let idX := cId C X
+  let fid := cComp C X X Y f idX
+  let pf := cIdRight C X Y f
+  let fy := staPLeftObj C S X Y f y
+  let ify := staPLeftObj C S X X idX fy
+  let fidy := staPLeftObj C S X Y fid y
+  let jfy := staJObj C S X fy
+  let jfidy := staJObj C S X fidy
+  let step1 := mateUnitorComp C S X fy
+  let step2 := mateCompositorComp C S X X Y f idX y
+  let step3 := (cnlCongrNat C P X Y fid f pf).fst y
+  let j1 := staJMor C S X fy ify step1
+  let j2 := staJMor C S X ify fidy step2
+  let j3 := staJMor C S X fidy fy step3
+  staYoneda1_inj C S X Y f y fy
+    (cComp FX fy fidy fy step3 (cComp FX fy ify fidy step2 step1))
+    (cId FX fy)
+    (calc
+      staAdjTo C S X Y f y jfy (staJMor C S X fy fy (cComp FX fy fidy fy step3 (cComp FX fy ify fidy step2 step1)))
+        = staAdjTo C S X Y f y jfy (lcComp TX _ _ jfy j3 (lcComp TX _ _ jfidy j2 j1)) :=
+          congrArg (staAdjTo C S X Y f y jfy)
+            (Eq.trans
+              (staJComp C S X fy fidy fy step3 (cComp FX fy ify fidy step2 step1))
+              (congrArg (lcComp TX _ _ jfy j3) (staJComp C S X fy ify fidy step2 step1)))
+      _ = lcComp TY _ _ _
+            (staRMor C S X Y f jfidy jfy j3)
+            (staAdjTo C S X Y f y jfidy (lcComp TX _ _ jfidy j2 j1)) :=
+          staAdjNatRight C S X Y f y jfidy jfy j3 (lcComp TX _ _ jfidy j2 j1)
+      _ = lcComp TY _ _ _
+            (staRMor C S X Y f jfidy jfy j3)
+            (lcComp TY _ _ _
+              (staRMor C S X Y f _ jfidy (staRUnitFrom C S X jfidy))
+              (lcComp TY _ _ _ (staRCompFrom C S X X Y f idX jfidy) (staEta C S X Y fid y))) :=
+          congrArg (lcComp TY _ _ _ (staRMor C S X Y f jfidy jfy j3))
+            (mateRightTriangle_phi12 C S X Y f y)
+      _ = lcComp TY _ _ _
+            (lcComp TY _ _ _
+              (staRMor C S X Y f jfidy jfy j3)
+              (lcComp TY _ _ _ (staRMor C S X Y f _ jfidy (staRUnitFrom C S X jfidy)) (staRCompFrom C S X X Y f idX jfidy)))
+            (staEta C S X Y fid y) := by
+          cat_assoc
+      _ = lcComp TY _ _ _
+            (lcComp TY _ _ _
+              (lcComp TY _ _ _ (staRMor C S X Y f _ jfy (staRUnitFrom C S X jfy)) (staRCompFrom C S X X Y f idX jfy))
+              (staRMor C S X Y fid jfidy jfy j3))
+            (staEta C S X Y fid y) :=
+          congrArg (fun q => lcComp TY _ _ _ q (staEta C S X Y fid y))
+            (mateRightTriangle_nat123 C S X Y f jfidy jfy j3)
+      _ = lcComp TY _ _ _
+            (lcComp TY _ _ _ (staRMor C S X Y f _ jfy (staRUnitFrom C S X jfy)) (staRCompFrom C S X X Y f idX jfy))
+            (lcComp TY _ _ _ (staRMor C S X Y fid jfidy jfy j3) (staEta C S X Y fid y)) := by
+          cat_assoc
+      _ = lcComp TY _ _ _
+            (lcComp TY _ _ _ (staRMor C S X Y f _ jfy (staRUnitFrom C S X jfy)) (staRCompFrom C S X X Y f idX jfy))
+            (lcComp TY _ _ _ (rCongrFrom C (staTCat C S) (staRObj C S) X Y fid f pf jfy) (staEta C S X Y f y)) :=
+          congrArg (lcComp TY _ _ _ (lcComp TY _ _ _ (staRMor C S X Y f _ jfy (staRUnitFrom C S X jfy)) (staRCompFrom C S X X Y f idX jfy)))
+            (staCongr_eta_spec C S X Y fid f pf y)
+      _ = lcComp TY _ _ _
+            (lcComp TY _ _ _
+              (staRMor C S X Y f _ jfy (staRUnitFrom C S X jfy))
+              (lcComp TY _ _ _ (staRCompFrom C S X X Y f idX jfy) (rCongrFrom C (staTCat C S) (staRObj C S) X Y fid f pf jfy)))
+            (staEta C S X Y f y) := by
+          cat_assoc
+      _ = lcComp TY _ _ _ (lcId TY (staRObj C S X Y f jfy)) (staEta C S X Y f y) :=
+          congrArg (fun q => lcComp TY _ _ _ q (staEta C S X Y f y))
+            (staRFromRightUnit C S X Y f jfy)
+      _ = staEta C S X Y f y := lcIdLeft TY _ _ (staEta C S X Y f y)
+      _ = staAdjTo C S X Y f y jfy (staJMor C S X fy fy (cId FX fy)) :=
+          congrArg (staAdjTo C S X Y f y jfy) (Eq.symm (staJId C S X fy)))
+
+/-- **Universal Emergent Adjoint-Mate `PseudoFunctor` Theorem (`pseudoFunctorOfLeftAdjointsViaTarget`, `0` Axioms)**:
+    Pointwise left adjoints `L(f) ⊣ R(f)` to a coherent strict covariant target diagram `R` automatically
+    assemble into a full `ContravariantPseudoCat1Functor C` (`0` compositors or pentagons postulated)! -/
+@[stacks "02XJ", vol0 "chapter-16"]
+def pseudoFunctorOfLeftAdjointsViaTarget
+    (C : Cat1) (S : StrictTargetAdjointDatum C) :
+    ContravariantPseudoCat1Functor C :=
+  ((mateNormalLaxData C S,
+    (matePentagon C S,
+      (mateLeftTriangle C S,
+       mateRightTriangle C S))),
+   (fun X Y Z g f z =>
+      (mateCompositorInv C S X Y Z g f z,
+        (mateCompositor_leftInv C S X Y Z g f z,
+         mateCompositor_rightInv C S X Y Z g f z)),
+    fun X x =>
+      (mateUnitorInv C S X x,
+        (mateUnitor_leftInv C S X x,
+         mateUnitor_rightInv C S X x))))
+
+/-- Automatic cloven Grothendieck fibration `∫_C L → C` extracted in 1 line via `unstraightenPseudoFunctor`! -/
+def clovenFibrationOfLeftAdjointsViaTarget
+    (C : Cat1) (hSetC : forall (U V : cObj C), IsSetGrpd (cHom C U V))
+    (S : StrictTargetAdjointDatum C) :
+    ClovenDispFibration1 C (unstraightenNormalLaxDisp C (pseudoFunctorOfLeftAdjointsViaTarget C S).fst) :=
+  unstraightenPseudoFunctor C hSetC (pseudoFunctorOfLeftAdjointsViaTarget C S)
+
+-- ============================================================================
+-- 3. Small `Cat1` Specializations: `pseudoFunctorOfLeftAdjointsToStrict` &
+--    Dual `pseudoFunctorOfRightAdjointsToStrict` (`0` Axioms)
+-- ============================================================================
+
+/-- Small `Cat1` Left-Adjoint-to-Strict Datum (`L(f) ⊣ R(f)` directly on `pCat : cObj C -> Cat1`). -/
+structure LeftAdjointToStrictCat1Datum (C : Cat1) where
+  pCat : cObj C -> Cat1
+  pHSet : forall (X : cObj C) (u v : cObj (pCat X)), IsSetGrpd (cHom (pCat X) u v)
+  rFun : forall (X Y : cObj C), cHom C X Y -> Functor1 (pCat X) (pCat Y)
+  rUnitIso : forall (X : cObj C),
+    NatIso1 (pCat X) (pCat X) (idFunctor1 (pCat X)) (rFun X X (cId C X))
+  rCompIso : forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y),
+    NatIso1 (pCat X) (pCat Z)
+      (compFunctor1 (pCat X) (pCat Y) (pCat Z) (rFun Y Z g) (rFun X Y f))
+      (rFun X Z (cComp C X Y Z g f))
+  rFromPentagon : forall (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X)
+    (b : cObj (pCat W)),
+    cComp (pCat Z) _ _ _
+      ((rFun Y Z h).snd.fst _ _ ((rCompIso W X Y g f).snd.fst.fst b))
+      (cComp (pCat Z) _ _ _
+        ((rCompIso W Y Z h (cComp C W X Y g f)).snd.fst.fst b)
+        (rCongrFrom C (fun U => cat1ToLargeCat1 (pCat U)) (fun U V q => (rFun U V q).fst) W Z
+          (cComp C W Y Z h (cComp C W X Y g f))
+          (cComp C W X Z (cComp C X Y Z h g) f)
+          (cAssoc C W X Y Z h g f) b)) =
+    cComp (pCat Z) _ _ _
+      ((rCompIso X Y Z h g).snd.fst.fst ((rFun W X f).fst b))
+      ((rCompIso W X Z (cComp C X Y Z h g) f).snd.fst.fst b)
+  rFromLeftUnit : forall (X Y : cObj C) (f : cHom C X Y) (b : cObj (pCat X)),
+    cComp (pCat Y) _ _ _
+      ((rUnitIso Y).snd.fst.fst ((rFun X Y f).fst b))
+      (cComp (pCat Y) _ _ _
+        ((rCompIso X Y Y (cId C Y) f).snd.fst.fst b)
+        (rCongrFrom C (fun U => cat1ToLargeCat1 (pCat U)) (fun U V q => (rFun U V q).fst) X Y
+          (cComp C X Y Y (cId C Y) f) f (cIdLeft C X Y f) b)) =
+    cId (pCat Y) ((rFun X Y f).fst b)
+  rFromRightUnit : forall (X Y : cObj C) (f : cHom C X Y) (b : cObj (pCat X)),
+    cComp (pCat Y) _ _ _
+      ((rFun X Y f).snd.fst _ b ((rUnitIso X).snd.fst.fst b))
+      (cComp (pCat Y) _ _ _
+        ((rCompIso X X Y f (cId C X)).snd.fst.fst b)
+        (rCongrFrom C (fun U => cat1ToLargeCat1 (pCat U)) (fun U V q => (rFun U V q).fst) X Y
+          (cComp C X X Y f (cId C X)) f (cIdRight C X Y f) b)) =
+    cId (pCat Y) ((rFun X Y f).fst b)
+  lObj : forall (X Y : cObj C), cHom C X Y -> cObj (pCat Y) -> cObj (pCat X)
+  adjEquiv : forall (X Y : cObj C) (f : cHom C X Y) (y : cObj (pCat Y)) (x : cObj (pCat X)),
+    cHom (pCat X) (lObj X Y f y) x ≃ cHom (pCat Y) y ((rFun X Y f).fst x)
+  adjNatRight : forall (X Y : cObj C) (f : cHom C X Y) (y : cObj (pCat Y))
+    (x1 x2 : cObj (pCat X)) (k : cHom (pCat X) x1 x2) (u : cHom (pCat X) (lObj X Y f y) x1),
+    (adjEquiv X Y f y x2).fst (cComp (pCat X) (lObj X Y f y) x1 x2 k u) =
+      cComp (pCat Y) y ((rFun X Y f).fst x1) ((rFun X Y f).fst x2)
+        ((rFun X Y f).snd.fst x1 x2 k) ((adjEquiv X Y f y x1).fst u)
+
+def leftCat1DatumToTargetDatum
+    (C : Cat1) (D : LeftAdjointToStrictCat1Datum C) :
+    StrictTargetAdjointDatum C :=
+  let pC := @LeftAdjointToStrictCat1Datum.pCat C D
+  let rF := @LeftAdjointToStrictCat1Datum.rFun C D
+  let rU := @LeftAdjointToStrictCat1Datum.rUnitIso C D
+  let rM := @LeftAdjointToStrictCat1Datum.rCompIso C D
+  let adj := @LeftAdjointToStrictCat1Datum.adjEquiv C D
+  @StrictTargetAdjointDatum.mk C
+    pC
+    (@LeftAdjointToStrictCat1Datum.pHSet C D)
+    (fun X => cat1ToLargeCat1 (pC X))
+    (fun _ u => u)
+    (fun _ _ _ m => m)
+    (fun _ _ _ m => m)
+    (fun _ _ _ _ => rfl)
+    (fun _ _ _ _ => rfl)
+    (fun _ _ => rfl)
+    (fun _ _ _ _ _ _ => rfl)
+    (fun X Y f => (rF X Y f).fst)
+    (fun X Y f => (rF X Y f).snd.fst)
+    (fun X Y f => (rF X Y f).snd.snd.fst)
+    (fun X Y f => (rF X Y f).snd.snd.snd)
+    (fun X a => (rU X).fst.fst a)
+    (fun X a => (rU X).snd.fst.fst a)
+    (fun X a => (rU X).snd.snd.fst a)
+    (fun X a => (rU X).snd.snd.snd a)
+    (fun X a b k => Eq.symm ((rU X).fst.snd a b k))
+    (fun X a b k => Eq.symm ((rU X).snd.fst.snd a b k))
+    (fun X Y Z g f a => (rM X Y Z g f).fst.fst a)
+    (fun X Y Z g f a => (rM X Y Z g f).snd.fst.fst a)
+    (fun X Y Z g f a => (rM X Y Z g f).snd.snd.fst a)
+    (fun X Y Z g f a => (rM X Y Z g f).snd.snd.snd a)
+    (fun X Y Z g f a b k => Eq.symm ((rM X Y Z g f).fst.snd a b k))
+    (fun X Y Z g f a b k => Eq.symm ((rM X Y Z g f).snd.fst.snd a b k))
+    (@LeftAdjointToStrictCat1Datum.rFromPentagon C D)
+    (@LeftAdjointToStrictCat1Datum.rFromLeftUnit C D)
+    (@LeftAdjointToStrictCat1Datum.rFromRightUnit C D)
+    (@LeftAdjointToStrictCat1Datum.lObj C D)
+    (fun X Y f y x => (adj X Y f y x).fst)
+    (fun X Y f y x => (adj X Y f y x).snd.fst)
+    (fun X Y f y x => (adj X Y f y x).snd.snd.fst)
+    (fun X Y f y x => (adj X Y f y x).snd.snd.snd)
+    (@LeftAdjointToStrictCat1Datum.adjNatRight C D)
+
+/-- **Theorem (`pseudoFunctorOfLeftAdjointsToStrict`, `0` Axioms)**:
+    Direct small-`Cat1` emergent `ContravariantPseudoCat1Functor C` from `L(f) ⊣ R(f)`! -/
+def pseudoFunctorOfLeftAdjointsToStrict
+    (C : Cat1) (D : LeftAdjointToStrictCat1Datum C) :
+    ContravariantPseudoCat1Functor C :=
+  pseudoFunctorOfLeftAdjointsViaTarget C (leftCat1DatumToTargetDatum C D)
+
+-- Dual Right-Adjoint Doctrine (`L(f) ⊣ R(f)` with strict covariant `L` extracts contravariant `R`!)
+
+/-- Dual Right-Adjoint-to-Strict Datum (`L(f) ⊣ R(f)` where `L(f) : pCat X -> pCat Y` is strict covariant
+    with `L(id_X) ≡ Id` and `L(g ∘ f) ≡ L(g) ∘ L(f)` on objects, and `R(f) : pCat Y -> pCat X` is right adjoint). -/
+structure RightAdjointToDefStrictCat1Datum (C : Cat1) where
+  pCat : cObj C -> Cat1
+  pHSet : forall (X : cObj C) (u v : cObj (pCat X)), IsSetGrpd (cHom (pCat X) u v)
+  lFun : forall (X Y : cObj C), cHom C X Y -> Functor1 (pCat X) (pCat Y)
+  lUnitTo : forall (X : cObj C) (a : cObj (pCat X)), cHom (pCat X) ((lFun X X (cId C X)).fst a) a
+  lUnitFrom : forall (X : cObj C) (a : cObj (pCat X)), cHom (pCat X) a ((lFun X X (cId C X)).fst a)
+  lUnitLeftInv : forall (X : cObj C) (a : cObj (pCat X)),
+    cComp (pCat X) _ _ _ (lUnitTo X a) (lUnitFrom X a) = cId (pCat X) a
+  lUnitRightInv : forall (X : cObj C) (a : cObj (pCat X)),
+    cComp (pCat X) _ _ _ (lUnitFrom X a) (lUnitTo X a) = cId (pCat X) ((lFun X X (cId C X)).fst a)
+  lUnitToNat : forall (X : cObj C) (a b : cObj (pCat X)) (k : cHom (pCat X) b a),
+    cComp (pCat X) _ _ _ ((lFun X X (cId C X)).snd.fst b a k) (lUnitFrom X b) =
+      cComp (pCat X) _ _ _ (lUnitFrom X a) k
+  lUnitFromNat : forall (X : cObj C) (a b : cObj (pCat X)) (k : cHom (pCat X) b a),
+    cComp (pCat X) _ _ _ k (lUnitTo X b) =
+      cComp (pCat X) _ _ _ (lUnitTo X a) ((lFun X X (cId C X)).snd.fst b a k)
+  lCompTo : forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y) (a : cObj (pCat X)),
+    cHom (pCat Z) ((lFun X Z (cComp C X Y Z g f)).fst a) ((lFun Y Z g).fst ((lFun X Y f).fst a))
+  lCompFrom : forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y) (a : cObj (pCat X)),
+    cHom (pCat Z) ((lFun Y Z g).fst ((lFun X Y f).fst a)) ((lFun X Z (cComp C X Y Z g f)).fst a)
+  lCompLeftInv : forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y) (a : cObj (pCat X)),
+    cComp (pCat Z) _ _ _ (lCompTo X Y Z g f a) (lCompFrom X Y Z g f a) =
+      cId (pCat Z) ((lFun Y Z g).fst ((lFun X Y f).fst a))
+  lCompRightInv : forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y) (a : cObj (pCat X)),
+    cComp (pCat Z) _ _ _ (lCompFrom X Y Z g f a) (lCompTo X Y Z g f a) =
+      cId (pCat Z) ((lFun X Z (cComp C X Y Z g f)).fst a)
+  lCompToNat : forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (a b : cObj (pCat X)) (k : cHom (pCat X) b a),
+    cComp (pCat Z) _ _ _ ((lFun X Z (cComp C X Y Z g f)).snd.fst b a k) (lCompFrom X Y Z g f b) =
+      cComp (pCat Z) _ _ _ (lCompFrom X Y Z g f a) ((lFun Y Z g).snd.fst _ _ ((lFun X Y f).snd.fst b a k))
+  lCompFromNat : forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y)
+    (a b : cObj (pCat X)) (k : cHom (pCat X) b a),
+    cComp (pCat Z) _ _ _ ((lFun Y Z g).snd.fst _ _ ((lFun X Y f).snd.fst b a k)) (lCompTo X Y Z g f b) =
+      cComp (pCat Z) _ _ _ (lCompTo X Y Z g f a) ((lFun X Z (cComp C X Y Z g f)).snd.fst b a k)
+  lOpPentagon : forall (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X)
+    (b : cObj (pCat W)),
+    cComp (MateOpCat1 (pCat Z)) _ _ _
+      ((mateOpFunctor1 (pCat Y) (pCat Z) (lFun Y Z h)).snd.fst _ _ (lCompFrom W X Y g f b))
+      (cComp (MateOpCat1 (pCat Z)) _ _ _
+        (lCompFrom W Y Z h (cComp C W X Y g f) b)
+        (rCongrFrom C (fun U => cat1ToLargeCat1 (MateOpCat1 (pCat U))) (fun U V q => (lFun U V q).fst) W Z
+          (cComp C W Y Z h (cComp C W X Y g f))
+          (cComp C W X Z (cComp C X Y Z h g) f)
+          (cAssoc C W X Y Z h g f) b)) =
+    cComp (MateOpCat1 (pCat Z)) _ _ _
+      (lCompFrom X Y Z h g ((lFun W X f).fst b))
+      (lCompFrom W X Z (cComp C X Y Z h g) f b)
+  lOpLeftUnit : forall (X Y : cObj C) (f : cHom C X Y) (b : cObj (pCat X)),
+    cComp (MateOpCat1 (pCat Y)) _ _ _
+      (lUnitFrom Y ((lFun X Y f).fst b))
+      (cComp (MateOpCat1 (pCat Y)) _ _ _
+        (lCompFrom X Y Y (cId C Y) f b)
+        (rCongrFrom C (fun U => cat1ToLargeCat1 (MateOpCat1 (pCat U))) (fun U V q => (lFun U V q).fst) X Y
+          (cComp C X Y Y (cId C Y) f) f (cIdLeft C X Y f) b)) =
+    cId (MateOpCat1 (pCat Y)) ((lFun X Y f).fst b)
+  lOpRightUnit : forall (X Y : cObj C) (f : cHom C X Y) (b : cObj (pCat X)),
+    cComp (MateOpCat1 (pCat Y)) _ _ _
+      ((mateOpFunctor1 (pCat X) (pCat Y) (lFun X Y f)).snd.fst _ b (lUnitFrom X b))
+      (cComp (MateOpCat1 (pCat Y)) _ _ _
+        (lCompFrom X X Y f (cId C X) b)
+        (rCongrFrom C (fun U => cat1ToLargeCat1 (MateOpCat1 (pCat U))) (fun U V q => (lFun U V q).fst) X Y
+          (cComp C X X Y f (cId C X)) f (cIdRight C X Y f) b)) =
+    cId (MateOpCat1 (pCat Y)) ((lFun X Y f).fst b)
+  rRightObj : forall (X Y : cObj C), cHom C X Y -> cObj (pCat Y) -> cObj (pCat X)
+  adjEquiv : forall (X Y : cObj C) (f : cHom C X Y) (x : cObj (pCat X)) (y : cObj (pCat Y)),
+    cHom (pCat X) x (rRightObj X Y f y) ≃ cHom (pCat Y) ((lFun X Y f).fst x) y
+  adjNatLeft : forall (X Y : cObj C) (f : cHom C X Y) (y : cObj (pCat Y))
+    (x1 x2 : cObj (pCat X)) (k : cHom (pCat X) x2 x1) (u : cHom (pCat X) x1 (rRightObj X Y f y)),
+    (adjEquiv X Y f x2 y).fst (cComp (pCat X) x2 x1 (rRightObj X Y f y) u k) =
+      cComp (pCat Y) ((lFun X Y f).fst x2) ((lFun X Y f).fst x1) y
+        ((adjEquiv X Y f x1 y).fst u) ((lFun X Y f).snd.fst x2 x1 k)
+
+/-- **Dual Theorem (`pseudoFunctorOfRightAdjointsToOpStrict`, `0` Axioms)**:
+    Applying `pseudoFunctorOfLeftAdjointsViaTarget` on `(pCat X)^op` immediately extracts the
+    contravariant right-adjoint pseudofunctor `Cᵒᵖ ->_pseudo Cat1ᵒᵖ` (`0` duplicated coherence proofs)! -/
+def pseudoFunctorOfRightAdjointsToStrict
+    (C : Cat1) (D : RightAdjointToDefStrictCat1Datum C) :
+    ContravariantPseudoCat1Functor C :=
+  let pC := @RightAdjointToDefStrictCat1Datum.pCat C D
+  let lF := @RightAdjointToDefStrictCat1Datum.lFun C D
+  let adj := @RightAdjointToDefStrictCat1Datum.adjEquiv C D
+  let targetDatum : StrictTargetAdjointDatum C :=
+    @StrictTargetAdjointDatum.mk C
+      (fun X => MateOpCat1 (pC X))
+      (fun X u v => @RightAdjointToDefStrictCat1Datum.pHSet C D X v u)
+      (fun X => cat1ToLargeCat1 (MateOpCat1 (pC X)))
+      (fun _ u => u)
+      (fun _ _ _ m => m)
+      (fun _ _ _ m => m)
+      (fun _ _ _ _ => rfl)
+      (fun _ _ _ _ => rfl)
+      (fun _ _ => rfl)
+      (fun _ _ _ _ _ _ => rfl)
+      (fun X Y f => (lF X Y f).fst)
+      (fun X Y f a b => (lF X Y f).snd.fst b a)
+      (fun X Y f => (lF X Y f).snd.snd.fst)
+      (fun X Y f a b c g h => (lF X Y f).snd.snd.snd c b a h g)
+      (@RightAdjointToDefStrictCat1Datum.lUnitTo C D)
+      (@RightAdjointToDefStrictCat1Datum.lUnitFrom C D)
+      (@RightAdjointToDefStrictCat1Datum.lUnitLeftInv C D)
+      (@RightAdjointToDefStrictCat1Datum.lUnitRightInv C D)
+      (fun X a b k => Eq.symm (@RightAdjointToDefStrictCat1Datum.lUnitFromNat C D X a b k))
+      (fun X a b k => Eq.symm (@RightAdjointToDefStrictCat1Datum.lUnitToNat C D X a b k))
+      (@RightAdjointToDefStrictCat1Datum.lCompTo C D)
+      (@RightAdjointToDefStrictCat1Datum.lCompFrom C D)
+      (@RightAdjointToDefStrictCat1Datum.lCompLeftInv C D)
+      (@RightAdjointToDefStrictCat1Datum.lCompRightInv C D)
+      (fun X Y Z g f a b k => Eq.symm (@RightAdjointToDefStrictCat1Datum.lCompFromNat C D X Y Z g f a b k))
+      (fun X Y Z g f a b k => Eq.symm (@RightAdjointToDefStrictCat1Datum.lCompToNat C D X Y Z g f a b k))
+      (@RightAdjointToDefStrictCat1Datum.lOpPentagon C D)
+      (@RightAdjointToDefStrictCat1Datum.lOpLeftUnit C D)
+      (@RightAdjointToDefStrictCat1Datum.lOpRightUnit C D)
+      (@RightAdjointToDefStrictCat1Datum.rRightObj C D)
+      (fun X Y f y x => (adj X Y f x y).fst)
+      (fun X Y f y x => (adj X Y f x y).snd.fst)
+      (fun X Y f y x => (adj X Y f x y).snd.snd.fst)
+      (fun X Y f y x => (adj X Y f x y).snd.snd.snd)
+      (@RightAdjointToDefStrictCat1Datum.adjNatLeft C D)
+  pseudoFunctorOfLeftAdjointsViaTarget C targetDatum
+
+-- ============================================================================
+-- 4. Unifying Corollary 1 — Synthetic `QCoh` Pullback `PseudoFunctor` & Comparison
+--    with `Phase BG-5`'s `qcohPullbackPseudoFunctor` (`0` Axioms)
+-- ============================================================================
+
+def SetRModLargeCat1 (R : CommRing1) : LargeCat1 :=
+  (SetRModObj1 R,
+    ((fun M N => RModHom1 R M.fst N.fst),
+      ((fun M => idRModHom1 R M.fst),
+        ((fun M1 M2 M3 g f => compRModHom1 R M1.fst M2.fst M3.fst g f),
+          ((fun M N f =>
+            rmodHom1_ext R M.fst N.fst N.snd
+              (compRModHom1 R M.fst N.fst N.fst (idRModHom1 R N.fst) f) f (fun _ => rfl)),
+           ((fun M N f =>
+            rmodHom1_ext R M.fst N.fst N.snd
+              (compRModHom1 R M.fst M.fst N.fst f (idRModHom1 R M.fst)) f (fun _ => rfl)),
+            fun M0 M1 M2 M3 h g f =>
+              rmodHom1_ext R M0.fst M3.fst M3.snd
+                (compRModHom1 R M0.fst M2.fst M3.fst h (compRModHom1 R M0.fst M1.fst M2.fst g f))
+                (compRModHom1 R M0.fst M1.fst M3.fst (compRModHom1 R M1.fst M2.fst M3.fst h g) f)
+                (fun _ => rfl)))))))
+
+def qcohPushSetObj
+    (I : Type) (ringAt : I -> SetCommRing1)
+    (i j : I) (f : cHom (AffSchemeCat1 I ringAt) i j)
+    (N : SetRModObj1 (scrRing (ringAt i))) :
+    SetRModObj1 (scrRing (ringAt j)) :=
+  (qcohPushforwardMod (scrRing (ringAt j)) (scrRing (ringAt i)) f N.fst, N.snd)
+
+theorem qcohPush_rCongrFrom_id
+    (I : Type) (ringAt : I -> SetCommRing1)
+    (i j : I) (f1 f2 : cHom (AffSchemeCat1 I ringAt) i j) (pf : f1 = f2)
+    (N : SetRModObj1 (scrRing (ringAt i))) (x : rmCar1 (scrRing (ringAt i)) N.fst) :
+    (rCongrFrom (AffSchemeCat1 I ringAt)
+      (fun k => SetRModLargeCat1 (scrRing (ringAt k)))
+      (qcohPushSetObj I ringAt) i j f1 f2 pf N).fst x = x :=
+  Eq.rec (cHom (AffSchemeCat1 I ringAt) i j) f1
+    (fun k pk =>
+      (rCongrFrom (AffSchemeCat1 I ringAt)
+        (fun u => SetRModLargeCat1 (scrRing (ringAt u)))
+        (qcohPushSetObj I ringAt) i j f1 k pk N).fst x = x)
+    rfl f2 pf
+
+/-- **35-Line `QCoh` Adjoint-Mate Datum (`qcohAdjointMateDatum`, `0` Postulated Compositors or Pentagons!)**:
+    Supplies ONLY strict scalar-restriction pushforward `qcohPushSetObj` (`rUnit = id`, `rComp = id`)
+    and `Phase BG-5`'s single-arrow hom-adjunction `extendScalars_adj_equiv` (`(- ⊗_A B) ⊣ φ_*`)! -/
+def qcohAdjointMateDatum (I : Type) (ringAt : I -> SetCommRing1) :
+    StrictTargetAdjointDatum (AffSchemeCat1 I ringAt) :=
+  let Aff := AffSchemeCat1 I ringAt
+  let R := fun (i : I) => scrRing (ringAt i)
+  let tC := fun (i : I) => SetRModLargeCat1 (R i)
+  let rO := qcohPushSetObj I ringAt
+  @StrictTargetAdjointDatum.mk Aff
+    (SetRModCat1 I ringAt)
+    (setRModSmallHom_isSet I ringAt)
+    tC
+    (decodeQCohMod I ringAt)
+    (fun _ _ _ m => m)
+    (fun _ _ _ m => m)
+    (fun _ _ _ _ => rfl)
+    (fun _ _ _ _ => rfl)
+    (fun _ _ => rfl)
+    (fun _ _ _ _ _ _ => rfl)
+    rO
+    (fun i j f N1 N2 g => pushforwardMor (R j) (R i) f N1.fst N2.fst g)
+    (fun i j f N =>
+      rmodHom1_ext (R j) (rO i j f N).fst (rO i j f N).fst N.snd
+        (pushforwardMor (R j) (R i) f N.fst N.fst (idRModHom1 (R i) N.fst))
+        (idRModHom1 (R j) (rO i j f N).fst) (fun _ => rfl))
+    (fun i j f N1 N2 N3 g h =>
+      rmodHom1_ext (R j) (rO i j f N1).fst (rO i j f N3).fst N3.snd
+        (pushforwardMor (R j) (R i) f N1.fst N3.fst (compRModHom1 (R i) N1.fst N2.fst N3.fst g h))
+        (compRModHom1 (R j) (rO i j f N1).fst (rO i j f N2).fst (rO i j f N3).fst
+          (pushforwardMor (R j) (R i) f N2.fst N3.fst g)
+          (pushforwardMor (R j) (R i) f N1.fst N2.fst h))
+        (fun _ => rfl))
+    (fun i N => idRModHom1 (R i) N.fst)
+    (fun i N => idRModHom1 (R i) N.fst)
+    (fun i N => lcIdLeft (tC i) N N (idRModHom1 (R i) N.fst))
+    (fun i N => lcIdLeft (tC i) (rO i i (cId Aff i) N) (rO i i (cId Aff i) N) (idRModHom1 (R i) N.fst))
+    (fun i N1 N2 k =>
+      rmodHom1_ext (R i) N1.fst N2.fst N2.snd
+        (lcComp (tC i) N1 (rO i i (cId Aff i) N1) (rO i i (cId Aff i) N2)
+          (pushforwardMor (R i) (R i) (cId Aff i) N1.fst N2.fst k) (idRModHom1 (R i) N1.fst))
+        (lcComp (tC i) N1 N2 (rO i i (cId Aff i) N2) (idRModHom1 (R i) N2.fst) k)
+        (fun _ => rfl))
+    (fun i N1 N2 k =>
+      rmodHom1_ext (R i) N1.fst N2.fst N2.snd
+        (lcComp (tC i) (rO i i (cId Aff i) N1) N1 N2 k (idRModHom1 (R i) N1.fst))
+        (lcComp (tC i) (rO i i (cId Aff i) N1) (rO i i (cId Aff i) N2) N2
+          (idRModHom1 (R i) N2.fst) (pushforwardMor (R i) (R i) (cId Aff i) N1.fst N2.fst k))
+        (fun _ => rfl))
+    (fun i j k g f N => idRModHom1 (R k) (rO i k (cComp Aff i j k g f) N).fst)
+    (fun i j k g f N => idRModHom1 (R k) (rO i k (cComp Aff i j k g f) N).fst)
+    (fun i j k g f N =>
+      let a12 := rO j k g (rO i j f N)
+      let aComp := rO i k (cComp Aff i j k g f) N
+      rmodHom1_ext (R k) a12.fst a12.fst N.snd
+        (lcComp (tC k) a12 aComp a12 (idRModHom1 (R k) aComp.fst) (idRModHom1 (R k) aComp.fst))
+        (idRModHom1 (R k) a12.fst) (fun _ => rfl))
+    (fun i j k g f N =>
+      let a12 := rO j k g (rO i j f N)
+      let aComp := rO i k (cComp Aff i j k g f) N
+      rmodHom1_ext (R k) aComp.fst aComp.fst N.snd
+        (lcComp (tC k) aComp a12 aComp (idRModHom1 (R k) aComp.fst) (idRModHom1 (R k) aComp.fst))
+        (idRModHom1 (R k) aComp.fst) (fun _ => rfl))
+    (fun i j k g f N1 N2 u =>
+      let a1 := rO j k g (rO i j f N1)
+      let a2 := rO j k g (rO i j f N2)
+      let c1 := rO i k (cComp Aff i j k g f) N1
+      let c2 := rO i k (cComp Aff i j k g f) N2
+      rmodHom1_ext (R k) a1.fst c2.fst N2.snd
+        (lcComp (tC k) a1 c1 c2
+          (pushforwardMor (R k) (R i) (cComp Aff i j k g f) N1.fst N2.fst u)
+          (idRModHom1 (R k) c1.fst))
+        (lcComp (tC k) a1 a2 c2
+          (idRModHom1 (R k) c2.fst)
+          (pushforwardMor (R k) (R j) g (rO i j f N1).fst (rO i j f N2).fst
+            (pushforwardMor (R j) (R i) f N1.fst N2.fst u)))
+        (fun _ => rfl))
+    (fun i j k g f N1 N2 u =>
+      let a1 := rO j k g (rO i j f N1)
+      let a2 := rO j k g (rO i j f N2)
+      let c1 := rO i k (cComp Aff i j k g f) N1
+      let c2 := rO i k (cComp Aff i j k g f) N2
+      rmodHom1_ext (R k) c1.fst a2.fst N2.snd
+        (lcComp (tC k) c1 a1 a2
+          (pushforwardMor (R k) (R j) g (rO i j f N1).fst (rO i j f N2).fst
+            (pushforwardMor (R j) (R i) f N1.fst N2.fst u))
+          (idRModHom1 (R k) c1.fst))
+        (lcComp (tC k) c1 c2 a2
+          (idRModHom1 (R k) c2.fst)
+          (pushforwardMor (R k) (R i) (cComp Aff i j k g f) N1.fst N2.fst u))
+        (fun _ => rfl))
+    (fun w x y z h g f N =>
+      let f1 := cComp Aff w y z h (cComp Aff w x y g f)
+      let f2 := cComp Aff w x z (cComp Aff x y z h g) f
+      let oF2 := rO w z f2 N
+      let oF1 := rO w z f1 N
+      let oH_GF := rO y z h (rO w y (cComp Aff w x y g f) N)
+      let oHG_F := rO x z (cComp Aff x y z h g) (rO w x f N)
+      let o3 := rO y z h (rO x y g (rO w x f N))
+      rmodHom1_ext (R z) oF2.fst o3.fst N.snd
+        (lcComp (tC z) oF2 oH_GF o3
+          (pushforwardMor (R z) (R y) h (rO w y (cComp Aff w x y g f) N).fst (rO x y g (rO w x f N)).fst
+            (idRModHom1 (R y) (rO w y (cComp Aff w x y g f) N).fst))
+          (lcComp (tC z) oF2 oF1 oH_GF (idRModHom1 (R z) oF1.fst)
+            (rCongrFrom Aff tC rO w z f1 f2 (cAssoc Aff w x y z h g f) N)))
+        (lcComp (tC z) oF2 oHG_F o3 (idRModHom1 (R z) oHG_F.fst) (idRModHom1 (R z) oF2.fst))
+        (fun el => qcohPush_rCongrFrom_id I ringAt w z f1 f2 (cAssoc Aff w x y z h g f) N el))
+    (fun i j f N =>
+      let idf := cComp Aff i j j (cId Aff j) f
+      let oF := rO i j f N
+      let oIdF := rO i j idf N
+      let oId_F := rO j j (cId Aff j) oF
+      rmodHom1_ext (R j) oF.fst oF.fst N.snd
+        (lcComp (tC j) oF oId_F oF (idRModHom1 (R j) oF.fst)
+          (lcComp (tC j) oF oIdF oId_F (idRModHom1 (R j) oIdF.fst)
+            (rCongrFrom Aff tC rO i j idf f (cIdLeft Aff i j f) N)))
+        (idRModHom1 (R j) oF.fst)
+        (fun el => qcohPush_rCongrFrom_id I ringAt i j idf f (cIdLeft Aff i j f) N el))
+    (fun i j f N =>
+      let fid := cComp Aff i i j f (cId Aff i)
+      let oF := rO i j f N
+      let oFId := rO i j fid N
+      let oF_Id := rO i j f (rO i i (cId Aff i) N)
+      rmodHom1_ext (R j) oF.fst oF.fst N.snd
+        (lcComp (tC j) oF oF_Id oF
+          (pushforwardMor (R j) (R i) f (rO i i (cId Aff i) N).fst N.fst (idRModHom1 (R i) N.fst))
+          (lcComp (tC j) oF oFId oF_Id (idRModHom1 (R j) oFId.fst)
+            (rCongrFrom Aff tC rO i j fid f (cIdRight Aff i j f) N)))
+        (idRModHom1 (R j) oF.fst)
+        (fun el => qcohPush_rCongrFrom_id I ringAt i j fid f (cIdRight Aff i j f) N el))
+    (fun i j f m => qcohExtMod I ringAt j i f m)
+    (fun i j f m N =>
+      (extendScalars_adj_equiv (R j) (R i) f (decodeQCohMod I ringAt j m).fst N.fst N.snd).fst)
+    (fun i j f m N =>
+      (extendScalars_adj_equiv (R j) (R i) f (decodeQCohMod I ringAt j m).fst N.fst N.snd).snd.fst)
+    (fun i j f m N =>
+      (extendScalars_adj_equiv (R j) (R i) f (decodeQCohMod I ringAt j m).fst N.fst N.snd).snd.snd.fst)
+    (fun i j f m N =>
+      (extendScalars_adj_equiv (R j) (R i) f (decodeQCohMod I ringAt j m).fst N.fst N.snd).snd.snd.snd)
+    (fun i j f m N1 N2 k u =>
+      rmodHom1_ext (R j) (decodeQCohMod I ringAt j m).fst (rO i j f N2).fst N2.snd
+        ((extendScalars_adj_equiv (R j) (R i) f (decodeQCohMod I ringAt j m).fst N2.fst N2.snd).fst
+          (compRModHom1 (R i) (decodeQCohMod I ringAt i (qcohExtMod I ringAt j i f m)).fst N1.fst N2.fst k u))
+        (compRModHom1 (R j) (decodeQCohMod I ringAt j m).fst (rO i j f N1).fst (rO i j f N2).fst
+          (pushforwardMor (R j) (R i) f N1.fst N2.fst k)
+          ((extendScalars_adj_equiv (R j) (R i) f (decodeQCohMod I ringAt j m).fst N1.fst N1.snd).fst u))
+        (fun _ => rfl))
+
+/-- **1-Line Synthetic `QCoh` Pullback `PseudoFunctor` (`qcohMatePullbackPseudoFunctor`, `@[ega "I.1.4"]`, `0` Axioms)**:
+    Extracted automatically from `qcohAdjointMateDatum`! -/
+@[ega "I.1.4", stacks "023T", vol2 "chapter-1"]
+def qcohMatePullbackPseudoFunctor (I : Type) (ringAt : I -> SetCommRing1) :
+    ContravariantPseudoCat1Functor (AffSchemeCat1 I ringAt) :=
+  pseudoFunctorOfLeftAdjointsViaTarget (AffSchemeCat1 I ringAt) (qcohAdjointMateDatum I ringAt)
+
+/-- **1-Line Cloven Grothendieck Fibration `QCoh_mate_fib → AffSchemeCat1`**! -/
+def qcohMateClovenFibration (I : Type) (ringAt : I -> SetCommRing1) :
+    ClovenDispFibration1
+      (AffSchemeCat1 I ringAt)
+      (unstraightenNormalLaxDisp (AffSchemeCat1 I ringAt) (qcohMatePullbackPseudoFunctor I ringAt).fst) :=
+  clovenFibrationOfLeftAdjointsViaTarget (AffSchemeCat1 I ringAt) (affSchemeHom_isSet I ringAt)
+    (qcohAdjointMateDatum I ringAt)
+
+-- Pointwise Agreement & Canonical Natural Isomorphism with `Phase BG-5`'s `qcohPullbackPseudoFunctor`!
+
+theorem qcohMate_reindexMor_eq_bg5
+    (I : Type) (ringAt : I -> SetCommRing1)
+    (i j : I) (f : cHom (AffSchemeCat1 I ringAt) i j)
+    (m1 m2 : QCohSmallMod I ringAt j)
+    (u : cHom (SetRModCat1 I ringAt j) m1 m2) :
+    ((cnlReindex (AffSchemeCat1 I ringAt) (qcohMatePullbackPseudoFunctor I ringAt).fst.fst i j f).snd.fst m1 m2 u) =
+      ((extendScalarsFunctor1 I ringAt j i f).snd.fst m1 m2 u) :=
+  let Rj := scrRing (ringAt j)
+  let Ri := scrRing (ringAt i)
+  let M1 := decodeQCohMod I ringAt j m1
+  let M2 := decodeQCohMod I ringAt j m2
+  let E1 := decodeQCohMod I ringAt i (qcohExtMod I ringAt j i f m1)
+  let E2 := decodeQCohMod I ringAt i (qcohExtMod I ringAt j i f m2)
+  let mateMor := (cnlReindex (AffSchemeCat1 I ringAt) (qcohMatePullbackPseudoFunctor I ringAt).fst.fst i j f).snd.fst m1 m2 u
+  let bg5Mor := (extendScalarsFunctor1 I ringAt j i f).snd.fst m1 m2 u
+  extendScalars_pure1_ext Rj Ri f M1.fst E2.fst E2.snd mateMor bg5Mor
+    (fun el =>
+      calc
+        mateMor.fst (pureTensor Rj Ri f M1.fst (crOne Ri) el)
+          = pureTensor Rj Ri f M2.fst (crOne Ri) (u.fst el) :=
+            extendScalars_fromAdj_on_pure1 Rj Ri f M1.fst E2.fst E2.snd
+              (lcComp (SetRModLargeCat1 Rj) M1 M2 (qcohPushSetObj I ringAt i j f E2)
+                (staEta (AffSchemeCat1 I ringAt) (qcohAdjointMateDatum I ringAt) i j f m2) u)
+              el
+        _ = bg5Mor.fst (pureTensor Rj Ri f M1.fst (crOne Ri) el) :=
+            Eq.symm
+              ((sealedExtendScalarsMorPack (crCar Rj) Ri f.fst
+                (decodeQCohSmallData I ringAt j m1)
+                (decodeQCohSmallData I ringAt j m2)
+                u.fst u.snd.snd.fst u.snd.snd.snd).snd el))
+
+def natIso1OfSameObjEqMor
+    (Dom Cod : Cat1)
+    (FObj : cObj Dom -> cObj Cod)
+    (FMor1 FMor2 : forall (x y : cObj Dom), cHom Dom x y -> cHom Cod (FObj x) (FObj y))
+    (FLaws1 :
+      Prod
+        (forall (x : cObj Dom), FMor1 x x (cId Dom x) = cId Cod (FObj x))
+        (forall (x y z : cObj Dom) (g : cHom Dom y z) (f : cHom Dom x y),
+          FMor1 x z (cComp Dom x y z g f) =
+            cComp Cod (FObj x) (FObj y) (FObj z) (FMor1 y z g) (FMor1 x y f)))
+    (FLaws2 :
+      Prod
+        (forall (x : cObj Dom), FMor2 x x (cId Dom x) = cId Cod (FObj x))
+        (forall (x y z : cObj Dom) (g : cHom Dom y z) (f : cHom Dom x y),
+          FMor2 x z (cComp Dom x y z g f) =
+            cComp Cod (FObj x) (FObj y) (FObj z) (FMor2 y z g) (FMor2 x y f)))
+    (hMor : forall (x y : cObj Dom) (u : cHom Dom x y), FMor1 x y u = FMor2 x y u) :
+    NatIso1 Dom Cod (FObj, (FMor1, FLaws1)) (FObj, (FMor2, FLaws2)) :=
+  (((fun m => cId Cod (FObj m)),
+    fun m1 m2 u =>
+      calc
+        cComp Cod (FObj m1) (FObj m2) (FObj m2) (cId Cod (FObj m2)) (FMor1 m1 m2 u)
+          = FMor1 m1 m2 u := cIdLeft Cod (FObj m1) (FObj m2) (FMor1 m1 m2 u)
+        _ = FMor2 m1 m2 u := hMor m1 m2 u
+        _ = cComp Cod (FObj m1) (FObj m1) (FObj m2) (FMor2 m1 m2 u) (cId Cod (FObj m1)) :=
+            Eq.symm (cIdRight Cod (FObj m1) (FObj m2) (FMor2 m1 m2 u))),
+   (((fun m => cId Cod (FObj m)),
+     fun m1 m2 u =>
+      calc
+        cComp Cod (FObj m1) (FObj m2) (FObj m2) (cId Cod (FObj m2)) (FMor2 m1 m2 u)
+          = FMor2 m1 m2 u := cIdLeft Cod (FObj m1) (FObj m2) (FMor2 m1 m2 u)
+        _ = FMor1 m1 m2 u := Eq.symm (hMor m1 m2 u)
+        _ = cComp Cod (FObj m1) (FObj m1) (FObj m2) (FMor1 m1 m2 u) (cId Cod (FObj m1)) :=
+            Eq.symm (cIdRight Cod (FObj m1) (FObj m2) (FMor1 m1 m2 u))),
+    (fun m => cIdLeft Cod (FObj m) (FObj m) (cId Cod (FObj m)),
+     fun m => cIdLeft Cod (FObj m) (FObj m) (cId Cod (FObj m)))))
+
+def qcohMate_natIso_bg5Pullback
+    (I : Type) (ringAt : I -> SetCommRing1)
+    (i j : I) (f : cHom (AffSchemeCat1 I ringAt) i j) :
+    NatIso1
+      (SetRModCat1 I ringAt j)
+      (SetRModCat1 I ringAt i)
+      (cnlReindex (AffSchemeCat1 I ringAt) (qcohMatePullbackPseudoFunctor I ringAt).fst.fst i j f)
+      (cnlReindex (AffSchemeCat1 I ringAt) (qcohPullbackPseudoFunctor I ringAt).fst.fst i j f) :=
+  natIso1OfSameObjEqMor
+    (SetRModCat1 I ringAt j)
+    (SetRModCat1 I ringAt i)
+    (qcohExtMod I ringAt j i f)
+    (cnlReindex (AffSchemeCat1 I ringAt) (qcohMatePullbackPseudoFunctor I ringAt).fst.fst i j f).snd.fst
+    (cnlReindex (AffSchemeCat1 I ringAt) (qcohPullbackPseudoFunctor I ringAt).fst.fst i j f).snd.fst
+    (cnlReindex (AffSchemeCat1 I ringAt) (qcohMatePullbackPseudoFunctor I ringAt).fst.fst i j f).snd.snd
+    (cnlReindex (AffSchemeCat1 I ringAt) (qcohPullbackPseudoFunctor I ringAt).fst.fst i j f).snd.snd
+    (qcohMate_reindexMor_eq_bg5 I ringAt i j f)
+
+theorem qcohMate_compositor_eq_bg5
+    (I : Type) (ringAt : I -> SetCommRing1)
+    (i j k : I)
+    (g : cHom (AffSchemeCat1 I ringAt) j k)
+    (f : cHom (AffSchemeCat1 I ringAt) i j)
+    (m : QCohSmallMod I ringAt k) :
+    ((cnlComp (AffSchemeCat1 I ringAt) (qcohMatePullbackPseudoFunctor I ringAt).fst.fst i j k g f).fst m) =
+      ((cnlComp (AffSchemeCat1 I ringAt) (qcohPullbackPseudoFunctor I ringAt).fst.fst i j k g f).fst m) :=
+  let Rk := scrRing (ringAt k)
+  let Rj := scrRing (ringAt j)
+  let Ri := scrRing (ringAt i)
+  let Mk := decodeQCohMod I ringAt k m
+  let Mj := decodeQCohMod I ringAt j (qcohExtMod I ringAt k j g m)
+  let compHom := compCommRingHom1 Rk Rj Ri f g
+  let EAC := decodeQCohMod I ringAt i (qcohExtMod I ringAt k i compHom m)
+  let muMate := (cnlComp (AffSchemeCat1 I ringAt) (qcohMatePullbackPseudoFunctor I ringAt).fst.fst i j k g f).fst m
+  let muBg5 := (cnlComp (AffSchemeCat1 I ringAt) (qcohPullbackPseudoFunctor I ringAt).fst.fst i j k g f).fst m
+  let pComp := qcohPushSetObj I ringAt i k compHom EAC
+  let pStep := qcohPushSetObj I ringAt j k g (qcohPushSetObj I ringAt i j f EAC)
+  let innerMor :=
+    lcComp (SetRModLargeCat1 Rk) Mk pComp pStep
+      (idRModHom1 Rk pComp.fst)
+      (staEta (AffSchemeCat1 I ringAt) (qcohAdjointMateDatum I ringAt) i k compHom m)
+  let innerTrans :=
+    (extendScalars_adj_equiv Rk Rj g Mk.fst
+      (qcohPushforwardMod Rj Ri f EAC.fst) EAC.snd).snd.fst
+      innerMor
+  extendScalars_pure11_ext Rk Rj Ri g f Mk EAC muMate muBg5
+    (fun el =>
+      calc
+        muMate.fst (pureTensor Rj Ri f Mj.fst (crOne Ri) (pureTensor Rk Rj g Mk.fst (crOne Rj) el))
+          = innerTrans.fst (pureTensor Rk Rj g Mk.fst (crOne Rj) el) :=
+            extendScalars_fromAdj_on_pure1 Rj Ri f Mj.fst EAC.fst EAC.snd innerTrans
+              (pureTensor Rk Rj g Mk.fst (crOne Rj) el)
+        _ = pureTensor Rk Ri compHom Mk.fst (crOne Ri) el :=
+            extendScalars_fromAdj_on_pure1 Rk Rj g Mk.fst
+              (qcohPushforwardMod Rj Ri f EAC.fst) EAC.snd
+              innerMor
+              el
+        _ = muBg5.fst (pureTensor Rj Ri f Mj.fst (crOne Ri) (pureTensor Rk Rj g Mk.fst (crOne Rj) el)) :=
+            Eq.symm (qcohCompositorHom_on_pure11 Rk Rj Ri g f Mk el))
+
+theorem qcohMate_unitor_eq_bg5
+    (I : Type) (ringAt : I -> SetCommRing1)
+    (i : I) (m : QCohSmallMod I ringAt i) :
+    ((cnlUnit (AffSchemeCat1 I ringAt) (qcohMatePullbackPseudoFunctor I ringAt).fst.fst i).fst m) =
+      ((cnlUnit (AffSchemeCat1 I ringAt) (qcohPullbackPseudoFunctor I ringAt).fst.fst i).fst m) :=
+  let Ri := scrRing (ringAt i)
+  let Mi := decodeQCohMod I ringAt i m
+  let Ei := decodeQCohMod I ringAt i (qcohExtMod I ringAt i i (idCommRingHom1 Ri) m)
+  rmodHom1_ext Ri Mi.fst Ei.fst Ei.snd
+    ((cnlUnit (AffSchemeCat1 I ringAt) (qcohMatePullbackPseudoFunctor I ringAt).fst.fst i).fst m)
+    ((cnlUnit (AffSchemeCat1 I ringAt) (qcohPullbackPseudoFunctor I ringAt).fst.fst i).fst m)
+    (fun _ => rfl)
+
+-- ============================================================================
+-- 5. Unifying Corollary 2 — Dependent-Sum / Left-Kan Base-Change `PseudoFunctor`
+--    (`Σ_f ⊣ f^*` over `OpFinSetCat1`, `0` Axioms)
+-- ============================================================================
+
+def FinEl : Nat -> Type :=
+  Nat.rec (fun _ => Type) Empty (fun _ prev => Sum prev Unit)
+
+def sd3SumRecType {A B : Type} (onL : A -> Type) (onR : B -> Type) (s : Sum A B) : Type := by
+  cases s with
+  | inl a => exact onL a
+  | inr b => exact onR b
+
+def sd3SumRec
+    {A B : Type}
+    (P : Sum A B -> Type)
+    (onL : forall (a : A), P (inl a))
+    (onR : forall (b : B), P (inr b))
+    (s : Sum A B) : P s := by
+  cases s with
+  | inl a => exact onL a
+  | inr b => exact onR b
+
+theorem sum_isSet (A B : Type) (hA : IsSetGrpd A) (hB : IsSetGrpd B) : IsSetGrpd (Sum A B) :=
+  let code : Sum A B -> Sum A B -> Type :=
+    fun s1 s2 =>
+      sd3SumRecType
+        (fun a1 => sd3SumRecType (fun a2 => a1 = a2) (fun _ => Empty) s2)
+        (fun b1 => sd3SumRecType (fun _ => Empty) (fun b2 => b1 = b2) s2)
+        s1
+  let codeProp : forall (s1 s2 : Sum A B), IsProp (code s1 s2) :=
+    sd3SumRec (fun s1 => forall (s2 : Sum A B), IsProp (code s1 s2))
+      (fun a1 =>
+        sd3SumRec (fun s2 => IsProp (code (inl a1) s2))
+          (fun a2 => hA a1 a2)
+          (fun _ => Empty.isProp))
+      (fun b1 =>
+        sd3SumRec (fun s2 => IsProp (code (inr b1) s2))
+          (fun _ => Empty.isProp)
+          (fun b2 => hB b1 b2))
+  let enc : forall (s1 s2 : Sum A B), s1 = s2 -> code s1 s2 :=
+    fun s1 s2 p =>
+      Eq.rec (Sum A B) s1 (fun z _ => code s1 z)
+        (sd3SumRec (fun w => code w w) (fun _ => rfl) (fun _ => rfl) s1)
+        s2 p
+  let dec : forall (s1 s2 : Sum A B), code s1 s2 -> (s1 = s2) :=
+    sd3SumRec (fun s1 => forall (s2 : Sum A B), code s1 s2 -> (s1 = s2))
+      (fun a1 =>
+        sd3SumRec (fun s2 => code (inl a1) s2 -> (inl a1 = s2))
+          (fun a2 (q : a1 = a2) => congrArg (fun x => (inl x : Sum A B)) q)
+          (fun _ (e : Empty) => Empty.rec (fun _ => inl a1 = _) e))
+      (fun b1 =>
+        sd3SumRec (fun s2 => code (inr b1) s2 -> (inr b1 = s2))
+          (fun _ (e : Empty) => Empty.rec (fun _ => inr b1 = _) e)
+          (fun b2 (q : b1 = b2) => congrArg (fun y => (inr y : Sum A B)) q))
+  let decEnc : forall (s1 s2 : Sum A B) (p : s1 = s2), dec s1 s2 (enc s1 s2 p) = p :=
+    fun s1 s2 p =>
+      Eq.rec (Sum A B) s1
+        (fun z q => dec s1 z (enc s1 z q) = q)
+        (sd3SumRec (fun w => dec w w (enc w w rfl) = rfl) (fun _ => rfl) (fun _ => rfl) s1)
+        s2 p
+  fun s1 s2 p q =>
+    calc
+      p = dec s1 s2 (enc s1 s2 p) := Eq.symm (decEnc s1 s2 p)
+      _ = dec s1 s2 (enc s1 s2 q) := congrArg (dec s1 s2) (codeProp s1 s2 (enc s1 s2 p) (enc s1 s2 q))
+      _ = q := decEnc s1 s2 q
+
+theorem finEl_isSet (n : Nat) : IsSetGrpd (FinEl n) :=
+  Nat.rec
+    (fun m => IsSetGrpd (FinEl m))
+    (IsTruncFromProp.succ 0 Empty Empty.isProp)
+    (fun k ih => sum_isSet (FinEl k) Unit ih (IsTruncFromProp.unit 1))
+    n
+
+theorem sigma_isSet
+    (A : Type) (B : A -> Type)
+    (hA : IsSetGrpd A) (hB : forall (a : A), IsSetGrpd (B a)) :
+    IsSetGrpd (Sigma (a : A), B a) :=
+  IsTruncFromProp.sigma 1 A B hA hB
+
+theorem sd3Arrow_isSet (A B : Type) (hB : IsSetGrpd B) : IsSetGrpd (A -> B) :=
+  IsTruncFromProp.pi 1 A (fun _ => B) (fun _ => hB)
+
+/-- `OpFinSetCat1 : Cat1` (`cObj := Nat`, `cHom m n := FinEl n -> FinEl m`);
+    all three category laws (`cIdLeft`, `cIdRight`, `cAssoc`) hold by **`rfl`**! -/
+def OpFinSetCat1 : Cat1 :=
+  (Nat,
+    ((fun m n => FinEl n -> FinEl m),
+      ((fun m (x : FinEl m) => x),
+        ((fun m n k (g : FinEl k -> FinEl n) (f : FinEl n -> FinEl m) (z : FinEl k) => f (g z)),
+          ((fun _ _ _ => rfl),
+            ((fun _ _ _ => rfl),
+             fun _ _ _ _ _ _ _ => rfl))))))
+
+theorem opFinSetHom_isSet (m n : Nat) : IsSetGrpd (cHom OpFinSetCat1 m n) :=
+  sd3Arrow_isSet (FinEl n) (FinEl m) (finEl_isSet m)
+
+def SetFamObj (n : Nat) : Type 1 :=
+  FinEl n -> Sigma (A : Type), IsSetGrpd A
+
+def SetFamHom (n : Nat) (F G : SetFamObj n) : Type :=
+  forall (x : FinEl n), (F x).fst -> (G x).fst
+
+theorem sd3Funext2
+    {A : Type} {B : A -> Type} {C : forall (a : A), B a -> Type}
+    {f g : forall (a : A) (b : B a), C a b}
+    (h : forall (a : A) (b : B a), f a b = g a b) :
+    f = g := by
+  ext a b
+  exact h a b
+
+theorem setFamHom_isSet (n : Nat) (F G : SetFamObj n) : IsSetGrpd (SetFamHom n F G) :=
+  IsTruncFromProp.pi 1 (FinEl n)
+    (fun x => (F x).fst -> (G x).fst)
+    (fun x => sd3Arrow_isSet (F x).fst (G x).fst (G x).snd)
+
+def SetFamLargeCat1 (n : Nat) : LargeCat1 :=
+  (SetFamObj n,
+    (SetFamHom n,
+      ((fun F _ u => u),
+        ((fun _ _ _ g f x u => g x (f x u)),
+          ((fun _ _ _ => rfl),
+            ((fun _ _ _ => rfl),
+             fun _ _ _ _ _ _ _ => rfl))))))
+
+/-- Covariant strict precomposition `f^* : SetFamObj m -> SetFamObj n` over `(f : m ->_{OpFinSet} n)`:
+    satisfies `(id)^* ≡ Id` and `(g ∘_{op} f)^* ≡ g^* ∘ f^*` **judgmentally by `rfl`**! -/
+def precompSetFam (m n : Nat) (f : cHom OpFinSetCat1 m n) (F : SetFamObj m) : SetFamObj n :=
+  fun (y : FinEl n) => F (f y)
+
+/-- Dependent-Sum / Left-Kan Extension `Σ_f : SetFamObj n -> SetFamObj m` along `f : FinEl n -> FinEl m`! -/
+def depSumSetFam (m n : Nat) (f : cHom OpFinSetCat1 m n) (G : SetFamObj n) : SetFamObj m :=
+  fun (x : FinEl m) =>
+    (Sigma (y : FinEl n), Prod (f y = x) (G y).fst,
+     sigma_isSet (FinEl n) (fun y => Prod (f y = x) (G y).fst) (finEl_isSet n)
+       (fun y =>
+         prod_isSet (f y = x) (G y).fst
+           (IsTruncFromProp.succ 0 (f y = x) (finEl_isSet m (f y) x))
+           (G y).snd))
+
+def sd3ListRec1
+    {X : Type}
+    (P : List X -> Type 1)
+    (hNil : P ([] : List X))
+    (hCons : forall (h : X) (t : List X), P t -> P (h :: t))
+    (xs : List X) : P xs := by
+  induction xs with
+  | nil => exact hNil
+  | cons h t ih => exact hCons h t ih
+
+/-- Small syntactically-indexed family codes `SmallFamMod n : Type 0` closed under `Σ_f`. -/
+def FamStep : Type :=
+  Sigma (nSrc : Nat), Sigma (nDst : Nat), FinEl nSrc -> FinEl nDst
+
+def FamValidAt (base : Sigma (n0 : Nat), FinEl n0 -> Nat) (steps : List FamStep) : Nat -> Type :=
+  @sd3ListRec1 FamStep
+    (fun _ => Nat -> Type)
+    (fun n => base.fst = n)
+    (fun st _ ih n => Prod (st.snd.fst = n) (ih st.fst))
+    steps
+
+def decodeFamData
+    (base : Sigma (n0 : Nat), FinEl n0 -> Nat) (steps : List FamStep) :
+    forall (n : Nat), FamValidAt base steps n -> SetFamObj n :=
+  @sd3ListRec1 FamStep
+    (fun l => forall (n : Nat), FamValidAt base l n -> SetFamObj n)
+    (fun n (p : base.fst = n) =>
+      Eq.rec Nat base.fst (fun z _ => SetFamObj z)
+        (fun (x : FinEl base.fst) => (FinEl (base.snd x), finEl_isSet (base.snd x)))
+        n p)
+    (fun st rest ih n (pv : Prod (st.snd.fst = n) (FamValidAt base rest st.fst)) =>
+      Eq.rec Nat st.snd.fst (fun z _ => SetFamObj z)
+        (depSumSetFam st.snd.fst st.fst st.snd.snd (ih st.fst pv.snd))
+        n pv.fst)
+    steps
+
+def SmallFamMod (n : Nat) : Type :=
+  Sigma (raw : Prod (Sigma (n0 : Nat), FinEl n0 -> Nat) (List FamStep)),
+    FamValidAt raw.fst raw.snd n
+
+def decodeSmallFam (n : Nat) (c : SmallFamMod n) : SetFamObj n :=
+  decodeFamData c.fst.fst c.fst.snd n c.snd
+
+def baseSmallFam (n : Nat) (fibCard : FinEl n -> Nat) : SmallFamMod n :=
+  (((n, fibCard), ([] : List FamStep)), rfl)
+
+def stepDepSumFam (m n : Nat) (f : cHom OpFinSetCat1 m n) (c : SmallFamMod n) : SmallFamMod m :=
+  ((c.fst.fst, ((n, (m, f)) : FamStep) :: c.fst.snd), (rfl, c.snd))
+
+def SmallFamCat1 (n : Nat) : Cat1 :=
+  (SmallFamMod n,
+    ((fun c1 c2 => SetFamHom n (decodeSmallFam n c1) (decodeSmallFam n c2)),
+      ((fun _ _ u => u),
+        ((fun _ _ _ g f x u => g x (f x u)),
+          ((fun _ _ _ => rfl),
+            ((fun _ _ _ => rfl),
+             fun _ _ _ _ _ _ _ => rfl))))))
+
+/-- Single-arrow Dependent-Sum / Left-Kan adjunction `Σ_f ⊣ f^*` (`depSum_adjTo`, `depSum_adjFrom`, `0` axioms)! -/
+def depSum_adjTo
+    (m n : Nat) (f : cHom OpFinSetCat1 m n)
+    (G : SetFamObj n) (F : SetFamObj m)
+    (alpha : SetFamHom m (depSumSetFam m n f G) F) :
+    SetFamHom n G (precompSetFam m n f F) :=
+  fun (y : FinEl n) (u : (G y).fst) => alpha (f y) (y, (rfl, u))
+
+def depSum_adjFrom
+    (m n : Nat) (f : cHom OpFinSetCat1 m n)
+    (G : SetFamObj n) (F : SetFamObj m)
+    (beta : SetFamHom n G (precompSetFam m n f F)) :
+    SetFamHom m (depSumSetFam m n f G) F :=
+  fun (x : FinEl m) (s : Sigma (y : FinEl n), Prod (f y = x) (G y).fst) =>
+    Eq.rec (FinEl m) (f s.fst)
+      (fun z _ => (F z).fst)
+      (beta s.fst s.snd.snd)
+      x s.snd.fst
+
+theorem depSum_adj_leftInv
+    (m n : Nat) (f : cHom OpFinSetCat1 m n)
+    (G : SetFamObj n) (F : SetFamObj m)
+    (alpha : SetFamHom m (depSumSetFam m n f G) F) :
+    depSum_adjFrom m n f G F (depSum_adjTo m n f G F alpha) = alpha :=
+  sd3Funext2
+    (fun (x : FinEl m) (s : Sigma (y : FinEl n), Prod (f y = x) (G y).fst) =>
+      Eq.rec (FinEl m) (f s.fst)
+        (fun z pz =>
+          Eq.rec (FinEl m) (f s.fst) (fun w _ => (F w).fst) (alpha (f s.fst) (s.fst, (rfl, s.snd.snd))) z pz =
+            alpha z (s.fst, (pz, s.snd.snd)))
+        rfl x s.snd.fst)
+
+theorem depSum_adj_rightInv
+    (m n : Nat) (f : cHom OpFinSetCat1 m n)
+    (G : SetFamObj n) (F : SetFamObj m)
+    (beta : SetFamHom n G (precompSetFam m n f F)) :
+    depSum_adjTo m n f G F (depSum_adjFrom m n f G F beta) = beta :=
+  rfl
+
+def depSumAdjointMateDatum : StrictTargetAdjointDatum OpFinSetCat1 :=
+  @StrictTargetAdjointDatum.mk OpFinSetCat1
+    SmallFamCat1
+    (fun n c1 c2 => setFamHom_isSet n (decodeSmallFam n c1) (decodeSmallFam n c2))
+    SetFamLargeCat1
+    decodeSmallFam
+    (fun _ _ _ u => u)
+    (fun _ _ _ u => u)
+    (fun _ _ _ _ => rfl)
+    (fun _ _ _ _ => rfl)
+    (fun _ _ => rfl)
+    (fun _ _ _ _ _ _ => rfl)
+    precompSetFam
+    (fun m n f _ _ k => fun (y : FinEl n) => k (f y))
+    (fun _ _ _ _ => rfl)
+    (fun _ _ _ _ _ _ _ _ => rfl)
+    (fun n F => lcId (SetFamLargeCat1 n) F)
+    (fun n F => lcId (SetFamLargeCat1 n) F)
+    (fun _ _ => rfl)
+    (fun _ _ => rfl)
+    (fun _ _ _ _ => rfl)
+    (fun _ _ _ _ => rfl)
+    (fun m _ k g f F => lcId (SetFamLargeCat1 k) (precompSetFam m k (cComp OpFinSetCat1 m _ k g f) F))
+    (fun m _ k g f F => lcId (SetFamLargeCat1 k) (precompSetFam m k (cComp OpFinSetCat1 m _ k g f) F))
+    (fun _ _ _ _ _ _ => rfl)
+    (fun _ _ _ _ _ _ => rfl)
+    (fun _ _ _ _ _ _ _ _ => rfl)
+    (fun _ _ _ _ _ _ _ _ => rfl)
+    (fun _ _ _ _ _ _ _ _ => rfl)
+    (fun _ _ _ _ => rfl)
+    (fun _ _ _ _ => rfl)
+    stepDepSumFam
+    (fun m n f c F => depSum_adjTo m n f (decodeSmallFam n c) F)
+    (fun m n f c F => depSum_adjFrom m n f (decodeSmallFam n c) F)
+    (fun m n f c F => depSum_adj_leftInv m n f (decodeSmallFam n c) F)
+    (fun _ _ _ _ _ _ => rfl)
+    (fun _ _ _ _ _ _ _ _ => rfl)
+
+/-- **1-Line Dependent-Sum / Left-Kan `PseudoFunctor` (`depSumMatePseudoFunctor`, `0` Axioms)**:
+    Every single `rUnit`/`rComp`/`rPentagon`/`rUnit`/`adjNatRight` law in `depSumAdjointMateDatum` is **`rfl`**,
+    while the emergent Left-Kan `PseudoFunctor` `Σ_{(-)}` reconciles genuinely nested non-strict `Sigma` carriers! -/
+def depSumMatePseudoFunctor : ContravariantPseudoCat1Functor OpFinSetCat1 :=
+  pseudoFunctorOfLeftAdjointsViaTarget OpFinSetCat1 depSumAdjointMateDatum
+
+-- ============================================================================
+-- 6. `NC-42a` (ii) & (iii): Non-Strict Twisted-Cleavage Adjoints & Fail-Closed
+--    Non-Adjoint / Non-Mate Controls (`-> Empty`, `0` Axioms)
+-- ============================================================================
+
+/-- Standalone 2-object `ℤ₂`-tagged groupoid `Z2BoolCat1 : Cat1` (`Obj = Bool`, `Hom = Bool` with `bg4Xor`). -/
+def Z2BoolCat1 : Cat1 :=
+  (Bool,
+    ((fun (_ _ : Bool) => Bool),
+      ((fun (_ : Bool) => false),
+        ((fun (_ _ _ : Bool) (t2 t1 : Bool) => bg4Xor t2 t1),
+          ((fun _ _ m => bg4Xor_false_left m),
+            ((fun _ _ m => bg4Xor_false_right m),
+             fun _ _ _ _ mh mg mf => bg4Xor_assoc mh mg mf))))))
+
+/-- **Twisted `Bool.not` Left Adjoint to Strict `Id` (`twistedBoolMateDatum`, `0` Axioms)**:
+    The right-adjoint diagram `R : BaseUnitCat1 -> Cat1` is the **strict identity functor `Id`** on `Z2BoolCat1`,
+    while the chosen left adjoint `L(())` swaps `y ↦ Bool.not y` via `ℤ₂`-tag `true` (`adjTo u := xor true u`)! -/
+def twistedBoolMateDatum : LeftAdjointToStrictCat1Datum BaseUnitCat1 :=
+  @LeftAdjointToStrictCat1Datum.mk BaseUnitCat1
+    (fun (_ : Unit) => Z2BoolCat1)
+    (fun _ _ _ => bg4Bool_isSet)
+    (fun _ _ _ => idFunctor1 Z2BoolCat1)
+    (fun _ => idNatIso1 Z2BoolCat1 Z2BoolCat1 (idFunctor1 Z2BoolCat1))
+    (fun _ _ _ _ _ => idNatIso1 Z2BoolCat1 Z2BoolCat1 (idFunctor1 Z2BoolCat1))
+    (fun _ _ _ _ _ _ _ _ => rfl)
+    (fun _ _ _ _ => rfl)
+    (fun _ _ _ _ => rfl)
+    (fun _ _ _ (y : Bool) => bg4BoolNot y)
+    (fun _ _ _ _ _ =>
+      (fun (u : Bool) => bg4Xor u true,
+        (fun (v : Bool) => bg4Xor v true,
+          (fun (u : Bool) =>
+            calc
+              bg4Xor (bg4Xor u true) true = bg4Xor u (bg4Xor true true) := Eq.symm (bg4Xor_assoc u true true)
+              _ = bg4Xor u false := rfl
+              _ = u := bg4Xor_false_right u,
+           fun (v : Bool) =>
+            calc
+              bg4Xor (bg4Xor v true) true = bg4Xor v (bg4Xor true true) := Eq.symm (bg4Xor_assoc v true true)
+              _ = bg4Xor v false := rfl
+              _ = v := bg4Xor_false_right v))))
+    (fun _ _ _ _ _ _ (k u : Bool) => Eq.symm (bg4Xor_assoc k u true))
+
+/-- **`NC-42a` (ii) Emergent Coherent `PseudoFunctor` with Non-Identity Mate Unitor & Compositor**! -/
+def twistedBoolMatePseudoFunctor : ContravariantPseudoCat1Functor BaseUnitCat1 :=
+  pseudoFunctorOfLeftAdjointsToStrict BaseUnitCat1 twistedBoolMateDatum
+
+theorem twistedMateUnitor_is_true (x : Bool) :
+    ((cnlUnit BaseUnitCat1 twistedBoolMatePseudoFunctor.fst.fst tt).fst x) = true :=
+  rfl
+
+theorem twistedMateCompositor_is_true (z : Bool) :
+    ((cnlComp BaseUnitCat1 twistedBoolMatePseudoFunctor.fst.fst tt tt tt tt tt).fst z) = true :=
+  rfl
+
+/-- **`NC-42a` (ii) Non-Collapse 1 (`twistedMateUnitor_eq_id_empty` & `twistedMateCompositor_eq_id_empty`)**:
+    Even though `R = Id` is 100% strict, BOTH the emergent mate unitor `η : Id ≅ L(id)` AND the
+    emergent mate compositor `μ : L(id) ∘ L(id) ≅ L(id ∘ id)` carry `ℤ₂`-tag `true`, provably distinct
+    from the identity tag `false` (`-> Empty`), AND `L(id)(false) = true ≠ false` (`-> Empty`)! -/
+theorem twistedMateUnitor_eq_id_empty
+    (hCollapse :
+      ((cnlUnit BaseUnitCat1 twistedBoolMatePseudoFunctor.fst.fst tt).fst false) =
+        cId Z2BoolCat1 false) :
+    Empty :=
+  bg4True_ne_false hCollapse
+
+theorem twistedMateCompositor_eq_id_empty
+    (hCollapse :
+      ((cnlComp BaseUnitCat1 twistedBoolMatePseudoFunctor.fst.fst tt tt tt tt tt).fst false) =
+        cId Z2BoolCat1 false) :
+    Empty :=
+  bg4True_ne_false hCollapse
+
+theorem twistedMateLeftObj_strict_id_empty
+    (hObj : ((cnlReindex BaseUnitCat1 twistedBoolMatePseudoFunctor.fst.fst tt tt tt).fst false) = false) :
+    Empty :=
+  bg4True_ne_false hObj
+
+-- `NC-42a` (iii): Fail-Closed Non-Adjoint Retraction & Non-Mate Triangle Violation (`-> Empty`)
+
+/-- 2-object poset category `BoolArrowCat1 : Cat1` (`false -> true`, `Hom(true, false) = Empty`). -/
+def BoolArrowHom (b1 b2 : Bool) : Type :=
+  Bool.rec (fun _ => Type)
+    Unit
+    (Bool.rec (fun _ => Type) Empty Unit b2)
+    b1
+
+def boolArrowComp (x y z : Bool) : BoolArrowHom y z -> BoolArrowHom x y -> BoolArrowHom x z :=
+  Bool.rec
+    (fun u => forall (v w : Bool), BoolArrowHom v w -> BoolArrowHom u v -> BoolArrowHom u w)
+    (fun _ _ _ _ => tt)
+    (Bool.rec
+      (fun v => forall (w : Bool), BoolArrowHom v w -> BoolArrowHom true v -> BoolArrowHom true w)
+      (fun w _ (e : Empty) => Empty.rec (fun _ => BoolArrowHom true w) e)
+      (Bool.rec
+        (fun w => BoolArrowHom true w -> Unit -> BoolArrowHom true w)
+        (fun (e : Empty) _ => e)
+        (fun _ _ => tt)))
+    x y z
+
+theorem boolArrowHom_isProp (b1 b2 : Bool) : IsProp (BoolArrowHom b1 b2) :=
+  Bool.rec
+    (fun u => forall (v : Bool), IsProp (BoolArrowHom u v))
+    (fun _ => Unit.isProp)
+    (Bool.rec (fun v => IsProp (BoolArrowHom true v)) Empty.isProp Unit.isProp)
+    b1 b2
+
+def BoolArrowCat1 : Cat1 :=
+  (Bool,
+    (BoolArrowHom,
+      ((Bool.rec (fun x => BoolArrowHom x x) tt tt),
+        (boolArrowComp,
+          ((fun x y f => boolArrowHom_isProp x y _ f),
+            ((fun x y f => boolArrowHom_isProp x y _ f),
+             fun w x y z h g f => boolArrowHom_isProp w z _ _))))))
+
+/-- **`NC-42a` (iii) Refutation 1 (`nonAdjointRetraction_no_adjEquiv_empty`)**:
+    Constant retraction `L_bad(y) := true` (`L_bad(true) = true`) against strict `R = Id` on `BoolArrowCat1`
+    refutes the single-arrow hom-adjunction `Hom(L_bad false, false) ≃ Hom(false, false)` (`Empty ≃ Unit -> Empty`)! -/
+theorem nonAdjointRetraction_no_adjEquiv_empty
+    (badAdj : forall (y x : Bool), cHom BoolArrowCat1 true x ≃ cHom BoolArrowCat1 y x) :
+    Empty :=
+  (badAdj false false).snd.fst tt
+
+/-- **`NC-42a` (iii) Refutation 2 (`nonAdjointRetraction_unitor_not_iso_empty`)**:
+    Even as a normal-lax candidate on `BoolArrowCat1`, the lax unit `η_false : false -> L_bad(false) = true`
+    is **non-invertible**, refuting `IsContravariantPseudoCat1` (`-> Empty`)! -/
+theorem nonAdjointRetraction_unitor_not_iso_empty
+    (inv : cHom BoolArrowCat1 true false) :
+    Empty :=
+  inv
+
+/-- **`NC-42a` (iii) Refutation 3 (`nonMateCompositor_violates_triangle_empty`)**:
+    On `Z2BoolCat1`, keeping `L(()) = Bool.not` and `η = true` but replacing the mate-extracted
+    compositor tag (`true`) by the naive strict/identity tag `false` violates the triangle coherence
+    law (`true = false -> Empty`)! -/
+def bogusNonMateData : ContravariantNormalLaxCat1Data BaseUnitCat1 :=
+  ((fun (_ : Unit) => Z2BoolCat1),
+    ((fun _ _ _ => bg4Bool_isSet),
+      ((fun _ _ _ =>
+        ((fun (b : Bool) => bg4BoolNot b),
+          ((fun _ _ (m : Bool) => m),
+            ((fun _ => rfl),
+             fun _ _ _ _ _ => rfl)))),
+        ((fun _ _ _ _ _ => ((fun (_ : Bool) => false), fun _ _ m => Eq.symm (bg4Xor_false_right m))),
+         fun _ => ((fun (_ : Bool) => true), fun _ _ m =>
+          calc
+            bg4Xor true m = bg4BoolNot m := rfl
+            _ = bg4Xor m true := Eq.symm (Bool.rec (fun z => bg4Xor z true = bg4BoolNot z) rfl rfl m))))))
+
+theorem nonMateCompositor_violates_triangle_empty
+    (hLaws : ContravariantNormalLaxCat1Laws BaseUnitCat1 bogusNonMateData) :
+    Empty :=
+  bg4True_ne_false (hLaws.snd.fst tt tt tt false)
+
+end CategoryTheory

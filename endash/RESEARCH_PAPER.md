@@ -3,20 +3,20 @@ title: "Functorial Type Theory Without the Profunctor Ladder: Direct Glued Norma
 authors: "The emdash and endash contributors"
 edition: "research paper"
 editionVersion: "1.1.0"
-publicationDate: "2026-12-06"
+publicationDate: "2026-12-18"
 status: "research article"
 ---
 
 > **Research-article status.** This paper presents the foundational type theory,
 > direct normalization-by-evaluation kernel, LCF-certified computer-algebra
-> bridge, and four-volume machine-checked formalization of **`endash`** (`v0.1.4`).
-> Every formal theorem cited as checked in this article is verified with **zero
-> postulated axioms** (`printAxioms === []`) across `8,281` declarations by the
-> standalone `endash` kernel (`19,346 LOC` TypeScript Trusted Computing Base).
-> Global metatheorems for the combined calculus (external normalization,
-> confluence, and categorical model completeness) and explicit classical/analytic
-> hypotheses in the arithmetic-geometry spine remain separate research boundaries
-> documented in Sections 6 and 7.
+> bridge, and four-volume machine-checked formalization of **`endash`** (`v0.1.6`,
+> Kernel Spec `v2.8.0`). Every formal theorem cited as checked in this article is
+> verified with **zero postulated axioms** (`printAxioms === []`) across `13,175`
+> declarations by the standalone `endash` kernel (`37,716 LOC` TypeScript Trusted
+> Computing Base). Global metatheorems for the combined calculus (external
+> normalization, confluence, and categorical model completeness) and explicit
+> classical/analytic hypotheses in the arithmetic-geometry spine remain separate
+> research boundaries documented in Sections 6 and 7.
 
 Companion monographs:
 [Volume 0 — *Functorial Type Theory: Univalent Foundations for Mathematics*](./books/pdf/endash-vol0-foundations.pdf) (`1.3.0-endash`) ·
@@ -46,41 +46,72 @@ identity ladder mediating dependent hom-categories and iterated dualities.
 We introduce **`endash`**, a standalone direct proof-assistant kernel,
 Lean-compatible `.en` surface elaborator, and LCF-certified computer-algebra
 platform that eliminates both the external logical-framework detour and the
-`Q`-valued profunctor ladder. Its `19,346`-line TypeScript Trusted Computing Base
+`Q`-valued profunctor ladder. Its `37,716`-line TypeScript Trusted Computing Base
 implements a bidirectional **Normalization-by-Evaluation (NbE)** checker governed
-by six structural invariants: (1) stratification between strict $\omega$-categories
-$\mathsf{StrictCat}(u)$ and Gray meta-categories $\mathsf{GrayCat}(u)$, preventing
-Godement interchange collapse on lax transformations; (2) canonical
-eventually-constant bitstream dualities $\mathcal{D} \cong \mathbb{Z}_2^\omega$
-represented without normalization passes as `{ diff: bigint, tail: boolean }` and
+by six structural invariants: (1) the **2D Diamond Profile Lattice**
+$\mathsf{StrictCat}(u) \le \{\mathsf{GrayCat}(u), \mathsf{PseudoCat}(u)\} \le \mathsf{LaxCat}(u)$
+uniting strict $\omega$-categories $\mathsf{StrictCat}(u)$, Gray meta-categories
+$\mathsf{GrayCat}(u)$ (preventing Godement interchange collapse on lax transformations
+while exposing whole curried Gray postcomposition `compGrayCart`, two-sided
+Crans–Gray biclosed transpose `flipGray` / `unflipGray` into `FunCatGrayOplax`,
+Crans–Gray biclosed enriched postcomposition/precomposition
+`compGray` / `compGrayOplax` / `compGrayRight` / `precompGray`, and the Gray
+diagonal `diagGrayLax`), native weak $(\infty, \omega)$-categories
+$\mathsf{PseudoCat}(u)$ (with conservative intensional `OmegaEquiv` coherators,
+native fundamental weak $\omega$-groupoids `WeakPath(X)`, and homwise-fully-faithful
+Mac Lane telescoping `TransferPseudoCat`), and 5-law Szlachányi skew categories
+$\mathsf{LaxCat}(u)$; (2) canonical
+eventually 2-periodic bitstream dualities $\mathcal{D}_{2\text{-per}} \cong \mathbb{Z}_2^* \times \mathbb{Z}_2^2$
+(`OddOpCat` = $\mathrm{op}_\omega$ and `EvenOpCat` = $\mathrm{co}_\omega$ on
+`StrictCat`/`GrayCat`/`PseudoCat`, and `TotalOp` = $O$ on directed non-pseudo `LaxCat`)
+represented without normalization passes as `{ diff: bigint, tail: boolean, evenTail: boolean }` and
 closed in $O(1)$ bitwise operations under hom-shifting and dependent-family base
 shifting; (3) bunched modal contexts separating Cartesian product bunches (`,`)
-from ordered Gray telescopes (`;`); (4) generic functorial neutral variables
+from ordered Gray telescopes (`;`, supporting Kernel `v2.8.0` arbitrary `k`-stage
+currying into `FunCatLax`, `FunCatOplax`, and `FunCatGrayOplax`); (4) generic functorial neutral variables
 $\mathbf{x} :^f A$ deciding $\omega$-functor conversion in $O(1)$ steps without
 collapsing terminal-object categories; (5) substitution-stable Kosta Došen
-morphism spines paired with `Q`-free coinductive transformations $\mathsf{Transf}^\pm$
-and 2-periodic polarized Grothendieck constructions $\Sigma^\pm(K, E)$ in which
+morphism spines paired with first-class whole & relative **Dependent Hom**
+$\mathrm{Homd}^{\pm}_{D, E, FF}$, `Q`-free coinductive transformations $\mathsf{Transf}^\pm$,
+2-periodic polarized Grothendieck constructions $\Sigma^\pm(K, E)$, and Street
+incoming/outgoing slices `DecIn`/`DecOut` in which
 open-family associativity and directed Yoneda $\beta$-laws hold judgmentally by
 `refl`; and (6) topological-height **Glued NbE** (`v-glued`) with speculative
 $O(1)$ same-head congruence, height-ordered fallback forcing, lazy memoized
 $\Sigma$-neutrals, and native `BigInt` numerals.
 
-Outside this small kernel, an untrusted `.en` elaborator and `19` exact `BigInt`
+Outside this small kernel, an untrusted `.en` elaborator and `20` exact `BigInt`
 computer-algebra engines synthesize unimodular Smith Normal Form, Gröbner,
 projective-resolution, Schreier–Sims, Todd–Coxeter, Frobenius-trace, finite
-Fourier–Gauss, and higher-PCA / machine-trace / Blum–Swan witnesses, reifying every certificate into explicit Core proof
-terms checked with zero axioms. Together, these components verify **`8,281`
-axiom-free declarations** across `98` modules and `11` showcases, supporting a
-four-volume machine-checked monograph series spanning univalent foundations,
-Grothendieck sheafification, Lurie-style synthetic *Higher Algebra* (including
-the Abelian Heart Theorem), constructive scheme theory ($\mathrm{Pic}(\mathbb{P}^1_R) \cong \mathbb{Z}$,
+Fourier–Gauss, higher-PCA / machine-trace / Blum–Swan, and external `CaTT` globular pasting benchmark witnesses, reifying every certificate into explicit Core proof
+terms checked with zero axioms. Together, these components verify **`13,175`
+axiom-free declarations** across `138` modules (`22` native + `116` `.en`) and `12`
+showcases, supporting a four-volume machine-checked monograph series spanning
+univalent foundations, the 2D Diamond Profile Lattice & first-class relative `Homd`, 5-law Szlachányi skew slice closure, bilateral Cayley–Yoneda self-representation, & four `0`-axiom sharpness countermodels, two-sided Crans–Gray biclosed calculus, `diagGrayLax` middle-four interchange, `DispSigma` Lax/Gray Grothendieck totalization, native `CommaCat` comma $\omega$-categories & spine-normalized `StructCat` concrete `StrictCat` comprehension, & 3D Gray cubes $\mathbf{I}^{\otimes 3}$,
+native `WeakPath(X)` (including all 9 facets of Stasheff's 5-input associahedron $K_5$), untruncated all-$\omega$ `SpanPseudoCat : PseudoCat 2`, `CoherentWeakFunCat` transformations closing Bénabou's prism over strict targets, & the Qualified Coherence Triad (with `CaTT` retained strictly as an external globular comparison benchmark interpreted structurally into `WeakPath(X)`),
+Ara–Guetta covariant/contravariant lax arrow and comma $\omega$-categories, full simplicial $\Delta$
+degeneracies, synthetic `PathOut` Street-oriental lax $\omega$-functors, Bénabou
+monads, directed `SkewCat` and `Bicat` $(a \circ -)$ Cayley–Yoneda
+self-representation, general `Bicat` morphisms, modifications, propositional
+internal adjoint equivalences, global `YonedaStrict2Cat` biequivalence, globally
+univalent & displayed bicategories (`UnivCat1Bicat` 2D univalence & Bicategorical SIP),
+cloven Grothendieck fibration straightening–unstraightening (`ClovenDispFibration1 ↔ PseudoFunctor`,
+transport-free `NativeDispCat` & pure Regime-1 `CommaCat` / `Cat.Adjunction` Street–Chevalley adjoint fibrations `IsNativeChevalleyFibration`, the Emergent Adjoint-Mate
+`PseudoFunctor` Doctrine `pseudoFunctorOfLeftAdjointsToStrict` / transport-free `nativePseudoFunctorOfLeftAdjoints`, & contravariant `QCoh` pullback `PseudoFunctor` over `QCohFibCat1 → AffSchemeCat1`, native `StrictCat 1` `AffSchemeCat` / `RModCat` via `qcohNativeAdjunction` & `qcohNativePullbackPseudo`, and first-class `QCohNativePseudoFun : PseudoFun (Op AffSchemeCat) (CatCart 1)`),
+native synthetic $(\infty, 1)$-categories on `StrictCat` (`grpdCat0_isUnivalentNativeInfty1Cat`,
+`pathCat_isUnivalentNativeInfty1Cat`, `nativeInfty1SIP`, `StructCat` Algebraic SIP `monoidCat_isUnivalentNativeInfty1Cat` & `freeForgetMonoidAdj`, & `nativeInfty1Nerve` equivalence with `IsCompleteAllNSegalSpace`),
+all-$n$
+Rezk Complete Segal $(\infty, 1)$-spaces and `Strict2Cat` / weak `Bicat` Duskin thin 2-complicial $(\infty, 2)$ nerves,
+Grothendieck sheafification, Lurie-style synthetic *Higher Algebra* (including the Abelian
+Heart Theorem), constructive scheme theory ($\mathrm{Pic}(\mathbb{P}^1_R) \cong \mathbb{Z}$,
 Grothendieck–Riemann–Roch), the sharp genus-1 Hasse curve bound ($t^2 \le 4q$),
 the short sign-only Deligne Frobenius Weil bound (`arXiv:2611.00789v1`) modulo
 isolated pre-1993 étale/Weak-Lefschetz hypotheses, choice-free spherical Behrend
 sets, a four-status epistemic audit of the constructive Dirichlet GRH spine, and
-synthetic & higher computability theory (oriented Mealy transducers, coherent search,
-higher PCAs, Hyland's Effective Topos $\mathcal{E}\mathrm{ff}$, Boolean `ua(xor)`,
-Internal Church's Thesis, and the Cantor–Russell Full-Witness No-Classifier Theorem).
+synthetic & higher computability theory (oriented Mealy transducers, $2\times$
+clock-divider normal lax functors, coherent search, higher PCAs, Hyland's
+Effective Topos $\mathcal{E}\mathrm{ff}$, Boolean `ua(xor)`, Internal Church's
+Thesis, and the Cantor–Russell Full-Witness No-Classifier Theorem).
 
 # 1. Introduction: Collapsing the Logical-Framework and Profunctor Detour
 
@@ -169,38 +200,58 @@ We answer this question affirmatively in **`endash`**. Specifically:
    and the Yoneda-reindexed `Sheafify` higher inductive type proving Grothendieck's
    Locality Theorem and $\Gamma(\mathbb{P}^1_R, \mathcal{O}) \simeq R \not\simeq \mathbb{F}_2[t]$
    with zero axioms.
-5. **LCF-Certified Proof–CAS Synthesis & Three-Volume Formalization (§5–§6).**
-   Eighteen untrusted `BigInt` computer-algebra modules synthesize witnesses
+5. **LCF-Certified Proof–CAS Synthesis & Four-Volume Formalization (§5–§6).**
+   Twenty untrusted `BigInt` computer-algebra modules synthesize witnesses
    outside the TCB and reify them into kernel-checked certificates (`by cas_snf`,
    `by cas_spectral_seq`, `by cas_group`, `by cas_hilbert`, `by cas_derham`,
-   `by cas_lefschetz`, `by cas_theta`, `by cas_smith`, `by cas_gauss`, etc.),
-   culminating in `7,721` `0`-axiom declarations across Volumes 0, I, and II—from
-   Lurie's Abelian Heart Theorem (`HA 1.2.1.11`) and Grothendieck–Riemann–Roch on
-   $\mathbb{P}^1$ to the sharp genus-1 Hasse bound ($t^2 \le 4q$), the
-   `2611.00789v1` sign-only Deligne Frobenius Weil bound modulo pre-1993
-   geometry, spherical Behrend sets, and a machine-enforced four-status epistemic
-   taxonomy of the constructive Dirichlet GRH spine.
+   `by cas_lefschetz`, `by cas_theta`, `by cas_smith`, `by cas_gauss`, `by cas_pca`,
+   `by cas_trace`, `by cas_realizer`, `by cas_pasting`, etc.), culminating in `13,175` `0`-axiom
+   declarations across Volumes 0–III—from non-strict higher categories
+   (`HomdSlicesAndSkewSharpness`, `NativeWeakPathAndSpanPseudoCat`,
+   `GrayDiagonalAndDiamondUnification`, `WeakTransformationsAndCaTTComparison`,
+   `CransGrayTensorCubes`, `GrayCommaAndSlices`, `BiclosedGrayAndComplicialBicat`,
+   `UnivalentAndDisplayedBicategories`, `SyntheticDisplayedAndChevalleyFibrations`,
+   `NativeCommaAndChevalleyAdjunctions`, `NativeConcreteCategoriesAndAlgebraicSIP`,
+   `AdjointMatePseudofunctors`, `NativeStrictAdjointMatesAndQCoh`,
+   `NativeInfinityOneCategoriesAndSIP`, external `CaTT` comparison modules `CaTTGlobularWeakOmega` &
+   `CaTTSemanticModelsAndPiOmega`, `ClovenFibrationsPseudoStraightening`,
+   `QCohPseudofunctorAndFiberedDescent`, `DeltaCat1`, `LaxFunctor2`,
+   bilateral `(a ∘ -)` / `(- ∘ c)` Cayley–Yoneda self-representation, untruncated `SpanPseudoCat`, global `YonedaStrict2Cat`
+   biequivalence, all-$n$ Rezk Complete Segal spaces, and `Thin2ComplicialSpace`
+   2-complicial nerves), Lurie's Abelian Heart Theorem (`HA 1.2.1.11`),
+   and Grothendieck–Riemann–Roch on $\mathbb{P}^1$ to the sharp genus-1 Hasse
+   bound ($t^2 \le 4q$), the `2611.00789v1` sign-only Deligne Frobenius Weil bound
+   modulo pre-1993 geometry, spherical Behrend sets, a four-status epistemic
+   taxonomy of the constructive Dirichlet GRH spine, and Hyland's Effective Topos
+   $\mathcal{E}\mathrm{ff}$ with Internal Church's Thesis.
 
 # 2. The Six-Safeguard Direct Functorial Calculus
 
 The trusted core of `endash` resides in eight TypeScript modules (`duality.ts`,
 `ast.ts`, `value.ts`, `context.ts`, `kernel_ops.ts`, `stdlib_types.ts`, `eval.ts`,
-`check.ts`) totaling `17,430 LOC` with zero external runtime dependencies, zero
-metavariables, and zero unification hints. Every term checked by `checkTerm` or
-`inferTerm` is fully explicit. We present its core judgments and the six
-invariants that keep normalization finite, confluent on its structural profiles,
-and non-collapsing.
+`check.ts`) totaling `37,716 LOC` (Kernel `v2.8.0`, `226` Core AST constructors, `184` semantic `Value` tags)
+with zero external runtime dependencies, zero metavariables, and zero unification
+hints. Every term checked by `checkTerm` or `inferTerm` is fully explicit. We
+present its core judgments and the six invariants that keep normalization finite,
+confluent on its structural profiles, and non-collapsing.
 
-## 2.1 Universe Stratification: $\mathsf{Grpd}(u)$, $\mathsf{StrictCat}(u)$, and $\mathsf{GrayCat}(u)$
+## 2.1 Universe Stratification: $\mathsf{Grpd}(u)$ and the 2D Diamond $\mathsf{StrictCat}(u) \le \{\mathsf{GrayCat}(u), \mathsf{PseudoCat}(u)\} \le \mathsf{LaxCat}(u)$
 
 For every cumulative predicative level $u \in \mathbb{N}$ ($u \le u + 1$), `endash`
-provides three universe sorts:
+organizes category profiles into a **2D diamond** alongside $\mathsf{Grpd}(u)$:
 
 $$
 \mathsf{Grpd}(u) : \mathsf{Grpd}(u + 1),
 \qquad
-\mathsf{StrictCat}(u) \le \mathsf{GrayCat}(u).
+\mathsf{StrictCat}(u) \le \{\mathsf{GrayCat}(u),\, \mathsf{PseudoCat}(u)\} \le \mathsf{LaxCat}(u),
 $$
+
+with `CatLax 0 : GrayCat 1` separating the Gray and pseudo profiles.
+The interchanger can have the non-invertible component `WalkingArrow.seg`.
+The classifier rejects `CatLax 0 : PseudoCat 1` independently of the component
+calculation. In contrast, `FunCatLax WalkingArrow WalkingArrow` is strict.
+In the other direction, `WeakPath Circle` and `SpanPseudoCat` have weak units
+and associators.
 
 - **$\mathsf{Grpd}(u)$** classifies intensional Martin-Löf types / $\infty$-groupoids:
   $\mathsf{Empty}$, $\mathsf{Unit}$ (with judgmental $\eta$), $\mathsf{Nat}$
@@ -246,6 +297,32 @@ applying $\mathsf{StrictCat}$-only operations (`compProdFun`, `homRepFun`, and
 Cartesian diagonal contraction) to $\mathsf{Cat}_{\mathrm{lax}}(u)$ (Soundness
 Control **`NC-1`**), while allowing vertical composition inside each hom-category
 $\mathsf{Functor}_{\mathrm{lax}}(A, B) : \mathsf{StrictCat}(u)$ to remain strict!
+
+Kernel `v2.3.0` completes this biclosed Crans–Gray tensor interface with three
+zero-`Value`-delta Core mechanisms (**`NC-32a`, `NC-35a`**):
+1. **Arbitrary `k`-stage `;` Gray currying (`lam-gray-fun`)**:
+   `fun^f (x₁ : A₁ ; … ; x_k : A_k) : D => …` into `FunCatLax` ($[A, B]_{\mathrm{lax}}$,
+   alias `GrayHom`, backward-compatible with `FunctorLax`) and `grayFunOplax` into
+   `FunCatOplax` evaluate left- and right-associated ordered multi-stage Gray
+   applications at all $\omega$-dimensions while failing closed with
+   `STAGE_EXCHANGE_FORBIDDEN` on any stage transposition and
+   `LAX_DIAGONAL_FORBIDDEN` on same-stage lax diagonals;
+2. **Whole curried Gray postcomposition (`comp-gray-cart-fun` / `compGrayCart`)**:
+   inhabits $\mathsf{Functor}\bigl([B, D]_{\mathrm{lax}},\, \mathsf{FunCatLax}([A, B]_{\mathrm{cart}}, [A, D]_{\mathrm{lax}})\bigr)$,
+   mapping $\beta : G_0 \Rightarrow_{\mathrm{lax}} G_1$ to $F \mapsto (\beta \triangleleft F)$,
+   whose emergent `.laxity(F_0, F_1)` at $\alpha : F_0 \Rightarrow_{\mathrm{cart}} F_1$
+   is judgmentally the Gray interchanger modification at all $\omega$-dimensions
+   (including neutral $\alpha$ 3-cells); and
+3. **Biclosed Crans–Gray enriched composition (`comp-gray-fun` / `compGray` / `compGrayOplax`)**:
+   for $B, D : \mathsf{StrictCat}$, inhabits
+   $\mathsf{Functor}\bigl([B, D]_m,\, \mathsf{FunCat}_m([A, B]_m, [A, D]_m)\bigr)$
+   for $m \in \{\mathrm{lax}, \mathrm{oplax}\}$, whose emergent `.laxity` recovers
+   the lax-over-lax and oplax-over-oplax Crans–Gray horizontal interchanger
+   judgmentally by `refl`, powering 1-line functoriality of Ara–Guetta lax arrow
+   and comma $\omega$-categories! Crucially, surface hygiene separates `FunCatLax A B`
+   (strict $\omega$-functor objects with lax transformations) from genuinely
+   non-strict functors `HigherCategory.LaxFunctor2`, `HigherCategory.LaxFunctorBicat`,
+   and `HigherCategory.PseudoFunctorBicat`.
 
 ## 2.2 Canonical Bitstream Dualities $\mathcal{D} \cong \mathbb{Z}_2^\omega$ (`duality.ts`)
 
@@ -417,6 +494,47 @@ $$
 \Bigr).
 $$
 
+### Naturality and substitution in version 2.8
+
+A substitution can turn an open naturality square into a loop. Replacing that
+loop by reflexivity because its endpoints now coincide would erase observable
+data. In version 2.8, evaluation reads the supplied path first. Identity and
+composition laws constrain it, and conversion compares it. A local set proof
+can discharge these laws. Propositionality of the displayed predicate alone
+does not imply that the underlying Hom is a set.
+
+The directed prefix and the simplex dimension are separate indices.
+For a family E over K and a family D over its total, a movement is
+((p,a),b). The last component belongs over the complete pair (p,a).
+Only the full prefix identity specializes this to ordinary fibre Hom in
+general. The checked module `HigherCategory.DirectedContexts` uses internal
+induction on the number of extensions. A whole substitution acts on the
+prefix and retains the reindexed dependent component at every Hom.
+
+A strict functor acts on vertex flags by iterating the outgoing slice
+construction. In `HigherCategory.ContextualSimplexAction`, identity and
+composition hold for any number of vertices. The image of a tetrahedron
+contains the mapped volume. For a displayed map, observing a transported
+edge in a flag with arbitrary tail recovers its laxity arrow. The analogous
+weak unary comparison has two associators. Its actual dependent projection
+computes by path induction for incoming lifts of weak path maps. General
+open weak maps retain comparison data. The indexed equivalence and full
+weak simplicial action remain separate questions.
+
+One conversion check is crucial here. Transport around a loop can depend
+on the entire type family. J must compare motives at a fresh endpoint and
+a fresh path to it. Testing only the reflexive fibre previously identified
+transport in a constant family with transport in a varying one, which
+would contract the circle. The checker now rejects that identification.
+
+The classifier distinction also affects weak transformations.
+`WeakFunCat` accepts pseudo targets at independent universe levels. It
+provides operations on transformation data. The general proof of the
+composition prism in `vcompWeakLaxTransf_compPrism` uses a strict target,
+which includes `GrpdCat 0`. The weak path example proves coherence for the
+specific point shifts. Conversion of transfers, lax functors, equivalences
+and skew categories compares their observable inverse and law fields.
+
 ## 2.6 The 2-Periodic Polarized Grothendieck Construction $\Sigma^\pm(K, E)$
 
 The decisive simplification over `emdash` v3.2's profunctor ladder is `endash`'s
@@ -479,7 +597,7 @@ calculi (`< 1,000` declarations), where unfolding every transparent global `def`
 during evaluation costs milliseconds. When scaling `endash` to constructive real
 analysis (`ExactRat1`, Bishop regular `CauchyReal1`, forward-Taylor complex
 Dirichlet $\eta(s)$) and deep algebraic hierarchies (`CommRing1`, 20-field
-homological/lattice bundles, and `7,721` `0`-axiom declarations), three severe
+homological/lattice bundles, and `13,175` `0`-axiom declarations), three severe
 algorithmic bottlenecks emerge in eager NbE:
 
 1. **Deep Definition Unfolding.** Checking $f(x) \equiv f(x)$ when $f$ stands
@@ -551,7 +669,7 @@ interactive `cbn`, `dsimp`, `unfold`, and `#probe` diagnostics. Simultaneously,
 
 1. **Transitive Zero-Axiom Tracking (`axiomsUsed`).** Every `declareDef`,
    `declareTheorem`, and `declareAxiom` call computes the exact transitive union
-   of postulated axioms in $O(1)$ set operations (`#print axioms`). All `7,721`
+   of postulated axioms in $O(1)$ set operations (`#print axioms`). All `13,175`
    library declarations satisfy `axiomsUsed === []`.
 2. **OCaml-Style Proof/Data Separation (`THEOREM_DATA_PROJECTION`).** Computational
    `def` bodies are statically audited to forbid projecting runtime witnesses out
@@ -720,14 +838,14 @@ confirming that forged determinants ($\det U = 2$), incomplete non-Gröbner base
 singular cubics, understated $|A_5|$ orders, or Weil-bound violations ($a_p^2 > 4p$)
 are deterministically rejected by `checkTerm`.
 
-# 6. Synthesis of the Three-Volume Monograph Library and Arithmetic Spine
+# 6. Synthesis of the Four-Volume Monograph Library and Arithmetic Spine
 
-Across `118` monograph sections, `376` evidence-registered claims, and `128`
-kernel-checked literate `.en` blocks, the `endash` library (`7,721` `0`-axiom
-declarations) spans three interconnected volumes cross-referenced against ten
-canonical mathematical sources (Lurie *Higher Algebra*, *Kerodon*, *The Stacks
+Across four monograph volumes, `418` checked evidence claims, and `155`
+kernel-checked literate `.en` blocks, the `endash` library (`13,175` `0`-axiom
+declarations) spans four interconnected volumes cross-referenced against canonical
+mathematical sources (Lurie *Higher Algebra*, *Kerodon*, *The Stacks
 Project*, EGA, SGA, Cisinski, Lean *Mathlib*, Grayson *Symmetry*, *AxiomMath/Weil*,
-and the Lean RH/GRH repositories):
+the Lean RH/GRH repositories, and Sheridan / Hyland *Higher Computability & Effective Topos*):
 
 1. **Volume 0 — Foundations (`1.3.0-endash`, Chapters 1–33, `194/203` checked claims, `9` explicit research boundaries).**
    Establishes the direct calculus, Lean `Init.Data.List` subsumption via
@@ -738,8 +856,27 @@ and the Lean RH/GRH repositories):
    `CommRing1` univalence $(R \cong S) \simeq (R = S)$, Karoubi idempotent and
    Rezk completions, Twisted Arrow categories, Kan extensions, **Grothendieck
    fibrations $\int_{\mathcal{C}} P$ with straightening–unstraightening**,
-   directed join $A \star B$, Yoneda-reindexed `Sheafify`, and `AbelianCat`
-   6-term Snake / Long Exact Sequence homology.
+   directed join $A \star B$, Crans–Gray tensor adjunction & synthetic 3D Gray
+   cube $\mathbf{I}^{\otimes 3}$ ([CransGrayTensorCubes.en](./stdlib/en/HigherCategory/CransGrayTensorCubes.en)),
+   Ara–Guetta lax arrow/comma & `Nat`-iterated Gray cube $\omega$-categories
+   ([GrayCommaAndSlices.en](./stdlib/en/HigherCategory/GrayCommaAndSlices.en)),
+   full simplicial `DeltaCat1` degeneracies &
+   `PathOut` Street-oriental lax $\omega$-functors ([SimplicialLaxNerve.en](./stdlib/en/HigherCategory/SimplicialLaxNerve.en)),
+   internalized slice-action lax functors & Bénabou's `LaxFunctor2 Terminal2Cat C ≃ MonadIn2Cat C`
+   ([LaxFunctor.en](./stdlib/en/HigherCategory/LaxFunctor.en), [MonadLaxBridge.en](./stdlib/en/HigherCategory/MonadLaxBridge.en)),
+   directed `SkewCat` & Bénabou `Bicat` $(a \circ -)$ Cayley–Yoneda self-representation,
+   general `Bicat` morphisms, modifications, propositional `IsAdjEquivBicat`, &
+   global `YonedaStrict2Cat B` biequivalence ([SkewCategory.en](./stdlib/en/HigherCategory/SkewCategory.en),
+   [Bicategory.en](./stdlib/en/HigherCategory/Bicategory.en), [SpanBicategory.en](./stdlib/en/HigherCategory/SpanBicategory.en),
+   [BicategoryCoherenceCore.en](./stdlib/en/HigherCategory/BicategoryCoherenceCore.en)),
+   all-$n$ Rezk Complete Segal $(\infty, 1)$-spaces & thin 2-complicial $(\infty, 2)$
+   nerves ([SegalSpaces.en](./stdlib/en/HigherCategory/SegalSpaces.en),
+   [AllNSegalAndComplicial.en](./stdlib/en/HigherCategory/AllNSegalAndComplicial.en)),
+   first-class whole & relative `Homd`, 5-law Szlachányi skew slice closure, bilateral Cayley–Yoneda, & four `0`-axiom sharpness countermodels ([HomdSlicesAndSkewSharpness.en](./stdlib/en/HigherCategory/HomdSlicesAndSkewSharpness.en)),
+   native `WeakPath(X)` with 9-facet Stasheff $K_5$ & untruncated `SpanPseudoCat : PseudoCat 2` ([NativeWeakPathAndSpanPseudoCat.en](./stdlib/en/HigherCategory/NativeWeakPathAndSpanPseudoCat.en)),
+   `diagGrayLax` middle-four interchange & full 2D Diamond separation ([GrayDiagonalAndDiamondUnification.en](./stdlib/en/HigherCategory/GrayDiagonalAndDiamondUnification.en)),
+   and `WeakFunCat` transformations, the Qualified Coherence Triad, & structural interpretation of external `CaTT` coherence terms into `WeakPath(X)` ([WeakTransformationsAndCaTTComparison.en](./stdlib/en/HigherCategory/WeakTransformationsAndCaTTComparison.en)),
+   Yoneda-reindexed `Sheafify`, and `AbelianCat` 6-term Snake / Long Exact Sequence homology.
 2. **Volume I — Synthetic & Computational Higher Algebra (`1.1.0-endash`, Chapters 1–28, `92/92` checked claims, `49/49` HA items proved).**
    Formalizes pointed spaces, wedge/smash products ($\Sigma_* X_* \simeq_* S^1_* \wedge X_*$),
    $\Omega$-spectra $\mathsf{Sp}$ and generalized cohomology, synthetic stable
@@ -793,6 +930,44 @@ and the Lean RH/GRH repositories):
      `Pre1993EtaleAndWeakLefschetzAssumptions` (Grothendieck–Lefschetz trace,
      Künneth, Poincaré duality, and Weak Lefschetz).
 
+### What the higher algebra comparisons establish
+
+A map of families over a connected delooping assigns a map in each fibre.
+Over the circle, the identity and the constant map agree at the basepoint.
+A path between them would contract the generating loop
+(`familyMaps_varying_ne_constant`). The family classified by `uaBoolFlip`
+gives a second test. Its base fibre is inhabited, yet a section would be a
+fixed point of Boolean negation (`circleBoolTwist_no_global_section`).
+
+The one-object presentation uses a functor on a product as its tensor.
+A monoidal map includes a natural tensorator. An icon includes a natural
+transformation. On the Boolean group under XOR, preservation of composition
+rules out AND as the tensor on arrows. Naturality at the nonzero arrow
+rules out an icon from the identity to the zero map.
+
+The split spine presentation carries functors and natural transformations
+at every arity. The equivalences `mapEquiv` and `iconEquiv` retain the
+comparison paths. Composition agrees on arrows with their endpoints and
+on components of transformations by induction on the arity. For
+$C_2 \to BC_2$, the cocycles $0$ and $xy$ distinguish two monoidal
+structures on one functor, even though their spine functions agree
+degreewise. The associator $xyz$ satisfies the pentagon and admits no
+trivialization over the identity. The comparison covers the specified
+monoidal laws and split spines. A full coherent simplicial diagram would
+require more operators and laws.
+
+Concatenation on `List X` satisfies the pentagon and triangle before
+truncation. Volume I, Chapter 8 proves that word extensions with their
+empty-word and cons paths form a space equivalent to the generator maps,
+even for a space-valued target. With a right unit, the equivalence evaluates
+on singleton words. The homomorphism equivalence for the usual
+binary laws takes a set monoid as target. Truncation recovers the set
+construction. For pointed finite sets the verified factorization is inert
+followed by active, unique up to the commuting pointed isomorphism.
+The Segal equivalence is proved for powers of a space. The prespectrum
+pairing adds a chosen left suspension assembly and a pointwise homotopy.
+A fully coherent two-sided smash product remains open.
+
 ## 6.1 Epistemic Hygiene: The Four-Status Arithmetic Concordance
 
 To ensure strict scientific transparency when formalizing contemporary arithmetic
@@ -837,20 +1012,54 @@ remaining analytic/cohomological input machine-inspectable in the type signature
 | **Cubical Agda / Arend** | Native cubical intervals & univalence | Analytic encodings over cubical types | Yes (computational univalence) | Limited |
 | **`rzk` (Riehl–Shulman)** | Simplicial topos layer | Directed simplices via tope logic | Axiomatic Segal/Rezk assumptions | No |
 | **`emdash` v3.2 (Lambdapi)** | Circle, `Groupoidify` target UMP | Native via 1,156 LF rules + `Q`-ladder | External OCaml rewrite oracle | TypeScript v3.2 bridge |
-| **`endash` (`v0.1.4`)** | Native `Grpd(u)`, `ua`/`coe`, `Trunc`, `WType`, HITs | Native `StrictCat`/`GrayCat`, `Q`-free $\Sigma^\pm$, ω-transfors, Glued NbE | **`8,281` decls with `0` axioms** (`19,346 LOC` TCB) | **`17` LCF `BigInt` CAS tactics** |
+| **`endash` (`v0.1.6` / Spec `v2.8.0`)** | Native `Grpd(u)`, `ua`/`coe`, `Trunc`, `WType`, HITs | Native 2D Diamond `StrictCat ≤ {GrayCat, PseudoCat} ≤ LaxCat` (`𝒟_{2-per}` vs. `TotalOp`, whole/relative `Homd`, `DecIn`/`DecOut`, `WeakPath(X)`, `TransferPseudoCat`, `diagGrayLax`, `flipGray`/`compGray`/`precompGray`, `DispSigma`, `CommaCat`, `StructCat`), `Q`-free $\Sigma^\pm$, ω-transfors, untruncated `SpanPseudoCat`, `WeakFunCat`, univalent `Bicat` & native $(\infty, 1)$ SIP, cloven/Chevalley/mate fibrations, all-$n$ Segal & 2-complicial (with external `CaTT` benchmark interpreter) | **`13,175` decls with `0` axioms** (`37,716 LOC` TCB) | **`18+` LCF `BigInt` CAS tactics** |
 
 ## 7.2 Explicit Metatheoretic and Mathematical Boundaries
 
-1. **External Metatheory.** While `endash`'s `19,346 LOC` kernel is tested by
-   `338` positive and negative soundness checks (`NC-1` through `NC-31`), a
+1. **External Metatheory.** While `endash`'s `37,716 LOC` (`v2.8.0`) kernel is
+   tested across `168` suites (`NC-1` through `NC-52b`), a
    mechanized proof of strong normalization, confluence, and categorical model
-   soundness for the full combined `Grpd` + `StrictCat` + `GrayCat` + HIT
+   soundness for the full combined `Grpd` + 2D Diamond (`StrictCat` / `GrayCat` /
+   `PseudoCat` / `LaxCat`) + HIT
    calculus in an external metatheory (such as Rocq, Agda, or Lean) remains open
    future work.
-2. **Higher Weak $\omega$-Categories.** `StrictCat(u)` and `GrayCat(u)` capture
-   strict $\omega$-categories and unilateral sesqui-/Gray interchange; full
-   weak Crans–Gray tensor monoidality and weak unitors (Simpson's conjecture)
-   are deliberately outside `StrictCat`/`GrayCat`.
+2. **Native 2D Diamond Weak $(\infty, \omega)$ Foundations, the Qualified Coherence Triad, and Open Research Horizons.**
+   Within the frozen `v2.8.0` kernel, `HigherCategory.*`, `CategoryTheory.*`, and
+   `AlgebraicGeometry.*` formalize `endash`'s native 2D Diamond
+   $\mathsf{StrictCat} \le \{\mathsf{GrayCat}, \mathsf{PseudoCat}\} \le \mathsf{LaxCat}$
+   and first-class whole/relative Dependent Hom $\mathrm{Homd}^{\pm}_{D, E, FF}$ (`NC-47a..49a`):
+   two-sided biclosed Crans–Gray `flipGray` / `unflipGray` / `compGray` /
+   `compGrayOplax` / `compGrayRight` / `precompGray` / `compGrayCart`
+   interchangers, `k`-stage `;` Gray currying, `diagGrayLax` middle-four interchange, & synthetic 3D Gray cubes
+   $\mathbf{I}^{\otimes 3}$ (`NC-32a`, `NC-35a..35b`, `NC-38a..38b`, `NC-48b`), Ara–Guetta
+   covariant/contravariant lax arrow/comma & `Nat`-iterated Gray cube $\omega$-categories
+   (`NC-36a`, `NC-38b`), full simplicial
+   `DeltaCat1` degeneracies & `PathOut` Street-oriental lax nerves (`NC-32b`),
+   5-law Szlachányi ($\rho_I \cdot \lambda_I = \mathrm{id}_I$) Street slice closure (`DecIn`/`DecOut`),
+   bilateral Cayley–Yoneda self-representation, & four `0`-axiom sharpness countermodels
+   (pointed-set independence of Law 5, $7 \le 5$ skew local-Hom/postcomposition obstruction,
+   $1 \le 0 + 0$ 2-lax local-action obstruction, and unilateral Cayley non-invertibility, `NC-47b`, `NC-49a`),
+   native weak $\omega$-groupoids `WeakPath(X) : PseudoCat u` (verifying all 9 facets of Stasheff's
+   5-input associahedron $K_5$ on `Circle.loop` and `FigureEight`), untruncated all-$\omega$
+   `SpanPseudoCat : PseudoCat 2` via `SliceCat (GrpdCat 0) (A × B)` into `CatCart 1` (`NC-48a`),
+   `WeakFunCat` for pseudo targets and `CoherentWeakFunCat` prism closure for strict targets (`NC-51a`),
+   native non-normal Bénabou monads, `ClockDiv2Native : NormalLaxFun DiscreteNatAddCat OrderedNatAddCat`,
+   `bicatToNativePseudoCat`, & `QCohNativePseudoFun : PseudoFun (Op AffSchemeCat) (CatCart 1)` (`NC-48b`),
+   globally univalent & displayed bicategories (`UnivCat1Bicat`, `totalBicat_isUnivalent`),
+   cloven/Chevalley/Adjoint-Mate fibrations (`NC-33b`, `NC-37a`, `NC-39a..40a`, `NC-41b..42a`, `NC-44b`, `NC-45b`),
+   native synthetic $(\infty, 1)$-categories & `StructCat` Algebraic SIP (`NC-42b`, `NC-45a`),
+   and all-$n$ Rezk Complete Segal $(\infty, 1)$-spaces & `Strict2Cat` / weak `Bicat` Duskin thin 2-complicial $(\infty, 2)$ nerves (`NC-34a`, `NC-36b`, `NC-38b`).
+   Crucially, `WeakTransformationsAndCaTTComparison.en` establishes the **Qualified Coherence Triad**
+   separating three mathematically distinct coherence regimes without conflating them:
+   (I) internal HoTT path rebracketing `rebracketWeakPath X : PseudoFun (WeakPath X) (Path X)`
+   (explicitly distinguished from external Set-based strict 3-groupoids, which cannot realize $S^2$ per Simpson's 1998 theorem);
+   (II) homwise-fully-faithful linear image embedding `spanTransferEmbed : PseudoFun SpanPseudoCat (CatCart 1)`
+   (retaining nontrivial `Circle.loop` 3-cells rather than claiming an arbitrary `PseudoCat` is equivalent to a strict $\omega$-category);
+   and (III) 2-truncated global Yoneda strictification `Bicat → YonedaStrict2Cat B`.
+   Finster–Mimram `CaTT` pasting syntax (`by cas_pasting`, `cattTermEq_sound`, `piOmegaPasting_isContr`, and `evalCatt1InWeakPath_subst`, `NC-43a`, `NC-46a`, `NC-49a`) is retained strictly as an **external globular comparison benchmark** interpreted structurally into native `WeakPath(X)`. Full
+   all-dimensional weak complicial Street-oriental $(\infty, \omega)$ model
+   adequacy and native directed $(\infty, \omega)$ saturation remain
+   open research boundaries.
 3. **General Scheme Gluing and Higher `Proj`.** Volume II proves affine `QCoh`
    and `fppf` descent together with glued invariants of $\mathbb{P}^1_R$
    ($\Gamma \simeq R$, $\mathrm{Pic} \simeq \mathbb{Z}$, $K_0 \simeq \mathbb{Z}^2$,

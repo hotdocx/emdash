@@ -1,0 +1,1307 @@
+/-
+  Phase GF-3 (`ENDASH-FOUNDATIONAL-GRAY-COMPLICIAL-AND-WEAK-CORE-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.3.0`):
+  Module: `HigherCategory.GrayCommaAndSlices`
+
+  Formalizes Foundational Pillar F3:
+    1. Synthetic Ara–Guetta Lax & Oplax Arrow `ω`-Categories (`0` axioms):
+       - `LaxArrowCat C := FunCatLax WalkingArrow C` & `OplaxArrowCat C := FunCatOplax WalkingArrow C`
+         (and universe-level-1 `LaxArrowCatU1` / `OplaxArrowCatU1`),
+       - Endpoint projections (`arSrcObj`, `arDstObj`, `arCell`, `arSrc1`, `arDst1`, `arSquare2Cell`),
+         2-stage `;` Gray curried endpoint functors (`arSrcCurried`, `arDstCurried`), and identity
+         section `idAr : Functor C (LaxArrowCat C)` satisfying `∂_i ∘ idAr = id` by `rfl`,
+       - 1-line Crans–Gray enriched functoriality (`arLaxGrayMap := compGray WalkingArrow C D` and
+         `arOplaxGrayMap := compGrayOplax WalkingArrow C D`, plus cross-level `arLaxGrayMapToCatCart`);
+    2. `NC-36a` Non-Collapse Separations:
+       - Non-commuting 2-cell-filled lax arrow 1-cells in `LaxArrowCatU1` whose strict counterparts
+         in `FunCatCart WalkingArrow _` with the same vertex boundary are provably `Empty`,
+       - Ara–Guetta Gray functoriality non-collapse: `arLaxGrayMapToCatCart WalkingArrow` maps the
+         lax transformation `gf2BaseBeta : gf2BaseG0 ⇒_lax gf2BaseG1` to a genuinely non-strict lax
+         transformation on `LaxArrowCat WalkingArrow` whose naturality square does not commute
+         (`-> Empty`) and whose emergent `.laxity` 2-modification evaluates to `WalkingArrow.seg`
+         (`rfl`, provably `≠ id`);
+    3. `Nat`-Iterated Gray `n`-Cube `ω`-Categories (`GrayCubeOmegaCat n C`):
+       - `GrayCubeOmegaCat : Nat -> StrictCat 0 -> StrictCat 0` (`0 ↦ C`, `succ n ↦ LaxArrowCat (GrayCubeOmegaCat n C)`),
+       - Recursive cubical degeneracies `cubeDegenFun n i C` (`Functor`) and face evaluations
+         `cubeFaceEvalFun` / `cubeFaceEval n i side C` across ALL dimensions `n : Nat` and ALL
+         axes `i : Nat`, proving functor-level and object-level cubical face-degeneracy cancellation
+         `cubeFaceEval n i side C ((cubeDegenFun n i C).map0 x) = x` for **all `n, i : Nat`**;
+    4. Ara–Guetta Lax Comma `(F ↓_lax G)` & Lax Coslice `(x ↓_lax C)` over `Strict2Cat`:
+       - General `LaxCommaObj`, `LaxCommaHom`, `laxCommaId`, `laxCommaComp` (2-cell pasting),
+         canonical embedding from `StrictCommaHom`, base-change reindexing & pushforward,
+         lax icon whiskering, locally-posetal `LaxCommaCat1`, and unconditional inhabited-vs-`Empty`
+         separation on `Walking2CellStrict2Cat`.
+-/
+
+import HigherCategory.CransGrayTensorCubes
+import HigherCategory.MonadLaxBridge
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 1. Synthetic Ara–Guetta Lax & Oplax Arrow `ω`-Categories (`0` Axioms)
+-- ============================================================================
+
+/-- Synthetic lax arrow `ω`-category `Ar_lax(C) := [WalkingArrow, C]_lax` (`StrictCat 0`). -/
+def LaxArrowCat (C : StrictCat 0) : StrictCat 0 :=
+  FunCatLax WalkingArrow C
+
+/-- Synthetic oplax arrow `ω`-category `Ar_oplax(C) := [WalkingArrow, C]_oplax` (`StrictCat 0`). -/
+def OplaxArrowCat (C : StrictCat 0) : StrictCat 0 :=
+  FunCatOplax WalkingArrow C
+
+/-- Universe-level-1 lax arrow `ω`-category `Ar_lax(C)` (`StrictCat 1`, e.g. for `CatCart 0`). -/
+def LaxArrowCatU1 (C : StrictCat 1) : StrictCat 1 :=
+  FunCatLax WalkingArrow C
+
+/-- Universe-level-1 oplax arrow `ω`-category `Ar_oplax(C)` (`StrictCat 1`). -/
+def OplaxArrowCatU1 (C : StrictCat 1) : StrictCat 1 :=
+  FunCatOplax WalkingArrow C
+
+def arSrcObj (C : StrictCat 0) (d : Obj (LaxArrowCat C)) : Obj C :=
+  d.map0 WalkingArrow.zero
+
+def arDstObj (C : StrictCat 0) (d : Obj (LaxArrowCat C)) : Obj C :=
+  d.map0 WalkingArrow.one
+
+def arCell (C : StrictCat 0) (d : Obj (LaxArrowCat C)) :
+    Obj (Hom C (arSrcObj C d) (arDstObj C d)) :=
+  d.map1 WalkingArrow.seg
+
+def arSrc1 (C : StrictCat 0) {d0 d1 : Obj (LaxArrowCat C)}
+    (alpha : Obj (Hom (LaxArrowCat C) d0 d1)) :
+    Obj (Hom C (arSrcObj C d0) (arSrcObj C d1)) :=
+  alpha.atObj WalkingArrow.zero
+
+def arDst1 (C : StrictCat 0) {d0 d1 : Obj (LaxArrowCat C)}
+    (alpha : Obj (Hom (LaxArrowCat C) d0 d1)) :
+    Obj (Hom C (arDstObj C d0) (arDstObj C d1)) :=
+  alpha.atObj WalkingArrow.one
+
+/-- Extracts the emergent lax 2-cell square filler `d1(seg) ∘ α_0 ⇒_C α_1 ∘ d0(seg)` from
+    any 1-cell `α : d0 → d1` of `LaxArrowCat C` via native `.laxity`! -/
+def arSquare2Cell (C : StrictCat 0) {d0 d1 : Obj (LaxArrowCat C)}
+    (alpha : Obj (Hom (LaxArrowCat C) d0 d1)) :
+    Obj
+      (Hom
+        (Hom C (arSrcObj C d0) (arDstObj C d1))
+        (compCat C (arCell C d1) (arSrc1 C alpha))
+        (compCat C (arDst1 C alpha) (arCell C d0))) :=
+  (tlaxity alpha WalkingArrow.zero WalkingArrow.one).atObj WalkingArrow.seg
+
+/-- Dual emergent oplax 2-cell square filler `α_1 ∘ d0(seg) ⇒_C d1(seg) ∘ α_0` in `OplaxArrowCat C`. -/
+def arOplaxSquare2Cell (C : StrictCat 0) {d0 d1 : Obj (OplaxArrowCat C)}
+    (alpha : Obj (Hom (OplaxArrowCat C) d0 d1)) :
+    Obj
+      (Hom
+        (Hom C (d0.map0 WalkingArrow.zero) (d1.map0 WalkingArrow.one))
+        (compCat C (alpha.atObj WalkingArrow.one) (d0.map1 WalkingArrow.seg))
+        (compCat C (d1.map1 WalkingArrow.seg) (alpha.atObj WalkingArrow.zero))) :=
+  (tlaxity alpha WalkingArrow.zero WalkingArrow.one).atObj WalkingArrow.seg
+
+/-- Identity arrow section `idAr : C → Ar_lax(C)` (`c ↦ id_c`) via 2-stage `;` Gray currying! -/
+def idAr (C : StrictCat 0) : Functor C (LaxArrowCat C) :=
+  fun^f (c : C; _ : WalkingArrow) : C => c
+
+/-- Dual identity arrow section `idOplaxAr : C → Ar_oplax(C)`. -/
+def idOplaxAr (C : StrictCat 0) : Functor C (OplaxArrowCat C) :=
+  grayFunOplax (fun^f (c : C; _ : WalkingArrow) : C => c)
+
+/-- Curried source projection `∂₀ : Ar_lax(C) → [TerminalCat, C]_lax` (`v2.3.0` Gray functor). -/
+def arSrcCurried (C : StrictCat 0) : Functor (LaxArrowCat C) (FunCatLax TerminalCat C) :=
+  fun^f (d : LaxArrowCat C; _ : TerminalCat) : C => d.map0 WalkingArrow.zero
+
+/-- Curried target projection `∂₁ : Ar_lax(C) → [TerminalCat, C]_lax` (`v2.3.0` Gray functor). -/
+def arDstCurried (C : StrictCat 0) : Functor (LaxArrowCat C) (FunCatLax TerminalCat C) :=
+  fun^f (d : LaxArrowCat C; _ : TerminalCat) : C => d.map0 WalkingArrow.one
+
+/-- Canonical unit embedding `C → [TerminalCat, C]_lax`. -/
+def unitEmbedLax (C : StrictCat 0) : Functor C (FunCatLax TerminalCat C) :=
+  fun^f (c : C; _ : TerminalCat) : C => c
+
+/-- Strict `ω`-functor composition helper via `compGray`. -/
+def compFunStrict (A B D : StrictCat 0) (G : Functor B D) (F : Functor A B) : Functor A D :=
+  ((compGray A B D).map0 G).map0 F
+
+def idFunStrict (A : StrictCat 0) : Functor A A :=
+  idCat (CatCart 0) A
+
+theorem arSrcObj_idAr_rfl (C : StrictCat 0) (c : Obj C) :
+    arSrcObj C ((idAr C).map0 c) = c :=
+  rfl
+
+theorem arDstObj_idAr_rfl (C : StrictCat 0) (c : Obj C) :
+    arDstObj C ((idAr C).map0 c) = c :=
+  rfl
+
+theorem arCell_idAr_rfl (C : StrictCat 0) (c : Obj C) :
+    arCell C ((idAr C).map0 c) = idCat C c :=
+  rfl
+
+theorem arSrcCurried_comp_idAr_rfl (C : StrictCat 0) :
+    compFunStrict C (LaxArrowCat C) (FunCatLax TerminalCat C) (arSrcCurried C) (idAr C) =
+      unitEmbedLax C :=
+  rfl
+
+theorem arDstCurried_comp_idAr_rfl (C : StrictCat 0) :
+    compFunStrict C (LaxArrowCat C) (FunCatLax TerminalCat C) (arDstCurried C) (idAr C) =
+      unitEmbedLax C :=
+  rfl
+
+/-- **1-Line Ara–Guetta Crans–Gray Functoriality of `LaxArrowCat` (`arLaxGrayMap`)**:
+    In Kernel `v2.3.0`, `compGray WalkingArrow C D` immediately equips `Ar_lax(-)` with full
+    Gray-enriched functoriality `[C, D]_lax → [Ar_lax(C), Ar_lax(D)]_lax` at all `ω`-dimensions! -/
+def arLaxGrayMap (C D : StrictCat 0) :
+    Functor (FunCatLax C D) (FunCatLax (LaxArrowCat C) (LaxArrowCat D)) :=
+  compGray WalkingArrow C D
+
+/-- **1-Line Oplax Crans–Gray Functoriality of `OplaxArrowCat` (`arOplaxGrayMap`)**. -/
+def arOplaxGrayMap (C D : StrictCat 0) :
+    Functor (FunCatOplax C D) (FunCatOplax (OplaxArrowCat C) (OplaxArrowCat D)) :=
+  compGrayOplax WalkingArrow C D
+
+/-- Cross-universe `Ar_lax` Gray functoriality for `CatCart 0`-valued diagrams (`C : StrictCat 0`). -/
+def arLaxGrayMapToCatCart (C : StrictCat 0) :
+    Functor (FunCatLax C (CatCart 0)) (FunCatLax (LaxArrowCat C) (LaxArrowCatU1 (CatCart 0))) :=
+  compGray WalkingArrow C (CatCart 0)
+
+def arOplaxGrayMapToCatCart (C : StrictCat 0) :
+    Functor
+      (FunCatOplax C (CatCart 0))
+      (FunCatOplax (OplaxArrowCat C) (OplaxArrowCatU1 (CatCart 0))) :=
+  compGrayOplax WalkingArrow C (CatCart 0)
+
+theorem arLaxGrayMap_id_rfl (C : StrictCat 0) :
+    (arLaxGrayMap C C).map0 (idFunStrict C) = idFunStrict (LaxArrowCat C) :=
+  rfl
+
+theorem arLaxGrayMap_comp_rfl
+    (A B D : StrictCat 0) (G : Functor B D) (F : Functor A B) :
+    (arLaxGrayMap A D).map0 (compFunStrict A B D G F) =
+      compFunStrict
+        (LaxArrowCat A)
+        (LaxArrowCat B)
+        (LaxArrowCat D)
+        ((arLaxGrayMap B D).map0 G)
+        ((arLaxGrayMap A B).map0 F) :=
+  rfl
+
+-- ============================================================================
+-- 2. `NC-36a` (ii) & (iii) Non-Collapse Separations in Native `LaxArrowCat`
+-- ============================================================================
+
+/-- Non-commuting 2-cell-filled lax arrow 1-cell in `LaxArrowCatU1 (CatCart 0)`:
+    `gf2BaseBeta : gf2BaseG0 → gf2BaseG1` has vertex components `(id_{TerminalCat}, id_{WalkingArrow})`
+    and non-identity 2-cell square filler `gf2SegStrict2Cell : gf2Const0Fun ⇒ gf2Const1Fun`! -/
+def laxArrowNonCommMor :
+    Obj (Hom (LaxArrowCatU1 (CatCart 0)) gf2BaseG0 gf2BaseG1) :=
+  gf2BaseBeta
+
+theorem laxArrowNonCommMor_square_not_commuting
+    (hComm :
+      compCat
+        (CatCart 0)
+        (gf2BaseG1.map1 WalkingArrow.seg)
+        (laxArrowNonCommMor.atObj WalkingArrow.zero) =
+      compCat
+        (CatCart 0)
+        (laxArrowNonCommMor.atObj WalkingArrow.one)
+        (gf2BaseG0.map1 WalkingArrow.seg)) :
+    Empty :=
+  WalkingArrow.zero_ne_one
+    (congrArg (fun (H : Functor TerminalCat WalkingArrow) => H.map0 tt) hComm)
+
+theorem laxArrowNonCommMor_filler_atTt_eq_seg_rfl :
+    ((tlaxity laxArrowNonCommMor WalkingArrow.zero WalkingArrow.one).atObj WalkingArrow.seg).atObj tt =
+      WalkingArrow.seg :=
+  rfl
+
+/-- **`NC-36a` (ii) Strict vs. Lax Arrow Separation (`strictArrowSameBoundary_empty`)**:
+    While `laxArrowNonCommMor : Hom (LaxArrowCatU1 (CatCart 0)) gf2BaseG0 gf2BaseG1` is inhabited
+    with target vertex component `id_{WalkingArrow}` (mapping `WalkingArrow.one ↦ WalkingArrow.one`),
+    there is **NO** strict arrow morphism `α_S : Hom (FunCatCart WalkingArrow (CatCart 0)) gf2BaseG0 gf2BaseG1`
+    fixing `WalkingArrow.one` (`-> Empty`)! -/
+theorem strictArrowSameBoundary_empty
+    (alphaS : Obj (Hom (FunCatCart WalkingArrow (CatCart 0)) gf2BaseG0 gf2BaseG1))
+    (hFixOne : (alphaS.atObj WalkingArrow.one).map0 WalkingArrow.one = WalkingArrow.one) :
+    Empty := by
+  have hNat :
+      compCat
+        (CatCart 0)
+        (gf2BaseG1.map1 WalkingArrow.seg)
+        (alphaS.atObj WalkingArrow.zero) =
+      compCat
+        (CatCart 0)
+        (alphaS.atObj WalkingArrow.one)
+        (gf2BaseG0.map1 WalkingArrow.seg) :=
+    strictNatEq alphaS WalkingArrow.zero WalkingArrow.one WalkingArrow.seg
+  have hEvalTt :
+      WalkingArrow.zero = (alphaS.atObj WalkingArrow.one).map0 WalkingArrow.one :=
+    congrArg (fun (H : Functor TerminalCat WalkingArrow) => H.map0 tt) hNat
+  exact WalkingArrow.zero_ne_one (Eq.trans hEvalTt hFixOne)
+
+/-- Also in `LaxArrowCat WalkingArrow` itself, construct the concrete 1-cell
+    `walkConst0ToIdSeg : (idAr WalkingArrow).map0 0 → id_{WalkingArrow}` (`(id₀, seg)`) and the
+    arrow 1-cell `walkConst0ToConst1 : (idAr WalkingArrow).map0 0 → (idAr WalkingArrow).map0 1` (`(seg, seg)`). -/
+def walkId0Arrow : Obj (LaxArrowCat WalkingArrow) :=
+  (idAr WalkingArrow).map0 WalkingArrow.zero
+
+def walkId1Arrow : Obj (LaxArrowCat WalkingArrow) :=
+  (idAr WalkingArrow).map0 WalkingArrow.one
+
+def walkSegArrow : Obj (LaxArrowCat WalkingArrow) :=
+  idFunStrict WalkingArrow
+
+def walkConst0ToConst1 : Obj (Hom (LaxArrowCat WalkingArrow) walkId0Arrow walkId1Arrow) :=
+  walkingArrowIndLax
+    WalkingArrow
+    walkId0Arrow
+    walkId1Arrow
+    WalkingArrow.seg
+    WalkingArrow.seg
+    (idCat (Hom WalkingArrow WalkingArrow.zero WalkingArrow.one) WalkingArrow.seg)
+
+/-- **`NC-36a` (iii) Ara–Guetta Gray Functoriality on Lax Transformations (`arBetaOnArrows`)**:
+    Applying `arLaxGrayMapToCatCart WalkingArrow` to `gf2BaseBeta : gf2BaseG0 ⇒_lax gf2BaseG1`
+    produces a **lax transformation** between the arrow functors
+    `Ar_lax(gf2BaseG0), Ar_lax(gf2BaseG1) : LaxArrowCat WalkingArrow → LaxArrowCatU1 (CatCart 0)`! -/
+def arBetaOnArrows :
+    Obj
+      (Hom
+        (FunCatLax (LaxArrowCat WalkingArrow) (LaxArrowCatU1 (CatCart 0)))
+        ((arLaxGrayMapToCatCart WalkingArrow).map0 gf2BaseG0)
+        ((arLaxGrayMapToCatCart WalkingArrow).map0 gf2BaseG1)) :=
+  (arLaxGrayMapToCatCart WalkingArrow).map1 gf2BaseBeta
+
+def arBetaNatLhs :
+    Obj
+      (Hom
+        (LaxArrowCatU1 (CatCart 0))
+        (((arLaxGrayMapToCatCart WalkingArrow).map0 gf2BaseG0).map0 walkId0Arrow)
+        (((arLaxGrayMapToCatCart WalkingArrow).map0 gf2BaseG1).map0 walkId1Arrow)) :=
+  compCat
+    (LaxArrowCatU1 (CatCart 0))
+    (((arLaxGrayMapToCatCart WalkingArrow).map0 gf2BaseG1).map1 walkConst0ToConst1)
+    (arBetaOnArrows.atObj walkId0Arrow)
+
+def arBetaNatRhs :
+    Obj
+      (Hom
+        (LaxArrowCatU1 (CatCart 0))
+        (((arLaxGrayMapToCatCart WalkingArrow).map0 gf2BaseG0).map0 walkId0Arrow)
+        (((arLaxGrayMapToCatCart WalkingArrow).map0 gf2BaseG1).map0 walkId1Arrow)) :=
+  compCat
+    (LaxArrowCatU1 (CatCart 0))
+    (arBetaOnArrows.atObj walkId1Arrow)
+    (((arLaxGrayMapToCatCart WalkingArrow).map0 gf2BaseG0).map1 walkConst0ToConst1)
+
+/-- **`NC-36a` (iii.a) Non-Strict Naturality of `arLaxGrayMap(β)`**:
+    `arBetaOnArrows` is genuinely non-strict on `walkConst0ToConst1` (`arBetaNatLhs = arBetaNatRhs -> Empty`)! -/
+theorem arLaxGrayMap_beta_not_strict
+    (hEq : arBetaNatLhs = arBetaNatRhs) : Empty :=
+  WalkingArrow.zero_ne_one
+    (Eq.ndrec
+      (Obj
+        (Hom
+          (LaxArrowCatU1 (CatCart 0))
+          (((arLaxGrayMapToCatCart WalkingArrow).map0 gf2BaseG0).map0 walkId0Arrow)
+          (((arLaxGrayMapToCatCart WalkingArrow).map0 gf2BaseG1).map0 walkId1Arrow)))
+      arBetaNatLhs
+      (fun z => (arBetaNatLhs.atObj WalkingArrow.zero).map0 tt = (z.atObj WalkingArrow.zero).map0 tt)
+      rfl
+      arBetaNatRhs
+      hEq)
+
+/-- Emergent 2-modification `.laxity` filler of `arLaxGrayMap(β)` on `walkConst0ToConst1`! -/
+def arBetaLaxityModif :
+    Obj
+      (Hom
+        (Hom
+          (LaxArrowCatU1 (CatCart 0))
+          (((arLaxGrayMapToCatCart WalkingArrow).map0 gf2BaseG0).map0 walkId0Arrow)
+          (((arLaxGrayMapToCatCart WalkingArrow).map0 gf2BaseG1).map0 walkId1Arrow))
+        arBetaNatLhs
+        arBetaNatRhs) :=
+  (tlaxity arBetaOnArrows walkId0Arrow walkId1Arrow).atObj walkConst0ToConst1
+
+/-- **`NC-36a` (iii.b) Non-Identity Emergent `.laxity` of `arLaxGrayMap(β)`**:
+    Evaluating `arBetaLaxityModif` at `WalkingArrow.zero` via `evWalkingArrowAtZeroCurried`
+    recovers the non-identity seed 2-modification `gf2B0Mu` (`WalkingArrow.seg` at `tt`)
+    judgmentally by `rfl`! -/
+theorem arLaxGrayMap_beta_laxity_atZero_eq_seedMu_rfl :
+    ((homFun
+      evWalkingArrowAtZeroCurried
+      (((arLaxGrayMapToCatCart WalkingArrow).map0 gf2BaseG0).map0 walkId0Arrow)
+      (((arLaxGrayMapToCatCart WalkingArrow).map0 gf2BaseG1).map0 walkId1Arrow)).map1
+      arBetaLaxityModif) =
+      gf2B0Mu :=
+  rfl
+
+-- ============================================================================
+-- 3. `Nat`-Iterated Gray `n`-Cube `ω`-Categories (`GrayCubeOmegaCat n C`, `0` Axioms)
+-- ============================================================================
+
+/-- `Nat`-iterated Gray `n`-cube `ω`-category `Ar_lax^n(C)`:
+    - `GrayCubeOmegaCat 0 C ≡ C`,
+    - `GrayCubeOmegaCat (succ n) C ≡ LaxArrowCat (GrayCubeOmegaCat n C)`. -/
+def GrayCubeOmegaCat (n : Nat) (C : StrictCat 0) : StrictCat 0 :=
+  Nat.rec
+    (fun _ => StrictCat 0)
+    C
+    (fun (_ : Nat) (prev : StrictCat 0) => LaxArrowCat prev)
+    n
+
+def cubeEndpoint (side : Bool) : Obj WalkingArrow :=
+  Bool.rec (fun _ => Obj WalkingArrow) WalkingArrow.zero WalkingArrow.one side
+
+/-- Recursive `i`-th cubical degeneracy `ω`-functor `σ_i : Ar_lax^n(C) → Ar_lax^{n+1}(C)`
+    defined for ALL `n : Nat` and ALL axes `i : Nat` (`0` = outermost `LaxArrowCat` axis,
+    `succ j` = lifted inner axis via `arLaxGrayMap`!). -/
+def cubeDegenFun (n : Nat) :
+    Nat -> forall (C : StrictCat 0), Functor (GrayCubeOmegaCat n C) (GrayCubeOmegaCat (Nat.succ n) C) :=
+  Nat.rec
+    (fun (k : Nat) =>
+      Nat -> forall (C : StrictCat 0), Functor (GrayCubeOmegaCat k C) (GrayCubeOmegaCat (Nat.succ k) C))
+    (fun (_ : Nat) (C : StrictCat 0) => idAr C)
+    (fun (m : Nat)
+         (ih : Nat -> forall (C : StrictCat 0),
+           Functor (GrayCubeOmegaCat m C) (GrayCubeOmegaCat (Nat.succ m) C))
+         (i : Nat) =>
+      Nat.rec
+        (fun _ =>
+          forall (C : StrictCat 0),
+            Functor (GrayCubeOmegaCat (Nat.succ m) C) (GrayCubeOmegaCat (Nat.succ (Nat.succ m)) C))
+        (fun (C : StrictCat 0) => idAr (GrayCubeOmegaCat (Nat.succ m) C))
+        (fun (j : Nat) _ (C : StrictCat 0) =>
+          (arLaxGrayMap (GrayCubeOmegaCat m C) (GrayCubeOmegaCat (Nat.succ m) C)).map0 (ih j C))
+        i)
+    n
+
+/-- Recursive `i`-th cubical face evaluation `ω`-functor
+    `∂_{i, side} : Ar_lax^{m+2}(C) → Ar_lax^{m+1}(C)` as a genuine `v2.3.0` Gray `ω`-functor
+    for ALL `m : Nat`, ALL axes `i : Nat`, and ALL `side : Bool`! -/
+def cubeFaceEvalFun (m : Nat) :
+    Nat -> Bool -> forall (C : StrictCat 0),
+      Functor (GrayCubeOmegaCat (Nat.succ (Nat.succ m)) C) (GrayCubeOmegaCat (Nat.succ m) C) :=
+  Nat.rec
+    (fun (k : Nat) =>
+      Nat -> Bool -> forall (C : StrictCat 0),
+        Functor (GrayCubeOmegaCat (Nat.succ (Nat.succ k)) C) (GrayCubeOmegaCat (Nat.succ k) C))
+    (fun (i : Nat) (side : Bool) (C : StrictCat 0) =>
+      Nat.rec
+        (fun _ => Functor (GrayCubeOmegaCat 2 C) (GrayCubeOmegaCat 1 C))
+        (fun^f (d : GrayCubeOmegaCat 2 C; w : WalkingArrow) : C =>
+          (d.map0 (cubeEndpoint side)).map0 w)
+        (fun (_ : Nat) _ =>
+          fun^f (d : GrayCubeOmegaCat 2 C; w : WalkingArrow) : C =>
+            (d.map0 w).map0 (cubeEndpoint side))
+        i)
+    (fun (k : Nat)
+         (ih : Nat -> Bool -> forall (C : StrictCat 0),
+           Functor (GrayCubeOmegaCat (Nat.succ (Nat.succ k)) C) (GrayCubeOmegaCat (Nat.succ k) C))
+         (i : Nat)
+         (side : Bool)
+         (C : StrictCat 0) =>
+      Nat.rec
+        (fun _ =>
+          Functor
+            (GrayCubeOmegaCat (Nat.succ (Nat.succ (Nat.succ k))) C)
+            (GrayCubeOmegaCat (Nat.succ (Nat.succ k)) C))
+        (fun^f
+          (d : GrayCubeOmegaCat (Nat.succ (Nat.succ (Nat.succ k))) C; w : WalkingArrow) :
+          GrayCubeOmegaCat (Nat.succ k) C =>
+            (d.map0 (cubeEndpoint side)).map0 w)
+        (fun (j : Nat) _ =>
+          (arLaxGrayMap
+            (GrayCubeOmegaCat (Nat.succ (Nat.succ k)) C)
+            (GrayCubeOmegaCat (Nat.succ k) C)).map0
+            (ih j side C))
+        i)
+    m
+
+/-- Uniform object-level `i`-th cubical face evaluation
+    `∂_{i, side} : Obj (Ar_lax^{n+1}(C)) → Obj (Ar_lax^n(C))` for ALL `n : Nat` (incl. `n = 0`!). -/
+def cubeFaceEval (n : Nat) :
+    Nat -> Bool -> forall (C : StrictCat 0),
+      Obj (GrayCubeOmegaCat (Nat.succ n) C) -> Obj (GrayCubeOmegaCat n C) :=
+  Nat.rec
+    (fun (k : Nat) =>
+      Nat -> Bool -> forall (C : StrictCat 0),
+        Obj (GrayCubeOmegaCat (Nat.succ k) C) -> Obj (GrayCubeOmegaCat k C))
+    (fun (_ : Nat) (side : Bool) (C : StrictCat 0) (d : Obj (LaxArrowCat C)) =>
+      d.map0 (cubeEndpoint side))
+    (fun (m : Nat) _ (i : Nat) (side : Bool) (C : StrictCat 0)
+         (d : Obj (GrayCubeOmegaCat (Nat.succ (Nat.succ m)) C)) =>
+      (cubeFaceEvalFun m i side C).map0 d)
+    n
+
+/-- **All-`m` Functor-Level Cubical Face-Degeneracy Cancellation (`cubeFaceEvalFun_comp_degen_eq_id`)**:
+    For every `m : Nat`, every axis `i : Nat`, every `side : Bool`, and every `C : StrictCat 0`,
+    `∂_{i, side} ∘ σ_i = id_{Ar_lax^{m+1}(C)}` as `ω`-functors! -/
+theorem cubeFaceEvalFun_comp_degen_eq_id
+    (m : Nat) :
+    forall (i : Nat) (side : Bool) (C : StrictCat 0),
+      compFunStrict
+        (GrayCubeOmegaCat (Nat.succ m) C)
+        (GrayCubeOmegaCat (Nat.succ (Nat.succ m)) C)
+        (GrayCubeOmegaCat (Nat.succ m) C)
+        (cubeFaceEvalFun m i side C)
+        (cubeDegenFun (Nat.succ m) i C) =
+      idFunStrict (GrayCubeOmegaCat (Nat.succ m) C) :=
+  Nat.rec
+    (fun (k : Nat) =>
+      forall (i : Nat) (side : Bool) (C : StrictCat 0),
+        compFunStrict
+          (GrayCubeOmegaCat (Nat.succ k) C)
+          (GrayCubeOmegaCat (Nat.succ (Nat.succ k)) C)
+          (GrayCubeOmegaCat (Nat.succ k) C)
+          (cubeFaceEvalFun k i side C)
+          (cubeDegenFun (Nat.succ k) i C) =
+        idFunStrict (GrayCubeOmegaCat (Nat.succ k) C))
+    (fun (i : Nat) (side : Bool) (C : StrictCat 0) =>
+      Nat.rec
+        (fun (idx : Nat) =>
+          compFunStrict
+            (GrayCubeOmegaCat 1 C)
+            (GrayCubeOmegaCat 2 C)
+            (GrayCubeOmegaCat 1 C)
+            (cubeFaceEvalFun 0 idx side C)
+            (cubeDegenFun 1 idx C) =
+          idFunStrict (GrayCubeOmegaCat 1 C))
+        rfl
+        (fun (_ : Nat) _ => rfl)
+        i)
+    (fun (k : Nat)
+         (ih : forall (j : Nat) (side : Bool) (C : StrictCat 0),
+           compFunStrict
+             (GrayCubeOmegaCat (Nat.succ k) C)
+             (GrayCubeOmegaCat (Nat.succ (Nat.succ k)) C)
+             (GrayCubeOmegaCat (Nat.succ k) C)
+             (cubeFaceEvalFun k j side C)
+             (cubeDegenFun (Nat.succ k) j C) =
+           idFunStrict (GrayCubeOmegaCat (Nat.succ k) C))
+         (i : Nat)
+         (side : Bool)
+         (C : StrictCat 0) =>
+      Nat.rec
+        (fun (idx : Nat) =>
+          compFunStrict
+            (GrayCubeOmegaCat (Nat.succ (Nat.succ k)) C)
+            (GrayCubeOmegaCat (Nat.succ (Nat.succ (Nat.succ k))) C)
+            (GrayCubeOmegaCat (Nat.succ (Nat.succ k)) C)
+            (cubeFaceEvalFun (Nat.succ k) idx side C)
+            (cubeDegenFun (Nat.succ (Nat.succ k)) idx C) =
+          idFunStrict (GrayCubeOmegaCat (Nat.succ (Nat.succ k)) C))
+        rfl
+        (fun (j : Nat) _ =>
+          congrArg
+            (fun (H : Functor (GrayCubeOmegaCat (Nat.succ k) C) (GrayCubeOmegaCat (Nat.succ k) C)) =>
+              (arLaxGrayMap (GrayCubeOmegaCat (Nat.succ k) C) (GrayCubeOmegaCat (Nat.succ k) C)).map0 H)
+            (ih j side C))
+        i)
+    m
+
+/-- **All-`n` Cubical Face-Degeneracy Cancellation (`cubeFaceEval_degen_cancel`, `0` Axioms)**:
+    For **every `n : Nat`**, **every axis `i : Nat`**, **every `side : Bool`**, **every `C : StrictCat 0`**,
+    and **every `n`-cube `x : Obj (GrayCubeOmegaCat n C)`**,
+    `cubeFaceEval n i side C ((cubeDegenFun n i C).map0 x) = x`! -/
+theorem cubeFaceEval_degen_cancel
+    (n : Nat) :
+    forall (i : Nat) (side : Bool) (C : StrictCat 0) (x : Obj (GrayCubeOmegaCat n C)),
+      cubeFaceEval n i side C ((cubeDegenFun n i C).map0 x) = x :=
+  Nat.rec
+    (fun (k : Nat) =>
+      forall (i : Nat) (side : Bool) (C : StrictCat 0) (x : Obj (GrayCubeOmegaCat k C)),
+        cubeFaceEval k i side C ((cubeDegenFun k i C).map0 x) = x)
+    (fun (_ : Nat) (_ : Bool) (_ : StrictCat 0) (_ : _) => rfl)
+    (fun (m : Nat) _ (i : Nat) (side : Bool) (C : StrictCat 0)
+         (x : Obj (GrayCubeOmegaCat (Nat.succ m) C)) =>
+      congrArg
+        (fun (H : Functor (GrayCubeOmegaCat (Nat.succ m) C) (GrayCubeOmegaCat (Nat.succ m) C)) =>
+          H.map0 x)
+        (cubeFaceEvalFun_comp_degen_eq_id m i side C))
+    n
+
+-- ============================================================================
+-- 4. Ara–Guetta Lax Comma `(F ↓_lax G)` & Lax Coslice `(x ↓_lax C)` over `Strict2Cat` (`0` Axioms)
+-- ============================================================================
+
+def strictMap0 (A B : Strict2Cat) (F : Strict2Functor2Data A B) : s2Obj A -> s2Obj B :=
+  F.fst
+
+def strictMap1 (A B : Strict2Cat) (F : Strict2Functor2Data A B) :
+    forall (x y : s2Obj A), s2Hom1 A x y -> s2Hom1 B (F.fst x) (F.fst y) :=
+  F.snd.fst
+
+def strictMap2 (A B : Strict2Cat) (F : Strict2Functor2Data A B) :
+    forall (x y : s2Obj A) (f g : s2Hom1 A x y),
+      s2Hom2 A x y f g -> s2Hom2 B (F.fst x) (F.fst y) (F.snd.fst x y f) (F.snd.fst x y g) :=
+  F.snd.snd.fst
+
+def strictMapId1 (A B : Strict2Cat) (F : Strict2Functor2Data A B) :
+    forall (x : s2Obj A), F.snd.fst x x (s2Id1 A x) = s2Id1 B (F.fst x) :=
+  F.snd.snd.snd.fst
+
+def strictMapComp1 (A B : Strict2Cat) (F : Strict2Functor2Data A B) :
+    forall (x y z : s2Obj A) (g : s2Hom1 A y z) (f : s2Hom1 A x y),
+      F.snd.fst x z (s2Comp1 A x y z g f) =
+        s2Comp1 B (F.fst x) (F.fst y) (F.fst z) (F.snd.fst y z g) (F.snd.fst x y f) :=
+  F.snd.snd.snd.snd
+
+/-- Objects of the Ara–Guetta lax comma category `(F ↓_lax G)` for `F : A → D`, `G : B → D`:
+    triples `(a : A, b : B, h : F(a) →_D G(b))`. -/
+def LaxCommaObj (A B D : Strict2Cat)
+    (F : Strict2Functor2Data A D) (G : Strict2Functor2Data B D) : Type :=
+  Sigma (a : s2Obj A),
+    Sigma (b : s2Obj B),
+      s2Hom1 D (strictMap0 A D F a) (strictMap0 B D G b)
+
+/-- 1-cells of `(F ↓_lax G)` from `(a0, b0, h0)` to `(a1, b1, h1)`:
+    `(u : a0 → a1, v : b0 → b1, σ : G(v) ∘ h0 ⇒_D h1 ∘ F(u))`! -/
+def LaxCommaHom (A B D : Strict2Cat)
+    (F : Strict2Functor2Data A D) (G : Strict2Functor2Data B D)
+    (p q : LaxCommaObj A B D F G) : Type :=
+  Sigma (u : s2Hom1 A p.fst q.fst),
+    Sigma (v : s2Hom1 B p.snd.fst q.snd.fst),
+      s2Hom2 D
+        (strictMap0 A D F p.fst)
+        (strictMap0 B D G q.snd.fst)
+        (s2Comp1 D
+          (strictMap0 A D F p.fst)
+          (strictMap0 B D G p.snd.fst)
+          (strictMap0 B D G q.snd.fst)
+          (strictMap1 B D G p.snd.fst q.snd.fst v)
+          p.snd.snd)
+        (s2Comp1 D
+          (strictMap0 A D F p.fst)
+          (strictMap0 A D F q.fst)
+          (strictMap0 B D G q.snd.fst)
+          q.snd.snd
+          (strictMap1 A D F p.fst q.fst u))
+
+/-- Strict comma 1-cells `(u, v, G(v) ∘ h0 = h1 ∘ F(u))` inside `(F ↓_strict G)`. -/
+def StrictCommaHom (A B D : Strict2Cat)
+    (F : Strict2Functor2Data A D) (G : Strict2Functor2Data B D)
+    (p q : LaxCommaObj A B D F G) : Type :=
+  Sigma (u : s2Hom1 A p.fst q.fst),
+    Sigma (v : s2Hom1 B p.snd.fst q.snd.fst),
+      s2Comp1 D
+        (strictMap0 A D F p.fst)
+        (strictMap0 B D G p.snd.fst)
+        (strictMap0 B D G q.snd.fst)
+        (strictMap1 B D G p.snd.fst q.snd.fst v)
+        p.snd.snd =
+      s2Comp1 D
+        (strictMap0 A D F p.fst)
+        (strictMap0 A D F q.fst)
+        (strictMap0 B D G q.snd.fst)
+        q.snd.snd
+        (strictMap1 A D F p.fst q.fst u)
+
+/-- Canonical embedding `(F ↓_strict G) ↪ (F ↓_lax G)` turning commuting squares into `s2EqToHom2` fillers. -/
+def strictCommaToLaxComma (A B D : Strict2Cat)
+    (F : Strict2Functor2Data A D) (G : Strict2Functor2Data B D)
+    (p q : LaxCommaObj A B D F G)
+    (m : StrictCommaHom A B D F G p q) :
+    LaxCommaHom A B D F G p q :=
+  (m.fst,
+    (m.snd.fst,
+     s2EqToHom2 D
+      (strictMap0 A D F p.fst)
+      (strictMap0 B D G q.snd.fst)
+      _
+      _
+      m.snd.snd))
+
+/-- Identity 1-cell in `(F ↓_lax G)`. -/
+def laxCommaId (A B D : Strict2Cat)
+    (F : Strict2Functor2Data A D) (G : Strict2Functor2Data B D)
+    (p : LaxCommaObj A B D F G) :
+    LaxCommaHom A B D F G p p :=
+  let a := p.fst
+  let b := p.snd.fst
+  let h := p.snd.snd
+  let fa := strictMap0 A D F a
+  let gb := strictMap0 B D G b
+  let hEq :
+      s2Comp1 D fa gb gb (strictMap1 B D G b b (s2Id1 B b)) h =
+        s2Comp1 D fa fa gb h (strictMap1 A D F a a (s2Id1 A a)) :=
+    calc
+      s2Comp1 D fa gb gb (strictMap1 B D G b b (s2Id1 B b)) h
+        = s2Comp1 D fa gb gb (s2Id1 D gb) h :=
+          congrArg (fun x => s2Comp1 D fa gb gb x h) (strictMapId1 B D G b)
+      _ = h := s2Id1Left D fa gb h
+      _ = s2Comp1 D fa fa gb h (s2Id1 D fa) := Eq.symm (s2Id1Right D fa gb h)
+      _ = s2Comp1 D fa fa gb h (strictMap1 A D F a a (s2Id1 A a)) :=
+          congrArg (s2Comp1 D fa fa gb h) (Eq.symm (strictMapId1 A D F a))
+  strictCommaToLaxComma A B D F G p p (s2Id1 A a, (s2Id1 B b, hEq))
+
+/-- Vertical/pasting composition of 1-cells in `(F ↓_lax G)`:
+    pastes `σ₁ : G(v₁) ∘ h₀ ⇒ h₁ ∘ F(u₁)` and `σ₂ : G(v₂) ∘ h₁ ⇒ h₂ ∘ F(u₂)` across `s2Assoc1`! -/
+def laxCommaComp (A B D : Strict2Cat)
+    (F : Strict2Functor2Data A D) (G : Strict2Functor2Data B D)
+    (p q r : LaxCommaObj A B D F G)
+    (m2 : LaxCommaHom A B D F G q r)
+    (m1 : LaxCommaHom A B D F G p q) :
+    LaxCommaHom A B D F G p r :=
+  let u1 := m1.fst
+  let v1 := m1.snd.fst
+  let sig1 := m1.snd.snd
+  let u2 := m2.fst
+  let v2 := m2.snd.fst
+  let sig2 := m2.snd.snd
+  let fa0 := strictMap0 A D F p.fst
+  let fa1 := strictMap0 A D F q.fst
+  let fa2 := strictMap0 A D F r.fst
+  let gb0 := strictMap0 B D G p.snd.fst
+  let gb1 := strictMap0 B D G q.snd.fst
+  let gb2 := strictMap0 B D G r.snd.fst
+  let fu1 := strictMap1 A D F p.fst q.fst u1
+  let fu2 := strictMap1 A D F q.fst r.fst u2
+  let gv1 := strictMap1 B D G p.snd.fst q.snd.fst v1
+  let gv2 := strictMap1 B D G q.snd.fst r.snd.fst v2
+  let h0 := p.snd.snd
+  let h1 := q.snd.snd
+  let h2 := r.snd.snd
+  let eLeft :
+      s2Comp1 D fa0 gb0 gb2 (strictMap1 B D G p.snd.fst r.snd.fst (s2Comp1 B _ _ _ v2 v1)) h0 =
+        s2Comp1 D fa0 gb1 gb2 gv2 (s2Comp1 D fa0 gb0 gb1 gv1 h0) :=
+    calc
+      s2Comp1 D fa0 gb0 gb2 (strictMap1 B D G p.snd.fst r.snd.fst (s2Comp1 B _ _ _ v2 v1)) h0
+        = s2Comp1 D fa0 gb0 gb2 (s2Comp1 D gb0 gb1 gb2 gv2 gv1) h0 :=
+          congrArg (fun x => s2Comp1 D fa0 gb0 gb2 x h0)
+            (strictMapComp1 B D G p.snd.fst q.snd.fst r.snd.fst v2 v1)
+      _ = s2Comp1 D fa0 gb1 gb2 gv2 (s2Comp1 D fa0 gb0 gb1 gv1 h0) :=
+          Eq.symm (s2Assoc1 D fa0 gb0 gb1 gb2 gv2 gv1 h0)
+  let step1 :
+      s2Hom2 D fa0 gb2
+        (s2Comp1 D fa0 gb1 gb2 gv2 (s2Comp1 D fa0 gb0 gb1 gv1 h0))
+        (s2Comp1 D fa0 gb1 gb2 gv2 (s2Comp1 D fa0 fa1 gb1 h1 fu1)) :=
+    s2HComp2 D fa0 gb1 gb2 gv2 gv2 _ _ (s2Id2 D gb1 gb2 gv2) sig1
+  let eMid :
+      s2Comp1 D fa0 gb1 gb2 gv2 (s2Comp1 D fa0 fa1 gb1 h1 fu1) =
+        s2Comp1 D fa0 fa1 gb2 (s2Comp1 D fa1 gb1 gb2 gv2 h1) fu1 :=
+    s2Assoc1 D fa0 fa1 gb1 gb2 gv2 h1 fu1
+  let step2 :
+      s2Hom2 D fa0 gb2
+        (s2Comp1 D fa0 fa1 gb2 (s2Comp1 D fa1 gb1 gb2 gv2 h1) fu1)
+        (s2Comp1 D fa0 fa1 gb2 (s2Comp1 D fa1 fa2 gb2 h2 fu2) fu1) :=
+    s2HComp2 D fa0 fa1 gb2 _ _ fu1 fu1 sig2 (s2Id2 D fa0 fa1 fu1)
+  let eRight :
+      s2Comp1 D fa0 fa1 gb2 (s2Comp1 D fa1 fa2 gb2 h2 fu2) fu1 =
+        s2Comp1 D fa0 fa2 gb2 h2 (strictMap1 A D F p.fst r.fst (s2Comp1 A _ _ _ u2 u1)) :=
+    calc
+      s2Comp1 D fa0 fa1 gb2 (s2Comp1 D fa1 fa2 gb2 h2 fu2) fu1
+        = s2Comp1 D fa0 fa2 gb2 h2 (s2Comp1 D fa0 fa1 fa2 fu2 fu1) :=
+          Eq.symm (s2Assoc1 D fa0 fa1 fa2 gb2 h2 fu2 fu1)
+      _ = s2Comp1 D fa0 fa2 gb2 h2 (strictMap1 A D F p.fst r.fst (s2Comp1 A _ _ _ u2 u1)) :=
+          congrArg (s2Comp1 D fa0 fa2 gb2 h2)
+            (Eq.symm (strictMapComp1 A D F p.fst q.fst r.fst u2 u1))
+  let pasted :
+      s2Hom2 D fa0 gb2
+        (s2Comp1 D fa0 gb0 gb2 (strictMap1 B D G p.snd.fst r.snd.fst (s2Comp1 B _ _ _ v2 v1)) h0)
+        (s2Comp1 D fa0 fa2 gb2 h2 (strictMap1 A D F p.fst r.fst (s2Comp1 A _ _ _ u2 u1))) :=
+    s2VComp2 D fa0 gb2 _ _ _
+      (s2EqToHom2 D fa0 gb2 _ _ eRight)
+      (s2VComp2 D fa0 gb2 _ _ _
+        step2
+        (s2VComp2 D fa0 gb2 _ _ _
+          (s2EqToHom2 D fa0 gb2 _ _ eMid)
+          (s2VComp2 D fa0 gb2 _ _ _
+            step1
+            (s2EqToHom2 D fa0 gb2 _ _ eLeft))))
+  (s2Comp1 A p.fst q.fst r.fst u2 u1,
+    (s2Comp1 B p.snd.fst q.snd.fst r.snd.fst v2 v1,
+     pasted))
+
+/-- Strict 2-functor data composition `G ∘ F : A → C` for comma base-change. -/
+def compStrict2Data (A B C : Strict2Cat)
+    (G : Strict2Functor2Data B C) (F : Strict2Functor2Data A B) :
+    Strict2Functor2Data A C :=
+  let onObj := fun (x : s2Obj A) => strictMap0 B C G (strictMap0 A B F x)
+  let onMor := fun (x y : s2Obj A) (f : s2Hom1 A x y) =>
+    strictMap1 B C G (strictMap0 A B F x) (strictMap0 A B F y) (strictMap1 A B F x y f)
+  let on2 := fun (x y : s2Obj A) (f g : s2Hom1 A x y) (al : s2Hom2 A x y f g) =>
+    strictMap2 B C G (strictMap0 A B F x) (strictMap0 A B F y)
+      (strictMap1 A B F x y f) (strictMap1 A B F x y g)
+      (strictMap2 A B F x y f g al)
+  (onObj,
+    (onMor,
+      (on2,
+        (fun (x : s2Obj A) =>
+          calc
+            strictMap1 B C G (strictMap0 A B F x) (strictMap0 A B F x)
+                (strictMap1 A B F x x (s2Id1 A x))
+              = strictMap1 B C G (strictMap0 A B F x) (strictMap0 A B F x)
+                  (s2Id1 B (strictMap0 A B F x)) :=
+                congrArg (strictMap1 B C G (strictMap0 A B F x) (strictMap0 A B F x))
+                  (strictMapId1 A B F x)
+            _ = s2Id1 C (onObj x) := strictMapId1 B C G (strictMap0 A B F x),
+         fun (x y z : s2Obj A) (g : s2Hom1 A y z) (f : s2Hom1 A x y) =>
+          calc
+            strictMap1 B C G (strictMap0 A B F x) (strictMap0 A B F z)
+                (strictMap1 A B F x z (s2Comp1 A x y z g f))
+              = strictMap1 B C G (strictMap0 A B F x) (strictMap0 A B F z)
+                  (s2Comp1 B (strictMap0 A B F x) (strictMap0 A B F y) (strictMap0 A B F z)
+                    (strictMap1 A B F y z g) (strictMap1 A B F x y f)) :=
+                congrArg (strictMap1 B C G (strictMap0 A B F x) (strictMap0 A B F z))
+                  (strictMapComp1 A B F x y z g f)
+            _ = s2Comp1 C (onObj x) (onObj y) (onObj z)
+                  (strictMap1 B C G (strictMap0 A B F y) (strictMap0 A B F z) (strictMap1 A B F y z g))
+                  (strictMap1 B C G (strictMap0 A B F x) (strictMap0 A B F y) (strictMap1 A B F x y f)) :=
+                strictMapComp1 B C G
+                  (strictMap0 A B F x) (strictMap0 A B F y) (strictMap0 A B F z)
+                  (strictMap1 A B F y z g) (strictMap1 A B F x y f)))))
+
+/-- **Domain Base-Change / Reindexing of Ara–Guetta Lax Comma (`laxCommaReindexObj`, `laxCommaReindexHom`)**:
+    Given `HA : A' → A` and `HB : B' → B`, maps `((F ∘ HA) ↓_lax (G ∘ HB)) → (F ↓_lax G)`
+    preserving underlying 1-cell compositions on the nose! -/
+def laxCommaReindexObj (A' A B' B D : Strict2Cat)
+    (HA : Strict2Functor2Data A' A) (HB : Strict2Functor2Data B' B)
+    (F : Strict2Functor2Data A D) (G : Strict2Functor2Data B D)
+    (p : LaxCommaObj A' B' D (compStrict2Data A' A D F HA) (compStrict2Data B' B D G HB)) :
+    LaxCommaObj A B D F G :=
+  (strictMap0 A' A HA p.fst, (strictMap0 B' B HB p.snd.fst, p.snd.snd))
+
+def laxCommaReindexHom (A' A B' B D : Strict2Cat)
+    (HA : Strict2Functor2Data A' A) (HB : Strict2Functor2Data B' B)
+    (F : Strict2Functor2Data A D) (G : Strict2Functor2Data B D)
+    (p q : LaxCommaObj A' B' D (compStrict2Data A' A D F HA) (compStrict2Data B' B D G HB))
+    (m : LaxCommaHom A' B' D (compStrict2Data A' A D F HA) (compStrict2Data B' B D G HB) p q) :
+    LaxCommaHom A B D F G
+      (laxCommaReindexObj A' A B' B D HA HB F G p)
+      (laxCommaReindexObj A' A B' B D HA HB F G q) :=
+  (strictMap1 A' A HA p.fst q.fst m.fst,
+    (strictMap1 B' B HB p.snd.fst q.snd.fst m.snd.fst,
+     m.snd.snd))
+
+/-- Direct identity-on-objects 2-cell transformation whiskering `(F1 ↓_lax G) → (F0 ↓_lax G)`
+    when `F1` and `F0` share object map `F0_obj` and `θ_u : F1(u) ⇒_D F0(u)`: -/
+def laxCommaWhiskerLeftHom (A B D : Strict2Cat)
+    (F0 F1 : Strict2Functor2Data A D)
+    (G : Strict2Functor2Data B D)
+    (hSameObj : forall (a : s2Obj A), strictMap0 A D F1 a = strictMap0 A D F0 a)
+    (theta :
+      forall (a0 a1 : s2Obj A) (u : s2Hom1 A a0 a1),
+        s2Hom2 D
+          (strictMap0 A D F0 a0)
+          (strictMap0 A D F0 a1)
+          (Eq.ndrec (s2Obj D) (strictMap0 A D F1 a0)
+            (fun x => s2Hom1 D x (strictMap0 A D F0 a1))
+            (Eq.ndrec (s2Obj D) (strictMap0 A D F1 a1)
+              (fun y => s2Hom1 D (strictMap0 A D F1 a0) y)
+              (strictMap1 A D F1 a0 a1 u)
+              (strictMap0 A D F0 a1)
+              (hSameObj a1))
+            (strictMap0 A D F0 a0)
+            (hSameObj a0))
+          (strictMap1 A D F0 a0 a1 u))
+    (a0 a1 : s2Obj A) (b0 b1 : s2Obj B)
+    (h0 : s2Hom1 D (strictMap0 A D F0 a0) (strictMap0 B D G b0))
+    (h1 : s2Hom1 D (strictMap0 A D F0 a1) (strictMap0 B D G b1))
+    (u : s2Hom1 A a0 a1) (v : s2Hom1 B b0 b1)
+    (f1u_cast :
+      s2Hom1 D (strictMap0 A D F0 a0) (strictMap0 A D F0 a1))
+    (hCastEq :
+      f1u_cast =
+        Eq.ndrec (s2Obj D) (strictMap0 A D F1 a0)
+          (fun x => s2Hom1 D x (strictMap0 A D F0 a1))
+          (Eq.ndrec (s2Obj D) (strictMap0 A D F1 a1)
+            (fun y => s2Hom1 D (strictMap0 A D F1 a0) y)
+            (strictMap1 A D F1 a0 a1 u)
+            (strictMap0 A D F0 a1)
+            (hSameObj a1))
+          (strictMap0 A D F0 a0)
+          (hSameObj a0))
+    (sig :
+      s2Hom2 D
+        (strictMap0 A D F0 a0)
+        (strictMap0 B D G b1)
+        (s2Comp1 D _ _ _ (strictMap1 B D G b0 b1 v) h0)
+        (s2Comp1 D _ _ _ h1 f1u_cast)) :
+    LaxCommaHom A B D F0 G (a0, (b0, h0)) (a1, (b1, h1)) :=
+  let stepTheta :
+      s2Hom2 D
+        (strictMap0 A D F0 a0)
+        (strictMap0 B D G b1)
+        (s2Comp1 D _ _ _ h1 f1u_cast)
+        (s2Comp1 D _ _ _ h1 (strictMap1 A D F0 a0 a1 u)) :=
+    s2VComp2 D (strictMap0 A D F0 a0) (strictMap0 B D G b1) _ _ _
+      (s2HComp2 D _ _ _ h1 h1 _ _
+        (s2Id2 D (strictMap0 A D F0 a1) (strictMap0 B D G b1) h1)
+        (theta a0 a1 u))
+      (s2EqToHom2 D _ _ _ _
+        (congrArg (s2Comp1 D _ _ _ h1) hCastEq))
+  (u,
+    (v,
+     s2VComp2 D (strictMap0 A D F0 a0) (strictMap0 B D G b1) _ _ _ stepTheta sig))
+
+/-- Constant `Strict2Functor2Data` `Terminal2Cat → C` picking out `x : s2Obj C`! -/
+def constStrict2Data (C : Strict2Cat) (x : s2Obj C) : Strict2Functor2Data Terminal2Cat C :=
+  (fun (_ : Unit) => x,
+    (fun (_ _ : Unit) (_ : Unit) => s2Id1 C x,
+      (fun (_ _ : Unit) (_ _ : Unit) (_ : Unit) => s2Id2 C x x (s2Id1 C x),
+        (fun (_ : Unit) => rfl,
+         fun (_ _ _ : Unit) (_ _ : Unit) => Eq.symm (s2Id1Left C x x (s2Id1 C x))))))
+
+/-- **Ara–Guetta Lax Coslice `(x ↓_lax C)`** as the comma specialization `(const x ↓_lax id_C)`,
+    with canonical embedding from strict outgoing arrows `(x ↓_strict C)`! -/
+def LaxCosliceObj (C : Strict2Cat) (x : s2Obj C) : Type :=
+  Sigma (y : s2Obj C), s2Hom1 C x y
+
+def LaxCosliceHom (C : Strict2Cat) (x : s2Obj C)
+    (u v : LaxCosliceObj C x) : Type :=
+  Sigma (e : s2Hom1 C u.fst v.fst),
+    s2Hom2 C x v.fst (s2Comp1 C x u.fst v.fst e u.snd) v.snd
+
+def StrictCosliceHom (C : Strict2Cat) (x : s2Obj C)
+    (u v : LaxCosliceObj C x) : Type :=
+  Sigma (e : s2Hom1 C u.fst v.fst),
+    s2Comp1 C x u.fst v.fst e u.snd = v.snd
+
+def strictCosliceToLaxCoslice (C : Strict2Cat) (x : s2Obj C)
+    (u v : LaxCosliceObj C x)
+    (m : StrictCosliceHom C x u v) :
+    LaxCosliceHom C x u v :=
+  (m.fst, s2EqToHom2 C x v.fst _ _ m.snd)
+
+def laxCosliceToCommaObj (C : Strict2Cat) (x : s2Obj C) (u : LaxCosliceObj C x) :
+    LaxCommaObj Terminal2Cat C C (constStrict2Data C x) (idStrict2Data C) :=
+  (tt, (u.fst, u.snd))
+
+def laxCosliceToCommaHom (C : Strict2Cat) (x : s2Obj C)
+    (u v : LaxCosliceObj C x)
+    (m : LaxCosliceHom C x u v) :
+    LaxCommaHom Terminal2Cat C C (constStrict2Data C x) (idStrict2Data C)
+      (laxCosliceToCommaObj C x u)
+      (laxCosliceToCommaObj C x v) :=
+  (tt,
+    (m.fst,
+     s2VComp2 C x v.fst _ v.snd _
+      (s2EqToHom2 C x v.fst v.snd (s2Comp1 C x x v.fst v.snd (s2Id1 C x))
+        (Eq.symm (s2Id1Right C x v.fst v.snd)))
+      m.snd))
+
+theorem laxCommaLocallyPosetalHom_ext (A B D : Strict2Cat)
+    (hProp2D : forall (x y : s2Obj D) (f g : s2Hom1 D x y), IsProp (s2Hom2 D x y f g))
+    (F : Strict2Functor2Data A D) (G : Strict2Functor2Data B D)
+    (p q : LaxCommaObj A B D F G)
+    (m1 m2 : LaxCommaHom A B D F G p q)
+    (hU : m1.fst = m2.fst)
+    (hV : m1.snd.fst = m2.snd.fst) :
+    m1 = m2 :=
+  Eq.rec
+    (s2Hom1 A p.fst q.fst)
+    m1.fst
+    (fun (u2 : s2Hom1 A p.fst q.fst) (_ : m1.fst = u2) =>
+      forall (rest2 :
+        Sigma (v : s2Hom1 B p.snd.fst q.snd.fst),
+          s2Hom2 D
+            (strictMap0 A D F p.fst)
+            (strictMap0 B D G q.snd.fst)
+            (s2Comp1 D _ _ _ (strictMap1 B D G p.snd.fst q.snd.fst v) p.snd.snd)
+            (s2Comp1 D _ _ _ q.snd.snd (strictMap1 A D F p.fst q.fst u2))),
+        m1.snd.fst = rest2.fst ->
+        m1 = (u2, rest2))
+    (fun rest2 hV0 =>
+      congrArg
+        (fun r => ((m1.fst, r) : LaxCommaHom A B D F G p q))
+        (sigma_prop_ext
+          (s2Hom1 B p.snd.fst q.snd.fst)
+          (fun v =>
+            s2Hom2 D
+              (strictMap0 A D F p.fst)
+              (strictMap0 B D G q.snd.fst)
+              (s2Comp1 D _ _ _ (strictMap1 B D G p.snd.fst q.snd.fst v) p.snd.snd)
+              (s2Comp1 D _ _ _ q.snd.snd (strictMap1 A D F p.fst q.fst m1.fst)))
+          (fun _ => hProp2D _ _ _ _)
+          m1.snd
+          rest2
+          hV0))
+    m2.fst
+    hU
+    m2.snd
+    hV
+
+/-- Locally-posetal 2-categories (`IsProp` 2-cells) upgrade `(F ↓_lax G)` immediately into a
+    verified `Cat1` (`LaxCommaLocallyPosetalCat1`, `0` axioms)! -/
+def LaxCommaLocallyPosetalCat1 (A B D : Strict2Cat)
+    (hProp2D : forall (x y : s2Obj D) (f g : s2Hom1 D x y), IsProp (s2Hom2 D x y f g))
+    (F : Strict2Functor2Data A D) (G : Strict2Functor2Data B D) : Cat1 :=
+  let ObjT := LaxCommaObj A B D F G
+  let HomT := LaxCommaHom A B D F G
+  let homExt := laxCommaLocallyPosetalHom_ext A B D hProp2D F G
+  (ObjT,
+    (HomT,
+      (laxCommaId A B D F G,
+        (laxCommaComp A B D F G,
+          (fun (p q : ObjT) (m : HomT p q) =>
+            homExt p q (laxCommaComp A B D F G p q q (laxCommaId A B D F G q) m) m
+              (s2Id1Left A p.fst q.fst m.fst)
+              (s2Id1Left B p.snd.fst q.snd.fst m.snd.fst),
+            (fun (p q : ObjT) (m : HomT p q) =>
+              homExt p q (laxCommaComp A B D F G p p q m (laxCommaId A B D F G p)) m
+                (s2Id1Right A p.fst q.fst m.fst)
+                (s2Id1Right B p.snd.fst q.snd.fst m.snd.fst),
+             fun (w x y z : ObjT) (h : HomT y z) (g : HomT x y) (f : HomT w x) =>
+              homExt w z
+                (laxCommaComp A B D F G w y z h (laxCommaComp A B D F G w x y g f))
+                (laxCommaComp A B D F G w x z (laxCommaComp A B D F G x y z h g) f)
+                (s2Assoc1 A w.fst x.fst y.fst z.fst h.fst g.fst f.fst)
+                (s2Assoc1 B w.snd.fst x.snd.fst y.snd.fst z.snd.fst h.snd.fst g.snd.fst f.snd.fst)))))))
+
+-- ============================================================================
+-- 5. Concrete Walking Directed 2-Cell `Walking2CellStrict2Cat` & Unconditional Lax Coslice Separation
+-- ============================================================================
+
+def gf3_empty_isProp : IsProp Empty :=
+  fun (e : Empty) => Empty.rec (fun _ => forall (e2 : Empty), e = e2) e
+
+def gf3_empty_isSet : IsSetGrpd Empty :=
+  IsTruncFromProp.succ 0 Empty gf3_empty_isProp
+
+def boolLe2Cell : Bool -> Bool -> Type :=
+  Bool.rec
+    (fun _ => Bool -> Type)
+    (fun (_ : Bool) => Unit)
+    (fun (b2 : Bool) => Bool.rec (fun _ => Type) Empty Unit b2)
+
+theorem boolLe2Cell_isProp : forall (b1 b2 : Bool), IsProp (boolLe2Cell b1 b2) :=
+  Bool.rec
+    (fun b1 => forall (b2 : Bool), IsProp (boolLe2Cell b1 b2))
+    (fun (_ : Bool) => IsTruncFromProp.unit 0)
+    (Bool.rec
+      (fun b2 => IsProp (boolLe2Cell true b2))
+      gf3_empty_isProp
+      (IsTruncFromProp.unit 0))
+
+theorem boolLe2Cell_isSet (b1 b2 : Bool) : IsSetGrpd (boolLe2Cell b1 b2) :=
+  IsTruncFromProp.succ 0 (boolLe2Cell b1 b2) (boolLe2Cell_isProp b1 b2)
+
+def boolLeId : forall (b : Bool), boolLe2Cell b b :=
+  Bool.rec (fun b => boolLe2Cell b b) tt tt
+
+def boolLeComp :
+    forall (b1 b2 b3 : Bool),
+      boolLe2Cell b2 b3 -> boolLe2Cell b1 b2 -> boolLe2Cell b1 b3 :=
+  Bool.rec
+    (fun b1 =>
+      forall (b2 b3 : Bool),
+        boolLe2Cell b2 b3 -> boolLe2Cell b1 b2 -> boolLe2Cell b1 b3)
+    (fun _ _ _ _ => tt)
+    (Bool.rec
+      (fun b2 =>
+        forall (b3 : Bool),
+          boolLe2Cell b2 b3 -> boolLe2Cell true b2 -> boolLe2Cell true b3)
+      (fun b3 _ (h12 : Empty) => Empty.rec (fun _ => boolLe2Cell true b3) h12)
+      (fun _ h23 _ => h23))
+
+def BoolIntervalCat1 : Cat1 :=
+  (Bool,
+    (boolLe2Cell,
+      (boolLeId,
+        (boolLeComp,
+          (fun b1 b2 f => boolLe2Cell_isProp b1 b2 _ f,
+            (fun b1 b2 f => boolLe2Cell_isProp b1 b2 _ f,
+             fun b0 _ _ b3 _ _ _ => boolLe2Cell_isProp b0 b3 _ _))))))
+
+def gf3Absurd {R : Type} (e : Empty) : R :=
+  Empty.rec (fun _ => R) e
+
+def EmptyCat1 : Cat1 :=
+  (Empty,
+    (fun (_ _ : Empty) => Empty,
+      (fun (e : Empty) => e,
+        (fun (e : Empty) _ _ _ _ => e,
+          (fun (e : Empty) => gf3Absurd e,
+            (fun (e : Empty) => gf3Absurd e,
+             fun (e : Empty) => gf3Absurd e))))))
+
+def w2cHomCat : Bool -> Bool -> Cat1 :=
+  Bool.rec
+    (fun _ => Bool -> Cat1)
+    (fun (y : Bool) => Bool.rec (fun _ => Cat1) UnitCat1 BoolIntervalCat1 y)
+    (fun (y : Bool) => Bool.rec (fun _ => Cat1) EmptyCat1 UnitCat1 y)
+
+theorem w2cHSet2 :
+    forall (x y : Bool) (f g : cObj (w2cHomCat x y)),
+      IsSetGrpd (cHom (w2cHomCat x y) f g) :=
+  Bool.rec
+    (fun x =>
+      forall (y : Bool) (f g : cObj (w2cHomCat x y)),
+        IsSetGrpd (cHom (w2cHomCat x y) f g))
+    (Bool.rec
+      (fun y =>
+        forall (f g : cObj (w2cHomCat false y)),
+          IsSetGrpd (cHom (w2cHomCat false y) f g))
+      (fun _ _ => unit_isSet)
+      (fun f g => boolLe2Cell_isSet f g))
+    (Bool.rec
+      (fun y =>
+        forall (f g : cObj (w2cHomCat true y)),
+          IsSetGrpd (cHom (w2cHomCat true y) f g))
+      (fun (f : Empty) => gf3Absurd f)
+      (fun _ _ => unit_isSet))
+
+theorem w2cHProp2 :
+    forall (x y : Bool) (f g : cObj (w2cHomCat x y)),
+      IsProp (cHom (w2cHomCat x y) f g) :=
+  Bool.rec
+    (fun x =>
+      forall (y : Bool) (f g : cObj (w2cHomCat x y)),
+        IsProp (cHom (w2cHomCat x y) f g))
+    (Bool.rec
+      (fun y =>
+        forall (f g : cObj (w2cHomCat false y)),
+          IsProp (cHom (w2cHomCat false y) f g))
+      (fun _ _ => IsTruncFromProp.unit 0)
+      (fun f g => boolLe2Cell_isProp f g))
+    (Bool.rec
+      (fun y =>
+        forall (f g : cObj (w2cHomCat true y)),
+          IsProp (cHom (w2cHomCat true y) f g))
+      (fun (f : Empty) => gf3Absurd f)
+      (fun _ _ => IsTruncFromProp.unit 0))
+
+def w2cId1 : forall (x : Bool), cObj (w2cHomCat x x) :=
+  Bool.rec (fun x => cObj (w2cHomCat x x)) tt tt
+
+def w2cComp1 :
+    forall (x y z : Bool),
+      cObj (w2cHomCat y z) -> cObj (w2cHomCat x y) -> cObj (w2cHomCat x z) :=
+  Bool.rec
+    (fun x =>
+      forall (y z : Bool),
+        cObj (w2cHomCat y z) -> cObj (w2cHomCat x y) -> cObj (w2cHomCat x z))
+    (Bool.rec
+      (fun y =>
+        forall (z : Bool),
+          cObj (w2cHomCat y z) -> cObj (w2cHomCat false y) -> cObj (w2cHomCat false z))
+      (Bool.rec
+        (fun z => cObj (w2cHomCat false z) -> Unit -> cObj (w2cHomCat false z))
+        (fun _ _ => tt)
+        (fun g _ => g))
+      (Bool.rec
+        (fun z => cObj (w2cHomCat true z) -> Bool -> cObj (w2cHomCat false z))
+        (fun (g : Empty) _ => gf3Absurd g)
+        (fun _ f => f)))
+    (Bool.rec
+      (fun y =>
+        forall (z : Bool),
+          cObj (w2cHomCat y z) -> cObj (w2cHomCat true y) -> cObj (w2cHomCat true z))
+      (fun _ _ (f : Empty) => gf3Absurd f)
+      (Bool.rec
+        (fun z => cObj (w2cHomCat true z) -> Unit -> cObj (w2cHomCat true z))
+        (fun (g : Empty) _ => gf3Absurd g)
+        (fun _ _ => tt)))
+
+def w2cHComp2 :
+    forall (x y z : Bool)
+      (g1 g2 : cObj (w2cHomCat y z))
+      (f1 f2 : cObj (w2cHomCat x y)),
+      cHom (w2cHomCat y z) g1 g2 ->
+      cHom (w2cHomCat x y) f1 f2 ->
+      cHom (w2cHomCat x z) (w2cComp1 x y z g1 f1) (w2cComp1 x y z g2 f2) :=
+  Bool.rec
+    (fun x =>
+      forall (y z : Bool)
+        (g1 g2 : cObj (w2cHomCat y z))
+        (f1 f2 : cObj (w2cHomCat x y)),
+        cHom (w2cHomCat y z) g1 g2 ->
+        cHom (w2cHomCat x y) f1 f2 ->
+        cHom (w2cHomCat x z) (w2cComp1 x y z g1 f1) (w2cComp1 x y z g2 f2))
+    (Bool.rec
+      (fun y =>
+        forall (z : Bool)
+          (g1 g2 : cObj (w2cHomCat y z))
+          (f1 f2 : cObj (w2cHomCat false y)),
+          cHom (w2cHomCat y z) g1 g2 ->
+          cHom (w2cHomCat false y) f1 f2 ->
+          cHom (w2cHomCat false z) (w2cComp1 false y z g1 f1) (w2cComp1 false y z g2 f2))
+      (Bool.rec
+        (fun z =>
+          forall (g1 g2 : cObj (w2cHomCat false z)) (f1 f2 : Unit),
+            cHom (w2cHomCat false z) g1 g2 ->
+            Unit ->
+            cHom (w2cHomCat false z) (w2cComp1 false false z g1 f1) (w2cComp1 false false z g2 f2))
+        (fun _ _ _ _ _ _ => tt)
+        (fun _ _ _ _ bg _ => bg))
+      (Bool.rec
+        (fun z =>
+          forall (g1 g2 : cObj (w2cHomCat true z)) (f1 f2 : Bool),
+            cHom (w2cHomCat true z) g1 g2 ->
+            boolLe2Cell f1 f2 ->
+            cHom (w2cHomCat false z) (w2cComp1 false true z g1 f1) (w2cComp1 false true z g2 f2))
+        (fun (g1 : Empty) => gf3Absurd g1)
+        (fun _ _ _ _ _ af => af)))
+    (Bool.rec
+      (fun y =>
+        forall (z : Bool)
+          (g1 g2 : cObj (w2cHomCat y z))
+          (f1 f2 : cObj (w2cHomCat true y)),
+          cHom (w2cHomCat y z) g1 g2 ->
+          cHom (w2cHomCat true y) f1 f2 ->
+          cHom (w2cHomCat true z) (w2cComp1 true y z g1 f1) (w2cComp1 true y z g2 f2))
+      (fun _ _ _ (f1 : Empty) => gf3Absurd f1)
+      (Bool.rec
+        (fun z =>
+          forall (g1 g2 : cObj (w2cHomCat true z)) (f1 f2 : Unit),
+            cHom (w2cHomCat true z) g1 g2 ->
+            Unit ->
+            cHom (w2cHomCat true z) (w2cComp1 true true z g1 f1) (w2cComp1 true true z g2 f2))
+        (fun (g1 : Empty) => gf3Absurd g1)
+        (fun _ _ _ _ _ _ => tt)))
+
+theorem w2cIdLeft1 :
+    forall (x y : Bool) (f : cObj (w2cHomCat x y)),
+      w2cComp1 x y y (w2cId1 y) f = f :=
+  Bool.rec
+    (fun x => forall (y : Bool) (f : cObj (w2cHomCat x y)), w2cComp1 x y y (w2cId1 y) f = f)
+    (Bool.rec
+      (fun y => forall (f : cObj (w2cHomCat false y)), w2cComp1 false y y (w2cId1 y) f = f)
+      (fun _ => rfl)
+      (fun _ => rfl))
+    (Bool.rec
+      (fun y => forall (f : cObj (w2cHomCat true y)), w2cComp1 true y y (w2cId1 y) f = f)
+      (fun (f : Empty) => gf3Absurd f)
+      (fun _ => rfl))
+
+theorem w2cIdRight1 :
+    forall (x y : Bool) (f : cObj (w2cHomCat x y)),
+      w2cComp1 x x y f (w2cId1 x) = f :=
+  Bool.rec
+    (fun x => forall (y : Bool) (f : cObj (w2cHomCat x y)), w2cComp1 x x y f (w2cId1 x) = f)
+    (Bool.rec
+      (fun y => forall (f : cObj (w2cHomCat false y)), w2cComp1 false false y f (w2cId1 false) = f)
+      (fun _ => rfl)
+      (fun _ => rfl))
+    (Bool.rec
+      (fun y => forall (f : cObj (w2cHomCat true y)), w2cComp1 true true y f (w2cId1 true) = f)
+      (fun (f : Empty) => gf3Absurd f)
+      (fun _ => rfl))
+
+theorem w2cAssoc1 :
+    forall (w x y z : Bool)
+      (h : cObj (w2cHomCat y z))
+      (g : cObj (w2cHomCat x y))
+      (f : cObj (w2cHomCat w x)),
+      w2cComp1 w y z h (w2cComp1 w x y g f) =
+        w2cComp1 w x z (w2cComp1 x y z h g) f :=
+  Bool.rec
+    (fun w =>
+      forall (x y z : Bool)
+        (h : cObj (w2cHomCat y z))
+        (g : cObj (w2cHomCat x y))
+        (f : cObj (w2cHomCat w x)),
+        w2cComp1 w y z h (w2cComp1 w x y g f) =
+          w2cComp1 w x z (w2cComp1 x y z h g) f)
+    (Bool.rec
+      (fun x =>
+        forall (y z : Bool)
+          (h : cObj (w2cHomCat y z))
+          (g : cObj (w2cHomCat x y))
+          (f : cObj (w2cHomCat false x)),
+          w2cComp1 false y z h (w2cComp1 false x y g f) =
+            w2cComp1 false x z (w2cComp1 x y z h g) f)
+      (Bool.rec
+        (fun y =>
+          forall (z : Bool)
+            (h : cObj (w2cHomCat y z))
+            (g : cObj (w2cHomCat false y))
+            (f : Unit),
+            w2cComp1 false y z h (w2cComp1 false false y g f) =
+              w2cComp1 false false z (w2cComp1 false y z h g) f)
+        (Bool.rec
+          (fun z =>
+            forall (h : cObj (w2cHomCat false z)) (g f : Unit),
+              w2cComp1 false false z h (w2cComp1 false false false g f) =
+                w2cComp1 false false z (w2cComp1 false false z h g) f)
+          (fun _ _ _ => rfl)
+          (fun _ _ _ => rfl))
+        (Bool.rec
+          (fun z =>
+            forall (h : cObj (w2cHomCat true z)) (g : Bool) (f : Unit),
+              w2cComp1 false true z h (w2cComp1 false false true g f) =
+                w2cComp1 false false z (w2cComp1 false true z h g) f)
+          (fun (h : Empty) => gf3Absurd h)
+          (fun _ _ _ => rfl)))
+      (Bool.rec
+        (fun y =>
+          forall (z : Bool)
+            (h : cObj (w2cHomCat y z))
+            (g : cObj (w2cHomCat true y))
+            (f : Bool),
+            w2cComp1 false y z h (w2cComp1 false true y g f) =
+              w2cComp1 false true z (w2cComp1 true y z h g) f)
+        (fun _ _ (g : Empty) => gf3Absurd g)
+        (Bool.rec
+          (fun z =>
+            forall (h : cObj (w2cHomCat true z)) (g : Unit) (f : Bool),
+              w2cComp1 false true z h (w2cComp1 false true true g f) =
+                w2cComp1 false true z (w2cComp1 true true z h g) f)
+          (fun (h : Empty) => gf3Absurd h)
+          (fun _ _ _ => rfl))))
+    (Bool.rec
+      (fun x =>
+        forall (y z : Bool)
+          (h : cObj (w2cHomCat y z))
+          (g : cObj (w2cHomCat x y))
+          (f : cObj (w2cHomCat true x)),
+          w2cComp1 true y z h (w2cComp1 true x y g f) =
+            w2cComp1 true x z (w2cComp1 x y z h g) f)
+      (fun _ _ _ _ (f : Empty) => gf3Absurd f)
+      (Bool.rec
+        (fun y =>
+          forall (z : Bool)
+            (h : cObj (w2cHomCat y z))
+            (g : cObj (w2cHomCat true y))
+            (f : Unit),
+            w2cComp1 true y z h (w2cComp1 true true y g f) =
+              w2cComp1 true true z (w2cComp1 true y z h g) f)
+        (fun _ _ (g : Empty) => gf3Absurd g)
+        (Bool.rec
+          (fun z =>
+            forall (h : cObj (w2cHomCat true z)) (g f : Unit),
+              w2cComp1 true true z h (w2cComp1 true true true g f) =
+                w2cComp1 true true z (w2cComp1 true true z h g) f)
+          (fun (h : Empty) => gf3Absurd h)
+          (fun _ _ _ => rfl))))
+
+/-- **The Walking Directed 2-Cell (`Walking2CellStrict2Cat : Strict2Cat`, `0` Axioms)**:
+    Two 0-cells `false, true`, two parallel 1-cells `false, true : false → true` (`bot, top`),
+    and a unique non-invertible directed 2-cell `tt : bot ⇒ top` (`top ⇒ bot` is `Empty`)! -/
+def Walking2CellStrict2Cat : Strict2Cat :=
+  (Bool,
+    (w2cHomCat,
+      (w2cHSet2,
+        (w2cId1,
+          (w2cComp1,
+            (w2cHComp2,
+              (fun x y z g f => w2cHProp2 x z _ _ _ _,
+                (fun x y z g1 g2 g3 f1 f2 f3 b2 b1 a2 a1 => w2cHProp2 x z _ _ _ _,
+                  (w2cIdLeft1, (w2cIdRight1, w2cAssoc1))))))))))
+
+def Walking2CellLaxCosliceCat1 : Cat1 :=
+  LaxCommaLocallyPosetalCat1
+    Terminal2Cat
+    Walking2CellStrict2Cat
+    Walking2CellStrict2Cat
+    w2cHProp2
+    (constStrict2Data Walking2CellStrict2Cat false)
+    (idStrict2Data Walking2CellStrict2Cat)
+
+/-- **Unconditional Ara–Guetta Lax Coslice Inhabitation (`walking2Cell_laxCoslice_botToTop`)**:
+    In `(false ↓_lax Walking2CellStrict2Cat)`, the triangle `(id_true, α : id_true ∘ bot ⇒ top)`
+    positively inhabits `LaxCosliceHom Walking2CellStrict2Cat false (true, false) (true, true)`! -/
+def walking2Cell_laxCoslice_botToTop :
+    LaxCosliceHom Walking2CellStrict2Cat false (true, false) (true, true) :=
+  (tt, tt)
+
+/-- **Unconditional Strict Coslice Non-Existence (`walking2Cell_strictCoslice_botToTop_empty`)**:
+    In `(false ↓_strict Walking2CellStrict2Cat)`, ANY strict triangle `(true, false) → (true, true)`
+    is provably `Empty` (`false = true -> Empty`)! -/
+theorem walking2Cell_strictCoslice_botToTop_empty
+    (m : StrictCosliceHom Walking2CellStrict2Cat false (true, false) (true, true)) :
+    Empty :=
+  Eq.ndrec Bool false (fun (b : Bool) => Bool.rec (fun _ => Type) Unit Empty b) tt true m.snd
+
+end HigherCategory

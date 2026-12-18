@@ -2,7 +2,7 @@
   "id": "L1-poster-col1-universes-duality-grpd",
   "level": "L1",
   "title": "Poster Column I (Cards 1–3): Universes, Bitstream Duality, WType, & Nat-Indexed Trunc",
-  "summary": "Universe stratification across Grpd, StrictCat, and GrayCat; the involuntary bitstream duality group D = Z2* x Z2 and bunched contexts; and Kernel v2.1.0 WType trees and uniform HoTT (d-1)-truncations.",
+  "summary": "Universe stratification across Grpd, StrictCat, and GrayCat; the involutive bitstream duality group D = Z2* x Z2 and bunched contexts; and Kernel v2.1.0 WType trees and uniform HoTT (d-1)-truncations.",
   "volumeSlug": "vol0",
   "sectionAnchor": "chapter-7",
   "evidenceIds": [
@@ -21,7 +21,7 @@
     "kind": "title",
     "heading": "Context: Column I of the Specification Poster",
     "bullets": [
-      "Column I establishes the three foundational layers of Kernel `v2.1.0`: universe classifiers, bitstream variance locks, and univalent `Grpd(u)` with `WType` and `Trunc`."
+      "Column I establishes the three foundational layers of Kernel `v2.8.0`: universe classifiers, bitstream variance locks, and univalent `Grpd(u)` with `WType` and `Trunc`."
     ],
     "narration": "Column one of the specification poster establishes the foundational substrate of endash: stratified category and groupoid universes, bit-packed variance dualities over bunched contexts, and the univalent groupoid layer."
   },

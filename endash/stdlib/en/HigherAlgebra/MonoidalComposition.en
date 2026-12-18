@@ -1,0 +1,389 @@
+/- Composition preserves the action laws. All equations are paths in
+   the actual Hom types, with no proof irrelevance or set hypothesis. -/
+import HigherAlgebra.MonoidalActions
+namespace HigherAlgebra
+
+def times (A : PointedOneObjGroupoidMonoid) := binary (baseG A) (tG A)
+def points (A : PointedOneObjGroupoidMonoid) := Carrier (baseG A)
+def arrows (A : PointedOneObjGroupoidMonoid) := Arr (baseG A)
+def objM (A B : PointedOneObjGroupoidMonoid) (F : PointedOneObjMonoidalMap A B) :=
+  @PointedOneObjMonoidalMap.map1 A B F
+def arrM (A B : PointedOneObjGroupoidMonoid) (F : PointedOneObjMonoidalMap A B) :=
+  @PointedOneObjMonoidalMap.map2 A B F
+def binaryM (A B : PointedOneObjGroupoidMonoid) (F : PointedOneObjMonoidalMap A B) :=
+  @PointedOneObjMonoidalMap.mulIso2 A B F
+def unitM (A B : PointedOneObjGroupoidMonoid) (F : PointedOneObjMonoidalMap A B) :=
+  @PointedOneObjMonoidalMap.unitIso2 A B F
+
+theorem tId (A : PointedOneObjGroupoidMonoid) (x y : points A) :
+    pMul2 A (gid (baseG A) x) (gid (baseG A) y) = gid (baseG A) (times A x y) :=
+  @GMap.onId (Sq (baseG A)) (baseG A) (tG A) (x,y)
+
+theorem tComp (A : PointedOneObjGroupoidMonoid)
+    {x y z u v w : points A} (g : arrows A y z) (f : arrows A x y)
+    (q : arrows A v w) (p : arrows A u v) :
+    pMul2 A (gComp (baseG A) g f) (gComp (baseG A) q p) =
+      gComp (baseG A) (pMul2 A g q) (pMul2 A f p) :=
+  @GMap.onComp (Sq (baseG A)) (baseG A) (tG A) (x,u) (y,v) (z,w) (g,q) (f,p)
+
+theorem idTail (G : GroupoidCore1) (x y : Carrier G) (p : Arr G x y)
+    (u : Arr G x x) (e : u = gid G x) : gComp G p u = p :=
+  Eq.trans (congrArg (fun (v : Arr G x x) => gComp G p v) e) (@GroupoidCore1.gidRight G x y p)
+
+theorem twoIdTail (G : GroupoidCore1) (x y : Carrier G) (p : Arr G x y)
+    (u : Arr G x x) (e : u = gid G x) : gComp G p (gComp G (gid G x) u) = p :=
+  idTail G x y p (gComp G (gid G x) u) (Eq.trans (@GroupoidCore1.gidLeft G x x u) e)
+
+theorem twoIdHead (G : GroupoidCore1) (x y : Carrier G) (p : Arr G x y)
+    (u : Arr G y y) (e : u = gid G y) : gComp G (gid G y) (gComp G u p) = p :=
+  Eq.trans (@GroupoidCore1.gidLeft G x y (gComp G u p))
+    (Eq.trans (congrArg (fun (v : Arr G y y) => gComp G v p) e) (@GroupoidCore1.gidLeft G x y p))
+
+def monoidalId (A : PointedOneObjGroupoidMonoid) : PointedOneObjMonoidalMap A A :=
+  let G := baseG A
+  let m := times A
+  let i := gid G
+  @PointedOneObjMonoidalMap.mk A A (gId G) (i (eG A)) (gIdentity (Sq G) G (tG A))
+    (fun x y z =>
+      let a := @PointedOneObjGroupoidMonoid.assoc2 A x y z
+      let b := m (m x y) z
+      let c := m x (m y z)
+      Eq.trans (twoIdTail G b c a (pMul2 A (i (m x y)) (i z)) (tId A (m x y) z))
+        (Eq.symm (twoIdHead G b c a (pMul2 A (i x) (i (m y z))) (tId A x (m y z)))))
+    (fun y => twoIdTail G (m (eG A) y) y (@PointedOneObjGroupoidMonoid.leftUnit2 A y)
+      (pMul2 A (i (eG A)) (i y)) (tId A (eG A) y))
+    (fun x => twoIdTail G (m x (eG A)) x (@PointedOneObjGroupoidMonoid.rightUnit2 A x)
+      (pMul2 A (i x) (i (eG A))) (tId A x (eG A)))
+
+def iconId (A B : PointedOneObjGroupoidMonoid) (F : PointedOneObjMonoidalMap A B) :
+    OneObjMonoidalNatIso A B F F :=
+  let G := baseG B
+  let i := gid G
+  let f := objM A B F
+  @OneObjMonoidalNatIso.mk A B F F (gIdentity (baseG A) G (underlying A B F))
+    (@GroupoidCore1.gidLeft G (eG B) (f (eG A)) (unitM A B F))
+    (fun x y =>
+      let a := times B (f x) (f y)
+      let b := f (times A x y)
+      let p := binaryM A B F x y
+      Eq.trans (@GroupoidCore1.gidLeft G a b p)
+        (Eq.symm (idTail G a b p (pMul2 B (i (f x)) (i (f y))) (tId B (f x) (f y)))))
+
+def iconVertical (A B : PointedOneObjGroupoidMonoid)
+    (F G H : PointedOneObjMonoidalMap A B)
+    (v : OneObjMonoidalNatIso A B G H) (u : OneObjMonoidalNatIso A B F G) :
+    OneObjMonoidalNatIso A B F H :=
+  let K := baseG B
+  let f := objM A B F
+  let g := objM A B G
+  let h := objM A B H
+  let t := @OneObjMonoidalNatIso.theta A B F G u
+  let s := @OneObjMonoidalNatIso.theta A B G H v
+  let e := eG A
+  @OneObjMonoidalNatIso.mk A B F H
+    (gVertical (baseG A) K (underlying A B F) (underlying A B G) (underlying A B H)
+      (@OneObjMonoidalNatIso.natural A B G H v) (@OneObjMonoidalNatIso.natural A B F G u))
+    (Eq.trans (Eq.symm (@GroupoidCore1.gassoc K (eG B) (f e) (g e) (h e) (s e) (t e) (unitM A B F)))
+      (Eq.trans (congrArg (fun (p : Arr K (eG B) (g e)) => gComp K (s e) p)
+          (@OneObjMonoidalNatIso.unitCoh A B F G u))
+        (@OneObjMonoidalNatIso.unitCoh A B G H v)))
+    (fun x y =>
+      let z := times A x y
+      let a := times B (f x) (f y)
+      let b := times B (g x) (g y)
+      let c := times B (h x) (h y)
+      let p := binaryM A B F x y
+      let q := binaryM A B G x y
+      let r := binaryM A B H x y
+      Eq.trans (Eq.symm (gPaste K a (f z) b (g z) c (h z) p q r
+          (pMul2 B (t x) (t y)) (t z) (pMul2 B (s x) (s y)) (s z)
+          (Eq.symm (@OneObjMonoidalNatIso.mulCoh A B F G u x y))
+          (Eq.symm (@OneObjMonoidalNatIso.mulCoh A B G H v x y))))
+        (congrArg (fun (j : Arr K a c) => gComp K r j) (Eq.symm (tComp B (s x) (t x) (s y) (t y)))))
+
+theorem iconVerticalBeta (A B : PointedOneObjGroupoidMonoid)
+    (F G H : PointedOneObjMonoidalMap A B)
+    (v : OneObjMonoidalNatIso A B G H) (u : OneObjMonoidalNatIso A B F G) (x : points A) :
+    @OneObjMonoidalNatIso.theta A B F H (iconVertical A B F G H v u) x =
+      gComp (baseG B) (@OneObjMonoidalNatIso.theta A B G H v x)
+        (@OneObjMonoidalNatIso.theta A B F G u x) := rfl
+
+def gPull (A B C : GroupoidCore1) (F H : GMap B C) (t : GNatural B C F H) (K : GMap A B) :
+    GNatural A C (gCompose A B C F K) (gCompose A B C H K) :=
+  let f := @GMap.obj A B K
+  @GNatural.mk A C (gCompose A B C F K) (gCompose A B C H K)
+    (fun x => @GNatural.component B C F H t (f x))
+    (fun x y p => @GNatural.square B C F H t (f x) (f y) (@GMap.cell A B K x y p))
+
+def gPush (A B C : GroupoidCore1) (K : GMap B C) (F H : GMap A B) (t : GNatural A B F H) :
+    GNatural A C (gCompose A B C K F) (gCompose A B C K H) :=
+  let f := @GMap.obj A B F
+  let g := @GMap.obj A B H
+  let k := @GMap.cell B C K
+  let s := @GNatural.component A B F H t
+  @GNatural.mk A C (gCompose A B C K F) (gCompose A B C K H)
+    (fun x => k (f x) (g x) (s x))
+    (fun x y p =>
+      Eq.trans (Eq.symm (@GMap.onComp B C K (f x) (g x) (g y) (@GMap.cell A B H x y p) (s x)))
+        (Eq.trans (congrArg (k (f x) (g y)) (@GNatural.square A B F H t x y p))
+          (@GMap.onComp B C K (f x) (f y) (g y) (s y) (@GMap.cell A B F x y p))))
+
+def compositeTensorator (A B C : PointedOneObjGroupoidMonoid)
+    (G : PointedOneObjMonoidalMap B C) (F : PointedOneObjMonoidalMap A B) :
+    Tensorator A C (gCompose (baseG A) (baseG B) (baseG C) (underlying B C G) (underlying A B F)) :=
+  let X := baseG A
+  let Y := baseG B
+  let Z := baseG C
+  let f := underlying A B F
+  let g := underlying B C G
+  let ff := gTimes X X Y Y f f
+  gVertical (Sq X) Z (gCompose (Sq X) (Sq Y) Z (tensorSource B C g) ff)
+    (gCompose (Sq X) Y Z g (tensorSource A B f)) (gCompose (Sq X) Y Z g (tensorTarget A B f))
+    (gPush (Sq X) Y Z g (tensorSource A B f) (tensorTarget A B f) (@PointedOneObjMonoidalMap.tensorator A B F))
+    (gPull (Sq X) (Sq Y) Z (tensorSource B C g) (tensorTarget B C g) (@PointedOneObjMonoidalMap.tensorator B C G) ff)
+
+-- Move a naturality square through two adjacent compositions.
+theorem slide (K : GroupoidCore1) (a b c d e u : Carrier K)
+    (p : Arr K a b) (q : Arr K b c) (r : Arr K c d) (s : Arr K d e)
+    (v : Arr K b u) (w : Arr K u d) (square : gComp K r q = gComp K w v) :
+    gComp K (gComp K s r) (gComp K q p) = gComp K (gComp K s w) (gComp K v p) :=
+  calc
+    gComp K (gComp K s r) (gComp K q p) = gComp K s (gComp K r (gComp K q p)) :=
+      Eq.symm (@GroupoidCore1.gassoc K a c d e s r (gComp K q p))
+    _ = gComp K s (gComp K (gComp K r q) p) :=
+      congrArg (fun (v : Arr K a d) => gComp K s v) (@GroupoidCore1.gassoc K a b c d r q p)
+    _ = gComp K s (gComp K (gComp K w v) p) :=
+      congrArg (fun (z : Arr K b d) => gComp K s (gComp K z p)) square
+    _ = gComp K s (gComp K w (gComp K v p)) :=
+      congrArg (fun (v : Arr K a d) => gComp K s v) (Eq.symm (@GroupoidCore1.gassoc K a b u d w v p))
+    _ = gComp K (gComp K s w) (gComp K v p) := @GroupoidCore1.gassoc K a u d e s w (gComp K v p)
+
+theorem tensorPaste (B C : PointedOneObjGroupoidMonoid) (G : PointedOneObjMonoidalMap B C)
+    (x y u v z : points B) (i j : points C)
+    (a : arrows B x y) (b : arrows B u v) (q : arrows B (times B y v) z)
+    (s : arrows C i (objM B C G x)) (t : arrows C j (objM B C G u)) :
+    let Y := baseG B
+    let Z := baseG C
+    let f := objM B C G
+    let g := arrM B C G
+    let m := binaryM B C G
+    gComp Z (gComp Z (g (times B y v) z q) (m y v))
+      (pMul2 C (gComp Z (g x y a) s) (gComp Z (g u v b) t)) =
+    gComp Z (g (times B x u) z (gComp Y q (pMul2 B a b)))
+      (gComp Z (m x u) (pMul2 C s t)) :=
+  let Y := baseG B
+  let Z := baseG C
+  let f := objM B C G
+  let g := arrM B C G
+  let m := binaryM B C G
+  let L := underlying B C G
+  let c := times C i j
+  let d := times C (f x) (f u)
+  let e := times C (f y) (f v)
+  let r := times B x u
+  let l := times B y v
+  let nat := @GNatural.square (Sq Y) Z (tensorSource B C L) (tensorTarget B C L)
+    (@PointedOneObjMonoidalMap.tensorator B C G) (x,u) (y,v) (a,b)
+  let h := gComp Z (g l z q) (m y v)
+  let w := gComp Z (m x u) (pMul2 C s t)
+  Eq.trans (congrArg (fun (p : Arr Z c e) => gComp Z h p) (tComp C (g x y a) s (g u v b) t))
+    (Eq.trans
+      (slide Z c d e (f l) (f z) (f r) (pMul2 C s t) (pMul2 C (g x y a) (g u v b))
+        (m y v) (g l z q) (m x u) (g r l (pMul2 B a b)) (Eq.symm nat))
+      (congrArg (fun (p : Arr Z (f r) (f z)) => gComp Z p w)
+        (Eq.symm (@GMap.onComp Y Z L r l z q (pMul2 B a b)))))
+
+theorem mappedIdTwice (B C : PointedOneObjGroupoidMonoid) (G : PointedOneObjMonoidalMap B C) (x : points B) :
+    let a := objM B C G x
+    let Z := baseG C
+    gComp Z (arrM B C G x x (gid (baseG B) x)) (gid Z a) = gid Z a :=
+  let a := objM B C G x
+  let Z := baseG C
+  Eq.trans (@GroupoidCore1.gidRight Z a a (arrM B C G x x (gid (baseG B) x)))
+    (@PointedOneObjMonoidalMap.map2Id B C G x)
+
+theorem tensorLeft (B C : PointedOneObjGroupoidMonoid) (G : PointedOneObjMonoidalMap B C)
+    (x y u z : points B) (i : points C)
+    (a : arrows B x y) (q : arrows B (times B y u) z) (s : arrows C i (objM B C G x)) :
+    let Y := baseG B
+    let Z := baseG C
+    let f := objM B C G
+    let g := arrM B C G
+    let m := binaryM B C G
+    gComp Z (gComp Z (g (times B y u) z q) (m y u))
+      (pMul2 C (gComp Z (g x y a) s) (gid Z (f u))) =
+    gComp Z (g (times B x u) z (gComp Y q (pMul2 B a (gid Y u))))
+      (gComp Z (m x u) (pMul2 C s (gid Z (f u)))) :=
+  let Y := baseG B
+  let Z := baseG C
+  let f := objM B C G
+  let g := arrM B C G
+  let h := gComp Z (g (times B y u) z q) (binaryM B C G y u)
+  Eq.trans (congrArg (fun (p : Arr Z (f u) (f u)) =>
+      gComp Z h (pMul2 C (gComp Z (g x y a) s) p)) (Eq.symm (mappedIdTwice B C G u)))
+    (tensorPaste B C G x y u u z i (f u) a (gid Y u) q s (gid Z (f u)))
+
+theorem tensorRight (B C : PointedOneObjGroupoidMonoid) (G : PointedOneObjMonoidalMap B C)
+    (x y u z : points B) (i : points C)
+    (a : arrows B x y) (q : arrows B (times B u y) z) (s : arrows C i (objM B C G x)) :
+    let Y := baseG B
+    let Z := baseG C
+    let f := objM B C G
+    let g := arrM B C G
+    let m := binaryM B C G
+    gComp Z (gComp Z (g (times B u y) z q) (m u y))
+      (pMul2 C (gid Z (f u)) (gComp Z (g x y a) s)) =
+    gComp Z (g (times B u x) z (gComp Y q (pMul2 B (gid Y u) a)))
+      (gComp Z (m u x) (pMul2 C (gid Z (f u)) s)) :=
+  let Y := baseG B
+  let Z := baseG C
+  let f := objM B C G
+  let g := arrM B C G
+  let h := gComp Z (g (times B u y) z q) (binaryM B C G u y)
+  Eq.trans (congrArg (fun (p : Arr Z (f u) (f u)) =>
+      gComp Z h (pMul2 C p (gComp Z (g x y a) s))) (Eq.symm (mappedIdTwice B C G u)))
+    (tensorPaste B C G u u x y z (f u) i (gid Y u) a q (gid Z (f u)) s)
+
+-- Merge a composite on the left of a path in a functor's target.
+theorem merge (Y Z : GroupoidCore1) (F : GMap Y Z)
+    (x y z : Carrier Y) (w : Carrier Z) (q : Arr Y y z) (p : Arr Y x y)
+    (t : Arr Z w (@GMap.obj Y Z F x)) (r : Arr Y x z) (e : gComp Y q p = r) :
+    let f := @GMap.cell Y Z F
+    gComp Z (f y z q) (gComp Z (f x y p) t) = gComp Z (f x z r) t :=
+  let f := @GMap.cell Y Z F
+  let a := @GMap.obj Y Z F
+  Eq.trans (@GroupoidCore1.gassoc Z w (a x) (a y) (a z) (f y z q) (f x y p) t)
+    (congrArg (fun (l : Arr Z (a x) (a z)) => gComp Z l t)
+      (Eq.trans (Eq.symm (@GMap.onComp Y Z F x y z q p)) (congrArg (f x z) e)))
+
+theorem hexPaste (Y Z : GroupoidCore1) (F : GMap Y Z)
+    (x y z u : Carrier Y) (a b : Carrier Z)
+    (q : Arr Y y z) (p : Arr Y x y) (s : Arr Y x u) (r : Arr Y u z)
+    (t : Arr Z a (@GMap.obj Y Z F x)) (l : Arr Z b (@GMap.obj Y Z F u)) (e : Arr Z a b)
+    (lawF : gComp Y q p = gComp Y r s)
+    (lawG : gComp Z (@GMap.cell Y Z F x u s) t = gComp Z l e) :
+    let f := @GMap.cell Y Z F
+    gComp Z (f y z q) (gComp Z (f x y p) t) = gComp Z (gComp Z (f u z r) l) e :=
+  let f := @GMap.cell Y Z F
+  let v := @GMap.obj Y Z F
+  Eq.trans (merge Y Z F x y z a q p t (gComp Y r s) lawF)
+    (Eq.trans (Eq.symm (merge Y Z F x u z a r s t (gComp Y r s) rfl))
+      (Eq.trans (congrArg (fun (j : Arr Z a (v u)) => gComp Z (f u z r) j) lawG)
+        (@GroupoidCore1.gassoc Z a b (v u) (v z) (f u z r) l e)))
+
+def leftLeg (A B : PointedOneObjGroupoidMonoid) (F : PointedOneObjMonoidalMap A B)
+    (x y z : points A) :=
+  let f := objM A B F
+  let m := binaryM A B F
+  gComp (baseG B) (m (times A x y) z) (pMul2 B (m x y) (gid (baseG B) (f z)))
+
+def rightLeg (A B : PointedOneObjGroupoidMonoid) (F : PointedOneObjMonoidalMap A B)
+    (x y z : points A) :=
+  let f := objM A B F
+  let m := binaryM A B F
+  gComp (baseG B) (m x (times A y z)) (pMul2 B (gid (baseG B) (f x)) (m y z))
+
+def alphaM (A : PointedOneObjGroupoidMonoid) := @PointedOneObjGroupoidMonoid.assoc2 A
+
+theorem hex (A B : PointedOneObjGroupoidMonoid) (F : PointedOneObjMonoidalMap A B)
+    (x y z : points A) :
+    let f := objM A B F
+    let m := times A
+    gComp (baseG B) (arrM A B F (m (m x y) z) (m x (m y z)) (alphaM A x y z)) (leftLeg A B F x y z) =
+      gComp (baseG B) (rightLeg A B F x y z) (alphaM B (f x) (f y) (f z)) :=
+  let f := objM A B F
+  let t := times B
+  let a := f x
+  let b := f y
+  let c := f z
+  Eq.trans (@PointedOneObjMonoidalMap.hexagonLaw A B F x y z)
+    (@GroupoidCore1.gassoc (baseG B) (t (t a b) c) (t a (t b c)) (t a (f (times A y z))) (f (times A x (times A y z)))
+      (binaryM A B F x (times A y z)) (pMul2 B (gid (baseG B) a) (binaryM A B F y z)) (alphaM B a b c))
+
+def compositeUnit (A B C : PointedOneObjGroupoidMonoid)
+    (G : PointedOneObjMonoidalMap B C) (F : PointedOneObjMonoidalMap A B) :=
+  gComp (baseG C) (arrM B C G (eG B) (objM A B F (eG A)) (unitM A B F)) (unitM B C G)
+
+def compositeMul (A B C : PointedOneObjGroupoidMonoid)
+    (G : PointedOneObjMonoidalMap B C) (F : PointedOneObjMonoidalMap A B) (x y : points A) :=
+  let f := objM A B F
+  gComp (baseG C) (arrM B C G (times B (f x) (f y)) (f (times A x y)) (binaryM A B F x y))
+    (binaryM B C G (f x) (f y))
+
+def monoidalComp (A B C : PointedOneObjGroupoidMonoid)
+    (G : PointedOneObjMonoidalMap B C) (F : PointedOneObjMonoidalMap A B) :
+    PointedOneObjMonoidalMap A C :=
+  let Y := baseG B
+  let Z := baseG C
+  let f := objM A B F
+  let g := objM B C G
+  let m := times A
+  let n := times B
+  let t := times C
+  let v := arrM B C G
+  let H := underlying B C G
+  let p := binaryM A B F
+  let q := binaryM B C G
+  let h := compositeMul A B C G F
+  @PointedOneObjMonoidalMap.mk A C
+    (gCompose (baseG A) Y Z H (underlying A B F)) (compositeUnit A B C G F)
+    (compositeTensorator A B C G F)
+    (fun x y z =>
+      let a := f x
+      let b := f y
+      let c := f z
+      let r := n (n a b) c
+      let s := n a (n b c)
+      let l := f (m (m x y) z)
+      let d := f (m x (m y z))
+      let i := t (t (g a) (g b)) (g c)
+      let j := t (g a) (t (g b) (g c))
+      let alpha := alphaM C (g a) (g b) (g c)
+      let beta := arrM A B F (m (m x y) z) (m x (m y z)) (alphaM A x y z)
+      let step := tensorLeft B C G (n a b) (f (m x y)) c l (t (g a) (g b))
+        (p x y) (p (m x y) z) (q a b)
+      let last := tensorRight B C G (n b c) (f (m y z)) a d (t (g b) (g c))
+        (p y z) (p x (m y z)) (q b c)
+      Eq.trans (congrArg (fun (r1 : Arr Z i (g l)) => gComp Z (v l d beta) r1) step)
+        (Eq.trans
+          (hexPaste Y Z H r l d s i j beta (leftLeg A B F x y z) (alphaM B a b c)
+            (rightLeg A B F x y z) (leftLeg B C G a b c) (rightLeg B C G a b c) alpha
+            (hex A B F x y z) (hex B C G a b c))
+          (Eq.trans
+            (congrArg (fun (r2 : Arr Z j (g d)) => gComp Z r2 alpha) (Eq.symm last))
+            (Eq.symm (@GroupoidCore1.gassoc Z i j (t (g a) (g (f (m y z)))) (g d)
+              (h x (m y z)) (pMul2 C (gid Z (g a)) (h y z)) alpha)))))
+    (fun x =>
+      let a := f x
+      let i := t (eG C) (g a)
+      let r := n (eG B) a
+      let l := f (m (eG A) x)
+      let beta := arrM A B F (m (eG A) x) x (@PointedOneObjGroupoidMonoid.leftUnit2 A x)
+      let step := tensorLeft B C G (eG B) (f (eG A)) a l (eG C)
+        (unitM A B F) (p (eG A) x) (unitM B C G)
+      Eq.trans (congrArg (fun (r1 : Arr Z i (g l)) => gComp Z (v l a beta) r1) step)
+        (Eq.trans (merge Y Z H r l a i beta
+          (gComp Y (p (eG A) x) (pMul2 B (unitM A B F) (gid Y a)))
+          (gComp Z (q (eG B) a) (pMul2 C (unitM B C G) (gid Z (g a))))
+          (@PointedOneObjGroupoidMonoid.leftUnit2 B a) (@PointedOneObjMonoidalMap.leftUnitorLaw A B F x))
+          (@PointedOneObjMonoidalMap.leftUnitorLaw B C G a)))
+    (fun x =>
+      let a := f x
+      let i := t (g a) (eG C)
+      let r := n a (eG B)
+      let l := f (m x (eG A))
+      let beta := arrM A B F (m x (eG A)) x (@PointedOneObjGroupoidMonoid.rightUnit2 A x)
+      let step := tensorRight B C G (eG B) (f (eG A)) a l (eG C)
+        (unitM A B F) (p x (eG A)) (unitM B C G)
+      Eq.trans (congrArg (fun (r1 : Arr Z i (g l)) => gComp Z (v l a beta) r1) step)
+        (Eq.trans (merge Y Z H r l a i beta
+          (gComp Y (p x (eG A)) (pMul2 B (gid Y a) (unitM A B F)))
+          (gComp Z (q a (eG B)) (pMul2 C (gid Z (g a)) (unitM B C G)))
+          (@PointedOneObjGroupoidMonoid.rightUnit2 B a) (@PointedOneObjMonoidalMap.rightUnitorLaw A B F x))
+          (@PointedOneObjMonoidalMap.rightUnitorLaw B C G a)))
+
+theorem monoidalCompBeta (A B C : PointedOneObjGroupoidMonoid)
+    (G : PointedOneObjMonoidalMap B C) (F : PointedOneObjMonoidalMap A B) (x y : points A) :
+    binaryM A C (monoidalComp A B C G F) x y = compositeMul A B C G F x y := rfl
+
+end HigherAlgebra

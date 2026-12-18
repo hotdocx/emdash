@@ -1,0 +1,1413 @@
+/-
+  Phase NW-5 (`ENDASH-V2-7-NATIVE-HOMD-DIAMOND-WEAK-OMEGA-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.7.0`):
+  Module: `HigherCategory.WeakTransformationsAndCaTTComparison`
+
+  Formalizes:
+    1. **Sharp `7 ≤ 5` Skew Postcomposition `(ε_z)_*` & Bénabou Prism Inverse-Associator Obstructions (`NC-49a` ii)**:
+       - Proves constructively on `NatDoublingNativeLaxCat : LaxCat 0` (`a ∘ b = (0 ? b : 2a + b)`)
+         that at `k = 1, d = 1, p = 1, e = 3`, the 2-cell premise `d ∘ p = 3 ≤ 3 = e` is inhabited,
+         whereas postcomposing with `k = 1` demands `(k ∘ d) ∘ p = 7 ≤ 5 = k ∘ e`, which implies
+         `Empty` (`natDoubling_skewPostcomp_7_le_5_empty`), and Bénabou's inverse associator step
+         `(1 ∘ 1) ∘ 1 ⇒ 1 ∘ (1 ∘ 1)` likewise implies `Empty` (`natDoubling_benabouPrism_invAssoc_empty`).
+       - Demonstrates why weak transformation composition and Bénabou's prism require `B : PseudoCat`
+         (invertible `(cassocEquiv B ...).inv`) rather than an arbitrary directed `LaxCat` target!
+    2. **`WeakFunCat` (`WeakLaxTransf`, `WeakOplaxTransf`, `WeakPseudoTransf`, `WeakModif3`, Bénabou Unit Law &
+       6-Step Composition Prism, Vertical & Pre-Whiskered Composition) Over `B : PseudoCat 0` (`NC-49a` i–ii)**:
+       - Defines `WeakLaxTransfData`, `WeakLaxTransfLaws` (2-cell naturality `wltNat2`, Bénabou unit
+         coherence `wltUnit` using `(crunitorEquiv B ...).inv`, and **Bénabou's 6-step composition prism**
+         `wltComp` using `(cassocEquiv B ...).inv`, `cassoc B`, and `(cassocEquiv B ...).inv`),
+         `WeakLaxTransf`, `WeakOplaxTransf`, `WeakPseudoTransf` (1-components equipped with `OmegaEquiv`),
+         and 3-cell modifications `WeakModif3` (`idWeakModif3`, `vcompWeakModif3`, `WeakTransfHomCat1`);
+       - Constructs identity transformations (`idWeakLaxTransfData`), **5-step vertical transformation
+         composition** (`vcompWeakLaxTransfData` using `cassoc B` and `(cassocEquiv B ...).inv`),
+         pre-whiskering along any `H : LaxFun A0 A` (`prewhiskerWeakLaxTransfData`), and the packaged
+         weak mapping category interface `WeakFunCat`;
+       - Instantiates `pointShiftWeakPseudoTransf` on untruncated **`WeakPath Circle : PseudoCat 0`**
+         at `Circle.loop` (`circleLoopWeakPseudoTransf`, refuting triviality `-> Empty`) and on
+         non-abelian **`WeakPath FigureEight : PseudoCat 0`** (`fig8WeakTransf_vcomp_noncomm : ... -> Empty`).
+    3. **Qualified Coherence Triad & Structural External `CaTT` Benchmark Interpreter Into Native
+       `WeakPath(X) : PseudoCat 0` (`NC-49a` iii)**:
+       - Packages and contrasts the **Qualified Coherence Triad**:
+         (I) Internal HoTT path rebracketing `WeakPath(X) ↔ Path(X)` (explicitly qualified against
+             Carlos Simpson's 1998 external Set-based strict 3-groupoid `S^2` theorem),
+         (II) Homwise-fully-faithful Mac Lane telescoping `SpanPseudoCat ↪ CatCart 1` (retaining
+              untruncated `Circle.loop` 3-cells `circleSpanLoop3Cell_ne_id`),
+         (III) Locally-1-truncated `Bicat`: `bicatToNativeLaxCat`, `bicatToNativePseudoCat`, and
+               global `YonedaStrict2Cat B` biequivalence (`bicat_rho_id_comp_lam_id`);
+       - Constructs the structural `WType.rec` external `CaTT` context, simultaneous substitution,
+         and coherence-term interpreter into native **`WeakPath(X) : PseudoCat 0`** (`evalCatt1InWeakPath`,
+         using weak `compCat (WeakPath X) = jTransSym` rather than strict `Eq.trans`), proves universal
+         simultaneous-substitution commutation (`evalCatt1InWeakPath_subst`) and exact globular
+         `globSrc`/`globDst` boundary preservation across **`WeakPath Circle`** (realizing
+         `cattWeakUnit1SynthCert`, `cattWeakUnitLeft1SynthCert`, `cattWeakUnitRight1SynthCert`, and
+         `cattAssoc1SynthCert` as genuine `OmegaEquiv` 2-cells between judgmentally distinct `jTransSym`
+         endpoints) and non-abelian **`WeakPath FigureEight`** (`-> Empty` on 1-loop commutativity).
+-/
+
+import HigherCategory.NativeWeakPathAndSpanPseudoCat
+import HigherCategory.GrayDiagonalAndDiamondUnification
+import HigherCategory.CaTTSemanticModelsAndPiOmega
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 1. Sharp `7 ≤ 5` Skew Postcomposition & Bénabou Inverse-Associator Obstructions
+--    on `NatDoublingNativeLaxCat : LaxCat 0` (`NC-49a` ii, `0` Axioms)
+-- ============================================================================
+
+def natDoublingThree1 : Obj (Hom NatDoublingNativeLaxCat tt tt) :=
+  (tt, 3)
+
+/-- Premise 2-cell `d ∘ p ⇒ e` in `Hom NatDoublingNativeLaxCat tt tt` at `d = 1, p = 1, e = 3`:
+    `1 ∘ 1 = (tt, 3) ≤ (tt, 3)` is constructively inhabited! -/
+def natDoubling_dp_le_e :
+    Obj
+      (Hom
+        (Hom NatDoublingNativeLaxCat tt tt)
+        (compCat NatDoublingNativeLaxCat tt tt tt natDoublingOne1 natDoublingOne1)
+        natDoublingThree1) :=
+  structHomMk NatLeStrictCat (tt, 3) (tt, 3) tt (Nat.le_refl 3)
+
+theorem natDoubling_kd_comp_p_eq_7 :
+    compCat NatDoublingNativeLaxCat tt tt tt
+      (compCat NatDoublingNativeLaxCat tt tt tt natDoublingOne1 natDoublingOne1)
+      natDoublingOne1 = (tt, 7) :=
+  rfl
+
+theorem natDoubling_k_comp_e_eq_5 :
+    compCat NatDoublingNativeLaxCat tt tt tt
+      natDoublingOne1
+      natDoublingThree1 = (tt, 5) :=
+  rfl
+
+/-- **`NC-49a` (ii-a) Skew Postcomposition `(ε_z)_*` Obstruction (`7 ≤ 5 -> Empty`)**:
+    In `NatDoublingNativeLaxCat : LaxCat 0`, even though `d ∘ p ⇒ e` holds at `d = p = 1, e = 3`,
+    there is NO 2-cell `(k ∘ d) ∘ p ⇒ k ∘ e` at `k = 1` (`(1 ∘ 1) ∘ 1 = 7` vs. `1 ∘ 3 = 5`,
+    `Nat.leProp 7 5 ≡ Empty`)! Thus whiskered transformation postcomposition `(ε_z)_*` fails on
+    non-pseudo `LaxCat` targets without an inverse associator `(k ∘ d) ∘ p ⇒ k ∘ (d ∘ p)`. -/
+@[tag "weak-transf-skew-7le5-obstruction"]
+theorem natDoubling_skewPostcomp_7_le_5_empty
+    (m :
+      Obj
+        (Hom
+          (Hom NatDoublingNativeLaxCat tt tt)
+          (compCat NatDoublingNativeLaxCat tt tt tt
+            (compCat NatDoublingNativeLaxCat tt tt tt natDoublingOne1 natDoublingOne1)
+            natDoublingOne1)
+          (compCat NatDoublingNativeLaxCat tt tt tt natDoublingOne1 natDoublingThree1))) :
+    Empty :=
+  structHomLaw NatLeStrictCat (tt, 7) (tt, 5) m
+
+/-- **`NC-49a` (ii-b) Bénabou Prism Step-1/Step-5 Inverse-Associator Obstruction (`7 ≤ 5 -> Empty`)**:
+    Step 1 of Bénabou's transformation prism requires `(G(g) ∘ G(f)) ∘ ε_x ⇒ G(g) ∘ (G(f) ∘ ε_x)`.
+    At `G(g) = G(f) = ε_x = (tt, 1)` in `NatDoublingNativeLaxCat`, this hom-set is `(7 ≤ 5) ≡ Empty`! -/
+theorem natDoubling_benabouPrism_invAssoc_empty
+    (m :
+      Obj
+        (Hom
+          (Hom NatDoublingNativeLaxCat tt tt)
+          (compCat NatDoublingNativeLaxCat tt tt tt
+            (compCat NatDoublingNativeLaxCat tt tt tt natDoublingOne1 natDoublingOne1)
+            natDoublingOne1)
+          (compCat NatDoublingNativeLaxCat tt tt tt
+            natDoublingOne1
+            (compCat NatDoublingNativeLaxCat tt tt tt natDoublingOne1 natDoublingOne1)))) :
+    Empty :=
+  structHomLaw NatLeStrictCat (tt, 7) (tt, 5) m
+
+-- ============================================================================
+-- 2. `WeakFunCat.{u, v}`: Universe-Polymorphic Weak Lax / Oplax / Pseudo
+--    Transformations, Bénabou's 6-Step Composition Prism, Proved Prism-Coherence
+--    Closure (`idWeakLaxTransf`, `vcompWeakLaxTransf`), & Modifications
+-- ============================================================================
+
+/-- Raw 0-cell and 1-cell laxity components of a weak lax transformation `ε : F ⇒_lax G`
+    between `F, G : LaxFun A B` (`A : LaxCat u`, `B : PseudoCat v`):
+    - `eps0 x : Hom B (F x) (G x)`
+    - `eps1 x y f : G(f) ∘ ε_0(x) ⇒ ε_0(y) ∘ F(f)` in `Hom B (F x) (G y)`. -/
+def WeakLaxTransfData.{u, v}
+    (A : LaxCat u) (B : PseudoCat v) (F G : LaxFun A B) : Type (max u v) :=
+  Sigma (eps0 : forall (x : Obj A), Obj (Hom B (F.map0 x) (G.map0 x))),
+    forall (x y : Obj A) (f : Obj (Hom A x y)),
+      Obj
+        (Hom
+          (Hom B (F.map0 x) (G.map0 y))
+          (compCat B (G.map1 f) (eps0 x))
+          (compCat B (eps0 y) (F.map1 f)))
+
+def wltAt0.{u, v}
+    (A : LaxCat u) (B : PseudoCat v) (F G : LaxFun A B)
+    (eps : WeakLaxTransfData.{u, v} A B F G) (x : Obj A) :
+    Obj (Hom B (F.map0 x) (G.map0 x)) :=
+  eps.fst x
+
+def wltAt1.{u, v}
+    (A : LaxCat u) (B : PseudoCat v) (F G : LaxFun A B)
+    (eps : WeakLaxTransfData.{u, v} A B F G)
+    (x y : Obj A) (f : Obj (Hom A x y)) :
+    Obj
+      (Hom
+        (Hom B (F.map0 x) (G.map0 y))
+        (compCat B (G.map1 f) (eps.fst x))
+        (compCat B (eps.fst y) (F.map1 f))) :=
+  eps.snd x y f
+
+/-- **2-Cell Naturality Law (`WeakLaxTransfNat2Law.{u, v}`)** for `eps : WeakLaxTransfData.{u, v} A B F G`:
+    for every 2-cell `α : f0 ⇒ f1` in `Hom A x y`,
+    `ε_1(f1) • (G_2(α) ◁ ε_0(x)) = (ε_0(y) ▷ F_2(α)) • ε_1(f0)` in `Hom B (F x) (G y)`. -/
+def WeakLaxTransfNat2Law.{u, v}
+    (A : LaxCat u) (B : PseudoCat v) (F G : LaxFun A B)
+    (eps : WeakLaxTransfData.{u, v} A B F G) : Type (max u v) :=
+  forall (x y : Obj A) (f0 f1 : Obj (Hom A x y))
+    (alpha : Obj (Hom (Hom A x y) f0 f1)),
+    let fx := F.map0 x
+    let fy := F.map0 y
+    let gx := G.map0 x
+    let gy := G.map0 y
+    compCat (Hom B fx gy)
+      (eps.snd x y f1)
+      (cwhiskerPre B fx gx gy (eps.fst x) (G.map1 f0) (G.map1 f1) (lfMap2 G x y f0 f1 alpha)) =
+    compCat (Hom B fx gy)
+      (cwhiskerPost B fx fy gy (eps.fst y) (F.map1 f0) (F.map1 f1) (lfMap2 F x y f0 f1 alpha))
+      (eps.snd x y f0)
+
+/-- **Bénabou Unit Law (`WeakLaxTransfUnitLaw.{u, v}`)** for `eps : WeakLaxTransfData.{u, v} A B F G`:
+    `ε_1(id_x) • (η^G_x ◁ ε_0(x)) • λ^B_{ε_0(x)} = (ε_0(x) ▷ η^F_x) • (ρ^B_{ε_0(x)})⁻¹`
+    from `ε_0(x)` to `ε_0(x) ∘ F(id_x)` in `Hom B (F x) (G x)`. -/
+def WeakLaxTransfUnitLaw.{u, v}
+    (A : LaxCat u) (B : PseudoCat v) (F G : LaxFun A B)
+    (eps : WeakLaxTransfData.{u, v} A B F G) : Type (max u v) :=
+  forall (x : Obj A),
+    let fx := F.map0 x
+    let gx := G.map0 x
+    let ex := eps.fst x
+    let idA := idCat A x
+    let fid := F.map1 idA
+    let gid := G.map1 idA
+    compCat (Hom B fx gx)
+      (eps.snd x x idA)
+      (compCat (Hom B fx gx)
+        (cwhiskerPre B fx gx gx ex (idCat B gx) gid (lfUnitor G x))
+        (clunitor B fx gx ex)) =
+    compCat (Hom B fx gx)
+      (cwhiskerPost B fx fx gx ex (idCat B fx) fid (lfUnitor F x))
+      (crunitorEquiv B fx gx ex).inv
+
+/-- **Bénabou's 6-Step Composition Prism (`WeakLaxTransfCompPrismLaw.{u, v}`, `NC-49a` i–ii & `NC-51a` iii)**:
+    In `B : PseudoCat v`, for composable 1-cells `x --f--> y --g--> z` in `A`:
+    - Short 2-step composite `(G(g) ∘ G(f)) ∘ ε_x --(μ^G_{g,f} ◁ ε_x)--> G(g ∘ f) ∘ ε_x --ε_1(g ∘ f)--> ε_z ∘ F(g ∘ f)`
+    equals the
+    - Long 6-step Bénabou prism composite using `(α^B)⁻¹`, `α^B`, and `(α^B)⁻¹`:
+      1. `(cassocEquiv B fx gx gy gz (G g) (G f) ε_x).inv : (G g ∘ G f) ∘ ε_x ⇒ G g ∘ (G f ∘ ε_x)`
+      2. `G g ▷ ε_1(f) : G g ∘ (G f ∘ ε_x) ⇒ G g ∘ (ε_y ∘ F f)`
+      3. `cassoc B fx fy gy gz (G g) ε_y (F f) : G g ∘ (ε_y ∘ F f) ⇒ (G g ∘ ε_y) ∘ F f`
+      4. `ε_1(g) ◁ F f : (G g ∘ ε_y) ∘ F f ⇒ (ε_z ∘ F g) ∘ F f`
+      5. `(cassocEquiv B fx fy fz gz ε_z (F g) (F f)).inv : (ε_z ∘ F g) ∘ F f ⇒ ε_z ∘ (F g ∘ F f)`
+      6. `ε_z ▷ μ^F_{g,f} : ε_z ∘ (F g ∘ F f) ⇒ ε_z ∘ F(g ∘ f)`! -/
+@[tag "weak-transf-benabou-prism"]
+def WeakLaxTransfCompPrismLaw.{u, v}
+    (A : LaxCat u) (B : PseudoCat v) (F G : LaxFun A B)
+    (eps : WeakLaxTransfData.{u, v} A B F G) : Type (max u v) :=
+  forall (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y)),
+    let fx := F.map0 x
+    let fy := F.map0 y
+    let fz := F.map0 z
+    let gx := G.map0 x
+    let gy := G.map0 y
+    let gz := G.map0 z
+    let ex := eps.fst x
+    let ey := eps.fst y
+    let ez := eps.fst z
+    let gfA := compCat A g f
+    let ff := F.map1 f
+    let fg := F.map1 g
+    let fgf := F.map1 gfA
+    let gf := G.map1 f
+    let gg := G.map1 g
+    let ggf := G.map1 gfA
+    let step1 := (cassocEquiv B fx gx gy gz gg gf ex).inv
+    let step2 := cwhiskerPost B fx gy gz gg (compCat B gf ex) (compCat B ey ff) (eps.snd x y f)
+    let step3 := cassoc B fx fy gy gz gg ey ff
+    let step4 := cwhiskerPre B fx fy gz ff (compCat B gg ey) (compCat B ez fg) (eps.snd y z g)
+    let step5 := (cassocEquiv B fx fy fz gz ez fg ff).inv
+    let step6 := cwhiskerPost B fx fz gz ez (compCat B fg ff) fgf (lfCompositor F x y z g f)
+    compCat (Hom B fx gz)
+      (eps.snd x z gfA)
+      (cwhiskerPre B fx gx gz ex (compCat B gg gf) ggf (lfCompositor G x y z g f)) =
+    compCat (Hom B fx gz)
+      step6
+      (compCat (Hom B fx gz)
+        step5
+        (compCat (Hom B fx gz)
+          step4
+          (compCat (Hom B fx gz)
+            step3
+            (compCat (Hom B fx gz) step2 step1))))
+
+def WeakLaxTransfLaws.{u, v}
+    (A : LaxCat u) (B : PseudoCat v) (F G : LaxFun A B)
+    (eps : WeakLaxTransfData.{u, v} A B F G) : Type (max u v) :=
+  Sigma (_ : WeakLaxTransfNat2Law.{u, v} A B F G eps),
+    Sigma (_ : WeakLaxTransfUnitLaw.{u, v} A B F G eps),
+      WeakLaxTransfCompPrismLaw.{u, v} A B F G eps
+
+/-- Coherent weak lax transformation `WeakLaxTransf.{u, v} A B F G` (`A : LaxCat u`, `B : PseudoCat v`). -/
+def WeakLaxTransf.{u, v}
+    (A : LaxCat u) (B : PseudoCat v) (F G : LaxFun A B) : Type (max u v) :=
+  Sigma (eps : WeakLaxTransfData.{u, v} A B F G), WeakLaxTransfLaws.{u, v} A B F G eps
+
+/-- Dual weak oplax transformation data (`ε_1(f) : ε_0(y) ∘ F(f) ⇒ G(f) ∘ ε_0(x)`). -/
+def WeakOplaxTransfData.{u, v}
+    (A : LaxCat u) (B : PseudoCat v) (F G : LaxFun A B) : Type (max u v) :=
+  Sigma (eps0 : forall (x : Obj A), Obj (Hom B (F.map0 x) (G.map0 x))),
+    forall (x y : Obj A) (f : Obj (Hom A x y)),
+      Obj
+        (Hom
+          (Hom B (F.map0 x) (G.map0 y))
+          (compCat B (eps0 y) (F.map1 f))
+          (compCat B (G.map1 f) (eps0 x)))
+
+/-- Coherent weak **pseudo** transformation `WeakPseudoTransf.{u, v} A B F G`: a coherent `WeakLaxTransf`
+    whose 1-cell naturality squares `ε_1(f)` carry coinductive `OmegaEquiv` witnesses! -/
+def WeakPseudoTransf.{u, v}
+    (A : LaxCat u) (B : PseudoCat v) (F G : LaxFun A B) : Type (max u v) :=
+  Sigma (eps : WeakLaxTransf.{u, v} A B F G),
+    forall (x y : Obj A) (f : Obj (Hom A x y)),
+      OmegaEquiv
+        (Hom B (F.map0 x) (G.map0 y))
+        (compCat B (G.map1 f) (eps.fst.fst x))
+        (compCat B (eps.fst.fst y) (F.map1 f))
+        (eps.fst.snd x y f)
+
+/-- Every `WeakPseudoTransf` canonically induces `WeakOplaxTransfData` via `(ε_1(f))⁻¹`! -/
+def weakPseudoToOplaxData.{u, v}
+    {A : LaxCat u} {B : PseudoCat v} {F G : LaxFun A B}
+    (eps : WeakPseudoTransf.{u, v} A B F G) :
+    WeakOplaxTransfData.{u, v} A B F G :=
+  (eps.fst.fst.fst, fun (x y : Obj A) (f : Obj (Hom A x y)) => (eps.snd x y f).inv)
+
+/-- **3-Cell Modification (`WeakModif3.{u, v} A B F G eps sigma`)**:
+    `M_x : ε_0(x) ⇒ σ_0(x)` satisfying the modification cylinder equation
+    `(M_y ◁ F(f)) • ε_1(f) = σ_1(f) • (G(f) ▷ M_x)` for every `f : x →_A y`. -/
+def WeakModif3.{u, v}
+    (A : LaxCat u) (B : PseudoCat v) (F G : LaxFun A B)
+    (eps sigma : WeakLaxTransfData.{u, v} A B F G) : Type (max u v) :=
+  Sigma (mAt : forall (x : Obj A), Obj (Hom (Hom B (F.map0 x) (G.map0 x)) (eps.fst x) (sigma.fst x))),
+    forall (x y : Obj A) (f : Obj (Hom A x y)),
+      let fx := F.map0 x
+      let fy := F.map0 y
+      let gx := G.map0 x
+      let gy := G.map0 y
+      compCat (Hom B fx gy)
+        (cwhiskerPre B fx fy gy (F.map1 f) (eps.fst y) (sigma.fst y) (mAt y))
+        (eps.snd x y f) =
+      compCat (Hom B fx gy)
+        (sigma.snd x y f)
+        (cwhiskerPost B fx gx gy (G.map1 f) (eps.fst x) (sigma.fst x) (mAt x))
+
+/-- Identity weak transformation data `idWeakLaxTransfData.{u, v} A B F` on `F : LaxFun A B`:
+    `ε_0(x) = id_B(F x)` and `ε_1(f) = (λ^B_{F f}) • (ρ^B_{F f}) : F(f) ∘ id ⇒ id ∘ F(f)`. -/
+def idWeakLaxTransfData.{u, v}
+    (A : LaxCat u) (B : PseudoCat v) (F : LaxFun A B) :
+    WeakLaxTransfData.{u, v} A B F F :=
+  ((fun (x : Obj A) => idCat B (F.map0 x)),
+   fun (x y : Obj A) (f : Obj (Hom A x y)) =>
+     let fx := F.map0 x
+     let fy := F.map0 y
+     let ff := F.map1 f
+     compCat (Hom B fx fy)
+       (clunitor B fx fy ff)
+       (crunitor B fx fy ff))
+
+/-- **5-Step Vertical Composition of Weak Transformations (`vcompWeakLaxTransfData.{u, v}`)**:
+    For `ε : F ⇒ G` and `τ : G ⇒ H` into `B : PseudoCat v`, `(τ • ε)_0(x) = τ_x ∘ ε_x` and
+    `(τ • ε)_1(f) : H(f) ∘ (τ_x ∘ ε_x) ⇒ (τ_y ∘ ε_y) ∘ F(f)` pastes `τ_1(f)` and `ε_1(f)`
+    through `α^B`, `(α^B)⁻¹`, and `α^B`! -/
+def vcompWeakLaxTransfData.{u, v}
+    (A : LaxCat u) (B : PseudoCat v) (F G H : LaxFun A B)
+    (tau : WeakLaxTransfData.{u, v} A B G H)
+    (eps : WeakLaxTransfData.{u, v} A B F G) :
+    WeakLaxTransfData.{u, v} A B F H :=
+  ((fun (x : Obj A) => compCat B (tau.fst x) (eps.fst x)),
+   fun (x y : Obj A) (f : Obj (Hom A x y)) =>
+     let fx := F.map0 x
+     let fy := F.map0 y
+     let gx := G.map0 x
+     let gy := G.map0 y
+     let hx := H.map0 x
+     let hy := H.map0 y
+     let ex := eps.fst x
+     let ey := eps.fst y
+     let tx := tau.fst x
+     let ty := tau.fst y
+     let ff := F.map1 f
+     let gf := G.map1 f
+     let hf := H.map1 f
+     let s1 := cassoc B fx gx hx hy hf tx ex
+     let s2 := cwhiskerPre B fx gx hy ex (compCat B hf tx) (compCat B ty gf) (tau.snd x y f)
+     let s3 := (cassocEquiv B fx gx gy hy ty gf ex).inv
+     let s4 := cwhiskerPost B fx gy hy ty (compCat B gf ex) (compCat B ey ff) (eps.snd x y f)
+     let s5 := cassoc B fx fy gy hy ty ey ff
+     compCat (Hom B fx hy)
+       s5
+       (compCat (Hom B fx hy)
+         s4
+         (compCat (Hom B fx hy)
+           s3
+           (compCat (Hom B fx hy) s2 s1))))
+
+/-- Pre-whiskering `ε ◁ K` of `ε : WeakLaxTransfData.{u, v} A B F G` along any `K : LaxFun A0 A`. -/
+def prewhiskerWeakLaxTransfData.{u0, u, v}
+    {A0 : LaxCat u0} {A : LaxCat u} {B : PseudoCat v} {F G : LaxFun A B}
+    (K : LaxFun A0 A)
+    (eps : WeakLaxTransfData.{u, v} A B F G) :
+    WeakLaxTransfData.{u0, v} A0 B (compLaxFun F K) (compLaxFun G K) :=
+  ((fun (x0 : Obj A0) => eps.fst (K.map0 x0)),
+   fun (x0 y0 : Obj A0) (f0 : Obj (Hom A0 x0 y0)) =>
+     eps.snd (K.map0 x0) (K.map0 y0) (K.map1 f0))
+
+/-- Identity 3-cell modification `idWeakModif3_atStrictHom.{u, v}` on `eps : WeakLaxTransfData.{u, v} A B F G`. -/
+def idWeakModif3_atStrictHom.{u, v}
+    (A : LaxCat u) (B : StrictCat v) (F G : LaxFun A B)
+    (eps : WeakLaxTransfData.{u, v} A B F G) :
+    WeakModif3.{u, v} A B F G eps eps :=
+  ((fun (x : Obj A) => idCat (Hom B (F.map0 x) (G.map0 x)) (eps.fst x)),
+   fun (x y : Obj A) (_ : Obj (Hom A x y)) => rfl)
+
+theorem wfcCongrArg.{w}
+    (A B : Type w) {x y : A} (p : x = y) (f : A -> B) : f x = f y :=
+  Eq.rec A x (fun (z : A) (_ : x = z) => f x = f z) rfl y p
+
+theorem wfcEqTrans.{w}
+    (A : Type w) {x y z : A} (p : x = y) (q : y = z) : x = z :=
+  Eq.rec A y (fun (w1 : A) (_ : y = w1) => x = w1) p z q
+
+/-- Vertical composition of 3-cell modifications `vcompWeakModif3.{u, v}` into `B : StrictCat v`! -/
+def vcompWeakModif3.{u, v}
+    (A : LaxCat u) (B : StrictCat v) (F G : LaxFun A B)
+    {eps sigma rho : WeakLaxTransfData.{u, v} A B F G}
+    (N : WeakModif3.{u, v} A B F G sigma rho)
+    (M : WeakModif3.{u, v} A B F G eps sigma) :
+    WeakModif3.{u, v} A B F G eps rho :=
+  ((fun (x : Obj A) => compCat (Hom B (F.map0 x) (G.map0 x)) (N.fst x) (M.fst x)),
+   fun (x y : Obj A) (f : Obj (Hom A x y)) =>
+     let fx := F.map0 x
+     let fy := F.map0 y
+     let gx := G.map0 x
+     let gy := G.map0 y
+     let ff := F.map1 f
+     let gf := G.map1 f
+     wfcEqTrans.{v}
+       (Obj (Hom (Hom B fx gy) (compCat B gf (eps.fst x)) (compCat B (rho.fst y) ff)))
+       (wfcCongrArg.{v}
+         (Obj (Hom (Hom B fx gy) (compCat B gf (eps.fst x)) (compCat B (sigma.fst y) ff)))
+         (Obj (Hom (Hom B fx gy) (compCat B gf (eps.fst x)) (compCat B (rho.fst y) ff)))
+         (M.snd x y f)
+         (fun w => compCat (Hom B fx gy) (cwhiskerPre B fx fy gy ff (sigma.fst y) (rho.fst y) (N.fst y)) w))
+       (wfcCongrArg.{v}
+         (Obj (Hom (Hom B fx gy) (compCat B gf (sigma.fst x)) (compCat B (rho.fst y) ff)))
+         (Obj (Hom (Hom B fx gy) (compCat B gf (eps.fst x)) (compCat B (rho.fst y) ff)))
+         (N.snd x y f)
+         (fun w => compCat (Hom B fx gy) w (cwhiskerPost B fx gx gy gf (eps.fst x) (sigma.fst x) (M.fst x)))))
+
+/-- Universe-polymorphic curried horizontal composition `u ↦ (v ↦ u ∘ v)` in any `D : StrictCat v`. -/
+def horizCompCartCurriedU.{v} (D : StrictCat v) (x y z : Obj D) :
+    Functor (Hom D y z) (FunCatCart (Hom D x y) (Hom D x z)) :=
+  fun^f (u : Hom D y z) : FunCatCart (Hom D x y) (Hom D x z) =>
+    fun^f (v : Hom D x y) : Hom D x z => compCat D x y z u v
+
+/-- **Universe-Polymorphic 1-Line Synthetic Godement Middle-Four Interchange (`0` Axioms)**:
+    In ANY `D : StrictCat v` (including `GrpdCat 0 : StrictCat 1` and `CatCart 0 : StrictCat 1`),
+    `(u1 ▷ alpha1) • (alpha2 ◁ v0) = (alpha2 ◁ v1) • (u0 ▷ alpha1)`! -/
+def strictCat_middleFourInterchangeU.{v}
+    (D : StrictCat v) {x y z : Obj D}
+    {u0 u1 : Obj (Hom D y z)} (alpha2 : Obj (Hom (Hom D y z) u0 u1))
+    {v0 v1 : Obj (Hom D x y)} (alpha1 : Obj (Hom (Hom D x y) v0 v1)) :
+    compCat (Hom D x z)
+      (cwhiskerPost D x y z u1 v0 v1 alpha1)
+      (cwhiskerPre D x y z v0 u0 u1 alpha2) =
+    compCat (Hom D x z)
+      (cwhiskerPre D x y z v1 u0 u1 alpha2)
+      (cwhiskerPost D x y z u0 v0 v1 alpha1) :=
+  strictNatEq ((horizCompCartCurriedU.{v} D x y z).map1 alpha2) v0 v1 alpha1
+
+/-- **Coherent Identity Weak Transformation (`idWeakLaxTransf.{u, v}`, `NC-51a` iii)**:
+    For ANY `A : LaxCat u`, ANY `B : StrictCat v` (coerced to `PseudoCat v`, e.g. `GrpdCat 0 : PseudoCat 1`),
+    and ANY `F : LaxFun A B`, `idWeakLaxTransfData.{u, v} A B F` satisfies `wltNat2`, `wltUnit`,
+    AND Bénabou's 6-step composition prism `wltComp`! -/
+def idWeakLaxTransf.{u, v}
+    (A : LaxCat u) (B : StrictCat v) (F : LaxFun A B) :
+    WeakLaxTransf.{u, v} A B F F :=
+  (idWeakLaxTransfData.{u, v} A B F,
+   ((fun (x y : Obj A) (f0 f1 : Obj (Hom A x y)) (_ : Obj (Hom (Hom A x y) f0 f1)) => rfl),
+    ((fun (_ : Obj A) => rfl),
+     fun (x y z : Obj A) (_ : Obj (Hom A y z)) (_ : Obj (Hom A x y)) => rfl)))
+
+/-- Pure `0`-`let`, `0`-meta 2-cell naturality pasting lemma in any `B : StrictCat v` (`O(1)` AST size). -/
+theorem strictNat2Paste.{v}
+    (B : StrictCat v)
+    (fx fy gx gy hx hy : Obj B)
+    (ff0 ff1 : Obj (Hom B fx fy))
+    (gf0 gf1 : Obj (Hom B gx gy))
+    (hf0 hf1 : Obj (Hom B hx hy))
+    (ex : Obj (Hom B fx gx)) (ey : Obj (Hom B fy gy))
+    (tx : Obj (Hom B gx hx)) (ty : Obj (Hom B gy hy))
+    (f2 : Obj (Hom (Hom B fx fy) ff0 ff1))
+    (g2 : Obj (Hom (Hom B gx gy) gf0 gf1))
+    (h2 : Obj (Hom (Hom B hx hy) hf0 hf1))
+    (e0 : Obj (Hom (Hom B fx gy) (compCat B gf0 ex) (compCat B ey ff0)))
+    (e1 : Obj (Hom (Hom B fx gy) (compCat B gf1 ex) (compCat B ey ff1)))
+    (t0 : Obj (Hom (Hom B gx hy) (compCat B hf0 tx) (compCat B ty gf0)))
+    (t1 : Obj (Hom (Hom B gx hy) (compCat B hf1 tx) (compCat B ty gf1)))
+    (hTau :
+      compCat (Hom B gx hy) t1 (cwhiskerPre B gx hx hy tx hf0 hf1 h2) =
+        compCat (Hom B gx hy) (cwhiskerPost B gx gy hy ty gf0 gf1 g2) t0)
+    (hEps :
+      compCat (Hom B fx gy) e1 (cwhiskerPre B fx gx gy ex gf0 gf1 g2) =
+        compCat (Hom B fx gy) (cwhiskerPost B fx fy gy ey ff0 ff1 f2) e0) :
+    compCat (Hom B fx hy)
+      (compCat (Hom B fx hy)
+        (cwhiskerPost B fx gy hy ty (compCat B gf1 ex) (compCat B ey ff1) e1)
+        (cwhiskerPre B fx gx hy ex (compCat B hf1 tx) (compCat B ty gf1) t1))
+      (cwhiskerPre B fx hx hy (compCat B tx ex) hf0 hf1 h2) =
+    compCat (Hom B fx hy)
+      (cwhiskerPost B fx fy hy (compCat B ty ey) ff0 ff1 f2)
+      (compCat (Hom B fx hy)
+        (cwhiskerPost B fx gy hy ty (compCat B gf0 ex) (compCat B ey ff0) e0)
+        (cwhiskerPre B fx gx hy ex (compCat B hf0 tx) (compCat B ty gf0) t0)) :=
+  wfcEqTrans.{v}
+    (Obj (Hom (Hom B fx hy) (compCat B hf0 (compCat B tx ex)) (compCat B (compCat B ty ey) ff1)))
+    (wfcCongrArg.{v}
+      (Obj (Hom (Hom B gx hy) (compCat B hf0 tx) (compCat B ty gf1)))
+      (Obj (Hom (Hom B fx hy) (compCat B hf0 (compCat B tx ex)) (compCat B (compCat B ty ey) ff1)))
+      hTau
+      (fun w =>
+        compCat (Hom B fx hy)
+          (cwhiskerPost B fx gy hy ty (compCat B gf1 ex) (compCat B ey ff1) e1)
+          (cwhiskerPre B fx gx hy ex (compCat B hf0 tx) (compCat B ty gf1) w)))
+    (wfcCongrArg.{v}
+      (Obj (Hom (Hom B fx gy) (compCat B gf0 ex) (compCat B ey ff1)))
+      (Obj (Hom (Hom B fx hy) (compCat B hf0 (compCat B tx ex)) (compCat B (compCat B ty ey) ff1)))
+      hEps
+      (fun w =>
+        compCat (Hom B fx hy)
+          (cwhiskerPost B fx gy hy ty (compCat B gf0 ex) (compCat B ey ff1) w)
+          (cwhiskerPre B fx gx hy ex (compCat B hf0 tx) (compCat B ty gf0) t0)))
+
+/-- **2-Cell Naturality Closure of Vertical Composition (`vcompWeakLaxTransf_nat2.{u, v}`)**:
+    `vcompWeakLaxTransfData.{u, v}` preserves `WeakLaxTransfNat2Law`! -/
+theorem vcompWeakLaxTransf_nat2.{u, v}
+    (A : LaxCat u) (B : StrictCat v) {F G H : LaxFun A B}
+    (tau : WeakLaxTransf.{u, v} A B G H)
+    (eps : WeakLaxTransf.{u, v} A B F G) :
+    WeakLaxTransfNat2Law.{u, v} A B F H
+      (vcompWeakLaxTransfData.{u, v} A B F G H tau.fst eps.fst) :=
+  fun (x y : Obj A) (f0 f1 : Obj (Hom A x y)) (alpha : Obj (Hom (Hom A x y) f0 f1)) =>
+    strictNat2Paste.{v} B
+      (F.map0 x) (F.map0 y) (G.map0 x) (G.map0 y) (H.map0 x) (H.map0 y)
+      (F.map1 f0) (F.map1 f1) (G.map1 f0) (G.map1 f1) (H.map1 f0) (H.map1 f1)
+      (eps.fst.fst x) (eps.fst.fst y) (tau.fst.fst x) (tau.fst.fst y)
+      (lfMap2 F x y f0 f1 alpha)
+      (lfMap2 G x y f0 f1 alpha)
+      (lfMap2 H x y f0 f1 alpha)
+      (eps.fst.snd x y f0)
+      (eps.fst.snd x y f1)
+      (tau.fst.snd x y f0)
+      (tau.fst.snd x y f1)
+      (tau.snd.fst x y f0 f1 alpha)
+      (eps.snd.fst x y f0 f1 alpha)
+
+/-- Pure `0`-`let`, `0`-meta Bénabou unit pasting lemma in any `B : StrictCat v` (`O(1)` AST size). -/
+theorem strictUnitPaste.{v}
+    (B : StrictCat v)
+    (fx gx hx : Obj B)
+    (fid : Obj (Hom B fx fx))
+    (gid : Obj (Hom B gx gx))
+    (hid : Obj (Hom B hx hx))
+    (ex : Obj (Hom B fx gx))
+    (tx : Obj (Hom B gx hx))
+    (uF : Obj (Hom (Hom B fx fx) (idCat B fx) fid))
+    (uG : Obj (Hom (Hom B gx gx) (idCat B gx) gid))
+    (uH : Obj (Hom (Hom B hx hx) (idCat B hx) hid))
+    (eId : Obj (Hom (Hom B fx gx) (compCat B gid ex) (compCat B ex fid)))
+    (tId : Obj (Hom (Hom B gx hx) (compCat B hid tx) (compCat B tx gid)))
+    (hTau :
+      compCat (Hom B gx hx) tId (cwhiskerPre B gx hx hx tx (idCat B hx) hid uH) =
+        cwhiskerPost B gx gx hx tx (idCat B gx) gid uG)
+    (hEps :
+      compCat (Hom B fx gx) eId (cwhiskerPre B fx gx gx ex (idCat B gx) gid uG) =
+        cwhiskerPost B fx fx gx ex (idCat B fx) fid uF) :
+    compCat (Hom B fx hx)
+      (compCat (Hom B fx hx)
+        (cwhiskerPost B fx gx hx tx (compCat B gid ex) (compCat B ex fid) eId)
+        (cwhiskerPre B fx gx hx ex (compCat B hid tx) (compCat B tx gid) tId))
+      (cwhiskerPre B fx hx hx (compCat B tx ex) (idCat B hx) hid uH) =
+    cwhiskerPost B fx fx hx (compCat B tx ex) (idCat B fx) fid uF :=
+  wfcEqTrans.{v}
+    (Obj (Hom (Hom B fx hx) (compCat B tx ex) (compCat B (compCat B tx ex) fid)))
+    (wfcCongrArg.{v}
+      (Obj (Hom (Hom B gx hx) tx (compCat B tx gid)))
+      (Obj (Hom (Hom B fx hx) (compCat B tx ex) (compCat B (compCat B tx ex) fid)))
+      hTau
+      (fun w =>
+        compCat (Hom B fx hx)
+          (cwhiskerPost B fx gx hx tx (compCat B gid ex) (compCat B ex fid) eId)
+          (cwhiskerPre B fx gx hx ex tx (compCat B tx gid) w)))
+    (wfcCongrArg.{v}
+      (Obj (Hom (Hom B fx gx) ex (compCat B ex fid)))
+      (Obj (Hom (Hom B fx hx) (compCat B tx ex) (compCat B (compCat B tx ex) fid)))
+      hEps
+      (fun w => cwhiskerPost B fx gx hx tx ex (compCat B ex fid) w))
+
+/-- **Bénabou Unit Law Closure of Vertical Composition (`vcompWeakLaxTransf_unit.{u, v}`)**:
+    `vcompWeakLaxTransfData.{u, v}` preserves `WeakLaxTransfUnitLaw`! -/
+theorem vcompWeakLaxTransf_unit.{u, v}
+    (A : LaxCat u) (B : StrictCat v) {F G H : LaxFun A B}
+    (tau : WeakLaxTransf.{u, v} A B G H)
+    (eps : WeakLaxTransf.{u, v} A B F G) :
+    WeakLaxTransfUnitLaw.{u, v} A B F H
+      (vcompWeakLaxTransfData.{u, v} A B F G H tau.fst eps.fst) :=
+  fun (x : Obj A) =>
+    strictUnitPaste.{v} B
+      (F.map0 x) (G.map0 x) (H.map0 x)
+      (F.map1 (idCat A x)) (G.map1 (idCat A x)) (H.map1 (idCat A x))
+      (eps.fst.fst x) (tau.fst.fst x)
+      (lfUnitor F x)
+      (lfUnitor G x)
+      (lfUnitor H x)
+      (eps.fst.snd x x (idCat A x))
+      (tau.fst.snd x x (idCat A x))
+      (tau.snd.snd.fst x)
+      (eps.snd.snd.fst x)
+
+/-- Pure `0`-`let`, `0`-meta Bénabou prism pasting lemma in any `B : StrictCat v` (`O(1)` AST size). -/
+theorem strictPrismPaste.{v}
+    (B : StrictCat v)
+    (fx fy fz gx gy gz hx hy hz : Obj B)
+    (ff : Obj (Hom B fx fy)) (fg : Obj (Hom B fy fz)) (fgf : Obj (Hom B fx fz))
+    (gf : Obj (Hom B gx gy)) (gg : Obj (Hom B gy gz)) (ggf : Obj (Hom B gx gz))
+    (hf : Obj (Hom B hx hy)) (hg : Obj (Hom B hy hz)) (hgf : Obj (Hom B hx hz))
+    (ex : Obj (Hom B fx gx)) (ey : Obj (Hom B fy gy)) (ez : Obj (Hom B fz gz))
+    (tx : Obj (Hom B gx hx)) (ty : Obj (Hom B gy hy)) (tz : Obj (Hom B gz hz))
+    (muF : Obj (Hom (Hom B fx fz) (compCat B fg ff) fgf))
+    (muG : Obj (Hom (Hom B gx gz) (compCat B gg gf) ggf))
+    (muH : Obj (Hom (Hom B hx hz) (compCat B hg hf) hgf))
+    (ef : Obj (Hom (Hom B fx gy) (compCat B gf ex) (compCat B ey ff)))
+    (eg : Obj (Hom (Hom B fy gz) (compCat B gg ey) (compCat B ez fg)))
+    (egf : Obj (Hom (Hom B fx gz) (compCat B ggf ex) (compCat B ez fgf)))
+    (tf : Obj (Hom (Hom B gx hy) (compCat B hf tx) (compCat B ty gf)))
+    (tg : Obj (Hom (Hom B gy hz) (compCat B hg ty) (compCat B tz gg)))
+    (tgf : Obj (Hom (Hom B gx hz) (compCat B hgf tx) (compCat B tz ggf)))
+    (hTau :
+      compCat (Hom B gx hz) tgf (cwhiskerPre B gx hx hz tx (compCat B hg hf) hgf muH) =
+        compCat (Hom B gx hz)
+          (cwhiskerPost B gx gz hz tz (compCat B gg gf) ggf muG)
+          (compCat (Hom B gx hz)
+            (cwhiskerPre B gx gy hz gf (compCat B hg ty) (compCat B tz gg) tg)
+            (cwhiskerPost B gx hy hz hg (compCat B hf tx) (compCat B ty gf) tf)))
+    (hEps :
+      compCat (Hom B fx gz) egf (cwhiskerPre B fx gx gz ex (compCat B gg gf) ggf muG) =
+        compCat (Hom B fx gz)
+          (cwhiskerPost B fx fz gz ez (compCat B fg ff) fgf muF)
+          (compCat (Hom B fx gz)
+            (cwhiskerPre B fx fy gz ff (compCat B gg ey) (compCat B ez fg) eg)
+            (cwhiskerPost B fx gy gz gg (compCat B gf ex) (compCat B ey ff) ef))) :
+    compCat (Hom B fx hz)
+      (compCat (Hom B fx hz)
+        (cwhiskerPost B fx gz hz tz (compCat B ggf ex) (compCat B ez fgf) egf)
+        (cwhiskerPre B fx gx hz ex (compCat B hgf tx) (compCat B tz ggf) tgf))
+      (cwhiskerPre B fx hx hz (compCat B tx ex) (compCat B hg hf) hgf muH) =
+    compCat (Hom B fx hz)
+      (cwhiskerPost B fx fz hz (compCat B tz ez) (compCat B fg ff) fgf muF)
+      (compCat (Hom B fx hz)
+        (cwhiskerPre B fx fy hz ff (compCat B hg (compCat B ty ey)) (compCat B (compCat B tz ez) fg)
+          (compCat (Hom B fy hz)
+            (cwhiskerPost B fy gz hz tz (compCat B gg ey) (compCat B ez fg) eg)
+            (cwhiskerPre B fy gy hz ey (compCat B hg ty) (compCat B tz gg) tg)))
+        (cwhiskerPost B fx hy hz hg (compCat B hf (compCat B tx ex)) (compCat B (compCat B ty ey) ff)
+          (compCat (Hom B fx hy)
+            (cwhiskerPost B fx gy hy ty (compCat B gf ex) (compCat B ey ff) ef)
+            (cwhiskerPre B fx gx hy ex (compCat B hf tx) (compCat B ty gf) tf)))) :=
+  wfcEqTrans.{v}
+    (Obj (Hom (Hom B fx hz) (compCat B (compCat B hg hf) (compCat B tx ex)) (compCat B (compCat B tz ez) fgf)))
+    (wfcCongrArg.{v}
+      (Obj (Hom (Hom B gx hz) (compCat B (compCat B hg hf) tx) (compCat B tz ggf)))
+      (Obj (Hom (Hom B fx hz) (compCat B (compCat B hg hf) (compCat B tx ex)) (compCat B (compCat B tz ez) fgf)))
+      hTau
+      (fun w =>
+        compCat (Hom B fx hz)
+          (cwhiskerPost B fx gz hz tz (compCat B ggf ex) (compCat B ez fgf) egf)
+          (cwhiskerPre B fx gx hz ex (compCat B (compCat B hg hf) tx) (compCat B tz ggf) w)))
+    (wfcEqTrans.{v}
+      (Obj (Hom (Hom B fx hz) (compCat B (compCat B hg hf) (compCat B tx ex)) (compCat B (compCat B tz ez) fgf)))
+      (wfcCongrArg.{v}
+        (Obj (Hom (Hom B fx gz) (compCat B (compCat B gg gf) ex) (compCat B ez fgf)))
+        (Obj (Hom (Hom B fx hz) (compCat B (compCat B hg hf) (compCat B tx ex)) (compCat B (compCat B tz ez) fgf)))
+        hEps
+        (fun w =>
+          compCat (Hom B fx hz)
+            (cwhiskerPost B fx gz hz tz (compCat B (compCat B gg gf) ex) (compCat B ez fgf) w)
+            (compCat (Hom B fx hz)
+              (cwhiskerPre B fx gx hz ex (compCat B hg (compCat B ty gf)) (compCat B (compCat B tz gg) gf)
+                (cwhiskerPre B gx gy hz gf (compCat B hg ty) (compCat B tz gg) tg))
+              (cwhiskerPre B fx gx hz ex (compCat B (compCat B hg hf) tx) (compCat B hg (compCat B ty gf))
+                (cwhiskerPost B gx hy hz hg (compCat B hf tx) (compCat B ty gf) tf)))))
+      (wfcCongrArg.{v}
+        (Obj (Hom (Hom B fx hz) (compCat B (compCat B hg ty) (compCat B gf ex)) (compCat B (compCat B tz gg) (compCat B ey ff))))
+        (Obj (Hom (Hom B fx hz) (compCat B (compCat B hg hf) (compCat B tx ex)) (compCat B (compCat B tz ez) fgf)))
+        (@strictCat_middleFourInterchangeU.{v} B fx gy hz (compCat B hg ty) (compCat B tz gg) tg (compCat B gf ex) (compCat B ey ff) ef)
+        (fun mid =>
+          compCat (Hom B fx hz)
+            (cwhiskerPost B fx fz hz (compCat B tz ez) (compCat B fg ff) fgf muF)
+            (compCat (Hom B fx hz)
+              (cwhiskerPre B fx fy hz ff (compCat B tz (compCat B gg ey)) (compCat B (compCat B tz ez) fg)
+                (cwhiskerPost B fy gz hz tz (compCat B gg ey) (compCat B ez fg) eg))
+              (compCat (Hom B fx hz)
+                mid
+                (cwhiskerPre B fx gx hz ex (compCat B (compCat B hg hf) tx) (compCat B hg (compCat B ty gf))
+                  (cwhiskerPost B gx hy hz hg (compCat B hf tx) (compCat B ty gf) tf)))))))
+
+/-- **Bénabou 6-Step Composition Prism Closure (`vcompWeakLaxTransf_compPrism.{u, v}`, `NC-51a` iii)**:
+    Vertical composition `vcompWeakLaxTransfData.{u, v}` of two coherent weak lax transformations
+    `tau : WeakLaxTransf.{u, v} A B G H` and `eps : WeakLaxTransf.{u, v} A B F G` satisfies
+    **Bénabou's 6-Step Composition Prism (`WeakLaxTransfCompPrismLaw.{u, v}`)** by pasting `tau`'s prism
+    with `eps`'s prism and exchanging `tau_1(g)` past `eps_1(f)` via 1-line Godement middle-four interchange! -/
+@[tag "weak-transf-prism-closure"]
+theorem vcompWeakLaxTransf_compPrism.{u, v}
+    (A : LaxCat u) (B : StrictCat v) {F G H : LaxFun A B}
+    (tau : WeakLaxTransf.{u, v} A B G H)
+    (eps : WeakLaxTransf.{u, v} A B F G) :
+    WeakLaxTransfCompPrismLaw.{u, v} A B F H
+      (vcompWeakLaxTransfData.{u, v} A B F G H tau.fst eps.fst) :=
+  fun (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y)) =>
+    strictPrismPaste.{v} B
+      (F.map0 x) (F.map0 y) (F.map0 z)
+      (G.map0 x) (G.map0 y) (G.map0 z)
+      (H.map0 x) (H.map0 y) (H.map0 z)
+      (F.map1 f) (F.map1 g) (F.map1 (compCat A g f))
+      (G.map1 f) (G.map1 g) (G.map1 (compCat A g f))
+      (H.map1 f) (H.map1 g) (H.map1 (compCat A g f))
+      (eps.fst.fst x) (eps.fst.fst y) (eps.fst.fst z)
+      (tau.fst.fst x) (tau.fst.fst y) (tau.fst.fst z)
+      (lfCompositor F x y z g f)
+      (lfCompositor G x y z g f)
+      (lfCompositor H x y z g f)
+      (eps.fst.snd x y f)
+      (eps.fst.snd y z g)
+      (eps.fst.snd x z (compCat A g f))
+      (tau.fst.snd x y f)
+      (tau.fst.snd y z g)
+      (tau.fst.snd x z (compCat A g f))
+      (tau.snd.snd.snd x y z g f)
+      (eps.snd.snd.snd x y z g f)
+
+/-- **Coherent Prism-Closed Vertical Transformation Composition (`vcompWeakLaxTransf.{u, v}`, `NC-51a` iii)**:
+    Takes and returns the **coherent subtype `WeakLaxTransf.{u, v}`** (with proved 2-cell naturality,
+    Bénabou unit law, AND Bénabou's 6-step composition prism!) across any `A : LaxCat u` and
+    `B : StrictCat v` (`≤ PseudoCat v`, including `GrpdCat 0 : PseudoCat 1`)! -/
+def vcompWeakLaxTransf.{u, v}
+    (A : LaxCat u) (B : StrictCat v) {F G H : LaxFun A B}
+    (tau : WeakLaxTransf.{u, v} A B G H)
+    (eps : WeakLaxTransf.{u, v} A B F G) :
+    WeakLaxTransf.{u, v} A B F H :=
+  (vcompWeakLaxTransfData.{u, v} A B F G H tau.fst eps.fst,
+   (@vcompWeakLaxTransf_nat2.{u, v} A B F G H tau eps,
+    (@vcompWeakLaxTransf_unit.{u, v} A B F G H tau eps,
+     @vcompWeakLaxTransf_compPrism.{u, v} A B F G H tau eps)))
+
+/-- Strict associativity and left/right identity laws of `vcompWeakLaxTransfData.{u, v}` on `B : StrictCat v`! -/
+theorem vcompWeakLaxTransfData_assoc_rfl.{u, v}
+    (A : LaxCat u) (B : StrictCat v) {F G H K : LaxFun A B}
+    (rho : WeakLaxTransfData.{u, v} A B H K)
+    (tau : WeakLaxTransfData.{u, v} A B G H)
+    (eps : WeakLaxTransfData.{u, v} A B F G) :
+    vcompWeakLaxTransfData.{u, v} A B F G K
+      (vcompWeakLaxTransfData.{u, v} A B G H K rho tau)
+      eps =
+    vcompWeakLaxTransfData.{u, v} A B F H K
+      rho
+      (vcompWeakLaxTransfData.{u, v} A B F G H tau eps) :=
+  rfl
+
+theorem vcompWeakLaxTransfData_idLeft_rfl.{u, v}
+    (A : LaxCat u) (B : StrictCat v) {F G : LaxFun A B}
+    (eps : WeakLaxTransfData.{u, v} A B F G) :
+    vcompWeakLaxTransfData.{u, v} A B F G G (idWeakLaxTransfData.{u, v} A B G) eps = eps :=
+  rfl
+
+theorem vcompWeakLaxTransfData_idRight_rfl.{u, v}
+    (A : LaxCat u) (B : StrictCat v) {F G : LaxFun A B}
+    (eps : WeakLaxTransfData.{u, v} A B F G) :
+    vcompWeakLaxTransfData.{u, v} A B F F G eps (idWeakLaxTransfData.{u, v} A B F) = eps :=
+  rfl
+
+/-- Universe-Polymorphic Weak Mapping Package `WeakFunCat.{u, v} A B` over `A : LaxCat u`, `B : PseudoCat v`
+    (types `B : PseudoCat 1` targets such as `GrpdCat 0` via `WeakFunCat.{0, 1} A (GrpdCat 0)`!). -/
+@[tag "weak-fun-cat-core"]
+def WeakFunCat.{u, v} (A : LaxCat u) (B : PseudoCat v) : Type (max u v + 1) :=
+  Sigma (ObjFun : Type (max u v)),
+    Sigma (_ : ObjFun = LaxFun A B),
+      Sigma (HomTransf : forall (F G : LaxFun A B), Type (max u v)),
+        Sigma (_ : forall (F G : LaxFun A B), HomTransf F G = WeakLaxTransf.{u, v} A B F G),
+          Sigma (_ : forall (F : LaxFun A B), WeakLaxTransfData.{u, v} A B F F),
+            (forall (F G H : LaxFun A B),
+              WeakLaxTransfData.{u, v} A B G H ->
+              WeakLaxTransfData.{u, v} A B F G ->
+              WeakLaxTransfData.{u, v} A B F H)
+
+def mkWeakFunCat.{u, v} (A : LaxCat u) (B : PseudoCat v) : WeakFunCat.{u, v} A B :=
+  (LaxFun A B,
+   (rfl,
+    (WeakLaxTransf.{u, v} A B,
+     ((fun (_ _ : LaxFun A B) => rfl),
+      (idWeakLaxTransfData.{u, v} A B,
+       vcompWeakLaxTransfData.{u, v} A B)))))
+
+/-- **Prism-Closed Coherent Weak Mapping 2-Category (`CoherentWeakFunCat.{u, v}`, `NC-51a` iii)**:
+    Bundles objects `LaxFun A B`, **coherent** 1-cells `WeakLaxTransf.{u, v} A B F G`, 2-cell
+    modifications `WeakModif3.{u, v} A B F G`, **coherent identity `idWeakLaxTransf.{u, v}`**,
+    **prism-closed coherent vertical composition `vcompWeakLaxTransf.{u, v}`**, modification
+    identity `idWeakModif3_atStrictHom.{u, v}`, and vertical modification composition `vcompWeakModif3.{u, v}`! -/
+@[tag "coherent-weak-fun-cat"]
+def CoherentWeakFunCat.{u, v} (A : LaxCat u) (B : StrictCat v) : Type (max u v + 1) :=
+  Sigma (ObjFun : Type (max u v)),
+    Sigma (_ : ObjFun = LaxFun A B),
+      Sigma (Hom1 : forall (F G : LaxFun A B), Type (max u v)),
+        Sigma (_ : forall (F G : LaxFun A B), Hom1 F G = WeakLaxTransf.{u, v} A B F G),
+          Sigma (_ : forall (F : LaxFun A B), WeakLaxTransf.{u, v} A B F F),
+            Sigma (_ :
+                forall (F G H : LaxFun A B),
+                  WeakLaxTransf.{u, v} A B G H ->
+                  WeakLaxTransf.{u, v} A B F G ->
+                  WeakLaxTransf.{u, v} A B F H),
+              Sigma (_ :
+                  forall (F G : LaxFun A B) (eps : WeakLaxTransf.{u, v} A B F G),
+                    WeakModif3.{u, v} A B F G eps.fst eps.fst),
+                (forall (F G : LaxFun A B)
+                  (eps sigma rho : WeakLaxTransf.{u, v} A B F G),
+                  WeakModif3.{u, v} A B F G sigma.fst rho.fst ->
+                  WeakModif3.{u, v} A B F G eps.fst sigma.fst ->
+                  WeakModif3.{u, v} A B F G eps.fst rho.fst)
+
+def mkCoherentWeakFunCat.{u, v} (A : LaxCat u) (B : StrictCat v) : CoherentWeakFunCat.{u, v} A B :=
+  (LaxFun A B,
+   (rfl,
+    (WeakLaxTransf.{u, v} A B,
+     ((fun (_ _ : LaxFun A B) => rfl),
+      (idWeakLaxTransf.{u, v} A B,
+       ((fun (F G H : LaxFun A B) => @vcompWeakLaxTransf.{u, v} A B F G H),
+        ((fun (F G : LaxFun A B) (eps : WeakLaxTransf.{u, v} A B F G) =>
+           idWeakModif3_atStrictHom.{u, v} A B F G eps.fst),
+         fun (F G : LaxFun A B) (eps sigma rho : WeakLaxTransf.{u, v} A B F G) =>
+           @vcompWeakModif3.{u, v} A B F G eps.fst sigma.fst rho.fst)))))))
+
+/-- **`NC-51a` (iii) Cross-Universe `PseudoCat 1` Target Instantiation at `GrpdCat 0`**:
+    Both `WeakFunCat.{0, 1} (Path Circle) (GrpdCat 0)` and prism-closed
+    `CoherentWeakFunCat.{0, 1} (Path Circle) (GrpdCat 0)` typecheck and compute at universe `(0, 1)`! -/
+def circleToGrpd0_WeakFunCat :
+    WeakFunCat.{0, 1} (Path Circle) (GrpdCat 0) :=
+  mkWeakFunCat.{0, 1} (Path Circle) (GrpdCat 0)
+
+def circleToGrpd0_CoherentWeakFunCat :
+    CoherentWeakFunCat.{0, 1} (Path Circle) (GrpdCat 0) :=
+  mkCoherentWeakFunCat.{0, 1} (Path Circle) (GrpdCat 0)
+
+def catLaxToGrpd0_WeakFunCat :
+    WeakFunCat.{1, 1} (CatLax 0) (GrpdCat 0) :=
+  mkWeakFunCat.{1, 1} (CatLax 0) (GrpdCat 0)
+
+def catLaxToGrpd0_CoherentWeakFunCat :
+    CoherentWeakFunCat.{1, 1} (CatLax 0) (GrpdCat 0) :=
+  mkCoherentWeakFunCat.{1, 1} (CatLax 0) (GrpdCat 0)
+
+def constCircleBoolLaxFun : LaxFun (Path Circle) (GrpdCat 0) :=
+  promoteToLaxFun (fun^f (_ : Path Circle) : GrpdCat 0 => Bool)
+
+def boolNotGrpdWeakLaxTransf :
+    WeakLaxTransf.{0, 1} (Path Circle) (GrpdCat 0) constCircleBoolLaxFun constCircleBoolLaxFun :=
+  (((fun (_ : Circle) => Bool.not),
+    fun (_ _ : Circle) (_ : _) => rfl),
+   ((fun (_ _ : Circle) (_ _ : _) (_ : _) => rfl),
+    ((fun (_ : Circle) => rfl),
+     fun (_ _ _ : Circle) (_ _ : _) => rfl)))
+
+def boolDoubleNotGrpdWeakLaxTransf :
+    WeakLaxTransf.{0, 1} (Path Circle) (GrpdCat 0) constCircleBoolLaxFun constCircleBoolLaxFun :=
+  @vcompWeakLaxTransf.{0, 1} (Path Circle) (GrpdCat 0)
+    constCircleBoolLaxFun constCircleBoolLaxFun constCircleBoolLaxFun
+    boolNotGrpdWeakLaxTransf
+    boolNotGrpdWeakLaxTransf
+
+theorem boolDoubleNotGrpdWeakLaxTransf_atBase_true_rfl :
+    (boolDoubleNotGrpdWeakLaxTransf.fst.fst Circle.base) true = true :=
+  rfl
+
+-- ============================================================================
+-- 2B. Concrete Untruncated `WeakPseudoTransf` Instantiations on `WeakPath Circle`
+--     and Non-Abelian `WeakPath FigureEight` (`0` Axioms)
+-- ============================================================================
+
+def constTerminalToWeakPath (X : Type) (x0 : X) : LaxFun TerminalCat (WeakPath X) :=
+  promoteToLaxFun
+    (compPseudoFun
+      (strictPathToWeakFun X)
+      (promoteToPseudoFun (fun^f (_ : TerminalCat) : Path X => x0)))
+
+/-- Basepoint-shift weak pseudo transformation `pointShiftWeakPseudoTransf X x0 x1 p`
+    between `const x0` and `const x1 : LaxFun TerminalCat (WeakPath X)` along ANY path
+    `p : x0 = x1` in an untruncated HoTT space `X : Type`!
+    Proved coherent across `wltNat2`, `wltUnit`, and **all 6 steps of Bénabou's prism** (`wltComp`)
+    with `OmegaEquiv` 1-components by path induction (`Eq.rec`) on `p` (at `p = rfl`, every single
+    `WeakPath X` unit/associator/whisker step collapses judgmentally to `rfl`!). -/
+def pointShiftWeakPseudoTransf
+    (X : Type) (x0 x1 : X) (p : x0 = x1) :
+    WeakPseudoTransf
+      TerminalCat
+      (WeakPath X)
+      (constTerminalToWeakPath X x0)
+      (constTerminalToWeakPath X x1) :=
+  Eq.rec
+    X
+    x0
+    (fun (xk : X) (_ : x0 = xk) =>
+      WeakPseudoTransf
+        TerminalCat
+        (WeakPath X)
+        (constTerminalToWeakPath X x0)
+        (constTerminalToWeakPath X xk))
+    ((((fun (_ : Unit) => (rfl : x0 = x0)),
+       fun (_ _ : Unit) (_ : Unit) =>
+         (rfl :
+           compCat (WeakPath X) (rfl : x0 = x0) (rfl : x0 = x0) =
+             compCat (WeakPath X) (rfl : x0 = x0) (rfl : x0 = x0))),
+      ((fun (_ _ : Unit) (_ _ : Unit) (_ : _) => rfl),
+       ((fun (_ : Unit) => rfl),
+        fun (_ _ _ : Unit) (_ _ : Unit) => rfl))),
+     fun (_ _ : Unit) (_ : Unit) =>
+       idOmegaEquiv (Hom (WeakPath X) x0 x0) (rfl : x0 = x0))
+    x1
+    p
+
+theorem pointShiftWeakPseudoTransf_at0
+    (X : Type) (x0 x1 : X) (p : x0 = x1) :
+    (pointShiftWeakPseudoTransf X x0 x1 p).fst.fst.fst tt = p :=
+  Eq.rec
+    X
+    x0
+    (fun (xk : X) (pk : x0 = xk) =>
+      (pointShiftWeakPseudoTransf X x0 xk pk).fst.fst.fst tt = pk)
+    rfl
+    x1
+    p
+
+/-- Concrete nontrivial weak pseudo transformation on **`WeakPath Circle : PseudoCat 0`**
+    whose 0-component at `tt` is `Circle.loop` (provably `≠ idCat (WeakPath Circle) Circle.base -> Empty`)
+    and satisfies Bénabou's 6-step composition prism! -/
+def circleLoopWeakPseudoTransf :
+    WeakPseudoTransf
+      TerminalCat
+      (WeakPath Circle)
+      (constTerminalToWeakPath Circle Circle.base)
+      (constTerminalToWeakPath Circle Circle.base) :=
+  pointShiftWeakPseudoTransf Circle Circle.base Circle.base Circle.loop
+
+theorem circleLoopWeakPseudoTransf_nonTrivial
+    (hTriv :
+      circleLoopWeakPseudoTransf.fst.fst.fst tt =
+        idCat (WeakPath Circle) Circle.base) :
+    Empty :=
+  let hLoop : Circle.loop = (rfl : Circle.base = Circle.base) :=
+    Eq.trans
+      (Eq.symm (pointShiftWeakPseudoTransf_at0 Circle Circle.base Circle.base Circle.loop))
+      hTriv
+  Circle.loop_ne_refl hLoop
+
+/-- Concrete non-commutative vertical transformation composition on **`WeakPath FigureEight : PseudoCat 0`**:
+    `vcompWeakLaxTransfData` of `pointShift(fig8LoopB)` and `pointShift(fig8LoopA)` evaluates at `tt`
+    to `fig8LoopB ∘_J fig8LoopA`, which refutes equality with the reversed vertical composite (`-> Empty`)! -/
+def fig8LoopAWeakPseudoTransf :
+    WeakPseudoTransf
+      TerminalCat
+      (WeakPath FigureEight)
+      (constTerminalToWeakPath FigureEight fig8Base)
+      (constTerminalToWeakPath FigureEight fig8Base) :=
+  pointShiftWeakPseudoTransf FigureEight fig8Base fig8Base fig8LoopA
+
+def fig8LoopBWeakPseudoTransf :
+    WeakPseudoTransf
+      TerminalCat
+      (WeakPath FigureEight)
+      (constTerminalToWeakPath FigureEight fig8Base)
+      (constTerminalToWeakPath FigureEight fig8Base) :=
+  pointShiftWeakPseudoTransf FigureEight fig8Base fig8Base fig8LoopB
+
+theorem fig8WeakTransf_vcomp_noncomm
+    (hComm :
+      let cF := constTerminalToWeakPath FigureEight fig8Base
+      (vcompWeakLaxTransfData
+        TerminalCat (WeakPath FigureEight) cF cF cF
+        fig8LoopBWeakPseudoTransf.fst.fst
+        fig8LoopAWeakPseudoTransf.fst.fst).fst tt =
+      (vcompWeakLaxTransfData
+        TerminalCat (WeakPath FigureEight) cF cF cF
+        fig8LoopAWeakPseudoTransf.fst.fst
+        fig8LoopBWeakPseudoTransf.fst.fst).fst tt) :
+    Empty :=
+  let cF := constTerminalToWeakPath FigureEight fig8Base
+  let hA : fig8LoopAWeakPseudoTransf.fst.fst.fst tt = fig8LoopA :=
+    pointShiftWeakPseudoTransf_at0 FigureEight fig8Base fig8Base fig8LoopA
+  let hB : fig8LoopBWeakPseudoTransf.fst.fst.fst tt = fig8LoopB :=
+    pointShiftWeakPseudoTransf_at0 FigureEight fig8Base fig8Base fig8LoopB
+  let lhsEq :
+      (vcompWeakLaxTransfData
+        TerminalCat (WeakPath FigureEight) cF cF cF
+        fig8LoopBWeakPseudoTransf.fst.fst
+        fig8LoopAWeakPseudoTransf.fst.fst).fst tt =
+      compCat (WeakPath FigureEight) fig8LoopB fig8LoopA :=
+    congrArg
+      (fun (pair : Prod (fig8Base = fig8Base) (fig8Base = fig8Base)) =>
+        compCat (WeakPath FigureEight) pair.fst pair.snd)
+      (nw3_prod_pair_path hB hA)
+  let rhsEq :
+      (vcompWeakLaxTransfData
+        TerminalCat (WeakPath FigureEight) cF cF cF
+        fig8LoopAWeakPseudoTransf.fst.fst
+        fig8LoopBWeakPseudoTransf.fst.fst).fst tt =
+      compCat (WeakPath FigureEight) fig8LoopA fig8LoopB :=
+    congrArg
+      (fun (pair : Prod (fig8Base = fig8Base) (fig8Base = fig8Base)) =>
+        compCat (WeakPath FigureEight) pair.fst pair.snd)
+      (nw3_prod_pair_path hA hB)
+  weakPathFigureEight_loops_not_comm
+    (Eq.trans (Eq.symm lhsEq) (Eq.trans hComm rhsEq))
+
+/-- Coherent subtype vertical composition of `pointShiftWeakPseudoTransf` on non-1-strict
+    `WeakPath X : PseudoCat 0`, proving that `vcompWeakLaxTransfData` of `pointShift q` and
+    `pointShift p` lifts to the full prism-coherent `WeakPseudoTransf` subtype! -/
+def pointShift_vcomp_coherent
+    (X : Type) (x0 x1 x2 : X) (q : x1 = x2) (p : x0 = x1) :
+    WeakPseudoTransf
+      TerminalCat
+      (WeakPath X)
+      (constTerminalToWeakPath X x0)
+      (constTerminalToWeakPath X x2) :=
+  pointShiftWeakPseudoTransf X x0 x2 (compCat (WeakPath X) q p)
+
+theorem pointShift_vcomp_coherent_data_eq
+    (X : Type) (x0 x1 x2 : X) (q : x1 = x2) (p : x0 = x1) :
+    (pointShift_vcomp_coherent X x0 x1 x2 q p).fst.fst =
+    vcompWeakLaxTransfData
+      TerminalCat (WeakPath X)
+      (constTerminalToWeakPath X x0)
+      (constTerminalToWeakPath X x1)
+      (constTerminalToWeakPath X x2)
+      (pointShiftWeakPseudoTransf X x1 x2 q).fst.fst
+      (pointShiftWeakPseudoTransf X x0 x1 p).fst.fst :=
+  Eq.rec X x0
+    (fun (y : X) (p0 : x0 = y) =>
+      forall (z : X) (q0 : y = z),
+        (pointShift_vcomp_coherent X x0 y z q0 p0).fst.fst =
+        vcompWeakLaxTransfData
+          TerminalCat (WeakPath X)
+          (constTerminalToWeakPath X x0)
+          (constTerminalToWeakPath X y)
+          (constTerminalToWeakPath X z)
+          (pointShiftWeakPseudoTransf X y z q0).fst.fst
+          (pointShiftWeakPseudoTransf X x0 y p0).fst.fst)
+    (fun (z : X) (q0 : x0 = z) =>
+      Eq.rec X x0
+        (fun (z1 : X) (q1 : x0 = z1) =>
+          (pointShift_vcomp_coherent X x0 x0 z1 q1 (rfl : x0 = x0)).fst.fst =
+          vcompWeakLaxTransfData
+            TerminalCat (WeakPath X)
+            (constTerminalToWeakPath X x0)
+            (constTerminalToWeakPath X x0)
+            (constTerminalToWeakPath X z1)
+            (pointShiftWeakPseudoTransf X x0 z1 q1).fst.fst
+            (pointShiftWeakPseudoTransf X x0 x0 (rfl : x0 = x0)).fst.fst)
+        rfl
+        z q0)
+    x1 p x2 q
+
+-- ============================================================================
+-- 3. The Qualified Coherence Triad (`WeakPath ↔ Path`, `SpanPseudoCat ↪ CatCart 1`,
+--    & `Bicat → YonedaStrict2Cat`) (`0` Axioms)
+-- ============================================================================
+
+/-- **Coherence Regime I (Internal HoTT Groupoids — Opposite-Direction Rebracketing Pair)**:
+    `WeakPath(X) : PseudoCat 0` (`jTransSym`) and `Path(X) : StrictCat 0` (`VPathSpine`) are
+    connected by opposite-direction internal HoTT path-rebracketing `PseudoFun`s `rebracketWeakPath X`
+    and `strictPathToWeakFun X`. Qualification (`v2.8.0`): this pairs two opposite-direction
+    internal `PseudoFun`s on HoTT identity types (`0` `IsSet` / `0` UIP); Carlos Simpson's 1998
+    `S^2` theorem (`arXiv:math/9810059v1`) instead concerns external Set-based strict $n$-groupoid
+    realizations under stated truncation hypotheses. -/
+def coherenceTriad_I_internalHoTTRebracketing (X : Type) :
+    Prod
+      (PseudoFun (WeakPath X) (Path X))
+      (PseudoFun (Path X) (WeakPath X)) :=
+  (rebracketWeakPath X, strictPathToWeakFun X)
+
+/-- **Coherence Regime II (Untruncated Directed `(∞, 2)` Spans — Homwise Retraction & Pointwise Section)**:
+    `SpanPseudoCat : PseudoCat 2` maps into `CatCart 1 : StrictCat 2` via
+    `spanTransferEmbed : PseudoFun SpanPseudoCat (CatCart 1)` (`S ↦ Σ_r ∘ l^*`), verified via
+    `buildTransferEmbedEquivTy` (homwise 2-cell retraction on `SpanHomCat` + **pointwise**
+    component section and inverse congruence on `SliceCatGrpd0` probes `spanPointSlice`), while
+    retaining weak homotopy-pullback units `A ×_A A` and untruncated `Circle.loop` 3-cells
+    (qualification: pointwise component agreement on `FunCatCart` is weaker than full untruncated
+    transformation-space path equivalence when target slice Homs are not 0-truncated). -/
+def coherenceTriad_II_untruncatedSpanLinearEmbed :
+    Sigma (_ : PseudoFun SpanPseudoCat (CatCart 1)),
+      (circleSpanLoop3Cell =
+        idCat
+          (Hom (Hom SpanPseudoCat Unit Unit) circleSpan1Cell circleSpan1Cell)
+          (idCat (Hom SpanPseudoCat Unit Unit) circleSpan1Cell) -> Empty) :=
+  (spanTransferEmbed, circleSpanLoop3Cell_ne_id)
+
+/-- **Coherence Regime III (Locally-1-Truncated Bicategories — Concrete Native Realization Pair)**:
+    Exhibits concrete `LaxCat 1` (`SmallSpanNativeLaxCat`, via `bicatToNativeLaxCat` +
+    `bicat_rho_id_comp_lam_id`) and `PseudoCat 2` (`SmallSpanNativePseudoCat`, via `bicatToNativePseudoCat`
+    for set-0-object locally-`hSet` bicategories) realizations alongside the global biequivalence
+    `yonedaEmbedPseudoFunctor B : PseudoFunctorBicat B (YonedaStrict2Cat B)` proved in
+    `BicategoryCoherenceCore.en`. -/
+def coherenceTriad_III_bicatNativeRealizations :
+    Sigma (_ : LaxCat 1), (PseudoCat 2) :=
+  (SmallSpanNativeLaxCat, SmallSpanNativePseudoCat)
+
+-- ============================================================================
+-- 4. External `CaTT` Basepointed 1-Cell / 2-Coherator Structural Benchmark
+--    Interpreter Into Native `WeakPath(X) : PseudoCat 0` (`NC-49a` iii)
+-- ============================================================================
+
+/-- Semantic realization of any `WType` Batanin pasting context `T : BataninTree` in native
+    `WeakPath(X) : PseudoCat 0` anchored at `x0 : Obj (WeakPath X)` (`≡ X`), inheriting
+    all-dimensional contractibility (`weakPathBataninCtx_isContr`) with `0` axioms! -/
+def WeakPathBataninCtx (T : BataninTree) (X : Type) (x0 : Obj (WeakPath X)) : Type :=
+  FreeBataninPasting T X x0
+
+theorem weakPathBataninCtx_isContr (T : BataninTree) (X : Type) (x0 : Obj (WeakPath X)) :
+    IsContr (WeakPathBataninCtx T X x0) :=
+  piOmegaPasting_isContr T X x0
+
+/-- Basepointed 1-cell structural `WType.rec` benchmark step evaluating `CaTT` 1-cell expressions
+    and simultaneous substitution spines inside native **`WeakPath(X) : PseudoCat 0`** at basepoint
+    `x0 : X` using **weak double-`J` composition `compCat (WeakPath X)` (`jTransSym`)**
+    (qualification `v2.8.0`: routes 1-dimensional identity `|Δ| = 1` and binary pasting `|Δ| = 5`
+    in a basepointed loop environment `List (Obj (Hom (WeakPath X) x0 x0))`, defaulting other arities
+    to `idCat (WeakPath X) x0`, as a 1-cell/2-coherator non-collapse benchmark):
+    - `cattSubNil` ↦ `[]`
+    - `cattSubCons h t` ↦ `⟦h⟧ :: ⟦t⟧`
+    - `cattVar i` ↦ `env[i]` (defaulting to `idCat (WeakPath X) x0`)
+    - `cattCoh Δ 0 u v σ` ↦
+      * `|Δ| = 1` (`psCtxPoint`, `id_1`): `idCat (WeakPath X) x0`
+      * `|Δ| = 5` (`psCtxComp1`, `comp_1(f, g)`): `compCat (WeakPath X) ⟦σ[4]⟧ ⟦σ[2]⟧` (`g ∘_J f`!) -/
+def evalCatt1WeakPathStep
+    (X : Type) (x0 : X)
+    (tag : CattNodeTag) :
+    (cattNodeArity tag -> CattTerm) ->
+    (cattNodeArity tag ->
+      List (Obj (Hom (WeakPath X) x0 x0)) ->
+      Prod (Obj (Hom (WeakPath X) x0 x0)) (List (Obj (Hom (WeakPath X) x0 x0)))) ->
+    List (Obj (Hom (WeakPath X) x0 x0)) ->
+    Prod (Obj (Hom (WeakPath X) x0 x0)) (List (Obj (Hom (WeakPath X) x0 x0))) := by
+  cases tag with
+  | inl code =>
+    cases code with
+    | zero =>
+      exact
+        (fun _ _ _ =>
+          (idCat (WeakPath X) x0, ([] : List (Obj (Hom (WeakPath X) x0 x0)))))
+    | succ c1 =>
+      cases c1 with
+      | zero =>
+        exact
+          (fun _ ih env =>
+            (idCat (WeakPath X) x0, (ih false env).fst :: (ih true env).snd))
+      | succ varId =>
+        exact
+          (fun _ _ env =>
+            (cattListNth (idCat (WeakPath X) x0) env varId,
+             ([] : List (Obj (Hom (WeakPath X) x0 x0)))))
+  | inr hdr =>
+    exact
+      (fun _ ih env =>
+        let subVals := (ih (inr tt) env).snd
+        let ctxLen := cattListLen hdr.fst
+        let mor :=
+          if cattNatEq ctxLen 1 then
+            idCat (WeakPath X) x0
+          else
+            if cattNatEq ctxLen 5 then
+              let fMor := cattListNth (idCat (WeakPath X) x0) subVals 2
+              let gMor := cattListNth (idCat (WeakPath X) x0) subVals 4
+              compCat (WeakPath X) gMor fMor
+            else
+              idCat (WeakPath X) x0
+        (mor, ([] : List (Obj (Hom (WeakPath X) x0 x0)))))
+
+def evalCatt1WeakPathPair
+    (X : Type) (x0 : X)
+    (t : CattTerm)
+    (env : List (Obj (Hom (WeakPath X) x0 x0))) :
+    Prod (Obj (Hom (WeakPath X) x0 x0)) (List (Obj (Hom (WeakPath X) x0 x0))) :=
+  WType.rec
+    CattNodeTag
+    cattNodeArity
+    (fun _ =>
+      List (Obj (Hom (WeakPath X) x0 x0)) ->
+      Prod (Obj (Hom (WeakPath X) x0 x0)) (List (Obj (Hom (WeakPath X) x0 x0))))
+    (evalCatt1WeakPathStep X x0)
+    t
+    env
+
+/-- Structural `CaTT` 1-cell interpreter `evalCatt1InWeakPath` into native `WeakPath(X) : PseudoCat 0`! -/
+@[tag "catt-weak-path-interpreter"]
+def evalCatt1InWeakPath
+    (X : Type) (x0 : X)
+    (env : List (Obj (Hom (WeakPath X) x0 x0)))
+    (t : CattTerm) :
+    Obj (Hom (WeakPath X) x0 x0) :=
+  (evalCatt1WeakPathPair X x0 t env).fst
+
+/-- Structural `CaTT` substitution-spine interpreter `evalCattSubInWeakPath` into `WeakPath(X)`. -/
+def evalCattSubInWeakPath
+    (X : Type) (x0 : X)
+    (env : List (Obj (Hom (WeakPath X) x0 x0)))
+    (sub : CattTerm) :
+    List (Obj (Hom (WeakPath X) x0 x0)) :=
+  (evalCatt1WeakPathPair X x0 sub env).snd
+
+def evalCattArgsInWeakPath
+    (X : Type) (x0 : X)
+    (env : List (Obj (Hom (WeakPath X) x0 x0)))
+    (args : List CattTerm) :
+    List (Obj (Hom (WeakPath X) x0 x0)) :=
+  cattListRec
+    (fun _ => List (Obj (Hom (WeakPath X) x0 x0)))
+    ([] : List (Obj (Hom (WeakPath X) x0 x0)))
+    (fun (h : CattTerm) (_ : List CattTerm) (acc : List (Obj (Hom (WeakPath X) x0 x0))) =>
+      evalCatt1InWeakPath X x0 env h :: acc)
+    args
+
+theorem evalCattNth_map_fb
+    (X : Type) (x0 : X)
+    (env : List (Obj (Hom (WeakPath X) x0 x0)))
+    (fb : CattTerm)
+    (args : List CattTerm) :
+    forall (idx : Nat),
+      evalCatt1InWeakPath X x0 env (cattListNth fb args idx) =
+        cattListNth (evalCatt1InWeakPath X x0 env fb) (evalCattArgsInWeakPath X x0 env args) idx :=
+  cattListRec
+    (fun (xs : List CattTerm) =>
+      forall (idx : Nat),
+        evalCatt1InWeakPath X x0 env (cattListNth fb xs idx) =
+          cattListNth (evalCatt1InWeakPath X x0 env fb) (evalCattArgsInWeakPath X x0 env xs) idx)
+    (fun (_ : Nat) => rfl)
+    (fun (h : CattTerm) (tail : List CattTerm)
+      (ih :
+        forall (idx : Nat),
+          evalCatt1InWeakPath X x0 env (cattListNth fb tail idx) =
+            cattListNth (evalCatt1InWeakPath X x0 env fb) (evalCattArgsInWeakPath X x0 env tail) idx)
+      (idx : Nat) =>
+      Nat.rec
+        (fun (k : Nat) =>
+          evalCatt1InWeakPath X x0 env (cattListNth fb (h :: tail) k) =
+            cattListNth (evalCatt1InWeakPath X x0 env fb) (evalCattArgsInWeakPath X x0 env (h :: tail)) k)
+        rfl
+        (fun (k : Nat) _ => ih k)
+        idx)
+    args
+
+/-- **Universal `WType.rec` Simultaneous Substitution Commutation Theorem (`evalCatt1InWeakPath_subst`)**:
+    For EVERY `CaTT` term `t : CattTerm` and term-valued substitution list `args : List CattTerm`
+    (`hArgs : ∀ i, evalCattSub ... (args[i]) = []`, satisfied by `rfl` on every `cattVar` / `cattCoh`),
+    interpreting `cattSubst args t` in `WeakPath(X) : PseudoCat 0` equals interpreting `t`
+    in the evaluated environment `evalCattArgsInWeakPath X x0 [] args` (`0` axioms)! -/
+theorem evalCattWeakPathPair_subst
+    (X : Type) (x0 : X)
+    (args : List CattTerm)
+    (hArgs :
+      forall (i : Nat),
+        evalCattSubInWeakPath X x0 ([] : List (Obj (Hom (WeakPath X) x0 x0)))
+          (cattListNth (cattVar i) args i) =
+        ([] : List (Obj (Hom (WeakPath X) x0 x0))))
+    (t : CattTerm) :
+    let nilEnv := ([] : List (Obj (Hom (WeakPath X) x0 x0)))
+    evalCatt1WeakPathPair X x0 (cattSubst args t) nilEnv =
+      evalCatt1WeakPathPair X x0 t (evalCattArgsInWeakPath X x0 nilEnv args) :=
+  let nilEnv := ([] : List (Obj (Hom (WeakPath X) x0 x0)))
+  WType.rec
+    CattNodeTag
+    cattNodeArity
+    (fun (u : CattTerm) =>
+      evalCatt1WeakPathPair X x0 (cattSubst args u) nilEnv =
+        evalCatt1WeakPathPair X x0 u (evalCattArgsInWeakPath X x0 nilEnv args))
+    (fun (tag : CattNodeTag) => by
+      cases tag with
+      | inl code =>
+        cases code with
+        | zero => exact (fun _ _ => rfl)
+        | succ c1 =>
+          cases c1 with
+          | zero =>
+            exact
+              (fun _ ih =>
+                let PairTy := Prod (Obj (Hom (WeakPath X) x0 x0)) (List (Obj (Hom (WeakPath X) x0 x0)))
+                congrArg
+                  (fun (p : PairTy) =>
+                    (idCat (WeakPath X) x0, p.fst :: p.snd))
+                  (nw3_prod_pair_path
+                    (congrArg (fun (q : PairTy) => q.fst) (ih false))
+                    (congrArg (fun (q : PairTy) => q.snd) (ih true))))
+          | succ varId =>
+            exact
+              (fun _ _ =>
+                nw3_prod_pair_path
+                  (evalCattNth_map_fb X x0 nilEnv (cattVar varId) args varId)
+                  (hArgs varId))
+      | inr hdr =>
+        exact
+          (fun _ ih =>
+            let PairTy := Prod (Obj (Hom (WeakPath X) x0 x0)) (List (Obj (Hom (WeakPath X) x0 x0)))
+            congrArg
+              (fun (subVals : List (Obj (Hom (WeakPath X) x0 x0))) =>
+                let ctxLen := cattListLen hdr.fst
+                let mor :=
+                  if cattNatEq ctxLen 1 then
+                    idCat (WeakPath X) x0
+                  else
+                    if cattNatEq ctxLen 5 then
+                      let fMor := cattListNth (idCat (WeakPath X) x0) subVals 2
+                      let gMor := cattListNth (idCat (WeakPath X) x0) subVals 4
+                      compCat (WeakPath X) gMor fMor
+                    else
+                      idCat (WeakPath X) x0
+                (mor, ([] : List (Obj (Hom (WeakPath X) x0 x0)))))
+              (congrArg (fun (q : PairTy) => q.snd) (ih (inr tt)))))
+    t
+
+theorem evalCatt1InWeakPath_subst
+    (X : Type) (x0 : X)
+    (args : List CattTerm)
+    (hArgs :
+      forall (i : Nat),
+        evalCattSubInWeakPath X x0 ([] : List (Obj (Hom (WeakPath X) x0 x0)))
+          (cattListNth (cattVar i) args i) =
+        ([] : List (Obj (Hom (WeakPath X) x0 x0))))
+    (t : CattTerm) :
+    let nilEnv := ([] : List (Obj (Hom (WeakPath X) x0 x0)))
+    evalCatt1InWeakPath X x0 nilEnv (cattSubst args t) =
+      evalCatt1InWeakPath X x0 (evalCattArgsInWeakPath X x0 nilEnv args) t :=
+  congrArg
+    (fun (q : Prod (Obj (Hom (WeakPath X) x0 x0)) (List (Obj (Hom (WeakPath X) x0 x0)))) => q.fst)
+    (evalCattWeakPathPair_subst X x0 args hArgs t)
+
+-- ============================================================================
+-- 4B. Globular Source/Target Boundary Preservation & `OmegaEquiv` 2-Cell
+--     Coherator Realization Across `WeakPath Circle` and `WeakPath FigureEight`
+-- ============================================================================
+
+def mkWeakPathArrowEnv (X : Type) (x0 : X) (f : Obj (Hom (WeakPath X) x0 x0)) :
+    List (Obj (Hom (WeakPath X) x0 x0)) :=
+  idCat (WeakPath X) x0 :: idCat (WeakPath X) x0 :: f :: []
+
+def mkWeakPathComp1Env (X : Type) (x0 : X) (f g : Obj (Hom (WeakPath X) x0 x0)) :
+    List (Obj (Hom (WeakPath X) x0 x0)) :=
+  idCat (WeakPath X) x0 :: idCat (WeakPath X) x0 :: f :: idCat (WeakPath X) x0 :: g :: []
+
+def mkWeakPathChain3Env (X : Type) (x0 : X) (f g h : Obj (Hom (WeakPath X) x0 x0)) :
+    List (Obj (Hom (WeakPath X) x0 x0)) :=
+  idCat (WeakPath X) x0 :: idCat (WeakPath X) x0 :: f ::
+    idCat (WeakPath X) x0 :: g :: idCat (WeakPath X) x0 :: h :: []
+
+/-- **(1) Simpson Self-Unitor `cattWeakUnit1SynthCert` in `WeakPath X`**:
+    connects `eval (globSrc psCtxPoint cattWeakUnit1SynthCert.fst)` (`id ∘_J id`)
+    to `eval (globDst psCtxPoint cattWeakUnit1SynthCert.fst)` (`id`) via `crunitorEquiv`! -/
+def evalCatt2_weakUnit1Equiv (X : Type) (x0 : X) :
+    let env := idCat (WeakPath X) x0 :: []
+    let src1 := evalCatt1InWeakPath X x0 env (globSrc psCtxPoint cattWeakUnit1SynthCert.fst)
+    let dst1 := evalCatt1InWeakPath X x0 env (globDst psCtxPoint cattWeakUnit1SynthCert.fst)
+    Sigma (cell2 : Obj (Hom (Hom (WeakPath X) x0 x0) src1 dst1)),
+      OmegaEquiv (Hom (WeakPath X) x0 x0) src1 dst1 cell2 :=
+  (crunitor (WeakPath X) x0 x0 (idCat (WeakPath X) x0),
+   crunitorEquiv (WeakPath X) x0 x0 (idCat (WeakPath X) x0))
+
+/-- **(2) Right-Input Weak Unitor `cattWeakUnitRight1SynthCert` (`comp_1(id_1, f) ⇒ f`) in `WeakPath X`**:
+    In `CaTT`'s diagram-order `comp_1(u, v)`, `u = id_1` and `v = f` evaluate in `WeakPath X`
+    to `compCat (WeakPath X) f (idCat (WeakPath X) x0) = f ∘_J rfl`, which on `Circle.loop` is
+    **NOT** judgmentally equal to `Circle.loop`, yet is connected to exact `eval (globDst ...)` (`≡ f`!)
+    by `crunitorEquiv (WeakPath X) x0 x0 f`! -/
+def evalCatt2_weakUnitRight1Equiv
+    (X : Type) (x0 : X) (f : Obj (Hom (WeakPath X) x0 x0)) :
+    let env := mkWeakPathArrowEnv X x0 f
+    let src1 := evalCatt1InWeakPath X x0 env (globSrc psCtxArrow cattWeakUnitRight1SynthCert.fst)
+    let dst1 := evalCatt1InWeakPath X x0 env (globDst psCtxArrow cattWeakUnitRight1SynthCert.fst)
+    Sigma (cell2 : Obj (Hom (Hom (WeakPath X) x0 x0) src1 dst1)),
+      OmegaEquiv (Hom (WeakPath X) x0 x0) src1 dst1 cell2 :=
+  (crunitor (WeakPath X) x0 x0 f,
+   crunitorEquiv (WeakPath X) x0 x0 f)
+
+/-- **(3) Left-Input Weak Unitor `cattWeakUnitLeft1SynthCert` (`comp_1(f, id_1) ⇒ f`) in `WeakPath X`**:
+    evaluates `globSrc` to `id ∘_J f` (`rfl ∘_J f`) and `globDst` to `f`, bridged by
+    `clunitorEquiv (WeakPath X) x0 x0 f` inverted via `(clunitorEquiv ...).inv`! -/
+def evalCatt2_weakUnitLeft1Cell
+    (X : Type) (x0 : X) (f : Obj (Hom (WeakPath X) x0 x0)) :
+    let env := mkWeakPathArrowEnv X x0 f
+    let src1 := evalCatt1InWeakPath X x0 env (globSrc psCtxArrow cattWeakUnitLeft1SynthCert.fst)
+    let dst1 := evalCatt1InWeakPath X x0 env (globDst psCtxArrow cattWeakUnitLeft1SynthCert.fst)
+    Obj (Hom (Hom (WeakPath X) x0 x0) src1 dst1) :=
+  (clunitorEquiv (WeakPath X) x0 x0 f).inv
+
+/-- **(4) Ternary Associator `cattAssoc1SynthCert` (`comp_1(comp_1(f, g), h) ⇒ comp_1(f, comp_1(g, h))`)
+    in `WeakPath X`**:
+    In `WeakPath X`, `globSrc` evaluates judgmentally (`rfl`) to `h ∘_J (g ∘_J f)` and `globDst`
+    evaluates judgmentally (`rfl`) to `(h ∘_J g) ∘_J f` — matching `cassocEquiv (WeakPath X)`
+    with exact globular source and target boundaries! -/
+def evalCatt2_assoc1Equiv
+    (X : Type) (x0 : X) (f g h : Obj (Hom (WeakPath X) x0 x0)) :
+    let env := mkWeakPathChain3Env X x0 f g h
+    let src1 := evalCatt1InWeakPath X x0 env (globSrc psCtxChain3 cattAssoc1SynthCert.fst)
+    let dst1 := evalCatt1InWeakPath X x0 env (globDst psCtxChain3 cattAssoc1SynthCert.fst)
+    Sigma (cell2 : Obj (Hom (Hom (WeakPath X) x0 x0) src1 dst1)),
+      OmegaEquiv (Hom (WeakPath X) x0 x0) src1 dst1 cell2 :=
+  (cassoc (WeakPath X) x0 x0 x0 x0 h g f,
+   cassocEquiv (WeakPath X) x0 x0 x0 x0 h g f)
+
+/-- **`NC-49a` (iii-a) Exact Boundary Equations & Non-Triviality on `WeakPath Circle`**:
+    On `WeakPath Circle` at `Circle.loop`, `evalCatt1InWeakPath` maps `cattAssoc1SynthCert`'s
+    `globSrc` and `globDst` to `loop ∘_J (loop ∘_J loop)` and `(loop ∘_J loop) ∘_J loop` by `rfl`,
+    connected by `evalCatt2_assoc1Equiv Circle Circle.base Circle.loop Circle.loop Circle.loop`,
+    while `evalCatt1InWeakPath` of `cattVar 2` (`Circle.loop`) refutes collapse to `idCat` (`-> Empty`)! -/
+theorem evalCatt_circle_assoc1_boundaries_rfl :
+    let env := mkWeakPathChain3Env Circle Circle.base Circle.loop Circle.loop Circle.loop
+    Prod
+      (evalCatt1InWeakPath Circle Circle.base env (globSrc psCtxChain3 cattAssoc1SynthCert.fst) =
+        compCat (WeakPath Circle) Circle.loop (compCat (WeakPath Circle) Circle.loop Circle.loop))
+      (evalCatt1InWeakPath Circle Circle.base env (globDst psCtxChain3 cattAssoc1SynthCert.fst) =
+        compCat (WeakPath Circle) (compCat (WeakPath Circle) Circle.loop Circle.loop) Circle.loop) :=
+  (rfl, rfl)
+
+theorem evalCatt_circle_loop_ne_id
+    (hTriv :
+      evalCatt1InWeakPath Circle Circle.base
+        (mkWeakPathArrowEnv Circle Circle.base Circle.loop)
+        cattVar2 =
+      idCat (WeakPath Circle) Circle.base) :
+    Empty :=
+  Circle.loop_ne_refl hTriv
+
+/-- **`NC-49a` (iii-b) Exact Boundary Preservation & Non-Abelian `-> Empty` on `WeakPath FigureEight`**:
+    Interpreting `cattComp1SynthCert.fst` (`comp_1(f, g)`) in `WeakPath FigureEight` on
+    `(fig8LoopA, fig8LoopB)` vs. `(fig8LoopB, fig8LoopA)` preserves 0-boundaries `(fig8Base, fig8Base)`
+    while refuting 1-cell commutativity (`-> Empty`)! -/
+theorem evalCatt_figureEight_comp1_noncomm
+    (hComm :
+      evalCatt1InWeakPath FigureEight fig8Base
+        (mkWeakPathComp1Env FigureEight fig8Base fig8LoopA fig8LoopB)
+        cattComp1SynthCert.fst =
+      evalCatt1InWeakPath FigureEight fig8Base
+        (mkWeakPathComp1Env FigureEight fig8Base fig8LoopB fig8LoopA)
+        cattComp1SynthCert.fst) :
+    Empty :=
+  weakPathFigureEight_loops_not_comm hComm
+
+end HigherCategory

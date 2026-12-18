@@ -150,8 +150,15 @@ export declare const T: {
     obtain: (names: readonly string[], exprSurface: ElabTerm | string, tySurface?: ElabTerm) => Tactic;
     /** Discharge the current goal with a tracked `sorry` axiom placeholder (`NC-9a`). */
     sorry: (label?: string) => Tactic;
-    /** Invoke a user/AI-registered custom tactic by name (`env.registerCustomTactic`). */
+    /** Invoke a user/AI-registered custom tactic by name (`env.registerCustomTactic`) or built-in domain tactic (`cat_assoc`). */
     custom: (name: string, ...args: readonly unknown[]) => Tactic;
+    /**
+     * Proof-producing 1-categorical reassociation & unit-elimination tactic (`by cat_assoc`).
+     * Normalizes arbitrary `Cat1` / `LargeCat1` morphism composition trees to canonical
+     * right-associated identity-free spines via `cAssoc`, `cIdLeft`, `cIdRight`, `eqSym`,
+     * `eqTrans`, and `eqAp` (`0` axioms; kernel-verified via `checkTerm`).
+     */
+    catAssoc: () => Tactic;
     /** Call-by-name definitional reduction respecting `@[simpl_nomatch]` and optional `allow`/`block` lists. */
     cbn: (opts?: {
         readonly allow?: readonly string[];

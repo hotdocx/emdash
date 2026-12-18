@@ -1,0 +1,228 @@
+/- Split associative spines. Every level has a groupoid presentation.
+   These are the product coordinates of the spine. A full simplicial
+   diagram would additionally need the remaining operators and coherences. -/
+import HigherAlgebra.MonoidalComposition
+namespace HigherAlgebra
+
+def spine (G : GroupoidCore1) (n : Nat) : GroupoidCore1 :=
+  Nat.rec (fun _ => GroupoidCore1) (pathGroupoidCore Unit) (fun _ R => gProduct G R) n
+
+def spineMap (A B : GroupoidCore1) (F : GMap A B) (n : Nat) : GMap (spine A n) (spine B n) :=
+  Nat.rec (fun k => GMap (spine A k) (spine B k))
+    (gId (pathGroupoidCore Unit))
+    (fun k ih => gTimes A (spine A k) B (spine B k) F ih) n
+
+def gTimesNatural (A B C D : GroupoidCore1) (F H : GMap A C) (M N : GMap B D)
+    (s : GNatural A C F H) (t : GNatural B D M N) :
+    GNatural (gProduct A B) (gProduct C D) (gTimes A B C D F M) (gTimes A B C D H N) :=
+  @GNatural.mk (gProduct A B) (gProduct C D) (gTimes A B C D F M) (gTimes A B C D H N)
+    (fun x => (@GNatural.component A C F H s x.fst, @GNatural.component B D M N t x.snd))
+    (fun x y f => ks5_prod_ext (@GNatural.square A C F H s x.fst y.fst f.fst)
+      (@GNatural.square B D M N t x.snd y.snd f.snd))
+
+def spineNatural (A B : GroupoidCore1) (F H : GMap A B) (s : GNatural A B F H)
+    (n : Nat) : GNatural (spine A n) (spine B n) (spineMap A B F n) (spineMap A B H n) :=
+  Nat.rec (fun k => GNatural (spine A k) (spine B k) (spineMap A B F k) (spineMap A B H k))
+    (gIdentity (pathGroupoidCore Unit) (pathGroupoidCore Unit) (gId (pathGroupoidCore Unit)))
+    (fun k ih => gTimesNatural A (spine A k) B (spine B k) F H (spineMap A B F k) (spineMap A B H k) s ih)
+    n
+
+def ks5ReflEquiv (T : Type) : T ≃ T :=
+  (fun (t : T) => t, (fun (t : T) => t, (fun (_ : T) => rfl, fun (_ : T) => rfl)))
+
+/-- A choice of object coordinates, with the normalized groupoid levels and
+    low faces determined by one coherent multiplication. -/
+@[ha "4.1.2.10", kerodon "0086", vol1 "chapter-8", tag "EN_HA_KS5_02" "Split associative groupoid spines"]
+structure ReducedAssocSegalGroupoid where
+  core : PointedOneObjGroupoidMonoid
+  Xn : Nat -> Type
+  segalSpineEquiv : forall (n : Nat), Xn n ≃ Carrier (spine (baseG core) n)
+
+def reducedSegalToOneObj (X : ReducedAssocSegalGroupoid) : PointedOneObjGroupoidMonoid :=
+  @ReducedAssocSegalGroupoid.core X
+
+def oneObjToReducedSegal (A : PointedOneObjGroupoidMonoid) : ReducedAssocSegalGroupoid :=
+  @ReducedAssocSegalGroupoid.mk A (fun n => Carrier (spine (baseG A) n))
+    (fun n => ks5ReflEquiv (Carrier (spine (baseG A) n)))
+
+theorem reducedSegal_oneObj_roundtrip_rfl (A : PointedOneObjGroupoidMonoid) :
+    reducedSegalToOneObj (oneObjToReducedSegal A) = A := rfl
+
+def ReducedAssocSegalGroupoid.X1 (X : ReducedAssocSegalGroupoid) : GroupoidCore1 :=
+  baseG (reducedSegalToOneObj X)
+def ReducedAssocSegalGroupoid.reduced0Equiv (X : ReducedAssocSegalGroupoid) :
+    @ReducedAssocSegalGroupoid.Xn X 0 ≃ Unit := @ReducedAssocSegalGroupoid.segalSpineEquiv X 0
+
+def ReducedAssocSegalGroupoid.s0Deg (X : ReducedAssocSegalGroupoid)
+    (_ : @ReducedAssocSegalGroupoid.Xn X 0) : Carrier (@ReducedAssocSegalGroupoid.X1 X) :=
+  eG (reducedSegalToOneObj X)
+
+def ReducedAssocSegalGroupoid.d1Face2 (X : ReducedAssocSegalGroupoid)
+    (p : @ReducedAssocSegalGroupoid.Xn X 2) : Carrier (@ReducedAssocSegalGroupoid.X1 X) :=
+  let q := (@ReducedAssocSegalGroupoid.segalSpineEquiv X 2).fst p
+  times (reducedSegalToOneObj X) q.fst q.snd.fst
+
+def Levels (A B : PointedOneObjGroupoidMonoid) : Type :=
+  forall (n : Nat), GMap (spine (baseG A) n) (spine (baseG B) n)
+
+def actionLevels (A B : PointedOneObjGroupoidMonoid) (F : PointedOneObjMonoidalMap A B) : Levels A B :=
+  spineMap (baseG A) (baseG B) (underlying A B F)
+
+-- The actual maps and a single comparison of whole families, including
+-- all arrow operations and their laws. Paths are retained in both directions.
+def SplitMap (A B : PointedOneObjGroupoidMonoid) : Type :=
+  Sigma (F : PointedOneObjMonoidalMap A B), Sigma (l : Levels A B), actionLevels A B F = l
+
+def ReducedAssocSegalMap (X Y : ReducedAssocSegalGroupoid) : Type :=
+  SplitMap (reducedSegalToOneObj X) (reducedSegalToOneObj Y)
+
+def oneObjMapToSegalMap (A B : PointedOneObjGroupoidMonoid) (F : PointedOneObjMonoidalMap A B) :
+    ReducedAssocSegalMap (oneObjToReducedSegal A) (oneObjToReducedSegal B) :=
+  (F,(actionLevels A B F,rfl))
+
+def segalMapToOneObjMap (A B : PointedOneObjGroupoidMonoid) (F : SplitMap A B) :
+    PointedOneObjMonoidalMap A B := F.fst
+
+theorem splitMapRoundTrip (A B : PointedOneObjGroupoidMonoid) (F : SplitMap A B) :
+    oneObjMapToSegalMap A B (segalMapToOneObjMap A B F) = F :=
+  Eq.rec (Levels A B) (actionLevels A B F.fst)
+    (fun l p => oneObjMapToSegalMap A B F.fst = (F.fst,(l,p))) rfl F.snd.fst F.snd.snd
+
+def mapEquiv (A B : PointedOneObjGroupoidMonoid) :
+    PointedOneObjMonoidalMap A B ≃ SplitMap A B :=
+  (oneObjMapToSegalMap A B,(segalMapToOneObjMap A B,(fun _ => rfl,splitMapRoundTrip A B)))
+
+def LevelTransformation (A B : PointedOneObjGroupoidMonoid) (l r : Levels A B) : Type :=
+  forall (n : Nat), GNatural (spine (baseG A) n) (spine (baseG B) n) (l n) (r n)
+
+def iconLevels (A B : PointedOneObjGroupoidMonoid) (F H : SplitMap A B)
+    (t : OneObjMonoidalNatIso A B F.fst H.fst) :
+    LevelTransformation A B F.snd.fst H.snd.fst :=
+  Eq.rec (Levels A B) (actionLevels A B H.fst)
+    (fun r _ => LevelTransformation A B F.snd.fst r)
+    (Eq.rec (Levels A B) (actionLevels A B F.fst)
+      (fun l _ => LevelTransformation A B l (actionLevels A B H.fst))
+      (spineNatural (baseG A) (baseG B) (underlying A B F.fst) (underlying A B H.fst)
+        (@OneObjMonoidalNatIso.natural A B F.fst H.fst t))
+      F.snd.fst F.snd.snd)
+    H.snd.fst H.snd.snd
+
+def SplitIcon (A B : PointedOneObjGroupoidMonoid) (F H : SplitMap A B) : Type :=
+  Sigma (t : OneObjMonoidalNatIso A B F.fst H.fst),
+    Sigma (v : LevelTransformation A B F.snd.fst H.snd.fst), iconLevels A B F H t = v
+
+def ReducedAssocSegalNatIso (X Y : ReducedAssocSegalGroupoid) (F H : ReducedAssocSegalMap X Y) : Type :=
+  SplitIcon (reducedSegalToOneObj X) (reducedSegalToOneObj Y) F H
+
+def liftIcon (A B : PointedOneObjGroupoidMonoid) (F H : SplitMap A B)
+    (t : OneObjMonoidalNatIso A B F.fst H.fst) : SplitIcon A B F H :=
+  (t,(iconLevels A B F H t,rfl))
+
+theorem splitIconRoundTrip (A B : PointedOneObjGroupoidMonoid) (F H : SplitMap A B)
+    (t : SplitIcon A B F H) : liftIcon A B F H t.fst = t :=
+  Eq.rec (LevelTransformation A B F.snd.fst H.snd.fst) (iconLevels A B F H t.fst)
+    (fun v p => liftIcon A B F H t.fst = (t.fst,(v,p))) rfl t.snd.fst t.snd.snd
+
+def iconEquiv (A B : PointedOneObjGroupoidMonoid) (F H : SplitMap A B) :
+    OneObjMonoidalNatIso A B F.fst H.fst ≃ SplitIcon A B F H :=
+  (liftIcon A B F H,((fun t => t.fst),(fun _ => rfl,splitIconRoundTrip A B F H)))
+
+def splitId (A : PointedOneObjGroupoidMonoid) : SplitMap A A :=
+  oneObjMapToSegalMap A A (monoidalId A)
+
+def splitCompose (A B C : PointedOneObjGroupoidMonoid) (G : SplitMap B C) (F : SplitMap A B) :
+    SplitMap A C := oneObjMapToSegalMap A C (monoidalComp A B C G.fst F.fst)
+
+theorem respectsComp (A B C : PointedOneObjGroupoidMonoid)
+    (G : PointedOneObjMonoidalMap B C) (F : PointedOneObjMonoidalMap A B) :
+    (mapEquiv A C).fst (monoidalComp A B C G F) =
+      splitCompose A B C ((mapEquiv B C).fst G) ((mapEquiv A B).fst F) := rfl
+
+def splitVertical (A B : PointedOneObjGroupoidMonoid) (F G H : SplitMap A B)
+    (v : SplitIcon A B G H) (u : SplitIcon A B F G) : SplitIcon A B F H :=
+  liftIcon A B F H (iconVertical A B F.fst G.fst H.fst v.fst u.fst)
+
+theorem respectsVertical (A B : PointedOneObjGroupoidMonoid) (F G H : SplitMap A B)
+    (v : OneObjMonoidalNatIso A B G.fst H.fst) (u : OneObjMonoidalNatIso A B F.fst G.fst) :
+    (iconEquiv A B F H).fst (iconVertical A B F.fst G.fst H.fst v u) =
+      splitVertical A B F G H ((iconEquiv A B G H).fst v) ((iconEquiv A B F G).fst u) := rfl
+
+def onLevels (X Y : ReducedAssocSegalGroupoid) (F : ReducedAssocSegalMap X Y)
+    (n : Nat) (x : @ReducedAssocSegalGroupoid.Xn X n) : @ReducedAssocSegalGroupoid.Xn Y n :=
+  let U := @ReducedAssocSegalGroupoid.segalSpineEquiv X n
+  let V := @ReducedAssocSegalGroupoid.segalSpineEquiv Y n
+  V.snd.fst (@GMap.obj (spine (@ReducedAssocSegalGroupoid.X1 X) n)
+    (spine (@ReducedAssocSegalGroupoid.X1 Y) n) (F.snd.fst n) (U.fst x))
+
+theorem levelCommutes (X Y : ReducedAssocSegalGroupoid) (F : ReducedAssocSegalMap X Y)
+    (n : Nat) (x : @ReducedAssocSegalGroupoid.Xn X n) :
+    let U := @ReducedAssocSegalGroupoid.segalSpineEquiv X n
+    let V := @ReducedAssocSegalGroupoid.segalSpineEquiv Y n
+    V.fst (onLevels X Y F n x) = @GMap.obj (spine (@ReducedAssocSegalGroupoid.X1 X) n)
+      (spine (@ReducedAssocSegalGroupoid.X1 Y) n) (F.snd.fst n) (U.fst x) :=
+  let U := @ReducedAssocSegalGroupoid.segalSpineEquiv X n
+  let V := @ReducedAssocSegalGroupoid.segalSpineEquiv Y n
+  V.snd.snd.snd (@GMap.obj (spine (@ReducedAssocSegalGroupoid.X1 X) n)
+    (spine (@ReducedAssocSegalGroupoid.X1 Y) n) (F.snd.fst n) (U.fst x))
+
+-- Compare composition directly on arrows at every arity. Remember both
+-- endpoints with the arrow so the comparison can move them together.
+def Edge (A : GroupoidCore1) : Type :=
+  Sigma (x : Carrier A), Sigma (y : Carrier A), Arr A x y
+
+def edgeMap (A B : GroupoidCore1) (F : GMap A B) (e : Edge A) : Edge B :=
+  (@GMap.obj A B F e.fst, (@GMap.obj A B F e.snd.fst, @GMap.cell A B F e.fst e.snd.fst e.snd.snd))
+
+def edgePair (A B : GroupoidCore1) (p : Edge A) (q : Edge B) : Edge (gProduct A B) :=
+  ((p.fst,q.fst),((p.snd.fst,q.snd.fst),(p.snd.snd,q.snd.snd)))
+
+def mappedEdge (A B : GroupoidCore1) (F : GMap A B) (n : Nat) :=
+  edgeMap (spine A n) (spine B n) (spineMap A B F n)
+
+theorem edgeIdentity (A : GroupoidCore1) (n : Nat) :
+    forall (e : Edge (spine A n)), mappedEdge A A (gId A) n e = e :=
+  Nat.rec (fun k => forall (e : Edge (spine A k)), mappedEdge A A (gId A) k e = e)
+    (fun _ => rfl)
+    (fun k ih e =>
+      let head : Edge A := (e.fst.fst,(e.snd.fst.fst,e.snd.snd.fst))
+      let tail : Edge (spine A k) := (e.fst.snd,(e.snd.fst.snd,e.snd.snd.snd))
+      congrArg (edgePair A (spine A k) head) (ih tail)) n
+
+theorem edgeComp (A B C : GroupoidCore1) (G : GMap B C) (F : GMap A B) (n : Nat) :
+    forall (e : Edge (spine A n)),
+      mappedEdge A C (gCompose A B C G F) n e = mappedEdge B C G n (mappedEdge A B F n e) :=
+  Nat.rec (fun k => forall (e : Edge (spine A k)),
+      mappedEdge A C (gCompose A B C G F) k e = mappedEdge B C G k (mappedEdge A B F k e))
+    (fun _ => rfl)
+    (fun k ih e =>
+      let head : Edge A := (e.fst.fst,(e.snd.fst.fst,e.snd.snd.fst))
+      let tail : Edge (spine A k) := (e.fst.snd,(e.snd.fst.snd,e.snd.snd.snd))
+      congrArg (edgePair C (spine C k) (edgeMap B C G (edgeMap A B F head))) (ih tail)) n
+
+def atEdge (A B : PointedOneObjGroupoidMonoid) (n : Nat) (l : Levels A B) :=
+  edgeMap (spine (baseG A) n) (spine (baseG B) n) (l n)
+
+theorem splitEdgeComp (A B C : PointedOneObjGroupoidMonoid)
+    (G : SplitMap B C) (F : SplitMap A B) (n : Nat) (e : Edge (spine (baseG A) n)) :
+    atEdge A C n (splitCompose A B C G F).snd.fst e =
+      atEdge B C n G.snd.fst (atEdge A B n F.snd.fst e) :=
+  Eq.trans (edgeComp (baseG A) (baseG B) (baseG C) (underlying B C G.fst) (underlying A B F.fst) n e)
+    (ks5_congrArg2 (fun (g : Levels B C) (f : Levels A B) =>
+      atEdge B C n g (atEdge A B n f e)) G.snd.snd F.snd.snd)
+
+def atSpine (A B : GroupoidCore1) (F H : GMap A B) (t : GNatural A B F H) (n : Nat) :=
+  @GNatural.component (spine A n) (spine B n) (spineMap A B F n) (spineMap A B H n)
+    (spineNatural A B F H t n)
+
+theorem spineVertical (A B : GroupoidCore1) (F G H : GMap A B)
+    (v : GNatural A B G H) (u : GNatural A B F G) (n : Nat) :
+    forall (x : Carrier (spine A n)),
+      atSpine A B F H (gVertical A B F G H v u) n x =
+        gComp (spine B n) (atSpine A B G H v n x) (atSpine A B F G u n x) :=
+  Nat.rec (fun k => forall (x : Carrier (spine A k)),
+      atSpine A B F H (gVertical A B F G H v u) k x =
+        gComp (spine B k) (atSpine A B G H v k x) (atSpine A B F G u k x))
+    (fun _ => rfl)
+    (fun k ih x => ks5_prod_ext rfl (ih x.snd)) n
+
+end HigherAlgebra

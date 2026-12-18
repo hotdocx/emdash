@@ -20,7 +20,11 @@ open GroupTheory
 
 /-- **Pointed `∞`-Group Delooping (`InfinityGrp1`)**:
     A pointed groupoid/homotopy type `(BG, shG)` whose loop space `Ω(BG, shG) := (shG = shG)`
-    carries coherent higher group operations (`@[symmetry "4.7"]`, `@[ha "4.4.2.8"]`). -/
+    carries coherent higher group operations (`@[symmetry "4.7"]`, `@[ha "4.4.2.8"]`).
+    Qualification (`v2.8.0`, Buchholtz–van Doorn–Rijke `arXiv:1802.04315v1` §4.2): identifying
+    type families `BG -> Grpd u` with single-carrier `Ω(BG, shG)`-actions requires `0`-connectedness
+    of `BG`; see `ConnectedInfinityGrp` and the disconnected `Bool` countermodel in
+    `HigherAlgebra.ConnectedDeloopingActions`. -/
 @[ha "4.4.2.8", symmetry "4.7", cisinski "7.7", vol1 "chapter-13", tag "EN_HA_Y4_01" "Pointed Infinity-Group Delooping and Loop Space"]
 structure InfinityGrp1 where
   BG : Type

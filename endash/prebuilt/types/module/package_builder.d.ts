@@ -16,8 +16,9 @@
  */
 import { AstGraphInterner, SerializedModuleDeltaSnapshot } from '../cache/core_snapshot';
 import { CompiledModuleSnapshot } from './loader';
+import { computeAuthoringPinSha256, computeKernelPinSha256 } from './node_fs_provider';
+export { computeAuthoringPinSha256, computeKernelPinSha256 };
 export declare function sha256Hex(content: string): string;
-export declare function computeKernelPinSha256(customSrcDir?: string): string;
 export interface PackageModuleBuildEntry {
     readonly moduleId: string;
     readonly filePath: string;
@@ -39,6 +40,10 @@ export interface PackageBuildOptions {
     readonly requireAxiomFree?: boolean;
     /** Optional override for TCB pin testing. */
     readonly kernelPinOverride?: string;
+    /** Optional override for frontend authoring pin testing. */
+    readonly authoringPinOverride?: string;
+    /** Force cold from-source `.en` elaboration (`0` reused `.ensnap` entries). */
+    readonly forceColdBuild?: boolean;
     /** Keep `SerializedModuleDeltaSnapshot` objects in memory without writing individual `.ensnap.json` files. */
     readonly collectDeltasInMemoryOnly?: boolean;
     /** Optional shared `AstGraphInterner` for incremental streaming deduplication across modules. */
@@ -52,10 +57,14 @@ export interface PackageBuildOptions {
 }
 export interface PackageBuildResult {
     readonly kernelPinSha256: string;
+    readonly authoringPinSha256: string;
     readonly outDir: string;
     readonly modules: readonly PackageModuleBuildEntry[];
     readonly elaboratedCount: number;
     readonly cachedCount: number;
+    readonly freshCount: number;
+    readonly reusedCount: number;
+    readonly replayedCount: number;
     readonly totalDeclaredCount: number;
     readonly totalElapsedMs: number;
     readonly compiledSnapshots: ReadonlyMap<string, CompiledModuleSnapshot>;
@@ -72,12 +81,18 @@ export declare function buildEnPackage(opts: PackageBuildOptions): PackageBuildR
 export declare function buildEnLibraryEnsnapBundle(opts: {
     readonly stdlibEnDir: string;
     readonly kernelPinSha256?: string;
+    readonly authoringPinSha256?: string;
     readonly requireAxiomFree?: boolean;
     readonly previousBundleJson?: string;
+    readonly forceColdBuild?: boolean;
 }): {
     readonly rawBundleJson: string;
     readonly kernelPinSha256: string;
+    readonly authoringPinSha256: string;
     readonly moduleCount: number;
+    readonly freshCount: number;
+    readonly reusedCount: number;
+    readonly replayedCount: number;
     readonly declCount: number;
     readonly elapsedMs: number;
 };

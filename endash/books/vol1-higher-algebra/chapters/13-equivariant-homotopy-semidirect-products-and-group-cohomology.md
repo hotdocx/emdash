@@ -110,7 +110,25 @@ Z^1(G, M) \;\simeq\; \mathrm{Sec}\!\left(M \rtimes_\varphi G \xrightarrow{\;\pi\
 $$
 
 with round-trip homotopies proved by `cocycleZ1_ext` and `grpHom_ext`;
-3. **Non-Trivial First Cohomology $H^1(C_2; \mathbb{F}_2) \cong \mathbb{F}_2 \neq 0$ (`NC-17b` Part 2)**: for trivial $C_2$-action on $\mathbb{F}_2$, every coboundary vanishes identically (`trivC2F2_coboundary_vanishes`: $(g \cdot m_0) \oplus m_0 = m_0 \oplus m_0 = 0$), whereas the identity map $\mathrm{id}_{\mathsf{Bool}} \in Z^1(C_2, \mathbb{F}_2)$ evaluates to $\mathrm{true}$ on the generator, proving `idCocycleC2F2_not_coboundary` and establishing the full classification equivalence $Z^1(C_2, \mathbb{F}_2) \simeq \mathsf{Bool}$ (`h1_c2_f2_classification_equiv`).
+3. **Non-Trivial First Cohomology $H^1(C_2; \mathbb{F}_2) \cong \mathbb{F}_2 \neq 0$ (`NC-17b` Part 2)**: for trivial $C_2$-action on $\mathbb{F}_2$, every coboundary vanishes identically (`trivC2F2_coboundary_vanishes`: $(g \cdot m_0) \oplus m_0 = m_0 \oplus m_0 = 0$), whereas the identity map $\mathrm{id}_{\mathsf{Bool}} \in Z^1(C_2, \mathbb{F}_2)$ evaluates to $\mathrm{true}$ on the generator, proving `idCocycleC2F2_not_coboundary` and establishing the full classification equivalence $Z^1(C_2, \mathbb{F}_2) \simeq \mathsf{Bool}$ (`h1_c2_f2_classification_equiv`);
+
+### What does evaluation at the basepoint forget?
+
+`ConnectedInfinityGrp` adds 0-connectedness to a pointed delooping.
+For a disconnected two-point base, families can agree at the chosen point
+and differ over the other (`boolDisconnected_families_ne`). Even over a
+connected base, retaining only the map at the basepoint loses information.
+The two maps from the constant unit family to the constant circle family
+send $(b,*)$ to $b$ and to the basepoint, respectively. They agree there by
+reflexivity (`familyMaps_forget_same_rfl`). A path between them would
+contract the circle loop (`familyMaps_varying_ne_constant`).
+Their mapping space is equivalent to the free loop space of the circle.
+
+The family `circleBoolTwistFamily` makes this distinction visible in the
+existence of sections. Its fibre at the basepoint is Boolean, and transport
+around the loop flips the Boolean value by `uaBoolFlip`. A section would
+supply a fixed point of negation (`circleBoolTwist_no_global_section`).
+
 
 ```en
 -- Non-trivial 1-cocycle id_Bool in Z^1(C_2, F_2) cannot be a coboundary (H^1(C_2; F_2) != 0):

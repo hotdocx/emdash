@@ -17,10 +17,10 @@
  */
 import { CatTerm, NaturalCellTerm, Term, VarSym } from './ast';
 import { BunchedContext, GlobalEnv } from './context';
-import { TransfMode } from './duality';
+import { CatProfile, TransfMode } from './duality';
 import { displayedBodyMentionsVar, naturalCellMentionsVar } from './eval';
-import { VCat, VFun, VGrpd, Value } from './value';
-export type EndashTypeErrorCode = 'EXPECTED_STRICT_CAT' | 'EXPECTED_CAT_UNIVERSE' | 'EXPECTED_GRPD' | 'EXPECTED_PI_GRPD' | 'EXPECTED_SIGMA_GRPD' | 'EXPECTED_FUNCTOR_TYPE' | 'EXPECTED_TRANSF_TYPE' | 'TYPE_MISMATCH' | 'CATEGORY_MISMATCH' | 'FUNCTOR_ENDPOINT_MISMATCH' | 'UNIVERSE_LEVEL_MISMATCH' | 'INVALID_TRANSF_DUALITY' | 'INVALID_FUNCTORIAL_BODY' | 'INVALID_NATURAL_CELL' | 'INVALID_DISPLAYED_BODY';
+import { VCat, VFun, VGrpd, VGrpdWhnf, Value } from './value';
+export type EndashTypeErrorCode = 'EXPECTED_STRICT_CAT' | 'EXPECTED_1STRICT_CAT' | 'EXPECTED_PSEUDO_CAT' | 'EXPECTED_STRUCT_CAT' | 'EXPECTED_TRANSFER_PSEUDO_CAT' | 'EXPECTED_CAT_UNIVERSE' | 'EXPECTED_GRPD' | 'EXPECTED_PI_GRPD' | 'EXPECTED_SIGMA_GRPD' | 'EXPECTED_FUNCTOR_TYPE' | 'EXPECTED_LAX_FUN_TYPE' | 'EXPECTED_TRANSF_TYPE' | 'TYPE_MISMATCH' | 'CATEGORY_MISMATCH' | 'FUNCTOR_ENDPOINT_MISMATCH' | 'UNIVERSE_LEVEL_MISMATCH' | 'INVALID_TRANSF_DUALITY' | 'INVALID_FUNCTORIAL_BODY' | 'INVALID_NATURAL_CELL' | 'INVALID_DISPLAYED_BODY' | 'INVALID_COMMA_LIFT';
 export declare class EndashTypeError extends Error {
     readonly code: EndashTypeErrorCode;
     constructor(code: EndashTypeErrorCode, message: string);
@@ -28,8 +28,14 @@ export declare class EndashTypeError extends Error {
 export interface CheckedCat {
     readonly level: number;
     readonly isStrict: boolean;
+    readonly catProfile: CatProfile;
     readonly val: VCat;
 }
+export declare function catProfileToGrpdU(profile: CatProfile, level: number): VGrpd;
+export declare function grpdUToCatProfile(g: VGrpdWhnf): {
+    readonly profile: CatProfile;
+    readonly level: number;
+} | undefined;
 export interface CheckedGrpd {
     readonly level: number;
     readonly val: VGrpd;

@@ -2544,7 +2544,7 @@
     },
     "UCAT-STRUCTURE-IDENTITY": {
       "status": "checked",
-      "statement": "The Structure Identity Principle (Theorem 15.3) for standard notions of structure over univalent 1-categories and CommRing univalence (R ≅ S) ≃ (R = S) are proved with 0 axioms.",
+      "statement": "The Structure Identity Principle (Theorem 15.3) for standard notions of structure over univalent 1-categories and CommRing univalence (R ≅ S) ≃ (R = S) are proved with 0 axioms, lifted in HigherCategory.UnivalentAndDisplayedBicategories to global bicategorical univalence (x = y) ≃ AdjEquivBicat B x y, 2D univalence of UnivCat1Bicat vs. non-univalent Cat1Bicat, and DispBicat modular total univalence (totalBicat_isUnivalent / pointedUnivCat1Bicat_isUnivalent), lifted in HigherCategory.NativeInfinityOneCategoriesAndSIP to transport-free native (∞, 1) univalence and SIP on untruncated Hom-∞-groupoids (isNativeEquiv1_isProp, grpdCat0_isUnivalentNativeInfty1Cat, pathCat_isUnivalentNativeInfty1Cat, nativeInfty1SIP, pointedSpace_SIP), and lifted in HigherCategory.NativeConcreteCategoriesAndAlgebraicSIP to Kernel v2.6.0 spine-normalized concrete StructCat StrictCat 1 algebraic hierarchies (SetCat, PointedSetCat, MonoidCat, CommRingCat, AffSchemeCat, RModCat, freeForgetMonoidAdj, monoidCat_isUnivalentNativeInfty1Cat).",
       "owners": [
         {
           "module": "Cat.UnivalentSIP",
@@ -2561,12 +2561,80 @@
         {
           "module": "Cat.UnivalentSIP",
           "symbol": "SIP.comm_ring_iso_equiv_eq"
+        },
+        {
+          "module": "HigherCategory.UnivalentAndDisplayedBicategories",
+          "symbol": "HigherCategory.univalentBicat_eq_equiv_adjEquiv"
+        },
+        {
+          "module": "HigherCategory.UnivalentAndDisplayedBicategories",
+          "symbol": "HigherCategory.univCat1Bicat_isUnivalentBicat"
+        },
+        {
+          "module": "HigherCategory.UnivalentAndDisplayedBicategories",
+          "symbol": "HigherCategory.cat1Bicat_not_globally_univalent"
+        },
+        {
+          "module": "HigherCategory.UnivalentAndDisplayedBicategories",
+          "symbol": "HigherCategory.totalBicat_isUnivalent"
+        },
+        {
+          "module": "HigherCategory.UnivalentAndDisplayedBicategories",
+          "symbol": "HigherCategory.pointedUnivCat1Bicat_isUnivalent"
+        },
+        {
+          "module": "HigherCategory.NativeInfinityOneCategoriesAndSIP",
+          "symbol": "HigherCategory.isNativeEquiv1_isProp"
+        },
+        {
+          "module": "HigherCategory.NativeInfinityOneCategoriesAndSIP",
+          "symbol": "HigherCategory.grpdCat0_isUnivalentNativeInfty1Cat"
+        },
+        {
+          "module": "HigherCategory.NativeInfinityOneCategoriesAndSIP",
+          "symbol": "HigherCategory.pathCat_isUnivalentNativeInfty1Cat"
+        },
+        {
+          "module": "HigherCategory.NativeInfinityOneCategoriesAndSIP",
+          "symbol": "HigherCategory.nativeInfty1SIP"
+        },
+        {
+          "module": "HigherCategory.NativeInfinityOneCategoriesAndSIP",
+          "symbol": "HigherCategory.pointedSpace_SIP"
+        },
+        {
+          "module": "HigherCategory.NativeConcreteCategoriesAndAlgebraicSIP",
+          "symbol": "HigherCategory.freeForgetMonoidAdj"
+        },
+        {
+          "module": "HigherCategory.NativeConcreteCategoriesAndAlgebraicSIP",
+          "symbol": "HigherCategory.monoidCat_isUnivalentNativeInfty1Cat"
+        },
+        {
+          "module": "HigherCategory.NativeConcreteCategoriesAndAlgebraicSIP",
+          "symbol": "HigherCategory.boolXor_ne_boolAnd"
+        },
+        {
+          "module": "HigherCategory.NativeConcreteCategoriesAndAlgebraicSIP",
+          "symbol": "HigherCategory.swapMonoidPath_ne_refl"
         }
       ],
       "reviewers": [
         {
           "file": "tests/phase_p2_univalent_sip_and_dagger.test.ts",
           "symbol": "SIP.sip_univalent_cat1"
+        },
+        {
+          "file": "tests/phase_bg3_univalent_and_displayed_bicategories_sip.test.ts",
+          "symbol": "HigherCategory.totalBicat_isUnivalent"
+        },
+        {
+          "file": "tests/phase_sd4_native_infinity_one_categories_sip_and_segal_bridge.test.ts",
+          "symbol": "HigherCategory.nativeInfty1SIP"
+        },
+        {
+          "file": "tests/phase_cc3_native_struct_categories_and_algebraic_sip.test.ts",
+          "symbol": "HigherCategory.monoidCat_isUnivalentNativeInfty1Cat"
         }
       ]
     },
@@ -2602,7 +2670,7 @@
     },
     "NATIVE-STRUCTURE-IDENTITY": {
       "status": "research-boundary",
-      "statement": "A generic native structure identity theorem requires a directed structure signature, a higher structure-preserving equivalence classifier, qualified base univalence, and coherent off-diagonal and next-hom action.",
+      "statement": "While transport-free native (∞, 1)-categorical univalence and total SIP over StrictCat with untruncated Hom-∞-groupoids (HigherCategory.nativeInfty1SIP, HigherCategory.pointedSpace_SIP), Kernel v2.6.0 spine-normalized concrete StructCat univalence on native StrictCat 1 hierarchies (HigherCategory.monoidCat_isUnivalentNativeInfty1Cat), and Kernel v2.7.0 1-strict core-incl-fun vs. weak-unit pseudo-core-incl over native weak (∞, ω) PseudoCat models (WeakPath X, HigherCategory.SpanPseudoCat) are now checked with 0 axioms, an unbounded all-dimensional directed (∞, ω) native structure identity theorem over categories with non-invertible higher cells in every dimension k ≥ 2 remains an open research boundary.",
       "owners": [],
       "reviewers": []
     },
@@ -2818,7 +2886,7 @@
     },
     "DEPENDENT-ADJUNCTIONS": {
       "status": "checked",
-      "statement": "Covariant and contravariant Grothendieck categories of elements ∫_C P (GrothendieckElementsCat1, ContravariantElementsCat1), Cartesian/coCartesian morphisms, split-fibration straightening–unstraightening (straighten_unstraighten_hom_equiv, straighten_unstraighten_fiber_equiv), the dependent family base-change triple Σ_u ⊣ u^* ⊣ Π_u (dep_sigma_pullback_adj_equiv, dep_pullback_pi_adj_equiv) with exact Beck–Chevalley naturality (dep_beck_chevalley_sigma_equiv), and effective descent along split covers (effective_descent_trivialization_equiv, paired with NC-16a Part 2 non-coCartesian & twisted-cocycle refutations) are proved with 0 axioms.",
+      "statement": "Covariant and contravariant Grothendieck categories of elements ∫_C P (GrothendieckElementsCat1, ContravariantElementsCat1), Cartesian/coCartesian morphisms, split-fibration straightening–unstraightening (straighten_unstraighten_hom_equiv, straighten_unstraighten_fiber_equiv), cloven Grothendieck fibration emergent PseudoFunctor straightening–unstraightening and 2D lax Grothendieck construction ∫_C F (straightenClovenFibration, unstraightenPseudoFunctor, unstraighten_straighten_fibEquiv, straighten_unstraighten_pseudoEquiv, paired with NC-39b non-identity cleavage compositor twistedCleavage_compositor_ne_idTag and non-Cartesian lax clockDiv2_canonicalLift_not_cartesian), the dependent family base-change triple Σ_u ⊣ u^* ⊣ Π_u (dep_sigma_pullback_adj_equiv, dep_pullback_pi_adj_equiv) with exact Beck–Chevalley naturality (dep_beck_chevalley_sigma_equiv), and effective descent along split covers (effective_descent_trivialization_equiv, paired with NC-16a Part 2 non-coCartesian & twisted-cocycle refutations) are proved with 0 axioms.",
       "owners": [
         {
           "module": "CategoryTheory.GrothendieckFibrationsDescent",
@@ -2847,18 +2915,114 @@
         {
           "module": "CategoryTheory.GrothendieckFibrationsDescent",
           "symbol": "CategoryTheory.effective_descent_trivialization_equiv"
+        },
+        {
+          "module": "CategoryTheory.ClovenFibrationsPseudoStraightening",
+          "symbol": "CategoryTheory.straightenClovenFibration"
+        },
+        {
+          "module": "CategoryTheory.ClovenFibrationsPseudoStraightening",
+          "symbol": "CategoryTheory.twistedCleavage_compositor_ne_idTag"
+        },
+        {
+          "module": "CategoryTheory.ClovenFibrationsPseudoStraightening",
+          "symbol": "CategoryTheory.unstraightenPseudoFunctor"
+        },
+        {
+          "module": "CategoryTheory.ClovenFibrationsPseudoStraightening",
+          "symbol": "CategoryTheory.clockDiv2_canonicalLift_not_cartesian"
+        },
+        {
+          "module": "CategoryTheory.ClovenFibrationsPseudoStraightening",
+          "symbol": "CategoryTheory.unstraighten_straighten_fibEquiv"
+        },
+        {
+          "module": "CategoryTheory.ClovenFibrationsPseudoStraightening",
+          "symbol": "CategoryTheory.straighten_unstraighten_pseudoEquiv"
+        },
+        {
+          "module": "CategoryTheory.AdjointMatePseudofunctors",
+          "symbol": "CategoryTheory.pseudoFunctorOfLeftAdjointsToStrict"
+        },
+        {
+          "module": "CategoryTheory.AdjointMatePseudofunctors",
+          "symbol": "CategoryTheory.pseudoFunctorOfRightAdjointsToStrict"
+        },
+        {
+          "module": "CategoryTheory.AdjointMatePseudofunctors",
+          "symbol": "CategoryTheory.qcohMatePullbackPseudoFunctor"
+        },
+        {
+          "module": "HigherCategory.SyntheticDisplayedAndChevalleyFibrations",
+          "symbol": "HigherCategory.prodFst_chevalleyFibration"
+        },
+        {
+          "module": "HigherCategory.NativeCommaAndChevalleyAdjunctions",
+          "symbol": "HigherCategory.commaUniversalEquiv"
+        },
+        {
+          "module": "HigherCategory.NativeCommaAndChevalleyAdjunctions",
+          "symbol": "HigherCategory.prodFstTerminalBaseChevalley"
+        },
+        {
+          "module": "HigherCategory.NativeCommaAndChevalleyAdjunctions",
+          "symbol": "HigherCategory.constOneToWalkingArrow_not_nativeChevalley"
+        },
+        {
+          "module": "CategoryTheory.NativeStrictAdjointMatesAndQCoh",
+          "symbol": "CategoryTheory.nativePseudoFunctorOfLeftAdjoints"
+        },
+        {
+          "module": "CategoryTheory.NativeStrictAdjointMatesAndQCoh",
+          "symbol": "CategoryTheory.qcohNativeAdjunction"
+        },
+        {
+          "module": "CategoryTheory.NativeStrictAdjointMatesAndQCoh",
+          "symbol": "CategoryTheory.qcohNativePullbackPseudo"
+        },
+        {
+          "module": "HigherCategory.GrayDiagonalAndDiamondUnification",
+          "symbol": "HigherCategory.QCohNativePseudoFun"
+        },
+        {
+          "module": "HigherCategory.GrayDiagonalAndDiamondUnification",
+          "symbol": "HigherCategory.z2TwistedNativePseudoFun_compositor_ne_id"
         }
       ],
       "reviewers": [
         {
           "file": "tests/phase_d2_grothendieck_fibrations_and_descent.test.ts",
           "symbol": "CategoryTheory.dep_beck_chevalley_sigma_equiv"
+        },
+        {
+          "file": "tests/phase_bg4_cloven_fibrations_pseudo_and_lax_straightening.test.ts",
+          "symbol": "CategoryTheory.straightenClovenFibration"
+        },
+        {
+          "file": "tests/phase_sd2_native_displayed_and_chevalley_fibrations.test.ts",
+          "symbol": "HigherCategory.prodFst_chevalleyFibration"
+        },
+        {
+          "file": "tests/phase_sd3_adjoint_mate_emergent_pseudofunctors.test.ts",
+          "symbol": "CategoryTheory.pseudoFunctorOfLeftAdjointsToStrict"
+        },
+        {
+          "file": "tests/phase_cc2_native_comma_and_chevalley_adjunctions.test.ts",
+          "symbol": "HigherCategory.prodFstTerminalBaseChevalley"
+        },
+        {
+          "file": "tests/phase_cc4_native_strict_adjoint_mates_and_qcoh.test.ts",
+          "symbol": "CategoryTheory.nativePseudoFunctorOfLeftAdjoints"
+        },
+        {
+          "file": "tests/phase_nw4_gray_diagonal_diamond_and_unification.test.ts",
+          "symbol": "HigherCategory.QCohNativePseudoFun"
         }
       ]
     },
     "OP-DUALITY": {
       "status": "checked",
-      "statement": "Dimension-one transpose, reversal above dimension one, and total opposite have distinct involutive actions. Op_transf uses strict Cartesian transformations, while TotalOp_transf acts on ordinary transfors. The retained Op_adjunction owner uses total opposite for its categories, functors, unit and counit.",
+      "statement": "Dimension-one transpose, reversal above dimension one, total opposite, and Kernel v2.4.0 2-periodic bitstream dualities 𝒟_{2-per} ≅ ℤ₂^* × ℤ₂² (OddOpCat = op_ω = 1010... and EvenOpCat = co_ω = 0101..., satisfying Hom(OddOpCat C, x, y) ≡ EvenOpCat(Hom(C, y, x)) by rfl and mapping 'lax' ↔ 'gray-oplax' while preserving NC-2a C_2/C_3 rejection) have distinct involutive actions. Op_transf uses strict Cartesian transformations, while TotalOp_transf acts on ordinary transfors.",
       "owners": [
         {
           "module": "Cat.JoinSpectra",
@@ -2871,12 +3035,40 @@
         {
           "module": "Cat.JoinSpectra",
           "symbol": "JoinSpectra.join_op_iso_swap"
+        },
+        {
+          "module": "HigherCategory.BiclosedGrayAndComplicialBicat",
+          "symbol": "HigherCategory.oddOpCat_hom_eq_evenOpCat_rfl"
+        },
+        {
+          "module": "HigherCategory.BiclosedGrayAndComplicialBicat",
+          "symbol": "HigherCategory.evenOpCat_hom_eq_oddOpCat_rfl"
+        },
+        {
+          "module": "HigherCategory.BiclosedGrayAndComplicialBicat",
+          "symbol": "HigherCategory.oddOpCat_ne_op_on_catCart1"
+        },
+        {
+          "module": "HigherCategory.HomdSlicesAndSkewSharpness",
+          "symbol": "HigherCategory.skewTotalOp"
         }
       ],
       "reviewers": [
         {
           "file": "tests/duality.test.ts",
           "symbol": "JoinSpectra.opCat1"
+        },
+        {
+          "file": "tests/phase_bg1_periodic_duality_and_biclosed_gray_transpose.test.ts",
+          "symbol": "DUAL_ODD_OP"
+        },
+        {
+          "file": "tests/phase_bg2_biclosed_gray_and_weak_bicat_duskin_complicial.test.ts",
+          "symbol": "HigherCategory.oddOpCat_hom_eq_evenOpCat_rfl"
+        },
+        {
+          "file": "tests/phase_nw2_homd_skew_slices_and_sharpness_countermodels.test.ts",
+          "symbol": "HigherCategory.skewTotalOp"
         }
       ]
     },
@@ -5965,6 +6157,350 @@
         {
           "file": "tests/phase_k1_trunc_wtype_kernel_and_vol0_sync.test.ts",
           "symbol": "PropTrunc.empty_elim"
+        }
+      ]
+    },
+    "GRAY-CURRYING-AND-CAYLEY-YONEDA-SELF-REP": {
+      "status": "checked",
+      "statement": "Kernel v2.4.0 arbitrary k-stage ;-staged Gray currying (lam-gray-fun / FunCatLax / FunCatOplax / hereditary right Gray Hom FunCatGrayOplax), curried Gray postcomposition (compGrayCart), two-sided biclosed Crans–Gray enriched composition and transpose (compGray / compGrayOplax / compGrayRight / flipGray / unflipGray / precompGray) extract opposite-polarity horizontal Gray interchangers from .laxity by judgmental refl, while HigherCategory establishes Crans–Gray 2/3-variable tensor equivalences and synthetic 3D Gray cube 𝕀^{⊗ 3} (gray3HexFiller3), two-sided Ara–Guetta LaxArrowCat functoriality & domain reindexing (arLaxGrayMap / reindexGrayDomain) & all-n GrayCubeOmegaCat, NormalLaxFunctor2 ≃ InternalizedSliceLaxAction2, Bénabou's LaxFunctor2 Terminal2Cat C ≃ MonadIn2Cat C, the (a ∘ -) Cayley–Yoneda Self-Representation Theorem on SkewCat and Bicat extracting α and λ by rfl, IsProp internal adjoint equivalences (isAdjEquivBicat_isProp), and global YonedaStrict2Cat B biequivalence (yonedaGlobalBiequiv / smallSpanGlobalBiequiv) with 0 axioms. In v2.8.0, CatLax 0 witnesses the Gray separation. The composition prism for coherent weak transformations takes a strict target.",
+      "owners": [
+        {
+          "module": "HigherCategory.CransGrayTensorCubes",
+          "symbol": "HigherCategory.cubicalGrayMap3_equiv_curried"
+        },
+        {
+          "module": "HigherCategory.CransGrayTensorCubes",
+          "symbol": "HigherCategory.laxOverLaxChi"
+        },
+        {
+          "module": "HigherCategory.CransGrayTensorCubes",
+          "symbol": "HigherCategory.syntheticGray3Cube"
+        },
+        {
+          "module": "HigherCategory.BiclosedGrayAndComplicialBicat",
+          "symbol": "HigherCategory.nativeFlipGray_equiv"
+        },
+        {
+          "module": "HigherCategory.BiclosedGrayAndComplicialBicat",
+          "symbol": "HigherCategory.precompGrayHoriz_lhs_ne_rhs"
+        },
+        {
+          "module": "HigherCategory.BiclosedGrayAndComplicialBicat",
+          "symbol": "HigherCategory.reindexGrayDomain"
+        },
+        {
+          "module": "HigherCategory.GrayCommaAndSlices",
+          "symbol": "HigherCategory.arLaxGrayMap"
+        },
+        {
+          "module": "HigherCategory.GrayCommaAndSlices",
+          "symbol": "HigherCategory.cubeFaceEval_degen_cancel"
+        },
+        {
+          "module": "HigherCategory.LaxFunctor",
+          "symbol": "HigherCategory.normalLax_equiv_internalizedSliceAction"
+        },
+        {
+          "module": "HigherCategory.MonadLaxBridge",
+          "symbol": "HigherCategory.benabou_laxFunctor_terminal_equiv_monad"
+        },
+        {
+          "module": "HigherCategory.SkewCategory",
+          "symbol": "HigherCategory.cayleyYonedaSelfRep"
+        },
+        {
+          "module": "HigherCategory.SkewCategory",
+          "symbol": "HigherCategory.skewCat_strictAssoc_equiv_selfRep_strictComp"
+        },
+        {
+          "module": "HigherCategory.BicategoryCoherenceCore",
+          "symbol": "HigherCategory.isAdjEquivBicat_isProp"
+        },
+        {
+          "module": "HigherCategory.BicategoryCoherenceCore",
+          "symbol": "HigherCategory.yonedaGlobalBiequiv"
+        },
+        {
+          "module": "HigherCategory.BicategoryCoherenceCore",
+          "symbol": "HigherCategory.smallSpanGlobalBiequiv"
+        },
+        {
+          "module": "HigherCategory.SpanBicategory",
+          "symbol": "HigherCategory.smallSpanBool_id_comp_id_ne_id"
+        },
+        {
+          "module": "HigherCategory.SyntheticDisplayedAndChevalleyFibrations",
+          "symbol": "HigherCategory.dispSigma_whisker_strict_collapse_empty"
+        },
+        {
+          "module": "HigherCategory.CaTTGlobularWeakOmega",
+          "symbol": "HigherCategory.cattWeakUnit1SynthCert"
+        },
+        {
+          "module": "HigherCategory.CaTTGlobularWeakOmega",
+          "symbol": "HigherCategory.catt_weakUnit_free_noncollapse"
+        },
+        {
+          "module": "HigherCategory.CaTTGlobularWeakOmega",
+          "symbol": "HigherCategory.realizeStrictCat_weakUnit1_sound"
+        },
+        {
+          "module": "HigherCategory.NativeCommaAndChevalleyAdjunctions",
+          "symbol": "HigherCategory.commaSquareTransf"
+        },
+        {
+          "module": "HigherCategory.CaTTSemanticModelsAndPiOmega",
+          "symbol": "HigherCategory.cattTermEq_sound"
+        },
+        {
+          "module": "HigherCategory.CaTTSemanticModelsAndPiOmega",
+          "symbol": "HigherCategory.piOmegaCircle_loop_ne_id1"
+        },
+        {
+          "module": "HigherCategory.CaTTSemanticModelsAndPiOmega",
+          "symbol": "HigherCategory.piOmegaFigureEight_loops_not_comm"
+        },
+        {
+          "module": "HigherCategory.CaTTSemanticModelsAndPiOmega",
+          "symbol": "HigherCategory.piOmegaFigureEight_eckmannHilton2"
+        },
+        {
+          "module": "HigherCategory.HomdSlicesAndSkewSharpness",
+          "symbol": "HigherCategory.nw2EmergentNonStrictFdapp1_eq_seg"
+        },
+        {
+          "module": "HigherCategory.HomdSlicesAndSkewSharpness",
+          "symbol": "HigherCategory.pointedSet4Law_refutes_unitIdLaw"
+        },
+        {
+          "module": "HigherCategory.HomdSlicesAndSkewSharpness",
+          "symbol": "HigherCategory.skewCat_twoSidedStrict_equiv_bilateralCayleyStrict"
+        },
+        {
+          "module": "HigherCategory.HomdSlicesAndSkewSharpness",
+          "symbol": "HigherCategory.natDoubling_localHom_7_le_5_empty"
+        },
+        {
+          "module": "HigherCategory.NativeWeakPathAndSpanPseudoCat",
+          "symbol": "HigherCategory.k5Circle5Loops4CellEquiv"
+        },
+        {
+          "module": "HigherCategory.NativeWeakPathAndSpanPseudoCat",
+          "symbol": "HigherCategory.SpanPseudoCat"
+        },
+        {
+          "module": "HigherCategory.NativeWeakPathAndSpanPseudoCat",
+          "symbol": "HigherCategory.circleSpanLoop3Cell_ne_id"
+        },
+        {
+          "module": "HigherCategory.GrayDiagonalAndDiamondUnification",
+          "symbol": "HigherCategory.diagGrayLax_compositor_assoc"
+        },
+        {
+          "module": "HigherCategory.GrayDiagonalAndDiamondUnification",
+          "symbol": "HigherCategory.diamondGrayInterchanger_non_omegaEquiv"
+        },
+        {
+          "module": "HigherCategory.WeakTransformationsAndCaTTComparison",
+          "symbol": "HigherCategory.natDoubling_skewPostcomp_7_le_5_empty"
+        },
+        {
+          "module": "HigherCategory.WeakTransformationsAndCaTTComparison",
+          "symbol": "HigherCategory.mkWeakFunCat"
+        },
+        {
+          "module": "HigherCategory.WeakTransformationsAndCaTTComparison",
+          "symbol": "HigherCategory.coherenceTriad_II_untruncatedSpanLinearEmbed"
+        },
+        {
+          "module": "HigherCategory.GrayDiagonalAndDiamondUnification",
+          "symbol": "HigherCategory.diamondRegion2_CatLax0"
+        },
+        {
+          "module": "HigherCategory.WeakTransformationsAndCaTTComparison",
+          "symbol": "HigherCategory.vcompWeakLaxTransf_compPrism"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_gf1_biclosed_crans_gray_and_k_stage_telescopes.test.ts",
+          "symbol": "compGrayFun"
+        },
+        {
+          "file": "tests/phase_bg1_periodic_duality_and_biclosed_gray_transpose.test.ts",
+          "symbol": "flipGray"
+        },
+        {
+          "file": "tests/phase_bg2_biclosed_gray_and_weak_bicat_duskin_complicial.test.ts",
+          "symbol": "HigherCategory.nativeFlipGray_equiv"
+        },
+        {
+          "file": "tests/phase_gf2_crans_gray_tensor_and_3d_gray_cubes.test.ts",
+          "symbol": "HigherCategory.syntheticGray3Cube"
+        },
+        {
+          "file": "tests/phase_gf3_ara_guetta_lax_arrow_and_comma.test.ts",
+          "symbol": "HigherCategory.arLaxGrayMap"
+        },
+        {
+          "file": "tests/phase_gf5_bicategory_morphism_and_biequivalence_core.test.ts",
+          "symbol": "HigherCategory.yonedaGlobalBiequiv"
+        },
+        {
+          "file": "tests/phase_ns4_skewcat_bicat_cayley_yoneda_and_spans.test.ts",
+          "symbol": "HigherCategory.cayleyYonedaSelfRep"
+        },
+        {
+          "file": "tests/phase_sd2_native_displayed_and_chevalley_fibrations.test.ts",
+          "symbol": "HigherCategory.dispSigma_whisker_strict_collapse_empty"
+        },
+        {
+          "file": "tests/phase_sd5_catt_globular_weak_omega_and_lcf_pasting.test.ts",
+          "symbol": "HigherCategory.cattWeakUnit1SynthCert"
+        },
+        {
+          "file": "tests/phase_cc5_catt_semantic_models_and_pi_omega.test.ts",
+          "symbol": "HigherCategory.cattTermEq_sound"
+        },
+        {
+          "file": "tests/phase_nw2_homd_skew_slices_and_sharpness_countermodels.test.ts",
+          "symbol": "HigherCategory.nw2EmergentNonStrictFdapp1_eq_seg"
+        },
+        {
+          "file": "tests/phase_nw3_weak_path_k5_and_span_pseudocat.test.ts",
+          "symbol": "HigherCategory.k5Circle5Loops4CellEquiv"
+        },
+        {
+          "file": "tests/phase_nw4_gray_diagonal_diamond_and_unification.test.ts",
+          "symbol": "HigherCategory.diagGrayLax_compositor_assoc"
+        },
+        {
+          "file": "tests/phase_nw5_weak_fun_cat_and_catt_interpretation.test.ts",
+          "symbol": "HigherCategory.mkWeakFunCat"
+        },
+        {
+          "file": "tests/phase_ks3_revalidation_and_weakfuncat_closure.test.ts",
+          "symbol": "HigherCategory.vcompWeakLaxTransf_compPrism"
+        }
+      ]
+    },
+    "FULL-DELTA-STREET-LAX-AND-SEGAL-SPACES": {
+      "status": "checked",
+      "statement": "Full monotone SimplicialMapCode(p, n) and DeltaCat1 cover the simplicial indexing part of NF-4S with elementary cofaces, codegeneracies, and rfl cosimplicial identities; degenerate PathOut simplices, iteratedPathOutTotal, and StreetNormalLaxFunctor extract emergent 2-cell compositors from S2Cat; and SegalSpaces + AllNSegalAndComplicial + BiclosedGrayAndComplicialBicat formalize all-n (∀ n : Nat) Segal and Rezk Complete Segal (∞, 1)-spaces (fullPathSpace including Circle, and fullCat1Nerve) together with stratified Thin2ComplicialSpace (∞, 2)-nerves for both Strict2Cat (bool2CellThin2Complicial) and arbitrary locally-set weak Bicat Duskin nerves (bicatToThin2Complicial / smallSpanThin2Complicial) while separating non-univalent IndiscreteBool, 1-Segal collapse, and coarse all-thin markings with 0 axioms. Native Homd descent recovers the displayed action at depth one, and identity slice lifts preserve the fibre 3-cell over an identity base.",
+      "owners": [
+        {
+          "module": "HigherCategory.SimplicialLaxNerve",
+          "symbol": "HigherCategory.DeltaCat1"
+        },
+        {
+          "module": "HigherCategory.SimplicialLaxNerve",
+          "symbol": "HigherCategory.cosimplicial_codeg_coface_1_01"
+        },
+        {
+          "module": "HigherCategory.SimplicialLaxNerve",
+          "symbol": "HigherCategory.threshold_refutes_strict_composition"
+        },
+        {
+          "module": "HigherCategory.SegalSpaces",
+          "symbol": "HigherCategory.pathSegalSpace_isCompleteSegalSpace"
+        },
+        {
+          "module": "HigherCategory.AllNSegalAndComplicial",
+          "symbol": "HigherCategory.circle_isCompleteAllNSegalSpace"
+        },
+        {
+          "module": "HigherCategory.AllNSegalAndComplicial",
+          "symbol": "HigherCategory.fullCat1Nerve_isAllNSegalSpace"
+        },
+        {
+          "module": "HigherCategory.AllNSegalAndComplicial",
+          "symbol": "HigherCategory.fullIndiscreteBoolNerve_not_completeAllNSegal"
+        },
+        {
+          "module": "HigherCategory.AllNSegalAndComplicial",
+          "symbol": "HigherCategory.bool2CellThin2Complicial"
+        },
+        {
+          "module": "HigherCategory.AllNSegalAndComplicial",
+          "symbol": "HigherCategory.bool2CellCoarseAllThin_not_complicial"
+        },
+        {
+          "module": "HigherCategory.BiclosedGrayAndComplicialBicat",
+          "symbol": "HigherCategory.bicatToThin2Complicial"
+        },
+        {
+          "module": "HigherCategory.BiclosedGrayAndComplicialBicat",
+          "symbol": "HigherCategory.smallSpanThin2Complicial"
+        },
+        {
+          "module": "HigherCategory.NativeInfinityOneCategoriesAndSIP",
+          "symbol": "HigherCategory.nativeInfty1Nerve"
+        },
+        {
+          "module": "HigherCategory.NativeInfinityOneCategoriesAndSIP",
+          "symbol": "HigherCategory.nativeInfty1_univalent_iff_completeAllNSegal"
+        },
+        {
+          "module": "HigherCategory.CaTTSemanticModelsAndPiOmega",
+          "symbol": "HigherCategory.FreeBataninPasting"
+        },
+        {
+          "module": "HigherCategory.CaTTSemanticModelsAndPiOmega",
+          "symbol": "HigherCategory.piOmegaPasting_isContr"
+        },
+        {
+          "module": "HigherCategory.HomdSlicesAndSkewSharpness",
+          "symbol": "HigherCategory.nativeDecInLiftLax"
+        },
+        {
+          "module": "HigherCategory.NativeWeakPathAndSpanPseudoCat",
+          "symbol": "HigherCategory.k5Stasheff4CellEquiv"
+        },
+        {
+          "module": "HigherCategory.WeakTransformationsAndCaTTComparison",
+          "symbol": "HigherCategory.evalCatt1InWeakPath_subst"
+        },
+        {
+          "module": "HigherCategory.HomdSliceLiftAndTetrahedralAction",
+          "symbol": "HigherCategory.homdDescend_depth1_eq_fdapp1Int"
+        },
+        {
+          "module": "HigherCategory.HomdSliceLiftAndTetrahedralAction",
+          "symbol": "HigherCategory.decInLift_id_preserves_3cell_rfl"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_ns2_full_delta_degeneracies_and_street_lax_nerve.test.ts",
+          "symbol": "HigherCategory.DeltaCat1"
+        },
+        {
+          "file": "tests/phase_ns5_segal_and_rezk_spaces.test.ts",
+          "symbol": "HigherCategory.pathSegalSpace_isCompleteSegalSpace"
+        },
+        {
+          "file": "tests/phase_gf4_all_n_segal_and_thin_complicial.test.ts",
+          "symbol": "HigherCategory.circle_isCompleteAllNSegalSpace"
+        },
+        {
+          "file": "tests/phase_bg2_biclosed_gray_and_weak_bicat_duskin_complicial.test.ts",
+          "symbol": "HigherCategory.smallSpanThin2Complicial"
+        },
+        {
+          "file": "tests/phase_sd4_native_infinity_one_categories_sip_and_segal_bridge.test.ts",
+          "symbol": "HigherCategory.nativeInfty1_univalent_iff_completeAllNSegal"
+        },
+        {
+          "file": "tests/phase_cc5_catt_semantic_models_and_pi_omega.test.ts",
+          "symbol": "HigherCategory.piOmegaPasting_isContr"
+        },
+        {
+          "file": "tests/phase_nw5_weak_fun_cat_and_catt_interpretation.test.ts",
+          "symbol": "HigherCategory.evalCatt1InWeakPath_subst"
+        },
+        {
+          "file": "tests/phase_ks2_slice_lift_fiber_preservation.test.ts",
+          "symbol": "HigherCategory.decInLift_id_preserves_3cell_rfl"
         }
       ]
     }

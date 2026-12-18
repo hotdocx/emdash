@@ -49,6 +49,14 @@
         {
           "module": "Computability.MealyTransducers",
           "symbol": "Computability.parityStream_cert"
+        },
+        {
+          "module": "Computability.LaxClockTransducers",
+          "symbol": "Computability.clockDiv2NormalLaxFunctor"
+        },
+        {
+          "module": "Computability.LaxClockTransducers",
+          "symbol": "Computability.clockDiv2_refutes_strict"
         }
       ]
     },

@@ -808,7 +808,7 @@
     },
     "VOL1-CH7-SPHERE-SPECTRUM-DAY-SMASH": {
       "status": "checked",
-      "statement": "The sphere prespectrum SpherePrespectrum := Σ^∞ S^0_* satisfies S_0 ≡ S^0_*, S_1 ≃ Circle, left/right smash unit equivalences, graded smash symmetry, bidegree Day smash–mapping adjunction, and 0th-space corepresentability (@ha[7.1.1.5] / @kerodon[01C0]).",
+      "statement": "The sphere prespectrum SpherePrespectrum := Σ^∞ S^0_* satisfies S_0 ≡ S^0_*, S_1 ≃ Circle, left/right smash unit equivalences, graded smash symmetry, bidegree Day smash–mapping adjunction, and 0th-space corepresentability (@ha[7.1.1.5] / @kerodon[01C0]). The pairing extension specifies a left suspension assembly with a pointwise homotopy. Pointed maps factor as inert followed by active with a unique commuting comparison.",
       "owners": [
         {
           "module": "HigherAlgebra.SymmetricMonoidalSpectra",
@@ -837,18 +837,34 @@
         {
           "module": "HigherAlgebra.SymmetricMonoidalSpectra",
           "symbol": "HigherAlgebra.sphere_spectrum_corepresents_zeroth_space"
+        },
+        {
+          "module": "HigherAlgebra.SymmetricMonoidalSpectra",
+          "symbol": "HigherAlgebra.CoherentDaySpectrumPairing"
+        },
+        {
+          "module": "HigherAlgebra.PointedFinSetOperadCore",
+          "symbol": "HigherAlgebra.factorFinStar"
+        },
+        {
+          "module": "HigherAlgebra.PointedFinSetOperadCore",
+          "symbol": "HigherAlgebra.finStarFactorization_mediating_unique"
         }
       ],
       "reviewers": [
         {
           "file": "tests/phase_m3_symmetric_monoidal_day_and_spectra.test.ts",
           "symbol": "HigherAlgebra.day_spectrum_bidegree_adj_equiv"
+        },
+        {
+          "file": "tests/phase_ks5_higher_algebra_cocycles_and_finset.test.ts",
+          "symbol": "HigherAlgebra.finStarFactorization_mediating_unique"
         }
       ]
     },
     "VOL1-CH8-ASSOC-COMM-ALG-COPRODUCT": {
       "status": "checked",
-      "statement": "Associative algebras AssocAlg and commutative algebras CommAlg satisfy middle-four interchange and the universal tensor coproduct equivalence CommAlgHom(A ⊗ B, C) ≃ CommAlgHom(A, C) × CommAlgHom(B, C) (HA Prop. 3.2.4.7), while M_2(F_2) inhabits AssocAlg and refutes CommAlg (NC-15b Part 2a).",
+      "statement": "Associative algebras AssocAlg and commutative algebras CommAlg satisfy middle-four interchange and the universal tensor coproduct equivalence CommAlgHom(A ⊗ B, C) ≃ CommAlgHom(A, C) × CommAlgHom(B, C) (HA Prop. 3.2.4.7), while M_2(F_2) inhabits AssocAlg and refutes CommAlg (NC-15b Part 2a). The pointed monoidal and reduced spine examples separate binary cocycles and associators over the identity. List concatenation has a pentagon and triangle before truncation.",
       "owners": [
         {
           "module": "HigherAlgebra.AlgebrasModules",
@@ -873,12 +889,28 @@
         {
           "module": "HigherAlgebra.AlgebrasModules",
           "symbol": "HigherAlgebra.mat2F2_not_commutative"
+        },
+        {
+          "module": "HigherAlgebra.AssociativeHigherAlgebraComparison",
+          "symbol": "HigherAlgebra.c2ToBC2_h2_not_monoidally_equiv"
+        },
+        {
+          "module": "HigherAlgebra.AssociativeHigherAlgebraComparison",
+          "symbol": "HigherAlgebra.dwAssociator_no_id_trivialization"
+        },
+        {
+          "module": "HigherAlgebra.AssociativeHigherAlgebraComparison",
+          "symbol": "HigherAlgebra.freeListSpaceE1Monoid"
         }
       ],
       "reviewers": [
         {
           "file": "tests/phase_m4_algebras_modules_and_barr_beck.test.ts",
           "symbol": "HigherAlgebra.commAlg_tensor_coproduct_universal_equiv"
+        },
+        {
+          "file": "tests/phase_ks5_higher_algebra_cocycles_and_finset.test.ts",
+          "symbol": "HigherAlgebra.dwAssociator_no_id_trivialization"
         }
       ]
     },
@@ -1360,7 +1392,7 @@
     },
     "VOL1-CH13-INFGRP-SEGAL-ORBITS-FIXED": {
       "status": "checked",
-      "statement": "Synthetic ∞-groups InfinityGrp1 (recovering Grp1 on 0-truncated loop spaces), the Segal pointed-finite-set core equivalence PointedFinSetCore n ≃ Perm(FinSum n) (HA §2.4.2.1 / Symmetry §4.7), and the equivariant orbit/fixed-point adjunctions colim_{BG} ⊣ triv_G ⊣ lim_{BG} (orbits_left_adjoint_triv, fixed_right_adjoint_triv) are proved with 0 axioms.",
+      "statement": "Synthetic ∞-groups InfinityGrp1 (recovering Grp1 on 0-truncated loop spaces), the Segal pointed-finite-set core equivalence PointedFinSetCore n ≃ Perm(FinSum n) (HA §2.4.2.1 / Symmetry §4.7), and the equivariant orbit/fixed-point adjunctions colim_{BG} ⊣ triv_G ⊣ lim_{BG} (orbits_left_adjoint_triv, fixed_right_adjoint_triv) are proved with 0 axioms. For connected deloopings, evaluation of family maps at a point can lose information. Boolean monodromy on the circle excludes a global section despite an inhabited base fibre.",
       "owners": [
         {
           "module": "HigherAlgebra.EquivariantCohomology",
@@ -1381,12 +1413,28 @@
         {
           "module": "HigherAlgebra.EquivariantCohomology",
           "symbol": "HigherAlgebra.fixed_right_adjoint_triv"
+        },
+        {
+          "module": "HigherAlgebra.ConnectedDeloopingActions",
+          "symbol": "HigherAlgebra.ConnectedInfinityGrp"
+        },
+        {
+          "module": "HigherAlgebra.ConnectedDeloopingActions",
+          "symbol": "HigherAlgebra.familyMaps_varying_ne_constant"
+        },
+        {
+          "module": "HigherAlgebra.ConnectedDeloopingActions",
+          "symbol": "HigherAlgebra.circleBoolTwist_no_global_section"
         }
       ],
       "reviewers": [
         {
           "file": "tests/phase_y4_equivariant_orbits_semidirect_and_h1.test.ts",
           "symbol": "HigherAlgebra.pointedFinSetCore_equiv_perm"
+        },
+        {
+          "file": "tests/phase_ks4_delooping_family_actions.test.ts",
+          "symbol": "HigherAlgebra.familyMaps_varying_ne_constant"
         }
       ]
     },

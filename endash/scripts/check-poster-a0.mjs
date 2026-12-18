@@ -5,7 +5,7 @@
  * Verifies:
  *   1. Spec-pin synchronization against `FORMAL_TYPE_THEORY.md`, `README.md`, and `books/series.json`;
  *   2. Exact 1-page ISO A0 PDF geometry (`2383.94 × 3370.39 pts`), `qpdf --check`, 100% embedded fonts,
- *      and `pdftotext` presence of `v0.1.4`, `v2.1.0`, `19,346`, `170`, `8,281`, `W`, `Trunc`, with `0` U+FFFD;
+ *      and `pdftotext` presence of `v0.1.6`, `v2.8.0`, `37,716`, `226`, `13,175`, `W`, `Trunc`, with `0` U+FFFD;
  *   3. Single 300 DPI PNG (`poster-functorial-type-theory.png`, `9933 × 14042 px`, `< 10 MiB`),
  *      SHA-256 manifest match, and complete absence of legacy `poster-preview-full.png`.
  *
@@ -86,6 +86,9 @@ export function checkPosterA0({
     POSTER_SPEC_PINS.tcbLocFormatted,
     String(POSTER_SPEC_PINS.coreAstConstructors),
     POSTER_SPEC_PINS.verifiedDeclarationsFormatted,
+    POSTER_SPEC_PINS.ncRange,
+    `${POSTER_SPEC_PINS.testSuiteCount} Suites`,
+    'PseudoCat',
     '4 Monograph Volumes',
     'Trunc',
     'w_elim',

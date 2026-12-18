@@ -1,0 +1,267 @@
+/- Directed comprehension over a whole prefix.
+   A context of length n has n extensions after the starting category K.
+   The induction variable is internal. Extending a context records a whole
+   covariant family over its complete total category. -/
+import Init.Nat
+import Cat.WalkingArrow
+
+namespace Directed
+
+def Stage : Type 2 := Sigma (Code : Type 1), Code -> StrictCat 0
+
+def Extensions (P : Stage) : Type 1 :=
+  Sigma (c : P.fst), Functor (P.snd c) (CatCart 0)
+
+def extendStage (P : Stage) : Stage :=
+  (Extensions P, fun d => Sigma+ (P.snd d.fst) d.snd)
+
+def stages (K : StrictCat 0) (n : Nat) : Stage :=
+  Nat.rec (fun _ => Stage) (Unit, fun _ => K) (fun _ prev => extendStage prev) n
+
+def Context (K : StrictCat 0) (n : Nat) : Type 1 := (stages K n).fst
+
+def total (K : StrictCat 0) (n : Nat) (c : Context K n) : StrictCat 0 :=
+  (stages K n).snd c
+
+def extend (K : StrictCat 0) (n : Nat) (c : Context K n)
+    (E : Functor (total K n c) (CatCart 0)) : Context K (Nat.succ n) :=
+  (c, E)
+
+theorem step (K : StrictCat 0) (n : Nat) (c : Context K n)
+    (E : Functor (total K n c) (CatCart 0)) :
+    total K (Nat.succ n) (extend K n c E) = Sigma+ (total K n c) E := rfl
+
+def forget (K : StrictCat 0) (n : Nat) (c : Context K n)
+    (E : Functor (total K n c) (CatCart 0)) :
+    Functor (total K (Nat.succ n) (extend K n c E)) (total K n c) :=
+  sigmaFst (total K n c) E
+
+def Movement (K : StrictCat 0) (E : Functor K (CatCart 0))
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (E.map0 y))
+    (p : Obj (Hom K x y)) : StrictCat 0 :=
+  HomdCatPlus K E E (idCat (FunCatLax K (CatCart 0)) E) x u y v p
+
+theorem vertical (K : StrictCat 0) (n : Nat) (c : Context K n)
+    (E : Functor (total K n c) (CatCart 0))
+    (x : Obj (total K n c)) (u v : Obj (E.map0 x)) :
+    Movement (total K n c) E x u x v (idCat (total K n c) x) = Hom (E.map0 x) u v := rfl
+
+def change (K L : StrictCat 0) (f : Functor K L) (E : Functor L (CatCart 0)) :
+    Functor K (CatCart 0) :=
+  compCat (CatCart 1) K L (CatCart 0) E f
+
+theorem substitute (K L : StrictCat 0) (f : Functor K L) (E : Functor L (CatCart 0))
+    (x y : Obj K) (p : Obj (Hom K x y))
+    (u : Obj (E.map0 (f.map0 x))) (v : Obj (E.map0 (f.map0 y))) :
+    Movement K (change K L f E) x u y v p =
+      Movement L E (f.map0 x) u (f.map0 y) v (f.map1 x y p) := rfl
+
+def totalMap (K : StrictCat 0) (E D : Functor K (CatCart 0))
+    (ff : Obj (Hom (FunCatLax K (CatCart 0)) E D)) :
+    Functor (Sigma+ K E) (Sigma+ K D) := sigmaMap K E D ff
+
+theorem transportComparison (K : StrictCat 0) (E D : Functor K (CatCart 0))
+    (ff : Obj (Hom (FunCatLax K (CatCart 0)) E D))
+    (x y : Obj K) (u : Obj (E.map0 x)) (p : Obj (Hom K x y)) :
+    ((totalMap K E D ff).map1 (x, u) (y, (E.map1 x y p).map0 u) (sigmaTransport K E x y p u)).snd =
+      fdapp1Int K E D ff x u y p := rfl
+
+-- A raw choice of an object in each fibre carries no action on arrows.
+def Section (K : StrictCat 0) (E : Functor K (CatCart 0)) : Type :=
+  forall (x : Obj K), Obj (E.map0 x)
+
+def FunctorialSection (K : StrictCat 0) (E : Functor K (CatCart 0)) : Type :=
+  Sigma (s : Functor K (Sigma+ K E)),
+    compCat (CatCart 0) K (Sigma+ K E) K (sigmaFst K E) s = idCat (CatCart 0) K
+
+def MapOver (K : StrictCat 0) (E D : Functor K (CatCart 0)) : Type 1 :=
+  Obj (Hom (FunCatLax K (CatCart 0)) E D)
+
+def TransformationOver (K : StrictCat 0) (E D : Functor K (CatCart 0))
+    (ff gg : MapOver K E D) : Type 1 :=
+  Obj (Hom (Hom (FunCatLax K (CatCart 0)) E D) ff gg)
+
+def Sub (K : StrictCat 0) (n : Nat) (c : Context K n)
+    (L : StrictCat 0) (m : Nat) (d : Context L m) : StrictCat 0 :=
+  FunCatLax (total K n c) (total L m d)
+
+def substituteId (K : StrictCat 0) (n : Nat) (c : Context K n) :
+    Obj (Sub K n c K n c) := idCat (CatCart 0) (total K n c)
+
+def substituteComp (K : StrictCat 0) (n : Nat) (c : Context K n)
+    (L : StrictCat 0) (m : Nat) (d : Context L m)
+    (M : StrictCat 0) (k : Nat) (e : Context M k)
+    (g : Obj (Sub L m d M k e)) (f : Obj (Sub K n c L m d)) :
+    Obj (Sub K n c M k e) :=
+  compCat (CatCart 0) (total K n c) (total L m d) (total M k e) g f
+
+theorem projection (K : StrictCat 0) (E D : Functor K (CatCart 0)) (ff : MapOver K E D) :
+    compCat (CatCart 0) (Sigma+ K E) (Sigma+ K D) K (sigmaFst K D) (totalMap K E D ff) =
+      sigmaFst K E := rfl
+
+theorem action (K : StrictCat 0) (E D : Functor K (CatCart 0))
+    (ff : MapOver K E D) (x y : Obj K)
+    (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) (p : Obj (Hom K x y))
+    (a : Obj (Movement K E x u y v p)) :
+    ((totalMap K E D ff).map1 (x, u) (y, v) (p, a)).snd =
+      compCat (D.map0 y) ((D.map1 x y p).map0 ((ff.atObj x).map0 u))
+        ((ff.atObj y).map0 ((E.map1 x y p).map0 u)) ((ff.atObj y).map0 v)
+        ((ff.atObj y).map1 ((E.map1 x y p).map0 u) v a) (fdapp1Int K E D ff x u y p) := rfl
+
+-- The canonical functor from the reindexed total, followed by a displayed
+-- map's action when the substitution also changes the dependent coordinate.
+def lift (K L : StrictCat 0) (f : Functor K L) (E : Functor L (CatCart 0)) :
+    Functor (Sigma+ K (change K L f E)) (Sigma+ L E) :=
+  sigmaReindex K L f E
+
+def over (K L : StrictCat 0) (f : Functor K L)
+    (E : Functor K (CatCart 0)) (D : Functor L (CatCart 0))
+    (ff : MapOver K E (change K L f D)) : Functor (Sigma+ K E) (Sigma+ L D) :=
+  compCat (CatCart 0) (Sigma+ K E) (Sigma+ K (change K L f D)) (Sigma+ L D)
+    (lift K L f D) (totalMap K E (change K L f D) ff)
+
+theorem liftId (K : StrictCat 0) (E : Functor K (CatCart 0)) :
+    lift K K (idCat (CatCart 0) K) E = idCat (CatCart 0) (Sigma+ K E) := rfl
+
+theorem liftComp (K L M : StrictCat 0) (f : Functor K L) (g : Functor L M) (E : Functor M (CatCart 0)) :
+    lift K M (compCat (CatCart 0) K L M g f) E =
+      compCat (CatCart 0) (Sigma+ K (change K L f (change L M g E))) (Sigma+ L (change L M g E)) (Sigma+ M E)
+        (lift L M g E) (lift K L f (change L M g E)) := rfl
+
+theorem liftSquare (K L : StrictCat 0) (f : Functor K L) (E : Functor L (CatCart 0)) :
+    compCat (CatCart 0) (Sigma+ K (change K L f E)) (Sigma+ L E) L
+      (sigmaFst L E) (lift K L f E) =
+    compCat (CatCart 0) (Sigma+ K (change K L f E)) K L f (sigmaFst K (change K L f E)) := rfl
+
+theorem overSquare (K L : StrictCat 0) (f : Functor K L)
+    (E : Functor K (CatCart 0)) (D : Functor L (CatCart 0))
+    (ff : MapOver K E (change K L f D)) :
+    compCat (CatCart 0) (Sigma+ K E) (Sigma+ L D) L (sigmaFst L D) (over K L f E D ff) =
+      compCat (CatCart 0) (Sigma+ K E) K L f (sigmaFst K E) := rfl
+
+theorem liftCell (K L : StrictCat 0) (f : Functor K L) (E : Functor L (CatCart 0))
+    (x y : Obj K) (p : Obj (Hom K x y))
+    (u : Obj (E.map0 (f.map0 x))) (v : Obj (E.map0 (f.map0 y)))
+    (a : Obj (Movement K (change K L f E) x u y v p)) :
+    (lift K L f E).map1 (x, u) (y, v) (p, a) = (f.map1 x y p, a) := rfl
+
+theorem liftTransport (K L : StrictCat 0) (f : Functor K L) (E : Functor L (CatCart 0))
+    (x y : Obj K) (p : Obj (Hom K x y)) (u : Obj (E.map0 (f.map0 x))) :
+    (lift K L f E).map1 (x, u) (y, (E.map1 (f.map0 x) (f.map0 y) (f.map1 x y p)).map0 u)
+      (sigmaTransport K (change K L f E) x y p u) =
+    sigmaTransport L E (f.map0 x) (f.map0 y) (f.map1 x y p) u := rfl
+
+-- A further movement acts on the base by the Hom functor and keeps the
+-- entire next fibre, including its transported boundary.
+theorem liftHigher (K L : StrictCat 0) (f : Functor K L) (E : Functor L (CatCart 0))
+    (X Y : Obj (Sigma+ K (change K L f E)))
+    (r s : Obj (Hom (Sigma+ K (change K L f E)) X Y))
+    (a : Obj (Hom (Hom (Sigma+ K (change K L f E)) X Y) r s)) :
+    (homFun (lift K L f E) X Y).map1 r s a =
+      ((homFun f X.fst Y.fst).map1 r.fst s.fst a.fst, a.snd) := rfl
+
+theorem liftHigherAgain (K L : StrictCat 0) (f : Functor K L) (E : Functor L (CatCart 0))
+    (X Y : Obj (Sigma+ K (change K L f E)))
+    (r s : Obj (Hom (Sigma+ K (change K L f E)) X Y))
+    (a b : Obj (Hom (Hom (Sigma+ K (change K L f E)) X Y) r s))
+    (w : Obj (Hom (Hom (Hom (Sigma+ K (change K L f E)) X Y) r s) a b)) :
+    (homFun (homFun (lift K L f E) X Y) r s).map1 a b w =
+      ((homFun (homFun f X.fst Y.fst) r.fst s.fst).map1 a.fst b.fst w.fst, w.snd) := rfl
+
+theorem projectionCompose (K : StrictCat 0) (E : Functor K (CatCart 0))
+    (D : Functor (Sigma+ K E) (CatCart 0))
+    (X Y : Obj (Sigma+ (Sigma+ K E) D)) (h : Obj (Hom (Sigma+ (Sigma+ K E) D) X Y)) :
+    (sigmaFst K E).map1 X.fst Y.fst ((sigmaFst (Sigma+ K E) D).map1 X Y h) = h.fst.fst := rfl
+
+theorem wholeIdentity (K : StrictCat 0) (E : Functor K (CatCart 0)) (x : Obj K) (u : Obj (E.map0 x)) :
+    idCat (Sigma+ K E) (x, u) = (idCat K x, idCat (E.map0 x) u) := rfl
+
+-- The middle coordinate changes along the generating arrow even when
+-- the first coordinate is stationary. The last family sees that change.
+def interval (K : StrictCat 0) : Functor K (CatCart 0) :=
+  fun^f (_ : K) : CatCart 0 => WalkingArrow
+
+def middle (K : StrictCat 0) (x : Obj K) :
+    Obj (Hom (Sigma+ K (interval K)) (x, WalkingArrow.zero) (x, WalkingArrow.one)) :=
+  (idCat K x, WalkingArrow.seg)
+
+def includeMiddle (K : StrictCat 0) (x : Obj K) :
+    Functor WalkingArrow (Sigma+ K (interval K)) := sigmaIntro K (interval K) x
+
+theorem middleBeta (K : StrictCat 0) (x : Obj K) :
+    (includeMiddle K x).map1 WalkingArrow.zero WalkingArrow.one WalkingArrow.seg = middle K x := rfl
+
+theorem middleUnderTop (K : StrictCat 0) (x : Obj K)
+    (D : Functor (Sigma+ K (interval K)) (CatCart 0))
+    (u : Obj (D.map0 (x, WalkingArrow.zero))) (v : Obj (D.map0 (x, WalkingArrow.one)))
+    (b : Obj (Movement (Sigma+ K (interval K)) D
+       (x, WalkingArrow.zero) u (x, WalkingArrow.one) v (middle K x))) :
+    (lift WalkingArrow (Sigma+ K (interval K)) (includeMiddle K x) D).map1
+      (WalkingArrow.zero, u) (WalkingArrow.one, v) (WalkingArrow.seg, b) =
+    ((idCat K x, WalkingArrow.seg), b) := rfl
+
+-- The prefix is allowed to have unknown length. Its arrows may themselves
+-- be dependent pairs. Each observation below is made on a whole map.
+theorem identityLeft (K : StrictCat 0) (n : Nat) (c : Context K n)
+    (L : StrictCat 0) (m : Nat) (d : Context L m) (f : Obj (Sub K n c L m d)) :
+    substituteComp K n c L m d L m d (substituteId L m d) f = f := rfl
+
+theorem identityRight (K : StrictCat 0) (n : Nat) (c : Context K n)
+    (L : StrictCat 0) (m : Nat) (d : Context L m) (f : Obj (Sub K n c L m d)) :
+    substituteComp K n c K n c L m d f (substituteId K n c) = f := rfl
+
+theorem associative (A B C D : StrictCat 0)
+    (i j k l : Nat) (a : Context A i) (b : Context B j) (c : Context C k) (d : Context D l)
+    (f : Obj (Sub A i a B j b)) (g : Obj (Sub B j b C k c)) (h : Obj (Sub C k c D l d)) :
+    substituteComp A i a B j b D l d (substituteComp B j b C k c D l d h g) f =
+      substituteComp A i a C k c D l d h (substituteComp A i a B j b C k c g f) := rfl
+
+theorem reindexOverPrefix (K L : StrictCat 0) (n m : Nat)
+    (c : Context K n) (d : Context L m) (f : Obj (Sub K n c L m d))
+    (E : Functor (total L m d) (CatCart 0)) :
+    let E1 := change (total K n c) (total L m d) f E
+    let src := extend K n c E1
+    let dst := extend L m d E
+    substituteComp K (Nat.succ n) src L (Nat.succ m) dst L m d
+      (forget L m d E) (lift (total K n c) (total L m d) f E) =
+    substituteComp K (Nat.succ n) src K n c L m d f (forget K n c E1) := rfl
+
+theorem comparisonOverPrefix (K : StrictCat 0) (n : Nat) (c : Context K n)
+    (E D : Functor (total K n c) (CatCart 0)) (ff : MapOver (total K n c) E D)
+    (x y : Obj (total K n c)) (u : Obj (E.map0 x)) (p : Obj (Hom (total K n c) x y)) :
+    ((totalMap (total K n c) E D ff).map1 (x, u) (y, (E.map1 x y p).map0 u)
+        (sigmaTransport (total K n c) E x y p u)).snd =
+      fdapp1Int (total K n c) E D ff x u y p := rfl
+
+def liftContra (K L : StrictCat 0) (f : Functor K L) (E : Functor (Op L) (CatCart 0)) :=
+  sigmaReindexContra K L f E
+
+theorem liftContraId (K : StrictCat 0) (E : Functor (Op K) (CatCart 0)) :
+    liftContra K K (idCat (CatCart 0) K) E = idCat (CatCart 0) (Sigma- K E) := rfl
+
+theorem liftContraCell (K L : StrictCat 0) (f : Functor K L) (E : Functor (Op L) (CatCart 0))
+    (x y : Obj K) (p : Obj (Hom K x y))
+    (u : Obj (E.map0 (f.map0 x))) (v : Obj (E.map0 (f.map0 y)))
+    (a : Obj (Hom (E.map0 (f.map0 x)) u ((E.map1 (f.map0 y) (f.map0 x) (f.map1 x y p)).map0 v))) :
+    (liftContra K L f E).map1 (x, u) (y, v) (p, a) = (f.map1 x y p, a) := rfl
+
+-- Ordinary dependence on an object of GrpdCat 0.
+def neg (X : Obj (GrpdCat 0)) : StrictCat 0 := Path (X -> Empty)
+
+-- Genuine action by precomposition in the reverse direction.
+def negPull (X Y : Type) (f : X -> Y) (n : Obj (neg Y)) : Obj (neg X) :=
+  fun (x : X) => n (f x)
+
+theorem noForwardAction
+    (push : forall (X Y : Type), (X -> Y) -> Obj (neg X) -> Obj (neg Y)) : Empty :=
+  push Empty Unit (fun (_ : Empty) => tt) (fun (e : Empty) => e) tt
+
+-- Even these two endpoint comparisons are too much for a covariant family.
+theorem noCovariantRealization
+    (F : Functor (GrpdCat 0) (CatCart 0))
+    (atEmpty : Obj (neg Empty) -> Obj (F.map0 Empty))
+    (atUnit : Obj (F.map0 Unit) -> Obj (neg Unit)) : Empty :=
+  let p : Obj (Hom (GrpdCat 0) Empty Unit) := fun (_ : Empty) => tt
+  atUnit ((F.map1 Empty Unit p).map0 (atEmpty (fun (e : Empty) => e))) tt
+
+end Directed

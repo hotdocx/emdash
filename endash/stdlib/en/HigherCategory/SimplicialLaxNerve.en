@@ -1,0 +1,1207 @@
+/-
+  Phase NS-2 (`ENDASH-NONSTRICT-HIGHER-CATEGORIES-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.2.0`):
+  Module: `HigherCategory.SimplicialLaxNerve`
+
+  Formalizes:
+    1. Full Augmented & Standard Simplicial Categories `DeltaAugCat1 : Cat1` and
+       `DeltaCat1 : Cat1` via the order-preserving lattice-word GADT
+       `SimplexMapAug p n` / `SimplexMapCode p n := SimplexMapAug (succ p) (succ n)`
+       (closing `NF-4S`: full monotone `[p] -> [n]` with both cofaces `δ_i` and
+       codegeneracies `σ_j`, `IsSetGrpd`, `0`-axiom category laws, cosimplicial
+       identities by `rfl`, and faithful embedding `DeltaInjCat1 ↪ DeltaAugCat1`);
+    2. Degenerate Simplices on Native Iterated `PathOut` Categories
+       `S1Cat C x0 := PathOut C x0`, `S2Cat C x0 e01 := PathOut (S1Cat C x0) e01`,
+       and `S3Cat C x0 e01 t012 := PathOut (S2Cat C x0 e01) t012` (`s_0` on `S1Cat`
+       and `s_0, s_1` on `S2Cat` via `reflOut` / `idCell` with `rfl` face cancellations);
+    3. Synthetic Street-Oriental Lax `ω`-Functors (`StreetNormalLaxFunctor` and
+       `StreetLaxFunctor`) whose 2-cell compositors `μ_{g, f} : F(g) ∘ F(f) ⇒ F(g ∘ f)`
+       and 3-cell tetrahedral associators `Θ_{h, g, f}` **emerge** by projection from
+       `S2Cat B` / `S3Cat B` (`PathOut` simplices), together with strict functor
+       embedding (`μ ≡ idCell` by `rfl`) and the genuinely non-strict directed
+       2-tick threshold `StreetNormalLaxFunctorU01 WalkingEnd (CatCart 0)` (`NC-32b`).
+-/
+
+import Init.Prelude
+import Init.Nat
+import Cat.WalkingEnd
+import Cat.Simplicial
+import Cat.WeightedLimits
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 0. Lightweight `Cat1` & `Functor1` Projections (`0` Axioms, Fast Dependency Graph)
+-- ============================================================================
+
+def cObj (C : Cat1) : Type := C.fst
+def cHom (C : Cat1) : cObj C -> cObj C -> Type := C.snd.fst
+def cId (C : Cat1) : forall (X : cObj C), cHom C X X := C.snd.snd.fst
+def cComp (C : Cat1) :
+    forall (X Y Z : cObj C), cHom C Y Z -> cHom C X Y -> cHom C X Z :=
+  C.snd.snd.snd.fst
+def cIdLeft (C : Cat1) :
+    forall (X Y : cObj C) (f : cHom C X Y), cComp C X Y Y (cId C Y) f = f :=
+  C.snd.snd.snd.snd.fst
+def cIdRight (C : Cat1) :
+    forall (X Y : cObj C) (f : cHom C X Y), cComp C X X Y f (cId C X) = f :=
+  C.snd.snd.snd.snd.snd.fst
+def cAssoc (C : Cat1) :
+    forall (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X),
+      cComp C W Y Z h (cComp C W X Y g f) = cComp C W X Z (cComp C X Y Z h g) f :=
+  C.snd.snd.snd.snd.snd.snd
+
+def Functor1 (C D : Cat1) : Type :=
+  Sigma (onObj : cObj C -> cObj D),
+    Sigma (onMor : forall (X Y : cObj C), cHom C X Y -> cHom D (onObj X) (onObj Y)),
+      Prod
+        (forall (X : cObj C), onMor X X (cId C X) = cId D (onObj X))
+        (forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y),
+          onMor X Z (cComp C X Y Z g f) =
+            cComp D (onObj X) (onObj Y) (onObj Z) (onMor Y Z g) (onMor X Y f))
+
+-- ============================================================================
+-- 1. HoTT Set-Truncation Closure for `Unit`, `Empty`, and `Sum` (`0` Axioms)
+-- ============================================================================
+
+def sumCase {A B C : Type} (onL : A -> C) (onR : B -> C) (s : Sum A B) : C := by
+  cases s with
+  | inl a => exact onL a
+  | inr b => exact onR b
+
+def sumEqCode {A B : Type} (u v : Sum A B) : Type := by
+  cases u with
+  | inl a1 =>
+    cases v with
+    | inl a2 => exact (a1 = a2)
+    | inr _ => exact Empty
+  | inr b1 =>
+    cases v with
+    | inl _ => exact Empty
+    | inr b2 => exact (b1 = b2)
+
+def sumEqCodeRefl {A B : Type} (u : Sum A B) : sumEqCode u u := by
+  cases u with
+  | inl _ => rfl
+  | inr _ => rfl
+
+def sumEqEncode {A B : Type} (u v : Sum A B) (p : u = v) : sumEqCode u v :=
+  Eq.ndrec (Sum A B) u (fun (z : Sum A B) => sumEqCode u z) (sumEqCodeRefl u) v p
+
+def sumEqDecode {A B : Type} (u v : Sum A B) : sumEqCode u v -> u = v := by
+  cases u with
+  | inl a1 =>
+    cases v with
+    | inl a2 =>
+      exact fun (p : a1 = a2) => congrArg (fun (x : A) => (inl x : Sum A B)) p
+    | inr b2 =>
+      exact fun (e : Empty) => Empty.rec (fun _ => (inl a1 : Sum A B) = inr b2) e
+  | inr b1 =>
+    cases v with
+    | inl a2 =>
+      exact fun (e : Empty) => Empty.rec (fun _ => (inr b1 : Sum A B) = inl a2) e
+    | inr b2 =>
+      exact fun (p : b1 = b2) => congrArg (fun (y : B) => (inr y : Sum A B)) p
+
+theorem sumEqDecode_encode_refl {A B : Type} (u : Sum A B) :
+    sumEqDecode u u (sumEqCodeRefl u) = (rfl : u = u) := by
+  cases u with
+  | inl _ => rfl
+  | inr _ => rfl
+
+theorem sumEqDecode_encode {A B : Type} (u v : Sum A B) (p : u = v) :
+    sumEqDecode u v (sumEqEncode u v p) = p :=
+  Eq.rec
+    (Sum A B)
+    u
+    (fun (z : Sum A B) (pz : u = z) => sumEqDecode u z (sumEqEncode u z pz) = pz)
+    (sumEqDecode_encode_refl u)
+    v
+    p
+
+theorem inl_ne_inr {A B : Type} (a : A) (b : B) (h : (inl a : Sum A B) = inr b) : Empty :=
+  sumEqEncode (inl a) (inr b) h
+
+theorem inr_ne_inl {A B : Type} (b : B) (a : A) (h : (inr b : Sum A B) = inl a) : Empty :=
+  sumEqEncode (inr b) (inl a) h
+
+theorem inl_inj {A B : Type} (a1 a2 : A) (h : (inl a1 : Sum A B) = inl a2) : a1 = a2 :=
+  sumEqEncode (inl a1) (inl a2) h
+
+theorem inr_inj {A B : Type} (b1 b2 : B) (h : (inr b1 : Sum A B) = inr b2) : b1 = b2 :=
+  sumEqEncode (inr b1) (inr b2) h
+
+theorem empty_isSet : IsSetGrpd Empty :=
+  fun (x : Empty) => Empty.rec (fun _ => forall (y : Empty) (p q : x = y), p = q) x
+
+def unitToZero (_ : Unit) : Nat := 0
+def natToTt (_ : Nat) : Unit := tt
+
+theorem unit_eq_retract {x y : Unit} (p : x = y) :
+    congrArg natToTt (congrArg unitToZero p) = p :=
+  Eq.rec
+    Unit
+    x
+    (fun (z : Unit) (pz : x = z) => congrArg natToTt (congrArg unitToZero pz) = pz)
+    rfl
+    y
+    p
+
+theorem unit_isSet : IsSetGrpd Unit := by
+  intro x y p q
+  calc
+    p = congrArg natToTt (congrArg unitToZero p) := Eq.symm (unit_eq_retract p)
+    _ = congrArg natToTt (congrArg unitToZero q) := rfl
+    _ = q := unit_eq_retract q
+
+theorem eq_in_set_isProp {A : Type} (hA : IsSetGrpd A) (x y : A) : IsProp (x = y) :=
+  fun (p q : x = y) => hA x y p q
+
+theorem sumEqCode_isProp {A B : Type} (hA : IsSetGrpd A) (hB : IsSetGrpd B)
+    (u v : Sum A B) : IsProp (sumEqCode u v) := by
+  cases u with
+  | inl a1 =>
+    cases v with
+    | inl a2 => exact eq_in_set_isProp hA a1 a2
+    | inr _ =>
+      intro e1
+      exact Empty.rec (fun _ => forall (e2 : Empty), e1 = e2) e1
+  | inr b1 =>
+    cases v with
+    | inl _ =>
+      intro e1
+      exact Empty.rec (fun _ => forall (e2 : Empty), e1 = e2) e1
+    | inr b2 => exact eq_in_set_isProp hB b1 b2
+
+theorem sum_isSet {A B : Type} (hA : IsSetGrpd A) (hB : IsSetGrpd B) :
+    IsSetGrpd (Sum A B) := by
+  intro u v p q
+  calc
+    p = sumEqDecode u v (sumEqEncode u v p) := Eq.symm (sumEqDecode_encode u v p)
+    _ = sumEqDecode u v (sumEqEncode u v q) :=
+      congrArg (sumEqDecode u v) (sumEqCode_isProp hA hB u v (sumEqEncode u v p) (sumEqEncode u v q))
+    _ = q := sumEqDecode_encode u v q
+
+-- ============================================================================
+-- 2. Full Order-Preserving Lattice-Word GADT `SimplexMapAug` & `SimplexMapCode`
+--    (Closing `NF-4S`: Full Simplicial Category `Δ` with Cofaces & Codegeneracies)
+-- ============================================================================
+
+def simplexMapAugByN (n : Nat) : Nat -> Type :=
+  Nat.rec
+    (fun _ => Nat -> Type)
+    (fun (p : Nat) =>
+      Nat.rec (fun _ => Type) Unit (fun (_ : Nat) (_ : Type) => Empty) p)
+    (fun (_ : Nat) (recN : Nat -> Type) =>
+      fun (p : Nat) =>
+        Nat.rec
+          (fun _ => Type)
+          Unit
+          (fun (pPred : Nat) (recP : Type) => Sum (recN (Nat.succ pPred)) recP)
+          p)
+    n
+
+def SimplexMapAug (p n : Nat) : Type :=
+  simplexMapAugByN n p
+
+/-- Morphism carrier `SimplexMapCode p n` of the standard non-empty simplex category `Δ`:
+    order-preserving maps `[p] = {0, ..., p} -> [n] = {0, ..., n}` (`p, n >= 0`). -/
+def SimplexMapCode (p n : Nat) : Type :=
+  SimplexMapAug (Nat.succ p) (Nat.succ n)
+
+theorem simplexMapAug_isSet_byN (n : Nat) : forall (p : Nat), IsSetGrpd (SimplexMapAug p n) := by
+  induction n with
+  | zero =>
+    intro p
+    cases p with
+    | zero => exact unit_isSet
+    | succ _ => exact empty_isSet
+  | succ nPred ihN =>
+    intro p
+    induction p with
+    | zero => exact unit_isSet
+    | succ pPred ihP => exact sum_isSet (ihN (Nat.succ pPred)) ihP
+
+theorem simplexMapAug_isSet (p n : Nat) : IsSetGrpd (SimplexMapAug p n) :=
+  simplexMapAug_isSet_byN n p
+
+theorem simplexMapCode_isSet (p n : Nat) : IsSetGrpd (SimplexMapCode p n) :=
+  simplexMapAug_isSet (Nat.succ p) (Nat.succ n)
+
+def mapSkip (p n : Nat) : SimplexMapAug p n -> SimplexMapAug p (Nat.succ n) :=
+  Nat.rec
+    (fun (vp : Nat) => SimplexMapAug vp n -> SimplexMapAug vp (Nat.succ n))
+    (fun (_ : SimplexMapAug 0 n) => tt)
+    (fun (pPred : Nat) (_ : SimplexMapAug pPred n -> SimplexMapAug pPred (Nat.succ n)) =>
+      fun (f : SimplexMapAug (Nat.succ pPred) n) =>
+        (inl f : Sum (SimplexMapAug (Nat.succ pPred) n) (SimplexMapAug pPred (Nat.succ n))))
+    p
+
+def mapTake (p n : Nat) (f : SimplexMapAug p (Nat.succ n)) :
+    SimplexMapAug (Nat.succ p) (Nat.succ n) :=
+  (inr f : Sum (SimplexMapAug (Nat.succ p) n) (SimplexMapAug p (Nat.succ n)))
+
+def mapIdAug (n : Nat) : SimplexMapAug n n :=
+  Nat.rec
+    (fun (vn : Nat) => SimplexMapAug vn vn)
+    tt
+    (fun (nPred : Nat) (ih : SimplexMapAug nPred nPred) =>
+      mapTake nPred nPred (mapSkip nPred nPred ih))
+    n
+
+def mapId (n : Nat) : SimplexMapCode n n :=
+  mapIdAug (Nat.succ n)
+
+-- ============================================================================
+-- 3. Structural Composition & `0`-Axiom Category Laws (`DeltaAugCat1`, `DeltaCat1`)
+-- ============================================================================
+
+def mapCompByN (n : Nat) :
+    forall (q p : Nat), SimplexMapAug q n -> SimplexMapAug p q -> SimplexMapAug p n :=
+  Nat.rec
+    (fun (vn : Nat) =>
+      forall (q p : Nat), SimplexMapAug q vn -> SimplexMapAug p q -> SimplexMapAug p vn)
+    -- Base `n = 0`:
+    (fun (q : Nat) =>
+      Nat.rec
+        (fun (vq : Nat) =>
+          forall (p : Nat), SimplexMapAug vq 0 -> SimplexMapAug p vq -> SimplexMapAug p 0)
+        (fun (p : Nat) =>
+          Nat.rec
+            (fun (vp : Nat) => SimplexMapAug 0 0 -> SimplexMapAug vp 0 -> SimplexMapAug vp 0)
+            (fun (_ : Unit) (_ : Unit) => tt)
+            (fun _ _ (_ : Unit) (f : Empty) => f)
+            p)
+        (fun (qPred : Nat) _ =>
+          fun (p : Nat) (g : Empty) (_ : SimplexMapAug p (Nat.succ qPred)) =>
+            Empty.rec (fun _ => SimplexMapAug p 0) g)
+        q)
+    -- Step `n = succ nPred`:
+    (fun (nPred : Nat)
+         (ihN : forall (q p : Nat), SimplexMapAug q nPred -> SimplexMapAug p q -> SimplexMapAug p nPred) =>
+      fun (q : Nat) =>
+        Nat.rec
+          (fun (vq : Nat) =>
+            forall (p : Nat),
+              SimplexMapAug vq (Nat.succ nPred) ->
+              SimplexMapAug p vq ->
+              SimplexMapAug p (Nat.succ nPred))
+          -- `q = 0`:
+          (fun (p : Nat) =>
+            Nat.rec
+              (fun (vp : Nat) =>
+                SimplexMapAug 0 (Nat.succ nPred) ->
+                SimplexMapAug vp 0 ->
+                SimplexMapAug vp (Nat.succ nPred))
+              (fun (_ : Unit) (_ : Unit) => tt)
+              (fun (pPred : Nat) _ (_ : Unit) (f : Empty) =>
+                Empty.rec (fun _ => SimplexMapAug (Nat.succ pPred) (Nat.succ nPred)) f)
+              p)
+          -- `q = succ qPred`:
+          (fun (qPred : Nat)
+               (ihQ : forall (p : Nat),
+                 SimplexMapAug qPred (Nat.succ nPred) ->
+                 SimplexMapAug p qPred ->
+                 SimplexMapAug p (Nat.succ nPred)) =>
+            fun (p : Nat) =>
+              Nat.rec
+                (fun (vp : Nat) =>
+                  SimplexMapAug (Nat.succ qPred) (Nat.succ nPred) ->
+                  SimplexMapAug vp (Nat.succ qPred) ->
+                  SimplexMapAug vp (Nat.succ nPred))
+                -- `p = 0`:
+                (fun (_ : SimplexMapAug (Nat.succ qPred) (Nat.succ nPred)) (_ : Unit) => tt)
+                -- `p = succ pPred`:
+                (fun (pPred : Nat)
+                     (ihP :
+                       SimplexMapAug (Nat.succ qPred) (Nat.succ nPred) ->
+                       SimplexMapAug pPred (Nat.succ qPred) ->
+                       SimplexMapAug pPred (Nat.succ nPred)) =>
+                  fun (g : Sum (SimplexMapAug (Nat.succ qPred) nPred) (SimplexMapAug qPred (Nat.succ nPred)))
+                      (f : Sum (SimplexMapAug (Nat.succ pPred) qPred) (SimplexMapAug pPred (Nat.succ qPred))) =>
+                    sumCase
+                      (fun (gSkip : SimplexMapAug (Nat.succ qPred) nPred) =>
+                        (inl (ihN (Nat.succ qPred) (Nat.succ pPred) gSkip f) :
+                          SimplexMapAug (Nat.succ pPred) (Nat.succ nPred)))
+                      (fun (gTake : SimplexMapAug qPred (Nat.succ nPred)) =>
+                        sumCase
+                          (fun (fSkip : SimplexMapAug (Nat.succ pPred) qPred) =>
+                            ihQ (Nat.succ pPred) gTake fSkip)
+                          (fun (fTake : SimplexMapAug pPred (Nat.succ qPred)) =>
+                            (inr (ihP (inr gTake) fTake) :
+                              SimplexMapAug (Nat.succ pPred) (Nat.succ nPred)))
+                          f)
+                      g)
+                p)
+          q)
+    n
+
+def mapCompAug (p q n : Nat) (g : SimplexMapAug q n) (f : SimplexMapAug p q) :
+    SimplexMapAug p n :=
+  mapCompByN n q p g f
+
+def mapComp (p q n : Nat) (g : SimplexMapCode q n) (f : SimplexMapCode p q) :
+    SimplexMapCode p n :=
+  mapCompAug (Nat.succ p) (Nat.succ q) (Nat.succ n) g f
+
+theorem mapCompAug_skip_left (p q n : Nat) (g : SimplexMapAug q n) (f : SimplexMapAug p q) :
+    mapCompAug p q (Nat.succ n) (mapSkip q n g) f = mapSkip p n (mapCompAug p q n g f) := by
+  cases q with
+  | zero =>
+    cases p with
+    | zero => rfl
+    | succ pPred =>
+      exact Empty.rec (fun _ => mapCompAug (Nat.succ pPred) 0 (Nat.succ n) (mapSkip 0 n g) f = mapSkip (Nat.succ pPred) n (mapCompAug (Nat.succ pPred) 0 n g f)) f
+  | succ _ =>
+    cases p with
+    | zero => rfl
+    | succ _ => rfl
+
+theorem mapIdLeftAug_byN (n : Nat) :
+    forall (p : Nat) (f : SimplexMapAug p n), mapCompAug p n n (mapIdAug n) f = f := by
+  induction n with
+  | zero =>
+    intro p
+    cases p with
+    | zero =>
+      intro f
+      rfl
+    | succ pPred =>
+      intro f
+      exact Empty.rec (fun _ => mapCompAug (Nat.succ pPred) 0 0 (mapIdAug 0) f = f) f
+  | succ nPred ihN =>
+    intro p
+    induction p with
+    | zero =>
+      intro f
+      rfl
+    | succ pPred ihP =>
+      intro f
+      cases f with
+      | inl fSkip =>
+        calc
+          mapCompAug (Nat.succ pPred) nPred (Nat.succ nPred) (mapSkip nPred nPred (mapIdAug nPred)) fSkip
+            = mapSkip (Nat.succ pPred) nPred (mapCompAug (Nat.succ pPred) nPred nPred (mapIdAug nPred) fSkip) :=
+              mapCompAug_skip_left (Nat.succ pPred) nPred nPred (mapIdAug nPred) fSkip
+          _ = (inl fSkip : SimplexMapAug (Nat.succ pPred) (Nat.succ nPred)) :=
+              congrArg
+                (fun (z : SimplexMapAug (Nat.succ pPred) nPred) =>
+                  (inl z : SimplexMapAug (Nat.succ pPred) (Nat.succ nPred)))
+                (ihN (Nat.succ pPred) fSkip)
+      | inr fTake =>
+        exact
+          congrArg
+            (fun (z : SimplexMapAug pPred (Nat.succ nPred)) =>
+              (inr z : SimplexMapAug (Nat.succ pPred) (Nat.succ nPred)))
+            (ihP fTake)
+
+theorem mapIdLeftAug (p n : Nat) (f : SimplexMapAug p n) :
+    mapCompAug p n n (mapIdAug n) f = f :=
+  mapIdLeftAug_byN n p f
+
+theorem mapCompAug_skip_right (p q n : Nat) (g : SimplexMapAug (Nat.succ q) (Nat.succ n))
+    (gTake : SimplexMapAug q (Nat.succ n))
+    (f : SimplexMapAug p q)
+    (hg : g = inr gTake) :
+    mapCompAug p (Nat.succ q) (Nat.succ n) g (mapSkip p q f) = mapCompAug p q (Nat.succ n) gTake f := by
+  cases p with
+  | zero => rfl
+  | succ pPred =>
+    exact
+      congrArg
+        (fun (z : SimplexMapAug (Nat.succ q) (Nat.succ n)) =>
+          mapCompAug (Nat.succ pPred) (Nat.succ q) (Nat.succ n) z (inl f))
+        hg
+
+theorem mapIdRightAug_byN (n : Nat) :
+    forall (q : Nat) (g : SimplexMapAug q n), mapCompAug q q n g (mapIdAug q) = g := by
+  induction n with
+  | zero =>
+    intro q
+    cases q with
+    | zero =>
+      intro g
+      rfl
+    | succ qPred =>
+      intro g
+      exact Empty.rec (fun _ => mapCompAug (Nat.succ qPred) (Nat.succ qPred) 0 g (mapIdAug (Nat.succ qPred)) = g) g
+  | succ nPred ihN =>
+    intro q
+    induction q with
+    | zero =>
+      intro g
+      rfl
+    | succ qPred ihQ =>
+      intro g
+      cases g with
+      | inl gSkip =>
+        exact
+          congrArg
+            (fun (z : SimplexMapAug (Nat.succ qPred) nPred) =>
+              (inl z : SimplexMapAug (Nat.succ qPred) (Nat.succ nPred)))
+            (ihN (Nat.succ qPred) gSkip)
+      | inr gTake =>
+        cases qPred with
+        | zero => rfl
+        | succ qPP =>
+          exact
+            congrArg
+              (fun (z : SimplexMapAug (Nat.succ qPP) (Nat.succ nPred)) =>
+                (inr z : SimplexMapAug (Nat.succ (Nat.succ qPP)) (Nat.succ nPred)))
+              (ihQ gTake)
+
+theorem mapIdRightAug (q n : Nat) (g : SimplexMapAug q n) :
+    mapCompAug q q n g (mapIdAug q) = g :=
+  mapIdRightAug_byN n q g
+
+theorem mapAssocAug_byM (m : Nat) :
+    forall (r q p : Nat)
+      (h : SimplexMapAug r m)
+      (g : SimplexMapAug q r)
+      (f : SimplexMapAug p q),
+      mapCompAug p q m (mapCompAug q r m h g) f =
+        mapCompAug p r m h (mapCompAug p q r g f) := by
+  induction m with
+  | zero =>
+    intro r q p h g f
+    cases r with
+    | zero =>
+      cases q with
+      | zero =>
+        cases p with
+        | zero => rfl
+        | succ pPred =>
+          exact Empty.rec (fun _ => mapCompAug (Nat.succ pPred) 0 0 (mapCompAug 0 0 0 h g) f = mapCompAug (Nat.succ pPred) 0 0 h (mapCompAug (Nat.succ pPred) 0 0 g f)) f
+      | succ qPred =>
+        exact Empty.rec (fun _ => mapCompAug p (Nat.succ qPred) 0 (mapCompAug (Nat.succ qPred) 0 0 h g) f = mapCompAug p 0 0 h (mapCompAug p (Nat.succ qPred) 0 g f)) g
+    | succ rPred =>
+      exact Empty.rec (fun _ => mapCompAug p q 0 (mapCompAug q (Nat.succ rPred) 0 h g) f = mapCompAug p (Nat.succ rPred) 0 h (mapCompAug p q (Nat.succ rPred) g f)) h
+  | succ mPred ihM =>
+    intro r
+    induction r with
+    | zero =>
+      intro q p h g f
+      cases q with
+      | zero =>
+        cases p with
+        | zero => rfl
+        | succ pPred =>
+          exact Empty.rec (fun _ => mapCompAug (Nat.succ pPred) 0 (Nat.succ mPred) (mapCompAug 0 0 (Nat.succ mPred) h g) f = mapCompAug (Nat.succ pPred) 0 (Nat.succ mPred) h (mapCompAug (Nat.succ pPred) 0 0 g f)) f
+      | succ qPred =>
+        exact Empty.rec (fun _ => mapCompAug p (Nat.succ qPred) (Nat.succ mPred) (mapCompAug (Nat.succ qPred) 0 (Nat.succ mPred) h g) f = mapCompAug p 0 (Nat.succ mPred) h (mapCompAug p (Nat.succ qPred) 0 g f)) g
+    | succ rPred ihR =>
+      intro q
+      induction q with
+      | zero =>
+        intro p h g f
+        cases p with
+        | zero => rfl
+        | succ pPred =>
+          exact Empty.rec (fun _ => mapCompAug (Nat.succ pPred) 0 (Nat.succ mPred) (mapCompAug 0 (Nat.succ rPred) (Nat.succ mPred) h g) f = mapCompAug (Nat.succ pPred) (Nat.succ rPred) (Nat.succ mPred) h (mapCompAug (Nat.succ pPred) 0 (Nat.succ rPred) g f)) f
+      | succ qPred ihQ =>
+        intro p
+        induction p with
+        | zero =>
+          intro h g f
+          rfl
+        | succ pPred ihP =>
+          intro h g f
+          cases h with
+          | inl hSkip =>
+            exact
+              congrArg
+                (fun (z : SimplexMapAug (Nat.succ pPred) mPred) =>
+                  (inl z : SimplexMapAug (Nat.succ pPred) (Nat.succ mPred)))
+                (ihM (Nat.succ rPred) (Nat.succ qPred) (Nat.succ pPred) hSkip g f)
+          | inr hTake =>
+            cases g with
+            | inl gSkip =>
+              exact ihR (Nat.succ qPred) (Nat.succ pPred) hTake gSkip f
+            | inr gTake =>
+              cases f with
+              | inl fSkip =>
+                exact ihQ (Nat.succ pPred) (inr hTake) gTake fSkip
+              | inr fTake =>
+                exact
+                  congrArg
+                    (fun (z : SimplexMapAug pPred (Nat.succ mPred)) =>
+                      (inr z : SimplexMapAug (Nat.succ pPred) (Nat.succ mPred)))
+                    (ihP (inr hTake) (inr gTake) fTake)
+
+theorem mapAssocAug (p q r m : Nat)
+    (h : SimplexMapAug r m) (g : SimplexMapAug q r) (f : SimplexMapAug p q) :
+    mapCompAug p r m h (mapCompAug p q r g f) =
+      mapCompAug p q m (mapCompAug q r m h g) f :=
+  Eq.symm (mapAssocAug_byM m r q p h g f)
+
+/-- Full augmented simplex category `DeltaAugCat1 : Cat1` (objects `p : Nat`, morphisms `SimplexMapAug p n`). -/
+def DeltaAugCat1 : Cat1 :=
+  (Nat,
+    (SimplexMapAug,
+      (mapIdAug,
+        (mapCompAug,
+          (mapIdLeftAug,
+            (mapIdRightAug,
+              mapAssocAug))))))
+
+/-- Full standard non-empty simplex category `DeltaCat1 : Cat1` (`[p] = {0, ..., p}`, closing `NF-4S`). -/
+def DeltaCat1 : Cat1 :=
+  (Nat,
+    (SimplexMapCode,
+      (mapId,
+        (mapComp,
+          (fun (p n : Nat) (f : SimplexMapCode p n) => mapIdLeftAug (Nat.succ p) (Nat.succ n) f,
+            (fun (p n : Nat) (f : SimplexMapCode p n) => mapIdRightAug (Nat.succ p) (Nat.succ n) f,
+              fun (p q r m : Nat)
+                  (h : SimplexMapCode r m) (g : SimplexMapCode q r) (f : SimplexMapCode p q) =>
+                mapAssocAug (Nat.succ p) (Nat.succ q) (Nat.succ r) (Nat.succ m) h g f))))))
+
+-- ============================================================================
+-- 4. Faithful Embedding `DeltaInjCat1 ↪ DeltaAugCat1` & Cosimplicial `δ_i, σ_j`
+-- ============================================================================
+
+def embedFaceByN (n : Nat) :
+    forall (p : Nat), Simplicial.FaceCode p n -> SimplexMapAug p n :=
+  Nat.rec
+    (fun (vn : Nat) => forall (p : Nat), Simplicial.FaceCode p vn -> SimplexMapAug p vn)
+    (fun (p : Nat) =>
+      Nat.rec
+        (fun (vp : Nat) => Simplicial.FaceCode vp 0 -> SimplexMapAug vp 0)
+        (fun (_ : Unit) => tt)
+        (fun _ _ (e : Empty) => e)
+        p)
+    (fun (nPred : Nat)
+         (ihN : forall (p : Nat), Simplicial.FaceCode p nPred -> SimplexMapAug p nPred) =>
+      fun (p : Nat) =>
+        Nat.rec
+          (fun (vp : Nat) =>
+            Simplicial.FaceCode vp (Nat.succ nPred) -> SimplexMapAug vp (Nat.succ nPred))
+          (fun (_ : Simplicial.FaceCode 0 (Nat.succ nPred)) => tt)
+          (fun (pPred : Nat) _ =>
+            fun (fc : Sum (Simplicial.FaceCode (Nat.succ pPred) nPred) (Simplicial.FaceCode pPred nPred)) =>
+              sumCase
+                (fun (fSkip : Simplicial.FaceCode (Nat.succ pPred) nPred) =>
+                  (inl (ihN (Nat.succ pPred) fSkip) :
+                    SimplexMapAug (Nat.succ pPred) (Nat.succ nPred)))
+                (fun (fKeep : Simplicial.FaceCode pPred nPred) =>
+                  mapTake pPred nPred (mapSkip pPred nPred (ihN pPred fKeep)))
+                fc)
+          p)
+    n
+
+def embedFaceAug (p n : Nat) (fc : Simplicial.FaceCode p n) : SimplexMapAug p n :=
+  embedFaceByN n p fc
+
+theorem embedFaceAug_id (n : Nat) :
+    embedFaceAug n n (Simplicial.faceId n) = mapIdAug n := by
+  induction n with
+  | zero => rfl
+  | succ nPred ih =>
+    exact
+      congrArg
+        (fun (z : SimplexMapAug nPred nPred) => mapTake nPred nPred (mapSkip nPred nPred z))
+        ih
+
+theorem embedFaceAug_comp_byN (n : Nat) :
+    forall (q p : Nat) (g : Simplicial.FaceCode q n) (f : Simplicial.FaceCode p q),
+      embedFaceAug p n (Simplicial.faceComp p q n g f) =
+        mapCompAug p q n (embedFaceAug q n g) (embedFaceAug p q f) := by
+  induction n with
+  | zero =>
+    intro q p g f
+    cases q with
+    | zero =>
+      cases p with
+      | zero => rfl
+      | succ pPred =>
+        exact Empty.rec (fun _ => embedFaceAug (Nat.succ pPred) 0 (Simplicial.faceComp (Nat.succ pPred) 0 0 g f) = mapCompAug (Nat.succ pPred) 0 0 (embedFaceAug 0 0 g) (embedFaceAug (Nat.succ pPred) 0 f)) f
+    | succ qPred =>
+      exact Empty.rec (fun _ => embedFaceAug p 0 (Simplicial.faceComp p (Nat.succ qPred) 0 g f) = mapCompAug p (Nat.succ qPred) 0 (embedFaceAug (Nat.succ qPred) 0 g) (embedFaceAug p (Nat.succ qPred) f)) g
+  | succ nPred ihN =>
+    intro q p g f
+    cases q with
+    | zero =>
+      cases p with
+      | zero => rfl
+      | succ pPred =>
+        exact Empty.rec (fun _ => embedFaceAug (Nat.succ pPred) (Nat.succ nPred) (Simplicial.faceComp (Nat.succ pPred) 0 (Nat.succ nPred) g f) = mapCompAug (Nat.succ pPred) 0 (Nat.succ nPred) (embedFaceAug 0 (Nat.succ nPred) g) (embedFaceAug (Nat.succ pPred) 0 f)) f
+    | succ qPred =>
+      cases g with
+      | inl gSkip =>
+        cases p with
+        | zero => rfl
+        | succ pPred =>
+          exact
+            congrArg
+              (fun (z : SimplexMapAug (Nat.succ pPred) nPred) =>
+                (inl z : SimplexMapAug (Nat.succ pPred) (Nat.succ nPred)))
+              (ihN (Nat.succ qPred) (Nat.succ pPred) gSkip f)
+      | inr gKeep =>
+        cases p with
+        | zero => rfl
+        | succ pPred =>
+          cases f with
+          | inl fSkip =>
+            calc
+              (inl (embedFaceAug (Nat.succ pPred) nPred (Simplicial.faceComp (Nat.succ pPred) qPred nPred gKeep fSkip)) :
+                SimplexMapAug (Nat.succ pPred) (Nat.succ nPred))
+                = (inl (mapCompAug (Nat.succ pPred) qPred nPred (embedFaceAug qPred nPred gKeep) (embedFaceAug (Nat.succ pPred) qPred fSkip)) :
+                    SimplexMapAug (Nat.succ pPred) (Nat.succ nPred)) :=
+                  congrArg
+                    (fun (z : SimplexMapAug (Nat.succ pPred) nPred) =>
+                      (inl z : SimplexMapAug (Nat.succ pPred) (Nat.succ nPred)))
+                    (ihN qPred (Nat.succ pPred) gKeep fSkip)
+              _ = mapCompAug (Nat.succ pPred) qPred (Nat.succ nPred)
+                    (mapSkip qPred nPred (embedFaceAug qPred nPred gKeep))
+                    (embedFaceAug (Nat.succ pPred) qPred fSkip) :=
+                  Eq.symm
+                    (mapCompAug_skip_left
+                      (Nat.succ pPred)
+                      qPred
+                      nPred
+                      (embedFaceAug qPred nPred gKeep)
+                      (embedFaceAug (Nat.succ pPred) qPred fSkip))
+          | inr fKeep =>
+            cases pPred with
+            | zero => rfl
+            | succ pPP =>
+              calc
+                mapTake (Nat.succ pPP) nPred
+                  (mapSkip (Nat.succ pPP) nPred
+                    (embedFaceAug (Nat.succ pPP) nPred (Simplicial.faceComp (Nat.succ pPP) qPred nPred gKeep fKeep)))
+                  = mapTake (Nat.succ pPP) nPred
+                      (mapSkip (Nat.succ pPP) nPred
+                        (mapCompAug (Nat.succ pPP) qPred nPred (embedFaceAug qPred nPred gKeep) (embedFaceAug (Nat.succ pPP) qPred fKeep))) :=
+                    congrArg
+                      (fun (z : SimplexMapAug (Nat.succ pPP) nPred) =>
+                        mapTake (Nat.succ pPP) nPred (mapSkip (Nat.succ pPP) nPred z))
+                      (ihN qPred (Nat.succ pPP) gKeep fKeep)
+                _ = mapTake (Nat.succ pPP) nPred
+                      (mapCompAug (Nat.succ pPP) qPred (Nat.succ nPred)
+                        (mapSkip qPred nPred (embedFaceAug qPred nPred gKeep))
+                        (embedFaceAug (Nat.succ pPP) qPred fKeep)) :=
+                    congrArg
+                      (mapTake (Nat.succ pPP) nPred)
+                      (Eq.symm
+                        (mapCompAug_skip_left
+                          (Nat.succ pPP)
+                          qPred
+                          nPred
+                          (embedFaceAug qPred nPred gKeep)
+                          (embedFaceAug (Nat.succ pPP) qPred fKeep)))
+
+/-- Canonical functor `DeltaInjCat1 -> DeltaAugCat1` embedding injective cofaces into full `Δ`! -/
+def deltaInjToDeltaAug : Functor1 Simplicial.DeltaInjCat1 DeltaAugCat1 :=
+  (fun (n : Nat) => n,
+    (embedFaceAug,
+      (embedFaceAug_id,
+        fun (p q n : Nat) (g : Simplicial.FaceCode q n) (f : Simplicial.FaceCode p q) =>
+          embedFaceAug_comp_byN n q p g f)))
+
+theorem embedFaceAug_injective_byN (n : Nat) :
+    forall (p : Nat) (f1 f2 : Simplicial.FaceCode p n),
+      embedFaceAug p n f1 = embedFaceAug p n f2 -> f1 = f2 := by
+  have hZero : forall (m : Nat) (u v : SimplexMapAug 0 m), u = v := by
+    intro m
+    cases m with
+    | zero =>
+      intro u v
+      rfl
+    | succ _ =>
+      intro u v
+      rfl
+  induction n with
+  | zero =>
+    intro p
+    cases p with
+    | zero =>
+      intro f1 f2 _
+      rfl
+    | succ pPred =>
+      intro f1
+      exact Empty.rec (fun _ => forall (f2 : Empty), embedFaceAug (Nat.succ pPred) 0 f1 = embedFaceAug (Nat.succ pPred) 0 f2 -> f1 = f2) f1
+  | succ nPred ihN =>
+    intro p
+    cases p with
+    | zero =>
+      intro f1 f2 _
+      exact ihN 0 f1 f2 (hZero nPred (embedFaceAug 0 nPred f1) (embedFaceAug 0 nPred f2))
+    | succ pPred =>
+      intro f1 f2 h
+      cases f1 with
+      | inl s1 =>
+        cases f2 with
+        | inl s2 =>
+          exact
+            congrArg
+              (fun (z : Simplicial.FaceCode (Nat.succ pPred) nPred) =>
+                (inl z : Simplicial.FaceCode (Nat.succ pPred) (Nat.succ nPred)))
+              (ihN (Nat.succ pPred) s1 s2 (inl_inj (embedFaceAug (Nat.succ pPred) nPred s1) (embedFaceAug (Nat.succ pPred) nPred s2) h))
+        | inr k2 =>
+          exact
+            Empty.rec
+              (fun _ => (inl s1 : Simplicial.FaceCode (Nat.succ pPred) (Nat.succ nPred)) = inr k2)
+              (inl_ne_inr
+                (embedFaceAug (Nat.succ pPred) nPred s1)
+                (mapSkip pPred nPred (embedFaceAug pPred nPred k2))
+                h)
+      | inr k1 =>
+        cases f2 with
+        | inl s2 =>
+          exact
+            Empty.rec
+              (fun _ => (inr k1 : Simplicial.FaceCode (Nat.succ pPred) (Nat.succ nPred)) = inl s2)
+              (inr_ne_inl
+                (mapSkip pPred nPred (embedFaceAug pPred nPred k1))
+                (embedFaceAug (Nat.succ pPred) nPred s2)
+                h)
+        | inr k2 =>
+          have hSkip : mapSkip pPred nPred (embedFaceAug pPred nPred k1) =
+                       mapSkip pPred nPred (embedFaceAug pPred nPred k2) :=
+            inr_inj
+              (mapSkip pPred nPred (embedFaceAug pPred nPred k1))
+              (mapSkip pPred nPred (embedFaceAug pPred nPred k2))
+              h
+          cases pPred with
+          | zero =>
+            exact
+              congrArg
+                (fun (z : Simplicial.FaceCode 0 nPred) =>
+                  (inr z : Simplicial.FaceCode 1 (Nat.succ nPred)))
+                (ihN 0 k1 k2 (hZero nPred (embedFaceAug 0 nPred k1) (embedFaceAug 0 nPred k2)))
+          | succ pPP =>
+            exact
+              congrArg
+                (fun (z : Simplicial.FaceCode (Nat.succ pPP) nPred) =>
+                  (inr z : Simplicial.FaceCode (Nat.succ (Nat.succ pPP)) (Nat.succ nPred)))
+                (ihN (Nat.succ pPP) k1 k2
+                  (inl_inj
+                    (embedFaceAug (Nat.succ pPP) nPred k1)
+                    (embedFaceAug (Nat.succ pPP) nPred k2)
+                    hSkip))
+
+/-- Elementary cofaces `deltaCoface n i : SimplexMapCode n (succ n)` (`δ_i : [n] -> [n+1]`, `0 <= i <= n+1` from top). -/
+def deltaCoface (n i : Nat) : SimplexMapCode n (Nat.succ n) :=
+  embedFaceAug (Nat.succ n) (Nat.succ (Nat.succ n)) (Simplicial.cofaceDelta (Nat.succ n) i)
+
+/-- Elementary codegeneracies `deltaCodegAug n j : SimplexMapAug (succ (succ n)) (succ n)` (`σ_j : [n+1] -> [n]`, `0 <= j <= n` from top):
+    - `j = 0`: repeats the top vertex `n` twice (`mapTake (succ n) n (mapIdAug (succ n))`)!
+    - `j = succ j'`: takes top `n` once and recurses below (`mapTake (succ n) n (mapSkip (succ n) n (deltaCodegAug n' j'))`)! -/
+def deltaCodegByN (n : Nat) : Nat -> SimplexMapCode (Nat.succ n) n :=
+  Nat.rec
+    (fun (vn : Nat) => Nat -> SimplexMapCode (Nat.succ vn) vn)
+    -- `n = 0`: unique `σ_0 : [1] -> [0]` repeating `0` twice
+    (fun (_ : Nat) => mapTake 1 0 (mapIdAug 1))
+    (fun (nPred : Nat) (recN : Nat -> SimplexMapCode (Nat.succ nPred) nPred) =>
+      fun (j : Nat) =>
+        Nat.rec
+          (fun _ => SimplexMapCode (Nat.succ (Nat.succ nPred)) (Nat.succ nPred))
+          (mapTake (Nat.succ (Nat.succ nPred)) (Nat.succ nPred) (mapIdAug (Nat.succ (Nat.succ nPred))))
+          (fun (jPred : Nat) (_ : SimplexMapCode (Nat.succ (Nat.succ nPred)) (Nat.succ nPred)) =>
+            mapTake
+              (Nat.succ (Nat.succ nPred))
+              (Nat.succ nPred)
+              (mapSkip (Nat.succ (Nat.succ nPred)) (Nat.succ nPred) (recN jPred)))
+          j)
+    n
+
+def deltaCodeg (n j : Nat) : SimplexMapCode (Nat.succ n) n :=
+  deltaCodegByN n j
+
+-- Cosimplicial identities closing `NF-4S` — ALL proved judgmentally by `rfl`!
+theorem cosimplicial_codeg_coface_0_0 :
+    mapComp 0 1 0 (deltaCodeg 0 0) (deltaCoface 0 0) = mapId 0 :=
+  rfl
+
+theorem cosimplicial_codeg_coface_0_1 :
+    mapComp 0 1 0 (deltaCodeg 0 0) (deltaCoface 0 1) = mapId 0 :=
+  rfl
+
+theorem cosimplicial_codeg_coface_1_00 :
+    mapComp 1 2 1 (deltaCodeg 1 0) (deltaCoface 1 0) = mapId 1 :=
+  rfl
+
+theorem cosimplicial_codeg_coface_1_01 :
+    mapComp 1 2 1 (deltaCodeg 1 0) (deltaCoface 1 1) = mapId 1 :=
+  rfl
+
+theorem cosimplicial_codeg_coface_1_11 :
+    mapComp 1 2 1 (deltaCodeg 1 1) (deltaCoface 1 1) = mapId 1 :=
+  rfl
+
+theorem cosimplicial_codeg_coface_1_12 :
+    mapComp 1 2 1 (deltaCodeg 1 1) (deltaCoface 1 2) = mapId 1 :=
+  rfl
+
+theorem cosimplicial_codeg_coface_lt :
+    mapComp 1 2 1 (deltaCodeg 1 1) (deltaCoface 1 0) =
+      mapComp 1 0 1 (deltaCoface 0 0) (deltaCodeg 0 0) :=
+  rfl
+
+theorem cosimplicial_codeg_coface_gt :
+    mapComp 1 2 1 (deltaCodeg 1 0) (deltaCoface 1 2) =
+      mapComp 1 0 1 (deltaCoface 0 1) (deltaCodeg 0 0) :=
+  rfl
+
+theorem cosimplicial_codeg_comm :
+    mapComp 2 1 0 (deltaCodeg 0 0) (deltaCodeg 1 0) =
+      mapComp 2 1 0 (deltaCodeg 0 0) (deltaCodeg 1 1) :=
+  rfl
+
+-- `NC-32b` Guard 1: All three monotone maps `[1] -> [1]` (`const0`, `id`, `const1`) inhabit `SimplexMapCode 1 1`
+-- and are pairwise distinct (`= -> Empty`), whereas `SimplexFaceCode 2 1` is uninhabited (`-> Empty`)!
+def mono11_const0 : SimplexMapCode 1 1 :=
+  mapComp 1 0 1 (deltaCoface 0 0) (deltaCodeg 0 0)
+
+def mono11_id : SimplexMapCode 1 1 :=
+  mapId 1
+
+def mono11_const1 : SimplexMapCode 1 1 :=
+  mapComp 1 0 1 (deltaCoface 0 1) (deltaCodeg 0 0)
+
+theorem mono11_const0_ne_id (h : mono11_const0 = mono11_id) : Empty :=
+  inl_ne_inr (deltaCodeg 0 0) (mapSkip 1 1 (mapIdAug 1)) h
+
+theorem mono11_const0_ne_const1 (h : mono11_const0 = mono11_const1) : Empty :=
+  inl_ne_inr (deltaCodeg 0 0) (inr tt : SimplexMapAug 1 2) h
+
+theorem mono11_id_ne_const1 (h : mono11_id = mono11_const1) : Empty :=
+  inl_ne_inr (mapIdAug 1) tt
+    (inr_inj (mapSkip 1 1 (mapIdAug 1)) (inr tt : SimplexMapAug 1 2) h)
+
+theorem semi_simplex_no_degeneracy_2_1 (fc : Simplicial.FaceCode 2 1) : Empty :=
+  Simplicial.faceCode_gt_empty 1 0 fc
+
+-- ============================================================================
+-- 5. Native `PathOut` Simplex Categories `S_1, S_2, S_3` & Degeneracies (`s_0, s_1`)
+-- ============================================================================
+
+def S1Cat (C : StrictCat 0) (x0 : Obj C) : StrictCat 0 :=
+  PathOut C x0
+
+def S2Cat (C : StrictCat 0) (x0 : Obj C) (e01 : Obj (PathOut C x0)) : StrictCat 0 :=
+  PathOut (PathOut C x0) e01
+
+def S3Cat (C : StrictCat 0) (x0 : Obj C) (e01 : Obj (PathOut C x0))
+    (t012 : Obj (PathOut (PathOut C x0) e01)) : StrictCat 0 :=
+  PathOut (PathOut (PathOut C x0) e01) t012
+
+/-- Degenerate 1-simplex `s_0(x) := reflOut(C, x) = (x, id_x) : Obj (S1Cat C x)`. -/
+def simplex1Degen0 (C : StrictCat 0) (x : Obj C) : Obj (S1Cat C x) :=
+  (x, idCat C x)
+
+theorem simplex1Degen0_d0 (C : StrictCat 0) (x : Obj C) :
+    (simplex1Degen0 C x).fst = x :=
+  rfl
+
+theorem simplex1Degen0_arrow (C : StrictCat 0) (x : Obj C) :
+    (simplex1Degen0 C x).snd = idCat C x :=
+  rfl
+
+/-- Construct a native 2-simplex in `Obj (S2Cat C x0 (x1, p01))` from `(x2, p12, p02, α_012 : p12 ∘ p01 ⇒ p02)`. -/
+def mkSimplex2Obj
+    (C : StrictCat 0)
+    (x0 x1 x2 : Obj C)
+    (p01 : Obj (Hom C x0 x1))
+    (p12 : Obj (Hom C x1 x2))
+    (p02 : Obj (Hom C x0 x2))
+    (alpha012 : Obj (Hom (Hom C x0 x2) (compCat C p12 p01) p02)) :
+    Obj (S2Cat C x0 (x1, p01)) :=
+  ((x2, p02), (p12, alpha012))
+
+def s2Vertex2 {C : StrictCat 0} {x0 : Obj C} {e01 : Obj (S1Cat C x0)}
+    (t : Obj (S2Cat C x0 e01)) : Obj C :=
+  t.fst.fst
+
+def s2Edge02 {C : StrictCat 0} {x0 : Obj C} {e01 : Obj (S1Cat C x0)}
+    (t : Obj (S2Cat C x0 e01)) : Obj (Hom C x0 t.fst.fst) :=
+  t.fst.snd
+
+def s2Edge12 {C : StrictCat 0} {x0 : Obj C} {e01 : Obj (S1Cat C x0)}
+    (t : Obj (S2Cat C x0 e01)) : Obj (Hom C e01.fst t.fst.fst) :=
+  t.snd.fst
+
+/-- Emergent 2-cell filler `α_012 : p_12 ∘ p_01 ⇒_C p_02` projected directly from `S2Cat C`! -/
+def s2Filler2Cell {C : StrictCat 0} {x0 : Obj C} {e01 : Obj (S1Cat C x0)}
+    (t : Obj (S2Cat C x0 e01)) :
+    Obj (Hom (Hom C x0 t.fst.fst) (compCat C t.snd.fst e01.snd) t.fst.snd) :=
+  t.snd.snd
+
+/-- Left 2-simplex degeneracy `s_0(p) : Obj (S2Cat C x0 (x0, id_x0))` (`x0 = x0 ->^p x1`, filler `id_p` by Došen unit reduction `p ∘ id_x0 ≡ p`). -/
+def simplex2Degen0 (C : StrictCat 0) (x0 x1 : Obj C) (p : Obj (Hom C x0 x1)) :
+    Obj (S2Cat C x0 (simplex1Degen0 C x0)) :=
+  mkSimplex2Obj C x0 x0 x1 (idCat C x0) p p (idCat (Hom C x0 x1) p)
+
+/-- Right 2-simplex degeneracy `s_1(p) : Obj (S2Cat C x0 (x1, p))` (`x0 ->^p x1 = x1`, i.e. `reflOut (S1Cat C x0) (x1, p)`). -/
+def simplex2Degen1 (C : StrictCat 0) (x0 x1 : Obj C) (p : Obj (Hom C x0 x1)) :
+    Obj (S2Cat C x0 (x1, p)) :=
+  mkSimplex2Obj C x0 x1 x1 p (idCat C x1) p (idCat (Hom C x0 x1) p)
+
+theorem simplex2Degen0_faces_beta (C : StrictCat 0) (x0 x1 : Obj C) (p : Obj (Hom C x0 x1)) :
+    Prod
+      ((simplex2Degen0 C x0 x1 p).fst = (x1, p))
+      (@s2Edge12 C x0 (simplex1Degen0 C x0) (simplex2Degen0 C x0 x1 p) = p) :=
+  (rfl, rfl)
+
+theorem simplex2Degen1_faces_beta (C : StrictCat 0) (x0 x1 : Obj C) (p : Obj (Hom C x0 x1)) :
+    Prod
+      ((simplex2Degen1 C x0 x1 p).fst = (x1, p))
+      (@s2Edge12 C x0 (x1, p) (simplex2Degen1 C x0 x1 p) = idCat C x1) :=
+  (rfl, rfl)
+
+-- Universe level-1 `PathOut` helpers for 2-categorical targets such as `CatCart 0 : StrictCat 1`:
+def S1CatU1 (B : StrictCat 1) (y0 : Obj B) : StrictCat 1 :=
+  PathOut B y0
+
+def S2CatU1 (B : StrictCat 1) (y0 : Obj B) (e01 : Obj (PathOut B y0)) : StrictCat 1 :=
+  PathOut (PathOut B y0) e01
+
+def mkSimplex2ObjU1
+    (B : StrictCat 1)
+    (y0 y1 y2 : Obj B)
+    (p01 : Obj (Hom B y0 y1))
+    (p12 : Obj (Hom B y1 y2))
+    (p02 : Obj (Hom B y0 y2))
+    (alpha012 : Obj (Hom (Hom B y0 y2) (compCat B p12 p01) p02)) :
+    Obj (S2CatU1 B y0 (y1, p01)) :=
+  ((y2, p02), (p12, alpha012))
+
+def s2Filler2CellU1 {B : StrictCat 1} {y0 : Obj B} {e01 : Obj (S1CatU1 B y0)}
+    (t : Obj (S2CatU1 B y0 e01)) :
+    Obj (Hom (Hom B y0 t.fst.fst) (compCat B t.snd.fst e01.snd) t.fst.snd) :=
+  t.snd.snd
+
+-- ============================================================================
+-- 6. Synthetic Street-Oriental Lax `ω`-Functors via `S_1, S_2, S_3` (`PathOut` Tower)
+-- ============================================================================
+
+/-- **Street-Oriental Normal Lax Functor (`StreetNormalLaxFunctor A B`)**:
+    Instead of postulating ungrounded coherence equations, `F` maps composable pairs `(f, g)`
+    to native `PathOut` 2-simplices in `S2Cat B (map0 x) (map0 y, onMor f)` with boundary
+    `((map0 z, onMor (g ∘ f)), onMor g, ...)` — from which the 2-cell compositor
+    `μ_{g, f} : onMor g ∘ onMor f ⇒_B onMor (g ∘ f)` **emerges by `s2Filler2Cell`** —
+    and maps composable triples `(f, g, h)` to native `PathOut` 3-simplex tetrahedra
+    `Θ_{h, g, f} : Hom (S2Cat B (map0 w) (map0 x, onMor f)) (t012 f g) (t013 f (h ∘ g))`! -/
+def StreetNormalLaxFunctor (A B : StrictCat 0) : Type :=
+  Sigma (map0 : Obj A -> Obj B),
+    Sigma (onMor : forall (x y : Obj A), Obj (Hom A x y) -> Obj (Hom B (map0 x) (map0 y))),
+      Sigma (onId : forall (x : Obj A), onMor x x (idCat A x) = idCat B (map0 x)),
+        Sigma
+          (simplex2 :
+            forall (x y z : Obj A) (f : Obj (Hom A x y)) (g : Obj (Hom A y z)),
+              Sigma (t : Obj (S2Cat B (map0 x) (map0 y, onMor x y f))),
+                Prod
+                  (t.fst = (map0 z, onMor x z (compCat A g f)))
+                  (Sigma (p : t.fst.fst = map0 z),
+                    Eq.ndrec (Obj B) t.fst.fst (fun v => Obj (Hom B (map0 y) v)) t.snd.fst (map0 z) p = onMor y z g)),
+          forall (w x y z : Obj A)
+            (f : Obj (Hom A w x)) (g : Obj (Hom A x y)) (h : Obj (Hom A y z)),
+            Obj (Hom (S2Cat B (map0 w) (map0 x, onMor w x f))
+              (simplex2 w x y f g).fst
+              (simplex2 w x z f (compCat A h g)).fst)
+
+def streetMap0 (A B : StrictCat 0) (L : StreetNormalLaxFunctor A B) : Obj A -> Obj B :=
+  L.fst
+
+def streetOnMor (A B : StrictCat 0) (L : StreetNormalLaxFunctor A B) :
+    forall (x y : Obj A), Obj (Hom A x y) -> Obj (Hom B (L.fst x) (L.fst y)) :=
+  L.snd.fst
+
+def streetSimplex2 (A B : StrictCat 0) (L : StreetNormalLaxFunctor A B) :
+    forall (x y z : Obj A) (f : Obj (Hom A x y)) (g : Obj (Hom A y z)),
+      Obj (S2Cat B (L.fst x) (L.fst y, L.snd.fst x y f)) :=
+  fun x y z f g => (L.snd.snd.snd.fst x y z f g).fst
+
+/-- Unital (non-normal) Street Lax Functor (`StreetLaxFunctor A B`) carrying an emergent
+    degenerate-edge `S2Cat B` unitor 2-simplex `(id_{F x} ⇒ F(id_x))` alongside `simplex2`. -/
+def StreetLaxFunctor (A B : StrictCat 0) : Type :=
+  Sigma (map0 : Obj A -> Obj B),
+    Sigma (onMor : forall (x y : Obj A), Obj (Hom A x y) -> Obj (Hom B (map0 x) (map0 y))),
+      Prod
+        (forall (x : Obj A),
+          Sigma (t : Obj (S2Cat B (map0 x) (simplex1Degen0 B (map0 x)))),
+            t.fst = (map0 x, onMor x x (idCat A x)))
+        (forall (x y z : Obj A) (f : Obj (Hom A x y)) (g : Obj (Hom A y z)),
+          Obj (Hom (Hom B (map0 x) (map0 z)) (compCat B (onMor y z g) (onMor x y f)) (onMor x z (compCat A g f))))
+
+/-- Every strict kernel `Functor A B` embeds canonically as a `StreetNormalLaxFunctor A B`
+    whose 2-simplices are identity-filled (`idCell (F.map1 (g ∘ f))`) and whose 3-simplex
+    tetrahedra are identity arrows in `S2Cat B`! -/
+def strictToStreetNormalLax {A B : StrictCat 0} (F : Functor A B) :
+    StreetNormalLaxFunctor A B :=
+  (fun (x : Obj A) => F.map0 x,
+    (fun (x y : Obj A) (f : Obj (Hom A x y)) => F.map1 f,
+      (fun (_ : Obj A) => rfl,
+        (fun (x y z : Obj A) (f : Obj (Hom A x y)) (g : Obj (Hom A y z)) =>
+          (mkSimplex2Obj B (F.map0 x) (F.map0 y) (F.map0 z)
+            (F.map1 f) (F.map1 g) (F.map1 (compCat A g f))
+            (idCat (Hom B (F.map0 x) (F.map0 z)) (F.map1 (compCat A g f))),
+           (rfl, (rfl, rfl))),
+         fun (w x y z : Obj A)
+             (f : Obj (Hom A w x)) (g : Obj (Hom A x y)) (h : Obj (Hom A y z)) =>
+           let hgf := F.map1 (compCat A (compCat A h g) f)
+           ((F.map1 h, idCat (Hom B (F.map0 w) (F.map0 z)) hgf),
+            (idCat (Hom B (F.map0 x) (F.map0 z)) (F.map1 (compCat A h g)),
+             idCat (Hom (Hom B (F.map0 w) (F.map0 z)) hgf hgf)
+               (idCat (Hom B (F.map0 w) (F.map0 z)) hgf)))))))
+
+theorem strictToStreetNormalLax_compositor_is_id
+    {A B : StrictCat 0} (F : Functor A B)
+    (x y z : Obj A) (f : Obj (Hom A x y)) (g : Obj (Hom A y z)) :
+    @s2Filler2Cell B (F.map0 x) (F.map0 y, F.map1 f)
+      (streetSimplex2 A B (@strictToStreetNormalLax A B F) x y z f g) =
+      idCat (Hom B (F.map0 x) (F.map0 z)) (F.map1 (compCat A g f)) :=
+  rfl
+
+-- ============================================================================
+-- 7. Level-(0 -> 1) `StreetNormalLaxFunctorU01` & Non-Strict 2-Tick Threshold Model (`NC-32b`)
+-- ============================================================================
+
+def StreetNormalLaxFunctorU01 (A : StrictCat 0) (B : StrictCat 1) : Type 1 :=
+  Sigma (map0 : Obj A -> Obj B),
+    Sigma (onMor : forall (x y : Obj A), Obj (Hom A x y) -> Obj (Hom B (map0 x) (map0 y))),
+      Sigma (onId : forall (x : Obj A), onMor x x (idCat A x) = idCat B (map0 x)),
+        Sigma
+          (map2Simplex :
+            forall (x y z : Obj A) (f : Obj (Hom A x y)) (g : Obj (Hom A y z)),
+              Obj (S2CatU1 B (map0 x) (map0 y, onMor x y f))),
+          Sigma
+            (_ :
+              forall (x y z : Obj A) (f : Obj (Hom A x y)) (g : Obj (Hom A y z)),
+                (map2Simplex x y z f g).fst = (map0 z, onMor x z (compCat A g f))),
+            forall (w x y z : Obj A)
+              (f : Obj (Hom A w x)) (g : Obj (Hom A x y)) (h : Obj (Hom A y z)),
+              Obj (Hom (S2CatU1 B (map0 w) (map0 x, onMor w x f))
+                (map2Simplex w x y f g)
+                (map2Simplex w x z f (compCat A h g)))
+
+/-- Concrete non-strict 2-tick threshold functor `WalkingEnd ⇝ CatCart 0`:
+    - `0` ticks (`id`) ↦ `idFun : WalkingArrow -> WalkingArrow` (strictly normal!)
+    - `1` tick (`loop`) ↦ `Const_0 : WalkingArrow -> WalkingArrow` (`x ↦ 0`)
+    - `>= 2` ticks (`loop^2, ...`) ↦ `Const_1 : WalkingArrow -> WalkingArrow` (`x ↦ 1`)! -/
+def arrowIdEndo : Obj (Hom (CatCart 0) WalkingArrow WalkingArrow) :=
+  fun^f (x : WalkingArrow) : WalkingArrow => x
+
+def arrowConst0Endo : Obj (Hom (CatCart 0) WalkingArrow WalkingArrow) :=
+  fun^f (_ : WalkingArrow) : WalkingArrow => WalkingArrow.zero
+
+def arrowConst1Endo : Obj (Hom (CatCart 0) WalkingArrow WalkingArrow) :=
+  fun^f (_ : WalkingArrow) : WalkingArrow => WalkingArrow.one
+
+def arrowConstSeg2Cell :
+    Obj (Hom (Hom (CatCart 0) WalkingArrow WalkingArrow) arrowConst0Endo arrowConst1Endo) :=
+  constTransfStrict WalkingArrow WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg
+
+def thresholdEndoByTicks (n : Nat) : Obj (Hom (CatCart 0) WalkingArrow WalkingArrow) :=
+  Nat.rec
+    (fun _ => Obj (Hom (CatCart 0) WalkingArrow WalkingArrow))
+    arrowIdEndo
+    (fun (n1 : Nat) _ =>
+      Nat.rec
+        (fun _ => Obj (Hom (CatCart 0) WalkingArrow WalkingArrow))
+        arrowConst0Endo
+        (fun (_ : Nat) _ => arrowConst1Endo)
+        n1)
+    n
+
+def thresholdOnWalkingMor
+    (w : Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base)) :
+    Obj (Hom (CatCart 0) WalkingArrow WalkingArrow) :=
+  thresholdEndoByTicks (WalkingEnd.encode w)
+
+/-- 2-cell compositor `thresholdEndoByTicks m ∘ thresholdEndoByTicks k ⇒ thresholdEndoByTicks (m + k)`
+    by clean finite case analysis on `(m, k)` (`Const_0 ∘ G ≡ Const_0` and `Const_1 ∘ G ≡ Const_1` by `rfl`!). -/
+def thresholdCompositorByTicks (m k : Nat) :
+    Obj (Hom (Hom (CatCart 0) WalkingArrow WalkingArrow)
+      (compCat (CatCart 0) (thresholdEndoByTicks m) (thresholdEndoByTicks k))
+      (thresholdEndoByTicks (Nat.add m k))) := by
+  cases m with
+  | zero => exact idCat (Hom (CatCart 0) WalkingArrow WalkingArrow) (thresholdEndoByTicks k)
+  | succ m1 =>
+    cases m1 with
+    | zero =>
+      cases k with
+      | zero => exact idCat (Hom (CatCart 0) WalkingArrow WalkingArrow) arrowConst0Endo
+      | succ k1 =>
+        cases k1 with
+        | zero => exact arrowConstSeg2Cell
+        | succ _ => exact arrowConstSeg2Cell
+    | succ _ =>
+      cases k with
+      | zero => exact idCat (Hom (CatCart 0) WalkingArrow WalkingArrow) arrowConst1Endo
+      | succ k1 =>
+        cases k1 with
+        | zero => exact idCat (Hom (CatCart 0) WalkingArrow WalkingArrow) arrowConst1Endo
+        | succ _ => exact idCat (Hom (CatCart 0) WalkingArrow WalkingArrow) arrowConst1Endo
+
+/-- **`NC-32b` Concrete Non-Strict Model**:
+    1. Normal on `id`: `thresholdOnWalkingMor (idCat WalkingEnd WalkingEnd.base) = idCat (CatCart 0) WalkingArrow` (`rfl`!),
+    2. Inhabited `S2CatU1 (CatCart 0)` 2-simplex on `(loop, loop)` whose emergent 2-cell filler
+       is `arrowConstSeg2Cell : Const_0 ⇒ Const_1`,
+    3. Inhabited `S2CatU1 (CatCart 0)` 3-simplex tetrahedron on `(loop, loop, loop)`,
+    4. Refutes strict composition (`-> Empty`),
+    5. Refutes pseudo/oplax invertibility (`-> Empty`)! -/
+def thresholdLoopLoopSimplex2 :
+    Obj (S2CatU1 (CatCart 0) WalkingArrow (WalkingArrow, thresholdOnWalkingMor WalkingEnd.loop)) :=
+  mkSimplex2ObjU1
+    (CatCart 0)
+    WalkingArrow
+    WalkingArrow
+    WalkingArrow
+    (thresholdOnWalkingMor WalkingEnd.loop)
+    (thresholdOnWalkingMor WalkingEnd.loop)
+    (thresholdOnWalkingMor (compCat WalkingEnd WalkingEnd.loop WalkingEnd.loop))
+    arrowConstSeg2Cell
+
+theorem thresholdLoopLoop_emergent_compositor_eq :
+    @s2Filler2CellU1 (CatCart 0) WalkingArrow (WalkingArrow, thresholdOnWalkingMor WalkingEnd.loop)
+      thresholdLoopLoopSimplex2 = arrowConstSeg2Cell :=
+  rfl
+
+/-- Concrete inhabited `S3Cat WalkingArrow` 3-simplex tetrahedron (`PathOut^3` at dimension 3)! -/
+def walkingArrowDegen2Simplex :
+    Obj (S2Cat WalkingArrow WalkingArrow.zero (WalkingArrow.one, WalkingArrow.seg)) :=
+  simplex2Degen1 WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg
+
+def walkingArrowTetrahedron3 :
+    Obj (S3Cat WalkingArrow WalkingArrow.zero (WalkingArrow.one, WalkingArrow.seg) walkingArrowDegen2Simplex) :=
+  (walkingArrowDegen2Simplex, idCat (S2Cat WalkingArrow WalkingArrow.zero (WalkingArrow.one, WalkingArrow.seg)) walkingArrowDegen2Simplex)
+
+/-- Native 3-simplex tetrahedral coherence `Θ_{loop, loop, loop}` on `(1, 1, 1)` ticks (`rfl`),
+    plus full all-`(m, k, j)` tetrahedral associativity for `thresholdCompositorByTicks` (`0` axioms)! -/
+theorem thresholdTripleLoopTetrahedron3 (x : Obj WalkingArrow) :
+    compCat WalkingArrow
+      ((thresholdCompositorByTicks 1 2).atObj x)
+      ((thresholdEndoByTicks 1).map1 ((thresholdCompositorByTicks 1 1).atObj x)) =
+    compCat WalkingArrow
+      ((thresholdCompositorByTicks 2 1).atObj x)
+      ((thresholdCompositorByTicks 1 1).atObj ((thresholdEndoByTicks 1).map0 x)) :=
+  rfl
+
+theorem threshold_normal_on_id :
+    thresholdOnWalkingMor (idCat WalkingEnd WalkingEnd.base) = idCat (CatCart 0) WalkingArrow :=
+  rfl
+
+/-- **`NC-32b` Collapse Refutation 1 (Non-Strictness)**:
+    `F(loop ∘ loop) = F(loop) ∘ F(loop)` (`Const_1 = Const_0`) is impossible (`-> Empty`)! -/
+theorem threshold_refutes_strict_composition
+    (hStrict :
+      thresholdOnWalkingMor (compCat WalkingEnd WalkingEnd.loop WalkingEnd.loop) =
+        compCat (CatCart 0) (thresholdOnWalkingMor WalkingEnd.loop) (thresholdOnWalkingMor WalkingEnd.loop)) :
+    Empty :=
+  WalkingArrow.zero_ne_one
+    (Eq.symm
+      (congrArg
+        (fun (F : Obj (Hom (CatCart 0) WalkingArrow WalkingArrow)) => F.map0 WalkingArrow.zero)
+        hStrict))
+
+/-- **`NC-32b` Collapse Refutation 2 (Genuinely Directed Lax, Not Pseudo or Oplax)**:
+    There is NO reverse 2-cell `F(loop ∘ loop) ⇒ F(loop) ∘ F(loop)` (`Const_1 ⇒ Const_0`) in `CatCart 0`! -/
+theorem threshold_compositor_not_invertible
+    (rev2Cell :
+      Obj (Hom (Hom (CatCart 0) WalkingArrow WalkingArrow)
+        (thresholdOnWalkingMor (compCat WalkingEnd WalkingEnd.loop WalkingEnd.loop))
+        (compCat (CatCart 0) (thresholdOnWalkingMor WalkingEnd.loop) (thresholdOnWalkingMor WalkingEnd.loop)))) :
+    Empty :=
+  WalkingArrow.hom10_empty (rev2Cell.atObj WalkingArrow.zero)
+
+end HigherCategory

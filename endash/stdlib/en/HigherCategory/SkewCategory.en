@@ -1,0 +1,1253 @@
+/-
+  Phase NS-4 (`ENDASH-NONSTRICT-HIGHER-CATEGORIES-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.2.0`):
+  Module: `HigherCategory.SkewCategory`
+
+  Formalizes:
+    1. Directed `SkewCat` (Szlachányi skew-bicategories / lax categories, including
+       skew-monoidal categories as 1-object `SkewCat`s) with locally-`hSet` hom 1-categories
+       `skHomCat : skObj -> skObj -> Cat1`, directed associator
+       `α_{a, b, c} : a ∘ (b ∘ c) ⇒ (a ∘ b) ∘ c`, left unitor `λ_c : c ⇒ id_y ∘ c`,
+       and right unitor `ρ_a : a ∘ id_x ⇒ a` satisfying 3-variable naturality, Mac Lane's
+       pentagon, Mac Lane's triangle, and Szlachányi's left/right unit coherence laws;
+    2. **The Unified `(a ∘ -)` Cayley–Yoneda Self-Representation Theorem (`0` Axioms)**:
+       For every `B : SkewCat` and every basepoint `w : skObj B`:
+         - Postcomposition `a ↦ (a ∘ -)` defines a lax functor
+           `cayleyYonedaSelfRep B w : LaxFunctorSkewToCat1 B` into the **strict** 2-category
+           of locally-`hSet` 1-categories whose compositor at `c` **is definitionally `α_{a, b, c}`**
+           (`rfl`) and whose unitor at `c` **is definitionally `λ_c`** (`rfl`);
+         - Precomposition `(- ∘ c) : Hom_B(x, -) -> Hom_B(w, -)` forms a lax natural
+           transformation `cayleyYonedaPrecompLaxNat B w x c` whose lax naturality 2-cell
+           at `(a, b)` **is definitionally `α_{a, b, c}`** (`rfl`);
+         - Strict associativity of `B` (`a ∘ (b ∘ c) = (a ∘ b) ∘ c` with `eqToHom1` associator)
+           is logically & constructively equivalent (`TypeEquiv`) to strict functorial composition
+           of `(a ∘ -)` across all basepoints `w` (`skewCat_strictAssoc_equiv_selfRep_strictComp`);
+    3. **Concrete Non-Invertible `SkewCat` Separations (`NC-33b`, `0` Axioms)**:
+       - `NatDoublingSkewCat : SkewCat`: 1-object skew-monoidal category on `(Nat, ≤)` with
+         strictly normal unit `0` (`0 ∘ c = c` and `a ∘ 0 = a` by `rfl`!) and
+         `(a + 1) ∘ (b + 1) = 2(a + 1) + (b + 1)`, whose directed associator
+         `α_{1, 1, 1} : 1 ∘ (1 ∘ 1) ⇒ (1 ∘ 1) ∘ 1` (`5 ≤ 7`) has **NO inverse**
+         (`natDoublingSkew_assoc_non_iso : IsIso1 ... (skAssoc ... 1 1 1) -> Empty`);
+       - `BoolRightProjSkewCat : SkewCat`: 1-object skew-monoidal category on `(Bool, ≤)`
+         with `a ∘ b = b` and `id = false`, whose right unitor `ρ_{true} : false ≤ true`
+         has **NO inverse** (`boolRightProjSkew_rightUnitor_non_iso`).
+-/
+
+import Init.Prelude
+import Init.Nat
+import HigherCategory.LaxFunctor
+import HigherCategory.MonadLaxBridge
+import Computability.LaxClockTransducers
+
+namespace HigherCategory
+
+open Computability
+
+-- ============================================================================
+-- 1. `SkewCatData` & Modular `IsProp` Coherence Laws (`0` Axioms)
+-- ============================================================================
+
+def SkewCatData : Type 1 :=
+  Sigma (obj : Type),
+    Sigma (homCat : obj -> obj -> Cat1),
+      Sigma (hSet2 :
+              forall (x y : obj) (f g : cObj (homCat x y)),
+                IsSetGrpd (cHom (homCat x y) f g)),
+        Sigma (id1 : forall (x : obj), cObj (homCat x x)),
+          Sigma (comp1 :
+                  forall (x y z : obj),
+                    cObj (homCat y z) -> cObj (homCat x y) -> cObj (homCat x z)),
+            Sigma (hcomp2 :
+                    forall (x y z : obj)
+                      (a1 a2 : cObj (homCat y z))
+                      (b1 b2 : cObj (homCat x y)),
+                      cHom (homCat y z) a1 a2 ->
+                      cHom (homCat x y) b1 b2 ->
+                      cHom (homCat x z) (comp1 x y z a1 b1) (comp1 x y z a2 b2)),
+              Sigma (assoc2 :
+                      forall (w x y z : obj)
+                        (a : cObj (homCat y z))
+                        (b : cObj (homCat x y))
+                        (c : cObj (homCat w x)),
+                        cHom (homCat w z)
+                          (comp1 w y z a (comp1 w x y b c))
+                          (comp1 w x z (comp1 x y z a b) c)),
+                Sigma (leftUnitor2 :
+                        forall (x y : obj) (c : cObj (homCat x y)),
+                          cHom (homCat x y) c (comp1 x y y (id1 y) c)),
+                  forall (x y : obj) (a : cObj (homCat x y)),
+                    cHom (homCat x y) (comp1 x x y a (id1 x)) a
+
+def skdObj (D : SkewCatData) : Type := D.fst
+def skdHomCat (D : SkewCatData) : skdObj D -> skdObj D -> Cat1 := D.snd.fst
+def skdHom1 (D : SkewCatData) (x y : skdObj D) : Type := cObj (skdHomCat D x y)
+def skdHom2 (D : SkewCatData) (x y : skdObj D) (f g : skdHom1 D x y) : Type :=
+  cHom (skdHomCat D x y) f g
+def skdHSet2 (D : SkewCatData) :
+    forall (x y : skdObj D) (f g : skdHom1 D x y), IsSetGrpd (skdHom2 D x y f g) :=
+  D.snd.snd.fst
+def skdId1 (D : SkewCatData) : forall (x : skdObj D), skdHom1 D x x :=
+  D.snd.snd.snd.fst
+def skdComp1 (D : SkewCatData) :
+    forall (x y z : skdObj D), skdHom1 D y z -> skdHom1 D x y -> skdHom1 D x z :=
+  D.snd.snd.snd.snd.fst
+def skdHComp2 (D : SkewCatData) :
+    forall (x y z : skdObj D)
+      (a1 a2 : skdHom1 D y z)
+      (b1 b2 : skdHom1 D x y),
+      skdHom2 D y z a1 a2 ->
+      skdHom2 D x y b1 b2 ->
+      skdHom2 D x z (skdComp1 D x y z a1 b1) (skdComp1 D x y z a2 b2) :=
+  D.snd.snd.snd.snd.snd.fst
+def skdAssoc (D : SkewCatData) :
+    forall (w x y z : skdObj D)
+      (a : skdHom1 D y z) (b : skdHom1 D x y) (c : skdHom1 D w x),
+      skdHom2 D w z
+        (skdComp1 D w y z a (skdComp1 D w x y b c))
+        (skdComp1 D w x z (skdComp1 D x y z a b) c) :=
+  D.snd.snd.snd.snd.snd.snd.fst
+def skdLeftUnitor (D : SkewCatData) :
+    forall (x y : skdObj D) (c : skdHom1 D x y),
+      skdHom2 D x y c (skdComp1 D x y y (skdId1 D y) c) :=
+  D.snd.snd.snd.snd.snd.snd.snd.fst
+def skdRightUnitor (D : SkewCatData) :
+    forall (x y : skdObj D) (a : skdHom1 D x y),
+      skdHom2 D x y (skdComp1 D x x y a (skdId1 D x)) a :=
+  D.snd.snd.snd.snd.snd.snd.snd.snd
+def skdId2 (D : SkewCatData) (x y : skdObj D) (f : skdHom1 D x y) : skdHom2 D x y f f :=
+  cId (skdHomCat D x y) f
+def skdVComp2 (D : SkewCatData) (x y : skdObj D) (f g h : skdHom1 D x y)
+    (beta : skdHom2 D x y g h) (alpha : skdHom2 D x y f g) : skdHom2 D x y f h :=
+  cComp (skdHomCat D x y) f g h beta alpha
+
+def SkewHComp2IdLaw (D : SkewCatData) : Type :=
+  forall (x y z : skdObj D) (a : skdHom1 D y z) (b : skdHom1 D x y),
+    skdHComp2 D x y z a a b b (skdId2 D y z a) (skdId2 D x y b) =
+      skdId2 D x z (skdComp1 D x y z a b)
+
+def SkewInterchangeLaw (D : SkewCatData) : Type :=
+  forall (x y z : skdObj D)
+    (a1 a2 a3 : skdHom1 D y z)
+    (b1 b2 b3 : skdHom1 D x y)
+    (ta2 : skdHom2 D y z a2 a3) (ta1 : skdHom2 D y z a1 a2)
+    (tb2 : skdHom2 D x y b2 b3) (tb1 : skdHom2 D x y b1 b2),
+    skdHComp2 D x y z a1 a3 b1 b3
+      (skdVComp2 D y z a1 a2 a3 ta2 ta1)
+      (skdVComp2 D x y b1 b2 b3 tb2 tb1) =
+    skdVComp2 D x z
+      (skdComp1 D x y z a1 b1)
+      (skdComp1 D x y z a2 b2)
+      (skdComp1 D x y z a3 b3)
+      (skdHComp2 D x y z a2 a3 b2 b3 ta2 tb2)
+      (skdHComp2 D x y z a1 a2 b1 b2 ta1 tb1)
+
+def SkewAssocNatLaw (D : SkewCatData) : Type :=
+  forall (w x y z : skdObj D)
+    (a1 a2 : skdHom1 D y z)
+    (b1 b2 : skdHom1 D x y)
+    (c1 c2 : skdHom1 D w x)
+    (ta : skdHom2 D y z a1 a2)
+    (tb : skdHom2 D x y b1 b2)
+    (tc : skdHom2 D w x c1 c2),
+    skdVComp2 D w z
+      (skdComp1 D w y z a1 (skdComp1 D w x y b1 c1))
+      (skdComp1 D w x z (skdComp1 D x y z a1 b1) c1)
+      (skdComp1 D w x z (skdComp1 D x y z a2 b2) c2)
+      (skdHComp2 D w x z (skdComp1 D x y z a1 b1) (skdComp1 D x y z a2 b2) c1 c2
+        (skdHComp2 D x y z a1 a2 b1 b2 ta tb)
+        tc)
+      (skdAssoc D w x y z a1 b1 c1) =
+    skdVComp2 D w z
+      (skdComp1 D w y z a1 (skdComp1 D w x y b1 c1))
+      (skdComp1 D w y z a2 (skdComp1 D w x y b2 c2))
+      (skdComp1 D w x z (skdComp1 D x y z a2 b2) c2)
+      (skdAssoc D w x y z a2 b2 c2)
+      (skdHComp2 D w y z a1 a2 (skdComp1 D w x y b1 c1) (skdComp1 D w x y b2 c2)
+        ta
+        (skdHComp2 D w x y b1 b2 c1 c2 tb tc))
+
+def SkewLeftUnitorNatLaw (D : SkewCatData) : Type :=
+  forall (x y : skdObj D) (c1 c2 : skdHom1 D x y) (tc : skdHom2 D x y c1 c2),
+    skdVComp2 D x y
+      c1
+      (skdComp1 D x y y (skdId1 D y) c1)
+      (skdComp1 D x y y (skdId1 D y) c2)
+      (skdHComp2 D x y y (skdId1 D y) (skdId1 D y) c1 c2 (skdId2 D y y (skdId1 D y)) tc)
+      (skdLeftUnitor D x y c1) =
+    skdVComp2 D x y
+      c1
+      c2
+      (skdComp1 D x y y (skdId1 D y) c2)
+      (skdLeftUnitor D x y c2)
+      tc
+
+def SkewRightUnitorNatLaw (D : SkewCatData) : Type :=
+  forall (x y : skdObj D) (a1 a2 : skdHom1 D x y) (ta : skdHom2 D x y a1 a2),
+    skdVComp2 D x y
+      (skdComp1 D x x y a1 (skdId1 D x))
+      a1
+      a2
+      ta
+      (skdRightUnitor D x y a1) =
+    skdVComp2 D x y
+      (skdComp1 D x x y a1 (skdId1 D x))
+      (skdComp1 D x x y a2 (skdId1 D x))
+      a2
+      (skdRightUnitor D x y a2)
+      (skdHComp2 D x x y a1 a2 (skdId1 D x) (skdId1 D x) ta (skdId2 D x x (skdId1 D x)))
+
+def SkewPentagonLaw (D : SkewCatData) : Type :=
+  forall (u w x y z : skdObj D)
+    (a : skdHom1 D y z) (b : skdHom1 D x y) (d : skdHom1 D w x) (c : skdHom1 D u w),
+    skdVComp2 D u z
+      (skdComp1 D u y z a (skdComp1 D u x y b (skdComp1 D u w x d c)))
+      (skdComp1 D u w z (skdComp1 D w y z a (skdComp1 D w x y b d)) c)
+      (skdComp1 D u w z (skdComp1 D w x z (skdComp1 D x y z a b) d) c)
+      (skdHComp2 D u w z
+        (skdComp1 D w y z a (skdComp1 D w x y b d))
+        (skdComp1 D w x z (skdComp1 D x y z a b) d)
+        c c
+        (skdAssoc D w x y z a b d)
+        (skdId2 D u w c))
+      (skdVComp2 D u z
+        (skdComp1 D u y z a (skdComp1 D u x y b (skdComp1 D u w x d c)))
+        (skdComp1 D u y z a (skdComp1 D u w y (skdComp1 D w x y b d) c))
+        (skdComp1 D u w z (skdComp1 D w y z a (skdComp1 D w x y b d)) c)
+        (skdAssoc D u w y z a (skdComp1 D w x y b d) c)
+        (skdHComp2 D u y z
+          a a
+          (skdComp1 D u x y b (skdComp1 D u w x d c))
+          (skdComp1 D u w y (skdComp1 D w x y b d) c)
+          (skdId2 D y z a)
+          (skdAssoc D u w x y b d c))) =
+    skdVComp2 D u z
+      (skdComp1 D u y z a (skdComp1 D u x y b (skdComp1 D u w x d c)))
+      (skdComp1 D u x z (skdComp1 D x y z a b) (skdComp1 D u w x d c))
+      (skdComp1 D u w z (skdComp1 D w x z (skdComp1 D x y z a b) d) c)
+      (skdAssoc D u w x z (skdComp1 D x y z a b) d c)
+      (skdAssoc D u x y z a b (skdComp1 D u w x d c))
+
+def SkewTriangleLaw (D : SkewCatData) : Type :=
+  forall (w x y : skdObj D) (a : skdHom1 D x y) (c : skdHom1 D w x),
+    skdVComp2 D w y
+      (skdComp1 D w x y a c)
+      (skdComp1 D w x y (skdComp1 D x x y a (skdId1 D x)) c)
+      (skdComp1 D w x y a c)
+      (skdHComp2 D w x y (skdComp1 D x x y a (skdId1 D x)) a c c
+        (skdRightUnitor D x y a)
+        (skdId2 D w x c))
+      (skdVComp2 D w y
+        (skdComp1 D w x y a c)
+        (skdComp1 D w x y a (skdComp1 D w x x (skdId1 D x) c))
+        (skdComp1 D w x y (skdComp1 D x x y a (skdId1 D x)) c)
+        (skdAssoc D w x x y a (skdId1 D x) c)
+        (skdHComp2 D w x y a a c (skdComp1 D w x x (skdId1 D x) c)
+          (skdId2 D x y a)
+          (skdLeftUnitor D w x c))) =
+    skdId2 D w y (skdComp1 D w x y a c)
+
+def SkewLeftUnitCohLaw (D : SkewCatData) : Type :=
+  forall (w x y : skdObj D) (b : skdHom1 D x y) (c : skdHom1 D w x),
+    skdVComp2 D w y
+      (skdComp1 D w x y b c)
+      (skdComp1 D w y y (skdId1 D y) (skdComp1 D w x y b c))
+      (skdComp1 D w x y (skdComp1 D x y y (skdId1 D y) b) c)
+      (skdAssoc D w x y y (skdId1 D y) b c)
+      (skdLeftUnitor D w y (skdComp1 D w x y b c)) =
+    skdHComp2 D w x y b (skdComp1 D x y y (skdId1 D y) b) c c
+      (skdLeftUnitor D x y b)
+      (skdId2 D w x c)
+
+def SkewRightUnitCohLaw (D : SkewCatData) : Type :=
+  forall (x y z : skdObj D) (a : skdHom1 D y z) (b : skdHom1 D x y),
+    skdVComp2 D x z
+      (skdComp1 D x y z a (skdComp1 D x x y b (skdId1 D x)))
+      (skdComp1 D x x z (skdComp1 D x y z a b) (skdId1 D x))
+      (skdComp1 D x y z a b)
+      (skdRightUnitor D x z (skdComp1 D x y z a b))
+      (skdAssoc D x x y z a b (skdId1 D x)) =
+    skdHComp2 D x y z a a (skdComp1 D x x y b (skdId1 D x)) b
+      (skdId2 D y z a)
+      (skdRightUnitor D x y b)
+
+theorem skdEqHom2_isProp (D : SkewCatData) (x z : skdObj D)
+    {f g : skdHom1 D x z}
+    (u v : skdHom2 D x z f g) : IsProp (u = v) :=
+  skdHSet2 D x z f g u v
+
+theorem skewHComp2IdLaw_isProp (D : SkewCatData) : IsProp (SkewHComp2IdLaw D) := by
+  intro p q
+  ext x y z a b
+  exact skdEqHom2_isProp D x z _ _ (p x y z a b) (q x y z a b)
+
+theorem skewInterchangeLaw_isProp (D : SkewCatData) : IsProp (SkewInterchangeLaw D) := by
+  intro p q
+  ext x y z a1 a2 a3 b1 b2 b3 ta2 ta1 tb2 tb1
+  exact skdEqHom2_isProp D x z _ _
+    (p x y z a1 a2 a3 b1 b2 b3 ta2 ta1 tb2 tb1)
+    (q x y z a1 a2 a3 b1 b2 b3 ta2 ta1 tb2 tb1)
+
+theorem skewAssocNatLaw_isProp (D : SkewCatData) : IsProp (SkewAssocNatLaw D) := by
+  intro p q
+  ext w x y z a1 a2 b1 b2 c1 c2 ta tb tc
+  exact skdEqHom2_isProp D w z _ _
+    (p w x y z a1 a2 b1 b2 c1 c2 ta tb tc)
+    (q w x y z a1 a2 b1 b2 c1 c2 ta tb tc)
+
+theorem skewLeftUnitorNatLaw_isProp (D : SkewCatData) : IsProp (SkewLeftUnitorNatLaw D) := by
+  intro p q
+  ext x y c1 c2 tc
+  exact skdEqHom2_isProp D x y _ _ (p x y c1 c2 tc) (q x y c1 c2 tc)
+
+theorem skewRightUnitorNatLaw_isProp (D : SkewCatData) : IsProp (SkewRightUnitorNatLaw D) := by
+  intro p q
+  ext x y a1 a2 ta
+  exact skdEqHom2_isProp D x y _ _ (p x y a1 a2 ta) (q x y a1 a2 ta)
+
+theorem skewPentagonLaw_isProp (D : SkewCatData) : IsProp (SkewPentagonLaw D) := by
+  intro p q
+  ext u w x y z a b d c
+  exact skdEqHom2_isProp D u z _ _ (p u w x y z a b d c) (q u w x y z a b d c)
+
+theorem skewTriangleLaw_isProp (D : SkewCatData) : IsProp (SkewTriangleLaw D) := by
+  intro p q
+  ext w x y a c
+  exact skdEqHom2_isProp D w y _ _ (p w x y a c) (q w x y a c)
+
+theorem skewLeftUnitCohLaw_isProp (D : SkewCatData) : IsProp (SkewLeftUnitCohLaw D) := by
+  intro p q
+  ext w x y b c
+  exact skdEqHom2_isProp D w y _ _ (p w x y b c) (q w x y b c)
+
+theorem skewRightUnitCohLaw_isProp (D : SkewCatData) : IsProp (SkewRightUnitCohLaw D) := by
+  intro p q
+  ext x y z a b
+  exact skdEqHom2_isProp D x z _ _ (p x y z a b) (q x y z a b)
+
+def SkewCatLaws (D : SkewCatData) : Type :=
+  Prod (SkewHComp2IdLaw D)
+    (Prod (SkewInterchangeLaw D)
+      (Prod (SkewAssocNatLaw D)
+        (Prod (SkewLeftUnitorNatLaw D)
+          (Prod (SkewRightUnitorNatLaw D)
+            (Prod (SkewPentagonLaw D)
+              (Prod (SkewTriangleLaw D)
+                (Prod (SkewLeftUnitCohLaw D) (SkewRightUnitCohLaw D))))))))
+
+theorem skewCatLaws_isProp (D : SkewCatData) : IsProp (SkewCatLaws D) :=
+  prod_isProp _ _ (skewHComp2IdLaw_isProp D)
+    (prod_isProp _ _ (skewInterchangeLaw_isProp D)
+      (prod_isProp _ _ (skewAssocNatLaw_isProp D)
+        (prod_isProp _ _ (skewLeftUnitorNatLaw_isProp D)
+          (prod_isProp _ _ (skewRightUnitorNatLaw_isProp D)
+            (prod_isProp _ _ (skewPentagonLaw_isProp D)
+              (prod_isProp _ _ (skewTriangleLaw_isProp D)
+                (prod_isProp _ _ (skewLeftUnitCohLaw_isProp D)
+                  (skewRightUnitCohLaw_isProp D))))))))
+
+/-- **Directed Skew-Bicategory (`SkewCat : Type 1`)**:
+    unifies Szlachányi's skew-monoidal categories (1-object `SkewCat`s), lax categories,
+    and Bénabou's bicategories (`Bicat`, where `α, λ, ρ` are 2-isomorphisms). -/
+def SkewCat : Type 1 :=
+  Sigma (D : SkewCatData), SkewCatLaws D
+
+def skObj (B : SkewCat) : Type := skdObj B.fst
+def skHomCat (B : SkewCat) : skObj B -> skObj B -> Cat1 := skdHomCat B.fst
+def skHom1 (B : SkewCat) (x y : skObj B) : Type := skdHom1 B.fst x y
+def skHom2 (B : SkewCat) (x y : skObj B) (f g : skHom1 B x y) : Type := skdHom2 B.fst x y f g
+def skHSet2 (B : SkewCat) :
+    forall (x y : skObj B) (f g : skHom1 B x y), IsSetGrpd (skHom2 B x y f g) :=
+  skdHSet2 B.fst
+def skId1 (B : SkewCat) : forall (x : skObj B), skHom1 B x x := skdId1 B.fst
+def skComp1 (B : SkewCat) :
+    forall (x y z : skObj B), skHom1 B y z -> skHom1 B x y -> skHom1 B x z :=
+  skdComp1 B.fst
+def skHComp2 (B : SkewCat) :
+    forall (x y z : skObj B)
+      (a1 a2 : skHom1 B y z) (b1 b2 : skHom1 B x y),
+      skHom2 B y z a1 a2 -> skHom2 B x y b1 b2 ->
+      skHom2 B x z (skComp1 B x y z a1 b1) (skComp1 B x y z a2 b2) :=
+  skdHComp2 B.fst
+def skAssoc (B : SkewCat) :
+    forall (w x y z : skObj B) (a : skHom1 B y z) (b : skHom1 B x y) (c : skHom1 B w x),
+      skHom2 B w z
+        (skComp1 B w y z a (skComp1 B w x y b c))
+        (skComp1 B w x z (skComp1 B x y z a b) c) :=
+  skdAssoc B.fst
+def skLeftUnitor (B : SkewCat) :
+    forall (x y : skObj B) (c : skHom1 B x y),
+      skHom2 B x y c (skComp1 B x y y (skId1 B y) c) :=
+  skdLeftUnitor B.fst
+def skRightUnitor (B : SkewCat) :
+    forall (x y : skObj B) (a : skHom1 B x y),
+      skHom2 B x y (skComp1 B x x y a (skId1 B x)) a :=
+  skdRightUnitor B.fst
+def skId2 (B : SkewCat) (x y : skObj B) (f : skHom1 B x y) : skHom2 B x y f f :=
+  skdId2 B.fst x y f
+def skVComp2 (B : SkewCat) (x y : skObj B) (f g h : skHom1 B x y)
+    (beta : skHom2 B x y g h) (alpha : skHom2 B x y f g) : skHom2 B x y f h :=
+  skdVComp2 B.fst x y f g h beta alpha
+
+def skHComp2Id (B : SkewCat) : SkewHComp2IdLaw B.fst := B.snd.fst
+def skInterchange (B : SkewCat) : SkewInterchangeLaw B.fst := B.snd.snd.fst
+def skAssocNat (B : SkewCat) : SkewAssocNatLaw B.fst := B.snd.snd.snd.fst
+def skLeftUnitorNat (B : SkewCat) : SkewLeftUnitorNatLaw B.fst := B.snd.snd.snd.snd.fst
+def skRightUnitorNat (B : SkewCat) : SkewRightUnitorNatLaw B.fst := B.snd.snd.snd.snd.snd.fst
+def skPentagon (B : SkewCat) : SkewPentagonLaw B.fst := B.snd.snd.snd.snd.snd.snd.fst
+def skTriangle (B : SkewCat) : SkewTriangleLaw B.fst := B.snd.snd.snd.snd.snd.snd.snd.fst
+def skLeftUnitCoh (B : SkewCat) : SkewLeftUnitCohLaw B.fst := B.snd.snd.snd.snd.snd.snd.snd.snd.fst
+def skRightUnitCoh (B : SkewCat) : SkewRightUnitCohLaw B.fst := B.snd.snd.snd.snd.snd.snd.snd.snd.snd
+
+-- ============================================================================
+-- 2. Postcomposition `(a ∘ -)` & Precomposition `(- ∘ c)` 1-Functors (`0` Axioms)
+-- ============================================================================
+
+/-- Left-whiskering / postcomposition 1-functor `(a ∘ -) : Hom_B(w, y) -> Hom_B(w, z)`. -/
+def skPostcompFunctor1 (B : SkewCat) (w y z : skObj B) (a : skHom1 B y z) :
+    Functor1 (skHomCat B w y) (skHomCat B w z) :=
+  (fun (c : skHom1 B w y) => skComp1 B w y z a c,
+    (fun (c1 c2 : skHom1 B w y) (tc : skHom2 B w y c1 c2) =>
+      skHComp2 B w y z a a c1 c2 (skId2 B y z a) tc,
+      (fun (c : skHom1 B w y) => skHComp2Id B w y z a c,
+       fun (c1 c2 c3 : skHom1 B w y) (tc2 : skHom2 B w y c2 c3) (tc1 : skHom2 B w y c1 c2) =>
+        calc
+          skHComp2 B w y z a a c1 c3 (skId2 B y z a) (skVComp2 B w y c1 c2 c3 tc2 tc1)
+            = skHComp2 B w y z a a c1 c3
+                (skVComp2 B y z a a a (skId2 B y z a) (skId2 B y z a))
+                (skVComp2 B w y c1 c2 c3 tc2 tc1) :=
+              congrArg
+                (fun (u : skHom2 B y z a a) =>
+                  skHComp2 B w y z a a c1 c3 u (skVComp2 B w y c1 c2 c3 tc2 tc1))
+                (Eq.symm (cIdLeft (skHomCat B y z) a a (skId2 B y z a)))
+          _ = skVComp2 B w z
+                (skComp1 B w y z a c1)
+                (skComp1 B w y z a c2)
+                (skComp1 B w y z a c3)
+                (skHComp2 B w y z a a c2 c3 (skId2 B y z a) tc2)
+                (skHComp2 B w y z a a c1 c2 (skId2 B y z a) tc1) :=
+              skInterchange B w y z a a a c1 c2 c3 (skId2 B y z a) (skId2 B y z a) tc2 tc1)))
+
+/-- Right-whiskering / precomposition 1-functor `(- ∘ c) : Hom_B(x, z) -> Hom_B(w, z)`. -/
+def skPrecompFunctor1 (B : SkewCat) (w x z : skObj B) (c : skHom1 B w x) :
+    Functor1 (skHomCat B x z) (skHomCat B w z) :=
+  (fun (b : skHom1 B x z) => skComp1 B w x z b c,
+    (fun (b1 b2 : skHom1 B x z) (tb : skHom2 B x z b1 b2) =>
+      skHComp2 B w x z b1 b2 c c tb (skId2 B w x c),
+      (fun (b : skHom1 B x z) => skHComp2Id B w x z b c,
+       fun (b1 b2 b3 : skHom1 B x z) (tb2 : skHom2 B x z b2 b3) (tb1 : skHom2 B x z b1 b2) =>
+        calc
+          skHComp2 B w x z b1 b3 c c (skVComp2 B x z b1 b2 b3 tb2 tb1) (skId2 B w x c)
+            = skHComp2 B w x z b1 b3 c c
+                (skVComp2 B x z b1 b2 b3 tb2 tb1)
+                (skVComp2 B w x c c c (skId2 B w x c) (skId2 B w x c)) :=
+              congrArg
+                (fun (u : skHom2 B w x c c) =>
+                  skHComp2 B w x z b1 b3 c c (skVComp2 B x z b1 b2 b3 tb2 tb1) u)
+                (Eq.symm (cIdLeft (skHomCat B w x) c c (skId2 B w x c)))
+          _ = skVComp2 B w z
+                (skComp1 B w x z b1 c)
+                (skComp1 B w x z b2 c)
+                (skComp1 B w x z b3 c)
+                (skHComp2 B w x z b2 b3 c c tb2 (skId2 B w x c))
+                (skHComp2 B w x z b1 b2 c c tb1 (skId2 B w x c)) :=
+              skInterchange B w x z b1 b2 b3 c c c tb2 tb1 (skId2 B w x c) (skId2 B w x c))))
+
+/-- 2-cell action `(ta ↦ (ta *_h id2_-)) : (a1 ∘ -) ⇒ (a2 ∘ -)` as a `NatTrans1`. -/
+def skPostcompNatTrans1 (B : SkewCat) (w y z : skObj B)
+    (a1 a2 : skHom1 B y z) (ta : skHom2 B y z a1 a2) :
+    NatTrans1 (skHomCat B w y) (skHomCat B w z)
+      (skPostcompFunctor1 B w y z a1)
+      (skPostcompFunctor1 B w y z a2) :=
+  (fun (c : skHom1 B w y) => skHComp2 B w y z a1 a2 c c ta (skId2 B w y c),
+   fun (c1 c2 : skHom1 B w y) (tc : skHom2 B w y c1 c2) =>
+    let Hwz := skHomCat B w z
+    let Hwy := skHomCat B w y
+    let Hyz := skHomCat B y z
+    calc
+      skVComp2 B w z
+          (skComp1 B w y z a1 c1)
+          (skComp1 B w y z a1 c2)
+          (skComp1 B w y z a2 c2)
+          (skHComp2 B w y z a1 a2 c2 c2 ta (skId2 B w y c2))
+          (skHComp2 B w y z a1 a1 c1 c2 (skId2 B y z a1) tc)
+        = skHComp2 B w y z a1 a2 c1 c2
+            (skVComp2 B y z a1 a1 a2 ta (skId2 B y z a1))
+            (skVComp2 B w y c1 c2 c2 (skId2 B w y c2) tc) :=
+          Eq.symm (skInterchange B w y z a1 a1 a2 c1 c2 c2 ta (skId2 B y z a1) (skId2 B w y c2) tc)
+      _ = skHComp2 B w y z a1 a2 c1 c2 ta (skVComp2 B w y c1 c2 c2 (skId2 B w y c2) tc) :=
+          congrArg
+            (fun (u : skHom2 B y z a1 a2) =>
+              skHComp2 B w y z a1 a2 c1 c2 u (skVComp2 B w y c1 c2 c2 (skId2 B w y c2) tc))
+            (cIdRight Hyz a1 a2 ta)
+      _ = skHComp2 B w y z a1 a2 c1 c2 ta tc :=
+          congrArg (skHComp2 B w y z a1 a2 c1 c2 ta) (cIdLeft Hwy c1 c2 tc)
+      _ = skHComp2 B w y z a1 a2 c1 c2 ta (skVComp2 B w y c1 c1 c2 tc (skId2 B w y c1)) :=
+          congrArg (skHComp2 B w y z a1 a2 c1 c2 ta) (Eq.symm (cIdRight Hwy c1 c2 tc))
+      _ = skHComp2 B w y z a1 a2 c1 c2
+            (skVComp2 B y z a1 a2 a2 (skId2 B y z a2) ta)
+            (skVComp2 B w y c1 c1 c2 tc (skId2 B w y c1)) :=
+          congrArg
+            (fun (u : skHom2 B y z a1 a2) =>
+              skHComp2 B w y z a1 a2 c1 c2 u (skVComp2 B w y c1 c1 c2 tc (skId2 B w y c1)))
+            (Eq.symm (cIdLeft Hyz a1 a2 ta))
+      _ = skVComp2 B w z
+            (skComp1 B w y z a1 c1)
+            (skComp1 B w y z a2 c1)
+            (skComp1 B w y z a2 c2)
+            (skHComp2 B w y z a2 a2 c1 c2 (skId2 B y z a2) tc)
+            (skHComp2 B w y z a1 a2 c1 c1 ta (skId2 B w y c1)) :=
+          skInterchange B w y z a1 a2 a2 c1 c1 c2 (skId2 B y z a2) ta tc (skId2 B w y c1))
+
+/-- Associator `c ↦ α(a, b, c)` packaged as a `NatTrans1` `(a ∘ -) ∘ (b ∘ -) ⇒ ((a ∘ b) ∘ -)`! -/
+def skAssocNatTrans1 (B : SkewCat) (w x y z : skObj B)
+    (a : skHom1 B y z) (b : skHom1 B x y) :
+    NatTrans1 (skHomCat B w x) (skHomCat B w z)
+      (compFunctor1 (skHomCat B w x) (skHomCat B w y) (skHomCat B w z)
+        (skPostcompFunctor1 B w y z a)
+        (skPostcompFunctor1 B w x y b))
+      (skPostcompFunctor1 B w x z (skComp1 B x y z a b)) :=
+  (fun (c : skHom1 B w x) => skAssoc B w x y z a b c,
+   fun (c1 c2 : skHom1 B w x) (tc : skHom2 B w x c1 c2) =>
+    calc
+      skVComp2 B w z
+          (skComp1 B w y z a (skComp1 B w x y b c1))
+          (skComp1 B w y z a (skComp1 B w x y b c2))
+          (skComp1 B w x z (skComp1 B x y z a b) c2)
+          (skAssoc B w x y z a b c2)
+          (skHComp2 B w y z a a (skComp1 B w x y b c1) (skComp1 B w x y b c2)
+            (skId2 B y z a)
+            (skHComp2 B w x y b b c1 c2 (skId2 B x y b) tc))
+        = skVComp2 B w z
+            (skComp1 B w y z a (skComp1 B w x y b c1))
+            (skComp1 B w x z (skComp1 B x y z a b) c1)
+            (skComp1 B w x z (skComp1 B x y z a b) c2)
+            (skHComp2 B w x z (skComp1 B x y z a b) (skComp1 B x y z a b) c1 c2
+              (skHComp2 B x y z a a b b (skId2 B y z a) (skId2 B x y b))
+              tc)
+            (skAssoc B w x y z a b c1) :=
+          Eq.symm (skAssocNat B w x y z a a b b c1 c2 (skId2 B y z a) (skId2 B x y b) tc)
+      _ = skVComp2 B w z
+            (skComp1 B w y z a (skComp1 B w x y b c1))
+            (skComp1 B w x z (skComp1 B x y z a b) c1)
+            (skComp1 B w x z (skComp1 B x y z a b) c2)
+            (skHComp2 B w x z (skComp1 B x y z a b) (skComp1 B x y z a b) c1 c2
+              (skId2 B x z (skComp1 B x y z a b))
+              tc)
+            (skAssoc B w x y z a b c1) :=
+          congrArg
+            (fun (u : skHom2 B x z (skComp1 B x y z a b) (skComp1 B x y z a b)) =>
+              skVComp2 B w z
+                (skComp1 B w y z a (skComp1 B w x y b c1))
+                (skComp1 B w x z (skComp1 B x y z a b) c1)
+                (skComp1 B w x z (skComp1 B x y z a b) c2)
+                (skHComp2 B w x z (skComp1 B x y z a b) (skComp1 B x y z a b) c1 c2 u tc)
+                (skAssoc B w x y z a b c1))
+            (skHComp2Id B x y z a b))
+
+/-- Left unitor `c ↦ λ(c)` packaged as a `NatTrans1` `Id_{Hom(w, y)} ⇒ (id_y ∘ -)`! -/
+def skLeftUnitorNatTrans1 (B : SkewCat) (w y : skObj B) :
+    NatTrans1 (skHomCat B w y) (skHomCat B w y)
+      (idFunctor1 (skHomCat B w y))
+      (skPostcompFunctor1 B w y y (skId1 B y)) :=
+  (fun (c : skHom1 B w y) => skLeftUnitor B w y c,
+   fun (c1 c2 : skHom1 B w y) (tc : skHom2 B w y c1 c2) =>
+    Eq.symm (skLeftUnitorNat B w y c1 c2 tc))
+
+-- ============================================================================
+-- 3. `LaxFunctorSkewToCat1` & The Unified `(a ∘ -)` Cayley–Yoneda Theorem
+-- ============================================================================
+
+def HSetCat1 : Type 1 :=
+  Sigma (C : Cat1), forall (u v : cObj C), IsSetGrpd (cHom C u v)
+
+def LaxFunctorSkewToCat1Data (B : SkewCat) : Type 1 :=
+  Sigma (map0 : skObj B -> HSetCat1),
+    Sigma (map1 : forall (y z : skObj B), skHom1 B y z -> Functor1 (map0 y).fst (map0 z).fst),
+      Sigma (map2 :
+              forall (y z : skObj B) (a1 a2 : skHom1 B y z),
+                skHom2 B y z a1 a2 ->
+                NatTrans1 (map0 y).fst (map0 z).fst (map1 y z a1) (map1 y z a2)),
+        Sigma (unitor :
+                forall (y : skObj B),
+                  NatTrans1 (map0 y).fst (map0 y).fst
+                    (idFunctor1 (map0 y).fst)
+                    (map1 y y (skId1 B y))),
+          forall (x y z : skObj B) (a : skHom1 B y z) (b : skHom1 B x y),
+            NatTrans1 (map0 x).fst (map0 z).fst
+              (compFunctor1 (map0 x).fst (map0 y).fst (map0 z).fst (map1 y z a) (map1 x y b))
+              (map1 x z (skComp1 B x y z a b))
+
+def lskMap0 (B : SkewCat) (F : LaxFunctorSkewToCat1Data B) (x : skObj B) : Cat1 := (F.fst x).fst
+def lskHSet (B : SkewCat) (F : LaxFunctorSkewToCat1Data B) (x : skObj B) :
+    forall (u v : cObj (lskMap0 B F x)), IsSetGrpd (cHom (lskMap0 B F x) u v) :=
+  (F.fst x).snd
+def lskMap1 (B : SkewCat) (F : LaxFunctorSkewToCat1Data B) :
+    forall (y z : skObj B), skHom1 B y z -> Functor1 (lskMap0 B F y) (lskMap0 B F z) :=
+  F.snd.fst
+def lskMap2 (B : SkewCat) (F : LaxFunctorSkewToCat1Data B) :
+    forall (y z : skObj B) (a1 a2 : skHom1 B y z),
+      skHom2 B y z a1 a2 -> NatTrans1 (lskMap0 B F y) (lskMap0 B F z) (lskMap1 B F y z a1) (lskMap1 B F y z a2) :=
+  F.snd.snd.fst
+def lskUnitor (B : SkewCat) (F : LaxFunctorSkewToCat1Data B) :
+    forall (y : skObj B),
+      NatTrans1 (lskMap0 B F y) (lskMap0 B F y) (idFunctor1 (lskMap0 B F y)) (lskMap1 B F y y (skId1 B y)) :=
+  F.snd.snd.snd.fst
+def lskCompositor (B : SkewCat) (F : LaxFunctorSkewToCat1Data B) :
+    forall (x y z : skObj B) (a : skHom1 B y z) (b : skHom1 B x y),
+      NatTrans1 (lskMap0 B F x) (lskMap0 B F z)
+        (compFunctor1 (lskMap0 B F x) (lskMap0 B F y) (lskMap0 B F z) (lskMap1 B F y z a) (lskMap1 B F x y b))
+        (lskMap1 B F x z (skComp1 B x y z a b)) :=
+  F.snd.snd.snd.snd
+
+def LaxFunctorSkewToCat1Laws (B : SkewCat) (F : LaxFunctorSkewToCat1Data B) : Type :=
+  Prod
+    -- 1. `map2` preserves identity 2-cells
+    (forall (y z : skObj B) (a : skHom1 B y z),
+      lskMap2 B F y z a a (skId2 B y z a) = idNatTrans1 (lskMap0 B F y) (lskMap0 B F z) (lskMap1 B F y z a))
+    (Prod
+      -- 2. `map2` preserves vertical composition
+      (forall (y z : skObj B) (a1 a2 a3 : skHom1 B y z)
+          (ta2 : skHom2 B y z a2 a3) (ta1 : skHom2 B y z a1 a2),
+        lskMap2 B F y z a1 a3 (skVComp2 B y z a1 a2 a3 ta2 ta1) =
+          vcompNatTrans1 (lskMap0 B F y) (lskMap0 B F z)
+            (lskMap1 B F y z a1) (lskMap1 B F y z a2) (lskMap1 B F y z a3)
+            (lskMap2 B F y z a2 a3 ta2) (lskMap2 B F y z a1 a2 ta1))
+      (Prod
+        -- 3. 2-naturality of `compositor`
+        (forall (x y z : skObj B) (a1 a2 : skHom1 B y z) (b1 b2 : skHom1 B x y)
+            (ta : skHom2 B y z a1 a2) (tb : skHom2 B x y b1 b2),
+          vcompNatTrans1 (lskMap0 B F x) (lskMap0 B F z)
+            (compFunctor1 (lskMap0 B F x) (lskMap0 B F y) (lskMap0 B F z) (lskMap1 B F y z a1) (lskMap1 B F x y b1))
+            (lskMap1 B F x z (skComp1 B x y z a1 b1))
+            (lskMap1 B F x z (skComp1 B x y z a2 b2))
+            (lskMap2 B F x z (skComp1 B x y z a1 b1) (skComp1 B x y z a2 b2) (skHComp2 B x y z a1 a2 b1 b2 ta tb))
+            (lskCompositor B F x y z a1 b1) =
+          vcompNatTrans1 (lskMap0 B F x) (lskMap0 B F z)
+            (compFunctor1 (lskMap0 B F x) (lskMap0 B F y) (lskMap0 B F z) (lskMap1 B F y z a1) (lskMap1 B F x y b1))
+            (compFunctor1 (lskMap0 B F x) (lskMap0 B F y) (lskMap0 B F z) (lskMap1 B F y z a2) (lskMap1 B F x y b2))
+            (lskMap1 B F x z (skComp1 B x y z a2 b2))
+            (lskCompositor B F x y z a2 b2)
+            (@hcompNatTrans1 (lskMap0 B F x) (lskMap0 B F y) (lskMap0 B F z)
+              (lskMap1 B F y z a1) (lskMap1 B F y z a2)
+              (lskMap1 B F x y b1) (lskMap1 B F x y b2)
+              (lskMap2 B F y z a1 a2 ta) (lskMap2 B F x y b1 b2 tb)))
+        (Prod
+          -- 4. Left-unit coherence (`μ_{id_y, b} ∘ (η_y ◁ F(b)) = F(λ_b)`)
+          (forall (x y : skObj B) (b : skHom1 B x y) (c : cObj (lskMap0 B F x)),
+            cComp (lskMap0 B F y)
+              ((lskMap1 B F x y b).fst c)
+              ((lskMap1 B F y y (skId1 B y)).fst ((lskMap1 B F x y b).fst c))
+              ((lskMap1 B F x y (skComp1 B x y y (skId1 B y) b)).fst c)
+              ((lskCompositor B F x y y (skId1 B y) b).fst c)
+              ((lskUnitor B F y).fst ((lskMap1 B F x y b).fst c)) =
+            (lskMap2 B F x y b (skComp1 B x y y (skId1 B y) b) (skLeftUnitor B x y b)).fst c)
+          (Prod
+            -- 5. Right-unit / triangle coherence (`F(ρ_a) ∘ (μ_{a, id_x} ∘ (F(a) ▷ η_x)) = id_{F(a)}`)
+            (forall (x y : skObj B) (a : skHom1 B x y) (c : cObj (lskMap0 B F x)),
+              cComp (lskMap0 B F y)
+                ((lskMap1 B F x y a).fst c)
+                ((lskMap1 B F x y (skComp1 B x x y a (skId1 B x))).fst c)
+                ((lskMap1 B F x y a).fst c)
+                ((lskMap2 B F x y (skComp1 B x x y a (skId1 B x)) a (skRightUnitor B x y a)).fst c)
+                (cComp (lskMap0 B F y)
+                  ((lskMap1 B F x y a).fst c)
+                  ((lskMap1 B F x y a).fst ((lskMap1 B F x x (skId1 B x)).fst c))
+                  ((lskMap1 B F x y (skComp1 B x x y a (skId1 B x))).fst c)
+                  ((lskCompositor B F x x y a (skId1 B x)).fst c)
+                  ((lskMap1 B F x y a).snd.fst c ((lskMap1 B F x x (skId1 B x)).fst c)
+                    ((lskUnitor B F x).fst c))) =
+              cId (lskMap0 B F y) ((lskMap1 B F x y a).fst c))
+            -- 6. Associativity coherence (`F(α_{a,b,d}) ∘ (μ_{a, b ∘ d} ∘ (F(a) ▷ μ_{b, d})) = μ_{a ∘ b, d} ∘ (μ_{a, b} ◁ F(d))`)
+            (forall (w x y z : skObj B) (a : skHom1 B y z) (b : skHom1 B x y) (d : skHom1 B w x)
+                (c : cObj (lskMap0 B F w)),
+              cComp (lskMap0 B F z)
+                ((lskMap1 B F y z a).fst ((lskMap1 B F x y b).fst ((lskMap1 B F w x d).fst c)))
+                ((lskMap1 B F w z (skComp1 B w y z a (skComp1 B w x y b d))).fst c)
+                ((lskMap1 B F w z (skComp1 B w x z (skComp1 B x y z a b) d)).fst c)
+                ((lskMap2 B F w z
+                  (skComp1 B w y z a (skComp1 B w x y b d))
+                  (skComp1 B w x z (skComp1 B x y z a b) d)
+                  (skAssoc B w x y z a b d)).fst c)
+                (cComp (lskMap0 B F z)
+                  ((lskMap1 B F y z a).fst ((lskMap1 B F x y b).fst ((lskMap1 B F w x d).fst c)))
+                  ((lskMap1 B F y z a).fst ((lskMap1 B F w y (skComp1 B w x y b d)).fst c))
+                  ((lskMap1 B F w z (skComp1 B w y z a (skComp1 B w x y b d))).fst c)
+                  ((lskCompositor B F w y z a (skComp1 B w x y b d)).fst c)
+                  ((lskMap1 B F y z a).snd.fst
+                    ((lskMap1 B F x y b).fst ((lskMap1 B F w x d).fst c))
+                    ((lskMap1 B F w y (skComp1 B w x y b d)).fst c)
+                    ((lskCompositor B F w x y b d).fst c))) =
+              cComp (lskMap0 B F z)
+                ((lskMap1 B F y z a).fst ((lskMap1 B F x y b).fst ((lskMap1 B F w x d).fst c)))
+                ((lskMap1 B F x z (skComp1 B x y z a b)).fst ((lskMap1 B F w x d).fst c))
+                ((lskMap1 B F w z (skComp1 B w x z (skComp1 B x y z a b) d)).fst c)
+                ((lskCompositor B F w x z (skComp1 B x y z a b) d).fst c)
+                ((lskCompositor B F x y z a b).fst ((lskMap1 B F w x d).fst c)))))))
+
+def LaxFunctorSkewToCat1 (B : SkewCat) : Type 1 :=
+  Sigma (F : LaxFunctorSkewToCat1Data B), LaxFunctorSkewToCat1Laws B F
+
+def cayleyYonedaSelfRepData (B : SkewCat) (w : skObj B) : LaxFunctorSkewToCat1Data B :=
+  (fun (x : skObj B) => (skHomCat B w x, skHSet2 B w x),
+    (fun (y z : skObj B) (a : skHom1 B y z) => skPostcompFunctor1 B w y z a,
+      (fun (y z : skObj B) (a1 a2 : skHom1 B y z) (ta : skHom2 B y z a1 a2) =>
+        skPostcompNatTrans1 B w y z a1 a2 ta,
+        (fun (y : skObj B) => skLeftUnitorNatTrans1 B w y,
+         fun (x y z : skObj B) (a : skHom1 B y z) (b : skHom1 B x y) =>
+          skAssocNatTrans1 B w x y z a b))))
+
+/-- **The Unified `(a ∘ -)` Cayley–Yoneda Self-Representation Theorem (`0` Axioms)**:
+    For every `B : SkewCat` and basepoint `w : skObj B`, postcomposition `a ↦ (a ∘ -)`
+    forms a `LaxFunctorSkewToCat1 B` into the **strict** 2-category of locally-`hSet`
+    1-categories whose compositor at `c` **is definitionally `α_{a, b, c}`** (`rfl`)
+    and whose unitor at `c` **is definitionally `λ_c`** (`rfl`)! -/
+def cayleyYonedaSelfRep (B : SkewCat) (w : skObj B) : LaxFunctorSkewToCat1 B :=
+  (cayleyYonedaSelfRepData B w,
+    (fun (y z : skObj B) (a : skHom1 B y z) =>
+      natTrans1_ext (skHomCat B w y) (skHomCat B w z) (skHSet2 B w z)
+        (skPostcompFunctor1 B w y z a)
+        (skPostcompFunctor1 B w y z a)
+        (skPostcompNatTrans1 B w y z a a (skId2 B y z a))
+        (idNatTrans1 (skHomCat B w y) (skHomCat B w z) (skPostcompFunctor1 B w y z a))
+        (fun (c : skHom1 B w y) => skHComp2Id B w y z a c),
+     (fun (y z : skObj B) (a1 a2 a3 : skHom1 B y z)
+          (ta2 : skHom2 B y z a2 a3) (ta1 : skHom2 B y z a1 a2) =>
+        natTrans1_ext (skHomCat B w y) (skHomCat B w z) (skHSet2 B w z)
+          (skPostcompFunctor1 B w y z a1)
+          (skPostcompFunctor1 B w y z a3)
+          (skPostcompNatTrans1 B w y z a1 a3 (skVComp2 B y z a1 a2 a3 ta2 ta1))
+          (vcompNatTrans1 (skHomCat B w y) (skHomCat B w z)
+            (skPostcompFunctor1 B w y z a1)
+            (skPostcompFunctor1 B w y z a2)
+            (skPostcompFunctor1 B w y z a3)
+            (skPostcompNatTrans1 B w y z a2 a3 ta2)
+            (skPostcompNatTrans1 B w y z a1 a2 ta1))
+          (fun (c : skHom1 B w y) =>
+            calc
+              skHComp2 B w y z a1 a3 c c (skVComp2 B y z a1 a2 a3 ta2 ta1) (skId2 B w y c)
+                = skHComp2 B w y z a1 a3 c c
+                    (skVComp2 B y z a1 a2 a3 ta2 ta1)
+                    (skVComp2 B w y c c c (skId2 B w y c) (skId2 B w y c)) :=
+                  congrArg
+                    (fun (u : skHom2 B w y c c) =>
+                      skHComp2 B w y z a1 a3 c c (skVComp2 B y z a1 a2 a3 ta2 ta1) u)
+                    (Eq.symm (cIdLeft (skHomCat B w y) c c (skId2 B w y c)))
+              _ = skVComp2 B w z
+                    (skComp1 B w y z a1 c)
+                    (skComp1 B w y z a2 c)
+                    (skComp1 B w y z a3 c)
+                    (skHComp2 B w y z a2 a3 c c ta2 (skId2 B w y c))
+                    (skHComp2 B w y z a1 a2 c c ta1 (skId2 B w y c)) :=
+                  skInterchange B w y z a1 a2 a3 c c c ta2 ta1 (skId2 B w y c) (skId2 B w y c)),
+      (fun (x y z : skObj B) (a1 a2 : skHom1 B y z) (b1 b2 : skHom1 B x y)
+           (ta : skHom2 B y z a1 a2) (tb : skHom2 B x y b1 b2) =>
+        natTrans1_ext (skHomCat B w x) (skHomCat B w z) (skHSet2 B w z)
+          (compFunctor1 (skHomCat B w x) (skHomCat B w y) (skHomCat B w z)
+            (skPostcompFunctor1 B w y z a1) (skPostcompFunctor1 B w x y b1))
+          (skPostcompFunctor1 B w x z (skComp1 B x y z a2 b2))
+          (vcompNatTrans1 (skHomCat B w x) (skHomCat B w z)
+            (compFunctor1 (skHomCat B w x) (skHomCat B w y) (skHomCat B w z)
+              (skPostcompFunctor1 B w y z a1) (skPostcompFunctor1 B w x y b1))
+            (skPostcompFunctor1 B w x z (skComp1 B x y z a1 b1))
+            (skPostcompFunctor1 B w x z (skComp1 B x y z a2 b2))
+            (skPostcompNatTrans1 B w x z (skComp1 B x y z a1 b1) (skComp1 B x y z a2 b2)
+              (skHComp2 B x y z a1 a2 b1 b2 ta tb))
+            (skAssocNatTrans1 B w x y z a1 b1))
+          (vcompNatTrans1 (skHomCat B w x) (skHomCat B w z)
+            (compFunctor1 (skHomCat B w x) (skHomCat B w y) (skHomCat B w z)
+              (skPostcompFunctor1 B w y z a1) (skPostcompFunctor1 B w x y b1))
+            (compFunctor1 (skHomCat B w x) (skHomCat B w y) (skHomCat B w z)
+              (skPostcompFunctor1 B w y z a2) (skPostcompFunctor1 B w x y b2))
+            (skPostcompFunctor1 B w x z (skComp1 B x y z a2 b2))
+            (skAssocNatTrans1 B w x y z a2 b2)
+            (@hcompNatTrans1 (skHomCat B w x) (skHomCat B w y) (skHomCat B w z)
+              (skPostcompFunctor1 B w y z a1) (skPostcompFunctor1 B w y z a2)
+              (skPostcompFunctor1 B w x y b1) (skPostcompFunctor1 B w x y b2)
+              (skPostcompNatTrans1 B w y z a1 a2 ta)
+              (skPostcompNatTrans1 B w x y b1 b2 tb)))
+          (fun (c : skHom1 B w x) =>
+            let bc1 := skComp1 B w x y b1 c
+            let bc2 := skComp1 B w x y b2 c
+            let Hwz := skHomCat B w z
+            let Hyz := skHomCat B y z
+            let Hwy := skHomCat B w y
+            let stepHComp :
+                skVComp2 B w z
+                  (skComp1 B w y z a1 bc1)
+                  (skComp1 B w y z a1 bc2)
+                  (skComp1 B w y z a2 bc2)
+                  (skHComp2 B w y z a1 a2 bc2 bc2 ta (skId2 B w y bc2))
+                  (skHComp2 B w y z a1 a1 bc1 bc2 (skId2 B y z a1)
+                    (skHComp2 B w x y b1 b2 c c tb (skId2 B w x c))) =
+                skHComp2 B w y z a1 a2 bc1 bc2 ta
+                  (skHComp2 B w x y b1 b2 c c tb (skId2 B w x c)) :=
+              calc
+                skVComp2 B w z
+                    (skComp1 B w y z a1 bc1)
+                    (skComp1 B w y z a1 bc2)
+                    (skComp1 B w y z a2 bc2)
+                    (skHComp2 B w y z a1 a2 bc2 bc2 ta (skId2 B w y bc2))
+                    (skHComp2 B w y z a1 a1 bc1 bc2 (skId2 B y z a1)
+                      (skHComp2 B w x y b1 b2 c c tb (skId2 B w x c)))
+                  = skHComp2 B w y z a1 a2 bc1 bc2
+                      (skVComp2 B y z a1 a1 a2 ta (skId2 B y z a1))
+                      (skVComp2 B w y bc1 bc2 bc2 (skId2 B w y bc2)
+                        (skHComp2 B w x y b1 b2 c c tb (skId2 B w x c))) :=
+                    Eq.symm
+                      (skInterchange B w y z a1 a1 a2 bc1 bc2 bc2 ta (skId2 B y z a1)
+                        (skId2 B w y bc2) (skHComp2 B w x y b1 b2 c c tb (skId2 B w x c)))
+                _ = skHComp2 B w y z a1 a2 bc1 bc2
+                      ta
+                      (skVComp2 B w y bc1 bc2 bc2 (skId2 B w y bc2)
+                        (skHComp2 B w x y b1 b2 c c tb (skId2 B w x c))) :=
+                    congrArg
+                      (fun (u : skHom2 B y z a1 a2) =>
+                        skHComp2 B w y z a1 a2 bc1 bc2 u
+                          (skVComp2 B w y bc1 bc2 bc2 (skId2 B w y bc2)
+                            (skHComp2 B w x y b1 b2 c c tb (skId2 B w x c))))
+                      (cIdRight Hyz a1 a2 ta)
+                _ = skHComp2 B w y z a1 a2 bc1 bc2 ta
+                      (skHComp2 B w x y b1 b2 c c tb (skId2 B w x c)) :=
+                    congrArg (skHComp2 B w y z a1 a2 bc1 bc2 ta)
+                      (cIdLeft Hwy bc1 bc2 (skHComp2 B w x y b1 b2 c c tb (skId2 B w x c)))
+            calc
+              skVComp2 B w z
+                  (skComp1 B w y z a1 bc1)
+                  (skComp1 B w x z (skComp1 B x y z a1 b1) c)
+                  (skComp1 B w x z (skComp1 B x y z a2 b2) c)
+                  (skHComp2 B w x z (skComp1 B x y z a1 b1) (skComp1 B x y z a2 b2) c c
+                    (skHComp2 B x y z a1 a2 b1 b2 ta tb)
+                    (skId2 B w x c))
+                  (skAssoc B w x y z a1 b1 c)
+                = skVComp2 B w z
+                    (skComp1 B w y z a1 bc1)
+                    (skComp1 B w y z a2 bc2)
+                    (skComp1 B w x z (skComp1 B x y z a2 b2) c)
+                    (skAssoc B w x y z a2 b2 c)
+                    (skHComp2 B w y z a1 a2 bc1 bc2 ta
+                      (skHComp2 B w x y b1 b2 c c tb (skId2 B w x c))) :=
+                  skAssocNat B w x y z a1 a2 b1 b2 c c ta tb (skId2 B w x c)
+              _ = skVComp2 B w z
+                    (skComp1 B w y z a1 bc1)
+                    (skComp1 B w y z a2 bc2)
+                    (skComp1 B w x z (skComp1 B x y z a2 b2) c)
+                    (skAssoc B w x y z a2 b2 c)
+                    (skVComp2 B w z
+                      (skComp1 B w y z a1 bc1)
+                      (skComp1 B w y z a1 bc2)
+                      (skComp1 B w y z a2 bc2)
+                      (skHComp2 B w y z a1 a2 bc2 bc2 ta (skId2 B w y bc2))
+                      (skHComp2 B w y z a1 a1 bc1 bc2 (skId2 B y z a1)
+                        (skHComp2 B w x y b1 b2 c c tb (skId2 B w x c)))) :=
+                  congrArg
+                    (skVComp2 B w z
+                      (skComp1 B w y z a1 bc1)
+                      (skComp1 B w y z a2 bc2)
+                      (skComp1 B w x z (skComp1 B x y z a2 b2) c)
+                      (skAssoc B w x y z a2 b2 c))
+                    (Eq.symm stepHComp)),
+       (fun (x y : skObj B) (b : skHom1 B x y) (c : skHom1 B w x) =>
+          skLeftUnitCoh B w x y b c,
+        (fun (x y : skObj B) (a : skHom1 B x y) (c : skHom1 B w x) =>
+          skTriangle B w x y a c,
+         fun (u x y z : skObj B) (a : skHom1 B y z) (b : skHom1 B x y) (d : skHom1 B u x)
+             (c : skHom1 B w u) =>
+          skPentagon B w u x y z a b d c))))))
+
+/-- Definitional extraction (`rfl`): the lax compositor of `cayleyYonedaSelfRep B w`
+    at `(a, b)` evaluated at `c` **is literally `skAssoc B w x y z a b c`**! -/
+theorem cayleyYoneda_compositor_eq_assoc
+    (B : SkewCat) (w x y z : skObj B)
+    (a : skHom1 B y z) (b : skHom1 B x y) (c : skHom1 B w x) :
+    (lskCompositor B (cayleyYonedaSelfRep B w).fst x y z a b).fst c =
+      skAssoc B w x y z a b c :=
+  rfl
+
+/-- Definitional extraction (`rfl`): the lax unitor of `cayleyYonedaSelfRep B w`
+    at `y` evaluated at `c` **is literally `skLeftUnitor B w y c`**! -/
+theorem cayleyYoneda_unitor_eq_leftUnitor
+    (B : SkewCat) (w y : skObj B) (c : skHom1 B w y) :
+    (lskUnitor B (cayleyYonedaSelfRep B w).fst y).fst c =
+      skLeftUnitor B w y c :=
+  rfl
+
+/-- Precomposition `(- ∘ c) : Hom_B(x, -) -> Hom_B(w, -)` carries the lax naturality
+    2-cell `b ↦ α(a, b, c) : (a ∘ -) ∘ (- ∘ c) ⇒ (- ∘ c) ∘ (a ∘ -)` (`0` axioms)! -/
+def cayleyYonedaPrecompLaxSquare (B : SkewCat) (w x y z : skObj B)
+    (c : skHom1 B w x) (a : skHom1 B y z) :
+    NatTrans1 (skHomCat B x y) (skHomCat B w z)
+      (compFunctor1 (skHomCat B x y) (skHomCat B w y) (skHomCat B w z)
+        (skPostcompFunctor1 B w y z a)
+        (skPrecompFunctor1 B w x y c))
+      (compFunctor1 (skHomCat B x y) (skHomCat B x z) (skHomCat B w z)
+        (skPrecompFunctor1 B w x z c)
+        (skPostcompFunctor1 B x y z a)) :=
+  (fun (b : skHom1 B x y) => skAssoc B w x y z a b c,
+   fun (b1 b2 : skHom1 B x y) (tb : skHom2 B x y b1 b2) =>
+    Eq.symm (skAssocNat B w x y z a a b1 b2 c c (skId2 B y z a) tb (skId2 B w x c)))
+
+theorem cayleyYonedaPrecomp_laxCell_eq_assoc
+    (B : SkewCat) (w x y z : skObj B)
+    (c : skHom1 B w x) (a : skHom1 B y z) (b : skHom1 B x y) :
+    (cayleyYonedaPrecompLaxSquare B w x y z c a).fst b =
+      skAssoc B w x y z a b c :=
+  rfl
+
+/-- **Strictness Equivalence (`a ∘ (b ∘ c) = (a ∘ b) ∘ c` `≃` Strictness of `(a ∘ -)`)**:
+    Strict associativity of `B` (with `eqToHom1` associator) is judgmentally & constructively
+    equivalent (`TypeEquiv`, both maps `id`!) to strict composition of `(a ∘ -)` across all `w`! -/
+def SkewCatStrictAssoc (B : SkewCat) : Type :=
+  forall (w x y z : skObj B) (a : skHom1 B y z) (b : skHom1 B x y) (c : skHom1 B w x),
+    Sigma (p : skComp1 B w y z a (skComp1 B w x y b c) = skComp1 B w x z (skComp1 B x y z a b) c),
+      skAssoc B w x y z a b c =
+        eqToHom1 (skHomCat B w z)
+          (skComp1 B w y z a (skComp1 B w x y b c))
+          (skComp1 B w x z (skComp1 B x y z a b) c)
+          p
+
+def SelfRepPointwiseStrictComp (B : SkewCat) : Type :=
+  forall (w x y z : skObj B) (a : skHom1 B y z) (b : skHom1 B x y) (c : skHom1 B w x),
+    let Rw := (cayleyYonedaSelfRep B w).fst
+    Sigma (p :
+            (compFunctor1 (lskMap0 B Rw x) (lskMap0 B Rw y) (lskMap0 B Rw z)
+              (lskMap1 B Rw y z a) (lskMap1 B Rw x y b)).fst c =
+            (lskMap1 B Rw x z (skComp1 B x y z a b)).fst c),
+      (lskCompositor B Rw x y z a b).fst c =
+        eqToHom1 (lskMap0 B Rw z)
+          ((compFunctor1 (lskMap0 B Rw x) (lskMap0 B Rw y) (lskMap0 B Rw z)
+            (lskMap1 B Rw y z a) (lskMap1 B Rw x y b)).fst c)
+          ((lskMap1 B Rw x z (skComp1 B x y z a b)).fst c)
+          p
+
+def skewCat_strictAssoc_equiv_selfRep_strictComp (B : SkewCat) :
+    SkewCatStrictAssoc B ≃ SelfRepPointwiseStrictComp B :=
+  (fun (h : SkewCatStrictAssoc B) => h,
+    (fun (h : SelfRepPointwiseStrictComp B) => h,
+      (fun (_ : SkewCatStrictAssoc B) => rfl,
+       fun (_ : SelfRepPointwiseStrictComp B) => rfl)))
+
+-- ============================================================================
+-- 4. Concrete Non-Invertible `SkewCat` Separations (`NC-33b`, `0` Axioms)
+-- ============================================================================
+
+-- 4A. `BoolRightProjSkewCat`: 1-object skew-monoidal category on `(Bool, ≤)` with
+--     `a ∘ b = b`, `id = false`, and non-invertible right unitor `ρ_{true} : false ≤ true`.
+
+def BoolLe : Bool -> Bool -> Type :=
+  Bool.rec
+    (fun _ => Bool -> Type)
+    (fun _ => Unit)
+    (Bool.rec (fun _ => Type) Empty Unit)
+
+theorem boolLe_isProp : forall (b1 b2 : Bool), IsProp (BoolLe b1 b2) :=
+  Bool.rec
+    (fun b1 => forall (b2 : Bool), IsProp (BoolLe b1 b2))
+    (fun _ => IsTruncFromProp.unit 0)
+    (Bool.rec
+      (fun b2 => IsProp (BoolLe true b2))
+      (fun (e : Empty) => Empty.rec (fun _ => forall (y : Empty), e = y) e)
+      (IsTruncFromProp.unit 0))
+
+theorem boolLe_isSet (b1 b2 : Bool) : IsSetGrpd (BoolLe b1 b2) :=
+  IsTruncFromProp.succ 0 (BoolLe b1 b2) (boolLe_isProp b1 b2)
+
+theorem boolLe_refl : forall (b : Bool), BoolLe b b :=
+  Bool.rec (fun b => BoolLe b b) tt tt
+
+theorem boolLe_trans : forall (a b c : Bool), BoolLe b c -> BoolLe a b -> BoolLe a c :=
+  Bool.rec
+    (fun a => forall (b c : Bool), BoolLe b c -> BoolLe a b -> BoolLe a c)
+    (fun _ _ _ _ => tt)
+    (Bool.rec
+      (fun b => forall (c : Bool), BoolLe b c -> BoolLe true b -> BoolLe true c)
+      (fun c _ (e : Empty) => Empty.rec (fun _ => BoolLe true c) e)
+      (fun c hbc _ => hbc))
+
+def BoolLeCat1 : Cat1 :=
+  (Bool,
+    (BoolLe,
+      (boolLe_refl,
+        (boolLe_trans,
+          (fun (a b : Bool) (h : BoolLe a b) => boolLe_isProp a b _ h,
+            (fun (a b : Bool) (h : BoolLe a b) => boolLe_isProp a b _ h,
+             fun (a b c d : Bool) (_ : BoolLe c d) (_ : BoolLe b c) (_ : BoolLe a b) =>
+              boolLe_isProp a d _ _))))))
+
+def BoolRightProjSkewData : SkewCatData :=
+  (Unit,
+    (fun (_ _ : Unit) => BoolLeCat1,
+      (fun (_ _ : Unit) (f g : Bool) => boolLe_isSet f g,
+        (fun (_ : Unit) => false,
+          (fun (_ _ _ : Unit) (_ b : Bool) => b,
+            (fun (_ _ _ : Unit) (_ _ b1 b2 : Bool) (_ : BoolLe _ _) (hb : BoolLe b1 b2) => hb,
+              (fun (_ _ _ _ : Unit) (_ _ c : Bool) => boolLe_refl c,
+                (fun (_ _ : Unit) (c : Bool) => boolLe_refl c,
+                 fun (_ _ : Unit) (_ : Bool) => tt))))))))
+
+def BoolRightProjSkewCat : SkewCat :=
+  (BoolRightProjSkewData,
+    (fun (_ _ _ : Unit) (_ b : Bool) => boolLe_isProp b b _ _,
+      (fun (_ _ _ : Unit) (_ _ _ b1 _ b3 : Bool) (_ : _) (_ : _) (_ : _) (_ : _) =>
+        boolLe_isProp b1 b3 _ _,
+        (fun (_ _ _ _ : Unit) (_ _ _ _ c1 c2 : Bool) (_ : _) (_ : _) (_ : _) =>
+          boolLe_isProp c1 c2 _ _,
+          (fun (_ _ : Unit) (c1 c2 : Bool) (_ : _) => boolLe_isProp c1 c2 _ _,
+            (fun (_ _ : Unit) (_ a2 : Bool) (_ : _) => boolLe_isProp false a2 _ _,
+              (fun (_ _ _ _ _ : Unit) (_ _ _ c : Bool) => boolLe_isProp c c _ _,
+                (fun (_ _ _ : Unit) (_ c : Bool) => boolLe_isProp c c _ _,
+                  (fun (_ _ _ : Unit) (_ c : Bool) => boolLe_isProp c c _ _,
+                   fun (_ _ _ : Unit) (_ b : Bool) => boolLe_isProp false b _ _)))))))))
+
+theorem boolRightProjSkew_rightUnitor_non_iso
+    (hIso : IsIso1 BoolLeCat1 false true (skRightUnitor BoolRightProjSkewCat tt tt true)) :
+    Empty :=
+  hIso.fst
+
+-- 4B. `NatDoublingSkewCat`: 1-object skew-monoidal category on `(Nat, ≤)` (`NatLeCat1`)
+--     with STRICT left & right unit `0` (`0 ∘ c = c`, `a ∘ 0 = a` by `rfl`!) and
+--     `(a + 1) ∘ (b + 1) = 2(a + 1) + (b + 1)`, whose directed associator
+--     `α_{1, 1, 1} : 1 ∘ (1 ∘ 1) ⇒ (1 ∘ 1) ∘ 1` (`5 ≤ 7`) has **NO inverse** (`7 ≤ 5 ≡ Empty`)!
+
+def natSkewDouble (a b : Nat) : Nat :=
+  Nat.rec
+    (fun _ => Nat)
+    b
+    (fun (a1 : Nat) (_ : Nat) =>
+      Nat.rec
+        (fun _ => Nat)
+        (Nat.succ a1)
+        (fun (b1 : Nat) (_ : Nat) =>
+          Nat.add (Nat.add (Nat.succ a1) (Nat.succ a1)) (Nat.succ b1))
+        b)
+    a
+
+theorem natSkewDouble_zero_left (b : Nat) : natSkewDouble 0 b = b := rfl
+
+theorem natSkewDouble_zero_right : forall (a : Nat), natSkewDouble a 0 = a :=
+  Nat.rec
+    (fun a => natSkewDouble a 0 = a)
+    rfl
+    (fun (_ : Nat) (_ : _) => rfl)
+
+theorem natLe_add_self_left (m n : Nat) : Nat.leProp n (Nat.add m n) :=
+  natLe_le_add_left m n
+
+theorem natLe_add_self_right : forall (m n : Nat), Nat.leProp m (Nat.add m n) :=
+  Nat.rec
+    (fun m => forall (n : Nat), Nat.leProp m (Nat.add m n))
+    (fun (_ : Nat) => tt)
+    (fun (m1 : Nat) ih (n : Nat) => ih n)
+
+theorem natSkewDouble_mono_left : forall (a1 a2 b : Nat),
+    Nat.leProp a1 a2 -> Nat.leProp (natSkewDouble a1 b) (natSkewDouble a2 b) :=
+  Nat.rec
+    (fun a1 => forall (a2 b : Nat), Nat.leProp a1 a2 -> Nat.leProp (natSkewDouble a1 b) (natSkewDouble a2 b))
+    (fun (a2 : Nat) =>
+      Nat.rec
+        (fun a20 => forall (b : Nat), Nat.leProp 0 a20 -> Nat.leProp b (natSkewDouble a20 b))
+        (fun (b : Nat) (_ : Unit) => Nat.le_refl b)
+        (fun (a2p : Nat) _ =>
+          Nat.rec
+            (fun b => Nat.leProp 0 (Nat.succ a2p) -> Nat.leProp b (natSkewDouble (Nat.succ a2p) b))
+            (fun (_ : Unit) => tt)
+            (fun (b1 : Nat) _ (_ : Unit) =>
+              natLe_add_self_left (Nat.add (Nat.succ a2p) (Nat.succ a2p)) (Nat.succ b1)))
+        a2)
+    (fun (a1p : Nat) ih =>
+      Nat.rec
+        (fun a2 => forall (b : Nat), Nat.leProp (Nat.succ a1p) a2 -> Nat.leProp (natSkewDouble (Nat.succ a1p) b) (natSkewDouble a2 b))
+        (fun (b : Nat) (e : Empty) =>
+          Empty.rec (fun _ => Nat.leProp (natSkewDouble (Nat.succ a1p) b) b) e)
+        (fun (a2p : Nat) _ =>
+          Nat.rec
+            (fun b => Nat.leProp a1p a2p -> Nat.leProp (natSkewDouble (Nat.succ a1p) b) (natSkewDouble (Nat.succ a2p) b))
+            (fun (h : Nat.leProp a1p a2p) => h)
+            (fun (b1 : Nat) _ (h : Nat.leProp a1p a2p) =>
+              let hSucc : Nat.leProp (Nat.succ a1p) (Nat.succ a2p) := h
+              let hDouble :
+                  Nat.leProp
+                    (Nat.add (Nat.succ a1p) (Nat.succ a1p))
+                    (Nat.add (Nat.succ a2p) (Nat.succ a2p)) :=
+                @natLe_add_compat (Nat.succ a1p) (Nat.succ a2p) (Nat.succ a1p) (Nat.succ a2p) hSucc hSucc
+              natLe_add_right
+                (Nat.add (Nat.succ a1p) (Nat.succ a1p))
+                (Nat.add (Nat.succ a2p) (Nat.succ a2p))
+                (Nat.succ b1)
+                hDouble)))
+
+theorem natSkewDouble_mono_right : forall (a b1 b2 : Nat),
+    Nat.leProp b1 b2 -> Nat.leProp (natSkewDouble a b1) (natSkewDouble a b2) :=
+  Nat.rec
+    (fun a => forall (b1 b2 : Nat), Nat.leProp b1 b2 -> Nat.leProp (natSkewDouble a b1) (natSkewDouble a b2))
+    (fun (_ _ : Nat) h => h)
+    (fun (a1 : Nat) _ =>
+      Nat.rec
+        (fun b1 => forall (b2 : Nat), Nat.leProp b1 b2 -> Nat.leProp (natSkewDouble (Nat.succ a1) b1) (natSkewDouble (Nat.succ a1) b2))
+        (Nat.rec
+          (fun b2 => Nat.leProp 0 b2 -> Nat.leProp (Nat.succ a1) (natSkewDouble (Nat.succ a1) b2))
+          (fun (_ : Unit) => Nat.le_refl (Nat.succ a1))
+          (fun (b2p : Nat) _ (_ : Unit) =>
+            @Nat.le_trans
+              (Nat.succ a1)
+              (Nat.add (Nat.succ a1) (Nat.succ a1))
+              (Nat.add (Nat.add (Nat.succ a1) (Nat.succ a1)) (Nat.succ b2p))
+              (natLe_add_self_right (Nat.succ a1) (Nat.succ a1))
+              (natLe_add_self_right (Nat.add (Nat.succ a1) (Nat.succ a1)) (Nat.succ b2p))))
+        (fun (b1p : Nat) _ =>
+          Nat.rec
+            (fun b2 => Nat.leProp (Nat.succ b1p) b2 -> Nat.leProp (natSkewDouble (Nat.succ a1) (Nat.succ b1p)) (natSkewDouble (Nat.succ a1) b2))
+            (fun (e : Empty) =>
+              Empty.rec (fun _ => Nat.leProp (natSkewDouble (Nat.succ a1) (Nat.succ b1p)) (Nat.succ a1)) e)
+            (fun (b2p : Nat) _ (h : Nat.leProp b1p b2p) =>
+              natLe_add_left
+                (Nat.add (Nat.succ a1) (Nat.succ a1))
+                (Nat.succ b1p)
+                (Nat.succ b2p)
+                h)))
+
+theorem natSkewDouble_hcomp2 {a1 a2 b1 b2 : Nat}
+    (ha : Nat.leProp a1 a2) (hb : Nat.leProp b1 b2) :
+    Nat.leProp (natSkewDouble a1 b1) (natSkewDouble a2 b2) :=
+  @Nat.le_trans
+    (natSkewDouble a1 b1)
+    (natSkewDouble a2 b1)
+    (natSkewDouble a2 b2)
+    (natSkewDouble_mono_left a1 a2 b1 ha)
+    (natSkewDouble_mono_right a2 b1 b2 hb)
+
+theorem double_sum_rearrange (x y : Nat) :
+    Nat.add (Nat.add x y) (Nat.add x y) = Nat.add x (Nat.add x (Nat.add y y)) :=
+  let stepMid : Nat.add y (Nat.add x y) = Nat.add x (Nat.add y y) :=
+    calc
+      Nat.add y (Nat.add x y)
+        = Nat.add (Nat.add y x) y := Eq.symm (Nat.add_assoc y x y)
+      _ = Nat.add (Nat.add x y) y :=
+          congrArg (fun (u : Nat) => Nat.add u y) (Nat.add_comm y x)
+      _ = Nat.add x (Nat.add y y) := Nat.add_assoc x y y
+  calc
+    Nat.add (Nat.add x y) (Nat.add x y)
+      = Nat.add x (Nat.add y (Nat.add x y)) := Nat.add_assoc x y (Nat.add x y)
+    _ = Nat.add x (Nat.add x (Nat.add y y)) :=
+        congrArg (fun (u : Nat) => Nat.add x u) stepMid
+
+theorem natSkewDouble_assoc_pos (sa sb sc : Nat) :
+    Nat.leProp
+      (Nat.add (Nat.add sa sa) (Nat.add (Nat.add sb sb) sc))
+      (Nat.add
+        (Nat.add (Nat.add (Nat.add sa sa) sb) (Nat.add (Nat.add sa sa) sb))
+        sc) :=
+  let twoA := Nat.add sa sa
+  let twoB := Nat.add sb sb
+  let twoA_sb := Nat.add twoA sb
+  let hCore : Nat.leProp (Nat.add twoA twoB) (Nat.add twoA (Nat.add twoA twoB)) :=
+    natLe_add_left twoA twoB (Nat.add twoA twoB) (natLe_add_self_left twoA twoB)
+  let hRearr : Nat.leProp (Nat.add twoA twoB) (Nat.add twoA_sb twoA_sb) :=
+    Eq.ndrec
+      Nat
+      (Nat.add twoA (Nat.add twoA twoB))
+      (fun (r : Nat) => Nat.leProp (Nat.add twoA twoB) r)
+      hCore
+      (Nat.add twoA_sb twoA_sb)
+      (Eq.symm (double_sum_rearrange twoA sb))
+  let hPlusSc :
+      Nat.leProp
+        (Nat.add (Nat.add twoA twoB) sc)
+        (Nat.add (Nat.add twoA_sb twoA_sb) sc) :=
+    natLe_add_right (Nat.add twoA twoB) (Nat.add twoA_sb twoA_sb) sc hRearr
+  Eq.ndrec
+    Nat
+    (Nat.add (Nat.add twoA twoB) sc)
+    (fun (l : Nat) => Nat.leProp l (Nat.add (Nat.add twoA_sb twoA_sb) sc))
+    hPlusSc
+    (Nat.add twoA (Nat.add twoB sc))
+    (Nat.add_assoc twoA twoB sc)
+
+theorem natSkewDouble_assoc_le : forall (a b c : Nat),
+    Nat.leProp
+      (natSkewDouble a (natSkewDouble b c))
+      (natSkewDouble (natSkewDouble a b) c) :=
+  Nat.rec
+    (fun a => forall (b c : Nat),
+      Nat.leProp (natSkewDouble a (natSkewDouble b c)) (natSkewDouble (natSkewDouble a b) c))
+    (fun (b c : Nat) => Nat.le_refl (natSkewDouble b c))
+    (fun (a1 : Nat) _ =>
+      Nat.rec
+        (fun b => forall (c : Nat),
+          Nat.leProp
+            (natSkewDouble (Nat.succ a1) (natSkewDouble b c))
+            (natSkewDouble (natSkewDouble (Nat.succ a1) b) c))
+        (fun (c : Nat) => Nat.le_refl (natSkewDouble (Nat.succ a1) c))
+        (fun (b1 : Nat) _ =>
+          Nat.rec
+            (fun c =>
+              Nat.leProp
+                (natSkewDouble (Nat.succ a1) (natSkewDouble (Nat.succ b1) c))
+                (natSkewDouble (natSkewDouble (Nat.succ a1) (Nat.succ b1)) c))
+            (Nat.le_refl (natSkewDouble (Nat.succ a1) (Nat.succ b1)))
+            (fun (c1 : Nat) _ =>
+              natSkewDouble_assoc_pos (Nat.succ a1) (Nat.succ b1) (Nat.succ c1))))
+
+theorem natSkewDouble_rightUnitor_le (a : Nat) :
+    Nat.leProp (natSkewDouble a 0) a :=
+  eqToHom1 NatLeCat1 (natSkewDouble a 0) a (natSkewDouble_zero_right a)
+
+def NatDoublingSkewData : SkewCatData :=
+  (Unit,
+    (fun (_ _ : Unit) => NatLeCat1,
+      (fun (_ _ : Unit) (m n : Nat) => natLeProp_isSet m n,
+        (fun (_ : Unit) => 0,
+          (fun (_ _ _ : Unit) (a b : Nat) => natSkewDouble a b,
+            (fun (_ _ _ : Unit) (a1 a2 b1 b2 : Nat)
+                (ha : Nat.leProp a1 a2) (hb : Nat.leProp b1 b2) =>
+              @natSkewDouble_hcomp2 a1 a2 b1 b2 ha hb,
+              (fun (_ _ _ _ : Unit) (a b c : Nat) => natSkewDouble_assoc_le a b c,
+                (fun (_ _ : Unit) (c : Nat) => Nat.le_refl c,
+                 fun (_ _ : Unit) (a : Nat) => natSkewDouble_rightUnitor_le a))))))))
+
+/-- **Concrete Non-Invertible Directed-Associator `SkewCat` (`NatDoublingSkewCat`, `NC-33b`)**:
+    Units `0 ∘ c = c` and `a ∘ 0 = a` hold strictly, while `1 ∘ (1 ∘ 1) = 5 < 7 = (1 ∘ 1) ∘ 1`
+    gives a strictly directed associator `α_{1, 1, 1} : 5 ≤ 7` with NO inverse! -/
+def NatDoublingSkewCat : SkewCat :=
+  (NatDoublingSkewData,
+    (fun (_ _ _ : Unit) (a b : Nat) => natLeProp_isProp (natSkewDouble a b) (natSkewDouble a b) _ _,
+      (fun (_ _ _ : Unit) (a1 _ a3 b1 _ b3 : Nat) (_ : _) (_ : _) (_ : _) (_ : _) =>
+        natLeProp_isProp (natSkewDouble a1 b1) (natSkewDouble a3 b3) _ _,
+        (fun (_ _ _ _ : Unit) (a1 a2 b1 b2 c1 c2 : Nat) (_ : _) (_ : _) (_ : _) =>
+          natLeProp_isProp
+            (natSkewDouble a1 (natSkewDouble b1 c1))
+            (natSkewDouble (natSkewDouble a2 b2) c2)
+            _ _,
+          (fun (_ _ : Unit) (c1 c2 : Nat) (_ : _) => natLeProp_isProp c1 c2 _ _,
+            (fun (_ _ : Unit) (a1 a2 : Nat) (_ : _) => natLeProp_isProp (natSkewDouble a1 0) a2 _ _,
+              (fun (_ _ _ _ _ : Unit) (a b d c : Nat) =>
+                natLeProp_isProp
+                  (natSkewDouble a (natSkewDouble b (natSkewDouble d c)))
+                  (natSkewDouble (natSkewDouble (natSkewDouble a b) d) c)
+                  _ _,
+                (fun (_ _ _ : Unit) (a c : Nat) =>
+                  natLeProp_isProp (natSkewDouble a c) (natSkewDouble a c) _ _,
+                  (fun (_ _ _ : Unit) (b c : Nat) =>
+                    natLeProp_isProp (natSkewDouble b c) (natSkewDouble b c) _ _,
+                   fun (_ _ _ : Unit) (a b : Nat) =>
+                    natLeProp_isProp
+                      (natSkewDouble a (natSkewDouble b 0))
+                      (natSkewDouble a b)
+                      _ _)))))))))
+
+theorem natDoublingSkew_five_lt_seven :
+    Prod
+      (skComp1 NatDoublingSkewCat tt tt tt 1 (skComp1 NatDoublingSkewCat tt tt tt 1 1) = 5)
+      (skComp1 NatDoublingSkewCat tt tt tt (skComp1 NatDoublingSkewCat tt tt tt 1 1) 1 = 7) :=
+  (rfl, rfl)
+
+/-- **`NC-33b` Directed-Associator Non-Invertibility Refutation**:
+    The associator `α_{1, 1, 1} : 5 ≤ 7` in `NatDoublingSkewCat` has NO inverse (`7 ≤ 5 ≡ Empty`)! -/
+theorem natDoublingSkew_assoc_non_iso
+    (hIso :
+      IsIso1 NatLeCat1
+        (skComp1 NatDoublingSkewCat tt tt tt 1 (skComp1 NatDoublingSkewCat tt tt tt 1 1))
+        (skComp1 NatDoublingSkewCat tt tt tt (skComp1 NatDoublingSkewCat tt tt tt 1 1) 1)
+        (skAssoc NatDoublingSkewCat tt tt tt tt 1 1 1)) :
+    Empty :=
+  hIso.fst
+
+end HigherCategory

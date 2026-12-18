@@ -1,21 +1,23 @@
 #!/usr/bin/env node
 /**
- * Zero-CDN KaTeX Monograph, Research Paper, & Overview Typesetter + Deterministic 5-PDF Exporter
+ * Zero-CDN KaTeX Monograph, Research Paper, & Overview Typesetter + Deterministic 6-PDF Exporter
  * (`endash/scripts/render-books-pdf.mjs`).
  *
  * Produces:
- *   - Offline KaTeX-typeset HTML in `<booksOutDir>/{index,vol0/index,vol1/index,vol2/index,paper/index,overview/index}.html`
+ *   - Offline KaTeX-typeset HTML in `<booksOutDir>/{index,vol0/index,vol1/index,vol2/index,vol3/index,paper/index,overview/index}.html`
  *     with local WOFF2 fonts (`<booksOutDir>/fonts/*.woff2`, `0` external CDN/HTTP URLs, `0` `.katex-error` spans);
- *   - Five deterministic, metadata-normalized, structure-ID-canonicalized, `qpdf`-compressed PDFs in `<pdfOutDir>/`:
+ *   - Six deterministic, metadata-normalized, structure-ID-canonicalized, `qpdf`-compressed PDFs in `<pdfOutDir>/`:
  *       1. `endash-research-paper.pdf`
  *       2. `endash-overview-article.pdf`
  *       3. `endash-vol0-foundations.pdf`
  *       4. `endash-vol1-higher-algebra.pdf`
  *       5. `endash-vol2-algebraic-geometry.pdf`
+ *       6. `endash-vol3-higher-computability.pdf`
  */
 
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
+import { portableUri, visitPdfUris } from './portable-pdf-uris.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
 import { createRequire } from 'node:module';
@@ -33,8 +35,7 @@ function resolveToolModule(pkgName) {
   const searchPaths = [
     endashRoot,
     parentRoot,
-    path.join(parentRoot, 'emdash2', 'print'),
-    '/home/user1/emdash1/emdash2/print',
+    path.join(parentRoot, 'node_modules', '.pnpm'),
   ].filter((p) => fs.existsSync(p));
   const resolved = requireFrom.resolve(pkgName, { paths: searchPaths });
   return { mod: requireFrom(resolved), resolvedPath: resolved };
@@ -44,13 +45,29 @@ const { mod: katex, resolvedPath: katexEntry } = resolveToolModule('katex');
 const { mod: playwrightMod } = resolveToolModule('playwright');
 const { mod: pdfLib } = resolveToolModule('pdf-lib');
 
+const rawCliArgs = process.argv.slice(2);
+const posCliArgs = [];
+let requestedPort = 0;
+let onlyTargetId = null;
+for (let i = 0; i < rawCliArgs.length; i++) {
+  if (rawCliArgs[i] === '--port' && rawCliArgs[i + 1]) {
+    requestedPort = Number(rawCliArgs[++i]);
+  } else if (rawCliArgs[i] === '--only' && rawCliArgs[i + 1]) {
+    onlyTargetId = rawCliArgs[++i];
+  } else if (rawCliArgs[i].startsWith('--')) {
+    throw new Error('Unknown or incomplete PDF option: ' + rawCliArgs[i]);
+  } else {
+    posCliArgs.push(rawCliArgs[i]);
+  }
+}
+
 const booksOutDir = path.resolve(
-  process.argv[2] ??
+  posCliArgs[0] ??
     (fs.existsSync(path.join(endashRoot, 'dist', 'books', 'index.html'))
       ? path.join(endashRoot, 'dist', 'books')
       : path.join(endashRoot, 'prebuilt', 'books')),
 );
-const pdfOutDir = path.resolve(process.argv[3] ?? path.join(booksOutDir, 'pdf'));
+const pdfOutDir = path.resolve(posCliArgs[1] ?? path.join(booksOutDir, 'pdf'));
 
 const overviewMdPath = fs.existsSync(path.join(endashRoot, 'public-docs', 'OVERVIEW_ARTICLE.md'))
   ? path.join(endashRoot, 'public-docs', 'OVERVIEW_ARTICLE.md')
@@ -927,7 +944,7 @@ const MIME_BY_EXT = {
   '.svg': 'image/svg+xml',
 };
 
-function startStaticServer(rootDir) {
+function startStaticServer(rootDir, port) {
   return new Promise((resolve, reject) => {
     const srv = http.createServer((req, res) => {
       const reqUrl = new URL(req.url ?? '/', 'http://127.0.0.1');
@@ -944,7 +961,7 @@ function startStaticServer(rootDir) {
       res.end(fs.readFileSync(abs));
     });
     srv.on('error', reject);
-    srv.listen(0, '127.0.0.1', () => {
+    srv.listen(port, '127.0.0.1', () => {
       const addr = srv.address();
       resolve({
         baseUrl: `http://127.0.0.1:${addr.port}`,
@@ -1043,6 +1060,7 @@ async function normalizeAndCanonicalizePdf(rawPdfPath, destPdfPath, meta) {
   }
 
   canonicalizeStructureNodeIds(doc);
+  visitPdfUris(doc, pdfLib, text => portableUri(text, PDF_TARGETS));
 
   const tmpNorm = `${rawPdfPath}.norm.pdf`;
   const tmpOpt = `${rawPdfPath}.opt.pdf`;
@@ -1173,7 +1191,8 @@ const PDF_TARGETS = [
 ];
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'endash-pdfs-'));
-const server = await startStaticServer(booksOutDir);
+const server = await startStaticServer(booksOutDir, requestedPort);
+let replayServer;
 let browser = null;
 
 try {
@@ -1187,11 +1206,20 @@ try {
     });
   }
 
-  const context = await browser.newContext({ locale: 'en-US', timezoneId: 'UTC' });
-  const localOrigin = new URL(server.baseUrl).origin;
+  // Keep both listeners open to guarantee distinct ephemeral ports.
+  if (!onlyTargetId) replayServer = await startStaticServer(booksOutDir, 0);
   const summary = [];
 
-  for (const target of PDF_TARGETS) {
+  const selectedTargets = onlyTargetId
+    ? PDF_TARGETS.filter((t) => t.id === onlyTargetId)
+    : PDF_TARGETS;
+  if (selectedTargets.length === 0) {
+    throw new Error(`Unknown --only PDF target id: '${onlyTargetId}'`);
+  }
+
+  async function renderTarget(target, origin, outputDir) {
+    const context = await browser.newContext({ locale: 'en-US', timezoneId: 'UTC' });
+    const localOrigin = new URL(origin).origin;
     const page = await context.newPage();
     page.setDefaultTimeout(120_000);
     const errors = [];
@@ -1209,7 +1237,7 @@ try {
       if (u.origin !== localOrigin) errors.push(`forbidden external request: ${req.url()}`);
     });
 
-    await page.goto(`${server.baseUrl}${target.urlPath}`, { waitUntil: 'networkidle' });
+    await page.goto(`${origin}${target.urlPath}`, { waitUntil: 'networkidle' });
     await page.evaluate(() => (document.fonts ? document.fonts.ready : Promise.resolve()));
     const katexErrCount = await page.locator('.katex-error').count();
     if (katexErrCount > 0) {
@@ -1219,8 +1247,27 @@ try {
       throw new Error(`Browser render errors for ${target.id}:\n${errors.join('\n')}`);
     }
 
+    await page.evaluate(() => {
+      const loc = window.location;
+      for (const a of document.querySelectorAll('a[href]')) {
+        const rawHref = a.getAttribute('href');
+        if (!rawHref || rawHref.startsWith('#')) continue;
+        try {
+          const u = new URL(rawHref, loc.href);
+          if (u.origin === loc.origin && u.pathname === loc.pathname && u.hash.length > 1) {
+            const targetId = decodeURIComponent(u.hash.slice(1));
+            if (document.getElementById(targetId)) {
+              a.setAttribute('href', `#${targetId}`);
+            }
+          }
+        } catch {
+          // leave non-URL hrefs untouched
+        }
+      }
+    });
+
     const rawPdfPath = path.join(tmpDir, `${target.id}.raw.pdf`);
-    const finalPdfPath = path.join(pdfOutDir, target.filename);
+    const finalPdfPath = path.join(outputDir, target.filename);
 
     await page.pdf({
       path: rawPdfPath,
@@ -1236,7 +1283,7 @@ try {
       tagged: true,
     });
 
-    await page.close();
+    await context.close();
     await normalizeAndCanonicalizePdf(rawPdfPath, finalPdfPath, target);
 
     const pdfBytes = fs.readFileSync(finalPdfPath);
@@ -1247,28 +1294,38 @@ try {
     if (pages <= 0) {
       throw new Error(`Exported PDF ${target.filename} reported 0 pages`);
     }
-    summary.push({
-      id: target.id,
+    return { id: target.id,
       filename: target.filename,
       pages,
       sizeKiB: Number((pdfBytes.byteLength / 1024).toFixed(1)),
       sha256,
-    });
-    console.log(
-      `[endash pdf] ${target.filename}: ${pages} pages, ${(pdfBytes.byteLength / 1024).toFixed(
-        1,
-      )} KiB, sha256=${sha256}`,
-    );
+    };
   }
 
-  fs.writeFileSync(
-    path.join(pdfOutDir, 'pdf-manifest.json'),
-    JSON.stringify({ format: 'endash-pdf-manifest-v2', renderedMathCount, files: summary }, null, 2) +
-      '\n',
-    'utf8',
-  );
+  for (const target of selectedTargets) {
+    const first = await renderTarget(target, server.baseUrl, pdfOutDir);
+    if (replayServer) {
+      const replay = await renderTarget(target, replayServer.baseUrl, tmpDir);
+      if (first.sha256 !== replay.sha256) {
+        throw new Error(`Port-dependent PDF ${target.filename}: ${first.sha256} vs ${replay.sha256}`);
+      }
+      first.replaySha256 = replay.sha256;
+    }
+    summary.push(first);
+    console.log(`[endash pdf] ${first.filename}: ${first.pages} pages, ${first.sizeKiB} KiB, ports=${replayServer ? 2 : 1}, sha256=${first.sha256}`);
+  }
+
+  if (!onlyTargetId) {
+    fs.writeFileSync(
+      path.join(pdfOutDir, 'pdf-manifest.json'),
+      JSON.stringify({ format: 'endash-pdf-manifest-v2', renderedMathCount, files: summary }, null, 2) +
+        '\n',
+      'utf8',
+    );
+  }
 } finally {
   if (browser) await browser.close().catch(() => {});
+  if (replayServer) await replayServer.close().catch(() => {});
   await server.close().catch(() => {});
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }

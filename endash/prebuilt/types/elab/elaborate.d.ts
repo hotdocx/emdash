@@ -59,11 +59,6 @@ export declare function allocateSorryHole(session: ElabSession, locals: readonly
  * Runs multiple passes if solving one instance refines metavariables in another.
  */
 export declare function resolvePendingInstances(session: ElabSession, opportunistic?: boolean): void;
-/**
- * Elaborate a standalone `ElabTerm` in `env` (with optional expected `ElabTerm` type),
- * discharge typeclass constraints, zonk all metavariables, and re-verify via the
- * trusted kernel (`checkTerm` / `inferTerm`).
- */
 export declare function elaborateTerm(env: ElabEnv, surface: ElabTerm, expectedSurfaceTy?: ElabTerm): ElabResult;
 /**
  * Elaborate and kernel-verify a transparent global `def` in `env`.
@@ -99,8 +94,23 @@ export declare function inferElab(session: ElabSession, locals: readonly LocalVa
     readonly tyVal: VGrpd;
 };
 export declare function inferElabRaw(session: ElabSession, locals: readonly LocalVarEntry[], surface: ElabTerm): InferredRaw;
-export declare function checkElab(session: ElabSession, locals: readonly LocalVarEntry[], surface: ElabTerm, rawExpectedTy: VGrpd): {
+export type InlineByRunner = (session: ElabSession, locals: readonly LocalVarEntry[], expectedTy: VGrpd, tactic: unknown, expectedTyTerm?: Term) => {
     readonly term: Term;
     readonly val: Value;
 };
+export declare function registerInlineByRunner(runner: InlineByRunner): void;
+export declare function checkElab(session: ElabSession, locals: readonly LocalVarEntry[], surface: ElabTerm, rawExpectedTy: VGrpd, expectedTyTerm?: Term): {
+    readonly term: Term;
+    readonly val: Value;
+};
+export interface DecomposedHom {
+    readonly catTerm: CatTerm;
+    readonly catVal: VCat;
+    readonly objTy: VGrpd;
+    readonly srcTerm: Term;
+    readonly srcVal: Value;
+    readonly dstTerm: Term;
+    readonly dstVal: Value;
+}
+export declare function decomposeHomGrpd(session: ElabSession, locals: readonly LocalVarEntry[], rawHomTy: VGrpd): DecomposedHom;
 export { checkCat };

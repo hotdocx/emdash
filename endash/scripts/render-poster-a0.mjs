@@ -4,7 +4,7 @@
  * (`endash/scripts/render-poster-a0.mjs`).
  *
  * Generates the 1-page Portrait ISO A0 (`841 mm × 1189 mm` = `2383.94 pt × 3370.39 pt`)
- * conference poster presenting the core Formal Type Theory of `endash` (`v0.1.4` / Spec `v2.1.0`),
+ * conference poster presenting the core Formal Type Theory of `endash` (`v0.1.6` / Spec `v2.8.0`),
  * rendered via offline KaTeX WOFF2 fonts + headless Playwright Chromium + `pdf-lib` + `qpdf`,
  * together with the single 300 DPI raster preview `poster-functorial-type-theory.png` (`< 10 MiB`)
  * and `poster-manifest.json`.
@@ -30,15 +30,15 @@ const parentRoot = path.resolve(endashRoot, '..');
 const requireFrom = createRequire(import.meta.url);
 
 export const POSTER_SPEC_PINS = Object.freeze({
-  endashVersion: '0.1.4',
-  specVersion: '2.1.0',
-  tcbLocFormatted: '19,346',
-  coreAstConstructors: 170,
+  endashVersion: '0.1.6',
+  specVersion: '2.8.0',
+  tcbLocFormatted: '37,716',
+  coreAstConstructors: 226,
   judgmentCount: 7,
-  verifiedDeclarationsFormatted: '8,281',
+  verifiedDeclarationsFormatted: '13,175',
   monographVolumes: 4,
-  testSuiteCount: 122,
-  ncRange: 'NC-1..NC-31',
+  testSuiteCount: 168,
+  ncRange: 'NC-1..NC-52b',
 });
 
 export function verifyPosterSpecPins({
@@ -112,8 +112,7 @@ function resolveToolModule(pkgName) {
   const searchPaths = [
     endashRoot,
     parentRoot,
-    path.join(parentRoot, 'emdash2', 'print'),
-    '/home/user1/emdash1/emdash2/print',
+    path.join(parentRoot, 'node_modules', '.pnpm'),
   ].filter((p) => fs.existsSync(p));
   const resolved = requireFrom.resolve(pkgName, { paths: searchPaths });
   return { mod: requireFrom(resolved), resolvedPath: resolved };
@@ -1093,11 +1092,12 @@ code.inline-code {
           <h2 class="card-title">Universe Stratification &amp; Classifier ω-Categories</h2>
         </div>
         <div class="card-body">
-          <p>At each cumulative universe level ${m('u \\in \\Nat')} (${m('0 \\le u < u{+}1')}), three sort classifiers inhabit ${m('\\Grpd(u{+}1)')} ordered by strictness ${m('\\mathsf{strict} < \\mathsf{gray}')}:</p>
+          <p>At universe level ${m('u \\in \\Nat')}, strict categories admit both the Gray and pseudo profiles. Each profile embeds in LaxCat.</p>
           <ul class="tight-list">
             <li>${m('\\Grpd(u)')}: intensional Martin-Löf ∞-groupoids; embeds faithfully into ${m('\\StrictCat(u)')} via ${m('\\Path(X)')}.</li>
             <li>${m('\\StrictCat(u)')}: strict ω-categories admitting simultaneous product composition ${m('\\Hom_C(x,y) \\times \\Hom_C(y,z) \\to \\Hom_C(x,z)')} (Godement interchange holds judgmentally).</li>
             <li>${m('\\GrayCat(u)')}: sesqui-/Gray-ω-categories with unilateral composition functors ${m('(g \\circ -)')} and ${m('(- \\circ f)')}, without simultaneous ${m('\\times')}-interchange.</li>
+            <li><strong>PseudoCat</strong> carries invertible weak constraints. <strong>LaxCat</strong> permits directed constraints. The checker classifies <code class="inline-code">CatLax 0</code> as Gray and rejects the pseudo profile.</li>
           </ul>
           <table class="spec-table">
             <thead>
@@ -1316,6 +1316,7 @@ code.inline-code {
           <ol class="tight-list" start="3">
             <li><strong>Finite Coinductive Conversion:</strong> ${m('\\theta_1 \\equiv \\theta_2')} in ${m('\\Transf^k_m')} checks ${m('(\\theta_1)_{x_0} \\equiv (\\theta_2)_{x_0}')} in ${m('\\Hom^k_B')} and tests ${m('\\theta_{\\lax}(x_0,x_1)[\\mathbf{p}]')} at a <em>single</em> generic functorial arrow ${m('\\mathbf{p} :^{\\fun} \\Hom_A(x_0,x_1)')} per outer ${m('\\Functor_{\\lax}')} codomain layer.</li>
             <li><strong>Height-Directed Glued NbE:</strong> Global <code class="inline-code">def</code>s carry topological height ${m('h(d) := 1 + \\max_{c \\in \\mathsf{deps}(d)} h(c)')} for speculative ${m('O(1)')} head congruence (unfolding the taller head first on mismatch); <code class="inline-code">theorem</code>s are sealed opaque.</li>
+            <li><strong>Substitution in v2.8.</strong> A naturality path can remain a nontrivial loop when its endpoints coincide. Conversion compares the supplied witness. Slice lifts preserve the base and fibre components.</li>
           </ol>
         </div>
       </section>
@@ -1346,7 +1347,7 @@ code.inline-code {
               <tr><th>Metatheoretic / Verification Property</th><th>Status</th></tr>
             </thead>
             <tbody>
-              <tr><td>Explicit Core checking &amp; <code class="inline-code">0</code>-axiom library (${m('8{,}281')} decls across 4 volumes: Yoneda, Fibrations, Topoi, HA Heart, GRR, Hasse/Deligne Weil, Eff)</td><td><span class="status-pill-ok">Checked (0 Axioms)</span></td></tr>
+              <tr><td>Explicit Core checking &amp; <code class="inline-code">0</code>-axiom library (${POSTER_SPEC_PINS.verifiedDeclarationsFormatted} declarations across 4 volumes including Yoneda, Fibrations, Topoi, HA Heart, GRR, Hasse/Deligne Weil, Eff)</td><td><span class="status-pill-ok">Checked (0 Axioms)</span></td></tr>
               <tr><td>LCF certificate solvers (<code class="inline-code">BigInt</code> Smith Normal Form, Gröbner bases, spectral sequences, trace/PCA reifiers) elaborated into Core terms</td><td><span class="status-pill-ok">Checked (LCF Core)</span></td></tr>
               <tr><td>Consistency models (${m('(\\Nat,+,0)')} for <code class="inline-code">WalkingEnd</code>; ${m('\\neg\\IsSet(\\SOne)')}; ${m('\\neg\\IsIso(\\mathsf{loop})')}; Kraus &amp; ${m('\\WType')} guards) &amp; <code class="inline-code">${POSTER_SPEC_PINS.ncRange}</code> (${m(String(POSTER_SPEC_PINS.testSuiteCount))} suites)</td><td><span class="status-pill-ok">Checked (${POSTER_SPEC_PINS.testSuiteCount} Suites)</span></td></tr>
               <tr><td>General user-declared higher-dimensional directed HIT schema (positivity &amp; coherence checker)</td><td><span class="status-pill-open">Open Research</span></td></tr>

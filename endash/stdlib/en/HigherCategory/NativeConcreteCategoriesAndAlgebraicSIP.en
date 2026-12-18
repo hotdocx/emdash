@@ -1,0 +1,1493 @@
+/-
+  Phase CC-3 (`ENDASH-V2-6-COMPREHENSION-COMMA-CATT-MODELS-AND-CONSOLIDATION-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.6.0`):
+  Module: `HigherCategory.NativeConcreteCategoriesAndAlgebraicSIP`
+
+  Closes Seam 1 & Seam 2 (Part 1 — First-Class Native `StructCat` Algebraic & Geometric `StrictCat 1`
+  Hierarchy, Native Kernel `FreeMonoidFun ⊣ ForgetMonoidFun`, & 100% Regime-1 Algebraic Structure
+  Identity Principle, `0` Axioms):
+    1. **Universal `StructCat` Faithfulness Equivalence, Hom-`hSet`, & `(∞, 1)`-Category Theorems (`0` Axioms)**:
+       - Proves `structHom_eq_equiv_baseEq` for ANY `StructCat K dObj dHom dHomIsProp dId dComp`:
+         `(m₁ = m₂) ≃ ((structForget C).map1 m₁ = (structForget C).map1 m₂)` with **judgmental `rfl` `right_inv`**
+         (`ap forget.map1 (structHomExt ... hBase) ≡ hBase`);
+       - Proves `structCatGrpd0_hom_isSet` (`IsSetGrpd (Obj (Hom C P Q))`) and
+         `structCatGrpd0_isNativeInfty1CatU1` (`IsNativeInfty1CatU1 C`, `∀ k : Nat`) for every `hSet`-based
+         `StructCat (GrpdCat 0) ...`;
+    2. **First-Class `StrictCat 1` Algebraic & Geometric Hierarchy (`0` `Cat1` Records, `0` Axioms)**:
+       - `SetCat : StrictCat 1`
+       - `PointedSetCat : StrictCat 1`
+       - `MonoidCat : StrictCat 1`
+       - `CommRingCat : StrictCat 1` (with lossless bridge to `HigherAlgebra.CommRing1`)
+       - `AffSchemeCat : StrictCat 1 := Op CommRingCat`
+       - `RModCat (R : Obj CommRingCat) : StrictCat 1` (with lossless bridge to `HigherAlgebra.RMod1`)
+    3. **Native `StrictCat 1` Došen Adjunction Calculus (`NativeAdjunctionU1`) & `FreeMonoidFun ⊣ ForgetMonoidFun`**:
+       - Defines transparent `NativeAdjunctionU1 A B F G` over native `FunCatCart` (`StrictCat 1`), proving
+         `nativeAdjMateLeftRightU1`, `nativeAdjMateRightLeftU1`, `nativeAdjHomEquivU1`,
+         `nativeAdj_dosen_cut_leftU1`, and `nativeAdj_dosen_cut_rightU1`;
+       - Proves HoTT encode-decode `list_isSet : ∀ X, IsSetGrpd X → IsSetGrpd (List X)`, constructs
+         **`FreeMonoidFun : Functor SetCat MonoidCat`** and **`ForgetMonoidFun : Functor MonoidCat SetCat`**
+         via `structMap` (`F(id) ≡ id` & `F(g ∘ f) ≡ F(g) ∘ F(f)` **by `rfl`**!), constructs
+         `freeMonoidUnit` & `freeMonoidCounit` via `structTransf`, and proves
+         **`freeForgetMonoidAdj : NativeAdjunctionU1 SetCat MonoidCat FreeMonoidFun ForgetMonoidFun`**!
+    4. **100% Regime-1 Algebraic Structure Identity Principle (`structCat_isUnivalentNativeInfty1CatU1`, `NC-45a`)**:
+       - Proves the universal transport-free `StructCat` univalence theorem `structCat_isUnivalentNativeInfty1CatU1`
+         directly on native `StrictCat 1`, instantiating **`IsUnivalentNativeInfty1CatU1`** on
+         **`SetCat`**, **`PointedSetCat`**, and **`MonoidCat`** (`(M =_{Obj MonoidCat} N) ≃ NativeEquiv1U1 MonoidCat M N`);
+       - **`NC-45a` (ii) Non-Collapse & Structure Sensitivity**:
+         * Coordinate-swap automorphism on `BoolPairXorMonoid` (`(Bool × Bool, xor)`) induces a provably
+           non-`rfl` equality path `boolPairSwapMonoidPath : BoolPairXorMonoid = BoolPairXorMonoid`
+           (`swapMonoidPath_ne_refl : boolPairSwapMonoidPath = rfl -> Empty`);
+         * `BoolXorMonoid` (`ℤ/2ℤ`) and `BoolAndMonoid` (`(Bool, true, and)`) share the exact same underlying
+           `SetCat` object (`BoolSetObj`) yet refute `NativeEquiv1U1 MonoidCat BoolXorMonoid BoolAndMonoid -> Empty`
+           and `(BoolXorMonoid = BoolAndMonoid) -> Empty`!
+-/
+
+import HigherCategory.NativeInfinityOneCategoriesAndSIP
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 1. Constructive `hProp` / `hSet` Closure & Encode-Decode `list_isSet` (`0` Axioms)
+-- ============================================================================
+
+theorem cc3Funext
+    {A : Type} {B : A -> Type}
+    {f g : forall (a : A), B a}
+    (h : forall (a : A), f a = g a) :
+    f = g := by
+  ext a
+  exact h a
+
+def cc3Happly
+    {A : Type} {B : A -> Type}
+    {f g : forall (a : A), B a}
+    (p : f = g) (a : A) : f a = g a :=
+  congrArg (fun (k : forall (x : A), B x) => k a) p
+
+theorem cc3_unit_isProp : IsProp Unit :=
+  fun (_ _ : Unit) => rfl
+
+theorem cc3_empty_isProp : IsProp Empty :=
+  fun (e : Empty) => Empty.rec (fun (_ : Empty) => forall (y : Empty), e = y) e
+
+theorem cc3_empty_isSet : IsSetGrpd Empty :=
+  fun (e : Empty) => Empty.rec (fun (_ : Empty) => forall (b : Empty) (p q : e = b), p = q) e
+
+def cc3_prod_eq {A B : Type} (u v : Prod A B) (p1 : u.fst = v.fst) (p2 : u.snd = v.snd) : u = v :=
+  Eq.rec A u.fst
+    (fun (a2 : A) (_ : u.fst = a2) => forall (b2 : B), u.snd = b2 -> (u.fst, u.snd) = (a2, b2))
+    (fun (b2 : B) (hb : u.snd = b2) => congrArg (fun (z : B) => (u.fst, z)) hb)
+    v.fst p1 v.snd p2
+
+theorem cc3_prod_eq_eta {A B : Type} (u v : Prod A B) (p : u = v) :
+    cc3_prod_eq u v
+      (congrArg (fun (z : Prod A B) => z.fst) p)
+      (congrArg (fun (z : Prod A B) => z.snd) p) = p :=
+  Eq.rec (Prod A B) u
+    (fun (v1 : Prod A B) (p1 : u = v1) =>
+      cc3_prod_eq u v1
+        (congrArg (fun (z : Prod A B) => z.fst) p1)
+        (congrArg (fun (z : Prod A B) => z.snd) p1) = p1)
+    rfl v p
+
+theorem cc3_prod_isProp {A B : Type} (hA : IsProp A) (hB : IsProp B) : IsProp (Prod A B) :=
+  fun (u v : Prod A B) => cc3_prod_eq u v (hA u.fst v.fst) (hB u.snd v.snd)
+
+theorem cc3_prod_isSet {A B : Type} (hA : IsSetGrpd A) (hB : IsSetGrpd B) : IsSetGrpd (Prod A B) :=
+  fun (u v : Prod A B) (p q : u = v) =>
+    let pf1 := congrArg (fun (z : Prod A B) => z.fst) p
+    let qf1 := congrArg (fun (z : Prod A B) => z.fst) q
+    let pf2 := congrArg (fun (z : Prod A B) => z.snd) p
+    let qf2 := congrArg (fun (z : Prod A B) => z.snd) q
+    calc
+      p = cc3_prod_eq u v pf1 pf2 := Eq.symm (cc3_prod_eq_eta u v p)
+      _ = cc3_prod_eq u v qf1 pf2 :=
+          congrArg (fun (e1 : u.fst = v.fst) => cc3_prod_eq u v e1 pf2) (hA u.fst v.fst pf1 qf1)
+      _ = cc3_prod_eq u v qf1 qf2 :=
+          congrArg (fun (e2 : u.snd = v.snd) => cc3_prod_eq u v qf1 e2) (hB u.snd v.snd pf2 qf2)
+      _ = q := cc3_prod_eq_eta u v q
+
+theorem cc3_pi_isProp {A : Type} {B : A -> Type} (hB : forall (a : A), IsProp (B a)) :
+    IsProp (forall (a : A), B a) :=
+  fun (f g : forall (a : A), B a) => cc3Funext (fun (a : A) => hB a (f a) (g a))
+
+theorem cc3_isProp_of_retract
+    {P Q : Type} (toQ : P -> Q) (fromQ : Q -> P)
+    (ret : forall (p : P), fromQ (toQ p) = p)
+    (hQ : IsProp Q) : IsProp P :=
+  fun (p1 p2 : P) =>
+    calc
+      p1 = fromQ (toQ p1) := Eq.symm (ret p1)
+      _ = fromQ (toQ p2) := congrArg fromQ (hQ (toQ p1) (toQ p2))
+      _ = p2 := ret p2
+
+/-- `funext` equivalence `(f = g) ≃ (∀ a, f a = g a)` when `∀ a, IsSetGrpd (B a)` (`0` axioms). -/
+theorem cc3_pi_isSet {A : Type} {B : A -> Type} (hB : forall (a : A), IsSetGrpd (B a)) :
+    IsSetGrpd (forall (a : A), B a) :=
+  fun (f g : forall (a : A), B a) =>
+    let Homotopy := forall (a : A), f a = g a
+    let hPropHom : IsProp Homotopy :=
+      cc3_pi_isProp (fun (a : A) => hB a (f a) (g a))
+    let norm : (f = g) -> (f = g) := fun (p : f = g) => @cc3Funext A B f g (@cc3Happly A B f g p)
+    let normId : f = f := @cc3Funext A B f f (@cc3Happly A B f f (rfl : f = f))
+    let normConst : forall (p q : f = g), norm p = norm q :=
+      fun (p q : f = g) =>
+        congrArg
+          (fun (h : Homotopy) => @cc3Funext A B f g h)
+          (hPropHom (@cc3Happly A B f g p) (@cc3Happly A B f g q))
+    let normLaw : forall (g1 : forall (a : A), B a) (p : f = g1),
+        Eq.trans
+          (Eq.symm normId)
+          (@cc3Funext A B f g1 (@cc3Happly A B f g1 p)) = p :=
+      fun (g1 : forall (a : A), B a) (p : f = g1) =>
+        Eq.rec (forall (a : A), B a) f
+          (fun (g2 : forall (a : A), B a) (p2 : f = g2) =>
+            Eq.trans
+              (Eq.symm normId)
+              (@cc3Funext A B f g2 (@cc3Happly A B f g2 p2)) = p2)
+          (sd4_symm_trans_self normId)
+          g1 p
+    fun (p q : f = g) =>
+      calc
+        p = Eq.trans (Eq.symm normId) (norm p) := Eq.symm (normLaw g p)
+        _ = Eq.trans (Eq.symm normId) (norm q) :=
+            congrArg (fun (r : f = g) => Eq.trans (Eq.symm normId) r) (normConst p q)
+        _ = q := normLaw g q
+
+theorem cc3_isProp_isProp (P : Type) : IsProp (IsProp P) :=
+  fun (h1 h2 : IsProp P) =>
+    let pIsSet : IsSetGrpd P :=
+      fun (x y : P) (p q : x = y) =>
+        let normLaw : forall (z : P) (r : x = z),
+            Eq.trans (Eq.symm (h1 x x)) (h1 x z) = r :=
+          fun (z : P) (r : x = z) =>
+            Eq.rec P x
+              (fun (z1 : P) (r1 : x = z1) => Eq.trans (Eq.symm (h1 x x)) (h1 x z1) = r1)
+              (sd4_symm_trans_self (h1 x x))
+              z r
+        Eq.trans (Eq.symm (normLaw y p)) (normLaw y q)
+    cc3_pi_isProp (fun (x : P) => cc3_pi_isProp (fun (y : P) => pIsSet x y)) h1 h2
+
+theorem cc3_isSet_isProp (X : Type) : IsProp (IsSetGrpd X) :=
+  cc3_pi_isProp (fun (x : X) =>
+    cc3_pi_isProp (fun (y : X) => cc3_isProp_isProp (x = y)))
+
+theorem cc3_bool_isSet : IsSetGrpd Bool :=
+  seg_bool_isSet
+
+def cc3ListRec {A : Type} (P : List A -> Type)
+    (hNil : P ([] : List A))
+    (hCons : forall (h : A) (t : List A), P t -> P (h :: t))
+    (xs : List A) : P xs := by
+  induction xs with
+  | nil => exact hNil
+  | cons h t ih => exact hCons h t ih
+
+def cc3ListRec1 {A : Type} (P : List A -> Type 1)
+    (hNil : P ([] : List A))
+    (hCons : forall (h : A) (t : List A), P t -> P (h :: t))
+    (xs : List A) : P xs := by
+  induction xs with
+  | nil => exact hNil
+  | cons h t ih => exact hCons h t ih
+
+/-- HoTT encode-decode equality code for `List X` (`0` axioms). -/
+def listEqCode (X : Type) : List X -> List X -> Type :=
+  cc3ListRec1
+    (fun (_ : List X) => List X -> Type)
+    (cc3ListRec1 (fun (_ : List X) => Type) Unit (fun (_ : X) (_ : List X) (_ : Type) => Empty))
+    (fun (x : X) (_ : List X) (ih : List X -> Type) =>
+      cc3ListRec1
+        (fun (_ : List X) => Type)
+        Empty
+        (fun (y : X) (ys : List X) (_ : Type) => Prod (x = y) (ih ys)))
+
+def listReflCode (X : Type) : forall (xs : List X), listEqCode X xs xs :=
+  cc3ListRec
+    (fun (xs : List X) => listEqCode X xs xs)
+    tt
+    (fun (_ : X) (_ : List X) (ih : _) => (rfl, ih))
+
+def listEncode (X : Type) (xs ys : List X) (p : xs = ys) : listEqCode X xs ys :=
+  Eq.ndrec (List X) xs (fun (zs : List X) => listEqCode X xs zs) (listReflCode X xs) ys p
+
+def listDecode (X : Type) : forall (xs ys : List X), listEqCode X xs ys -> xs = ys :=
+  cc3ListRec
+    (fun (xs : List X) => forall (ys : List X), listEqCode X xs ys -> xs = ys)
+    (cc3ListRec
+      (fun (ys : List X) => listEqCode X ([] : List X) ys -> ([] : List X) = ys)
+      (fun (_ : Unit) => rfl)
+      (fun (y : X) (ys : List X) (_ : _) (e : Empty) =>
+        Empty.rec (fun (_ : Empty) => ([] : List X) = (y :: ys)) e))
+    (fun (x : X) (xs : List X) (ih : forall (ys : List X), listEqCode X xs ys -> xs = ys) =>
+      cc3ListRec
+        (fun (ys : List X) => listEqCode X (x :: xs) ys -> (x :: xs) = ys)
+        (fun (e : Empty) => Empty.rec (fun (_ : Empty) => (x :: xs) = ([] : List X)) e)
+        (fun (y : X) (ys : List X) (_ : _) (c : Prod (x = y) (listEqCode X xs ys)) =>
+          Eq.rec X x
+            (fun (y1 : X) (_ : x = y1) => forall (ys1 : List X), xs = ys1 -> (x :: xs) = (y1 :: ys1))
+            (fun (ys1 : List X) (q : xs = ys1) => congrArg (fun (tl : List X) => x :: tl) q)
+            y c.fst ys (ih ys c.snd)))
+
+theorem listDecode_reflCode (X : Type) :
+    forall (xs : List X), listDecode X xs xs (listReflCode X xs) = rfl :=
+  cc3ListRec
+    (fun (xs : List X) => listDecode X xs xs (listReflCode X xs) = rfl)
+    rfl
+    (fun (x : X) (xs : List X) (ih : listDecode X xs xs (listReflCode X xs) = rfl) =>
+      congrArg (fun (q : xs = xs) => congrArg (fun (tl : List X) => x :: tl) q) ih)
+
+theorem listDecode_encode (X : Type) (xs ys : List X) (p : xs = ys) :
+    listDecode X xs ys (listEncode X xs ys p) = p :=
+  Eq.rec (List X) xs
+    (fun (zs : List X) (pz : xs = zs) => listDecode X xs zs (listEncode X xs zs pz) = pz)
+    (listDecode_reflCode X xs)
+    ys p
+
+theorem listEqCode_isProp (X : Type) (hX : IsSetGrpd X) :
+    forall (xs ys : List X), IsProp (listEqCode X xs ys) :=
+  cc3ListRec
+    (fun (xs : List X) => forall (ys : List X), IsProp (listEqCode X xs ys))
+    (cc3ListRec
+      (fun (ys : List X) => IsProp (listEqCode X ([] : List X) ys))
+      cc3_unit_isProp
+      (fun (_ : X) (_ : List X) (_ : _) => cc3_empty_isProp))
+    (fun (x : X) (_ : List X) (ih : forall (ys : List X), IsProp _) =>
+      cc3ListRec
+        (fun (ys : List X) => IsProp _)
+        cc3_empty_isProp
+        (fun (y : X) (ys : List X) (_ : _) => cc3_prod_isProp (hX x y) (ih ys)))
+
+/-- Constructive HoTT theorem: `IsSetGrpd X → IsSetGrpd (List X)` (`0` axioms). -/
+theorem list_isSet (X : Type) (hX : IsSetGrpd X) : IsSetGrpd (List X) :=
+  fun (xs ys : List X) =>
+    cc3_isProp_of_retract
+      (listEncode X xs ys)
+      (listDecode X xs ys)
+      (listDecode_encode X xs ys)
+      (listEqCode_isProp X hX xs ys)
+
+-- ============================================================================
+-- 2. Universal `StructCat` Faithfulness Equivalence, Hom-`hSet`, & `(∞, 1)`-Categories
+-- ============================================================================
+
+/-- **Universal `StructCat` Faithfulness Path Equivalence (`structHom_eq_equiv_baseEq`, `0` Axioms)**:
+    For EVERY `C = StructCat K dObj dHom dHomIsProp dId dComp`, morphism equality `(m₁ = m₂)` in
+    `Obj (Hom C P Q)` is equivalent to underlying base-arrow equality `(forget.map1 m₁ = forget.map1 m₂)`,
+    with **both `right_inv` (`rfl`!) and `left_inv` holding without any `IsSetGrpd` hypothesis**! -/
+def structHom_eq_equiv_baseEq
+    (dObj : Type -> Type)
+    (dHom : forall (X Y : Type), (X -> Y) -> dObj X -> dObj Y -> Type)
+    (dHomIsProp : forall (X Y : Type) (f : X -> Y) (u : dObj X) (v : dObj Y) (p q : dHom X Y f u v), p = q)
+    (dId : forall (X : Type) (u : dObj X), dHom X X (fun (x : X) => x) u u)
+    (dComp : forall (X Y Z : Type) (g : Y -> Z) (f : X -> Y) (u : dObj X) (v : dObj Y) (w : dObj Z),
+      dHom Y Z g v w -> dHom X Y f u v -> dHom X Z (fun (x : X) => g (f x)) u w)
+    (P Q : Obj (StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp))
+    (m1 m2 : Obj (Hom (StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp) P Q)) :
+    (m1 = m2) ≃
+      ((structForget (StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp)).map1 m1 =
+       (structForget (StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp)).map1 m2) :=
+  let C := StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp
+  let U := structForget C
+  (fun (p : m1 = m2) => congrArg (fun (m : Obj (Hom C P Q)) => U.map1 m) p,
+    (fun (hBase : U.map1 m1 = U.map1 m2) => structHomExt C P Q m1 m2 hBase,
+      (fun (p : m1 = m2) =>
+        Eq.rec (Obj (Hom C P Q)) m1
+          (fun (m2' : Obj (Hom C P Q)) (p' : m1 = m2') =>
+            structHomExt C P Q m1 m2' (congrArg (fun (m : Obj (Hom C P Q)) => U.map1 m) p') = p')
+          rfl m2 p,
+       fun (_ : U.map1 m1 = U.map1 m2) => rfl)))
+
+theorem structCatGrpd0_hom_isSet
+    (dObj : Type -> Type)
+    (dHom : forall (X Y : Type), (X -> Y) -> dObj X -> dObj Y -> Type)
+    (dHomIsProp : forall (X Y : Type) (f : X -> Y) (u : dObj X) (v : dObj Y) (p q : dHom X Y f u v), p = q)
+    (dId : forall (X : Type) (u : dObj X), dHom X X (fun (x : X) => x) u u)
+    (dComp : forall (X Y Z : Type) (g : Y -> Z) (f : X -> Y) (u : dObj X) (v : dObj Y) (w : dObj Z),
+      dHom Y Z g v w -> dHom X Y f u v -> dHom X Z (fun (x : X) => g (f x)) u w)
+    (P Q : Obj (StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp))
+    (hSetQ : IsSetGrpd Q.fst) :
+    IsSetGrpd (Obj (Hom (StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp) P Q)) :=
+  fun (m1 m2 : Obj (Hom (StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp) P Q)) =>
+    let eqv := structHom_eq_equiv_baseEq dObj dHom dHomIsProp dId dComp P Q m1 m2
+    let hArrowSet : IsSetGrpd (P.fst -> Q.fst) := cc3_pi_isSet (fun (_ : P.fst) => hSetQ)
+    cc3_isProp_of_retract
+      eqv.fst
+      eqv.snd.fst
+      eqv.snd.snd.fst
+      (hArrowSet _ _)
+
+/-- **Every `StructCat (GrpdCat 0) ...` Is a Genuine Native Synthetic `(∞, 1)`-Category
+    (`structCatGrpd0_isNativeInfty1CatU1`, `∀ k : Nat`, `0` Axioms)**! -/
+def structCatGrpd0_hom_isNativeOmegaGroupoid_at
+    (dObj : Type -> Type)
+    (dHom : forall (X Y : Type), (X -> Y) -> dObj X -> dObj Y -> Type)
+    (dHomIsProp : forall (X Y : Type) (f : X -> Y) (u : dObj X) (v : dObj Y) (p q : dHom X Y f u v), p = q)
+    (dId : forall (X : Type) (u : dObj X), dHom X X (fun (x : X) => x) u u)
+    (dComp : forall (X Y Z : Type) (g : Y -> Z) (f : X -> Y) (u : dObj X) (v : dObj Y) (w : dObj Z),
+      dHom Y Z g v w -> dHom X Y f u v -> dHom X Z (fun (x : X) => g (f x)) u w)
+    (P Q : Obj (StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp))
+    (k : Nat) :
+    IsInvertibleUpToU1 k (Hom (StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp) P Q) :=
+  pathCatU1_isNativeOmegaGroupoid_at k
+    (Obj (Hom (StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp) P Q))
+
+def structCatGrpd0_isNativeInfty1CatU1
+    (dObj : Type -> Type)
+    (dHom : forall (X Y : Type), (X -> Y) -> dObj X -> dObj Y -> Type)
+    (dHomIsProp : forall (X Y : Type) (f : X -> Y) (u : dObj X) (v : dObj Y) (p q : dHom X Y f u v), p = q)
+    (dId : forall (X : Type) (u : dObj X), dHom X X (fun (x : X) => x) u u)
+    (dComp : forall (X Y Z : Type) (g : Y -> Z) (f : X -> Y) (u : dObj X) (v : dObj Y) (w : dObj Z),
+      dHom Y Z g v w -> dHom X Y f u v -> dHom X Z (fun (x : X) => g (f x)) u w) :
+    IsNativeInfty1CatU1 (StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp) :=
+  fun (P Q : Obj (StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp)) (k : Nat) =>
+    structCatGrpd0_hom_isNativeOmegaGroupoid_at dObj dHom dHomIsProp dId dComp P Q k
+
+-- ============================================================================
+-- 3. First-Class `StrictCat 1` Algebraic & Geometric Hierarchy (`0` `Cat1` Records!)
+-- ============================================================================
+
+-- 3.1 `SetCat : StrictCat 1`
+def SetHomTriv (X Y : Type) (_ : X -> Y) (_ : IsSetGrpd X) (_ : IsSetGrpd Y) : Type :=
+  Unit
+
+def SetCat : StrictCat 1 :=
+  StructCat
+    (GrpdCat 0)
+    (fun (X : Type) => IsSetGrpd X)
+    SetHomTriv
+    (fun _ _ _ _ _ p q => cc3_unit_isProp p q)
+    (fun _ _ => tt)
+    (fun _ _ _ _ _ _ _ _ _ _ => tt)
+
+def setForget : Functor SetCat (GrpdCat 0) :=
+  structForget SetCat
+
+theorem setCat_hom_isSet (P Q : Obj SetCat) : IsSetGrpd (Obj (Hom SetCat P Q)) :=
+  structCatGrpd0_hom_isSet
+    (fun (X : Type) => IsSetGrpd X)
+    SetHomTriv
+    (fun _ _ _ _ _ p q => cc3_unit_isProp p q)
+    (fun _ _ => tt)
+    (fun _ _ _ _ _ _ _ _ _ _ => tt)
+    P Q Q.snd
+
+def setCat_isNativeInfty1Cat : IsNativeInfty1CatU1 SetCat :=
+  structCatGrpd0_isNativeInfty1CatU1
+    (fun (X : Type) => IsSetGrpd X)
+    SetHomTriv
+    (fun _ _ _ _ _ p q => cc3_unit_isProp p q)
+    (fun _ _ => tt)
+    (fun _ _ _ _ _ _ _ _ _ _ => tt)
+
+-- 3.2 `PointedSetCat : StrictCat 1`
+def PointedSetOn (X : Type) : Type :=
+  Prod X (IsSetGrpd X)
+
+def PointedSetCat : StrictCat 1 :=
+  StructCat
+    (GrpdCat 0)
+    PointedSetOn
+    (fun (X Y : Type) (f : X -> Y) (u : PointedSetOn X) (v : PointedSetOn Y) => f u.fst = v.fst)
+    (fun _ _ f u v p q => v.snd (f u.fst) v.fst p q)
+    (fun _ _ => rfl)
+    (fun _ Y _ g _ _ _ _ pg pf => Eq.trans (congrArg g pf) pg)
+
+theorem pointedSetCat_hom_isSet (P Q : Obj PointedSetCat) : IsSetGrpd (Obj (Hom PointedSetCat P Q)) :=
+  structCatGrpd0_hom_isSet
+    PointedSetOn
+    (fun (X Y : Type) (f : X -> Y) (u : PointedSetOn X) (v : PointedSetOn Y) => f u.fst = v.fst)
+    (fun _ _ f u v p q => v.snd (f u.fst) v.fst p q)
+    (fun _ _ => rfl)
+    (fun _ Y _ g _ _ _ _ pg pf => Eq.trans (congrArg g pf) pg)
+    P Q Q.snd.snd
+
+def pointedSetCat_isNativeInfty1Cat : IsNativeInfty1CatU1 PointedSetCat :=
+  structCatGrpd0_isNativeInfty1CatU1
+    PointedSetOn
+    (fun (X Y : Type) (f : X -> Y) (u : PointedSetOn X) (v : PointedSetOn Y) => f u.fst = v.fst)
+    (fun _ _ f u v p q => v.snd (f u.fst) v.fst p q)
+    (fun _ _ => rfl)
+    (fun _ Y _ g _ _ _ _ pg pf => Eq.trans (congrArg g pf) pg)
+
+-- 3.3 `MonoidCat : StrictCat 1`
+def MonoidLawsOn (M : Type) (one : M) (mul : M -> M -> M) : Type :=
+  Prod
+    (forall (a b c : M), mul (mul a b) c = mul a (mul b c))
+    (Prod
+      (forall (a : M), mul one a = a)
+      (forall (a : M), mul a one = a))
+
+theorem monoidLawsOn_isProp (M : Type) (hSet : IsSetGrpd M) (one : M) (mul : M -> M -> M) :
+    IsProp (MonoidLawsOn M one mul) :=
+  cc3_prod_isProp
+    (cc3_pi_isProp (fun a => cc3_pi_isProp (fun b => cc3_pi_isProp (fun c =>
+      hSet (mul (mul a b) c) (mul a (mul b c))))))
+    (cc3_prod_isProp
+      (cc3_pi_isProp (fun a => hSet (mul one a) a))
+      (cc3_pi_isProp (fun a => hSet (mul a one) a)))
+
+def MonoidOn (M : Type) : Type :=
+  Sigma (hSet : IsSetGrpd M),
+    Sigma (one : M),
+      Sigma (mul : M -> M -> M),
+        MonoidLawsOn M one mul
+
+def monSet {M : Type} (u : MonoidOn M) : IsSetGrpd M := u.fst
+def monOne {M : Type} (u : MonoidOn M) : M := u.snd.fst
+def monMul {M : Type} (u : MonoidOn M) : M -> M -> M := u.snd.snd.fst
+def monAssoc {M : Type} (u : MonoidOn M) := u.snd.snd.snd.fst
+def monOneMul {M : Type} (u : MonoidOn M) := u.snd.snd.snd.snd.fst
+def monMulOne {M : Type} (u : MonoidOn M) := u.snd.snd.snd.snd.snd
+
+def IsMonoidHomOn (M N : Type) (f : M -> N) (u : MonoidOn M) (v : MonoidOn N) : Type :=
+  Prod
+    (f (monOne u) = monOne v)
+    (forall (a b : M), f (monMul u a b) = monMul v (f a) (f b))
+
+theorem isMonoidHomOn_isProp (M N : Type) (f : M -> N) (u : MonoidOn M) (v : MonoidOn N) :
+    IsProp (IsMonoidHomOn M N f u v) :=
+  cc3_prod_isProp
+    (monSet v (f (monOne u)) (monOne v))
+    (cc3_pi_isProp (fun a => cc3_pi_isProp (fun b =>
+      monSet v (f (monMul u a b)) (monMul v (f a) (f b)))))
+
+def MonoidCat : StrictCat 1 :=
+  StructCat
+    (GrpdCat 0)
+    MonoidOn
+    IsMonoidHomOn
+    (fun M N f u v p q => isMonoidHomOn_isProp M N f u v p q)
+    (fun _ _ => (rfl, fun _ _ => rfl))
+    (fun M N P g f u v w pg pf =>
+      (Eq.trans (congrArg g pf.fst) pg.fst,
+       fun (a b : M) =>
+         Eq.trans (congrArg g (pf.snd a b)) (pg.snd (f a) (f b))))
+
+def monoidForgetGrpd : Functor MonoidCat (GrpdCat 0) :=
+  structForget MonoidCat
+
+theorem monoidCat_hom_isSet (M N : Obj MonoidCat) : IsSetGrpd (Obj (Hom MonoidCat M N)) :=
+  structCatGrpd0_hom_isSet
+    MonoidOn
+    IsMonoidHomOn
+    (fun X Y f u v p q => isMonoidHomOn_isProp X Y f u v p q)
+    (fun _ _ => (rfl, fun _ _ => rfl))
+    (fun X Y Z g f u v w pg pf =>
+      (Eq.trans (congrArg g pf.fst) pg.fst,
+       fun (a b : X) => Eq.trans (congrArg g (pf.snd a b)) (pg.snd (f a) (f b))))
+    M N (monSet N.snd)
+
+def monoidCat_isNativeInfty1Cat : IsNativeInfty1CatU1 MonoidCat :=
+  structCatGrpd0_isNativeInfty1CatU1
+    MonoidOn
+    IsMonoidHomOn
+    (fun X Y f u v p q => isMonoidHomOn_isProp X Y f u v p q)
+    (fun _ _ => (rfl, fun _ _ => rfl))
+    (fun X Y Z g f u v w pg pf =>
+      (Eq.trans (congrArg g pf.fst) pg.fst,
+       fun (a b : X) => Eq.trans (congrArg g (pf.snd a b)) (pg.snd (f a) (f b))))
+
+-- 3.4 `CommRingCat : StrictCat 1` & `AffSchemeCat := Op CommRingCat : StrictCat 1`
+def CommRingLawsOn (R : Type) (zero one : R) (add : R -> R -> R) (neg : R -> R) (mul : R -> R -> R) : Type :=
+  Prod (forall (a b c : R), add (add a b) c = add a (add b c))
+    (Prod (forall (a b : R), add a b = add b a)
+      (Prod (forall (a : R), add zero a = a)
+        (Prod (forall (a : R), add a zero = a)
+          (Prod (forall (a : R), add (neg a) a = zero)
+            (Prod (forall (a b c : R), mul (mul a b) c = mul a (mul b c))
+              (Prod (forall (a b : R), mul a b = mul b a)
+                (Prod (forall (a : R), mul one a = a)
+                  (Prod (forall (a : R), mul a one = a)
+                    (Prod (forall (a b c : R), mul a (add b c) = add (mul a b) (mul a c))
+                          (forall (a b c : R), mul (add a b) c = add (mul a c) (mul b c)))))))))))
+
+def CommRingOn (R : Type) : Type :=
+  Sigma (hSet : IsSetGrpd R),
+    Sigma (zero : R),
+      Sigma (one : R),
+        Sigma (add : R -> R -> R),
+          Sigma (neg : R -> R),
+            Sigma (mul : R -> R -> R),
+              CommRingLawsOn R zero one add neg mul
+
+def crOnSet {R : Type} (u : CommRingOn R) : IsSetGrpd R := u.fst
+def crOnZero {R : Type} (u : CommRingOn R) : R := u.snd.fst
+def crOnOne {R : Type} (u : CommRingOn R) : R := u.snd.snd.fst
+def crOnAdd {R : Type} (u : CommRingOn R) : R -> R -> R := u.snd.snd.snd.fst
+def crOnNeg {R : Type} (u : CommRingOn R) : R -> R := u.snd.snd.snd.snd.fst
+def crOnMul {R : Type} (u : CommRingOn R) : R -> R -> R := u.snd.snd.snd.snd.snd.fst
+def crOnLaws {R : Type} (u : CommRingOn R) := u.snd.snd.snd.snd.snd.snd
+
+def IsCommRingHomOn (R S : Type) (phi : R -> S) (u : CommRingOn R) (v : CommRingOn S) : Type :=
+  Prod
+    (phi (crOnZero u) = crOnZero v)
+    (Prod
+      (phi (crOnOne u) = crOnOne v)
+      (Prod
+        (forall (a b : R), phi (crOnAdd u a b) = crOnAdd v (phi a) (phi b))
+        (forall (a b : R), phi (crOnMul u a b) = crOnMul v (phi a) (phi b))))
+
+theorem isCommRingHomOn_isProp (R S : Type) (phi : R -> S) (u : CommRingOn R) (v : CommRingOn S) :
+    IsProp (IsCommRingHomOn R S phi u v) :=
+  cc3_prod_isProp
+    (crOnSet v (phi (crOnZero u)) (crOnZero v))
+    (cc3_prod_isProp
+      (crOnSet v (phi (crOnOne u)) (crOnOne v))
+      (cc3_prod_isProp
+        (cc3_pi_isProp (fun a => cc3_pi_isProp (fun b =>
+          crOnSet v (phi (crOnAdd u a b)) (crOnAdd v (phi a) (phi b)))))
+        (cc3_pi_isProp (fun a => cc3_pi_isProp (fun b =>
+          crOnSet v (phi (crOnMul u a b)) (crOnMul v (phi a) (phi b)))))))
+
+def CommRingCat : StrictCat 1 :=
+  StructCat
+    (GrpdCat 0)
+    CommRingOn
+    IsCommRingHomOn
+    (fun R S phi u v p q => isCommRingHomOn_isProp R S phi u v p q)
+    (fun _ _ => (rfl, (rfl, (fun _ _ => rfl, fun _ _ => rfl))))
+    (fun R S T psi phi u v w pPsi pPhi =>
+      (Eq.trans (congrArg psi pPhi.fst) pPsi.fst,
+        (Eq.trans (congrArg psi pPhi.snd.fst) pPsi.snd.fst,
+          (fun (a b : R) => Eq.trans (congrArg psi (pPhi.snd.snd.fst a b)) (pPsi.snd.snd.fst (phi a) (phi b)),
+           fun (a b : R) => Eq.trans (congrArg psi (pPhi.snd.snd.snd a b)) (pPsi.snd.snd.snd (phi a) (phi b))))))
+
+/-- **First-Class Native Affine Scheme Category (`AffSchemeCat : StrictCat 1`)**:
+    `Op CommRingCat` — 100% native `StrictCat 1` with `rfl`-associative/unital scheme morphisms! -/
+def AffSchemeCat : StrictCat 1 :=
+  Op CommRingCat
+
+theorem commRingCat_hom_isSet (R S : Obj CommRingCat) : IsSetGrpd (Obj (Hom CommRingCat R S)) :=
+  structCatGrpd0_hom_isSet
+    CommRingOn
+    IsCommRingHomOn
+    (fun X Y phi u v p q => isCommRingHomOn_isProp X Y phi u v p q)
+    (fun _ _ => (rfl, (rfl, (fun _ _ => rfl, fun _ _ => rfl))))
+    (fun X Y Z psi phi u v w pPsi pPhi =>
+      (Eq.trans (congrArg psi pPhi.fst) pPsi.fst,
+        (Eq.trans (congrArg psi pPhi.snd.fst) pPsi.snd.fst,
+          (fun (a b : X) => Eq.trans (congrArg psi (pPhi.snd.snd.fst a b)) (pPsi.snd.snd.fst (phi a) (phi b)),
+           fun (a b : X) => Eq.trans (congrArg psi (pPhi.snd.snd.snd a b)) (pPsi.snd.snd.snd (phi a) (phi b))))))
+    R S (crOnSet S.snd)
+
+theorem affSchemeCat_hom_isSet (U V : Obj AffSchemeCat) : IsSetGrpd (Obj (Hom AffSchemeCat U V)) :=
+  commRingCat_hom_isSet V U
+
+def commRingCat_isNativeInfty1Cat : IsNativeInfty1CatU1 CommRingCat :=
+  structCatGrpd0_isNativeInfty1CatU1
+    CommRingOn
+    IsCommRingHomOn
+    (fun X Y phi u v p q => isCommRingHomOn_isProp X Y phi u v p q)
+    (fun _ _ => (rfl, (rfl, (fun _ _ => rfl, fun _ _ => rfl))))
+    (fun X Y Z psi phi u v w pPsi pPhi =>
+      (Eq.trans (congrArg psi pPhi.fst) pPsi.fst,
+        (Eq.trans (congrArg psi pPhi.snd.fst) pPsi.snd.fst,
+          (fun (a b : X) => Eq.trans (congrArg psi (pPhi.snd.snd.fst a b)) (pPsi.snd.snd.fst (phi a) (phi b)),
+           fun (a b : X) => Eq.trans (congrArg psi (pPhi.snd.snd.snd a b)) (pPsi.snd.snd.snd (phi a) (phi b))))))
+
+-- 3.5 `RModCat (R : Obj CommRingCat) : StrictCat 1`
+def RModLawsOn (R : Type) (rU : CommRingOn R)
+    (M : Type) (zero : M) (add : M -> M -> M) (neg : M -> M) (smul : R -> M -> M) : Type :=
+  Prod (forall (x y z : M), add (add x y) z = add x (add y z))
+    (Prod (forall (x y : M), add x y = add y x)
+      (Prod (forall (x : M), add zero x = x)
+        (Prod (forall (x : M), add x zero = x)
+          (Prod (forall (x : M), add (neg x) x = zero)
+            (Prod (forall (x : M), smul (crOnOne rU) x = x)
+              (Prod (forall (r s : R) (x : M), smul (crOnMul rU r s) x = smul r (smul s x))
+                (Prod (forall (r : R), smul r zero = zero)
+                  (Prod (forall (x : M), smul (crOnZero rU) x = zero)
+                    (Prod (forall (r : R) (x y : M), smul r (add x y) = add (smul r x) (smul r y))
+                          (forall (r s : R) (x : M), smul (crOnAdd rU r s) x = add (smul r x) (smul s x)))))))))))
+
+def RModOn (R : Obj CommRingCat) (M : Type) : Type :=
+  Sigma (hSet : IsSetGrpd M),
+    Sigma (zero : M),
+      Sigma (add : M -> M -> M),
+        Sigma (neg : M -> M),
+          Sigma (smul : R.fst -> M -> M),
+            RModLawsOn R.fst R.snd M zero add neg smul
+
+def rmodOnSet (R : Obj CommRingCat) {M : Type} (u : RModOn R M) : IsSetGrpd M := u.fst
+def rmodOnZero (R : Obj CommRingCat) {M : Type} (u : RModOn R M) : M := u.snd.fst
+def rmodOnAdd (R : Obj CommRingCat) {M : Type} (u : RModOn R M) : M -> M -> M := u.snd.snd.fst
+def rmodOnNeg (R : Obj CommRingCat) {M : Type} (u : RModOn R M) : M -> M := u.snd.snd.snd.fst
+def rmodOnSmul (R : Obj CommRingCat) {M : Type} (u : RModOn R M) : R.fst -> M -> M := u.snd.snd.snd.snd.fst
+def rmodOnLaws (R : Obj CommRingCat) {M : Type} (u : RModOn R M) := u.snd.snd.snd.snd.snd
+
+def IsRModHomOn (R : Obj CommRingCat) (M N : Type) (f : M -> N) (u : RModOn R M) (v : RModOn R N) : Type :=
+  Prod
+    (f (rmodOnZero R u) = rmodOnZero R v)
+    (Prod
+      (forall (x y : M), f (rmodOnAdd R u x y) = rmodOnAdd R v (f x) (f y))
+      (forall (r : R.fst) (x : M), f (rmodOnSmul R u r x) = rmodOnSmul R v r (f x)))
+
+theorem isRModHomOn_isProp (R : Obj CommRingCat) (M N : Type) (f : M -> N) (u : RModOn R M) (v : RModOn R N) :
+    IsProp (IsRModHomOn R M N f u v) :=
+  cc3_prod_isProp
+    (rmodOnSet R v (f (rmodOnZero R u)) (rmodOnZero R v))
+    (cc3_prod_isProp
+      (cc3_pi_isProp (fun x => cc3_pi_isProp (fun y =>
+        rmodOnSet R v (f (rmodOnAdd R u x y)) (rmodOnAdd R v (f x) (f y)))))
+      (cc3_pi_isProp (fun r => cc3_pi_isProp (fun x =>
+        rmodOnSet R v (f (rmodOnSmul R u r x)) (rmodOnSmul R v r (f x))))))
+
+def RModCat (R : Obj CommRingCat) : StrictCat 1 :=
+  StructCat
+    (GrpdCat 0)
+    (RModOn R)
+    (IsRModHomOn R)
+    (fun M N f u v p q => isRModHomOn_isProp R M N f u v p q)
+    (fun _ _ => (rfl, (fun _ _ => rfl, fun _ _ => rfl)))
+    (fun M N P g f u v w pg pf =>
+      (Eq.trans (congrArg g pf.fst) pg.fst,
+        (fun (x y : M) => Eq.trans (congrArg g (pf.snd.fst x y)) (pg.snd.fst (f x) (f y)),
+         fun (r : R.fst) (x : M) => Eq.trans (congrArg g (pf.snd.snd r x)) (pg.snd.snd r (f x)))))
+
+theorem rmodCat_hom_isSet (R : Obj CommRingCat) (M N : Obj (RModCat R)) :
+    IsSetGrpd (Obj (Hom (RModCat R) M N)) :=
+  structCatGrpd0_hom_isSet
+    (RModOn R)
+    (IsRModHomOn R)
+    (fun X Y f u v p q => isRModHomOn_isProp R X Y f u v p q)
+    (fun _ _ => (rfl, (fun _ _ => rfl, fun _ _ => rfl)))
+    (fun X Y Z g f u v w pg pf =>
+      (Eq.trans (congrArg g pf.fst) pg.fst,
+        (fun (x y : X) => Eq.trans (congrArg g (pf.snd.fst x y)) (pg.snd.fst (f x) (f y)),
+         fun (r : R.fst) (x : X) => Eq.trans (congrArg g (pf.snd.snd r x)) (pg.snd.snd r (f x)))))
+    M N (rmodOnSet R N.snd)
+
+def rmodCat_isNativeInfty1Cat (R : Obj CommRingCat) : IsNativeInfty1CatU1 (RModCat R) :=
+  structCatGrpd0_isNativeInfty1CatU1
+    (RModOn R)
+    (IsRModHomOn R)
+    (fun X Y f u v p q => isRModHomOn_isProp R X Y f u v p q)
+    (fun _ _ => (rfl, (fun _ _ => rfl, fun _ _ => rfl)))
+    (fun X Y Z g f u v w pg pf =>
+      (Eq.trans (congrArg g pf.fst) pg.fst,
+        (fun (x y : X) => Eq.trans (congrArg g (pf.snd.fst x y)) (pg.snd.fst (f x) (f y)),
+         fun (r : R.fst) (x : X) => Eq.trans (congrArg g (pf.snd.snd r x)) (pg.snd.snd r (f x)))))
+
+-- ============================================================================
+-- 4. Native `StrictCat 1` Došen Adjunction Calculus (`NativeAdjunctionU1`) &
+--    `FreeMonoidFun ⊣ ForgetMonoidFun` (`0` `Cat1` Records, `0` Axioms!)
+-- ============================================================================
+
+def idFunU1 (C : StrictCat 1) : Functor C C :=
+  fun^f (x : C) : C => x
+
+/-- Transparent Došen adjunction between large native `StrictCat 1` ω-categories (`FunCatCart` units/counits!). -/
+def NativeAdjunctionU1 (A B : StrictCat 1) (F : Functor A B) (G : Functor B A) : Type 1 :=
+  Sigma (unit : Obj (Hom (FunCatCart A A) (idFunU1 A) (G ∘ F))),
+    Sigma (counit : Obj (Hom (FunCatCart B B) (F ∘ G) (idFunU1 B))),
+      ProdU1
+        (forall (a : Obj A),
+          compCat B (counit.atObj (F.map0 a)) (F.map1 (unit.atObj a)) = idCat B (F.map0 a))
+        (forall (b : Obj B),
+          compCat A (G.map1 (counit.atObj b)) (unit.atObj (G.map0 b)) = idCat A (G.map0 b))
+
+def nativeAdjUnitAtU1 {A B : StrictCat 1} {F : Functor A B} {G : Functor B A}
+    (adj : NativeAdjunctionU1 A B F G) (a : Obj A) : Obj (Hom A a (G.map0 (F.map0 a))) :=
+  adj.fst.atObj a
+
+def nativeAdjCounitAtU1 {A B : StrictCat 1} {F : Functor A B} {G : Functor B A}
+    (adj : NativeAdjunctionU1 A B F G) (b : Obj B) : Obj (Hom B (F.map0 (G.map0 b)) b) :=
+  adj.snd.fst.atObj b
+
+def nativeAdjMateRightU1 {A B : StrictCat 1} {F : Functor A B} {G : Functor B A}
+    (adj : NativeAdjunctionU1 A B F G) {a : Obj A} {b : Obj B}
+    (k : Obj (Hom B (F.map0 a) b)) : Obj (Hom A a (G.map0 b)) :=
+  compCat A (G.map1 k) (nativeAdjUnitAtU1 adj a)
+
+def nativeAdjMateLeftU1 {A B : StrictCat 1} {F : Functor A B} {G : Functor B A}
+    (adj : NativeAdjunctionU1 A B F G) {a : Obj A} {b : Obj B}
+    (h : Obj (Hom A a (G.map0 b))) : Obj (Hom B (F.map0 a) b) :=
+  compCat B (nativeAdjCounitAtU1 adj b) (F.map1 h)
+
+theorem nativeAdjMateLeftRightU1
+    {A B : StrictCat 1} {F : Functor A B} {G : Functor B A}
+    (adj : NativeAdjunctionU1 A B F G)
+    (a : Obj A) (b : Obj B) (k : Obj (Hom B (F.map0 a) b)) :
+    nativeAdjMateLeftU1 adj (nativeAdjMateRightU1 adj k) = k :=
+  let Fa := F.map0 a
+  let natEps :
+      compCat B k (adj.snd.fst.atObj Fa) =
+        compCat B (adj.snd.fst.atObj b) (F.map1 (G.map1 k)) :=
+    strictNatEq adj.snd.fst Fa b k
+  calc
+    compCat B (adj.snd.fst.atObj b) (compCat B (F.map1 (G.map1 k)) (F.map1 (adj.fst.atObj a)))
+      = compCat B (compCat B (adj.snd.fst.atObj b) (F.map1 (G.map1 k))) (F.map1 (adj.fst.atObj a)) := rfl
+    _ = compCat B (compCat B k (adj.snd.fst.atObj Fa)) (F.map1 (adj.fst.atObj a)) :=
+        sd4Ap (fun (u : Obj (Hom B (F.map0 (G.map0 Fa)) b)) => compCat B u (F.map1 (adj.fst.atObj a)))
+          (Eq.symm natEps)
+    _ = compCat B k (compCat B (adj.snd.fst.atObj Fa) (F.map1 (adj.fst.atObj a))) := rfl
+    _ = compCat B k (idCat B Fa) :=
+        sd4Ap (fun (v : Obj (Hom B Fa Fa)) => compCat B k v) (adj.snd.snd.fst a)
+    _ = k := rfl
+
+theorem nativeAdjMateRightLeftU1
+    {A B : StrictCat 1} {F : Functor A B} {G : Functor B A}
+    (adj : NativeAdjunctionU1 A B F G)
+    (a : Obj A) (b : Obj B) (h : Obj (Hom A a (G.map0 b))) :
+    nativeAdjMateRightU1 adj (nativeAdjMateLeftU1 adj h) = h :=
+  let Gb := G.map0 b
+  let natEta :
+      compCat A (G.map1 (F.map1 h)) (adj.fst.atObj a) =
+        compCat A (adj.fst.atObj Gb) h :=
+    strictNatEq adj.fst a Gb h
+  calc
+    compCat A (compCat A (G.map1 (adj.snd.fst.atObj b)) (G.map1 (F.map1 h))) (adj.fst.atObj a)
+      = compCat A (G.map1 (adj.snd.fst.atObj b)) (compCat A (G.map1 (F.map1 h)) (adj.fst.atObj a)) := rfl
+    _ = compCat A (G.map1 (adj.snd.fst.atObj b)) (compCat A (adj.fst.atObj Gb) h) :=
+        sd4Ap (fun (u : Obj (Hom A a (G.map0 (F.map0 Gb)))) => compCat A (G.map1 (adj.snd.fst.atObj b)) u)
+          natEta
+    _ = compCat A (compCat A (G.map1 (adj.snd.fst.atObj b)) (adj.fst.atObj Gb)) h := rfl
+    _ = compCat A (idCat A Gb) h :=
+        sd4Ap (fun (v : Obj (Hom A Gb Gb)) => compCat A v h) (adj.snd.snd.snd b)
+    _ = h := rfl
+
+theorem nativeAdj_dosen_cut_leftU1
+    {A B : StrictCat 1} {F : Functor A B} {G : Functor B A}
+    (adj : NativeAdjunctionU1 A B F G)
+    {a0 a1 : Obj A} {b : Obj B}
+    (g : Obj (Hom A a0 a1))
+    (k : Obj (Hom B (F.map0 a1) b)) :
+    nativeAdjMateLeftU1 adj (compCat A (nativeAdjMateRightU1 adj k) g) =
+      compCat B k (F.map1 g) :=
+  calc
+    compCat B (adj.snd.fst.atObj b) (compCat B (F.map1 (nativeAdjMateRightU1 adj k)) (F.map1 g))
+      = compCat B (nativeAdjMateLeftU1 adj (nativeAdjMateRightU1 adj k)) (F.map1 g) := rfl
+    _ = compCat B k (F.map1 g) :=
+        sd4Ap (fun (u : Obj (Hom B (F.map0 a1) b)) => compCat B u (F.map1 g))
+          (nativeAdjMateLeftRightU1 adj a1 b k)
+
+theorem nativeAdj_dosen_cut_rightU1
+    {A B : StrictCat 1} {F : Functor A B} {G : Functor B A}
+    (adj : NativeAdjunctionU1 A B F G)
+    {a : Obj A} {b0 b1 : Obj B}
+    (h : Obj (Hom A a (G.map0 b0)))
+    (g : Obj (Hom B b0 b1)) :
+    nativeAdjMateRightU1 adj (compCat B g (nativeAdjMateLeftU1 adj h)) =
+      compCat A (G.map1 g) h :=
+  let natEps :
+      compCat B g (adj.snd.fst.atObj b0) =
+        compCat B (adj.snd.fst.atObj b1) (F.map1 (G.map1 g)) :=
+    strictNatEq adj.snd.fst b0 b1 g
+  calc
+    compCat A (G.map1 (compCat B g (compCat B (adj.snd.fst.atObj b0) (F.map1 h)))) (adj.fst.atObj a)
+      = compCat A (G.map1 (compCat B (compCat B g (adj.snd.fst.atObj b0)) (F.map1 h))) (adj.fst.atObj a) := rfl
+    _ = compCat A (G.map1 (compCat B (compCat B (adj.snd.fst.atObj b1) (F.map1 (G.map1 g))) (F.map1 h))) (adj.fst.atObj a) :=
+        sd4Ap (fun (u : Obj (Hom B (F.map0 (G.map0 b0)) b1)) =>
+          compCat A (G.map1 (compCat B u (F.map1 h))) (adj.fst.atObj a)) natEps
+    _ = nativeAdjMateRightU1 adj (nativeAdjMateLeftU1 adj (compCat A (G.map1 g) h)) := rfl
+    _ = compCat A (G.map1 g) h :=
+        nativeAdjMateRightLeftU1 adj a b1 (compCat A (G.map1 g) h)
+
+/-- Locally-small (`Type 0`) Hom-equivalence `(F(a) →_B b) ≃ (a →_A G(b))` when `Hom A` and `Hom B` live in `Type 0`! -/
+def nativeAdjHomEquivLocallySmall
+    {A B : StrictCat 1} {F : Functor A B} {G : Functor B A}
+    (adj : NativeAdjunctionU1 A B F G) (a : Obj A) (b : Obj B) :
+    Sigma (toFn : Obj (Hom B (F.map0 a) b) -> Obj (Hom A a (G.map0 b))),
+      Sigma (invFn : Obj (Hom A a (G.map0 b)) -> Obj (Hom B (F.map0 a) b)),
+        ProdU1
+          (forall (k : Obj (Hom B (F.map0 a) b)), invFn (toFn k) = k)
+          (forall (h : Obj (Hom A a (G.map0 b))), toFn (invFn h) = h) :=
+  (fun (k : Obj (Hom B (F.map0 a) b)) => nativeAdjMateRightU1 adj k,
+    (fun (h : Obj (Hom A a (G.map0 b))) => nativeAdjMateLeftU1 adj h,
+      (fun (k : Obj (Hom B (F.map0 a) b)) => nativeAdjMateLeftRightU1 adj a b k,
+       fun (h : Obj (Hom A a (G.map0 b))) => nativeAdjMateRightLeftU1 adj a b h)))
+
+-- Free Monoid `List X` operations & laws:
+def cc3ListAppend (X : Type) (xs ys : List X) : List X :=
+  cc3ListRec (fun (_ : List X) => List X) ys (fun (h : X) (_ : List X) (acc : List X) => h :: acc) xs
+
+theorem cc3ListAppend_nil_right (X : Type) :
+    forall (xs : List X), cc3ListAppend X xs ([] : List X) = xs :=
+  cc3ListRec
+    (fun (xs : List X) => cc3ListAppend X xs ([] : List X) = xs)
+    rfl
+    (fun (h : X) (_ : List X) (ih : _) => congrArg (fun (tl : List X) => h :: tl) ih)
+
+theorem cc3ListAppend_assoc (X : Type) (xs ys zs : List X) :
+    cc3ListAppend X (cc3ListAppend X xs ys) zs = cc3ListAppend X xs (cc3ListAppend X ys zs) :=
+  cc3ListRec
+    (fun (l : List X) =>
+      cc3ListAppend X (cc3ListAppend X l ys) zs = cc3ListAppend X l (cc3ListAppend X ys zs))
+    rfl
+    (fun (h : X) (_ : List X) (ih : _) => congrArg (fun (tl : List X) => h :: tl) ih)
+    xs
+
+def cc3ListMap (X Y : Type) (f : X -> Y) (xs : List X) : List Y :=
+  cc3ListRec (fun (_ : List X) => List Y) ([] : List Y) (fun (h : X) (_ : List X) (acc : List Y) => f h :: acc) xs
+
+theorem cc3ListMap_append (X Y : Type) (f : X -> Y) (xs ys : List X) :
+    cc3ListMap X Y f (cc3ListAppend X xs ys) =
+      cc3ListAppend Y (cc3ListMap X Y f xs) (cc3ListMap X Y f ys) :=
+  cc3ListRec
+    (fun (l : List X) =>
+      cc3ListMap X Y f (cc3ListAppend X l ys) =
+        cc3ListAppend Y (cc3ListMap X Y f l) (cc3ListMap X Y f ys))
+    rfl
+    (fun (h : X) (_ : List X) (ih : _) => congrArg (fun (tl : List Y) => f h :: tl) ih)
+    xs
+
+theorem cc3ListMap_id_pt (X : Type) :
+    forall (xs : List X), cc3ListMap X X (fun (x : X) => x) xs = xs :=
+  cc3ListRec
+    (fun (xs : List X) => cc3ListMap X X (fun (x : X) => x) xs = xs)
+    rfl
+    (fun (h : X) (_ : List X) (ih : _) => congrArg (fun (tl : List X) => h :: tl) ih)
+
+theorem cc3ListMap_comp_pt (X Y Z : Type) (g : Y -> Z) (f : X -> Y) :
+    forall (xs : List X),
+      cc3ListMap X Z (fun (x : X) => g (f x)) xs = cc3ListMap Y Z g (cc3ListMap X Y f xs) :=
+  cc3ListRec
+    (fun (xs : List X) =>
+      cc3ListMap X Z (fun (x : X) => g (f x)) xs = cc3ListMap Y Z g (cc3ListMap X Y f xs))
+    rfl
+    (fun (h : X) (_ : List X) (ih : _) => congrArg (fun (tl : List Z) => g (f h) :: tl) ih)
+
+def freeMonoidOnSet (S : Obj SetCat) : Obj MonoidCat :=
+  (List S.fst,
+    (list_isSet S.fst S.snd,
+      (([] : List S.fst),
+        (cc3ListAppend S.fst,
+          (cc3ListAppend_assoc S.fst,
+            ((fun (_ : List S.fst) => rfl),
+             cc3ListAppend_nil_right S.fst))))))
+
+/-- **Native Strict Forgetful Functor `ForgetMonoidFun : Functor MonoidCat SetCat`** (`rfl` on `id` & `∘`!). -/
+def ForgetMonoidFun : Functor MonoidCat SetCat :=
+  structMap
+    MonoidCat
+    SetCat
+    (fun (M : Obj MonoidCat) => (M.fst, monSet M.snd))
+    (fun (M N : Obj MonoidCat) (f : M.fst -> N.fst) (_ : IsMonoidHomOn M.fst N.fst f M.snd N.snd) =>
+      structHomMk SetCat (M.fst, monSet M.snd) (N.fst, monSet N.snd) f tt)
+    (fun (_ : Obj MonoidCat) => rfl)
+    (fun _ _ _ _ _ _ _ => rfl)
+
+/-- **Native Strict Free-Monoid Functor `FreeMonoidFun : Functor SetCat MonoidCat`** (`rfl` on `id` & `∘`!). -/
+def FreeMonoidFun : Functor SetCat MonoidCat :=
+  structMap
+    SetCat
+    MonoidCat
+    freeMonoidOnSet
+    (fun (S T : Obj SetCat) (f : S.fst -> T.fst) (_ : Unit) =>
+      structHomMk
+        MonoidCat
+        (freeMonoidOnSet S)
+        (freeMonoidOnSet T)
+        (cc3ListMap S.fst T.fst f)
+        (rfl, cc3ListMap_append S.fst T.fst f))
+    (fun (S : Obj SetCat) => cc3Funext (cc3ListMap_id_pt S.fst))
+    (fun (S T U : Obj SetCat) (g : T.fst -> U.fst) (f : S.fst -> T.fst) (_ _ : Unit) =>
+      cc3Funext (cc3ListMap_comp_pt S.fst T.fst U.fst g f))
+
+theorem freeMonoid_map_id_rfl (S : Obj SetCat) :
+    FreeMonoidFun.map1 (idCat SetCat S) = idCat MonoidCat (FreeMonoidFun.map0 S) :=
+  rfl
+
+theorem freeMonoid_map_comp_rfl (S T U : Obj SetCat)
+    (f : Obj (Hom SetCat S T)) (g : Obj (Hom SetCat T U)) :
+    FreeMonoidFun.map1 (compCat SetCat g f) =
+      compCat MonoidCat (FreeMonoidFun.map1 g) (FreeMonoidFun.map1 f) :=
+  rfl
+
+def freeMonoidUnit :
+    Obj (Hom (FunCatCart SetCat SetCat) (idFunU1 SetCat) (ForgetMonoidFun ∘ FreeMonoidFun)) :=
+  structTransf
+    SetCat
+    SetCat
+    (idFunU1 SetCat)
+    (ForgetMonoidFun ∘ FreeMonoidFun)
+    (fun (S : Obj SetCat) =>
+      structHomMk SetCat S ((ForgetMonoidFun ∘ FreeMonoidFun).map0 S) (fun (x : S.fst) => x :: []) tt)
+    (fun _ _ _ => rfl)
+
+def listFoldMonoid (M : Obj MonoidCat) (xs : List M.fst) : M.fst :=
+  cc3ListRec (fun (_ : List M.fst) => M.fst) (monOne M.snd)
+    (fun (h : M.fst) (_ : List M.fst) (acc : M.fst) => monMul M.snd h acc) xs
+
+theorem listFoldMonoid_append (M : Obj MonoidCat) (xs ys : List M.fst) :
+    listFoldMonoid M (cc3ListAppend M.fst xs ys) =
+      monMul M.snd (listFoldMonoid M xs) (listFoldMonoid M ys) :=
+  cc3ListRec
+    (fun (l : List M.fst) =>
+      listFoldMonoid M (cc3ListAppend M.fst l ys) =
+        monMul M.snd (listFoldMonoid M l) (listFoldMonoid M ys))
+    (Eq.symm (monOneMul M.snd (listFoldMonoid M ys)))
+    (fun (h : M.fst) (rest : List M.fst) (ih : _) =>
+      calc
+        monMul M.snd h (listFoldMonoid M (cc3ListAppend M.fst rest ys))
+          = monMul M.snd h (monMul M.snd (listFoldMonoid M rest) (listFoldMonoid M ys)) :=
+            congrArg (monMul M.snd h) ih
+        _ = monMul M.snd (monMul M.snd h (listFoldMonoid M rest)) (listFoldMonoid M ys) :=
+            Eq.symm (monAssoc M.snd h (listFoldMonoid M rest) (listFoldMonoid M ys)))
+    xs
+
+theorem listFoldMonoid_hom_nat
+    (M N : Obj MonoidCat) (f : M.fst -> N.fst) (pf : IsMonoidHomOn M.fst N.fst f M.snd N.snd) :
+    forall (xs : List M.fst),
+      f (listFoldMonoid M xs) = listFoldMonoid N (cc3ListMap M.fst N.fst f xs) :=
+  cc3ListRec
+    (fun (xs : List M.fst) =>
+      f (listFoldMonoid M xs) = listFoldMonoid N (cc3ListMap M.fst N.fst f xs))
+    pf.fst
+    (fun (h : M.fst) (rest : List M.fst) (ih : _) =>
+      calc
+        f (monMul M.snd h (listFoldMonoid M rest))
+          = monMul N.snd (f h) (f (listFoldMonoid M rest)) := pf.snd h (listFoldMonoid M rest)
+        _ = monMul N.snd (f h) (listFoldMonoid N (cc3ListMap M.fst N.fst f rest)) :=
+            congrArg (monMul N.snd (f h)) ih)
+
+def freeMonoidCounit :
+    Obj (Hom (FunCatCart MonoidCat MonoidCat) (FreeMonoidFun ∘ ForgetMonoidFun) (idFunU1 MonoidCat)) :=
+  structTransf
+    MonoidCat
+    MonoidCat
+    (FreeMonoidFun ∘ ForgetMonoidFun)
+    (idFunU1 MonoidCat)
+    (fun (M : Obj MonoidCat) =>
+      structHomMk
+        MonoidCat
+        ((FreeMonoidFun ∘ ForgetMonoidFun).map0 M)
+        M
+        (listFoldMonoid M)
+        (rfl, listFoldMonoid_append M))
+    (fun (M N : Obj MonoidCat) (m : Obj (Hom MonoidCat M N)) =>
+      cc3Funext
+        (listFoldMonoid_hom_nat
+          M N
+          ((structForget MonoidCat).map1 m)
+          (structHomLaw MonoidCat M N m)))
+
+theorem freeMonoid_zig_pt (X : Type) (hX : IsSetGrpd X) :
+    forall (xs : List X),
+      listFoldMonoid (freeMonoidOnSet (X, hX))
+        (cc3ListMap X (List X) (fun (x : X) => x :: []) xs) = xs :=
+  cc3ListRec
+    (fun (xs : List X) =>
+      listFoldMonoid (freeMonoidOnSet (X, hX))
+        (cc3ListMap X (List X) (fun (x : X) => x :: []) xs) = xs)
+    rfl
+    (fun (h : X) (_ : List X) (ih : _) => congrArg (fun (tl : List X) => h :: tl) ih)
+
+/-- **Native Kernel `FreeMonoidFun ⊣ ForgetMonoidFun` Adjunction (`freeForgetMonoidAdj`, `0` Axioms)**! -/
+def freeForgetMonoidAdj :
+    NativeAdjunctionU1 SetCat MonoidCat FreeMonoidFun ForgetMonoidFun :=
+  (freeMonoidUnit,
+    (freeMonoidCounit,
+      (fun (S : Obj SetCat) =>
+        structHomExt
+          MonoidCat
+          (FreeMonoidFun.map0 S)
+          (FreeMonoidFun.map0 S)
+          (compCat MonoidCat (freeMonoidCounit.atObj (FreeMonoidFun.map0 S))
+            (FreeMonoidFun.map1 (freeMonoidUnit.atObj S)))
+          (idCat MonoidCat (FreeMonoidFun.map0 S))
+          (cc3Funext (freeMonoid_zig_pt S.fst S.snd)),
+       fun (M : Obj MonoidCat) =>
+        structHomExt
+          SetCat
+          (ForgetMonoidFun.map0 M)
+          (ForgetMonoidFun.map0 M)
+          (compCat SetCat (ForgetMonoidFun.map1 (freeMonoidCounit.atObj M))
+            (freeMonoidUnit.atObj (ForgetMonoidFun.map0 M)))
+          (idCat SetCat (ForgetMonoidFun.map0 M))
+          (cc3Funext (fun (a : M.fst) => monMulOne M.snd a)))))
+
+-- ============================================================================
+-- 5. Universal Regime-1 `StructCat` Structure Identity Principle &
+--    `IsUnivalentNativeInfty1CatU1` on `SetCat`, `PointedSetCat`, & `MonoidCat` (`NC-45a`)
+-- ============================================================================
+
+def StructVertIso (K : StrictCat 1) (dObj : Obj K -> Type)
+    (dHom : forall (x y : Obj K), Obj (Hom K x y) -> dObj x -> dObj y -> Type)
+    (x : Obj K) (u v : dObj x) : Type :=
+  Prod (dHom x x (idCat K x) u v) (dHom x x (idCat K x) v u)
+
+def idToStructVertIso (K : StrictCat 1) (dObj : Obj K -> Type)
+    (dHom : forall (x y : Obj K), Obj (Hom K x y) -> dObj x -> dObj y -> Type)
+    (dId : forall (x : Obj K) (u : dObj x), dHom x x (idCat K x) u u)
+    (x : Obj K) (u v : dObj x) (p : u = v) : StructVertIso K dObj dHom x u v :=
+  Eq.ndrec (dObj x) u (fun (w : dObj x) => StructVertIso K dObj dHom x u w) (dId x u, dId x u) v p
+
+def IsUnivalentStructFiber (K : StrictCat 1) (dObj : Obj K -> Type)
+    (dHom : forall (x y : Obj K), Obj (Hom K x y) -> dObj x -> dObj y -> Type)
+    (dId : forall (x : Obj K) (u : dObj x), dHom x x (idCat K x) u u) : Type 1 :=
+  forall (x : Obj K) (u v : dObj x), IsEquivMap (idToStructVertIso K dObj dHom dId x u v)
+
+/-- **Universal Transport-Free Regime-1 `StructCat` Structure Identity Principle
+    (`structCat_isUnivalentNativeInfty1CatU1`, `0` Axioms)**:
+    For ANY native univalent `(∞, 1)`-category `K : StrictCat 1` (`e.g. GrpdCat 0`) and ANY
+    fiber-univalent `StructCat K dObj dHom dHomIsProp dId dComp`, the native `StrictCat 1`
+    `StructCat K ...` is **directly Rezk-univalent (`IsUnivalentNativeInfty1CatU1`)**! -/
+def structCat_isUnivalentNativeInfty1CatU1
+    (K : StrictCat 1)
+    (hUnivK : IsUnivalentNativeInfty1CatU1 K)
+    (dObj : Obj K -> Type)
+    (dHom : forall (x y : Obj K), Obj (Hom K x y) -> dObj x -> dObj y -> Type)
+    (dHomIsProp : forall (x y : Obj K) (f : Obj (Hom K x y)) (u : dObj x) (v : dObj y)
+      (p q : dHom x y f u v), p = q)
+    (dId : forall (x : Obj K) (u : dObj x), dHom x x (idCat K x) u u)
+    (dComp : forall (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y))
+      (u : dObj x) (v : dObj y) (w : dObj z),
+      dHom y z g v w -> dHom x y f u v -> dHom x z (compCat K g f) u w)
+    (hFibUniv : IsUnivalentStructFiber K dObj dHom dId) :
+    IsUnivalentNativeInfty1CatU1 (StructCat K dObj dHom dHomIsProp dId dComp) :=
+  let C := StructCat K dObj dHom dHomIsProp dId dComp
+  let U := structForget C
+  fun (p q : Obj C) =>
+    let x := p.fst
+    let u := p.snd
+    let BaseTot : Type 1 := Sigma (y : Obj K), NativeEquiv1U1 K x y
+    let baseContr : IsContrU1 BaseTot :=
+      totalU1_contr_of_fiberwise_equiv x (NativeEquiv1U1 K x) (idToNativeEquiv1U1 K x) (hUnivK x)
+    let baseCenter : BaseTot := (x, idNativeEquiv1U1 K x)
+    let baseFromCenter : forall (ye : BaseTot), baseCenter = ye :=
+      fun (ye : BaseTot) => Eq.trans (Eq.symm (baseContr.snd baseCenter)) (baseContr.snd ye)
+    let FibOver : BaseTot -> Type 1 :=
+      fun (ye : BaseTot) =>
+        Sigma (v : dObj ye.fst),
+          Prod (dHom x ye.fst ye.snd.fst u v) (dHom ye.fst x ye.snd.snd.fst v u)
+    let fibAtCenterContr : IsContrU1 (FibOver baseCenter) :=
+      totalU1_contr_of_fiberwise_equiv u
+        (fun (v : dObj x) => StructVertIso K dObj dHom x u v)
+        (idToStructVertIso K dObj dHom dId x u)
+        (fun (v : dObj x) =>
+          let e0 := hFibUniv x u v
+          (e0.fst, (e0.snd.fst, e0.snd.snd)))
+    let packedContr : IsContrU1 (Sigma (ye : BaseTot), FibOver ye) :=
+      sigmaU1_contr_of_center_fiber_contr baseCenter baseFromCenter fibAtCenterContr
+    let unpack : (Sigma (ye : BaseTot), FibOver ye) -> (Sigma (q1 : Obj C), NativeEquiv1U1 C p q1) :=
+      fun (pk : Sigma (ye : BaseTot), FibOver ye) =>
+        let y := pk.fst.fst
+        let eK := pk.fst.snd
+        let v := pk.snd.fst
+        let pf := pk.snd.snd.fst
+        let pg := pk.snd.snd.snd
+        let q1 : Obj C := (y, v)
+        let mf := structHomMk C p q1 eK.fst pf
+        let mg := structHomMk C q1 p eK.snd.fst pg
+        let hL : compCat C mg mf = idCat C p :=
+          structHomExt C p p (compCat C mg mf) (idCat C p) eK.snd.snd.fst
+        let hR : compCat C mf mg = idCat C q1 :=
+          structHomExt C q1 q1 (compCat C mf mg) (idCat C q1) eK.snd.snd.snd.fst
+        (q1, (mf, biInvToNativeEquiv1U1 C p q1 mf ((mg, hL), (mg, hR))))
+    let pack : (Sigma (q1 : Obj C), NativeEquiv1U1 C p q1) -> (Sigma (ye : BaseTot), FibOver ye) :=
+      fun (qe : Sigma (q1 : Obj C), NativeEquiv1U1 C p q1) =>
+        let q1 := qe.fst
+        let eC := qe.snd
+        let f := U.map1 eC.fst
+        let g := U.map1 eC.snd.fst
+        let hL : compCat K g f = idCat K x :=
+          sd4Ap (fun (m : Obj (Hom C p p)) => U.map1 m) eC.snd.snd.fst
+        let hR : compCat K f g = idCat K q1.fst :=
+          sd4Ap (fun (m : Obj (Hom C q1 q1)) => U.map1 m) eC.snd.snd.snd.fst
+        let eK : NativeEquiv1U1 K x q1.fst :=
+          (f, biInvToNativeEquiv1U1 K x q1.fst f ((g, hL), (g, hR)))
+        -- Note: `eK.snd.fst` equals `g` because `biInvToNativeEquiv1U1` takes `b.snd.fst` = `g`!
+        let pf : dHom x q1.fst f u q1.snd := structHomLaw C p q1 eC.fst
+        let pg : dHom q1.fst x g q1.snd u := structHomLaw C q1 p eC.snd.fst
+        ((q1.fst, eK), (q1.snd, (pf, pg)))
+    let unpack_pack : forall (qe : Sigma (q1 : Obj C), NativeEquiv1U1 C p q1), unpack (pack qe) = qe :=
+      fun (qe : Sigma (q1 : Obj C), NativeEquiv1U1 C p q1) =>
+        let q1 := qe.fst
+        let eC := qe.snd
+        let eC' := (unpack (pack qe)).snd
+        let hMorEq : eC'.fst = eC.fst :=
+          structHomExt C p q1 eC'.fst eC.fst rfl
+        let hEquivEq : eC' = eC :=
+          Eq.rec (Obj (Hom C p q1)) eC'.fst
+            (fun (m : Obj (Hom C p q1)) (_ : eC'.fst = m) =>
+              forall (pr : IsNativeEquiv1U1 C p q1 m), eC' = (m, pr))
+            (fun (pr : IsNativeEquiv1U1 C p q1 eC'.fst) =>
+              sd4Ap (fun (w : IsNativeEquiv1U1 C p q1 eC'.fst) => ((eC'.fst, w) : NativeEquiv1U1 C p q1))
+                (isNativeEquiv1U1_isProp C p q1 eC'.fst eC'.snd pr))
+            eC.fst hMorEq eC.snd
+        sd4Ap (fun (w : NativeEquiv1U1 C p q1) => ((q1, w) : Sigma (q2 : Obj C), NativeEquiv1U1 C p q2))
+          hEquivEq
+    let pack_unpack : forall (pk : Sigma (ye : BaseTot), FibOver ye), pack (unpack pk) = pk :=
+      fun (pk : Sigma (ye : BaseTot), FibOver ye) =>
+        let pk' := pack (unpack pk)
+        let y := pk.fst.fst
+        let v := pk.snd.fst
+        let eK := pk.fst.snd
+        let eK' := pk'.fst.snd
+        -- `eK'.fst ≡ eK.fst` by `rfl`!
+        let hBaseEquiv : eK' = eK :=
+          sd4Ap (fun (w : IsNativeEquiv1U1 K x y eK.fst) => ((eK.fst, w) : NativeEquiv1U1 K x y))
+            (isNativeEquiv1U1_isProp K x y eK.fst eK'.snd eK.snd)
+        Eq.rec (NativeEquiv1U1 K x y) eK'
+          (fun (e0 : NativeEquiv1U1 K x y) (_ : eK' = e0) =>
+            forall (pr1 : Prod (dHom x y e0.fst u v) (dHom y x e0.snd.fst v u)),
+              pk' = ((y, e0), (v, pr1)))
+          (fun (pr0 : Prod (dHom x y eK'.fst u v) (dHom y x eK'.snd.fst v u)) =>
+            sd4Ap
+              (fun (pr : Prod (dHom x y eK'.fst u v) (dHom y x eK'.snd.fst v u)) =>
+                (((y, eK'), (v, pr)) : Sigma (ye : BaseTot), FibOver ye))
+              (cc3_prod_isProp
+                (dHomIsProp x y eK'.fst u v)
+                (dHomIsProp y x eK'.snd.fst v u)
+                pk'.snd.snd pr0))
+          eK hBaseEquiv pk.snd.snd
+    let totContr : IsContrU1 (Sigma (q1 : Obj C), NativeEquiv1U1 C p q1) :=
+      isContrU1_of_equivU1 unpack (pack, (pack_unpack, unpack_pack)) packedContr
+    fiberwiseU1_equiv_of_total_contr
+      p
+      (NativeEquiv1U1 C p)
+      (idNativeEquiv1U1 C p)
+      (idToNativeEquiv1U1 C p)
+      rfl
+      totContr
+      q
+
+-- 5.1 `SetCat` Univalence (`IsUnivalentNativeInfty1CatU1 SetCat`)
+def setCat_isUnivalentNativeInfty1Cat : IsUnivalentNativeInfty1CatU1 SetCat :=
+  structCat_isUnivalentNativeInfty1CatU1
+    (GrpdCat 0)
+    grpdCat0_isUnivalentNativeInfty1Cat
+    (fun (X : Type) => IsSetGrpd X)
+    SetHomTriv
+    (fun _ _ _ _ _ p q => cc3_unit_isProp p q)
+    (fun _ _ => tt)
+    (fun _ _ _ _ _ _ _ _ _ _ => tt)
+    (fun (X : Type) (u v : IsSetGrpd X) =>
+      let hSetProp : IsSetGrpd (IsSetGrpd X) :=
+        fun a b =>
+          let hEq : IsProp (IsSetGrpd X) := cc3_isSet_isProp X
+          fun (p1 p2 : a = b) =>
+            let norm : forall (z : IsSetGrpd X) (r : a = z),
+                Eq.trans (Eq.symm (hEq a a)) (hEq a z) = r :=
+              fun z r =>
+                Eq.rec (IsSetGrpd X) a
+                  (fun z1 r1 => Eq.trans (Eq.symm (hEq a a)) (hEq a z1) = r1)
+                  (sd4_symm_trans_self (hEq a a)) z r
+            Eq.trans (Eq.symm (norm b p1)) (norm b p2)
+      (fun (_ : Prod Unit Unit) => cc3_isSet_isProp X u v,
+        (fun (p : u = v) => hSetProp u v (cc3_isSet_isProp X u v) p,
+         fun (pr : Prod Unit Unit) => cc3_prod_isProp cc3_unit_isProp cc3_unit_isProp _ pr)))
+
+-- 5.2 `PointedSetCat` Univalence (`IsUnivalentNativeInfty1CatU1 PointedSetCat`)
+def pointedSetCat_isUnivalentNativeInfty1Cat : IsUnivalentNativeInfty1CatU1 PointedSetCat :=
+  structCat_isUnivalentNativeInfty1CatU1
+    (GrpdCat 0)
+    grpdCat0_isUnivalentNativeInfty1Cat
+    PointedSetOn
+    (fun (X Y : Type) (f : X -> Y) (u : PointedSetOn X) (v : PointedSetOn Y) => f u.fst = v.fst)
+    (fun _ _ f u v p q => v.snd (f u.fst) v.fst p q)
+    (fun _ _ => rfl)
+    (fun _ Y _ g _ _ _ _ pg pf => Eq.trans (congrArg g pf) pg)
+    (fun (X : Type) (u v : PointedSetOn X) =>
+      let hPropSetX : IsProp (IsSetGrpd X) := cc3_isSet_isProp X
+      let hSetPropSetX : IsSetGrpd (IsSetGrpd X) :=
+        fun a b p1 p2 =>
+          let norm : forall (z : IsSetGrpd X) (r : a = z),
+              Eq.trans (Eq.symm (hPropSetX a a)) (hPropSetX a z) = r :=
+            fun z r =>
+              Eq.rec (IsSetGrpd X) a
+                (fun z1 r1 => Eq.trans (Eq.symm (hPropSetX a a)) (hPropSetX a z1) = r1)
+                (sd4_symm_trans_self (hPropSetX a a)) z r
+          Eq.trans (Eq.symm (norm b p1)) (norm b p2)
+      let hSetPt : IsSetGrpd (PointedSetOn X) := cc3_prod_isSet u.snd hSetPropSetX
+      (fun (pr : Prod (u.fst = v.fst) (v.fst = u.fst)) =>
+        cc3_prod_eq u v pr.fst (hPropSetX u.snd v.snd),
+        (fun (p : u = v) => hSetPt u v _ p,
+         fun (pr : Prod (u.fst = v.fst) (v.fst = u.fst)) =>
+          cc3_prod_isProp (u.snd u.fst v.fst) (u.snd v.fst u.fst) _ pr)))
+
+-- 5.3 `MonoidCat` Univalence (`IsUnivalentNativeInfty1CatU1 MonoidCat`, Regime-1 Algebraic SIP!)
+theorem monoidOn_ext (M : Type) (u v : MonoidOn M)
+    (hOne : monOne u = monOne v)
+    (hMul : forall (a b : M), monMul u a b = monMul v a b) :
+    u = v :=
+  let hSetEq : u.fst = v.fst := cc3_isSet_isProp M u.fst v.fst
+  let hMulFn : monMul u = monMul v :=
+    cc3Funext (fun (a : M) => cc3Funext (fun (b : M) => hMul a b))
+  Eq.rec (IsSetGrpd M) u.fst
+    (fun (s1 : IsSetGrpd M) (_ : u.fst = s1) =>
+      forall (o1 : M) (_ : u.snd.fst = o1)
+             (m1 : M -> M -> M) (_ : u.snd.snd.fst = m1)
+             (l1 : MonoidLawsOn M o1 m1),
+        u = (s1, (o1, (m1, l1))))
+    (fun (o1 : M) (po : u.snd.fst = o1) =>
+      Eq.rec M u.snd.fst
+        (fun (o2 : M) (_ : u.snd.fst = o2) =>
+          forall (m1 : M -> M -> M) (_ : u.snd.snd.fst = m1) (l1 : MonoidLawsOn M o2 m1),
+            u = (u.fst, (o2, (m1, l1))))
+        (fun (m1 : M -> M -> M) (pm : u.snd.snd.fst = m1) =>
+          Eq.rec (M -> M -> M) u.snd.snd.fst
+            (fun (m2 : M -> M -> M) (_ : u.snd.snd.fst = m2) =>
+              forall (l1 : MonoidLawsOn M u.snd.fst m2), u = (u.fst, (u.snd.fst, (m2, l1))))
+            (fun (l1 : MonoidLawsOn M u.snd.fst u.snd.snd.fst) =>
+              congrArg
+                (fun (lw : MonoidLawsOn M u.snd.fst u.snd.snd.fst) =>
+                  ((u.fst, (u.snd.fst, (u.snd.snd.fst, lw))) : MonoidOn M))
+                (monoidLawsOn_isProp M u.fst u.snd.fst u.snd.snd.fst u.snd.snd.snd l1))
+            m1 pm)
+        o1 po)
+    v.fst hSetEq v.snd.fst hOne v.snd.snd.fst hMulFn v.snd.snd.snd
+
+theorem monoidOn_isSet (M : Type) : IsSetGrpd (MonoidOn M) :=
+  fun (u v : MonoidOn M) =>
+    let toIso : (u = v) -> IsMonoidHomOn M M (fun (m : M) => m) u v :=
+      fun (p : u = v) =>
+        (congrArg (fun (w : MonoidOn M) => monOne w) p,
+         fun (a b : M) => congrArg (fun (w : MonoidOn M) => monMul w a b) p)
+    let fromIso : IsMonoidHomOn M M (fun (m : M) => m) u v -> (u = v) :=
+      fun (h : IsMonoidHomOn M M (fun (m : M) => m) u v) => monoidOn_ext M u v h.fst h.snd
+    let normConst : forall (p q : u = v), fromIso (toIso p) = fromIso (toIso q) :=
+      fun (p q : u = v) =>
+        congrArg fromIso (isMonoidHomOn_isProp M M (fun (m : M) => m) u v (toIso p) (toIso q))
+    let normLaw : forall (v1 : MonoidOn M) (p : u = v1),
+        Eq.trans
+          (Eq.symm (monoidOn_ext M u u rfl (fun _ _ => rfl)))
+          (monoidOn_ext M u v1
+            (congrArg (fun (w : MonoidOn M) => monOne w) p)
+            (fun (a b : M) => congrArg (fun (w : MonoidOn M) => monMul w a b) p)) = p :=
+      fun (v1 : MonoidOn M) (p : u = v1) =>
+        Eq.rec (MonoidOn M) u
+          (fun (v2 : MonoidOn M) (p2 : u = v2) =>
+            Eq.trans
+              (Eq.symm (monoidOn_ext M u u rfl (fun _ _ => rfl)))
+              (monoidOn_ext M u v2
+                (congrArg (fun (w : MonoidOn M) => monOne w) p2)
+                (fun (a b : M) => congrArg (fun (w : MonoidOn M) => monMul w a b) p2)) = p2)
+          (sd4_symm_trans_self (monoidOn_ext M u u rfl (fun _ _ => rfl)))
+          v1 p
+    fun (p q : u = v) =>
+      calc
+        p = Eq.trans (Eq.symm (monoidOn_ext M u u rfl (fun _ _ => rfl))) (fromIso (toIso p)) :=
+            Eq.symm (normLaw v p)
+        _ = Eq.trans (Eq.symm (monoidOn_ext M u u rfl (fun _ _ => rfl))) (fromIso (toIso q)) :=
+            congrArg (fun (r : u = v) => Eq.trans (Eq.symm (monoidOn_ext M u u rfl (fun _ _ => rfl))) r)
+              (normConst p q)
+        _ = q := normLaw v q
+
+/-- **100% Regime-1 Algebraic Structure Identity Principle on Native `MonoidCat : StrictCat 1`
+    (`monoidCat_isUnivalentNativeInfty1Cat`, `0` Axioms, `0` `Cat1` Records!)**:
+    For all `M, N : Obj MonoidCat`, `idToNativeEquiv1U1 MonoidCat M N : (M = N) → NativeEquiv1U1 MonoidCat M N`
+    is an equivalence! -/
+@[vol0 "chapter-15", tag "NATIVE-STRUCTURE-IDENTITY"]
+def monoidCat_isUnivalentNativeInfty1Cat : IsUnivalentNativeInfty1CatU1 MonoidCat :=
+  structCat_isUnivalentNativeInfty1CatU1
+    (GrpdCat 0)
+    grpdCat0_isUnivalentNativeInfty1Cat
+    MonoidOn
+    IsMonoidHomOn
+    (fun X Y f u v p q => isMonoidHomOn_isProp X Y f u v p q)
+    (fun _ _ => (rfl, fun _ _ => rfl))
+    (fun X Y Z g f u v w pg pf =>
+      (Eq.trans (congrArg g pf.fst) pg.fst,
+       fun (a b : X) => Eq.trans (congrArg g (pf.snd a b)) (pg.snd (f a) (f b))))
+    (fun (M : Type) (u v : MonoidOn M) =>
+      (fun (pr : Prod (IsMonoidHomOn M M (fun (m : M) => m) u v)
+                      (IsMonoidHomOn M M (fun (m : M) => m) v u)) =>
+        monoidOn_ext M u v pr.fst.fst pr.fst.snd,
+        (fun (p : u = v) => monoidOn_isSet M u v _ p,
+         fun (pr : Prod (IsMonoidHomOn M M (fun (m : M) => m) u v)
+                        (IsMonoidHomOn M M (fun (m : M) => m) v u)) =>
+          cc3_prod_isProp
+            (isMonoidHomOn_isProp M M (fun (m : M) => m) u v)
+            (isMonoidHomOn_isProp M M (fun (m : M) => m) v u)
+            _ pr)))
+
+-- ============================================================================
+-- 6. `NC-45a` (ii): Non-Trivial Univalent Automorphism on `(Bool × Bool, xor)`
+--    & Structure Sensitivity `(Bool, xor) ≠ (Bool, and)` (`-> Empty`)
+-- ============================================================================
+
+def cc3BoolXor (a b : Bool) : Bool :=
+  if a then (if b then false else true) else b
+
+def cc3BoolAnd (a b : Bool) : Bool :=
+  if a then b else false
+
+theorem cc3BoolXor_assoc (a b c : Bool) :
+    cc3BoolXor (cc3BoolXor a b) c = cc3BoolXor a (cc3BoolXor b c) := by
+  cases a with
+  | false => rfl
+  | true =>
+    cases b with
+    | false => rfl
+    | true =>
+      cases c with
+      | false => rfl
+      | true => rfl
+
+theorem cc3BoolXor_false_left (a : Bool) : cc3BoolXor false a = a :=
+  rfl
+
+theorem cc3BoolXor_false_right (a : Bool) : cc3BoolXor a false = a := by
+  cases a with
+  | false => rfl
+  | true => rfl
+
+theorem cc3BoolAnd_assoc (a b c : Bool) :
+    cc3BoolAnd (cc3BoolAnd a b) c = cc3BoolAnd a (cc3BoolAnd b c) := by
+  cases a with
+  | false => rfl
+  | true => rfl
+
+theorem cc3BoolAnd_true_left (a : Bool) : cc3BoolAnd true a = a :=
+  rfl
+
+theorem cc3BoolAnd_true_right (a : Bool) : cc3BoolAnd a true = a := by
+  cases a with
+  | false => rfl
+  | true => rfl
+
+def BoolSetObj : Obj SetCat :=
+  (Bool, cc3_bool_isSet)
+
+def BoolXorMonoid : Obj MonoidCat :=
+  (Bool,
+    (cc3_bool_isSet,
+      (false,
+        (cc3BoolXor,
+          (cc3BoolXor_assoc,
+            (cc3BoolXor_false_left, cc3BoolXor_false_right))))))
+
+def BoolAndMonoid : Obj MonoidCat :=
+  (Bool,
+    (cc3_bool_isSet,
+      (true,
+        (cc3BoolAnd,
+          (cc3BoolAnd_assoc,
+            (cc3BoolAnd_true_left, cc3BoolAnd_true_right))))))
+
+/-- Same underlying `SetCat` carrier (`ForgetMonoidFun(BoolXorMonoid) ≡ ForgetMonoidFun(BoolAndMonoid)` by `rfl`!). -/
+theorem boolXor_and_same_underlying_set_rfl :
+    ForgetMonoidFun.map0 BoolXorMonoid = ForgetMonoidFun.map0 BoolAndMonoid :=
+  rfl
+
+theorem cc3Bool_true_ne_false (h : true = false) : Empty :=
+  Eq.ndrec Bool true (fun (b : Bool) => if b then Unit else Empty) tt false h
+
+/-- **`NC-45a` (ii-a) Structure-Sensitive Non-Equivalence (`boolXor_not_equiv_boolAnd -> Empty`)**:
+    Despite identical underlying `SetCat` carriers (`Bool`), `(Bool, false, xor)` (`ℤ/2ℤ`) and
+    `(Bool, true, and)` (idempotent meet-monoid) have NO equivalence in `MonoidCat`! -/
+theorem boolXor_not_equiv_boolAnd
+    (e : NativeEquiv1U1 MonoidCat BoolXorMonoid BoolAndMonoid) : Empty :=
+  let f : Bool -> Bool := (structForget MonoidCat).map1 e.fst
+  let g : Bool -> Bool := (structForget MonoidCat).map1 e.snd.fst
+  let pf : IsMonoidHomOn Bool Bool f BoolXorMonoid.snd BoolAndMonoid.snd :=
+    structHomLaw MonoidCat BoolXorMonoid BoolAndMonoid e.fst
+  let hGF : (fun (b : Bool) => g (f b)) = (fun (b : Bool) => b) :=
+    congrArg (fun (m : Obj (Hom MonoidCat BoolXorMonoid BoolXorMonoid)) => (structForget MonoidCat).map1 m)
+      e.snd.snd.fst
+  let hF0 : f false = true := pf.fst
+  let pfMul : forall (a b : Bool), f (cc3BoolXor a b) = cc3BoolAnd (f a) (f b) := pf.snd
+  let hF11 : f false = cc3BoolAnd (f true) (f true) := pfMul true true
+  let stepFn :
+      (f true = f true) ->
+      (f false = cc3BoolAnd (f true) (f true)) ->
+      Empty :=
+    Bool.rec
+      (fun (ft : Bool) =>
+        (f true = ft) ->
+        (f false = cc3BoolAnd ft ft) ->
+        Empty)
+      (fun (_ : f true = false) (hEq : f false = false) =>
+        -- `true = f false = false`!
+        cc3Bool_true_ne_false (Eq.trans (Eq.symm hF0) hEq))
+      (fun (hFtTrue : f true = true) (_ : f false = true) =>
+        -- `f true = true = f false`, contradicting `g (f b) = b`!
+        let hSame : f true = f false := Eq.trans hFtTrue (Eq.symm hF0)
+        let p1 : true = g (f true) :=
+          Eq.symm (congrArg (fun (k : Bool -> Bool) => k true) hGF)
+        let p2 : g (f true) = g (f false) := congrArg g hSame
+        let p3 : g (f false) = false :=
+          congrArg (fun (k : Bool -> Bool) => k false) hGF
+        cc3Bool_true_ne_false (Eq.trans p1 (Eq.trans p2 p3)))
+      (f true)
+  stepFn rfl hF11
+
+/-- **`NC-45a` (ii-b) Propositional Distinctness in `Obj MonoidCat` (`boolXor_ne_boolAnd -> Empty`)**! -/
+theorem boolXor_ne_boolAnd (hEq : BoolXorMonoid = BoolAndMonoid) : Empty :=
+  boolXor_not_equiv_boolAnd (idToNativeEquiv1U1 MonoidCat BoolXorMonoid BoolAndMonoid hEq)
+
+-- Klein 4-group `(Bool × Bool, (false, false), xor × xor)` & Non-`rfl` Swap Automorphism Path:
+def boolPairXor (u v : Prod Bool Bool) : Prod Bool Bool :=
+  (cc3BoolXor u.fst v.fst, cc3BoolXor u.snd v.snd)
+
+def BoolPairXorMonoid : Obj MonoidCat :=
+  (Prod Bool Bool,
+    (cc3_prod_isSet cc3_bool_isSet cc3_bool_isSet,
+      ((false, false),
+        (boolPairXor,
+          ((fun (a b c : Prod Bool Bool) =>
+              cc3_prod_eq
+                (boolPairXor (boolPairXor a b) c)
+                (boolPairXor a (boolPairXor b c))
+                (cc3BoolXor_assoc a.fst b.fst c.fst)
+                (cc3BoolXor_assoc a.snd b.snd c.snd)),
+            ((fun (a : Prod Bool Bool) => cc3_prod_eq (boolPairXor (false, false) a) a rfl rfl),
+             (fun (a : Prod Bool Bool) =>
+               cc3_prod_eq (boolPairXor a (false, false)) a
+                 (cc3BoolXor_false_right a.fst)
+                 (cc3BoolXor_false_right a.snd))))))))
+
+def boolPairSwapMor : Obj (Hom MonoidCat BoolPairXorMonoid BoolPairXorMonoid) :=
+  structHomMk
+    MonoidCat
+    BoolPairXorMonoid
+    BoolPairXorMonoid
+    (fun (p : Prod Bool Bool) => (p.snd, p.fst))
+    (rfl, fun (_ _ : Prod Bool Bool) => rfl)
+
+theorem boolPairSwap_invol :
+    compCat MonoidCat boolPairSwapMor boolPairSwapMor = idCat MonoidCat BoolPairXorMonoid :=
+  structHomExt
+    MonoidCat
+    BoolPairXorMonoid
+    BoolPairXorMonoid
+    (compCat MonoidCat boolPairSwapMor boolPairSwapMor)
+    (idCat MonoidCat BoolPairXorMonoid)
+    (cc3Funext (fun (p : Prod Bool Bool) => cc3_prod_eq (p.fst, p.snd) p rfl rfl))
+
+def boolPairSwapMonoidEquiv : NativeEquiv1U1 MonoidCat BoolPairXorMonoid BoolPairXorMonoid :=
+  (boolPairSwapMor,
+    biInvToNativeEquiv1U1
+      MonoidCat
+      BoolPairXorMonoid
+      BoolPairXorMonoid
+      boolPairSwapMor
+      ((boolPairSwapMor, boolPairSwap_invol), (boolPairSwapMor, boolPairSwap_invol)))
+
+/-- Non-trivial loop `BoolPairXorMonoid = BoolPairXorMonoid` extracted directly by Algebraic SIP! -/
+def boolPairSwapMonoidPath : BoolPairXorMonoid = BoolPairXorMonoid :=
+  let uEqv := monoidCat_isUnivalentNativeInfty1Cat BoolPairXorMonoid BoolPairXorMonoid
+  let toPath : NativeEquiv1U1 MonoidCat BoolPairXorMonoid BoolPairXorMonoid -> (BoolPairXorMonoid = BoolPairXorMonoid) :=
+    uEqv.fst
+  toPath boolPairSwapMonoidEquiv
+
+/-- **`NC-45a` (ii-c) Non-Trivial Univalent Loop Non-Collapse (`swapMonoidPath_ne_refl -> Empty`)**:
+    `boolPairSwapMonoidPath` in `BoolPairXorMonoid = BoolPairXorMonoid` is provably NOT `rfl`! -/
+theorem swapMonoidPath_ne_refl (hRefl : boolPairSwapMonoidPath = rfl) : Empty :=
+  let uEqv := monoidCat_isUnivalentNativeInfty1Cat BoolPairXorMonoid BoolPairXorMonoid
+  let rightInv :
+      forall (e : NativeEquiv1U1 MonoidCat BoolPairXorMonoid BoolPairXorMonoid),
+        idToNativeEquiv1U1 MonoidCat BoolPairXorMonoid BoolPairXorMonoid (uEqv.fst e) = e :=
+    uEqv.snd.snd
+  let hRound :
+      idToNativeEquiv1U1 MonoidCat BoolPairXorMonoid BoolPairXorMonoid boolPairSwapMonoidPath =
+        boolPairSwapMonoidEquiv :=
+    rightInv boolPairSwapMonoidEquiv
+  let hEqIdEquiv :
+      boolPairSwapMonoidEquiv = idNativeEquiv1U1 MonoidCat BoolPairXorMonoid :=
+    Eq.trans
+      (Eq.symm hRound)
+      (sd4Ap (idToNativeEquiv1U1 MonoidCat BoolPairXorMonoid BoolPairXorMonoid) hRefl)
+  let hFnEq :
+      (fun (p : Prod Bool Bool) => (p.snd, p.fst)) = (fun (p : Prod Bool Bool) => p) :=
+    sd4Ap
+      (fun (e : NativeEquiv1U1 MonoidCat BoolPairXorMonoid BoolPairXorMonoid) =>
+        (structForget MonoidCat).map1 e.fst)
+      hEqIdEquiv
+  let hAtTF : ((false, true) : Prod Bool Bool) = (true, false) :=
+    congrArg (fun (k : Prod Bool Bool -> Prod Bool Bool) => k (true, false)) hFnEq
+  cc3Bool_true_ne_false (Eq.symm (congrArg (fun (p : Prod Bool Bool) => p.fst) hAtTF))
+
+end HigherCategory

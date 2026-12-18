@@ -122,11 +122,35 @@ remaining coherence.
 <!-- evidence:UCAT-STRUCTURE-IDENTITY -->
 
 > **Formal status — checked.** Evidence `UCAT-STRUCTURE-IDENTITY`. In `endash`
-> (`Cat.UnivalentSIP`), `SIP.antisym_gives_standard_structure`,
-> `SIP.StructuredCat1`, and **Theorem 15.3** (`SIP.sip_univalent_cat1`) are
-> proved with `0` axioms, together with the concrete algebraic instantiation on
-> commutative rings (`SIP.CommRingCat1`, `SIP.comm_ring_cat1_is_univalent`, and
-> `SIP.comm_ring_iso_equiv_eq` proving $(R \cong S) \simeq (R = S)$).
+> (`Cat.UnivalentSIP`, `HigherCategory.UnivalentAndDisplayedBicategories`,
+> `HigherCategory.NativeInfinityOneCategoriesAndSIP`, and
+> `HigherCategory.NativeConcreteCategoriesAndAlgebraicSIP`),
+> `SIP.antisym_gives_standard_structure`, `SIP.StructuredCat1`, and
+> **Theorem 15.3** (`SIP.sip_univalent_cat1`) are proved with `0` axioms,
+> together with `CommRing` univalence (`SIP.comm_ring_iso_equiv_eq` proving
+> $(R \cong S) \simeq (R = S)$), its 2-dimensional lifting (Ahrens et al.) to
+> global bicategorical univalence $(x = y) \simeq \operatorname{AdjEquiv}_{\mathcal B}(x, y)$
+> (`HigherCategory.univalentBicat_eq_equiv_adjEquiv`), 2-dimensional univalence of
+> `HigherCategory.UnivCat1Bicat` (`HigherCategory.univCat1Bicat_isUnivalentBicat`,
+> contrasted with non-univalent `HigherCategory.cat1Bicat_not_globally_univalent`),
+> **Modular Total Univalence (Bicategorical SIP)** for displayed bicategories
+> `DispBicat` (`HigherCategory.totalBicat_isUnivalent`,
+> `HigherCategory.pointedUnivCat1Bicat_isUnivalent`), **Transport-Free Native
+> $(\infty, 1)$ Univalence & SIP** on untruncated Hom-$\infty$-groupoids
+> (`HigherCategory.isNativeEquiv1_isProp`,
+> `HigherCategory.grpdCat0_isUnivalentNativeInfty1Cat`,
+> `HigherCategory.pathCat_isUnivalentNativeInfty1Cat`,
+> `HigherCategory.nativeInfty1SIP`, and `HigherCategory.pointedSpace_SIP`
+> covering non-set pointed spaces such as $(S^1, \mathrm{base})$ with
+> `HigherCategory.pointedCircleSheetSwapPath_ne_refl`), and **Kernel `v2.6.0`
+> Spine-Normalized Concrete Comprehension (`StructCat`) Algebraic SIP** directly
+> on native `StrictCat 1` categories (`HigherCategory.SetCat`,
+> `HigherCategory.PointedSetCat`, `HigherCategory.MonoidCat`,
+> `HigherCategory.CommRingCat`, `HigherCategory.AffSchemeCat`,
+> `HigherCategory.RModCat`, `HigherCategory.freeForgetMonoidAdj`, and
+> `HigherCategory.monoidCat_isUnivalentNativeInfty1Cat` with non-collapse
+> controls `HigherCategory.boolXor_ne_boolAnd` and
+> `HigherCategory.swapMonoidPath_ne_refl`).
 
 ## 15.4 Examples And The Role Of Standardness
 
@@ -228,10 +252,24 @@ honestly until that choice is part of the signature.
 <!-- evidence:NATIVE-STRUCTURE-IDENTITY -->
 
 > **Formal status — research boundary.** Evidence
-> `NATIVE-STRUCTURE-IDENTITY`. While Theorem 15.3 and `CommRing` univalence are
-> checked for univalent 1-categories in `Cat.UnivalentSIP`, a generic higher
-> directed structure identity principle over arbitrary $\omega$-categories
-> remains an open research boundary.
+> `NATIVE-STRUCTURE-IDENTITY`. Theorem 15.3 (`Cat.UnivalentSIP`),
+> 2-dimensional `DispBicat` modular total univalence
+> (`HigherCategory.totalBicat_isUnivalent`), transport-free native
+> $(\infty, 1)$-categorical univalence and total SIP over `StrictCat` with
+> untruncated Hom-$\infty$-groupoids (`HigherCategory.nativeInfty1SIP`,
+> `HigherCategory.pointedSpace_SIP`, and coherent nerve completeness equivalence
+> `HigherCategory.nativeInfty1_univalent_iff_completeAllNSegal`), and Kernel
+> `v2.6.0` spine-normalized concrete `StructCat` univalence on native
+> `StrictCat 1` algebraic hierarchies
+> (`HigherCategory.monoidCat_isUnivalentNativeInfty1Cat`) are now
+> machine-checked with `0` axioms. Kernel `v2.7.0` further separates 1-strict
+> `core-incl-fun` (`StrictCat` and `GrayCat`, rejecting weak-unit profiles with
+> `EXPECTED_1STRICT_CAT`, `NC-47a`) from weak-unit `pseudo-core-incl : PseudoFun (WeakPath (Obj W)) W`
+> on native weak $(\infty, \omega)$ `PseudoCat` models (`WeakPath X`,
+> `HigherCategory.SpanPseudoCat`). Extending native saturation and structure
+> identity to unbounded all-dimensional directed $(\infty, \omega)$-categories
+> with non-invertible higher cells in every dimension $k \ge 2$ remains an open
+> research boundary.
 
 ## 15.7 Weak Equivalences And The Universal Property Of Completion
 
@@ -465,3 +503,9 @@ categorical world. Their limits, colimits, and joins do not require a native
 Rezk completion to be stated, but the distinction between presentation and
 saturated identity will remain visible whenever uniqueness is upgraded from
 equivalence to equality.
+
+The displayed law in `StructCat` is a proposition. This says nothing by itself
+about paths between underlying arrows. In the examples of `SetCat`, `MonoidCat`,
+`CommRingCat` and `RModCat`, a separate local set proof makes parallel naturality
+paths equal. Volume I shows why the distinction matters. Two maps of families
+over the circle can agree in the base fibre and still differ globally.

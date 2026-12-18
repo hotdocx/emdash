@@ -1,0 +1,1228 @@
+/-
+  Phase NS-3 (`ENDASH-NONSTRICT-HIGHER-CATEGORIES-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.2.0`):
+  Module: `HigherCategory.LaxFunctor`
+
+  Formalizes:
+    1. Small Strict 2-Categories (`Strict2Cat : Type 1`) with locally-`hSet` hom 1-categories
+       `s2HomCat : s2Obj -> s2Obj -> Cat1`, horizontal composition `s2HComp2`, middle-four
+       interchange, and functor categories `FunctorCat1 C D : Cat1`;
+    2. Algebraic Non-Strict 2-Functors (`LaxFunctor2`, `NormalLaxFunctor2`, `OplaxFunctor2`,
+       `PseudoFunctor2`, `Strict2Functor2`) with `IsProp` coherence laws, strict-to-normal-to-lax
+       embeddings, identity 2-functors, and `LaxIcon2` 2-transformations;
+    3. The **Internalized Outgoing-Slice Action Equivalence** (`0` axioms):
+       `NormalLaxFunctor2 A B ≃ InternalizedSliceLaxAction2 A B`,
+       proving that the lax compositor `μ_{g, f} : F(g) ∘ F(f) ⇒ F(g ∘ f)` emerges
+       constructively by extracting the slice-triangle filler from the internalized
+       outgoing-arrow slice transport `(map0 x ↓ B)`, and recovering strict 2-functors
+       when `unitor` and `compositor` reduce to `id2`.
+-/
+
+import Init.Prelude
+import Init.Nat
+import Cat.Simplicial
+import Cat.WeightedLimits
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 1. HoTT Set/Prop & 1-Category Infrastructure (`0` Axioms)
+-- ============================================================================
+
+theorem pi_isProp
+    (A : Type)
+    (B : A -> Type)
+    (hB : forall (a : A), IsProp (B a)) :
+    IsProp (forall (a : A), B a) := by
+  intro f g
+  ext a
+  exact hB a (f a) (g a)
+
+theorem prod_isProp
+    (A B : Type)
+    (hA : IsProp A)
+    (hB : IsProp B) :
+    IsProp (Prod A B) := by
+  intro u v
+  ext
+  · exact hA u.fst v.fst
+  · exact hB u.snd v.snd
+
+theorem sigma_prop_ext
+    (A : Type)
+    (P : A -> Type)
+    (hProp : forall (x : A), IsProp (P x))
+    (u v : Sigma (x : A), P x)
+    (hFst : u.fst = v.fst) :
+    u = v :=
+  @Subtype.ext A P hProp u v hFst
+
+theorem prod_eq
+    (A B : Type)
+    (u v : Prod A B)
+    (h1 : u.fst = v.fst)
+    (h2 : u.snd = v.snd) :
+    u = v := by
+  ext
+  · exact h1
+  · exact h2
+
+theorem congrArg_id {A : Type} {x y : A} (p : x = y) :
+    congrArg (fun (u : A) => u) p = p :=
+  Eq.rec A x (fun (z : A) (pz : x = z) => congrArg (fun (u : A) => u) pz = pz) rfl y p
+
+def cObj (C : Cat1) : Type := C.fst
+def cHom (C : Cat1) : cObj C -> cObj C -> Type := C.snd.fst
+def cId (C : Cat1) : forall (X : cObj C), cHom C X X := C.snd.snd.fst
+def cComp (C : Cat1) :
+    forall (X Y Z : cObj C), cHom C Y Z -> cHom C X Y -> cHom C X Z :=
+  C.snd.snd.snd.fst
+def cIdLeft (C : Cat1) :
+    forall (X Y : cObj C) (f : cHom C X Y), cComp C X Y Y (cId C Y) f = f :=
+  C.snd.snd.snd.snd.fst
+def cIdRight (C : Cat1) :
+    forall (X Y : cObj C) (f : cHom C X Y), cComp C X X Y f (cId C X) = f :=
+  C.snd.snd.snd.snd.snd.fst
+def cAssoc (C : Cat1) :
+    forall (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X),
+      cComp C W Y Z h (cComp C W X Y g f) = cComp C W X Z (cComp C X Y Z h g) f :=
+  C.snd.snd.snd.snd.snd.snd
+
+/-- Canonical morphism `u -> v` in any `H : Cat1` induced by an equality `p : u = v`
+    (reduces judgmentally to `cId H u` when `p = rfl`!). -/
+def eqToHom1 (H : Cat1) (u v : cObj H) (p : u = v) : cHom H u v :=
+  Eq.ndrec (cObj H) u (fun (w : cObj H) => cHom H u w) (cId H u) v p
+
+theorem eqToHom1_rfl (H : Cat1) (u : cObj H) :
+    eqToHom1 H u u rfl = cId H u :=
+  rfl
+
+def IsIso1 (H : Cat1) (u v : cObj H) (f : cHom H u v) : Type :=
+  Sigma (inv : cHom H v u),
+    Prod (cComp H u v u inv f = cId H u) (cComp H v u v f inv = cId H v)
+
+def Iso1 (H : Cat1) (u v : cObj H) : Type :=
+  Sigma (f : cHom H u v), IsIso1 H u v f
+
+def eqToHom1_isIso (H : Cat1) (u v : cObj H) (p : u = v) :
+    IsIso1 H u v (eqToHom1 H u v p) :=
+  Eq.rec
+    (cObj H)
+    u
+    (fun (w : cObj H) (pw : u = w) => IsIso1 H u w (eqToHom1 H u w pw))
+    (cId H u, (cIdLeft H u u (cId H u), cIdLeft H u u (cId H u)))
+    v
+    p
+
+-- ============================================================================
+-- 2. `Functor1`, `NatTrans1`, & `FunctorCat1` (`0` Axioms)
+-- ============================================================================
+
+def Functor1 (C D : Cat1) : Type :=
+  Sigma (onObj : cObj C -> cObj D),
+    Sigma (onMor : forall (X Y : cObj C), cHom C X Y -> cHom D (onObj X) (onObj Y)),
+      Prod
+        (forall (X : cObj C), onMor X X (cId C X) = cId D (onObj X))
+        (forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y),
+          onMor X Z (cComp C X Y Z g f) =
+            cComp D (onObj X) (onObj Y) (onObj Z) (onMor Y Z g) (onMor X Y f))
+
+def f1Obj (C D : Cat1) (F : Functor1 C D) : cObj C -> cObj D := F.fst
+def f1Mor (C D : Cat1) (F : Functor1 C D) :
+    forall (X Y : cObj C), cHom C X Y -> cHom D (F.fst X) (F.fst Y) :=
+  F.snd.fst
+def f1Id (C D : Cat1) (F : Functor1 C D) :
+    forall (X : cObj C), F.snd.fst X X (cId C X) = cId D (F.fst X) :=
+  F.snd.snd.fst
+def f1Comp (C D : Cat1) (F : Functor1 C D) :
+    forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y),
+      F.snd.fst X Z (cComp C X Y Z g f) =
+        cComp D (F.fst X) (F.fst Y) (F.fst Z) (F.snd.fst Y Z g) (F.snd.fst X Y f) :=
+  F.snd.snd.snd
+
+def idFunctor1 (C : Cat1) : Functor1 C C :=
+  (fun (X : cObj C) => X,
+    (fun (X Y : cObj C) (f : cHom C X Y) => f,
+      (fun (_ : cObj C) => rfl,
+       fun (_ _ _ : cObj C) (_ : _) (_ : _) => rfl)))
+
+def compFunctor1 (C D E : Cat1) (G : Functor1 D E) (F : Functor1 C D) : Functor1 C E :=
+  (fun (X : cObj C) => G.fst (F.fst X),
+    (fun (X Y : cObj C) (f : cHom C X Y) => G.snd.fst (F.fst X) (F.fst Y) (F.snd.fst X Y f),
+      (fun (X : cObj C) =>
+        calc
+          G.snd.fst (F.fst X) (F.fst X) (F.snd.fst X X (cId C X))
+            = G.snd.fst (F.fst X) (F.fst X) (cId D (F.fst X)) :=
+              congrArg (G.snd.fst (F.fst X) (F.fst X)) (F.snd.snd.fst X)
+          _ = cId E (G.fst (F.fst X)) := G.snd.snd.fst (F.fst X),
+       fun (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y) =>
+        calc
+          G.snd.fst (F.fst X) (F.fst Z) (F.snd.fst X Z (cComp C X Y Z g f))
+            = G.snd.fst (F.fst X) (F.fst Z)
+                (cComp D (F.fst X) (F.fst Y) (F.fst Z) (F.snd.fst Y Z g) (F.snd.fst X Y f)) :=
+              congrArg (G.snd.fst (F.fst X) (F.fst Z)) (F.snd.snd.snd X Y Z g f)
+          _ = cComp E (G.fst (F.fst X)) (G.fst (F.fst Y)) (G.fst (F.fst Z))
+                (G.snd.fst (F.fst Y) (F.fst Z) (F.snd.fst Y Z g))
+                (G.snd.fst (F.fst X) (F.fst Y) (F.snd.fst X Y f)) :=
+              G.snd.snd.snd (F.fst X) (F.fst Y) (F.fst Z) (F.snd.fst Y Z g) (F.snd.fst X Y f))))
+
+def NatTrans1 (C D : Cat1) (F G : Functor1 C D) : Type :=
+  Sigma (app : forall (X : cObj C), cHom D (F.fst X) (G.fst X)),
+    forall (X Y : cObj C) (f : cHom C X Y),
+      cComp D (F.fst X) (F.fst Y) (G.fst Y) (app Y) (F.snd.fst X Y f) =
+        cComp D (F.fst X) (G.fst X) (G.fst Y) (G.snd.fst X Y f) (app X)
+
+theorem natTrans1_ext
+    (C D : Cat1)
+    (hSetD : forall (U V : cObj D), IsSetGrpd (cHom D U V))
+    (F G : Functor1 C D)
+    (alpha beta : NatTrans1 C D F G)
+    (hApp : forall (X : cObj C), alpha.fst X = beta.fst X) :
+    alpha = beta := by
+  have hFst : alpha.fst = beta.fst := by
+    ext X
+    exact hApp X
+  exact
+    sigma_prop_ext
+      (forall (X : cObj C), cHom D (F.fst X) (G.fst X))
+      (fun app =>
+        forall (X Y : cObj C) (f : cHom C X Y),
+          cComp D (F.fst X) (F.fst Y) (G.fst Y) (app Y) (F.snd.fst X Y f) =
+            cComp D (F.fst X) (G.fst X) (G.fst Y) (G.snd.fst X Y f) (app X))
+      (fun app =>
+        pi_isProp (cObj C) _ (fun X =>
+          pi_isProp (cObj C) _ (fun Y =>
+            pi_isProp (cHom C X Y) _ (fun f =>
+              hSetD (F.fst X) (G.fst Y)
+                (cComp D (F.fst X) (F.fst Y) (G.fst Y) (app Y) (F.snd.fst X Y f))
+                (cComp D (F.fst X) (G.fst X) (G.fst Y) (G.snd.fst X Y f) (app X))))))
+      alpha
+      beta
+      hFst
+
+theorem natTrans1_isSet
+    (C D : Cat1)
+    (hSetD : forall (U V : cObj D), IsSetGrpd (cHom D U V))
+    (F G : Functor1 C D) :
+    IsSetGrpd (NatTrans1 C D F G) :=
+  IsTruncFromProp.sigma
+    1
+    (forall (X : cObj C), cHom D (F.fst X) (G.fst X))
+    (fun app =>
+      forall (X Y : cObj C) (f : cHom C X Y),
+        cComp D (F.fst X) (F.fst Y) (G.fst Y) (app Y) (F.snd.fst X Y f) =
+          cComp D (F.fst X) (G.fst X) (G.fst Y) (G.snd.fst X Y f) (app X))
+    (IsTruncFromProp.pi 1 (cObj C) (fun X => cHom D (F.fst X) (G.fst X)) (fun X => hSetD (F.fst X) (G.fst X)))
+    (fun app =>
+      IsTruncFromProp.succ
+        0
+        (forall (X Y : cObj C) (f : cHom C X Y),
+          cComp D (F.fst X) (F.fst Y) (G.fst Y) (app Y) (F.snd.fst X Y f) =
+            cComp D (F.fst X) (G.fst X) (G.fst Y) (G.snd.fst X Y f) (app X))
+        (pi_isProp (cObj C) _ (fun X =>
+          pi_isProp (cObj C) _ (fun Y =>
+            pi_isProp (cHom C X Y) _ (fun f =>
+              hSetD (F.fst X) (G.fst Y)
+                (cComp D (F.fst X) (F.fst Y) (G.fst Y) (app Y) (F.snd.fst X Y f))
+                (cComp D (F.fst X) (G.fst X) (G.fst Y) (G.snd.fst X Y f) (app X)))))))
+
+def idNatTrans1 (C D : Cat1) (F : Functor1 C D) : NatTrans1 C D F F :=
+  (fun (X : cObj C) => cId D (F.fst X),
+   fun (X Y : cObj C) (f : cHom C X Y) =>
+    calc
+      cComp D (F.fst X) (F.fst Y) (F.fst Y) (cId D (F.fst Y)) (F.snd.fst X Y f)
+        = F.snd.fst X Y f := cIdLeft D (F.fst X) (F.fst Y) (F.snd.fst X Y f)
+      _ = cComp D (F.fst X) (F.fst X) (F.fst Y) (F.snd.fst X Y f) (cId D (F.fst X)) :=
+        Eq.symm (cIdRight D (F.fst X) (F.fst Y) (F.snd.fst X Y f)))
+
+def vcompNatTrans1 (C D : Cat1) (F G H : Functor1 C D)
+    (beta : NatTrans1 C D G H) (alpha : NatTrans1 C D F G) : NatTrans1 C D F H :=
+  (fun (X : cObj C) => cComp D (F.fst X) (G.fst X) (H.fst X) (beta.fst X) (alpha.fst X),
+   fun (X Y : cObj C) (f : cHom C X Y) =>
+    calc
+      cComp D (F.fst X) (F.fst Y) (H.fst Y)
+          (cComp D (F.fst Y) (G.fst Y) (H.fst Y) (beta.fst Y) (alpha.fst Y))
+          (F.snd.fst X Y f)
+        = cComp D (F.fst X) (G.fst Y) (H.fst Y) (beta.fst Y)
+            (cComp D (F.fst X) (F.fst Y) (G.fst Y) (alpha.fst Y) (F.snd.fst X Y f)) :=
+          Eq.symm (cAssoc D (F.fst X) (F.fst Y) (G.fst Y) (H.fst Y) (beta.fst Y) (alpha.fst Y) (F.snd.fst X Y f))
+      _ = cComp D (F.fst X) (G.fst Y) (H.fst Y) (beta.fst Y)
+            (cComp D (F.fst X) (G.fst X) (G.fst Y) (G.snd.fst X Y f) (alpha.fst X)) :=
+          congrArg (cComp D (F.fst X) (G.fst Y) (H.fst Y) (beta.fst Y)) (alpha.snd X Y f)
+      _ = cComp D (F.fst X) (G.fst X) (H.fst Y)
+            (cComp D (G.fst X) (G.fst Y) (H.fst Y) (beta.fst Y) (G.snd.fst X Y f))
+            (alpha.fst X) :=
+          cAssoc D (F.fst X) (G.fst X) (G.fst Y) (H.fst Y) (beta.fst Y) (G.snd.fst X Y f) (alpha.fst X)
+      _ = cComp D (F.fst X) (G.fst X) (H.fst Y)
+            (cComp D (G.fst X) (H.fst X) (H.fst Y) (H.snd.fst X Y f) (beta.fst X))
+            (alpha.fst X) :=
+          congrArg (fun u => cComp D (F.fst X) (G.fst X) (H.fst Y) u (alpha.fst X)) (beta.snd X Y f)
+      _ = cComp D (F.fst X) (H.fst X) (H.fst Y)
+            (H.snd.fst X Y f)
+            (cComp D (F.fst X) (G.fst X) (H.fst X) (beta.fst X) (alpha.fst X)) :=
+          Eq.symm (cAssoc D (F.fst X) (G.fst X) (H.fst X) (H.fst Y) (H.snd.fst X Y f) (beta.fst X) (alpha.fst X)))
+
+def FunctorCat1 (C D : Cat1)
+    (hSetD : forall (U V : cObj D), IsSetGrpd (cHom D U V)) : Cat1 :=
+  (Functor1 C D,
+    (fun (F G : Functor1 C D) => NatTrans1 C D F G,
+      (fun (F : Functor1 C D) => idNatTrans1 C D F,
+        (fun (F G H : Functor1 C D) (beta : NatTrans1 C D G H) (alpha : NatTrans1 C D F G) =>
+          vcompNatTrans1 C D F G H beta alpha,
+          (fun (F G : Functor1 C D) (alpha : NatTrans1 C D F G) =>
+            natTrans1_ext C D hSetD F G
+              (vcompNatTrans1 C D F G G (idNatTrans1 C D G) alpha)
+              alpha
+              (fun X => cIdLeft D (F.fst X) (G.fst X) (alpha.fst X)),
+            (fun (F G : Functor1 C D) (alpha : NatTrans1 C D F G) =>
+              natTrans1_ext C D hSetD F G
+                (vcompNatTrans1 C D F F G alpha (idNatTrans1 C D F))
+                alpha
+                (fun X => cIdRight D (F.fst X) (G.fst X) (alpha.fst X)),
+             fun (E F G H : Functor1 C D)
+                 (gamma : NatTrans1 C D G H)
+                 (beta : NatTrans1 C D F G)
+                 (alpha : NatTrans1 C D E F) =>
+              natTrans1_ext C D hSetD E H
+                (vcompNatTrans1 C D E G H gamma (vcompNatTrans1 C D E F G beta alpha))
+                (vcompNatTrans1 C D E F H (vcompNatTrans1 C D F G H gamma beta) alpha)
+                (fun X =>
+                  cAssoc D (E.fst X) (F.fst X) (G.fst X) (H.fst X)
+                    (gamma.fst X) (beta.fst X) (alpha.fst X))))))))
+
+-- ============================================================================
+-- 3. Small Strict 2-Categories (`Strict2Cat : Type 1`)
+-- ============================================================================
+
+/-- A small strict 2-category (`Strict2Cat : Type 1`) with locally-`hSet` hom 1-categories
+    `homCat : obj -> obj -> Cat1`, horizontal 1-cell composition `comp1`, horizontal 2-cell
+    composition `hcomp2`, middle-four interchange, and strict 1-category laws. -/
+def Strict2Cat : Type 1 :=
+  Sigma (obj : Type),
+    Sigma (homCat : obj -> obj -> Cat1),
+      Sigma (hSet2 :
+              forall (x y : obj) (f g : cObj (homCat x y)),
+                IsSetGrpd (cHom (homCat x y) f g)),
+        Sigma (id1 : forall (x : obj), cObj (homCat x x)),
+          Sigma (comp1 :
+                  forall (x y z : obj),
+                    cObj (homCat y z) -> cObj (homCat x y) -> cObj (homCat x z)),
+            Sigma (hcomp2 :
+                    forall (x y z : obj)
+                      (g1 g2 : cObj (homCat y z))
+                      (f1 f2 : cObj (homCat x y)),
+                      cHom (homCat y z) g1 g2 ->
+                      cHom (homCat x y) f1 f2 ->
+                      cHom (homCat x z) (comp1 x y z g1 f1) (comp1 x y z g2 f2)),
+              Sigma (hcomp2Id :
+                      forall (x y z : obj)
+                        (g : cObj (homCat y z))
+                        (f : cObj (homCat x y)),
+                        hcomp2 x y z g g f f
+                          (cId (homCat y z) g)
+                          (cId (homCat x y) f) =
+                          cId (homCat x z) (comp1 x y z g f)),
+                Sigma (interchange :
+                        forall (x y z : obj)
+                          (g1 g2 g3 : cObj (homCat y z))
+                          (f1 f2 f3 : cObj (homCat x y))
+                          (b2 : cHom (homCat y z) g2 g3)
+                          (b1 : cHom (homCat y z) g1 g2)
+                          (a2 : cHom (homCat x y) f2 f3)
+                          (a1 : cHom (homCat x y) f1 f2),
+                          hcomp2 x y z g1 g3 f1 f3
+                            (cComp (homCat y z) g1 g2 g3 b2 b1)
+                            (cComp (homCat x y) f1 f2 f3 a2 a1) =
+                            cComp (homCat x z)
+                              (comp1 x y z g1 f1)
+                              (comp1 x y z g2 f2)
+                              (comp1 x y z g3 f3)
+                              (hcomp2 x y z g2 g3 f2 f3 b2 a2)
+                              (hcomp2 x y z g1 g2 f1 f2 b1 a1)),
+                  Sigma (id1Left :
+                          forall (x y : obj) (f : cObj (homCat x y)),
+                            comp1 x y y (id1 y) f = f),
+                    Sigma (id1Right :
+                            forall (x y : obj) (f : cObj (homCat x y)),
+                              comp1 x x y f (id1 x) = f),
+                      forall (w x y z : obj)
+                        (h : cObj (homCat y z))
+                        (g : cObj (homCat x y))
+                        (f : cObj (homCat w x)),
+                        comp1 w y z h (comp1 w x y g f) =
+                          comp1 w x z (comp1 x y z h g) f
+
+def s2Obj (C : Strict2Cat) : Type := C.fst
+def s2HomCat (C : Strict2Cat) : s2Obj C -> s2Obj C -> Cat1 := C.snd.fst
+def s2Hom1 (C : Strict2Cat) (x y : s2Obj C) : Type := cObj (s2HomCat C x y)
+def s2Hom2 (C : Strict2Cat) (x y : s2Obj C) (f g : s2Hom1 C x y) : Type :=
+  cHom (s2HomCat C x y) f g
+def s2Id2 (C : Strict2Cat) (x y : s2Obj C) (f : s2Hom1 C x y) : s2Hom2 C x y f f :=
+  cId (s2HomCat C x y) f
+def s2VComp2 (C : Strict2Cat) (x y : s2Obj C) (f g h : s2Hom1 C x y) :
+    s2Hom2 C x y g h -> s2Hom2 C x y f g -> s2Hom2 C x y f h :=
+  cComp (s2HomCat C x y) f g h
+def s2EqToHom2 (C : Strict2Cat) (x y : s2Obj C) (f g : s2Hom1 C x y) (p : f = g) :
+    s2Hom2 C x y f g :=
+  eqToHom1 (s2HomCat C x y) f g p
+def s2HSet2 (C : Strict2Cat) :
+    forall (x y : s2Obj C) (f g : s2Hom1 C x y), IsSetGrpd (s2Hom2 C x y f g) :=
+  C.snd.snd.fst
+def s2Id1 (C : Strict2Cat) : forall (x : s2Obj C), s2Hom1 C x x :=
+  C.snd.snd.snd.fst
+def s2Comp1 (C : Strict2Cat) :
+    forall (x y z : s2Obj C), s2Hom1 C y z -> s2Hom1 C x y -> s2Hom1 C x z :=
+  C.snd.snd.snd.snd.fst
+def s2HComp2 (C : Strict2Cat) :
+    forall (x y z : s2Obj C) (g1 g2 : s2Hom1 C y z) (f1 f2 : s2Hom1 C x y),
+      s2Hom2 C y z g1 g2 ->
+      s2Hom2 C x y f1 f2 ->
+      s2Hom2 C x z (s2Comp1 C x y z g1 f1) (s2Comp1 C x y z g2 f2) :=
+  C.snd.snd.snd.snd.snd.fst
+def s2HComp2Id (C : Strict2Cat) :
+    forall (x y z : s2Obj C) (g : s2Hom1 C y z) (f : s2Hom1 C x y),
+      s2HComp2 C x y z g g f f (s2Id2 C y z g) (s2Id2 C x y f) =
+        s2Id2 C x z (s2Comp1 C x y z g f) :=
+  C.snd.snd.snd.snd.snd.snd.fst
+def s2Interchange (C : Strict2Cat) :
+    forall (x y z : s2Obj C)
+      (g1 g2 g3 : s2Hom1 C y z)
+      (f1 f2 f3 : s2Hom1 C x y)
+      (b2 : s2Hom2 C y z g2 g3)
+      (b1 : s2Hom2 C y z g1 g2)
+      (a2 : s2Hom2 C x y f2 f3)
+      (a1 : s2Hom2 C x y f1 f2),
+      s2HComp2 C x y z g1 g3 f1 f3
+        (s2VComp2 C y z g1 g2 g3 b2 b1)
+        (s2VComp2 C x y f1 f2 f3 a2 a1) =
+        s2VComp2 C x z
+          (s2Comp1 C x y z g1 f1)
+          (s2Comp1 C x y z g2 f2)
+          (s2Comp1 C x y z g3 f3)
+          (s2HComp2 C x y z g2 g3 f2 f3 b2 a2)
+          (s2HComp2 C x y z g1 g2 f1 f2 b1 a1) :=
+  C.snd.snd.snd.snd.snd.snd.snd.fst
+def s2Id1Left (C : Strict2Cat) :
+    forall (x y : s2Obj C) (f : s2Hom1 C x y), s2Comp1 C x y y (s2Id1 C y) f = f :=
+  C.snd.snd.snd.snd.snd.snd.snd.snd.fst
+def s2Id1Right (C : Strict2Cat) :
+    forall (x y : s2Obj C) (f : s2Hom1 C x y), s2Comp1 C x x y f (s2Id1 C x) = f :=
+  C.snd.snd.snd.snd.snd.snd.snd.snd.snd.fst
+def s2Assoc1 (C : Strict2Cat) :
+    forall (w x y z : s2Obj C)
+      (h : s2Hom1 C y z) (g : s2Hom1 C x y) (f : s2Hom1 C w x),
+      s2Comp1 C w y z h (s2Comp1 C w x y g f) =
+        s2Comp1 C w x z (s2Comp1 C x y z h g) f :=
+  C.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd
+
+-- ============================================================================
+-- 4. Lax, Oplax, Normal Lax, Pseudo, & Strict 2-Functors (`0` Axioms)
+-- ============================================================================
+
+def LaxFunctor2Data (A B : Strict2Cat) : Type :=
+  Sigma (map0 : s2Obj A -> s2Obj B),
+    Sigma (map1 : forall (x y : s2Obj A), s2Hom1 A x y -> s2Hom1 B (map0 x) (map0 y)),
+      Sigma (map2 :
+              forall (x y : s2Obj A) (f g : s2Hom1 A x y),
+                s2Hom2 A x y f g -> s2Hom2 B (map0 x) (map0 y) (map1 x y f) (map1 x y g)),
+        Sigma (unitor :
+                forall (x : s2Obj A),
+                  s2Hom2 B (map0 x) (map0 x) (s2Id1 B (map0 x)) (map1 x x (s2Id1 A x))),
+          forall (x y z : s2Obj A) (g : s2Hom1 A y z) (f : s2Hom1 A x y),
+            s2Hom2 B (map0 x) (map0 z)
+              (s2Comp1 B (map0 x) (map0 y) (map0 z) (map1 y z g) (map1 x y f))
+              (map1 x z (s2Comp1 A x y z g f))
+
+def lfDataMap0 (A B : Strict2Cat) (D : LaxFunctor2Data A B) : s2Obj A -> s2Obj B := D.fst
+def lfDataMap1 (A B : Strict2Cat) (D : LaxFunctor2Data A B) :
+    forall (x y : s2Obj A), s2Hom1 A x y -> s2Hom1 B (D.fst x) (D.fst y) :=
+  D.snd.fst
+def lfDataMap2 (A B : Strict2Cat) (D : LaxFunctor2Data A B) :
+    forall (x y : s2Obj A) (f g : s2Hom1 A x y),
+      s2Hom2 A x y f g -> s2Hom2 B (D.fst x) (D.fst y) (D.snd.fst x y f) (D.snd.fst x y g) :=
+  D.snd.snd.fst
+def lfDataUnitor (A B : Strict2Cat) (D : LaxFunctor2Data A B) :
+    forall (x : s2Obj A),
+      s2Hom2 B (D.fst x) (D.fst x) (s2Id1 B (D.fst x)) (D.snd.fst x x (s2Id1 A x)) :=
+  D.snd.snd.snd.fst
+def lfDataCompositor (A B : Strict2Cat) (D : LaxFunctor2Data A B) :
+    forall (x y z : s2Obj A) (g : s2Hom1 A y z) (f : s2Hom1 A x y),
+      s2Hom2 B (D.fst x) (D.fst z)
+        (s2Comp1 B (D.fst x) (D.fst y) (D.fst z) (D.snd.fst y z g) (D.snd.fst x y f))
+        (D.snd.fst x z (s2Comp1 A x y z g f)) :=
+  D.snd.snd.snd.snd
+
+def LfLawMap2Id (A B : Strict2Cat) (D : LaxFunctor2Data A B) : Type :=
+  forall (x y : s2Obj A) (f : s2Hom1 A x y),
+    lfDataMap2 A B D x y f f (s2Id2 A x y f) =
+      s2Id2 B (lfDataMap0 A B D x) (lfDataMap0 A B D y) (lfDataMap1 A B D x y f)
+
+def LfLawMap2Comp (A B : Strict2Cat) (D : LaxFunctor2Data A B) : Type :=
+  forall (x y : s2Obj A) (f g h : s2Hom1 A x y)
+    (beta : s2Hom2 A x y g h) (alpha : s2Hom2 A x y f g),
+    lfDataMap2 A B D x y f h (s2VComp2 A x y f g h beta alpha) =
+      s2VComp2 B (lfDataMap0 A B D x) (lfDataMap0 A B D y)
+        (lfDataMap1 A B D x y f) (lfDataMap1 A B D x y g) (lfDataMap1 A B D x y h)
+        (lfDataMap2 A B D x y g h beta) (lfDataMap2 A B D x y f g alpha)
+
+def LfLawCompNat (A B : Strict2Cat) (D : LaxFunctor2Data A B) : Type :=
+  let m0 := lfDataMap0 A B D
+  let m1 := lfDataMap1 A B D
+  let m2 := lfDataMap2 A B D
+  let mu := lfDataCompositor A B D
+  forall (x y z : s2Obj A)
+    (g1 g2 : s2Hom1 A y z) (f1 f2 : s2Hom1 A x y)
+    (beta : s2Hom2 A y z g1 g2) (alpha : s2Hom2 A x y f1 f2),
+    s2VComp2 B (m0 x) (m0 z)
+      (s2Comp1 B (m0 x) (m0 y) (m0 z) (m1 y z g1) (m1 x y f1))
+      (m1 x z (s2Comp1 A x y z g1 f1))
+      (m1 x z (s2Comp1 A x y z g2 f2))
+      (m2 x z (s2Comp1 A x y z g1 f1) (s2Comp1 A x y z g2 f2)
+        (s2HComp2 A x y z g1 g2 f1 f2 beta alpha))
+      (mu x y z g1 f1) =
+    s2VComp2 B (m0 x) (m0 z)
+      (s2Comp1 B (m0 x) (m0 y) (m0 z) (m1 y z g1) (m1 x y f1))
+      (s2Comp1 B (m0 x) (m0 y) (m0 z) (m1 y z g2) (m1 x y f2))
+      (m1 x z (s2Comp1 A x y z g2 f2))
+      (mu x y z g2 f2)
+      (s2HComp2 B (m0 x) (m0 y) (m0 z) (m1 y z g1) (m1 y z g2) (m1 x y f1) (m1 x y f2)
+        (m2 y z g1 g2 beta) (m2 x y f1 f2 alpha))
+
+def LfLawLeftUnit (A B : Strict2Cat) (D : LaxFunctor2Data A B) : Type :=
+  let m0 := lfDataMap0 A B D
+  let m1 := lfDataMap1 A B D
+  let eta := lfDataUnitor A B D
+  let mu := lfDataCompositor A B D
+  forall (x y : s2Obj A) (f : s2Hom1 A x y),
+    s2VComp2 B (m0 x) (m0 y)
+      (s2Comp1 B (m0 x) (m0 y) (m0 y) (s2Id1 B (m0 y)) (m1 x y f))
+      (m1 x y (s2Comp1 A x y y (s2Id1 A y) f))
+      (m1 x y f)
+      (s2EqToHom2 B (m0 x) (m0 y)
+        (m1 x y (s2Comp1 A x y y (s2Id1 A y) f))
+        (m1 x y f)
+        (congrArg (m1 x y) (s2Id1Left A x y f)))
+      (s2VComp2 B (m0 x) (m0 y)
+        (s2Comp1 B (m0 x) (m0 y) (m0 y) (s2Id1 B (m0 y)) (m1 x y f))
+        (s2Comp1 B (m0 x) (m0 y) (m0 y) (m1 y y (s2Id1 A y)) (m1 x y f))
+        (m1 x y (s2Comp1 A x y y (s2Id1 A y) f))
+        (mu x y y (s2Id1 A y) f)
+        (s2HComp2 B (m0 x) (m0 y) (m0 y)
+          (s2Id1 B (m0 y)) (m1 y y (s2Id1 A y)) (m1 x y f) (m1 x y f)
+          (eta y) (s2Id2 B (m0 x) (m0 y) (m1 x y f)))) =
+    s2EqToHom2 B (m0 x) (m0 y)
+      (s2Comp1 B (m0 x) (m0 y) (m0 y) (s2Id1 B (m0 y)) (m1 x y f))
+      (m1 x y f)
+      (s2Id1Left B (m0 x) (m0 y) (m1 x y f))
+
+def LfLawRightUnit (A B : Strict2Cat) (D : LaxFunctor2Data A B) : Type :=
+  let m0 := lfDataMap0 A B D
+  let m1 := lfDataMap1 A B D
+  let eta := lfDataUnitor A B D
+  let mu := lfDataCompositor A B D
+  forall (x y : s2Obj A) (f : s2Hom1 A x y),
+    s2VComp2 B (m0 x) (m0 y)
+      (s2Comp1 B (m0 x) (m0 x) (m0 y) (m1 x y f) (s2Id1 B (m0 x)))
+      (m1 x y (s2Comp1 A x x y f (s2Id1 A x)))
+      (m1 x y f)
+      (s2EqToHom2 B (m0 x) (m0 y)
+        (m1 x y (s2Comp1 A x x y f (s2Id1 A x)))
+        (m1 x y f)
+        (congrArg (m1 x y) (s2Id1Right A x y f)))
+      (s2VComp2 B (m0 x) (m0 y)
+        (s2Comp1 B (m0 x) (m0 x) (m0 y) (m1 x y f) (s2Id1 B (m0 x)))
+        (s2Comp1 B (m0 x) (m0 x) (m0 y) (m1 x y f) (m1 x x (s2Id1 A x)))
+        (m1 x y (s2Comp1 A x x y f (s2Id1 A x)))
+        (mu x x y f (s2Id1 A x))
+        (s2HComp2 B (m0 x) (m0 x) (m0 y)
+          (m1 x y f) (m1 x y f) (s2Id1 B (m0 x)) (m1 x x (s2Id1 A x))
+          (s2Id2 B (m0 x) (m0 y) (m1 x y f)) (eta x))) =
+    s2EqToHom2 B (m0 x) (m0 y)
+      (s2Comp1 B (m0 x) (m0 x) (m0 y) (m1 x y f) (s2Id1 B (m0 x)))
+      (m1 x y f)
+      (s2Id1Right B (m0 x) (m0 y) (m1 x y f))
+
+def LfLawAssoc (A B : Strict2Cat) (D : LaxFunctor2Data A B) : Type :=
+  let m0 := lfDataMap0 A B D
+  let m1 := lfDataMap1 A B D
+  let mu := lfDataCompositor A B D
+  forall (w x y z : s2Obj A)
+    (h : s2Hom1 A y z) (g : s2Hom1 A x y) (f : s2Hom1 A w x),
+    s2VComp2 B (m0 w) (m0 z)
+      (s2Comp1 B (m0 w) (m0 y) (m0 z) (m1 y z h)
+        (s2Comp1 B (m0 w) (m0 x) (m0 y) (m1 x y g) (m1 w x f)))
+      (m1 w z (s2Comp1 A w y z h (s2Comp1 A w x y g f)))
+      (m1 w z (s2Comp1 A w x z (s2Comp1 A x y z h g) f))
+      (s2EqToHom2 B (m0 w) (m0 z)
+        (m1 w z (s2Comp1 A w y z h (s2Comp1 A w x y g f)))
+        (m1 w z (s2Comp1 A w x z (s2Comp1 A x y z h g) f))
+        (congrArg (m1 w z) (s2Assoc1 A w x y z h g f)))
+      (s2VComp2 B (m0 w) (m0 z)
+        (s2Comp1 B (m0 w) (m0 y) (m0 z) (m1 y z h)
+          (s2Comp1 B (m0 w) (m0 x) (m0 y) (m1 x y g) (m1 w x f)))
+        (s2Comp1 B (m0 w) (m0 y) (m0 z) (m1 y z h) (m1 w y (s2Comp1 A w x y g f)))
+        (m1 w z (s2Comp1 A w y z h (s2Comp1 A w x y g f)))
+        (mu w y z h (s2Comp1 A w x y g f))
+        (s2HComp2 B (m0 w) (m0 y) (m0 z)
+          (m1 y z h) (m1 y z h)
+          (s2Comp1 B (m0 w) (m0 x) (m0 y) (m1 x y g) (m1 w x f))
+          (m1 w y (s2Comp1 A w x y g f))
+          (s2Id2 B (m0 y) (m0 z) (m1 y z h))
+          (mu w x y g f))) =
+    s2VComp2 B (m0 w) (m0 z)
+      (s2Comp1 B (m0 w) (m0 y) (m0 z) (m1 y z h)
+        (s2Comp1 B (m0 w) (m0 x) (m0 y) (m1 x y g) (m1 w x f)))
+      (s2Comp1 B (m0 w) (m0 x) (m0 z)
+        (m1 x z (s2Comp1 A x y z h g)) (m1 w x f))
+      (m1 w z (s2Comp1 A w x z (s2Comp1 A x y z h g) f))
+      (mu w x z (s2Comp1 A x y z h g) f)
+      (s2VComp2 B (m0 w) (m0 z)
+        (s2Comp1 B (m0 w) (m0 y) (m0 z) (m1 y z h)
+          (s2Comp1 B (m0 w) (m0 x) (m0 y) (m1 x y g) (m1 w x f)))
+        (s2Comp1 B (m0 w) (m0 x) (m0 z)
+          (s2Comp1 B (m0 x) (m0 y) (m0 z) (m1 y z h) (m1 x y g))
+          (m1 w x f))
+        (s2Comp1 B (m0 w) (m0 x) (m0 z)
+          (m1 x z (s2Comp1 A x y z h g)) (m1 w x f))
+        (s2HComp2 B (m0 w) (m0 x) (m0 z)
+          (s2Comp1 B (m0 x) (m0 y) (m0 z) (m1 y z h) (m1 x y g))
+          (m1 x z (s2Comp1 A x y z h g))
+          (m1 w x f) (m1 w x f)
+          (mu x y z h g)
+          (s2Id2 B (m0 w) (m0 x) (m1 w x f)))
+        (s2EqToHom2 B (m0 w) (m0 z)
+          (s2Comp1 B (m0 w) (m0 y) (m0 z) (m1 y z h)
+            (s2Comp1 B (m0 w) (m0 x) (m0 y) (m1 x y g) (m1 w x f)))
+          (s2Comp1 B (m0 w) (m0 x) (m0 z)
+            (s2Comp1 B (m0 x) (m0 y) (m0 z) (m1 y z h) (m1 x y g))
+            (m1 w x f))
+          (s2Assoc1 B (m0 w) (m0 x) (m0 y) (m0 z)
+            (m1 y z h) (m1 x y g) (m1 w x f))))
+
+def LaxFunctor2Laws (A B : Strict2Cat) (D : LaxFunctor2Data A B) : Type :=
+  Prod (LfLawMap2Id A B D)
+    (Prod (LfLawMap2Comp A B D)
+      (Prod (LfLawCompNat A B D)
+        (Prod (LfLawLeftUnit A B D)
+          (Prod (LfLawRightUnit A B D) (LfLawAssoc A B D)))))
+
+theorem eq_in_hom2_isProp (B : Strict2Cat) (u v : s2Obj B)
+    {f g : s2Hom1 B u v} (lhs rhs : s2Hom2 B u v f g) :
+    IsProp (lhs = rhs) :=
+  s2HSet2 B u v f g lhs rhs
+
+theorem lfLawMap2Id_isProp (A B : Strict2Cat) (D : LaxFunctor2Data A B) :
+    IsProp (LfLawMap2Id A B D) := by
+  intro p q
+  ext x y f
+  exact eq_in_hom2_isProp B (D.fst x) (D.fst y) _ _ (p x y f) (q x y f)
+
+theorem lfLawMap2Comp_isProp (A B : Strict2Cat) (D : LaxFunctor2Data A B) :
+    IsProp (LfLawMap2Comp A B D) := by
+  intro p q
+  ext x y f g h beta alpha
+  exact eq_in_hom2_isProp B (D.fst x) (D.fst y) _ _ (p x y f g h beta alpha) (q x y f g h beta alpha)
+
+theorem lfLawCompNat_isProp (A B : Strict2Cat) (D : LaxFunctor2Data A B) :
+    IsProp (LfLawCompNat A B D) := by
+  intro p q
+  ext x y z g1 g2 f1 f2 beta alpha
+  exact eq_in_hom2_isProp B (D.fst x) (D.fst z) _ _ (p x y z g1 g2 f1 f2 beta alpha) (q x y z g1 g2 f1 f2 beta alpha)
+
+theorem lfLawLeftUnit_isProp (A B : Strict2Cat) (D : LaxFunctor2Data A B) :
+    IsProp (LfLawLeftUnit A B D) := by
+  intro p q
+  ext x y f
+  exact eq_in_hom2_isProp B (D.fst x) (D.fst y) _ _ (p x y f) (q x y f)
+
+theorem lfLawRightUnit_isProp (A B : Strict2Cat) (D : LaxFunctor2Data A B) :
+    IsProp (LfLawRightUnit A B D) := by
+  intro p q
+  ext x y f
+  exact eq_in_hom2_isProp B (D.fst x) (D.fst y) _ _ (p x y f) (q x y f)
+
+theorem lfLawAssoc_isProp (A B : Strict2Cat) (D : LaxFunctor2Data A B) :
+    IsProp (LfLawAssoc A B D) := by
+  intro p q
+  ext w x y z h g f
+  exact eq_in_hom2_isProp B (D.fst w) (D.fst z) _ _ (p w x y z h g f) (q w x y z h g f)
+
+theorem laxFunctor2Laws_isProp (A B : Strict2Cat) (D : LaxFunctor2Data A B) :
+    IsProp (LaxFunctor2Laws A B D) :=
+  prod_isProp (LfLawMap2Id A B D) _ (lfLawMap2Id_isProp A B D)
+    (prod_isProp (LfLawMap2Comp A B D) _ (lfLawMap2Comp_isProp A B D)
+      (prod_isProp (LfLawCompNat A B D) _ (lfLawCompNat_isProp A B D)
+        (prod_isProp (LfLawLeftUnit A B D) _ (lfLawLeftUnit_isProp A B D)
+          (prod_isProp (LfLawRightUnit A B D) (LfLawAssoc A B D)
+            (lfLawRightUnit_isProp A B D) (lfLawAssoc_isProp A B D)))))
+
+/-- **Bénabou Lax 2-Functor (`LaxFunctor2 A B`)**:
+    carries `map0`, `map1`, `map2`, directed unitor `η_x : id_{F x} ⇒ F(id_x)`,
+    and directed compositor `μ_{g, f} : F(g) ∘ F(f) ⇒ F(g ∘ f)` with full 2-categorical coherence. -/
+def LaxFunctor2 (A B : Strict2Cat) : Type :=
+  Sigma (D : LaxFunctor2Data A B), LaxFunctor2Laws A B D
+
+def laxMap0 (A B : Strict2Cat) (F : LaxFunctor2 A B) : s2Obj A -> s2Obj B :=
+  F.fst.fst
+def laxMap1 (A B : Strict2Cat) (F : LaxFunctor2 A B) :
+    forall (x y : s2Obj A), s2Hom1 A x y -> s2Hom1 B (F.fst.fst x) (F.fst.fst y) :=
+  F.fst.snd.fst
+def laxMap2 (A B : Strict2Cat) (F : LaxFunctor2 A B) :
+    forall (x y : s2Obj A) (f g : s2Hom1 A x y),
+      s2Hom2 A x y f g ->
+      s2Hom2 B (F.fst.fst x) (F.fst.fst y) (F.fst.snd.fst x y f) (F.fst.snd.fst x y g) :=
+  F.fst.snd.snd.fst
+def laxUnitor (A B : Strict2Cat) (F : LaxFunctor2 A B) :
+    forall (x : s2Obj A),
+      s2Hom2 B (F.fst.fst x) (F.fst.fst x)
+        (s2Id1 B (F.fst.fst x))
+        (F.fst.snd.fst x x (s2Id1 A x)) :=
+  F.fst.snd.snd.snd.fst
+def laxCompositor (A B : Strict2Cat) (F : LaxFunctor2 A B) :
+    forall (x y z : s2Obj A) (g : s2Hom1 A y z) (f : s2Hom1 A x y),
+      s2Hom2 B (F.fst.fst x) (F.fst.fst z)
+        (s2Comp1 B (F.fst.fst x) (F.fst.fst y) (F.fst.fst z)
+          (F.fst.snd.fst y z g) (F.fst.snd.fst x y f))
+        (F.fst.snd.fst x z (s2Comp1 A x y z g f)) :=
+  F.fst.snd.snd.snd.snd
+
+theorem laxFunctor2_ext
+    (A B : Strict2Cat)
+    (F G : LaxFunctor2 A B)
+    (hData : F.fst = G.fst) :
+    F = G :=
+  sigma_prop_ext
+    (LaxFunctor2Data A B)
+    (LaxFunctor2Laws A B)
+    (laxFunctor2Laws_isProp A B)
+    F
+    G
+    hData
+
+/-- **Oplax 2-Functor (`OplaxFunctor2 A B`)**:
+    carries reversed unitor `η_x : F(id_x) ⇒ id_{F x}` and reversed compositor
+    `μ_{g, f} : F(g ∘ f) ⇒ F(g) ∘ F(f)` with vertical functoriality on 2-cells. -/
+def OplaxFunctor2 (A B : Strict2Cat) : Type :=
+  Sigma (map0 : s2Obj A -> s2Obj B),
+    Sigma (map1 : forall (x y : s2Obj A), s2Hom1 A x y -> s2Hom1 B (map0 x) (map0 y)),
+      Sigma (map2 :
+              forall (x y : s2Obj A) (f g : s2Hom1 A x y),
+                s2Hom2 A x y f g -> s2Hom2 B (map0 x) (map0 y) (map1 x y f) (map1 x y g)),
+        Sigma (_ :
+                forall (x : s2Obj A),
+                  s2Hom2 B (map0 x) (map0 x) (map1 x x (s2Id1 A x)) (s2Id1 B (map0 x))),
+          Sigma (_ :
+                  forall (x y z : s2Obj A) (g : s2Hom1 A y z) (f : s2Hom1 A x y),
+                    s2Hom2 B (map0 x) (map0 z)
+                      (map1 x z (s2Comp1 A x y z g f))
+                      (s2Comp1 B (map0 x) (map0 y) (map0 z) (map1 y z g) (map1 x y f))),
+            Prod
+              (forall (x y : s2Obj A) (f : s2Hom1 A x y),
+                map2 x y f f (s2Id2 A x y f) = s2Id2 B (map0 x) (map0 y) (map1 x y f))
+              (forall (x y : s2Obj A) (f g h : s2Hom1 A x y)
+                (beta : s2Hom2 A x y g h) (alpha : s2Hom2 A x y f g),
+                map2 x y f h (s2VComp2 A x y f g h beta alpha) =
+                  s2VComp2 B (map0 x) (map0 y) (map1 x y f) (map1 x y g) (map1 x y h)
+                    (map2 x y g h beta) (map2 x y f g alpha))
+
+/-- **Pseudo 2-Functor (`PseudoFunctor2 A B`)**:
+    a `LaxFunctor2 A B` whose unitors `η_x` and compositors `μ_{g, f}` are 2-isomorphisms! -/
+def IsPseudoLax2 (A B : Strict2Cat) (F : LaxFunctor2 A B) : Type :=
+  Prod
+    (forall (x : s2Obj A),
+      IsIso1 (s2HomCat B (laxMap0 A B F x) (laxMap0 A B F x))
+        (s2Id1 B (laxMap0 A B F x))
+        (laxMap1 A B F x x (s2Id1 A x))
+        (laxUnitor A B F x))
+    (forall (x y z : s2Obj A) (g : s2Hom1 A y z) (f : s2Hom1 A x y),
+      IsIso1 (s2HomCat B (laxMap0 A B F x) (laxMap0 A B F z))
+        (s2Comp1 B (laxMap0 A B F x) (laxMap0 A B F y) (laxMap0 A B F z)
+          (laxMap1 A B F y z g) (laxMap1 A B F x y f))
+        (laxMap1 A B F x z (s2Comp1 A x y z g f))
+        (laxCompositor A B F x y z g f))
+
+def PseudoFunctor2 (A B : Strict2Cat) : Type :=
+  Sigma (F : LaxFunctor2 A B), IsPseudoLax2 A B F
+
+def pseudoToLax2 (A B : Strict2Cat) (P : PseudoFunctor2 A B) : LaxFunctor2 A B := P.fst
+
+def pseudoToOplax2 (A B : Strict2Cat) (P : PseudoFunctor2 A B) : OplaxFunctor2 A B :=
+  let F := P.fst
+  (laxMap0 A B F,
+    (laxMap1 A B F,
+      (laxMap2 A B F,
+        (fun (x : s2Obj A) => (P.snd.fst x).fst,
+          (fun (x y z : s2Obj A) (g : s2Hom1 A y z) (f : s2Hom1 A x y) =>
+            (P.snd.snd x y z g f).fst,
+           (F.snd.fst, F.snd.snd.fst))))))
+
+/-- **Normal Lax 2-Functor (`NormalLaxFunctor2 A B`)**:
+    strictly preserves 1-identities (`onId : F(id_x) = id_{F x}`), while carrying
+    a directed compositor `μ_{g, f} : F(g) ∘ F(f) ⇒ F(g ∘ f)`. -/
+def NormalLaxFunctor2Data (A B : Strict2Cat) : Type :=
+  Sigma (map0 : s2Obj A -> s2Obj B),
+    Sigma (map1 : forall (x y : s2Obj A), s2Hom1 A x y -> s2Hom1 B (map0 x) (map0 y)),
+      Sigma (map2 :
+              forall (x y : s2Obj A) (f g : s2Hom1 A x y),
+                s2Hom2 A x y f g -> s2Hom2 B (map0 x) (map0 y) (map1 x y f) (map1 x y g)),
+        Sigma (onId : forall (x : s2Obj A), map1 x x (s2Id1 A x) = s2Id1 B (map0 x)),
+          forall (x y z : s2Obj A) (g : s2Hom1 A y z) (f : s2Hom1 A x y),
+            s2Hom2 B (map0 x) (map0 z)
+              (s2Comp1 B (map0 x) (map0 y) (map0 z) (map1 y z g) (map1 x y f))
+              (map1 x z (s2Comp1 A x y z g f))
+
+def normalDataToLaxData (A B : Strict2Cat) (N : NormalLaxFunctor2Data A B) :
+    LaxFunctor2Data A B :=
+  (N.fst,
+    (N.snd.fst,
+      (N.snd.snd.fst,
+        (fun (x : s2Obj A) =>
+          s2EqToHom2 B (N.fst x) (N.fst x)
+            (s2Id1 B (N.fst x))
+            (N.snd.fst x x (s2Id1 A x))
+            (Eq.symm (N.snd.snd.snd.fst x)),
+         N.snd.snd.snd.snd))))
+
+def NormalLaxFunctor2 (A B : Strict2Cat) : Type :=
+  Sigma (N : NormalLaxFunctor2Data A B),
+    LaxFunctor2Laws A B (normalDataToLaxData A B N)
+
+def normalToLaxFunctor2 (A B : Strict2Cat) (F : NormalLaxFunctor2 A B) : LaxFunctor2 A B :=
+  (normalDataToLaxData A B F.fst, F.snd)
+
+def IsNormalLax2 (A B : Strict2Cat) (F : LaxFunctor2 A B) : Type :=
+  forall (x : s2Obj A), laxMap1 A B F x x (s2Id1 A x) = s2Id1 B (laxMap0 A B F x)
+
+/-- **Strict 2-Functor (`Strict2Functor2 A B`)**:
+    preserves both 1-identities (`onId`) and 1-composition (`onComp`) up to equality,
+    embedding canonically into `NormalLaxFunctor2`, `LaxFunctor2`, and `PseudoFunctor2`! -/
+def Strict2Functor2Data (A B : Strict2Cat) : Type :=
+  Sigma (map0 : s2Obj A -> s2Obj B),
+    Sigma (map1 : forall (x y : s2Obj A), s2Hom1 A x y -> s2Hom1 B (map0 x) (map0 y)),
+      Sigma (map2 :
+              forall (x y : s2Obj A) (f g : s2Hom1 A x y),
+                s2Hom2 A x y f g -> s2Hom2 B (map0 x) (map0 y) (map1 x y f) (map1 x y g)),
+        Prod
+          (forall (x : s2Obj A), map1 x x (s2Id1 A x) = s2Id1 B (map0 x))
+          (forall (x y z : s2Obj A) (g : s2Hom1 A y z) (f : s2Hom1 A x y),
+            map1 x z (s2Comp1 A x y z g f) =
+              s2Comp1 B (map0 x) (map0 y) (map0 z) (map1 y z g) (map1 x y f))
+
+def strictDataToNormalData (A B : Strict2Cat) (S : Strict2Functor2Data A B) :
+    NormalLaxFunctor2Data A B :=
+  (S.fst,
+    (S.snd.fst,
+      (S.snd.snd.fst,
+        (S.snd.snd.snd.fst,
+         fun (x y z : s2Obj A) (g : s2Hom1 A y z) (f : s2Hom1 A x y) =>
+          s2EqToHom2 B (S.fst x) (S.fst z)
+            (s2Comp1 B (S.fst x) (S.fst y) (S.fst z) (S.snd.fst y z g) (S.snd.fst x y f))
+            (S.snd.fst x z (s2Comp1 A x y z g f))
+            (Eq.symm (S.snd.snd.snd.snd x y z g f))))))
+
+def Strict2Functor2 (A B : Strict2Cat) : Type :=
+  Sigma (S : Strict2Functor2Data A B),
+    LaxFunctor2Laws A B (normalDataToLaxData A B (strictDataToNormalData A B S))
+
+def strictToNormalLax2 (A B : Strict2Cat) (S : Strict2Functor2 A B) : NormalLaxFunctor2 A B :=
+  (strictDataToNormalData A B S.fst, S.snd)
+
+def strictToLax2 (A B : Strict2Cat) (S : Strict2Functor2 A B) : LaxFunctor2 A B :=
+  normalToLaxFunctor2 A B (strictToNormalLax2 A B S)
+
+def strictToPseudo2 (A B : Strict2Cat) (S : Strict2Functor2 A B) : PseudoFunctor2 A B :=
+  (strictToLax2 A B S,
+    (fun (x : s2Obj A) =>
+      eqToHom1_isIso
+        (s2HomCat B (S.fst.fst x) (S.fst.fst x))
+        (s2Id1 B (S.fst.fst x))
+        (S.fst.snd.fst x x (s2Id1 A x))
+        (Eq.symm (S.fst.snd.snd.snd.fst x)),
+     fun (x y z : s2Obj A) (g : s2Hom1 A y z) (f : s2Hom1 A x y) =>
+      eqToHom1_isIso
+        (s2HomCat B (S.fst.fst x) (S.fst.fst z))
+        (s2Comp1 B (S.fst.fst x) (S.fst.fst y) (S.fst.fst z)
+          (S.fst.snd.fst y z g) (S.fst.snd.fst x y f))
+        (S.fst.snd.fst x z (s2Comp1 A x y z g f))
+        (Eq.symm (S.fst.snd.snd.snd.snd x y z g f))))
+
+def idStrict2Data (A : Strict2Cat) : Strict2Functor2Data A A :=
+  (fun (x : s2Obj A) => x,
+    (fun (x y : s2Obj A) (f : s2Hom1 A x y) => f,
+      (fun (x y : s2Obj A) (f g : s2Hom1 A x y) (alpha : s2Hom2 A x y f g) => alpha,
+        (fun (_ : s2Obj A) => rfl,
+         fun (_ _ _ : s2Obj A) (_ : _) (_ : _) => rfl))))
+
+theorem idStrict2_compNat (A : Strict2Cat) :
+    LfLawCompNat A A (normalDataToLaxData A A (strictDataToNormalData A A (idStrict2Data A))) :=
+  fun (x y z : s2Obj A)
+      (g1 g2 : s2Hom1 A y z) (f1 f2 : s2Hom1 A x y)
+      (beta : s2Hom2 A y z g1 g2) (alpha : s2Hom2 A x y f1 f2) =>
+    calc
+      s2VComp2 A x z (s2Comp1 A x y z g1 f1) (s2Comp1 A x y z g1 f1) (s2Comp1 A x y z g2 f2)
+          (s2HComp2 A x y z g1 g2 f1 f2 beta alpha)
+          (s2Id2 A x z (s2Comp1 A x y z g1 f1))
+        = s2HComp2 A x y z g1 g2 f1 f2 beta alpha :=
+          cIdRight (s2HomCat A x z)
+            (s2Comp1 A x y z g1 f1) (s2Comp1 A x y z g2 f2)
+            (s2HComp2 A x y z g1 g2 f1 f2 beta alpha)
+      _ = s2VComp2 A x z (s2Comp1 A x y z g1 f1) (s2Comp1 A x y z g2 f2) (s2Comp1 A x y z g2 f2)
+            (s2Id2 A x z (s2Comp1 A x y z g2 f2))
+            (s2HComp2 A x y z g1 g2 f1 f2 beta alpha) :=
+          Eq.symm
+            (cIdLeft (s2HomCat A x z)
+              (s2Comp1 A x y z g1 f1) (s2Comp1 A x y z g2 f2)
+              (s2HComp2 A x y z g1 g2 f1 f2 beta alpha))
+
+theorem idStrict2_leftUnit (A : Strict2Cat) :
+    LfLawLeftUnit A A (normalDataToLaxData A A (strictDataToNormalData A A (idStrict2Data A))) :=
+  fun (x y : s2Obj A) (f : s2Hom1 A x y) =>
+    let c0 := s2Comp1 A x y y (s2Id1 A y) f
+    calc
+      s2VComp2 A x y c0 c0 f
+          (s2EqToHom2 A x y c0 f (congrArg (fun u => u) (s2Id1Left A x y f)))
+          (s2VComp2 A x y c0 c0 c0
+            (s2Id2 A x y c0)
+            (s2HComp2 A x y y (s2Id1 A y) (s2Id1 A y) f f
+              (s2Id2 A y y (s2Id1 A y)) (s2Id2 A x y f)))
+        = s2VComp2 A x y c0 c0 f
+            (s2EqToHom2 A x y c0 f (congrArg (fun u => u) (s2Id1Left A x y f)))
+            (s2VComp2 A x y c0 c0 c0 (s2Id2 A x y c0) (s2Id2 A x y c0)) :=
+          congrArg
+            (fun u =>
+              s2VComp2 A x y c0 c0 f
+                (s2EqToHom2 A x y c0 f (congrArg (fun v => v) (s2Id1Left A x y f)))
+                (s2VComp2 A x y c0 c0 c0 (s2Id2 A x y c0) u))
+            (s2HComp2Id A x y y (s2Id1 A y) f)
+      _ = s2VComp2 A x y c0 c0 f
+            (s2EqToHom2 A x y c0 f (congrArg (fun u => u) (s2Id1Left A x y f)))
+            (s2Id2 A x y c0) :=
+          congrArg
+            (s2VComp2 A x y c0 c0 f
+              (s2EqToHom2 A x y c0 f (congrArg (fun v => v) (s2Id1Left A x y f))))
+            (cIdLeft (s2HomCat A x y) c0 c0 (s2Id2 A x y c0))
+      _ = s2EqToHom2 A x y c0 f (congrArg (fun u => u) (s2Id1Left A x y f)) :=
+          cIdRight (s2HomCat A x y) c0 f
+            (s2EqToHom2 A x y c0 f (congrArg (fun v => v) (s2Id1Left A x y f)))
+      _ = s2EqToHom2 A x y c0 f (s2Id1Left A x y f) :=
+          congrArg (s2EqToHom2 A x y c0 f) (congrArg_id (s2Id1Left A x y f))
+
+theorem idStrict2_rightUnit (A : Strict2Cat) :
+    LfLawRightUnit A A (normalDataToLaxData A A (strictDataToNormalData A A (idStrict2Data A))) :=
+  fun (x y : s2Obj A) (f : s2Hom1 A x y) =>
+    let c0 := s2Comp1 A x x y f (s2Id1 A x)
+    calc
+      s2VComp2 A x y c0 c0 f
+          (s2EqToHom2 A x y c0 f (congrArg (fun u => u) (s2Id1Right A x y f)))
+          (s2VComp2 A x y c0 c0 c0
+            (s2Id2 A x y c0)
+            (s2HComp2 A x x y f f (s2Id1 A x) (s2Id1 A x)
+              (s2Id2 A x y f) (s2Id2 A x x (s2Id1 A x))))
+        = s2VComp2 A x y c0 c0 f
+            (s2EqToHom2 A x y c0 f (congrArg (fun u => u) (s2Id1Right A x y f)))
+            (s2VComp2 A x y c0 c0 c0 (s2Id2 A x y c0) (s2Id2 A x y c0)) :=
+          congrArg
+            (fun u =>
+              s2VComp2 A x y c0 c0 f
+                (s2EqToHom2 A x y c0 f (congrArg (fun v => v) (s2Id1Right A x y f)))
+                (s2VComp2 A x y c0 c0 c0 (s2Id2 A x y c0) u))
+            (s2HComp2Id A x x y f (s2Id1 A x))
+      _ = s2VComp2 A x y c0 c0 f
+            (s2EqToHom2 A x y c0 f (congrArg (fun u => u) (s2Id1Right A x y f)))
+            (s2Id2 A x y c0) :=
+          congrArg
+            (s2VComp2 A x y c0 c0 f
+              (s2EqToHom2 A x y c0 f (congrArg (fun v => v) (s2Id1Right A x y f))))
+            (cIdLeft (s2HomCat A x y) c0 c0 (s2Id2 A x y c0))
+      _ = s2EqToHom2 A x y c0 f (congrArg (fun u => u) (s2Id1Right A x y f)) :=
+          cIdRight (s2HomCat A x y) c0 f
+            (s2EqToHom2 A x y c0 f (congrArg (fun v => v) (s2Id1Right A x y f)))
+      _ = s2EqToHom2 A x y c0 f (s2Id1Right A x y f) :=
+          congrArg (s2EqToHom2 A x y c0 f) (congrArg_id (s2Id1Right A x y f))
+
+theorem idStrict2_assoc (A : Strict2Cat) :
+    LfLawAssoc A A (normalDataToLaxData A A (strictDataToNormalData A A (idStrict2Data A))) :=
+  fun (w x y z : s2Obj A)
+      (h : s2Hom1 A y z) (g : s2Hom1 A x y) (f : s2Hom1 A w x) =>
+    let lhs0 := s2Comp1 A w y z h (s2Comp1 A w x y g f)
+    let rhs0 := s2Comp1 A w x z (s2Comp1 A x y z h g) f
+    let eAssoc := s2EqToHom2 A w z lhs0 rhs0 (s2Assoc1 A w x y z h g f)
+    calc
+      s2VComp2 A w z lhs0 lhs0 rhs0
+          (s2EqToHom2 A w z lhs0 rhs0 (congrArg (fun u => u) (s2Assoc1 A w x y z h g f)))
+          (s2VComp2 A w z lhs0 lhs0 lhs0
+            (s2Id2 A w z lhs0)
+            (s2HComp2 A w y z h h (s2Comp1 A w x y g f) (s2Comp1 A w x y g f)
+              (s2Id2 A y z h) (s2Id2 A w y (s2Comp1 A w x y g f))))
+        = s2VComp2 A w z lhs0 lhs0 rhs0
+            (s2EqToHom2 A w z lhs0 rhs0 (congrArg (fun u => u) (s2Assoc1 A w x y z h g f)))
+            (s2VComp2 A w z lhs0 lhs0 lhs0 (s2Id2 A w z lhs0) (s2Id2 A w z lhs0)) :=
+          congrArg
+            (fun u =>
+              s2VComp2 A w z lhs0 lhs0 rhs0
+                (s2EqToHom2 A w z lhs0 rhs0 (congrArg (fun v => v) (s2Assoc1 A w x y z h g f)))
+                (s2VComp2 A w z lhs0 lhs0 lhs0 (s2Id2 A w z lhs0) u))
+            (s2HComp2Id A w y z h (s2Comp1 A w x y g f))
+      _ = s2VComp2 A w z lhs0 lhs0 rhs0
+            (s2EqToHom2 A w z lhs0 rhs0 (congrArg (fun u => u) (s2Assoc1 A w x y z h g f)))
+            (s2Id2 A w z lhs0) :=
+          congrArg
+            (s2VComp2 A w z lhs0 lhs0 rhs0
+              (s2EqToHom2 A w z lhs0 rhs0 (congrArg (fun v => v) (s2Assoc1 A w x y z h g f))))
+            (cIdLeft (s2HomCat A w z) lhs0 lhs0 (s2Id2 A w z lhs0))
+      _ = s2EqToHom2 A w z lhs0 rhs0 (congrArg (fun u => u) (s2Assoc1 A w x y z h g f)) :=
+          cIdRight (s2HomCat A w z) lhs0 rhs0
+            (s2EqToHom2 A w z lhs0 rhs0 (congrArg (fun v => v) (s2Assoc1 A w x y z h g f)))
+      _ = eAssoc :=
+          congrArg (s2EqToHom2 A w z lhs0 rhs0) (congrArg_id (s2Assoc1 A w x y z h g f))
+      _ = s2VComp2 A w z lhs0 rhs0 rhs0 (s2Id2 A w z rhs0) eAssoc :=
+          Eq.symm (cIdLeft (s2HomCat A w z) lhs0 rhs0 eAssoc)
+      _ = s2VComp2 A w z lhs0 rhs0 rhs0 (s2Id2 A w z rhs0)
+            (s2VComp2 A w z lhs0 rhs0 rhs0 (s2Id2 A w z rhs0) eAssoc) :=
+          congrArg (s2VComp2 A w z lhs0 rhs0 rhs0 (s2Id2 A w z rhs0))
+            (Eq.symm (cIdLeft (s2HomCat A w z) lhs0 rhs0 eAssoc))
+      _ = s2VComp2 A w z lhs0 rhs0 rhs0 (s2Id2 A w z rhs0)
+            (s2VComp2 A w z lhs0 rhs0 rhs0
+              (s2HComp2 A w x z (s2Comp1 A x y z h g) (s2Comp1 A x y z h g) f f
+                (s2Id2 A x z (s2Comp1 A x y z h g)) (s2Id2 A w x f))
+              eAssoc) :=
+          congrArg
+            (fun u =>
+              s2VComp2 A w z lhs0 rhs0 rhs0 (s2Id2 A w z rhs0)
+                (s2VComp2 A w z lhs0 rhs0 rhs0 u eAssoc))
+            (Eq.symm (s2HComp2Id A w x z (s2Comp1 A x y z h g) f))
+
+/-- Identity `Strict2Functor2`, `NormalLaxFunctor2`, and `LaxFunctor2` on any `A : Strict2Cat`. -/
+def idStrict2Functor2 (A : Strict2Cat) : Strict2Functor2 A A :=
+  (idStrict2Data A,
+   (fun (_ _ : s2Obj A) (_ : _) => rfl,
+    (fun (_ _ : s2Obj A) (_ _ _ : _) (_ : _) (_ : _) => rfl,
+     (idStrict2_compNat A,
+      (idStrict2_leftUnit A,
+       (idStrict2_rightUnit A, idStrict2_assoc A))))))
+
+def idNormalLaxFunctor2 (A : Strict2Cat) : NormalLaxFunctor2 A A :=
+  strictToNormalLax2 A A (idStrict2Functor2 A)
+
+def idLaxFunctor2 (A : Strict2Cat) : LaxFunctor2 A A :=
+  strictToLax2 A A (idStrict2Functor2 A)
+
+/-- **Icons / Identity-on-Objects Lax Natural Transformations (`LaxIcon2`)**:
+    for `F, G : LaxFunctor2 A B` agreeing on objects (`F_0 = G_0`), assigns natural 2-cells
+    `θ_f : F_1(f) ⇒ G_1(f)` commuting with unitors and compositors! -/
+def LaxIcon2 (A B : Strict2Cat)
+    (F G : LaxFunctor2 A B)
+    (hObj : forall (x : s2Obj A), laxMap0 A B F x = laxMap0 A B G x) : Type :=
+  forall (x y : s2Obj A) (f : s2Hom1 A x y),
+    s2Hom2 B (laxMap0 A B G x) (laxMap0 A B G y)
+      (Eq.ndrec (s2Obj B) (laxMap0 A B F x)
+        (fun u => s2Hom1 B u (laxMap0 A B G y))
+        (Eq.ndrec (s2Obj B) (laxMap0 A B F y)
+          (fun v => s2Hom1 B (laxMap0 A B F x) v)
+          (laxMap1 A B F x y f)
+          (laxMap0 A B G y)
+          (hObj y))
+        (laxMap0 A B G x)
+        (hObj x))
+      (laxMap1 A B G x y f)
+
+def idLaxIcon2 (A B : Strict2Cat) (F : LaxFunctor2 A B) :
+    LaxIcon2 A B F F (fun (_ : s2Obj A) => rfl) :=
+  fun (x y : s2Obj A) (f : s2Hom1 A x y) =>
+    s2Id2 B (laxMap0 A B F x) (laxMap0 A B F y) (laxMap1 A B F x y f)
+
+-- ============================================================================
+-- 5. Internalized Outgoing-Slice Action Equivalence (`0` Axioms)
+-- ============================================================================
+
+/-- 2-categorical outgoing-slice triangle morphism in `(b0 ↓ B)` (`PathOut` 2-simplex):
+    an edge `e12 : b1 -> b2` paired with a 2-cell filler `e12 ∘ u01 ⇒ u02`! -/
+def SliceHomOver2 (B : Strict2Cat)
+    (b0 b1 b2 : s2Obj B)
+    (u01 : s2Hom1 B b0 b1)
+    (u02 : s2Hom1 B b0 b2) : Type :=
+  Sigma (e12 : s2Hom1 B b1 b2),
+    s2Hom2 B b0 b2 (s2Comp1 B b0 b1 b2 e12 u01) u02
+
+/-- Slice morphism anchored along the internalized 1-cell edge `targetEdge : b1 -> b2`. -/
+def AnchoredSliceCell2 (B : Strict2Cat)
+    (b0 b1 b2 : s2Obj B)
+    (u01 : s2Hom1 B b0 b1)
+    (u02 : s2Hom1 B b0 b2)
+    (targetEdge : s2Hom1 B b1 b2) : Type :=
+  Sigma (h : SliceHomOver2 B b0 b1 b2 u01 u02),
+    h.fst = targetEdge
+
+def extractAnchoredCompositor (B : Strict2Cat)
+    (b0 b1 b2 : s2Obj B)
+    (u01 : s2Hom1 B b0 b1)
+    (u02 : s2Hom1 B b0 b2)
+    (targetEdge : s2Hom1 B b1 b2)
+    (cell : AnchoredSliceCell2 B b0 b1 b2 u01 u02 targetEdge) :
+    s2Hom2 B b0 b2 (s2Comp1 B b0 b1 b2 targetEdge u01) u02 :=
+  Eq.ndrec
+    (s2Hom1 B b1 b2)
+    cell.fst.fst
+    (fun (e : s2Hom1 B b1 b2) => s2Hom2 B b0 b2 (s2Comp1 B b0 b1 b2 e u01) u02)
+    cell.fst.snd
+    targetEdge
+    cell.snd
+
+def embedAnchoredCompositor (B : Strict2Cat)
+    (b0 b1 b2 : s2Obj B)
+    (u01 : s2Hom1 B b0 b1)
+    (u02 : s2Hom1 B b0 b2)
+    (targetEdge : s2Hom1 B b1 b2)
+    (mu : s2Hom2 B b0 b2 (s2Comp1 B b0 b1 b2 targetEdge u01) u02) :
+    AnchoredSliceCell2 B b0 b1 b2 u01 u02 targetEdge :=
+  ((targetEdge, mu), rfl)
+
+theorem anchoredSlice_extract_embed
+    (B : Strict2Cat)
+    (b0 b1 b2 : s2Obj B)
+    (u01 : s2Hom1 B b0 b1)
+    (u02 : s2Hom1 B b0 b2)
+    (targetEdge : s2Hom1 B b1 b2)
+    (mu : s2Hom2 B b0 b2 (s2Comp1 B b0 b1 b2 targetEdge u01) u02) :
+    extractAnchoredCompositor B b0 b1 b2 u01 u02 targetEdge
+      (embedAnchoredCompositor B b0 b1 b2 u01 u02 targetEdge mu) = mu :=
+  rfl
+
+theorem anchoredSlice_embed_extract_aux
+    (B : Strict2Cat)
+    (b0 b1 b2 : s2Obj B)
+    (u01 : s2Hom1 B b0 b1)
+    (u02 : s2Hom1 B b0 b2)
+    (e12 targetEdge : s2Hom1 B b1 b2)
+    (alpha : s2Hom2 B b0 b2 (s2Comp1 B b0 b1 b2 e12 u01) u02)
+    (p : e12 = targetEdge) :
+    embedAnchoredCompositor B b0 b1 b2 u01 u02 targetEdge
+      (extractAnchoredCompositor B b0 b1 b2 u01 u02 targetEdge ((e12, alpha), p)) =
+      ((e12, alpha), p) :=
+  Eq.rec
+    (s2Hom1 B b1 b2)
+    e12
+    (fun (te : s2Hom1 B b1 b2) (pte : e12 = te) =>
+      embedAnchoredCompositor B b0 b1 b2 u01 u02 te
+        (extractAnchoredCompositor B b0 b1 b2 u01 u02 te ((e12, alpha), pte)) =
+        ((e12, alpha), pte))
+    rfl
+    targetEdge
+    p
+
+theorem anchoredSlice_embed_extract
+    (B : Strict2Cat)
+    (b0 b1 b2 : s2Obj B)
+    (u01 : s2Hom1 B b0 b1)
+    (u02 : s2Hom1 B b0 b2)
+    (targetEdge : s2Hom1 B b1 b2)
+    (cell : AnchoredSliceCell2 B b0 b1 b2 u01 u02 targetEdge) :
+    embedAnchoredCompositor B b0 b1 b2 u01 u02 targetEdge
+      (extractAnchoredCompositor B b0 b1 b2 u01 u02 targetEdge cell) = cell :=
+  anchoredSlice_embed_extract_aux B b0 b1 b2 u01 u02 cell.fst.fst targetEdge cell.fst.snd cell.snd
+
+/-- **Internalized Outgoing-Slice Lax Action (`InternalizedSliceLaxAction2 A B`)**:
+    equips an object map `map0` and identity-normalized outgoing-slice object action
+    `(y, f : x -> y) ↦ (map0 y, onSlice1 x y f)` with an internalized slice-extension
+    operator `sliceAct` on `g : y -> z` whose extracted filler IS the lax compositor `μ_{g, f}`! -/
+def InternalizedSliceLaxData (A B : Strict2Cat) : Type :=
+  Sigma (map0 : s2Obj A -> s2Obj B),
+    Sigma (onSlice1 : forall (x y : s2Obj A), s2Hom1 A x y -> s2Hom1 B (map0 x) (map0 y)),
+      Sigma (onSlice2 :
+              forall (x y : s2Obj A) (f g : s2Hom1 A x y),
+                s2Hom2 A x y f g -> s2Hom2 B (map0 x) (map0 y) (onSlice1 x y f) (onSlice1 x y g)),
+        Sigma (onSliceId : forall (x : s2Obj A), onSlice1 x x (s2Id1 A x) = s2Id1 B (map0 x)),
+          forall (x y z : s2Obj A) (g : s2Hom1 A y z) (f : s2Hom1 A x y),
+            AnchoredSliceCell2 B (map0 x) (map0 y) (map0 z)
+              (onSlice1 x y f)
+              (onSlice1 x z (s2Comp1 A x y z g f))
+              (onSlice1 y z g)
+
+def sliceDataToNormalData (A B : Strict2Cat) (S : InternalizedSliceLaxData A B) :
+    NormalLaxFunctor2Data A B :=
+  (S.fst,
+    (S.snd.fst,
+      (S.snd.snd.fst,
+        (S.snd.snd.snd.fst,
+         fun (x y z : s2Obj A) (g : s2Hom1 A y z) (f : s2Hom1 A x y) =>
+          extractAnchoredCompositor B (S.fst x) (S.fst y) (S.fst z)
+            (S.snd.fst x y f)
+            (S.snd.fst x z (s2Comp1 A x y z g f))
+            (S.snd.fst y z g)
+            (S.snd.snd.snd.snd x y z g f)))))
+
+def normalDataToSliceData (A B : Strict2Cat) (N : NormalLaxFunctor2Data A B) :
+    InternalizedSliceLaxData A B :=
+  (N.fst,
+    (N.snd.fst,
+      (N.snd.snd.fst,
+        (N.snd.snd.snd.fst,
+         fun (x y z : s2Obj A) (g : s2Hom1 A y z) (f : s2Hom1 A x y) =>
+          embedAnchoredCompositor B (N.fst x) (N.fst y) (N.fst z)
+            (N.snd.fst x y f)
+            (N.snd.fst x z (s2Comp1 A x y z g f))
+            (N.snd.fst y z g)
+            (N.snd.snd.snd.snd x y z g f)))))
+
+def InternalizedSliceLaxAction2 (A B : Strict2Cat) : Type :=
+  Sigma (S : InternalizedSliceLaxData A B),
+    LaxFunctor2Laws A B (normalDataToLaxData A B (sliceDataToNormalData A B S))
+
+def normalLaxToSliceAction2 (A B : Strict2Cat) (F : NormalLaxFunctor2 A B) :
+    InternalizedSliceLaxAction2 A B :=
+  (normalDataToSliceData A B F.fst, F.snd)
+
+def sliceActionToNormalLax2 (A B : Strict2Cat) (S : InternalizedSliceLaxAction2 A B) :
+    NormalLaxFunctor2 A B :=
+  (sliceDataToNormalData A B S.fst, S.snd)
+
+theorem sliceAction_roundtrip_right
+    (A B : Strict2Cat)
+    (S : InternalizedSliceLaxAction2 A B) :
+    normalLaxToSliceAction2 A B (sliceActionToNormalLax2 A B S) = S := by
+  have hSliceAct :
+      (normalDataToSliceData A B (sliceDataToNormalData A B S.fst)).snd.snd.snd.snd =
+        S.fst.snd.snd.snd.snd := by
+    ext x y z g f
+    exact
+      anchoredSlice_embed_extract B
+        (S.fst.fst x) (S.fst.fst y) (S.fst.fst z)
+        (S.fst.snd.fst x y f)
+        (S.fst.snd.fst x z (s2Comp1 A x y z g f))
+        (S.fst.snd.fst y z g)
+        (S.fst.snd.snd.snd.snd x y z g f)
+  have hData :
+      normalDataToSliceData A B (sliceDataToNormalData A B S.fst) = S.fst :=
+    congrArg
+      (fun act =>
+        ((S.fst.fst,
+          (S.fst.snd.fst,
+            (S.fst.snd.snd.fst,
+              (S.fst.snd.snd.snd.fst, act)))) : InternalizedSliceLaxData A B))
+      hSliceAct
+  exact
+    sigma_prop_ext
+      (InternalizedSliceLaxData A B)
+      (fun D => LaxFunctor2Laws A B (normalDataToLaxData A B (sliceDataToNormalData A B D)))
+      (fun D => laxFunctor2Laws_isProp A B (normalDataToLaxData A B (sliceDataToNormalData A B D)))
+      (normalLaxToSliceAction2 A B (sliceActionToNormalLax2 A B S))
+      S
+      hData
+
+/-- **Theorem (`normalLax_equiv_internalizedSliceAction`, `0` Axioms)**:
+    Every `NormalLaxFunctor2 A B` is equivalent (`≃`) to an `InternalizedSliceLaxAction2 A B`:
+    extracting the slice-triangle filler from `sliceAct` recovers `μ_{g, f}` on the nose (`rfl`)! -/
+def normalLax_equiv_internalizedSliceAction (A B : Strict2Cat) :
+    NormalLaxFunctor2 A B ≃ InternalizedSliceLaxAction2 A B :=
+  (normalLaxToSliceAction2 A B,
+    (sliceActionToNormalLax2 A B,
+      (fun (F : NormalLaxFunctor2 A B) =>
+        sigma_prop_ext
+          (NormalLaxFunctor2Data A B)
+          (fun N => LaxFunctor2Laws A B (normalDataToLaxData A B N))
+          (fun N => laxFunctor2Laws_isProp A B (normalDataToLaxData A B N))
+          (sliceActionToNormalLax2 A B (normalLaxToSliceAction2 A B F))
+          F
+          rfl,
+       sliceAction_roundtrip_right A B)))
+
+end HigherCategory

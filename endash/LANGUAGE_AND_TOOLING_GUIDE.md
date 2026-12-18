@@ -71,6 +71,40 @@ end MyProject
 #tags "04VB"
 ```
 
+### 1.4 Directed contexts and local families
+
+Use `Sigma+ K E` for a covariant family E into CatCart and `Sigma- K E`
+for a family on Op K. The binder syntax accepts one annotated variable
+per total. Nest totals to give each new family access to the entire prefix.
+
+```lean
+import HigherCategory.DirectedContexts
+
+def twiceExtended (K : StrictCat 0) (E : Functor K (CatCart 0))
+    (D : Functor (Sigma+ K E) (CatCart 0)) : StrictCat 0 :=
+  Sigma+ (u : Sigma+ K E), D.map0 u
+
+theorem lastProjection (K : StrictCat 0) (E : Functor K (CatCart 0))
+    (D : Functor (Sigma+ K E) (CatCart 0))
+    (X Y : Obj (twiceExtended K E D)) (h : Obj (Hom (twiceExtended K E D) X Y)) :
+    (sigmaFst (Sigma+ K E) D).map1 X Y h = h.fst := rfl
+```
+
+Use `sigmaFst` to project, `sigmaIntro` for the inclusion of a fibre,
+`sigmaTransport` for the canonical positive lift and `sigmaMap` to
+act by a displayed map. `sigmaReindex K L f E` takes the total of the
+pullback along f to the original total over L. The negative forms of
+projection, inclusion, mapping and reindexing have a `Contra` suffix.
+`homAction F x` packages the strict action of F on represented Homs.
+`forgetStrictLax` and `forgetStrictOplax` expose the corresponding
+directions of a Cartesian transformation.
+
+The modules `HigherCategory.ContextualSimplexAction` and
+`HigherCategory.WeakActionCorrespondence` contain the flag action and
+the comparison between triangle and compositor data. For monoidal laws
+and split spine actions see `HigherAlgebra.MonoidalComposition` and
+`HigherAlgebra.AssociativeSpines`.
+
 ---
 
 ## 2. Tactic Reference (`by ...`)
@@ -116,14 +150,45 @@ end MyProject
 - **Directed Category Theory**: `Cat.Yoneda`, `Cat.Equiv`, `Cat.NatSet`, `Cat.WalkingEnd`, `Cat.EckmannHiltonGray`, `Cat.Adjunction`, `Cat.MonadLCCC`, `Cat.Simplicial`, `Cat.Cubical`, `Cat.WeightedLimits`, `Cat.DirectedSpectra`
 - **Homology, Geometry, & CAS Bridges**: `Cat.Additive`, `Cat.AbelianAdj`, `Cat.Homology`, `Algebra.CAS`, `Topos.Sheaf`, `Algebra.Geometry`, `Cat.StableExt`, `Cat.SpectralSeq`
 
-### 3.2 `.en` Mathematical Library (`76` Submodules + `11` Showcases in `stdlib/en/`)
-- **`CategoryTheory.*` (6 modules)**: `YonedaFundamental`, `CoendsKan`, `IdempotentsWeightedEnds`, `GrothendieckFibrationsDescent`, `Localization`, `MonoidalDay`
-- **`Combinatorics.*` & `GroupTheory.*` (4 modules)**: `FiniteSetsCard`, `PermutationsSign`, `UnivalentGroupsActions`, `CertifiedCGT`
-- **`HigherAlgebra.*` (26 modules)**: `ExactFunctors`, `Triangulated`, `TStructureHeart`, `SmashProduct`, `DoldKanDerived`, `SymmetricMonoidalSpectra`, `AlgebrasModules`, `BarrBeck`, `BarHochschild`, `DualizabilityTrace`, `CotangentDeformation`, `EtaleInvariance`, `CertifiedCotangent`, `EquivariantCohomology`, `MoritaAzumaya`, `LoopSpaceCyclicHomology`, `SixFunctorsRecollement`, `HarderNarasimhanSlopes`, `WeilRepresentationSeesaw`, `SmithNormalFormQuotientSlopes`, `FiniteFourierGaussAndGrowthWindows`, `CauchyRealComplexEta`, `CenteredPrimeRemainderOneSided`, `ConstructiveHeightsTwistedLattice`, `BehrendSparsityAndColengthDvd`, `PrimeSumsDispersionWolsey`
-- **`AlgebraicGeometry.*` (22 modules)**: `QCohDescent`, `LineBundlesPicard`, `EulerCanonicalSerre`, `ProjHilbertZeta`, `SyntheticTangentEtale`, `FlatnessFppfDescent`, `GrothendieckK0Chern`, `AlgebraicDeRhamHKR`, `LambdaRingsGRR`, `WittDeltaEtale`, `LefschetzWeilTrace`, `InfinitesimalJetsHasseValuations`, `StepanovMultiplicitySeesawRH`, `ResultantsVandermondeMultiplicity`, `AlpogeNovelRHSpine`, `PositiveLandauVWin`, `GenuineLteValMultGaussGrowth`, `UniversalHasseStepanov`, `SernauRootLemma`, `SharpGenus1HasseCurveRH`, `DeligneSignOnlyWeilBound`, `ConstructiveZetaSpine`
-- **`Computability.*` (10 modules)**: `Dominance`, `MealyTransducers`, `ReadControlTape`, `FiniteReturnTrace`, `CoherentSearch`, `UniversalMachine`, `HigherSmnNormalForm`, `HigherHalting`, `SecondRecursion`, `HigherPCA`
-- **`Realizability.*` (8 modules)**: `HigherAssemblies`, `DirectedTuringCats`, `EffectiveTopos`, `InternalDominances`, `BooleanUnivalence`, `ChurchThesisExtraction`, `ClassifierObstruction`, `EffectiveAnalysisAlgebra`
-- **Showcases (`11` root `.en` files)**: `ListShowcase`, `FunctorialShowcase`, `CircleShowcase`, `AdjunctionShowcase`, `UnivalentSipShowcase`, `GroupoidifyJoinShowcase`, `SimplicialCubicalShowcase`, `HomologyShowcase`, `SheafSchemeShowcase`, `HigherAlgebraShowcase`, `ComputabilityShowcase`
+### 3.2 Mathematical library in `stdlib/en/`
+
+The 116 library modules are grouped below. The 12 showcases live at the root.
+
+#### Showcases (12)
+
+`AdjunctionShowcase`, `CircleShowcase`, `ComputabilityShowcase`, `FunctorialShowcase`, `GroupoidifyJoinShowcase`, `HigherAlgebraShowcase`, `HomologyShowcase`, `ListShowcase`, `NonStrictHigherCategoryShowcase`, `SheafSchemeShowcase`, `SimplicialCubicalShowcase`, `UnivalentSipShowcase`
+
+#### `AlgebraicGeometry` (23)
+
+`AlgebraicDeRhamHKR`, `AlpogeNovelRHSpine`, `ConstructiveZetaSpine`, `DeligneSignOnlyWeilBound`, `EulerCanonicalSerre`, `FlatnessFppfDescent`, `GenuineLteValMultGaussGrowth`, `GrothendieckK0Chern`, `InfinitesimalJetsHasseValuations`, `LambdaRingsGRR`, `LefschetzWeilTrace`, `LineBundlesPicard`, `PositiveLandauVWin`, `ProjHilbertZeta`, `QCohDescent`, `QCohPseudofunctorAndFiberedDescent`, `ResultantsVandermondeMultiplicity`, `SernauRootLemma`, `SharpGenus1HasseCurveRH`, `StepanovMultiplicitySeesawRH`, `SyntheticTangentEtale`, `UniversalHasseStepanov`, `WittDeltaEtale`
+
+#### `CategoryTheory` (9)
+
+`AdjointMatePseudofunctors`, `ClovenFibrationsPseudoStraightening`, `CoendsKan`, `GrothendieckFibrationsDescent`, `IdempotentsWeightedEnds`, `Localization`, `MonoidalDay`, `NativeStrictAdjointMatesAndQCoh`, `YonedaFundamental`
+
+#### `Combinatorics` (2)
+
+`FiniteSetsCard`, `PermutationsSign`
+
+#### `Computability` (11)
+
+`CoherentSearch`, `Dominance`, `FiniteReturnTrace`, `HigherHalting`, `HigherPCA`, `HigherSmnNormalForm`, `LaxClockTransducers`, `MealyTransducers`, `ReadControlTape`, `SecondRecursion`, `UniversalMachine`
+
+#### `GroupTheory` (2)
+
+`CertifiedCGT`, `UnivalentGroupsActions`
+
+#### `HigherAlgebra` (34)
+
+`AlgebrasModules`, `AssociativeHigherAlgebraComparison`, `AssociativeSpines`, `BarHochschild`, `BarrBeck`, `BehrendSparsityAndColengthDvd`, `CauchyRealComplexEta`, `CenteredPrimeRemainderOneSided`, `CertifiedCotangent`, `ConnectedDeloopingActions`, `ConstructiveHeightsTwistedLattice`, `CotangentDeformation`, `DoldKanDerived`, `DualizabilityTrace`, `EquivariantCohomology`, `EtaleInvariance`, `ExactFunctors`, `FiniteFourierGaussAndGrowthWindows`, `GroupoidActions`, `HarderNarasimhanSlopes`, `LoopSpaceCyclicHomology`, `MonoidalActions`, `MonoidalComposition`, `MoritaAzumaya`, `PathGroupoidActions`, `PointedFinSetOperadCore`, `PrimeSumsDispersionWolsey`, `SixFunctorsRecollement`, `SmashProduct`, `SmithNormalFormQuotientSlopes`, `SymmetricMonoidalSpectra`, `TStructureHeart`, `Triangulated`, `WeilRepresentationSeesaw`
+
+#### `HigherCategory` (27)
+
+`AllNSegalAndComplicial`, `Bicategory`, `BicategoryCoherenceCore`, `BiclosedGrayAndComplicialBicat`, `CaTTGlobularWeakOmega`, `CaTTSemanticModelsAndPiOmega`, `ContextualSimplexAction`, `CransGrayTensorCubes`, `DirectedContexts`, `GrayCommaAndSlices`, `GrayDiagonalAndDiamondUnification`, `HomdSliceLiftAndTetrahedralAction`, `HomdSlicesAndSkewSharpness`, `LaxFunctor`, `MonadLaxBridge`, `NativeCommaAndChevalleyAdjunctions`, `NativeConcreteCategoriesAndAlgebraicSIP`, `NativeInfinityOneCategoriesAndSIP`, `NativeWeakPathAndSpanPseudoCat`, `SegalSpaces`, `SimplicialLaxNerve`, `SkewCategory`, `SpanBicategory`, `SyntheticDisplayedAndChevalleyFibrations`, `UnivalentAndDisplayedBicategories`, `WeakActionCorrespondence`, `WeakTransformationsAndCaTTComparison`
+
+#### `Realizability` (8)
+
+`BooleanUnivalence`, `ChurchThesisExtraction`, `ClassifierObstruction`, `DirectedTuringCats`, `EffectiveAnalysisAlgebra`, `EffectiveTopos`, `HigherAssemblies`, `InternalDominances`
 
 ---
 

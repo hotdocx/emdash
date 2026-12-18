@@ -79,6 +79,7 @@ admit LCF-certified execution proofs via `by cas_trace` (`Computability.paritySt
 
 ```en
 import Computability.MealyTransducers
+import Computability.LaxClockTransducers
 
 namespace Vol3.Ch2
 
@@ -93,5 +94,58 @@ theorem directed_clock_not_iso :
     IsIso WalkingEnd WalkingEnd.base WalkingEnd.base WalkingEnd.loop -> Empty :=
   Computability.mealy_clock_irreversible
 
+theorem stateless_family_strict_on_double_loop :
+    (Computability.statelessClockLaxFamilyTyped.map0 WalkingEnd.base).map1
+      (compCat WalkingEnd WalkingEnd.loop WalkingEnd.loop) =
+    compCat (CatCart 0)
+      ((Computability.statelessClockLaxFamilyTyped.map0 WalkingEnd.base).map1 WalkingEnd.loop)
+      ((Computability.statelessClockLaxFamilyTyped.map0 WalkingEnd.base).map1 WalkingEnd.loop) :=
+  Computability.statelessClockLaxFamily_strict_on_double_loop
+
+theorem clock_divider_seven_ticks_exact :
+    Computability.runPhaseDiv2Ticks 7 false = 3 := rfl
+
+theorem clock_divider_not_strict :
+    Nat.add
+      (HigherCategory.laxMap1 Computability.WalkingEndStrict2Cat Computability.NatLePoset2Cat
+        Computability.clockDiv2LaxFunctor tt tt WalkingEnd.loop)
+      (HigherCategory.laxMap1 Computability.WalkingEndStrict2Cat Computability.NatLePoset2Cat
+        Computability.clockDiv2LaxFunctor tt tt WalkingEnd.loop) =
+    HigherCategory.laxMap1 Computability.WalkingEndStrict2Cat Computability.NatLePoset2Cat
+      Computability.clockDiv2LaxFunctor tt tt (compCat WalkingEnd WalkingEnd.loop WalkingEnd.loop) ->
+    Empty :=
+  Computability.clockDiv2_refutes_strict
+
 end Vol3.Ch2
 ```
+
+## 2.3 `FunCatLax` Families vs. Genuinely Non-Strict $2\times$ Clock-Divider Lax Functors
+
+A foundational distinction separates **strict functors living inside a lax functor
+$\omega$-category** from **genuinely non-strict lax functors** (@vol0[chapter-28]):
+
+- **Strict objects of `FunCatLax` (`FunctorLax`).**
+  In `Computability.statelessClockLaxFamily : FunCatLax WalkingEnd (FunCatLax WalkingEnd (CatLax 0))`,
+  `FunCatLax A B` denotes the Gray/lax functor $\omega$-category $[A, B]_{\mathrm{lax}}$ whose
+  *morphisms* are lax transformations, whereas every *object* $F : \mathsf{FunCatLax}(A, B)$
+  is still a strict $\omega$-functor preserving `WalkingEnd.loop ∘ WalkingEnd.loop`
+  judgmentally by `rfl` (`Computability.statelessClockLaxFamily_strict_on_double_loop`).
+- **Genuinely non-strict $2\times$ clock division (`Computability.LaxClockTransducers`).**
+  A hardware or stream **clock divider** that emits one downstream tick for every two
+  upstream ticks maps $n$ ticks of `WalkingEnd` to $\lfloor n / 2 \rfloor$ in the poset
+  2-category $(\mathbb{N}, +, 0, \le)$ (`Computability.NatLePoset2Cat`). Because
+  $\lfloor 0 / 2 \rfloor = 0$, it preserves the identity clock strictly (`rfl`,
+  `Computability.clockDiv2_normal_on_id`), yet on `WalkingEnd.loop ∘ WalkingEnd.loop`
+  we have $\lfloor 1/2 \rfloor + \lfloor 1/2 \rfloor = 0 < 1 = \lfloor 2/2 \rfloor$.
+  Superadditivity $\lfloor m/2 \rfloor + \lfloor k/2 \rfloor \le \lfloor (m+k)/2 \rfloor$
+  (`Computability.clockDiv2_superadditive`) packages `Computability.clockDiv2NormalLaxFunctor`
+  as a genuinely non-strict `HigherCategory.NormalLaxFunctor2` that refutes strict
+  functoriality (`Computability.clockDiv2_refutes_strict`) and refutes pseudo-functor
+  invertibility (`Computability.clockDiv2_not_pseudo`), while agreeing at every tick budget
+  $n$ with the stateful `Bool`-phase Mealy divider `Computability.phaseDiv2Mealy`
+  (`Computability.runPhaseDiv2Ticks_eq_clockDiv2`) and lifting directly to
+  Kernel `v2.7.0`'s first-class native normal lax functor
+  `HigherCategory.ClockDiv2Native : NormalLaxFun DiscreteNatAddCat OrderedNatAddCat`
+  (`HigherCategory.clockDiv2Native_unitor_rfl`, refuting `OmegaEquiv` compositor
+  invertibility in `HigherCategory.clockDiv2Native_compositor_non_omegaEquiv`).
+<!-- evidence:VOL3-CH2-NONSTRICT-CLOCK-DIVIDER-LAX-FUNCTOR -->

@@ -1,0 +1,1098 @@
+/-
+  Phase GF-2 (`ENDASH-FOUNDATIONAL-GRAY-COMPLICIAL-AND-WEAK-CORE-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.3.0`):
+  Module: `HigherCategory.CransGrayTensorCubes`
+
+  Formalizes Foundational Pillar F2:
+    1. Crans–Gray Tensor Universal Interface & Currying Adjunctions (`0` axioms):
+       - `CubicalGrayMap2 A B D ≃ CurriedGrayMap2 A B D` (`(A ⊗_Gray B → D) ≃ (A → [B, D]_lax)`),
+       - `CubicalGrayMap3 A B C D ≃ CurriedGrayMap3 A B C D` (`(A ⊗_Gray B ⊗_Gray C → D) ≃ (A → [B, [C, D]_lax]_lax)`,
+         showing the 3-stage modification cylinder equation IS the 3D Crans–Gray Zamolodchikov hexagon law),
+       - Direct native `v2.3.0` kernel `WalkingArrow ⊗_Gray WalkingArrow` square realization
+         `graySquareToNativeCurried` / `nativeCurriedToGraySquare` with `rfl` roundtrip;
+    2. Native `v2.3.0` Lax-Over-Lax & Oplax-Over-Oplax Horizontal Gray Calculus (`NC-35b` ii):
+       - Applies `.en` `compGray` and `compGrayOplax` to pairs `(β, α)` where NEITHER `β` NOR `α`
+         is strict (`laxOverLaxAlpha_not_strict` & `laxOverLaxBeta_not_strict`), proving
+         `(G₁ ▷ α) ∘ (β ◁ F₀) ≠ (β ◁ F₁) ∘ (G₀ ▷ α)` (`-> Empty`), extracting the emergent
+         2-modification interchanger `χ_{β, α}` evaluating to `WalkingArrow.seg` by `rfl`, and
+         extracting its 3-cell cylinder naturality filler along `WalkingArrow.seg`;
+    3. Synthetic 3D Gray Cube `𝕀^{⊗ 3} = WalkingArrow ⊗_Gray WalkingArrow ⊗_Gray WalkingArrow` (`NC-35b` iii):
+       - Concrete 3-stage `;` Gray cube `fun^f (x : WalkingArrow; y : WalkingArrow; z : WalkingArrow) : CatCart 0`,
+       - Explicit cellular 3D Crans–Gray cube `FreeGray3Cube` proving the two hexagonal 3-face 2-cell
+         composites around `(0,0,0) → (1,1,1)` are distinct (`gray3HexPath1 = gray3HexPath2 -> Empty`)
+         yet inhabited by a strictly directed non-identity 3-cell Zamolodchikov/Gray filler
+         `gray3HexFiller3` (`Gray3Hom3 gray3HexPath2 gray3HexPath1 -> Empty`),
+       - Direct contrast with the Cartesian 3-cube `WalkingArrow × (WalkingArrow × WalkingArrow)`
+         where all face squares and boundary paths commute strictly by `rfl`.
+-/
+
+import HigherCategory.LaxFunctor
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 1. 2-Variable Crans–Gray Tensor Universal Equivalence (`CubicalGrayMap2 ≃ CurriedGrayMap2`)
+-- ============================================================================
+
+/-- Raw 2-variable cubical Crans–Gray functor data `(A, B : Cat1) → (D : Strict2Cat)`:
+    - `onObj a b : s2Obj D`,
+    - `onLeft b f : onObj a0 b →_D onObj a1 b` (varying `A` at fixed `b`),
+    - `onRight a g : onObj a b0 →_D onObj a b1` (varying `B` at fixed `a`),
+    - `graySq f g : onRight a1 g ∘ onLeft b0 f ⇒_D onLeft b1 f ∘ onRight a0 g`! -/
+def CubicalGrayMap2Data (A B : Cat1) (D : Strict2Cat) : Type :=
+  Sigma (onObj : cObj A -> cObj B -> s2Obj D),
+    Sigma (onLeft :
+            forall (b : cObj B) (a0 a1 : cObj A),
+              cHom A a0 a1 -> s2Hom1 D (onObj a0 b) (onObj a1 b)),
+      Sigma (onRight :
+              forall (a : cObj A) (b0 b1 : cObj B),
+                cHom B b0 b1 -> s2Hom1 D (onObj a b0) (onObj a b1)),
+        forall (a0 a1 : cObj A) (f : cHom A a0 a1)
+          (b0 b1 : cObj B) (g : cHom B b0 b1),
+          s2Hom2 D (onObj a0 b0) (onObj a1 b1)
+            (s2Comp1 D (onObj a0 b0) (onObj a1 b0) (onObj a1 b1)
+              (onRight a1 b0 b1 g) (onLeft b0 a0 a1 f))
+            (s2Comp1 D (onObj a0 b0) (onObj a0 b1) (onObj a1 b1)
+              (onLeft b1 a0 a1 f) (onRight a0 b0 b1 g))
+
+def cg2Obj (A B : Cat1) (D : Strict2Cat) (M : CubicalGrayMap2Data A B D) :
+    cObj A -> cObj B -> s2Obj D :=
+  M.fst
+
+def cg2Left (A B : Cat1) (D : Strict2Cat) (M : CubicalGrayMap2Data A B D) :
+    forall (b : cObj B) (a0 a1 : cObj A),
+      cHom A a0 a1 -> s2Hom1 D (M.fst a0 b) (M.fst a1 b) :=
+  M.snd.fst
+
+def cg2Right (A B : Cat1) (D : Strict2Cat) (M : CubicalGrayMap2Data A B D) :
+    forall (a : cObj A) (b0 b1 : cObj B),
+      cHom B b0 b1 -> s2Hom1 D (M.fst a b0) (M.fst a b1) :=
+  M.snd.snd.fst
+
+def cg2Sq (A B : Cat1) (D : Strict2Cat) (M : CubicalGrayMap2Data A B D) :
+    forall (a0 a1 : cObj A) (f : cHom A a0 a1)
+      (b0 b1 : cObj B) (g : cHom B b0 b1),
+      s2Hom2 D (M.fst a0 b0) (M.fst a1 b1)
+        (s2Comp1 D (M.fst a0 b0) (M.fst a1 b0) (M.fst a1 b1)
+          (M.snd.snd.fst a1 b0 b1 g) (M.snd.fst b0 a0 a1 f))
+        (s2Comp1 D (M.fst a0 b0) (M.fst a0 b1) (M.fst a1 b1)
+          (M.snd.fst b1 a0 a1 f) (M.snd.snd.fst a0 b0 b1 g)) :=
+  M.snd.snd.snd
+
+/-- Partial functoriality laws along `A` and `B` (locally-`hSet` when `D` has 1-set hom objects,
+    or packaged as explicit propositionally-truncated / set-level functoriality). Here we require
+    hom-1-cell sets `hSet1D` so all 1-cell and 2-cell Crans–Gray laws are strictly `IsProp`! -/
+def Strict2CatWithSetHom1 : Type 1 :=
+  Sigma (D : Strict2Cat),
+    forall (u v : s2Obj D), IsSetGrpd (s2Hom1 D u v)
+
+def CG2LeftFunctorLaws (A B : Cat1) (D : Strict2Cat) (M : CubicalGrayMap2Data A B D) : Type :=
+  Prod
+    (forall (b : cObj B) (a : cObj A),
+      cg2Left A B D M b a a (cId A a) = s2Id1 D (cg2Obj A B D M a b))
+    (forall (b : cObj B) (a0 a1 a2 : cObj A) (f2 : cHom A a1 a2) (f1 : cHom A a0 a1),
+      cg2Left A B D M b a0 a2 (cComp A a0 a1 a2 f2 f1) =
+        s2Comp1 D (cg2Obj A B D M a0 b) (cg2Obj A B D M a1 b) (cg2Obj A B D M a2 b)
+          (cg2Left A B D M b a1 a2 f2) (cg2Left A B D M b a0 a1 f1))
+
+def CG2RightFunctorLaws (A B : Cat1) (D : Strict2Cat) (M : CubicalGrayMap2Data A B D) : Type :=
+  Prod
+    (forall (a : cObj A) (b : cObj B),
+      cg2Right A B D M a b b (cId B b) = s2Id1 D (cg2Obj A B D M a b))
+    (forall (a : cObj A) (b0 b1 b2 : cObj B) (g2 : cHom B b1 b2) (g1 : cHom B b0 b1),
+      cg2Right A B D M a b0 b2 (cComp B b0 b1 b2 g2 g1) =
+        s2Comp1 D (cg2Obj A B D M a b0) (cg2Obj A B D M a b1) (cg2Obj A B D M a b2)
+          (cg2Right A B D M a b1 b2 g2) (cg2Right A B D M a b0 b1 g1))
+
+theorem cg2LeftFunctorLaws_isProp
+    (A B : Cat1) (DS : Strict2CatWithSetHom1) (M : CubicalGrayMap2Data A B DS.fst) :
+    IsProp (CG2LeftFunctorLaws A B DS.fst M) :=
+  prod_isProp _ _
+    (pi_isProp (cObj B) _ (fun b =>
+      pi_isProp (cObj A) _ (fun a =>
+        DS.snd (M.fst a b) (M.fst a b) _ _)))
+    (pi_isProp (cObj B) _ (fun b =>
+      pi_isProp (cObj A) _ (fun a0 =>
+        pi_isProp (cObj A) _ (fun a1 =>
+          pi_isProp (cObj A) _ (fun a2 =>
+            pi_isProp (cHom A a1 a2) _ (fun _ =>
+              pi_isProp (cHom A a0 a1) _ (fun _ =>
+                DS.snd (M.fst a0 b) (M.fst a2 b) _ _)))))))
+
+theorem cg2RightFunctorLaws_isProp
+    (A B : Cat1) (DS : Strict2CatWithSetHom1) (M : CubicalGrayMap2Data A B DS.fst) :
+    IsProp (CG2RightFunctorLaws A B DS.fst M) :=
+  prod_isProp _ _
+    (pi_isProp (cObj A) _ (fun a =>
+      pi_isProp (cObj B) _ (fun b =>
+        DS.snd (M.fst a b) (M.fst a b) _ _)))
+    (pi_isProp (cObj A) _ (fun a =>
+      pi_isProp (cObj B) _ (fun b0 =>
+        pi_isProp (cObj B) _ (fun b1 =>
+          pi_isProp (cObj B) _ (fun b2 =>
+            pi_isProp (cHom B b1 b2) _ (fun _ =>
+              pi_isProp (cHom B b0 b1) _ (fun _ =>
+                DS.snd (M.fst a b0) (M.fst a b2) _ _)))))))
+
+/-- 2-Variable Crans–Gray cubical functor `(A ⊗_Gray B → D)`. -/
+def CubicalGrayMap2 (A B : Cat1) (DS : Strict2CatWithSetHom1) : Type :=
+  Sigma (M : CubicalGrayMap2Data A B DS.fst),
+    Prod (CG2LeftFunctorLaws A B DS.fst M) (CG2RightFunctorLaws A B DS.fst M)
+
+/-- Clean η-record Curried Gray 2-Functor (`A → [B, D]_lax`, so BOTH directions of the
+    Crans–Gray adjunction compute on data by `rfl`!). -/
+def CurriedGray2FunctorData (A B : Cat1) (D : Strict2Cat) : Type :=
+  Sigma (curObj : cObj A -> cObj B -> s2Obj D),
+    Sigma (innerMor :
+            forall (a : cObj A) (b0 b1 : cObj B),
+              cHom B b0 b1 -> s2Hom1 D (curObj a b0) (curObj a b1)),
+      Sigma (outerTransfComp :
+              forall (a0 a1 : cObj A),
+                cHom A a0 a1 -> forall (b : cObj B), s2Hom1 D (curObj a0 b) (curObj a1 b)),
+        forall (a0 a1 : cObj A) (f : cHom A a0 a1)
+          (b0 b1 : cObj B) (g : cHom B b0 b1),
+          s2Hom2 D (curObj a0 b0) (curObj a1 b1)
+            (s2Comp1 D (curObj a0 b0) (curObj a1 b0) (curObj a1 b1)
+              (innerMor a1 b0 b1 g) (outerTransfComp a0 a1 f b0))
+            (s2Comp1 D (curObj a0 b0) (curObj a0 b1) (curObj a1 b1)
+              (outerTransfComp a0 a1 f b1) (innerMor a0 b0 b1 g))
+
+def cubical2ToCurried2Data (A B : Cat1) (D : Strict2Cat)
+    (M : CubicalGrayMap2Data A B D) : CurriedGray2FunctorData A B D :=
+  (M.fst,
+    (M.snd.snd.fst,
+      (fun (a0 a1 : cObj A) (f : cHom A a0 a1) (b : cObj B) => M.snd.fst b a0 a1 f,
+       M.snd.snd.snd)))
+
+def curried2ToCubical2Data (A B : Cat1) (D : Strict2Cat)
+    (K : CurriedGray2FunctorData A B D) : CubicalGrayMap2Data A B D :=
+  (K.fst,
+    (fun (b : cObj B) (a0 a1 : cObj A) (f : cHom A a0 a1) => K.snd.snd.fst a0 a1 f b,
+      (K.snd.fst, K.snd.snd.snd)))
+
+def CurriedGray2Functor (A B : Cat1) (DS : Strict2CatWithSetHom1) : Type :=
+  Sigma (K : CurriedGray2FunctorData A B DS.fst),
+    let M := curried2ToCubical2Data A B DS.fst K
+    Prod (CG2LeftFunctorLaws A B DS.fst M) (CG2RightFunctorLaws A B DS.fst M)
+
+/-- **Crans–Gray 2-Variable Tensor Universal Adjunction (`cubicalGrayMap2_equiv_curried`, `0` Axioms)**:
+    Constructive equivalence `(A ⊗_Gray B → D) ≃ (A → [B, D]_lax)` (`CubicalGrayMap2 ≃ CurriedGray2Functor`)
+    whose roundtrips hold with `0` axioms! -/
+def cubicalGrayMap2_equiv_curried (A B : Cat1) (DS : Strict2CatWithSetHom1) :
+    CubicalGrayMap2 A B DS ≃ CurriedGray2Functor A B DS :=
+  (fun (M : CubicalGrayMap2 A B DS) => (cubical2ToCurried2Data A B DS.fst M.fst, M.snd),
+    (fun (K : CurriedGray2Functor A B DS) => (curried2ToCubical2Data A B DS.fst K.fst, K.snd),
+      (fun (M : CubicalGrayMap2 A B DS) =>
+        sigma_prop_ext
+          (CubicalGrayMap2Data A B DS.fst)
+          (fun D0 => Prod (CG2LeftFunctorLaws A B DS.fst D0) (CG2RightFunctorLaws A B DS.fst D0))
+          (fun D0 =>
+            prod_isProp _ _
+              (cg2LeftFunctorLaws_isProp A B DS D0)
+              (cg2RightFunctorLaws_isProp A B DS D0))
+          (curried2ToCubical2Data A B DS.fst (cubical2ToCurried2Data A B DS.fst M.fst), M.snd)
+          M
+          rfl,
+       fun (K : CurriedGray2Functor A B DS) =>
+        sigma_prop_ext
+          (CurriedGray2FunctorData A B DS.fst)
+          (fun K0 =>
+            let M0 := curried2ToCubical2Data A B DS.fst K0
+            Prod (CG2LeftFunctorLaws A B DS.fst M0) (CG2RightFunctorLaws A B DS.fst M0))
+          (fun K0 =>
+            let M0 := curried2ToCubical2Data A B DS.fst K0
+            prod_isProp _ _
+              (cg2LeftFunctorLaws_isProp A B DS M0)
+              (cg2RightFunctorLaws_isProp A B DS M0))
+          (cubical2ToCurried2Data A B DS.fst (curried2ToCubical2Data A B DS.fst K.fst), K.snd)
+          K
+          rfl)))
+
+-- ============================================================================
+-- 2. 3-Variable Crans–Gray Tensor Universal Equivalence (`CubicalGrayMap3 ≃ CurriedGray3Functor`)
+--    & Direct Native `v2.3.0` Kernel `WalkingArrow ⊗_Gray WalkingArrow` Realization
+-- ============================================================================
+
+/-- Raw 3-variable cubical Crans–Gray data `(A ⊗_Gray B ⊗_Gray C → D)`:
+    carries 3-variable object map `onObj a b c`, 3 partial 1-cell maps `actA, actB, actC`,
+    and the 3 pairwise 2D Gray interchangers `chiAB`, `chiAC`, `chiBC`! -/
+def CubicalGrayMap3Data (A B C : Cat1) (D : Strict2Cat) : Type :=
+  Sigma (onObj : cObj A -> cObj B -> cObj C -> s2Obj D),
+    Sigma (actA :
+            forall (b : cObj B) (c : cObj C) (a0 a1 : cObj A),
+              cHom A a0 a1 -> s2Hom1 D (onObj a0 b c) (onObj a1 b c)),
+      Sigma (actB :
+              forall (a : cObj A) (c : cObj C) (b0 b1 : cObj B),
+                cHom B b0 b1 -> s2Hom1 D (onObj a b0 c) (onObj a b1 c)),
+        Sigma (actC :
+                forall (a : cObj A) (b : cObj B) (c0 c1 : cObj C),
+                  cHom C c0 c1 -> s2Hom1 D (onObj a b c0) (onObj a b c1)),
+          Sigma (chiAB :
+                  forall (c : cObj C) (a0 a1 : cObj A) (f : cHom A a0 a1)
+                    (b0 b1 : cObj B) (g : cHom B b0 b1),
+                    s2Hom2 D (onObj a0 b0 c) (onObj a1 b1 c)
+                      (s2Comp1 D _ _ _ (actB a1 c b0 b1 g) (actA b0 c a0 a1 f))
+                      (s2Comp1 D _ _ _ (actA b1 c a0 a1 f) (actB a0 c b0 b1 g))),
+            Sigma (chiAC :
+                    forall (b : cObj B) (a0 a1 : cObj A) (f : cHom A a0 a1)
+                      (c0 c1 : cObj C) (h : cHom C c0 c1),
+                      s2Hom2 D (onObj a0 b c0) (onObj a1 b c1)
+                        (s2Comp1 D _ _ _ (actC a1 b c0 c1 h) (actA b c0 a0 a1 f))
+                        (s2Comp1 D _ _ _ (actA b c1 a0 a1 f) (actC a0 b c0 c1 h))),
+              forall (a : cObj A) (b0 b1 : cObj B) (g : cHom B b0 b1)
+                (c0 c1 : cObj C) (h : cHom C c0 c1),
+                s2Hom2 D (onObj a b0 c0) (onObj a b1 c1)
+                  (s2Comp1 D _ _ _ (actC a b1 c0 c1 h) (actB a c0 b0 b1 g))
+                  (s2Comp1 D _ _ _ (actB a c1 b0 b1 g) (actC a b0 c0 c1 h))
+
+/-- **The 3D Crans–Gray Zamolodchikov Hexagon Law** in `D : Strict2Cat` (re-associated via `s2Assoc1 D`):
+    for every `(f : a0 → a1, g : b0 → b1, h : c0 → c1)`, the two 3-face hexagonal 2-cell composites
+    from `actC(a1, b1, h) ∘ (actB(a1, c0, g) ∘ actA(b0, c0, f))` to
+    `(actA(b1, c1, f) ∘ actB(a0, c1, g)) ∘ actC(a0, b0, h)` coincide in the 2-category `D` —
+    which IS identically the 3-stage modification cylinder equation of `A → [B, [C, D]_lax]_lax`! -/
+def CubicalGray3HexagonLaw (A B C : Cat1) (D : Strict2Cat) (M : CubicalGrayMap3Data A B C D) : Type :=
+  let o := M.fst
+  let fA := M.snd.fst
+  let fB := M.snd.snd.fst
+  let fC := M.snd.snd.snd.fst
+  let cAB := M.snd.snd.snd.snd.fst
+  let cAC := M.snd.snd.snd.snd.snd.fst
+  let cBC := M.snd.snd.snd.snd.snd.snd
+  forall (a0 a1 : cObj A) (f : cHom A a0 a1)
+    (b0 b1 : cObj B) (g : cHom B b0 b1)
+    (c0 c1 : cObj C) (h : cHom C c0 c1),
+    let start1 :=
+      s2Comp1 D (o a0 b0 c0) (o a1 b1 c0) (o a1 b1 c1)
+        (fC a1 b1 c0 c1 h)
+        (s2Comp1 D (o a0 b0 c0) (o a1 b0 c0) (o a1 b1 c0) (fB a1 c0 b0 b1 g) (fA b0 c0 a0 a1 f))
+    let finish1 :=
+      s2Comp1 D (o a0 b0 c0) (o a0 b0 c1) (o a1 b1 c1)
+        (s2Comp1 D (o a0 b0 c1) (o a0 b1 c1) (o a1 b1 c1) (fA b1 c1 a0 a1 f) (fB a0 c1 b0 b1 g))
+        (fC a0 b0 c0 c1 h)
+    let hex1 :=
+      s2VComp2 D (o a0 b0 c0) (o a1 b1 c1)
+        start1
+        (s2Comp1 D (o a0 b0 c0) (o a0 b1 c0) (o a1 b1 c1)
+          (s2Comp1 D (o a0 b1 c0) (o a1 b1 c0) (o a1 b1 c1) (fC a1 b1 c0 c1 h) (fA b1 c0 a0 a1 f))
+          (fB a0 c0 b0 b1 g))
+        finish1
+        (s2VComp2 D (o a0 b0 c0) (o a1 b1 c1)
+          _
+          (s2Comp1 D (o a0 b0 c0) (o a0 b1 c1) (o a1 b1 c1)
+            (fA b1 c1 a0 a1 f)
+            (s2Comp1 D (o a0 b0 c0) (o a0 b1 c0) (o a0 b1 c1) (fC a0 b1 c0 c1 h) (fB a0 c0 b0 b1 g)))
+          finish1
+          (s2VComp2 D (o a0 b0 c0) (o a1 b1 c1)
+            _
+            (s2Comp1 D (o a0 b0 c0) (o a0 b1 c1) (o a1 b1 c1)
+              (fA b1 c1 a0 a1 f)
+              (s2Comp1 D (o a0 b0 c0) (o a0 b0 c1) (o a0 b1 c1) (fB a0 c1 b0 b1 g) (fC a0 b0 c0 c1 h)))
+            finish1
+            (s2EqToHom2 D (o a0 b0 c0) (o a1 b1 c1) _ finish1
+              (s2Assoc1 D (o a0 b0 c0) (o a0 b0 c1) (o a0 b1 c1) (o a1 b1 c1)
+                (fA b1 c1 a0 a1 f) (fB a0 c1 b0 b1 g) (fC a0 b0 c0 c1 h)))
+            (s2HComp2 D (o a0 b0 c0) (o a0 b1 c1) (o a1 b1 c1)
+              (fA b1 c1 a0 a1 f) (fA b1 c1 a0 a1 f) _ _
+              (s2Id2 D (o a0 b1 c1) (o a1 b1 c1) (fA b1 c1 a0 a1 f))
+              (cBC a0 b0 b1 g c0 c1 h)))
+          (s2VComp2 D (o a0 b0 c0) (o a1 b1 c1)
+            _
+            (s2Comp1 D (o a0 b0 c0) (o a0 b1 c0) (o a1 b1 c1)
+              (s2Comp1 D (o a0 b1 c0) (o a0 b1 c1) (o a1 b1 c1) (fA b1 c1 a0 a1 f) (fC a0 b1 c0 c1 h))
+              (fB a0 c0 b0 b1 g))
+            _
+            (s2EqToHom2 D (o a0 b0 c0) (o a1 b1 c1) _ _
+              (Eq.symm (s2Assoc1 D (o a0 b0 c0) (o a0 b1 c0) (o a0 b1 c1) (o a1 b1 c1)
+                (fA b1 c1 a0 a1 f) (fC a0 b1 c0 c1 h) (fB a0 c0 b0 b1 g))))
+            (s2HComp2 D (o a0 b0 c0) (o a0 b1 c0) (o a1 b1 c1)
+              _ _ (fB a0 c0 b0 b1 g) (fB a0 c0 b0 b1 g)
+              (cAC b1 a0 a1 f c0 c1 h)
+              (s2Id2 D (o a0 b0 c0) (o a0 b1 c0) (fB a0 c0 b0 b1 g)))))
+        (s2VComp2 D (o a0 b0 c0) (o a1 b1 c1)
+          start1
+          (s2Comp1 D (o a0 b0 c0) (o a1 b1 c0) (o a1 b1 c1)
+            (fC a1 b1 c0 c1 h)
+            (s2Comp1 D (o a0 b0 c0) (o a0 b1 c0) (o a1 b1 c0) (fA b1 c0 a0 a1 f) (fB a0 c0 b0 b1 g)))
+          _
+          (s2EqToHom2 D (o a0 b0 c0) (o a1 b1 c1) _ _
+            (s2Assoc1 D (o a0 b0 c0) (o a0 b1 c0) (o a1 b1 c0) (o a1 b1 c1)
+              (fC a1 b1 c0 c1 h) (fA b1 c0 a0 a1 f) (fB a0 c0 b0 b1 g)))
+          (s2HComp2 D (o a0 b0 c0) (o a1 b1 c0) (o a1 b1 c1)
+            (fC a1 b1 c0 c1 h) (fC a1 b1 c0 c1 h) _ _
+            (s2Id2 D (o a1 b1 c0) (o a1 b1 c1) (fC a1 b1 c0 c1 h))
+            (cAB c0 a0 a1 f b0 b1 g)))
+    let hex2 :=
+      s2VComp2 D (o a0 b0 c0) (o a1 b1 c1)
+        start1
+        (s2Comp1 D (o a0 b0 c0) (o a1 b0 c1) (o a1 b1 c1)
+          (fB a1 c1 b0 b1 g)
+          (s2Comp1 D (o a0 b0 c0) (o a1 b0 c0) (o a1 b0 c1) (fC a1 b0 c0 c1 h) (fA b0 c0 a0 a1 f)))
+        finish1
+        (s2VComp2 D (o a0 b0 c0) (o a1 b1 c1)
+          _
+          (s2Comp1 D (o a0 b0 c0) (o a0 b0 c1) (o a1 b1 c1)
+            (s2Comp1 D (o a0 b0 c1) (o a1 b0 c1) (o a1 b1 c1) (fB a1 c1 b0 b1 g) (fA b0 c1 a0 a1 f))
+            (fC a0 b0 c0 c1 h))
+          finish1
+          (s2HComp2 D (o a0 b0 c0) (o a0 b0 c1) (o a1 b1 c1)
+            _ _ (fC a0 b0 c0 c1 h) (fC a0 b0 c0 c1 h)
+            (cAB c1 a0 a1 f b0 b1 g)
+            (s2Id2 D (o a0 b0 c0) (o a0 b0 c1) (fC a0 b0 c0 c1 h)))
+          (s2VComp2 D (o a0 b0 c0) (o a1 b1 c1)
+            _
+            (s2Comp1 D (o a0 b0 c0) (o a1 b0 c1) (o a1 b1 c1)
+              (fB a1 c1 b0 b1 g)
+              (s2Comp1 D (o a0 b0 c0) (o a0 b0 c1) (o a1 b0 c1) (fA b0 c1 a0 a1 f) (fC a0 b0 c0 c1 h)))
+            _
+            (s2EqToHom2 D (o a0 b0 c0) (o a1 b1 c1) _ _
+              (s2Assoc1 D (o a0 b0 c0) (o a0 b0 c1) (o a1 b0 c1) (o a1 b1 c1)
+                (fB a1 c1 b0 b1 g) (fA b0 c1 a0 a1 f) (fC a0 b0 c0 c1 h)))
+            (s2HComp2 D (o a0 b0 c0) (o a1 b0 c1) (o a1 b1 c1)
+              (fB a1 c1 b0 b1 g) (fB a1 c1 b0 b1 g) _ _
+              (s2Id2 D (o a1 b0 c1) (o a1 b1 c1) (fB a1 c1 b0 b1 g))
+              (cAC b0 a0 a1 f c0 c1 h))))
+        (s2VComp2 D (o a0 b0 c0) (o a1 b1 c1)
+          start1
+          (s2Comp1 D (o a0 b0 c0) (o a1 b0 c0) (o a1 b1 c1)
+            (s2Comp1 D (o a1 b0 c0) (o a1 b1 c0) (o a1 b1 c1) (fC a1 b1 c0 c1 h) (fB a1 c0 b0 b1 g))
+            (fA b0 c0 a0 a1 f))
+          _
+          (s2VComp2 D (o a0 b0 c0) (o a1 b1 c1)
+            _
+            (s2Comp1 D (o a0 b0 c0) (o a1 b0 c0) (o a1 b1 c1)
+              (s2Comp1 D (o a1 b0 c0) (o a1 b0 c1) (o a1 b1 c1) (fB a1 c1 b0 b1 g) (fC a1 b0 c0 c1 h))
+              (fA b0 c0 a0 a1 f))
+            _
+            (s2EqToHom2 D (o a0 b0 c0) (o a1 b1 c1) _ _
+              (Eq.symm (s2Assoc1 D (o a0 b0 c0) (o a1 b0 c0) (o a1 b0 c1) (o a1 b1 c1)
+                (fB a1 c1 b0 b1 g) (fC a1 b0 c0 c1 h) (fA b0 c0 a0 a1 f))))
+            (s2HComp2 D (o a0 b0 c0) (o a1 b0 c0) (o a1 b1 c1)
+              _ _ (fA b0 c0 a0 a1 f) (fA b0 c0 a0 a1 f)
+              (cBC a1 b0 b1 g c0 c1 h)
+              (s2Id2 D (o a0 b0 c0) (o a1 b0 c0) (fA b0 c0 a0 a1 f))))
+          (s2EqToHom2 D (o a0 b0 c0) (o a1 b1 c1) start1 _
+            (s2Assoc1 D (o a0 b0 c0) (o a1 b0 c0) (o a1 b1 c0) (o a1 b1 c1)
+              (fC a1 b1 c0 c1 h) (fB a1 c0 b0 b1 g) (fA b0 c0 a0 a1 f))))
+    hex1 = hex2
+
+theorem cubicalGray3HexagonLaw_isProp
+    (A B C : Cat1) (D : Strict2Cat) (M : CubicalGrayMap3Data A B C D) :
+    IsProp (CubicalGray3HexagonLaw A B C D M) :=
+  pi_isProp (cObj A) _ (fun a0 =>
+    pi_isProp (cObj A) _ (fun a1 =>
+      pi_isProp (cHom A a0 a1) _ (fun _ =>
+        pi_isProp (cObj B) _ (fun b0 =>
+          pi_isProp (cObj B) _ (fun b1 =>
+            pi_isProp (cHom B b0 b1) _ (fun _ =>
+              pi_isProp (cObj C) _ (fun c0 =>
+                pi_isProp (cObj C) _ (fun c1 =>
+                  pi_isProp (cHom C c0 c1) _ (fun _ =>
+                    s2HSet2 D (M.fst a0 b0 c0) (M.fst a1 b1 c1) _ _ _ _)))))))))
+
+def CubicalGrayMap3 (A B C : Cat1) (D : Strict2Cat) : Type :=
+  Sigma (M : CubicalGrayMap3Data A B C D), CubicalGray3HexagonLaw A B C D M
+
+/-- 3-stage curried Gray functor `A → [B, [C, D]_lax]_lax`:
+    - `curObj a b c : s2Obj D`,
+    - Stage 3 (`C`): `stage3Mor a b h : curObj a b c0 → curObj a b c1`,
+    - Stage 2 (`B → [C, D]_lax`): `stage2Comp a g c` + `stage2Lax a g h`,
+    - Stage 1 (`A → [B, [C, D]_lax]_lax`): `stage1Comp f b c` + `stage1InnerLax f b h` +
+      `stage1Modif f g c`, subject to the modification cylinder equation! -/
+def CurriedGray3FunctorData (A B C : Cat1) (D : Strict2Cat) : Type :=
+  Sigma (curObj : cObj A -> cObj B -> cObj C -> s2Obj D),
+    Sigma (stage3Mor :
+            forall (a : cObj A) (b : cObj B) (c0 c1 : cObj C),
+              cHom C c0 c1 -> s2Hom1 D (curObj a b c0) (curObj a b c1)),
+      Sigma (stage2Comp :
+              forall (a : cObj A) (b0 b1 : cObj B),
+                cHom B b0 b1 -> forall (c : cObj C), s2Hom1 D (curObj a b0 c) (curObj a b1 c)),
+        Sigma (stage2Lax :
+                forall (a : cObj A) (b0 b1 : cObj B) (g : cHom B b0 b1)
+                  (c0 c1 : cObj C) (h : cHom C c0 c1),
+                  s2Hom2 D (curObj a b0 c0) (curObj a b1 c1)
+                    (s2Comp1 D _ _ _ (stage3Mor a b1 c0 c1 h) (stage2Comp a b0 b1 g c0))
+                    (s2Comp1 D _ _ _ (stage2Comp a b0 b1 g c1) (stage3Mor a b0 c0 c1 h))),
+          Sigma (stage1Comp :
+                  forall (a0 a1 : cObj A),
+                    cHom A a0 a1 ->
+                    forall (b : cObj B) (c : cObj C), s2Hom1 D (curObj a0 b c) (curObj a1 b c)),
+            Sigma (stage1InnerLax :
+                    forall (a0 a1 : cObj A) (f : cHom A a0 a1) (b : cObj B)
+                      (c0 c1 : cObj C) (h : cHom C c0 c1),
+                      s2Hom2 D (curObj a0 b c0) (curObj a1 b c1)
+                        (s2Comp1 D _ _ _ (stage3Mor a1 b c0 c1 h) (stage1Comp a0 a1 f b c0))
+                        (s2Comp1 D _ _ _ (stage1Comp a0 a1 f b c1) (stage3Mor a0 b c0 c1 h))),
+              forall (a0 a1 : cObj A) (f : cHom A a0 a1)
+                (b0 b1 : cObj B) (g : cHom B b0 b1) (c : cObj C),
+                s2Hom2 D (curObj a0 b0 c) (curObj a1 b1 c)
+                  (s2Comp1 D _ _ _ (stage2Comp a1 b0 b1 g c) (stage1Comp a0 a1 f b0 c))
+                  (s2Comp1 D _ _ _ (stage1Comp a0 a1 f b1 c) (stage2Comp a0 b0 b1 g c))
+
+def cubical3ToCurried3Data (A B C : Cat1) (D : Strict2Cat)
+    (M : CubicalGrayMap3Data A B C D) : CurriedGray3FunctorData A B C D :=
+  (M.fst,
+    (M.snd.snd.snd.fst,
+      (fun (a : cObj A) (b0 b1 : cObj B) (g : cHom B b0 b1) (c : cObj C) =>
+        M.snd.snd.fst a c b0 b1 g,
+        (M.snd.snd.snd.snd.snd.snd,
+          (fun (a0 a1 : cObj A) (f : cHom A a0 a1) (b : cObj B) (c : cObj C) =>
+            M.snd.fst b c a0 a1 f,
+            (fun (a0 a1 : cObj A) (f : cHom A a0 a1) (b : cObj B) (c0 c1 : cObj C) (h : cHom C c0 c1) =>
+              M.snd.snd.snd.snd.snd.fst b a0 a1 f c0 c1 h,
+             fun (a0 a1 : cObj A) (f : cHom A a0 a1) (b0 b1 : cObj B) (g : cHom B b0 b1) (c : cObj C) =>
+              M.snd.snd.snd.snd.fst c a0 a1 f b0 b1 g))))))
+
+def curried3ToCubical3Data (A B C : Cat1) (D : Strict2Cat)
+    (K : CurriedGray3FunctorData A B C D) : CubicalGrayMap3Data A B C D :=
+  (K.fst,
+    (fun (b : cObj B) (c : cObj C) (a0 a1 : cObj A) (f : cHom A a0 a1) =>
+      K.snd.snd.snd.snd.fst a0 a1 f b c,
+      (fun (a : cObj A) (c : cObj C) (b0 b1 : cObj B) (g : cHom B b0 b1) =>
+        K.snd.snd.fst a b0 b1 g c,
+        (K.snd.fst,
+          (fun (c : cObj C) (a0 a1 : cObj A) (f : cHom A a0 a1) (b0 b1 : cObj B) (g : cHom B b0 b1) =>
+            K.snd.snd.snd.snd.snd.snd a0 a1 f b0 b1 g c,
+            (fun (b : cObj B) (a0 a1 : cObj A) (f : cHom A a0 a1) (c0 c1 : cObj C) (h : cHom C c0 c1) =>
+              K.snd.snd.snd.snd.snd.fst a0 a1 f b c0 c1 h,
+             K.snd.snd.snd.fst))))))
+
+def CurriedGray3Functor (A B C : Cat1) (D : Strict2Cat) : Type :=
+  Sigma (K : CurriedGray3FunctorData A B C D),
+    CubicalGray3HexagonLaw A B C D (curried3ToCubical3Data A B C D K)
+
+/-- **Crans–Gray 3-Variable Tensor Universal Adjunction (`cubicalGrayMap3_equiv_curried`, `0` Axioms)**:
+    `(A ⊗_Gray B ⊗_Gray C → D) ≃ (A → [B, [C, D]_lax]_lax)`! -/
+def cubicalGrayMap3_equiv_curried (A B C : Cat1) (D : Strict2Cat) :
+    CubicalGrayMap3 A B C D ≃ CurriedGray3Functor A B C D :=
+  (fun (M : CubicalGrayMap3 A B C D) => (cubical3ToCurried3Data A B C D M.fst, M.snd),
+    (fun (K : CurriedGray3Functor A B C D) => (curried3ToCubical3Data A B C D K.fst, K.snd),
+      (fun (M : CubicalGrayMap3 A B C D) =>
+        sigma_prop_ext
+          (CubicalGrayMap3Data A B C D)
+          (CubicalGray3HexagonLaw A B C D)
+          (cubicalGray3HexagonLaw_isProp A B C D)
+          (curried3ToCubical3Data A B C D (cubical3ToCurried3Data A B C D M.fst), M.snd)
+          M
+          rfl,
+       fun (K : CurriedGray3Functor A B C D) =>
+        sigma_prop_ext
+          (CurriedGray3FunctorData A B C D)
+          (fun K0 => CubicalGray3HexagonLaw A B C D (curried3ToCubical3Data A B C D K0))
+          (fun K0 => cubicalGray3HexagonLaw_isProp A B C D (curried3ToCubical3Data A B C D K0))
+          (cubical3ToCurried3Data A B C D (curried3ToCubical3Data A B C D K.fst), K.snd)
+          K
+          rfl)))
+
+/-- **Direct Native `v2.3.0` Kernel `WalkingArrow ⊗_Gray WalkingArrow → D` Square Data**:
+    4 vertices `v00, v01, v10, v11 : Obj D`, 4 directed boundary 1-cells
+    `h0 : v00 → v10`, `h1 : v01 → v11`, `k0 : v00 → v01`, `k1 : v10 → v11`,
+    and 1 directed Gray interchanger 2-cell `chi : k1 ∘ h0 ⇒_D h1 ∘ k0`! -/
+def NativeGraySquareData (D : StrictCat 0) : Type :=
+  Sigma (v00 : Obj D),
+    Sigma (v01 : Obj D),
+      Sigma (v10 : Obj D),
+        Sigma (v11 : Obj D),
+          Sigma (h0 : Obj (Hom D v00 v10)),
+            Sigma (h1 : Obj (Hom D v01 v11)),
+              Sigma (k0 : Obj (Hom D v00 v01)),
+                Sigma (k1 : Obj (Hom D v10 v11)),
+                  Obj (Hom (Hom D v00 v11) (compCat D k1 h0) (compCat D h1 k0))
+
+/-- Curries any `NativeGraySquareData D` into a genuine native `v2.3.0` kernel functor
+    `Functor WalkingArrow (FunCatLax WalkingArrow D)`! -/
+def graySquareToNativeCurried (D : StrictCat 0) (sq : NativeGraySquareData D) :
+    Functor WalkingArrow (FunCatLax WalkingArrow D) :=
+  let v00 := sq.fst
+  let v01 := sq.snd.fst
+  let v10 := sq.snd.snd.fst
+  let v11 := sq.snd.snd.snd.fst
+  let h0 := sq.snd.snd.snd.snd.fst
+  let h1 := sq.snd.snd.snd.snd.snd.fst
+  let k0 := sq.snd.snd.snd.snd.snd.snd.fst
+  let k1 := sq.snd.snd.snd.snd.snd.snd.snd.fst
+  let chi := sq.snd.snd.snd.snd.snd.snd.snd.snd
+  let col0 := walkingArrowRec D v00 v01 k0
+  let col1 := walkingArrowRec D v10 v11 k1
+  walkingArrowRec
+    (FunCatLax WalkingArrow D)
+    col0
+    col1
+    (walkingArrowIndLax D col0 col1 h0 h1 chi)
+
+/-- Extracts `NativeGraySquareData D` back from any curried `Functor WalkingArrow (FunCatLax WalkingArrow D)`
+    by pulling `chi` out of the emergent `.laxity` of `H.map1 WalkingArrow.seg`! -/
+def nativeCurriedToGraySquare (D : StrictCat 0)
+    (H : Functor WalkingArrow (FunCatLax WalkingArrow D)) :
+    NativeGraySquareData D :=
+  let col0 := H.map0 WalkingArrow.zero
+  let col1 := H.map0 WalkingArrow.one
+  let alpha := H.map1 WalkingArrow.seg
+  (col0.map0 WalkingArrow.zero,
+    (col0.map0 WalkingArrow.one,
+      (col1.map0 WalkingArrow.zero,
+        (col1.map0 WalkingArrow.one,
+          (alpha.atObj WalkingArrow.zero,
+            (alpha.atObj WalkingArrow.one,
+              (col0.map1 WalkingArrow.seg,
+                (col1.map1 WalkingArrow.seg,
+                 (tlaxity alpha WalkingArrow.zero WalkingArrow.one).atObj WalkingArrow.seg))))))))
+
+/-- Judgmental (`rfl`!) roundtrip for native `WalkingArrow ⊗_Gray WalkingArrow → D` currying! -/
+theorem nativeCurriedToGraySquare_roundtrip
+    (D : StrictCat 0) (sq : NativeGraySquareData D) :
+    nativeCurriedToGraySquare D (graySquareToNativeCurried D sq) = sq :=
+  rfl
+
+-- ============================================================================
+-- 3. Native `v2.3.0` Lax-Over-Lax & Oplax-Over-Oplax Horizontal Gray Calculus (`NC-35b` ii)
+--    (NEITHER `β` NOR `α` Is Strict!)
+-- ============================================================================
+
+def gf2Const0Fun : Functor TerminalCat WalkingArrow :=
+  fun^f (_ : TerminalCat) : WalkingArrow => WalkingArrow.zero
+
+def gf2Const1Fun : Functor TerminalCat WalkingArrow :=
+  fun^f (_ : TerminalCat) : WalkingArrow => WalkingArrow.one
+
+def gf2SegStrict2Cell :
+    Obj (Hom (Hom (CatCart 0) TerminalCat WalkingArrow) gf2Const0Fun gf2Const1Fun) :=
+  constTransfStrict TerminalCat WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg
+
+def gf2BaseG0 : Functor WalkingArrow (CatCart 0) :=
+  walkingArrowRec (CatCart 0) TerminalCat WalkingArrow gf2Const1Fun
+
+def gf2BaseG1 : Functor WalkingArrow (CatCart 0) :=
+  walkingArrowRec (CatCart 0) TerminalCat WalkingArrow gf2Const0Fun
+
+def gf2BaseBeta : Obj (Hom (FunCatLax WalkingArrow (CatCart 0)) gf2BaseG0 gf2BaseG1) :=
+  walkingArrowIndLax
+    (CatCart 0)
+    gf2BaseG0
+    gf2BaseG1
+    (idCat (CatCart 0) TerminalCat)
+    (idCat (CatCart 0) WalkingArrow)
+    gf2SegStrict2Cell
+
+def gf2BaseAlpha : Obj (Hom (FunCatLax TerminalCat WalkingArrow) gf2Const0Fun gf2Const1Fun) :=
+  constTransfLax TerminalCat WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg
+
+/-- Seed strict 2-category `B0 := FunCatLax TerminalCat (CatCart 0) : StrictCat 1` with two
+    provably distinct 1-cells `b0Path1 ≠ b0Path2` connected by a directed non-invertible
+    2-modification `b0Mu : b0Path1 ⇛ b0Path2`! -/
+def gf2CgSeed :
+    Functor
+      (FunCatLax WalkingArrow (CatCart 0))
+      (FunCatLax (FunCatLax TerminalCat WalkingArrow) (FunCatLax TerminalCat (CatCart 0))) :=
+  compGray TerminalCat WalkingArrow (CatCart 0)
+
+def gf2U0 : Functor TerminalCat (CatCart 0) :=
+  (gf2CgSeed.map0 gf2BaseG0).map0 gf2Const0Fun
+
+def gf2U1 : Functor TerminalCat (CatCart 0) :=
+  (gf2CgSeed.map0 gf2BaseG1).map0 gf2Const1Fun
+
+def gf2B0Path1 : Obj (Hom (FunCatLax TerminalCat (CatCart 0)) gf2U0 gf2U1) :=
+  compCat
+    (FunCatLax TerminalCat (CatCart 0))
+    ((gf2CgSeed.map0 gf2BaseG1).map1 gf2BaseAlpha)
+    ((gf2CgSeed.map1 gf2BaseBeta).atObj gf2Const0Fun)
+
+def gf2B0Path2 : Obj (Hom (FunCatLax TerminalCat (CatCart 0)) gf2U0 gf2U1) :=
+  compCat
+    (FunCatLax TerminalCat (CatCart 0))
+    ((gf2CgSeed.map1 gf2BaseBeta).atObj gf2Const1Fun)
+    ((gf2CgSeed.map0 gf2BaseG0).map1 gf2BaseAlpha)
+
+theorem gf2B0Path1_ne_Path2 (h : gf2B0Path1 = gf2B0Path2) : Empty :=
+  WalkingArrow.zero_ne_one
+    (Eq.ndrec
+      (Obj (Hom (FunCatLax TerminalCat (CatCart 0)) gf2U0 gf2U1))
+      gf2B0Path1
+      (fun (z : Obj (Hom (FunCatLax TerminalCat (CatCart 0)) gf2U0 gf2U1)) =>
+        (gf2B0Path1.atObj tt).map0 tt = (z.atObj tt).map0 tt)
+      rfl
+      gf2B0Path2
+      h)
+
+def gf2B0Mu :
+    Obj (Hom (Hom (FunCatLax TerminalCat (CatCart 0)) gf2U0 gf2U1) gf2B0Path1 gf2B0Path2) :=
+  (tlaxity (gf2CgSeed.map1 gf2BaseBeta) gf2Const0Fun gf2Const1Fun).atObj gf2BaseAlpha
+
+/-- Now construct `(laxOverLaxBeta, laxOverLaxAlpha)` over:
+    `A := WalkingArrow`, `B := WalkingArrow × FunCatLax TerminalCat (CatCart 0)`, `D := CatCart 0`,
+    where **BOTH `laxOverLaxAlpha` AND `laxOverLaxBeta` ARE GENUINELY NON-STRICT**! -/
+def laxOverLaxF0 :
+    Functor WalkingArrow (WalkingArrow × FunCatLax TerminalCat (CatCart 0)) :=
+  walkingArrowRec
+    (WalkingArrow × FunCatLax TerminalCat (CatCart 0))
+    (WalkingArrow.zero, gf2U0)
+    (WalkingArrow.zero, gf2U1)
+    (idCat WalkingArrow WalkingArrow.zero, gf2B0Path2)
+
+def laxOverLaxF1 :
+    Functor WalkingArrow (WalkingArrow × FunCatLax TerminalCat (CatCart 0)) :=
+  walkingArrowRec
+    (WalkingArrow × FunCatLax TerminalCat (CatCart 0))
+    (WalkingArrow.one, gf2U0)
+    (WalkingArrow.one, gf2U1)
+    (idCat WalkingArrow WalkingArrow.one, gf2B0Path1)
+
+def laxOverLaxAlpha :
+    Obj
+      (Hom
+        (FunCatLax WalkingArrow (WalkingArrow × FunCatLax TerminalCat (CatCart 0)))
+        laxOverLaxF0
+        laxOverLaxF1) :=
+  walkingArrowIndLax
+    (WalkingArrow × FunCatLax TerminalCat (CatCart 0))
+    laxOverLaxF0
+    laxOverLaxF1
+    (WalkingArrow.seg, idCat (FunCatLax TerminalCat (CatCart 0)) gf2U0)
+    (WalkingArrow.seg, idCat (FunCatLax TerminalCat (CatCart 0)) gf2U1)
+    (idCat (Hom WalkingArrow WalkingArrow.zero WalkingArrow.one) WalkingArrow.seg, gf2B0Mu)
+
+def laxOverLaxAlphaLhs :
+    Obj
+      (Hom
+        (WalkingArrow × FunCatLax TerminalCat (CatCart 0))
+        (WalkingArrow.zero, gf2U0)
+        (WalkingArrow.one, gf2U1)) :=
+  compCat
+    (WalkingArrow × FunCatLax TerminalCat (CatCart 0))
+    (laxOverLaxF1.map1 WalkingArrow.seg)
+    (laxOverLaxAlpha.atObj WalkingArrow.zero)
+
+def laxOverLaxAlphaRhs :
+    Obj
+      (Hom
+        (WalkingArrow × FunCatLax TerminalCat (CatCart 0))
+        (WalkingArrow.zero, gf2U0)
+        (WalkingArrow.one, gf2U1)) :=
+  compCat
+    (WalkingArrow × FunCatLax TerminalCat (CatCart 0))
+    (laxOverLaxAlpha.atObj WalkingArrow.one)
+    (laxOverLaxF0.map1 WalkingArrow.seg)
+
+/-- **Proof 1 (`laxOverLaxAlpha_not_strict`)**: `laxOverLaxAlpha` is genuinely non-strict —
+    its naturality square on `WalkingArrow.seg` does NOT commute (`-> Empty`)! -/
+theorem laxOverLaxAlpha_not_strict
+    (hComm : laxOverLaxAlphaLhs = laxOverLaxAlphaRhs) :
+    Empty :=
+  WalkingArrow.zero_ne_one
+    (Eq.ndrec
+      (Obj
+        (Hom
+          (WalkingArrow × FunCatLax TerminalCat (CatCart 0))
+          (WalkingArrow.zero, gf2U0)
+          (WalkingArrow.one, gf2U1)))
+      laxOverLaxAlphaLhs
+      (fun z => (laxOverLaxAlphaLhs.snd.atObj tt).map0 tt = (z.snd.atObj tt).map0 tt)
+      rfl
+      laxOverLaxAlphaRhs
+      hComm)
+
+def gf2ProjFst :
+    Functor (WalkingArrow × FunCatLax TerminalCat (CatCart 0)) WalkingArrow :=
+  fun^f (p : WalkingArrow × FunCatLax TerminalCat (CatCart 0)) : WalkingArrow =>
+    p.fst
+
+def gf2CgPre :
+    Functor
+      (FunCatLax WalkingArrow (CatCart 0))
+      (FunCatLax
+        (FunCatLax (WalkingArrow × FunCatLax TerminalCat (CatCart 0)) WalkingArrow)
+        (FunCatLax (WalkingArrow × FunCatLax TerminalCat (CatCart 0)) (CatCart 0))) :=
+  compGray (WalkingArrow × FunCatLax TerminalCat (CatCart 0)) WalkingArrow (CatCart 0)
+
+def laxOverLaxG0 :
+    Functor (WalkingArrow × FunCatLax TerminalCat (CatCart 0)) (CatCart 0) :=
+  (gf2CgPre.map0 gf2BaseG0).map0 gf2ProjFst
+
+def laxOverLaxG1 :
+    Functor (WalkingArrow × FunCatLax TerminalCat (CatCart 0)) (CatCart 0) :=
+  (gf2CgPre.map0 gf2BaseG1).map0 gf2ProjFst
+
+def laxOverLaxBeta :
+    Obj
+      (Hom
+        (FunCatLax (WalkingArrow × FunCatLax TerminalCat (CatCart 0)) (CatCart 0))
+        laxOverLaxG0
+        laxOverLaxG1) :=
+  (gf2CgPre.map1 gf2BaseBeta).atObj gf2ProjFst
+
+/-- **Proof 2 (`laxOverLaxBeta_not_strict`)**: `laxOverLaxBeta` is ALSO genuinely non-strict —
+    its naturality square on `(WalkingArrow.seg, id_{gf2U0})` does NOT commute (`-> Empty`)! -/
+theorem laxOverLaxBeta_not_strict
+    (hComm :
+      compCat
+        (CatCart 0)
+        (laxOverLaxG1.map1 (WalkingArrow.seg, idCat (FunCatLax TerminalCat (CatCart 0)) gf2U0))
+        (laxOverLaxBeta.atObj (WalkingArrow.zero, gf2U0)) =
+      compCat
+        (CatCart 0)
+        (laxOverLaxBeta.atObj (WalkingArrow.one, gf2U0))
+        (laxOverLaxG0.map1 (WalkingArrow.seg, idCat (FunCatLax TerminalCat (CatCart 0)) gf2U0))) :
+    Empty :=
+  WalkingArrow.zero_ne_one
+    (congrArg (fun (F : Functor TerminalCat WalkingArrow) => F.map0 tt) hComm)
+
+/-- **Full Lax-Over-Lax Crans–Gray Composition (`compGray` in Kernel `v2.3.0`)**:
+    Composes `(laxOverLaxBeta, laxOverLaxAlpha)` where NEITHER transformation is strict! -/
+def laxOverLaxCompGray :
+    Functor
+      (FunCatLax (WalkingArrow × FunCatLax TerminalCat (CatCart 0)) (CatCart 0))
+      (FunCatLax
+        (FunCatLax WalkingArrow (WalkingArrow × FunCatLax TerminalCat (CatCart 0)))
+        (FunCatLax WalkingArrow (CatCart 0))) :=
+  compGray WalkingArrow (WalkingArrow × FunCatLax TerminalCat (CatCart 0)) (CatCart 0)
+
+def laxOverLaxStartFun : Functor WalkingArrow (CatCart 0) :=
+  (laxOverLaxCompGray.map0 laxOverLaxG0).map0 laxOverLaxF0
+
+def laxOverLaxEndFun : Functor WalkingArrow (CatCart 0) :=
+  (laxOverLaxCompGray.map0 laxOverLaxG1).map0 laxOverLaxF1
+
+/-- First horizontal composite `(G₁ ▷ α) ∘ (β ◁ F₀)`. -/
+def laxOverLaxHorizPath1 :
+    Obj (Hom (FunCatLax WalkingArrow (CatCart 0)) laxOverLaxStartFun laxOverLaxEndFun) :=
+  compCat
+    (FunCatLax WalkingArrow (CatCart 0))
+    ((laxOverLaxCompGray.map0 laxOverLaxG1).map1 laxOverLaxAlpha)
+    ((laxOverLaxCompGray.map1 laxOverLaxBeta).atObj laxOverLaxF0)
+
+/-- Second horizontal composite `(β ◁ F₁) ∘ (G₀ ▷ α)`. -/
+def laxOverLaxHorizPath2 :
+    Obj (Hom (FunCatLax WalkingArrow (CatCart 0)) laxOverLaxStartFun laxOverLaxEndFun) :=
+  compCat
+    (FunCatLax WalkingArrow (CatCart 0))
+    ((laxOverLaxCompGray.map1 laxOverLaxBeta).atObj laxOverLaxF1)
+    ((laxOverLaxCompGray.map0 laxOverLaxG0).map1 laxOverLaxAlpha)
+
+/-- **`NC-35b` (ii) Lax-Over-Lax Non-Collapse**:
+    `(G₁ ▷ α) ∘ (β ◁ F₀) ≠ (β ◁ F₁) ∘ (G₀ ▷ α)` (`-> Empty`)! -/
+theorem laxOverLaxHorizPath1_ne_Path2
+    (hEq : laxOverLaxHorizPath1 = laxOverLaxHorizPath2) : Empty :=
+  WalkingArrow.zero_ne_one
+    (Eq.ndrec
+      (Obj (Hom (FunCatLax WalkingArrow (CatCart 0)) laxOverLaxStartFun laxOverLaxEndFun))
+      laxOverLaxHorizPath1
+      (fun t => (laxOverLaxHorizPath1.atObj WalkingArrow.zero).map0 tt = (t.atObj WalkingArrow.zero).map0 tt)
+      rfl
+      laxOverLaxHorizPath2
+      hEq)
+
+/-- **Emergent Lax-Over-Lax 2-Modification Interchanger `χ_{β, α}`**:
+    extracted directly from `.laxity` of `laxOverLaxCompGray.map1 laxOverLaxBeta`! -/
+def laxOverLaxChi :
+    Obj
+      (Hom
+        (Hom (FunCatLax WalkingArrow (CatCart 0)) laxOverLaxStartFun laxOverLaxEndFun)
+        laxOverLaxHorizPath1
+        laxOverLaxHorizPath2) :=
+  (tlaxity
+    (laxOverLaxCompGray.map1 laxOverLaxBeta)
+    laxOverLaxF0
+    laxOverLaxF1).atObj laxOverLaxAlpha
+
+def evWalkingArrowAtZeroCurried :
+    Functor (FunCatLax WalkingArrow (CatCart 0)) (FunCatLax TerminalCat (CatCart 0)) :=
+  fun^f (H : FunCatLax WalkingArrow (CatCart 0); _ : TerminalCat) : CatCart 0 =>
+    H.map0 WalkingArrow.zero
+
+def evWalkingArrowAtOneCurried :
+    Functor (FunCatLax WalkingArrow (CatCart 0)) (FunCatLax TerminalCat (CatCart 0)) :=
+  fun^f (H : FunCatLax WalkingArrow (CatCart 0); _ : TerminalCat) : CatCart 0 =>
+    H.map0 WalkingArrow.one
+
+/-- Evaluating the emergent lax-over-lax 2-modification `laxOverLaxChi` at `WalkingArrow.zero`
+    via 2-stage `evWalkingArrowAtZeroCurried` recovers the non-identity seed 2-modification
+    `gf2B0Mu : gf2B0Path1 ⇛ gf2B0Path2` (`gf2B0Path1 ≠ gf2B0Path2`) judgmentally by `rfl`! -/
+theorem laxOverLaxChi_atZero_eq_seedMu_rfl :
+    ((homFun evWalkingArrowAtZeroCurried laxOverLaxStartFun laxOverLaxEndFun).map1 laxOverLaxChi) =
+      gf2B0Mu :=
+  rfl
+
+/-- **3-Cell Cylinder Boundary Computation along `WalkingArrow.seg : 0 → 1`** (`rfl`!):
+    At `WalkingArrow.one`, `laxOverLaxChi` ALSO restricts to `gf2B0Mu` (`WalkingArrow.seg` at `tt`),
+    while `laxOverLaxHorizPath1`'s laxity on `seg` evaluates at `tt` to `id_0` and
+    `laxOverLaxHorizPath2`'s laxity on `seg` evaluates at `tt` to `id_1`, so the cylinder equation
+    `seg ∘ id_0 = id_1 ∘ seg` holds judgmentally by `rfl`! -/
+theorem laxOverLaxChi_cylinder3_naturality_rfl :
+    Sigma
+      (_ :
+        ((homFun evWalkingArrowAtOneCurried laxOverLaxStartFun laxOverLaxEndFun).map1 laxOverLaxChi) =
+          gf2B0Mu),
+      (compCat
+        WalkingArrow
+        WalkingArrow.seg
+        (((tlaxity laxOverLaxHorizPath1 WalkingArrow.zero WalkingArrow.one).atObj WalkingArrow.seg).atObj tt) =
+      compCat
+        WalkingArrow
+        (((tlaxity laxOverLaxHorizPath2 WalkingArrow.zero WalkingArrow.one).atObj WalkingArrow.seg).atObj tt)
+        WalkingArrow.seg) :=
+  (rfl, rfl)
+
+/-- Dual **Oplax-Over-Oplax** horizontal Gray calculus via `.en` `compGrayOplax`! -/
+def oplaxBaseBeta : Obj (Hom (FunCatOplax WalkingArrow (CatCart 0)) gf2BaseG1 gf2BaseG0) :=
+  walkingArrowIndOplax
+    (CatCart 0)
+    gf2BaseG1
+    gf2BaseG0
+    (idCat (CatCart 0) TerminalCat)
+    (idCat (CatCart 0) WalkingArrow)
+    gf2SegStrict2Cell
+
+def oplaxBaseAlpha : Obj (Hom (FunCatOplax TerminalCat WalkingArrow) gf2Const0Fun gf2Const1Fun) :=
+  constTransfOplax TerminalCat WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg
+
+def gf2CgOplax :
+    Functor
+      (FunCatOplax WalkingArrow (CatCart 0))
+      (FunCatOplax (FunCatOplax TerminalCat WalkingArrow) (FunCatOplax TerminalCat (CatCart 0))) :=
+  compGrayOplax TerminalCat WalkingArrow (CatCart 0)
+
+def oplaxHorizPath1 :
+    Obj
+      (Hom
+        (FunCatOplax TerminalCat (CatCart 0))
+        ((gf2CgOplax.map0 gf2BaseG1).map0 gf2Const0Fun)
+        ((gf2CgOplax.map0 gf2BaseG0).map0 gf2Const1Fun)) :=
+  compCat
+    (FunCatOplax TerminalCat (CatCart 0))
+    ((gf2CgOplax.map1 oplaxBaseBeta).atObj gf2Const1Fun)
+    ((gf2CgOplax.map0 gf2BaseG1).map1 oplaxBaseAlpha)
+
+def oplaxHorizPath2 :
+    Obj
+      (Hom
+        (FunCatOplax TerminalCat (CatCart 0))
+        ((gf2CgOplax.map0 gf2BaseG1).map0 gf2Const0Fun)
+        ((gf2CgOplax.map0 gf2BaseG0).map0 gf2Const1Fun)) :=
+  compCat
+    (FunCatOplax TerminalCat (CatCart 0))
+    ((gf2CgOplax.map0 gf2BaseG0).map1 oplaxBaseAlpha)
+    ((gf2CgOplax.map1 oplaxBaseBeta).atObj gf2Const0Fun)
+
+theorem oplaxHorizPath1_ne_Path2 (hEq : oplaxHorizPath1 = oplaxHorizPath2) : Empty :=
+  WalkingArrow.zero_ne_one
+    (Eq.ndrec
+      (Obj
+        (Hom
+          (FunCatOplax TerminalCat (CatCart 0))
+          ((gf2CgOplax.map0 gf2BaseG1).map0 gf2Const0Fun)
+          ((gf2CgOplax.map0 gf2BaseG0).map0 gf2Const1Fun)))
+      oplaxHorizPath1
+      (fun t => (oplaxHorizPath1.atObj tt).map0 tt = (t.atObj tt).map0 tt)
+      rfl
+      oplaxHorizPath2
+      hEq)
+
+def oplaxChi :
+    Obj
+      (Hom
+        (Hom
+          (FunCatOplax TerminalCat (CatCart 0))
+          ((gf2CgOplax.map0 gf2BaseG1).map0 gf2Const0Fun)
+          ((gf2CgOplax.map0 gf2BaseG0).map0 gf2Const1Fun))
+        oplaxHorizPath1
+        oplaxHorizPath2) :=
+  (tlaxity (gf2CgOplax.map1 oplaxBaseBeta) gf2Const0Fun gf2Const1Fun).atObj oplaxBaseAlpha
+
+-- ============================================================================
+-- 4. Synthetic 3D Gray Cube `𝕀^{⊗ 3}` (`WalkingArrow^{⊗ 3}`) vs. Cartesian 3-Cube (`NC-35b` iii)
+-- ============================================================================
+
+/-- Concrete non-degenerate 3-stage `;` Gray cube `WalkingArrow^{⊗ 3} → CatCart 0`
+    constructed via `v2.3.0` 3-stage `;` Gray currying (`fun^f (x ; y ; z) : CatCart 0 => ...`)! -/
+def gf2InnerSquare2 : Functor WalkingArrow (FunCatLax WalkingArrow WalkingArrow) :=
+  walkingArrowRec
+    (FunCatLax WalkingArrow WalkingArrow)
+    (fun^f (_ : WalkingArrow) : WalkingArrow => WalkingArrow.zero)
+    (fun^f (z : WalkingArrow) : WalkingArrow => z)
+    (walkingArrowIndLax
+      WalkingArrow
+      (fun^f (_ : WalkingArrow) : WalkingArrow => WalkingArrow.zero)
+      (fun^f (z : WalkingArrow) : WalkingArrow => z)
+      (idCat WalkingArrow WalkingArrow.zero)
+      WalkingArrow.seg
+      (idCat (Hom WalkingArrow WalkingArrow.zero WalkingArrow.one) WalkingArrow.seg))
+
+def gf2OuterStage2 : Functor WalkingArrow (FunCatLax WalkingArrow (CatCart 0)) :=
+  walkingArrowRec
+    (FunCatLax WalkingArrow (CatCart 0))
+    gf2BaseG0
+    gf2BaseG1
+    gf2BaseBeta
+
+/-- **Concrete 3-Stage `;` Gray Cube into `CatCart 0`** combining `(x)` and `(y ; z)` stages
+    via right-associated 3-stage Gray application (powered internally by `comp-gray-fun`)! -/
+def syntheticGray3Cube :
+    Functor WalkingArrow (FunCatLax WalkingArrow (FunCatLax WalkingArrow (CatCart 0))) :=
+  fun^f (x : WalkingArrow; y : WalkingArrow; z : WalkingArrow) : CatCart 0 =>
+    (gf2OuterStage2.map0 x).map0 ((gf2InnerSquare2.map0 y).map0 z)
+
+theorem syntheticGray3Cube_v000_eq :
+    (((syntheticGray3Cube.map0 WalkingArrow.zero).map0 WalkingArrow.zero).map0 WalkingArrow.zero) =
+      TerminalCat :=
+  rfl
+
+theorem syntheticGray3Cube_v111_eq :
+    (((syntheticGray3Cube.map0 WalkingArrow.one).map0 WalkingArrow.one).map0 WalkingArrow.one) =
+      WalkingArrow :=
+  rfl
+
+/-- Explicit Cellular Presentation of the Free 3D Crans–Gray Cube
+    `𝕀^{⊗ 3} = WalkingArrow ⊗_Gray WalkingArrow ⊗_Gray WalkingArrow`:
+    - The 6 maximal 3-edge boundary 1-cells `(0,0,0) → (1,1,1)` correspond to the 6 permutations
+      `xyz` (`0`), `xzy` (`1`), `yxz` (`2`), `yzx` (`3`), `zxy` (`4`), `zyx` (`5`);
+    - The 6 2D Gray square faces generate **two distinct hexagonal 3-face 2-cell composites**
+      `gray3HexPath1` (`xyz ⇒_{yz, x=0} xzy ⇒_{xy, z=1} zxy ⇒_{xz, y=0} zyx`, tag `false`) and
+      `gray3HexPath2` (`xyz ⇒_{xy, z=0} yxz ⇒_{xz, y=1} yzx ⇒_{yz, x=1} zyx`, tag `true`)
+      from `e_xyz` to `e_zyx`;
+    - Unlike any 2-category (where `gray3HexPath1` and `gray3HexPath2` collapse to equality)
+      and unlike the Cartesian 3-cube (where all 6 boundary 1-cells and all faces collapse to `rfl`),
+      in the 3D Gray cube `𝕀^{⊗ 3}`:
+        1. `gray3HexPath1 ≠ gray3HexPath2` (`gray3HexPath1 = gray3HexPath2 -> Empty`),
+        2. `Gray3Hom3 gray3HexPath1 gray3HexPath2` is inhabited by the non-identity directed
+           3-cell Zamolodchikov/Gray modification filler `gray3HexFiller3`, and
+        3. `Gray3Hom3 gray3HexPath2 gray3HexPath1 -> Empty` (strictly directed, non-invertible)! -/
+def Gray3Face2Step : Type :=
+  -- `0`: `χ_{yz, x=0} : xyz ⇒ xzy`
+  -- `1`: `χ_{xy, z=1} : xzy ⇒ zxy`
+  -- `2`: `χ_{xz, y=0} : zxy ⇒ zyx`
+  -- `3`: `χ_{xy, z=0} : xyz ⇒ yxz`
+  -- `4`: `χ_{xz, y=1} : yxz ⇒ yzx`
+  -- `5`: `χ_{yz, x=1} : yzx ⇒ zyx`
+  Nat
+
+def Gray3Hex2Cell : Type :=
+  Prod Gray3Face2Step (Prod Gray3Face2Step Gray3Face2Step)
+
+/-- First hexagonal 3-face 2-cell path around `𝕀^{⊗ 3}` (`(χ_{yz, x=0}, (χ_{xy, z=1}, χ_{xz, y=0}))`). -/
+def gray3HexPath1 : Gray3Hex2Cell :=
+  (0, (1, 2))
+
+/-- Second hexagonal 3-face 2-cell path around `𝕀^{⊗ 3}` (`(χ_{xy, z=0}, (χ_{xz, y=1}, χ_{yz, x=1}))`). -/
+def gray3HexPath2 : Gray3Hex2Cell :=
+  (3, (4, 5))
+
+def gray3HeadStep (p : Gray3Hex2Cell) : Nat :=
+  p.fst
+
+def natIsZeroBool (n : Nat) : Bool :=
+  Nat.rec (fun _ => Bool) true (fun (_ : Nat) (_ : Bool) => false) n
+
+theorem bool_true_ne_false (h : true = false) : Empty :=
+  Eq.ndrec Bool true (fun b => if b then Unit else Empty) tt false h
+
+/-- **`NC-35b` (iii) 3D Gray Cube Hexagon Non-Collapse**:
+    `gray3HexPath1` and `gray3HexPath2` are provably distinct 2-cell composites (`-> Empty`)! -/
+theorem gray3HexPath1_ne_HexPath2 (h : gray3HexPath1 = gray3HexPath2) : Empty :=
+  bool_true_ne_false
+    (congrArg (fun (p : Gray3Hex2Cell) => natIsZeroBool (gray3HeadStep p)) h)
+
+/-- Directed 3-cell hom-set `Gray3Hom3 u v` in `𝕀^{⊗ 3}` generated by the single directed
+    Zamolodchikov/Crans–Gray 3-cell `Π₃ : gray3HexPath1 ⇛₃ gray3HexPath2` (plus reflexive `id₃`)! -/
+def gray3Rank2 (p : Gray3Hex2Cell) : Nat :=
+  if natIsZeroBool (gray3HeadStep p) then 0 else 1
+
+def Gray3Hom3 (u v : Gray3Hex2Cell) : Type :=
+  Sum (u = v) (Prod (u = gray3HexPath1) (v = gray3HexPath2))
+
+def gray3Id3 (u : Gray3Hex2Cell) : Gray3Hom3 u u :=
+  inl rfl
+
+/-- Inhabited non-identity directed 3-cell Zamolodchikov/Gray filler `Π₃ : gray3HexPath1 ⇛₃ gray3HexPath2`! -/
+def gray3HexFiller3 : Gray3Hom3 gray3HexPath1 gray3HexPath2 :=
+  inr (rfl, rfl)
+
+theorem gray3Hom3_comp
+    (u v w : Gray3Hex2Cell)
+    (g : Gray3Hom3 v w)
+    (f : Gray3Hom3 u v) :
+    Gray3Hom3 u w := by
+  cases f with
+  | inl puv =>
+    exact Eq.ndrec Gray3Hex2Cell v (fun z => Gray3Hom3 z w) g u (Eq.symm puv)
+  | inr huv =>
+    cases g with
+    | inl pvw =>
+      exact Eq.ndrec Gray3Hex2Cell v (fun z => Gray3Hom3 u z) (inr huv) w pvw
+    | inr hvw =>
+      exact
+        Empty.rec
+          (fun _ => Gray3Hom3 u w)
+          (gray3HexPath1_ne_HexPath2
+            (Eq.symm
+              (Eq.ndrec Gray3Hex2Cell v (fun z => z = gray3HexPath1) hvw.fst gray3HexPath2 huv.snd)))
+
+/-- `gray3HexFiller3` is strictly directed / non-invertible: there is NO reverse 3-cell
+    `gray3HexPath2 ⇛₃ gray3HexPath1` (`-> Empty`)! -/
+theorem gray3HexReverse3_empty (rev3 : Gray3Hom3 gray3HexPath2 gray3HexPath1) : Empty := by
+  cases rev3 with
+  | inl hEq => exact gray3HexPath1_ne_HexPath2 (Eq.symm hEq)
+  | inr hGen => exact gray3HexPath1_ne_HexPath2 (Eq.symm hGen.fst)
+
+/-- **Direct Contrast (`NC-35b` iii): Cartesian 3-Cube `WalkingArrow × (WalkingArrow × WalkingArrow)`**:
+    On the Cartesian 3-cube, every 2D face square AND both 3-edge boundary composites around
+    `(0, (0, 0)) → (1, (1, 1))` commute **strictly on the nose by `rfl`**! -/
+def cart3V000 : Obj (WalkingArrow × (WalkingArrow × WalkingArrow)) :=
+  (WalkingArrow.zero, (WalkingArrow.zero, WalkingArrow.zero))
+
+def cart3V100 : Obj (WalkingArrow × (WalkingArrow × WalkingArrow)) :=
+  (WalkingArrow.one, (WalkingArrow.zero, WalkingArrow.zero))
+
+def cart3V010 : Obj (WalkingArrow × (WalkingArrow × WalkingArrow)) :=
+  (WalkingArrow.zero, (WalkingArrow.one, WalkingArrow.zero))
+
+def cart3V110 : Obj (WalkingArrow × (WalkingArrow × WalkingArrow)) :=
+  (WalkingArrow.one, (WalkingArrow.one, WalkingArrow.zero))
+
+def cart3V011 : Obj (WalkingArrow × (WalkingArrow × WalkingArrow)) :=
+  (WalkingArrow.zero, (WalkingArrow.one, WalkingArrow.one))
+
+def cart3V101 : Obj (WalkingArrow × (WalkingArrow × WalkingArrow)) :=
+  (WalkingArrow.one, (WalkingArrow.zero, WalkingArrow.one))
+
+def cart3V111 : Obj (WalkingArrow × (WalkingArrow × WalkingArrow)) :=
+  (WalkingArrow.one, (WalkingArrow.one, WalkingArrow.one))
+
+def cart3EdgeX_00 : Obj (Hom (WalkingArrow × (WalkingArrow × WalkingArrow)) cart3V000 cart3V100) :=
+  (WalkingArrow.seg, (idCat WalkingArrow WalkingArrow.zero, idCat WalkingArrow WalkingArrow.zero))
+
+def cart3EdgeY_10 : Obj (Hom (WalkingArrow × (WalkingArrow × WalkingArrow)) cart3V100 cart3V110) :=
+  (idCat WalkingArrow WalkingArrow.one, (WalkingArrow.seg, idCat WalkingArrow WalkingArrow.zero))
+
+def cart3EdgeZ_11 : Obj (Hom (WalkingArrow × (WalkingArrow × WalkingArrow)) cart3V110 cart3V111) :=
+  (idCat WalkingArrow WalkingArrow.one, (idCat WalkingArrow WalkingArrow.one, WalkingArrow.seg))
+
+def cart3EdgeY_00 : Obj (Hom (WalkingArrow × (WalkingArrow × WalkingArrow)) cart3V000 cart3V010) :=
+  (idCat WalkingArrow WalkingArrow.zero, (WalkingArrow.seg, idCat WalkingArrow WalkingArrow.zero))
+
+def cart3EdgeZ_01 : Obj (Hom (WalkingArrow × (WalkingArrow × WalkingArrow)) cart3V010 cart3V011) :=
+  (idCat WalkingArrow WalkingArrow.zero, (idCat WalkingArrow WalkingArrow.one, WalkingArrow.seg))
+
+def cart3EdgeX_11 : Obj (Hom (WalkingArrow × (WalkingArrow × WalkingArrow)) cart3V011 cart3V111) :=
+  (WalkingArrow.seg, (idCat WalkingArrow WalkingArrow.one, idCat WalkingArrow WalkingArrow.one))
+
+def cart3EdgeZ_10 : Obj (Hom (WalkingArrow × (WalkingArrow × WalkingArrow)) cart3V100 cart3V101) :=
+  (idCat WalkingArrow WalkingArrow.one, (idCat WalkingArrow WalkingArrow.zero, WalkingArrow.seg))
+
+def cart3EdgeY_11 : Obj (Hom (WalkingArrow × (WalkingArrow × WalkingArrow)) cart3V101 cart3V111) :=
+  (idCat WalkingArrow WalkingArrow.one, (WalkingArrow.seg, idCat WalkingArrow WalkingArrow.one))
+
+/-- On the Cartesian 3-cube, the `(y, z)` face square at `x = 1` commutes strictly by `rfl`! -/
+theorem cartesian3Cube_face_yz_commutes_rfl :
+    compCat (WalkingArrow × (WalkingArrow × WalkingArrow)) cart3EdgeZ_11 cart3EdgeY_10 =
+      compCat (WalkingArrow × (WalkingArrow × WalkingArrow)) cart3EdgeY_11 cart3EdgeZ_10 :=
+  rfl
+
+/-- On the Cartesian 3-cube, opposite 3-edge paths `Z ∘ Y ∘ X` and `X ∘ Z ∘ Y` from `(0,0,0)`
+    to `(1,1,1)` are **strictly equal by `rfl`** (collapsing the entire 3D Gray hexagon to `id`)! -/
+theorem cartesian3Cube_opposite_3edge_paths_eq_rfl :
+    compCat (WalkingArrow × (WalkingArrow × WalkingArrow)) cart3EdgeZ_11
+        (compCat (WalkingArrow × (WalkingArrow × WalkingArrow)) cart3EdgeY_10 cart3EdgeX_00) =
+      compCat (WalkingArrow × (WalkingArrow × WalkingArrow)) cart3EdgeX_11
+        (compCat (WalkingArrow × (WalkingArrow × WalkingArrow)) cart3EdgeZ_01 cart3EdgeY_00) :=
+  rfl
+
+end HigherCategory

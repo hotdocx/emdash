@@ -130,6 +130,50 @@
         }
       ]
     },
+    "VOL3-CH2-NONSTRICT-CLOCK-DIVIDER-LAX-FUNCTOR": {
+      "status": "checked",
+      "statement": "Contrasts strict ω-functor objects of FunCatLax (statelessClockLaxFamily_strict_on_double_loop by rfl) against the genuinely non-strict 2x clock-divider NormalLaxFunctor2 (clockDiv2NormalLaxFunctor : WalkingEndStrict2Cat ⇝ NatLePoset2Cat), refuting strict functoriality (clockDiv2_refutes_strict) and pseudo-invertibility (clockDiv2_not_pseudo) while matching stateful phaseDiv2Mealy tick emission (runPhaseDiv2Ticks_eq_clockDiv2) with 0 axioms.",
+      "owners": [
+        {
+          "module": "Computability.LaxClockTransducers",
+          "symbol": "Computability.clockDiv2NormalLaxFunctor"
+        },
+        {
+          "module": "Computability.LaxClockTransducers",
+          "symbol": "Computability.clockDiv2_refutes_strict"
+        },
+        {
+          "module": "Computability.LaxClockTransducers",
+          "symbol": "Computability.clockDiv2_not_pseudo"
+        },
+        {
+          "module": "Computability.LaxClockTransducers",
+          "symbol": "Computability.statelessClockLaxFamily_strict_on_double_loop"
+        },
+        {
+          "module": "Computability.LaxClockTransducers",
+          "symbol": "Computability.runPhaseDiv2Ticks_eq_clockDiv2"
+        },
+        {
+          "module": "HigherCategory.GrayDiagonalAndDiamondUnification",
+          "symbol": "HigherCategory.ClockDiv2Native"
+        },
+        {
+          "module": "HigherCategory.GrayDiagonalAndDiamondUnification",
+          "symbol": "HigherCategory.clockDiv2Native_compositor_non_omegaEquiv"
+        }
+      ],
+      "reviewers": [
+        {
+          "file": "tests/phase_ns3_lax_functors_monads_and_clock_divider.test.ts",
+          "symbol": "Computability.clockDiv2_refutes_strict"
+        },
+        {
+          "file": "tests/phase_nw4_gray_diagonal_diamond_and_unification.test.ts",
+          "symbol": "HigherCategory.ClockDiv2Native"
+        }
+      ]
+    },
     "VOL3-CH3-POLYCTRL-MOORE-COUPLING": {
       "status": "checked",
       "statement": "WType-encoded polynomial controllers PolyCtrl couple compositionally to stateful Moore memories via WType.rec with judgmental return and command-issue computation laws.",

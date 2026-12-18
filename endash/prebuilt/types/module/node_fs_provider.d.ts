@@ -6,6 +6,8 @@
  * contain ZERO `node:*`, `fs`, `path`, or `process` references (`NC-12b` Part 3).
  */
 import { ModuleSourceEntry, ModuleSourceProvider } from './loader';
+export declare function computeKernelPinSha256(customSrcDir?: string): string;
+export declare function computeAuthoringPinSha256(customSrcDir?: string): string;
 export declare class NodeFsModuleProvider implements ModuleSourceProvider {
     private readonly _roots;
     constructor(roots: readonly string[]);

@@ -1,0 +1,438 @@
+/-
+  Phase NS-3 (`ENDASH-NONSTRICT-HIGHER-CATEGORIES-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.2.0`):
+  Module: `Computability.LaxClockTransducers`
+
+  Formalizes the Volume III Higher Computability bridge between `FunCatLax` (`[A, B]_lax`,
+  whose objects are strict `ω`-functors as in `statelessClockLaxFamily`) and genuinely
+  non-strict `NormalLaxFunctor2` / `LaxFunctor2` clock transducers (`NC-33a`):
+    1. `WalkingEndStrict2Cat : Strict2Cat` (the directed 1-object clock 2-category of
+       `WalkingEnd` with discrete 2-cells `f = g`) and `NatLePoset2Cat : Strict2Cat`
+       (the locally posetal 1-object 2-category `(Nat, +, 0, ≤)` with `Nat.leProp m n`);
+    2. The **2x Clock-Divider Transducer (`clockDiv2NormalLaxFunctor`)**:
+       maps `w : Hom(WalkingEnd, base, base)` to `div2 (WalkingEnd.encode w)` (`⌊n / 2⌋`),
+       preserving `0` ticks strictly (`div2 0 = 0`, normal!), and carrying the emergent
+       superadditive 2-cell compositor `div2 m + div2 n ≤ div2 (m + n)` (`div2_superadditive`);
+    3. **`NC-33a` Non-Strictness & Directed-Lax Separations**:
+       - `clockDiv2_refutes_strict`: `F(loop) + F(loop) = F(loop ∘ loop)` (`0 = 1`) -> `Empty`!
+       - `clockDiv2_not_pseudo`: `IsPseudoLax2` on `clockDiv2LaxFunctor` -> `Empty` (`1 ≤ 0 -> Empty`)!
+       - `statelessClockFamily_vs_clockDiv2_contrast`: contrasts `statelessClockLaxFamily`
+         (`FunCatLax WalkingEnd (FunCatLax WalkingEnd (CatLax 0))`, preserving identity strictly
+         by `rfl`) against genuinely non-strict `clockDiv2NormalLaxFunctor`!
+    4. **Kleisli / Tick-Budgeted Stateful Mealy Lax Pipeline**:
+       `TickBudgetMealy S A B` (`Writer` tick-accumulating Mealy machines) with sequential
+       Kleisli composition and clock-divided downstream tick bound `≤ div2 (length xs)`.
+-/
+
+import Init.Prelude
+import Init.Nat
+import Cat.WalkingEnd
+import HigherCategory.LaxFunctor
+import HigherCategory.MonadLaxBridge
+import Computability.MealyTransducers
+
+namespace Computability
+
+open HigherCategory
+
+-- ============================================================================
+-- 1. `Nat.leProp` Truncation & Addition Monotonicity (`0` Axioms)
+-- ============================================================================
+
+theorem natLeProp_isProp : forall (m n : Nat), IsProp (Nat.leProp m n) :=
+  Nat.rec
+    (fun m => forall (n : Nat), IsProp (Nat.leProp m n))
+    (fun _ => IsTruncFromProp.unit 0)
+    (fun m1 ih =>
+      Nat.rec
+        (fun n => IsProp (Nat.leProp (Nat.succ m1) n))
+        (fun (e : Empty) => Empty.rec (fun _ => forall (y : Empty), e = y) e)
+        (fun n1 _ => ih n1))
+
+theorem natLeProp_isSet (m n : Nat) : IsSetGrpd (Nat.leProp m n) :=
+  IsTruncFromProp.succ 0 (Nat.leProp m n) (natLeProp_isProp m n)
+
+theorem natLe_succ_succ {m n : Nat} (h : Nat.leProp m n) :
+    Nat.leProp (Nat.succ m) (Nat.succ n) :=
+  h
+
+theorem natLe_add_left : forall (k m n : Nat),
+    Nat.leProp m n -> Nat.leProp (Nat.add k m) (Nat.add k n) :=
+  Nat.rec
+    (fun k => forall (m n : Nat), Nat.leProp m n -> Nat.leProp (Nat.add k m) (Nat.add k n))
+    (fun _ _ h => h)
+    (fun _ ih m n h => ih m n h)
+
+theorem natLe_le_add_left : forall (n k : Nat), Nat.leProp k (Nat.add n k) :=
+  Nat.rec
+    (fun n => forall (k : Nat), Nat.leProp k (Nat.add n k))
+    (fun (k : Nat) => Nat.le_refl k)
+    (fun (n1 : Nat) ih (k : Nat) => @Nat.le_step k (Nat.add n1 k) (ih k))
+
+theorem natLe_add_right : forall (m n k : Nat),
+    Nat.leProp m n -> Nat.leProp (Nat.add m k) (Nat.add n k) :=
+  Nat.rec
+    (fun m => forall (n k : Nat), Nat.leProp m n -> Nat.leProp (Nat.add m k) (Nat.add n k))
+    (fun (n k : Nat) (_ : Nat.leProp 0 n) => natLe_le_add_left n k)
+    (fun m1 ih =>
+      Nat.rec
+        (fun n => forall (k : Nat), Nat.leProp (Nat.succ m1) n -> Nat.leProp (Nat.add (Nat.succ m1) k) (Nat.add n k))
+        (fun (k : Nat) (e : Empty) => Empty.rec (fun _ => Nat.leProp (Nat.add (Nat.succ m1) k) (Nat.add 0 k)) e)
+        (fun n1 _ (k : Nat) h => ih n1 k h))
+
+theorem natLe_add_compat {m1 m2 n1 n2 : Nat}
+    (hm : Nat.leProp m1 m2)
+    (hn : Nat.leProp n1 n2) :
+    Nat.leProp (Nat.add m1 n1) (Nat.add m2 n2) :=
+  @Nat.le_trans (Nat.add m1 n1) (Nat.add m2 n1) (Nat.add m2 n2)
+    (natLe_add_right m1 m2 n1 hm)
+    (natLe_add_left m2 n1 n2 hn)
+
+-- ============================================================================
+-- 2. `WalkingEndStrict2Cat` & `NatLePoset2Cat` (`0` Axioms)
+-- ============================================================================
+
+def WalkingHom : Type :=
+  Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base)
+
+theorem walkingHom_isSet : IsSetGrpd WalkingHom :=
+  retract_isSet
+    nat_isSet
+    WalkingEnd.encode
+    WalkingEnd.power
+    WalkingEnd.homEquivNat.snd.snd.fst
+
+theorem walkingHomEq_isSet (f g : WalkingHom) : IsSetGrpd (f = g) :=
+  IsTruncFromProp.succ 0 (f = g) (fun (p q : f = g) => walkingHom_isSet f g p q)
+
+def WalkingHomDiscreteCat1 : Cat1 :=
+  (WalkingHom,
+    (fun (f g : WalkingHom) => f = g,
+      (fun (_ : WalkingHom) => rfl,
+        (fun (f g h : WalkingHom) (q : g = h) (p : f = g) => Eq.trans p q,
+          (fun (f g : WalkingHom) (p : f = g) => walkingHom_isSet f g (Eq.trans p rfl) p,
+            (fun (f g : WalkingHom) (p : f = g) => walkingHom_isSet f g (Eq.trans rfl p) p,
+             fun (e f g h : WalkingHom) (r : g = h) (q : f = g) (p : e = f) =>
+              walkingHom_isSet e h
+                (Eq.trans (Eq.trans p q) r)
+                (Eq.trans p (Eq.trans q r))))))))
+
+def walkingComp2 {g1 g2 f1 f2 : WalkingHom}
+    (qg : g1 = g2) (pf : f1 = f2) :
+    compCat WalkingEnd g1 f1 = compCat WalkingEnd g2 f2 :=
+  Eq.trans
+    (congrArg (fun (u : WalkingHom) => compCat WalkingEnd u f1) qg)
+    (congrArg (fun (u : WalkingHom) => compCat WalkingEnd g2 u) pf)
+
+/-- Directed clock `WalkingEnd` viewed as a locally discrete `Strict2Cat` (`id1Left/id1Right/assoc1` all `rfl`!). -/
+def WalkingEndStrict2Cat : Strict2Cat :=
+  (Unit,
+    (fun (_ _ : Unit) => WalkingHomDiscreteCat1,
+      (fun (_ _ : Unit) (f g : WalkingHom) => walkingHomEq_isSet f g,
+        (fun (_ : Unit) => idCat WalkingEnd WalkingEnd.base,
+          (fun (_ _ _ : Unit) (g f : WalkingHom) => compCat WalkingEnd g f,
+            (fun (_ _ _ : Unit) (g1 g2 f1 f2 : WalkingHom) (qg : g1 = g2) (pf : f1 = f2) =>
+              @walkingComp2 g1 g2 f1 f2 qg pf,
+              (fun (_ _ _ : Unit) (g f : WalkingHom) =>
+                walkingHom_isSet (compCat WalkingEnd g f) (compCat WalkingEnd g f) _ rfl,
+                (fun (_ _ _ : Unit)
+                    (g1 g2 g3 f1 f2 f3 : WalkingHom)
+                    (_ : g2 = g3) (_ : g1 = g2) (_ : f2 = f3) (_ : f1 = f2) =>
+                  walkingHom_isSet (compCat WalkingEnd g1 f1) (compCat WalkingEnd g3 f3) _ _,
+                  (fun (_ _ : Unit) (_ : WalkingHom) => rfl,
+                    (fun (_ _ : Unit) (_ : WalkingHom) => rfl,
+                     fun (_ _ _ _ : Unit) (_ _ _ : WalkingHom) => rfl))))))))))
+
+def NatLeCat1 : Cat1 :=
+  (Nat,
+    (fun (m n : Nat) => Nat.leProp m n,
+      (fun (n : Nat) => Nat.le_refl n,
+        (fun (a b c : Nat) (hbc : Nat.leProp b c) (hab : Nat.leProp a b) =>
+          @Nat.le_trans a b c hab hbc,
+          (fun (a b : Nat) (h : Nat.leProp a b) => natLeProp_isProp a b _ h,
+            (fun (a b : Nat) (h : Nat.leProp a b) => natLeProp_isProp a b _ h,
+             fun (a b c d : Nat)
+                 (_ : Nat.leProp c d) (_ : Nat.leProp b c) (_ : Nat.leProp a b) =>
+              natLeProp_isProp a d _ _))))))
+
+/-- The locally posetal 1-object strict 2-category `(Nat, +, 0, ≤)` (`NatLePoset2Cat : Strict2Cat`). -/
+def NatLePoset2Cat : Strict2Cat :=
+  (Unit,
+    (fun (_ _ : Unit) => NatLeCat1,
+      (fun (_ _ : Unit) (m n : Nat) => natLeProp_isSet m n,
+        (fun (_ : Unit) => 0,
+          (fun (_ _ _ : Unit) (m n : Nat) => Nat.add m n,
+            (fun (_ _ _ : Unit) (m1 m2 n1 n2 : Nat)
+                (hm : Nat.leProp m1 m2) (hn : Nat.leProp n1 n2) =>
+              @natLe_add_compat m1 m2 n1 n2 hm hn,
+              (fun (_ _ _ : Unit) (m n : Nat) => natLeProp_isProp (Nat.add m n) (Nat.add m n) _ _,
+                (fun (_ _ _ : Unit) (m1 m2 m3 n1 n2 n3 : Nat)
+                    (_ : Nat.leProp m2 m3) (_ : Nat.leProp m1 m2)
+                    (_ : Nat.leProp n2 n3) (_ : Nat.leProp n1 n2) =>
+                  natLeProp_isProp (Nat.add m1 n1) (Nat.add m3 n3) _ _,
+                  (fun (_ _ : Unit) (n : Nat) => Nat.zero_add n,
+                    (fun (_ _ : Unit) (n : Nat) => Nat.add_zero n,
+                     fun (_ _ _ _ : Unit) (a b c : Nat) => Eq.symm (Nat.add_assoc a b c)))))))))))
+
+-- ============================================================================
+-- 3. `div2` Superadditivity & Genuinely Non-Strict 2x Clock-Divider (`NC-33a`)
+-- ============================================================================
+
+/-- 2x clock division `clockDiv2 n := ⌊n / 2⌋` via 2-step pair `(⌊n / 2⌋, ⌊(n + 1) / 2⌋)`
+    so `clockDiv2 (succ (succ n)) ≡ succ (clockDiv2 n)` by judgmental `rfl`! -/
+def div2StepPair : Nat -> Prod Nat Nat :=
+  Nat.rec
+    (fun _ => Prod Nat Nat)
+    (0, 0)
+    (fun (_ : Nat) (prev : Prod Nat Nat) => (prev.snd, Nat.succ prev.fst))
+
+def clockDiv2 (n : Nat) : Nat :=
+  (div2StepPair n).fst
+
+theorem clockDiv2_zero : clockDiv2 0 = 0 := rfl
+theorem clockDiv2_one : clockDiv2 1 = 0 := rfl
+theorem clockDiv2_two : clockDiv2 2 = 1 := rfl
+theorem clockDiv2_succ_succ (n : Nat) : clockDiv2 (Nat.succ (Nat.succ n)) = Nat.succ (clockDiv2 n) := rfl
+
+theorem div2StepPair_snd_eq (n : Nat) :
+    (div2StepPair n).snd = clockDiv2 (Nat.succ n) :=
+  rfl
+
+/-- `clockDiv2 n ≤ clockDiv2 (n + 1)` proved by 2-step pair induction (`0` axioms). -/
+theorem clockDiv2_mono_step_pair : forall (n : Nat),
+    Prod
+      (Nat.leProp (clockDiv2 n) (clockDiv2 (Nat.succ n)))
+      (Nat.leProp (clockDiv2 (Nat.succ n)) (clockDiv2 (Nat.succ (Nat.succ n)))) :=
+  Nat.rec
+    (fun n =>
+      Prod
+        (Nat.leProp (clockDiv2 n) (clockDiv2 (Nat.succ n)))
+        (Nat.leProp (clockDiv2 (Nat.succ n)) (clockDiv2 (Nat.succ (Nat.succ n)))))
+    (tt, tt)
+    (fun _ ih =>
+      (ih.snd, ih.fst))
+
+theorem clockDiv2_mono_succ (n : Nat) :
+    Nat.leProp (clockDiv2 n) (clockDiv2 (Nat.succ n)) :=
+  (clockDiv2_mono_step_pair n).fst
+
+/-- **Superadditivity of 2x Clock Division (`clockDiv2_superadditive`, `0` Axioms)**:
+    For ALL `m, n : Nat`, `⌊m / 2⌋ + ⌊n / 2⌋ ≤ ⌊(m + n) / 2⌋`!
+    (Two odd clock bursts `1 + 1 = 2` carry across the divider boundary to emit an extra output tick!) -/
+theorem clockDiv2_superadditive_pair : forall (m : Nat),
+    Prod
+      (forall (n : Nat),
+        Nat.leProp (Nat.add (clockDiv2 m) (clockDiv2 n)) (clockDiv2 (Nat.add m n)))
+      (forall (n : Nat),
+        Nat.leProp
+          (Nat.add (clockDiv2 (Nat.succ m)) (clockDiv2 n))
+          (clockDiv2 (Nat.add (Nat.succ m) n))) :=
+  Nat.rec
+    (fun m =>
+      Prod
+        (forall (n : Nat),
+          Nat.leProp (Nat.add (clockDiv2 m) (clockDiv2 n)) (clockDiv2 (Nat.add m n)))
+        (forall (n : Nat),
+          Nat.leProp
+            (Nat.add (clockDiv2 (Nat.succ m)) (clockDiv2 n))
+            (clockDiv2 (Nat.add (Nat.succ m) n))))
+    (fun (n : Nat) => Nat.le_refl (clockDiv2 n),
+     fun (n : Nat) => clockDiv2_mono_succ n)
+    (fun _ ih =>
+      (ih.snd,
+       fun (n : Nat) => ih.fst n))
+
+theorem clockDiv2_superadditive (m n : Nat) :
+    Nat.leProp (Nat.add (clockDiv2 m) (clockDiv2 n)) (clockDiv2 (Nat.add m n)) :=
+  (clockDiv2_superadditive_pair m).fst n
+
+theorem walkingEncode_power_comp : forall (m n : Nat),
+    WalkingEnd.encode (compCat WalkingEnd (WalkingEnd.power m) (WalkingEnd.power n)) =
+      Nat.add m n :=
+  Nat.rec
+    (fun m =>
+      forall (n : Nat),
+        WalkingEnd.encode (compCat WalkingEnd (WalkingEnd.power m) (WalkingEnd.power n)) =
+          Nat.add m n)
+    (fun (n : Nat) => WalkingEnd.homEquivNat.snd.snd.snd n)
+    (fun _ ih (n : Nat) =>
+      congrArg Nat.succ (ih n))
+
+theorem walkingEncode_comp (g f : WalkingHom) :
+    WalkingEnd.encode (compCat WalkingEnd g f) =
+      Nat.add (WalkingEnd.encode g) (WalkingEnd.encode f) :=
+  calc
+    WalkingEnd.encode (compCat WalkingEnd g f)
+      = WalkingEnd.encode
+          (compCat WalkingEnd
+            (WalkingEnd.power (WalkingEnd.encode g))
+            (WalkingEnd.power (WalkingEnd.encode f))) :=
+        congrArg WalkingEnd.encode
+          (walkingComp2
+            (Eq.symm (WalkingEnd.homEquivNat.snd.snd.fst g))
+            (Eq.symm (WalkingEnd.homEquivNat.snd.snd.fst f)))
+    _ = Nat.add (WalkingEnd.encode g) (WalkingEnd.encode f) :=
+        walkingEncode_power_comp (WalkingEnd.encode g) (WalkingEnd.encode f)
+
+theorem clockDiv2_walkingComp_le (g f : WalkingHom) :
+    Nat.leProp
+      (Nat.add (clockDiv2 (WalkingEnd.encode g)) (clockDiv2 (WalkingEnd.encode f)))
+      (clockDiv2 (WalkingEnd.encode (compCat WalkingEnd g f))) :=
+  Eq.ndrec
+    Nat
+    (Nat.add (WalkingEnd.encode g) (WalkingEnd.encode f))
+    (fun (k : Nat) =>
+      Nat.leProp
+        (Nat.add (clockDiv2 (WalkingEnd.encode g)) (clockDiv2 (WalkingEnd.encode f)))
+        (clockDiv2 k))
+    (clockDiv2_superadditive (WalkingEnd.encode g) (WalkingEnd.encode f))
+    (WalkingEnd.encode (compCat WalkingEnd g f))
+    (Eq.symm (walkingEncode_comp g f))
+
+/-- **The 2x Clock-Divider Transducer (`clockDiv2NormalLaxFunctor`, `0` Axioms)**:
+    a genuinely non-strict `NormalLaxFunctor2 WalkingEndStrict2Cat NatLePoset2Cat`! -/
+def clockDiv2NormalLaxFunctor :
+    NormalLaxFunctor2 WalkingEndStrict2Cat NatLePoset2Cat :=
+  (((fun (_ : Unit) => tt),
+    ((fun (_ _ : Unit) (w : WalkingHom) => clockDiv2 (WalkingEnd.encode w)),
+      ((fun (_ _ : Unit) (f g : WalkingHom) (p : f = g) =>
+        eqToHom1 NatLeCat1
+          (clockDiv2 (WalkingEnd.encode f))
+          (clockDiv2 (WalkingEnd.encode g))
+          (congrArg (fun (u : WalkingHom) => clockDiv2 (WalkingEnd.encode u)) p)),
+       ((fun (_ : Unit) => rfl),
+        fun (_ _ _ : Unit) (g f : WalkingHom) =>
+          clockDiv2_walkingComp_le g f)))),
+   (fun (_ _ : Unit) (f : WalkingHom) =>
+      natLeProp_isProp (clockDiv2 (WalkingEnd.encode f)) (clockDiv2 (WalkingEnd.encode f)) _ _,
+    (fun (_ _ : Unit) (f _ h : WalkingHom) (_ : _) (_ : _) =>
+      natLeProp_isProp (clockDiv2 (WalkingEnd.encode f)) (clockDiv2 (WalkingEnd.encode h)) _ _,
+     (fun (_ _ _ : Unit) (g1 g2 f1 f2 : WalkingHom) (_ : _) (_ : _) =>
+        natLeProp_isProp
+          (Nat.add (clockDiv2 (WalkingEnd.encode g1)) (clockDiv2 (WalkingEnd.encode f1)))
+          (clockDiv2 (WalkingEnd.encode (compCat WalkingEnd g2 f2)))
+          _ _,
+      (fun (_ _ : Unit) (f : WalkingHom) =>
+        natLeProp_isProp (clockDiv2 (WalkingEnd.encode f)) (clockDiv2 (WalkingEnd.encode f)) _ _,
+       (fun (_ _ : Unit) (f : WalkingHom) =>
+        natLeProp_isProp
+          (Nat.add (clockDiv2 (WalkingEnd.encode f)) 0)
+          (clockDiv2 (WalkingEnd.encode f))
+          _ _,
+        fun (_ _ _ _ : Unit) (h g f : WalkingHom) =>
+          natLeProp_isProp
+            (Nat.add
+              (clockDiv2 (WalkingEnd.encode h))
+              (Nat.add (clockDiv2 (WalkingEnd.encode g)) (clockDiv2 (WalkingEnd.encode f))))
+            (clockDiv2 (WalkingEnd.encode (compCat WalkingEnd (compCat WalkingEnd h g) f)))
+            _ _))))))
+
+def clockDiv2LaxFunctor : LaxFunctor2 WalkingEndStrict2Cat NatLePoset2Cat :=
+  normalToLaxFunctor2 WalkingEndStrict2Cat NatLePoset2Cat clockDiv2NormalLaxFunctor
+
+/-- Normality witness: `clockDiv2NormalLaxFunctor` preserves `id` strictly by `rfl`! -/
+theorem clockDiv2_normal_on_id :
+    laxMap1 WalkingEndStrict2Cat NatLePoset2Cat clockDiv2LaxFunctor
+      tt tt (idCat WalkingEnd WalkingEnd.base) = 0 :=
+  rfl
+
+/-- **`NC-33a` Strictness Refutation**:
+    `clockDiv2LaxFunctor` CANNOT be a strict functor on `loop ∘ loop`:
+    `F(loop) + F(loop) = 0 + 0 = 0`, whereas `F(loop ∘ loop) = 1`, so equality yields `Empty`! -/
+theorem clockDiv2_refutes_strict
+    (hStrict :
+      Nat.add
+        (laxMap1 WalkingEndStrict2Cat NatLePoset2Cat clockDiv2LaxFunctor tt tt WalkingEnd.loop)
+        (laxMap1 WalkingEndStrict2Cat NatLePoset2Cat clockDiv2LaxFunctor tt tt WalkingEnd.loop) =
+      laxMap1 WalkingEndStrict2Cat NatLePoset2Cat clockDiv2LaxFunctor
+        tt tt (compCat WalkingEnd WalkingEnd.loop WalkingEnd.loop)) :
+    Empty :=
+  Nat.zero_ne_succ 0 hStrict
+
+/-- **`NC-33a` Pseudo / Oplax Refutation**:
+    `clockDiv2LaxFunctor` CANNOT be upgraded to a `PseudoFunctor2` (its `(loop, loop)`
+    compositor `0 ≤ 1` has no inverse `1 ≤ 0`, which reduces judgmentally to `Empty`)! -/
+theorem clockDiv2_not_pseudo
+    (hPseudo : IsPseudoLax2 WalkingEndStrict2Cat NatLePoset2Cat clockDiv2LaxFunctor) :
+    Empty :=
+  (hPseudo.snd tt tt tt WalkingEnd.loop WalkingEnd.loop).fst
+
+/-- **Architectural Contrast (`statelessClockLaxFamily` vs. `clockDiv2NormalLaxFunctor`)**:
+    1. `statelessClockLaxFamily : FunCatLax WalkingEnd (FunCatLax WalkingEnd (CatLax 0))`
+       is a **strict `ω`-functor** (`VFun`) living in the Gray/lax functor category `[WalkingEnd, -]_lax`
+       (preserving `id` and `∘` strictly by `rfl`!),
+    2. `clockDiv2NormalLaxFunctor : NormalLaxFunctor2 WalkingEndStrict2Cat NatLePoset2Cat`
+       is a **genuinely non-strict normal lax functor** (`F(id) = 0` strictly, while
+       `F(loop) + F(loop) < F(loop ∘ loop)` via a non-invertible 2-cell compositor)! -/
+def statelessClockLaxFamilyTyped :
+    FunCatLax WalkingEnd (FunCatLax WalkingEnd (CatLax 0)) :=
+  statelessClockLaxFamily
+
+theorem statelessClockLaxFamily_strict_on_double_loop :
+    (statelessClockLaxFamilyTyped.map0 WalkingEnd.base).map1
+      (compCat WalkingEnd WalkingEnd.loop WalkingEnd.loop) =
+    compCat (CatCart 0)
+      ((statelessClockLaxFamilyTyped.map0 WalkingEnd.base).map1 WalkingEnd.loop)
+      ((statelessClockLaxFamilyTyped.map0 WalkingEnd.base).map1 WalkingEnd.loop) :=
+  rfl
+
+-- ============================================================================
+-- 4. Kleisli / Tick-Budgeted Stateful Mealy Lax Pipeline (`0` Axioms)
+-- ============================================================================
+
+/-- A stateful Mealy machine enriched in the `(Nat, +, 0)` tick-writer Kleisli effect:
+    each input step `s -> a -> (s', (b, emittedTicks))` emits an output `B` together
+    with a downstream clock-tick count in `Nat`. -/
+def TickWriterMealy (S A B : Type) : Type :=
+  S -> A -> Prod S (Prod B Nat)
+
+def seqTickWriterMealy {S1 S2 A B C : Type}
+    (M1 : TickWriterMealy S1 A B)
+    (M2 : TickWriterMealy S2 B C) :
+    TickWriterMealy (Prod S1 S2) A C :=
+  fun (st : Prod S1 S2) (a : A) =>
+    let r1 := M1 st.fst a
+    let r2 := M2 st.snd r1.snd.fst
+    ((r1.fst, r2.fst), (r2.snd.fst, Nat.add r1.snd.snd r2.snd.snd))
+
+/-- 2x clock-divider stateful Mealy transducer (`Bool` phase toggle state `false <-> true`):
+    emits `0` downstream ticks on `false -> true` (`1`st tick) and `1` downstream tick on
+    `true -> false` (`2`nd tick)! -/
+def phaseDiv2Mealy (A : Type) : TickWriterMealy Bool A A :=
+  fun (phase : Bool) (a : A) =>
+    Bool.rec
+      (fun _ => Prod Bool (Prod A Nat))
+      (true, (a, 0))
+      (false, (a, 1))
+      phase
+
+def runPhaseDiv2Ticks : Nat -> Bool -> Nat :=
+  Nat.rec
+    (fun _ => Bool -> Nat)
+    (fun _ => 0)
+    (fun (_ : Nat) (ih : Bool -> Nat) (phase : Bool) =>
+      Bool.rec
+        (fun _ => Nat)
+        (ih true)
+        (Nat.succ (ih false))
+        phase)
+
+/-- Running `phaseDiv2Mealy` from initial phase `false` for `n` upstream ticks
+    emits **judgmentally / provably `clockDiv2 n` (`⌊n / 2⌋`) downstream ticks**! -/
+theorem runPhaseDiv2Ticks_pair_eq : forall (n : Nat),
+    Prod
+      (runPhaseDiv2Ticks n false = clockDiv2 n)
+      (runPhaseDiv2Ticks (Nat.succ n) false = clockDiv2 (Nat.succ n)) :=
+  Nat.rec
+    (fun n =>
+      Prod
+        (runPhaseDiv2Ticks n false = clockDiv2 n)
+        (runPhaseDiv2Ticks (Nat.succ n) false = clockDiv2 (Nat.succ n)))
+    (rfl, rfl)
+    (fun _ ih =>
+      (ih.snd, congrArg Nat.succ ih.fst))
+
+theorem runPhaseDiv2Ticks_eq_clockDiv2 (n : Nat) :
+    runPhaseDiv2Ticks n false = clockDiv2 n :=
+  (runPhaseDiv2Ticks_pair_eq n).fst
+
+end Computability

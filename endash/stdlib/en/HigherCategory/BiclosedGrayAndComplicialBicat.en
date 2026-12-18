@@ -1,0 +1,1209 @@
+/-
+  Phase BG-2 (`ENDASH-V2-4-BICLOSED-GRAY-UNIVALENT-BICAT-AND-FIBRATIONS-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.4.0`):
+  Module: `HigherCategory.BiclosedGrayAndComplicialBicat`
+
+  Formalizes:
+    1. 2-Periodic Bitstream Dualities (`OddOpCat`, `EvenOpCat`) & Dimension-3 Non-Collapse (`NC-38b` ii):
+       - Judgmental `rfl` shift identities (`Hom (OddOpCat C) x y = EvenOpCat (Hom C y x)`,
+         `Hom (EvenOpCat C) x y = OddOpCat (Hom C x y)`, involutivity, and
+         `OddOpCat (EvenOpCat C) = TotalOp C`),
+       - Explicit directed 3-cell separation in `CatCart 1` proving `OddOpCat` reverses 3-cells
+         while 1-cell `Op` leaves 3-cells unreversed (`oddOpCat_ne_op_on_catCart1` `-> Empty`);
+    2. Two-Sided Biclosed Crans–Gray Universal Interface & Native `flipGray` / `precompGray` (`0` Axioms):
+       - 3-way Crans–Gray biclosed universal equivalence
+         `CubicalGrayMap2 A B DS ≃ CurriedGray2Functor A B DS ≃ RightCurriedGray2Functor A B DS`,
+       - Native Kernel `v2.4.0` all-`ω` biclosed transpose equivalence
+         `nativeFlipGray_equiv : Functor X (FunCatLax Y Z) ≃ Functor Y (FunCatGrayOplax X Z)` (`rfl` round-trips!),
+       - Opposite-polarity `precompGray` lax-over-lax horizontal interchanger on `(laxOverLaxAlpha, laxOverLaxBeta)`
+         producing distinct horizontal composites (`-> Empty`) joined by a `FunCatGrayOplax` oplax square;
+    3. Contravariant Ara–Guetta Lax Arrow & Gray Cube Domain Reindexing (`reindexGrayDomain`, `0` Axioms):
+       - Two-sided domain reindexing `reindexGrayDomain := precompGray`, contravariant functoriality
+         on `LaxArrowCat` and `GrayCubeOmegaCat` (`rfl` identity & composition), and non-strict
+         lax transformation reindexing (`reindexLaxArrowAlongBeta_not_strict` `-> Empty`);
+    4. Weak `Bicat` Duskin Nerve (`Δ_{≤ 3}`) & `Thin2ComplicialSpace` (`NC-38b` iii, `0` Axioms):
+       - Direct unstrictified weak Duskin 2-nerve `bicatDuskinSpace2 (B : Bicat)` (using weak unitors
+         `ρ_e, λ^Bén_e`, `0` strict unit assumptions!) and 3-simplex associator tetrahedra
+         `BicatDuskin3Simplex B` with unique (`IsContrType`) inner 3-horn (`Λ^3_2`) filling via `α^B`,
+       - Direct locally-univalent weak `Bicat` complicial theorem `locallyUnivalentBicatToThin2Complicial`
+         (under invertible-2-cell marking `bicatDuskinThin2 := IsIso1`) AND general locally-`hSet`
+         `bicatToThin2Complicial` instantiated on genuinely non-strict `SmallSpanBicat`
+         (`smallSpanThin2Complicial : Thin2ComplicialSpace`), contrasted with coarse all-thin collapse
+         refutations on `Walking2CellBicat` and `SmallSpanBicat` (`-> Empty`).
+-/
+
+import HigherCategory.CransGrayTensorCubes
+import HigherCategory.GrayCommaAndSlices
+import HigherCategory.AllNSegalAndComplicial
+import HigherCategory.BicategoryCoherenceCore
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 1. 2-Periodic Bitstream Dualities (`OddOpCat`, `EvenOpCat`) & Dim-3 Separation
+-- ============================================================================
+
+theorem oddOpCat_hom_eq_evenOpCat_rfl (C : StrictCat 0) (x y : Obj C) :
+    (Hom (OddOpCat C) x y : StrictCat 0) = EvenOpCat (Hom C y x) :=
+  rfl
+
+theorem evenOpCat_hom_eq_oddOpCat_rfl (C : StrictCat 0) (x y : Obj C) :
+    (Hom (EvenOpCat C) x y : StrictCat 0) = OddOpCat (Hom C x y) :=
+  rfl
+
+theorem oddOpCat_invol_rfl (C : StrictCat 0) :
+    OddOpCat (OddOpCat C) = C :=
+  rfl
+
+theorem evenOpCat_invol_rfl (C : StrictCat 0) :
+    EvenOpCat (EvenOpCat C) = C :=
+  rfl
+
+/-- Total all-dimensional opposite `TotalOpCat C := OddOpCat (EvenOpCat C)` (`O = 1111...`),
+    satisfying `OddOpCat (EvenOpCat C) = EvenOpCat (OddOpCat C)` and self-shifted Hom
+    `(Hom (TotalOpCat C) x y : StrictCat 0) = TotalOpCat (Hom C y x)` judgmentally by `rfl`! -/
+def TotalOpCat (C : StrictCat 0) : StrictCat 0 :=
+  OddOpCat (EvenOpCat C)
+
+theorem oddOpCat_evenOpCat_comm_rfl (C : StrictCat 0) :
+    OddOpCat (EvenOpCat C) = EvenOpCat (OddOpCat C) :=
+  rfl
+
+theorem totalOpCat_hom_selfShift_rfl (C : StrictCat 0) (x y : Obj C) :
+    (Hom (TotalOpCat C) x y : StrictCat 0) = TotalOpCat (Hom C y x) :=
+  rfl
+
+theorem totalOpCat_invol_rfl (C : StrictCat 0) :
+    TotalOpCat (TotalOpCat C) = C :=
+  rfl
+
+/-- Universal open dimension-3 reversal theorem (`rfl`):
+    for arbitrary `C : StrictCat 0` and 0-, 1-, 2-cells `x, y, f, g, p, q`, `OddOpCat C`
+    reverses 3-cells (`q → p`, dualized by `EvenOpCat` at dims `4, 6, ...`), whereas 1-cell
+    `Op C` leaves 3-cells unreversed (`p → q`)! -/
+theorem oddOp_vs_op_at_dim3_hom_rfl
+    (C : StrictCat 0) (x y : Obj C)
+    (f g : Obj (Hom C x y))
+    (p q : Obj (Hom (Hom C x y) f g)) :
+    Sigma
+      (_ :
+        (Hom (Hom (Hom (OddOpCat C) y x) f g) q p : StrictCat 0) =
+          EvenOpCat (Hom (Hom (Hom C x y) f g) p q)),
+      ((Hom (Hom (Hom (Op C) y x) f g) p q : StrictCat 0) =
+        Hom (Hom (Hom C x y) f g) p q) :=
+  (rfl, rfl)
+
+/-- Comma-bunched functorial suspension into `[CatCart 0, CatCart 0]_cart` lifting directed 2-cells
+    of `CatCart 0` (`gf2SegStrict2Cell : gf2Const0Fun ⇒ gf2Const1Fun`) to genuine directed 3-cells
+    of `CatCart 1`! -/
+def constIntoSelfCat1 : Functor (CatCart 0) (FunCatCart (CatCart 0) (CatCart 0)) :=
+  fun^f (C : CatCart 0, _ : CatCart 0) : CatCart 0 => C
+
+def evSelfCat1AtTerminal : Functor (FunCatCart (CatCart 0) (CatCart 0)) (CatCart 0) :=
+  fun^f (F : FunCatCart (CatCart 0) (CatCart 0)) : CatCart 0 => F.map0 TerminalCat
+
+def bg2Dim3F0 : Obj (Hom (CatCart 1) (CatCart 0) (CatCart 0)) :=
+  constIntoSelfCat1.map0 TerminalCat
+
+def bg2Dim3F1 : Obj (Hom (CatCart 1) (CatCart 0) (CatCart 0)) :=
+  constIntoSelfCat1.map0 WalkingArrow
+
+def bg2Dim3A0 : Obj (Hom (Hom (CatCart 1) (CatCart 0) (CatCart 0)) bg2Dim3F0 bg2Dim3F1) :=
+  constIntoSelfCat1.map1 gf2Const0Fun
+
+def bg2Dim3A1 : Obj (Hom (Hom (CatCart 1) (CatCart 0) (CatCart 0)) bg2Dim3F0 bg2Dim3F1) :=
+  constIntoSelfCat1.map1 gf2Const1Fun
+
+/-- Directed 3-cell `Θ : bg2Dim3A0 ⇛₃ bg2Dim3A1` in `CatCart 1`! -/
+def bg2Directed3Cell :
+    Obj
+      (Hom
+        (Hom (Hom (CatCart 1) (CatCart 0) (CatCart 0)) bg2Dim3F0 bg2Dim3F1)
+        bg2Dim3A0
+        bg2Dim3A1) :=
+  (homFun constIntoSelfCat1 TerminalCat WalkingArrow).map1 gf2SegStrict2Cell
+
+/-- In `Op (CatCart 1)` (which reverses dim 1 ONLY), 3-cells from `bg2Dim3A1` to `bg2Dim3A0`
+    are `Empty`! -/
+theorem opCatCart1_rev3Cell_empty
+    (thetaOp :
+      Obj
+        (Hom
+          (Hom (Hom (Op (CatCart 1)) (CatCart 0) (CatCart 0)) bg2Dim3F0 bg2Dim3F1)
+          bg2Dim3A1
+          bg2Dim3A0)) :
+    Empty :=
+  WalkingArrow.hom10_empty
+    (((homFun evSelfCat1AtTerminal bg2Dim3F0 bg2Dim3F1).map1 thetaOp).atObj tt)
+
+/-- By contrast, in `OddOpCat (CatCart 1)` (which reverses ALL odd dimensions `1, 3, 5, ...`),
+    the 3-cell hom from `bg2Dim3A1` to `bg2Dim3A0` IS **INHABITED** by `bg2Directed3Cell`! -/
+def oddOpCatCart1_rev3Cell_inhabited :
+    Obj
+      (Hom
+        (Hom (Hom (OddOpCat (CatCart 1)) (CatCart 0) (CatCart 0)) bg2Dim3F0 bg2Dim3F1)
+        bg2Dim3A1
+        bg2Dim3A0) :=
+  bg2Directed3Cell
+
+theorem oddOpCatCart1_fwd3Cell_empty
+    (thetaFwd :
+      Obj
+        (Hom
+          (Hom (Hom (OddOpCat (CatCart 1)) (CatCart 0) (CatCart 0)) bg2Dim3F0 bg2Dim3F1)
+          bg2Dim3A0
+          bg2Dim3A1)) :
+    Empty :=
+  opCatCart1_rev3Cell_empty thetaFwd
+
+/-- **`NC-38b` (ii) Dimension-3 Separation (`oddOpCat_ne_op_on_catCart1`)**:
+    `OddOpCat (CatCart 1)` and `Op (CatCart 1)` agree on 0-, 1-, and 2-cells at
+    `(CatCart 0, CatCart 0, bg2Dim3F0, bg2Dim3F1, bg2Dim3A1, bg2Dim3A0)` yet have provably
+    distinct 3-cell Hom-categories (`-> Empty`)! -/
+theorem oddOpCat_ne_op_on_catCart1
+    (hEq3 :
+      (Hom
+        (Hom (Hom (OddOpCat (CatCart 1)) (CatCart 0) (CatCart 0)) bg2Dim3F0 bg2Dim3F1)
+        bg2Dim3A1
+        bg2Dim3A0 : StrictCat 1) =
+      (Hom
+        (Hom (Hom (Op (CatCart 1)) (CatCart 0) (CatCart 0)) bg2Dim3F0 bg2Dim3F1)
+        bg2Dim3A1
+        bg2Dim3A0 : StrictCat 1)) :
+    Empty :=
+  let Hom3Odd : StrictCat 1 :=
+    Hom (Hom (Hom (OddOpCat (CatCart 1)) (CatCart 0) (CatCart 0)) bg2Dim3F0 bg2Dim3F1) bg2Dim3A1 bg2Dim3A0
+  let Hom3Op : StrictCat 1 :=
+    Hom (Hom (Hom (Op (CatCart 1)) (CatCart 0) (CatCart 0)) bg2Dim3F0 bg2Dim3F1) bg2Dim3A1 bg2Dim3A0
+  opCatCart1_rev3Cell_empty
+    (Eq.ndrec
+      (StrictCat 1)
+      Hom3Odd
+      (fun (H : StrictCat 1) => Obj H)
+      oddOpCatCart1_rev3Cell_inhabited
+      Hom3Op
+      hEq3)
+
+-- ============================================================================
+-- 2. Two-Sided Biclosed Crans–Gray Universal Interface & Native `flipGray` / `precompGray`
+-- ============================================================================
+
+/-- Right-curried Gray 2-functor data `B → [A, D]_{gray-oplax}`:
+    maps `b : Obj B` to `a ↦ M(a, b)` and `g : b0 → b1` to the oplax transformation
+    `η_g : M(-, b0) ⇒_{gray-oplax} M(-, b1)` whose oplax square on `f : a0 → a1` goes
+    `(η_g)_{a1} ∘ M(f, b0) ⇒_D M(f, b1) ∘ (η_g)_{a0}`! -/
+def RightCurriedGray2FunctorData (A B : Cat1) (D : Strict2Cat) : Type :=
+  Sigma (rcObj : cObj B -> cObj A -> s2Obj D),
+    Sigma (innerLeftMor :
+            forall (b : cObj B) (a0 a1 : cObj A),
+              cHom A a0 a1 -> s2Hom1 D (rcObj b a0) (rcObj b a1)),
+      Sigma (outerOplaxComp :
+              forall (b0 b1 : cObj B),
+                cHom B b0 b1 -> forall (a : cObj A), s2Hom1 D (rcObj b0 a) (rcObj b1 a)),
+        forall (b0 b1 : cObj B) (g : cHom B b0 b1)
+          (a0 a1 : cObj A) (f : cHom A a0 a1),
+          s2Hom2 D (rcObj b0 a0) (rcObj b1 a1)
+            (s2Comp1 D (rcObj b0 a0) (rcObj b0 a1) (rcObj b1 a1)
+              (outerOplaxComp b0 b1 g a1) (innerLeftMor b0 a0 a1 f))
+            (s2Comp1 D (rcObj b0 a0) (rcObj b1 a0) (rcObj b1 a1)
+              (innerLeftMor b1 a0 a1 f) (outerOplaxComp b0 b1 g a0))
+
+def cubical2ToRightCurried2Data (A B : Cat1) (D : Strict2Cat)
+    (M : CubicalGrayMap2Data A B D) : RightCurriedGray2FunctorData A B D :=
+  (fun (b : cObj B) (a : cObj A) => M.fst a b,
+    (M.snd.fst,
+      (fun (b0 b1 : cObj B) (g : cHom B b0 b1) (a : cObj A) => M.snd.snd.fst a b0 b1 g,
+       fun (b0 b1 : cObj B) (g : cHom B b0 b1) (a0 a1 : cObj A) (f : cHom A a0 a1) =>
+        M.snd.snd.snd a0 a1 f b0 b1 g)))
+
+def rightCurried2ToCubical2Data (A B : Cat1) (D : Strict2Cat)
+    (R : RightCurriedGray2FunctorData A B D) : CubicalGrayMap2Data A B D :=
+  (fun (a : cObj A) (b : cObj B) => R.fst b a,
+    (R.snd.fst,
+      (fun (a : cObj A) (b0 b1 : cObj B) (g : cHom B b0 b1) => R.snd.snd.fst b0 b1 g a,
+       fun (a0 a1 : cObj A) (f : cHom A a0 a1) (b0 b1 : cObj B) (g : cHom B b0 b1) =>
+        R.snd.snd.snd b0 b1 g a0 a1 f)))
+
+def RightCurriedGray2Functor (A B : Cat1) (DS : Strict2CatWithSetHom1) : Type :=
+  Sigma (R : RightCurriedGray2FunctorData A B DS.fst),
+    let M := rightCurried2ToCubical2Data A B DS.fst R
+    Prod (CG2LeftFunctorLaws A B DS.fst M) (CG2RightFunctorLaws A B DS.fst M)
+
+/-- **Crans–Gray Right-Closed Universal Adjunction (`cubicalGrayMap2_equiv_rightCurried`, `0` Axioms)**:
+    `(A ⊗_Gray B → D) ≃ (B → [A, D]_{gray-oplax})` with `rfl` data round-trips! -/
+def cubicalGrayMap2_equiv_rightCurried (A B : Cat1) (DS : Strict2CatWithSetHom1) :
+    CubicalGrayMap2 A B DS ≃ RightCurriedGray2Functor A B DS :=
+  (fun (M : CubicalGrayMap2 A B DS) => (cubical2ToRightCurried2Data A B DS.fst M.fst, M.snd),
+    (fun (R : RightCurriedGray2Functor A B DS) => (rightCurried2ToCubical2Data A B DS.fst R.fst, R.snd),
+      (fun (M : CubicalGrayMap2 A B DS) =>
+        sigma_prop_ext
+          (CubicalGrayMap2Data A B DS.fst)
+          (fun D0 => Prod (CG2LeftFunctorLaws A B DS.fst D0) (CG2RightFunctorLaws A B DS.fst D0))
+          (fun D0 =>
+            prod_isProp _ _
+              (cg2LeftFunctorLaws_isProp A B DS D0)
+              (cg2RightFunctorLaws_isProp A B DS D0))
+          (rightCurried2ToCubical2Data A B DS.fst (cubical2ToRightCurried2Data A B DS.fst M.fst), M.snd)
+          M
+          rfl,
+       fun (R : RightCurriedGray2Functor A B DS) =>
+        sigma_prop_ext
+          (RightCurriedGray2FunctorData A B DS.fst)
+          (fun R0 =>
+            let M0 := rightCurried2ToCubical2Data A B DS.fst R0
+            Prod (CG2LeftFunctorLaws A B DS.fst M0) (CG2RightFunctorLaws A B DS.fst M0))
+          (fun R0 =>
+            let M0 := rightCurried2ToCubical2Data A B DS.fst R0
+            prod_isProp _ _
+              (cg2LeftFunctorLaws_isProp A B DS M0)
+              (cg2RightFunctorLaws_isProp A B DS M0))
+          (cubical2ToRightCurried2Data A B DS.fst (rightCurried2ToCubical2Data A B DS.fst R.fst), R.snd)
+          R
+          rfl)))
+
+/-- **Biclosed Left-to-Right Curried Transpose (`curriedGray2_equiv_rightCurried`, `0` Axioms)**:
+    `(A → [B, D]_lax) ≃ (B → [A, D]_{gray-oplax})`. -/
+def curriedGray2_equiv_rightCurried (A B : Cat1) (DS : Strict2CatWithSetHom1) :
+    CurriedGray2Functor A B DS ≃ RightCurriedGray2Functor A B DS :=
+  let eL := cubicalGrayMap2_equiv_curried A B DS
+  let eR := cubicalGrayMap2_equiv_rightCurried A B DS
+  (fun (K : CurriedGray2Functor A B DS) => eR.fst (eL.snd.fst K),
+    (fun (R : RightCurriedGray2Functor A B DS) => eL.fst (eR.snd.fst R),
+      (fun (K : CurriedGray2Functor A B DS) =>
+        calc
+          eL.fst (eR.snd.fst (eR.fst (eL.snd.fst K)))
+            = eL.fst (eL.snd.fst K) := congrArg eL.fst (eR.snd.snd.fst (eL.snd.fst K))
+          _ = K := eL.snd.snd.snd K,
+       fun (R : RightCurriedGray2Functor A B DS) =>
+        calc
+          eR.fst (eL.snd.fst (eL.fst (eR.snd.fst R)))
+            = eR.fst (eR.snd.fst R) := congrArg eR.fst (eL.snd.snd.fst (eR.snd.fst R))
+          _ = R := eR.snd.snd.snd R)))
+
+/-- **Native Kernel `v2.4.0` All-`ω` Biclosed Gray Transpose Equivalence (`nativeFlipGray_equiv`)**:
+    For **arbitrary** strict `ω`-categories `X, Y, Z : StrictCat 0`, `flipGray X Y Z` and
+    `unflipGray X Y Z` form a constructive `TypeEquiv` whose BOTH round-trips hold judgmentally
+    by **`rfl`**! -/
+def nativeFlipGray_equiv (X Y Z : StrictCat 0) :
+    Functor X (FunCatLax Y Z) ≃ Functor Y (FunCatGrayOplax X Z) :=
+  (fun (H : Functor X (FunCatLax Y Z)) => flipGray X Y Z H,
+    (fun (K : Functor Y (FunCatGrayOplax X Z)) => unflipGray X Y Z K,
+      (fun (_ : Functor X (FunCatLax Y Z)) => rfl,
+       fun (_ : Functor Y (FunCatGrayOplax X Z)) => rfl)))
+
+/-- **Native `v2.4.0` Curried Gray Precomposition (`laxOverLaxPrecompGray`)**:
+    `precompGray A B D : Functor (FunCatLax A B) (FunCatGrayOplax (FunCatLax B D) (FunCatLax A D))`
+    applied to the genuinely non-strict pair `(laxOverLaxAlpha, laxOverLaxBeta)`! -/
+def laxOverLaxPrecompGray :
+    Functor
+      (FunCatLax WalkingArrow (WalkingArrow × FunCatLax TerminalCat (CatCart 0)))
+      (FunCatGrayOplax
+        (FunCatLax (WalkingArrow × FunCatLax TerminalCat (CatCart 0)) (CatCart 0))
+        (FunCatLax WalkingArrow (CatCart 0))) :=
+  precompGray WalkingArrow (WalkingArrow × FunCatLax TerminalCat (CatCart 0)) (CatCart 0)
+
+theorem precompGray_obj_eq_compGray_rfl :
+    Sigma
+      (_ : ((laxOverLaxPrecompGray.map0 laxOverLaxF0).map0 laxOverLaxG0) = laxOverLaxStartFun),
+      (((laxOverLaxPrecompGray.map0 laxOverLaxF1).map0 laxOverLaxG1) = laxOverLaxEndFun) :=
+  (rfl, rfl)
+
+/-- In `FunCatGrayOplax`, the **oplax** square of `laxOverLaxPrecompGray.map1 laxOverLaxAlpha`
+    evaluated at `laxOverLaxBeta : laxOverLaxG0 → laxOverLaxG1` has:
+    - source `((precomp.map1 α).atObj G₁) ∘ ((precomp.map0 F₀).map1 β)` (`= (G₁ ▷ α) ∘ (β ◁ F₀)`),
+    - target `((precomp.map0 F₁).map1 β) ∘ ((precomp.map1 α).atObj G₀)` (`= (β ◁ F₁) ∘ (G₀ ▷ α)`)! -/
+def precompGrayHorizOplaxLhs :
+    Obj (Hom (FunCatLax WalkingArrow (CatCart 0)) laxOverLaxStartFun laxOverLaxEndFun) :=
+  compCat
+    (FunCatLax WalkingArrow (CatCart 0))
+    ((laxOverLaxPrecompGray.map1 laxOverLaxAlpha).atObj laxOverLaxG1)
+    ((laxOverLaxPrecompGray.map0 laxOverLaxF0).map1 laxOverLaxBeta)
+
+def precompGrayHorizOplaxRhs :
+    Obj (Hom (FunCatLax WalkingArrow (CatCart 0)) laxOverLaxStartFun laxOverLaxEndFun) :=
+  compCat
+    (FunCatLax WalkingArrow (CatCart 0))
+    ((laxOverLaxPrecompGray.map0 laxOverLaxF1).map1 laxOverLaxBeta)
+    ((laxOverLaxPrecompGray.map1 laxOverLaxAlpha).atObj laxOverLaxG0)
+
+/-- **`NC-38b` (ii) `precompGray` Non-Collapse (`precompGrayHoriz_lhs_ne_rhs`)**:
+    The two horizontal composites via `precompGray` are genuinely distinct (`-> Empty`)! -/
+theorem precompGrayHoriz_lhs_ne_rhs
+    (hEq : precompGrayHorizOplaxLhs = precompGrayHorizOplaxRhs) :
+    Empty :=
+  laxOverLaxHorizPath1_ne_Path2 hEq
+
+/-- Emergent `FunCatGrayOplax` interchanger extracted from `laxOverLaxPrecompGray.map1 laxOverLaxAlpha`! -/
+def precompGrayChi :
+    Obj
+      (Hom
+        (Hom (FunCatLax WalkingArrow (CatCart 0)) laxOverLaxStartFun laxOverLaxEndFun)
+        precompGrayHorizOplaxLhs
+        precompGrayHorizOplaxRhs) :=
+  (tlaxity
+    (laxOverLaxPrecompGray.map1 laxOverLaxAlpha)
+    laxOverLaxG0
+    laxOverLaxG1).atObj laxOverLaxBeta
+
+/-- **Exact Biclosed Duality Identity (`precompGrayChi_eq_laxOverLaxChi_rfl`)**:
+    `precompGray`'s `FunCatGrayOplax` oplax square on `(α, β)` coincides **judgmentally (`rfl`)**
+    with `compGray`'s `FunCatLax` lax square on `(β, α)`! -/
+theorem precompGrayChi_eq_laxOverLaxChi_rfl :
+    precompGrayChi = laxOverLaxChi :=
+  rfl
+
+-- ============================================================================
+-- 3. Contravariant Ara–Guetta Lax Arrow & Cube Domain Reindexing (`0` Axioms)
+-- ============================================================================
+
+/-- **Two-Sided Ara–Guetta Enriched Domain Reindexing (`reindexGrayDomain`)**:
+    While `compGray J C D : [C, D]_lax → [[J, C]_lax, [J, D]_lax]_lax` gives covariant codomain
+    functoriality (`Phase GF-3`), `precompGray J K C : [J, K]_lax → [[K, C]_lax, [J, C]_lax]_{gray-oplax}`
+    gives **contravariant domain reindexing** at all `ω`-dimensions! -/
+def reindexGrayDomain (J K C : StrictCat 0) :
+    Functor
+      (FunCatLax J K)
+      (FunCatGrayOplax (FunCatLax K C) (FunCatLax J C)) :=
+  precompGray J K C
+
+def reindexGrayDiagram (J K C : StrictCat 0) (u : Functor J K) :
+    Functor (FunCatLax K C) (FunCatLax J C) :=
+  (reindexGrayDomain J K C).map0 u
+
+theorem reindexGrayDiagram_id_rfl (J C : StrictCat 0) :
+    reindexGrayDiagram J J C (idFunStrict J) = idFunStrict (FunCatLax J C) :=
+  rfl
+
+theorem reindexGrayDiagram_comp_rfl
+    (I J K C : StrictCat 0) (v : Functor J K) (u : Functor I J) :
+    reindexGrayDiagram I K C (compFunStrict I J K v u) =
+      compFunStrict
+        (FunCatLax K C)
+        (FunCatLax J C)
+        (FunCatLax I C)
+        (reindexGrayDiagram I J C u)
+        (reindexGrayDiagram J K C v) :=
+  rfl
+
+/-- Contravariant endomorphism action on `LaxArrowCat C` (`u : WalkingArrow → WalkingArrow`)
+    and on `Nat`-iterated `GrayCubeOmegaCat n C`! -/
+def reindexLaxArrowAlongEndo (u : Functor WalkingArrow WalkingArrow) (C : StrictCat 0) :
+    Functor (LaxArrowCat C) (LaxArrowCat C) :=
+  reindexGrayDiagram WalkingArrow WalkingArrow C u
+
+def reindexGrayCubeLevel (J K : StrictCat 0) (u : Functor J K) (n : Nat) (C : StrictCat 0) :
+    Functor (FunCatLax K (GrayCubeOmegaCat n C)) (FunCatLax J (GrayCubeOmegaCat n C)) :=
+  reindexGrayDiagram J K (GrayCubeOmegaCat n C) u
+
+/-- **Contravariant Lax-Arrow Reindexing Non-Strictness (`reindexLaxArrow_beta_not_strict`)**:
+    Reindexing `LaxArrowCatU1 (CatCart 0)` along a genuinely non-strict lax transformation
+    `walkConst0ToConst1 : walkId0Arrow ⇒_lax walkId1Arrow` in `[WalkingArrow, WalkingArrow]_lax`
+    produces a genuinely non-strict `FunCatGrayOplax` transformation (`-> Empty` on strict naturality)! -/
+def reindexWalkingArrowToCatCart :
+    Functor
+      (LaxArrowCat WalkingArrow)
+      (FunCatGrayOplax (LaxArrowCatU1 (CatCart 0)) (LaxArrowCatU1 (CatCart 0))) :=
+  precompGray WalkingArrow WalkingArrow (CatCart 0)
+
+def reindexedArrowOplaxTransf :
+    Obj
+      (Hom
+        (FunCatGrayOplax (LaxArrowCatU1 (CatCart 0)) (LaxArrowCatU1 (CatCart 0)))
+        (reindexWalkingArrowToCatCart.map0 walkId0Arrow)
+        (reindexWalkingArrowToCatCart.map0 walkId1Arrow)) :=
+  reindexWalkingArrowToCatCart.map1 walkConst0ToConst1
+
+def reindexedArrowOplaxLhs :
+    Obj
+      (Hom
+        (LaxArrowCatU1 (CatCart 0))
+        ((reindexWalkingArrowToCatCart.map0 walkId0Arrow).map0 gf2BaseG0)
+        ((reindexWalkingArrowToCatCart.map0 walkId1Arrow).map0 gf2BaseG1)) :=
+  compCat
+    (LaxArrowCatU1 (CatCart 0))
+    (reindexedArrowOplaxTransf.atObj gf2BaseG1)
+    ((reindexWalkingArrowToCatCart.map0 walkId0Arrow).map1 gf2BaseBeta)
+
+def reindexedArrowOplaxRhs :
+    Obj
+      (Hom
+        (LaxArrowCatU1 (CatCart 0))
+        ((reindexWalkingArrowToCatCart.map0 walkId0Arrow).map0 gf2BaseG0)
+        ((reindexWalkingArrowToCatCart.map0 walkId1Arrow).map0 gf2BaseG1)) :=
+  compCat
+    (LaxArrowCatU1 (CatCart 0))
+    ((reindexWalkingArrowToCatCart.map0 walkId1Arrow).map1 gf2BaseBeta)
+    (reindexedArrowOplaxTransf.atObj gf2BaseG0)
+
+theorem reindexedArrowOplaxTransf_not_strict
+    (hComm : reindexedArrowOplaxLhs = reindexedArrowOplaxRhs) :
+    Empty :=
+  WalkingArrow.zero_ne_one
+    (Eq.ndrec
+      (Obj
+        (Hom
+          (LaxArrowCatU1 (CatCart 0))
+          ((reindexWalkingArrowToCatCart.map0 walkId0Arrow).map0 gf2BaseG0)
+          ((reindexWalkingArrowToCatCart.map0 walkId1Arrow).map0 gf2BaseG1)))
+      reindexedArrowOplaxLhs
+      (fun z =>
+        ((reindexedArrowOplaxLhs.atObj WalkingArrow.zero).map0 tt) =
+          ((z.atObj WalkingArrow.zero).map0 tt))
+      rfl
+      reindexedArrowOplaxRhs
+      hComm)
+
+-- ============================================================================
+-- 4. Weak `Bicat` Duskin Nerve (`Δ_{≤ 3}`), Associator 3-Horns, & `Thin2ComplicialSpace`
+-- ============================================================================
+
+/-- 1-Simplices `(x0, x1, f01 : x0 →_B x1)` of Duskin's weak bicategorical nerve (`0` axioms). -/
+def BicatDuskin1 (B : Bicat) : Type :=
+  Sigma (x0 : skObj B.fst), Sigma (x1 : skObj B.fst), skHom1 B.fst x0 x1
+
+/-- 2-Simplices `(x0, x1, x2, f01, f12, f02, η : f12 ∘_B f01 ⇒_B f02)` of Duskin's weak nerve. -/
+def BicatDuskin2 (B : Bicat) : Type :=
+  Sigma (x0 : skObj B.fst),
+    Sigma (x1 : skObj B.fst),
+      Sigma (x2 : skObj B.fst),
+        Sigma (f01 : skHom1 B.fst x0 x1),
+          Sigma (f12 : skHom1 B.fst x1 x2),
+            Sigma (f02 : skHom1 B.fst x0 x2),
+              skHom2 B.fst x0 x2 (skComp1 B.fst x0 x1 x2 f12 f01) f02
+
+/-- **Direct Unstrictified Weak Duskin 2-Nerve (`bicatDuskinSpace2 B : SimplicialSpace2`, `0` Axioms)**:
+    Constructed for **ANY** weak bicategory `B : Bicat` (even when `e ∘ id ≠ e`, as in `SmallSpanBicat`!)
+    by equipping `s_0(e)` with the weak right unitor `ρ_e : e ∘ id_{x0} ⇒ e` and `s_1(e)` with
+    Bénabou's weak left unitor `λ^Bén_e : id_{x1} ∘ e ⇒ e`; all 11 simplicial identities reduce by `rfl`! -/
+def bicatDuskinSpace2 (B : Bicat) : SimplicialSpace2 :=
+  ((skObj B.fst,
+    (BicatDuskin1 B,
+      (BicatDuskin2 B,
+        ((fun (e : BicatDuskin1 B) => e.fst),
+          ((fun (e : BicatDuskin1 B) => e.snd.fst),
+            ((fun (x : skObj B.fst) => ((x, (x, skId1 B.fst x)) : BicatDuskin1 B)),
+              ((fun (t : BicatDuskin2 B) => ((t.fst, (t.snd.fst, t.snd.snd.snd.fst)) : BicatDuskin1 B)),
+                ((fun (t : BicatDuskin2 B) => ((t.fst, (t.snd.snd.fst, t.snd.snd.snd.snd.snd.fst)) : BicatDuskin1 B)),
+                  ((fun (t : BicatDuskin2 B) => ((t.snd.fst, (t.snd.snd.fst, t.snd.snd.snd.snd.fst)) : BicatDuskin1 B)),
+                    ((fun (e : BicatDuskin1 B) =>
+                      ((e.fst,
+                        (e.fst,
+                          (e.snd.fst,
+                            (skId1 B.fst e.fst,
+                              (e.snd.snd,
+                                (e.snd.snd,
+                                  skRightUnitor B.fst e.fst e.snd.fst e.snd.snd)))))) : BicatDuskin2 B)),
+                     fun (e : BicatDuskin1 B) =>
+                      ((e.fst,
+                        (e.snd.fst,
+                          (e.snd.fst,
+                            (e.snd.snd,
+                              (skId1 B.fst e.snd.fst,
+                                (e.snd.snd,
+                                  bicatBenabouLeftUnitor B e.fst e.snd.fst e.snd.snd)))))) : BicatDuskin2 B))))))))))),
+   (fun (_ : skObj B.fst) => rfl,
+    (fun (_ : skObj B.fst) => rfl,
+     (fun (_ : BicatDuskin2 B) => rfl,
+      (fun (_ : BicatDuskin2 B) => rfl,
+       (fun (_ : BicatDuskin2 B) => rfl,
+        (fun (_ : BicatDuskin1 B) => rfl,
+         (fun (_ : BicatDuskin1 B) => rfl,
+          (fun (_ : BicatDuskin1 B) => rfl,
+           (fun (_ : BicatDuskin1 B) => rfl,
+            (fun (_ : BicatDuskin1 B) => rfl,
+             fun (_ : BicatDuskin1 B) => rfl)))))))))))
+
+/-- **Duskin Associator 3-Simplex Equation (`BicatDuskin3TetraEq`, Duskin 2002 §5)**:
+    For composable 1-cells `(f01, f12, f23)` and boundary 1-cells `(f02, f13, f03)` with face
+    2-cells `η012 : f12 ∘ f01 ⇒ f02`, `η123 : f23 ∘ f12 ⇒ f13`, `η023 : f23 ∘ f02 ⇒ f03`, and
+    `η013 : f13 ∘ f01 ⇒ f03`, the tetrahedral 2-cell boundary commutes **modulo `α^B_{f23, f12, f01}`**:
+      `η013 ∘_v (η123 ⋆ id_{f01}) ∘_v α^B_{f23, f12, f01} = η023 ∘_v (id_{f23} ⋆ η012)`! -/
+def BicatDuskin3TetraEq
+    (B : Bicat)
+    (x0 x1 x2 x3 : skObj B.fst)
+    (f01 : skHom1 B.fst x0 x1)
+    (f12 : skHom1 B.fst x1 x2)
+    (f23 : skHom1 B.fst x2 x3)
+    (f02 : skHom1 B.fst x0 x2)
+    (f13 : skHom1 B.fst x1 x3)
+    (f03 : skHom1 B.fst x0 x3)
+    (eta012 : skHom2 B.fst x0 x2 (skComp1 B.fst x0 x1 x2 f12 f01) f02)
+    (eta123 : skHom2 B.fst x1 x3 (skComp1 B.fst x1 x2 x3 f23 f12) f13)
+    (eta023 : skHom2 B.fst x0 x3 (skComp1 B.fst x0 x2 x3 f23 f02) f03)
+    (eta013 : skHom2 B.fst x0 x3 (skComp1 B.fst x0 x1 x3 f13 f01) f03) : Type :=
+  let c_23_1201 := skComp1 B.fst x0 x2 x3 f23 (skComp1 B.fst x0 x1 x2 f12 f01)
+  let c_2312_01 := skComp1 B.fst x0 x1 x3 (skComp1 B.fst x1 x2 x3 f23 f12) f01
+  let c_13_01 := skComp1 B.fst x0 x1 x3 f13 f01
+  let c_23_02 := skComp1 B.fst x0 x2 x3 f23 f02
+  skVComp2 B.fst x0 x3 c_23_1201 c_13_01 f03
+    eta013
+    (skVComp2 B.fst x0 x3 c_23_1201 c_2312_01 c_13_01
+      (skHComp2 B.fst x0 x1 x3 (skComp1 B.fst x1 x2 x3 f23 f12) f13 f01 f01
+        eta123 (skId2 B.fst x0 x1 f01))
+      (skAssoc B.fst x0 x1 x2 x3 f23 f12 f01)) =
+  skVComp2 B.fst x0 x3 c_23_1201 c_23_02 f03
+    eta023
+    (skHComp2 B.fst x0 x2 x3 f23 f23 (skComp1 B.fst x0 x1 x2 f12 f01) f02
+      (skId2 B.fst x2 x3 f23) eta012)
+
+/-- **Unique (`IsContrType`) Inner 3-Horn (`Λ^3_1` / `Λ^3_2`) Associator Filling (`bicatDuskinHorn3_1_isContr`)**:
+    In **EVERY** weak bicategory `B : Bicat` (with `0` univalence assumptions — including `SmallSpanBicat`!),
+    given faces `(η012, η123, η023)` with `η123 : f23 ∘ f12 ≅ f13` invertible (`IsIso1`), there exists a
+    **strictly unique (`IsContrType`)** face `η013 : f13 ∘ f01 ⇒ f03` filling the Duskin associator tetrahedron! -/
+def BicatDuskinHorn3_1Filler
+    (B : Bicat)
+    (x0 x1 x2 x3 : skObj B.fst)
+    (f01 : skHom1 B.fst x0 x1)
+    (f12 : skHom1 B.fst x1 x2)
+    (f23 : skHom1 B.fst x2 x3)
+    (f02 : skHom1 B.fst x0 x2)
+    (f13 : skHom1 B.fst x1 x3)
+    (f03 : skHom1 B.fst x0 x3)
+    (eta012 : skHom2 B.fst x0 x2 (skComp1 B.fst x0 x1 x2 f12 f01) f02)
+    (eta123 : skHom2 B.fst x1 x3 (skComp1 B.fst x1 x2 x3 f23 f12) f13)
+    (eta023 : skHom2 B.fst x0 x3 (skComp1 B.fst x0 x2 x3 f23 f02) f03) : Type :=
+  Sigma (eta013 : skHom2 B.fst x0 x3 (skComp1 B.fst x0 x1 x3 f13 f01) f03),
+    BicatDuskin3TetraEq B x0 x1 x2 x3 f01 f12 f23 f02 f13 f03 eta012 eta123 eta023 eta013
+
+def bicatDuskinHorn3_1_isContr
+    (B : Bicat)
+    (x0 x1 x2 x3 : skObj B.fst)
+    (f01 : skHom1 B.fst x0 x1)
+    (f12 : skHom1 B.fst x1 x2)
+    (f23 : skHom1 B.fst x2 x3)
+    (f02 : skHom1 B.fst x0 x2)
+    (f13 : skHom1 B.fst x1 x3)
+    (f03 : skHom1 B.fst x0 x3)
+    (eta012 : skHom2 B.fst x0 x2 (skComp1 B.fst x0 x1 x2 f12 f01) f02)
+    (eta123 : skHom2 B.fst x1 x3 (skComp1 B.fst x1 x2 x3 f23 f12) f13)
+    (hIso123 : IsIso1 (skHomCat B.fst x1 x3) (skComp1 B.fst x1 x2 x3 f23 f12) f13 eta123)
+    (eta023 : skHom2 B.fst x0 x3 (skComp1 B.fst x0 x2 x3 f23 f02) f03) :
+    IsContrType (BicatDuskinHorn3_1Filler B x0 x1 x2 x3 f01 f12 f23 f02 f13 f03 eta012 eta123 eta023) :=
+  let H03 := skHomCat B.fst x0 x3
+  let c_23_1201 := skComp1 B.fst x0 x2 x3 f23 (skComp1 B.fst x0 x1 x2 f12 f01)
+  let c_2312_01 := skComp1 B.fst x0 x1 x3 (skComp1 B.fst x1 x2 x3 f23 f12) f01
+  let c_13_01 := skComp1 B.fst x0 x1 x3 f13 f01
+  let c_23_02 := skComp1 B.fst x0 x2 x3 f23 f02
+  let stepIso : Iso1 H03 c_23_1201 c_13_01 :=
+    compIso1 H03 c_23_1201 c_2312_01 c_13_01
+      (skRightWhiskerIso B x0 x1 x3 (skComp1 B.fst x1 x2 x3 f23 f12) f13 f01 (eta123, hIso123))
+      (skAssoc B.fst x0 x1 x2 x3 f23 f12 f01, B.snd.fst x0 x1 x2 x3 f23 f12 f01)
+  let rhs2 :=
+    cComp H03 c_23_1201 c_23_02 f03
+      eta023
+      (skHComp2 B.fst x0 x2 x3 f23 f23 (skComp1 B.fst x0 x1 x2 f12 f01) f02
+        (skId2 B.fst x2 x3 f23) eta012)
+  let centerEta013 : skHom2 B.fst x0 x3 c_13_01 f03 :=
+    cComp H03 c_13_01 c_23_1201 f03 rhs2 stepIso.snd.fst
+  let centerEq :
+      cComp H03 c_23_1201 c_13_01 f03 centerEta013 stepIso.fst = rhs2 :=
+    calc
+      cComp H03 c_23_1201 c_13_01 f03 (cComp H03 c_13_01 c_23_1201 f03 rhs2 stepIso.snd.fst) stepIso.fst
+        = cComp H03 c_23_1201 c_23_1201 f03 rhs2
+            (cComp H03 c_23_1201 c_13_01 c_23_1201 stepIso.snd.fst stepIso.fst) :=
+          Eq.symm (cAssoc H03 c_23_1201 c_13_01 c_23_1201 f03 rhs2 stepIso.snd.fst stepIso.fst)
+      _ = cComp H03 c_23_1201 c_23_1201 f03 rhs2 (cId H03 c_23_1201) :=
+          congrArg (cComp H03 c_23_1201 c_23_1201 f03 rhs2) stepIso.snd.snd.fst
+      _ = rhs2 := cIdRight H03 c_23_1201 f03 rhs2
+  ((centerEta013, centerEq),
+    fun (u : BicatDuskinHorn3_1Filler B x0 x1 x2 x3 f01 f12 f23 f02 f13 f03 eta012 eta123 eta023) =>
+      sigma_prop_ext
+        (skHom2 B.fst x0 x3 c_13_01 f03)
+        (BicatDuskin3TetraEq B x0 x1 x2 x3 f01 f12 f23 f02 f13 f03 eta012 eta123 eta023)
+        (fun e0 => skHSet2 B.fst x0 x3 c_23_1201 f03 _ _)
+        (centerEta013, centerEq)
+        u
+        (cat1_cancel_iso_right H03 c_23_1201 c_13_01 f03
+          centerEta013 u.fst stepIso.fst stepIso.snd
+          (Eq.trans centerEq (Eq.symm u.snd))))
+
+/-- Invertible-2-cell thin 2-simplex marking (`bicatDuskinThin2`) & equivalence-to-id thin 1-simplex
+    marking (`bicatDuskinThin1`) on the direct weak Duskin nerve `bicatDuskinSpace2 B`. -/
+def bicatDuskinThin1Witness (B : Bicat) (e : BicatDuskin1 B) : Type :=
+  Sigma (p : e.fst = e.snd.fst),
+    Iso1 (skHomCat B.fst e.fst e.snd.fst)
+      (Eq.ndrec (skObj B.fst) e.fst (fun y => skHom1 B.fst e.fst y) (skId1 B.fst e.fst) e.snd.fst p)
+      e.snd.snd
+
+def bicatDuskinThin1 (B : Bicat) (e : BicatDuskin1 B) : Type :=
+  PropTrunc (bicatDuskinThin1Witness B e)
+
+def bicatDuskinThin2 (B : Bicat) (t : BicatDuskin2 B) : Type :=
+  IsIso1
+    (skHomCat B.fst t.fst t.snd.snd.fst)
+    (skComp1 B.fst t.fst t.snd.fst t.snd.snd.fst t.snd.snd.snd.snd.fst t.snd.snd.snd.fst)
+    t.snd.snd.snd.snd.snd.fst
+    t.snd.snd.snd.snd.snd.snd
+
+theorem bicatDuskinThin2_isProp (B : Bicat) (t : BicatDuskin2 B) :
+    IsProp (bicatDuskinThin2 B t) :=
+  isIso1_isProp
+    (skHomCat B.fst t.fst t.snd.snd.fst)
+    (skHSet2 B.fst t.fst t.snd.snd.fst)
+    (skComp1 B.fst t.fst t.snd.fst t.snd.snd.fst t.snd.snd.snd.snd.fst t.snd.snd.snd.fst)
+    t.snd.snd.snd.snd.snd.fst
+    t.snd.snd.snd.snd.snd.snd
+
+theorem bicatBenabouLeftUnitor_isIso
+    (B : Bicat) (x y : skObj B.fst) (c : skHom1 B.fst x y) :
+    IsIso1
+      (skHomCat B.fst x y)
+      (skComp1 B.fst x y y (skId1 B.fst y) c)
+      c
+      (bicatBenabouLeftUnitor B x y c) :=
+  let isoLam := B.snd.snd.fst x y c
+  (skLeftUnitor B.fst x y c, (isoLam.snd.snd, isoLam.snd.fst))
+
+theorem bicatDuskinThin_2of3
+    (B : Bicat) (t : BicatDuskin2 B)
+    (hT2 : bicatDuskinThin2 B t)
+    (hT01 : bicatDuskinThin1 B ((t.fst, (t.snd.fst, t.snd.snd.snd.fst)) : BicatDuskin1 B))
+    (hT12 : bicatDuskinThin1 B ((t.snd.fst, (t.snd.snd.fst, t.snd.snd.snd.snd.fst)) : BicatDuskin1 B)) :
+    bicatDuskinThin1 B ((t.fst, (t.snd.snd.fst, t.snd.snd.snd.snd.snd.fst)) : BicatDuskin1 B) :=
+  let x0 := t.fst
+  let x1 := t.snd.fst
+  let x2 := t.snd.snd.fst
+  let f01 := t.snd.snd.snd.fst
+  let f12 := t.snd.snd.snd.snd.fst
+  let f02 := t.snd.snd.snd.snd.snd.fst
+  let eta := t.snd.snd.snd.snd.snd.snd
+  let goalW := bicatDuskinThin1Witness B ((x0, (x2, f02)) : BicatDuskin1 B)
+  PropTrunc.rec
+    (PropTrunc.isProp goalW)
+    (fun (w01 : bicatDuskinThin1Witness B ((x0, (x1, f01)) : BicatDuskin1 B)) =>
+      PropTrunc.rec
+        (PropTrunc.isProp goalW)
+        (fun (w12 : bicatDuskinThin1Witness B ((x1, (x2, f12)) : BicatDuskin1 B)) =>
+          PropTrunc.mk
+            (Eq.rec
+              (skObj B.fst)
+              x0
+              (fun (y1 : skObj B.fst) (p01 : x0 = y1) =>
+                forall (g01 : skHom1 B.fst x0 y1),
+                  Iso1 (skHomCat B.fst x0 y1)
+                    (Eq.ndrec (skObj B.fst) x0 (fun z => skHom1 B.fst x0 z) (skId1 B.fst x0) y1 p01)
+                    g01 ->
+                  forall (y2 : skObj B.fst) (p12 : y1 = y2)
+                    (g12 : skHom1 B.fst y1 y2) (g02 : skHom1 B.fst x0 y2),
+                    Iso1 (skHomCat B.fst y1 y2)
+                      (Eq.ndrec (skObj B.fst) y1 (fun z => skHom1 B.fst y1 z) (skId1 B.fst y1) y2 p12)
+                      g12 ->
+                    Iso1 (skHomCat B.fst x0 y2) (skComp1 B.fst x0 y1 y2 g12 g01) g02 ->
+                    bicatDuskinThin1Witness B ((x0, (y2, g02)) : BicatDuskin1 B))
+              (fun g01 iso01 y2 p12 =>
+                Eq.rec
+                  (skObj B.fst)
+                  x0
+                  (fun (z2 : skObj B.fst) (pz2 : x0 = z2) =>
+                    forall (g12 : skHom1 B.fst x0 z2) (g02 : skHom1 B.fst x0 z2),
+                      Iso1 (skHomCat B.fst x0 z2)
+                        (Eq.ndrec (skObj B.fst) x0 (fun z => skHom1 B.fst x0 z) (skId1 B.fst x0) z2 pz2)
+                        g12 ->
+                      Iso1 (skHomCat B.fst x0 z2) (skComp1 B.fst x0 x0 z2 g12 g01) g02 ->
+                      bicatDuskinThin1Witness B ((x0, (z2, g02)) : BicatDuskin1 B))
+                  (fun g12 g02 iso12 isoEta =>
+                    let H00 := skHomCat B.fst x0 x0
+                    let id0 := skId1 B.fst x0
+                    let idCompId := skComp1 B.fst x0 x0 x0 id0 id0
+                    let g12_id0 := skComp1 B.fst x0 x0 x0 g12 id0
+                    let g12_g01 := skComp1 B.fst x0 x0 x0 g12 g01
+                    let isoUnit : Iso1 H00 id0 idCompId :=
+                      invIso1 H00 idCompId id0 (skRightUnitor B.fst x0 x0 id0, B.snd.snd.snd x0 x0 id0)
+                    let isoStep1 : Iso1 H00 idCompId g12_id0 :=
+                      skRightWhiskerIso B x0 x0 x0 id0 g12 id0 iso12
+                    let isoStep2 : Iso1 H00 g12_id0 g12_g01 :=
+                      skLeftWhiskerIso B x0 x0 x0 g12 id0 g01 iso01
+                    (rfl,
+                      compIso1 H00 id0 g12_g01 g02 isoEta
+                        (compIso1 H00 id0 g12_id0 g12_g01 isoStep2
+                          (compIso1 H00 id0 idCompId g12_id0 isoStep1 isoUnit))))
+                  y2
+                  p12)
+              x1
+              w01.fst
+              f01
+              w01.snd
+              x2
+              w12.fst
+              f12
+              f02
+              w12.snd
+              (eta, hT2)))
+        hT12)
+    hT01
+
+def bicatDuskinThin2_tCenter (B : Bicat)
+    (sp : SegalSpine2 (bicatDuskinSpace2 B)) : BicatDuskin2 B :=
+  let e01 := sp.fst
+  let e12 := sp.snd.fst
+  let f12' : skHom1 B.fst e01.snd.fst e12.snd.fst :=
+    Eq.ndrec (skObj B.fst) e12.fst (fun y => skHom1 B.fst y e12.snd.fst)
+      e12.snd.snd e01.snd.fst (Eq.symm sp.snd.snd)
+  let f02Center := skComp1 B.fst e01.fst e01.snd.fst e12.snd.fst f12' e01.snd.snd
+  (e01.fst,
+    (e01.snd.fst,
+      (e12.snd.fst,
+        (e01.snd.snd,
+          (f12',
+            (f02Center,
+             skId2 B.fst e01.fst e12.snd.fst f02Center))))))
+
+def bicatDuskinThin2_center_spine (B : Bicat)
+    (sp : SegalSpine2 (bicatDuskinSpace2 B)) :
+    segalMap2 (bicatDuskinSpace2 B) (bicatDuskinThin2_tCenter B sp) = sp :=
+  let e01 := sp.fst
+  let e12 := sp.snd.fst
+  Eq.rec
+    (skObj B.fst)
+    e01.snd.fst
+    (fun (y1 : skObj B.fst) (hy : e01.snd.fst = y1) =>
+      forall (g12 : skHom1 B.fst y1 e12.snd.fst),
+        ((e01,
+          ((e01.snd.fst,
+            (e12.snd.fst,
+              Eq.ndrec (skObj B.fst) y1 (fun y => skHom1 B.fst y e12.snd.fst) g12 e01.snd.fst (Eq.symm hy))),
+           rfl)) : SegalSpine2 (bicatDuskinSpace2 B)) =
+        ((e01, ((y1, (e12.snd.fst, g12)), hy)) : SegalSpine2 (bicatDuskinSpace2 B)))
+    (fun _ => rfl)
+    e12.fst
+    sp.snd.snd
+    e12.snd.snd
+
+def bicatDuskinThin2_center (B : Bicat)
+    (sp : SegalSpine2 (bicatDuskinSpace2 B)) :
+    ThinInnerHornFiller (bicatDuskinSpace2 B) (bicatDuskinThin2 B) sp :=
+  let tC := bicatDuskinThin2_tCenter B sp
+  (tC,
+    ((idIso1 (skHomCat B.fst tC.fst tC.snd.snd.fst) tC.snd.snd.snd.snd.snd.fst).snd,
+     bicatDuskinThin2_center_spine B sp))
+
+theorem bicatDuskinThin2_center_unique_of_locallyUnivalent
+    (B : Bicat)
+    (hUnivHom : IsLocallyUnivalentBicat B)
+    (_hSet0 : IsSetGrpd (skObj B.fst))
+    (sp : SegalSpine2 (bicatDuskinSpace2 B))
+    (u : ThinInnerHornFiller (bicatDuskinSpace2 B) (bicatDuskinThin2 B) sp) :
+    bicatDuskinThin2_center B sp = u :=
+  let S := bicatDuskinSpace2 B
+  let t := u.fst
+  let hIso := u.snd.fst
+  let hSp := u.snd.snd
+  Eq.rec
+    (SegalSpine2 S)
+    (segalMap2 S t)
+    (fun (sp' : SegalSpine2 S) (p : segalMap2 S t = sp') =>
+      forall (hI : bicatDuskinThin2 B t),
+        bicatDuskinThin2_center B sp' =
+          ((t, (hI, p)) : ThinInnerHornFiller S (bicatDuskinThin2 B) sp'))
+    (fun (hI : bicatDuskinThin2 B t) =>
+      let x0 := t.fst
+      let x1 := t.snd.fst
+      let x2 := t.snd.snd.fst
+      let f01 := t.snd.snd.snd.fst
+      let f12 := t.snd.snd.snd.snd.fst
+      let f02 := t.snd.snd.snd.snd.snd.fst
+      let eta := t.snd.snd.snd.snd.snd.snd
+      let H02 := skHomCat B.fst x0 x2
+      let compT := skComp1 B.fst x0 x1 x2 f12 f01
+      let spT := segalMap2 S t
+      let mkFil :
+          forall (g02 : skHom1 B.fst x0 x2),
+            Iso1 H02 compT g02 ->
+            ThinInnerHornFiller S (bicatDuskinThin2 B) spT :=
+        fun g02 iso0 =>
+          ((x0, (x1, (x2, (f01, (f12, (g02, iso0.fst)))))), (iso0.snd, rfl))
+      let eqv02 := hUnivHom x0 x2 compT f02
+      let isoPair : Iso1 H02 compT f02 := (eta, hI)
+      let qPath : compT = f02 := eqv02.fst isoPair
+      calc
+        bicatDuskinThin2_center B spT
+          = mkFil compT (idIso1 H02 compT) := rfl
+        _ = mkFil compT (eqToIso1 H02 compT compT rfl) :=
+            congrArg
+              (mkFil compT)
+              (iso1_ext H02 (skHSet2 B.fst x0 x2) compT compT
+                (idIso1 H02 compT) (eqToIso1 H02 compT compT rfl) rfl)
+        _ = mkFil f02 (eqToIso1 H02 compT f02 qPath) :=
+            Eq.rec
+              (skHom1 B.fst x0 x2)
+              compT
+              (fun (g02 : skHom1 B.fst x0 x2) (q0 : compT = g02) =>
+                mkFil compT (eqToIso1 H02 compT compT rfl) =
+                  mkFil g02 (eqToIso1 H02 compT g02 q0))
+              rfl
+              f02
+              qPath
+        _ = mkFil f02 isoPair :=
+            congrArg (mkFil f02) (eqv02.snd.snd isoPair))
+    sp
+    hSp
+    hIso
+
+/-- **Direct Locally-Univalent Weak `Bicat` Duskin–Complicial Theorem (`locallyUnivalentBicatToThin2Complicial`, `0` Axioms)**:
+    For **every** locally-univalent weak bicategory `B : Bicat` (`IsSetGrpd (skObj B.fst)`),
+    its unstrictified weak Duskin nerve `(bicatDuskinSpace2 B, bicatDuskinThin1 B, bicatDuskinThin2 B)`
+    (with invertible-2-cell thin marking `bicatDuskinThin2 := IsIso1`) **positively inhabits `Thin2ComplicialSpace`**! -/
+def locallyUnivalentBicatToThin2Complicial
+    (B : Bicat)
+    (hUnivHom : IsLocallyUnivalentBicat B)
+    (hSet0 : IsSetGrpd (skObj B.fst)) :
+    Thin2ComplicialSpace :=
+  (bicatDuskinSpace2 B,
+    (bicatDuskinThin1 B,
+      (bicatDuskinThin2 B,
+        (fun e => PropTrunc.isProp (bicatDuskinThin1Witness B e),
+          (bicatDuskinThin2_isProp B,
+            (fun x => PropTrunc.mk (rfl, idIso1 (skHomCat B.fst x x) (skId1 B.fst x)),
+              (fun e =>
+                (B.snd.snd.snd e.fst e.snd.fst e.snd.snd,
+                 bicatBenabouLeftUnitor_isIso B e.fst e.snd.fst e.snd.snd),
+                (bicatDuskinThin_2of3 B,
+                 fun sp =>
+                  (bicatDuskinThin2_center B sp,
+                   bicatDuskinThin2_center_unique_of_locallyUnivalent B hUnivHom hSet0 sp)))))))))
+
+-- General Locally-`hSet` Weak `Bicat` Complicial Nerve via Global Yoneda Biequivalence (`SmallSpanBicat`)
+
+theorem bg2Functor1Laws_isProp
+    (C D : Cat1)
+    (hSetHomD : forall (u v : cObj D), IsSetGrpd (cHom D u v))
+    (f0 : cObj C -> cObj D)
+    (f1 : forall (a b : cObj C), cHom C a b -> cHom D (f0 a) (f0 b)) :
+    IsProp
+      (Prod
+        (forall (a : cObj C), f1 a a (cId C a) = cId D (f0 a))
+        (forall (a b c : cObj C) (g : cHom C b c) (f : cHom C a b),
+          f1 a c (cComp C a b c g f) = cComp D (f0 a) (f0 b) (f0 c) (f1 b c g) (f1 a b f))) := by
+  apply prod_isProp
+  · intro p1 p2
+    ext a
+    exact hSetHomD (f0 a) (f0 a) _ _ (p1 a) (p2 a)
+  · intro p1 p2
+    ext a b c g f
+    exact hSetHomD (f0 a) (f0 c) _ _ (p1 a b c g f) (p2 a b c g f)
+
+theorem functor1_isSet
+    (C D : Cat1)
+    (hSetObjD : IsSetGrpd (cObj D))
+    (hSetHomD : forall (u v : cObj D), IsSetGrpd (cHom D u v)) :
+    IsSetGrpd (Functor1 C D) :=
+  IsTruncFromProp.sigma 1
+    (cObj C -> cObj D)
+    (fun f0 =>
+      Sigma (f1 : forall (a b : cObj C), cHom C a b -> cHom D (f0 a) (f0 b)),
+        Prod
+          (forall (a : cObj C), f1 a a (cId C a) = cId D (f0 a))
+          (forall (a b c : cObj C) (g : cHom C b c) (f : cHom C a b),
+            f1 a c (cComp C a b c g f) = cComp D (f0 a) (f0 b) (f0 c) (f1 b c g) (f1 a b f)))
+    (IsTruncFromProp.pi 1 (cObj C) (fun _ => cObj D) (fun _ => hSetObjD))
+    (fun f0 =>
+      IsTruncFromProp.sigma 1
+        (forall (a b : cObj C), cHom C a b -> cHom D (f0 a) (f0 b))
+        (fun f1 =>
+          Prod
+            (forall (a : cObj C), f1 a a (cId C a) = cId D (f0 a))
+            (forall (a b c : cObj C) (g : cHom C b c) (f : cHom C a b),
+              f1 a c (cComp C a b c g f) = cComp D (f0 a) (f0 b) (f0 c) (f1 b c g) (f1 a b f)))
+        (IsTruncFromProp.pi 1 (cObj C)
+          (fun a => forall (b : cObj C), cHom C a b -> cHom D (f0 a) (f0 b))
+          (fun a =>
+            IsTruncFromProp.pi 1 (cObj C)
+              (fun b => cHom C a b -> cHom D (f0 a) (f0 b))
+              (fun b =>
+                IsTruncFromProp.pi 1 (cHom C a b)
+                  (fun _ => cHom D (f0 a) (f0 b))
+                  (fun _ => hSetHomD (f0 a) (f0 b)))))
+        (fun f1 =>
+          IsTruncFromProp.succ 0
+            (Prod
+              (forall (a : cObj C), f1 a a (cId C a) = cId D (f0 a))
+              (forall (a b c : cObj C) (g : cHom C b c) (f : cHom C a b),
+                f1 a c (cComp C a b c g f) = cComp D (f0 a) (f0 b) (f0 c) (f1 b c g) (f1 a b f)))
+            (bg2Functor1Laws_isProp C D hSetHomD f0 f1)))
+
+theorem bg2YonedaMorCohLaw_isProp
+    (B : Bicat) (x y : skObj B.fst)
+    (onHom : forall (w : skObj B.fst), Functor1 (skHomCat B.fst w x) (skHomCat B.fst w y))
+    (natComp :
+      forall (u w : skObj B.fst) (g : skHom1 B.fst w x) (h : skHom1 B.fst u w),
+        Iso1 (skHomCat B.fst u y)
+          ((onHom u).fst (skComp1 B.fst u w x g h))
+          (skComp1 B.fst u w y ((onHom w).fst g) h)) :
+    IsProp
+      (forall (u w : skObj B.fst)
+        (g1 g2 : skHom1 B.fst w x) (h1 h2 : skHom1 B.fst u w)
+        (tg : skHom2 B.fst w x g1 g2) (th : skHom2 B.fst u w h1 h2),
+        skVComp2 B.fst u y
+          ((onHom u).fst (skComp1 B.fst u w x g1 h1))
+          (skComp1 B.fst u w y ((onHom w).fst g1) h1)
+          (skComp1 B.fst u w y ((onHom w).fst g2) h2)
+          (skHComp2 B.fst u w y ((onHom w).fst g1) ((onHom w).fst g2) h1 h2
+            ((onHom w).snd.fst g1 g2 tg) th)
+          (natComp u w g1 h1).fst =
+        skVComp2 B.fst u y
+          ((onHom u).fst (skComp1 B.fst u w x g1 h1))
+          ((onHom u).fst (skComp1 B.fst u w x g2 h2))
+          (skComp1 B.fst u w y ((onHom w).fst g2) h2)
+          (natComp u w g2 h2).fst
+          ((onHom u).snd.fst
+            (skComp1 B.fst u w x g1 h1)
+            (skComp1 B.fst u w x g2 h2)
+            (skHComp2 B.fst u w x g1 g2 h1 h2 tg th))) := by
+  intro p1 p2
+  ext u w g1 g2 h1 h2 tg th
+  exact skHSet2 B.fst u y _ _ _ _ (p1 u w g1 g2 h1 h2 tg th) (p2 u w g1 g2 h1 h2 tg th)
+
+theorem yonedaMorCoh_isSet
+    (B : Bicat)
+    (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v))
+    (x y : skObj B.fst) :
+    IsSetGrpd (YonedaMorCoh B x y) :=
+  let isoSet : forall (u v : skObj B.fst) (p q : skHom1 B.fst u v), IsSetGrpd (Iso1 (skHomCat B.fst u v) p q) :=
+    fun u v p q =>
+      IsTruncFromProp.sigma 1
+        (skHom2 B.fst u v p q)
+        (IsIso1 (skHomCat B.fst u v) p q)
+        (skHSet2 B.fst u v p q)
+        (fun m =>
+          IsTruncFromProp.succ 0
+            (IsIso1 (skHomCat B.fst u v) p q m)
+            (isIso1_isProp (skHomCat B.fst u v) (skHSet2 B.fst u v) p q m))
+  let bymSet : IsSetGrpd (BicatYonedaMor B x y) :=
+    IsTruncFromProp.sigma 1
+      (forall (w : skObj B.fst), Functor1 (skHomCat B.fst w x) (skHomCat B.fst w y))
+      (fun onHom =>
+        Sigma
+          (natComp :
+            forall (u w : skObj B.fst) (g : skHom1 B.fst w x) (h : skHom1 B.fst u w),
+              Iso1 (skHomCat B.fst u y)
+                ((onHom u).fst (skComp1 B.fst u w x g h))
+                (skComp1 B.fst u w y ((onHom w).fst g) h)),
+          forall (u w : skObj B.fst)
+            (g1 g2 : skHom1 B.fst w x) (h1 h2 : skHom1 B.fst u w)
+            (tg : skHom2 B.fst w x g1 g2) (th : skHom2 B.fst u w h1 h2),
+            skVComp2 B.fst u y
+              ((onHom u).fst (skComp1 B.fst u w x g1 h1))
+              (skComp1 B.fst u w y ((onHom w).fst g1) h1)
+              (skComp1 B.fst u w y ((onHom w).fst g2) h2)
+              (skHComp2 B.fst u w y ((onHom w).fst g1) ((onHom w).fst g2) h1 h2
+                ((onHom w).snd.fst g1 g2 tg) th)
+              (natComp u w g1 h1).fst =
+            skVComp2 B.fst u y
+              ((onHom u).fst (skComp1 B.fst u w x g1 h1))
+              ((onHom u).fst (skComp1 B.fst u w x g2 h2))
+              (skComp1 B.fst u w y ((onHom w).fst g2) h2)
+              (natComp u w g2 h2).fst
+              ((onHom u).snd.fst
+                (skComp1 B.fst u w x g1 h1)
+                (skComp1 B.fst u w x g2 h2)
+                (skHComp2 B.fst u w x g1 g2 h1 h2 tg th)))
+      (IsTruncFromProp.pi 1 (skObj B.fst)
+        (fun w => Functor1 (skHomCat B.fst w x) (skHomCat B.fst w y))
+        (fun w =>
+          functor1_isSet (skHomCat B.fst w x) (skHomCat B.fst w y) (hSet1 w y) (skHSet2 B.fst w y)))
+      (fun onHom =>
+        IsTruncFromProp.sigma 1
+          (forall (u w : skObj B.fst) (g : skHom1 B.fst w x) (h : skHom1 B.fst u w),
+            Iso1 (skHomCat B.fst u y)
+              ((onHom u).fst (skComp1 B.fst u w x g h))
+              (skComp1 B.fst u w y ((onHom w).fst g) h))
+          (fun natComp =>
+            forall (u w : skObj B.fst)
+              (g1 g2 : skHom1 B.fst w x) (h1 h2 : skHom1 B.fst u w)
+              (tg : skHom2 B.fst w x g1 g2) (th : skHom2 B.fst u w h1 h2),
+              skVComp2 B.fst u y
+                ((onHom u).fst (skComp1 B.fst u w x g1 h1))
+                (skComp1 B.fst u w y ((onHom w).fst g1) h1)
+                (skComp1 B.fst u w y ((onHom w).fst g2) h2)
+                (skHComp2 B.fst u w y ((onHom w).fst g1) ((onHom w).fst g2) h1 h2
+                  ((onHom w).snd.fst g1 g2 tg) th)
+                (natComp u w g1 h1).fst =
+              skVComp2 B.fst u y
+                ((onHom u).fst (skComp1 B.fst u w x g1 h1))
+                ((onHom u).fst (skComp1 B.fst u w x g2 h2))
+                (skComp1 B.fst u w y ((onHom w).fst g2) h2)
+                (natComp u w g2 h2).fst
+                ((onHom u).snd.fst
+                  (skComp1 B.fst u w x g1 h1)
+                  (skComp1 B.fst u w x g2 h2)
+                  (skHComp2 B.fst u w x g1 g2 h1 h2 tg th)))
+          (IsTruncFromProp.pi 1 (skObj B.fst)
+            (fun u =>
+              forall (w : skObj B.fst) (g : skHom1 B.fst w x) (h : skHom1 B.fst u w),
+                Iso1 (skHomCat B.fst u y)
+                  ((onHom u).fst (skComp1 B.fst u w x g h))
+                  (skComp1 B.fst u w y ((onHom w).fst g) h))
+            (fun u =>
+              IsTruncFromProp.pi 1 (skObj B.fst)
+                (fun w =>
+                  forall (g : skHom1 B.fst w x) (h : skHom1 B.fst u w),
+                    Iso1 (skHomCat B.fst u y)
+                      ((onHom u).fst (skComp1 B.fst u w x g h))
+                      (skComp1 B.fst u w y ((onHom w).fst g) h))
+                (fun w =>
+                  IsTruncFromProp.pi 1 (skHom1 B.fst w x)
+                    (fun g =>
+                      forall (h : skHom1 B.fst u w),
+                        Iso1 (skHomCat B.fst u y)
+                          ((onHom u).fst (skComp1 B.fst u w x g h))
+                          (skComp1 B.fst u w y ((onHom w).fst g) h))
+                    (fun g =>
+                      IsTruncFromProp.pi 1 (skHom1 B.fst u w)
+                        (fun h =>
+                          Iso1 (skHomCat B.fst u y)
+                            ((onHom u).fst (skComp1 B.fst u w x g h))
+                            (skComp1 B.fst u w y ((onHom w).fst g) h))
+                        (fun h =>
+                          isoSet u y
+                            ((onHom u).fst (skComp1 B.fst u w x g h))
+                            (skComp1 B.fst u w y ((onHom w).fst g) h))))))
+          (fun natComp =>
+            IsTruncFromProp.succ 0 _
+              (bg2YonedaMorCohLaw_isProp B x y onHom natComp)))
+  IsTruncFromProp.sigma 1
+    (BicatYonedaMor B x y)
+    (YonedaMorPentagon B x y)
+    bymSet
+    (fun Phi => IsTruncFromProp.succ 0 (YonedaMorPentagon B x y Phi) (yonedaMorPentagon_isProp B x y Phi))
+
+/-- **Theorem (`bicatToThin2Complicial`, `0` Axioms)**:
+    Every locally-set-1-cell weak bicategory `B : Bicat` (`IsSetGrpd (skObj B.fst)` and
+    `forall u v, IsSetGrpd (skHom1 B.fst u v)`) — even when `B` is NOT locally univalent and fails
+    strict unit/associativity laws (such as **`SmallSpanBicat`**) — canonically induces a
+    `Thin2ComplicialSpace` via its globally biequivalent `YonedaStrict2Cat B`! -/
+def bicatToThin2Complicial
+    (B : Bicat)
+    (hSet0 : IsSetGrpd (skObj B.fst))
+    (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v)) :
+    Thin2ComplicialSpace :=
+  strict2CatToThin2Complicial
+    (YonedaStrict2Cat B, yonedaMorCoh_isSet B hSet1)
+    hSet0
+
+theorem smallSet_isSet : IsSetGrpd SmallSet :=
+  IsTruncFromProp.pi 1 Nat (fun _ => Bool) (fun _ => bool_isSet)
+
+theorem smallSpan_isSet (A B : SmallSet) : IsSetGrpd (SmallSpan A B) :=
+  IsTruncFromProp.sigma 1
+    SmallSet
+    (fun S =>
+      Sigma (legL : Nat -> Nat),
+        Sigma (legR : Nat -> Nat),
+          SmallSpanWf A B S legL legR)
+    smallSet_isSet
+    (fun S =>
+      IsTruncFromProp.sigma 1
+        (Nat -> Nat)
+        (fun legL => Sigma (legR : Nat -> Nat), SmallSpanWf A B S legL legR)
+        (IsTruncFromProp.pi 1 Nat (fun _ => Nat) (fun _ => nat_isSet))
+        (fun legL =>
+          IsTruncFromProp.sigma 1
+            (Nat -> Nat)
+            (fun legR => SmallSpanWf A B S legL legR)
+            (IsTruncFromProp.pi 1 Nat (fun _ => Nat) (fun _ => nat_isSet))
+            (fun legR =>
+              IsTruncFromProp.succ 0 (SmallSpanWf A B S legL legR) (smallSpanWf_isProp A B S legL legR))))
+
+/-- **`NC-38b` (iii.a) Positive Weak `SmallSpanBicat` Instantiation (`smallSpanThin2Complicial`)**:
+    `SmallSpanBicat` (whose unit composition fails strict equality `id_Bool ∘ id_Bool = id_Bool -> Empty`)
+    positively inhabits `Thin2ComplicialSpace` AND has contractible `Λ^3_1` associator 3-horns on
+    its direct unstrictified `bicatDuskinSpace2 SmallSpanBicat`! -/
+def smallSpanThin2Complicial : Thin2ComplicialSpace :=
+  bicatToThin2Complicial SmallSpanBicat smallSet_isSet smallSpan_isSet
+
+def smallSpanDirectDuskinSpace2 : SimplicialSpace2 :=
+  bicatDuskinSpace2 SmallSpanBicat
+
+def smallSpanBoolIdHorn3_1_isContr :
+    IsContrType
+      (BicatDuskinHorn3_1Filler
+        SmallSpanBicat
+        BoolSmallSet BoolSmallSet BoolSmallSet BoolSmallSet
+        (idSmallSpan BoolSmallSet)
+        (idSmallSpan BoolSmallSet)
+        (idSmallSpan BoolSmallSet)
+        (idSmallSpan BoolSmallSet)
+        (idSmallSpan BoolSmallSet)
+        (idSmallSpan BoolSmallSet)
+        (skRightUnitor SmallSpanBicat.fst BoolSmallSet BoolSmallSet (idSmallSpan BoolSmallSet))
+        (skRightUnitor SmallSpanBicat.fst BoolSmallSet BoolSmallSet (idSmallSpan BoolSmallSet))
+        (skRightUnitor SmallSpanBicat.fst BoolSmallSet BoolSmallSet (idSmallSpan BoolSmallSet))) :=
+  bicatDuskinHorn3_1_isContr
+    SmallSpanBicat
+    BoolSmallSet BoolSmallSet BoolSmallSet BoolSmallSet
+    (idSmallSpan BoolSmallSet)
+    (idSmallSpan BoolSmallSet)
+    (idSmallSpan BoolSmallSet)
+    (idSmallSpan BoolSmallSet)
+    (idSmallSpan BoolSmallSet)
+    (idSmallSpan BoolSmallSet)
+    (skRightUnitor SmallSpanBicat.fst BoolSmallSet BoolSmallSet (idSmallSpan BoolSmallSet))
+    (skRightUnitor SmallSpanBicat.fst BoolSmallSet BoolSmallSet (idSmallSpan BoolSmallSet))
+    (SmallSpanBicat.snd.snd.snd BoolSmallSet BoolSmallSet (idSmallSpan BoolSmallSet))
+    (skRightUnitor SmallSpanBicat.fst BoolSmallSet BoolSmallSet (idSmallSpan BoolSmallSet))
+
+/-- **`NC-38b` (iii.b) Coarse All-Thin Collapse Refutations (`walking2CellBicatCoarseAllThin_not_complicial`
+    & `smallSpanCoarseAllThin_not_complicial`)**:
+    Marking ALL 2-simplices of `bicatDuskinSpace2 Walking2CellBicat` OR `bicatDuskinSpace2 SmallSpanBicat`
+    as thin (`fun _ => Unit`) violates thin inner-horn (`Λ^2_1`) uniqueness (`-> Empty`)! -/
+def bg2Walk2HomToBool (x0 x2 : Bool) : skHom1 Walking2CellBicat.fst x0 x2 -> Bool :=
+  Bool.rec
+    (fun a => skHom1 Walking2CellBicat.fst a x2 -> Bool)
+    (Bool.rec
+      (fun b => skHom1 Walking2CellBicat.fst false b -> Bool)
+      (fun _ => false)
+      (fun (m : Bool) => m)
+      x2)
+    (fun _ => false)
+    x0
+
+theorem walking2CellBicatCoarseAllThin_not_complicial
+    (hContr :
+      forall (sp : SegalSpine2 (bicatDuskinSpace2 Walking2CellBicat)),
+        IsContrType
+          (ThinInnerHornFiller
+            (bicatDuskinSpace2 Walking2CellBicat)
+            (fun _ => Unit)
+            sp)) :
+    Empty :=
+  let S := bicatDuskinSpace2 Walking2CellBicat
+  let sp0 : SegalSpine2 S := ((false, (true, false)), ((true, (true, tt)), rfl))
+  let filBot : ThinInnerHornFiller S (fun _ => Unit) sp0 :=
+    ((false, (true, (true, (false, (tt, (false, tt)))))), (tt, rfl))
+  let filTop : ThinInnerHornFiller S (fun _ => Unit) sp0 :=
+    ((false, (true, (true, (false, (tt, (true, tt)))))), (tt, rfl))
+  let hc := (hContr sp0).snd
+  let hEq : filBot = filTop := Eq.trans (Eq.symm (hc filBot)) (hc filTop)
+  bool_false_ne_true
+    (congrArg
+      (fun (u : ThinInnerHornFiller S (fun _ => Unit) sp0) =>
+        bg2Walk2HomToBool u.fst.fst u.fst.snd.snd.fst u.fst.snd.snd.snd.snd.snd.fst)
+      hEq)
+
+theorem smallSpanCoarseAllThin_not_complicial
+    (hContr :
+      forall (sp : SegalSpine2 (bicatDuskinSpace2 SmallSpanBicat)),
+        IsContrType
+          (ThinInnerHornFiller
+            (bicatDuskinSpace2 SmallSpanBicat)
+            (fun _ => Unit)
+            sp)) :
+    Empty :=
+  let S := bicatDuskinSpace2 SmallSpanBicat
+  let idB := idSmallSpan BoolSmallSet
+  let compBB := skComp1 SmallSpanBicat.fst BoolSmallSet BoolSmallSet BoolSmallSet idB idB
+  let sp0 : SegalSpine2 S := ((BoolSmallSet, (BoolSmallSet, idB)), ((BoolSmallSet, (BoolSmallSet, idB)), rfl))
+  let filComp : ThinInnerHornFiller S (fun _ => Unit) sp0 :=
+    ((BoolSmallSet, (BoolSmallSet, (BoolSmallSet, (idB, (idB, (compBB, skId2 SmallSpanBicat.fst BoolSmallSet BoolSmallSet compBB)))))),
+     (tt, rfl))
+  let filUnit : ThinInnerHornFiller S (fun _ => Unit) sp0 :=
+    ((BoolSmallSet, (BoolSmallSet, (BoolSmallSet, (idB, (idB, (idB, skRightUnitor SmallSpanBicat.fst BoolSmallSet BoolSmallSet idB)))))),
+     (tt, rfl))
+  let hc := (hContr sp0).snd
+  let hEq : filComp = filUnit := Eq.trans (Eq.symm (hc filComp)) (hc filUnit)
+  bool_true_ne_false
+    (congrArg
+      (fun (u : ThinInnerHornFiller S (fun _ => Unit) sp0) =>
+        u.fst.snd.snd.snd.snd.snd.fst.fst 4)
+      hEq)
+
+end HigherCategory

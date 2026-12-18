@@ -87,6 +87,7 @@ export interface SerializedModuleDeltaSnapshot {
 export interface SerializedEnEnsnapBundle {
     readonly format: 'endash-en-ensnap-bundle-v1';
     readonly kernelPinSha256: string;
+    readonly authoringPinSha256?: string;
     readonly modules: Readonly<Record<string, SerializedModuleDeltaSnapshot>>;
 }
 export interface LoadSnapshotOptions {
@@ -96,6 +97,7 @@ export interface LoadSnapshotOptions {
 export declare function sha256HexPure(content: string): string;
 export declare function computeEnsnapCacheKeyPure(params: {
     readonly kernelPinSha256: string;
+    readonly authoringPinSha256?: string;
     readonly moduleId: string;
     readonly sourceSha256: string;
     readonly imports: readonly {
@@ -218,7 +220,7 @@ export declare function loadVerifiedElabDeltaSnapshot(baseEnv: ElabEnv, baseOper
     readonly operators: OperatorTable;
     readonly declaredNames: readonly string[];
 };
-export declare function serializeEnEnsnapBundle(kernelPinSha256: string, modules: Readonly<Record<string, SerializedModuleDeltaSnapshot>>, pretty?: boolean, existingInterner?: AstGraphInterner): string;
+export declare function serializeEnEnsnapBundle(kernelPinSha256: string, modules: Readonly<Record<string, SerializedModuleDeltaSnapshot>>, pretty?: boolean, existingInterner?: AstGraphInterner, authoringPinSha256?: string): string;
 /**
  * Zero-Trust `.ensnap` Library Bundle Hydrator (`NC-16a` Part 1):
  * Verifies transitive SHA-256 `sourceSha256` & `cacheKeySha256` headers before
@@ -231,6 +233,7 @@ export declare function serializeEnEnsnapBundle(kernelPinSha256: string, modules
  */
 export declare class VerifiedEnEnsnapBundleCache {
     private readonly _kernelPinSha256;
+    private readonly _bundleAuthoringPinSha256;
     private readonly _rawModules;
     private readonly _requireAxiomFree;
     private readonly _lazyDecodeDelta?;
@@ -239,6 +242,7 @@ export declare class VerifiedEnEnsnapBundleCache {
     private readonly _verifiedMemo;
     private constructor();
     get kernelPinSha256(): string;
+    get authoringPinSha256(): string | undefined;
     hasModule(moduleId: string): boolean;
     moduleIds(): readonly string[];
     get verifiedModuleCount(): number;

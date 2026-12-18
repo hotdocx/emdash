@@ -61,6 +61,8 @@ export declare class EndashParser {
     private parseCalcChain;
     private parseAppTail;
     private canStartArg;
+    private parseOptionalUnivParams;
+    private withScopedUnivParams;
     private parsePostfixAtom;
     private parsePrimaryAtom;
     private parseMatchExpr;

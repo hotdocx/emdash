@@ -3,7 +3,7 @@
  * Automated & Visual Verification Gate for `endash` Monographs & Research Articles
  * (`endash/scripts/check-books-pdf.mjs`).
  *
- * Performs three independent verification layers across all 6 HTML targets & 5 PDFs:
+ * Performs three independent verification layers across all 7 HTML targets & 6 PDFs:
  *   1. Browser Print-DOM Gate (Playwright Chromium):
  *      - 0 `pageerror` / `console.error` / `requestfailed` / external network requests;
  *      - 0 `.katex-error` elements, 0 `\uFFFD`, 0 raw Markdown tables or raw `$...$` outside `<pre>/<code>`;
@@ -26,9 +26,11 @@
 
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
+import { isLocalUri, visitPdfUris } from './portable-pdf-uris.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
 import { createRequire } from 'node:module';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -42,8 +44,7 @@ function resolveToolModule(pkgName) {
   const searchPaths = [
     endashRoot,
     parentRoot,
-    path.join(parentRoot, 'emdash2', 'print'),
-    '/home/user1/emdash1/emdash2/print',
+    path.join(parentRoot, 'node_modules', '.pnpm'),
   ].filter((p) => fs.existsSync(p));
   const resolved = requireFrom.resolve(pkgName, { paths: searchPaths });
   return requireFrom(resolved);
@@ -54,7 +55,8 @@ const pdfLib = resolveToolModule('pdf-lib');
 
 const argv = process.argv.slice(2);
 const posArgs = [];
-let visualDir = '/tmp/endash-pdf-visual-check';
+let visualDir = null;
+let autoCleanupVisualDir = false;
 let seedStr = '20261201';
 
 for (let i = 0; i < argv.length; i++) {
@@ -65,6 +67,17 @@ for (let i = 0; i < argv.length; i++) {
   } else if (!argv[i].startsWith('--')) {
     posArgs.push(argv[i]);
   }
+}
+if (!visualDir) {
+  visualDir = fs.mkdtempSync(path.join(os.tmpdir(), 'endash-pdf-visual-check-'));
+  autoCleanupVisualDir = true;
+  process.on('exit', () => {
+    try {
+      fs.rmSync(visualDir, { recursive: true, force: true });
+    } catch {
+      // best-effort temp cleanup
+    }
+  });
 }
 
 const booksDir = path.resolve(
@@ -465,6 +478,10 @@ fs.mkdirSync(visualDir, { recursive: true });
 const { PDFDocument, PDFName } = pdfLib;
 const rng = makeSeededRng(seedStr);
 const visualSummary = [];
+const manifest = JSON.parse(fs.readFileSync(path.join(pdfDir, 'pdf-manifest.json'), 'utf8'));
+if (manifest.format !== 'endash-pdf-manifest-v2' || manifest.files.length !== PDF_SPECS.length) {
+  fail('Missing or invalid six-file PDF manifest');
+}
 
 for (const spec of PDF_SPECS) {
   const pdfPath = path.join(pdfDir, spec.filename);
@@ -496,6 +513,15 @@ for (const spec of PDF_SPECS) {
     if (!doc.catalog.has(PDFName.of(catKey))) {
       fail(`${spec.filename} catalog missing ${catKey}`);
     }
+  }
+  const portableUriCount = visitPdfUris(doc, pdfLib, text => {
+    if (isLocalUri(text)) fail(`${spec.filename} contains a non-portable PDF /URI action: ${text}`);
+    return text;
+  });
+  const entry = manifest.files.find(f => f.filename === spec.filename);
+  const digest = sha256File(pdfPath);
+  if (entry?.sha256 !== digest || entry.replaySha256 !== digest || entry.pages !== pageCount) {
+    fail(`${spec.filename} does not match both ephemeral-port renders`);
   }
 
   const info = run('pdfinfo', [pdfPath]);
@@ -619,12 +645,13 @@ for (const spec of PDF_SPECS) {
     filename: spec.filename,
     pages: pageCount,
     embeddedFonts,
+    portableUriCount,
     sha256: sha256File(pdfPath),
     renderedPngs,
   });
 
   console.log(
-    `[endash pdf:check] ${spec.filename}: PASS (pages=${pageCount}, fonts=${embeddedFonts}, visualPngs=${renderedPngs.length}, sha256=${sha256File(
+    `[endash pdf:check] ${spec.filename}: PASS (pages=${pageCount}, fonts=${embeddedFonts}, uris=${portableUriCount} [0 loopback], visualPngs=${renderedPngs.length}, sha256=${sha256File(
       pdfPath,
     ).slice(0, 16)}...)`,
   );
@@ -636,4 +663,7 @@ fs.writeFileSync(
     '\n',
   'utf8',
 );
-console.log(`[endash pdf:check] All 5 PDFs passed DOM, binary, font, text, cover-margin, and visual gates (${visualDir}).`);
+console.log(`[endash pdf:check] All ${PDF_SPECS.length} PDFs passed DOM, binary, portable-URI (0 loopback), font, text, cover-margin, and visual gates (${visualDir}).`);
+if (autoCleanupVisualDir) {
+  fs.rmSync(visualDir, { recursive: true, force: true });
+}

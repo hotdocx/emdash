@@ -3,6 +3,7 @@
 -- `AbGroup` Enrichment, Massey Exact Couples, and LCF-Certified `Ext` & UCSS/AHSS Spectral Sequences!
 
 import Cat.SpectralSeq
+import HigherAlgebra.SymmetricMonoidalSpectra
 
 namespace Showcase.HigherAlgebra
 
@@ -56,6 +57,35 @@ theorem ahss_torus_h1_rank2_cert :
       [[IntRing.zero], [IntRing.zero]] := by
   cas_spectral_seq
 
+/-- 6. Structure-Map Coherent Day-Convolution Prespectrum Pairing (`v2.8.0` `KS-5`, `0` axioms)! -/
+@[ha "7.1.1.5", tag "EN_HA04" "Coherent Day-Convolution Prespectrum Pairing"]
+def coherent_day_terminal_pairing (E F : Spectra.Prespectrum) :
+    HigherAlgebra.CoherentDaySpectrumPairing E F HigherAlgebra.terminalPrespectrum :=
+  HigherAlgebra.terminalCoherentDayPairing E F
+
+/-- 7. Stage-`(0 -> 1)` Sphere-Unit Suspension-Bond Composite `Σ_* (S_0 ∧ F_q) ->_* F_{1+q}` (`0` axioms)! -/
+def sphere_left_unit_susp_bond (F : Spectra.Prespectrum) (q : Nat) :
+    Smash.PointedMap
+      (Spectra.SuspPointed
+        (Smash.SmashPointed
+          (HigherAlgebra.prespectrumLevel HigherAlgebra.SpherePrespectrum 0)
+          (HigherAlgebra.prespectrumLevel F q)))
+      (HigherAlgebra.prespectrumLevel F (Nat.add 1 q)) :=
+  HigherAlgebra.sphereLeftUnitSuspBondMap F q
+
+/-- 8. Non-trivial `uaBoolFlip` monodromy family over `Circle` (`v2.8.0` `KS-4`, `0` axioms):
+    `X(base) ≡ Bool` by `rfl`! -/
+theorem haShowcase_boolNot_invol (b : Bool) : Bool.not (Bool.not b) = b :=
+  Bool.rec (fun (u : Bool) => Bool.not (Bool.not u) = u) rfl rfl b
+
+def circle_bool_monodromy_family : Circle -> Type :=
+  Circle.recU1 (Type 0) Bool
+    (ua (Bool.not, (Bool.not, (haShowcase_boolNot_invol, haShowcase_boolNot_invol))))
+
+theorem circle_bool_monodromy_at_base_rfl :
+    circle_bool_monodromy_family Circle.base = Bool :=
+  rfl
+
 #check @Spectra.cohomology_equiv_pi_neg_map_spectrum
 #check @Spectra.h1_circle_equiv_int
 #check @Spectra.susp_circle_not_isGroupoid
@@ -65,6 +95,9 @@ theorem ahss_torus_h1_rank2_cert :
 #check @SpectralSeq.exact_couple_diff_sq_zero
 #check @SpectralSeq.koszul_f2xy_ext2_cert
 #check @SpectralSeq.ahss_ku_rp2_torsion_cert
+#check @coherent_day_terminal_pairing
+#check @sphere_left_unit_susp_bond
+#check @circle_bool_monodromy_at_base_rfl
 #print axioms ext1_z2_z_cert
 #print axioms ext1_koszul_f2x_cert
 #print axioms ahss_rp2_h2_torsion_cert

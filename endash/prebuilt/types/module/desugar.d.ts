@@ -5,7 +5,7 @@
  * structures, classes, instances, notations, and `#check`/`#eval`/`#print axioms`
  * commands into `ElabEnv` — completely outside the trusted kernel.
  */
-import { Term } from '../ast';
+import { CatTerm, Term } from '../ast';
 import { ElabBinder, ElabCatTerm, ElabTerm } from '../elab/elab_ast';
 import { ElabEnv } from '../elab/env';
 import { ProofState, Tactic } from '../elab/tactics';
@@ -64,7 +64,9 @@ export interface DesugarScope {
     readonly splices: readonly ElabTerm[];
     readonly localTypes: ReadonlyMap<string, SurfaceExpr | undefined>;
     readonly funVars: ReadonlyMap<string, Term>;
+    readonly funVarCats?: ReadonlyMap<string, CatTerm>;
     readonly universeBindings?: ReadonlyMap<string, number>;
+    readonly onDeclaredName?: (fullName: string) => void;
     readonly recCtx?: RecursiveDefContext;
     readonly activeRecPredVar?: {
         readonly predVar: string;

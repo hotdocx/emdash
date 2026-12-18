@@ -1,0 +1,201 @@
+/- Coherent maps of one-object monoidal presentations. -/
+import HigherAlgebra.GroupoidActions
+
+namespace HigherAlgebra
+
+def Assoc (G : GroupoidCore1) (m : Tensor G) : Type :=
+  GNatural (Cube G) G (leftTriple G m) (rightTriple G m)
+def LeftUnit (G : GroupoidCore1) (e : Carrier G) (m : Tensor G) : Type :=
+  GNatural G G (unitLeft G e m) (gId G)
+def RightUnit (G : GroupoidCore1) (e : Carrier G) (m : Tensor G) : Type :=
+  GNatural G G (unitRight G e m) (gId G)
+
+def associate (G : GroupoidCore1) (m : Tensor G) (a : Assoc G m) (x y z : Carrier G) :
+    Arr G (binary G m (binary G m x y) z) (binary G m x (binary G m y z)) :=
+  @GNatural.component (Cube G) G (leftTriple G m) (rightTriple G m) a (x,(y,z))
+
+def leftUnit (G : GroupoidCore1) (e : Carrier G) (m : Tensor G) (a : LeftUnit G e m) (x : Carrier G) :
+    Arr G (binary G m e x) x := @GNatural.component G G (unitLeft G e m) (gId G) a x
+
+def rightUnit (G : GroupoidCore1) (e : Carrier G) (m : Tensor G) (a : RightUnit G e m) (x : Carrier G) :
+    Arr G (binary G m x e) x := @GNatural.component G G (unitRight G e m) (gId G) a x
+
+/-- Tensor is a whole map on the product. All three constraints are natural transformations. -/
+@[ha "4.1.2.6", kerodon "0086", vol1 "chapter-8", tag "EN_HA_KS5_01" "Pointed 1-Object Monoidal Groupoid Presentation"]
+structure PointedOneObjGroupoidMonoid where
+  G : GroupoidCore1
+  unit1 : Carrier G
+  tensor : Tensor G
+  associator : Assoc G tensor
+  left : LeftUnit G unit1 tensor
+  right : RightUnit G unit1 tensor
+  pentagonLaw :
+    forall (w x y z : Carrier G),
+      gComp G
+        (gComp G
+          (binaryCell G tensor w w (binary G tensor (binary G tensor x y) z) (binary G tensor x (binary G tensor y z)) (gid G w) (associate G tensor associator x y z))
+          (associate G tensor associator w (binary G tensor x y) z))
+        (binaryCell G tensor (binary G tensor (binary G tensor w x) y) (binary G tensor w (binary G tensor x y)) z z (associate G tensor associator w x y) (gid G z)) =
+      gComp G
+        (associate G tensor associator w x (binary G tensor y z))
+        (associate G tensor associator (binary G tensor w x) y z)
+  triangleLaw :
+    forall (x y : Carrier G),
+      gComp G
+        (binaryCell G tensor x x (binary G tensor unit1 y) y (gid G x) (leftUnit G unit1 tensor left y))
+        (associate G tensor associator x unit1 y) =
+      binaryCell G tensor (binary G tensor x unit1) x y y (rightUnit G unit1 tensor right x) (gid G y)
+
+def baseG (A : PointedOneObjGroupoidMonoid) : GroupoidCore1 := @PointedOneObjGroupoidMonoid.G A
+def eG (A : PointedOneObjGroupoidMonoid) : Carrier (baseG A) := @PointedOneObjGroupoidMonoid.unit1 A
+def tG (A : PointedOneObjGroupoidMonoid) : Tensor (baseG A) := @PointedOneObjGroupoidMonoid.tensor A
+
+def PointedOneObjGroupoidMonoid.mul1 (A : PointedOneObjGroupoidMonoid) :=
+  binary (baseG A) (tG A)
+
+def PointedOneObjGroupoidMonoid.mul2 (A : PointedOneObjGroupoidMonoid) :=
+  binaryCell (baseG A) (tG A)
+
+def PointedOneObjGroupoidMonoid.mul2Id (A : PointedOneObjGroupoidMonoid)
+    (x y : Carrier (baseG A)) :=
+  @GMap.onId (Sq (baseG A)) (baseG A) (tG A) (x,y)
+
+def PointedOneObjGroupoidMonoid.assoc2 (A : PointedOneObjGroupoidMonoid) :=
+  associate (baseG A) (tG A) (@PointedOneObjGroupoidMonoid.associator A)
+
+def PointedOneObjGroupoidMonoid.leftUnit2 (A : PointedOneObjGroupoidMonoid) :=
+  leftUnit (baseG A) (eG A) (tG A) (@PointedOneObjGroupoidMonoid.left A)
+
+def PointedOneObjGroupoidMonoid.rightUnit2 (A : PointedOneObjGroupoidMonoid) :=
+  rightUnit (baseG A) (eG A) (tG A) (@PointedOneObjGroupoidMonoid.right A)
+
+def pMul2 (A : PointedOneObjGroupoidMonoid)
+    {x1 x2 y1 y2 : @GroupoidCore1.GObj (@PointedOneObjGroupoidMonoid.G A)}
+    (f : @GroupoidCore1.GHom (@PointedOneObjGroupoidMonoid.G A) x1 x2)
+    (g : @GroupoidCore1.GHom (@PointedOneObjGroupoidMonoid.G A) y1 y2) :
+    @GroupoidCore1.GHom (@PointedOneObjGroupoidMonoid.G A)
+      (@PointedOneObjGroupoidMonoid.mul1 A x1 y1)
+      (@PointedOneObjGroupoidMonoid.mul1 A x2 y2) :=
+  @PointedOneObjGroupoidMonoid.mul2 A x1 x2 y1 y2 f g
+
+def tensorSource (A B : PointedOneObjGroupoidMonoid) (F : GMap (baseG A) (baseG B)) :
+    GMap (Sq (baseG A)) (baseG B) :=
+  gCompose (Sq (baseG A)) (Sq (baseG B)) (baseG B) (tG B)
+    (gTimes (baseG A) (baseG A) (baseG B) (baseG B) F F)
+
+def tensorTarget (A B : PointedOneObjGroupoidMonoid) (F : GMap (baseG A) (baseG B)) :
+    GMap (Sq (baseG A)) (baseG B) :=
+  gCompose (Sq (baseG A)) (baseG A) (baseG B) F (tG A)
+
+def Tensorator (A B : PointedOneObjGroupoidMonoid) (F : GMap (baseG A) (baseG B)) : Type :=
+  GNatural (Sq (baseG A)) (baseG B) (tensorSource A B F) (tensorTarget A B F)
+
+def phi (A B : PointedOneObjGroupoidMonoid) (F : GMap (baseG A) (baseG B))
+    (m : Tensorator A B F) (x y : Carrier (baseG A)) :=
+  @GNatural.component (Sq (baseG A)) (baseG B) (tensorSource A B F) (tensorTarget A B F) m (x,y)
+
+/-- A whole map, a unit comparison and a natural tensorator with the three monoidal laws. -/
+structure PointedOneObjMonoidalMap (A B : PointedOneObjGroupoidMonoid) where
+  action : GMap (baseG A) (baseG B)
+  unitIso2 :
+    Arr (baseG B)
+      (@PointedOneObjGroupoidMonoid.unit1 B)
+      (@GMap.obj (baseG A) (baseG B) action (@PointedOneObjGroupoidMonoid.unit1 A))
+  tensorator : Tensorator A B action
+  hexagonLaw :
+    forall (x y z : Carrier (baseG A)),
+      gComp (baseG B)
+        (@GMap.cell (baseG A) (baseG B) action
+          (@PointedOneObjGroupoidMonoid.mul1 A (@PointedOneObjGroupoidMonoid.mul1 A x y) z)
+          (@PointedOneObjGroupoidMonoid.mul1 A x (@PointedOneObjGroupoidMonoid.mul1 A y z))
+          (@PointedOneObjGroupoidMonoid.assoc2 A x y z))
+        (gComp (baseG B)
+          (phi A B action tensorator (@PointedOneObjGroupoidMonoid.mul1 A x y) z)
+          (pMul2 B
+            (phi A B action tensorator x y)
+            (gid (baseG B) (@GMap.obj (baseG A) (baseG B) action z)))) =
+      gComp (baseG B)
+        (phi A B action tensorator x (@PointedOneObjGroupoidMonoid.mul1 A y z))
+        (gComp (baseG B)
+          (pMul2 B
+            (gid (baseG B) (@GMap.obj (baseG A) (baseG B) action x))
+            (phi A B action tensorator y z))
+          (@PointedOneObjGroupoidMonoid.assoc2 B (@GMap.obj (baseG A) (baseG B) action x) (@GMap.obj (baseG A) (baseG B) action y) (@GMap.obj (baseG A) (baseG B) action z)))
+  leftUnitorLaw :
+    forall (y : Carrier (baseG A)),
+      gComp (baseG B)
+        (@GMap.cell (baseG A) (baseG B) action
+          (@PointedOneObjGroupoidMonoid.mul1 A (@PointedOneObjGroupoidMonoid.unit1 A) y)
+          y
+          (@PointedOneObjGroupoidMonoid.leftUnit2 A y))
+        (gComp (baseG B)
+          (phi A B action tensorator (@PointedOneObjGroupoidMonoid.unit1 A) y)
+          (pMul2 B
+            unitIso2
+            (gid (baseG B) (@GMap.obj (baseG A) (baseG B) action y)))) =
+      @PointedOneObjGroupoidMonoid.leftUnit2 B (@GMap.obj (baseG A) (baseG B) action y)
+  rightUnitorLaw :
+    forall (x : Carrier (baseG A)),
+      gComp (baseG B)
+        (@GMap.cell (baseG A) (baseG B) action
+          (@PointedOneObjGroupoidMonoid.mul1 A x (@PointedOneObjGroupoidMonoid.unit1 A))
+          x
+          (@PointedOneObjGroupoidMonoid.rightUnit2 A x))
+        (gComp (baseG B)
+          (phi A B action tensorator x (@PointedOneObjGroupoidMonoid.unit1 A))
+          (pMul2 B
+            (gid (baseG B) (@GMap.obj (baseG A) (baseG B) action x))
+            unitIso2)) =
+      @PointedOneObjGroupoidMonoid.rightUnit2 B (@GMap.obj (baseG A) (baseG B) action x)
+
+def underlying (A B : PointedOneObjGroupoidMonoid) (F : PointedOneObjMonoidalMap A B) :
+    GMap (baseG A) (baseG B) := @PointedOneObjMonoidalMap.action A B F
+
+def PointedOneObjMonoidalMap.map1 (A B : PointedOneObjGroupoidMonoid)
+    (F : PointedOneObjMonoidalMap A B) :=
+  @GMap.obj (baseG A) (baseG B) (underlying A B F)
+
+def PointedOneObjMonoidalMap.map2 (A B : PointedOneObjGroupoidMonoid)
+    (F : PointedOneObjMonoidalMap A B) :=
+  @GMap.cell (baseG A) (baseG B) (underlying A B F)
+
+def PointedOneObjMonoidalMap.map2Id (A B : PointedOneObjGroupoidMonoid)
+    (F : PointedOneObjMonoidalMap A B) :=
+  @GMap.onId (baseG A) (baseG B) (underlying A B F)
+
+def PointedOneObjMonoidalMap.map2Comp (A B : PointedOneObjGroupoidMonoid)
+    (F : PointedOneObjMonoidalMap A B) :=
+  @GMap.onComp (baseG A) (baseG B) (underlying A B F)
+
+def PointedOneObjMonoidalMap.mulIso2 (A B : PointedOneObjGroupoidMonoid)
+    (F : PointedOneObjMonoidalMap A B) :=
+  phi A B (underlying A B F) (@PointedOneObjMonoidalMap.tensorator A B F)
+
+def component (A B : PointedOneObjGroupoidMonoid) (F H : PointedOneObjMonoidalMap A B)
+    (t : GNatural (baseG A) (baseG B) (underlying A B F) (underlying A B H)) :=
+  @GNatural.component (baseG A) (baseG B) (underlying A B F) (underlying A B H) t
+
+/-- A monoidal transformation includes naturality on every arrow of the source. -/
+structure OneObjMonoidalNatIso
+    (A B : PointedOneObjGroupoidMonoid)
+    (F H : PointedOneObjMonoidalMap A B) where
+  natural : GNatural (baseG A) (baseG B) (underlying A B F) (underlying A B H)
+  unitCoh :
+    gComp (baseG B)
+      (component A B F H natural (@PointedOneObjGroupoidMonoid.unit1 A))
+      (@PointedOneObjMonoidalMap.unitIso2 A B F) =
+    @PointedOneObjMonoidalMap.unitIso2 A B H
+  mulCoh :
+    forall (x y : @GroupoidCore1.GObj (baseG A)),
+      gComp (baseG B)
+        (component A B F H natural (@PointedOneObjGroupoidMonoid.mul1 A x y))
+        (@PointedOneObjMonoidalMap.mulIso2 A B F x y) =
+      gComp (baseG B)
+        (@PointedOneObjMonoidalMap.mulIso2 A B H x y)
+        (pMul2 B (component A B F H natural x) (component A B F H natural y))
+
+def OneObjMonoidalNatIso.theta (A B : PointedOneObjGroupoidMonoid)
+    (F H : PointedOneObjMonoidalMap A B) (t : OneObjMonoidalNatIso A B F H) :=
+  component A B F H (@OneObjMonoidalNatIso.natural A B F H t)
+
+end HigherAlgebra

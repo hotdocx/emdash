@@ -501,9 +501,239 @@ whole transformations versus square axioms, and directed cells versus paths.
 Passing that test does not finish Gray theory, but it gives the unfinished
 theory a computational spine.
 
+## 28.6 Ordered `k`-Stage `;` Gray Telescopes, Biclosed Crans–Gray Composition, Ara–Guetta Lax Arrows, and Global Bicategorical Strictification
+
+Kernel `v2.3.0` and the `HigherCategory` standard library extend this computational
+spine into a unified hierarchy in which every non-strict coherence witness emerges
+from an internalized Hom, whiskering, slice, or self-representation action:
+
+1. **`FunCatLax` ($[A, B]_{\mathrm{lax}}$) versus `LaxFunctor2` and `LaxFunctorBicat`.**
+   The surface aliases `FunCatLax A B` (`GrayHom A B`, backward-compatible with
+   `FunctorLax A B`), `FunCatOplax A B` (`GrayHomOplax A B`), and `FunCatCart A B`
+   name the functor $\omega$-categories $[A, B]_m$: their objects are **strict**
+   $\omega$-functors, while their 1-cells are lax, oplax, or strict
+   $\omega$-transformations. By contrast, `HigherCategory.LaxFunctor2`,
+   `HigherCategory.NormalLaxFunctor2`, `HigherCategory.OplaxFunctor2`,
+   `HigherCategory.PseudoFunctor2`, and the weak-to-weak bicategorical counterparts
+   `HigherCategory.LaxFunctorBicat` and `HigherCategory.PseudoFunctorBicat` classify
+   genuinely **non-strict functors** carrying a directed or invertible compositor
+   $\mu^F_{g, f} : F(g) \circ F(f) \Rightarrow F(g \circ f)$ and unitor
+   $\eta^F_x : \mathrm{id}_{F(x)} \Rightarrow F(\mathrm{id}_x)$.
+2. **Arbitrary `k`-stage `;` Gray currying, two-sided biclosed Crans–Gray `compGray` + `flipGray` + `precompGray`, and synthetic 3D Gray cubes.**
+   In Kernel `v2.4.0`, multi-stage functorial abstraction
+   `fun^f (x₁ : A₁; …; x_k : A_k) : D => e` into `FunCatLax` (`grayFunOplax` into
+   `FunCatOplax`, and `grayFunRight` into the hereditary Crans–Gray right internal Hom
+   `FunCatGrayOplax`) lowers to generalized `lam-gray-fun`, evaluating both left-associated
+   `(((H.map0 x₁).map0 x₂) … .map0 x_k)` and right-associated
+   `(K.map0 x₁).map0 ((H.map0 x₂).map0 x₃)` across ordered Gray stages at all
+   $\omega$-dimensions while statically rejecting stage transpositions with
+   `STAGE_EXCHANGE_FORBIDDEN` and same-stage lax diagonals with `LAX_DIAGONAL_FORBIDDEN`.
+   Equipping the kernel with **two-sided Crans–Gray biclosed transpose**
+   `flipGray X Y Z : Functor X (FunCatLax Y Z) -> Functor Y (FunCatGrayOplax X Z)`
+   (inverse `unflipGray X Y Z` with `rfl` round-trips, `HigherCategory.nativeFlipGray_equiv`),
+   curried postcomposition `compGray A B D`, and **curried Gray precomposition**
+   `precompGray A B D : Functor (FunCatLax A B) (FunCatGrayOplax (FunCatLax B D) (FunCatLax A D))`,
+   two genuinely non-strict lax transformations $(\beta, \alpha)$ produce distinct horizontal
+   composites (`HigherCategory.laxOverLaxHorizPath1_ne_Path2`,
+   `HigherCategory.precompGrayHoriz_lhs_ne_rhs`) connected by opposite-polarity emergent
+   Gray interchanger modifications `HigherCategory.laxOverLaxChi` (in `FunCatLax`) and
+   `HigherCategory.precompGrayChi` (in `FunCatGrayOplax`) extracted from `.laxity`. In
+   `HigherCategory.CransGrayTensorCubes`, `HigherCategory.cubicalGrayMap2_equiv_curried`
+   and `HigherCategory.cubicalGrayMap3_equiv_curried` match 2- and 3-variable cubical
+   Gray maps (including the 3D Zamolodchikov hexagon law) to curried `FunCatLax` towers,
+   and `HigherCategory.syntheticGray3Cube` constructs a concrete 3-stage Gray cube
+   $\mathbf{I}^{\otimes 3}$ whose two hexagonal 2-cell composites are distinct
+   (`HigherCategory.gray3HexPath1_ne_HexPath2`) yet connected by a directed 3-cell
+   filler (`HigherCategory.gray3HexFiller3`).
+3. **Two-sided Ara–Guetta lax arrow, Gray $n$-cube, and lax comma $\omega$-categories.**
+   In `HigherCategory.GrayCommaAndSlices` and `HigherCategory.BiclosedGrayAndComplicialBicat`,
+   `HigherCategory.LaxArrowCat` ($[\mathbf{I}, C]_{\mathrm{lax}}$) and
+   `HigherCategory.OplaxArrowCat` receive both 1-line Crans–Gray covariant postcomposition
+   `HigherCategory.arLaxGrayMap` (`compGray WalkingArrow C D`) and contravariant domain
+   reindexing `HigherCategory.reindexGrayDomain` (`precompGray J K C`), iterate recursively into
+   all-$n$ Gray $n$-cube $\omega$-categories `HigherCategory.GrayCubeOmegaCat` satisfying
+   cubical face-degeneracy cancellation across all $n, i : \mathsf{Nat}$
+   (`HigherCategory.cubeFaceEval_degen_cancel`), and extend to Ara–Guetta lax comma and
+   lax coslice squares separating non-commuting 2-cell triangles from empty strict coslices
+   (`HigherCategory.walking2Cell_strictCoslice_botToTop_empty`).
+4. **Internalized slice action, Bénabou monads, $(a \circ -)$ self-representation, `IsProp` adjoint equivalences, and global `YonedaStrict2Cat` biequivalence.**
+   At the functor level (`HigherCategory.LaxFunctor`, `HigherCategory.MonadLaxBridge`),
+   `HigherCategory.normalLax_equiv_internalizedSliceAction` proves
+   `NormalLaxFunctor2 A B ≃ InternalizedSliceLaxAction2 A B`, while Bénabou's Monad Theorem
+   `HigherCategory.benabou_laxFunctor_terminal_equiv_monad` establishes
+   `LaxFunctor2 Terminal2Cat C ≃ MonadIn2Cat C` (separated from normal lax functors by
+   `HigherCategory.optionTerminalLax_not_normal`). At the category level
+   (`HigherCategory.SkewCategory`, `HigherCategory.Bicategory`,
+   `HigherCategory.SpanBicategory`, `HigherCategory.BicategoryCoherenceCore`),
+   postcomposition $a \mapsto (a \circ -)$ defines the Cayley–Yoneda self-representation
+   $R_w = \mathrm{Hom}_B(w, -) : B \leadsto \mathsf{Cat}_1$
+   (`HigherCategory.cayleyYonedaSelfRep`, `HigherCategory.cayleyYonedaPseudoSelfRep`)
+   extracting $\alpha_{a, b, c}$ and $\lambda_c$ by `rfl`
+   (`HigherCategory.skewCat_strictAssoc_equiv_selfRep_strictComp`), while directed
+   `HigherCategory.NatDoublingSkewCat` refutes `IsBicat -> Empty`
+   (`HigherCategory.natDoublingSkew_not_bicat`). Finally, `HigherCategory.BicategoryCoherenceCore`
+   formalizes general non-icon `HigherCategory.LaxTransfBicat` /
+   `HigherCategory.PseudoTransfBicat` and `HigherCategory.ModifBicat`, proves that internal
+   bicategorical adjoint equivalences form a mere proposition
+   (`HigherCategory.adjEquivCounit_isProp`, `HigherCategory.isAdjEquivBicat_isProp`,
+   separated from incoherent raw equivalences by `HigherCategory.boolXor_rawEquiv_not_isProp`),
+   packages coherent precomposition-pseudonatural representations into the strict 2-category
+   `HigherCategory.YonedaStrict2Cat` (`HigherCategory.yonedaStrict2Cat_assoc1_onAction_rfl`,
+   `HigherCategory.yonedaStrict2Cat_unit_onAction_rfl`), and constructs the **Global
+   Bicategorical Strictification / Biequivalence** `HigherCategory.yonedaGlobalBiequiv`
+   instantiated on `HigherCategory.SmallSpanBicat` (`HigherCategory.smallSpanGlobalBiequiv`
+   versus `HigherCategory.smallSpanBool_id_comp_id_ne_id`).
+5. **Kernel `v2.5.0` `DispSigma` Lax/Gray Grothendieck totalization and `CaTT` `WType` globular weak $(\infty, \omega)$ pasting schemes with genuine weak unitors (`HigherCategory.SyntheticDisplayedAndChevalleyFibrations`, `HigherCategory.CaTTGlobularWeakOmega`).**
+   Kernel `v2.5.0` generalizes polarized Grothendieck totalization from `Cat_cart` to
+   Gray-enriched families $E : \mathrm{CoAt2}(K) \to \mathsf{Cat}_{\mathrm{lax}}(u)$ via
+   `DispSigma K E` and `DispSigmaContra K H` (`0` new `Value` tags, keeping
+   `isStrict = false` to preserve `NC-1`), so projection and Cartesian/opCartesian
+   transport compute by `rfl` (`HigherCategory.dispSigma_fst_transport_rfl`) while
+   2-cell whiskering $(\theta_B, \theta_F) \triangleleft (p, \alpha)$ extracts forward
+   family laxity $E[\theta_B].\mathrm{laxity}(\alpha)$ without collapsing non-commuting
+   Gray squares (`HigherCategory.dispSigma_whisker_strict_collapse_empty`). Beyond
+   strict-unit Gray categories, `HigherCategory.CaTTGlobularWeakOmega` internalizes
+   Dean–Finster–Markakis–Reutter–Vicary inductive dyadic Batanin pasting trees
+   (`HigherCategory.BataninTree`, `HigherCategory.compileBataninTree`,
+   `HigherCategory.isPsContext`) and unbounded `WType` Finster–Mimram `CaTT` coherence
+   terms (`HigherCategory.CattTerm`), paired with browser-pure LCF `by cas_pasting`
+   synthesis of binary composition, associators, Mac Lane pentagon
+   (`HigherCategory.cattPentagon3SynthCert`), middle-four interchange
+   (`HigherCategory.cattInterchange3SynthCert`), and **genuine Simpson weak unitors**
+   $\mathrm{id}_1 \circ \mathrm{id}_1 \Rightarrow_1 \mathrm{id}_1$
+   (`HigherCategory.cattWeakUnit1SynthCert`, `HigherCategory.cattWeakUnitSelf2SynthCert`,
+   `HigherCategory.cattEckmannHiltonWeakUnit3SynthCert`), proving syntactic weak-unit
+   non-collapse (`HigherCategory.catt_weakUnit_free_noncollapse`) alongside sound
+   realization into `StrictCat 0` (`HigherCategory.realizeStrictCat_weakUnit1_sound`)
+   and `CatLax 1` (`HigherCategory.realizeCatLax1_hcomp2_gray_order_noncollapse`).
+6. **Kernel `v2.6.0` native `CommaCat` universal squares, `cattTermEq_sound` syntactic completeness, all-dimensional `BataninTree` pasting contractibility, and fundamental weak $\omega$-groupoid models $\Pi_\omega(X)$ (`HigherCategory.NativeCommaAndChevalleyAdjunctions`, `HigherCategory.CaTTSemanticModelsAndPiOmega`).**
+   Kernel `v2.6.0` internalizes native comma $\omega$-categories `CommaCat F G`,
+   `OplaxCommaCat F G`, and `CartCommaCat F G` (`0` new `Value` tags), from whose
+   `commaArrow` functor the emergent universal comma transformation
+   `HigherCategory.commaSquareTransf` extracts `.atObj` and `.laxity` judgmentally
+   by `rfl` (`HigherCategory.commaUniversalEquiv`). On the globular weak
+   $(\infty, \omega)$ side, `HigherCategory.CaTTSemanticModelsAndPiOmega` proves
+   Polish-prefix `WType` decoder inversion and syntactic completeness
+   `HigherCategory.cattTermEq_sound`, proves all-dimensional cellular pasting
+   contractibility `HigherCategory.piOmegaPasting_isContr` across every
+   `T : BataninTree` and every dimension $d \in \mathbb{N}$ via the Lumsdaine /
+   Van den Berg–Garner suspension shift $X \mapsto (x_0 =_X x_1)$, and interprets
+   all Simpson weak unitors, associators, Mac Lane pentagon 3-cells, and
+   2-loop Eckmann–Hilton commutativity inside $\Pi_\omega(X)$ for arbitrary HoTT
+   spaces—proving `HigherCategory.piOmegaCircle_loop_ne_id1` on $\Pi_\omega(S^1)$
+   and non-abelian 1-loop composition
+   `HigherCategory.piOmegaFigureEight_loops_not_comm` alongside 2-loop
+   commutativity `HigherCategory.piOmegaFigureEight_eckmannHilton2` on
+   $\Pi_\omega(S^1 \vee S^1)$!
+7. **Kernel `v2.8.0` 2D Diamond Profile Lattice $\mathsf{StrictCat} \subset \{\mathsf{GrayCat}, \mathsf{PseudoCat}\} \subset \mathsf{LaxCat}$, first-class whole & relative `Homd`, 5-law Szlachányi skew sharpness, `diagGrayLax` middle-four interchange, untruncated `SpanPseudoCat`, `WeakFunCat`, and the Qualified Coherence Triad (`HigherCategory.HomdSlicesAndSkewSharpness`, `HigherCategory.NativeWeakPathAndSpanPseudoCat`, `HigherCategory.GrayDiagonalAndDiamondUnification`, `HigherCategory.WeakTransformationsAndCaTTComparison`).**
+   Kernel `v2.8.0` organizes category profiles into a genuine **2D diamond** rather than a
+   linear hierarchy (`CatLax 0` separates
+   $\mathsf{GrayCat} \setminus \mathsf{PseudoCat}$ via the directed `WalkingArrow.seg`
+   interchanger, `WeakPath Circle` and `HigherCategory.SpanPseudoCat` separate
+   $\mathsf{PseudoCat} \setminus \mathsf{GrayCat}$, and `HigherCategory.NatDoublingNativeLaxCat`
+   separates $\mathsf{LaxCat} \setminus (\mathsf{GrayCat} \cup \mathsf{PseudoCat})$), restores
+   first-class whole and relative **Dependent Hom** $\mathrm{Homd}^{\pm}_{D, E, FF}$ across
+   `StrictCat` and `DispSigma` `GrayCat` families (`HigherCategory.homdWholeCatPlus_eq_relId`,
+   `HigherCategory.homdWholeCatMinus_eq_relId`, with emergent non-strict internalized displayed
+   action `HigherCategory.nw2EmergentNonStrictFdapp1_eq_seg`), proves 5-law Szlachányi
+   ($\rho_I \cdot \lambda_I = \mathrm{id}_I$) Street slice closure (`DecIn`/`DecOut`),
+   **Bilateral Cayley–Yoneda Self-Representation**
+   (`HigherCategory.skewCat_twoSidedStrict_equiv_bilateralCayleyStrict`), and four `0`-axiom
+   sharpness countermodels (`HigherCategory.pointedSet4Law_refutes_unitIdLaw`,
+   `HigherCategory.natDoubling_localHom_7_le_5_empty`,
+   `HigherCategory.clockDiv2_localAction_1_le_0_empty`,
+   `HigherCategory.boolRightProj_unilateralCayley_fails_rightIso`), proves the **Gray Diagonal
+   Middle-Four Interchange Theorem** (`HigherCategory.diagGrayLax_compositor_assoc` preserving
+   `NC-5` `LAX_DIAGONAL_FORBIDDEN`), constructs native weak $\omega$-groupoids `WeakPath X : PseudoCat u`
+   (including all 14 vertices and **9 facets of Stasheff's 5-input associahedron $K_5$**,
+   `HigherCategory.k5Circle5Loops4CellEquiv`) and **untruncated all-$\omega$
+   `HigherCategory.SpanPseudoCat : PseudoCat 2`** via `SliceCat (GrpdCat 0) (A \times B)` into
+   `CatCart 1` (`HigherCategory.circleSpanLoop3Cell_ne_id`), packages transformations in `HigherCategory.WeakFunCat`
+   for pseudo targets (paired with the
+   $7 \le 5$ skew postcomposition obstruction `HigherCategory.natDoubling_skewPostcomp_7_le_5_empty`),
+   and establishes the **Qualified Coherence Triad** (`HigherCategory.coherenceTriad_I_internalHoTTRebracketing`
+   qualified against Simpson's 1998 $S^2$ strict-3-groupoid theorem,
+   `HigherCategory.coherenceTriad_II_untruncatedSpanLinearEmbed`, and
+   `HigherCategory.coherenceTriad_III_bicatNativeRealizations`), retaining `CaTT` strictly as
+   an independent external globular comparison benchmark interpreted structurally into native
+   `WeakPath X` (`HigherCategory.evalCatt1InWeakPath_subst`,
+   `HigherCategory.evalCatt_figureEight_comp1_noncomm`).
+
+<!-- evidence:GRAY-CURRYING-AND-CAYLEY-YONEDA-SELF-REP -->
+
+```en
+import HigherCategory.MonadLaxBridge
+import HigherCategory.CransGrayTensorCubes
+import HigherCategory.GrayCommaAndSlices
+import HigherCategory.BicategoryCoherenceCore
+import HigherCategory.BiclosedGrayAndComplicialBicat
+
+namespace Vol0.Ch28.NonStrictHierarchy
+
+open HigherCategory
+
+def stagedGray3Cube :
+    Functor WalkingArrow (FunCatLax WalkingArrow (FunCatLax WalkingArrow (CatCart 0))) :=
+  syntheticGray3Cube
+
+def biclosedFlipGrayEquiv (X Y Z : StrictCat 0) :
+    Functor X (FunCatLax Y Z) ≃ Functor Y (FunCatGrayOplax X Z) :=
+  nativeFlipGray_equiv X Y Z
+
+def araGuettaLaxArrowGrayMap (C D : StrictCat 0) :
+    Functor (FunCatLax C D) (FunCatLax (LaxArrowCat C) (LaxArrowCat D)) :=
+  arLaxGrayMap C D
+
+def araGuettaDomainReindex (J K C : StrictCat 0) :
+    Functor (FunCatLax J K) (FunCatGrayOplax (FunCatLax K C) (FunCatLax J C)) :=
+  reindexGrayDomain J K C
+
+theorem cayleyYoneda_extracts_assoc_rfl
+    (B : SkewCat) (w x y z : skObj B)
+    (a : skHom1 B y z) (b : skHom1 B x y) (c : skHom1 B w x) :
+    (lskCompositor B (cayleyYonedaSelfRep B w).fst x y z a b).fst c =
+      skAssoc B w x y z a b c :=
+  rfl
+
+def benabou_monad_bridge (C : Strict2Cat) :
+    LaxFunctor2 Terminal2Cat C ≃ MonadIn2Cat C :=
+  benabou_laxFunctor_terminal_equiv_monad C
+
+theorem bicat_adjEquiv_prop
+    (B : Bicat) (hUnivHom : IsLocallyUnivalentBicat B)
+    (x y : skObj B.fst) (f : skHom1 B.fst x y) :
+    IsProp (IsAdjEquivBicat B x y f) :=
+  isAdjEquivBicat_isProp B hUnivHom x y f
+
+def smallSpan_global_strictification :
+    BiequivBicat SmallSpanBicat (strict2CatToBicat (YonedaCoherentStrict2Cat SmallSpanBicat)) :=
+  smallSpanGlobalBiequiv
+
+theorem smallSpanBool_unit_non_strict :
+    skComp1 SmallSpanSkewCat BoolSmallSet BoolSmallSet BoolSmallSet
+      (skId1 SmallSpanSkewCat BoolSmallSet)
+      (skId1 SmallSpanSkewCat BoolSmallSet) =
+    skId1 SmallSpanSkewCat BoolSmallSet -> Empty :=
+  smallSpanBool_id_comp_id_ne_id
+
+end Vol0.Ch28.NonStrictHierarchy
+```
+
 The result is deliberately asymmetric. Groupoidal realization explains how
 directed coherence may become invertible; the Gray direction explains why it
-should not have been erased beforehand. [Chapter 29](#chapter-29) now uses the
+should not have been erased beforehand.
+
+The classifier accepts `CatLax 0 : GrayCat 1` and rejects the corresponding
+`PseudoCat 1` judgment. The transformation between the two constant functors
+has a component `WalkingArrow.seg` with no inverse. The ambient classifier here
+is important. The functor category `FunCatLax WalkingArrow WalkingArrow` itself
+is strict.
+
+For a pseudo target, `WeakFunCat` packages coherent hom types and operations on
+the underlying transformation data. For a strict target, `CoherentWeakFunCat`
+also proves closure of the coherent subtype. In particular,
+`vcompWeakLaxTransf_compPrism` supplies the six-step prism for composition.
+Universe polymorphism lets the target be `GrpdCat 0` at level one. [Chapter 29](#chapter-29) now uses the
 same retained action recursively: a dependent arrow between dependent arrows
 becomes a simplex with another dimension. [Chapter 30](#chapter-30) returns to
 universal structure and keeps the same higher action through products,

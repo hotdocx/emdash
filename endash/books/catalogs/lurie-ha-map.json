@@ -546,7 +546,7 @@
       "mathlibRef": "CategoryTheory.Monoidal.Category",
       "title": "Monoidal, Braided, Symmetric, and Closed Monoidal Categories",
       "classicalMechanism": "CoCartesian fibrations C^⊗ -> Fin_* encoding homotopy-coherent associative and commutative tensor products.",
-      "syntheticEndashMechanism": "MonoidalCat1, BraidedMonoidalCat1, SymmetricMonoidalCat1, and ClosedMonoidalCat1 with Bool instances + NC-15b Part 1 non-braided endofunctor composition refutation.",
+      "syntheticEndashMechanism": "1-truncated MonoidalCat1, BraidedMonoidalCat1, SymmetricMonoidalCat1, & ClosedMonoidalCat1 (+ NC-15b non-braided refutation); v2.8.0 compares pointed monoidal data with reduced Segal spines in every arity. Maps use the extracted monoidal data. H^2 and H^3 distinguish binary and associator choices. Fin_* factorization is unique up to the commuting pointed bijection.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-11",
@@ -573,6 +573,16 @@
           "kind": "en",
           "module": "CategoryTheory.MonoidalDay",
           "symbol": "CategoryTheory.endoBoolMonoidal_not_braided"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.PointedFinSetOperadCore",
+          "symbol": "HigherAlgebra.factorFinStar"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.PointedFinSetOperadCore",
+          "symbol": "HigherAlgebra.finStarFactorization_arity_eq"
         }
       ]
     },
@@ -622,7 +632,7 @@
       "mathlibRef": "Algebra.Category.CommAlgCat",
       "title": "Tensor Product A ⊗ B as Categorical Coproduct in CommAlg(C)",
       "classicalMechanism": "Symmetric monoidal tensor product furnishing finite coproducts in CAlg(C) via operadic pushouts.",
-      "syntheticEndashMechanism": "AssocAlg, CommAlg, middle-four interchange, universal coproduct equivalence commAlg_tensor_coproduct_universal_equiv, & NC-15b Part 2a M_2(F_2) non-commutativity.",
+      "syntheticEndashMechanism": "The set-level development proves the coproduct equivalence for CommAlg and non-commutativity of M_2(F_2). The v2.8.0 list examples now use lawful groupoid maps and natural comparisons. Composition preserves the monoidal laws. The split spine comparison includes map and icon equivalences and arrow action at every arity. The homomorphism universal property has set targets. Chapter 8 separately treats recursive word extensions into spaces.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-21",
@@ -649,6 +659,46 @@
           "kind": "en",
           "module": "HigherAlgebra.AlgebrasModules",
           "symbol": "HigherAlgebra.mat2F2_not_commutative"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.AssociativeHigherAlgebraComparison",
+          "symbol": "HigherAlgebra.c2ToBC2_h2_not_monoidally_equiv"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.AssociativeHigherAlgebraComparison",
+          "symbol": "HigherAlgebra.dwAssociator_no_id_trivialization"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.AssociativeHigherAlgebraComparison",
+          "symbol": "HigherAlgebra.freeListSpaceE1Monoid"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.AssociativeHigherAlgebraComparison",
+          "symbol": "HigherAlgebra.listTensorator"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.AssociativeSpines",
+          "symbol": "HigherAlgebra.splitEdgeComp"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.AssociativeSpines",
+          "symbol": "HigherAlgebra.iconEquiv"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.AssociativeSpines",
+          "symbol": "HigherAlgebra.mapEquiv"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.MonoidalComposition",
+          "symbol": "HigherAlgebra.monoidalComp"
         }
       ]
     },
@@ -659,7 +709,7 @@
       "mathlibRef": "Algebra.Homology.GroupHomology",
       "title": "Modules LMod_A, Relative Tensor Product M ⊗_A N, Scalar Extension, & Two-Sided Bar Tor^A_*",
       "classicalMechanism": "Geometric realization |Bar_*(M, A, N)| of the simplicial two-sided Bar construction computing relative tensor products in Mod_A.",
-      "syntheticEndashMechanism": "LMod/RMod/BMod, free-forgetful adjunction, RelTensorSet via Pushout+Trunc0, scalar extension-restriction adjunction, & LCF-certified `by cas_bar_tor` Bar homology (incl. Z[C_2] group homology).",
+      "syntheticEndashMechanism": "0-truncated LMod/RMod/BMod, free-forgetful adjunction, RelTensorSet via Pushout+Trunc0, scalar extension-restriction adjunction, & `by cas_bar_tor` Bar homology; complemented in v2.8.0 by 0-connected ConnectedInfinityGrp family G-actions BG -> Grpd u, non-faithful EquivMap FamilyMaps separation over Circle, & uaBoolFlip monodromy.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-12",
@@ -693,6 +743,16 @@
           "kind": "en",
           "module": "HigherAlgebra.BarHochschild",
           "symbol": "HigherAlgebra.z_c2_bar_tor1_group_homology_z2"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.ConnectedDeloopingActions",
+          "symbol": "HigherAlgebra.familyMaps_varying_ne_constant"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.ConnectedDeloopingActions",
+          "symbol": "HigherAlgebra.circleBoolTwist_no_global_section"
         }
       ]
     },
@@ -877,7 +937,7 @@
       "stacksTag": "0FFK",
       "title": "Sphere Spectrum Unit S := Σ^∞ S^0_* and Symmetric Monoidal Smash Pairing on Spectra",
       "classicalMechanism": "Day-convolution symmetric monoidal smash product on Sp with sphere spectrum S as unit corepresenting Ω^∞.",
-      "syntheticEndashMechanism": "SpherePrespectrum := Σ^∞ S^0_*, left/right smash unit equivalences, graded smash symmetry, bidegree Day smash-mapping adjunction, & Ω^∞ corepresentability.",
+      "syntheticEndashMechanism": "SpherePrespectrum := Σ^∞ S^0_*, left/right levelwise smash unit equivalences, graded smash symmetry, bidegree Day smash-mapping adjunction (qualified: bidegree space-level DaySpectrumPairing extended in v2.8.0 by CoherentDaySpectrumPairing with a chosen left assembly and pointwise left-bond homotopy), & Ω^∞ corepresentability.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-17",
@@ -910,6 +970,11 @@
           "kind": "en",
           "module": "HigherAlgebra.SymmetricMonoidalSpectra",
           "symbol": "HigherAlgebra.sphere_spectrum_corepresents_zeroth_space"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.SymmetricMonoidalSpectra",
+          "symbol": "HigherAlgebra.CoherentDaySpectrumPairing"
         }
       ]
     },
@@ -1138,7 +1203,7 @@
       "mathlibRef": "CategoryTheory.FinCategory.Basic",
       "title": "Pointed Finite Sets Fin_*, Symmetric Group Cores BΣ_n, and ∞-Group Loop Recovery",
       "classicalMechanism": "Segal operator category Fin_* whose pointed core on ⟨n⟩_* has automorphism group Σ_n, classifying symmetric monoidal / E_∞ structures and ∞-group deloopings.",
-      "syntheticEndashMechanism": "Synthetic InfinityGrp1 loop recovery infGrpToGrp1 + constructive Segal pointed-finite-set core equivalence PointedFinSetCore n ≃ Perm(FinSum n) (0 axioms).",
+      "syntheticEndashMechanism": "Pointed InfinityGrp1 loop recovery infGrpToGrp1 (qualified in v2.8.0 via ConnectedInfinityGrp 0-connectedness + disconnected Bool countermodel) + PointedFinSetCore n ≃ Perm(FinSum n) + full category Fin_* with inert projections, active-not-inert separation, unique active/inert factorization, & Segal decomposition (0 axioms).",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-26",
@@ -1165,6 +1230,21 @@
           "kind": "en",
           "module": "Combinatorics.PermutationsSign",
           "symbol": "Combinatorics.sgnPerm_mul"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.ConnectedDeloopingActions",
+          "symbol": "HigherAlgebra.ConnectedInfinityGrp"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.PointedFinSetOperadCore",
+          "symbol": "HigherAlgebra.activeFold2To1_not_isInert"
+        },
+        {
+          "kind": "en",
+          "module": "HigherAlgebra.PointedFinSetOperadCore",
+          "symbol": "HigherAlgebra.finStarFactorization_mediating_unique"
         }
       ]
     },

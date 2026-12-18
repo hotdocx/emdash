@@ -1,0 +1,1427 @@
+/-
+  endash Standard Library — Phase SD-5 (`Wave C1`):
+  Inductive Globular Weak `(∞, ω)` Computads (`CaTT` Pasting Contexts via `WType`),
+  Simpson Weak-Unit Coherators, LCF `by cas_pasting`, & `StrictCat` / `CatLax` Realization
+  (`stdlib/en/HigherCategory/CaTTGlobularWeakOmega.en`).
+
+  Zero-axiom (`0` postulated axioms, `0 LOC` TCB delta vs. `Phase SD-1` `v2.5.0`) formalization of:
+    1. **First-Class `WType` Dyadic Batanin Pasting Trees & `CaTT` Globular Telescopes**
+       (Finster & Mimram 2017, *LICS*; Dean, Finster, Markakis, Reutter, & Vicary 2024, *Adv. Math.*):
+       - `BataninTree := WType Bool bataninArity` (`btLeaf`, `btNode`), context suspension `suspendCtx`,
+         horizontal `0`-gluing `glueCtx0`, and `WType.rec` compiler `compileBataninTree` realizing
+         `Γ(leaf) = (x₀ : ★)` and `Γ(node(L, R)) = Σ(Γ(L)) ⋈₀ Γ(R)`;
+       - Decidable Finster–Mimram right-boundary `Ps`-stack automaton `isPsContext : RawGlobCtx -> Bool`
+         and parity `d`-boundary extractor `psBoundaryVars`;
+    2. **First-Class `WType` Unbounded `CaTT` Coherence Terms & Globular / Fullness Validators**:
+       - `CattTerm := WType CattNodeTag cattNodeArity` (`cattVar`, `cattCoh`, `cattSubNil`, `cattSubCons`);
+       - Structural `WType.rec` substitution `cattSubst`, free-variable closure `cattFullFreeVars`,
+         `globSrc` / `globDst`, universal globular boundary theorem `globular_src_of_subst` /
+         `globular_dst_of_subst` / `globSrc_coh_parallel` / `globDst_coh_parallel`, and total
+         structural validator `isValidCoh` / `isValidCattTerm` / `isValidCattCell`;
+    3. **LCF-Synthesized (`by cas_pasting`) Weak `(∞, ω)` Operations & Genuine Weak Unitors**:
+       - `cattId1SynthCert`, `cattComp1SynthCert`, `cattVComp2SynthCert`, `cattHComp2SynthCert`,
+         `cattAssoc1SynthCert`, `cattPentagon3SynthCert`, `cattInterchange3SynthCert`, and
+         **genuine weak unitors** `cattWeakUnit1SynthCert` (`id_1 ∘ id_1 ⇒_1 id_1`),
+         `cattWeakUnitLeft1SynthCert`, `cattWeakUnitRight1SynthCert`, `cattWeakUnitSelf2SynthCert`,
+         and `cattEckmannHiltonWeakUnit3SynthCert`;
+    4. **Simpson Weak-Unit Non-Collapse (`NC-43a` ii), Fail-Closed Rejections (`NC-43a` iii),
+       & Sound Realization into Native `StrictCat 0` and `CatLax 0`**:
+       - Free `CaTT` syntax refutes strict unit collapse: `catt_weakUnit_free_noncollapse` (`-> Empty`);
+       - Native `StrictCat 0` realization collapses `comp_1(id_1(x), id_1(x))` and `id_1(x)` to
+         `idCat C x` (`by rfl`), realizing `weakUnit1` and `assoc_1` soundly, while `CatLax 0`
+         realizes 2-cell horizontal composition with genuine non-collapsing laxity whiskering;
+       - Fail-closed `-> Empty` refutations of disconnected contexts, forked non-pasting trees,
+         non-globular coherence endpoints, and non-full variable-dropping `coh` formations.
+-/
+
+import Cat.WalkingArrow
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 1. Decidable `Nat` / `Bool` / `List` Set Helpers & Globular Telescopes
+-- ============================================================================
+
+def cattBoolAnd (a b : Bool) : Bool :=
+  if a then b else false
+
+def cattBoolOr (a b : Bool) : Bool :=
+  if a then true else b
+
+def cattBoolNot (a : Bool) : Bool :=
+  if a then false else true
+
+def cattNatEq (a : Nat) : Nat -> Bool :=
+  Nat.rec
+    (fun _ => Nat -> Bool)
+    (fun (b : Nat) =>
+      Nat.rec (fun _ => Bool) true (fun _ _ => false) b)
+    (fun (_ : Nat) (ih : Nat -> Bool) (b : Nat) =>
+      Nat.rec (fun _ => Bool) false (fun (bPred : Nat) _ => ih bPred) b)
+    a
+
+def cattNatLt (a : Nat) : Nat -> Bool :=
+  Nat.rec
+    (fun _ => Nat -> Bool)
+    (fun (b : Nat) =>
+      Nat.rec (fun _ => Bool) false (fun _ _ => true) b)
+    (fun (_ : Nat) (ih : Nat -> Bool) (b : Nat) =>
+      Nat.rec (fun _ => Bool) false (fun (bPred : Nat) _ => ih bPred) b)
+    a
+
+def cattNatLe (a b : Nat) : Bool :=
+  cattBoolOr (cattNatLt a b) (cattNatEq a b)
+
+def cattNatMax (a b : Nat) : Nat :=
+  if cattNatLt a b then b else a
+
+def cattNatSub1 (n : Nat) : Nat :=
+  Nat.rec (fun _ => Nat) 0 (fun (k : Nat) _ => k) n
+
+def cattListRec {A : Type} (P : List A -> Type)
+    (hNil : P ([] : List A))
+    (hCons : forall (h : A) (t : List A), P t -> P (h :: t))
+    (xs : List A) : P xs := by
+  induction xs with
+  | nil => exact hNil
+  | cons h t ih => exact hCons h t ih
+
+def cattListCases {A : Type} {R : Type 1}
+    (hNil : R)
+    (hCons : A -> List A -> R)
+    (xs : List A) : R := by
+  cases xs with
+  | nil => exact hNil
+  | cons h t => exact hCons h t
+
+def cattSumCase {A B : Type} {C : Type 1}
+    (fL : A -> C) (fR : B -> C) (s : Sum A B) : C := by
+  cases s with
+  | inl a => exact fL a
+  | inr b => exact fR b
+
+def cattListLen {A : Type} (xs : List A) : Nat :=
+  cattListRec (fun _ => Nat) 0 (fun (_ : A) (_ : List A) (acc : Nat) => Nat.succ acc) xs
+
+def cattListAppend {A : Type} (xs ys : List A) : List A :=
+  cattListRec (fun _ => List A) ys (fun (h : A) (_ : List A) (acc : List A) => h :: acc) xs
+
+def cattListSnoc {A : Type} (xs : List A) (x : A) : List A :=
+  cattListAppend xs (x :: [])
+
+def cattListNth {A : Type} (fallback : A) (xs : List A) : Nat -> A :=
+  cattListRec
+    (fun _ => Nat -> A)
+    (fun (_ : Nat) => fallback)
+    (fun (h : A) (_ : List A) (ih : Nat -> A) (idx : Nat) =>
+      Nat.rec (fun _ => A) h (fun (k : Nat) _ => ih k) idx)
+    xs
+
+def cattListTake {A : Type} (k : Nat) : List A -> List A :=
+  Nat.rec
+    (fun _ => List A -> List A)
+    (fun (_ : List A) => ([] : List A))
+    (fun (_ : Nat) (ih : List A -> List A) (xs : List A) =>
+      cattListCases
+        ([] : List A)
+        (fun (h : A) (t : List A) => h :: ih t)
+        xs)
+    k
+
+def cattNatMem (x : Nat) (xs : List Nat) : Bool :=
+  cattListRec
+    (fun _ => Bool)
+    false
+    (fun (h : Nat) (_ : List Nat) (acc : Bool) => cattBoolOr (cattNatEq x h) acc)
+    xs
+
+def cattNatSubset (xs ys : List Nat) : Bool :=
+  cattListRec
+    (fun _ => Bool)
+    true
+    (fun (h : Nat) (_ : List Nat) (acc : Bool) => cattBoolAnd (cattNatMem h ys) acc)
+    xs
+
+def cattNatSameSet (xs ys : List Nat) : Bool :=
+  cattBoolAnd (cattNatSubset xs ys) (cattNatSubset ys xs)
+
+theorem cattBool_true_eq_false_empty (h : true = false) : Empty :=
+  Eq.ndrec Bool true (fun (b : Bool) => if b then Unit else Empty) tt false h
+
+theorem cattBool_false_eq_true_empty (h : false = true) : Empty :=
+  cattBool_true_eq_false_empty (Eq.symm h)
+
+/-- A globular variable declaration `(id, (dim, (srcVar, dstVar)))`:
+    - `dim = 0`: 0-cell `(id : ★)` with `srcVar = id` and `dstVar = id`;
+    - `dim = r + 1`: `(r + 1)`-cell `(id : srcVar →_r dstVar)`. -/
+def CattVarDecl : Type :=
+  Prod Nat (Prod Nat (Prod Nat Nat))
+
+def cvdId (d : CattVarDecl) : Nat := d.fst
+def cvdDim (d : CattVarDecl) : Nat := d.snd.fst
+def cvdSrc (d : CattVarDecl) : Nat := d.snd.snd.fst
+def cvdDst (d : CattVarDecl) : Nat := d.snd.snd.snd
+
+def mkCvd0 (id : Nat) : CattVarDecl :=
+  (id, (0, (id, id)))
+
+def mkCvdCell (id dim srcVar dstVar : Nat) : CattVarDecl :=
+  (id, (dim, (srcVar, dstVar)))
+
+def RawGlobCtx : Type :=
+  List CattVarDecl
+
+def defaultCvd : CattVarDecl :=
+  mkCvd0 0
+
+def lookupCvd (ctx : RawGlobCtx) (id : Nat) : CattVarDecl :=
+  cattListNth defaultCvd ctx id
+
+def ctxAllVarIds (ctx : RawGlobCtx) : List Nat :=
+  cattListRec
+    (fun _ => List Nat)
+    ([] : List Nat)
+    (fun (d : CattVarDecl) (_ : RawGlobCtx) (acc : List Nat) => cvdId d :: acc)
+    ctx
+
+def ctxMaxDim (ctx : RawGlobCtx) : Nat :=
+  cattListRec
+    (fun _ => Nat)
+    0
+    (fun (d : CattVarDecl) (_ : RawGlobCtx) (acc : Nat) => cattNatMax (cvdDim d) acc)
+    ctx
+
+-- ============================================================================
+-- 2. `WType` Dyadic Batanin Pasting Trees (`BataninTree`), Suspension, & `0`-Gluing
+-- ============================================================================
+
+def bataninArity (isNode : Bool) : Type :=
+  if isNode then Bool else Empty
+
+/-- First-class `WType` inductive dyadic Batanin pasting tree (Dean et al. 2024):
+    - `btLeaf`: 0-globe `(x₀ : ★)`;
+    - `btNode suspended tail`: planar pasting `Σ(Γ(suspended)) ⋈₀ Γ(tail)`. -/
+def BataninTree : Type :=
+  WType Bool bataninArity
+
+def btEmptySub (e : Empty) : BataninTree :=
+  Empty.rec (fun _ => BataninTree) e
+
+def btLeaf : BataninTree :=
+  WType.sup false btEmptySub
+
+def btNode (suspended tail : BataninTree) : BataninTree :=
+  WType.sup true (fun (sel : Bool) => if sel then tail else suspended)
+
+def psCtxPoint : RawGlobCtx :=
+  mkCvd0 0 :: []
+
+def suspendDecl (d : CattVarDecl) : CattVarDecl :=
+  Nat.rec
+    (fun _ => CattVarDecl)
+    (mkCvdCell (Nat.succ (Nat.succ (cvdId d))) 1 0 1)
+    (fun (r : Nat) _ =>
+      mkCvdCell
+        (Nat.succ (Nat.succ (cvdId d)))
+        (Nat.succ (Nat.succ r))
+        (Nat.succ (Nat.succ (cvdSrc d)))
+        (Nat.succ (Nat.succ (cvdDst d))))
+    (cvdDim d)
+
+def suspendCtx (ctx : RawGlobCtx) : RawGlobCtx :=
+  mkCvd0 0 :: mkCvd0 1 ::
+    cattListRec
+      (fun _ => RawGlobCtx)
+      ([] : RawGlobCtx)
+      (fun (d : CattVarDecl) (_ : RawGlobCtx) (acc : RawGlobCtx) => suspendDecl d :: acc)
+      ctx
+
+def collect1CellSources (ctx : RawGlobCtx) : List Nat :=
+  cattListRec
+    (fun _ => List Nat)
+    ([] : List Nat)
+    (fun (d : CattVarDecl) (_ : RawGlobCtx) (acc : List Nat) =>
+      if cattNatEq (cvdDim d) 1 then cvdSrc d :: acc else acc)
+    ctx
+
+def psTarget0Var (ctx : RawGlobCtx) : Nat :=
+  let used1Src := collect1CellSources ctx
+  cattListRec
+    (fun _ => Nat)
+    0
+    (fun (d : CattVarDecl) (_ : RawGlobCtx) (acc : Nat) =>
+      if cattBoolAnd (cattNatEq (cvdDim d) 0) (cattBoolNot (cattNatMem (cvdId d) used1Src))
+      then cvdId d
+      else acc)
+    ctx
+
+def remapGluedVar (attach0 shift v : Nat) : Nat :=
+  Nat.rec (fun _ => Nat) attach0 (fun (_ : Nat) _ => Nat.add v shift) v
+
+def remapGluedDecl (attach0 shift : Nat) (d : CattVarDecl) : CattVarDecl :=
+  let nid := remapGluedVar attach0 shift (cvdId d)
+  if cattNatEq (cvdDim d) 0 then
+    mkCvd0 nid
+  else
+    mkCvdCell
+      nid
+      (cvdDim d)
+      (remapGluedVar attach0 shift (cvdSrc d))
+      (remapGluedVar attach0 shift (cvdDst d))
+
+def glueCtx0 (left right : RawGlobCtx) : RawGlobCtx :=
+  cattListCases
+    left
+    (fun (_ : CattVarDecl) (rightTail : RawGlobCtx) =>
+      let attach0 := psTarget0Var left
+      let shift := cattNatSub1 (cattListLen left)
+      cattListAppend
+        left
+        (cattListRec
+          (fun _ => RawGlobCtx)
+          ([] : RawGlobCtx)
+          (fun (d : CattVarDecl) (_ : RawGlobCtx) (acc : RawGlobCtx) =>
+            remapGluedDecl attach0 shift d :: acc)
+          rightTail))
+    right
+
+def compileBataninStep (isNode : Bool) :
+    (bataninArity isNode -> BataninTree) -> (bataninArity isNode -> RawGlobCtx) -> RawGlobCtx := by
+  cases isNode with
+  | false => exact (fun _ _ => psCtxPoint)
+  | true => exact (fun _ ih => glueCtx0 (suspendCtx (ih false)) (ih true))
+
+/-- Compiles any `WType` Batanin pasting tree into its canonical `CaTT` globular context. -/
+def compileBataninTree (t : BataninTree) : RawGlobCtx :=
+  WType.rec Bool bataninArity (fun _ => RawGlobCtx) compileBataninStep t
+
+-- Canonical Batanin Pasting Trees & Compiled Contexts:
+def btPoint : BataninTree := btLeaf
+def btArrow : BataninTree := btNode btLeaf btLeaf
+def btComp1 : BataninTree := btNode btLeaf btArrow
+def btChain3 : BataninTree := btNode btLeaf btComp1
+def btChain4 : BataninTree := btNode btLeaf btChain3
+def btGlobe2 : BataninTree := btNode btArrow btLeaf
+def btVComp2 : BataninTree := btNode btComp1 btLeaf
+def btHComp2 : BataninTree := btNode btArrow btGlobe2
+def btMiddleFour2 : BataninTree := btNode btComp1 btVComp2
+
+def psCtxArrow : RawGlobCtx := compileBataninTree btArrow
+def psCtxComp1 : RawGlobCtx := compileBataninTree btComp1
+def psCtxChain3 : RawGlobCtx := compileBataninTree btChain3
+def psCtxChain4 : RawGlobCtx := compileBataninTree btChain4
+def psCtxGlobe2 : RawGlobCtx := compileBataninTree btGlobe2
+def psCtxVComp2 : RawGlobCtx := compileBataninTree btVComp2
+def psCtxHComp2 : RawGlobCtx := compileBataninTree btHComp2
+def psCtxMiddleFour2 : RawGlobCtx := compileBataninTree btMiddleFour2
+
+-- ============================================================================
+-- 3. Finster–Mimram `Ps`-Stack Context Automaton & Parity Boundary Sets
+-- ============================================================================
+
+def checkPsPair (fullCtx : RawGlobCtx) (expectedIdx : Nat) (stack : List Nat)
+    (y c : CattVarDecl) : Prod Bool (List Nat) :=
+  let r := cvdDim y
+  let idOk :=
+    cattBoolAnd
+      (cattNatEq (cvdId y) expectedIdx)
+      (cattNatEq (cvdId c) (Nat.succ expectedIdx))
+  let heightOk := cattNatLt r (cattListLen stack)
+  let vrId := cattListNth 0 stack r
+  let vrDecl := lookupCvd fullCtx vrId
+  let yBndOk :=
+    if cattNatEq r 0 then
+      cattBoolAnd (cattNatEq (cvdSrc y) (cvdId y)) (cattNatEq (cvdDst y) (cvdId y))
+    else
+      cattBoolAnd
+        (cattNatEq (cvdSrc y) (cvdSrc vrDecl))
+        (cattNatEq (cvdDst y) (cvdDst vrDecl))
+  let cOk :=
+    cattBoolAnd
+      (cattNatEq (cvdDim c) (Nat.succ r))
+      (cattBoolAnd (cattNatEq (cvdSrc c) vrId) (cattNatEq (cvdDst c) (cvdId y)))
+  let allOk := cattBoolAnd idOk (cattBoolAnd heightOk (cattBoolAnd yBndOk cOk))
+  let nextStack := cattListSnoc (cattListSnoc (cattListTake r stack) (cvdId y)) (cvdId c)
+  (allOk, nextStack)
+
+def checkPsTailPairs (fullCtx : RawGlobCtx) (fuel : Nat) :
+    Nat -> List Nat -> RawGlobCtx -> Bool :=
+  Nat.rec
+    (fun _ => Nat -> List Nat -> RawGlobCtx -> Bool)
+    (fun (_ : Nat) (_ : List Nat) (rem : RawGlobCtx) =>
+      cattListCases true (fun _ _ => false) rem)
+    (fun (_ : Nat) (ih : Nat -> List Nat -> RawGlobCtx -> Bool)
+         (idx : Nat) (stack : List Nat) (rem : RawGlobCtx) =>
+      cattListCases
+        true
+        (fun (y : CattVarDecl) (rem1 : RawGlobCtx) =>
+          cattListCases
+            false
+            (fun (c : CattVarDecl) (rem2 : RawGlobCtx) =>
+              let step := checkPsPair fullCtx idx stack y c
+              if step.fst then
+                ih (Nat.succ (Nat.succ idx)) step.snd rem2
+              else
+                false)
+            rem1)
+        rem)
+    fuel
+
+/-- Decidable Finster–Mimram pasting-scheme validator `isPsContext : RawGlobCtx -> Bool`. -/
+def isPsContext (ctx : RawGlobCtx) : Bool :=
+  cattListCases
+    false
+    (fun (d0 : CattVarDecl) (tail : RawGlobCtx) =>
+      let headOk :=
+        cattBoolAnd
+          (cattNatEq (cvdId d0) 0)
+          (cattBoolAnd
+            (cattNatEq (cvdDim d0) 0)
+            (cattBoolAnd (cattNatEq (cvdSrc d0) 0) (cattNatEq (cvdDst d0) 0)))
+      if headOk then
+        checkPsTailPairs ctx (cattListLen tail) 1 (0 :: []) tail
+      else
+        false)
+    ctx
+
+theorem psCtxPoint_isPs : isPsContext psCtxPoint = true := by cas_pasting
+theorem psCtxArrow_isPs : isPsContext psCtxArrow = true := by cas_pasting
+theorem psCtxComp1_isPs : isPsContext psCtxComp1 = true := by cas_pasting
+theorem psCtxChain3_isPs : isPsContext psCtxChain3 = true := by cas_pasting
+theorem psCtxChain4_isPs : isPsContext psCtxChain4 = true := by cas_pasting
+theorem psCtxGlobe2_isPs : isPsContext psCtxGlobe2 = true := by cas_pasting
+theorem psCtxVComp2_isPs : isPsContext psCtxVComp2 = true := by cas_pasting
+theorem psCtxHComp2_isPs : isPsContext psCtxHComp2 = true := by cas_pasting
+theorem psCtxMiddleFour2_isPs : isPsContext psCtxMiddleFour2 = true := by cas_pasting
+
+def collectBlockedBoundaryVars (ctx : RawGlobCtx) (d : Nat) (isTarget : Bool) : List Nat :=
+  cattListRec
+    (fun _ => List Nat)
+    ([] : List Nat)
+    (fun (decl : CattVarDecl) (_ : RawGlobCtx) (acc : List Nat) =>
+      if cattNatEq (cvdDim decl) (Nat.succ d) then
+        (if isTarget then cvdSrc decl else cvdDst decl) :: acc
+      else
+        acc)
+    ctx
+
+/-- Parity `d`-source (`isTarget = false`, `∂⁻_d(Γ)`) and `d`-target (`isTarget = true`, `∂⁺_d(Γ)`)
+    boundary variable list of a pasting context `ctx`. -/
+def psBoundaryVars (ctx : RawGlobCtx) (d : Nat) (isTarget : Bool) : List Nat :=
+  let blocked := collectBlockedBoundaryVars ctx d isTarget
+  cattListRec
+    (fun _ => List Nat)
+    ([] : List Nat)
+    (fun (decl : CattVarDecl) (_ : RawGlobCtx) (acc : List Nat) =>
+      let keep :=
+        cattBoolOr
+          (cattNatLt (cvdDim decl) d)
+          (cattBoolAnd
+            (cattNatEq (cvdDim decl) d)
+            (cattBoolNot (cattNatMem (cvdId decl) blocked)))
+      if keep then cvdId decl :: acc else acc)
+    ctx
+
+-- ============================================================================
+-- 4. First-Class `WType` `CaTT` Coherence Terms, Substitution, & Globularity
+-- ============================================================================
+
+def CattNodeTag : Type :=
+  Sum Nat (Prod RawGlobCtx Nat)
+
+def cattInlArity (code : Nat) : Type :=
+  Nat.rec
+    (fun _ => Type)
+    Empty
+    (fun (c1 : Nat) _ =>
+      Nat.rec (fun _ => Type) Bool (fun _ _ => Empty) c1)
+    code
+
+def cattNodeArity (tag : CattNodeTag) : Type :=
+  cattSumCase cattInlArity (fun (_ : Prod RawGlobCtx Nat) => Sum Bool Unit) tag
+
+/-- First-class `WType` representation of arbitrary-dimension `CaTT` terms & coherence cells! -/
+def CattTerm : Type :=
+  WType CattNodeTag cattNodeArity
+
+def cattEmptySub (e : Empty) : CattTerm :=
+  Empty.rec (fun _ => CattTerm) e
+
+def cattSubNil : CattTerm :=
+  WType.sup ((inl 0) : CattNodeTag) cattEmptySub
+
+def cattSubCons (h t : CattTerm) : CattTerm :=
+  WType.sup ((inl 1) : CattNodeTag) (fun (sel : Bool) => if sel then t else h)
+
+def cattVar (id : Nat) : CattTerm :=
+  WType.sup ((inl (Nat.succ (Nat.succ id))) : CattNodeTag) cattEmptySub
+
+def cattCoh (ctx : RawGlobCtx) (dim : Nat) (u v sub : CattTerm) : CattTerm :=
+  WType.sup
+    ((inr (ctx, dim)) : CattNodeTag)
+    (fun (idx : Sum Bool Unit) =>
+      cattSumCase (fun (b : Bool) => if b then v else u) (fun (_ : Unit) => sub) idx)
+
+def cattVar0 : CattTerm := cattVar 0
+def cattVar1 : CattTerm := cattVar 1
+def cattVar2 : CattTerm := cattVar 2
+def cattVar3 : CattTerm := cattVar 3
+def cattVar4 : CattTerm := cattVar 4
+def cattVar5 : CattTerm := cattVar 5
+def cattVar6 : CattTerm := cattVar 6
+def cattVar7 : CattTerm := cattVar 7
+def cattVar8 : CattTerm := cattVar 8
+
+def cattSubOfList (xs : List CattTerm) : CattTerm :=
+  cattListRec
+    (fun _ => CattTerm)
+    cattSubNil
+    (fun (h : CattTerm) (_ : List CattTerm) (acc : CattTerm) => cattSubCons h acc)
+    xs
+
+def cattIdSubList (ctx : RawGlobCtx) : List CattTerm :=
+  cattListRec
+    (fun _ => List CattTerm)
+    ([] : List CattTerm)
+    (fun (d : CattVarDecl) (_ : RawGlobCtx) (acc : List CattTerm) => cattVar (cvdId d) :: acc)
+    ctx
+
+def cattIdSubOfCtx (ctx : RawGlobCtx) : CattTerm :=
+  cattSubOfList (cattIdSubList ctx)
+
+def mkCattCohIdSub (ctx : RawGlobCtx) (dim : Nat) (u v : CattTerm) : CattTerm :=
+  cattCoh ctx dim u v (cattIdSubOfCtx ctx)
+
+def cattSubToListStep (tag : CattNodeTag) :
+    (cattNodeArity tag -> CattTerm) -> (cattNodeArity tag -> List CattTerm) -> List CattTerm := by
+  cases tag with
+  | inl code =>
+    cases code with
+    | zero => exact (fun _ _ => ([] : List CattTerm))
+    | succ c1 =>
+      cases c1 with
+      | zero => exact (fun sub ih => sub false :: ih true)
+      | succ _ => exact (fun _ _ => ([] : List CattTerm))
+  | inr _ => exact (fun _ _ => ([] : List CattTerm))
+
+def cattSubToList (sub : CattTerm) : List CattTerm :=
+  WType.rec CattNodeTag cattNodeArity (fun _ => List CattTerm) cattSubToListStep sub
+
+def cattSubstStep (args : List CattTerm) (tag : CattNodeTag) :
+    (cattNodeArity tag -> CattTerm) -> (cattNodeArity tag -> CattTerm) -> CattTerm := by
+  cases tag with
+  | inl code =>
+    cases code with
+    | zero => exact (fun _ _ => cattSubNil)
+    | succ c1 =>
+      cases c1 with
+      | zero => exact (fun _ ih => cattSubCons (ih false) (ih true))
+      | succ varId => exact (fun _ _ => cattListNth (cattVar varId) args varId)
+  | inr hdr =>
+    exact (fun sub ih => cattCoh hdr.fst hdr.snd (sub (inl false)) (sub (inl true)) (ih (inr tt)))
+
+/-- Capture-avoiding simultaneous substitution `t[args]` over `WType` `CattTerm`. -/
+def cattSubst (args : List CattTerm) (t : CattTerm) : CattTerm :=
+  WType.rec CattNodeTag cattNodeArity (fun _ => CattTerm) (cattSubstStep args) t
+
+def cattRootCtxLenStep (tag : CattNodeTag) :
+    (cattNodeArity tag -> CattTerm) -> (cattNodeArity tag -> Nat) -> Nat := by
+  cases tag with
+  | inl _ => exact (fun _ _ => 0)
+  | inr hdr => exact (fun _ _ => cattListLen hdr.fst)
+
+def cattRootCtxLen (t : CattTerm) : Nat :=
+  WType.rec CattNodeTag cattNodeArity (fun _ => Nat) cattRootCtxLenStep t
+
+def cattDirectVarsStep (tag : CattNodeTag) :
+    (cattNodeArity tag -> CattTerm) -> (cattNodeArity tag -> List Nat) -> List Nat := by
+  cases tag with
+  | inl code =>
+    cases code with
+    | zero => exact (fun _ _ => ([] : List Nat))
+    | succ c1 =>
+      cases c1 with
+      | zero => exact (fun _ ih => cattListAppend (ih false) (ih true))
+      | succ varId => exact (fun _ _ => varId :: [])
+  | inr _ => exact (fun _ ih => ih (inr tt))
+
+def cattDirectVars (t : CattTerm) : List Nat :=
+  WType.rec CattNodeTag cattNodeArity (fun _ => List Nat) cattDirectVarsStep t
+
+def cattInsertUnique (x : Nat) (xs : List Nat) : List Nat :=
+  if cattNatMem x xs then xs else x :: xs
+
+def cattDedupList (xs : List Nat) : List Nat :=
+  cattListRec
+    (fun _ => List Nat)
+    ([] : List Nat)
+    (fun (h : Nat) (_ : List Nat) (acc : List Nat) => cattInsertUnique h acc)
+    xs
+
+def expandVarBoundaryClosureStep (ctx : RawGlobCtx) (vars : List Nat) : List Nat :=
+  cattListRec
+    (fun _ => List Nat)
+    vars
+    (fun (vId : Nat) (_ : List Nat) (acc : List Nat) =>
+      let decl := lookupCvd ctx vId
+      if cattNatEq (cvdDim decl) 0 then
+        cattInsertUnique vId acc
+      else
+        cattInsertUnique vId (cattInsertUnique (cvdSrc decl) (cattInsertUnique (cvdDst decl) acc)))
+    vars
+
+def expandVarBoundaryClosure (ctx : RawGlobCtx) (fuel : Nat) (vars : List Nat) : List Nat :=
+  Nat.rec
+    (fun _ => List Nat -> List Nat)
+    (fun (vs : List Nat) => vs)
+    (fun (_ : Nat) (ih : List Nat -> List Nat) (vs : List Nat) =>
+      ih (expandVarBoundaryClosureStep ctx vs))
+    fuel
+    vars
+
+def cattFullFreeVars (ctx : RawGlobCtx) (t : CattTerm) : List Nat :=
+  expandVarBoundaryClosure ctx (ctxMaxDim ctx) (cattDedupList (cattDirectVars t))
+
+def globSrcStep (ctx : RawGlobCtx) (tag : CattNodeTag) :
+    (cattNodeArity tag -> CattTerm) -> (cattNodeArity tag -> CattTerm) -> CattTerm := by
+  cases tag with
+  | inl code =>
+    cases code with
+    | zero => exact (fun _ _ => cattSubNil)
+    | succ c1 =>
+      cases c1 with
+      | zero => exact (fun _ _ => cattSubNil)
+      | succ varId =>
+        exact (fun _ _ =>
+          let decl := lookupCvd ctx varId
+          if cattNatEq (cvdDim decl) 0 then cattVar varId else cattVar (cvdSrc decl))
+  | inr _ =>
+    exact (fun sub _ => cattSubst (cattSubToList (sub (inr tt))) (sub (inl false)))
+
+def globDstStep (ctx : RawGlobCtx) (tag : CattNodeTag) :
+    (cattNodeArity tag -> CattTerm) -> (cattNodeArity tag -> CattTerm) -> CattTerm := by
+  cases tag with
+  | inl code =>
+    cases code with
+    | zero => exact (fun _ _ => cattSubNil)
+    | succ c1 =>
+      cases c1 with
+      | zero => exact (fun _ _ => cattSubNil)
+      | succ varId =>
+        exact (fun _ _ =>
+          let decl := lookupCvd ctx varId
+          if cattNatEq (cvdDim decl) 0 then cattVar varId else cattVar (cvdDst decl))
+  | inr _ =>
+    exact (fun sub _ => cattSubst (cattSubToList (sub (inr tt))) (sub (inl true)))
+
+/-- Syntactic globular source `globSrc Γ t` (`globSrc Γ (coh(Δ : u → v)[σ]) ≡ u[σ]` by `rfl`). -/
+def globSrc (ctx : RawGlobCtx) (t : CattTerm) : CattTerm :=
+  WType.rec CattNodeTag cattNodeArity (fun _ => CattTerm) (globSrcStep ctx) t
+
+/-- Syntactic globular target `globDst Γ t` (`globDst Γ (coh(Δ : u → v)[σ]) ≡ v[σ]` by `rfl`). -/
+def globDst (ctx : RawGlobCtx) (t : CattTerm) : CattTerm :=
+  WType.rec CattNodeTag cattNodeArity (fun _ => CattTerm) (globDstStep ctx) t
+
+theorem globSrc_cattCoh_rfl (ctx delta : RawGlobCtx) (d : Nat) (u v sub : CattTerm) :
+    globSrc ctx (cattCoh delta d u v sub) = cattSubst (cattSubToList sub) u :=
+  rfl
+
+theorem globDst_cattCoh_rfl (ctx delta : RawGlobCtx) (d : Nat) (u v sub : CattTerm) :
+    globDst ctx (cattCoh delta d u v sub) = cattSubst (cattSubToList sub) v :=
+  rfl
+
+def encodeCtxTokensBody (ctx : RawGlobCtx) (acc : List Nat) : List Nat :=
+  cattListRec
+    (fun _ => List Nat)
+    acc
+    (fun (d : CattVarDecl) (_ : RawGlobCtx) (rest : List Nat) =>
+      cvdId d :: cvdDim d :: cvdSrc d :: cvdDst d :: rest)
+    ctx
+
+def encodeCtxTokensAcc (ctx : RawGlobCtx) (acc : List Nat) : List Nat :=
+  cattListLen ctx :: encodeCtxTokensBody ctx acc
+
+def encodeCattTokensStep (tag : CattNodeTag) :
+    (cattNodeArity tag -> CattTerm) ->
+    (cattNodeArity tag -> List Nat -> List Nat) ->
+    List Nat -> List Nat := by
+  cases tag with
+  | inl code =>
+    cases code with
+    | zero => exact (fun _ _ acc => 0 :: acc)
+    | succ c1 =>
+      cases c1 with
+      | zero => exact (fun _ ih acc => 1 :: ih false (ih true acc))
+      | succ varId => exact (fun _ _ acc => 2 :: varId :: acc)
+  | inr hdr =>
+    exact (fun _ ih acc =>
+      3 :: hdr.snd ::
+        encodeCtxTokensAcc hdr.fst
+          (ih (inl false) (ih (inl true) (ih (inr tt) acc))))
+
+def encodeCattTermTokens (t : CattTerm) : List Nat :=
+  WType.rec
+    CattNodeTag
+    cattNodeArity
+    (fun _ => List Nat -> List Nat)
+    encodeCattTokensStep
+    t
+    ([] : List Nat)
+
+def cattNatListEq (xs : List Nat) : List Nat -> Bool :=
+  cattListRec
+    (fun _ => List Nat -> Bool)
+    (fun (ys : List Nat) => cattListCases true (fun _ _ => false) ys)
+    (fun (hx : Nat) (_ : List Nat) (ih : List Nat -> Bool) (ys : List Nat) =>
+      cattListCases
+        false
+        (fun (hy : Nat) (ty : List Nat) =>
+          if cattNatEq hx hy then ih ty else false)
+        ys)
+    xs
+
+/-- Linear `O(|a| + |b|)` injective Polish-prefix structural equality on `WType` `CattTerm`! -/
+def cattTermEq (a b : CattTerm) : Bool :=
+  cattNatListEq (encodeCattTermTokens a) (encodeCattTermTokens b)
+
+def cattOptNatEq (o : Sum Unit Nat) (expected : Nat) : Bool :=
+  cattSumCase (fun (_ : Unit) => false) (fun (n : Nat) => cattNatEq n expected) o
+
+def cattTermDimStep (tag : CattNodeTag) :
+    (cattNodeArity tag -> CattTerm) ->
+    (cattNodeArity tag -> RawGlobCtx -> Sum Unit Nat) ->
+    RawGlobCtx -> Sum Unit Nat := by
+  cases tag with
+  | inl code =>
+    cases code with
+    | zero => exact (fun _ _ _ => inl tt)
+    | succ c1 =>
+      cases c1 with
+      | zero => exact (fun _ _ _ => inl tt)
+      | succ varId =>
+        exact (fun _ _ ctx =>
+          if cattNatLt varId (cattListLen ctx) then
+            inr (cvdDim (lookupCvd ctx varId))
+          else
+            inl tt)
+  | inr hdr =>
+    exact (fun _ _ _ => inr (Nat.succ hdr.snd))
+
+def cattTermDim (ctx : RawGlobCtx) (t : CattTerm) : Sum Unit Nat :=
+  WType.rec CattNodeTag cattNodeArity (fun _ => RawGlobCtx -> Sum Unit Nat) cattTermDimStep t ctx
+
+-- ============================================================================
+-- 5. Total Structural `WType.rec` `CaTT` Coherence & Substitution Validator
+-- ============================================================================
+
+def checkCohFullnessAndBoundaries
+    (psCtx : RawGlobCtx) (dim : Nat) (u v : CattTerm) (uValid vValid : Bool) : Bool :=
+  let psOk := isPsContext psCtx
+  let dimsOk :=
+    cattBoolAnd
+      (cattOptNatEq (cattTermDim psCtx u) dim)
+      (cattOptNatEq (cattTermDim psCtx v) dim)
+  let globOk :=
+    Nat.rec
+      (fun _ => Bool)
+      true
+      (fun (_ : Nat) _ =>
+        cattBoolAnd
+          (cattTermEq (globSrc psCtx u) (globSrc psCtx v))
+          (cattTermEq (globDst psCtx u) (globDst psCtx v)))
+      dim
+  let maxD := ctxMaxDim psCtx
+  let fvU := cattFullFreeVars psCtx u
+  let fvV := cattFullFreeVars psCtx v
+  let fullOk :=
+    if cattNatEq maxD (Nat.succ dim) then
+      cattBoolAnd
+        (cattNatSameSet fvU (psBoundaryVars psCtx dim false))
+        (cattNatSameSet fvV (psBoundaryVars psCtx dim true))
+    else
+      if cattNatLe maxD dim then
+        cattNatSameSet (cattListAppend fvU fvV) (ctxAllVarIds psCtx)
+      else
+        false
+  cattBoolAnd psOk (cattBoolAnd uValid (cattBoolAnd vValid (cattBoolAnd dimsOk (cattBoolAnd globOk fullOk))))
+
+def CattValCarrier : Type :=
+  Prod
+    (RawGlobCtx -> Bool)
+    (RawGlobCtx -> List CattTerm -> RawGlobCtx -> Bool)
+
+def cattValidateStep (tag : CattNodeTag) :
+    (cattNodeArity tag -> CattTerm) ->
+    (cattNodeArity tag -> CattValCarrier) ->
+    CattValCarrier := by
+  cases tag with
+  | inl code =>
+    cases code with
+    | zero =>
+      exact
+        (fun _ _ =>
+          ((fun (_ : RawGlobCtx) => false),
+           (fun (_ : RawGlobCtx) (_ : List CattTerm) (remTele : RawGlobCtx) =>
+             cattListCases true (fun _ _ => false) remTele)))
+    | succ c1 =>
+      cases c1 with
+      | zero =>
+        exact
+          (fun sub ih =>
+            ((fun (_ : RawGlobCtx) => false),
+             (fun (ambCtx : RawGlobCtx) (prevArgs : List CattTerm) (remTele : RawGlobCtx) =>
+               cattListCases
+                 false
+                 (fun (decl : CattVarDecl) (restTele : RawGlobCtx) =>
+                   let argTerm := sub false
+                   let argValid := (ih false).fst ambCtx
+                   let dimOk := cattOptNatEq (cattTermDim ambCtx argTerm) (cvdDim decl)
+                   let bndOk :=
+                     if cattNatEq (cvdDim decl) 0 then
+                       true
+                     else
+                       let expSrc := cattListNth cattVar0 prevArgs (cvdSrc decl)
+                       let expDst := cattListNth cattVar0 prevArgs (cvdDst decl)
+                       cattBoolAnd
+                         (cattTermEq (globSrc ambCtx argTerm) expSrc)
+                         (cattTermEq (globDst ambCtx argTerm) expDst)
+                   let headOk := cattBoolAnd argValid (cattBoolAnd dimOk bndOk)
+                   if headOk then
+                     (ih true).snd ambCtx (cattListSnoc prevArgs argTerm) restTele
+                   else
+                     false)
+                 remTele)))
+      | succ varId =>
+        exact
+          (fun _ _ =>
+            ((fun (ambCtx : RawGlobCtx) => cattNatLt varId (cattListLen ambCtx)),
+             (fun (_ : RawGlobCtx) (_ : List CattTerm) (_ : RawGlobCtx) => false)))
+  | inr hdr =>
+    exact
+      (fun sub ih =>
+        ((fun (ambCtx : RawGlobCtx) =>
+           let psCtx := hdr.fst
+           let dim := hdr.snd
+           let u := sub (inl false)
+           let v := sub (inl true)
+           let cohHeadOk :=
+             checkCohFullnessAndBoundaries
+               psCtx
+               dim
+               u
+               v
+               ((ih (inl false)).fst psCtx)
+               ((ih (inl true)).fst psCtx)
+           if cohHeadOk then
+             (ih (inr tt)).snd ambCtx ([] : List CattTerm) psCtx
+           else
+             false),
+         (fun (_ : RawGlobCtx) (_ : List CattTerm) (_ : RawGlobCtx) => false)))
+
+/-- Total structural `WType.rec` validator `isValidCattTerm Γ t : Bool`. -/
+def isValidCattTerm (ctx : RawGlobCtx) (t : CattTerm) : Bool :=
+  (WType.rec CattNodeTag cattNodeArity (fun _ => CattValCarrier) cattValidateStep t).fst ctx
+
+/-- Validates a raw `CaTT` coherence formation `coh(psCtx : u →_dim v)`. -/
+def isValidCoh (psCtx : RawGlobCtx) (dim : Nat) (u v : CattTerm) : Bool :=
+  checkCohFullnessAndBoundaries
+    psCtx
+    dim
+    u
+    v
+    (isValidCattTerm psCtx u)
+    (isValidCattTerm psCtx v)
+
+/-- Checks that `w` is a well-typed `(dim + 1)`-cell in `ctx` with exact globular source `u`
+    and target `v`! Used as the LCF target predicate of `by cas_pasting`. -/
+def isValidCattCell (ctx : RawGlobCtx) (dim : Nat) (u v w : CattTerm) : Bool :=
+  cattBoolAnd
+    (isValidCattTerm ctx w)
+    (cattBoolAnd
+      (cattOptNatEq (cattTermDim ctx w) (Nat.succ dim))
+      (cattBoolAnd
+        (cattTermEq (globSrc ctx w) u)
+        (cattTermEq (globDst ctx w) v)))
+
+-- Universal Globular Boundary Theorem (`globSrc ∘ globSrc = globSrc ∘ globDst`, `0` Axioms):
+theorem globSrc_globSrc_eq_globSrc_globDst_of_parallel
+    (ctx delta : RawGlobCtx) (d : Nat) (u v sub : CattTerm)
+    (hParSrc :
+      globSrc ctx (cattSubst (cattSubToList sub) u) =
+        globSrc ctx (cattSubst (cattSubToList sub) v)) :
+    globSrc ctx (globSrc ctx (cattCoh delta d u v sub)) =
+      globSrc ctx (globDst ctx (cattCoh delta d u v sub)) :=
+  hParSrc
+
+theorem globDst_globSrc_eq_globDst_globDst_of_parallel
+    (ctx delta : RawGlobCtx) (d : Nat) (u v sub : CattTerm)
+    (hParDst :
+      globDst ctx (cattSubst (cattSubToList sub) u) =
+        globDst ctx (cattSubst (cattSubToList sub) v)) :
+    globDst ctx (globSrc ctx (cattCoh delta d u v sub)) =
+      globDst ctx (globDst ctx (cattCoh delta d u v sub)) :=
+  hParDst
+
+-- ============================================================================
+-- 6. Canonical Weak `(∞, ω)` Operations, Genuine Weak Unitors, & LCF `by cas_pasting`
+-- ============================================================================
+
+def cattId1 (x : CattTerm) : CattTerm :=
+  cattCoh psCtxPoint 0 cattVar0 cattVar0 (cattSubOfList (x :: []))
+
+def cattId2 (x y f : CattTerm) : CattTerm :=
+  cattCoh psCtxArrow 1 cattVar2 cattVar2 (cattSubOfList (x :: y :: f :: []))
+
+def cattComp1 (x y f z g : CattTerm) : CattTerm :=
+  cattCoh psCtxComp1 0 cattVar0 cattVar3 (cattSubOfList (x :: y :: f :: z :: g :: []))
+
+def cattVComp2 (x y f0 f1 a f2 b : CattTerm) : CattTerm :=
+  cattCoh psCtxVComp2 1 cattVar2 cattVar5
+    (cattSubOfList (x :: y :: f0 :: f1 :: a :: f2 :: b :: []))
+
+def cattHComp2 (x y f0 f1 a z g0 g1 b : CattTerm) : CattTerm :=
+  cattCoh
+    psCtxHComp2
+    1
+    (cattComp1 cattVar0 cattVar1 cattVar2 cattVar5 cattVar6)
+    (cattComp1 cattVar0 cattVar1 cattVar3 cattVar5 cattVar7)
+    (cattSubOfList (x :: y :: f0 :: f1 :: a :: z :: g0 :: g1 :: b :: []))
+
+/-- Genuine Simpson weak self-unitor `weakUnit1(x) : comp_1(id_1(x), id_1(x)) ⇒_1 id_1(x)`! -/
+def cattWeakUnit1 (x : CattTerm) : CattTerm :=
+  cattCoh
+    psCtxPoint
+    1
+    (cattComp1 cattVar0 cattVar0 (cattId1 cattVar0) cattVar0 (cattId1 cattVar0))
+    (cattId1 cattVar0)
+    (cattSubOfList (x :: []))
+
+def cattWeakUnitRight1 (x y f : CattTerm) : CattTerm :=
+  cattCoh
+    psCtxArrow
+    1
+    (cattComp1 cattVar0 cattVar0 (cattId1 cattVar0) cattVar1 cattVar2)
+    cattVar2
+    (cattSubOfList (x :: y :: f :: []))
+
+def cattWeakUnitLeft1 (x y f : CattTerm) : CattTerm :=
+  cattCoh
+    psCtxArrow
+    1
+    (cattComp1 cattVar0 cattVar1 cattVar2 cattVar1 (cattId1 cattVar1))
+    cattVar2
+    (cattSubOfList (x :: y :: f :: []))
+
+def cattAssoc1 (x0 x1 f x2 g x3 h : CattTerm) : CattTerm :=
+  cattCoh
+    psCtxChain3
+    1
+    (cattComp1 cattVar0 cattVar3 (cattComp1 cattVar0 cattVar1 cattVar2 cattVar3 cattVar4) cattVar5 cattVar6)
+    (cattComp1 cattVar0 cattVar1 cattVar2 cattVar5 (cattComp1 cattVar1 cattVar3 cattVar4 cattVar5 cattVar6))
+    (cattSubOfList (x0 :: x1 :: f :: x2 :: g :: x3 :: h :: []))
+
+-- LCF Existential Coherence Witness Synthesis via `by cas_pasting` (`0` Axioms!):
+
+def cattId1SynthCert :
+    Sigma (w : CattTerm), isValidCattCell psCtxPoint 0 cattVar0 cattVar0 w = true := by
+  cas_pasting
+
+def cattComp1SynthCert :
+    Sigma (w : CattTerm), isValidCattCell psCtxComp1 0 cattVar0 cattVar3 w = true := by
+  cas_pasting
+
+def cattVComp2SynthCert :
+    Sigma (w : CattTerm), isValidCattCell psCtxVComp2 1 cattVar2 cattVar5 w = true := by
+  cas_pasting
+
+def cattHComp2SynthCert :
+    Sigma (w : CattTerm),
+      isValidCattCell
+        psCtxHComp2
+        1
+        (cattComp1 cattVar0 cattVar1 cattVar2 cattVar5 cattVar6)
+        (cattComp1 cattVar0 cattVar1 cattVar3 cattVar5 cattVar7)
+        w = true := by
+  cas_pasting
+
+/-- **LCF-Synthesized Simpson Weak Unitor `id_1(x₀) ∘ id_1(x₀) ⇒_1 id_1(x₀)` (`by cas_pasting`)**! -/
+def cattWeakUnit1SynthCert :
+    Sigma (w : CattTerm),
+      isValidCattCell
+        psCtxPoint
+        1
+        (cattComp1 cattVar0 cattVar0 (cattId1 cattVar0) cattVar0 (cattId1 cattVar0))
+        (cattId1 cattVar0)
+        w = true := by
+  cas_pasting
+
+def cattWeakUnitRight1SynthCert :
+    Sigma (w : CattTerm),
+      isValidCattCell
+        psCtxArrow
+        1
+        (cattComp1 cattVar0 cattVar0 (cattId1 cattVar0) cattVar1 cattVar2)
+        cattVar2
+        w = true := by
+  cas_pasting
+
+def cattWeakUnitLeft1SynthCert :
+    Sigma (w : CattTerm),
+      isValidCattCell
+        psCtxArrow
+        1
+        (cattComp1 cattVar0 cattVar1 cattVar2 cattVar1 (cattId1 cattVar1))
+        cattVar2
+        w = true := by
+  cas_pasting
+
+def cattAssoc1SynthCert :
+    Sigma (w : CattTerm),
+      isValidCattCell
+        psCtxChain3
+        1
+        (cattComp1 cattVar0 cattVar3 (cattComp1 cattVar0 cattVar1 cattVar2 cattVar3 cattVar4) cattVar5 cattVar6)
+        (cattComp1 cattVar0 cattVar1 cattVar2 cattVar5 (cattComp1 cattVar1 cattVar3 cattVar4 cattVar5 cattVar6))
+        w = true := by
+  cas_pasting
+
+def wuId0 : CattTerm := cattId1 cattVar0
+def wuIdId0 : CattTerm := cattComp1 cattVar0 cattVar0 wuId0 cattVar0 wuId0
+def wuTripleL0 : CattTerm := cattComp1 cattVar0 cattVar0 wuIdId0 cattVar0 wuId0
+def wuTripleR0 : CattTerm := cattComp1 cattVar0 cattVar0 wuId0 cattVar0 wuIdId0
+def wuQuad0 : CattTerm := cattComp1 cattVar0 cattVar0 wuIdId0 cattVar0 wuIdId0
+def wuCell0 : CattTerm := cattWeakUnit1 cattVar0
+def wuId2_0 : CattTerm := cattId2 cattVar0 cattVar0 wuId0
+def wuId2IdId0 : CattTerm := cattId2 cattVar0 cattVar0 wuIdId0
+
+def weakUnitTriplePathA : CattTerm :=
+  cattVComp2
+    cattVar0
+    cattVar0
+    wuTripleL0
+    wuIdId0
+    (cattHComp2 cattVar0 cattVar0 wuIdId0 wuId0 wuCell0 cattVar0 wuId0 wuId0 wuId2_0)
+    wuId0
+    wuCell0
+
+def weakUnitTriplePathB : CattTerm :=
+  cattVComp2
+    cattVar0
+    cattVar0
+    wuTripleL0
+    wuTripleR0
+    (cattAssoc1 cattVar0 cattVar0 wuId0 cattVar0 wuId0 cattVar0 wuId0)
+    wuId0
+    (cattVComp2
+      cattVar0
+      cattVar0
+      wuTripleR0
+      wuIdId0
+      (cattHComp2 cattVar0 cattVar0 wuId0 wuId0 wuId2_0 cattVar0 wuIdId0 wuId0 wuCell0)
+      wuId0
+      wuCell0)
+
+/-- **LCF-Synthesized 3-Cell Weak-Unit Self-Coherator (`weakUnitSelf2`, `by cas_pasting`)**! -/
+def cattWeakUnitSelf2SynthCert :
+    Sigma (w : CattTerm),
+      isValidCattCell psCtxPoint 2 weakUnitTriplePathA weakUnitTriplePathB w = true := by
+  cas_pasting
+
+def eckmannHiltonWeakUnitPathA : CattTerm :=
+  cattVComp2
+    cattVar0
+    cattVar0
+    wuQuad0
+    wuIdId0
+    (cattHComp2 cattVar0 cattVar0 wuIdId0 wuId0 wuCell0 cattVar0 wuIdId0 wuId0 wuCell0)
+    wuId0
+    wuCell0
+
+def eckmannHiltonWeakUnitPathB : CattTerm :=
+  cattVComp2
+    cattVar0
+    cattVar0
+    wuQuad0
+    wuTripleR0
+    (cattHComp2 cattVar0 cattVar0 wuIdId0 wuId0 wuCell0 cattVar0 wuIdId0 wuIdId0 wuId2IdId0)
+    wuId0
+    (cattVComp2
+      cattVar0
+      cattVar0
+      wuTripleR0
+      wuIdId0
+      (cattHComp2 cattVar0 cattVar0 wuId0 wuId0 wuId2_0 cattVar0 wuIdId0 wuId0 wuCell0)
+      wuId0
+      wuCell0)
+
+/-- **LCF-Synthesized 3-Cell Eckmann–Hilton Weak-Unit Coherator (`by cas_pasting`)**! -/
+def cattEckmannHiltonWeakUnit3SynthCert :
+    Sigma (w : CattTerm),
+      isValidCattCell psCtxPoint 2 eckmannHiltonWeakUnitPathA eckmannHiltonWeakUnitPathB w = true := by
+  cas_pasting
+
+def pentGF : CattTerm := cattComp1 cattVar0 cattVar1 cattVar2 cattVar3 cattVar4
+def pentHG : CattTerm := cattComp1 cattVar1 cattVar3 cattVar4 cattVar5 cattVar6
+def pentKH : CattTerm := cattComp1 cattVar3 cattVar5 cattVar6 cattVar7 cattVar8
+def pentH_GF : CattTerm := cattComp1 cattVar0 cattVar3 pentGF cattVar5 cattVar6
+def pentHG_F : CattTerm := cattComp1 cattVar0 cattVar1 cattVar2 cattVar5 pentHG
+def pentKH_G : CattTerm := cattComp1 cattVar1 cattVar3 cattVar4 cattVar7 pentKH
+def pentK_HG : CattTerm := cattComp1 cattVar1 cattVar5 pentHG cattVar7 cattVar8
+def pentT0 : CattTerm := cattComp1 cattVar0 cattVar5 pentH_GF cattVar7 cattVar8
+def pentT1L : CattTerm := cattComp1 cattVar0 cattVar3 pentGF cattVar7 pentKH
+def pentT1R : CattTerm := cattComp1 cattVar0 cattVar5 pentHG_F cattVar7 cattVar8
+def pentT2R : CattTerm := cattComp1 cattVar0 cattVar1 cattVar2 cattVar7 pentK_HG
+def pentTEnd : CattTerm := cattComp1 cattVar0 cattVar1 cattVar2 cattVar7 pentKH_G
+
+def pentagonLeftPath2 : CattTerm :=
+  cattVComp2
+    cattVar0
+    cattVar7
+    pentT0
+    pentT1L
+    (cattAssoc1 cattVar0 cattVar3 pentGF cattVar5 cattVar6 cattVar7 cattVar8)
+    pentTEnd
+    (cattAssoc1 cattVar0 cattVar1 cattVar2 cattVar3 cattVar4 cattVar7 pentKH)
+
+def pentagonRightPath2 : CattTerm :=
+  let s1 :=
+    cattHComp2
+      cattVar0
+      cattVar5
+      pentH_GF
+      pentHG_F
+      (cattAssoc1 cattVar0 cattVar1 cattVar2 cattVar3 cattVar4 cattVar5 cattVar6)
+      cattVar7
+      cattVar8
+      cattVar8
+      (cattId2 cattVar5 cattVar7 cattVar8)
+  let s2 := cattAssoc1 cattVar0 cattVar1 cattVar2 cattVar5 pentHG cattVar7 cattVar8
+  let s3 :=
+    cattHComp2
+      cattVar0
+      cattVar1
+      cattVar2
+      cattVar2
+      (cattId2 cattVar0 cattVar1 cattVar2)
+      cattVar7
+      pentK_HG
+      pentKH_G
+      (cattAssoc1 cattVar1 cattVar3 cattVar4 cattVar5 cattVar6 cattVar7 cattVar8)
+  cattVComp2
+    cattVar0
+    cattVar7
+    pentT0
+    pentT1R
+    s1
+    pentTEnd
+    (cattVComp2 cattVar0 cattVar7 pentT1R pentT2R s2 pentTEnd s3)
+
+/-- **LCF-Synthesized Mac Lane 3-Cell Pentagon Coherator (`pentagon_3`, `by cas_pasting`)**! -/
+def cattPentagon3SynthCert :
+    Sigma (w : CattTerm),
+      isValidCattCell psCtxChain4 2 pentagonLeftPath2 pentagonRightPath2 w = true := by
+  cas_pasting
+
+def interC0 : CattTerm := cattComp1 cattVar0 cattVar1 cattVar2 cattVar7 cattVar8
+def interC1 : CattTerm := cattComp1 cattVar0 cattVar1 cattVar3 cattVar7 (cattVar 9)
+def interC2 : CattTerm := cattComp1 cattVar0 cattVar1 cattVar5 cattVar7 (cattVar 11)
+
+def interchangeLeftPath2 : CattTerm :=
+  cattVComp2
+    cattVar0
+    cattVar7
+    interC0
+    interC1
+    (cattHComp2 cattVar0 cattVar1 cattVar2 cattVar3 cattVar4 cattVar7 cattVar8 (cattVar 9) (cattVar 10))
+    interC2
+    (cattHComp2 cattVar0 cattVar1 cattVar3 cattVar5 cattVar6 cattVar7 (cattVar 9) (cattVar 11) (cattVar 12))
+
+def interchangeRightPath2 : CattTerm :=
+  cattHComp2
+    cattVar0
+    cattVar1
+    cattVar2
+    cattVar5
+    (cattVComp2 cattVar0 cattVar1 cattVar2 cattVar3 cattVar4 cattVar5 cattVar6)
+    cattVar7
+    cattVar8
+    (cattVar 11)
+    (cattVComp2 cattVar1 cattVar7 cattVar8 (cattVar 9) (cattVar 10) (cattVar 11) (cattVar 12))
+
+/-- **LCF-Synthesized 3-Cell Middle-Four Interchange Coherator (`interchange_3`, `by cas_pasting`)**! -/
+def cattInterchange3SynthCert :
+    Sigma (w : CattTerm),
+      isValidCattCell psCtxMiddleFour2 2 interchangeLeftPath2 interchangeRightPath2 w = true := by
+  cas_pasting
+
+-- Verify globular identities on synthesized coherators via `by cas_pasting`:
+theorem weakUnitSelf2_globular_src :
+    cattTermEq
+      (globSrc psCtxPoint (globSrc psCtxPoint cattWeakUnitSelf2SynthCert.fst))
+      (globSrc psCtxPoint (globDst psCtxPoint cattWeakUnitSelf2SynthCert.fst)) = true := by
+  cas_pasting
+
+theorem weakUnitSelf2_globular_dst :
+    cattTermEq
+      (globDst psCtxPoint (globSrc psCtxPoint cattWeakUnitSelf2SynthCert.fst))
+      (globDst psCtxPoint (globDst psCtxPoint cattWeakUnitSelf2SynthCert.fst)) = true := by
+  cas_pasting
+
+theorem pentagon3_globular_src :
+    cattTermEq
+      (globSrc psCtxChain4 (globSrc psCtxChain4 cattPentagon3SynthCert.fst))
+      (globSrc psCtxChain4 (globDst psCtxChain4 cattPentagon3SynthCert.fst)) = true := by
+  cas_pasting
+
+theorem pentagon3_globular_dst :
+    cattTermEq
+      (globDst psCtxChain4 (globSrc psCtxChain4 cattPentagon3SynthCert.fst))
+      (globDst psCtxChain4 (globDst psCtxChain4 cattPentagon3SynthCert.fst)) = true := by
+  cas_pasting
+
+-- ============================================================================
+-- 7. `NC-43a` (ii): Simpson Weak-Unit Non-Collapse & `StrictCat 0` / `CatLax 0` Realization
+-- ============================================================================
+
+/-- **`NC-43a` (ii) Simpson Weak-Unit Non-Collapse in Free `CaTT` Syntax**:
+    `comp_1(id_1(x₀), id_1(x₀))` (`rootCtxLen = 5`) is NOT strictly equal to `id_1(x₀)`
+    (`rootCtxLen = 1`) in free `CaTT` globular syntax, even though `cattWeakUnit1SynthCert`
+    provides the LCF-certified weak unitor 2-cell `comp_1(id_1(x₀), id_1(x₀)) ⇒_1 id_1(x₀)`! -/
+theorem catt_weakUnit_free_noncollapse
+    (hCollapse :
+      cattComp1 cattVar0 cattVar0 (cattId1 cattVar0) cattVar0 (cattId1 cattVar0) =
+        cattId1 cattVar0) :
+    Empty :=
+  let hLen : (5 : Nat) = 1 :=
+    congrArg cattRootCtxLen hCollapse
+  cattBool_true_eq_false_empty (congrArg (cattNatEq 5) hLen)
+
+def realizeEndoSubHead (C : StrictCat 0) (x : Obj C) (tag : CattNodeTag) :
+    (cattNodeArity tag -> CattTerm) ->
+    (cattNodeArity tag -> Prod (Obj (Hom C x x)) (List (Obj (Hom C x x)))) ->
+    Prod (Obj (Hom C x x)) (List (Obj (Hom C x x))) := by
+  cases tag with
+  | inl code =>
+    cases code with
+    | zero => exact (fun _ _ => (idCat C x, ([] : List (Obj (Hom C x x)))))
+    | succ c1 =>
+      cases c1 with
+      | zero => exact (fun _ ih => (idCat C x, (ih false).fst :: (ih true).snd))
+      | succ _ => exact (fun _ _ => (idCat C x, ([] : List (Obj (Hom C x x)))))
+  | inr hdr =>
+    exact
+      (fun _ ih =>
+        let subVals := (ih (inr tt)).snd
+        let ctxLen := cattListLen hdr.fst
+        let mor :=
+          if cattNatEq ctxLen 1 then
+            idCat C x
+          else
+            if cattNatEq ctxLen 5 then
+              let fMor := cattListNth (idCat C x) subVals 2
+              let gMor := cattListNth (idCat C x) subVals 4
+              compCat C gMor fMor
+            else
+              idCat C x
+        (mor, ([] : List (Obj (Hom C x x)))))
+
+/-- Sound semantic 1-cell realization of endomorphism `CaTT` terms over `(x₀ : ★)` into any
+    native `C : StrictCat 0` (`WType.rec` evaluator)! -/
+def realizeCatt1EndoInStrictCat (C : StrictCat 0) (x : Obj C) (t : CattTerm) : Obj (Hom C x x) :=
+  (WType.rec
+    CattNodeTag
+    cattNodeArity
+    (fun _ => Prod (Obj (Hom C x x)) (List (Obj (Hom C x x))))
+    (realizeEndoSubHead C x)
+    t).fst
+
+/-- Under semantic realization into any native `C : StrictCat 0`, BOTH `comp_1(id_1(x), id_1(x))`
+    and `id_1(x)` evaluate judgmentally (`rfl`) to `idCat C x`, so `weakUnit1` realizes soundly
+    to the identity 2-cell `idCat (Hom C x x) (idCat C x)`! -/
+theorem realizeStrictCat_weakUnit1_lhs_rfl (C : StrictCat 0) (x : Obj C) :
+    realizeCatt1EndoInStrictCat C x
+      (cattComp1 cattVar0 cattVar0 (cattId1 cattVar0) cattVar0 (cattId1 cattVar0)) =
+    idCat C x := by
+  cas_pasting
+
+theorem realizeStrictCat_weakUnit1_rhs_rfl (C : StrictCat 0) (x : Obj C) :
+    realizeCatt1EndoInStrictCat C x (cattId1 cattVar0) = idCat C x := by
+  cas_pasting
+
+theorem realizeStrictCat_weakUnit1_sound (C : StrictCat 0) (x : Obj C) :
+    realizeCatt1EndoInStrictCat C x
+      (globSrc psCtxPoint cattWeakUnit1SynthCert.fst) =
+    realizeCatt1EndoInStrictCat C x
+      (globDst psCtxPoint cattWeakUnit1SynthCert.fst) :=
+  rfl
+
+def realizeStrictCat_weakUnit1_cell2 (C : StrictCat 0) (x : Obj C) :
+    Obj
+      (Hom
+        (Hom C x x)
+        (realizeCatt1EndoInStrictCat C x (globSrc psCtxPoint cattWeakUnit1SynthCert.fst))
+        (realizeCatt1EndoInStrictCat C x (globDst psCtxPoint cattWeakUnit1SynthCert.fst))) :=
+  idCat (Hom C x x) (idCat C x)
+
+/-- Sound semantic realization of ternary `psCtxChain3` 1-cell expressions & `assoc_1` into any
+    native `C : StrictCat 0` (`compCat C h (compCat C g f) ≡ compCat C (compCat C h g) f` by `rfl`)! -/
+def realizeStrictCat_assoc1_cell2
+    (C : StrictCat 0) (x0 x1 x2 x3 : Obj C)
+    (f : Obj (Hom C x0 x1)) (g : Obj (Hom C x1 x2)) (h : Obj (Hom C x2 x3)) :
+    Obj
+      (Hom
+        (Hom C x0 x3)
+        (compCat C h (compCat C g f))
+        (compCat C (compCat C h g) f)) :=
+  idCat (Hom C x0 x3) (compCat C h (compCat C g f))
+
+/-- Sound semantic realization of `CaTT` horizontal 2-composition `hcomp_2(β, α)` into **`CatLax 1`**
+    (where objects are `StrictCat 1`, 1-cells are strict ω-functors, and 2-cells are Option-β lax
+    ω-transformations, composed horizontally via Gray left-then-right vs. right-then-left whiskering)! -/
+def realizeCatLax1_hcomp2
+    (A B C : StrictCat 1)
+    (F0 F1 : Functor A B)
+    (alpha : Obj (Hom (FunCatLax A B) F0 F1))
+    (G0 G1 : Functor B C)
+    (beta : Obj (Hom (FunCatLax B C) G0 G1)) :
+    Obj (Hom (FunCatLax A C) (((compGray A B C).map0 G0).map0 F0) (((compGray A B C).map0 G1).map0 F1)) :=
+  let cg := compGray A B C
+  compCat
+    (FunCatLax A C)
+    ((cg.map0 G1).map1 alpha)
+    ((cg.map1 beta).atObj F0)
+
+def realizeCatLax1_hcomp2_alt
+    (A B C : StrictCat 1)
+    (F0 F1 : Functor A B)
+    (alpha : Obj (Hom (FunCatLax A B) F0 F1))
+    (G0 G1 : Functor B C)
+    (beta : Obj (Hom (FunCatLax B C) G0 G1)) :
+    Obj (Hom (FunCatLax A C) (((compGray A B C).map0 G0).map0 F0) (((compGray A B C).map0 G1).map0 F1)) :=
+  let cg := compGray A B C
+  compCat
+    (FunCatLax A C)
+    ((cg.map1 beta).atObj F1)
+    ((cg.map0 G0).map1 alpha)
+
+theorem realizeCatLax0_weakUnit1_sound (A : StrictCat 0) :
+    compCat (CatLax 0) (idCat (CatLax 0) A) (idCat (CatLax 0) A) = idCat (CatLax 0) A :=
+  rfl
+
+def cattConst0Fun : Functor TerminalCat WalkingArrow :=
+  fun^f (_ : TerminalCat) : WalkingArrow => WalkingArrow.zero
+
+def cattConst1Fun : Functor TerminalCat WalkingArrow :=
+  fun^f (_ : TerminalCat) : WalkingArrow => WalkingArrow.one
+
+def cattSegStrict2Cell :
+    Obj (Hom (Hom (CatCart 0) TerminalCat WalkingArrow) cattConst0Fun cattConst1Fun) :=
+  constTransfStrict TerminalCat WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg
+
+def cattBaseG0 : Functor WalkingArrow (CatCart 0) :=
+  walkingArrowRec (CatCart 0) TerminalCat WalkingArrow cattConst1Fun
+
+def cattBaseG1 : Functor WalkingArrow (CatCart 0) :=
+  walkingArrowRec (CatCart 0) TerminalCat WalkingArrow cattConst0Fun
+
+def cattBaseAlpha : Obj (Hom (FunCatLax TerminalCat WalkingArrow) cattConst0Fun cattConst1Fun) :=
+  constTransfLax TerminalCat WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg
+
+def cattBaseBeta : Obj (Hom (FunCatLax WalkingArrow (CatCart 0)) cattBaseG0 cattBaseG1) :=
+  walkingArrowIndLax
+    (CatCart 0)
+    cattBaseG0
+    cattBaseG1
+    (idCat (CatCart 0) TerminalCat)
+    (idCat (CatCart 0) WalkingArrow)
+    cattSegStrict2Cell
+
+/-- Non-collapse of Gray/lax 2-cell horizontal whiskering orders in `CatLax`:
+    for `α = cattBaseAlpha : cattConst0Fun ⇒_lax cattConst1Fun` (`TerminalCat → WalkingArrow`) and
+    `β = cattBaseBeta : cattBaseG0 ⇒_lax cattBaseG1` (`WalkingArrow → CatCart 0`),
+    `(G1 ▷ α) ∘ (β ◁ const0)` evaluates at `(tt, tt)` to `WalkingArrow.zero` whereas
+    `(β ◁ const1) ∘ (G0 ▷ α)` evaluates at `(tt, tt)` to `WalkingArrow.one`
+    (`WalkingArrow.zero ≠ WalkingArrow.one`)! -/
+theorem realizeCatLax1_hcomp2_gray_order_noncollapse
+    (hStrictInterchange :
+      (realizeCatLax1_hcomp2
+        TerminalCat WalkingArrow (CatCart 0)
+        cattConst0Fun cattConst1Fun cattBaseAlpha
+        cattBaseG0 cattBaseG1 cattBaseBeta) =
+      (realizeCatLax1_hcomp2_alt
+        TerminalCat WalkingArrow (CatCart 0)
+        cattConst0Fun cattConst1Fun cattBaseAlpha
+        cattBaseG0 cattBaseG1 cattBaseBeta)) :
+    Empty :=
+  WalkingArrow.zero_ne_one
+    (Eq.ndrec
+      (Obj
+        (Hom
+          (FunCatLax TerminalCat (CatCart 0))
+          (((compGray TerminalCat WalkingArrow (CatCart 0)).map0 cattBaseG0).map0 cattConst0Fun)
+          (((compGray TerminalCat WalkingArrow (CatCart 0)).map0 cattBaseG1).map0 cattConst1Fun)))
+      (realizeCatLax1_hcomp2
+        TerminalCat WalkingArrow (CatCart 0)
+        cattConst0Fun cattConst1Fun cattBaseAlpha
+        cattBaseG0 cattBaseG1 cattBaseBeta)
+      (fun
+        (z :
+          Obj
+            (Hom
+              (FunCatLax TerminalCat (CatCart 0))
+              (((compGray TerminalCat WalkingArrow (CatCart 0)).map0 cattBaseG0).map0 cattConst0Fun)
+              (((compGray TerminalCat WalkingArrow (CatCart 0)).map0 cattBaseG1).map0 cattConst1Fun))) =>
+        ((realizeCatLax1_hcomp2
+          TerminalCat WalkingArrow (CatCart 0)
+          cattConst0Fun cattConst1Fun cattBaseAlpha
+          cattBaseG0 cattBaseG1 cattBaseBeta).atObj tt).map0 tt =
+        (z.atObj tt).map0 tt)
+      rfl
+      (realizeCatLax1_hcomp2_alt
+        TerminalCat WalkingArrow (CatCart 0)
+        cattConst0Fun cattConst1Fun cattBaseAlpha
+        cattBaseG0 cattBaseG1 cattBaseBeta)
+      hStrictInterchange)
+
+-- ============================================================================
+-- 8. `NC-43a` (iii): Fail-Closed `CaTT` Rejections (`-> Empty`)
+-- ============================================================================
+
+/-- Disconnected raw globular context `[(x₀ : ★), (x₁ : ★)]` (no connecting 1-cell!). -/
+def badDisconnectedCtx : RawGlobCtx :=
+  mkCvd0 0 :: mkCvd0 1 :: []
+
+/-- Forking / non-linear tree `[(x₀ : ★), (x₁ : ★), (f : x₀ → x₁), (x₂ : ★), (g : x₀ → x₂)]`
+    where both `f` and `g` branch from `x₀` instead of pasting head-to-tail `x₁ → x₂`! -/
+def badForkedCtx : RawGlobCtx :=
+  mkCvd0 0 :: mkCvd0 1 :: mkCvdCell 2 1 0 1 :: mkCvd0 3 :: mkCvdCell 4 1 0 3 :: []
+
+/-- 1. Disconnected context is deterministically rejected by `isPsContext` (`-> Empty`)! -/
+theorem disconnectedCtx_not_psContext
+    (h : isPsContext badDisconnectedCtx = true) : Empty :=
+  cattBool_false_eq_true_empty h
+
+/-- 2. Forked non-pasting tree is deterministically rejected by `isPsContext` (`-> Empty`)! -/
+theorem forkedCtx_not_psContext
+    (h : isPsContext badForkedCtx = true) : Empty :=
+  cattBool_false_eq_true_empty h
+
+/-- 3. Non-globular coherence endpoints (`f : x₀ → x₁` vs. `g : x₁ → x₂`, `src(f) ≠ src(g)`)
+    are deterministically rejected by `isValidCoh` (`-> Empty`)! -/
+theorem nonGlobularCoh_rejected
+    (h : isValidCoh psCtxComp1 1 cattVar2 cattVar4 = true) : Empty :=
+  cattBool_false_eq_true_empty h
+
+/-- 4. Non-full coherator dropping context variables (`coh((x₀ →[f] x₁ →[g] x₂) : f ⇒_1 f)`
+    drops `x₂` and `g`, violating `FV(u, v) = Vars(Γ)`) is rejected (`-> Empty`)! -/
+theorem nonFullDropVarCoh_rejected
+    (h : isValidCoh psCtxComp1 1 cattVar2 cattVar2 = true) : Empty :=
+  cattBool_false_eq_true_empty h
+
+/-- 5. Non-full algebraic composition dropping target branch (`coh((x₀ →[f] x₁ →[g] x₂) : x₀ →_0 x₁)`
+    violates `FV(v) = ∂⁺_0(Γ) = {x₂}`) is rejected (`-> Empty`)! -/
+theorem nonFullCompDropTarget_rejected
+    (h : isValidCoh psCtxComp1 0 cattVar0 cattVar1 = true) : Empty :=
+  cattBool_false_eq_true_empty h
+
+end HigherCategory

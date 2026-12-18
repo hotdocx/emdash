@@ -1,0 +1,1067 @@
+/-
+  Phase NS-5 (`ENDASH-NONSTRICT-HIGHER-CATEGORIES-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.2.0`):
+  Module: `HigherCategory.SegalSpaces`
+
+  Formalizes weak `(∞, 1)`-categories in `Grpd 0` (Rezk's Segal & Complete Segal Spaces)
+  and their constructive bridges to `DeltaCat1`, `Grpd 0`, `Cat1`, and native `StrictCat 0`
+  (`PathOut` nerves `S_1, S_2`):
+    1. **Full `DeltaCat1ᵒᵖ` Simplicial Spaces (`FullSimplicialSpace`) & 2-Truncated Extraction**:
+       - Contravariant `DeltaCat1` actions `SimplexMapCode p n -> X n -> X p` (using full
+         cofaces + codegeneracies from Phase `NS-2`, closing `NF-4S`);
+       - `codiscreteFullSimplicialSpace A : FullSimplicialSpace`;
+       - `fullToSimplicialSpace2 : FullSimplicialSpace -> SimplicialSpace2` proving all 11
+         low-dimensional face/degeneracy identities automatically from `DeltaCat1`;
+    2. **Segal Condition (`IsSegalSpace`) & Rezk Completeness (`IsCompleteSegalSpace`)**:
+       - Segal spine `SegalSpine2 S := Sigma (f01 : X1), Sigma (f12 : X1), tgt1 f01 = src1 f12`
+         and spine projection `segalMap2 S : X2 -> SegalSpine2 S`;
+       - `IsSegalSpace S := IsEquivMap (segalMap2 S)`, weak composition `segalWeakComp`,
+         and homotopy unit laws `segalWeakComp_leftUnit` / `segalWeakComp_rightUnit`;
+       - Propositional homotopy bi-invertibility `IsIsoSimplex S f := PropTrunc (HomotopyBiInvData S f)`,
+         Rezk's equivalence space `IsoSpaceTot S := Sigma (f : X1), IsIsoSimplex S f`,
+         degeneracy inclusion `idToIsoTot S : X0 -> IsoSpaceTot S`, and
+         `IsCompleteSegalSpace S := Prod (IsSegalSpace S) (IsEquivMap (idToIsoTot S))`;
+    3. **Constructive Nerve Bridges & `NC-34a` Non-Collapse Separations (`0` Axioms)**:
+       - **Fundamental `∞`-Groupoid Bridge (`pathSegalSpace G`)**: for *every* `G : Type`
+         (`Grpd 0`, including non-`hSet` `Circle`!), `pathSegalSpace G` satisfies BOTH
+         `IsSegalSpace` and `IsCompleteSegalSpace`;
+       - **Native `StrictCat 0` / `PathOut` Nerve Bridge (`strictCatPathOutSpace2 C`)**:
+         built directly from `S1Cat C` and `S2Cat C` (`rfl` simplicial laws) and proved
+         `IsSegalSpace` whenever `C` is a 1-category (`strictOneCatPathOut_isSegalSpace`);
+       - **Gaunt `WalkingArrow` vs. Non-Univalent `IndiscreteBool` (`NC-34a`)**:
+         `walkingArrowNerveSpace2` is BOTH `IsSegalSpace` and `IsCompleteSegalSpace`,
+         whereas `indiscreteBoolNerveSpace2` is `IsSegalSpace` yet **refutes**
+         `IsCompleteSegalSpace indiscreteBoolNerveSpace2 -> Empty`;
+       - **2-Category vs. 1-Segal Nerve Separation (`NC-34a`)**:
+         `bool2CellNerveSpace2` (two distinct 2-cells `false ≠ true : id ∘ id ⇒ id`)
+         is a valid `SimplicialSpace2` yet **refutes** `IsSegalSpace bool2CellNerveSpace2 -> Empty`,
+         separating `(∞, 1)` Segal spaces from `(∞, 2)` Street lax nerves!
+-/
+
+import Init.Prelude
+import Init.Nat
+import HigherCategory.SimplicialLaxNerve
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 0. Local HoTT Set/Prop & Equivalence Helpers (`0` Axioms)
+-- ============================================================================
+
+theorem seg_prod_isProp (A B : Type) (hA : IsProp A) (hB : IsProp B) :
+    IsProp (Prod A B) := by
+  intro u v
+  ext
+  · exact hA u.fst v.fst
+  · exact hB u.snd v.snd
+
+theorem seg_sigma_prop_ext
+    (A : Type) (P : A -> Type)
+    (hProp : forall (x : A), IsProp (P x))
+    (u v : Sigma (x : A), P x)
+    (hFst : u.fst = v.fst) :
+    u = v :=
+  @Subtype.ext A P hProp u v hFst
+
+theorem seg_bool_false_ne_true (h : false = true) : Empty :=
+  Eq.ndrec Bool false (fun (b : Bool) => Bool.rec (fun _ => Type) Unit Empty b) tt true h
+
+def segBoolEqCode : Bool -> Bool -> Type :=
+  Bool.rec
+    (fun _ => Bool -> Type)
+    (Bool.rec (fun _ => Type) Unit Empty)
+    (Bool.rec (fun _ => Type) Empty Unit)
+
+theorem segBoolEqCode_isProp : forall (a b : Bool), IsProp (segBoolEqCode a b) :=
+  Bool.rec
+    (fun a => forall (b : Bool), IsProp (segBoolEqCode a b))
+    (Bool.rec
+      (fun b => IsProp (segBoolEqCode false b))
+      (IsTruncFromProp.unit 0)
+      (fun (e : Empty) => Empty.rec (fun _ => forall (y : Empty), e = y) e))
+    (Bool.rec
+      (fun b => IsProp (segBoolEqCode true b))
+      (fun (e : Empty) => Empty.rec (fun _ => forall (y : Empty), e = y) e)
+      (IsTruncFromProp.unit 0))
+
+def segBoolEqCodeRefl : forall (b : Bool), segBoolEqCode b b :=
+  Bool.rec (fun b => segBoolEqCode b b) tt tt
+
+def segBoolEqEncode (a b : Bool) (p : a = b) : segBoolEqCode a b :=
+  Eq.ndrec Bool a (fun (z : Bool) => segBoolEqCode a z) (segBoolEqCodeRefl a) b p
+
+def segBoolEqDecode : forall (a b : Bool), segBoolEqCode a b -> a = b :=
+  Bool.rec
+    (fun a => forall (b : Bool), segBoolEqCode a b -> a = b)
+    (Bool.rec
+      (fun b => segBoolEqCode false b -> false = b)
+      (fun (_ : Unit) => rfl)
+      (fun (e : Empty) => Empty.rec (fun _ => false = true) e))
+    (Bool.rec
+      (fun b => segBoolEqCode true b -> true = b)
+      (fun (e : Empty) => Empty.rec (fun _ => true = false) e)
+      (fun (_ : Unit) => rfl))
+
+theorem segBoolEqDecode_encode_refl : forall (b : Bool),
+    segBoolEqDecode b b (segBoolEqCodeRefl b) = (rfl : b = b) :=
+  Bool.rec
+    (fun b => segBoolEqDecode b b (segBoolEqCodeRefl b) = (rfl : b = b))
+    rfl
+    rfl
+
+theorem segBoolEqDecode_encode (a b : Bool) (p : a = b) :
+    segBoolEqDecode a b (segBoolEqEncode a b p) = p :=
+  Eq.rec
+    Bool
+    a
+    (fun (z : Bool) (pz : a = z) => segBoolEqDecode a z (segBoolEqEncode a z pz) = pz)
+    (segBoolEqDecode_encode_refl a)
+    b
+    p
+
+theorem seg_bool_isSet : IsSetGrpd Bool :=
+  fun (a b : Bool) (p q : a = b) =>
+    calc
+      p = segBoolEqDecode a b (segBoolEqEncode a b p) :=
+        Eq.symm (segBoolEqDecode_encode a b p)
+      _ = segBoolEqDecode a b (segBoolEqEncode a b q) :=
+        congrArg
+          (segBoolEqDecode a b)
+          (segBoolEqCode_isProp a b (segBoolEqEncode a b p) (segBoolEqEncode a b q))
+      _ = q := segBoolEqDecode_encode a b q
+
+def IsEquivMap {A B : Type} (f : A -> B) : Type :=
+  Sigma (inv : B -> A),
+    Prod (forall (a : A), inv (f a) = a) (forall (b : B), f (inv b) = b)
+
+-- ============================================================================
+-- 1. Full `DeltaCat1ᵒᵖ` Simplicial Spaces & 2-Truncated Extraction (`0` Axioms)
+-- ============================================================================
+
+/-- A full simplicial space `Δᵒᵖ -> Grpd 0` indexed over `DeltaCat1` (`SimplexMapCode`). -/
+def FullSimplicialSpace : Type 1 :=
+  Sigma (X : Nat -> Type),
+    Sigma (act : forall (p n : Nat), SimplexMapCode p n -> X n -> X p),
+      Prod
+        (forall (n : Nat) (x : X n), act n n (mapId n) x = x)
+        (forall (p q n : Nat) (g : SimplexMapCode q n) (f : SimplexMapCode p q) (x : X n),
+          act p n (mapComp p q n g f) x = act p q f (act q n g x))
+
+theorem codiscrete_actId (A : Type) (n : Nat) (v : SimplexMapCode 0 n -> A) :
+    (fun (i : SimplexMapCode 0 n) => v (mapComp 0 n n (mapId n) i)) = v := by
+  ext i
+  exact congrArg v (mapIdLeftAug 1 (Nat.succ n) i)
+
+theorem codiscrete_actComp (A : Type) (p q n : Nat)
+    (g : SimplexMapCode q n) (f : SimplexMapCode p q)
+    (v : SimplexMapCode 0 n -> A) :
+    (fun (i : SimplexMapCode 0 p) => v (mapComp 0 p n (mapComp p q n g f) i)) =
+      (fun (i : SimplexMapCode 0 p) => v (mapComp 0 q n g (mapComp 0 p q f i))) := by
+  ext i
+  exact congrArg v (Eq.symm (mapAssocAug 1 (Nat.succ p) (Nat.succ q) (Nat.succ n) g f i))
+
+/-- Concrete full simplicial space `codiscreteFullSimplicialSpace A` (`X_n = ([n] -> A)`). -/
+def codiscreteFullSimplicialSpace (A : Type) : FullSimplicialSpace :=
+  (fun (n : Nat) => SimplexMapCode 0 n -> A,
+    (fun (p n : Nat) (phi : SimplexMapCode p n) (v : SimplexMapCode 0 n -> A) =>
+      fun (i : SimplexMapCode 0 p) => v (mapComp 0 p n phi i),
+      (codiscrete_actId A,
+       codiscrete_actComp A)))
+
+/-- Low-dimensional (`n <= 2`) simplicial space data `(X_0, X_1, X_2, d_i, s_j)`. -/
+def SimplicialSpace2Data : Type 1 :=
+  Sigma (X0 : Type),
+    Sigma (X1 : Type),
+      Sigma (X2 : Type),
+        Sigma (src1 : X1 -> X0),
+          Sigma (tgt1 : X1 -> X0),
+            Sigma (deg0 : X0 -> X1),
+              Sigma (edge01 : X2 -> X1),
+                Sigma (edge02 : X2 -> X1),
+                  Sigma (edge12 : X2 -> X1),
+                    Prod (X1 -> X2) (X1 -> X2)
+
+def ssdX0 (D : SimplicialSpace2Data) : Type := D.fst
+def ssdX1 (D : SimplicialSpace2Data) : Type := D.snd.fst
+def ssdX2 (D : SimplicialSpace2Data) : Type := D.snd.snd.fst
+def ssdSrc1 (D : SimplicialSpace2Data) : ssdX1 D -> ssdX0 D := D.snd.snd.snd.fst
+def ssdTgt1 (D : SimplicialSpace2Data) : ssdX1 D -> ssdX0 D := D.snd.snd.snd.snd.fst
+def ssdDeg0 (D : SimplicialSpace2Data) : ssdX0 D -> ssdX1 D := D.snd.snd.snd.snd.snd.fst
+def ssdEdge01 (D : SimplicialSpace2Data) : ssdX2 D -> ssdX1 D := D.snd.snd.snd.snd.snd.snd.fst
+def ssdEdge02 (D : SimplicialSpace2Data) : ssdX2 D -> ssdX1 D := D.snd.snd.snd.snd.snd.snd.snd.fst
+def ssdEdge12 (D : SimplicialSpace2Data) : ssdX2 D -> ssdX1 D := D.snd.snd.snd.snd.snd.snd.snd.snd.fst
+def ssdDeg2_0 (D : SimplicialSpace2Data) : ssdX1 D -> ssdX2 D := D.snd.snd.snd.snd.snd.snd.snd.snd.snd.fst
+def ssdDeg2_1 (D : SimplicialSpace2Data) : ssdX1 D -> ssdX2 D := D.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd
+
+def SimplicialSpace2Laws (D : SimplicialSpace2Data) : Type :=
+  Prod (forall (x : ssdX0 D), ssdSrc1 D (ssdDeg0 D x) = x)
+    (Prod (forall (x : ssdX0 D), ssdTgt1 D (ssdDeg0 D x) = x)
+      (Prod (forall (t : ssdX2 D), ssdTgt1 D (ssdEdge01 D t) = ssdSrc1 D (ssdEdge12 D t))
+        (Prod (forall (t : ssdX2 D), ssdSrc1 D (ssdEdge02 D t) = ssdSrc1 D (ssdEdge01 D t))
+          (Prod (forall (t : ssdX2 D), ssdTgt1 D (ssdEdge02 D t) = ssdTgt1 D (ssdEdge12 D t))
+            (Prod (forall (f : ssdX1 D), ssdEdge01 D (ssdDeg2_0 D f) = ssdDeg0 D (ssdSrc1 D f))
+              (Prod (forall (f : ssdX1 D), ssdEdge02 D (ssdDeg2_0 D f) = f)
+                (Prod (forall (f : ssdX1 D), ssdEdge12 D (ssdDeg2_0 D f) = f)
+                  (Prod (forall (f : ssdX1 D), ssdEdge01 D (ssdDeg2_1 D f) = f)
+                    (Prod (forall (f : ssdX1 D), ssdEdge02 D (ssdDeg2_1 D f) = f)
+                      (forall (f : ssdX1 D), ssdEdge12 D (ssdDeg2_1 D f) = ssdDeg0 D (ssdTgt1 D f)))))))))))
+
+def SimplicialSpace2 : Type 1 :=
+  Sigma (D : SimplicialSpace2Data), SimplicialSpace2Laws D
+
+def ssX0 (S : SimplicialSpace2) : Type := ssdX0 S.fst
+def ssX1 (S : SimplicialSpace2) : Type := ssdX1 S.fst
+def ssX2 (S : SimplicialSpace2) : Type := ssdX2 S.fst
+def ssSrc1 (S : SimplicialSpace2) : ssX1 S -> ssX0 S := ssdSrc1 S.fst
+def ssTgt1 (S : SimplicialSpace2) : ssX1 S -> ssX0 S := ssdTgt1 S.fst
+def ssDeg0 (S : SimplicialSpace2) : ssX0 S -> ssX1 S := ssdDeg0 S.fst
+def ssEdge01 (S : SimplicialSpace2) : ssX2 S -> ssX1 S := ssdEdge01 S.fst
+def ssEdge02 (S : SimplicialSpace2) : ssX2 S -> ssX1 S := ssdEdge02 S.fst
+def ssEdge12 (S : SimplicialSpace2) : ssX2 S -> ssX1 S := ssdEdge12 S.fst
+def ssDeg2_0 (S : SimplicialSpace2) : ssX1 S -> ssX2 S := ssdDeg2_0 S.fst
+def ssDeg2_1 (S : SimplicialSpace2) : ssX1 S -> ssX2 S := ssdDeg2_1 S.fst
+
+def ssSrcDeg0 (S : SimplicialSpace2) : forall (x : ssX0 S), ssSrc1 S (ssDeg0 S x) = x :=
+  S.snd.fst
+def ssTgtDeg0 (S : SimplicialSpace2) : forall (x : ssX0 S), ssTgt1 S (ssDeg0 S x) = x :=
+  S.snd.snd.fst
+def ssSpineEq (S : SimplicialSpace2) :
+    forall (t : ssX2 S), ssTgt1 S (ssEdge01 S t) = ssSrc1 S (ssEdge12 S t) :=
+  S.snd.snd.snd.fst
+def ssSrcEdge02 (S : SimplicialSpace2) :
+    forall (t : ssX2 S), ssSrc1 S (ssEdge02 S t) = ssSrc1 S (ssEdge01 S t) :=
+  S.snd.snd.snd.snd.fst
+def ssTgtEdge02 (S : SimplicialSpace2) :
+    forall (t : ssX2 S), ssTgt1 S (ssEdge02 S t) = ssTgt1 S (ssEdge12 S t) :=
+  S.snd.snd.snd.snd.snd.fst
+
+/-- **Restriction from `FullSimplicialSpace` (`DeltaCat1ᵒᵖ -> Grpd 0`) to `SimplicialSpace2` (`0` Axioms)**:
+    Every single simplicial face/degeneracy equation reduces automatically via `DeltaCat1`! -/
+def fullToSimplicialSpace2 (F : FullSimplicialSpace) : SimplicialSpace2 :=
+  let X := F.fst
+  let act := F.snd.fst
+  let actId := F.snd.snd.fst
+  let actComp := F.snd.snd.snd
+  let D : SimplicialSpace2Data :=
+    (X 0,
+      (X 1,
+        (X 2,
+          (act 0 1 (deltaCoface 0 0),
+            (act 0 1 (deltaCoface 0 1),
+              (act 1 0 (deltaCodeg 0 0),
+                (act 1 2 (deltaCoface 1 0),
+                  (act 1 2 (deltaCoface 1 1),
+                    (act 1 2 (deltaCoface 1 2),
+                      (act 2 1 (deltaCodeg 1 1),
+                       act 2 1 (deltaCodeg 1 0)))))))))))
+  (D,
+    (fun (x : X 0) =>
+      calc
+        act 0 1 (deltaCoface 0 0) (act 1 0 (deltaCodeg 0 0) x)
+          = act 0 0 (mapComp 0 1 0 (deltaCodeg 0 0) (deltaCoface 0 0)) x :=
+            Eq.symm (actComp 0 1 0 (deltaCodeg 0 0) (deltaCoface 0 0) x)
+        _ = x := actId 0 x,
+     (fun (x : X 0) =>
+        calc
+          act 0 1 (deltaCoface 0 1) (act 1 0 (deltaCodeg 0 0) x)
+            = act 0 0 (mapComp 0 1 0 (deltaCodeg 0 0) (deltaCoface 0 1)) x :=
+              Eq.symm (actComp 0 1 0 (deltaCodeg 0 0) (deltaCoface 0 1) x)
+          _ = x := actId 0 x,
+      (fun (t : X 2) =>
+        calc
+          act 0 1 (deltaCoface 0 1) (act 1 2 (deltaCoface 1 0) t)
+            = act 0 2 (mapComp 0 1 2 (deltaCoface 1 0) (deltaCoface 0 1)) t :=
+              Eq.symm (actComp 0 1 2 (deltaCoface 1 0) (deltaCoface 0 1) t)
+          _ = act 0 1 (deltaCoface 0 0) (act 1 2 (deltaCoface 1 2) t) :=
+              actComp 0 1 2 (deltaCoface 1 2) (deltaCoface 0 0) t,
+       (fun (t : X 2) =>
+          calc
+            act 0 1 (deltaCoface 0 0) (act 1 2 (deltaCoface 1 1) t)
+              = act 0 2 (mapComp 0 1 2 (deltaCoface 1 1) (deltaCoface 0 0)) t :=
+                Eq.symm (actComp 0 1 2 (deltaCoface 1 1) (deltaCoface 0 0) t)
+            _ = act 0 1 (deltaCoface 0 0) (act 1 2 (deltaCoface 1 0) t) :=
+                actComp 0 1 2 (deltaCoface 1 0) (deltaCoface 0 0) t,
+        (fun (t : X 2) =>
+          calc
+            act 0 1 (deltaCoface 0 1) (act 1 2 (deltaCoface 1 1) t)
+              = act 0 2 (mapComp 0 1 2 (deltaCoface 1 1) (deltaCoface 0 1)) t :=
+                Eq.symm (actComp 0 1 2 (deltaCoface 1 1) (deltaCoface 0 1) t)
+            _ = act 0 1 (deltaCoface 0 1) (act 1 2 (deltaCoface 1 2) t) :=
+                actComp 0 1 2 (deltaCoface 1 2) (deltaCoface 0 1) t,
+         (fun (f : X 1) =>
+            calc
+              act 1 2 (deltaCoface 1 0) (act 2 1 (deltaCodeg 1 1) f)
+                = act 1 1 (mapComp 1 2 1 (deltaCodeg 1 1) (deltaCoface 1 0)) f :=
+                  Eq.symm (actComp 1 2 1 (deltaCodeg 1 1) (deltaCoface 1 0) f)
+              _ = act 1 0 (deltaCodeg 0 0) (act 0 1 (deltaCoface 0 0) f) :=
+                  actComp 1 0 1 (deltaCoface 0 0) (deltaCodeg 0 0) f,
+          (fun (f : X 1) =>
+            calc
+              act 1 2 (deltaCoface 1 1) (act 2 1 (deltaCodeg 1 1) f)
+                = act 1 1 (mapComp 1 2 1 (deltaCodeg 1 1) (deltaCoface 1 1)) f :=
+                  Eq.symm (actComp 1 2 1 (deltaCodeg 1 1) (deltaCoface 1 1) f)
+              _ = f := actId 1 f,
+           (fun (f : X 1) =>
+              calc
+                act 1 2 (deltaCoface 1 2) (act 2 1 (deltaCodeg 1 1) f)
+                  = act 1 1 (mapComp 1 2 1 (deltaCodeg 1 1) (deltaCoface 1 2)) f :=
+                    Eq.symm (actComp 1 2 1 (deltaCodeg 1 1) (deltaCoface 1 2) f)
+                _ = f := actId 1 f,
+            (fun (f : X 1) =>
+              calc
+                act 1 2 (deltaCoface 1 0) (act 2 1 (deltaCodeg 1 0) f)
+                  = act 1 1 (mapComp 1 2 1 (deltaCodeg 1 0) (deltaCoface 1 0)) f :=
+                    Eq.symm (actComp 1 2 1 (deltaCodeg 1 0) (deltaCoface 1 0) f)
+                _ = f := actId 1 f,
+             (fun (f : X 1) =>
+                calc
+                  act 1 2 (deltaCoface 1 1) (act 2 1 (deltaCodeg 1 0) f)
+                    = act 1 1 (mapComp 1 2 1 (deltaCodeg 1 0) (deltaCoface 1 1)) f :=
+                      Eq.symm (actComp 1 2 1 (deltaCodeg 1 0) (deltaCoface 1 1) f)
+                  _ = f := actId 1 f,
+              fun (f : X 1) =>
+                calc
+                  act 1 2 (deltaCoface 1 2) (act 2 1 (deltaCodeg 1 0) f)
+                    = act 1 1 (mapComp 1 2 1 (deltaCodeg 1 0) (deltaCoface 1 2)) f :=
+                      Eq.symm (actComp 1 2 1 (deltaCodeg 1 0) (deltaCoface 1 2) f)
+                  _ = act 1 0 (deltaCodeg 0 0) (act 0 1 (deltaCoface 0 1) f) :=
+                      actComp 1 0 1 (deltaCoface 0 1) (deltaCodeg 0 0) f)))))))))))
+
+-- ============================================================================
+-- 2. Segal Condition (`IsSegalSpace`), Weak Composition, & Rezk Completeness
+-- ============================================================================
+
+def SegalSpine2 (S : SimplicialSpace2) : Type :=
+  Sigma (f01 : ssX1 S), Sigma (f12 : ssX1 S), ssTgt1 S f01 = ssSrc1 S f12
+
+def segalMap2 (S : SimplicialSpace2) (t : ssX2 S) : SegalSpine2 S :=
+  (ssEdge01 S t, (ssEdge12 S t, ssSpineEq S t))
+
+/-- **Segal Condition (`IsSegalSpace S`)**:
+    `segalMap2 S : X_2 -> X_1 ×_{X_0} X_1` is an equivalence (`IsEquivMap`), witnessing that
+    every composable pair `(f01, f12)` has a contractible space of composition 2-simplices! -/
+def IsSegalSpace (S : SimplicialSpace2) : Type :=
+  IsEquivMap (segalMap2 S)
+
+/-- Weak composition of 1-simplices extracted from the Segal inverse `X_1 ×_{X_0} X_1 -> X_2 -> X_1`. -/
+def segalWeakComp (S : SimplicialSpace2) (hSeg : IsSegalSpace S) (sp : SegalSpine2 S) : ssX1 S :=
+  ssEdge02 S (hSeg.fst sp)
+
+theorem segalWeakComp_on_deg2_0 (S : SimplicialSpace2) (hSeg : IsSegalSpace S) (f : ssX1 S) :
+    segalWeakComp S hSeg (segalMap2 S (ssDeg2_0 S f)) = f :=
+  calc
+    ssEdge02 S (hSeg.fst (segalMap2 S (ssDeg2_0 S f)))
+      = ssEdge02 S (ssDeg2_0 S f) :=
+        congrArg (ssEdge02 S) (hSeg.snd.fst (ssDeg2_0 S f))
+    _ = f := S.snd.snd.snd.snd.snd.snd.snd.fst f
+
+theorem segalWeakComp_on_deg2_1 (S : SimplicialSpace2) (hSeg : IsSegalSpace S) (f : ssX1 S) :
+    segalWeakComp S hSeg (segalMap2 S (ssDeg2_1 S f)) = f :=
+  calc
+    ssEdge02 S (hSeg.fst (segalMap2 S (ssDeg2_1 S f)))
+      = ssEdge02 S (ssDeg2_1 S f) :=
+        congrArg (ssEdge02 S) (hSeg.snd.fst (ssDeg2_1 S f))
+    _ = f := S.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd.fst f
+
+/-- Joyal / Rezk homotopy bi-invertibility data for a 1-simplex `f : X_1`:
+    a left homotopy inverse `gL` (`gL ∘ f ~ s_0(src f)`) and a right homotopy inverse
+    `gR` (`f ∘ gR ~ s_0(tgt f)`). -/
+def HomotopyBiInvData (S : SimplicialSpace2) (f : ssX1 S) : Type :=
+  Prod
+    (Sigma (gL : ssX1 S),
+      Sigma (tL : ssX2 S),
+        Prod (ssEdge01 S tL = f)
+          (Prod (ssEdge12 S tL = gL)
+            (ssEdge02 S tL = ssDeg0 S (ssSrc1 S f))))
+    (Sigma (gR : ssX1 S),
+      Sigma (tR : ssX2 S),
+        Prod (ssEdge01 S tR = gR)
+          (Prod (ssEdge12 S tR = f)
+            (ssEdge02 S tR = ssDeg0 S (ssTgt1 S f))))
+
+/-- Propositional homotopy invertibility `IsIsoSimplex S f : Type` (`IsProp` via `PropTrunc`). -/
+def IsIsoSimplex (S : SimplicialSpace2) (f : ssX1 S) : Type :=
+  PropTrunc (HomotopyBiInvData S f)
+
+theorem isIsoSimplex_isProp (S : SimplicialSpace2) (f : ssX1 S) :
+    IsProp (IsIsoSimplex S f) :=
+  PropTrunc.isProp (HomotopyBiInvData S f)
+
+/-- Every degenerate 1-simplex `s_0(x)` is homotopy bi-invertible (`0` axioms). -/
+def ssDeg0_biInvData (S : SimplicialSpace2) (x : ssX0 S) :
+    HomotopyBiInvData S (ssDeg0 S x) :=
+  let idX := ssDeg0 S x
+  let t := ssDeg2_1 S idX
+  let h01 : ssEdge01 S t = idX := S.snd.snd.snd.snd.snd.snd.snd.snd.snd.fst idX
+  let h02 : ssEdge02 S t = idX := S.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd.fst idX
+  let h12 : ssEdge12 S t = idX :=
+    calc
+      ssEdge12 S t
+        = ssDeg0 S (ssTgt1 S idX) := S.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd idX
+      _ = idX := congrArg (ssDeg0 S) (ssTgtDeg0 S x)
+  let hDegSrc : idX = ssDeg0 S (ssSrc1 S idX) :=
+    congrArg (ssDeg0 S) (Eq.symm (ssSrcDeg0 S x))
+  let hDegTgt : idX = ssDeg0 S (ssTgt1 S idX) :=
+    congrArg (ssDeg0 S) (Eq.symm (ssTgtDeg0 S x))
+  ((idX, (t, (h01, (h12, Eq.trans h02 hDegSrc)))),
+   (idX, (t, (h01, (h12, Eq.trans h02 hDegTgt)))))
+
+def ssDeg0_isIsoSimplex (S : SimplicialSpace2) (x : ssX0 S) :
+    IsIsoSimplex S (ssDeg0 S x) :=
+  PropTrunc.mk (ssDeg0_biInvData S x)
+
+/-- Rezk's total space of homotopy equivalences `X_hoequiv := Sigma (f : X_1), IsIsoSimplex S f`. -/
+def IsoSpaceTot (S : SimplicialSpace2) : Type :=
+  Sigma (f : ssX1 S), IsIsoSimplex S f
+
+/-- Rezk's degeneracy map `s_0 : X_0 -> IsoSpaceTot S` (`x ↦ (s_0(x), ...)`). -/
+def idToIsoTot (S : SimplicialSpace2) (x : ssX0 S) : IsoSpaceTot S :=
+  (ssDeg0 S x, ssDeg0_isIsoSimplex S x)
+
+/-- **Rezk Completeness (`IsCompleteSegalSpace S`, Rezk 2001 §6)**:
+    `S` is a Segal space whose degeneracy inclusion `idToIsoTot S : X_0 -> IsoSpaceTot S`
+    is an equivalence (`X_0 ≃ X_hoequiv`)! -/
+def IsCompleteSegalSpace (S : SimplicialSpace2) : Type :=
+  Prod (IsSegalSpace S) (IsEquivMap (idToIsoTot S))
+
+-- ============================================================================
+-- 3. Bridge 1: Fundamental `∞`-Groupoid `pathSegalSpace G` for Any `G : Grpd 0`
+-- ============================================================================
+
+def PathSpace1 (G : Type) : Type :=
+  Sigma (x : G), Sigma (y : G), x = y
+
+def PathSpace2 (G : Type) : Type :=
+  Sigma (x0 : G),
+    Sigma (x1 : G),
+      Sigma (x2 : G),
+        Sigma (p01 : x0 = x1),
+          Sigma (p12 : x1 = x2),
+            Sigma (p02 : x0 = x2),
+              Eq.trans p01 p12 = p02
+
+theorem seg_eq_trans_refl_left {G : Type} {x y : G} (p : x = y) :
+    Eq.trans (rfl : x = x) p = p :=
+  Eq.rec G x (fun (z : G) (pz : x = z) => Eq.trans (rfl : x = x) pz = pz) rfl y p
+
+theorem seg_eq_trans_refl_right {G : Type} {x y : G} (p : x = y) :
+    Eq.trans p (rfl : y = y) = p :=
+  Eq.rec G x (fun (z : G) (pz : x = z) => Eq.trans pz (rfl : z = z) = pz) rfl y p
+
+/-- Every HoTT 1-groupoid `G : Type` (`Grpd 0`, including non-`hSet` `Circle`!) induces a
+    simplicial path space `pathSegalSpace G : SimplicialSpace2` (`0` axioms). -/
+def pathSegalSpace (G : Type) : SimplicialSpace2 :=
+  ((G,
+    (PathSpace1 G,
+      (PathSpace2 G,
+        ((fun (e : PathSpace1 G) => e.fst),
+          ((fun (e : PathSpace1 G) => e.snd.fst),
+            ((fun (x : G) => ((x, (x, rfl)) : PathSpace1 G)),
+              ((fun (t : PathSpace2 G) =>
+                ((t.fst, (t.snd.fst, t.snd.snd.snd.fst)) : PathSpace1 G)),
+                ((fun (t : PathSpace2 G) =>
+                  ((t.fst, (t.snd.snd.fst, t.snd.snd.snd.snd.snd.fst)) : PathSpace1 G)),
+                  ((fun (t : PathSpace2 G) =>
+                    ((t.snd.fst, (t.snd.snd.fst, t.snd.snd.snd.snd.fst)) : PathSpace1 G)),
+                    ((fun (e : PathSpace1 G) =>
+                      ((e.fst,
+                        (e.fst,
+                          (e.snd.fst,
+                            (rfl,
+                              (e.snd.snd,
+                                (e.snd.snd, seg_eq_trans_refl_left e.snd.snd)))))) : PathSpace2 G)),
+                     fun (e : PathSpace1 G) =>
+                      ((e.fst,
+                        (e.snd.fst,
+                          (e.snd.fst,
+                            (e.snd.snd,
+                              (rfl,
+                                (e.snd.snd, seg_eq_trans_refl_right e.snd.snd)))))) : PathSpace2 G))))))))))),
+   (fun (_ : G) => rfl,
+    (fun (_ : G) => rfl,
+     (fun (_ : PathSpace2 G) => rfl,
+      (fun (_ : PathSpace2 G) => rfl,
+       (fun (_ : PathSpace2 G) => rfl,
+        (fun (_ : PathSpace1 G) => rfl,
+         (fun (_ : PathSpace1 G) => rfl,
+          (fun (_ : PathSpace1 G) => rfl,
+           (fun (_ : PathSpace1 G) => rfl,
+            (fun (_ : PathSpace1 G) => rfl,
+             fun (_ : PathSpace1 G) => rfl)))))))))))
+
+def pathSegalInv (G : Type) (sp : SegalSpine2 (pathSegalSpace G)) : PathSpace2 G :=
+  let e01 := sp.fst
+  let e12 := sp.snd.fst
+  let hMid : e01.snd.fst = e12.fst := sp.snd.snd
+  let p12' : e01.snd.fst = e12.snd.fst := Eq.trans hMid e12.snd.snd
+  (e01.fst,
+    (e01.snd.fst,
+      (e12.snd.fst,
+        (e01.snd.snd,
+          (p12',
+            (Eq.trans e01.snd.snd p12', rfl))))))
+
+theorem pathSegalInv_left (G : Type) (t : PathSpace2 G) :
+    pathSegalInv G (segalMap2 (pathSegalSpace G) t) = t :=
+  let x0 := t.fst
+  let x1 := t.snd.fst
+  let x2 := t.snd.snd.fst
+  let p01 := t.snd.snd.snd.fst
+  let p12 := t.snd.snd.snd.snd.fst
+  let p02 := t.snd.snd.snd.snd.snd.fst
+  let q := t.snd.snd.snd.snd.snd.snd
+  let hRefl : Eq.trans (rfl : x1 = x1) p12 = p12 := seg_eq_trans_refl_left p12
+  Eq.rec
+    (x1 = x2)
+    (Eq.trans (rfl : x1 = x1) p12)
+    (fun (p120 : x1 = x2) (_ : Eq.trans (rfl : x1 = x1) p12 = p120) =>
+      forall (p020 : x0 = x2) (q0 : Eq.trans p01 p120 = p020),
+        ((x0,
+          (x1,
+            (x2,
+              (p01,
+                (Eq.trans (rfl : x1 = x1) p12,
+                  (Eq.trans p01 (Eq.trans (rfl : x1 = x1) p12), rfl)))))) : PathSpace2 G) =
+        ((x0, (x1, (x2, (p01, (p120, (p020, q0)))))) : PathSpace2 G))
+    (fun (p020 : x0 = x2) (q0 : Eq.trans p01 (Eq.trans (rfl : x1 = x1) p12) = p020) =>
+      Eq.rec
+        (x0 = x2)
+        (Eq.trans p01 (Eq.trans (rfl : x1 = x1) p12))
+        (fun (p021 : x0 = x2) (q1 : Eq.trans p01 (Eq.trans (rfl : x1 = x1) p12) = p021) =>
+          ((x0,
+            (x1,
+              (x2,
+                (p01,
+                  (Eq.trans (rfl : x1 = x1) p12,
+                    (Eq.trans p01 (Eq.trans (rfl : x1 = x1) p12), rfl)))))) : PathSpace2 G) =
+          ((x0,
+            (x1,
+              (x2,
+                (p01,
+                  (Eq.trans (rfl : x1 = x1) p12,
+                    (p021, q1)))))) : PathSpace2 G))
+        rfl
+        p020
+        q0)
+    p12
+    hRefl
+    p02
+    q
+
+theorem pathSegalInv_right (G : Type) (sp : SegalSpine2 (pathSegalSpace G)) :
+    segalMap2 (pathSegalSpace G) (pathSegalInv G sp) = sp :=
+  let e01 := sp.fst
+  let e12 := sp.snd.fst
+  let hMid : e01.snd.fst = e12.fst := sp.snd.snd
+  Eq.rec
+    G
+    e01.snd.fst
+    (fun (y1 : G) (hy : e01.snd.fst = y1) =>
+      forall (y2 : G) (p12 : y1 = y2),
+        segalMap2 (pathSegalSpace G)
+          (pathSegalInv G ((e01, ((y1, (y2, p12)), hy)) : SegalSpine2 (pathSegalSpace G))) =
+        ((e01, ((y1, (y2, p12)), hy)) : SegalSpine2 (pathSegalSpace G)))
+    (fun (y2 : G) (p12 : e01.snd.fst = y2) =>
+      congrArg
+        (fun (r : e01.snd.fst = y2) =>
+          ((e01, ((e01.snd.fst, (y2, r)), rfl)) : SegalSpine2 (pathSegalSpace G)))
+        (seg_eq_trans_refl_left p12))
+    e12.fst
+    hMid
+    e12.snd.fst
+    e12.snd.snd
+
+/-- **Every HoTT 1-Groupoid `G : Type` (`Grpd 0`) Induces a Segal Space (`0` Axioms)**! -/
+def pathSegalSpace_isSegalSpace (G : Type) : IsSegalSpace (pathSegalSpace G) :=
+  (pathSegalInv G, (pathSegalInv_left G, pathSegalInv_right G))
+
+theorem pathSpace1_eq_deg0 (G : Type) (x y : G) (p : x = y) :
+    ((x, (x, rfl)) : PathSpace1 G) = ((x, (y, p)) : PathSpace1 G) :=
+  Eq.rec
+    G
+    x
+    (fun (z : G) (pz : x = z) => ((x, (x, rfl)) : PathSpace1 G) = ((x, (z, pz)) : PathSpace1 G))
+    rfl
+    y
+    p
+
+/-- **Every HoTT 1-Groupoid `G : Type` (`Grpd 0`, Including `Circle`!) Induces a
+    Complete Segal `∞`-Groupoid (`0` Axioms)**! -/
+def pathSegalSpace_isCompleteSegalSpace (G : Type) :
+    IsCompleteSegalSpace (pathSegalSpace G) :=
+  (pathSegalSpace_isSegalSpace G,
+    (fun (u : IsoSpaceTot (pathSegalSpace G)) => u.fst.fst,
+      (fun (_ : G) => rfl,
+       fun (u : IsoSpaceTot (pathSegalSpace G)) =>
+        seg_sigma_prop_ext
+          (PathSpace1 G)
+          (IsIsoSimplex (pathSegalSpace G))
+          (isIsoSimplex_isProp (pathSegalSpace G))
+          (idToIsoTot (pathSegalSpace G) u.fst.fst)
+          u
+          (pathSpace1_eq_deg0 G u.fst.fst u.fst.snd.fst u.fst.snd.snd))))
+
+-- ============================================================================
+-- 4. Bridge 2: Native `StrictCat 0` / `PathOut` Simplicial Space (`0` Axioms)
+-- ============================================================================
+
+/-- Direct simplicial 2-space of ANY native `C : StrictCat 0` extracted from iterated
+    `PathOut` categories `S1Cat C` and `S2Cat C` (`SimplicialLaxNerve.en`):
+    ALL 11 simplicial face/degeneracy identities hold by judgmental `rfl`! -/
+def strictCatPathOutSpace2 (C : StrictCat 0) : SimplicialSpace2 :=
+  let X0 := Obj C
+  let X1 := Sigma (x0 : Obj C), Obj (S1Cat C x0)
+  let X2 := Sigma (x0 : Obj C), Sigma (e01 : Obj (S1Cat C x0)), Obj (S2Cat C x0 e01)
+  ((X0,
+    (X1,
+      (X2,
+        ((fun (e : X1) => e.fst),
+          ((fun (e : X1) => e.snd.fst),
+            ((fun (x : X0) => ((x, simplex1Degen0 C x) : X1)),
+              ((fun (t : X2) => ((t.fst, t.snd.fst) : X1)),
+                ((fun (t : X2) => ((t.fst, t.snd.snd.fst) : X1)),
+                  ((fun (t : X2) =>
+                    ((t.snd.fst.fst, (t.snd.snd.fst.fst, t.snd.snd.snd.fst)) : X1)),
+                    ((fun (e : X1) =>
+                      ((e.fst,
+                        (simplex1Degen0 C e.fst,
+                          simplex2Degen0 C e.fst e.snd.fst e.snd.snd)) : X2)),
+                     fun (e : X1) =>
+                      ((e.fst, (e.snd, simplex2Degen1 C e.fst e.snd.fst e.snd.snd)) : X2))))))))))),
+   (fun (_ : X0) => rfl,
+    (fun (_ : X0) => rfl,
+     (fun (_ : X2) => rfl,
+      (fun (_ : X2) => rfl,
+       (fun (_ : X2) => rfl,
+        (fun (_ : X1) => rfl,
+         (fun (_ : X1) => rfl,
+          (fun (_ : X1) => rfl,
+           (fun (_ : X1) => rfl,
+            (fun (_ : X1) => rfl,
+             fun (_ : X1) => rfl)))))))))))
+
+/-- When `C : StrictCat 0` is a 1-category (2-cells `u ⇒ v` are equivalent to `u = v`
+    taking `idCat` to `rfl`), `strictCatPathOutSpace2 C` is a Segal Space (`0` axioms)! -/
+def IsOneCatStrict (C : StrictCat 0) : Type :=
+  Sigma (eqv : forall (x y : Obj C) (u v : Obj (Hom C x y)), Obj (Hom (Hom C x y) u v) ≃ (u = v)),
+    forall (x y : Obj C) (u : Obj (Hom C x y)),
+      (eqv x y u u).snd.fst rfl = idCat (Hom C x y) u
+
+def strictOneCatPathOut_segalInv (C : StrictCat 0) (_hOne : IsOneCatStrict C)
+    (sp : SegalSpine2 (strictCatPathOutSpace2 C)) :
+    ssX2 (strictCatPathOutSpace2 C) :=
+  let e01 := sp.fst
+  let e12 := sp.snd.fst
+  let hMid : e01.snd.fst = e12.fst := sp.snd.snd
+  let p12' : Obj (Hom C e01.snd.fst e12.snd.fst) :=
+    Eq.ndrec
+      (Obj C)
+      e12.fst
+      (fun (y : Obj C) => Obj (Hom C y e12.snd.fst))
+      e12.snd.snd
+      e01.snd.fst
+      (Eq.symm hMid)
+  let p02 := compCat C p12' e01.snd.snd
+  (e01.fst,
+    (e01.snd,
+      mkSimplex2Obj C e01.fst e01.snd.fst e12.snd.fst
+        e01.snd.snd p12' p02
+        (idCat (Hom C e01.fst e12.snd.fst) p02)))
+
+theorem strictOneCatPathOut_segalRight (C : StrictCat 0) (hOne : IsOneCatStrict C)
+    (sp : SegalSpine2 (strictCatPathOutSpace2 C)) :
+    segalMap2 (strictCatPathOutSpace2 C) (strictOneCatPathOut_segalInv C hOne sp) = sp :=
+  let e01 := sp.fst
+  let e12 := sp.snd.fst
+  let hMid : e01.snd.fst = e12.fst := sp.snd.snd
+  Eq.rec
+    (Obj C)
+    e01.snd.fst
+    (fun (y1 : Obj C) (hy : e01.snd.fst = y1) =>
+      forall (e12Rest : Obj (S1Cat C y1)),
+        segalMap2 (strictCatPathOutSpace2 C)
+          (strictOneCatPathOut_segalInv C hOne
+            ((e01, ((y1, e12Rest), hy)) : SegalSpine2 (strictCatPathOutSpace2 C))) =
+        ((e01, ((y1, e12Rest), hy)) : SegalSpine2 (strictCatPathOutSpace2 C)))
+    (fun (_ : Obj (S1Cat C e01.snd.fst)) => rfl)
+    e12.fst
+    hMid
+    e12.snd
+
+theorem strictOneCatPathOut_segalLeft (C : StrictCat 0) (hOne : IsOneCatStrict C)
+    (t : ssX2 (strictCatPathOutSpace2 C)) :
+    strictOneCatPathOut_segalInv C hOne (segalMap2 (strictCatPathOutSpace2 C) t) = t :=
+  let x0 := t.fst
+  let x1 := t.snd.fst.fst
+  let p01 := t.snd.fst.snd
+  let x2 := t.snd.snd.fst.fst
+  let p02 := t.snd.snd.fst.snd
+  let p12 := t.snd.snd.snd.fst
+  let alpha := t.snd.snd.snd.snd
+  let eqv := hOne.fst x0 x2 (compCat C p12 p01) p02
+  let q : compCat C p12 p01 = p02 := eqv.fst alpha
+  let hAlpha : eqv.snd.fst q = alpha := eqv.snd.snd.fst alpha
+  let step1 :
+      mkSimplex2Obj C x0 x1 x2 p01 p12 (compCat C p12 p01)
+        (idCat (Hom C x0 x2) (compCat C p12 p01)) =
+      mkSimplex2Obj C x0 x1 x2 p01 p12 p02 ((hOne.fst x0 x2 (compCat C p12 p01) p02).snd.fst q) :=
+    Eq.rec
+      (Obj (Hom C x0 x2))
+      (compCat C p12 p01)
+      (fun (p020 : Obj (Hom C x0 x2)) (q0 : compCat C p12 p01 = p020) =>
+        mkSimplex2Obj C x0 x1 x2 p01 p12 (compCat C p12 p01)
+          (idCat (Hom C x0 x2) (compCat C p12 p01)) =
+        mkSimplex2Obj C x0 x1 x2 p01 p12 p020
+          ((hOne.fst x0 x2 (compCat C p12 p01) p020).snd.fst q0))
+      (congrArg
+        (fun (cell : Obj (Hom (Hom C x0 x2) (compCat C p12 p01) (compCat C p12 p01))) =>
+          mkSimplex2Obj C x0 x1 x2 p01 p12 (compCat C p12 p01) cell)
+        (Eq.symm (hOne.snd x0 x2 (compCat C p12 p01))))
+      p02
+      q
+  let step2 :
+      mkSimplex2Obj C x0 x1 x2 p01 p12 p02 (eqv.snd.fst q) =
+      mkSimplex2Obj C x0 x1 x2 p01 p12 p02 alpha :=
+    congrArg
+      (fun (cell : Obj (Hom (Hom C x0 x2) (compCat C p12 p01) p02)) =>
+        mkSimplex2Obj C x0 x1 x2 p01 p12 p02 cell)
+      hAlpha
+  congrArg
+    (fun (s2 : Obj (S2Cat C x0 t.snd.fst)) =>
+      ((x0, (t.snd.fst, s2)) : ssX2 (strictCatPathOutSpace2 C)))
+    (Eq.trans step1 step2)
+
+def strictOneCatPathOut_isSegalSpace (C : StrictCat 0) (hOne : IsOneCatStrict C) :
+    IsSegalSpace (strictCatPathOutSpace2 C) :=
+  (strictOneCatPathOut_segalInv C hOne,
+    (strictOneCatPathOut_segalLeft C hOne,
+     strictOneCatPathOut_segalRight C hOne))
+
+-- ============================================================================
+-- 5. Bridge 3: `Cat1` Nerve + `WalkingArrow` vs. `IndiscreteBool` (`NC-34a`)
+-- ============================================================================
+
+def Cat1Nerve1 (C : Cat1) : Type :=
+  Sigma (x0 : cObj C), Sigma (x1 : cObj C), cHom C x0 x1
+
+def Cat1Nerve2 (C : Cat1) : Type :=
+  Sigma (x0 : cObj C),
+    Sigma (x1 : cObj C),
+      Sigma (x2 : cObj C),
+        Sigma (f01 : cHom C x0 x1),
+          Sigma (f12 : cHom C x1 x2),
+            Sigma (f02 : cHom C x0 x2),
+              cComp C x0 x1 x2 f12 f01 = f02
+
+def cat1NerveSpace2 (C : Cat1) : SimplicialSpace2 :=
+  ((cObj C,
+    (Cat1Nerve1 C,
+      (Cat1Nerve2 C,
+        ((fun (e : Cat1Nerve1 C) => e.fst),
+          ((fun (e : Cat1Nerve1 C) => e.snd.fst),
+            ((fun (x : cObj C) => ((x, (x, cId C x)) : Cat1Nerve1 C)),
+              ((fun (t : Cat1Nerve2 C) => ((t.fst, (t.snd.fst, t.snd.snd.snd.fst)) : Cat1Nerve1 C)),
+                ((fun (t : Cat1Nerve2 C) => ((t.fst, (t.snd.snd.fst, t.snd.snd.snd.snd.snd.fst)) : Cat1Nerve1 C)),
+                  ((fun (t : Cat1Nerve2 C) => ((t.snd.fst, (t.snd.snd.fst, t.snd.snd.snd.snd.fst)) : Cat1Nerve1 C)),
+                    ((fun (e : Cat1Nerve1 C) =>
+                      ((e.fst,
+                        (e.fst,
+                          (e.snd.fst,
+                            (cId C e.fst,
+                              (e.snd.snd,
+                                (e.snd.snd, cIdRight C e.fst e.snd.fst e.snd.snd)))))) : Cat1Nerve2 C)),
+                     fun (e : Cat1Nerve1 C) =>
+                      ((e.fst,
+                        (e.snd.fst,
+                          (e.snd.fst,
+                            (e.snd.snd,
+                              (cId C e.snd.fst,
+                                (e.snd.snd, cIdLeft C e.fst e.snd.fst e.snd.snd)))))) : Cat1Nerve2 C))))))))))),
+   (fun (_ : cObj C) => rfl,
+    (fun (_ : cObj C) => rfl,
+     (fun (_ : Cat1Nerve2 C) => rfl,
+      (fun (_ : Cat1Nerve2 C) => rfl,
+       (fun (_ : Cat1Nerve2 C) => rfl,
+        (fun (_ : Cat1Nerve1 C) => rfl,
+         (fun (_ : Cat1Nerve1 C) => rfl,
+          (fun (_ : Cat1Nerve1 C) => rfl,
+           (fun (_ : Cat1Nerve1 C) => rfl,
+            (fun (_ : Cat1Nerve1 C) => rfl,
+             fun (_ : Cat1Nerve1 C) => rfl)))))))))))
+
+def cat1NerveSegalInv (C : Cat1) (sp : SegalSpine2 (cat1NerveSpace2 C)) : Cat1Nerve2 C :=
+  let e01 := sp.fst
+  let e12 := sp.snd.fst
+  let hMid : e01.snd.fst = e12.fst := sp.snd.snd
+  let f12' : cHom C e01.snd.fst e12.snd.fst :=
+    Eq.ndrec
+      (cObj C)
+      e12.fst
+      (fun (y : cObj C) => cHom C y e12.snd.fst)
+      e12.snd.snd
+      e01.snd.fst
+      (Eq.symm hMid)
+  (e01.fst,
+    (e01.snd.fst,
+      (e12.snd.fst,
+        (e01.snd.snd,
+          (f12',
+            (cComp C e01.fst e01.snd.fst e12.snd.fst f12' e01.snd.snd, rfl))))))
+
+theorem cat1NerveSegalInv_left (C : Cat1) (t : Cat1Nerve2 C) :
+    cat1NerveSegalInv C (segalMap2 (cat1NerveSpace2 C) t) = t :=
+  let x0 := t.fst
+  let x1 := t.snd.fst
+  let x2 := t.snd.snd.fst
+  let f01 := t.snd.snd.snd.fst
+  let f12 := t.snd.snd.snd.snd.fst
+  let f02 := t.snd.snd.snd.snd.snd.fst
+  let q := t.snd.snd.snd.snd.snd.snd
+  Eq.rec
+    (cHom C x0 x2)
+    (cComp C x0 x1 x2 f12 f01)
+    (fun (f020 : cHom C x0 x2) (q0 : cComp C x0 x1 x2 f12 f01 = f020) =>
+      ((x0, (x1, (x2, (f01, (f12, (cComp C x0 x1 x2 f12 f01, rfl)))))) : Cat1Nerve2 C) =
+      ((x0, (x1, (x2, (f01, (f12, (f020, q0)))))) : Cat1Nerve2 C))
+    rfl
+    f02
+    q
+
+theorem cat1NerveSegalInv_right (C : Cat1) (sp : SegalSpine2 (cat1NerveSpace2 C)) :
+    segalMap2 (cat1NerveSpace2 C) (cat1NerveSegalInv C sp) = sp :=
+  let e01 := sp.fst
+  let e12 := sp.snd.fst
+  let hMid : e01.snd.fst = e12.fst := sp.snd.snd
+  Eq.rec
+    (cObj C)
+    e01.snd.fst
+    (fun (y1 : cObj C) (hy : e01.snd.fst = y1) =>
+      forall (y2 : cObj C) (f12 : cHom C y1 y2),
+        segalMap2 (cat1NerveSpace2 C)
+          (cat1NerveSegalInv C ((e01, ((y1, (y2, f12)), hy)) : SegalSpine2 (cat1NerveSpace2 C))) =
+        ((e01, ((y1, (y2, f12)), hy)) : SegalSpine2 (cat1NerveSpace2 C)))
+    (fun (_ : cObj C) (_ : _) => rfl)
+    e12.fst
+    hMid
+    e12.snd.fst
+    e12.snd.snd
+
+/-- **Every 1-Category `C : Cat1` Induces a Segal Space (`0` Axioms)**! -/
+def cat1Nerve_isSegalSpace (C : Cat1) : IsSegalSpace (cat1NerveSpace2 C) :=
+  (cat1NerveSegalInv C, (cat1NerveSegalInv_left C, cat1NerveSegalInv_right C))
+
+-- 5A. Gaunt `WalkingArrowCat1` Nerve is BOTH Segal AND Complete Segal (`NC-34a`)
+
+def SegArrowHom : Bool -> Bool -> Type :=
+  Bool.rec
+    (fun _ => Bool -> Type)
+    (fun _ => Unit)
+    (Bool.rec (fun _ => Type) Empty Unit)
+
+theorem segArrowHom_isProp : forall (a b : Bool), IsProp (SegArrowHom a b) :=
+  Bool.rec
+    (fun a => forall (b : Bool), IsProp (SegArrowHom a b))
+    (fun _ => IsTruncFromProp.unit 0)
+    (Bool.rec
+      (fun b => IsProp (SegArrowHom true b))
+      (fun (e : Empty) => Empty.rec (fun _ => forall (y : Empty), e = y) e)
+      (IsTruncFromProp.unit 0))
+
+def segArrowRefl : forall (b : Bool), SegArrowHom b b :=
+  Bool.rec (fun b => SegArrowHom b b) tt tt
+
+def segArrowTrans : forall (a b c : Bool), SegArrowHom b c -> SegArrowHom a b -> SegArrowHom a c :=
+  Bool.rec
+    (fun a => forall (b c : Bool), SegArrowHom b c -> SegArrowHom a b -> SegArrowHom a c)
+    (fun _ _ _ _ => tt)
+    (Bool.rec
+      (fun b => forall (c : Bool), SegArrowHom b c -> SegArrowHom true b -> SegArrowHom true c)
+      (fun c _ (e : Empty) => Empty.rec (fun _ => SegArrowHom true c) e)
+      (fun c hbc _ => hbc))
+
+def WalkingArrowCat1 : Cat1 :=
+  (Bool,
+    (SegArrowHom,
+      (segArrowRefl,
+        (segArrowTrans,
+          (fun (a b : Bool) (h : SegArrowHom a b) => segArrowHom_isProp a b _ h,
+            (fun (a b : Bool) (h : SegArrowHom a b) => segArrowHom_isProp a b _ h,
+             fun (a b c d : Bool)
+                 (_ : SegArrowHom c d) (_ : SegArrowHom b c) (_ : SegArrowHom a b) =>
+              segArrowHom_isProp a d _ _))))))
+
+/-- Object bridge from `WalkingArrowCat1` to native `WalkingArrow : StrictCat 0` (`false ↦ 0, true ↦ 1`). -/
+def walkingArrowCat1ToStrictObj (b : cObj WalkingArrowCat1) : Obj WalkingArrow :=
+  Bool.rec (fun _ => Obj WalkingArrow) WalkingArrow.zero WalkingArrow.one b
+
+def walkingArrowNerveSpace2 : SimplicialSpace2 :=
+  cat1NerveSpace2 WalkingArrowCat1
+
+theorem segArrow_antisymm : forall (a b : Bool), SegArrowHom a b -> SegArrowHom b a -> a = b :=
+  Bool.rec
+    (fun a => forall (b : Bool), SegArrowHom a b -> SegArrowHom b a -> a = b)
+    (Bool.rec
+      (fun b => SegArrowHom false b -> SegArrowHom b false -> false = b)
+      (fun _ _ => rfl)
+      (fun _ (e : Empty) => Empty.rec (fun _ => false = true) e))
+    (Bool.rec
+      (fun b => SegArrowHom true b -> SegArrowHom b true -> true = b)
+      (fun (e : Empty) _ => Empty.rec (fun _ => true = false) e)
+      (fun _ _ => rfl))
+
+theorem walkingArrow_biInv_endpoints_eq
+    (e : Cat1Nerve1 WalkingArrowCat1)
+    (w : HomotopyBiInvData walkingArrowNerveSpace2 e) :
+    e.fst = e.snd.fst :=
+  let gL := w.fst.fst
+  let tL := w.fst.snd.fst
+  let h01 : ssEdge01 walkingArrowNerveSpace2 tL = e := w.fst.snd.snd.fst
+  let h12 : ssEdge12 walkingArrowNerveSpace2 tL = gL := w.fst.snd.snd.snd.fst
+  let h02 : ssEdge02 walkingArrowNerveSpace2 tL = ssDeg0 walkingArrowNerveSpace2 e.fst :=
+    w.fst.snd.snd.snd.snd
+  let hGsrc : gL.fst = e.snd.fst :=
+    calc
+      gL.fst = tL.snd.fst := congrArg (fun (z : Cat1Nerve1 WalkingArrowCat1) => z.fst) (Eq.symm h12)
+      _ = e.snd.fst := congrArg (fun (z : Cat1Nerve1 WalkingArrowCat1) => z.snd.fst) h01
+  let hGtgt : gL.snd.fst = e.fst :=
+    calc
+      gL.snd.fst = tL.snd.snd.fst :=
+        congrArg (fun (z : Cat1Nerve1 WalkingArrowCat1) => z.snd.fst) (Eq.symm h12)
+      _ = e.fst := congrArg (fun (z : Cat1Nerve1 WalkingArrowCat1) => z.snd.fst) h02
+  let rev1 : SegArrowHom e.snd.fst gL.snd.fst :=
+    Eq.ndrec Bool gL.fst (fun (u : Bool) => SegArrowHom u gL.snd.fst) gL.snd.snd e.snd.fst hGsrc
+  let rev : SegArrowHom e.snd.fst e.fst :=
+    Eq.ndrec Bool gL.snd.fst (fun (v : Bool) => SegArrowHom e.snd.fst v) rev1 e.fst hGtgt
+  segArrow_antisymm e.fst e.snd.fst e.snd.snd rev
+
+theorem walkingArrow_iso_eq_deg0 (u : IsoSpaceTot walkingArrowNerveSpace2) :
+    idToIsoTot walkingArrowNerveSpace2 u.fst.fst = u :=
+  let e := u.fst
+  let hEq : e.fst = e.snd.fst :=
+    PropTrunc.rec
+      (seg_bool_isSet e.fst e.snd.fst)
+      (walkingArrow_biInv_endpoints_eq e)
+      u.snd
+  let hEdge : ssDeg0 walkingArrowNerveSpace2 e.fst = e :=
+    Eq.rec
+      Bool
+      e.fst
+      (fun (b1 : Bool) (_ : e.fst = b1) =>
+        forall (mor : SegArrowHom e.fst b1),
+          ((e.fst, (e.fst, segArrowRefl e.fst)) : Cat1Nerve1 WalkingArrowCat1) =
+          ((e.fst, (b1, mor)) : Cat1Nerve1 WalkingArrowCat1))
+      (fun (mor : SegArrowHom e.fst e.fst) =>
+        congrArg
+          (fun (m : SegArrowHom e.fst e.fst) =>
+            ((e.fst, (e.fst, m)) : Cat1Nerve1 WalkingArrowCat1))
+          (segArrowHom_isProp e.fst e.fst (segArrowRefl e.fst) mor))
+      e.snd.fst
+      hEq
+      e.snd.snd
+  seg_sigma_prop_ext
+    (Cat1Nerve1 WalkingArrowCat1)
+    (IsIsoSimplex walkingArrowNerveSpace2)
+    (isIsoSimplex_isProp walkingArrowNerveSpace2)
+    (idToIsoTot walkingArrowNerveSpace2 e.fst)
+    u
+    hEdge
+
+/-- **`NC-34a` Positive Guard**: `walkingArrowNerveSpace2` is BOTH `IsSegalSpace` and
+    `IsCompleteSegalSpace` (`0` axioms: gaunt)! -/
+def walkingArrowNerve_isCompleteSegalSpace :
+    IsCompleteSegalSpace walkingArrowNerveSpace2 :=
+  (cat1Nerve_isSegalSpace WalkingArrowCat1,
+    (fun (u : IsoSpaceTot walkingArrowNerveSpace2) => u.fst.fst,
+      (fun (_ : Bool) => rfl,
+       walkingArrow_iso_eq_deg0)))
+
+-- 5B. `IndiscreteBoolCat1` Nerve is Segal YET Refutes Rezk Completeness (`NC-34a`)
+
+def IndiscreteBoolCat1 : Cat1 :=
+  (Bool,
+    (fun (_ _ : Bool) => Unit,
+      (fun (_ : Bool) => tt,
+        (fun (_ _ _ : Bool) (_ _ : Unit) => tt,
+          (fun (_ _ : Bool) (_ : Unit) => rfl,
+            (fun (_ _ : Bool) (_ : Unit) => rfl,
+             fun (_ _ _ _ : Bool) (_ _ _ : Unit) => rfl))))))
+
+def indiscreteBoolNerveSpace2 : SimplicialSpace2 :=
+  cat1NerveSpace2 IndiscreteBoolCat1
+
+def indiscreteBoolNerve_isSegalSpace : IsSegalSpace indiscreteBoolNerveSpace2 :=
+  cat1Nerve_isSegalSpace IndiscreteBoolCat1
+
+def indiscreteBoolFlipIso : IsoSpaceTot indiscreteBoolNerveSpace2 :=
+  let f01 : Cat1Nerve1 IndiscreteBoolCat1 := (false, (true, tt))
+  let f10 : Cat1Nerve1 IndiscreteBoolCat1 := (true, (false, tt))
+  let tL : Cat1Nerve2 IndiscreteBoolCat1 := (false, (true, (false, (tt, (tt, (tt, rfl))))))
+  let tR : Cat1Nerve2 IndiscreteBoolCat1 := (true, (false, (true, (tt, (tt, (tt, rfl))))))
+  (f01,
+    PropTrunc.mk
+      ((f10, (tL, (rfl, (rfl, rfl)))),
+       (f10, (tR, (rfl, (rfl, rfl))))))
+
+/-- **`NC-34a` Non-Univalent Separation**: `indiscreteBoolNerveSpace2` satisfies `IsSegalSpace`,
+    yet **refutes `IsCompleteSegalSpace indiscreteBoolNerveSpace2 -> Empty`**! -/
+theorem indiscreteBoolNerve_not_completeSegal
+    (hComp : IsCompleteSegalSpace indiscreteBoolNerveSpace2) :
+    Empty :=
+  let inv := hComp.snd.fst
+  let rightInv := hComp.snd.snd.snd
+  let b := inv indiscreteBoolFlipIso
+  let hEq : idToIsoTot indiscreteBoolNerveSpace2 b = indiscreteBoolFlipIso :=
+    rightInv indiscreteBoolFlipIso
+  let hbFalse : b = false :=
+    congrArg (fun (u : IsoSpaceTot indiscreteBoolNerveSpace2) => u.fst.fst) hEq
+  let hbTrue : b = true :=
+    congrArg (fun (u : IsoSpaceTot indiscreteBoolNerveSpace2) => u.fst.snd.fst) hEq
+  seg_bool_false_ne_true (Eq.trans (Eq.symm hbFalse) hbTrue)
+
+-- ============================================================================
+-- 6. Bridge 4: 2-Category Nerve vs. 1-Segal Space Separation (`NC-34a`)
+-- ============================================================================
+
+/-- 2-categorical Street/Duskin 2-nerve of the 1-object, 1-morphism 2-category with
+    two distinct 2-cells `false ≠ true : id ∘ id ⇒ id` (`X_0 = Unit`, `X_1 = Unit`, `X_2 = Bool`,
+    `s_0(tt) = false`, `s_1(tt) = false`). -/
+def bool2CellNerveSpace2 : SimplicialSpace2 :=
+  ((Unit,
+    (Unit,
+      (Bool,
+        ((fun (_ : Unit) => tt),
+          ((fun (_ : Unit) => tt),
+            ((fun (_ : Unit) => tt),
+              ((fun (_ : Bool) => tt),
+                ((fun (_ : Bool) => tt),
+                  ((fun (_ : Bool) => tt),
+                    ((fun (_ : Unit) => false),
+                     fun (_ : Unit) => false)))))))))),
+   (fun (_ : Unit) => rfl,
+    (fun (_ : Unit) => rfl,
+     (fun (_ : Bool) => rfl,
+      (fun (_ : Bool) => rfl,
+       (fun (_ : Bool) => rfl,
+        (fun (_ : Unit) => rfl,
+         (fun (_ : Unit) => rfl,
+          (fun (_ : Unit) => rfl,
+           (fun (_ : Unit) => rfl,
+            (fun (_ : Unit) => rfl,
+             fun (_ : Unit) => rfl)))))))))))
+
+/-- **`NC-34a` Higher-Categorical Nerve Separation**:
+    `bool2CellNerveSpace2` is a valid `SimplicialSpace2` representing a 2-category with
+    non-trivial 2-cells `false ≠ true : id ⇒ id`, yet **refutes `IsSegalSpace -> Empty`**,
+    separating `(∞, 1)` Segal nerves from `(∞, 2)` Street lax nerves! -/
+theorem bool2CellNerve_not_segal (hSeg : IsSegalSpace bool2CellNerveSpace2) : Empty :=
+  let inv := hSeg.fst
+  let leftInv := hSeg.snd.fst
+  let hSameSpine : segalMap2 bool2CellNerveSpace2 false = segalMap2 bool2CellNerveSpace2 true :=
+    rfl
+  let hFalseEqTrue : false = true :=
+    calc
+      false = inv (segalMap2 bool2CellNerveSpace2 false) := Eq.symm (leftInv false)
+      _ = inv (segalMap2 bool2CellNerveSpace2 true) := congrArg inv hSameSpine
+      _ = true := leftInv true
+  seg_bool_false_ne_true hFalseEqTrue
+
+end HigherCategory

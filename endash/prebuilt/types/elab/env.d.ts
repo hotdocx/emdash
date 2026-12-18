@@ -108,6 +108,7 @@ export declare class ElabEnv {
     get currentNamespace(): string;
     qualifyName(name: string): string;
     withNamespace<T>(ns: string, body: () => T): T;
+    withExactNamespace<T>(ns: string, body: () => T): T;
     openNamespace(ns: string): void;
     withOpenNamespace<T>(ns: string, body: () => T): T;
     tryGetDeclExact(fullName: string): ElabDeclInfo | undefined;

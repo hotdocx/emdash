@@ -6,11 +6,17 @@
  * human-readable names, eliminating capture and De Bruijn index-shifting bugs
  * while keeping conversion strictly semantic (via De Bruijn levels in NbE).
  */
-import { Duality, TransfMode } from './duality';
+import { CatProfile, DecDir, Duality, LaxFunMode, NonCartTransfMode, TransfMode } from './duality';
+export { CatProfile, DecDir, LaxFunMode };
 export type SigmaPolarity = '+' | '-';
+export type CommaMode = 'lax' | 'oplax' | 'cart';
 export interface VarSym {
     readonly id: number;
     readonly name: string;
+}
+export interface GrayStageBinder {
+    readonly sym: VarSym;
+    readonly dom: CatTerm;
 }
 export declare function freshVar(name: string): VarSym;
 export declare function ensureFreshVarAbove(maxUsedId: number): void;
@@ -155,6 +161,30 @@ export type CatTerm = {
     readonly base: CatTerm;
     readonly fam: Term;
 } | {
+    /** Buckley–Ara–Guetta Lax/Gray Grothendieck total category `DispSigma(pol, K, E) : GrayCat(max(u_K, u))`. */
+    readonly tag: 'disp-sigma-cat';
+    readonly pol: SigmaPolarity;
+    readonly base: CatTerm;
+    readonly fam: Term;
+} | {
+    /** Native Comma ω-category `(F ↓_m G)` over `F : Functor(A, C)` and `G : Functor(B, C)`. */
+    readonly tag: 'comma-cat';
+    readonly mode: CommaMode;
+    readonly leftDom: CatTerm;
+    readonly rightDom: CatTerm;
+    readonly cod: CatTerm;
+    readonly leftFun: Term;
+    readonly rightFun: Term;
+} | {
+    /** Spine-normalized concrete / Prop-homomorphism displayed comprehension `StrictCat`. */
+    readonly tag: 'struct-cat';
+    readonly base: CatTerm;
+    readonly dObj: Term;
+    readonly dHom: Term;
+    readonly dHomIsProp: Term;
+    readonly dId: Term;
+    readonly dComp: Term;
+} | {
     readonly tag: 'pi-cat';
     readonly level: number;
     readonly base: CatTerm;
@@ -171,9 +201,63 @@ export type CatTerm = {
     readonly fam: Term;
     readonly index: Term;
 } | {
-    /** Embed any term of type `StrictCatU(u)` or `GrayCatU(u)` as a `CatTerm`. */
+    /** Embed any term of type `StrictCatU(u)`, `GrayCatU(u)`, `PseudoCatU(u)`, or `LaxCatU(u)` as a `CatTerm`. */
     readonly tag: 'term-cat';
     readonly term: Term;
+} | {
+    /**
+     * First-class relative Dependent-Hom fiber ω-category `Homd^±_{D,E,FF}(x, s, y, v)[p]` (`v2.7.0`):
+     * - `pol = '+'`: `Hom_{dstFam[y]}(dstFam[baseArrow](srcFib), dispMap[y](dstFib))`
+     * - `pol = '-'`: `Hom_{srcFam[x]}(dispMap[x](srcFib), srcFam[baseArrow^op](dstFib))`
+     */
+    readonly tag: 'homd-cat';
+    readonly pol: SigmaPolarity;
+    readonly laxFam: boolean;
+    readonly level: number;
+    readonly base: CatTerm;
+    readonly srcFam: Term;
+    readonly dstFam: Term;
+    readonly dispMap: Term;
+    readonly xObj: Term;
+    readonly srcFib: Term;
+    readonly yObj: Term;
+    readonly dstFib: Term;
+    readonly baseArrow: Term;
+} | {
+    /** Street incoming (`(W ↓_lax z)`) / outgoing (`(w ↓_oplax W)`) slice ω-category (`v2.7.0`). */
+    readonly tag: 'dec-cat';
+    readonly dir: DecDir;
+    readonly ambient: CatTerm;
+    readonly anchor: Term;
+} | {
+    /** Native fundamental weak ω-groupoid `WeakPath(grpd) : PseudoCat(u)` (`v2.7.0`, symmetric double-`J`). */
+    readonly tag: 'weak-path-cat';
+    readonly grpd: Term;
+} | {
+    /** 5-law Szlachányi locally-1-strict `LaxCat` comprehension (`v2.7.0`, mandatory `hom2IsSet` & `SkewUnitIdLaw`). */
+    readonly tag: 'skew-lax-cat';
+    readonly objTy: Term;
+    readonly homFam: Term;
+    readonly hom2IsSet: Term;
+    readonly id1: Term;
+    readonly comp1: Term;
+    readonly assoc2: Term;
+    readonly lunitor2: Term;
+    readonly runitor2: Term;
+    readonly lawsProof: Term;
+} | {
+    /** Homwise-fully-faithful Mac Lane tree-telescoping `PseudoCat` comprehension into `target : StrictCat` (`v2.7.0`). */
+    readonly tag: 'transfer-pseudo-cat';
+    readonly target: CatTerm;
+    readonly objTy: Term;
+    readonly objMap: Term;
+    readonly homFam: Term;
+    readonly embedFun: Term;
+    readonly embedEquiv: Term;
+    readonly rawId: Term;
+    readonly rawComp: Term;
+    readonly compIso: Term;
+    readonly unitIso: Term;
 };
 /** Unified term & `Grpd`-type syntax. */
 export type Term = {
@@ -190,6 +274,12 @@ export type Term = {
     readonly level: number;
 } | {
     readonly tag: 'gray-cat-u';
+    readonly level: number;
+} | {
+    readonly tag: 'pseudo-cat-u';
+    readonly level: number;
+} | {
+    readonly tag: 'lax-cat-u';
     readonly level: number;
 } | {
     readonly tag: 'cat-as-term';
@@ -515,6 +605,40 @@ export type Term = {
     readonly y: Term;
     readonly z: Term;
 } | {
+    /**
+     * Whole curried Gray postcomposition `[B, D]_lax -> Functor_lax([A, B]_cart, [A, D]_lax)`
+     * (`B : StrictCat`, `A, D : GrayCat`); emergent `.laxity` recovers the Gray interchanger!
+     */
+    readonly tag: 'comp-gray-cart-fun';
+    readonly a: CatTerm;
+    readonly b: CatTerm;
+    readonly d: CatTerm;
+} | {
+    /**
+     * Whole Crans–Gray biclosed enriched composition
+     * `[B, D]_mode -> Functor_mode([A, B]_mode, [A, D]_mode)` (`mode in NonCartTransfMode`,
+     * `A : GrayCat`, `B, D : StrictCat`); emergent `.laxity` recovers the lax-over-lax,
+     * oplax-over-oplax, or hereditary gray-oplax interchanger and closes `k`-stage currying!
+     */
+    readonly tag: 'comp-gray-fun';
+    readonly mode: NonCartTransfMode;
+    readonly a: CatTerm;
+    readonly b: CatTerm;
+    readonly d: CatTerm;
+} | {
+    /**
+     * Crans–Gray biclosed factor-swap transpose (`v2.4.0`, analogous to `curry-cart-fun`):
+     * - `'to-right'`: `fun : Obj(Functor(X, FunCatLax(Y, Z))) |- Obj(Functor(Y, FunCatGrayOplax(X, Z)))`
+     * - `'to-left'`:  `fun : Obj(Functor(Y, FunCatGrayOplax(X, Z))) |- Obj(Functor(X, FunCatLax(Y, Z)))`
+     * (`X, Y, Z : StrictCat`), forming a judgmental isomorphism (`rfl` round-trips) at all omega-dimensions.
+     */
+    readonly tag: 'flip-gray-fun';
+    readonly dir: 'to-right' | 'to-left';
+    readonly x: CatTerm;
+    readonly y: CatTerm;
+    readonly z: CatTerm;
+    readonly fun: Term;
+} | {
     readonly tag: 'id-fun';
     readonly cat: CatTerm;
 } | {
@@ -533,6 +657,18 @@ export type Term = {
     readonly tag: 'lam-fun';
     readonly sym: VarSym;
     readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly body: Term;
+} | {
+    /**
+     * Ordered `k`-stage `;` Gray functorial abstraction
+     * `fun^f (x_1 : A_1 ; ... ; x_k : A_k) : D => body` (`k >= 2`),
+     * inhabiting `Obj(Functor(A_1, Functor_mode(A_2, ... Functor_mode(A_k, cod)...)))`
+     * (`mode ∈ {'lax', 'oplax'}`).
+     */
+    readonly tag: 'lam-gray-fun';
+    readonly mode: NonCartTransfMode;
+    readonly stages: readonly GrayStageBinder[];
     readonly cod: CatTerm;
     readonly body: Term;
 } | {
@@ -627,7 +763,7 @@ export type Term = {
     readonly arrow: Term;
 } | {
     readonly tag: 'forget-strict-transf';
-    readonly targetMode: 'lax' | 'oplax';
+    readonly targetMode: NonCartTransfMode;
     readonly dom: CatTerm;
     readonly cod: CatTerm;
     readonly srcFun: Term;
@@ -683,7 +819,7 @@ export type Term = {
     readonly dstObj: Term;
 } | {
     readonly tag: 'tlaxity';
-    readonly mode: 'lax' | 'oplax';
+    readonly mode: NonCartTransfMode;
     readonly dom: CatTerm;
     readonly cod: CatTerm;
     readonly srcFun: Term;
@@ -724,6 +860,14 @@ export type Term = {
     readonly cod: CatTerm;
     readonly fun: Term;
 } | {
+    /** Map the pullback total to the original total over sub : dom → base. */
+    readonly tag: 'sigma-reindex-fun';
+    readonly pol: SigmaPolarity;
+    readonly dom: CatTerm;
+    readonly base: CatTerm;
+    readonly sub: Term;
+    readonly fam: Term;
+} | {
     readonly tag: 'sigma-fst-fun';
     readonly pol: SigmaPolarity;
     readonly level: number;
@@ -753,6 +897,123 @@ export type Term = {
     readonly srcFam: Term;
     readonly dstFam: Term;
     readonly funcd: Term;
+} | {
+    readonly tag: 'disp-fst-fun';
+    readonly pol: SigmaPolarity;
+    readonly level: number;
+    readonly base: CatTerm;
+    readonly fam: Term;
+} | {
+    readonly tag: 'disp-intro-fun';
+    readonly pol: SigmaPolarity;
+    readonly level: number;
+    readonly base: CatTerm;
+    readonly fam: Term;
+    readonly baseObj: Term;
+} | {
+    readonly tag: 'disp-transport-cell';
+    readonly pol: SigmaPolarity;
+    readonly level: number;
+    readonly base: CatTerm;
+    readonly fam: Term;
+    readonly srcBase: Term;
+    readonly dstBase: Term;
+    readonly baseArrow: Term;
+    readonly fibreObj: Term;
+} | {
+    readonly tag: 'disp-map-fun';
+    readonly pol: SigmaPolarity;
+    readonly level: number;
+    readonly base: CatTerm;
+    readonly srcFam: Term;
+    readonly dstFam: Term;
+    readonly funcd: Term;
+} | {
+    readonly tag: 'comma-fst-fun';
+    readonly mode: CommaMode;
+    readonly leftDom: CatTerm;
+    readonly rightDom: CatTerm;
+    readonly cod: CatTerm;
+    readonly leftFun: Term;
+    readonly rightFun: Term;
+} | {
+    readonly tag: 'comma-snd-fun';
+    readonly mode: CommaMode;
+    readonly leftDom: CatTerm;
+    readonly rightDom: CatTerm;
+    readonly cod: CatTerm;
+    readonly leftFun: Term;
+    readonly rightFun: Term;
+} | {
+    readonly tag: 'comma-arrow-fun';
+    readonly mode: CommaMode;
+    readonly leftDom: CatTerm;
+    readonly rightDom: CatTerm;
+    readonly cod: CatTerm;
+    readonly leftFun: Term;
+    readonly rightFun: Term;
+} | {
+    readonly tag: 'comma-lift-fun';
+    readonly mode: CommaMode;
+    readonly srcCat: CatTerm;
+    readonly leftDom: CatTerm;
+    readonly rightDom: CatTerm;
+    readonly cod: CatTerm;
+    readonly leftFun: Term;
+    readonly rightFun: Term;
+    readonly fstFun: Term;
+    readonly sndFun: Term;
+    readonly squareTransf: Term;
+} | {
+    readonly tag: 'struct-forget-fun';
+    readonly structCat: CatTerm;
+} | {
+    readonly tag: 'struct-hom-mk';
+    readonly structCat: CatTerm;
+    readonly src: Term;
+    readonly dst: Term;
+    readonly baseArrow: Term;
+    readonly lawProof: Term;
+} | {
+    readonly tag: 'struct-hom-law';
+    readonly structCat: CatTerm;
+    readonly src: Term;
+    readonly dst: Term;
+    readonly morph: Term;
+} | {
+    readonly tag: 'struct-hom-ext';
+    readonly structCat: CatTerm;
+    readonly src: Term;
+    readonly dst: Term;
+    readonly lhs: Term;
+    readonly rhs: Term;
+    readonly baseEq: Term;
+} | {
+    readonly tag: 'struct-map-fun';
+    readonly structCod?: boolean;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly mapObj: Term;
+    readonly mapStep: Term;
+    readonly mapId: Term;
+    readonly mapComp: Term;
+} | {
+    readonly tag: 'struct-transf';
+    readonly canonStructDom: boolean;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly srcFun: Term;
+    readonly dstFun: Term;
+    readonly atObj: Term;
+    readonly natEq: Term;
+    readonly codBaseHomIsSet: Term;
+} | {
+    /** Whole strict action Hom_A(x,−) ⇒ Hom_B(Fx,F−). */
+    readonly tag: 'hom-action-transf';
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly fun: Term;
+    readonly srcObj: Term;
 } | {
     /** Covariant represented family `Rep(C, x) = Hom_C(x, -) : Functor(C, CatCart(level))`; requires `C : StrictCat`! */
     readonly tag: 'hom-rep-fun';
@@ -788,7 +1049,7 @@ export type Term = {
     readonly segCell: Term;
 } | {
     readonly tag: 'walking-arrow-ind-transf';
-    readonly mode: 'lax' | 'oplax';
+    readonly mode: NonCartTransfMode;
     readonly cod: CatTerm;
     readonly srcFun: Term;
     readonly dstFun: Term;
@@ -1010,4 +1271,207 @@ export type Term = {
     readonly ihVar: VarSym;
     readonly stepCase: Term;
     readonly scrutinee: Term;
+} | {
+    readonly tag: 'homd-fam';
+    readonly pol: SigmaPolarity;
+    readonly laxFam: boolean;
+    readonly level: number;
+    readonly base: CatTerm;
+    readonly srcFam: Term;
+    readonly dstFam: Term;
+    readonly dispMap: Term;
+    readonly xObj: Term;
+    readonly srcFib: Term;
+    readonly yObj: Term;
+    readonly dstFib: Term;
+} | {
+    readonly tag: 'fdapp1-int-cell';
+    readonly laxFam: boolean;
+    readonly level: number;
+    readonly base: CatTerm;
+    readonly srcFam: Term;
+    readonly dstFam: Term;
+    readonly dispMap: Term;
+    readonly xObj: Term;
+    readonly uFib: Term;
+    readonly yObj: Term;
+    readonly baseArrow: Term;
+} | {
+    readonly tag: 'cassoc-cell';
+    readonly cat: CatTerm;
+    readonly w: Term;
+    readonly x: Term;
+    readonly y: Term;
+    readonly z: Term;
+    readonly third: Term;
+    readonly second: Term;
+    readonly first: Term;
+} | {
+    readonly tag: 'clunitor-cell';
+    readonly cat: CatTerm;
+    readonly x: Term;
+    readonly y: Term;
+    readonly arrow: Term;
+} | {
+    readonly tag: 'crunitor-cell';
+    readonly cat: CatTerm;
+    readonly x: Term;
+    readonly y: Term;
+    readonly arrow: Term;
+} | {
+    readonly tag: 'cwhisker-cell';
+    readonly side: 'post' | 'pre';
+    readonly cat: CatTerm;
+    readonly x: Term;
+    readonly y: Term;
+    readonly z: Term;
+    readonly arrow: Term;
+    readonly h0: Term;
+    readonly h1: Term;
+    readonly cell2: Term;
+    readonly higherTrail?: readonly Term[];
+} | {
+    readonly tag: 'cat-coherator-equiv';
+    readonly cohKind: 'assoc' | 'lunitor' | 'runitor';
+    readonly cat: CatTerm;
+    readonly args: readonly Term[];
+} | {
+    readonly tag: 'omega-equiv-type';
+    readonly cat: CatTerm;
+    readonly src: Term;
+    readonly dst: Term;
+    readonly cell: Term;
+} | {
+    readonly tag: 'omega-equiv-mk';
+    readonly cat: CatTerm;
+    readonly src: Term;
+    readonly dst: Term;
+    readonly fwd: Term;
+    readonly inv: Term;
+    readonly unitCell: Term;
+    readonly counitCell: Term;
+    readonly hom2IsSet: Term;
+    readonly unitIsoInv: Term;
+    readonly counitIsoInv: Term;
+    readonly lawsProof: Term;
+} | {
+    readonly tag: 'omega-equiv-proj';
+    readonly field: 'inv' | 'unit-cell' | 'counit-cell' | 'unit-equiv' | 'counit-equiv' | 'sym';
+    readonly cat: CatTerm;
+    readonly src: Term;
+    readonly dst: Term;
+    readonly cell: Term;
+    readonly equiv: Term;
+} | {
+    readonly tag: 'id-omega-equiv';
+    readonly cat: CatTerm;
+    readonly obj: Term;
+} | {
+    readonly tag: 'comp-omega-equiv';
+    readonly cat: CatTerm;
+    readonly x: Term;
+    readonly y: Term;
+    readonly z: Term;
+    readonly second: Term;
+    readonly first: Term;
+    readonly eqSecond: Term;
+    readonly eqFirst: Term;
+} | {
+    readonly tag: 'path-omega-equiv';
+    readonly grpd: Term;
+    readonly lhs: Term;
+    readonly rhs: Term;
+    readonly path: Term;
+    readonly weakTarget: boolean;
+} | {
+    readonly tag: 'lax-fun-type';
+    readonly fmode: LaxFunMode;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+} | {
+    readonly tag: 'promote-lax-fun';
+    readonly fmode: LaxFunMode;
+    readonly srcMode: 'strict-vfun' | LaxFunMode;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly fun: Term;
+} | {
+    readonly tag: 'id-lax-fun';
+    readonly fmode: LaxFunMode;
+    readonly cat: CatTerm;
+} | {
+    readonly tag: 'comp-lax-fun';
+    readonly fmode: LaxFunMode;
+    readonly a: CatTerm;
+    readonly b: CatTerm;
+    readonly c: CatTerm;
+    readonly second: Term;
+    readonly first: Term;
+} | {
+    readonly tag: 'lfapp';
+    readonly stage: 'obj' | 'hom1' | 'hom2' | 'unitor' | 'compositor' | 'unitor-equiv' | 'compositor-equiv';
+    readonly fmode: LaxFunMode;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly fun: Term;
+    readonly args: readonly Term[];
+} | {
+    readonly tag: 'lax-fun-mk';
+    readonly fmode: LaxFunMode;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly map0: Term;
+    readonly map1Fun: Term;
+    readonly unitor: Term;
+    readonly compositor: Term;
+    readonly codHom2IsSet: Term;
+    readonly lawsProof: Term;
+    readonly unitorInv: Term;
+    readonly compositorInv: Term;
+} | {
+    readonly tag: 'diag-gray-lax-fun';
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly grayFun: Term;
+} | {
+    readonly tag: 'cayley-lax-fun';
+    readonly level: number;
+    readonly cat: CatTerm;
+    readonly basepoint: Term;
+} | {
+    readonly tag: 'dec-fst-lax-fun';
+    readonly dir: DecDir;
+    readonly ambient: CatTerm;
+    readonly anchor: Term;
+} | {
+    readonly tag: 'dec-lift-lax-fun';
+    readonly dir: DecDir;
+    readonly fmode: LaxFunMode;
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly fun: Term;
+    readonly anchor: Term;
+} | {
+    readonly tag: 'weak-path-fun';
+    readonly wpKind: 'map' | 'to-strict' | 'from-strict' | 'core-incl' | 'transfer-embed';
+    readonly domGrpd: Term;
+    readonly codGrpd: Term;
+    readonly fnTerm: Term;
+    readonly targetCat: CatTerm;
+} | {
+    readonly tag: 'path-hom-fun';
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly map0: Term;
+    readonly map1: Term;
+} | {
+    readonly tag: 'cart-transf-mk';
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly srcFun: Term;
+    readonly dstFun: Term;
+    readonly atObj: Term;
+    readonly natEq: Term;
+    readonly natId: Term;
+    readonly natComp: Term;
 };

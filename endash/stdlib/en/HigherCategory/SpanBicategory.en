@@ -1,0 +1,1693 @@
+/-
+  Phase NS-4 (`ENDASH-NONSTRICT-HIGHER-CATEGORIES-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.2.0`):
+  Module: `HigherCategory.SpanBicategory`
+
+  Formalizes:
+    1. **Direct Homotopy-Pullback Spans over `HSet0` (`HSetSpan`, `0` Axioms)**:
+       - `HSet0 := Sigma (A : Type), IsSetGrpd A` (`UnitHSet0`, `BoolHSet0`, `NatHSet0`);
+       - 1-cells `HSetSpan A B := Sigma (S : Type), Sigma (hSet : IsSetGrpd S), Prod (S -> A.fst) (S -> B.fst)`
+         composed by `Sigma` homotopy pullbacks
+         `Sigma (s : S.fst), Sigma (t : T.fst), S.legR s = T.legL t`;
+       - 2-cells `HSetSpanMor A B S1 S2` (`IsSetGrpd`), explicit invertible associator
+         `hsetSpanAssocFwd`/`hsetSpanAssocInv`, left unitor `hsetSpanLeftUnitorFwd`/`Inv`,
+         right unitor `hsetSpanRightUnitorFwd`/`Inv`, Mac Lane's pentagon (`hsetSpan_pentagon`),
+         and Mac Lane's triangle (`hsetSpan_triangle`);
+       - **`NC-33b` Concrete `Bool` Pullback Unit Witness**:
+         `(compHSetSpan BoolHSet0 BoolHSet0 BoolHSet0 (idHSetSpan BoolHSet0) (idHSetSpan BoolHSet0)).fst`
+         reduces judgmentally (`rfl`) to `Sigma (b1 : Bool), Sigma (b2 : Bool), b1 = b2`,
+         with canonical left-unitor equivalence
+         `boolSpanUnitPullback_equiv_bool : Bool ≃ (Sigma (b1 : Bool), Sigma (b2 : Bool), b1 = b2)`
+         contrasting against the 4-element raw product `Prod Bool Bool` (`off-diagonal (false, true)`);
+    2. **Small Pullback-Span Bicategory (`SmallSpanBicat : Bicat`, `0` Axioms)**:
+       - Constructs a genuine non-strict `Bicat` (`Type 1`, literally inhabiting `Bicat` from
+         `HigherCategory.Bicategory`!) of decidable-support small sets and Cantor-paired
+         pullback spans;
+       - Proves **`smallSpanBool_id_comp_id_ne_id`**:
+         `skComp1 SmallSpanBicat.fst BoolSmallSet BoolSmallSet BoolSmallSet (skId1 SmallSpanBicat.fst BoolSmallSet) (skId1 SmallSpanBicat.fst BoolSmallSet) = skId1 SmallSpanBicat.fst BoolSmallSet -> Empty`
+         (support `{0, 4}` vs. `{0, 1}` at index `4`, while `λ_{id_Bool}` is an explicit `IsIso1`);
+       - Instantiates both **`cayleyYonedaPseudoSelfRep SmallSpanBicat`** and the
+         **Bicategorical Yoneda Local Equivalence / Strictification**
+         (`bicatYonedaEval_comp_embed_iso SmallSpanBicat`, `bicatYonedaEmbed_fullFaithful_equiv SmallSpanBicat`)
+         directly on `SmallSpanBicat`!
+-/
+
+import Init.Prelude
+import Init.Nat
+import HigherCategory.LaxFunctor
+import HigherCategory.MonadLaxBridge
+import HigherCategory.SkewCategory
+import HigherCategory.Bicategory
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 1. `Bool` Set-Truncation & Direct Homotopy-Pullback `HSetSpan` (`0` Axioms)
+-- ============================================================================
+
+def boolToNat (b : Bool) : Nat :=
+  Bool.rec (fun _ => Nat) 0 1 b
+
+def natToBool (n : Nat) : Bool :=
+  Nat.rec (fun _ => Bool) false (fun _ _ => true) n
+
+theorem natToBool_boolToNat (b : Bool) : natToBool (boolToNat b) = b := by
+  cases b with
+  | false => rfl
+  | true => rfl
+
+theorem bool_isSet : IsSetGrpd Bool :=
+  retract_isSet nat_isSet boolToNat natToBool natToBool_boolToNat
+
+theorem bool_false_ne_true (h : false = true) : Empty :=
+  Eq.ndrec Bool false (fun (b : Bool) => Bool.rec (fun _ => Type) Unit Empty b) tt true h
+
+theorem bool_true_ne_false (h : true = false) : Empty :=
+  bool_false_ne_true (Eq.symm h)
+
+def HSet0 : Type 1 :=
+  Sigma (A : Type), IsSetGrpd A
+
+def UnitHSet0 : HSet0 := (Unit, IsTruncFromProp.unit 1)
+def BoolHSet0 : HSet0 := (Bool, bool_isSet)
+def NatHSet0 : HSet0 := (Nat, nat_isSet)
+
+def HSetSpan (A B : HSet0) : Type 1 :=
+  Sigma (S : Type),
+    Sigma (hSetS : IsSetGrpd S),
+      Prod (S -> A.fst) (S -> B.fst)
+
+def idHSetSpan (A : HSet0) : HSetSpan A A :=
+  (A.fst, (A.snd, (fun (a : A.fst) => a, fun (a : A.fst) => a)))
+
+def HSetPullbackCarrier (A B C : HSet0) (T : HSetSpan B C) (S : HSetSpan A B) : Type :=
+  Sigma (s : S.fst), Sigma (t : T.fst), S.snd.snd.snd s = T.snd.snd.fst t
+
+theorem hsetPullbackCarrier_isSet (A B C : HSet0) (T : HSetSpan B C) (S : HSetSpan A B) :
+    IsSetGrpd (HSetPullbackCarrier A B C T S) :=
+  IsTruncFromProp.sigma
+    1
+    S.fst
+    (fun (s : S.fst) => Sigma (t : T.fst), S.snd.snd.snd s = T.snd.snd.fst t)
+    S.snd.fst
+    (fun (s : S.fst) =>
+      IsTruncFromProp.sigma
+        1
+        T.fst
+        (fun (t : T.fst) => S.snd.snd.snd s = T.snd.snd.fst t)
+        T.snd.fst
+        (fun (t : T.fst) =>
+          IsTruncFromProp.succ
+            0
+            (S.snd.snd.snd s = T.snd.snd.fst t)
+            (B.snd (S.snd.snd.snd s) (T.snd.snd.fst t))))
+
+theorem hsetPullback_ext (A B C : HSet0) (T : HSetSpan B C) (S : HSetSpan A B)
+    (u1 u2 : HSetPullbackCarrier A B C T S)
+    (hs : u1.fst = u2.fst)
+    (ht : u1.snd.fst = u2.snd.fst) :
+    u1 = u2 :=
+  Eq.rec
+    S.fst
+    u1.fst
+    (fun (s2 : S.fst) (_ : u1.fst = s2) =>
+      forall (r2 : Sigma (t : T.fst), S.snd.snd.snd s2 = T.snd.snd.fst t),
+        u1.snd.fst = r2.fst ->
+        u1 = ((s2, r2) : HSetPullbackCarrier A B C T S))
+    (fun (r2 : Sigma (t : T.fst), S.snd.snd.snd u1.fst = T.snd.snd.fst t)
+         (ht0 : u1.snd.fst = r2.fst) =>
+      congrArg
+        (fun (r : Sigma (t : T.fst), S.snd.snd.snd u1.fst = T.snd.snd.fst t) =>
+          ((u1.fst, r) : HSetPullbackCarrier A B C T S))
+        (sigma_prop_ext
+          T.fst
+          (fun (t : T.fst) => S.snd.snd.snd u1.fst = T.snd.snd.fst t)
+          (fun (t : T.fst) => B.snd (S.snd.snd.snd u1.fst) (T.snd.snd.fst t))
+          u1.snd
+          r2
+          ht0))
+    u2.fst
+    hs
+    u2.snd
+    ht
+
+def compHSetSpan (A B C : HSet0) (T : HSetSpan B C) (S : HSetSpan A B) : HSetSpan A C :=
+  (HSetPullbackCarrier A B C T S,
+    (hsetPullbackCarrier_isSet A B C T S,
+      (fun (st : HSetPullbackCarrier A B C T S) => S.snd.snd.fst st.fst,
+       fun (st : HSetPullbackCarrier A B C T S) => T.snd.snd.snd st.snd.fst)))
+
+def HSetSpanMorLaws (A B : HSet0) (S1 S2 : HSetSpan A B) (f : S1.fst -> S2.fst) : Type :=
+  Prod
+    (forall (s : S1.fst), S2.snd.snd.fst (f s) = S1.snd.snd.fst s)
+    (forall (s : S1.fst), S2.snd.snd.snd (f s) = S1.snd.snd.snd s)
+
+theorem hsetSpanMorLaws_isProp (A B : HSet0) (S1 S2 : HSetSpan A B) (f : S1.fst -> S2.fst) :
+    IsProp (HSetSpanMorLaws A B S1 S2 f) := by
+  have hL : IsProp (forall (s : S1.fst), S2.snd.snd.fst (f s) = S1.snd.snd.fst s) := by
+    intro p q
+    ext s
+    exact A.snd (S2.snd.snd.fst (f s)) (S1.snd.snd.fst s) (p s) (q s)
+  have hR : IsProp (forall (s : S1.fst), S2.snd.snd.snd (f s) = S1.snd.snd.snd s) := by
+    intro p q
+    ext s
+    exact B.snd (S2.snd.snd.snd (f s)) (S1.snd.snd.snd s) (p s) (q s)
+  exact
+    prod_isProp
+      (forall (s : S1.fst), S2.snd.snd.fst (f s) = S1.snd.snd.fst s)
+      (forall (s : S1.fst), S2.snd.snd.snd (f s) = S1.snd.snd.snd s)
+      hL hR
+
+def HSetSpanMor (A B : HSet0) (S1 S2 : HSetSpan A B) : Type :=
+  Sigma (f : S1.fst -> S2.fst), HSetSpanMorLaws A B S1 S2 f
+
+theorem hsetSpanMor_isSet (A B : HSet0) (S1 S2 : HSetSpan A B) :
+    IsSetGrpd (HSetSpanMor A B S1 S2) :=
+  IsTruncFromProp.sigma
+    1
+    (S1.fst -> S2.fst)
+    (HSetSpanMorLaws A B S1 S2)
+    (IsTruncFromProp.pi 1 S1.fst (fun _ => S2.fst) (fun _ => S2.snd.fst))
+    (fun (f : S1.fst -> S2.fst) =>
+      IsTruncFromProp.succ 0 (HSetSpanMorLaws A B S1 S2 f) (hsetSpanMorLaws_isProp A B S1 S2 f))
+
+theorem hsetSpanMor_ext (A B : HSet0) (S1 S2 : HSetSpan A B)
+    (m1 m2 : HSetSpanMor A B S1 S2)
+    (hFn : forall (s : S1.fst), m1.fst s = m2.fst s) :
+    m1 = m2 := by
+  have hFst : m1.fst = m2.fst := by
+    ext s
+    exact hFn s
+  exact
+    sigma_prop_ext
+      (S1.fst -> S2.fst)
+      (HSetSpanMorLaws A B S1 S2)
+      (hsetSpanMorLaws_isProp A B S1 S2)
+      m1 m2 hFst
+
+def idHSetSpanMor (A B : HSet0) (S : HSetSpan A B) : HSetSpanMor A B S S :=
+  (fun (s : S.fst) => s, (fun (_ : S.fst) => rfl, fun (_ : S.fst) => rfl))
+
+def vcompHSetSpanMor (A B : HSet0) (S1 S2 S3 : HSetSpan A B)
+    (g : HSetSpanMor A B S2 S3) (f : HSetSpanMor A B S1 S2) : HSetSpanMor A B S1 S3 :=
+  (fun (s : S1.fst) => g.fst (f.fst s),
+    (fun (s : S1.fst) => Eq.trans (g.snd.fst (f.fst s)) (f.snd.fst s),
+     fun (s : S1.fst) => Eq.trans (g.snd.snd (f.fst s)) (f.snd.snd s)))
+
+def hcompHSetSpanMor (A B C : HSet0)
+    (T1 T2 : HSetSpan B C) (S1 S2 : HSetSpan A B)
+    (mt : HSetSpanMor B C T1 T2) (ms : HSetSpanMor A B S1 S2) :
+    HSetSpanMor A C (compHSetSpan A B C T1 S1) (compHSetSpan A B C T2 S2) :=
+  (fun (st : HSetPullbackCarrier A B C T1 S1) =>
+    (ms.fst st.fst,
+      (mt.fst st.snd.fst,
+        calc
+          S2.snd.snd.snd (ms.fst st.fst)
+            = S1.snd.snd.snd st.fst := ms.snd.snd st.fst
+          _ = T1.snd.snd.fst st.snd.fst := st.snd.snd
+          _ = T2.snd.snd.fst (mt.fst st.snd.fst) := Eq.symm (mt.snd.fst st.snd.fst))),
+    (fun (st : HSetPullbackCarrier A B C T1 S1) => ms.snd.fst st.fst,
+     fun (st : HSetPullbackCarrier A B C T1 S1) => mt.snd.snd st.snd.fst))
+
+/-- Associator `U ∘ (T ∘ S) ⇒ (U ∘ T) ∘ S` on direct `HSetSpan` pullbacks. -/
+def hsetSpanAssocFwd (A B C D : HSet0)
+    (U : HSetSpan C D) (T : HSetSpan B C) (S : HSetSpan A B) :
+    HSetSpanMor A D
+      (compHSetSpan A B D (compHSetSpan B C D U T) S)
+      (compHSetSpan A C D U (compHSetSpan A B C T S)) :=
+  (fun (w : (compHSetSpan A B D (compHSetSpan B C D U T) S).fst) =>
+    (((w.fst, (w.snd.fst.fst, w.snd.snd)) : HSetPullbackCarrier A B C T S),
+      (w.snd.fst.snd.fst, w.snd.fst.snd.snd)),
+    (fun (_ : _) => rfl, fun (_ : _) => rfl))
+
+def hsetSpanAssocInv (A B C D : HSet0)
+    (U : HSetSpan C D) (T : HSetSpan B C) (S : HSetSpan A B) :
+    HSetSpanMor A D
+      (compHSetSpan A C D U (compHSetSpan A B C T S))
+      (compHSetSpan A B D (compHSetSpan B C D U T) S) :=
+  (fun (w : (compHSetSpan A C D U (compHSetSpan A B C T S)).fst) =>
+    (w.fst.fst,
+      (((w.fst.snd.fst, (w.snd.fst, w.snd.snd)) : HSetPullbackCarrier B C D U T),
+        w.fst.snd.snd)),
+    (fun (_ : _) => rfl, fun (_ : _) => rfl))
+
+theorem hsetSpanAssoc_leftInv (A B C D : HSet0)
+    (U : HSetSpan C D) (T : HSetSpan B C) (S : HSetSpan A B) :
+    vcompHSetSpanMor A D
+      (compHSetSpan A B D (compHSetSpan B C D U T) S)
+      (compHSetSpan A C D U (compHSetSpan A B C T S))
+      (compHSetSpan A B D (compHSetSpan B C D U T) S)
+      (hsetSpanAssocInv A B C D U T S)
+      (hsetSpanAssocFwd A B C D U T S) =
+    idHSetSpanMor A D (compHSetSpan A B D (compHSetSpan B C D U T) S) :=
+  hsetSpanMor_ext A D
+    (compHSetSpan A B D (compHSetSpan B C D U T) S)
+    (compHSetSpan A B D (compHSetSpan B C D U T) S)
+    (vcompHSetSpanMor A D
+      (compHSetSpan A B D (compHSetSpan B C D U T) S)
+      (compHSetSpan A C D U (compHSetSpan A B C T S))
+      (compHSetSpan A B D (compHSetSpan B C D U T) S)
+      (hsetSpanAssocInv A B C D U T S)
+      (hsetSpanAssocFwd A B C D U T S))
+    (idHSetSpanMor A D (compHSetSpan A B D (compHSetSpan B C D U T) S))
+    (fun (_ : _) => rfl)
+
+theorem hsetSpanAssoc_rightInv (A B C D : HSet0)
+    (U : HSetSpan C D) (T : HSetSpan B C) (S : HSetSpan A B) :
+    vcompHSetSpanMor A D
+      (compHSetSpan A C D U (compHSetSpan A B C T S))
+      (compHSetSpan A B D (compHSetSpan B C D U T) S)
+      (compHSetSpan A C D U (compHSetSpan A B C T S))
+      (hsetSpanAssocFwd A B C D U T S)
+      (hsetSpanAssocInv A B C D U T S) =
+    idHSetSpanMor A D (compHSetSpan A C D U (compHSetSpan A B C T S)) :=
+  hsetSpanMor_ext A D
+    (compHSetSpan A C D U (compHSetSpan A B C T S))
+    (compHSetSpan A C D U (compHSetSpan A B C T S))
+    (vcompHSetSpanMor A D
+      (compHSetSpan A C D U (compHSetSpan A B C T S))
+      (compHSetSpan A B D (compHSetSpan B C D U T) S)
+      (compHSetSpan A C D U (compHSetSpan A B C T S))
+      (hsetSpanAssocFwd A B C D U T S)
+      (hsetSpanAssocInv A B C D U T S))
+    (idHSetSpanMor A D (compHSetSpan A C D U (compHSetSpan A B C T S)))
+    (fun (_ : _) => rfl)
+
+/-- Left unitor `λ_S : S ⇒ id_B ∘ S` (`s ↦ (s, (legR s, rfl))`) & inverse `(s, (b, p)) ↦ s`. -/
+def hsetSpanLeftUnitorFwd (A B : HSet0) (S : HSetSpan A B) :
+    HSetSpanMor A B S (compHSetSpan A B B (idHSetSpan B) S) :=
+  (fun (s : S.fst) => ((s, (S.snd.snd.snd s, rfl)) : HSetPullbackCarrier A B B (idHSetSpan B) S),
+    (fun (_ : S.fst) => rfl, fun (_ : S.fst) => rfl))
+
+def hsetSpanLeftUnitorInv (A B : HSet0) (S : HSetSpan A B) :
+    HSetSpanMor A B (compHSetSpan A B B (idHSetSpan B) S) S :=
+  (fun (st : HSetPullbackCarrier A B B (idHSetSpan B) S) => st.fst,
+    (fun (_ : _) => rfl,
+     fun (st : HSetPullbackCarrier A B B (idHSetSpan B) S) => st.snd.snd))
+
+theorem hsetSpanLeftUnitor_leftInv (A B : HSet0) (S : HSetSpan A B) :
+    vcompHSetSpanMor A B S (compHSetSpan A B B (idHSetSpan B) S) S
+      (hsetSpanLeftUnitorInv A B S)
+      (hsetSpanLeftUnitorFwd A B S) =
+    idHSetSpanMor A B S :=
+  hsetSpanMor_ext A B S S
+    (vcompHSetSpanMor A B S (compHSetSpan A B B (idHSetSpan B) S) S
+      (hsetSpanLeftUnitorInv A B S)
+      (hsetSpanLeftUnitorFwd A B S))
+    (idHSetSpanMor A B S)
+    (fun (_ : S.fst) => rfl)
+
+theorem hsetSpanLeftUnitor_rightInv (A B : HSet0) (S : HSetSpan A B) :
+    vcompHSetSpanMor A B
+      (compHSetSpan A B B (idHSetSpan B) S) S (compHSetSpan A B B (idHSetSpan B) S)
+      (hsetSpanLeftUnitorFwd A B S)
+      (hsetSpanLeftUnitorInv A B S) =
+    idHSetSpanMor A B (compHSetSpan A B B (idHSetSpan B) S) :=
+  hsetSpanMor_ext A B
+    (compHSetSpan A B B (idHSetSpan B) S)
+    (compHSetSpan A B B (idHSetSpan B) S)
+    (vcompHSetSpanMor A B
+      (compHSetSpan A B B (idHSetSpan B) S) S (compHSetSpan A B B (idHSetSpan B) S)
+      (hsetSpanLeftUnitorFwd A B S)
+      (hsetSpanLeftUnitorInv A B S))
+    (idHSetSpanMor A B (compHSetSpan A B B (idHSetSpan B) S))
+    (fun (st : HSetPullbackCarrier A B B (idHSetSpan B) S) =>
+      hsetPullback_ext A B B (idHSetSpan B) S
+        ((st.fst, (S.snd.snd.snd st.fst, rfl)) : HSetPullbackCarrier A B B (idHSetSpan B) S)
+        st
+        rfl
+        st.snd.snd)
+
+/-- Right unitor `ρ_S : S ∘ id_A ⇒ S` (`(a, (s, p)) ↦ s`) & inverse `s ↦ (legL s, (s, rfl))`. -/
+def hsetSpanRightUnitorFwd (A B : HSet0) (S : HSetSpan A B) :
+    HSetSpanMor A B (compHSetSpan A A B S (idHSetSpan A)) S :=
+  (fun (as_ : HSetPullbackCarrier A A B S (idHSetSpan A)) => as_.snd.fst,
+    (fun (as_ : HSetPullbackCarrier A A B S (idHSetSpan A)) => Eq.symm as_.snd.snd,
+     fun (_ : _) => rfl))
+
+def hsetSpanRightUnitorInv (A B : HSet0) (S : HSetSpan A B) :
+    HSetSpanMor A B S (compHSetSpan A A B S (idHSetSpan A)) :=
+  (fun (s : S.fst) => ((S.snd.snd.fst s, (s, rfl)) : HSetPullbackCarrier A A B S (idHSetSpan A)),
+    (fun (_ : S.fst) => rfl, fun (_ : S.fst) => rfl))
+
+/-- Mac Lane's Pentagon on direct `HSetSpan` pullbacks (`0` axioms). -/
+theorem hsetSpan_pentagon (A B C D E : HSet0)
+    (V : HSetSpan D E) (U : HSetSpan C D) (T : HSetSpan B C) (S : HSetSpan A B) :
+    let lhs :=
+      vcompHSetSpanMor A E
+        (compHSetSpan A B E (compHSetSpan B C E (compHSetSpan C D E V U) T) S)
+        (compHSetSpan A C E (compHSetSpan C D E V U) (compHSetSpan A B C T S))
+        (compHSetSpan A D E V (compHSetSpan A C D U (compHSetSpan A B C T S)))
+        (hsetSpanAssocFwd A C D E V U (compHSetSpan A B C T S))
+        (hsetSpanAssocFwd A B C E (compHSetSpan C D E V U) T S)
+    let rhs :=
+      vcompHSetSpanMor A E
+        (compHSetSpan A B E (compHSetSpan B C E (compHSetSpan C D E V U) T) S)
+        (compHSetSpan A D E V (compHSetSpan A B D (compHSetSpan B C D U T) S))
+        (compHSetSpan A D E V (compHSetSpan A C D U (compHSetSpan A B C T S)))
+        (hcompHSetSpanMor A D E V V
+          (compHSetSpan A B D (compHSetSpan B C D U T) S)
+          (compHSetSpan A C D U (compHSetSpan A B C T S))
+          (idHSetSpanMor D E V)
+          (hsetSpanAssocFwd A B C D U T S))
+        (vcompHSetSpanMor A E
+          (compHSetSpan A B E (compHSetSpan B C E (compHSetSpan C D E V U) T) S)
+          (compHSetSpan A B E (compHSetSpan B D E V (compHSetSpan B C D U T)) S)
+          (compHSetSpan A D E V (compHSetSpan A B D (compHSetSpan B C D U T) S))
+          (hsetSpanAssocFwd A B D E V (compHSetSpan B C D U T) S)
+          (hcompHSetSpanMor A B E
+            (compHSetSpan B C E (compHSetSpan C D E V U) T)
+            (compHSetSpan B D E V (compHSetSpan B C D U T))
+            S S
+            (hsetSpanAssocFwd B C D E V U T)
+            (idHSetSpanMor A B S)))
+    lhs = rhs :=
+  let src := compHSetSpan A B E (compHSetSpan B C E (compHSetSpan C D E V U) T) S
+  let dst := compHSetSpan A D E V (compHSetSpan A C D U (compHSetSpan A B C T S))
+  let lhs :=
+    vcompHSetSpanMor A E src
+      (compHSetSpan A C E (compHSetSpan C D E V U) (compHSetSpan A B C T S))
+      dst
+      (hsetSpanAssocFwd A C D E V U (compHSetSpan A B C T S))
+      (hsetSpanAssocFwd A B C E (compHSetSpan C D E V U) T S)
+  let rhs :=
+    vcompHSetSpanMor A E src
+      (compHSetSpan A D E V (compHSetSpan A B D (compHSetSpan B C D U T) S))
+      dst
+      (hcompHSetSpanMor A D E V V
+        (compHSetSpan A B D (compHSetSpan B C D U T) S)
+        (compHSetSpan A C D U (compHSetSpan A B C T S))
+        (idHSetSpanMor D E V)
+        (hsetSpanAssocFwd A B C D U T S))
+      (vcompHSetSpanMor A E src
+        (compHSetSpan A B E (compHSetSpan B D E V (compHSetSpan B C D U T)) S)
+        (compHSetSpan A D E V (compHSetSpan A B D (compHSetSpan B C D U T) S))
+        (hsetSpanAssocFwd A B D E V (compHSetSpan B C D U T) S)
+        (hcompHSetSpanMor A B E
+          (compHSetSpan B C E (compHSetSpan C D E V U) T)
+          (compHSetSpan B D E V (compHSetSpan B C D U T))
+          S S
+          (hsetSpanAssocFwd B C D E V U T)
+          (idHSetSpanMor A B S)))
+  hsetSpanMor_ext A E src dst lhs rhs
+    (fun (w : src.fst) =>
+      hsetPullback_ext A D E V (compHSetSpan A C D U (compHSetSpan A B C T S))
+        (lhs.fst w)
+        (rhs.fst w)
+        (hsetPullback_ext A C D U (compHSetSpan A B C T S)
+          (lhs.fst w).fst
+          (rhs.fst w).fst
+          (hsetPullback_ext A B C T S
+            (lhs.fst w).fst.fst
+            (rhs.fst w).fst.fst
+            rfl
+            rfl)
+          rfl)
+        rfl)
+
+/-- Mac Lane's Triangle on direct `HSetSpan` pullbacks (`0` axioms). -/
+theorem hsetSpan_triangle (A B C : HSet0) (T : HSetSpan B C) (S : HSetSpan A B) :
+    let TS := compHSetSpan A B C T S
+    let lhs :=
+      vcompHSetSpanMor A C
+        TS
+        (compHSetSpan A B C (compHSetSpan B B C T (idHSetSpan B)) S)
+        TS
+        (hcompHSetSpanMor A B C (compHSetSpan B B C T (idHSetSpan B)) T S S
+          (hsetSpanRightUnitorFwd B C T)
+          (idHSetSpanMor A B S))
+        (vcompHSetSpanMor A C
+          TS
+          (compHSetSpan A B C T (compHSetSpan A B B (idHSetSpan B) S))
+          (compHSetSpan A B C (compHSetSpan B B C T (idHSetSpan B)) S)
+          (hsetSpanAssocInv A B B C T (idHSetSpan B) S)
+          (hcompHSetSpanMor A B C T T S (compHSetSpan A B B (idHSetSpan B) S)
+            (idHSetSpanMor B C T)
+            (hsetSpanLeftUnitorFwd A B S)))
+    lhs = idHSetSpanMor A C TS :=
+  let TS := compHSetSpan A B C T S
+  let lhs :=
+    vcompHSetSpanMor A C
+      TS
+      (compHSetSpan A B C (compHSetSpan B B C T (idHSetSpan B)) S)
+      TS
+      (hcompHSetSpanMor A B C (compHSetSpan B B C T (idHSetSpan B)) T S S
+        (hsetSpanRightUnitorFwd B C T)
+        (idHSetSpanMor A B S))
+      (vcompHSetSpanMor A C
+        TS
+        (compHSetSpan A B C T (compHSetSpan A B B (idHSetSpan B) S))
+        (compHSetSpan A B C (compHSetSpan B B C T (idHSetSpan B)) S)
+        (hsetSpanAssocInv A B B C T (idHSetSpan B) S)
+        (hcompHSetSpanMor A B C T T S (compHSetSpan A B B (idHSetSpan B) S)
+          (idHSetSpanMor B C T)
+          (hsetSpanLeftUnitorFwd A B S)))
+  hsetSpanMor_ext A C TS TS lhs (idHSetSpanMor A C TS)
+    (fun (st : TS.fst) =>
+      hsetPullback_ext A B C T S (lhs.fst st) st rfl rfl)
+
+/-- **`NC-33b` Concrete `Bool` Pullback Carrier Identity (`rfl`)**:
+    `(id_Bool ∘ id_Bool)` in `HSetSpan` has carrier literally equal to
+    `Sigma (b1 : Bool), Sigma (b2 : Bool), b1 = b2`! -/
+theorem boolSpanUnitPullback_carrier_eq :
+    (compHSetSpan BoolHSet0 BoolHSet0 BoolHSet0 (idHSetSpan BoolHSet0) (idHSetSpan BoolHSet0)).fst =
+      (Sigma (b1 : Bool), Sigma (b2 : Bool), b1 = b2) :=
+  rfl
+
+/-- Canonical left-unitor `TypeEquiv` between `Bool` (`2` elements) and the unit pullback
+    `Sigma (b1 : Bool), Sigma (b2 : Bool), b1 = b2` (`0` axioms). -/
+def boolSpanUnitPullback_equiv_bool :
+    Bool ≃ (Sigma (b1 : Bool), Sigma (b2 : Bool), b1 = b2) :=
+  ((hsetSpanLeftUnitorFwd BoolHSet0 BoolHSet0 (idHSetSpan BoolHSet0)).fst,
+    ((hsetSpanLeftUnitorInv BoolHSet0 BoolHSet0 (idHSetSpan BoolHSet0)).fst,
+      (fun (_ : Bool) => rfl,
+       fun (st : Sigma (b1 : Bool), Sigma (b2 : Bool), b1 = b2) =>
+        hsetPullback_ext BoolHSet0 BoolHSet0 BoolHSet0
+          (idHSetSpan BoolHSet0) (idHSetSpan BoolHSet0)
+          ((st.fst, (st.fst, rfl)) : Sigma (b1 : Bool), Sigma (b2 : Bool), b1 = b2)
+          st
+          rfl
+          st.snd.snd)))
+
+/-- Raw `Prod Bool Bool` (`4` pairs) has off-diagonal element `(false, true)` refuting fiber equality! -/
+def rawBoolPairOffDiagonal : Prod Bool Bool := (false, true)
+
+theorem rawBoolPairOffDiagonal_not_in_pullback
+    (hEq : rawBoolPairOffDiagonal.fst = rawBoolPairOffDiagonal.snd) : Empty :=
+  bool_false_ne_true hEq
+
+-- ============================================================================
+-- 2. Cantor Pairing & Small Pullback-Span Bicategory `SmallSpanBicat : Bicat`
+-- ============================================================================
+
+def spanTriSum : Nat -> Nat :=
+  Nat.rec (fun _ => Nat) 0 (fun (m : Nat) (ih : Nat) => Nat.add ih (Nat.succ m))
+
+def spanDiagNextAux (x : Nat) : Nat -> Prod Nat Nat :=
+  Nat.rec
+    (fun _ => Prod Nat Nat)
+    (0, Nat.succ x)
+    (fun (y1 : Nat) (_ : Prod Nat Nat) => (Nat.succ x, y1))
+
+def spanDiagNext (xy : Prod Nat Nat) : Prod Nat Nat :=
+  spanDiagNextAux xy.fst xy.snd
+
+def spanPairNat (xy : Prod Nat Nat) : Nat :=
+  Nat.add (spanTriSum (Nat.add xy.fst xy.snd)) xy.fst
+
+def spanUnpairNat : Nat -> Prod Nat Nat :=
+  Nat.rec (fun _ => Prod Nat Nat) (0, 0) (fun (_ : Nat) (xy : Prod Nat Nat) => spanDiagNext xy)
+
+theorem spanPairNat_diagNextAux (x y : Nat) :
+    spanPairNat (spanDiagNextAux x y) = Nat.succ (spanPairNat (x, y)) := by
+  cases y with
+  | zero =>
+    exact
+      (calc
+        Nat.add (spanTriSum (Nat.add 0 (Nat.succ x))) 0
+          = spanTriSum (Nat.add 0 (Nat.succ x)) := Nat.add_zero (spanTriSum (Nat.add 0 (Nat.succ x)))
+        _ = spanTriSum (Nat.succ x) := congrArg spanTriSum (Nat.zero_add (Nat.succ x))
+        _ = Nat.add (spanTriSum x) (Nat.succ x) := rfl
+        _ = Nat.succ (Nat.add (spanTriSum x) x) := Nat.add_succ (spanTriSum x) x
+        _ = Nat.succ (Nat.add (spanTriSum (Nat.add x 0)) x) :=
+            congrArg (fun (z : Nat) => Nat.succ (Nat.add (spanTriSum z) x)) (Eq.symm (Nat.add_zero x)))
+  | succ y1 =>
+    have hShell : Nat.add (Nat.succ x) y1 = Nat.add x (Nat.succ y1) :=
+      calc
+        Nat.add (Nat.succ x) y1 = Nat.succ (Nat.add x y1) := Nat.succ_add x y1
+        _ = Nat.add x (Nat.succ y1) := Eq.symm (Nat.add_succ x y1)
+    exact
+      (calc
+        Nat.add (spanTriSum (Nat.add (Nat.succ x) y1)) (Nat.succ x)
+          = Nat.add (spanTriSum (Nat.add x (Nat.succ y1))) (Nat.succ x) :=
+            congrArg (fun (s : Nat) => Nat.add (spanTriSum s) (Nat.succ x)) hShell
+        _ = Nat.succ (Nat.add (spanTriSum (Nat.add x (Nat.succ y1))) x) :=
+            Nat.add_succ (spanTriSum (Nat.add x (Nat.succ y1))) x)
+
+theorem spanPair_unpair (n : Nat) : spanPairNat (spanUnpairNat n) = n :=
+  Nat.rec
+    (fun (k : Nat) => spanPairNat (spanUnpairNat k) = k)
+    rfl
+    (fun (m : Nat) (ih : spanPairNat (spanUnpairNat m) = m) =>
+      calc
+        spanPairNat (spanDiagNext (spanUnpairNat m))
+          = Nat.succ (spanPairNat ((spanUnpairNat m).fst, (spanUnpairNat m).snd)) :=
+            spanPairNat_diagNextAux (spanUnpairNat m).fst (spanUnpairNat m).snd
+        _ = Nat.succ (spanPairNat (spanUnpairNat m)) := rfl
+        _ = Nat.succ m := congrArg Nat.succ ih)
+    n
+
+theorem spanWalkAntiDiag (x : Nat) :
+    forall (y : Nat),
+      spanUnpairNat (spanTriSum (Nat.add x y)) = (0, Nat.add x y) ->
+      spanUnpairNat (Nat.add (spanTriSum (Nat.add x y)) x) = (x, y) :=
+  Nat.rec
+    (fun (k : Nat) =>
+      forall (y : Nat),
+        spanUnpairNat (spanTriSum (Nat.add k y)) = (0, Nat.add k y) ->
+        spanUnpairNat (Nat.add (spanTriSum (Nat.add k y)) k) = (k, y))
+    (fun (y : Nat) (h0 : spanUnpairNat (spanTriSum (Nat.add 0 y)) = (0, Nat.add 0 y)) =>
+      calc
+        spanUnpairNat (Nat.add (spanTriSum (Nat.add 0 y)) 0)
+          = spanUnpairNat (spanTriSum (Nat.add 0 y)) :=
+            congrArg spanUnpairNat (Nat.add_zero (spanTriSum (Nat.add 0 y)))
+        _ = (0, Nat.add 0 y) := h0
+        _ = (0, y) := congrArg (fun (z : Nat) => (0, z)) (Nat.zero_add y))
+    (fun (x1 : Nat)
+         (ih : forall (y : Nat),
+           spanUnpairNat (spanTriSum (Nat.add x1 y)) = (0, Nat.add x1 y) ->
+           spanUnpairNat (Nat.add (spanTriSum (Nat.add x1 y)) x1) = (x1, y))
+         (y : Nat)
+         (hStart : spanUnpairNat (spanTriSum (Nat.add (Nat.succ x1) y)) = (0, Nat.add (Nat.succ x1) y)) =>
+      let hShell : Nat.add (Nat.succ x1) y = Nat.add x1 (Nat.succ y) :=
+        calc
+          Nat.add (Nat.succ x1) y = Nat.succ (Nat.add x1 y) := Nat.succ_add x1 y
+          _ = Nat.add x1 (Nat.succ y) := Eq.symm (Nat.add_succ x1 y)
+      let hStartShift : spanUnpairNat (spanTriSum (Nat.add x1 (Nat.succ y))) = (0, Nat.add x1 (Nat.succ y)) :=
+        calc
+          spanUnpairNat (spanTriSum (Nat.add x1 (Nat.succ y)))
+            = spanUnpairNat (spanTriSum (Nat.add (Nat.succ x1) y)) :=
+              congrArg (fun (s : Nat) => spanUnpairNat (spanTriSum s)) (Eq.symm hShell)
+          _ = (0, Nat.add (Nat.succ x1) y) := hStart
+          _ = (0, Nat.add x1 (Nat.succ y)) :=
+              congrArg (fun (s : Nat) => (0, s)) hShell
+      let hPrev : spanUnpairNat (Nat.add (spanTriSum (Nat.add x1 (Nat.succ y))) x1) = (x1, Nat.succ y) :=
+        ih (Nat.succ y) hStartShift
+      calc
+        spanUnpairNat (Nat.add (spanTriSum (Nat.add (Nat.succ x1) y)) (Nat.succ x1))
+          = spanUnpairNat (Nat.add (spanTriSum (Nat.add x1 (Nat.succ y))) (Nat.succ x1)) :=
+            congrArg (fun (s : Nat) => spanUnpairNat (Nat.add (spanTriSum s) (Nat.succ x1))) hShell
+        _ = spanUnpairNat (Nat.succ (Nat.add (spanTriSum (Nat.add x1 (Nat.succ y))) x1)) :=
+            congrArg spanUnpairNat (Nat.add_succ (spanTriSum (Nat.add x1 (Nat.succ y))) x1)
+        _ = spanDiagNext (spanUnpairNat (Nat.add (spanTriSum (Nat.add x1 (Nat.succ y))) x1)) := rfl
+        _ = spanDiagNext (x1, Nat.succ y) := congrArg spanDiagNext hPrev
+        _ = (Nat.succ x1, y) := rfl)
+    x
+
+theorem spanUnpair_triSum (s : Nat) : spanUnpairNat (spanTriSum s) = (0, s) :=
+  Nat.rec
+    (fun (k : Nat) => spanUnpairNat (spanTriSum k) = (0, k))
+    rfl
+    (fun (m : Nat) (ih : spanUnpairNat (spanTriSum m) = (0, m)) =>
+      let hStart0 : spanUnpairNat (spanTriSum (Nat.add m 0)) = (0, Nat.add m 0) :=
+        calc
+          spanUnpairNat (spanTriSum (Nat.add m 0))
+            = spanUnpairNat (spanTriSum m) :=
+              congrArg (fun (z : Nat) => spanUnpairNat (spanTriSum z)) (Nat.add_zero m)
+          _ = (0, m) := ih
+          _ = (0, Nat.add m 0) := congrArg (fun (z : Nat) => (0, z)) (Eq.symm (Nat.add_zero m))
+      let hEnd : spanUnpairNat (Nat.add (spanTriSum m) m) = (m, 0) :=
+        calc
+          spanUnpairNat (Nat.add (spanTriSum m) m)
+            = spanUnpairNat (Nat.add (spanTriSum (Nat.add m 0)) m) :=
+              congrArg (fun (z : Nat) => spanUnpairNat (Nat.add (spanTriSum z) m)) (Eq.symm (Nat.add_zero m))
+          _ = (m, 0) := spanWalkAntiDiag m 0 hStart0
+      calc
+        spanUnpairNat (spanTriSum (Nat.succ m))
+          = spanUnpairNat (Nat.add (spanTriSum m) (Nat.succ m)) := rfl
+        _ = spanUnpairNat (Nat.succ (Nat.add (spanTriSum m) m)) :=
+            congrArg spanUnpairNat (Nat.add_succ (spanTriSum m) m)
+        _ = spanDiagNext (spanUnpairNat (Nat.add (spanTriSum m) m)) := rfl
+        _ = spanDiagNext (m, 0) := congrArg spanDiagNext hEnd
+        _ = (0, Nat.succ m) := rfl)
+    s
+
+theorem spanUnpair_pair (x y : Nat) : spanUnpairNat (spanPairNat (x, y)) = (x, y) :=
+  spanWalkAntiDiag x y (spanUnpair_triSum (Nat.add x y))
+
+theorem spanUnpair_pair_fst (x y : Nat) : (spanUnpairNat (spanPairNat (x, y))).fst = x :=
+  congrArg (fun (p : Prod Nat Nat) => p.fst) (spanUnpair_pair x y)
+
+theorem spanUnpair_pair_snd (x y : Nat) : (spanUnpairNat (spanPairNat (x, y))).snd = y :=
+  congrArg (fun (p : Prod Nat Nat) => p.snd) (spanUnpair_pair x y)
+
+theorem spanPair_eta (n : Nat) :
+    spanPairNat ((spanUnpairNat n).fst, (spanUnpairNat n).snd) = n :=
+  spanPair_unpair n
+
+-- Boolean / Nat equality reflection helpers (`0` axioms)
+
+def natBeq : Nat -> Nat -> Bool :=
+  Nat.rec
+    (fun _ => Nat -> Bool)
+    (Nat.rec (fun _ => Bool) true (fun (_ : Nat) (_ : Bool) => false))
+    (fun (_ : Nat) (ih : Nat -> Bool) =>
+      Nat.rec (fun _ => Bool) false (fun (n1 : Nat) (_ : Bool) => ih n1))
+
+theorem natBeq_refl : forall (n : Nat), natBeq n n = true :=
+  Nat.rec (fun n => natBeq n n = true) rfl (fun (_ : Nat) ih => ih)
+
+theorem natBeq_of_eq (m n : Nat) (p : m = n) : natBeq m n = true :=
+  Eq.ndrec Nat m (fun (k : Nat) => natBeq m k = true) (natBeq_refl m) n p
+
+theorem natBeq_eq : forall (m n : Nat), natBeq m n = true -> m = n :=
+  Nat.rec
+    (fun m => forall (n : Nat), natBeq m n = true -> m = n)
+    (Nat.rec
+      (fun n => natBeq 0 n = true -> 0 = n)
+      (fun (_ : true = true) => rfl)
+      (fun (n1 : Nat) _ (h : false = true) =>
+        Empty.rec (fun _ => 0 = Nat.succ n1) (bool_false_ne_true h)))
+    (fun (m1 : Nat) ih =>
+      Nat.rec
+        (fun n => natBeq (Nat.succ m1) n = true -> Nat.succ m1 = n)
+        (fun (h : false = true) =>
+          Empty.rec (fun _ => Nat.succ m1 = 0) (bool_false_ne_true h))
+        (fun (n1 : Nat) _ (h : natBeq m1 n1 = true) =>
+          congrArg Nat.succ (ih n1 h)))
+
+theorem boolAnd_true_intro (a b : Bool) (ha : a = true) (hb : b = true) :
+    Bool.and a b = true :=
+  Eq.ndrec
+    Bool
+    true
+    (fun (u : Bool) => Bool.and u b = true)
+    (Eq.ndrec Bool true (fun (v : Bool) => Bool.and true v = true) rfl b (Eq.symm hb))
+    a
+    (Eq.symm ha)
+
+theorem boolAnd_true_left (a b : Bool) : Bool.and a b = true -> a = true := by
+  cases a with
+  | false =>
+    intro h
+    exact Empty.rec (fun _ => false = true) (bool_false_ne_true h)
+  | true =>
+    intro _
+    rfl
+
+theorem boolAnd_true_right (a b : Bool) : Bool.and a b = true -> b = true := by
+  cases a with
+  | false =>
+    intro h
+    exact Empty.rec (fun _ => b = true) (bool_false_ne_true h)
+  | true =>
+    intro h
+    exact h
+
+-- Decidable-support small sets `SmallSet` & `ElSmall` (`0` axioms)
+
+def SmallSet : Type := Nat -> Bool
+
+def ElSmall (A : SmallSet) : Type :=
+  Sigma (n : Nat), A n = true
+
+theorem elSmall_isSet (A : SmallSet) : IsSetGrpd (ElSmall A) :=
+  IsTruncFromProp.sigma
+    1
+    Nat
+    (fun (n : Nat) => A n = true)
+    nat_isSet
+    (fun (n : Nat) =>
+      IsTruncFromProp.succ 0 (A n = true) (bool_isSet (A n) true))
+
+theorem elSmall_ext (A : SmallSet) (x y : ElSmall A) (h : x.fst = y.fst) : x = y :=
+  sigma_prop_ext
+    Nat
+    (fun (n : Nat) => A n = true)
+    (fun (n : Nat) => bool_isSet (A n) true)
+    x y h
+
+def UnitSmallSet : SmallSet :=
+  Nat.rec (fun _ => Bool) true (fun (_ : Nat) (_ : Bool) => false)
+
+def BoolSmallSet : SmallSet :=
+  Nat.rec
+    (fun _ => Bool)
+    true
+    (fun (n1 : Nat) (_ : Bool) =>
+      Nat.rec (fun _ => Bool) true (fun (_ : Nat) (_ : Bool) => false) n1)
+
+def NatSmallSet : SmallSet := fun (_ : Nat) => true
+
+def SmallSpanWf (A B S : SmallSet) (legL legR : Nat -> Nat) : Type :=
+  forall (n : Nat), S n = true -> Prod (A (legL n) = true) (B (legR n) = true)
+
+theorem smallSpanWf_isProp (A B S : SmallSet) (legL legR : Nat -> Nat) :
+    IsProp (SmallSpanWf A B S legL legR) := by
+  intro p q
+  ext n hn
+  exact
+    prod_isProp
+      (A (legL n) = true)
+      (B (legR n) = true)
+      (bool_isSet (A (legL n)) true)
+      (bool_isSet (B (legR n)) true)
+      (p n hn)
+      (q n hn)
+
+def SmallSpan (A B : SmallSet) : Type :=
+  Sigma (S : SmallSet),
+    Sigma (legL : Nat -> Nat),
+      Sigma (legR : Nat -> Nat),
+        SmallSpanWf A B S legL legR
+
+def idSmallSpan (A : SmallSet) : SmallSpan A A :=
+  (A,
+    (fun (n : Nat) => n,
+      (fun (n : Nat) => n,
+       fun (n : Nat) (hn : A n = true) => (hn, hn))))
+
+def compSmallSpanPred (A B C : SmallSet) (T : SmallSpan B C) (S : SmallSpan A B) (k : Nat) : Bool :=
+  let st := spanUnpairNat k
+  Bool.and
+    (S.fst st.fst)
+    (Bool.and
+      (T.fst st.snd)
+      (natBeq (S.snd.snd.fst st.fst) (T.snd.fst st.snd)))
+
+def compSmallSpan (A B C : SmallSet) (T : SmallSpan B C) (S : SmallSpan A B) : SmallSpan A C :=
+  (compSmallSpanPred A B C T S,
+    (fun (k : Nat) => S.snd.fst (spanUnpairNat k).fst,
+      (fun (k : Nat) => T.snd.snd.fst (spanUnpairNat k).snd,
+       fun (k : Nat) (hk : compSmallSpanPred A B C T S k = true) =>
+        let st := spanUnpairNat k
+        let hS : S.fst st.fst = true :=
+          boolAnd_true_left
+            (S.fst st.fst)
+            (Bool.and (T.fst st.snd) (natBeq (S.snd.snd.fst st.fst) (T.snd.fst st.snd)))
+            hk
+        let hRest : Bool.and (T.fst st.snd) (natBeq (S.snd.snd.fst st.fst) (T.snd.fst st.snd)) = true :=
+          boolAnd_true_right
+            (S.fst st.fst)
+            (Bool.and (T.fst st.snd) (natBeq (S.snd.snd.fst st.fst) (T.snd.fst st.snd)))
+            hk
+        let hT : T.fst st.snd = true :=
+          boolAnd_true_left (T.fst st.snd) (natBeq (S.snd.snd.fst st.fst) (T.snd.fst st.snd)) hRest
+        ((S.snd.snd.snd st.fst hS).fst, (T.snd.snd.snd st.snd hT).snd))))
+
+theorem compSmallSpan_intro (A B C : SmallSet) (T : SmallSpan B C) (S : SmallSpan A B)
+    (s t : Nat)
+    (hs : S.fst s = true)
+    (ht : T.fst t = true)
+    (heq : S.snd.snd.fst s = T.snd.fst t) :
+    compSmallSpanPred A B C T S (spanPairNat (s, t)) = true :=
+  let k := spanPairNat (s, t)
+  let st := spanUnpairNat k
+  let hFst : st.fst = s := spanUnpair_pair_fst s t
+  let hSnd : st.snd = t := spanUnpair_pair_snd s t
+  let hs0 : S.fst st.fst = true :=
+    Eq.ndrec Nat s (fun (u : Nat) => S.fst u = true) hs st.fst (Eq.symm hFst)
+  let ht0 : T.fst st.snd = true :=
+    Eq.ndrec Nat t (fun (v : Nat) => T.fst v = true) ht st.snd (Eq.symm hSnd)
+  let heq0 : S.snd.snd.fst st.fst = T.snd.fst st.snd :=
+    calc
+      S.snd.snd.fst st.fst = S.snd.snd.fst s := congrArg S.snd.snd.fst hFst
+      _ = T.snd.fst t := heq
+      _ = T.snd.fst st.snd := congrArg T.snd.fst (Eq.symm hSnd)
+  boolAnd_true_intro
+    (S.fst st.fst)
+    (Bool.and (T.fst st.snd) (natBeq (S.snd.snd.fst st.fst) (T.snd.fst st.snd)))
+    hs0
+    (boolAnd_true_intro
+      (T.fst st.snd)
+      (natBeq (S.snd.snd.fst st.fst) (T.snd.fst st.snd))
+      ht0
+      (natBeq_of_eq (S.snd.snd.fst st.fst) (T.snd.fst st.snd) heq0))
+
+theorem compSmallSpan_elim (A B C : SmallSet) (T : SmallSpan B C) (S : SmallSpan A B)
+    (k : Nat) (hk : compSmallSpanPred A B C T S k = true) :
+    let st := spanUnpairNat k
+    Prod (S.fst st.fst = true)
+      (Prod (T.fst st.snd = true)
+        (S.snd.snd.fst st.fst = T.snd.fst st.snd)) :=
+  let st := spanUnpairNat k
+  let hS : S.fst st.fst = true :=
+    boolAnd_true_left
+      (S.fst st.fst)
+      (Bool.and (T.fst st.snd) (natBeq (S.snd.snd.fst st.fst) (T.snd.fst st.snd)))
+      hk
+  let hRest : Bool.and (T.fst st.snd) (natBeq (S.snd.snd.fst st.fst) (T.snd.fst st.snd)) = true :=
+    boolAnd_true_right
+      (S.fst st.fst)
+      (Bool.and (T.fst st.snd) (natBeq (S.snd.snd.fst st.fst) (T.snd.fst st.snd)))
+      hk
+  let hT : T.fst st.snd = true :=
+    boolAnd_true_left (T.fst st.snd) (natBeq (S.snd.snd.fst st.fst) (T.snd.fst st.snd)) hRest
+  let hBeq : natBeq (S.snd.snd.fst st.fst) (T.snd.fst st.snd) = true :=
+    boolAnd_true_right (T.fst st.snd) (natBeq (S.snd.snd.fst st.fst) (T.snd.fst st.snd)) hRest
+  (hS, (hT, natBeq_eq (S.snd.snd.fst st.fst) (T.snd.fst st.snd) hBeq))
+
+-- 2-Cells `SmallSpanMor` & Hom 1-Categories `SmallSpanHomCat1` (`0` axioms)
+
+def SmallSpanMorLaws (A B : SmallSet) (S1 S2 : SmallSpan A B)
+    (f : ElSmall S1.fst -> ElSmall S2.fst) : Type :=
+  Prod
+    (forall (x : ElSmall S1.fst), S2.snd.fst (f x).fst = S1.snd.fst x.fst)
+    (forall (x : ElSmall S1.fst), S2.snd.snd.fst (f x).fst = S1.snd.snd.fst x.fst)
+
+theorem smallSpanMorLaws_isProp (A B : SmallSet) (S1 S2 : SmallSpan A B)
+    (f : ElSmall S1.fst -> ElSmall S2.fst) :
+    IsProp (SmallSpanMorLaws A B S1 S2 f) := by
+  have hL : IsProp (forall (x : ElSmall S1.fst), S2.snd.fst (f x).fst = S1.snd.fst x.fst) := by
+    intro p q
+    ext x
+    exact nat_isSet (S2.snd.fst (f x).fst) (S1.snd.fst x.fst) (p x) (q x)
+  have hR : IsProp (forall (x : ElSmall S1.fst), S2.snd.snd.fst (f x).fst = S1.snd.snd.fst x.fst) := by
+    intro p q
+    ext x
+    exact nat_isSet (S2.snd.snd.fst (f x).fst) (S1.snd.snd.fst x.fst) (p x) (q x)
+  exact
+    prod_isProp
+      (forall (x : ElSmall S1.fst), S2.snd.fst (f x).fst = S1.snd.fst x.fst)
+      (forall (x : ElSmall S1.fst), S2.snd.snd.fst (f x).fst = S1.snd.snd.fst x.fst)
+      hL hR
+
+def SmallSpanMor (A B : SmallSet) (S1 S2 : SmallSpan A B) : Type :=
+  Sigma (f : ElSmall S1.fst -> ElSmall S2.fst), SmallSpanMorLaws A B S1 S2 f
+
+theorem smallSpanMor_isSet (A B : SmallSet) (S1 S2 : SmallSpan A B) :
+    IsSetGrpd (SmallSpanMor A B S1 S2) :=
+  IsTruncFromProp.sigma
+    1
+    (ElSmall S1.fst -> ElSmall S2.fst)
+    (SmallSpanMorLaws A B S1 S2)
+    (IsTruncFromProp.pi 1 (ElSmall S1.fst) (fun _ => ElSmall S2.fst) (fun _ => elSmall_isSet S2.fst))
+    (fun (f : ElSmall S1.fst -> ElSmall S2.fst) =>
+      IsTruncFromProp.succ 0 (SmallSpanMorLaws A B S1 S2 f) (smallSpanMorLaws_isProp A B S1 S2 f))
+
+theorem smallSpanMor_ext (A B : SmallSet) (S1 S2 : SmallSpan A B)
+    (m1 m2 : SmallSpanMor A B S1 S2)
+    (hNat : forall (x : ElSmall S1.fst), (m1.fst x).fst = (m2.fst x).fst) :
+    m1 = m2 := by
+  have hFn : m1.fst = m2.fst := by
+    ext x
+    exact elSmall_ext S2.fst (m1.fst x) (m2.fst x) (hNat x)
+  exact
+    sigma_prop_ext
+      (ElSmall S1.fst -> ElSmall S2.fst)
+      (SmallSpanMorLaws A B S1 S2)
+      (smallSpanMorLaws_isProp A B S1 S2)
+      m1 m2 hFn
+
+def idSmallSpanMor (A B : SmallSet) (S : SmallSpan A B) : SmallSpanMor A B S S :=
+  (fun (x : ElSmall S.fst) => x,
+    (fun (_ : ElSmall S.fst) => rfl, fun (_ : ElSmall S.fst) => rfl))
+
+def vcompSmallSpanMor (A B : SmallSet) (S1 S2 S3 : SmallSpan A B)
+    (g : SmallSpanMor A B S2 S3) (f : SmallSpanMor A B S1 S2) : SmallSpanMor A B S1 S3 :=
+  (fun (x : ElSmall S1.fst) => g.fst (f.fst x),
+    (fun (x : ElSmall S1.fst) => Eq.trans (g.snd.fst (f.fst x)) (f.snd.fst x),
+     fun (x : ElSmall S1.fst) => Eq.trans (g.snd.snd (f.fst x)) (f.snd.snd x)))
+
+def SmallSpanHomCat1 (A B : SmallSet) : Cat1 :=
+  (SmallSpan A B,
+    (SmallSpanMor A B,
+      (idSmallSpanMor A B,
+        (vcompSmallSpanMor A B,
+          (fun (S1 S2 : SmallSpan A B) (m : SmallSpanMor A B S1 S2) =>
+            smallSpanMor_ext A B S1 S2
+              (vcompSmallSpanMor A B S1 S2 S2 (idSmallSpanMor A B S2) m)
+              m
+              (fun (_ : ElSmall S1.fst) => rfl),
+            (fun (S1 S2 : SmallSpan A B) (m : SmallSpanMor A B S1 S2) =>
+              smallSpanMor_ext A B S1 S2
+                (vcompSmallSpanMor A B S1 S1 S2 m (idSmallSpanMor A B S1))
+                m
+                (fun (_ : ElSmall S1.fst) => rfl),
+             fun (S0 S1 S2 S3 : SmallSpan A B)
+                 (h : SmallSpanMor A B S2 S3)
+                 (g : SmallSpanMor A B S1 S2)
+                 (f : SmallSpanMor A B S0 S1) =>
+              smallSpanMor_ext A B S0 S3
+                (vcompSmallSpanMor A B S0 S2 S3 h (vcompSmallSpanMor A B S0 S1 S2 g f))
+                (vcompSmallSpanMor A B S0 S1 S3 (vcompSmallSpanMor A B S1 S2 S3 h g) f)
+                (fun (_ : ElSmall S0.fst) => rfl)))))))
+
+def hcompSmallSpanMor (A B C : SmallSet)
+    (T1 T2 : SmallSpan B C) (S1 S2 : SmallSpan A B)
+    (mt : SmallSpanMor B C T1 T2) (ms : SmallSpanMor A B S1 S2) :
+    SmallSpanMor A C (compSmallSpan A B C T1 S1) (compSmallSpan A B C T2 S2) :=
+  (fun (x : ElSmall (compSmallSpan A B C T1 S1).fst) =>
+    let dec := compSmallSpan_elim A B C T1 S1 x.fst x.snd
+    let st := spanUnpairNat x.fst
+    let xs : ElSmall S1.fst := (st.fst, dec.fst)
+    let xt : ElSmall T1.fst := (st.snd, dec.snd.fst)
+    let ys := ms.fst xs
+    let yt := mt.fst xt
+    (spanPairNat (ys.fst, yt.fst),
+      compSmallSpan_intro A B C T2 S2 ys.fst yt.fst ys.snd yt.snd
+        (calc
+          S2.snd.snd.fst ys.fst = S1.snd.snd.fst st.fst := ms.snd.snd xs
+          _ = T1.snd.fst st.snd := dec.snd.snd
+          _ = T2.snd.fst yt.fst := Eq.symm (mt.snd.fst xt))),
+    (fun (x : ElSmall (compSmallSpan A B C T1 S1).fst) =>
+      let dec := compSmallSpan_elim A B C T1 S1 x.fst x.snd
+      let st := spanUnpairNat x.fst
+      let xs : ElSmall S1.fst := (st.fst, dec.fst)
+      let xt : ElSmall T1.fst := (st.snd, dec.snd.fst)
+      let ys := ms.fst xs
+      let yt := mt.fst xt
+      calc
+        S2.snd.fst (spanUnpairNat (spanPairNat (ys.fst, yt.fst))).fst
+          = S2.snd.fst ys.fst := congrArg S2.snd.fst (spanUnpair_pair_fst ys.fst yt.fst)
+        _ = S1.snd.fst st.fst := ms.snd.fst xs,
+     fun (x : ElSmall (compSmallSpan A B C T1 S1).fst) =>
+      let dec := compSmallSpan_elim A B C T1 S1 x.fst x.snd
+      let st := spanUnpairNat x.fst
+      let xs : ElSmall S1.fst := (st.fst, dec.fst)
+      let xt : ElSmall T1.fst := (st.snd, dec.snd.fst)
+      let ys := ms.fst xs
+      let yt := mt.fst xt
+      calc
+        T2.snd.snd.fst (spanUnpairNat (spanPairNat (ys.fst, yt.fst))).snd
+          = T2.snd.snd.fst yt.fst := congrArg T2.snd.snd.fst (spanUnpair_pair_snd ys.fst yt.fst)
+        _ = T1.snd.snd.fst st.snd := mt.snd.snd xt))
+
+-- Associator `α(U, T, S) : U ∘ (T ∘ S) ≅ (U ∘ T) ∘ S`, Left Unitor `λ_S`, Right Unitor `ρ_S`
+
+def smallSpanAssoc (A B C D : SmallSet)
+    (U : SmallSpan C D) (T : SmallSpan B C) (S : SmallSpan A B) :
+    SmallSpanMor A D
+      (compSmallSpan A C D U (compSmallSpan A B C T S))
+      (compSmallSpan A B D (compSmallSpan B C D U T) S) :=
+  let TS := compSmallSpan A B C T S
+  let UT := compSmallSpan B C D U T
+  (fun (x : ElSmall (compSmallSpan A C D U TS).fst) =>
+    let d1 := compSmallSpan_elim A C D U TS x.fst x.snd
+    let st_u := spanUnpairNat x.fst
+    let d2 := compSmallSpan_elim A B C T S st_u.fst d1.fst
+    let st := spanUnpairNat st_u.fst
+    let s := st.fst
+    let t := st.snd
+    let u := st_u.snd
+    let hUT : UT.fst (spanPairNat (t, u)) = true :=
+      compSmallSpan_intro B C D U T t u d2.snd.fst d1.snd.fst d1.snd.snd
+    let hOut : (compSmallSpan A B D UT S).fst (spanPairNat (s, spanPairNat (t, u))) = true :=
+      compSmallSpan_intro A B D UT S s (spanPairNat (t, u)) d2.fst hUT
+        (calc
+          S.snd.snd.fst s = T.snd.fst t := d2.snd.snd
+          _ = T.snd.fst (spanUnpairNat (spanPairNat (t, u))).fst :=
+            congrArg T.snd.fst (Eq.symm (spanUnpair_pair_fst t u)))
+    (spanPairNat (s, spanPairNat (t, u)), hOut),
+    (fun (x : ElSmall (compSmallSpan A C D U TS).fst) =>
+      let st_u := spanUnpairNat x.fst
+      let st := spanUnpairNat st_u.fst
+      congrArg S.snd.fst (spanUnpair_pair_fst st.fst (spanPairNat (st.snd, st_u.snd))),
+     fun (x : ElSmall (compSmallSpan A C D U TS).fst) =>
+      let st_u := spanUnpairNat x.fst
+      let st := spanUnpairNat st_u.fst
+      calc
+        U.snd.snd.fst (spanUnpairNat (spanUnpairNat (spanPairNat (st.fst, spanPairNat (st.snd, st_u.snd)))).snd).snd
+          = U.snd.snd.fst (spanUnpairNat (spanPairNat (st.snd, st_u.snd))).snd :=
+            congrArg
+              (fun (z : Nat) => U.snd.snd.fst (spanUnpairNat z).snd)
+              (spanUnpair_pair_snd st.fst (spanPairNat (st.snd, st_u.snd)))
+        _ = U.snd.snd.fst st_u.snd :=
+            congrArg U.snd.snd.fst (spanUnpair_pair_snd st.snd st_u.snd)))
+
+def smallSpanAssocInv (A B C D : SmallSet)
+    (U : SmallSpan C D) (T : SmallSpan B C) (S : SmallSpan A B) :
+    SmallSpanMor A D
+      (compSmallSpan A B D (compSmallSpan B C D U T) S)
+      (compSmallSpan A C D U (compSmallSpan A B C T S)) :=
+  let TS := compSmallSpan A B C T S
+  let UT := compSmallSpan B C D U T
+  (fun (x : ElSmall (compSmallSpan A B D UT S).fst) =>
+    let d1 := compSmallSpan_elim A B D UT S x.fst x.snd
+    let s_tu := spanUnpairNat x.fst
+    let d2 := compSmallSpan_elim B C D U T s_tu.snd d1.snd.fst
+    let tu := spanUnpairNat s_tu.snd
+    let s := s_tu.fst
+    let t := tu.fst
+    let u := tu.snd
+    let hTS : TS.fst (spanPairNat (s, t)) = true :=
+      compSmallSpan_intro A B C T S s t d1.fst d2.fst d1.snd.snd
+    let hOut : (compSmallSpan A C D U TS).fst (spanPairNat (spanPairNat (s, t), u)) = true :=
+      compSmallSpan_intro A C D U TS (spanPairNat (s, t)) u hTS d2.snd.fst
+        (calc
+          T.snd.snd.fst (spanUnpairNat (spanPairNat (s, t))).snd
+            = T.snd.snd.fst t := congrArg T.snd.snd.fst (spanUnpair_pair_snd s t)
+          _ = U.snd.fst u := d2.snd.snd)
+    (spanPairNat (spanPairNat (s, t), u), hOut),
+    (fun (x : ElSmall (compSmallSpan A B D UT S).fst) =>
+      let s_tu := spanUnpairNat x.fst
+      let tu := spanUnpairNat s_tu.snd
+      calc
+        S.snd.fst (spanUnpairNat (spanUnpairNat (spanPairNat (spanPairNat (s_tu.fst, tu.fst), tu.snd))).fst).fst
+          = S.snd.fst (spanUnpairNat (spanPairNat (s_tu.fst, tu.fst))).fst :=
+            congrArg
+              (fun (z : Nat) => S.snd.fst (spanUnpairNat z).fst)
+              (spanUnpair_pair_fst (spanPairNat (s_tu.fst, tu.fst)) tu.snd)
+        _ = S.snd.fst s_tu.fst :=
+            congrArg S.snd.fst (spanUnpair_pair_fst s_tu.fst tu.fst),
+     fun (x : ElSmall (compSmallSpan A B D UT S).fst) =>
+      let s_tu := spanUnpairNat x.fst
+      let tu := spanUnpairNat s_tu.snd
+      congrArg U.snd.snd.fst (spanUnpair_pair_snd (spanPairNat (s_tu.fst, tu.fst)) tu.snd)))
+
+def smallSpanLeftUnitor (A B : SmallSet) (S : SmallSpan A B) :
+    SmallSpanMor A B S (compSmallSpan A B B (idSmallSpan B) S) :=
+  (fun (x : ElSmall S.fst) =>
+    (spanPairNat (x.fst, S.snd.snd.fst x.fst),
+      compSmallSpan_intro A B B (idSmallSpan B) S x.fst (S.snd.snd.fst x.fst)
+        x.snd (S.snd.snd.snd x.fst x.snd).snd rfl),
+    (fun (x : ElSmall S.fst) =>
+      congrArg S.snd.fst (spanUnpair_pair_fst x.fst (S.snd.snd.fst x.fst)),
+     fun (x : ElSmall S.fst) =>
+      spanUnpair_pair_snd x.fst (S.snd.snd.fst x.fst)))
+
+def smallSpanLeftUnitorInv (A B : SmallSet) (S : SmallSpan A B) :
+    SmallSpanMor A B (compSmallSpan A B B (idSmallSpan B) S) S :=
+  (fun (x : ElSmall (compSmallSpan A B B (idSmallSpan B) S).fst) =>
+    let d := compSmallSpan_elim A B B (idSmallSpan B) S x.fst x.snd
+    ((spanUnpairNat x.fst).fst, d.fst),
+    (fun (_ : _) => rfl,
+     fun (x : ElSmall (compSmallSpan A B B (idSmallSpan B) S).fst) =>
+      (compSmallSpan_elim A B B (idSmallSpan B) S x.fst x.snd).snd.snd))
+
+def smallSpanRightUnitor (A B : SmallSet) (S : SmallSpan A B) :
+    SmallSpanMor A B (compSmallSpan A A B S (idSmallSpan A)) S :=
+  (fun (x : ElSmall (compSmallSpan A A B S (idSmallSpan A)).fst) =>
+    let d := compSmallSpan_elim A A B S (idSmallSpan A) x.fst x.snd
+    ((spanUnpairNat x.fst).snd, d.snd.fst),
+    (fun (x : ElSmall (compSmallSpan A A B S (idSmallSpan A)).fst) =>
+      Eq.symm (compSmallSpan_elim A A B S (idSmallSpan A) x.fst x.snd).snd.snd,
+     fun (_ : _) => rfl))
+
+def smallSpanRightUnitorInv (A B : SmallSet) (S : SmallSpan A B) :
+    SmallSpanMor A B S (compSmallSpan A A B S (idSmallSpan A)) :=
+  (fun (x : ElSmall S.fst) =>
+    (spanPairNat (S.snd.fst x.fst, x.fst),
+      compSmallSpan_intro A A B S (idSmallSpan A) (S.snd.fst x.fst) x.fst
+        (S.snd.snd.snd x.fst x.snd).fst x.snd rfl),
+    (fun (x : ElSmall S.fst) =>
+      spanUnpair_pair_fst (S.snd.fst x.fst) x.fst,
+     fun (x : ElSmall S.fst) =>
+      congrArg S.snd.snd.fst (spanUnpair_pair_snd (S.snd.fst x.fst) x.fst)))
+
+def SmallSpanSkewData : SkewCatData :=
+  (SmallSet,
+    (SmallSpanHomCat1,
+      (smallSpanMor_isSet,
+        (idSmallSpan,
+          (compSmallSpan,
+            (hcompSmallSpanMor,
+              (smallSpanAssoc,
+                (smallSpanLeftUnitor,
+                 smallSpanRightUnitor))))))))
+
+theorem smallSpan_hcomp2Id : SkewHComp2IdLaw SmallSpanSkewData :=
+  fun (A B C : SmallSet) (T : SmallSpan B C) (S : SmallSpan A B) =>
+    smallSpanMor_ext A C (compSmallSpan A B C T S) (compSmallSpan A B C T S)
+      (hcompSmallSpanMor A B C T T S S (idSmallSpanMor B C T) (idSmallSpanMor A B S))
+      (idSmallSpanMor A C (compSmallSpan A B C T S))
+      (fun (x : ElSmall (compSmallSpan A B C T S).fst) => spanPair_eta x.fst)
+
+theorem smallSpan_interchange : SkewInterchangeLaw SmallSpanSkewData :=
+  fun (A B C : SmallSet)
+      (T1 T2 T3 : SmallSpan B C) (S1 S2 S3 : SmallSpan A B)
+      (mt2 : SmallSpanMor B C T2 T3) (mt1 : SmallSpanMor B C T1 T2)
+      (ms2 : SmallSpanMor A B S2 S3) (ms1 : SmallSpanMor A B S1 S2) =>
+    smallSpanMor_ext A C (compSmallSpan A B C T1 S1) (compSmallSpan A B C T3 S3)
+      (hcompSmallSpanMor A B C T1 T3 S1 S3
+        (vcompSmallSpanMor B C T1 T2 T3 mt2 mt1)
+        (vcompSmallSpanMor A B S1 S2 S3 ms2 ms1))
+      (vcompSmallSpanMor A C
+        (compSmallSpan A B C T1 S1)
+        (compSmallSpan A B C T2 S2)
+        (compSmallSpan A B C T3 S3)
+        (hcompSmallSpanMor A B C T2 T3 S2 S3 mt2 ms2)
+        (hcompSmallSpanMor A B C T1 T2 S1 S2 mt1 ms1))
+      (fun (x : ElSmall (compSmallSpan A B C T1 S1).fst) =>
+        let dec1 := compSmallSpan_elim A B C T1 S1 x.fst x.snd
+        let st := spanUnpairNat x.fst
+        let xs1 : ElSmall S1.fst := (st.fst, dec1.fst)
+        let xt1 : ElSmall T1.fst := (st.snd, dec1.snd.fst)
+        let ys2 := ms1.fst xs1
+        let yt2 := mt1.fst xt1
+        let k2 := spanPairNat (ys2.fst, yt2.fst)
+        let dec2 :=
+          compSmallSpan_elim A B C T2 S2 k2
+            ((hcompSmallSpanMor A B C T1 T2 S1 S2 mt1 ms1).fst x).snd
+        let xs2' : ElSmall S2.fst := ((spanUnpairNat k2).fst, dec2.fst)
+        let xt2' : ElSmall T2.fst := ((spanUnpairNat k2).snd, dec2.snd.fst)
+        let hEqS : xs2' = ys2 := elSmall_ext S2.fst xs2' ys2 (spanUnpair_pair_fst ys2.fst yt2.fst)
+        let hEqT : xt2' = yt2 := elSmall_ext T2.fst xt2' yt2 (spanUnpair_pair_snd ys2.fst yt2.fst)
+        calc
+          spanPairNat ((ms2.fst ys2).fst, (mt2.fst yt2).fst)
+            = spanPairNat ((ms2.fst xs2').fst, (mt2.fst yt2).fst) :=
+              congrArg
+                (fun (u : ElSmall S2.fst) => spanPairNat ((ms2.fst u).fst, (mt2.fst yt2).fst))
+                (Eq.symm hEqS)
+          _ = spanPairNat ((ms2.fst xs2').fst, (mt2.fst xt2').fst) :=
+              congrArg
+                (fun (v : ElSmall T2.fst) => spanPairNat ((ms2.fst xs2').fst, (mt2.fst v).fst))
+                (Eq.symm hEqT))
+
+theorem smallSpan_assocNat : SkewAssocNatLaw SmallSpanSkewData :=
+  fun (W X Y Z : SmallSet)
+      (U1 U2 : SmallSpan Y Z) (T1 T2 : SmallSpan X Y) (S1 S2 : SmallSpan W X)
+      (mu : SmallSpanMor Y Z U1 U2) (mt : SmallSpanMor X Y T1 T2) (ms : SmallSpanMor W X S1 S2) =>
+    let TS1 := compSmallSpan W X Y T1 S1
+    let TS2 := compSmallSpan W X Y T2 S2
+    let UT1 := compSmallSpan X Y Z U1 T1
+    let UT2 := compSmallSpan X Y Z U2 T2
+    let src := compSmallSpan W Y Z U1 TS1
+    let dst := compSmallSpan W X Z UT2 S2
+    let lhs :=
+      vcompSmallSpanMor W Z src (compSmallSpan W X Z UT1 S1) dst
+        (hcompSmallSpanMor W X Z UT1 UT2 S1 S2 (hcompSmallSpanMor X Y Z U1 U2 T1 T2 mu mt) ms)
+        (smallSpanAssoc W X Y Z U1 T1 S1)
+    let rhs :=
+      vcompSmallSpanMor W Z src (compSmallSpan W Y Z U2 TS2) dst
+        (smallSpanAssoc W X Y Z U2 T2 S2)
+        (hcompSmallSpanMor W Y Z U1 U2 TS1 TS2 mu (hcompSmallSpanMor W X Y T1 T2 S1 S2 mt ms))
+    smallSpanMor_ext W Z src dst lhs rhs
+      (fun (x : ElSmall src.fst) =>
+        let d1 := compSmallSpan_elim W Y Z U1 TS1 x.fst x.snd
+        let st_u := spanUnpairNat x.fst
+        let d2 := compSmallSpan_elim W X Y T1 S1 st_u.fst d1.fst
+        let st := spanUnpairNat st_u.fst
+        let xs : ElSmall S1.fst := (st.fst, d2.fst)
+        let xt : ElSmall T1.fst := (st.snd, d2.snd.fst)
+        let xu : ElSmall U1.fst := (st_u.snd, d1.snd.fst)
+        let ys := ms.fst xs
+        let yt := mt.fst xt
+        let yu := mu.fst xu
+        -- LHS unpairs `spanPairNat (st.fst, spanPairNat (st.snd, st_u.snd))`
+        let ax := (smallSpanAssoc W X Y Z U1 T1 S1).fst x
+        let dAx := compSmallSpan_elim W X Z UT1 S1 ax.fst ax.snd
+        let xsL : ElSmall S1.fst := ((spanUnpairNat ax.fst).fst, dAx.fst)
+        let xutL : ElSmall UT1.fst := ((spanUnpairNat ax.fst).snd, dAx.snd.fst)
+        let dUtL := compSmallSpan_elim X Y Z U1 T1 xutL.fst xutL.snd
+        let xtL : ElSmall T1.fst := ((spanUnpairNat xutL.fst).fst, dUtL.fst)
+        let xuL : ElSmall U1.fst := ((spanUnpairNat xutL.fst).snd, dUtL.snd.fst)
+        let hSL : xsL = xs :=
+          elSmall_ext S1.fst xsL xs
+            (spanUnpair_pair_fst st.fst (spanPairNat (st.snd, st_u.snd)))
+        let hUtNat : xutL.fst = spanPairNat (st.snd, st_u.snd) :=
+          spanUnpair_pair_snd st.fst (spanPairNat (st.snd, st_u.snd))
+        let hTL : xtL = xt :=
+          elSmall_ext T1.fst xtL xt
+            (calc
+              (spanUnpairNat xutL.fst).fst
+                = (spanUnpairNat (spanPairNat (st.snd, st_u.snd))).fst :=
+                  congrArg (fun (z : Nat) => (spanUnpairNat z).fst) hUtNat
+              _ = st.snd := spanUnpair_pair_fst st.snd st_u.snd)
+        let hUL : xuL = xu :=
+          elSmall_ext U1.fst xuL xu
+            (calc
+              (spanUnpairNat xutL.fst).snd
+                = (spanUnpairNat (spanPairNat (st.snd, st_u.snd))).snd :=
+                  congrArg (fun (z : Nat) => (spanUnpairNat z).snd) hUtNat
+              _ = st_u.snd := spanUnpair_pair_snd st.snd st_u.snd)
+        -- RHS unpairs `spanPairNat (spanPairNat (ys.fst, yt.fst), yu.fst)`
+        let hx := (hcompSmallSpanMor W Y Z U1 U2 TS1 TS2 mu (hcompSmallSpanMor W X Y T1 T2 S1 S2 mt ms)).fst x
+        let dHx1 := compSmallSpan_elim W Y Z U2 TS2 hx.fst hx.snd
+        let dHx2 := compSmallSpan_elim W X Y T2 S2 (spanUnpairNat hx.fst).fst dHx1.fst
+        let xts1 : ElSmall TS1.fst := (st_u.fst, d1.fst)
+        let hTsNat : ((hcompSmallSpanMor W X Y T1 T2 S1 S2 mt ms).fst xts1).fst = spanPairNat (ys.fst, yt.fst) := rfl
+        let hHxFst : (spanUnpairNat hx.fst).fst = spanPairNat (ys.fst, yt.fst) :=
+          spanUnpair_pair_fst ((hcompSmallSpanMor W X Y T1 T2 S1 S2 mt ms).fst xts1).fst yu.fst
+        let hHxSnd : (spanUnpairNat hx.fst).snd = yu.fst :=
+          spanUnpair_pair_snd ((hcompSmallSpanMor W X Y T1 T2 S1 S2 mt ms).fst xts1).fst yu.fst
+        let hRhsS : (spanUnpairNat (spanUnpairNat hx.fst).fst).fst = ys.fst :=
+          calc
+            (spanUnpairNat (spanUnpairNat hx.fst).fst).fst
+              = (spanUnpairNat (spanPairNat (ys.fst, yt.fst))).fst :=
+                congrArg (fun (z : Nat) => (spanUnpairNat z).fst) hHxFst
+            _ = ys.fst := spanUnpair_pair_fst ys.fst yt.fst
+        let hRhsT : (spanUnpairNat (spanUnpairNat hx.fst).fst).snd = yt.fst :=
+          calc
+            (spanUnpairNat (spanUnpairNat hx.fst).fst).snd
+              = (spanUnpairNat (spanPairNat (ys.fst, yt.fst))).snd :=
+                congrArg (fun (z : Nat) => (spanUnpairNat z).snd) hHxFst
+            _ = yt.fst := spanUnpair_pair_snd ys.fst yt.fst
+        calc
+          spanPairNat ((ms.fst xsL).fst, spanPairNat ((mt.fst xtL).fst, (mu.fst xuL).fst))
+            = spanPairNat (ys.fst, spanPairNat ((mt.fst xtL).fst, (mu.fst xuL).fst)) :=
+              congrArg
+                (fun (u : ElSmall S1.fst) =>
+                  spanPairNat ((ms.fst u).fst, spanPairNat ((mt.fst xtL).fst, (mu.fst xuL).fst)))
+                hSL
+          _ = spanPairNat (ys.fst, spanPairNat (yt.fst, (mu.fst xuL).fst)) :=
+              congrArg
+                (fun (v : ElSmall T1.fst) =>
+                  spanPairNat (ys.fst, spanPairNat ((mt.fst v).fst, (mu.fst xuL).fst)))
+                hTL
+          _ = spanPairNat (ys.fst, spanPairNat (yt.fst, yu.fst)) :=
+              congrArg
+                (fun (w : ElSmall U1.fst) =>
+                  spanPairNat (ys.fst, spanPairNat (yt.fst, (mu.fst w).fst)))
+                hUL
+          _ = spanPairNat ((spanUnpairNat (spanUnpairNat hx.fst).fst).fst, spanPairNat (yt.fst, yu.fst)) :=
+              congrArg (fun (a : Nat) => spanPairNat (a, spanPairNat (yt.fst, yu.fst))) (Eq.symm hRhsS)
+          _ = spanPairNat ((spanUnpairNat (spanUnpairNat hx.fst).fst).fst,
+                spanPairNat ((spanUnpairNat (spanUnpairNat hx.fst).fst).snd, yu.fst)) :=
+              congrArg
+                (fun (b : Nat) =>
+                  spanPairNat ((spanUnpairNat (spanUnpairNat hx.fst).fst).fst, spanPairNat (b, yu.fst)))
+                (Eq.symm hRhsT)
+          _ = spanPairNat ((spanUnpairNat (spanUnpairNat hx.fst).fst).fst,
+                spanPairNat ((spanUnpairNat (spanUnpairNat hx.fst).fst).snd, (spanUnpairNat hx.fst).snd)) :=
+              congrArg
+                (fun (c : Nat) =>
+                  spanPairNat ((spanUnpairNat (spanUnpairNat hx.fst).fst).fst,
+                    spanPairNat ((spanUnpairNat (spanUnpairNat hx.fst).fst).snd, c)))
+                (Eq.symm hHxSnd))
+
+theorem smallSpan_leftUnitorNat : SkewLeftUnitorNatLaw SmallSpanSkewData :=
+  fun (A B : SmallSet) (S1 S2 : SmallSpan A B) (ms : SmallSpanMor A B S1 S2) =>
+    smallSpanMor_ext A B S1 (compSmallSpan A B B (idSmallSpan B) S2)
+      (vcompSmallSpanMor A B S1
+        (compSmallSpan A B B (idSmallSpan B) S1)
+        (compSmallSpan A B B (idSmallSpan B) S2)
+        (hcompSmallSpanMor A B B (idSmallSpan B) (idSmallSpan B) S1 S2 (idSmallSpanMor B B (idSmallSpan B)) ms)
+        (smallSpanLeftUnitor A B S1))
+      (vcompSmallSpanMor A B S1 S2 (compSmallSpan A B B (idSmallSpan B) S2)
+        (smallSpanLeftUnitor A B S2)
+        ms)
+      (fun (x : ElSmall S1.fst) =>
+        let k := spanPairNat (x.fst, S1.snd.snd.fst x.fst)
+        let d :=
+          compSmallSpan_elim A B B (idSmallSpan B) S1 k
+            ((smallSpanLeftUnitor A B S1).fst x).snd
+        let xs' : ElSmall S1.fst := ((spanUnpairNat k).fst, d.fst)
+        let hXs : xs' = x :=
+          elSmall_ext S1.fst xs' x (spanUnpair_pair_fst x.fst (S1.snd.snd.fst x.fst))
+        let hSnd : (spanUnpairNat k).snd = S1.snd.snd.fst x.fst :=
+          spanUnpair_pair_snd x.fst (S1.snd.snd.fst x.fst)
+        calc
+          spanPairNat ((ms.fst xs').fst, (spanUnpairNat k).snd)
+            = spanPairNat ((ms.fst x).fst, (spanUnpairNat k).snd) :=
+              congrArg (fun (u : ElSmall S1.fst) => spanPairNat ((ms.fst u).fst, (spanUnpairNat k).snd)) hXs
+          _ = spanPairNat ((ms.fst x).fst, S1.snd.snd.fst x.fst) :=
+              congrArg (fun (b : Nat) => spanPairNat ((ms.fst x).fst, b)) hSnd
+          _ = spanPairNat ((ms.fst x).fst, S2.snd.snd.fst (ms.fst x).fst) :=
+              congrArg
+                (fun (b : Nat) => spanPairNat ((ms.fst x).fst, b))
+                (Eq.symm (ms.snd.snd x)))
+
+theorem smallSpan_rightUnitorNat : SkewRightUnitorNatLaw SmallSpanSkewData :=
+  fun (A B : SmallSet) (S1 S2 : SmallSpan A B) (ms : SmallSpanMor A B S1 S2) =>
+    smallSpanMor_ext A B (compSmallSpan A A B S1 (idSmallSpan A)) S2
+      (vcompSmallSpanMor A B (compSmallSpan A A B S1 (idSmallSpan A)) S1 S2
+        ms
+        (smallSpanRightUnitor A B S1))
+      (vcompSmallSpanMor A B
+        (compSmallSpan A A B S1 (idSmallSpan A))
+        (compSmallSpan A A B S2 (idSmallSpan A))
+        S2
+        (smallSpanRightUnitor A B S2)
+        (hcompSmallSpanMor A A B S1 S2 (idSmallSpan A) (idSmallSpan A) ms (idSmallSpanMor A A (idSmallSpan A))))
+      (fun (x : ElSmall (compSmallSpan A A B S1 (idSmallSpan A)).fst) =>
+        let d := compSmallSpan_elim A A B S1 (idSmallSpan A) x.fst x.snd
+        let xs : ElSmall S1.fst := ((spanUnpairNat x.fst).snd, d.snd.fst)
+        Eq.symm (spanUnpair_pair_snd (spanUnpairNat x.fst).fst (ms.fst xs).fst))
+
+-- Pure `Nat` reassociation helpers (`reassocR` & `reassocL`) for Pentagon, Triangle, & Isos (`0` axioms)
+
+def reassocR (n : Nat) : Nat :=
+  let st_u := spanUnpairNat n
+  let st := spanUnpairNat st_u.fst
+  spanPairNat (st.fst, spanPairNat (st.snd, st_u.snd))
+
+def reassocL (n : Nat) : Nat :=
+  let s_tu := spanUnpairNat n
+  let tu := spanUnpairNat s_tu.snd
+  spanPairNat (spanPairNat (s_tu.fst, tu.fst), tu.snd)
+
+theorem reassocL_reassocR (n : Nat) : reassocL (reassocR n) = n :=
+  let st_u := spanUnpairNat n
+  let st := spanUnpairNat st_u.fst
+  let m := spanPairNat (st.fst, spanPairNat (st.snd, st_u.snd))
+  let hFst : (spanUnpairNat m).fst = st.fst :=
+    spanUnpair_pair_fst st.fst (spanPairNat (st.snd, st_u.snd))
+  let hSnd : (spanUnpairNat m).snd = spanPairNat (st.snd, st_u.snd) :=
+    spanUnpair_pair_snd st.fst (spanPairNat (st.snd, st_u.snd))
+  let hTuFst : (spanUnpairNat (spanUnpairNat m).snd).fst = st.snd :=
+    calc
+      (spanUnpairNat (spanUnpairNat m).snd).fst
+        = (spanUnpairNat (spanPairNat (st.snd, st_u.snd))).fst :=
+          congrArg (fun (z : Nat) => (spanUnpairNat z).fst) hSnd
+      _ = st.snd := spanUnpair_pair_fst st.snd st_u.snd
+  let hTuSnd : (spanUnpairNat (spanUnpairNat m).snd).snd = st_u.snd :=
+    calc
+      (spanUnpairNat (spanUnpairNat m).snd).snd
+        = (spanUnpairNat (spanPairNat (st.snd, st_u.snd))).snd :=
+          congrArg (fun (z : Nat) => (spanUnpairNat z).snd) hSnd
+      _ = st_u.snd := spanUnpair_pair_snd st.snd st_u.snd
+  calc
+    spanPairNat (spanPairNat ((spanUnpairNat m).fst, (spanUnpairNat (spanUnpairNat m).snd).fst), (spanUnpairNat (spanUnpairNat m).snd).snd)
+      = spanPairNat (spanPairNat (st.fst, (spanUnpairNat (spanUnpairNat m).snd).fst), (spanUnpairNat (spanUnpairNat m).snd).snd) :=
+        congrArg
+          (fun (a : Nat) =>
+            spanPairNat (spanPairNat (a, (spanUnpairNat (spanUnpairNat m).snd).fst), (spanUnpairNat (spanUnpairNat m).snd).snd))
+          hFst
+    _ = spanPairNat (spanPairNat (st.fst, st.snd), (spanUnpairNat (spanUnpairNat m).snd).snd) :=
+        congrArg
+          (fun (b : Nat) =>
+            spanPairNat (spanPairNat (st.fst, b), (spanUnpairNat (spanUnpairNat m).snd).snd))
+          hTuFst
+    _ = spanPairNat (spanPairNat (st.fst, st.snd), st_u.snd) :=
+        congrArg (fun (c : Nat) => spanPairNat (spanPairNat (st.fst, st.snd), c)) hTuSnd
+    _ = spanPairNat (st_u.fst, st_u.snd) :=
+        congrArg (fun (p : Nat) => spanPairNat (p, st_u.snd)) (spanPair_eta st_u.fst)
+    _ = n := spanPair_eta n
+
+theorem reassocR_reassocL (n : Nat) : reassocR (reassocL n) = n :=
+  let s_tu := spanUnpairNat n
+  let tu := spanUnpairNat s_tu.snd
+  let m := spanPairNat (spanPairNat (s_tu.fst, tu.fst), tu.snd)
+  let hFst : (spanUnpairNat m).fst = spanPairNat (s_tu.fst, tu.fst) :=
+    spanUnpair_pair_fst (spanPairNat (s_tu.fst, tu.fst)) tu.snd
+  let hSnd : (spanUnpairNat m).snd = tu.snd :=
+    spanUnpair_pair_snd (spanPairNat (s_tu.fst, tu.fst)) tu.snd
+  let hStFst : (spanUnpairNat (spanUnpairNat m).fst).fst = s_tu.fst :=
+    calc
+      (spanUnpairNat (spanUnpairNat m).fst).fst
+        = (spanUnpairNat (spanPairNat (s_tu.fst, tu.fst))).fst :=
+          congrArg (fun (z : Nat) => (spanUnpairNat z).fst) hFst
+      _ = s_tu.fst := spanUnpair_pair_fst s_tu.fst tu.fst
+  let hStSnd : (spanUnpairNat (spanUnpairNat m).fst).snd = tu.fst :=
+    calc
+      (spanUnpairNat (spanUnpairNat m).fst).snd
+        = (spanUnpairNat (spanPairNat (s_tu.fst, tu.fst))).snd :=
+          congrArg (fun (z : Nat) => (spanUnpairNat z).snd) hFst
+      _ = tu.fst := spanUnpair_pair_snd s_tu.fst tu.fst
+  calc
+    spanPairNat ((spanUnpairNat (spanUnpairNat m).fst).fst, spanPairNat ((spanUnpairNat (spanUnpairNat m).fst).snd, (spanUnpairNat m).snd))
+      = spanPairNat (s_tu.fst, spanPairNat ((spanUnpairNat (spanUnpairNat m).fst).snd, (spanUnpairNat m).snd)) :=
+        congrArg
+          (fun (a : Nat) =>
+            spanPairNat (a, spanPairNat ((spanUnpairNat (spanUnpairNat m).fst).snd, (spanUnpairNat m).snd)))
+          hStFst
+    _ = spanPairNat (s_tu.fst, spanPairNat (tu.fst, (spanUnpairNat m).snd)) :=
+        congrArg
+          (fun (b : Nat) => spanPairNat (s_tu.fst, spanPairNat (b, (spanUnpairNat m).snd)))
+          hStSnd
+    _ = spanPairNat (s_tu.fst, spanPairNat (tu.fst, tu.snd)) :=
+        congrArg (fun (c : Nat) => spanPairNat (s_tu.fst, spanPairNat (tu.fst, c))) hSnd
+    _ = spanPairNat (s_tu.fst, s_tu.snd) :=
+        congrArg (fun (q : Nat) => spanPairNat (s_tu.fst, q)) (spanPair_eta s_tu.snd)
+    _ = n := spanPair_eta n
+
+theorem reassocR_on_pair (p u : Nat) :
+    reassocR (spanPairNat (p, u)) =
+      spanPairNat ((spanUnpairNat p).fst, spanPairNat ((spanUnpairNat p).snd, u)) :=
+  let m := spanPairNat (p, u)
+  let hFst : (spanUnpairNat m).fst = p := spanUnpair_pair_fst p u
+  let hSnd : (spanUnpairNat m).snd = u := spanUnpair_pair_snd p u
+  calc
+    spanPairNat ((spanUnpairNat (spanUnpairNat m).fst).fst, spanPairNat ((spanUnpairNat (spanUnpairNat m).fst).snd, (spanUnpairNat m).snd))
+      = spanPairNat ((spanUnpairNat p).fst, spanPairNat ((spanUnpairNat p).snd, (spanUnpairNat m).snd)) :=
+        congrArg
+          (fun (z : Nat) =>
+            spanPairNat ((spanUnpairNat z).fst, spanPairNat ((spanUnpairNat z).snd, (spanUnpairNat m).snd)))
+          hFst
+    _ = spanPairNat ((spanUnpairNat p).fst, spanPairNat ((spanUnpairNat p).snd, u)) :=
+        congrArg
+          (fun (w : Nat) => spanPairNat ((spanUnpairNat p).fst, spanPairNat ((spanUnpairNat p).snd, w)))
+          hSnd
+
+theorem smallSpan_pentagon : SkewPentagonLaw SmallSpanSkewData :=
+  fun (U0 W X Y Z : SmallSet)
+      (A : SmallSpan Y Z) (B : SmallSpan X Y) (D : SmallSpan W X) (C : SmallSpan U0 W) =>
+    let DC := compSmallSpan U0 W X D C
+    let BD := compSmallSpan W X Y B D
+    let AB := compSmallSpan X Y Z A B
+    let B_DC := compSmallSpan U0 X Y B DC
+    let BD_C := compSmallSpan U0 W Y BD C
+    let A_BDC := compSmallSpan U0 Y Z A B_DC
+    let A_BD_C := compSmallSpan U0 Y Z A BD_C
+    let AB_DC := compSmallSpan U0 X Z AB DC
+    let A_BD := compSmallSpan W Y Z A BD
+    let AB_D := compSmallSpan W X Z AB D
+    let mid1 := compSmallSpan U0 W Z A_BD C
+    let dst := compSmallSpan U0 W Z AB_D C
+    let lhs :=
+      vcompSmallSpanMor U0 Z A_BDC mid1 dst
+        (hcompSmallSpanMor U0 W Z A_BD AB_D C C (smallSpanAssoc W X Y Z A B D) (idSmallSpanMor U0 W C))
+        (vcompSmallSpanMor U0 Z A_BDC A_BD_C mid1
+          (smallSpanAssoc U0 W Y Z A BD C)
+          (hcompSmallSpanMor U0 Y Z A A B_DC BD_C (idSmallSpanMor Y Z A) (smallSpanAssoc U0 W X Y B D C)))
+    let rhs :=
+      vcompSmallSpanMor U0 Z A_BDC AB_DC dst
+        (smallSpanAssoc U0 W X Z AB D C)
+        (smallSpanAssoc U0 X Y Z A B DC)
+    smallSpanMor_ext U0 Z A_BDC dst lhs rhs
+      (fun (x : ElSmall A_BDC.fst) =>
+        -- Let `x.fst` unpair into `(bdc, a)`, `bdc` into `(dc, b)`, `dc` into `(c, d)`!
+        let bdc_a := spanUnpairNat x.fst
+        let dc_b := spanUnpairNat bdc_a.fst
+        let cd := spanUnpairNat dc_b.fst
+        let c := cd.fst
+        let d := cd.snd
+        let b := dc_b.snd
+        let a := bdc_a.snd
+        let k1 := spanPairNat (reassocR bdc_a.fst, a)
+        let hRe1 : reassocR bdc_a.fst = spanPairNat (c, spanPairNat (d, b)) := rfl
+        let k2 := reassocR k1
+        let hK2 : k2 = spanPairNat (c, spanPairNat (spanPairNat (d, b), a)) :=
+          calc
+            reassocR (spanPairNat (spanPairNat (c, spanPairNat (d, b)), a))
+              = spanPairNat
+                  ((spanUnpairNat (spanPairNat (c, spanPairNat (d, b)))).fst,
+                   spanPairNat ((spanUnpairNat (spanPairNat (c, spanPairNat (d, b)))).snd, a)) :=
+                reassocR_on_pair (spanPairNat (c, spanPairNat (d, b))) a
+            _ = spanPairNat (c, spanPairNat ((spanUnpairNat (spanPairNat (c, spanPairNat (d, b)))).snd, a)) :=
+                congrArg
+                  (fun (u : Nat) =>
+                    spanPairNat (u, spanPairNat ((spanUnpairNat (spanPairNat (c, spanPairNat (d, b)))).snd, a)))
+                  (spanUnpair_pair_fst c (spanPairNat (d, b)))
+            _ = spanPairNat (c, spanPairNat (spanPairNat (d, b), a)) :=
+                congrArg
+                  (fun (v : Nat) => spanPairNat (c, spanPairNat (v, a)))
+                  (spanUnpair_pair_snd c (spanPairNat (d, b)))
+        let hLhs : (lhs.fst x).fst = spanPairNat (c, spanPairNat (d, spanPairNat (b, a))) :=
+          calc
+            spanPairNat ((spanUnpairNat k2).fst, reassocR (spanUnpairNat k2).snd)
+              = spanPairNat
+                  ((spanUnpairNat (spanPairNat (c, spanPairNat (spanPairNat (d, b), a)))).fst,
+                   reassocR (spanUnpairNat (spanPairNat (c, spanPairNat (spanPairNat (d, b), a)))).snd) :=
+                congrArg
+                  (fun (z : Nat) => spanPairNat ((spanUnpairNat z).fst, reassocR (spanUnpairNat z).snd))
+                  hK2
+            _ = spanPairNat
+                  (c,
+                   reassocR (spanUnpairNat (spanPairNat (c, spanPairNat (spanPairNat (d, b), a)))).snd) :=
+                congrArg
+                  (fun (u : Nat) =>
+                    spanPairNat (u, reassocR (spanUnpairNat (spanPairNat (c, spanPairNat (spanPairNat (d, b), a)))).snd))
+                  (spanUnpair_pair_fst c (spanPairNat (spanPairNat (d, b), a)))
+            _ = spanPairNat (c, reassocR (spanPairNat (spanPairNat (d, b), a))) :=
+                congrArg
+                  (fun (v : Nat) => spanPairNat (c, reassocR v))
+                  (spanUnpair_pair_snd c (spanPairNat (spanPairNat (d, b), a)))
+            _ = spanPairNat
+                  (c,
+                   spanPairNat
+                     ((spanUnpairNat (spanPairNat (d, b))).fst,
+                      spanPairNat ((spanUnpairNat (spanPairNat (d, b))).snd, a))) :=
+                congrArg (fun (w : Nat) => spanPairNat (c, w))
+                  (reassocR_on_pair (spanPairNat (d, b)) a)
+            _ = spanPairNat (c, spanPairNat (d, spanPairNat ((spanUnpairNat (spanPairNat (d, b))).snd, a))) :=
+                congrArg
+                  (fun (u : Nat) =>
+                    spanPairNat (c, spanPairNat (u, spanPairNat ((spanUnpairNat (spanPairNat (d, b))).snd, a))))
+                  (spanUnpair_pair_fst d b)
+            _ = spanPairNat (c, spanPairNat (d, spanPairNat (b, a))) :=
+                congrArg
+                  (fun (v : Nat) => spanPairNat (c, spanPairNat (d, spanPairNat (v, a))))
+                  (spanUnpair_pair_snd d b)
+        let hRhs : (rhs.fst x).fst = spanPairNat (c, spanPairNat (d, spanPairNat (b, a))) :=
+          reassocR_on_pair dc_b.fst (spanPairNat (b, a))
+        Eq.trans hLhs (Eq.symm hRhs))
+
+theorem smallSpan_triangle : SkewTriangleLaw SmallSpanSkewData :=
+  fun (W X Y : SmallSet) (A : SmallSpan X Y) (C : SmallSpan W X) =>
+    let AC := compSmallSpan W X Y A C
+    let idX := idSmallSpan X
+    let idC := compSmallSpan W X X idX C
+    let Aid := compSmallSpan X X Y A idX
+    let lhs :=
+      vcompSmallSpanMor W Y AC (compSmallSpan W X Y Aid C) AC
+        (hcompSmallSpanMor W X Y Aid A C C (smallSpanRightUnitor X Y A) (idSmallSpanMor W X C))
+        (vcompSmallSpanMor W Y AC (compSmallSpan W X Y A idC) (compSmallSpan W X Y Aid C)
+          (smallSpanAssoc W X X Y A idX C)
+          (hcompSmallSpanMor W X Y A A C idC (idSmallSpanMor X Y A) (smallSpanLeftUnitor W X C)))
+    smallSpanMor_ext W Y AC AC lhs (idSmallSpanMor W Y AC)
+      (fun (x : ElSmall AC.fst) =>
+        let ca := spanUnpairNat x.fst
+        let c := ca.fst
+        let a := ca.snd
+        let p := spanPairNat (c, C.snd.snd.fst c)
+        let k2 := reassocR (spanPairNat (p, a))
+        let hK2 : k2 = spanPairNat (c, spanPairNat (C.snd.snd.fst c, a)) :=
+          calc
+            reassocR (spanPairNat (p, a))
+              = spanPairNat ((spanUnpairNat p).fst, spanPairNat ((spanUnpairNat p).snd, a)) :=
+                reassocR_on_pair p a
+            _ = spanPairNat (c, spanPairNat ((spanUnpairNat p).snd, a)) :=
+                congrArg
+                  (fun (u : Nat) => spanPairNat (u, spanPairNat ((spanUnpairNat p).snd, a)))
+                  (spanUnpair_pair_fst c (C.snd.snd.fst c))
+            _ = spanPairNat (c, spanPairNat (C.snd.snd.fst c, a)) :=
+                congrArg
+                  (fun (v : Nat) => spanPairNat (c, spanPairNat (v, a)))
+                  (spanUnpair_pair_snd c (C.snd.snd.fst c))
+        calc
+          spanPairNat ((spanUnpairNat k2).fst, (spanUnpairNat (spanUnpairNat k2).snd).snd)
+            = spanPairNat
+                ((spanUnpairNat (spanPairNat (c, spanPairNat (C.snd.snd.fst c, a)))).fst,
+                 (spanUnpairNat (spanUnpairNat (spanPairNat (c, spanPairNat (C.snd.snd.fst c, a)))).snd).snd) :=
+              congrArg
+                (fun (z : Nat) =>
+                  spanPairNat ((spanUnpairNat z).fst, (spanUnpairNat (spanUnpairNat z).snd).snd))
+                hK2
+          _ = spanPairNat
+                (c,
+                 (spanUnpairNat (spanUnpairNat (spanPairNat (c, spanPairNat (C.snd.snd.fst c, a)))).snd).snd) :=
+              congrArg
+                (fun (u : Nat) =>
+                  spanPairNat (u, (spanUnpairNat (spanUnpairNat (spanPairNat (c, spanPairNat (C.snd.snd.fst c, a)))).snd).snd))
+                (spanUnpair_pair_fst c (spanPairNat (C.snd.snd.fst c, a)))
+          _ = spanPairNat (c, (spanUnpairNat (spanPairNat (C.snd.snd.fst c, a))).snd) :=
+              congrArg
+                (fun (v : Nat) => spanPairNat (c, (spanUnpairNat v).snd))
+                (spanUnpair_pair_snd c (spanPairNat (C.snd.snd.fst c, a)))
+          _ = spanPairNat (c, a) :=
+              congrArg (fun (w : Nat) => spanPairNat (c, w))
+                (spanUnpair_pair_snd (C.snd.snd.fst c) a)
+          _ = x.fst := spanPair_eta x.fst)
+
+theorem smallSpan_leftUnitCoh : SkewLeftUnitCohLaw SmallSpanSkewData :=
+  fun (W X Y : SmallSet) (B : SmallSpan X Y) (C : SmallSpan W X) =>
+    let BC := compSmallSpan W X Y B C
+    let idY := idSmallSpan Y
+    let idB := compSmallSpan X Y Y idY B
+    smallSpanMor_ext W Y BC (compSmallSpan W X Y idB C)
+      (vcompSmallSpanMor W Y BC (compSmallSpan W Y Y idY BC) (compSmallSpan W X Y idB C)
+        (smallSpanAssoc W X Y Y idY B C)
+        (smallSpanLeftUnitor W Y BC))
+      (hcompSmallSpanMor W X Y B idB C C (smallSpanLeftUnitor X Y B) (idSmallSpanMor W X C))
+      (fun (x : ElSmall BC.fst) =>
+        reassocR_on_pair x.fst (B.snd.snd.fst (spanUnpairNat x.fst).snd))
+
+theorem smallSpan_rightUnitCoh : SkewRightUnitCohLaw SmallSpanSkewData :=
+  fun (X Y Z : SmallSet) (A : SmallSpan Y Z) (B : SmallSpan X Y) =>
+    let idX := idSmallSpan X
+    let Bid := compSmallSpan X X Y B idX
+    let AB := compSmallSpan X Y Z A B
+    smallSpanMor_ext X Z (compSmallSpan X Y Z A Bid) AB
+      (vcompSmallSpanMor X Z (compSmallSpan X Y Z A Bid) (compSmallSpan X X Z AB idX) AB
+        (smallSpanRightUnitor X Z AB)
+        (smallSpanAssoc X X Y Z A B idX))
+      (hcompSmallSpanMor X Y Z A A Bid B (idSmallSpanMor Y Z A) (smallSpanRightUnitor X Y B))
+      (fun (x : ElSmall (compSmallSpan X Y Z A Bid).fst) =>
+        let bid_a := spanUnpairNat x.fst
+        let xb_id := spanUnpairNat bid_a.fst
+        spanUnpair_pair_snd xb_id.fst (spanPairNat (xb_id.snd, bid_a.snd)))
+
+def SmallSpanSkewCat : SkewCat :=
+  (SmallSpanSkewData,
+    (smallSpan_hcomp2Id,
+      (smallSpan_interchange,
+        (smallSpan_assocNat,
+          (smallSpan_leftUnitorNat,
+            (smallSpan_rightUnitorNat,
+              (smallSpan_pentagon,
+                (smallSpan_triangle,
+                  (smallSpan_leftUnitCoh,
+                   smallSpan_rightUnitCoh)))))))))
+
+theorem smallSpan_isBicat : IsBicat SmallSpanSkewCat :=
+  (fun (W X Y Z : SmallSet) (U : SmallSpan Y Z) (T : SmallSpan X Y) (S : SmallSpan W X) =>
+    let src := compSmallSpan W Y Z U (compSmallSpan W X Y T S)
+    let dst := compSmallSpan W X Z (compSmallSpan X Y Z U T) S
+    (smallSpanAssocInv W X Y Z U T S,
+      (smallSpanMor_ext W Z src src
+        (vcompSmallSpanMor W Z src dst src
+          (smallSpanAssocInv W X Y Z U T S)
+          (smallSpanAssoc W X Y Z U T S))
+        (idSmallSpanMor W Z src)
+        (fun (x : ElSmall src.fst) => reassocL_reassocR x.fst),
+       smallSpanMor_ext W Z dst dst
+        (vcompSmallSpanMor W Z dst src dst
+          (smallSpanAssoc W X Y Z U T S)
+          (smallSpanAssocInv W X Y Z U T S))
+        (idSmallSpanMor W Z dst)
+        (fun (x : ElSmall dst.fst) => reassocR_reassocL x.fst))),
+   (fun (A B : SmallSet) (S : SmallSpan A B) =>
+      let dst := compSmallSpan A B B (idSmallSpan B) S
+      (smallSpanLeftUnitorInv A B S,
+        (smallSpanMor_ext A B S S
+          (vcompSmallSpanMor A B S dst S
+            (smallSpanLeftUnitorInv A B S)
+            (smallSpanLeftUnitor A B S))
+          (idSmallSpanMor A B S)
+          (fun (x : ElSmall S.fst) => spanUnpair_pair_fst x.fst (S.snd.snd.fst x.fst)),
+         smallSpanMor_ext A B dst dst
+          (vcompSmallSpanMor A B dst S dst
+            (smallSpanLeftUnitor A B S)
+            (smallSpanLeftUnitorInv A B S))
+          (idSmallSpanMor A B dst)
+          (fun (x : ElSmall dst.fst) =>
+            let d := compSmallSpan_elim A B B (idSmallSpan B) S x.fst x.snd
+            let st := spanUnpairNat x.fst
+            calc
+              spanPairNat (st.fst, S.snd.snd.fst st.fst)
+                = spanPairNat (st.fst, st.snd) :=
+                  congrArg (fun (b : Nat) => spanPairNat (st.fst, b)) d.snd.snd
+              _ = x.fst := spanPair_eta x.fst))),
+    fun (A B : SmallSet) (S : SmallSpan A B) =>
+      let src := compSmallSpan A A B S (idSmallSpan A)
+      (smallSpanRightUnitorInv A B S,
+        (smallSpanMor_ext A B src src
+          (vcompSmallSpanMor A B src S src
+            (smallSpanRightUnitorInv A B S)
+            (smallSpanRightUnitor A B S))
+          (idSmallSpanMor A B src)
+          (fun (x : ElSmall src.fst) =>
+            let d := compSmallSpan_elim A A B S (idSmallSpan A) x.fst x.snd
+            let st := spanUnpairNat x.fst
+            calc
+              spanPairNat (S.snd.fst st.snd, st.snd)
+                = spanPairNat (st.fst, st.snd) :=
+                  congrArg (fun (a : Nat) => spanPairNat (a, st.snd)) (Eq.symm d.snd.snd)
+              _ = x.fst := spanPair_eta x.fst),
+         smallSpanMor_ext A B S S
+          (vcompSmallSpanMor A B S src S
+            (smallSpanRightUnitor A B S)
+            (smallSpanRightUnitorInv A B S))
+          (idSmallSpanMor A B S)
+          (fun (x : ElSmall S.fst) => spanUnpair_pair_snd (S.snd.fst x.fst) x.fst)))))
+
+/-- **The Small Pullback-Span Bicategory (`SmallSpanBicat : Bicat`, `0` Axioms)**! -/
+def SmallSpanBicat : Bicat :=
+  (SmallSpanSkewCat, smallSpan_isBicat)
+
+/-- **`NC-33b` Genuinely Non-Strict Unit Composition Refutation in `SmallSpanBicat`**:
+    `id_Bool ∘ id_Bool` has support `{0, 4}` (`spanPairNat (1, 1) = 4`), whereas `id_Bool`
+    has support `{0, 1}`, so `id_Bool ∘ id_Bool = id_Bool -> Empty`! -/
+theorem smallSpanBool_id_comp_id_ne_id
+    (hStrict :
+      skComp1 SmallSpanSkewCat BoolSmallSet BoolSmallSet BoolSmallSet
+        (skId1 SmallSpanSkewCat BoolSmallSet)
+        (skId1 SmallSpanSkewCat BoolSmallSet) =
+      skId1 SmallSpanSkewCat BoolSmallSet) :
+    Empty :=
+  bool_true_ne_false
+    (congrArg (fun (S : SmallSpan BoolSmallSet BoolSmallSet) => S.fst 4) hStrict)
+
+/-- Instantiation of `(a ∘ -)` Pseudo-Functor Self-Representation on `SmallSpanBicat` (`0` axioms). -/
+def smallSpanCayleyYonedaPseudo (W : SmallSet) :
+    PseudoFunctorSkewToCat1 SmallSpanSkewCat :=
+  cayleyYonedaPseudoSelfRep SmallSpanBicat W
+
+/-- Instantiation of Bicategorical Yoneda Local Equivalence on `SmallSpanBicat` (`0` axioms). -/
+def smallSpanYonedaLocalEvalIso (A B : SmallSet) :
+    Iso1
+      (FunctorCat1
+        (SmallSpanHomCat1 A B)
+        (SmallSpanHomCat1 A B)
+        (smallSpanMor_isSet A B))
+      (compFunctor1
+        (SmallSpanHomCat1 A B)
+        (BicatYonedaHomCat1 SmallSpanBicat A B)
+        (SmallSpanHomCat1 A B)
+        (bicatYonedaEvalFunctor1 SmallSpanBicat A B)
+        (bicatYonedaEmbedFunctor1 SmallSpanBicat A B))
+      (idFunctor1 (SmallSpanHomCat1 A B)) :=
+  bicatYonedaEval_comp_embed_iso SmallSpanBicat A B
+
+end HigherCategory

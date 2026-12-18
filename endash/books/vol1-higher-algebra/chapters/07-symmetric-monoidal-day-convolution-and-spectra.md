@@ -115,6 +115,30 @@ $$
 
   together with `sphere_spectrum_corepresents_zeroth_space`
   ($\mathrm{Map}_*(S^0_*, E_0) \simeq \mathrm{fst}(E_0)$).
+
+A `DaySpectrumPairing` specifies one pointed map in every bidegree.
+`CoherentDaySpectrumPairing` adds a chosen left suspension assembly and a
+pointwise homotopy comparing its composite with $\sigma_G \circ \Sigma_*\mu_{p,q}$.
+The terminal prespectrum supplies an example. For the sphere,
+`sphereLeftUnitSuspBondMap` gives the first suspension composite.
+A full two-sided coherent smash product would require further laws.
+
+### Pointed finite sets and inert projections
+
+In `HigherAlgebra.PointedFinSetOperadCore`, the pointed set of arity $n$
+is the sum of one basepoint and $n$ ordinary elements. An inert map has
+exactly one preimage for each ordinary target element. An active map sends
+only the basepoint to the basepoint. Thus the fold from arity two to one
+is active and fails the inert test (`activeFold2To1_not_isInert`).
+
+For a pointed map $f$, retain precisely the ordinary elements with ordinary
+images. This gives the intermediate arity in `factorFinStar` and factors
+$f$ as inert followed by active. The intermediate arity is unique and the
+comparison is unique up to the specified commuting triangle
+(`finStarFactorization_mediating_unique`). The inert projections give the
+Segal map. Its invertibility is a condition on an indexed family.
+`finStarProductSegalEquiv` proves the product formula for powers of a space.
+
 <!-- evidence:VOL1-CH7-SPHERE-SPECTRUM-DAY-SMASH -->
 
 ## 7.4 Verified Literate `.en` Session

@@ -2,7 +2,7 @@
   "id": "L0-poster-overview-and-bridge",
   "level": "L0",
   "title": "Poster Scenes 0–1: Functorial Type Theory Overview & the Adjoint Triple",
-  "summary": "Hero overview of the ISO A0 Formal Type Theory specification (v2.1.0 / v0.1.4) and the fundamental Groupoidify-Path-Obj adjoint triple connecting directed ω-categories and univalent ∞-groupoids.",
+  "summary": "Hero overview of the ISO A0 Formal Type Theory specification (v2.8.0 / v0.1.6) and the fundamental Groupoidify-Path-Obj adjoint triple connecting directed ω-categories and univalent ∞-groupoids.",
   "volumeSlug": "vol0",
   "sectionAnchor": "appendix-formal-presentation",
   "evidenceIds": [
@@ -19,13 +19,13 @@
     {
       "id": "poster-hero",
       "kind": "title",
-      "kicker": "Poster Scene 01 · Hero Banner · Spec v2.1.0",
+      "kicker": "Poster Scene 01 · Hero Banner · Spec v2.8.0",
       "heading": "Functorial Type Theory: Directed ω-Categories & Univalent ∞-Groupoids",
       "posterCardRef": "hero",
       "bullets": [
         "**Unified Dependent Calculus**: Treats directed morphisms $f : x \\to_C y$, higher transfors, and univalent equality paths $p : x =_X y$ inside one bidirectional type theory.",
-        "**Trusted Computing Base (`19,346 LOC`)**: `7` core judgments and `170` explicit AST constructors in zero-dependency strict TypeScript (`< 215 KiB` gzipped browser prover).",
-        "**Zero-Axiom Scale (`v0.1.4`)**: `8,281` machine-checked declarations (`printAxioms === []`) across **4 Monograph Volumes (`Vol. 0–III`)** and `122` test suites."
+        "**Trusted Computing Base (`37,716 LOC`)**: `7` core judgments and `226` explicit AST constructors in zero-dependency strict TypeScript (`< 320 KiB` gzipped browser prover).",
+        "**Zero-Axiom Scale (`v0.1.6`)**: `13,175` machine-checked declarations (`printAxioms === []`) across **4 Monograph Volumes (`Vol. 0–III`)** and `168` test suites."
       ],
       "formulas": [
         {
@@ -33,8 +33,8 @@
           "latex": "\\Gamma \\vdash C : \\mathsf{StrictCat}(u) \\le \\mathsf{GrayCat}(u), \\qquad \\Gamma \\vdash X : \\mathsf{Grpd}(u)"
         }
       ],
-      "narration": "Functorial Type Theory unifies synthetic directed category theory and univalent homotopy type theory inside a single machine-checked foundation. In endash version zero point one point four, a nineteen-thousand-line TypeScript kernel implements seven bidirectional judgments and one hundred and seventy explicit Core constructors with zero runtime dependencies, verifying eight thousand two hundred and eighty-one zero-axiom declarations across four monograph volumes.",
-      "bookProse": "The ISO A0 specification poster organizes `endash` Spec `v2.1.0` into an architectural bridge strip above nine technical cards spanning universes, bitstream duality, `Grpd(u)`, `Obj/Hom` unfolding, functorial lifting, coinductive transfors, directed HITs, Glued NbE, and metatheoretic derivations.",
+      "narration": "Functorial Type Theory unifies synthetic directed category theory and univalent homotopy type theory inside a single machine-checked foundation. In endash version zero point one point four, a TypeScript kernel of about thirty-seven thousand lines implements seven bidirectional judgments and two hundred and twenty-four explicit Core constructors with zero runtime dependencies, verifying twelve thousand eight hundred and fifty-eight zero-axiom declarations across four monograph volumes.",
+      "bookProse": "The ISO A0 specification poster organizes `endash` Spec `v2.8.0` into an architectural bridge strip above nine technical cards spanning universes, bitstream duality, `Grpd(u)`, `Obj/Hom` unfolding, functorial lifting, coinductive transfors, directed HITs, Glued NbE, and metatheoretic derivations.",
       "crossRefs": ["endash:Init.Prelude.congrArg", "endash:WalkingEnd.encode"]
     },
     {

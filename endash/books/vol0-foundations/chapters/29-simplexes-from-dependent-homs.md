@@ -673,14 +673,116 @@ however, truncate $C$; $C$ remains an arbitrary strict omega-category.
 > non-filling (`Cubical.directed_open_horn_unfillable`) are all proved with
 > `0` axioms.
 
-### The remaining boundary
+### Full Simplicial $\Delta$, Street-Oriental `PathOut` Lax Nerves, All-$n$ Segal Spines, and Thin 2-Complicial $(\infty, 2)$-Spaces
 
-While low-dimensional simplicial and cubical codegeneracies, mixed-variance
-`homdc`, and groupoidal Kan box filling are checked in `Cat.Simplicial` and
-`Cat.Cubical`, an all-dimensional full $\Delta$ surjection/degeneracy algebra,
-Segal/Rezk completeness characterization, and comparison with Street orientals
-remain open research directions. Nor does (29.22) collapse general filled
-dependent triangles into strict functors out of $\Delta_{\mathrm{ord}}[n]$.
+Building on the semi-simplicial recursion above, `HigherCategory.SimplicialLaxNerve`,
+`HigherCategory.SegalSpaces`, and `HigherCategory.AllNSegalAndComplicial` close the
+full-$\Delta$ degeneracy, all-$n$ Segal/Rezk $(\infty, 1)$ spine equivalence, and
+thin 2-complicial $(\infty, 2)$ nerve characterization with `0` axioms:
+
+1. **Full simplicial category `DeltaCat1` (the simplicial indexing part of `NF-4S`).**
+   The inductive family `HigherCategory.SimplicialMapCode p n` classifies all
+   order-preserving maps $[p] \to [n]$ (both injective faces and surjective
+   degeneracies), packaged as `HigherCategory.DeltaCat1 : Cat1` with elementary
+   cofaces `HigherCategory.deltaCoface`, elementary codegeneracies
+   `HigherCategory.deltaCodeg`, cosimplicial cancellation identities by `rfl`
+   (`HigherCategory.cosimplicial_codeg_coface_1_01`), and monotone separation
+   `HigherCategory.mono11_const0_ne_id`.
+2. **Degenerate `PathOut` simplices, `Nat`-indexed `iteratedPathOutTotal`, and synthetic Street-oriental lax $\omega$-functors.**
+   Iterated outgoing-arrow categories `HigherCategory.S1Cat`, `HigherCategory.S2Cat`,
+   `HigherCategory.S3Cat`, and recursive `HigherCategory.iteratedPathOutTotal` carry
+   native degeneracy operators (`HigherCategory.simplex1Degen0`,
+   `HigherCategory.simplex2Degen0`, `HigherCategory.simplex2Degen1`,
+   `HigherCategory.iteratedPathOutDegPair`) via `reflOut` / `idCat`. Mapping into this
+   tower yields `HigherCategory.StreetNormalLaxFunctor` and
+   `HigherCategory.StreetLaxFunctor`, where 2-cell compositors emerge directly as
+   `S2Cat` triangle fillers (`HigherCategory.thresholdLoopLoop_emergent_compositor_eq`
+   by `rfl`, while `HigherCategory.threshold_refutes_strict_composition` refutes
+   strict functoriality).
+3. **All-$n$ (`∀ n : Nat`) Segal & Rezk Complete Segal $(\infty, 1)$-spaces and stratified thin 2-complicial $(\infty, 2)$-spaces (`HigherCategory.SegalSpaces`, `HigherCategory.AllNSegalAndComplicial`).**
+   Over full simplicial groupoid spaces $\Delta^{\mathrm{op}} \to \mathsf{Grpd}(0)$
+   (`HigherCategory.FullSimplicialSpace`), recursive $n$-edge Segal spines
+   `HigherCategory.SegalSpineN` and `HigherCategory.segalSpineMapN` lift the degree-2
+   Segal condition `HigherCategory.IsSegalSpace` and Rezk completeness
+   `HigherCategory.IsCompleteSegalSpace` to **all $n : \mathsf{Nat}$**
+   (`HigherCategory.IsAllNSegalSpace`, `HigherCategory.IsCompleteAllNSegalSpace`):
+   every untruncated $G : \mathsf{Grpd}(0)$—including HoTT `Circle`—induces a Complete
+   All-$n$ Segal $\infty$-groupoid (`HigherCategory.fullPathSpace_isCompleteAllNSegalSpace`,
+   `HigherCategory.circle_isCompleteAllNSegalSpace`), every locally-set 1-category
+   nerve `HigherCategory.fullCat1Nerve` satisfies `IsAllNSegalSpace` across all
+   $n : \mathsf{Nat}$ (`HigherCategory.fullCat1Nerve_isAllNSegalSpace`, with
+   `WalkingArrow` complete via `HigherCategory.fullWalkingArrowNerve_isCompleteAllNSegalSpace`
+   and non-univalent `IndiscreteBool` separated by
+   `HigherCategory.fullIndiscreteBoolNerve_not_completeAllNSegal`), and 2-categorical
+   Duskin nerves (`HigherCategory.Bool2CellStrict2Cat`) refute 1-Segal collapse
+   (`HigherCategory.bool2CellNerve_not_segal`, `HigherCategory.fullBool2CellSpace_not_allNSegal`)
+   while **positively inhabiting** stratified `HigherCategory.Thin2ComplicialSpace`
+   under invertible/identity thin marking (`HigherCategory.strict2CatToThin2Complicial`,
+   `HigherCategory.bool2CellThin2Complicial`), whereas coarse all-thin marking violates
+   thin-horn uniqueness (`HigherCategory.bool2CellCoarseAllThin_not_complicial`).
+   Furthermore, `HigherCategory.BiclosedGrayAndComplicialBicat` extends Duskin nerve
+   adequacy from strict 2-categories to **every locally-set weak bicategory**
+   `B : Bicat` (`HigherCategory.bicatDuskinSpace2`, `HigherCategory.bicatToThin2Complicial`)
+   with 3-simplex associator tetrahedra verifying $\alpha_{h,g,f}$ composition coherence,
+   proving that genuinely non-strict `HigherCategory.SmallSpanBicat` (`id ∘ id ≠ id`)
+   positively inhabits `Thin2ComplicialSpace` (`HigherCategory.smallSpanThin2Complicial`).
+   Completing the bridge between native functorial categories and simplicial $(\infty, 1)$-spaces,
+   `HigherCategory.NativeInfinityOneCategoriesAndSIP` constructs the untruncated coherent
+   nerve `HigherCategory.nativeInfty1Nerve` for arbitrary `C : StrictCat 0`—requiring
+   **zero `IsSetGrpd` truncation** on Hom-$\infty$-groupoids
+   (`HigherCategory.nativeInfty1Nerve_isAllNSegalSpace`)—and proves the bidirectional
+   Rezk completeness equivalence
+   `HigherCategory.nativeInfty1_univalent_iff_completeAllNSegal`
+   ($\mathrm{IsUnivalentNativeInfty1Cat}(C) \leftrightarrow \mathrm{IsCompleteAllNSegalSpace}(\mathrm{nativeInfty1Nerve}(C))$,
+   separating non-univalent `HigherCategory.indiscreteBoolTotalNerve_not_completeAllNSegal`),
+   while `HigherCategory.CaTTSemanticModelsAndPiOmega` complements simplicial and
+   complicial nerves with all-dimensional globular cellular pasting spaces
+   `HigherCategory.FreeBataninPasting` and proves contractibility
+   `HigherCategory.piOmegaPasting_isContr` across every `BataninTree` and every
+   dimension $d \in \mathbb{N}$. In Kernel `v2.7.0`, native incoming/outgoing Street
+   slices `DecIn`/`DecOut` extend slice lifting to 5-law Szlachányi `LaxCat` and
+   `PseudoCat` (`HigherCategory.nativeDecInLiftLax`, `HigherCategory.nativeDecOutLiftLax`),
+   native `WeakPath X : PseudoCat u` verifies all 9 facets of Stasheff's 5-input
+   associahedron $K_5$ (`HigherCategory.k5Stasheff4CellEquiv`), and external `CaTT`
+   coherence terms interpret structurally into `WeakPath X` with non-collapsing
+   `jTransSym` boundaries (`HigherCategory.evalCatt1InWeakPath_subst`).
+   Unbounded all-dimensional $(\infty, \omega)$ complicial adequacy remains a separate
+   research horizon.
+
+<!-- evidence:FULL-DELTA-STREET-LAX-AND-SEGAL-SPACES -->
+
+```en
+import HigherCategory.AllNSegalAndComplicial
+import HigherCategory.BiclosedGrayAndComplicialBicat
+
+namespace Vol0.Ch29.FullDeltaAndSegal
+
+open HigherCategory
+
+theorem delta_codeg_coface_id_rfl :
+    mapComp 1 2 1 (deltaCodeg 1 0) (deltaCoface 1 1) = mapId 1 :=
+  cosimplicial_codeg_coface_1_01
+
+def circle_all_n_complete_segal :
+    IsCompleteAllNSegalSpace (fullPathSpace Circle) :=
+  circle_isCompleteAllNSegalSpace
+
+theorem indiscrete_bool_not_complete_all_n_segal :
+    IsCompleteAllNSegalSpace fullIndiscreteBoolNerve -> Empty :=
+  fullIndiscreteBoolNerve_not_completeAllNSegal
+
+def bool2cell_thin_complicial_nerve : Thin2ComplicialSpace :=
+  bool2CellThin2Complicial
+
+def small_span_weak_bicat_thin_complicial_nerve : Thin2ComplicialSpace :=
+  smallSpanThin2Complicial
+
+theorem two_cell_nerve_not_1segal :
+    IsSegalSpace bool2CellNerveSpace2 -> Empty :=
+  bool2CellNerve_not_segal
+
+end Vol0.Ch29.FullDeltaAndSegal
+```
 
 ## 29.11 The End Of The Fifth Spiral
 
@@ -703,13 +805,25 @@ not be introduced as an ever-growing list of coherence fields when the theory
 already knows how a dependent arrow acts. The retained action is the resource
 from which the next dimension is observed.
 
-The two theorems retain different boundaries. Theorem 29.1 constructs one
-canonical ordinal simplex; Theorem 29.2 compares whole native and geometric
-categories under explicit structural interfaces. Neither supplies the absent
-degeneracies or a Kan or Segal theory. Keeping those differences visible lets
-the checked recursion serve as a
-foundation for later simplicial methods without being mistaken for their
-completion.
+The checked layers retain distinct roles. Theorem 29.1 constructs the canonical
+ordinal semi-simplex; Theorem 29.2 compares whole native and geometric face
+categories. In `HigherCategory.HomdSliceLiftAndTetrahedralAction`, the
+natural number in `homdDescend` counts the steps down a tower of Homs.
+The first step recovers the displayed action. The incoming lift recovers the
+compositor (`readInLift_recovers_compositor`). In either orientation, the
+identity lift preserves the fibre 3-cell over an identity base cell by
+reflexivity (`decInLift_id_preserves_3cell_rfl` and
+`decOutLift_id_preserves_3cell_rfl`). The tetrahedral comparison keeps
+the associator in the boundary.
+`HigherCategory.DeltaCat1`, `HigherCategory.SegalSpaces`, and
+`HigherCategory.AllNSegalAndComplicial` supply full monotone degeneracies
+(closing `NF-4S` for simplicial nerve models over `DeltaCat1`, while keeping raw
+semi-simplicial ordinal Homs distinct from full reflexive globes),
+`PathOut` Street lax nerves, all-$n$ Rezk Complete Segal $(\infty, 1)$-spaces,
+and stratified thin 2-complicial $(\infty, 2)$-spaces while keeping $(\infty, 1)$
+groupoidal spines cleanly separated from directed 2-cells. Keeping those boundaries
+visible lets the checked recursion serve as a foundation for higher simplicial and
+$(\infty, \omega)$ methods without erasing their dimensional distinctions.
 
 The next chapter changes scale rather than dimension. It returns to the
 structural cuts of Chapters 9 and 12 and asks how products, terminality, and

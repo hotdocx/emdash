@@ -12,6 +12,12 @@ $\bar{C}_\bullet(A, A)$ and **Hochschild homology**
 $HH_n(A) \simeq \mathrm{Tor}_n^{A \otimes A^{\mathrm{op}}}(A, A)$
 (@ha[5.3.3.1] / @kerodon[01CE] / @stacks[09PF], [Loday 1998](#ref-loday)).
 
+The word construction in Chapter 8 allows a space of generators. Passing to
+its set truncation forgets higher paths. The bar calculations below work
+with explicit chain groups and differentials. Their certificates concern
+homology of those complexes and leave the full space of coherent module
+maps open.
+
 This chapter unites `src/cas/bar_hochschild.ts`, `src/stdlib/bar_hochschild_bridge.ts`,
 and `HigherAlgebra.BarHochschild` (`by cas_bar_tor` and `by cas_hochschild`,
 `0` axioms), building on Volume 0's commutative algebra (@vol0[chapter-21]),

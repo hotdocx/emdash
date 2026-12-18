@@ -1,0 +1,1258 @@
+/-
+  Phase NS-4 (`ENDASH-NONSTRICT-HIGHER-CATEGORIES-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.2.0`):
+  Module: `HigherCategory.Bicategory`
+
+  Formalizes:
+    1. Bénabou Bicategories `Bicat := Sigma (B : SkewCat), IsBicat B` (`0` axioms),
+       proving `isIso1_isProp` and `isBicat_isProp`, exposing Bénabou's conventional left
+       unitor `λ^Bén_c := (λ_c)⁻¹ : id_y ∘ c ≅ c` alongside `ρ_a : a ∘ id_x ≅ a` and
+       `α_{a, b, c} : a ∘ (b ∘ c) ≅ (a ∘ b) ∘ c`, refuting `IsBicat` on both
+       `NatDoublingSkewCat` (`natDoublingSkew_not_bicat`, non-invertible associator `α_{1,1,1}`)
+       and `BoolRightProjSkewCat` (`boolRightProjSkew_not_bicat`, non-invertible right unitor),
+       and constructing `WalkingEndBicat : Bicat`;
+    2. **Pseudo-Functor Self-Representation Upgrade (`cayleyYonedaPseudoSelfRep`)**:
+       proves `natTrans1_pointwiseIso_isIso` (pointwise `IsIso1` lifts to `IsIso1` in
+       `FunctorCat1`) and upgrades `cayleyYonedaSelfRep B.fst w` to a `PseudoFunctorSkewToCat1`
+       whenever `B : Bicat`;
+    3. **The Bicategorical Yoneda Local Equivalence & Strictification Theorem (`0` Axioms)**:
+       - Constructs the strictified Yoneda hom 1-category `BicatYonedaHomCat1 B x y : Cat1`
+         of strong precomposition-natural functors `Hom_B(-, x) ⇒ Hom_B(-, y)` and icons,
+         together with `idBicatYonedaMor` and `compBicatYonedaMor` whose underlying object
+         and morphism actions compose with **strict associativity and strict unit laws (`rfl`)**;
+       - Constructs `bicatYonedaEmbedFunctor1 : Hom_B(x, y) -> BicatYonedaHomCat1 B x y`
+         (`f ↦ (g ↦ f ∘ g)`) and `bicatYonedaEvalFunctor1 : BicatYonedaHomCat1 B x y -> Hom_B(x, y)`
+         (`Φ ↦ Φ_x(id_x)`);
+       - Proves **Unit Natural Isomorphism** `Eval ∘ Embed ≅ Id` in `FunctorCat1`,
+         **Essential Surjectivity / Pointwise Counit Natural Isomorphism**
+         `Φ_w ≅ (Embed (Eval Φ))_w` in `FunctorCat1`, and **Exact 2-Cell Full Faithfulness**
+         `bicatYonedaEmbed_fullFaithful_equiv : skHom2 B.fst x y f1 f2 ≃ BicatYoneda2Cell B x y (Embed f1) (Embed f2)`.
+-/
+
+import Init.Prelude
+import Init.Nat
+import HigherCategory.LaxFunctor
+import HigherCategory.MonadLaxBridge
+import HigherCategory.SkewCategory
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 1. `IsIso1` Propositionality, `IsBicat`, & `Bicat` (`0` Axioms)
+-- ============================================================================
+
+theorem isIso1_laws_isProp
+    (H : Cat1)
+    (hSet : forall (u v : cObj H), IsSetGrpd (cHom H u v))
+    (u v : cObj H)
+    (f : cHom H u v)
+    (inv : cHom H v u) :
+    IsProp (Prod (cComp H u v u inv f = cId H u) (cComp H v u v f inv = cId H v)) :=
+  prod_isProp
+    (cComp H u v u inv f = cId H u)
+    (cComp H v u v f inv = cId H v)
+    (hSet u u (cComp H u v u inv f) (cId H u))
+    (hSet v v (cComp H v u v f inv) (cId H v))
+
+theorem isIso1_isProp
+    (H : Cat1)
+    (hSet : forall (u v : cObj H), IsSetGrpd (cHom H u v))
+    (u v : cObj H)
+    (f : cHom H u v) :
+    IsProp (IsIso1 H u v f) :=
+  fun (i1 i2 : IsIso1 H u v f) =>
+    let hInvEq : i1.fst = i2.fst :=
+      calc
+        i1.fst
+          = cComp H v v u i1.fst (cId H v) :=
+            Eq.symm (cIdRight H v u i1.fst)
+        _ = cComp H v v u i1.fst (cComp H v u v f i2.fst) :=
+            congrArg (cComp H v v u i1.fst) (Eq.symm i2.snd.snd)
+        _ = cComp H v u u (cComp H u v u i1.fst f) i2.fst :=
+            cAssoc H v u v u i1.fst f i2.fst
+        _ = cComp H v u u (cId H u) i2.fst :=
+            congrArg (fun (k : cHom H u u) => cComp H v u u k i2.fst) i1.snd.fst
+        _ = i2.fst :=
+            cIdLeft H v u i2.fst
+    sigma_prop_ext
+      (cHom H v u)
+      (fun (inv : cHom H v u) =>
+        Prod (cComp H u v u inv f = cId H u) (cComp H v u v f inv = cId H v))
+      (isIso1_laws_isProp H hSet u v f)
+      i1
+      i2
+      hInvEq
+
+def IsBicatAssocIso (B : SkewCat) : Type :=
+  forall (w x y z : skObj B) (a : skHom1 B y z) (b : skHom1 B x y) (c : skHom1 B w x),
+    IsIso1 (skHomCat B w z)
+      (skComp1 B w y z a (skComp1 B w x y b c))
+      (skComp1 B w x z (skComp1 B x y z a b) c)
+      (skAssoc B w x y z a b c)
+
+def IsBicatLeftUnitorIso (B : SkewCat) : Type :=
+  forall (x y : skObj B) (c : skHom1 B x y),
+    IsIso1 (skHomCat B x y)
+      c
+      (skComp1 B x y y (skId1 B y) c)
+      (skLeftUnitor B x y c)
+
+def IsBicatRightUnitorIso (B : SkewCat) : Type :=
+  forall (x y : skObj B) (a : skHom1 B x y),
+    IsIso1 (skHomCat B x y)
+      (skComp1 B x x y a (skId1 B x))
+      a
+      (skRightUnitor B x y a)
+
+theorem isBicatAssocIso_isProp (B : SkewCat) : IsProp (IsBicatAssocIso B) := by
+  intro p q
+  ext w x y z a b c
+  exact
+    isIso1_isProp
+      (skHomCat B w z)
+      (skHSet2 B w z)
+      (skComp1 B w y z a (skComp1 B w x y b c))
+      (skComp1 B w x z (skComp1 B x y z a b) c)
+      (skAssoc B w x y z a b c)
+      (p w x y z a b c)
+      (q w x y z a b c)
+
+theorem isBicatLeftUnitorIso_isProp (B : SkewCat) : IsProp (IsBicatLeftUnitorIso B) := by
+  intro p q
+  ext x y c
+  exact
+    isIso1_isProp
+      (skHomCat B x y)
+      (skHSet2 B x y)
+      c
+      (skComp1 B x y y (skId1 B y) c)
+      (skLeftUnitor B x y c)
+      (p x y c)
+      (q x y c)
+
+theorem isBicatRightUnitorIso_isProp (B : SkewCat) : IsProp (IsBicatRightUnitorIso B) := by
+  intro p q
+  ext x y a
+  exact
+    isIso1_isProp
+      (skHomCat B x y)
+      (skHSet2 B x y)
+      (skComp1 B x x y a (skId1 B x))
+      a
+      (skRightUnitor B x y a)
+      (p x y a)
+      (q x y a)
+
+def IsBicat (B : SkewCat) : Type :=
+  Prod (IsBicatAssocIso B) (Prod (IsBicatLeftUnitorIso B) (IsBicatRightUnitorIso B))
+
+theorem isBicat_isProp (B : SkewCat) : IsProp (IsBicat B) :=
+  prod_isProp _ _
+    (isBicatAssocIso_isProp B)
+    (prod_isProp _ _ (isBicatLeftUnitorIso_isProp B) (isBicatRightUnitorIso_isProp B))
+
+/-- **Bénabou Bicategory (`Bicat : Type 1`)**:
+    a `SkewCat` in which every associator `α_{a, b, c}`, left unitor `λ_c`,
+    and right unitor `ρ_a` is a 2-isomorphism (`IsIso1`). -/
+def Bicat : Type 1 :=
+  Sigma (B : SkewCat), IsBicat B
+
+/-- **`NC-33b` Separation 1**: `NatDoublingSkewCat` inhabits `SkewCat` with strict units,
+    yet **refutes `IsBicat NatDoublingSkewCat -> Empty`** because its directed associator
+    `α_{1, 1, 1} : 5 ≤ 7` has no inverse! -/
+theorem natDoublingSkew_not_bicat (hB : IsBicat NatDoublingSkewCat) : Empty :=
+  natDoublingSkew_assoc_non_iso (hB.fst tt tt tt tt 1 1 1)
+
+/-- **`NC-33b` Separation 2**: `BoolRightProjSkewCat` inhabits `SkewCat` with strict associator,
+    yet **refutes `IsBicat BoolRightProjSkewCat -> Empty`** because its right unitor
+    `ρ_{true} : false ≤ true` has no inverse! -/
+theorem boolRightProjSkew_not_bicat (hB : IsBicat BoolRightProjSkewCat) : Empty :=
+  boolRightProjSkew_rightUnitor_non_iso (hB.snd.snd tt tt true)
+
+/-- Bénabou's conventional left unitor `λ^Bén_c := (λ_c)⁻¹ : id_y ∘ c ⇒ c`. -/
+def bicatBenabouLeftUnitor (B : Bicat) (x y : skObj B.fst) (c : skHom1 B.fst x y) :
+    skHom2 B.fst x y (skComp1 B.fst x y y (skId1 B.fst y) c) c :=
+  (B.snd.snd.fst x y c).fst
+
+def bicatRightUnitorInv (B : Bicat) (x y : skObj B.fst) (a : skHom1 B.fst x y) :
+    skHom2 B.fst x y a (skComp1 B.fst x x y a (skId1 B.fst x)) :=
+  (B.snd.snd.snd x y a).fst
+
+def bicatAssocInv (B : Bicat) (w x y z : skObj B.fst)
+    (a : skHom1 B.fst y z) (b : skHom1 B.fst x y) (c : skHom1 B.fst w x) :
+    skHom2 B.fst w z
+      (skComp1 B.fst w x z (skComp1 B.fst x y z a b) c)
+      (skComp1 B.fst w y z a (skComp1 B.fst w x y b c)) :=
+  (B.snd.fst w x y z a b c).fst
+
+def functor1MapIso (C D : Cat1) (F : Functor1 C D) (u v : cObj C) (f : Iso1 C u v) :
+    Iso1 D (F.fst u) (F.fst v) :=
+  (F.snd.fst u v f.fst,
+    (F.snd.fst v u f.snd.fst,
+      (calc
+        cComp D (F.fst u) (F.fst v) (F.fst u) (F.snd.fst v u f.snd.fst) (F.snd.fst u v f.fst)
+          = F.snd.fst u u (cComp C u v u f.snd.fst f.fst) :=
+            Eq.symm (F.snd.snd.snd u v u f.snd.fst f.fst)
+        _ = F.snd.fst u u (cId C u) :=
+            congrArg (F.snd.fst u u) f.snd.snd.fst
+        _ = cId D (F.fst u) := F.snd.snd.fst u,
+       calc
+        cComp D (F.fst v) (F.fst u) (F.fst v) (F.snd.fst u v f.fst) (F.snd.fst v u f.snd.fst)
+          = F.snd.fst v v (cComp C v u v f.fst f.snd.fst) :=
+            Eq.symm (F.snd.snd.snd v u v f.fst f.snd.fst)
+        _ = F.snd.fst v v (cId C v) :=
+            congrArg (F.snd.fst v v) f.snd.snd.snd
+        _ = cId D (F.fst v) := F.snd.snd.fst v)))
+
+def compIso1 (H : Cat1) (u v w : cObj H) (g : Iso1 H v w) (f : Iso1 H u v) : Iso1 H u w :=
+  (cComp H u v w g.fst f.fst,
+    (cComp H w v u f.snd.fst g.snd.fst,
+      (calc
+        cComp H u w u (cComp H w v u f.snd.fst g.snd.fst) (cComp H u v w g.fst f.fst)
+          = cComp H u v u f.snd.fst (cComp H u w v g.snd.fst (cComp H u v w g.fst f.fst)) :=
+            Eq.symm (cAssoc H u w v u f.snd.fst g.snd.fst (cComp H u v w g.fst f.fst))
+        _ = cComp H u v u f.snd.fst (cComp H u v v (cComp H v w v g.snd.fst g.fst) f.fst) :=
+            congrArg (cComp H u v u f.snd.fst) (cAssoc H u v w v g.snd.fst g.fst f.fst)
+        _ = cComp H u v u f.snd.fst (cComp H u v v (cId H v) f.fst) :=
+            congrArg
+              (fun (k : cHom H v v) => cComp H u v u f.snd.fst (cComp H u v v k f.fst))
+              g.snd.snd.fst
+        _ = cComp H u v u f.snd.fst f.fst :=
+            congrArg (cComp H u v u f.snd.fst) (cIdLeft H u v f.fst)
+        _ = cId H u := f.snd.snd.fst,
+       calc
+        cComp H w u w (cComp H u v w g.fst f.fst) (cComp H w v u f.snd.fst g.snd.fst)
+          = cComp H w v w g.fst (cComp H w u v f.fst (cComp H w v u f.snd.fst g.snd.fst)) :=
+            Eq.symm (cAssoc H w u v w g.fst f.fst (cComp H w v u f.snd.fst g.snd.fst))
+        _ = cComp H w v w g.fst (cComp H w v v (cComp H v u v f.fst f.snd.fst) g.snd.fst) :=
+            congrArg (cComp H w v w g.fst) (cAssoc H w v u v f.fst f.snd.fst g.snd.fst)
+        _ = cComp H w v w g.fst (cComp H w v v (cId H v) g.snd.fst) :=
+            congrArg
+              (fun (k : cHom H v v) => cComp H w v w g.fst (cComp H w v v k g.snd.fst))
+              f.snd.snd.snd
+        _ = cComp H w v w g.fst g.snd.fst :=
+            congrArg (cComp H w v w g.fst) (cIdLeft H w v g.snd.fst)
+        _ = cId H w := g.snd.snd.snd)))
+
+-- ============================================================================
+-- 2. Concrete Strict-to-Bicategory Instance (`WalkingEndBicat`)
+-- ============================================================================
+
+def WalkingEndSkewData : SkewCatData :=
+  (Unit,
+    (fun (_ _ : Unit) => Computability.WalkingHomDiscreteCat1,
+      (fun (_ _ : Unit) (f g : Computability.WalkingHom) => Computability.walkingHomEq_isSet f g,
+        (fun (_ : Unit) => idCat WalkingEnd WalkingEnd.base,
+          (fun (_ _ _ : Unit) (g f : Computability.WalkingHom) => compCat WalkingEnd g f,
+            (fun (_ _ _ : Unit) (g1 g2 f1 f2 : Computability.WalkingHom) (qg : g1 = g2) (pf : f1 = f2) =>
+              @Computability.walkingComp2 g1 g2 f1 f2 qg pf,
+              (fun (_ _ _ _ : Unit) (_ _ _ : Computability.WalkingHom) => rfl,
+                (fun (_ _ : Unit) (_ : Computability.WalkingHom) => rfl,
+                 fun (_ _ : Unit) (_ : Computability.WalkingHom) => rfl))))))))
+
+def WalkingEndSkewCat : SkewCat :=
+  (WalkingEndSkewData,
+    (fun (_ _ _ : Unit) (a b : Computability.WalkingHom) =>
+      Computability.walkingHom_isSet (compCat WalkingEnd a b) (compCat WalkingEnd a b) _ _,
+      (fun (_ _ _ : Unit) (a1 _ a3 b1 _ b3 : Computability.WalkingHom)
+          (_ : _) (_ : _) (_ : _) (_ : _) =>
+        Computability.walkingHom_isSet (compCat WalkingEnd a1 b1) (compCat WalkingEnd a3 b3) _ _,
+        (fun (_ _ _ _ : Unit) (a1 a2 b1 b2 c1 c2 : Computability.WalkingHom)
+            (_ : _) (_ : _) (_ : _) =>
+          Computability.walkingHom_isSet
+            (compCat WalkingEnd a1 (compCat WalkingEnd b1 c1))
+            (compCat WalkingEnd (compCat WalkingEnd a2 b2) c2)
+            _ _,
+          (fun (_ _ : Unit) (c1 c2 : Computability.WalkingHom) (_ : _) =>
+            Computability.walkingHom_isSet c1 c2 _ _,
+            (fun (_ _ : Unit) (a1 a2 : Computability.WalkingHom) (_ : _) =>
+              Computability.walkingHom_isSet a1 a2 _ _,
+              (fun (_ _ _ _ _ : Unit) (a b d c : Computability.WalkingHom) =>
+                Computability.walkingHom_isSet
+                  (compCat WalkingEnd a (compCat WalkingEnd b (compCat WalkingEnd d c)))
+                  (compCat WalkingEnd (compCat WalkingEnd (compCat WalkingEnd a b) d) c)
+                  _ _,
+                (fun (_ _ _ : Unit) (a c : Computability.WalkingHom) =>
+                  Computability.walkingHom_isSet (compCat WalkingEnd a c) (compCat WalkingEnd a c) _ _,
+                  (fun (_ _ _ : Unit) (b c : Computability.WalkingHom) =>
+                    Computability.walkingHom_isSet (compCat WalkingEnd b c) (compCat WalkingEnd b c) _ _,
+                   fun (_ _ _ : Unit) (a b : Computability.WalkingHom) =>
+                    Computability.walkingHom_isSet (compCat WalkingEnd a b) (compCat WalkingEnd a b) _ _)))))))))
+
+def WalkingEndBicat : Bicat :=
+  (WalkingEndSkewCat,
+    (fun (_ _ _ _ : Unit) (a b c : Computability.WalkingHom) =>
+      (rfl,
+        (Computability.walkingHom_isSet
+          (compCat WalkingEnd a (compCat WalkingEnd b c))
+          (compCat WalkingEnd a (compCat WalkingEnd b c))
+          _ _,
+         Computability.walkingHom_isSet
+          (compCat WalkingEnd (compCat WalkingEnd a b) c)
+          (compCat WalkingEnd (compCat WalkingEnd a b) c)
+          _ _)),
+      (fun (_ _ : Unit) (c : Computability.WalkingHom) =>
+        (rfl,
+          (Computability.walkingHom_isSet c c _ _,
+           Computability.walkingHom_isSet c c _ _)),
+       fun (_ _ : Unit) (a : Computability.WalkingHom) =>
+        (rfl,
+          (Computability.walkingHom_isSet a a _ _,
+           Computability.walkingHom_isSet a a _ _)))))
+
+-- ============================================================================
+-- 3. Pointwise `NatTrans1` Isomorphisms & `cayleyYonedaPseudoSelfRep`
+-- ============================================================================
+
+/-- Pointwise `IsIso1` components lift constructively to an `IsIso1` in `FunctorCat1` (`0` axioms). -/
+def natTrans1_pointwiseIso_inv
+    (C D : Cat1)
+    (F G : Functor1 C D)
+    (alpha : NatTrans1 C D F G)
+    (hIso : forall (X : cObj C), IsIso1 D (F.fst X) (G.fst X) (alpha.fst X)) :
+    NatTrans1 C D G F :=
+  (fun (X : cObj C) => (hIso X).fst,
+   fun (X Y : cObj C) (f : cHom C X Y) =>
+    let iX := (hIso X).fst
+    let iY := (hIso Y).fst
+    let aX := alpha.fst X
+    let aY := alpha.fst Y
+    let Ff := F.snd.fst X Y f
+    let Gf := G.snd.fst X Y f
+    let hInner :
+        cComp D (F.fst X) (G.fst X) (F.fst Y)
+          (cComp D (G.fst X) (G.fst Y) (F.fst Y) iY Gf)
+          aX = Ff :=
+      calc
+        cComp D (F.fst X) (G.fst X) (F.fst Y)
+            (cComp D (G.fst X) (G.fst Y) (F.fst Y) iY Gf)
+            aX
+          = cComp D (F.fst X) (G.fst Y) (F.fst Y)
+              iY
+              (cComp D (F.fst X) (G.fst X) (G.fst Y) Gf aX) :=
+            Eq.symm (cAssoc D (F.fst X) (G.fst X) (G.fst Y) (F.fst Y) iY Gf aX)
+        _ = cComp D (F.fst X) (G.fst Y) (F.fst Y)
+              iY
+              (cComp D (F.fst X) (F.fst Y) (G.fst Y) aY Ff) :=
+            congrArg (cComp D (F.fst X) (G.fst Y) (F.fst Y) iY) (Eq.symm (alpha.snd X Y f))
+        _ = cComp D (F.fst X) (F.fst Y) (F.fst Y)
+              (cComp D (F.fst Y) (G.fst Y) (F.fst Y) iY aY)
+              Ff :=
+            cAssoc D (F.fst X) (F.fst Y) (G.fst Y) (F.fst Y) iY aY Ff
+        _ = cComp D (F.fst X) (F.fst Y) (F.fst Y) (cId D (F.fst Y)) Ff :=
+            congrArg
+              (fun (k : cHom D (F.fst Y) (F.fst Y)) =>
+                cComp D (F.fst X) (F.fst Y) (F.fst Y) k Ff)
+              (hIso Y).snd.fst
+        _ = Ff := cIdLeft D (F.fst X) (F.fst Y) Ff
+    calc
+      cComp D (G.fst X) (G.fst Y) (F.fst Y) iY Gf
+        = cComp D (G.fst X) (G.fst X) (F.fst Y)
+            (cComp D (G.fst X) (G.fst Y) (F.fst Y) iY Gf)
+            (cId D (G.fst X)) :=
+          Eq.symm (cIdRight D (G.fst X) (F.fst Y) (cComp D (G.fst X) (G.fst Y) (F.fst Y) iY Gf))
+      _ = cComp D (G.fst X) (G.fst X) (F.fst Y)
+            (cComp D (G.fst X) (G.fst Y) (F.fst Y) iY Gf)
+            (cComp D (G.fst X) (F.fst X) (G.fst X) aX iX) :=
+          congrArg
+            (cComp D (G.fst X) (G.fst X) (F.fst Y) (cComp D (G.fst X) (G.fst Y) (F.fst Y) iY Gf))
+            (Eq.symm (hIso X).snd.snd)
+      _ = cComp D (G.fst X) (F.fst X) (F.fst Y)
+            (cComp D (F.fst X) (G.fst X) (F.fst Y)
+              (cComp D (G.fst X) (G.fst Y) (F.fst Y) iY Gf)
+              aX)
+            iX :=
+          cAssoc D (G.fst X) (F.fst X) (G.fst X) (F.fst Y)
+            (cComp D (G.fst X) (G.fst Y) (F.fst Y) iY Gf)
+            aX iX
+      _ = cComp D (G.fst X) (F.fst X) (F.fst Y) Ff iX :=
+          congrArg
+            (fun (k : cHom D (F.fst X) (F.fst Y)) =>
+              cComp D (G.fst X) (F.fst X) (F.fst Y) k iX)
+            hInner)
+
+def natTrans1_pointwiseIso_isIso
+    (C D : Cat1)
+    (hSetD : forall (U V : cObj D), IsSetGrpd (cHom D U V))
+    (F G : Functor1 C D)
+    (alpha : NatTrans1 C D F G)
+    (hIso : forall (X : cObj C), IsIso1 D (F.fst X) (G.fst X) (alpha.fst X)) :
+    IsIso1 (FunctorCat1 C D hSetD) F G alpha :=
+  let inv := natTrans1_pointwiseIso_inv C D F G alpha hIso
+  (inv,
+    (natTrans1_ext C D hSetD F F
+      (vcompNatTrans1 C D F G F inv alpha)
+      (idNatTrans1 C D F)
+      (fun (X : cObj C) => (hIso X).snd.fst),
+     natTrans1_ext C D hSetD G G
+      (vcompNatTrans1 C D G F G alpha inv)
+      (idNatTrans1 C D G)
+      (fun (X : cObj C) => (hIso X).snd.snd)))
+
+def IsPseudoFunctorSkewToCat1 (B : SkewCat) (F : LaxFunctorSkewToCat1 B) : Type :=
+  Prod
+    (forall (y : skObj B),
+      IsIso1
+        (FunctorCat1 (lskMap0 B F.fst y) (lskMap0 B F.fst y) (lskHSet B F.fst y))
+        (idFunctor1 (lskMap0 B F.fst y))
+        (lskMap1 B F.fst y y (skId1 B y))
+        (lskUnitor B F.fst y))
+    (forall (x y z : skObj B) (a : skHom1 B y z) (b : skHom1 B x y),
+      IsIso1
+        (FunctorCat1 (lskMap0 B F.fst x) (lskMap0 B F.fst z) (lskHSet B F.fst z))
+        (compFunctor1 (lskMap0 B F.fst x) (lskMap0 B F.fst y) (lskMap0 B F.fst z)
+          (lskMap1 B F.fst y z a) (lskMap1 B F.fst x y b))
+        (lskMap1 B F.fst x z (skComp1 B x y z a b))
+        (lskCompositor B F.fst x y z a b))
+
+def PseudoFunctorSkewToCat1 (B : SkewCat) : Type 1 :=
+  Sigma (F : LaxFunctorSkewToCat1 B), IsPseudoFunctorSkewToCat1 B F
+
+/-- **Bicategorical Self-Representation Upgrade (`cayleyYonedaPseudoSelfRep`, `0` Axioms)**:
+    When `B : Bicat`, `cayleyYonedaSelfRep B.fst w` automatically upgrades to a
+    `PseudoFunctorSkewToCat1 B.fst` into the strict 2-category of locally-`hSet` `Cat1`s! -/
+def cayleyYonedaPseudoSelfRep (B : Bicat) (w : skObj B.fst) :
+    PseudoFunctorSkewToCat1 B.fst :=
+  (cayleyYonedaSelfRep B.fst w,
+    (fun (y : skObj B.fst) =>
+      natTrans1_pointwiseIso_isIso
+        (skHomCat B.fst w y)
+        (skHomCat B.fst w y)
+        (skHSet2 B.fst w y)
+        (idFunctor1 (skHomCat B.fst w y))
+        (skPostcompFunctor1 B.fst w y y (skId1 B.fst y))
+        (skLeftUnitorNatTrans1 B.fst w y)
+        (fun (c : skHom1 B.fst w y) => B.snd.snd.fst w y c),
+     fun (x y z : skObj B.fst) (a : skHom1 B.fst y z) (b : skHom1 B.fst x y) =>
+      natTrans1_pointwiseIso_isIso
+        (skHomCat B.fst w x)
+        (skHomCat B.fst w z)
+        (skHSet2 B.fst w z)
+        (compFunctor1 (skHomCat B.fst w x) (skHomCat B.fst w y) (skHomCat B.fst w z)
+          (skPostcompFunctor1 B.fst w y z a)
+          (skPostcompFunctor1 B.fst w x y b))
+        (skPostcompFunctor1 B.fst w x z (skComp1 B.fst x y z a b))
+        (skAssocNatTrans1 B.fst w x y z a b)
+        (fun (c : skHom1 B.fst w x) => B.snd.fst w x y z a b c)))
+
+-- ============================================================================
+-- 4. Strictified Yoneda Hom-Category & Bicategorical Yoneda Equivalence (`0` Axioms)
+-- ============================================================================
+
+/-- A strong precomposition-natural representation 1-cell `Φ : Hom_B(-, x) ⇒ Hom_B(-, y)`:
+    a family of 1-functors `Φ_w : Hom_B(w, x) -> Hom_B(w, y)` equipped with natural
+    2-isomorphisms `natPre_{u, w}(g, h) : Φ_u(g ∘ h) ≅ Φ_w(g) ∘ h`. -/
+def BicatYonedaMor (B : Bicat) (x y : skObj B.fst) : Type :=
+  Sigma (onHom : forall (w : skObj B.fst), Functor1 (skHomCat B.fst w x) (skHomCat B.fst w y)),
+    Sigma (natPre :
+            forall (u w : skObj B.fst) (g : skHom1 B.fst w x) (h : skHom1 B.fst u w),
+              Iso1 (skHomCat B.fst u y)
+                ((onHom u).fst (skComp1 B.fst u w x g h))
+                (skComp1 B.fst u w y ((onHom w).fst g) h)),
+      forall (u w : skObj B.fst)
+        (g1 g2 : skHom1 B.fst w x)
+        (h1 h2 : skHom1 B.fst u w)
+        (tg : skHom2 B.fst w x g1 g2)
+        (th : skHom2 B.fst u w h1 h2),
+        skVComp2 B.fst u y
+          ((onHom u).fst (skComp1 B.fst u w x g1 h1))
+          (skComp1 B.fst u w y ((onHom w).fst g1) h1)
+          (skComp1 B.fst u w y ((onHom w).fst g2) h2)
+          (skHComp2 B.fst u w y ((onHom w).fst g1) ((onHom w).fst g2) h1 h2
+            ((onHom w).snd.fst g1 g2 tg)
+            th)
+          (natPre u w g1 h1).fst =
+        skVComp2 B.fst u y
+          ((onHom u).fst (skComp1 B.fst u w x g1 h1))
+          ((onHom u).fst (skComp1 B.fst u w x g2 h2))
+          (skComp1 B.fst u w y ((onHom w).fst g2) h2)
+          (natPre u w g2 h2).fst
+          ((onHom u).snd.fst
+            (skComp1 B.fst u w x g1 h1)
+            (skComp1 B.fst u w x g2 h2)
+            (skHComp2 B.fst u w x g1 g2 h1 h2 tg th))
+
+/-- Identity Yoneda representation morphism `Id : Hom_B(-, x) ⇒ Hom_B(-, x)` (`0` axioms). -/
+def idBicatYonedaMor (B : Bicat) (x : skObj B.fst) : BicatYonedaMor B x x :=
+  (fun (w : skObj B.fst) => idFunctor1 (skHomCat B.fst w x),
+    (fun (u w : skObj B.fst) (g : skHom1 B.fst w x) (h : skHom1 B.fst u w) =>
+      let gh := skComp1 B.fst u w x g h
+      (skId2 B.fst u x gh,
+        (skId2 B.fst u x gh,
+          (cIdLeft (skHomCat B.fst u x) gh gh (skId2 B.fst u x gh),
+           cIdLeft (skHomCat B.fst u x) gh gh (skId2 B.fst u x gh)))),
+     fun (u w : skObj B.fst)
+         (g1 g2 : skHom1 B.fst w x) (h1 h2 : skHom1 B.fst u w)
+         (tg : skHom2 B.fst w x g1 g2) (th : skHom2 B.fst u w h1 h2) =>
+      let gh1 := skComp1 B.fst u w x g1 h1
+      let gh2 := skComp1 B.fst u w x g2 h2
+      let tgh := skHComp2 B.fst u w x g1 g2 h1 h2 tg th
+      calc
+        skVComp2 B.fst u x gh1 gh1 gh2 tgh (skId2 B.fst u x gh1)
+          = tgh := cIdRight (skHomCat B.fst u x) gh1 gh2 tgh
+        _ = skVComp2 B.fst u x gh1 gh2 gh2 (skId2 B.fst u x gh2) tgh :=
+          Eq.symm (cIdLeft (skHomCat B.fst u x) gh1 gh2 tgh)))
+
+/-- Composition of Yoneda representation morphisms `Ψ ∘ Φ : Hom_B(-, x) ⇒ Hom_B(-, z)`
+    inside the strictified target (`0` axioms). -/
+def compBicatYonedaMor (B : Bicat) (x y z : skObj B.fst)
+    (Psi : BicatYonedaMor B y z) (Phi : BicatYonedaMor B x y) :
+    BicatYonedaMor B x z :=
+  (fun (w : skObj B.fst) =>
+    compFunctor1 (skHomCat B.fst w x) (skHomCat B.fst w y) (skHomCat B.fst w z)
+      (Psi.fst w) (Phi.fst w),
+    (fun (u w : skObj B.fst) (g : skHom1 B.fst w x) (h : skHom1 B.fst u w) =>
+      compIso1 (skHomCat B.fst u z)
+        ((Psi.fst u).fst ((Phi.fst u).fst (skComp1 B.fst u w x g h)))
+        ((Psi.fst u).fst (skComp1 B.fst u w y ((Phi.fst w).fst g) h))
+        (skComp1 B.fst u w z ((Psi.fst w).fst ((Phi.fst w).fst g)) h)
+        (Psi.snd.fst u w ((Phi.fst w).fst g) h)
+        (functor1MapIso (skHomCat B.fst u y) (skHomCat B.fst u z) (Psi.fst u)
+          ((Phi.fst u).fst (skComp1 B.fst u w x g h))
+          (skComp1 B.fst u w y ((Phi.fst w).fst g) h)
+          (Phi.snd.fst u w g h)),
+     fun (u w : skObj B.fst)
+         (g1 g2 : skHom1 B.fst w x) (h1 h2 : skHom1 B.fst u w)
+         (tg : skHom2 B.fst w x g1 g2) (th : skHom2 B.fst u w h1 h2) =>
+      let Huz := skHomCat B.fst u z
+      let p1 := (Phi.fst w).fst g1
+      let p2 := (Phi.fst w).fst g2
+      let gh1 := skComp1 B.fst u w x g1 h1
+      let gh2 := skComp1 B.fst u w x g2 h2
+      let pgh1 := (Phi.fst u).fst gh1
+      let pgh2 := (Phi.fst u).fst gh2
+      let p1h1 := skComp1 B.fst u w y p1 h1
+      let p2h2 := skComp1 B.fst u w y p2 h2
+      let q1 := (Psi.fst w).fst p1
+      let q2 := (Psi.fst w).fst p2
+      let qpgh1 := (Psi.fst u).fst pgh1
+      let qpgh2 := (Psi.fst u).fst pgh2
+      let qp1h1 := (Psi.fst u).fst p1h1
+      let qp2h2 := (Psi.fst u).fst p2h2
+      let q1h1 := skComp1 B.fst u w z q1 h1
+      let q2h2 := skComp1 B.fst u w z q2 h2
+      let psiNat1 := (Psi.snd.fst u w p1 h1).fst
+      let psiNat2 := (Psi.snd.fst u w p2 h2).fst
+      let phiNat1 := (Phi.snd.fst u w g1 h1).fst
+      let phiNat2 := (Phi.snd.fst u w g2 h2).fst
+      let psiPhiNat1 := (Psi.fst u).snd.fst pgh1 p1h1 phiNat1
+      let psiPhiNat2 := (Psi.fst u).snd.fst pgh2 p2h2 phiNat2
+      let tp := (Phi.fst w).snd.fst g1 g2 tg
+      let tq := (Psi.fst w).snd.fst p1 p2 tp
+      let tq_h := skHComp2 B.fst u w z q1 q2 h1 h2 tq th
+      let tp_h := skHComp2 B.fst u w y p1 p2 h1 h2 tp th
+      let tgh := skHComp2 B.fst u w x g1 g2 h1 h2 tg th
+      let ptgh := (Phi.fst u).snd.fst gh1 gh2 tgh
+      let qptgh := (Psi.fst u).snd.fst pgh1 pgh2 ptgh
+      calc
+        cComp Huz qpgh1 q1h1 q2h2 tq_h (cComp Huz qpgh1 qp1h1 q1h1 psiNat1 psiPhiNat1)
+          = cComp Huz qpgh1 qp1h1 q2h2 (cComp Huz qp1h1 q1h1 q2h2 tq_h psiNat1) psiPhiNat1 :=
+            cAssoc Huz qpgh1 qp1h1 q1h1 q2h2 tq_h psiNat1 psiPhiNat1
+        _ = cComp Huz qpgh1 qp1h1 q2h2
+              (cComp Huz qp1h1 qp2h2 q2h2 psiNat2 ((Psi.fst u).snd.fst p1h1 p2h2 tp_h))
+              psiPhiNat1 :=
+            congrArg
+              (fun (k : skHom2 B.fst u z qp1h1 q2h2) => cComp Huz qpgh1 qp1h1 q2h2 k psiPhiNat1)
+              (Psi.snd.snd u w p1 p2 h1 h2 tp th)
+        _ = cComp Huz qpgh1 qp2h2 q2h2 psiNat2
+              (cComp Huz qpgh1 qp1h1 qp2h2 ((Psi.fst u).snd.fst p1h1 p2h2 tp_h) psiPhiNat1) :=
+            Eq.symm (cAssoc Huz qpgh1 qp1h1 qp2h2 q2h2 psiNat2 ((Psi.fst u).snd.fst p1h1 p2h2 tp_h) psiPhiNat1)
+        _ = cComp Huz qpgh1 qp2h2 q2h2 psiNat2
+              ((Psi.fst u).snd.fst pgh1 p2h2 (cComp (skHomCat B.fst u y) pgh1 p1h1 p2h2 tp_h phiNat1)) :=
+            congrArg (cComp Huz qpgh1 qp2h2 q2h2 psiNat2)
+              (Eq.symm ((Psi.fst u).snd.snd.snd pgh1 p1h1 p2h2 tp_h phiNat1))
+        _ = cComp Huz qpgh1 qp2h2 q2h2 psiNat2
+              ((Psi.fst u).snd.fst pgh1 p2h2 (cComp (skHomCat B.fst u y) pgh1 pgh2 p2h2 phiNat2 ptgh)) :=
+            congrArg
+              (fun (k : skHom2 B.fst u y pgh1 p2h2) =>
+                cComp Huz qpgh1 qp2h2 q2h2 psiNat2 ((Psi.fst u).snd.fst pgh1 p2h2 k))
+              (Phi.snd.snd u w g1 g2 h1 h2 tg th)
+        _ = cComp Huz qpgh1 qp2h2 q2h2 psiNat2
+              (cComp Huz qpgh1 qpgh2 qp2h2 psiPhiNat2 qptgh) :=
+            congrArg (cComp Huz qpgh1 qp2h2 q2h2 psiNat2)
+              ((Psi.fst u).snd.snd.snd pgh1 pgh2 p2h2 phiNat2 ptgh)
+        _ = cComp Huz qpgh1 qpgh2 q2h2 (cComp Huz qpgh2 qp2h2 q2h2 psiNat2 psiPhiNat2) qptgh :=
+            cAssoc Huz qpgh1 qpgh2 qp2h2 q2h2 psiNat2 psiPhiNat2 qptgh))
+
+/-- **Strictification Witness (`rfl`)**: On underlying component functors, `compBicatYonedaMor`
+    is **strictly associative and strictly unital** by judgmental `rfl`! -/
+theorem compBicatYonedaMor_strictAssoc_onObj
+    (B : Bicat) (v x y z : skObj B.fst)
+    (Chi : BicatYonedaMor B y z)
+    (Psi : BicatYonedaMor B x y)
+    (Phi : BicatYonedaMor B v x)
+    (w : skObj B.fst) (g : skHom1 B.fst w v) :
+    ((compBicatYonedaMor B v x z (compBicatYonedaMor B x y z Chi Psi) Phi).fst w).fst g =
+      ((compBicatYonedaMor B v y z Chi (compBicatYonedaMor B v x y Psi Phi)).fst w).fst g :=
+  rfl
+
+theorem compBicatYonedaMor_strictUnit_onObj
+    (B : Bicat) (x y : skObj B.fst)
+    (Phi : BicatYonedaMor B x y)
+    (w : skObj B.fst) (g : skHom1 B.fst w x) :
+    Prod
+      (((compBicatYonedaMor B x y y (idBicatYonedaMor B y) Phi).fst w).fst g = (Phi.fst w).fst g)
+      (((compBicatYonedaMor B x x y Phi (idBicatYonedaMor B x)).fst w).fst g = (Phi.fst w).fst g) :=
+  (rfl, rfl)
+
+/-- A 2-cell (icon / modification) `θ : Φ ⇒ Ψ` in `BicatYonedaHomCat1 B x y`. -/
+def BicatYoneda2CellCoh (B : Bicat) (x y : skObj B.fst)
+    (Phi Psi : BicatYonedaMor B x y)
+    (modApp : forall (w : skObj B.fst),
+      NatTrans1 (skHomCat B.fst w x) (skHomCat B.fst w y) (Phi.fst w) (Psi.fst w)) : Type :=
+  forall (u w : skObj B.fst) (g : skHom1 B.fst w x) (h : skHom1 B.fst u w),
+    skVComp2 B.fst u y
+      ((Phi.fst u).fst (skComp1 B.fst u w x g h))
+      (skComp1 B.fst u w y ((Phi.fst w).fst g) h)
+      (skComp1 B.fst u w y ((Psi.fst w).fst g) h)
+      (skHComp2 B.fst u w y ((Phi.fst w).fst g) ((Psi.fst w).fst g) h h
+        ((modApp w).fst g)
+        (skId2 B.fst u w h))
+      (Phi.snd.fst u w g h).fst =
+    skVComp2 B.fst u y
+      ((Phi.fst u).fst (skComp1 B.fst u w x g h))
+      ((Psi.fst u).fst (skComp1 B.fst u w x g h))
+      (skComp1 B.fst u w y ((Psi.fst w).fst g) h)
+      (Psi.snd.fst u w g h).fst
+      ((modApp u).fst (skComp1 B.fst u w x g h))
+
+theorem bicatYoneda2CellCoh_isProp
+    (B : Bicat) (x y : skObj B.fst)
+    (Phi Psi : BicatYonedaMor B x y)
+    (modApp : forall (w : skObj B.fst),
+      NatTrans1 (skHomCat B.fst w x) (skHomCat B.fst w y) (Phi.fst w) (Psi.fst w)) :
+    IsProp (BicatYoneda2CellCoh B x y Phi Psi modApp) := by
+  intro p q
+  ext u w g h
+  exact skdEqHom2_isProp B.fst.fst u y _ _ (p u w g h) (q u w g h)
+
+def BicatYoneda2Cell (B : Bicat) (x y : skObj B.fst)
+    (Phi Psi : BicatYonedaMor B x y) : Type :=
+  Sigma (modApp : forall (w : skObj B.fst),
+          NatTrans1 (skHomCat B.fst w x) (skHomCat B.fst w y) (Phi.fst w) (Psi.fst w)),
+    BicatYoneda2CellCoh B x y Phi Psi modApp
+
+theorem bicatYoneda2Cell_ext
+    (B : Bicat) (x y : skObj B.fst)
+    (Phi Psi : BicatYonedaMor B x y)
+    (theta1 theta2 : BicatYoneda2Cell B x y Phi Psi)
+    (hApp : forall (w : skObj B.fst) (g : skHom1 B.fst w x),
+      (theta1.fst w).fst g = (theta2.fst w).fst g) :
+    theta1 = theta2 := by
+  have hMod : theta1.fst = theta2.fst := by
+    ext w
+    exact
+      natTrans1_ext
+        (skHomCat B.fst w x)
+        (skHomCat B.fst w y)
+        (skHSet2 B.fst w y)
+        (Phi.fst w)
+        (Psi.fst w)
+        (theta1.fst w)
+        (theta2.fst w)
+        (hApp w)
+  exact
+    sigma_prop_ext
+      (forall (w : skObj B.fst),
+        NatTrans1 (skHomCat B.fst w x) (skHomCat B.fst w y) (Phi.fst w) (Psi.fst w))
+      (BicatYoneda2CellCoh B x y Phi Psi)
+      (bicatYoneda2CellCoh_isProp B x y Phi Psi)
+      theta1
+      theta2
+      hMod
+
+theorem bicatYoneda2Cell_isSet
+    (B : Bicat) (x y : skObj B.fst)
+    (Phi Psi : BicatYonedaMor B x y) :
+    IsSetGrpd (BicatYoneda2Cell B x y Phi Psi) :=
+  IsTruncFromProp.sigma
+    1
+    (forall (w : skObj B.fst),
+      NatTrans1 (skHomCat B.fst w x) (skHomCat B.fst w y) (Phi.fst w) (Psi.fst w))
+    (BicatYoneda2CellCoh B x y Phi Psi)
+    (IsTruncFromProp.pi
+      1
+      (skObj B.fst)
+      (fun (w : skObj B.fst) =>
+        NatTrans1 (skHomCat B.fst w x) (skHomCat B.fst w y) (Phi.fst w) (Psi.fst w))
+      (fun (w : skObj B.fst) =>
+        natTrans1_isSet (skHomCat B.fst w x) (skHomCat B.fst w y) (skHSet2 B.fst w y)
+          (Phi.fst w) (Psi.fst w)))
+    (fun (modApp : forall (w : skObj B.fst),
+          NatTrans1 (skHomCat B.fst w x) (skHomCat B.fst w y) (Phi.fst w) (Psi.fst w)) =>
+      IsTruncFromProp.succ
+        0
+        (BicatYoneda2CellCoh B x y Phi Psi modApp)
+        (bicatYoneda2CellCoh_isProp B x y Phi Psi modApp))
+
+theorem skRightWhisker_vcomp
+    (B : SkewCat) (u w y : skObj B)
+    (p q r : skHom1 B w y) (h : skHom1 B u w)
+    (beta : skHom2 B w y q r) (alpha : skHom2 B w y p q) :
+    skHComp2 B u w y p r h h (skVComp2 B w y p q r beta alpha) (skId2 B u w h) =
+      skVComp2 B u y
+        (skComp1 B u w y p h)
+        (skComp1 B u w y q h)
+        (skComp1 B u w y r h)
+        (skHComp2 B u w y q r h h beta (skId2 B u w h))
+        (skHComp2 B u w y p q h h alpha (skId2 B u w h)) :=
+  calc
+    skHComp2 B u w y p r h h (skVComp2 B w y p q r beta alpha) (skId2 B u w h)
+      = skHComp2 B u w y p r h h
+          (skVComp2 B w y p q r beta alpha)
+          (skVComp2 B u w h h h (skId2 B u w h) (skId2 B u w h)) :=
+        congrArg
+          (fun (k : skHom2 B u w h h) =>
+            skHComp2 B u w y p r h h (skVComp2 B w y p q r beta alpha) k)
+          (Eq.symm (cIdLeft (skHomCat B u w) h h (skId2 B u w h)))
+    _ = skVComp2 B u y
+          (skComp1 B u w y p h)
+          (skComp1 B u w y q h)
+          (skComp1 B u w y r h)
+          (skHComp2 B u w y q r h h beta (skId2 B u w h))
+          (skHComp2 B u w y p q h h alpha (skId2 B u w h)) :=
+        skInterchange B u w y p q r h h h beta alpha (skId2 B u w h) (skId2 B u w h)
+
+def idBicatYoneda2Cell (B : Bicat) (x y : skObj B.fst) (Phi : BicatYonedaMor B x y) :
+    BicatYoneda2Cell B x y Phi Phi :=
+  (fun (w : skObj B.fst) => idNatTrans1 (skHomCat B.fst w x) (skHomCat B.fst w y) (Phi.fst w),
+   fun (u w : skObj B.fst) (g : skHom1 B.fst w x) (h : skHom1 B.fst u w) =>
+    let Huy := skHomCat B.fst u y
+    let src := (Phi.fst u).fst (skComp1 B.fst u w x g h)
+    let dst := skComp1 B.fst u w y ((Phi.fst w).fst g) h
+    let natGH := (Phi.snd.fst u w g h).fst
+    calc
+      cComp Huy src dst dst
+          (skHComp2 B.fst u w y ((Phi.fst w).fst g) ((Phi.fst w).fst g) h h
+            (skId2 B.fst w y ((Phi.fst w).fst g))
+            (skId2 B.fst u w h))
+          natGH
+        = cComp Huy src dst dst (skId2 B.fst u y dst) natGH :=
+          congrArg
+            (fun (k : skHom2 B.fst u y dst dst) => cComp Huy src dst dst k natGH)
+            (skHComp2Id B.fst u w y ((Phi.fst w).fst g) h)
+      _ = natGH := cIdLeft Huy src dst natGH
+      _ = cComp Huy src src dst natGH (skId2 B.fst u y src) :=
+          Eq.symm (cIdRight Huy src dst natGH))
+
+def vcompBicatYoneda2Cell (B : Bicat) (x y : skObj B.fst)
+    (Phi Psi Chi : BicatYonedaMor B x y)
+    (eta : BicatYoneda2Cell B x y Psi Chi)
+    (theta : BicatYoneda2Cell B x y Phi Psi) :
+    BicatYoneda2Cell B x y Phi Chi :=
+  (fun (w : skObj B.fst) =>
+    vcompNatTrans1 (skHomCat B.fst w x) (skHomCat B.fst w y)
+      (Phi.fst w) (Psi.fst w) (Chi.fst w)
+      (eta.fst w) (theta.fst w),
+   fun (u w : skObj B.fst) (g : skHom1 B.fst w x) (h : skHom1 B.fst u w) =>
+    let Huy := skHomCat B.fst u y
+    let gh := skComp1 B.fst u w x g h
+    let pU := (Phi.fst u).fst gh
+    let qU := (Psi.fst u).fst gh
+    let rU := (Chi.fst u).fst gh
+    let pW := (Phi.fst w).fst g
+    let qW := (Psi.fst w).fst g
+    let rW := (Chi.fst w).fst g
+    let pWh := skComp1 B.fst u w y pW h
+    let qWh := skComp1 B.fst u w y qW h
+    let rWh := skComp1 B.fst u w y rW h
+    let thW := (theta.fst w).fst g
+    let etW := (eta.fst w).fst g
+    let thU := (theta.fst u).fst gh
+    let etU := (eta.fst u).fst gh
+    let thWh := skHComp2 B.fst u w y pW qW h h thW (skId2 B.fst u w h)
+    let etWh := skHComp2 B.fst u w y qW rW h h etW (skId2 B.fst u w h)
+    let natP := (Phi.snd.fst u w g h).fst
+    let natQ := (Psi.snd.fst u w g h).fst
+    let natR := (Chi.snd.fst u w g h).fst
+    calc
+      cComp Huy pU pWh rWh
+          (skHComp2 B.fst u w y pW rW h h (skVComp2 B.fst w y pW qW rW etW thW) (skId2 B.fst u w h))
+          natP
+        = cComp Huy pU pWh rWh (cComp Huy pWh qWh rWh etWh thWh) natP :=
+          congrArg
+            (fun (k : skHom2 B.fst u y pWh rWh) => cComp Huy pU pWh rWh k natP)
+            (skRightWhisker_vcomp B.fst u w y pW qW rW h etW thW)
+      _ = cComp Huy pU qWh rWh etWh (cComp Huy pU pWh qWh thWh natP) :=
+          Eq.symm (cAssoc Huy pU pWh qWh rWh etWh thWh natP)
+      _ = cComp Huy pU qWh rWh etWh (cComp Huy pU qU qWh natQ thU) :=
+          congrArg (cComp Huy pU qWh rWh etWh) (theta.snd u w g h)
+      _ = cComp Huy pU qU rWh (cComp Huy qU qWh rWh etWh natQ) thU :=
+          cAssoc Huy pU qU qWh rWh etWh natQ thU
+      _ = cComp Huy pU qU rWh (cComp Huy qU rU rWh natR etU) thU :=
+          congrArg (fun (k : skHom2 B.fst u y qU rWh) => cComp Huy pU qU rWh k thU)
+            (eta.snd u w g h)
+      _ = cComp Huy pU rU rWh natR (cComp Huy pU qU rU etU thU) :=
+          Eq.symm (cAssoc Huy pU qU rU rWh natR etU thU))
+
+/-- The strictified Yoneda hom 1-category `BicatYonedaHomCat1 B x y : Cat1`. -/
+def BicatYonedaHomCat1 (B : Bicat) (x y : skObj B.fst) : Cat1 :=
+  (BicatYonedaMor B x y,
+    (BicatYoneda2Cell B x y,
+      (idBicatYoneda2Cell B x y,
+        (vcompBicatYoneda2Cell B x y,
+          (fun (Phi Psi : BicatYonedaMor B x y) (theta : BicatYoneda2Cell B x y Phi Psi) =>
+            bicatYoneda2Cell_ext B x y Phi Psi
+              (vcompBicatYoneda2Cell B x y Phi Psi Psi (idBicatYoneda2Cell B x y Psi) theta)
+              theta
+              (fun (w : skObj B.fst) (g : skHom1 B.fst w x) =>
+                cIdLeft (skHomCat B.fst w y) ((Phi.fst w).fst g) ((Psi.fst w).fst g)
+                  ((theta.fst w).fst g)),
+            (fun (Phi Psi : BicatYonedaMor B x y) (theta : BicatYoneda2Cell B x y Phi Psi) =>
+              bicatYoneda2Cell_ext B x y Phi Psi
+                (vcompBicatYoneda2Cell B x y Phi Phi Psi theta (idBicatYoneda2Cell B x y Phi))
+                theta
+                (fun (w : skObj B.fst) (g : skHom1 B.fst w x) =>
+                  cIdRight (skHomCat B.fst w y) ((Phi.fst w).fst g) ((Psi.fst w).fst g)
+                    ((theta.fst w).fst g)),
+             fun (Chi Phi Psi Omega : BicatYonedaMor B x y)
+                 (zeta : BicatYoneda2Cell B x y Psi Omega)
+                 (eta : BicatYoneda2Cell B x y Phi Psi)
+                 (theta : BicatYoneda2Cell B x y Chi Phi) =>
+              bicatYoneda2Cell_ext B x y Chi Omega
+                (vcompBicatYoneda2Cell B x y Chi Psi Omega zeta
+                  (vcompBicatYoneda2Cell B x y Chi Phi Psi eta theta))
+                (vcompBicatYoneda2Cell B x y Chi Phi Omega
+                  (vcompBicatYoneda2Cell B x y Phi Psi Omega zeta eta) theta)
+                (fun (w : skObj B.fst) (g : skHom1 B.fst w x) =>
+                  cAssoc (skHomCat B.fst w y)
+                    ((Chi.fst w).fst g) ((Phi.fst w).fst g) ((Psi.fst w).fst g) ((Omega.fst w).fst g)
+                    ((zeta.fst w).fst g) ((eta.fst w).fst g) ((theta.fst w).fst g))))))))
+
+/-- Yoneda embedding on 1-cells: `f ↦ (g ↦ f ∘ g)` with `natPre := α(f, g, h)`. -/
+def bicatYonedaEmbedObj (B : Bicat) (x y : skObj B.fst) (f : skHom1 B.fst x y) :
+    BicatYonedaMor B x y :=
+  (fun (w : skObj B.fst) => skPostcompFunctor1 B.fst w x y f,
+    (fun (u w : skObj B.fst) (g : skHom1 B.fst w x) (h : skHom1 B.fst u w) =>
+      (skAssoc B.fst u w x y f g h, B.snd.fst u w x y f g h),
+     fun (u w : skObj B.fst)
+         (g1 g2 : skHom1 B.fst w x) (h1 h2 : skHom1 B.fst u w)
+         (tg : skHom2 B.fst w x g1 g2) (th : skHom2 B.fst u w h1 h2) =>
+      skAssocNat B.fst u w x y f f g1 g2 h1 h2 (skId2 B.fst x y f) tg th))
+
+/-- Yoneda embedding on 2-cells: `(tf : f1 ⇒ f2) ↦ (g ↦ tf *_h id2_g)`. -/
+def bicatYonedaEmbedMor (B : Bicat) (x y : skObj B.fst)
+    (f1 f2 : skHom1 B.fst x y) (tf : skHom2 B.fst x y f1 f2) :
+    BicatYoneda2Cell B x y (bicatYonedaEmbedObj B x y f1) (bicatYonedaEmbedObj B x y f2) :=
+  (fun (w : skObj B.fst) => skPostcompNatTrans1 B.fst w x y f1 f2 tf,
+   fun (u w : skObj B.fst) (g : skHom1 B.fst w x) (h : skHom1 B.fst u w) =>
+    let gh := skComp1 B.fst u w x g h
+    calc
+      skVComp2 B.fst u y
+          (skComp1 B.fst u x y f1 gh)
+          (skComp1 B.fst u w y (skComp1 B.fst w x y f1 g) h)
+          (skComp1 B.fst u w y (skComp1 B.fst w x y f2 g) h)
+          (skHComp2 B.fst u w y
+            (skComp1 B.fst w x y f1 g)
+            (skComp1 B.fst w x y f2 g)
+            h h
+            (skHComp2 B.fst w x y f1 f2 g g tf (skId2 B.fst w x g))
+            (skId2 B.fst u w h))
+          (skAssoc B.fst u w x y f1 g h)
+        = skVComp2 B.fst u y
+            (skComp1 B.fst u x y f1 gh)
+            (skComp1 B.fst u x y f2 gh)
+            (skComp1 B.fst u w y (skComp1 B.fst w x y f2 g) h)
+            (skAssoc B.fst u w x y f2 g h)
+            (skHComp2 B.fst u x y f1 f2 gh gh
+              tf
+              (skHComp2 B.fst u w x g g h h (skId2 B.fst w x g) (skId2 B.fst u w h))) :=
+          skAssocNat B.fst u w x y f1 f2 g g h h tf (skId2 B.fst w x g) (skId2 B.fst u w h)
+      _ = skVComp2 B.fst u y
+            (skComp1 B.fst u x y f1 gh)
+            (skComp1 B.fst u x y f2 gh)
+            (skComp1 B.fst u w y (skComp1 B.fst w x y f2 g) h)
+            (skAssoc B.fst u w x y f2 g h)
+            (skHComp2 B.fst u x y f1 f2 gh gh tf (skId2 B.fst u x gh)) :=
+          congrArg
+            (fun (k : skHom2 B.fst u x gh gh) =>
+              skVComp2 B.fst u y
+                (skComp1 B.fst u x y f1 gh)
+                (skComp1 B.fst u x y f2 gh)
+                (skComp1 B.fst u w y (skComp1 B.fst w x y f2 g) h)
+                (skAssoc B.fst u w x y f2 g h)
+                (skHComp2 B.fst u x y f1 f2 gh gh tf k))
+            (skHComp2Id B.fst u w x g h))
+
+/-- The local Yoneda embedding 1-functor `Hom_B(x, y) -> BicatYonedaHomCat1 B x y`. -/
+def bicatYonedaEmbedFunctor1 (B : Bicat) (x y : skObj B.fst) :
+    Functor1 (skHomCat B.fst x y) (BicatYonedaHomCat1 B x y) :=
+  (bicatYonedaEmbedObj B x y,
+    (bicatYonedaEmbedMor B x y,
+      (fun (f : skHom1 B.fst x y) =>
+        bicatYoneda2Cell_ext B x y
+          (bicatYonedaEmbedObj B x y f)
+          (bicatYonedaEmbedObj B x y f)
+          (bicatYonedaEmbedMor B x y f f (skId2 B.fst x y f))
+          (idBicatYoneda2Cell B x y (bicatYonedaEmbedObj B x y f))
+          (fun (w : skObj B.fst) (g : skHom1 B.fst w x) => skHComp2Id B.fst w x y f g),
+       fun (f1 f2 f3 : skHom1 B.fst x y)
+           (tf2 : skHom2 B.fst x y f2 f3) (tf1 : skHom2 B.fst x y f1 f2) =>
+        bicatYoneda2Cell_ext B x y
+          (bicatYonedaEmbedObj B x y f1)
+          (bicatYonedaEmbedObj B x y f3)
+          (bicatYonedaEmbedMor B x y f1 f3 (skVComp2 B.fst x y f1 f2 f3 tf2 tf1))
+          (vcompBicatYoneda2Cell B x y
+            (bicatYonedaEmbedObj B x y f1)
+            (bicatYonedaEmbedObj B x y f2)
+            (bicatYonedaEmbedObj B x y f3)
+            (bicatYonedaEmbedMor B x y f2 f3 tf2)
+            (bicatYonedaEmbedMor B x y f1 f2 tf1))
+          (fun (w : skObj B.fst) (g : skHom1 B.fst w x) =>
+            skRightWhisker_vcomp B.fst w x y f1 f2 f3 g tf2 tf1))))
+
+/-- The local Yoneda evaluation 1-functor `BicatYonedaHomCat1 B x y -> Hom_B(x, y)` (`Φ ↦ Φ_x(id_x)`). -/
+def bicatYonedaEvalFunctor1 (B : Bicat) (x y : skObj B.fst) :
+    Functor1 (BicatYonedaHomCat1 B x y) (skHomCat B.fst x y) :=
+  (fun (Phi : BicatYonedaMor B x y) => (Phi.fst x).fst (skId1 B.fst x),
+    (fun (Phi Psi : BicatYonedaMor B x y) (theta : BicatYoneda2Cell B x y Phi Psi) =>
+      (theta.fst x).fst (skId1 B.fst x),
+      (fun (_ : BicatYonedaMor B x y) => rfl,
+       fun (_ _ _ : BicatYonedaMor B x y) (_ : _) (_ : _) => rfl)))
+
+/-- **Bicategorical Yoneda Theorem — Part 1 (Unit Natural Isomorphism `Eval ∘ Embed ≅ Id`)**:
+    Evaluating `(g ↦ f ∘ g)` at `id_x` yields `f ∘ id_x ≅ f` naturally in `f` via `ρ_f`! -/
+def bicatYonedaEval_comp_embed_natTrans (B : Bicat) (x y : skObj B.fst) :
+    NatTrans1 (skHomCat B.fst x y) (skHomCat B.fst x y)
+      (compFunctor1 (skHomCat B.fst x y) (BicatYonedaHomCat1 B x y) (skHomCat B.fst x y)
+        (bicatYonedaEvalFunctor1 B x y)
+        (bicatYonedaEmbedFunctor1 B x y))
+      (idFunctor1 (skHomCat B.fst x y)) :=
+  (fun (f : skHom1 B.fst x y) => skRightUnitor B.fst x y f,
+   fun (f1 f2 : skHom1 B.fst x y) (tf : skHom2 B.fst x y f1 f2) =>
+    Eq.symm (skRightUnitorNat B.fst x y f1 f2 tf))
+
+def bicatYonedaEval_comp_embed_iso (B : Bicat) (x y : skObj B.fst) :
+    Iso1 (FunctorCat1 (skHomCat B.fst x y) (skHomCat B.fst x y) (skHSet2 B.fst x y))
+      (compFunctor1 (skHomCat B.fst x y) (BicatYonedaHomCat1 B x y) (skHomCat B.fst x y)
+        (bicatYonedaEvalFunctor1 B x y)
+        (bicatYonedaEmbedFunctor1 B x y))
+      (idFunctor1 (skHomCat B.fst x y)) :=
+  (bicatYonedaEval_comp_embed_natTrans B x y,
+    natTrans1_pointwiseIso_isIso
+      (skHomCat B.fst x y)
+      (skHomCat B.fst x y)
+      (skHSet2 B.fst x y)
+      (compFunctor1 (skHomCat B.fst x y) (BicatYonedaHomCat1 B x y) (skHomCat B.fst x y)
+        (bicatYonedaEvalFunctor1 B x y)
+        (bicatYonedaEmbedFunctor1 B x y))
+      (idFunctor1 (skHomCat B.fst x y))
+      (bicatYonedaEval_comp_embed_natTrans B x y)
+      (fun (f : skHom1 B.fst x y) => B.snd.snd.snd x y f))
+
+/-- **Bicategorical Yoneda Theorem — Part 2 (Essential Surjectivity / Pointwise Counit `Φ_w ≅ (Embed (Eval Φ))_w`)**:
+    For every `Φ : BicatYonedaMor B x y` and `w : skObj B.fst`,
+    `g ↦ natPre_{w, x}(id_x, g) ∘ Φ_w(λ_g)` is a natural isomorphism `Φ_w(g) ≅ Φ_x(id_x) ∘ g`
+    in `FunctorCat1 (Hom_B(w, x)) (Hom_B(w, y))`! -/
+def bicatYonedaCounitNatTrans (B : Bicat) (x y : skObj B.fst)
+    (Phi : BicatYonedaMor B x y) (w : skObj B.fst) :
+    NatTrans1 (skHomCat B.fst w x) (skHomCat B.fst w y)
+      (Phi.fst w)
+      (((bicatYonedaEmbedFunctor1 B x y).fst ((bicatYonedaEvalFunctor1 B x y).fst Phi)).fst w) :=
+  let Hwy := skHomCat B.fst w y
+  let Hwx := skHomCat B.fst w x
+  let idX := skId1 B.fst x
+  let phiId := (Phi.fst x).fst idX
+  let PhiW := Phi.fst w
+  (fun (g : skHom1 B.fst w x) =>
+    cComp Hwy
+      (PhiW.fst g)
+      (PhiW.fst (skComp1 B.fst w x x idX g))
+      (skComp1 B.fst w x y phiId g)
+      (Phi.snd.fst w x idX g).fst
+      (PhiW.snd.fst g (skComp1 B.fst w x x idX g) (skLeftUnitor B.fst w x g)),
+   fun (g1 g2 : skHom1 B.fst w x) (tg : skHom2 B.fst w x g1 g2) =>
+    let ig1 := skComp1 B.fst w x x idX g1
+    let ig2 := skComp1 B.fst w x x idX g2
+    let pg1 := skComp1 B.fst w x y phiId g1
+    let pg2 := skComp1 B.fst w x y phiId g2
+    let lam1 := skLeftUnitor B.fst w x g1
+    let lam2 := skLeftUnitor B.fst w x g2
+    let nat1 := (Phi.snd.fst w x idX g1).fst
+    let nat2 := (Phi.snd.fst w x idX g2).fst
+    let idTg := skHComp2 B.fst w x x idX idX g1 g2 (skId2 B.fst x x idX) tg
+    let phiId_tg := skHComp2 B.fst w x y phiId phiId g1 g2 (skId2 B.fst x y phiId) tg
+    let hNatId :
+        cComp Hwy (PhiW.fst ig1) (PhiW.fst ig2) pg2 nat2 (PhiW.snd.fst ig1 ig2 idTg) =
+          cComp Hwy (PhiW.fst ig1) pg1 pg2 phiId_tg nat1 :=
+      calc
+        cComp Hwy (PhiW.fst ig1) (PhiW.fst ig2) pg2 nat2 (PhiW.snd.fst ig1 ig2 idTg)
+          = cComp Hwy (PhiW.fst ig1) pg1 pg2
+              (skHComp2 B.fst w x y phiId phiId g1 g2
+                ((Phi.fst x).snd.fst idX idX (skId2 B.fst x x idX))
+                tg)
+              nat1 :=
+            Eq.symm (Phi.snd.snd w x idX idX g1 g2 (skId2 B.fst x x idX) tg)
+        _ = cComp Hwy (PhiW.fst ig1) pg1 pg2 phiId_tg nat1 :=
+            congrArg
+              (fun (k : skHom2 B.fst x y phiId phiId) =>
+                cComp Hwy (PhiW.fst ig1) pg1 pg2
+                  (skHComp2 B.fst w x y phiId phiId g1 g2 k tg)
+                  nat1)
+              ((Phi.fst x).snd.snd.fst idX)
+    calc
+      cComp Hwy (PhiW.fst g1) (PhiW.fst g2) pg2
+          (cComp Hwy (PhiW.fst g2) (PhiW.fst ig2) pg2 nat2 (PhiW.snd.fst g2 ig2 lam2))
+          (PhiW.snd.fst g1 g2 tg)
+        = cComp Hwy (PhiW.fst g1) (PhiW.fst ig2) pg2
+            nat2
+            (cComp Hwy (PhiW.fst g1) (PhiW.fst g2) (PhiW.fst ig2)
+              (PhiW.snd.fst g2 ig2 lam2)
+              (PhiW.snd.fst g1 g2 tg)) :=
+          Eq.symm
+            (cAssoc Hwy (PhiW.fst g1) (PhiW.fst g2) (PhiW.fst ig2) pg2
+              nat2 (PhiW.snd.fst g2 ig2 lam2) (PhiW.snd.fst g1 g2 tg))
+      _ = cComp Hwy (PhiW.fst g1) (PhiW.fst ig2) pg2
+            nat2
+            (PhiW.snd.fst g1 ig2 (cComp Hwx g1 g2 ig2 lam2 tg)) :=
+          congrArg (cComp Hwy (PhiW.fst g1) (PhiW.fst ig2) pg2 nat2)
+            (Eq.symm (PhiW.snd.snd.snd g1 g2 ig2 lam2 tg))
+      _ = cComp Hwy (PhiW.fst g1) (PhiW.fst ig2) pg2
+            nat2
+            (PhiW.snd.fst g1 ig2 (cComp Hwx g1 ig1 ig2 idTg lam1)) :=
+          congrArg
+            (fun (k : skHom2 B.fst w x g1 ig2) =>
+              cComp Hwy (PhiW.fst g1) (PhiW.fst ig2) pg2 nat2 (PhiW.snd.fst g1 ig2 k))
+            (Eq.symm (skLeftUnitorNat B.fst w x g1 g2 tg))
+      _ = cComp Hwy (PhiW.fst g1) (PhiW.fst ig2) pg2
+            nat2
+            (cComp Hwy (PhiW.fst g1) (PhiW.fst ig1) (PhiW.fst ig2)
+              (PhiW.snd.fst ig1 ig2 idTg)
+              (PhiW.snd.fst g1 ig1 lam1)) :=
+          congrArg (cComp Hwy (PhiW.fst g1) (PhiW.fst ig2) pg2 nat2)
+            (PhiW.snd.snd.snd g1 ig1 ig2 idTg lam1)
+      _ = cComp Hwy (PhiW.fst g1) (PhiW.fst ig1) pg2
+            (cComp Hwy (PhiW.fst ig1) (PhiW.fst ig2) pg2 nat2 (PhiW.snd.fst ig1 ig2 idTg))
+            (PhiW.snd.fst g1 ig1 lam1) :=
+          cAssoc Hwy (PhiW.fst g1) (PhiW.fst ig1) (PhiW.fst ig2) pg2
+            nat2 (PhiW.snd.fst ig1 ig2 idTg) (PhiW.snd.fst g1 ig1 lam1)
+      _ = cComp Hwy (PhiW.fst g1) (PhiW.fst ig1) pg2
+            (cComp Hwy (PhiW.fst ig1) pg1 pg2 phiId_tg nat1)
+            (PhiW.snd.fst g1 ig1 lam1) :=
+          congrArg
+            (fun (k : skHom2 B.fst w y (PhiW.fst ig1) pg2) =>
+              cComp Hwy (PhiW.fst g1) (PhiW.fst ig1) pg2 k (PhiW.snd.fst g1 ig1 lam1))
+            hNatId
+      _ = cComp Hwy (PhiW.fst g1) pg1 pg2
+            phiId_tg
+            (cComp Hwy (PhiW.fst g1) (PhiW.fst ig1) pg1 nat1 (PhiW.snd.fst g1 ig1 lam1)) :=
+          Eq.symm
+            (cAssoc Hwy (PhiW.fst g1) (PhiW.fst ig1) pg1 pg2
+              phiId_tg nat1 (PhiW.snd.fst g1 ig1 lam1)))
+
+def bicatYonedaEmbed_comp_eval_pointwise_iso (B : Bicat) (x y : skObj B.fst)
+    (Phi : BicatYonedaMor B x y) (w : skObj B.fst) :
+    Iso1 (FunctorCat1 (skHomCat B.fst w x) (skHomCat B.fst w y) (skHSet2 B.fst w y))
+      (Phi.fst w)
+      (((bicatYonedaEmbedFunctor1 B x y).fst ((bicatYonedaEvalFunctor1 B x y).fst Phi)).fst w) :=
+  let Hwy := skHomCat B.fst w y
+  let Hwx := skHomCat B.fst w x
+  let idX := skId1 B.fst x
+  let phiId := (Phi.fst x).fst idX
+  let PhiW := Phi.fst w
+  (bicatYonedaCounitNatTrans B x y Phi w,
+    natTrans1_pointwiseIso_isIso
+      Hwx Hwy (skHSet2 B.fst w y)
+      PhiW
+      (((bicatYonedaEmbedFunctor1 B x y).fst ((bicatYonedaEvalFunctor1 B x y).fst Phi)).fst w)
+      (bicatYonedaCounitNatTrans B x y Phi w)
+      (fun (g : skHom1 B.fst w x) =>
+        (compIso1 Hwy
+          (PhiW.fst g)
+          (PhiW.fst (skComp1 B.fst w x x idX g))
+          (skComp1 B.fst w x y phiId g)
+          (Phi.snd.fst w x idX g)
+          (functor1MapIso Hwx Hwy PhiW g (skComp1 B.fst w x x idX g)
+            (skLeftUnitor B.fst w x g, B.snd.snd.fst w x g))).snd))
+
+/-- Key Triangle Inversion Identity (`0` axioms):
+    `ρ_f⁻¹ *_h id2_g = α(f, id_x, g) ∘_v (id2_f *_h λ_g)`. -/
+theorem skRightWhisker_rightUnitorInv_eq_triangle
+    (B : Bicat) (w x y : skObj B.fst)
+    (f : skHom1 B.fst x y) (g : skHom1 B.fst w x) :
+    skHComp2 B.fst w x y f (skComp1 B.fst x x y f (skId1 B.fst x)) g g
+      (bicatRightUnitorInv B x y f)
+      (skId2 B.fst w x g) =
+    skVComp2 B.fst w y
+      (skComp1 B.fst w x y f g)
+      (skComp1 B.fst w x y f (skComp1 B.fst w x x (skId1 B.fst x) g))
+      (skComp1 B.fst w x y (skComp1 B.fst x x y f (skId1 B.fst x)) g)
+      (skAssoc B.fst w x x y f (skId1 B.fst x) g)
+      (skHComp2 B.fst w x y f f g (skComp1 B.fst w x x (skId1 B.fst x) g)
+        (skId2 B.fst x y f)
+        (skLeftUnitor B.fst w x g)) :=
+  let Hwy := skHomCat B.fst w y
+  let idX := skId1 B.fst x
+  let fId := skComp1 B.fst x x y f idX
+  let fg := skComp1 B.fst w x y f g
+  let f_ig := skComp1 B.fst w x y f (skComp1 B.fst w x x idX g)
+  let fId_g := skComp1 B.fst w x y fId g
+  let L := skHComp2 B.fst w x y f fId g g (bicatRightUnitorInv B x y f) (skId2 B.fst w x g)
+  let R := skHComp2 B.fst w x y fId f g g (skRightUnitor B.fst x y f) (skId2 B.fst w x g)
+  let T :=
+    skVComp2 B.fst w y fg f_ig fId_g
+      (skAssoc B.fst w x x y f idX g)
+      (skHComp2 B.fst w x y f f g (skComp1 B.fst w x x idX g)
+        (skId2 B.fst x y f)
+        (skLeftUnitor B.fst w x g))
+  let hLR : cComp Hwy fId_g fg fId_g L R = skId2 B.fst w y fId_g :=
+    calc
+      cComp Hwy fId_g fg fId_g L R
+        = skHComp2 B.fst w x y fId fId g g
+            (skVComp2 B.fst x y fId f fId (bicatRightUnitorInv B x y f) (skRightUnitor B.fst x y f))
+            (skId2 B.fst w x g) :=
+          Eq.symm
+            (skRightWhisker_vcomp B.fst w x y fId f fId g
+              (bicatRightUnitorInv B x y f)
+              (skRightUnitor B.fst x y f))
+      _ = skHComp2 B.fst w x y fId fId g g (skId2 B.fst x y fId) (skId2 B.fst w x g) :=
+          congrArg
+            (fun (k : skHom2 B.fst x y fId fId) =>
+              skHComp2 B.fst w x y fId fId g g k (skId2 B.fst w x g))
+            (B.snd.snd.snd x y f).snd.fst
+      _ = skId2 B.fst w y fId_g := skHComp2Id B.fst w x y fId g
+  calc
+    L = cComp Hwy fg fg fId_g L (skId2 B.fst w y fg) :=
+        Eq.symm (cIdRight Hwy fg fId_g L)
+    _ = cComp Hwy fg fg fId_g L (cComp Hwy fg fId_g fg R T) :=
+        congrArg (cComp Hwy fg fg fId_g L) (Eq.symm (skTriangle B.fst w x y f g))
+    _ = cComp Hwy fg fId_g fId_g (cComp Hwy fId_g fg fId_g L R) T :=
+        cAssoc Hwy fg fId_g fg fId_g L R T
+    _ = cComp Hwy fg fId_g fId_g (skId2 B.fst w y fId_g) T :=
+        congrArg (fun (k : skHom2 B.fst w y fId_g fId_g) => cComp Hwy fg fId_g fId_g k T) hLR
+    _ = T := cIdLeft Hwy fg fId_g T
+
+def bicatYonedaUnembedMor (B : Bicat) (x y : skObj B.fst)
+    (f1 f2 : skHom1 B.fst x y)
+    (theta : BicatYoneda2Cell B x y (bicatYonedaEmbedObj B x y f1) (bicatYonedaEmbedObj B x y f2)) :
+    skHom2 B.fst x y f1 f2 :=
+  let idX := skId1 B.fst x
+  let f1Id := skComp1 B.fst x x y f1 idX
+  let f2Id := skComp1 B.fst x x y f2 idX
+  skVComp2 B.fst x y f1 f2Id f2
+    (skRightUnitor B.fst x y f2)
+    (skVComp2 B.fst x y f1 f1Id f2Id
+      ((theta.fst x).fst idX)
+      (bicatRightUnitorInv B x y f1))
+
+theorem bicatYonedaUnembed_embedMor (B : Bicat) (x y : skObj B.fst)
+    (f1 f2 : skHom1 B.fst x y) (tf : skHom2 B.fst x y f1 f2) :
+    bicatYonedaUnembedMor B x y f1 f2 (bicatYonedaEmbedMor B x y f1 f2 tf) = tf :=
+  let Hxy := skHomCat B.fst x y
+  let idX := skId1 B.fst x
+  let f1Id := skComp1 B.fst x x y f1 idX
+  let f2Id := skComp1 B.fst x x y f2 idX
+  let rho1 := skRightUnitor B.fst x y f1
+  let rho2 := skRightUnitor B.fst x y f2
+  let rho1Inv := bicatRightUnitorInv B x y f1
+  let tfId := skHComp2 B.fst x x y f1 f2 idX idX tf (skId2 B.fst x x idX)
+  calc
+    cComp Hxy f1 f2Id f2 rho2 (cComp Hxy f1 f1Id f2Id tfId rho1Inv)
+      = cComp Hxy f1 f1Id f2 (cComp Hxy f1Id f2Id f2 rho2 tfId) rho1Inv :=
+        cAssoc Hxy f1 f1Id f2Id f2 rho2 tfId rho1Inv
+    _ = cComp Hxy f1 f1Id f2 (cComp Hxy f1Id f1 f2 tf rho1) rho1Inv :=
+        congrArg
+          (fun (k : skHom2 B.fst x y f1Id f2) => cComp Hxy f1 f1Id f2 k rho1Inv)
+          (Eq.symm (skRightUnitorNat B.fst x y f1 f2 tf))
+    _ = cComp Hxy f1 f1 f2 tf (cComp Hxy f1 f1Id f1 rho1 rho1Inv) :=
+        Eq.symm (cAssoc Hxy f1 f1Id f1 f2 tf rho1 rho1Inv)
+    _ = cComp Hxy f1 f1 f2 tf (skId2 B.fst x y f1) :=
+        congrArg (cComp Hxy f1 f1 f2 tf) (B.snd.snd.snd x y f1).snd.snd
+    _ = tf := cIdRight Hxy f1 f2 tf
+
+theorem bicatYonedaEmbed_unembedMor (B : Bicat) (x y : skObj B.fst)
+    (f1 f2 : skHom1 B.fst x y)
+    (theta : BicatYoneda2Cell B x y (bicatYonedaEmbedObj B x y f1) (bicatYonedaEmbedObj B x y f2)) :
+    bicatYonedaEmbedMor B x y f1 f2 (bicatYonedaUnembedMor B x y f1 f2 theta) = theta :=
+  bicatYoneda2Cell_ext B x y
+    (bicatYonedaEmbedObj B x y f1)
+    (bicatYonedaEmbedObj B x y f2)
+    (bicatYonedaEmbedMor B x y f1 f2 (bicatYonedaUnembedMor B x y f1 f2 theta))
+    theta
+    (fun (w : skObj B.fst) (g : skHom1 B.fst w x) =>
+      let Hwy := skHomCat B.fst w y
+      let idX := skId1 B.fst x
+      let ig := skComp1 B.fst w x x idX g
+      let f1Id := skComp1 B.fst x x y f1 idX
+      let f2Id := skComp1 B.fst x x y f2 idX
+      let f1g := skComp1 B.fst w x y f1 g
+      let f2g := skComp1 B.fst w x y f2 g
+      let f1_ig := skComp1 B.fst w x y f1 ig
+      let f2_ig := skComp1 B.fst w x y f2 ig
+      let f1Id_g := skComp1 B.fst w x y f1Id g
+      let f2Id_g := skComp1 B.fst w x y f2Id g
+      let rho2 := skRightUnitor B.fst x y f2
+      let rho1Inv := bicatRightUnitorInv B x y f1
+      let thId := (theta.fst x).fst idX
+      let mid := skVComp2 B.fst x y f1 f1Id f2Id thId rho1Inv
+      let rho2_g := skHComp2 B.fst w x y f2Id f2 g g rho2 (skId2 B.fst w x g)
+      let thId_g := skHComp2 B.fst w x y f1Id f2Id g g thId (skId2 B.fst w x g)
+      let rho1Inv_g := skHComp2 B.fst w x y f1 f1Id g g rho1Inv (skId2 B.fst w x g)
+      let a1 := skAssoc B.fst w x x y f1 idX g
+      let a2 := skAssoc B.fst w x x y f2 idX g
+      let f1_lam := skHComp2 B.fst w x y f1 f1 g ig (skId2 B.fst x y f1) (skLeftUnitor B.fst w x g)
+      let f2_lam := skHComp2 B.fst w x y f2 f2 g ig (skId2 B.fst x y f2) (skLeftUnitor B.fst w x g)
+      let thW_g := (theta.fst w).fst g
+      let thW_ig := (theta.fst w).fst ig
+      calc
+        skHComp2 B.fst w x y f1 f2 g g
+            (skVComp2 B.fst x y f1 f2Id f2 rho2 mid)
+            (skId2 B.fst w x g)
+          = cComp Hwy f1g f2Id_g f2g rho2_g
+              (skHComp2 B.fst w x y f1 f2Id g g mid (skId2 B.fst w x g)) :=
+            skRightWhisker_vcomp B.fst w x y f1 f2Id f2 g rho2 mid
+        _ = cComp Hwy f1g f2Id_g f2g rho2_g (cComp Hwy f1g f1Id_g f2Id_g thId_g rho1Inv_g) :=
+            congrArg (cComp Hwy f1g f2Id_g f2g rho2_g)
+              (skRightWhisker_vcomp B.fst w x y f1 f1Id f2Id g thId rho1Inv)
+        _ = cComp Hwy f1g f2Id_g f2g rho2_g
+              (cComp Hwy f1g f1Id_g f2Id_g thId_g (cComp Hwy f1g f1_ig f1Id_g a1 f1_lam)) :=
+            congrArg
+              (fun (k : skHom2 B.fst w y f1g f1Id_g) =>
+                cComp Hwy f1g f2Id_g f2g rho2_g (cComp Hwy f1g f1Id_g f2Id_g thId_g k))
+              (skRightWhisker_rightUnitorInv_eq_triangle B w x y f1 g)
+        _ = cComp Hwy f1g f2Id_g f2g rho2_g
+              (cComp Hwy f1g f1_ig f2Id_g (cComp Hwy f1_ig f1Id_g f2Id_g thId_g a1) f1_lam) :=
+            congrArg (cComp Hwy f1g f2Id_g f2g rho2_g)
+              (cAssoc Hwy f1g f1_ig f1Id_g f2Id_g thId_g a1 f1_lam)
+        _ = cComp Hwy f1g f2Id_g f2g rho2_g
+              (cComp Hwy f1g f1_ig f2Id_g (cComp Hwy f1_ig f2_ig f2Id_g a2 thW_ig) f1_lam) :=
+            congrArg
+              (fun (k : skHom2 B.fst w y f1_ig f2Id_g) =>
+                cComp Hwy f1g f2Id_g f2g rho2_g (cComp Hwy f1g f1_ig f2Id_g k f1_lam))
+              (theta.snd w x idX g)
+        _ = cComp Hwy f1g f2Id_g f2g rho2_g
+              (cComp Hwy f1g f2_ig f2Id_g a2 (cComp Hwy f1g f1_ig f2_ig thW_ig f1_lam)) :=
+            congrArg (cComp Hwy f1g f2Id_g f2g rho2_g)
+              (Eq.symm (cAssoc Hwy f1g f1_ig f2_ig f2Id_g a2 thW_ig f1_lam))
+        _ = cComp Hwy f1g f2Id_g f2g rho2_g
+              (cComp Hwy f1g f2_ig f2Id_g a2 (cComp Hwy f1g f2g f2_ig f2_lam thW_g)) :=
+            congrArg
+              (fun (k : skHom2 B.fst w y f1g f2_ig) =>
+                cComp Hwy f1g f2Id_g f2g rho2_g (cComp Hwy f1g f2_ig f2Id_g a2 k))
+              ((theta.fst w).snd g ig (skLeftUnitor B.fst w x g))
+        _ = cComp Hwy f1g f2Id_g f2g rho2_g
+              (cComp Hwy f1g f2g f2Id_g (cComp Hwy f2g f2_ig f2Id_g a2 f2_lam) thW_g) :=
+            congrArg (cComp Hwy f1g f2Id_g f2g rho2_g)
+              (cAssoc Hwy f1g f2g f2_ig f2Id_g a2 f2_lam thW_g)
+        _ = cComp Hwy f1g f2g f2g
+              (cComp Hwy f2g f2Id_g f2g rho2_g (cComp Hwy f2g f2_ig f2Id_g a2 f2_lam))
+              thW_g :=
+            cAssoc Hwy f1g f2g f2Id_g f2g rho2_g (cComp Hwy f2g f2_ig f2Id_g a2 f2_lam) thW_g
+        _ = cComp Hwy f1g f2g f2g (skId2 B.fst w y f2g) thW_g :=
+            congrArg
+              (fun (k : skHom2 B.fst w y f2g f2g) => cComp Hwy f1g f2g f2g k thW_g)
+              (skTriangle B.fst w x y f2 g)
+        _ = thW_g := cIdLeft Hwy f1g f2g thW_g)
+
+/-- **Bicategorical Yoneda Theorem — Part 3 (Exact 2-Cell Full Faithfulness `≃`, `0` Axioms)**:
+    For every `B : Bicat` and `f1, f2 : skHom1 B.fst x y`, the local Yoneda embedding
+    induces a constructive `TypeEquiv` on 2-cells! -/
+def bicatYonedaEmbed_fullFaithful_equiv (B : Bicat) (x y : skObj B.fst)
+    (f1 f2 : skHom1 B.fst x y) :
+    skHom2 B.fst x y f1 f2 ≃
+      BicatYoneda2Cell B x y (bicatYonedaEmbedObj B x y f1) (bicatYonedaEmbedObj B x y f2) :=
+  (bicatYonedaEmbedMor B x y f1 f2,
+    (bicatYonedaUnembedMor B x y f1 f2,
+      (bicatYonedaUnembed_embedMor B x y f1 f2,
+       bicatYonedaEmbed_unembedMor B x y f1 f2)))
+
+end HigherCategory

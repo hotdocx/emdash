@@ -1,0 +1,1357 @@
+/- Associative monoidal presentations and their split spine coordinates.
+   The comparison covers whole maps, icons and their specified laws.
+   The degreewise products alone do not define a full simplicial diagram.
+   The list construction is untruncated. The homomorphism universal
+   property below is stated for set-valued targets. -/
+import HoTT.Spectra
+import HigherCategory.ContextualSimplexAction
+import HigherCategory.NativeConcreteCategoriesAndAlgebraicSIP
+import HigherAlgebra.PathGroupoidActions
+import HigherAlgebra.AssociativeSpines
+
+namespace HigherAlgebra
+
+-- On path presentations the arrow operation agrees with a native
+-- functor on every path. Its higher action can be used without a cutoff.
+def realizeFunction (X Y : Type) (f : X -> Y) : Functor (Path X) (Path Y) :=
+  fun^f (x : Path X) : Path Y => f x
+
+def realizeMap (X Y : Type) (F : GMap (pathGroupoidCore X) (pathGroupoidCore Y)) :
+    Functor (Path X) (Path Y) :=
+  realizeFunction X Y (@GMap.obj (pathGroupoidCore X) (pathGroupoidCore Y) F)
+
+theorem realizeCell (X Y : Type) (F : GMap (pathGroupoidCore X) (pathGroupoidCore Y))
+    (x y : X) (p : x = y) :
+    (realizeMap X Y F).map1 x y p = @GMap.cell (pathGroupoidCore X) (pathGroupoidCore Y) F x y p :=
+  Eq.rec X x
+    (fun z q => (realizeMap X Y F).map1 x z q = @GMap.cell (pathGroupoidCore X) (pathGroupoidCore Y) F x z q)
+    (Eq.symm (@GMap.onId (pathGroupoidCore X) (pathGroupoidCore Y) F x)) y p
+
+theorem realizeFlag (X Y : Type) (F : GMap (pathGroupoidCore X) (pathGroupoidCore Y))
+    (x y : X) (p : x = y) (n : Nat)
+    (s : Geometry.Flags n (PathOut (PathOut (Path X) x) (y,p))) :
+    (Geometry.send (Nat.succ (Nat.succ n)) (Path X) (Path Y) (realizeMap X Y F) (x,((y,p),s))).snd.fst.snd =
+      @GMap.cell (pathGroupoidCore X) (pathGroupoidCore Y) F x y p :=
+  realizeCell X Y F x y p
+
+def realizePath (X Y : Type) (a b : X -> Y) (p : a = b) :
+    Obj (Hom (FunCatCart (Path X) (Path Y)) (realizeFunction X Y a) (realizeFunction X Y b)) :=
+  (coreIncl (FunCatCart (Path X) (Path Y))).map1 (realizeFunction X Y a) (realizeFunction X Y b)
+    (congrArg (realizeFunction X Y) p)
+
+theorem realizePathBeta (X Y : Type) (a b : X -> Y) (p : a = b) (x : X) :
+    (realizePath X Y a b p).atObj x = (Spectra.__funextEquiv X Y a b).fst p x :=
+  Eq.rec (X -> Y) a
+    (fun c q => (realizePath X Y a c q).atObj x = (Spectra.__funextEquiv X Y a c).fst q x)
+    rfl b p
+
+def realizeNatural (X Y : Type) (F H : GMap (pathGroupoidCore X) (pathGroupoidCore Y))
+    (t : GNatural (pathGroupoidCore X) (pathGroupoidCore Y) F H) :
+    Obj (Hom (FunCatCart (Path X) (Path Y)) (realizeMap X Y F) (realizeMap X Y H)) :=
+  let a := @GMap.obj (pathGroupoidCore X) (pathGroupoidCore Y) F
+  let b := @GMap.obj (pathGroupoidCore X) (pathGroupoidCore Y) H
+  realizePath X Y a b ((Spectra.__funextEquiv X Y a b).snd.fst
+    (@GNatural.component (pathGroupoidCore X) (pathGroupoidCore Y) F H t))
+
+theorem realizeNaturalBeta (X Y : Type) (F H : GMap (pathGroupoidCore X) (pathGroupoidCore Y))
+    (t : GNatural (pathGroupoidCore X) (pathGroupoidCore Y) F H) (x : X) :
+    (realizeNatural X Y F H t).atObj x =
+      @GNatural.component (pathGroupoidCore X) (pathGroupoidCore Y) F H t x :=
+  let a := @GMap.obj (pathGroupoidCore X) (pathGroupoidCore Y) F
+  let b := @GMap.obj (pathGroupoidCore X) (pathGroupoidCore Y) H
+  realizePathBeta X Y a b ((Spectra.__funextEquiv X Y a b).snd.fst
+    (@GNatural.component (pathGroupoidCore X) (pathGroupoidCore Y) F H t)) x
+
+def circlePoint : GMap (pathGroupoidCore Unit) (pathGroupoidCore Circle) :=
+  gConstant (pathGroupoidCore Unit) (pathGroupoidCore Circle) Circle.base
+
+def circleComponent (p : Circle.base = Circle.base) :
+    GNatural (pathGroupoidCore Unit) (pathGroupoidCore Circle) circlePoint circlePoint :=
+  basedNatural (pathGroupoidCore Unit) (pathGroupoidCore Circle) (basedPaths Unit)
+    circlePoint circlePoint (fun _ => p)
+
+theorem realizedLoopSurvives
+    (h : (realizeNatural Unit Circle circlePoint circlePoint (circleComponent Circle.loop)).atObj tt =
+      (realizeNatural Unit Circle circlePoint circlePoint (circleComponent rfl)).atObj tt) : Empty :=
+  Circle.loop_ne_refl
+    (Eq.trans (Eq.symm (realizeNaturalBeta Unit Circle circlePoint circlePoint (circleComponent Circle.loop) tt))
+      (Eq.trans h (realizeNaturalBeta Unit Circle circlePoint circlePoint (circleComponent rfl) tt)))
+
+
+-- ============================================================================
+-- 1. Native Pointed 1-Object `PseudoCat` Endomorphism Extraction (`WeakPath`)
+-- ============================================================================
+
+/-- Endomorphism carrier `Hom_C(pt, pt)` of any native `PseudoCat 0` at basepoint `pt : Obj C`. -/
+def pseudoCatEndoObj (C : PseudoCat 0) (pt : Obj C) : Type :=
+  Obj (Hom C pt pt)
+
+def pseudoCatEndoUnit (C : PseudoCat 0) (pt : Obj C) : pseudoCatEndoObj C pt :=
+  idCat C pt
+
+def pseudoCatEndoMul (C : PseudoCat 0) (pt : Obj C)
+    (f g : pseudoCatEndoObj C pt) : pseudoCatEndoObj C pt :=
+  compCat C g f
+
+def pseudoCatEndoAssocCell (C : PseudoCat 0) (pt : Obj C)
+    (f g h : pseudoCatEndoObj C pt) :
+    Obj (Hom (Hom C pt pt)
+      (compCat C h (compCat C g f))
+      (compCat C (compCat C h g) f)) :=
+  cassoc C pt pt pt pt h g f
+
+def pseudoCatEndoLeftUnitCell (C : PseudoCat 0) (pt : Obj C)
+    (f : pseudoCatEndoObj C pt) :
+    Obj (Hom (Hom C pt pt) f (compCat C (idCat C pt) f)) :=
+  clunitor C pt pt f
+
+def pseudoCatEndoRightUnitCell (C : PseudoCat 0) (pt : Obj C)
+    (f : pseudoCatEndoObj C pt) :
+    Obj (Hom (Hom C pt pt) (compCat C f (idCat C pt)) f) :=
+  crunitor C pt pt f
+
+theorem circleWeakPathEndo_carrier_rfl :
+    pseudoCatEndoObj (WeakPath Circle) Circle.base = (Circle.base = Circle.base) :=
+  rfl
+
+def circleWeakPathEndoGen : pseudoCatEndoObj (WeakPath Circle) Circle.base :=
+  Circle.loop
+
+theorem circleWeakPathEndo_not_isProp
+    (hProp : IsProp (pseudoCatEndoObj (WeakPath Circle) Circle.base)) : Empty :=
+  Circle.loop_ne_refl
+    (hProp circleWeakPathEndoGen (pseudoCatEndoUnit (WeakPath Circle) Circle.base))
+
+/-- **Discrete `MonoidCat` Recovery (`0` Axioms)**:
+    Every set-level monoid `M : Obj HigherCategory.MonoidCat` embeds into both
+    `PointedOneObjGroupoidMonoid` and `ReducedAssocSegalGroupoid`, and any 0-truncated
+    path-Hom `PointedOneObjGroupoidMonoid` recovers an `Obj HigherCategory.MonoidCat`! -/
+def monoidCatObjToOneObj (M : Obj HigherCategory.MonoidCat) : PointedOneObjGroupoidMonoid :=
+  let C := M.fst
+  let hSetC : IsSetGrpd C := HigherCategory.monSet M.snd
+  let e : C := HigherCategory.monOne M.snd
+  let mul : C -> C -> C := HigherCategory.monMul M.snd
+  let assoc : forall (x y z : C), mul (mul x y) z = mul x (mul y z) := HigherCategory.monAssoc M.snd
+  let lUnit : forall (x : C), mul e x = x := HigherCategory.monOneMul M.snd
+  let rUnit : forall (x : C), mul x e = x := HigherCategory.monMulOne M.snd
+  @PointedOneObjGroupoidMonoid.mk
+    (pathGroupoidCore C)
+    e
+    (pathTensor C mul)
+    (pathAssociator C mul assoc)
+    (pathLeft C e mul lUnit)
+    (pathRight C e mul rUnit)
+    (fun (w x y z : C) =>
+      hSetC (mul (mul (mul w x) y) z) (mul w (mul x (mul y z)))
+        (Eq.trans
+          (ks5_congrArg2 mul (assoc w x y) (rfl : z = z))
+          (Eq.trans (assoc w (mul x y) z) (ks5_congrArg2 mul (rfl : w = w) (assoc x y z))))
+        (Eq.trans (assoc (mul w x) y z) (assoc w x (mul y z))))
+    (fun (x y : C) =>
+      hSetC (mul (mul x e) y) (mul x y)
+        (Eq.trans (assoc x e y) (ks5_congrArg2 mul (rfl : x = x) (lUnit y)))
+        (ks5_congrArg2 mul (rUnit x) (rfl : y = y)))
+
+def pathOneObjToMonoidCatObj
+    (M : Type)
+    (hSetM : IsSetGrpd M)
+    (e : M)
+    (mul : M -> M -> M)
+    (assoc : forall (x y z : M), mul (mul x y) z = mul x (mul y z))
+    (lUnit : forall (x : M), mul e x = x)
+    (rUnit : forall (x : M), mul x e = x) :
+    Obj HigherCategory.MonoidCat :=
+  (M, (hSetM, (e, (mul, (assoc, (lUnit, rUnit))))))
+
+theorem monoidCatObj_oneObj_carrier_roundtrip_rfl (M : Obj HigherCategory.MonoidCat) :
+    @GroupoidCore1.GObj (@PointedOneObjGroupoidMonoid.G (monoidCatObjToOneObj M)) = M.fst :=
+  rfl
+
+-- The tensorator and associator examples use the same XOR action on arrows.
+def ks5Xor (a b : Bool) : Bool :=
+  if a then (if b then false else true) else b
+
+def ks5And (a b : Bool) : Bool :=
+  if a then b else false
+
+def ks5Xor_false_left (b : Bool) : ks5Xor false b = b :=
+  rfl
+
+theorem ks5Xor_false_right (b : Bool) : ks5Xor b false = b :=
+  Bool.rec (fun (u : Bool) => ks5Xor u false = u) rfl rfl b
+
+theorem ks5Xor_self (b : Bool) : ks5Xor b b = false :=
+  Bool.rec (fun (u : Bool) => ks5Xor u u = false) rfl rfl b
+
+theorem ks5Xor_comm (a b : Bool) : ks5Xor a b = ks5Xor b a :=
+  Bool.rec
+    (fun (u : Bool) => ks5Xor u b = ks5Xor b u)
+    (Eq.symm (ks5Xor_false_right b))
+    (Bool.rec (fun (v : Bool) => ks5Xor true v = ks5Xor v true) rfl rfl b)
+    a
+
+theorem ks5Xor_assoc (a b c : Bool) :
+    ks5Xor (ks5Xor a b) c = ks5Xor a (ks5Xor b c) :=
+  Bool.rec
+    (fun (u : Bool) => ks5Xor (ks5Xor u b) c = ks5Xor u (ks5Xor b c))
+    rfl
+    (Bool.rec
+      (fun (v : Bool) => ks5Xor (ks5Xor true v) c = ks5Xor true (ks5Xor v c))
+      rfl
+      (Bool.rec
+        (fun (w : Bool) => ks5Xor (ks5Xor true true) w = ks5Xor true (ks5Xor true w))
+        rfl
+        rfl
+        c)
+      b)
+    a
+
+theorem ks5Xor_cancel_left (a x y : Bool) (h : ks5Xor a x = ks5Xor a y) : x = y :=
+  calc
+    x = ks5Xor false x := rfl
+    _ = ks5Xor (ks5Xor a a) x := congrArg (fun (u : Bool) => ks5Xor u x) (Eq.symm (ks5Xor_self a))
+    _ = ks5Xor a (ks5Xor a x) := ks5Xor_assoc a a x
+    _ = ks5Xor a (ks5Xor a y) := congrArg (ks5Xor a) h
+    _ = ks5Xor (ks5Xor a a) y := Eq.symm (ks5Xor_assoc a a y)
+    _ = ks5Xor false y := congrArg (fun (u : Bool) => ks5Xor u y) (ks5Xor_self a)
+    _ = y := rfl
+
+/-- Discrete `C₂ = (Bool, false, xor)` as a `PointedOneObjGroupoidMonoid`. -/
+def c2DiscOneObj : PointedOneObjGroupoidMonoid :=
+  @PointedOneObjGroupoidMonoid.mk
+    (pathGroupoidCore Bool)
+    false
+    (pathTensor Bool ks5Xor)
+    (pathAssociator Bool ks5Xor ks5Xor_assoc)
+    (pathLeft Bool false ks5Xor ks5Xor_false_left)
+    (pathRight Bool false ks5Xor ks5Xor_false_right)
+    (fun (w x y z : Bool) =>
+      HigherCategory.cc3_bool_isSet
+        (ks5Xor (ks5Xor (ks5Xor w x) y) z)
+        (ks5Xor w (ks5Xor x (ks5Xor y z)))
+        (Eq.trans
+          (ks5_congrArg2 ks5Xor (ks5Xor_assoc w x y) (rfl : z = z))
+          (Eq.trans (ks5Xor_assoc w (ks5Xor x y) z) (ks5_congrArg2 ks5Xor (rfl : w = w) (ks5Xor_assoc x y z))))
+        (Eq.trans (ks5Xor_assoc (ks5Xor w x) y z) (ks5Xor_assoc w x (ks5Xor y z))))
+    (fun (x y : Bool) =>
+      HigherCategory.cc3_bool_isSet
+        (ks5Xor (ks5Xor x false) y)
+        (ks5Xor x y)
+        (Eq.trans (ks5Xor_assoc x false y) (ks5_congrArg2 ks5Xor (rfl : x = x) rfl))
+        (ks5_congrArg2 ks5Xor (ks5Xor_false_right x) (rfl : y = y)))
+
+/-- 1-object delooping groupoid `BC₂` (`GObj = Unit`, `GHom * * = Bool` under `xor`). -/
+def bc2GroupoidCore : GroupoidCore1 :=
+  @GroupoidCore1.mk
+    Unit
+    (fun (_ _ : Unit) => Bool)
+    (fun (_ : Unit) => false)
+    (fun (_ _ _ : Unit) (b2 b1 : Bool) => ks5Xor b2 b1)
+    (fun (_ _ : Unit) (b : Bool) => b)
+    (fun (_ _ _ _ : Unit) (h g f : Bool) => Eq.symm (ks5Xor_assoc h g f))
+    (fun (_ _ : Unit) (f : Bool) => ks5Xor_false_left f)
+    (fun (_ _ : Unit) (f : Bool) => ks5Xor_false_right f)
+    (fun (_ _ : Unit) (f : Bool) => ks5Xor_self f)
+    (fun (_ _ : Unit) (f : Bool) => ks5Xor_self f)
+
+theorem bc2_interchange_pentagon (_ _ _ _ : Unit) :
+    ks5Xor (ks5Xor (ks5Xor false false) false) (ks5Xor false false) =
+      ks5Xor false false :=
+  rfl
+
+theorem xorInterchange (a b c d : Bool) :
+    ks5Xor (ks5Xor a b) (ks5Xor c d) = ks5Xor (ks5Xor a c) (ks5Xor b d) :=
+  calc
+    ks5Xor (ks5Xor a b) (ks5Xor c d) = ks5Xor a (ks5Xor b (ks5Xor c d)) := ks5Xor_assoc a b (ks5Xor c d)
+    _ = ks5Xor a (ks5Xor (ks5Xor b c) d) := congrArg (ks5Xor a) (Eq.symm (ks5Xor_assoc b c d))
+    _ = ks5Xor a (ks5Xor (ks5Xor c b) d) := congrArg (fun t => ks5Xor a (ks5Xor t d)) (ks5Xor_comm b c)
+    _ = ks5Xor a (ks5Xor c (ks5Xor b d)) := congrArg (ks5Xor a) (ks5Xor_assoc c b d)
+    _ = ks5Xor (ks5Xor a c) (ks5Xor b d) := Eq.symm (ks5Xor_assoc a c (ks5Xor b d))
+
+def bc2Tensor : Tensor bc2GroupoidCore :=
+  let G := bc2GroupoidCore
+  @GMap.mk (Sq G) G (fun _ => tt)
+    (fun _ _ p => ks5Xor p.fst p.snd) (fun _ => rfl)
+    (fun _ _ _ g f => xorInterchange g.fst f.fst g.snd f.snd)
+
+def bc2Associator : Assoc bc2GroupoidCore bc2Tensor :=
+  let G := bc2GroupoidCore
+  @GNatural.mk (Cube G) G (leftTriple G bc2Tensor) (rightTriple G bc2Tensor)
+    (fun _ => false)
+    (fun _ _ p => Eq.trans (ks5Xor_false_right (ks5Xor p.fst (ks5Xor p.snd.fst p.snd.snd)))
+        (Eq.symm (ks5Xor_assoc p.fst p.snd.fst p.snd.snd)))
+
+def bc2OneObj : PointedOneObjGroupoidMonoid :=
+  let G := bc2GroupoidCore
+  @PointedOneObjGroupoidMonoid.mk G tt bc2Tensor bc2Associator
+    (@GNatural.mk G G (unitLeft G tt bc2Tensor) (gId G) (fun _ => false)
+      (fun _ _ p => ks5Xor_false_right p))
+    (@GNatural.mk G G (unitRight G tt bc2Tensor) (gId G) (fun _ => false) (fun _ _ _ => rfl))
+    (fun _ _ _ _ => rfl) (fun _ _ => rfl)
+
+def c2Constant : GMap (baseG c2DiscOneObj) (baseG bc2OneObj) :=
+  gConstant (baseG c2DiscOneObj) (baseG bc2OneObj) tt
+
+def c2Tensorator (m : Bool -> Bool -> Bool) : Tensorator c2DiscOneObj bc2OneObj c2Constant :=
+  let A := c2DiscOneObj
+  let B := bc2OneObj
+  basedNatural (Sq (baseG A)) (baseG B) (basedSq (baseG A) (basedPaths Bool))
+    (tensorSource A B c2Constant) (tensorTarget A B c2Constant)
+    (fun p => m p.fst p.snd)
+
+/-- Non-trivial Schur / central-extension 2-cocycle `c₁(x, y) = x ∧ y` satisfies `δ² c₁ = 0`! -/
+theorem c1SchurCocycle_hexagon (x y z : Bool) :
+    ks5Xor false (ks5Xor (ks5And (ks5Xor x y) z) (ks5Xor (ks5And x y) false)) =
+      ks5Xor (ks5And x (ks5Xor y z)) (ks5Xor (ks5Xor false (ks5And y z)) false) :=
+  Bool.rec
+    (fun (ux : Bool) =>
+      ks5Xor false (ks5Xor (ks5And (ks5Xor ux y) z) (ks5Xor (ks5And ux y) false)) =
+        ks5Xor (ks5And ux (ks5Xor y z)) (ks5Xor (ks5Xor false (ks5And y z)) false))
+    (Bool.rec
+      (fun (uy : Bool) =>
+        ks5Xor false (ks5Xor (ks5And (ks5Xor false uy) z) (ks5Xor (ks5And false uy) false)) =
+          ks5Xor (ks5And false (ks5Xor uy z)) (ks5Xor (ks5Xor false (ks5And uy z)) false))
+      (Bool.rec
+        (fun (uz : Bool) =>
+          ks5Xor false (ks5Xor (ks5And false uz) false) =
+            ks5Xor false (ks5Xor (ks5And false uz) false))
+        rfl rfl z)
+      (Bool.rec
+        (fun (uz : Bool) =>
+          ks5Xor false (ks5Xor (ks5And true uz) false) =
+            ks5Xor false (ks5Xor (ks5And true uz) false))
+        rfl rfl z)
+      y)
+    (Bool.rec
+      (fun (uy : Bool) =>
+        ks5Xor false (ks5Xor (ks5And (ks5Xor true uy) z) (ks5Xor (ks5And true uy) false)) =
+          ks5Xor (ks5And true (ks5Xor uy z)) (ks5Xor (ks5Xor false (ks5And uy z)) false))
+      (Bool.rec
+        (fun (uz : Bool) =>
+          ks5Xor false (ks5Xor (ks5And true uz) false) =
+            ks5Xor uz (ks5Xor (ks5And false uz) false))
+        rfl rfl z)
+      (Bool.rec
+        (fun (uz : Bool) =>
+          ks5Xor false (ks5Xor (ks5And false uz) (ks5Xor true false)) =
+            ks5Xor (ks5Xor true uz) (ks5Xor (ks5And true uz) false))
+        rfl rfl z)
+      y)
+    x
+
+/-- Trivial monoidal structure `c₀(x, y) = false` on the constant functor `C₂ -> BC₂`. -/
+@[ha "4.1.2.6", vol1 "chapter-8", tag "EN_NC52A_H2_COCYCLE_MAP_SEPARATION" "NC-52a H^2(Z/2; Z/2) Monoidal Map Separation on C_2 -> BC_2"]
+def c2ToBC2TrivialMap : PointedOneObjMonoidalMap c2DiscOneObj bc2OneObj :=
+  @PointedOneObjMonoidalMap.mk
+    c2DiscOneObj
+    bc2OneObj
+    c2Constant
+    false
+    (c2Tensorator (fun _ _ => false))
+    (fun (_ _ _ : Bool) => rfl)
+    (fun (_ : Bool) => rfl)
+    (fun (_ : Bool) => rfl)
+
+/-- Twisted monoidal structure `c₁(x, y) = x ∧ y` on the **exact same** constant functor `C₂ -> BC₂`! -/
+def c2ToBC2TwistedMap : PointedOneObjMonoidalMap c2DiscOneObj bc2OneObj :=
+  @PointedOneObjMonoidalMap.mk
+    c2DiscOneObj
+    bc2OneObj
+    c2Constant
+    false
+    (c2Tensorator ks5And)
+    c1SchurCocycle_hexagon
+    (fun (_ : Bool) => rfl)
+    (fun (x : Bool) =>
+      Bool.rec
+        (fun (ux : Bool) => ks5Xor false (ks5Xor (ks5And ux false) (ks5Xor false false)) = false)
+        rfl rfl x)
+
+theorem c2ToBC2_same_underlying_rfl :
+    @PointedOneObjMonoidalMap.map1 c2DiscOneObj bc2OneObj c2ToBC2TrivialMap =
+      @PointedOneObjMonoidalMap.map1 c2DiscOneObj bc2OneObj c2ToBC2TwistedMap :=
+  rfl
+
+/-- **`NC-52a` (ii-b)**: Any monoidal natural equivalence `c2ToBC2TrivialMap ≃ c2ToBC2TwistedMap`
+    constructively implies `Empty` (`b(0) = 0` from `unitCoh`, while `mulCoh 1 1` forces `b(0) = 1`)! -/
+theorem c2ToBC2_h2_not_monoidally_equiv
+    (iso : OneObjMonoidalNatIso c2DiscOneObj bc2OneObj c2ToBC2TrivialMap c2ToBC2TwistedMap) : Empty :=
+  let b : Bool -> Bool := @OneObjMonoidalNatIso.theta c2DiscOneObj bc2OneObj c2ToBC2TrivialMap c2ToBC2TwistedMap iso
+  let hUnit : ks5Xor (b false) false = false :=
+    @OneObjMonoidalNatIso.unitCoh c2DiscOneObj bc2OneObj c2ToBC2TrivialMap c2ToBC2TwistedMap iso
+  let hb0 : b false = false :=
+    Eq.trans (Eq.symm (ks5Xor_false_right (b false))) hUnit
+  let hMul11 : ks5Xor (b false) false = ks5Xor true (ks5Xor (b true) (b true)) :=
+    @OneObjMonoidalNatIso.mulCoh c2DiscOneObj bc2OneObj c2ToBC2TrivialMap c2ToBC2TwistedMap iso true true
+  let lhsEqFalse : ks5Xor (b false) false = false := hUnit
+  let rhsEqTrue : ks5Xor true (ks5Xor (b true) (b true)) = true :=
+    calc
+      ks5Xor true (ks5Xor (b true) (b true))
+        = ks5Xor true false := congrArg (ks5Xor true) (ks5Xor_self (b true))
+      _ = true := rfl
+  let _ := hb0
+  Bool.false_ne_true (Eq.trans (Eq.symm lhsEqFalse) (Eq.trans hMul11 rhsEqTrue))
+
+def prodSndBool {P : Type} (u : Prod P Bool) : Bool :=
+  u.snd
+
+theorem c2GradedHom_eq_of_snd
+    {x y : Bool} (u v : Prod (x = y) Bool) (h2 : u.snd = v.snd) :
+    u = v :=
+  ks5_prod_ext (HigherCategory.cc3_bool_isSet x y u.fst v.fst) h2
+
+/-- `C₂`-graded 1-groupoid (`GObj = Bool`, `GHom x y = (x = y) × Bool` under `xor`):
+    each graded component `x ∈ C₂` has automorphism 2-group `C₂ = Bool`. -/
+def c2GradedGroupoidCore : GroupoidCore1 :=
+  @GroupoidCore1.mk
+    Bool
+    (fun (x y : Bool) => Prod (x = y) Bool)
+    (fun (x : Bool) => ((rfl : x = x), false))
+    (fun (x y z : Bool) (g : Prod (y = z) Bool) (f : Prod (x = y) Bool) =>
+      (Eq.trans f.fst g.fst, ks5Xor g.snd f.snd))
+    (fun (x y : Bool) (f : Prod (x = y) Bool) => (Eq.symm f.fst, f.snd))
+    (fun (w x y z : Bool) (h : Prod (y = z) Bool) (g : Prod (x = y) Bool) (f : Prod (w = x) Bool) =>
+      ks5_prod_ext
+        (HigherCategory.cc3_bool_isSet w z
+          (Eq.trans f.fst (Eq.trans g.fst h.fst))
+          (Eq.trans (Eq.trans f.fst g.fst) h.fst))
+        (Eq.symm (ks5Xor_assoc h.snd g.snd f.snd)))
+    (fun (x y : Bool) (f : Prod (x = y) Bool) =>
+      ks5_prod_ext
+        (HigherCategory.cc3_bool_isSet x y (Eq.trans f.fst rfl) f.fst)
+        (ks5Xor_false_left f.snd))
+    (fun (x y : Bool) (f : Prod (x = y) Bool) =>
+      ks5_prod_ext
+        (HigherCategory.cc3_bool_isSet x y (Eq.trans rfl f.fst) f.fst)
+        (ks5Xor_false_right f.snd))
+    (fun (x y : Bool) (f : Prod (x = y) Bool) =>
+      ks5_prod_ext
+        (HigherCategory.cc3_bool_isSet x x (Eq.trans f.fst (Eq.symm f.fst)) rfl)
+        (ks5Xor_self f.snd))
+    (fun (x y : Bool) (f : Prod (x = y) Bool) =>
+      ks5_prod_ext
+        (HigherCategory.cc3_bool_isSet y y (Eq.trans (Eq.symm f.fst) f.fst) rfl)
+        (ks5Xor_self f.snd))
+
+def dwOmega3 (x y z : Bool) : Bool :=
+  ks5And x (ks5And y z)
+
+def dwPentagonEq (w x y z : Bool) : Type :=
+  ks5Xor (ks5Xor (dwOmega3 x y z) (dwOmega3 w (ks5Xor x y) z)) (ks5Xor (dwOmega3 w x y) false) =
+    ks5Xor (dwOmega3 w x (ks5Xor y z)) (dwOmega3 (ks5Xor w x) y z)
+
+/-- **Dijkgraaf–Witten 3-Cocycle Pentagon Identity (`δ³ ω = 0` on `C₂⁴`, `0` Axioms)**:
+    `ω(x,y,z) ⊕ ω(w, x⊕y, z) ⊕ ω(w,x,y) = ω(w, x, y⊕z) ⊕ ω(w⊕x, y, z)` for all `w, x, y, z : Bool`! -/
+theorem dwOmega3_pentagon (w x y z : Bool) : dwPentagonEq w x y z :=
+  Bool.rec
+    (fun (uw : Bool) => dwPentagonEq uw x y z)
+    (Bool.rec
+      (fun (ux : Bool) => dwPentagonEq false ux y z)
+      (Bool.rec
+        (fun (uy : Bool) => dwPentagonEq false false uy z)
+        (Bool.rec (fun (uz : Bool) => dwPentagonEq false false false uz) rfl rfl z)
+        (Bool.rec (fun (uz : Bool) => dwPentagonEq false false true uz) rfl rfl z)
+        y)
+      (Bool.rec
+        (fun (uy : Bool) => dwPentagonEq false true uy z)
+        (Bool.rec (fun (uz : Bool) => dwPentagonEq false true false uz) rfl rfl z)
+        (Bool.rec (fun (uz : Bool) => dwPentagonEq false true true uz) rfl rfl z)
+        y)
+      x)
+    (Bool.rec
+      (fun (ux : Bool) => dwPentagonEq true ux y z)
+      (Bool.rec
+        (fun (uy : Bool) => dwPentagonEq true false uy z)
+        (Bool.rec (fun (uz : Bool) => dwPentagonEq true false false uz) rfl rfl z)
+        (Bool.rec (fun (uz : Bool) => dwPentagonEq true false true uz) rfl rfl z)
+        y)
+      (Bool.rec
+        (fun (uy : Bool) => dwPentagonEq true true uy z)
+        (Bool.rec (fun (uz : Bool) => dwPentagonEq true true false uz) rfl rfl z)
+        (Bool.rec (fun (uz : Bool) => dwPentagonEq true true true uz) rfl rfl z)
+        y)
+      x)
+    w
+
+theorem dwOmega3_triangle (x y : Bool) :
+    ks5Xor false (dwOmega3 x false y) = false :=
+  Bool.rec
+    (fun (ux : Bool) => ks5Xor false (dwOmega3 ux false y) = false)
+    rfl rfl x
+
+theorem gradedEq {x y : Bool} {u v : Prod (x = y) Bool} (h : u.snd = v.snd) : u = v :=
+  c2GradedHom_eq_of_snd u v h
+
+def gradedTensor : Tensor c2GradedGroupoidCore :=
+  let G := c2GradedGroupoidCore
+  @GMap.mk (Sq G) G
+    (fun v => ks5Xor v.fst v.snd)
+    (fun x y p => (ks5_congrArg2 ks5Xor p.fst.fst p.snd.fst, ks5Xor p.fst.snd p.snd.snd))
+    (fun _ => rfl)
+    (fun x y z g f => gradedEq (xorInterchange g.fst.snd f.fst.snd g.snd.snd f.snd.snd))
+
+theorem xorAssociatorNatural (a b c v u : Bool) (e : v = u) :
+    ks5Xor (ks5Xor a (ks5Xor b c)) v = ks5Xor u (ks5Xor (ks5Xor a b) c) :=
+  calc
+    ks5Xor (ks5Xor a (ks5Xor b c)) v = ks5Xor v (ks5Xor a (ks5Xor b c)) :=
+      ks5Xor_comm (ks5Xor a (ks5Xor b c)) v
+    _ = ks5Xor u (ks5Xor (ks5Xor a b) c) :=
+      ks5_congrArg2 ks5Xor e (Eq.symm (ks5Xor_assoc a b c))
+
+def gradedAssociator (w : Bool -> Bool -> Bool -> Bool) : Assoc c2GradedGroupoidCore gradedTensor :=
+  let G := c2GradedGroupoidCore
+  @GNatural.mk (Cube G) G (leftTriple G gradedTensor) (rightTriple G gradedTensor)
+    (fun x => (ks5Xor_assoc x.fst x.snd.fst x.snd.snd, w x.fst x.snd.fst x.snd.snd))
+    (fun x y p =>
+      let e := ks5_congrArg2
+        (fun (a : Bool) (t : Prod Bool Bool) => w a t.fst t.snd)
+        p.fst.fst (ks5_congrArg2 (fun (a b : Bool) => ((a,b) : Prod Bool Bool)) p.snd.fst.fst p.snd.snd.fst)
+      gradedEq (xorAssociatorNatural p.fst.snd p.snd.fst.snd p.snd.snd.snd
+        (w x.fst x.snd.fst x.snd.snd) (w y.fst y.snd.fst y.snd.snd) e))
+
+def gradedLeft : LeftUnit c2GradedGroupoidCore false gradedTensor :=
+  let G := c2GradedGroupoidCore
+  @GNatural.mk G G (unitLeft G false gradedTensor) (gId G)
+    (fun _ => (rfl,false)) (fun x y p => gradedEq (ks5Xor_false_right p.snd))
+
+def gradedRight : RightUnit c2GradedGroupoidCore false gradedTensor :=
+  let G := c2GradedGroupoidCore
+  @GNatural.mk G G (unitRight G false gradedTensor) (gId G)
+    (fun x => (ks5Xor_false_right x,false)) (fun x y p => gradedEq rfl)
+
+/-- Untwisted `C₂`-graded 2-groupoid (`α₀(x, y, z) = false`). -/
+def c2GradedUntwistedOneObj : PointedOneObjGroupoidMonoid :=
+  @PointedOneObjGroupoidMonoid.mk
+    c2GradedGroupoidCore
+    false
+    gradedTensor
+    (gradedAssociator (fun _ _ _ => false))
+    gradedLeft
+    gradedRight
+    (fun (w x y z : Bool) =>
+      c2GradedHom_eq_of_snd
+        (gComp c2GradedGroupoidCore
+          (gComp c2GradedGroupoidCore
+            ((ks5_congrArg2 ks5Xor (rfl : w = w) (ks5Xor_assoc x y z), ks5Xor false false))
+            (ks5Xor_assoc w (ks5Xor x y) z, false))
+          (ks5_congrArg2 ks5Xor (ks5Xor_assoc w x y) (rfl : z = z), ks5Xor false false))
+        (gComp c2GradedGroupoidCore
+          (ks5Xor_assoc w x (ks5Xor y z), false)
+          (ks5Xor_assoc (ks5Xor w x) y z, false))
+        rfl)
+    (fun (x y : Bool) =>
+      c2GradedHom_eq_of_snd
+        (gComp c2GradedGroupoidCore
+          (ks5_congrArg2 ks5Xor (rfl : x = x) (rfl : ks5Xor false y = y), ks5Xor false false)
+          (ks5Xor_assoc x false y, false))
+        (ks5_congrArg2 ks5Xor (ks5Xor_false_right x) (rfl : y = y), ks5Xor false false)
+        rfl)
+
+/-- Dijkgraaf–Witten twisted `C₂`-graded 2-groupoid (`ω(x, y, z) = x ∧ y ∧ z`)! -/
+@[ha "4.1.2.6", vol1 "chapter-8", tag "EN_NC52A_H3_DW_ASSOCIATOR_NONTRIVIAL" "NC-52a H^3(Z/2; Z/2) Dijkgraaf-Witten Pentagon Associator Non-Triviality"]
+def c2GradedDWOneObj : PointedOneObjGroupoidMonoid :=
+  @PointedOneObjGroupoidMonoid.mk
+    c2GradedGroupoidCore
+    false
+    gradedTensor
+    (gradedAssociator dwOmega3)
+    gradedLeft
+    gradedRight
+    (fun (w x y z : Bool) =>
+      c2GradedHom_eq_of_snd
+        (gComp c2GradedGroupoidCore
+          (gComp c2GradedGroupoidCore
+            (ks5_congrArg2 ks5Xor (rfl : w = w) (ks5Xor_assoc x y z), ks5Xor false (dwOmega3 x y z))
+            (ks5Xor_assoc w (ks5Xor x y) z, dwOmega3 w (ks5Xor x y) z))
+          (ks5_congrArg2 ks5Xor (ks5Xor_assoc w x y) (rfl : z = z), ks5Xor (dwOmega3 w x y) false))
+        (gComp c2GradedGroupoidCore
+          (ks5Xor_assoc w x (ks5Xor y z), dwOmega3 w x (ks5Xor y z))
+          (ks5Xor_assoc (ks5Xor w x) y z, dwOmega3 (ks5Xor w x) y z))
+        (dwOmega3_pentagon w x y z))
+    (fun (x y : Bool) =>
+      c2GradedHom_eq_of_snd
+        (gComp c2GradedGroupoidCore
+          (ks5_congrArg2 ks5Xor (rfl : x = x) (rfl : ks5Xor false y = y), ks5Xor false false)
+          (ks5Xor_assoc x false y, dwOmega3 x false y))
+        (ks5_congrArg2 ks5Xor (ks5Xor_false_right x) (rfl : y = y), ks5Xor false false)
+        (dwOmega3_triangle x y))
+
+/-- Direct cohomological 2-cochain obstruction lemma (`∀ η : Bool, ∀ b : Bool -> Bool -> Bool`):
+    no 2-cochain `b` with unitality `b(0, 1) = η = b(1, 0)` can cobound `ω(1, 1, 1) = 1`! -/
+theorem dwOmega3_no_2cochain_coboundary
+    (eta : Bool)
+    (b : Bool -> Bool -> Bool)
+    (hLeft1 : ks5Xor false (ks5Xor (b false true) (ks5Xor eta false)) = false)
+    (hRight1 : ks5Xor false (ks5Xor (b true false) (ks5Xor false eta)) = false)
+    (hHex111 :
+      ks5Xor false (ks5Xor (b false true) (ks5Xor (b true true) false)) =
+        ks5Xor (b true false) (ks5Xor (ks5Xor false (b true true)) true)) :
+    Empty :=
+  let hb01_xor_eta : ks5Xor (b false true) eta = false :=
+    calc
+      ks5Xor (b false true) eta
+        = ks5Xor (b false true) (ks5Xor eta false) :=
+          congrArg (ks5Xor (b false true)) (Eq.symm (ks5Xor_false_right eta))
+      _ = false := hLeft1
+  let hb01 : b false true = eta :=
+    ks5Xor_cancel_left (b false true) (b false true) eta
+      (Eq.trans (ks5Xor_self (b false true)) (Eq.symm hb01_xor_eta))
+  let hb10 : b true false = eta :=
+    ks5Xor_cancel_left (b true false) (b true false) eta
+      (Eq.trans (ks5Xor_self (b true false)) (Eq.symm hRight1))
+  let lhsSimp :
+      ks5Xor false (ks5Xor (b false true) (ks5Xor (b true true) false)) =
+        ks5Xor eta (b true true) :=
+    calc
+      ks5Xor false (ks5Xor (b false true) (ks5Xor (b true true) false))
+        = ks5Xor (b false true) (b true true) :=
+          congrArg (ks5Xor (b false true)) (ks5Xor_false_right (b true true))
+      _ = ks5Xor eta (b true true) :=
+          congrArg (fun (u : Bool) => ks5Xor u (b true true)) hb01
+  let rhsSimp :
+      ks5Xor (b true false) (ks5Xor (ks5Xor false (b true true)) true) =
+        ks5Xor (ks5Xor eta (b true true)) true :=
+    calc
+      ks5Xor (b true false) (ks5Xor (ks5Xor false (b true true)) true)
+        = ks5Xor eta (ks5Xor (b true true) true) :=
+          congrArg (fun (u : Bool) => ks5Xor u (ks5Xor (b true true) true)) hb10
+      _ = ks5Xor (ks5Xor eta (b true true)) true :=
+          Eq.symm (ks5Xor_assoc eta (b true true) true)
+  let t : Bool := ks5Xor eta (b true true)
+  let tEqTxor1 : ks5Xor t false = ks5Xor t true :=
+    calc
+      ks5Xor t false
+        = t := ks5Xor_false_right t
+      _ = ks5Xor false (ks5Xor (b false true) (ks5Xor (b true true) false)) := Eq.symm lhsSimp
+      _ = ks5Xor (b true false) (ks5Xor (ks5Xor false (b true true)) true) := hHex111
+      _ = ks5Xor t true := rhsSimp
+  Bool.false_ne_true (ks5Xor_cancel_left t false true tEqTxor1)
+
+/-- **`NC-52a` (iii-a)**: EVERY pointed monoidal map `F : c2GradedUntwistedOneObj -> c2GradedDWOneObj`
+    whose underlying object map is the identity (`F.map1 = fun x => x`, with arbitrary `F.map2`,
+    arbitrary `F.unitIso2`, and arbitrary `F.mulIso2`) constructively implies `Empty`! -/
+theorem dwAssociator_no_id_trivialization
+    (F : PointedOneObjMonoidalMap c2GradedUntwistedOneObj c2GradedDWOneObj)
+    (hMap1 : @PointedOneObjMonoidalMap.map1 c2GradedUntwistedOneObj c2GradedDWOneObj F = (fun (x : Bool) => x)) :
+    Empty :=
+  let map1Fn := @PointedOneObjMonoidalMap.map1 c2GradedUntwistedOneObj c2GradedDWOneObj F
+  let map2AtTrue : Prod (true = true) Bool -> Prod (map1Fn true = map1Fn true) Bool :=
+    @PointedOneObjMonoidalMap.map2 c2GradedUntwistedOneObj c2GradedDWOneObj F true true
+  let map2IdFn := @PointedOneObjMonoidalMap.map2Id c2GradedUntwistedOneObj c2GradedDWOneObj F
+  let eta : Bool := (@PointedOneObjMonoidalMap.unitIso2 c2GradedUntwistedOneObj c2GradedDWOneObj F).snd
+  let b : Bool -> Bool -> Bool :=
+    fun (x y : Bool) => (@PointedOneObjMonoidalMap.mulIso2 c2GradedUntwistedOneObj c2GradedDWOneObj F x y).snd
+  let hf1 : map1Fn true = true :=
+    congrArg (fun (fn : Bool -> Bool) => fn true) hMap1
+  let dwAtF1 : dwOmega3 (map1Fn true) (map1Fn true) (map1Fn true) = true :=
+    congrArg (fun (v : Bool) => dwOmega3 v v v) hf1
+  let map2GidTrue : (map2AtTrue ((rfl : true = true), false)).snd = false :=
+    congrArg prodSndBool (map2IdFn true)
+  let assoc111EqGid :
+      @PointedOneObjGroupoidMonoid.assoc2 c2GradedUntwistedOneObj true true true =
+        ((rfl : true = true), false) :=
+    ks5_prod_ext
+      (HigherCategory.cc3_bool_isSet true true (ks5Xor_assoc true true true) rfl)
+      rfl
+  let rUnit1EqGid :
+      @PointedOneObjGroupoidMonoid.rightUnit2 c2GradedUntwistedOneObj true =
+        ((rfl : true = true), false) :=
+    ks5_prod_ext
+      (HigherCategory.cc3_bool_isSet true true (ks5Xor_false_right true) rfl)
+      rfl
+  let map2Assoc111 :
+      (map2AtTrue (@PointedOneObjGroupoidMonoid.assoc2 c2GradedUntwistedOneObj true true true)).snd = false :=
+    Eq.trans
+      (congrArg (fun (cell : Prod (true = true) Bool) => (map2AtTrue cell).snd) assoc111EqGid)
+      map2GidTrue
+  let map2RUnit1 :
+      (map2AtTrue (@PointedOneObjGroupoidMonoid.rightUnit2 c2GradedUntwistedOneObj true)).snd = false :=
+    Eq.trans
+      (congrArg (fun (cell : Prod (true = true) Bool) => (map2AtTrue cell).snd) rUnit1EqGid)
+      map2GidTrue
+  let hLeftRaw :
+      ks5Xor
+        (map2AtTrue ((rfl : true = true), false)).snd
+        (ks5Xor (b false true) (ks5Xor eta false)) = false :=
+    congrArg
+      prodSndBool
+      (@PointedOneObjMonoidalMap.leftUnitorLaw c2GradedUntwistedOneObj c2GradedDWOneObj F true)
+  let hLeft1 : ks5Xor false (ks5Xor (b false true) (ks5Xor eta false)) = false :=
+    Eq.trans
+      (congrArg (fun (u : Bool) => ks5Xor u (ks5Xor (b false true) (ks5Xor eta false))) (Eq.symm map2GidTrue))
+      hLeftRaw
+  let hRightRaw :
+      ks5Xor
+        (map2AtTrue (@PointedOneObjGroupoidMonoid.rightUnit2 c2GradedUntwistedOneObj true)).snd
+        (ks5Xor (b true false) (ks5Xor false eta)) = false :=
+    congrArg
+      prodSndBool
+      (@PointedOneObjMonoidalMap.rightUnitorLaw c2GradedUntwistedOneObj c2GradedDWOneObj F true)
+  let hRight1 : ks5Xor false (ks5Xor (b true false) (ks5Xor false eta)) = false :=
+    Eq.trans
+      (congrArg (fun (u : Bool) => ks5Xor u (ks5Xor (b true false) (ks5Xor false eta))) (Eq.symm map2RUnit1))
+      hRightRaw
+  let hHexRaw :
+      ks5Xor
+        (map2AtTrue (@PointedOneObjGroupoidMonoid.assoc2 c2GradedUntwistedOneObj true true true)).snd
+        (ks5Xor (b false true) (ks5Xor (b true true) false)) =
+      ks5Xor (b true false) (ks5Xor (ks5Xor false (b true true)) (dwOmega3 (map1Fn true) (map1Fn true) (map1Fn true))) :=
+    congrArg
+      prodSndBool
+      (@PointedOneObjMonoidalMap.hexagonLaw c2GradedUntwistedOneObj c2GradedDWOneObj F true true true)
+  let hHex111 :
+      ks5Xor false (ks5Xor (b false true) (ks5Xor (b true true) false)) =
+        ks5Xor (b true false) (ks5Xor (ks5Xor false (b true true)) true) :=
+    calc
+      ks5Xor false (ks5Xor (b false true) (ks5Xor (b true true) false))
+        = ks5Xor
+            (map2AtTrue (@PointedOneObjGroupoidMonoid.assoc2 c2GradedUntwistedOneObj true true true)).snd
+            (ks5Xor (b false true) (ks5Xor (b true true) false)) :=
+          congrArg (fun (u : Bool) => ks5Xor u (ks5Xor (b false true) (ks5Xor (b true true) false))) (Eq.symm map2Assoc111)
+      _ = ks5Xor (b true false) (ks5Xor (ks5Xor false (b true true)) (dwOmega3 (map1Fn true) (map1Fn true) (map1Fn true))) :=
+          hHexRaw
+      _ = ks5Xor (b true false) (ks5Xor (ks5Xor false (b true true)) true) :=
+          congrArg (fun (w : Bool) => ks5Xor (b true false) (ks5Xor (ks5Xor false (b true true)) w)) dwAtF1
+  dwOmega3_no_2cochain_coboundary eta b hLeft1 hRight1 hHex111
+
+def c2DiscSegal : ReducedAssocSegalGroupoid :=
+  oneObjToReducedSegal c2DiscOneObj
+
+def bc2Segal : ReducedAssocSegalGroupoid :=
+  oneObjToReducedSegal bc2OneObj
+
+def c2ToBC2TrivialSegalMap : ReducedAssocSegalMap c2DiscSegal bc2Segal :=
+  oneObjMapToSegalMap c2DiscOneObj bc2OneObj c2ToBC2TrivialMap
+
+def c2ToBC2TwistedSegalMap : ReducedAssocSegalMap c2DiscSegal bc2Segal :=
+  oneObjMapToSegalMap c2DiscOneObj bc2OneObj c2ToBC2TwistedMap
+theorem c2ToBC2Segal_same_underlying_rfl :
+    @PointedOneObjMonoidalMap.map1 (reducedSegalToOneObj c2DiscSegal) (reducedSegalToOneObj bc2Segal)
+      c2ToBC2TrivialSegalMap.fst =
+    @PointedOneObjMonoidalMap.map1 (reducedSegalToOneObj c2DiscSegal) (reducedSegalToOneObj bc2Segal)
+      c2ToBC2TwistedSegalMap.fst :=
+  rfl
+/-- **`NC-52a` (ii-c)**: Any coherent Segal natural equivalence between `c2ToBC2TrivialSegalMap`
+    and `c2ToBC2TwistedSegalMap` constructively implies `Empty`! -/
+theorem c2ToBC2Segal_h2_not_equiv
+    (iso : ReducedAssocSegalNatIso c2DiscSegal bc2Segal c2ToBC2TrivialSegalMap c2ToBC2TwistedSegalMap) : Empty :=
+  c2ToBC2_h2_not_monoidally_equiv iso.fst
+
+def c2GradedUntwistedSegal : ReducedAssocSegalGroupoid :=
+  oneObjToReducedSegal c2GradedUntwistedOneObj
+
+def c2GradedDWSegal : ReducedAssocSegalGroupoid :=
+  oneObjToReducedSegal c2GradedDWOneObj
+/-- **`NC-52a` (iii-b)**: Identical non-trivializability over the identity on the Segal presentation! -/
+theorem dwAssociatorSegal_no_id_trivialization
+    (Phi : ReducedAssocSegalMap c2GradedUntwistedSegal c2GradedDWSegal)
+    (hMap1 :
+      @PointedOneObjMonoidalMap.map1
+        (reducedSegalToOneObj c2GradedUntwistedSegal)
+        (reducedSegalToOneObj c2GradedDWSegal)
+        Phi.fst = (fun (x : Bool) => x)) :
+    Empty :=
+  dwAssociator_no_id_trivialization Phi.fst hMap1
+
+-- Two ordinary mathematical counterexamples that the earlier fields admitted.
+-- The proof uses interchange, independently of the record constructor shape.
+theorem andCannotBeTensor (T : Tensor bc2GroupoidCore)
+    (act : forall (a b : Bool), binaryCell bc2GroupoidCore T tt tt tt tt a b = ks5And a b) :
+    Empty :=
+  let G := bc2GroupoidCore
+  let p : Carrier (Sq G) := (tt,tt)
+  let interchange := @GMap.onComp (Sq G) G T p p p (true,false) (false,true)
+  Bool.false_ne_true (Eq.trans (Eq.symm (ks5_congrArg2 ks5Xor (act true false) (act false true)))
+    (Eq.trans (Eq.symm interchange) (act true true)))
+
+def bc2ZeroMap : PointedOneObjMonoidalMap bc2OneObj bc2OneObj :=
+  let B := bc2OneObj
+  let K := baseG B
+  let z := gConstant K K tt
+  @PointedOneObjMonoidalMap.mk B B z false
+    (@GNatural.mk (Sq K) K (tensorSource B B z) (tensorTarget B B z)
+      (fun _ => false) (fun _ _ _ => rfl))
+    (fun _ _ _ => rfl) (fun _ => rfl) (fun _ => rfl)
+
+theorem identityZeroNotNatural (t : GNatural bc2GroupoidCore bc2GroupoidCore
+    (underlying bc2OneObj bc2OneObj (monoidalId bc2OneObj)) (underlying bc2OneObj bc2OneObj bc2ZeroMap)) :
+    Empty :=
+  let K := bc2GroupoidCore
+  let I := underlying bc2OneObj bc2OneObj (monoidalId bc2OneObj)
+  let Z := underlying bc2OneObj bc2OneObj bc2ZeroMap
+  let a := @GNatural.component K K I Z t tt
+  let h := @GNatural.square K K I Z t tt tt true
+  Bool.false_ne_true (ks5Xor_cancel_left a false true (Eq.trans (ks5Xor_false_right a) h))
+
+theorem identityZeroNoIcon
+    (t : OneObjMonoidalNatIso bc2OneObj bc2OneObj (monoidalId bc2OneObj) bc2ZeroMap) : Empty :=
+  identityZeroNotNatural
+    (@OneObjMonoidalNatIso.natural bc2OneObj bc2OneObj (monoidalId bc2OneObj) bc2ZeroMap t)
+
+theorem compositeKeepsTwist :
+    binaryM c2DiscOneObj bc2OneObj
+      (monoidalComp c2DiscOneObj bc2OneObj bc2OneObj (monoidalId bc2OneObj) c2ToBC2TwistedMap) true true =
+        true := rfl
+
+theorem compositeKeepsTrivial :
+    binaryM c2DiscOneObj bc2OneObj
+      (monoidalComp c2DiscOneObj bc2OneObj bc2OneObj (monoidalId bc2OneObj) c2ToBC2TrivialMap) true true =
+        false := rfl
+
+theorem oneSpineSeesLoop :
+    let B := bc2OneObj
+    let F := splitId B
+    let e : Edge (spine bc2GroupoidCore 1) := ((tt,tt),((tt,tt),(true,rfl)))
+    (atEdge B B 1 F.snd.fst e).snd.snd.fst = true := rfl
+
+theorem oneSpineSeesZero :
+    let B := bc2OneObj
+    let F := oneObjMapToSegalMap B B bc2ZeroMap
+    let e : Edge (spine bc2GroupoidCore 1) := ((tt,tt),((tt,tt),(true,rfl)))
+    (atEdge B B 1 F.snd.fst e).snd.snd.fst = false := rfl
+
+-- Concatenation on paths and the natural comparison for a word extension.
+theorem ks5_congrArg2_cons_left
+    {X : Type} (a : X) {xs1 xs2 : List X} (ys : List X) (p : xs1 = xs2) :
+    ks5_congrArg2 (HigherCategory.cc3ListAppend X)
+      (congrArg (fun (tl : List X) => a :: tl) p)
+      (rfl : ys = ys) =
+    congrArg
+      (fun (tl : List X) => a :: tl)
+      (ks5_congrArg2 (HigherCategory.cc3ListAppend X) p (rfl : ys = ys)) :=
+  Eq.rec (List X) xs1
+    (fun (xs3 : List X) (p1 : xs1 = xs3) =>
+      ks5_congrArg2 (HigherCategory.cc3ListAppend X)
+        (congrArg (fun (tl : List X) => a :: tl) p1)
+        (rfl : ys = ys) =
+      congrArg
+        (fun (tl : List X) => a :: tl)
+        (ks5_congrArg2 (HigherCategory.cc3ListAppend X) p1 (rfl : ys = ys)))
+    rfl
+    xs2 p
+
+theorem ks5_congrArg2_refl_left
+    {X : Type} (xs : List X) {ys1 ys2 : List X} (q : ys1 = ys2) :
+    ks5_congrArg2 (HigherCategory.cc3ListAppend X) (rfl : xs = xs) q =
+      congrArg (HigherCategory.cc3ListAppend X xs) q :=
+  Eq.rec (List X) ys1
+    (fun (ys3 : List X) (q1 : ys1 = ys3) =>
+      ks5_congrArg2 (HigherCategory.cc3ListAppend X) (rfl : xs = xs) q1 =
+        congrArg (HigherCategory.cc3ListAppend X xs) q1)
+    rfl
+    ys2 q
+
+def ks5ListAppend_nil_right (X : Type) (xs : List X) :
+    HigherCategory.cc3ListAppend X xs ([] : List X) = xs :=
+  HigherCategory.cc3ListRec
+    (fun (l : List X) => HigherCategory.cc3ListAppend X l ([] : List X) = l)
+    rfl
+    (fun (h : X) (tl : List X) (ih : HigherCategory.cc3ListAppend X tl ([] : List X) = tl) =>
+      congrArg (fun (u : List X) => h :: u) ih)
+    xs
+
+def ks5ListAppend_assoc (X : Type) (xs ys zs : List X) :
+    HigherCategory.cc3ListAppend X (HigherCategory.cc3ListAppend X xs ys) zs =
+      HigherCategory.cc3ListAppend X xs (HigherCategory.cc3ListAppend X ys zs) :=
+  HigherCategory.cc3ListRec
+    (fun (l : List X) =>
+      HigherCategory.cc3ListAppend X (HigherCategory.cc3ListAppend X l ys) zs =
+        HigherCategory.cc3ListAppend X l (HigherCategory.cc3ListAppend X ys zs))
+    rfl
+    (fun (h : X) (tl : List X)
+      (ih :
+        HigherCategory.cc3ListAppend X (HigherCategory.cc3ListAppend X tl ys) zs =
+          HigherCategory.cc3ListAppend X tl (HigherCategory.cc3ListAppend X ys zs)) =>
+      congrArg (fun (u : List X) => h :: u) ih)
+    xs
+
+/-- **Constructive HoTT Mac Lane Pentagon for `List.append` on Arbitrary Untruncated `X : Type`**
+    (`0` axioms, `0` `IsSetGrpd X` assumption — holds on `List Circle`, `List (BAut Bool)`, etc.!). -/
+theorem listAppend_pentagon
+    (X : Type) (w x y z : List X) :
+    let app := HigherCategory.cc3ListAppend X
+    let assoc := ks5ListAppend_assoc X
+    Eq.trans
+      (ks5_congrArg2 app (assoc w x y) (rfl : z = z))
+      (Eq.trans
+        (assoc w (app x y) z)
+        (ks5_congrArg2 app (rfl : w = w) (assoc x y z))) =
+    Eq.trans
+      (assoc (app w x) y z)
+      (assoc w x (app y z)) :=
+  let app := HigherCategory.cc3ListAppend X
+  let assoc := ks5ListAppend_assoc X
+  HigherCategory.cc3ListRec
+    (fun (lw : List X) =>
+      Eq.trans
+        (ks5_congrArg2 app (assoc lw x y) (rfl : z = z))
+        (Eq.trans
+          (assoc lw (app x y) z)
+          (ks5_congrArg2 app (rfl : lw = lw) (assoc x y z))) =
+      Eq.trans
+        (assoc (app lw x) y z)
+        (assoc lw x (app y z)))
+    (calc
+      Eq.trans
+        (rfl : app (app x y) z = app (app x y) z)
+        (Eq.trans
+          (rfl : app (app x y) z = app (app x y) z)
+          (ks5_congrArg2 app (rfl : ([] : List X) = []) (assoc x y z)))
+        = ks5_congrArg2 app (rfl : ([] : List X) = []) (assoc x y z) :=
+          Eq.trans
+            (ks5_path_trans_refl_left
+              (Eq.trans rfl (ks5_congrArg2 app (rfl : ([] : List X) = []) (assoc x y z))))
+            (ks5_path_trans_refl_left (ks5_congrArg2 app (rfl : ([] : List X) = []) (assoc x y z)))
+      _ = congrArg (app ([] : List X)) (assoc x y z) :=
+          ks5_congrArg2_refl_left ([] : List X) (assoc x y z)
+      _ = assoc x y z := ks5_congrArg_id (assoc x y z)
+      _ = Eq.trans (assoc x y z) rfl := rfl)
+    (fun (a : X) (tl : List X)
+      (ih :
+        Eq.trans
+          (ks5_congrArg2 app (assoc tl x y) (rfl : z = z))
+          (Eq.trans
+            (assoc tl (app x y) z)
+            (ks5_congrArg2 app (rfl : tl = tl) (assoc x y z))) =
+        Eq.trans
+          (assoc (app tl x) y z)
+          (assoc tl x (app y z))) =>
+      let consA : List X -> List X := fun (u : List X) => a :: u
+      let step3Eq :
+          ks5_congrArg2 app (rfl : (a :: tl) = (a :: tl)) (assoc x y z) =
+            congrArg consA (ks5_congrArg2 app (rfl : tl = tl) (assoc x y z)) :=
+        calc
+          ks5_congrArg2 app (rfl : (a :: tl) = (a :: tl)) (assoc x y z)
+            = congrArg (app (a :: tl)) (assoc x y z) :=
+              ks5_congrArg2_refl_left (a :: tl) (assoc x y z)
+          _ = congrArg consA (congrArg (app tl) (assoc x y z)) :=
+              ks5_congrArg_comp consA (app tl) (assoc x y z)
+          _ = congrArg consA (ks5_congrArg2 app (rfl : tl = tl) (assoc x y z)) :=
+              congrArg (congrArg consA) (Eq.symm (ks5_congrArg2_refl_left tl (assoc x y z)))
+      calc
+        Eq.trans
+          (ks5_congrArg2 app (congrArg consA (assoc tl x y)) (rfl : z = z))
+          (Eq.trans
+            (congrArg consA (assoc tl (app x y) z))
+            (ks5_congrArg2 app (rfl : (a :: tl) = (a :: tl)) (assoc x y z)))
+          = Eq.trans
+              (congrArg consA (ks5_congrArg2 app (assoc tl x y) (rfl : z = z)))
+              (Eq.trans
+                (congrArg consA (assoc tl (app x y) z))
+                (congrArg consA (ks5_congrArg2 app (rfl : tl = tl) (assoc x y z)))) :=
+            ks5_congrArg2
+              (fun (p : a :: app (app (app tl x) y) z = a :: app (app tl (app x y)) z)
+                   (q : a :: app (app tl (app x y)) z = a :: app tl (app x (app y z))) =>
+                Eq.trans p q)
+              (ks5_congrArg2_cons_left a z (assoc tl x y))
+              (congrArg
+                (fun (r : a :: app tl (app (app x y) z) = a :: app tl (app x (app y z))) =>
+                  Eq.trans (congrArg consA (assoc tl (app x y) z)) r)
+                step3Eq)
+        _ = Eq.trans
+              (congrArg consA (ks5_congrArg2 app (assoc tl x y) (rfl : z = z)))
+              (congrArg consA
+                (Eq.trans
+                  (assoc tl (app x y) z)
+                  (ks5_congrArg2 app (rfl : tl = tl) (assoc x y z)))) :=
+            congrArg
+              (fun (q : a :: app (app tl (app x y)) z = a :: app tl (app x (app y z))) =>
+                Eq.trans (congrArg consA (ks5_congrArg2 app (assoc tl x y) (rfl : z = z))) q)
+              (Eq.symm
+                (ks5_congrArg_trans consA
+                  (assoc tl (app x y) z)
+                  (ks5_congrArg2 app (rfl : tl = tl) (assoc x y z))))
+        _ = congrArg consA
+              (Eq.trans
+                (ks5_congrArg2 app (assoc tl x y) (rfl : z = z))
+                (Eq.trans
+                  (assoc tl (app x y) z)
+                  (ks5_congrArg2 app (rfl : tl = tl) (assoc x y z)))) :=
+            Eq.symm
+              (ks5_congrArg_trans consA
+                (ks5_congrArg2 app (assoc tl x y) (rfl : z = z))
+                (Eq.trans
+                  (assoc tl (app x y) z)
+                  (ks5_congrArg2 app (rfl : tl = tl) (assoc x y z))))
+        _ = congrArg consA
+              (Eq.trans
+                (assoc (app tl x) y z)
+                (assoc tl x (app y z))) :=
+            congrArg (congrArg consA) ih
+        _ = Eq.trans
+              (congrArg consA (assoc (app tl x) y z))
+              (congrArg consA (assoc tl x (app y z))) :=
+            ks5_congrArg_trans consA (assoc (app tl x) y z) (assoc tl x (app y z)))
+    w
+
+/-- **Constructive HoTT Mac Lane Triangle for `List.append` on Arbitrary Untruncated `X : Type`**! -/
+theorem listAppend_triangle
+    (X : Type) (x y : List X) :
+    let app := HigherCategory.cc3ListAppend X
+    let assoc := ks5ListAppend_assoc X
+    let rUnit := ks5ListAppend_nil_right X
+    Eq.trans
+      (assoc x ([] : List X) y)
+      (ks5_congrArg2 app (rfl : x = x) (rfl : app ([] : List X) y = y)) =
+    ks5_congrArg2 app (rUnit x) (rfl : y = y) :=
+  let app := HigherCategory.cc3ListAppend X
+  let assoc := ks5ListAppend_assoc X
+  let rUnit := ks5ListAppend_nil_right X
+  HigherCategory.cc3ListRec
+    (fun (lx : List X) =>
+      Eq.trans
+        (assoc lx ([] : List X) y)
+        (ks5_congrArg2 app (rfl : lx = lx) (rfl : app ([] : List X) y = y)) =
+      ks5_congrArg2 app (rUnit lx) (rfl : y = y))
+    rfl
+    (fun (a : X) (tl : List X)
+      (ih :
+        Eq.trans
+          (assoc tl ([] : List X) y)
+          (ks5_congrArg2 app (rfl : tl = tl) (rfl : app ([] : List X) y = y)) =
+        ks5_congrArg2 app (rUnit tl) (rfl : y = y)) =>
+      let consA : List X -> List X := fun (u : List X) => a :: u
+      calc
+        congrArg consA (assoc tl ([] : List X) y)
+          = congrArg consA (ks5_congrArg2 app (rUnit tl) (rfl : y = y)) :=
+            congrArg (congrArg consA) ih
+        _ = ks5_congrArg2 app (congrArg consA (rUnit tl)) (rfl : y = y) :=
+            Eq.symm (ks5_congrArg2_cons_left a y (rUnit tl)))
+    x
+
+/-- The list presentation keeps the full path spaces. No set assumption on X. -/
+@[ha "4.1.2.6", kerodon "0086", vol1 "chapter-8", tag "EN_HA_KS5_03" "Untruncated monoidal list presentation"]
+def freeListSpaceE1Monoid (X : Type) : PointedOneObjGroupoidMonoid :=
+  @PointedOneObjGroupoidMonoid.mk
+    (pathGroupoidCore (List X))
+    ([] : List X)
+    (pathTensor (List X) (HigherCategory.cc3ListAppend X))
+    (pathAssociator (List X) (HigherCategory.cc3ListAppend X) (ks5ListAppend_assoc X))
+    (pathLeft (List X) ([] : List X) (HigherCategory.cc3ListAppend X) (fun _ => rfl))
+    (pathRight (List X) ([] : List X) (HigherCategory.cc3ListAppend X) (ks5ListAppend_nil_right X))
+    (listAppend_pentagon X)
+    (listAppend_triangle X)
+
+def freeListSpaceSegal (X : Type) : ReducedAssocSegalGroupoid :=
+  oneObjToReducedSegal (freeListSpaceE1Monoid X)
+
+def listHeadDefault (X : Type) (d : X) (xs : List X) : X :=
+  HigherCategory.cc3ListRec (fun (_ : List X) => X) d (fun (h : X) (_ : List X) (_ : X) => h) xs
+
+/-- `List Circle` is genuinely non-0-truncated (`IsSetGrpd (List Circle) -> Empty`)! -/
+theorem listCircle_not_isSet (hSet : IsSetGrpd (List Circle)) : Empty :=
+  let sing : Circle -> List Circle := fun (c : Circle) => c :: ([] : List Circle)
+  let hd : List Circle -> Circle := listHeadDefault Circle Circle.base
+  let loopList : sing Circle.base = sing Circle.base := congrArg sing Circle.loop
+  let rflList : sing Circle.base = sing Circle.base := rfl
+  let collapseList : loopList = rflList := hSet (sing Circle.base) (sing Circle.base) loopList rflList
+  let loopEqRefl : Circle.loop = rfl :=
+    calc
+      Circle.loop
+        = congrArg (fun (c : Circle) => c) Circle.loop := Eq.symm (ks5_congrArg_id Circle.loop)
+      _ = congrArg hd (congrArg sing Circle.loop) := ks5_congrArg_comp hd sing Circle.loop
+      _ = congrArg hd rflList :=
+          congrArg (fun (q : sing Circle.base = sing Circle.base) => congrArg hd q) collapseList
+      _ = rfl := rfl
+  Circle.loop_ne_refl loopEqRefl
+
+/-- The fold determined by a space map `f : X -> M.G.GObj` out of `List X`! -/
+def freeListExtend
+    (X : Type)
+    (M : PointedOneObjGroupoidMonoid)
+    (f : X -> @GroupoidCore1.GObj (@PointedOneObjGroupoidMonoid.G M))
+    (xs : List X) :
+    @GroupoidCore1.GObj (@PointedOneObjGroupoidMonoid.G M) :=
+  HigherCategory.cc3ListRec
+    (fun (_ : List X) => @GroupoidCore1.GObj (@PointedOneObjGroupoidMonoid.G M))
+    (@PointedOneObjGroupoidMonoid.unit1 M)
+    (fun (h : X) (_ : List X) (acc : @GroupoidCore1.GObj (@PointedOneObjGroupoidMonoid.G M)) =>
+      @PointedOneObjGroupoidMonoid.mul1 M (f h) acc)
+    xs
+
+theorem freeListExtend_nil_rfl
+    (X : Type)
+    (M : PointedOneObjGroupoidMonoid)
+    (f : X -> @GroupoidCore1.GObj (@PointedOneObjGroupoidMonoid.G M)) :
+    freeListExtend X M f ([] : List X) = @PointedOneObjGroupoidMonoid.unit1 M :=
+  rfl
+
+/-- Coherent `2`-groupoid multiplicativity witness `freeListExtend (xs ++ ys) ~> mul (extend xs) (extend ys)`
+    valid for **arbitrary untruncated** `M : PointedOneObjGroupoidMonoid`! -/
+def freeListExtend_mulIso2
+    (X : Type)
+    (M : PointedOneObjGroupoidMonoid)
+    (f : X -> @GroupoidCore1.GObj (@PointedOneObjGroupoidMonoid.G M))
+    (xs ys : List X) :
+    @GroupoidCore1.GHom (@PointedOneObjGroupoidMonoid.G M)
+      (@PointedOneObjGroupoidMonoid.mul1 M (freeListExtend X M f xs) (freeListExtend X M f ys))
+      (freeListExtend X M f (HigherCategory.cc3ListAppend X xs ys)) :=
+  let GM := @PointedOneObjGroupoidMonoid.G M
+  HigherCategory.cc3ListRec
+    (fun (l : List X) =>
+      @GroupoidCore1.GHom GM
+        (@PointedOneObjGroupoidMonoid.mul1 M (freeListExtend X M f l) (freeListExtend X M f ys))
+        (freeListExtend X M f (HigherCategory.cc3ListAppend X l ys)))
+    (@PointedOneObjGroupoidMonoid.leftUnit2 M (freeListExtend X M f ys))
+    (fun (h : X) (tl : List X)
+      (ih :
+        @GroupoidCore1.GHom GM
+          (@PointedOneObjGroupoidMonoid.mul1 M (freeListExtend X M f tl) (freeListExtend X M f ys))
+          (freeListExtend X M f (HigherCategory.cc3ListAppend X tl ys))) =>
+      gComp GM
+        (pMul2 M (@GroupoidCore1.gid GM (f h)) ih)
+        (@PointedOneObjGroupoidMonoid.assoc2 M (f h) (freeListExtend X M f tl) (freeListExtend X M f ys)))
+    xs
+
+def listAction (X : Type) (M : PointedOneObjGroupoidMonoid) (f : X -> points M) :
+    GMap (baseG (freeListSpaceE1Monoid X)) (baseG M) :=
+  let u := freeListExtend X M f
+  let G := baseG M
+  basedMap (pathGroupoidCore (List X)) G (basedPaths (List X)) u
+    (fun x y p => Eq.rec (List X) x (fun z _ => Arr G (u x) (u z)) (gid G (u x)) y p)
+    (fun _ => rfl)
+
+def listTensorator (X : Type) (M : PointedOneObjGroupoidMonoid) (f : X -> points M) :
+    Tensorator (freeListSpaceE1Monoid X) M (listAction X M f) :=
+  let A := freeListSpaceE1Monoid X
+  let F := listAction X M f
+  basedNatural (Sq (baseG A)) (baseG M) (basedSq (baseG A) (basedPaths (List X)))
+    (tensorSource A M F) (tensorTarget A M F)
+    (fun u => freeListExtend_mulIso2 X M f u.fst u.snd)
+
+theorem listTensoratorBeta (X : Type) (M : PointedOneObjGroupoidMonoid) (f : X -> points M)
+    (x y : List X) :
+    phi (freeListSpaceE1Monoid X) M (listAction X M f) (listTensorator X M f) x y =
+      freeListExtend_mulIso2 X M f x y := rfl
+
+-- Universal equivalence of raw monoid homomorphisms `List X -> M` into `M : Obj MonoidCat`
+-- AND `Trunc0 (List X)` recovery of set-level free monoids (`0` axioms):
+
+def RawListMonoidHomLaws
+    (X : Type) (M : Obj HigherCategory.MonoidCat) (g : List X -> M.fst) : Type :=
+  Prod
+    (g ([] : List X) = HigherCategory.monOne M.snd)
+    (forall (xs ys : List X),
+      g (HigherCategory.cc3ListAppend X xs ys) =
+        HigherCategory.monMul M.snd (g xs) (g ys))
+
+def ListMonoidHomInto (X : Type) (M : Obj HigherCategory.MonoidCat) : Type :=
+  Sigma (g : List X -> M.fst), RawListMonoidHomLaws X M g
+
+def listFoldSetMonoid (X : Type) (M : Obj HigherCategory.MonoidCat) (f : X -> M.fst) (xs : List X) : M.fst :=
+  HigherCategory.cc3ListRec
+    (fun (_ : List X) => M.fst)
+    (HigherCategory.monOne M.snd)
+    (fun (h : X) (_ : List X) (acc : M.fst) => HigherCategory.monMul M.snd (f h) acc)
+    xs
+
+theorem listFoldSetMonoid_append
+    (X : Type) (M : Obj HigherCategory.MonoidCat) (f : X -> M.fst) (xs ys : List X) :
+    listFoldSetMonoid X M f (HigherCategory.cc3ListAppend X xs ys) =
+      HigherCategory.monMul M.snd (listFoldSetMonoid X M f xs) (listFoldSetMonoid X M f ys) :=
+  HigherCategory.cc3ListRec
+    (fun (l : List X) =>
+      listFoldSetMonoid X M f (HigherCategory.cc3ListAppend X l ys) =
+        HigherCategory.monMul M.snd (listFoldSetMonoid X M f l) (listFoldSetMonoid X M f ys))
+    (Eq.symm (HigherCategory.monOneMul M.snd (listFoldSetMonoid X M f ys)))
+    (fun (h : X) (tl : List X)
+      (ih :
+        listFoldSetMonoid X M f (HigherCategory.cc3ListAppend X tl ys) =
+          HigherCategory.monMul M.snd (listFoldSetMonoid X M f tl) (listFoldSetMonoid X M f ys)) =>
+      calc
+        HigherCategory.monMul M.snd (f h) (listFoldSetMonoid X M f (HigherCategory.cc3ListAppend X tl ys))
+          = HigherCategory.monMul M.snd (f h) (HigherCategory.monMul M.snd (listFoldSetMonoid X M f tl) (listFoldSetMonoid X M f ys)) :=
+            congrArg (HigherCategory.monMul M.snd (f h)) ih
+        _ = HigherCategory.monMul M.snd (HigherCategory.monMul M.snd (f h) (listFoldSetMonoid X M f tl)) (listFoldSetMonoid X M f ys) :=
+            Eq.symm (HigherCategory.monAssoc M.snd (f h) (listFoldSetMonoid X M f tl) (listFoldSetMonoid X M f ys)))
+    xs
+
+theorem listMonoidHom_isProp_laws
+    (X : Type) (M : Obj HigherCategory.MonoidCat) (g : List X -> M.fst) :
+    IsProp (RawListMonoidHomLaws X M g) :=
+  HigherCategory.cc3_prod_isProp
+    (HigherCategory.monSet M.snd (g ([] : List X)) (HigherCategory.monOne M.snd))
+    (HigherCategory.cc3_pi_isProp (fun (xs : List X) =>
+      HigherCategory.cc3_pi_isProp (fun (ys : List X) =>
+        HigherCategory.monSet M.snd
+          (g (HigherCategory.cc3ListAppend X xs ys))
+          (HigherCategory.monMul M.snd (g xs) (g ys)))))
+
+theorem listMonoidHom_uniqueness
+    (X : Type) (M : Obj HigherCategory.MonoidCat)
+    (w : ListMonoidHomInto X M) :
+    listFoldSetMonoid X M (fun (x : X) => w.fst (x :: ([] : List X))) = w.fst :=
+  HigherCategory.cc3Funext
+    (HigherCategory.cc3ListRec
+      (fun (xs : List X) =>
+        listFoldSetMonoid X M (fun (x : X) => w.fst (x :: ([] : List X))) xs = w.fst xs)
+      (Eq.symm w.snd.fst)
+      (fun (h : X) (tl : List X)
+        (ih : listFoldSetMonoid X M (fun (x : X) => w.fst (x :: ([] : List X))) tl = w.fst tl) =>
+        calc
+          HigherCategory.monMul M.snd (w.fst (h :: ([] : List X)))
+            (listFoldSetMonoid X M (fun (x : X) => w.fst (x :: ([] : List X))) tl)
+            = HigherCategory.monMul M.snd (w.fst (h :: ([] : List X))) (w.fst tl) :=
+              congrArg (HigherCategory.monMul M.snd (w.fst (h :: ([] : List X)))) ih
+          _ = w.fst (HigherCategory.cc3ListAppend X (h :: ([] : List X)) tl) :=
+              Eq.symm (w.snd.snd (h :: ([] : List X)) tl)
+          _ = w.fst (h :: tl) := rfl))
+
+/-- Universal equivalence `ListMonoidHomInto X M ≃ (X -> M.fst)` for ANY untruncated space `X : Type`! -/
+def freeList_setMonoidHom_universal_equiv
+    (X : Type) (M : Obj HigherCategory.MonoidCat) :
+    ListMonoidHomInto X M ≃ (X -> M.fst) :=
+  let toMap : ListMonoidHomInto X M -> (X -> M.fst) :=
+    fun (w : ListMonoidHomInto X M) (x : X) => w.fst (x :: ([] : List X))
+  let fromMap : (X -> M.fst) -> ListMonoidHomInto X M :=
+    fun (f : X -> M.fst) =>
+      (listFoldSetMonoid X M f, (rfl, listFoldSetMonoid_append X M f))
+  (toMap,
+    (fromMap,
+      (fun (w : ListMonoidHomInto X M) =>
+        @Subtype.ext
+          (List X -> M.fst)
+          (RawListMonoidHomLaws X M)
+          (listMonoidHom_isProp_laws X M)
+          (fromMap (toMap w))
+          w
+          (listMonoidHom_uniqueness X M w),
+       fun (f : X -> M.fst) =>
+        HigherCategory.cc3Funext
+          (fun (x : X) => HigherCategory.monMulOne M.snd (f x)))))
+
+-- `Trunc0 (List X)` Set-Level Free Monoid in `MonoidCat` & Universal Recovery (`0` Axioms):
+
+theorem ks5_trunc0_hom_ext
+    {A Z : Type} (hSetZ : IsSetGrpd Z)
+    (F G : Trunc0 A -> Z)
+    (h : forall (a : A), F (Trunc0.mk A a) = G (Trunc0.mk A a)) :
+    F = G :=
+  let eqv := Spectra.trunc0_universal_equiv A Z hSetZ
+  let inj : forall (u1 u2 : Trunc0 A -> Z), eqv.fst u1 = eqv.fst u2 -> u1 = u2 :=
+    fun u1 u2 hp =>
+      calc
+        u1 = eqv.snd.fst (eqv.fst u1) := Eq.symm (eqv.snd.snd.fst u1)
+        _ = eqv.snd.fst (eqv.fst u2) := congrArg eqv.snd.fst hp
+        _ = u2 := eqv.snd.snd.fst u2
+  inj F G (HigherCategory.cc3Funext h)
+
+def trunc0ListMulRight (X : Type) (xs : List X) : Trunc0 (List X) -> Trunc0 (List X) :=
+  (Spectra.trunc0_universal_equiv
+    (List X)
+    (Trunc0 (List X))
+    (Trunc0.isSet (List X))).snd.fst
+    (fun (ys : List X) => Trunc0.mk (List X) (HigherCategory.cc3ListAppend X xs ys))
+
+theorem trunc0ListMulRight_beta (X : Type) (xs ys : List X) :
+    trunc0ListMulRight X xs (Trunc0.mk (List X) ys) =
+      Trunc0.mk (List X) (HigherCategory.cc3ListAppend X xs ys) :=
+  let eqv := Spectra.trunc0_universal_equiv (List X) (Trunc0 (List X)) (Trunc0.isSet (List X))
+  HigherCategory.cc3Happly
+    (eqv.snd.snd.snd (fun (ys1 : List X) => Trunc0.mk (List X) (HigherCategory.cc3ListAppend X xs ys1)))
+    ys
+
+def trunc0ListMul (X : Type) : Trunc0 (List X) -> Trunc0 (List X) -> Trunc0 (List X) :=
+  (Spectra.trunc0_universal_equiv
+    (List X)
+    (Trunc0 (List X) -> Trunc0 (List X))
+    (HigherCategory.cc3_pi_isSet (fun (_ : Trunc0 (List X)) => Trunc0.isSet (List X)))).snd.fst
+    (trunc0ListMulRight X)
+
+theorem trunc0ListMul_beta (X : Type) (xs ys : List X) :
+    trunc0ListMul X (Trunc0.mk (List X) xs) (Trunc0.mk (List X) ys) =
+      Trunc0.mk (List X) (HigherCategory.cc3ListAppend X xs ys) :=
+  let eqvFn :=
+    Spectra.trunc0_universal_equiv
+      (List X)
+      (Trunc0 (List X) -> Trunc0 (List X))
+      (HigherCategory.cc3_pi_isSet (fun (_ : Trunc0 (List X)) => Trunc0.isSet (List X)))
+  let step1 : trunc0ListMul X (Trunc0.mk (List X) xs) = trunc0ListMulRight X xs :=
+    HigherCategory.cc3Happly (eqvFn.snd.snd.snd (trunc0ListMulRight X)) xs
+  Eq.trans
+    (congrArg (fun (fn : Trunc0 (List X) -> Trunc0 (List X)) => fn (Trunc0.mk (List X) ys)) step1)
+    (trunc0ListMulRight_beta X xs ys)
+
+theorem trunc0ListMul_assoc (X : Type) (u v w : Trunc0 (List X)) :
+    trunc0ListMul X (trunc0ListMul X u v) w = trunc0ListMul X u (trunc0ListMul X v w) :=
+  let T := Trunc0 (List X)
+  let hSetT := Trunc0.isSet (List X)
+  let hSet1 : IsSetGrpd (T -> T) := HigherCategory.cc3_pi_isSet (fun (_ : T) => hSetT)
+  let hSet2 : IsSetGrpd (T -> T -> T) := HigherCategory.cc3_pi_isSet (fun (_ : T) => hSet1)
+  let fnEq :
+      (fun (a b c : T) => trunc0ListMul X (trunc0ListMul X a b) c) =
+      (fun (a b c : T) => trunc0ListMul X a (trunc0ListMul X b c)) :=
+    ks5_trunc0_hom_ext hSet2
+      (fun (a b c : T) => trunc0ListMul X (trunc0ListMul X a b) c)
+      (fun (a b c : T) => trunc0ListMul X a (trunc0ListMul X b c))
+      (fun (xs : List X) =>
+        ks5_trunc0_hom_ext hSet1
+          (fun (b c : T) => trunc0ListMul X (trunc0ListMul X (Trunc0.mk (List X) xs) b) c)
+          (fun (b c : T) => trunc0ListMul X (Trunc0.mk (List X) xs) (trunc0ListMul X b c))
+          (fun (ys : List X) =>
+            ks5_trunc0_hom_ext hSetT
+              (fun (c : T) => trunc0ListMul X (trunc0ListMul X (Trunc0.mk (List X) xs) (Trunc0.mk (List X) ys)) c)
+              (fun (c : T) => trunc0ListMul X (Trunc0.mk (List X) xs) (trunc0ListMul X (Trunc0.mk (List X) ys) c))
+              (fun (zs : List X) =>
+                calc
+                  trunc0ListMul X (trunc0ListMul X (Trunc0.mk (List X) xs) (Trunc0.mk (List X) ys)) (Trunc0.mk (List X) zs)
+                    = trunc0ListMul X (Trunc0.mk (List X) (HigherCategory.cc3ListAppend X xs ys)) (Trunc0.mk (List X) zs) :=
+                      congrArg (fun (q : T) => trunc0ListMul X q (Trunc0.mk (List X) zs)) (trunc0ListMul_beta X xs ys)
+                  _ = Trunc0.mk (List X) (HigherCategory.cc3ListAppend X (HigherCategory.cc3ListAppend X xs ys) zs) :=
+                      trunc0ListMul_beta X (HigherCategory.cc3ListAppend X xs ys) zs
+                  _ = Trunc0.mk (List X) (HigherCategory.cc3ListAppend X xs (HigherCategory.cc3ListAppend X ys zs)) :=
+                      congrArg
+                        (fun (l : List X) => Trunc0.mk (List X) l)
+                        (HigherCategory.cc3ListAppend_assoc X xs ys zs)
+                  _ = trunc0ListMul X (Trunc0.mk (List X) xs) (Trunc0.mk (List X) (HigherCategory.cc3ListAppend X ys zs)) :=
+                      Eq.symm (trunc0ListMul_beta X xs (HigherCategory.cc3ListAppend X ys zs))
+                  _ = trunc0ListMul X (Trunc0.mk (List X) xs) (trunc0ListMul X (Trunc0.mk (List X) ys) (Trunc0.mk (List X) zs)) :=
+                      congrArg (trunc0ListMul X (Trunc0.mk (List X) xs)) (Eq.symm (trunc0ListMul_beta X ys zs)))))
+  HigherCategory.cc3Happly (HigherCategory.cc3Happly (HigherCategory.cc3Happly fnEq u) v) w
+
+theorem trunc0ListMul_one_left (X : Type) (u : Trunc0 (List X)) :
+    trunc0ListMul X (Trunc0.mk (List X) ([] : List X)) u = u :=
+  let fnEq :
+      (fun (a : Trunc0 (List X)) => trunc0ListMul X (Trunc0.mk (List X) ([] : List X)) a) =
+      (fun (a : Trunc0 (List X)) => a) :=
+    ks5_trunc0_hom_ext
+      (Trunc0.isSet (List X))
+      (fun (a : Trunc0 (List X)) => trunc0ListMul X (Trunc0.mk (List X) ([] : List X)) a)
+      (fun (a : Trunc0 (List X)) => a)
+      (fun (xs : List X) => trunc0ListMul_beta X ([] : List X) xs)
+  HigherCategory.cc3Happly fnEq u
+
+theorem trunc0ListMul_one_right (X : Type) (u : Trunc0 (List X)) :
+    trunc0ListMul X u (Trunc0.mk (List X) ([] : List X)) = u :=
+  let fnEq :
+      (fun (a : Trunc0 (List X)) => trunc0ListMul X a (Trunc0.mk (List X) ([] : List X))) =
+      (fun (a : Trunc0 (List X)) => a) :=
+    ks5_trunc0_hom_ext
+      (Trunc0.isSet (List X))
+      (fun (a : Trunc0 (List X)) => trunc0ListMul X a (Trunc0.mk (List X) ([] : List X)))
+      (fun (a : Trunc0 (List X)) => a)
+      (fun (xs : List X) =>
+        Eq.trans
+          (trunc0ListMul_beta X xs ([] : List X))
+          (congrArg
+            (fun (l : List X) => Trunc0.mk (List X) l)
+            (HigherCategory.cc3ListAppend_nil_right X xs)))
+  HigherCategory.cc3Happly fnEq u
+
+/-- `Trunc0 (List X)` as a native `Obj HigherCategory.MonoidCat` for ANY untruncated `X : Type`! -/
+def trunc0ListMonoidObj (X : Type) : Obj HigherCategory.MonoidCat :=
+  (Trunc0 (List X),
+    (Trunc0.isSet (List X),
+      (Trunc0.mk (List X) ([] : List X),
+        (trunc0ListMul X,
+          (trunc0ListMul_assoc X,
+            (trunc0ListMul_one_left X,
+             trunc0ListMul_one_right X))))))
+
+/-- When `S : Obj SetCat` is already an `hSet`, `List S.fst ≃ Trunc0 (List S.fst)`, recovering
+    the set-level `freeMonoidOnSet S`! -/
+def trunc0List_recover_freeMonoidOnSet_equiv (S : Obj HigherCategory.SetCat) :
+    (trunc0ListMonoidObj S.fst).fst ≃ (HigherCategory.freeMonoidOnSet S).fst :=
+  Spectra.set_equiv_trunc0 (List S.fst) (HigherCategory.list_isSet S.fst S.snd)
+
+end HigherAlgebra

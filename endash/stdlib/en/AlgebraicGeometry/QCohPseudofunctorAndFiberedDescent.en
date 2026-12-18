@@ -1,0 +1,3378 @@
+/-
+  Phase BG-5 (`ENDASH-V2-4-BICLOSED-GRAY-UNIVALENT-BICAT-AND-FIBRATIONS-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.4.0`):
+  Module: `AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent`
+
+  Unifies Volume 0 Higher Category Theory (`Phase BG-4` Cloven Grothendieck Straightening–Unstraightening)
+  with Volume II Algebraic Geometry (`QCohDescent.en` & `HigherAlgebra.AlgebrasModules`):
+    1. **Universal Relative Tensor / Scalar-Extension Module `extendScalarsRMod1 A B φ M : RMod1 B` (`B ⊗_A M`, `0` Axioms)**:
+       Constructed as the set-truncated formal linear coequalizer `AlgCoeqSet` of `List (Prod (crCar B) (rmCar1 A M))`
+       modulo the 5 tensor-product relations (swap, `0_B`-annihilation, `B`-additivity, `M`-additivity, `A`-balancing),
+       equipped with full `RMod1 B` laws and the universal adjunction equivalence:
+       `RModHom1 B (extendScalarsRMod1 A B φ M) N ≃ PullbackQCohHom A B φ M N ≃ RModHom1 A M (qcohPushforwardMod A B φ N)`!
+    2. **Contravariant `QCoh` Tensor-Pullback `PseudoFunctor` (`qcohPullbackPseudoFunctor`, `0` Axioms)**:
+       Over any small indexed affine scheme diagram `AffOpCat1 I ringAt` (`Hom(i, j) := CommRingHom1 (ringAt j) (ringAt i)`),
+       maps `i ↦ SetRModCat1 (ringAt i)` and `(φ : Spec(B) -> Spec(A)) ↦ (- ⊗_A B)` with:
+       - invertible compositor `qcohCompositorIso` (`C ⊗_B (B ⊗_A M) ≅_C C ⊗_A M`, carrier-level non-strict `NC-40a` ii!),
+       - invertible unitor `qcohUnitorIso` (`M ≅_A A ⊗_A M`),
+       - full contravariant pentagon and left/right triangle coherence,
+       - Beck–Chevalley / adjoint mate coherence with strict pushforward `(ψ ∘ φ)_* = φ_* ∘ ψ_*`!
+    3. **Unstraightened Cloven Grothendieck Fibration `QCohFibCat1 → AffOpCat1` (`@[stacks "023T"]`, `@[ega "I.1.4"]`)**:
+       Obtained in 1 line by applying `Phase BG-4`'s `unstraightenPseudoFunctor` to `qcohPullbackPseudoFunctor`!
+    4. **Pseudofunctorial Chart/Cover Descent & `TwoChartQCohDatum` Recovery (`0` Axioms)**:
+       Formalizes `PseudoDescentDatum` over an affine cover, proves equivalence with Cartesian sections and equivalence
+       on 2-chart `ℙ¹_R` with `QCohDescent.TwoChartQCohDatum` (`GluedQCohSections`), and proves **`NC-40a` (iii)**:
+       Wave 11's `GL₂(𝔽₂)` coordinate-swap automorphism `f2Rank2SwapHom` defines valid pairwise overlap `Iso1`s in
+       `QCohFibCat1` yet **violates the 3-chart pseudofunctorial descent cocycle (`-> Empty`)**!
+-/
+
+import Init.Data.List
+import AlgebraicGeometry.QCohDescent
+import CategoryTheory.ClovenFibrationsPseudoStraightening
+
+namespace AlgebraicGeometry
+
+open HigherAlgebra
+open CategoryTheory
+
+-- ============================================================================
+-- 1. Universal Relative Tensor `B`-Module `extendScalarsRMod1 A B φ M` (`B ⊗_A M`, `0` Axioms)
+-- ============================================================================
+
+def algCoeqSet_isSet (A B : Type) (f g : A -> B) : IsSetGrpd (AlgCoeqSet A B f g) :=
+  Trunc0.isSet (AlgCoeqGrpd A B f g)
+
+theorem bg5Funext1
+    {A : Type} {B : A -> Type}
+    {f g : forall (a : A), B a}
+    (h : forall (a : A), f a = g a) :
+    f = g := by
+  ext a
+  exact h a
+
+theorem algCoeq_fn_ext
+    (A B Z : Type) (hSetZ : IsSetGrpd Z) (f g : A -> B)
+    (k1 k2 : AlgCoeqSet A B f g -> Z)
+    (hProj : forall (b : B), k1 (algCoeqProj A B f g b) = k2 (algCoeqProj A B f g b)) :
+    k1 = k2 :=
+  let eqv := algCoeq_universal_equiv A B Z hSetZ f g
+  alg_equiv_to_inj (AlgCoeqSet A B f g -> Z) (AlgCoeqFork A B f g Z) eqv k1 k2
+    (alg_sigma_prop_ext
+      (B -> Z)
+      (fun q => forall (a : A), q (f a) = q (g a))
+      (fun q => alg_pi_isProp A (fun a => q (f a) = q (g a)) (fun a => hSetZ (q (f a)) (q (g a))))
+      (eqv.fst k1) (eqv.fst k2)
+      (bg5Funext1 hProj))
+
+theorem algCoeq_fn_ext2
+    (A B Z : Type) (hSetZ : IsSetGrpd Z) (f g : A -> B)
+    (k1 k2 : AlgCoeqSet A B f g -> AlgCoeqSet A B f g -> Z)
+    (hProj : forall (b1 b2 : B),
+      k1 (algCoeqProj A B f g b1) (algCoeqProj A B f g b2) =
+        k2 (algCoeqProj A B f g b1) (algCoeqProj A B f g b2)) :
+    k1 = k2 :=
+  let Q := AlgCoeqSet A B f g
+  let hSetArr : IsSetGrpd (Q -> Z) := ag_arrow_isSet Q Z hSetZ
+  algCoeq_fn_ext A B (Q -> Z) hSetArr f g k1 k2
+    (fun b1 =>
+      algCoeq_fn_ext A B Z hSetZ f g
+        (k1 (algCoeqProj A B f g b1))
+        (k2 (algCoeqProj A B f g b1))
+        (fun b2 => hProj b1 b2))
+
+theorem algCoeq_fn_ext3
+    (A B Z : Type) (hSetZ : IsSetGrpd Z) (f g : A -> B)
+    (k1 k2 : AlgCoeqSet A B f g -> AlgCoeqSet A B f g -> AlgCoeqSet A B f g -> Z)
+    (hProj : forall (b1 b2 b3 : B),
+      k1 (algCoeqProj A B f g b1) (algCoeqProj A B f g b2) (algCoeqProj A B f g b3) =
+        k2 (algCoeqProj A B f g b1) (algCoeqProj A B f g b2) (algCoeqProj A B f g b3)) :
+    k1 = k2 :=
+  let Q := AlgCoeqSet A B f g
+  let hSetArr2 : IsSetGrpd (Q -> Q -> Z) := ag_arrow_isSet Q (Q -> Z) (ag_arrow_isSet Q Z hSetZ)
+  algCoeq_fn_ext A B (Q -> Q -> Z) hSetArr2 f g k1 k2
+    (fun b1 =>
+      algCoeq_fn_ext2 A B Z hSetZ f g
+        (k1 (algCoeqProj A B f g b1))
+        (k2 (algCoeqProj A B f g b1))
+        (fun b2 b3 => hProj b1 b2 b3))
+
+def algCoeqDesc
+    (A B Z : Type) (hSetZ : IsSetGrpd Z) (f g : A -> B)
+    (q : B -> Z) (hq : forall (a : A), q (f a) = q (g a)) :
+    AlgCoeqSet A B f g -> Z :=
+  (Spectra.trunc0_universal_equiv (AlgCoeqGrpd A B f g) Z hSetZ).snd.fst
+    ((Spectra.pushout_universal_equiv B B (Sum A B) Z (algCoeqLhs A B f g) (algCoeqRhs A B f g)).snd.fst
+      (q, (q, algCoeq_fork_glue A B Z f g q hq)))
+
+def TensorPairRaw (BC MC : Type) : Type :=
+  Prod BC MC
+
+def TensorGenRaw (BC MC : Type) : Type :=
+  List (TensorPairRaw BC MC)
+
+def bg5ListRec
+    {X : Type}
+    (P : List X -> Type)
+    (hNil : P ([] : List X))
+    (hCons : forall (h : X) (t : List X), P t -> P (h :: t))
+    (xs : List X) : P xs := by
+  induction xs with
+  | nil => exact hNil
+  | cons h t ih => exact hCons h t ih
+
+def bg5ListRec1
+    {X : Type}
+    (P : List X -> Type 1)
+    (hNil : P ([] : List X))
+    (hCons : forall (h : X) (t : List X), P t -> P (h :: t))
+    (xs : List X) : P xs := by
+  induction xs with
+  | nil => exact hNil
+  | cons h t ih => exact hCons h t ih
+
+def tAppend {X : Type} : List X -> List X -> List X :=
+  fun xs ys =>
+    bg5ListRec
+      (fun _ => List X)
+      ys
+      (fun h _ acc => h :: acc)
+      xs
+
+theorem tAppend_nil_right {X : Type} (xs : List X) :
+    tAppend xs ([] : List X) = xs :=
+  bg5ListRec
+    (fun l => tAppend l ([] : List X) = l)
+    rfl
+    (fun h _ ih => congrArg (fun rest => h :: rest) ih)
+    xs
+
+theorem tAppend_assoc {X : Type} (xs ys zs : List X) :
+    tAppend (tAppend xs ys) zs = tAppend xs (tAppend ys zs) :=
+  bg5ListRec
+    (fun l => tAppend (tAppend l ys) zs = tAppend l (tAppend ys zs))
+    rfl
+    (fun h _ ih => congrArg (fun rest => h :: rest) ih)
+    xs
+
+def tScaleGenRaw (B : CommRing1) (MC : Type) (c : crCar B) (xs : TensorGenRaw (crCar B) MC) :
+    TensorGenRaw (crCar B) MC :=
+  @bg5ListRec (TensorPairRaw (crCar B) MC)
+    (fun _ => TensorGenRaw (crCar B) MC)
+    ([] : TensorGenRaw (crCar B) MC)
+    (fun p _ acc => (crMul B c p.fst, p.snd) :: acc)
+    xs
+
+theorem tScaleGenRaw_append (B : CommRing1) (MC : Type) (c : crCar B)
+    (xs ys : TensorGenRaw (crCar B) MC) :
+    tScaleGenRaw B MC c (tAppend xs ys) = tAppend (tScaleGenRaw B MC c xs) (tScaleGenRaw B MC c ys) :=
+  @bg5ListRec (TensorPairRaw (crCar B) MC)
+    (fun l => tScaleGenRaw B MC c (tAppend l ys) = tAppend (tScaleGenRaw B MC c l) (tScaleGenRaw B MC c ys))
+    rfl
+    (fun p _ ih => congrArg (fun rest => (crMul B c p.fst, p.snd) :: rest) ih)
+    xs
+
+theorem tScaleGenRaw_one (B : CommRing1) (MC : Type) (xs : TensorGenRaw (crCar B) MC) :
+    tScaleGenRaw B MC (crOne B) xs = xs :=
+  @bg5ListRec (TensorPairRaw (crCar B) MC)
+    (fun l => tScaleGenRaw B MC (crOne B) l = l)
+    rfl
+    (fun p rest ih =>
+      calc
+        (crMul B (crOne B) p.fst, p.snd) :: tScaleGenRaw B MC (crOne B) rest
+          = (p.fst, p.snd) :: tScaleGenRaw B MC (crOne B) rest :=
+            congrArg (fun b0 => (b0, p.snd) :: tScaleGenRaw B MC (crOne B) rest)
+              (AssocRing1.oneMul (crRing B) p.fst)
+        _ = p :: rest := congrArg (fun r => p :: r) ih)
+    xs
+
+theorem tScaleGenRaw_mul (B : CommRing1) (MC : Type) (c1 c2 : crCar B)
+    (xs : TensorGenRaw (crCar B) MC) :
+    tScaleGenRaw B MC (crMul B c1 c2) xs = tScaleGenRaw B MC c1 (tScaleGenRaw B MC c2 xs) :=
+  @bg5ListRec (TensorPairRaw (crCar B) MC)
+    (fun l => tScaleGenRaw B MC (crMul B c1 c2) l = tScaleGenRaw B MC c1 (tScaleGenRaw B MC c2 l))
+    rfl
+    (fun p rest ih =>
+      calc
+        (crMul B (crMul B c1 c2) p.fst, p.snd) :: tScaleGenRaw B MC (crMul B c1 c2) rest
+          = (crMul B c1 (crMul B c2 p.fst), p.snd) :: tScaleGenRaw B MC (crMul B c1 c2) rest :=
+            congrArg (fun b0 => (b0, p.snd) :: tScaleGenRaw B MC (crMul B c1 c2) rest)
+              (AssocRing1.mulAssoc (crRing B) c1 c2 p.fst)
+        _ = (crMul B c1 (crMul B c2 p.fst), p.snd) :: tScaleGenRaw B MC c1 (tScaleGenRaw B MC c2 rest) :=
+            congrArg (fun r => (crMul B c1 (crMul B c2 p.fst), p.snd) :: r) ih)
+    xs
+
+def TensorCoreRelRaw (AC BC MC : Type) : Type :=
+  Sum (Prod (TensorPairRaw BC MC) (TensorPairRaw BC MC))
+    (Sum MC
+      (Sum (Prod BC (Prod BC MC))
+        (Sum (Prod BC (Prod MC MC))
+             (Prod BC (Prod AC MC)))))
+
+def tensorCoreRelRawRec
+    (AC BC MC : Type)
+    (P : TensorCoreRelRaw AC BC MC -> Type)
+    (hSwap : forall (pp : Prod (TensorPairRaw BC MC) (TensorPairRaw BC MC)), P (inl pp))
+    (hZeroB : forall (m : MC), P (inr (inl m)))
+    (hAddB : forall (bbm : Prod BC (Prod BC MC)), P (inr (inr (inl bbm))))
+    (hAddM : forall (bmm : Prod BC (Prod MC MC)), P (inr (inr (inr (inl bmm)))))
+    (hBal : forall (bam : Prod BC (Prod AC MC)), P (inr (inr (inr (inr bam)))))
+    (r : TensorCoreRelRaw AC BC MC) : P r := by
+  cases r with
+  | inl pp => exact hSwap pp
+  | inr r1 =>
+    cases r1 with
+    | inl m => exact hZeroB m
+    | inr r2 =>
+      cases r2 with
+      | inl bbm => exact hAddB bbm
+      | inr r3 =>
+        cases r3 with
+        | inl bmm => exact hAddM bmm
+        | inr bam => exact hBal bam
+
+def tensorCoreLhsRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC)
+    (r : TensorCoreRelRaw AC (crCar B) MC) : TensorGenRaw (crCar B) MC :=
+  tensorCoreRelRawRec AC (crCar B) MC
+    (fun _ => TensorGenRaw (crCar B) MC)
+    (fun pp => pp.fst :: pp.snd :: [])
+    (fun m => (crZero B, m) :: [])
+    (fun bbm => (crAdd B bbm.fst bbm.snd.fst, bbm.snd.snd) :: [])
+    (fun bmm => (bmm.fst, mAdd bmm.snd.fst bmm.snd.snd) :: [])
+    (fun bam => (crMul B bam.fst (phiFn bam.snd.fst), bam.snd.snd) :: [])
+    r
+
+def tensorCoreRhsRaw
+    (AC BC MC : Type) (mSmul : AC -> MC -> MC)
+    (r : TensorCoreRelRaw AC BC MC) : TensorGenRaw BC MC :=
+  tensorCoreRelRawRec AC BC MC
+    (fun _ => TensorGenRaw BC MC)
+    (fun pp => pp.snd :: pp.fst :: [])
+    (fun _ => [])
+    (fun bbm => (bbm.fst, bbm.snd.snd) :: (bbm.snd.fst, bbm.snd.snd) :: [])
+    (fun bmm => (bmm.fst, bmm.snd.fst) :: (bmm.fst, bmm.snd.snd) :: [])
+    (fun bam => (bam.fst, mSmul bam.snd.fst bam.snd.snd) :: [])
+    r
+
+def TensorRelRaw (AC BC MC : Type) : Type :=
+  Prod (TensorGenRaw BC MC) (Prod (TensorGenRaw BC MC) (TensorCoreRelRaw AC BC MC))
+
+def tensorRelLhsRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC)
+    (r : TensorRelRaw AC (crCar B) MC) : TensorGenRaw (crCar B) MC :=
+  tAppend r.fst (tAppend (tensorCoreLhsRaw AC B phiFn MC mAdd r.snd.snd) r.snd.fst)
+
+def tensorRelRhsRaw
+    (AC BC MC : Type) (mSmul : AC -> MC -> MC)
+    (r : TensorRelRaw AC BC MC) : TensorGenRaw BC MC :=
+  tAppend r.fst (tAppend (tensorCoreRhsRaw AC BC MC mSmul r.snd.snd) r.snd.fst)
+
+def ExtendScalarsSetRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC) : Type :=
+  AlgCoeqSet
+    (TensorRelRaw AC (crCar B) MC)
+    (TensorGenRaw (crCar B) MC)
+    (tensorRelLhsRaw AC B phiFn MC mAdd)
+    (tensorRelRhsRaw AC (crCar B) MC mSmul)
+
+theorem extendScalarsSetRaw_isSet
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC) :
+    IsSetGrpd (ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul) :=
+  algCoeqSet_isSet
+    (TensorRelRaw AC (crCar B) MC)
+    (TensorGenRaw (crCar B) MC)
+    (tensorRelLhsRaw AC B phiFn MC mAdd)
+    (tensorRelRhsRaw AC (crCar B) MC mSmul)
+
+def tClassRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (xs : TensorGenRaw (crCar B) MC) : ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul :=
+  algCoeqProj
+    (TensorRelRaw AC (crCar B) MC)
+    (TensorGenRaw (crCar B) MC)
+    (tensorRelLhsRaw AC B phiFn MC mAdd)
+    (tensorRelRhsRaw AC (crCar B) MC mSmul)
+    xs
+
+def pureTensorRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (b : crCar B) (m : MC) : ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul :=
+  tClassRaw AC B phiFn MC mAdd mSmul ((b, m) :: [])
+
+theorem tSoundCtxRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (pre post : TensorGenRaw (crCar B) MC) (c : TensorCoreRelRaw AC (crCar B) MC) :
+    tClassRaw AC B phiFn MC mAdd mSmul (tAppend pre (tAppend (tensorCoreLhsRaw AC B phiFn MC mAdd c) post)) =
+      tClassRaw AC B phiFn MC mAdd mSmul (tAppend pre (tAppend (tensorCoreRhsRaw AC (crCar B) MC mSmul c) post)) :=
+  algCoeqSound
+    (TensorRelRaw AC (crCar B) MC)
+    (TensorGenRaw (crCar B) MC)
+    (tensorRelLhsRaw AC B phiFn MC mAdd)
+    (tensorRelRhsRaw AC (crCar B) MC mSmul)
+    (pre, (post, c))
+
+theorem tAppend_sound_rightRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (xs : TensorGenRaw (crCar B) MC) (r : TensorRelRaw AC (crCar B) MC) :
+    tClassRaw AC B phiFn MC mAdd mSmul (tAppend xs (tensorRelLhsRaw AC B phiFn MC mAdd r)) =
+      tClassRaw AC B phiFn MC mAdd mSmul (tAppend xs (tensorRelRhsRaw AC (crCar B) MC mSmul r)) :=
+  let pre := r.fst
+  let post := r.snd.fst
+  let c := r.snd.snd
+  let tc := tClassRaw AC B phiFn MC mAdd mSmul
+  calc
+    tc (tAppend xs (tAppend pre (tAppend (tensorCoreLhsRaw AC B phiFn MC mAdd c) post)))
+      = tc (tAppend (tAppend xs pre) (tAppend (tensorCoreLhsRaw AC B phiFn MC mAdd c) post)) :=
+        congrArg tc (Eq.symm (tAppend_assoc xs pre (tAppend (tensorCoreLhsRaw AC B phiFn MC mAdd c) post)))
+    _ = tc (tAppend (tAppend xs pre) (tAppend (tensorCoreRhsRaw AC (crCar B) MC mSmul c) post)) :=
+        tSoundCtxRaw AC B phiFn MC mAdd mSmul (tAppend xs pre) post c
+    _ = tc (tAppend xs (tAppend pre (tAppend (tensorCoreRhsRaw AC (crCar B) MC mSmul c) post))) :=
+        congrArg tc (tAppend_assoc xs pre (tAppend (tensorCoreRhsRaw AC (crCar B) MC mSmul c) post))
+
+theorem tAppend_sound_leftRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (r : TensorRelRaw AC (crCar B) MC) (ys : TensorGenRaw (crCar B) MC) :
+    tClassRaw AC B phiFn MC mAdd mSmul (tAppend (tensorRelLhsRaw AC B phiFn MC mAdd r) ys) =
+      tClassRaw AC B phiFn MC mAdd mSmul (tAppend (tensorRelRhsRaw AC (crCar B) MC mSmul r) ys) :=
+  let pre := r.fst
+  let post := r.snd.fst
+  let c := r.snd.snd
+  let tc := tClassRaw AC B phiFn MC mAdd mSmul
+  calc
+    tc (tAppend (tAppend pre (tAppend (tensorCoreLhsRaw AC B phiFn MC mAdd c) post)) ys)
+      = tc (tAppend pre (tAppend (tAppend (tensorCoreLhsRaw AC B phiFn MC mAdd c) post) ys)) :=
+        congrArg tc (tAppend_assoc pre (tAppend (tensorCoreLhsRaw AC B phiFn MC mAdd c) post) ys)
+    _ = tc (tAppend pre (tAppend (tensorCoreLhsRaw AC B phiFn MC mAdd c) (tAppend post ys))) :=
+        congrArg (fun k => tc (tAppend pre k)) (tAppend_assoc (tensorCoreLhsRaw AC B phiFn MC mAdd c) post ys)
+    _ = tc (tAppend pre (tAppend (tensorCoreRhsRaw AC (crCar B) MC mSmul c) (tAppend post ys))) :=
+        tSoundCtxRaw AC B phiFn MC mAdd mSmul pre (tAppend post ys) c
+    _ = tc (tAppend pre (tAppend (tAppend (tensorCoreRhsRaw AC (crCar B) MC mSmul c) post) ys)) :=
+        congrArg (fun k => tc (tAppend pre k)) (Eq.symm (tAppend_assoc (tensorCoreRhsRaw AC (crCar B) MC mSmul c) post ys))
+    _ = tc (tAppend (tAppend pre (tAppend (tensorCoreRhsRaw AC (crCar B) MC mSmul c) post)) ys) :=
+        congrArg tc (Eq.symm (tAppend_assoc pre (tAppend (tensorCoreRhsRaw AC (crCar B) MC mSmul c) post) ys))
+
+def tAddFixedLeftRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (xs : TensorGenRaw (crCar B) MC) :
+    ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul -> ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul :=
+  algCoeqDesc
+    (TensorRelRaw AC (crCar B) MC) (TensorGenRaw (crCar B) MC)
+    (ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul)
+    (extendScalarsSetRaw_isSet AC B phiFn MC mAdd mSmul)
+    (tensorRelLhsRaw AC B phiFn MC mAdd) (tensorRelRhsRaw AC (crCar B) MC mSmul)
+    (fun ys => tClassRaw AC B phiFn MC mAdd mSmul (tAppend xs ys))
+    (fun r => tAppend_sound_rightRaw AC B phiFn MC mAdd mSmul xs r)
+
+theorem tAddFixedLeft_soundRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (r : TensorRelRaw AC (crCar B) MC) :
+    tAddFixedLeftRaw AC B phiFn MC mAdd mSmul (tensorRelLhsRaw AC B phiFn MC mAdd r) =
+      tAddFixedLeftRaw AC B phiFn MC mAdd mSmul (tensorRelRhsRaw AC (crCar B) MC mSmul r) :=
+  algCoeq_fn_ext
+    (TensorRelRaw AC (crCar B) MC) (TensorGenRaw (crCar B) MC)
+    (ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul)
+    (extendScalarsSetRaw_isSet AC B phiFn MC mAdd mSmul)
+    (tensorRelLhsRaw AC B phiFn MC mAdd) (tensorRelRhsRaw AC (crCar B) MC mSmul)
+    (tAddFixedLeftRaw AC B phiFn MC mAdd mSmul (tensorRelLhsRaw AC B phiFn MC mAdd r))
+    (tAddFixedLeftRaw AC B phiFn MC mAdd mSmul (tensorRelRhsRaw AC (crCar B) MC mSmul r))
+    (fun ys => tAppend_sound_leftRaw AC B phiFn MC mAdd mSmul r ys)
+
+def tAddRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC) :
+    ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul ->
+      ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul ->
+      ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul :=
+  let Q := ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul
+  algCoeqDesc
+    (TensorRelRaw AC (crCar B) MC) (TensorGenRaw (crCar B) MC)
+    (Q -> Q) (ag_arrow_isSet Q Q (extendScalarsSetRaw_isSet AC B phiFn MC mAdd mSmul))
+    (tensorRelLhsRaw AC B phiFn MC mAdd) (tensorRelRhsRaw AC (crCar B) MC mSmul)
+    (tAddFixedLeftRaw AC B phiFn MC mAdd mSmul)
+    (tAddFixedLeft_soundRaw AC B phiFn MC mAdd mSmul)
+
+def tZeroRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC) :
+    ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul :=
+  tClassRaw AC B phiFn MC mAdd mSmul []
+
+theorem tScale_core_soundRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (c : crCar B) (pre post : TensorGenRaw (crCar B) MC) (cr : TensorCoreRelRaw AC (crCar B) MC) :
+    tClassRaw AC B phiFn MC mAdd mSmul (tAppend pre (tAppend (tScaleGenRaw B MC c (tensorCoreLhsRaw AC B phiFn MC mAdd cr)) post)) =
+      tClassRaw AC B phiFn MC mAdd mSmul (tAppend pre (tAppend (tScaleGenRaw B MC c (tensorCoreRhsRaw AC (crCar B) MC mSmul cr)) post)) :=
+  let tc := tClassRaw AC B phiFn MC mAdd mSmul
+  tensorCoreRelRawRec AC (crCar B) MC
+    (fun r0 =>
+      tc (tAppend pre (tAppend (tScaleGenRaw B MC c (tensorCoreLhsRaw AC B phiFn MC mAdd r0)) post)) =
+        tc (tAppend pre (tAppend (tScaleGenRaw B MC c (tensorCoreRhsRaw AC (crCar B) MC mSmul r0)) post)))
+    (fun pp =>
+      tSoundCtxRaw AC B phiFn MC mAdd mSmul pre post
+        (inl ((crMul B c pp.fst.fst, pp.fst.snd), (crMul B c pp.snd.fst, pp.snd.snd))))
+    (fun m =>
+      calc
+        tc (tAppend pre ((crMul B c (crZero B), m) :: post))
+          = tc (tAppend pre ((crZero B, m) :: post)) :=
+            congrArg (fun b0 => tc (tAppend pre ((b0, m) :: post)))
+              (ring_mulZero (crRing B) c)
+        _ = tc (tAppend pre post) :=
+            tSoundCtxRaw AC B phiFn MC mAdd mSmul pre post (inr (inl m)))
+    (fun bbm =>
+      let b1 := bbm.fst
+      let b2 := bbm.snd.fst
+      let m := bbm.snd.snd
+      calc
+        tc (tAppend pre ((crMul B c (crAdd B b1 b2), m) :: post))
+          = tc (tAppend pre ((crAdd B (crMul B c b1) (crMul B c b2), m) :: post)) :=
+            congrArg (fun b0 => tc (tAppend pre ((b0, m) :: post)))
+              (AssocRing1.leftDistrib (crRing B) c b1 b2)
+        _ = tc (tAppend pre ((crMul B c b1, m) :: (crMul B c b2, m) :: post)) :=
+            tSoundCtxRaw AC B phiFn MC mAdd mSmul pre post (inr (inr (inl (crMul B c b1, (crMul B c b2, m))))))
+    (fun bmm =>
+      tSoundCtxRaw AC B phiFn MC mAdd mSmul pre post
+        (inr (inr (inr (inl (crMul B c bmm.fst, bmm.snd))))))
+    (fun bam =>
+      let b := bam.fst
+      let a := bam.snd.fst
+      let m := bam.snd.snd
+      calc
+        tc (tAppend pre ((crMul B c (crMul B b (phiFn a)), m) :: post))
+          = tc (tAppend pre ((crMul B (crMul B c b) (phiFn a), m) :: post)) :=
+            congrArg (fun b0 => tc (tAppend pre ((b0, m) :: post)))
+              (Eq.symm (AssocRing1.mulAssoc (crRing B) c b (phiFn a)))
+        _ = tc (tAppend pre ((crMul B c b, mSmul a m) :: post)) :=
+            tSoundCtxRaw AC B phiFn MC mAdd mSmul pre post (inr (inr (inr (inr (crMul B c b, (a, m)))))))
+    cr
+
+theorem tScale_soundRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (c : crCar B) (r : TensorRelRaw AC (crCar B) MC) :
+    tClassRaw AC B phiFn MC mAdd mSmul (tScaleGenRaw B MC c (tensorRelLhsRaw AC B phiFn MC mAdd r)) =
+      tClassRaw AC B phiFn MC mAdd mSmul (tScaleGenRaw B MC c (tensorRelRhsRaw AC (crCar B) MC mSmul r)) :=
+  let pre := r.fst
+  let post := r.snd.fst
+  let cr := r.snd.snd
+  let sPre := tScaleGenRaw B MC c pre
+  let sPost := tScaleGenRaw B MC c post
+  let tc := tClassRaw AC B phiFn MC mAdd mSmul
+  calc
+    tc (tScaleGenRaw B MC c (tAppend pre (tAppend (tensorCoreLhsRaw AC B phiFn MC mAdd cr) post)))
+      = tc (tAppend sPre (tScaleGenRaw B MC c (tAppend (tensorCoreLhsRaw AC B phiFn MC mAdd cr) post))) :=
+        congrArg tc (tScaleGenRaw_append B MC c pre (tAppend (tensorCoreLhsRaw AC B phiFn MC mAdd cr) post))
+    _ = tc (tAppend sPre (tAppend (tScaleGenRaw B MC c (tensorCoreLhsRaw AC B phiFn MC mAdd cr)) sPost)) :=
+        congrArg (fun k => tc (tAppend sPre k))
+          (tScaleGenRaw_append B MC c (tensorCoreLhsRaw AC B phiFn MC mAdd cr) post)
+    _ = tc (tAppend sPre (tAppend (tScaleGenRaw B MC c (tensorCoreRhsRaw AC (crCar B) MC mSmul cr)) sPost)) :=
+        tScale_core_soundRaw AC B phiFn MC mAdd mSmul c sPre sPost cr
+    _ = tc (tAppend sPre (tScaleGenRaw B MC c (tAppend (tensorCoreRhsRaw AC (crCar B) MC mSmul cr) post))) :=
+        congrArg (fun k => tc (tAppend sPre k))
+          (Eq.symm (tScaleGenRaw_append B MC c (tensorCoreRhsRaw AC (crCar B) MC mSmul cr) post))
+    _ = tc (tScaleGenRaw B MC c (tAppend pre (tAppend (tensorCoreRhsRaw AC (crCar B) MC mSmul cr) post))) :=
+        congrArg tc
+          (Eq.symm (tScaleGenRaw_append B MC c pre (tAppend (tensorCoreRhsRaw AC (crCar B) MC mSmul cr) post)))
+
+def tSmulRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC) (c : crCar B) :
+    ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul -> ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul :=
+  algCoeqDesc
+    (TensorRelRaw AC (crCar B) MC) (TensorGenRaw (crCar B) MC)
+    (ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul)
+    (extendScalarsSetRaw_isSet AC B phiFn MC mAdd mSmul)
+    (tensorRelLhsRaw AC B phiFn MC mAdd) (tensorRelRhsRaw AC (crCar B) MC mSmul)
+    (fun xs => tClassRaw AC B phiFn MC mAdd mSmul (tScaleGenRaw B MC c xs))
+    (tScale_soundRaw AC B phiFn MC mAdd mSmul c)
+
+def tNegRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC) :
+    ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul -> ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul :=
+  tSmulRaw AC B phiFn MC mAdd mSmul (crNeg B (crOne B))
+
+theorem tCons_to_append_singleRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (p : TensorPairRaw (crCar B) MC) (ys : TensorGenRaw (crCar B) MC) :
+    tClassRaw AC B phiFn MC mAdd mSmul (p :: ys) = tClassRaw AC B phiFn MC mAdd mSmul (tAppend ys (p :: [])) :=
+  let tc := tClassRaw AC B phiFn MC mAdd mSmul
+  let add := tAddRaw AC B phiFn MC mAdd mSmul
+  @bg5ListRec (TensorPairRaw (crCar B) MC)
+    (fun l => tc (p :: l) = tc (tAppend l (p :: [])))
+    rfl
+    (fun q rest ih =>
+      calc
+        tc (p :: q :: rest)
+          = tc (q :: p :: rest) :=
+            tSoundCtxRaw AC B phiFn MC mAdd mSmul [] rest (inl (p, q))
+        _ = add (tc (q :: [])) (tc (p :: rest)) := rfl
+        _ = add (tc (q :: [])) (tc (tAppend rest (p :: []))) :=
+            congrArg (add (tc (q :: []))) ih
+        _ = tc (q :: tAppend rest (p :: [])) := rfl)
+    ys
+
+theorem tAppend_comm_classRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (xs ys : TensorGenRaw (crCar B) MC) :
+    tClassRaw AC B phiFn MC mAdd mSmul (tAppend xs ys) = tClassRaw AC B phiFn MC mAdd mSmul (tAppend ys xs) :=
+  let tc := tClassRaw AC B phiFn MC mAdd mSmul
+  let add := tAddRaw AC B phiFn MC mAdd mSmul
+  @bg5ListRec (TensorPairRaw (crCar B) MC)
+    (fun l => tc (tAppend l ys) = tc (tAppend ys l))
+    (Eq.symm (congrArg tc (tAppend_nil_right ys)))
+    (fun p rest ih =>
+      calc
+        tc (p :: tAppend rest ys)
+          = tc (tAppend (tAppend rest ys) (p :: [])) :=
+            tCons_to_append_singleRaw AC B phiFn MC mAdd mSmul p (tAppend rest ys)
+        _ = add (tc (tAppend rest ys)) (tc (p :: [])) := rfl
+        _ = add (tc (tAppend ys rest)) (tc (p :: [])) :=
+            congrArg (fun k => add k (tc (p :: []))) ih
+        _ = tc (tAppend (tAppend ys rest) (p :: [])) := rfl
+        _ = tc (tAppend ys (tAppend rest (p :: []))) :=
+            congrArg tc (tAppend_assoc ys rest (p :: []))
+        _ = add (tc ys) (tc (tAppend rest (p :: []))) := rfl
+        _ = add (tc ys) (tc (p :: rest)) :=
+            congrArg (add (tc ys))
+              (Eq.symm (tCons_to_append_singleRaw AC B phiFn MC mAdd mSmul p rest))
+        _ = tc (tAppend ys (p :: rest)) := rfl)
+    xs
+
+theorem tScale_zero_classRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (xs : TensorGenRaw (crCar B) MC) :
+    tClassRaw AC B phiFn MC mAdd mSmul (tScaleGenRaw B MC (crZero B) xs) =
+      tZeroRaw AC B phiFn MC mAdd mSmul :=
+  let tc := tClassRaw AC B phiFn MC mAdd mSmul
+  @bg5ListRec (TensorPairRaw (crCar B) MC)
+    (fun l => tc (tScaleGenRaw B MC (crZero B) l) = tZeroRaw AC B phiFn MC mAdd mSmul)
+    rfl
+    (fun p rest ih =>
+      calc
+        tc ((crMul B (crZero B) p.fst, p.snd) :: tScaleGenRaw B MC (crZero B) rest)
+          = tc ((crZero B, p.snd) :: tScaleGenRaw B MC (crZero B) rest) :=
+            congrArg (fun b0 => tc ((b0, p.snd) :: tScaleGenRaw B MC (crZero B) rest))
+              (ring_zeroMul B p.fst)
+        _ = tc (tScaleGenRaw B MC (crZero B) rest) :=
+            tSoundCtxRaw AC B phiFn MC mAdd mSmul [] (tScaleGenRaw B MC (crZero B) rest) (inr (inl p.snd))
+        _ = tZeroRaw AC B phiFn MC mAdd mSmul := ih)
+    xs
+
+theorem tScale_add_classRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (c1 c2 : crCar B) (xs : TensorGenRaw (crCar B) MC) :
+    tClassRaw AC B phiFn MC mAdd mSmul (tScaleGenRaw B MC (crAdd B c1 c2) xs) =
+      tClassRaw AC B phiFn MC mAdd mSmul (tAppend (tScaleGenRaw B MC c1 xs) (tScaleGenRaw B MC c2 xs)) :=
+  let tc := tClassRaw AC B phiFn MC mAdd mSmul
+  let add := tAddRaw AC B phiFn MC mAdd mSmul
+  @bg5ListRec (TensorPairRaw (crCar B) MC)
+    (fun l =>
+      tc (tScaleGenRaw B MC (crAdd B c1 c2) l) =
+        tc (tAppend (tScaleGenRaw B MC c1 l) (tScaleGenRaw B MC c2 l)))
+    rfl
+    (fun p rest ih =>
+      let b := p.fst
+      let m := p.snd
+      let s1 := tScaleGenRaw B MC c1 rest
+      let s2 := tScaleGenRaw B MC c2 rest
+      let p1 : TensorPairRaw (crCar B) MC := (crMul B c1 b, m)
+      let p2 : TensorPairRaw (crCar B) MC := (crMul B c2 b, m)
+      calc
+        tc ((crMul B (crAdd B c1 c2) b, m) :: tScaleGenRaw B MC (crAdd B c1 c2) rest)
+          = tc ((crAdd B (crMul B c1 b) (crMul B c2 b), m) :: tScaleGenRaw B MC (crAdd B c1 c2) rest) :=
+            congrArg (fun b0 => tc ((b0, m) :: tScaleGenRaw B MC (crAdd B c1 c2) rest))
+              (AssocRing1.rightDistrib (crRing B) c1 c2 b)
+        _ = tc (p1 :: p2 :: tScaleGenRaw B MC (crAdd B c1 c2) rest) :=
+            tSoundCtxRaw AC B phiFn MC mAdd mSmul [] (tScaleGenRaw B MC (crAdd B c1 c2) rest)
+              (inr (inr (inl (crMul B c1 b, (crMul B c2 b, m)))))
+        _ = add (tc (p1 :: p2 :: [])) (tc (tScaleGenRaw B MC (crAdd B c1 c2) rest)) := rfl
+        _ = add (tc (p1 :: p2 :: [])) (tc (tAppend s1 s2)) :=
+            congrArg (add (tc (p1 :: p2 :: []))) ih
+        _ = tc (p1 :: tAppend (p2 :: []) (tAppend s1 s2)) := rfl
+        _ = tc (p1 :: tAppend (tAppend (p2 :: []) s1) s2) :=
+            congrArg (fun k => tc (p1 :: k))
+              (Eq.symm (tAppend_assoc (p2 :: []) s1 s2))
+        _ = add (tc (p1 :: [])) (add (tc (p2 :: s1)) (tc s2)) := rfl
+        _ = add (tc (p1 :: [])) (add (tc (tAppend s1 (p2 :: []))) (tc s2)) :=
+            congrArg (fun k => add (tc (p1 :: [])) (add k (tc s2)))
+              (tCons_to_append_singleRaw AC B phiFn MC mAdd mSmul p2 s1)
+        _ = tc (p1 :: tAppend (tAppend s1 (p2 :: [])) s2) := rfl
+        _ = tc (p1 :: tAppend s1 (p2 :: s2)) :=
+            congrArg (fun k => tc (p1 :: k))
+              (tAppend_assoc s1 (p2 :: []) s2))
+    xs
+
+theorem tAddLeftNeg_classRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (xs : TensorGenRaw (crCar B) MC) :
+    tClassRaw AC B phiFn MC mAdd mSmul (tAppend (tScaleGenRaw B MC (crNeg B (crOne B)) xs) xs) =
+      tZeroRaw AC B phiFn MC mAdd mSmul :=
+  let tc := tClassRaw AC B phiFn MC mAdd mSmul
+  calc
+    tc (tAppend (tScaleGenRaw B MC (crNeg B (crOne B)) xs) xs)
+      = tc (tAppend (tScaleGenRaw B MC (crNeg B (crOne B)) xs) (tScaleGenRaw B MC (crOne B) xs)) :=
+        congrArg (fun k => tc (tAppend (tScaleGenRaw B MC (crNeg B (crOne B)) xs) k))
+          (Eq.symm (tScaleGenRaw_one B MC xs))
+    _ = tc (tScaleGenRaw B MC (crAdd B (crNeg B (crOne B)) (crOne B)) xs) :=
+        Eq.symm (tScale_add_classRaw AC B phiFn MC mAdd mSmul (crNeg B (crOne B)) (crOne B) xs)
+    _ = tc (tScaleGenRaw B MC (crZero B) xs) :=
+        congrArg (fun c0 => tc (tScaleGenRaw B MC c0 xs))
+          (AssocRing1.addLeftNeg (crRing B) (crOne B))
+    _ = tZeroRaw AC B phiFn MC mAdd mSmul := tScale_zero_classRaw AC B phiFn MC mAdd mSmul xs
+
+theorem extModRaw_addAssoc
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (x y w : ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul) :
+    tAddRaw AC B phiFn MC mAdd mSmul (tAddRaw AC B phiFn MC mAdd mSmul x y) w =
+      tAddRaw AC B phiFn MC mAdd mSmul x (tAddRaw AC B phiFn MC mAdd mSmul y w) :=
+  let Q := ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul
+  let add := tAddRaw AC B phiFn MC mAdd mSmul
+  congrArg (fun (fn : Q -> Q -> Q -> Q) => fn x y w)
+    (algCoeq_fn_ext3 (TensorRelRaw AC (crCar B) MC) (TensorGenRaw (crCar B) MC) Q
+      (extendScalarsSetRaw_isSet AC B phiFn MC mAdd mSmul)
+      (tensorRelLhsRaw AC B phiFn MC mAdd) (tensorRelRhsRaw AC (crCar B) MC mSmul)
+      (fun u v t => add (add u v) t)
+      (fun u v t => add u (add v t))
+      (fun b1 b2 b3 => congrArg (tClassRaw AC B phiFn MC mAdd mSmul) (tAppend_assoc b1 b2 b3)))
+
+theorem extModRaw_addComm
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (x y : ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul) :
+    tAddRaw AC B phiFn MC mAdd mSmul x y = tAddRaw AC B phiFn MC mAdd mSmul y x :=
+  let Q := ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul
+  let add := tAddRaw AC B phiFn MC mAdd mSmul
+  congrArg (fun (fn : Q -> Q -> Q) => fn x y)
+    (algCoeq_fn_ext2 (TensorRelRaw AC (crCar B) MC) (TensorGenRaw (crCar B) MC) Q
+      (extendScalarsSetRaw_isSet AC B phiFn MC mAdd mSmul)
+      (tensorRelLhsRaw AC B phiFn MC mAdd) (tensorRelRhsRaw AC (crCar B) MC mSmul)
+      (fun u v => add u v)
+      (fun u v => add v u)
+      (fun b1 b2 => tAppend_comm_classRaw AC B phiFn MC mAdd mSmul b1 b2))
+
+theorem extModRaw_zeroAdd
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (x : ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul) :
+    tAddRaw AC B phiFn MC mAdd mSmul (tZeroRaw AC B phiFn MC mAdd mSmul) x = x :=
+  let Q := ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul
+  congrArg (fun (fn : Q -> Q) => fn x)
+    (algCoeq_fn_ext (TensorRelRaw AC (crCar B) MC) (TensorGenRaw (crCar B) MC) Q
+      (extendScalarsSetRaw_isSet AC B phiFn MC mAdd mSmul)
+      (tensorRelLhsRaw AC B phiFn MC mAdd) (tensorRelRhsRaw AC (crCar B) MC mSmul)
+      (fun u => tAddRaw AC B phiFn MC mAdd mSmul (tZeroRaw AC B phiFn MC mAdd mSmul) u)
+      (fun u => u)
+      (fun _ => rfl))
+
+theorem extModRaw_addZero
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (x : ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul) :
+    tAddRaw AC B phiFn MC mAdd mSmul x (tZeroRaw AC B phiFn MC mAdd mSmul) = x :=
+  let Q := ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul
+  congrArg (fun (fn : Q -> Q) => fn x)
+    (algCoeq_fn_ext (TensorRelRaw AC (crCar B) MC) (TensorGenRaw (crCar B) MC) Q
+      (extendScalarsSetRaw_isSet AC B phiFn MC mAdd mSmul)
+      (tensorRelLhsRaw AC B phiFn MC mAdd) (tensorRelRhsRaw AC (crCar B) MC mSmul)
+      (fun u => tAddRaw AC B phiFn MC mAdd mSmul u (tZeroRaw AC B phiFn MC mAdd mSmul))
+      (fun u => u)
+      (fun b1 => congrArg (tClassRaw AC B phiFn MC mAdd mSmul) (tAppend_nil_right b1)))
+
+theorem extModRaw_addLeftNeg
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (x : ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul) :
+    tAddRaw AC B phiFn MC mAdd mSmul (tNegRaw AC B phiFn MC mAdd mSmul x) x =
+      tZeroRaw AC B phiFn MC mAdd mSmul :=
+  let Q := ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul
+  congrArg (fun (fn : Q -> Q) => fn x)
+    (algCoeq_fn_ext (TensorRelRaw AC (crCar B) MC) (TensorGenRaw (crCar B) MC) Q
+      (extendScalarsSetRaw_isSet AC B phiFn MC mAdd mSmul)
+      (tensorRelLhsRaw AC B phiFn MC mAdd) (tensorRelRhsRaw AC (crCar B) MC mSmul)
+      (fun u => tAddRaw AC B phiFn MC mAdd mSmul (tNegRaw AC B phiFn MC mAdd mSmul u) u)
+      (fun _ => tZeroRaw AC B phiFn MC mAdd mSmul)
+      (tAddLeftNeg_classRaw AC B phiFn MC mAdd mSmul))
+
+theorem extModRaw_oneSmul
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (x : ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul) :
+    tSmulRaw AC B phiFn MC mAdd mSmul (crOne B) x = x :=
+  let Q := ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul
+  congrArg (fun (fn : Q -> Q) => fn x)
+    (algCoeq_fn_ext (TensorRelRaw AC (crCar B) MC) (TensorGenRaw (crCar B) MC) Q
+      (extendScalarsSetRaw_isSet AC B phiFn MC mAdd mSmul)
+      (tensorRelLhsRaw AC B phiFn MC mAdd) (tensorRelRhsRaw AC (crCar B) MC mSmul)
+      (fun u => tSmulRaw AC B phiFn MC mAdd mSmul (crOne B) u)
+      (fun u => u)
+      (fun b1 => congrArg (tClassRaw AC B phiFn MC mAdd mSmul) (tScaleGenRaw_one B MC b1)))
+
+theorem extModRaw_mulSmul
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (r s : crCar B) (x : ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul) :
+    tSmulRaw AC B phiFn MC mAdd mSmul (crMul B r s) x =
+      tSmulRaw AC B phiFn MC mAdd mSmul r (tSmulRaw AC B phiFn MC mAdd mSmul s x) :=
+  let Q := ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul
+  let smul := tSmulRaw AC B phiFn MC mAdd mSmul
+  congrArg (fun (fn : Q -> Q) => fn x)
+    (algCoeq_fn_ext (TensorRelRaw AC (crCar B) MC) (TensorGenRaw (crCar B) MC) Q
+      (extendScalarsSetRaw_isSet AC B phiFn MC mAdd mSmul)
+      (tensorRelLhsRaw AC B phiFn MC mAdd) (tensorRelRhsRaw AC (crCar B) MC mSmul)
+      (fun u => smul (crMul B r s) u)
+      (fun u => smul r (smul s u))
+      (fun b1 => congrArg (tClassRaw AC B phiFn MC mAdd mSmul) (tScaleGenRaw_mul B MC r s b1)))
+
+theorem extModRaw_smulZero
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC) (r : crCar B) :
+    tSmulRaw AC B phiFn MC mAdd mSmul r (tZeroRaw AC B phiFn MC mAdd mSmul) =
+      tZeroRaw AC B phiFn MC mAdd mSmul :=
+  rfl
+
+theorem extModRaw_zeroSmul
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (x : ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul) :
+    tSmulRaw AC B phiFn MC mAdd mSmul (crZero B) x = tZeroRaw AC B phiFn MC mAdd mSmul :=
+  let Q := ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul
+  congrArg (fun (fn : Q -> Q) => fn x)
+    (algCoeq_fn_ext (TensorRelRaw AC (crCar B) MC) (TensorGenRaw (crCar B) MC) Q
+      (extendScalarsSetRaw_isSet AC B phiFn MC mAdd mSmul)
+      (tensorRelLhsRaw AC B phiFn MC mAdd) (tensorRelRhsRaw AC (crCar B) MC mSmul)
+      (fun u => tSmulRaw AC B phiFn MC mAdd mSmul (crZero B) u)
+      (fun _ => tZeroRaw AC B phiFn MC mAdd mSmul)
+      (tScale_zero_classRaw AC B phiFn MC mAdd mSmul))
+
+theorem extModRaw_smulAdd
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (r : crCar B) (x y : ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul) :
+    tSmulRaw AC B phiFn MC mAdd mSmul r (tAddRaw AC B phiFn MC mAdd mSmul x y) =
+      tAddRaw AC B phiFn MC mAdd mSmul
+        (tSmulRaw AC B phiFn MC mAdd mSmul r x)
+        (tSmulRaw AC B phiFn MC mAdd mSmul r y) :=
+  let Q := ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul
+  let add := tAddRaw AC B phiFn MC mAdd mSmul
+  let smul := tSmulRaw AC B phiFn MC mAdd mSmul
+  congrArg (fun (fn : Q -> Q -> Q) => fn x y)
+    (algCoeq_fn_ext2 (TensorRelRaw AC (crCar B) MC) (TensorGenRaw (crCar B) MC) Q
+      (extendScalarsSetRaw_isSet AC B phiFn MC mAdd mSmul)
+      (tensorRelLhsRaw AC B phiFn MC mAdd) (tensorRelRhsRaw AC (crCar B) MC mSmul)
+      (fun u v => smul r (add u v))
+      (fun u v => add (smul r u) (smul r v))
+      (fun b1 b2 => congrArg (tClassRaw AC B phiFn MC mAdd mSmul) (tScaleGenRaw_append B MC r b1 b2)))
+
+theorem extModRaw_addSmul
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (r s : crCar B) (x : ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul) :
+    tSmulRaw AC B phiFn MC mAdd mSmul (crAdd B r s) x =
+      tAddRaw AC B phiFn MC mAdd mSmul
+        (tSmulRaw AC B phiFn MC mAdd mSmul r x)
+        (tSmulRaw AC B phiFn MC mAdd mSmul s x) :=
+  let Q := ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul
+  let add := tAddRaw AC B phiFn MC mAdd mSmul
+  let smul := tSmulRaw AC B phiFn MC mAdd mSmul
+  congrArg (fun (fn : Q -> Q) => fn x)
+    (algCoeq_fn_ext (TensorRelRaw AC (crCar B) MC) (TensorGenRaw (crCar B) MC) Q
+      (extendScalarsSetRaw_isSet AC B phiFn MC mAdd mSmul)
+      (tensorRelLhsRaw AC B phiFn MC mAdd) (tensorRelRhsRaw AC (crCar B) MC mSmul)
+      (fun u => smul (crAdd B r s) u)
+      (fun u => add (smul r u) (smul s u))
+      (tScale_add_classRaw AC B phiFn MC mAdd mSmul r s))
+
+theorem extModPackRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC) :
+    let Q := ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul
+    let tc := tClassRaw AC B phiFn MC mAdd mSmul
+    let z := tZeroRaw AC B phiFn MC mAdd mSmul
+    Sigma (add : Q -> Q -> Q),
+      Sigma (smul : crCar B -> Q -> Q),
+        Prod (forall (xs ys : TensorGenRaw (crCar B) MC), add (tc xs) (tc ys) = tc (tAppend xs ys))
+          (Prod (forall (c : crCar B) (xs : TensorGenRaw (crCar B) MC), smul c (tc xs) = tc (tScaleGenRaw B MC c xs))
+            (Prod (forall (x y w : Q), add (add x y) w = add x (add y w))
+              (Prod (forall (x y : Q), add x y = add y x)
+                (Prod (forall (x : Q), add z x = x)
+                  (Prod (forall (x : Q), add x z = x)
+                    (Prod (forall (x : Q), add (smul (crNeg B (crOne B)) x) x = z)
+                      (Prod (forall (x : Q), smul (crOne B) x = x)
+                        (Prod (forall (r s : crCar B) (x : Q), smul (crMul B r s) x = smul r (smul s x))
+                          (Prod (forall (r : crCar B), smul r z = z)
+                            (Prod (forall (x : Q), smul (crZero B) x = z)
+                              (Prod (forall (r : crCar B) (x y : Q), smul r (add x y) = add (smul r x) (smul r y))
+                                (forall (r s : crCar B) (x : Q), smul (crAdd B r s) x = add (smul r x) (smul s x))))))))))))) :=
+  (tAddRaw AC B phiFn MC mAdd mSmul,
+    (tSmulRaw AC B phiFn MC mAdd mSmul,
+      ((fun _ _ => rfl),
+        ((fun _ _ => rfl),
+          (extModRaw_addAssoc AC B phiFn MC mAdd mSmul,
+            (extModRaw_addComm AC B phiFn MC mAdd mSmul,
+              (extModRaw_zeroAdd AC B phiFn MC mAdd mSmul,
+                (extModRaw_addZero AC B phiFn MC mAdd mSmul,
+                  (extModRaw_addLeftNeg AC B phiFn MC mAdd mSmul,
+                    (extModRaw_oneSmul AC B phiFn MC mAdd mSmul,
+                      (extModRaw_mulSmul AC B phiFn MC mAdd mSmul,
+                        (extModRaw_smulZero AC B phiFn MC mAdd mSmul,
+                          (extModRaw_zeroSmul AC B phiFn MC mAdd mSmul,
+                            (extModRaw_smulAdd AC B phiFn MC mAdd mSmul,
+                             extModRaw_addSmul AC B phiFn MC mAdd mSmul))))))))))))))
+
+def tAddOpRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC) :
+    ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul ->
+      ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul ->
+      ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul :=
+  (extModPackRaw AC B phiFn MC mAdd mSmul).fst
+
+def tSmulOpRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC) :
+    crCar B ->
+      ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul ->
+      ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul :=
+  (extModPackRaw AC B phiFn MC mAdd mSmul).snd.fst
+
+def tNegOpRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC) :
+    ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul ->
+      ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul :=
+  tSmulOpRaw AC B phiFn MC mAdd mSmul (crNeg B (crOne B))
+
+theorem tAddOpRaw_class
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (xs ys : TensorGenRaw (crCar B) MC) :
+    tAddOpRaw AC B phiFn MC mAdd mSmul
+      (tClassRaw AC B phiFn MC mAdd mSmul xs)
+      (tClassRaw AC B phiFn MC mAdd mSmul ys) =
+    tClassRaw AC B phiFn MC mAdd mSmul (tAppend xs ys) :=
+  (extModPackRaw AC B phiFn MC mAdd mSmul).snd.snd.fst xs ys
+
+theorem tSmulOpRaw_class
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (c : crCar B) (xs : TensorGenRaw (crCar B) MC) :
+    tSmulOpRaw AC B phiFn MC mAdd mSmul c (tClassRaw AC B phiFn MC mAdd mSmul xs) =
+      tClassRaw AC B phiFn MC mAdd mSmul (tScaleGenRaw B MC c xs) :=
+  (extModPackRaw AC B phiFn MC mAdd mSmul).snd.snd.snd.fst c xs
+
+def extendScalarsCarrierModImpl
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC) : RMod1 B :=
+  let laws := (extModPackRaw AC B phiFn MC mAdd mSmul).snd.snd.snd.snd
+  @RMod1.mk B
+    (ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul)
+    (tZeroRaw AC B phiFn MC mAdd mSmul)
+    (tAddOpRaw AC B phiFn MC mAdd mSmul)
+    (tNegOpRaw AC B phiFn MC mAdd mSmul)
+    (tSmulOpRaw AC B phiFn MC mAdd mSmul)
+    laws.fst
+    laws.snd.fst
+    laws.snd.snd.fst
+    laws.snd.snd.snd.fst
+    laws.snd.snd.snd.snd.fst
+    laws.snd.snd.snd.snd.snd.fst
+    laws.snd.snd.snd.snd.snd.snd.fst
+    laws.snd.snd.snd.snd.snd.snd.snd.fst
+    laws.snd.snd.snd.snd.snd.snd.snd.snd.fst
+    laws.snd.snd.snd.snd.snd.snd.snd.snd.snd.fst
+    laws.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd
+
+def TensorPair (A B : CommRing1) (M : RMod1 A) : Type :=
+  TensorPairRaw (crCar B) (rmCar1 A M)
+
+def TensorGen (A B : CommRing1) (M : RMod1 A) : Type :=
+  TensorGenRaw (crCar B) (rmCar1 A M)
+
+def ExtendScalarsSetImpl (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) : Type :=
+  ExtendScalarsSetRaw (crCar A) B phi.fst (rmCar1 A M) (rmAdd1 A M) (rmSmul1 A M)
+
+theorem extendScalarsSetImpl_isSet (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) :
+    IsSetGrpd (ExtendScalarsSetImpl A B phi M) :=
+  extendScalarsSetRaw_isSet (crCar A) B phi.fst (rmCar1 A M) (rmAdd1 A M) (rmSmul1 A M)
+
+def tClass (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A)
+    (xs : TensorGen A B M) : ExtendScalarsSetImpl A B phi M :=
+  tClassRaw (crCar A) B phi.fst (rmCar1 A M) (rmAdd1 A M) (rmSmul1 A M) xs
+
+def pureTensorImpl (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A)
+    (b : crCar B) (m : rmCar1 A M) : ExtendScalarsSetImpl A B phi M :=
+  pureTensorRaw (crCar A) B phi.fst (rmCar1 A M) (rmAdd1 A M) (rmSmul1 A M) b m
+
+theorem tSoundCtx (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A)
+    (pre post : TensorGen A B M) (c : TensorCoreRelRaw (crCar A) (crCar B) (rmCar1 A M)) :
+    tClass A B phi M (tAppend pre (tAppend (tensorCoreLhsRaw (crCar A) B phi.fst (rmCar1 A M) (rmAdd1 A M) c) post)) =
+      tClass A B phi M (tAppend pre (tAppend (tensorCoreRhsRaw (crCar A) (crCar B) (rmCar1 A M) (rmSmul1 A M) c) post)) :=
+  tSoundCtxRaw (crCar A) B phi.fst (rmCar1 A M) (rmAdd1 A M) (rmSmul1 A M) pre post c
+
+def extendScalarsRMod1Impl (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) : RMod1 B :=
+  extendScalarsCarrierModImpl (crCar A) B phi.fst (rmCar1 A M) (rmAdd1 A M) (rmSmul1 A M)
+
+-- Universal Property `RModHom1 B (extendScalarsRMod1 A B φ M) N ≃ PullbackQCohHom A B φ M N`
+-- & Left-Adjoint Equivalence `(- ⊗_A B) ⊣ φ_*` (`extendScalars_adj_equiv`, `0` Axioms)!
+
+def evalTensorGenRaw
+    (BC MC NC : Type) (nZero : NC) (nAdd : NC -> NC -> NC)
+    (act : BC -> MC -> NC) (xs : TensorGenRaw BC MC) : NC :=
+  @bg5ListRec (TensorPairRaw BC MC)
+    (fun _ => NC)
+    nZero
+    (fun p _ acc => nAdd (act p.fst p.snd) acc)
+    xs
+
+def evalTensorGen (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) (N : RMod1 B)
+    (Phi : PullbackQCohHom A B phi M N) (xs : TensorGen A B M) : rmCar1 B N :=
+  evalTensorGenRaw (crCar B) (rmCar1 A M) (rmCar1 B N) (rmZero1 B N) (rmAdd1 B N) Phi.fst xs
+
+theorem evalTensorGen_appendRaw
+    (BC MC NC : Type) (nZero : NC) (nAdd : NC -> NC -> NC)
+    (nAddAssoc : forall (x y z : NC), nAdd (nAdd x y) z = nAdd x (nAdd y z))
+    (nZeroAdd : forall (x : NC), nAdd nZero x = x)
+    (act : BC -> MC -> NC) (xs ys : TensorGenRaw BC MC) :
+    evalTensorGenRaw BC MC NC nZero nAdd act (tAppend xs ys) =
+      nAdd (evalTensorGenRaw BC MC NC nZero nAdd act xs) (evalTensorGenRaw BC MC NC nZero nAdd act ys) :=
+  let ev := evalTensorGenRaw BC MC NC nZero nAdd act
+  @bg5ListRec (TensorPairRaw BC MC)
+    (fun l => ev (tAppend l ys) = nAdd (ev l) (ev ys))
+    (Eq.symm (nZeroAdd (ev ys)))
+    (fun p rest ih =>
+      calc
+        nAdd (act p.fst p.snd) (ev (tAppend rest ys))
+          = nAdd (act p.fst p.snd) (nAdd (ev rest) (ev ys)) :=
+            congrArg (nAdd (act p.fst p.snd)) ih
+        _ = nAdd (nAdd (act p.fst p.snd) (ev rest)) (ev ys) :=
+            Eq.symm (nAddAssoc (act p.fst p.snd) (ev rest) (ev ys)))
+    xs
+
+theorem evalTensorGen_scaleRaw
+    (B : CommRing1) (MC NC : Type) (nZero : NC) (nAdd : NC -> NC -> NC) (nSmul : crCar B -> NC -> NC)
+    (nSmulZero : forall (c : crCar B), nSmul c nZero = nZero)
+    (nSmulAdd : forall (c : crCar B) (x y : NC), nSmul c (nAdd x y) = nAdd (nSmul c x) (nSmul c y))
+    (act : crCar B -> MC -> NC)
+    (actMulB : forall (b1 b2 : crCar B) (m : MC), act (crMul B b1 b2) m = nSmul b1 (act b2 m))
+    (c : crCar B) (xs : TensorGenRaw (crCar B) MC) :
+    evalTensorGenRaw (crCar B) MC NC nZero nAdd act (tScaleGenRaw B MC c xs) =
+      nSmul c (evalTensorGenRaw (crCar B) MC NC nZero nAdd act xs) :=
+  let ev := evalTensorGenRaw (crCar B) MC NC nZero nAdd act
+  @bg5ListRec (TensorPairRaw (crCar B) MC)
+    (fun l => ev (tScaleGenRaw B MC c l) = nSmul c (ev l))
+    (Eq.symm (nSmulZero c))
+    (fun p rest ih =>
+      calc
+        nAdd (act (crMul B c p.fst) p.snd) (ev (tScaleGenRaw B MC c rest))
+          = nAdd (nSmul c (act p.fst p.snd)) (ev (tScaleGenRaw B MC c rest)) :=
+            congrArg (fun k => nAdd k (ev (tScaleGenRaw B MC c rest)))
+              (actMulB c p.fst p.snd)
+        _ = nAdd (nSmul c (act p.fst p.snd)) (nSmul c (ev rest)) :=
+            congrArg (nAdd (nSmul c (act p.fst p.snd))) ih
+        _ = nSmul c (nAdd (act p.fst p.snd) (ev rest)) :=
+            Eq.symm (nSmulAdd c (act p.fst p.snd) (ev rest)))
+    xs
+
+theorem act_eq_smul_oneRaw
+    (B : CommRing1) (MC NC : Type) (nSmul : crCar B -> NC -> NC)
+    (act : crCar B -> MC -> NC)
+    (actMulB : forall (b1 b2 : crCar B) (m : MC), act (crMul B b1 b2) m = nSmul b1 (act b2 m))
+    (b : crCar B) (m : MC) :
+    act b m = nSmul b (act (crOne B) m) :=
+  calc
+    act b m
+      = act (crMul B b (crOne B)) m :=
+        congrArg (fun z => act z m) (Eq.symm (AssocRing1.mulOne (crRing B) b))
+    _ = nSmul b (act (crOne B) m) :=
+        actMulB b (crOne B) m
+
+theorem evalTensorCore_soundRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (NC : Type) (nZero : NC) (nAdd : NC -> NC -> NC) (nSmul : crCar B -> NC -> NC)
+    (nAddAssoc : forall (x y z : NC), nAdd (nAdd x y) z = nAdd x (nAdd y z))
+    (nAddComm : forall (x y : NC), nAdd x y = nAdd y x)
+    (nAddZero : forall (x : NC), nAdd x nZero = x)
+    (nZeroSmul : forall (x : NC), nSmul (crZero B) x = nZero)
+    (nAddSmul : forall (b1 b2 : crCar B) (x : NC), nSmul (crAdd B b1 b2) x = nAdd (nSmul b1 x) (nSmul b2 x))
+    (act : crCar B -> MC -> NC)
+    (actAddM : forall (b : crCar B) (m1 m2 : MC), act b (mAdd m1 m2) = nAdd (act b m1) (act b m2))
+    (actMulB : forall (b1 b2 : crCar B) (m : MC), act (crMul B b1 b2) m = nSmul b1 (act b2 m))
+    (actBal : forall (b : crCar B) (a : AC) (m : MC), act (crMul B b (phiFn a)) m = act b (mSmul a m))
+    (cr : TensorCoreRelRaw AC (crCar B) MC) :
+    evalTensorGenRaw (crCar B) MC NC nZero nAdd act (tensorCoreLhsRaw AC B phiFn MC mAdd cr) =
+      evalTensorGenRaw (crCar B) MC NC nZero nAdd act (tensorCoreRhsRaw AC (crCar B) MC mSmul cr) :=
+  let ev := evalTensorGenRaw (crCar B) MC NC nZero nAdd act
+  tensorCoreRelRawRec AC (crCar B) MC
+    (fun r0 =>
+      ev (tensorCoreLhsRaw AC B phiFn MC mAdd r0) =
+        ev (tensorCoreRhsRaw AC (crCar B) MC mSmul r0))
+    (fun pp =>
+      let v1 := act pp.fst.fst pp.fst.snd
+      let v2 := act pp.snd.fst pp.snd.snd
+      calc
+        nAdd v1 (nAdd v2 nZero)
+          = nAdd (nAdd v1 v2) nZero := Eq.symm (nAddAssoc v1 v2 nZero)
+        _ = nAdd (nAdd v2 v1) nZero := congrArg (fun k => nAdd k nZero) (nAddComm v1 v2)
+        _ = nAdd v2 (nAdd v1 nZero) := nAddAssoc v2 v1 nZero)
+    (fun m =>
+      calc
+        nAdd (act (crZero B) m) nZero
+          = act (crZero B) m := nAddZero (act (crZero B) m)
+        _ = nSmul (crZero B) (act (crOne B) m) :=
+            act_eq_smul_oneRaw B MC NC nSmul act actMulB (crZero B) m
+        _ = nZero := nZeroSmul (act (crOne B) m))
+    (fun bbm =>
+      let b1 := bbm.fst
+      let b2 := bbm.snd.fst
+      let m := bbm.snd.snd
+      let u := act (crOne B) m
+      calc
+        nAdd (act (crAdd B b1 b2) m) nZero
+          = act (crAdd B b1 b2) m := nAddZero (act (crAdd B b1 b2) m)
+        _ = nSmul (crAdd B b1 b2) u :=
+            act_eq_smul_oneRaw B MC NC nSmul act actMulB (crAdd B b1 b2) m
+        _ = nAdd (nSmul b1 u) (nSmul b2 u) := nAddSmul b1 b2 u
+        _ = nAdd (act b1 m) (act b2 m) :=
+            Eq.trans
+              (congrArg (fun k => nAdd k (nSmul b2 u))
+                (Eq.symm (act_eq_smul_oneRaw B MC NC nSmul act actMulB b1 m)))
+              (congrArg (nAdd (act b1 m))
+                (Eq.symm (act_eq_smul_oneRaw B MC NC nSmul act actMulB b2 m)))
+        _ = nAdd (act b1 m) (nAdd (act b2 m) nZero) :=
+            congrArg (nAdd (act b1 m)) (Eq.symm (nAddZero (act b2 m))))
+    (fun bmm =>
+      let b := bmm.fst
+      let m1 := bmm.snd.fst
+      let m2 := bmm.snd.snd
+      calc
+        nAdd (act b (mAdd m1 m2)) nZero
+          = act b (mAdd m1 m2) := nAddZero (act b (mAdd m1 m2))
+        _ = nAdd (act b m1) (act b m2) := actAddM b m1 m2
+        _ = nAdd (act b m1) (nAdd (act b m2) nZero) :=
+            congrArg (nAdd (act b m1)) (Eq.symm (nAddZero (act b m2))))
+    (fun bam =>
+      congrArg (fun k => nAdd k nZero)
+        (actBal bam.fst bam.snd.fst bam.snd.snd))
+    cr
+
+theorem evalTensorRel_soundRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (NC : Type) (nZero : NC) (nAdd : NC -> NC -> NC) (nSmul : crCar B -> NC -> NC)
+    (nAddAssoc : forall (x y z : NC), nAdd (nAdd x y) z = nAdd x (nAdd y z))
+    (nAddComm : forall (x y : NC), nAdd x y = nAdd y x)
+    (nZeroAdd : forall (x : NC), nAdd nZero x = x)
+    (nAddZero : forall (x : NC), nAdd x nZero = x)
+    (nZeroSmul : forall (x : NC), nSmul (crZero B) x = nZero)
+    (nAddSmul : forall (b1 b2 : crCar B) (x : NC), nSmul (crAdd B b1 b2) x = nAdd (nSmul b1 x) (nSmul b2 x))
+    (act : crCar B -> MC -> NC)
+    (actAddM : forall (b : crCar B) (m1 m2 : MC), act b (mAdd m1 m2) = nAdd (act b m1) (act b m2))
+    (actMulB : forall (b1 b2 : crCar B) (m : MC), act (crMul B b1 b2) m = nSmul b1 (act b2 m))
+    (actBal : forall (b : crCar B) (a : AC) (m : MC), act (crMul B b (phiFn a)) m = act b (mSmul a m))
+    (r : TensorRelRaw AC (crCar B) MC) :
+    evalTensorGenRaw (crCar B) MC NC nZero nAdd act (tensorRelLhsRaw AC B phiFn MC mAdd r) =
+      evalTensorGenRaw (crCar B) MC NC nZero nAdd act (tensorRelRhsRaw AC (crCar B) MC mSmul r) :=
+  let ev := evalTensorGenRaw (crCar B) MC NC nZero nAdd act
+  let pre := r.fst
+  let post := r.snd.fst
+  let cr := r.snd.snd
+  let cL := tensorCoreLhsRaw AC B phiFn MC mAdd cr
+  let cR := tensorCoreRhsRaw AC (crCar B) MC mSmul cr
+  let app := evalTensorGen_appendRaw (crCar B) MC NC nZero nAdd nAddAssoc nZeroAdd act
+  calc
+    ev (tAppend pre (tAppend cL post))
+      = nAdd (ev pre) (nAdd (ev cL) (ev post)) :=
+        Eq.trans (app pre (tAppend cL post)) (congrArg (nAdd (ev pre)) (app cL post))
+    _ = nAdd (ev pre) (nAdd (ev cR) (ev post)) :=
+        congrArg (fun k => nAdd (ev pre) (nAdd k (ev post)))
+          (evalTensorCore_soundRaw AC B phiFn MC mAdd mSmul NC nZero nAdd nSmul
+            nAddAssoc nAddComm nAddZero nZeroSmul nAddSmul act actAddM actMulB actBal cr)
+    _ = ev (tAppend pre (tAppend cR post)) :=
+        Eq.symm (Eq.trans (app pre (tAppend cR post)) (congrArg (nAdd (ev pre)) (app cR post)))
+
+def pullbackHomToExtendScalarsFnRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (NC : Type) (hSetN : IsSetGrpd NC)
+    (nZero : NC) (nAdd : NC -> NC -> NC) (nSmul : crCar B -> NC -> NC)
+    (nAddAssoc : forall (x y z : NC), nAdd (nAdd x y) z = nAdd x (nAdd y z))
+    (nAddComm : forall (x y : NC), nAdd x y = nAdd y x)
+    (nZeroAdd : forall (x : NC), nAdd nZero x = x)
+    (nAddZero : forall (x : NC), nAdd x nZero = x)
+    (nZeroSmul : forall (x : NC), nSmul (crZero B) x = nZero)
+    (nAddSmul : forall (b1 b2 : crCar B) (x : NC), nSmul (crAdd B b1 b2) x = nAdd (nSmul b1 x) (nSmul b2 x))
+    (act : crCar B -> MC -> NC)
+    (actAddM : forall (b : crCar B) (m1 m2 : MC), act b (mAdd m1 m2) = nAdd (act b m1) (act b m2))
+    (actMulB : forall (b1 b2 : crCar B) (m : MC), act (crMul B b1 b2) m = nSmul b1 (act b2 m))
+    (actBal : forall (b : crCar B) (a : AC) (m : MC), act (crMul B b (phiFn a)) m = act b (mSmul a m)) :
+    ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul -> NC :=
+  algCoeqDesc
+    (TensorRelRaw AC (crCar B) MC)
+    (TensorGenRaw (crCar B) MC)
+    NC
+    hSetN
+    (tensorRelLhsRaw AC B phiFn MC mAdd)
+    (tensorRelRhsRaw AC (crCar B) MC mSmul)
+    (evalTensorGenRaw (crCar B) MC NC nZero nAdd act)
+    (evalTensorRel_soundRaw AC B phiFn MC mAdd mSmul NC nZero nAdd nSmul
+      nAddAssoc nAddComm nZeroAdd nAddZero nZeroSmul nAddSmul act actAddM actMulB actBal)
+
+theorem pullbackHomToExtendScalars_lawsRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (NC : Type) (hSetN : IsSetGrpd NC)
+    (nZero : NC) (nAdd : NC -> NC -> NC) (nSmul : crCar B -> NC -> NC)
+    (nAddAssoc : forall (x y z : NC), nAdd (nAdd x y) z = nAdd x (nAdd y z))
+    (nAddComm : forall (x y : NC), nAdd x y = nAdd y x)
+    (nZeroAdd : forall (x : NC), nAdd nZero x = x)
+    (nAddZero : forall (x : NC), nAdd x nZero = x)
+    (nSmulZero : forall (c : crCar B), nSmul c nZero = nZero)
+    (nZeroSmul : forall (x : NC), nSmul (crZero B) x = nZero)
+    (nSmulAdd : forall (c : crCar B) (x y : NC), nSmul c (nAdd x y) = nAdd (nSmul c x) (nSmul c y))
+    (nAddSmul : forall (b1 b2 : crCar B) (x : NC), nSmul (crAdd B b1 b2) x = nAdd (nSmul b1 x) (nSmul b2 x))
+    (act : crCar B -> MC -> NC)
+    (actAddM : forall (b : crCar B) (m1 m2 : MC), act b (mAdd m1 m2) = nAdd (act b m1) (act b m2))
+    (actMulB : forall (b1 b2 : crCar B) (m : MC), act (crMul B b1 b2) m = nSmul b1 (act b2 m))
+    (actBal : forall (b : crCar B) (a : AC) (m : MC), act (crMul B b (phiFn a)) m = act b (mSmul a m)) :
+    let Q := ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul
+    let fn :=
+      pullbackHomToExtendScalarsFnRaw AC B phiFn MC mAdd mSmul NC hSetN nZero nAdd nSmul
+        nAddAssoc nAddComm nZeroAdd nAddZero nZeroSmul nAddSmul act actAddM actMulB actBal
+    Prod (fn (tZeroRaw AC B phiFn MC mAdd mSmul) = nZero)
+      (Prod
+        (forall (x y : Q), fn (tAddOpRaw AC B phiFn MC mAdd mSmul x y) = nAdd (fn x) (fn y))
+        (forall (c : crCar B) (x : Q), fn (tSmulOpRaw AC B phiFn MC mAdd mSmul c x) = nSmul c (fn x))) :=
+  let Q := ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul
+  let Rel := TensorRelRaw AC (crCar B) MC
+  let Gen := TensorGenRaw (crCar B) MC
+  let lhs := tensorRelLhsRaw AC B phiFn MC mAdd
+  let rhs := tensorRelRhsRaw AC (crCar B) MC mSmul
+  let fn :=
+    pullbackHomToExtendScalarsFnRaw AC B phiFn MC mAdd mSmul NC hSetN nZero nAdd nSmul
+      nAddAssoc nAddComm nZeroAdd nAddZero nZeroSmul nAddSmul act actAddM actMulB actBal
+  (rfl,
+    (fun x y =>
+      congrArg (fun (k : Q -> Q -> NC) => k x y)
+        (algCoeq_fn_ext2 Rel Gen NC hSetN lhs rhs
+          (fun u v => fn (tAddOpRaw AC B phiFn MC mAdd mSmul u v))
+          (fun u v => nAdd (fn u) (fn v))
+          (fun b1 b2 =>
+            Eq.trans
+              (congrArg fn (tAddOpRaw_class AC B phiFn MC mAdd mSmul b1 b2))
+              (evalTensorGen_appendRaw (crCar B) MC NC nZero nAdd nAddAssoc nZeroAdd act b1 b2))),
+     fun c x =>
+      congrArg (fun (k : Q -> NC) => k x)
+        (algCoeq_fn_ext Rel Gen NC hSetN lhs rhs
+          (fun u => fn (tSmulOpRaw AC B phiFn MC mAdd mSmul c u))
+          (fun u => nSmul c (fn u))
+          (fun b1 =>
+            Eq.trans
+              (congrArg fn (tSmulOpRaw_class AC B phiFn MC mAdd mSmul c b1))
+              (evalTensorGen_scaleRaw B MC NC nZero nAdd nSmul nSmulZero nSmulAdd act actMulB c b1)))))
+
+def PullbackQCohHomRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (N : RMod1 B) : Type :=
+  Sigma (act : crCar B -> MC -> rmCar1 B N),
+    Prod
+      (forall (b : crCar B) (x y : MC),
+        act b (mAdd x y) = rmAdd1 B N (act b x) (act b y))
+      (Prod
+        (forall (b1 b2 : crCar B) (m : MC),
+          act (crMul B b1 b2) m = rmSmul1 B N b1 (act b2 m))
+        (forall (b : crCar B) (a : AC) (m : MC),
+          act (crMul B b (phiFn a)) m = act b (mSmul a m)))
+
+def RModHomFromPushRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mZero : MC) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (N : RMod1 B) : Type :=
+  Sigma (fn : MC -> rmCar1 B N),
+    Prod
+      (fn mZero = rmZero1 B N)
+      (Prod
+        (forall (x y : MC), fn (mAdd x y) = rmAdd1 B N (fn x) (fn y))
+        (forall (r : AC) (x : MC), fn (mSmul r x) = rmSmul1 B N (phiFn r) (fn x)))
+
+theorem addHom_zeroRaw
+    (MC NC : Type) (mZero : MC) (mAdd : MC -> MC -> MC) (mZeroAdd : forall (x : MC), mAdd mZero x = x)
+    (nZero : NC) (nAdd : NC -> NC -> NC) (nNeg : NC -> NC)
+    (nAddAssoc : forall (x y z : NC), nAdd (nAdd x y) z = nAdd x (nAdd y z))
+    (nZeroAdd : forall (x : NC), nAdd nZero x = x)
+    (nAddZero : forall (x : NC), nAdd x nZero = x)
+    (nAddLeftNeg : forall (x : NC), nAdd (nNeg x) x = nZero)
+    (fn : MC -> NC) (fnAdd : forall (x y : MC), fn (mAdd x y) = nAdd (fn x) (fn y)) :
+    fn mZero = nZero :=
+  let z := fn mZero
+  let hdbl : nAdd z z = nAdd z nZero :=
+    calc
+      nAdd z z = fn (mAdd mZero mZero) := Eq.symm (fnAdd mZero mZero)
+      _ = z := congrArg fn (mZeroAdd mZero)
+      _ = nAdd z nZero := Eq.symm (nAddZero z)
+  calc
+    z = nAdd nZero z := Eq.symm (nZeroAdd z)
+    _ = nAdd (nAdd (nNeg z) z) z := congrArg (fun u => nAdd u z) (Eq.symm (nAddLeftNeg z))
+    _ = nAdd (nNeg z) (nAdd z z) := nAddAssoc (nNeg z) z z
+    _ = nAdd (nNeg z) (nAdd z nZero) := congrArg (nAdd (nNeg z)) hdbl
+    _ = nAdd (nAdd (nNeg z) z) nZero := Eq.symm (nAddAssoc (nNeg z) z nZero)
+    _ = nAdd nZero nZero := congrArg (fun u => nAdd u nZero) (nAddLeftNeg z)
+    _ = nZero := nZeroAdd nZero
+
+theorem bg5ToPushHom_lawsRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mZero : MC) (mAdd : MC -> MC -> MC) (mZeroAdd : forall (x : MC), mAdd mZero x = x)
+    (mSmul : AC -> MC -> MC)
+    (NC : Type) (nZero : NC) (nAdd : NC -> NC -> NC) (nNeg : NC -> NC) (nSmul : crCar B -> NC -> NC)
+    (nAddAssoc : forall (x y z : NC), nAdd (nAdd x y) z = nAdd x (nAdd y z))
+    (nZeroAdd : forall (x : NC), nAdd nZero x = x)
+    (nAddZero : forall (x : NC), nAdd x nZero = x)
+    (nAddLeftNeg : forall (x : NC), nAdd (nNeg x) x = nZero)
+    (act : crCar B -> MC -> NC)
+    (actAddM : forall (b : crCar B) (m1 m2 : MC), act b (mAdd m1 m2) = nAdd (act b m1) (act b m2))
+    (actMulB : forall (b1 b2 : crCar B) (m : MC), act (crMul B b1 b2) m = nSmul b1 (act b2 m))
+    (actBal : forall (b : crCar B) (a : AC) (m : MC), act (crMul B b (phiFn a)) m = act b (mSmul a m)) :
+    let fn := fun (m : MC) => act (crOne B) m
+    Prod (fn mZero = nZero)
+      (Prod
+        (forall (x y : MC), fn (mAdd x y) = nAdd (fn x) (fn y))
+        (forall (a : AC) (m : MC), fn (mSmul a m) = nSmul (phiFn a) (fn m))) :=
+  (addHom_zeroRaw MC NC mZero mAdd mZeroAdd nZero nAdd nNeg nAddAssoc nZeroAdd nAddZero nAddLeftNeg
+     (act (crOne B)) (actAddM (crOne B)),
+    (actAddM (crOne B),
+     fun (a : AC) (m : MC) =>
+       calc
+         act (crOne B) (mSmul a m)
+           = act (crMul B (crOne B) (phiFn a)) m := Eq.symm (actBal (crOne B) a m)
+         _ = act (crMul B (phiFn a) (crOne B)) m :=
+             congrArg (fun (z : crCar B) => act z m)
+               (CommRing1.mulComm B (crOne B) (phiFn a))
+         _ = nSmul (phiFn a) (act (crOne B) m) :=
+             actMulB (phiFn a) (crOne B) m))
+
+def bg5ToPushHom
+    (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) (N : RMod1 B)
+    (Phi : PullbackQCohHom A B phi M N) :
+    RModHom1 A M (qcohPushforwardMod A B phi N) :=
+  (fun (m : rmCar1 A M) => Phi.fst (crOne B) m,
+   bg5ToPushHom_lawsRaw
+     (crCar A) B phi.fst
+     (rmCar1 A M) (rmZero1 A M) (rmAdd1 A M) (@RMod1.zeroAdd A M) (rmSmul1 A M)
+     (rmCar1 B N) (rmZero1 B N) (rmAdd1 B N) (@RMod1.neg B N) (rmSmul1 B N)
+     (@RMod1.addAssoc B N) (@RMod1.zeroAdd B N) (@RMod1.addZero B N) (@RMod1.addLeftNeg B N)
+     Phi.fst Phi.snd.fst Phi.snd.snd.fst Phi.snd.snd.snd)
+
+theorem bg5FromPushHom_lawsRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC)
+    (NC : Type) (nAdd : NC -> NC -> NC) (nSmul : crCar B -> NC -> NC)
+    (nMulSmul : forall (b1 b2 : crCar B) (x : NC), nSmul (crMul B b1 b2) x = nSmul b1 (nSmul b2 x))
+    (nSmulAdd : forall (b : crCar B) (x y : NC), nSmul b (nAdd x y) = nAdd (nSmul b x) (nSmul b y))
+    (hFn : MC -> NC)
+    (hAdd : forall (x y : MC), hFn (mAdd x y) = nAdd (hFn x) (hFn y))
+    (hSmul : forall (a : AC) (m : MC), hFn (mSmul a m) = nSmul (phiFn a) (hFn m)) :
+    let act := fun (b : crCar B) (m : MC) => nSmul b (hFn m)
+    Prod
+      (forall (b : crCar B) (x y : MC),
+        act b (mAdd x y) = nAdd (act b x) (act b y))
+      (Prod
+        (forall (b1 b2 : crCar B) (m : MC),
+          act (crMul B b1 b2) m = nSmul b1 (act b2 m))
+        (forall (b : crCar B) (a : AC) (m : MC),
+          act (crMul B b (phiFn a)) m = act b (mSmul a m))) :=
+  (fun (b : crCar B) (x y : MC) =>
+    calc
+      nSmul b (hFn (mAdd x y))
+        = nSmul b (nAdd (hFn x) (hFn y)) := congrArg (nSmul b) (hAdd x y)
+      _ = nAdd (nSmul b (hFn x)) (nSmul b (hFn y)) := nSmulAdd b (hFn x) (hFn y),
+   (fun (b1 b2 : crCar B) (m : MC) => nMulSmul b1 b2 (hFn m),
+    fun (b : crCar B) (a : AC) (m : MC) =>
+      calc
+        nSmul (crMul B b (phiFn a)) (hFn m)
+          = nSmul b (nSmul (phiFn a) (hFn m)) := nMulSmul b (phiFn a) (hFn m)
+        _ = nSmul b (hFn (mSmul a m)) := congrArg (nSmul b) (Eq.symm (hSmul a m))))
+
+theorem sealedTensorPackRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (MC : Type) (mAdd : MC -> MC -> MC) (mSmul : AC -> MC -> MC) :
+    Sigma (Q : Type),
+      Sigma (ops :
+        Sigma (hSetQ : IsSetGrpd Q),
+          Sigma (z : Q),
+            Sigma (pt : crCar B -> MC -> Q),
+              Sigma (add : Q -> Q -> Q),
+                Sigma (smul : crCar B -> Q -> Q),
+                  Prod (forall (b : crCar B) (m1 m2 : MC), pt b (mAdd m1 m2) = add (pt b m1) (pt b m2))
+                    (Prod (forall (b1 b2 : crCar B) (m : MC), pt (crMul B b1 b2) m = smul b1 (pt b2 m))
+                      (Prod (forall (b : crCar B) (a : AC) (m : MC), pt (crMul B b (phiFn a)) m = pt b (mSmul a m))
+                        (Prod (forall (x y w : Q), add (add x y) w = add x (add y w))
+                          (Prod (forall (x y : Q), add x y = add y x)
+                            (Prod (forall (x : Q), add z x = x)
+                              (Prod (forall (x : Q), add x z = x)
+                                (Prod (forall (x : Q), add (smul (crNeg B (crOne B)) x) x = z)
+                                  (Prod (forall (x : Q), smul (crOne B) x = x)
+                                    (Prod (forall (r s : crCar B) (x : Q), smul (crMul B r s) x = smul r (smul s x))
+                                      (Prod (forall (r : crCar B), smul r z = z)
+                                        (Prod (forall (x : Q), smul (crZero B) x = z)
+                                          (Prod (forall (r : crCar B) (x y : Q), smul r (add x y) = add (smul r x) (smul r y))
+                                            (forall (r s : crCar B) (x : Q), smul (crAdd B r s) x = add (smul r x) (smul s x))))))))))))))),
+        let z := ops.snd.fst
+        let pt := ops.snd.snd.fst
+        let add := ops.snd.snd.snd.fst
+        let smul := ops.snd.snd.snd.snd.fst
+        let ml := ops.snd.snd.snd.snd.snd.snd.snd.snd
+        let E :=
+          @RMod1.mk B Q z add (smul (crNeg B (crOne B))) smul
+            ml.fst ml.snd.fst ml.snd.snd.fst ml.snd.snd.snd.fst ml.snd.snd.snd.snd.fst
+            ml.snd.snd.snd.snd.snd.fst ml.snd.snd.snd.snd.snd.snd.fst
+            ml.snd.snd.snd.snd.snd.snd.snd.fst ml.snd.snd.snd.snd.snd.snd.snd.snd.fst
+            ml.snd.snd.snd.snd.snd.snd.snd.snd.snd.fst ml.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd
+        Sigma
+          (fromPBPure :
+            forall (N : RMod1 B) (hSetN : IsSetGrpd (rmCar1 B N)),
+              let PBTy := PullbackQCohHomRaw AC B phiFn MC mAdd mSmul N
+              Sigma (fromPB : PBTy -> RModHom1 B E N),
+                Prod
+                  (forall (Phi : PBTy) (b : crCar B) (m : MC), (fromPB Phi).fst (pt b m) = Phi.fst b m)
+                  (forall (f : RModHom1 B E N) (Phi : PBTy),
+                    (forall (b : crCar B) (m : MC), Phi.fst b m = f.fst (pt b m)) -> fromPB Phi = f)),
+          forall (mZero : MC) (N : RMod1 B) (hSetN : IsSetGrpd (rmCar1 B N)),
+            let HomA := RModHomFromPushRaw AC B phiFn MC mZero mAdd mSmul N
+            Sigma (back : HomA -> RModHom1 B E N),
+              Prod
+                (forall (g : HomA) (m : MC), (back g).fst (pt (crOne B) m) = g.fst m)
+                (forall (f : RModHom1 B E N) (g : HomA),
+                  (forall (m : MC), g.fst m = f.fst (pt (crOne B) m)) -> back g = f) :=
+  let Q := ExtendScalarsSetRaw AC B phiFn MC mAdd mSmul
+  let hSetQ := extendScalarsSetRaw_isSet AC B phiFn MC mAdd mSmul
+  let tc := tClassRaw AC B phiFn MC mAdd mSmul
+  let z := tZeroRaw AC B phiFn MC mAdd mSmul
+  let pt := pureTensorRaw AC B phiFn MC mAdd mSmul
+  let add := tAddOpRaw AC B phiFn MC mAdd mSmul
+  let smul := tSmulOpRaw AC B phiFn MC mAdd mSmul
+  let ml := (extModPackRaw AC B phiFn MC mAdd mSmul).snd.snd.snd.snd
+  let E := extendScalarsCarrierModImpl AC B phiFn MC mAdd mSmul
+  let Rel := TensorRelRaw AC (crCar B) MC
+  let Gen := TensorGenRaw (crCar B) MC
+  let lhs := tensorRelLhsRaw AC B phiFn MC mAdd
+  let rhs := tensorRelRhsRaw AC (crCar B) MC mSmul
+  let ptAddM : forall (b : crCar B) (m1 m2 : MC), pt b (mAdd m1 m2) = add (pt b m1) (pt b m2) :=
+    fun b m1 m2 =>
+      Eq.trans
+        (tSoundCtxRaw AC B phiFn MC mAdd mSmul [] [] (inr (inr (inr (inl (b, (m1, m2)))))))
+        (Eq.symm (tAddOpRaw_class AC B phiFn MC mAdd mSmul ((b, m1) :: []) ((b, m2) :: [])))
+  let ptMulB : forall (b1 b2 : crCar B) (m : MC), pt (crMul B b1 b2) m = smul b1 (pt b2 m) :=
+    fun b1 b2 m =>
+      Eq.symm (tSmulOpRaw_class AC B phiFn MC mAdd mSmul b1 ((b2, m) :: []))
+  let ptBal : forall (b : crCar B) (a : AC) (m : MC), pt (crMul B b (phiFn a)) m = pt b (mSmul a m) :=
+    fun b a m =>
+      tSoundCtxRaw AC B phiFn MC mAdd mSmul [] [] (inr (inr (inr (inr (b, (a, m))))))
+  let fromPBPureFn :
+      forall (N : RMod1 B) (hSetN : IsSetGrpd (rmCar1 B N)),
+        let PBTy := PullbackQCohHomRaw AC B phiFn MC mAdd mSmul N
+        Sigma (fromPB : PBTy -> RModHom1 B E N),
+          Prod
+            (forall (Phi : PBTy) (b : crCar B) (m : MC), (fromPB Phi).fst (pt b m) = Phi.fst b m)
+            (forall (f : RModHom1 B E N) (Phi : PBTy),
+              (forall (b : crCar B) (m : MC), Phi.fst b m = f.fst (pt b m)) -> fromPB Phi = f) :=
+    fun N hSetN =>
+      let PBTy := PullbackQCohHomRaw AC B phiFn MC mAdd mSmul N
+      let fromPB : PBTy -> RModHom1 B E N :=
+        fun Phi =>
+          (pullbackHomToExtendScalarsFnRaw
+             AC B phiFn MC mAdd mSmul
+             (rmCar1 B N) hSetN (rmZero1 B N) (rmAdd1 B N) (rmSmul1 B N)
+             (@RMod1.addAssoc B N) (@RMod1.addComm B N) (@RMod1.zeroAdd B N) (@RMod1.addZero B N)
+             (@RMod1.zeroSmul B N) (@RMod1.addSmul B N)
+             Phi.fst Phi.snd.fst Phi.snd.snd.fst Phi.snd.snd.snd,
+           pullbackHomToExtendScalars_lawsRaw
+             AC B phiFn MC mAdd mSmul
+             (rmCar1 B N) hSetN (rmZero1 B N) (rmAdd1 B N) (rmSmul1 B N)
+             (@RMod1.addAssoc B N) (@RMod1.addComm B N) (@RMod1.zeroAdd B N) (@RMod1.addZero B N)
+             (@RMod1.smulZero B N) (@RMod1.zeroSmul B N) (@RMod1.smulAdd B N) (@RMod1.addSmul B N)
+             Phi.fst Phi.snd.fst Phi.snd.snd.fst Phi.snd.snd.snd)
+      (fromPB,
+        ((fun Phi b m => @RMod1.addZero B N (Phi.fst b m)),
+         fun f Phi hPair =>
+           rmodHom1_ext B E N hSetN (fromPB Phi) f
+             (fun q =>
+               congrArg (fun (k : Q -> rmCar1 B N) => k q)
+                 (algCoeq_fn_ext Rel Gen (rmCar1 B N) hSetN lhs rhs
+                   (fromPB Phi).fst f.fst
+                   (fun xs =>
+                     let ev := evalTensorGenRaw (crCar B) MC (rmCar1 B N) (rmZero1 B N) (rmAdd1 B N) Phi.fst
+                     @bg5ListRec (TensorPairRaw (crCar B) MC)
+                       (fun l => ev l = f.fst (tc l))
+                       (Eq.symm f.snd.fst)
+                       (fun p rest ih =>
+                         calc
+                           rmAdd1 B N (Phi.fst p.fst p.snd) (ev rest)
+                             = rmAdd1 B N (f.fst (pt p.fst p.snd)) (ev rest) :=
+                               congrArg (fun k => rmAdd1 B N k (ev rest)) (hPair p.fst p.snd)
+                           _ = rmAdd1 B N (f.fst (pt p.fst p.snd)) (f.fst (tc rest)) :=
+                               congrArg (rmAdd1 B N (f.fst (pt p.fst p.snd))) ih
+                           _ = f.fst (rmAdd1 B E (pt p.fst p.snd) (tc rest)) :=
+                               Eq.symm (f.snd.snd.fst (pt p.fst p.snd) (tc rest))
+                           _ = f.fst (tc (p :: rest)) :=
+                               congrArg f.fst
+                                 (tAddOpRaw_class AC B phiFn MC mAdd mSmul ((p.fst, p.snd) :: []) rest))
+                       xs)))))
+  let adjBackFn :
+      forall (mZero : MC) (N : RMod1 B) (hSetN : IsSetGrpd (rmCar1 B N)),
+        let HomA := RModHomFromPushRaw AC B phiFn MC mZero mAdd mSmul N
+        Sigma (back : HomA -> RModHom1 B E N),
+          Prod
+            (forall (g : HomA) (m : MC), (back g).fst (pt (crOne B) m) = g.fst m)
+            (forall (f : RModHom1 B E N) (g : HomA),
+              (forall (m : MC), g.fst m = f.fst (pt (crOne B) m)) -> back g = f) :=
+    fun mZero N hSetN =>
+      let fp := fromPBPureFn N hSetN
+      let HomA := RModHomFromPushRaw AC B phiFn MC mZero mAdd mSmul N
+      let toAct : HomA -> PullbackQCohHomRaw AC B phiFn MC mAdd mSmul N :=
+        fun g =>
+          ((fun (b : crCar B) (m : MC) => rmSmul1 B N b (g.fst m)),
+           bg5FromPushHom_lawsRaw AC B phiFn MC mAdd mSmul
+             (rmCar1 B N) (rmAdd1 B N) (rmSmul1 B N) (@RMod1.mulSmul B N) (@RMod1.smulAdd B N)
+             g.fst g.snd.snd.fst g.snd.snd.snd)
+      ((fun g => fp.fst (toAct g)),
+       ((fun g m =>
+          Eq.trans
+            (fp.snd.fst (toAct g) (crOne B) m)
+            (@RMod1.oneSmul B N (g.fst m))),
+        fun f g hPure1 =>
+          fp.snd.snd f (toAct g)
+            (fun b m =>
+              calc
+                rmSmul1 B N b (g.fst m)
+                  = rmSmul1 B N b (f.fst (pt (crOne B) m)) :=
+                    congrArg (rmSmul1 B N b) (hPure1 m)
+                _ = f.fst (smul b (pt (crOne B) m)) :=
+                    Eq.symm (f.snd.snd.snd b (pt (crOne B) m))
+                _ = f.fst (pt (crMul B b (crOne B)) m) :=
+                    congrArg f.fst (Eq.symm (ptMulB b (crOne B) m))
+                _ = f.fst (pt b m) :=
+                    congrArg (fun (z0 : crCar B) => f.fst (pt z0 m))
+                      (AssocRing1.mulOne (crRing B) b))))
+  (Q,
+    ((hSetQ, (z, (pt, (add, (smul, (ptAddM, (ptMulB, (ptBal, ml)))))))),
+     (fromPBPureFn, adjBackFn)))
+
+def RawModData (RC : Type) : Type 1 :=
+  Sigma (MC : Type),
+    Prod MC
+      (Prod (MC -> MC -> MC)
+        (Prod (MC -> MC) (RC -> MC -> MC)))
+
+def rawModDataOfRMod (R : CommRing1) (M : RMod1 R) : RawModData (crCar R) :=
+  (rmCar1 R M, (rmZero1 R M, (rmAdd1 R M, (@RMod1.neg R M, rmSmul1 R M))))
+
+def IsValidRawModData (R : CommRing1) (d : RawModData (crCar R)) : Type :=
+  let MC := d.fst
+  let z := d.snd.fst
+  let add := d.snd.snd.fst
+  let neg := d.snd.snd.snd.fst
+  let smul := d.snd.snd.snd.snd
+  Prod (forall (x y w : MC), add (add x y) w = add x (add y w))
+    (Prod (forall (x y : MC), add x y = add y x)
+      (Prod (forall (x : MC), add z x = x)
+        (Prod (forall (x : MC), add x z = x)
+          (Prod (forall (x : MC), add (neg x) x = z)
+            (Prod (forall (x : MC), smul (crOne R) x = x)
+              (Prod (forall (r s : crCar R) (x : MC), smul (crMul R r s) x = smul r (smul s x))
+                (Prod (forall (r : crCar R), smul r z = z)
+                  (Prod (forall (x : MC), smul (crZero R) x = z)
+                    (Prod (forall (r : crCar R) (x y : MC), smul r (add x y) = add (smul r x) (smul r y))
+                      (Prod (forall (r s : crCar R) (x : MC), smul (crAdd R r s) x = add (smul r x) (smul s x))
+                        (IsSetGrpd MC)))))))))))
+
+def rmod1OfValidRawData (R : CommRing1) (d : RawModData (crCar R)) (laws : IsValidRawModData R d) : RMod1 R :=
+  @RMod1.mk R
+    d.fst d.snd.fst d.snd.snd.fst d.snd.snd.snd.fst d.snd.snd.snd.snd
+    laws.fst
+    laws.snd.fst
+    laws.snd.snd.fst
+    laws.snd.snd.snd.fst
+    laws.snd.snd.snd.snd.fst
+    laws.snd.snd.snd.snd.snd.fst
+    laws.snd.snd.snd.snd.snd.snd.fst
+    laws.snd.snd.snd.snd.snd.snd.snd.fst
+    laws.snd.snd.snd.snd.snd.snd.snd.snd.fst
+    laws.snd.snd.snd.snd.snd.snd.snd.snd.snd.fst
+    laws.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd.fst
+
+def RModHomRawData (R : CommRing1) (d1 d2 : RawModData (crCar R)) : Type :=
+  Sigma (fn : d1.fst -> d2.fst),
+    Prod
+      (fn d1.snd.fst = d2.snd.fst)
+      (Prod
+        (forall (x y : d1.fst), fn (d1.snd.snd.fst x y) = d2.snd.snd.fst (fn x) (fn y))
+        (forall (r : crCar R) (x : d1.fst), fn (d1.snd.snd.snd.snd r x) = d2.snd.snd.snd.snd r (fn x)))
+
+def idRModHomRawData (R : CommRing1) (d : RawModData (crCar R)) : RModHomRawData R d d :=
+  (fun (x : d.fst) => x, (rfl, (fun (_ _ : d.fst) => rfl, fun (_ : crCar R) (_ : d.fst) => rfl)))
+
+def compRModHomRawData
+    (R : CommRing1)
+    (d1 d2 d3 : RawModData (crCar R))
+    (g : RModHomRawData R d2 d3)
+    (f : RModHomRawData R d1 d2) :
+    RModHomRawData R d1 d3 :=
+  (fun (x : d1.fst) => g.fst (f.fst x),
+    (calc
+      g.fst (f.fst d1.snd.fst) = g.fst d2.snd.fst := congrArg g.fst f.snd.fst
+      _ = d3.snd.fst := g.snd.fst,
+     (fun (x y : d1.fst) =>
+        calc
+          g.fst (f.fst (d1.snd.snd.fst x y))
+            = g.fst (d2.snd.snd.fst (f.fst x) (f.fst y)) := congrArg g.fst (f.snd.snd.fst x y)
+          _ = d3.snd.snd.fst (g.fst (f.fst x)) (g.fst (f.fst y)) := g.snd.snd.fst (f.fst x) (f.fst y),
+      fun (r : crCar R) (x : d1.fst) =>
+        calc
+          g.fst (f.fst (d1.snd.snd.snd.snd r x))
+            = g.fst (d2.snd.snd.snd.snd r (f.fst x)) := congrArg g.fst (f.snd.snd.snd r x)
+          _ = d3.snd.snd.snd.snd r (g.fst (f.fst x)) := g.snd.snd.snd r (f.fst x))))
+
+theorem sealedRawStepPack
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B) (d : RawModData AC) :
+    Sigma (dOut : RawModData (crCar B)),
+      Sigma (pt : crCar B -> d.fst -> dOut.fst),
+        Sigma (valid : IsValidRawModData B dOut),
+          let E := rmod1OfValidRawData B dOut valid
+          let MC := d.fst
+          let mZero := d.snd.fst
+          let mAdd := d.snd.snd.fst
+          let mSmul := d.snd.snd.snd.snd
+          Sigma
+            (_ :
+              Prod (forall (b : crCar B) (m1 m2 : MC), pt b (mAdd m1 m2) = dOut.snd.snd.fst (pt b m1) (pt b m2))
+                (Prod (forall (b1 b2 : crCar B) (m : MC), pt (crMul B b1 b2) m = dOut.snd.snd.snd.snd b1 (pt b2 m))
+                  (forall (b : crCar B) (a : AC) (m : MC), pt (crMul B b (phiFn a)) m = pt b (mSmul a m)))),
+            Sigma
+              (fromPBPure :
+                forall (N : RMod1 B) (hSetN : IsSetGrpd (rmCar1 B N)),
+                  let PBTy := PullbackQCohHomRaw AC B phiFn MC mAdd mSmul N
+                  Sigma (fromPB : PBTy -> RModHom1 B E N),
+                    Prod
+                      (forall (Phi : PBTy) (b : crCar B) (m : MC), (fromPB Phi).fst (pt b m) = Phi.fst b m)
+                      (forall (f : RModHom1 B E N) (Phi : PBTy),
+                        (forall (b : crCar B) (m : MC), Phi.fst b m = f.fst (pt b m)) -> fromPB Phi = f)),
+              forall (N : RMod1 B) (hSetN : IsSetGrpd (rmCar1 B N)),
+                let HomA := RModHomFromPushRaw AC B phiFn MC mZero mAdd mSmul N
+                Sigma (back : HomA -> RModHom1 B E N),
+                  Prod
+                    (forall (g : HomA) (m : MC), (back g).fst (pt (crOne B) m) = g.fst m)
+                    (forall (f : RModHom1 B E N) (g : HomA),
+                      (forall (m : MC), g.fst m = f.fst (pt (crOne B) m)) -> back g = f) :=
+  let sp := sealedTensorPackRaw AC B phiFn d.fst d.snd.snd.fst d.snd.snd.snd.snd
+  let ops := sp.snd.fst
+  let hSetQ := ops.fst
+  let z := ops.snd.fst
+  let pt := ops.snd.snd.fst
+  let add := ops.snd.snd.snd.fst
+  let smul := ops.snd.snd.snd.snd.fst
+  let ptLaws := ops.snd.snd.snd.snd.snd
+  let ml := ptLaws.snd.snd.snd
+  let dOut : RawModData (crCar B) :=
+    (sp.fst, (z, (add, (smul (crNeg B (crOne B)), smul))))
+  let valid : IsValidRawModData B dOut :=
+    (ml.fst,
+      (ml.snd.fst,
+        (ml.snd.snd.fst,
+          (ml.snd.snd.snd.fst,
+            (ml.snd.snd.snd.snd.fst,
+              (ml.snd.snd.snd.snd.snd.fst,
+                (ml.snd.snd.snd.snd.snd.snd.fst,
+                  (ml.snd.snd.snd.snd.snd.snd.snd.fst,
+                    (ml.snd.snd.snd.snd.snd.snd.snd.snd.fst,
+                      (ml.snd.snd.snd.snd.snd.snd.snd.snd.snd.fst,
+                        (ml.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd, hSetQ)))))))))))
+  (dOut,
+    (pt,
+      (valid,
+        ((ptLaws.fst, (ptLaws.snd.fst, ptLaws.snd.snd.fst)),
+         (sp.snd.snd.fst, sp.snd.snd.snd d.snd.fst)))))
+
+def extendScalarsRawData
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (d : RawModData AC) : RawModData (crCar B) :=
+  (sealedRawStepPack AC B phiFn d).fst
+
+def sealedStepRMod1
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (d : RawModData AC) : RMod1 B :=
+  rmod1OfValidRawData B
+    (extendScalarsRawData AC B phiFn d)
+    (sealedRawStepPack AC B phiFn d).snd.snd.fst
+
+def ExtendScalarsSet (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) : Type :=
+  (extendScalarsRawData (crCar A) B phi.fst (rawModDataOfRMod A M)).fst
+
+theorem extendScalarsSet_isSet (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) :
+    IsSetGrpd (ExtendScalarsSet A B phi M) :=
+  (sealedRawStepPack (crCar A) B phi.fst (rawModDataOfRMod A M)).snd.snd.fst.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd
+
+def pureTensor (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A)
+    (b : crCar B) (m : rmCar1 A M) : ExtendScalarsSet A B phi M :=
+  (sealedRawStepPack (crCar A) B phi.fst (rawModDataOfRMod A M)).snd.fst b m
+
+/-- **Universal Scalar-Extension `B`-Module (`extendScalarsRMod1 A B φ M : RMod1 B`, `B ⊗_A M`, `0` Axioms)**! -/
+@[ega "0.4.3", stacks "00CV", ha "4.5.3.1", vol2 "chapter-1"]
+def extendScalarsRMod1 (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) : RMod1 B :=
+  sealedStepRMod1 (crCar A) B phi.fst (rawModDataOfRMod A M)
+
+theorem sealedToPullbackHom_laws
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B) (d : RawModData AC)
+    (NC : Type) (nAdd : NC -> NC -> NC) (nSmul : crCar B -> NC -> NC)
+    (fFn : (extendScalarsRawData AC B phiFn d).fst -> NC)
+    (fAdd : forall (x y : (extendScalarsRawData AC B phiFn d).fst),
+      fFn ((extendScalarsRawData AC B phiFn d).snd.snd.fst x y) = nAdd (fFn x) (fFn y))
+    (fSmul : forall (c : crCar B) (x : (extendScalarsRawData AC B phiFn d).fst),
+      fFn ((extendScalarsRawData AC B phiFn d).snd.snd.snd.snd c x) = nSmul c (fFn x)) :
+    let pt := (sealedRawStepPack AC B phiFn d).snd.fst
+    Prod
+      (forall (b : crCar B) (m1 m2 : d.fst),
+        fFn (pt b (d.snd.snd.fst m1 m2)) = nAdd (fFn (pt b m1)) (fFn (pt b m2)))
+      (Prod
+        (forall (b1 b2 : crCar B) (m : d.fst),
+          fFn (pt (crMul B b1 b2) m) = nSmul b1 (fFn (pt b2 m)))
+        (forall (b : crCar B) (a : AC) (m : d.fst),
+          fFn (pt (crMul B b (phiFn a)) m) = fFn (pt b (d.snd.snd.snd.snd a m)))) :=
+  let sr := sealedRawStepPack AC B phiFn d
+  let pt := sr.snd.fst
+  let laws := sr.snd.snd.snd.fst
+  (fun b m1 m2 => Eq.trans (congrArg fFn (laws.fst b m1 m2)) (fAdd (pt b m1) (pt b m2)),
+   (fun b1 b2 m => Eq.trans (congrArg fFn (laws.snd.fst b1 b2 m)) (fSmul b1 (pt b2 m)),
+    fun b a m => congrArg fFn (laws.snd.snd b a m)))
+
+def extendScalarsToPullbackHom
+    (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) (N : RMod1 B)
+    (f : RModHom1 B (extendScalarsRMod1 A B phi M) N) :
+    PullbackQCohHom A B phi M N :=
+  (fun (b : crCar B) (m : rmCar1 A M) => f.fst (pureTensor A B phi M b m),
+   sealedToPullbackHom_laws
+     (crCar A) B phi.fst (rawModDataOfRMod A M)
+     (rmCar1 B N) (rmAdd1 B N) (rmSmul1 B N)
+     f.fst f.snd.snd.fst f.snd.snd.snd)
+
+theorem extendScalars_universal_invLaws
+    (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) (N : RMod1 B)
+    (hSetN : IsSetGrpd (rmCar1 B N)) :
+    let toPB := extendScalarsToPullbackHom A B phi M N
+    let fromPB := (sealedRawStepPack (crCar A) B phi.fst (rawModDataOfRMod A M)).snd.snd.snd.snd.fst N hSetN
+    Prod
+      (forall f, fromPB.fst (toPB f) = f)
+      (forall Phi, toPB (fromPB.fst Phi) = Phi) :=
+  let toPB := extendScalarsToPullbackHom A B phi M N
+  let fp := (sealedRawStepPack (crCar A) B phi.fst (rawModDataOfRMod A M)).snd.snd.snd.snd.fst N hSetN
+  ((fun f => fp.snd.snd f (toPB f) (fun _ _ => rfl)),
+   fun Phi =>
+     pullbackQCohHom_ext A B phi M N hSetN (toPB (fp.fst Phi)) Phi
+       (fp.snd.fst Phi))
+
+def extendScalars_universal_equiv
+    (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) (N : RMod1 B)
+    (hSetN : IsSetGrpd (rmCar1 B N)) :
+    RModHom1 B (extendScalarsRMod1 A B phi M) N ≃ PullbackQCohHom A B phi M N :=
+  (extendScalarsToPullbackHom A B phi M N,
+    (((sealedRawStepPack (crCar A) B phi.fst (rawModDataOfRMod A M)).snd.snd.snd.snd.fst N hSetN).fst,
+     extendScalars_universal_invLaws A B phi M N hSetN))
+
+theorem extendScalarsAdjInvLawsSealed
+    (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) (N : RMod1 B)
+    (hSetN : IsSetGrpd (rmCar1 B N)) :
+    let pack :=
+      (sealedRawStepPack (crCar A) B phi.fst (rawModDataOfRMod A M)).snd.snd.snd.snd.snd N hSetN
+    let toP := fun (f : RModHom1 B (extendScalarsRMod1 A B phi M) N) =>
+      bg5ToPushHom A B phi M N (extendScalarsToPullbackHom A B phi M N f)
+    Prod
+      (forall f, pack.fst (toP f) = f)
+      (forall g, toP (pack.fst g) = g) :=
+  let pack :=
+    (sealedRawStepPack (crCar A) B phi.fst (rawModDataOfRMod A M)).snd.snd.snd.snd.snd N hSetN
+  let toP := fun (f : RModHom1 B (extendScalarsRMod1 A B phi M) N) =>
+    bg5ToPushHom A B phi M N (extendScalarsToPullbackHom A B phi M N f)
+  ((fun f => pack.snd.snd f (toP f) (fun _ => rfl)),
+   fun g =>
+     rmodHom1_ext A M (qcohPushforwardMod A B phi N) hSetN (toP (pack.fst g)) g
+       (pack.snd.fst g))
+
+/-- **Left-Adjoint Equivalence `(- ⊗_A B) ⊣ φ_*` (`extendScalars_adj_equiv`, `@[ega "0.4.3"]`, `0` Axioms)**:
+    Composes `extendScalars_universal_equiv` with `QCohDescent.qcoh_pullback_pushforward_adj_equiv`
+    to prove `RModHom1 B (extendScalarsRMod1 A B φ M) N ≃ RModHom1 A M (qcohPushforwardMod A B φ N)`! -/
+@[ega "0.4.3", ega "I.1.4", stacks "01I9", stacks "00CV", vol2 "chapter-1"]
+def extendScalars_adj_equiv
+    (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) (N : RMod1 B)
+    (hSetN : IsSetGrpd (rmCar1 B N)) :
+    RModHom1 B (extendScalarsRMod1 A B phi M) N ≃ RModHom1 A M (qcohPushforwardMod A B phi N) :=
+  (fun f => bg5ToPushHom A B phi M N (extendScalarsToPullbackHom A B phi M N f),
+    (((sealedRawStepPack (crCar A) B phi.fst (rawModDataOfRMod A M)).snd.snd.snd.snd.snd N hSetN).fst,
+     extendScalarsAdjInvLawsSealed A B phi M N hSetN))
+
+/-- **Pure-Generator Homomorphism Extensionality (`extendScalars_pure1_ext`, `0` Axioms)**:
+    Two `B`-linear maps `f1, f2 : B ⊗_A M -> N` into a set-carrier `B`-module `N` are equal
+    iff `f1 (1_B ⊗ m) = f2 (1_B ⊗ m)` for every `m : M`! -/
+theorem extendScalars_pure1_ext
+    (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) (N : RMod1 B)
+    (hSetN : IsSetGrpd (rmCar1 B N))
+    (f1 f2 : RModHom1 B (extendScalarsRMod1 A B phi M) N)
+    (hPure1 : forall (m : rmCar1 A M),
+      f1.fst (pureTensor A B phi M (crOne B) m) = f2.fst (pureTensor A B phi M (crOne B) m)) :
+    f1 = f2 :=
+  let adj := extendScalars_adj_equiv A B phi M N hSetN
+  alg_equiv_to_inj
+    (RModHom1 B (extendScalarsRMod1 A B phi M) N)
+    (RModHom1 A M (qcohPushforwardMod A B phi N))
+    adj f1 f2
+    (rmodHom1_ext A M (qcohPushforwardMod A B phi N) hSetN
+      (adj.fst f1) (adj.fst f2)
+      hPure1)
+
+theorem sealedUnitHom_lawsRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (d : RawModData AC)
+    (mZeroAdd : forall (x : d.fst), d.snd.snd.fst d.snd.fst x = x) :
+    let dOut := extendScalarsRawData AC B phiFn d
+    let pt := (sealedRawStepPack AC B phiFn d).snd.fst
+    let fn := fun (m : d.fst) => pt (crOne B) m
+    Prod (fn d.snd.fst = dOut.snd.fst)
+      (Prod
+        (forall (x y : d.fst), fn (d.snd.snd.fst x y) = dOut.snd.snd.fst (fn x) (fn y))
+        (forall (a : AC) (m : d.fst), fn (d.snd.snd.snd.snd a m) = dOut.snd.snd.snd.snd (phiFn a) (fn m))) :=
+  let sr := sealedRawStepPack AC B phiFn d
+  let dOut := sr.fst
+  let pt := sr.snd.fst
+  let valid := sr.snd.snd.fst
+  let ptLaws := sr.snd.snd.snd.fst
+  bg5ToPushHom_lawsRaw
+    AC B phiFn d.fst d.snd.fst d.snd.snd.fst mZeroAdd d.snd.snd.snd.snd
+    dOut.fst dOut.snd.fst dOut.snd.snd.fst dOut.snd.snd.snd.fst dOut.snd.snd.snd.snd
+    valid.fst valid.snd.snd.fst valid.snd.snd.snd.fst valid.snd.snd.snd.snd.fst
+    pt ptLaws.fst ptLaws.snd.fst ptLaws.snd.snd
+
+def extendScalarsUnitHom (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) :
+    RModHom1 A M (qcohPushforwardMod A B phi (extendScalarsRMod1 A B phi M)) :=
+  (fun (m : rmCar1 A M) => pureTensor A B phi M (crOne B) m,
+   sealedUnitHom_lawsRaw
+     (crCar A) B phi.fst (rawModDataOfRMod A M) (@RMod1.zeroAdd A M))
+
+theorem extendScalars_fromAdj_on_pure1
+    (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) (N : RMod1 B)
+    (hSetN : IsSetGrpd (rmCar1 B N))
+    (g : RModHom1 A M (qcohPushforwardMod A B phi N))
+    (m : rmCar1 A M) :
+    ((extendScalars_adj_equiv A B phi M N hSetN).snd.fst g).fst
+      (pureTensor A B phi M (crOne B) m) =
+    g.fst m :=
+  ((sealedRawStepPack (crCar A) B phi.fst (rawModDataOfRMod A M)).snd.snd.snd.snd.snd
+    N hSetN).snd.fst g m
+
+-- ============================================================================
+-- 2. Contravariant `QCoh` Tensor-Pullback `PseudoFunctor` (`qcohPullbackPseudoFunctor`, `0` Axioms)
+-- ============================================================================
+
+def SetRModObj1 (R : CommRing1) : Type 1 :=
+  Sigma (M : RMod1 R), IsSetGrpd (rmCar1 R M)
+
+def RModIso1 (R : CommRing1) (M N : SetRModObj1 R) : Type :=
+  Sigma (toMor : RModHom1 R M.fst N.fst),
+    Sigma (invMor : RModHom1 R N.fst M.fst),
+      Prod
+        (compRModHom1 R M.fst N.fst M.fst invMor toMor = idRModHom1 R M.fst)
+        (compRModHom1 R N.fst M.fst N.fst toMor invMor = idRModHom1 R N.fst)
+
+def idRModIso1 (R : CommRing1) (M : SetRModObj1 R) : RModIso1 R M M :=
+  (idRModHom1 R M.fst,
+    (idRModHom1 R M.fst,
+      (rmodHom1_ext R M.fst M.fst M.snd
+        (compRModHom1 R M.fst M.fst M.fst (idRModHom1 R M.fst) (idRModHom1 R M.fst))
+        (idRModHom1 R M.fst)
+        (fun _ => rfl),
+       rmodHom1_ext R M.fst M.fst M.snd
+        (compRModHom1 R M.fst M.fst M.fst (idRModHom1 R M.fst) (idRModHom1 R M.fst))
+        (idRModHom1 R M.fst)
+        (fun _ => rfl))))
+
+theorem setRModHom_isSet (R : CommRing1) (M N : SetRModObj1 R) :
+    IsSetGrpd (RModHom1 R M.fst N.fst) :=
+  subtype_isSet
+    (rmCar1 R M.fst -> rmCar1 R N.fst)
+    (ag_arrow_isSet (rmCar1 R M.fst) (rmCar1 R N.fst) N.snd)
+    (fun fn =>
+      Prod (fn (rmZero1 R M.fst) = rmZero1 R N.fst)
+        (Prod
+          (forall (x y : rmCar1 R M.fst), fn (rmAdd1 R M.fst x y) = rmAdd1 R N.fst (fn x) (fn y))
+          (forall (r : crCar R) (x : rmCar1 R M.fst), fn (rmSmul1 R M.fst r x) = rmSmul1 R N.fst r (fn x))))
+    (fun fn =>
+      prod_isProp _ _
+        (N.snd _ _)
+        (prod_isProp _ _
+          (alg_pi_isProp _ _ (fun x => alg_pi_isProp _ _ (fun y => N.snd _ _)))
+          (alg_pi_isProp _ _ (fun r => alg_pi_isProp _ _ (fun x => N.snd _ _)))))
+
+def extendScalarsSetObj (A B : CommRing1) (phi : CommRingHom1 A B) (M : SetRModObj1 A) : SetRModObj1 B :=
+  (extendScalarsRMod1 A B phi M.fst, extendScalarsSet_isSet A B phi M.fst)
+
+def pushforwardMor
+    (A B : CommRing1) (phi : CommRingHom1 A B)
+    (N1 N2 : RMod1 B) (g : RModHom1 B N1 N2) :
+    RModHom1 A (qcohPushforwardMod A B phi N1) (qcohPushforwardMod A B phi N2) :=
+  (g.fst,
+    (g.snd.fst,
+      (g.snd.snd.fst,
+       fun a x => g.snd.snd.snd (phi.fst a) x)))
+
+theorem extendScalarsMor_pbLawsRaw
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (d1 d2 : RawModData AC)
+    (uFn : d1.fst -> d2.fst)
+    (uAdd : forall (x y : d1.fst), uFn (d1.snd.snd.fst x y) = d2.snd.snd.fst (uFn x) (uFn y))
+    (uSmul : forall (a : AC) (x : d1.fst), uFn (d1.snd.snd.snd.snd a x) = d2.snd.snd.snd.snd a (uFn x)) :
+    let sr2 := sealedRawStepPack AC B phiFn d2
+    let dOut2 := sr2.fst
+    let pt2 := sr2.snd.fst
+    let act := fun (b : crCar B) (m : d1.fst) => pt2 b (uFn m)
+    Prod
+      (forall (b : crCar B) (x y : d1.fst), act b (d1.snd.snd.fst x y) = dOut2.snd.snd.fst (act b x) (act b y))
+      (Prod
+        (forall (b1 b2 : crCar B) (m : d1.fst), act (crMul B b1 b2) m = dOut2.snd.snd.snd.snd b1 (act b2 m))
+        (forall (b : crCar B) (a : AC) (m : d1.fst), act (crMul B b (phiFn a)) m = act b (d1.snd.snd.snd.snd a m))) :=
+  let sr2 := sealedRawStepPack AC B phiFn d2
+  let pt2 := sr2.snd.fst
+  let ptLaws2 := sr2.snd.snd.snd.fst
+  (fun b x y =>
+    Eq.trans
+      (congrArg (pt2 b) (uAdd x y))
+      (ptLaws2.fst b (uFn x) (uFn y)),
+   (fun b1 b2 m => ptLaws2.snd.fst b1 b2 (uFn m),
+    fun b a m =>
+      Eq.trans
+        (ptLaws2.snd.snd b a (uFn m))
+        (congrArg (pt2 b) (Eq.symm (uSmul a m)))))
+
+theorem sealedExtendScalarsMorPack
+    (AC : Type) (B : CommRing1) (phiFn : AC -> crCar B)
+    (d1 d2 : RawModData AC)
+    (uFn : d1.fst -> d2.fst)
+    (uAdd : forall (x y : d1.fst), uFn (d1.snd.snd.fst x y) = d2.snd.snd.fst (uFn x) (uFn y))
+    (uSmul : forall (a : AC) (x : d1.fst), uFn (d1.snd.snd.snd.snd a x) = d2.snd.snd.snd.snd a (uFn x)) :
+    let E1 := sealedStepRMod1 AC B phiFn d1
+    let E2 := sealedStepRMod1 AC B phiFn d2
+    let pt1 := (sealedRawStepPack AC B phiFn d1).snd.fst
+    let pt2 := (sealedRawStepPack AC B phiFn d2).snd.fst
+    Sigma (mor : RModHom1 B E1 E2),
+      forall (m : d1.fst), mor.fst (pt1 (crOne B) m) = pt2 (crOne B) (uFn m) :=
+  let E2 := sealedStepRMod1 AC B phiFn d2
+  let sr1 := sealedRawStepPack AC B phiFn d1
+  let sr2 := sealedRawStepPack AC B phiFn d2
+  let pt2 := sr2.snd.fst
+  let hSet2 := sr2.snd.snd.fst.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd
+  let pb : PullbackQCohHomRaw AC B phiFn d1.fst d1.snd.snd.fst d1.snd.snd.snd.snd E2 :=
+    ((fun (b : crCar B) (m : d1.fst) => pt2 b (uFn m)),
+     extendScalarsMor_pbLawsRaw AC B phiFn d1 d2 uFn uAdd uSmul)
+  let fp := sr1.snd.snd.snd.snd.fst E2 hSet2
+  (fp.fst pb, fun m => fp.snd.fst pb (crOne B) m)
+
+def extendScalarsMor
+    (A B : CommRing1) (phi : CommRingHom1 A B)
+    (M1 M2 : SetRModObj1 A) (u : RModHom1 A M1.fst M2.fst) :
+    RModHom1 B (extendScalarsRMod1 A B phi M1.fst) (extendScalarsRMod1 A B phi M2.fst) :=
+  (sealedExtendScalarsMorPack
+    (crCar A) B phi.fst
+    (rawModDataOfRMod A M1.fst) (rawModDataOfRMod A M2.fst)
+    u.fst u.snd.snd.fst u.snd.snd.snd).fst
+
+theorem extendScalarsMor_on_pure1
+    (A B : CommRing1) (phi : CommRingHom1 A B)
+    (M1 M2 : SetRModObj1 A) (u : RModHom1 A M1.fst M2.fst)
+    (m : rmCar1 A M1.fst) :
+    (extendScalarsMor A B phi M1 M2 u).fst (pureTensor A B phi M1.fst (crOne B) m) =
+      pureTensor A B phi M2.fst (crOne B) (u.fst m) :=
+  (sealedExtendScalarsMorPack
+    (crCar A) B phi.fst
+    (rawModDataOfRMod A M1.fst) (rawModDataOfRMod A M2.fst)
+    u.fst u.snd.snd.fst u.snd.snd.snd).snd m
+
+theorem extendScalarsMor_id
+    (A B : CommRing1) (phi : CommRingHom1 A B) (M : SetRModObj1 A) :
+    extendScalarsMor A B phi M M (idRModHom1 A M.fst) =
+      idRModHom1 B (extendScalarsSetObj A B phi M).fst :=
+  let EM := extendScalarsSetObj A B phi M
+  extendScalars_pure1_ext A B phi M.fst EM.fst EM.snd
+    (extendScalarsMor A B phi M M (idRModHom1 A M.fst))
+    (idRModHom1 B EM.fst)
+    (fun m => extendScalarsMor_on_pure1 A B phi M M (idRModHom1 A M.fst) m)
+
+theorem extendScalarsMor_comp
+    (A B : CommRing1) (phi : CommRingHom1 A B)
+    (M1 M2 M3 : SetRModObj1 A)
+    (v : RModHom1 A M2.fst M3.fst) (u : RModHom1 A M1.fst M2.fst) :
+    extendScalarsMor A B phi M1 M3 (compRModHom1 A M1.fst M2.fst M3.fst v u) =
+      compRModHom1 B
+        (extendScalarsSetObj A B phi M1).fst
+        (extendScalarsSetObj A B phi M2).fst
+        (extendScalarsSetObj A B phi M3).fst
+        (extendScalarsMor A B phi M2 M3 v)
+        (extendScalarsMor A B phi M1 M2 u) :=
+  let EM3 := extendScalarsSetObj A B phi M3
+  extendScalars_pure1_ext A B phi M1.fst EM3.fst EM3.snd
+    (extendScalarsMor A B phi M1 M3 (compRModHom1 A M1.fst M2.fst M3.fst v u))
+    (compRModHom1 B (extendScalarsRMod1 A B phi M1.fst) (extendScalarsRMod1 A B phi M2.fst) EM3.fst
+      (extendScalarsMor A B phi M2 M3 v) (extendScalarsMor A B phi M1 M2 u))
+    (fun m =>
+      calc
+        (extendScalarsMor A B phi M1 M3 (compRModHom1 A M1.fst M2.fst M3.fst v u)).fst
+            (pureTensor A B phi M1.fst (crOne B) m)
+          = pureTensor A B phi M3.fst (crOne B) (v.fst (u.fst m)) :=
+            extendScalarsMor_on_pure1 A B phi M1 M3 (compRModHom1 A M1.fst M2.fst M3.fst v u) m
+        _ = (extendScalarsMor A B phi M2 M3 v).fst (pureTensor A B phi M2.fst (crOne B) (u.fst m)) :=
+            Eq.symm (extendScalarsMor_on_pure1 A B phi M2 M3 v (u.fst m))
+        _ = (extendScalarsMor A B phi M2 M3 v).fst
+              ((extendScalarsMor A B phi M1 M2 u).fst (pureTensor A B phi M1.fst (crOne B) m)) :=
+            congrArg (extendScalarsMor A B phi M2 M3 v).fst
+              (Eq.symm (extendScalarsMor_on_pure1 A B phi M1 M2 u m)))
+
+-- Invertible Compositor `qcohCompositorIso` (`C ⊗_B (B ⊗_A M) ≅_C C ⊗_A M`) & Unitor `qcohUnitorIso`
+
+theorem sealedCompositorPack
+    (A B C : CommRing1)
+    (phi : CommRingHom1 A B) (psi : CommRingHom1 B C)
+    (d : RawModData (crCar A)) :
+    let compHom := compCommRingHom1 A B C psi phi
+    let srAB := sealedRawStepPack (crCar A) B phi.fst d
+    let dB := srAB.fst
+    let ptAB := srAB.snd.fst
+    let srBC := sealedRawStepPack (crCar B) C psi.fst dB
+    let ptBC := srBC.snd.fst
+    let EBC := sealedStepRMod1 (crCar B) C psi.fst dB
+    let srAC := sealedRawStepPack (crCar A) C compHom.fst d
+    let ptAC := srAC.snd.fst
+    let EAC := sealedStepRMod1 (crCar A) C compHom.fst d
+    Sigma (hom : RModHom1 C EBC EAC),
+      Sigma (inv : RModHom1 C EAC EBC),
+        Prod
+          (forall (m : d.fst), hom.fst (ptBC (crOne C) (ptAB (crOne B) m)) = ptAC (crOne C) m)
+          (forall (m : d.fst), inv.fst (ptAC (crOne C) m) = ptBC (crOne C) (ptAB (crOne B) m)) :=
+  let compHom := compCommRingHom1 A B C psi phi
+  let srAB := sealedRawStepPack (crCar A) B phi.fst d
+  let dB := srAB.fst
+  let ptAB := srAB.snd.fst
+  let lawsAB := srAB.snd.snd.snd.fst
+  let EB := sealedStepRMod1 (crCar A) B phi.fst d
+  let srBC := sealedRawStepPack (crCar B) C psi.fst dB
+  let ptBC := srBC.snd.fst
+  let lawsBC := srBC.snd.snd.snd.fst
+  let hSetBC := srBC.snd.snd.fst.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd
+  let EBC := sealedStepRMod1 (crCar B) C psi.fst dB
+  let srAC := sealedRawStepPack (crCar A) C compHom.fst d
+  let ptAC := srAC.snd.fst
+  let lawsAC := srAC.snd.snd.snd.fst
+  let hSetAC := srAC.snd.snd.fst.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd
+  let EAC := sealedStepRMod1 (crCar A) C compHom.fst d
+  let pushEAC := qcohPushforwardMod B C psi EAC
+  let pbMid : PullbackQCohHomRaw (crCar A) B phi.fst d.fst d.snd.snd.fst d.snd.snd.snd.snd pushEAC :=
+    ((fun (b : crCar B) (m : d.fst) => ptAC (psi.fst b) m),
+     (fun b m1 m2 => lawsAC.fst (psi.fst b) m1 m2,
+      (fun b1 b2 m =>
+        Eq.trans
+          (congrArg (fun (z : crCar C) => ptAC z m) (psi.snd.snd.snd b1 b2))
+          (lawsAC.snd.fst (psi.fst b1) (psi.fst b2) m),
+       fun b a m =>
+        Eq.trans
+          (congrArg (fun (z : crCar C) => ptAC z m) (psi.snd.snd.snd b (phi.fst a)))
+          (lawsAC.snd.snd (psi.fst b) a m))))
+  let fpAB := srAB.snd.snd.snd.snd.fst pushEAC hSetAC
+  let mid : RModHom1 B EB pushEAC := fpAB.fst pbMid
+  let adjBC := srBC.snd.snd.snd.snd.snd EAC hSetAC
+  let hom : RModHom1 C EBC EAC := adjBC.fst mid
+  let homPure11 : forall (m : d.fst), hom.fst (ptBC (crOne C) (ptAB (crOne B) m)) = ptAC (crOne C) m :=
+    fun m =>
+      calc
+        hom.fst (ptBC (crOne C) (ptAB (crOne B) m))
+          = mid.fst (ptAB (crOne B) m) := adjBC.snd.fst mid (ptAB (crOne B) m)
+        _ = ptAC (psi.fst (crOne B)) m := fpAB.snd.fst pbMid (crOne B) m
+        _ = ptAC (crOne C) m := congrArg (fun (z : crCar C) => ptAC z m) psi.snd.fst
+  let pbInv : PullbackQCohHomRaw (crCar A) C compHom.fst d.fst d.snd.snd.fst d.snd.snd.snd.snd EBC :=
+    ((fun (c : crCar C) (m : d.fst) => ptBC c (ptAB (crOne B) m)),
+     (fun c m1 m2 =>
+        Eq.trans
+          (congrArg (ptBC c) (lawsAB.fst (crOne B) m1 m2))
+          (lawsBC.fst c (ptAB (crOne B) m1) (ptAB (crOne B) m2)),
+      (fun c1 c2 m => lawsBC.snd.fst c1 c2 (ptAB (crOne B) m),
+       fun c a m =>
+        calc
+          ptBC (crMul C c (psi.fst (phi.fst a))) (ptAB (crOne B) m)
+            = ptBC c (dB.snd.snd.snd.snd (phi.fst a) (ptAB (crOne B) m)) :=
+              lawsBC.snd.snd c (phi.fst a) (ptAB (crOne B) m)
+          _ = ptBC c (ptAB (crMul B (phi.fst a) (crOne B)) m) :=
+              congrArg (ptBC c) (Eq.symm (lawsAB.snd.fst (phi.fst a) (crOne B) m))
+          _ = ptBC c (ptAB (crMul B (crOne B) (phi.fst a)) m) :=
+              congrArg (fun (z : crCar B) => ptBC c (ptAB z m)) (CommRing1.mulComm B (phi.fst a) (crOne B))
+          _ = ptBC c (ptAB (crOne B) (d.snd.snd.snd.snd a m)) :=
+              congrArg (ptBC c) (lawsAB.snd.snd (crOne B) a m))))
+  let fpAC := srAC.snd.snd.snd.snd.fst EBC hSetBC
+  let inv : RModHom1 C EAC EBC := fpAC.fst pbInv
+  let invPure1 : forall (m : d.fst), inv.fst (ptAC (crOne C) m) = ptBC (crOne C) (ptAB (crOne B) m) :=
+    fun m => fpAC.snd.fst pbInv (crOne C) m
+  (hom, (inv, (homPure11, invPure1)))
+
+def qcohCompositorHom
+    (A B C : CommRing1)
+    (phi : CommRingHom1 A B) (psi : CommRingHom1 B C)
+    (M : SetRModObj1 A) :
+    RModHom1 C
+      (extendScalarsRMod1 B C psi (extendScalarsRMod1 A B phi M.fst))
+      (extendScalarsRMod1 A C (compCommRingHom1 A B C psi phi) M.fst) :=
+  (sealedCompositorPack A B C phi psi (rawModDataOfRMod A M.fst)).fst
+
+theorem qcohCompositorHom_on_pure11
+    (A B C : CommRing1)
+    (phi : CommRingHom1 A B) (psi : CommRingHom1 B C)
+    (M : SetRModObj1 A) (m : rmCar1 A M.fst) :
+    (qcohCompositorHom A B C phi psi M).fst
+      (pureTensor B C psi (extendScalarsRMod1 A B phi M.fst) (crOne C)
+        (pureTensor A B phi M.fst (crOne B) m)) =
+    pureTensor A C (compCommRingHom1 A B C psi phi) M.fst (crOne C) m :=
+  (sealedCompositorPack A B C phi psi (rawModDataOfRMod A M.fst)).snd.snd.fst m
+
+def qcohCompositorInv
+    (A B C : CommRing1)
+    (phi : CommRingHom1 A B) (psi : CommRingHom1 B C)
+    (M : SetRModObj1 A) :
+    RModHom1 C
+      (extendScalarsRMod1 A C (compCommRingHom1 A B C psi phi) M.fst)
+      (extendScalarsRMod1 B C psi (extendScalarsRMod1 A B phi M.fst)) :=
+  (sealedCompositorPack A B C phi psi (rawModDataOfRMod A M.fst)).snd.fst
+
+theorem qcohCompositorInv_on_pure1
+    (A B C : CommRing1)
+    (phi : CommRingHom1 A B) (psi : CommRingHom1 B C)
+    (M : SetRModObj1 A) (m : rmCar1 A M.fst) :
+    (qcohCompositorInv A B C phi psi M).fst
+      (pureTensor A C (compCommRingHom1 A B C psi phi) M.fst (crOne C) m) =
+    pureTensor B C psi (extendScalarsRMod1 A B phi M.fst) (crOne C)
+      (pureTensor A B phi M.fst (crOne B) m) :=
+  (sealedCompositorPack A B C phi psi (rawModDataOfRMod A M.fst)).snd.snd.snd m
+
+theorem extendScalars_pure11_ext
+    (A B C : CommRing1)
+    (phi : CommRingHom1 A B) (psi : CommRingHom1 B C)
+    (M : SetRModObj1 A) (N : SetRModObj1 C)
+    (f1 f2 : RModHom1 C (extendScalarsRMod1 B C psi (extendScalarsRMod1 A B phi M.fst)) N.fst)
+    (h11 : forall (m : rmCar1 A M.fst),
+      f1.fst (pureTensor B C psi (extendScalarsRMod1 A B phi M.fst) (crOne C)
+        (pureTensor A B phi M.fst (crOne B) m)) =
+      f2.fst (pureTensor B C psi (extendScalarsRMod1 A B phi M.fst) (crOne C)
+        (pureTensor A B phi M.fst (crOne B) m))) :
+    f1 = f2 :=
+  let EB := extendScalarsSetObj A B phi M
+  let adjBC := extendScalars_adj_equiv B C psi EB.fst N.fst N.snd
+  alg_equiv_to_inj _ _ adjBC f1 f2
+    (extendScalars_pure1_ext A B phi M.fst (qcohPushforwardMod B C psi N.fst) N.snd
+      (adjBC.fst f1) (adjBC.fst f2)
+      h11)
+
+theorem qcohCompositor_rightInv
+    (A B C : CommRing1)
+    (phi : CommRingHom1 A B) (psi : CommRingHom1 B C)
+    (M : SetRModObj1 A) :
+    compRModHom1 C
+      (extendScalarsRMod1 A C (compCommRingHom1 A B C psi phi) M.fst)
+      (extendScalarsRMod1 B C psi (extendScalarsRMod1 A B phi M.fst))
+      (extendScalarsRMod1 A C (compCommRingHom1 A B C psi phi) M.fst)
+      (qcohCompositorHom A B C phi psi M)
+      (qcohCompositorInv A B C phi psi M) =
+    idRModHom1 C (extendScalarsRMod1 A C (compCommRingHom1 A B C psi phi) M.fst) :=
+  let compHom := compCommRingHom1 A B C psi phi
+  let EAC := extendScalarsSetObj A C compHom M
+  let EBC := extendScalarsRMod1 B C psi (extendScalarsRMod1 A B phi M.fst)
+  extendScalars_pure1_ext A C compHom M.fst EAC.fst EAC.snd
+    (compRModHom1 C EAC.fst EBC EAC.fst (qcohCompositorHom A B C phi psi M) (qcohCompositorInv A B C phi psi M))
+    (idRModHom1 C EAC.fst)
+    (fun m =>
+      calc
+        (qcohCompositorHom A B C phi psi M).fst
+            ((qcohCompositorInv A B C phi psi M).fst (pureTensor A C compHom M.fst (crOne C) m))
+          = (qcohCompositorHom A B C phi psi M).fst
+              (pureTensor B C psi (extendScalarsRMod1 A B phi M.fst) (crOne C)
+                (pureTensor A B phi M.fst (crOne B) m)) :=
+            congrArg (qcohCompositorHom A B C phi psi M).fst
+              (qcohCompositorInv_on_pure1 A B C phi psi M m)
+        _ = pureTensor A C compHom M.fst (crOne C) m :=
+            qcohCompositorHom_on_pure11 A B C phi psi M m)
+
+theorem qcohCompositor_leftInv
+    (A B C : CommRing1)
+    (phi : CommRingHom1 A B) (psi : CommRingHom1 B C)
+    (M : SetRModObj1 A) :
+    compRModHom1 C
+      (extendScalarsRMod1 B C psi (extendScalarsRMod1 A B phi M.fst))
+      (extendScalarsRMod1 A C (compCommRingHom1 A B C psi phi) M.fst)
+      (extendScalarsRMod1 B C psi (extendScalarsRMod1 A B phi M.fst))
+      (qcohCompositorInv A B C phi psi M)
+      (qcohCompositorHom A B C phi psi M) =
+    idRModHom1 C (extendScalarsRMod1 B C psi (extendScalarsRMod1 A B phi M.fst)) :=
+  let EB := extendScalarsSetObj A B phi M
+  let EBC := extendScalarsSetObj B C psi EB
+  let EAC := extendScalarsRMod1 A C (compCommRingHom1 A B C psi phi) M.fst
+  extendScalars_pure11_ext A B C phi psi M EBC
+    (compRModHom1 C EBC.fst EAC EBC.fst (qcohCompositorInv A B C phi psi M) (qcohCompositorHom A B C phi psi M))
+    (idRModHom1 C EBC.fst)
+    (fun m =>
+      calc
+        (qcohCompositorInv A B C phi psi M).fst
+            ((qcohCompositorHom A B C phi psi M).fst
+              (pureTensor B C psi EB.fst (crOne C) (pureTensor A B phi M.fst (crOne B) m)))
+          = (qcohCompositorInv A B C phi psi M).fst
+              (pureTensor A C (compCommRingHom1 A B C psi phi) M.fst (crOne C) m) :=
+            congrArg (qcohCompositorInv A B C phi psi M).fst
+              (qcohCompositorHom_on_pure11 A B C phi psi M m)
+        _ = pureTensor B C psi EB.fst (crOne C) (pureTensor A B phi M.fst (crOne B) m) :=
+            qcohCompositorInv_on_pure1 A B C phi psi M m)
+
+/-- **`NC-40a` (ii) Carrier-Level Non-Strict Compositor `Iso1` (`qcohCompositorIso`, `0` Axioms)**:
+    `C ⊗_B (B ⊗_A M)` and `C ⊗_A M` have genuinely distinct nested coequalizer carriers,
+    related by the canonical invertible `C`-module isomorphism `qcohCompositorIso`! -/
+def qcohCompositorIso
+    (A B C : CommRing1)
+    (phi : CommRingHom1 A B) (psi : CommRingHom1 B C)
+    (M : SetRModObj1 A) :
+    RModIso1 C
+      (extendScalarsSetObj B C psi (extendScalarsSetObj A B phi M))
+      (extendScalarsSetObj A C (compCommRingHom1 A B C psi phi) M) :=
+  (qcohCompositorHom A B C phi psi M,
+    (qcohCompositorInv A B C phi psi M,
+      (qcohCompositor_leftInv A B C phi psi M,
+       qcohCompositor_rightInv A B C phi psi M)))
+
+theorem qcohCompositor_nat
+    (A B C : CommRing1)
+    (phi : CommRingHom1 A B) (psi : CommRingHom1 B C)
+    (M1 M2 : SetRModObj1 A) (u : RModHom1 A M1.fst M2.fst) :
+    let compHom := compCommRingHom1 A B C psi phi
+    compRModHom1 C
+      (extendScalarsRMod1 B C psi (extendScalarsRMod1 A B phi M1.fst))
+      (extendScalarsRMod1 B C psi (extendScalarsRMod1 A B phi M2.fst))
+      (extendScalarsRMod1 A C compHom M2.fst)
+      (qcohCompositorHom A B C phi psi M2)
+      (extendScalarsMor B C psi (extendScalarsSetObj A B phi M1) (extendScalarsSetObj A B phi M2)
+        (extendScalarsMor A B phi M1 M2 u)) =
+    compRModHom1 C
+      (extendScalarsRMod1 B C psi (extendScalarsRMod1 A B phi M1.fst))
+      (extendScalarsRMod1 A C compHom M1.fst)
+      (extendScalarsRMod1 A C compHom M2.fst)
+      (extendScalarsMor A C compHom M1 M2 u)
+      (qcohCompositorHom A B C phi psi M1) :=
+  let compHom := compCommRingHom1 A B C psi phi
+  let EB1 := extendScalarsSetObj A B phi M1
+  let EB2 := extendScalarsSetObj A B phi M2
+  let EBC1 := extendScalarsRMod1 B C psi EB1.fst
+  let EBC2 := extendScalarsRMod1 B C psi EB2.fst
+  let EAC1 := extendScalarsRMod1 A C compHom M1.fst
+  let EAC2 := extendScalarsSetObj A C compHom M2
+  extendScalars_pure11_ext A B C phi psi M1 EAC2
+    (compRModHom1 C EBC1 EBC2 EAC2.fst
+      (qcohCompositorHom A B C phi psi M2)
+      (extendScalarsMor B C psi EB1 EB2 (extendScalarsMor A B phi M1 M2 u)))
+    (compRModHom1 C EBC1 EAC1 EAC2.fst
+      (extendScalarsMor A C compHom M1 M2 u)
+      (qcohCompositorHom A B C phi psi M1))
+    (fun m =>
+      let p1 := pureTensor A B phi M1.fst (crOne B) m
+      let p2 := pureTensor A B phi M2.fst (crOne B) (u.fst m)
+      calc
+        (qcohCompositorHom A B C phi psi M2).fst
+            ((extendScalarsMor B C psi EB1 EB2 (extendScalarsMor A B phi M1 M2 u)).fst
+              (pureTensor B C psi EB1.fst (crOne C) p1))
+          = (qcohCompositorHom A B C phi psi M2).fst
+              (pureTensor B C psi EB2.fst (crOne C) ((extendScalarsMor A B phi M1 M2 u).fst p1)) :=
+            congrArg (qcohCompositorHom A B C phi psi M2).fst
+              (extendScalarsMor_on_pure1 B C psi EB1 EB2 (extendScalarsMor A B phi M1 M2 u) p1)
+        _ = (qcohCompositorHom A B C phi psi M2).fst (pureTensor B C psi EB2.fst (crOne C) p2) :=
+            congrArg (fun k => (qcohCompositorHom A B C phi psi M2).fst (pureTensor B C psi EB2.fst (crOne C) k))
+              (extendScalarsMor_on_pure1 A B phi M1 M2 u m)
+        _ = pureTensor A C compHom M2.fst (crOne C) (u.fst m) :=
+            qcohCompositorHom_on_pure11 A B C phi psi M2 (u.fst m)
+        _ = (extendScalarsMor A C compHom M1 M2 u).fst (pureTensor A C compHom M1.fst (crOne C) m) :=
+            Eq.symm (extendScalarsMor_on_pure1 A C compHom M1 M2 u m)
+        _ = (extendScalarsMor A C compHom M1 M2 u).fst
+              ((qcohCompositorHom A B C phi psi M1).fst (pureTensor B C psi EB1.fst (crOne C) p1)) :=
+            congrArg (extendScalarsMor A C compHom M1 M2 u).fst
+              (Eq.symm (qcohCompositorHom_on_pure11 A B C phi psi M1 m)))
+
+-- Unitor `qcohUnitorIso` (`M ≅_A A ⊗_A M`)
+
+def qcohUnitorHom (A : CommRing1) (M : SetRModObj1 A) :
+    RModHom1 A M.fst (extendScalarsRMod1 A A (idCommRingHom1 A) M.fst) :=
+  extendScalarsUnitHom A A (idCommRingHom1 A) M.fst
+
+def qcohUnitorInv (A : CommRing1) (M : SetRModObj1 A) :
+    RModHom1 A (extendScalarsRMod1 A A (idCommRingHom1 A) M.fst) M.fst :=
+  (extendScalars_adj_equiv A A (idCommRingHom1 A) M.fst M.fst M.snd).snd.fst
+    (idRModHom1 A M.fst)
+
+theorem qcohUnitorInv_on_pure1 (A : CommRing1) (M : SetRModObj1 A) (m : rmCar1 A M.fst) :
+    (qcohUnitorInv A M).fst (pureTensor A A (idCommRingHom1 A) M.fst (crOne A) m) = m :=
+  extendScalars_fromAdj_on_pure1 A A (idCommRingHom1 A) M.fst M.fst M.snd (idRModHom1 A M.fst) m
+
+theorem qcohUnitor_leftInv (A : CommRing1) (M : SetRModObj1 A) :
+    compRModHom1 A M.fst (extendScalarsRMod1 A A (idCommRingHom1 A) M.fst) M.fst
+      (qcohUnitorInv A M) (qcohUnitorHom A M) =
+    idRModHom1 A M.fst :=
+  rmodHom1_ext A M.fst M.fst M.snd
+    (compRModHom1 A M.fst (extendScalarsRMod1 A A (idCommRingHom1 A) M.fst) M.fst
+      (qcohUnitorInv A M) (qcohUnitorHom A M))
+    (idRModHom1 A M.fst)
+    (qcohUnitorInv_on_pure1 A M)
+
+theorem qcohUnitor_rightInv (A : CommRing1) (M : SetRModObj1 A) :
+    compRModHom1 A
+      (extendScalarsRMod1 A A (idCommRingHom1 A) M.fst) M.fst
+      (extendScalarsRMod1 A A (idCommRingHom1 A) M.fst)
+      (qcohUnitorHom A M) (qcohUnitorInv A M) =
+    idRModHom1 A (extendScalarsRMod1 A A (idCommRingHom1 A) M.fst) :=
+  let EA := extendScalarsSetObj A A (idCommRingHom1 A) M
+  extendScalars_pure1_ext A A (idCommRingHom1 A) M.fst EA.fst EA.snd
+    (compRModHom1 A EA.fst M.fst EA.fst (qcohUnitorHom A M) (qcohUnitorInv A M))
+    (idRModHom1 A EA.fst)
+    (fun m => congrArg (qcohUnitorHom A M).fst (qcohUnitorInv_on_pure1 A M m))
+
+def qcohUnitorIso (A : CommRing1) (M : SetRModObj1 A) :
+    RModIso1 A M (extendScalarsSetObj A A (idCommRingHom1 A) M) :=
+  (qcohUnitorHom A M,
+    (qcohUnitorInv A M,
+      (qcohUnitor_leftInv A M,
+       qcohUnitor_rightInv A M)))
+
+theorem qcohUnitor_nat
+    (A : CommRing1) (M1 M2 : SetRModObj1 A) (u : RModHom1 A M1.fst M2.fst) :
+    compRModHom1 A M1.fst M2.fst (extendScalarsRMod1 A A (idCommRingHom1 A) M2.fst)
+      (qcohUnitorHom A M2) u =
+    compRModHom1 A M1.fst
+      (extendScalarsRMod1 A A (idCommRingHom1 A) M1.fst)
+      (extendScalarsRMod1 A A (idCommRingHom1 A) M2.fst)
+      (extendScalarsMor A A (idCommRingHom1 A) M1 M2 u)
+      (qcohUnitorHom A M1) :=
+  let EA1 := extendScalarsRMod1 A A (idCommRingHom1 A) M1.fst
+  let EA2 := extendScalarsSetObj A A (idCommRingHom1 A) M2
+  rmodHom1_ext A M1.fst EA2.fst EA2.snd
+    (compRModHom1 A M1.fst M2.fst EA2.fst (qcohUnitorHom A M2) u)
+    (compRModHom1 A M1.fst EA1 EA2.fst (extendScalarsMor A A (idCommRingHom1 A) M1 M2 u) (qcohUnitorHom A M1))
+    (fun m => Eq.symm (extendScalarsMor_on_pure1 A A (idCommRingHom1 A) M1 M2 u m))
+
+-- Small Affine Scheme Category `AffSchemeCat1 I ringAt` & `qcohPullbackPseudoFunctor`
+
+/-- Small affine scheme category `AffSchemeCat1 I ringAt : Cat1` (`0` axioms):
+    - Objects: indices `i : I` representing `Spec(ringAt i)`,
+    - Morphisms `i -> j`: commutative ring homomorphisms `ringAt j -> ringAt i` (`SpecPts (ringAt j) (ringAt i)`),
+    - Composition `g ∘_Aff f`: `compCommRingHom1 (R_k) (R_j) (R_i) f g`! -/
+theorem affSchemeCat1_laws (I : Type) (ringAt : I -> SetCommRing1) :
+    Prod
+      (forall (i j : I) (f : CommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt i))),
+        compCommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt j)) (scrRing (ringAt i)) f (idCommRingHom1 (scrRing (ringAt j))) = f)
+      (Prod
+        (forall (i j : I) (f : CommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt i))),
+          compCommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt i)) (scrRing (ringAt i)) (idCommRingHom1 (scrRing (ringAt i))) f = f)
+        (forall (h i j k : I)
+          (mh : CommRingHom1 (scrRing (ringAt k)) (scrRing (ringAt j)))
+          (mg : CommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt i)))
+          (mf : CommRingHom1 (scrRing (ringAt i)) (scrRing (ringAt h))),
+          compCommRingHom1 (scrRing (ringAt k)) (scrRing (ringAt j)) (scrRing (ringAt h))
+            (compCommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt i)) (scrRing (ringAt h)) mf mg) mh =
+          compCommRingHom1 (scrRing (ringAt k)) (scrRing (ringAt i)) (scrRing (ringAt h))
+            mf (compCommRingHom1 (scrRing (ringAt k)) (scrRing (ringAt j)) (scrRing (ringAt i)) mg mh))) :=
+  ((fun i j f =>
+    commRingHom1_ext (scrRing (ringAt j)) (scrRing (ringAt i)) (scrSet (ringAt i))
+      (compCommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt j)) (scrRing (ringAt i)) f (idCommRingHom1 (scrRing (ringAt j))))
+      f (fun _ => rfl)),
+   ((fun i j f =>
+    commRingHom1_ext (scrRing (ringAt j)) (scrRing (ringAt i)) (scrSet (ringAt i))
+      (compCommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt i)) (scrRing (ringAt i)) (idCommRingHom1 (scrRing (ringAt i))) f)
+      f (fun _ => rfl)),
+    fun h i j k mh mg mf =>
+      commRingHom1_ext (scrRing (ringAt k)) (scrRing (ringAt h)) (scrSet (ringAt h))
+        (compCommRingHom1 (scrRing (ringAt k)) (scrRing (ringAt j)) (scrRing (ringAt h))
+          (compCommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt i)) (scrRing (ringAt h)) mf mg) mh)
+        (compCommRingHom1 (scrRing (ringAt k)) (scrRing (ringAt i)) (scrRing (ringAt h))
+          mf (compCommRingHom1 (scrRing (ringAt k)) (scrRing (ringAt j)) (scrRing (ringAt i)) mg mh))
+        (fun _ => rfl)))
+
+@[ega "I.1.7.3", stacks "01I7", vol2 "chapter-1"]
+def AffSchemeCat1 (I : Type) (ringAt : I -> SetCommRing1) : Cat1 :=
+  (I,
+    ((fun i j => CommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt i))),
+      ((fun i => idCommRingHom1 (scrRing (ringAt i))),
+        ((fun i j k g f =>
+          compCommRingHom1 (scrRing (ringAt k)) (scrRing (ringAt j)) (scrRing (ringAt i)) f g),
+         affSchemeCat1_laws I ringAt))))
+
+theorem affSchemeHom_isSet (I : Type) (ringAt : I -> SetCommRing1)
+    (i j : I) : IsSetGrpd (cHom (AffSchemeCat1 I ringAt) i j) :=
+  specPts_isSet (ringAt j) (ringAt i)
+
+theorem freePow_isSet (R : SetCommRing1) (n : Nat) : IsSetGrpd (FreePowCar (scrRing R) n) :=
+  Nat.rec
+    (fun (m : Nat) => IsSetGrpd (FreePowCar (scrRing R) m))
+    (IsTruncFromProp.unit 1)
+    (fun (k : Nat) (ih : IsSetGrpd (FreePowCar (scrRing R) k)) =>
+      prod_isSet (crCar (scrRing R)) (FreePowCar (scrRing R) k) (scrSet R) ih)
+    n
+
+def QCohStep (I : Type) (ringAt : I -> SetCommRing1) : Type :=
+  Sigma (j : I), Sigma (k : I), CommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt k))
+
+def QCohRawCode (I : Type) (ringAt : I -> SetCommRing1) : Type :=
+  Prod (Prod I Nat) (List (QCohStep I ringAt))
+
+def QCohValidAt
+    (I : Type) (ringAt : I -> SetCommRing1)
+    (base : Prod I Nat) (steps : List (QCohStep I ringAt)) : I -> Type :=
+  @bg5ListRec1 (QCohStep I ringAt)
+    (fun _ => I -> Type)
+    (fun (i : I) => base.fst = i)
+    (fun st _ ih (i : I) => Prod (st.snd.fst = i) (ih st.fst))
+    steps
+
+def decodeQCohData
+    (I : Type) (ringAt : I -> SetCommRing1)
+    (base : Prod I Nat) (steps : List (QCohStep I ringAt)) :
+    forall (i : I), QCohValidAt I ringAt base steps i -> RawModData (crCar (scrRing (ringAt i))) :=
+  @bg5ListRec1 (QCohStep I ringAt)
+    (fun l => forall (i : I), QCohValidAt I ringAt base l i -> RawModData (crCar (scrRing (ringAt i))))
+    (fun (i : I) (p : base.fst = i) =>
+      Eq.rec I base.fst
+        (fun z _ => RawModData (crCar (scrRing (ringAt z))))
+        (rawModDataOfRMod (scrRing (ringAt base.fst)) (FreePowRMod (scrRing (ringAt base.fst)) base.snd))
+        i p)
+    (fun st rest ih (i : I) (pv : Prod (st.snd.fst = i) (QCohValidAt I ringAt base rest st.fst)) =>
+      Eq.rec I st.snd.fst
+        (fun z _ => RawModData (crCar (scrRing (ringAt z))))
+        (extendScalarsRawData
+          (crCar (scrRing (ringAt st.fst)))
+          (scrRing (ringAt st.snd.fst))
+          st.snd.snd.fst
+          (ih st.fst pv.snd))
+        i pv.fst)
+    steps
+
+theorem decodeQCohData_laws
+    (I : Type) (ringAt : I -> SetCommRing1)
+    (base : Prod I Nat) (steps : List (QCohStep I ringAt)) :
+    forall (i : I) (pv : QCohValidAt I ringAt base steps i),
+      IsValidRawModData (scrRing (ringAt i)) (decodeQCohData I ringAt base steps i pv) :=
+  @bg5ListRec (QCohStep I ringAt)
+    (fun l =>
+      forall (i : I) (pv : QCohValidAt I ringAt base l i),
+        IsValidRawModData (scrRing (ringAt i)) (decodeQCohData I ringAt base l i pv))
+    (fun (i : I) (p : base.fst = i) =>
+      let Rb := scrRing (ringAt base.fst)
+      let F := FreePowRMod Rb base.snd
+      Eq.rec I base.fst
+        (fun z pz =>
+          IsValidRawModData (scrRing (ringAt z))
+            (Eq.rec I base.fst
+              (fun w _ => RawModData (crCar (scrRing (ringAt w))))
+              (rawModDataOfRMod Rb F)
+              z
+              pz))
+        (@RMod1.addAssoc Rb F,
+          (@RMod1.addComm Rb F,
+            (@RMod1.zeroAdd Rb F,
+              (@RMod1.addZero Rb F,
+                (@RMod1.addLeftNeg Rb F,
+                  (@RMod1.oneSmul Rb F,
+                    (@RMod1.mulSmul Rb F,
+                      (@RMod1.smulZero Rb F,
+                        (@RMod1.zeroSmul Rb F,
+                          (@RMod1.smulAdd Rb F,
+                            (@RMod1.addSmul Rb F,
+                             freePow_isSet (ringAt base.fst) base.snd)))))))))))
+        i p)
+    (fun st rest _ (i : I) (pv : Prod (st.snd.fst = i) (QCohValidAt I ringAt base rest st.fst)) =>
+      let AC := crCar (scrRing (ringAt st.fst))
+      let B := scrRing (ringAt st.snd.fst)
+      let phiFn := st.snd.snd.fst
+      let dPrev := decodeQCohData I ringAt base rest st.fst pv.snd
+      Eq.rec I st.snd.fst
+        (fun z pz =>
+          IsValidRawModData (scrRing (ringAt z))
+            (Eq.rec I st.snd.fst
+              (fun w _ => RawModData (crCar (scrRing (ringAt w))))
+              (extendScalarsRawData AC B phiFn dPrev)
+              z pz))
+        (sealedRawStepPack AC B phiFn dPrev).snd.snd.fst
+        i pv.fst)
+    steps
+
+def QCohSmallMod (I : Type) (ringAt : I -> SetCommRing1) (i : I) : Type :=
+  Sigma (raw : QCohRawCode I ringAt), QCohValidAt I ringAt raw.fst raw.snd i
+
+def decodeQCohSmallData
+    (I : Type) (ringAt : I -> SetCommRing1) (i : I)
+    (m : QCohSmallMod I ringAt i) : RawModData (crCar (scrRing (ringAt i))) :=
+  decodeQCohData I ringAt m.fst.fst m.fst.snd i m.snd
+
+def decodeQCohMod
+    (I : Type) (ringAt : I -> SetCommRing1) (i : I)
+    (m : QCohSmallMod I ringAt i) : SetRModObj1 (scrRing (ringAt i)) :=
+  let Ri := scrRing (ringAt i)
+  let d := decodeQCohSmallData I ringAt i m
+  let laws := decodeQCohData_laws I ringAt m.fst.fst m.fst.snd i m.snd
+  (rmod1OfValidRawData Ri d laws,
+   laws.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd.snd)
+
+def qcohFreeMod (I : Type) (ringAt : I -> SetCommRing1) (i : I) (n : Nat) :
+    QCohSmallMod I ringAt i :=
+  (((i, n), ([] : List (QCohStep I ringAt))), rfl)
+
+def qcohExtMod
+    (I : Type) (ringAt : I -> SetCommRing1) (j i : I)
+    (f : CommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt i)))
+    (m : QCohSmallMod I ringAt j) : QCohSmallMod I ringAt i :=
+  ((m.fst.fst, ((j, (i, f)) : QCohStep I ringAt) :: m.fst.snd), (rfl, m.snd))
+
+theorem setRModCat1_laws (I : Type) (ringAt : I -> SetCommRing1) (i : I) :
+    let Ri := scrRing (ringAt i)
+    let decD := decodeQCohSmallData I ringAt i
+    Prod
+      (forall (m1 m2 : QCohSmallMod I ringAt i) (f : RModHomRawData Ri (decD m1) (decD m2)),
+        compRModHomRawData Ri (decD m1) (decD m2) (decD m2) (idRModHomRawData Ri (decD m2)) f = f)
+      (Prod
+        (forall (m1 m2 : QCohSmallMod I ringAt i) (f : RModHomRawData Ri (decD m1) (decD m2)),
+          compRModHomRawData Ri (decD m1) (decD m1) (decD m2) f (idRModHomRawData Ri (decD m1)) = f)
+        (forall (m0 m1 m2 m3 : QCohSmallMod I ringAt i)
+          (h : RModHomRawData Ri (decD m2) (decD m3))
+          (g : RModHomRawData Ri (decD m1) (decD m2))
+          (f : RModHomRawData Ri (decD m0) (decD m1)),
+          compRModHomRawData Ri (decD m0) (decD m2) (decD m3) h
+            (compRModHomRawData Ri (decD m0) (decD m1) (decD m2) g f) =
+          compRModHomRawData Ri (decD m0) (decD m1) (decD m3)
+            (compRModHomRawData Ri (decD m1) (decD m2) (decD m3) h g) f)) :=
+  let Ri := scrRing (ringAt i)
+  let dec := decodeQCohMod I ringAt i
+  ((fun m1 m2 f =>
+    rmodHom1_ext Ri (dec m1).fst (dec m2).fst (dec m2).snd
+      (compRModHom1 Ri (dec m1).fst (dec m2).fst (dec m2).fst (idRModHom1 Ri (dec m2).fst) f) f
+      (fun _ => rfl)),
+   ((fun m1 m2 f =>
+    rmodHom1_ext Ri (dec m1).fst (dec m2).fst (dec m2).snd
+      (compRModHom1 Ri (dec m1).fst (dec m1).fst (dec m2).fst f (idRModHom1 Ri (dec m1).fst)) f
+      (fun _ => rfl)),
+    fun m0 m1 m2 m3 h g f =>
+      rmodHom1_ext Ri (dec m0).fst (dec m3).fst (dec m3).snd
+        (compRModHom1 Ri (dec m0).fst (dec m2).fst (dec m3).fst h
+          (compRModHom1 Ri (dec m0).fst (dec m1).fst (dec m2).fst g f))
+        (compRModHom1 Ri (dec m0).fst (dec m1).fst (dec m3).fst
+          (compRModHom1 Ri (dec m1).fst (dec m2).fst (dec m3).fst h g) f)
+        (fun _ => rfl)))
+
+def SetRModCat1 (I : Type) (ringAt : I -> SetCommRing1) (i : I) : Cat1 :=
+  let Ri := scrRing (ringAt i)
+  let decD := decodeQCohSmallData I ringAt i
+  (QCohSmallMod I ringAt i,
+    ((fun m1 m2 => RModHomRawData Ri (decD m1) (decD m2)),
+      ((fun m => idRModHomRawData Ri (decD m)),
+        ((fun m1 m2 m3 g f => compRModHomRawData Ri (decD m1) (decD m2) (decD m3) g f),
+         setRModCat1_laws I ringAt i))))
+
+theorem extendScalarsSmall_id
+    (I : Type) (ringAt : I -> SetCommRing1) (j i : I)
+    (f : CommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt i)))
+    (m : QCohSmallMod I ringAt j) :
+    let Rj := scrRing (ringAt j)
+    let Ri := scrRing (ringAt i)
+    let dj := decodeQCohSmallData I ringAt j m
+    let di := decodeQCohSmallData I ringAt i (qcohExtMod I ringAt j i f m)
+    let idJ := idRModHomRawData Rj dj
+    (sealedExtendScalarsMorPack (crCar Rj) Ri f.fst dj dj idJ.fst idJ.snd.snd.fst idJ.snd.snd.snd).fst =
+      idRModHomRawData Ri di :=
+  extendScalarsMor_id (scrRing (ringAt j)) (scrRing (ringAt i)) f (decodeQCohMod I ringAt j m)
+
+theorem extendScalarsSmall_comp
+    (I : Type) (ringAt : I -> SetCommRing1) (j i : I)
+    (f : CommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt i)))
+    (m1 m2 m3 : QCohSmallMod I ringAt j)
+    (v : RModHomRawData (scrRing (ringAt j)) (decodeQCohSmallData I ringAt j m2) (decodeQCohSmallData I ringAt j m3))
+    (u : RModHomRawData (scrRing (ringAt j)) (decodeQCohSmallData I ringAt j m1) (decodeQCohSmallData I ringAt j m2)) :
+    let Rj := scrRing (ringAt j)
+    let Ri := scrRing (ringAt i)
+    let decDJ := decodeQCohSmallData I ringAt j
+    let decDI := decodeQCohSmallData I ringAt i
+    let ext := qcohExtMod I ringAt j i f
+    let compVU := compRModHomRawData Rj (decDJ m1) (decDJ m2) (decDJ m3) v u
+    (sealedExtendScalarsMorPack (crCar Rj) Ri f.fst (decDJ m1) (decDJ m3) compVU.fst compVU.snd.snd.fst compVU.snd.snd.snd).fst =
+      compRModHomRawData Ri (decDI (ext m1)) (decDI (ext m2)) (decDI (ext m3))
+        (sealedExtendScalarsMorPack (crCar Rj) Ri f.fst (decDJ m2) (decDJ m3) v.fst v.snd.snd.fst v.snd.snd.snd).fst
+        (sealedExtendScalarsMorPack (crCar Rj) Ri f.fst (decDJ m1) (decDJ m2) u.fst u.snd.snd.fst u.snd.snd.snd).fst :=
+  let decJ := decodeQCohMod I ringAt j
+  extendScalarsMor_comp (scrRing (ringAt j)) (scrRing (ringAt i)) f (decJ m1) (decJ m2) (decJ m3) v u
+
+def extendScalarsFunctor1
+    (I : Type) (ringAt : I -> SetCommRing1) (j i : I)
+    (f : CommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt i))) :
+    Functor1 (SetRModCat1 I ringAt j) (SetRModCat1 I ringAt i) :=
+  let Rj := scrRing (ringAt j)
+  let Ri := scrRing (ringAt i)
+  let decDJ := decodeQCohSmallData I ringAt j
+  (qcohExtMod I ringAt j i f,
+    ((fun m1 m2 u =>
+      (sealedExtendScalarsMorPack (crCar Rj) Ri f.fst (decDJ m1) (decDJ m2) u.fst u.snd.snd.fst u.snd.snd.snd).fst),
+      ((extendScalarsSmall_id I ringAt j i f),
+       (extendScalarsSmall_comp I ringAt j i f))))
+
+theorem setRModSmallHom_isSet
+    (I : Type) (ringAt : I -> SetCommRing1) (i : I)
+    (m1 m2 : QCohSmallMod I ringAt i) :
+    IsSetGrpd (RModHomRawData (scrRing (ringAt i)) (decodeQCohSmallData I ringAt i m1) (decodeQCohSmallData I ringAt i m2)) :=
+  setRModHom_isSet (scrRing (ringAt i)) (decodeQCohMod I ringAt i m1) (decodeQCohMod I ringAt i m2)
+
+theorem qcohCompositorSmall_nat
+    (I : Type) (ringAt : I -> SetCommRing1) (i j k : I)
+    (g : CommRingHom1 (scrRing (ringAt k)) (scrRing (ringAt j)))
+    (f : CommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt i)))
+    (m1 m2 : QCohSmallMod I ringAt k)
+    (u : RModHomRawData (scrRing (ringAt k)) (decodeQCohSmallData I ringAt k m1) (decodeQCohSmallData I ringAt k m2)) :
+    let Rk := scrRing (ringAt k)
+    let Rj := scrRing (ringAt j)
+    let Ri := scrRing (ringAt i)
+    let compHom := compCommRingHom1 Rk Rj Ri f g
+    let decDK := decodeQCohSmallData I ringAt k
+    let decDJ := decodeQCohSmallData I ringAt j
+    let decDI := decodeQCohSmallData I ringAt i
+    let g1 := qcohExtMod I ringAt k j g m1
+    let g2 := qcohExtMod I ringAt k j g m2
+    let fg1 := qcohExtMod I ringAt j i f g1
+    let fg2 := qcohExtMod I ringAt j i f g2
+    let c1 := qcohExtMod I ringAt k i compHom m1
+    let c2 := qcohExtMod I ringAt k i compHom m2
+    let gu := (sealedExtendScalarsMorPack (crCar Rk) Rj g.fst (decDK m1) (decDK m2) u.fst u.snd.snd.fst u.snd.snd.snd).fst
+    let fgu := (sealedExtendScalarsMorPack (crCar Rj) Ri f.fst (decDJ g1) (decDJ g2) gu.fst gu.snd.snd.fst gu.snd.snd.snd).fst
+    let cu := (sealedExtendScalarsMorPack (crCar Rk) Ri compHom.fst (decDK m1) (decDK m2) u.fst u.snd.snd.fst u.snd.snd.snd).fst
+    compRModHomRawData Ri (decDI fg1) (decDI fg2) (decDI c2)
+      (sealedCompositorPack Rk Rj Ri g f (decDK m2)).fst fgu =
+    compRModHomRawData Ri (decDI fg1) (decDI c1) (decDI c2)
+      cu (sealedCompositorPack Rk Rj Ri g f (decDK m1)).fst :=
+  qcohCompositor_nat (scrRing (ringAt k)) (scrRing (ringAt j)) (scrRing (ringAt i)) g f
+    (decodeQCohMod I ringAt k m1) (decodeQCohMod I ringAt k m2) u
+
+def qcohUnitorSmallHom
+    (I : Type) (ringAt : I -> SetCommRing1) (i : I)
+    (m : QCohSmallMod I ringAt i) :
+    let Ri := scrRing (ringAt i)
+    let d := decodeQCohSmallData I ringAt i m
+    RModHomRawData Ri d (extendScalarsRawData (crCar Ri) Ri (idCommRingHom1 Ri).fst d) :=
+  let Ri := scrRing (ringAt i)
+  let d := decodeQCohSmallData I ringAt i m
+  let zAdd := (decodeQCohData_laws I ringAt m.fst.fst m.fst.snd i m.snd).snd.snd.fst
+  (fun (x : d.fst) => (sealedRawStepPack (crCar Ri) Ri (idCommRingHom1 Ri).fst d).snd.fst (crOne Ri) x,
+   sealedUnitHom_lawsRaw (crCar Ri) Ri (idCommRingHom1 Ri).fst d zAdd)
+
+theorem qcohUnitorSmall_nat
+    (I : Type) (ringAt : I -> SetCommRing1) (i : I)
+    (m1 m2 : QCohSmallMod I ringAt i)
+    (u : RModHomRawData (scrRing (ringAt i)) (decodeQCohSmallData I ringAt i m1) (decodeQCohSmallData I ringAt i m2)) :
+    let Ri := scrRing (ringAt i)
+    let idRi := idCommRingHom1 Ri
+    let decDI := decodeQCohSmallData I ringAt i
+    let e1 := qcohExtMod I ringAt i i idRi m1
+    let e2 := qcohExtMod I ringAt i i idRi m2
+    let eu := (sealedExtendScalarsMorPack (crCar Ri) Ri idRi.fst (decDI m1) (decDI m2) u.fst u.snd.snd.fst u.snd.snd.snd).fst
+    compRModHomRawData Ri (decDI m1) (decDI m2) (decDI e2)
+      (qcohUnitorSmallHom I ringAt i m2) u =
+    compRModHomRawData Ri (decDI m1) (decDI e1) (decDI e2)
+      eu (qcohUnitorSmallHom I ringAt i m1) :=
+  qcohUnitor_nat (scrRing (ringAt i)) (decodeQCohMod I ringAt i m1) (decodeQCohMod I ringAt i m2) u
+
+def qcohPullbackData (I : Type) (ringAt : I -> SetCommRing1) :
+    ContravariantNormalLaxCat1Data (AffSchemeCat1 I ringAt) :=
+  ((fun i => SetRModCat1 I ringAt i),
+    ((setRModSmallHom_isSet I ringAt),
+      ((fun i j f => extendScalarsFunctor1 I ringAt j i f),
+        ((fun i j k g f =>
+          ((fun m =>
+            (sealedCompositorPack (scrRing (ringAt k)) (scrRing (ringAt j)) (scrRing (ringAt i)) g f
+              (decodeQCohSmallData I ringAt k m)).fst),
+           qcohCompositorSmall_nat I ringAt i j k g f)),
+         fun i =>
+          ((fun m => qcohUnitorSmallHom I ringAt i m),
+           qcohUnitorSmall_nat I ringAt i)))))
+
+theorem qcohCongr_on_pure1
+    (I : Type) (ringAt : I -> SetCommRing1)
+    (i j : I) (f1 f2 : cHom (AffSchemeCat1 I ringAt) i j) (pf : f1 = f2)
+    (mCode : QCohSmallMod I ringAt j)
+    (m : rmCar1 (scrRing (ringAt j)) (decodeQCohMod I ringAt j mCode).fst) :
+    let Aff := AffSchemeCat1 I ringAt
+    let PD := qcohPullbackData I ringAt
+    let Rj := scrRing (ringAt j)
+    let Ri := scrRing (ringAt i)
+    let M := decodeQCohMod I ringAt j mCode
+    ((cnlCongrNat Aff PD i j f1 f2 pf).fst mCode).fst (pureTensor Rj Ri f1 M.fst (crOne Ri) m) =
+      pureTensor Rj Ri f2 M.fst (crOne Ri) m :=
+  let Aff := AffSchemeCat1 I ringAt
+  let PD := qcohPullbackData I ringAt
+  let Rj := scrRing (ringAt j)
+  let Ri := scrRing (ringAt i)
+  let M := decodeQCohMod I ringAt j mCode
+  Eq.rec (cHom Aff i j) f1
+    (fun k qk =>
+      ((cnlCongrNat Aff PD i j f1 k qk).fst mCode).fst (pureTensor Rj Ri f1 M.fst (crOne Ri) m) =
+        pureTensor Rj Ri k M.fst (crOne Ri) m)
+    rfl f2 pf
+
+theorem extendScalars_pure111_ext
+    (A B C D : CommRing1)
+    (phi : CommRingHom1 A B) (psi : CommRingHom1 B C) (chi : CommRingHom1 C D)
+    (M : SetRModObj1 A) (N : SetRModObj1 D)
+    (f1 f2 :
+      RModHom1 D
+        (extendScalarsRMod1 C D chi
+          (extendScalarsRMod1 B C psi (extendScalarsRMod1 A B phi M.fst)))
+        N.fst)
+    (h111 : forall (m : rmCar1 A M.fst),
+      f1.fst
+        (pureTensor C D chi (extendScalarsRMod1 B C psi (extendScalarsRMod1 A B phi M.fst)) (crOne D)
+          (pureTensor B C psi (extendScalarsRMod1 A B phi M.fst) (crOne C) (pureTensor A B phi M.fst (crOne B) m))) =
+      f2.fst
+        (pureTensor C D chi (extendScalarsRMod1 B C psi (extendScalarsRMod1 A B phi M.fst)) (crOne D)
+          (pureTensor B C psi (extendScalarsRMod1 A B phi M.fst) (crOne C) (pureTensor A B phi M.fst (crOne B) m)))) :
+    f1 = f2 :=
+  let EB := extendScalarsSetObj A B phi M
+  let EBC := extendScalarsSetObj B C psi EB
+  let adjCD := extendScalars_adj_equiv C D chi EBC.fst N.fst N.snd
+  alg_equiv_to_inj _ _ adjCD f1 f2
+    (extendScalars_pure11_ext A B C phi psi M (qcohPushforwardMod C D chi N.fst, N.snd)
+      (adjCD.fst f1) (adjCD.fst f2)
+      h111)
+
+theorem qcohPullback_pentagon_anyCongr
+    (Rz Ry Rx Rw : CommRing1)
+    (h : CommRingHom1 Rz Ry) (g : CommRingHom1 Ry Rx) (f : CommRingHom1 Rx Rw)
+    (M : SetRModObj1 Rz)
+    (lhs3 :
+      RModHom1 Rw
+        (extendScalarsRMod1 Rz Rw (compCommRingHom1 Rz Ry Rw (compCommRingHom1 Ry Rx Rw f g) h) M.fst)
+        (extendScalarsRMod1 Rz Rw (compCommRingHom1 Rz Rx Rw f (compCommRingHom1 Rz Ry Rx g h)) M.fst))
+    (hLhs3 :
+      forall (m : rmCar1 Rz M.fst),
+        lhs3.fst (pureTensor Rz Rw (compCommRingHom1 Rz Ry Rw (compCommRingHom1 Ry Rx Rw f g) h) M.fst (crOne Rw) m) =
+          pureTensor Rz Rw (compCommRingHom1 Rz Rx Rw f (compCommRingHom1 Rz Ry Rx g h)) M.fst (crOne Rw) m) :
+    let gf := compCommRingHom1 Ry Rx Rw f g
+    let hg := compCommRingHom1 Rz Ry Rx g h
+    let h_gf := compCommRingHom1 Rz Ry Rw gf h
+    let hg_f := compCommRingHom1 Rz Rx Rw f hg
+    let hM := extendScalarsSetObj Rz Ry h M
+    let ghM := extendScalarsSetObj Ry Rx g hM
+    let fghM := extendScalarsSetObj Rx Rw f ghM
+    let gf_hM := extendScalarsSetObj Ry Rw gf hM
+    let h_gfM := extendScalarsSetObj Rz Rw h_gf M
+    let hgM := extendScalarsSetObj Rz Rx hg M
+    let f_hgM := extendScalarsSetObj Rx Rw f hgM
+    let outM := extendScalarsSetObj Rz Rw hg_f M
+    let lhs1 := qcohCompositorHom Ry Rx Rw g f hM
+    let lhs2 := qcohCompositorHom Rz Ry Rw h gf M
+    let muHG := qcohCompositorHom Rz Ry Rx h g M
+    let rhs1 := extendScalarsMor Rx Rw f ghM hgM muHG
+    let rhs2 := qcohCompositorHom Rz Rx Rw hg f M
+    compRModHom1 Rw fghM.fst h_gfM.fst outM.fst lhs3 (compRModHom1 Rw fghM.fst gf_hM.fst h_gfM.fst lhs2 lhs1) =
+      compRModHom1 Rw fghM.fst f_hgM.fst outM.fst rhs2 rhs1 :=
+  let gf := compCommRingHom1 Ry Rx Rw f g
+  let hg := compCommRingHom1 Rz Ry Rx g h
+  let h_gf := compCommRingHom1 Rz Ry Rw gf h
+  let hg_f := compCommRingHom1 Rz Rx Rw f hg
+  let hM := extendScalarsSetObj Rz Ry h M
+  let ghM := extendScalarsSetObj Ry Rx g hM
+  let fghM := extendScalarsSetObj Rx Rw f ghM
+  let gf_hM := extendScalarsSetObj Ry Rw gf hM
+  let h_gfM := extendScalarsSetObj Rz Rw h_gf M
+  let hgM := extendScalarsSetObj Rz Rx hg M
+  let f_hgM := extendScalarsSetObj Rx Rw f hgM
+  let outM := extendScalarsSetObj Rz Rw hg_f M
+  let lhs1 := qcohCompositorHom Ry Rx Rw g f hM
+  let lhs2 := qcohCompositorHom Rz Ry Rw h gf M
+  let muHG := qcohCompositorHom Rz Ry Rx h g M
+  let rhs1 := extendScalarsMor Rx Rw f ghM hgM muHG
+  let rhs2 := qcohCompositorHom Rz Rx Rw hg f M
+  extendScalars_pure111_ext Rz Ry Rx Rw h g f M outM
+    (compRModHom1 Rw fghM.fst h_gfM.fst outM.fst lhs3 (compRModHom1 Rw fghM.fst gf_hM.fst h_gfM.fst lhs2 lhs1))
+    (compRModHom1 Rw fghM.fst f_hgM.fst outM.fst rhs2 rhs1)
+    (fun m =>
+      let py := pureTensor Rz Ry h M.fst (crOne Ry) m
+      let px := pureTensor Ry Rx g hM.fst (crOne Rx) py
+      let pw := pureTensor Rx Rw f ghM.fst (crOne Rw) px
+      calc
+        lhs3.fst (lhs2.fst (lhs1.fst pw))
+          = lhs3.fst (lhs2.fst (pureTensor Ry Rw gf hM.fst (crOne Rw) py)) :=
+            congrArg (fun k => lhs3.fst (lhs2.fst k)) (qcohCompositorHom_on_pure11 Ry Rx Rw g f hM py)
+        _ = lhs3.fst (pureTensor Rz Rw h_gf M.fst (crOne Rw) m) :=
+            congrArg lhs3.fst (qcohCompositorHom_on_pure11 Rz Ry Rw h gf M m)
+        _ = pureTensor Rz Rw hg_f M.fst (crOne Rw) m := hLhs3 m
+        _ = rhs2.fst (pureTensor Rx Rw f hgM.fst (crOne Rw) (pureTensor Rz Rx hg M.fst (crOne Rx) m)) :=
+            Eq.symm (qcohCompositorHom_on_pure11 Rz Rx Rw hg f M m)
+        _ = rhs2.fst (pureTensor Rx Rw f hgM.fst (crOne Rw) (muHG.fst px)) :=
+            congrArg (fun k => rhs2.fst (pureTensor Rx Rw f hgM.fst (crOne Rw) k))
+              (Eq.symm (qcohCompositorHom_on_pure11 Rz Ry Rx h g M m))
+        _ = rhs2.fst (rhs1.fst pw) :=
+            congrArg rhs2.fst (Eq.symm (extendScalarsMor_on_pure1 Rx Rw f ghM hgM muHG px)))
+
+theorem qcohPullback_pentagon
+    (I : Type) (ringAt : I -> SetCommRing1)
+    (w x y z : I)
+    (h : cHom (AffSchemeCat1 I ringAt) y z)
+    (g : cHom (AffSchemeCat1 I ringAt) x y)
+    (f : cHom (AffSchemeCat1 I ringAt) w x)
+    (mCode : QCohSmallMod I ringAt z) :
+    let Aff := AffSchemeCat1 I ringAt
+    let PD := qcohPullbackData I ringAt
+    let FW := cnlCat Aff PD w
+    let fS := cnlReindex Aff PD w x f
+    let gS := cnlReindex Aff PD x y g
+    let hS := cnlReindex Aff PD y z h
+    let gf := cComp Aff w x y g f
+    let hg := cComp Aff x y z h g
+    let lhs1 := (cnlComp Aff PD w x y g f).fst (hS.fst mCode)
+    let lhs2 := (cnlComp Aff PD w y z h gf).fst mCode
+    let lhs3 := (cnlCongrNat Aff PD w z (cComp Aff w y z h gf) (cComp Aff w x z hg f) (cAssoc Aff w x y z h g f)).fst mCode
+    let rhs1 := fS.snd.fst (gS.fst (hS.fst mCode)) ((cnlReindex Aff PD x z hg).fst mCode) ((cnlComp Aff PD x y z h g).fst mCode)
+    let rhs2 := (cnlComp Aff PD w x z hg f).fst mCode
+    let fghM := fS.fst (gS.fst (hS.fst mCode))
+    let gf_hM := (cnlReindex Aff PD w y gf).fst (hS.fst mCode)
+    let h_gfM := (cnlReindex Aff PD w z (cComp Aff w y z h gf)).fst mCode
+    let f_hgM := fS.fst ((cnlReindex Aff PD x z hg).fst mCode)
+    let hg_fM := (cnlReindex Aff PD w z (cComp Aff w x z hg f)).fst mCode
+    cComp FW fghM h_gfM hg_fM lhs3 (cComp FW fghM gf_hM h_gfM lhs2 lhs1) =
+      cComp FW fghM f_hgM hg_fM rhs2 rhs1 :=
+  let Aff := AffSchemeCat1 I ringAt
+  let PD := qcohPullbackData I ringAt
+  let gf := cComp Aff w x y g f
+  let hg := cComp Aff x y z h g
+  let h_gf := cComp Aff w y z h gf
+  let hg_f := cComp Aff w x z hg f
+  qcohPullback_pentagon_anyCongr
+    (scrRing (ringAt z)) (scrRing (ringAt y)) (scrRing (ringAt x)) (scrRing (ringAt w))
+    h g f
+    (decodeQCohMod I ringAt z mCode)
+    ((cnlCongrNat Aff PD w z h_gf hg_f (cAssoc Aff w x y z h g f)).fst mCode)
+    (qcohCongr_on_pure1 I ringAt w z h_gf hg_f (cAssoc Aff w x y z h g f) mCode)
+
+theorem qcohPullback_leftTriangle_anyCongr
+    (Ry Rx : CommRing1) (f : CommRingHom1 Ry Rx)
+    (M : SetRModObj1 Ry)
+    (step3 :
+      RModHom1 Rx
+        (extendScalarsRMod1 Ry Rx (compCommRingHom1 Ry Ry Rx f (idCommRingHom1 Ry)) M.fst)
+        (extendScalarsRMod1 Ry Rx f M.fst))
+    (hStep3 :
+      forall (m : rmCar1 Ry M.fst),
+        step3.fst (pureTensor Ry Rx (compCommRingHom1 Ry Ry Rx f (idCommRingHom1 Ry)) M.fst (crOne Rx) m) =
+          pureTensor Ry Rx f M.fst (crOne Rx) m) :
+    let id_f := compCommRingHom1 Ry Ry Rx f (idCommRingHom1 Ry)
+    let fM := extendScalarsSetObj Ry Rx f M
+    let iM := extendScalarsSetObj Ry Ry (idCommRingHom1 Ry) M
+    let fiM := extendScalarsSetObj Ry Rx f iM
+    let id_fM := extendScalarsSetObj Ry Rx id_f M
+    let step1 := extendScalarsMor Ry Rx f M iM (qcohUnitorHom Ry M)
+    let step2 := qcohCompositorHom Ry Ry Rx (idCommRingHom1 Ry) f M
+    compRModHom1 Rx fM.fst id_fM.fst fM.fst step3 (compRModHom1 Rx fM.fst fiM.fst id_fM.fst step2 step1) =
+      idRModHom1 Rx fM.fst :=
+  let id_f := compCommRingHom1 Ry Ry Rx f (idCommRingHom1 Ry)
+  let fM := extendScalarsSetObj Ry Rx f M
+  let iM := extendScalarsSetObj Ry Ry (idCommRingHom1 Ry) M
+  let fiM := extendScalarsSetObj Ry Rx f iM
+  let id_fM := extendScalarsSetObj Ry Rx id_f M
+  let step1 := extendScalarsMor Ry Rx f M iM (qcohUnitorHom Ry M)
+  let step2 := qcohCompositorHom Ry Ry Rx (idCommRingHom1 Ry) f M
+  extendScalars_pure1_ext Ry Rx f M.fst fM.fst fM.snd
+    (compRModHom1 Rx fM.fst id_fM.fst fM.fst step3 (compRModHom1 Rx fM.fst fiM.fst id_fM.fst step2 step1))
+    (idRModHom1 Rx fM.fst)
+    (fun m =>
+      calc
+        step3.fst (step2.fst (step1.fst (pureTensor Ry Rx f M.fst (crOne Rx) m)))
+          = step3.fst (step2.fst (pureTensor Ry Rx f iM.fst (crOne Rx) (pureTensor Ry Ry (idCommRingHom1 Ry) M.fst (crOne Ry) m))) :=
+            congrArg (fun k => step3.fst (step2.fst k))
+              (extendScalarsMor_on_pure1 Ry Rx f M iM (qcohUnitorHom Ry M) m)
+        _ = step3.fst (pureTensor Ry Rx id_f M.fst (crOne Rx) m) :=
+            congrArg step3.fst (qcohCompositorHom_on_pure11 Ry Ry Rx (idCommRingHom1 Ry) f M m)
+        _ = pureTensor Ry Rx f M.fst (crOne Rx) m := hStep3 m)
+
+theorem qcohPullback_leftTriangle
+    (I : Type) (ringAt : I -> SetCommRing1)
+    (x y : I) (f : cHom (AffSchemeCat1 I ringAt) x y)
+    (mCode : QCohSmallMod I ringAt y) :
+    let Aff := AffSchemeCat1 I ringAt
+    let PD := qcohPullbackData I ringAt
+    let FX := cnlCat Aff PD x
+    let fS := cnlReindex Aff PD x y f
+    let step1 := fS.snd.fst mCode ((cnlReindex Aff PD y y (cId Aff y)).fst mCode) ((cnlUnit Aff PD y).fst mCode)
+    let step2 := (cnlComp Aff PD x y y (cId Aff y) f).fst mCode
+    let step3 := (cnlCongrNat Aff PD x y (cComp Aff x y y (cId Aff y) f) f (cIdLeft Aff x y f)).fst mCode
+    let fM0 := fS.fst mCode
+    let fiM0 := fS.fst ((cnlReindex Aff PD y y (cId Aff y)).fst mCode)
+    let id_fM0 := (cnlReindex Aff PD x y (cComp Aff x y y (cId Aff y) f)).fst mCode
+    cComp FX fM0 id_fM0 fM0 step3 (cComp FX fM0 fiM0 id_fM0 step2 step1) = cId FX (fS.fst mCode) :=
+  let Aff := AffSchemeCat1 I ringAt
+  let PD := qcohPullbackData I ringAt
+  let id_f := cComp Aff x y y (cId Aff y) f
+  qcohPullback_leftTriangle_anyCongr
+    (scrRing (ringAt y)) (scrRing (ringAt x)) f
+    (decodeQCohMod I ringAt y mCode)
+    ((cnlCongrNat Aff PD x y id_f f (cIdLeft Aff x y f)).fst mCode)
+    (qcohCongr_on_pure1 I ringAt x y id_f f (cIdLeft Aff x y f) mCode)
+
+theorem qcohPullback_rightTriangle_gen
+    (Ry Rx : CommRing1) (f : CommRingHom1 Ry Rx)
+    (M : SetRModObj1 Ry)
+    (uLaw :
+      Prod ((fun (u : ExtendScalarsSet Ry Rx f M.fst) => pureTensor Rx Rx (idCommRingHom1 Rx) (extendScalarsRMod1 Ry Rx f M.fst) (crOne Rx) u) (rmZero1 Rx (extendScalarsRMod1 Ry Rx f M.fst)) =
+              rmZero1 Rx (extendScalarsRMod1 Rx Rx (idCommRingHom1 Rx) (extendScalarsRMod1 Ry Rx f M.fst)))
+        (Prod
+          (forall (u v : ExtendScalarsSet Ry Rx f M.fst),
+            pureTensor Rx Rx (idCommRingHom1 Rx) (extendScalarsRMod1 Ry Rx f M.fst) (crOne Rx) (rmAdd1 Rx (extendScalarsRMod1 Ry Rx f M.fst) u v) =
+              rmAdd1 Rx (extendScalarsRMod1 Rx Rx (idCommRingHom1 Rx) (extendScalarsRMod1 Ry Rx f M.fst))
+                (pureTensor Rx Rx (idCommRingHom1 Rx) (extendScalarsRMod1 Ry Rx f M.fst) (crOne Rx) u)
+                (pureTensor Rx Rx (idCommRingHom1 Rx) (extendScalarsRMod1 Ry Rx f M.fst) (crOne Rx) v))
+          (forall (c : crCar Rx) (u : ExtendScalarsSet Ry Rx f M.fst),
+            pureTensor Rx Rx (idCommRingHom1 Rx) (extendScalarsRMod1 Ry Rx f M.fst) (crOne Rx) (rmSmul1 Rx (extendScalarsRMod1 Ry Rx f M.fst) c u) =
+              rmSmul1 Rx (extendScalarsRMod1 Rx Rx (idCommRingHom1 Rx) (extendScalarsRMod1 Ry Rx f M.fst)) c
+                (pureTensor Rx Rx (idCommRingHom1 Rx) (extendScalarsRMod1 Ry Rx f M.fst) (crOne Rx) u))))
+    (step3 :
+      RModHom1 Rx
+        (extendScalarsRMod1 Ry Rx (compCommRingHom1 Ry Rx Rx (idCommRingHom1 Rx) f) M.fst)
+        (extendScalarsRMod1 Ry Rx f M.fst))
+    (hStep3 :
+      forall (m : rmCar1 Ry M.fst),
+        step3.fst (pureTensor Ry Rx (compCommRingHom1 Ry Rx Rx (idCommRingHom1 Rx) f) M.fst (crOne Rx) m) =
+          pureTensor Ry Rx f M.fst (crOne Rx) m) :
+    let f_id := compCommRingHom1 Ry Rx Rx (idCommRingHom1 Rx) f
+    let fM := extendScalarsSetObj Ry Rx f M
+    let ifM := extendScalarsSetObj Rx Rx (idCommRingHom1 Rx) fM
+    let f_idM := extendScalarsSetObj Ry Rx f_id M
+    let step1 : RModHom1 Rx fM.fst ifM.fst :=
+      (fun u => pureTensor Rx Rx (idCommRingHom1 Rx) fM.fst (crOne Rx) u, uLaw)
+    let step2 := qcohCompositorHom Ry Rx Rx f (idCommRingHom1 Rx) M
+    compRModHom1 Rx fM.fst f_idM.fst fM.fst step3 (compRModHom1 Rx fM.fst ifM.fst f_idM.fst step2 step1) =
+      idRModHom1 Rx fM.fst :=
+  let f_id := compCommRingHom1 Ry Rx Rx (idCommRingHom1 Rx) f
+  let fM := extendScalarsSetObj Ry Rx f M
+  let ifM := extendScalarsSetObj Rx Rx (idCommRingHom1 Rx) fM
+  let f_idM := extendScalarsSetObj Ry Rx f_id M
+  let step1 : RModHom1 Rx fM.fst ifM.fst :=
+    (fun u => pureTensor Rx Rx (idCommRingHom1 Rx) fM.fst (crOne Rx) u, uLaw)
+  let step2 := qcohCompositorHom Ry Rx Rx f (idCommRingHom1 Rx) M
+  extendScalars_pure1_ext Ry Rx f M.fst fM.fst fM.snd
+    (compRModHom1 Rx fM.fst f_idM.fst fM.fst step3 (compRModHom1 Rx fM.fst ifM.fst f_idM.fst step2 step1))
+    (idRModHom1 Rx fM.fst)
+    (fun m =>
+      let px := pureTensor Ry Rx f M.fst (crOne Rx) m
+      calc
+        step3.fst (step2.fst (step1.fst px))
+          = step3.fst (pureTensor Ry Rx f_id M.fst (crOne Rx) m) :=
+            congrArg step3.fst (qcohCompositorHom_on_pure11 Ry Rx Rx f (idCommRingHom1 Rx) M m)
+        _ = px := hStep3 m)
+
+theorem qcohPullback_rightTriangle
+    (I : Type) (ringAt : I -> SetCommRing1)
+    (x y : I) (f : cHom (AffSchemeCat1 I ringAt) x y)
+    (mCode : QCohSmallMod I ringAt y) :
+    let Aff := AffSchemeCat1 I ringAt
+    let PD := qcohPullbackData I ringAt
+    let FX := cnlCat Aff PD x
+    let fS := cnlReindex Aff PD x y f
+    let step1 := (cnlUnit Aff PD x).fst (fS.fst mCode)
+    let step2 := (cnlComp Aff PD x x y f (cId Aff x)).fst mCode
+    let step3 := (cnlCongrNat Aff PD x y (cComp Aff x x y f (cId Aff x)) f (cIdRight Aff x y f)).fst mCode
+    let fM0 := fS.fst mCode
+    let ifM0 := (cnlReindex Aff PD x x (cId Aff x)).fst fM0
+    let f_idM0 := (cnlReindex Aff PD x y (cComp Aff x x y f (cId Aff x))).fst mCode
+    cComp FX fM0 f_idM0 fM0 step3 (cComp FX fM0 ifM0 f_idM0 step2 step1) = cId FX (fS.fst mCode) :=
+  let Aff := AffSchemeCat1 I ringAt
+  let PD := qcohPullbackData I ringAt
+  let f_id := cComp Aff x x y f (cId Aff x)
+  qcohPullback_rightTriangle_gen
+    (scrRing (ringAt y)) (scrRing (ringAt x)) f
+    (decodeQCohMod I ringAt y mCode)
+    (qcohUnitorSmallHom I ringAt x (qcohExtMod I ringAt y x f mCode)).snd
+    ((cnlCongrNat Aff PD x y f_id f (cIdRight Aff x y f)).fst mCode)
+    (qcohCongr_on_pure1 I ringAt x y f_id f (cIdRight Aff x y f) mCode)
+
+theorem qcohCompositorSmall_invLaws
+    (I : Type) (ringAt : I -> SetCommRing1) (i j k : I)
+    (g : CommRingHom1 (scrRing (ringAt k)) (scrRing (ringAt j)))
+    (f : CommRingHom1 (scrRing (ringAt j)) (scrRing (ringAt i)))
+    (mCode : QCohSmallMod I ringAt k) :
+    let Rk := scrRing (ringAt k)
+    let Rj := scrRing (ringAt j)
+    let Ri := scrRing (ringAt i)
+    let dk := decodeQCohSmallData I ringAt k mCode
+    let decDI := decodeQCohSmallData I ringAt i
+    let fg := qcohExtMod I ringAt j i f (qcohExtMod I ringAt k j g mCode)
+    let compM := qcohExtMod I ringAt k i (compCommRingHom1 Rk Rj Ri f g) mCode
+    let cp := sealedCompositorPack Rk Rj Ri g f dk
+    Prod
+      (compRModHomRawData Ri (decDI fg) (decDI compM) (decDI fg)
+        cp.snd.fst cp.fst =
+       idRModHomRawData Ri (decDI fg))
+      (compRModHomRawData Ri (decDI compM) (decDI fg) (decDI compM)
+        cp.fst cp.snd.fst =
+       idRModHomRawData Ri (decDI compM)) :=
+  let M := decodeQCohMod I ringAt k mCode
+  (qcohCompositor_leftInv (scrRing (ringAt k)) (scrRing (ringAt j)) (scrRing (ringAt i)) g f M,
+   qcohCompositor_rightInv (scrRing (ringAt k)) (scrRing (ringAt j)) (scrRing (ringAt i)) g f M)
+
+theorem qcohUnitorSmall_invLaws
+    (I : Type) (ringAt : I -> SetCommRing1) (i : I)
+    (mCode : QCohSmallMod I ringAt i) :
+    let Ri := scrRing (ringAt i)
+    let M := decodeQCohMod I ringAt i mCode
+    let decDI := decodeQCohSmallData I ringAt i
+    let di := decDI mCode
+    let extM := qcohExtMod I ringAt i i (idCommRingHom1 Ri) mCode
+    let uHom := qcohUnitorSmallHom I ringAt i mCode
+    let uInv := qcohUnitorInv Ri M
+    Prod
+      (compRModHomRawData Ri di (decDI extM) di uInv uHom =
+       idRModHomRawData Ri di)
+      (compRModHomRawData Ri (decDI extM) di (decDI extM) uHom uInv =
+       idRModHomRawData Ri (decDI extM)) :=
+  let M := decodeQCohMod I ringAt i mCode
+  (qcohUnitor_leftInv (scrRing (ringAt i)) M,
+   qcohUnitor_rightInv (scrRing (ringAt i)) M)
+
+/-- **Theorem (`qcohPullbackPseudoFunctor`, `@[ega "0.4.3"]`, `@[stacks "023T"]`, `0` Axioms)**:
+    Contravariant `QCoh` tensor-pullback pseudofunctor `(φ : Spec(B) -> Spec(A)) ↦ (- ⊗_A B)`! -/
+@[ega "0.4.3", ega "I.1.4", stacks "023T", stacks "00CV", vol2 "chapter-1", vol2 "chapter-7"]
+def qcohPullbackPseudoFunctor (I : Type) (ringAt : I -> SetCommRing1) :
+    ContravariantPseudoCat1Functor (AffSchemeCat1 I ringAt) :=
+  ((qcohPullbackData I ringAt,
+    (qcohPullback_pentagon I ringAt,
+      (qcohPullback_leftTriangle I ringAt,
+       qcohPullback_rightTriangle I ringAt))),
+   (fun i j k g f mCode =>
+      ((sealedCompositorPack (scrRing (ringAt k)) (scrRing (ringAt j)) (scrRing (ringAt i)) g f
+        (decodeQCohSmallData I ringAt k mCode)).snd.fst,
+       qcohCompositorSmall_invLaws I ringAt i j k g f mCode),
+    fun i mCode =>
+      (qcohUnitorInv (scrRing (ringAt i)) (decodeQCohMod I ringAt i mCode),
+       qcohUnitorSmall_invLaws I ringAt i mCode)))
+
+/-- **Beck–Chevalley / Adjoint Mate Coherence (`qcoh_beck_chevalley_mate_comm`, `0` Axioms)**:
+    Precomposing any `h : C ⊗_A M -> N` with `qcohCompositorHom` (`C ⊗_B (B ⊗_A M) -> C ⊗_A M`)
+    corresponds under the two-stage adjunction `(- ⊗_B C) ⊣ ψ_*` and `(- ⊗_A B) ⊣ φ_*` to the
+    exact same `A`-module map `M -> (ψ ∘ φ)_* N ≡ φ_*(ψ_* N)` as the composite adjunction! -/
+theorem qcoh_beck_chevalley_mate_comm
+    (A B C : CommRing1)
+    (phi : CommRingHom1 A B) (psi : CommRingHom1 B C)
+    (M : SetRModObj1 A) (N : SetRModObj1 C)
+    (h : RModHom1 C (extendScalarsRMod1 A C (compCommRingHom1 A B C psi phi) M.fst) N.fst) :
+    let compHom := compCommRingHom1 A B C psi phi
+    let EB := extendScalarsSetObj A B phi M
+    let adjBC := extendScalars_adj_equiv B C psi EB.fst N.fst N.snd
+    let adjAB := extendScalars_adj_equiv A B phi M.fst (qcohPushforwardMod B C psi N.fst) N.snd
+    let adjAC := extendScalars_adj_equiv A C compHom M.fst N.fst N.snd
+    let EBC0 := extendScalarsRMod1 B C psi EB.fst
+    let EAC0 := extendScalarsRMod1 A C compHom M.fst
+    adjAB.fst (adjBC.fst (compRModHom1 C EBC0 EAC0 N.fst h (qcohCompositorHom A B C phi psi M))) =
+      adjAC.fst h :=
+  let compHom := compCommRingHom1 A B C psi phi
+  let EB := extendScalarsSetObj A B phi M
+  let EBC := extendScalarsRMod1 B C psi EB.fst
+  let EAC := extendScalarsRMod1 A C compHom M.fst
+  let adjBC := extendScalars_adj_equiv B C psi EB.fst N.fst N.snd
+  let adjAB := extendScalars_adj_equiv A B phi M.fst (qcohPushforwardMod B C psi N.fst) N.snd
+  let adjAC := extendScalars_adj_equiv A C compHom M.fst N.fst N.snd
+  rmodHom1_ext A M.fst (qcohPushforwardMod A C compHom N.fst) N.snd
+    (adjAB.fst (adjBC.fst (compRModHom1 C EBC EAC N.fst h (qcohCompositorHom A B C phi psi M))))
+    (adjAC.fst h)
+    (fun m =>
+      congrArg h.fst (qcohCompositorHom_on_pure11 A B C phi psi M m))
+
+-- ============================================================================
+-- 3. Unstraightened Cloven Grothendieck Fibration `QCohFibCat1 → AffSchemeCat1` (`@[stacks "023T"]`)
+-- ============================================================================
+
+@[ega "I.1.4", stacks "023T", vol2 "chapter-1", vol2 "chapter-7"]
+def QCohFibDispCat1 (I : Type) (ringAt : I -> SetCommRing1) :
+    DisplayedCat1 (AffSchemeCat1 I ringAt) :=
+  unstraightenNormalLaxDisp (AffSchemeCat1 I ringAt) (qcohPullbackPseudoFunctor I ringAt).fst
+
+/-- **Strict Fibered Category of Quasi-Coherent Modules (`QCohFibCat1`, `@[stacks "023T"]`, `0` Axioms)**! -/
+@[ega "I.1.4", stacks "023T", vol2 "chapter-1", vol2 "chapter-7"]
+def QCohFibCat1 (I : Type) (ringAt : I -> SetCommRing1) : Cat1 :=
+  Grothendieck2Cat1 (AffSchemeCat1 I ringAt) (qcohPullbackPseudoFunctor I ringAt).fst
+
+def qcohFibProjFunctor1 (I : Type) (ringAt : I -> SetCommRing1) :
+    Functor1 (QCohFibCat1 I ringAt) (AffSchemeCat1 I ringAt) :=
+  grothendieck2ProjFunctor1 (AffSchemeCat1 I ringAt) (qcohPullbackPseudoFunctor I ringAt).fst
+
+/-- **Cloven Grothendieck Fibration Structure on `QCohFibCat1` (`qcohFibClovenFibration`, `0` Axioms)**:
+    Obtained in 1 line by applying `Phase BG-4`'s `unstraightenPseudoFunctor` to `qcohPullbackPseudoFunctor`! -/
+@[ega "I.1.4", stacks "023T", vol0 "chapter-16", vol2 "chapter-1", vol2 "chapter-7"]
+def qcohFibClovenFibration (I : Type) (ringAt : I -> SetCommRing1) :
+    ClovenDispFibration1 (AffSchemeCat1 I ringAt) (QCohFibDispCat1 I ringAt) :=
+  unstraightenPseudoFunctor
+    (AffSchemeCat1 I ringAt)
+    (affSchemeHom_isSet I ringAt)
+    (qcohPullbackPseudoFunctor I ringAt)
+
+-- ============================================================================
+-- 4. Pseudofunctorial Chart/Cover Descent, `TwoChartQCohDatum` Recovery, & `NC-40a` (ii)–(iii)
+-- ============================================================================
+
+/-- Pseudofunctorial Descent Datum over an affine cover `{Spec(R_i)}` with pairwise overlap rings
+    `R_{ij}` (`incL : R_i -> R_{ij}`, `incR : R_j -> R_{ij}`) and triple overlap rings `R_{ijk}`
+    (`inc01 : R_{ij} -> R_{ijk}`, `inc12 : R_{jk} -> R_{ijk}`, `inc02 : R_{ik} -> R_{ijk}`) (`0` axioms). -/
+@[stacks "023T", stacks "0238", ega "I.2.3", vol2 "chapter-1", vol2 "chapter-7"]
+def PseudoQCohCover (K : Type) : Type 1 :=
+  Sigma (chartRing : K -> SetCommRing1),
+    Sigma (ovRing : K -> K -> SetCommRing1),
+      Sigma (incL : forall (i j : K), CommRingHom1 (scrRing (chartRing i)) (scrRing (ovRing i j))),
+        Sigma (incR : forall (i j : K), CommRingHom1 (scrRing (chartRing j)) (scrRing (ovRing i j))),
+          Sigma (triRing : K -> K -> K -> SetCommRing1),
+            Sigma (inc01 : forall (i j k : K), CommRingHom1 (scrRing (ovRing i j)) (scrRing (triRing i j k))),
+              Sigma (inc12 : forall (i j k : K), CommRingHom1 (scrRing (ovRing j k)) (scrRing (triRing i j k))),
+                Sigma (inc02 : forall (i j k : K), CommRingHom1 (scrRing (ovRing i k)) (scrRing (triRing i j k))),
+                  Prod
+                    (forall (i j k : K),
+                      compCommRingHom1 (scrRing (chartRing i)) (scrRing (ovRing i j)) (scrRing (triRing i j k)) (inc01 i j k) (incL i j) =
+                        compCommRingHom1 (scrRing (chartRing i)) (scrRing (ovRing i k)) (scrRing (triRing i j k)) (inc02 i j k) (incL i k))
+                    (Prod
+                      (forall (i j k : K),
+                        compCommRingHom1 (scrRing (chartRing j)) (scrRing (ovRing i j)) (scrRing (triRing i j k)) (inc01 i j k) (incR i j) =
+                          compCommRingHom1 (scrRing (chartRing j)) (scrRing (ovRing j k)) (scrRing (triRing i j k)) (inc12 i j k) (incL j k))
+                      (forall (i j k : K),
+                        compCommRingHom1 (scrRing (chartRing k)) (scrRing (ovRing j k)) (scrRing (triRing i j k)) (inc12 i j k) (incR j k) =
+                          compCommRingHom1 (scrRing (chartRing k)) (scrRing (ovRing i k)) (scrRing (triRing i j k)) (inc02 i j k) (incR i k)))
+
+/-- Pseudofunctorial 3-chart cocycle condition in `SetRModCat1 (R_{ijk})`, accounting explicitly
+    for the non-strict `qcohCompositorIso` coherences on triple overlaps (`0` axioms)! -/
+def SatisfiesPseudoThreeChartCocycle
+    (K : Type) (cov : PseudoQCohCover K)
+    (modAt : forall (i : K), SetRModObj1 (scrRing (cov.fst i)))
+    (glueIso :
+      forall (i j : K),
+        RModIso1 (scrRing (cov.snd.fst i j))
+          (extendScalarsSetObj (scrRing (cov.fst i)) (scrRing (cov.snd.fst i j)) (cov.snd.snd.fst i j) (modAt i))
+          (extendScalarsSetObj (scrRing (cov.fst j)) (scrRing (cov.snd.fst i j)) (cov.snd.snd.snd.fst i j) (modAt j))) :
+    Type :=
+  forall (i j k : K),
+    let Ri := scrRing (cov.fst i)
+    let Rj := scrRing (cov.fst j)
+    let Rk := scrRing (cov.fst k)
+    let Rij := scrRing (cov.snd.fst i j)
+    let Rjk := scrRing (cov.snd.fst j k)
+    let Rik := scrRing (cov.snd.fst i k)
+    let Rijk := scrRing (cov.snd.snd.snd.snd.fst i j k)
+    let iL_ij := cov.snd.snd.fst i j
+    let iR_ij := cov.snd.snd.snd.fst i j
+    let iL_jk := cov.snd.snd.fst j k
+    let iR_jk := cov.snd.snd.snd.fst j k
+    let iL_ik := cov.snd.snd.fst i k
+    let iR_ik := cov.snd.snd.snd.fst i k
+    let t01 := cov.snd.snd.snd.snd.snd.fst i j k
+    let t12 := cov.snd.snd.snd.snd.snd.snd.fst i j k
+    let t02 := cov.snd.snd.snd.snd.snd.snd.snd.fst i j k
+    let laws := cov.snd.snd.snd.snd.snd.snd.snd.snd
+    let pull01 :=
+      extendScalarsMor Rij Rijk t01
+        (extendScalarsSetObj Ri Rij iL_ij (modAt i))
+        (extendScalarsSetObj Rj Rij iR_ij (modAt j))
+        (glueIso i j).fst
+    let pull12 :=
+      extendScalarsMor Rjk Rijk t12
+        (extendScalarsSetObj Rj Rjk iL_jk (modAt j))
+        (extendScalarsSetObj Rk Rjk iR_jk (modAt k))
+        (glueIso j k).fst
+    let pull02 :=
+      extendScalarsMor Rik Rijk t02
+        (extendScalarsSetObj Ri Rik iL_ik (modAt i))
+        (extendScalarsSetObj Rk Rik iR_ik (modAt k))
+        (glueIso i k).fst
+    forall (m : rmCar1 Ri (modAt i).fst),
+      let step01 : rmCar1 Rijk (extendScalarsRMod1 Rj Rijk (compCommRingHom1 Rj Rij Rijk t01 iR_ij) (modAt j).fst) :=
+        (qcohCompositorHom Rj Rij Rijk iR_ij t01 (modAt j)).fst
+          (pull01.fst
+            ((qcohCompositorInv Ri Rij Rijk iL_ij t01 (modAt i)).fst
+              (pureTensor Ri Rijk (compCommRingHom1 Ri Rij Rijk t01 iL_ij) (modAt i).fst (crOne Rijk) m)))
+      let trMid : rmCar1 Rijk (extendScalarsRMod1 Rj Rijk (compCommRingHom1 Rj Rjk Rijk t12 iL_jk) (modAt j).fst) :=
+        bg4Tr (CommRingHom1 Rj Rijk)
+          (fun h => rmCar1 Rijk (extendScalarsRMod1 Rj Rijk h (modAt j).fst))
+          (compCommRingHom1 Rj Rij Rijk t01 iR_ij)
+          (compCommRingHom1 Rj Rjk Rijk t12 iL_jk)
+          (laws.snd.fst i j k)
+          step01
+      let step12 : rmCar1 Rijk (extendScalarsRMod1 Rk Rijk (compCommRingHom1 Rk Rjk Rijk t12 iR_jk) (modAt k).fst) :=
+        (qcohCompositorHom Rk Rjk Rijk iR_jk t12 (modAt k)).fst
+          (pull12.fst
+            ((qcohCompositorInv Rj Rjk Rijk iL_jk t12 (modAt j)).fst trMid))
+      let lhsOut : rmCar1 Rijk (extendScalarsRMod1 Rk Rijk (compCommRingHom1 Rk Rik Rijk t02 iR_ik) (modAt k).fst) :=
+        bg4Tr (CommRingHom1 Rk Rijk)
+          (fun h => rmCar1 Rijk (extendScalarsRMod1 Rk Rijk h (modAt k).fst))
+          (compCommRingHom1 Rk Rjk Rijk t12 iR_jk)
+          (compCommRingHom1 Rk Rik Rijk t02 iR_ik)
+          (laws.snd.snd i j k)
+          step12
+      let trIn : rmCar1 Rijk (extendScalarsRMod1 Ri Rijk (compCommRingHom1 Ri Rik Rijk t02 iL_ik) (modAt i).fst) :=
+        bg4Tr (CommRingHom1 Ri Rijk)
+          (fun h => rmCar1 Rijk (extendScalarsRMod1 Ri Rijk h (modAt i).fst))
+          (compCommRingHom1 Ri Rij Rijk t01 iL_ij)
+          (compCommRingHom1 Ri Rik Rijk t02 iL_ik)
+          (laws.fst i j k)
+          (pureTensor Ri Rijk (compCommRingHom1 Ri Rij Rijk t01 iL_ij) (modAt i).fst (crOne Rijk) m)
+      let rhsOut : rmCar1 Rijk (extendScalarsRMod1 Rk Rijk (compCommRingHom1 Rk Rik Rijk t02 iR_ik) (modAt k).fst) :=
+        (qcohCompositorHom Rk Rik Rijk iR_ik t02 (modAt k)).fst
+          (pull02.fst
+            ((qcohCompositorInv Ri Rik Rijk iL_ik t02 (modAt i)).fst trIn))
+      lhsOut = rhsOut
+
+/-- Equivalence on 2-chart `ℙ¹_R` with `QCohDescent.TwoChartQCohDatum` (`GluedQCohSections`, `0` axioms):
+    Under the canonical unitor `qcohUnitorIso R M : M ≅_R R ⊗_R M`, global sections satisfying
+    the pseudofunctorial overlap gluing condition `qcohUnitorHom(res1 s1) = (id^* θ)(qcohUnitorHom(res0 s0))`
+    are canonically equivalent to `GluedQCohSections R F`! -/
+def PseudoTwoChartSections
+    (R : CommRing1) (F : TwoChartQCohDatum R)
+    (hSet01 : IsSetGrpd (rmCar1 R (@TwoChartQCohDatum.mod01 R F))) : Type :=
+  let M0 := @TwoChartQCohDatum.mod0 R F
+  let M1 := @TwoChartQCohDatum.mod1 R F
+  let M01 : SetRModObj1 R := (@TwoChartQCohDatum.mod01 R F, hSet01)
+  let r0 := @TwoChartQCohDatum.res0 R F
+  let r1 := @TwoChartQCohDatum.res1 R F
+  let th := @TwoChartQCohDatum.theta R F
+  let idR := idCommRingHom1 R
+  Sigma (pair : Prod (rmCar1 R M0) (rmCar1 R M1)),
+    (extendScalarsMor R R idR M01 M01 th).fst ((qcohUnitorHom R M01).fst (r0.fst pair.fst)) =
+      (qcohUnitorHom R M01).fst (r1.fst pair.snd)
+
+def pseudoTwoChartSections_equiv_gluedQCohSections
+    (R : CommRing1) (F : TwoChartQCohDatum R)
+    (hSet01 : IsSetGrpd (rmCar1 R (@TwoChartQCohDatum.mod01 R F))) :
+    PseudoTwoChartSections R F hSet01 ≃ GluedQCohSections R F :=
+  let M0 := @TwoChartQCohDatum.mod0 R F
+  let M1 := @TwoChartQCohDatum.mod1 R F
+  let M01 : SetRModObj1 R := (@TwoChartQCohDatum.mod01 R F, hSet01)
+  let r0 := @TwoChartQCohDatum.res0 R F
+  let r1 := @TwoChartQCohDatum.res1 R F
+  let th := @TwoChartQCohDatum.theta R F
+  let idR := idCommRingHom1 R
+  let PairTy := Prod (rmCar1 R M0) (rmCar1 R M1)
+  let hSetExt := extendScalarsSet_isSet R R idR M01.fst
+  let toGlued : PseudoTwoChartSections R F hSet01 -> GluedQCohSections R F :=
+    fun s =>
+      (s.fst,
+       calc
+         th.fst (r0.fst s.fst.fst)
+           = (qcohUnitorInv R M01).fst (pureTensor R R idR M01.fst (crOne R) (th.fst (r0.fst s.fst.fst))) :=
+             Eq.symm (qcohUnitorInv_on_pure1 R M01 (th.fst (r0.fst s.fst.fst)))
+         _ = (qcohUnitorInv R M01).fst
+               ((extendScalarsMor R R idR M01 M01 th).fst ((qcohUnitorHom R M01).fst (r0.fst s.fst.fst))) :=
+             congrArg (qcohUnitorInv R M01).fst
+               (Eq.symm (extendScalarsMor_on_pure1 R R idR M01 M01 th (r0.fst s.fst.fst)))
+         _ = (qcohUnitorInv R M01).fst ((qcohUnitorHom R M01).fst (r1.fst s.fst.snd)) :=
+             congrArg (qcohUnitorInv R M01).fst s.snd
+         _ = r1.fst s.fst.snd := qcohUnitorInv_on_pure1 R M01 (r1.fst s.fst.snd))
+  let fromGlued : GluedQCohSections R F -> PseudoTwoChartSections R F hSet01 :=
+    fun s =>
+      (s.fst,
+       calc
+         (extendScalarsMor R R idR M01 M01 th).fst ((qcohUnitorHom R M01).fst (r0.fst s.fst.fst))
+           = pureTensor R R idR M01.fst (crOne R) (th.fst (r0.fst s.fst.fst)) :=
+             extendScalarsMor_on_pure1 R R idR M01 M01 th (r0.fst s.fst.fst)
+         _ = pureTensor R R idR M01.fst (crOne R) (r1.fst s.fst.snd) :=
+             congrArg (pureTensor R R idR M01.fst (crOne R)) s.snd)
+  (toGlued,
+    (fromGlued,
+      (fun s =>
+        alg_sigma_prop_ext PairTy _
+          (fun _ => hSetExt _ _)
+          (fromGlued (toGlued s)) s rfl,
+       fun s =>
+        alg_sigma_prop_ext PairTy _
+          (fun _ => hSet01 _ _)
+          (toGlued (fromGlued s)) s rfl)))
+
+-- `NC-40a` (ii) & (iii): Concrete `F₂` Carrier-Level `Iso1` & Twisted `GL₂(𝔽₂)` 3-Chart Pseudofunctorial Cocycle Failure!
+
+theorem f2Rank2_isSet : IsSetGrpd (FreePowCar F2CommRing1 2) :=
+  prod_isSet Bool (Prod Bool Unit) bg4Bool_isSet
+    (prod_isSet Bool Unit bg4Bool_isSet (IsTruncFromProp.unit 1))
+
+def F2Rank2SetMod : SetRModObj1 F2CommRing1 :=
+  (FreePowRMod F2CommRing1 2, f2Rank2_isSet)
+
+/-- **`NC-40a` (ii) Concrete `F₂` Nested Scalar-Extension Compositor `Iso1` (`0` Axioms)**:
+    `𝔽₂ ⊗_{𝔽₂} (𝔽₂ ⊗_{𝔽₂} 𝔽₂²) ≅_{SetRModCat1 𝔽₂} 𝔽₂ ⊗_{𝔽₂} 𝔽₂²`! -/
+def f2DoubleExtendCompositorIso :
+    RModIso1 F2CommRing1
+      (extendScalarsSetObj F2CommRing1 F2CommRing1 (idCommRingHom1 F2CommRing1)
+        (extendScalarsSetObj F2CommRing1 F2CommRing1 (idCommRingHom1 F2CommRing1) F2Rank2SetMod))
+      (extendScalarsSetObj F2CommRing1 F2CommRing1
+        (compCommRingHom1 F2CommRing1 F2CommRing1 F2CommRing1
+          (idCommRingHom1 F2CommRing1) (idCommRingHom1 F2CommRing1))
+        F2Rank2SetMod) :=
+  qcohCompositorIso F2CommRing1 F2CommRing1 F2CommRing1
+    (idCommRingHom1 F2CommRing1) (idCommRingHom1 F2CommRing1) F2Rank2SetMod
+
+def f2SingleRingFam (_ : Unit) : SetCommRing1 := F2SetCommRing1
+
+def qcohChainIsLen2 {X : Type} (xs : List X) : Bool :=
+  @bg5ListRec X
+    (fun _ => Bool)
+    false
+    (fun _ t1 _ =>
+      @bg5ListRec X
+        (fun _ => Bool)
+        false
+        (fun _ t2 _ =>
+          @bg5ListRec X
+            (fun _ => Bool)
+            true
+            (fun _ _ _ => false)
+            t2)
+        t1)
+    xs
+
+/-- **`NC-40a` (ii) Strict Object Non-Equality in `SetRModCat1` (`f2DoubleExtendSmallObj_ne_singleExtendSmallObj`, `0` Axioms)**:
+    In `SetRModCat1 Unit f2SingleRingFam ()`, `id^*(id^* 𝔽₂²)` (chain length 2) and `(id ∘ id)^* 𝔽₂²`
+    (chain length 1) refute strict equality (`-> Empty`), yet are canonically isomorphic via `Iso1`! -/
+theorem f2DoubleExtendSmallObj_ne_singleExtendSmallObj :
+    let idF2 := idCommRingHom1 F2CommRing1
+    let M0 := qcohFreeMod Unit f2SingleRingFam () 2
+    let dbl := qcohExtMod Unit f2SingleRingFam () () idF2 (qcohExtMod Unit f2SingleRingFam () () idF2 M0)
+    let sgl := qcohExtMod Unit f2SingleRingFam () () (compCommRingHom1 F2CommRing1 F2CommRing1 F2CommRing1 idF2 idF2) M0
+    dbl = sgl -> Empty :=
+  fun hEq =>
+    bg4True_ne_false
+      (congrArg (fun (m : QCohSmallMod Unit f2SingleRingFam ()) => qcohChainIsLen2 m.fst.snd) hEq)
+
+def f2DoubleExtendSmallCatIso :
+    let idF2 := idCommRingHom1 F2CommRing1
+    let M0 := qcohFreeMod Unit f2SingleRingFam () 2
+    Iso1 (SetRModCat1 Unit f2SingleRingFam ())
+      (qcohExtMod Unit f2SingleRingFam () () idF2 (qcohExtMod Unit f2SingleRingFam () () idF2 M0))
+      (qcohExtMod Unit f2SingleRingFam () () (compCommRingHom1 F2CommRing1 F2CommRing1 F2CommRing1 idF2 idF2) M0) :=
+  let idF2 := idCommRingHom1 F2CommRing1
+  let M0 := decodeQCohMod Unit f2SingleRingFam () (qcohFreeMod Unit f2SingleRingFam () 2)
+  qcohCompositorIso F2CommRing1 F2CommRing1 F2CommRing1 idF2 idF2 M0
+
+def ConstF2ThreeChartCover : PseudoQCohCover Bool :=
+  let idF2 := idCommRingHom1 F2CommRing1
+  ((fun _ => F2SetCommRing1),
+    ((fun _ _ => F2SetCommRing1),
+      ((fun _ _ => idF2),
+        ((fun _ _ => idF2),
+          ((fun _ _ _ => F2SetCommRing1),
+            ((fun _ _ _ => idF2),
+              ((fun _ _ _ => idF2),
+                ((fun _ _ _ => idF2),
+                  ((fun _ _ _ => rfl),
+                    ((fun _ _ _ => rfl),
+                     fun _ _ _ => rfl))))))))))
+
+def f2SwapPulledIso :
+    RModIso1 F2CommRing1
+      (extendScalarsSetObj F2CommRing1 F2CommRing1 (idCommRingHom1 F2CommRing1) F2Rank2SetMod)
+      (extendScalarsSetObj F2CommRing1 F2CommRing1 (idCommRingHom1 F2CommRing1) F2Rank2SetMod) :=
+  let idF2 := idCommRingHom1 F2CommRing1
+  let sw := extendScalarsMor F2CommRing1 F2CommRing1 idF2 F2Rank2SetMod F2Rank2SetMod f2Rank2SwapHom
+  let E := extendScalarsSetObj F2CommRing1 F2CommRing1 idF2 F2Rank2SetMod
+  let hInv : compRModHom1 F2CommRing1 E.fst E.fst E.fst sw sw = idRModHom1 F2CommRing1 E.fst :=
+    extendScalars_pure1_ext F2CommRing1 F2CommRing1 idF2 F2Rank2SetMod.fst E.fst E.snd
+      (compRModHom1 F2CommRing1 E.fst E.fst E.fst sw sw)
+      (idRModHom1 F2CommRing1 E.fst)
+      (fun v =>
+        calc
+          sw.fst (sw.fst (pureTensor F2CommRing1 F2CommRing1 idF2 F2Rank2SetMod.fst true v))
+            = sw.fst (pureTensor F2CommRing1 F2CommRing1 idF2 F2Rank2SetMod.fst true (f2Rank2SwapHom.fst v)) :=
+              congrArg sw.fst (extendScalarsMor_on_pure1 F2CommRing1 F2CommRing1 idF2 F2Rank2SetMod F2Rank2SetMod f2Rank2SwapHom v)
+          _ = pureTensor F2CommRing1 F2CommRing1 idF2 F2Rank2SetMod.fst true (f2Rank2SwapHom.fst (f2Rank2SwapHom.fst v)) :=
+              extendScalarsMor_on_pure1 F2CommRing1 F2CommRing1 idF2 F2Rank2SetMod F2Rank2SetMod f2Rank2SwapHom (f2Rank2SwapHom.fst v)
+          _ = pureTensor F2CommRing1 F2CommRing1 idF2 F2Rank2SetMod.fst true v :=
+              congrArg (pureTensor F2CommRing1 F2CommRing1 idF2 F2Rank2SetMod.fst true) (f2Rank2Swap_involutive v))
+  (sw, (sw, (hInv, hInv)))
+
+/-- **`NC-40a` (iii) Twisted `GL₂(𝔽₂)` Swap Automorphism Violates 3-Chart Pseudofunctorial Descent Cocycle (`0` Axioms)**:
+    Even though `f2SwapPulledIso` is a genuine invertible `Iso1` on every pairwise overlap in `QCohFibCat1`,
+    composing it through `qcohCompositorIso` / `qcohCompositorInv` around 3 charts maps `1 ⊗ (1, 0)` to
+    `1 ⊗ (1, 0)` on the two-step path vs. `1 ⊗ (0, 1)` on the direct path, refuting
+    `SatisfiesPseudoThreeChartCocycle -> Empty`! -/
+@[ega "I.2.3", stacks "023T", stacks "0238", vol2 "chapter-1", vol2 "chapter-7"]
+theorem twistedSwapPseudoDescent_fails_cocycle :
+    SatisfiesPseudoThreeChartCocycle
+      Bool
+      ConstF2ThreeChartCover
+      (fun _ => F2Rank2SetMod)
+      (fun _ _ => f2SwapPulledIso) ->
+    Empty :=
+  fun hCoc =>
+    let F2 := F2CommRing1
+    let idF2 := idCommRingHom1 F2
+    let e0 : FreePowCar F2 2 := (true, (false, ()))
+    let e1 : FreePowCar F2 2 := (false, (true, ()))
+    let sw := f2SwapPulledIso.fst
+    let E := extendScalarsSetObj F2 F2 idF2 F2Rank2SetMod
+    let pullSw := extendScalarsMor F2 F2 idF2 E E sw
+    let mu := qcohCompositorHom F2 F2 F2 idF2 idF2 F2Rank2SetMod
+    let muInv := qcohCompositorInv F2 F2 F2 idF2 idF2 F2Rank2SetMod
+    let uInv := qcohUnitorInv F2 F2Rank2SetMod
+    let stepOn :
+        forall (v : FreePowCar F2 2),
+          mu.fst (pullSw.fst (muInv.fst (pureTensor F2 F2 idF2 F2Rank2SetMod.fst true v))) =
+            pureTensor F2 F2 idF2 F2Rank2SetMod.fst true (f2Rank2SwapHom.fst v) :=
+      fun v =>
+        let pv := pureTensor F2 F2 idF2 F2Rank2SetMod.fst true v
+        let psw := pureTensor F2 F2 idF2 F2Rank2SetMod.fst true (f2Rank2SwapHom.fst v)
+        calc
+          mu.fst (pullSw.fst (muInv.fst pv))
+            = mu.fst (pullSw.fst (pureTensor F2 F2 idF2 E.fst true pv)) :=
+              congrArg (fun k => mu.fst (pullSw.fst k))
+                (qcohCompositorInv_on_pure1 F2 F2 F2 idF2 idF2 F2Rank2SetMod v)
+          _ = mu.fst (pureTensor F2 F2 idF2 E.fst true (sw.fst pv)) :=
+              congrArg mu.fst
+                (extendScalarsMor_on_pure1 F2 F2 idF2 E E sw pv)
+          _ = mu.fst (pureTensor F2 F2 idF2 E.fst true psw) :=
+              congrArg (fun k => mu.fst (pureTensor F2 F2 idF2 E.fst true k))
+                (extendScalarsMor_on_pure1 F2 F2 idF2 F2Rank2SetMod F2Rank2SetMod f2Rank2SwapHom v)
+          _ = psw := qcohCompositorHom_on_pure11 F2 F2 F2 idF2 idF2 F2Rank2SetMod (f2Rank2SwapHom.fst v)
+    let rawEq := hCoc false false false e0
+    let hLhs :
+        mu.fst (pullSw.fst (muInv.fst (mu.fst (pullSw.fst (muInv.fst (pureTensor F2 F2 idF2 F2Rank2SetMod.fst true e0)))))) =
+          pureTensor F2 F2 idF2 F2Rank2SetMod.fst true e0 :=
+      calc
+        mu.fst (pullSw.fst (muInv.fst (mu.fst (pullSw.fst (muInv.fst (pureTensor F2 F2 idF2 F2Rank2SetMod.fst true e0))))))
+          = mu.fst (pullSw.fst (muInv.fst (pureTensor F2 F2 idF2 F2Rank2SetMod.fst true e1))) :=
+            congrArg (fun k => mu.fst (pullSw.fst (muInv.fst k))) (stepOn e0)
+        _ = pureTensor F2 F2 idF2 F2Rank2SetMod.fst true e0 := stepOn e1
+    let hRhs :
+        mu.fst (pullSw.fst (muInv.fst (pureTensor F2 F2 idF2 F2Rank2SetMod.fst true e0))) =
+          pureTensor F2 F2 idF2 F2Rank2SetMod.fst true e1 :=
+      stepOn e0
+    let hPureEq :
+        pureTensor F2 F2 idF2 F2Rank2SetMod.fst true e0 =
+          pureTensor F2 F2 idF2 F2Rank2SetMod.fst true e1 :=
+      Eq.trans (Eq.symm hLhs) (Eq.trans rawEq hRhs)
+    let hVecEq : e0 = e1 :=
+      calc
+        e0 = uInv.fst (pureTensor F2 F2 idF2 F2Rank2SetMod.fst true e0) :=
+          Eq.symm (qcohUnitorInv_on_pure1 F2 F2Rank2SetMod e0)
+        _ = uInv.fst (pureTensor F2 F2 idF2 F2Rank2SetMod.fst true e1) :=
+          congrArg uInv.fst hPureEq
+        _ = e1 := qcohUnitorInv_on_pure1 F2 F2Rank2SetMod e1
+    bg4True_ne_false (congrArg (fun (v : FreePowCar F2 2) => v.fst) hVecEq)
+
+end AlgebraicGeometry

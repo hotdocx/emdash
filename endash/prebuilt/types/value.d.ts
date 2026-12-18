@@ -5,8 +5,8 @@
  * inner canonical `VCatCore` paired with an exact `Duality` bitstream `{ diff, tail }`;
  * paths and directed cells use flat diagrammatic spines `x_0 --a_1--> ... --a_k--> x_k`.
  */
-import { SigmaPolarity } from './ast';
-import { Duality, TransfMode } from './duality';
+import { CommaMode, SigmaPolarity } from './ast';
+import { CatProfile, DecDir, Duality, LaxFunMode, NonCartTransfMode, TransfMode } from './duality';
 export type VGluedStep = {
     readonly kind: 'app';
     readonly arg: Value;
@@ -32,6 +32,12 @@ export type VGrpdCore = {
     readonly level: number;
 } | {
     readonly tag: 'v-gray-cat-u';
+    readonly level: number;
+} | {
+    readonly tag: 'v-pseudo-cat-u';
+    readonly level: number;
+} | {
+    readonly tag: 'v-lax-cat-u';
     readonly level: number;
 } | {
     readonly tag: 'v-empty';
@@ -139,6 +145,32 @@ export type VGrpdCore = {
     readonly tag: 'v-cell-type';
     readonly homCore: VBaseCellCatCore;
 } | {
+    /**
+     * Cell carrier `Obj(Hom_{StructCat}(src, dst))` inhabited by substitution-stable
+     * flat structure-homomorphism spines (`VStructHomSpine`).
+     */
+    readonly tag: 'v-struct-hom-type';
+    readonly structCore: VStructCatCore;
+    readonly src: Value;
+    readonly dst: Value;
+} | {
+    /** Unflattened binary cell tree carrier `Obj(Hom_W(src, dst))` for neutral `PseudoCat`/`LaxCat` (`v2.7.0`). */
+    readonly tag: 'v-weak-cell-type';
+    readonly homCore: VWeakNeutralHomCore;
+} | {
+    /** Coinductive `ω`-equivalence witness carrier `OmegaEquiv(cat, src, dst, cell)` (`v2.7.0`). */
+    readonly tag: 'v-omega-equiv-type';
+    readonly cat: VCat;
+    readonly src: Value;
+    readonly dst: Value;
+    readonly cell: Value;
+} | {
+    /** Unary non-strict `ω`-functor carrier `LaxFun(fmode, dom, cod)` (`v2.7.0`). */
+    readonly tag: 'v-lax-fun-type';
+    readonly fmode: LaxFunMode;
+    readonly dom: VCat;
+    readonly cod: VCat;
+} | {
     readonly tag: 'v-neutral-grpd';
     readonly ne: VNeutral;
 };
@@ -155,6 +187,7 @@ export interface VCat {
     readonly dual: Duality;
     readonly level: number;
     readonly isStrict: boolean;
+    readonly catProfile: CatProfile;
 }
 export type VBaseCellCatCore = {
     readonly tag: 'c-walking-hom';
@@ -206,6 +239,94 @@ export interface VModifCatCore {
     readonly lhs: VTransf | VModif;
     readonly rhs: VTransf | VModif;
 }
+export interface VCommaCatCore {
+    readonly tag: 'c-comma';
+    readonly mode: CommaMode;
+    readonly leftDom: VCat;
+    readonly rightDom: VCat;
+    readonly cod: VCat;
+    readonly leftFun: VFun;
+    readonly rightFun: VFun;
+}
+export interface VStructCatCore {
+    readonly tag: 'c-struct';
+    readonly level: number;
+    readonly u0: number;
+    readonly u1: number;
+    readonly base: VCat;
+    readonly dObj: Value;
+    readonly dHom: Value;
+    readonly dHomIsProp: Value;
+    readonly dId: Value;
+    readonly dComp: Value;
+}
+export interface VDecCatCore {
+    readonly tag: 'c-dec';
+    readonly dir: DecDir;
+    readonly ambient: VCat;
+    readonly anchor: Value;
+}
+export interface VDecSliceAction {
+    readonly isStrictFun: boolean;
+    readonly atObj: (c: Value) => Value;
+    readonly atHom: (c0: Value, c1: Value) => VDecSliceAction;
+}
+export interface VDecHomCatCore {
+    readonly tag: 'c-dec-hom';
+    readonly parentCat: VCat;
+    readonly lhs: Value;
+    readonly rhs: Value;
+    readonly pol: SigmaPolarity;
+    readonly baseCat: VCat;
+    readonly targetCat: VCat;
+    readonly fixedObj: Value;
+    readonly act: VDecSliceAction;
+}
+export interface VWeakPathCatCore {
+    readonly tag: 'c-weak-path';
+    readonly grpd: VGrpd;
+}
+export interface VSkewLaxCatCore {
+    readonly tag: 'c-skew-lax';
+    readonly level: number;
+    readonly u0: number;
+    readonly u1: number;
+    readonly objTy: VGrpd;
+    readonly homFam: Value;
+    readonly hom2IsSet: Value;
+    readonly id1: Value;
+    readonly comp1: Value;
+    readonly assoc2: Value;
+    readonly lunitor2: Value;
+    readonly runitor2: Value;
+    readonly lawsProof: Value;
+}
+export interface VTransferPseudoCatCore {
+    readonly tag: 'c-transfer-pseudo';
+    readonly level: number;
+    readonly u0: number;
+    readonly u1: number;
+    readonly target: VCat;
+    readonly objTy: VGrpd;
+    readonly objMap: Value;
+    readonly homFam: Value;
+    readonly embedFun: Value;
+    readonly embedEquiv: Value;
+    readonly rawId: Value;
+    readonly rawComp: Value;
+    readonly compIso: Value;
+    readonly unitIso: Value;
+}
+export interface VWeakNeutralHomCore {
+    readonly tag: 'c-weak-neutral-hom';
+    readonly rootCatNe: VNeutral;
+    readonly rootProfile: 'pseudo' | 'lax';
+    readonly level: number;
+    readonly dim: number;
+    readonly parent?: VWeakNeutralHomCore;
+    readonly src: Value;
+    readonly dst: Value;
+}
 export type VCatCore = {
     readonly tag: 'c-cat-cart';
     readonly level: number;
@@ -238,7 +359,8 @@ export type VCatCore = {
     readonly pol: SigmaPolarity;
     readonly base: VCat;
     readonly fam: VFun;
-} | {
+    readonly isLaxFam?: boolean;
+} | VCommaCatCore | VStructCatCore | VDecCatCore | VDecHomCatCore | VWeakPathCatCore | VSkewLaxCatCore | VTransferPseudoCatCore | VWeakNeutralHomCore | {
     readonly tag: 'c-walking-end';
 } | {
     readonly tag: 'c-walking-arrow';
@@ -247,6 +369,7 @@ export type VCatCore = {
     readonly ne: VNeutral;
     readonly level: number;
     readonly isStrict: boolean;
+    readonly catProfile?: CatProfile;
 };
 export interface VFun {
     readonly tag: 'v-fun';
@@ -256,6 +379,24 @@ export interface VFun {
     readonly atHom: (src: Value, dst: Value) => VFun;
     /** Present iff this functor is a neutral variable/expression (triggers inward spine fusion). */
     readonly neutralHead?: VNeutral;
+    /** True for `idFunVal` so functor composition `id ∘ F ≡ F ≡ F ∘ id` preserves glued heads in `O(1)`. */
+    readonly isIdentityFun?: true;
+    /** Optional composite-functor congruence record preserving `v-glued` factors for `convFun`. */
+    readonly compForm?: {
+        readonly mid: VCat;
+        readonly rawSecond: Value;
+        readonly rawFirst: Value;
+    };
+    /** Quote the representable before expanding a dependent Hom to another total. */
+    readonly repForm?: {
+        readonly level: number;
+        readonly srcObj: Value;
+    };
+    /** Preserve the original orientation for quotation of pulled-back families. */
+    readonly dualForm?: {
+        readonly dual: Duality;
+        readonly inner: VFun;
+    };
     /** Optional structural provenance for quoting presheaf/join combinators. */
     readonly pshForm?: {
         readonly tag: 'psh-prod';
@@ -276,6 +417,74 @@ export interface VFun {
         readonly left: VCat;
         readonly right: VCat;
     };
+    /** Optional structural provenance for quoting displayed/sigma structural functors. */
+    readonly dispForm?: {
+        readonly kind: 'sigma-reindex';
+        readonly pol: SigmaPolarity;
+        readonly base: VCat;
+        readonly sub: VFun;
+        readonly fam: VFun;
+    } | {
+        readonly kind: 'disp-fst';
+        readonly isLaxFam: boolean;
+        readonly pol: SigmaPolarity;
+        readonly level: number;
+        readonly base: VCat;
+        readonly fam: VFun;
+    } | {
+        readonly kind: 'disp-intro';
+        readonly isLaxFam: boolean;
+        readonly pol: SigmaPolarity;
+        readonly level: number;
+        readonly base: VCat;
+        readonly fam: VFun;
+        readonly baseObj: Value;
+    } | {
+        readonly kind: 'disp-map';
+        readonly isLaxFam: boolean;
+        readonly pol: SigmaPolarity;
+        readonly level: number;
+        readonly base: VCat;
+        readonly srcFam: VFun;
+        readonly dstFam: VFun;
+        readonly funcd: VTransf;
+    };
+    /** Optional structural provenance for quoting comma/struct structural functors. */
+    readonly commaStructForm?: {
+        readonly kind: 'comma-fst';
+        readonly commaCore: VCommaCatCore;
+    } | {
+        readonly kind: 'comma-snd';
+        readonly commaCore: VCommaCatCore;
+    } | {
+        readonly kind: 'comma-arrow';
+        readonly commaCore: VCommaCatCore;
+    } | {
+        readonly kind: 'comma-lift';
+        readonly commaCore: VCommaCatCore;
+        readonly srcCat: VCat;
+        readonly fstFun: VFun;
+        readonly sndFun: VFun;
+        readonly squareTransf: VTransf;
+    } | {
+        readonly kind: 'struct-forget';
+        readonly structCore: VStructCatCore;
+    } | {
+        readonly kind: 'struct-map';
+        readonly structCod: boolean;
+        readonly domCore: VStructCatCore;
+        readonly codCat: VCat;
+        readonly mapObj: Value;
+        readonly mapStep: Value;
+        readonly mapId: Value;
+        readonly mapComp: Value;
+    };
+    /** Present for `path-hom-fun` functors with explicit 1-cell action over `c-path`-Hom `StrictCat`s. */
+    readonly explicitHom1?: boolean;
+    readonly explicitHom1Form?: {
+        readonly map0: Value;
+        readonly map1: Value;
+    };
 }
 export interface VTransf {
     readonly tag: 'v-transf';
@@ -291,6 +500,36 @@ export interface VTransf {
      */
     readonly laxity: (x: Value, y: Value) => VTransf;
     readonly neutralHead?: VNeutral;
+    /** True for `idTransfVal` so strict vertical composition `id ∘ τ ≡ τ ≡ τ ∘ id` collapses in `O(1)`. */
+    readonly isIdentityTransf?: true;
+    readonly forgottenStrict?: VTransf;
+    readonly homActionForm?: {
+        readonly fun: VFun;
+        readonly srcObj: Value;
+    };
+    /** Optional strict vertical-composite congruence record preserving `v-glued` factors for `convTransf`. */
+    readonly vcompForm?: {
+        readonly mid: VFun;
+        readonly rawEta: Value;
+        readonly rawEps: Value;
+    };
+    /** True whenever this transformation depends on an open neutral transformation head (`neutralHead` or neutral factor). */
+    readonly hasNeutralTransf?: boolean;
+    /** Optional closed naturality path evaluator for `struct-transf` / `cart-transf-mk` (`mode === 'cart'`). */
+    readonly customNatEq?: (x: Value, y: Value, p: Value) => VPathSpine;
+    readonly cartTransfForm?: {
+        readonly atObjFn: Value;
+        readonly natEqFn: Value;
+        readonly natIdFn: Value;
+        readonly natCompFn: Value;
+    };
+    readonly structCodBaseHomIsSetFn?: Value;
+    readonly structTransfForm?: {
+        readonly canonStructDom: boolean;
+        readonly atObjFn: Value;
+        readonly natEqFn: Value;
+        readonly codBaseHomIsSetFn: Value;
+    };
 }
 export interface VModif {
     readonly tag: 'v-modif';
@@ -369,6 +608,17 @@ export type VPathAtom = {
     readonly inv: boolean;
     readonly lhs: Value;
     readonly rhs: Value;
+} | {
+    readonly tag: 'p-struct-hom-ext';
+    readonly structCore: VStructCatCore;
+    readonly src: Value;
+    readonly dst: Value;
+    readonly origLhs: Value;
+    readonly origRhs: Value;
+    readonly baseEq: VPathSpine;
+    readonly inv: boolean;
+    readonly lhs: Value;
+    readonly rhs: Value;
 };
 /** Flat associative path spine `lhs = x_0 --atoms[0]--> ... --atoms[k-1]--> x_k = rhs`. */
 export interface VPathSpine {
@@ -417,6 +667,223 @@ export interface VCellSpine {
     readonly src: Value;
     readonly dst: Value;
     readonly atoms: readonly VCellAtom[];
+}
+/** Atomic step `src -> dst` inside a flat `VStructHomSpine`. */
+export type VStructHomAtom = {
+    readonly tag: 'sa-mk';
+    readonly src: Value;
+    readonly dst: Value;
+    readonly baseArrow: Value;
+    readonly lawProof: Value;
+} | {
+    readonly tag: 'sa-neutral';
+    readonly src: Value;
+    readonly dst: Value;
+    readonly ne: VNeutral;
+};
+/** Flat associative concrete-comprehension 1-morphism spine `src --atoms[0]--> ... --atoms[k-1]--> dst`. */
+export interface VStructHomSpine {
+    readonly tag: 'v-struct-hom-spine';
+    readonly structCore: VStructCatCore;
+    readonly src: Value;
+    readonly dst: Value;
+    readonly atoms: readonly VStructHomAtom[];
+}
+export type VWeakCellNode = {
+    readonly kind: 'wn-id';
+    readonly obj: Value;
+} | {
+    readonly kind: 'wn-comp';
+    readonly x: Value;
+    readonly y: Value;
+    readonly z: Value;
+    readonly second: VWeakCellVal;
+    readonly first: VWeakCellVal;
+} | {
+    readonly kind: 'wn-whisker';
+    readonly side: 'post' | 'pre';
+    readonly parentCat: VCat;
+    readonly x: Value;
+    readonly y: Value;
+    readonly z: Value;
+    readonly arrow: Value;
+    readonly h0: Value;
+    readonly h1: Value;
+    readonly cell2: Value;
+    readonly higherTrail?: readonly Value[];
+} | {
+    readonly kind: 'wn-coherator';
+    readonly cohKind: 'assoc' | 'lunitor' | 'runitor';
+    readonly parentCat: VCat;
+    readonly args: readonly Value[];
+} | {
+    readonly kind: 'wn-neutral';
+    readonly ne: VNeutral;
+};
+/** Unflattened binary cell tree for open `PseudoCat`/`LaxCat` Homs (`v2.7.0`). */
+export interface VWeakCellVal {
+    readonly tag: 'v-weak-cell';
+    readonly homCore: VWeakNeutralHomCore;
+    readonly src: Value;
+    readonly dst: Value;
+    readonly node: VWeakCellNode;
+}
+export type VOmegaEquivProv = {
+    readonly kind: 'oe-neutral';
+    readonly ne: VNeutral;
+} | {
+    readonly kind: 'oe-id';
+    readonly cat: VCat;
+    readonly obj: Value;
+} | {
+    readonly kind: 'oe-comp';
+    readonly cat: VCat;
+    readonly x: Value;
+    readonly y: Value;
+    readonly z: Value;
+    readonly second: Value;
+    readonly first: Value;
+    readonly eqSecond: VOmegaEquiv;
+    readonly eqFirst: VOmegaEquiv;
+} | {
+    readonly kind: 'oe-sym';
+    readonly inner: VOmegaEquiv;
+} | {
+    readonly kind: 'oe-unit';
+    readonly inner: VOmegaEquiv;
+} | {
+    readonly kind: 'oe-counit';
+    readonly inner: VOmegaEquiv;
+} | {
+    readonly kind: 'oe-path';
+    readonly grpd: VGrpd;
+    readonly lhs: Value;
+    readonly rhs: Value;
+    readonly path: VPathSpine;
+    readonly weakTarget: boolean;
+} | {
+    readonly kind: 'oe-cat-coherator';
+    readonly cohKind: 'assoc' | 'lunitor' | 'runitor';
+    readonly cat: VCat;
+    readonly args: readonly Value[];
+} | {
+    readonly kind: 'oe-fun-coherator';
+    readonly cohKind: 'unitor' | 'compositor';
+    readonly fun: VLaxFun;
+    readonly args: readonly Value[];
+} | {
+    readonly kind: 'oe-mk';
+    readonly cat: VCat;
+    readonly src: Value;
+    readonly dst: Value;
+    readonly fwd: Value;
+    readonly inv: Value;
+    readonly unitCell: Value;
+    readonly counitCell: Value;
+    readonly hom2IsSet: Value;
+    readonly unitIsoInv: Value;
+    readonly counitIsoInv: Value;
+    readonly lawsProof: Value;
+};
+/** Coinductive `ω`-equivalence witness (`v2.7.0`, conservative intensional provenance). */
+export interface VOmegaEquiv {
+    readonly tag: 'v-omega-equiv';
+    readonly cat: VCat;
+    readonly src: Value;
+    readonly dst: Value;
+    readonly cell: Value;
+    readonly inv: () => Value;
+    readonly unitCell: () => Value;
+    readonly counitCell: () => Value;
+    readonly unitEquiv: () => VOmegaEquiv;
+    readonly counitEquiv: () => VOmegaEquiv;
+    readonly prov: VOmegaEquivProv;
+}
+export type VLaxFunProv = {
+    readonly kind: 'lf-neutral';
+    readonly ne: VNeutral;
+} | {
+    readonly kind: 'lf-promote';
+    readonly fmode: LaxFunMode;
+    readonly srcMode: 'strict-vfun' | LaxFunMode;
+    readonly innerStrict?: VFun;
+    readonly innerLax?: VLaxFun;
+} | {
+    readonly kind: 'lf-id';
+    readonly fmode: LaxFunMode;
+    readonly cat: VCat;
+} | {
+    readonly kind: 'lf-comp';
+    readonly fmode: LaxFunMode;
+    readonly a: VCat;
+    readonly b: VCat;
+    readonly c: VCat;
+    readonly second: VLaxFun;
+    readonly first: VLaxFun;
+} | {
+    readonly kind: 'lf-mk';
+    readonly fmode: LaxFunMode;
+    readonly dom: VCat;
+    readonly cod: VCat;
+    readonly map0: Value;
+    readonly map1Fun: Value;
+    readonly unitor: Value;
+    readonly compositor: Value;
+    readonly codHom2IsSet: Value;
+    readonly lawsProof: Value;
+    readonly unitorInv: Value;
+    readonly compositorInv: Value;
+} | {
+    readonly kind: 'lf-diag-gray';
+    readonly dom: VCat;
+    readonly cod: VCat;
+    readonly grayFun: VFun;
+} | {
+    readonly kind: 'lf-cayley';
+    readonly level: number;
+    readonly cat: VCat;
+    readonly basepoint: Value;
+} | {
+    readonly kind: 'lf-dec-fst';
+    readonly dir: DecDir;
+    readonly ambient: VCat;
+    readonly anchor: Value;
+} | {
+    readonly kind: 'lf-dec-lift';
+    readonly dir: DecDir;
+    readonly fmode: LaxFunMode;
+    readonly dom: VCat;
+    readonly cod: VCat;
+    readonly innerFun: VLaxFun;
+    readonly anchor: Value;
+} | {
+    readonly kind: 'lf-weak-path';
+    readonly wpKind: 'map' | 'to-strict' | 'from-strict' | 'core-incl' | 'transfer-embed';
+    readonly domGrpd: VGrpd;
+    readonly codGrpd: VGrpd;
+    readonly fnVal: Value;
+    readonly targetCat: VCat;
+};
+/** Unary non-strict `ω`-functor (`v2.7.0`, conservative intensional provenance). */
+export interface VLaxFun {
+    readonly tag: 'v-lax-fun';
+    readonly fmode: LaxFunMode;
+    readonly dom: VCat;
+    readonly cod: VCat;
+    readonly atObj: (x: Value) => Value;
+    readonly atHom1: (x: Value, y: Value, f: Value) => Value;
+    readonly atHom2: (x: Value, y: Value, f0: Value, f1: Value, beta: Value) => Value;
+    readonly unitor: (x: Value) => Value;
+    readonly compositor: (x: Value, y: Value, z: Value, g: Value, f: Value) => Value;
+    readonly unitorEquiv?: (x: Value) => VOmegaEquiv;
+    readonly compositorEquiv?: (x: Value, y: Value, z: Value, g: Value, f: Value) => VOmegaEquiv;
+    /** Optional strict local Hom functor `Hom_dom(x, y) -> Hom_cod(F x, F y)` across all higher ω-dimensions. */
+    readonly atLocalHom?: (x: Value, y: Value) => VFun;
+    /** Optional lax compositor naturality 3-cell `F_2(g ▷ β) ∘ μ_{g, f0} ⇒ μ_{g, f1} ∘ (F_1 g ▷ F_2 β)` in `Hom_cod(F x, F z)`. */
+    readonly compositorNatRight?: (x: Value, y: Value, z: Value, g: Value, f0: Value, f1: Value, beta: Value) => Value;
+    /** Optional oplax compositor naturality 3-cell `(F_2 β ◁ F_1 f) ∘ δ_{g0, f} ⇒ δ_{g1, f} ∘ F_2(β ◁ f)` in `Hom_cod(F x, F z)`. */
+    readonly compositorNatLeft?: (x: Value, y: Value, z: Value, g0: Value, g1: Value, beta: Value, f: Value) => Value;
+    readonly prov: VLaxFunProv;
 }
 export type VNeutral = {
     readonly tag: 'n-obj-var';
@@ -511,7 +978,7 @@ export type VNeutral = {
 } | {
     readonly tag: 'n-tlaxity-atom';
     readonly transfNe: VNeutral;
-    readonly mode: 'lax' | 'oplax';
+    readonly mode: NonCartTransfMode;
     readonly dom: VCat;
     readonly cod: VCat;
     readonly srcObj: Value;
@@ -533,7 +1000,7 @@ export type VNeutral = {
     readonly segCell: Value;
 } | {
     readonly tag: 'n-walking-arrow-ind-transf';
-    readonly mode: 'lax' | 'oplax';
+    readonly mode: NonCartTransfMode;
     readonly cod: VCat;
     readonly srcFun: VFun;
     readonly dstFun: VFun;
@@ -542,7 +1009,7 @@ export type VNeutral = {
     readonly segCell: Value;
 } | {
     readonly tag: 'n-walking-arrow-ind-laxity';
-    readonly mode: 'lax' | 'oplax';
+    readonly mode: NonCartTransfMode;
     readonly cod: VCat;
     readonly srcFun: VFun;
     readonly dstFun: VFun;
@@ -868,6 +1335,91 @@ export type VNeutral = {
     readonly ihNameHint: string;
     readonly stepCase: (a: Value, f: Value, ih: Value) => Value;
     readonly scrutinee: VNeutral;
+} | {
+    readonly tag: 'n-struct-hom-base';
+    readonly structCore: VStructCatCore;
+    readonly src: Value;
+    readonly dst: Value;
+    readonly atomNe: VNeutral;
+} | {
+    readonly tag: 'n-struct-hom-law';
+    readonly structCore: VStructCatCore;
+    readonly src: Value;
+    readonly dst: Value;
+    readonly spine: VStructHomSpine;
+} | {
+    readonly tag: 'n-struct-map-atom';
+    readonly structCod: boolean;
+    readonly domCore: VStructCatCore;
+    readonly codCat: VCat;
+    readonly mapObj: Value;
+    readonly mapStep: Value;
+    readonly mapId: Value;
+    readonly mapComp: Value;
+    readonly argSrc: Value;
+    readonly argDst: Value;
+    readonly innerNe: VNeutral;
+} | {
+    readonly tag: 'n-omega-equiv-proj';
+    readonly field: 'inv' | 'unit-cell' | 'counit-cell' | 'unit-equiv' | 'counit-equiv' | 'sym';
+    readonly cat: VCat;
+    readonly src: Value;
+    readonly dst: Value;
+    readonly cell: Value;
+    readonly equivNe: VNeutral;
+} | {
+    readonly tag: 'n-lfapp';
+    readonly stage: 'obj' | 'hom1' | 'hom2' | 'unitor' | 'compositor' | 'unitor-equiv' | 'compositor-equiv';
+    readonly fmode: LaxFunMode;
+    readonly dom: VCat;
+    readonly cod: VCat;
+    readonly funNe: VNeutral;
+    readonly args: readonly Value[];
+} | {
+    readonly tag: 'n-dec-hom-fib';
+    readonly op: 'id' | 'comp' | 'assoc' | 'lunitor' | 'runitor' | 'whisker-post' | 'whisker-pre';
+    readonly decHomCore: VDecHomCatCore;
+    readonly args: readonly Value[];
+    readonly higherTrail?: readonly Value[];
+} | {
+    readonly tag: 'n-gray-op-head';
+    readonly op: {
+        readonly kind: 'comp-gray-cart';
+        readonly A: VCat;
+        readonly B: VCat;
+        readonly D: VCat;
+    } | {
+        readonly kind: 'comp-gray';
+        readonly mode: NonCartTransfMode;
+        readonly A: VCat;
+        readonly B: VCat;
+        readonly D: VCat;
+    } | {
+        readonly kind: 'flip-gray';
+        readonly dir: 'to-right' | 'to-left';
+        readonly X: VCat;
+        readonly Y: VCat;
+        readonly Z: VCat;
+        readonly H: VFun;
+    };
+} | {
+    readonly tag: 'n-dec-coh-fib';
+    readonly cohKind: 'assoc' | 'lunitor' | 'runitor';
+    readonly decCore: VDecCatCore;
+    readonly args: readonly Value[];
+} | {
+    readonly tag: 'n-omega-equiv-derived';
+    readonly equiv: VOmegaEquiv;
+} | {
+    readonly tag: 'n-dec-lift-fib';
+    readonly stage: 'hom2' | 'unitor' | 'compositor' | 'unitor-inv' | 'compositor-inv';
+    readonly dir: DecDir;
+    readonly fmode: LaxFunMode;
+    readonly dom: VCat;
+    readonly cod: VCat;
+    readonly innerFun: VLaxFun;
+    readonly anchor: Value;
+    readonly args: readonly Value[];
 };
 export type Value = VGrpd | {
     readonly tag: 'v-cat-val';
@@ -960,7 +1512,7 @@ export type Value = VGrpd | {
     readonly tag: 'v-walking-arrow-zero';
 } | {
     readonly tag: 'v-walking-arrow-one';
-} | VCellSpine | {
+} | VCellSpine | VStructHomSpine | VWeakCellVal | VOmegaEquiv | VLaxFun | {
     /**
      * Generic functorial variable image under `Path_map(fn)` (`Path(domGrpd) -> Path(codGrpd)`),
      * enabling exact `O(1)` conversion of functors out of `Path(X)`!

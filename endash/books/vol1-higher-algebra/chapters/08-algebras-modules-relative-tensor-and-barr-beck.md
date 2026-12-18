@@ -115,8 +115,288 @@ In `HigherAlgebra.BarrBeck` (@ha[4.7.3.5], @kerodon[01C5], @stacks[09V6],
 - **Beck–Chevalley Mate (`beck_chevalley_mate` & `beck_chevalley_adjunct_recover`):**
   for any commuting square equipped with left adjoints $L_1 \dashv R_1$ and
   $L_2 \dashv R_2$, the canonical mate $L_2 u^* \Rightarrow v^* L_1$ recovers
-  the transposed counit composite cleanly.
+  the transposed counit composite.
 <!-- evidence:VOL1-CH8-BARR-BECK-AND-BECK-CHEVALLEY -->
+
+### What remains visible after forgetting coherence?
+
+Take a groupoid presentation with object type and arrow types that may
+themselves have higher paths. A tensor is a functor from the product.
+It preserves composition of pairs of arrows. The associator and both
+unitors are natural transformations, as is the binary comparison of a
+monoidal map. An icon has a naturality square for every source arrow.
+
+These laws rule out two tempting examples. On the one-object presentation
+with Boolean arrows composed by XOR, AND takes the pairs $(1,0)$ and
+$(0,1)$ to zero, yet takes their composite to one.
+`andCannotBeTensor` derives a contradiction from such a tensor. The
+identity map and the zero map agree on the object. Naturality at the
+nonzero arrow alone rules out an icon (`identityZeroNoIcon`).
+
+The split spine presentation carries the same monoidal data, with chosen
+coordinates for $X_n$ at every $n$. Each normalized level is a product
+of groupoid presentations. A map stores a whole family of functors
+and a path from the coordinatewise action. An icon carries the corresponding
+family of natural transformations. Path induction gives the inverse laws
+for these two mapping types (`mapEquiv` and `iconEquiv`). Composition is
+checked on the monoidal laws, on arrows with their endpoints at every
+arity (`splitEdgeComp`) and on components of transformations
+(`spineVertical`). The comparison concerns split spines. Extending it
+to arbitrary coherent simplicial diagrams remains open.
+
+For the constant functor $C_2 \to BC_2$, the binary comparisons
+$c_0(x,y)=0$ and $c_1(x,y)=xy$ have the same underlying map. At $(1,1)$
+the coboundary of a normalized 1-cochain vanishes, whereas $c_1(1,1)=1$.
+The unit equation supplies the normalization. Both presentations detect
+the obstruction (`c2ToBC2_h2_not_monoidally_equiv` and
+`c2ToBC2Segal_h2_not_equiv`). One dimension higher, the associator
+$\omega(x,y,z)=xyz$ satisfies the pentagon (`dwOmega3_pentagon`).
+Any trivialization over the identity would give a forbidden 2-cochain
+(`dwAssociator_no_id_trivialization`).
+
+One can check that agreement persists at every level. A map on spines
+acts coordinate by coordinate. Transporting it along the two chosen spine
+equivalences gives the map on level $n$. The inverse law for the target
+equivalence gives the commuting square. For the two cocycle choices the
+level functions agree by reflexivity, even though their multiplication
+comparisons differ.
+
+```en
+import HigherAlgebra.AssociativeHigherAlgebraComparison
+
+namespace SpineMap
+open HigherAlgebra
+
+def level {X Y : ReducedAssocSegalGroupoid}
+    (F : ReducedAssocSegalMap X Y) (n : Nat) (x : @ReducedAssocSegalGroupoid.Xn X n) :
+    @ReducedAssocSegalGroupoid.Xn Y n := onLevels X Y F n x
+
+theorem commutes {X Y : ReducedAssocSegalGroupoid}
+    (F : ReducedAssocSegalMap X Y) (n : Nat) (x : @ReducedAssocSegalGroupoid.Xn X n) :
+    let u := @ReducedAssocSegalGroupoid.segalSpineEquiv X n
+    let v := @ReducedAssocSegalGroupoid.segalSpineEquiv Y n
+    v.fst (@level X Y F n x) = @GMap.obj
+      (spine (@ReducedAssocSegalGroupoid.X1 X) n)
+      (spine (@ReducedAssocSegalGroupoid.X1 Y) n) (F.snd.fst n) (u.fst x) :=
+  levelCommutes X Y F n x
+
+theorem sameLevels (n : Nat)
+    (x : @ReducedAssocSegalGroupoid.Xn c2DiscSegal n) :
+    @level c2DiscSegal bc2Segal c2ToBC2TrivialSegalMap n x =
+    @level c2DiscSegal bc2Segal c2ToBC2TwistedSegalMap n x := rfl
+
+end SpineMap
+#print axioms SpineMap.commutes
+#print axioms SpineMap.sameLevels
+```
+
+List concatenation satisfies the pentagon and triangle for any space $X$.
+Based path induction constructs its functorial action and the naturality
+of the constraints. The fold into a monoidal presentation also carries a
+whole arrow action and a natural binary comparison (`listTensorator`).
+Singleton lists and head with a default exhibit the circle as a retract
+of its list space, so `listCircle_not_isSet` rules out set truncation
+of the carrier. For set-valued monoids the full homomorphism equivalence is
+`freeList_setMonoidHom_universal_equiv`. The construction
+`trunc0ListMonoidObj` recovers the set-level monoid on truncation.
+
+### The space of extensions of a word map
+
+Fix a generator map $f:X \to Y$, a unit $e$ and a multiplication $m$ on
+$Y$. An extension is a function $g$ on words together with the paths
+$e=g([])$ and $m(f(x),g(t))=g(x::t)$. It is important to compare the
+paths too. List induction first gives a path from the fold to $g$ on
+each word. Function extensionality assembles these paths. The two recursion
+equations then identify the transported witnesses with the given ones.
+Thus every fibre over $f$ is contractible, without a set assumption on $Y$.
+
+```en
+namespace WordExtension
+open HigherAlgebra
+open HigherCategory
+
+def Laws {X Y : Type} (e : Y) (k : X -> Y -> Y)
+    (g : List X -> Y) : Type :=
+  Prod (e = g ([] : List X))
+    (forall (x : X) (t : List X), k x (g t) = g (x :: t))
+
+def Extension {X Y : Type} (e : Y) (k : X -> Y -> Y) : Type :=
+  Sigma (g : List X -> Y), Laws e k g
+
+def fold {X Y : Type} (e : Y) (k : X -> Y -> Y) (t : List X) : Y :=
+  cc3ListRec (fun (_ : List X) => Y) e
+    (fun (x : X) (_ : List X) (a : Y) => k x a) t
+
+def center {X Y : Type} (e : Y) (k : X -> Y -> Y) : Extension e k :=
+  (fold e k, (rfl, fun (x : X) (t : List X) => rfl))
+
+def atWord {X Y : Type} {f g : List X -> Y}
+    (p : f = g) (t : List X) : f t = g t :=
+  (Spectra.__funextEquiv (List X) Y f g).fst p t
+
+theorem extensionPath {X Y : Type} (e : Y) (k : X -> Y -> Y)
+    (g : List X -> Y) (p : fold e k = g) :
+    forall (w : Laws e k g),
+      atWord p ([] : List X) = w.fst ->
+      (forall (x : X) (t : List X),
+        atWord p (x :: t) =
+          Eq.trans (congrArg (k x) (atWord p t)) (w.snd x t)) ->
+      center e k = (g, w) :=
+  Eq.rec (List X -> Y) (fold e k)
+    (fun (h : List X -> Y) (q : fold e k = h) =>
+      forall (w : Laws e k h),
+        atWord q ([] : List X) = w.fst ->
+        (forall (x : X) (t : List X),
+          atWord q (x :: t) =
+            Eq.trans (congrArg (k x) (atWord q t)) (w.snd x t)) ->
+        center e k = (h, w))
+    (fun (w : Laws e k (fold e k)) (hn : (rfl : e = e) = w.fst)
+      (hc : forall (x : X) (t : List X),
+        (rfl : k x (fold e k t) = k x (fold e k t)) =
+          Eq.trans rfl (w.snd x t)) =>
+      let unitLaws := (center e k).snd
+      let c : unitLaws.snd = w.snd := by
+        funext x t
+        exact Eq.trans (hc x t) (ks5_path_trans_refl_left (w.snd x t))
+      congrArg (fun (u : Laws e k (fold e k)) =>
+        ((fold e k, u) : Extension e k)) (cc3_prod_eq unitLaws w hn c))
+    g p
+
+theorem uniqueExtension {X Y : Type} (e : Y) (k : X -> Y -> Y)
+    (v : Extension e k) : center e k = v :=
+  let h : forall (t : List X), fold e k t = v.fst t :=
+    cc3ListRec (fun (t : List X) => fold e k t = v.fst t)
+      v.snd.fst
+      (fun (x : X) (t : List X) (ih : fold e k t = v.fst t) =>
+        Eq.trans (congrArg (k x) ih) (v.snd.snd x t))
+  let p := (Spectra.__funextEquiv (List X) Y (fold e k) v.fst).snd.fst h
+  extensionPath e k v.fst p v.snd rfl (fun (x : X) (t : List X) => rfl)
+
+end WordExtension
+```
+
+Projection to the generators is therefore an equivalence. When $e$ is a
+right unit, the actual function on words recovers the generators as well.
+For a singleton, the cons law identifies $g([x])$ with $m(f(x),g([]))$.
+Substituting the empty-word equation and applying the right unit law gives
+$f(x)$. The map in `restrictEquiv` evaluates on singleton lists.
+
+```en
+namespace WordExtension
+open HigherAlgebra
+open HigherCategory
+
+def WordMap (X Y : Type) (e : Y) (m : Y -> Y -> Y) : Type :=
+  Sigma (f : X -> Y), Extension e (fun (x : X) => m (f x))
+
+def wordMapEquiv (X Y : Type) (e : Y) (m : Y -> Y -> Y) :
+    WordMap X Y e m ≃ (X -> Y) :=
+  ((fun (w : WordMap X Y e m) => w.fst),
+    ((fun (f : X -> Y) =>
+        (f, center e (fun (x : X) => m (f x)))),
+      ((fun (w : WordMap X Y e m) =>
+          let k := fun (x : X) => m (w.fst x)
+          congrArg (fun (u : Extension e k) =>
+            ((w.fst, u) : WordMap X Y e m)) (uniqueExtension e k w.snd)),
+        fun (_ : X -> Y) => rfl)))
+
+def singletonMap {X Y : Type} {e : Y} {m : Y -> Y -> Y}
+    (w : WordMap X Y e m) (x : X) : Y :=
+  w.snd.fst (x :: ([] : List X))
+
+theorem recover (X Y : Type) (e : Y) (m : Y -> Y -> Y)
+    (right : forall (y : Y), m y e = y) (w : WordMap X Y e m) :
+    w.fst = @singletonMap X Y e m w := by
+  funext x
+  exact Eq.trans (Eq.symm (right (w.fst x)))
+    (Eq.trans (congrArg (m (w.fst x)) w.snd.snd.fst)
+      (w.snd.snd.snd x ([] : List X)))
+
+def restrictEquiv (X Y : Type) (e : Y) (m : Y -> Y -> Y)
+    (right : forall (y : Y), m y e = y) :
+    WordMap X Y e m ≃ (X -> Y) :=
+  let q := wordMapEquiv X Y e m
+  let h := recover X Y e m right
+  (@singletonMap X Y e m, (q.snd.fst,
+    ((fun (w : WordMap X Y e m) =>
+      Eq.trans (congrArg q.snd.fst (Eq.symm (h w))) (q.snd.snd.fst w)),
+     fun (f : X -> Y) => Eq.symm (h (q.snd.fst f)))))
+
+end WordExtension
+#print axioms WordExtension.restrictEquiv
+```
+
+In the pointed monoidal presentation, the inverse is the usual fold.
+The comparison on concatenation comes from `freeListExtend_mulIso2` by
+transport along the uniqueness path. The last examples show that a
+singleton has no right inverse and maps on a single generator into lists
+of circles still carry higher paths. Identifying this recursive presentation
+with the mapping space of arbitrary higher operads remains a separate
+comparison problem.
+
+```en
+namespace WordExtension
+open HigherAlgebra
+open HigherCategory
+
+def toMonoid (X : Type) (M : PointedOneObjGroupoidMonoid) : Type :=
+  WordMap X (@GroupoidCore1.GObj (@PointedOneObjGroupoidMonoid.G M))
+    (@PointedOneObjGroupoidMonoid.unit1 M)
+    (@PointedOneObjGroupoidMonoid.mul1 M)
+
+def universal (X : Type) (M : PointedOneObjGroupoidMonoid) :
+    toMonoid X M ≃
+      (X -> @GroupoidCore1.GObj (@PointedOneObjGroupoidMonoid.G M)) :=
+  wordMapEquiv X (@GroupoidCore1.GObj (@PointedOneObjGroupoidMonoid.G M))
+    (@PointedOneObjGroupoidMonoid.unit1 M)
+    (@PointedOneObjGroupoidMonoid.mul1 M)
+
+theorem extend_beta (X : Type) (M : PointedOneObjGroupoidMonoid)
+    (f : X -> @GroupoidCore1.GObj (@PointedOneObjGroupoidMonoid.G M)) :
+    ((universal X M).snd.fst f).snd.fst = freeListExtend X M f := rfl
+
+def multiplicative (X : Type) (M : PointedOneObjGroupoidMonoid)
+    (w : toMonoid X M) (s t : List X) :
+    @GroupoidCore1.GHom (@PointedOneObjGroupoidMonoid.G M)
+      (@PointedOneObjGroupoidMonoid.mul1 M (w.snd.fst s) (w.snd.fst t))
+      (w.snd.fst (cc3ListAppend X s t)) :=
+  let q := universal X M
+  Eq.rec (toMonoid X M) (q.snd.fst w.fst)
+    (fun (v : toMonoid X M) (_ : q.snd.fst w.fst = v) =>
+      @GroupoidCore1.GHom (@PointedOneObjGroupoidMonoid.G M)
+        (@PointedOneObjGroupoidMonoid.mul1 M (v.snd.fst s) (v.snd.fst t))
+        (v.snd.fst (cc3ListAppend X s t)))
+    (freeListExtend_mulIso2 X M w.fst s t)
+    w (q.snd.snd.fst w)
+
+theorem noRightInverse (X : Type) (x : X) (t : List X)
+    (p : cc3ListAppend X (x :: ([] : List X)) t = ([] : List X)) :
+    Empty :=
+  let test := cc3ListRec (fun (_ : List X) => Bool) false
+    (fun (_ : X) (_ : List X) (_ : Bool) => true)
+  let bad : true = false := congrArg test p
+  Eq.rec Bool true
+    (fun (b : Bool) (_ : true = b) =>
+      Bool.rec (fun (_ : Bool) => Type) Empty Unit b)
+    tt false bad
+
+theorem higherPaths
+    (s : IsSetGrpd (toMonoid Unit (freeListSpaceE1Monoid Circle))) :
+    Empty :=
+  let q := universal Unit (freeListSpaceE1Monoid Circle)
+  listCircle_not_isSet
+    (retract_isSet s
+      (fun (t : List Circle) => q.snd.fst (fun (_ : Unit) => t))
+      (fun (w : toMonoid Unit (freeListSpaceE1Monoid Circle)) => q.fst w tt)
+      (fun (_ : List Circle) => rfl))
+
+end WordExtension
+
+#print axioms WordExtension.universal
+#print axioms WordExtension.higherPaths
+#print axioms WordExtension.multiplicative
+#print axioms WordExtension.noRightInverse
+```
 
 ## 8.4 Verified Literate `.en` Session
 

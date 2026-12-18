@@ -1,0 +1,884 @@
+/-
+  Phase KS-5 (`ENDASH-V2-8-SOUNDNESS-HIGHER-ACTION-AND-HIGHER-ALGEBRA-V1`, `0` Axioms, `0 LOC` TCB Delta):
+  Module: `HigherAlgebra.PointedFinSetOperadCore`
+
+  Hybrid Non-Truncated Higher Algebra — Rung 3:
+    1. Full Pointed Finite-Set Category `Fin_*` (`⟨n⟩_* := PointedFinSet n = FinSum (n + 1)`),
+       pointed morphisms `FinStarHom m n`, composition, identity, and `PointedFinSetCore` embedding;
+    2. Active vs. Inert Morphisms in `Fin_*` (`HA Def. 2.1.1.8`, `IsActiveFinStar` & `IsInertFinStar`),
+       inert projections `finStarInertProj n k : ⟨n⟩_* -> ⟨1⟩_*`, and `NC-52a` (iv-a) active fold
+       countermodel `activeFold2To1 : ⟨2⟩_* -> ⟨1⟩_*` (`IsActiveFinStar` holds, `IsInertFinStar -> Empty`);
+    3. Constructive Existence & Uniqueness of Active/Inert Factorization in `Fin_*`
+       (`HA Prop. 2.1.2.4`, `NC-52a` iv-b):
+       - `factorFinStar m n f : FinStarFactorization m n f` for all `m, n : Nat`;
+       - Uniqueness: for any two factorizations `F₁, F₂` of `f`, constructs the unique mediating
+         pointed bijection `medHom : ⟨F₁.midArity⟩_* -> ⟨F₂.midArity⟩_*` with
+         `medHom ∘ F₁.inertPart = F₂.inertPart`, `F₂.activePart ∘ medHom = F₁.activePart`,
+         and `F₁.midArity = F₂.midArity`;
+    4. `Fin_*` Inert-Projection Segal Decomposition `X⟨n⟩ ≃ (FinSum n -> X⟨1⟩)` (`HA Def. 2.4.2.1`).
+-/
+
+import Combinatorics.PermutationsSign
+
+namespace HigherAlgebra
+
+open Combinatorics
+
+-- ============================================================================
+-- 1. Pointed Finite Sets `⟨n⟩_* = FinSum (n + 1)` & Category `Fin_*` (`0` Axioms)
+-- ============================================================================
+
+/-- Pointed finite set `⟨n⟩_* := FinSum (n + 1) = Unit + FinSum n` with basepoint `* = inl tt`
+    and non-basepoint interior `⟨n⟩° = FinSum n` embedded by `inr`. -/
+@[ha "2.1.1.8", ha "2.4.2.1", kerodon "00UL", symmetry "4.7", vol1 "chapter-7", vol1 "chapter-13", tag "EN_HA_KS5_04" "Pointed Finite-Set Category Fin_*"]
+def PointedFinSet (n : Nat) : Type :=
+  FinSum (Nat.succ n)
+
+def finStarBase (n : Nat) : PointedFinSet n :=
+  inl tt
+
+def finStarInterior (n : Nat) (i : FinSum n) : PointedFinSet n :=
+  inr i
+
+theorem pointedFinSet_isSet (n : Nat) : IsSetGrpd (PointedFinSet n) :=
+  finSum_isSet (Nat.succ n)
+
+/-- Morphism in `Fin_*`: a function `⟨m⟩_* -> ⟨n⟩_*` preserving the basepoint `inl tt`. -/
+def FinStarHom (m n : Nat) : Type :=
+  Sigma (f : PointedFinSet m -> PointedFinSet n), f (inl tt) = inl tt
+
+theorem finStarHom_ext
+    {m n : Nat} (f g : FinStarHom m n)
+    (h : forall (x : PointedFinSet m), f.fst x = g.fst x) :
+    f = g :=
+  let fnEq : f.fst = g.fst := by
+    ext x
+    exact h x
+  CategoryTheory.sigma_prop_ext
+    (PointedFinSet m -> PointedFinSet n)
+    (fun (fn : PointedFinSet m -> PointedFinSet n) => fn (inl tt) = inl tt)
+    (fun (fn : PointedFinSet m -> PointedFinSet n) => pointedFinSet_isSet n (fn (inl tt)) (inl tt))
+    f g fnEq
+
+def idFinStar (n : Nat) : FinStarHom n n :=
+  (fun (x : PointedFinSet n) => x, rfl)
+
+def compFinStar {l m n : Nat} (g : FinStarHom m n) (f : FinStarHom l m) : FinStarHom l n :=
+  (fun (x : PointedFinSet l) => g.fst (f.fst x),
+    calc
+      g.fst (f.fst (inl tt))
+        = g.fst (inl tt) := congrArg g.fst f.snd
+      _ = inl tt := g.snd)
+
+theorem compFinStar_assoc
+    {k l m n : Nat}
+    (h : FinStarHom m n) (g : FinStarHom l m) (f : FinStarHom k l) :
+    compFinStar h (compFinStar g f) = compFinStar (compFinStar h g) f :=
+  finStarHom_ext
+    (compFinStar h (compFinStar g f))
+    (compFinStar (compFinStar h g) f)
+    (fun (_ : PointedFinSet k) => rfl)
+
+theorem compFinStar_idLeft {m n : Nat} (f : FinStarHom m n) :
+    compFinStar (idFinStar n) f = f :=
+  finStarHom_ext (compFinStar (idFinStar n) f) f (fun (_ : PointedFinSet m) => rfl)
+
+theorem compFinStar_idRight {m n : Nat} (f : FinStarHom m n) :
+    compFinStar f (idFinStar m) = f :=
+  finStarHom_ext (compFinStar f (idFinStar m)) f (fun (_ : PointedFinSet m) => rfl)
+
+-- ============================================================================
+-- 2. Discriminators, Active & Inert Morphisms (`HA Def. 2.1.1.8`), Inert
+--    Projections `ρ_k`, & `NC-52a` (iv-a) Non-Inert Active Fold Refutation
+-- ============================================================================
+
+def ks5FinSumCase {A B C : Type} (onL : A -> C) (onR : B -> C) (s : Sum A B) : C := by
+  cases s with
+  | inl a => exact onL a
+  | inr b => exact onR b
+
+def isInrPointed (n : Nat) (y : PointedFinSet n) : Bool :=
+  ks5FinSumCase (fun (_ : Unit) => false) (fun (_ : FinSum n) => true) y
+
+theorem bool_if_true_false_id (b : Bool) : (if b then true else false) = b :=
+  Bool.rec (fun (u : Bool) => (if u then true else false) = u) rfl rfl b
+
+theorem sum_inl_ne_inr {A B : Type} (a : A) (b : B) (h : (inl a : Sum A B) = inr b) : Empty :=
+  let disc : Sum A B -> Bool := ks5FinSumCase (fun (_ : A) => false) (fun (_ : B) => true)
+  Bool.false_ne_true (congrArg disc h)
+
+theorem sum_inr_inj {A B : Type} (b1 b2 : B) (h : (inr b1 : Sum A B) = inr b2) : b1 = b2 :=
+  let retr : Sum A B -> B := ks5FinSumCase (fun (_ : A) => b1) (fun (b : B) => b)
+  congrArg retr h
+
+def PointedPayloadType (n : Nat) (b : Bool) : Type :=
+  if b then FinSum n else Unit
+
+def pointedPayload (n : Nat) (y : PointedFinSet n) : PointedPayloadType n (isInrPointed n y) := by
+  cases y with
+  | inl _ => exact tt
+  | inr j => exact j
+
+def extractInteriorOfIsInrTrue
+    (n : Nat) (y : PointedFinSet n) (h : isInrPointed n y = true) : FinSum n :=
+  Eq.ndrec Bool (isInrPointed n y) (PointedPayloadType n) (pointedPayload n y) true h
+
+def repackPointedByBool (n : Nat) (b : Bool) : PointedPayloadType n b -> PointedFinSet n :=
+  Bool.rec
+    (fun (ub : Bool) => PointedPayloadType n ub -> PointedFinSet n)
+    (fun (_ : Unit) => (inl tt : PointedFinSet n))
+    (fun (j : FinSum n) => (inr j : PointedFinSet n))
+    b
+
+theorem repackPointed_payload_id (n : Nat) (y : PointedFinSet n) :
+    repackPointedByBool n (isInrPointed n y) (pointedPayload n y) = y := by
+  cases y with
+  | inl _ => rfl
+  | inr _ => rfl
+
+theorem pointedFinSet_eq_inl_of_isInr_false
+    (n : Nat) (y : PointedFinSet n) (h : isInrPointed n y = false) :
+    y = inl tt :=
+  let u : Unit :=
+    Eq.ndrec Bool (isInrPointed n y) (PointedPayloadType n) (pointedPayload n y) false h
+  let _ := u
+  let depStep :
+      repackPointedByBool n false
+        (Eq.ndrec Bool (isInrPointed n y) (PointedPayloadType n) (pointedPayload n y) false h) =
+      repackPointedByBool n (isInrPointed n y) (pointedPayload n y) :=
+    Eq.rec Bool (isInrPointed n y)
+      (fun (b1 : Bool) (q : isInrPointed n y = b1) =>
+        repackPointedByBool n b1
+          (Eq.ndrec Bool (isInrPointed n y) (PointedPayloadType n) (pointedPayload n y) b1 q) =
+        repackPointedByBool n (isInrPointed n y) (pointedPayload n y))
+      rfl
+      false h
+  Eq.trans (Eq.symm (repackPointed_payload_id n y)) (Eq.symm depStep)
+
+theorem inr_extractInterior_eq
+    (n : Nat) (y : PointedFinSet n) (h : isInrPointed n y = true) :
+    (inr (extractInteriorOfIsInrTrue n y h) : PointedFinSet n) = y :=
+  let depStep :
+      repackPointedByBool n true
+        (Eq.ndrec Bool (isInrPointed n y) (PointedPayloadType n) (pointedPayload n y) true h) =
+      repackPointedByBool n (isInrPointed n y) (pointedPayload n y) :=
+    Eq.rec Bool (isInrPointed n y)
+      (fun (b1 : Bool) (q : isInrPointed n y = b1) =>
+        repackPointedByBool n b1
+          (Eq.ndrec Bool (isInrPointed n y) (PointedPayloadType n) (pointedPayload n y) b1 q) =
+        repackPointedByBool n (isInrPointed n y) (pointedPayload n y))
+      rfl
+      true h
+  Eq.trans depStep (repackPointed_payload_id n y)
+
+/-- Key transport-freediscriminator lemma: if `g : ⟨k⟩_* -> Bool` sends `* ↦ false`, then
+    `if isInrPointed k y then g y else false = g y` for all `y : ⟨k⟩_*`! -/
+theorem if_isInrPointed_bool_fn
+    (k : Nat) (g : PointedFinSet k -> Bool) (hg0 : g (inl tt) = false) (y : PointedFinSet k) :
+    (if isInrPointed k y then g y else false) = g y := by
+  cases y with
+  | inl _ => exact Eq.symm hg0
+  | inr _ => rfl
+
+def IsContrFinStar (T : Type) : Type :=
+  Sigma (center : T), forall (t : T), center = t
+
+/-- **Active Morphism in `Fin_*` (`IsActiveFinStar m n f`, `HA Def. 2.1.1.8`)**:
+    `f⁻¹({*}) = {*}`, i.e., every non-basepoint element `inr i` maps into the interior `⟨n⟩°`. -/
+@[ha "2.1.1.8", kerodon "00UL", vol1 "chapter-7", tag "EN_HA_KS5_05" "Active and Inert Morphisms in Fin_*"]
+def IsActiveFinStar (m n : Nat) (f : FinStarHom m n) : Type :=
+  forall (i : FinSum m), isInrPointed n (f.fst (inr i)) = true
+
+theorem isActiveFinStar_isProp (m n : Nat) (f : FinStarHom m n) :
+    IsProp (IsActiveFinStar m n f) :=
+  CategoryTheory.pi_isProp
+    (FinSum m)
+    (fun (i : FinSum m) => isInrPointed n (f.fst (inr i)) = true)
+    (fun (i : FinSum m) => bool_eq_isProp (isInrPointed n (f.fst (inr i))) true)
+
+/-- **Inert Morphism in `Fin_*` (`IsInertFinStar m n f`, `HA Def. 2.1.1.8`)**:
+    For every non-basepoint target `j ∈ ⟨n⟩°`, the fiber `{i ∈ ⟨m⟩° | f(inr i) = inr j}` is contractible! -/
+def IsInertFinStar (m n : Nat) (f : FinStarHom m n) : Type :=
+  forall (j : FinSum n),
+    IsContrFinStar (Sigma (i : FinSum m), f.fst (inr i) = inr j)
+
+theorem idFinStar_isActive (n : Nat) : IsActiveFinStar n n (idFinStar n) :=
+  fun (_ : FinSum n) => rfl
+
+theorem idFinStar_isInert (n : Nat) : IsInertFinStar n n (idFinStar n) :=
+  fun (j : FinSum n) =>
+    ((j, rfl),
+     fun (w : Sigma (i : FinSum n), (inr i : PointedFinSet n) = inr j) =>
+      CategoryTheory.sigma_prop_ext
+        (FinSum n)
+        (fun (i : FinSum n) => (inr i : PointedFinSet n) = inr j)
+        (fun (i : FinSum n) => pointedFinSet_isSet n (inr i) (inr j))
+        (j, rfl)
+        w
+        (Eq.symm (sum_inr_inj w.fst j w.snd)))
+
+/-- **`NC-52a` (iv-a): Non-Inert Active Fold Map `μ₂ : ⟨2⟩_* -> ⟨1⟩_*` (`activeFold2To1`)**:
+    Sends `* ↦ *` and both interior points `1, 2 ∈ ⟨2⟩°` to the single interior point `1 ∈ ⟨1⟩°`.
+    Positively inhabits `IsActiveFinStar`, while refuting `IsInertFinStar` (`-> Empty`)! -/
+@[ha "2.1.1.8", vol1 "chapter-7", tag "EN_NC52A_ACTIVE_NOT_INERT" "NC-52a Active Fold Map <2>_* -> <1>_* Refutes IsInertFinStar"]
+def activeFold2To1 : FinStarHom 2 1 :=
+  (ks5FinSumCase
+    (fun (_ : Unit) => (inl tt : PointedFinSet 1))
+    (fun (_ : FinSum 2) => (inr (inl tt) : PointedFinSet 1)),
+   rfl)
+
+theorem activeFold2To1_isActive : IsActiveFinStar 2 1 activeFold2To1 :=
+  fun (_ : FinSum 2) => rfl
+
+theorem activeFold2To1_not_isInert (hInert : IsInertFinStar 2 1 activeFold2To1) : Empty :=
+  let j0 : FinSum 1 := inl tt
+  let i0 : FinSum 2 := inl tt
+  let i1 : FinSum 2 := inr (inl tt)
+  let c := hInert j0
+  let w0 : Sigma (i : FinSum 2), activeFold2To1.fst (inr i) = inr j0 := (i0, rfl)
+  let w1 : Sigma (i : FinSum 2), activeFold2To1.fst (inr i) = inr j0 := (i1, rfl)
+  let wEq : w0 = w1 := Eq.trans (Eq.symm (c.snd w0)) (c.snd w1)
+  let iEq : (inl tt : FinSum 2) = inr (inl tt) :=
+    congrArg (fun (w : Sigma (i : FinSum 2), activeFold2To1.fst (inr i) = inr j0) => w.fst) wEq
+  sum_inl_ne_inr tt (inl tt : FinSum 1) iEq
+
+/-- **Canonical Inert Projection `ρ_k : ⟨n⟩_* -> ⟨1⟩_*` (`finStarInertProj n k`, `HA Constr. 2.0.0.1`)**:
+    Sends `inr k ↦ inr (inl tt)` and all other elements of `⟨n⟩_*` to `inl tt`! -/
+def finStarInertProj (n : Nat) (k : FinSum n) : FinStarHom n 1 :=
+  (ks5FinSumCase
+    (fun (_ : Unit) => (inl tt : PointedFinSet 1))
+    (fun (i : FinSum n) =>
+      if finSumBeq n i k then (inr (inl tt) : PointedFinSet 1) else (inl tt : PointedFinSet 1)),
+   rfl)
+
+theorem isInrPointed_if_1 (cond : Bool) :
+    isInrPointed 1 (if cond then (inr (inl tt) : PointedFinSet 1) else (inl tt : PointedFinSet 1)) = cond :=
+  Bool.rec
+    (fun (u : Bool) =>
+      isInrPointed 1 (if u then (inr (inl tt) : PointedFinSet 1) else (inl tt : PointedFinSet 1)) = u)
+    rfl rfl cond
+
+theorem finSum1_eq_inl_tt (j : FinSum 1) : (inl tt : FinSum 1) = j :=
+  boolEqTrue_right j
+
+theorem finStarInertProj_at_self (n : Nat) (k : FinSum n) (j : FinSum 1) :
+    (finStarInertProj n k).fst (inr k) = inr j :=
+  calc
+    (if finSumBeq n k k then (inr (inl tt) : PointedFinSet 1) else (inl tt : PointedFinSet 1))
+      = (if true then (inr (inl tt) : PointedFinSet 1) else (inl tt : PointedFinSet 1)) :=
+        congrArg
+          (fun (b : Bool) => if b then (inr (inl tt) : PointedFinSet 1) else (inl tt : PointedFinSet 1))
+          (finSumBeq_refl n k)
+    _ = inr (inl tt) := rfl
+    _ = inr j := congrArg (fun (u : FinSum 1) => (inr u : PointedFinSet 1)) (finSum1_eq_inl_tt j)
+
+theorem finStarInertProj_isInert (n : Nat) (k : FinSum n) :
+    IsInertFinStar n 1 (finStarInertProj n k) :=
+  fun (j : FinSum 1) =>
+    let center : Sigma (i : FinSum n), (finStarInertProj n k).fst (inr i) = inr j :=
+      (k, finStarInertProj_at_self n k j)
+    (center,
+     fun (w : Sigma (i : FinSum n), (finStarInertProj n k).fst (inr i) = inr j) =>
+      let hBeq : finSumBeq n w.fst k = true :=
+        Eq.trans
+          (Eq.symm (isInrPointed_if_1 (finSumBeq n w.fst k)))
+          (congrArg (isInrPointed 1) w.snd)
+      let hk : k = w.fst := Eq.symm (finSumBeq_eq n w.fst k hBeq)
+      CategoryTheory.sigma_prop_ext
+        (FinSum n)
+        (fun (i : FinSum n) => (finStarInertProj n k).fst (inr i) = inr j)
+        (fun (i : FinSum n) => pointedFinSet_isSet 1 ((finStarInertProj n k).fst (inr i)) (inr j))
+        center w hk)
+
+-- ============================================================================
+-- 3. Constructive Active/Inert Factorization Existence & Uniqueness
+--    (`HA Prop. 2.1.2.4`, `NC-52a` iv-b, `0` Axioms)
+-- ============================================================================
+
+/-- Active/inert factorization datum `(midArity, inertPart, activePart)` for `f : ⟨m⟩_* -> ⟨n⟩_*`. -/
+@[ha "2.1.2.4", kerodon "00UL", vol1 "chapter-7", tag "EN_HA_KS5_06" "Unique Active-Inert Factorization in Fin_*"]
+structure FinStarFactorization (m n : Nat) (f : FinStarHom m n) where
+  midArity : Nat
+  inertPart : FinStarHom m midArity
+  activePart : FinStarHom midArity n
+  isInert : IsInertFinStar m midArity inertPart
+  isActive : IsActiveFinStar midArity n activePart
+  factorEq : compFinStar activePart inertPart = f
+
+def survivesPred (m n : Nat) (f : FinStarHom m n) (i : FinSum m) : Bool :=
+  isInrPointed n (f.fst (inr i))
+
+def canonicalMidArity (m n : Nat) (f : FinStarHom m n) : Nat :=
+  countPred m (survivesPred m n f)
+
+def canonicalInertOnPart
+    (m n : Nat) (f : FinStarHom m n)
+    (s : Sum (Subtype (fun (x : FinSum m) => survivesPred m n f x = true))
+             (Subtype (fun (x : FinSum m) => survivesPred m n f x = false))) :
+    PointedFinSet (canonicalMidArity m n f) :=
+  let p := survivesPred m n f
+  let eqv := filterSubtypeEquivFinSum m p
+  ks5FinSumCase
+    (fun (u : Subtype (fun (x : FinSum m) => p x = true)) =>
+      (inr (eqv.fst u) : PointedFinSet (canonicalMidArity m n f)))
+    (fun (_ : Subtype (fun (x : FinSum m) => p x = false)) =>
+      (inl tt : PointedFinSet (canonicalMidArity m n f)))
+    s
+
+def canonicalInertStep
+    (m n : Nat) (f : FinStarHom m n) (i : FinSum m) :
+    PointedFinSet (canonicalMidArity m n f) :=
+  canonicalInertOnPart m n f (boolPartitionTo (FinSum m) (survivesPred m n f) i)
+
+def canonicalInertPart (m n : Nat) (f : FinStarHom m n) :
+    FinStarHom m (canonicalMidArity m n f) :=
+  (ks5FinSumCase
+    (fun (_ : Unit) => (inl tt : PointedFinSet (canonicalMidArity m n f)))
+    (canonicalInertStep m n f),
+   rfl)
+
+def canonicalActivePart (m n : Nat) (f : FinStarHom m n) :
+    FinStarHom (canonicalMidArity m n f) n :=
+  let eqv := filterSubtypeEquivFinSum m (survivesPred m n f)
+  (ks5FinSumCase
+    (fun (_ : Unit) => (inl tt : PointedFinSet n))
+    (fun (u : FinSum (canonicalMidArity m n f)) => f.fst (inr (eqv.snd.fst u).fst)),
+   rfl)
+
+theorem canonicalActivePart_isActive (m n : Nat) (f : FinStarHom m n) :
+    IsActiveFinStar (canonicalMidArity m n f) n (canonicalActivePart m n f) :=
+  let eqv := filterSubtypeEquivFinSum m (survivesPred m n f)
+  fun (u : FinSum (canonicalMidArity m n f)) => (eqv.snd.fst u).snd
+
+theorem canonicalInertStep_on_true
+    (m n : Nat) (f : FinStarHom m n)
+    (i : FinSum m) (hi : survivesPred m n f i = true) :
+    canonicalInertStep m n f i =
+      inr ((filterSubtypeEquivFinSum m (survivesPred m n f)).fst (i, hi)) :=
+  let p := survivesPred m n f
+  congrArg
+    (canonicalInertOnPart m n f)
+    (boolPartitionAux_true (FinSum m) p i (p i) rfl hi)
+
+theorem isInr_canonicalInertOnPart
+    (m n : Nat) (f : FinStarHom m n)
+    (s : Sum (Subtype (fun (x : FinSum m) => survivesPred m n f x = true))
+             (Subtype (fun (x : FinSum m) => survivesPred m n f x = false))) :
+    isInrPointed (canonicalMidArity m n f) (canonicalInertOnPart m n f s) =
+      survivesPred m n f (boolPartitionFrom (FinSum m) (survivesPred m n f) s) := by
+  cases s with
+  | inl wt => exact Eq.symm wt.snd
+  | inr wf => exact Eq.symm wf.snd
+
+theorem isInr_canonicalInertStep
+    (m n : Nat) (f : FinStarHom m n) (i : FinSum m) :
+    isInrPointed (canonicalMidArity m n f) (canonicalInertStep m n f i) =
+      survivesPred m n f i :=
+  let p := survivesPred m n f
+  Eq.trans
+    (isInr_canonicalInertOnPart m n f (boolPartitionTo (FinSum m) p i))
+    (congrArg p (boolPartition_left (FinSum m) p i))
+
+theorem survives_of_canonicalInert_eq_inr
+    (m n : Nat) (f : FinStarHom m n)
+    (i : FinSum m) (u : FinSum (canonicalMidArity m n f))
+    (h : canonicalInertStep m n f i = inr u) :
+    survivesPred m n f i = true :=
+  Eq.trans
+    (Eq.symm (isInr_canonicalInertStep m n f i))
+    (congrArg (isInrPointed (canonicalMidArity m n f)) h)
+
+theorem canonicalInertPart_isInert (m n : Nat) (f : FinStarHom m n) :
+    IsInertFinStar m (canonicalMidArity m n f) (canonicalInertPart m n f) :=
+  let p := survivesPred m n f
+  let k := canonicalMidArity m n f
+  let eqv := filterSubtypeEquivFinSum m p
+  fun (u : FinSum k) =>
+    let w0 := eqv.snd.fst u
+    let centerProof : (canonicalInertPart m n f).fst (inr w0.fst) = inr u :=
+      calc
+        canonicalInertStep m n f w0.fst
+          = inr (eqv.fst (w0.fst, w0.snd)) := canonicalInertStep_on_true m n f w0.fst w0.snd
+        _ = inr u := congrArg (fun (z : FinSum k) => (inr z : PointedFinSet k)) (eqv.snd.snd.snd u)
+    let center : Sigma (i : FinSum m), (canonicalInertPart m n f).fst (inr i) = inr u :=
+      (w0.fst, centerProof)
+    (center,
+     fun (cand : Sigma (i : FinSum m), (canonicalInertPart m n f).fst (inr i) = inr u) =>
+      let hi : p cand.fst = true := survives_of_canonicalInert_eq_inr m n f cand.fst u cand.snd
+      let inrEq : (inr (eqv.fst (cand.fst, hi)) : PointedFinSet k) = inr u :=
+        Eq.trans (Eq.symm (canonicalInertStep_on_true m n f cand.fst hi)) cand.snd
+      let eqvFstEq : eqv.fst (cand.fst, hi) = u := sum_inr_inj (eqv.fst (cand.fst, hi)) u inrEq
+      let subEq : w0 = (cand.fst, hi) :=
+        calc
+          eqv.snd.fst u
+            = eqv.snd.fst (eqv.fst (cand.fst, hi)) := congrArg eqv.snd.fst (Eq.symm eqvFstEq)
+          _ = (cand.fst, hi) := eqv.snd.snd.fst (cand.fst, hi)
+      CategoryTheory.sigma_prop_ext
+        (FinSum m)
+        (fun (i : FinSum m) => (canonicalInertPart m n f).fst (inr i) = inr u)
+        (fun (i : FinSum m) => pointedFinSet_isSet k ((canonicalInertPart m n f).fst (inr i)) (inr u))
+        center cand
+        (congrArg (fun (s : Subtype (fun (x : FinSum m) => p x = true)) => s.fst) subEq))
+
+theorem canonicalFactor_onPart
+    (m n : Nat) (f : FinStarHom m n)
+    (s : Sum (Subtype (fun (x : FinSum m) => survivesPred m n f x = true))
+             (Subtype (fun (x : FinSum m) => survivesPred m n f x = false))) :
+    (canonicalActivePart m n f).fst (canonicalInertOnPart m n f s) =
+      f.fst (inr (boolPartitionFrom (FinSum m) (survivesPred m n f) s)) := by
+  cases s with
+  | inl wt =>
+    exact
+      congrArg
+        (fun (w : Subtype (fun (x : FinSum m) => survivesPred m n f x = true)) => f.fst (inr w.fst))
+        ((filterSubtypeEquivFinSum m (survivesPred m n f)).snd.snd.fst wt)
+  | inr wf =>
+    exact Eq.symm (pointedFinSet_eq_inl_of_isInr_false n (f.fst (inr wf.fst)) wf.snd)
+
+theorem canonicalFactor_comp_at_interior
+    (m n : Nat) (f : FinStarHom m n) (i : FinSum m) :
+    (canonicalActivePart m n f).fst (canonicalInertStep m n f i) = f.fst (inr i) :=
+  let p := survivesPred m n f
+  Eq.trans
+    (canonicalFactor_onPart m n f (boolPartitionTo (FinSum m) p i))
+    (congrArg (fun (x : FinSum m) => f.fst (inr x)) (boolPartition_left (FinSum m) p i))
+
+theorem canonicalFactor_comp_eq (m n : Nat) (f : FinStarHom m n) :
+    compFinStar (canonicalActivePart m n f) (canonicalInertPart m n f) = f :=
+  finStarHom_ext
+    (compFinStar (canonicalActivePart m n f) (canonicalInertPart m n f))
+    f
+    (fun (x : PointedFinSet m) => by
+      cases x with
+      | inl _ => exact Eq.symm f.snd
+      | inr i => exact canonicalFactor_comp_at_interior m n f i)
+
+/-- **Existence of Active/Inert Factorization (`factorFinStar m n f`, `HA Prop. 2.1.2.4`)**:
+    Every morphism `f : ⟨m⟩_* -> ⟨n⟩_*` factors constructively as `f = f_act ∘ f_inert`! -/
+def factorFinStar (m n : Nat) (f : FinStarHom m n) : FinStarFactorization m n f :=
+  @FinStarFactorization.mk
+    m n f
+    (canonicalMidArity m n f)
+    (canonicalInertPart m n f)
+    (canonicalActivePart m n f)
+    (canonicalInertPart_isInert m n f)
+    (canonicalActivePart_isActive m n f)
+    (canonicalFactor_comp_eq m n f)
+
+-- Uniqueness of Active/Inert Factorization (`HA Prop. 2.1.2.4`, `NC-52a` iv-b):
+
+theorem activeMap_isInr_comp_eq
+    {k n : Nat} (act : FinStarHom k n) (hAct : IsActiveFinStar k n act)
+    (y : PointedFinSet k) :
+    isInrPointed n (act.fst y) = isInrPointed k y := by
+  cases y with
+  | inl _ => exact congrArg (isInrPointed n) act.snd
+  | inr u => exact hAct u
+
+theorem anyFactor_inert_isInr_eq_survives
+    {m n : Nat} {f : FinStarHom m n}
+    (F : FinStarFactorization m n f) (i : FinSum m) :
+    isInrPointed (@FinStarFactorization.midArity m n f F)
+      ((@FinStarFactorization.inertPart m n f F).fst (inr i)) =
+    survivesPred m n f i :=
+  let compAtI :
+      (@FinStarFactorization.activePart m n f F).fst
+        ((@FinStarFactorization.inertPart m n f F).fst (inr i)) =
+      f.fst (inr i) :=
+    congrArg
+      (fun (h : FinStarHom m n) => h.fst (inr i))
+      (@FinStarFactorization.factorEq m n f F)
+  Eq.trans
+    (Eq.symm
+      (activeMap_isInr_comp_eq
+        (@FinStarFactorization.activePart m n f F)
+        (@FinStarFactorization.isActive m n f F)
+        ((@FinStarFactorization.inertPart m n f F).fst (inr i))))
+    (congrArg (isInrPointed n) compAtI)
+
+theorem anyFactor_lift_survives
+    {m n : Nat} {f : FinStarHom m n}
+    (F : FinStarFactorization m n f)
+    (u : FinSum (@FinStarFactorization.midArity m n f F)) :
+    survivesPred m n f ((@FinStarFactorization.isInert m n f F u).fst).fst = true :=
+  let lift := (@FinStarFactorization.isInert m n f F u).fst
+  Eq.trans
+    (Eq.symm (anyFactor_inert_isInr_eq_survives F lift.fst))
+    (congrArg (isInrPointed (@FinStarFactorization.midArity m n f F)) lift.snd)
+
+theorem anyFactor_inert_isInr_of_survives
+    {m n : Nat} {f : FinStarHom m n}
+    (F : FinStarFactorization m n f)
+    (i : FinSum m) (hi : survivesPred m n f i = true) :
+    isInrPointed (@FinStarFactorization.midArity m n f F)
+      ((@FinStarFactorization.inertPart m n f F).fst (inr i)) = true :=
+  Eq.trans (anyFactor_inert_isInr_eq_survives F i) hi
+
+theorem anyFactor_inert_isInl_of_not_survives
+    {m n : Nat} {f : FinStarHom m n}
+    (F : FinStarFactorization m n f)
+    (i : FinSum m) (hi : survivesPred m n f i = false) :
+    (@FinStarFactorization.inertPart m n f F).fst (inr i) = inl tt :=
+  pointedFinSet_eq_inl_of_isInr_false
+    (@FinStarFactorization.midArity m n f F)
+    ((@FinStarFactorization.inertPart m n f F).fst (inr i))
+    (Eq.trans (anyFactor_inert_isInr_eq_survives F i) hi)
+
+def factorMidToSurvivingSubtype
+    {m n : Nat} {f : FinStarHom m n}
+    (F : FinStarFactorization m n f)
+    (u : FinSum (@FinStarFactorization.midArity m n f F)) :
+    Subtype (fun (i : FinSum m) => survivesPred m n f i = true) :=
+  (((@FinStarFactorization.isInert m n f F u).fst).fst, anyFactor_lift_survives F u)
+
+def survivingSubtypeToFactorMid
+    {m n : Nat} {f : FinStarHom m n}
+    (F : FinStarFactorization m n f)
+    (w : Subtype (fun (i : FinSum m) => survivesPred m n f i = true)) :
+    FinSum (@FinStarFactorization.midArity m n f F) :=
+  extractInteriorOfIsInrTrue
+    (@FinStarFactorization.midArity m n f F)
+    ((@FinStarFactorization.inertPart m n f F).fst (inr w.fst))
+    (anyFactor_inert_isInr_of_survives F w.fst w.snd)
+
+theorem factorMid_subtype_round_left
+    {m n : Nat} {f : FinStarHom m n}
+    (F : FinStarFactorization m n f)
+    (u : FinSum (@FinStarFactorization.midArity m n f F)) :
+    survivingSubtypeToFactorMid F (factorMidToSurvivingSubtype F u) = u :=
+  let k := @FinStarFactorization.midArity m n f F
+  let lift := (@FinStarFactorization.isInert m n f F u).fst
+  let w := factorMidToSurvivingSubtype F u
+  let uRound := survivingSubtypeToFactorMid F w
+  let hInr1 : (inr uRound : PointedFinSet k) = (@FinStarFactorization.inertPart m n f F).fst (inr lift.fst) :=
+    inr_extractInterior_eq k
+      ((@FinStarFactorization.inertPart m n f F).fst (inr lift.fst))
+      (anyFactor_inert_isInr_of_survives F w.fst w.snd)
+  sum_inr_inj uRound u (Eq.trans hInr1 lift.snd)
+
+theorem factorMid_subtype_round_right
+    {m n : Nat} {f : FinStarHom m n}
+    (F : FinStarFactorization m n f)
+    (w : Subtype (fun (i : FinSum m) => survivesPred m n f i = true)) :
+    factorMidToSurvivingSubtype F (survivingSubtypeToFactorMid F w) = w :=
+  let k := @FinStarFactorization.midArity m n f F
+  let u := survivingSubtypeToFactorMid F w
+  let hInertEq : (@FinStarFactorization.inertPart m n f F).fst (inr w.fst) = inr u :=
+    Eq.symm
+      (inr_extractInterior_eq k
+        ((@FinStarFactorization.inertPart m n f F).fst (inr w.fst))
+        (anyFactor_inert_isInr_of_survives F w.fst w.snd))
+  let c := @FinStarFactorization.isInert m n f F u
+  let cand : Sigma (i : FinSum m), (@FinStarFactorization.inertPart m n f F).fst (inr i) = inr u :=
+    (w.fst, hInertEq)
+  let hFst : c.fst.fst = w.fst :=
+    congrArg
+      (fun (s : Sigma (i : FinSum m), (@FinStarFactorization.inertPart m n f F).fst (inr i) = inr u) => s.fst)
+      (c.snd cand)
+  @Subtype.ext
+    (FinSum m)
+    (fun (i : FinSum m) => survivesPred m n f i = true)
+    (fun (i : FinSum m) => bool_eq_isProp (survivesPred m n f i) true)
+    (factorMidToSurvivingSubtype F u)
+    w
+    hFst
+
+def factorMidEquivSurvivingSubtype
+    {m n : Nat} {f : FinStarHom m n}
+    (F : FinStarFactorization m n f) :
+    FinSum (@FinStarFactorization.midArity m n f F) ≃
+      Subtype (fun (i : FinSum m) => survivesPred m n f i = true) :=
+  (factorMidToSurvivingSubtype F,
+    (survivingSubtypeToFactorMid F,
+      (factorMid_subtype_round_left F, factorMid_subtype_round_right F)))
+
+/-- **Between any two active/inert factorizations `F₁, F₂` of `f`, their intermediate interiors
+    are canonically equivalent (`FinSum F₁.midArity ≃ FinSum F₂.midArity`)**! -/
+def finStarFactorization_midEquiv
+    {m n : Nat} {f : FinStarHom m n}
+    (F1 F2 : FinStarFactorization m n f) :
+    FinSum (@FinStarFactorization.midArity m n f F1) ≃
+      FinSum (@FinStarFactorization.midArity m n f F2) :=
+  transEquiv
+    (FinSum (@FinStarFactorization.midArity m n f F1))
+    (Subtype (fun (i : FinSum m) => survivesPred m n f i = true))
+    (FinSum (@FinStarFactorization.midArity m n f F2))
+    (factorMidEquivSurvivingSubtype F1)
+    (symmEquiv
+      (FinSum (@FinStarFactorization.midArity m n f F2))
+      (Subtype (fun (i : FinSum m) => survivesPred m n f i = true))
+      (factorMidEquivSurvivingSubtype F2))
+
+/-- **Arity Uniqueness (`NC-52a` iv-b)**: Any two active/inert factorizations of `f` have the
+    **exact same intermediate arity** (`F₁.midArity = F₂.midArity`)! -/
+theorem finStarFactorization_arity_eq
+    {m n : Nat} {f : FinStarHom m n}
+    (F1 F2 : FinStarFactorization m n f) :
+    @FinStarFactorization.midArity m n f F1 = @FinStarFactorization.midArity m n f F2 :=
+  let k1 := @FinStarFactorization.midArity m n f F1
+  let k2 := @FinStarFactorization.midArity m n f F2
+  let finEqv : Fin k1 ≃ Fin k2 :=
+    transEquiv
+      (Fin k1)
+      (FinSum k1)
+      (Fin k2)
+      (finEquivFinSum k1)
+      (transEquiv
+        (FinSum k1)
+        (FinSum k2)
+        (Fin k2)
+        (finStarFactorization_midEquiv F1 F2)
+        (symmEquiv (Fin k2) (FinSum k2) (finEquivFinSum k2)))
+  fin_card_unique k1 k2 finEqv
+
+/-- Canonical mediating pointed bijection `medHom : ⟨F₁.midArity⟩_* -> ⟨F₂.midArity⟩_*`. -/
+def finStarFactorization_mediatingHom
+    {m n : Nat} {f : FinStarHom m n}
+    (F1 F2 : FinStarFactorization m n f) :
+    FinStarHom (@FinStarFactorization.midArity m n f F1) (@FinStarFactorization.midArity m n f F2) :=
+  let e := finStarFactorization_midEquiv F1 F2
+  (ks5FinSumCase
+    (fun (_ : Unit) => (inl tt : PointedFinSet (@FinStarFactorization.midArity m n f F2)))
+    (fun (u1 : FinSum (@FinStarFactorization.midArity m n f F1)) =>
+      (inr (e.fst u1) : PointedFinSet (@FinStarFactorization.midArity m n f F2))),
+   rfl)
+
+theorem finStarFactorization_mediating_onwt
+    {m n : Nat} {f : FinStarHom m n}
+    (F1 F2 : FinStarFactorization m n f)
+    (wt : Subtype (fun (x : FinSum m) => survivesPred m n f x = true)) :
+    (finStarFactorization_mediatingHom F1 F2).fst
+      ((@FinStarFactorization.inertPart m n f F1).fst (inr wt.fst)) =
+    (@FinStarFactorization.inertPart m n f F2).fst (inr wt.fst) :=
+  let k1 := @FinStarFactorization.midArity m n f F1
+  let k2 := @FinStarFactorization.midArity m n f F2
+  let med := finStarFactorization_mediatingHom F1 F2
+  let u1 := survivingSubtypeToFactorMid F1 wt
+  let u2 := survivingSubtypeToFactorMid F2 wt
+  let y1Eq : (@FinStarFactorization.inertPart m n f F1).fst (inr wt.fst) = inr u1 :=
+    Eq.symm
+      (inr_extractInterior_eq k1
+        ((@FinStarFactorization.inertPart m n f F1).fst (inr wt.fst))
+        (anyFactor_inert_isInr_of_survives F1 wt.fst wt.snd))
+  let y2Eq : (@FinStarFactorization.inertPart m n f F2).fst (inr wt.fst) = inr u2 :=
+    Eq.symm
+      (inr_extractInterior_eq k2
+        ((@FinStarFactorization.inertPart m n f F2).fst (inr wt.fst))
+        (anyFactor_inert_isInr_of_survives F2 wt.fst wt.snd))
+  let eMap : (finStarFactorization_midEquiv F1 F2).fst u1 = u2 :=
+    congrArg (survivingSubtypeToFactorMid F2) (factorMid_subtype_round_right F1 wt)
+  calc
+    med.fst ((@FinStarFactorization.inertPart m n f F1).fst (inr wt.fst))
+      = med.fst (inr u1) := congrArg med.fst y1Eq
+    _ = inr ((finStarFactorization_midEquiv F1 F2).fst u1) := rfl
+    _ = inr u2 := congrArg (fun (z : FinSum k2) => (inr z : PointedFinSet k2)) eMap
+    _ = (@FinStarFactorization.inertPart m n f F2).fst (inr wt.fst) := Eq.symm y2Eq
+
+theorem finStarFactorization_mediating_onwf
+    {m n : Nat} {f : FinStarHom m n}
+    (F1 F2 : FinStarFactorization m n f)
+    (wf : Subtype (fun (x : FinSum m) => survivesPred m n f x = false)) :
+    (finStarFactorization_mediatingHom F1 F2).fst
+      ((@FinStarFactorization.inertPart m n f F1).fst (inr wf.fst)) =
+    (@FinStarFactorization.inertPart m n f F2).fst (inr wf.fst) :=
+  let med := finStarFactorization_mediatingHom F1 F2
+  let y1Inl := anyFactor_inert_isInl_of_not_survives F1 wf.fst wf.snd
+  let y2Inl := anyFactor_inert_isInl_of_not_survives F2 wf.fst wf.snd
+  calc
+    med.fst ((@FinStarFactorization.inertPart m n f F1).fst (inr wf.fst))
+      = med.fst (inl tt) := congrArg med.fst y1Inl
+    _ = inl tt := rfl
+    _ = (@FinStarFactorization.inertPart m n f F2).fst (inr wf.fst) := Eq.symm y2Inl
+
+theorem finStarFactorization_mediating_onPart
+    {m n : Nat} {f : FinStarHom m n}
+    (F1 F2 : FinStarFactorization m n f)
+    (s : Sum (Subtype (fun (x : FinSum m) => survivesPred m n f x = true))
+             (Subtype (fun (x : FinSum m) => survivesPred m n f x = false))) :
+    let i := boolPartitionFrom (FinSum m) (survivesPred m n f) s
+    (finStarFactorization_mediatingHom F1 F2).fst
+      ((@FinStarFactorization.inertPart m n f F1).fst (inr i)) =
+    (@FinStarFactorization.inertPart m n f F2).fst (inr i) := by
+  cases s with
+  | inl wt => exact finStarFactorization_mediating_onwt F1 F2 wt
+  | inr wf => exact finStarFactorization_mediating_onwf F1 F2 wf
+
+theorem finStarFactorization_mediating_at_inr
+    {m n : Nat} {f : FinStarHom m n}
+    (F1 F2 : FinStarFactorization m n f) (i : FinSum m) :
+    (finStarFactorization_mediatingHom F1 F2).fst
+      ((@FinStarFactorization.inertPart m n f F1).fst (inr i)) =
+    (@FinStarFactorization.inertPart m n f F2).fst (inr i) :=
+  let med := finStarFactorization_mediatingHom F1 F2
+  let p := survivesPred m n f
+  let s := boolPartitionTo (FinSum m) p i
+  let j := boolPartitionFrom (FinSum m) p s
+  let hj : j = i := boolPartition_left (FinSum m) p i
+  calc
+    med.fst ((@FinStarFactorization.inertPart m n f F1).fst (inr i))
+      = med.fst ((@FinStarFactorization.inertPart m n f F1).fst (inr j)) :=
+        congrArg (fun (z : FinSum m) => med.fst ((@FinStarFactorization.inertPart m n f F1).fst (inr z))) (Eq.symm hj)
+    _ = (@FinStarFactorization.inertPart m n f F2).fst (inr j) :=
+        finStarFactorization_mediating_onPart F1 F2 s
+    _ = (@FinStarFactorization.inertPart m n f F2).fst (inr i) :=
+        congrArg (fun (z : FinSum m) => (@FinStarFactorization.inertPart m n f F2).fst (inr z)) hj
+
+theorem finStarFactorization_mediating_comp_inert
+    {m n : Nat} {f : FinStarHom m n}
+    (F1 F2 : FinStarFactorization m n f) :
+    compFinStar (finStarFactorization_mediatingHom F1 F2) (@FinStarFactorization.inertPart m n f F1) =
+      @FinStarFactorization.inertPart m n f F2 :=
+  let med := finStarFactorization_mediatingHom F1 F2
+  finStarHom_ext
+    (compFinStar med (@FinStarFactorization.inertPart m n f F1))
+    (@FinStarFactorization.inertPart m n f F2)
+    (fun (x : PointedFinSet m) => by
+      cases x with
+      | inl _ =>
+        exact
+          Eq.trans
+            (congrArg med.fst (@FinStarFactorization.inertPart m n f F1).snd)
+            (Eq.symm (@FinStarFactorization.inertPart m n f F2).snd)
+      | inr i =>
+        exact finStarFactorization_mediating_at_inr F1 F2 i)
+
+theorem finStarFactorization_mediating_comp_active_at_inr
+    {m n : Nat} {f : FinStarHom m n}
+    (F1 F2 : FinStarFactorization m n f)
+    (u1 : FinSum (@FinStarFactorization.midArity m n f F1)) :
+    (@FinStarFactorization.activePart m n f F2).fst
+      ((finStarFactorization_mediatingHom F1 F2).fst (inr u1)) =
+    (@FinStarFactorization.activePart m n f F1).fst (inr u1) :=
+  let k1 := @FinStarFactorization.midArity m n f F1
+  let med := finStarFactorization_mediatingHom F1 F2
+  let lift := (@FinStarFactorization.isInert m n f F1 u1).fst
+  let inertComm :
+      med.fst ((@FinStarFactorization.inertPart m n f F1).fst (inr lift.fst)) =
+        (@FinStarFactorization.inertPart m n f F2).fst (inr lift.fst) :=
+    congrArg
+      (fun (h : FinStarHom m (@FinStarFactorization.midArity m n f F2)) => h.fst (inr lift.fst))
+      (finStarFactorization_mediating_comp_inert F1 F2)
+  calc
+    (@FinStarFactorization.activePart m n f F2).fst (med.fst (inr u1))
+      = (@FinStarFactorization.activePart m n f F2).fst
+          (med.fst ((@FinStarFactorization.inertPart m n f F1).fst (inr lift.fst))) :=
+        congrArg
+          (fun (y : PointedFinSet k1) => (@FinStarFactorization.activePart m n f F2).fst (med.fst y))
+          (Eq.symm lift.snd)
+    _ = (@FinStarFactorization.activePart m n f F2).fst
+          ((@FinStarFactorization.inertPart m n f F2).fst (inr lift.fst)) :=
+        congrArg (@FinStarFactorization.activePart m n f F2).fst inertComm
+    _ = f.fst (inr lift.fst) :=
+        congrArg
+          (fun (h : FinStarHom m n) => h.fst (inr lift.fst))
+          (@FinStarFactorization.factorEq m n f F2)
+    _ = (@FinStarFactorization.activePart m n f F1).fst
+          ((@FinStarFactorization.inertPart m n f F1).fst (inr lift.fst)) :=
+        congrArg
+          (fun (h : FinStarHom m n) => h.fst (inr lift.fst))
+          (Eq.symm (@FinStarFactorization.factorEq m n f F1))
+    _ = (@FinStarFactorization.activePart m n f F1).fst (inr u1) :=
+        congrArg (@FinStarFactorization.activePart m n f F1).fst lift.snd
+
+theorem finStarFactorization_mediating_comp_active
+    {m n : Nat} {f : FinStarHom m n}
+    (F1 F2 : FinStarFactorization m n f) :
+    compFinStar (@FinStarFactorization.activePart m n f F2) (finStarFactorization_mediatingHom F1 F2) =
+      @FinStarFactorization.activePart m n f F1 :=
+  let k1 := @FinStarFactorization.midArity m n f F1
+  let med := finStarFactorization_mediatingHom F1 F2
+  finStarHom_ext
+    (compFinStar (@FinStarFactorization.activePart m n f F2) med)
+    (@FinStarFactorization.activePart m n f F1)
+    (fun (x : PointedFinSet k1) => by
+      cases x with
+      | inl _ =>
+        exact
+          Eq.trans
+            (@FinStarFactorization.activePart m n f F2).snd
+            (Eq.symm (@FinStarFactorization.activePart m n f F1).snd)
+      | inr u1 =>
+        exact finStarFactorization_mediating_comp_active_at_inr F1 F2 u1)
+
+theorem finStarFactorization_mediating_unique_at_inr
+    {m n : Nat} {f : FinStarHom m n}
+    (F1 F2 : FinStarFactorization m n f)
+    (other : FinStarHom (@FinStarFactorization.midArity m n f F1) (@FinStarFactorization.midArity m n f F2))
+    (hComm : compFinStar other (@FinStarFactorization.inertPart m n f F1) = @FinStarFactorization.inertPart m n f F2)
+    (u1 : FinSum (@FinStarFactorization.midArity m n f F1)) :
+    other.fst (inr u1) = (finStarFactorization_mediatingHom F1 F2).fst (inr u1) :=
+  let med := finStarFactorization_mediatingHom F1 F2
+  let medComm := finStarFactorization_mediating_comp_inert F1 F2
+  let lift := (@FinStarFactorization.isInert m n f F1 u1).fst
+  calc
+    other.fst (inr u1)
+      = other.fst ((@FinStarFactorization.inertPart m n f F1).fst (inr lift.fst)) :=
+        congrArg other.fst (Eq.symm lift.snd)
+    _ = (@FinStarFactorization.inertPart m n f F2).fst (inr lift.fst) :=
+        congrArg
+          (fun (h : FinStarHom m (@FinStarFactorization.midArity m n f F2)) => h.fst (inr lift.fst))
+          hComm
+    _ = med.fst ((@FinStarFactorization.inertPart m n f F1).fst (inr lift.fst)) :=
+        congrArg
+          (fun (h : FinStarHom m (@FinStarFactorization.midArity m n f F2)) => h.fst (inr lift.fst))
+          (Eq.symm medComm)
+    _ = med.fst (inr u1) :=
+        congrArg med.fst lift.snd
+
+/-- **Uniqueness of the Mediating Morphism (`NC-52a` iv-b)**:
+    Any `other : ⟨F₁.midArity⟩_* -> ⟨F₂.midArity⟩_*` satisfying `other ∘ F₁.inertPart = F₂.inertPart`
+    is equal to `finStarFactorization_mediatingHom F1 F2`! -/
+theorem finStarFactorization_mediating_unique
+    {m n : Nat} {f : FinStarHom m n}
+    (F1 F2 : FinStarFactorization m n f)
+    (other : FinStarHom (@FinStarFactorization.midArity m n f F1) (@FinStarFactorization.midArity m n f F2))
+    (hComm : compFinStar other (@FinStarFactorization.inertPart m n f F1) = @FinStarFactorization.inertPart m n f F2) :
+    other = finStarFactorization_mediatingHom F1 F2 :=
+  let k1 := @FinStarFactorization.midArity m n f F1
+  let med := finStarFactorization_mediatingHom F1 F2
+  finStarHom_ext other med
+    (fun (x : PointedFinSet k1) => by
+      cases x with
+      | inl _ => exact other.snd
+      | inr u1 => exact finStarFactorization_mediating_unique_at_inr F1 F2 other hComm u1)
+
+-- ============================================================================
+-- 4. `Fin_*` Inert-Projection Segal Decomposition `X⟨n⟩ ≃ (FinSum n -> X⟨1⟩)`
+--    (`HA Def. 2.4.2.1`, `0` Axioms)
+-- ============================================================================
+
+/-- A covariant `Fin_*`-indexed family `X : Nat -> Type` with functorial action on `FinStarHom`. -/
+structure FinStarIndexedFamily where
+  levelSpace : Nat -> Type
+  mapFinStar : forall (m n : Nat), FinStarHom m n -> levelSpace m -> levelSpace n
+  mapId : forall (n : Nat) (x : levelSpace n), mapFinStar n n (idFinStar n) x = x
+  mapComp :
+    forall (l m n : Nat) (g : FinStarHom m n) (f : FinStarHom l m) (x : levelSpace l),
+      mapFinStar l n (compFinStar g f) x = mapFinStar m n g (mapFinStar l m f x)
+
+/-- Canonical inert-projection Segal map `X⟨n⟩ -> (FinSum n -> X⟨1⟩)` sending `x ↦ (k ↦ X(ρ_k)(x))`! -/
+def finStarSegalTupleMap
+    (X : FinStarIndexedFamily) (n : Nat)
+    (x : @FinStarIndexedFamily.levelSpace X n) :
+    FinSum n -> @FinStarIndexedFamily.levelSpace X 1 :=
+  fun (k : FinSum n) =>
+    @FinStarIndexedFamily.mapFinStar X n 1 (finStarInertProj n k) x
+
+def IsFinStarSegalFamily (X : FinStarIndexedFamily) : Type :=
+  forall (n : Nat),
+    Sigma (inv : (FinSum n -> @FinStarIndexedFamily.levelSpace X 1) -> @FinStarIndexedFamily.levelSpace X n),
+      Prod
+        (forall (x : @FinStarIndexedFamily.levelSpace X n), inv (finStarSegalTupleMap X n x) = x)
+        (forall (tup : FinSum n -> @FinStarIndexedFamily.levelSpace X 1), finStarSegalTupleMap X n (inv tup) = tup)
+
+/-- Canonical product Segal decomposition `(FinSum n -> Y) ≃ (FinSum n -> (FinSum 1 -> Y))` (`∀ n : Nat`)! -/
+def finStarProductSegalEquiv (Y : Type) (n : Nat) :
+    (FinSum n -> Y) ≃ (FinSum n -> (FinSum 1 -> Y)) :=
+  (fun (tup : FinSum n -> Y) (k : FinSum n) (_ : FinSum 1) => tup k,
+    (fun (fam : FinSum n -> (FinSum 1 -> Y)) (k : FinSum n) => fam k (inl tt),
+      (fun (_ : FinSum n -> Y) => rfl,
+       fun (fam : FinSum n -> (FinSum 1 -> Y)) => by
+        ext k j
+        exact congrArg (fam k) (finSum1_eq_inl_tt j))))
+
+end HigherAlgebra

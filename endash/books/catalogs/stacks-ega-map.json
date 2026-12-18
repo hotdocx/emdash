@@ -136,6 +136,16 @@
           "kind": "en",
           "module": "AlgebraicGeometry.QCohDescent",
           "symbol": "AlgebraicGeometry.qcoh_spec_global_sections_equiv"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.extendScalarsRMod1"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.extendScalars_adj_equiv"
         }
       ]
     },
@@ -199,6 +209,26 @@
           "kind": "en",
           "module": "AlgebraicGeometry.QCohDescent",
           "symbol": "AlgebraicGeometry.twistedSwapQCoh_fails_three_chart_cocycle"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.qcohPullbackPseudoFunctor"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.qcohFibClovenFibration"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.pseudoTwoChartSections_equiv_gluedQCohSections"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.twistedSwapPseudoDescent_fails_cocycle"
         }
       ]
     },
@@ -931,6 +961,11 @@
           "kind": "en",
           "module": "AlgebraicGeometry.FlatnessFppfDescent",
           "symbol": "AlgebraicGeometry.fppf_barr_beck_descent_iso"
+        },
+        {
+          "kind": "en",
+          "module": "AlgebraicGeometry.QCohPseudofunctorAndFiberedDescent",
+          "symbol": "AlgebraicGeometry.qcohFibClovenFibration"
         }
       ]
     },

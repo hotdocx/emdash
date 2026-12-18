@@ -668,7 +668,7 @@ hom.
 
 <!-- evidence:DEPENDENT-ADJUNCTIONS -->
 
-> **Formal status — checked (`CategoryTheory.GrothendieckFibrationsDescent`).**
+> **Formal status — checked (`CategoryTheory.GrothendieckFibrationsDescent`, `CategoryTheory.ClovenFibrationsPseudoStraightening`, `CategoryTheory.AdjointMatePseudofunctors`, `CategoryTheory.NativeStrictAdjointMatesAndQCoh`, `HigherCategory.SyntheticDisplayedAndChevalleyFibrations`, & `HigherCategory.NativeCommaAndChevalleyAdjunctions`).**
 > Evidence `DEPENDENT-ADJUNCTIONS` (@cisinski[5.6], @cisinski[7.7], @stacks[02XJ],
 > @mathlib[CategoryTheory.Grothendieck]). `CategoryTheory.GrothendieckFibrationsDescent`
 > constructs the covariant and contravariant Grothendieck categories of elements
@@ -679,10 +679,58 @@ hom.
 > `straighten_unstraighten_fiber_equiv`), and proves the dependent family
 > base-change triple $\Sigma_u \dashv u^* \dashv \Pi_u$ (`dep_sigma_pullback_adj_equiv`,
 > `dep_pullback_pi_adj_equiv`) together with exact **Beck–Chevalley pullback
-> naturality** (`dep_beck_chevalley_sigma_equiv`) with `0` axioms!
+> naturality** (`dep_beck_chevalley_sigma_equiv`). Complementing split families,
+> `CategoryTheory.ClovenFibrationsPseudoStraightening` proves that **cloven Grothendieck
+> fibrations between strict 1-categories automatically extract emergent `PseudoFunctor`
+> compositors and pentagon/triangle coherence** (`straightenClovenFibration`, with
+> non-identity cleavage compositor `twistedCleavage_compositor_ne_idTag`), while the
+> 2-dimensional Grothendieck construction $\int_{\mathcal{C}} F$ unstraightens any
+> `ContravariantPseudoCat1Functor` or `NormalLaxFunctor2` (`unstraightenPseudoFunctor`,
+> round-trip equivalences `unstraighten_straighten_fibEquiv` and
+> `straighten_unstraighten_pseudoEquiv`, and non-Cartesian lax separation
+> `clockDiv2_canonicalLift_not_cartesian`). Unifying adjoint base change with
+> straightening, `CategoryTheory.AdjointMatePseudofunctors` proves the **generic
+> Emergent Adjoint-Mate `PseudoFunctor` Doctrine** (`CategoryTheory.pseudoFunctorOfLeftAdjointsToStrict`,
+> `CategoryTheory.pseudoFunctorOfRightAdjointsToStrict`), extracting invertible mate
+> compositors, unitors, pentagon/triangle laws, and cloven fibrations from any pointwise
+> adjoints $L(f) \dashv R(f)$ to a strict functor $R$ (recovering contravariant `QCoh`
+> pullback `CategoryTheory.qcohMatePullbackPseudoFunctor` & `CategoryTheory.qcohMateClovenFibration`
+> naturally isomorphic to `BG-5` via `CategoryTheory.qcohMate_unitor_eq_bg5`), while
+> `HigherCategory.SyntheticDisplayedAndChevalleyFibrations` formalizes transport-free
+> `HigherCategory.NativeDispCat` over `StrictCat` and synthetic **Street–Chevalley
+> adjoint fibrations** (`HigherCategory.ChevalleyFibration`,
+> `HigherCategory.prodFst_chevalleyFibration`, separated by
+> `HigherCategory.constOneToArrow_not_chevalleyFibration`). Closing the remaining
+> `Cat1` record seams in Kernel `v2.6.0` via native `CommaCat` and `StructCat`,
+> `HigherCategory.NativeCommaAndChevalleyAdjunctions` establishes the universal
+> equivalence `HigherCategory.commaUniversalEquiv` and pure Regime-1 native
+> `Cat.Adjunction` Street–Chevalley fibrations (`HigherCategory.IsNativeChevalleyFibration`,
+> `HigherCategory.prodFstTerminalBaseChevalley`, separated by
+> `HigherCategory.constOneToWalkingArrow_not_nativeChevalley`), and
+> `CategoryTheory.NativeStrictAdjointMatesAndQCoh` proves transport-free
+> `CategoryTheory.nativePseudoFunctorOfLeftAdjoints` (`0` `rCongrFrom` transports!),
+> native `RModCat` scalar extension–restriction `CategoryTheory.qcohNativeAdjunction`,
+> `CategoryTheory.qcohNativePullbackPseudo`, native `SliceSetCat`
+> `CategoryTheory.sliceDepSumPullbackAdj`, and Kernel `v2.7.0`'s first-class
+> `PseudoFun` realization `HigherCategory.QCohNativePseudoFun : PseudoFun (Op AffSchemeCat) (CatCart 1)`
+> (retaining non-identity twisted-mate coherence in `HigherCategory.Z2TwistedNativePseudoFun`,
+> `HigherCategory.z2TwistedNativePseudoFun_compositor_ne_id`) with `0` axioms!
+
+For a Cartesian comparison into path Homs, `cartTransfMk` records the
+naturality path and its identity and composition laws. Those laws matter
+even if the two composites reduce to the same term after a substitution.
+The helper `HigherCategory.setCartTransfMk1` uses a local set proof to
+fill the laws at universe level one. For a structured target, `structTransf`
+requires set evidence for the underlying Homs. The elaborator can supply
+it in the recognized concrete cases.
 
 ```en
 import CategoryTheory.GrothendieckFibrationsDescent
+import CategoryTheory.ClovenFibrationsPseudoStraightening
+import CategoryTheory.AdjointMatePseudofunctors
+import CategoryTheory.NativeStrictAdjointMatesAndQCoh
+import HigherCategory.SyntheticDisplayedAndChevalleyFibrations
+import HigherCategory.NativeCommaAndChevalleyAdjunctions
 
 #check CategoryTheory.GrothendieckElementsCat1
 #check CategoryTheory.grothendieckElements_all_coCartesian
@@ -690,7 +738,15 @@ import CategoryTheory.GrothendieckFibrationsDescent
 #check CategoryTheory.dep_sigma_pullback_adj_equiv
 #check CategoryTheory.dep_pullback_pi_adj_equiv
 #check CategoryTheory.dep_beck_chevalley_sigma_equiv
-#print axioms CategoryTheory.dep_beck_chevalley_sigma_equiv
+#check CategoryTheory.straightenClovenFibration
+#check CategoryTheory.unstraightenPseudoFunctor
+#check CategoryTheory.pseudoFunctorOfLeftAdjointsToStrict
+#check CategoryTheory.nativePseudoFunctorOfLeftAdjoints
+#check CategoryTheory.qcohNativeAdjunction
+#check CategoryTheory.qcohNativePullbackPseudo
+#check HigherCategory.prodFst_chevalleyFibration
+#check HigherCategory.prodFstTerminalBaseChevalley
+#print axioms CategoryTheory.nativePseudoFunctorOfLeftAdjoints
 ```
 
 Chapter 17 now applies the safest of all extensions: opposite duality. It

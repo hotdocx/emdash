@@ -227,6 +227,7 @@ export type SurfaceExpr = {
     readonly tag: 's-ident';
     readonly name: string;
     readonly explicitAll?: boolean;
+    readonly univArgs?: readonly SurfaceLevelExpr[];
     readonly span: SourceSpan;
 } | {
     /** Quasiquote interpolation slot (`en\`... ${term} ...\``). */
@@ -258,7 +259,7 @@ export type SurfaceExpr = {
     readonly span: SourceSpan;
 } | {
     readonly tag: 's-universe';
-    readonly kind: 'Type' | 'Grpd' | 'StrictCat' | 'GrayCat';
+    readonly kind: 'Type' | 'Grpd' | 'StrictCat' | 'GrayCat' | 'PseudoCat' | 'WeakOmegaCat' | 'LaxCat';
     readonly level: number;
     readonly levelExpr?: SurfaceLevelExpr;
     readonly span: SourceSpan;
@@ -421,6 +422,7 @@ export type SurfaceCommand = {
     readonly attrs: readonly SurfaceAttr[];
     readonly isAbbrev: boolean;
     readonly name: string;
+    readonly univParams?: readonly string[];
     readonly binders: readonly SurfaceBinder[];
     readonly ty?: SurfaceExpr;
     readonly body: SurfaceExpr;
@@ -429,6 +431,7 @@ export type SurfaceCommand = {
     readonly tag: 'sc-theorem';
     readonly attrs: readonly SurfaceAttr[];
     readonly name: string;
+    readonly univParams?: readonly string[];
     readonly binders: readonly SurfaceBinder[];
     readonly ty: SurfaceExpr;
     readonly proof: SurfaceExpr;

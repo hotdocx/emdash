@@ -1,0 +1,1051 @@
+/-
+  Phase SD-2 (`ENDASH-V2-5-SYNTHETIC-DISP-SIGMA-MATE-SIP-AND-CATT-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.5.0`):
+  Module: `HigherCategory.SyntheticDisplayedAndChevalleyFibrations`
+
+  Formalizes Pillar S1 (Regime-1 Synthetic Displayed & Fibred Higher Category Theory):
+    1. **Transport-Free Native Displayed Categories (`NativeDispCat K` & `NativeDispCatU1 K`, `0` Axioms, `0` `Eq.rec` Base Transports)**:
+       - Because native `K : StrictCat u` enjoys judgmental associativity `(h ∘_K g) ∘_K f ≡ h ∘_K (g ∘_K f)`
+         and judgmental unit laws `id_K ∘_K f ≡ f ≡ f ∘_K id_K`, all displayed category laws (`dIdLeft`,
+         `dIdRight`, `dAssoc`) are direct homogeneous equalities with **zero `Eq.rec` base transports**!
+       - Constructs `nativeUnderlyingCat1 K` (`rfl` laws!), `TotalNativeDispCat K D : Cat1`, strict projection
+         `nativeDispProj K D : Functor1` (`rfl` functoriality!), strict vertical fibers `NativeDispFiberCat K D x`,
+         `constNativeDispCat`, and transport-free `cosliceNativeDispCat K x0`;
+    2. **Native `.en` `v2.5.0` `DispSigma` & `DispSigmaContra` Lax/Gray Grothendieck Totalization (`NC-41b` ii)**:
+       - Open `DispSigma K E` (`E : Functor (CoAt2 K) (CatLax 0)`) and `DispSigmaContra K H`
+         (`H : Functor (Op (CoAt2 K)) (CatLax 0)`), proving judgmental (`rfl`!) opCartesian factorization
+         `compCat (DispSigma K E) (q, γ) (dispTransport K E x y p u) = (compCat K q p, γ)` and dual
+         Cartesian factorization `compCat (DispSigmaContra K H) (dispTransportContra K H y z q w) (p, α) = (compCat K q p, α)`
+         together with full universal factorization equivalences;
+       - Concrete Gray-enriched 2-cell pre-whiskering inside `LaxPointedCatU1 := DispSigma (CoAt2 (CatLax 1)) idCatLax1`
+         over fibre `SD2B0 := FunCatLax TerminalCat (CatCart 0)`, proving that pre-whiskering a lax-naturality
+         displayed 2-cell along `WalkingArrow.seg` connects two provably distinct fibre 1-cells
+         (`dispSigma_whisker_strict_collapse_empty : ... -> Empty`) via emergent forward `.laxity`;
+    3. **Synthetic Street–Chevalley Adjoint Fibration Theorem (`NC-41b` iii, Street 1974 / Gray 1966)**:
+       - For any native `p : Functor E K` (`E, K : StrictCat 0`), constructs the comma category `(K ↓ p)`
+         and canonical unit-slice functor `Φ_p : E → (K ↓ p)` (`e ↦ (p(e), e, id_{p(e)})`, comma law by `rfl`!),
+       - Proves `ChevalleyFibration E K p ↔ NativeClovenCartesianFibration E K p` (`0` axioms) and extracts
+         contravariant fiber reindexing + unit/composition comparison mates directly from the Chevalley adjunction,
+       - Instantiates positively on product projection `K × F → K` while refuting both unfibred and fibred
+         Street–Chevalley right adjoints on `constOneToArrow : TerminalCat → WalkingArrow` and
+         `diagWalkingArrow : WalkingArrow → WalkingArrow × WalkingArrow` (`-> Empty`).
+-/
+
+import HigherCategory.CransGrayTensorCubes
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 1. Transport-Free Native Displayed Categories (`NativeDispCat` & `NativeDispCatU1`)
+-- ============================================================================
+
+/-- Underlying strict 1-category of any native `K : StrictCat 0`:
+    all three categorical laws (`cIdLeft`, `cIdRight`, `cAssoc`) hold by **`rfl`**! -/
+def nativeUnderlyingCat1 (K : StrictCat 0) : Cat1 :=
+  (Obj K,
+    (fun (x y : Obj K) => Obj (Hom K x y),
+      (fun (x : Obj K) => idCat K x,
+        (fun (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)) => compCat K g f,
+          (fun (_ _ : Obj K) (_ : _) => rfl,
+            (fun (_ _ : Obj K) (_ : _) => rfl,
+              fun (_ _ _ _ : Obj K) (_ : _) (_ : _) (_ : _) => rfl))))))
+
+/-- **Transport-Free Native Displayed Category over `K : StrictCat 0` (`0` `Eq.rec` Base Transports!)**:
+    Because `compCat K (idCat K y) f ≡ f`, `compCat K f (idCat K x) ≡ f`, and
+    `compCat K h (compCat K g f) ≡ compCat K (compCat K h g) f` hold judgmentally in `endash`,
+    `dIdLeft`, `dIdRight`, and `dAssoc` are direct homogeneous equalities (`0` base transports)! -/
+structure NativeDispCat (K : StrictCat 0) where
+  dObj : Obj K -> Type
+  dHom : forall (x y : Obj K), Obj (Hom K x y) -> dObj x -> dObj y -> Type
+  dId : forall (x : Obj K) (u : dObj x), dHom x x (idCat K x) u u
+  dComp :
+    forall (x y z : Obj K)
+      (g : Obj (Hom K y z)) (f : Obj (Hom K x y))
+      (u : dObj x) (v : dObj y) (w : dObj z),
+      dHom y z g v w -> dHom x y f u v -> dHom x z (compCat K g f) u w
+  dIdLeft :
+    forall (x y : Obj K) (f : Obj (Hom K x y))
+      (u : dObj x) (v : dObj y) (m : dHom x y f u v),
+      dComp x y y (idCat K y) f u v v (dId y v) m = m
+  dIdRight :
+    forall (x y : Obj K) (f : Obj (Hom K x y))
+      (u : dObj x) (v : dObj y) (m : dHom x y f u v),
+      dComp x x y f (idCat K x) u u v m (dId x u) = m
+  dAssoc :
+    forall (x0 x1 x2 x3 : Obj K)
+      (h : Obj (Hom K x2 x3)) (g : Obj (Hom K x1 x2)) (f : Obj (Hom K x0 x1))
+      (u0 : dObj x0) (u1 : dObj x1) (u2 : dObj x2) (u3 : dObj x3)
+      (mh : dHom x2 x3 h u2 u3) (mg : dHom x1 x2 g u1 u2) (mf : dHom x0 x1 f u0 u1),
+      dComp x0 x2 x3 h (compCat K g f) u0 u2 u3 mh (dComp x0 x1 x2 g f u0 u1 u2 mg mf) =
+        dComp x0 x1 x3 (compCat K h g) f u0 u1 u3 (dComp x1 x2 x3 h g u1 u2 u3 mh mg) mf
+
+/-- Universe-level-1 transport-free native displayed category over `K : StrictCat 1`
+    (used e.g. for displayed structures over `GrpdCat 0 : StrictCat 1` in `Phase SD-4`). -/
+structure NativeDispCatU1 (K : StrictCat 1) where
+  dObj : Obj K -> Type 1
+  dHom : forall (x y : Obj K), Obj (Hom K x y) -> dObj x -> dObj y -> Type
+  dId : forall (x : Obj K) (u : dObj x), dHom x x (idCat K x) u u
+  dComp :
+    forall (x y z : Obj K)
+      (g : Obj (Hom K y z)) (f : Obj (Hom K x y))
+      (u : dObj x) (v : dObj y) (w : dObj z),
+      dHom y z g v w -> dHom x y f u v -> dHom x z (compCat K g f) u w
+  dIdLeft :
+    forall (x y : Obj K) (f : Obj (Hom K x y))
+      (u : dObj x) (v : dObj y) (m : dHom x y f u v),
+      dComp x y y (idCat K y) f u v v (dId y v) m = m
+  dIdRight :
+    forall (x y : Obj K) (f : Obj (Hom K x y))
+      (u : dObj x) (v : dObj y) (m : dHom x y f u v),
+      dComp x x y f (idCat K x) u u v m (dId x u) = m
+  dAssoc :
+    forall (x0 x1 x2 x3 : Obj K)
+      (h : Obj (Hom K x2 x3)) (g : Obj (Hom K x1 x2)) (f : Obj (Hom K x0 x1))
+      (u0 : dObj x0) (u1 : dObj x1) (u2 : dObj x2) (u3 : dObj x3)
+      (mh : dHom x2 x3 h u2 u3) (mg : dHom x1 x2 g u1 u2) (mf : dHom x0 x1 f u0 u1),
+      dComp x0 x2 x3 h (compCat K g f) u0 u2 u3 mh (dComp x0 x1 x2 g f u0 u1 u2 mg mf) =
+        dComp x0 x1 x3 (compCat K h g) f u0 u1 u3 (dComp x1 x2 x3 h g u1 u2 u3 mh mg) mf
+
+def TotalNativeDispObj (K : StrictCat 0) (D : NativeDispCat K) : Type :=
+  Sigma (x : Obj K), @NativeDispCat.dObj K D x
+
+def TotalNativeDispHom (K : StrictCat 0) (D : NativeDispCat K)
+    (p q : TotalNativeDispObj K D) : Type :=
+  Sigma (f : Obj (Hom K p.fst q.fst)),
+    @NativeDispCat.dHom K D p.fst q.fst f p.snd q.snd
+
+def totalNativeDispId (K : StrictCat 0) (D : NativeDispCat K)
+    (p : TotalNativeDispObj K D) : TotalNativeDispHom K D p p :=
+  (idCat K p.fst, @NativeDispCat.dId K D p.fst p.snd)
+
+def totalNativeDispComp (K : StrictCat 0) (D : NativeDispCat K)
+    (p q r : TotalNativeDispObj K D)
+    (g : TotalNativeDispHom K D q r)
+    (f : TotalNativeDispHom K D p q) :
+    TotalNativeDispHom K D p r :=
+  (compCat K g.fst f.fst,
+   @NativeDispCat.dComp K D p.fst q.fst r.fst g.fst f.fst p.snd q.snd r.snd g.snd f.snd)
+
+/-- Because the base component `compCat K` satisfies `cIdLeft`, `cIdRight`, and `cAssoc` by **`rfl`**,
+    every total-category law reduces to a single `congrArg` over the fiber equality (`0` `Eq.rec` transports)! -/
+theorem totalNativeDisp_idLeft (K : StrictCat 0) (D : NativeDispCat K)
+    (p q : TotalNativeDispObj K D)
+    (f : TotalNativeDispHom K D p q) :
+    totalNativeDispComp K D p q q (totalNativeDispId K D q) f = f :=
+  congrArg
+    (fun (m : @NativeDispCat.dHom K D p.fst q.fst f.fst p.snd q.snd) =>
+      ((f.fst, m) : TotalNativeDispHom K D p q))
+    (@NativeDispCat.dIdLeft K D p.fst q.fst f.fst p.snd q.snd f.snd)
+
+theorem totalNativeDisp_idRight (K : StrictCat 0) (D : NativeDispCat K)
+    (p q : TotalNativeDispObj K D)
+    (f : TotalNativeDispHom K D p q) :
+    totalNativeDispComp K D p p q f (totalNativeDispId K D p) = f :=
+  congrArg
+    (fun (m : @NativeDispCat.dHom K D p.fst q.fst f.fst p.snd q.snd) =>
+      ((f.fst, m) : TotalNativeDispHom K D p q))
+    (@NativeDispCat.dIdRight K D p.fst q.fst f.fst p.snd q.snd f.snd)
+
+theorem totalNativeDisp_assoc (K : StrictCat 0) (D : NativeDispCat K)
+    (p0 p1 p2 p3 : TotalNativeDispObj K D)
+    (h : TotalNativeDispHom K D p2 p3)
+    (g : TotalNativeDispHom K D p1 p2)
+    (f : TotalNativeDispHom K D p0 p1) :
+    totalNativeDispComp K D p0 p2 p3 h (totalNativeDispComp K D p0 p1 p2 g f) =
+      totalNativeDispComp K D p0 p1 p3 (totalNativeDispComp K D p1 p2 p3 h g) f :=
+  congrArg
+    (fun (m : @NativeDispCat.dHom K D p0.fst p3.fst (compCat K h.fst (compCat K g.fst f.fst)) p0.snd p3.snd) =>
+      ((compCat K h.fst (compCat K g.fst f.fst), m) : TotalNativeDispHom K D p0 p3))
+    (@NativeDispCat.dAssoc K D
+      p0.fst p1.fst p2.fst p3.fst
+      h.fst g.fst f.fst
+      p0.snd p1.snd p2.snd p3.snd
+      h.snd g.snd f.snd)
+
+/-- Transport-free total 1-category `∫_K D : Cat1` of any `D : NativeDispCat K`. -/
+def TotalNativeDispCat (K : StrictCat 0) (D : NativeDispCat K) : Cat1 :=
+  (TotalNativeDispObj K D,
+    (TotalNativeDispHom K D,
+      (totalNativeDispId K D,
+        (totalNativeDispComp K D,
+          (totalNativeDisp_idLeft K D,
+            (totalNativeDisp_idRight K D,
+              totalNativeDisp_assoc K D))))))
+
+/-- Strict projection `π_D : ∫_K D → K` whose identity and composition laws hold by **`rfl`**! -/
+def nativeDispProj (K : StrictCat 0) (D : NativeDispCat K) :
+    Functor1 (TotalNativeDispCat K D) (nativeUnderlyingCat1 K) :=
+  (fun (p : TotalNativeDispObj K D) => p.fst,
+    (fun (p q : TotalNativeDispObj K D) (m : TotalNativeDispHom K D p q) => m.fst,
+      (fun (_ : TotalNativeDispObj K D) => rfl,
+       fun (_ _ _ : TotalNativeDispObj K D) (_ : _) (_ : _) => rfl)))
+
+/-- Transport-free vertical fiber 1-category `D_x : Cat1` over `x : Obj K`
+    (`compCat K (idCat K x) (idCat K x) ≡ idCat K x` by `rfl`, so vertical composition needs `0` transports!). -/
+def NativeDispFiberCat (K : StrictCat 0) (D : NativeDispCat K) (x : Obj K) : Cat1 :=
+  (@NativeDispCat.dObj K D x,
+    (fun (u v : @NativeDispCat.dObj K D x) => @NativeDispCat.dHom K D x x (idCat K x) u v,
+      (fun (u : @NativeDispCat.dObj K D x) => @NativeDispCat.dId K D x u,
+        (fun (u v w : @NativeDispCat.dObj K D x)
+             (g : @NativeDispCat.dHom K D x x (idCat K x) v w)
+             (f : @NativeDispCat.dHom K D x x (idCat K x) u v) =>
+          @NativeDispCat.dComp K D x x x (idCat K x) (idCat K x) u v w g f,
+          (fun (u v : @NativeDispCat.dObj K D x) (f : @NativeDispCat.dHom K D x x (idCat K x) u v) =>
+            @NativeDispCat.dIdLeft K D x x (idCat K x) u v f,
+            (fun (u v : @NativeDispCat.dObj K D x) (f : @NativeDispCat.dHom K D x x (idCat K x) u v) =>
+              @NativeDispCat.dIdRight K D x x (idCat K x) u v f,
+              fun (u0 u1 u2 u3 : @NativeDispCat.dObj K D x)
+                  (h : @NativeDispCat.dHom K D x x (idCat K x) u2 u3)
+                  (g : @NativeDispCat.dHom K D x x (idCat K x) u1 u2)
+                  (f : @NativeDispCat.dHom K D x x (idCat K x) u0 u1) =>
+                @NativeDispCat.dAssoc K D x x x x (idCat K x) (idCat K x) (idCat K x) u0 u1 u2 u3 h g f))))))
+
+/-- Constant displayed category `K × F` over native `K : StrictCat 0` for any `F : Cat1`. -/
+def constNativeDispCat (K : StrictCat 0) (F : Cat1) : NativeDispCat K :=
+  @NativeDispCat.mk K
+    (fun (_ : Obj K) => cObj F)
+    (fun (_ _ : Obj K) (_ : _) (u v : cObj F) => cHom F u v)
+    (fun (_ : Obj K) (u : cObj F) => cId F u)
+    (fun (_ _ _ : Obj K) (_ : _) (_ : _) (u v w : cObj F) (g : cHom F v w) (f : cHom F u v) =>
+      cComp F u v w g f)
+    (fun (_ _ : Obj K) (_ : _) (u v : cObj F) (m : cHom F u v) => cIdLeft F u v m)
+    (fun (_ _ : Obj K) (_ : _) (u v : cObj F) (m : cHom F u v) => cIdRight F u v m)
+    (fun (_ _ _ _ : Obj K) (_ : _) (_ : _) (_ : _) (u0 u1 u2 u3 : cObj F)
+         (mh : cHom F u2 u3) (mg : cHom F u1 u2) (mf : cHom F u0 u1) =>
+      cAssoc F u0 u1 u2 u3 mh mg mf)
+
+/-- Transport-free coslice displayed category `(x0 ↓ K)` over `K : StrictCat 0`
+    (`hSet` homs `hSetHom` make `dIdLeft`, `dIdRight`, and `dAssoc` automatic!). -/
+def cosliceNativeDispCat
+    (K : StrictCat 0)
+    (x0 : Obj K)
+    (hSetHom : forall (y : Obj K), IsSetGrpd (Obj (Hom K x0 y))) :
+    NativeDispCat K :=
+  @NativeDispCat.mk K
+    (fun (x : Obj K) => Obj (Hom K x0 x))
+    (fun (x y : Obj K) (f : Obj (Hom K x y)) (u : Obj (Hom K x0 x)) (v : Obj (Hom K x0 y)) =>
+      compCat K f u = v)
+    (fun (_ : Obj K) (_ : _) => rfl)
+    (fun (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y))
+         (u : Obj (Hom K x0 x)) (v : Obj (Hom K x0 y)) (w : Obj (Hom K x0 z))
+         (hg : compCat K g v = w) (hf : compCat K f u = v) =>
+      calc
+        compCat K (compCat K g f) u
+          = compCat K g (compCat K f u) := rfl
+        _ = compCat K g v := congrArg (fun (k : Obj (Hom K x0 y)) => compCat K g k) hf
+        _ = w := hg)
+    (fun (x y : Obj K) (f : Obj (Hom K x y)) (u : Obj (Hom K x0 x)) (v : Obj (Hom K x0 y))
+         (m : compCat K f u = v) =>
+      hSetHom y (compCat K f u) v _ m)
+    (fun (x y : Obj K) (f : Obj (Hom K x y)) (u : Obj (Hom K x0 x)) (v : Obj (Hom K x0 y))
+         (m : compCat K f u = v) =>
+      hSetHom y (compCat K f u) v _ m)
+    (fun (x0' x1 x2 x3 : Obj K)
+         (h : Obj (Hom K x2 x3)) (g : Obj (Hom K x1 x2)) (f : Obj (Hom K x0' x1))
+         (u0 : Obj (Hom K x0 x0')) (u1 : Obj (Hom K x0 x1))
+         (u2 : Obj (Hom K x0 x2)) (u3 : Obj (Hom K x0 x3))
+         (mh : compCat K h u2 = u3) (mg : compCat K g u1 = u2) (mf : compCat K f u0 = u1) =>
+      hSetHom x3 (compCat K (compCat K h g) (compCat K f u0)) u3 _ _)
+
+-- ============================================================================
+-- 2. Native `.en` `v2.5.0` `DispSigma` & `DispSigmaContra` Lax/Gray Totalization (`NC-41b` ii)
+-- ============================================================================
+
+/-- Open `v2.5.0` projection-on-fiber-inclusion holds judgmentally by `rfl`! -/
+theorem dispSigma_fst_intro_rfl
+    (K : StrictCat 0)
+    (E : Functor (CoAt2 K) (CatLax 0))
+    (x : Obj K)
+    (u : Obj (E.map0 x)) :
+    (dispFst K E).map0 ((dispIntro K E x).map0 u) = x :=
+  rfl
+
+/-- Typed opCartesian lift `(x, u) → (y, E[p](u))` in `DispSigma K E`. -/
+def dispLiftCov
+    (K : StrictCat 0)
+    (E : Functor (CoAt2 K) (CatLax 0))
+    (x y : Obj K)
+    (p : Obj (Hom K x y))
+    (u : Obj (E.map0 x)) :
+    Obj (Hom (DispSigma K E) (x, u) (y, (E.map1 p).map0 u)) :=
+  dispTransport K E x y p u
+
+/-- Typed Cartesian lift `(x, H[p](v)) → (y, v)` in `DispSigmaContra K H`. -/
+def dispLiftContra
+    (K : StrictCat 0)
+    (H : Functor (Op (CoAt2 K)) (CatLax 0))
+    (x y : Obj K)
+    (p : Obj (Hom K x y))
+    (v : Obj (H.map0 y)) :
+    Obj (Hom (DispSigmaContra K H) (x, (H.map1 p).map0 v) (y, v)) :=
+  dispTransportContra K H x y p v
+
+/-- Open `v2.5.0` projection on covariant opCartesian `dispTransport` holds by `rfl`! -/
+theorem dispSigma_fst_transport_rfl
+    (K : StrictCat 0)
+    (E : Functor (CoAt2 K) (CatLax 0))
+    (x y : Obj K)
+    (p : Obj (Hom K x y))
+    (u : Obj (E.map0 x)) :
+    (dispFst K E).map1 (x, u) (y, (E.map1 p).map0 u) (dispLiftCov K E x y p u) = p :=
+  rfl
+
+/-- Open `v2.5.0` projection on contravariant Cartesian `dispTransportContra` holds by `rfl`! -/
+theorem dispSigmaContra_fst_transport_rfl
+    (K : StrictCat 0)
+    (H : Functor (Op (CoAt2 K)) (CatLax 0))
+    (x y : Obj K)
+    (p : Obj (Hom K x y))
+    (v : Obj (H.map0 y)) :
+    (dispFstContra K H).map1 (x, (H.map1 p).map0 v) (y, v) (dispLiftContra K H x y p v) = p :=
+  rfl
+
+/-- **Judgmental (`rfl`!) opCartesian Factorization in `DispSigma K E`**:
+    Postcomposing `dispLiftCov K E x y p u : (x, u) → (y, E[p](u))` with ANY morphism
+    `(q, γ) : (y, E[p](u)) → (z, w)` reduces **judgmentally (`rfl`)** to `(q ∘_K p, γ)`! -/
+theorem dispTransport_opCartesian_factor_rfl
+    (K : StrictCat 0)
+    (E : Functor (CoAt2 K) (CatLax 0))
+    (x y z : Obj K)
+    (p : Obj (Hom K x y))
+    (q : Obj (Hom K y z))
+    (u : Obj (E.map0 x))
+    (w : Obj (E.map0 z))
+    (gamma : Obj (Hom (E.map0 z) ((E.map1 q).map0 ((E.map1 p).map0 u)) w)) :
+    let liftP : Obj (Hom (DispSigma K E) (x, u) (y, (E.map1 p).map0 u)) := dispTransport K E x y p u
+    let morQ : Obj (Hom (DispSigma K E) (y, (E.map1 p).map0 u) (z, w)) := (q, gamma)
+    compCat (DispSigma K E) (x, u) (y, (E.map1 p).map0 u) (z, w) morQ liftP =
+      ((compCat K q p, gamma) : Obj (Hom (DispSigma K E) (x, u) (z, w))) :=
+  rfl
+
+/-- **Universal opCartesian Equivalence of `dispTransport` over `hSet`-Hom Base `K`**:
+    Morphisms `(y, E[p](u)) → (z, w)` over `q` are canonically equivalent to morphisms
+    `(x, u) → (z, w)` over `q ∘_K p`! -/
+def dispTransport_opCartesian_equiv
+    (K : StrictCat 0)
+    {x y z : Obj K}
+    (hSetBase : IsSetGrpd (Obj (Hom K x z)))
+    (E : Functor (CoAt2 K) (CatLax 0))
+    (p : Obj (Hom K x y))
+    (q : Obj (Hom K y z))
+    (u : Obj (E.map0 x))
+    (w : Obj (E.map0 z)) :
+    Obj (Hom (E.map0 z) ((E.map1 q).map0 ((E.map1 p).map0 u)) w) ≃
+      Sigma (m : Obj (Hom (DispSigma K E) (x, u) (z, w))), m.fst = compCat K q p :=
+  (fun (gamma : Obj (Hom (E.map0 z) ((E.map1 q).map0 ((E.map1 p).map0 u)) w)) =>
+    let liftP : Obj (Hom (DispSigma K E) (x, u) (y, (E.map1 p).map0 u)) := dispTransport K E x y p u
+    let morQ : Obj (Hom (DispSigma K E) (y, (E.map1 p).map0 u) (z, w)) := (q, gamma)
+    (compCat (DispSigma K E) (x, u) (y, (E.map1 p).map0 u) (z, w) morQ liftP,
+     rfl),
+   (fun (pair : Sigma (m : Obj (Hom (DispSigma K E) (x, u) (z, w))), m.fst = compCat K q p) =>
+     Eq.ndrec
+       (Obj (Hom K x z))
+       pair.fst.fst
+       (fun (r : Obj (Hom K x z)) => Obj (Hom (E.map0 z) ((E.map1 r).map0 u) w))
+       pair.fst.snd
+       (compCat K q p)
+       pair.snd,
+    (fun (_ : Obj (Hom (E.map0 z) ((E.map1 q).map0 ((E.map1 p).map0 u)) w)) => rfl,
+     fun (pair : Sigma (m : Obj (Hom (DispSigma K E) (x, u) (z, w))), m.fst = compCat K q p) =>
+      let fibBack : Obj (Hom (E.map0 z) ((E.map1 q).map0 ((E.map1 p).map0 u)) w) :=
+        Eq.ndrec
+          (Obj (Hom K x z))
+          pair.fst.fst
+          (fun (r : Obj (Hom K x z)) => Obj (Hom (E.map0 z) ((E.map1 r).map0 u) w))
+          pair.fst.snd
+          (compCat K q p)
+          pair.snd
+      let roundPair : Sigma (m : Obj (Hom (DispSigma K E) (x, u) (z, w))), m.fst = compCat K q p :=
+        (((compCat K q p, fibBack) : Obj (Hom (DispSigma K E) (x, u) (z, w))), rfl)
+      sigma_prop_ext
+        (Obj (Hom (DispSigma K E) (x, u) (z, w)))
+        (fun m => m.fst = compCat K q p)
+        (fun m => hSetBase m.fst (compCat K q p))
+        roundPair
+        pair
+        (Eq.rec
+          (Obj (Hom K x z))
+          pair.fst.fst
+          (fun (r : Obj (Hom K x z)) (hr : pair.fst.fst = r) =>
+            ((r,
+              Eq.ndrec
+                (Obj (Hom K x z))
+                pair.fst.fst
+                (fun (r0 : Obj (Hom K x z)) => Obj (Hom (E.map0 z) ((E.map1 r0).map0 u) w))
+                pair.fst.snd
+                r
+                hr) : Obj (Hom (DispSigma K E) (x, u) (z, w))) = pair.fst)
+          rfl
+          (compCat K q p)
+          pair.snd))))
+
+/-- **Dual Judgmental (`rfl`!) Cartesian Factorization in `DispSigmaContra K H`**:
+    Precomposing `dispLiftContra K H y z q w : (y, H[q](w)) → (z, w)` with ANY morphism
+    `(p, α) : (x, u) → (y, H[q](w))` reduces **judgmentally (`rfl`)** to `(q ∘_K p, α)`! -/
+theorem dispTransportContra_cartesian_factor_rfl
+    (K : StrictCat 0)
+    (H : Functor (Op (CoAt2 K)) (CatLax 0))
+    (x y z : Obj K)
+    (p : Obj (Hom K x y))
+    (q : Obj (Hom K y z))
+    (u : Obj (H.map0 x))
+    (w : Obj (H.map0 z))
+    (alpha : Obj (Hom (H.map0 x) u ((H.map1 p).map0 ((H.map1 q).map0 w)))) :
+    let liftQ : Obj (Hom (DispSigmaContra K H) (y, (H.map1 q).map0 w) (z, w)) := dispTransportContra K H y z q w
+    let morP : Obj (Hom (DispSigmaContra K H) (x, u) (y, (H.map1 q).map0 w)) := (p, alpha)
+    compCat (DispSigmaContra K H) (x, u) (y, (H.map1 q).map0 w) (z, w) liftQ morP =
+      ((compCat K q p, alpha) : Obj (Hom (DispSigmaContra K H) (x, u) (z, w))) :=
+  rfl
+
+-- Concrete `NC-41b` (ii) Gray-enriched `DispSigma` emergent forward-laxity 2-cell pre-whiskering:
+def SD2B0 : StrictCat 1 :=
+  FunCatLax TerminalCat (CatCart 0)
+
+def SD2DomU1 : StrictCat 1 :=
+  ProdCat WalkingArrow SD2B0
+
+def sd2DomFst : Functor SD2DomU1 WalkingArrow :=
+  fun^f (p : WalkingArrow × SD2B0) : WalkingArrow => p.fst
+
+def sd2ArrowF0 : Functor WalkingArrow SD2B0 :=
+  walkingArrowRec SD2B0 gf2U0 gf2U1 gf2B0Path2
+
+def sd2ArrowF1 : Functor WalkingArrow SD2B0 :=
+  walkingArrowRec SD2B0 gf2U0 gf2U1 gf2B0Path1
+
+def sd2ArrowThetaLax : Obj (Hom (FunCatLax WalkingArrow SD2B0) sd2ArrowF0 sd2ArrowF1) :=
+  walkingArrowIndLax
+    SD2B0
+    sd2ArrowF0
+    sd2ArrowF1
+    (idCat SD2B0 gf2U0)
+    (idCat SD2B0 gf2U1)
+    gf2B0Mu
+
+def sd2PrecompAlongDomFst :
+    Functor (FunCatLax WalkingArrow SD2B0) (FunCatLax SD2DomU1 SD2B0) :=
+  (precompGray SD2DomU1 WalkingArrow SD2B0).map0 sd2DomFst
+
+def sd2G0 : Functor SD2DomU1 SD2B0 :=
+  sd2PrecompAlongDomFst.map0 sd2ArrowF0
+
+def sd2G1 : Functor SD2DomU1 SD2B0 :=
+  sd2PrecompAlongDomFst.map0 sd2ArrowF1
+
+def sd2ThetaLaxU1 : Obj (Hom (FunCatLax SD2DomU1 SD2B0) sd2G0 sd2G1) :=
+  sd2PrecompAlongDomFst.map1 sd2ArrowThetaLax
+
+def idCatLax1 : Functor (CatLax 1) (CatLax 1) :=
+  fun^f (C : CatLax 1) : CatLax 1 => C
+
+/-- Universal Lax-Pointed Gray Category at level 1 (`DispSigma (CoAt2 (CatLax 1)) idCatLax1`). -/
+def LaxPointedCatU1 : GrayCat 2 :=
+  DispSigma (CoAt2 (CatLax 1)) idCatLax1
+
+def sd2PtA : Obj LaxPointedCatU1 :=
+  (SD2DomU1, (WalkingArrow.zero, gf2U0))
+
+def sd2PtB : Obj LaxPointedCatU1 :=
+  (SD2DomU1, (WalkingArrow.one, gf2U0))
+
+def sd2PtC : Obj LaxPointedCatU1 :=
+  (SD2B0, gf2U1)
+
+def sd2MorSeg : Obj (Hom LaxPointedCatU1 sd2PtA sd2PtB) :=
+  (idCat (CoAt2 (CatLax 1)) SD2DomU1, (WalkingArrow.seg, idCat SD2B0 gf2U0))
+
+def sd2Map0 : Obj (Hom LaxPointedCatU1 sd2PtB sd2PtC) :=
+  (sd2G1, idCat SD2B0 gf2U1)
+
+def sd2Map1 : Obj (Hom LaxPointedCatU1 sd2PtB sd2PtC) :=
+  (sd2G0, idCat SD2B0 gf2U1)
+
+def sd2TwoCellRaw :
+    Sigma (thetaB : Obj (Hom (FunCatLax SD2DomU1 SD2B0) sd2G0 sd2G1)),
+      Obj
+        (Hom
+          (Hom SD2B0 (sd2G1.map0 (WalkingArrow.one, gf2U0)) gf2U1)
+          (compCat SD2B0 (idCat SD2B0 gf2U1) (thetaB.atObj (WalkingArrow.one, gf2U0)))
+          (idCat SD2B0 gf2U1)) :=
+  (sd2ThetaLaxU1, idCat (Hom SD2B0 gf2U1 gf2U1) (idCat SD2B0 gf2U1))
+
+/-- Displayed 2-cell `(θ_B, id) : sd2Map0 ⇒ sd2Map1` in `LaxPointedCatU1`:
+    its fibre component at `sd2PtB` is the identity `id_{id_{U1}}`, while its base 2-cell
+    `sd2ThetaLaxU1 : sd2G0 ⇒_lax sd2G1` carries non-trivial `.laxity` `gf2B0Mu`! -/
+def sd2TwoCell : Obj (Hom (Hom LaxPointedCatU1 sd2PtB sd2PtC) sd2Map0 sd2Map1) :=
+  sd2TwoCellRaw
+
+/-- Pre-whiskering `sd2TwoCell` along `sd2MorSeg : sd2PtA → sd2PtB` inside native `DispSigma`! -/
+def sd2Whiskered2Cell :
+    Obj
+      (Hom
+        (Hom LaxPointedCatU1 sd2PtA sd2PtC)
+        (compCat LaxPointedCatU1 sd2Map0 sd2MorSeg)
+        (compCat LaxPointedCatU1 sd2Map1 sd2MorSeg)) :=
+  (precompCat LaxPointedCatU1 sd2PtA sd2PtB sd2PtC sd2MorSeg).map1 sd2TwoCell
+
+theorem dispSigma_whisker_src_fib_rfl :
+    (compCat LaxPointedCatU1 sd2Map0 sd2MorSeg).snd = gf2B0Path1 :=
+  rfl
+
+theorem dispSigma_whisker_dst_fib_rfl :
+    (compCat LaxPointedCatU1 sd2Map1 sd2MorSeg).snd = gf2B0Path2 :=
+  rfl
+
+/-- **`NC-41b` (ii) Emergent Laxity Non-Collapse (`dispSigma_whisker_strict_collapse_empty`)**:
+    Even though `sd2TwoCell` has **identity** fibre component `id` over `sd2PtB`, pre-whiskering
+    along `sd2MorSeg` in `DispSigma` lands between two **provably distinct** fibre 1-cells
+    `gf2B0Path1 ≠ gf2B0Path2` (`-> Empty`), connected exclusively by the emergent forward
+    `.laxity` 2-cell `sd2Whiskered2Cell.snd : gf2B0Path1 ⇒_{SD2B0} gf2B0Path2`! -/
+theorem dispSigma_whisker_strict_collapse_empty
+    (hCollapse :
+      (compCat LaxPointedCatU1 sd2Map0 sd2MorSeg).snd =
+        (compCat LaxPointedCatU1 sd2Map1 sd2MorSeg).snd) :
+    Empty :=
+  gf2B0Path1_ne_Path2 hCollapse
+
+-- ============================================================================
+-- 3. Synthetic Street–Chevalley Adjoint Fibration Theorem (`NC-41b` iii, `0` Axioms)
+-- ============================================================================
+
+/-- Objects of the comma category `(K ↓ p)` for native `p : Functor E K`:
+    triples `(x : Obj K, e : Obj E, f : x →_K p(e))`. -/
+structure ChevalleyCommaObj (E K : StrictCat 0) (p : Functor E K) where
+  baseObj : Obj K
+  totObj : Obj E
+  commaMor : Obj (Hom K baseObj (p.map0 totObj))
+
+/-- Morphisms `(x0, e0, f0) → (x1, e1, f1)` in `(K ↓ p)`:
+    pairs `(h : x0 →_K x1, u : e0 →_E e1)` such that `p(u) ∘_K f0 = f1 ∘_K h`. -/
+structure ChevalleyCommaHom (E K : StrictCat 0) (p : Functor E K)
+    (c0 c1 : ChevalleyCommaObj E K p) where
+  baseMor : Obj (Hom K (@ChevalleyCommaObj.baseObj E K p c0) (@ChevalleyCommaObj.baseObj E K p c1))
+  totMor : Obj (Hom E (@ChevalleyCommaObj.totObj E K p c0) (@ChevalleyCommaObj.totObj E K p c1))
+  commSq :
+    compCat K (p.map1 totMor) (@ChevalleyCommaObj.commaMor E K p c0) =
+      compCat K (@ChevalleyCommaObj.commaMor E K p c1) baseMor
+
+/-- Identity in `(K ↓ p)`: because `p.map1 (idCat E e) ≡ idCat K (p(e))` and
+    `id ∘ f ≡ f ≡ f ∘ id` hold by **`rfl`** in `StrictCat 0`, `commSq` is **`rfl`**! -/
+def chevalleyCommaId (E K : StrictCat 0) (p : Functor E K)
+    (c : ChevalleyCommaObj E K p) : ChevalleyCommaHom E K p c c :=
+  @ChevalleyCommaHom.mk E K p c c
+    (idCat K (@ChevalleyCommaObj.baseObj E K p c))
+    (idCat E (@ChevalleyCommaObj.totObj E K p c))
+    rfl
+
+/-- Composition in `(K ↓ p)`: because `p.map1 (v ∘_E u) ≡ p.map1 v ∘_K p.map1 u` and
+    `(a ∘ b) ∘ c ≡ a ∘ (b ∘ c)` hold by **`rfl`**, pasting two comma squares requires `0` associativity lemmas! -/
+def chevalleyCommaComp (E K : StrictCat 0) (p : Functor E K)
+    (c0 c1 c2 : ChevalleyCommaObj E K p)
+    (g : ChevalleyCommaHom E K p c1 c2)
+    (f : ChevalleyCommaHom E K p c0 c1) :
+    ChevalleyCommaHom E K p c0 c2 :=
+  @ChevalleyCommaHom.mk E K p c0 c2
+    (compCat K (@ChevalleyCommaHom.baseMor E K p c1 c2 g) (@ChevalleyCommaHom.baseMor E K p c0 c1 f))
+    (compCat E (@ChevalleyCommaHom.totMor E K p c1 c2 g) (@ChevalleyCommaHom.totMor E K p c0 c1 f))
+    (calc
+      compCat K
+        (p.map1 (compCat E (@ChevalleyCommaHom.totMor E K p c1 c2 g) (@ChevalleyCommaHom.totMor E K p c0 c1 f)))
+        (@ChevalleyCommaObj.commaMor E K p c0)
+        = compCat K
+            (p.map1 (@ChevalleyCommaHom.totMor E K p c1 c2 g))
+            (compCat K (p.map1 (@ChevalleyCommaHom.totMor E K p c0 c1 f)) (@ChevalleyCommaObj.commaMor E K p c0)) :=
+          rfl
+      _ = compCat K
+            (p.map1 (@ChevalleyCommaHom.totMor E K p c1 c2 g))
+            (compCat K (@ChevalleyCommaObj.commaMor E K p c1) (@ChevalleyCommaHom.baseMor E K p c0 c1 f)) :=
+          congrArg
+            (fun (z : Obj (Hom K (@ChevalleyCommaObj.baseObj E K p c0) (p.map0 (@ChevalleyCommaObj.totObj E K p c1)))) =>
+              compCat K (p.map1 (@ChevalleyCommaHom.totMor E K p c1 c2 g)) z)
+            (@ChevalleyCommaHom.commSq E K p c0 c1 f)
+      _ = compCat K
+            (compCat K (p.map1 (@ChevalleyCommaHom.totMor E K p c1 c2 g)) (@ChevalleyCommaObj.commaMor E K p c1))
+            (@ChevalleyCommaHom.baseMor E K p c0 c1 f) :=
+          rfl
+      _ = compCat K
+            (compCat K (@ChevalleyCommaObj.commaMor E K p c2) (@ChevalleyCommaHom.baseMor E K p c1 c2 g))
+            (@ChevalleyCommaHom.baseMor E K p c0 c1 f) :=
+          congrArg
+            (fun (z : Obj (Hom K (@ChevalleyCommaObj.baseObj E K p c1) (p.map0 (@ChevalleyCommaObj.totObj E K p c2)))) =>
+              compCat K z (@ChevalleyCommaHom.baseMor E K p c0 c1 f))
+            (@ChevalleyCommaHom.commSq E K p c1 c2 g)
+      _ = compCat K
+            (@ChevalleyCommaObj.commaMor E K p c2)
+            (compCat K (@ChevalleyCommaHom.baseMor E K p c1 c2 g) (@ChevalleyCommaHom.baseMor E K p c0 c1 f)) :=
+          rfl)
+
+/-- Canonical Street–Chevalley unit-slice comparison functor `Φ_p : E → (K ↓ p)`
+    (`e ↦ (p(e), e, id_{p(e)})`, `u ↦ (p(u), u)` with `commSq = rfl`!). -/
+def chevalleyUnitObj (E K : StrictCat 0) (p : Functor E K) (e : Obj E) :
+    ChevalleyCommaObj E K p :=
+  @ChevalleyCommaObj.mk E K p (p.map0 e) e (idCat K (p.map0 e))
+
+def chevalleyUnitMor (E K : StrictCat 0) (p : Functor E K)
+    {e0 e1 : Obj E} (u : Obj (Hom E e0 e1)) :
+    ChevalleyCommaHom E K p (chevalleyUnitObj E K p e0) (chevalleyUnitObj E K p e1) :=
+  @ChevalleyCommaHom.mk E K p
+    (chevalleyUnitObj E K p e0)
+    (chevalleyUnitObj E K p e1)
+    (p.map1 u)
+    u
+    rfl
+
+def eqToNativeHom (K : StrictCat 0) (x y : Obj K) (h : x = y) : Obj (Hom K x y) :=
+  Eq.ndrec (Obj K) x (fun z => Obj (Hom K x z)) (idCat K x) y h
+
+theorem eqToNativeHom_rfl (K : StrictCat 0) (x : Obj K) :
+    eqToNativeHom K x x rfl = idCat K x :=
+  rfl
+
+/-- **Unfibred Comma Right Adjoint Witness (`Φ_p ⊣ R_p`)**:
+    Even without requiring `p(R_p(c)) = baseObj(c)`, any right adjoint `R_p` to `Φ_p : E → (K ↓ p)`
+    supplies an object `radjObj c : Obj E` and counit `ε_c : Φ_p(R_p(c)) →_{(K ↓ p)} c`! -/
+structure UnfibredCommaRightAdj (E K : StrictCat 0) (p : Functor E K) where
+  radjObj : ChevalleyCommaObj E K p -> Obj E
+  radjCounit :
+    forall (c : ChevalleyCommaObj E K p),
+      ChevalleyCommaHom E K p (chevalleyUnitObj E K p (radjObj c)) c
+  radjLift :
+    forall (e0 : Obj E) (c : ChevalleyCommaObj E K p),
+      ChevalleyCommaHom E K p (chevalleyUnitObj E K p e0) c ->
+        Obj (Hom E e0 (radjObj c))
+  radjLiftComm :
+    forall (e0 : Obj E) (c : ChevalleyCommaObj E K p)
+      (m : ChevalleyCommaHom E K p (chevalleyUnitObj E K p e0) c),
+      chevalleyCommaComp E K p
+        (chevalleyUnitObj E K p e0)
+        (chevalleyUnitObj E K p (radjObj c))
+        c
+        (radjCounit c)
+        (chevalleyUnitMor E K p (radjLift e0 c m)) = m
+
+/-- **Street–Chevalley Fibred Adjoint Fibration (`ChevalleyFibration E K p`, Street 1974 / Gray 1966)**:
+    A `K`-fibred right adjoint `R_p` to `Φ_p : E → (K ↓ p)`:
+    - `liftObj c : Obj E` strictly over `c.baseObj` (`liftOver : p(liftObj c) = c.baseObj`),
+    - counit `(eqToNativeHom liftOver, cartMor c) : Φ_p(liftObj c) → c`,
+    - universal comma-adjunction factorization: every comma morphism `m : Φ_p(e0) → c`
+      (`m = (h : p(e0) → x, w : e0 → e)` with `p(w) = f ∘_K h`) factors uniquely as
+      `u : e0 →_E liftObj c` over `h` with `cartMor c ∘_E u = w`! -/
+structure ChevalleyFibration (E K : StrictCat 0) (p : Functor E K) where
+  liftObj : ChevalleyCommaObj E K p -> Obj E
+  liftOver :
+    forall (c : ChevalleyCommaObj E K p),
+      p.map0 (liftObj c) = @ChevalleyCommaObj.baseObj E K p c
+  cartMor :
+    forall (c : ChevalleyCommaObj E K p),
+      Obj (Hom E (liftObj c) (@ChevalleyCommaObj.totObj E K p c))
+  cartOver :
+    forall (c : ChevalleyCommaObj E K p),
+      p.map1 (cartMor c) =
+        compCat K
+          (@ChevalleyCommaObj.commaMor E K p c)
+          (eqToNativeHom K (p.map0 (liftObj c)) (@ChevalleyCommaObj.baseObj E K p c) (liftOver c))
+  adjFactor :
+    forall (e0 : Obj E) (c : ChevalleyCommaObj E K p),
+      ChevalleyCommaHom E K p (chevalleyUnitObj E K p e0) c ->
+        Obj (Hom E e0 (liftObj c))
+  adjFactorBase :
+    forall (e0 : Obj E) (c : ChevalleyCommaObj E K p)
+      (m : ChevalleyCommaHom E K p (chevalleyUnitObj E K p e0) c),
+      compCat K
+        (eqToNativeHom K (p.map0 (liftObj c)) (@ChevalleyCommaObj.baseObj E K p c) (liftOver c))
+        (p.map1 (adjFactor e0 c m)) =
+      @ChevalleyCommaHom.baseMor E K p (chevalleyUnitObj E K p e0) c m
+  adjFactorTot :
+    forall (e0 : Obj E) (c : ChevalleyCommaObj E K p)
+      (m : ChevalleyCommaHom E K p (chevalleyUnitObj E K p e0) c),
+      compCat E (cartMor c) (adjFactor e0 c m) =
+        @ChevalleyCommaHom.totMor E K p (chevalleyUnitObj E K p e0) c m
+  adjFactorUnique :
+    forall (e0 : Obj E) (c : ChevalleyCommaObj E K p)
+      (m : ChevalleyCommaHom E K p (chevalleyUnitObj E K p e0) c)
+      (u : Obj (Hom E e0 (liftObj c))),
+      compCat K
+        (eqToNativeHom K (p.map0 (liftObj c)) (@ChevalleyCommaObj.baseObj E K p c) (liftOver c))
+        (p.map1 u) =
+        @ChevalleyCommaHom.baseMor E K p (chevalleyUnitObj E K p e0) c m ->
+      compCat E (cartMor c) u =
+        @ChevalleyCommaHom.totMor E K p (chevalleyUnitObj E K p e0) c m ->
+      u = adjFactor e0 c m
+
+/-- Cloven native Cartesian fibration structure on `p : Functor E K` (`E, K : StrictCat 0`). -/
+structure NativeClovenCartesianFibration (E K : StrictCat 0) (p : Functor E K) where
+  srcLift : forall (x : Obj K) (e : Obj E), Obj (Hom K x (p.map0 e)) -> Obj E
+  srcOver :
+    forall (x : Obj K) (e : Obj E) (f : Obj (Hom K x (p.map0 e))),
+      p.map0 (srcLift x e f) = x
+  cartLift :
+    forall (x : Obj K) (e : Obj E) (f : Obj (Hom K x (p.map0 e))),
+      Obj (Hom E (srcLift x e f) e)
+  cartLiftOver :
+    forall (x : Obj K) (e : Obj E) (f : Obj (Hom K x (p.map0 e))),
+      p.map1 (cartLift x e f) =
+        compCat K f (eqToNativeHom K (p.map0 (srcLift x e f)) x (srcOver x e f))
+  fill :
+    forall (x : Obj K) (e0 e : Obj E) (f : Obj (Hom K x (p.map0 e)))
+      (h : Obj (Hom K (p.map0 e0) x)) (w : Obj (Hom E e0 e)),
+      p.map1 w = compCat K f h ->
+      Obj (Hom E e0 (srcLift x e f))
+  fillBase :
+    forall (x : Obj K) (e0 e : Obj E) (f : Obj (Hom K x (p.map0 e)))
+      (h : Obj (Hom K (p.map0 e0) x)) (w : Obj (Hom E e0 e))
+      (hw : p.map1 w = compCat K f h),
+      compCat K (eqToNativeHom K (p.map0 (srcLift x e f)) x (srcOver x e f)) (p.map1 (fill x e0 e f h w hw)) = h
+  fillTot :
+    forall (x : Obj K) (e0 e : Obj E) (f : Obj (Hom K x (p.map0 e)))
+      (h : Obj (Hom K (p.map0 e0) x)) (w : Obj (Hom E e0 e))
+      (hw : p.map1 w = compCat K f h),
+      compCat E (cartLift x e f) (fill x e0 e f h w hw) = w
+  fillUnique :
+    forall (x : Obj K) (e0 e : Obj E) (f : Obj (Hom K x (p.map0 e)))
+      (h : Obj (Hom K (p.map0 e0) x)) (w : Obj (Hom E e0 e))
+      (hw : p.map1 w = compCat K f h)
+      (u : Obj (Hom E e0 (srcLift x e f))),
+      compCat K (eqToNativeHom K (p.map0 (srcLift x e f)) x (srcOver x e f)) (p.map1 u) = h ->
+      compCat E (cartLift x e f) u = w ->
+      u = fill x e0 e f h w hw
+
+/-- **Street–Chevalley Forward Theorem (`chevalleyToNativeClovenCartesian`, `0` Axioms)**:
+    Every Street–Chevalley fibred comma right adjoint `Φ_p ⊣ R_p` synthetically yields
+    cloven Cartesian lifts over `p : Functor E K`! -/
+def chevalleyToNativeClovenCartesian
+    (E K : StrictCat 0) (p : Functor E K)
+    (ch : ChevalleyFibration E K p) :
+    NativeClovenCartesianFibration E K p :=
+  let mkC := fun (x : Obj K) (e : Obj E) (f : Obj (Hom K x (p.map0 e))) =>
+    @ChevalleyCommaObj.mk E K p x e f
+  let mkM := fun (x : Obj K) (e0 e : Obj E) (f : Obj (Hom K x (p.map0 e)))
+                 (h : Obj (Hom K (p.map0 e0) x)) (w : Obj (Hom E e0 e))
+                 (hw : p.map1 w = compCat K f h) =>
+    @ChevalleyCommaHom.mk E K p (chevalleyUnitObj E K p e0) (mkC x e f) h w hw
+  @NativeClovenCartesianFibration.mk E K p
+    (fun x e f => @ChevalleyFibration.liftObj E K p ch (mkC x e f))
+    (fun x e f => @ChevalleyFibration.liftOver E K p ch (mkC x e f))
+    (fun x e f => @ChevalleyFibration.cartMor E K p ch (mkC x e f))
+    (fun x e f => @ChevalleyFibration.cartOver E K p ch (mkC x e f))
+    (fun x e0 e f h w hw => @ChevalleyFibration.adjFactor E K p ch e0 (mkC x e f) (mkM x e0 e f h w hw))
+    (fun x e0 e f h w hw => @ChevalleyFibration.adjFactorBase E K p ch e0 (mkC x e f) (mkM x e0 e f h w hw))
+    (fun x e0 e f h w hw => @ChevalleyFibration.adjFactorTot E K p ch e0 (mkC x e f) (mkM x e0 e f h w hw))
+    (fun x e0 e f h w hw u huB huT =>
+      @ChevalleyFibration.adjFactorUnique E K p ch e0 (mkC x e f) (mkM x e0 e f h w hw) u huB huT)
+
+/-- **Street–Chevalley Converse Theorem (`nativeClovenCartesianToChevalley`, `0` Axioms)**:
+    Every cloven native Cartesian fibration on `p : Functor E K` assembles directly into a
+    Street–Chevalley fibred comma right adjoint `Φ_p ⊣ R_p` (because `p(w) ∘_K id_{p(e0)} ≡ p(w)` by `rfl`!)! -/
+def nativeClovenCartesianToChevalley
+    (E K : StrictCat 0) (p : Functor E K)
+    (fib : NativeClovenCartesianFibration E K p) :
+    ChevalleyFibration E K p :=
+  @ChevalleyFibration.mk E K p
+    (fun c =>
+      @NativeClovenCartesianFibration.srcLift E K p fib
+        (@ChevalleyCommaObj.baseObj E K p c)
+        (@ChevalleyCommaObj.totObj E K p c)
+        (@ChevalleyCommaObj.commaMor E K p c))
+    (fun c =>
+      @NativeClovenCartesianFibration.srcOver E K p fib
+        (@ChevalleyCommaObj.baseObj E K p c)
+        (@ChevalleyCommaObj.totObj E K p c)
+        (@ChevalleyCommaObj.commaMor E K p c))
+    (fun c =>
+      @NativeClovenCartesianFibration.cartLift E K p fib
+        (@ChevalleyCommaObj.baseObj E K p c)
+        (@ChevalleyCommaObj.totObj E K p c)
+        (@ChevalleyCommaObj.commaMor E K p c))
+    (fun c =>
+      @NativeClovenCartesianFibration.cartLiftOver E K p fib
+        (@ChevalleyCommaObj.baseObj E K p c)
+        (@ChevalleyCommaObj.totObj E K p c)
+        (@ChevalleyCommaObj.commaMor E K p c))
+    (fun e0 c m =>
+      @NativeClovenCartesianFibration.fill E K p fib
+        (@ChevalleyCommaObj.baseObj E K p c)
+        e0
+        (@ChevalleyCommaObj.totObj E K p c)
+        (@ChevalleyCommaObj.commaMor E K p c)
+        (@ChevalleyCommaHom.baseMor E K p (chevalleyUnitObj E K p e0) c m)
+        (@ChevalleyCommaHom.totMor E K p (chevalleyUnitObj E K p e0) c m)
+        (@ChevalleyCommaHom.commSq E K p (chevalleyUnitObj E K p e0) c m))
+    (fun e0 c m =>
+      @NativeClovenCartesianFibration.fillBase E K p fib
+        (@ChevalleyCommaObj.baseObj E K p c)
+        e0
+        (@ChevalleyCommaObj.totObj E K p c)
+        (@ChevalleyCommaObj.commaMor E K p c)
+        (@ChevalleyCommaHom.baseMor E K p (chevalleyUnitObj E K p e0) c m)
+        (@ChevalleyCommaHom.totMor E K p (chevalleyUnitObj E K p e0) c m)
+        (@ChevalleyCommaHom.commSq E K p (chevalleyUnitObj E K p e0) c m))
+    (fun e0 c m =>
+      @NativeClovenCartesianFibration.fillTot E K p fib
+        (@ChevalleyCommaObj.baseObj E K p c)
+        e0
+        (@ChevalleyCommaObj.totObj E K p c)
+        (@ChevalleyCommaObj.commaMor E K p c)
+        (@ChevalleyCommaHom.baseMor E K p (chevalleyUnitObj E K p e0) c m)
+        (@ChevalleyCommaHom.totMor E K p (chevalleyUnitObj E K p e0) c m)
+        (@ChevalleyCommaHom.commSq E K p (chevalleyUnitObj E K p e0) c m))
+    (fun e0 c m u huB huT =>
+      @NativeClovenCartesianFibration.fillUnique E K p fib
+        (@ChevalleyCommaObj.baseObj E K p c)
+        e0
+        (@ChevalleyCommaObj.totObj E K p c)
+        (@ChevalleyCommaObj.commaMor E K p c)
+        (@ChevalleyCommaHom.baseMor E K p (chevalleyUnitObj E K p e0) c m)
+        (@ChevalleyCommaHom.totMor E K p (chevalleyUnitObj E K p e0) c m)
+        (@ChevalleyCommaHom.commSq E K p (chevalleyUnitObj E K p e0) c m)
+        u huB huT)
+
+/-- **Judgmental (`rfl`!) Street–Chevalley Round-Trip Equivalence**:
+    `ChevalleyFibration E K p ≃ NativeClovenCartesianFibration E K p`! -/
+def chevalleyFibration_equiv_nativeClovenCartesian
+    (E K : StrictCat 0) (p : Functor E K) :
+    ChevalleyFibration E K p ≃ NativeClovenCartesianFibration E K p :=
+  (chevalleyToNativeClovenCartesian E K p,
+   (nativeClovenCartesianToChevalley E K p,
+    (fun (_ : ChevalleyFibration E K p) => rfl,
+     fun (_ : NativeClovenCartesianFibration E K p) => rfl)))
+
+/--Forgetful bridge `ChevalleyFibration E K p → UnfibredCommaRightAdj E K p`
+   (when `K` has `hSet` hom-types so `ChevalleyCommaHom` equality reduces to `(baseMor, totMor)`). -/
+def chevalleyToUnfibredCommaRightAdj
+    (E K : StrictCat 0) (p : Functor E K)
+    (hSetK : forall (x y : Obj K), IsSetGrpd (Obj (Hom K x y)))
+    (ch : ChevalleyFibration E K p) :
+    UnfibredCommaRightAdj E K p :=
+  @UnfibredCommaRightAdj.mk E K p
+    (@ChevalleyFibration.liftObj E K p ch)
+    (fun c =>
+      @ChevalleyCommaHom.mk E K p
+        (chevalleyUnitObj E K p (@ChevalleyFibration.liftObj E K p ch c))
+        c
+        (eqToNativeHom K (p.map0 (@ChevalleyFibration.liftObj E K p ch c))
+          (@ChevalleyCommaObj.baseObj E K p c)
+          (@ChevalleyFibration.liftOver E K p ch c))
+        (@ChevalleyFibration.cartMor E K p ch c)
+        (@ChevalleyFibration.cartOver E K p ch c))
+    (@ChevalleyFibration.adjFactor E K p ch)
+    (fun e0 c m =>
+      let lhs :=
+        chevalleyCommaComp E K p
+          (chevalleyUnitObj E K p e0)
+          (chevalleyUnitObj E K p (@ChevalleyFibration.liftObj E K p ch c))
+          c
+          (@ChevalleyCommaHom.mk E K p
+            (chevalleyUnitObj E K p (@ChevalleyFibration.liftObj E K p ch c))
+            c
+            (eqToNativeHom K (p.map0 (@ChevalleyFibration.liftObj E K p ch c))
+              (@ChevalleyCommaObj.baseObj E K p c)
+              (@ChevalleyFibration.liftOver E K p ch c))
+            (@ChevalleyFibration.cartMor E K p ch c)
+            (@ChevalleyFibration.cartOver E K p ch c))
+          (chevalleyUnitMor E K p (@ChevalleyFibration.adjFactor E K p ch e0 c m))
+      let hBase :
+          @ChevalleyCommaHom.baseMor E K p (chevalleyUnitObj E K p e0) c lhs =
+            @ChevalleyCommaHom.baseMor E K p (chevalleyUnitObj E K p e0) c m :=
+        @ChevalleyFibration.adjFactorBase E K p ch e0 c m
+      let hTot :
+          @ChevalleyCommaHom.totMor E K p (chevalleyUnitObj E K p e0) c lhs =
+            @ChevalleyCommaHom.totMor E K p (chevalleyUnitObj E K p e0) c m :=
+        @ChevalleyFibration.adjFactorTot E K p ch e0 c m
+      Eq.rec
+        (Obj (Hom K (p.map0 e0) (@ChevalleyCommaObj.baseObj E K p c)))
+        (@ChevalleyCommaHom.baseMor E K p (chevalleyUnitObj E K p e0) c lhs)
+        (fun b _ =>
+          forall (t : Obj (Hom E e0 (@ChevalleyCommaObj.totObj E K p c)))
+            (ht : @ChevalleyCommaHom.totMor E K p (chevalleyUnitObj E K p e0) c lhs = t)
+            (sq :
+              compCat K (p.map1 t) (idCat K (p.map0 e0)) =
+                compCat K (@ChevalleyCommaObj.commaMor E K p c) b),
+            @ChevalleyCommaHom.mk E K p (chevalleyUnitObj E K p e0) c
+              (@ChevalleyCommaHom.baseMor E K p (chevalleyUnitObj E K p e0) c lhs)
+              (@ChevalleyCommaHom.totMor E K p (chevalleyUnitObj E K p e0) c lhs)
+              (@ChevalleyCommaHom.commSq E K p (chevalleyUnitObj E K p e0) c lhs) =
+            @ChevalleyCommaHom.mk E K p (chevalleyUnitObj E K p e0) c b t sq)
+        (fun t ht sq0 =>
+          Eq.rec
+            (Obj (Hom E e0 (@ChevalleyCommaObj.totObj E K p c)))
+            (@ChevalleyCommaHom.totMor E K p (chevalleyUnitObj E K p e0) c lhs)
+            (fun t1 _ =>
+              forall (sq1 :
+                compCat K (p.map1 t1) (idCat K (p.map0 e0)) =
+                  compCat K (@ChevalleyCommaObj.commaMor E K p c)
+                    (@ChevalleyCommaHom.baseMor E K p (chevalleyUnitObj E K p e0) c lhs)),
+                @ChevalleyCommaHom.mk E K p (chevalleyUnitObj E K p e0) c
+                  (@ChevalleyCommaHom.baseMor E K p (chevalleyUnitObj E K p e0) c lhs)
+                  (@ChevalleyCommaHom.totMor E K p (chevalleyUnitObj E K p e0) c lhs)
+                  (@ChevalleyCommaHom.commSq E K p (chevalleyUnitObj E K p e0) c lhs) =
+                @ChevalleyCommaHom.mk E K p (chevalleyUnitObj E K p e0) c
+                  (@ChevalleyCommaHom.baseMor E K p (chevalleyUnitObj E K p e0) c lhs) t1 sq1)
+            (fun sq1 =>
+              congrArg
+                (@ChevalleyCommaHom.mk E K p (chevalleyUnitObj E K p e0) c
+                  (@ChevalleyCommaHom.baseMor E K p (chevalleyUnitObj E K p e0) c lhs)
+                  (@ChevalleyCommaHom.totMor E K p (chevalleyUnitObj E K p e0) c lhs))
+                (hSetK (p.map0 e0) (p.map0 (@ChevalleyCommaObj.totObj E K p c))
+                  (compCat K (p.map1 (@ChevalleyCommaHom.totMor E K p (chevalleyUnitObj E K p e0) c lhs))
+                    (idCat K (p.map0 e0)))
+                  (compCat K (@ChevalleyCommaObj.commaMor E K p c)
+                    (@ChevalleyCommaHom.baseMor E K p (chevalleyUnitObj E K p e0) c lhs))
+                  (@ChevalleyCommaHom.commSq E K p (chevalleyUnitObj E K p e0) c lhs)
+                  sq1))
+            t ht sq0)
+        (@ChevalleyCommaHom.baseMor E K p (chevalleyUnitObj E K p e0) c m)
+        hBase
+        (@ChevalleyCommaHom.totMor E K p (chevalleyUnitObj E K p e0) c m)
+        hTot
+        (@ChevalleyCommaHom.commSq E K p (chevalleyUnitObj E K p e0) c m))
+
+/-- **Emergent Contravariant Reindexing & Adjunction Unit/Composition Mates from `ChevalleyFibration`**:
+    Given `ch : ChevalleyFibration E K p`:
+    - `chevalleyReindexObj ch f e := liftObj (x, e, f)`
+    - `chevalleyUnitMate ch e : e →_E liftObj (p(e), e, id_{p(e)})` is the **adjunction unit** `η_e`
+      obtained by factoring the identity comma morphism `id_{Φ_p(e)}`!
+    - `chevalleyCompMate ch g f e : liftObj (x, liftObj (y, e, g), f') →_E liftObj (x, e, g ∘_K f)`
+      is the **adjunction mate** obtained by factoring the pasted Cartesian counit! -/
+def chevalleyReindexObj
+    (E K : StrictCat 0) (p : Functor E K)
+    (ch : ChevalleyFibration E K p)
+    {x : Obj K} (e : Obj E) (f : Obj (Hom K x (p.map0 e))) : Obj E :=
+  @ChevalleyFibration.liftObj E K p ch (@ChevalleyCommaObj.mk E K p x e f)
+
+def chevalleyUnitMate
+    (E K : StrictCat 0) (p : Functor E K)
+    (ch : ChevalleyFibration E K p)
+    (e : Obj E) :
+    Obj (Hom E e (chevalleyReindexObj E K p ch e (idCat K (p.map0 e)))) :=
+  @ChevalleyFibration.adjFactor E K p ch e
+    (chevalleyUnitObj E K p e)
+    (chevalleyCommaId E K p (chevalleyUnitObj E K p e))
+
+theorem chevalleyUnitMate_tot_rfl
+    (E K : StrictCat 0) (p : Functor E K)
+    (ch : ChevalleyFibration E K p)
+    (e : Obj E) :
+    compCat E
+      (@ChevalleyFibration.cartMor E K p ch (chevalleyUnitObj E K p e))
+      (chevalleyUnitMate E K p ch e) =
+    idCat E e :=
+  @ChevalleyFibration.adjFactorTot E K p ch e
+    (chevalleyUnitObj E K p e)
+    (chevalleyCommaId E K p (chevalleyUnitObj E K p e))
+
+/-- **Positive Street–Chevalley Instantiation (`prodFst_chevalleyFibration`)**:
+    First projection `K × F → K` for any `K, F : StrictCat 0` is a `ChevalleyFibration`
+    with `liftOver = rfl` and `chevalleyUnitMate = id`! -/
+def prodFstFun (K F : StrictCat 0) : Functor (ProdCat K F) K :=
+  fun^f (q : K × F) : K => q.fst
+
+def prodFst_chevalleyFibration (K F : StrictCat 0) :
+    ChevalleyFibration (ProdCat K F) K (prodFstFun K F) :=
+  @ChevalleyFibration.mk (ProdCat K F) K (prodFstFun K F)
+    (fun c =>
+      (@ChevalleyCommaObj.baseObj (ProdCat K F) K (prodFstFun K F) c,
+       (@ChevalleyCommaObj.totObj (ProdCat K F) K (prodFstFun K F) c).snd))
+    (fun _ => rfl)
+    (fun c =>
+      (@ChevalleyCommaObj.commaMor (ProdCat K F) K (prodFstFun K F) c,
+       idCat F (@ChevalleyCommaObj.totObj (ProdCat K F) K (prodFstFun K F) c).snd))
+    (fun _ => rfl)
+    (fun e0 c m =>
+      (@ChevalleyCommaHom.baseMor (ProdCat K F) K (prodFstFun K F) (chevalleyUnitObj (ProdCat K F) K (prodFstFun K F) e0) c m,
+       (@ChevalleyCommaHom.totMor (ProdCat K F) K (prodFstFun K F) (chevalleyUnitObj (ProdCat K F) K (prodFstFun K F) e0) c m).snd))
+    (fun _ _ _ => rfl)
+    (fun e0 c m =>
+      prod_eq
+        (Obj (Hom K e0.fst (@ChevalleyCommaObj.totObj (ProdCat K F) K (prodFstFun K F) c).fst))
+        (Obj (Hom F e0.snd (@ChevalleyCommaObj.totObj (ProdCat K F) K (prodFstFun K F) c).snd))
+        (compCat K
+          (@ChevalleyCommaObj.commaMor (ProdCat K F) K (prodFstFun K F) c)
+          (@ChevalleyCommaHom.baseMor (ProdCat K F) K (prodFstFun K F) (chevalleyUnitObj (ProdCat K F) K (prodFstFun K F) e0) c m),
+         (@ChevalleyCommaHom.totMor (ProdCat K F) K (prodFstFun K F) (chevalleyUnitObj (ProdCat K F) K (prodFstFun K F) e0) c m).snd)
+        (@ChevalleyCommaHom.totMor (ProdCat K F) K (prodFstFun K F) (chevalleyUnitObj (ProdCat K F) K (prodFstFun K F) e0) c m)
+        (Eq.symm
+          (@ChevalleyCommaHom.commSq (ProdCat K F) K (prodFstFun K F)
+            (chevalleyUnitObj (ProdCat K F) K (prodFstFun K F) e0) c m))
+        rfl)
+    (fun e0 c m u huB huT =>
+      prod_eq
+        (Obj (Hom K e0.fst (@ChevalleyCommaObj.baseObj (ProdCat K F) K (prodFstFun K F) c)))
+        (Obj (Hom F e0.snd (@ChevalleyCommaObj.totObj (ProdCat K F) K (prodFstFun K F) c).snd))
+        u
+        (@ChevalleyCommaHom.baseMor (ProdCat K F) K (prodFstFun K F) (chevalleyUnitObj (ProdCat K F) K (prodFstFun K F) e0) c m,
+         (@ChevalleyCommaHom.totMor (ProdCat K F) K (prodFstFun K F) (chevalleyUnitObj (ProdCat K F) K (prodFstFun K F) e0) c m).snd)
+        huB
+        (congrArg (fun (p : Prod (Obj (Hom K e0.fst (@ChevalleyCommaObj.totObj (ProdCat K F) K (prodFstFun K F) c).fst))
+                                 (Obj (Hom F e0.snd (@ChevalleyCommaObj.totObj (ProdCat K F) K (prodFstFun K F) c).snd))) => p.snd) huT))
+
+theorem prodFst_chevalleyUnitMate_rfl (K F : StrictCat 0) (q : Obj (ProdCat K F)) :
+    chevalleyUnitMate (ProdCat K F) K (prodFstFun K F) (prodFst_chevalleyFibration K F) q =
+      idCat (ProdCat K F) q :=
+  rfl
+
+-- **`NC-41b` (iii) Negative Controls (`-> Empty`)**:
+
+/-- Synthetic 3-line functorial proof that `Hom WalkingArrow one zero` is empty (`0` axioms). -/
+def sd2ArrowEmptyToUnit : Functor WalkingArrow (CatCart 0) :=
+  walkingArrowRec (CatCart 0) (Path Empty) TerminalCat
+    (fun^f (_ : Path Empty) : TerminalCat => tt)
+
+def sd2WalkingArrow_hom10_empty
+    (m : Obj (Hom WalkingArrow WalkingArrow.one WalkingArrow.zero)) : Empty :=
+  (sd2ArrowEmptyToUnit.map1 m).map0 tt
+
+/-- **Refutation 1 (`constOneToArrow_no_unfibred_comma_rightAdj`)**:
+    Target inclusion `gf2Const1Fun : TerminalCat → WalkingArrow` (`tt ↦ one`) does NOT even
+    admit an **unfibred** comma right adjoint `Φ_p ⊣ R_p` (`-> Empty`)! -/
+theorem constOneToArrow_no_unfibred_comma_rightAdj
+    (adj : UnfibredCommaRightAdj TerminalCat WalkingArrow gf2Const1Fun) :
+    Empty :=
+  let c := @ChevalleyCommaObj.mk TerminalCat WalkingArrow gf2Const1Fun
+             WalkingArrow.zero tt WalkingArrow.seg
+  let eps := @UnfibredCommaRightAdj.radjCounit TerminalCat WalkingArrow gf2Const1Fun adj c
+  sd2WalkingArrow_hom10_empty
+    (@ChevalleyCommaHom.baseMor TerminalCat WalkingArrow gf2Const1Fun
+      (chevalleyUnitObj TerminalCat WalkingArrow gf2Const1Fun
+        (@UnfibredCommaRightAdj.radjObj TerminalCat WalkingArrow gf2Const1Fun adj c))
+      c
+      eps)
+
+/-- Corollary (`constOneToArrow_not_chevalleyFibration`):
+    `gf2Const1Fun : TerminalCat → WalkingArrow` refutes `ChevalleyFibration` (`-> Empty`)! -/
+theorem constOneToArrow_not_chevalleyFibration
+    (ch : ChevalleyFibration TerminalCat WalkingArrow gf2Const1Fun) :
+    Empty :=
+  let c := @ChevalleyCommaObj.mk TerminalCat WalkingArrow gf2Const1Fun
+             WalkingArrow.zero tt WalkingArrow.seg
+  WalkingArrow.zero_ne_one
+    (Eq.symm (@ChevalleyFibration.liftOver TerminalCat WalkingArrow gf2Const1Fun ch c))
+
+/-- Diagonal functor `Δ : WalkingArrow → WalkingArrow × WalkingArrow` (`x ↦ (x, x)`). -/
+def diagWalkingArrow : Functor WalkingArrow (ProdCat WalkingArrow WalkingArrow) :=
+  fun^f (x : WalkingArrow) : (WalkingArrow × WalkingArrow) => (x, x)
+
+/-- **Refutation 2 (`diagWalkingArrow_not_chevalleyFibration`)**:
+    Diagonal `Δ : WalkingArrow → WalkingArrow × WalkingArrow` refutes `ChevalleyFibration` (`-> Empty`)! -/
+theorem diagWalkingArrow_not_chevalleyFibration
+    (ch : ChevalleyFibration WalkingArrow (ProdCat WalkingArrow WalkingArrow) diagWalkingArrow) :
+    Empty :=
+  let c :=
+    @ChevalleyCommaObj.mk
+      WalkingArrow
+      (ProdCat WalkingArrow WalkingArrow)
+      diagWalkingArrow
+      (WalkingArrow.zero, WalkingArrow.one)
+      WalkingArrow.one
+      (WalkingArrow.seg, idCat WalkingArrow WalkingArrow.one)
+  let hOver :
+      (@ChevalleyFibration.liftObj WalkingArrow (ProdCat WalkingArrow WalkingArrow) diagWalkingArrow ch c,
+       @ChevalleyFibration.liftObj WalkingArrow (ProdCat WalkingArrow WalkingArrow) diagWalkingArrow ch c) =
+      (WalkingArrow.zero, WalkingArrow.one) :=
+    @ChevalleyFibration.liftOver WalkingArrow (ProdCat WalkingArrow WalkingArrow) diagWalkingArrow ch c
+  WalkingArrow.zero_ne_one
+    (calc
+      WalkingArrow.zero
+        = (WalkingArrow.zero, WalkingArrow.one).fst := rfl
+      _ = @ChevalleyFibration.liftObj WalkingArrow (ProdCat WalkingArrow WalkingArrow) diagWalkingArrow ch c :=
+          Eq.symm (congrArg (fun (p : Prod (Obj WalkingArrow) (Obj WalkingArrow)) => p.fst) hOver)
+      _ = (WalkingArrow.zero, WalkingArrow.one).snd :=
+          congrArg (fun (p : Prod (Obj WalkingArrow) (Obj WalkingArrow)) => p.snd) hOver
+      _ = WalkingArrow.one := rfl)
+
+end HigherCategory
