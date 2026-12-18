@@ -88,8 +88,8 @@ for a checked example with two dependent extensions.
 ### 2. Standalone CLI & MCP Server (from this repository, Node `>= 22.13`)
 
 ```bash
-# Check any .en module with strict 0-axiom verification
-node prebuilt/endash-cli.cjs check stdlib/en/HigherAlgebraShowcase.en --strict-axioms
+# Check a module with strict 0-axiom verification
+npm run check:module -- stdlib/en/HigherAlgebraShowcase.en --strict-axioms
 
 # Inspect live tactic goals at 1-based line:col
 node prebuilt/endash-cli.cjs goals stdlib/en/HigherAlgebraShowcase.en 18:3
@@ -101,7 +101,7 @@ node prebuilt/endash-cli.cjs tags Deligne
 node prebuilt/endash-cli.cjs book query heartToAbelianCat
 
 # Verify the entire 4-volume monograph series (418 checked claims, 155 literate blocks)
-node prebuilt/endash-cli.cjs book check books
+npm run book:check
 
 # Run public distribution smoke tests
 npm test
@@ -109,6 +109,15 @@ npm test
 # Launch the JSON-RPC 2.0 STDIO MCP server for AI agents / IDEs
 node prebuilt/endash-mcp.cjs --workspace .
 ```
+
+The repository scripts reserve 4 MiB of JavaScript stack for deeply nested
+proofs. Use a process stack of at least 8 MiB for these commands. On Node
+22.23.5 the default JavaScript stack can overflow while loading a CaTT
+module. A book check can then report a missing evidence owner even when
+its file exists. In the original v0.1.6 archive use
+`node --stack-size=4096 prebuilt/endash-cli.cjs book check books`.
+See [Deep module checks](./LANGUAGE_AND_TOOLING_GUIDE.md#deep-module-checks)
+for the command to use with an npm installation.
 
 ### 3. Via npm (`@hotdocx/endash-kernel` + `@hotdocx/endash-stdlib`)
 

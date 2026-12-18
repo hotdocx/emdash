@@ -211,6 +211,27 @@ endash compare-challenge <challenge.en> <solution.en> [--include <dir>] [--json]
 endash stdlib [--json]
 ```
 
+#### Deep module checks
+
+From the repository root, use `npm run book:check` to check the four
+volumes and `npm run book:build` to rebuild them. These commands and
+`npm run check:module -- MODULE --strict-axioms` use a 4 MiB V8 stack.
+They require native stack headroom. On a shell with an 8 MiB or larger
+process stack, these equivalent commands also work with the original
+v0.1.6 files.
+
+```bash
+node --stack-size=4096 prebuilt/endash-cli.cjs check HigherCategory.CaTTGlobularWeakOmega --strict-axioms
+node --stack-size=4096 prebuilt/endash-cli.cjs book check books
+```
+
+For a project with the two npm packages installed, run
+`node --stack-size=4096 node_modules/@hotdocx/endash-kernel/bin/endash-cli.cjs check HigherCategory.CaTTGlobularWeakOmega --strict-axioms`.
+If the book diagnostic says a module is missing, check it directly to
+distinguish an unresolved import from a stack or elaboration failure.
+The stack option changes runtime capacity only. All evidence and axiom
+checks still apply.
+
 ### 4.2 STDIO MCP Server Tools (`endash-mcp --workspace <dir>`)
 Configure in Claude Desktop / Cursor / Codex / Antigravity MCP settings:
 ```json

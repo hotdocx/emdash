@@ -13,8 +13,9 @@
   },
   "scripts": {
     "test": "node tests/public_smoke.test.mjs",
-    "book:check": "node prebuilt/endash-cli.cjs book check books",
-    "book:build": "node prebuilt/endash-cli.cjs book build books --out prebuilt/books",
+    "check:module": "node --stack-size=4096 prebuilt/endash-cli.cjs check",
+    "book:check": "node --stack-size=4096 prebuilt/endash-cli.cjs book check books",
+    "book:build": "node --stack-size=4096 prebuilt/endash-cli.cjs book build books --out prebuilt/books",
     "book:pdf": "node scripts/render-books-pdf.mjs prebuilt/books books/pdf",
     "book:pdf:check": "node scripts/check-books-pdf.mjs prebuilt/books books/pdf",
     "poster:render": "node scripts/render-poster-a0.mjs books/poster",

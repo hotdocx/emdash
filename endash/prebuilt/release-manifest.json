@@ -2,7 +2,7 @@
   "format": "endash-public-release-v1",
   "version": "0.1.6",
   "releaseDate": "2026-12-18",
-  "sourceRevision": "3d49a47269b3b86ac47896c8abda4e0f262df688",
+  "sourceRevision": "7faf220e3e781477397612ab1b9148e59a6963b2",
   "kernelVersion": "2.8.0",
   "tcbPinSha256": "6c404aee0fc5c53c7b43289c0b966f674f2c89a73da325a2b5a6b1ebec418399",
   "authoringPinSha256": "b2f15261ac310e5d3f2cc43b5a355840010bd573d5b9d67f56e8a2946152a415",

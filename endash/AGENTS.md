@@ -23,7 +23,7 @@ This repository provides everything an AI/LLM agent needs to author, inspect, re
    Or grep `stdlib/en/` and `stdlib/ts/` directly.
 2. **Draft `.en` definitions and theorems incrementally** (`--strict-axioms` rejects `sorry` and postulated `axiom`s):
    ```bash
-   node prebuilt/endash-cli.cjs check path/to/MyModule.en --strict-axioms --json
+   npm run --silent check:module -- path/to/MyModule.en --strict-axioms --json
    ```
 3. **Inspect live tactic goal states at cursor `line:col`** (1-based):
    ```bash
